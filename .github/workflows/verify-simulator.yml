@@ -1,4 +1,4 @@
-name: Verify 22-Axiom Python Simulator & 11 Oracles (v1.76.0)
+name: Verify 22-Axiom Python Simulator & 12 Oracles (v1.76.0 + M177)
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Syntax-check core simulator and all 11 verification oracles
+      - name: Syntax-check core simulator and all 12 verification oracles
         run: |
           python3 -m py_compile simulator/field_lean_circuit_simulator.py simulator/checks/*.py
 
@@ -42,6 +42,6 @@ jobs:
         run: |
           python3 simulator/field_lean_circuit_simulator.py
 
-      - name: Run pytest across all 11 simulator/checks oracles (including M175 & M176)
+      - name: Run pytest across all 12 simulator/checks oracles (including M175–M177)
         run: |
           pytest -v simulator/checks/

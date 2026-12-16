@@ -18,7 +18,7 @@ on:
 
 jobs:
   static-and-monographs:
-    name: "Static Guard, Sync & Monographs (M175–M176)"
+    name: "Static Guard, Sync & Monographs (M175–M177)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -75,15 +75,18 @@ jobs:
               print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
               sys.exit(1)
 
-          # Verify all 176 v1.76.0 module extracts exist
+          # Verify all 177 module extracts exist and Module_177 matches M177 monograph verbatim
           mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
-          assert len(mods) == 176, f"Expected 176 module files, found {len(mods)}"
+          assert len(mods) == 177, f"Expected 177 module files, found {len(mods)}"
+          m177_txt = (lean_dir / "m177_zero_axiom_categorical_root_foundation_monograph.lean").read_text(encoding="utf-8")
+          mod177_txt = (lean_dir / "modules" / "Module_177.lean").read_text(encoding="utf-8").strip()
+          assert mod177_txt in m177_txt, "Module_177.lean is not a verbatim slice of M177 monograph"
 
           txt = mono_bytes.decode("utf-8", errors="replace")
           thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
           print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
           print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens, 0 unwired files).")
-          print(f"Monolith SHA-256 parity OK: {thm_count} theorems, {print_axioms} #print axioms checks.")
+          print(f"Monolith SHA-256 parity OK: {thm_count} theorems, {print_axioms} #print axioms checks; M177 slice synced.")
           EOF
 
       - name: Install elan (auto-detects root lean-toolchain)
@@ -96,15 +99,16 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Lake build standalone monographs (M175 & M176)
+      - name: Lake build standalone monographs (M175, M176, M177)
         run: |
           ulimit -s unlimited
-          lake build M175Monograph M176Monograph
+          lake build M175Monograph M176Monograph M177Monograph
 
-      - name: "Enforce #print axioms zero-axiom audits on M175 and M176"
+      - name: "Enforce #print axioms zero-axiom audits on M175, M176, and M177"
         run: |
           bash lean/verify_zero_axioms.sh --m175
           bash lean/verify_zero_axioms.sh --m176
+          bash lean/verify_zero_axioms.sh --m177
 
   monolith-lake-build:
     name: "Lake Build AxiomaticCircuits Monolith (176 modules)"

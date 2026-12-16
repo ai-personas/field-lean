@@ -26,3 +26,9 @@ name = "M176Monograph"
 # Oscillation & Ambient-Coupled Energy Generation across GF5 and ComplexExt F
 # (19,886 lines, 556 zero-axiom theorems = 308 public + 248 private)
 roots = ["m176_non_ordered_field_self_sustaining_generation_monograph"]
+
+[[lean_lib]]
+name = "M177Monograph"
+# Standalone Module 177 monograph: Zero-Axiom Categorical Root Foundation
+# (2,427 lines, 114 zero-axiom theorems, 13 #print axioms audits)
+roots = ["m177_zero_axiom_categorical_root_foundation_monograph"]

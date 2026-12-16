@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177)
 # Release scope:
 #   - Unified monolith (lean/axiomatic_circuits.lean): 176 modules (M01-M176), 262,355 lines
 #     (14,496,426 bytes), 6,769 zero-axiom theorems (5,049 public + 1,720 private),
@@ -8,10 +8,13 @@
 #     8,011 lines, 538 zero-axiom theorems (242 public + 296 private, 242 '#print axioms' audits)
 #   - Standalone M176 monograph (lean/m176_non_ordered_field_self_sustaining_generation_monograph.lean):
 #     19,886 lines, 556 zero-axiom theorems (308 public + 248 private, 308 '#print axioms' audits)
+#   - Standalone M177 monograph (lean/m177_zero_axiom_categorical_root_foundation_monograph.lean):
+#     2,427 lines, 114 zero-axiom theorems (13 '#print axioms' audits)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
 #   ./lean/verify_zero_axioms.sh --m175
 #   ./lean/verify_zero_axioms.sh --m176
+#   ./lean/verify_zero_axioms.sh --m177
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -22,6 +25,7 @@ EXPECTED_TOOLCHAIN="4.15.0"
 ZIP_BUNDLE="${SCRIPT_DIR}/field_lean_v176_176modules_6769theorems_zero_axiom.zip"
 M175_MONOGRAPH="${SCRIPT_DIR}/m175_non_ordered_field_complex_ext_monograph.lean"
 M176_MONOGRAPH="${SCRIPT_DIR}/m176_non_ordered_field_self_sustaining_generation_monograph.lean"
+M177_MONOGRAPH="${SCRIPT_DIR}/m177_zero_axiom_categorical_root_foundation_monograph.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -42,12 +46,18 @@ for arg in "$@"; do
       LAKE_TARGET="M176Monograph"
       MIN_AUDITS=308
       ;;
+    --m177)
+      TARGET_FILE="${M177_MONOGRAPH}"
+      LAKE_TARGET="M177Monograph"
+      MIN_AUDITS=13
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|target.lean]"
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|target.lean]"
       echo "  Default: verifies lean/axiomatic_circuits.lean (v1.76.0: 176 modules, 6,769 theorems,"
       echo "           5,050 '#print axioms' audits) with 'lean -DwarningAsError=true --tstack=131072'."
       echo "  --m175:  verifies m175_non_ordered_field_complex_ext_monograph.lean (242 '#print axioms')."
       echo "  --m176:  verifies m176_non_ordered_field_self_sustaining_generation_monograph.lean (308 '#print axioms')."
+      echo "  --m177:  verifies m177_zero_axiom_categorical_root_foundation_monograph.lean (13 '#print axioms')."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -62,6 +72,10 @@ for arg in "$@"; do
         m176_non_ordered_field_self_sustaining_generation_monograph.lean)
           LAKE_TARGET="M176Monograph"
           MIN_AUDITS=308
+          ;;
+        m177_zero_axiom_categorical_root_foundation_monograph.lean)
+          LAKE_TARGET="M177Monograph"
+          MIN_AUDITS=13
           ;;
         axiomatic_circuits.lean)
           LAKE_TARGET="AxiomaticCircuits"
