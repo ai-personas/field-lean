@@ -917,12 +917,13 @@ theorem m175_nof_discrete_green_gauss {K : Type u} [NonOrderedField K] {V E : Na
     m175_nof_dot (m175_nof_coboundary G phi) i = m175_nof_dot phi (m175_nof_divergence G i) := by
   have h_mul_sub : ∀ a b c : K, a * (b - c) = a * b - a * c := by
     intro a b c
-    rw [NonOrderedField.sub_def, NonOrderedField.left_distrib,
-        NonOrderedField.mul_neg, ← NonOrderedField.sub_def]
+    rw [NonOrderedField.sub_def b c, NonOrderedField.left_distrib a b (-c),
+        NonOrderedField.mul_neg a c, ← NonOrderedField.sub_def (a * b) (a * c)]
   have h_sub_mul : ∀ a b c : K, (a - b) * c = a * c - b * c := by
     intro a b c
-    rw [NonOrderedField.sub_def, NonOrderedField.right_distrib,
-        NonOrderedField.mul_comm (-b) c, NonOrderedField.mul_neg, ← NonOrderedField.sub_def]
+    rw [NonOrderedField.sub_def a b, NonOrderedField.right_distrib a (-b) c,
+        NonOrderedField.mul_comm (-b) c, NonOrderedField.mul_neg c b,
+        NonOrderedField.mul_comm c b, ← NonOrderedField.sub_def (a * c) (b * c)]
   apply Eq.symm
   calc m175_nof_dot phi (m175_nof_divergence G i)
     _ = m175_nof_finSum V (fun v => m175_nof_finSum E (fun e =>
@@ -1208,6 +1209,25 @@ theorem m177_sym_monoidal_sliding_interchange {Obj : Type u}
 
 /-! ### Part 2: Categorical Formation of `NonOrderedField` & `OrderedField` from Root Commutative-Ring Objects -/
 
+private theorem p02_nof_zero_add {K : Type u} [NonOrderedField K] (a : K) : (0 : K) + a = a :=
+  NonOrderedField.zero_add a
+
+private theorem p02_nof_add_zero {K : Type u} [NonOrderedField K] (a : K) : a + (0 : K) = a :=
+  NonOrderedField.add_zero a
+
+private theorem p02_nof_add_neg_cancel {K : Type u} [NonOrderedField K] (a : K) : a + (-a) = (0 : K) :=
+  NonOrderedField.add_neg_cancel a
+
+private theorem p02_nof_one_mul {K : Type u} [NonOrderedField K] (a : K) : (1 : K) * a = a :=
+  NonOrderedField.one_mul a
+
+private theorem p02_nof_mul_one {K : Type u} [NonOrderedField K] (a : K) : a * (1 : K) = a :=
+  NonOrderedField.mul_one a
+
+private theorem p02_nof_mul_inv_cancel {K : Type u} [NonOrderedField K] {a : K} (h : a ≠ (0 : K)) :
+    a * NonOrderedField.inv a = (1 : K) :=
+  NonOrderedField.mul_inv_cancel h
+
 /-- Root commutative-ring algebraic core (`Ab`-group under `add` + `CommMonoid` under `mul` + distributivity),
     forming the single root base from which `NonOrderedField` and `OrderedField` are both constructed. -/
 structure m177_CommRingCore (R : Type u) where
@@ -1362,7 +1382,10 @@ structure m177_NonOrdFieldObj : Type (u + 1) where
   Carrier : Type u
   inst : NonOrderedField Carrier
 
-structure m177_FieldHom (K : Type u) [NonOrderedField K] (L : Type u) [NonOrderedField L] : Type u where
+instance m177_NonOrdFieldObj.instCarrier (A : m177_NonOrdFieldObj.{u}) :
+    NonOrderedField A.Carrier := A.inst
+
+structure m177_FieldHom (K : Type u) [NonOrderedField K] (L : Type v) [NonOrderedField L] : Type (max u v) where
   toFun : K → L
   map_zero : toFun 0 = 0
   map_one : toFun 1 = 1
@@ -1372,6 +1395,9 @@ structure m177_FieldHom (K : Type u) [NonOrderedField K] (L : Type u) [NonOrdere
 structure m177_OrdFieldObj : Type (u + 1) where
   Carrier : Type u
   inst : OrderedField Carrier
+
+instance m177_OrdFieldObj.instCarrier (A : m177_OrdFieldObj.{u}) :
+    OrderedField A.Carrier := A.inst
 
 structure m177_OrdFieldHom (F1 : Type u) [OrderedField F1] (F2 : Type u) [OrderedField F2] : Type u where
   toFun : F1 → F2
@@ -1384,113 +1410,126 @@ structure m177_OrdFieldHom (F1 : Type u) [OrderedField F1] (F2 : Type u) [Ordere
 /-- Zero-axiom Setoid-enriched E-Category `CommRing`. -/
 def m177_CommRingECat : m177_ECategory.{u + 1, u} m177_CommRingObj.{u} where
   Hom := fun A B => m177_RingHom A.core B.core
-  equiv := fun f g => ∀ x, f.toFun x = g.toFun x
-  id := fun _ =>
-    { toFun := fun x => x
-      map_zero := rfl
-      map_one := rfl
-      map_add := fun _ _ => rfl
-      map_mul := fun _ _ => rfl }
-  comp := fun f g =>
-    { toFun := fun x => g.toFun (f.toFun x)
-      map_zero := by rw [f.map_zero, g.map_zero]
-      map_one := by rw [f.map_one, g.map_one]
-      map_add := fun a b => by rw [f.map_add, g.map_add]
-      map_mul := fun a b => by rw [f.map_mul, g.map_mul] }
-  equiv_refl := fun _ _ => rfl
-  equiv_symm := fun h x => (h x).symm
-  equiv_trans := fun h1 h2 x => (h1 x).trans (h2 x)
-  comp_congr := fun {f1 f2 g1 g2} hf hg x =>
+  equiv := fun {A B} (f g : m177_RingHom A.core B.core) => ∀ x, f.toFun x = g.toFun x
+  id := fun A =>
+    ({ toFun := fun x => x
+       map_zero := rfl
+       map_one := rfl
+       map_add := fun _ _ => rfl
+       map_mul := fun _ _ => rfl } : m177_RingHom A.core A.core)
+  comp := fun {A B C} (f : m177_RingHom A.core B.core) (g : m177_RingHom B.core C.core) =>
+    ({ toFun := fun x => g.toFun (f.toFun x)
+       map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
+       map_one := (congrArg g.toFun f.map_one).trans g.map_one
+       map_add := fun a b =>
+         (congrArg g.toFun (f.map_add a b)).trans (g.map_add (f.toFun a) (f.toFun b))
+       map_mul := fun a b =>
+         (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b)) } :
+      m177_RingHom A.core C.core)
+  equiv_refl := fun {_ _} _ _ => rfl
+  equiv_symm := fun {_ _} {_ _} h x => (h x).symm
+  equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
+  comp_congr := fun {A B C}
+                    {_f1 f2 : m177_RingHom A.core B.core}
+                    {g1 _g2 : m177_RingHom B.core C.core} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
-  id_comp := fun _ _ => rfl
-  comp_id := fun _ _ => rfl
-  assoc := fun _ _ _ _ => rfl
+  id_comp := fun {_ _} _ _ => rfl
+  comp_id := fun {_ _} _ _ => rfl
+  assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Zero-axiom Setoid-enriched E-Category `NonOrdFld`. -/
 def m177_NonOrdFieldECat : m177_ECategory.{u + 1, u} m177_NonOrdFieldObj.{u} where
-  Hom := fun A B => @m177_FieldHom A.Carrier A.inst B.Carrier B.inst
-  equiv := fun f g => ∀ x, f.toFun x = g.toFun x
+  Hom := fun A B => m177_FieldHom A.Carrier B.Carrier
+  equiv := fun {A B} (f g : m177_FieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
   id := fun A =>
-    let _ := A.inst
-    { toFun := fun x => x
-      map_zero := rfl
-      map_one := rfl
-      map_add := fun _ _ => rfl
-      map_mul := fun _ _ => rfl }
-  comp := fun {A B C} f g =>
-    let _ := A.inst; let _ := B.inst; let _ := C.inst
-    { toFun := fun x => g.toFun (f.toFun x)
-      map_zero := by rw [f.map_zero, g.map_zero]
-      map_one := by rw [f.map_one, g.map_one]
-      map_add := fun a b => by rw [f.map_add, g.map_add]
-      map_mul := fun a b => by rw [f.map_mul, g.map_mul] }
-  equiv_refl := fun _ _ => rfl
-  equiv_symm := fun h x => (h x).symm
-  equiv_trans := fun h1 h2 x => (h1 x).trans (h2 x)
-  comp_congr := fun {f1 f2 g1 g2} hf hg x =>
+    ({ toFun := fun x => x
+       map_zero := rfl
+       map_one := rfl
+       map_add := fun _ _ => rfl
+       map_mul := fun _ _ => rfl } : m177_FieldHom A.Carrier A.Carrier)
+  comp := fun {A B C} (f : m177_FieldHom A.Carrier B.Carrier)
+                      (g : m177_FieldHom B.Carrier C.Carrier) =>
+    ({ toFun := fun x => g.toFun (f.toFun x)
+       map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
+       map_one := (congrArg g.toFun f.map_one).trans g.map_one
+       map_add := fun a b =>
+         (congrArg g.toFun (f.map_add a b)).trans (g.map_add (f.toFun a) (f.toFun b))
+       map_mul := fun a b =>
+         (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b)) } :
+      m177_FieldHom A.Carrier C.Carrier)
+  equiv_refl := fun {_ _} _ _ => rfl
+  equiv_symm := fun {_ _} {_ _} h x => (h x).symm
+  equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
+  comp_congr := fun {A B C}
+                    {_f1 f2 : m177_FieldHom A.Carrier B.Carrier}
+                    {g1 _g2 : m177_FieldHom B.Carrier C.Carrier} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
-  id_comp := fun _ _ => rfl
-  comp_id := fun _ _ => rfl
-  assoc := fun _ _ _ _ => rfl
+  id_comp := fun {_ _} _ _ => rfl
+  comp_id := fun {_ _} _ _ => rfl
+  assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Zero-axiom Setoid-enriched E-Category `OrdFld`. -/
 def m177_OrdFieldECat : m177_ECategory.{u + 1, u} m177_OrdFieldObj.{u} where
-  Hom := fun A B => @m177_OrdFieldHom A.Carrier A.inst B.Carrier B.inst
-  equiv := fun f g => ∀ x, f.toFun x = g.toFun x
+  Hom := fun A B => m177_OrdFieldHom A.Carrier B.Carrier
+  equiv := fun {A B} (f g : m177_OrdFieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
   id := fun A =>
-    let _ := A.inst
-    { toFun := fun x => x
-      map_zero := rfl
-      map_one := rfl
-      map_add := fun _ _ => rfl
-      map_mul := fun _ _ => rfl
-      map_lt := fun h => h }
-  comp := fun {A B C} f g =>
-    let _ := A.inst; let _ := B.inst; let _ := C.inst
-    { toFun := fun x => g.toFun (f.toFun x)
-      map_zero := by rw [f.map_zero, g.map_zero]
-      map_one := by rw [f.map_one, g.map_one]
-      map_add := fun a b => by rw [f.map_add, g.map_add]
-      map_mul := fun a b => by rw [f.map_mul, g.map_mul]
-      map_lt := fun h => g.map_lt (f.map_lt h) }
-  equiv_refl := fun _ _ => rfl
-  equiv_symm := fun h x => (h x).symm
-  equiv_trans := fun h1 h2 x => (h1 x).trans (h2 x)
-  comp_congr := fun {f1 f2 g1 g2} hf hg x =>
+    ({ toFun := fun x => x
+       map_zero := rfl
+       map_one := rfl
+       map_add := fun _ _ => rfl
+       map_mul := fun _ _ => rfl
+       map_lt := fun h => h } : m177_OrdFieldHom A.Carrier A.Carrier)
+  comp := fun {A B C} (f : m177_OrdFieldHom A.Carrier B.Carrier)
+                      (g : m177_OrdFieldHom B.Carrier C.Carrier) =>
+    ({ toFun := fun x => g.toFun (f.toFun x)
+       map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
+       map_one := (congrArg g.toFun f.map_one).trans g.map_one
+       map_add := fun a b =>
+         (congrArg g.toFun (f.map_add a b)).trans (g.map_add (f.toFun a) (f.toFun b))
+       map_mul := fun a b =>
+         (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b))
+       map_lt := fun h => g.map_lt (f.map_lt h) } :
+      m177_OrdFieldHom A.Carrier C.Carrier)
+  equiv_refl := fun {_ _} _ _ => rfl
+  equiv_symm := fun {_ _} {_ _} h x => (h x).symm
+  equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
+  comp_congr := fun {A B C}
+                    {_f1 f2 : m177_OrdFieldHom A.Carrier B.Carrier}
+                    {g1 _g2 : m177_OrdFieldHom B.Carrier C.Carrier} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
-  id_comp := fun _ _ => rfl
-  comp_id := fun _ _ => rfl
-  assoc := fun _ _ _ _ => rfl
+  id_comp := fun {_ _} _ _ => rfl
+  comp_id := fun {_ _} _ _ => rfl
+  assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Faithful forgetful E-Functor `U₁ : OrdFld ⥤ NonOrdFld`. -/
 def m177_forgetOrdToNonOrdFunctor :
     m177_EFunctor m177_OrdFieldECat.{u} m177_NonOrdFieldECat.{u} where
   obj := fun A => ⟨A.Carrier, @OrderedField.toNonOrderedField A.Carrier A.inst⟩
-  map := fun {A B} f =>
-    let _ := A.inst; let _ := B.inst
-    { toFun := f.toFun
-      map_zero := f.map_zero
-      map_one := f.map_one
-      map_add := f.map_add
-      map_mul := f.map_mul }
-  map_congr := fun h => h
+  map := fun {A B} (f : m177_OrdFieldHom A.Carrier B.Carrier) =>
+    ({ toFun := f.toFun
+       map_zero := f.map_zero
+       map_one := f.map_one
+       map_add := f.map_add
+       map_mul := f.map_mul } : m177_FieldHom A.Carrier B.Carrier)
+  map_congr := fun {_ _} {_ _} h => h
   map_id := fun _ _ => rfl
-  map_comp := fun _ _ _ => rfl
+  map_comp := fun {_ _ _} _ _ _ => rfl
 
 /-- Faithful forgetful E-Functor `U₂ : NonOrdFld ⥤ CommRing`. -/
 def m177_forgetNonOrdToCommRingFunctor :
     m177_EFunctor m177_NonOrdFieldECat.{u} m177_CommRingECat.{u} where
   obj := fun A => ⟨A.Carrier, @m177_nonOrderedToCommRingCore A.Carrier A.inst⟩
-  map := fun {A B} f =>
-    let _ := A.inst; let _ := B.inst
-    { toFun := f.toFun
-      map_zero := f.map_zero
-      map_one := f.map_one
-      map_add := f.map_add
-      map_mul := f.map_mul }
-  map_congr := fun h => h
+  map := fun {A B} (f : m177_FieldHom A.Carrier B.Carrier) =>
+    ({ toFun := f.toFun
+       map_zero := f.map_zero
+       map_one := f.map_one
+       map_add := f.map_add
+       map_mul := f.map_mul } :
+      m177_RingHom (@m177_nonOrderedToCommRingCore A.Carrier A.inst)
+                   (@m177_nonOrderedToCommRingCore B.Carrier B.inst))
+  map_congr := fun {_ _} {_ _} h => h
   map_id := fun _ _ => rfl
-  map_comp := fun _ _ _ => rfl
+  map_comp := fun {_ _ _} _ _ _ => rfl
 
 /-- **Theorem 177.4 (`m177_forgetful_tower_faithful_and_composable`)**:
     The forgetful hierarchy `OrdFld ⥤ NonOrdFld ⥤ CommRing` is strictly faithful at every stage,
@@ -1505,9 +1544,10 @@ theorem m177_forgetful_tower_faithful_and_composable :
       m177_CommRingECat.equiv (m177_forgetNonOrdToCommRingFunctor.map f)
                               (m177_forgetNonOrdToCommRingFunctor.map g) ↔
       m177_NonOrdFieldECat.equiv f g) ∧
-    (∀ {A B : m177_OrdFieldObj.{u}} (f : m177_OrdFieldECat.Hom A B) (x : A.Carrier),
-      ((m177_compEFunctor m177_forgetOrdToNonOrdFunctor
-                          m177_forgetNonOrdToCommRingFunctor).map f).toFun x = f.toFun x) :=
+    (∀ {A B : m177_OrdFieldObj.{u}} (f : m177_OrdFieldHom A.Carrier B.Carrier) (x : A.Carrier),
+      m177_RingHom.toFun
+        ((m177_compEFunctor m177_forgetOrdToNonOrdFunctor
+                            m177_forgetNonOrdToCommRingFunctor).map f) x = f.toFun x) :=
   ⟨fun _ _ => ⟨fun h => h, fun h => h⟩,
    fun _ _ => ⟨fun h => h, fun h => h⟩,
    fun _ _ => rfl⟩
@@ -1516,7 +1556,7 @@ theorem m177_forgetful_tower_faithful_and_composable :
     Every `m177_FieldHom K L` preserves additive inverses, subtraction, non-vanishing (`a ≠ 0 → f a ≠ 0`),
     and multiplicative inverses (`a ≠ 0 → f (inv a) = inv (f a)`). -/
 theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
-    {K : Type u} [NonOrderedField K] {L : Type u} [NonOrderedField L]
+    {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
     (f : m177_FieldHom K L) :
     (∀ a : K, f.toFun (-a) = -(f.toFun a)) ∧
     (∀ a b : K, f.toFun (a - b) = f.toFun a - f.toFun b) ∧
@@ -1527,17 +1567,21 @@ theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
     apply NonOrderedField.eq_neg_of_add_eq_zero
     calc f.toFun a + f.toFun (-a)
       _ = f.toFun (a + (-a)) := (f.map_add a (-a)).symm
-      _ = f.toFun 0 := by rw [NonOrderedField.add_neg_cancel a]
+      _ = f.toFun 0 := congrArg f.toFun (p02_nof_add_neg_cancel a)
       _ = 0 := f.map_zero
   have h_sub : ∀ a b : K, f.toFun (a - b) = f.toFun a - f.toFun b := by
     intro a b
-    rw [NonOrderedField.sub_def a b, f.map_add, h_neg, ← NonOrderedField.sub_def]
+    calc f.toFun (a - b)
+      _ = f.toFun (a + (-b)) := congrArg f.toFun (NonOrderedField.sub_def a b)
+      _ = f.toFun a + f.toFun (-b) := f.map_add a (-b)
+      _ = f.toFun a + (-(f.toFun b)) := congrArg (fun y => f.toFun a + y) (h_neg b)
+      _ = f.toFun a - f.toFun b := (NonOrderedField.sub_def (f.toFun a) (f.toFun b)).symm
   have h_nz : ∀ {a : K}, a ≠ 0 → f.toFun a ≠ 0 := by
     intro a ha hfa0
     have h1 : (1 : L) = 0 := by
       calc (1 : L)
         _ = f.toFun 1 := f.map_one.symm
-        _ = f.toFun (a * NonOrderedField.inv a) := by rw [NonOrderedField.mul_inv_cancel ha]
+        _ = f.toFun (a * NonOrderedField.inv a) := congrArg f.toFun (p02_nof_mul_inv_cancel ha).symm
         _ = f.toFun a * f.toFun (NonOrderedField.inv a) := f.map_mul a (NonOrderedField.inv a)
         _ = 0 * f.toFun (NonOrderedField.inv a) := by rw [hfa0]
         _ = 0 := NonOrderedField.zero_mul _
@@ -1548,7 +1592,7 @@ theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
     apply NonOrderedField.eq_inv_of_mul_eq_one
     calc f.toFun a * f.toFun (NonOrderedField.inv a)
       _ = f.toFun (a * NonOrderedField.inv a) := (f.map_mul a (NonOrderedField.inv a)).symm
-      _ = f.toFun 1 := by rw [NonOrderedField.mul_inv_cancel ha]
+      _ = f.toFun 1 := congrArg f.toFun (p02_nof_mul_inv_cancel ha)
       _ = 1 := f.map_one
   exact ⟨h_neg, h_sub, h_nz, h_inv⟩
 
@@ -1556,7 +1600,7 @@ theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
     Constructive injectivity (`0 Classical.choice`): any `m177_FieldHom F K` from an `[OrderedField F]`
     into any `[NonOrderedField K]` satisfies `f a = f b → a = b`. -/
 theorem m177_fieldHom_from_ordered_field_injective
-    {F : Type u} [OrderedField F] {K : Type u} [NonOrderedField K]
+    {F : Type u} [OrderedField F] {K : Type v} [NonOrderedField K]
     (f : m177_FieldHom F K) {a b : F} (h : f.toFun a = f.toFun b) :
     a = b := by
   have hbase := m177_fieldHom_preserves_neg_sub_nonzero_and_inv f
@@ -1591,8 +1635,13 @@ def m177_complexExtMap {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedFie
   map_one := ComplexExt.ext φ.map_one φ.map_zero
   map_add := fun z w => ComplexExt.ext (φ.map_add z.re w.re) (φ.map_add z.im w.im)
   map_mul := fun z w => by
-    let φNO : m177_FieldHom F1 F2 := ⟨φ.toFun, φ.map_zero, φ.map_one, φ.map_add, φ.map_mul⟩
-    have hsub := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv φNO).2.1
+    have hsub : ∀ a b : F1, φ.toFun (a - b) = φ.toFun a - φ.toFun b :=
+      (m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+        ({ toFun := φ.toFun
+           map_zero := φ.map_zero
+           map_one := φ.map_one
+           map_add := φ.map_add
+           map_mul := φ.map_mul } : m177_FieldHom F1 F2)).2.1
     apply ComplexExt.ext
     · show φ.toFun (z.re * w.re - z.im * w.im) =
            φ.toFun z.re * φ.toFun w.re - φ.toFun z.im * φ.toFun w.im
@@ -1604,61 +1653,52 @@ def m177_complexExtMap {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedFie
 /-- The quadratic complex-extension E-Functor `ComplexExt : OrdFld ⥤ NonOrdFld`. -/
 def m177_ComplexExtFunctor :
     m177_EFunctor m177_OrdFieldECat.{u} m177_NonOrdFieldECat.{u} where
-  obj := fun A =>
-    let _ := A.inst
-    ⟨ComplexExt A.Carrier, ComplexExt.instNonOrderedField⟩
-  map := fun {A B} φ =>
-    let _ := A.inst; let _ := B.inst
-    m177_complexExtMap φ
-  map_congr := fun h z => ComplexExt.ext (h z.re) (h z.im)
-  map_id := fun A z => by
-    let _ := A.inst
-    cases z
-    rfl
-  map_comp := fun _ _ _ => rfl
+  obj := fun A => ⟨ComplexExt A.Carrier, ComplexExt.instNonOrderedField⟩
+  map := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) => m177_complexExtMap φ
+  map_congr := fun {_ _} {_ _} h z => ComplexExt.ext (h z.re) (h z.im)
+  map_id := fun _ _ => ComplexExt.ext rfl rfl
+  map_comp := fun {_ _ _} _ _ _ => ComplexExt.ext rfl rfl
 
 /-- Galois conjugation `conj` as an involutive E-Natural Transformation `ComplexExt ⟹ ComplexExt`. -/
 def m177_conjNatTrans :
     m177_ENatTrans m177_ComplexExtFunctor.{u} m177_ComplexExtFunctor.{u} where
   app := fun A =>
-    let _ := A.inst
-    { toFun := ComplexExt.conj
-      map_zero := ComplexExt.conj_zero
-      map_one := ComplexExt.conj_one
-      map_add := ComplexExt.conj_add
-      map_mul := ComplexExt.conj_mul }
-  naturality := fun {A B} φ z => by
-    let _ := A.inst; let _ := B.inst
-    let φNO : m177_FieldHom A.Carrier B.Carrier :=
-      ⟨φ.toFun, φ.map_zero, φ.map_one, φ.map_add, φ.map_mul⟩
-    have hneg := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv φNO).1
-    exact ComplexExt.ext rfl (hneg z.im).symm
+    ({ toFun := ComplexExt.conj
+       map_zero := ComplexExt.conj_zero
+       map_one := ComplexExt.conj_one
+       map_add := ComplexExt.conj_add
+       map_mul := ComplexExt.conj_mul } :
+      m177_FieldHom (ComplexExt A.Carrier) (ComplexExt A.Carrier))
+  naturality := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) (z : ComplexExt A.Carrier) =>
+    let hneg : ∀ a : A.Carrier, φ.toFun (-a) = -(φ.toFun a) :=
+      (m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+        ({ toFun := φ.toFun
+           map_zero := φ.map_zero
+           map_one := φ.map_one
+           map_add := φ.map_add
+           map_mul := φ.map_mul } : m177_FieldHom A.Carrier B.Carrier)).1
+    ComplexExt.ext rfl (hneg z.im).symm
 
 /-- Galois conjugation `conj` packaged as a self-inverse E-Natural Isomorphism `ComplexExt ≅ ComplexExt`. -/
 def m177_conjNatIso :
     m177_ENatIso m177_ComplexExtFunctor.{u} m177_ComplexExtFunctor.{u} where
   forward := m177_conjNatTrans
   backward := m177_conjNatTrans
-  forward_backward := fun A z => by
-    let _ := A.inst
-    exact ComplexExt.conj_conj z
-  backward_forward := fun A z => by
-    let _ := A.inst
-    exact ComplexExt.conj_conj z
+  forward_backward := fun _ z => ComplexExt.conj_conj z
+  backward_forward := fun _ z => ComplexExt.conj_conj z
 
 /-- Canonical base-field embedding `ofReal : U₁ ⟹ ComplexExt`. -/
 def m177_ofRealNatTrans :
     m177_ENatTrans m177_forgetOrdToNonOrdFunctor.{u} m177_ComplexExtFunctor.{u} where
   app := fun A =>
-    let _ := A.inst
-    { toFun := ComplexExt.ofReal
-      map_zero := rfl
-      map_one := rfl
-      map_add := ComplexExt.ofReal_add
-      map_mul := ComplexExt.ofReal_mul }
-  naturality := fun {A B} φ _ => by
-    let _ := A.inst; let _ := B.inst
-    exact ComplexExt.ext rfl φ.map_zero.symm
+    ({ toFun := ComplexExt.ofReal
+       map_zero := rfl
+       map_one := rfl
+       map_add := ComplexExt.ofReal_add
+       map_mul := ComplexExt.ofReal_mul } :
+      m177_FieldHom A.Carrier (ComplexExt A.Carrier))
+  naturality := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) _ =>
+    ComplexExt.ext rfl φ.map_zero.symm
 
 /-- Universal mediating field homomorphism `(ComplexExt F →+* K)` induced by any field
     homomorphism `φ : F →+* K` into a `[NonOrderedField K]` equipped with an imaginary root `j * j = -1`. -/
@@ -1668,10 +1708,10 @@ def m177_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrd
   toFun := fun z => φ.toFun z.re + φ.toFun z.im * j
   map_zero := by
     show φ.toFun 0 + φ.toFun 0 * j = 0
-    rw [φ.map_zero, NonOrderedField.zero_mul, NonOrderedField.add_zero]
+    rw [φ.map_zero, NonOrderedField.zero_mul, p02_nof_add_zero]
   map_one := by
     show φ.toFun 1 + φ.toFun 0 * j = 1
-    rw [φ.map_one, φ.map_zero, NonOrderedField.zero_mul, NonOrderedField.add_zero]
+    rw [φ.map_one, φ.map_zero, NonOrderedField.zero_mul, p02_nof_add_zero]
   map_add := fun z w => by
     show φ.toFun (z.re + w.re) + φ.toFun (z.im + w.im) * j =
          (φ.toFun z.re + φ.toFun z.im * j) + (φ.toFun w.re + φ.toFun w.im * j)
@@ -1692,7 +1732,7 @@ def m177_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrd
         _ = (b * d) * (j * j) := NonOrderedField.mul_mul_mul_comm b j d j
         _ = (b * d) * (-(1 : K)) := by rw [hj]
         _ = -((b * d) * 1) := NonOrderedField.mul_neg (b * d) 1
-        _ = -(b * d) := by rw [NonOrderedField.mul_one]
+        _ = -(b * d) := by rw [p02_nof_mul_one]
     have ha_dj : a * (d * j) = (a * d) * j := (NonOrderedField.mul_assoc a d j).symm
     have hbj_c : (b * j) * c = (b * c) * j := by
       calc (b * j) * c
@@ -1731,10 +1771,10 @@ theorem m177_complexExt_universal_property
   have h_real : ∀ x : F, ψ.toFun (ComplexExt.ofReal x) = φ.toFun x := by
     intro x
     show φ.toFun x + φ.toFun 0 * j = φ.toFun x
-    rw [φ.map_zero, NonOrderedField.zero_mul, NonOrderedField.add_zero]
+    rw [φ.map_zero, NonOrderedField.zero_mul, p02_nof_add_zero]
   have h_I : ψ.toFun ComplexExt.I = j := by
     show φ.toFun 0 + φ.toFun 1 * j = j
-    rw [φ.map_zero, φ.map_one, NonOrderedField.one_mul, NonOrderedField.zero_add]
+    rw [φ.map_zero, φ.map_one, p02_nof_one_mul, p02_nof_zero_add]
   refine ⟨h_real, h_I, ?_⟩
   intro ψ' h_real' h_I' z
   calc ψ'.toFun z
@@ -1772,7 +1812,7 @@ theorem m177_gf5_model_theoretic_categoricity
   intro ι
   have h5_zero : ((((1 : K) + 1) + 1) + 1) + 1 = 0 := h_char5
   have h6_eq_1 : (((((1 : K) + 1) + 1) + 1) + 1) + 1 = 1 := by
-    rw [h5_zero, NonOrderedField.zero_add]
+    rw [h5_zero, p02_nof_zero_add]
   have h7_eq_2 : ((((((1 : K) + 1) + 1) + 1) + 1) + 1) + 1 = 1 + 1 := by
     rw [h6_eq_1]
   have h8_eq_3 : (((((((1 : K) + 1) + 1) + 1) + 1) + 1) + 1) + 1 = (1 + 1) + 1 := by
@@ -1785,28 +1825,30 @@ theorem m177_gf5_model_theoretic_categoricity
   have h_step4 : ∀ u : K, u + (((1 + 1) + 1) + 1) = (((u + 1) + 1) + 1) + 1 := by
     intro u
     rw [← NonOrderedField.add_assoc u ((1 + 1) + 1) 1, h_step3 u]
-  have h_add : ∀ a b : GF5, ι (a + b) = ι a + ι b := by
-    intro a b
-    cases a <;> cases b <;> dsimp [ι, m177_gf5PrimeMap]
-    all_goals
-      try exact (NonOrderedField.zero_add _).symm
-      try exact (NonOrderedField.add_zero _).symm
-      try rfl
-    · exact h5_zero.symm
-    · rw [h_step2]; rfl
-    · rw [h_step3]; rfl
-    · rw [h_step4, h5_zero]
-    · rw [h_step2]; rfl
-    · rw [h_step3, h5_zero]
-    · rw [h_step4, h6_eq_1]
-    · rw [h_step2, h5_zero]
-    · rw [h_step3, h6_eq_1]
-    · rw [h_step4, h7_eq_2]
-    · exact h5_zero.symm
-    · rw [h_step2, h6_eq_1]
-    · rw [h_step3, h7_eq_2]
-    · rw [h_step4, h8_eq_3]
-  have h_hom : m177_FieldHom GF5 K :=
+  have h_add : ∀ a b : GF5, ι (a + b) = ι a + ι b := fun a b =>
+    match a, b with
+    | .z0, b => by cases b <;> exact (p02_nof_zero_add _).symm
+    | .z1, .z0 => (p02_nof_add_zero (ι .z1)).symm
+    | .z2, .z0 => (p02_nof_add_zero (ι .z2)).symm
+    | .z3, .z0 => (p02_nof_add_zero (ι .z3)).symm
+    | .z4, .z0 => (p02_nof_add_zero (ι .z4)).symm
+    | .z1, .z1 => rfl
+    | .z2, .z1 => rfl
+    | .z3, .z1 => rfl
+    | .z4, .z1 => h5_zero.symm
+    | .z1, .z2 => (h_step2 1).symm
+    | .z2, .z2 => (h_step2 (1 + 1)).symm
+    | .z3, .z2 => ((h_step2 ((1 + 1) + 1)).trans h5_zero).symm
+    | .z4, .z2 => ((h_step2 (((1 + 1) + 1) + 1)).trans h6_eq_1).symm
+    | .z1, .z3 => (h_step3 1).symm
+    | .z2, .z3 => ((h_step3 (1 + 1)).trans h5_zero).symm
+    | .z3, .z3 => ((h_step3 ((1 + 1) + 1)).trans h6_eq_1).symm
+    | .z4, .z3 => ((h_step3 (((1 + 1) + 1) + 1)).trans h7_eq_2).symm
+    | .z1, .z4 => ((h_step4 1).trans h5_zero).symm
+    | .z2, .z4 => ((h_step4 (1 + 1)).trans h6_eq_1).symm
+    | .z3, .z4 => ((h_step4 ((1 + 1) + 1)).trans h7_eq_2).symm
+    | .z4, .z4 => ((h_step4 (((1 + 1) + 1) + 1)).trans h8_eq_3).symm
+  let h_hom : m177_FieldHom GF5 K :=
     { toFun := ι
       map_zero := rfl
       map_one := rfl
@@ -1814,47 +1856,48 @@ theorem m177_gf5_model_theoretic_categoricity
       map_mul := fun a b => by
         cases a with
         | z0 => exact (NonOrderedField.zero_mul (ι b)).symm
-        | z1 => exact (NonOrderedField.one_mul (ι b)).symm
+        | z1 => exact (p02_nof_one_mul (ι b)).symm
         | z2 =>
-          change ι (b + b) = ((1 : K) + 1) * ι b
-          rw [h_add b b, NonOrderedField.right_distrib, NonOrderedField.one_mul]
+          have h2b : GF5.z2 * b = b + b := by cases b <;> rfl
+          rw [h2b, h_add b b]
+          show ι b + ι b = ((1 : K) + 1) * ι b
+          rw [NonOrderedField.right_distrib, p02_nof_one_mul]
         | z3 =>
           have h3b : GF5.z3 * b = (b + b) + b := by cases b <;> rfl
           rw [h3b, h_add (b + b) b, h_add b b]
           show (ι b + ι b) + ι b = (((1 : K) + 1) + 1) * ι b
-          rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib, NonOrderedField.one_mul]
+          rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib, p02_nof_one_mul]
         | z4 =>
           have h4b : GF5.z4 * b = ((b + b) + b) + b := by cases b <;> rfl
           rw [h4b, h_add ((b + b) + b) b, h_add (b + b) b, h_add b b]
           show ((ι b + ι b) + ι b) + ι b = ((((1 : K) + 1) + 1) + 1) * ι b
           rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib,
-              NonOrderedField.right_distrib, NonOrderedField.one_mul] }
-  have h_nz := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.2.1
-  have h_sub := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.1
+              NonOrderedField.right_distrib, p02_nof_one_mul] }
+  have h_nz : ∀ {x : GF5}, x ≠ 0 → ι x ≠ 0 :=
+    (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.2.1
+  have h_sub : ∀ a b : GF5, ι (a - b) = ι a - ι b :=
+    (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.1
   have h_inj : ∀ {a b : GF5}, ι a = ι b → a = b := by
     intro a b hab
     have hd0 : ι (a - b) = 0 := by
-      change h_hom.toFun (a - b) = 0
-      rw [h_sub a b]
-      change ι a - ι b = 0
-      rw [hab, NonOrderedField.sub_self]
+      rw [h_sub a b, hab, NonOrderedField.sub_self]
     cases a <;> cases b
     all_goals
       try rfl
-      try (exact False.elim (h_nz (by intro hc; cases hc) hd0))
+      try (exact False.elim (h_nz (fun hc => GF5.noConfusion hc) hd0))
   have h_uniq : ∀ ψ : m177_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x := by
     intro ψ x
     cases x with
     | z0 => exact ψ.map_zero
     | z1 => exact ψ.map_one
     | z2 =>
-      change ψ.toFun (GF5.z1 + GF5.z1) = (1 : K) + 1
+      change ψ.toFun ((1 : GF5) + 1) = (1 : K) + 1
       rw [ψ.map_add, ψ.map_one]
     | z3 =>
-      change ψ.toFun ((GF5.z1 + GF5.z1) + GF5.z1) = ((1 : K) + 1) + 1
+      change ψ.toFun (((1 : GF5) + 1) + 1) = ((1 : K) + 1) + 1
       rw [ψ.map_add, ψ.map_add, ψ.map_one]
     | z4 =>
-      change ψ.toFun (((GF5.z1 + GF5.z1) + GF5.z1) + GF5.z1) = (((1 : K) + 1) + 1) + 1
+      change ψ.toFun ((((1 : GF5) + 1) + 1) + 1) = (((1 : K) + 1) + 1) + 1
       rw [ψ.map_add, ψ.map_add, ψ.map_add, ψ.map_one]
   exact ⟨h_add, h_hom.map_mul, h_inj, h_uniq⟩
 
@@ -1877,27 +1920,31 @@ structure m177_CircuitGraphHom (G1 G2 : m177_CircuitGraphObj) : Type where
 /-- Zero-axiom Setoid-enriched E-Category `CircGraph` of finite directed circuit graphs. -/
 def m177_CircuitGraphECat : m177_ECategory.{0, 0} m177_CircuitGraphObj where
   Hom := m177_CircuitGraphHom
-  equiv := fun f g => (∀ v, f.mapV v = g.mapV v) ∧ (∀ e, f.mapE e = g.mapE e)
-  id := fun _ =>
-    { mapV := fun v => v
-      mapE := fun e => e
-      comm_src := fun _ => rfl
-      comm_dst := fun _ => rfl }
-  comp := fun f g =>
-    { mapV := fun v => g.mapV (f.mapV v)
-      mapE := fun e => g.mapE (f.mapE e)
-      comm_src := fun e => by rw [g.comm_src (f.mapE e), f.comm_src e]
-      comm_dst := fun e => by rw [g.comm_dst (f.mapE e), f.comm_dst e] }
-  equiv_refl := fun _ => ⟨fun _ => rfl, fun _ => rfl⟩
-  equiv_symm := fun h => ⟨fun v => (h.1 v).symm, fun e => (h.2 e).symm⟩
-  equiv_trans := fun h1 h2 =>
+  equiv := fun {G1 G2} (f g : m177_CircuitGraphHom G1 G2) =>
+    (∀ v, f.mapV v = g.mapV v) ∧ (∀ e, f.mapE e = g.mapE e)
+  id := fun G =>
+    ({ mapV := fun v => v
+       mapE := fun e => e
+       comm_src := fun _ => rfl
+       comm_dst := fun _ => rfl } : m177_CircuitGraphHom G G)
+  comp := fun {G1 G2 G3} (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3) =>
+    ({ mapV := fun v => g.mapV (f.mapV v)
+       mapE := fun e => g.mapE (f.mapE e)
+       comm_src := fun e => (g.comm_src (f.mapE e)).trans (congrArg g.mapV (f.comm_src e))
+       comm_dst := fun e => (g.comm_dst (f.mapE e)).trans (congrArg g.mapV (f.comm_dst e)) } :
+      m177_CircuitGraphHom G1 G3)
+  equiv_refl := fun {_ _} _ => ⟨fun _ => rfl, fun _ => rfl⟩
+  equiv_symm := fun {_ _} {_ _} h => ⟨fun v => (h.1 v).symm, fun e => (h.2 e).symm⟩
+  equiv_trans := fun {_ _} {_ _ _} h1 h2 =>
     ⟨fun v => (h1.1 v).trans (h2.1 v), fun e => (h1.2 e).trans (h2.2 e)⟩
-  comp_congr := fun {f1 f2 g1 g2} hf hg =>
+  comp_congr := fun {G1 G2 G3}
+                    {_f1 f2 : m177_CircuitGraphHom G1 G2}
+                    {g1 _g2 : m177_CircuitGraphHom G2 G3} hf hg =>
     ⟨fun v => (congrArg g1.mapV (hf.1 v)).trans (hg.1 (f2.mapV v)),
      fun e => (congrArg g1.mapE (hf.2 e)).trans (hg.2 (f2.mapE e))⟩
-  id_comp := fun _ => ⟨fun _ => rfl, fun _ => rfl⟩
-  comp_id := fun _ => ⟨fun _ => rfl, fun _ => rfl⟩
-  assoc := fun _ _ _ => ⟨fun _ => rfl, fun _ => rfl⟩
+  id_comp := fun {_ _} _ => ⟨fun _ => rfl, fun _ => rfl⟩
+  comp_id := fun {_ _} _ => ⟨fun _ => rfl, fun _ => rfl⟩
+  assoc := fun {_ _ _ _} _ _ _ => ⟨fun _ => rfl, fun _ => rfl⟩
 
 /-- Contravariant 0-cochain potential pullback `f⁰*(phi₂) = phi₂ ∘ f.mapV` and
     1-cochain branch-voltage pullback `f¹*(v₂) = v₂ ∘ f.mapE` over any `[NonOrderedField K]`. -/
@@ -1947,7 +1994,8 @@ theorem m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
       m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1 =
       m177_pullbackEdge f (m175_nof_coboundary G2.graph phi2) e1 := by
     intro phi2 e1
-    unfold m175_nof_coboundary m177_pullbackPot m177_pullbackEdge
+    show phi2 (f.mapV (G1.graph.src e1)) - phi2 (f.mapV (G1.graph.dst e1)) =
+         phi2 (G2.graph.src (f.mapE e1)) - phi2 (G2.graph.dst (f.mapE e1))
     rw [f.comm_src e1, f.comm_dst e1]
   have h_adjE : ∀ (v2 : Fin G2.E → K) (i1 : Fin G1.E → K),
       m175_nof_dot (m177_pullbackEdge f v2) i1 =
@@ -2011,40 +2059,45 @@ theorem m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
 
 /-! ### Part 5: Symmetric Monoidal Category of Open `N`-Port Multiphysics Networks & Single-Theorem Arbitrary-`N`-Port Architecture Synthesis -/
 
+private theorem p05_dite_true {α : Type u} {P : Prop} [inst : Decidable P]
+    (hP : P) (t : P → α) (e : ¬ P → α) :
+    (if h : P then t h else e h) = t hP := by
+  cases inst with
+  | isTrue _ => rfl
+  | isFalse hnot => exact False.elim (hnot hP)
+
+private theorem p05_dite_false {α : Type u} {P : Prop} [inst : Decidable P]
+    (hnP : ¬ P) (t : P → α) (e : ¬ P → α) :
+    (if h : P then t h else e h) = e hnP := by
+  cases inst with
+  | isTrue hP => exact False.elim (hnP hP)
+  | isFalse _ => rfl
+
 /-- Explicit choice-free block concatenation `(x ⊕ y) : Fin (m + n) → α` on finite port vectors
-    (zero `Quot.sound`, zero `Classical.choice`). -/
+    via decidable `Nat` index comparison (`0 Quot.sound`, `0 Classical.choice`, `0 propext`). -/
 def m177_appendVec {α : Type u} : {m n : Nat} → (Fin m → α) → (Fin n → α) → (Fin (m + n) → α)
   | _, 0, x, _ => x
   | m, n + 1, x, y => fun k =>
-    match lt_or_eq_of_lt_succ k.isLt with
-    | .inl hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨k.val, hlt⟩
-    | .inr _ => y (lastFin n)
+    if hlt : k.val < m + n then
+      m177_appendVec x (fun j => y (castSuccFin j)) ⟨k.val, hlt⟩
+    else
+      y (lastFin n)
 
 private theorem p05_m177_appendVec_castSucc {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin (n + 1) → α) (i : Fin (m + n)) :
     m177_appendVec x y (castSuccFin i) =
-    m177_appendVec x (fun j => y (castSuccFin j)) i := by
-  show (match lt_or_eq_of_lt_succ (castSuccFin i).isLt with
-        | .inl hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨i.val, hlt⟩
-        | .inr _ => y (lastFin n)) =
-       m177_appendVec x (fun j => y (castSuccFin j)) i
-  cases lt_or_eq_of_lt_succ (castSuccFin i).isLt with
-  | inl hlt =>
-    have hi : (⟨i.val, hlt⟩ : Fin (m + n)) = i := fin_eq_of_val_eq rfl
-    rw [hi]
-  | inr heq =>
-    exact False.elim (nat_ne_of_lt i.isLt heq)
+    m177_appendVec x (fun j => y (castSuccFin j)) i :=
+  (p05_dite_true i.isLt
+    (fun hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨i.val, hlt⟩)
+    (fun _ => y (lastFin n))).trans
+    (congrArg (m177_appendVec x (fun j => y (castSuccFin j))) (fin_eq_of_val_eq rfl))
 
 private theorem p05_m177_appendVec_last {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin (n + 1) → α) :
-    m177_appendVec x y (lastFin (m + n)) = y (lastFin n) := by
-  show (match lt_or_eq_of_lt_succ (lastFin (m + n)).isLt with
-        | .inl hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨m + n, hlt⟩
-        | .inr _ => y (lastFin n)) =
-       y (lastFin n)
-  cases lt_or_eq_of_lt_succ (lastFin (m + n)).isLt with
-  | inl hlt => exact False.elim (not_lt_self (m + n) hlt)
-  | inr _ => rfl
+    m177_appendVec x y (lastFin (m + n)) = y (lastFin n) :=
+  p05_dite_false (not_lt_self (m + n))
+    (fun hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨m + n, hlt⟩)
+    (fun _ => y (lastFin n))
 
 /-- **Theorem 177.10 (`m177_nof_finSum_append_and_dot_append`)**:
     Exact block-additivity of `m175_nof_finSum` and bilinear port-power pairing `m175_nof_dot`
@@ -2116,27 +2169,28 @@ structure m177_OpenPortRel (K : Type u) (m n : Nat) : Type (u + 1) where
     - Composition `comp R S` glues all `n` intermediate ports together with exact voltage and current continuity. -/
 def m177_OpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
   Hom := m177_OpenPortRel K
-  equiv := fun R S => ∀ vIn iIn vOut iOut, R.rel vIn iIn vOut iOut ↔ S.rel vIn iIn vOut iOut
+  equiv := fun {_ _} R S => ∀ vIn iIn vOut iOut, R.rel vIn iIn vOut iOut ↔ S.rel vIn iIn vOut iOut
   id := fun _ =>
     { rel := fun vIn iIn vOut iOut => vOut = vIn ∧ iOut = iIn }
   comp := fun {_ n _} R S =>
     { rel := fun vA iA vC iC =>
         ∃ (vB iB : Fin n → K), R.rel vA iA vB iB ∧ S.rel vB iB vC iC }
-  equiv_refl := fun _ _ _ _ _ => ⟨fun h => h, fun h => h⟩
-  equiv_symm := fun h v1 i1 v2 i2 => ⟨fun hs => (h v1 i1 v2 i2).mpr hs, fun hr => (h v1 i1 v2 i2).mp hr⟩
-  equiv_trans := fun h1 h2 v1 i1 v2 i2 =>
+  equiv_refl := fun {_ _} _ _ _ _ _ => ⟨fun h => h, fun h => h⟩
+  equiv_symm := fun {_ _} {_ _} h v1 i1 v2 i2 =>
+    ⟨fun hs => (h v1 i1 v2 i2).mpr hs, fun hr => (h v1 i1 v2 i2).mp hr⟩
+  equiv_trans := fun {_ _} {_ _ _} h1 h2 v1 i1 v2 i2 =>
     ⟨fun hr => (h2 v1 i1 v2 i2).mp ((h1 v1 i1 v2 i2).mp hr),
      fun ht => (h1 v1 i1 v2 i2).mpr ((h2 v1 i1 v2 i2).mpr ht)⟩
-  comp_congr := fun hf hg vA iA vC iC =>
+  comp_congr := fun {_ _ _} {_ _ _ _} hf hg vA iA vC iC =>
     ⟨fun ⟨vB, iB, hR, hS⟩ => ⟨vB, iB, (hf vA iA vB iB).mp hR, (hg vB iB vC iC).mp hS⟩,
      fun ⟨vB, iB, hR, hS⟩ => ⟨vB, iB, (hf vA iA vB iB).mpr hR, (hg vB iB vC iC).mpr hS⟩⟩
-  id_comp := fun R vA iA vB iB =>
+  id_comp := fun {_ _} R vA iA vB iB =>
     ⟨fun ⟨vMid, iMid, ⟨hv, hi⟩, hR⟩ => by rw [hv, hi] at hR; exact hR,
      fun hR => ⟨vA, iA, ⟨rfl, rfl⟩, hR⟩⟩
-  comp_id := fun R vA iA vB iB =>
+  comp_id := fun {_ _} R vA iA vB iB =>
     ⟨fun ⟨vMid, iMid, hR, ⟨hv, hi⟩⟩ => by rw [← hv, ← hi] at hR; exact hR,
      fun hR => ⟨vB, iB, hR, ⟨rfl, rfl⟩⟩⟩
-  assoc := fun f g h vA iA vD iD =>
+  assoc := fun {_ _ _ _} f g h vA iA vD iD =>
     ⟨fun ⟨vC, iC, ⟨vB, iB, hf, hg⟩, hh⟩ => ⟨vB, iB, hf, ⟨vC, iC, hg, hh⟩⟩,
      fun ⟨vB, iB, hf, ⟨vC, iC, hg, hh⟩⟩ => ⟨vC, iC, ⟨vB, iB, hf, hg⟩, hh⟩⟩
 
@@ -2285,7 +2339,7 @@ theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
     (∀ (vIn iIn vTerm iTerm : Fin N → K),
       ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X)
                                   (m177_nPortLoadTermination N Zload)).rel vIn iIn vTerm iTerm →
-      ∃ (vMid iMid : Fin N → K),
+      ∃ (_vMid iMid : Fin N → K),
         (∀ p : Fin N, iMid p = vIn p / X p) ∧
         (∀ p : Fin N, iIn p = (Zload p * vIn p) / NonOrderedField.sq (X p)) ∧
         (∀ p : Fin N, Zload p = 0 → iIn p = 0) ∧
@@ -2303,7 +2357,7 @@ theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
       _ = X p * (iIn p * iOut p) := by rw [NonOrderedField.mul_comm (iOut p) (iIn p)]
       _ = (X p * iIn p) * iOut p := (NonOrderedField.mul_assoc (X p) (iIn p) (iOut p)).symm
   refine ⟨h_lossless, ?_⟩
-  intro vIn iIn vTerm iTerm ⟨vMid, iMid, ⟨h_gyr1, h_gyr2⟩, ⟨h_load, _, _⟩⟩
+  intro vIn iIn _vTerm _iTerm ⟨vMid, iMid, ⟨h_gyr1, h_gyr2⟩, ⟨h_load, _, _⟩⟩
   refine ⟨vMid, iMid, ?_, ?_, ?_, ?_, ?_⟩
   · intro p
     exact (NonOrderedField.eq_div_iff_mul_eq (hX p)).mpr (h_gyr1 p).symm
@@ -2326,8 +2380,6 @@ theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
     apply NonOrderedField.eq_of_mul_left_cancel hXp
     rw [← h_gyr2 p, h_load p, hZ0, NonOrderedField.zero_mul, NonOrderedField.mul_zero]
   · intro q hZq
-    have hXq2 : NonOrderedField.sq (X q) ≠ 0 :=
-      NonOrderedField.mul_ne_zero (hX q) (hX q)
     have h_sq_iIn : NonOrderedField.sq (X q) * iIn q = Zload q * vIn q := by
       unfold NonOrderedField.sq
       calc (X q * X q) * iIn q
@@ -2338,7 +2390,6 @@ theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
               NonOrderedField.mul_comm (X q) (Zload q),
               NonOrderedField.mul_assoc (Zload q) (X q) (iMid q)]
         _ = Zload q * vIn q := by rw [← h_gyr1 q]
-    have _ := hXq2
     apply NonOrderedField.eq_of_mul_left_cancel hZq
     calc Zload q * vIn q
       _ = NonOrderedField.sq (X q) * iIn q := h_sq_iIn.symm
