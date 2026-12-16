@@ -1,0 +1,503 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=14mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% Exact requested palette: #0f2942 / #d97706 / #f4f7fb
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{icebg}{HTML}{F4F7FB}
+\definecolor{tealacc}{HTML}{0F766E}
+\definecolor{crimson}{HTML}{B91C1C}
+\definecolor{slate}{HTML}{475569}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=amber,
+  pdftitle={Module 136 Illustrated STEM Visual Guide: Charge-Sharing Braids and Single-Pin Hankel Diagnostics},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory (10th-Grade STEM Visual Guide)}
+}
+
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{amber}\leaders\hrule height \headrulewidth\hfill}}
+\lhead{\footnotesize\bfseries\color{navy} MODULE 136 ILLUSTRATED STEM VISUAL GUIDE}
+\rhead{\footnotesize\color{slate} Charge-Sharing Braids, Greedy Heat Dominance \& Hankel Diagnostics}
+\cfoot{\footnotesize\color{navy}\textbf{Page \thepage\ of 4}}
+
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+% Reusable styled boxes
+\newcommand{\herobanner}[2]{%
+  \noindent\colorbox{navy}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+      \vspace{6pt}\hspace{4pt}%
+      \begin{minipage}{\dimexpr\textwidth-16pt\relax}
+        {\LARGE\bfseries\color{white} #1\par}
+        \vspace{3pt}
+        {\normalsize\color{amber!40!white} #2\par}
+      \end{minipage}
+      \vspace{6pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\newcommand{\sectionbar}[2]{%
+  \vspace{4pt}\noindent\colorbox{navy!95}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+      \vspace{3pt}\hspace{4pt}{\large\bfseries\color{white} #1}\hfill{\small\bfseries\color{amber!55!white} #2}\hspace{4pt}\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\newcommand{\eqbox}[2]{%
+  \noindent\colorbox{icebg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{navy}#1}\vspace{-3pt}
+      #2\vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newcommand{\usagebox}[2]{%
+  \noindent\colorbox{amber!12}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{amber!85!black}REAL-WORLD USAGE --- #1:}\hspace{0.4em}{\color{navy}#2}\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+% ============================================================================
+% PAGE 1: HERO + FAMILY I (THEOREMS 1-4)
+% ============================================================================
+\thispagestyle{empty}
+\herobanner{Three Buckets of Charge, Two Switches, One Secret Pin}{Module 136: Non-Commutative Charge-Sharing Braids, Greedy Heat Dominance \& Single-Pin Hankel X-Ray Vision}
+
+\noindent\colorbox{icebg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\small
+    \textbf{\color{navy}What You Will Master in 4 Pages:} Imagine three capacitors connected in a row by two electronic switches. Every time you flip a switch, electric charge rushes from the higher-voltage capacitor to the lower-voltage one, warming up the switch wire. In this guide, you will see \textbf{four surprising laws} (all 12 public theorems formally proven from scratch in Lean~4.15.0 with zero shortcuts, and tested in \texttt{ngspice-39} circuit simulation) using real hardware numbers: \textbf{$C_1 = 4\text{\,mF}$, $C_2 = 2\text{\,mF}$, $C_3 = 6\text{\,mF}$} starting at \textbf{$v_1 = 4.2\text{\,V}$, $v_2 = 3.5\text{\,V}$, $v_3 = 2.6\text{\,V}$}.
+    \vspace{3pt}%
+  }%
+}\vspace{4pt}
+
+\sectionbar{Part 1: Pairwise Charge Sharing \& One-Step Spectral Collapse}{Theorems 1 -- 4}
+
+Think of each capacitor $C$ like a vertical water tank whose cross-sectional area is $C$ (in millifarads, mF) and whose water height is voltage $v$ (in volts, V). The total amount of water is electric charge $q = C v$ (in millicoulombs, mC), and the stored gravitational-like electrical energy is $E = \frac{1}{2} C v^2$ (in millijoules, mJ).
+
+When switch $S_{12}$ closes between $C_1$ and $C_2$, charge flows until both voltages equalize at their weighted average $v_m$. Amazingly, \textbf{Theorem~1 \& Theorem~2} prove that the total heat $H_{12}$ burned in the switch resistor \emph{does not depend on the switch resistance $R_{\mathrm{on}}$ at all}! Whether $R_{\mathrm{on}} = 10\text{\,m}\Omega$ or $1.0\,\Omega$ (a $100\times$ change), the exact same energy vanishes as heat---only the settling speed $\tau_{12} = R_{\mathrm{on12}}\frac{C_1 C_2}{C_1+C_2}$ changes!
+
+\eqbox{Exact Equations (Theorems 1--4): Shared Voltage, $R_{\mathrm{on}}$-Free Heat \& Contraction Factor $\kappa_{123}$}{%
+\begin{align*}
+  v_m &= \frac{C_1 v_1 + C_2 v_2}{C_1 + C_2} = \frac{4(4.2) + 2(3.5)}{4+2} = 3.967\text{\,V},
+  & H_{12} &= \frac{1}{2}\frac{C_1 C_2}{C_1+C_2}(v_1-v_2)^2 = 0.3267\text{\,mJ}, \\
+  E_{\mathrm{free}}(s) &= E(s) - \frac{Q_{\mathrm{tot}}^2}{2C_{\mathrm{tot}}},
+  & \kappa_{123} &= \frac{C_1 C_3}{(C_1+C_2)(C_2+C_3)} = \frac{4 \times 6}{6 \times 8} = \mathbf{0.500}.
+\end{align*}%
+}
+
+Even better: \textbf{Theorems~3 \& 4} reveal \emph{One-Step Spectral Collapse}. Total energy splits into unrecoverable equilibrium energy $E_\infty = Q_{\mathrm{tot}}^2/(2C_{\mathrm{tot}}) = 64.682\text{\,mJ}$ plus ``free'' imbalance energy $E_{\mathrm{free}}$. Right after the \emph{very first} switch closure, every single alternating switch multiplies $E_{\mathrm{free}}$ by the \textbf{exact constant} $\kappa_{123} = 0.500$! No complicated multi-exponential wobble---just a clean geometric halving staircase ($2.802 \to 1.401 \to 0.700 \to 0.350\text{\,mJ}$).
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  % Left: Water tank / Capacitor analogy
+  \draw[fill=icebg, draw=navy!40, rounded corners=4pt] (-0.4,-1.05) rectangle (8.3,3.55);
+  \node[font=\bfseries\color{navy}] at (3.95, 3.25) {Hardware Bank \& Water-Tank Analogy};
+
+  % Tank C1
+  \draw[thick, navy, fill=white] (0.2, 0.2) rectangle (1.6, 2.5);
+  \fill[navy!25] (0.2, 0.2) rectangle (1.6, 2.25);
+  \draw[very thick, navy] (0.2, 2.25) -- (1.6, 2.25);
+  \node[font=\scriptsize\bfseries, navy] at (0.9, 1.25) {$v_1 = 4.2$\,V};
+  \node[font=\scriptsize, slate] at (0.9, -0.1) {$C_1 = 4$\,mF};
+
+  % Tank C2
+  \draw[thick, navy, fill=white] (3.35, 0.2) rectangle (4.35, 2.5);
+  \fill[amber!30] (3.35, 0.2) rectangle (4.35, 1.85);
+  \draw[very thick, amber] (3.35, 1.85) -- (4.35, 1.85);
+  \node[font=\scriptsize\bfseries, navy] at (3.85, 1.05) {$3.5$\,V};
+  \node[font=\scriptsize, slate] at (3.85, -0.1) {$C_2 = 2$\,mF};
+
+  % Tank C3
+  \draw[thick, navy, fill=white] (6.1, 0.2) rectangle (7.9, 2.5);
+  \fill[tealacc!25] (6.1, 0.2) rectangle (7.9, 1.35);
+  \draw[very thick, tealacc] (6.1, 1.35) -- (7.9, 1.35);
+  \node[font=\scriptsize\bfseries, navy] at (7.0, 0.8) {$v_3 = 2.6$\,V};
+  \node[font=\scriptsize, slate] at (7.0, -0.1) {$C_3 = 6$\,mF};
+
+  % Pipes / switches
+  \draw[very thick, amber] (1.6, 0.55) -- (3.35, 0.55);
+  \node[draw=amber, fill=amber!15, rounded corners=2pt, font=\scriptsize\bfseries, inner sep=2pt] at (2.47, 0.55) {$S_{12}$ ($50\text{\,m}\Omega$)};
+  \draw[very thick, amber] (4.35, 0.55) -- (6.1, 0.55);
+  \node[draw=amber, fill=amber!15, rounded corners=2pt, font=\scriptsize\bfseries, inner sep=2pt] at (5.22, 0.55) {$S_{23}$ ($85\text{\,m}\Omega$)};
+
+  % Equilibrium dashed line
+  \draw[dashed, thick, crimson] (0.0, 1.72) -- (8.1, 1.72);
+  \node[font=\scriptsize\bfseries, crimson, fill=icebg, inner sep=1pt] at (6.75, 2.75) {$V_\infty = 3.283$\,V};
+  \draw[-{Stealth}, crimson] (6.75, 2.58) -- (6.75, 1.76);
+
+  \node[font=\scriptsize, navy, align=center] at (3.95, -0.68) {Total Charge $Q_{\mathrm{tot}} = 39.4$\,mC stays \textbf{100\% constant};\\excess energy turns into $R_{\mathrm{on}}$-independent heat!};
+
+  % Right: Spectral Collapse PGFPlot
+  \begin{axis}[
+    at={(9.2cm,-0.65cm)},
+    width=8.6cm, height=4.1cm,
+    ybar, bar width=16pt,
+    xlabel={\scriptsize Switch Closure Step $m$ (Schedule A)},
+    ylabel={\scriptsize Free Energy $E_{\mathrm{free}}$ (mJ)},
+    ymin=0, ymax=3.5,
+    xtick={0,1,2,3,4,5},
+    xticklabels={Start, $m{=}1$, $m{=}2$, $m{=}3$, $m{=}4$, $m{=}5$},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries One-Step Spectral Collapse ($\kappa_{123} = 0.500$)},
+    title style={yshift=-4pt, color=navy},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, color=navy, above}
+  ]
+    \addplot[fill=navy!80, draw=navy] coordinates {
+      (0, 3.13) (1, 2.80) (2, 1.40) (3, 0.70) (4, 0.35) (5, 0.18)
+    };
+    \draw[-{Stealth}, very thick, amber] (axis cs:1.2,2.85) to[bend left=25] node[above, font=\tiny\bfseries, amber] {$\times 0.5$} (axis cs:1.95,1.55);
+    \draw[-{Stealth}, very thick, amber] (axis cs:2.2,1.48) to[bend left=25] node[above, font=\tiny\bfseries, amber] {$\times 0.5$} (axis cs:2.95,0.85);
+    \draw[-{Stealth}, very thick, amber] (axis cs:3.2,0.78) to[bend left=25] node[above, font=\tiny\bfseries, amber] {$\times 0.5$} (axis cs:3.95,0.48);
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\usagebox{Supercapacitor \& DC-Link Thermal Budgeting}{%
+Because Joule heat $H_{12}$ is independent of MOSFET on-resistance $R_{\mathrm{on}}$, buying a $10\times$ more expensive ultra-low-$R_{\mathrm{on}}$ MOSFET \textbf{does not reduce total switching heat} in a direct charge-sharing balancer! Instead, engineers choose $R_{\mathrm{on}}$ solely to control peak surge current and settling time $\tau = R_{\mathrm{on}} C_{\mathrm{eq}}$, while using $\kappa_{123}$ to predict exactly how many cycles reach $99\%$ balance.}
+
+\newpage
+
+% ============================================================================
+% PAGE 2: FAMILY II (THEOREMS 5-6) - GREEDY HEAT DOMINANCE
+% ============================================================================
+\sectionbar{Part 2: Why Order Matters Forever --- All-Horizon Greedy Heat Dominance}{Theorems 5 -- 6}
+
+Suppose you want to balance our three-capacitor bank $(4,2,6)\text{\,mF}$ starting from $(4.2\text{\,V}, 3.5\text{\,V}, 2.6\text{\,V})$. You have two alternating schedules to choose from:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Schedule A (Cooler First):} Close $S_{12}$ first, then alternate $S_{12} \to S_{23} \to S_{12} \to S_{23} \dots$
+  \item \textbf{Schedule B (Hotter First):} Close $S_{23}$ first, then alternate $S_{23} \to S_{12} \to S_{23} \to S_{12} \dots$
+\end{itemize}
+On Step~1, closing $S_{12}$ burns $H_{12} = 0.3267\text{\,mJ}$, while closing $S_{23}$ burns $H_{23} = 0.6075\text{\,mJ}$. So Schedule~A saves $\Delta E_0 = H_{23} - H_{12} = +0.2808\text{\,mJ}$ right away.
+
+\textbf{The Big Question:} If you keep alternating for 2, 3, 4, or 100 steps, can Schedule~B ever ``catch up'' and overtake Schedule~A in stored energy? \textbf{Theorems~5 \& 6 prove the answer is NO---NEVER!}
+
+\eqbox{Exact Equations (Theorems 5--6): All-Horizon Energy Commutator \& Zero Crossover}{%
+\[
+  E(\text{schedA}_k) - E(\text{schedB}_k) = \kappa_{123}^k \bigl(H_{23}(s) - H_{12}(s)\bigr)
+  = (0.5)^k \times (+0.28083\text{\,mJ}) > 0 \quad \text{for ALL } k \ge 0.
+\]%
+}
+
+Because $\kappa_{123} > 0$, the sign of $E(\text{schedA}_k) - E(\text{schedB}_k)$ is \textbf{locked forever} by the very first switch! Whichever switch burns less heat on Step~1 strictly wins in retained energy (and loses less heat) at \emph{every single finite step $k = 0, 1, 2, \dots$} with zero horizon crossover.
+
+\begin{center}
+\begin{tikzpicture}
+  % Left: Stored Energy Comparison
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.6cm, height=5.2cm,
+    xlabel={\scriptsize Switch Step $m = k+1$},
+    ylabel={\scriptsize Stored Energy $E$ (mJ)},
+    xmin=0.7, xmax=6.3, ymin=64.5, ymax=67.8,
+    xtick={1,2,3,4,5,6},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries Schedule A Strictly Stays Above Schedule B},
+    title style={color=navy},
+    legend style={font=\scriptsize, at={(0.97,0.96)}, anchor=north east, fill=white, draw=navy!30}
+  ]
+    \addplot[very thick, navy, mark=*, mark size=2.3pt] coordinates {
+      (1, 67.483) (2, 66.083) (3, 65.382) (4, 65.032) (5, 64.857) (6, 64.769)
+    };
+    \addlegendentry{Schedule A ($S_{12}$ first)}
+    \addplot[very thick, amber, dashed, mark=triangle*, mark size=2.4pt] coordinates {
+      (1, 67.203) (2, 65.942) (3, 65.312) (4, 64.997) (5, 64.839) (6, 64.760)
+    };
+    \addlegendentry{Schedule B ($S_{23}$ first)}
+    \addplot[dotted, thick, crimson, domain=0.7:6.3] {64.682};
+    \addlegendentry{$E_\infty = 64.682$\,mJ}
+    \draw[{Stealth}-{Stealth}, thick, tealacc] (axis cs:1,67.203) -- (axis cs:1,67.483);
+    \node[font=\tiny\bfseries, tealacc, right] at (axis cs:1.08,67.34) {$+0.281$\,mJ};
+  \end{axis}
+
+  % Right: Exact Halving of Energy Advantage (log scale)
+  \begin{axis}[
+    at={(9.4cm,0cm)},
+    width=8.5cm, height=5.2cm,
+    ymode=log,
+    xlabel={\scriptsize Horizon Index $k$ ($m = k+1$)},
+    ylabel={\scriptsize Energy Advantage $\Delta E_k = E_A - E_B$ (mJ)},
+    xmin=-0.3, xmax=5.3, ymin=0.005, ymax=0.55,
+    xtick={0,1,2,3,4,5},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries Exact Geometric Decay (Verified in \texttt{ngspice-39})},
+    title style={color=navy},
+    legend style={font=\scriptsize, at={(0.97,0.96)}, anchor=north east, fill=white, draw=navy!30}
+  ]
+    \addplot[very thick, navy, mark=square*, mark size=2.3pt] coordinates {
+      (0, 0.28083) (1, 0.14042) (2, 0.07021) (3, 0.03510) (4, 0.01755) (5, 0.00878)
+    };
+    \addlegendentry{Exact Lean Formula}
+    \addplot[only marks, amber, mark=o, mark size=3.3pt, very thick] coordinates {
+      (0, 0.28084) (1, 0.14042) (2, 0.07020) (3, 0.03510)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B136\_03})}
+    \node[font=\scriptsize\bfseries, crimson, fill=white, inner sep=2pt, rounded corners=2pt, draw=crimson!40] at (axis cs:2.1,0.014) {Always $>0$: Zero Crossover!};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\vspace{2pt}
+\begin{table}[!h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}cXXXXc@{}}
+\toprule
+\textbf{Step $m$} & \textbf{Sched A Energy $E_A$} & \textbf{Sched B Energy $E_B$} & \textbf{Exact $\Delta E = E_A - E_B$} & \textbf{\texttt{ngspice-39} $\Delta E$} & \textbf{Winner} \\
+\midrule
+1 ($k{=}0$) & $67.4833$\,mJ & $67.2025$\,mJ & $+0.28083$\,mJ & $+0.28084$\,mJ & \textbf{\color{navy}Sched A} \\
+2 ($k{=}1$) & $66.0825$\,mJ & $65.9421$\,mJ & $+0.14042$\,mJ & $+0.14042$\,mJ & \textbf{\color{navy}Sched A} \\
+3 ($k{=}2$) & $65.3821$\,mJ & $65.3119$\,mJ & $+0.07021$\,mJ & $+0.07020$\,mJ & \textbf{\color{navy}Sched A} \\
+4 ($k{=}3$) & $65.0319$\,mJ & $64.9968$\,mJ & $+0.03510$\,mJ & $+0.03510$\,mJ & \textbf{\color{navy}Sched A} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\usagebox{Zero-Hardware-Cost Balancer Clock Gating}{%
+In supercapacitor modules and DC-link capacitor balancers, the controller only runs a finite burst of $N$ switching cycles before entering standby. By adding \textbf{two lines of firmware} that check $H_{12} < H_{23}$ and start with the cooler switch first, engineers guarantee strictly lower switch heating and higher retained energy for \emph{every} burst length $N$, with zero extra components and zero extra PCB area!}
+
+\newpage
+
+% ============================================================================
+% PAGE 3: FAMILY III (THEOREMS 7-8) - ARTIN BRAID & ISO-HEAT CONE
+% ============================================================================
+\sectionbar{Part 3: The Dissipative Artin Braid \& The Iso-Heat Cone}{Theorems 7 -- 8}
+
+In knot theory and braid groups, three strands satisfy the famous \textbf{Artin braid relation}: twisting strands $(1,2)$, then $(2,3)$, then $(1,2)$ produces the exact same tangle as twisting $(2,3)$, then $(1,2)$, then $(2,3)$. Does charge sharing obey the Artin braid relation?
+
+\textbf{Theorem~7 proves it breaks in a razor-sharp geometric way!} Because charge sharing is irreversible (it burns heat), the two 3-step words $S_{12}S_{23}S_{12}$ and $S_{23}S_{12}S_{23}$ land on \textbf{different voltages} at every single capacitor. Even more remarkably, every two additional alternating steps shrink the 3-node voltage gap vector by the exact scalar $\kappa_{123}$ across all three cells simultaneously:
+
+\eqbox{Exact Equations (Theorems 7--8): Two-Step Braid Scaling \& Iso-Dissipative Cone}{%
+\begin{align*}
+  v_i(\text{schedA}_{k+2}) - v_i(\text{schedB}_{k+2}) &= \kappa_{123}\bigl(v_i(\text{schedA}_k) - v_i(\text{schedB}_k)\bigr), \qquad i \in \{1,2,3\}, \\
+  E(S_{12}S_{23}S_{12}(s)) = E(S_{23}S_{12}S_{23}(s)) &\iff H_{12}(s) = H_{23}(s).
+\end{align*}%
+}
+
+\textbf{The Mind-Bending Twist (Theorem~8):} What if you tune the starting voltages so that $H_{12}(s) = H_{23}(s)$ (the \emph{iso-dissipative cone})? Then both 3-step braid schedules burn the \textbf{exact same total heat} ($|\Delta E_{\mathrm{braid}}| = 0.0000\,\mu\text{J}$ in \texttt{ngspice-39} benchmark \texttt{B136\_05} on a $6{:}2{:}1$ capacitor bank)---yet the capacitors still finish up to \textbf{312.50\,mV apart}! Equal energy loss does \emph{not} mean equal cell voltages.
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  % Left: Dissipative Artin Braid Diagram
+  \draw[fill=icebg, draw=navy!40, rounded corners=4pt] (-0.3,-0.6) rectangle (8.4,5.0);
+  \node[font=\bfseries\color{navy}] at (4.05, 4.65) {Dissipative Artin Braid: $S_{12}S_{23}S_{12} \neq S_{23}S_{12}S_{23}$};
+
+  % Schedule A braid (left column inside box)
+  \node[font=\scriptsize\bfseries, navy] at (1.85, 4.22) {Word A: $S_{12} \to S_{23} \to S_{12}$};
+  \draw[very thick, navy] (0.7, 3.60) -- (0.7, 0.35);
+  \draw[very thick, amber] (1.85, 3.60) -- (1.85, 0.35);
+  \draw[very thick, tealacc] (3.0, 3.60) -- (3.0, 0.35);
+  \node[font=\tiny\bfseries, navy, above] at (0.7, 3.62) {$C_1$};
+  \node[font=\tiny\bfseries, amber, above] at (1.85, 3.62) {$C_2$};
+  \node[font=\tiny\bfseries, tealacc, above] at (3.0, 3.62) {$C_3$};
+  % Crossings A
+  \draw[fill=navy!15, draw=navy, thick, rounded corners=2pt] (0.55, 3.05) rectangle (2.0, 3.42);
+  \node[font=\tiny\bfseries, navy] at (1.27, 3.23) {$S_{12}$};
+  \draw[fill=amber!20, draw=amber, thick, rounded corners=2pt] (1.7, 2.05) rectangle (3.15, 2.42);
+  \node[font=\tiny\bfseries, amber!80!black] at (2.42, 2.23) {$S_{23}$};
+  \draw[fill=navy!15, draw=navy, thick, rounded corners=2pt] (0.55, 1.05) rectangle (2.0, 1.42);
+  \node[font=\tiny\bfseries, navy] at (1.27, 1.23) {$S_{12}$};
+  \node[font=\tiny, slate] at (1.85, 0.1) {Ends with $v_1 = v_2 \neq v_3$};
+
+  % != symbol
+  \node[font=\Large\bfseries, crimson] at (4.05, 2.23) {$\neq$};
+
+  % Schedule B braid (right column inside box)
+  \node[font=\scriptsize\bfseries, amber!85!black] at (6.25, 4.22) {Word B: $S_{23} \to S_{12} \to S_{23}$};
+  \draw[very thick, navy] (5.1, 3.60) -- (5.1, 0.35);
+  \draw[very thick, amber] (6.25, 3.60) -- (6.25, 0.35);
+  \draw[very thick, tealacc] (7.4, 3.60) -- (7.4, 0.35);
+  \node[font=\tiny\bfseries, navy, above] at (5.1, 3.62) {$C_1$};
+  \node[font=\tiny\bfseries, amber, above] at (6.25, 3.62) {$C_2$};
+  \node[font=\tiny\bfseries, tealacc, above] at (7.4, 3.62) {$C_3$};
+  % Crossings B
+  \draw[fill=amber!20, draw=amber, thick, rounded corners=2pt] (6.1, 3.05) rectangle (7.55, 3.42);
+  \node[font=\tiny\bfseries, amber!80!black] at (6.82, 3.23) {$S_{23}$};
+  \draw[fill=navy!15, draw=navy, thick, rounded corners=2pt] (4.95, 2.05) rectangle (6.4, 2.42);
+  \node[font=\tiny\bfseries, navy] at (5.67, 2.23) {$S_{12}$};
+  \draw[fill=amber!20, draw=amber, thick, rounded corners=2pt] (6.1, 1.05) rectangle (7.55, 1.42);
+  \node[font=\tiny\bfseries, amber!80!black] at (6.82, 1.23) {$S_{23}$};
+  \node[font=\tiny, slate] at (6.25, 0.1) {Ends with $v_1 \neq v_2 = v_3$};
+
+  \node[font=\scriptsize\bfseries, crimson] at (4.05, -0.32) {On Iso-Heat Cone: $|\Delta E| = 0.000$\,mJ yet $\max|\Delta v| = 312.5$\,mV!};
+
+  % Right: Bar plot of 2-step braid voltage anomaly contraction (B136_04, kappa = 0.25)
+  \begin{axis}[
+    at={(9.5cm,-0.25cm)},
+    width=8.4cm, height=5.1cm,
+    ybar, bar width=14pt,
+    ylabel={\scriptsize Voltage Anomaly $\Delta v_i = v_{A,i} - v_{B,i}$ (V)},
+    ymin=-1.1, ymax=1.9,
+    symbolic x coords={Node $v_1$, Node $v_2$, Node $v_3$},
+    xtick=data,
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries Theorem 7 in \texttt{ngspice-39} (\texttt{B136\_04}, $\kappa = 0.25$)},
+    title style={color=navy},
+    legend style={font=\scriptsize, at={(0.97,0.96)}, anchor=north east, fill=white, draw=navy!30}
+  ]
+    \addplot[fill=navy!80, draw=navy] coordinates {
+      (Node $v_1$, -0.60) (Node $v_2$, 1.60) (Node $v_3$, -0.90)
+    };
+    \addlegendentry{Step $m{=}1$: $\Delta v(1)$}
+    \addplot[fill=amber!85, draw=amber!90!black] coordinates {
+      (Node $v_1$, -0.15) (Node $v_2$, 0.40) (Node $v_3$, -0.225)
+    };
+    \addlegendentry{Step $m{=}3$: $\Delta v(3) = 0.25\,\Delta v(1)$}
+    \draw[thick, black!60] (axis cs:Node $v_1$,0) -- (axis cs:Node $v_3$,0);
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\noindent\colorbox{icebg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\small
+    \textbf{\color{navy}Why Does Every Node Shrink by the Exact Same $\kappa_{123}$?}
+    Because total charge $Q_{\mathrm{tot}}$ is identical in both schedules, the difference vector $\Delta v = v_A - v_B$ always has zero weighted sum ($C_1 \Delta v_1 + C_2 \Delta v_2 + C_3 \Delta v_3 = 0$). After one full round-trip ($S_{12}$ then $S_{23}$), that zero-charge difference vector lands right back on itself, scaled by $\kappa_{123}$ to machine precision ($5.92 \times 10^{-15}$ error in \texttt{ngspice-39}!).
+    \vspace{3pt}%
+  }%
+}\vspace{4pt}
+
+\usagebox{Switch-Order Fault Detection \& DC-Link Symmetry Checks}{%
+In high-reliability DC-link capacitor chains and switched-capacitor voltage dividers, a glitch that swaps gate-drive phase order ($S_{12}$ before $S_{23}$ vs.\ $S_{23}$ before $S_{12}$) can leave total temperature rise completely unchanged (on the iso-dissipative cone!) while introducing a large cell-voltage imbalance ($>300\text{\,mV}$). Monitoring the exact braid voltage signature detects gate-driver phase swaps that thermal sensors alone would completely miss.}
+
+\newpage
+
+% ============================================================================
+% PAGE 4: FAMILY IV (THEOREMS 9-12) - SINGLE-PIN 4-SAMPLE HANKEL X-RAY VISION
+% ============================================================================
+\sectionbar{Part 4: Single-Pin X-Ray Vision --- 4 Voltage Samples Reveal Everything!}{Theorems 9 -- 12}
+
+Here is the grand finale of Module~136. Imagine your three capacitors are sealed inside a pack, and you are \textbf{only allowed to connect ONE voltmeter pin} to the middle capacitor $v_2$. You have \textbf{zero current sensors} and you cannot touch $C_1$ or $C_3$. You run Schedule~A for just four steps and write down four numbers from that single pin:
+\[
+  u_1 = 3.9667\text{\,V}, \qquad u_2 = 2.9417\text{\,V}, \qquad u_3 = 3.6250\text{\,V}, \qquad u_4 = 3.1125\text{\,V}.
+\]
+\textbf{Theorems~9, 10, 11, and 12} prove that those four numbers alone unlock the entire hidden circuit!
+
+\eqbox{Exact Equations (Theorems 9--11): Single-Pin Blind Reconstruction \& $2\times 2$ Hankel Predictor}{%
+\begin{gather*}
+  C_1 = C_2 \frac{u_3 - u_2}{u_1 - u_3} = 2\text{\,mF} \times \frac{0.6833}{0.3417} = \mathbf{4.000\text{\,mF}}, \qquad
+  C_3 = C_2 \frac{u_3 - u_4}{u_4 - u_2} = 2\text{\,mF} \times \frac{0.5125}{0.1708} = \mathbf{6.000\text{\,mF}}, \\[2pt]
+  \kappa_{123} = \frac{u_3 - u_4}{u_1 - u_2} = \frac{0.5125}{1.0250} = \mathbf{0.500}, \qquad
+  v_3 = \frac{u_1 u_2 - u_1 u_4 - u_2^2 + u_2 u_3}{u_3 - u_4} = \mathbf{2.600\text{\,V}}, \\[2pt]
+  V_\infty = \frac{u_1 u_4 - u_2 u_3}{(u_1 - u_2) - u_3 + u_4} = \frac{197}{60} = \mathbf{3.2833\text{\,V}} \quad \text{(needs ZERO knowledge of } C_1, C_2, C_3\text{!)}.
+\end{gather*}%
+}
+
+Notice the magic of the last two lines: $\kappa_{123}$, the hidden starting voltage $v_3$, and the final infinite-horizon resting voltage $V_\infty$ do not even require knowing the middle capacitor $C_2$! The formula for $V_\infty$ is a $2\times 2$ Hankel determinant ratio (a cousin of Aitken's $\Delta^2$ acceleration method) that jumps straight to $t = \infty$ in just 4 readings.
+
+\begin{center}
+\begin{tikzpicture}
+  % Left: Single-Pin 4-Sample Waveform -> Hankel Jump
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.7cm, height=4.45cm,
+    xlabel={\scriptsize Single-Pin Reading Index at $v_2$},
+    ylabel={\scriptsize Measured Voltage (V)},
+    xmin=0.7, xmax=5.3, ymin=2.75, ymax=4.15,
+    xtick={1,2,3,4,5},
+    xticklabels={$u_1$,$u_2$,$u_3$,$u_4$,$t{\to}\infty$},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries 4 Readings Jump Straight to $V_\infty$},
+    title style={color=navy}
+  ]
+    \addplot[very thick, navy, mark=*, mark size=2.5pt] coordinates {
+      (1, 3.9667) (2, 2.9417) (3, 3.6250) (4, 3.1125)
+    };
+    \addplot[only marks, crimson, mark=star, mark size=4pt, very thick] coordinates {
+      (5, 3.2833)
+    };
+    \addplot[dashed, thick, crimson, domain=0.7:5.3] {3.2833};
+    \draw[-{Stealth}, very thick, amber] (axis cs:4.1,3.14) to[bend right=25] node[below, font=\tiny\bfseries, amber!85!black] {Hankel Jump!} (axis cs:4.92,3.26);
+    \node[font=\tiny\bfseries, navy, above] at (axis cs:1,3.97) {3.967\,V};
+    \node[font=\tiny\bfseries, navy, below] at (axis cs:2,2.93) {2.942\,V};
+    \node[font=\tiny\bfseries, navy, above] at (axis cs:3,3.63) {3.625\,V};
+    \node[font=\tiny\bfseries, navy, below] at (axis cs:4,3.10) {3.113\,V};
+    \node[font=\tiny\bfseries, crimson, above] at (axis cs:4.85,3.33) {$3.283$\,V};
+  \end{axis}
+
+  % Right: Real-World Lab Stress Checklist (Settling & ADC)
+  \begin{axis}[
+    at={(9.5cm,0cm)},
+    width=8.3cm, height=4.45cm,
+    ybar, bar width=15pt,
+    ymode=log,
+    log origin=infty,
+    ylabel={\scriptsize Worst-Case Error (\%)},
+    ymin=0.008, ymax=180,
+    enlarge x limits=0.14,
+    extra y ticks={1.0},
+    extra y tick labels={},
+    extra y tick style={grid=major, major grid style={dashed, crimson, thick}},
+    symbolic x coords={$3\tau$, $7\tau$, $10\tau$, 10b(.2V), 16b(.2V)},
+    xtick=data,
+    x tick label style={font=\tiny, rotate=10, anchor=east},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries Real-World Lab Stress Test (\texttt{ngspice-39} + ADC)},
+    title style={color=navy}
+  ]
+    \addplot[
+      fill=tealacc!75, draw=tealacc,
+      nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+      point meta=rawy,
+      every node near coord/.append style={font=\tiny, above, color=navy}
+    ] coordinates {
+      ($3\tau$, 23.75) ($7\tau$, 0.37) ($10\tau$, 0.018) (10b(.2V), 55.6) (16b(.2V), 0.73)
+    };
+    
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\noindent\colorbox{icebg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\small
+    \textbf{\color{navy}Real-World Lab Checklist (When Does This Work on a Real Breadboard?)}
+    \begin{itemize}
+      \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+      \item \textbf{Wait Long Enough ($T_{\mathrm{dwell}} \ge 7\tau$):} Stopping at $3\tau$ gives $23.75\%$ error in $C_3$; waiting $7\tau$ drops error to \textbf{$0.37\%$}, and $10\tau$ hits \textbf{$0.018\%$}.
+      \item \textbf{Keep Leakage Low ($R_{\mathrm{leak}} \ge 10\text{\,k}\Omega$/cell):} $10\text{\,k}\Omega$ leakage causes only $0.11\text{--}0.14\%$ error ($1\text{\,k}\Omega$ causes $1.05\text{--}1.20\%$).
+      \item \textbf{Use a Sharp ADC (12-bit or 16-bit):} With $\Delta V = 1.6\text{\,V}$, a 12-bit ADC achieves $0.71\text{--}1.20\%$ p95 error and 16-bit hits $0.04\text{--}0.09\%$. For small $\Delta V = 0.2\text{\,V}$ (such as local small-signal tests on Li-ion cells), a 10-bit ADC fails ($28.6\text{--}55.6\%$ p95) while a 16-bit ADC still nails \textbf{$0.37\text{--}0.73\%$ p95} ($0.13\text{\,mV}$ on $V_\infty$)!
+    \end{itemize}
+    \vspace{2pt}%
+  }%
+}\vspace{4pt}
+
+\usagebox{Supercapacitor SoH Monitoring \& SAR-ADC Built-In Self-Test (BIST)}{%
+Supercapacitors lose capacitance as they age, and on-chip SAR-ADCs lose accuracy if their internal capacitors drift. Using \textbf{only one voltage pin} and \textbf{zero current sensors}, a microcontroller can run 4 quick switch closures to measure hidden capacitance health ($C_1, C_3$) and forecast final pack voltage ($V_\infty$) in milliseconds---saving wiring, shunt resistors, and PCB space in real power electronics and silicon chips!}
+
+\end{document}

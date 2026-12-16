@@ -1,0 +1,520 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Dual Flux-Sharing Braid Algebra, Rsw-Invariant Magnetic Impulse Loss, All-Horizon Greedy Flux Commutator, and Single-Hall-Sensor Four-Sample Hankel SMES Diagnostics},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 137, Pack 27)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.97}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcommand{\kappaL}{\kappa_L}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Dual Flux-Sharing Braid Algebra, $R_{\mathrm{sw}}$-Invariant Magnetic Impulse Loss, All-Horizon Greedy Flux Commutator, and Single-Hall-Sensor Four-Sample Hankel SMES Diagnostics\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 137 (\texttt{Pack 27}, 2026-12-14)\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} \texttt{PHYSICAL\_COTS} Hardware Stress Verification\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Sequential current commutation across a three-inductor superconducting magnetic energy storage (SMES) or pulsed-power inductive ladder $(L_1,L_2,L_3)$ with shunt crowbar switches $(S_{12},S_{23})$ and commutation dump resistors $(R_{\mathrm{sw12}},R_{\mathrm{sw23}})$ generates a non-commutative dissipative semigroup under the magnetic metric $\mathrm{diag}(L_1,L_2,L_3)$. Starting solely from raw two-coil Faraday flux-impulse balance $L_a(i_m-i_a)+L_b(i_m-i_b)=0$ and crowbar switch steady-state equilibrium over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, 1,891 lines, 14 public and 29 total theorems, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we prove four emergent theorem families: (i) $R_{\mathrm{sw}}$-invariant magnetic impulse dissipation $\Delta E_{ab} = \frac{1}{2}\frac{L_a L_b}{L_a+L_b}(i_a-i_b)^2$ and exact one-step rank-1 spectral collapse of magnetic free energy at contraction ratio $\kappa_L = L_1 L_3 / [(L_1+L_2)(L_2+L_3)] \in (0,1)$; (ii) an exact all-horizon greedy flux commutator $2E(\mathrm{schedA}_k)-2E(\mathrm{schedB}_k) = \kappa_L^k(2\mathcal{L}_{23}-2\mathcal{L}_{12})$ proving zero horizon crossover for every $k \ge 0$; (iii) a dissipative magnetic Artin braid anomaly ($S_{12}S_{23}S_{12} \neq S_{23}S_{12}S_{23}$) with componentwise two-step contraction $\kappa_L$ and an exact iso-loss cone ($\Delta E_{\mathrm{braid}}=0 \iff \mathcal{L}_{12}=\mathcal{L}_{23}$), witnessed on a rational $6{:}2{:}1$ ladder where final persistent currents differ by $625\text{\,mA}$ despite identical magnetic loss; and (iv) single-Hall-sensor four-sample blind metrology from center coil $L_2$ alone, recovering $(L_1,L_3)$ given $L_2$, recovering $(\kappa_L,i_3)$ inductance-free, and predicting infinite-horizon persistent supercurrent $I_\infty = \Phi_{\mathrm{tot}}/L_{\mathrm{tot}} = (j_1 j_4 - j_2 j_3)/[(j_1-j_2)-j_3+j_4]$. Four pure \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} netlists (zero \texttt{B/E/G/H/F} sources, $4/4$ \textbf{PASS}) and a non-ideal stress suite across $L/R_{\mathrm{sw}}$ dwell time, winding DCR ($10\text{\,n}\Omega$--$50\text{\,m}\Omega$), and 500-trial Hall-ADC quantization define concrete cryogenic and pulsed-power operating envelopes.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Sober Physical Scope}
+\label{sec:intro}
+
+Segmented superconducting magnetic energy storage (SMES) rings, inductive pulsed-power compression ladders, and flux-pump current equalizers store energy in persistent coil currents $i_r$ linked by bypass crowbar switches and commutation dump resistors~\cite{buck1956,luongo1996,kaczmarz1937,neumann1950}. In a three-coil series-loop ladder $(L_1,L_2,L_3)$ with junction crowbars $(S_{12},S_{23})$ shunted by dump resistors $(R_{\mathrm{sw12}},R_{\mathrm{sw23}})$ (Fig.~\ref{fig:schematic}), opening $S_{12}$ while holding $S_{23}$ closed diverts the difference current $i_1 - i_2$ into $R_{\mathrm{sw12}}$. Equal and opposite Faraday voltage impulses $\mp \int v_{12}\,dt$ act on $L_1$ and $L_2$, driving both coils to their inductance-weighted shared current $i_m = (L_1 i_1 + L_2 i_2)/(L_1 + L_2)$ before $S_{12}$ re-closes at zero current (ZCS).
+
+\textbf{Honest Mathematical Framing and Electromagnetic Duality.}
+Algebraically, Module~137 is the exact magnetic dual ($C_r \leftrightarrow L_r$, $v_r \leftrightarrow i_r$, $Q_{\mathrm{tot}} \leftrightarrow \Phi_{\mathrm{tot}}$) of three-cell capacitive charge sharing: $S_{12}$ and $S_{23}$ act as $\mathrm{diag}(L_1,L_2,L_3)$-orthogonal projections onto $\{i_1=i_2\}$ and $\{i_2=i_3\}$ in $\mathbb{R}^3$ whose orthogonal complements intersect at principal angle $\cos^2\theta = \kappaL = \frac{L_1 L_3}{(L_1+L_2)(L_2+L_3)}$~\cite{neumann1950,kaczmarz1937}, while the four-sample equilibrium supercurrent predictor is a 2-periodic Hankel / Aitken $\Delta^2$ / Shanks extrapolation~\cite{aitken1926,shanks1955}. Module~137 contributes: (1) a 1,891-line, 100\%-zero-axiom constructive Lean~4.15.0 derivation over any \texttt{OrderedField F} directly from raw Faraday impulse balance without assuming energy conservation, calculus, or Hilbert-space completeness; (2) the exact magnetic Artin braid $6{:}2{:}1$ iso-loss cone witness; (3) single-Hall-probe blind reconstruction of $(L_1,L_3,\kappaL,i_3,I_\infty)$; and (4) hardware-honest \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} verification of non-ideal inductive constraints absent in capacitive banks.
+
+\textbf{Sober Engineering Scope Boundaries.}
+Unlike low-leakage film capacitors, real inductive ladders obey four strict physical regimes:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Winding DC Resistance ($R_{\mathrm{dcr}}$) vs.\ Diagnostic Window:} Global flux conservation holds only when total four-step acquisition time $4 T_{\mathrm{step}} \ll L_{\min}/R_{\mathrm{dcr}}$. Table~\ref{tab:stress} proves that NbTi/REBCO HTS SMES coils ($R_{\mathrm{joint}} \sim 10\text{\,n}\Omega$) and $\mathrm{LN}_2$ cryo-cooled copper busbars ($R_{\mathrm{dcr}} = 1\text{\,m}\Omega$, $<0.37\%$ error) satisfy this natively, whereas room-temperature $50\text{\,m}\Omega$ iron-core chokes incur $12.6\text{--}15.0\%$ inductance bias due to background $L/R_{\mathrm{dcr}}$ flux decay.
+  \item \emph{Magnetic Decoupling \& Core Linearity:} The theorems assume linear self-inductances ($\Phi_r = L_r i_r$) with negligible inter-coil mutual coupling ($|M_{rs}| \ll L_r$), matching shielded toroidal SMES sectors or orthogonally mounted air-core pulsed-power solenoids operated below ferromagnetic saturation ($i_r < I_{\mathrm{sat}}$) and below superconducting critical current ($i_r < I_c(T,B)$).
+  \item \emph{Crowbar Peak Voltage \& ZCS Re-Closure:} Opening $S_{ab}$ develops peak commutation voltage $V_{\mathrm{peak}} = R_{\mathrm{sw}}|i_a - i_b|$. While total dissipated magnetic energy $\Delta E_{ab}$ is completely independent of $R_{\mathrm{sw}} > 0$, $R_{\mathrm{sw}}$ sets the trade-off between settling speed ($\tau_{ab} = L_{\mathrm{eq}}/R_{\mathrm{sw}}$) and cryogenic insulation / IGBT breakdown voltage.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  coilbox/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, minimum width=1.52cm, minimum height=0.80cm, align=center},
+  crowbox/.style={draw=accent, very thick, fill=accent!12, rounded corners=2pt, minimum width=1.42cm, minimum height=0.62cm, align=center},
+  hallbox/.style={draw=tealacc, thick, fill=tealacc!10, rounded corners=2pt, align=center}
+]
+  % Top series loop of 3 SMES coils L1, L2, L3
+  \node[coilbox] (L1) at (0.3, 1.05) {\textbf{$L_1{=}40$\,mH}\\{\scriptsize $i_1(0){=}12$\,A}};
+  \node[coilbox] (L2) at (3.0, 1.05) {\textbf{$L_2{=}20$\,mH}\\{\scriptsize $i_2(0){=}6$\,A}};
+  \node[coilbox] (L3) at (5.7, 1.05) {\textbf{$L_3{=}60$\,mH}\\{\scriptsize $i_3(0){=}2$\,A}};
+
+  % Nodes n12 and n23
+  \coordinate (N12) at (1.65, 1.05);
+  \coordinate (N23) at (4.35, 1.05);
+  \fill[primary] (N12) circle (1.8pt) node[above=2pt, font=\scriptsize\bfseries] {$n_{12}$};
+  \fill[primary] (N23) circle (1.8pt) node[above=2pt, font=\scriptsize\bfseries] {$n_{23}$};
+
+  % Series connections and superconducting return busbar
+  \draw[-{Stealth[length=1.8mm]}, thick, primary] (-0.75, 1.05) -- (L1.west);
+  \draw[thick, primary] (L1.east) -- (L2.west);
+  \draw[thick, primary] (L2.east) -- (L3.west);
+  \draw[thick, primary] (L3.east) -- (6.75, 1.05) -- (6.75, -0.55) -- (-0.75, -0.55) -- (-0.75, 1.05);
+
+  % Shunt crowbar + R_sw branches at n12 and n23
+  \node[crowbox] (S12) at (1.65, 0.22) {$S_{12} \parallel R_{\mathrm{sw12}}$\\{\scriptsize $10\text{\,n}\Omega \parallel 24\,\Omega$}};
+  \node[crowbox] (S23) at (4.35, 0.22) {$S_{23} \parallel R_{\mathrm{sw23}}$\\{\scriptsize $10\text{\,n}\Omega \parallel 30\,\Omega$}};
+  \draw[thick, primary] (N12) -- (S12.north);
+  \draw[thick, primary] (S12.south) -- (1.65, -0.55);
+  \draw[thick, primary] (N23) -- (S23.north);
+  \draw[thick, primary] (S23.south) -- (4.35, -0.55);
+  \fill[primary] (1.65, -0.55) circle (1.6pt);
+  \fill[primary] (4.35, -0.55) circle (1.6pt);
+
+  % Ground symbol on return bus
+  \draw[thick, primary] (3.0, -0.55) -- (3.0, -0.73);
+  \draw[thick, primary] (2.78, -0.73) -- (3.22, -0.73);
+  \draw[thick, primary] (2.86, -0.80) -- (3.14, -0.80);
+  \draw[thick, primary] (2.94, -0.87) -- (3.06, -0.87);
+
+  % Single Hall probe on center coil L2
+  \node[hallbox, minimum width=2.75cm] (HALL) at (3.0, 2.08) {\textbf{Single Hall Probe on $L_2$}\\Samples $(j_1,j_2,j_3,j_4)$};
+  \draw[-{Stealth[length=2.1mm]}, very thick, tealacc] (L2.north) -- (HALL.south);
+
+  % Real-World Engineering Usage badge
+  \node[draw=primary!70, fill=primary!6, rounded corners=2pt, text width=7.30cm, inner sep=4pt, align=left, font=\scriptsize] at (3.0, -1.42) {%
+    \textbf{\color{primary}Real-World Engineering Usage (Cryogenic SMES Feedthrough Reduction):} Instrument \emph{only} center sector $L_2$ with one cryogenic Hall sensor. Four ZCS crowbar commutations reconstruct turn-short degraded $(L_1,L_3)$, unmeasured sector current $i_3$, and persistent equilibrium $I_\infty{=}6.000\text{\,A}$ without extra cold-to-warm sensor leads.%
+  };
+
+  % Right: 4-sample Hall current waveform converging to I_inf = 6 A
+  \begin{axis}[
+    at={(8.05cm,-1.15cm)},
+    width=8.35cm, height=3.85cm,
+    xlabel={\scriptsize Commutation Step $m$ (Schedule A: $S_{12}\!\to\!S_{23}\!\to\!S_{12}\!\to\!S_{23}\!\dots$)},
+    ylabel={\scriptsize Center Coil Current $i_2$ (A)},
+    xmin=0.65, xmax=6.35, ymin=2.4, ymax=11.8,
+    xtick={1,2,3,4,5,6},
+    xticklabels={$j_1$,$j_2$,$j_3$,$j_4$,$j_5$,$j_6$},
+    ytick={4,6,8,10},
+    yticklabels={4.0,6.0,8.0,10.0},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=bordergray}
+  ]
+    \addplot[thick, primary, mark=*, mark size=2.1pt] coordinates {
+      (1, 10.0000) (2, 4.0000) (3, 8.0000) (4, 5.0000) (5, 7.0000) (6, 5.5000)
+    };
+    \addlegendentry{Hall Probe $i_2$ ($j_1{\dots}j_6$)}
+    \addplot[thick, dashed, crimson, domain=0.7:6.3] {6.0000};
+    \addlegendentry{Hankel $I_\infty = 6.000\text{\,A}$}
+    \node[font=\tiny, primary, above] at (axis cs:1,10.02) {10.00\,A};
+    \node[font=\tiny, primary, below] at (axis cs:2,3.96) {4.00\,A};
+    \node[font=\tiny, primary, above] at (axis cs:3,8.04) {8.00\,A};
+    \node[font=\tiny, primary, below] at (axis cs:4,4.96) {5.00\,A};
+    \draw[thick, tealacc, rounded corners=1.5pt] (axis cs:0.75,2.70) rectangle (axis cs:4.28,11.15);
+    \node[font=\tiny\bfseries, tealacc, anchor=north west] at (axis cs:1.42,11.02) {4-Sample Window};
+  \end{axis}
+\end{tikzpicture}
+\caption{Three-inductor SMES / pulsed-power ladder ($L_1{=}40\text{\,mH}, L_2{=}20\text{\,mH}, L_3{=}60\text{\,mH}$, $i_0{=}(12,6,2)\text{\,A}$) with parallel persistent crowbar switches $(S_{12},S_{23})$ and commutation dump resistors $(R_{\mathrm{sw12}},R_{\mathrm{sw23}})$. Four center-coil Hall samples $(j_1,j_2,j_3,j_4)=(10,4,8,5)\text{\,A}$ recover $(L_1,L_3,\kappaL,i_3)$ and exact persistent supercurrent $I_\infty = 6.000000\text{\,A}$ (\texttt{B137\_04}).}
+\label{fig:schematic}
+\end{figure*}
+
+\section{Axiomatic Architecture and Theorem Families}
+\label{sec:theorems}
+
+All definitions and proofs reside in \code{Module\ub 137.lean} inside \code{section M137FluxSharingBraidHankelModule} over an arbitrary \texttt{OrderedField F} (\texttt{Init}-only, every top-level declaration prefixed with \code{m137\_}, zero \texttt{OfNat} instances, zero \texttt{simp}/\texttt{funext}, zero axioms). For ladder $L=(L_1,L_2,L_3)$ with $L_1,L_2,L_3>0$ and coil current state $s=(i_1,i_2,i_3)$, define total inductance $L_{\mathrm{tot}} = (L_1+L_2)+L_3$, global flux linkage $\Phi_{\mathrm{tot}}(s) = (L_1 i_1 + L_2 i_2) + L_3 i_3$, infinite-horizon persistent supercurrent $I_\infty(s) = \Phi_{\mathrm{tot}}(s)/L_{\mathrm{tot}}$, doubled magnetic energy $2E(s) = (L_1 i_1^2 + L_2 i_2^2) + L_3 i_3^2$, and doubled magnetic free energy
+\begin{equation}
+  2E_{\mathrm{free}}(s) = 2E(s) - \frac{\Phi_{\mathrm{tot}}(s)^2}{L_{\mathrm{tot}}}.
+\end{equation}
+The pairwise flux-sharing operators $S_{12}$ (\code{m137\ub commute12}) and $S_{23}$ (\code{m137\ub commute23}) and doubled impulse losses (\code{m137\ub twoLoss12}, \code{m137\ub twoLoss23}) are
+\begin{align}
+  S_{12}(s) &= \Bigl(\tfrac{L_1 i_1 + L_2 i_2}{L_1+L_2},\;\tfrac{L_1 i_1 + L_2 i_2}{L_1+L_2},\;i_3\Bigr), \\
+  S_{23}(s) &= \Bigl(i_1,\;\tfrac{L_2 i_2 + L_3 i_3}{L_2+L_3},\;\tfrac{L_2 i_2 + L_3 i_3}{L_2+L_3}\Bigr),
+\end{align}
+with doubled magnetic impulse losses
+\begin{equation}
+  2\mathcal{L}_{12}(s) = \frac{L_1 L_2(i_1-i_2)^2}{L_1+L_2}, \quad
+  2\mathcal{L}_{23}(s) = \frac{L_2 L_3(i_2-i_3)^2}{L_2+L_3}.
+\end{equation}
+Alternating schedules $\mathrm{schedA}_k$ ($S_{12}$ at $k{=}0$, alternating $S_{23},S_{12},\dots$) and $\mathrm{schedB}_k$ ($S_{23}$ at $k{=}0$, alternating $S_{12},S_{23},\dots$) index $m = k+1$ switch commutations.
+
+\subsection{Family I: Faraday Impulse Loss \& Spectral Collapse}
+
+\begin{theorem}[Emergent Shared Current \& $R_{\mathrm{sw}}$-Invariant Loss; Lean Theorems 1--3]
+From raw Faraday impulse balance $L_a(i_m-i_a)+L_b(i_m-i_b)=0$ with $L_a+L_b\neq 0$ (\code{m137\ub emergent\ub two\ub coil\ub shared\ub current}), $i_m = (L_a i_a + L_b i_b)/(L_a+L_b)$ and transferred flux $L_b(i_m-i_b) = L_a L_b(i_a-i_b)/(L_a+L_b)$. Coupled to individual coil Faraday impulses $L_a(i_a'-i_a)=-J_{\mathrm{sw}}$, $L_b(i_b'-i_b)=J_{\mathrm{sw}}$ and crowbar steady-state equilibrium $R_{\mathrm{sw}}(i_a'-i_b')=0$ for \emph{any} $R_{\mathrm{sw}}>0$ (\code{m137\ub emergent\ub global\ub flux\ub and\ub rsw\ub invariant\ub loss}), $i_a'=i_b'=i_m$, $L_a i_m + L_b i_m = L_a i_a + L_b i_b$, and
+\begin{equation}
+  (L_a i_a^2 + L_b i_b^2) - (L_a {i_a'}^2 + L_b {i_b'}^2) = \frac{L_a L_b (i_a - i_b)^2}{L_a + L_b} \ge 0,
+\end{equation}
+completely independent of $R_{\mathrm{sw}}$. On the 3-coil ladder (\code{m137\ub emergent\ub ladder\ub flux\ub and\ub step\ub loss}), both $S_{12}$ and $S_{23}$ conserve $\Phi_{\mathrm{tot}}$ and dissipate exact $2\mathcal{L}_{12}, 2\mathcal{L}_{23} \ge 0$.
+\end{theorem}
+
+\begin{theorem}[Magnetic Free-Energy Factorization \& One-Step Collapse; Lean Theorems 4--5]
+For every state $s$ (\code{m137\ub magnetic\ub free\ub energy\ub factorization}), $2E_{\mathrm{free}}(s) \ge 0$, drops by exact $2\mathcal{L}_{12}(s)$ or $2\mathcal{L}_{23}(s)$ under $S_{12}$ or $S_{23}$, and factors on merged states as $2E_{\mathrm{free}}(u,u,i_3) = \frac{(L_1+L_2)L_3}{L_{\mathrm{tot}}}(u-i_3)^2$. For every horizon $k \in \mathbb{N}$ ($m=k+1 \ge 1$, \code{m137\ub one\ub step\ub magnetic\ub spectral\ub collapse}),
+\begin{equation}
+  \begin{aligned}
+  E_{\mathrm{free}}(\mathrm{schedA}_{k+1}(s)) &= \kappaL E_{\mathrm{free}}(\mathrm{schedA}_k(s)),\\
+  \kappaL &= \frac{L_1 L_3}{(L_1+L_2)(L_2+L_3)} \in (0,1),
+  \end{aligned}
+\end{equation}
+with $1-\kappaL = L_2 L_{\mathrm{tot}}/[(L_1+L_2)(L_2+L_3)]$ and $E_{\mathrm{free}}(\mathrm{schedA}_k(s)) = \kappaL^k E_{\mathrm{free}}(S_{12}(s))$ (and symmetrically for $\mathrm{schedB}_k$).
+\end{theorem}
+
+\subsection{Family II: All-Horizon Greedy Flux Commutator}
+
+\begin{theorem}[All-Horizon Greedy Flux Commutator \& Zero Crossover; Lean Theorems 6--7]
+For every horizon $k \in \mathbb{N}$ (\code{m137\ub all\ub horizon\ub greedy\ub flux\ub commutator}),
+\begin{equation}
+  2E(\mathrm{schedA}_k(s)) - 2E(\mathrm{schedB}_k(s)) = \kappaL^k \bigl(2\mathcal{L}_{23}(s) - 2\mathcal{L}_{12}(s)\bigr).
+  \label{eq:commutator}
+\end{equation}
+Consequently (\code{m137\ub greedy\ub flux\ub dominates\ub all\ub horizons}), whichever first switch has strictly smaller initial magnetic impulse loss ($\mathcal{L}_{12} < \mathcal{L}_{23}$ for Schedule~A, or $\mathcal{L}_{23} < \mathcal{L}_{12}$ for Schedule~B) retains strictly higher stored magnetic energy and incurs strictly lower cumulative dissipation at \emph{every} horizon $k \ge 0$ with zero crossover (Fig.~\ref{fig:greedy}).
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.25cm,
+    ymode=log,
+    xlabel={\scriptsize Horizon Index $k$ ($m = k+1$ crowbar commutations)},
+    ylabel={\scriptsize Stored Energy Advantage $E_B - E_A$ (mJ)},
+    xmin=-0.3, xmax=5.3, ymin=2.5, ymax=220,
+    xtick={0,1,2,3,4,5},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[thick, primary, mark=square*, mark size=2.2pt] coordinates {
+      (0, 120.00) (1, 60.00) (2, 30.00) (3, 15.00) (4, 7.50) (5, 3.75)
+    };
+    \addlegendentry{Exact $\kappa_L^k(\mathcal{L}_{12}{-}\mathcal{L}_{23})$}
+    \addplot[only marks, accent, mark=o, mark size=3.1pt, very thick] coordinates {
+      (0, 120.00) (1, 60.00) (2, 30.00) (3, 15.00) (4, 7.50)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B137\_02})}
+    \node[font=\tiny\bfseries, crimson, anchor=west] at (axis cs:0.12,4.6) {Strict $E_B(k) > E_A(k)$ for all $k\ge 0$ (Zero Crossover)};
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Engineering Usage (Cryogenic Crowbar Heat-Budget Gating):} On the $(40,20,60)\text{\,mH}$ ladder at $(12,6,2)\text{\,A}$, $\mathcal{L}_{23}{=}120\text{\,mJ} < \mathcal{L}_{12}{=}240\text{\,mJ}$. Firing $S_{23}$ first permanently saves up to $120\text{\,mJ}$ of dump heat at zero hardware cost.%
+  }%
+}
+\caption{All-horizon greedy magnetic energy advantage $E(\mathrm{schedB}_k)-E(\mathrm{schedA}_k)$ on the $(40,20,60)\text{\,mH}$ SMES witness ($\kappaL = 0.5$).}
+\label{fig:greedy}
+\end{figure}
+
+\subsection{Family III: Magnetic Artin Braid \& \texorpdfstring{$6{:}2{:}1$}{6:2:1} Iso-Loss Cone}
+
+\begin{theorem}[Magnetic Artin Braid Anomaly \& $6{:}2{:}1$ Iso-Loss Cone; Lean Theorems 8--10]
+For every $k \in \mathbb{N}$ and coil $r \in \{1,2,3\}$ (\code{m137\ub dissipative\ub magnetic\ub artin\ub braid\ub anomaly}),
+\begin{equation}
+  \begin{aligned}
+  &i_r(\mathrm{schedA}_{k+2}(s)) - i_r(\mathrm{schedB}_{k+2}(s)) \\
+  &\quad = \kappaL \bigl(i_r(\mathrm{schedA}_k(s)) - i_r(\mathrm{schedB}_k(s))\bigr),
+  \end{aligned}
+\end{equation}
+and $S_{12}(s) \neq S_{23}(s) \implies S_{12}(S_{23}(S_{12}(s))) \neq S_{23}(S_{12}(S_{23}(s)))$. Stored energies after the two 3-step Artin braid words match iff initial step losses match (\code{m137\ub magnetic\ub braid\ub iso\ub loss\ub cone\ub iff}):
+\begin{equation}
+  E(S_{12}S_{23}S_{12}(s)) = E(S_{23}S_{12}S_{23}(s)) \iff \mathcal{L}_{12}(s) = \mathcal{L}_{23}(s).
+\end{equation}
+Specifically (\code{m137\ub magnetic\ub braid\ub iso\ub loss\ub 621\ub witness}), on $L=(6,2,1)$ with $s=(6,4,1)$, $2\mathcal{L}_{12}=2\mathcal{L}_{23}=6$ and $E(S_{12}S_{23}S_{12}(s)) = E(S_{23}S_{12}S_{23}(s))$, yet $i_2(S_{12}S_{23}S_{12}(s)) - i_2(S_{23}S_{12}S_{23}(s)) = \frac{5}{8}\text{\,A} = 625\text{\,mA} \neq 0$ (Fig.~\ref{fig:braid}).
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.05cm,
+    ybar, bar width=11pt,
+    ylabel={\scriptsize Braid Current Anomaly $\Delta i_r$ (A)},
+    ymin=-2.35, ymax=2.85,
+    symbolic x coords={$i_1$, $i_2$, $i_3$},
+    xtick=data,
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[fill=primary!80, draw=primary] coordinates {
+      ($i_1$, -0.50) ($i_2$, 2.50) ($i_3$, -2.00)
+    };
+    \addlegendentry{Step $m{=}1$: $\Delta i(1)$}
+    \addplot[fill=accent!85, draw=accent!90!black] coordinates {
+      ($i_1$, -0.125) ($i_2$, 0.625) ($i_3$, -0.500)
+    };
+    \addlegendentry{Step $m{=}3$: $\Delta i(3) = 0.25\,\Delta i(1)$}
+    \draw[thick, black!60] (axis cs:$i_1$,0) -- (axis cs:$i_3$,0);
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Engineering Usage (Crowbar Trigger-Swap Fault Detection):} On the $6{:}2{:}1$ iso-loss cone (\texttt{B137\_03}), swapped gate triggers dissipate identical dump-resistor heat ($|\Delta E|{=}0.01\,\mu\text{J}$) yet leave a $+625\text{\,mA}$ persistent-current imbalance caught immediately by center-coil Hall monitoring.%
+  }%
+}
+\caption{Two-step Artin braid contraction $\Delta i(m{=}3)=0.25\,\Delta i(m{=}1)$ on the $120{:}40{:}20\text{\,mH}$ ($6{:}2{:}1$) iso-loss cone in \texttt{ngspice-39} (\texttt{B137\_03}).}
+\label{fig:braid}
+\end{figure}
+
+\subsection{Family IV: Single-Hall-Sensor Four-Sample Hankel Metrology}
+
+Let $j_m = (\mathrm{schedA}_{m-1}(s)).i_2$ ($m=1,2,3,4$) denote four sequential settled currents read \emph{solely} by a single Hall sensor on center coil $L_2$.
+
+\begin{theorem}[Single-Hall-Sensor Blind SMES Metrology; Lean Theorems 11--14]
+Under $L_1,L_2,L_3 > 0$ and $j_1 \neq j_2$:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Blind Inductance Recovery} (\code{m137\ub single\ub hall\ub four\ub sample\ub blind\ub inductance\ub reconstruction}): With provably non-zero denominators $j_1-j_3 \neq 0$ and $j_4-j_2 \neq 0$,
+  \begin{equation}
+    L_1 = L_2 \frac{j_3 - j_2}{j_1 - j_3}, \qquad L_3 = L_2 \frac{j_3 - j_4}{j_4 - j_2}.
+    \label{eq:blind_L}
+  \end{equation}
+  \item \textbf{Inductance-Free $\kappaL$ \& Hidden Current $i_3$} (\code{m137\ub single\ub hall\ub inductance\ub free\ub hidden\ub current}): With $j_3-j_4 \neq 0$ and zero inductance knowledge,
+  \begin{equation}
+    \kappaL = \frac{j_3 - j_4}{j_1 - j_2}, \qquad
+    i_3 = \frac{j_1 j_2 - j_1 j_4 - j_2^2 + j_2 j_3}{j_3 - j_4}.
+    \label{eq:hidden_i3}
+  \end{equation}
+  \item \textbf{Inductance-Free $2\times 2$ Hankel Supercurrent Predictor} (\code{m137\ub single\ub hall\ub hankel\ub equilibrium\ub current\ub predictor}): With $(j_1-j_2)-j_3+j_4 \neq 0$,
+  \begin{equation}
+    I_\infty = \frac{\Phi_{\mathrm{tot}}(s)}{L_{\mathrm{tot}}} = \frac{j_1 j_4 - j_2 j_3}{(j_1 - j_2) - j_3 + j_4}.
+    \label{eq:hankel_I}
+  \end{equation}
+  \item \textbf{Rational SMES Master Witness} (\code{m137\ub smes\ub pulsed\ub power\ub rational\ub master\ub witness}): Instantiating $L=(4,2,6)$ and $i_0=(12,6,2)$ certifies $\kappaL = 1/2$, $(j_1,j_2,j_3,j_4) = (10,4,8,5)$, strict all-horizon Schedule~B dominance, exact blind recovery $(L_1,L_3,i_3)=(4,6,2)$, and exact $I_\infty = 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Zero-Axiom Module~137 Theorem Audit (14 Public / 29 Total in Stock Lean 4.15.0) and \texttt{ngspice-39} Pack~27 \texttt{PHYSICAL\_COTS} Verification.}
+\label{tab:audit_spice}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}llXll@{}}
+\toprule
+\textbf{Bench} & \textbf{Family} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
+\midrule
+\texttt{B137\_01} & I & \code{m137\ub emergent\ub two\ub coil\ub shared\ub current}, \code{m137\ub emergent\ub global\ub flux\ub and\ub rsw\ub invariant\ub loss} & $I_m{=}10.000000$\,A, $\mathcal{L}_{12}{=}240.0000$\,mJ (100:1 $R_{\mathrm{sw}}$) & $10.000000$\,A, $240.0000$\,mJ ($1.04{\times}10^{-15}$) \\
+\texttt{B137\_02} & I--II & \code{m137\ub emergent\ub ladder\ub flux...}, \code{...free\ub energy...}, \code{...spectral\ub collapse}, \code{...greedy\ub flux...} (4 thms) & $F_{m+1}/F_m{=}0.50000$; $E_B{-}E_A{=}[120,60,30,15,7.5]$\,mJ & $[0.50000{\times}4]$; $[120.00,60.00,30.00,15.00,7.50]$\,mJ ($3.00{\times}10^{-6}$) \\
+\texttt{B137\_03} & III & \code{m137\ub dissipative\ub magnetic\ub artin\ub braid\ub anomaly}, \code{...iso\ub loss\ub cone\ub iff}, \code{...621\ub witness} & $|\Delta E_{\mathrm{braid}}|{=}0$\,mJ, $\Delta i(3){=}[-0.125,{+}0.625,-0.500]$\,A & $|\Delta E|{=}0.010\,\mu$J, $[-0.1250,{+}0.6250,-0.5000]$\,A ($1.00{\times}10^{-6}$) \\
+\texttt{B137\_04} & IV & \code{m137\ub single\ub hall\ub four\ub sample...}, \code{...hidden\ub current}, \code{...hankel...}, \code{...master\ub witness} (4 thms) & $L_1{=}40$\,mH, $L_3{=}60$\,mH, $i_3{=}2.0$\,A, $I_\infty{=}6.000000$\,A & $40.0000$\,mH, $60.0000$\,mH, $2.0000$\,A, $6.000000$\,A ($2.67{\times}10^{-6}$) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Constructive Proof \& Non-Ideal SPICE Stress Suite}
+\label{sec:spice}
+
+Compiling \code{m137\ub flux\ub sharing\ub braid\ub hankel\ub smes\ub monograph.lean} (3,074 total lines combining the 1,165-line standalone \texttt{OrderedField} preamble and 1,891-line \code{Module\_137.lean}) under \texttt{lean -DwarningAsError=true} produces zero warnings, zero errors, and 14/14 \texttt{`does not depend on any axioms'} certificates. Non-negativity of $2E_{\mathrm{free}}(s)$ for arbitrary unmerged states is proved constructively without Cauchy-Schwarz roots by decomposing $2E_{\mathrm{free}}(s) = 2\mathcal{L}_{12}(s) + 2E_{\mathrm{free}}(S_{12}(s))$ via nested two-square Lagrange identities.
+
+All four Pack~27 benchmarks (\texttt{B137\_01}--\texttt{B137\_04}, Table~\ref{tab:audit_spice}) use strictly \texttt{PHYSICAL\_COTS} elements (\texttt{L}, \texttt{R}, \texttt{S}, \texttt{V}; zero \texttt{B/E/G/H/F} sources) with $L \in [20,120]\text{\,mH}$. To quantify real hardware degradation beyond ideal $10\text{\,n}\Omega$ superconducting joints, Table~\ref{tab:stress} and Fig.~\ref{fig:stress} evaluate incomplete $L/R_{\mathrm{sw}}$ settling ($\tau_{\max} = \frac{L_1 L_2}{(L_1+L_2)R_{\mathrm{sw12}}} = 0.556\text{\,ms}$), winding DCR ($10\text{\,n}\Omega$ to $50\text{\,m}\Omega$ over a $40\text{\,ms}$ 4-step window), and 500-trial uniform Hall-ADC quantization at $20\text{\,A}$ full scale.
+
+\begin{table}[!t]
+\centering
+\caption{Verified \texttt{ngspice-39} Non-Ideal Settling, Winding DCR, and 500-Trial Hall-ADC Stress Suite ($L_1{=}40, L_2{=}20, L_3{=}60$\,mH, 20\,A FS Hall Probe).}
+\label{tab:stress}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{Stress Axis} & \textbf{Operating Condition} & \textbf{Error Metric} \\
+\midrule
+$L/R_{\mathrm{sw}}$ Settling & $T_{\mathrm{dwell}} = 3\tau$ ($1.67$\,ms, incomplete) & $15.78\%$ $L_3$, $26.6\%$ $i_3$ \\
+$L/R_{\mathrm{sw}}$ Settling & $T_{\mathrm{dwell}} = 7\tau$ ($3.89$\,ms, design floor) & $0.17\%$ $L_3$, $0.03\%$ $I_\infty$ \\
+$L/R_{\mathrm{sw}}$ Settling & $T_{\mathrm{dwell}} = 10\tau$ ($5.56$\,ms, metrology) & $0.006\%$ $L_3$, $0.002\%$ $I_\infty$ \\
+\midrule
+Winding DCR & $10\text{\,n}\Omega$ (NbTi/REBCO HTS joint) & $<0.0003\%$ all metrics \\
+Winding DCR & $1\text{\,m}\Omega$ ($\mathrm{LN}_2$ cryo-copper bus) & $0.37\%$ $L_1$, $0.16\%$ $I_\infty$ \\
+Winding DCR & $10\text{\,m}\Omega$ (heavy Cu + $2\text{\,m}\Omega$ FET) & $3.31\%$ $L_1$, $1.54\%$ $I_\infty$ \\
+Winding DCR & $50\text{\,m}\Omega$ (standard COTS choke) & $15.01\%$ $L_1$ (DCR FAIL) \\
+\midrule
+Hall ADC ($\Delta I{=}10$\,A) & 12-bit / 16-bit (500 trials, 20\,A FS) & $0.46\%$ / $0.028\%$ p95 \\
+Hall ADC ($\Delta I{=}1$\,A) & 10-bit (500 trials, 20\,A FS) & $19.08\%$ p95 (FAIL) \\
+Hall ADC ($\Delta I{=}1$\,A) & 16-bit (500 trials, 20\,A FS) & $0.28\%$ p95 ($0.28$\,mA $I_\infty$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left panel: Winding DCR vs Reconstruction Error
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.1cm, height=4.3cm,
+    xmode=log, ymode=log,
+    xlabel={\scriptsize Coil Winding Resistance $R_{\mathrm{dcr}}$ ($\Omega$, $40\text{\,ms}$ window)},
+    ylabel={\scriptsize Reconstruction Error (\%)},
+    xmin=5e-9, xmax=0.1, ymin=1e-4, ymax=40,
+    xtick={1e-8, 1e-6, 1e-3, 1e-2, 5e-2},
+    xticklabels={$10\text{n}$,$1\mu$,$1\text{m}$,$10\text{m}$,$50\text{m}$},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, draw=bordergray},
+    title={\scriptsize\bfseries (a) Non-Ideal Winding DCR Stress (\texttt{ngspice-39})},
+    title style={yshift=-4pt}
+  ]
+    \addplot[thick, crimson, mark=*, mark size=2.2pt] coordinates {
+      (1e-8, 0.00027) (1e-3, 0.370) (1e-2, 3.313) (5e-2, 15.008)
+    };
+    \addlegendentry{$L_1$ Error (\%)}
+    \addplot[thick, primary, mark=square*, mark size=2.0pt] coordinates {
+      (1e-8, 0.00027) (1e-3, 0.155) (1e-2, 1.540) (5e-2, 7.403)
+    };
+    \addlegendentry{Hankel $I_\infty$ Error (\%)}
+    \addplot[dashed, tealacc, thick, domain=5e-9:0.1] {1.0};
+    \node[font=\tiny\bfseries, tealacc, anchor=south west] at (axis cs:1.2e-8,1.15) {1\% Diagnostic Target};
+  \end{axis}
+
+  % Right panel: 500-Trial Hall ADC Quantization Monte Carlo
+  \begin{axis}[
+    at={(9.05cm,0cm)},
+    width=8.1cm, height=4.3cm,
+    ybar, bar width=14pt,
+    ymode=log,
+    log origin=infty,
+    ylabel={\scriptsize p95 $\max(L_1,L_3)$ Error (\%)},
+    ymin=0.015, ymax=120,
+    enlarge x limits=0.16,
+    symbolic x coords={10b (1A), 12b (1A), 12b (10A), 16b (1A), 16b (10A)},
+    xtick=data,
+    x tick label style={font=\tiny, rotate=8, anchor=east},
+    ytick={0.03, 0.3, 3, 30},
+    yticklabels={0.03, 0.3, 3, 30},
+    extra y ticks={1.0},
+    extra y tick labels={},
+    extra y tick style={grid=major, major grid style={dashed, tealacc, thick}},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (b) 500-Trial Hall-Probe ADC Monte Carlo (20\,A FS)},
+    title style={yshift=-4pt}
+  ]
+    \addplot[
+      fill=primary!75, draw=primary,
+      nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+      point meta=rawy,
+      every node near coord/.append style={font=\tiny, above, color=primary}
+    ] coordinates {
+      (10b (1A), 19.08)
+      (12b (1A), 4.30)
+      (12b (10A), 0.46)
+      (16b (1A), 0.28)
+      (16b (10A), 0.028)
+    };
+  \end{axis}
+
+  % Real-World Engineering Usage banner
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=16.65cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.40cm, -1.52cm) {%
+    \textbf{\color{primary}Real-World Engineering Usage (SMES Turn-Short BIST \& Pulsed-Power Design Rules):}
+    To achieve $<1\%$ blind coil-inductance diagnostics from a single center-sector Hall sensor, enforce (1) crowbar commutation dwell $T_{\mathrm{dwell}} \ge 7\tau_{\max}$ ($0.17\%$ $L_3$ error; $10\tau$ reaches $0.006\%$), (2) loop time constant $L_{\min}/R_{\mathrm{dcr}} \ge 200 \times (4 T_{\mathrm{step}})$ (satisfied by HTS SMES joints and $1\text{\,m}\Omega$ $\mathrm{LN}_2$ cryo-copper at $0.37\%$ error), and (3) a 16-bit Hall ADC for small $1\text{\,A}$ diagnostic perturbations ($0.28\%$ p95 error vs.\ $19.1\%$ failure on 10-bit ADCs).%
+  };
+\end{tikzpicture}
+\caption{Hardware operating envelope of single-Hall-sensor four-sample SMES diagnostics: (a) \texttt{ngspice-39} sensitivity to non-ideal coil winding DCR across HTS, $\mathrm{LN}_2$ cryo-copper, and room-temperature chokes; (b) 500-trial Hall-ADC quantization p95 error ($20\text{\,A}$ full scale).}
+\label{fig:stress}
+\end{figure*}
+
+\section{Engineering Design Rules and Applications}
+\label{sec:apps}
+
+\textbf{1. Cryogenic SMES Turn-Short BIST With One Feedthrough.}
+Inter-turn insulation shorts in segmented HTS/LTS SMES rings manifest as a $5\text{--}25\%$ self-inductance drop in the faulted sector. Instrumenting only center sector $L_2$ eliminates cold-to-warm instrumentation leads on outer sectors while tracking $(L_1,L_3)$ to $<0.17\%$ accuracy at $T_{\mathrm{dwell}} \ge 7\tau_{\max}$.
+
+\textbf{2. Zero-Cost Crowbar Thermal-Load Minimization.}
+Theorem~2.3 proves that evaluating $\mathcal{L}_{12} \lessgtr \mathcal{L}_{23}$ prior to commutation permanently selects the lower-dissipation switching phase across every horizon $k \ge 0$, cutting dump-resistor boil-off without extra switches.
+
+\textbf{3. Pulsed-Power DCR Windowing Rule.}
+For non-superconducting coils, enforce $4 T_{\mathrm{step}} \le 0.005\,L_{\min}/R_{\mathrm{dcr}}$ ($\mathrm{LN}_2$ cryo-copper or sub-milliohm busbar inductors) to hold blind inductance reconstruction within $<0.4\%$ error.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Module~137 establishes a 100\%-zero-axiom constructive Lean~4.15.0 foundation (1,891 lines, 14 public / 29 total theorems) for non-commutative inductive flux sharing, greedy all-horizon crowbar scheduling, dissipative magnetic Artin braids, and single-Hall-sensor four-sample Hankel SMES diagnostics, backed by 4/4 passing \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} benchmarks and quantified DCR, settling, and quantization boundaries.
+
+\begin{thebibliography}{9}
+\scriptsize\sloppy
+\setlength{\itemsep}{1.4pt}
+\bibitem{buck1956}
+D.~A.~Buck, ``The cryotron---a superconductive computer component,'' \emph{Proc.\ IRE}, vol.~44, no.~4, pp.~482--493, 1956.
+
+\bibitem{luongo1996}
+C.~A.~Luongo, ``Superconducting storage systems: An overview,'' \emph{IEEE Trans.\ Magn.}, vol.~32, no.~4, pp.~2214--2223, 1996.
+
+\bibitem{neumann1950}
+J.~von~Neumann, \emph{Functional Operators, Vol.~II: The Geometry of Orthogonal Spaces}, Princeton Univ.\ Press, 1950.
+
+\bibitem{kaczmarz1937}
+S.~Kaczmarz, ``Angen\"aherte Aufl\"osung von Systemen linearer Gleichungen,'' \emph{Bull.\ Int.\ Acad.\ Polon.\ Sci.\ Lett.\ A}, vol.~35, pp.~355--357, 1937.
+
+\bibitem{aitken1926}
+A.~C.~Aitken, ``On Bernoulli's numerical solution of algebraic equations,'' \emph{Proc.\ Roy.\ Soc.\ Edinburgh}, vol.~46, pp.~289--305, 1926.
+
+\bibitem{shanks1955}
+D.~Shanks, ``Non-linear transformations of divergent and slowly convergent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+\end{document}

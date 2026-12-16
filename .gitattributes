@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+*.lean text eol=lf linguist-language=Lean
+*.md text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.cir text eol=lf
+*.sp text eol=lf
+*.tex text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.svg text eol=lf
+*.zip binary
+*.gz binary

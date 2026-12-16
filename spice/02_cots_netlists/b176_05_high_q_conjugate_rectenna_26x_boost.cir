@@ -1,0 +1,60 @@
+* B176_05: 1 MHz High-Q (Q_s = 10) Complex-Conjugate Ambient Rectenna 26x Power Multiplication
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero B/E/G/H/F behavioral or controlled cards)
+* Verifies m176_p09_harvestedPower_le_availableConjPower,
+*          m176_p09_equal_resistance_real_match_multiplication_factor (1 + Q_s^2 / 4 = 26x at Q_s = 10),
+*          m176_p09_conj_over_best_pure_real_power_multiplication,
+*          m176_p10_b05_high_q10_resistive_vs_conjugate_26x_boost
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+
+* --- Channel A: Unmatched Equal-Resistance Real Load (R_s = 5 Ohm, C_s = 3.1831 nF => |X_s| = 50 Ohm, R_L = 5 Ohm) ---
+Vsa nsa 0 DC 0 AC 1.0 0 SIN(0 1.0 1.0Meg 0 0)
+Rsa nsa nca 5.0
+Csa nca ncsa_m 3.1831n
+Resr_a ncsa_m nla 0.01
+Rla nla 0 5.0
+
+* --- Channel B: Series-Inductor Complex Conjugate Match (L_m = 7.9577 uH with R_dcr = 0.05 Ohm + R_L = 5 Ohm) ---
+Vsb nsb 0 DC 0 AC 1.0 0 SIN(0 1.0 1.0Meg 0 0)
+Rsb nsb ncb 5.0
+Csb ncb ncsb_m 3.1831n
+Resr_b ncsb_m nmb 0.01
+Lmb nmb nlmb_m 7.9577u
+Rdcr_b nlmb_m nlb 0.05
+Rlb nlb 0 5.0
+
+* --- Channel C: Best Possible Pure-Real Resistor Ceiling (R_L_opt = sqrt(5^2 + 50^2) = 50.2494 Ohm, ~4.76x < 26x!) ---
+Vsc nsc 0 DC 0 AC 1.0 0 SIN(0 1.0 1.0Meg 0 0)
+Rsc nsc ncc 5.0
+Csc ncc ncsc_m 3.1831n
+Resr_c ncsc_m nlc 0.01
+Rlc nlc 0 50.2494
+
+* --- Channel D: Companion 1N4148 Rectified DC Harvest Tap (4.00 V_pk 1 MHz ambient source: Unmatched vs Conjugate-Matched) ---
+Vsd_u nsd_u 0 DC 0 SIN(0 4.00 1.0Meg 0 0)
+Rsd_u nsd_u ncd_u 5.0
+Csd_u ncd_u ncsdu_m 3.1831n
+Resr_du ncsdu_m nru_in 0.01
+Du1 0 nru_in D1N4148
+Du2 nru_in ndc_u D1N4148
+Cfu ndc_u 0 47n
+Rdc_u ndc_u 0 16.0
+
+Vsd_m nsd_m 0 DC 0 SIN(0 4.00 1.0Meg 0 0)
+Rsd_m nsd_m ncd_m 5.0
+Csd_m ncd_m ncsdm_m 3.1831n
+Resr_dm ncsdm_m nlm_in 0.01
+Lm_rect nlm_in nlm_m 7.9577u
+Rdcr_dm nlm_m nrm_in 0.05
+Dm1 0 nrm_in D1N4148
+Dm2 nrm_in ndc_m D1N4148
+Cfm ndc_m 0 47n
+Rdc_m ndc_m 0 16.0
+
+.control
+tran 5n 45u 35u 5n
+wrdata b176_05.dat v(nla) v(nlb) v(nlc) v(ndc_u) v(ndc_m)
+quit
+.endc
+.end

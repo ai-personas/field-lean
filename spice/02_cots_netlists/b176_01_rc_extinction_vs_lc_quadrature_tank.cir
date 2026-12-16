@@ -1,0 +1,26 @@
+* B176_01: Unpumped RC Relaxation Extinction vs. High-Q Physical LC Quadrature Tank
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero B/E/G/H/F behavioral or controlled cards)
+* Verifies m176_p01_rcEnergy_strict_step_decay, m176_p01_rc_no_nonzero_periodic_orbit,
+*          m176_p03_cayleyOrbit_tankEnergy_conservation, m176_p10_b01_decay_vs_perpetual_rotor_master
+.options method=trap reltol=1e-7 abstol=1e-13 vntol=1e-10
+
+* --- Channel A: 1D Ordered-Field Passive RC Relaxation Circuit (Monotone Extinction, Zero Oscillation) ---
+* C_rc = 1.0 uF (ic = 2.0 V => E0 = 2.000 uJ), R_esr_rc = 0.05 Ohm, R_rc = 49.95 Ohm (tau = 50.0 us)
+C_rc n_rc n_rc_esr 1.0u ic=2.0
+R_esr_rc n_rc_esr 0 0.05
+R_rc n_rc 0 49.95
+
+* --- Channel B: 2D Complex/Symplectic High-Q Physical LC Quadrature Tank ---
+* C_lc = 1.0 uF (ic = 2.0 V => E0 = 2.000 uJ, R_esr = 2 mOhm), L_lc = 1.0 mH (ic = 0 A, R_dcr = 8 mOhm)
+* Total series parasitic resistance Rs = 10 mOhm (f0 = 5032.9212 Hz, Z0 = 31.6228 Ohm, Q = 3162.3)
+C_lc n_lc n_lc_esr 1.0u ic=2.0
+R_esr_lc n_lc_esr 0 0.002
+L_lc n_lc n_lc_dcr 1.0m ic=0.0
+R_dcr_lc n_lc_dcr 0 0.008
+
+.control
+tran 1.0u 1.0m 0 1.0u uic
+wrdata b176_01.dat v(n_rc) v(n_rc_esr) v(n_lc) v(n_lc_esr) i(L_lc)
+quit
+.endc
+.end

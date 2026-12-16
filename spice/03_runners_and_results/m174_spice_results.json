@@ -1,0 +1,165 @@
+{
+  "release": "v174",
+  "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy DOP853 rtol=1e-12, atol=1e-14)",
+  "total_packs": 1,
+  "total_netlists": 4,
+  "total_benchmarks": 4,
+  "passed": 4,
+  "failed": 0,
+  "m_modules_covered": 1,
+  "m_modules_total": 1,
+  "wall_time_s": 11.84,
+  "scrutiny_counts_pack64": {
+    "PHYSICAL_COTS": 0,
+    "HYBRID_ANALOG": 4,
+    "BEHAVIORAL_EMULATION": 0
+  },
+  "bench_tier_counts": {
+    "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)": 3,
+    "Tier 2: Intermediate RF / Active / Precision Bench": 1
+  },
+  "packs": [
+    {
+      "pack": "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+      "modules": "M174",
+      "domain": "Parametric Self-Start Threshold (m > 2/Q) vs. Closed Self-Pump Back-Action Dichotomy",
+      "cir_count": 4,
+      "scrutiny_counts": {
+        "PHYSICAL_COTS": 0,
+        "HYBRID_ANALOG": 4,
+        "BEHAVIORAL_EMULATION": 0
+      },
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 11.84
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "B174_01",
+      "classification": "HYBRID_ANALOG",
+      "modules": [
+        "M174"
+      ],
+      "theorem_name": "Sub-Threshold Ambient Parametric Pump Exponential Decay (m = 0.02 < 2/Q = 0.04; m174_parametric_self_start_threshold_iff)",
+      "theoretical_value": "m = 0.02 < 2/Q0 = 0.04 => gamma = -50 s^-1, V_C0 decays to < 10 uV, V_load ~ 0 V",
+      "spice_measured": "V_C0_pk(late)=1.474 uV (from 1.00 mV seed, decay=1.47e-03), V_load=0.0005 nV",
+      "rel_error_or_drift": "1.474e-03",
+      "bench_tier": "Tier 1 ($8 COTS 10mH Inductor + 1uF Film/Varactor + 4x 1N4148 Bridge + 2.2k Load)",
+      "runtime_s": 0.205,
+      "status": "PASS",
+      "pack": "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "m": 0.02,
+        "m_threshold": 0.04,
+        "seed_v_mV": 0.999995,
+        "late_vc0_pk_uV": 1.473805,
+        "late_vdc_avg_nV": 0.000501,
+        "max_vdc_uV": 8.1e-05,
+        "decay_ratio": 0.0014738119430684699
+      }
+    },
+    {
+      "id": "B174_02",
+      "classification": "HYBRID_ANALOG",
+      "modules": [
+        "M174"
+      ],
+      "theorem_name": "Super-Threshold Ambient Pump + Cubic Varactor Limit Cycle & Mechanical-Electrical Energy Closure (m = 0.15 > 2/Q = 0.04)",
+      "theoretical_value": "Self-start from 1 mV seed to steady DC output; P_mech = P_load + P_coil + P_diodes (0% deficit)",
+      "spice_measured": "V_load=2.0121 V (ripple 28.3 mV), V_C0_pk=3.3870 V, P_mech=4.1206 mW vs P_sum=4.1200 mW (P_load=1.8416, P_coil=1.0777, P_diodes=1.2008 mW)",
+      "rel_error_or_drift": "1.517e-04",
+      "bench_tier": "Tier 1 ($8 COTS 10mH Inductor + 1uF Film/Varactor + 4x 1N4148 Bridge + 2.2k Load)",
+      "runtime_s": 2.811,
+      "status": "PASS",
+      "pack": "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "m": 0.15,
+        "gamma3_V_inv2": 0.002,
+        "vc0_pk_V": 3.387026,
+        "vdc_avg_V": 2.012058,
+        "vdc_ripple_mV": 28.2923,
+        "p_mech_analytic_mW": 4.120632,
+        "p_mech_elec_mW": 4.120032,
+        "p_load_mW": 1.841566,
+        "p_coil_mW": 1.077655,
+        "p_diodes_mW": 1.200786,
+        "p_diss_total_mW": 4.120007,
+        "rel_energy_closure_err": 0.00015167491886830436,
+        "rel_energy_closure_elec_err": 5.983970019879269e-06
+      }
+    },
+    {
+      "id": "B174_03",
+      "classification": "HYBRID_ANALOG",
+      "modules": [
+        "M174"
+      ],
+      "theorem_name": "Mathieu Parametric Threshold Boundary Sweep (m = 0.03 vs m = 0.08 across 2/Q_eff = 0.04; m174_parametric_self_start_threshold_iff)",
+      "theoretical_value": "Sharp bifurcation at 2/Q_eff = 0.04: m=0.03 decays to uV (V_dc~0); m=0.08 self-starts to V_dc > 0.2 V",
+      "spice_measured": "m=0.03: V_C0_pk=4.028 uV, V_load=0.0001 nV | m=0.08: V_C0_pk=1.4757 V, V_load=0.3317 V (P_load=0.0500 mW, ratio=3.66e+05x)",
+      "rel_error_or_drift": "2.730e-06",
+      "bench_tier": "Tier 1 ($8 COTS Dual-Channel Parametric Tank + 4x 1N4148 Bridge Sweep)",
+      "runtime_s": 1.064,
+      "status": "PASS",
+      "pack": "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "m_sub": 0.03,
+        "m_super": 0.08,
+        "m_threshold": 0.04,
+        "sub_vc0_pk_uV": 4.028044,
+        "sub_vdc_avg_nV": 5.4e-05,
+        "super_vc0_pk_V": 1.475735,
+        "super_vdc_avg_V": 0.33174,
+        "super_p_load_mW": 0.050024,
+        "amplitude_separation_ratio": 366365.103784712
+      }
+    },
+    {
+      "id": "B174_04",
+      "classification": "HYBRID_ANALOG",
+      "modules": [
+        "M174"
+      ],
+      "theorem_name": "Closed Self-Pumped Coupled Electromechanical Box Exact Back-Action Drain (F_x = -0.5*S0*alpha*q^2; ngspice-39 + DOP853)",
+      "theoretical_value": "d/dt(H_elec + H_mod) <= 0 monotonically from E0=20 uJ to 0 uJ; steady V_load = 0 V, P_load = 0 W",
+      "spice_measured": "ngspice: H_tot 19.9999->0.000763 uJ (99.9962% drained), peak V_C0=1.2092 V, final V_load=0.2126 uV, max(dH)/H0=9.12e-09 | DOP853: peak V_C0=1.2070 V (parity 0.18%), H_tot_end=0.000778 uJ, max(dH)/H0=1.69e-16",
+      "rel_error_or_drift": "1.821e-03",
+      "bench_tier": "Tier 2 (Coupled 2*w0 Mechanical/MEMS Resonator + COTS RLC Tank & 4x 1N4148 Bridge)",
+      "runtime_s": 7.212,
+      "status": "PASS",
+      "pack": "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+      "bench_tier_normalized": "Tier 2: Intermediate RF / Active / Precision Bench",
+      "metrics": {
+        "ngspice": {
+          "runtime_s": 1.253,
+          "H_tot_0_uJ": 19.999921,
+          "H_tot_end_uJ": 0.000763,
+          "peak_vc0_V": 1.209154,
+          "peak_vdc_V": 0.126171,
+          "final_vc0_uV": 0.000136,
+          "final_vdc_uV": 0.212588,
+          "max_dH_rel": 9.12218549291348e-09,
+          "energy_drained_pct": 99.996183
+        },
+        "dop853": {
+          "runtime_s": 5.959,
+          "steps": 35542,
+          "H_tot_0_uJ": 20.000000575000005,
+          "H_tot_end_uJ": 0.0007783998233948258,
+          "peak_vc0_V": 1.2069559222898762,
+          "peak_vdc_V": 0.12507761491147354,
+          "final_vc0_uV": 0.00014468745458529715,
+          "final_vdc_uV": 0.21107914329977281,
+          "max_dH_rel": 1.6940658458042073e-16,
+          "energy_drained_pct": 99.99610800099492
+        },
+        "ngspice_vs_dop853_vc0_peak_rel_err": 0.0018213209525938235,
+        "ngspice_vs_dop853_vdc_peak_rel_err": 0.0087382229769894
+      }
+    }
+  ]
+}

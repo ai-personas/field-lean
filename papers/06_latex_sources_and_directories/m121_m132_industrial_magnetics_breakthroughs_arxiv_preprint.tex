@@ -1,0 +1,750 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=17.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{20,58,114}
+\definecolor{accent}{RGB}{178,52,34}
+\definecolor{tealacc}{RGB}{16,112,96}
+\definecolor{goldacc}{RGB}{166,108,14}
+\definecolor{panelbg}{RGB}{248,250,253}
+\definecolor{usagebg}{RGB}{236,243,252}
+\definecolor{bordergray}{RGB}{195,205,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Constructive Formalization of Industrial Magnetics Design Laws: Zero-Axiom Proofs in Stock Lean 4.15.0 (Modules 121-132)},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Wave 9, v136)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.972}
+\renewcommand{\dbltopfraction}{0.78}
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\textfraction}{0.14}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.75ex plus 0.2ex}{\normalfont\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.2ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\setlength{\parskip}{1.0pt plus 0.4pt minus 0.2pt}
+\emergencystretch=2.0em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{2.5pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2pt}\textbf{\color{primary}#1.}\hspace{0.35em}#2\vspace{2pt}%
+    }%
+  }\vspace{2.5pt}%
+}
+
+\title{\vspace{-10mm}\textbf{\Large Constructive Formalization of Industrial Magnetics Design Laws:\\
+Zero-Axiom Proofs in Stock Lean~4.15.0 and \texttt{ngspice-39} Equivalent-Circuit Verification}\\
+\vspace{1mm}{\normalsize Wave~9 Monograph (\texttt{Modules 121--132}) within the \texttt{v136} \texttt{136}-Module Axiomatic Circuit Theory Suite}}
+
+\author{Axiomatic Multiphysics Circuit Theory Project\\
+{\small Standalone Monograph \texttt{industrial\_magnetics\_breakthroughs.lean} (\texttt{12,066} lines, \texttt{284/284} Zero-Axiom Body Theorems)}\\
+{\small Integrated in \texttt{axiomatic\_circuits.lean} \texttt{v136} (\texttt{153,954} lines, \texttt{4,035} Theorems, \texttt{3,999/3,999} \texttt{\#print axioms} Audits)}}
+
+\date{\vspace{-3mm}December 2026\vspace{-3mm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Classical magnetics design is bounded by well-known idealized impossibility theorems: Earnshaw's static instability ($\nabla^2 U = 0$), symmetric two-sided permanent-magnet leakage, the uncoupled inductor slew-to-ripple ceiling ($\mathrm{FOM}=1$), two-winding simultaneous dual-zero-ripple impossibility, Dowell's MHz multilayer proximity scaling, unmodulated unequal-pole rotor torque orthogonality, unipolar half-quadrant core saturation, homogeneous shield exterior dipole scattering, static Lorentz reciprocity ($M_{12}=M_{21}$), ferromagnetic skyrmion Magnus Hall deflection, and resistive holding Joule loss. Across Wave~9 (\texttt{Modules 121--132}), we provide a machine-checked formalization of \emph{both} each underlying algebraic barrier \emph{and} twelve established industrial architectures from the magnetics literature (including Halbach arrays, Inductrack levitation, inverse-coupled VRMs, \'Cuk coupled inductors, Dowell interleaving, Atallah--Howe magnetic gears, G\"om\"ory bilayer DC cloaks, and dual-coercivity electropermanent magnets) that bypass those barriers within well-defined physical envelopes. Every theorem is verified constructively over an abstract \texttt{[OrderedField F]} in stock Lean~4.15.0 (\texttt{Init}-only, \texttt{0} external imports, \texttt{0} \texttt{propext}, \texttt{0} \texttt{Quot.sound}, \texttt{0} \texttt{Classical.choice}, \texttt{0} \texttt{sorryAx}, and \texttt{0} \texttt{simp}/\texttt{funext}), yielding \textbf{\texttt{284/284} (\texttt{100.0\%}) zero-axiom body theorems} in \texttt{industrial\_magnetics\_breakthroughs.lean}, integrated into the \texttt{v136} \texttt{136}-module monolith (\texttt{153,954} lines, \texttt{4,035} theorems, \texttt{3,999/3,999} zero-axiom \texttt{\#print axioms} audits). All twelve modules are cross-checked via lumped-parameter equivalent-circuit and behavioral-analog simulations in \textbf{\texttt{ngspice-39} Pack~25 (\texttt{12/12 PASS}, \texttt{B121\_01}--\texttt{B132\_01})} within the \texttt{26}-pack \texttt{160/160 PASS} suite; we explicitly distinguish these circuit-level checks from 3D finite-element magnetics (FEM) and physical hardware measurements, and document realistic core-loss, saturation, and winding-ESR bounds.
+\end{abstract}
+
+\section{Scope, Prior Art, and Zero-Axiom Foundation}
+\label{sec:intro}
+
+Analytical models of power magnetics, electromagnetic levitation, metamaterial cloaking, and spintronics are typically derived using continuum calculus, complex phasors, or classical real analysis. When such laws are formalized inside interactive theorem provers, importing classical real-number libraries ordinarily introduces propositional extensionality (\texttt{propext}), quotient soundness (\texttt{Quot.sound}), and the non-constructive axiom of choice (\texttt{Classical.choice}).
+
+In Wave~9 (\texttt{Modules 121--132}), we adopt a strictly constructive algebraic discipline in stock Lean~4.15.0 with \emph{zero imports beyond \texttt{Init}}. Working over an abstract \texttt{OrderedField F} equipped only with explicit ring/field laws and strict positivity compatibility, each classical barrier theorem and its corresponding architectural bypass is proved via explicit rational witnesses, finite-sum (\texttt{finSum}) telescoping, Schur-complement factorizations, and constructive square non-negativity ($0 \le x^2$ derived from trichotomy without classical choice). Running Lean's kernel command \texttt{\#print axioms} on all \texttt{284} Wave~9 body theorems confirms \texttt{does not depend on any axioms} across \texttt{284/284} declarations.
+
+\textbf{Prior-Art Attribution and Scope.} This monograph does not claim to invent the underlying physical topologies: passive diamagnetic and spin-stabilized levitation~\cite{earnshaw1842,berry1997}, Inductrack electrodynamic suspension~\cite{post2000}, one-sided Mallinson--Halbach arrays~\cite{mallinson1973,halbach1980}, inverse-coupled multiphase VRMs~\cite{wong2001}, zero-ripple \'Cuk coupled inductors~\cite{cuk1977,cuk1979,cuk1983}, Dowell proximity-loss scaling~\cite{dowell1966}, Atallah--Howe flux-modulated magnetic gears~\cite{atallah2001}, G\"om\"ory bilayer DC magnetic cloaks~\cite{gomory2012}, synthetic antiferromagnetic (\texttt{SAF}) skyrmions~\cite{zhang2016saf}, and electropermanent magnets (\texttt{EPM}s)~\cite{knaian2010} are established milestones of magnetics research. Rather, our contribution is twofold: (i)~a unified, axiom-free algebraic formalization of their lumped-parameter governing laws and impossibility boundaries in a single Lean~4.15.0 kernel; and (ii)~reproducible \texttt{ngspice-39} Pack~25 equivalent-circuit verification paired with explicit engineering validity bounds (Section~\ref{sec:bounds}).
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\footnotesize]
+
+  % =========================================================================
+  % PANEL (a): Inverse-Coupled Multiphase VRM (M123, M = -m < 0)
+  % =========================================================================
+  \begin{scope}[shift={(0,4.35)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.05);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,3.94)
+      {(a) Inverse-Coupled VRM (\texttt{M123}: $M = -m < 0$, $\mathrm{FOM}=9\times$ at $k=\tfrac{4}{5}$)};
+
+    % Magnetic ladder core
+    \draw[fill=primary!12,draw=primary!75,line width=0.8pt,rounded corners=2pt]
+      (0.38,1.02) rectangle (3.64,3.14);
+    \draw[fill=panelbg,draw=primary!75,line width=0.7pt,rounded corners=1pt]
+      (0.86,1.42) rectangle (1.78,2.72);
+    \draw[fill=panelbg,draw=primary!75,line width=0.7pt,rounded corners=1pt]
+      (2.24,1.42) rectangle (3.16,2.72);
+
+    % Left winding L1 (dot top)
+    \foreach \yy in {1.60,1.88,2.16,2.44} {
+      \draw[accent,line width=1.1pt] (0.24,\yy) -- (0.94,\yy+0.12);
+    }
+    \fill[accent] (0.26,2.68) circle (1.5pt);
+    \node[anchor=east,text=accent,font=\scriptsize\bfseries] at (0.30,2.08) {$i_1$};
+
+    % Right winding L2 (dot bottom -> M = -m < 0!)
+    \foreach \yy in {1.60,1.88,2.16,2.44} {
+      \draw[tealacc,line width=1.1pt] (3.08,\yy+0.12) -- (3.78,\yy);
+    }
+    \fill[tealacc] (3.76,1.48) circle (1.5pt);
+    \node[anchor=west,text=tealacc,font=\scriptsize\bfseries] at (3.72,2.08) {$i_2$};
+
+    % Opposing DC fluxes in outer legs & leakage rung
+    \draw[->,accent,line width=0.85pt] (0.62,1.50) -- (0.62,2.66);
+    \draw[->,tealacc,line width=0.85pt] (3.40,1.50) -- (3.40,2.66);
+    \draw[<->,goldacc,line width=0.85pt,dashed] (2.01,1.48) -- (2.01,2.66);
+    \node[font=\scriptsize,text=primary] at (2.01,2.93) {$\Phi_{\mathrm{dc}}=(L-m)I_{\mathrm{dc}}$};
+    \node[font=\scriptsize,text=goldacc!90!black] at (2.01,1.21) {$\mathcal{R}_{\mathrm{rung}}$ ($M=-kL$)};
+    \node[font=\scriptsize,text=primary!85!black] at (2.01,0.72)
+      {$I_{\mathrm{sat}}=\Phi_{\mathrm{sat}}/[L(1-k)] = \mathbf{5\times}\;I_{\mathrm{sat},0}$};
+
+    % Right-half algebraic summary box
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.12,0.68) rectangle (8.40,3.38);
+    \node[anchor=north west,font=\scriptsize,align=left] at (4.22,3.29) {%
+      \textbf{Transient Slew} ($\Delta i_1=\Delta i_2$):\\[0.5pt]
+      $L_{\mathrm{tr}} = L - m = \tfrac{1}{5}L \;\Rightarrow\; \mathbf{5\times}$ slew\\[2.5pt]
+      \textbf{Interleaved Ripple} ($D=\tfrac{1}{2}$):\\[0.5pt]
+      $L_{\mathrm{ss}} = L + m = \tfrac{9}{5}L$, $\;\Delta(i_1\!+\!i_2)=0$\\[2.5pt]
+      \textbf{Ripple/Slew Figure of Merit}:\\[0.5pt]
+      $\mathrm{FOM}=\dfrac{L_{\mathrm{ss}}}{L_{\mathrm{tr}}}=\dfrac{1+k}{1-k}=\mathbf{9.0\times} > 1$};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.54);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.22,0.32)
+      {\textbf{Real-World Usage:} Multi-phase VRM power delivery for AI-GPU \& CPU rails~\cite{wong2001}.};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (b): Cuk 3-Winding Simultaneous Dual Zero-Ripple Core (M124)
+  % =========================================================================
+  \begin{scope}[shift={(8.90,4.35)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.05);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,3.94)
+      {(b) \'Cuk 3-Winding Core (\texttt{M124}: ideal $\Delta i_1 = \Delta i_2 = 0$)};
+
+    % Core symbol
+    \draw[primary,line width=1.35pt] (2.08,1.62) -- (2.08,3.36);
+    \draw[primary,line width=1.35pt] (2.26,1.62) -- (2.26,3.36);
+
+    % Winding 1 (Input L1 = 3 L3)
+    \draw[tealacc,line width=0.95pt] (0.28,3.16) -- (1.84,3.16);
+    \foreach \yy in {3.02,2.84,2.66} {
+      \draw[tealacc,line width=0.95pt] (1.84,\yy+0.14) arc (90:-90:0.09);
+    }
+    \draw[tealacc,line width=0.95pt] (1.84,2.62) -- (0.28,2.62);
+    \fill[tealacc] (1.72,3.05) circle (1.3pt);
+    \node[anchor=west,font=\scriptsize\bfseries,text=tealacc] at (0.22,3.37) {$L_1=3L_3$ (In)};
+
+    % Winding 2 (Output L2 = 3 L3)
+    \draw[primary,line width=0.95pt] (0.28,2.24) -- (1.84,2.24);
+    \foreach \yy in {2.10,1.92,1.74} {
+      \draw[primary,line width=0.95pt] (1.84,\yy+0.14) arc (90:-90:0.09);
+    }
+    \draw[primary,line width=0.95pt] (1.84,1.70) -- (0.28,1.70);
+    \fill[primary] (1.72,2.13) circle (1.3pt);
+    \node[anchor=west,font=\scriptsize\bfseries,text=primary] at (0.22,2.44) {$L_2=3L_3$ (Out)};
+
+    % Winding 3 (Internal Steering Winding L3, M13=M23=L3)
+    \draw[accent,line width=0.95pt] (3.78,2.60) -- (2.50,2.60);
+    \foreach \yy in {2.42,2.20,1.98} {
+      \draw[accent,line width=0.95pt] (2.50,\yy+0.18) arc (90:270:0.11);
+    }
+    \draw[accent,line width=0.95pt] (2.50,1.94) -- (3.78,1.94);
+    \fill[accent] (2.64,2.48) circle (1.3pt);
+    \node[anchor=west,font=\scriptsize\bfseries,text=accent] at (2.42,2.94) {$L_3$ ($M_3=L_3$)};
+
+    % Clean bottom-left matrix summary
+    \node[anchor=west,font=\scriptsize,text=primary!85!black] at (0.20,1.16)
+      {$\mathbf{L}_3=\!\begin{psmallmatrix}3&1&1\\1&3&1\\1&1&1\end{psmallmatrix}\!L_3 \succ 0$};
+    \node[anchor=west,font=\scriptsize,text=primary!85!black] at (0.20,0.68)
+      {$\det\mathbf{L}_3 = 4L_3^3 > 0$ (2W: $k=\tfrac{1}{n}$)};
+
+    % Waveform panel on right
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.08,0.68) rectangle (8.40,3.38);
+    \draw[->,gray!70] (4.32,2.76) -- (8.22,2.76);
+    \draw[tealacc,line width=1.3pt] (4.37,2.95) -- (8.12,2.95);
+    \node[anchor=west,font=\scriptsize\bfseries,text=tealacc] at (4.34,3.16)
+      {$\Delta i_1(t) = 0$ (ideal zero input EMI)};
+    \draw[->,gray!70] (4.32,1.96) -- (8.22,1.96);
+    \draw[primary,line width=1.3pt] (4.37,2.15) -- (8.12,2.15);
+    \node[anchor=west,font=\scriptsize\bfseries,text=primary] at (4.34,2.36)
+      {$\Delta i_2(t) = 0$ (minimal $C_{\mathrm{out}}$ ESR)};
+    \draw[->,gray!70] (4.32,0.90) -- (8.22,0.90);
+    \draw[accent,line width=1.15pt]
+      (4.37,0.96) -- (4.98,1.42) -- (5.59,0.96) -- (6.20,1.42) -- (6.81,0.96) -- (7.42,1.42) -- (8.03,0.96);
+    \node[anchor=west,font=\scriptsize\bfseries,text=accent] at (4.34,1.64)
+      {$\Delta i_3 = v_{\mathrm{sw}}\Delta t / L_3$ (steered ripple)};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.54);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.22,0.32)
+      {\textbf{Real-World Usage:} Low-EMI aerospace, telecom \& medical DC--DC supplies~\cite{cuk1979,cuk1983}.};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (c): Reverse-PM-Prebiased 4x Stored-Energy Core (M127)
+  % =========================================================================
+  \begin{scope}[shift={(0,0)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.08);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,3.96)
+      {(c) Reverse-PM-Prebiased Core (\texttt{M127}: $-B_{\mathrm{sat}}\!\to\!+B_{\mathrm{sat}}$, ideal $\mathbf{4\times}$ $W$)};
+
+    % Shaded energy triangles
+    \fill[tealacc!16] (1.20,0.98) -- (4.15,0.98) -- (4.15,3.08) -- cycle;
+    \fill[accent!22] (1.20,2.03) -- (2.68,2.03) -- (2.68,3.08) -- cycle;
+
+    % Axes
+    \draw[->,black!75,line width=0.75pt] (0.95,2.03) -- (4.58,2.03) node[anchor=west,font=\scriptsize] {$I$};
+    \draw[->,black!75,line width=0.75pt] (1.20,0.70) -- (1.20,3.42);
+    \node[anchor=west,font=\scriptsize] at (1.25,3.38) {$B$};
+
+    % Saturation lines
+    \draw[dashed,gray!80,line width=0.6pt] (1.20,3.08) -- (4.45,3.08);
+    \draw[dashed,gray!80,line width=0.6pt] (1.20,0.98) -- (4.45,0.98);
+    \node[anchor=east,font=\scriptsize,text=black!80] at (1.16,3.08) {$+B_{\mathrm{sat}}$};
+    \node[anchor=north east,font=\scriptsize,text=black!80] at (1.16,2.01) {$0$};
+    \node[anchor=east,font=\scriptsize,text=black!80] at (1.16,0.98) {$-B_{\mathrm{sat}}$};
+
+    % Unbiased curve
+    \draw[accent,line width=1.3pt] (1.20,2.03) -- (2.68,3.08) -- (4.35,3.13);
+    \draw[dotted,accent,line width=0.7pt] (2.68,2.03) -- (2.68,3.08);
+    \node[anchor=north,font=\scriptsize,text=accent] at (2.62,2.02) {$I_{\mathrm{sat},0}$};
+
+    % Reverse-PM-prebiased curve
+    \draw[tealacc,line width=1.4pt] (1.20,0.98) -- (4.15,3.08) -- (4.45,3.11);
+    \draw[dotted,tealacc,line width=0.7pt] (4.15,0.98) -- (4.15,3.08);
+    \node[anchor=north,font=\scriptsize\bfseries,text=tealacc] at (4.10,2.02) {$2I_{\mathrm{sat},0}$};
+
+    % Right callout summary
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.92,0.68) rectangle (8.40,3.38);
+    \node[anchor=north west,font=\scriptsize,align=left] at (5.02,3.28) {%
+      \textbf{Unbiased Quadrant}:\\[0.5pt]
+      $B(I)=k_B I \in [0,+B_{\mathrm{sat}}]$\\[0.5pt]
+      $W_0 = \tfrac{1}{2} L I_{\mathrm{sat},0}^2$\\[2.5pt]
+      \textbf{PM Pre-Bias ($B(0)=-B_{\mathrm{sat}}$)}:\\[0.5pt]
+      $B_{\mathrm{bias}}(2I_{\mathrm{sat},0}) = +B_{\mathrm{sat}}$\\[0.5pt]
+      $W_{\mathrm{bias}} = \tfrac{1}{2}L(2I_{\mathrm{sat},0})^2 = \mathbf{4\,W_0}$\\[1pt]
+      ({\color{tealacc}\textbf{Practical: $\sim 2.5$--$3.5\times$}} w/ knee)};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.54);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.22,0.32)
+      {\textbf{Real-World Usage:} Rare-earth-free EV/HVAC \texttt{SynRM} drives \& compact PFC chokes.};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (d): Gomory Bilayer Antimagnet Exact DC Cloak (M128)
+  % =========================================================================
+  \begin{scope}[shift={(8.90,0)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.08);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,3.96)
+      {(d) G\"om\"ory Bilayer DC Cloak (\texttt{M128}: $B_{\mathrm{in}}=0$, $m_{\mathrm{ext}}=0$)};
+
+    % Concentric circles centered at (2.22, 2.22), R1 = 0.50, R2 = 1.00
+    \draw[->,primary!80,line width=0.8pt] (0.28,3.38) -- (4.16,3.38);
+    \draw[->,primary!80,line width=0.8pt] (0.28,1.06) -- (4.16,1.06);
+
+    \draw[->,primary!85,line width=0.85pt]
+      (0.28,2.88) -- (1.42,2.88) .. controls (1.90,3.11) and (2.54,3.11) .. (3.02,2.88) -- (4.16,2.88);
+    \draw[->,primary!85,line width=0.85pt]
+      (0.28,2.50) -- (1.22,2.50) .. controls (1.76,2.95) and (2.68,2.95) .. (3.22,2.50) -- (4.16,2.50);
+    \draw[->,primary!85,line width=0.85pt]
+      (0.28,1.94) -- (1.22,1.94) .. controls (1.76,1.49) and (2.68,1.49) .. (3.22,1.94) -- (4.16,1.94);
+    \draw[->,primary!85,line width=0.85pt]
+      (0.28,1.56) -- (1.42,1.56) .. controls (1.90,1.33) and (2.54,1.33) .. (3.02,1.56) -- (4.16,1.56);
+
+    \draw[goldacc,line width=1.2pt] (2.22,2.22) circle (1.00);
+    \fill[white] (2.22,2.22) circle (0.50);
+    \draw[tealacc,line width=1.5pt] (2.22,2.22) circle (0.50);
+    \node[font=\scriptsize\bfseries,text=tealacc,align=center] at (2.22,2.22) {$\mathbf{B}_{\mathrm{in}}=\mathbf{0}$\\[-1pt]{\tiny $\mu_1=0$}};
+    \node[font=\scriptsize\bfseries,text=goldacc!90!black] at (2.22,0.72)
+      {Shell $\mu_2 > \mu_0$ ($R_2 = 2R_1$)};
+
+    % Right algebraic box
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.35,0.68) rectangle (8.40,3.38);
+    \node[anchor=north west,font=\scriptsize,align=left] at (4.44,3.28) {%
+      \textbf{1-Material No-Go}:\\[0.5pt]
+      $m_{\mathrm{ext}}=0 \iff \mu=\mu_0$ (no shield)\\[2.5pt]
+      \textbf{2D Cylinder} ($R_2/R_1=2$):\\[0.5pt]
+      $\dfrac{\mu_2}{\mu_0}=\dfrac{R_2^2+R_1^2}{R_2^2-R_1^2}=\mathbf{\dfrac{5}{3}} \Rightarrow m_{\mathrm{ext}}\!=\!0$\\[2.5pt]
+      \textbf{3D Sphere} ($R_2/R_1=2$):\\[0.5pt]
+      $\dfrac{\mu_2}{\mu_0}=\dfrac{2R_2^3+R_1^3}{2(R_2^3-R_1^3)}=\mathbf{\dfrac{17}{14}} \Rightarrow m_{\mathrm{ext}}\!=\!0$};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.54);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.22,0.32)
+      {\textbf{Real-World Usage:} MRI stray-field shielding \& SQUID/quantum-sensor cloaking~\cite{gomory2012}.};
+  \end{scope}
+
+\end{tikzpicture}
+\vspace{-2.5mm}
+\caption{Four formalized Wave~9 industrial magnetics architectures (\texttt{M123, M124, M127, M128}) machine-verified at zero axioms in stock Lean~4.15.0, each annotated with its primary real-world application: (a)~inverse-coupled multiphase VRM inductor (\texttt{M123},~\cite{wong2001}); (b)~\'Cuk positive-definite 3-winding integrated core (\texttt{M124},~\cite{cuk1979,cuk1983}); (c)~reverse-PM-prebiased unipolar inductor (\texttt{M127}); and (d)~G\"om\"ory superconductor--ferromagnet bilayer DC magnetic cloak (\texttt{M128},~\cite{gomory2012}).}
+\label{fig:four_breakthroughs}
+\vspace{-2.0mm}
+\end{figure*}
+
+Table~\ref{tab:formal_inventory} summarizes the formal inventory, certified rational witnesses, and industrial real-world usage across all twelve modules (\texttt{M121--M132}) of \texttt{industrial\_magnetics\_breakthroughs.lean} (\texttt{12,066} lines, \texttt{284} body theorems + \texttt{124} constructive \texttt{OrderedField} prologue lemmas = \texttt{408} total declarations, \texttt{284/284} zero-axiom \texttt{\#print axioms} audits), integrated into the unified \texttt{v136} \texttt{axiomatic\_circuits.lean} monolith (\texttt{136} modules, \texttt{153,954} lines, \texttt{4,035} theorems, \texttt{3,999/3,999} zero-axiom \texttt{\#print axioms} audits). Figures~\ref{fig:four_breakthroughs} and~\ref{fig:wave9_usage_suite} illustrate all twelve modules together with their explicit real-world deployments.
+
+\begin{table*}[t]
+\centering
+\caption{Stock Lean~4.15.0 Zero-Axiom Formal Inventory and Real-World Usage of Wave~9 (\texttt{industrial\_magnetics\_breakthroughs.lean}: \texttt{12,066} lines, \textbf{\texttt{284/284} (\texttt{100.0\%}) zero-axiom body theorems}, integrated in \texttt{v136} \texttt{136}-module monolith with \texttt{4,035} theorems and \texttt{3,999/3,999} zero-axiom audits).}
+\label{tab:formal_inventory}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{llp{3.15cm}Xp{3.05cm}p{3.05cm}}
+\toprule
+\textbf{Mod.} & \textbf{Thms} & \textbf{Classical Barrier (No-Go)} & \textbf{Formalized Architecture \& Law} & \textbf{Certified Witness ($\forall\,\texttt{OrderedField F}$)} & \textbf{Real-World Usage} \\
+\midrule
+\texttt{M121} & \texttt{30} & Earnshaw $\nabla^2 U = 0$~\cite{earnshaw1842} \& subharmonic $\nabla^2(|\mathbf{B}|^2) \ge 0$ trap barrier & 3D diamagnetic quadrupole trap ($\chi<0$), \texttt{Levitron} spin window~\cite{berry1997}, \texttt{Inductrack}~\cite{post2000} $L/D = \frac{kL}{R}v$ \& high-speed drag drop & $U_{\mathrm{dia}}(1,1,1)=6>0$; at $\omega=4R/L$, $L/D=4$ and $F_{\mathrm{drag}}(4v_c) < F_{\mathrm{drag}}(2v_c)$ & Maglev suspension (\texttt{Inductrack} rail), passive diamagnetic micro-bearings \\
+\texttt{M122} & \texttt{30} & Uniaxial PM sheet leaks equally to both faces ($|\mathbf{B}_{\mathrm{top}}|^2 = |\mathbf{B}_{\mathrm{bot}}|^2$) & Mallinson--Halbach $90^\circ$ quadrature~\cite{mallinson1973,halbach1980}: $|\mathbf{B}_{\mathrm{top}}|^2 = 4b_0^2$, $\mathbf{B}_{\mathrm{bot}}=\mathbf{0}$, \& $0\text{\,W}$ two-PM clamps & $(c,s)=(\frac{3}{5},\frac{4}{5})$: $\mathbf{B}_{\mathrm{bot}}=(0,0)$, $T_{\mathrm{top}}=4T_{\mathrm{uni}}$, $F_{\mathrm{ON}}=2, F_{\mathrm{OFF}}=0$ & Maglev Halbach tracks, PM traction rotors, CNC switchable magnetic chucks \\
+\texttt{M123} & \texttt{33} & Uncoupled inductor slew/ripple ceiling: $S_{\mathrm{tr}}/\Delta I_{\mathrm{rip}} = V_{\mathrm{tr}}/\Lambda_{\mathrm{on}}$ ($\mathrm{FOM}=1$) & Inverse-coupled VRM ($M=-m<0$)~\cite{wong2001}: $L_{\mathrm{tr}}=L-m$, $L_{\mathrm{ss}}=\frac{L^2-m^2}{L-\frac{D}{1-D}m}$, $\mathrm{FOM}(\frac{1}{2})=\frac{1+k}{1-k}$ & $(L,m)=(5,4)$ ($k=\frac{4}{5}$): $\det\mathbf{L}=9>0$, $\mathrm{FOM}(\frac{1}{2})=9\times$, $5\times$ $I_{\mathrm{sat}}$ headroom & Multi-phase VRM power delivery for AI-GPU \& CPU server rails \\
+\texttt{M124} & \texttt{30} & Uncoupled $\Delta i \ne 0$; $k=1$ short; 2W $\Delta i_1=\Delta i_2=0$ impossible & \'Cuk $k=1/n$ ($M=L_1<L_2 \Rightarrow \Delta i_2=0$)~\cite{cuk1979} \& positive-definite 3W core with $\Delta i_1=\Delta i_2=0$~\cite{cuk1983} & 2W $(1,4,1)$: $\Delta i_2=0$; 3W $(3,3,1,1,1)$: $\det\mathbf{L}_3=4>0, \Delta i_1=\Delta i_2=0$ & Low-EMI aerospace, telecom, \& medical DC--DC power converters \\
+\texttt{M125} & \texttt{35} & Dowell~\cite{dowell1966} multilayer proximity sum $\frac{m(4m^2-1)}{3}$ \& thick-foil eddy blowup & Thick-foil reversal $R_{\mathrm{ac}}(2h)>R_{\mathrm{ac}}(h)$, \texttt{P-S-P-S} $(4m^2-1)/3$ collapse, $1/G$ micro-gap \& cyclic Litz & $m=4$: $84 \to 4$ ($21\times$ drop); $R_{\mathrm{ac}}(2)/R_{\mathrm{ac}}(1)=\frac{17}{4}$; $G=8$: $1/8\times$ fringing & MHz GaN/SiC LLC transformers, EV onboard chargers (OBC), planar PCB magnetics \\
+\texttt{M126} & \texttt{30} & Unmodulated unequal-pole rotors have $0$ average torque ($\langle h_1,h_2\rangle=0$) & Atallah--Howe flux modulator~\cite{atallah2001} ($N_{\mathrm{out}}=N_{\mathrm{mod}}-N_{\mathrm{in}}$), 3-port e-CVT split, slip clutch, hermetic wall & $(4,44,48)$: $G_r=11:1$ / $12:1$; e-CVT $\omega=(13,1,2) \Rightarrow \sum\tau_i\omega_i=0$ & EV traction gears, wind-turbine drivetrains, hermetic chemical couplings \\
+\texttt{M127} & \texttt{16} & Isotropic rotor $\tau_{\mathrm{rel}}=0$; unbiased unipolar core uses half $B$--$H$ swing & Rare-earth-free \texttt{SynRM} $45^\circ$ MTPA, ferrite \texttt{PMa-SynRM} unity PF, \& reverse-PM-prebiased core ($4\times$ ideal $W$) & $L=2, I_{\mathrm{sat},0}=1 \Rightarrow W(2)=4W(1)$; 50/50 steel-air $\mu_q=\frac{3}{2} < 2 = \mu_d$ & Rare-earth-free EV/HVAC \texttt{SynRM} motors, compact solar/PFC boost chokes \\
+\texttt{M128} & \texttt{16} & Homogeneous shell satisfies $m_{\mathrm{ext}}=0 \iff \mu=\mu_0$ (no shielding) & G\"om\"ory SC--FM bilayer DC cloak~\cite{gomory2012} ($B_{\mathrm{in}}=0, m_{\mathrm{ext}}=0$) in 2D \& 3D + dual-coil active MRI shield & $R_2/R_1=2$: 2D $\mu_2/\mu_0=5/3$; 3D $\mu_2/\mu_0=17/14$ ($m_{\mathrm{ext}}=0$) & MRI bore active shielding, SQUID/quantum-sensor DC magnetic cloaking \\
+\texttt{M129} & \texttt{16} & Static reciprocity $M_{12}=M_{21}$; $0\text{-RPM}$ back-EMF collapse ($\omega_r\psi_m=0$) & Quadrature magnetic isolator ($Z_{12}=0, Z_{21}=2g_0$), $0\text{-RPM}$ HF saliency + saturation pulse, 2W solenoid, 4-phase Hall & $Z_{12}=0, Z_{21}=2$; $(\cos 2\theta,\sin 2\theta)=(\frac{3}{5},\frac{4}{5})$; Hall $V_{\mathrm{off}}\to 0$ & Zero-offset Hall current sensors, sensorless EV drives, 2-wire proportional solenoids \\
+\texttt{M130} & \texttt{16} & $H$-field opposite wall annihilation ($v_1+v_2=0$); FM skyrmion Magnus drift & Chiral \texttt{DMI+SOT} walls, \texttt{SAF} $0^\circ$-Hall skyrmions~\cite{zhang2016saf}, 0-battery GMR counter, speed-invariant Wiegand & \texttt{SAF} $(1,1,1)$: $v_y=0$, $v_{x,\mathrm{SAF}}=2v_{x,\mathrm{FM}}$; 4-turn GMR; TMR drift null & Battery-free industrial shaft encoders (GMR/Wiegand), automotive TMR, SAF memory \\
+\texttt{M131} & \texttt{16} & Resistive DC holding burns $I^2 R T \to \infty$ for $0$ work; charge Joule heat & $0.0\text{\,W}$ dual-coercivity \texttt{EPM}~\cite{knaian2010}, \texttt{AMR} magnetocaloric heat pump ($\mathrm{COP}>1$), insulating \texttt{YIG} MZI & \texttt{EPM} $P_{\mathrm{stby}}=0\text{\,W}$ ($F_{\mathrm{ON}}=2, F_{\mathrm{OFF}}=0$); $(5,6)\Rightarrow \mathrm{COP}=5$; MZI $4:0$ & Zero-power CNC magnetic chucks, robotic grippers, solid-state HVAC chillers \\
+\texttt{M132} & \texttt{16} & Fragmented domain trade-offs \& hidden auxiliary power violations & 12-realm algebraic synthesis: $4\times$ quadratic density scaling, 6-fold antiparallel nulling, First-Law integrity & Single \texttt{OrderedField F} master certificate unifying \texttt{M121--M131} & Unified multi-domain power-electronics, traction, sensing, \& actuation verification \\
+\bottomrule
+\end{tabularx}
+\vspace{-2.0mm}
+\end{table*}
+
+\section{Passive Levitation, One-Sided Halbach Force, and Contactless Magnetic Gears (\texttt{M121, M122, M126})}
+\label{sec:lev_halbach_gear}
+
+\subsection{Bypassing Earnshaw's Theorem Passively (\texttt{M121}, 30 Theorems)}
+In static source-free space, every scalar magnetostatic potential satisfies Laplace's equation $\partial_x^2 U + \partial_y^2 U + \partial_z^2 U = 0$~\cite{earnshaw1842}. Theorem \texttt{invented\ub m121\ub earnshaw\ub harmonic\ub potential\ub no\ub strict\ub 3d\ub local\ub minimum\ub nogo} proves that positive restoring curvature along all three axes ($\partial_x^2 U > 0 \land \partial_y^2 U > 0 \land \partial_z^2 U > 0$) implies $\nabla^2 U > 0$, contradicting $\nabla^2 U = 0$. Moreover, because $\nabla^2(|\mathbf{B}|^2) = 2\sum_{i,j}(\partial_j B_i)^2 \ge 0$ is subharmonic, no isolated free-space maximum of $|\mathbf{B}|^2$ exists to trap paramagnetic ($\chi > 0$) bodies (\texttt{invented\ub m121\ub paramagnetic\ub fixed\ub induced\ub sign\ub field\ub magnitude\ub maximum\ub impossibility\ub nogo}).
+
+Module~121 formalizes three established passive escapes:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Passive 3D Diamagnetic Traps ($\chi < 0$)}~\cite{berry1997}: Near the null of a solenoidal quadrupole $\mathbf{B}(x,y,z) = (g_x x,\, g_y y,\, -(g_x+g_y)z)$ ($\nabla\cdot\mathbf{B} = 0$), a diamagnetic body with $c_{\mathrm{dia}} = |\chi|V/(2\mu_0) > 0$ experiences $U_{\mathrm{dia}} = c_{\mathrm{dia}}(g_x^2 x^2 + g_y^2 y^2 + (g_x+g_y)^2 z^2)$, yielding strictly positive 3D stiffnesses $k_i = 2 c_{\mathrm{dia}} g_i^2 > 0$ whenever $g_x, g_y, g_x+g_y \ne 0$, and a stable gravity-sag equilibrium $z_{\mathrm{eq}} = -M g/(2 c_{\mathrm{dia}} g_z^2)$ with restoring work $c_{\mathrm{dia}} g_z^2 (z - z_{\mathrm{eq}})^2 > 0$ for all $z \ne z_{\mathrm{eq}}$.
+  \item \textbf{Spin-Stabilized \texttt{Levitron} Window}~\cite{berry1997}: Dynamic gyroscopic averaging around an off-null focus yields a two-sided spin-squared stability window $\Omega_{\min}^2 < \Omega^2 < \Omega_{\max}^2$ (\texttt{invented\ub m121\ub levitron\ub gyroscopic\ub spin\ub speed\ub lower\ub and\ub upper\ub stability\ub window}), bounding slow-spin tipping and fast-spin radial ejection.
+  \item \textbf{Halbach \texttt{Inductrack} Electrodynamic Levitation}~\cite{post2000}: Translating a Halbach array of wavenumber $k > 0$ at speed $v > 0$ ($\omega = kv$) over passive shorted track loops ($R, L > 0$) produces lumped-circuit Lorentz lift and drag
+  \begin{equation}
+    F_{\mathrm{lift}}(v) = \frac{F_0 (\omega L)^2}{R^2 + (\omega L)^2}, \qquad
+    F_{\mathrm{drag}}(v) = \frac{F_0 R (\omega L)}{R^2 + (\omega L)^2},
+    \label{eq:inductrack}
+  \end{equation}
+  where $F_0 = k\Phi_{\mathrm{rms}}^2/L$. Within this lumped-$LR$ model: (i)~the electromagnetic lift-to-drag ratio scales linearly as $F_{\mathrm{lift}}/F_{\mathrm{drag}} = \frac{kL}{R}v$ (\texttt{invented\ub m121\ub inductrack\ub lift\ub to\ub drag\ub ratio\ub unbounded\ub linear\ub velocity\ub growth}); (ii)~above the inductive crossover speed $v_c = R/(kL)$, accelerating further strictly reduces electromagnetic drag ($v_c < v_1 < v_2 \implies F_{\mathrm{drag}}(v_2) < F_{\mathrm{drag}}(v_1)$ while $F_{\mathrm{lift}}(v_1) < F_{\mathrm{lift}}(v_2)$, \texttt{invented\ub m121\ub inductrack\ub counterintuitive\ub high\ub speed\ub drag\ub reduction\ub paradox}); (iii)~mechanical drag power equals track Joule dissipation identically, $F_{\mathrm{drag}} v = (I_{\mathrm{re}}^2 + I_{\mathrm{im}}^2)R$; and (iv)~Powell--Danby figure-eight null-flux coils achieve $F_{\mathrm{drag}}(z_0) = 0$ at symmetry plane $z_0$ while preserving positive restoring stiffness $K_{\mathrm{nf}} > 0$.
+\end{enumerate}
+
+\subsection{Mallinson--Halbach \texorpdfstring{$4\times$}{4x} Force Arrays \& \texorpdfstring{$0\text{\,W}$}{0 W} Clamps (\texttt{M122}, 30 Theorems)}
+A normally magnetized sheet ($b_n = b_0, b_t = 0$) radiates symmetrically into $+z$ and $-z$ ($|\mathbf{B}_{\mathrm{top}}|^2 = |\mathbf{B}_{\mathrm{bot}}|^2 = b_0^2$ for $c^2+s^2=1$), wasting half its exterior field energy without back-iron. Because tangential magnetization reverses $\partial_z$ parity across the sheet ($\mathbf{B}_{t,\mathrm{top}} = (b_t s, b_t c)$ vs.\ $\mathbf{B}_{t,\mathrm{bot}} = (-b_t s, -b_t c)$), Mallinson--Halbach $90^\circ$ spatial quadrature ($b_n = b_t = b_0$)~\cite{mallinson1973,halbach1980} yields
+\begin{equation}
+  \mathbf{B}_{\mathrm{top}} = (2 b_0 s,\, 2 b_0 c), \quad |\mathbf{B}_{\mathrm{top}}|^2 = 4 b_0^2, \qquad
+  \mathbf{B}_{\mathrm{bot}} = (0, 0),
+\end{equation}
+redirecting the two-sided magnet energy to quadruple single-harmonic Maxwell working-face traction density $|\mathbf{B}_{\mathrm{top}}|^2/(2\mu_0) = 4\cdot b_0^2/(2\mu_0)$ ($2\times$ at equal total magnet mass) with zero ideal back-face leakage (\texttt{invented\ub m122\ub halbach\ub fourfold\ub working\ub force\ub density\ub and\ub energy\ub redirection}). Under amplitude fabrication error $b_n = b_0 - \delta$, $b_t = b_0 + \delta$, working-face energy remains $4b_0^2$ while back-leakage scales quadratically as $4\delta^2$ ($\delta^2/b_0^2$ ratio). Module~122 also formalizes $k=1$ Halbach dipole cylinders ($\mathbf{B}_{\mathrm{ext}}=\mathbf{0}$), discrete 4-segment gain $\frac{4\sin(\pi/4)}{\pi} B_{\mathrm{ideal}} > \frac{2}{\pi}B_{\mathrm{ideal}}$, tapered pole-shoe flux concentration ($A_{\mathrm{gap}} < A_{\mathrm{mag}}$), and rotatable two-PM reluctance workholding clamps (used in CNC magnetic chucks) delivering static holding impulse at $0\text{\,W}$ standby power.
+
+\subsection{Contactless Flux-Modulated Magnetic Gears (\texttt{M126}, 30 Theorems)}
+Across a uniform air-gap permeance $P_0$, inner and outer permanent-magnet rotors with unequal pole-pair counts ($N_{\mathrm{in}} \ne N_{\mathrm{out}}$) satisfy discrete harmonic orthogonality $\langle h_1, h_2 \rangle = 0$, producing zero average synchronous torque (\texttt{invented\ub m126\ub unmodulated\ub unequal\ub pole\ub pair\ub rotors\ub zero\ub average\ub torque\ub nogo}). Inserting an Atallah--Howe ring of $N_{\mathrm{mod}} = N_{\mathrm{in}} + N_{\mathrm{out}}$ ferromagnetic pole pieces~\cite{atallah2001} modulates permeance as $P_0 + P_1 c_{\mathrm{mod}}$, heterodyning the $N_{\mathrm{in}}$ inner MMF via $c_{\mathrm{in}} c_{\mathrm{mod}} = \frac{1}{2}[\cos(A-B) + \cos(A+B)]$ onto the $N_{\mathrm{out}} = N_{\mathrm{mod}} - N_{\mathrm{in}}$ outer rotor (\texttt{invented\ub m126\ub atallah\ub howe\ub ferromagnetic\ub pole\ub piece\ub spatial\ub heterodyne\ub identity}).
+
+Enforcing phase lock $N_{\mathrm{in}}\omega_{\mathrm{in}} + N_{\mathrm{out}}\omega_{\mathrm{out}} - N_{\mathrm{mod}}\omega_{\mathrm{mod}} = 0$ and proportional pole torques $\tau_{\mathrm{in}}/N_{\mathrm{in}} = \tau_{\mathrm{out}}/N_{\mathrm{out}} = -\tau_{\mathrm{mod}}/N_{\mathrm{mod}}$ proves: (i)~stationary-modulator counter-rotating amplification $\tau_{\mathrm{out}} = (N_{\mathrm{out}}/N_{\mathrm{in}})\tau_{\mathrm{in}}$ ($-11:1$ speed ratio for $(4,44,48)$); (ii)~stationary-outer-ring planetary ratio $+N_{\mathrm{mod}}/N_{\mathrm{in}} = +12:1$; (iii)~exact lossless 3-port e-CVT mechanical power conservation $\tau_{\mathrm{in}}\omega_{\mathrm{in}} + \tau_{\mathrm{out}}\omega_{\mathrm{out}} + \tau_{\mathrm{mod}}\omega_{\mathrm{mod}} = 0$ (\texttt{invented\ub m126\ub three\ub port\ub magnetic\ub differential\ub cvt\ub power\ub split\ub conservation}); (iv)~non-destructive overload slip $|\tau_{\max}\sin\psi| \le \tau_{\max}$ without gear-tooth fracture; and (v)~zero DC flux attenuation across a stationary non-magnetic ($\mu_{\mathrm{wall}} = \mu_0$, $v_{\mathrm{wall}} = 0$) hermetic containment wall.
+
+\section{Power Magnetics: Inverse-Coupled VRMs, \'Cuk Cores, MHz Reversals, and Pre-Bias (\texttt{M123--M125, M127})}
+\label{sec:power_magnetics}
+
+\subsection{Inverse-Coupled Multiphase VRMs (\texttt{M123}, 33 Theorems)}
+In an uncoupled buck VRM inductor $L > 0$, steady-state peak-to-peak ripple $\Delta I_{\mathrm{rip}} = \Lambda_{\mathrm{on}}/L$ and load-step transient slew rate $S_{\mathrm{tr}} = V_{\mathrm{tr}}/L$ share the identical denominator $L$, locking their ratio to $S_{\mathrm{tr}}/\Delta I_{\mathrm{rip}} = V_{\mathrm{tr}}/\Lambda_{\mathrm{on}}$ ($\mathrm{FOM} = L_{\mathrm{ss}}/L_{\mathrm{trans}} = 1$, \texttt{invented\ub m123\ub uncoupled\ub inductor\ub ripple\ub vs\ub transient\ub slew\ub product\ub invariance\ub nogo}).
+
+Following Wong et al.~\cite{wong2001}, coupling two interleaved phases \emph{inversely} with negative mutual inductance $M = -m < 0$ ($0 < m < L$, $k = m/L \in (0,1)$) preserves strict positive-definiteness:
+\begin{equation}
+  \det\!\begin{pmatrix} L & -m \\ -m & L \end{pmatrix} = L^2 - m^2 = (L-m)(L+m) > 0,
+\end{equation}
+with $L i_1^2 - 2 m i_1 i_2 + L i_2^2 = (L-m)(i_1^2+i_2^2) + m(i_1-i_2)^2 > 0$ for all $(i_1,i_2) \ne (0,0)$. During a common-mode load step ($\Delta i_1 = \Delta i_2 = \Delta i_{\mathrm{cm}}$), opposing mutual fluxes subtract to yield $L_{\mathrm{trans}} = L - m < L$. During $180^\circ$-interleaved steady-state switching ($v_1 = (1-D)V_{\mathrm{in}}$, $v_2 = -D V_{\mathrm{in}}$), solving Faraday's coupled equations yields (\texttt{invented\ub m123\ub inverse\ub coupling\ub figure\ub of\ub merit\ub breaks\ub uncoupled\ub unity\ub ceiling}):
+\begin{equation}
+  \begin{aligned}
+    L_{\mathrm{ss}}(D) &= \frac{L^2 - m^2}{L - \frac{D}{1-D}m}, \\
+    \mathrm{FOM}(D) &= \frac{L_{\mathrm{ss}}(D)}{L_{\mathrm{trans}}} = \frac{L + m}{L - \frac{D}{1-D}m} > 1.
+  \end{aligned}
+  \label{eq:vrm_fom}
+\end{equation}
+At $D = 1/2$, $L_{\mathrm{ss}} = L + m$, summed output ripple cancels ($\Delta i_1 + \Delta i_2 = 0$), and $\mathrm{FOM}(1/2) = \frac{1+k}{1-k}$ reaches $9\times$ at the rational witness $(L,m) = (5,4)$ ($k = 4/5$, $L_{\mathrm{ss}}(1/4) = 27/11 > 1 = L_{\mathrm{trans}}$). Under balanced per-phase DC currents, opposing DC fluxes reduce net core magnetizing flux to $(L-m)I_{\mathrm{dc}}$, expanding ideal DC saturation headroom and reducing load-step output capacitance $C_{\mathrm{out}} = \Delta I_{\mathrm{step}}^2 L_{\mathrm{trans}}/(2\Delta V_{\max})$ by $\frac{1}{1-k} = 5\times$---whereas positive coupling ($M = +m$) degrades both slew and saturation. For general $N$-phase cyclic inverse coupling ($(N-1)m < L$), $L_{\mathrm{trans},N} = L - (N-1)m$ while differential ripple modes see $L_{\mathrm{diff},N} = L + m$.
+
+\subsection{\'Cuk Zero-Ripple Current Steering \& 3-Winding Dual Null (\texttt{M124}, 30 Theorems)}
+Module~124 establishes three boundary No-Go theorems: (i)~no finite uncoupled inductor $L > 0$ yields $\Delta i = 0$ under $v_{\mathrm{sw}}\Delta t \ne 0$; (ii)~unit coupling with equal turns ($L_1=L_2=M$, $k^2=1$) yields $\det\mathbf{L}_2 = 0$ (unbounded differential short); and (iii)~in any two-winding coupled inductor under identical switching excitation $v_1 = v_2 = v_{\mathrm{sw}} \ne 0$, simultaneous $\Delta i_1 = \Delta i_2 = 0$ is algebraically impossible (\texttt{invented\ub m124\ub two\ub winding\ub simultaneous\ub both\ub zero\ub ripple\ub impossibility\ub nogo}).
+
+Under \'Cuk's asymmetric leakage-matching law $M = L_1 < L_2$ ($k = \sqrt{L_1/L_2} = 1/n < 1$)~\cite{cuk1977,cuk1979}, $\det\mathbf{L}_2 = L_1(L_2 - L_1) > 0$, yet $L_1\Delta i_1 + M\Delta i_2 = v_{\mathrm{sw}}$ and $M\Delta i_1 + L_2\Delta i_2 = v_{\mathrm{sw}}$ force $(L_2 - L_1)\Delta i_2 = 0 \implies \Delta i_2 = 0$ identically (\texttt{invented\ub m124\ub cuk\ub coupled\ub inductor\ub exact\ub zero\ub output\ub ripple\ub steering\ub theorem}), ideally eliminating output-capacitor AC ESR heating $R_{\mathrm{esr}} i_{C,\mathrm{ac}}^2 = 0$.
+
+To steer ripple away from \emph{both} external ports simultaneously on one passive core~\cite{cuk1983}, Theorem \texttt{invented\ub m124\ub three\ub winding\ub integrated\ub cuk\ub simultaneous\ub zero\ub input\ub and\ub zero\ub output\ub ripple} introduces an auxiliary winding $L_3 > 0$ with $M_{13} = M_{23} = L_3 < L_1, L_2$ and Schur residual determinant $(L_1 - L_3)(L_2 - L_3) - (M_{12} - L_3)^2 > 0$:
+\begin{equation}
+  \begin{aligned}
+    &\begin{pmatrix} L_1 & M_{12} & L_3 \\ M_{12} & L_2 & L_3 \\ L_3 & L_3 & L_3 \end{pmatrix}
+     \begin{pmatrix} \Delta i_1 \\ \Delta i_2 \\ \Delta i_3 \end{pmatrix}
+     = \begin{pmatrix} v_{\mathrm{sw}} \\ v_{\mathrm{sw}} \\ v_{\mathrm{sw}} \end{pmatrix} \\
+    &\qquad \iff \Delta i_1 = 0,\quad \Delta i_2 = 0,\quad \Delta i_3 = \frac{v_{\mathrm{sw}}}{L_3},
+  \end{aligned}
+\end{equation}
+certified over any \texttt{OrderedField F} by $(L_1,L_2,L_3,M_{12},M_3) = (3,3,1,1,1)$ ($\det\mathbf{L}_{\mathrm{res}} = 3 > 0$).
+
+\subsection{MHz Proximity Reversals, \texttt{P-S-P-S} Interleaving \& Micro-Gaps (\texttt{M125}, 35 Theorems)}
+In high-frequency power magnetics governed by Dowell's 1D proximity model~\cite{dowell1966}, low-frequency copper intuitions invert:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Thick-Foil Proximity Reversal}: For foil thickness $h > 0$ with $R_{\mathrm{ac}}(h) = R_0/h + K_{\mathrm{eddy}} h^3$, doubling thickness changes resistance by $R_{\mathrm{ac}}(2h) - R_{\mathrm{ac}}(h) = 7 K_{\mathrm{eddy}} h^3 - R_0/(2h)$, so
+  \begin{equation}
+    R_{\mathrm{ac}}(2h) > R_{\mathrm{ac}}(h) \iff \frac{R_0}{2} < 7 K_{\mathrm{eddy}} h^4
+  \end{equation}
+  (\texttt{invented\ub m125\ub more\ub copper\ub runs\ub hotter\ub thick\ub foil\ub high\ub frequency\ub paradox}; at $R_0 = K_{\mathrm{eddy}} = h = 1$, $R_{\mathrm{ac}}(2)/R_{\mathrm{ac}}(1) = 17/4 = 4.25\times$).
+  \item \textbf{Dowell Cubic Scaling vs.\ \texttt{P-S-P-S} Interleaving}: Across $m$ non-interleaved primary layers, cumulative MMF climbs to $mI$ and layer proximity weights sum to $\sum_{k=1}^m (2k-1)^2 = \frac{m(4m^2-1)}{3}$ ($84$ at $m=4$). Alternating primary and secondary layers (\texttt{P-S-P-S}) resets MMF $0 \to +I \to 0$ at every interface so the sum collapses to $m$, reducing 1D proximity loss by $\frac{4m^2-1}{3}$ ($21\times$ at $m=4$, \texttt{invented\ub m125\ub interleaved\ub primary\ub secondary\ub mmf\ub reset\ub eliminates\ub cubic\ub blowup}), while split sandwiches ($\frac{1}{2}\text{P--S--}\frac{1}{2}\text{P}$) quarter peak interface $H^2$.
+  \item \textbf{$1/G$ Distributed Micro-Gaps \& Cyclic Litz}: Splitting total gap $\ell_g$ into $G$ series micro-gaps $\ell_g/G$ preserves $L_m = \mu_0 N^2 A_c/\ell_g$ while cutting per-gap MMF to $F_{\mathrm{mmf}}/G$, reducing idealized fringing eddy loss to $G\cdot K_{\mathrm{fr}}(F_{\mathrm{mmf}}/G)^2 = \frac{1}{G} K_{\mathrm{fr}} F_{\mathrm{mmf}}^2$ ($1/8\times$ at $G=8$). For parallel multi-strand windings, cyclic permutation $\mathrm{rot}^s(k)$ across $N$ axial sections equalizes strand flux linkages to $\frac{1}{N}\sum_k \Phi_{\mathrm{slot}}(k)$, suppressing circulating currents.
+\end{itemize}
+
+\subsection{Rare-Earth-Free \texttt{SynRM} \& Reverse-PM-Prebiased Cores (\texttt{M127}, 16 Theorems)}
+An isotropic rotor ($L_d = L_q$) yields zero reluctance torque $\tau_{\mathrm{rel}} = \frac{3}{2}p(L_d - L_q)i_d i_q = 0$. Flux barriers in laminated steel create magnetic anisotropy $L_d > L_q$ (for a 50/50 steel-air stack, arithmetic-harmonic duality gives $\mu_d - \mu_q = (\mu_{\mathrm{fe}}-\mu_0)^2/[2(\mu_{\mathrm{fe}}+\mu_0)] > 0$). Under fixed stator current amplitude $i_d^2 + i_q^2 = I_s^2$, $(i_d - i_q)^2 \ge 0$ proves $2 i_d i_q \le I_s^2$ with equality at the $45^\circ$ MTPA angle $i_d = i_q$ ($\tau_{\max} = \frac{3}{4}p(L_d-L_q)I_s^2$), intrinsic power-factor ceiling $(\xi-1)/(\xi+1)$ ($\xi = L_d/L_q$), and unity-PF restoration via ferrite $-q$-axis cancellation $\psi_f = L_q i_q$ (\texttt{PMa-SynRM}).
+
+For unipolar DC-biased inductors ($I \ge 0$), an unbiased piecewise-linear core spans only $[0, +B_{\mathrm{sat}}]$, saturating at $I_{\mathrm{sat},0} = B_{\mathrm{sat}}/k_B$. Reverse-PM pre-biasing to $B_{\mathrm{bias}}(0) = -B_{\mathrm{sat}}$ traverses $[-B_{\mathrm{sat}}, +B_{\mathrm{sat}}]$ over $I \in [0, 2I_{\mathrm{sat},0}]$, yielding an idealized upper bound of $2\times$ peak current and $4\times$ stored energy in identical core volume (\texttt{invented\ub m127\ub reverse\ub pm\ub prebiased\ub core\ub doubles\ub current\ub quadruples\ub stored\ub energy}):
+\begin{equation}
+  W_{\mathrm{bias}} = \frac{1}{2} L (2 I_{\mathrm{sat},0})^2 = 4\cdot \frac{1}{2} L I_{\mathrm{sat},0}^2,
+\end{equation}
+subject to the realistic $B$--$H$ knee and PM demagnetization margins detailed in Section~\ref{sec:bounds}.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\footnotesize]
+
+  % =========================================================================
+  % PANEL (a): M121 Inductrack (PGFPlots) & M122 Halbach One-Sided Array
+  % =========================================================================
+  \begin{scope}[shift={(0,4.45)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.12);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,4.01)
+      {(a) \texttt{Inductrack} Levitation (\texttt{M121}) \& Halbach Array (\texttt{M122})};
+
+    % PGFPlots axis for Inductrack Lift/Drag vs v/vc
+    \begin{axis}[
+      at={(0.80cm,1.24cm)},
+      anchor=south west,
+      width=4.30cm, height=2.24cm,
+      scale only axis,
+      xmin=0, xmax=5, ymin=0, ymax=1.08,
+      xtick={0,1,2,3,4,5},
+      ytick={0,0.5,1.0},
+      xlabel={$v / v_c$},
+      ylabel={$F / F_0$},
+      xlabel style={font=\scriptsize,yshift=4pt},
+      ylabel style={font=\scriptsize,yshift=-3pt},
+      tick label style={font=\tiny},
+      grid=major,
+      grid style={dashed,gray!30},
+      axis background/.style={fill=white},
+      legend style={at={(0.97,0.58)},anchor=east,font=\tiny,draw=bordergray,fill=white,inner sep=1.5pt}
+    ]
+      \addplot[tealacc,line width=1.2pt,domain=0:5,samples=80] {x^2/(1+x^2)};
+      \addlegendentry{$F_{\mathrm{lift}}/F_0$}
+      \addplot[accent,line width=1.2pt,domain=0:5,samples=80] {x/(1+x^2)};
+      \addlegendentry{$F_{\mathrm{drag}}/F_0$}
+      \draw[dashed,goldacc,line width=0.7pt] (axis cs:1,0) -- (axis cs:1,0.5);
+      \node[font=\tiny,text=goldacc!90!black,anchor=south west] at (axis cs:1.05,0.50) {Peak drag ($v_c$)};
+    \end{axis}
+
+    % Compact Halbach 90-deg schematic on right
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (5.38,0.72) rectangle (8.41,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (6.90,3.50) {Halbach $90^\circ$ (\texttt{M122})};
+    \node[font=\tiny\bfseries,text=tealacc] at (6.90,3.08) {$|\mathbf{B}_{\mathrm{top}}|^2 = 4b_0^2$ ($4\times$ force)};
+    \draw[->,tealacc,line width=0.95pt] (5.84,2.64) .. controls (6.32,2.94) and (7.48,2.94) .. (7.96,2.64);
+    \foreach \xx/\ang in {5.65/90,6.30/0,6.95/-90,7.60/180} {
+      \draw[fill=primary!15,draw=primary!80,line width=0.6pt] (\xx,2.00) rectangle (\xx+0.56,2.52);
+      \draw[->,accent,line width=0.9pt] ($(\xx+0.28,2.26)+(\ang:-0.15)$) -- ($(\xx+0.28,2.26)+(\ang:0.15)$);
+    }
+    \node[font=\tiny\bfseries,text=gray!70!black] at (6.90,1.80) {$\mathbf{B}_{\mathrm{bot}} = \mathbf{0}$ (0 back-leakage)};
+    \node[font=\tiny,align=left,text=primary!90!black] at (6.90,1.18)
+      {\textbf{M121}: $L/D = (kL/R)v$\\[1pt]\textbf{M122}: $0\text{\,W}$ 2-PM clamp\\($F_{\mathrm{ON}}=2, F_{\mathrm{OFF}}=0$)};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.56);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.20,0.33)
+      {\textbf{Real-World Usage:} Maglev suspension (\texttt{M121}~\cite{post2000}); CNC chucks \& PM rotors (\texttt{M122}~\cite{halbach1980}).};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (b): M125 Dowell Proximity (PGFPlots) & M126 Magnetic Gear
+  % =========================================================================
+  \begin{scope}[shift={(8.90,4.45)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.12);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,4.01)
+      {(b) Dowell Interleaving (\texttt{M125}) \& Magnetic Gear (\texttt{M126})};
+
+    % PGFPlots bar chart: PPPP vs PSPS proximity factor
+    \begin{axis}[
+      at={(0.84cm,1.08cm)},
+      anchor=south west,
+      width=4.10cm, height=2.42cm,
+      scale only axis,
+      ybar=2pt,
+      bar width=7.5pt,
+      ymin=0, ymax=95,
+      symbolic x coords={$m=2$,$m=3$,$m=4$},
+      xtick=data,
+      ylabel={Prox.\ Sum},
+      ylabel style={font=\scriptsize,yshift=-3pt},
+      tick label style={font=\tiny},
+      grid=major,
+      grid style={dashed,gray!30},
+      axis background/.style={fill=white},
+      legend style={at={(0.04,0.96)},anchor=north west,font=\tiny,draw=bordergray,fill=white,inner sep=1.5pt},
+      nodes near coords,
+      nodes near coords style={font=\tiny}
+    ]
+      \addplot[fill=accent!75,draw=accent] coordinates {($m=2$,10) ($m=3$,35) ($m=4$,84)};
+      \addlegendentry{\texttt{PPPP}}
+      \addplot[fill=tealacc!80,draw=tealacc] coordinates {($m=2$,2) ($m=3$,3) ($m=4$,4)};
+      \addlegendentry{\texttt{PSPS}}
+    \end{axis}
+
+    % Coaxial Atallah-Howe magnetic gear schematic on right
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (5.25,0.72) rectangle (8.41,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (6.83,3.49) {Flux-Mod.\ Gear (\texttt{M126})};
+    \draw[primary,line width=1.1pt] (6.83,2.24) circle (0.86);
+    \draw[goldacc,line width=1.3pt,dashed] (6.83,2.24) circle (0.60);
+    \draw[tealacc,fill=tealacc!12,line width=1.0pt] (6.83,2.24) circle (0.34);
+    \node[font=\tiny\bfseries,text=tealacc] at (6.83,2.24) {$N_{\mathrm{in}}$};
+    \node[font=\tiny\bfseries,text=goldacc!90!black] at (6.83,2.71) {$N_{\mathrm{mod}}$};
+    \node[font=\tiny\bfseries,text=primary] at (6.83,1.25) {$N_{\mathrm{out}}=N_{\mathrm{mod}}-N_{\mathrm{in}}$};
+    \node[font=\tiny,text=primary!85!black] at (6.83,0.95) {$G_r=11:1$ / $12:1$; slip-safe};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.56);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.20,0.33)
+      {\textbf{Real-World Usage:} MHz GaN OBC magnetics (\texttt{M125}~\cite{dowell1966}); EV traction gears (\texttt{M126}~\cite{atallah2001}).};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (c): M129 Spinning Hall & Isolator + M130 SAF Skyrmion & Wiegand
+  % =========================================================================
+  \begin{scope}[shift={(0,0)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.12);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,4.01)
+      {(c) Zero-Offset Hall / Isolator (\texttt{M129}) \& \texttt{SAF} Skyrmions (\texttt{M130})};
+
+    % Left sub-box: M129 4-phase spinning Hall + isolator
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (0.18,0.72) rectangle (4.22,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (2.20,3.49) {4-Phase Hall \& Isolator (\texttt{M129})};
+    % Hall plate cross
+    \draw[fill=tealacc!12,draw=tealacc,line width=0.8pt] (1.60,1.94) rectangle (2.80,2.80);
+    \draw[->,accent,line width=0.9pt] (1.72,2.37) -- (2.68,2.37);
+    \draw[->,primary,line width=0.9pt,dashed] (2.20,2.02) -- (2.20,2.72);
+    \node[font=\tiny\bfseries,text=accent] at (1.16,2.37) {$\phi_{0,2}$};
+    \node[font=\tiny\bfseries,text=primary] at (2.20,2.94) {$\phi_{1,3}$};
+    \node[font=\tiny,align=left,text=primary!90!black] at (2.20,1.30)
+      {$\frac{1}{4}\sum_{k=0}^3 V_k = V_H$ ($V_{\mathrm{off}}\to 0$)\\[2pt]
+      Isolator: $Z_{12}=0,\; Z_{21}=2g_0$\\[1pt]
+      $0\text{-RPM}$ HF saliency $\cos 2\theta, \sin 2\theta$};
+
+    % Right sub-box: M130 SAF skyrmion vs FM Magnus drift
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.38,0.72) rectangle (8.41,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (6.40,3.49) {\texttt{SAF} $0^\circ$-Hall Track (\texttt{M130})};
+    % Nanotrack
+    \draw[fill=panelbg,draw=bordergray,line width=0.7pt] (4.62,1.96) rectangle (8.18,3.10);
+    \draw[->,accent,line width=1.1pt,dashed] (4.85,2.28) -- (6.35,3.04);
+    \node[anchor=west,font=\tiny\bfseries,text=accent] at (6.36,2.90) {FM: $v_y \ne 0$};
+    \node[anchor=west,font=\tiny,text=accent] at (6.36,2.68) {(edge drift)};
+    \draw[->,tealacc,line width=1.3pt] (4.85,2.28) -- (7.95,2.28);
+    \fill[tealacc] (4.85,2.28) circle (2.2pt);
+    \node[font=\tiny\bfseries,text=tealacc] at (6.65,2.10) {\texttt{SAF}: $G_{\mathrm{net}}=0 \Rightarrow v_y=0$};
+    \node[font=\tiny,align=left,text=primary!90!black] at (6.40,1.35)
+      {$v_{x,\mathrm{SAF}}/v_{x,\mathrm{FM}} = 1+(G/\alpha_d)^2$\\[1.5pt]
+      Wiegand: $E_{\mathrm{pulse}}$ $\omega$-invariant\\[1pt]
+      0-battery GMR multi-turn counter};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.56);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.20,0.33)
+      {\textbf{Real-World Usage:} Zero-offset Hall sensors (\texttt{M129}); battery-free encoders (\texttt{M130}~\cite{zhang2016saf}).};
+  \end{scope}
+
+  % =========================================================================
+  % PANEL (d): M131 Zero-Standby EPM & AMR + M132 12-Realm Unification
+  % =========================================================================
+  \begin{scope}[shift={(8.90,0)}]
+    \draw[fill=panelbg,draw=bordergray,rounded corners=3pt,line width=0.6pt] (0,0) rectangle (8.55,4.12);
+    \node[anchor=north west,font=\footnotesize\bfseries,text=primary] at (0.14,4.01)
+      {(d) $0\text{\,W}$ Standby \texttt{EPM} (\texttt{M131}) \& 12-Realm Synthesis (\texttt{M132})};
+
+    % Left sub-box: EPM vs DC Coil cumulative energy
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (0.18,0.72) rectangle (4.35,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (2.26,3.49) {\texttt{EPM} Hold Energy (\texttt{M131})};
+    \draw[->,black!75,line width=0.7pt] (0.55,1.50) -- (4.12,1.50) node[anchor=south east,font=\tiny,yshift=1pt] {$T_{\mathrm{hold}}$};
+    \draw[->,black!75,line width=0.7pt] (0.55,1.50) -- (0.55,3.20) node[anchor=west,font=\tiny] {$E$};
+    % DC coil ramp
+    \draw[accent,line width=1.2pt] (0.55,1.50) -- (3.85,3.08);
+    \node[font=\tiny\bfseries,text=accent,rotate=23] at (2.45,2.62) {DC Coil $I^2 R T$};
+    % EPM flat line
+    \draw[tealacc,line width=1.3pt] (0.55,1.90) -- (3.95,1.90);
+    \node[font=\tiny\bfseries,text=tealacc] at (2.25,1.74) {\texttt{EPM}: $E_{2\mathrm{pulse}}$ ($0\text{\,W}$)};
+    \node[font=\tiny,align=left,text=primary!90!black] at (2.26,1.08)
+      {\texttt{NdFeB}+\texttt{AlNiCo}: $F_{\mathrm{ON}}=200\text{\,N}, F_{\mathrm{OFF}}=0$\\[1pt]
+      \texttt{AMR} chiller: $\mathrm{COP}=T_C/(T_H-T_C)>1$};
+
+    % Right sub-box: M132 12-Realm Unification
+    \draw[fill=white,draw=primary!35,rounded corners=2pt] (4.50,0.72) rectangle (8.41,3.55);
+    \node[anchor=north,font=\scriptsize\bfseries,text=primary] at (6.46,3.49) {12-Realm Synthesis (\texttt{M132})};
+    \node[anchor=north west,font=\tiny,align=left,text=primary!95!black] at (4.60,3.22) {%
+      \textbf{1. $4\times$ Quadratic Density Law}:\\
+      Halbach (\texttt{M122}), PM Pre-Bias (\texttt{M127}),\\
+      \texttt{EPM} (\texttt{M131}), \texttt{YIG} MZI (\texttt{M131})\\[3pt]
+      \textbf{2. Antiparallel Nulling}:\\
+      DC flux (\texttt{M123}), ripple (\texttt{M124}),\\
+      dipole (\texttt{M128}), Hall/SAF (\texttt{M129--130})\\[3pt]
+      \textbf{3. First-Law Power Balance}:\\
+      Certified across all 12 realms in\\
+      \texttt{OrderedField F} (\texttt{284/284} zero-ax.)};
+
+    % Real-World Usage footer banner
+    \draw[fill=usagebg,draw=primary!30,rounded corners=2pt] (0.14,0.10) rectangle (8.41,0.56);
+    \node[anchor=west,font=\fontsize{6.2}{7.2}\selectfont,text=primary!95!black] at (0.20,0.33)
+      {\textbf{Real-World Usage:} CNC chucks, grippers, chillers (\texttt{M131}~\cite{knaian2010}); unified CAD (\texttt{M132}).};
+  \end{scope}
+
+\end{tikzpicture}
+\vspace{-2.5mm}
+\caption{Quantitative curves, schematics, and explicit real-world usage for the remaining eight Wave~9 modules (\texttt{M121, M122, M125, M126, M129--M132}): (a)~\texttt{Inductrack} lift/drag crossover~\cite{post2000} and Mallinson--Halbach $90^\circ$ quadrature array~\cite{mallinson1973,halbach1980}; (b)~Dowell proximity-sum collapse (\texttt{PPPP} vs.\ \texttt{PSPS}~\cite{dowell1966}) and Atallah--Howe coaxial magnetic gear~\cite{atallah2001}; (c)~4-phase spinning-current Hall offset nulling (\texttt{M129}) and \texttt{SAF} $0^\circ$-Hall skyrmion track (\texttt{M130}~\cite{zhang2016saf}); and (d)~dual-coercivity \texttt{EPM} zero-standby energy advantage (\texttt{M131}~\cite{knaian2010}) paired with the \texttt{M132} 12-realm algebraic synthesis.}
+\label{fig:wave9_usage_suite}
+\vspace{-2.0mm}
+\end{figure*}
+
+\section{Bilayer DC Cloaking, Nonreciprocity, Spintronics, and Zero-Standby Actuation (\texttt{M128--M132})}
+\label{sec:cloak_spin_epm}
+
+\subsection{G\"om\"ory Bilayer Antimagnet DC Magnetic Cloaks (\texttt{M128}, 16 Theorems)}
+For a coated 2D cylinder (core $\mu_1$, radius $R_1$; shell $\mu_2$, outer radius $R_2$; ambient $\mu_0$) or 3D sphere ($V_i = R_i^3$) in a uniform DC field, Laplace boundary matching yields exterior dipole numerators
+\begin{align}
+  \mathcal{N}_{\mathrm{cyl}} &= (\mu_2 - \mu_0)(\mu_1 + \mu_2) R_2^2 + (\mu_1 - \mu_2)(\mu_2 + \mu_0) R_1^2, \\
+  \mathcal{N}_{\mathrm{sph}} &= (\mu_2 - \mu_0)(\mu_1 + 2\mu_2) V_2 + (\mu_1 - \mu_2)(2\mu_2 + \mu_0) V_1.
+\end{align}
+For any homogeneous material ($\mu_1 = \mu_2 = \mu > 0$), $\mathcal{N}_{\mathrm{cyl}} = 2\mu(\mu - \mu_0)R_2^2 = 0 \iff \mu = \mu_0$ (zero shielding, \texttt{invented\ub m128\ub homogeneous\ub shell\ub external\ub dipole\ub distortion\ub impossibility\ub nogo}). Following G\"om\"ory et al.~\cite{gomory2012}, pairing an ideal superconducting diamagnetic liner ($\mu_1 = 0$, enforcing $B_{\mathrm{in}} = 0$) with a ferromagnetic outer shell of exact permeability (\texttt{invented\ub m128\ub gomory\ub cylindrical\ub bilayer\ub antimagnet\ub exact\ub dc\ub cloak\ub theorem}, \texttt{invented\ub m128\ub spherical\ub 3d\ub bilayer\ub antimagnet\ub exact\ub dc\ub cloak\ub theorem})
+\begin{equation}
+  \frac{\mu_{2,\mathrm{cyl}}}{\mu_0} = \frac{R_2^2 + R_1^2}{R_2^2 - R_1^2}, \qquad
+  \frac{\mu_{2,\mathrm{sph}}}{\mu_0} = \frac{2R_2^3 + R_1^3}{2(R_2^3 - R_1^3)}
+  \label{eq:gomory}
+\end{equation}
+cancels $\mathcal{N}_{\mathrm{cyl}} = 0$ and $\mathcal{N}_{\mathrm{sph}} = 0$ identically ($\mu_{2,\mathrm{cyl}}/\mu_0 = 5/3$ and $\mu_{2,\mathrm{sph}}/\mu_0 = 17/14$ at $R_2/R_1 = 2$), eliminating exterior field distortion and $\nabla B$ force, alongside active dual-coil MRI shielding ($m_1 + m_2 = 0$ while bore field $k_0(m_1/V_1 - m_1/V_2) > 0$).
+
+\subsection{Ferrite-Free Magnetic Isolators \& \texorpdfstring{$0\text{-RPM}$}{0-RPM} Self-Sensing (\texttt{M129}, 16 Theorems)}
+Any static linear reluctance network with $P_{12} = P_{21}$ obeys Lorentz reciprocity $M_{12} = N_1 N_2 P_{12} = M_{21}$. Modulating two reluctance bridges in $90^\circ$ spatio-temporal quadrature at pump rate $\omega_0$ synthesizes a skew-gyrator ($Z_{12} = +\omega_0\Delta M$, $Z_{21} = -\omega_0\Delta M$) that combines in parallel with a reciprocal transformer ($g_0 = \omega_0\Delta M$) to realize a ferrite-free unilateral isolator ($Z_{12,\mathrm{tot}} = 0$, $Z_{21,\mathrm{tot}} = 2g_0 > 0$, \texttt{invented\ub m129\ub ferrite\ub free\ub magnetic\ub gyrator\ub transformer\ub unilateral\ub isolator}).
+
+For encoderless motor drives where standstill back-EMF vanishes ($\omega_r\psi_m = 0$), Module~129 formalizes: (i)~high-frequency saliency demodulation $(i_\alpha - L_{\mathrm{avg}}^{-1})/\Delta L^{-1} = \cos 2\theta$, $i_\beta/\Delta L^{-1} = \sin 2\theta$; (ii)~saturation-pulse polarity disambiguation $L_{\mathrm{neg}} - L_{\mathrm{pos}} = 2\beta_{\mathrm{sat}} I_{\mathrm{pulse}} > 0$; (iii)~2-wire solenoid plunger air-gap recovery $x = (K_{\mathrm{mag}}/V_{\mathrm{dc}})S_x - x_0$ from PWM current-ripple slope $S_x = V_{\mathrm{dc}}/L(x)$; lift-off-immune eddy-current NDE determinant inversion; and (iv)~4-phase spinning-current Hall averaging $\frac{1}{4}[(V_H+V_{\mathrm{off1}})+(V_H-V_{\mathrm{off1}})+(V_H+V_{\mathrm{off2}})+(V_H-V_{\mathrm{off2}})] = V_H$ for zero-offset Hall current sensors.
+
+\subsection{Chiral Walls, \texttt{SAF} \texorpdfstring{$0^\circ$}{0-deg}-Hall Skyrmions \& Wiegand Pulses (\texttt{M130}, 16 Theorems)}
+External-field domain-wall drive ($H_{\mathrm{ext}} \ne 0$) moves adjacent $\uparrow\downarrow$ ($q=+1$) and $\downarrow\uparrow$ ($q=-1$) walls oppositely ($v_1 = -v_2$), annihilating bits. Interfacial Dzyaloshinskii--Moriya interaction with spin-orbit torque (\texttt{DMI+SOT}) locks N\'eel chirality to $q$, yielding unidirectional motion $v_{\uparrow\downarrow} = v_{\downarrow\uparrow}$ and invariant bit spacing.
+
+In Thiele's equation, a ferromagnetic skyrmion ($G \ne 0$) experiences transverse Magnus drift $v_y = -G F_x/(\alpha_d^2 + G^2) \ne 0$. Antiferromagnetically coupling two layers into a synthetic antiferromagnet (\texttt{SAF})~\cite{zhang2016saf} cancels net gyrovector $G_{\mathrm{net}} = G + (-G) = 0$, giving $0^\circ$ skyrmion Hall angle ($v_{y,\mathrm{SAF}} = 0$) and faster longitudinal velocity (\texttt{invented\ub m130\ub synthetic\ub antiferromagnetic\ub saf\ub bilayer\ub exact\ub zero\ub skyrmion\ub hall\ub angle}):
+\begin{equation}
+  v_{x,\mathrm{SAF}} = \frac{2F_x}{2\alpha_d} = \frac{F_x}{\alpha_d} > \frac{\alpha_d F_x}{\alpha_d^2 + G^2} = v_{x,\mathrm{FM}},
+\end{equation}
+a $1 + (G/\alpha_d)^2$ speedup ($2\times$ at $\alpha_d=G=1$; $17\times$ at $\alpha_d=1/4, G=1$). Module~130 also formalizes zero-battery GMR domain-wall multi-turn shaft counters, temperature-drift-immune TMR Wheatstone bridges, and Wiegand Barkhausen snap wires whose pulse energy $E_{\mathrm{pulse}} = \Delta\Phi_w^2/(R_{\mathrm{load}}\tau_{\mathrm{snap}}) > E_{\mathrm{nvm}}$ is independent of shaft speed $\omega$.
+
+\subsection{\texorpdfstring{$0.0\text{\,W}$}{0.0 W} Dual-Coercivity \texttt{EPM}s, \texttt{AMR} Chillers \& Synthesis (\texttt{M131--M132}, 32 Theorems)}
+Holding a static load with a resistive DC electromagnet dissipates $(R_{\mathrm{coil}} I_{\mathrm{hold}}^2)T$ indefinitely. Pairing high-coercivity \texttt{NdFeB} ($+\Phi_r$) with matched low-coercivity \texttt{AlNiCo} ($s\Phi_r$, switched between $s=\pm 1$ by a pulse $H_{c,\mathrm{soft}} < |H_p| < H_{c,\mathrm{hard}}$)~\cite{knaian2010} achieves $0.0\text{\,W}$ standby power in both ON ($F_{\mathrm{ON}} = (2\Phi_r)^2/(2\mu_0 A_{\mathrm{gap}})$) and OFF ($F_{\mathrm{OFF}} = 0$) states, outperforming DC coils for all $T_{\mathrm{hold}} > E_{2\mathrm{pulse}}/P_{\mathrm{dc}}$ (\texttt{invented\ub m131\ub dual\ub coercivity\ub electro\ub permanent\ub magnet\ub epm\ub zero\ub power\ub on\ub off\ub switching}). Module~131 also formalizes active magnetic regenerator (\texttt{AMR}) Carnot $\mathrm{COP} = T_C/(T_H - T_C) > 1$ for $T_C < T_H < 2T_C$ and insulating \texttt{YIG} spin-wave Mach--Zehnder interferometers ($I_{\mathrm{charge}}=0$). \textbf{Module~132} (\texttt{16} theorems) synthesizes \texttt{M121--M131} into a single \texttt{OrderedField F} certificate (\texttt{invented\ub m132\ub twelve\ub realm\ub industrial\ub magnetics\ub grand\ub unified\ub master\ub certificate}) unifying the $4\times$ quadratic density scaling, sixfold antiparallel cancellation, and First-Law power balance.
+
+\section{Physical Validity Envelope: Core Loss, Saturation, and Winding-ESR Bounds}
+\label{sec:bounds}
+
+The Lean~4.15.0 theorems in \texttt{Modules 121--132} establish exact algebraic identities within idealized linear, lossless, or 1D lumped-parameter models. Translating these design laws to physical hardware requires respecting four primary engineering bounds:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Core Loss (Steinmetz \& Eddy-Current Heating)}: Lossless inductance matrices ($\mathbf{L}$) omit hysteresis and eddy-current core loss $P_v = k_s f^\alpha B_{\mathrm{ac}}^\beta$. In inverse-coupled VRMs (\texttt{M123}) and 3-winding \'Cuk cores (\texttt{M124}), steering AC current ripple into the leakage rung or auxiliary winding $L_3$ concentrates AC flux swing $\Delta B$ inside that magnetic path; core geometry and ferrite/nanocrystalline grade must therefore be sized so Steinmetz loss stays within thermal limits. Similarly, high-speed magnetic gears (\texttt{M126}) incur eddy-current heating in segmented PMs and modulator laminations.
+  \item \textbf{Saturation Headroom \& PM Demagnetization}: In \texttt{M123}, DC flux cancellation relies on matched phase currents ($I_{\mathrm{dc},1} \approx I_{\mathrm{dc},2}$); static or dynamic phase imbalance $\Delta I_{\mathrm{imb}}$ excites the low-reluctance mutual path and rapidly reduces saturation margin. In \texttt{M127}, reverse-PM pre-biasing near $-B_{\mathrm{sat}}$ requires high-coercivity PM grades operating above their thermal demagnetization knee (typically $20\text{--}125^\circ\text{C}$), and soft ferromagnetic $B$--$H$ knee roll-off limits practical stored-energy gain to roughly $2.5\text{--}3.5\times$ rather than the idealized piecewise-linear $4\times$ upper bound. In \texttt{M128}, G\"om\"ory's $\mu_1 = 0$ condition holds only below the critical temperature $T_c$ and first critical field $H_{c1}$ of superconducting liners (e.g., YBCO/Bi-2223) and below outer-shell ferromagnetic saturation~\cite{gomory2012}.
+  \item \textbf{Winding ESR, Leakage Tolerance \& Parasitics}: In \texttt{M124}, exact $\Delta i_2 = 0$ assumes lossless windings ($R_{\mathrm{esr}}=0$) and exact leakage matching ($M = L_1$). Finite copper DCR/ESR, manufacturing tolerance $\delta k$ on coupling, and parasitic interwinding capacitance leave a small residual ripple (typically $1\text{--}5\%$ of uncoupled ripple) rather than literal $0.0\text{\,A}$~\cite{cuk1983}. In \texttt{M125}, Dowell's 1D foil model~\cite{dowell1966} neglects 2D edge fringing, end-turn fields, and multi-MHz inter-layer capacitive resonance, which can offset interleaving benefits if winding capacitance is unmanaged.
+  \item \textbf{Aerodynamic, Geometric, and Recoil Limits}: In \texttt{M121}, \texttt{Inductrack}'s linear $L/D \propto v$ law reflects purely electromagnetic drag in an infinite periodic track; finite track width, skin-depth resistance growth, and aerodynamic drag ($\propto v^2$) bound net vehicle $L/D$~\cite{post2000}. In \texttt{M131}, \texttt{EPM} cycle efficiency depends on capacitor-discharge pulse energy $E_{\mathrm{pulse}}$ and AlNiCo recoil-line stability under mechanical shock~\cite{knaian2010}.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{\texttt{ngspice-39} Pack~25 Equivalent-Circuit Verification Ledger across Wave~9 (\textbf{\texttt{12/12 PASS}}, within the \texttt{v136} \texttt{26}-Pack \texttt{160/160 PASS} Suite). Note: Pack~25 verifies lumped-parameter circuit and behavioral-analog models against Lean~4.15.0 theory; it is distinct from 3D FEM and physical bench measurements.}
+\label{tab:spice_pack25}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{llp{3.45cm}XXl}
+\toprule
+\textbf{Bench ID} & \textbf{Mod.} & \textbf{Pack~25 Equivalent-Circuit Model} & \textbf{Lean~4.15.0 Idealized Theory} & \textbf{\texttt{ngspice-39} Simulated Outcome} & \textbf{Status} \\
+\midrule
+\texttt{B121\_01} & \texttt{M121} & \texttt{Inductrack} $LR$ analog ($v_c=10\text{\,m/s}$, $F_0=20\text{\,N}$) & $L/D(50)=5.0$; drag drops $8.000\to 3.846\text{\,N}$ ($20\to 50\text{\,m/s}$); $F_{\mathrm{drag}}v = I^2 R$ & $L/D=4.9984$; $F_{\mathrm{drag}}: 8.0013 \to 3.8463\text{\,N}$ ($F_{\mathrm{lift}}=19.225\text{\,N}$, $P_{\mathrm{J}}=192.25\text{\,W}$) & \textbf{PASS} \\
+\texttt{B122\_01} & \texttt{M122} & Behavioral Halbach $(c,s)=(\tfrac{3}{5},\tfrac{4}{5})$ \& 2-PM clamp & $T_{\mathrm{top}}/T_{\mathrm{uni}}=4.0$, $|\mathbf{B}_{\mathrm{bot}}|=0.0$; clamp $F_{\mathrm{ON}}=2.0$, $F_{\mathrm{OFF}}=0.0$ at $0\text{\,W}$ & $T_{\mathrm{top}}/T_{\mathrm{uni}}=4.0000$ ($2.000/0.500$), $|\mathbf{B}_{\mathrm{bot}}|=0.0000$; $F_{\mathrm{ON}}=2.000, F_{\mathrm{OFF}}=0.000$ & \textbf{PASS} \\
+\texttt{B123\_01} & \texttt{M123} & Native \texttt{L/K} 2-phase VRM ($L=10\text{\,}\mu\text{H}, M=-8\text{\,}\mu\text{H}$) & $L_{\mathrm{ss}}(\tfrac{1}{2})=18\text{\,}\mu\text{H}$, $L_{\mathrm{tr}}=2\text{\,}\mu\text{H}$, $\mathrm{FOM}=9.0\times$; $L_{\mathrm{ss}}(\tfrac{1}{4})=\tfrac{54}{11}\text{\,}\mu\text{H}$ & $L_{\mathrm{ss}}=17.9997\text{\,}\mu\text{H}$, $L_{\mathrm{tr}}=2.0000\text{\,}\mu\text{H}$, $\mathrm{FOM}=8.9999\times$; $L_{\mathrm{ss}}(\tfrac{1}{4})=4.9091\text{\,}\mu\text{H}$ & \textbf{PASS} \\
+\texttt{B124\_01} & \texttt{M124} & Native \texttt{L/K} 3W \'Cuk core ($L_{1,2}=30, L_3=M=10\text{\,}\mu\text{H}$) & $\det\mathbf{R}_k=\tfrac{4}{9}>0$; $\Delta i_{1,\mathrm{pp}}=0\text{\,A}$, $\Delta i_{2,\mathrm{pp}}=0\text{\,A}$, $\Delta i_{3,\mathrm{pp}}=5.000\text{\,A}$ & $\Delta i_{1,\mathrm{pp}}=0.0000\text{\,A}$, $\Delta i_{2,\mathrm{pp}}=0.0000\text{\,A}$, $\Delta i_{3,\mathrm{pp}}=5.0000\text{\,A}$ (vs.\ $1.667\text{\,A}$ uncpl.) & \textbf{PASS} \\
+\texttt{B125\_01} & \texttt{M125} & $1\text{\,MHz}$ Dowell MMF ladder ($m=3,4$: \texttt{PPPP} vs.\ \texttt{PSPS}) & $m=3$: $\tfrac{35}{3}=11.667\times$; $m=4$: $84/4=21.0\times$ collapse; $H_{\mathrm{reset}}=0$ & $m=3$: $70.02\to 6.00\text{\,W}$ ($11.6667\times$); $m=4$: $84.02\to 4.00\text{\,W}$ ($21.0000\times$) & \textbf{PASS} \\
+\texttt{B126\_01} & \texttt{M126} & Electromechanical gear $(4,11,15)$ e-CVT \& slip analog & Mode~1 $G_r=-\tfrac{11}{4}=-2.75$; 3-port $\sum P_i = 0\text{\,W}$; $|\tau|\le 55\text{\,N}\cdot\text{m}$ & $\omega_{\mathrm{out}}=-40.000\text{\,rad/s}$ ($-2.7500$); $P_{\mathrm{net}}=-1.1\times 10^{-13}\text{\,W}$; $\tau_{\mathrm{pk}}=55.01\text{\,N}\cdot\text{m}$ & \textbf{PASS} \\
+\texttt{B127\_01} & \texttt{M127} & Piecewise-linear PM-prebiased core ($B_0=-1\to +1\text{\,T}$) & $I_{\mathrm{sat}}: 10\to 20\text{\,A}$ ($2.0\times$); $W_{\max}: 5.0\to 20.0\text{\,mJ}$ ($4.0\times$ ideal) & $I_{\mathrm{sat}}: 9.999\to 19.999\text{\,A}$ ($2.0001\times$); $W_{\max}: 4.997\to 19.993\text{\,mJ}$ ($4.0014\times$) & \textbf{PASS} \\
+\texttt{B128\_01} & \texttt{M128} & Behavioral G\"om\"ory 2D ($\tfrac{5}{3}$) \& 3D ($\tfrac{17}{14}$) cloak ($R_2=2R_1$) & $B_{\mathrm{in}}=0$, $m_{\mathrm{ext,2D}}(\tfrac{5}{3})=0$, $m_{\mathrm{ext,3D}}(\tfrac{17}{14})=0$ & $B_{\mathrm{in}}=1.6\times 10^{-18}\text{\,T}$; $m_{\mathrm{ext,2D}}=-8.9\times 10^{-16}$, $m_{\mathrm{ext,3D}}=0.0000$ & \textbf{PASS} \\
+\texttt{B129\_01} & \texttt{M129} & Quadrature isolator ($g_0=50\text{\,}\Omega$) \& 4-phase Hall bridge & $|Z_{12}|=0\text{\,}\Omega$, $|Z_{21}|=100\text{\,}\Omega$; $35\text{\,mV}$ Hall offset $\to 0\text{\,}\mu\text{V}$ & $|Z_{12}|=0.000\text{\,}\Omega$, $|Z_{21}|=100.00\text{\,}\Omega$; spun offset $0.000\text{\,}\mu\text{V}$ ($V_H=1.250\text{\,mV}$) & \textbf{PASS} \\
+\texttt{B130\_01} & \texttt{M130} & Behavioral \texttt{SAF} ($\alpha_d=\tfrac{1}{4}, G=\pm 1$) \& Wiegand analog & $v_{y,\mathrm{SAF}}=0$, $v_{x,\mathrm{SAF}}/v_{x,\mathrm{FM}} = 17\times$; $E_{\mathrm{W}}(\omega_2)/E_{\mathrm{W}}(\omega_1)=1$ & $v_{y,\mathrm{SAF}}=0.0000$, $v_{x,\mathrm{SAF}}/v_{x,\mathrm{FM}}=17.000\times$; Wiegand $199.93$ vs.\ $199.92\text{\,nJ}$ & \textbf{PASS} \\
+\texttt{B131\_01} & \texttt{M131} & Dual-coercivity \texttt{EPM} ($200\text{\,N}$) \& \texttt{AMR} thermal analog & $P_{\mathrm{stby}}=0.0\text{\,W}$ in ON ($200\text{\,N}$) \& OFF ($0\text{\,N}$); \texttt{AMR} $\mathrm{COP}=5.0$ & $P_{\mathrm{stby}}=0.0000\text{\,W}$ ($F_{\mathrm{OFF}}=7.9\times 10^{-16}\text{\,N}$); $\mathrm{COP}=5.0000$ & \textbf{PASS} \\
+\texttt{B132\_01} & \texttt{M132} & 12-realm unified equivalent-circuit harness (\texttt{TRAN}) & Joint VRM $9\times$ + 3W \'Cuk $0\text{\,A}$ + $4\times$ prebias + Hall drift null & $\mathrm{FOM}=8.9997\times$, $\Delta i_{1,2}<8\times 10^{-13}\text{\,A}$, $4.0014\times W_0$, $V_H=2.5000\text{\,mV}$ & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\vspace{-2.0mm}
+\end{table*}
+
+\section{\texttt{ngspice-39} Pack~25 Equivalent-Circuit Verification}
+\label{sec:spice}
+
+Each algebraic law proved over \texttt{OrderedField F} in \texttt{Modules 121--132} is paired with an executable netlist in \texttt{ngspice-39} Pack~25 (\texttt{B121\_01}--\texttt{B132\_01}, Table~\ref{tab:spice_pack25}), embedded within the \texttt{v136} \texttt{26}-pack \texttt{160/160 PASS} SPICE verification suite.
+
+\textbf{Scope Distinction: Equivalent-Circuit Verification vs.\ FEM and Hardware.} Pack~25 provides \emph{lumped-parameter circuit and behavioral-analog verification} rather than 3D finite-element magnetics (FEM) or physical hardware bench measurements. Specifically, power-magnetics modules \texttt{B123\_01} and \texttt{B124\_01} exercise native SPICE mutual-inductor matrices (\texttt{L}/\texttt{K} elements) directly in time-domain PWM transient simulation: in \texttt{B123\_01}, inverting $L_2$ polarity with $|k|=0.8$ ($L=10\text{\,}\mu\text{H}, M=-8\text{\,}\mu\text{H}$) yields $L_{\mathrm{trans}}=2.0000\text{\,}\mu\text{H}$ under common-mode load steps and $L_{\mathrm{ss}}=17.9997\text{\,}\mu\text{H}$ under $180^\circ$-interleaved $50\%$-duty PWM ($\mathrm{FOM}=8.9999\times$, quarter-duty $L_{\mathrm{ss}}(1/4) = 4.9091\text{\,}\mu\text{H} = 54/11\text{\,}\mu\text{H}$); in \texttt{B124\_01}, the three-winding coupling matrix $k_{12}=1/3$, $k_{13}=k_{23}=1/\sqrt{3}$ ($\det\mathbf{R}_k = 4/9 > 0$) steers the full $5.0000\text{\,A}$ peak-to-peak PWM ripple into auxiliary branch $L_3$, holding ideal lossless input and output ripples to $0.0000\text{\,A}$. By contrast, spatial-field, electromechanical, and spintronic benchmarks (\texttt{B121\_01}, \texttt{B122\_01}, \texttt{B126\_01}, \texttt{B128\_01}, \texttt{B130\_01}, \texttt{B131\_01}) verify the algebraic governing equations through lumped electromechanical or behavioral circuit analogs. Accordingly, Pack~25 confirms numerical consistency between the Lean~4.15.0 theorems and SPICE transient/DC solvers, while 3D flux fringing, nonlinear $B$--$H$ hysteresis, winding-ESR parasitics, and thermal derating require dedicated FEM and hardware prototyping.
+
+\takeaway{Summary of Contributions}{Wave~9 formalizes twelve established industrial magnetics architectures alongside their classical impossibility barriers inside a single zero-axiom \texttt{OrderedField F} kernel in stock Lean~4.15.0 (\texttt{284/284} zero-axiom body theorems in \texttt{industrial\_magnetics\_breakthroughs.lean}, integrated into the \texttt{v136} \texttt{136}-module, \texttt{4,035}-theorem, \texttt{3,999/3,999}-audited monolith) and cross-checks their lumped-parameter laws via \texttt{ngspice-39} Pack~25 (\texttt{12/12 PASS} within the \texttt{26}-pack \texttt{160/160 PASS} suite), with explicit core-loss, saturation, winding-ESR, and simulation-scope boundaries.}
+
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{0.4pt}
+\bibitem{earnshaw1842} S.~Earnshaw, ``On the nature of the molecular forces which regulate the constitution of the luminiferous ether,'' \emph{Trans.\ Camb.\ Phil.\ Soc.}, vol.~7, pp.~97--112, 1842.
+\bibitem{berry1997} M.~V.~Berry and A.~K.~Geim, ``Of flying frogs and levitrons,'' \emph{Eur.\ J.\ Phys.}, vol.~18, no.~4, pp.~307--313, 1997.
+\bibitem{post2000} R.~F.~Post and D.~D.~Ryutov, ``The Inductrack: a simpler approach to magnetic levitation,'' \emph{IEEE Trans.\ Appl.\ Supercond.}, vol.~10, no.~1, pp.~901--904, 2000.
+\bibitem{mallinson1973} J.~C.~Mallinson, ``One-sided fluxes---a magnetic curiosity?'' \emph{IEEE Trans.\ Magn.}, vol.~9, no.~4, pp.~678--682, 1973.
+\bibitem{halbach1980} K.~Halbach, ``Design of permanent multipole magnets with oriented rare earth cobalt material,'' \emph{Nucl.\ Instrum.\ Methods}, vol.~169, no.~1, pp.~1--10, 1980.
+\bibitem{wong2001} P.-L.~Wong, P.~Xu, P.~Yang, and F.~C.~Lee, ``Performance improvements of interleaving VRMs with coupling inductors,'' \emph{IEEE Trans.\ Power Electron.}, vol.~16, no.~4, pp.~499--507, 2001.
+\bibitem{cuk1977} S.~\'Cuk and R.~D.~Middlebrook, ``Coupled-inductor and other extensions of a new optimum topology switching DC-to-DC converter,'' in \emph{Proc.\ IEEE IAS Annu.\ Meeting}, pp.~1110--1126, 1977.
+\bibitem{cuk1979} S.~\'Cuk and R.~D.~Middlebrook, ``DC-to-DC converter having reduced ripple without need for adjustments,'' U.S.\ Patent 4,274,133, filed 1979 (see also S.~\'Cuk, ``Switching DC-to-DC converter with zero input or output current ripple,'' in \emph{Proc.\ IEEE IAS Annu.\ Meeting}, pp.~1131--1146, 1978).
+\bibitem{cuk1983} S.~\'Cuk, ``A new zero-ripple switching DC-to-DC converter and integrated magnetics,'' \emph{IEEE Trans.\ Magn.}, vol.~19, no.~2, pp.~57--75, 1983.
+\bibitem{dowell1966} P.~L.~Dowell, ``Effects of eddy currents in transformer windings,'' \emph{Proc.\ IEE}, vol.~113, no.~8, pp.~1387--1394, 1966.
+\bibitem{atallah2001} K.~Atallah and D.~Howe, ``A novel high-performance magnetic gear,'' \emph{IEEE Trans.\ Magn.}, vol.~37, no.~4, pp.~2844--2846, 2001.
+\bibitem{gomory2012} F.~G\"om\"ory, M.~Solovyov, J.~\v{S}ouc, C.~Navau, J.~Prat-Camps, and A.~Sanchez, ``Experimental realization of a magnetic cloak,'' \emph{Science}, vol.~335, no.~6075, pp.~1466--1468, 2012.
+\bibitem{zhang2016saf} X.~Zhang, Y.~Zhou, and M.~Ezawa, ``Magnetic bilayer-skyrmions without skyrmion Hall effect,'' \emph{Nat.\ Commun.}, vol.~7, art.~10293, 2016.
+\bibitem{knaian2010} A.~N.~Knaian, \emph{Electropermanent Magnetic Connectors and Actuators}, Ph.D.\ thesis, MIT, Cambridge, MA, 2010.
+\end{thebibliography}
+
+\end{document}

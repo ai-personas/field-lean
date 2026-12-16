@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>First-Principles Two-Capacitor Midpoint Simulator</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --on-surface: #0f172a;
+      --on-surface-variant: #475569;
+      --surface: #f1f5f9;
+      --surface-bright: #ffffff;
+      --accent: #2563eb;
+      --accent-container: #dbeafe;
+      --stroke-default: #e2e8f0;
+      --r-full: 9999px;
+      --r-m: 12px;
+      --ff-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --chart-1: #2575fc;
+      --chart-3: #228a49;
+      --chart-9: #705ec2;
+      --chart-10: #c84288;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, svg, button, input, select { font-family: var(--ff-sans); }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      color: var(--on-surface);
+      background: var(--surface);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .widget-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: transparent;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); margin-bottom: 4px; }
+    .kpi-val { font-size: 16px; font-weight: 600; color: var(--on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .toolbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .regime-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--r-full);
+      background: var(--accent-container);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(37, 99, 235, 0.18);
+    }
+    .plot-stage {
+      width: 100%;
+      height: 320px;
+      background: var(--surface-bright);
+      border-radius: var(--r-m);
+      border: 1px solid var(--stroke-default);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .control-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px 20px;
+      padding: 16px 20px;
+      background: var(--surface-bright);
+      border-radius: var(--r-m);
+      border: 1px solid var(--stroke-default);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+
+    /* Standalone Lumi UI component styles */
+    .lumi-summary-card {
+      background: var(--surface-bright);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--r-m);
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .lumi-segmented-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--surface-bright);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--r-full);
+    }
+    .lumi-segmented-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--r-full);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .lumi-segmented-btn:hover {
+      color: var(--on-surface);
+      background: rgba(15, 23, 42, 0.04);
+    }
+    .lumi-segmented-btn.is-active {
+      background: var(--accent-container);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lumi-segmented-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .lumi-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lumi-slider-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .lumi-slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lumi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: var(--r-full);
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--progress, 0%),
+        var(--stroke-default) var(--progress, 0%),
+        var(--stroke-default) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+    .lumi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface-bright);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    .lumi-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface-bright);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    .lumi-slider-value {
+      min-width: 56px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-container">
+    <div class="kpi-grid">
+      <div class="lumi-summary-card" style="padding: 10px 12px;">
+        <div class="kpi-label">Biot-Savart L</div>
+        <div id="kpi-l" class="kpi-val">237.4 nH</div>
+      </div>
+      <div class="lumi-summary-card" style="padding: 10px 12px;">
+        <div class="kpi-label">Initial E(0)</div>
+        <div id="kpi-e0" class="kpi-val">500.0 µJ</div>
+      </div>
+      <div class="lumi-summary-card" style="padding: 10px 12px;">
+        <div class="kpi-label">Transfer Gap ΔU</div>
+        <div id="kpi-gap" class="kpi-val">250.0 µJ</div>
+      </div>
+      <div class="lumi-summary-card" style="padding: 10px 12px;">
+        <div class="kpi-label">Midpoint Drift</div>
+        <div id="kpi-err" class="kpi-val">0.00e+0 µJ</div>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="lumi-segmented-group" role="group" aria-label="Plot view">
+        <button id="btn-energy" type="button" class="lumi-segmented-btn is-active" style="white-space: nowrap;">Energy (µJ)</button>
+        <button id="btn-wave" type="button" class="lumi-segmented-btn" style="white-space: nowrap;">Volt &amp; Curr</button>
+      </div>
+      <div id="lbl-regime" class="regime-pill">Underdamped RLC (C₁ = C₂ = 10 µF, a = 0.5 mm)</div>
+    </div>
+
+    <div id="viz-zone" class="plot-stage"></div>
+
+    <div class="control-deck">
+      <div class="lumi-slider-row">
+        <div class="slider-head">
+          <label class="lumi-slider-label" for="in-r">Wire Resistance R</label>
+        </div>
+        <div class="lumi-slider-container">
+          <input id="in-r" class="lumi-slider" type="range" min="0" max="1.00" step="0.02" value="0.08" style="--progress: 8%;">
+          <div id="val-r" class="lumi-slider-value">0.08 Ω</div>
+        </div>
+      </div>
+
+      <div class="lumi-slider-row">
+        <div class="slider-head">
+          <label class="lumi-slider-label" for="in-len">Wire Length ℓ</label>
+        </div>
+        <div class="lumi-slider-container">
+          <input id="in-len" class="lumi-slider" type="range" min="0.05" max="1.00" step="0.05" value="0.20" style="--progress: 15.8%;">
+          <div id="val-len" class="lumi-slider-value">0.20 m</div>
+        </div>
+      </div>
+
+      <div class="lumi-slider-row">
+        <div class="slider-head">
+          <label class="lumi-slider-label" for="in-v1">Initial V₁(0)</label>
+        </div>
+        <div class="lumi-slider-container">
+          <input id="in-v1" class="lumi-slider" type="range" min="2" max="20" step="1" value="10" style="--progress: 44.4%;">
+          <div id="val-v1" class="lumi-slider-value">10.0 V</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getCssVar(name, fallback = '') {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    }
+
+    function syncSliderProgress(slider) {
+      const min = parseFloat(slider.min || '0');
+      const max = parseFloat(slider.max || '100');
+      const val = parseFloat(slider.value || '0');
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      slider.style.setProperty('--progress', `${pct}%`);
+    }
+
+    function showErrorFallback(zoneId, err) {
+      const el = document.getElementById(zoneId);
+      if (!el) return;
+      const card = document.createElement('div');
+      card.className = 'lumi-summary-card';
+      card.textContent = `Simulation plot unavailable: ${err && err.message ? err.message : 'render error'}`;
+      el.replaceChildren(card);
+    }
+
+    function whenReady(globalName, init, zoneId = 'viz-zone', timeoutMs = 10000) {
+      const start = Date.now();
+      (function check() {
+        if (window[globalName]) {
+          Promise.resolve().then(init).catch(err => showErrorFallback(zoneId, err));
+        } else if (Date.now() - start < timeoutMs) {
+          setTimeout(check, 50);
+        } else {
+          showErrorFallback(zoneId, new Error(globalName + ' failed to load'));
+        }
+      })();
+    }
+
+    function saveVault(data) {
+      if (window.pageVault?.save) window.pageVault.save('viz.state', data).catch(() => {});
+    }
+
+    async function hydrateVault(apply, render) {
+      if (window.pageVault) {
+        const pull = async (rerender) => {
+          const s = await window.pageVault.load('viz.state');
+          if (s && typeof s === 'object' && !Array.isArray(s)) {
+            apply(s);
+            if (rerender) render();
+          }
+        };
+        window.pageVault.onRestore?.(() => { pull(true).catch(() => {}); });
+        try { await pull(false); } catch (_) {}
+      }
+      render();
+    }
+
+    const inR = document.getElementById('in-r');
+    const inLen = document.getElementById('in-len');
+    const inV1 = document.getElementById('in-v1');
+    const valR = document.getElementById('val-r');
+    const valLen = document.getElementById('val-len');
+    const valV1 = document.getElementById('val-v1');
+    const btnEnergy = document.getElementById('btn-energy');
+    const btnWave = document.getElementById('btn-wave');
+    const kpiL = document.getElementById('kpi-l');
+    const kpiE0 = document.getElementById('kpi-e0');
+    const kpiGap = document.getElementById('kpi-gap');
+    const kpiErr = document.getElementById('kpi-err');
+    const lblRegime = document.getElementById('lbl-regime');
+
+    let activeView = 'energy';
+
+    function computeBiotSavartL(lengthM) {
+      const mu0 = 4e-7 * Math.PI;
+      const radiusM = 0.5e-3;
+      const lMag = (mu0 * lengthM / (2 * Math.PI)) * (Math.log((2 * lengthM) / radiusM) - 0.75);
+      const mE = 9.1093837e-31;
+      const eChg = 1.6021766e-19;
+      const nCu = 8.47e28;
+      const area = Math.PI * radiusM * radiusM;
+      const lKin = (mE * lengthM) / (nCu * eChg * eChg * area);
+      return lMag + lKin;
+    }
+
+    function simulateMidpoint(R, L, V10) {
+      const C1 = 10e-6;
+      const C2 = 10e-6;
+      const Ceq = (C1 * C2) / (C1 + C2);
+      const T0 = 2 * Math.PI * Math.sqrt(L * Ceq);
+      const tEnd = Math.max(4.5 * T0, 38e-6);
+      const steps = 420;
+      const dt = tEnd / steps;
+
+      let v1 = V10;
+      let v2 = 0.0;
+      let iL = 0.0;
+      let qJoule = 0.0;
+
+      const tsUs = [0];
+      const v1Arr = [v1];
+      const v2Arr = [v2];
+      const iArr = [iL];
+      const eCArr = [0.5 * C1 * v1 * v1 * 1e6];
+      const eLArr = [0];
+      const qJArr = [0];
+      const eTotArr = [0.5 * C1 * v1 * v1 * 1e6];
+      const E0 = 0.5 * C1 * v1 * v1;
+      let maxErrUj = 0.0;
+
+      // Exact Implicit Midpoint update derived strictly from raw branch laws:
+      // C1 (v1_next - v1) = -dt * i_mid
+      // C2 (v2_next - v2) = +dt * i_mid
+      // L  (i_next  - iL) =  dt * (v1_mid - v2_mid - R * i_mid)
+      const denom = (2 * L) / dt + R + (dt / 2) * (1 / C1 + 1 / C2);
+
+      for (let k = 0; k < steps; k++) {
+        const iMid = ((v1 - v2) + ((2 * L) / dt) * iL) / denom;
+        const v1Next = v1 - (dt / C1) * iMid;
+        const v2Next = v2 + (dt / C2) * iMid;
+        const iNext = 2 * iMid - iL;
+
+        qJoule += dt * R * iMid * iMid;
+        v1 = v1Next;
+        v2 = v2Next;
+        iL = iNext;
+
+        const eC = 0.5 * (C1 * v1 * v1 + C2 * v2 * v2);
+        const eL = 0.5 * L * iL * iL;
+        const eTot = eC + eL + qJoule;
+        const errUj = Math.abs(eTot - E0) * 1e6;
+        if (errUj > maxErrUj) maxErrUj = errUj;
+
+        tsUs.push(((k + 1) * dt) * 1e6);
+        v1Arr.push(v1);
+        v2Arr.push(v2);
+        iArr.push(iL);
+        eCArr.push(eC * 1e6);
+        eLArr.push(eL * 1e6);
+        qJArr.push(qJoule * 1e6);
+        eTotArr.push(eTot * 1e6);
+      }
+
+      return { tsUs, v1Arr, v2Arr, iArr, eCArr, eLArr, qJArr, eTotArr, E0Uj: E0 * 1e6, gapUj: 0.5 * Ceq * V10 * V10 * 1e6, maxErrUj, Ceq };
+    }
+
+    function render() {
+      syncSliderProgress(inR);
+      syncSliderProgress(inLen);
+      syncSliderProgress(inV1);
+
+      const R = parseFloat(inR.value);
+      const lenM = parseFloat(inLen.value);
+      const V10 = parseFloat(inV1.value);
+      const L = computeBiotSavartL(lenM);
+
+      valR.textContent = `${R.toFixed(2)} Ω`;
+      valLen.textContent = `${lenM.toFixed(2)} m`;
+      valV1.textContent = `${V10.toFixed(1)} V`;
+
+      btnEnergy.classList.toggle('is-active', activeView === 'energy');
+      btnWave.classList.toggle('is-active', activeView === 'wave');
+
+      const sim = simulateMidpoint(R, L, V10);
+      kpiL.textContent = `${(L * 1e9).toFixed(1)} nH`;
+      kpiE0.textContent = `${sim.E0Uj.toFixed(1)} µJ`;
+      kpiGap.textContent = `${sim.gapUj.toFixed(1)} µJ`;
+      kpiErr.textContent = `${sim.maxErrUj.toExponential(2)} µJ`;
+
+      const critR = 2 * Math.sqrt(L / sim.Ceq);
+      if (R === 0) {
+        lblRegime.textContent = 'Lossless Superconducting LC (R = 0, Zero Energy Loss)';
+      } else if (R < 0.98 * critR) {
+        lblRegime.textContent = `Underdamped RLC (R < 2√(L/Cₑ) = ${critR.toFixed(2)} Ω)`;
+      } else if (R <= 1.02 * critR) {
+        lblRegime.textContent = 'Critically Damped RLC';
+      } else {
+        lblRegime.textContent = `Overdamped RLC (R > ${critR.toFixed(2)} Ω)`;
+      }
+
+      const c1 = getCssVar('--chart-1', '#2575fc');
+      const c3 = getCssVar('--chart-3', '#228a49');
+      const c9 = getCssVar('--chart-9', '#705ec2');
+      const c10 = getCssVar('--chart-10', '#c84288');
+      const cMuted = getCssVar('--on-surface-variant', '#5f6368');
+      const cGrid = getCssVar('--stroke-default', '#e3e3e3');
+      const cBg = getCssVar('--surface-bright', '#ffffff');
+      const cInk = getCssVar('--on-surface', '#000000');
+
+      let traces = [];
+      let yTitle = '';
+      let layoutExtra = {};
+
+      if (activeView === 'energy') {
+        yTitle = 'Energy (µJ)';
+        traces = [
+          { x: sim.tsUs, y: sim.eCArr, mode: 'lines', name: 'Capacitors E_C', line: { color: c1, width: 2.3 } },
+          { x: sim.tsUs, y: sim.eLArr, mode: 'lines', name: 'Wire Magnetic E_L', line: { color: c3, width: 2.1 } },
+          { x: sim.tsUs, y: sim.qJArr, mode: 'lines', name: 'Joule Heat Q_R', line: { color: c9, width: 2.1 } },
+          { x: sim.tsUs, y: sim.eTotArr, mode: 'lines', name: 'Emergent Sum E_tot', line: { color: c10, width: 2.0, dash: 'dot' } }
+        ];
+        traces[0].name = 'Capacitors E\u2091';
+        traces[1].name = 'Wire Magnetic E\u2097';
+        traces[2].name = 'Joule Heat Q';
+        traces[3].name = 'Emergent Total E';
+        layoutExtra = {
+          yaxis: { title: yTitle, rangemode: 'tozero', gridcolor: cGrid, zerolinecolor: cGrid }
+        };
+      } else {
+        yTitle = 'Voltage (V) / Current (A)';
+        traces = [
+          { x: sim.tsUs, y: sim.v1Arr, mode: 'lines', name: 'Capacitor V₁(t) [V]', line: { color: c1, width: 2.4 } },
+          { x: sim.tsUs, y: sim.v2Arr, mode: 'lines', name: 'Capacitor V₂(t) [V]', line: { color: c3, width: 2.4 } },
+          { x: sim.tsUs, y: sim.iArr, mode: 'lines', name: 'Loop Current i(t) [A]', line: { color: c9, width: 1.9, dash: 'dot' } }
+        ];
+        layoutExtra = {
+          yaxis: { title: yTitle, gridcolor: cGrid, zerolinecolor: cGrid }
+        };
+      }
+
+      Plotly.react('viz-zone', traces, Object.assign({
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        margin: { t: 26, r: 18, b: 42, l: 52 },
+        font: { family: 'Google Sans Flex, Google Sans, sans-serif', size: 12, color: cMuted },
+        xaxis: { title: 'Time t (µs)', tickangle: 0, gridcolor: cGrid, zerolinecolor: cGrid },
+        legend: { orientation: 'h', x: 0, y: 1.14, font: { size: 12, color: cInk } },
+        hoverlabel: { bgcolor: cBg, font: { color: cInk, family: 'Google Sans Flex, Google Sans, sans-serif', size: 12 } }
+      }, layoutExtra), { responsive: true, displayModeBar: false });
+    }
+
+    function persistState() {
+      saveVault({
+        wireResistanceOhm: parseFloat(inR.value),
+        wireLengthM: parseFloat(inLen.value),
+        initialV1Volt: parseFloat(inV1.value),
+        activeView: activeView
+      });
+    }
+
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(() => { if (window.Plotly) render(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    }
+
+    whenReady('Plotly', () => {
+      inR.addEventListener('input', () => { render(); persistState(); });
+      inLen.addEventListener('input', () => { render(); persistState(); });
+      inV1.addEventListener('input', () => { render(); persistState(); });
+      btnEnergy.addEventListener('click', () => { activeView = 'energy'; render(); persistState(); });
+      btnWave.addEventListener('click', () => { activeView = 'wave'; render(); persistState(); });
+
+      return hydrateVault(s => {
+        if (typeof s.wireResistanceOhm === 'number' && Number.isFinite(s.wireResistanceOhm)) {
+          inR.value = Math.min(1.0, Math.max(0.0, s.wireResistanceOhm)).toFixed(2);
+        }
+        if (typeof s.wireLengthM === 'number' && Number.isFinite(s.wireLengthM)) {
+          inLen.value = Math.min(1.0, Math.max(0.05, s.wireLengthM)).toFixed(2);
+        }
+        if (typeof s.initialV1Volt === 'number' && Number.isFinite(s.initialV1Volt)) {
+          inV1.value = Math.min(20, Math.max(2, Math.round(s.initialV1Volt))).toString();
+        }
+        if (s.activeView === 'energy' || s.activeView === 'wave') {
+          activeView = s.activeView;
+        }
+      }, render);
+    });
+  </script>
+</body>
+</html>

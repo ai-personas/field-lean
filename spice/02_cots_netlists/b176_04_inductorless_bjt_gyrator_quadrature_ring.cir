@@ -1,0 +1,97 @@
+* B176_04: Inductorless (ZERO L Elements!) COTS 2N3904/2N3906 Active Transconductance Quadrature Gyrator-C Ring
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero L/K magnetic coils, Zero B/E/G/H/F behavioral cards!)
+* Verifies m176_p07_gyrator_chiral_active_power_zero, m176_p07_gyrator_terminated_cap_driving_point_impedance,
+*          m176_p07_twoPhase_constant_zero_ripple_power, m176_p07_singlePhase_quarter_wave_dropout_contrast,
+*          m176_p10_b04_inductorless_gyrator_quadrature_ring_master
+.options method=trap reltol=1e-5 abstol=1e-11 vntol=1e-8
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+.model Q2N3906 PNP(IS=1.41f XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5 ISE=0 IKF=80m XTB=1.5 BR=4.977 NC=2 ISC=0 IKR=0 RC=2.5 CJC=9.728p MJC=.5776 VJC=.75 FC=.5 CJE=8.063p MJE=.3677 VJE=.75 TR=33.42n TF=179.3p ITF=.4 VTF=4 XTF=6 RB=10)
+
+VCC nvcc 0 DC 6.0
+VBUF nvbuf 0 DC 9.0
+* Brief 1 us thermal-noise startup trigger at t = 1 us (zero external stimulus for t > 2.2 us!)
+Iseed n1p n1n PULSE(0 50u 1u 0.1u 0.1u 1u 10)
+
+* Complementary 2N3906 PNP high-impedance emitter-follower quadrature output buffers
+Qbuf1p 0 n1p nout1p Q2N3906
+Rbuf1p nvbuf nout1p 4.7k
+Qbuf1n 0 n1n nout1n Q2N3906
+Rbuf1n nvbuf nout1n 4.7k
+Qbuf2p 0 n2p nout2p Q2N3906
+Rbuf2p nvbuf nout2p 4.7k
+Qbuf2n 0 n2n nout2n Q2N3906
+Rbuf2n nvbuf nout2n 4.7k
+
+* Symmetric two-phase resonator capacitors C1 = C2 = 10 nF (ESR = 0.05 Ohm) & matched resistive loads RL = 1.0 kOhm
+RL1p nvcc n1p 1.0k
+RL1n nvcc n1n 1.0k
+C1p n1p n1p_e 10n
+Resr1p n1p_e 0 0.05
+C1n n1n n1n_e 10n
+Resr1n n1n_e 0 0.05
+
+RL2p nvcc n2p 1.0k
+RL2n nvcc n2n 1.0k
+C2p n2p n2p_e 10n
+Resr2p n2p_e 0 0.05
+C2n n2n n2n_e 10n
+Resr2n n2n_e 0 0.05
+
+* Non-Reciprocal Tellegen Gyrator Forward Transconductor (+gm * V1 -> Phase 2)
+Cga_p n1p nba_p 100n
+Cga_n n1n nba_n 100n
+Rba_p1 nvcc nba_p 27k
+Rba_p2 nba_p 0 15k
+Rba_n1 nvcc nba_n 27k
+Rba_n2 nba_n 0 15k
+Qa1 n2n nba_p nea_1 Q2N3904
+Qa2 n2p nba_n nea_2 Q2N3904
+Rea1 nea_1 ntail_a 120
+Rea2 nea_2 ntail_a 120
+Rtail_a ntail_a 0 220
+
+* Non-Reciprocal Tellegen Gyrator Reverse Inverting Transconductor (-gm * V2 -> Phase 1)
+Cgb_p n2p nbb_p 100n
+Cgb_n n2n nbb_n 100n
+Rbb_p1 nvcc nbb_p 27k
+Rbb_p2 nbb_p 0 15k
+Rbb_n1 nvcc nbb_n 27k
+Rbb_n2 nbb_n 0 15k
+Qb1 n1p nbb_p neb_1 Q2N3904
+Qb2 n1n nbb_n neb_2 Q2N3904
+Reb1 neb_1 ntail_b 120
+Reb2 neb_2 ntail_b 120
+Rtail_b ntail_b 0 220
+
+* Soft-saturating active bias compensation pairs (G_pump balances G_load inside linear gyrator headroom)
+Ccp1_p n1p nbp1_n 100n
+Ccp1_n n1n nbp1_p 100n
+Rbp1_p1 nvcc nbp1_p 27k
+Rbp1_p2 nbp1_p 0 15k
+Rbp1_n1 nvcc nbp1_n 27k
+Rbp1_n2 nbp1_n 0 15k
+Qp1a n1p nbp1_p nep1_1 Q2N3904
+Qp1b n1n nbp1_n nep1_2 Q2N3904
+Rep1_1 nep1_1 ntail_p1 180
+Rep1_2 nep1_2 ntail_p1 180
+Rtail_p1 ntail_p1 0 1.5k
+
+Ccp2_p n2p nbp2_n 100n
+Ccp2_n n2n nbp2_p 100n
+Rbp2_p1 nvcc nbp2_p 27k
+Rbp2_p2 nbp2_p 0 15k
+Rbp2_n1 nvcc nbp2_n 27k
+Rbp2_n2 nbp2_n 0 15k
+Qp2a n2p nbp2_p nep2_1 Q2N3904
+Qp2b n2n nbp2_n nep2_2 Q2N3904
+Rep2_1 nep2_1 ntail_p2 180
+Rep2_2 nep2_2 ntail_p2 180
+Rtail_p2 ntail_p2 0 1.5k
+
+.control
+tran 0.1u 1.8m 1.5m 0.1u
+wrdata b176_04.dat v(n1p) v(n1n) v(n2p) v(n2n) v(nout1p) v(nout1n) v(nout2p) v(nout2n)
+quit
+.endc
+.end

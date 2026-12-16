@@ -1,0 +1,40 @@
+* B173_05: N=6 D6-Symmetric Hexagonal Varactor-LC Ring (ZERO Diagonal Capacitors Cd=0!)
+* 100% PHYSICAL_COTS: 6 identical grounded C+DVAR vertex banks + 6 ring inductors with 3-toroid passive K=0.148
+.model DVAR D(Is=1e-22 Cjo=2.0u Vj=0.75 M=0.80 Fc=0.9)
+C0 n0 0 1.0u IC=1.748172345153618e-01
+Da0 n0 0 DVAR
+Db0 0 n0 DVAR
+C1 n1 0 1.0u IC=8.583045158763747e-02
+Da1 n1 0 DVAR
+Db1 0 n1 DVAR
+C2 n2 0 1.0u IC=-8.583045158763289e-02
+Da2 n2 0 DVAR
+Db2 0 n2 DVAR
+C3 n3 0 1.0u IC=-1.748172345153708e-01
+Da3 n3 0 DVAR
+Db3 0 n3 DVAR
+C4 n4 0 1.0u IC=-8.583045158763349e-02
+Da4 n4 0 DVAR
+Db4 0 n4 DVAR
+C5 n5 0 1.0u IC=8.583045158763844e-02
+Da5 n5 0 DVAR
+Db5 0 n5 DVAR
+L0 n0 n1 10m IC=-1.284546894499916e-04
+L1 n1 n2 10m IC=3.671701237910251e-03
+L2 n2 n3 10m IC=3.816456816469426e-03
+L3 n4 n3 10m IC=3.816456816469424e-03
+L4 n5 n4 10m IC=3.671701237910243e-03
+L5 n0 n5 10m IC=-1.284546894499828e-04
+K03 L0 L3 0.1480
+K14 L1 L4 0.1480
+K25 L2 L5 0.1480
+.ic V(n0)=1.748172345153618e-01 V(n1)=8.583045158763747e-02 V(n2)=-8.583045158763289e-02 V(n3)=-1.748172345153708e-01 V(n4)=-8.583045158763349e-02 V(n5)=8.583045158763844e-02
+.options reltol=1e-9 abstol=1e-14 vntol=1e-12 method=trap maxord=2 gmin=1e-15
+.tran 3.793003773e-06 7.586007546e-02 0 3.793003773e-06 uic
+.control
+set wr_singlescale
+run
+wrdata b173_05_cots_n6_uncoupled_hexagon_persistent_dc.dat v(n0) v(n1) v(n2) v(n3) v(n4) v(n5) i(L0) i(L1) i(L2) i(L3) i(L4) i(L5)
+quit
+.endc
+.end

@@ -1,0 +1,46 @@
+* B176_06: Balanced Dual-Varactor (DVAR) 2*f0-Pumped Parametric Subharmonic f0 Harvester
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero B/E/G/H/F behavioral or controlled cards)
+* Verifies m176_p06_active_power_generation_iff_pump_exceeds_loss,
+*          m176_p06_arnold_boundary_pump_dissipation_exact_power_balance,
+*          m176_p06_superthreshold_amplifying_quadrature_positive_generation,
+*          m176_p10_b06_parametric_phase_conjugate_generator_master
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+* Hyperabrupt COTS tuning varactor diode (1SV149 / BB135 class, Rs = 0.3 Ohm)
+.model DVAR D(Is=1e-14 Cjo=150p Vj=0.75 M=0.80 Rs=0.3)
+
+* =========================================================================
+* Channel A: SUPER-THRESHOLD 2*f0 PUMP (f_pump = 3.42 MHz => f_0 = 1.71 MHz)
+* Balanced anti-phase pump cancels 2*f0 feedthrough into n_tank identically while
+* modulating total varactor capacitance 2*C_j(V_bias + V_p sin(2*w0*t)) above 2/Q_L!
+* =========================================================================
+Vp_pos_a npp_a 0 DC 3.00 SIN(3.00 1.85 3.42Meg 0 0)
+Vp_neg_a npn_a 0 DC -3.00 SIN(-3.00 -1.85 3.42Meg 0 0)
+Rps_pa npp_a npp_a_d 1.0
+Rps_na npn_a npn_a_d 1.0
+Dtop_a ntank_a npp_a_d DVAR
+Dbot_a npn_a_d ntank_a DVAR
+Ltank_a ntank_a nla_m 100u ic=20u
+Rdcr_a nla_m 0 1.2
+Rload_a ntank_a 0 15k
+
+* =========================================================================
+* Channel B: SUB-THRESHOLD 2*f0 PUMP (V_pump = 0.25 V < threshold at 3.42 MHz)
+* Identical 20 uA initial inductor seed decays exponentially to zero!
+* =========================================================================
+Vp_pos_b npp_b 0 DC 3.00 SIN(3.00 0.25 3.42Meg 0 0)
+Vp_neg_b npn_b 0 DC -3.00 SIN(-3.00 -0.25 3.42Meg 0 0)
+Rps_pb npp_b npp_b_d 1.0
+Rps_nb npn_b npn_b_d 1.0
+Dtop_b ntank_b npp_b_d DVAR
+Dbot_b npn_b_d ntank_b DVAR
+Ltank_b ntank_b nlb_m 100u ic=20u
+Rdcr_b nlb_m 0 1.2
+Rload_b ntank_b 0 15k
+
+.control
+tran 4n 60u 0 4n uic
+wrdata b176_06.dat v(ntank_a) v(ntank_b) i(Ltank_a) i(Ltank_b)
+quit
+.endc
+.end

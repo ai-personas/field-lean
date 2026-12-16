@@ -1,0 +1,71 @@
+* M134 COTS Physical Switched-Reluctance Coupled-Choke Ledger (Zero B-sources)
+
+* Real Transistor-Level JFET-Input Op-Amp Macro (TL072-class, 0 B-sources, 0 E/G/H/F)
+.model PJF_TL PJF(Vto=-2.0 Beta=1.5m Lambda=10m Cgs=4p Cgd=4p)
+.model QN_TL NPN(Is=1e-14 Bf=250 Vaf=120 Cje=4p Cjc=2p Tf=0.3n)
+.model QP_TL PNP(Is=1e-14 Bf=180 Vaf=100 Cje=5p Cjc=3p Tf=0.5n)
+.model D_1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=11.5n)
+.model D_1N5819 D(Is=31.7u Rs=0.05 N=1.08 Cjo=110p M=0.5)
+.model M_IRF540 NMOS(Vto=3.2 Kp=12.0 Rd=0.035 Rs=0.015 Cgso=1.2n Cgdo=0.5n)
+
+.subckt TL072_REAL inp inm vcc vee out PARAMS: vos=0
+* Authentic TI TL072 architecture: P-JFET diff pair -> NPN mirror -> NPN VAS (Miller 18pF) -> Class-AB push-pull
+* Check polarity: inp UP -> PJF J1 conducts LESS -> n_d1 DOWN -> mirror Q_m2 pulls LESS -> n_d2 UP ->
+* Wait: if we drive NPN VAS Q_g1 from n_d2, n_d2 UP -> Q_g1 pulls n_gout DOWN (inverting!).
+* So connect J1 gate to inm, J2 gate to inp_eff -> inp UP => J2 conducts LESS -> n_d2 DOWN -> Q_g1 conducts LESS -> n_gout UP (non-inverting!).
+V_os inp inp_eff DC {vos}
+I_tail vcc n_tail 400u
+J1 n_d1 inm     n_tail PJF_TL
+J2 n_d2 inp_eff n_tail PJF_TL
+* NPN active-load current mirror to VEE
+Q_m1 n_d1 n_d1 n_me1 QN_TL
+Q_m2 n_d2 n_d1 n_me2 QN_TL
+R_me1 n_me1 vee 500
+R_me2 n_me2 vee 500
+* Second gain stage (NPN Common-Emitter VAS with 18 pF Miller compensation -> ~3 MHz GBW)
+Q_g1 n_gout n_d2 n_ge QN_TL
+R_ge n_ge vee 100
+I_gload vcc n_gout 500u
+C_comp n_gout n_d2 18p
+* Class-AB push-pull output stage with 2x 1N4148 Vbe bias multiplier & 40 Ohm output R
+D_b1 n_gout n_bmid D_1N4148
+D_b2 n_bmid n_blo  D_1N4148
+I_bias n_blo vee 300u
+Q_outp vcc n_gout n_oe1 QN_TL
+Q_outn vee n_blo  n_oe2 QP_TL
+R_e1 n_oe1 out 20
+R_e2 n_oe2 out 20
+.ends TL072_REAL
+
+V_in vin 0 DC 5.0
+V_isense vin n_p1 0
+L_pri n_p1 n_pd 0.001
+R_dcr1 n_pd n_sw1 0.139151
+M_pri n_sw1 n_g1 0 0 M_IRF540
+V_g1 n_g1 0 PULSE(0 10 0 50n 50n 60u 500u)
+
+L_sec n_s1 0 0.001
+K_core L_pri L_sec 0.85
+R_dcr2 n_s1 n_sw2 0.150507
+M_sec n_sw2 n_g2 0 0 M_IRF540
+V_g2 n_g2 0 PULSE(0 10 0 50n 50n 40u 500u)
+* Secondary clamp diode (models mechanical/magnetic pull work absorbed on secondary open)
+D_sclamp n_sw2 n_sbus D_1N5819
+R_sload n_sbus 0 100
+
+D_catch n_sw1 n_out D_1N5819
+R_load n_out 0 50
+.control
+tran 50n 150u uic
+let p_in = v(vin)*v_isense#branch
+let p_load = v(n_out)*v(n_out)/50
+let p_sload = v(n_sbus)*v(n_sbus)/100.0
+meas tran w_in integ p_in from=0 to=150u
+meas tran w_load integ p_load from=0 to=150u
+meas tran w_sload integ p_sload from=0 to=150u
+let w_total_out = w_load + w_sload
+let eff_pct = 100.0 * w_total_out / w_in
+print w_in w_load w_sload w_total_out eff_pct
+quit
+.endc
+.end

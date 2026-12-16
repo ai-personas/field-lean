@@ -1,0 +1,206 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Electrostatic Catalysis \& Vacuum-Catalyst Pumps (M170) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Electrostatic Catalysis \& Vacuum-Catalyst Pumps (M170) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone arXiv Preprint}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large Electrostatic Catalysis in Passive $RC$ Switched-Capacitor Networks: 28-Chord 7-Vertex Reachability Heptagons ($<2/3$), $\ell_\infty$ Signed-Parallel Barriers, and Cold- / Zero-Volt Vacuum-Catalyst Over-Unity Pumps}\vspace{-4pt}}
+\author{\textbf{Ramesh}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M170} (\texttt{Pack 60})\\
+\small 4{{,}}810 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 64 Zero-Axiom Theorems (12 Public + 52 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Direct passive parallel charge sharing between two equal capacitors initialized at $(1,0)$ stalls at $(\tfrac{1}{2},\tfrac{1}{2})$ with $\tfrac{1}{4}CV^2$ Joule loss. Module~\texttt{M170} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 4{{,}}810 lines, 64 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 52 private lemmas over constructive \texttt{OrderedField F}) introduces an auxiliary catalyst capacitor $\gamma C$ pre-charged to $v_0^*$ that interacts via passive $RC$ switches and returns identically to $v_0^*$. We prove path-independent cyclic dissipation telescoping, exact 3-phase catalytic voltage-order inversion with reduced Joule loss, and universal sharpness of a 28-chord 7-vertex convex reachability heptagon confining all finite common-ground parallel schedules to $V_B \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$. While signed-parallel H-bridge merges remain trapped in $[-M,M]^N$, passive series-loop redistribution unlocks both a 2-phase sub-unity Cold-Catalyst Pump ($5\,\text{V}\to 6.0000\,\text{V}$ via a restored $3\,\text{V}$ catalyst) and a 4-phase Zero-Volt Vacuum-Catalyst Pump ($5\,\text{V}\to 5.5000\,\text{V}$ via two $0\,\text{V}\to 0\,\text{V}$ catalysts). All 4/4 \texttt{100\% PHYSICAL\_COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 60}) pass with max error $2.33\times 10^{-6}$.
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+In quantum thermodynamics, catalytic states enable state transitions forbidden under direct thermal operations while returning unchanged. Module~\texttt{M170} establishes the exact classical electrostatic counterpart in passive switched-capacitor circuits: an auxiliary capacitor returned to its exact initial voltage unlocks forbidden voltage-order inversions, reduces total Joule dissipation, and—when combined with 3-branch series KVL loops—pumps primary voltages strictly above the initial supply rail using only sub-unity or even $0\,\text{V}$ uncharged catalysts.
+
+Module~\texttt{M170} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 60} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 60})}{3--4 film capacitors ($10\,\mu\text{F}$) switched via \texttt{CD4066B}/\texttt{2N7002} FET switches and E24 resistors ($\approx\$4.00$ BOM; zero inductors or charge-pump ICs).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{Cyclic Telescoping and the 7-Vertex Reachability Heptagon}
+Across any finite parallel word $w \in \texttt{List m170\_ParOp}$ that restores the catalyst $V_{\mathrm{cat}}(L) = v_0$, cumulative Joule dissipation telescopes identically to $E_{\mathrm{prim}}(s_0) - E_{\mathrm{prim}}(s_L)$ (\lid{m170\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping}). The 3-phase word \texttt{[.ac, .ab, .bc]} at $v_0^* = \frac{1+2\gamma}{2+3\gamma}$ inverts voltage order:
+\begin{equation}
+  (1, 0, v_0^*) \longmapsto \Big(\frac{1+\gamma}{2+3\gamma},\, \frac{1+2\gamma}{2+3\gamma},\, v_0^*\Big), \qquad E_{\mathrm{diss}} = \frac{1}{4} - \frac{1}{4(2+3\gamma)^2} < \frac{1}{4}
+\end{equation}
+(\lid{m170\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion}).
+
+\begin{theorem}[28-Chord Heptagon Ceiling vs.\ Cold- \& Zero-Volt Vacuum-Catalyst Pumps]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Explicit 28-chord barycentric closure of a 7-vertex convex heptagon $\mathcal{H}(\gamma,v_0)$ proves $V_B(L) \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$ across \emph{all} finite common-ground parallel words and all $v_0 \in F$ (\lid{m170\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling}).
+  \item Arbitrary signed-parallel H-bridges remain trapped in $[-M,M]^N$ (\lid{m170\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification}), yet 3-branch series KVL loops unlock both the 2-phase Cold-Catalyst Pump $(1,1,\tfrac{3\gamma}{4\gamma+1}) \mapsto (\tfrac{2\gamma+1}{4\gamma+1}, \tfrac{5\gamma+1}{4\gamma+1}, \tfrac{3\gamma}{4\gamma+1})$ (\lid{m170\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overunity\ub{}pump}) and the 4-phase Zero-Volt Vacuum-Catalyst Pump $(1,1,0,0) \mapsto (\tfrac{13}{20}, \tfrac{11}{10}, 0, 0)$ at $\gamma=\tfrac{1}{3}$ (\lid{m170\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overunity\ub{}pump}).
+\end{enumerate}
+\end{theorem}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=2.95]
+  \draw[->, color=bordergray!90!black] (0,-0.04) -- (1.08,-0.04) node[right, font=\scriptsize] {$V_A$};
+  \draw[->, color=bordergray!90!black] (0,-0.04) -- (0,0.72) node[above, font=\scriptsize] {$V_B$};
+  \draw[dashed, color=bordergray] (0,0.5) -- (1.0,0.5) node[right, font=\tiny, color=primary] {Uncat.\ $1/2$};
+  \draw[dashed, color=crimson!65] (0,0.6) -- (1.0,0.6) node[right, font=\tiny, color=crimson] {Apex $3/5 < 2/3$};
+  \filldraw[fill=tealacc!14, draw=tealacc, very thick]
+    (1.0, 0.0) -- (0.80, 0.0) -- (0.40, 0.40) -- (0.40, 0.60) -- (0.50, 0.50) -- (1.0, 0.30) -- (0.70, 0.30) -- cycle;
+  \fill[crimson] (0.40, 0.60) circle (0.022) node[above left, font=\scriptsize\bfseries, color=crimson] {$\big(\tfrac{2}{5},\tfrac{3}{5}\big)$};
+  \fill[primary] (1.0, 0.0) circle (0.02) node[below, font=\tiny] {$(1,0)$};
+  \fill[primary] (0.50, 0.50) circle (0.02) node[below left, font=\tiny] {$(\tfrac{1}{2},\tfrac{1}{2})$};
+\end{tikzpicture}
+\caption{Projection onto $(V_A,V_B)$ of the 28-chord invariant 7-vertex catalytic reachability heptagon $\mathcal{H}(\gamma{=}1, v_0^*{=}3/5)$ (\texttt{M170}, \texttt{B170\_01--02}), confining all common-ground parallel words below $2/3$.}
+\label{fig:m170_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M170})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by namespace \lid{M170ElectrostaticCatalysisHeptagonVacuumPumpModule} inside \texttt{axiomatic\_circuits.lean} (supported by 52 private constructive lemmas, totaling 64 theorems across 4{{,}}810 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_zero\_axiom\_print\_axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M170} (12/12 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m170\ub{}step\ub{}charge\ub{}conservation\ub{}and\ub{}joule\ub{}sos} & Derived strictly from the operational KCL charge-redistribution map m170\_\allowbreak\{\}stepPar (with zero assumed energy or thermodynamic laws), every single passive common-ground parallel merge op with... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m170\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping} & Across ANY finite parallel switching schedule ops : List m170\_\allowbreak\{\}ParOp (g \textgreater{} 0): 1. Cumulative resistive Joule dissipation is non-negative (0 \textless{}= wordDissPar g ops s0), 2. Total 3-capacitor... & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m170\ub{}uncharged\ub{}parallel\ub{}catalyst\ub{}strict\ub{}inertness} & Under unsigned common-ground parallel switches (List m170\_\allowbreak\{\}ParOp), an uncharged cyclic catalyst (V\_\allowbreak\{\}cat(0) = 0 -\textgreater{} V\_\allowbreak\{\}cat(L) = 0) is completely inert on (1, 0, 0): for EVERY ops : List... & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m170\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion} & For EVERY catalyst capacitance ratio g \textgreater{} 0 (even g = 10 ), initializing a single common-ground catalyst capacitor at v0(g) = (1 + 2g) / (2 + 3*g) and running the 3-phase passive... & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m170\ub{}heptagon\ub{}28\ub{}chord\ub{}barycentric\ub{}invariance} & For every g \textgreater{} 0 and every initial catalyst voltage v0 in [0, 1], the 7-vertex convex polytope (g, v0) = conv\_\allowbreak\{\}F(p0, p1, p2, p3, p4, p5, p6): 1. Contains the initial state p0 = (1, 0, v0),... & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m170\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling} & Across ALL finite common-ground parallel switching schedules ops : List m170\_\allowbreak\{\}ParOp of ANY length and ALL initial catalyst voltages v0 : F (unrestricted over F), whenever the... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m170\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification} & Without a 3-branch series KVL loop, passive parallel merges + lossless 4-MOSFET H-bridge polarity inversions can never achieve over-unity voltage magnification: 1. **Arbitrary n-Capacitor... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m170\ub{}two\ub{}cap\ub{}all\ub{}passive\ub{}graphs\ub{}no\ub{}magnification} & On two primary capacitors (C\_\allowbreak\{\}A, C\_\allowbreak\{\}B \textgreater{} 0) alone (without a third catalyst capacitor), every finite sequence of passive 2-capacitor resistive-switch and H-bridge topologies (open,... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m170\ub{}three\ub{}branch\ub{}series\ub{}loop\ub{}kcl\ub{}kvl\ub{}and\ub{}joule\ub{}sos} & For any three positive capacitors CA, CB, CC \textgreater{} 0 connected in a single closed passive series loop m170\_\allowbreak\{\}stepLoop3 CA CB CC sA sB sC s with unit branch signs (sq sA = 1, sq sB = 1, sq sC... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m170\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overunity\ub{}pump} & On two identical primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) (which by Theorem 8 can NEVER exceed 1 on their own in any passive 2-capacitor graph), adding one catalyst... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m170\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overunity\ub{}pump} & On primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) together with two completely uncharged (0 V) vacuum catalyst capacitors C\_\allowbreak\{\}cat1 = g, C\_\allowbreak\{\}cat2 = g (0 \textless{} g \textless{} 1) initialized... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m170\ub{}electrostatic\ub{}catalysis\ub{}cots\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F, simultaneously certifies all three COTS hardware benchmarks verified in ngspice-39 SPICE Pack 52: 1. **3-Phase Parallel RC Order Inversion \& Heptagon Optimality... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification (\texttt{Pack 60})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M170} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 60}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_results\_v173\_310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 60} (\texttt{M170}) 100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B170\_\allowbreak\{\}01} & 3-Phase Overdamped Parallel-RC Catalytic Order Inversion \& Path-Independent Dissipation... & V\_\allowbreak\{\}cat\_\allowbreak\{\}sched = [2.0000, 3.0000, 3.0000] V (Diss = 60.000... & V\_\allowbreak\{\}cat\_\allowbreak\{\}sched = [2.0000, 3.0000, 3.0000] V (60.000 uJ) vs... & \texttt{5.333e-07} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B170\_\allowbreak\{\}02} & 28-Chord 7-Vertex Reachability Heptagon Universal Ceiling ((1+2g)/(2+3g) \textless{} 2/3) \&... & 6-ph cyclic (g=1): V=[2.5581, 2.4419, 2.4419] V (\textless{}3.0000 V); 3-ph apex (g=2):... & 6-ph cyclic (g=1): V=[2.5581, 2.4419, 2.4419] V; 3-ph apex (g=2): V=[1.8750, 3.1250,... & \texttt{6.286e-07} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B170\_\allowbreak\{\}03} & 2-Phase Sub-Unity Cold-Catalyst (3.0V \textless{} 5.0V) Over-Unity Series-KVL Voltage Pump... & Cold Pump V = [3.0000, 6.0000, 3.0000] V (KVL=0.0000 V) vs Signed-Parallel H-Bridge... & Cold Pump V = [3.0000, 6.0000, 3.0000] V (|KVL|=3.00e-06 V); Signed-Par Ctrl... & \texttt{2.333e-06} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B170\_\allowbreak\{\}04} & 4-Phase Zero-Volt Dual Vacuum-Catalyst Over-Unity Voltage Pump ((5V,5V,0V,0V) -\textgreater{}... & V\_\allowbreak\{\}final = [3.2500, 5.5000, 0.0000, 0.0000] V (+0.5000 V over-unity... & V\_\allowbreak\{\}final = [3.2500, 5.5000, +1.78e-06, -1.76e-06] V & \texttt{5.455e-07} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M170} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M170} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{Tellegen1952} B.~D.~H. Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+\end{document}

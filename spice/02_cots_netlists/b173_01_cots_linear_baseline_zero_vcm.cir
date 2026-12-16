@@ -1,0 +1,26 @@
+* B173_01: N=4 D4-Symmetric Linear COTS LC Baseline Control (Theorem 1 No-Go)
+* 100% PHYSICAL_COTS: Only passive linear C and L elements (ZERO B/E/G/H/F/V/I/S cards)
+C0 n0 0 1.0u IC=2.056972111787536e-01
+Cv0 n0 0 4.0u IC=2.056972111787536e-01
+C1 n1 0 1.0u IC=-2.056972111787536e-01
+Cv1 n1 0 4.0u IC=-2.056972111787536e-01
+C2 n2 0 1.0u IC=2.056972111787536e-01
+Cv2 n2 0 4.0u IC=2.056972111787536e-01
+C3 n3 0 1.0u IC=-2.056972111787536e-01
+Cv3 n3 0 4.0u IC=-2.056972111787536e-01
+Cd02 n0 n2 2.520570482180e-06 IC=0.0
+Cd13 n1 n3 2.520570482180e-06 IC=0.0
+L0 n0 n1 10m IC=-3.995863653460827e-03
+L1 n1 n2 10m IC=-3.995863653460127e-03
+L2 n2 n3 10m IC=3.995863653460127e-03
+L3 n3 n0 10m IC=3.995863653460827e-03
+.ic V(n0)=2.056972111787536e-01 V(n1)=-2.056972111787536e-01 V(n2)=2.056972111787536e-01 V(n3)=-2.056972111787536e-01
+.options reltol=1e-9 abstol=1e-14 vntol=1e-12 method=trap maxord=2 gmin=1e-15
+.tran 3.547552444e-06 7.095104887e-02 0 3.547552444e-06 uic
+.control
+set wr_singlescale
+run
+wrdata b173_01_cots_linear_baseline_zero_vcm.dat v(n0) v(n1) v(n2) v(n3) i(L0) i(L1) i(L2) i(L3)
+quit
+.endc
+.end

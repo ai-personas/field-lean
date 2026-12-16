@@ -1,0 +1,105 @@
+{
+  "module": "M133",
+  "title": "Universal Dissipative-Continuum BIC, Ohmic Zeno Resurrection, Fano-EIT Inverse-Square Q Divergence, & Causal Negative-Group-Delay Time-Advance",
+  "simulator": "ngspice-39 + Python Discrete-Gradient Newton-MNA",
+  "lean_verification": "Lean 4.15.0 Init-only, 36/36 zero-axiom theorems, -DwarningAsError=true exit 0",
+  "benchmarks_passed": "6/6",
+  "bench_measurability": "6/6 (100.0%) Tier-1 Direct COTS Breadboard ($0.80-$6.50 BOM, 2-Ch Oscilloscope + Function Generator + NanoVNA)",
+  "wall_clock_s": 1.333,
+  "all_pass": true,
+  "benchmarks": [
+    {
+      "id": "B133_01",
+      "theorem": "invented_m133_single_resonator_open_port_mandatory_dissipation_nogo & equal_arm_50_50_bic",
+      "bench_tier": "Tier 1 ($4.50 COTS Breadboard: 2x 100uH inductors, 2x 100nF film caps, 50-Ohm resistor)",
+      "theoretical": "Single LC E(500us) = 0.000 nJ (0%); Dual 1:1 BIC E(500us) = 2500.000 nJ (50.0000%), V_port -> 0 V",
+      "measured_ngspice": "Single E_end = 0.000000 nJ (0.000000%); Dual BIC E_end = 2499.9999 nJ (50.0000%), max|V_port_end| = 2.842e-14 V",
+      "rel_error": 2.2969511153671758e-08,
+      "runtime_s": 0.068,
+      "status": "PASS"
+    },
+    {
+      "id": "B133_02",
+      "theorem": "invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance & single_arm_trapped_fraction",
+      "bench_tier": "Tier 1 ($5.80 COTS Breadboard: 900uH & 100uH coils, 10nF & 90nF C0G/film caps, 1N4148 diode, 50/200-Ohm resistors)",
+      "theoretical": "E_BIC = 450.0000 nJ (90.0000% trapped), Q_diss = 50.0000 nJ (10.0000%), |V_C1|/|V_C2| = 9.0000 (9V vs 1V), V_port_ss = 0 V, DG-MNA |dE_BIC| = 0 J",
+      "measured_ngspice": "Trap E_end = 450.0000 nJ (90.0000%), |V_C1|=9.0000 V, |V_C2|=1.0000 V, |V_port|=4.293e-13 V; Gear artificial loss = 0.09%; DG-MNA max|dE_BIC| = 4.861e-19 J",
+      "rel_error": 2.8172095832398673e-08,
+      "dg_mna_audit": {
+        "E0_J": 4.999999999999999e-07,
+        "E_end_J": 4.4999999999951394e-07,
+        "E_BIC_0_J": 4.5e-07,
+        "E_BIC_end_J": 4.4999999999951384e-07,
+        "Q_diss_J": 4.999999999999953e-08,
+        "max_abs_dE_BIC_J": 4.86143972164765e-19,
+        "max_first_law_drift_J": 4.86408669960782e-19
+      },
+      "runtime_s": 0.127,
+      "status": "PASS"
+    },
+    {
+      "id": "B133_03",
+      "theorem": "invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity & series_loop_frequency_locking",
+      "bench_tier": "Tier 1 ($5.50 COTS Breadboard: 2x 100uH coils, 81nF & 121nF film caps, 10k-Ohm rotary potentiometer)",
+      "theoretical": "Death Valley at Rc~5 Ohm (~0% survival); strict inverse-dissipation growth for Rc > R_EP up to >97% at 10 kOhm; Zeno frequency lock f_Zeno = 51.091 kHz (between 45.755 & 55.915 kHz)",
+      "measured_ngspice": "Survival E(500us)/E0: Rc=5 Ohm -> 0.0000%, 45 Ohm -> 10.18%, 200 Ohm -> 57.97%, 1k -> 86.86%, 5k -> 95.60%, 10k -> 97.50%; locked f_Zeno = 51.107 kHz",
+      "rel_error": 0.0003060621082560911,
+      "sweep_rc_ohm": [
+        0.001,
+        0.2,
+        1.0,
+        5.0,
+        20.0,
+        45.0,
+        200.0,
+        1000.0,
+        5000.0,
+        10000.0
+      ],
+      "sweep_survival_pct": [
+        99.50878050862818,
+        37.34384218603639,
+        0.6860924381126847,
+        1.9180252153173595e-08,
+        0.5795853070423852,
+        10.18371258090678,
+        57.97120875947784,
+        86.85926549295925,
+        95.60322002240468,
+        97.49656074869326
+      ],
+      "runtime_s": 0.415,
+      "status": "PASS"
+    },
+    {
+      "id": "B133_04",
+      "theorem": "invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing & inverse_square_q_divergence",
+      "bench_tier": "Tier 1 ($6.50 COTS Breadboard + $55 NanoVNA: 2x 100uH coils, matched C0G capacitor bank on 50-Ohm SMA through-line)",
+      "theoretical": "|S21(f_EIT)| = 1.000000 between dual |S21|=0 zeros; Q(delta/2)/Q(delta) = 4.0000; exact BIC (delta=0) EIT peak vanishes (100% VNA invisibility)",
+      "measured_ngspice": "delta=0.10: Q=40.74; delta=0.05: Q=159.46; delta=0.025: Q=635.12 (|S21_EIT|=0.999995, ratio=3.9830x); delta=0 BIC |S21(f0)|=5.289e-08 (EIT peak vanished!)",
+      "rel_error": 0.004260033376022654,
+      "runtime_s": 0.334,
+      "status": "PASS"
+    },
+    {
+      "id": "B133_05",
+      "theorem": "invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo",
+      "bench_tier": "Tier 1 ($0.80 COTS Breadboard: 100k & 20k 1% metal-film resistors, 1.2nF C0G capacitor)",
+      "theoretical": "H0 = 1/6 = 0.166667 (< 1 mandatory attenuation), tau_g(0) = -100.00 us, H0*(-tau_g) = tau_p*(1-H0) = 16.6667 us",
+      "measured_ngspice": "H0 = 0.166667, tau_g(1Hz) = -100.000 us, H0*(-tau_g) = 16.6666 us vs 16.6667 us, Gaussian peak advance = +93.50 us (V_pk = 0.1715 V)",
+      "rel_error": 2.605754383767902e-06,
+      "runtime_s": 0.065,
+      "status": "PASS"
+    },
+    {
+      "id": "B133_06",
+      "theorem": "invented_m133_active_opamp_unity_gain_negative_group_delay_theorem & step_front_zero_precursor",
+      "bench_tier": "Tier 1 ($1.65 COTS Breadboard: 1x TL072 8-pin DIP op-amp, 2x 100k & 2x 20k resistors, 2x 1.0nF C0G caps, +/-12V supply)",
+      "theoretical": "H_2(0) = 1.000000 (0.00 dB unity gain!), tau_g(0) = -200.00 us, output pulse peak arrives ~186.5 us BEFORE input peak, |v_out(0)| = 0 V (strict step-front causality)",
+      "measured_ngspice": "H_2(1Hz) = 0.999999, tau_g(1Hz) = -200.00 us; Pulse peaks: t_in = 2.5000 ms (1.000 V) -> Stage1 = 2.4065 ms (+93.5 us) -> Stage2 = 2.3135 ms (+186.5 us ADVANCE, V_pk=1.0603 V); |v_out(0)|=5.308e-15 V; DC rails=67.51 mW",
+      "rel_error": 3.936862609049902e-06,
+      "runtime_s": 0.077,
+      "status": "PASS"
+    }
+  ]
+}

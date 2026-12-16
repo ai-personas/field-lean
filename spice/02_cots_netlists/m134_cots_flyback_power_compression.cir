@@ -1,0 +1,64 @@
+* M134 COTS Physical Flyback Power Compression & Energy Ledger (Zero B-sources)
+
+* Real Transistor-Level JFET-Input Op-Amp Macro (TL072-class, 0 B-sources, 0 E/G/H/F)
+.model PJF_TL PJF(Vto=-2.0 Beta=1.5m Lambda=10m Cgs=4p Cgd=4p)
+.model QN_TL NPN(Is=1e-14 Bf=250 Vaf=120 Cje=4p Cjc=2p Tf=0.3n)
+.model QP_TL PNP(Is=1e-14 Bf=180 Vaf=100 Cje=5p Cjc=3p Tf=0.5n)
+.model D_1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=11.5n)
+.model D_1N5819 D(Is=31.7u Rs=0.05 N=1.08 Cjo=110p M=0.5)
+.model M_IRF540 NMOS(Vto=3.2 Kp=12.0 Rd=0.035 Rs=0.015 Cgso=1.2n Cgdo=0.5n)
+
+.subckt TL072_REAL inp inm vcc vee out PARAMS: vos=0
+* Authentic TI TL072 architecture: P-JFET diff pair -> NPN mirror -> NPN VAS (Miller 18pF) -> Class-AB push-pull
+* Check polarity: inp UP -> PJF J1 conducts LESS -> n_d1 DOWN -> mirror Q_m2 pulls LESS -> n_d2 UP ->
+* Wait: if we drive NPN VAS Q_g1 from n_d2, n_d2 UP -> Q_g1 pulls n_gout DOWN (inverting!).
+* So connect J1 gate to inm, J2 gate to inp_eff -> inp UP => J2 conducts LESS -> n_d2 DOWN -> Q_g1 conducts LESS -> n_gout UP (non-inverting!).
+V_os inp inp_eff DC {vos}
+I_tail vcc n_tail 400u
+J1 n_d1 inm     n_tail PJF_TL
+J2 n_d2 inp_eff n_tail PJF_TL
+* NPN active-load current mirror to VEE
+Q_m1 n_d1 n_d1 n_me1 QN_TL
+Q_m2 n_d2 n_d1 n_me2 QN_TL
+R_me1 n_me1 vee 500
+R_me2 n_me2 vee 500
+* Second gain stage (NPN Common-Emitter VAS with 18 pF Miller compensation -> ~3 MHz GBW)
+Q_g1 n_gout n_d2 n_ge QN_TL
+R_ge n_ge vee 100
+I_gload vcc n_gout 500u
+C_comp n_gout n_d2 18p
+* Class-AB push-pull output stage with 2x 1N4148 Vbe bias multiplier & 40 Ohm output R
+D_b1 n_gout n_bmid D_1N4148
+D_b2 n_bmid n_blo  D_1N4148
+I_bias n_blo vee 300u
+Q_outp vcc n_gout n_oe1 QN_TL
+Q_outn vee n_blo  n_oe2 QP_TL
+R_e1 n_oe1 out 20
+R_e2 n_oe2 out 20
+.ends TL072_REAL
+
+V_in vin 0 DC 5.0
+V_isense vin n_l1 0
+L_choke n_l1 n_dcr 0.001
+R_dcr n_dcr n_sw 0.161608
+M_sw n_sw n_g 0 0 M_IRF540
+R_gate n_gdrv n_g 10
+V_gdrv n_gdrv 0 PULSE(0 10 0 50n 50n 50u 500u)
+D_catch n_sw n_out D_1N5819
+R_load n_out 0 100
+R_esr n_out n_cap 0.0502255
+C_snub n_cap 0 10n
+.control
+tran 50n 150u uic
+let p_in = v(vin)*v_isense#branch
+let p_out = v(n_out)*v(n_out)/100
+meas tran p_in_avg avg p_in from=0 to=150u
+meas tran p_out_peak max p_out from=45u to=150u
+meas tran w_in integ p_in from=0 to=150u
+meas tran w_out integ p_out from=0 to=150u
+let comp_ratio = p_out_peak / p_in_avg
+let eff_pct = 100.0 * w_out / w_in
+print p_in_avg p_out_peak comp_ratio w_in w_out eff_pct
+quit
+.endc
+.end

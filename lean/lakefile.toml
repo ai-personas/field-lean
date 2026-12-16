@@ -1,0 +1,28 @@
+name = "axiomatic_circuits"
+version = "1.76.0"
+defaultTargets = ["AxiomaticCircuits"]
+
+# Enforce zero warnings across all Lean 4.15.0 builds (paired with lean-toolchain)
+moreLeanArgs = ["-DwarningAsError=true"]
+moreServerArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AxiomaticCircuits"
+# Maps directly to the unpacked v1.76.0 / v176 monolith (axiomatic_circuits.lean:
+# 176 modules M01-M176, 262,355 lines, 14,496,426 bytes, 6,769 zero-axiom theorems =
+# 5,049 public + 1,720 private, 5,050 #print axioms audits) from
+# field_lean_v176_176modules_6769theorems_zero_axiom.zip
+roots = ["axiomatic_circuits"]
+
+[[lean_lib]]
+name = "M175Monograph"
+# Standalone Module 175 monograph: NonOrderedField K & ComplexExt F
+# (8,011 lines, 538 zero-axiom theorems = 242 public + 296 private)
+roots = ["m175_non_ordered_field_complex_ext_monograph"]
+
+[[lean_lib]]
+name = "M176Monograph"
+# Standalone Module 176 monograph: Emergent Non-Ordered Field Self-Sustaining Oscillation &
+# Ambient-Coupled Energy Generation across GF5 and ComplexExt F
+# (19,886 lines, 556 zero-axiom theorems = 308 public + 248 private)
+roots = ["m176_non_ordered_field_self_sustaining_generation_monograph"]

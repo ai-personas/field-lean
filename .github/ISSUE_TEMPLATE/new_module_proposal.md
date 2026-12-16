@@ -1,0 +1,54 @@
+---
+name: New Module Proposal (Lean 4.15.0 + COTS SPICE)
+about: Propose a new zero-axiom Lean 4.15.0 module (M177+) paired with a COTS ngspice-39 verification pack
+title: "[Module Proposal] M177+: <Short Descriptive Title>"
+labels: ["enhancement", "module-proposal", "lean4", "spice"]
+assignees: ""
+---
+
+## 1. Module Overview
+
+- **Proposed Module Number / Wave**: e.g., `M177` (Wave 18)
+- **Title**:
+- **Core Physical & Algebraic Thesis**: Briefly state the circuit phenomenon, conservation law, passivity ceiling, or conservation-breaking dichotomy to be formalized.
+
+## 2. Algebraic Foundation & Bottom-Up Constructive Strategy
+
+- **Target Algebraic Base**:
+  - [ ] `OrderedField F`
+  - [ ] `NonOrderedField K` (`ComplexExt F`, `GF5`, or new constructive extension)
+  - [ ] Graph Cohomology / `CircuitGraph` Incidence
+  - [ ] Discrete-Gradient / Itoh–Abe Time Integrator
+- **Bottom-Up Derivation Plan**: Explain how the main theorems emerge purely algebraically from raw branch constitutive laws and finite sums (without postulating conservation laws, incidence assumptions, No-Go decrees, or unconstructed premise inequalities).
+
+## 3. Planned Lean 4.15.0 Formalization
+
+- **Target Files**:
+  - `lean/modules/Module_<N>.lean`
+  - Standalone monograph (optional): `lean/m<N>_<slug>_monograph.lean`
+- **Key Planned Theorems**:
+  1. `theorem ...` —
+  2. `theorem ...` —
+  3. `theorem ...` —
+- **Zero-Axiom Compliance**: Confirm stock Lean `4.15.0` (`Init`-only), `-DwarningAsError=true`, and `0` usage of `propext`, `Quot.sound`, `Classical.choice`, `sorryAx`, or custom `axiom`.
+
+## 4. Paired `ngspice-39` Hardware SPICE Pack Plan
+
+- **Target Pack Number**: e.g., Pack 67 (`B177_01`–`B177_04`)
+- **Hardware Fidelity Tier**:
+  - [ ] Tier-1 `PHYSICAL_COTS` (100% off-the-shelf physical models, `0` behavioral `B`-sources)
+  - [ ] Tier-2 Analytical / Mixed (explain why physical COTS is not applicable)
+- **Planned Netlists & Quantitative Pass Criteria**:
+  - `B<N>_01`:
+  - `B<N>_02`:
+
+## 5. Python Simulator Oracle & Documentation Plan
+
+- **Simulator Check Script**: `simulator/checks/check_m<N>_<slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
+- **Documentation**: `docs/theorems/Module_<N>.md` and `docs/THEOREM_ENCYCLOPEDIA_INDEX.md` entry.
+
+## 6. Contributor Checklist
+
+- [ ] I have read `CONTRIBUTING.md` and `ROADMAP.md`.
+- [ ] All proposed Lean proofs will be strictly bottom-up, `Init`-only, and pass `#print axioms` with zero axioms.
+- [ ] All proposed SPICE netlists target `ngspice-39` with deterministic, scriptable pass/fail criteria.

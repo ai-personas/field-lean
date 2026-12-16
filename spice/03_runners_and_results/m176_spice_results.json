@@ -1,0 +1,312 @@
+{
+  "release": "v176",
+  "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy DOP853 & exact complex MNA)",
+  "total_packs": 1,
+  "total_netlists": 6,
+  "total_benchmarks": 6,
+  "passed": 6,
+  "failed": 0,
+  "m_modules_covered": 1,
+  "m_modules_total": 1,
+  "wall_time_s": 5.84,
+  "scrutiny_counts_pack66": {
+    "PHYSICAL_COTS": 6,
+    "HYBRID_ANALOG": 0,
+    "BEHAVIORAL_EMULATION": 0
+  },
+  "bench_tier_counts": {
+    "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)": 5,
+    "Tier 2: Intermediate RF / Active / Precision Bench": 1
+  },
+  "packs": [
+    {
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "modules": "M176",
+      "domain": "Emergent Non-Ordered Field Self-Sustaining Oscillation, PT-Symmetric Wireless Dimer, Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate Rectenna & Dual-Varactor 2*f0 Parametric Harvester",
+      "cir_count": 6,
+      "scrutiny_counts": {
+        "PHYSICAL_COTS": 6,
+        "HYBRID_ANALOG": 0,
+        "BEHAVIORAL_EMULATION": 0
+      },
+      "passed": 6,
+      "total": 6,
+      "elapsed_s": 5.84
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "B176_01",
+      "netlist": "B176_01_rc_extinction_vs_lc_quadrature_tank.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "1D Ordered-Field RC Exponential Extinction vs. 2D Complex/Symplectic High-Q LC 90-Deg Quadrature Conservation (m176_p01_rcEnergy_strict_step_decay, m176_p03_cayleyOrbit_tankEnergy_conservation)",
+      "theoretical_value": "RC: monotone decay E(1ms) = 2uJ * exp(-40) = 8.5e-24 J (zero oscillation); LC (Q=3162): 90.00 deg V-I quadrature, E(1ms) = 1.9801 uJ (99.00% retained)",
+      "spice_measured": "RC: E_end=8.49e-24 J (monotone=True, Q_heat=1.9993 uJ) | LC: E_end=1.9802 uJ (99.01% retained, DOP853=1.9802 uJ), V-I phase=89.982 deg",
+      "rel_error_or_drift": "4.773e-07",
+      "bench_tier": "Tier 1 ($3 COTS 1uF Film Cap + 50 Ohm Resistor vs 1mH High-Q Litz Toroid LC Tank)",
+      "runtime_s": 0.011,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "rc_initial_energy_uJ": 1.9992,
+        "rc_final_energy_J": 8.488718322960461e-24,
+        "rc_heat_dissipated_uJ": 1.999333,
+        "rc_strictly_monotone_decay": true,
+        "lc_initial_energy_uJ": 2.0,
+        "lc_final_energy_spice_uJ": 1.980225,
+        "lc_final_energy_dop853_uJ": 1.980226,
+        "lc_retention_fraction": 0.990112,
+        "lc_vi_quadrature_angle_deg": 89.9818,
+        "lc_first_law_closure_rel_err": 1.5685629622934e-07,
+        "spice_vs_dop853_rel_err": 4.773151477854253e-07,
+        "scrutiny_audit": {
+          "file": "B176_01_rc_extinction_vs_lc_quadrature_tank.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "C": 2,
+            "R": 4,
+            "L": 1
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B176_02",
+      "netlist": "B176_02_pt_symmetric_bjt_wireless_dimer.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "Unbroken PT-Symmetric Inductively Coupled 2N3904 Wireless Harvester Dimer (m176_p04_unbroken_equal_modal_tank_energy, m176_p04_unbroken_positive_power_delivery_plus)",
+      "theoretical_value": "k = 0.25 > Z0/R_load = 0.147 => Unbroken PT steady oscillation near f_PT = 142.4/183.8 kHz, |V2|/|V1| ~ 1.0, continuous P_load > 2 mW across air-core link",
+      "spice_measured": "V1_pk=2.0871 V, V2_pk=2.1515 V (|V2|/|V1|=1.031), f_osc=146.59 kHz, P_load=3.2892 mW (P_amb_DC=19.03 mW)",
+      "rel_error_or_drift": "3.084e-02",
+      "bench_tier": "Tier 1 ($5 COTS 2x 100uH Air-Core Coils K=0.25 + 2x 2N3904 Active Tank + 680 Ohm Load)",
+      "runtime_s": 0.045,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "coupling_K12": 0.25,
+        "v1_pk_V": 2.087108,
+        "v2_pk_V": 2.151477,
+        "modal_amplitude_ratio_v2_over_v1": 1.030841,
+        "avg_tank1_energy_nJ": 19.5203,
+        "avg_tank2_energy_nJ": 21.0867,
+        "osc_freq_kHz": 146.5926,
+        "pt_eigenfreq_rel_diff": 0.029786,
+        "wireless_load_power_mW": 3.289244,
+        "ambient_dc_input_power_mW": 19.027577,
+        "scrutiny_audit": {
+          "file": "B176_02_pt_symmetric_bjt_wireless_dimer.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 1,
+            "L": 4,
+            "R": 14,
+            "C": 4,
+            "Q": 2,
+            "K": 1
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B176_03",
+      "netlist": "B176_03_self_starting_bjt_harvester_open_vs_closed.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "Self-Starting 2N3904 Harvester Open Ambient Overtake vs. Sealed Closed-Reservoir Exhaustion (m176_p08_open_limit_cycle_seed_energy_overtake_and_amplification_ratio, m176_p08_closed_box_harvested_energy_ceiling)",
+      "theoretical_value": "Open (1 mV / 5 fJ seed): self-starts to steady DC harvest W_load >> 100x E_seed (< W_amb); Closed (Cres=220nF @ 3.3V, 0 external sources): V_res depletes monotonically, oscillation dies, W_load < E_box(0) = 1197.9 nJ",
+      "spice_measured": "Open: V_load=1.048 V DC, W_load=0.796 uJ (1.59e+08x E_seed, W_amb=29.14 uJ) | Closed: V_res 3.300->0.781 V, late V_tank=2.03 uV (dead), W_load=90.65 nJ < E_drained=1130.7 nJ < E_box0=1197.9 nJ",
+      "rel_error_or_drift": "7.568e-02",
+      "bench_tier": "Tier 1 ($6 COTS Twin 2N3904 Cross-Coupled Tank + 1N4148 Rectifier: 3.3V Supply vs 220nF Cap)",
+      "runtime_s": 4.619,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "seed_energy_fJ": 5.0,
+        "open_ambient": {
+          "late_vtank_pk_V": 2.930913,
+          "late_vload_dc_V": 1.048087,
+          "cumulative_w_load_uJ": 0.795966,
+          "cumulative_w_amb_uJ": 29.138463,
+          "seed_energy_amplification_ratio": 159193207.39226803
+        },
+        "closed_reservoir": {
+          "initial_box_energy_nJ": 1197.9,
+          "final_reservoir_energy_nJ": 67.1564,
+          "vres_start_V": 3.299998,
+          "vres_end_V": 0.781353,
+          "max_positive_dvres_V": 0.0,
+          "late_vtank_pk_uV": 2.029,
+          "final_vload_mV": -0.004508,
+          "cumulative_w_load_nJ": 90.652706,
+          "strictly_below_initial_box_energy": true
+        },
+        "scrutiny_audit": {
+          "file": "B176_03_self_starting_bjt_harvester_open_vs_closed.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 1,
+            "R": 21,
+            "L": 4,
+            "K": 2,
+            "C": 11,
+            "Q": 4,
+            "D": 4
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B176_04",
+      "netlist": "B176_04_inductorless_bjt_gyrator_quadrature_ring.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "Inductorless (0-L) 2N3904/2N3906 Chiral Capacitive-Gyrator Quadrature Ring & Non-Zero Polyphase Power vs. Single-Phase Dropout (m176_p07_twoPhase_constant_zero_ripple_power, m176_p07_singlePhase_quarter_wave_dropout_contrast)",
+      "theoretical_value": "0 inductors (L_eff = C / gm^2); 90.00 deg quadrature V_C1, V_C2; single-phase P_1phi drops to 0 twice/cycle while two-phase P_2phi > 0 everywhere",
+      "spice_measured": "0 L cards, f_osc=83.03 kHz, V1_pk=1.1785 V, V2_pk=1.1785 V, phase=89.993 deg; P_1phi_min=4.668 nW (0.000% of mean), P_2phi=[0.5832, 0.6966] mW (min/max=0.8373 > 0)",
+      "rel_error_or_drift": "7.960e-05",
+      "bench_tier": "Tier 1 ($4 COTS Inductorless 8x 2N3904 + 4x 2N3906 Gyrator-C Ring on 10nF Film Caps)",
+      "runtime_s": 0.349,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "inductor_and_k_card_count": 0,
+        "osc_freq_kHz": 83.0338,
+        "v1_pk_V": 1.178472,
+        "v2_pk_V": 1.178473,
+        "pnp_buffer_v1_pk_V": 1.171146,
+        "pnp_buffer_v2_pk_V": 1.171148,
+        "quadrature_phase_deg": 89.9928,
+        "single_phase_min_power_nW": 4.667612,
+        "single_phase_mean_power_mW": 0.322674,
+        "two_phase_min_power_mW": 0.583242,
+        "two_phase_max_power_mW": 0.696592,
+        "two_phase_mean_power_mW": 0.642975,
+        "two_phase_min_over_max_ratio": 0.837279,
+        "scrutiny_audit": {
+          "file": "B176_04_inductorless_bjt_gyrator_quadrature_ring.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 2,
+            "I": 1,
+            "Q": 12,
+            "R": 40,
+            "C": 12
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B176_05",
+      "netlist": "B176_05_high_q_conjugate_rectenna_26x_boost.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "1 MHz High-Q (Q_s = 10) Complex-Conjugate Harvester 26x Power Multiplication & 1N4148 Rectenna Tap (m176_p09_equal_resistance_real_match_multiplication_factor, m176_p10_b05_high_q10_resistive_vs_conjugate_26x_boost)",
+      "theoretical_value": "Ideal lossless boost 1 + Q_s^2/4 = 26.000x (25.693x with COTS Lm DCR=0.05 Ohm & Cs ESR=0.01 Ohm); beats optimal real resistor (50.25 Ohm) by > 5.3x",
+      "spice_measured": "P_unmatched=0.9615 mW vs P_conj=24.7029 mW -> Boost=25.6916x (MNA=25.6927x, 1.19% from ideal 26x; P_best_real=4.5240 mW); 1N4148 DC: 295.0 mV -> 1.661 V (27.8x DC power)",
+      "rel_error_or_drift": "4.465e-05",
+      "bench_tier": "Tier 1 ($3 COTS 1 MHz Piezo/Antenna Source + 7.96uH Air Coil + 5 Ohm Load & 2x 1N4148)",
+      "runtime_s": 0.212,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "source_Q_s": 10.0,
+        "p_unmatched_5ohm_mW": 0.961517,
+        "p_best_real_50p25ohm_mW": 4.523972,
+        "p_conjugate_match_mW": 24.702906,
+        "ac_power_boost_spice": 25.691598,
+        "ac_power_boost_scipy_mna": 25.692745,
+        "lean_ideal_lossless_boost": 26.0,
+        "cots_vs_ideal_26x_rel_diff": 0.011862,
+        "boost_over_best_pure_real_load": 5.460446,
+        "rectenna_1n4148_dc_unmatched_V": 0.29496,
+        "rectenna_1n4148_dc_conj_matched_V": 1.660582,
+        "rectenna_1n4148_dc_power_boost": 27.7994,
+        "scrutiny_audit": {
+          "file": "B176_05_high_q_conjugate_rectenna_26x_boost.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 5,
+            "R": 17,
+            "C": 7,
+            "L": 2,
+            "D": 4
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B176_06",
+      "netlist": "B176_06_varactor_2omega_parametric_harvester.cir",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M176"
+      ],
+      "theorem_name": "Balanced Dual-Varactor (DVAR) 2*f0 Parametric Subharmonic f0 Harvester Threshold & Power Generation (m176_p06_active_power_generation_iff_pump_exceeds_loss, m176_p10_b06_parametric_phase_conjugate_generator_master)",
+      "theoretical_value": "Balanced DVAR bridge cancels 2*f0 feedthrough; V_pump=1.85V (> threshold) self-starts exact f0 = f_pump/2 = 1.710 MHz subharmonic generation; V_pump=0.25V (< threshold) decays to 0",
+      "spice_measured": "Super (V_p=1.85V): V_pk 22.9 mV -> 4.6539 V at f_0=1.709999 MHz (f_pump/2=1.710000 MHz), P_load=582.76 uW | Sub (V_p=0.25V): V_pk 20.6 mV -> 0.0003 uV (P_load=2.36e-25 W)",
+      "rel_error_or_drift": "5.632e-07",
+      "bench_tier": "Tier 2 ($4 COTS 2x 1SV149/BB135 Hyperabrupt Varactor Bridge + 100uH RF Coil + 15k Load)",
+      "runtime_s": 0.133,
+      "status": "PASS",
+      "pack": "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+      "bench_tier_normalized": "Tier 2: Intermediate RF / Active / Precision Bench",
+      "metrics": {
+        "f_pump_MHz": 3.42,
+        "f_subharmonic_target_MHz": 1.71,
+        "f_subharmonic_measured_MHz": 1.709999,
+        "subharmonic_freq_rel_err": 5.632224721474606e-07,
+        "super_threshold": {
+          "vpump_V": 1.85,
+          "early_pk_mV": 22.8772,
+          "late_pk_V": 4.653915,
+          "harvested_load_power_uW": 582.7562
+        },
+        "sub_threshold": {
+          "vpump_V": 0.25,
+          "early_pk_mV": 20.6123,
+          "late_pk_uV": 0.000273,
+          "harvested_load_power_W": 2.360900526045051e-25
+        },
+        "scrutiny_audit": {
+          "file": "B176_06_varactor_2omega_parametric_harvester.cir",
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 4,
+            "R": 8,
+            "D": 4,
+            "L": 2
+          },
+          "non_cots_cards": []
+        }
+      }
+    }
+  ]
+}

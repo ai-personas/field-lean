@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Lean 4 / Lake
+.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+lake-packages/
+
+# SPICE / ngspice
+*.raw
+*.log
+*.out
+*.tmp
+ngspice_*.txt
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Large per-theorem PDF corpus (distributed as GitHub Release v1.76.0 assets & Zenodo)
+papers/05_individual_theorem_pdfs/

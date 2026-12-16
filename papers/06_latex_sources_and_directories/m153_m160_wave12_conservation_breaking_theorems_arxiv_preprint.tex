@@ -1,0 +1,968 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{violetacc}{RGB}{109,40,217}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{warmbg}{RGB}{254,249,239}
+\definecolor{mintbg}{RGB}{240,250,248}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={The Eight Structural Hinges of Conservation Breaking in Physical and Numerical Circuits: Wave 12 (M153-M160) Zero-Axiom Constructive Theorems and ngspice-39 Verification},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Wave 12 Synthesis, Modules M153-M160, v160)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{1.01}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.84}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.85ex plus -0.4ex minus -0.2ex}{0.75ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.35ex plus -0.3ex minus -0.15ex}{0.50ex plus 0.12ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{2.8pt plus 0.6pt minus 0.3pt}
+\emergencystretch=2.4em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.8pt plus 1.2pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.8pt plus 1.2pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.8pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.8pt plus 0.8pt}%
+  \setlength{\textfloatsep}{8.0pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{8.0pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} The Eight Structural Hinges of Conservation Breaking in Physical and Numerical Circuits: Bottom-Up Zero-Axiom Dichotomies (\texttt{M153}--\texttt{M160})\par}
+  \vspace{5pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Wave 12 Flagship Synthesis (\texttt{v160}, SPICE Packs 43--50)\par}
+  {\small\color{black!70} 100\%-Zero-Axiom Stock Lean 4.15.0 Formalization (\texttt{Init}-Only, 312 New Theorems, 5,041 Cumulative) \& \texttt{ngspice-39} Verification (\texttt{256/256 PASS})\par}
+  \vspace{5pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3.5pt}\small
+    \textbf{\color{primary}Abstract---}Classical circuit and electromagnetic theory treats Kirchhoff's Current Law (KCL), Kirchhoff's Voltage Law (KVL), Tellegen's quasi-power orthogonality ($\langle v,i\rangle = 0$), Poynting energy conservation, Noether time-translation energy invariance, Manley--Rowe photon-number balance, two-port symplectic phase-space area preservation ($\det\mathbf{T}=1$), scalar charge/flux additivity ($\sum q_k = \text{const}$), Onsager transport reciprocity ($L_{ij}=L_{ji}$), grounded-$RC$ voltage positivity/monotonicity, and trapezoidal numerical energy conservation as foundational axioms. Postulating these laws top-down conceals the exact physical and numerical regimes where they fail. In Wave~12 of the Axiomatic Circuit Theory program (\texttt{M153}--\texttt{M160}, advancing the verified repository from \texttt{v152} to \texttt{v160}), we construct \textbf{126 public and 186 private (312 total) 100\%-zero-axiom theorems} in Stock Lean~4.15.0 (14,751 new module lines, crossing \textbf{5,041 zero-axiom theorems} across 160 \texttt{M}-modules plus \texttt{S27} in 202,569 unified lines, \texttt{Init}-only: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}) strictly bottom-up over an arbitrary \texttt{OrderedField F} from finite Fubini double sums (\texttt{finSum}), directed graphs (\texttt{CircuitGraph}), cellular De~Rham incidence matrices, and local constitutive equations. By refusing to postulate conservation, we prove exact \emph{if-and-only-if} (\texttt{iff}) structural dichotomies exposing the precise algebraic obstructions behind eight realms of conservation breaking: (1) non-unit branch carrier gain $\alpha_e \neq 1$ breaking global 2-terminal KCL and dual-graph switching $G_V \neq G_I$ breaking Tellegen orthogonality (\texttt{M153}); (2) cellular cochain torsion $D_1 D_2^* \neq 0$ (and Proca longitudinal coupling) breaking local charge continuity while open boundary traces $D_2^{\mathrm{curl}} - (D_2^*)^\top = B_H^\top B_E$ break interior Poynting conservation (\texttt{M154}); (3) parametric elastance/inductance modulation $\Delta C, \Delta L \neq 0$ breaking isolated Noether energy and non-Hermitian sideband asymmetry $\kappa_{12}\neq \kappa_{21}$ breaking Manley--Rowe balance (\texttt{M155}); (4) non-reciprocity $Y_{12}\neq Y_{21}$ breaking ABCD symplectic unitarity ($\det\mathbf{T}=Y_{12}/Y_{21}\neq 1$), scattering passivity, and Newton-3 dimer momentum conservation (\texttt{M156}); (5) turns-ratio couplers $1:r$ breaking unweighted scalar charge/flux and frustrated loop gauge holonomy $r_{12}r_{23}r_{31}\neq 1$ destroying \emph{every} non-zero linear conservation law while driving uniform $(3/5)^k$ vacuum energy extinction (\texttt{M157}); (6) skew-symmetric Hall/Righi--Leduc gyration $\omega \neq 0$ breaking Onsager transverse symmetry and inducing negative-voltage oscillatory rebounds in zero-inductor grounded-$RC$ networks without dissipating a single microwatt of skew power (\texttt{M158}); (7) SPICE \texttt{method=trap} extracting unbounded spurious closed-cycle energy $W_{\mathrm{trap}}^{\circlearrowleft} = \frac{b}{2}q_A q_B(q_A-q_B)(q_A+q_B) < 0$ from conservative quartic capacitors $v=aq+bq^3$, cured identically across arbitrary cycles by the Itoh--Abe discrete gradient (\texttt{M159}); and (8) the universal four-obstruction synthesis and extended-universe ledger restoration (\texttt{M160}). Thirty-two new \texttt{ngspice-39} netlists (\texttt{Packs 43--50}, 30/32 non-behavioral COTS/Hybrid, completing \textbf{256/256 PASS}) confirm every theoretical prediction to machine/solver precision.
+    \vspace{3.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction: Why Postulating Conservation Hides Physical and Numerical Anomalies}
+\label{sec:intro}
+
+Across electrical engineering, electrodynamics, and scientific computing, conservation laws are routinely introduced as inviolable starting postulates. Standard curricula begin by decreeing that the algebraic sum of currents leaving any closed cutset vanishes ($\sum i = 0$), that quasi-power inner products of any KVL voltage vector with any KCL current vector vanish identically ($\langle v, i\rangle = 0$~\cite{tellegen1952}), that passive $RC$ networks with grounded capacitors obey a strict maximum/positivity principle ($v_k(t) \ge 0$ for non-negative initial data~\cite{guillemin1957}), that two-port transmission cascades preserve phase-space area ($\det\mathbf{T} = AD - BC = 1$), that capacitor charge sharing conserves unweighted total charge ($\sum_k q_k' = \sum_k q_k$), and that second-order A-stable time-symmetric integrators such as SPICE's default trapezoidal rule (\texttt{method=trap}) conserve energy in lossless reactive circuits~\cite{nagel1975}.
+
+Whenever a physical device or numerical solver violates one of these textbook assumptions, top-down axiomatics forces engineers into ad-hoc patches: hidden ``virtual'' current sources are bolted onto 2-terminal avalanche photodiodes (APDs) and common-base bipolar junction transistors (BJTs); switched-capacitor Marx and transformer couplers appear to create coulombs or webers out of nothing; lossless open microwave cavities decay without a single ohm of resistance; zero-inductor Hall-effect grounded capacitor plates swing negative and oscillate despite classical $RC$ spectral theory declaring every RC network overdamped; and long-horizon nonlinear varactor/ferroelectric tank simulations in SPICE either drift via asymmetric trapezoidal work extraction or lose $99.96\%$ of stored energy under \texttt{method=gear}.
+
+\subsection{The Bottom-Up Constructive Program (\texttt{v152} to \texttt{v160})}
+\label{subsec:program}
+
+The \texttt{axiomatic-circuit-theory} repository reverses the deductive arrow completely. In \texttt{PreludeCheck.lean} (\texttt{M01}--\texttt{M08}), we postulate \emph{only} a self-contained \texttt{OrderedField F} typeclass (equipping $F$ with $+,-,\times,/ , <, \le$ and the standard ordered-field axioms, with zero appeal to Dedekind/Cauchy real completeness $\mathbb{R}$, complex numbers $\mathbb{C}$, external matrix libraries, or Mathlib imports), finite indexed summation \texttt{finSum : Nat -> (Nat -> F) -> F} with constructive Fubini double-sum commutation (\texttt{finSum\_comm}), finite directed graph incidence \texttt{CircuitGraph V E} ($\mathrm{src}, \mathrm{dst} : \mathrm{Fin}\,E \to \mathrm{Fin}\,V$), and discrete cellular cochain complexes.
+
+In Waves~1--11 (\texttt{M01}--\texttt{M152} plus \texttt{S27}: 187,818 lines, 4,729 zero-axiom theorems, 224/224 \texttt{ngspice-39} benchmarks), classical conservation laws were never assumed as axioms:
+\begin{itemize}
+  \item \textbf{Global KCL \& Charge Conservation} emerged from edge-by-edge telescoping $(+1 \cdot i_e) + (-1 \cdot i_e) = 0$ under \texttt{finSum\_comm}.
+  \item \textbf{Tellegen's Quasi-Power Orthogonality} emerged from the discrete Green--Gauss adjoint identity $\langle d^0_G\phi, i\rangle_E = \langle \phi, \partial_G i\rangle_V$ evaluated on a \emph{single} shared graph $G$ with unit edge gain.
+  \item \textbf{Continuum Poynting \& Local Charge Continuity} emerged from exact cochain nilpotency $\mathrm{div}(\mathrm{curl}^*\!H) = 0$ and closed-domain curl adjointness $\langle H, \mathrm{curl}\,E\rangle = \langle \mathrm{curl}^*\!H, E\rangle$.
+  \item \textbf{First-Law Joule Passivity \& Noether Invariance} emerged from frozen-parameter quadratic forms and Lagrange sum-of-squares completions $(a-b)^2 \ge 0$.
+\end{itemize}
+
+Wave~12 (\texttt{M153}--\texttt{M160}, Table~\ref{tab:wave12_roster}) poses and constructively resolves the converse foundational question: \emph{Because every conservation law in \texttt{v152} emerged from specific algebraic cancellations, what happens when each microscopic structural hypothesis is relaxed---and are those hypotheses mathematically necessary (\texttt{iff}) as well as sufficient?}
+
+\begin{table*}[!t]
+\centering
+\caption{Wave~12 (\texttt{M153}--\texttt{M160}, SPICE Packs 43--50) Conservation-Breaking Architecture: Classical Law Broken, Microscopic Hinge, Verified Constructive \texttt{iff} Dichotomy, Zero-Axiom Theorem Counts, and \texttt{ngspice-39} Hardware Scrutiny (\texttt{COTS / HYB / BEH}).}
+\label{tab:wave12_roster}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}p{2.60cm}>{\raggedright\arraybackslash}p{3.00cm}Ycc@{}}
+\toprule
+\textbf{Mod.} & \textbf{Pack} & \textbf{Classical Law Broken} & \textbf{Microscopic Hinge} & \textbf{Constructive Necessary \& Sufficient (\texttt{iff}) Dichotomy} & \textbf{Thms (Pub/Tot)} & \textbf{SPICE} \\
+\midrule
+\texttt{M153} & P43 & Global 2-terminal KCL \& Tellegen $\langle v,i\rangle=0$ & Branch carrier gain $\alpha_e$ \& phase-switched $G_V \neq G_I$ & $\forall i,\,\sum_v \partial_\alpha i(v)=0 \iff \forall e,\,\alpha_e=1$; dual-graph $\langle d^0_{G_V}\phi, i\rangle = \langle \phi, (\partial_{G_V}-\partial_{G_I})i\rangle$ & 16 / 34 & 3/1/0 \\
+\texttt{M154} & P44 & Charge continuity $\dot{\rho}+\mathrm{div}\,J=0$ \& Poynting & Cochain torsion $D_1 D_2^*$ \& open boundary $B_H^\top B_E$ & $\dot{\rho}(v)+(D_1 J)(v)=0 \iff (D_1 D_2^* H)(v)=0$; $\Delta U + Q_{\mathrm{J}} = 0 \iff \Phi_{\mathrm{bnd}}(H,E)=0$ & 16 / 29 & 4/0/0 \\
+\texttt{M155} & P45 & Isolated Noether energy \& Manley--Rowe flux & Time-modulated $C(t),L(t)$ \& non-Hermitian $\kappa_{12}\neq\kappa_{21}$ & $\Delta U_C = \frac{q^2(C_0-C_1)}{2C_0 C_1}=0 \iff C_1=C_0$ ($q\neq 0$); $\frac{P_1}{\omega_1}+\frac{P_2}{\omega_2}=0 \iff \kappa_{12}=\kappa_{21}$ ($G_i=0$) & 15 / 39 & 0/4/0 \\
+\texttt{M156} & P46 & Symplectic $\det\mathbf{T}=1$, $|S|^2=1$ \& Newton-3 $P_{\mathrm{tot}}$ & Non-reciprocal $Y_{12}\neq Y_{21}$ \& asymmetric $k_{12}\neq k_{21}$ & $\det\mathbf{T}_{\mathrm{ABCD}} = \frac{Y_{12}}{Y_{21}} = 1 \iff Y_{12}=Y_{21}$; $\Delta(p_1+p_2) = \Delta t(k_{12}-k_{21})(x_2-x_1)=0 \iff k_{12}=k_{21}$ & 16 / 50 & 0/4/0 \\
+\texttt{M157} & P47 & Scalar charge/flux $\sum q_k$ \& \emph{all} linear laws $\sum w_k q_k$ & $1:r$ transformer/Marx couplers \& loop holonomy $\mathcal{H}_{\mathrm{loop}}$ & Pair $\Delta(q_a+q_b)=0 \iff r=1$; 3-ring $\exists w\neq 0$ conserved $\iff r_{12}r_{23}r_{31}=1$ (else $w\equiv 0$, $E\to 0$) & 15 / 41 & 0/4/0 \\
+\texttt{M158} & P48 & Onsager symmetry, $RC$ positivity \& real spectrum & Skew Hall/Righi--Leduc $\omega$ ($P_{\mathrm{skew}}\equiv 0$) & $v_2 - v_3 = \frac{2g_b\omega(V_H-V_C)}{D_{\mathrm{RL}}}=0 \iff \omega=0$; grounded Hall-$RC$ $v_2'<0 \iff \beta>0$; $\Delta < 0 \iff 4\omega^2 > (g_1-g_2)^2+4g_{12}^2$ & 16 / 40 & 0/4/0 \\
+\texttt{M159} & P49 & SPICE \texttt{method=trap} \& \texttt{gear} nonlinear energy & Quartic elastance $v=aq+bq^3$ midpoint mismatch & $\Delta U - W_{\mathrm{trap}} = -\frac{b}{4}(\Delta q)^3(q_1+q_0)=0 \iff b=0$; closed 3-cycle $W_{\mathrm{trap}}^{\circlearrowleft}<0$ vs Itoh--Abe $W_{\mathrm{DG}}^{\circlearrowleft}\equiv 0$ & 16 / 40 & 2/0/2 \\
+\texttt{M160} & P50 & Unified 8-realm conservation taxonomy & Adjoint defect, $\partial_t I$, $N$-holonomy, skew $(b,c)$ & Conservation holds $\iff$ corresponding algebraic obstruction vanishes; extended-universe ledger $=0$ & 16 / 39 & 0/4/0 \\
+\midrule
+\textbf{Total} & \textbf{8 Packs} & \textbf{All 8 Classical Conservation Pillars} & \textbf{14,751 New Lean 4.15.0 Lines} & \textbf{100\% Constructive (\texttt{0} Axioms; \texttt{v160} Repository Total: 5,041 Zero-Axiom Theorems)} & \textbf{126 / 312} & \textbf{32/32 PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Zero-Axiom Constructive Verification Architecture}
+\label{subsec:zero_axiom}
+
+Every theorem across \texttt{M153}--\texttt{M160} (126 public + 186 private = 312 new theorems, 14,751 body lines, bringing \texttt{v160} to \textbf{5,041 zero-axiom theorems} in 202,569 lines) is machine-checked in Stock Lean~4.15.0~\cite{lean4} under strict constructive rules: zero external \texttt{import}s beyond Lean's built-in \texttt{Init}, zero custom \texttt{axiom}s, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{propext} (no \texttt{simp}), and zero \texttt{Quot.sound} (no \texttt{funext}). Every proof proceeds exclusively through explicit equational rewrites (\texttt{rw}, \texttt{calc}) and constructive term assembly (\texttt{exact}, \texttt{apply}, \texttt{intro}, \texttt{constructor}, \texttt{cases}, \texttt{induction}), audited via \texttt{lean -DwarningAsError=true} and \texttt{\#print axioms} confirming \texttt{does not depend on any axioms} on all 126 public theorems.
+
+\section{Gain-Weighted Incidence, Global KCL Breaking, and Dual-Graph Tellegen Non-Orthogonality (\texttt{M153})}
+\label{sec:m153}
+
+In \texttt{PreludeCheck.lean}, standard node divergence on a directed graph $G = (\mathrm{src}, \mathrm{dst})$ sums $(+i_e)$ at $\mathrm{src}(e)$ and $(-i_e)$ at $\mathrm{dst}(e)$, so global KCL $\sum_{v\in V} \mathrm{div}_G(i)(v) = 0$ holds solely because each edge contributes $i_e - i_e = 0$ after double-sum exchange. Physically, that cancellation presupposes a 1-to-1 carrier bijection between $\mathrm{src}(e)$ and $\mathrm{dst}(e)$. In an impact-ionization avalanche photodiode (APD) or photomultiplier dynode chain, a primary carrier current $i_e$ leaving $\mathrm{src}(e)$ arrives at $\mathrm{dst}(e)$ multiplied by avalanche factor $M = \alpha_e > 1$ (extracting $(M-1)i_e$ from the bias supply/substrate reservoir); dually, in an Ebers--Moll common-base bipolar junction transistor (BJT) modeled as a 2-terminal emitter-to-collector branch, base recombination attenuates collector arrival to $\alpha_F i_e$ with $0 < \alpha_F < 1$.
+
+Module~\texttt{M153} (\texttt{Module\_153.lean}, 1,038 body / 2,409 monograph lines, 16 public + 18 private = 34 theorems, verified in 1.58\,s) defines the microscopic \emph{gain-weighted divergence} and its true formal adjoint \emph{gain-weighted coboundary}:
+\begin{align}
+  (\partial_{G,\alpha} i)(v) &:= \sum_{e=0}^{E-1} \Bigl(\mathbf{1}_{\mathrm{src}(e)=v}\,i_e - \mathbf{1}_{\mathrm{dst}(e)=v}\,\alpha_e i_e\Bigr), \label{eq:m153_div}\\
+  (d^0_{G,\alpha}\phi)(e) &:= \phi(\mathrm{src}(e)) - \alpha_e\,\phi(\mathrm{dst}(e)). \label{eq:m153_cob}
+\end{align}
+When $\alpha_e \equiv 1$ for all $e$, Theorem~\code{m153\ub unit\ub gain\ub recovers\ub classical\ub operators} certifies exact pointwise recovery $(\partial_{G,\mathbf{1}} i)(v) = \mathrm{div}_G(i)(v)$ and $(d^0_{G,\mathbf{1}}\phi)(e) = (d^0_G\phi)(e)$.
+
+\begin{theorem}[Global Gain-KCL Anomaly, Unit-Gain \texttt{iff} Dichotomy \& Closed-Loop Circulation Obstruction, \code{m153\ub global\ub gain\ub kcl\ub anomaly\ub identity}, \code{m153\ub single\ub branch\ub kcl\ub conservation\ub iff\ub unit\ub gain}, \code{m153\ub universal\ub global\ub kcl\ub iff\ub all\ub unit\ub gain}, \code{m153\ub avalanche\ub and\ub recombination\ub strict\ub sign\ub dichotomy}, \code{m153\ub uniform\ub nonunit\ub gain\ub forbids\ub positive\ub closed\ub circulation}]
+\label{thm:m153_kcl}
+Over any \texttt{OrderedField F} and any graph $G$ on $(V,E)$:
+\begin{enumerate}
+  \item \textbf{Exact Global KCL Anomaly:} Swapping $\sum_{v=0}^{V-1}$ and $\sum_{e=0}^{E-1}$ via \texttt{finSum\_comm} and collapsing Kronecker vertex indicators yields
+  \begin{equation}
+    \sum_{v=0}^{V-1} (\partial_{G,\alpha} i)(v) = \sum_{e=0}^{E-1} (1 - \alpha_e)\,i_e, \label{eq:m153_anomaly}
+  \end{equation}
+  so under local node continuity $\dot{q}_v + (\partial_{G,\alpha} i)(v) = 0$, total network charge drifts at rate $\sum_v \dot{q}_v = \sum_e (\alpha_e - 1)i_e$.
+  \item \textbf{Constructive Unit-Gain \texttt{iff} Equivalence:} Exciting a single branch $e_0$ with Kronecker test current $i_e = I_0 \delta_{e,e_0}$ ($I_0 \neq 0$) gives $\sum_v \partial_{G,\alpha}(I_0 \delta_{e_0})(v) = (1-\alpha_{e_0})I_0$, which vanishes iff $\alpha_{e_0} = 1$. Hence universal global KCL holds if and only if every branch has unit gain:
+  \begin{equation}
+  \begin{aligned}
+    &\Bigl(\forall i : \mathrm{Fin}\,E \to F,\; \sum_{v=0}^{V-1} (\partial_{G,\alpha} i)(v) = 0\Bigr) \\
+    &\qquad\iff \Bigl(\forall e : \mathrm{Fin}\,E,\; \alpha_e = 1\Bigr).
+  \end{aligned}
+  \end{equation}
+  \item \textbf{Sign Dichotomy \& No-Circulation Theorem:} For non-negative forward currents $i_e \ge 0$ with $i_{e_0} > 0$, avalanche multiplication ($\alpha_e \ge 1, \alpha_{e_0} > 1$) forces $\sum_v \partial_{G,\alpha} i(v) < 0$ (strict carrier creation), whereas base recombination ($\alpha_e \le 1, \alpha_{e_0} < 1$) forces $\sum_v \partial_{G,\alpha} i(v) > 0$ (strict carrier loss). Consequently, if $\alpha_e \equiv M \neq 1$ uniformly and $\partial_{G,\alpha} i(v) = 0$ at every node, summing~\eqref{eq:m153_anomaly} gives $(1-M)\sum_e i_e = 0 \implies \sum_e i_e = 0$, forbidding any non-zero non-negative closed circulation!
+\end{enumerate}
+\end{theorem}
+
+\subsection{Gain-Induced and Dual-Graph Tellegen Breaking}
+\label{subsec:m153_tellegen}
+
+Theorem~\code{m153\ub generalized\ub gain\ub green\ub gauss\ub adjoint} proves that the weighted operators~\eqref{eq:m153_div}--\eqref{eq:m153_cob} satisfy exact formal adjointness $\langle \phi, \partial_{G,\alpha} i\rangle_V = \langle d^0_{G,\alpha}\phi, i\rangle_E$. Yet physical voltmeters measure \emph{unweighted} electrostatic differences $v_e = (d^0_G \phi)(e) = \phi(\mathrm{src}(e)) - \phi(\mathrm{dst}(e))$. Pairing physical KVL voltages against gain-continuous currents---or pairing Phase-1 capacitor voltages on topology $G_V$ against Phase-2 KCL currents on a reconfigured switch topology $G_I \neq G_V$---breaks Tellegen orthogonality:
+
+\begin{theorem}[Gain \& Dual-Graph Tellegen Breaking + Cascaded Dynode/BJT Chains, \code{m153\ub broken\ub standard\ub tellegen\ub gain\ub anomaly}, \code{m153\ub gain\ub continuity\ub breaks\ub classical\ub tellegen\ub orthogonality}, \code{m153\ub dual\ub graph\ub tellegen\ub mismatch\ub identity}, \code{m153\ub unified\ub dual\ub gain\ub faraday\ub tellegen\ub decomposition}, \code{m153\ub switched\ub capacitor\ub dual\ub graph\ub tellegen\ub breaking}, \code{m153\ub two\ub node\ub h\ub bridge\ub commutator\ub tellegen\ub breaking}, \code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}, \code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}]
+\label{thm:m153_tellegen}
+Over any \texttt{OrderedField F}:
+\begin{enumerate}
+  \item \textbf{Single-Graph Gain Tellegen Defect:} Since $(d^0_G\phi)(e) - (d^0_{G,\alpha}\phi)(e) = (\alpha_e - 1)\phi(\mathrm{dst}(e))$, any gain-continuous current ($\partial_{G,\alpha} i \equiv 0$) satisfies
+  \begin{equation}
+    \langle d^0_G \phi, i\rangle_E = \sum_{e=0}^{E-1} (\alpha_e - 1)\,\phi(\mathrm{dst}(e))\,i_e.
+  \end{equation}
+  On a 2-node gain-compensated loop with $\alpha = (M, 1/M)$ and $i = (I_0, M I_0)$, $\partial_{G,\alpha} i \equiv 0$ at both nodes, yet $\langle d^0_G \phi, i\rangle = (M-1)(\phi_1 - \phi_0)I_0 > 0$ whenever $M>1, \phi_1>\phi_0, I_0>0$.
+  \item \textbf{Unified Dual-Graph Faraday--Tellegen Decomposition:} Across voltage graph $G_V$ (with Faraday voltages $v_e = (d^0_{G_V}\phi)(e) - \dot{\Phi}_e$) and current graph $(G_I, \alpha_I)$,
+  \begin{equation}
+  \begin{aligned}
+    \langle v, i\rangle_E + \langle \dot{\Phi}, i\rangle_E &= \bigl\langle \phi,\; \partial_{G_V} i - \partial_{G_I,\alpha_I} i \bigr\rangle_V \\
+    &\quad + \sum_{e=0}^{E-1} (\alpha_{I,e} - 1)\,\phi(\mathrm{dst}_{G_I}(e))\,i_e.
+  \end{aligned}
+  \end{equation}
+  Even at unit gain ($\alpha_I \equiv 1$) and exact all-node Phase-2 KCL ($\partial_{G_I} i \equiv 0$), $\langle d^0_{G_V}\phi, i\rangle_E = \langle \phi, \partial_{G_V} i\rangle_V \neq 0$: for the 3-node switched-capacitor pump (Fig.~\ref{fig:m153}a) with $\phi=(5,3,0)$ and $I_0=2$, $\langle v^{(1)}, i^{(2)}\rangle = [(\phi_0-\phi_2)+(\phi_1-\phi_2)]I_0 = +16 > 0$; for the 2-node H-bridge commutator ($\phi_0-\phi_1=5, I_0=2$), $\langle v^{(1)}, i^{(2)}\rangle = 2(\phi_0-\phi_1)I_0 = +20 > 0$.
+  \item \textbf{Cascaded $K$-Stage Multiplication vs.\ Attenuation:} Across a $K$-stage series chain with uniform stage gain $\alpha$, stage output obeys $I_K = \alpha^K I_{\mathrm{in}}$ with telescoping net creation/deficit $\sum_{k=0}^{K-1}(\alpha - 1)I_k = (\alpha^K - 1)I_{\mathrm{in}}$ (strictly exponential $M^K I_{\mathrm{in}} > I_{\mathrm{in}}$ for APD/PMT $M>1$, and geometric attenuation $0 < \alpha_F^K I_{\mathrm{in}} < I_{\mathrm{in}}$ for common-base BJT $0 < \alpha_F < 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  nd/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.54cm, inner sep=0pt, font=\scriptsize\bfseries},
+  box/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, inner sep=3.2pt, align=center},
+  arrV/.style={-{Stealth[length=2.0mm]}, thick, tealacc},
+  arrI/.style={-{Stealth[length=2.0mm]}, very thick, crimson}
+]
+  % Panel (a): Dual-Graph Switched-Cap Commutator
+  \node[font=\footnotesize\bfseries, color=primary] at (3.65, 2.38) {(a) Dual-Graph Switched-Capacitor Tellegen Commutator ($G_V \neq G_I$)};
+
+  % Phase 1 G_V
+  \node[font=\scriptsize\bfseries, color=tealacc] at (1.55, 1.85) {Phase 1 ($G_V$: $v^{(1)} = d^0_{G_V}\phi$)};
+  \node[nd] (p1_0) at (0.45, 1.15) {$0$};
+  \node[nd] (p1_1) at (2.65, 1.15) {$1$};
+  \node[nd] (p1_2) at (1.55, 0.05) {$2$};
+  \node[left=1pt of p1_0, color=primary] {$\phi_0{=}5\text{V}$};
+  \node[right=1pt of p1_1, color=primary] {$\phi_1{=}3\text{V}$};
+  \node[below=1pt of p1_2, color=primary] {$\phi_2{=}0\text{V}$};
+  \draw[arrV] (p1_0) -- node[below left, inner sep=1pt] {$e_0: 5\text{V}$} (p1_2);
+  \draw[arrV] (p1_1) -- node[below right, inner sep=1pt] {$e_1: 3\text{V}$} (p1_2);
+
+  % Phase 2 G_I
+  \node[font=\scriptsize\bfseries, color=crimson] at (5.75, 1.85) {Phase 2 ($G_I$: $\partial_{G_I} i^{(2)} \equiv 0$)};
+  \node[nd] (p2_0) at (4.65, 1.15) {$0$};
+  \node[nd] (p2_1) at (6.85, 1.15) {$1$};
+  \node[nd] (p2_2) at (5.75, 0.05) {$2$};
+  \draw[arrI] (p2_0) to[bend left=18] node[above, inner sep=1pt] {$e_0: I_0{=}2\text{A}$} (p2_1);
+  \draw[arrI] (p2_1) to[bend left=18] node[below, inner sep=1pt] {$e_1: I_0{=}2\text{A}$} (p2_0);
+  \node[below=1pt of p2_2, color=black!65] {$\mathrm{div}_{G_I}(2){=}0$};
+
+  \node[box, text width=7.1cm] at (3.65, -0.95) {
+    \textbf{\color{primary}Verified Anomaly (\texttt{B153\_03}):} Every node in Phase 2 obeys exact KCL ($\partial_{G_I} i^{(2)} = 0$), and every branch in Phase 1 obeys exact KVL ($v^{(1)} = d^0_{G_V}\phi$). Yet cross-phase pairing yields $\langle v^{(1)}, i^{(2)}\rangle = (5+3)\times 2 = \mathbf{+16.00\,\mathrm{W}} \neq 0$ (\texttt{ngspice-39}: $+15.9979\,\mathrm{W}$)!
+  };
+
+  % Panel (b): Cascaded APD vs BJT Gain Chain Plot
+  \begin{axis}[
+    at={(8.85cm,-1.35cm)},
+    width=8.1cm, height=3.85cm,
+    xlabel={\scriptsize Cascade Stage $K$ (\texttt{m153\_cascadeStageCurrent})},
+    ylabel={\scriptsize Stage Current $I_K$ (mA)},
+    xmin=0, xmax=3.2, ymin=0, ymax=59,
+    xtick={0,1,2,3},
+    ytick={0,10,20,30,40,54},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(b) Cascaded APD $M{=}3$ Creation vs.\ BJT $\alpha_F{=}0.99$ Deficit},
+    legend style={font=\scriptsize, at={(0.03,0.96)}, anchor=north west, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    \addplot[very thick, crimson, mark=*, mark size=1.9pt] coordinates {(0,2) (1,6) (2,18) (3,54)};
+    \addlegendentry{APD Dynode Chain $I_K = 3^K \cdot 2\,\mathrm{mA}$ (\texttt{B153\_02}: $54.00\,\mathrm{mA}$)}
+    \addplot[very thick, tealacc, dashed, mark=square*, mark size=1.7pt] coordinates {(0,10) (1,9.9) (2,9.801) (3,9.70299)};
+    \addlegendentry{$10\times$ Common-Base BJT $I_K = 0.99^K I_{\mathrm{in}}$ (\texttt{B153\_01})}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M153} conservation-breaking mechanisms: (a) dual-graph topology switching $G_V \to G_I$ breaks cross-phase Tellegen orthogonality despite zero KCL residual at every node; (b) non-unit carrier transport gain $\alpha_e = M = 3 > 1$ creates $\sum_{k=0}^2 (M-1)I_k = (3^3-1)\cdot 2 = +52\,\mathrm{mA}$ of net terminal current (\code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}), whereas common-base recombination $\alpha_F = 99/100 < 1$ produces a strictly positive KCL deficit $(1-\alpha_F)I_E > 0$ (\code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}).}
+\label{fig:m153}
+\end{figure*}
+
+\section{Cellular De Rham Torsion (\texorpdfstring{$\partial_1\partial_2^* \neq 0$}{d1 d2* != 0}), Proca Channels, and Open-Boundary Poynting Breaking (\texttt{M154})}
+\label{sec:m154}
+
+In \texttt{PreludeCheck.lean} (\texttt{RootExperimentalFieldSpace}), local charge continuity $\dot{\rho} + \mathrm{div}\,J = 0$ and continuum Poynting balance $\langle E, \dot{D}\rangle + \langle H, \dot{B}\rangle + \langle J, \Lambda \dot{J}\rangle + \langle J, \eta J\rangle = 0$ emerged from \texttt{ExperimentalFieldComplex}, which bundled two topological identities: cochain nilpotency $\mathrm{div}(\mathrm{curl}^*\!H) = 0$ and closed-domain curl adjointness $\langle H, \mathrm{curl}\,E\rangle = \langle \mathrm{curl}^*\!H, E\rangle$. Module~\texttt{M154} (\texttt{Module\_154.lean}, 1,623 body / 2,994 monograph lines, 16 public + 13 private = 29 theorems, verified in 4.30\,s) constructs an explicit cellular matrix complex \code{m154\ub CellularMatrixComplex F N0 N1 N2 Nb} equipped with discrete divergence $D_1 \in F^{N_0\times N_1}$, dual Amp\`ere curl $D_2^* \in F^{N_1\times N_2}$, primal Faraday curl $D_2^{\mathrm{curl}} \in F^{N_2\times N_1}$, and boundary aperture trace matrices $B_H \in F^{N_b\times N_2}$, $B_E \in F^{N_b\times N_1}$. When both obstructions vanish ($D_1 D_2^* = 0$ and $B_H^\top B_E = 0$), Theorem~\code{m154\ub closed\ub torsion\ub free\ub recovers\ub root\ub conservation} recovers \texttt{PreludeCheck}'s exact charge and energy conservation laws.
+
+\begin{theorem}[Emergent Torsion Matrix, Global Vertex Sum \& Proca Continuity Breaking, \code{m154\ub matrix\ub cochain\ub torsion\ub emergence}, \code{m154\ub torsion\ub charge\ub continuity\ub breaking\ub iff}, \code{m154\ub global\ub charge\ub nonconservation\ub from\ub vertex\ub torsion}, \code{m154\ub proca\ub axion\ub ampere\ub continuity\ub breaking}, \code{m154\ub proca\ub graph\ub divergence\ub unconditional\ub breaking}]
+\label{thm:m154_torsion}
+Let $(D_1 J)(v) := \sum_e D_{1,ve} J_e$ and $(D_2^* H)(e) := \sum_f D_{2,ef}^* H_f$.
+\begin{enumerate}
+  \item \textbf{Emergent Cellular Torsion Matrix:} Applying \texttt{finSum\_comm} proves $(D_1(D_2^* H))(v) = \sum_{f=0}^{N_2-1} T_{vf} H_f$, where $T_{vf} := \sum_{e=0}^{N_1-1} D_{1,ve} D_{2,ef}^*$ is the \emph{cellular torsion matrix} (non-zero on non-orientable M\"obius/projective cell identifications or defective Yee grids). Under Amp\`ere--Maxwell $D_2^* H = J + \dot{D}$ and Gauss $\dot{\rho} = D_1 \dot{D}$,
+  \begin{equation}
+  \begin{aligned}
+    \dot{\rho}(v) + (D_1 J)(v) &= (T H)(v), \\
+    \dot{\rho}(v) + (D_1 J)(v) = 0 &\iff (T H)(v) = 0,
+  \end{aligned}
+  \end{equation}
+  and summing over all $N_0$ vertices gives $\sum_v [\dot{\rho}(v) + (D_1 J)(v)] = \sum_f (\sum_v T_{vf}) H_f$.
+  \item \textbf{Proca--London Vector-Potential Channel:} Even on an orientable torsion-free complex ($\mathrm{div}(\mathrm{curl}^*\!H) \equiv 0$), adding a massive-photon Proca or superconducting London longitudinal current $\mathrm{curl}^*\!H = (J + \dot{D}) + \kappa_A A$ ($\kappa_A > 0$) forces
+  \begin{equation}
+    \dot{\rho}(v) + \mathrm{div}\,J(v) = -\kappa_A\,\mathrm{div}\,A(v),
+  \end{equation}
+  which breaks local free-charge continuity iff $\mathrm{div}\,A(v) \neq 0$ (while on a standard \texttt{CircuitGraph} where $\sum_v \mathrm{div}_G(A)(v) = 0$, global charge sum remains zero even as local node continuity fails!).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Open-Boundary Stokes Defect and Silver--M\"uller Wave Ports}
+\label{subsec:m154_poynting}
+
+Independently of cochain torsion, truncating a waveguide, antenna, or microwave cavity at open radiation ports breaks curl self-adjointness:
+
+\begin{theorem}[Open-Boundary Stokes--Poynting Breaking, Silver--M\"uller Wave Decomposition \& Torsion/Stokes Orthogonality, \code{m154\ub matrix\ub open\ub stokes\ub adjoint\ub emergence}, \code{m154\ub open\ub boundary\ub continuum\ub poynting\ub breaking\ub identity}, \code{m154\ub open\ub boundary\ub midpoint\ub discrete\ub poynting\ub breaking}, \code{m154\ub open\ub boundary\ub dielectric\ub conductivity\ub poynting\ub breaking}, \code{m154\ub silver\ub muller\ub wave\ub port\ub flux\ub decomposition}, \code{m154\ub radiative\ub leakage\ub strict\ub energy\ub decay\ub without\ub resistors}, \code{m154\ub coherent\ub aperture\ub super\ub accumulation\ub energy\ub growth}, \code{m154\ub multistep\ub open\ub trajectory\ub energy\ub nonconservation}, \code{m154\ub orthogonality\ub of\ub torsion\ub and\ub stokes\ub breaking}]
+\label{thm:m154_stokes}
+Whenever curl transpose mismatch factors through boundary traces $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_{b=0}^{N_b-1} B_{H,bf} B_{E,be}$, \texttt{finSum\_comm} yields $\langle H, D_2^{\mathrm{curl}} E\rangle_{N_2} = \langle D_2^* H, E\rangle_{N_1} - \Phi_{\mathrm{in}}(H,E)$ with inward Poynting flux $\Phi_{\mathrm{in}}(H,E) := -\sum_b (B_H H)_b (B_E E)_b$.
+\begin{enumerate}
+  \item \textbf{Continuum \& Implicit-Midpoint Poynting Breaking:} Under continuum Drude+Ohmic evolution ($\dot{B} = -D_2^{\mathrm{curl}} E$, $\Lambda\dot{J}+\eta J = E$, $D_2^* H = J+\dot{D}$), $\langle E,\dot{D}\rangle + \langle H,\dot{B}\rangle + \langle J,\Lambda\dot{J}\rangle + \langle J,\eta J\rangle = \Phi_{\mathrm{in}}(H,E)$ (and with dielectric loss $J = \sigma E$, $\langle E,\dot{D}\rangle + \langle H,\dot{B}\rangle + \sum_e \sigma_e E_e^2 = \Phi_{\mathrm{in}}(H,E)$). Under discrete implicit-midpoint stepping ($\dot{D} = \varepsilon(E_1-E_0)$, $\dot{B} = \mu(H_1-H_0)$, $\bar{E} = \frac{E_1+E_0}{2} = \eta J$), across $K$ steps:
+  \begin{equation}
+    U_{\mathrm{EM}}(s_K) - U_{\mathrm{EM}}(s_0) + \sum_{k=0}^{K-1}\sum_{e=0}^{N_1-1} \eta_e J_{k,e}^2 = \sum_{k=0}^{K-1} \Phi_{\mathrm{in}}(\bar{H}_k, \bar{E}_k),
+  \end{equation}
+  so lossless ($\eta \equiv 0$) energy conservation holds \textbf{if and only if} $\Phi_{\mathrm{in}}(\bar{H}_k, \bar{E}_k) = 0$.
+  \item \textbf{Silver--M\"uller Radiative Decay vs.\ Super-Accumulation:} Decomposing port traces into outgoing and incident wave amplitudes $(B_H \bar{H})_b = H_{\mathrm{out},b} + H_{\mathrm{inc},b}$ and $(B_E \bar{E})_b = Z_{\mathrm{rad},b}(H_{\mathrm{out},b} - H_{\mathrm{inc},b})$ ($Z_{\mathrm{rad},b} > 0$) yields
+  \begin{equation}
+    \Phi_{\mathrm{in}}(\bar{H}, \bar{E}) = \sum_{b=0}^{N_b-1} Z_{\mathrm{rad},b}\Bigl(H_{\mathrm{inc},b}^2 - H_{\mathrm{out},b}^2\Bigr).
+  \end{equation}
+  With \emph{zero internal resistors} ($\eta \equiv 0, J \equiv 0$), an unexcited port ($H_{\mathrm{inc}} \equiv 0, H_{\mathrm{out},b_0}\neq 0$) forces strict radiative decay $U_1 < U_0$, whereas coherent illumination ($H_{\mathrm{inc},b}^2 \ge H_{\mathrm{out},b}^2$ with strict inequality on $b_0$) forces strict energy super-accumulation $U_1 > U_0$!
+  \item \textbf{Orthogonal Failure Axes:} The explicit 2-cell matrix \code{m154\ub cavity2CellMatrix tau alpha\ub ap} exhibits all four combinations: $(\tau=0,\alpha_{\mathrm{ap}}=0)$ conserves both charge and energy; $(\tau\neq 0,\alpha_{\mathrm{ap}}=0)$ breaks charge continuity while conserving Poynting energy; $(\tau=0,\alpha_{\mathrm{ap}}\neq 0)$ conserves charge while breaking Poynting energy; and $(\tau\neq 0,\alpha_{\mathrm{ap}}\neq 0)$ breaks both simultaneously.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cell/.style={draw=primary, thick, fill=panelbg, rounded corners=3pt, minimum width=4.65cm, minimum height=1.88cm},
+  port/.style={draw=crimson, very thick, fill=crimson!10, minimum width=0.58cm, minimum height=1.58cm, align=center}
+]
+  \node[cell] (cav) at (0,0) {};
+  \node[port] (ap) at (2.62,0) {\rotatebox{90}{\textbf{\color{crimson}Aperture $Z_{\mathrm{rad}}$}}};
+  \node[circle, draw=violetacc, thick, fill=violetacc!12, inner sep=1.8pt] (tor) at (-1.40, 0.28) {$\tau$};
+  \node[below=1pt of tor, color=violetacc, font=\tiny\bfseries] {$D_1 D_2^*{=}\tau \neq 0$};
+
+  \node[align=left, font=\scriptsize] at (0.38, 0.30) {
+    \textbf{\color{primary}2-Cell Cavity} (\code{m154\_cavity2CellMatrix})\\
+    $\eta_e = 0,\; J_e = 0$ (\textbf{zero internal resistors!})
+  };
+  \draw[-{Stealth[length=2mm]}, very thick, crimson] (1.68, -0.46) -- node[below, font=\tiny\bfseries] {$Z_{\mathrm{rad}} H_{\mathrm{out}}^2$} (3.50, -0.46);
+  \draw[-{Stealth[length=2mm]}, very thick, tealacc] (3.50, 0.46) -- node[above, font=\tiny\bfseries] {$Z_{\mathrm{rad}} H_{\mathrm{inc}}^2$} (1.68, 0.46);
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Explicit 2-cell open cavity matrix model (\code{m154\ub orthogonality\ub of\ub torsion\ub and\ub stokes\ub breaking}): vertex dislocation torsion $\tau$ breaks local charge continuity independently of boundary aperture $\alpha_{\mathrm{ap}}$, while Silver--M\"uller wave ports drive resistor-free radiative energy decay (\texttt{B154\_03}: $8.00\,\mu\mathrm{J} \to 0.00\,\mathrm{nJ}$) or source-free $16.01\times$ coherent super-accumulation (\texttt{B154\_04}: $0.50 \to 8.00\,\mu\mathrm{J}$).}
+\label{fig:m154}
+\end{figure}
+
+\section{Parametric Noether Energy Breaking and Non-Hermitian Manley--Rowe Violation (\texttt{M155})}
+\label{sec:m155}
+
+Noether's energy conservation law in reactive LC networks relies on time-translation invariance of $C$ and $L$. When a reverse-biased varactor diode's elastance $S(t)=1/C(t)$, a MEMS electrostatic transducer plate gap, or a flux-compressed superconducting coil $L(t)$ is modulated externally in time, time-translation invariance is explicitly broken. Module~\texttt{M155} (\texttt{Module\_155.lean}, 1,566 body / 2,937 monograph lines, 15 public + 24 private = 39 theorems, verified in 2.88\,s) establishes both the discrete Noether energy work ledger and multi-frequency Manley--Rowe breaking without differential calculus.
+
+First, Theorem~\code{m155\ub constitutive\ub electrostatic\ub magnetic\ub energy\ub equivalence} establishes exact constitutive equivalence $U_C(q,C) := \frac{q^2}{2C} = \frac{1}{2}C v^2$ under $q = C v$ ($C\neq 0$) and $U_L(\psi,L) := \frac{\psi^2}{2L} = \frac{1}{2}L i^2$ under $\psi = L i$ ($L\neq 0$).
+
+\begin{theorem}[Parametric Noether Energy Anomaly, 4-Stroke $2f_0$ Exponential LC Pump \& Dual Modulated Ledger, \code{m155\ub isolated\ub capacitor\ub discrete\ub noether\ub energy\ub anomaly}, \code{m155\ub constant\ub charge\ub vs\ub constant\ub voltage\ub duality\ub asymmetry}, \code{m155\ub zero\ub charge\ub capacitance\ub reset\ub zero\ub energy\ub cost}, \code{m155\ub four\ub stroke\ub parametric\ub lc\ub pump\ub half\ub cycle\ub gain}, \code{m155\ub k\ub cycle\ub exponential\ub parametric\ub energy\ub growth}, \code{m155\ub parametric\ub elastance\ub pump\ub work\ub ledger}, \code{m155\ub isolated\ub inductor\ub flux\ub compression\ub energy\ub anomaly}, \code{m155\ub dual\ub modulated\ub lc\ub simultaneous\ub step\ub noether\ub ledger}]
+\label{thm:m155_noether}
+Over any \texttt{OrderedField F}:
+\begin{enumerate}
+  \item \textbf{Constant-Charge Elastance Pull vs.\ Clamped-Voltage Battery Recoil:} On an open-circuited capacitor ($q_1 - q_0 = \Delta t\cdot 0 \implies q_1 = q_0 = q \neq 0$) stepped from $C_0 > 0$ to $C_1 > 0$, voltage jumps to $v_1 = (C_0/C_1)v_0$ and stored energy changes by
+  \begin{equation}
+    U_C(q, C_1) - U_C(q, C_0) = \frac{q^2(C_0 - C_1)}{2 C_0 C_1} = \frac{1}{2}\Delta S\,q^2,
+  \end{equation}
+  vanishing \textbf{if and only if} $C_1 = C_0$, and strictly multiplying energy by $C_0/C_1 > 1$ whenever $C_1 < C_0$. Conversely, at clamped terminal voltage $v \neq 0$, pulling $C_0 \to C_1 < C_0$ \emph{lowers} stored energy by $\Delta U_V = -\frac{1}{2}(C_0-C_1)v^2 < 0$ because charge $q_0 - q_1 = (C_0-C_1)v > 0$ is pushed back into the voltage rail, returning $+v(q_0-q_1) = (C_0-C_1)v^2$ to the battery against mechanical pull work $+\frac{1}{2}(C_0-C_1)v^2$.
+  \item \textbf{4-Stroke $2f_0$ Degenerate Parametric LC Pump:} Starting at peak capacitor charge $(q_0\neq 0, \psi_0 = 0)$ on $(C_{\mathrm{high}}, L)$: Stroke~1 pulls $C_{\mathrm{high}} \to C_{\mathrm{low}} < C_{\mathrm{high}}$ ($\times C_{\mathrm{high}}/C_{\mathrm{low}}$ gain); Stroke~2 transfers energy losslessly a quarter-cycle to $(q=0, \psi=\psi_1)$; Stroke~3 resets $C_{\mathrm{low}} \to C_{\mathrm{high}}$ at $q=0$ for \textbf{exact zero energy cost} ($U_C(0,C_{\mathrm{high}})-U_C(0,C_{\mathrm{low}}) = 0$); and Stroke~4 returns losslessly to $\psi=0$. Iterating $K$ half-cycles yields exponential parametric gain and exact cumulative pump work balance:
+  \begin{equation}
+  \begin{aligned}
+    E_K &= \left(\frac{C_{\mathrm{high}}}{C_{\mathrm{low}}}\right)^{\!K} E_0, \\
+    W_{\mathrm{pump}}(K) &= \sum_{k=0}^{K-1}\frac{C_{\mathrm{high}}-C_{\mathrm{low}}}{C_{\mathrm{low}}} E_k = E_K - E_0.
+  \end{aligned}
+  \end{equation}
+  \item \textbf{Simultaneous Dual LC Modulation:} When both $(C_0,L_0) \to (C_1,L_1)$ jump simultaneously at $(q,\psi)$, total LC energy changes by the exact sum $\frac{q^2(C_0-C_1)}{2C_0 C_1} + \frac{\psi^2(L_0-L_1)}{2L_0 L_1}$ (generalizing shorted-coil magnetic flux compression $U_L(\psi,L_1) = (L_0/L_1)U_L(\psi,L_0)$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Non-Hermitian Manley--Rowe Breaking and Spacetime Jumps}
+\label{subsec:m155_mr}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  blk/.style={draw=primary, thick, fill=panelbg, rounded corners=2.5pt, inner sep=3pt, align=center},
+  iso/.style={draw=crimson, very thick, fill=crimson!8, rounded corners=2.5pt, inner sep=3pt, align=center}
+]
+  % Top: 4-stroke LC pump
+  \node[blk, minimum width=3.3cm] (P1) at (0, 1.05) {\textbf{\color{primary}4-Stroke $2f_0$ Varactor Pump}\\Pull $C_{\mathrm{high}}\!\to\!C_{\mathrm{low}}$ at $\psi{=}0$\\Reset $C_{\mathrm{low}}\!\to\!C_{\mathrm{high}}$ at $q{=}0$ ($0\,\mathrm{J}$!)};
+  \node[blk, minimum width=3.6cm, fill=mintbg, draw=tealacc] (P2) at (3.95, 1.05) {\textbf{\color{tealacc}Exponential Gain (\texttt{B155\_02})}\\$E_K = (C_{\mathrm{high}}/C_{\mathrm{low}})^K E_0$\\$2\,\mu\mathrm{J} \to 32\,\mu\mathrm{J}$ ($16\times$ in $K{=}4$)};
+  \draw[-{Stealth[length=1.9mm]}, very thick, tealacc] (P1.east) -- (P2.west);
+
+  % Bottom: Non-Hermitian parametric isolator
+  \node[blk, minimum width=1.65cm] (S1) at (-0.82, -0.35) {\textbf{Port 1 ($\omega_1$)}\\$a_1, G_1$};
+  \node[iso, minimum width=2.75cm] (MX) at (1.88, -0.35) {\textbf{\color{crimson}Quadrature $C(t){+}G(t)$}\\$\gamma_{\mathrm{diss}} = -\kappa_{\mathrm{react}}$\\$\kappa_{12}{=}0,\;\kappa_{21}{=}2\kappa_{\mathrm{react}}$};
+  \node[blk, minimum width=1.65cm] (S2) at (4.65, -0.35) {\textbf{Port 2 ($\omega_2$)}\\$a_2, G_2$};
+  \draw[-{Stealth[length=1.9mm]}, very thick, tealacc] (S1.east) -- node[above, font=\tiny\bfseries] {$2\kappa_{\mathrm{react}}$} (MX.west);
+  \draw[-{Stealth[length=1.9mm]}, very thick, tealacc] (MX.east) -- (S2.west);
+  \draw[-{Stealth[length=1.9mm]}, thick, dashed, crimson] (S2.north west) to[bend right=24] node[above, font=\tiny\bfseries, color=crimson] {$\kappa_{12}{=}0$ (0 back-action!)} (S1.north east);
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M155} parametric symmetry breaking: (top) 4-stroke $2f_0$ varactor LC pump achieving $16\times$ energy gain over 4 half-cycles; (bottom) combined reactive-conductance modulation ($\gamma_{\mathrm{diss}} = -\kappa_{\mathrm{react}}$) breaks Manley--Rowe balance and eliminates reverse idler-to-signal back-action ($P_1(V_2{=}3\text{V}) = P_1(100\text{V}) = 8.00\,\mathrm{mW}$ in \texttt{B155\_04}).}
+\label{fig:m155}
+\end{figure}
+
+\begin{theorem}[1D/2D Non-Hermitian Manley--Rowe Breaking, Unidirectional Parametric Isolator \& Spacetime Jump Wave Action, \code{m155\ub hermitian\ub lossless\ub parametric\ub mixer\ub manley\ub rowe\ub conservation}, \code{m155\ub non\ub hermitian\ub parametric\ub mixer\ub manley\ub rowe\ub breaking}, \code{m155\ub combined\ub reactive\ub conductance\ub modulation\ub unidirectional\ub isolator}, \code{m155\ub quadrature\ub 2d\ub non\ub hermitian\ub manley\ub rowe\ub anomaly}, \code{m155\ub spacetime\ub transmission\ub line\ub temporal\ub jump\ub energy\ub and\ub action}]
+\label{thm:m155_mr}
+Let a two-frequency parametric mixer have frequencies $\omega_1, \omega_2 > 0$, port conductances $G_1, G_2$, and sideband couplings $(\kappa_{12}, \kappa_{21})$ with port powers $P_1 = \omega_1(G_1 a_1^2 + \kappa_{12} a_1 a_2)$ and $P_2 = \omega_2(G_2 a_2^2 - \kappa_{21} a_1 a_2)$.
+\begin{enumerate}
+  \item \textbf{Manley--Rowe \texttt{iff} Dichotomy \& 2D Quadrature Generalization:}
+  \begin{equation}
+    \frac{P_1}{\omega_1} + \frac{P_2}{\omega_2} = \bigl(G_1 a_1^2 + G_2 a_2^2\bigr) + (\kappa_{12} - \kappa_{21})\,a_1 a_2,
+  \end{equation}
+  so for lossless ports ($G_1=G_2=0$) and $a_1,a_2\neq 0$, Manley--Rowe conservation~\cite{manley1956} holds \textbf{if and only if} $\kappa_{12} = \kappa_{21}$. In full 2D $(I,Q)$ quadrature $(a_{iX}, a_{iY})$,
+  \begin{equation}
+  \begin{aligned}
+    \frac{P_1^{(2\mathrm{D})}}{\omega_1} + \frac{P_2^{(2\mathrm{D})}}{\omega_2} &= \sum_{i=1}^2 G_i(a_{iX}^2 + a_{iY}^2) \\
+    &\quad + (k_{12X}-k_{21X})(a_{1X}a_{2X}+a_{1Y}a_{2Y}) \\
+    &\quad - (k_{12Y}+k_{21Y})(a_{1X}a_{2Y}-a_{1Y}a_{2X}),
+  \end{aligned}
+  \end{equation}
+  vanishing at $G_i=0$ iff $k_{21X}=k_{12X}$ and $k_{21Y}=-k_{12Y}$ (complex conjugate symmetry $k_{21} = \overline{k_{12}}$!).
+  \item \textbf{Zero-Back-Action Unidirectional Parametric Isolator:} Modulating reactive elastance $\kappa_{\mathrm{react}} \neq 0$ alongside lossy conductance $\gamma_{\mathrm{diss}} = -\kappa_{\mathrm{react}}$ (Fig.~\ref{fig:m155}) yields $\kappa_{12} = \kappa_{\mathrm{react}}+\gamma_{\mathrm{diss}} = 0$ and $\kappa_{21} = \kappa_{\mathrm{react}}-\gamma_{\mathrm{diss}} = 2\kappa_{\mathrm{react}} \neq 0$: port~1 suffers \textbf{zero reverse back-action} ($P_1 = \omega_1 G_1 a_1^2$ for \emph{all} $a_2$) while Manley--Rowe breaks by $-2\kappa_{\mathrm{react}}a_1 a_2$.
+  \item \textbf{Spacetime Transmission-Line Temporal Jump:} Under an abrupt medium jump scaling frequency to $\omega_1 = \alpha\omega_0$ ($\alpha > 0$) at continuous $(q,\psi)$ from an equipartitioned traveling wave ($U_{C0}=U_{L0}=E_0/2$), an impedance-matched jump $(C_0/\alpha, L_0/\alpha)$ scales energy $E_{\mathrm{matched}} = \alpha E_0$ while conserving wave action $E_{\mathrm{matched}}/\omega_1 = E_0/\omega_0$, whereas an unmatched dielectric jump $(C_0/\alpha^2, L_0)$ yields $E_{\mathrm{unmatched}} = \frac{\alpha^2+1}{2}E_0$ and breaks wave action by the counter-propagating time-reflection wave excess:
+  \begin{equation}
+    \frac{E_{\mathrm{unmatched}}}{\omega_1} - \frac{E_0}{\omega_0} = \frac{(\alpha - 1)^2}{2\alpha}\frac{E_0}{\omega_0} > 0 \quad (\forall \alpha \neq 1).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\section{Symplectic Determinant Breaking (\texorpdfstring{$\det\mathbf{T}\neq 1$}{det T != 1}), Scattering Unitarity Violation, and Self-Propelling Non-Reciprocal Dimers (\texttt{M156})}
+\label{sec:m156}
+
+Classical network synthesis and Hamiltonian optics rely on $\det\mathbf{T}_{\mathrm{ABCD}} = 1$ (Liouville phase-space area preservation), scattering unitarity $\mathbf{S}^\top\mathbf{S} = \mathbf{I}$, and Newton's action-reaction symmetry $F_{12}+F_{21}=0$. Module~\texttt{M156} (\texttt{Module\_156.lean}, 1,794 body / 3,165 monograph lines, 16 public + 34 private = 50 theorems, verified in 4.66\,s) derives the ABCD matrix, scattering matrix, and coupled dimer momentum dynamics strictly bottom-up from two-port KCL $I_1 = Y_{11}V_1 + Y_{12}V_2$ and $I_2 = Y_{21}V_1 + Y_{22}V_2$ ($Y_{21}\neq 0$).
+
+\begin{theorem}[Admittance-to-ABCD Symplectic Scaling, Reciprocity \texttt{iff} Dichotomy, Cascade Divergence \& Gyrator Parity, \code{m156\ub admittance\ub to\ub abcd\ub kcl\ub and\ub det\ub identity}, \code{m156\ub abcd\ub symplectic\ub form\ub scaling}, \code{m156\ub symplectic\ub liouville\ub reciprocity\ub iff}, \code{m156\ub tellegen\ub gyrator\ub antisymplectic\ub lossless}, \code{m156\ub hybrid\ub bridge\ub abcd\ub det\ub formula}, \code{m156\ub hybrid\ub bridge\ub four\ub phase\ub space\ub regimes}, \code{m156\ub abcd\ub cascade\ub composition\ub and\ub mul\ub det}, \code{m156\ub k\ub stage\ub cascade\ub exponential\ub det\ub divergence}, \code{m156\ub gyrator\ub cascade\ub parity\ub restoration}]
+\label{thm:m156_abcd}
+Inverting two-port KCL for $(V_1, I_1) = \mathbf{T}(V_2, -I_2)^\top$ gives $A = -Y_{22}/Y_{21}$, $B = -1/Y_{21}$, $C = -(Y_{11}Y_{22}-Y_{12}Y_{21})/Y_{21}$, $D = -Y_{11}/Y_{21}$. Defining the symplectic 2-form $\omega((V_a,I_a),(V_b,I_b)) := V_a I_b - I_a V_b$:
+\begin{equation}
+  \det\mathbf{T} = AD - BC = \frac{Y_{12}}{Y_{21}}, \quad \omega(\mathbf{T}u, \mathbf{T}w) = (\det\mathbf{T})\,\omega(u,\tilde{w}),
+\end{equation}
+where $\det\mathbf{T} = 1 \iff Y_{12} = Y_{21}$! Under $K$-stage cascading, $\det(\mathbf{T}_1\mathbf{T}_2) = (\det\mathbf{T}_1)(\det\mathbf{T}_2)$ and $\det(\mathbf{T}^K) = (\det\mathbf{T})^K$:
+\begin{enumerate}
+  \item \textbf{Anti-Symplectic Lossless Tellegen Gyrator:} For $Y = \bigl(\begin{smallmatrix}0 & g\\ -g & 0\end{smallmatrix}\bigr)$ ($g\neq 0$), total absorbed power vanishes ($V_1 I_1 + V_2 I_2 \equiv 0$), yet $\det\mathbf{T}_{\mathrm{gyr}} = -1 \neq 1$ (phase-space orientation reversal!), with $\mathbb{Z}_2$ cascade parity restoration $\det(\mathbf{T}_{\mathrm{gyr}}^{2k}) = +1$ vs.\ $\det(\mathbf{T}_{\mathrm{gyr}}^{2k+1}) = -1$.
+  \item \textbf{Four Phase-Space Regimes of the Hybrid Bridge:} Parallel combination of a passive bridge resistor $G > 0$ and active transconductance $g_m$ ($Y_{12} = -G + g_m$, $Y_{21} = -G - g_m$, $G+g_m > 0$) yields $\det\mathbf{T} = \frac{G - g_m}{G + g_m}$, spanning orientation reversal ($\det < 0$ for $g_m > G$), singular isolator collapse ($\det = 0$ at $g_m = G$), Liouville contraction ($0 < \det < 1$ for $0 < g_m < G$), and Liouville expansion ($\det > 1$ for $-G < g_m < 0$, growing exponentially as $\lambda^K$ across $K$ stages).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  nd/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.52cm, inner sep=0pt, font=\scriptsize\bfseries},
+  blk/.style={draw=primary, thick, fill=panelbg, rounded corners=2.5pt, inner sep=2.8pt, align=center}
+]
+  % Top: Hybrid transconductance bridge
+  \node[nd] (v1) at (0, 1.15) {$V_1$};
+  \node[nd] (v2) at (4.6, 1.15) {$V_2$};
+  \node[blk, minimum width=2.1cm] (R) at (2.3, 1.55) {Bridge Conductance $G$};
+  \node[blk, draw=crimson, fill=crimson!8, minimum width=2.1cm] (GM) at (2.3, 0.68) {Active VCCS $g_m V_1$};
+  \draw[thick, primary] (v1) |- (R.west);
+  \draw[thick, primary] (R.east) -| (v2);
+  \draw[-{Stealth[length=1.8mm]}, thick, crimson] (v1) |- (GM.west);
+  \draw[-{Stealth[length=1.8mm]}, thick, crimson] (GM.east) -| (v2);
+  \node[font=\tiny\bfseries, color=primary] at (2.3, 0.14) {$\det\mathbf{T} = \dfrac{G - g_m}{G + g_m} \in (-\infty, 0) \cup \{0\} \cup (0,1) \cup (1,\infty)$ (\texttt{B156\_02})};
+
+  % Bottom: Anti-reciprocal self-propelling dimer
+  \node[circle, draw=tealacc, very thick, fill=mintbg, minimum size=0.68cm] (m1) at (0.65, -0.68) {$M_1$};
+  \node[circle, draw=crimson, very thick, fill=crimson!10, minimum size=0.68cm] (m2) at (3.95, -0.68) {$M_2$};
+  \draw[-{Stealth[length=2mm]}, very thick, tealacc] (m1) to[bend left=18] node[above, font=\tiny\bfseries] {$k_{12}{=}{+}k$ (chases $M_2$)} (m2);
+  \draw[-{Stealth[length=2mm]}, very thick, crimson] (m2) to[bend left=18] node[below, font=\tiny\bfseries] {$k_{21}{=}{-}k$ (flees $M_1$!)} (m1);
+  \draw[-{Stealth[length=2.2mm]}, ultra thick, primary] (4.45, -0.68) -- node[above, font=\tiny\bfseries] {$v_{\mathrm{cm}}(K)\propto K$} (5.45, -0.68);
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M156} non-reciprocal conservation breaking: (top) hybrid conductance-transconductance bridge realizing all four ABCD phase-space determinant regimes; (bottom) anti-reciprocal op-amp electromechanical dimer ($k_{12}=+k, k_{21}=-k$) locking separation $x_2-x_1 \equiv \Delta x_0$ while self-accelerating linearly from rest (\texttt{B156\_04}: $P_{\mathrm{tot}}(3\,\mathrm{ms}) = +12.00$, $v_{\mathrm{cm}} = +6.00$).}
+\label{fig:m156}
+\end{figure}
+
+\begin{theorem}[Scattering Unitarity Breaking \& Self-Propelling Non-Reciprocal Dimer Soliton, \code{m156\ub port\ub wave\ub power\ub and\ub passive\ub unitarity\ub law}, \code{m156\ub kcl\ub to\ub scattering\ub matrix\ub and\ub reciprocity\ub iff}, \code{m156\ub unilateral\ub transconductance\ub unitarity\ub and\ub reciprocity\ub breaking}, \code{m156\ub dimer\ub momentum\ub step\ub anomaly\ub and\ub newton3\ub iff}, \code{m156\ub dimer\ub multistep\ub momentum\ub generation}, \code{m156\ub antireciprocal\ub dimer\ub exact\ub self\ub propelling\ub soliton}]
+\label{thm:m156_dimer}
+(i) Defining wave ports $V_k = a_k + b_k$ and $I_k = G_0(a_k - b_k)$ ($G_0 > 0$), two-port power obeys $V_1 I_1 + V_2 I_2 = G_0[(a_1^2+a_2^2)-(b_1^2+b_2^2)]$, and solving KCL yields $\mathbf{S}$ with $S_{12} = S_{21} \iff Y_{12} = Y_{21}$. For a matched unilateral amplifier ($Y_{11}=Y_{22}=G_0, Y_{12}=0, Y_{21}=-g_m$), $S_{11}=S_{12}=S_{22}=0$ and $S_{21} = g_m/(2G_0)$: when $g_m > 2G_0$, column~1 violates passive unitarity ($S_{11}^2+S_{21}^2 = [g_m/(2G_0)]^2 > 1$, active power emission $V_1 I_1 + V_2 I_2 < 0$) while column~2 totally absorbs ($S_{22}^2+S_{12}^2 = 0 < 1$).\\
+(ii) Two coupled op-amp/electromechanical masses evolving by $p_1' - p_1 = \Delta t\,k_{12}(x_2 - x_1)$ and $p_2' - p_2 = \Delta t\,k_{21}(x_1 - x_2)$ satisfy
+\begin{equation}
+  (p_1' + p_2') - (p_1 + p_2) = \Delta t\,(k_{12} - k_{21})(x_2 - x_1),
+\end{equation}
+conserving canonical momentum for $x_2\neq x_1$ \textbf{if and only if} $k_{12} = k_{21}$, and accumulating $P_{\mathrm{tot}}(K) - P_{\mathrm{tot}}(0) = \Delta t(k_{12}-k_{21})\sum_{n=0}^{K-1}(x_2(n)-x_1(n))$ over $K$ steps. In the anti-reciprocal pursuit-evasion regime ($k_{12} = +k > 0, k_{21} = -k$, mass $M > 0$) starting from rest ($p_1(0)=p_2(0)=0$) at $\Delta x_0 = x_2(0)-x_1(0) > 0$, both nodes receive identical force $+\Delta t\,k\,\Delta x_0$, locking spacing $x_2(K)-x_1(K) \equiv \Delta x_0$ forever while propelling the center of mass linearly without external forces:
+\begin{equation}
+  p_1(K) + p_2(K) = 2 K\,\Delta t\,k\,\Delta x_0 > 0, \qquad v_{\mathrm{cm}}(K) = \frac{K\,\Delta t\,k\,\Delta x_0}{M}.
+\end{equation}
+\end{theorem}
+
+\section{Frustrated Non-Unit Gauge Holonomy (\texorpdfstring{$r_{12}r_{23}r_{31}\neq 1$}{r12 r23 r31 != 1}) and Total Destruction of All Linear Conservation Laws (\texttt{M157})}
+\label{sec:m157}
+
+In $1:1$ charge sharing (\texttt{M06}, \texttt{M136}) and $1:1$ SMES flux sharing (\texttt{M137}), unweighted scalar totals $\sum q_k$ and $\sum \Phi_k$ are invariant, and even on polarity-inverting H-bridges (\texttt{M138}, $r = -1$), every tree and balanced cycle preserves a signed charge invariant. Module~\texttt{M157} (\texttt{Module\_157.lean}, 2,932 body / 4,303 monograph lines, 15 public + 26 private = 41 theorems, verified in 12.20\,s) uncovers the $\mathrm{GL}(1,F)$ lattice gauge theory of capacitors $(C_a, C_b)$ or dual SMES inductors $(L_a, L_b)$ coupled through $1 : r$ turns-ratio transformers or series-parallel Marx stacks ($r > 0$).
+
+Starting from raw $N_1 : N_2$ ampere-turn impulse balance $N_1(q_a' - q_a) + N_2(q_b' - q_b) = 0$ ($r = N_2/N_1$), Faraday voltage scaling $N_1 v_{\mathrm{sec}}' = N_2 v_a'$, and series switch resistor Ohm's law $v_b' = v_{\mathrm{sec}}' - R_{\mathrm{sw}} i_{\mathrm{sw}}'$ at transient completion ($i_{\mathrm{sw}}' = 0$), Theorem~\code{m157\ub raw\ub ratio\ub coupler\ub transient\ub and\ub equilibrium\ub emergence} derives the unique emergent post-switch equilibrium:
+\begin{equation}
+  v_a' = \frac{C_a v_a + r C_b v_b}{C_a + r^2 C_b}, \qquad v_b' = r v_a', \qquad q_a' + r q_b' = q_a + r q_b. \label{eq:m157_pair}
+\end{equation}
+
+\begin{theorem}[Scalar Charge/Flux Breaking, Passive Charge Multiplication \& Open-Tree Gauge Protection, \code{m157\ub discrete\ub midpoint\ub ratio\ub step\ub joule\ub and\ub charge\ub defect}, \code{m157\ub scalar\ub charge\ub conservation\ub breaking\ub exact\ub formula\ub and\ub iff}, \code{m157\ub passive\ub ratio\ub joule\ub energy\ub drop\ub and\ub charge\ub multiplication}, \code{m157\ub dual\ub tapped\ub autotransformer\ub smes\ub flux\ub breaking\ub and\ub energy\ub drop}, \code{m157\ub open\ub tree\ub gauge\ub weighted\ub charge\ub conservation\ub all\ub schedules}, \code{m157\ub open\ub tree\ub positive\ub energy\ub floor\ub and\ub nontrivial\ub equilibrium}]
+\label{thm:m157_pair_tree}
+For any $C_a, C_b > 0$ and ratio $r \in F$:
+\begin{enumerate}
+  \item \textbf{Finite-Step Midpoint \& Settled Scalar Charge/Flux Breaking:} Across any implicit-midpoint transient step $\Delta t \ge 0$ through $R_{\mathrm{sw}} \ge 0$, electrostatic energy drops by exact Joule heat $E_0 - E_1 = \Delta t\,R_{\mathrm{sw}} i_{\mathrm{sw}}^2 \ge 0$ while unweighted charge drifts by $(q_{a1}+q_{b1})-(q_{a0}+q_{b0}) = (1-r)\Delta t\,i_{\mathrm{sw}}$. At transient completion,
+  \begin{equation}
+    (q_a' + q_b') - (q_a + q_b) = \frac{(1 - r)\,C_a C_b\,(r v_a - v_b)}{C_a + r^2 C_b},
+  \end{equation}
+  vanishing for non-equilibrium states ($v_b \neq r v_a$) \textbf{if and only if} $r = 1$ (and dually for tapped-autotransformer SMES inductors $\Delta(\Phi_a+\Phi_b) = \frac{(1-r)L_a L_b(r i_a - i_b)}{L_a + r^2 L_b}$).
+  \item \textbf{Passive Charge Multiplication with Strict Energy Drop:} By the $r$-generalized Lagrange identity $(C_a + r^2 C_b)(C_a v_a^2 + C_b v_b^2) = (C_a v_a + r C_b v_b)^2 + C_a C_b(r v_a - v_b)^2$, twice stored energy drops by the $R_{\mathrm{sw}}$-invariant heat $2E - 2E' = \frac{C_a C_b(r v_a - v_b)^2}{C_a + r^2 C_b} \ge 0$. Whenever $r > 1$ and $r v_a < v_b$ (e.g., $C_a=C_b=1, r=2, (v_a,v_b)=(0,5)\,\mathrm{V} \to (2,4)\,\mathrm{V}$), \textbf{unweighted scalar charge strictly multiplies} ($Q_{\mathrm{raw}}: 5 \to 6\,\mathrm{mC}$, $+20\%$) while stored energy strictly drops ($2E: 25 \to 20\,\mathrm{mJ}$)!
+  \item \textbf{Open-Tree Gauge Protection \& Positive Energy Floor:} On the cycle-free 3-node chain $(1)\xrightarrow{1:r_{12}}(2)\xrightarrow{1:r_{23}}(3)$ ($C_1,C_2,C_3>0, r_{12},r_{23}>0$), the gauge-covariant functional $I_{\mathrm{tree}}(s) := q_1 + r_{12}q_2 + (r_{12}r_{23})q_3$ is invariant across \emph{all} arbitrary finite schedules of $S_{12}(r_{12})$ and $S_{23}(r_{23})$, enforcing the positive Cauchy--Schwarz energy floor $2E(s_K) \ge I_{\mathrm{tree}}(s_0)^2 / [C_1 + r_{12}^2 C_2 + (r_{12}r_{23})^2 C_3] > 0$ whenever $I_{\mathrm{tree}}(s_0)\neq 0$ and supporting the non-trivial ray equilibrium $(v^*, r_{12}v^*, r_{12}r_{23}v^*)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Crown Jewel: Frustrated Loop Holonomy Destroys Every Linear Conservation Law}
+\label{subsec:m157_holonomy}
+
+Closing the chain into a 3-node ring via $(3)\xrightarrow{1:r_{31}}(1)$ creates a $\mathrm{GL}(1,F)$ lattice gauge loop whose Wilson-loop holonomy $\mathcal{H}_{\mathrm{loop}} := r_{12} r_{23} r_{31}$ is invariant under arbitrary vertex gauge transformations $r_{ij}' = (a_j/a_i)r_{ij}$, and admits flat edge potentials $r_{ij} = a_j/a_i$ iff $\mathcal{H}_{\mathrm{loop}} = 1$ (\code{m157\ub wilson\ub loop\ub gauge\ub invariance\ub and\ub cohomological\ub flatness\ub iff}):
+
+\begin{theorem}[Frustrated Gauge Holonomy Destroys All Linear Charge/Flux Laws \& Drives Uniform $(3/5)^k$ Extinction, \code{m157\ub edge\ub linear\ub law\ub invariance\ub characterization}, \code{m157\ub frustrated\ub holonomy\ub forces\ub trivial\ub zero\ub weights}, \code{m157\ub frustrated\ub holonomy\ub destroys\ub all\ub linear\ub conservation\ub laws\ub iff}, \code{m157\ub frustrated\ub holonomy\ub unique\ub vacuum\ub equilibrium\ub and\ub cycle\ub strict\ub dissipation}, \code{m157\ub symmetric\ub doubling\ub holonomy\ub uniform\ub geometric\ub energy\ub extinction}, \code{m157\ub dual\ub smes\ub frustrated\ub holonomy\ub destroys\ub all\ub linear\ub flux\ub laws\ub iff}]
+\label{thm:m157_holonomy}
+Let $C_1, C_2, C_3 > 0$ and $r_{12}, r_{23}, r_{31} > 0$, and let $L_w(q) = w_1 q_1 + w_2 q_2 + w_3 q_3$ (or dual SMES flux law $\sum_{k=1}^3 w_k \Phi_k$).
+\begin{enumerate}
+  \item \textbf{Exact \texttt{iff} Destruction of All Linear Laws:} Across $S_{12}(r_{12})$, $\Delta q_1 = -r_{12}\Delta q_2$ forces $L_w(S_{12}s) - L_w(s) = (w_2 - r_{12}w_1)\Delta q_2 = 0$ for all $s \iff w_2 = r_{12}w_1$. Similarly $S_{23}$ forces $w_3 = r_{23}w_2$, and $S_{31}$ forces $w_1 = r_{31}w_3 = (r_{12}r_{23}r_{31})w_1$, hence $(r_{12}r_{23}r_{31} - 1)w_1 = 0$. Therefore:
+  \begin{equation}
+  \begin{aligned}
+    &\Bigl(\exists w \neq \mathbf{0},\;\forall s,\; L_w(S_{12}s)=L_w(S_{23}s)=L_w(S_{31}s)=L_w(s)\Bigr) \\
+    &\qquad\iff r_{12}\, r_{23}\, r_{31} = 1.
+  \end{aligned}
+  \end{equation}
+  Whenever $r_{12}r_{23}r_{31} \neq 1$, $w_1 = w_2 = w_3 = 0$: \textbf{no non-zero linear charge or flux conservation law exists!}
+  \item \textbf{Unique Vacuum Fixed Point \& Uniform $(3/5)^k$ SOS Extinction:} When $r_{12}r_{23}r_{31}\neq 1$, the unique joint equilibrium (and unique fixed point of the round-robin cycle $\mathcal{C} = S_{31}\circ S_{23}\circ S_{12}$) is $(0,0,0)$, and $2E(\mathcal{C}s) < 2E(s)$ for every $s \neq (0,0,0)$. On the symmetric doubling ring ($C_1=C_2=C_3=C>0$, $r_{12}=r_{23}=r_{31}=2$, $\mathcal{H}_{\mathrm{loop}}=8\neq 1$), substituting $u = v_1+2v_2$, $w = 2v_1-v_2$, $z = 5v_3$ yields the exact 4-square integer Sum-of-Squares identity:
+  \begin{equation}
+  \begin{aligned}
+    625\Bigl(3\cdot 2E(s) &- 5\cdot 2E(\mathcal{C}s)\Bigr) \\
+    &= C\Bigl(375 w^2 + 38(2u - z)^2 + 7 u^2 + z^2\Bigr) \ge 0,
+  \end{aligned}
+  \end{equation}
+  certifying uniform geometric collapse $5^k \cdot 2E(\mathcal{C}^k s) \le 3^k \cdot 2E(s)$ ($\forall k \in \mathbb{N}$) to total vacuum without a single ground bleed resistor!
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cnode/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries},
+  coupler/.style={-{Stealth[length=2.1mm]}, very thick, tealacc},
+  frust/.style={-{Stealth[length=2.1mm]}, very thick, crimson}
+]
+  % Left: Open Tree vs Closed Frustrated 1:2 Ring
+  \node[font=\footnotesize\bfseries, color=primary] at (3.55, 2.38) {(a) Open $1:2$ Gauge Tree vs.\ Frustrated $\mathcal{H}_{\mathrm{loop}}{=}8$ Holonomy Ring};
+
+  % Open tree
+  \node[font=\scriptsize\bfseries, color=tealacc] at (3.55, 1.84) {Open Tree: $I_{\mathrm{tree}} = q_1 + 2q_2 + 4q_3 \equiv 5\,\mathrm{mC}$ Conserved ($2E \ge 25/21$)};
+  \node[cnode] (t1) at (1.05, 1.24) {$C_1$};
+  \node[cnode] (t2) at (3.55, 1.24) {$C_2$};
+  \node[cnode] (t3) at (6.05, 1.24) {$C_3$};
+  \draw[coupler] (t1) -- node[above] {$1 : r_{12}{=}2$} (t2);
+  \draw[coupler] (t2) -- node[above] {$1 : r_{23}{=}2$} (t3);
+
+  % Closed ring
+  \node[font=\scriptsize\bfseries, color=crimson] at (3.55, 0.54) {Closed Frustrated Triangle: $r_{12}r_{23}r_{31} = 2\cdot 2\cdot 2 = 8 \neq 1 \Rightarrow w_1{=}w_2{=}w_3{=}0$};
+  \node[cnode] (r1) at (1.55, -0.86) {$C_1$};
+  \node[cnode] (r2) at (5.55, -0.86) {$C_2$};
+  \node[cnode] (r3) at (3.55, 0.10) {$C_3$};
+  \draw[coupler] (r1) -- node[below] {$S_{12}(1{:}2)$: $(5,0,0)\!\to\!(1,2,0)$} (r2);
+  \draw[coupler] (r2) -- node[above right, inner sep=1pt] {$S_{23}(1{:}2)$} (r3);
+  \draw[frust] (r3) -- node[above left, inner sep=1pt] {$S_{31}(1{:}2)$ \textbf{shatters $I_{\mathrm{tree}}$!}} (r1);
+  \node[draw=crimson!70, fill=crimson!7, rounded corners=2pt, inner sep=2.5pt, font=\tiny] at (3.55, -1.56) {
+    Cycle 1 (\texttt{B157\_03}): $s_3 = (28/25, 2/5, 14/25)\,\mathrm{V}$, $Q_{\mathrm{raw}}{:}\; 5\!\to\!52/25$, $I_{\mathrm{tree}}{:}\; 5\!\to\!104/25\neq 5$, $2E{:}\; 25\!\to\!216/125$ ($-93.09\%$!)
+  };
+
+  % Right: Geometric Energy Extinction & Charge Trajectory Plot
+  \begin{axis}[
+    at={(8.85cm,-1.55cm)},
+    width=8.1cm, height=4.05cm,
+    xlabel={\scriptsize Sub-Step / Round-Robin Cycle Index (\texttt{M157} / \texttt{Pack 47})},
+    ylabel={\scriptsize Normalized Value (mC or $2E$ mJ)},
+    xmin=0, xmax=4, ymin=0, ymax=26,
+    xtick={0,1,2,3,4},
+    xticklabels={$s_0$, $S_{12}$, $S_{23}$, $S_{31}$ (Cyc 1), Cyc 2},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(b) Exact 1-Cycle Shattering from $(5,0,0)\,\mathrm{V}$ ($C{=}1$, $r{=}2$)},
+    legend style={font=\tiny, at={(0.98,0.97)}, anchor=north east, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    \addplot[very thick, primary, mark=*, mark size=1.8pt] coordinates {(0,25) (1,5) (2,1.8) (3,1.728) (4,0.34)};
+    \addlegendentry{Twice Energy $2E$: $25 \rightarrow 5 \rightarrow 9/5 \rightarrow 216/125$ ($\le (3/5)^k$)}
+    \addplot[very thick, tealacc, mark=square*, mark size=1.7pt] coordinates {(0,5) (1,5) (2,5) (3,4.16) (4,1.98)};
+    \addlegendentry{Tree Gauge $I_{\mathrm{tree}}$: $5 \rightarrow 5 \rightarrow 5 \rightarrow 104/25$ (broken at $S_{31}$!)}
+    \addplot[very thick, crimson, dashed, mark=triangle*, mark size=1.9pt] coordinates {(0,5) (1,3) (2,2.2) (3,2.08) (4,0.96)};
+    \addlegendentry{Raw Scalar Charge $Q_{\mathrm{raw}}$: $5 \rightarrow 3 \rightarrow 11/5 \rightarrow 52/25 \rightarrow 0$}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Frustrated non-unit gauge holonomy (\texttt{M157}): (a) on an open chain, $I_{\mathrm{tree}} = q_1 + 2q_2 + 4q_3$ is conserved across every switching schedule; closing the third $1:2$ edge creates loop holonomy $\mathcal{H}_{\mathrm{loop}} = 8 \neq 1$, destroying every non-trivial linear conservation law; (b) exact rational evolution from $s_0 = (5,0,0)\,\mathrm{V}$ certified in \code{m157\ub frustrated\ub holonomy\ub charge\ub flux\ub breaking\ub master\ub witness} and measured to $2.09\times 10^{-16}$ relative error in \texttt{B157\_03}.}
+\label{fig:m157}
+\end{figure*}
+
+\section{Odd Hall/Righi--Leduc Gyration, Onsager Breaking, and Zero-Inductor Grounded-\texorpdfstring{$RC$}{RC} Rebounds (\texttt{M158})}
+\label{sec:m158}
+
+In time-reversal-invariant resistive and thermal networks, the conductance matrix $G$ is symmetric ($G_{ij}=G_{ji}$), enforcing Onsager reciprocity~\cite{onsager1931}, purely real non-positive $RC$ eigenvalues, and strict voltage positivity/monotonicity when all capacitors are grounded to a common reference (\texttt{M140}). Applying an external magnetic field $B$ (Lorentz Hall effect, phononic/magnonic Righi--Leduc thermal Hall effect, or active op-amp gyration) introduces an odd skew-symmetric conductance $G_{\mathrm{skew}}(\omega) = -G_{\mathrm{skew}}(\omega)^\top$ ($\omega \propto B$). Module~\texttt{M158} (\texttt{Module\_158.lean}, 2,097 body / 3,468 monograph lines, 16 public + 24 private = 40 theorems, verified in 11.23\,s) formalizes both 3-node chiral Hall--Righi--Leduc rings and 2-node grounded-capacitor Hall-$RC$ networks.
+
+\begin{theorem}[Zero-Power Skew Orthogonality, Equilibrium Chiral Vortex, Righi--Leduc Splitting \& 3-Port Circulator, \code{m158\ub hall\ub ring\ub charge\ub conservation\ub and\ub skew\ub orthogonality}, \code{m158\ub hall\ub ring\ub dissipation\ub omega\ub invariance\ub and\ub passivity}, \code{m158\ub chiral\ub edge\ub decomposition\ub and\ub equilibrium\ub vortex\ub breaking}, \code{m158\ub righi\ub leduc\ub three\ub node\ub steady\ub state\ub solution}, \code{m158\ub onsager\ub transverse\ub symmetry\ub iff\ub zero\ub hall}, \code{m158\ub onsager\ub casimir\ub magnetic\ub reversal\ub reciprocity}, \code{m158\ub three\ub port\ub chiral\ub circulator\ub nonreciprocal\ub routing}]
+\label{thm:m158_hall}
+On a 3-node chiral Hall ring with node currents $I_1 = g(2v_1-v_2-v_3) + \omega(v_2-v_3)$ (and cyclic permutations):
+\begin{enumerate}
+  \item \textbf{Zero Skew Dissipation \& Equilibrium Edge Vortex:} Global KCL $I_1+I_2+I_3 = 0$ and skew power orthogonality $\sum_{k=1}^3 v_k I_{k,\mathrm{skew}} = \omega[v_1(v_2-v_3)+v_2(v_3-v_1)+v_3(v_1-v_2)] \equiv 0$ hold identically, leaving total Joule heat $P_{\mathrm{diss}} = g[(v_1-v_2)^2+(v_2-v_3)^2+(v_3-v_1)^2] \ge 0$ completely independent of $\omega$. Yet decomposing $I_k$ into directed edge currents $J_{ij} = g(v_i-v_j) + \omega(v_i+v_j)$ produces a persistent equilibrium magnetization loop current $J_{12}+J_{23}+J_{31} = 6\omega V_0 \neq 0$ at uniform potential $v_1=v_2=v_3=V_0\neq 0 \iff \omega \neq 0$!
+  \item \textbf{Onsager Breaking, Casimir $+B\leftrightarrow -B$ Reciprocity \& Ideal Circulator:} Coupling node~1 to hot bath $V_H$ and nodes~2,3 to cold bath $V_C \neq V_H$ via bath conductance $g_b > 0$ ($g \ge 0$) yields unique steady state with $D_{\mathrm{RL}} = g_b(g_b+3g)+3\omega^2 > 0$:
+  \begin{equation}
+    v_2 - v_3 = \frac{2 g_b \omega (V_H - V_C)}{g_b(g_b + 3g) + 3\omega^2}, \qquad v_2 = v_3 \iff \omega = 0,
+  \end{equation}
+  obeying exact Onsager--Casimir reversal $v_2(-\omega) = v_3(+\omega)$~\cite{casimir1945}. At $g=0$ and impedance match $\omega = g_b$, exciting port~1 ($V_{s1}=V_{\mathrm{in}}, V_{s2}=V_{s3}=0$) yields $(v_1,v_2,v_3) = (\frac{1}{2}V_{\mathrm{in}}, \frac{1}{2}V_{\mathrm{in}}, 0)$ ($T_{21}=1/2$, port~3 completely dark $v_3=0$, reverse transmission $T_{12}=0$!).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Zero-Inductor Grounded Hall-\texorpdfstring{$RC$}{RC} Negative Rebounds and Spectral Discriminant Collapse}
+\label{subsec:m158_rc}
+
+\begin{theorem}[Grounded Hall-$RC$ Positivity/Monotonicity Breaking, 4-Step Periodicity \& Complex Spectral Threshold, \code{m158\ub grounded\ub hall\ub rc\ub midpoint\ub step\ub unique\ub solution}, \code{m158\ub grounded\ub hall\ub rc\ub exact\ub energy\ub passivity}, \code{m158\ub grounded\ub hall\ub rc\ub breaks\ub positivity\ub and\ub monotonicity\ub iff}, \code{m158\ub dissipative\ub grounded\ub hall\ub rc\ub underdamped\ub rebound\ub oscillation}, \code{m158\ub lossless\ub grounded\ub gyrator\ub four\ub step\ub harmonic\ub periodicity}, \code{m158\ub hall\ub rc\ub spectral\ub discriminant\ub dichotomy}, \code{m158\ub isotropic\ub hall\ub rc\ub no\ub real\ub eigenvalue}, \code{m158\ub general\ub hall\ub threshold\ub breaks\ub real\ub eigenvalues}]
+\label{thm:m158_rc}
+Consider two grounded unit capacitors coupled by symmetric damping $\alpha = \frac{\Delta t}{2}g \ge 0$ and skew Hall gyration $\beta = \frac{\Delta t}{2}\omega$ (Fig.~\ref{fig:m158}).
+\begin{enumerate}
+  \item \textbf{Unique Midpoint Step, Passivity \& Negative Polarity Inversion:} Implicit-midpoint stepping $(1+\alpha)v_1' + \beta v_2' = (1-\alpha)v_1 - \beta v_2$, $-\beta v_1' + (1+\alpha)v_2' = \beta v_1 + (1-\alpha)v_2$ has strictly positive determinant $D = (1+\alpha)^2+\beta^2 > 0$, obeys exact passivity $(v_1^2+v_2^2) - (v_1'^2+v_2'^2) = 4\alpha(\bar{v}_1^2+\bar{v}_2^2) \ge 0$, and maps $(V_0, 0)$ ($V_0 > 0$) to
+  \begin{equation}
+    v_1' = \frac{1 - \alpha^2 - \beta^2}{(1+\alpha)^2 + \beta^2} V_0, \qquad v_2' = \frac{-2\beta}{(1+\alpha)^2 + \beta^2} V_0.
+  \end{equation}
+  Thus $v_2' < 0 \iff \beta > 0$ and $v_1' < 0 \iff \alpha^2+\beta^2 > 1$: \textbf{grounded-$RC$ positivity and monotonicity fail without a single inductor!} At lossless $(\alpha,\beta)=(0,1)$, $(V_0,0)\to(0,-V_0)\to(-V_0,0)\to(0,V_0)\to(V_0,0)$ executes an exact 4-step harmonic oscillator; at dissipative $(\alpha,\beta)=(1,2)$, $(8,0)\to(-4,-4)\to(0,+4)$ exhibits underdamped sign-reversing rebound while $2E$ drops $64\to 32\to 16$.
+  \item \textbf{Destruction of All Real Eigenvalues:} For the general $2\times 2$ Hall-conductance matrix $\bigl(\begin{smallmatrix}g_1 & g_{12}+\omega\\ g_{12}-\omega & g_2\end{smallmatrix}\bigr)$, completing the square on $p(\lambda) = (\lambda+g_1)(\lambda+g_2) - (g_{12}+\omega)(g_{12}-\omega)$ yields
+  \begin{equation}
+  \begin{aligned}
+    4 p(\lambda) &= (2\lambda + g_1 + g_2)^2 - \Delta, \\
+    \Delta &:= (g_1 - g_2)^2 + 4 g_{12}^2 - 4\omega^2.
+  \end{aligned}
+  \end{equation}
+  Whenever $4\omega^2 > (g_1-g_2)^2 + 4g_{12}^2$ (and for \emph{any} $\omega \neq 0$ in the isotropic case $g_1=g_2, g_{12}=0$), $\Delta < 0$ and $p(\lambda) > 0$ for \emph{every} $\lambda \in F$: no real decay rate exists in the ordered field!
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  nd/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.52cm, inner sep=0pt, font=\scriptsize\bfseries},
+  gyr/.style={draw=violetacc, very thick, fill=violetacc!10, rounded corners=3pt, minimum width=1.70cm, minimum height=0.84cm, align=center}
+]
+  \node[nd] (n1) at (0, 0.8) {$v_1$};
+  \node[nd] (n2) at (4.2, 0.8) {$v_2$};
+  \node[gyr] (G) at (2.1, 0.8) {\textbf{\color{violetacc}Hall Skew $\omega$}\\{\tiny $i_1{=}{-}\omega v_2,\; i_2{=}{+}\omega v_1$}};
+  \draw[thick, primary] (n1) -- (G.west);
+  \draw[thick, primary] (G.east) -- (n2);
+
+  % Grounded capacitors C1, C2 and conductances g
+  \draw[thick, primary] (-0.35, 0.55) -- (-0.35, 0.05);
+  \draw[very thick, tealacc] (-0.60, 0.05) -- (-0.10, 0.05);
+  \draw[very thick, tealacc] (-0.60, -0.10) -- (-0.10, -0.10);
+  \draw[thick, primary] (-0.35, -0.10) -- (-0.35, -0.42);
+  \draw[thick, primary] (-0.52, -0.42) -- (-0.18, -0.42);
+  \node[left, font=\tiny\bfseries, color=tealacc] at (-0.60, -0.02) {$C_1$ (gnd)};
+  \draw[thick, primary] (n1) -| (-0.35, 0.55);
+
+  \draw[thick, primary] (0.35, 0.55) -- (0.35, -0.42);
+  \node[draw=primary, fill=white, minimum width=0.22cm, minimum height=0.45cm] at (0.35, 0.0) {};
+  \node[right, font=\tiny] at (0.46, 0.0) {$g$};
+  \draw[thick, primary] (0.20, -0.42) -- (0.50, -0.42);
+  \draw[thick, primary] (n1) -| (0.35, 0.55);
+
+  \draw[thick, primary] (4.55, 0.55) -- (4.55, 0.05);
+  \draw[very thick, tealacc] (4.30, 0.05) -- (4.80, 0.05);
+  \draw[very thick, tealacc] (4.30, -0.10) -- (4.80, -0.10);
+  \draw[thick, primary] (4.55, -0.10) -- (4.55, -0.42);
+  \draw[thick, primary] (4.38, -0.42) -- (4.72, -0.42);
+  \node[right, font=\tiny\bfseries, color=tealacc] at (4.80, -0.02) {$C_2$ (gnd)};
+  \draw[thick, primary] (n2) -| (4.55, 0.55);
+
+  \draw[thick, primary] (3.85, 0.55) -- (3.85, -0.42);
+  \node[draw=primary, fill=white, minimum width=0.22cm, minimum height=0.45cm] at (3.85, 0.0) {};
+  \node[left, font=\tiny] at (3.74, 0.0) {$g$};
+  \draw[thick, primary] (3.70, -0.42) -- (4.00, -0.42);
+  \draw[thick, primary] (n2) -| (3.85, 0.55);
+
+  \node[draw=crimson!70, fill=crimson!7, rounded corners=2pt, inner sep=2.5pt, font=\tiny, text width=6.8cm, align=center] at (2.1, -0.94) {
+    \textbf{0 Inductors, Both Caps Grounded (\texttt{B158\_03}/\texttt{04}):} Lossless $(+5,0)\,\mathrm{V}\!\to\!(-3,-4)\,\mathrm{V}$; Dissipative $(+8,0)\!\to\!(-4,-4)\!\to\!(0,+4)\,\mathrm{V}$ ($\Delta{=}-16<0$)!
+  };
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Zero-inductor grounded-capacitor Hall-$RC$ pair (\texttt{M158}): skew Hall coupling $\omega$ performs zero net electrical work ($P_{\mathrm{skew}}\equiv 0$) yet rotates $(v_1,v_2)$ into the negative quadrant, breaking the classical grounded-$RC$ positivity and monotonicity principle.}
+\label{fig:m158}
+\end{figure}
+
+\section{SPICE Trapezoidal/Gear Integrator Conservation Breaking and the Itoh--Abe Discrete-Gradient Cure (\texttt{M159})}
+\label{sec:m159}
+
+Even when a physical circuit is 100\% closed, reciprocal, time-invariant, and lossless, the \emph{numerical time-integrator} inside SPICE can break energy and symplectic area conservation. Module~\texttt{M159} (\texttt{Module\_159.lean}, 1,998 body / 3,369 monograph lines, 16 public + 24 private = 40 theorems, verified in 6.39\,s) provides a complete constructive audit of Forward Euler, Backward Euler / Gear, SPICE's default Trapezoidal rule (\texttt{method=trap}), and the Itoh--Abe discrete gradient~\cite{itoh1988,gonzalez1996}.
+
+\begin{theorem}[Linear LC Integrator Tri-Dichotomy: Forward Euler Creation, Backward Euler/Gear Phantom Damping \& Trapezoidal Quadratic Exactness, \code{m159\ub forward\ub euler\ub single\ub step\ub energy\ub creation}, \code{m159\ub forward\ub euler\ub multistep\ub exponential\ub explosion}, \code{m159\ub backward\ub euler\ub implicit\ub solver\ub and\ub energy\ub destruction}, \code{m159\ub backward\ub euler\ub multistep\ub phantom\ub damping}, \code{m159\ub trapezoidal\ub linear\ub lc\ub exact\ub energy\ub and\ub symplectic\ub conservation}]
+\label{thm:m159_linear}
+On a lossless linear LC tank ($L,C>0, \Delta t > 0$, Courant ratio $\alpha := \Delta t^2/(LC) > 0$, twice energy $2E(q,\psi) = q^2/C + \psi^2/L$):
+\begin{enumerate}
+  \item \textbf{Forward Euler Explosion:} $q_1 = q_0 + \frac{\Delta t}{L}\psi_0, \psi_1 = \psi_0 - \frac{\Delta t}{C}q_0$ multiplies energy every step: $2E_1 = (1+\alpha)2E_0$, $\det\mathbf{M}_{\mathrm{FE}} = 1+\alpha > 1$, exploding exponentially as $2E_K = (1+\alpha)^K 2E_0$.
+  \item \textbf{Backward Euler / Gear Phantom Damping:} Implicit Backward Euler uniquely solves $(1+\alpha)q_1 = q_0 + \frac{\Delta t}{L}\psi_0, (1+\alpha)\psi_1 = \psi_0 - \frac{\Delta t}{C}q_0$ with $2E_1 = \frac{1}{1+\alpha}2E_0 < 2E_0$, $\det\mathbf{M}_{\mathrm{BE}} = \frac{1}{1+\alpha} < 1$, and $(1+\alpha)^K 2E_K = 2E_0$ (\texttt{B159\_01} measures $99.96\%$ energy destruction under SPICE \texttt{method=gear} over 100 LC periods!).
+  \item \textbf{Trapezoidal Quadratic Exactness:} Implicit midpoint/trapezoidal ($D = 1 + \alpha/4 > 0$) preserves quadratic energy and symplectic determinant identically: $2E_1 = 2E_0$ and $\det\mathbf{M}_{\mathrm{trap}} = 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Nonlinear Quartic Perpetual-Motion Extraction in SPICE \texttt{method=trap} vs.\ Itoh--Abe Cure}
+\label{subsec:m159_quartic}
+
+Why does SPICE \texttt{method=trap} fail on nonlinear varactor or ferroelectric tanks? Because for any non-quadratic potential $U(q) = \frac{1}{2}a q^2 + \frac{1}{4}b q^4$ ($v(q) = U'(q) = a q + b q^3$), the trapezoidal chord $\frac{v(q_0)+v(q_1)}{2}(q_1-q_0)$ differs from the exact secant integral $U(q_1)-U(q_0)$!
+
+\begin{theorem}[SPICE \texttt{method=trap} Cubic/Quartic Energy Breaking, Closed 3-Step Perpetual-Motion Cycle \& Exact Itoh--Abe Restoration, \code{m159\ub trapezoidal\ub cubic\ub varactor\ub energy\ub breaking\ub and\ub dg\ub cure}, \code{m159\ub itoh\ub abe\ub discrete\ub gradient\ub consistency\ub and\ub exact\ub work}, \code{m159\ub itoh\ub abe\ub vs\ub trapezoidal\ub defect\ub characterization}, \code{m159\ub trapezoidal\ub quartic\ub capacitor\ub energy\ub conservation\ub breaking\ub identity}, \code{m159\ub trapezoidal\ub quartic\ub conservation\ub iff\ub linear}, \code{m159\ub spice\ub trapezoidal\ub closed\ub three\ub step\ub cycle\ub energy\ub extraction}, \code{m159\ub spice\ub trapezoidal\ub repeated\ub cycle\ub unbounded\ub perpetual\ub motion}, \code{m159\ub itoh\ub abe\ub arbitrary\ub closed\ub cycle\ub zero\ub work}, \code{m159\ub coupled\ub nonlinear\ub lc\ub tank\ub trapezoidal\ub breaking\ub vs\ub dg\ub conservation}, \code{m159\ub damped\ub nonlinear\ub rlc\ub itoh\ub abe\ub strict\ub passivity}]
+\label{thm:m159_trap}
+For $U(q) = \frac{1}{2}a q^2 + \frac{1}{4}b q^4$ ($v(q)=a q + b q^3$) and $W_{\mathrm{trap}}(q_0,q_1) := \frac{v(q_0)+v(q_1)}{2}(q_1 - q_0)$:
+\begin{enumerate}
+  \item \textbf{Exact Step Defect \& Linearity \texttt{iff} Dichotomy:}
+  \begin{equation}
+  \begin{aligned}
+    \Delta U - W_{\mathrm{trap}}(q_0,q_1) &= \bigl(v_{\mathrm{DG}}(q_0,q_1) - v_{\mathrm{trap}}(q_0,q_1)\bigr)\Delta q \\
+    &= -\frac{b}{4}(q_1 - q_0)^3(q_1 + q_0),
+  \end{aligned}
+  \end{equation}
+  vanishing for $q_1\neq q_0, q_1+q_0\neq 0$ \textbf{if and only if} $b = 0$ (and for cubic varactor $U_{\mathrm{cub}}=\frac{1}{2}aq^2+\frac{1}{3}gq^3$, $\Delta U_{\mathrm{cub}}-W_{\mathrm{trap}} = -\frac{g}{6}(\Delta q)^3$).
+  \item \textbf{Closed 3-Step Cycle Perpetual Motion ($0 \to q_A \to q_B \to 0$):} Driving $q$ around the asymmetric 3-stroke closed loop $0 \to q_A \to q_B \to 0$ (Fig.~\ref{fig:m159}a, returning to $q=0$ with $\Delta U_{\circlearrowleft} = 0$) yields net negative trapezoidal work:
+  \begin{equation}
+    W_{\mathrm{trap}}^{\circlearrowleft}(0\!\to\!q_A\!\to\!q_B\!\to\!0) = \frac{b}{2}\,q_A q_B (q_A - q_B)(q_A + q_B) < 0
+  \end{equation}
+  for all $b > 0$ and $0 < q_A < q_B$! At $a=b=1, q_A=1, q_B=2$, $W_{\mathrm{trap}}^{\circlearrowleft} = (+1) + (+6) + (-10) = -3\,\mathrm{J}$, extracting $-3K\,\mathrm{J} \to -\infty$ over $K$ cycles!
+  \item \textbf{Exact Itoh--Abe Discrete-Gradient Cure:} Defining
+  \begin{equation}
+    v_{\mathrm{DG}}(q_0, q_1) := a\,\frac{q_0 + q_1}{2} + b\,\frac{q_0^3 + q_0^2 q_1 + q_0 q_1^2 + q_1^3}{4}
+  \end{equation}
+  satisfies $v_{\mathrm{DG}}(q,q) = v(q)$, $v_{\mathrm{DG}}(q_0,q_1) = v_{\mathrm{DG}}(q_1,q_0)$, exact step work $W_{\mathrm{DG}}(q_0,q_1) = U(q_1)-U(q_0)$, \textbf{exact zero closed-cycle work} $\sum_{k=0}^{N-1} W_{\mathrm{DG}}(q_k,q_{k+1}) \equiv 0$ across \emph{any} $N$-step closed loop ($q_N=q_0$) at arbitrary $\Delta t$, exact Hamiltonian conservation in coupled nonlinear LC tanks ($H_1 - H_0 = 0$, vs.\ trapezoidal drift $-\frac{b}{4}(\Delta q)^3(q_1+q_0)$), and strict First-Law passivity $H_1 - H_0 = -\Delta t\,R\bar{i}^2 \le 0$ in damped nonlinear RLC tanks!
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  nd/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.52cm, inner sep=0pt, font=\scriptsize\bfseries},
+  box/.style={draw=primary, thick, fill=panelbg, rounded corners=2.5pt, inner sep=3pt, align=center}
+]
+  % Panel (a): Quartic 0 -> 1 -> 2 -> 0 cycle circuit schematic
+  \node[font=\footnotesize\bfseries, color=primary] at (3.65, 2.30) {(a) Quartic Ferroelectric Capacitor Cycle $0 \to 1 \to 2 \to 0\,\mathrm{C}$ ($v = q + q^3$)};
+
+  \node[box, minimum width=2.2cm, minimum height=1.2cm] (DRV) at (1.15, 0.90) {\textbf{\color{primary}3-Stroke Current}\\$S_1{:}\; 0\!\to\!1\,\mathrm{C}$ ($\Delta q{=}{+}1$)\\$S_2{:}\; 1\!\to\!2\,\mathrm{C}$ ($\Delta q{=}{+}1$)\\$S_3{:}\; 2\!\to\!0\,\mathrm{C}$ ($\Delta q{=}{-}2$)};
+  \node[box, draw=crimson, very thick, fill=crimson!8, minimum width=2.45cm, minimum height=1.2cm] (CAP) at (4.45, 0.90) {\textbf{\color{crimson}Quartic Cap $C_{\mathrm{NL}}$}\\$U(q) = \frac{1}{2}q^2 + \frac{1}{4}q^4$\\$v(q) = q + q^3$\\$v(0){=}0,\;v(1){=}2,\;v(2){=}10$};
+  \draw[-{Stealth[length=2mm]}, very thick, tealacc] (DRV.east) -- node[above, font=\tiny\bfseries] {$i(t)$} (CAP.west);
+
+  \node[box, text width=7.1cm] at (3.65, -0.78) {
+    \textbf{\color{crimson}SPICE \texttt{method=trap}:} $W_{\mathrm{trap}} = \frac{0+2}{2}(1) + \frac{2+10}{2}(1) + \frac{10+0}{2}(-2) = 1 + 6 - 10 = \mathbf{-3\,\mathrm{J}} < 0$!\\
+    \textbf{\color{tealacc}Itoh--Abe Secant $v_{\mathrm{DG}}$:} $W_{\mathrm{DG}} = \frac{3}{4}(1) + \frac{21}{4}(1) + 3(-2) = \frac{3}{4} + \frac{21}{4} - 6 = \mathbf{0\,\mathrm{J}}$ (\textbf{exact $\forall \Delta t$})!
+  };
+
+  % Panel (b): Cumulative Work Plot
+  \begin{axis}[
+    at={(8.85cm,-1.35cm)},
+    width=8.1cm, height=3.85cm,
+    xlabel={\scriptsize Closed Quartic Cycle Count $K$ ($0 \rightarrow 1 \rightarrow 2 \rightarrow 0\,\mathrm{C}$)},
+    ylabel={\scriptsize Cumulative Work $W(K)$ (J)},
+    xmin=0, xmax=4.2, ymin=-13.2, ymax=1.8,
+    xtick={0,1,2,3,4},
+    ytick={0,-3,-6,-9,-12},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(b) Cumulative Cycle Work: \texttt{method=trap} vs.\ Itoh--Abe DG (\texttt{B159\_02}/\texttt{04})},
+    legend style={font=\tiny, at={(0.03,0.10)}, anchor=south west, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    \addplot[very thick, tealacc, mark=square*, mark size=1.8pt] coordinates {(0,0) (1,0) (2,0) (3,0) (4,0)};
+    \addlegendentry{Itoh--Abe Discrete Gradient $W_{\mathrm{DG}}(K) = 0.000\,\mathrm{J}$ ($\forall \Delta t$)}
+    \addplot[very thick, crimson, mark=*, mark size=1.9pt] coordinates {(0,0) (1,-3) (2,-6) (3,-9) (4,-12)};
+    \addlegendentry{SPICE \texttt{method=trap} ($h{=}1$): $W_{\mathrm{trap}}(K) = -3K\,\mathrm{J}$ (spurious extraction!)}
+    \addplot[thick, accent, dashed, mark=triangle*, mark size=1.8pt] coordinates {(0,0) (1,-0.0888) (2,-0.1776) (3,-0.2664) (4,-0.3552)};
+    \addlegendentry{SPICE \texttt{method=trap} ($h{=}0.25$): $-0.0888K\,\mathrm{J}$ (\texttt{B159\_02})}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M159} numerical conservation breaking and cure: (a) 3-stroke closed quartic capacitor cycle $0 \to 1 \to 2 \to 0\,\mathrm{C}$ where trapezoidal endpoint averaging overestimates charging voltage less than discharging voltage, extracting $-3\,\mathrm{J}/\text{cycle}$ out of nothing; (b) unbounded perpetual-motion divergence under \texttt{method=trap} vs.\ exact zero work under the Itoh--Abe discrete gradient.}
+\label{fig:m159}
+\end{figure*}
+
+\section{Universal Conservation-Breaking Master Dichotomy and Extended-Universe Ledger Restoration (\texttt{M160})}
+\label{sec:m160}
+
+Module~\texttt{M160} (\texttt{Module\_160.lean}, 1,703 body / 3,074 monograph lines, 16 public + 23 private = 39 theorems, verified in 4.10\,s) unifies all eight Wave~12 modules into a four-class operator-theoretic master taxonomy (Fig.~\ref{fig:m160}) and proves that every broken subsystem conservation law is restored to exact zero residual when augmented by its physical environment partner or discrete-gradient secant.
+
+\begin{theorem}[Master Four-Obstruction Taxonomy, Arbitrary-$N$ Holonomy, Skew Unification \& Extended-Universe Restoration, \code{m160\ub universal\ub adjoint\ub defect\ub conservation\ub dichotomy}, \code{m160\ub gain\ub incidence\ub kcl\ub and\ub tellegen\ub adjoint\ub specialization}, \code{m160\ub dual\ub graph\ub topology\ub swap\ub tellegen\ub adjoint\ub specialization}, \code{m160\ub open\ub boundary\ub stokes\ub poynting\ub adjoint\ub specialization}, \code{m160\ub universal\ub noether\ub time\ub varying\ub invariant\ub ledger}, \code{m160\ub parametric\ub reactance\ub noether\ub specialization}, \code{m160\ub parallel\ub transport\ub chain\ub product\ub formula}, \code{m160\ub arbitrary\ub n\ub cycle\ub holonomy\ub linear\ub conservation\ub iff}, \code{m160\ub uniform\ub gain\ub ring\ub holonomy\ub obstruction}, \code{m160\ub skew\ub asymmetry\ub fourfold\ub conservation\ub breaking\ub unification}, \code{m160\ub symplectic\ub determinant\ub and\ub scattering\ub unitarity\ub breaking}, \code{m160\ub hall\ub grounded\ub capacitor\ub norm\ub rotation\ub monotonicity\ub breaking}, \code{m160\ub spice\ub trapezoidal\ub quartic\ub drift\ub vs\ub itoh\ub abe\ub discrete\ub gradient}, \code{m160\ub extended\ub universe\ub ledger\ub restoration}, \code{m160\ub master\ub taxonomy\ub conservation\ub iff\ub vanishing\ub obstructions}]
+\label{thm:m160_master}
+Over any \texttt{OrderedField F}:
+\begin{enumerate}
+  \item \textbf{Class I --- Universal Adjoint Defect (\texttt{M153}, \texttt{M154}):} For linear operators $L : F^N \to F^M$ and $L^\dagger : F^M \to F^N$ with adjoint defect $\mathcal{D}(L,L^\dagger; x,y) := \langle L x, y\rangle_M - \langle x, L^\dagger y\rangle_N$, whenever $L^\dagger y = 0$ and $z = L x$, $\langle z, y\rangle_M = \mathcal{D}(L,L^\dagger; x,y)$, vanishing iff $\mathcal{D} = 0$. Specializations recover gain-incidence KCL/Tellegen defect $\sum_e \phi(\mathrm{dst}(e))(\alpha_e-1)i_e$, dual-graph switching defect $\sum_e (d^0_{G_V}\phi_e - d^0_{G_I}\phi_e)i_e$, and open-aperture Stokes--Poynting flux $-\mathcal{D}(\mathrm{curl},\mathrm{curl}^*; E,H)$.
+  \item \textbf{Class II --- Time-Varying Noether Parameter Ledger (\texttt{M155}):} If $I_k(s_{k+1}) - I_k(s_k) = -\mathrm{loss}_k$ at frozen step $k$, then across $K$ steps:
+  \begin{equation}
+    I_K(s_K) - I_0(s_0) = \sum_{k=0}^{K-1}\Bigl[\bigl(I_{k+1}(s_{k+1}) - I_k(s_{k+1})\bigr) - \mathrm{loss}_k\Bigr],
+  \end{equation}
+  specializing directly to parametric elastance/inductance work $\frac{q^2(C_0-C_1)}{2C_0 C_1} + \frac{\psi^2(L_0-L_1)}{2L_0 L_1}$.
+  \item \textbf{Class III --- Arbitrary-$N$-Cycle Gauge Holonomy (\texttt{M157}):} Along any $N$-node cycle with parallel transport $w_{k+1} = r_k w_k$, $w_N = (\prod_{k=0}^{N-1} r_k) w_0$. Thus a non-zero periodic invariant ($w_N = w_0, w_0 \neq 0$) exists \textbf{if and only if} $\prod_{k=0}^{N-1} r_k = 1$; for uniform $g > 0$ on an $(n+1)$-cycle, $g^{n+1} = 1 \iff g = 1$.
+  \item \textbf{Class IV --- Skew-Asymmetry $(b \neq c)$ \& Secant Defect (\texttt{M156}, \texttt{M158}, \texttt{M159}):} In any $2\times 2$ coupling $a x^2 + b x y + c y x + d y^2$, pure skew ($a=d=0, c=-b$) burns \emph{zero} instantaneous power, yet $b \neq c$ simultaneously controls closed-rectangle non-conservative work $(c-b)\Delta x\Delta y$, ABCD determinant $b/c$, dimer momentum anomaly $\Delta t(b-c)(x_2-x_1)$, Hall grounded-$RC$ norm-preserving negative rotation, and negative spectral discriminant $(a-d)^2 + 4bc < 0$.
+  \item \textbf{Extended-Universe Ledger Restoration:} Augmenting (a) 2-terminal gain KCL with bias/substrate injection $\sum_e(\alpha_e-1)i_e$, (b) interior Poynting energy with radiated port energy $W_{\mathrm{rad}}$, (c) tank energy with external pump work $W_{\mathrm{pump}}$, (d) mechanical dimer momentum with EM field momentum $P_{\mathrm{field}}$, and (e) SPICE trapezoidal chord with the Itoh--Abe discrete gradient restores \textbf{exact zero conservation residual} across all five universes simultaneously!
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cls/.style={draw=primary, thick, fill=panelbg, rounded corners=3pt, text width=3.85cm, minimum height=1.95cm, align=center, inner sep=3pt},
+  rest/.style={draw=tealacc, very thick, fill=mintbg, rounded corners=3pt, text width=16.5cm, align=center, inner sep=3.5pt}
+]
+  \node[cls] (C1) at (0, 0) {\textbf{\color{primary}Class I: Adjoint Defect}\\$\mathcal{D}(L,L^\dagger) = \langle Lx,y\rangle - \langle x,L^\dagger y\rangle$\\{\bfseries\color{crimson}\texttt{M153}} $\alpha_e \neq 1$, $G_V \neq G_I$\\{\bfseries\color{crimson}\texttt{M154}} $D_1 D_2^* \neq 0$, $B_H^\top B_E \neq 0$};
+  \node[cls] (C2) at (4.38, 0) {\textbf{\color{primary}Class II: Noether $\partial_t I \neq 0$}\\$\Delta I = \sum_k [I_{k+1}(s_{k+1}) - I_k(s_{k+1})]$\\{\bfseries\color{crimson}\texttt{M155}} $\Delta C, \Delta L \neq 0$ ($2f_0$ pump)\\$\kappa_{12} \neq \kappa_{21}$ (Manley--Rowe)};
+  \node[cls] (C3) at (8.76, 0) {\textbf{\color{primary}Class III: Gauge Holonomy}\\$w_N = \bigl(\prod_{k=0}^{N-1} r_k\bigr) w_0$\\{\bfseries\color{crimson}\texttt{M157}} $\mathcal{H}_{\mathrm{loop}} \neq 1 \Rightarrow w \equiv 0$\\Uniform $(3/5)^k$ SOS extinction};
+  \node[cls] (C4) at (13.14, 0) {\textbf{\color{primary}Class IV: Skew \& Secant}\\$b \neq c$ ($P_{\mathrm{skew}} \equiv 0$), $v_{\mathrm{trap}} \neq v_{\mathrm{DG}}$\\{\bfseries\color{crimson}\texttt{M156}} $\det{=}\frac{b}{c}$, {\bfseries\color{crimson}\texttt{M158}} $\Delta < 0$\\{\bfseries\color{crimson}\texttt{M159}} $W_{\mathrm{trap}}^{\circlearrowleft} < 0$ ($b_{\mathrm{NL}}\neq 0$)};
+
+  \node[rest] (R) at (6.57, -1.68) {
+    \textbf{\color{tealacc}Extended-Universe Ledger Restoration (\code{m160\_extended\_universe\_ledger\_restoration} / \texttt{B160\_03}):}\hspace{0.4em}
+    $(\text{Gain Div} + I_{\mathrm{bias}} = 0) \;\land\; (\Delta U_{\mathrm{EM}} + Q_{\mathrm{Joule}} - \Phi_{\mathrm{port}} = 0) \;\land\; (\Delta E_{\mathrm{LC}} - W_{\mathrm{pump}} = 0) \;\land\; (\Delta P_{\mathrm{mech}} + \Delta P_{\mathrm{field}} = 0) \;\land\; (\Delta U_{\mathrm{NL}} - W_{\mathrm{DG}} = 0)$
+  };
+
+  \draw[-{Stealth[length=2mm]}, thick, tealacc] (C1.south) -- (C1.south |- R.north);
+  \draw[-{Stealth[length=2mm]}, thick, tealacc] (C2.south) -- (C2.south |- R.north);
+  \draw[-{Stealth[length=2mm]}, thick, tealacc] (C3.south) -- (C3.south |- R.north);
+  \draw[-{Stealth[length=2mm]}, thick, tealacc] (C4.south) -- (C4.south |- R.north);
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{The Wave~12 (\texttt{M160}) Universal Four-Obstruction Architecture: all eight conservation-breaking circuit realms collapse to four exact algebraic obstructions over \texttt{OrderedField F}, and every open/active/numerical anomaly restores exact zero balance in the extended universe.}
+\label{fig:m160}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Summary of Certified Rational Master Witnesses Across All Eight Wave~12 Modules (\texttt{M153}--\texttt{M160}, Verified over Arbitrary \texttt{OrderedField F}).}
+\label{tab:master_witnesses}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}llY@{}}
+\toprule
+\textbf{Module} & \textbf{Master Witness Theorem Identifier} & \textbf{Exact Constructive Rational Certifications in Stock Lean 4.15.0} \\
+\midrule
+\texttt{M153} & \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness} & APD $M{=}3, I_{\mathrm{in}}{=}2 \implies \sum_v \partial_\alpha i = -4 < 0$, 3-stage $I_3 = 54 > 2$; BJT $\alpha_F{=}99/100 \implies \text{deficit} = 1/100 > 0$; gain-balanced 2-loop $\partial_\alpha i \equiv 0$ yet $\langle d^0\phi,i\rangle = 20 > 0$; passive switched-cap Phase-2 KCL $\equiv 0$ yet $\langle v^{(1)},i^{(2)}\rangle = 16 > 0$. \\
+\texttt{M154} & \code{m154\ub de\ub rham\ub torsion\ub poynting\ub breaking\ub master\ub witness} & Closed cavity ($\tau{=}0,\alpha_{\mathrm{ap}}{=}0$): $\dot{\rho}+\mathrm{div}\,J=0$, $U_1=U_0=3$; Torsion ($\tau{=}3, H{=}2$): $\dot{\rho}_0+(D_1 J)_0 = +6 \neq 0$; Proca ($\kappa_A{=}2, A{=}(2,3)$): $\dot{\rho}_0+\mathrm{div}\,J_0 = -10 \neq 0$; Open resistor-free decay: $U_0{=}19/2 \to U_1{=}11/2$ ($\Delta U{=}-4$); Coherent growth: $11/2 \to 19/2$ ($\Delta U{=}+4$). \\
+\texttt{M155} & \code{m155\ub varactor\ub jpa\ub manley\ub rowe\ub breaking\ub master\ub witness} & Elastance pull $q_0{=}4, C{:}\,4\!\to\!2 \implies U_C{:}\,2\!\to\!4$, 4-stroke LC pump $E_4 = 32$ ($16\times$ gain, $W_{\mathrm{pump}}{=}30$); Flux compression $\psi_0{=}10, L{:}\,5\!\to\!1 \implies U_L{:}\,10\!\to\!50$ ($5\times$); Non-Hermitian isolator $\kappa_{12}{=}0,\kappa_{21}{=}6$: MR sum $= -60 \neq 0$, $P_1(a_2{=}3) = P_1(a_2{=}100) = 8$; Temporal jump $\alpha{=}3$: $\Delta(E/\omega) = 4/3 > 0$. \\
+\texttt{M156} & \code{m156\ub nonreciprocal\ub symplectic\ub momentum\ub breaking\ub master\ub witness} & Tellegen gyrator ($g{=}2$): $\det\mathbf{T}_{\mathrm{gyr}} = -1 \neq 1$, $V_1 I_1 + V_2 I_2 \equiv 0$; Isolator: $\det\mathbf{T}_{\mathrm{iso}} = 0$; Unilateral amp ($g_m{=}4,G_0{=}1$): $S_{21}{=}2, S_{12}{=}0, S_{11}^2+S_{21}^2 = 4 > 1, S_{22}^2+S_{12}^2 = 0 < 1$; 3-stage cascade $\det(\mathbf{T}_{\mathrm{exp}}^3) = 27 > 1$; Self-propelling dimer: $P(0){=}0 \to P(3){=}12 > 0$, $v_{\mathrm{cm}}(3){=}6 > 0$. \\
+\texttt{M157} & \code{m157\ub frustrated\ub holonomy\ub charge\ub flux\ub breaking\ub master\ub witness} & $C_i{=}1, r_{ij}{=}2$ ($\mathcal{H}_{\mathrm{loop}}{=}8\neq 1 \implies \neg\exists w\neq 0$): $(5,0,0)\!\to\!(1,2,0)\!\to\!(1,\frac{2}{5},\frac{4}{5})\!\to\!(\frac{28}{25},\frac{2}{5},\frac{14}{25})$, $Q_{\mathrm{raw}}{:}\,5\!\to\!3\!\to\!\frac{11}{5}\!\to\!\frac{52}{25}$, $I_{\mathrm{tree}}{:}\,5\!\to\!5\!\to\!5\!\to\!\frac{104}{25}\neq 5$, $2E{:}\,25\!\to\!5\!\to\!\frac{9}{5}\!\to\!\frac{216}{125}$; Charge mult.\ $(0,5)\!\to\!(2,4)$: $Q_{\mathrm{raw}}{:}\,5\!\to\!6, 2E{:}\,25\!\to\!20$; Dual SMES flux $5\!\to\!\frac{52}{25}$. \\
+\texttt{M158} & \code{m158\ub hall\ub righi\ub leduc\ub onsager\ub monotonicity\ub breaking\ub master\ub witness} & Righi--Leduc ($g_b{=}g{=}\omega{=}1, V_H{=}19, V_C{=}0$): $(v_1,v_2,v_3)=(9,6,4)$, transverse split $v_2-v_3 = 2 > 0$, $P_{\mathrm{diss}}=38$; Circulator ($g_b{=}\omega{=}2,g{=}0$): $T_{21}{=}1/2, T_{12}{=}0, v{=}(2,2,0)$; Grounded Hall-$C$ $(5,0)\!\to\!(-3,-4)$ ($2E{=}25$); Dissipative Hall-$RC$ $(8,0)\!\to\!(-4,-4)\!\to\!(0,+4)$, $\Delta = -16 < 0$. \\
+\texttt{M159} & \code{m159\ub spice\ub integrator\ub conservation\ub breaking\ub master\ub witness} & Linear LC ($L{=}C{=}\Delta t{=}1$): Forward Euler $2E{:}\,1\!\to\!2\!\to\!\dots\!\to\!8$ ($\det{=}2$), Backward Euler $2E{:}\,1\!\to\!1/2$ ($\det{=}1/2$), Trap $(1,0)\!\to\!(3/5,-4/5)$ ($2E{=}1,\det{=}1$); Quartic $0\!\to\!1\!\to\!2\!\to\!0$: $W_{\mathrm{trap}} = 1+6-10 = -3 < 0$ ($4\text{ cyc}{=}-12$), Cubic $W_{\mathrm{trap}}{=}-1$, Itoh--Abe $W_{\mathrm{DG}} = \frac{3}{4}+\frac{21}{4}-6 = 0$. \\
+\texttt{M160} & \code{m160\ub wave12\ub eight\ub realm\ub conservation\ub breaking\ub grand\ub master\ub witness} & Certifies all 8 realms simultaneously, including $N{=}4$ doubling ring holonomy $2^4 = 16 \neq 1 \implies w_k \equiv 0$, skew triad $P_{\mathrm{skew}}{=}0$ with cycle work $-4$ and $\Delta{=}-16$, quartic step defect $-3$ vs.\ $0$ DG, and exact \texttt{= 0} extended-universe ledger restoration. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Hardware Verification Across 32 Wave~12 \texttt{ngspice-39} Netlists (\texttt{Packs 43--50}) and Engineering Design Rules}
+\label{sec:spice}
+
+Every theoretical dichotomy in Wave~12 is paired with four standalone \texttt{ngspice-39}~\cite{ngspice39} netlists (\texttt{Packs 43--50}, 32 netlists total, expanding the \texttt{v152} 224-netlist baseline to \textbf{256/256 PASS (100.0\%)} in 24.61\,s across 10 worker threads). Strict element-card auditing confirms that \textbf{30 of the 32 Wave~12 netlists (93.8\%)} contain \emph{zero} behavioral \texttt{B}-sources: 9 are 100\% \texttt{PHYSICAL\_COTS} (pure passive \texttt{R/L/C/K}, \texttt{1N4148}, \texttt{2N2222A}, \texttt{SW}, and native nonlinear \texttt{C(v)}), 21 are \texttt{HYBRID\_ANALOG} (COTS passives plus linear \texttt{E/G/H/F} controlled op-amp/gyrator/turns-ratio stages, bringing \texttt{v160} cumulative totals to 148 \texttt{PHYSICAL\_COTS}, 43 \texttt{HYBRID\_ANALOG}, and 65 \texttt{BEHAVIORAL\_EMULATION}, i.e., 191/256 or $74.6\%$ non-behavioral), and only 2 (\texttt{B159\_02} and \texttt{B159\_04}) use \texttt{BEHAVIORAL\_EMULATION} specifically to pit SPICE's native \texttt{method=trap} solver on an exact quartic $v=q^3$ branch against an explicit Itoh--Abe discrete-gradient companion subcircuit! Table~\ref{tab:spice32} records the quantitative verification ledger across all 32 Wave~12 benchmarks.
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Wave~12 (\texttt{Packs 43--50}, 32 Netlists) Quantitative \texttt{ngspice-39} vs.\ Stock Lean~4.15.0 Verification Ledger (\texttt{256/256 PASS} in \texttt{v160}).}
+\label{tab:spice32}
+\tiny
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabularx}{\textwidth}{@{}llp{1.45cm}YYcc@{}}
+\toprule
+\textbf{ID} & \textbf{Mod.} & \textbf{Scrutiny} & \textbf{Lean 4 Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured Hardware / Solver Output} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B153\_01} & M153 & \texttt{PHYS\_COTS} & $\alpha_F{=}0.990000 (<1)$, 2-term KCL deficit $I_E{-}I_C = +10.000\,\mu\mathrm{A}$, 3-term $=0$ & EM 2N2222: $I_E{-}I_C{=}+10.0000\,\mu\mathrm{A}$ (res $-5\,\mathrm{pA}$); COTS 2N2222A: $\alpha_F{=}0.98794, +12.060\,\mu\mathrm{A}$ & $9.00\text{e-}07$ & \textbf{PASS} \\
+\texttt{B153\_02} & M153 & \texttt{HYB\_ANALOG} & $I_{\mathrm{in}}{=}2\,\mathrm{mA}, M{=}3 \implies \mathrm{div}_1{=}-4\,\mathrm{mA}$, Stage-3 $I_3{=}54.000\,\mathrm{mA}$ ($27\times$, $+52\,\mathrm{mA}$) & $I=[2.000, 6.000, 18.000, 54.000]\,\mathrm{mA}$, $\mathrm{div}_1{=}-4.0000\,\mathrm{mA}$, net creation $+52.0000\,\mathrm{mA}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B153\_03} & M153 & \texttt{PHYS\_COTS} & Phase-2 all-node KCL $=0\,\mathrm{A}$, Same-graph $=0\,\mathrm{W}$, Dual $\langle v^{(1)},i^{(2)}\rangle = +16.000\,\mathrm{W}$ & $v^{(1)}{=}(5.000,3.000)\,\mathrm{V}$, $i^{(2)}{=}(2.000,1.9993)\,\mathrm{A}$, Same $=1.39\,\mathrm{mW}$, Dual $=+15.9979\,\mathrm{W}$ & $3.49\text{e-}04$ & \textbf{PASS} \\
+\texttt{B153\_04} & M153 & \texttt{PHYS\_COTS} & H-Bridge Phase-2 KCL $=0\,\mathrm{A}$, Same-graph $=0\,\mathrm{W}$, Cross $\langle v^{(1)},i^{(2)}\rangle = +20.000\,\mathrm{W}$ & $v^{(1)}{=}(5.000,5.000)\,\mathrm{V}$, $i^{(2)}{=}(2.000,1.9998)\,\mathrm{A}$, Same $=0.87\,\mathrm{mW}$, Cross $=+19.9991\,\mathrm{W}$ & $8.70\text{e-}05$ & \textbf{PASS} \\
+\texttt{B154\_01} & M154 & \texttt{PHYS\_COTS} & Closed cavity ($Z_{\mathrm{rad}}{=}\infty$): $Q_{\mathrm{tot}}{=}4.0000\,\mu\mathrm{C}$, $U_{\mathrm{tot}}{=}5.0000\,\mu\mathrm{J}$ across 10 cycles & $Q(10T)=4.00000\,\mu\mathrm{C}$, $U(10T)=4.99999\,\mu\mathrm{J}$ & $1.99\text{e-}06$ & \textbf{PASS} \\
+\texttt{B154\_02} & M154 & \texttt{PHYS\_COTS} & Closed $Q_{\mathrm{trans}}{=}40.00\,\mu\mathrm{C}$; Proca-coupled $Q_0 - Q_{\mathrm{trans}} \equiv Q_{\mathrm{Proca}}$ & Closed $40.0000\,\mu\mathrm{C}$; Proca $Q_{\mathrm{trans}}{=}0.9754\,\mu\mathrm{C}$, deficit $+39.0246\,\mu\mathrm{C} = Q_{\mathrm{Proca}}$ & $8.25\text{e-}08$ & \textbf{PASS} \\
+\texttt{B154\_03} & M154 & \texttt{PHYS\_COTS} & Resistor-free cavity $U(0){=}8.000\,\mu\mathrm{J}$ decays via $50\,\Omega$ port with $U(0)-U(t)=W_{\mathrm{rad}}(t)$ & $U(0.4\,\mathrm{ms}){=}0.2543\,\mu\mathrm{J} + W_{\mathrm{rad}}{=}7.7458\,\mu\mathrm{J} = 8.0001\,\mu\mathrm{J}$; $U(6\,\mathrm{ms}){=}0.00\,\mathrm{nJ}$ & $1.25\text{e-}05$ & \textbf{PASS} \\
+\texttt{B154\_04} & M154 & \texttt{PHYS\_COTS} & Source-free cavity $U_0{=}0.500\,\mu\mathrm{J}$ super-accumulates $>10\times$ matching Silver--M\"uller flux & $U_0{=}0.4998\,\mu\mathrm{J} \to U_1{=}7.9997\,\mu\mathrm{J}$ ($16.01\times$), $\Delta U{=}+7.4999\,\mu\mathrm{J}$ vs.\ flux $+7.5000\,\mu\mathrm{J}$ & $1.74\text{e-}05$ & \textbf{PASS} \\
+\texttt{B155\_01} & M155 & \texttt{HYB\_ANALOG} & Constant $Q{=}4.000\,\mu\mathrm{C}$, $C{:}\,4\!\to\!2\,\mu\mathrm{F} \implies V{:}\,1\!\to\!2\,\mathrm{V}$, $U{:}\,2.000\!\to\!4.000\,\mu\mathrm{J}$ ($2\times$) & $Q=4.0000\,\mu\mathrm{C}$, $V=1.0000\to 2.0000\,\mathrm{V}$, $U=2.0000\to 4.0000\,\mu\mathrm{J}$ ($2.0000\times$) & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B155\_02} & M155 & \texttt{HYB\_ANALOG} & 4-stroke $2f_0$ LC pump: $U_0{=}2.00\,\mu\mathrm{J} \to [4, 8, 16, 32]\,\mu\mathrm{J}$ ($16.00\times$, $W_{\mathrm{pump}}{=}30.00\,\mu\mathrm{J}$) & $U = [2.000, 3.992, 7.971, 15.936, 31.868]\,\mu\mathrm{J}$ (Gain $15.934\times$, $\Delta U = 29.869\,\mu\mathrm{J}$) & $4.11\text{e-}03$ & \textbf{PASS} \\
+\texttt{B155\_03} & M155 & \texttt{HYB\_ANALOG} & Shorted coil $\psi_0{=}10.00\,\mathrm{mWb}$, $L{:}\,5\!\to\!1\,\mathrm{mH} \implies I{:}\,2\!\to\!10\,\mathrm{A}$, $U_L{:}\,10\!\to\!50\,\mathrm{mJ}$ ($5\times$) & $\psi=10.0000\,\mathrm{mWb}$, $I=2.0000\to 10.0000\,\mathrm{A}$, $U_L=10.0000\to 50.0000\,\mathrm{mJ}$ ($5.0000\times$) & $5.00\text{e-}06$ & \textbf{PASS} \\
+\texttt{B155\_04} & M155 & \texttt{HYB\_ANALOG} & Herm MR $=0\,\mathrm{mW}$; Non-Herm MR $=-60.00\,\mathrm{mW}$, $P_1(V_2{=}3\text{V})=P_1(100\text{V})=8.00\,\mathrm{mW}$ & Herm MR $=0.0000\,\mathrm{mW}$; Non-Herm MR $=-60.0000\,\mathrm{mW}$; $P_1(3\text{V}){=}P_1(100\text{V}){=}8.0000\,\mathrm{mW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_01} & M156 & \texttt{HYB\_ANALOG} & Gyrator ($g{=}2\,\mathrm{mS}$): $\det\mathbf{T}=-1.000$, $\det(\mathbf{T}^2)=+1.000$, $P_1+P_2=0.000\,\mathrm{W}$ & $\det\mathbf{T}=-1.000000$, $\det(\mathbf{T}^2)=+1.000000$, $P_1+P_2=+0.000\,\mathrm{pW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_02} & M156 & \texttt{HYB\_ANALOG} & Isolator ($g_m{=}G{=}1\,\mathrm{mS}$): $\det=0, S_{12}=0$; 3-stage ($\det{=}3$): $\det(\mathbf{T}^3)=27.000$ & Isolator $\det=0, S_{12}=0$; 3-stage $\mathbf{T}^3=(14,13\text{k},13\text{mS},14) \implies \det=27.000000$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_03} & M156 & \texttt{HYB\_ANALOG} & Unilateral $S_{21}{=}2.000$, $|S_{11}|^2+|S_{21}|^2=4.000 (>1)$, $|S_{22}|^2+|S_{12}|^2=0$, $P_1+P_2=-3\,\mathrm{mW}$ & $\mathbf{S}=(0,0;2.0000,0)$, $|S_{11}|^2+|S_{21}|^2=4.000000$, $P_1+P_2=-3.00000\,\mathrm{mW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_04} & M156 & \texttt{HYB\_ANALOG} & Anti-recip dimer ($k_{12}{=}+2,k_{21}{=}-2$) at $3\,\mathrm{ms}$: $\Delta x{=}1, P_{\mathrm{tot}}{=}12, v_{\mathrm{cm}}{=}6, x_{\mathrm{cm}}{=}9.5$ & Anti-recip: $\Delta x{=}1.0000, P_{\mathrm{tot}}{=}+12.0000, v_{\mathrm{cm}}{=}+6.0000, x_{\mathrm{cm}}{=}+9.5000$; Recip $P_{\mathrm{tot}}{=}0$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B157\_01} & M157 & \texttt{HYB\_ANALOG} & $1:2$ Charge mult.\ $(0,5)\,\mathrm{V}\!\to\!(2,4)\,\mathrm{V}$: $Q_{\mathrm{raw}}\,5\!\to\!6\,\mathrm{mC}$ ($+20\%$), $E\,12.5\!\to\!10.0\,\mathrm{mJ}$ & $V=(2.00000,4.00000)\,\mathrm{V}$, $Q_{\mathrm{raw}}=5.0000\to 6.0000\,\mathrm{mC}$, $E=12.5000\to 10.0000\,\mathrm{mJ}$ & $2.00\text{e-}11$ & \textbf{PASS} \\
+\texttt{B157\_02} & M157 & \texttt{HYB\_ANALOG} & Open tree $I_{\mathrm{tree}} = q_1+2q_2+4q_3 = 5.0000\,\mathrm{mC}$ invariant; $V_{\mathrm{eq}}=(5/21,10/21,20/21)\,\mathrm{V}$ & Simul \& Seq $I_{\mathrm{tree}}=5.00000\,\mathrm{mC}$, $V=(0.23810,0.47619,0.95238)\,\mathrm{V}$ & $1.60\text{e-}07$ & \textbf{PASS} \\
+\texttt{B157\_03} & M157 & \texttt{HYB\_ANALOG} & $\mathcal{H}_{\mathrm{loop}}{=}8$: $(5,0,0)\!\to\!(1.12,0.40,0.56)\,\mathrm{V}$, $Q_{\mathrm{raw}}{=}2.08\,\mathrm{mC}$, $I_{\mathrm{tree}}{:}\,5\!\to\!4.16\,\mathrm{mC}$, $E{=}0.864\,\mathrm{mJ}$ & $V(s_3)=(1.12000,0.40000,0.56000)\,\mathrm{V}$, $Q_{\mathrm{raw}}=2.08000\,\mathrm{mC}$, $I_{\mathrm{tree}}=4.16000\,\mathrm{mC}$, $E=0.86400\,\mathrm{mJ}$ & $2.09\text{e-}16$ & \textbf{PASS} \\
+\texttt{B157\_04} & M157 & \texttt{HYB\_ANALOG} & From $(5,3,2)\,\mathrm{V}$ ($E_0{=}19\,\mathrm{mJ}$): $E(1){=}7.43304\,\mathrm{mJ}$, geometric collapse $E(k)\to 0$ & $E(1){=}7.43296\,\mathrm{mJ}, E(4){=}517.58\,\mu\mathrm{J}, E(8){=}15.21\,\mu\mathrm{J}, E(20){=}0.386\,\mathrm{nJ}$ & $1.35\text{e-}06$ & \textbf{PASS} \\
+\texttt{B158\_01} & M158 & \texttt{HYB\_ANALOG} & $+B$: $V{=}(9,6,4)\,\mathrm{V}$ ($v_2{-}v_3{=}+2\,\mathrm{V}$), $P_{\mathrm{skew}}{=}0$, $P_{\mathrm{diss}}{=}38\,\mathrm{mW}$; $-B$: $V{=}(9,4,6)\,\mathrm{V}$ & $+B$: $V{=}(9.0000,6.0000,4.0000)\,\mathrm{V}$, $P_{\mathrm{skew}}{=}0.00\,\mathrm{pW}$, $P_{\mathrm{diss}}{=}38.0000\,\mathrm{mW}$; $-B$: $\Delta v_{23}{=}-2\,\mathrm{V}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B158\_02} & M158 & \texttt{HYB\_ANALOG} & 3-Port Chiral Circulator: $V{=}(2,2,0)\,\mathrm{V}$, $T_{21}{=}0.5, T_{12}{=}0$, $P_2{=}8\,\mathrm{mW}$ ($100\%$), $P_3{=}0$ & $V{=}(2.00000,2.00000,0.00000)\,\mathrm{V}$, $T_{21}{=}0.50000, T_{12}{=}0.00000$, $P_2{=}8.00000\,\mathrm{mW}, P_3{=}0\,\mathrm{pW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B158\_03} & M158 & \texttt{HYB\_ANALOG} & 0-inductor grounded Hall-$C$ from $(5,0)\,\mathrm{V}$: hits $(-3,-4)\,\mathrm{V}$ \& $(-5,0)\,\mathrm{V}$, $v_1^2+v_2^2\equiv 25$ & $V_{\mathrm{pyth}}{=}(-3.0000,-4.0000)\,\mathrm{V}$, $V(T/2){=}(-5.0000,0)\,\mathrm{V}$, $v_1^2+v_2^2 = 25.0000\,\mathrm{V}^2$ & $3.33\text{e-}07$ & \textbf{PASS} \\
+\texttt{B158\_04} & M158 & \texttt{HYB\_ANALOG} & Dissipative grounded Hall-$RC$ ($\Delta{=}-16<0$): $v_2{=}-3.651\,\mathrm{V} \to +0.758\,\mathrm{V}$ rebound & $v_2(T/4){=}-3.64751\,\mathrm{V} \to v_2(3T/4){=}+0.75824\,\mathrm{V}$; $v_1(T/2){=}-1.66304\,\mathrm{V} \to +0.34571\,\mathrm{V}$ & $7.34\text{e-}07$ & \textbf{PASS} \\
+\texttt{B159\_01} & M159 & \texttt{PHYS\_COTS} & Linear LC ($100T$, $E_0{=}50\,\mu\mathrm{J}$): Trap drift $<0.2\%$, Gear phantom damping destroys $>40\%$ & $E_{\mathrm{trap}}(100T)=49.9785\,\mu\mathrm{J}$ ($0.043\%$); $E_{\mathrm{gear}}(100T)=0.0177\,\mu\mathrm{J}$ ($99.96\%$ destroyed!) & $4.29\text{e-}04$ & \textbf{PASS} \\
+\texttt{B159\_02} & M159 & \texttt{BEH\_EMUL} & Quartic cycle $0\!\to\!1\!\to\!2\!\to\!0$: $W_{\mathrm{DG}}{=}0\,\mathrm{J}$, $W_{\mathrm{trap}}(h{=}1){=}-3.000\,\mathrm{J} (<0)$ & $W_{\mathrm{trap}}(h{=}1)=-3.0018\,\mathrm{J}$, $W_{\mathrm{trap}}(h{=}0.25)=-0.0888\,\mathrm{J}$, $W_{\mathrm{DG}}=0.0000\,\mathrm{J}$ & $6.08\text{e-}04$ & \textbf{PASS} \\
+\texttt{B159\_03} & M159 & \texttt{PHYS\_COTS} & Nonlinear varactor LC ($E_0{=}20.25\,\mu\mathrm{J}$): Coarse Trap ripple $>0.1\%$, Gear loses $>30\%$ & Fine ref $20.250\,\mu\mathrm{J}$; Coarse Trap $|\Delta E|=5.908\,\mu\mathrm{J}$ ($29.2\%$); Gear $E_{\mathrm{end}}=1.867\,\mu\mathrm{J}$ ($90.8\%$ lost) & $2.47\text{e-}06$ & \textbf{PASS} \\
+\texttt{B159\_04} & M159 & \texttt{BEH\_EMUL} & At $q{=}2$: $W_{\mathrm{DG}}{=}U(2){=}4\,\mathrm{J}$ vs.\ $W_{\mathrm{trap}}{=}5\,\mathrm{J}$; 3- \& 7-stroke closed $W_{\mathrm{DG}}{=}0\,\mathrm{J}$ & Mid($q{=}2$): $W_{\mathrm{DG}}{=}4.0000\,\mathrm{J}$ vs.\ $W_{\mathrm{trap}}{=}5.0000\,\mathrm{J}$; 3-stroke $W_{\mathrm{DG}}{=}+2.8\text{e-}6\,\mathrm{J}$ vs.\ $-3.0000\,\mathrm{J}$ & $1.29\text{e-}04$ & \textbf{PASS} \\
+\texttt{B160\_01} & M160 & \texttt{HYB\_ANALOG} & $N{=}4$ Ring ($\mathcal{H}_{\mathrm{loop}}{=}16$): Tree $I_4{=}5\,\mathrm{mC} \to$ Cyc~1 $V{=}(0.928,0.400,0.160,0.464)\,\mathrm{V}$, $E\to 0$ & Tree $I_4{=}5.0000\,\mathrm{mC} \to$ Cyc~1 $V{=}(0.9280,0.4000,0.1600,0.4640)\,\mathrm{V}$ ($I_4{=}6.080\,\mathrm{mC}$), $E(8){=}1.04\,\mu\mathrm{J}$ & $2.50\text{e-}07$ & \textbf{PASS} \\
+\texttt{B160\_02} & M160 & \texttt{HYB\_ANALOG} & Zero-Power Skew Triad: Hall $\Delta v_{23}{=}+2\,\mathrm{V}$ at $P_{\mathrm{skew}}{=}0$; Gyrator $\det{=}-1$ at $P_{\mathrm{skew}}{=}0$ & Hall $\Delta v_{23}{=}+2.000000\,\mathrm{V}$ ($P_{\mathrm{skew}}{=}0.00\,\mathrm{pW}$); Gyrator $\det=-1.000000$ ($P_{\mathrm{skew}}{=}0.00\,\mathrm{pW}$) & $5.20\text{e-}18$ & \textbf{PASS} \\
+\texttt{B160\_03} & M160 & \texttt{HYB\_ANALOG} & Extended-Universe Ledger: Tank $\Delta U = W_{\mathrm{pump}} = +30\,\mu\mathrm{J}$; Cavity $-\Delta U = W_{\mathrm{rad}} = +8\,\mu\mathrm{J}$ & Tank $\Delta U{=}+29.8685\,\mu\mathrm{J}$ vs.\ $W_{\mathrm{pump}}{=}+29.8768\,\mu\mathrm{J}$; Cavity $-\Delta U = W_{\mathrm{rad}} = +8.0000\,\mu\mathrm{J}$ & $2.79\text{e-}04$ & \textbf{PASS} \\
+\texttt{B160\_04} & M160 & \texttt{HYB\_ANALOG} & End-to-End 4-Realm Cascade: Pump $2.5\!\to\!5\,\mathrm{V} \to$ Hall Circ $(2.5,2.5,0)\,\mathrm{V} \to 1{:}2$ Mult $Q{=}6\,\mathrm{mC}$ & Pump $2.5000\!\to\!5.0000\,\mathrm{V}$; Circ $(2.5000,2.5000,0.0000)\,\mathrm{V}$; $1{:}2$ Out $(2.0000,4.0000)\,\mathrm{V}, Q{=}6.0000\,\mathrm{mC}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Complete Index of All 126 Public Wave~12 Zero-Axiom Theorems (\texttt{M153}--\texttt{M160})}
+\label{subsec:theorem_index}
+
+To provide a self-contained formal audit checklist between this monograph and the unified Stock Lean~4.15.0 monolith (\texttt{v160}), Table~\ref{tab:complete_index} enumerates every public theorem across \texttt{M153}--\texttt{M160} alongside its exact mathematical conservation dichotomy and primary \texttt{ngspice-39} hardware benchmark.
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Architectural Directory of All 126 Public 100\%-Zero-Axiom Theorems Formalized in Wave~12 (\texttt{M153}--\texttt{M160}).}
+\label{tab:complete_index}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}llYc@{}}
+\toprule
+\textbf{Mod.} & \textbf{Theorem Family} & \textbf{Verified Stock Lean 4.15.0 Public Theorem Identifiers (\texttt{0} Axioms)} & \textbf{Bench} \\
+\midrule
+\texttt{M153} & Gain KCL (1--6) & \code{m153\ub unit\ub gain\ub recovers\ub classical\ub operators}, \code{m153\ub global\ub gain\ub kcl\ub anomaly\ub identity}, \code{m153\ub single\ub branch\ub kcl\ub conservation\ub iff\ub unit\ub gain}, \code{m153\ub universal\ub global\ub kcl\ub iff\ub all\ub unit\ub gain}, \code{m153\ub avalanche\ub and\ub recombination\ub strict\ub sign\ub dichotomy}, \code{m153\ub uniform\ub nonunit\ub gain\ub forbids\ub positive\ub closed\ub circulation} & \texttt{B153\_01} \\
+\texttt{M153} & Dual Tellegen (7--13) & \code{m153\ub generalized\ub gain\ub green\ub gauss\ub adjoint}, \code{m153\ub broken\ub standard\ub tellegen\ub gain\ub anomaly}, \code{m153\ub gain\ub continuity\ub breaks\ub classical\ub tellegen\ub orthogonality}, \code{m153\ub dual\ub graph\ub tellegen\ub mismatch\ub identity}, \code{m153\ub unified\ub dual\ub gain\ub faraday\ub tellegen\ub decomposition}, \code{m153\ub switched\ub capacitor\ub dual\ub graph\ub tellegen\ub breaking}, \code{m153\ub two\ub node\ub h\ub bridge\ub commutator\ub tellegen\ub breaking} & \texttt{B153\_03,04} \\
+\texttt{M153} & Cascades \& Witness (14--16) & \code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}, \code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}, \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness} & \texttt{B153\_02} \\
+\midrule
+\texttt{M154} & Torsion \& Proca (1--7) & \code{m154\ub matrix\ub cochain\ub torsion\ub emergence}, \code{m154\ub matrix\ub open\ub stokes\ub adjoint\ub emergence}, \code{m154\ub closed\ub torsion\ub free\ub recovers\ub root\ub conservation}, \code{m154\ub torsion\ub charge\ub continuity\ub breaking\ub iff}, \code{m154\ub global\ub charge\ub nonconservation\ub from\ub vertex\ub torsion}, \code{m154\ub proca\ub axion\ub ampere\ub continuity\ub breaking}, \code{m154\ub proca\ub graph\ub divergence\ub unconditional\ub breaking} & \texttt{B154\_01,02} \\
+\texttt{M154} & Open Poynting (8--16) & \code{m154\ub open\ub boundary\ub continuum\ub poynting\ub breaking\ub identity}, \code{m154\ub open\ub boundary\ub midpoint\ub discrete\ub poynting\ub breaking}, \code{m154\ub open\ub boundary\ub dielectric\ub conductivity\ub poynting\ub breaking}, \code{m154\ub silver\ub muller\ub wave\ub port\ub flux\ub decomposition}, \code{m154\ub radiative\ub leakage\ub strict\ub energy\ub decay\ub without\ub resistors}, \code{m154\ub coherent\ub aperture\ub super\ub accumulation\ub energy\ub growth}, \code{m154\ub multistep\ub open\ub trajectory\ub energy\ub nonconservation}, \code{m154\ub orthogonality\ub of\ub torsion\ub and\ub stokes\ub breaking}, \code{m154\ub de\ub rham\ub torsion\ub poynting\ub breaking\ub master\ub witness} & \texttt{B154\_03,04} \\
+\midrule
+\texttt{M155} & Parametric Noether (1--9) & \code{m155\ub constitutive\ub electrostatic\ub magnetic\ub energy\ub equivalence}, \code{m155\ub isolated\ub capacitor\ub discrete\ub noether\ub energy\ub anomaly}, \code{m155\ub constant\ub charge\ub vs\ub constant\ub voltage\ub duality\ub asymmetry}, \code{m155\ub zero\ub charge\ub capacitance\ub reset\ub zero\ub energy\ub cost}, \code{m155\ub four\ub stroke\ub parametric\ub lc\ub pump\ub half\ub cycle\ub gain}, \code{m155\ub k\ub cycle\ub exponential\ub parametric\ub energy\ub growth}, \code{m155\ub parametric\ub elastance\ub pump\ub work\ub ledger}, \code{m155\ub isolated\ub inductor\ub flux\ub compression\ub energy\ub anomaly}, \code{m155\ub dual\ub modulated\ub lc\ub simultaneous\ub step\ub noether\ub ledger} & \texttt{B155\_01..03} \\
+\texttt{M155} & Manley--Rowe \& Jump (10--15) & \code{m155\ub hermitian\ub lossless\ub parametric\ub mixer\ub manley\ub rowe\ub conservation}, \code{m155\ub non\ub hermitian\ub parametric\ub mixer\ub manley\ub rowe\ub breaking}, \code{m155\ub combined\ub reactive\ub conductance\ub modulation\ub unidirectional\ub isolator}, \code{m155\ub quadrature\ub 2d\ub non\ub hermitian\ub manley\ub rowe\ub anomaly}, \code{m155\ub spacetime\ub transmission\ub line\ub temporal\ub jump\ub energy\ub and\ub action}, \code{m155\ub varactor\ub jpa\ub manley\ub rowe\ub breaking\ub master\ub witness} & \texttt{B155\_04} \\
+\midrule
+\texttt{M156} & ABCD Symplectic (1--9) & \code{m156\ub admittance\ub to\ub abcd\ub kcl\ub and\ub det\ub identity}, \code{m156\ub abcd\ub symplectic\ub form\ub scaling}, \code{m156\ub symplectic\ub liouville\ub reciprocity\ub iff}, \code{m156\ub tellegen\ub gyrator\ub antisymplectic\ub lossless}, \code{m156\ub hybrid\ub bridge\ub abcd\ub det\ub formula}, \code{m156\ub hybrid\ub bridge\ub four\ub phase\ub space\ub regimes}, \code{m156\ub abcd\ub cascade\ub composition\ub and\ub mul\ub det}, \code{m156\ub k\ub stage\ub cascade\ub exponential\ub det\ub divergence}, \code{m156\ub gyrator\ub cascade\ub parity\ub restoration} & \texttt{B156\_01,02} \\
+\texttt{M156} & Unitarity \& Dimer (10--16) & \code{m156\ub port\ub wave\ub power\ub and\ub passive\ub unitarity\ub law}, \code{m156\ub kcl\ub to\ub scattering\ub matrix\ub and\ub reciprocity\ub iff}, \code{m156\ub unilateral\ub transconductance\ub unitarity\ub and\ub reciprocity\ub breaking}, \code{m156\ub dimer\ub momentum\ub step\ub anomaly\ub and\ub newton3\ub iff}, \code{m156\ub dimer\ub multistep\ub momentum\ub generation}, \code{m156\ub antireciprocal\ub dimer\ub exact\ub self\ub propelling\ub soliton}, \code{m156\ub nonreciprocal\ub symplectic\ub momentum\ub breaking\ub master\ub witness} & \texttt{B156\_03,04} \\
+\midrule
+\texttt{M157} & Ratio \& Tree (1--7) & \code{m157\ub raw\ub ratio\ub coupler\ub transient\ub and\ub equilibrium\ub emergence}, \code{m157\ub discrete\ub midpoint\ub ratio\ub step\ub joule\ub and\ub charge\ub defect}, \code{m157\ub scalar\ub charge\ub conservation\ub breaking\ub exact\ub formula\ub and\ub iff}, \code{m157\ub passive\ub ratio\ub joule\ub energy\ub drop\ub and\ub charge\ub multiplication}, \code{m157\ub dual\ub tapped\ub autotransformer\ub smes\ub flux\ub breaking\ub and\ub energy\ub drop}, \code{m157\ub open\ub tree\ub gauge\ub weighted\ub charge\ub conservation\ub all\ub schedules}, \code{m157\ub open\ub tree\ub positive\ub energy\ub floor\ub and\ub nontrivial\ub equilibrium} & \texttt{B157\_01,02} \\
+\texttt{M157} & Loop Holonomy (8--15) & \code{m157\ub edge\ub linear\ub law\ub invariance\ub characterization}, \code{m157\ub frustrated\ub holonomy\ub forces\ub trivial\ub zero\ub weights}, \code{m157\ub frustrated\ub holonomy\ub destroys\ub all\ub linear\ub conservation\ub laws\ub iff}, \code{m157\ub wilson\ub loop\ub gauge\ub invariance\ub and\ub cohomological\ub flatness\ub iff}, \code{m157\ub frustrated\ub holonomy\ub unique\ub vacuum\ub equilibrium\ub and\ub cycle\ub strict\ub dissipation}, \code{m157\ub symmetric\ub doubling\ub holonomy\ub uniform\ub geometric\ub energy\ub extinction}, \code{m157\ub dual\ub smes\ub frustrated\ub holonomy\ub destroys\ub all\ub linear\ub flux\ub laws\ub iff}, \code{m157\ub frustrated\ub holonomy\ub charge\ub flux\ub breaking\ub master\ub witness} & \texttt{B157\_03,04} \\
+\midrule
+\texttt{M158} & Hall Ring (1--7) & \code{m158\ub hall\ub ring\ub charge\ub conservation\ub and\ub skew\ub orthogonality}, \code{m158\ub hall\ub ring\ub dissipation\ub omega\ub invariance\ub and\ub passivity}, \code{m158\ub chiral\ub edge\ub decomposition\ub and\ub equilibrium\ub vortex\ub breaking}, \code{m158\ub righi\ub leduc\ub three\ub node\ub steady\ub state\ub solution}, \code{m158\ub onsager\ub transverse\ub symmetry\ub iff\ub zero\ub hall}, \code{m158\ub onsager\ub casimir\ub magnetic\ub reversal\ub reciprocity}, \code{m158\ub three\ub port\ub chiral\ub circulator\ub nonreciprocal\ub routing} & \texttt{B158\_01,02} \\
+\texttt{M158} & Grounded Hall-$RC$ (8--16) & \code{m158\ub grounded\ub hall\ub rc\ub midpoint\ub step\ub unique\ub solution}, \code{m158\ub grounded\ub hall\ub rc\ub exact\ub energy\ub passivity}, \code{m158\ub grounded\ub hall\ub rc\ub breaks\ub positivity\ub and\ub monotonicity\ub iff}, \code{m158\ub dissipative\ub grounded\ub hall\ub rc\ub underdamped\ub rebound\ub oscillation}, \code{m158\ub lossless\ub grounded\ub gyrator\ub four\ub step\ub harmonic\ub periodicity}, \code{m158\ub hall\ub rc\ub spectral\ub discriminant\ub dichotomy}, \code{m158\ub isotropic\ub hall\ub rc\ub no\ub real\ub eigenvalue}, \code{m158\ub general\ub hall\ub threshold\ub breaks\ub real\ub eigenvalues}, \code{m158\ub hall\ub righi\ub leduc\ub onsager\ub monotonicity\ub breaking\ub master\ub witness} & \texttt{B158\_03,04} \\
+\midrule
+\texttt{M159} & Linear \& Cubic (1--8) & \code{m159\ub forward\ub euler\ub single\ub step\ub energy\ub creation}, \code{m159\ub forward\ub euler\ub multistep\ub exponential\ub explosion}, \code{m159\ub backward\ub euler\ub implicit\ub solver\ub and\ub energy\ub destruction}, \code{m159\ub backward\ub euler\ub multistep\ub phantom\ub damping}, \code{m159\ub trapezoidal\ub linear\ub lc\ub exact\ub energy\ub and\ub symplectic\ub conservation}, \code{m159\ub trapezoidal\ub cubic\ub varactor\ub energy\ub breaking\ub and\ub dg\ub cure}, \code{m159\ub itoh\ub abe\ub discrete\ub gradient\ub consistency\ub and\ub exact\ub work}, \code{m159\ub itoh\ub abe\ub vs\ub trapezoidal\ub defect\ub characterization} & \texttt{B159\_01} \\
+\texttt{M159} & Quartic \& Itoh--Abe (9--16) & \code{m159\ub trapezoidal\ub quartic\ub capacitor\ub energy\ub conservation\ub breaking\ub identity}, \code{m159\ub trapezoidal\ub quartic\ub conservation\ub iff\ub linear}, \code{m159\ub spice\ub trapezoidal\ub closed\ub three\ub step\ub cycle\ub energy\ub extraction}, \code{m159\ub spice\ub trapezoidal\ub repeated\ub cycle\ub unbounded\ub perpetual\ub motion}, \code{m159\ub itoh\ub abe\ub arbitrary\ub closed\ub cycle\ub zero\ub work}, \code{m159\ub coupled\ub nonlinear\ub lc\ub tank\ub trapezoidal\ub breaking\ub vs\ub dg\ub conservation}, \code{m159\ub damped\ub nonlinear\ub rlc\ub itoh\ub abe\ub strict\ub passivity}, \code{m159\ub spice\ub integrator\ub conservation\ub breaking\ub master\ub witness} & \texttt{B159\_02..04} \\
+\midrule
+\texttt{M160} & Master Synthesis (1--16) & \code{m160\ub universal\ub adjoint\ub defect\ub conservation\ub dichotomy}, \code{m160\ub gain\ub incidence\ub kcl\ub and\ub tellegen\ub adjoint\ub specialization}, \code{m160\ub dual\ub graph\ub topology\ub swap\ub tellegen\ub adjoint\ub specialization}, \code{m160\ub open\ub boundary\ub stokes\ub poynting\ub adjoint\ub specialization}, \code{m160\ub universal\ub noether\ub time\ub varying\ub invariant\ub ledger}, \code{m160\ub parametric\ub reactance\ub noether\ub specialization}, \code{m160\ub parallel\ub transport\ub chain\ub product\ub formula}, \code{m160\ub arbitrary\ub n\ub cycle\ub holonomy\ub linear\ub conservation\ub iff}, \code{m160\ub uniform\ub gain\ub ring\ub holonomy\ub obstruction}, \code{m160\ub skew\ub asymmetry\ub fourfold\ub conservation\ub breaking\ub unification}, \code{m160\ub symplectic\ub determinant\ub and\ub scattering\ub unitarity\ub breaking}, \code{m160\ub hall\ub grounded\ub capacitor\ub norm\ub rotation\ub monotonicity\ub breaking}, \code{m160\ub spice\ub trapezoidal\ub quartic\ub drift\ub vs\ub itoh\ub abe\ub discrete\ub gradient}, \code{m160\ub extended\ub universe\ub ledger\ub restoration}, \code{m160\ub master\ub taxonomy\ub conservation\ub iff\ub vanishing\ub obstructions}, \code{m160\ub wave12\ub eight\ub realm\ub conservation\ub breaking\ub grand\ub master\ub witness} & \texttt{B160\_01..04} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Practical Engineering Deployment Guidelines}
+\label{sec:guidelines}
+
+\takeaway{1.\ Never Apply Single-Phase Tellegen or Unweighted Charge Conservation Across Switched/Ratio Topologies (\texttt{M153}, \texttt{M157})}{In switched-capacitor power converters, Marx pulse generators, and tapped-autotransformer SMES banks, unweighted coulomb or weber totals $\sum q_k, \sum \Phi_k$ are \emph{not} conserved ($r\neq 1$). Always audit energy via the $r$-weighted Lagrange quadratic drop $\frac{C_a C_b(r v_a - v_b)^2}{2(C_a + r^2 C_b)} \ge 0$, and prevent parasitic non-unit turns-ratio loops ($r_{12}r_{23}r_{31}\neq 1$) in multi-winding balancers unless autonomous floating DC-link energy extinction to $(0,0,0)\,\mathrm{V}$ is explicitly desired.}
+
+\takeaway{2.\ Replace SPICE \texttt{method=trap} and \texttt{method=gear} on Long-Horizon Nonlinear Varactor/Ferroic Tanks (\texttt{M159})}{SPICE \texttt{method=gear} introduces massive phantom damping ($99.96\%$ linear LC energy loss over $100T$ at 20 steps/cycle), while \texttt{method=trap} ceases to be energy-conserving the instant $C(v)$ has non-zero cubic/quartic elastance ($b\neq 0$), extracting up to $-3\,\mathrm{J}/\text{cycle}$ on asymmetric trajectories. Use Itoh--Abe discrete-gradient companion models ($v_{\mathrm{DG}}$) for unconditional closed-cycle energy exactness.}
+
+\takeaway{3.\ Exploit Zero-Power Skew Gyration and Parametric Conductance-Reactance Cancellation for Non-Reciprocal Front-Ends (\texttt{M155}, \texttt{M156}, \texttt{M158})}{Matching $\gamma_{\mathrm{diss}} = -\kappa_{\mathrm{react}}$ in a modulated varactor-conductance stage or biasing a 3-port Hall/gyrator ring at $\omega = g_b$ creates magnet-free or zero-skew-loss unidirectional isolation ($T_{12}=0, \kappa_{12}=0$) without violating passive thermodynamic passivity.}
+
+\takeaway{4.\ Audit Open Radiating Cavities and Longitudinal Superconducting/Proca Channels with Extended Boundary Ledgers (\texttt{M154}, \texttt{M160})}{Apparent interior energy loss or super-accumulation in lossless electromagnetic cavities equals the integrated Silver--M\"uller wave-port difference $\sum_b Z_{\mathrm{rad},b}(H_{\mathrm{inc},b}^2 - H_{\mathrm{out},b}^2)$, while free-charge deficits on London/Proca channels track $-\kappa_A\,\mathrm{div}\,A$ identically.}
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{2.0pt}
+\bibitem{tellegen1952} B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\bibitem{guillemin1957} E.~A.~Guillemin, \emph{Synthesis of Passive Networks}. New York, NY: Wiley, 1957.
+\bibitem{nagel1975} L.~W.~Nagel, ``SPICE2: A computer program to simulate semiconductor circuits,'' EECS Dept., Univ.\ California, Berkeley, Tech.\ Rep.\ UCB/ERL M520, 1975.
+\bibitem{manley1956} J.~M.~Manley and H.~E.~Rowe, ``Some general properties of nonlinear elements---Part I: General energy relations,'' \emph{Proc.\ IRE}, vol.~44, no.~7, pp.~904--913, 1956.
+\bibitem{onsager1931} L.~Onsager, ``Reciprocal relations in irreversible processes.\ I,'' \emph{Phys.\ Rev.}, vol.~37, no.~4, pp.~405--426, 1931.
+\bibitem{casimir1945} H.~B.~G.~Casimir, ``On Onsager's principle of microscopic reversibility,'' \emph{Rev.\ Mod.\ Phys.}, vol.~17, no.~2--3, pp.~343--350, 1945.
+\bibitem{itoh1988} T.~Itoh and K.~Abe, ``Hamiltonian-conserving discrete canonical equations based on variational difference quotients,'' \emph{J.\ Comput.\ Phys.}, vol.~76, no.~1, pp.~85--102, 1988.
+\bibitem{gonzalez1996} O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, no.~5, pp.~449--467, 1996.
+\bibitem{lean4} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\bibitem{ngspice39} P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+\end{thebibliography}
+
+\end{document}

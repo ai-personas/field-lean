@@ -1,0 +1,3955 @@
+[
+  {
+    "pack": "pack_01",
+    "file": "m04_tellegen_orthogonality.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_tol_leak": 1,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m05_passive_lyapunov_decay.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 2,
+      "R_tol": 2,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m06_two_cap_ideal_singularity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": false,
+    "prec_ok": false,
+    "bb_ok": false,
+    "prec_injected": {
+      "C_esr_leak": 2
+    },
+    "n_metrics": 1,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "CONVERGENCE_SENSITIVE"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m06_two_cap_paradox_rlc.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 2,
+      "R_tol": 1,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m06_two_cap_superconducting_lc.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 2,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m07_lc_tank_trap_vs_gear_drift.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 1,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_01",
+    "file": "m07_rc_step_conservation.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m08_shockley_diode_passivity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m09_nonlinear_ferroelectric_bregman.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": false,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "CONVERGENCE_SENSITIVE"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m09_nonlinear_lc_trap_vs_gear_drift.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m11_saturating_inductor_flux.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 1,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m12_two_inductor_flux_paradox.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m14_coupled_transformer_reciprocity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 6,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_02",
+    "file": "m15_hysteresis_bh_loop_loss.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1,
+      "C_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m17_telegrapher_coax_delay.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "L_dcr": 40,
+      "C_esr_leak": 20
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m18_bertotti_core_loss.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m19_ekv_mosfet_passivity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m19_strukov_memristor_pinched.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 1,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m21_electrothermal_ntc_selfheat.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m22_yee_2d_lc_mesh_wave.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 18,
+      "L_dcr": 24,
+      "R_tol": 13,
+      "C_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_03",
+    "file": "m23_gouy_stodola_exergy_decay.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 2,
+      "R_tol": 2,
+      "C_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m24_dc_squid_interference.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m24_rcsj_josephson_junction.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m25_mems_pull_in_g0_over_3.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m27_jacobi_max_power_reciprocity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 8,
+      "L_dcr": 4,
+      "C_esr_leak": 4
+    },
+    "n_metrics": 17,
+    "prec_med_drift_pct": 0.39,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 2.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m29_seebeck_peltier_kelvin_onsager.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m32_battery_edlc_equalization.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 13,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.923,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 2.571,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_04",
+    "file": "m33_chiral_hall_circulator.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m37_foster_reactance_slope.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 2,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m39_johnson_nyquist_noise.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m40_kron_reduction_triangle.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 27
+    },
+    "n_metrics": 11,
+    "prec_med_drift_pct": 0.458,
+    "prec_max_drift_pct": 0.583,
+    "bb_med_drift_pct": 1.687,
+    "bb_max_drift_pct": 3.351,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m42_helmholtz_memcapacitor_passive.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 4,
+      "R_tol": 4
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 1.423,
+    "prec_max_drift_pct": 3.067,
+    "bb_med_drift_pct": 2.003,
+    "bb_max_drift_pct": 3.618,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m42_naive_memcapacitor_perpetual_motion.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 3,
+      "R_tol": 3
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 1.625,
+    "prec_max_drift_pct": 2.248,
+    "bb_med_drift_pct": 9.201,
+    "bb_max_drift_pct": 13.79,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m43_heaviside_distortionless_line.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_05",
+    "file": "m44_clarke_park_3phase_power.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3,
+      "L_dcr": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m49_deadbeat_2step_precharger.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "R_tol": 6,
+      "C_tol_leak": 2
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.569,
+    "prec_max_drift_pct": 1.489,
+    "bb_med_drift_pct": 0.186,
+    "bb_max_drift_pct": 0.899,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m50_zcs_shuttle_battery_equalizer.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "L_dcr": 1,
+      "R_tol": 3
+    },
+    "n_metrics": 18,
+    "prec_med_drift_pct": 2.564,
+    "prec_max_drift_pct": 296.41,
+    "bb_med_drift_pct": 7.838,
+    "bb_max_drift_pct": 675.135,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m51_zero_backfeed_harvester_bridge.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 5,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.003,
+    "prec_max_drift_pct": 0.108,
+    "bb_med_drift_pct": 0.136,
+    "bb_max_drift_pct": 0.626,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m52_foldback_efuse_thermal.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_esr_leak": 1,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.148,
+    "prec_max_drift_pct": 0.848,
+    "bb_med_drift_pct": 0.509,
+    "bb_max_drift_pct": 0.99,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m53_woodbury_fault_tomography.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 19
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.884,
+    "prec_max_drift_pct": 12.071,
+    "bb_med_drift_pct": 2.179,
+    "bb_max_drift_pct": 80.053,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_06",
+    "file": "m54_3winding_zero_ripple_choke.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 4,
+      "R_tol": 12,
+      "C_tol_leak": 4
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 4.925,
+    "prec_max_drift_pct": 2412.862,
+    "bb_med_drift_pct": 9.354,
+    "bb_max_drift_pct": 9270.482,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m55_modal_emi_neutralizer.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 6,
+      "C_esr_leak": 5
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m56_zobel_cpl_bus_stabilizer.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 3,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 14,
+    "prec_med_drift_pct": 69.432,
+    "prec_max_drift_pct": 357.333,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 376.994,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m57_fibonacci_charge_pump.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_tol_leak": 4,
+      "R_tol": 2
+    },
+    "n_metrics": 11,
+    "prec_med_drift_pct": 0.043,
+    "prec_max_drift_pct": 0.37,
+    "bb_med_drift_pct": 0.332,
+    "bb_max_drift_pct": 5.039,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m58_star_full_duplex_hybrid.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 4,
+      "R_tol": 6
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 1.117,
+    "prec_max_drift_pct": 546289983.334,
+    "bb_med_drift_pct": 2.609,
+    "bb_max_drift_pct": 2161689241.032,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m59_palindromic_chopper_cds.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_tol_leak": 6
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 44.343,
+    "prec_max_drift_pct": 4010068.122,
+    "bb_med_drift_pct": 102.865,
+    "bb_max_drift_pct": 20381000.497,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_07",
+    "file": "m60_gan_zvs_deadtime.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_tol_leak": 4
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 5.557,
+    "prec_max_drift_pct": 470.252,
+    "bb_med_drift_pct": 319.217,
+    "bb_max_drift_pct": 1067.754,
+    "verdict": "PARASITIC_SENSITIVE"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m62_npath_cmos_circulator.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.237,
+    "prec_max_drift_pct": 0.388,
+    "bb_med_drift_pct": 0.618,
+    "bb_max_drift_pct": 1.131,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m65_tapered_lc_tsunami_boost.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 5,
+      "C_esr_leak": 5
+    },
+    "n_metrics": 2,
+    "prec_med_drift_pct": 42.901,
+    "prec_max_drift_pct": 42.901,
+    "bb_med_drift_pct": 55.882,
+    "bb_max_drift_pct": 55.882,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m66_pt_symmetric_wireless_power.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.015,
+    "prec_max_drift_pct": 0.017,
+    "bb_med_drift_pct": 0.008,
+    "bb_max_drift_pct": 0.009,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m67_linvill_nonfoster_nic.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_esr_leak": 5,
+      "L_dcr": 2,
+      "R_tol": 3
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.16,
+    "prec_max_drift_pct": 0.16,
+    "bb_med_drift_pct": 2.565,
+    "bb_max_drift_pct": 2.628,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m68_crlh_pendry_superlens.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_08",
+    "file": "m70_circuit_antilaser_cpa.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m74_topolectric_ssh_zero_mode.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_esr_leak": 35,
+      "C_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m78_4d_tesseract_hypercube.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m80_kramers_spinor_waveguide.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m83_fitzhugh_nagumo_axon_soliton.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m85_faraday_corotation_homopolar.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 2
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.614,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 2.571,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_09",
+    "file": "m90_piezo_energy_harvester.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m101_bruton_fdnr_nullor.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m103_sierpinski_fractal_rg.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m104_bott_duffin_transformerless.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m106_kagome_flatband_caging.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m97_electrical_braess_paradox.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 1.179,
+    "prec_max_drift_pct": 3.023,
+    "bb_med_drift_pct": 6.867,
+    "bb_max_drift_pct": 7.138,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_10",
+    "file": "m98_foster_resistance_sum_rule.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_10",
+    "file": "s27_piezo_bvd_quartz_resonator.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1,
+      "L_dcr": 1,
+      "C_tol": 1,
+      "C_esr_leak": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_11",
+    "file": "m10_nonlinear_multinode_shockley.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_11",
+    "file": "m13_dual_nonlinear_rlc_diode.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_11",
+    "file": "m20_grand_electrodynamic_decay.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 3,
+      "R_tol": 4,
+      "L_dcr": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_11",
+    "file": "m26_coupled_electromechanical_thermal.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 5,
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "C_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_11",
+    "file": "m28_third_law_thermal_fourier_arrow.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 3,
+      "R_tol": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_12",
+    "file": "m30_3d_yee_cube_cohomology.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 54,
+      "R_tol": 49,
+      "L_dcr": 36
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_12",
+    "file": "m31_coenergy_50_50_varactor.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_12",
+    "file": "m34_incremental_l2_contraction.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_tol_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_12",
+    "file": "m35_quarter_wave_impedance_inverter.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 21,
+      "C_esr_leak": 20,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_12",
+    "file": "m36_forced_exergy_barbalat.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_tol_leak": 2,
+      "L_dcr": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m38_manley_rowe_param_upconverter.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 3,
+      "C_esr_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m41_photovoltaic_mppt_uniqueness.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m45_adiabatic_n_step_staircase.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m46_abcd_symplectic_bragg_stopband.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m47_waveguide_dispersion_meissner.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_esr_leak": 21,
+      "L_dcr": 31
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_13",
+    "file": "m48_omni_physical_master_balance.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 5,
+      "L_dcr": 1,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m61_pisi_direct_antenna_modulation.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.009,
+    "prec_max_drift_pct": 903.401,
+    "bb_med_drift_pct": 0.049,
+    "bb_max_drift_pct": 4926.531,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m63_nighttime_radiative_cold_sky_teg.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 11,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m64_cold_damping_subambient_noise.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 16,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.034,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.081,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m69_passive_walsh_hadamard_correlator.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.221,
+    "prec_max_drift_pct": 16875.958,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 84567.473,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m71_piezo_shunt_negative_mass_cloak.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_14",
+    "file": "m72_analog_ising_maxcut_machine.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_15",
+    "file": "m73_electrodynamic_space_tether.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 5
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.054,
+    "prec_max_drift_pct": 0.654,
+    "bb_med_drift_pct": 0.239,
+    "bb_max_drift_pct": 2.26,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_15",
+    "file": "m75_discrete_time_crystal_2t_subharmonic.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_15",
+    "file": "m76_parametric_squeezing_dce_line.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_15",
+    "file": "m77_ballistic_lc_fredkin_reversible.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "R_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_16",
+    "file": "m79_biharmonic_superconducting_diode.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_16",
+    "file": "m81_nonabelian_wilczek_zee_tripod.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_16",
+    "file": "m82_spacetime_fresnel_drag_echo.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_16",
+    "file": "m84_grand_unified_28domain_network.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 5,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_17",
+    "file": "m86_hygroelectric_airgen_proton_gradient.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.814,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 1.93,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_17",
+    "file": "m87_faraday_homopolar_3case_paradox.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_17",
+    "file": "m88_brillouin_thermal_diode_mim_rectenna.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.205,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 1.386,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_17",
+    "file": "m89_bennet_parametric_varicap_doubler.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_esr_leak": 5,
+      "R_tol": 6
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 76.759,
+    "prec_max_drift_pct": 94.563,
+    "bb_med_drift_pct": 77.156,
+    "bb_max_drift_pct": 94.655,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m91_sshi_piezo_power_multiplier.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_esr_leak": 2,
+      "R_tol": 7,
+      "C_tol_leak": 2,
+      "L_dcr": 1
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 2.776,
+    "prec_max_drift_pct": 5.475,
+    "bb_med_drift_pct": 12.88,
+    "bb_max_drift_pct": 24.1,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m92_overcoupled_reactive_efficiency_trap.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m93_multijunction_spectral_splitting.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m94_teng_displacement_vq_cycle.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "R_tol": 6
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.867,
+    "prec_max_drift_pct": 99.594,
+    "bb_med_drift_pct": 2.551,
+    "bb_max_drift_pct": 99.907,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m95_osmotic_red_capmix_blue_energy.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 12
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.043,
+    "prec_max_drift_pct": 0.043,
+    "bb_med_drift_pct": 0.502,
+    "bb_max_drift_pct": 0.502,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_18",
+    "file": "m96_14realm_perpetual_motion_dichotomy.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 8
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_19",
+    "file": "m100_calderon_dtn_electrical_cloak.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 72
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_19",
+    "file": "m102_nonhermitian_skin_funnel.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 16
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_19",
+    "file": "m99_self_dual_constant_resistance_bridge.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 2,
+      "C_esr_leak": 2,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_20",
+    "file": "m105_hodge_harmonic_hole_mode.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1
+    },
+    "n_metrics": 36,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_20",
+    "file": "m107_signed_negative_resistance_stability.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_20",
+    "file": "m108_frontier_topology_master_synthesis.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_01_single_resonator_decay_vs_linear_bic.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 3,
+      "C_tol_leak": 3,
+      "R_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_02_nonlinear_1n4148_diode_9to1_bic_trapping.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_03_ohmic_zeno_inverse_dissipation_sweep.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "R_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_04_fano_eit_50ohm_nanovna_q_divergence.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "L_dcr": 2,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_05_passive_rc_ngd_attenuation_nogo.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_esr_leak": 1,
+      "C_tol_leak": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_21_m133_dissipative_zeno_bic_ngd",
+    "file": "b133_06_active_tl072_unity_gain_ngd_time_advance.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 9,
+      "C_esr_leak": 2,
+      "C_tol_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_01_reciprocal_vs_odd_curl_closed_cycle.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_esr_leak": 2,
+      "C_tol_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_02_switched_reluctance_parametric_flux_gain.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_esr_leak": 1,
+      "C_tol_leak": 4,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_03_single_bath_vs_radiative_three_state_diode.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 6
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_04_endothermic_over100pct_enthalpy_diurnal_cell.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1,
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_05_flyback_10x_watt_compression_and_va_illusion.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3,
+      "L_dcr": 2,
+      "C_esr_leak": 1,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_22_m134_emergent_energy_dichotomy",
+    "file": "b134_06_casimir_and_szilard_reset_erasure_ledger.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 2
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_01_aperture_sweep_polarity_inversion_and_stall.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 18
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_02_hidden_phonon_photon_vortex_at_zero_terminal_stall.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 3
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_03_achromatic_selectivity_broken_equilibrium_nogo.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 9
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_04_pairwise_degeneracy_no_reversal_control.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 15
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_05_pure_quadratic_lambda_squared_on_linear_null_line.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 9
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_23_m135_aperture_current_inversion",
+    "file": "b135_06_dual_positive_to_negative_polarity_inversion.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 12
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b109_fluxonium_array_kerr_dilution.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 7,
+      "L_dcr": 1,
+      "C_tol": 1
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b110_zero_pi_four_node_mode_decoupling.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b111_cooper_pair_rhombus_kite_screening.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b112_gkp_gyrator_toric_commutativity.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b113_spanning_tree_cutset_capacitance_posdef.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 3,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b114_sp2n_bogoliubov_jtwpa_caves_gain.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b115_bbq_epr_intrinsic_purcell_notch.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 7
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b116_sliwa_abdo_three_port_circulator.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b117_majorana_y_junction_ivanov_braid.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b118_quaternion_q8_dirac_4pi_belt_switchboard.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b119_fibonacci_golden_ratio_braid_gate.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_24_m109_m120_quantum_symplectic_braiding",
+    "file": "b120_purcell_circulator_jtwpa_readout_chain.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4
+    },
+    "n_metrics": 0,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "RAN_NO_SCALAR_PRINT"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b121_inductrack_halbach_speed_ld_growth.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 1
+    },
+    "n_metrics": 16,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b122_mallinson_halbach_fourfold_flux_concentration.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 12
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 1.778,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 5.358,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b123_inverse_coupled_vrm_ninefold_fom.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 16,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b124_cuk_three_winding_dual_zero_ripple.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 13,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b125_psps_interleaving_eddy_loss_collapse.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 3
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b126_coaxial_magnetic_gear_cvt_power_split.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 3,
+      "R_tol": 6,
+      "C_tol": 3
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 0.001,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b127_reverse_pm_prebiased_fourfold_energy_inductor.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.922,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 3.577,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b128_gomory_bilayer_dc_magnetic_cloak.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 35
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.604,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 16.879,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b129_ferrite_free_isolator_and_spinning_hall.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b130_saf_zero_hall_skyrmion_and_wiegand_pulse.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 6,
+      "R_tol": 10,
+      "C_tol": 4,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 13,
+    "prec_med_drift_pct": 0.003,
+    "prec_max_drift_pct": 1.368,
+    "bb_med_drift_pct": 0.061,
+    "bb_max_drift_pct": 6.531,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b131_epm_zero_standby_clamp_and_amr_cop.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 1,
+      "C_tol": 3,
+      "R_tol": 5
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 11.16,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 33.563,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_25_m121_m132_industrial_magnetics",
+    "file": "b132_twelve_realm_industrial_magnetics_master.cir",
+    "scrutiny_class": "BEHAVIORAL_EMULATION",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 9,
+      "C_tol": 2,
+      "R_tol": 4
+    },
+    "n_metrics": 18,
+    "prec_med_drift_pct": 2.861,
+    "prec_max_drift_pct": 124.711,
+    "bb_med_drift_pct": 6.114,
+    "bb_max_drift_pct": 338.542,
+    "verdict": "BEHAVIORAL_EMULATION_ONLY"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_01_raw_two_node_ron_invariant_charge_heat.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_02_one_step_spectral_collapse_contraction.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1
+    },
+    "n_metrics": 15,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_03_all_horizon_greedy_heat_dominance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2
+    },
+    "n_metrics": 24,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_04_dissipative_artin_braid_voltage_anomaly.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 24,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_05_artin_braid_iso_dissipative_cone.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_26_m136_charge_sharing_braid_hankel",
+    "file": "b136_06_single_pin_four_sample_hankel_bms.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_27_m137_flux_sharing_braid_hankel_smes",
+    "file": "b137_01_raw_two_coil_rsw_invariant_flux_loss.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 4,
+      "R_tol": 6,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 46.89,
+    "prec_max_drift_pct": 47.998,
+    "bb_med_drift_pct": 80.279,
+    "bb_max_drift_pct": 82.008,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_27_m137_flux_sharing_braid_hankel_smes",
+    "file": "b137_02_one_step_spectral_collapse_and_greedy_commutator.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 6,
+      "R_tol": 10,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 31,
+    "prec_med_drift_pct": 18.471,
+    "prec_max_drift_pct": 36.776,
+    "bb_med_drift_pct": 44.621,
+    "bb_max_drift_pct": 70.197,
+    "verdict": "PARASITIC_SENSITIVE"
+  },
+  {
+    "pack": "pack_27_m137_flux_sharing_braid_hankel_smes",
+    "file": "b137_03_dissipative_magnetic_braid_and_621_iso_loss_cone.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 6,
+      "R_tol": 10,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 25,
+    "prec_med_drift_pct": 11.519,
+    "prec_max_drift_pct": 29.297,
+    "bb_med_drift_pct": 26.975,
+    "bb_max_drift_pct": 59.48,
+    "verdict": "PARASITIC_SENSITIVE"
+  },
+  {
+    "pack": "pack_27_m137_flux_sharing_braid_hankel_smes",
+    "file": "b137_04_single_hall_four_sample_hankel_smes_diagnostics.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 3,
+      "R_tol": 5,
+      "S_ron": 1,
+      "S_roff": 1
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 14.008,
+    "prec_max_drift_pct": 74.01,
+    "bb_med_drift_pct": 32.877,
+    "bb_max_drift_pct": 97.074,
+    "verdict": "PARASITIC_SENSITIVE"
+  },
+  {
+    "pack": "pack_28_m138_polarity_inverting_signed_braid",
+    "file": "b138_01_equal_cap_hbridge_annihilation_vs_survival.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2,
+      "C_esr_leak": 8,
+      "R_tol": 16
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_28_m138_polarity_inverting_signed_braid",
+    "file": "b138_02_signed_tree_gauge_spectral_collapse.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_esr_leak": 3,
+      "R_tol": 6
+    },
+    "n_metrics": 22,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_28_m138_polarity_inverting_signed_braid",
+    "file": "b138_03_frustrated_signed_triangle_extinction.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_esr_leak": 3,
+      "R_tol": 6
+    },
+    "n_metrics": 22,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_28_m138_polarity_inverting_signed_braid",
+    "file": "b138_04_mixed_braid_all_horizon_greedy_dominance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_esr_leak": 6,
+      "R_tol": 12
+    },
+    "n_metrics": 25,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_29_m139_projective_mobius_cross_ratio",
+    "file": "b139_01_loaded_cable_mobius_transfer_and_determinant.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "R_tol": 9
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.333,
+    "prec_max_drift_pct": 0.391,
+    "bb_med_drift_pct": 1.033,
+    "bb_max_drift_pct": 4.325,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_29_m139_projective_mobius_cross_ratio",
+    "file": "b139_02_four_tap_cross_ratio_parasitic_droop_invariance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 2,
+      "R_tol": 19
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.472,
+    "prec_max_drift_pct": 1630.009,
+    "bb_med_drift_pct": 2.393,
+    "bb_max_drift_pct": 3211.369,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_29_m139_projective_mobius_cross_ratio",
+    "file": "b139_03_open_short_ref_four_state_mux_pt100_sweep.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "R_tol": 10
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.324,
+    "prec_max_drift_pct": 0.372,
+    "bb_med_drift_pct": 1.556,
+    "bb_max_drift_pct": 3.864,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_29_m139_projective_mobius_cross_ratio",
+    "file": "b139_04_two_wire_three_wire_three_tap_vs_four_tap_mobius.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "R_tol": 10
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.359,
+    "prec_max_drift_pct": 0.424,
+    "bb_med_drift_pct": 1.485,
+    "bb_max_drift_pct": 3.772,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_30_m140_inductorless_rc_overshoot_dichotomy",
+    "file": "b140_01_grounded_cauer_monotone_rc_ladder.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 0.355,
+    "prec_max_drift_pct": 1.191,
+    "bb_med_drift_pct": 0.102,
+    "bb_max_drift_pct": 0.201,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_30_m140_inductorless_rc_overshoot_dichotomy",
+    "file": "b140_02_common_ground_zero_start_target_overshoot.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_esr_leak": 2,
+      "R_tol": 3
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.39,
+    "prec_max_drift_pct": 5.828,
+    "bb_med_drift_pct": 0.783,
+    "bb_max_drift_pct": 18.49,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_30_m140_inductorless_rc_overshoot_dichotomy",
+    "file": "b140_03_passive_rc_bridge_negative_undershoot_reversal.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 5,
+      "C_esr_leak": 2
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.533,
+    "prec_max_drift_pct": 1.228,
+    "bb_med_drift_pct": 2.453,
+    "bb_max_drift_pct": 12.69,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_30_m140_inductorless_rc_overshoot_dichotomy",
+    "file": "b140_04_common_ground_asymmetric_twin_t_undershoot.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 7,
+      "C_esr_leak": 6
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.085,
+    "prec_max_drift_pct": 1.51,
+    "bb_med_drift_pct": 0.751,
+    "bb_max_drift_pct": 5.213,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_31_m141_absorptive_reflectionless_notch",
+    "file": "b141_01_zobel_boucherot_diplexer_constant_zin.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 1,
+      "C_esr_leak": 1
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 4190.031,
+    "prec_max_drift_pct": 10361.203,
+    "bb_med_drift_pct": 36608.386,
+    "bb_max_drift_pct": 62419.405,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_31_m141_absorptive_reflectionless_notch",
+    "file": "b141_02_reflective_trap_vs_absorptive_bridged_t_notch.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 15,
+      "L_dcr": 5,
+      "C_esr_leak": 5
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 10809.87,
+    "prec_max_drift_pct": 470978222734.138,
+    "bb_med_drift_pct": 79003.692,
+    "bb_max_drift_pct": 2170714388396.267,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_31_m141_absorptive_reflectionless_notch",
+    "file": "b141_03_two_stage_cascade_zero_pulling_deep_notch.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 20,
+      "L_dcr": 8,
+      "C_esr_leak": 8
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 9225.787,
+    "prec_max_drift_pct": 161875768.594,
+    "bb_med_drift_pct": 31880.027,
+    "bb_max_drift_pct": 317023577.315,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_31_m141_absorptive_reflectionless_notch",
+    "file": "b141_04_cots_reactive_mismatch_quadratic_s11_law.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 20,
+      "L_dcr": 10,
+      "C_esr_leak": 10
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 44.685,
+    "prec_max_drift_pct": 59.204,
+    "bb_med_drift_pct": 192.525,
+    "bb_max_drift_pct": 1929.212,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_32_m142_dickson_cockcroft_hierarchy",
+    "file": "b142_01_dickson_4x_dc_transformer_first_law.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2,
+      "R_tol": 2,
+      "C_tol_leak": 10
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.047,
+    "prec_max_drift_pct": 66.952,
+    "bb_med_drift_pct": 0.669,
+    "bb_max_drift_pct": 371.1,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_32_m142_dickson_cockcroft_hierarchy",
+    "file": "b142_02_dickson_vs_uniform_cw_14_to_3_ssl_droop.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2,
+      "R_tol": 2,
+      "C_tol_leak": 13
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.086,
+    "prec_max_drift_pct": 0.528,
+    "bb_med_drift_pct": 0.386,
+    "bb_max_drift_pct": 1.004,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_32_m142_dickson_cockcroft_hierarchy",
+    "file": "b142_03_cauchy_schwarz_tapered_cw_42_to_36_droop.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 25
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.004,
+    "prec_max_drift_pct": 0.004,
+    "bb_med_drift_pct": 0.019,
+    "bb_max_drift_pct": 0.027,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_32_m142_dickson_cockcroft_hierarchy",
+    "file": "b142_04_ssl_to_fsl_frequency_sweep_envelope.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "C_tol_leak": 16
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.031,
+    "prec_max_drift_pct": 0.051,
+    "bb_med_drift_pct": 0.1,
+    "bb_max_drift_pct": 0.299,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_33_m143_boucherot_lcc_cc_cv",
+    "file": "b143_01_boucherot_lcl_cc_and_unity_pf_sweep.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 9,
+      "C_esr_leak": 6,
+      "R_tol": 5
+    },
+    "n_metrics": 19,
+    "prec_med_drift_pct": 0.312,
+    "prec_max_drift_pct": 1.725,
+    "bb_med_drift_pct": 1.459,
+    "bb_max_drift_pct": 14.031,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_33_m143_boucherot_lcc_cc_cv",
+    "file": "b143_02_dead_short_immunity_vs_open_surge.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 8,
+      "C_esr_leak": 4,
+      "R_tol": 4
+    },
+    "n_metrics": 13,
+    "prec_med_drift_pct": 1.096,
+    "prec_max_drift_pct": 2607.582,
+    "bb_med_drift_pct": 4.586,
+    "bb_max_drift_pct": 9433.808,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_33_m143_boucherot_lcc_cc_cv",
+    "file": "b143_03_lcc_dual_freq_cc_cv_ev_charger.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "L_dcr": 4,
+      "C_esr_leak": 4,
+      "R_tol": 2
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.599,
+    "prec_max_drift_pct": 1.253,
+    "bb_med_drift_pct": 8.504,
+    "bb_max_drift_pct": 12.574,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_33_m143_boucherot_lcc_cc_cv",
+    "file": "b143_04_finite_dcr_efficiency_optimal_load.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 21,
+      "L_dcr": 14,
+      "C_esr_leak": 7
+    },
+    "n_metrics": 15,
+    "prec_med_drift_pct": 0.601,
+    "prec_max_drift_pct": 3.18,
+    "bb_med_drift_pct": 2.254,
+    "bb_max_drift_pct": 7.147,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_34_m144_polyphase_rc_image_rejection",
+    "file": "b144_01_single_stage_constructive_gain_and_image_null.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_34_m144_polyphase_rc_image_rejection",
+    "file": "b144_02_differential_hilbert_all_freq_quadrature.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_34_m144_polyphase_rc_image_rejection",
+    "file": "b144_03_three_stage_scaled_wideband_polyphase_cascade.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_34_m144_polyphase_rc_image_rejection",
+    "file": "b144_04_rc_mismatch_image_rejection_floor.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 20
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 96.228,
+    "prec_max_drift_pct": 98936.369,
+    "bb_med_drift_pct": 257.687,
+    "bb_max_drift_pct": 10217961.01,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_35_m145_four_cell_ring_deadbeat",
+    "file": "b145_01_wrap_around_ring_one_cycle_deadbeat.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 4,
+      "C_tol_leak": 8
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.055,
+    "prec_max_drift_pct": 0.266,
+    "bb_med_drift_pct": 0.681,
+    "bb_max_drift_pct": 1.293,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_35_m145_four_cell_ring_deadbeat",
+    "file": "b145_02_open_chain_dipole_stall_vs_ring_deadbeat.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_tol_leak": 8
+    },
+    "n_metrics": 36,
+    "prec_med_drift_pct": 0.153,
+    "prec_max_drift_pct": 0.266,
+    "bb_med_drift_pct": 0.759,
+    "bb_max_drift_pct": 0.937,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_35_m145_four_cell_ring_deadbeat",
+    "file": "b145_03_total_joule_heat_invariance_audit.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": false,
+    "bb_ok": false,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 4,
+      "C_tol_leak": 8
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": null,
+    "prec_max_drift_pct": null,
+    "bb_med_drift_pct": null,
+    "bb_max_drift_pct": null,
+    "verdict": "CONVERGENCE_SENSITIVE"
+  },
+  {
+    "pack": "pack_35_m145_four_cell_ring_deadbeat",
+    "file": "b145_04_checkerboard_mismatch_quadratic_robustness.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "C_tol_leak": 8
+    },
+    "n_metrics": 16,
+    "prec_med_drift_pct": 0.16,
+    "prec_max_drift_pct": 0.271,
+    "bb_med_drift_pct": 0.704,
+    "bb_max_drift_pct": 1.241,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_36_m146_wilkinson_selective_dissipation",
+    "file": "b146_01_port1_split_zero_reflection_zero_bridge_loss.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 20,
+      "C_esr_leak": 8,
+      "L_dcr": 4
+    },
+    "n_metrics": 14,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 3711937103.29,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 8460738262.326,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_36_m146_wilkinson_selective_dissipation",
+    "file": "b146_02_simultaneous_match_and_port23_isolation.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 29,
+      "C_esr_leak": 12,
+      "L_dcr": 6
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 5274.303,
+    "prec_max_drift_pct": 29232.77,
+    "bb_med_drift_pct": 17460.08,
+    "bb_max_drift_pct": 79224.008,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_36_m146_wilkinson_selective_dissipation",
+    "file": "b146_03_dual_pa_combining_fault_isolation_and_phase_imbalance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 30,
+      "C_esr_leak": 12,
+      "L_dcr": 6
+    },
+    "n_metrics": 13,
+    "prec_med_drift_pct": 0.634,
+    "prec_max_drift_pct": 37270.048,
+    "bb_med_drift_pct": 2.489,
+    "bb_max_drift_pct": 92791.679,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_36_m146_wilkinson_selective_dissipation",
+    "file": "b146_04_asymmetric_4to1_rational_wilkinson_splitter.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 30,
+      "C_esr_leak": 12,
+      "L_dcr": 6
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 13276.232,
+    "prec_max_drift_pct": 193172.827,
+    "bb_med_drift_pct": 58777.04,
+    "bb_max_drift_pct": 993705.717,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_37_m147_miller_gic_gbw_compensation",
+    "file": "b147_01_inverting_miller_vs_bootstrap_negative_capacitance.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 6,
+      "C_esr_leak": 4
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.923,
+    "prec_max_drift_pct": 2485.289,
+    "bb_med_drift_pct": 2.763,
+    "bb_max_drift_pct": 12816.481,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_37_m147_miller_gic_gbw_compensation",
+    "file": "b147_02_finite_gbw_follower_synthetic_inductance_nyquist_circle.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {},
+    "n_metrics": 8,
+    "prec_med_drift_pct": 0.0,
+    "prec_max_drift_pct": 0.0,
+    "bb_med_drift_pct": 0.0,
+    "bb_max_drift_pct": 0.0,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_37_m147_miller_gic_gbw_compensation",
+    "file": "b147_03_parasitic_negative_resistance_trap_and_passive_riso_cure.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "C_tol": 3
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.185,
+    "prec_max_drift_pct": 0.621,
+    "bb_med_drift_pct": 1.993,
+    "bb_max_drift_pct": 5.753,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_37_m147_miller_gic_gbw_compensation",
+    "file": "b147_04_sallen_key_k3_stability_and_antoniou_gic_inductor.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 16,
+      "C_esr_leak": 7
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 13.293,
+    "prec_max_drift_pct": 1172195.024,
+    "bb_med_drift_pct": 7.42,
+    "bb_max_drift_pct": 5744256.839,
+    "verdict": "PARASITIC_SENSITIVE"
+  },
+  {
+    "pack": "pack_38_m148_r2r_switch_matching_dnl",
+    "file": "b148_01_r2r_self_replication_and_3bit_8bit_transfer.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 59
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.91,
+    "prec_max_drift_pct": 1.982,
+    "bb_med_drift_pct": 2.065,
+    "bb_max_drift_pct": 3.61,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_38_m148_r2r_switch_matching_dnl",
+    "file": "b148_02_asymmetric_cmos_switch_code_dependent_corruption.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 32
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.184,
+    "prec_max_drift_pct": 1.118,
+    "bb_med_drift_pct": 2.186,
+    "bb_max_drift_pct": 7.05,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_38_m148_r2r_switch_matching_dnl",
+    "file": "b148_03_matched_cmos_switch_absorption_invariance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 39
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 0.462,
+    "prec_max_drift_pct": 1.434,
+    "bb_med_drift_pct": 0.936,
+    "bb_max_drift_pct": 5.37,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_38_m148_r2r_switch_matching_dnl",
+    "file": "b148_04_major_carry_dnl_vs_thermometer_monotonicity.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 80
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 0.185,
+    "prec_max_drift_pct": 0.579,
+    "bb_med_drift_pct": 1.18,
+    "bb_max_drift_pct": 3.582,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_39_m149_boost_rhpz_tristate_cure",
+    "file": "b149_01_boost_steady_state_12v_to_24v_power_balance.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 3.695,
+    "prec_max_drift_pct": 4.758,
+    "bb_med_drift_pct": 7.027,
+    "bb_max_drift_pct": 14.273,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_39_m149_boost_rhpz_tristate_cure",
+    "file": "b149_02_conventional_boost_duty_step_mandatory_rhpz_undershoot.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "L_dcr": 1,
+      "C_tol_leak": 1,
+      "R_tol": 1
+    },
+    "n_metrics": 10,
+    "prec_med_drift_pct": 3.696,
+    "prec_max_drift_pct": 5.302,
+    "bb_med_drift_pct": 7.029,
+    "bb_max_drift_pct": 10.769,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_39_m149_boost_rhpz_tristate_cure",
+    "file": "b149_03_buck_vs_boost_minimum_phase_contrast.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 2.816,
+    "prec_max_drift_pct": 4.448,
+    "bb_med_drift_pct": 6.154,
+    "bb_max_drift_pct": 10.251,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_39_m149_boost_rhpz_tristate_cure",
+    "file": "b149_04_tristate_freewheeling_boost_complete_rhpz_elimination.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_ron": 1,
+      "S_roff": 1,
+      "L_dcr": 2,
+      "C_tol_leak": 2,
+      "R_tol": 2
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 3.591,
+    "prec_max_drift_pct": 5.449,
+    "bb_med_drift_pct": 8.394,
+    "bb_max_drift_pct": 12.589,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_40_m150_kinetic_proofreading_circuit",
+    "file": "b150_01_single_stage_selectivity_floor_pareto.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 12,
+      "C_esr_leak": 6
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.732,
+    "prec_max_drift_pct": 1.115,
+    "bb_med_drift_pct": 1.12,
+    "bb_max_drift_pct": 5.323,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_40_m150_kinetic_proofreading_circuit",
+    "file": "b150_02_wegscheider_reciprocal_triangle_nogo.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 12,
+      "C_esr_leak": 4
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 100.0,
+    "prec_max_drift_pct": 100.0,
+    "bb_med_drift_pct": 100.0,
+    "bb_max_drift_pct": 100.0,
+    "verdict": "HIGH_Q_OR_CALIBRATION_REQ"
+  },
+  {
+    "pack": "pack_40_m150_kinetic_proofreading_circuit",
+    "file": "b150_03_active_buffer_two_and_three_stage_gamma_n_collapse.cir",
+    "scrutiny_class": "HYBRID_ANALOG",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 24
+    },
+    "n_metrics": 8,
+    "prec_med_drift_pct": 1.48,
+    "prec_max_drift_pct": 2.631,
+    "bb_med_drift_pct": 8.846,
+    "bb_max_drift_pct": 12.732,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_40_m150_kinetic_proofreading_circuit",
+    "file": "b150_04_cots_rc_switch_pulse_width_proofreader.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 8,
+      "C_tol_leak": 8
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.863,
+    "prec_max_drift_pct": 1.643,
+    "bb_med_drift_pct": 6.306,
+    "bb_max_drift_pct": 8.667,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_41_m151_parallel_busbar_current_reversal",
+    "file": "b151_01_step_didt_backward_current_reversal_and_dc_relaxation.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 2,
+      "L_dcr": 2
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 2.27,
+    "prec_max_drift_pct": 9.465,
+    "bb_med_drift_pct": 1.69,
+    "bb_max_drift_pct": 4.856,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_41_m151_parallel_busbar_current_reversal",
+    "file": "b151_02_sinusoidal_excess_ac_copper_loss_frequency_sweep.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 6,
+      "L_dcr": 6
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 1.124,
+    "prec_max_drift_pct": 3.134,
+    "bb_med_drift_pct": 0.329,
+    "bb_max_drift_pct": 0.88,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_41_m151_parallel_busbar_current_reversal",
+    "file": "b151_03_midpoint_trace_transposition_complete_cure.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 8,
+      "L_dcr": 8
+    },
+    "n_metrics": 6,
+    "prec_med_drift_pct": 0.463,
+    "prec_max_drift_pct": 0.543,
+    "bb_med_drift_pct": 2.68,
+    "bb_max_drift_pct": 7.951,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_41_m151_parallel_busbar_current_reversal",
+    "file": "b151_04_symmetric_and_time_constant_matched_controls.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 4,
+      "L_dcr": 4
+    },
+    "n_metrics": 5,
+    "prec_med_drift_pct": 2.635,
+    "prec_max_drift_pct": 6.28,
+    "bb_med_drift_pct": 1.693,
+    "bb_max_drift_pct": 9.716,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_42_m152_wave11_end_to_end_synthesis",
+    "file": "b152_01_three_stage_gl2_cable_attenuator_mobius_rtd_recovery.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 44
+    },
+    "n_metrics": 4,
+    "prec_med_drift_pct": 0.237,
+    "prec_max_drift_pct": 0.294,
+    "bb_med_drift_pct": 2.726,
+    "bb_max_drift_pct": 3.385,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_42_m152_wave11_end_to_end_synthesis",
+    "file": "b152_02_dual_four_cap_and_four_inductor_ring_one_cycle_deadbeat.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 2,
+      "S_ron": 1,
+      "C_tol_leak": 8,
+      "L_dcr": 4,
+      "R_tol": 4
+    },
+    "n_metrics": 12,
+    "prec_med_drift_pct": 0.391,
+    "prec_max_drift_pct": 9960.042,
+    "bb_med_drift_pct": 3.405,
+    "bb_max_drift_pct": 47907.705,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_42_m152_wave11_end_to_end_synthesis",
+    "file": "b152_03_boucherot_lcl_gyrator_absorptive_notch_fault_firewall.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "R_tol": 15,
+      "L_dcr": 8,
+      "C_esr_leak": 6
+    },
+    "n_metrics": 7,
+    "prec_med_drift_pct": 0.899,
+    "prec_max_drift_pct": 49204.162,
+    "bb_med_drift_pct": 3.579,
+    "bb_max_drift_pct": 106348.246,
+    "verdict": "BENCH_ROBUST"
+  },
+  {
+    "pack": "pack_42_m152_wave11_end_to_end_synthesis",
+    "file": "b152_04_end_to_end_rtd_r2r_transposed_busbar_absorptive_pipeline.cir",
+    "scrutiny_class": "PHYSICAL_COTS",
+    "nom_ok": true,
+    "prec_ok": true,
+    "bb_ok": true,
+    "prec_injected": {
+      "S_roff": 1,
+      "R_tol": 33,
+      "L_dcr": 10,
+      "C_esr_leak": 4
+    },
+    "n_metrics": 9,
+    "prec_med_drift_pct": 1.085,
+    "prec_max_drift_pct": 4.355,
+    "bb_med_drift_pct": 4.156,
+    "bb_max_drift_pct": 15.261,
+    "verdict": "BENCH_ROBUST"
+  }
+]

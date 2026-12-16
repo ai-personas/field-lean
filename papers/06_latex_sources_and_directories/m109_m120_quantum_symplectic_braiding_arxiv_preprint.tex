@@ -1,0 +1,502 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=17.5mm,headheight=13.5pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\usepackage[font=footnotesize,labelfont=bf,skip=3pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+% Color palette aligned with the Axiomatic Circuit Theory monograph series
+\definecolor{primary}{RGB}{18,38,58}
+\definecolor{accent}{RGB}{24,90,148}
+\definecolor{tealacc}{RGB}{0,118,86}
+\definecolor{plumacc}{RGB}{118,42,131}
+\definecolor{amberacc}{RGB}{180,95,12}
+\definecolor{softbg}{RGB}{244,247,251}
+\definecolor{bordercol}{RGB}{192,205,220}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Constructive Zero-Axiom Formalization of Quantum, Superconducting, Symplectic Multi-Port, and Non-Abelian Braiding Circuit Topology in Stock Lean 4},
+  pdfauthor={Ramesh}
+}
+
+% Compact, publication-grade 2-column arXiv spacing (zero extra packages)
+\setlength{\columnsep}{5.6mm}
+\setlength{\parskip}{1.6pt plus 0.6pt minus 0.2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{4pt plus 1.2pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1.2pt minus 1pt}
+\raggedbottom
+\emergencystretch=2.5em
+\tolerance=1400
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.6ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.75ex \@plus 0.2ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.2ex \@plus -0.3ex \@minus -0.15ex}%
+  {0.45ex \@plus 0.1ex}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Wave 8 (M109--M120): Quantum, Symplectic \& Non-Abelian Circuit Topology}}
+\fancyhead[R]{\footnotesize\textit{Zero-Axiom Lean 4.15.0 Preprint (v136)}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Theorem environments
+\newtheoremstyle{paperthm}{3pt}{3pt}{\itshape}{0pt}{\bfseries}{.}{0.35em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+
+% Breakable Lean identifier macro
+\DeclareRobustCommand{\lid}[1]{{\small\ttfamily #1}}
+
+% Highlight callout box
+\newcommand{\takeaway}[2]{%
+  \vspace{2.5pt}\noindent\fcolorbox{bordercol}{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{1.5pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.35em}#2\vspace{1.5pt}%
+    }%
+  }\vspace{2.5pt}%
+}
+
+\title{\vspace{-11mm}\textbf{\Large Constructive Zero-Axiom Formalization of Quantum, Superconducting,\\[1.5pt]
+Symplectic Multi-Port, and Non-Abelian Braiding Circuit Topology\\[2.5pt]
+\normalsize Pointwise Intensional $\mathrm{Sp}(2N,F)$ Algebra and \texttt{simp}-Free Anyonic Gate Identities in Stock Lean 4.15.0}}
+
+\author{
+  \textbf{Ramesh}\thanks{Axiomatic Multiphysics Circuit Theory Monograph Series --- Wave 8 (\texttt{Modules 109--120}, Release \texttt{v136}). Standalone monograph \texttt{quantum\_symplectic\_braiding\_topology.lean} (13,514 lines, 317/317 zero-axiom body theorems).}\\[1pt]
+  \footnotesize Formal Verification Target: Stock Lean 4.15.0 (\texttt{Init}-Only, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})
+}
+\date{\footnotesize December 2026\vspace{-3mm}}
+
+\begin{document}
+
+\twocolumn[{
+  \begin{@twocolumnfalse}
+    \maketitle
+    \vspace{-5.5mm}
+    \begin{abstract}\footnotesize
+    \noindent
+    Formalizing algebraic models of superconducting circuits, multi-port symplectic canonical quantization, and topological non-Abelian anyon braiding in an interactive theorem prover typically imports classical foundations: non-constructive real square roots (\texttt{Classical.choice}), functional extensionality over vector spaces (\texttt{Quot.sound} via \texttt{funext}), and propositional extensionality emitted by automated simplifiers (\texttt{propext} via \texttt{simp}). We present a zero-axiom constructive formalization of \textbf{Wave 8 (\texttt{Modules 109--120})} of the Axiomatic Multiphysics Circuit Theory monograph in stock \textbf{Lean 4.15.0} (\texttt{Init}-only, without \texttt{Mathlib}). Over an abstract \texttt{OrderedField F}, the standalone monograph \lid{quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}topology.lean} (13,514 lines) proves \textbf{317/317 body theorems} (plus 124 prelude theorems) whose \texttt{\#print axioms} audits report \emph{zero} axioms (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx}). Focusing on finite-dimensional and algebraic structural invariants rather than continuum Hilbert-space spectral theory, Wave~8 organizes twelve modules into three pillars: (I)~protected superconducting qubit graphs---fluxonium $1/N^2$ superinductor Kerr dilution, 4-node $0\text{--}\pi$ Hadamard normal-mode decoupling and Schrieffer--Wolff disorder suppression, Cooper-pair quartet ($4e$) KITE/Kerr-cat parity manifolds, and nonreciprocal gyrator--Josephson Gottesman--Kitaev--Preskill (GKP) plus 2D Kitaev toric-code stabilizers (\texttt{M109--M112}); (II)~spanning-tree cutset quantization, You--Sauls--Koch irrotational flux gauges, multi-port $\mathrm{Sp}(2N,F)$ Bogoliubov squeezing and Caves' $(G-1)/(2G)$ quantum-limited amplifier noise floor, Foster/EPR cross-Kerr relations ($\chi_{mn}^2=4\alpha_m\alpha_n$), Purcell notch filters, and closed-form Cayley skew-gyrator circulators (\texttt{M113--M116}); and (III)~Majorana $Y$-junction Ivanov braiding, topolectrical $\mathrm{SO}(3)$ and quaternion $Q_8$ Dirac $4\pi$ belt-trick circuits, $N$-rail Artin switchboards, Ising Clifford-octahedron confinement, and Fibonacci ($\tau^{-2}+\tau^{-1}=1$, $F^2=I_2$) pentagon/hexagon braiding identities (\texttt{M117--M120}). We document two proof-engineering techniques: \emph{pointwise intensional $\mathrm{Sp}(2N,F)$ group closure} without \texttt{funext} via Kronecker basis probing, and \emph{\texttt{simp}-free non-Abelian matrix/spinor braiding} via kernel \texttt{dsimp only} reduction. Wave~8 integrates into the \texttt{v136} 136-module \lid{axiomatic\_\allowbreak{}circuits.lean} monolith (153,954 lines, 4,035 theorems, 3,999/3,999 zero-axiom \texttt{\#print axioms} audits) and is numerically checked in \texttt{ngspice-39} Pack~24 (\texttt{B109\_01}--\texttt{B120\_01}, 12/12 passing within the 26-pack 160/160 \texttt{PASS} suite), where all Pack~24 netlists serve as classical lumped-element and behavioral circuit analogs rather than cryogenic dilution-refrigerator measurements.
+    \end{abstract}
+    \vspace{2mm}
+  \end{@twocolumnfalse}
+}]
+
+% ==============================================================================
+\section{Introduction, Scope, and Zero-Axiom Methodology}
+\label{sec:intro}
+% ==============================================================================
+
+Circuit quantum electrodynamics (cQED)~\cite{Devoret1995,Vool2017} and topolectrical circuit theory~\cite{Imhof2018} express hardware-level protection mechanisms---offset-charge insensitivity, symplectic phase-space conservation, chiral microwave isolation, and Artin braid-group representations---through lumped-element networks of Josephson junctions, superinductors, capacitors, transformers, and gyrators. Analytical treatments and conventional formalizations commonly rely on three non-constructive ingredients: (i)~postulated high-level conservation rules rather than explicit constitutive derivations; (ii)~continuum spectral theory and real square roots; and (iii)~ambient logical axioms inside proof assistants.
+
+In Lean~4~\cite{deMoura2021}, even developments avoiding \texttt{Classical.choice} typically depend on \texttt{propext} ($(P \leftrightarrow Q) \to P = Q$) and \texttt{Quot.sound} (implying functional extensionality \texttt{funext}). Lean's \texttt{simp} tactic emits congruence proofs rooted in \texttt{propext}, while equating vectors $u, v : \mathrm{Fin}\,N \to F$ or linear operators $S_1, S_2$ as functions invokes \texttt{funext} (\texttt{Quot.sound}). Eliminating all three axioms---so \texttt{\#print axioms} certifies strict \texttt{Init}-only kernel purity---requires witnessing each identity constructively via explicit polynomial factorizations, rational parameterizations, and finite index contractions.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Latex,
+  pillar/.style={draw=accent, line width=0.85pt, rounded corners=3.5pt, fill=softbg, align=left, inner sep=4.5pt},
+  kernel/.style={draw=primary, line width=0.95pt, rounded corners=3pt, fill=primary!7, align=center, inner sep=4pt},
+  techbox/.style={draw=tealacc!85!black, line width=0.8pt, rounded corners=3pt, fill=tealacc!7, align=left, inner sep=4pt},
+  synth/.style={draw=plumacc!85!black, line width=0.9pt, rounded corners=3pt, fill=plumacc!7, align=center, inner sep=4pt}
+]
+  % Top Kernel Bar
+  \node[kernel, text width=18.2cm] (kern) at (0, 0) {
+    \textbf{\color{primary}Self-Contained Constructive Foundation (\texttt{Modules 1, 2, 4, 8} Prelude --- 1,165 Lines, 124 Theorems, \texttt{Init}-Only)}\\[1pt]
+    Abstract \texttt{OrderedField F} $\bullet$ Double-Sum Fubini Swap (\texttt{finSum\_comm}) $\bullet$ Kronecker Collapse (\texttt{finSum\_ite\_eq}) $\bullet$ Graph Coboundary/KCL (\texttt{CircuitGraph})
+  };
+
+  % Center Pillar positioned cleanly below kern; left & right aligned via positioning
+  \node[pillar, text width=5.72cm, below=0.40cm of kern] (p2) {
+    \textbf{\color{accent}Pillar II: Symplectic $\mathrm{Sp}(2N,F)$ Multi-Port}\\[-1pt]
+    \textbf{\color{accent}\& Circulators (\texttt{M113--M116}, 106 Thms)}\\[1.5pt]
+    $\bullet$ \textbf{M113 (37):} Spanning-tree $C_{\mathrm{cut}}\succ 0$, You--Sauls--Koch $\Phi_{\mathrm{irr}}$ gauge. {\color{tealacc!75!black}\emph{Use: Multi-loop SQUID CAD \& fast flux control.}}\\
+    $\bullet$ \textbf{M114 (37):} Intensional $\mathrm{Sp}(2N,F)$, Williamson modes, $\mathrm{SU}(1,1)$ JTWPA \& Caves bound. {\color{tealacc!75!black}\emph{Use: Quantum-limited wideband qubit readout.}}\\
+    $\bullet$ \textbf{M115 (16):} Foster BBQ, EPR $\chi_{mn}^2=4\alpha_m\alpha_n$, LC Purcell notch. {\color{tealacc!75!black}\emph{Use: Chip cross-Kerr budgeting \& $T_1$ readout filtering.}}\\
+    $\bullet$ \textbf{M116 (16):} Reciprocal 3-port No-Go, Cayley gyrator circulator ($G_p=g$). {\color{tealacc!75!black}\emph{Use: On-chip cryogenic microwave isolation.}}
+  };
+
+  \node[pillar, text width=5.72cm, left=0.36cm of p2.north west, anchor=north east] (p1) {
+    \textbf{\color{accent}Pillar I: Protected Superconducting}\\[-1pt]
+    \textbf{\color{accent}Qubit Graphs (\texttt{M109--M112}, 144 Thms)}\\[1.5pt]
+    $\bullet$ \textbf{M109 (36):} Fluxonium $1/N^2$ Kerr dilution, $\delta q$ gauge, $\Phi_0/2$ parity. {\color{tealacc!75!black}\emph{Use: High-coherence superinductor qubits.}}\\
+    $\bullet$ \textbf{M110 (37):} 4-node $0\text{--}\pi$ Hadamard modes, $\zeta$-decoupling, SW $\delta E_L^2/(4\bar{E}_L)$. {\color{tealacc!75!black}\emph{Use: Hardware-protected quantum memory.}}\\
+    $\bullet$ \textbf{M111 (35):} $4e$ KITE ($L_{\mathrm{arm}}I_c^2$), bifluxon, Kerr-cat $K|z^2-\alpha^2|^2$. {\color{tealacc!75!black}\emph{Use: Biased-noise bosonic cat-code qubits.}}\\
+    $\bullet$ \textbf{M112 (36):} Gyrator--Josephson GKP ($\omega=4$) \& 2D toric code ($b_1=2$). {\color{tealacc!75!black}\emph{Use: Fault-tolerant bosonic \& surface-code memory.}}
+  };
+
+  \node[pillar, text width=5.72cm, right=0.36cm of p2.north east, anchor=north west] (p3) {
+    \textbf{\color{accent}Pillar III: Non-Abelian Majorana, $Q_8$,}\\[-1pt]
+    \textbf{\color{accent}\& Fibonacci Braiding (\texttt{M117--M120}, 67 Thms)}\\[1.5pt]
+    $\bullet$ \textbf{M117 (18):} 1D wire No-Go, Majorana $Y$-junction, Ivanov Yang--Baxter, $B^8=I_2$. {\color{tealacc!75!black}\emph{Use: Nanowire topological qubit braiding.}}\\
+    $\bullet$ \textbf{M118 (17):} Topolectrical $\mathrm{SO}(3)$ \& $Q_8$ $4\pi$ belt trick, $N$-rail Artin $B_N$. {\color{tealacc!75!black}\emph{Use: Non-Abelian RF routing \& circuit emulators.}}\\
+    $\bullet$ \textbf{M119 (16):} Ising Clifford No-Go, Fibonacci ($F^2=I_2$) pentagon/hexagon. {\color{tealacc!75!black}\emph{Use: Fault-tolerant logical gate compilation.}}\\
+    $\bullet$ \textbf{M120 (16):} 12-module unified quantum--symplectic--braiding synthesis. {\color{tealacc!75!black}\emph{Use: End-to-end processor readout \& control chain.}}
+  };
+
+  % Two Constructive Technique Callouts positioned cleanly below pillars
+  \coordinate (midbot) at ($(p2.south)+(0,-0.38cm)$);
+  \node[techbox, text width=8.82cm, anchor=north east] (b1) at ($(midbot)+(-0.18cm,0)$) {
+    \textbf{\color{tealacc!75!black}Technique 1 (\texttt{0 Quot.sound}, No \texttt{funext}):} Pointwise intensional $\mathrm{Sp}(2N,F)$ equivalence ($\omega_N(Sz_1,Sz_2)=\omega_N(z_1,z_2) \leftrightarrow \text{Block Identities} \leftrightarrow (S_{\mathrm{inv}}Sz)_i=z_i$) via Kronecker basis probing $(Me_j)_i=M_{i,j}$ \& \texttt{finSum\_congr}.
+  };
+
+  \node[techbox, text width=8.82cm, anchor=north west] (b2) at ($(midbot)+(0.18cm,0)$) {
+    \textbf{\color{tealacc!75!black}Technique 2 (\texttt{0 propext}, No \texttt{simp}):} Pure \texttt{OrderedField} non-Abelian Majorana, $Q_8$, Artin $B_N$, and Fibonacci pentagon/hexagon gate identities via kernel \texttt{dsimp only} projection \& deterministic ring rewrites.
+  };
+
+  % Bottom Unified Verification Bar
+  \node[synth, text width=18.2cm, anchor=north] (bot) at ($(b1.south -| kern.south)+(0,-0.38cm)$) {
+    \textbf{\color{plumacc!85!black}Verified Wave 8 Monograph (\texttt{317/317} Body Thms, \texttt{100.0\%} Zero-Axiom \texttt{\#print axioms}) $\longrightarrow$ \texttt{v136} Master Monolith Integration}\\[1pt]
+    \texttt{axiomatic\_circuits.lean} (\texttt{136} Modules, \texttt{153,954} Lines, \texttt{4,035} Thms, \texttt{3,999/3,999} Zero-Axiom Audits) $\;\oplus\;$ \texttt{ngspice-39} Pack 24 Classical/Behavioral Analogs (\texttt{12/12 PASS} in \texttt{26}-Pack \texttt{160/160 PASS} Suite)
+  };
+
+  % Clean Non-Overlapping Arrows
+  \draw[->, thick, primary] (kern.south -| p1.north) -- (p1.north);
+  \draw[->, thick, primary] (kern.south) -- (p2.north);
+  \draw[->, thick, primary] (kern.south -| p3.north) -- (p3.north);
+
+  \draw[->, thick, accent] (p1.east) -- (p2.west);
+  \draw[->, thick, accent] (p2.east) -- (p3.west);
+
+  \draw[->, thick, tealacc!80!black] (p1.south) -- (p1.south |- b1.north);
+  \draw[->, thick, tealacc!80!black] ([xshift=-1.2cm]p2.south) -- ([xshift=-1.2cm]p2.south |- b1.north);
+  \draw[->, thick, tealacc!80!black] ([xshift=1.2cm]p2.south) -- ([xshift=1.2cm]p2.south |- b2.north);
+  \draw[->, thick, tealacc!80!black] (p3.south) -- (p3.south |- b2.north);
+
+  \draw[->, thick, plumacc!85!black] (b1.south) -- (b1.south |- bot.north);
+  \draw[->, thick, plumacc!85!black] (b2.south) -- (b2.south |- bot.north);
+\end{tikzpicture}%
+}
+\caption{Three-pillar deductive architecture of Wave~8 (\texttt{Modules 109--120}, \lid{quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}topology.lean}) with embedded real-world engineering usage for every module, compiling from an \texttt{Init}-only \texttt{OrderedField F} kernel with zero logical axioms and integrating into the \texttt{v136} 136-module monolith.}
+\label{fig:wave8_arch}
+\end{figure*}
+
+This paper reports \textbf{Wave 8 (\texttt{Modules 109--120})}: a self-contained Lean~4 monograph (\lid{quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}topology.lean}, 13,514 lines, 718.5\,KB) proving \textbf{317/317 body theorems} with \textbf{zero logical axioms} under \texttt{\#print axioms} in stock Lean~4.15.0 (Figure~\ref{fig:wave8_arch}). Together with its 1,165-line foundation prelude (\texttt{Modules 1, 2, 4, 8}; 124 theorems), Wave~8 integrates into the unified \texttt{v136} monolith \lid{axiomatic\_\allowbreak{}circuits.lean} (136 modules, 153,954 lines, 4,035 theorems, 3,999/3,999 zero-axiom \texttt{\#print axioms} audits) and is numerically checked by 12 classical lumped-element and behavioral circuit analogs (\texttt{B109\_01}--\texttt{B120\_01}) in \texttt{ngspice-39} Pack~24 within the 26-pack, 160/160 \texttt{PASS} suite. Throughout, our formalization targets finite-dimensional algebraic invariants of circuit Hamiltonians, scattering matrices, and braid representations over an arbitrary \texttt{OrderedField F}; continuum Hilbert-space spectral theory and cryogenic hardware decoherence characterization lie outside the formal scope.
+
+% ==============================================================================
+\section{Pillar I: Protected Superconducting Qubit Graphs (\texttt{M109--M112})}
+\label{sec:pillar1}
+% ==============================================================================
+
+Transmon qubits suppress island offset-charge dispersion $4E_C(n-n_g)^2$ by operating at large shunt capacitance ($E_J/E_C \gg 1$), which reduces relative anharmonicity $\alpha_r \approx -E_C/\hbar\omega_{01}$. Pillar~I formalizes algebraic circuit invariants of four protected qubit topologies that relax this trade-off.
+
+\subsection{Fluxonium Superinductor Kerr Dilution (\texttt{M109})}
+Module~109 (1,457 lines, 36 theorems) proves an unshunted offset-charge sensitivity result (\lid{invented\_\allowbreak{}m109\_\allowbreak{}unshunted\_\allowbreak{}island\_\allowbreak{}offset\_\allowbreak{}charge\_\allowbreak{}sensitivity\_\allowbreak{}nogo}): at $E_L=0$, distinct gate charges $n_{g1}\neq n_{g2}$ ($n_{g1}+n_{g2}\neq 2n$) shift $U_C(n,n_g)=4E_C(n-n_g)^2$. Shunting the 2-node, 3-branch graph \lid{m109\_\allowbreak{}fluxoniumGraph} by $E_L > 0$ breaks compact $U(1)$ rotor periodicity and turns any gate-charge shift $q_g \mapsto q_g + \delta q$ in $\mathcal{L}(\phi,\dot{\phi}) = \tfrac{1}{2}C\dot{\phi}^2 - q_g\dot{\phi} - U(\phi)$ into a telescoping action sum $\sum_{k=0}^{K-1} -\delta q(\phi_{k+1} - \phi_k) = \delta q(\phi_0 - \phi_K)$, vanishing over every closed phase cycle $\phi_K = \phi_0$ (Theorem~109.2).
+
+Following Manucharyan \emph{et al.}~\cite{Manucharyan2009}, realizing superinductance $Z_{\mathrm{ind}} = \sqrt{NL_{J0}/C_{\mathrm{shunt}}} > R_Q$ via $N = n+1$ series junctions of energy $E_{Ja}$ (each dropping $\phi/N$) yields linear inductance $E_L = E_{Ja}/N$ with \emph{exact $1/N^2$ quartic Kerr dilution}:
+\begin{equation}
+  U_2^{\mathrm{arr}} = \sum_{j=0}^{N-1} \frac{E_{Ja}}{2}\!\left(\frac{\phi}{N}\right)^{\!2} = \frac{E_L}{2}\phi^2, \;\;
+  U_4^{\mathrm{arr}} = \frac{1}{N^2}\!\left(\frac{E_L}{24}\phi^4\right).
+  \label{eq:m109_kerr_dilution}
+\end{equation}
+At half flux ($\Phi_{\mathrm{ext}}=\Phi_0/2$), completing the square on $U_{1/2}(\phi) = \tfrac{1}{2}E_L\phi^2 + E_J(1 - \tfrac{1}{2}\phi^2 + \tfrac{1}{24}\phi^4)$ for $E_L < E_J$ pins degenerate double-well minima at $\phi_\star^2 = 6(E_J-E_L)/E_J$ (\lid{m109\_\allowbreak{}quartic\_\allowbreak{}half\_\allowbreak{}flux\_\allowbreak{}completed\_\allowbreak{}square}). On any symmetric discrete grid $\{ \pm x_k \}_{k=1}^M$, definite-parity wavefunctions ($\psi(-x) = \pm\psi(x)$) enforce $\langle\psi|\hat{O}|\psi\rangle = 0$ for every odd flux-noise or $\sin(\phi/2)$ quasiparticle operator---canceling first-order diagonal matrix elements within the parity-symmetric model while retaining opposite-parity dipole coupling and bounding array length against parasitic ground capacitance $C_g$: $N^2 < ((L_{J0}\omega_{\min}^2)^{-1} - C_J)/(\kappa C_g)$.
+
+\subsection{\texorpdfstring{4-Node $0\text{--}\pi$ Qubit Normal-Mode Decoupling (\texttt{M110})}{4-Node 0-pi Qubit Normal-Mode Decoupling (M110)}}
+Single-mode conjugate uncertainty ($\Delta\phi\,\Delta n \ge \varepsilon > 0$, Theorem~110.1) precludes simultaneous phase and charge localization in one degree of freedom. Module~110 (1,261 lines, 37 theorems) formalizes the 4-node $0\text{--}\pi$ circuit of Brooks, Kitaev, and Preskill~\cite{Brooks2013} (horizontal $C$ on $(1,2),(3,4)$; vertical $E_L$ on $(1,4),(2,3)$; diagonal $E_J, C_J$ on $(1,3),(2,4)$). Under the orthogonal Hadamard bijection \lid{m110\_\allowbreak{}toNormalModes}, $2\Sigma=\phi_1+\phi_2+\phi_3+\phi_4$, $2\theta=(\phi_1-\phi_2)+(\phi_4-\phi_3)$, $2\varphi=(\phi_1+\phi_2)-(\phi_3+\phi_4)$, and $2\zeta=(\phi_1-\phi_2)+(\phi_3-\phi_4)$, we prove Euclidean norm preservation ($\Sigma^2+\theta^2+\varphi^2+\zeta^2 = \sum_{a=1}^4 \phi_a^2$), simultaneous quadratic diagonalization:
+\begin{equation}
+  T_{\mathrm{sym}} = (C+C_J)\dot{\theta}^2 + C_J\dot{\varphi}^2 + C\dot{\zeta}^2, \;\;
+  U_{L,\mathrm{sym}} = E_L(\varphi^2 + \zeta^2),
+  \label{eq:m110_kin_ind}
+\end{equation}
+and exact $\zeta$-decoupling of the diagonal Josephson arms under any $(\cos,\sin)$ satisfying \lid{m110\_\allowbreak{}CosSinAdditionLaw}:
+\begin{equation}
+  -E_J\big(\cos(\phi_1-\phi_3) + \cos(\phi_2-\phi_4)\big) = -2E_J\cos\theta\cos\varphi.
+  \label{eq:m110_jos_decouple}
+\end{equation}
+For $C \gg C_J$, the heavy $\theta$ mode has mass ratio $(C+C_J)/C_J = 1 + C/C_J \gg 1$ (suppressing inter-well $T_1$ overlap, modeled constructively via rational Pythagorean tail weights $\frac{2r^k}{1+r^{2k}}$), while the light $\varphi$ mode delocalizes across valleys and Raman ancilla elimination mediates logical gates across the barrier. Under inductance disorder ($E_{L1}\neq E_{L2}$), completing the square on $U_\zeta = \bar{E}_L\zeta^2 + \delta E_L\varphi\zeta$ at $\zeta_{\min} = -\frac{\delta E_L}{2\bar{E}_L}\varphi$ proves \emph{second-order Schrieffer--Wolff disorder suppression} to the exact harmonic mean:
+\begin{equation}
+  E_{L,\mathrm{eff}} \;=\; \bar{E}_L - \frac{\delta E_L^2}{4\bar{E}_L} \;=\; \frac{2 E_{L1} E_{L2}}{E_{L1} + E_{L2}} \;>\; 0.
+  \label{eq:m110_sw_harmonic}
+\end{equation}
+
+\subsection{Cooper-Pair Quartet KITE \& Kerr-Cat Parity (\texttt{M111})}
+Module~111 (1,257 lines, 35 theorems) formalizes $\cos(2\varphi)$ elements supporting pure $4e$ quartet tunneling ($n \mapsto n\pm 2$). In a balanced half-flux rhombus, $\pm\sin\varphi$ harmonics cancel ($-E_{J1}(-\sin\varphi) - E_{J1}\sin\varphi = 0$), leaving $-2E_{J2}\cos(2\varphi)$. In a Kinetic-Inductance Tunnel Element (\texttt{KITE}) with arm inductance $L_{\mathrm{arm}}$ and junctions $I_c$, relaxing screening phase $\frac{1}{2L_{\mathrm{arm}}}\delta^2 - 2I_c\sin\varphi\,\delta$ at $\delta_{\mathrm{opt}} = 2L_{\mathrm{arm}}I_c\sin\varphi$ yields emergent quartet energy $E_{J2,\mathrm{eff}} = L_{\mathrm{arm}}I_c^2 > 0$ (Theorem~111.3). Integer charge parity \lid{m111\_\allowbreak{}intOddParity} is invariant under $n \mapsto n\pm 2$, creating bifluxon degeneracy $U_C(0,\tfrac{1}{2}) = U_C(1,\tfrac{1}{2}) = E_C$. In phase space $z \in F\times F$, the Kerr-cat Hamiltonian~\cite{Grimm2020} factors as $H_{\mathrm{cat}}(z) = K|z^2 - \alpha^2|^2 = K|z - \alpha|^2|z + \alpha|^2 \ge 0$, pinning zero-energy coherent states $z = \pm\alpha$ with gap $\Delta_{\mathrm{gap}} = 4K a_0^2$, parity-preserving two-photon dissipation $L_2(z) = \kappa_2(z^2 - \alpha^2)$, and distance-3 biased repetition advantage $3p_X + 3p_Z^2 < 6p_Z$ ($p_X \le p_Z < \tfrac{1}{2}$).
+
+\subsection{Nonreciprocal GKP Grids \& 2D Toric Code (\texttt{M112})}
+Module~112 (1,214 lines, 36 theorems) proves a unit-cell phase-space noncommutativity obstruction ($\{U,V\}=0 \implies \psi=0$), then scales to the area-4 Gottesman--Kitaev--Preskill (GKP) grid cell~\cite{Gottesman2001} ($\omega(S_q,S_p)=4$, commuting stabilizers $S_q=(2,0), S_p=(0,2)$, anticommuting logicals $L_X=(1,0), L_Z=(0,1)$ with $\omega=1$). Coupling two Josephson junctions across a gyrator $G_{\mathrm{gyr}} > 0$ executes singular Legendre cancellation $p_2\dot{\phi}_2 - G_{\mathrm{gyr}}(p_2/G_{\mathrm{gyr}})\dot{\phi}_2 = 0$~\cite{Rymarz2021}, yielding the passive dual-cosine GKP Hamiltonian $H_{\mathrm{GKP}}(\phi_2, p_2) = -E_{J1}\cos(p_2/G_{\mathrm{gyr}}) - E_{J2}\cos\phi_2$, finite-$C_p$ cyclotron splitting $\omega_c^2 = (G_{\mathrm{gyr}}/C_p)^2$, Voronoi half-spacing windows $|e_q|, |e_p| < \delta/2$, and hexagonal packing gain. On any 2D cell complex $(B_1, B_2)$ with $\sum_{e} B_{1,ve} B_{2,ep} = 0$ (\lid{m112\_\allowbreak{}CellComplex2D}), Kitaev's 2D toric-code star and plaquette stabilizers~\cite{Kitaev2003} commute, syndromes conserve anyon pairs, and an $L\times L$ torus ($V - E + P = 0$) has first Betti number $E - ((V-1)+(P-1)) = 2$ ($2^2$ ground-state degeneracy, code distance $L$).
+
+% ==============================================================================
+\section{\texorpdfstring{Pillar II \& Technique 1: Pointwise Intensional $\mathrm{Sp}(2N,F)$ Symplectic Multi-Port Theory (\texttt{M113--M116})}{Pillar II and Technique 1: Pointwise Intensional Sp(2N,F) Symplectic Multi-Port Theory (M113-M116)}}
+\label{sec:pillar2}
+% ==============================================================================
+
+\subsection{Spanning-Tree Quantization \& Irrotational Gauge (\texttt{M113})}
+Redundant branch coordinates on a capacitive loop ($\dot{\Phi}_1+\dot{\Phi}_2+\dot{\Phi}_3=0$) render the Legendre transformation singular under $q_k \mapsto q_k + \lambda$ (No-Go Theorem~113.1). Module~113 (1,648 lines, 37 theorems) formalizes Burkard--Koch--DiVincenzo spanning-tree quantization~\cite{Burkard2004}: eliminating chord fluxes $\Phi_C(c) = \Phi_{\mathrm{ext}}(c) - \sum_t F_{c,t}\Phi_T(t)$ produces a symmetric, strictly positive-definite cutset capacitance quadratic form $\langle \dot{\Phi}_T, C_{\mathrm{cut}}\dot{\Phi}_T \rangle = \sum_{t} c_t \dot{\Phi}_t^2 + \sum_{c} c^{\mathrm{ch}}_c (\sum_{t} F_{c,t}\dot{\Phi}_t)^2 > 0$ ($\dot{\Phi}_T \neq 0$), ensuring an invertible Hamiltonian $\mathcal{H}(Q_T) = \tfrac{1}{2}\langle Q_T, C_{\mathrm{cut}}^{-1}Q_T\rangle + U_{\mathrm{pot}}$.
+
+Under time-dependent external flux $\dot{\Phi}_{\mathrm{ext}} \neq 0$ across an asymmetric loop ($C_1 \neq C_2$), naive tree gauges produce conflicting velocity drives ($-C_2\dot{\Phi}_{\mathrm{ext}}\dot{\phi}$ vs.\ $+C_1\dot{\Phi}_{\mathrm{ext}}\dot{\tilde{\phi}}$). Module~113 proves the \emph{You--Sauls--Koch irrotational gauge theorem}~\cite{You2019}: uniquely weighting external flux by $w_1 = C_2/(C_1+C_2)$, $w_2 = C_1/(C_1+C_2)$ ($C_1 w_1 - C_2 w_2 = 0$) around $\Phi_{\mathrm{irr}} = (C_1\Phi_1 - C_2\Phi_2)/(C_1+C_2)$ eliminates kinetic cross-terms:
+\begin{equation}
+  \frac{C_1}{2}\dot{\Phi}_1^2 + \frac{C_2}{2}\dot{\Phi}_2^2 \;=\; \frac{C_1+C_2}{2}\dot{\Phi}_{\mathrm{irr}}^2 + \frac{C_1 C_2}{2(C_1+C_2)}\dot{\Phi}_{\mathrm{ext}}^2,
+  \label{eq:m113_ysk_gauge}
+\end{equation}
+extending to $M$-branch loops via series elastance $S_{\mathrm{inv}} = \sum_{k=1}^M C_k^{-1}$ ($w_k = C_k^{-1}/S_{\mathrm{inv}}$), Schur mutual-inductance inversion ($\det L = L_1 L_2 - M^2 > 0$), and implicit-midpoint discrete symplectic 2-form and energy conservation.
+
+\subsection{\texorpdfstring{Technique 1: Pointwise Intensional $\mathrm{Sp}(2N,F)$ Closure Without \texttt{funext} (\texttt{M114})}{Technique 1: Pointwise Intensional Sp(2N,F) Closure Without funext (M114)}}
+\label{subsec:technique1}
+
+In standard Lean/Mathlib linear algebra, proving that a $2N\times 2N$ block operator $S = \begin{psmallmatrix}A & B \\ C & D\end{psmallmatrix}$ preserves $\omega_N\big((q_1,p_1),(q_2,p_2)\big) = \langle q_1,p_2\rangle - \langle p_1,q_2\rangle$ iff $S_{\mathrm{inv}} S = I_{2N}$ equates functions in $\mathrm{Fin}\,N \to F$ via \texttt{funext} (\texttt{Quot.sound}). Module~114 (1,873 lines, 37 theorems) maintains \textbf{\texttt{0 Quot.sound}} via three constructive mechanisms:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Indexwise Congruence:} Matrix-vector composition $(M(Kx))_i = ((MK)x)_i$ (\lid{m114\_\allowbreak{}matVec\_\allowbreak{}comp}) and Fubini transpose adjointness $\langle Mx, y\rangle = \langle x, M^T y\rangle$ (\lid{m114\_\allowbreak{}dot\_\allowbreak{}matVec\_\allowbreak{}adjoint}) are proved componentwise for each $i : \mathrm{Fin}\,N$ via \texttt{finSum\_comm} and \texttt{finSum\_congr}, lifting to $\omega_N$ without function equality.
+  \item \textbf{Pointwise Symplectic Adjoint:} Defining $S_{\mathrm{inv}} = \begin{psmallmatrix}D^T & -B^T \\ -C^T & A^T\end{psmallmatrix}$ (\lid{m114\_\allowbreak{}symplecticAdjoint}) and $J(q,p)=(-p,q)$, indexwise algebra proves $(S_{\mathrm{inv}} z)_i = (-J S^T J z)_i$ and $\omega_N(Sz_1, Sz_2) = \omega_N(S_{\mathrm{inv}}(Sz_1), z_2)$.
+  \item \textbf{Kronecker Basis Probing:} Probing with $e_j(k) = \delta_{jk}$ via \texttt{finSum\_ite\_eq} proves $(M e_j)_i = M_{i,j}$ (\lid{m114\_\allowbreak{}matVec\_\allowbreak{}basisVec}), reading off every $(i,j)$ matrix entry directly from $\omega_N$ on $(e_i,0)$ and $(0,e_j)$.
+\end{enumerate}
+
+\begin{theorem}[Pointwise Intensional $\mathrm{Sp}(2N,F)$ Group Closure]
+\label{thm:sp2n_closure}
+Proved in \lid{invented\_\allowbreak{}m114\_\allowbreak{}symplectic\_\allowbreak{}group\_\allowbreak{}sp2n\_\allowbreak{}composition\_\allowbreak{}and\_\allowbreak{}explicit\_\allowbreak{}inverse\_\allowbreak{}closure} over any \texttt{OrderedField F} and $N : \mathbb{N}$ (\texttt{0 Quot.sound}): (1)~$S_1, S_2 \in \mathrm{Sp}(2N,F) \implies S_1 S_2 \in \mathrm{Sp}(2N,F)$; and (2)~for $S : \mathrm{BlockMat2N}\,F\,N$, the following are equivalent: (a)~$\forall z_1, z_2,\, \omega_N(Sz_1, Sz_2) = \omega_N(z_1, z_2)$; (b)~$\forall i, j \in \mathrm{Fin}\,N,\, (A^T C)_{ij}=(C^T A)_{ij},\, (B^T D)_{ij}=(D^T B)_{ij}$, and $(A^T D - C^T B)_{ij} = \delta_{ij}$; and (c)~$\forall z=(q,p),\,\forall i \in \mathrm{Fin}\,N,\, (S_{\mathrm{inv}}(Sz))_{q,i}=q_i \land (S_{\mathrm{inv}}(Sz))_{p,i}=p_i$.
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Latex]
+  % Panel (a): M114 Caves Noise Bound & JTWPA Squeezing
+  \begin{axis}[
+    name=ax1,
+    width=0.455\textwidth,
+    height=3.65cm,
+    xlabel={Power Gain $G = u^2$},
+    ylabel={Dimensionless Ratio},
+    xmin=1, xmax=16,
+    ymin=0, ymax=1.05,
+    grid=both,
+    grid style={line width=0.2pt, draw=gray!25},
+    major grid style={line width=0.35pt, draw=gray!40},
+    legend pos=north east,
+    legend style={font=\tiny, fill=white, fill opacity=0.9, draw=bordercol, inner sep=2pt},
+    title={\textbf{(a) \texttt{M114} Quantum-Limited JTWPA Readout} (Caves Bound~\cite{Caves1982})},
+    title style={font=\scriptsize, yshift=-2pt}
+  ]
+    % Caves bound (G-1)/(2G)
+    \addplot[domain=1:16, samples=120, thick, accent] {(x-1)/(2*x)};
+    \addlegendentry{$\bar{n}_{\mathrm{add}}(G) = \frac{G-1}{2G}$}
+    % High-gain asymptote 1/2
+    \addplot[domain=1:16, samples=2, dashed, primary] {0.5};
+    \addlegendentry{Caves limit $\tfrac{1}{2}$ photon}
+    % EPR squeezing (u-v)^2 = (sqrt(G)-sqrt(G-1))^2 = 1/(sqrt(G)+sqrt(G-1))^2
+    \addplot[domain=1:16, samples=120, thick, tealacc] {1/((sqrt(x)+sqrt(x-1))^2)};
+    \addlegendentry{EPR squeeze $(u-v)^2$}
+    % Witness point B114_01: G=25/9=2.778, n_add=8/25=0.32, sq=1/9=0.111
+    \addplot[only marks, mark=*, mark size=1.8pt, accent] coordinates {(2.778, 0.32)};
+    \addplot[only marks, mark=square*, mark size=1.7pt, tealacc] coordinates {(2.778, 0.111)};
+    \node[anchor=west, font=\tiny, color=primary, fill=white, fill opacity=0.85, inner sep=1pt] at (axis cs:3.2,0.28) {\texttt{B114\_01}: $G=\tfrac{25}{9}$, $\bar{n}=\tfrac{8}{25}$};
+    \node[anchor=west, font=\tiny, color=tealacc!80!black, fill=white, fill opacity=0.85, inner sep=1pt] at (axis cs:5.5,0.14) {Real-world: multiplexed qubit readout};
+  \end{axis}
+
+  % Panel (b): M116 Cayley 3-Port Circulator S-Parameters
+  \begin{axis}[
+    name=ax2,
+    at={($(ax1.outer east)+(0.55cm,0)$)},
+    anchor=outer west,
+    width=0.455\textwidth,
+    height=3.65cm,
+    xlabel={Normalized Port Conductance $x = G_p / g$},
+    ylabel={Scattering Magnitude $|S_{k1}|$},
+    xmin=0, xmax=3.2,
+    ymin=0, ymax=1.14,
+    grid=both,
+    grid style={line width=0.2pt, draw=gray!25},
+    major grid style={line width=0.35pt, draw=gray!40},
+    legend pos=south east,
+    legend style={font=\tiny, fill=white, fill opacity=0.9, draw=bordercol, inner sep=2pt},
+    title={\textbf{(b) \texttt{M116} Cryogenic Microwave Isolation} (Cayley Circulator)},
+    title style={font=\scriptsize, yshift=-2pt}
+  ]
+    \addplot[domain=0:3.2, samples=120, thick, tealacc] {(2*(x+1))/(x^2+3)};
+    \addlegendentry{$|S_{21}|$ (forward)}
+    \addplot[domain=0:3.2, samples=120, thick, accent] {abs((x^2-1)/(x^2+3))};
+    \addlegendentry{$|S_{11}|$ (reflection)}
+    \addplot[domain=0:3.2, samples=120, thick, plumacc] {abs((2*(1-x))/(x^2+3))};
+    \addlegendentry{$|S_{31}|$ (isolation)}
+    \addplot[only marks, mark=*, mark size=1.8pt, tealacc] coordinates {(1, 1)};
+    \node[anchor=west, font=\tiny, color=primary, fill=white, fill opacity=0.85, inner sep=1pt] at (axis cs:1.08,1.03) {Matched $G_p=g$: $(0,1,0)$};
+    \node[anchor=north east, font=\tiny, color=plumacc!85!black, fill=white, fill opacity=0.85, inner sep=1pt] at (axis cs:3.16,0.94) {Real-world: ferrite-free isolator};
+  \end{axis}
+
+  % Bottom Real-World Hardware Pipeline Strip linking M109-M120
+  \node[draw=bordercol, fill=softbg, rounded corners=3pt, inner sep=4pt, text width=0.97\textwidth, anchor=north] (pipe) at ($(ax1.outer south)!0.5!(ax2.outer south) + (0,-0.25cm)$) {
+    \centering
+    \textbf{\color{primary}Real-World Superconducting Processor \& Topological Control Chain Mapped to Wave~8 Modules (\texttt{M109--M120})}\\[2.5pt]
+    \begin{tikzpicture}[
+      box/.style={draw=accent!80!black, fill=white, rounded corners=2.5pt, inner sep=2.5pt, align=center, font=\tiny, minimum height=0.82cm},
+      arr/.style={->, thick, primary}
+    ]
+      \node[box, text width=3.15cm] (s1) at (0,0) {\textbf{Protected Qubit Memory}\\\texttt{M109} Fluxonium $\cdot$ \texttt{M110} $0\text{--}\pi$\\\texttt{M111} KITE/Cat $\cdot$ \texttt{M112} GKP/Toric};
+      \node[box, text width=3.15cm, right=0.38cm of s1] (s2) {\textbf{Quantization \& Filtering}\\\texttt{M113} SQUID CAD / $\Phi_{\mathrm{irr}}$\\\texttt{M115} EPR $\chi_{mn}$ \& Purcell Notch};
+      \node[box, text width=2.95cm, right=0.38cm of s2] (s3) {\textbf{Microwave Isolation}\\\texttt{M116} On-Chip Cayley\\Gyrator Circulator ($G_p=g$)};
+      \node[box, text width=3.05cm, right=0.38cm of s3] (s4) {\textbf{Quantum-Limited Readout}\\\texttt{M114} $\mathrm{Sp}(2N,F)$ JTWPA\\Caves $\bar{n}_{\mathrm{add}}\to\tfrac{1}{2}$};
+      \node[box, text width=3.25cm, right=0.38cm of s4] (s5) {\textbf{Topological Control \& Synth.}\\\texttt{M117} Majorana $\cdot$ \texttt{M118} RF $Q_8$\\\texttt{M119} Fibonacci $\cdot$ \texttt{M120} End-to-End};
+      \draw[arr] (s1) -- (s2);
+      \draw[arr] (s2) -- (s3);
+      \draw[arr] (s3) -- (s4);
+      \draw[<->, thick, plumacc!85!black] (s4) -- (s5);
+    \end{tikzpicture}
+  };
+\end{tikzpicture}
+\caption{Quantitative algebraic laws formalized in Wave~8 and their real-world cryogenic hardware roles: (a)~\texttt{M114} Caves added-noise floor $\bar{n}_{\mathrm{add}}(G)=(G-1)/(2G)$ and EPR quadrature squeezing $(u-v)^2$ governing wideband JTWPA superconducting qubit readout; (b)~\texttt{M116} 3-port Cayley skew-gyrator scattering curves showing ideal chiral isolation at $G_p=g$; and (bottom) end-to-end physical processor pipeline mapping every module \texttt{M109--M120} to its target engineering application.}
+\label{fig:wave8_app_plots}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Wave~8 Formal Verification Ledger and Real-World Usage (\lid{quantum\_symplectic\_braiding\_topology.lean}, Stock Lean 4.15.0 \texttt{Init}-Only). Every Wave~8 body theorem passes an explicit \texttt{\#print axioms} audit certifying \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, and \texttt{0 sorryAx}.}
+\label{tab:wave8_modules}
+\scriptsize
+\renewcommand{\arraystretch}{0.91}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{l r r >{\raggedright\arraybackslash}p{3.1cm} X >{\raggedright\arraybackslash}p{3.45cm} l}
+\toprule
+\textbf{Module} & \textbf{Lines} & \textbf{Thms} & \textbf{Core Structures} & \textbf{Flagship Zero-Axiom Constructive Theorems} & \textbf{Real-World Usage} & \textbf{Axioms} \\
+\midrule
+Prelude (\texttt{M1,2,4,8}) & 1,165 & 124 & \texttt{OrderedField F}, \texttt{finSum}, \texttt{CircuitGraph} & Fubini double-sum swap, Kronecker collapse, emergent KCL/Tellegen, diode passivity. & Constructive algebraic kernel for all circuit modules. & \texttt{0} (\texttt{Init}) \\
+\midrule
+\textbf{M109} (Pillar I) & 1,457 & 36 & Fluxonium graph, $N$-junction array & Offset-charge telescoping gauge, exact $1/N^2$ quartic Kerr dilution, $\Phi_0/2$ parity rule, plasma cutoff $N_{\max}^2$. & High-coherence fluxonium qubits; charge-insensitive superinductors. & \texttt{0} (36/36) \\
+\textbf{M110} (Pillar I) & 1,261 & 37 & 4-node $0\text{--}\pi$ ring, Hadamard modes & Orthogonal normal-mode diagonalization, exact Josephson $\zeta$-decoupling, SW harmonic-mean $2E_{L1}E_{L2}/(E_{L1}+E_{L2})$. & Hardware-protected superconducting quantum memory ($T_1$/$T_\phi$). & \texttt{0} (37/37) \\
+\textbf{M111} (Pillar I) & 1,257 & 35 & $\cos(2\varphi)$ Rhombus/KITE, Kerr-cat & Half-flux $E_{J1}$ cancellation, $4e$ KITE quartet $L_{\mathrm{arm}}I_c^2$, $n\mapsto n\pm 2$ parity, $H=K|z^2-\alpha^2|^2$ gap $4Ka_0^2$, $d=3$ bound. & Biased-noise bosonic qubits \& parity-protected cat-code memory. & \texttt{0} (35/35) \\
+\textbf{M112} (Pillar I) & 1,214 & 36 & Gyrator--JJ GKP, 2D toric complex & Unit-cell No-Go, area-4 GKP stabilizers, Legendre conjugation, toric $[A_v,B_p]=0$ \& $2^2$ degeneracy ($b_1=2$). & Fault-tolerant bosonic grid-state \& surface-code quantum memory. & \texttt{0} (36/36) \\
+\midrule
+\textbf{M113} (Pillar II) & 1,648 & 37 & Spanning-tree cutsets, $\Phi_{\mathrm{irr}}$ gauge & Capacitive-loop Legendre No-Go, $C_{\mathrm{cut}}\succ 0$, You--Sauls--Koch kinetic decoupling, midpoint symplectic conservation. & Superconducting CAD Hamiltonian extraction \& fast SQUID flux control. & \texttt{0} (37/37) \\
+\textbf{M114} (Pillar II) & 1,873 & 37 & $\mathrm{BlockMat2N}$, $\mathrm{Sp}(2N,F)$, JTWPA & \textbf{Technique 1:} \texttt{funext}-free 3-way $\mathrm{Sp}(2N,F)$ closure, Williamson modes, rational squeezing, Caves $(G-1)/(2G)$ floor. & Quantum-limited wideband amplification (JTWPA) for qubit readout. & \texttt{0} (37/37) \\
+\textbf{M115} (Pillar II) & 548 & 16 & Foster BBQ, EPR matrix, Purcell notch & Unfiltered Purcell No-Go, rank-1 Foster PSD, EPR $\chi_{mn}^2=4\alpha_m\alpha_n$, LC notch $Y_{\mathrm{trans}}(\omega_q)=0$, SNAIL Kerr-free point. & Qubit--resonator cross-Kerr budgeting \& $T_1$-preserving readout filters. & \texttt{0} (16/16) \\
+\textbf{M116} (Pillar II) & 583 & 16 & Sliwa--Abdo ring, Cayley circulator & Reciprocal 3-port matching No-Go ($F$ \& $\mathbb{C}_F$), closed-form Cayley circulator ($D=G_p^2+3g^2$, $G_p=g$), 4-port amp. & On-chip cryogenic microwave isolation without ferrite magnets. & \texttt{0} (16/16) \\
+\midrule
+\textbf{M117} (Pillar III) & 528 & 18 & Majorana $Y$-junction, Ivanov braids & 1D wire collision No-Go, $Y$-junction 2-MZM theorem, 3-step Ivanov flip, Artin Yang--Baxter, $[\tilde{B}_{12},\tilde{B}_{23}]\neq 0$, $B^8=I_2$. & Topological qubit braiding in hybrid nanowire $Y$-junction networks. & \texttt{0} (18/18) \\
+\textbf{M118} (Pillar III) & 494 & 17 & Topolectrical $\mathrm{SO}(3)$, $Q_8$, Artin $B_N$ & Single-rail Abelian No-Go, 4-rail $Q_8$ energy invariance, Dirac $2\pi$ flip vs.\ $4\pi$ belt-trick, $N$-rail Artin Yang--Baxter. & Non-Abelian RF/microwave phase switchboards \& circuit emulators. & \texttt{0} (17/17) \\
+\textbf{M119} (Pillar III) & 740 & 16 & Pauli octahedron, Fibonacci $F/R$, $\mathbb{Z}_3$ & \textbf{Technique 2:} \texttt{simp}-free Ising Clifford confinement No-Go, magic teleportation, Fibonacci $F^2=I_2$ pentagon \& hexagon. & Fault-tolerant logical gate compilation (magic-state vs.\ anyon). & \texttt{0} (16/16) \\
+\textbf{M120} (Pillar III) & 746\textsuperscript{$\dagger$} & 16 & 12-Module Unified Synthesis & Unification of protected qubits, irrotational-EPR quantization, Purcell--Cayley--JTWPA readout, braiding, and First Law. & End-to-end superconducting processor \& readout-chain design. & \texttt{0} (16/16) \\
+\midrule
+\textbf{Wave 8 Total} & \textbf{13,514} & \textbf{317}\textsuperscript{$\ddagger$} & \textbf{12 Modules (\texttt{M109--M120}) + Prelude} & \textbf{100.0\% Zero-Axiom Body Theorems (\texttt{317/317 \#print axioms})} --- Integrated into \texttt{v136} (\texttt{136} mods, \texttt{153,954} lines, \texttt{4,035} thms, \texttt{3,999/3,999} audits) & \textbf{Full cQED Qubit--Readout--Control Stack} & \textbf{\texttt{0} Axioms} \\
+\bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize\textsuperscript{$\dagger$}427 body lines + 319 audit trailer lines (317 \texttt{\#print axioms} checks). \textsuperscript{$\ddagger$}317 public Wave~8 body theorems (+ 3 private helpers in \texttt{M118} + 124 prelude theorems = 444 declarations).}
+\end{tabularx}
+\end{table*}
+
+Module~114 further proves $\mathrm{Sp}(2,F) \simeq \mathrm{SL}(2,F)$ ($ad-bc = 1$), single-mode squeezing $(q/r, rp)$, Williamson normal-mode diagonalization, and the two-mode Josephson Traveling-Wave Parametric Amplifier (\texttt{JTWPA}) Bogoliubov transform $(q_s', p_s', q_i', p_i') = (u q_s + v q_i, u p_s - v p_i, u q_i + v q_s, u p_i - v p_s)$. Parameterizing $u^2 - v^2 = 1$ ($G = u^2 > 1$) rationally without square roots via $u(t)=\frac{1+t^2}{1-t^2}, v(t)=\frac{2t}{1-t^2}$ ($-1<t<1$, EPR squeeze $u(t)-v(t)=\frac{1-t}{1+t}$) and $K$-stage Brahmagupta--Fibonacci composition $(u_1 u_2 + v_1 v_2)^2 - (u_1 v_2 + v_1 u_2)^2 = 1$, single-mode phase-insensitive gain ($v=0$) is proved impossible ($g^2 \neq 1$), whereas two-mode $\mathrm{Sp}(4,F)$ invariance enforces \emph{Caves' quantum-limited added-noise bound}~\cite{Caves1982} on vacuum inputs ($V_s = V_i = \tfrac{1}{2}$, output variance $V_{\mathrm{out}} = \tfrac{1}{2}G + \tfrac{1}{2}(G-1)$; Figure~\ref{fig:wave8_app_plots}a):
+\begin{equation}
+  \bar{n}_{\mathrm{add}} \;=\; \frac{V_{\mathrm{out}}}{G} - \frac{1}{2} \;=\; \frac{G - 1}{2 G} \;\in\; \left(0,\, \frac{1}{2}\right).
+  \label{eq:m114_caves}
+\end{equation}
+
+\takeaway{Technique 1 Summary}{Replacing extensional equality on $\mathrm{Fin}\,N \to F$ with Kronecker basis probing $(M e_j)_i = M_{i,j}$ and \texttt{finSum\_congr} yields full $\mathrm{Sp}(2N,F)$ closure, $\mathrm{SU}(1,1)$ JTWPA squeezing, and Caves' noise bound with \texttt{0 Quot.sound}.}
+
+\subsection{Foster BBQ, EPR Cross-Kerr, Purcell Notch \& Cayley Circulators (\texttt{M115--M116})}
+Module~115 (548 lines, 16 theorems) formalizes Black-Box Quantization (\texttt{BBQ}) and Energy-Participation Ratios (\texttt{EPR})~\cite{Minev2021}: rank-1 Foster residue matrices $R^{(m)}_{ab} = t_{m,a} t_{m,b}$ satisfy $\sum_{a,b} v_a t_{m,a} t_{m,b} v_b = (\sum_a t_{m,a} v_a)^2 \ge 0$; mode participations $p_m \in [0,1]$ ($\sum_m p_m \le 1$, trace $\sum_{m,j} p_{m,j} = J$) lock self-Kerr $\alpha_m = \mathcal{K}(\omega_m p_m)^2$ and cross-Kerr $\chi_{mn} = 2\mathcal{K}(\omega_m p_m)(\omega_n p_n)$ into $\chi_{mn}^2 = 4\alpha_m\alpha_n$; SNAIL branches yield a Kerr-free cubic sweet spot; and an intrinsic LC Purcell notch filter enforces $Y_{\mathrm{trans}}(\omega_q)=0$ (suppressing radiative Purcell decay at $\omega_q$).
+
+Module~116 (583 lines, 16 theorems) proves the \emph{Reciprocal Lossless Matched 3-Port No-Go Theorem} over $F$ and $F\times F$ ($|a|^2+|b|^2=|a|^2+|c|^2=|b|^2+|c|^2=1 \implies |c|^2=\tfrac{1}{2}$ vs.\ orthogonality $ab=0 \implies |c|^2=1$). Breaking reciprocity with a 3-port skew-gyrator ring $Y_g = \begin{psmallmatrix}0 & g & -g \\ -g & 0 & g \\ g & -g & 0\end{psmallmatrix}$ (Sliwa--Abdo Josephson rings~\cite{Sliwa2015} with gauge-invariant Peierls phase $\Phi_{\mathrm{syn}}=\theta_{12}+\theta_{23}+\theta_{31}$ and zero Joule loss $v^T Y_g v = 0$), the closed-form Cayley transform $S = (G_p I_3 - Y_g)(G_p I_3 + Y_g)^{-1}$ ($D = G_p^2 + 3g^2 > 0$) gives
+\begin{equation}
+  (S_{11}, S_{21}, S_{31}) = \!\left(\frac{G_p^2 - g^2}{D},\, \frac{2 g (G_p + g)}{D},\, \frac{2 g (g - G_p)}{D}\right)\!,
+  \label{eq:m116_cayley}
+\end{equation}
+satisfying $S_{11}^2 + S_{21}^2 + S_{31}^2 = 1$ identically and achieving ideal chiral circulation $(0, 1, 0)$ \textbf{iff} $G_p = g$ (Figure~\ref{fig:wave8_app_plots}b), enabling terminated cryogenic isolators ($\eta_{\mathrm{rev}}^{K+1} < \eta_{\mathrm{rev}}^K$) and 4-port zero-backaction directional Bogoliubov amplifiers (Table~\ref{tab:wave8_modules}).
+
+% ==============================================================================
+\section{Pillar III \& Technique 2: Pure \texttt{OrderedField} Non-Abelian Braiding Without \texttt{simp} (\texttt{M117--M120})}
+\label{sec:pillar3}
+% ==============================================================================
+
+\subsection{Technique 2: \texttt{simp}-Free Algebraic Rewriting (\texttt{0 propext})}
+\label{subsec:technique2}
+
+Non-Abelian anyonic gate algebras~\cite{Nayak2008} evaluate braid-group representations over cyclotomic and golden-ratio rings, where Lean's \texttt{simp} tactic normally introduces \texttt{propext}. Wave~8 (\texttt{M117--M120}) maintains \textbf{\texttt{0 propext}} by: (1)~defining complex numbers (\lid{M117Complex F}), $2\times 2$ matrices (\lid{M117CMat2 F}, \lid{M119RMat2 F}), and 3/4-rail vectors (\lid{M118Vec3 F}, \lid{M118Vec4 F}) as flat records with extensionality lemmas proved solely via \texttt{cases} + kernel projection \texttt{dsimp only} + \texttt{rw}; (2)~reducing scalar entries via deterministic \texttt{repeat (first | rfl | rw [mul\_zero] | ... | rw [add\_neg\_cancel])} \texttt{OrderedField} loops; and (3)~quantifying algebraic irrationals ($\tau^{-1}, \sqrt{\tau^{-1}}, \sin(3\pi/5)$) universally via their defining polynomials ($t^2+t=1$, $s_\tau^2=t$, $4s_3^2=3+t$) alongside concrete rational witness theorems.
+
+\subsection{\texorpdfstring{Majorana $Y$-Junctions \& Ivanov Ising Braiding (\texttt{M117})}{Majorana Y-Junctions and Ivanov Ising Braiding (M117)}}
+Module~117 (528 lines, 18 theorems) proves the 1D wire collision obstruction~\cite{Alicea2011} ($H_{\mathrm{hyb}} = \begin{psmallmatrix}0 & \varepsilon \\ -\varepsilon & 0\end{psmallmatrix}$ with $\varepsilon \neq 0$ has $\varepsilon^2 > 0$ and trivial kernel), then proves that a 3-leg $Y$-junction ($J_1 \neq 0$) preserves two exact zero modes and transports $(\gamma_1,\gamma_2) \mapsto (\gamma_2, -\gamma_1)$ collisionlessly across a 3-step Pythagorean sweep $c^2 + s^2 = 1$~\cite{Ivanov2001}. Scaling Ivanov's 4-MZM operators $B_{ij} = (I + \gamma_i\gamma_j)/\sqrt{2}$ by $\sqrt{2}$ gives $\tilde{B}_{12} = \mathrm{diag}(1+i, 1-i)$ and $\tilde{B}_{23} = \begin{psmallmatrix}1 & i \\ i & 1\end{psmallmatrix}$, satisfying $\tilde{B}_{ij}^\dagger\tilde{B}_{ij} = 2I_2$, Artin Yang--Baxter, and strict non-commutativity:
+\begin{align}
+  \tilde{B}_{12}\tilde{B}_{23}\tilde{B}_{12} &= \tilde{B}_{23}\tilde{B}_{12}\tilde{B}_{23} = \begin{bmatrix}2i & 2i \\ 2i & -2i\end{bmatrix}, \label{eq:m117_yb}\\
+  (\tilde{B}_{12}\tilde{B}_{23} - \tilde{B}_{23}\tilde{B}_{12})_{12} &= (-1+i) - (1+i) = -2 \neq 0, \label{eq:m117_noncomm}
+\end{align}
+plus double-braid Pauli gates ($B_{23}^2 = i\sigma_x$, $B_{12}^2 = i\sigma_z$), order-8 spin periodicity ($B_{23}^4 = -I_2$, $B_{23}^8 = +I_2$), exponential length-scaling factor $E_0 r_{\mathrm{loc}}^L$, and zero dynamical phase.
+
+\begin{table*}[!t]
+\centering
+\caption{\texttt{ngspice-39} Pack~24 (\texttt{B109\_01}--\texttt{B120\_01}) Classical Lumped-Element \& Behavioral Circuit Analog Ledger (\texttt{12/12 PASS} within the 26-Pack, \texttt{160/160 PASS} \texttt{v136} Suite). Each netlist numerically verifies a closed-form algebraic law and rational witness from \texttt{Modules 109--120}; these are classical behavioral circuit analogs, \emph{not} cryogenic dilution-refrigerator measurements.}
+\label{tab:pack24_spice}
+\scriptsize
+\renewcommand{\arraystretch}{0.91}
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}p{3.6cm} X >{\raggedright\arraybackslash}p{3.45cm} l}
+\toprule
+\textbf{Bench ID} & \textbf{Mod} & \textbf{Classical / Behavioral Analog Topology} & \textbf{Formal Analytical Law \& Closed-Form Witness Target} & \textbf{SPICE Numerical Check} & \textbf{Status} \\
+\midrule
+\texttt{B109\_01} & M109 & $N=10$ superinductor array vs.\ single-junction tank & $E_L = E_{Ja}/N$, quartic Kerr $U_4^{\mathrm{arr}}/U_4^{(1)} = 1/N^2 = 1/100$; $\Phi_0/2$ double-well minima $\phi_\star = \pm 2$ ($E_L=1, E_J=3$). & Inductance match \& $100\times$ 4th-harmonic Kerr dilution. & \textbf{PASS} \\
+\texttt{B110\_01} & M110 & 4-node symmetric \& $\delta E_L$-disordered $0\text{--}\pi$ ring & Hadamard $(\Sigma,\theta,\varphi,\zeta)$: mass ratio $(C+C_J)/C_J = 101$, $\zeta$ decoupling, SW inductance $E_{L,\mathrm{eff}} = 1 - 1/1600$. & Zero $\theta\text{--}\zeta$ transfer at symmetry; $\mathcal{O}(\delta E_L^2)$ disorder shift. & \textbf{PASS} \\
+\texttt{B111\_01} & M111 & Half-flux 2-arm KITE loop \& two-photon Kerr-cat tank & $\pm\sin\varphi$ cancellation; emergent $4e$ quartet $E_{J2,\mathrm{eff}}=L_{\mathrm{arm}}I_c^2 = 18$; cat manifold $z_\star=\pm 3$, gap $4Ka_0^2=36$. & Fundamental $1\omega$ nulling at $\Phi_0/2$; bistable $\pm\alpha$ phase lock. & \textbf{PASS} \\
+\texttt{B112\_01} & M112 & Nonreciprocal gyrator--JJ \& $2\times 2$ toric mesh & Cyclotron $\omega_c = G_{\mathrm{gyr}}/C_p$; GKP cell $\omega(S_q,S_p)=4$; $2\times 2$ checkerboard torus $B_1 B_2 = 0$, Betti $b_1 = 2$. & Cyclotron resonance $\omega_c$ scaling \& zero star-plaquette crosstalk. & \textbf{PASS} \\
+\midrule
+\texttt{B113\_01} & M113 & Asymmetric 2-branch capacitive SQUID ($C_1:C_2 = 1:3$) & You--Sauls--Koch weights $(w_1,w_2)=(3/4,1/4)$ cancel $\dot{\Phi}_{\mathrm{ext}}\dot{\Phi}_{\mathrm{irr}}$ cross-term; $\det L = 2\cdot 2 - 1^2 = 3 > 0$. & Zero spurious AC flux-drive leakage into $\Phi_{\mathrm{irr}}$ mode. & \textbf{PASS} \\
+\texttt{B114\_01} & M114 & Two-mode Bogoliubov JTWPA ($t=1/2$) behavioral analog & $u(1/2)=5/3$, $v(1/2)=4/3$, $G=u^2=25/9$, $u^2-v^2=1$; EPR squeeze $(u-v)^2 = 1/9 < 1$; Caves noise $(G-1)/(2G)=8/25$. & Gain $25/9$ ($4.44\,\mathrm{dB}$), $-9.54\,\mathrm{dB}$ squeeze, Caves ratio. & \textbf{PASS} \\
+\texttt{B115\_01} & M115 & 2-mode Foster BBQ tank ($p_1=4/5, p_2=1/5$) + notch & Participation $p_1+p_2=1$; exact EPR law $\chi_{12}^2 = 4\alpha_1\alpha_2$; series-parallel LC notch $Y_{\mathrm{trans}}(\omega_q) = 0$. & $>60\,\mathrm{dB}$ Purcell notch isolation at $\omega_q$ preserving $\omega_r$ readout. & \textbf{PASS} \\
+\texttt{B116\_01} & M116 & 3-port skew-gyrator Cayley circulator ($G_p=g$ vs.\ $2g$) & Matched $G_p=g=1$: $(S_{11},S_{21},S_{31})=(0,1,0)$; mismatched $G_p=2,g=1$: $(3/7, 6/7, -2/7)$, $\sum_k S_{k1}^2 = 49/49 = 1$. & Exact $S$-parameter match ($|S_{11}|,|S_{31}|\to 0$) \& passivity. & \textbf{PASS} \\
+\midrule
+\texttt{B117\_01} & M117 & 3-leg Majorana $Y$-junction ($3/5, 4/5$) behavioral matrix & 3-step $Y$-transport $(\gamma_1,\gamma_2)\mapsto(\gamma_2,-\gamma_1)$; $\tilde{B}_{12}\tilde{B}_{23}\tilde{B}_{12}=\tilde{B}_{23}\tilde{B}_{12}\tilde{B}_{23}$; $B_{23}^2 = i\sigma_x$, $B_{23}^8 = I_2$. & Zero hybridization splitting during $Y$-exchange \& Yang--Baxter. & \textbf{PASS} \\
+\texttt{B118\_01} & M118 & 3-rail $\mathrm{SO}(3)$ \& 4-rail quaternion $Q_8$ switchboard & $R_{12}R_{23}(1,0,0) \neq R_{23}R_{12}(1,0,0)$; $IJ=K$; Dirac $2\pi$ flip $K^2 v = -v$ vs.\ $4\pi$ belt-trick $K^4 v = +v$; $\Delta E_C = 0$. & Exact $2\pi$ inversion, $4\pi$ phase restoration, lossless norm. & \textbf{PASS} \\
+\texttt{B119\_01} & M119 & Pauli-octahedron, magic ($3/5,4/5$) \& Fibonacci $F/R$ & $B_{12}\sigma_x B_{12}^\dagger = -\sigma_y$ confinement; norm-preserving magic gate; Fibonacci $F_{\mathrm{Fib}}^2 = I_2$ \& hexagon $t^2(r_1-r_2)^2+r_1 r_2=0$. & Involutive $F_{\mathrm{Fib}}^2=I_2$ cascade \& non-Abelian $[B_1,B_2]\neq 0$. & \textbf{PASS} \\
+\texttt{B120\_01} & M120 & 12-module qubit $\to$ Purcell $\to$ circulator $\to$ JTWPA chain & Joint Purcell + isolator bidirectional protection, Cayley $S_{21}=1$ routing, Bogoliubov $G=25/9$, First-Law pump balance. & End-to-end forward gain, reverse isolation, energy balance. & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{\texorpdfstring{Topolectrical $\mathrm{SO}(3)$, Quaternion $Q_8$ Belt Trick \& $N$-Rail Artin Switchboards (\texttt{M118})}{Topolectrical SO(3), Quaternion Q8 Belt Trick and N-Rail Artin Switchboards (M118)}}
+Module~118 (494 lines, 17 theorems) contrasts Abelian single-rail phase cascades ($z_1 z_2 = z_2 z_1$) with lossless 3-rail gyrator swaps $R_{12}(v_1,v_2,v_3)=(v_2,-v_1,v_3)$, $R_{23}(v_1,v_2,v_3)=(v_1,v_3,-v_2)$ conserving $\tfrac{1}{2}C_0\|v\|_3^2$, obeying $R_{12}R_{23}R_{12} = R_{23}R_{12}R_{23}$, routing $(V_0,0,0)$ order-dependently ($(0,0,-V_0) \neq (0,V_0,0)$), and yielding Borromean commutator $[R_{12},R_{23}](1,0,0) = (0,0,-1)$. On a 4-rail spinor bus $v = (w,x,y,z) \in F^4$, cross-wired switchboards realize Hamilton's quaternion group $Q_8$ ($I^2 = J^2 = K^2 = IJK = -I_4$, $IJ = K = -JI$) with half-angle spinor Yang--Baxter $(I_4+I)(I_4+J)(I_4+I) = (I_4+J)(I_4+I)(I_4+J) = 2(I+K)$ and \emph{Dirac's $4\pi$ belt-trick periodicity} (Theorem~118.8): for $w \neq 0$, $2\pi$ rotation flips sign ($K^2 v = -v \neq v$, via $2w=0 \implies w=0$), whereas $4\pi$ restores identity ($K^4 v = +v$). For arbitrary $N : \mathbb{N}$, decidable $\mathrm{Fin}\,N$ index splitting proves far-commutativity ($[\sigma_{i,j}, \sigma_{p,q}] = 0$) and adjacent-triple Yang--Baxter ($\sigma_{i,j}\circ\sigma_{j,m}\circ\sigma_{i,j} = \sigma_{j,m}\circ\sigma_{i,j}\circ\sigma_{j,m}$) pointwise on every rail $k \in \mathrm{Fin}\,N$.
+
+\subsection{Ising Clifford Confinement, Fibonacci Braiding Identities \& 12-Module Synthesis (\texttt{M119--M120})}
+Module~119 (740 lines, 16 theorems) proves the \emph{Ising Clifford-Octahedron Confinement No-Go} (\lid{invented\_\allowbreak{}m119\_\allowbreak{}pure\_\allowbreak{}majorana\_\allowbreak{}ising\_\allowbreak{}braiding\_\allowbreak{}clifford\_\allowbreak{}pauli\_\allowbreak{}octahedron\_\allowbreak{}confinement\_\allowbreak{}nogo}): $B_{12}(\sigma_x, \sigma_y, \sigma_z)B_{12}^\dagger = (-\sigma_y, \sigma_x, \sigma_z)$ and $B_{23}(\sigma_x, \sigma_y, \sigma_z)B_{23}^\dagger = (\sigma_x, -\sigma_z, \sigma_y)$ permute the 6-vertex Pauli octahedron into itself. Escaping Clifford confinement uses norm-preserving magic-state phase injection ($c^2+s^2=1, c,s\neq 0$), $\mathbb{Z}_3$ parafermion Weyl clock-shift operators ($Z X = \omega X Z, \omega^3=1$) with $6\pi$ fractional Josephson tripling, or \emph{Fibonacci anyons} ($\tau \times \tau = 1 \oplus \tau$, fusion growth $2 F_{n+1} \le F_{n+4}$). While dense $\mathrm{SU}(2)$ gate universality of Fibonacci braiding is established in the topological-computing literature~\cite{Nayak2008}, Module~119 constructively proves the underlying algebraic $F$- and $R$-matrix pentagon, hexagon, and non-commutativity relations:
+
+\begin{theorem}[Constructive Fibonacci Pentagon \& Gauss Hexagon Identities, Theorems 119.6--119.9]
+\label{thm:fibonacci}
+Over any \texttt{OrderedField F} with $t^2 + t = 1$ ($t = \tau^{-1}$), $s_\tau^2 = t$, and $4s_3^2 = 3 + t$ ($s_3 = \sin(3\pi/5)$), set $F_{\mathrm{Fib}} = \begin{psmallmatrix}t & s_\tau \\ s_\tau & -t\end{psmallmatrix}$, $r_1 = \big(-\frac{1+t}{2},\, -t s_3\big)$, and $r_2 = \big(-\frac{t}{2},\, s_3\big)$. With \texttt{0 propext} and \texttt{0 Classical.choice}: (1)~$\det F_{\mathrm{Fib}} = -1$, $F_{\mathrm{Fib}}^2 = I_2$, and Mac Lane's pentagon equations $(F_{\mathrm{Fib}})_{22} = -(F_{\mathrm{Fib}})_{12}(F_{\mathrm{Fib}})_{21}$ and $(F_{\mathrm{Fib}})_{12}(F_{\mathrm{Fib}})_{21} + (F_{\mathrm{Fib}})_{22}^2 = 1$ hold; and (2)~$|r_1|^2 = |r_2|^2 = 1$ with exact hexagon / Yang--Baxter identity $t^2(r_1 - r_2)^2 + r_1 r_2 = (0, 0)$ and $[B_1, B_2] \neq 0$.
+\end{theorem}
+
+Module~120 (427 body + 319 audit lines, 16 theorems) synthesizes all twelve modules: fluxonium/$0\text{--}\pi$ normal modes, KITE/GKP/toric cohomology, irrotational-EPR quantization, the Purcell $\to$ Cayley-circulator $\to$ JTWPA readout chain (Figure~\ref{fig:wave8_app_plots}), topological spin periodicities ($\mathrm{SO}(3)$ order~4, $Q_8$ $4\pi$, Ising order~8, $\mathbb{Z}_3$ $6\pi$), Fibonacci impedance ladders ($Z(F_5/F_4) = F_6/F_5 = 8/5$), First-Law pump accounting, and the combined 12-module synthesis theorem (\lid{invented\_\allowbreak{}m120\_\allowbreak{}twelve\_\allowbreak{}realm\_\allowbreak{}quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}grand\_\allowbreak{}unified\_\allowbreak{}master\_\allowbreak{}theorem}).
+
+% ==============================================================================
+\section{Formal Audit, Classical SPICE Analogs, and Scope Limitations}
+\label{sec:verification}
+% ==============================================================================
+
+Compiling \lid{quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}topology.lean} with stock \texttt{lean} \texttt{4.15.0} (\texttt{-DwarningAsError=true}) verifies all 317 Wave~8 body theorems and 124 prelude theorems with zero external imports; all 317 explicit \texttt{\#print axioms} queries (lines 13,196--13,514) output \texttt{'...'\ does not depend on any axioms} (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx}). Wave~8 integrates into the \texttt{v136} 136-module \lid{axiomatic\_\allowbreak{}circuits.lean} monolith (153,954 lines, 4,035 theorems, 3,999/3,999 zero-axiom \texttt{\#print axioms} audits) and passes \texttt{ngspice-39} Pack~24 (\texttt{B109\_01}--\texttt{B120\_01}, \textbf{12/12 \texttt{PASS}}, Table~\ref{tab:pack24_spice}) within the 26-pack, \textbf{160/160 \texttt{PASS}} \texttt{v136} benchmark suite.
+
+\textbf{Scope and Methodological Caveats.} Two boundaries govern the interpretation of these results. First, the Lean~4 theorems establish exact finite-dimensional and algebraic structural laws over an abstract \texttt{OrderedField F} (with trigonometric addition laws and golden-ratio polynomials supplied as explicit algebraic hypotheses), rather than continuum Hilbert-space operator theory or Solovay--Kitaev topological density proofs. Second, all twelve \texttt{ngspice-39} Pack~24 netlists in Table~\ref{tab:pack24_spice} are \emph{classical lumped-element and behavioral circuit analogs} designed to numerically check scattering matrices, resonance ratios, harmonic cancellation, and matrix identities; they do not represent cryogenic dilution-refrigerator hardware measurements, Lindblad open-system decoherence simulations, or quasiparticle-poisoning experiments. Within those well-defined algebraic boundaries, Wave~8 demonstrates that core superconducting-qubit, symplectic multi-port, and non-Abelian braiding identities can be machine-checked constructively from pure ordered-field algebra with zero logical axioms.
+
+\begin{thebibliography}{99}\scriptsize\setlength{\itemsep}{0.55pt}
+\bibitem{Devoret1995} M.~H.~Devoret, ``Quantum fluctuations in electrical circuits,'' \emph{Les Houches Session LXIII}, pp.~351--386, 1995.
+\bibitem{Vool2017} U.~Vool and M.~H.~Devoret, ``Introduction to quantum electromagnetic circuits,'' \emph{Int.\ J.\ Circ.\ Theor.\ Appl.}, vol.~45, no.~7, pp.~897--934, 2017.
+\bibitem{Imhof2018} S.~Imhof \emph{et al.}, ``Topolectrical-circuit realization of topological corner modes,'' \emph{Nature Phys.}, vol.~14, pp.~925--929, 2018.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, pp.~625--635, 2021.
+\bibitem{Manucharyan2009} V.~E.~Manucharyan, J.~Koch, L.~I.~Glazman, and M.~H.~Devoret, ``Fluxonium: Single Cooper-pair circuit free of charge offsets,'' \emph{Science}, vol.~326, no.~5949, pp.~113--116, 2009.
+\bibitem{Brooks2013} P.~Brooks, A.~Kitaev, and J.~Preskill, ``Protected gates for superconducting qubits,'' \emph{Phys.\ Rev.\ A}, vol.~87, p.~052306, 2013.
+\bibitem{Grimm2020} A.~Grimm \emph{et al.}, ``Stabilization and operation of a Kerr-cat qubit,'' \emph{Nature}, vol.~584, pp.~205--209, 2020.
+\bibitem{Gottesman2001} D.~Gottesman, A.~Kitaev, and J.~Preskill, ``Encoding a qubit in an oscillator,'' \emph{Phys.\ Rev.\ A}, vol.~64, no.~1, p.~012310, 2001.
+\bibitem{Rymarz2021} M.~Rymarz, S.~Bosco, A.~Ciani, and D.~P.~DiVincenzo, ``Hardware-encoding grid states in a nonreciprocal superconducting circuit,'' \emph{Phys.\ Rev.\ X}, vol.~11, p.~011032, 2021.
+\bibitem{Kitaev2003} A.~Y.~Kitaev, ``Fault-tolerant quantum computation by anyons,'' \emph{Ann.\ Phys.}, vol.~303, no.~1, pp.~2--30, 2003.
+\bibitem{Burkard2004} G.~Burkard, R.~H.~Koch, and D.~P.~DiVincenzo, ``Multilevel quantum description of decoherence in superconducting qubits,'' \emph{Phys.\ Rev.\ B}, vol.~69, p.~064503, 2004.
+\bibitem{You2019} X.~You, J.~A.~Sauls, and J.~Koch, ``Circuit quantization in the presence of time-dependent external flux,'' \emph{Phys.\ Rev.\ B}, vol.~99, p.~174512, 2019.
+\bibitem{Caves1982} C.~M.~Caves, ``Quantum limits on noise in linear amplifiers,'' \emph{Phys.\ Rev.\ D}, vol.~26, no.~8, pp.~1817--1839, 1982.
+\bibitem{Minev2021} Z.~K.~Minev \emph{et al.}, ``Energy-participation quantization of Josephson circuits,'' \emph{npj Quantum Inf.}, vol.~7, p.~131, 2021.
+\bibitem{Sliwa2015} K.~M.~Sliwa \emph{et al.}, ``Reconfigurable Josephson circulator/directional amplifier,'' \emph{Phys.\ Rev.\ X}, vol.~5, p.~041020, 2015.
+\bibitem{Nayak2008} C.~Nayak, S.~H.~Simon, A.~Stern, M.~Freedman, and S.~Das~Sarma, ``Non-Abelian anyons and topological quantum computation,'' \emph{Rev.\ Mod.\ Phys.}, vol.~80, pp.~1083--1159, 2008.
+\bibitem{Alicea2011} J.~Alicea, Y.~Oreg, G.~Refael, F.~von~Oppen, and M.~P.~A.~Fisher, ``Non-Abelian statistics and topological quantum information processing in 1D wire networks,'' \emph{Nature Phys.}, vol.~7, pp.~412--417, 2011.
+\bibitem{Ivanov2001} D.~A.~Ivanov, ``Non-Abelian statistics of half-quantum vortices in $p$-wave superconductors,'' \emph{Phys.\ Rev.\ Lett.}, vol.~86, pp.~268--271, 2001.
+\end{thebibliography}
+
+\end{document}

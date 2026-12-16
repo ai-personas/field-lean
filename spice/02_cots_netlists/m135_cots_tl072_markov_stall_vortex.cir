@@ -1,0 +1,104 @@
+* M135 COTS Physical Transistor-Level TL072 Analog Markov Ring (lam=2.0, Zero B-sources)
+
+* Real Transistor-Level JFET-Input Op-Amp Macro (TL072-class, 0 B-sources, 0 E/G/H/F)
+.model PJF_TL PJF(Vto=-2.0 Beta=1.5m Lambda=10m Cgs=4p Cgd=4p)
+.model QN_TL NPN(Is=1e-14 Bf=250 Vaf=120 Cje=4p Cjc=2p Tf=0.3n)
+.model QP_TL PNP(Is=1e-14 Bf=180 Vaf=100 Cje=5p Cjc=3p Tf=0.5n)
+.model D_1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=11.5n)
+.model D_1N5819 D(Is=31.7u Rs=0.05 N=1.08 Cjo=110p M=0.5)
+.model M_IRF540 NMOS(Vto=3.2 Kp=12.0 Rd=0.035 Rs=0.015 Cgso=1.2n Cgdo=0.5n)
+
+.subckt TL072_REAL inp inm vcc vee out PARAMS: vos=0
+* Authentic TI TL072 architecture: P-JFET diff pair -> NPN mirror -> NPN VAS (Miller 18pF) -> Class-AB push-pull
+* Check polarity: inp UP -> PJF J1 conducts LESS -> n_d1 DOWN -> mirror Q_m2 pulls LESS -> n_d2 UP ->
+* Wait: if we drive NPN VAS Q_g1 from n_d2, n_d2 UP -> Q_g1 pulls n_gout DOWN (inverting!).
+* So connect J1 gate to inm, J2 gate to inp_eff -> inp UP => J2 conducts LESS -> n_d2 DOWN -> Q_g1 conducts LESS -> n_gout UP (non-inverting!).
+V_os inp inp_eff DC {vos}
+I_tail vcc n_tail 400u
+J1 n_d1 inm     n_tail PJF_TL
+J2 n_d2 inp_eff n_tail PJF_TL
+* NPN active-load current mirror to VEE
+Q_m1 n_d1 n_d1 n_me1 QN_TL
+Q_m2 n_d2 n_d1 n_me2 QN_TL
+R_me1 n_me1 vee 500
+R_me2 n_me2 vee 500
+* Second gain stage (NPN Common-Emitter VAS with 18 pF Miller compensation -> ~3 MHz GBW)
+Q_g1 n_gout n_d2 n_ge QN_TL
+R_ge n_ge vee 100
+I_gload vcc n_gout 500u
+C_comp n_gout n_d2 18p
+* Class-AB push-pull output stage with 2x 1N4148 Vbe bias multiplier & 40 Ohm output R
+D_b1 n_gout n_bmid D_1N4148
+D_b2 n_bmid n_blo  D_1N4148
+I_bias n_blo vee 300u
+Q_outp vcc n_gout n_oe1 QN_TL
+Q_outn vee n_blo  n_oe2 QP_TL
+R_e1 n_oe1 out 20
+R_e2 n_oe2 out 20
+.ends TL072_REAL
+
+Vcc vcc 0 DC 15.0
+Vee vee 0 DC -15.0
+Vref n_ref 0 DC 4.0
+
+* U_sum0: produces n_mp0 = -(Vref - p1 - p2) = -p0
+R_s0a n_ref n_in0 10000
+R_s0b n_mp1 n_in0 10000
+R_s0c n_mp2 n_in0 10000
+R_s0f n_in0 n_mp0 10000
+C_s0f n_in0 n_mp0 100p
+X_sum0 0 n_in0 vcc vee n_mp0 TL072_REAL PARAMS: vos=0
+
+* U_p1: produces n_p1 = +(w01*p0 + w21*p2)/(w10+w12)
+R_01 n_mp0 n_in1 66666.7
+R_21 n_mp2 n_in1 8333.33
+R_1f n_in1 n_p1  9090.91
+C_1f n_in1 n_p1  100p
+X_p1 0 n_in1 vcc vee n_p1 TL072_REAL PARAMS: vos=0
+
+* U_p2: produces n_p2 = +(w02*p0 + w12*p1)/(w20+w21)
+R_02 n_mp0 n_in2 266667
+R_12 n_mp1 n_in2 18181.8
+R_2f n_in2 n_p2  6666.67
+C_2f n_in2 n_p2  100p
+X_p2 0 n_in2 vcc vee n_p2 TL072_REAL PARAMS: vos=0
+
+* U_inv1: produces n_mp1 = -p1
+R_u1a n_p1  n_i1 10000
+R_u1b n_i1  n_mp1 10000
+C_u1  n_i1  n_mp1 47p
+X_inv1 0 n_i1 vcc vee n_mp1 TL072_REAL PARAMS: vos=0
+
+* U_inv2: produces n_mp2 = -p2
+R_u2a n_p2  n_i2 10000
+R_u2b n_i2  n_mp2 10000
+C_u2  n_i2  n_mp2 47p
+X_inv2 0 n_i2 vcc vee n_mp2 TL072_REAL PARAMS: vos=0
+
+* Physical TIA Ammeter for Phonon Branch: V_iph = R_tia * (p0/R_ph01 - p1/R_ph10)
+R_ph01 n_mp0 n_iph_in 400000
+R_ph10 n_p1  n_iph_in 200000
+R_tia1 n_iph_in n_viph 100000
+C_tia1 n_iph_in n_viph 47p
+X_tia1 0 n_iph_in vcc vee n_viph TL072_REAL PARAMS: vos=0
+
+* Physical TIA Ammeter for Photon Branch: V_irad = R_tia * (p0/R_rad01 - p1/R_rad10)
+R_rad01 n_mp0 n_irad_in 80000
+R_rad10 n_p1  n_irad_in 20000
+R_tia2  n_irad_in n_virad 100000
+C_tia2  n_irad_in n_virad 47p
+X_tia2  0 n_irad_in vcc vee n_virad TL072_REAL PARAMS: vos=0
+
+.control
+op
+let p0_norm = -v(n_mp0) / 4.0
+let p1_norm = v(n_p1) / 4.0
+let p2_norm = v(n_p2) / 4.0
+* Scale back to mA/uA units matching B135_02 (1 unit rate * 1V = 1 mA => 1000 uA)
+let i_ph_ua = (v(n_viph) / 4.0) * 1000.0
+let i_rad_ua = (v(n_virad) / 4.0) * 1000.0
+let i_tot_ua = i_ph_ua + i_rad_ua
+print p0_norm p1_norm p2_norm i_ph_ua i_rad_ua i_tot_ua
+quit
+.endc
+.end

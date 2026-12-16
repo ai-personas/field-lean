@@ -1,0 +1,485 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Emergent Miller vs Bootstrap Reactance Crossover, Finite-GBW Op-Amp Follower Synthetic Inductance, Parasitic Negative-Resistance Trap, and Exact Passive Compensation},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 147, Pack 37)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.97}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Emergent Miller vs.\ Bootstrap Reactance Crossover, Finite-GBW Op-Amp Follower Synthetic Inductance, Parasitic Negative-Resistance Trap, and Exact Passive Compensation\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 147 (\texttt{Pack 37}, 2026-12-14)\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} \texttt{HYBRID\_ANALOG} Hardware Stress Verification\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Active feedback around finite-bandwidth operational amplifiers synthesizes effective capacitances, coil-less synthetic inductances, and unintended negative resistances from purely resistive-capacitive primitives. Working strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 using constructive real $(I,Q)$ 2-tuple phasors (\texttt{Init}-only, 1,326 lines in \code{Module\ub 147.lean}, 2,507 lines total monograph, 12 public and 26 total theorems, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we establish five emergent theorem families: (i) unconditional all-frequency passivity of inverting Miller capacitance multiplication ($R_{\mathrm{eq}} = R_o/(1+A_0) > 0$, $C_{\mathrm{eq}} = (1+A_0)C_f > C_f$, $R_{\mathrm{eq}}C_{\mathrm{eq}} = R_o C_f$); (ii) the non-inverting bootstrap susceptance crossover $\omega(1-K)C_f$, separating attenuated capacitance ($K<1$), triaxial guarded-cable zero-capacitance nulling ($K=1$), and active non-Foster negative capacitance ($K>1$); (iii) emergent coil-less synthetic output inductance $L_{\mathrm{out}} = R_o/\omega_t$ and the exact Nyquist semicircle law $\mathrm{Re}(Z_{\mathrm{out}})^2 + \mathrm{Im}(Z_{\mathrm{out}})^2 = R_o\,\mathrm{Re}(Z_{\mathrm{out}})$ of a finite-GBW follower; (iv) a parasitic negative-resistance trap $\mathrm{Re}(Z_{\mathrm{out}}(\omega)) < 0$ triggered whenever feedback-pin RC lag $\tau_{\mathrm{in}} = R_f C_{\mathrm{in}}$ exceeds $1/\omega_t$ across $(\omega\tau_{\mathrm{in}})^2 < \omega_t\tau_{\mathrm{in}} - 1$, paired with an exact sum-of-squares proof that series output isolation resistance $R_{\mathrm{iso}} \ge R_o(\omega_t\tau_{\mathrm{in}}-1)$ restores strict all-frequency passivity $R_{\mathrm{iso}}+\mathrm{Re}(Z_{\mathrm{out}}(\omega)) > 0$; and (v) equal-component Sallen-Key $K<3$ damping stability and Antoniou dual-op-amp GIC grounded inductance $L_{\mathrm{gic}} = R_1 R_3 R_5 C_4 / R_2 > 0$. Four \texttt{HYBRID\_ANALOG} \texttt{ngspice-39} benchmarks (zero \texttt{B}-sources, $4/4$ \textbf{PASS}) and a non-ideal 2nd-pole and capacitive-load transient stress suite validate practical analog design bounds.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Sober Analog Scope}
+\label{sec:intro}
+
+Operational-amplifier feedback networks routinely replace bulky magnetic inductors in active filters~\cite{sallen1955,antoniou1969}, multiply on-chip compensation capacitors via the Miller effect~\cite{miller1920}, and null coaxial cable capacitance via unity-gain guard shields. Yet practicing analog designers repeatedly encounter a deceptive instability: a unity-gain op-amp buffer wired with a large feedback resistor $R_f$ (used for input-bias cancellation or ESD protection) and just $0.5\text{--}5\text{\,pF}$ of inverting-pin input capacitance $C_{\mathrm{in}}$ breaks into megahertz rail-to-rail oscillation as soon as a coaxial cable or ADC sampling capacitor is attached to its output~\cite{solomon1974,gray2009}.
+
+\textbf{Honest Mathematical Framing.}
+Small-signal 1-pole op-amp impedance synthesis, Sallen-Key $K<3$ damping~\cite{sallen1955}, and Antoniou's generalized impedance converter (GIC)~\cite{antoniou1969} are classical linear circuit results traditionally derived over $\mathbb{C}$ using heuristic high-gain approximations. What Module~147 contributes is: (1) a strictly bottom-up, 100\%-zero-axiom constructive derivation over an arbitrary \texttt{OrderedField F} using explicit real $(I,Q)$ 2-tuple phasors---without $\sqrt{-1}$ field extensions, \texttt{propext}, or postulated passivity; (2) the exact closed-form Nyquist semicircle identity for finite-GBW follower synthetic output inductance; (3) an exact sum-of-squares decomposition proving that passive output isolation $R_{\mathrm{iso}} \ge R_o(\omega_t \tau_{\mathrm{in}} - 1)$ eliminates the feedback-lag negative-resistance band across \emph{all} $\omega > 0$ simultaneously; and (4) live \texttt{ngspice-39} non-ideal stress bounds.
+
+\textbf{Sober Engineering Scope Boundaries.}
+Because our theorems model linear small-signal phasor response under a single dominant integrator pole $A(j\omega) = -j\omega_t/\omega$ and constant open-loop output resistance $R_o$:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Non-Dominant 2nd Poles ($f_{p2}$):} Real CMOS/JFET op-amps (e.g., TL072, OPAx192) exhibit higher-order internal poles near $1\text{--}10\text{\,MHz}$ that deepen negative $\mathrm{Re}(Z_{\mathrm{out}})$. Section~\ref{sec:spice} shows that the sum-of-squares bound $R_{\mathrm{iso}} = R_o(\omega_t\tau_{\mathrm{in}}-1) = 500\,\Omega$ inherently retains $+447\,\Omega$ of passivity margin at the 1-pole trough, keeping $\mathrm{Re}(Z_{\mathrm{tot}}) > 0$ even when $f_{p2}$ drops to $1\text{\,MHz}$ ($+294.6\,\Omega$), while smaller practical $R_{\mathrm{iso}}$ values require $R_f$-bypassing ($C_f \parallel R_f$).
+  \item \emph{Large-Signal Slew-Rate \& Rail Clipping:} Phasor linearity holds below the slew-rate limit $|\omega V_{\mathrm{out}}| < \mathrm{SR}$ and class-AB output current limit $I_{\max}$; non-Foster negative capacitance ($K>1$) and $K>3$ Sallen-Key stages saturate into nonlinear limit cycles once unstable linear modes hit supply rails.
+  \item \emph{Antoniou GIC Bandwidth Ceiling:} Synthetic GIC inductance $L_{\mathrm{gic}}$ remains accurate to $<0.35\%$ only when operating frequency satisfies $f \le \mathrm{GBW}/4000$ (Table~\ref{tab:stress}).
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, align=center},
+  warnblk/.style={draw=crimson, thick, fill=crimson!8, rounded corners=2pt, align=center},
+  cureblk/.style={draw=tealacc, very thick, fill=tealacc!10, rounded corners=2pt, align=center}
+]
+  % Left: Op-Amp Follower with Feedback RC Lag + Passive R_iso Isolation
+  % Op-amp triangle
+  \draw[very thick, primary, fill=panelbg] (1.1, 0.25) -- (1.1, 1.75) -- (2.75, 1.00) -- cycle;
+  \node[font=\scriptsize\bfseries, primary] at (1.58, 1.00) {$A(j\omega)$};
+  \node[font=\scriptsize\bfseries, primary] at (1.28, 1.42) {$-$};
+  \node[font=\scriptsize\bfseries, primary] at (1.28, 0.58) {$+$};
+
+  % + input grounded / signal
+  \draw[thick, primary] (0.25, 0.58) -- (1.1, 0.58);
+  \node[font=\scriptsize, left] at (0.25, 0.58) {$V_{\mathrm{in}}$};
+
+  % Open-loop Ro inside/after op-amp
+  \node[blk, minimum width=1.05cm, minimum height=0.44cm] (RO) at (3.65, 1.00) {$R_o{=}100\,\Omega$};
+  \draw[thick, primary] (2.75, 1.00) -- (RO.west);
+  \coordinate (VRAW) at (4.48, 1.00);
+  \draw[thick, primary] (RO.east) -- (VRAW);
+  \fill[primary] (VRAW) circle (1.7pt);
+
+  % Feedback Rf + parasitic Cin
+  \node[warnblk, minimum width=1.45cm, minimum height=0.44cm] (RF) at (2.65, 2.25) {$R_f{=}2\text{\,M}\Omega$};
+  \draw[thick, crimson] (VRAW) |- (RF.east);
+  \draw[thick, crimson] (RF.west) -| (0.72, 1.42) -- (1.1, 1.42);
+  \fill[crimson] (0.72, 1.42) circle (1.7pt);
+  \node[warnblk, minimum width=1.05cm, minimum height=0.42cm] (CIN) at (0.72, 2.25) {$C_{\mathrm{in}}{=}0.5\text{\,pF}$};
+  \draw[thick, crimson] (0.72, 1.42) -- (CIN.south);
+  \node[font=\tiny\bfseries, crimson] at (1.65, 2.66) {Lag $\tau_{\mathrm{in}}{=}R_f C_{\mathrm{in}}{=}1\,\mu\text{s}$ ($\omega_t\tau_{\mathrm{in}}{=}6{>}1$)};
+
+  % Series R_iso compensation and C_load
+  \node[cureblk, minimum width=1.28cm, minimum height=0.46cm] (RISO) at (5.48, 1.00) {$R_{\mathrm{iso}}{=}500\,\Omega$};
+  \draw[thick, primary] (VRAW) -- (RISO.west);
+  \draw[-{Stealth[length=1.8mm]}, thick, tealacc] (RISO.east) -- (6.72, 1.00) node[above, pos=0.65, font=\scriptsize\bfseries] {$Z_{\mathrm{tot}}$};
+  \node[blk, minimum width=0.95cm, minimum height=0.40cm] (CL) at (6.45, 0.22) {$C_{\mathrm{load}}$};
+  \draw[thick, primary] (6.45, 1.00) -- (CL.north);
+  \fill[primary] (6.45, 1.00) circle (1.6pt);
+
+  % Real-World Engineering Usage badge
+  \node[draw=primary!70, fill=primary!6, rounded corners=2pt, text width=7.25cm, inner sep=4pt, align=left, font=\scriptsize] at (3.35, -0.96) {%
+    \textbf{\color{primary}Real-World Engineering Usage (Coax Cable \& SAR-ADC Driver Stability):} Even $0.5\text{\,pF}$ pin capacitance with $R_f{=}2\text{\,M}\Omega$ creates $-52.8\,\Omega$ negative output resistance that oscillates violently into $4.7\text{\,nF}$ cable loads. Placing $R_{\mathrm{iso}} \ge R_o(\omega_t\tau_{\mathrm{in}}-1)$ outside the loop guarantees $\mathrm{Re}(Z_{\mathrm{tot}}) > 0$ at all $\omega > 0$.%
+  };
+
+  % Right: Nyquist Semicircle of Unlagged Follower Synthetic Inductance (B147_02)
+  \begin{axis}[
+    at={(8.15cm,-1.02cm)},
+    width=8.25cm, height=3.85cm,
+    xlabel={\scriptsize Output Resistance $\mathrm{Re}(Z_{\mathrm{out}})$ ($\Omega$)},
+    ylabel={\scriptsize Inductive Reactance $\mathrm{Im}(Z_{\mathrm{out}})$ ($\Omega$)},
+    xmin=-4, xmax=106, ymin=-3, ymax=64,
+    xtick={0,25,50,75,100},
+    ytick={0,25,50},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=bordergray}
+  ]
+    \addplot[thick, primary, domain=0:180, samples=80] ({50 - 50*cos(x)}, {50*sin(x)});
+    \addlegendentry{Exact $\mathrm{Re}^2{+}\mathrm{Im}^2 = R_o\mathrm{Re}$}
+    \addplot[only marks, accent, mark=*, mark size=2.4pt] coordinates {
+      (0.111, 3.330) (10.000, 30.000) (50.000, 50.000) (91.743, 27.523)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B147\_02})}
+    \node[font=\tiny, primary, anchor=south west] at (axis cs:1.5,4.2) {$0.1\text{\,MHz}$ ($L_{\mathrm{out}}{=}5.31\,\mu\text{H}$)};
+    \node[font=\tiny, primary, anchor=south east] at (axis cs:12,30.5) {$1\text{\,MHz}$};
+    \node[font=\tiny\bfseries, tealacc, anchor=south east] at (axis cs:48.5,50.8) {$3\text{\,MHz}$ $(50,{+}50)\,\Omega$};
+    \node[font=\tiny, primary, anchor=west] at (axis cs:86,18) {$10\text{\,MHz}$};
+  \end{axis}
+\end{tikzpicture}
+\caption{Left: Finite-GBW op-amp follower with feedback-pin parasitic lag $\tau_{\mathrm{in}} = R_f C_{\mathrm{in}}$ and out-of-loop passive isolation cure $R_{\mathrm{iso}}$. Right: Exact Nyquist semicircle $\mathrm{Re}(Z_{\mathrm{out}})^2 + \mathrm{Im}(Z_{\mathrm{out}})^2 = R_o\mathrm{Re}(Z_{\mathrm{out}})$ of the unlagged TL072 follower ($R_o{=}100\,\Omega$, $\mathrm{GBW}{=}3\text{\,MHz}$, $L_{\mathrm{out}}{=}R_o/\omega_t{=}5.305\,\mu\text{H}$, \texttt{B147\_02}).}
+\label{fig:schematic}
+\end{figure*}
+
+\section{Constructive Phasor Algebra \& Theorem Families}
+\label{sec:theorems}
+
+All results are formalized in \code{Module\ub 147.lean} inside section \texttt{\footnotesize M147MillerGIC\allowbreak FiniteGBW\allowbreak NegativeResistance\allowbreak Module} over any \texttt{OrderedField F} (\texttt{Init}-only, every top-level identifier prefixed with \code{m147\_}, zero axioms). Complex phasors are constructed directly as pairs $z = (\mathrm{re},\mathrm{im}) \in F^2$ (\code{m147\ub Phasor F}) with multiplication $(a_r b_r - a_i b_i,\; a_r b_i + a_i b_r)$, norm-squared $|w|^2 = w_r^2 + w_i^2$, and exact constructive field division (\code{m147\ub phasor\ub div\ub mul\ub identity}, Lean Theorem~1) satisfying $(z/w)\cdot w = w\cdot (z/w) = z$ whenever $|w|^2 > 0$.
+
+\subsection{Family I: Miller Passivity vs.\ Bootstrap Crossover}
+
+\begin{theorem}[Miller vs.\ Bootstrap Crossover; Thms.~2--4]\leavevmode
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Inverting Miller Stage} (\code{m147\ub inverting\ub miller\ub capacitance\ub unconditional\ub passivity}): From raw internal gain $V_{\mathrm{int}} = -A_0 V_{\mathrm{in}}$ ($A_0>0$), output KCL $V_{\mathrm{out}}-V_{\mathrm{int}} = R_o I_{\mathrm{in}}$ ($R_o>0$), and bridging capacitor $I_{\mathrm{in}} = j\omega C_f(V_{\mathrm{in}}-V_{\mathrm{out}})$ ($C_f,\omega > 0$), the emergent driving-point law $V_{\mathrm{in}} = Z_{\mathrm{in}}(\omega) I_{\mathrm{in}}$ is an exact series RC network across \emph{all} $\omega > 0$:
+  \begin{equation}
+    Z_{\mathrm{in}}(\omega) = \Bigl(\frac{R_o}{1+A_0},\; -\frac{1}{\omega(1+A_0)C_f}\Bigr),
+  \end{equation}
+  with $R_{\mathrm{eq}} > 0$, $C_{\mathrm{eq}} = (1+A_0)C_f > C_f$, invariant time constant $R_{\mathrm{eq}}C_{\mathrm{eq}} = R_o C_f$, and unconditional passivity $\mathrm{Re}(Z_{\mathrm{in}}) > 0$.
+  \item \textbf{Non-Inverting Bootstrap Crossover} (\code{m147\ub noninverting\ub bootstrap\ub negative\ub capacitance\ub crossover\ub iff}): Bridging $C_f > 0$ across $V_{\mathrm{out}} = K V_{\mathrm{in}}$ yields $I_{\mathrm{in}} = (0,\; B_{\mathrm{in}})\cdot V_{\mathrm{in}}$ with susceptance $B_{\mathrm{in}} = \omega(1-K)C_f$ satisfying
+  \begin{equation}
+    \begin{aligned}
+    B_{\mathrm{in}} > 0 &\iff K < 1,\qquad B_{\mathrm{in}} = 0 \iff K = 1,\\
+    B_{\mathrm{in}} < 0 &\iff K > 1.
+    \end{aligned}
+  \end{equation}
+  At common gain magnitude $G>1$ (\code{m147\ub miller\ub vs\ub bootstrap\ub reactance\ub duality}), $(1+G)C_f + (1-G)C_f = 2C_f$ (Fig.~\ref{fig:crossover}).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.05cm,
+    xlabel={\scriptsize Non-Inverting Stage Gain $K$},
+    ylabel={\scriptsize Input Susceptance $B_{\mathrm{in}}$ at $10\text{\,kHz}$ ($\mu$S)},
+    xmin=0.0, xmax=2.5, ymin=-98, ymax=72,
+    xtick={0,0.5,1.0,1.5,2.0,2.5},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[thick, primary, domain=0:2.5] {62.83185*(1 - x)};
+    \addlegendentry{Bootstrap $\omega(1-K)C_f$}
+    \addplot[only marks, accent, mark=square*, mark size=2.3pt] coordinates {
+      (0.5, 31.416) (1.0, 0.000) (2.0, -62.832)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B147\_01})}
+    \draw[dashed, black!60] (axis cs:0,0) -- (axis cs:2.5,0);
+    \node[font=\tiny\bfseries, tealacc, anchor=north east] at (axis cs:0.98,-6) {$K{=}1$ Guard Null};
+    \node[font=\tiny\bfseries, crimson, anchor=west] at (axis cs:1.15,-76) {$K{>}1$: Non-Foster $C_{\mathrm{eff}}{<}0$};
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Engineering Usage (Triaxial Electrometer Guards):} Driving a triaxial cable inner shield at $K{=}1.000$ (\texttt{B147\_01}) nulls $1\text{\,nF}$ cable capacitance to $0.0000\,\mu\text{S}$, whereas $K{>}1$ synthesizes active negative capacitance requiring external positive $C_{\mathrm{shunt}} > (K-1)C_f$ for stability.%
+  }%
+}
+\caption{Non-inverting bootstrap susceptance crossover across $K \in \{0.5,1.0,2.0\}$ at $10\text{\,kHz}$, $C_f = 1\text{\,nF}$ (\texttt{B147\_01}).}
+\label{fig:crossover}
+\end{figure}
+
+\subsection{Family II: Follower Synthetic Inductance \& Nyquist Circle}
+
+\begin{theorem}[Follower Synthetic Inductance; Thms.~5--6]
+For a unity-gain op-amp follower with 1-pole integrator open-loop response $V_{\mathrm{int}} = (0, -\omega_t/\omega)\cdot(-V_{\mathrm{out}})$ and output resistance $V_{\mathrm{out}}-V_{\mathrm{int}} = R_o I_{\mathrm{test}}$ ($R_o,\omega_t,\omega > 0$, \code{m147\ub finite\ub gbw\ub follower\ub emergent\ub synthetic\ub output\ub inductance}), $V_{\mathrm{out}} = Z_{\mathrm{out}}(\omega) I_{\mathrm{test}}$ where
+\begin{equation}
+  Z_{\mathrm{out}}(\omega) = \Bigl(\frac{R_o \omega^2}{\omega_t^2 + \omega^2},\; \frac{R_o \omega \omega_t}{\omega_t^2 + \omega^2}\Bigr),
+\end{equation}
+satisfying $0 < \mathrm{Re}(Z_{\mathrm{out}}) < R_o$, $\mathrm{Im}(Z_{\mathrm{out}}) > 0$ (coil-less synthetic inductance $L_{\mathrm{out}} = R_o/\omega_t > 0$), and the exact Nyquist circle law
+\begin{equation}
+  \mathrm{Re}(Z_{\mathrm{out}}(\omega))^2 + \mathrm{Im}(Z_{\mathrm{out}}(\omega))^2 = R_o\,\mathrm{Re}(Z_{\mathrm{out}}(\omega)).
+\end{equation}
+Moreover (\code{m147\ub finite\ub gbw\ub follower\ub peak\ub reactance\ub at\ub crossover}), $\mathrm{Im}(Z_{\mathrm{out}}(\omega)) \le R_o/2$ for all $\omega > 0$, attaining $Z_{\mathrm{out}}(\omega_t) = (R_o/2,\; R_o/2)$ at $\omega = \omega_t$.
+\end{theorem}
+
+\subsection{Family III: Negative-Resistance Trap \& Exact Passive Cure}
+
+\begin{theorem}[Negative-$R$ Trap \& Passive Cure; Thms.~7--9]
+When feedback resistor $R_f$ and inverting-pin capacitance $C_{\mathrm{in}}$ introduce lag $\tau_{\mathrm{in}} = R_f C_{\mathrm{in}} > 0$ so $V_{\mathrm{out}} = (1,\; \omega\tau_{\mathrm{in}})\cdot V_-$ (\code{m147\ub finite\ub gbw\ub parasitic\ub negative\ub resistance\ub trap}), the closed-loop output resistance is
+\begin{equation}
+  \mathrm{Re}(Z_{\mathrm{out}}(\omega)) = \frac{R_o \omega^2 \bigl((1 - \omega_t \tau_{\mathrm{in}}) + (\omega \tau_{\mathrm{in}})^2\bigr)}{\omega^2 + (\omega^2 \tau_{\mathrm{in}} - \omega_t)^2},
+  \label{eq:negR}
+\end{equation}
+with strictly positive denominator $D(\omega) = \omega^2 + (\omega^2\tau_{\mathrm{in}}-\omega_t)^2 > 0$, satisfying:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Strict Negative-Resistance Trap:} $\mathrm{Re}(Z_{\mathrm{out}}(\omega)) < 0 \iff (\omega\tau_{\mathrm{in}})^2 < \omega_t\tau_{\mathrm{in}} - 1$ (non-empty for all $0 < \omega < \sqrt{\omega_t\tau_{\mathrm{in}}-1}/\tau_{\mathrm{in}}$ whenever $\omega_t\tau_{\mathrm{in}} > 1$).
+  \item \textbf{Fast-Feedback Passivity} (\code{m147\ub parasitic\ub lag\ub unconditional\ub passivity\ub below\ub unity\ub threshold}): If $\omega_t\tau_{\mathrm{in}} \le 1$, then $\mathrm{Re}(Z_{\mathrm{out}}(\omega)) > 0$ for all $\omega > 0$.
+  \item \textbf{Exact Sum-of-Squares Passive Cure} (\code{m147\ub exact\ub passive\ub compensation\ub restores\ub all\ub frequency\ub passivity}): For $\omega_t\tau_{\mathrm{in}} > 1$, adding series output isolation resistance $R_{\mathrm{iso}} \ge R_o(\omega_t\tau_{\mathrm{in}} - 1)$ yields the exact cancellation identity
+  \begin{equation}
+    \begin{aligned}
+    &R_{\mathrm{iso}} + \mathrm{Re}(Z_{\mathrm{out}}(\omega)) = \bigl(R_{\mathrm{iso}} - R_o(\omega_t\tau_{\mathrm{in}}-1)\bigr) \\
+    &\quad + \frac{R_o\bigl((\omega_t\tau_{\mathrm{in}}-1)(\omega^2\tau_{\mathrm{in}}-\omega_t)^2 + \omega^2(\omega\tau_{\mathrm{in}})^2\bigr)}{\omega^2 + (\omega^2\tau_{\mathrm{in}}-\omega_t)^2} > 0
+    \end{aligned}
+    \label{eq:sos}
+  \end{equation}
+  strictly across \emph{every} frequency $\omega > 0$ (Fig.~\ref{fig:negR}).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.25cm,
+    xmode=log,
+    xlabel={\scriptsize Frequency $f$ (kHz)},
+    ylabel={\scriptsize Output Resistance $\mathrm{Re}(Z)$ ($\Omega$)},
+    xmin=45, xmax=1050, ymin=-195, ymax=760,
+    xtick={50,100,200,500,1000},
+    xticklabels={50,100,200,500,1000},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, draw=bordergray}
+  ]
+    \addplot[thick, crimson, mark=triangle*, mark size=1.9pt] coordinates {
+      (50, -1.385) (100, -5.715) (159.155, -15.385) (220, -31.680) (310.352, -52.754) (350, -12.803) (420, 173.277) (500, 193.456) (700, 140.557) (1000, 117.312)
+    };
+    \addlegendentry{Uncomp $\mathrm{Re}(Z_{\mathrm{out}})$ (\texttt{B147\_03})}
+    \addplot[thick, tealacc, mark=*, mark size=1.8pt] coordinates {
+      (50, 498.615) (100, 494.285) (159.155, 484.615) (220, 468.320) (310.352, 447.246) (350, 487.197) (420, 673.277) (500, 693.456) (700, 640.557) (1000, 617.312)
+    };
+    \addlegendentry{Comp $R_{\mathrm{iso}}{+}\mathrm{Re}(Z_{\mathrm{out}})$ ($500\,\Omega$)}
+    \draw[dashed, black!70] (axis cs:45,0) -- (axis cs:1050,0);
+    \node[font=\tiny\bfseries, crimson, anchor=north] at (axis cs:280,-62) {Trough $-52.75\,\Omega$};
+    \node[font=\tiny\bfseries, tealacc, anchor=south west] at (axis cs:48,512) {Min $+447.25\,\Omega > 0$};
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Engineering Usage (Eliminating Buffer Cable Ringing):} Either enforce $R_f C_{\mathrm{in}} \le 1/\omega_t$ ($R_f \le 200\text{\,k}\Omega$ at $0.5\text{\,pF}$, Theorem~8) or insert out-of-loop $R_{\mathrm{iso}}$ (Eq.~\ref{eq:sos}) so capacitive loads never form an RHP negative-resistance oscillator.%
+  }%
+}
+\caption{Feedback-lag negative-resistance trough and exact sum-of-squares passive restoration on the $\omega_t{=}6\times 10^6\text{\,rad/s}, \tau_{\mathrm{in}}{=}1\,\mu\text{s}, R_o{=}100\,\Omega$ witness (\texttt{B147\_03}).}
+\label{fig:negR}
+\end{figure}
+
+\subsection{Family IV: Sallen-Key \texorpdfstring{$K<3$}{K<3} \& Antoniou GIC Inductance}
+
+\begin{theorem}[Sallen-Key, GIC \& Master Witness; Thms.~10--12]\leavevmode
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Equal-Component Sallen-Key} (\code{m147\ub sallen\ub key\ub equal\ub component\ub k\ub lt\ub three\ub stability\ub iff}): From two-node KCL with $R,C,\omega > 0$ and $V_{\mathrm{out}} = K V_2$, $V_{\mathrm{in}} = D_{\mathrm{SK}}(\omega) V_2$ where
+  \begin{equation}
+    D_{\mathrm{SK}}(\omega) = \bigl(1 - (\omega R C)^2,\; (3 - K)\omega R C\bigr),
+  \end{equation}
+  so positive damping $\mathrm{Im}(D_{\mathrm{SK}}(\omega)) > 0$ holds \textbf{iff $K < 3$}, with exact Barkhausen $j\omega$-axis zero $D_{\mathrm{SK}}(1/(RC)) = (0,0)$ at $K=3$.
+  \item \textbf{Antoniou Dual-Op-Amp GIC} (\code{m147\ub antoniou\ub gic\ub synthetic\ub inductance\ub pos}): From five-branch GIC KCL and dual virtual shorts $V_3=V_5=V_1$ ($R_1,R_2,R_3,C_4,R_5,\omega > 0$), $V_1 = (0,\; \omega L_{\mathrm{gic}})\cdot I_{\mathrm{in}}$ with coil-less grounded synthetic inductance
+  \begin{equation}
+    L_{\mathrm{gic}} = \frac{R_1 R_3 R_5 C_4}{R_2} > 0.
+  \end{equation}
+  \item \textbf{TL072 Rational Master Witness} (\code{m147\ub tl072\ub analog\ub design\ub rational\ub master\ub witness}): Certifies $(R_o,\omega_t,\tau_{\mathrm{in}},\omega_{\mathrm{trap}},R_{\mathrm{iso}}) = (100,6,1,1,500)$ giving $C_{\mathrm{eq}}=100$, $R_{\mathrm{eq}}=1$, $B_{\mathrm{in}}(K{=}2)<0$, $\mathrm{Re}(Z_{\mathrm{out}}(1)) = -200/13 < 0$, $500 + \mathrm{Re}(Z_{\mathrm{out}}(\omega)) > 0$ for all $\omega > 0$, and $L_{\mathrm{gic}} = 100$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Zero-Axiom Module~147 Theorem Audit (12 Public / 26 Total in Stock Lean 4.15.0) and \texttt{ngspice-39} Pack~37 \texttt{HYBRID\_ANALOG} Verification.}
+\label{tab:audit_spice}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}llXll@{}}
+\toprule
+\textbf{Bench} & \textbf{Family} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
+\midrule
+\texttt{B147\_01} & I & \code{m147\ub phasor\ub div...}, \code{...inverting\ub miller...}, \code{...bootstrap...}, \code{...duality} (4 thms) & Miller $(1.0,-159.155)\,\Omega$; $B_{\mathrm{in}}{=}[+31.42,0,-62.83]\,\mu$S & $(1.0000,-159.155)\,\Omega$; $[+31.42,0.00,-62.83]\,\mu$S ($3.00{\times}10^{-6}$) \\
+\texttt{B147\_02} & II & \code{m147\ub finite\ub gbw\ub follower\ub emergent\ub synthetic...}, \code{...peak\ub reactance...} & $Z_{\mathrm{out}}(3\text{M}){=}(50,+50)\,\Omega$; $\mathrm{Re}^2{+}\mathrm{Im}^2{=}100\mathrm{Re}$ & $Z(1\text{M}){=}(10,+30)\,\Omega$, $Z(3\text{M}){=}(50,+50)\,\Omega$ ($9.09{\times}10^{-6}$) \\
+\texttt{B147\_03} & III & \code{m147\ub finite\ub gbw\ub parasitic\ub negative...}, \code{...below\ub unity...}, \code{...passive\ub compensation...}, \code{...witness} & $\mathrm{Re}(10^6){=}-15.385\,\Omega$ ($\min -52.751$); Comp $+484.615\,\Omega$ & Uncomp $-15.385\,\Omega$ ($\min -52.751$); Comp $+484.615\,\Omega$ ($6.89{\times}10^{-5}$) \\
+\texttt{B147\_04} & IV & \code{m147\ub sallen\ub key\ub equal\ub component\ub k\ub lt\ub three...}, \code{...antoniou\ub gic...} & $\mathrm{Im}(D_{\mathrm{SK}}){=}[+1,+0.2,-0.2]$; GIC $X_L{=}[628.32,1570.80]\,\Omega$ & $[+1.0000,+0.2000,-0.2000]$; $[628.52,1571.31]\,\Omega$ ($3.28{\times}10^{-4}$) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{SPICE Verification and Non-Ideal Stress Suite}
+\label{sec:spice}
+
+Compiling the standalone Lean monograph (\code{m147\ub miller\ub gic\ub finite\ub gbw\ub negative\ub resistance\ub compensation\ub monograph.lean}, 2,507 lines total: 1,165-line \texttt{OrderedField} preamble + 1,326-line \code{Module\ub 147.lean} + 16 audit lines) with \texttt{lean -DwarningAsError=true} yields zero errors, zero warnings, and 12/12 \texttt{`does not depend on any axioms'} audits. To preserve zero \texttt{propext} across all bidirectional $\iff$ crossover theorems, positivity equivalences are proved directly via multiplicative inverse cancellation rather than propositional rewriting.
+
+All four Pack~37 netlists (\texttt{B147\_01}--\texttt{B147\_04}, Table~\ref{tab:audit_spice}) use strictly linear \texttt{HYBRID\_ANALOG} elements (\texttt{G}, \texttt{E}, \texttt{R}, \texttt{C}, \texttt{V}, \texttt{I}; zero \texttt{B}-sources). Table~\ref{tab:stress} and Fig.~\ref{fig:stress} evaluate three real-world non-idealities: parasitic 2nd op-amp poles $f_{p2} \in [1,50]\text{\,MHz}$, transient step excitation into a $4.7\text{\,nF}$ coaxial load, and finite op-amp GBW degradation of the $100\text{\,mH}$ Antoniou GIC inductor at $2.5\text{\,kHz}$.
+
+\begin{table}[!t]
+\centering
+\caption{Verified \texttt{ngspice-39} Non-Ideal 2nd-Pole, Capacitive-Cable Transient, and Finite-GBW GIC Stress Suite.}
+\label{tab:stress}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{Stress Axis} & \textbf{Operating Condition} & \textbf{Measured Result} \\
+\midrule
+2nd Op-Amp Pole & $f_{p2} = 50\text{\,MHz}$ ($310\text{\,kHz}$ trough) & $-54.5\,\Omega \to +445.5\,\Omega$ \\
+2nd Op-Amp Pole & $f_{p2} = 3\text{\,MHz}$ (TL072 non-dom.) & $-86.9\,\Omega \to +413.1\,\Omega$ \\
+2nd Op-Amp Pole & $f_{p2} = 1\text{\,MHz}$ (severe lag) & $-205.4\,\Omega \to +294.6\,\Omega$ \\
+\midrule
+$4.7\text{\,nF}$ Step Load & $R_{\mathrm{iso}} = 0.1\,\Omega$ / $20\,\Omega$ ($100\text{\,mV}$) & RHP blowup (UNSTABLE) \\
+$4.7\text{\,nF}$ Step Load & $R_{\mathrm{iso}} = 500\,\Omega$ (Theorem~9 bound) & $100.00\text{\,mV}$ ($0.0\%$ ovsh.) \\
+\midrule
+GIC ($2.5\text{\,kHz}$) & $\mathrm{GBW} = 100\text{\,MHz}$ / $10\text{\,MHz}$ & $0.033\%$ / $0.329\%$ $L$ err \\
+GIC ($2.5\text{\,kHz}$) & $\mathrm{GBW} = 3\text{\,MHz}$ / $1\text{\,MHz}$ & $1.10\%$ / $3.29\%$ $L$ err \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left panel: 2nd Op-Amp Pole Stress on Uncompensated vs Compensated Re(Z)
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.1cm, height=4.25cm,
+    xmode=log,
+    xlabel={\scriptsize Non-Dominant 2nd Op-Amp Pole $f_{p2}$ (MHz)},
+    ylabel={\scriptsize Trough Output Resistance ($\Omega$)},
+    xmin=0.8, xmax=65, ymin=-250, ymax=520,
+    xtick={1,3,10,50},
+    xticklabels={1,3,10,50},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.97,0.52)}, anchor=east, fill=white, draw=bordergray},
+    title={\scriptsize\bfseries (a) Non-Dominant 2nd-Pole Stress at $310\text{\,kHz}$ (\texttt{ngspice-39})},
+    title style={yshift=-4pt}
+  ]
+    \addplot[thick, crimson, mark=square*, mark size=2.1pt] coordinates {
+      (1, -205.432) (3, -86.922) (10, -61.831) (50, -54.497)
+    };
+    \addlegendentry{Uncomp $\mathrm{Re}(Z_{\mathrm{out}})$}
+    \addplot[thick, tealacc, mark=*, mark size=2.2pt] coordinates {
+      (1, 294.567) (3, 413.078) (10, 438.169) (50, 445.503)
+    };
+    \addlegendentry{Comp $R_{\mathrm{iso}}{=}500\,\Omega$}
+    \draw[dashed, black!70] (axis cs:0.8,0) -- (axis cs:65,0);
+  \end{axis}
+
+  % Right panel: Antoniou GIC Inductance Error vs Op-Amp GBW
+  \begin{axis}[
+    at={(9.05cm,0cm)},
+    width=8.1cm, height=4.25cm,
+    ybar, bar width=15pt,
+    ymode=log,
+    log origin=infty,
+    ylabel={\scriptsize GIC $100\text{\,mH}$ Error at $2.5\text{\,kHz}$ (\%)},
+    ymin=0.015, ymax=12,
+    enlarge x limits=0.18,
+    symbolic x coords={1 MHz, 3 MHz, 10 MHz, 100 MHz},
+    xtick=data,
+    ytick={0.03, 0.3, 1.0, 3.0},
+    yticklabels={0.03, 0.30, 1.0, 3.0},
+    extra y ticks={1.0},
+    extra y tick labels={},
+    extra y tick style={grid=major, major grid style={dashed, tealacc, thick}},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (b) Antoniou GIC Finite-GBW Error (\texttt{ngspice-39})},
+    title style={yshift=-4pt}
+  ]
+    \addplot[
+      fill=primary!75, draw=primary,
+      nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+      point meta=rawy,
+      every node near coord/.append style={font=\tiny, above, color=primary}
+    ] coordinates {
+      (1 MHz, 3.29)
+      (3 MHz, 1.10)
+      (10 MHz, 0.33)
+      (100 MHz, 0.033)
+    };
+  \end{axis}
+
+  % Real-World Engineering Usage banner
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=16.65cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.40cm, -1.52cm) {%
+    \textbf{\color{primary}Real-World Engineering Usage (PCB Layout, Buffer Isolation \& Active GIC Filter Rules):}
+    (1) Strip ground-plane copper directly beneath the op-amp inverting pin to minimize $C_{\mathrm{in}}$ and keep $R_f C_{\mathrm{in}} \le 1/\omega_t$ whenever possible; (2) when high $R_f$ is unavoidable, Theorem~9's out-of-loop $R_{\mathrm{iso}} = R_o(\omega_t\tau_{\mathrm{in}}-1)$ absorbs even a $1\text{\,MHz}$ parasitic 2nd pole ($+294.6\,\Omega > 0$) and eliminates $4.7\text{\,nF}$ cable step oscillation ($0.0\%$ overshoot); and (3) select op-amps with $\mathrm{GBW} \ge 4000 f_{\max}$ ($\ge 10\text{\,MHz}$ at $2.5\text{\,kHz}$) to hold Antoniou GIC synthetic inductance accuracy below $0.35\%$.%
+  };
+\end{tikzpicture}
+\caption{Non-ideal \texttt{ngspice-39} hardware envelopes: (a) robustness of the $R_{\mathrm{iso}}=500\,\Omega$ sum-of-squares passivity bound against non-dominant 2nd op-amp poles $f_{p2}$; (b) Antoniou GIC $100\text{\,mH}$ synthetic inductance shift vs.\ op-amp gain-bandwidth product.}
+\label{fig:stress}
+\end{figure*}
+
+\section{Engineering Design Rules and Conclusion}
+\label{sec:conclusion}
+
+\textbf{1. Out-of-Loop Buffer Isolation Rule.} Whenever feedback impedance $R_f$ on an op-amp follower satisfies $\omega_t R_f C_{\mathrm{in}} > 1$, either add a lead capacitor $C_f \parallel R_f$ or place series isolation $R_{\mathrm{iso}} \ge R_o(\omega_t R_f C_{\mathrm{in}} - 1)$ between the op-amp output and any capacitive cable or SAR-ADC load.
+
+\textbf{2. Guarded Shield vs.\ Non-Foster Stability.} Keep triaxial guard buffers strictly at $K \le 1$; any positive gain peaking ($K > 1$) converts cable capacitance into non-Foster negative susceptance $\omega(1-K)C_f < 0$.
+
+Module~147 unifies Miller passivity, bootstrap negative-capacitance crossover, follower synthetic inductance, feedback-lag negative-resistance compensation, Sallen-Key $K<3$ stability, and Antoniou GIC inductance under a 100\%-zero-axiom Stock Lean~4.15.0 foundation (1,326 lines, 12 public / 26 total theorems) and 4/4 passing \texttt{HYBRID\_ANALOG} \texttt{ngspice-39} benchmarks.
+
+\begin{thebibliography}{9}
+\scriptsize\sloppy
+\setlength{\itemsep}{1.4pt}
+\bibitem{miller1920}
+J.~M.~Miller, ``Dependence of the input impedance of a three-electrode vacuum tube upon the load in the plate circuit,'' \emph{Sci.\ Papers Bur.\ Stand.}, vol.~15, no.~351, pp.~367--385, 1920.
+
+\bibitem{sallen1955}
+R.~P.~Sallen and E.~L.~Key, ``A practical method of designing RC active filters,'' \emph{IRE Trans.\ Circuit Theory}, vol.~2, no.~1, pp.~74--85, 1955.
+
+\bibitem{antoniou1969}
+A.~Antoniou, ``Realisation of gyrators using operational amplifiers, and their use in RC-active-network synthesis,'' \emph{Proc.\ IEE}, vol.~116, no.~11, pp.~1838--1850, 1969.
+
+\bibitem{solomon1974}
+J.~E.~Solomon, ``The monolithic op amp: A tutorial study,'' \emph{IEEE J.\ Solid-State Circuits}, vol.~9, no.~6, pp.~314--332, 1974.
+
+\bibitem{gray2009}
+P.~R.~Gray, P.~J.~Hurst, S.~H.~Lewis, and R.~G.~Meyer, \emph{Analysis and Design of Analog Integrated Circuits}, 5th~ed., Wiley, 2009.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+\end{document}

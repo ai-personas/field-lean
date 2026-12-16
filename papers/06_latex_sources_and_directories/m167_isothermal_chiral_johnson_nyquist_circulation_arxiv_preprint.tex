@@ -1,0 +1,208 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Isothermal Chiral Johnson-Nyquist Circulation (M167) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Isothermal Chiral Johnson-Nyquist Circulation (M167) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone arXiv Preprint}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large Persistent $4{:}1$ Isothermal Chiral Johnson--Nyquist Power Circulation and Lumped Electronic Thermal Hall Rings: Sharp $N=2$ vs.\ $N=3$ Topological Threshold over Constructive Ordered Fields}\vspace{-4pt}}
+\author{\textbf{Ramesh}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M167} (\texttt{Pack 57})\\
+\small 966 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 19 Zero-Axiom Theorems (12 Public + 7 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Can broadband Johnson--Nyquist thermal noise circulate unidirectionally at strict isothermal equilibrium ($T_1=\dots=T_N=T$, $\dot{Q}_k=0$, $\dot{S}=0$)? Module~\texttt{M167} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 966 lines, 19 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 7 private lemmas over constructive \texttt{OrderedField F}) proves a sharp topological dichotomy between $N=2$ and $N=3$ ports. On any asymmetric 2-port $RC$ + lossless Tellegen gyrator network, radiative noise transfers cancel identically ($P_{1\to 2} = P_{2\to 1}$, zero circulation). On a 3-port cyclic $RC$ + gyrator ring, we derive both the First Law ($\sum \dot{Q}_k = 0$) and Clausius Second Law ($\dot{S} \ge 0$) bottom-up via a two-term sum-of-squares cyclic identity, yet prove persistent clockwise isothermal circulation $J_{\mathrm{circ}}^{\mathrm{eq}} = \frac{6 G_0^2 g^3 \theta}{\Pi_3} \in (0, \frac{G_0\theta}{3C})$ with an exact $4{:}1$ matched directional ratio ($g=G_0$), $(\tfrac{9}{14},\tfrac{4}{14},\tfrac{1}{14})$ equipartition split, and $4{:}1$ Lumped Electronic Thermal Hall heating split. All 4/4 \texttt{100\% PHYSICAL\_COTS} \texttt{ngspice-39} \texttt{.noise} benchmarks (\texttt{Pack 57}) pass (max error $7.60\times 10^{-4}$), measuring $P_{12}/P_{21}=3.9996$ at $300\,\text{K}$.
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+Detailed balance forbids net probability or heat currents in reciprocal thermal equilibrium, yet non-reciprocal gyrotropic media break Onsager reciprocity without violating the First or Second Laws. Module~\texttt{M167} proves constructively over any \texttt{OrderedField F} that $N=3$ ports is the exact minimum topology supporting persistent isothermal Johnson--Nyquist power circulation, and realizes a benchtop $300\,\text{K}$ lumped electronic Thermal Hall ring.
+
+Module~\texttt{M167} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 57} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 57})}{3-port cyclic \texttt{2SK170}/\texttt{2N3904}/\texttt{2N3906} Howland gyrator ring with $1\,\text{k}\Omega$ resistors and $100\,\text{nF}$ capacitors ($\approx\$11.00$ BOM; zero behavioral sources).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{2-Port Isothermal No-Go vs.\ 3-Port Cyclic Ring}
+For an arbitrary asymmetric 2-port $RC$ + lossless gyrator network $(G_1,G_2,C_1,C_2,g)>0$ at common bath energy $\theta = k_B T$, exact $2\times 2$ Sylvester--Lyapunov integration yields
+\begin{equation}
+  P_{1\to 2} = P_{2\to 1} = \frac{G_1 G_2 g^2 \theta}{(C_1 G_2 + C_2 G_1)(G_1 G_2 + g^2)} \implies J_{\mathrm{circ}}^{(2)} \equiv 0
+\end{equation}
+(\lid{m167\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo}).
+
+\begin{theorem}[Persistent $4{:}1$ Isothermal Circulation \& Bottom-Up Clausius Second Law]
+On a 3-port cyclic $RC$ + gyrator ring $(G_0, C, g) > 0$, bath-decomposed Green--Lyapunov covariances partition equipartition exactly, derive $\sum_{k=1}^3 \dot{Q}_k = 0$ (\lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation}) and $\dot{S} \ge 0$ bottom-up via the two-term cyclic sum-of-squares identity $(y/x + z/y + x/z) - 3 = \frac{(y-x)^2}{xy} + \frac{(z-x)(z-y)}{yz} \ge 0$ (\lid{m167\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality}), and sustain persistent clockwise isothermal circulation
+\begin{equation}
+  J_{\mathrm{circ}}^{\mathrm{eq}} = \frac{6 G_0^2 g^3 \theta}{\Pi_3} \in \Big(0, \frac{G_0 \theta}{3C}\Big), \qquad \frac{c_{\mathrm{fwd}}}{c_{\mathrm{bwd}}}\Big|_{g=G_0} = 4
+\end{equation}
+(\lid{m167\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation}, \lid{m167\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio}), partitioning port variance as $(\tfrac{9}{14}, \tfrac{4}{14}, \tfrac{1}{14})\frac{\theta}{C}$ and splitting heat from a hot Port~3 into isothermal Ports~1 and~2 by $\dot{Q}_1 = 4\dot{Q}_2$.
+\end{theorem}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \node[circle,draw=primary,fill=tealacc!18,inner sep=3pt,font=\scriptsize\bfseries] (p1) at (90:1.5) {P1 ($300\,$K)};
+  \node[circle,draw=primary,fill=tealacc!18,inner sep=3pt,font=\scriptsize\bfseries] (p2) at (210:1.5) {P2 ($300\,$K)};
+  \node[circle,draw=crimson,fill=crimson!15,inner sep=3pt,font=\scriptsize\bfseries] (p3) at (330:1.5) {P3 ($300/1200\,$K)};
+  \draw[->,>=Stealth,very thick,color=accent,bend left=18] (p1) to node[right,font=\scriptsize\bfseries,color=accent] {$4\times$ fwd} (p3);
+  \draw[->,>=Stealth,very thick,color=accent,bend left=18] (p3) to node[below,font=\scriptsize\bfseries,color=accent] {$4\times$ fwd} (p2);
+  \draw[->,>=Stealth,very thick,color=accent,bend left=18] (p2) to node[left,font=\scriptsize\bfseries,color=accent] {$4\times$ fwd} (p1);
+  \draw[->,>=Stealth,dashed,thick,color=bordergray!90!black,bend left=12] (p3) to (p1);
+  \draw[->,>=Stealth,dashed,thick,color=bordergray!90!black,bend left=12] (p2) to (p3);
+  \draw[->,>=Stealth,dashed,thick,color=bordergray!90!black,bend left=12] (p1) to (p2);
+  \node[font=\scriptsize,align=center,color=primary] at (0,0) {$P_{12}/P_{21} = 3.9996$\\$(\tfrac{9}{14},\tfrac{4}{14},\tfrac{1}{14})$};
+\end{tikzpicture}
+\caption{3-port cyclic Howland gyrator thermal ring (\texttt{M167}, \texttt{B167\_02--03}): strict $4{:}1$ clockwise isothermal Johnson--Nyquist power circulation at $300\,\text{K}$ and $4{:}1$ Thermal Hall split when Port~3 is heated to $1200\,\text{K}$.}
+\label{fig:m167_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M167})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by namespace \lid{M167IsothermalChiralJohnsonNyquistCirculationModule} inside \texttt{axiomatic\_circuits.lean} (supported by 7 private constructive lemmas, totaling 19 theorems across 966 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_zero\_axiom\_print\_axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M167} (12/12 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m167\ub{}two\ub{}port\ub{}nonreciprocal\ub{}lyapunov\ub{}exact\ub{}solution} & Exact verification of the 2x2 Sylvester-Lyapunov equations A Sigma\textasciicircum{}(1) + Sigma\textasciicircum{}(1) A\textasciicircum{}T + 2 * D\textasciicircum{}(1) = 0 for an arbitrary asymmetric 2-port RC + lossless Tellegen gyrator network over... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m167\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo} & UNIVERSAL 2-PORT NON-RECIPROCAL ISOTHERMAL NO-GO THEOREM. & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m167\ub{}three\ub{}port\ub{}partition\ub{}of\ub{}equipartition\ub{}and\ub{}zero\ub{}offdiag\ub{}sum} & Exact Green-Lyapunov polynomial partition identities on the 3-port chiral ring. & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m167\ub{}three\ub{}port\ub{}chiral\ub{}transfer\ub{}conductances\ub{}strict\ub{}pos} & Constructive sum-of-squares proof that BOTH cFwd \textgreater{} 0 and cBwd \textgreater{} 0 strictly whenever g != 0. & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation} & EMERGENT FIRST LAW (Qdot\_\allowbreak\{\}1 + Qdot\_\allowbreak\{\}2 + Qdot\_\allowbreak\{\}3 = 0) across all (th1, th2, th3). & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m167\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality} & TWO-TERM TELESCOPING CLAUSIUS INEQUALITY OVER OrderedField F: For ANY x, y, z \textgreater{} 0, (y/x + z/y + x/z) - 3 \textgreater{}= 0! Proved constructively via (y/x + z/y + x/z) - 3 = (y - x)\textasciicircum{}2 / (x * y) + ((z... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}second\ub{}law\ub{}clausius\ub{}positivity} & EMERGENT SECOND LAW OF THERMODYNAMICS (entropyRate \textgreater{}= 0): Derived bottom-up without assuming Clausius's postulate! Total bath entropy production equals cFwd * ((th3/th1 + th1/th2 + th2/th3) -... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m167\ub{}isothermal\ub{}equipartition\ub{}and\ub{}zero\ub{}net\ub{}port\ub{}heat} & At strict isothermal equilibrium (th1 = th2 = th3 = th), total capacitor variance at every port equals exact equipartition th / C, inter-port voltage correlation vanishes (0), net heat... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m167\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation} & PERSISTENT ISOTHERMAL CHIRAL JOHNSON-NYQUIST POWER CIRCULATION THEOREM: At strict thermal equilibrium (th1 = th2 = th3 = th, Qdot\_\allowbreak\{\}k = 0, Sdot = 0), clockwise broadband Johnson-Nyquist... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m167\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio} & EXACT 4 : 1 MATCHED-IMPEDANCE ISOTHERMAL CHIRAL RATIO: When gyration conductance matches port conductance (g = G0), clockwise thermal transfer cFwd equals 4 * cBwd identically (P\_\allowbreak\{\}\{1-\textgreater{}2\}... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m167\ub{}lumped\ub{}electronic\ub{}thermal\ub{}hall\ub{}effect\ub{}and\ub{}upper\ub{}bound} & LUMPED ELECTRONIC THERMAL HALL EFFECT \& UNIVERSAL G0 th / (3 C) ENVELOPE: (1) Holding Ports 1 and 2 at the EXACT SAME temperature th while heating Port 3 to th3 splits heat delivery... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m167\ub{}howland\ub{}ring\ub{}300k\ub{}rational\ub{}master\ub{}witness} & CONCRETE RATIONAL \& ngspice-39 300K HARDWARE MASTER WITNESS: At (G0, C, g) = (1, 1, 1) (10 kOhm, 10 nF, 100 uS Howland ring): Pi = 28, (numSelf, numFwd, numBwd) = (18, 8, 2) (9/14... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification (\texttt{Pack 57})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M167} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 57}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_results\_v173\_310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 57} (\texttt{M167}) 100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B167\_\allowbreak\{\}01} & Universal 2-Port Non-Reciprocal Isothermal Zero-Circulation No-Go (Asymmetric R1=1k, R2=2.5k,... & P\_\allowbreak\{\}1to2 = P\_\allowbreak\{\}2to1 = 1.360e-17 W, Ratio = 1.0000,... & P\_\allowbreak\{\}1to2=1.360e-17 W, P\_\allowbreak\{\}2to1=1.360e-17 W, Ratio=1.0000 & \texttt{4.002e-04} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B167\_\allowbreak\{\}02} & 3-Port 300K Isothermal 4:1 Persistent Chiral Johnson-Nyquist Power Circulation \& (9/14, 4/14,... & P\_\allowbreak\{\}12/P\_\allowbreak\{\}21=4.0000, Partition=[0.6429, 0.2857, 0.0714],... & P\_\allowbreak\{\}12/P\_\allowbreak\{\}21=3.9996, Part=[0.6427, 0.2858, 0.0715],... & \texttt{7.595e-04} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B167\_\allowbreak\{\}03} & Lumped Electronic Thermal Hall Effect (300K/300K/1200K 4:1 Heat Split Qdot\_\allowbreak\{\}1 =... & Qdot\_\allowbreak\{\}1 / Qdot\_\allowbreak\{\}2 = 4.0000,... & Qdot\_\allowbreak\{\}1/Qdot\_\allowbreak\{\}2=3.9996, |sum Q|/|Q3|=0.00e+00,... & \texttt{8.950e-05} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B167\_\allowbreak\{\}04} & Chirality Reversal (-1mS -\textgreater{} 1:4 Ratio \& Negative Circulation) \& Over-Coupled... & Rev(-1mS) P\_\allowbreak\{\}12/P\_\allowbreak\{\}21=0.2500 (J\textless{}0); 2mS... & Rev Ratio=0.2500 (J=-8.87e-18 W); 2mS Ratio=2.4998, J\_\allowbreak\{\}norm=0.2309 & \texttt{4.900e-04} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M167} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M167} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{Tellegen1952} B.~D.~H. Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+\end{document}

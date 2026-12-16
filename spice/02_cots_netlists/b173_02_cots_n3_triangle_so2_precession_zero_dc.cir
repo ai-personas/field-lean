@@ -1,0 +1,25 @@
+* B173_02: N=3 D3-Symmetric Varactor-LC Triangle Ring (Theorem 2 Newton SO(2) Precession No-Go)
+* 100% PHYSICAL_COTS: Only passive linear C, L, and COTS varactor diodes D (ZERO B/E/G/H/F/V/I/S cards)
+.model DVAR D(Is=1e-22 Cjo=2.0u Vj=0.75 M=0.80 Fc=0.9)
+C0 n0 0 1.0u IC=3.200000000000000e-01
+Da0 n0 0 DVAR
+Db0 0 n0 DVAR
+C1 n1 0 1.0u IC=-3.200000000000000e-01
+Da1 n1 0 DVAR
+Db1 0 n1 DVAR
+C2 n2 0 1.0u IC=0.000000000000000e+00
+Da2 n2 0 DVAR
+Db2 0 n2 DVAR
+L0 n0 n1 10m IC=0.000000000000000e+00
+L1 n1 n2 10m IC=4.500000000000000e-03
+L2 n2 n0 10m IC=-4.500000000000000e-03
+.ic V(n0)=3.200000000000000e-01 V(n1)=-3.200000000000000e-01 V(n2)=0.000000000000000e+00
+.options reltol=1e-9 abstol=1e-14 vntol=1e-12 method=trap maxord=2 gmin=1e-15
+.tran 2.027889338e-06 4.055778676e-02 0 2.027889338e-06 uic
+.control
+set wr_singlescale
+run
+wrdata b173_02_cots_n3_triangle_so2_precession_zero_dc.dat v(n0) v(n1) v(n2) i(L0) i(L1) i(L2)
+quit
+.endc
+.end

@@ -1,0 +1,314 @@
+{
+  "release": "v175",
+  "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy.linalg.solve exact complex MNA)",
+  "total_packs": 1,
+  "total_netlists": 4,
+  "total_benchmarks": 4,
+  "passed": 4,
+  "failed": 0,
+  "m_modules_covered": 1,
+  "m_modules_total": 1,
+  "wall_time_s": 0.164,
+  "scrutiny_counts_pack65": {
+    "PHYSICAL_COTS": 4,
+    "HYBRID_ANALOG": 0,
+    "BEHAVIORAL_EMULATION": 0
+  },
+  "bench_tier_counts": {
+    "Tier 2: Intermediate RF / Active / Precision Bench": 1,
+    "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)": 3
+  },
+  "packs": [
+    {
+      "pack": "pack_65_m175_complex_field_phasor_smith_poynting",
+      "modules": "M175",
+      "domain": "Constructive NonOrderedField & ComplexExt AC Phasor Tellegen-Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ohm Cayley Smith-Chart Scattering",
+      "cir_count": 4,
+      "scrutiny_counts": {
+        "PHYSICAL_COTS": 4,
+        "HYBRID_ANALOG": 0,
+        "BEHAVIORAL_EMULATION": 0
+      },
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 0.164
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "B175_01",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M175"
+      ],
+      "theorem_name": "50-Ohm RF Smith-Chart Reflection Bridge Across 5 Passive/Lossless/Active Regimes (m175_smith_one_sub_normSq_gamma_master_identity, m175_bench_50ohm_rf_smith_chart_five_regimes)",
+      "theoretical_value": "|Gamma|^2 = [0, 1, 0.25, 0.5 (Gamma=0.5+j0.5), 9.0 (Z=-25 Ohm NIC)]; Inverse Cayley Z0*(1+G)/(1-G) = 50+j100 Ohm",
+      "spice_measured": "|Gamma|^2(AC)=[0.0000, 1.0000, 0.2500, 0.5000 (G=0.5000+0.5000j, Z_inv=50.000+100.000j), 9.0000 (2N3906+2N3904 INIC Z=-25.0000 Ohm, tran |G|^2=8.9987)]",
+      "rel_error_or_drift": "4.406e-12",
+      "bench_tier": "Tier 2 (50-Ohm RF Wheatstone Directional Bridge + 2N3906/2N3904 Linvill/Larky INIC)",
+      "runtime_s": 0.044,
+      "status": "PASS",
+      "pack": "pack_65_m175_complex_field_phasor_smith_poynting",
+      "bench_tier_normalized": "Tier 2: Intermediate RF / Active / Precision Bench",
+      "metrics": {
+        "freq_Hz": 159154.94309189534,
+        "max_ac_vs_scipy_mna_abs_err": 4.40592083e-12,
+        "cayley_recovered_Z4_ohm": [
+          50.0,
+          100.0
+        ],
+        "cayley_recovered_Z5_inic_ohm": [
+          -25.0,
+          0.0
+        ],
+        "regimes": {
+          "50R_match": {
+            "gamma_spice_re": 0.0,
+            "gamma_spice_im": 0.0,
+            "normSq_gamma_spice_ac": 0.0,
+            "normSq_gamma_spice_tran": 0.0,
+            "normSq_gamma_scipy_mna": 0.0,
+            "abs_err_vs_mna": 0.0
+          },
+          "j50_ind": {
+            "gamma_spice_re": 0.0,
+            "gamma_spice_im": 1.0,
+            "normSq_gamma_spice_ac": 1.0,
+            "normSq_gamma_spice_tran": 0.999394,
+            "normSq_gamma_scipy_mna": 1.0,
+            "abs_err_vs_mna": 0.0
+          },
+          "150R_3to1": {
+            "gamma_spice_re": 0.5,
+            "gamma_spice_im": 0.0,
+            "normSq_gamma_spice_ac": 0.25,
+            "normSq_gamma_spice_tran": 0.25,
+            "normSq_gamma_scipy_mna": 0.25,
+            "abs_err_vs_mna": 0.0
+          },
+          "50+j100_react": {
+            "gamma_spice_re": 0.5,
+            "gamma_spice_im": 0.5,
+            "normSq_gamma_spice_ac": 0.5,
+            "normSq_gamma_spice_tran": 0.499863,
+            "normSq_gamma_scipy_mna": 0.5,
+            "abs_err_vs_mna": 5.551115123125783e-17
+          },
+          "-25R_2BJT_INIC": {
+            "gamma_spice_re": -3.0,
+            "gamma_spice_im": 0.0,
+            "normSq_gamma_spice_ac": 9.0,
+            "normSq_gamma_spice_tran": 8.998724,
+            "normSq_gamma_scipy_mna": 9.0,
+            "abs_err_vs_mna": 4.40592083e-12
+          }
+        },
+        "scrutiny_audit": {
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 3,
+            "R": 14,
+            "L": 2,
+            "C": 2,
+            "Q": 2
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B175_02",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M175"
+      ],
+      "theorem_name": "All-Frequency Zobel Constant-Resistance RL || RC Twin (L/C = R^2 = 2500, 100 Hz - 100 MHz; m175_imm_rl_rc_constant_resistance_zobel_twin, m175_bench_zobel_and_boucherot_ac_witness)",
+      "theoretical_value": "Z_in(f) = 50.000 Ohm \u2220 0.000 deg across 100 Hz - 100 MHz (|Gamma|=0); at 636.62 kHz (50 V): S_RL=10+j20 VA, S_RC=40-j20 VA, S_in=50+j0 W",
+      "spice_measured": "100 Hz-100 MHz (301 pts): |Z_in|=50.000000\u00b18.33e-15 Ohm, max|\u2220Z_in|=9.54e-15 deg, max|S11|=1.39e-16; S_RL=10.000+20.000j, S_RC=40.000-20.000j VA; step R_in(t)=50\u00b10.00e+00 Ohm",
+      "rel_error_or_drift": "1.665e-16",
+      "bench_tier": "Tier 1 ($2 COTS 2x 50-Ohm 0.1% Thin-Film + 25 uH RF Inductor + 10 nF C0G/NP0 Cap)",
+      "runtime_s": 0.014,
+      "status": "PASS",
+      "pack": "pack_65_m175_complex_field_phasor_smith_poynting",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "freq_min_Hz": 100.0,
+        "freq_max_Hz": 100000000.0,
+        "n_freq_points": 301,
+        "max_abs_Zin_err_ohm": 8.326672699999999e-15,
+        "max_abs_phase_deg": 9.541664061936035e-15,
+        "max_abs_S11_bridge": 1.38777878e-16,
+        "max_spice_vs_scipy_mna_ohm": 1.647063659940029e-14,
+        "witness_636kHz_50V": {
+          "S_RL_VA": [
+            10.0,
+            20.0
+          ],
+          "S_RC_VA": [
+            40.0,
+            -20.0
+          ],
+          "S_total_VA": [
+            50.0,
+            0.0
+          ]
+        },
+        "step_response_max_rel_R_err": 0.0,
+        "irl_end_A": 0.997258,
+        "irc_peak_A": 0.999001,
+        "scrutiny_audit": {
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 4,
+            "R": 7,
+            "L": 2,
+            "C": 2
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B175_03",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M175"
+      ],
+      "theorem_name": "Resonant Boucherot LCL Constant-Current Immittance Gyrator (X = 50 Ohm at 159.155 kHz; m175_imm_boucherot_lcl_complex_gyrator, m175_imm_boucherot_lcl_witness_and_passivity)",
+      "theoretical_value": "I_load = -j*(V_in/50) = 0.2000 A \u2220 -90 deg invariant across 1 mOhm, 50 Ohm, 50+j100 Ohm; Z_in = 2500 / Z_load = [2.500 MOhm, 50.000 Ohm, 10 - j20 Ohm]",
+      "spice_measured": "|I_load|(AC)=[0.200000, 0.200000, 0.200000] A (\u2220=[-90.000, -90.000, -90.000] deg, tran pk=[0.20002, 0.20012] A); Z_in=[2.5000 MOhm, 50.0000 Ohm, 10.0000-20.0000j Ohm]",
+      "rel_error_or_drift": "1.776e-16",
+      "bench_tier": "Tier 1 ($3 COTS 2x 50 uH Ferrite-Pot/Air Inductors + 20 nF C0G Cap + 3 Load Banks)",
+      "runtime_s": 0.042,
+      "status": "PASS",
+      "pack": "pack_65_m175_complex_field_phasor_smith_poynting",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "freq_Hz": 159154.94309189534,
+        "characteristic_X_ohm": 50.0,
+        "load_short_1mOhm": {
+          "I_load_A": [
+            0.0,
+            -0.2
+          ],
+          "Z_in_ohm": [
+            2500000.0,
+            0.0
+          ]
+        },
+        "load_matched_50Ohm": {
+          "I_load_A": [
+            -0.0,
+            -0.2
+          ],
+          "I_load_tran_pk_A": 0.200019,
+          "Z_in_ohm": [
+            50.0,
+            0.0
+          ]
+        },
+        "load_reactive_50_plus_j100Ohm": {
+          "I_load_A": [
+            0.0,
+            -0.2
+          ],
+          "I_load_tran_pk_A": 0.200121,
+          "Z_in_ohm": [
+            10.0,
+            -20.0
+          ]
+        },
+        "max_rel_iload_spread": 1.7763568399999998e-16,
+        "max_spice_vs_scipy_mna_A": 3.55271368e-17,
+        "scrutiny_audit": {
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 7,
+            "L": 7,
+            "C": 3,
+            "R": 3
+          },
+          "non_cots_cards": []
+        }
+      }
+    },
+    {
+      "id": "B175_04",
+      "classification": "PHYSICAL_COTS",
+      "modules": [
+        "M175"
+      ],
+      "theorem_name": "3-Node, 4-Branch AC Phasor Network Sesquilinear Tellegen & Complex Poynting Balance (m175_phasor_sesquilinear_tellegen_orthogonality, m175_phasor_complex_poynting_network_balance)",
+      "theoretical_value": "Phi_2 = 4-j2 V, I_12 = 2-j1 A, I_A = 1+j1 A, I_B = 1-j2 A; |sum V_e*conj(I_e)| = 0; S_in = 20.000 W + j10.000 VAR (S_12=10+j10, S_A=2-j6, S_B=8+j6)",
+      "spice_measured": "Phi_2=4.0000-2.0000j V, I=[2.000-1.000j, 1.000+1.000j, 1.000-2.000j] A; |sum V_e I_e*|=0.00e+00 VA, S_in=20.0000+10.0000j VA (tran <P_in>=20.0004 W, <P_Joule>=19.9999 W)",
+      "rel_error_or_drift": "0.000e+00",
+      "bench_tier": "Tier 1 ($4 COTS 3-Resistor / 2-Inductor / 1-Film-Cap 1.59 kHz AC Phasor Network)",
+      "runtime_s": 0.041,
+      "status": "PASS",
+      "pack": "pack_65_m175_complex_field_phasor_smith_poynting",
+      "bench_tier_normalized": "Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)",
+      "metrics": {
+        "freq_Hz": 1591.5494309189535,
+        "Phi_2_V": [
+          4.0,
+          -2.0
+        ],
+        "I_01_A": [
+          2.0,
+          -1.0
+        ],
+        "I_12_A": [
+          2.0,
+          -1.0
+        ],
+        "I_A_A": [
+          1.0,
+          1.0
+        ],
+        "I_B_A": [
+          1.0,
+          -2.0
+        ],
+        "max_kcl_residual_A": 0.0,
+        "max_conj_kcl_residual_A": 0.0,
+        "kvl_loop_residual_V": 0.0,
+        "sesquilinear_tellegen_residual_VA": 0.0,
+        "conjugate_tellegen_residual_VA": 0.0,
+        "S_in_VA": [
+          20.0,
+          10.0
+        ],
+        "S_12_VA": [
+          10.0,
+          10.0
+        ],
+        "S_A_VA": [
+          2.0,
+          -6.0
+        ],
+        "S_B_VA": [
+          8.0,
+          6.0
+        ],
+        "poynting_port_vs_branches_err_VA": 0.0,
+        "tran_avg_P_in_W": 20.0004,
+        "tran_avg_P_joule_W": 19.999893,
+        "max_spice_vs_scipy_mna_err": 4.440892098500626e-16,
+        "scrutiny_audit": {
+          "classification": "PHYSICAL_COTS",
+          "is_physical_cots": true,
+          "element_counts": {
+            "V": 5,
+            "R": 3,
+            "L": 2,
+            "C": 1
+          },
+          "non_cots_cards": []
+        }
+      }
+    }
+  ]
+}

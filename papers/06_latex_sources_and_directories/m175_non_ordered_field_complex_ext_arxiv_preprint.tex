@@ -1,0 +1,347 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,margin=0.78in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+
+\setlength{\parskip}{4pt plus 1.5pt minus 0.5pt}
+\emergencystretch=1.5em
+
+\definecolor{navy}{RGB}{20,52,100}
+\definecolor{slate}{RGB}{65,80,100}
+\definecolor{accent}{RGB}{15,105,135}
+\definecolor{crimson}{RGB}{165,35,45}
+\definecolor{forestgreen}{RGB}{22,115,65}
+\definecolor{lightgray}{RGB}{245,247,250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Module 175: Constructive Non-Ordered Field Foundation, Total Choice-Free Complex Quadratic Extension, Sesquilinear Phasor Tellegen-Poynting Cohomology, and Cayley Scattering Unitarity},
+  pdfauthor={Axiomatic Circuit Theory Formalization Project}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{Axiomatic Circuit Theory --- Module 175}}
+\fancyhead[R]{\small\color{slate}\texttt{NonOrderedField K} \& \texttt{ComplexExt F} (\texttt{v1.75.0})}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\vspace{-1.4em}\textbf{\Large\color{navy}Constructive Non-Ordered Field Foundation (\texttt{NonOrderedField K}) and Total Choice-Free Complex Extension (\texttt{ComplexExt F}):\\[0.25em]
+\large Zero-Axiom Lean 4.15.0 Formalization of Sesquilinear Phasor Tellegen--Poynting Cohomology, Brune Immittance Inversion, and Smith-Chart Scattering Unitarity (\texttt{Module\_175})}}
+
+\author{\normalsize Axiomatic Circuit Theory Formalization Project}
+\date{\normalsize December 15, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+\vspace{-0.8em}
+
+\begin{abstract}
+\noindent Modules \texttt{M01}--\texttt{M174} of \emph{Axiomatic Circuit Theory} formalize discrete-gradient time-domain multiphysics over an abstract constructive ordered field \texttt{[OrderedField F]}. Extending this foundation to steady-state AC phasor analysis, complex immittance inversion ($Y = Z^{-1}$), negative-discriminant damped $RLC$ poles, and complex microwave scattering ($\Gamma = (Z - Z_0)/(Z + Z_0)$) confronts an algebraic obstruction: no field containing $i^2 = -1$ admits a compatible total field ordering. We resolve this obstruction bottom-up in stock Lean~4.15.0 (\texttt{Init}-only, \texttt{-DwarningAsError=true}) in \texttt{Module\_175.lean} (7,027 module lines; 242 public and 296 private theorems, 538 total; advancing the \texttt{v1.75.0} monolith to 175 modules, 250,234 lines, and 6,213 zero-axiom theorems with \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, and \texttt{0 sorryAx}). First, we decouple commutative field algebra, $2\times 2$ Cramer linear solvability, $\mathrm{GL}(2,K)$ M\"obius composition, and finite Fubini discrete graph cohomology from order trichotomy via \texttt{class NonOrderedField K}. Second, over any \texttt{[OrderedField F]}, we construct the quadratic extension \texttt{ComplexExt F} $\cong F[i]/(i^2+1)$ equipped with a \emph{total, branch-free} multiplicative inverse $\mathrm{inv}\langle a,b\rangle = \langle a/(a^2+b^2), -b/(a^2+b^2)\rangle$ requiring zero \texttt{DecidableEq F} and zero \texttt{Classical.choice}; eliminating \texttt{OrderedField.lt\_trichotomy} strictly into \texttt{Prop} proves $z \neq 0 \implies a^2 + b^2 > 0$ and instantiates \texttt{NonOrderedField (ComplexExt F)}. Third, we prove the impossibility of any ring-compatible \texttt{OrderedField (ComplexExt F)}, complete conjugate-pole factorization of underdamped $RLC$ quadratics, sesquilinear Hermitian Tellegen orthogonality $\sum_e V_e \overline{I_e} = 0$, whole-network Complex Poynting active/reactive splitting, unconditional Brune passivity equivalence $\operatorname{Re}(Z) > 0 \iff \operatorname{Re}(Z^{-1}) > 0$, all-frequency Zobel and resonant Boucherot \texttt{LCL} gyrator identities, the master Smith-chart power law $1 - |\Gamma|^2 = 4 Z_0 \operatorname{Re}(Z)/|Z+Z_0|^2$ with its 3-way passivity/unitarity/amplification trichotomy, and universal Gaussian-rational $\mathbb{Q}(i)$ and $50\,\Omega$ RF bench witnesses.
+\end{abstract}
+
+\section{Motivation: The Algebraic Obstruction to Ordering \texorpdfstring{$i^2 = -1$}{i\^2 = -1}}
+
+Throughout Modules \texttt{M01}--\texttt{M174}, every discrete conservation law, Lyapunov decay inequality, and discrete Green--Gauss identity is parameterized over a single self-contained typeclass \texttt{OrderedField F} built directly on Lean~4's \texttt{Init} kernel without Mathlib. In \texttt{OrderedField F}, squares are non-negative ($\forall x \in F,\; 0 \le x^2$, proved via \texttt{OrderedField.lt\_trichotomy}) and $0 < 1$. While this setting captures real-valued time-domain electrodynamics without approximation, frequency-domain circuit theory lives intrinsically over quadratic field extensions $F(i)$ where $i^2 = -1$.
+
+In \texttt{Part 6} of \texttt{Module\_175}, we prove constructively that \texttt{OrderedField} \emph{cannot} be instantiated on any ring extension hosting $i^2 = -1$:
+
+\begin{theorem}[Impossibility of Ordering \texttt{ComplexExt F}; \texttt{T182}--\texttt{T185}]
+\label{thm:no_order}
+In any \texttt{[OrderedField K]}, no element $j \in K$ satisfies $j^2 = -1$ (\texttt{m175\_order\_\allowbreak no\_sum\_\allowbreak of\_squares\_\allowbreak eq\_neg\_one\_\allowbreak in\_ordered\_field}) and no pair $a,b \in K$ satisfies $a^2 + b^2 = -1$ (\texttt{T183}). Consequently, for every base \texttt{[OrderedField F]}, any putative instance \texttt{inst : OrderedField (ComplexExt F)} whose operations $(0, 1, +, -, \cdot)$ agree with those of \texttt{ComplexExt F} derives \texttt{False} (\texttt{m175\_order\_\allowbreak complex\_ext\_\allowbreak no\_compatible\_\allowbreak ordered\_field}):
+\begin{equation}
+  0 \le_{\mathrm{inst}} I \cdot I = -1 \implies 1 \le_{\mathrm{inst}} 0 \implies 0 <_{\mathrm{inst}} 1 \le_{\mathrm{inst}} 0 \implies \bot.
+\end{equation}
+\end{theorem}
+
+Formalizing AC phasor cohomology and complex scattering with zero axioms exposes two coupled challenges:
+\begin{enumerate}
+  \item \textbf{Order-free linear algebra and graph cohomology:} Kirchhoff's current law (KCL), nodal coboundaries, $2\times 2$ two-port Cramer inversion, M\"obius impedance transformations, and Tellegen's virtual-power theorem use only commutative ring/field axioms and finite-index permutation---never $<$ or $\le$. Tying them to \texttt{OrderedField} artificially blocks complex instantiation.
+  \item \textbf{Choice-free total multiplicative inversion:} In classical formalizations (such as Mathlib's \texttt{Classical.\allowbreak decEq}), field inversion is defined by $z^{-1} = \text{if } z = 0 \text{ then } 0 \text{ else } \dots$, pulling \texttt{Classical.choice}, \texttt{propext}, and \texttt{Quot.sound} into every downstream theorem. To preserve \texttt{AxiomaticCircuits}' strict zero-axiom invariant across all 242 public theorems of \texttt{Module\_175}, complex inversion must be \emph{definitionally total} without decidable equality on $F$.
+\end{enumerate}
+
+Table~\ref{tab:arch} summarizes the 10-part modular architecture of \texttt{Module\_175.lean} (7,027 lines; standalone self-contained monograph \texttt{m175\_non\_ordered\_\allowbreak field\_complex\_ext\_\allowbreak monograph.lean}, 8,011 lines). Every public theorem passes \texttt{\#print axioms} under stock \texttt{lean -DwarningAsError=true} with zero axiom dependencies.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r r r r@{}}
+\toprule
+\textbf{Segment} & \textbf{Mathematical \& Circuit-Theoretic Scope (\texttt{Module\_175.lean})} & \textbf{IDs} & \textbf{Pub} & \textbf{Priv} & \textbf{Lines} \\
+\midrule
+Kernel Core & \texttt{class NonOrderedField K}, forgetful \texttt{toNonOrderedField}, \texttt{ComplexExt F} \& total \texttt{inv} & \texttt{T001} & 1 & 0 & 172 \\
+Part 1 & Order-free commutative ring algebra, cancellations, binomial squares \& difference of squares & \texttt{T002}--\texttt{T036} & 35 & 0 & 238 \\
+Part 2 & Division/fraction calculus, domain laws, $2\times 2$ Cramer solvability \& $\mathrm{GL}(2,K)$ M\"obius closure & \texttt{T037}--\texttt{T067} & 31 & 28 & 613 \\
+Part 3 & Order-free Fubini finite sums, discrete Green--Gauss, emergent KCL \& Faraday--Tellegen & \texttt{T068}--\texttt{T094} & 27 & 29 & 524 \\
+Part 4 & \texttt{ComplexExt F} commutative ring, $I^2 = -1$ cyclic group, \texttt{ofReal} embedding \& conjugation & \texttt{T095}--\texttt{T148} & 54 & 2 & 290 \\
+Part 5 & \texttt{Prop}-only trichotomy $z\neq 0 \implies |z|^2>0$, Brahmagupta--Fibonacci \& \texttt{NonOrderedField} instance & \texttt{T149}--\texttt{T181} & 33 & 27 & 505 \\
+Part 6 & Impossibility of ordering \texttt{ComplexExt F} \& underdamped $RLC$ conjugate-pole partial fractions & \texttt{T182}--\texttt{T194} & 13 & 40 & 820 \\
+Part 7 & Conjugate KCL invariance, Sesquilinear Hermitian Tellegen \& whole-network Complex Poynting & \texttt{T195}--\texttt{T213} & 19 & 31 & 834 \\
+Part 8 & Complex immittance $Y=Z^{-1}$, Brune passivity, $RLC$ resonance, Zobel \& Boucherot \texttt{LCL} gyrator & \texttt{T214}--\texttt{T226} & 13 & 43 & 939 \\
+Part 9 & Cayley reflection $\Gamma$, Smith-chart absorbed-power identity, 3-way trichotomy \& Kurokawa waves & \texttt{T227}--\texttt{T236} & 10 & 53 & 979 \\
+Part 10 & Universal Gaussian-rational $\mathbb{Q}(i)$, $50\,\Omega$ 5-regime RF Smith chart \& 3-node AC bench witnesses & \texttt{T237}--\texttt{T242} & 6 & 43 & 1,113 \\
+\midrule
+\textbf{Total} & \textbf{100\% \texttt{Init}-only, zero axioms (\texttt{242/242 \#print axioms} verified)} & \texttt{T001}--\texttt{T242} & \textbf{242} & \textbf{296} & \textbf{7,027} \\
+\bottomrule
+\end{tabularx}
+\caption{Decomposition of \texttt{Module\_175.lean} across its kernel core and 10 constructive proof sections.}
+\label{tab:arch}
+\end{table}
+
+\section{Order-Free Field Algebra, \texorpdfstring{$\mathrm{GL}(2,K)$}{GL(2,K)} M\"obius Closure \& Graph Cohomology}
+
+\texttt{NonOrderedField K} extends \texttt{Add K}, \texttt{Sub K}, \texttt{Neg K}, \texttt{Mul K}, and \texttt{Div K} with explicit constants \texttt{zero}, \texttt{one}, total unary operation \texttt{inv : K} $\to$ \texttt{K}, non-degeneracy \texttt{zero\_ne\_one : zero} $\neq$ \texttt{one} (replacing \texttt{OrderedField.\allowbreak zero\_lt\_one}), commutative ring axioms, and nonzero inverse cancellation $a \neq 0 \implies a \cdot \mathrm{inv}(a) = 1 = \mathrm{inv}(a)\cdot a$. Every \texttt{[OrderedField F]} induces a forgetful \texttt{OrderedField.\allowbreak toNonOrderedField} instance at reduced typeclass priority (\texttt{priority := 80}) so numeral literals \texttt{0, 1, 2, 4} on ordered fields resolve without diamond ambiguity.
+
+\textbf{Constructive fraction calculus, Cramer solvability, and M\"obius composition (\texttt{Part~1}--\texttt{Part~2}).} From \texttt{NonOrderedField K} alone, \texttt{T002}--\texttt{T063} establish additive/multiplicative cancellation, zero-divisor freedom ($ab = 0 \land a \neq 0 \implies b = 0$), inverse uniqueness ($ab = 1 \implies b = \mathrm{inv}(a)$, deriving $a \neq 0$ constructively from $0 \neq 1$), cross-multiplication equivalence $a/b = c/d \iff ad = cb$ (\texttt{T056}), and full fraction arithmetic. Defining $\mathrm{det2x2}(a,b,c,d) = ad - bc$, \texttt{Module\_175} proves multiplicativity and exact $2\times 2$ linear/projective closure:
+
+\begin{theorem}[$2\times 2$ Cramer Unique Solvability \& $\mathrm{GL}(2,K)$ M\"obius Closure; \texttt{T064}--\texttt{T067}]
+\label{thm:cramer_mobius}
+Over any \texttt{[NonOrderedField K]}:
+\begin{enumerate}
+  \item \textbf{Determinant homomorphism (\texttt{det2x2\_mul}):} $\det(A_1 A_2) = \det(A_1)\det(A_2)$ for all $A_1, A_2 \in K^{2\times 2}$.
+  \item \textbf{Unique $2\times 2$ solvability (\texttt{cramer\_2x2\_\allowbreak solution\_satisfies}, \texttt{cramer\_2x2\_unique}):} Whenever $\Delta = ad - bc \neq 0$, the linear two-port system $ax + by = e$, $cx + dy = f$ has the unique solution $x = (ed - bf)/\Delta$, $y = (af - ec)/\Delta$.
+  \item \textbf{Fractional linear composition (\texttt{mobius\_compose\_\allowbreak numerator\_denominator}):} For $T_1(z) = \frac{a_1 z + b_1}{c_1 z + d_1}$ and $z = T_2(w) = \frac{a_2 w + b_2}{c_2 w + d_2}$ with $c_2 w + d_2 \neq 0$ and $c_1 T_2(w) + d_1 \neq 0$, the composite denominator $(c_1 a_2 + d_1 c_2)w + (c_1 b_2 + d_1 d_2)$ is automatically nonzero and
+  \begin{equation}
+    T_1(T_2(w)) = \frac{(a_1 a_2 + b_1 c_2)w + (a_1 b_2 + b_1 d_2)}{(c_1 a_2 + d_1 c_2)w + (c_1 b_2 + d_1 d_2)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\textbf{Order-free discrete Green--Gauss and Faraday--Tellegen cohomology (\texttt{Part~3}).} On any finite directed graph \texttt{G : CircuitGraph V E} (\texttt{src, dst : Fin E} $\to$ \texttt{Fin V}), recursive finite summation \texttt{m175\_nof\_\allowbreak finSum} over \texttt{[NonOrderedField K]} uses explicit pointwise congruence (\texttt{m175\_nof\_\allowbreak finSum\_congr}, \texttt{T068}) rather than rewriting under $\lambda$-binders, completely avoiding \texttt{funext} and \texttt{Quot.sound}. Double-sum Fubini commutation (\texttt{m175\_nof\_\allowbreak finSum\_comm}, \texttt{T075}) and Kronecker collapse (\texttt{m175\_nof\_\allowbreak finSum\_ite\_eq}, \texttt{T076}) yield the discrete adjoint and conservation hierarchy over arbitrary non-ordered fields:
+
+\begin{theorem}[Order-Free Discrete Green--Gauss \& Faraday--Tellegen Cohomology; \texttt{T084}--\texttt{T094}]
+\label{thm:nof_cohomology}
+For any \texttt{[NonOrderedField K]}, graph $G = (V,E)$, nodal potential $0$-cochain $\phi : \mathrm{Fin}\,V \to K$ with coboundary $(d^0\phi)(e) = \phi(\mathrm{src}\,e) - \phi(\mathrm{dst}\,e)$, and edge flow $1$-chain $i : \mathrm{Fin}\,E \to K$ with divergence $(\partial_1 i)(v) = \sum_e (\mathbf{1}_{\mathrm{src}\,e = v} i_e - \mathbf{1}_{\mathrm{dst}\,e = v} i_e)$:
+\begin{equation}
+  \sum_{v \in V} (\partial_1 i)(v) = 0, \qquad
+  \langle d^0 \phi, i \rangle_E = \sum_{e \in E} (d^0\phi)(e)\,i(e) = \sum_{v \in V} \phi(v)\,(\partial_1 i)(v) = \langle \phi, \partial_1 i \rangle_V.
+\end{equation}
+Consequently, local nodal continuity $\dot{q}_v = -(\partial_1 i)(v)$ implies $\sum_v \dot{q}_v = 0$ (\texttt{T085}); Gauss neutrality $\dot{q}_v = 0$ forces KCL $\partial_1 i = 0$ (\texttt{T086}); and under Faraday edge decomposition $v_e = (d^0\phi)_e - \mathcal{E}_e$ with $\partial_1 i = 0$, $\langle v, i \rangle_E + \langle \mathcal{E}, i \rangle_E = 0$ (\texttt{T088}), specializing to $\langle v, i \rangle_E = 0$ when $\mathcal{E} = 0$ (\texttt{T090}). Over any \texttt{[OrderedField F]}, all four operators agree definitionally with their real counterparts (\texttt{T091}--\texttt{T094}).
+\end{theorem}
+
+\section{Total Choice-Free Multiplicative Inverse on \texorpdfstring{\texttt{ComplexExt F}}{ComplexExt F}}
+
+Over any base \texttt{[OrderedField F]}, we define the structure \texttt{ComplexExt F} with projections \texttt{re, im : F}, constants $0 = \langle 0,0\rangle$, $1 = \langle 1,0\rangle$, $I = \langle 0,1\rangle$, real embedding $\mathrm{ofReal}(x) = \langle x, 0\rangle$, conjugation $\overline{\langle a,b\rangle} = \langle a, -b\rangle$, squared modulus $\mathrm{normSq}\langle a,b\rangle = a^2 + b^2 \in F$, multiplication $\langle a,b\rangle \cdot \langle c,d\rangle = \langle ac - bd,\; ad + bc\rangle$, and the \emph{unconditional, branch-free} multiplicative inverse:
+\begin{equation}
+\label{eq:total_inv}
+  \mathrm{ComplexExt.inv}\,\langle a, b \rangle \;:=\; \left\langle \frac{a}{a^2 + b^2},\; \frac{-b}{a^2 + b^2} \right\rangle,
+  \qquad z / w \;:=\; z \cdot \mathrm{ComplexExt.inv}\,w.
+\end{equation}
+Equation~\eqref{eq:total_inv} contains no \texttt{if}-expression and requires neither \texttt{DecidableEq F} nor \texttt{Classical.choice}: because $a / d = a \cdot \mathrm{OrderedField.inv}(d)$ is total on $F$ and $0 \cdot x = 0$ for every $x \in F$, evaluating \eqref{eq:total_inv} at $z = \langle 0,0\rangle$ automatically yields $\langle 0 \cdot \mathrm{inv}(0),\; (-0)\cdot \mathrm{inv}(0)\rangle = \langle 0,0\rangle$ (\texttt{ComplexExt.inv\_zero}, \texttt{T166}).
+
+To prove $z \neq 0 \implies z \cdot \mathrm{inv}(z) = 1$ without decidable equality, we exploit a key constructive property of Lean's type theory: while eliminating a disjunction $P \lor Q$ into \texttt{Type} is restricted (to prevent extracting computational data from proof witnesses), eliminating \texttt{OrderedField.\allowbreak lt\_trichotomy} ($a < b \lor a = b \lor b < a$) into a \emph{proposition} ($0 < a^2 + b^2 : \mathrm{Prop}$) is 100\% constructive via \texttt{Or.elim}:
+
+\begin{theorem}[Constructive Norm Positivity, Two-Sided Inverse \& Field Instance; \texttt{T156}--\texttt{T181}]
+\label{thm:complex_field}
+Let \texttt{[OrderedField F]} and $z = \langle a,b\rangle, w = \langle c,d\rangle \in \mathrm{ComplexExt}\,F$.
+\begin{enumerate}
+  \item \textbf{\texttt{Prop}-only trichotomy positivity (\texttt{ComplexExt.\allowbreak normSq\_pos\_of\_ne\_zero}, \texttt{T156}):} By case analysis on $a \lessgtr 0$ and $b \lessgtr 0$, if $a \neq 0$ then $a^2 > 0$ and $b^2 \ge 0$ give $a^2 + b^2 > 0$; if $a = 0$ and $b \neq 0$ then $b^2 > 0$ gives $a^2 + b^2 > 0$; and if $a = 0 \land b = 0$ then \texttt{ComplexExt.ext} contradicts $z \neq 0$. Thus $z \neq 0 \implies 0 < \mathrm{normSq}(z)$ and $\mathrm{normSq}(z) = 0 \iff z = 0$ (\texttt{T158}) with zero axioms.
+  \item \textbf{Brahmagupta--Fibonacci \& conjugate norm (\texttt{T159}--\texttt{T161}):} $z\overline{z} = \overline{z}z = \mathrm{ofReal}(\mathrm{normSq}\,z)$ and
+  \begin{equation}
+    \mathrm{normSq}(z \cdot w) = (ac - bd)^2 + (ad + bc)^2 = (a^2 + b^2)(c^2 + d^2) = \mathrm{normSq}(z)\,\mathrm{normSq}(w).
+  \end{equation}
+  \item \textbf{Two-sided cancellation \& field instance (\texttt{T164}--\texttt{T165}):} Whenever $z \neq 0$, $\mathrm{normSq}(z) \neq 0$ implies
+  \begin{equation}
+    z \cdot \mathrm{inv}(z) = \left\langle \frac{a^2 - b(-b)}{a^2 + b^2},\; \frac{-ab + ba}{a^2 + b^2} \right\rangle = \langle 1, 0 \rangle = \mathrm{inv}(z) \cdot z,
+  \end{equation}
+  equipping \texttt{ComplexExt F} with \texttt{ComplexExt.\allowbreak instNonOrderedField : NonOrderedField (ComplexExt F)} and unlocking all theorems of Section~2 (\texttt{T002}--\texttt{T094}) for complex circuit matrices and phasor graphs.
+\end{enumerate}
+\end{theorem}
+
+\section{Underdamped \texorpdfstring{$RLC$}{RLC} Poles and Sesquilinear Tellegen--Poynting Cohomology}
+
+\textbf{Underdamped $RLC$ conjugate-pole factorization (\texttt{Part~6}, \texttt{T186}--\texttt{T194}).} A damped second-order $RLC$ resonator with attenuation $\alpha = R/(2L)$ and damped natural frequency $\omega_d > 0$ ($\omega_0^2 = \alpha^2 + \omega_d^2$) has characteristic quadratic $P(s) = s^2 + 2\alpha s + (\alpha^2 + \omega_d^2)$. Over $F$, completion of the square gives $P_{\mathrm{real}}(s) = (s + \alpha)^2 + \omega_d^2 \ge \omega_d^2 > 0$, so $P_{\mathrm{real}}$ has \emph{no} root in $F$ (\texttt{m175\_rlc\_quad\_\allowbreak underdamped\_no\_real\_pole}, \texttt{T186}) and negative discriminant $\Delta = (2\alpha)^2 - 4(\alpha^2 + \omega_d^2) = -4\omega_d^2 < 0$ (\texttt{T188}). Over \texttt{ComplexExt F}, $P(s)$ splits linearly at the conjugate pair $s_\pm = \langle -\alpha, \pm\omega_d\rangle$:
+\begin{equation}
+  P(s) = (s - s_+)(s - s_-), \qquad
+  \frac{1}{P(s)} = \frac{1}{s_+ - s_-}\left(\frac{1}{s - s_+} - \frac{1}{s - s_-}\right), \qquad
+  (s_+ - s_-)^{-1} = \left\langle 0,\; -\frac{1}{2\omega_d} \right\rangle,
+\end{equation}
+for all $s \neq s_\pm$ (\texttt{T190}--\texttt{T193}), with quality-factor invariant $\frac{1}{4Q^2} = \frac{\alpha^2}{\omega_0^2} = 1 - \frac{\omega_d^2}{\omega_0^2}$ for $Q = \frac{\omega_0}{2\alpha}$ (\texttt{T194}).
+
+\textbf{Sesquilinear Complex Tellegen and Whole-Network Complex Poynting Balance (\texttt{Part~7}, \texttt{T195}--\texttt{T213}).} Notice a crucial physical distinction: instantiating Theorem~\ref{thm:nof_cohomology} directly on $K = \mathrm{ComplexExt}\,F$ yields \emph{bilinear} orthogonality $\sum_e V_e I_e = 0$, whereas physical AC complex power is \emph{sesquilinear}: $S_e = V_e \overline{I_e} = P_e + i Q_e$. Because graph incidence weights take values in $\{0, \pm 1\} \subset F$ which are fixed by conjugation, complex conjugation commutes with discrete divergence: $\overline{(\partial_1 I)_v} = (\partial_1 \overline{I})_v$ (\texttt{T201}). Hence $\partial_1 I = 0 \implies \partial_1 \overline{I} = 0$ (\texttt{m175\_phasor\_\allowbreak kcl\_conj\_invariance}, \texttt{T202}), upgrading Green--Gauss to the Hermitian inner product $\langle V, I \rangle_H := \sum_{e \in E} V_e \overline{I_e}$:
+
+\begin{theorem}[Sesquilinear Tellegen \& Whole-Network Complex Poynting Splitting; \texttt{T204}--\texttt{T213}]
+\label{thm:poynting}
+On any \texttt{CircuitGraph V E} over \texttt{ComplexExt F} with nodal potentials $\Phi : \mathrm{Fin}\,V \to \mathrm{ComplexExt}\,F$ and branch voltages $V_e = (d^0\Phi)_e$:
+\begin{enumerate}
+  \item \textbf{Hermitian Green--Gauss \& Tellegen (\texttt{T204}--\texttt{T206}):} $\langle d^0\Phi, I \rangle_H = \sum_{v\in V} \Phi_v \overline{(\partial_1 I)_v}$. Whenever $\partial_1 I = 0$, $\langle V, I \rangle_H = 0 = \langle I, V \rangle_H$; with Faraday EMF $V_e = (d^0\Phi)_e - \mathcal{E}_e$, $\langle V, I \rangle_H + \langle \mathcal{E}, I \rangle_H = 0$.
+  \item \textbf{Whole-Network Complex Poynting Balance (\texttt{m175\_phasor\_\allowbreak complex\_poynting\_\allowbreak network\_balance}, \texttt{T210}):} Under nodal port injection $I_{\mathrm{inj},v} = (\partial_1 I)_v$ and branch admittances $I_e = \langle G_e,\; \omega C_e - B_{L,e}\rangle V_e$, total input complex power $S_{\mathrm{in}} = \sum_{v\in V} \Phi_v \overline{I_{\mathrm{inj},v}}$ splits identically into active Joule dissipation and reactive magnetic-minus-electric power:
+  \begin{equation}
+    \operatorname{Re}(S_{\mathrm{in}}) = \sum_{e \in E} G_e |V_e|^2, \qquad
+    \operatorname{Im}(S_{\mathrm{in}}) = \sum_{e \in E} (B_{L,e} - \omega C_e)|V_e|^2,
+  \end{equation}
+  with dual series-impedance decomposition $S_{\mathrm{in}} = \langle \sum_e R_e |I_e|^2,\; \sum_e (\omega L_e - X_{C,e})|I_e|^2\rangle$ (\texttt{T211}). In particular, $(\forall e,\, G_e \ge 0) \implies \operatorname{Re}(S_{\mathrm{in}}) \ge 0$ (emergent AC passivity), $\operatorname{Im}(S_{\mathrm{in}}) = 0 \iff \sum_e B_{L,e}|V_e|^2 = \sum_e \omega C_e |V_e|^2$ (whole-network resonance), and in any undriven passive network ($I_{\mathrm{inj}} = 0$, $G_e \ge 0$), every strictly conductive edge ($G_{e_0} > 0$) has $V_{e_0} = 0$ and $I_{e_0} = 0$ (\texttt{T212}).
+\end{enumerate}
+\end{theorem}
+
+\section{Brune Immittance Inversion, Zobel/Boucherot Gyrators \& Smith Unitarity}
+
+\textbf{Brune passivity preservation and total immittance involution (\texttt{Part~8}, \texttt{T214}--\texttt{T222}).} Writing $Y = Z^{-1} = \langle G, B\rangle$ with $G = \operatorname{Re}(Z)/|Z|^2$ and $B = -\operatorname{Im}(Z)/|Z|^2$ (\texttt{T214}), total inversion satisfies $(Z^{-1})^{-1} = Z$ for \emph{every} $Z \in \mathrm{ComplexExt}\,F$ including $Z = 0$ (\texttt{T215}), $(Z^*)^{-1} = (Z^{-1})^*$, and $|Z^{-1}|^2 = 1/|Z|^2$ ($Z \neq 0$). Remarkably, strict positive-real passivity is preserved unconditionally without a $Z \neq 0$ side-condition:
+
+\begin{theorem}[Unconditional Brune Passivity Equivalence \& Parallel Closure; \texttt{T216}--\texttt{T220}]
+\label{thm:brune}
+For \emph{every} $Z \in \mathrm{ComplexExt}\,F$, $0 < \operatorname{Re}(Z) \iff 0 < \operatorname{Re}(Z^{-1})$ (\texttt{m175\_imm\_\allowbreak strict\_positive\_\allowbreak real\_inversion\_iff}): in the forward direction $\operatorname{Re}(Z) > 0 \implies |Z|^2 > 0$; conversely, $0 < \operatorname{Re}(Z)/|Z|^2$ rules out $\operatorname{Re}(Z) = 0$ (since $0 / N = 0$), forcing $|Z|^2 > 0$ and $\operatorname{Re}(Z) = (\operatorname{Re}(Z)/|Z|^2)|Z|^2 > 0$. For $Z \neq 0$, $0 \le \operatorname{Re}(Z) \iff 0 \le \operatorname{Re}(Z^{-1})$, $\operatorname{Re}(Z^{-1}) = 0 \iff \operatorname{Re}(Z) = 0$, $\operatorname{Im}(Z^{-1}) = 0 \iff \operatorname{Im}(Z) = 0$ (\texttt{T217}), and $\operatorname{Im}(Z) > 0 \iff \operatorname{Im}(Z^{-1}) < 0$ (\texttt{T218}). Whenever $\operatorname{Re}(Z_1) > 0$ and $\operatorname{Re}(Z_2) > 0$, $Z_1^{-1} + Z_2^{-1} \neq 0$, $\operatorname{Re}((Z_1^{-1} + Z_2^{-1})^{-1}) > 0$ (\texttt{T219}), and $(Z_1^{-1} + Z_2^{-1})^{-1} = (Z_1 Z_2)/(Z_1 + Z_2)$ whenever $Z_1, Z_2, Z_1 + Z_2 \neq 0$ (\texttt{T220}).
+\end{theorem}
+
+\textbf{Zobel all-frequency constant-resistance twin and Boucherot \texttt{LCL} gyrator (\texttt{T223}--\texttt{T226}).} Rather than expanding quartic real denominators, we observe that $Z_1 = \langle R, X\rangle$ and $Z_2 = \langle R, -R^2/X\rangle$ ($R, X \neq 0$) obey the algebraic factorization $Z_1 Z_2 = \langle R^2 + R^2,\; R(X - R^2/X)\rangle = \mathrm{ofReal}(R)\,(Z_1 + Z_2)$. Combining this with $(Z_1^{-1} + Z_2^{-1})(Z_1 Z_2) = Z_1 + Z_2$ and cancelling $Z_1 Z_2 \neq 0$ proves $\langle R, X\rangle^{-1} + \langle R, -R^2/X\rangle^{-1} = \mathrm{ofReal}(1/R)$ and its inverse $\mathrm{ofReal}(R)$ for all $X \neq 0$ (\texttt{T223}); setting $L = R^2 C$ makes the parallel $RL \parallel RC$ bridge purely resistive ($Z_{\mathrm{in}} = R$) across \emph{every} frequency $\omega > 0$ (\texttt{T224}). Similarly, for a resonant symmetric Boucherot \texttt{L-C-L} T-network with series arms $Z_L = \langle 0, X\rangle$ and shunt arm $Z_C = \langle 0, -X\rangle$ ($X = \omega L = 1/(\omega C) \neq 0$, Fig.~\ref{fig:smith_boucherot}a):
+
+\begin{theorem}[Complex Boucherot \texttt{LCL} Constant-Current Gyrator; \texttt{T225}--\texttt{T226}]
+\label{thm:boucherot}
+For any complex load $Z_{\mathrm{load}} \in \mathrm{ComplexExt}\,F$ (including a dead short $Z_{\mathrm{load}} = 0$), solving the T-network KVL/KCL system $V_{\mathrm{in}} = Z_L I_{\mathrm{in}} + V_{\mathrm{mid}}$, $V_{\mathrm{mid}} = Z_C(I_{\mathrm{in}} - I_{\mathrm{load}})$, $V_{\mathrm{mid}} = (Z_L + Z_{\mathrm{load}})I_{\mathrm{load}}$ uses $Z_L + Z_C = 0$ to cancel $I_{\mathrm{in}}$ identically, yielding
+\begin{equation}
+  V_{\mathrm{in}} = \langle 0, X \rangle I_{\mathrm{load}}, \qquad
+  I_{\mathrm{load}} = -\frac{i}{X}\,V_{\mathrm{in}} \;\;(\text{independent of } Z_{\mathrm{load}}), \qquad
+  I_{\mathrm{in}} = \frac{Z_{\mathrm{load}} V_{\mathrm{in}}}{\mathrm{ofReal}(X^2)}.
+\end{equation}
+At dead short ($Z_{\mathrm{load}} = 0$), $I_{\mathrm{in}} = 0$ while $I_{\mathrm{load}}$ remains regulated at $(-i/X)V_{\mathrm{in}}$; for $Z_{\mathrm{load}} \neq 0$, $V_{\mathrm{in}} = (\mathrm{ofReal}(X^2)/Z_{\mathrm{load}})I_{\mathrm{in}}$ (impedance inversion $Z_{\mathrm{in}} = X^2/Z_{\mathrm{load}}$), preserving Brune passivity ($\operatorname{Re}(Z_{\mathrm{load}}) > 0 \implies \operatorname{Re}(Z_{\mathrm{in}}) > 0$, \texttt{T226}).
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  % (a) Boucherot LCL T-network (spans x in [-7.2, -1.0])
+  \begin{scope}[xshift=-6.8cm, yshift=0cm]
+    \node[font=\footnotesize\bfseries, color=navy] at (2.75, 2.65) {(a) Resonant Boucherot \texttt{L-C-L} Gyrator ($\omega^2 LC = 1$)};
+    \draw[thick, color=slate] (0,1.55) -- (0.65,1.55);
+    \draw[thick, color=navy, fill=lightgray] (0.65,1.32) rectangle (2.15,1.78);
+    \node[color=navy] at (1.40,1.55) {$Z_L = +iX$};
+    \draw[thick, color=slate] (2.15,1.55) -- (3.35,1.55);
+    \fill[navy] (2.75,1.55) circle (1.9pt);
+    \node[above, color=navy] at (2.75,1.64) {$V_{\mathrm{mid}}$};
+    \draw[thick, color=navy, fill=lightgray] (3.35,1.32) rectangle (4.85,1.78);
+    \node[color=navy] at (4.10,1.55) {$Z_L = +iX$};
+    \draw[thick, color=slate] (4.85,1.55) -- (5.55,1.55) -- (5.55,1.12);
+    % Shunt Z_C
+    \draw[thick, color=slate] (2.75,1.55) -- (2.75,1.08);
+    \draw[thick, color=accent, fill=lightgray] (2.0,0.48) rectangle (3.5,1.08);
+    \node[color=accent] at (2.75,0.78) {$Z_C = -iX$};
+    \draw[thick, color=slate] (2.75,0.48) -- (2.75,0.0);
+    % Load Z_load
+    \draw[thick, color=crimson, fill=lightgray] (5.0,0.42) rectangle (6.1,1.12);
+    \node[color=crimson] at (5.55,0.77) {$Z_{\mathrm{load}}$};
+    \draw[thick, color=slate] (5.55,0.42) -- (5.55,0.0);
+    % Ground return
+    \draw[thick, color=slate] (0,0.0) -- (5.55,0.0);
+    \fill[slate] (0,1.55) circle (1.7pt);
+    \fill[slate] (0,0.0) circle (1.7pt);
+    \node[left, color=navy] at (-0.06,0.78) {$V_{\mathrm{in}}$};
+    \draw[->, thick, color=forestgreen] (0.08,1.85) -- (0.58,1.85) node[midway, above] {$I_{\mathrm{in}}$};
+    \draw[->, thick, color=crimson] (4.92,1.85) -- (5.50,1.85) node[midway, above, xshift=4pt] {$I_{\mathrm{load}} = -\frac{i}{X}V_{\mathrm{in}}$};
+    \node[align=center, color=slate] at (2.75,-0.58) {$Z_L + Z_C = 0 \implies I_{\mathrm{load}}$ independent of $Z_{\mathrm{load}}$\\[-1pt] $Z_{\mathrm{in}} = X^2 / Z_{\mathrm{load}}$,\quad $Z_{\mathrm{load}} = 0 \implies I_{\mathrm{in}} = 0$};
+  \end{scope}
+
+  % (b) Smith Chart 3-way Trichotomy & 50-Ohm Landmarks (centered at x = +4.8, spans [+0.6, +8.8])
+  \begin{scope}[xshift=4.8cm, yshift=0.95cm]
+    \node[font=\footnotesize\bfseries, color=navy] at (0.0, 1.70) {(b) Cayley--Smith Trichotomy \& $50\,\Omega$ Witnesses (\texttt{T231}, \texttt{T238})};
+    \fill[forestgreen!8] (0,0) circle (1.15cm);
+    \draw[thick, color=navy] (0,0) circle (1.15cm);
+    % Resistance circle r=1: center (0.575,0), radius 0.575
+    \draw[dashed, color=accent] (0.575,0) circle (0.575cm);
+    \draw[->, color=slate] (-2.3,0) -- (2.2,0) node[right] {$\operatorname{Re}\Gamma$};
+    \draw[->, color=slate] (0,-1.32) -- (0,1.40) node[left] {$\operatorname{Im}\Gamma$};
+    % Landmarks with generous non-overlapping positions
+    \fill[forestgreen] (0,0) circle (2.0pt);
+    \draw[thin, color=forestgreen] (0,0) -- (0.35,-0.82) node[below, inner sep=1.5pt, color=forestgreen] {$50\,\Omega\;(\Gamma{=}0)$};
+    \fill[forestgreen] (0.575,0) circle (2.0pt);
+    \draw[thin, color=forestgreen] (0.575,0) -- (1.42,-0.50) node[below right, inner sep=1.5pt, color=forestgreen] {$150\,\Omega\;(\Gamma{=}\tfrac{1}{2})$};
+    \fill[forestgreen] (0.575,0.575) circle (2.0pt);
+    \draw[thin, color=forestgreen] (0.575,0.575) -- (1.38,0.75) node[right, inner sep=1.5pt, color=forestgreen] {$50{+}i100\,\Omega\;(\tfrac{1+i}{2})$};
+    \fill[navy] (0,1.15) circle (2.0pt);
+    \node[above right, inner sep=2pt, color=navy] at (0.06,1.16) {$+i50\,\Omega\;(\Gamma{=}i)$};
+    \fill[navy] (-1.15,0) circle (2.0pt);
+    \draw[thin, color=navy] (-1.15,0) -- (-1.45,0.62) node[above left, inner sep=1.5pt, color=navy] {$0\,\Omega\;(\Gamma{=}{-}1)$};
+    \fill[crimson] (-1.95,0) circle (2.2pt);
+    \draw[thin, color=crimson] (-1.95,0) -- (-2.15,-0.52) node[below left, inner sep=1.5pt, color=crimson] {$-25\,\Omega\;(\Gamma{=}{-}3,\;|\Gamma|^2{=}9)$};
+    \node[align=center, color=slate] at (0.0,-1.53) {$|\Gamma|^2 < 1 \iff \operatorname{Re}Z > 0$ (disk),\quad $|\Gamma|^2 = 1 \iff \operatorname{Re}Z = 0$ (circle),\\[-1pt] $|\Gamma|^2 > 1 \iff \operatorname{Re}Z < 0$ (exterior amplification)};
+  \end{scope}
+\end{tikzpicture}%
+}
+\vspace{-0.4em}
+\caption{(a) Symmetric resonant Boucherot \texttt{L-C-L} gyrator (\texttt{T225}--\texttt{T226}). (b) Complex Smith-chart unit disk showing the 3-way energy trichotomy (\texttt{T230}--\texttt{T231}) and the five verified $50\,\Omega$ RF bench regimes (\texttt{T238}, $\Gamma = -3$ shown compressed on negative real axis).}
+\label{fig:smith_boucherot}
+\end{figure}
+
+\textbf{Cayley--Smith scattering unitarity and 3-way energy trichotomy (\texttt{Part~9}, \texttt{T227}--\texttt{T236}).} For real reference impedance $Z_0 > 0$ and load $Z \in \mathrm{ComplexExt}\,F$ with $Z + \mathrm{ofReal}(Z_0) \neq 0$ (guaranteed constructively whenever $\operatorname{Re}(Z) \ge 0$ by \texttt{T227}), let $\Gamma(Z,Z_0) = (Z - \mathrm{ofReal}\,Z_0)/(Z + \mathrm{ofReal}\,Z_0)$. Combining norm multiplicativity $|\Gamma|^2 = |Z - Z_0|^2 / |Z + Z_0|^2$ (\texttt{T229}) with the polarization identity $|Z + Z_0|^2 - |Z - Z_0|^2 = 4 Z_0 \operatorname{Re}(Z)$ (\texttt{T228}) yields the master scattering theorem:
+
+\begin{theorem}[Master Smith-Chart Power Law, 3-Way Trichotomy \& Inverse Cayley; \texttt{T230}--\texttt{T236}]
+\label{thm:smith}
+Whenever $Z_0 > 0$ and $Z + \mathrm{ofReal}(Z_0) \neq 0$:
+\begin{equation}
+  1 - |\Gamma(Z, Z_0)|^2 \;=\; \frac{4 Z_0 \operatorname{Re}(Z)}{|Z + \mathrm{ofReal}(Z_0)|^2},
+\end{equation}
+establishing the exact 3-way bidirectional energy trichotomy (\texttt{m175\_smith\_\allowbreak passivity\_unitarity\_\allowbreak amplification\_\allowbreak trichotomy\_iff}):
+\begin{equation}
+  |\Gamma|^2 < 1 \iff \operatorname{Re}(Z) > 0, \qquad
+  |\Gamma|^2 = 1 \iff \operatorname{Re}(Z) = 0, \qquad
+  |\Gamma|^2 > 1 \iff \operatorname{Re}(Z) < 0.
+\end{equation}
+Furthermore: (i)~conjugation and immittance inversion satisfy $\Gamma(\overline{Z}, Z_0) = \overline{\Gamma(Z, Z_0)}$ and $\Gamma(Z^{-1}, Z_0^{-1}) = -\Gamma(Z, Z_0)$ (\texttt{T233}); (ii)~$\Gamma \neq 1$ and $Z = \mathrm{ofReal}(Z_0)\frac{1 + \Gamma}{1 - \Gamma}$ reconstructs $Z$ bijectively with Smith-chart circle equations $(u - \frac{r}{r+1})^2 + v^2 = \frac{1}{(r+1)^2}$ and $(u - 1)^2 + (v - \frac{1}{x})^2 = \frac{1}{x^2}$ for normalized $z = r + ix$ (\texttt{T234}--\texttt{T235}); and (iii)~Kurokawa power waves $a = (V + Z_0 I)/2$, $b = (V - Z_0 I)/2$ obey $b = \Gamma a$ and $|a|^2 - |b|^2 = Z_0 \operatorname{Re}(V \overline{I})$ (\texttt{T236}).
+\end{theorem}
+
+\section{Universal Gaussian-Rational \texorpdfstring{$\mathbb{Q}(i)$}{Q(i)} and \texorpdfstring{$50\,\Omega$}{50-Ohm} RF Bench Witnesses}
+
+To guarantee non-vacuity across \emph{every} model of \texttt{[OrderedField F]} without extra typeclasses, \texttt{Part~10} defines the canonical recursive embedding \texttt{m175\_bench\_natF : Nat} $\to$ \texttt{F} ($0 \mapsto 0$, $n+1 \mapsto \mathrm{natF}(n) + 1$) and proves semiring homomorphism and strict positivity laws ($\mathrm{natF}(m+n) = \mathrm{natF}(m)+\mathrm{natF}(n)$, $\mathrm{natF}(mn) = \mathrm{natF}(m)\mathrm{natF}(n)$, $0 < \mathrm{natF}(n+1)$). Table~\ref{tab:witnesses} summarizes all six universal zero-axiom hardware/algebraic witnesses (\texttt{T237}--\texttt{T242}).
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{ID} & \textbf{Lean 4.15.0 Witness Theorem} & \textbf{Exact Closed-Form Gaussian-Rational $\mathbb{Q}(i)$ \& $50\,\Omega$ RF Bench Verifications} \\
+\midrule
+\texttt{T237} & \texttt{m175\_bench\_\allowbreak gaussian\_\allowbreak pythagorean\_\allowbreak inverses} &
+Pythagorean \& half-quadrant inverses: $(3+4i)^{-1} = \frac{3}{25} - \frac{4}{25}i$ ($|z|^2=25, |z^{-1}|^2=\frac{1}{25}$); $(1+i)^{-1} = \frac{1}{2} - \frac{1}{2}i$ ($|z|^2=2$); $(5+12i)^{-1} = \frac{5}{169} - \frac{12}{169}i$ ($|z|^2=169$); all $z z^{-1} = z^{-1} z = 1$. \\
+\texttt{T238} & \texttt{m175\_bench\_\allowbreak 50ohm\_rf\_\allowbreak smith\_chart\_\allowbreak five\_regimes} &
+$Z_0 = 50\,\Omega$ across all 5 regimes: (1)~$Z=50\,\Omega \Rightarrow \Gamma=0, |\Gamma|^2=0<1$; (2)~$Z=i50\,\Omega \Rightarrow \Gamma=i, |\Gamma|^2=1$; (3)~$Z=150\,\Omega$ ($3{:}1$ VSWR) $\Rightarrow \Gamma=\frac{1}{2}, |\Gamma|^2=\frac{1}{4}<1$; (4)~$Z=50+i100\,\Omega \Rightarrow \Gamma=\frac{1+i}{2}, |\Gamma|^2=\frac{1}{2}<1$ with inverse Cayley $50\frac{1+\Gamma}{1-\Gamma}=50+i100\,\Omega$; (5)~active Linvill NIC $Z=-25\,\Omega \Rightarrow \Gamma=-3, |\Gamma|^2=9>1$. \\
+\texttt{T239} & \texttt{m175\_bench\_\allowbreak underdamped\_rlc\_\allowbreak complex\_poles\_\allowbreak witness} &
+$P(s) = s^2 + 6s + 25 = (s+3)^2 + 16 > 0$ ($\forall s \in F$, zero real roots), factoring over \texttt{ComplexExt F} at $s_\pm = -3 \pm 4i$ with $P(s_\pm)=0$, $\overline{s_+}=s_-$, $s_+ + s_- = -6$, $s_+ s_- = 25$. \\
+\texttt{T240} & \texttt{m175\_bench\_\allowbreak zobel\_and\_\allowbreak boucherot\_ac\_\allowbreak witness} &
+$50\,\Omega$ Zobel compensator $Z_{RL}=50+i100\,\Omega \parallel Z_{RC}=50-i25\,\Omega$ ($100\cdot 25 = 50^2$): $Z_{RL}^{-1} + Z_{RC}^{-1} = \langle \frac{1}{50}, 0\rangle$, $Z_{\mathrm{in}} = 50\,\Omega$; under $V_{\mathrm{src}}=50\,\mathrm{V}$, $I_{RL}+I_{RC}=1\,\mathrm{A}$ and $S_{RL}+S_{RC} = (10+i20)+(40-i20) = 50+i0\,\mathrm{W}$. \\
+\texttt{T241} & \texttt{m175\_bench\_\allowbreak three\_branch\_\allowbreak complex\_phasor\_\allowbreak tellegen\_poynting\_\allowbreak master\_witness} &
+3-node, 2-loop, 4-branch AC phasor network ($\Phi_0=0, \Phi_1=10, \Phi_2=4-2i\,\mathrm{V}$; $Z_{12}=2+2i, Z_A=1-3i, Z_B=\frac{8}{5}+\frac{6}{5}i\,\Omega$; $I_{01}=I_{12}=2-i, I_A=1+i, I_B=1-2i\,\mathrm{A}$): exact KCL, KVL, Ohm's law, $\sum_e V_e\overline{I_e}=0$, and $S_{\mathrm{src}} = (10+10i)+(2-6i)+(8+6i) = 20\,\mathrm{W} + i10\,\mathrm{VAR} = \sum R_e |I_e|^2 + i Q_{\mathrm{net}}$. \\
+\texttt{T242} & \texttt{m175\_bench\_\allowbreak conjugate\_impedance\_\allowbreak max\_power\_transfer\_\allowbreak witness} &
+AC maximum power transfer ($V_{\mathrm{oc}}=150\,\mathrm{V}, Z_{\mathrm{src}}=3+4i\,\Omega$): conjugate match $Z_{\mathrm{match}}=3-4i\,\Omega \Rightarrow I=25\,\mathrm{A}, P_{\mathrm{match}}=1875\,\mathrm{W}$, strictly exceeding identical load $3+4i\,\Omega$ ($I=9-12i\,\mathrm{A}, P=675\,\mathrm{W}$) and resistive mismatch $7-4i\,\Omega$ ($I=15\,\mathrm{A}, P=1575\,\mathrm{W}$). \\
+\bottomrule
+\end{tabularx}
+\caption{Closed-form Gaussian-rational $\mathbb{Q}(i)$ and $50\,\Omega$ RF bench witnesses verified in \texttt{Part~10} across every \texttt{[OrderedField F]}.}
+\label{tab:witnesses}
+\end{table}
+
+\section{Conclusion}
+
+\texttt{Module\_175} lifts \emph{Axiomatic Circuit Theory} (\texttt{v1.75.0}) from real ordered-field time-domain dynamics into full complex algebraic and frequency-domain multiphysics without sacrificing its zero-axiom constructive guarantee. By separating order-free field algebra and discrete Fubini cohomology (\texttt{NonOrderedField K}) from total norm-denominator inversion on \texttt{ComplexExt F}---and proving norm positivity via \texttt{Prop}-targeted order trichotomy---all 538 theorems of \texttt{Module\_175.lean} unify damped $RLC$ spectral theory, sesquilinear Complex Tellegen--Poynting balance, Brune immittance duality, Zobel/Boucherot gyrators, and Smith-chart scattering unitarity under zero axioms in stock Lean~4.15.0.
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.5pt}
+\bibitem{brune1931} O.~Brune, ``Synthesis of a finite two-terminal network whose driving-point impedance is a prescribed function of frequency,'' \emph{J.\ Math.\ Phys.}, vol.~10, no.~3, pp.~191--236, 1931.
+\bibitem{boucherot1919} P.~Boucherot, ``Syst\`emes de distribution \`a intensit\'e constante,'' \emph{Rev.\ G\'en.\ \'Electr.}, vol.~5, pp.~203--211, 1919.
+\bibitem{zobel1928} O.~J.~Zobel, ``Distortion correction in electrical circuits with constant resistance recurrent networks,'' \emph{Bell Syst.\ Tech.\ J.}, vol.~7, no.~3, pp.~438--534, 1928.
+\bibitem{smith1939} P.~H.~Smith, ``Transmission line calculator,'' \emph{Electronics}, vol.~12, no.~1, pp.~29--31, Jan.\ 1939.
+\bibitem{tellegen1952} B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\bibitem{kurokawa1965} K.~Kurokawa, ``Power waves and the scattering matrix,'' \emph{IEEE Trans.\ Microw.\ Theory Tech.}, vol.~13, no.~2, pp.~194--202, Mar.\ 1965.
+\bibitem{lean4} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+\end{thebibliography}
+
+\end{document}

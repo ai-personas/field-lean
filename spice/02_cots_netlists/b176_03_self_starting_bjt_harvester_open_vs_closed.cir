@@ -1,0 +1,73 @@
+* B176_03: Dual Twin Self-Starting 2N3904 Harvester — Open Ambient-Replenished vs. Sealed Closed-Reservoir Box
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero B/E/G/H/F behavioral or controlled cards)
+* Verifies m176_p05_seed_self_start_amplification, m176_p08_closed_box_harvested_energy_ceiling,
+*          m176_p08_first_law_open_vs_closed_master_dichotomy, m176_p10_b03_self_starting_bjt_harvester_master
+.options method=trap reltol=1e-5 abstol=1e-11 vntol=1e-8
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+
+* =========================================================================
+* Twin A: OPEN AMBIENT-REPLENISHED HARVESTER (V_amb = 3.3 V, R_amb = 1.0 Ohm)
+* Initial tank capacitor seed: V_Ca(0) = 1.0 mV on 10 nF => E_seed = 5.0e-15 J (5.0 fJ)
+* =========================================================================
+Vamb n_amb 0 DC 3.3
+Ramb n_amb nvcc_a 1.0
+L_a1 nvcc_a nta1_m 50u ic=0
+Rd_a1 nta1_m nta1 0.20
+L_a2 nvcc_a nta2_m 50u ic=0
+Rd_a2 nta2_m nta2 0.20
+K_aa L_a1 L_a2 0.95
+Ca nta1 nta2 10n ic=1m
+Ccc_a1 nta1 nba2 47n ic=0
+Ccc_a2 nta2 nba1 47n ic=0
+Rba1_t nvcc_a nba1 15k
+Rba1_b nba1 0 10k
+Rba2_t nvcc_a nba2 15k
+Rba2_b nba2 0 10k
+Qa1 nta1 nba1 nea1 Q2N3904
+Qa2 nta2 nba2 nea2 Q2N3904
+Rea1 nea1 ntail_a 15
+Rea2 nea2 ntail_a 15
+Rtail_a ntail_a 0 220
+Ccoup_a nta1 nrect_a 47n ic=0
+Da1 0 nrect_a D1N4148
+Da2 nrect_a nload_a D1N4148
+Cfilt_a nload_a 0 47n ic=0
+Rload_a nload_a 0 2.2k
+
+* =========================================================================
+* Twin B: SEALED CLOSED-RESERVOIR BOX (ZERO external sources!)
+* Powered solely by finite pre-charged capacitor C_res = 220 nF at ic = 3.3 V
+* Initial total onboard energy E_box(0) = 0.5*220n*3.3^2 + 5.0 fJ = 1.1979 uJ
+* =========================================================================
+Cres nvcc_b 0 220n ic=3.3
+L_b1 nvcc_b ntb1_m 50u ic=0
+Rd_b1 ntb1_m ntb1 0.20
+L_b2 nvcc_b ntb2_m 50u ic=0
+Rd_b2 ntb2_m ntb2 0.20
+K_bb L_b1 L_b2 0.95
+Cb ntb1 ntb2 10n ic=1m
+Ccc_b1 ntb1 nbb2 47n ic=0
+Ccc_b2 ntb2 nbb1 47n ic=0
+Rbb1_t nvcc_b nbb1 15k
+Rbb1_b nbb1 0 10k
+Rbb2_t nvcc_b nbb2 15k
+Rbb2_b nbb2 0 10k
+Qb1 ntb1 nbb1 neb1 Q2N3904
+Qb2 ntb2 nbb2 neb2 Q2N3904
+Reb1 neb1 ntail_b 15
+Reb2 neb2 ntail_b 15
+Rtail_b ntail_b 0 220
+Ccoup_b ntb1 nrect_b 47n ic=0
+Db1 0 nrect_b D1N4148
+Db2 nrect_b nload_b D1N4148
+Cfilt_b nload_b 0 47n ic=0
+Rload_b nload_b 0 2.2k
+
+.control
+tran 0.1u 1.5m 0 0.1u uic
+wrdata b176_03.dat v(nta1) v(nta2) v(nload_a) i(Vamb) v(nvcc_b) v(ntb1) v(ntb2) v(nload_b)
+quit
+.endc
+.end

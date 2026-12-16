@@ -1,0 +1,48 @@
+* B176_02: PT-Symmetric Inductively Coupled 2N3904 BJT Wireless Power Harvester Dimer
+* Module_176 Pack 66 — 100% PHYSICAL_COTS (Zero B/E/G/H/F behavioral or controlled cards)
+* Verifies m176_p04_dimerOp_pt_covariance, m176_p04_unbroken_eigenvalues_real_distinct_and_roots,
+*          m176_p04_unbroken_positive_power_delivery_plus, m176_p10_b02_pt_harvester_and_ep_master
+.options method=trap reltol=1e-5 abstol=1e-11 vntol=1e-8
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+
+* Ambient 3.3 V DC supply + RF bias chokes (2 mH, 2.0 Ohm realistic winding DCR)
+VCC nvcc 0 DC 3.3
+Lch1 nvcc nch1 2m
+Rch1 nch1 nc1 2.0
+Lch2 nvcc nch2 2m
+Rch2 nch2 nc2 2.0
+
+* Primary Active Gain Tank 1: L1 = 100 uH (R_dcr1 = 0.25 Ohm), C1 = 10 nF (R_esr1 = 0.02 Ohm), f0 = 159.155 kHz
+L1 nc1 n1_lmid 100u
+Rdcr1 n1_lmid nc2 0.25
+C1 nc1 n1_cmid 10n
+Resr1 n1_cmid nc2 0.02
+
+* Cross-coupled 2N3904 differential negative-conductance pair (0.1% COTS resistor asymmetry seeds spontaneous startup)
+Ccc1 nc1 nb2 47n
+Ccc2 nc2 nb1 47n
+Rb1_top nvcc nb1 15k
+Rb1_bot nb1 0 10.01k
+Rb2_top nvcc nb2 15k
+Rb2_bot nb2 0 10.00k
+Q1 nc1 nb1 ne1 Q2N3904
+Q2 nc2 nb2 ne2 Q2N3904
+Re1 ne1 ntail 15
+Re2 ne2 ntail 15
+Rtail ntail 0 200
+
+* Galvanically Isolated Secondary Harvester Tank 2 across Air-Core Coupling K12 = 0.25 (Unbroken PT Regime kappa > gamma)
+L2 ns2 n2_lmid 100u
+Rdcr2 n2_lmid 0 0.25
+K12 L1 L2 0.25
+C2 ns2 n2_cmid 10n
+Resr2 n2_cmid 0 0.02
+Rload ns2 0 680
+
+.control
+tran 0.05u 350u 250u 0.05u
+wrdata b176_02.dat v(nc1) v(nc2) v(ns2) i(L1) i(L2) i(VCC)
+quit
+.endc
+.end

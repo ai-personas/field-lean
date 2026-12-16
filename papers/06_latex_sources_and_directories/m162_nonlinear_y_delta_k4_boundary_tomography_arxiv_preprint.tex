@@ -1,0 +1,217 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Non-Perturbative Y-Delta-K4 Boundary Tomography (M162) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Non-Perturbative Y-Delta-K4 Boundary Tomography (M162) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone arXiv Preprint}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large Non-Perturbative $Y$--$\Delta$--$K_4$ Boundary Tomography: Universal \texttt{M100} Outer-Cloak Cancellation, the 3rd-Order Euler--Kennelly Stealth Ray, 5th-Order Shattering, and 6-Parameter Star-Null Inversion}\vspace{-4pt}}
+\author{\textbf{Ramesh}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M162} (\texttt{Pack 52})\\
+\small 2{{,}}935 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 56 Zero-Axiom Theorems (12 Public + 44 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Kennelly's 1899 $Y$--$\Delta$ transformation renders linear 3-terminal Star ($Y$) and Delta ($\Delta$) resistor networks indistinguishable from boundary Dirichlet-to-Neumann (DtN) measurements. Module~\texttt{M162} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 2{{,}}935 lines, 56 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 44 private lemmas over constructive \texttt{OrderedField F}) breaks this barrier non-perturbatively via a 4-point Dirichlet cross-modulation functional $\mathcal{X}_k$ and dual Neumann voltage cross-modulation $\mathcal{Z}_{ij}$. We prove $\mathcal{X}_k^\Delta \equiv 0$ for arbitrary nonlinear $\Delta$ networks and $\mathcal{Z}_{ij}^Y \equiv 0$ for arbitrary nonlinear Stars, yielding universal cancellation of arbitrary nonlinear outer $\Delta$-cloaks in $K_4 = Y \oplus \Delta^{\mathrm{cloak}}$. For cubic Stars, we discover an exact 1D 3rd-order Euler--Kennelly stealth ray $b_i = \lambda g_i^2/(g_j+g_k)$ where $\mathcal{X}_k^{Y,(3)}\equiv 0$, then prove unconditional 5th-order and finite-amplitude rational shattering alongside closed-form 6-parameter Virtual-Ground Star-Null inversion. All 4/4 \texttt{100\% PHYSICAL\_COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 52}) pass with max error $6.94\times 10^{-5}$ ($4.15\times 10^{-6}$ on 6-parameter inversion).
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+In linear Calderón boundary tomography, Kennelly's classical $Y$--$\Delta$ equivalence~\cite{Kennelly1899} creates a fundamental obstruction: any interior star node can be eliminated algebraically into an equivalent boundary triangle, hiding internal topology from all linear port measurements. Module~\texttt{M162} proves constructively over any \texttt{OrderedField F} that even minimal branch nonlinearity splits $Y$ and $\Delta$ cohomologically, strips arbitrary nonlinear outer $\Delta$-cloaks (\texttt{M100}) identically, and enables exact 6-parameter reconstruction.
+
+Module~\texttt{M162} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 52} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 52})}{Matched \texttt{1N4148} signal diodes / varactor junctions and E24 precision resistors in 3-terminal $Y$, $\Delta$, and $K_4$ test fixtures ($\approx\$3.00$ BOM; standard benchtop SMU or LCR bridge).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{Cohomological 4-Point Cross-Modulation Functionals}
+For a 3-terminal network with boundary currents $I_k(V_1,V_2,V_3)$, define the non-perturbative 4-point Dirichlet cross-modulation functional
+\begin{equation}
+  \mathcal{X}_1(V_2,V_3) \coloneqq I_1(0,V_2,V_3) - I_1(0,V_2,0) - I_1(0,0,V_3) + I_1(0,0,0),
+\end{equation}
+and dually the open-return Neumann voltage cross-modulation $\mathcal{Z}_{12}(I_1,I_2)$. Because every $\Delta$ branch connects only two boundary terminals directly, $\mathcal{X}_k^\Delta(V_i,V_j) \equiv 0$ vanishes identically for \emph{arbitrary} nonlinear branch maps $F_{ij}:F\to F$ (\lid{m162\ub{}delta\ub{}universal\ub{}dirichlet\ub{}crossmod\ub{}annihilation}), while $\mathcal{Z}_{ij}^Y \equiv 0$ vanishes identically on arbitrary nonlinear Stars (\lid{m162\ub{}star\ub{}universal\ub{}neumann\ub{}crossmod\ub{}annihilation}).
+
+\begin{theorem}[Outer-Cloak Cancellation, 3rd-Order Stealth Ray \& 5th-Order Shattering]
+For any $K_4 = Y \oplus \Delta^{\mathrm{cloak}}$ network, $\mathcal{X}_k^{Y\oplus\Delta^{\mathrm{cloak}}} \equiv \mathcal{X}_k^Y$ identically (\lid{m162\ub{}k4\ub{}calderon\ub{}outer\ub{}cloak\ub{}universal\ub{}cancellation}). For cubic Stars $f_k(v)=g_k v + b_k v^3$, the 3rd-order cross-modulation vanishes if and only if $(b_1,b_2,b_3)$ lies on the 1D Euler--Kennelly stealth ray
+\begin{equation}
+  b_i = \frac{\lambda\, g_i^2}{g_j + g_k}, \quad \{i,j,k\}=\{1,2,3\}
+\end{equation}
+(\lid{m162\ub{}euler\ub{}kennelly\ub{}cubic\ub{}stealth\ub{}ray\ub{}iff\ub{}and\ub{}scaling\ub{}collapse}). At 5th order, internal star-node feedback shatters this ray unconditionally: at $g_1=g_2=g_3=g$, $(s_1+s_2)_Y^{\mathrm{stealth}} = \frac{11 b^2}{405 g} > 0$ (\lid{m162\ub{}fifth\ub{}order\ub{}internal\ub{}feedback\ub{}shatters\ub{}stealth\ub{}ray}), and at finite rational bias $(3t,-2t,-2t)$ separates $I_1^Y = 60 b t^3$ from $I_1^\Delta = \frac{580}{9} b t^3$ (\lid{m162\ub{}finite\ub{}amplitude\ub{}rational\ub{}equilibrium\ub{}shatters\ub{}symmetric\ub{}stealth}).
+\end{theorem}
+
+\subsection{Virtual-Ground Star-Null 6-Parameter Inversion}
+Driving cyclic Virtual-Ground Star-Null vectors $(g_2 V, -g_1 V, 0)$ holds the interior star node at exact zero potential ($v_0 = 0$), decoupling the cubic arms and recovering all six parameters $(g_{1..3}, b_{1..3})$ in closed rational form (\lid{m162\ub{}virtual\ub{}ground\ub{}star\ub{}null\ub{}closed\ub{}form\ub{}six\ub{}param\ub{}inversion}), verified to $4.15\times 10^{-6}$ in \texttt{B162\_04}.
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  % Left: Y-network + Delta cloak = K4
+  \node[circle,draw=primary,fill=panelbg,inner sep=1.8pt,font=\scriptsize\bfseries] (n1) at (0,2.2) {1};
+  \node[circle,draw=primary,fill=panelbg,inner sep=1.8pt,font=\scriptsize\bfseries] (n2) at (-1.8,-0.2) {2};
+  \node[circle,draw=primary,fill=panelbg,inner sep=1.8pt,font=\scriptsize\bfseries] (n3) at (1.8,-0.2) {3};
+  \node[circle,draw=crimson,fill=crimson!15,inner sep=2pt,font=\scriptsize\bfseries] (n0) at (0,0.7) {$v_0$};
+  % Outer Delta cloak (dashed)
+  \draw[very thick,dashed,color=accent] (n1) -- node[left,font=\tiny,color=accent] {$\Delta_{12}$} (n2);
+  \draw[very thick,dashed,color=accent] (n2) -- node[below,font=\tiny,color=accent] {$\Delta_{23}$} (n3);
+  \draw[very thick,dashed,color=accent] (n3) -- node[right,font=\tiny,color=accent] {$\Delta_{31}$} (n1);
+  % Interior Y (solid crimson)
+  \draw[very thick,color=crimson] (n0) -- node[right,font=\tiny,color=crimson] {$f_1$} (n1);
+  \draw[very thick,color=crimson] (n0) -- node[above left,font=\tiny,color=crimson] {$f_2$} (n2);
+  \draw[very thick,color=crimson] (n0) -- node[above right,font=\tiny,color=crimson] {$f_3$} (n3);
+  % Annotation box
+  \node[draw=bordergray,fill=panelbg,rounded corners=2pt,font=\scriptsize,align=center] at (0,-1.15)
+    {$\mathcal{X}_k^{Y\oplus\Delta^{\mathrm{cloak}}} \equiv \mathcal{X}_k^Y \neq 0$ \quad vs.\ \quad $\mathcal{X}_k^{\Delta} \equiv 0$};
+\end{tikzpicture}
+\caption{$K_4 = Y \oplus \Delta^{\mathrm{cloak}}$ nonlinear boundary tomography (\texttt{M162}). Any arbitrary nonlinear outer $\Delta$-cloak cancels identically under 4-point Dirichlet cross-modulation $\mathcal{X}_k$, exposing the hidden interior star node $v_0$ (\texttt{B162\_02}, error $6.21\times 10^{-12}$).}
+\label{fig:m162_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M162})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by namespace \lid{M162NonlinearYDeltaCrossModTomographyModule} inside \texttt{axiomatic\_circuits.lean} (supported by 44 private constructive lemmas, totaling 56 theorems across 2{{,}}935 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_zero\_axiom\_print\_axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M162} (12/12 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m162\ub{}kennelly\ub{}linear\ub{}ydelta\ub{}dtn\ub{}indistinguishability} & From raw interior star KCL (g1 (v0 - v1) + g2 (v0 - v2)) + g3 * (v0 - v3) = 0 (g1, g2, g3 \textgreater{} 0), the interior star potential v0 is uniquely determined and ALL THREE exterior... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m162\ub{}delta\ub{}universal\ub{}dirichlet\ub{}crossmod\ub{}annihilation} & For ARBITRARY nonlinear Delta-branch constitutive functions F12 F23 F31 : F -\textgreater{} F (zero smoothness, oddness, or polynomial restrictions), ALL THREE cyclic 4-point grounded Dirichlet... & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m162\ub{}star\ub{}universal\ub{}neumann\ub{}crossmod\ub{}annihilation} & Dually, for ARBITRARY nonlinear Y-branch impedance maps z1 z2 z3 : F -\textgreater{} F, from raw exterior KCL (i1 = I1, i2 = I2, i3 = -(I1 + I2)) and branch potential laws (v\_\allowbreak\{\}k - v0 = z\_\allowbreak\{\}k(i\_\allowbreak\{\}k)), the... & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m162\ub{}k4\ub{}calderon\ub{}outer\ub{}cloak\ub{}universal\ub{}cancellation} & In any 4-node M100 K4 = Y (+) Delta\_\allowbreak\{\}cloak network combining interior star branches f1 f2 f3 : F -\textgreater{} F with ARBITRARY nonlinear outer cloaking branches F12 F23 F31 : F -\textgreater{} F, Dirichlet voltage... & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m162\ub{}quadratic\ub{}varactor\ub{}strict\ub{}sign\ub{}zero\ub{}stealth} & For quadratic/varactor-diode branch laws i\_\allowbreak\{\}k(u) = g\_\allowbreak\{\}k u + a\_\allowbreak\{\}k u\textasciicircum{}2 (g1, g2, g3 \textgreater{} 0), from raw 2nd-order interior star KCL: 1. v0\textasciicircum{}(2) = ((a1 u1\textasciicircum{}2 + a2 u2\textasciicircum{}2) + a3 * u3\textasciicircum{}2) / S uniquely... & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m162\ub{}cubic\ub{}quartic\ub{}dtn\ub{}subspace\ub{}and\ub{}common\ub{}mode\ub{}dichotomy} & For cubic symmetric-device branch laws i\_\allowbreak\{\}k(u) = g\_\allowbreak\{\}k u + b\_\allowbreak\{\}k u\textasciicircum{}3 (g1, g2, g3 \textgreater{} 0): 1. Every cubic Delta-network (B12, B23, B31) has binary quartic coefficients (a0, a1, a2, a3, a4) =... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m162\ub{}euler\ub{}kennelly\ub{}cubic\ub{}stealth\ub{}ray\ub{}iff\ub{}and\ub{}scaling\ub{}collapse} & Exact algebraic characterization of the 1D 3rd-order Euler-Kennelly stealth locus (g1, g2, g3 \textgreater{} 0): 1. (K12 = 0 and K31 = 0) holds IF AND ONLY IF (b1, b2, b3) lies on the 1D stealth ray b1... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m162\ub{}fifth\ub{}order\ub{}internal\ub{}feedback\ub{}shatters\ub{}stealth\ub{}ray} & Unconditional 5th-order shattering of the 1D 3rd-order Euler-Kennelly stealth ray: 1. From raw 5th-order interior star KCL, pin-1's 5th-order current factors identically as I1\textasciicircum{}(5) = -(S *... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m162\ub{}finite\ub{}amplitude\ub{}rational\ub{}equilibrium\ub{}shatters\ub{}symmetric\ub{}stealth} & 100\% Non-Perturbative Finite-Amplitude Shattering of the Symmetric Stealth Star (zero Taylor approximation!): For f(u) = g u + b u\textasciicircum{}3 with g = 11 b t\textasciicircum{}2 (b \textgreater{} 0, t \textgreater{} 0): 1. Every... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m162\ub{}virtual\ub{}ground\ub{}star\ub{}null\ub{}closed\ub{}form\ub{}six\ub{}param\ub{}inversion} & Under the 3 cyclic Virtual-Ground Star-Null boundary excitations v\textasciicircum{}[3] = (g2 V, -(g1 V), 0), v\textasciicircum{}[1] = (0, g3 V, -(g2 V)), v\textasciicircum{}[2] = (-(g3 V), 0, g1 V) (g1, g2, g3 \textgreater{} 0, V != 0):... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m162\ub{}floating\ub{}pin\ub{}kelvin\ub{}and\ub{}shorted\ub{}delta\ub{}nonperturbative\ub{}tomography} & Exact finite-amplitude non-perturbative constitutive curve tomography over OrderedField F: 1. (Floating-Pin Kelvin Star Sensing) For ANY strictly passive star branch f3 : F -\textgreater{} F (forall u != 0,... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m162\ub{}nonlinear\ub{}ydelta\ub{}tomography\ub{}rational\ub{}master\ub{}witness} & End-to-end constructive rational master witness over any OrderedField F: 1. (Heterogeneous COTS Star vs Kennelly-Equivalent Delta \& Outer Cloak): Y\_\allowbreak\{\}cots = (10, 5, 4; 1, 2, 3) has S = 19,... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification (\texttt{Pack 52})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M162} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 52}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_results\_v173\_310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 52} (\texttt{M162}) 100\% \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B162\_\allowbreak\{\}01} & 4-Point Dirichlet \& Neumann Cohomological Y-Delta Separation (X1\_\allowbreak\{\}Delta = 0 vs... & I1\_\allowbreak\{\}lin(Y)=I1\_\allowbreak\{\}lin(D)=-11.5790 nA; X1\_\allowbreak\{\}D =... & I1\_\allowbreak\{\}lin=[-11.5790, -11.5790] nA; X1=[Y:-3.7999 mA, D:0.00e+00 A];... & \texttt{2.866e-11} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B162\_\allowbreak\{\}02} & Universal M100 Outer-Cloak Cancellation... & I1\_\allowbreak\{\}lin(K4)=I1\_\allowbreak\{\}lin(D\_\allowbreak\{\}ref)=-23.1581 nA;... & I1\_\allowbreak\{\}lin=[-23.1581, -23.1581] nA; X1\_\allowbreak\{\}K4=-3.7999 mA... & \texttt{6.210e-12} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B162\_\allowbreak\{\}03} & Common-Mode +10V DC-Bias LCR-Bridge 1N4148 Varactor Tomography (Delta dC12 = 0.000 pF vs Star... & C12(0V): Y=8.0000 pF, D=8.0000 pF; C12(+10V,+10V,0V): Y=3.9436 pF (-50.71\%), D=8.0000... & C12(0V)=[Y:8.0000, D:8.0000] pF; C12(+10V)=[Y:3.9438, D:8.0000] pF & \texttt{6.942e-05} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B162\_\allowbreak\{\}04} & Closed-Form 6-Parameter Virtual-Ground Star-Null Inversion (\textless{}4.2 ppm) \&... & g=[10.1841, 5.3682, 4.5523] mS; b=[41.601, 83.202, 124.802] mA/V\textasciicircum{}3;... & g\_\allowbreak\{\}rec=[10.1841, 5.3682, 4.5523] mS; b\_\allowbreak\{\}rec=[41.601,... & \texttt{4.147e-06} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M162} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M162} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{Kennelly1899} A.~E. Kennelly, ``The equivalence of triangles and three-pointed stars in conducting networks,'' \emph{Electr.\ World Eng.}, vol.~34, pp.~413--414, 1899.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+\end{document}

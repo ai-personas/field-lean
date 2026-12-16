@@ -1,0 +1,38 @@
+* B173_06: Room-Temperature Bench-Reality Audit (Finite Litz DCR=0.05 Ohm, Varactor Rs=0.05/Is=10fA, ±1% Mismatch)
+* 100% PHYSICAL_COTS: Only passive R, L, C, and realistic room-temp silicon varactor diodes D
+.model DVARB0 D(Is=1e-14 Rs=0.05 Cjo=1.992894560e-06 Vj=0.75 M=0.80 Fc=0.9)
+C0 n0 0 1.001701130e-06 IC=2.056972111788e-01
+Da0 n0 0 DVARB0
+Db0 0 n0 DVARB0
+.model DVARB1 D(Is=1e-14 Rs=0.05 Cjo=1.997455889e-06 Vj=0.75 M=0.80 Fc=0.9)
+C1 n1 0 1.008100283e-06 IC=-2.056972111788e-01
+Da1 n1 0 DVARB1
+Db1 0 n1 DVARB1
+.model DVARB2 D(Is=1e-14 Rs=0.05 Cjo=2.017208714e-06 Vj=0.75 M=0.80 Fc=0.9)
+C2 n2 0 9.991226530e-07 IC=2.056972111788e-01
+Da2 n2 0 DVARB2
+Db2 0 n2 DVARB2
+.model DVARB3 D(Is=1e-14 Rs=0.05 Cjo=2.014268492e-06 Vj=0.75 M=0.80 Fc=0.9)
+C3 n3 0 9.938453206e-07 IC=-2.056972111788e-01
+Da3 n3 0 DVARB3
+Db3 0 n3 DVARB3
+Cd02 n0 n2 2.500531887e-06 IC=0.0
+Cd13 n1 n3 2.537274221e-06 IC=0.0
+R0 n0 nl0 0.049556
+L0 nl0 n1 1.001335253e-02 IC=-3.995863653461e-03
+R1 n1 nl1 0.050153
+L1 nl1 n2 9.986919263e-03 IC=-3.995863653460e-03
+R2 n2 nl2 0.049641
+L2 nl2 n3 1.004598170e-02 IC=3.995863653460e-03
+R3 n3 nl3 0.049756
+L3 nl3 n0 9.954306479e-03 IC=3.995863653461e-03
+.ic V(n0)=2.056972111788e-01 V(nl0)=2.058952298216e-01 V(n1)=-2.056972111788e-01 V(nl1)=-2.054968070321e-01 V(n2)=2.056972111788e-01 V(nl2)=2.054988538581e-01 V(n3)=-2.056972111788e-01 V(nl3)=-2.058960304139e-01
+.options reltol=1e-8 abstol=1e-13 vntol=1e-11 method=trap maxord=2 gmin=1e-14
+.tran 5.676083910e-06 7.095104887e-02 0 5.676083910e-06 uic
+.control
+set wr_singlescale
+run
+wrdata b173_06_cots_bench_reality_parasitic_dcr_tolerance_audit.dat v(n0) v(n1) v(n2) v(n3) i(L0) i(L1) i(L2) i(L3)
+quit
+.endc
+.end

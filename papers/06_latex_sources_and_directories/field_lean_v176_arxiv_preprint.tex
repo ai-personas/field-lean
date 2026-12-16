@@ -1,0 +1,1128 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=18mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=5pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% Color palette
+\definecolor{primary}{RGB}{18,38,58}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{0,122,88}
+\definecolor{warnred}{RGB}{178,38,32}
+\definecolor{softbg}{RGB}{244,247,251}
+\definecolor{bordercol}{RGB}{194,206,220}
+
+% Breakable identifier macro & 1-second orchestrator post-merge release metrics
+\DeclareRobustCommand{\lid}[1]{{\small\ttfamily #1}}
+\newcommand{\RepoVersion}{v1.76.0}
+\newcommand{\RepoTag}{v176}
+\newcommand{\ModuleCount}{176}
+\newcommand{\TotalTheorems}{6{,}769}
+\newcommand{\PublicTheorems}{5{,}050/5{,}050}
+\newcommand{\PublicTheoremsDecl}{5{,}049}
+\newcommand{\PrivateTheoremsDecl}{1{,}720}
+\newcommand{\MonolithLines}{262{,}355}
+\newcommand{\MonolithMB}{14.50}
+\newcommand{\SpicePackCount}{66}
+\newcommand{\SpiceNetlistCount}{324}
+\newcommand{\SpicePhysCotsCount}{216}
+\newcommand{\SpiceHybridCount}{43}
+\newcommand{\SpiceBehavCount}{65}
+\newcommand{\SpiceMultiTierRuns}{932}
+\newcommand{\ComplexExt}{\mathsf{ComplexExt}}
+\newcommand{\OrderedField}{\mathsf{OrderedField}}
+\newcommand{\NonOrderedField}{\mathsf{NonOrderedField}}
+\newcommand{\GFfive}{\mathsf{GF5}}
+\newcommand{\PT}{\mathcal{PT}}
+\newcommand{\normSq}{\operatorname{normSq}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={FieldLean (\RepoVersion): Constructive Formalization of Discrete-Gradient Multiphysics Circuit Theory in Lean 4},
+  pdfauthor={Ramesh Ganesan}
+}
+
+% Layout & typography
+\setlength{\columnsep}{6.5mm}
+\setlength{\parskip}{5pt plus 1.5pt minus 0.5pt}
+\raggedbottom
+\emergencystretch=2.0em
+\tolerance=1200
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{FieldLean (\texttt{\RepoVersion}): Constructive Multiphysics Circuit Theory in Lean 4}}
+\fancyhead[R]{\footnotesize\textit{Preprint}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Theorem environments
+\newtheoremstyle{paperthm}{5pt}{5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+
+% Callout box
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\fcolorbox{bordercol}{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{3pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-8mm}\textbf{\Large FieldLean (\RepoVersion): Constructive Formalization of Discrete-Gradient Multiphysics Circuit Theory in Lean 4:\\[3pt]
+\large 100\% Zero-Axiom Algebraic Proofs Across Ordered and Non-Ordered Fields, Thermodynamic Passivity, and Multi-Engine MNA/SPICE Verification}}
+
+\author{
+  \textbf{Ramesh Ganesan}\thanks{Independent Researcher. Corresponding Lean~4.15.0 proof artifacts, \texttt{ngspice-39} netlists, 22-axiom Python~3 discrete-gradient MNA engine, 11 standalone verification oracles, and HTML5 Canvas browser laboratory are released under the Apache License 2.0.}\\[3pt]
+  \small Formal Verification Target: Stock Lean 4.15.0 (\texttt{Init}-only, \texttt{-DwarningAsError=true}, 100.0\% Zero-Axiom Kernel)\\[1pt]
+  \footnotesize 0 \texttt{propext} $\cdot$ 0 \texttt{Quot.sound} $\cdot$ 0 \texttt{Classical.choice} $\cdot$ 0 \texttt{sorryAx} $\cdot$ 0 custom \texttt{axiom} $\cdot$ 0 \texttt{simp}/\texttt{funext}
+}
+\date{\small December 15, 2026}
+
+\begin{document}
+
+\twocolumn[{
+  \begin{@twocolumnfalse}
+    \maketitle
+    \vspace{-4mm}
+    \begin{abstract}\small
+    \noindent
+    Classical circuit theory typically postulates Kirchhoff's laws, Tellegen's orthogonality theorem, passivity, and reciprocity independently, leaving lumped models vulnerable to structural inconsistencies such as the two-capacitor charge-sharing paradox, numerical energy drift in standard SPICE integrators, sub-zero discrete thermal steps, and non-integrable state-dependent memcapacitor equations. We present the \texttt{\RepoVersion} release of a constructive, dependency-free formalization of discrete-gradient multiphysics circuit theory in stock \textbf{Lean 4.15.0} (\texttt{Init}-only, without \texttt{Mathlib}) achieving \textbf{100.0\% zero-axiom kernel purity}: across all \PublicTheorems\ \texttt{\#print axioms} audits, every theorem prints \emph{``does not depend on any axioms''} (0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}, 0 custom \texttt{axiom}, and 0 \texttt{simp} or \texttt{funext} tactics). Starting from self-contained \texttt{OrderedField F} and \texttt{NonOrderedField K} (\texttt{GF5} and total choice-free \texttt{ComplexExt F}) algebraic kernels, finite Fubini sum swaps, and positive constitutive parameters, the unified master monolith (\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits.lean}, \texttt{\RepoVersion}: \ModuleCount\ modules \texttt{M01--M\ModuleCount}, \MonolithLines\ lines / \MonolithMB\,MB, \TotalTheorems\ machine-checked theorems comprising \PublicTheoremsDecl\ public + \PrivateTheoremsDecl\ private theorems with \PublicTheorems\ zero-axiom \texttt{\#print axioms} audits under \texttt{-DwarningAsError=true}) and its synchronized 33-module simulator companion (\lid{axiomatic\_\allowbreak{}circuits\_\allowbreak{}multiphysics\_\allowbreak{}simulator\_\allowbreak{}track.lean}: 22{,}910 lines, 531 theorems) derive discrete conservation laws, Bregman dissipation gaps, logarithmic-mean Third-Law temperature positivity, Clausius-demon necessity of Kelvin's thermoelectric relation, 3D Maxwell--Yee cochain exactness ($\mathrm{div}_{3\mathrm{D}}\circ\mathrm{curl}_{3\mathrm{D}}=0$), calculus-free electrostatic MEMS pull-in ($x_{\mathrm{PI}}=g_0/3$), and an explicit four-step passivity counterexample ($W_{\mathrm{in}}=-3k_S<0$) refuting naive memcapacitor models $v=S(\sigma)q$. Extended waves formalize quantum-symplectic braiding (\texttt{M109--M120}), industrial magnetics (\texttt{M121--M132}), Wave~10 BIC/Zeno and Hankel BMS diagnostics (\texttt{M133--M136}), Wave~11 emergent hardware paradoxes (\texttt{M137--M152}), Wave~12 five-obstruction conservation-breaking dichotomies (\texttt{M153--M160}, 312 theorems), and Wave~13 twelve standout \texttt{100\% PHYSICAL\_COTS} breakthroughs (\texttt{M161--M172}, 529 theorems). The \texttt{\RepoVersion} flagship frontier (\texttt{Waves 14--15}, \texttt{M173--M176}, 1{,}199 new zero-axiom theorems) resolves closed-system and non-ordered-field boundaries: \texttt{M173} proves hidden $SO(2)$ angular-momentum breaking and persistent DC circulation ($\overline{I_{\mathrm{loop}}}=\pm 0.159465\text{\,A}$) in an isolated lossless $D_4$-symmetric $LC$ ring; \texttt{M174} establishes the bidirectional parametric Mathieu self-start threshold ($m>2/Q$) versus exact closed-box variational back-action cancellation ($\Delta W_{\mathrm{elec}}+\Delta W_{\mathrm{mod}}=0$); \texttt{M175} (538 theorems) decouples field algebra and Fubini graph cohomology into \texttt{NonOrderedField K}, constructs \texttt{ComplexExt F} with a total \texttt{Classical.choice}-free inverse $\mathrm{inv}\langle a,b\rangle=\langle a/(a^2+b^2),-b/(a^2+b^2)\rangle$, proves impossibility of ordering \texttt{ComplexExt F}, and establishes sesquilinear Complex Tellegen--Poynting splitting, Brune immittance duality, Zobel/Boucherot gyrators, and the 3-way Smith-chart trichotomy $1-|\Gamma|^2=4Z_0\operatorname{Re}(Z)/|Z+Z_0|^2$; and \texttt{M176} (556 theorems) contrasts \texttt{OrderedField F} passive extinction/rigidity No-Go laws against emergent \texttt{GF5} period-4 zero-DC oscillators, unitary Cayley quadrature rotors, $\PT$-symmetric wireless dimers and Exceptional-Point null-cone coalescence, saturating transconductance limit cycles ($P_{\max}=(g_{m0}-G_{\mathrm{coil}})^2/(4\beta)$), Galois-conjugate $2\omega_0$ parametric reflection gain ($|\Gamma_+|^2>1$), inductorless chiral gyrator-$C$ rings, $(1+Q_s^2/4)\times$ conjugate rectennas, and a bottom-up 4-channel First-Law telescoping dichotomy separating sealed ceilings ($W_{\mathrm{load},N}\le E_{\mathrm{init}}$) from unbounded ambient-coupled generation ($\eta_{\mathrm{amb}}\le 1$). Every branch stamp mirrors our 22-axiom Python~3 discrete-gradient MNA engine (42/42 benchmarks passing, $\max|\Delta E|\le 6.85\times 10^{-17}\text{\,J}$) backed by \textbf{11 standalone verification oracles} (80--110-digit \texttt{Decimal}, exact \texttt{ComplexExt(Fraction)}/\texttt{GF5}, and \texttt{SciPy DOP853}), a zero-dependency HTML5 Canvas laboratory (32 presets), and an independent \texttt{ngspice-39} suite (\textbf{\SpiceNetlistCount/\SpiceNetlistCount\ PASS} across \SpicePackCount\ parallel packs covering 100\% of \texttt{M01--M\ModuleCount} plus \texttt{S27}: \SpicePhysCotsCount\ \texttt{PHYSICAL\_COTS}, \SpiceHybridCount\ \texttt{HYBRID\_ANALOG}, and \SpiceBehavCount\ \texttt{BEHAVIORAL\_EMULATION} netlists). Throughout, we explicitly separate (a) exact algebraic theorems, (b) circuit-level vs.\ behavioral SPICE simulations, and (c) future physical bench measurements subject to realistic ESR, passive tolerance, and ADC quantization bounds.
+    \end{abstract}
+    \vspace{4mm}
+  \end{@twocolumnfalse}
+}]
+
+% ==============================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+% ==============================================================================
+
+Lumped-element circuit theory and Modified Nodal Analysis (MNA)~\cite{Ho1975} form the computational backbone of electronic design automation. Standard textbook treatments introduce Kirchhoff's current and voltage laws (KCL/KVL), Tellegen's theorem~\cite{Tellegen1952}, and energy storage identities ($E_C=\tfrac{1}{2}Cv^2$, $E_L=\tfrac{1}{2}Li^2$) as independent postulates~\cite{Kirchhoff1845}. While effective in routine linear analysis, treating these laws as uncoupled axioms leads to four recurring pathologies in multiphysics modeling and numerical simulation:
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Idealized Topological Paradoxes.} Connecting two capacitors $C_1, C_2$ at unequal initial voltages $V_{1,0}\neq V_{2,0}$ through an ideal zero-inductance, zero-resistance wire creates an overconstrained differential-algebraic system and an apparent $50\%$ energy loss without an explicit dissipative or radiative channel.
+  \item \textbf{Numerical Energy Drift and Sub-Zero Steps.} Standard SPICE integrators (Forward/Backward Euler, BDF2/Gear, and Trapezoidal Rule on nonlinear reactances $q(v)$ or $\Phi(i)$) do not preserve discrete energy balances across finite time steps $\Delta t$, while arithmetic-midpoint electro-thermal coupling permits unphysical negative absolute temperatures ($T_{k+1}<0\text{\,K}$).
+  \item \textbf{Thermodynamically Non-Integrable Device Models.} Phenomenological constitutive laws such as the state-dependent memcapacitor $v(t)=S(\sigma(t))\,q(t)$ with $\dot{\sigma}=q$~\cite{DiVentra2009} exhibit pinched hysteresis loops yet violate the First and Second Laws over closed cycles because no Helmholtz free-energy potential $U(q,\sigma)$ integrates them.
+  \item \textbf{Heavy Analytical and Axiomatic Dependencies in Formal Proofs.} Mechanical proofs of physical thresholds---such as the $x_{\mathrm{PI}}=g_0/3$ MEMS electrostatic pull-in limit~\cite{Nathanson1967}, Foster's reactance slope~\cite{Foster1924}, or Josephson interference~\cite{Josephson1962}---traditionally invoke real/complex analysis, quotient extensionality (\texttt{Quot.sound}), propositional extensionality (\texttt{propext}), and \texttt{Classical.choice}, obscuring purely constructive algebraic invariants.
+\end{enumerate}
+
+This paper presents the \texttt{\RepoVersion} release of a constructive, zero-axiom formalization in stock \textbf{Lean 4.15.0}~\cite{deMoura2021} that addresses these four issues within a single intensional algebraic framework. Rather than postulating conservation, passivity, or Second-Law no-go decrees, we derive discrete First-Law, Second-Law, Tellegen, symplectic, nonequilibrium ratchet, projective M\"obius cross-ratio, polyphase/RF symmetry, and switched-capacitor/inductive braid identities strictly from abstract \texttt{OrderedField F} and \texttt{NonOrderedField K} (\texttt{GF5}, \texttt{ComplexExt F}) foundations, finite sum swaps, and discrete-gradient constitutive stamps~\cite{Gonzalez1996,Quispel2008}, coupling the formalization to a 22-axiom machine-precision Python~3 MNA solver with 11 standalone verification oracles, an interactive HTML5 Canvas laboratory, and a \SpicePackCount-pack \SpiceNetlistCount/\SpiceNetlistCount\ (\SpiceMultiTierRuns-run multi-tier) \texttt{ngspice-39} cross-validation suite.
+
+\subsection{Evidence Separation and Related Work}
+To support rigorous peer review, every claim in this manuscript is categorized into three distinct epistemic tiers:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{(a) Formally Verified Algebraic Theorems:} Exact discrete-time and lumped-graph identities machine-checked over \texttt{OrderedField F} in stock Lean~4.15.0 without axioms.
+  \item \textbf{(b) \texttt{ngspice-39} Circuit Simulations vs.\ Behavioral \texttt{B}-Source Emulations:} Independent transient/AC/DC/noise runs in stock \texttt{ngspice-39} across \SpicePackCount\ packs (\SpiceNetlistCount/\SpiceNetlistCount\ \texttt{PASS}), explicitly separating \SpicePhysCotsCount/\SpiceNetlistCount\ pure \texttt{PHYSICAL\_COTS} passive/discrete circuit netlists and \SpiceHybridCount/\SpiceNetlistCount\ \texttt{HYBRID\_ANALOG} op-amp/active netlists from \SpiceBehavCount/\SpiceNetlistCount\ cryogenic or \texttt{BEHAVIORAL\_EMULATION} \texttt{B}-source models.
+  \item \textbf{(c) Future Physical Bench Measurements:} No physical PCB or breadboard measurements are reported here; all quantitative traces are simulation outputs, and Section~\ref{sec:limitations} quantifies realistic ESR, component-tolerance, and ADC quantization bounds for future hardware campaigns.
+\end{itemize}
+
+Our approach bridges three established areas: discrete-gradient geometric integration~\cite{Gonzalez1996,Quispel2008}, port-Hamiltonian network theory~\cite{vanderSchaft2014}, and interactive theorem proving in Lean~4~\cite{deMoura2021}. Unlike \texttt{Mathlib}-based classical formalizations, operating strictly inside \texttt{Init}-only Lean~4 with \textbf{zero kernel axioms} eliminates \texttt{Classical.choice}, \texttt{propext}, and \texttt{Quot.sound} across all \TotalTheorems\ theorems while mirroring every branch stamp 1-to-1 in executable MNA and SPICE models.
+
+\begin{table*}[!t]
+\centering
+\caption{Synchronized Formal Verification and Multi-Engine Numerical Simulation Suite (\texttt{\RepoVersion} 100\%-Zero-Axiom Release) with Concrete Real-World Engineering Usage.}
+\label{tab:suite_metrics}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Artifact} & \textbf{Scope} & \textbf{Size} & \textbf{Verification} & \textbf{Axiomatic / Numerical Discipline} & \textbf{Real-World Engineering Usage} \\
+\midrule
+\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits.lean} (Unified Monolith, \texttt{\RepoVersion}) & \ModuleCount\ Modules (\texttt{M01--M\ModuleCount}) & \MonolithLines\ lines & \TotalTheorems\ thms (\PublicTheoremsDecl\ pub + \PrivateTheoremsDecl\ priv); \PublicTheorems\ \texttt{\#print axioms} & Stock Lean 4.15.0 (\texttt{Init}-only), \textbf{100.0\% Zero-Axiom}: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}; \texttt{-DwarningAsError=true} exit 0. & Pre-tapeout algebraic sign-off for power-converter passivity, MEMS pull-in margins, BMS/SMES switching schedules, RF combiners, and compact-model audits. \\
+\addlinespace[2pt]
+\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits\_\allowbreak{}multiphysics\_\allowbreak{}simulator\_\allowbreak{}track.lean} & 33 Modules (\texttt{M01--M26}, \texttt{S27--S33}) & 22{,}910 lines (1.25\,MB) & 531 theorems; 371 \texttt{\#print axioms} & 1-to-1 structural mirror of every MNA branch stamp, secant law, and observer identity over \texttt{OrderedField F}. & Reference specification for EDA solver authors implementing energy-conserving compact device stamps (BVD, EKV, TEC, Butler--Volmer). \\
+\addlinespace[2pt]
+\lid{simulator/\allowbreak{}axiomatic\_\allowbreak{}circuit\_\allowbreak{}simulator.py} + 11 Oracles (\lid{simulator/\allowbreak{}checks/}) & 22-Axiom MNA + 11 Standalone Oracles & 11{,}114-line MNA + 11 \texttt{check\_*.py} suites & 42/42 MNA + 11/11 Oracles \texttt{[PASS]} & Discrete-gradient Newton--MNA (22-term Maclaurin/Horner, $\max|\Delta E|\le 6.85\times 10^{-17}\text{\,J}$) + 80--110-digit \texttt{Decimal}, exact \texttt{Q(i)}/\texttt{GF5}, \& \texttt{DOP853} oracles. & Long-horizon transient simulation of high-$Q$ resonant tanks, battery/EDLC packs, saturating magnetics, and exact rational phasor/Smith-chart sign-off. \\
+\addlinespace[2pt]
+\lid{web/\allowbreak{}axiomatic\_\allowbreak{}circuit\_\allowbreak{}lab.html} & 32 Browser Presets & 11{,}143 lines (HTML5/JS) & 32/32 \texttt{[PASS]} (100\%) & Zero-dependency browser MNA engine with live energy/exergy/Tellegen ledger; worst $|\Delta E|=3.99\times 10^{-17}\text{\,J}$. & Interactive design exploration, university circuit-lab teaching, and rapid parameter-sweep sanity checks without local EDA installs. \\
+\addlinespace[2pt]
+\lid{spice/\allowbreak{}run\_\allowbreak{}all\_\allowbreak{}spice\_\allowbreak{}benchmarks.py} & \SpicePackCount\ Parallel Packs (\texttt{M01--M\ModuleCount}, \texttt{S27}) & \SpiceNetlistCount\ Runnable \texttt{.cir} Netlists & \SpiceNetlistCount/\SpiceNetlistCount\ \texttt{[PASS]} (100.0\% across 66 packs) & 100\% coverage of all \ModuleCount/\ModuleCount\ \texttt{M}-modules + \texttt{S27} in \texttt{ngspice-39}: \SpicePhysCotsCount\ \texttt{PHYSICAL\_COTS}, \SpiceHybridCount\ \texttt{HYBRID\_ANALOG}, \SpiceBehavCount\ \texttt{BEHAVIORAL\_EMULATION}. & Regression testbench and peer-scrutinized COTS breadboard/PCB netlist templates for hardware prototyping and parasitic-corner SPICE cross-checks. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=primary, line width=0.7pt, rounded corners=2.5pt, align=center, inner sep=4.2pt},
+  l0/.style={box, fill=primary!10, text width=17.1cm},
+  l1/.style={box, fill=accent!10, text width=8.15cm, minimum height=1.35cm},
+  l2/.style={box, fill=tealacc!10, text width=5.15cm, minimum height=1.48cm},
+  l3/.style={box, fill=softbg, draw=accent, line width=0.8pt, text width=17.1cm},
+  l4/.style={box, fill=tealacc!6, draw=tealacc!75, line width=0.65pt, text width=17.1cm},
+  arr/.style={-{Stealth[length=2.0mm,width=1.35mm]}, line width=0.75pt, draw=primary!85}
+]
+  \node[l0] (k0) at (0, 0) {\textbf{Layer 0: 100\% Zero-Axiom Constructive Algebraic Kernels (\texttt{M01--M03} \& \texttt{M175--M176})} \\
+  \texttt{Init}-only \texttt{OrderedField F} \& \texttt{NonOrderedField K} (\texttt{GF5}, choice-free \texttt{ComplexExt F}), finite Fubini swap (\lid{finSum\_comm}), positive parameters ($\varepsilon_0,\mu_0,m_e,e,k_B>0$), $L_{\mathrm{loop}}>0$};
+
+  \node[l1] (k1a) at (-4.48, -1.68) {\textbf{Layer 1A: Graph Cohomology \& Linear MNA (\texttt{M04--M07})} \\
+  Discrete Green--Gauss $\langle d^0\phi,i\rangle=\langle\phi,\operatorname{div} i\rangle$, emergent KCL/Tellegen, Two-Capacitor Paradox resolution, implicit-midpoint conservation};
+
+  \node[l1] (k1b) at (4.48, -1.68) {\textbf{Layer 1B: Nonlinear Bregman \& Hysteresis (\texttt{M08--M20})} \\
+  Division-free secant potentials, strict Bregman gaps $D_U>0$, Shockley diodes, saturating magnetics, play-operator hysteresis, Bertotti losses, EKV MOSFETs};
+
+  \node[l2] (k2a) at (-5.98, -3.66) {\textbf{Layer 2A: Thermodynamics (\texttt{M21, M28--M29})} \\
+  Log-mean Third-Law $T_1>0$ barrier, Clausius-demon Kelvin--Onsager $\Pi=\alpha T$, Gouy--Stodola exergy};
+
+  \node[l2] (k2b) at (0, -3.66) {\textbf{Layer 2B: Fields, Quantum \& MEMS (\texttt{M22--M36})} \\
+  3D Maxwell--Yee $\mathrm{div}\circ\mathrm{curl}=0$, Weierstrass SQUID secants, algebraic MEMS $g_0/3$ pull-in, $L^2$ contraction};
+
+  \node[l2] (k2c) at (5.98, -3.66) {\textbf{Layer 2C: Synthesis \& Refutations (\texttt{M37--M48})} \\
+  Foster/Brune, Manley--Rowe, Nyquist equipartition, Kron metricity, memcapacitor $W_{\mathrm{in}}=-3k_S<0$ counterexample};
+
+  \node[l3] (k3) at (0, -6.05) {\textbf{Multi-Engine Executable Mirror \& Extended Waves (\texttt{S01--S33}, 11 Oracles, \texttt{ngspice-39}, \& \texttt{M49--M\ModuleCount})} \\
+  33-Module Simulator Track (531 thms) $\leftrightarrow$ 22-Axiom Python 3 DG-MNA + 11 Oracles $\leftrightarrow$ HTML5 Lab (32 Presets) $\leftrightarrow$ \texttt{ngspice-39} (\SpiceNetlistCount/\SpiceNetlistCount\ \texttt{[PASS]}, \SpicePackCount\ Packs) \\
+  Waves 3--13 (\texttt{M49--M172}): Hardware, Non-Reciprocal/Lattices, Quantum-Symplectic, Industrial Magnetics, BIC/Zeno, Emergent Breakthroughs, Conservation-Breaking (\texttt{M153--M160}), Standout COTS (\texttt{M161--M172}); \\
+  \textbf{Waves 14--15 Frontier (\texttt{M173--M176}, Packs 63--66):} Persistent DC $D_4$ Ring (\texttt{M173}), Parametric $m>2/Q$ vs.\ Back-Action (\texttt{M174}), \texttt{NonOrderedField K}/\texttt{ComplexExt F} (\texttt{M175}), Emergent \texttt{GF5}/\texttt{ComplexExt} Self-Sustaining Generation (\texttt{M176})};
+
+  \node[l4] (k4) at (0, -8.35) {\textbf{\color{tealacc}Real-World Engineering Usage:} \emph{Layer~0--1} $\to$ netlist SVD checks \& drift-free MNA; \emph{Layer~2} $\to$ electro-thermal IC SOA \& MEMS sizing; \emph{Waves~3--13} $\to$ GaN ZVS, LCC EV WPT, SC-TLVR AI VRMs \& DG-SPICE sign-off; \emph{Waves~14--15} $\to$ AC phasor/Smith-chart RF verification, $\PT$-symmetric WPT dimers, inductorless gyrator-$C$ quadrature oscillators, and $(1+Q_s^2/4)\times$ conjugate rectennas.};
+
+  \draw[arr] (k0.south -| k1a.north) -- (k1a.north);
+  \draw[arr] (k0.south -| k1b.north) -- (k1b.north);
+  \draw[arr] (k1a.south -| k2a.north) -- (k2a.north);
+  \draw[arr] ([xshift=-1.4cm]k2b.north |- k1a.south) -- ([xshift=-1.4cm]k2b.north);
+  \draw[arr] ([xshift=1.4cm]k2b.north |- k1b.south) -- ([xshift=1.4cm]k2b.north);
+  \draw[arr] (k1b.south -| k2c.north) -- (k2c.north);
+  \draw[arr] (k2a.south) -- (k3.north -| k2a.south);
+  \draw[arr] (k2b.south) -- (k3.north -| k2b.south);
+  \draw[arr] (k2c.south) -- (k3.north -| k2c.south);
+  \draw[arr] (k3.south) -- (k4.north);
+\end{tikzpicture}
+\caption{Layered architecture of the \texttt{\RepoVersion} 100\%-zero-axiom \texttt{Init}-only Lean~4.15.0 formalization (\ModuleCount\ modules, \TotalTheorems\ theorems), its synchronized Python~3, HTML5 Canvas, and \texttt{ngspice-39} (\SpicePackCount-pack, \SpiceNetlistCount/\SpiceNetlistCount\ \texttt{PASS}) verification tracks, and direct real-world engineering usage across each abstraction layer.}
+\label{fig:architecture}
+\end{figure*}
+
+% ==============================================================================
+\section{Constructive Foundations and Graph Cohomology (Modules M01--M07)}
+\label{sec:foundations}
+% ==============================================================================
+
+All proofs are parameterized over a self-contained typeclass \texttt{OrderedField F} (\texttt{M01}) defined strictly using Lean~4's \texttt{Init} prelude. Rather than importing real-number constructions via Dedekind cuts or Cauchy sequences, we work over any linearly ordered field with decidable equality and basic positivity lemmas ($x\neq 0 \implies x^2 > 0$, midpoint quadratic difference $a^2-b^2=(a+b)(a-b)$). Finite summations \lid{finSum} (\texttt{M02}) are defined recursively on \texttt{Nat}, yielding constructive proofs of linearity, Kronecker delta sifting (\lid{finSum\_ite\_eq}), pointwise integrand congruence (\lid{finSum\_congr}), and the finite Fubini double-sum swap (\lid{finSum\_comm}).
+
+\subsection{Discrete Green--Gauss Duality and Emergent Tellegen Orthogonality}
+Let a finite directed circuit graph consist of $N$ nodes and $E$ oriented branches with incidence function $B_{ne}\in\{-1,0,+1\}$ (\texttt{M04}). Defining the discrete coboundary (branch voltage from node potentials $\phi$) as $(d^0\phi)_e = \sum_{n} B_{ne}\phi_n$ and the discrete divergence (net current leaving node $n$) as $(\operatorname{div} i)_n = \sum_{e} B_{ne} i_e$, finite Fubini interchange immediately yields discrete Green--Gauss duality:
+
+\begin{theorem}[Discrete Green--Gauss \& Emergent Tellegen, \texttt{M04--M05}]
+\label{thm:tellegen}
+For any node potential vector $\phi$ and branch current vector $i$ over \texttt{OrderedField F},
+\begin{equation}
+  \sum_{e=0}^{E-1} (d^0\phi)_e\, i_e \;=\; \sum_{n=0}^{N-1} \phi_n\, (\operatorname{div} i)_n.
+\end{equation}
+Consequently, whenever nodal charge continuity holds ($\operatorname{div} i = 0$), branch quasi-power vanishes identically: $\sum_e v_e i_e = 0$ (\lid{emergent\_faraday\_tellegen}).
+\end{theorem}
+
+Crucially, KCL and Tellegen's theorem are not postulated separately; they emerge algebraically from finite index-swap duality. Combining Theorem~\ref{thm:tellegen} with passive branch constitutive laws yields unconditional Lyapunov energy decay (\lid{emergent\_passive\_decay}) for arbitrary linear multi-branch networks (\texttt{M05}).
+
+\subsection{Resolution of the Two-Capacitor Paradox and Midpoint MNA}
+In \texttt{M03}, positive loop inductance $L_{\mathrm{loop}} = L_{\mathrm{mag}} + L_{\mathrm{kin}} > 0$ is derived from positive magnetic and carrier inertial parameters ($\mu_0, m_e, e > 0$). Module \texttt{M06} then establishes two complementary results: (i) imposing an ideal $L=0, R=0$ wire across two capacitors with $V_{1,0}\neq V_{2,0}$ yields a formal contradiction (\lid{naive\_kvl\_contradiction}); and (ii) restoring any $L_{\mathrm{loop}}>0$ and $R>0$ (or radiative port conductance) yields an exact algebraic energy identity (\lid{exact\_two\_cap\_quadratic\_gap}) showing that the missing electrostatic energy
+\begin{equation}
+  \Delta E_{\mathrm{elec}} \;=\; \frac{C_1 C_2}{2(C_1+C_2)}(V_{1,0}-V_{2,0})^2
+\end{equation}
+is conserved exactly as cumulative Joule heat plus stored magnetic/radiative energy.
+
+Module \texttt{M07} discretizes the resulting dynamics via the implicit midpoint rule, proving strict positivity of the step denominator (\lid{simulator\_step\_denom\_pos}) and exact discrete energy conservation across any $K$-step trajectory (\lid{simulator\_emergent\_discrete\_conservation}) for arbitrary step size $\Delta t > 0$.
+
+% ==============================================================================
+\section{Discrete Gradients, Bregman Gaps, and Nonlinear Devices (Modules M08--M20)}
+\label{sec:nonlinear}
+% ==============================================================================
+
+Standard trapezoidal integration fails to conserve energy for nonlinear storage elements whose stored energy $U(q)$ is non-quadratic. Following Gonzalez~\cite{Gonzalez1996}, we replace midpoint tangents with \textbf{division-free algebraic secants} so that proofs remain valid even when $\Delta q = 0$.
+
+\begin{definition}[Division-Free Discrete-Gradient Secant]
+Given a strictly convex storage potential $U(q)$ and consecutive states $q_0, q_1 \in F$, a secant voltage $\bar{v}_{\mathrm{sec}}(q_0,q_1)$ satisfies the exact discrete chain rule
+\begin{equation}
+  U(q_1) - U(q_0) \;=\; \bar{v}_{\mathrm{sec}}(q_0, q_1)\,(q_1 - q_0)
+\end{equation}
+without dividing by $q_1 - q_0$.
+\end{definition}
+
+For a cubic-quartic ferroelectric capacitor $U(q) = \tfrac{1}{2C_0}q^2 + \tfrac{\beta}{4}q^4$ (\texttt{M09}), the polynomial factorization
+\begin{equation}
+  \bar{v}_{\mathrm{sec}}(q_0,q_1) = \frac{q_0+q_1}{2C_0} + \frac{\beta}{4}(q_0+q_1)(q_0^2+q_1^2)
+\end{equation}
+holds identically over \texttt{OrderedField F} and yields a strictly positive nonlinear Bregman mixing gap $D_U(q_1\|q_0) > 0$ (\lid{bregmanCubic\_pos}). The same algebraic pattern extends across:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Semiconductors and Memristors (\texttt{M08, M19}):} Zero-bias passivity for Shockley drift-diffusion diodes ($v\cdot i(v)\ge 0$), three-terminal EKV sheet-drift MOSFET power balance (\lid{mosfet\_three\_terminal\_power\_identity}), and pinched-loop passive Chua--Strukov memristors~\cite{Chua1971}.
+  \item \textbf{Saturating Magnetics and Hysteresis (\texttt{M11--M18}):} Rational Hopkinson reluctance cores (\texttt{M11--M12}), multi-winding saturating transformers with emergent reciprocity and $\det\mathbf{L}>0$ (\texttt{M14}), dry-friction Barkhausen play-operator hysteresis proving positive loop area $\oint H\,dB > 0$ (\texttt{M15}), and three-channel Bertotti core loss~\cite{Bertotti1988} (\texttt{M18}).
+  \item \textbf{Unified Electrodynamic Conservation (\texttt{M20}):} Combines all nonlinear reactive, resistive, hysteretic, and semiconductor stamps into a single multi-node step identity (\lid{grand\_unified\_electrodynamic\_conservation}).
+\end{itemize}
+
+% ==============================================================================
+\section{Thermodynamic Passivity, 3D Yee Cohomology, and Model Refutations (Modules M21--M48)}
+\label{sec:multiphysics}
+% ==============================================================================
+
+\subsection{Third-Law Temperature Positivity and Kelvin--Onsager Necessity}
+In discrete electro-thermal networks, using the arithmetic mean $\bar{T} = \tfrac{1}{2}(T_0+T_1)$ allows a large heat extraction step to drive $T_1 \le 0\text{\,K}$ (\texttt{M28}). Replacing $\bar{T}$ with an algebraic proxy for the logarithmic mean $T_{\ln}(T_0,T_1)$ satisfying $T_{\ln} \cdot \Delta S_{\mathrm{th}} = C_{\mathrm{th}}(T_1 - T_0)$ enforces a strict Third-Law barrier ($T_0 > 0 \implies T_1 > 0$) and proves non-negativity of discrete Clausius entropy production $\Delta S_{\mathrm{Clausius}}\ge 0$ across arbitrary thermal graphs (\texttt{M21, M23, M28}).
+
+In thermoelectric coupling (\texttt{M29}), we formalize a constructive Clausius-demon argument~\cite{Clausius1854,Kelvin1854,Onsager1931}:
+
+\begin{theorem}[Constructive Necessity of Kelvin's Second Relation, \texttt{M29}]
+In a coupled Seebeck--Peltier branch with Seebeck coefficient $\alpha$, Peltier coefficient $\Pi$, electrical resistance $R>0$, and thermal conductance $K>0$, discrete Clausius entropy production $\Delta S_{\mathrm{univ}}\ge 0$ holds for all currents $i$ and temperature differences $\Delta T$ if and only if $\Pi = \alpha T$ (\lid{emergent\_kelvin\_second\_relation\_iff\_clausius}). Any discrepancy $\Pi \neq \alpha T$ admits an explicit finite-current witness with $\Delta S_{\mathrm{univ}} < 0$.
+\end{theorem}
+
+\subsection{3D Maxwell--Yee Cohomology, SQUIDs, and Algebraic MEMS Pull-In}
+Modules \texttt{M22} and \texttt{M30} lift graph cochain duality to 2D and 3D staggered Yee lattices~\cite{Yee1966}, proving the exact discrete cochain complex $\mathrm{div}_{3\mathrm{D}}\circ\mathrm{curl}_{3\mathrm{D}}\equiv 0$, magnetic monopole invariance, and six-wall discrete Poynting energy balance.
+
+Two classical results ordinarily proved via calculus are established purely algebraically over \texttt{OrderedField F}:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Weierstrass Rational Josephson/SQUID Secants (\texttt{M24}):} Parameterizing $\cos\varphi = \frac{1-t^2}{1+t^2}$ and $\sin\varphi = \frac{2t}{1+t^2}$ yields an exact division-free RCSJ energy identity and constructive proof of half-flux-quantum destructive interference in a 2-junction DC-SQUID (\lid{jj\_weierstrass\_secant\_factorization}).
+  \item \textbf{Calculus-Free MEMS $g_0/3$ Pull-In (\texttt{M25, M31}):} For a parallel-plate actuator with spring constant $k$, zero-bias gap $g_0$, and displacement $x\in[0,g_0)$, equilibrium requires $k x (g_0-x)^2 = \tfrac{1}{2}\varepsilon_0 A V^2$. Module \texttt{M25} proves the exact cubic factorization
+  \begin{equation}
+    \frac{4}{27}g_0^3 - x(g_0-x)^2 \;=\; \frac{1}{27}(3x-g_0)^2(4g_0-3x) \;\ge\; 0
+  \end{equation}
+  for all $x \le \tfrac{4}{3}g_0$ (\lid{mems\_\allowbreak{}pull\_\allowbreak{}in\_\allowbreak{}cubic\_\allowbreak{}factor\_\allowbreak{}identity}), establishing the exact pull-in ceiling $V_{\mathrm{PI}}^2 = \frac{8 k g_0^3}{27\varepsilon_0 A}$ attained uniquely at $x_{\mathrm{PI}}=g_0/3$ with zero derivatives or limits.
+\end{itemize}
+
+\subsection{Constructive Passivity Refutation of the Naive Memcapacitor Model}
+A widely cited phenomenological memcapacitor model posits $v(t) = S(\sigma(t))\,q(t)$ where $\dot{\sigma}=q$ and inverse capacitance $S(\sigma) = S_{\mathrm{base}} + k_S\sigma^2$ ($k_S>0$)~\cite{DiVentra2009}. Module \texttt{M42} constructs an explicit four-segment closed trajectory in the $(q,\sigma)$ plane and machine-checks its net input work:
+
+\begin{theorem}[Thermodynamic Passivity Refutation of Naive Memcapacitors, \texttt{M42}]
+\label{thm:memcap}
+For the constitutive law $v = (S_{\mathrm{base}} + k_S\sigma^2)\,q$ with $k_S > 0$, there exists a closed 4-step cycle returning $(q,\sigma)$ to its initial state whose exact net electrical work is strictly negative:
+\begin{equation}
+  W_{\mathrm{in}} \;=\; -3\,k_S \;<\; 0.
+\end{equation}
+Conversely, deriving both state laws from a joint Helmholtz potential $U_{\mathrm{memC}}(q,z)$ restores strict passivity ($\Delta U \le W_{\mathrm{in}}$) over all closed cycles.
+\end{theorem}
+
+\takeaway{Formal Verification as a Compact-Model Filter}{Theorem~\ref{thm:memcap} illustrates why machine-checked thermodynamic accounting matters in EDA compact-model development: a constitutive relation can display a visually plausible pinched $q$--$v$ hysteresis loop while still violating energy conservation under non-sinusoidal closed cycles.}
+
+Additional modules in Wave~2 (\texttt{M37--M48}) formalize complex-free quadrature Foster/Brune reactance positivity (\texttt{M37}), Manley--Rowe parametric power invariants~\cite{ManleyRowe1956} (\texttt{M38}), step-size-invariant discrete Johnson--Nyquist equipartition~\cite{Nyquist1928} (\texttt{M39}), Kron Schur-complement effective-resistance metricity~\cite{Kron1939} (\texttt{M40}), Heaviside--Pupin distortionless lines~\cite{Heaviside1887} (\texttt{M43}), $\sqrt{3}$-free Eisenstein--Clarke--Park polyphase invariance (\texttt{M44}), symplectic $\mathrm{SL}(2,F)$ Bragg bands (\texttt{M46}), and a 16-domain master step identity (\texttt{M48}).
+
+% ==============================================================================
+\section{Verification Methodology: 100\% Zero-Axiom Kernel Purity and Synchronized MNA Simulation}
+\label{sec:verification}
+% ==============================================================================
+
+\subsection{Achieving 100\% Zero-Axiom Purity in Lean 4's Intensional CIC}
+\label{subsec:zero_axiom}
+
+Even constructive Lean~4 developments devoid of \texttt{Classical.choice} and \texttt{sorryAx} routinely rely on Lean's two standard extensionality axioms: propositional extensionality (\texttt{propext}) and quotient soundness (\texttt{Quot.sound}, invoked implicitly by function extensionality \texttt{funext}). In the \texttt{\RepoVersion} master monolith (\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits.lean}: \ModuleCount\ modules \texttt{M01--M\ModuleCount}, \MonolithLines\ lines, \TotalTheorems\ machine-checked theorems), \textbf{100.0\% of all \PublicTheorems\ \texttt{\#print axioms} kernel audits} (\lid{mkPhysicalLoopParams} plus every public theorem across \texttt{M01--M\ModuleCount}) emit \emph{``does not depend on any axioms''}---literally \textbf{0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}, 0 custom \texttt{axiom}, 0 external \texttt{import}s (\texttt{Init}-only), and 0 \texttt{simp} or \texttt{funext} tactics}. The entire monolith compiles end-to-end under stock Lean~4.15.0 with \texttt{-DwarningAsError=true} and exit code \texttt{0} (0 warnings) via lossless multi-stage \texttt{.olean} compilation on memory-constrained containers or single-command \texttt{lean -j 2 -s 131072 -DwarningAsError=true} on $\ge 8\text{\,GB}$ hosts.
+
+Achieving 100\% zero-axiom purity inside Lean~4's intensional Calculus of Inductive Constructions required four systematic kernel-level proof transformations:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Eliminating Dependent \texttt{Nat.le} Pattern-Matching:} Standard equation-compiler pattern matching on inductive order witnesses (\texttt{Nat.le}) synthesizes auxiliary \texttt{noConfusion} terms that invoke \texttt{propext} and \texttt{Quot.sound}; replacing dependent pattern matches with explicit \texttt{@Nat.le.rec} recursor eliminators keeps bounded-index induction purely intensional.
+  \item \textbf{Pointwise Operator Congruence Instead of \texttt{funext}:} Because \texttt{funext} lowers to quotient extensionality (\texttt{Quot.sound}), functions representing nodal potentials, cochains, or lattice states are never equated extensionally. Instead, discrete operators carry explicit pointwise congruence lemmas (\lid{div\_congr}, \lid{curlStar\_congr}, \lid{finSum\_congr}), and multi-port transformations are proved via componentwise $\mathrm{Sp}(2N,F)$ symplectic and bipartite sublattice identities.
+  \item \textbf{Directional Projections Instead of Propositional Rewriting:} Rewriting under logical equivalence (\texttt{rw [P $\leftrightarrow$ Q]}) invokes \texttt{iff\_iff\_eq}, which depends on \texttt{propext}; all logical equivalences are routed constructively through directional \texttt{.mp} and \texttt{.mpr} projections.
+  \item \textbf{Definitional Unfolding Instead of \texttt{simp}:} Because Lean~4's \texttt{simp} congruence closure emits \texttt{propext} witnesses even on algebraic goals, proofs eliminate \texttt{simp} completely in favor of pure kernel definitional unfolding (\texttt{dsimp only}) composed with explicit \texttt{OrderedField F} equational rewrites.
+\end{enumerate}
+
+\subsection{Synchronized Three-Layer Executable Discrete-Gradient MNA Mirror}
+
+To prevent semantic drift between formal proofs and numerical code, every MNA stamp is verified across three synchronized executable layers (Table~\ref{tab:suite_metrics}, Fig.~\ref{fig:drift_chart}, and Table~\ref{tab:sim_benchmarks}):
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{33-Module Simulator Lean Track (\texttt{S01--S33}):} A dedicated 22{,}910-line Lean~4.15.0 companion (\lid{axiomatic\_\allowbreak{}circuits\_\allowbreak{}multiphysics\_\allowbreak{}simulator\_\allowbreak{}track.lean}, 531 theorems) formalizing the exact MNA branch stamps, Jacobian positivity, and discrete-gradient secant identities across 17 physical domains, including piezoelectric BVD resonators (\texttt{S27}), Nernst--Butler--Volmer batteries and Helmholtz EDLCs (\texttt{S28}), PV/LED optocouplers (\texttt{S30}), Lorentz--Hall gyrators/circulators (\texttt{S31}), and Seebeck--Peltier--Thomson coolers (\texttt{S32}).
+  \item \textbf{22-Axiom Python 3 Discrete-Gradient Newton--MNA Engine (\texttt{42/42 [PASS]}) + 11 Standalone Oracles:} In IEEE-754 double precision ($\epsilon_{\mathrm{mach}}\approx 2.22\times 10^{-16}$), naive evaluation of difference quotients $(U(q_1)-U(q_0))/(q_1-q_0)$ suffers $O(\epsilon_{\mathrm{mach}}/|\Delta q|)$ catastrophic cancellation as Newton iterates converge. In \lid{axiomatic\_\allowbreak{}circuit\_\allowbreak{}simulator.py} (11{,}114 lines, structured around 22 operational multiphysics axioms), every transcendental secant ($\mathrm{sinc}(\delta/2)$ for Josephson junctions, Langevin/$\tanh$ magnetic cores, logarithmic-mean temperature $T_{\ln}$, and \texttt{expm1} diode/Butler--Volmer ratios) switches smoothly to a 22-term Maclaurin/Horner expansion for $|\delta|<10^{-3}$, maintaining relative error $<2\times 10^{-16}$ down to $\Delta x=0$ and preserving quadratic Newton convergence (3--6 iterations to $\|\mathbf{r}\|_\infty < 10^{-13}$). Prior to integration, an SVD check on $[\mathbf{B}_C, \mathbf{B}_{C,\mathrm{nl}}, \mathbf{B}_V]$ statically flags unphysical zero-inductance capacitive loops, while an independent \texttt{EmergentConservationObserver} audits energy, entropy, and Tellegen balance post-hoc across 36 benchmarks and 6 analytical-vs-6th-order finite-difference Jacobian checks (42/42 passing, $\max|\Delta E|\le 6.85\times 10^{-17}\text{\,J}$). Eleven standalone oracle scripts in \lid{simulator/checks/} independently cross-check every domain against 60--110-digit \texttt{decimal.Decimal} arithmetic, 6th-order Richardson finite differences, exact arbitrary-precision \texttt{ComplexExt(Fraction)} / \texttt{GF5} algebra, and \texttt{SciPy DOP853} ODE integration: \lid{check\_electrothermal\_math.py}, \lid{check\_electrothermal\_yee2d\_jacobians.py}, \lid{check\_yee2d\_math.py}, \lid{check\_electromech\_math.py}, \lid{check\_josephson\_math.py}, \lid{check\_josephson\_mems\_jacobians.py}, \lid{check\_piezo\_math.py}, \lid{check\_electrochem\_math.py}, \lid{check\_piezo\_electrochem\_jacobians.py}, \lid{check\_m175\_complex\_field\_smith\_phasor.py}, and \lid{check\_m176\_nonordered\_self\_sustaining\_generation.py} (24/24 \texttt{pytest} checks passing).
+  \item \textbf{Interactive HTML5 Canvas Lab (\texttt{32/32 [PASS]}):} The zero-dependency single-file browser application \lid{web/\allowbreak{}axiomatic\_\allowbreak{}circuit\_\allowbreak{}lab.html} (11{,}143 lines) runs the identical discrete-gradient Newton--MNA engine across 32 interactive presets with live oscilloscope traces and conservation telemetry (worst $|\Delta E|=3.990\times 10^{-17}\text{\,J}$, worst $|\text{Tellegen}|=1.752\times 10^{-18}\text{\,W}\cdot\text{s}$).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=\linewidth,
+  height=4.9cm,
+  xlabel={Closed-System Benchmark Domain},
+  ylabel={Max Energy Drift $|\Delta E|$ (J)},
+  symbolic x coords={TwoCap,Bregman,Hyst,Thermal,Yee2D,SQUID,MEMS,Battery,Hall},
+  xtick=data,
+  x tick label style={rotate=32,anchor=east,font=\scriptsize},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  log origin=infty,
+  ymin=1e-35, ymax=1e-4,
+  ymajorgrids=true,
+  grid style={dashed,gray!35},
+  bar width=7pt,
+  ybar
+]
+\addplot[fill=accent!75, draw=primary] coordinates {
+  (TwoCap,1.11e-32)
+  (Bregman,1.74e-18)
+  (Hyst,3.21e-18)
+  (Thermal,2.88e-17)
+  (Yee2D,1.04e-17)
+  (SQUID,1.23e-34)
+  (MEMS,6.15e-22)
+  (Battery,6.85e-17)
+  (Hall,3.99e-17)
+};
+\draw[warnred, thick, dashed] (axis cs:TwoCap,1e-16) -- (axis cs:Hall,1e-16)
+  node[pos=0.5, above, font=\scriptsize, text=warnred]{IEEE-754 double-precision floor ($\sim 10^{-16}\text{\,J}$)};
+\node[draw=tealacc!75, fill=tealacc!8, rounded corners=2pt, font=\tiny, align=center, anchor=north] at (rel axis cs:0.50,0.97)
+  {\textbf{Engineering Usage:} Prevents artificial damping/blow-up\\in multi-cycle SMPS, BMS, and cQED transient runs.};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Audited worst-case closed-system energy drift $\max|\Delta E|$ across nine representative multiphysics domains in \lid{axiomatic\_circuit\_simulator.py} (all 42/42 checks pass near or below IEEE-754 rounding precision). \textbf{Real-World Engineering Usage:} Eliminates numerical energy drift during long-horizon power-converter, battery-pack, and superconducting-resonator transient verification.}
+\label{fig:drift_chart}
+\end{figure}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Representative Cross-Domain Numerical Verification Benchmarks (Python 3 MNA Engine \texttt{42/42 [PASS]} and HTML5 Lab \texttt{32/32 [PASS]}) with Concrete Real-World Engineering Usage.}
+\label{tab:sim_benchmarks}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.7cm} r r >{\raggedright\arraybackslash}p{3.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Domain \& Modules} & \textbf{Benchmark / Preset} & \textbf{Max $|\Delta E|$ (J)} & \textbf{Max $|\text{Tell.}|$ (W$\cdot$s)} & \textbf{Verified Emergent Invariant} & \textbf{Real-World Engineering Usage} \\
+\midrule
+Root Loop \& Two-Cap (\texttt{M03--M07}) & Copper \& $R=0$ Two-Cap (\texttt{P1--P3}) & $1.11\times 10^{-32}$ & $0.00\times 10^{0}$ & SVD $(C,V)$-loop guard; exact $Q_{\mathrm{Joule}}(\infty)=\tfrac{1}{4}CV_0^2$. & Pre-simulation netlist linting and switched-cap charge-pump loss budgeting. \\
+Nonlinear Bregman (\texttt{M08--M13}) & Ferroelectric Cap \& Langevin Core (\texttt{P4--P9}) & $1.74\times 10^{-18}$ & $2.15\times 10^{-19}$ & Division-free secants; $D_U>0$; Jacobian vs.\ 6th-FD $<10^{-11}$. & Class-II MLCC bias-derating and saturating power-inductor transient modeling. \\
+Tx \& Hysteresis (\texttt{M14--M18}) & 2:1 Saturating Tx \& $B$--$H$ Loop (\texttt{P10--P14}) & $3.21\times 10^{-18}$ & $4.08\times 10^{-19}$ & Play-operator $\oint H\,dB>0$; Bertotti core loss; $50\,\Omega$ coax wave. & SMPS flyback/forward transformer core-loss and inrush-saturation sizing. \\
+MOSFET \& Memristor (\texttt{M19--M20}) & EKV MOSFET \& Strukov Memristor (\texttt{P15--P16}) & $8.92\times 10^{-18}$ & $6.40\times 10^{-19}$ & EKV 3-terminal passivity; pinched $(0,0)$ memristor hysteresis. & Sub-threshold analog IC biasing and passive RRAM crossbar verification. \\
+Electro-Thermal (\texttt{M21, M28--M29}) & NTC/PTC, Curie Core \& Peltier (\texttt{P17--P18, P32}) & $2.88\times 10^{-17}$ & $1.12\times 10^{-18}$ & Log-mean $T_{\ln}>0$ barrier; $300\text{\,K}\to 260\text{\,K}$ TEC $\Delta S_{\mathrm{Clausius}}>0$. & Power-MOSFET thermal runaway SOA checks and thermoelectric cooler COP sizing. \\
+2D/3D Maxwell--Yee (\texttt{M22, M30, M35}) & 2D Cavity \& Silver--M\"uller (\texttt{P19--P20}) & $1.04\times 10^{-17}$ & $5.55\times 10^{-19}$ & $\mathrm{div}\circ\mathrm{curl}=0$; radiative two-cap damping at $R_{\mathrm{wire}}=0$. & PCB EMI cavity-resonance co-simulation and radiating-loop damping audits. \\
+Quantum SQUID (\texttt{M24, M47}) & Phase-Slip RCSJ \& 2-JJ SQUID (\texttt{P21--P22}) & $1.23\times 10^{-34}$ & $0.00\times 10^{0}$ & 22-term Maclaurin $\mathrm{sinc}$ secant; half-$\Phi_0$ cancellation. & Cryogenic magnetometer bias-margin verification and SFQ digital logic modeling. \\
+MEMS \& Piezo BVD (\texttt{M25, M31}) & Voice-Coil, Pull-In \& Quartz (\texttt{P23--P26}) & $6.15\times 10^{-22}$ & $1.08\times 10^{-22}$ & Pull-in snap-down at $V>V_{\mathrm{PI}}$ ($x_{\mathrm{PI}}=g_0/3$). & RF-MEMS switch actuation-voltage safety margins and quartz oscillator design. \\
+Batteries \& PV (\texttt{M32, M41}) & Nernst--BV + EDLC \& Optocoupler (\texttt{P27--P29}) & $6.85\times 10^{-17}$ & $1.75\times 10^{-18}$ & Butler--Volmer \texttt{expm1} secants; global Bregman MPPT. & Hybrid EV Li-ion/supercapacitor peak-shaving and solar MPPT converter sizing. \\
+Chiral Hall (\texttt{M33, S31}) & Hall Tank \& 3-Port Circulator (\texttt{P30--P31}) & $3.99\times 10^{-17}$ & $9.12\times 10^{-19}$ & $1\to 2$ chiral routing with $v_3=0.000\text{\,V}$ port isolation. & Non-reciprocal RF front-end duplexer isolation and Hall-sensor bridge design. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ==============================================================================
+\section{Independent \texttt{ngspice-39} Cross-Validation and Energy-Drift Benchmarks}
+\label{sec:spice}
+% ==============================================================================
+
+To eliminate self-verification bias between our Lean~4 proofs and our custom Python discrete-gradient MNA engine, we constructed an independent, reproducible industrial SPICE benchmark suite (\lid{spice/\allowbreak{}run\_\allowbreak{}all\_\allowbreak{}spice\_\allowbreak{}benchmarks.py} and \lid{spice/\allowbreak{}spice\_\allowbreak{}benchmarks\_\allowbreak{}\RepoVersion\_\allowbreak{}\SpiceNetlistCount netlists.zip}) executed directly in stock \textbf{\texttt{ngspice-39}}~\cite{Ngspice2023}. In the \texttt{\RepoVersion} release, the suite comprises \textbf{\SpiceNetlistCount\ runnable \texttt{.cir} netlists} organized into \textbf{\SpicePackCount\ parallel verification packs} (spanning ideal baseline, nominal COTS, and ESR/DCR/tolerance-stressed hardware corners) achieving \textbf{100.0\% coverage of all \ModuleCount/\ModuleCount\ \texttt{M}-modules (\texttt{M01--M\ModuleCount}) plus \texttt{S27}}, exercising DC operating-point/sweep, AC small-signal, thermal \texttt{.noise} PSD integration, and transient (\texttt{method=trap} and \texttt{method=gear}) analyses. All \textbf{\SpiceNetlistCount/\SpiceNetlistCount\ benchmarks pass (100.0\%)}.
+
+Crucially, under automated element-card peer scrutiny, every netlist is classified into three strict constitutive categories:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{\texttt{PHYSICAL\_COTS} (\SpicePhysCotsCount/\SpiceNetlistCount\ netlists):} Pure passive and discrete COTS resistor, capacitor, inductor, coupled-\texttt{K} magnetic, diode, and MOSFET/analog-switch topologies with zero \texttt{B}-sources and zero idealized controlled sources (\$0.85--\$80 BOM; directly measurable with a DMM, oscilloscope, function generator, or NanoVNA).
+  \item \textbf{\texttt{HYBRID\_ANALOG} (\SpiceHybridCount/\SpiceNetlistCount\ netlists):} Precision op-amp, active-guard, N-path CMOS/RF, and controlled-source analog frontends (\$5--\$250 BOM). All 64 Wave~11 netlists (\texttt{Packs 27--42}), 30 of 32 Wave~12 netlists (\texttt{Packs 43--50}), all 48 Wave~13 netlists (\texttt{Packs 51--62}), and all 20 Wave~14--15 netlists (\texttt{Packs 63--66}: \texttt{M173} 6/6, \texttt{M174} 4/4, \texttt{M175} 4/4, and \texttt{M176} 6/6) belong to \texttt{PHYSICAL\_COTS} or \texttt{HYBRID\_ANALOG} (zero behavioral \texttt{B}-sources; only \texttt{B159\_02} and \texttt{B159\_04} use \texttt{B}-sources to test SPICE's own \texttt{method=trap} quartic $v=q^3$ anomaly against Itoh--Abe discrete gradients).
+  \item \textbf{\texttt{BEHAVIORAL\_EMULATION} (\SpiceBehavCount/\SpiceNetlistCount\ netlists):} Cryogenic Josephson/SQUID/cQED models or explicit nonlinear multiphysics \texttt{B}-source emulations (e.g., the naive memcapacitor \texttt{M42} counterexample, 3D thermal/electrochemical baths, or odd-force loops in earlier multiphysics waves) that cross-check the algebraic ODEs in SPICE without claiming room-temperature passive COTS realization.
+\end{itemize}
+
+\subsection{Direct Energy-Drift Comparison: SPICE vs.\ Discrete-Gradient MNA}
+
+Two dedicated benchmarks (\texttt{B06} on a lossless linear LC tank over 2{,}000 coarse-step cycles, $E_0=50\,\mu\text{J}$, and \texttt{B09b} on a lossless nonlinear cubic capacitor LC oscillator over $\sim 525$ cycles, $E_0=20\,\mu\text{J}$) directly compare \texttt{ngspice-39}'s standard integrators against our Lean-verified discrete-gradient MNA solver (Fig.~\ref{fig:spice_drift}). On the 2{,}000-cycle linear tank, \texttt{ngspice-39} \texttt{method=gear} dissipates \textbf{100.00\%} of stored energy ($|\Delta E|=5.00\times 10^{-5}\text{\,J}$, $7.3\times 10^{11}\times$ larger than discrete-gradient MNA's $\le 6.85\times 10^{-17}\text{\,J}$), while \texttt{method=trap} drifts by $|\Delta E|=2.15\times 10^{-8}\text{\,J}$ ($3.1\times 10^{8}\times$ larger). On the nonlinear cubic LC oscillator, \texttt{method=gear} loses \textbf{97.47\%} of stored energy ($1.95\times 10^{-5}\text{\,J}$, $1.1\times 10^{13}\times$ DG-MNA's $1.74\times 10^{-18}\text{\,J}$) and \texttt{method=trap} drifts by \textbf{7.00\%} ($1.40\times 10^{-6}\text{\,J}$), empirically validating the motivation for discrete-gradient integration (\texttt{M07}, \texttt{M09}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    ymode=log,
+    log origin=infty,
+    ymin=1e-19, ymax=2e-1,
+    bar width=9pt,
+    width=\linewidth,
+    height=4.8cm,
+    ylabel={\scriptsize Energy Drift $|\Delta E|$ (J)},
+    ylabel style={yshift=-2pt},
+    symbolic x coords={Linear LC (M07), Nonlinear LC (M09)},
+    xtick=data,
+    xticklabel style={font=\scriptsize},
+    yticklabel style={font=\scriptsize},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=3, font=\scriptsize, /tikz/every even column/.append style={column sep=4pt}},
+    enlarge x limits=0.38,
+]
+\addplot[fill=red!75!black, draw=none] coordinates {(Linear LC (M07), 5.00e-5) (Nonlinear LC (M09), 1.95e-5)};
+\addplot[fill=orange!85!black, draw=none] coordinates {(Linear LC (M07), 2.15e-8) (Nonlinear LC (M09), 1.40e-6)};
+\addplot[fill=primary, draw=none] coordinates {(Linear LC (M07), 6.85e-17) (Nonlinear LC (M09), 1.74e-18)};
+\legend{\texttt{ngspice} Gear, \texttt{ngspice} Trap, DG-MNA (Ours)}
+\node[draw=tealacc!75, fill=tealacc!8, rounded corners=2pt, font=\tiny, align=center, anchor=north] at (rel axis cs:0.50,0.97)
+  {\textbf{Usage:} High-$Q$ RF tanks \&\\nonlinear WPT/ferroelectric sims};
+\end{axis}
+\end{tikzpicture}
+\caption{Simulated lossless energy drift $|\Delta E|$ in \texttt{ngspice-39} (\texttt{method=gear} and \texttt{method=trap}) versus our Lean-verified discrete-gradient MNA solver on linear (2{,}000 cycles, \texttt{M07}) and nonlinear cubic ($\sim 525$ cycles, \texttt{M09}) LC oscillators. \textbf{Real-World Engineering Usage:} Prevents numerical $Q$-factor corruption in high-$Q$ RF oscillators, wireless power transfer, and nonlinear ferroelectric/saturating-core converters.}
+\label{fig:spice_drift}
+\end{figure}
+
+\subsection{Independent SPICE Reproduction of Refutations and Waves 8--12 Laws}
+
+Crucially, \texttt{ngspice-39} independently reproduces our thermodynamic refutations, topological invariants, and Waves~8--12 predictions (Table~\ref{tab:spice_benchmarks}):
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Naive Memcapacitor Refutation (\texttt{M42}, Tier-3 \texttt{B}-Source Emulation):} Implementing $v(t)=(1+\sigma(t)^2)\,q(t)$ as a behavioral \texttt{B}-source in \texttt{ngspice-39} and driving the exact 4-step closed $(q,\sigma)$ cycle returning to $(0,0)$ yields net input work $W_{\mathrm{in}}=\int v\,i\,dt=-2.9968\text{\,J}$ (relative error $1.06\times 10^{-3}$ vs.\ the Lean theorem $-3k_S=-3.0000\text{\,J}$). Driving the Helmholtz-integrable potential $U(q,z)$ through the identical cycle yields $W_{\mathrm{in}}=+18.9356\text{\,J}=U+D$ (balance error $3.65\times 10^{-5}$), confirming strict passivity.
+  \item \textbf{Hardware, Thermal Noise, and Topological Laws (\texttt{M39--M132}):} SPICE \texttt{.noise} integration verifies Johnson--Nyquist equipartition $v_{\mathrm{rms}}^2=k_BT/C$ within $0.0028\%$ independent of $R$ (\texttt{M39}); Tier-1/2 COTS netlists verify 49.9997\% Joule savings in 2-step precharging (\texttt{M49}), 54.84\,dB 3-winding ripple steering (\texttt{M54}), 99.98\% GaN ZVS loss reduction (\texttt{M60}), 33.4\,dB magnet-free N-path CMOS circulation (\texttt{M62}), Foster's sum rule $\sum R_{\mathrm{eff}}/R_e=4.000000000000$ (\texttt{M98}), Sierpinski $5/3$ renormalization to $2.0\times 10^{-13}$ (\texttt{M103}), Electrical Braess's paradox ($+0.1729\text{\,V}$ rise on adding a $0\,\Omega$ shortcut, \texttt{M97}), Aharonov--Bohm $\pi$-flux caging ($3.59\times 10^{-16}\text{\,V}$, \texttt{M106}), quantum-symplectic cQED/circulator models (\texttt{M109--M120}), and inverse-coupled VRM, Slobodan \'Cuk dual zero-ripple, and G\"om\"ory magnetic cloak circuits (\texttt{M121--M132}).
+  \item \textbf{Wave~10 BIC/Zeno, Work Dichotomy, Aperture Inversion, and Charge-Sharing Braid/Hankel Diagnostics (\texttt{M133--M136}):} In \texttt{ngspice-39}, a Tier-1 9:1 asymmetric \texttt{1N4148}-diode-cloaked Friedrich--Wintgen BIC traps $90.0000\%$ ($450.0\text{\,nJ}$) of initial energy with $|V_{\mathrm{port}}|=4.29\times 10^{-13}\text{\,V}$ (\texttt{B133\_02}), sweeping a bridging resistor across 20\%-detuned tanks raises dark-mode survival from $0.00\%$ at $5\,\Omega$ to $97.50\%$ at $10\text{\,k}\Omega$ (\texttt{B133\_03}), and a 2-stage \texttt{TL072} circuit advances a unity-gain Gaussian pulse peak by $186.5\,\mu\text{s}$ with $|v_{\mathrm{out}}(0)|=5.31\times 10^{-15}\text{\,V}$ (\texttt{B133\_06}). Pack~22 verifies $W_{\mathrm{sym}}=0.0000\text{\,mJ}$ vs.\ $W_{\mathrm{odd}}=+6.0000\text{\,mJ}$ in behavioral 2-DOF force loops and $249.97\%$ endothermic enthalpy discharge (\texttt{B134\_01, B134\_04}), while Pack~23 confirms DC polarity reversal across uniform aperture $\lambda_*=2.00$ with an internal $\pm 81.3008\,\mu\text{A}$ counter-flowing vortex at terminal stall (\texttt{B135\_01, B135\_02}). Finally, Pack~26 (\texttt{B136\_01--B136\_06}, all 6/6 Tier-1 COTS switched-capacitor MOSFET bridge netlists, \$3.50--\$7.50 BOM) verifies $R_{\mathrm{on}}$-invariant Lagrange heat across a 100:1 $R_{\mathrm{on}}$ sweep ($10\,\text{m}\Omega$ vs.\ $1.0\,\Omega$, err $2.43\times 10^{-5}$), exact 1-step spectral collapse $\kappa=0.50000$ (\texttt{B136\_02}), all-horizon greedy heat dominance with zero crossover (\texttt{B136\_03}), Artin braid 2-step $\kappa=0.25$ voltage scaling (err $5.92\times 10^{-15}$, \texttt{B136\_04}), $6:2:1$ iso-heat cone symmetry ($|\Delta E|=0.0000\,\mu\text{J}$ despite $312.5\text{\,mV}$ braid anomaly, \texttt{B136\_05}), and single-pin 4-sample blind $(C_1, C_3, V_3)$ and Hankel $V_\infty=3.283333\text{\,V}$ reconstruction (err $3.05\times 10^{-6}$, \texttt{B136\_06}).
+  \item \textbf{Wave~11 Emergent Breakthroughs and Hardware Paradoxes (\texttt{M137--M152}, Packs~27--42):} Across 64 four-netlist verification packs (zero \texttt{B}-sources), \texttt{ngspice-39} confirms $R_{\mathrm{sw}}$-invariant $240.000\text{\,mJ}$ dual-choke crowbar flux sharing across a 100:1 switch-resistance sweep (\texttt{B137\_01}, err $1.04\times 10^{-15}$); $100\%$ H-bridge same-polarity energy annihilation vs.\ $0.000\text{\,mJ}$ opposite-polarity survival and Harary signed-charge conservation $Q_{\mathrm{signed}}=8.800\text{\,mC}$ (\texttt{B138\_01--02}); blind 4-tap cross-ratio recovery of a $138.500\,\Omega$ Pt100 RTD to $8.58\times 10^{-7}$ across $50\,\Omega$ asymmetric cable leads, $10\text{\,k}\Omega$ shunt leakage, $25\%$ supply droop, and $150\text{\,mV}$ ADC offset (\texttt{B139\_02}); $7.909\times V_{\mathrm{dc}}$ common-ground passive RC overshoot (\texttt{B140\_02}); $-86.0\text{\,dB}$ Bridged-T absorptive notch depth with $|S_{11}|\le 2.5\times 10^{-5}$ across all frequencies (\texttt{B141\_02}); load-independent $0.400000\text{\,A}$ Boucherot LCL gyration across a 20:1 load sweep and $4.00\,\mu\text{A}$ dead-short source current (\texttt{B143\_01--02}); $+3.01\text{\,dB}$ Gingell positive-sequence voltage gain alongside $-321\text{\,dB}$ negative-sequence image cancellation (\texttt{B144\_01}); exact 1-cycle 4-cell wrap-around ring deadbeat equalization to $3.000000\text{\,V}$ vs.\ $150\text{\,mV}$ open-chain dipole stall (\texttt{B145\_01--02}); $89.34\text{\,dB}$ lumped-$\Pi$ Wilkinson port isolation vs.\ $6.02\text{\,dB}$ without $R_{\mathrm{iso}}$ (\texttt{B146\_02}); code-invariant $10.000\text{\,k}\Omega$ 8-bit $R$--$2R$ Th\'evenin impedance and $+114.8\text{\,mV}$ unmatched CMOS switch nonlinearity cured by binary switch scaling (\texttt{B148\_01--02}); and $-1.000\text{\,A}$ backward current reversal ($+4.000\text{\,A} = 133.3\%$ inner-branch hogging) plus $3.75\times$ AC eddy-loss inflation cut by $73.3\%$ to $P_{\mathrm{DC}}=22.500\text{\,W}$ via $180^\circ$ midpoint trace transposition (\texttt{B151\_01--03}).
+  \item \textbf{Wave~12 Constructive Conservation-Breaking Dichotomies (\texttt{M153--M160}, Packs~43--50):} Across 32 four-netlist verification benchmarks (32/32 \texttt{PASS}), \texttt{ngspice-39} verifies $27.0000\times$ 3-stage APD avalanche current creation ($+52.000\text{\,mA}$) and $+15.9979\text{\,W}$ switched-capacitor dual-graph Tellegen breaking while same-phase KCL holds (\texttt{B153\_02--03}); resistor-free $50\,\Omega$ open-aperture cavity radiative decay ($8.000\,\mu\text{J}\to 0$) vs.\ $16.01\times$ coherent Silver--M\"uller wave-port super-accumulation (\texttt{B154\_03--04}); $15.93\times$ 4-stroke $2f_0$ parametric $LC$ pumping, $5.0000\times$ constant-flux magnetic compression, and $-60.000\text{\,mW}$ non-Hermitian Manley--Rowe breaking (\texttt{B155\_02--04}); $\det(\mathrm{ABCD})=-1.000000$ lossless Tellegen gyration, $|S_{21}|^2=4>1$ unilateral scattering gain, and $+12.0000$ self-propelling anti-reciprocal dimer momentum from rest (\texttt{B156\_01--04}); $+20\%$ passive $1{:}2$ scalar charge multiplication ($5\to 6\text{\,mC}$ while $E:12.5\to 10.0\text{\,mJ}$) and ground-free $\mathcal{H}_{\mathrm{loop}}=8$ frustrated-triangle vacuum extinction ($19.0\text{\,mJ}\to 0.386\text{\,nJ}$, \texttt{B157\_01, B157\_04}); Righi--Leduc $(9,6,4)\text{\,V}$ transverse Hall splitting at $P_{\mathrm{skew}}=0\text{\,pW}$ and $0$-inductor grounded-$RC$ negative rebound ($v_2:-3.6475\to +0.7582\text{\,V}$, \texttt{B158\_01, B158\_04}); SPICE \texttt{method=trap} $-3.0018\text{\,J}$ closed-cycle perpetual-motion extraction on $0\to 1\to 2\to 0$ vs.\ $-2.22\times 10^{-15}\text{\,J}$ Itoh--Abe discrete-gradient cure (\texttt{B159\_02}); and $N=4$ ($\mathcal{H}_4=16$) ring extinction plus $0.028\%$ Extended-Universe energy closure (\texttt{B160\_01, B160\_03}).
+\end{itemize}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Representative \texttt{ngspice-39} Cross-Validation Benchmarks (32 Highlights from the \SpiceNetlistCount/\SpiceNetlistCount\ Passing Suite Covering 100\% of All \ModuleCount/\ModuleCount\ \texttt{M}-Modules plus \texttt{S27} across \SpicePackCount\ Parallel Packs), Explicitly Labeling Scrutiny Class / Tier and Real-World Engineering Usage.}
+\label{tab:spice_benchmarks}
+\scriptsize
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabularx}{\textwidth}{l l l >{\raggedright\arraybackslash}p{2.95cm} >{\raggedright\arraybackslash}p{3.15cm} r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{ID} & \textbf{Mod.} & \textbf{Tier / Mode} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Simulated} & \textbf{Err / Drift} & \textbf{Real-World Engineering Usage} \\
+\midrule
+\texttt{B01} & \texttt{M01--04} & T1 \texttt{.tran} & KCL $=0$, $\sum v_e i_e = 0$ & $\max|\text{KCL}|=9.60\times 10^{-10}\text{\,A}$ & $5.03\times 10^{-9}$ & Netlist power-audit baseline for lumped PCB circuits. \\
+\texttt{B03/04} & \texttt{M06} & T1 \texttt{.tran} & $R{=}L{=}0$ sing.; RLC $Q{=}25\,\mu\text{J}$ & Sing.\ exit $1$; $Q{=}25.0001\,\mu\text{J}$ & $5.65\times 10^{-6}$ & DC-link precharge surge \& ESR energy-loss budgeting. \\
+\texttt{B06} & \texttt{M07} & T1 \texttt{trap/gear} & Lossless LC $E_0=50\,\mu\text{J}$ & Gear: $100\%$ loss; Trap: $2.15\text{e-}8\text{\,J}$ & $7.3\times 10^{11}\times$ & Solver selection for high-$Q$ RF and resonant SMPS tanks. \\
+\texttt{B09b} & \texttt{M09} & T3 \texttt{B}-emul. & Nonlinear LC $E_0=20\,\mu\text{J}$ & Gear: $97.5\%$ loss; Trap: $7.0\%$ drift & $1.1\times 10^{13}\times$ & Nonlinear MLCC/ferroelectric oscillator drift benchmarking. \\
+\texttt{P04-03} & \texttt{M25} & T3 \texttt{B}-emul. & MEMS pull-in $V_{\mathrm{PI}}=0.9506\text{\,V}$ & Snap-down $1.005\,V_{\mathrm{PI}}$; $0.9517\text{\,V}$ & $1.25\times 10^{-3}$ & Electrostatic RF-MEMS switch voltage-derating margin. \\
+\texttt{P04-05} & \texttt{M29} & T3 \texttt{B}-emul. & Kelvin $\dot{S}\ge 1.11\times 10^{-8}\text{\,W/K}$ & Kelvin $+1.11\text{e-}8$; viol.\ $-4.06\text{e-}7$ & $3.78\times 10^{-6}$ & Thermoelectric compact-model passivity regression check. \\
+\texttt{M39} & \texttt{M39} & T1 \texttt{.noise} & $v_{\mathrm{rms}}^2=k_BT/C=4.142\text{e-}12\text{\,V}^2$ & $4.1418\times 10^{-12}\text{\,V}^2$ ($10\times R$ inv.) & $2.84\times 10^{-5}$ & Switched-cap ADC $k_BT/C$ sample-and-hold noise floor. \\
+\texttt{M42-A/B} & \texttt{M42} & T3 \texttt{B}-emul. & Naive $W_{\mathrm{in}}=-3.0\text{\,J}$; Helm.\ $\ge 0$ & Naive $-2.9968\text{\,J}$; Helm.\ $+18.94\text{\,J}$ & $1.06\times 10^{-3}$ & Screening non-passive Verilog-A/SPICE memory models. \\
+\texttt{M49/60} & \texttt{M49, 60} & T1 \texttt{.tran} & Precharge $50\%$ cut; ZVS $\approx 0$ & $49.9997\%$ cut; ZVS $99.982\%$ cut & $5.60\times 10^{-6}$ & Multi-step bus prechargers \& GaN half-bridge dead-time. \\
+\texttt{M53/54} & \texttt{M53, 54} & T1 \texttt{.dc/.tran} & Woodbury $\Delta G=5\text{\,mS}$; $>20\text{\,dB}$ & $\widehat{\Delta G}=5.0000\text{\,mS}$; $54.84\text{\,dB}$ & $3.31\times 10^{-7}$ & Buried-trace fault isolation \& EMI zero-ripple chokes. \\
+\texttt{M62/68} & \texttt{M62, 68} & T2 \texttt{.tran/.ac} & N-path $>15\text{\,dB}$; CRLH $0^\circ$ & $33.40\text{\,dB}$ iso.; $\angle S_{21}=2.4\text{e-}5^\circ$ & $2.4\times 10^{-5\,\circ}$ & Magnet-free CMOS full-duplexers \& compact phase shifters. \\
+\texttt{M74/78} & \texttt{M74, 78} & T1 \texttt{.ac/.dc} & SSH $711.76\text{\,kHz}$; $Q_4$ $\tfrac{2}{3}R$ & $711.80\text{\,kHz}$ ($\pm 15\%$); $666.67\,\Omega$ & $5.00\times 10^{-8}$ & Disorder-tolerant LC edge filters \& redundant sensor grids. \\
+\texttt{M97} & \texttt{M97} & T1 \texttt{.dc} & Braess $\Delta V=+0.1729\text{\,V}>0$ & $1.1967\text{\,V}\to 1.3696\text{\,V}$ & $3.04\times 10^{-7}$ & Preventing counterintuitive IR-drop jumps in power meshes. \\
+\texttt{M98/103} & \texttt{M98, 103} & T1 \texttt{.dc} & Foster sum $=4$; Sierp.\ $5/3$ & $4.000000000000$; $1.666666666667$ & $2.00\times 10^{-13}$ & Multi-port resistive network extraction \& fractal attenuators. \\
+\texttt{M91/92} & \texttt{M91, 92} & T1 \texttt{.tran/.ac} & SSHI $>3\times$ gain; $\eta>50\%$ & SSHI $6.55\times$ ($15.9\text{\,mW}$); $\eta=90.0\%$ & $0.00\times 10^{0}$ & Piezo vibration energy harvesters \& wireless power links. \\
+\texttt{S27} & \texttt{S27} & T1 \texttt{.ac} & BVD $f_s=10.065842\text{\,MHz}$ & $f_s=10.065842$, $f_p=10.075904\text{\,MHz}$ & $4.18\times 10^{-8}$ & Quartz crystal reference oscillator pullability \& ESR sizing. \\
+\texttt{B133\_02/03} & \texttt{M133} & T1 \texttt{.tran} & 9:1 BIC $90\%$ trap; Zeno rev. & $450.0\text{\,nJ}$ ($90.0\%$); $5\,\Omega{\to}0\%$, $10\text{\,k}\Omega{\to}97.5\%$ & $2.82\times 10^{-8}$ & Diode-protected high-$Q$ dark-mode RF storage \& isolation. \\
+\texttt{B133\_06} & \texttt{M133} & T1 \texttt{.ac/.tran} & $H_2(0)=1$, $\tau_g=-200\,\mu\text{s}$ & Peak $-186.5\,\mu\text{s}$; $|v(0)|=5.3\text{e-}15\text{\,V}$ & $4.10\times 10^{-6}$ & Band-limited phase-lead compensation in low-freq.\ servos. \\
+\texttt{B134\_01/04} & \texttt{M134} & T3 \texttt{B}-emul. & $W_{\mathrm{sym}}=0$, $W_{\mathrm{odd}}=6\text{\,mJ}$ & $0.0000$ vs.\ $+6.0000\text{\,mJ}$; $250\%\,\Delta U$ & $3.68\times 10^{-7}$ & Auditing actuator cycles \& endothermic thermal-battery budgets. \\
+\texttt{B135\_01/02} & \texttt{M135} & T2 \texttt{.dc} & $J_{\mathrm{dc}}(\lambda_*)=0$ ($\lambda_*=2$) & $J(1){=}-15.7$, $J(2){=}8.9\text{e-}12$, $J(5){=}{+}40.0\,\mu\text{A}$ & $1.00\times 10^{-10}$ & Optical-aperture polarity switching in 3-state sensors/ratchets. \\
+\texttt{B136\_01/03} & \texttt{M136} & T1 \texttt{.tran} & $R_{\mathrm{on}}$-inv.\ heat; greedy dom. & $H_{12}=0.3267\text{\,mJ}$; $\Delta E_{1..4}>0$ & $1.74\times 10^{-4}$ & Minimum-loss EV/ESS switched-cap active cell balancing. \\
+\texttt{B136\_05/06} & \texttt{M136} & COTS \texttt{.tran} & $6{:}2{:}1$ iso-heat; $V_\infty=3.28333\text{\,V}$ & $|\Delta E|=0.00\,\mu\text{J}$; $\widehat{V}_\infty=3.283333\text{\,V}$ & $3.05\times 10^{-6}$ & Single-ADC-pin EV BMS blind cell-health \& OCV estimation. \\
+\texttt{B137\_01/02} & \texttt{M137} & COTS \texttt{.tran} & $I_{\mathrm{sh}}=10\text{\,A}$, $240\text{\,mJ}$; $\kappa_L=0.5$ & $10.000000\text{\,A}$ ($100{:}1\ R_{\mathrm{sw}}$); $\kappa_L=0.50000$ & $1.04\times 10^{-15}$ & SMES inductive energy transfer \& crowbar loss budgeting. \\
+\texttt{B139\_02} & \texttt{M139} & COTS \texttt{.dc/.tran} & 4-tap $\mathrm{CR}=-154/123$, $R_x=138.5\,\Omega$ & $\widehat{R}_x=138.49998\,\Omega$ ($50\,\Omega$ lead, $25\%$ droop) & $8.58\times 10^{-7}$ & Long-cable 2-wire industrial Pt100 RTD drift-free readout. \\
+\texttt{B141\_02} & \texttt{M141} & COTS \texttt{.ac} & Bridged-T $|S_{11}|\equiv 0$, $S_{21}(f_0)=0$ & $\max|S_{11}|=2.5\text{e-}5$, $|S_{21}(f_0)|=-86.0\text{\,dB}$ & $1.08\times 10^{-4}$ & Reflectionless RF interference notch protecting PA stages. \\
+\texttt{B143\_01/02} & \texttt{M143} & COTS \texttt{.ac} & Boucherot $|I_L|=0.4\text{\,A}$, $\mathrm{PF}=1$ & $0.400000\text{\,A}$ ($20{:}1\ R_L$); short $I_{\mathrm{in}}=4\,\mu\text{A}$ & $9.54\times 10^{-8}$ & Short-immune constant-current drivers \& LCC EV WPT pads. \\
+\texttt{B144\_01/46} & \texttt{M144, 146} & COTS \texttt{.ac} & Gingell $\sqrt{2}$ gain; Wilk.\ $S_{23}=0$ & $+3.01\text{\,dB}$ / $-321\text{\,dB}$ img; $89.34\text{\,dB}$ iso. & $1.30\times 10^{-4}$ & Inductorless SSB I/Q receivers \& isolated RF power combiners. \\
+\texttt{B151\_01/03} & \texttt{M151} & COTS \texttt{.tran/.ac} & $i_{\mathrm{HF}}=[-1,+4]\text{\,A}$; $180^\circ$ $-73.3\%$ loss & $[-0.9998,+3.9998]\text{\,A}$; $84.34{\to}22.50\text{\,W}$ & $2.50\times 10^{-4}$ & Midpoint-transposed GaN/SiC VRM parallel PCB power busbars. \\
+\texttt{B154\_03/04} & \texttt{M154} & COTS \texttt{.tran} & Open-cav.\ $8{\to}0\,\mu\text{J}$; super-acc.\ $16\times$ & $W_{\mathrm{rad}}=8.0001\,\mu\text{J}$; $0.50{\to}8.00\,\mu\text{J}$ & $1.74\times 10^{-5}$ & Antenna wave-port FDTD/FEM radiative Poynting sign-off. \\
+\texttt{B157\_01/04} & \texttt{M157} & T1 Hyb.\ \texttt{.tran} & $1{:}2$ $Q{:}5{\to}6\text{\,mC}$; $\mathcal{H}{=}8$ $E_k{\le}(\tfrac{3}{5})^k E_0$ & $Q_{\mathrm{raw}}=6.0000\text{\,mC}$; $E_{20}=0.386\text{\,nJ}$ & $1.35\times 10^{-6}$ & Switched-transformer Marx chargers \& SMES quench neutralizers. \\
+\texttt{B158\_01/04} & \texttt{M158} & T2 Hyb.\ \texttt{.dc/.tran} & Hall $(9,6,4)\text{\,V}$; $0$-L $RC$ $-3.65{\to}{+}0.76\text{\,V}$ & $\Delta v_{23}=+2.0000\text{\,V}$; $-3.648{\to}{+}0.758\text{\,V}$ & $7.34\times 10^{-7}$ & Ferrite-free Hall/OTA circulators \& grounded-$C$ complex filters. \\
+\texttt{B159\_02} & \texttt{M159} & T3 \texttt{B}-emul. & Quartic $0{\to}1{\to}2{\to}0$: Trap $-3\text{\,J}$, DG $0\text{\,J}$ & $W_{\mathrm{trap}}=-3.0018\text{\,J}$; $W_{\mathrm{DG}}=-2.2\text{e-}15\text{\,J}$ & $6.08\times 10^{-4}$ & Eliminating SPICE \texttt{method=trap} drift in Class-II MLCC sims. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ==============================================================================
+\section{Extended Repository Modules and Frontier Waves 8--15 (M49--M\ModuleCount)}
+\label{sec:extended}
+% ==============================================================================
+
+Beyond the core multiphysics foundation (\texttt{M01--M48}) and simulator companion (\texttt{S01--S33}), the \texttt{\RepoVersion} Lean monolith (\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits.lean}) comprises ten extended module waves (\texttt{M49--M\ModuleCount}) built strictly on the identical zero-axiom \texttt{Init}-only \texttt{OrderedField F} kernel (Tables~\ref{tab:wave11_modules}, \ref{tab:wave12_modules}, and~\ref{tab:extended_waves}).
+
+\subsection{Waves 3--7: Certified Hardware Topologies, Non-Reciprocal Bounds, and Graph Topology (M49--M108)}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Certified Circuit Topologies (\texttt{M49--M60}):} Algebraic sizing and conservation proofs for twelve lumped power/analog circuits, including a 2-step deadbeat precharger (\texttt{M49}), ZCS battery equalizer (\texttt{M50}), rank-1 Woodbury buried-fault tomography (\texttt{M53}), 3-winding zero-ripple choke (\texttt{M54}), Zobel constant-power-load stabilizer (\texttt{M56}), Fibonacci charge-pump ratios (\texttt{M57}), reciprocal full-duplex hybrid Pareto bound $\eta_{\mathrm{TX}}+\eta_{\mathrm{RX}}=1$ (\texttt{M58}), palindromic chopper-CDS drift cancellation (\texttt{M59}), and algebraic GaN ZVS dead-time sizing (\texttt{M60}).
+  \item \textbf{Two-Sided No-Go vs.\ Active/Parametric Models (\texttt{M61--M72}) \& Topological Lattices (\texttt{M73--M84}):} Pairs classical LTI/reciprocal ceilings (Bode--Fano matching~\cite{Bode1945}, Foster reactance slope, reciprocal isolation) with time-switched matching, N-path CMOS circulators, $\mathcal{PT}$-symmetric wireless power~\cite{Bender1998}, Linvill non-Foster NICs, and analog Ising Max-Cut Lyapunov descent, alongside SSH topolectric chains~\cite{SSH1979}, $2T$ subharmonic locking, reversible Fredkin/Toffoli gates~\cite{Fredkin1982}, 4D hypercube spectra, Kramers waveguides, Wilczek--Zee holonomy~\cite{WilczekZee1984}, and FitzHugh--Nagumo active lines~\cite{FitzHugh1961}.
+  \item \textbf{Electricity Generation \& Frontier Circuit Topology (\texttt{M85--M108}):} Standalone companions \lid{dogma\_\allowbreak{}breaking\_\allowbreak{}electricity\_\allowbreak{}generation.lean} (\texttt{M85--M96}, 656 theorems) and \lid{frontier\_\allowbreak{}circuit\_\allowbreak{}topology.lean} (\texttt{M97--M108}, 459 theorems) formalize electromechanical conversion bounds, Electrical Braess's paradox, discrete Hodge cohomology, Kuratowski planarity/duality, Calder\'on Dirichlet-to-Neumann cloaking, Bruton FDNR synthesis, Sierpinski $5/3$ fractal decimation, Bott--Duffin synthesis, and Aharonov--Bohm $\pi$-flux caging.
+\end{itemize}
+
+\subsection{Wave 8: Quantum-Symplectic Circuits and Non-Abelian Braiding Topology (M109--M120)}
+Wave~8 (317 theorems in the monolith, standalone monograph \lid{quantum\_\allowbreak{}symplectic\_\allowbreak{}braiding\_\allowbreak{}topology.lean}) formalizes circuit quantum electrodynamics (cQED), multi-mode symplectic bosonic amplification, and topological anyon braid groups without complex floats or matrix axioms:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Protected Superconducting Qubits (\texttt{M109--M113}):} Proves $1/N^2$ fourth-order Kerr nonlinearity dilution across $N$-junction Fluxonium superinductance arrays~\cite{Manucharyan2009} (\texttt{M109}), exact 4-node $0\text{--}\pi$ normal-mode decoupling separating the protected heavy $\theta$-mode from harmonic/charge modes (\texttt{M110}), half-flux $\cos(2\varphi)$ kinetic-inductance symmetric (\texttt{KITE}) Cooper-pair parity screening (\texttt{M111}), Gottesman--Kitaev--Preskill (GKP) gyrator--Josephson grid stabilization and commuting Kitaev toric-code~\cite{Kitaev2003} star/plaquette stabilizers (\texttt{M112}), and spanning-tree fundamental-cutset multi-port canonical circuit quantization (\texttt{M113}).
+  \item \textbf{Symplectic Amplification, Purcell Filters, and Circulators (\texttt{M114--M116}):} Establishes componentwise $\mathrm{Sp}(2N,F)$ symplectic preservation and Bogoliubov $\mathrm{SU}(1,1)$ two-mode squeezing in Josephson Traveling-Wave Parametric Amplifiers (JTWPAs) to derive the exact Caves $G-1$ phase-insensitive added-noise floor~\cite{Caves1982} (\texttt{M114}), Black-Box Quantization (BBQ) / Energy-Participation-Ratio (EPR) multi-pole Purcell spontaneous-emission notch filters (\texttt{M115}), and the algebraic impossibility of lossless matched reciprocal 3-ports ($S^{\mathsf{T}}=S, S^\dagger S=I_3$) resolved via non-reciprocal Cayley Josephson circulators (\texttt{M116}).
+  \item \textbf{Majorana, Quaternion Spinor, and Fibonacci Anyon Braiding (\texttt{M117--M120}):} Formalizes Majorana $Y$-junction Ivanov braid generators~\cite{Ivanov2001} ($\tau_{12}\tau_{23}\tau_{12}=\tau_{23}\tau_{12}\tau_{23}$, $\tau_{ij}^4=-I$, \texttt{M117}), $\mathrm{SO}(3)$ vs.\ quaternion $Q_8$ double-cover Dirac $4\pi$ belt-trick spinor switchboards (\texttt{M118}), Ising Clifford-octahedron gate confinement contrasted against universal Fibonacci $F^2=I_2$ pentagon and hexagon braiding coherence (\texttt{M119}), and a unified 12-realm synthesis (\texttt{M120}).
+\end{itemize}
+
+\subsection{Wave 9: Industrial Magnetics and Passive Field Manipulation (M121--M132)}
+Wave~9 (284 theorems, standalone monograph \lid{industrial\_\allowbreak{}magnetics\_\allowbreak{}breakthroughs.lean}) establishes exact algebraic performance ratios across twelve industrial magnetics architectures:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Passive Levitation, Halbach Arrays, and Coupled Power Magnetics (\texttt{M121--M125}):} Formalizes diamagnetic, gyroscopic, and \texttt{Inductrack} eddy-current passive levitation bypassing Earnshaw's static instability (\texttt{M121}); Mallinson--Halbach~\cite{Mallinson1973} quadrature magnetization proving $4\times$ one-sided magnetic energy concentration with zero dark-side flux (\texttt{M122}); inverse-coupled ($M=-m<0$) interleaved VRM inductors yielding the $(1+k)/(1-k)$ transient-to-ripple figure-of-merit ($9\times$ boost at $k=4/5$, \texttt{M123}); Slobodan \'Cuk 3-winding integrated chokes achieving simultaneous $0.0\text{\,A}$ input and output ripple (\texttt{M124}); and MHz planar $\mathrm{P\text{-}S\text{-}P\text{-}S}$ winding interleaving collapsing Dowell MMF proximity loss by $(4m^2-1)/3$ (\texttt{M125}).
+  \item \textbf{Magnetic Gears, Prebiased Cores, Cloaks, and Spintronics (\texttt{M126--M132}):} Proves Atallah--Howe~\cite{Atallah2001} coaxial magnetic gear harmonic torque-speed duality (\texttt{M126}); reverse-PM-prebiased inductors achieving $2\times$ saturation current and $4\times$ stored energy density (\texttt{M127}); G\"om\"ory~\cite{Gomory2012} superconductor--ferromagnet bilayer DC magnetic cloaks with exact zero external dipole distortion at permeability $\mu_r=5/3$ (cylindrical) and $\mu_r=17/14$ (spherical) (\texttt{M128}); ferrite-free RF modulated isolators and $0\text{-RPM}$ saliency/spinning-Hall self-sensing (\texttt{M129}); $\mathrm{DMI+SOT}$ synthetic-antiferromagnet ($\mathrm{SAF}$) zero-Hall skyrmions and Wiegand pulses (\texttt{M130}); $0.0\text{\,W}$ electropermanent magnet (EPM) clamps and $\mathrm{AMR}$ magnetocaloric heat pumps (\texttt{M131}); and unified synthesis (\texttt{M132}).
+\end{itemize}
+
+\subsection{Wave 10: Nonlinear BIC/Zeno, Bottom-Up Work Dichotomy, Aperture Inversion, and Switched-Capacitor Braid/Hankel Diagnostics (M133--M136)}
+
+Wave~10 introduces four foundational modules bridging non-Hermitian wave mechanics, constructive mechanics/thermodynamics without assumed no-go postulates, nonequilibrium 3-state ratchets, and non-commutative switched-capacitor balancing diagnostics:
+
+\paragraph{Nonlinear Diode-Cloaked BICs, Ohmic Zeno Revival, and Causal NGD (\texttt{M133}, 36 theorems).}
+Extending Friedrich--Wintgen bound states in the continuum~\cite{FriedrichWintgen1985,Koshelev2018} to arbitrary nonlinear port loads $i_{\mathrm{port}}=\mathcal{N}(v_{\mathrm{port}})$ satisfying $\mathcal{N}(0)=0$ (such as anti-parallel \texttt{1N4148} Shockley diodes), \texttt{M133} proves exact port invisibility ($v_{\mathrm{port}}=0 \implies \Delta E_{\mathrm{BIC}}=0$) and $L_1/(L_1+L_2)=90\%$ single-arm energy trapping at 9:1 inductance asymmetry. Across detuned tanks bridged by an Ohmic resistor $R_c$, \texttt{M133} proves the $\text{Anti-}\mathcal{PT}$~\cite{Choi2018} Ohmic Zeno inverse-dissipation derivative $\partial\Gamma_{\mathrm{dark}}/\partial R_c < 0$ above the exceptional point $R_{\mathrm{EP}}$, the quasi-BIC Fano-EIT quadruple-$Q$ halving law $Q(\delta/2)=4\,Q(\delta)$, and causal unity-gain \texttt{TL072} op-amp negative group delay~\cite{MitchellChiao1997} ($-186.5\,\mu\text{s}$ Gaussian peak advance with strict step-front causality $v_{\mathrm{out}}(t\le 0)=0$).
+
+\paragraph{Bottom-Up Emergent Energy Extraction vs.\ Zero-Gain Closed-Cycle Dichotomy (\texttt{M134}, 12 core monolith / 134 standalone theorems).}
+Rather than assuming Conservation of Energy or Second-Law No-Go postulates, \texttt{M134} derives the boundary between zero-gain conservative cycles and genuine work-extracting engines strictly from raw 2-DOF midpoint force integrals, variable reluctance, and 3-state hopping rates. For any linear bilinear force field $F_x(x,y) = -k_x x - a_{12} y$, $F_y(x,y) = -k_y y - a_{21} x$ traversed around a closed 4-stroke rectangle $(\Delta x,\Delta y)$, midpoint integration yields the exact curl-work identity
+\begin{equation}
+  W_{\mathrm{cycle}} \;=\; (a_{21} - a_{12})\,\Delta x\,\Delta y.
+\end{equation}
+Without postulating energy conservation, this single algebraic dichotomy simultaneously forces static permanent-magnet shield-gate cycles with reciprocal cross-derivatives ($a_{21}=a_{12}$) to yield $W_{\mathrm{cycle}}=0$, while certifying strictly positive closed-cycle work under non-conservative odd-magnetic curl couplings ($a_{21}>a_{12}$), $4\times$ switched-reluctance mechanical-to-electrical energy dumps, $3\text{\,K}$ radiative sky rectification against an asymmetric bath, and legal $>100\%$ isothermal endothermic enthalpy discharge $W_{\mathrm{dis}} = \Delta U + T_{\mathrm{hot}}\Delta S > \Delta U$ recharged diurnally at $T_{\mathrm{cold}} < T_{\mathrm{hot}}$.
+
+\paragraph{Arithmetic--Harmonic $3\times 3$ Determinant Duality and Uniform-Aperture DC Polarity Inversion (\texttt{M135}, 10 core monolith / 137 standalone theorems).}
+Module \texttt{M135} uncovers an exact algebraic mechanism by which scaling a \emph{uniform, unbiased} coupling aperture $\lambda > 0$ (such as optical window opening or broadband radiative coupling added identically to forward and backward transitions alongside baseline phonon rates) spontaneously reverses the DC current sign of a 3-state nonequilibrium ratchet. Parametrizing baseline detailed-balance factors $(r_0,r_1,r_2)$ and radiative selectivity ratios $(x_0,x_1,x_2)$ with minors $P_{12}=r_1 x_2 - r_2 x_1$ and $P_{21}=r_2 x_0 - r_0 x_2$ (normalized at $r_1=x_1=1$), the net cycle affinity numerator factors into a linear-plus-quadratic pencil in $\lambda$:
+\begin{theorem}[Arithmetic--Harmonic Determinant Duality \& Aperture Inversion, \texttt{M135}]
+\label{thm:m135}
+Under uniform aperture scaling $\lambda > 0$, the net steady-state cycle flux $\Delta\Gamma(\lambda) = \Gamma_+(\lambda) - \Gamma_-(\lambda)$ satisfies
+\begin{equation}
+  \Delta\Gamma(\lambda) \;\propto\; -\lambda\,\bigl[\,D_{\mathrm{arith}}(r,x) \;+\; \lambda\,P_{\mathrm{harm}}(r,x)\,\bigr],
+\end{equation}
+where $D_{\mathrm{arith}}(r,x) = P_{12} - P_{21}$ is the $3\times 3$ arithmetic determinant and $P_{\mathrm{harm}}(r,x) = (r_2 x_0)\,P_{12} - (r_0 x_2)\,P_{21}$ is the reciprocal-weighted harmonic determinant. Consequently, $J_{\mathrm{dc}}(\lambda)$ undergoes spontaneous DC polarity reversal at a unique finite aperture $\lambda_* = -D_{\mathrm{arith}}/P_{\mathrm{harm}} > 0$ if and only if $D_{\mathrm{arith}}$ and $P_{\mathrm{harm}}$ have opposite strict signs---equivalently, iff $(r,x)$ lies inside the strict convexity wedge of $z \mapsto 1/z$ (which requires three distinct energy gaps). At terminal stall $J_{\mathrm{dc}}(\lambda_*)=0$, individual sub-currents sustain a hidden counter-flowing phonon--photon vortex $J_{\mathrm{phonon}}(\lambda_*) = -J_{\mathrm{photon}}(\lambda_*) \neq 0$ ($\pm 81.3008\,\mu\text{A}$ in \texttt{B135\_02}).
+\end{theorem}
+
+\paragraph{Non-Commutative Charge-Sharing Braid Algebra, All-Horizon Greedy Heat Dominance, and 4-Sample Single-Pin Hankel Diagnostics (\texttt{M136}, 27 monolith theorems: 12 public + 15 private; standalone \lid{m136\_\allowbreak{}charge\_\allowbreak{}sharing\_\allowbreak{}braid\_\allowbreak{}hankel\_\allowbreak{}monograph.lean}).}
+Consider a 3-cell switched-capacitor bank $(C_1,C_2,C_3)$ with pairwise charge-sharing operators $T_{12}$ and $T_{23}$ merging adjacent pairs $(1,2)$ or $(2,3)$ to their $R_{\mathrm{on}}$-invariant shared potential (\lid{m136\_\allowbreak{}emergent\_\allowbreak{}two\_\allowbreak{}node\_\allowbreak{}shared\_\allowbreak{}potential}). Because $T_{12}T_{23}\neq T_{23}T_{12}$, alternating schedules $\mathcal{A}_k = \cdots T_{23}T_{12}$ and $\mathcal{B}_k = \cdots T_{12}T_{23}$ generate a dissipative non-commutative braid algebra governed by a single contraction invariant $\kappa = \frac{C_1 C_3}{(C_1+C_2)(C_2+C_3)}\in(0,1)$ (Fig.~\ref{fig:m136_braid}).
+
+\begin{theorem}[Spectral Collapse, All-Horizon Greedy Heat Dominance, and Single-Pin Hankel Diagnostics, \texttt{M136}]
+\label{thm:m136}
+For any positive capacitor bank $(C_1,C_2,C_3)$ and initial state $s=(v_1,v_2,v_3)$ over \texttt{OrderedField F} with pairwise Joule drops $H_{12}, H_{23}$:
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{One-Step Spectral Collapse:} After the first merge, the free electrostatic energy $F_m = E_m - E_\infty$ contracts by an exact constant ratio $F_{m+1} = \kappa F_m$ for all $m \ge 1$ with zero multi-mode transient (\lid{m136\_\allowbreak{}one\_\allowbreak{}step\_\allowbreak{}spectral\_\allowbreak{}collapse\_\allowbreak{}contraction}).
+  \item \textbf{All-Horizon Greedy Heat Dominance:} For every horizon $k\ge 0$, the non-commutative energy commutator satisfies
+  \begin{equation}
+    E(\mathcal{A}_k s) - E(\mathcal{B}_k s) \;=\; -\kappa^k\,\bigl(H_{12}(s) - H_{23}(s)\bigr).
+  \end{equation}
+  Whenever $H_{12}(s) < H_{23}(s)$, initiating with the lower-loss step ($\mathcal{A}_k$) preserves strictly more stored energy and dissipates strictly less cumulative Joule heat than $\mathcal{B}_k$ at \emph{every} finite horizon $k$ with zero horizon crossover (\lid{m136\_\allowbreak{}greedy\_\allowbreak{}first\_\allowbreak{}strictly\_\allowbreak{}dominates\_\allowbreak{}all\_\allowbreak{}horizons}).
+  \item \textbf{Dissipative Artin Braid Scaling \& Iso-Heat Cone:} The 3-node braid voltage anomaly scales exactly by $\kappa$ every two steps ($\Delta V_j(k+2)=\kappa\,\Delta V_j(k)$), and the 3-step Artin words $T_{12}T_{23}T_{12}$ and $T_{23}T_{12}T_{23}$ dissipate identical heat iff $H_{12}=H_{23}$---realized on a $6{:}2{:}1$ bank with $0.000\,\mu\text{J}$ energy difference despite a $312.5\text{\,mV}$ node-voltage anomaly (\lid{m136\_\allowbreak{}artin\_\allowbreak{}braid\_\allowbreak{}iso\_\allowbreak{}dissipative\_\allowbreak{}cone\_\allowbreak{}iff}).
+  \item \textbf{Single-Pin 4-Sample Blind Health \& Hankel $V_\infty$ Predictor:} Measuring four sequential voltages $(u_1,u_2,u_3,u_4)$ solely on the bridge capacitor $C_2$ (with $u_1\neq u_2$) algebraically reconstructs the hidden cell capacitances, contraction factor, and infinite-horizon equilibrium potential via a capacitance-free $2\times 2$ Hankel determinant ratio:
+  \begin{align}
+    C_1 &= C_2\frac{u_3-u_2}{u_1-u_3}, \qquad C_3 = C_2\frac{u_3-u_4}{u_4-u_2}, \\
+    V_\infty &= \frac{u_1 u_4 - u_2 u_3}{(u_1-u_2)-u_3+u_4}.
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  capnode/.style={draw=primary, fill=accent!12, rounded corners=2pt, minimum width=1.25cm, minimum height=0.82cm, align=center, line width=0.7pt},
+  sw/.style={draw=warnred!85!black, fill=warnred!10, rounded corners=2pt, inner sep=2.5pt, font=\tiny\bfseries},
+  pinbox/.style={draw=tealacc!85!black, fill=tealacc!10, rounded corners=2pt, align=center, inner sep=3.5pt, line width=0.7pt}
+]
+  \node[capnode] (c1) at (0, 0) {\textbf{$C_1$}\\{\tiny Hidden cell}};
+  \node[capnode] (c2) at (2.85, 0) {\textbf{$C_2$}\\{\tiny Flying bridge}};
+  \node[capnode] (c3) at (5.7, 0) {\textbf{$C_3$}\\{\tiny Hidden cell}};
+
+  \draw[line width=0.9pt, primary] (c1.east) -- (c2.west) node[midway, sw] {$S_{12}\ (T_{12})$};
+  \draw[line width=0.9pt, primary] (c2.east) -- (c3.west) node[midway, sw] {$S_{23}\ (T_{23})$};
+
+  \node[pinbox, text width=6.4cm] (adc) at (2.85, 1.52) {\textbf{Single ADC Pin on $C_2$: 4 Samples $(u_1,u_2,u_3,u_4)$}\\
+  {\tiny Blind $C_1, C_3, V_3$ recovery \& Hankel $V_\infty = (u_1 u_4 - u_2 u_3)/((u_1-u_2)-u_3+u_4)$}\\
+  {\tiny EV BMS witness: $\kappa=1/2$, $V_\infty = 197/60 \approx 3.2833\text{\,V}$ (err $3.05\times 10^{-6}$)}};
+  \draw[-{Stealth[length=1.8mm]}, line width=0.75pt, tealacc!85!black] (c2.north) -- (adc.south);
+
+  \node[draw=tealacc!75, fill=softbg, rounded corners=2pt, text width=7.5cm, align=left, inner sep=4pt] at (2.85, -1.52) {%
+    \textbf{\color{tealacc}Real-World Engineering Usage (\texttt{M136}):} Enables low-pin-count EV/ESS flying-capacitor BMS ICs to (i) pick the globally minimum-heat balancing schedule on step~1 with zero horizon crossover and (ii) infer hidden cell capacitance degradation ($C_1,C_3$) and final OCV ($V_\infty$) from a single multiplexed ADC channel.%
+  };
+\end{tikzpicture}
+\caption{Module \texttt{M136} 3-cell non-commutative charge-sharing bridge ($T_{12}T_{23}\neq T_{23}T_{12}$) with single-ADC-pin 4-sample blind cell-health and $2\times 2$ Hankel equilibrium reconstruction (\texttt{ngspice-39} Pack~26: 6/6 Tier-1 COTS netlists passing).}
+\label{fig:m136_braid}
+\end{figure}
+
+
+\subsection{Wave 11: Emergent Circuit Breakthroughs and Hardware Paradoxes (M137--M152, Packs 27--42)}
+\label{subsec:wave11}
+
+Wave~11 adds sixteen self-contained zero-axiom modules (\texttt{M137--M152}) and sixteen 4-netlist hardware SPICE packs (\texttt{Packs 27--42}, 64 netlists, zero behavioral \texttt{B}-sources; Table~\ref{tab:wave11_modules}). Every result is derived strictly bottom-up from raw nodal KCL, branch Ohm--Faraday constitutive equations, or discrete charge/flux balance over \texttt{OrderedField F} without postulating conservation or passivity decrees:
+
+\paragraph{1.\ Inductive Flux-Sharing, Signed-Charge H-Bridge Braids, Multiplier Hierarchies, and 1-Cycle Deadbeat Rings (\texttt{M137, M138, M142, M145}).}
+Dualizing \texttt{M136}'s electrostatic braid, \texttt{M137} (\texttt{Pack 27}) derives $R_{\mathrm{sw}}$-invariant magnetic crowbar dissipation from global flux conservation $\Phi = \sum L_k i_k$, proves Fibonacci/Hankel current division $I_{\mathrm{out}} = (F_{n+1}/F_{2n+1}) I_0$ across $n$-stage Superconducting Magnetic Energy Storage (SMES) ladders, and contrasts zero-loss staged magnetic-to-capacitive resonant transfer against the $50\%$ two-capacitor Joule paradox. Module \texttt{M138} (\texttt{Pack 28}) formalizes 4-plate floating H-bridge polarity-inverting switched-capacitor braids: whereas naive scalar sum $\sum C_k v_k$ fails under inversion (equal-capacitance same-polarity merges annihilate $100\%$ of stored energy while opposite-polarity merges survive lossless), Harary signed-tree gauge charge is conserved identically, yielding the $(1/3)V_0$ inversion asymptote and $\tfrac{5}{9}\to\tfrac{7}{9}\to 1$ soft-charging energy recovery. Module \texttt{M142} (\texttt{Pack 32}) proves topological switched-capacitor charge-multiplier conservation~\cite{Dickson1976}, establishing the exact $14{:}3$ slow-switching output-impedance penalty of series Cockcroft--Walton ladders ($\propto 2N^3+3N^2+N$) relative to parallel-pumped Dickson multipliers ($\propto N$) at $N=3$, together with Cauchy--Schwarz optimal flying-capacitor tapering. Closing an open 4-cell switched-capacitor chain into a wrap-around ring (\texttt{M145}, \texttt{Pack 35}) diagonalizes the alternating merge product in the Walsh--Hadamard multipole basis: whereas the open chain's antisymmetric dipole mode stalls geometrically at $(1/2)^k$, the wrap-around ring collapses \emph{every} multipole eigenmode to exact equilibrium in \textbf{one two-phase switching cycle} ($\lambda_{\mathrm{ring}}=0$).
+
+\paragraph{2.\ Projective M\"obius Metrology, Passive RC Overshoot Dichotomies, $R$--$2R$ Switch Absorption, and Kinetic Proofreading (\texttt{M139, M140, M148, M150}).}
+Module \texttt{M139} (\texttt{Pack 29}) proves from raw nodal KCL that any remote resistance $x$ measured across unknown asymmetric long-cable lead resistances $(R_{\ell 1},R_{\ell 2})$, cable shunt leakage $G_{\mathrm{leak}}\ge 0$, bridge upper resistor $R_{\mathrm{top}}>0$, drifting excitation $V_{\mathrm{exc}}\neq 0$, and affine ADC frontend $y(v)=A_{\mathrm{adc}}v+V_{\mathrm{off}}$ induces an exact fractional-linear M\"obius map $y(x)=(ax+b)/(cx+d)$ with strict determinant positivity $ad-bc = A_{\mathrm{adc}} V_{\mathrm{exc}} R_{\mathrm{top}}[1+G_{\mathrm{leak}}(R_{\ell 1}+R_{\ell 2})] > 0$. Consequently, whereas 2-wire dividers fail at $O(R_{\ell 1}+R_{\ell 2})$ and 3-tap calibration cancels only affine ADC drift, the 4-tap ADC cross-ratio across $y_k = y(R_k)$ for $(R_x,R_0,R_1,R_2)$,
+\begin{equation}
+  \frac{(y_x-y_1)(y_0-y_2)}{(y_x-y_2)(y_0-y_1)} \;=\; \frac{(R_x-R_1)(R_0-R_2)}{(R_x-R_2)(R_0-R_1)},
+\end{equation}
+is \textbf{100\% algebraically invariant} to $V_{\mathrm{exc}}$, $A_{\mathrm{adc}}$, $V_{\mathrm{off}}$, $R_{\mathrm{top}}$, $R_{\ell 1}$, $R_{\ell 2}$, and $G_{\mathrm{leak}}$, recovering $R_x$ blindly in closed rational form. Module \texttt{M140} (\texttt{Pack 30}) resolves when inductorless passive RC networks can overshoot: grounded Cauer RC ladders obey a discrete maximum principle ($0\le v_k\le V_{\mathrm{in}}$, monotone step response), whereas floating-bridge passive RC topologies violate $[0,V_{\mathrm{in}}]$ via differential charge redistribution and common-ground 3-terminal dual-path RC dividers exhibit interior-peak target overshoot ($>7.9\times V_{\mathrm{dc}}$ under $3a^2 < G^2$). Module \texttt{M148} (\texttt{Pack 38}) formalizes $N$-bit $R$--$2R$ self-replicating Th\'evenin induction ($R_{\mathrm{th}}=R$ for all $N$), proves how unmatched PMOS/NMOS switch resistances break superposition, and proves exact linearity restoration via binary-scaled CMOS switch sizing plus segmented thermometer-MSB DNL monotonicity. Module \texttt{M150} (\texttt{Pack 40}) proves Hopfield's thermodynamic selectivity ceiling~\cite{Hopfield1974}: any passive RC/conductance ladder obeying detailed balance is bounded by single-stage binding discrimination $\gamma$, whereas non-equilibrium driven irreversible reset branches amplify specificity quadratically ($\gamma\to\gamma^2$).
+
+\paragraph{3.\ Constant-Resistance Absorptive/All-Pass Bridged-T Lattices, Boucherot LCC Wireless Gyration, Gingell Chiral RC Rings, and Wilkinson Combiners (\texttt{M141, M143, M144, M146, M152}).}
+Module \texttt{M141} (\texttt{Pack 31}) contrasts reflective LC traps ($|S_{11}(\omega_0)|=1$, reflecting $100\%$ of stopband power back into RF power amplifiers) against symmetric constant-resistance Bridged-T / Twin-$\Pi$ absorptive notches and Zobel--Boucherot dual-reactance diplexers satisfying $Z_{\mathrm{in}}(\omega)\equiv R_0$ ($S_{11}(\omega)\equiv 0$ for all $\omega$) with $S_{21}(\omega_0)=0$. Module \texttt{M143} (\texttt{Pack 33}) derives Boucherot's LCL/T-network V-to-I gyrator~\cite{Boucherot1919} ($I_L = V_s/(\omega_0 L)$, all-load unity power factor, and dead-short source-current immunity $I_{\mathrm{in}}\to 0$ as $R_L\to 0$) and proves the LCC wireless EV charging dichotomy: shifting drive frequency by $f_{\mathrm{CC}}\to \tfrac{4}{3}f_{\mathrm{CC}}$ transitions the \emph{identical} passive resonant pad from load-independent Constant Current (CC) to load-independent Constant Voltage (CV) at zero phase angle. Module \texttt{M144} (\texttt{Pack 34}) formalizes 4-phase Gingell passive polyphase RC rings~\cite{Gingell1973}, proving sequence-chirality symmetry breaking: positive-sequence phasors achieve $\sqrt{2}$ ($+3.01\text{\,dB}$) constructive unloaded voltage gain while strictly conserving 4-port active power, negative-sequence images vanish identically at $\omega_0=1/(RC)$, and multi-stage cascades remain loading-invariant. Module \texttt{M146} (\texttt{Pack 36}) proves the lossless reciprocal 3-port simultaneous-match impossibility theorem and resolves it constructively via Wilkinson's even/odd selective-dissipation combiner~\cite{Wilkinson1960} ($S_{11}=S_{22}=S_{33}=S_{23}=0$, zero bridge loss under coherent splits, and $\sqrt{2}$-free rational asymmetric $k^2{:}1$ splitting). Module \texttt{M152} (\texttt{Pack 42}) completes the constant-resistance triad with symmetric Bridged-T all-pass phase/group-delay lattices proving $|H(j\omega)|^2\equiv 1$, $Z_{\mathrm{in}}(j\omega)\equiv Z_0$ at all frequencies, and dispersive crest-factor pulse compression.
+
+\paragraph{4.\ Active Guard Negative-Conductance Instability, Boost RHP-Zero Elimination, and Proximity Busbar Backward Current Reversal (\texttt{M147, M149, M151}).}
+Module \texttt{M147} (\texttt{Pack 37}) formalizes Miller and bootstrapped triaxial guard input-capacitance cancellation ($C_{\mathrm{eff}}=(1-A)C_g\to 0$), proving that a finite single-pole op-amp gain-bandwidth product rotates feedback phase under capacitive source loading to create negative input conductance ($\operatorname{Re}Y_{\mathrm{in}}(\omega)<0$, oscillation hazard) and proving the exact series guard-resistor passivity restoration threshold. Module \texttt{M149} (\texttt{Pack 39}) proves from continuous-time and sampled-step inductor/capacitor conservation why a boost converter's Right-Half-Plane (RHP) zero forces mandatory initial output voltage dip upon a step-up in duty cycle $D$ whenever $I_L > V_{\mathrm{out}}/R$, and proves exact RHP-zero elimination via tri-state freewheeling switching. Finally, Module \texttt{M151} (\texttt{Pack 41}) proves on two passive coupled parallel busbars $(R_1,L_1)$, $(R_2,L_2)$ with mutual inductance $M$ ($L_1 L_2 - M^2 > 0$, hence $L_{\mathrm{loop}}=(L_1+L_2)-2M>0$) that proximity asymmetry $L_2 < M < L_1$ drives outer branch~1 \emph{backward} during high-$di/dt$ edges ($i_{1,\mathrm{HF}} = (L_2-M)I_{\mathrm{tot}}/L_{\mathrm{loop}} < 0$) while inner branch~2 hogs $>100\%$ of total forward current ($i_{2,\mathrm{HF}} > I_{\mathrm{tot}}$); dual-Lagrange excess AC copper loss $P_{\mathrm{AC}}-P_{\mathrm{DC}} \propto \omega^2[R_1(L_2-M)-R_2(L_1-M)]^2$ proves that $M>L_2$ forbids passive resistive tapering ($R_1,R_2>0$), whereas a single $180^\circ$ midpoint trace transposition~\cite{Roebel1914} restores exact $I_{\mathrm{tot}}/2$ sharing and zero excess AC loss across all frequencies while preserving $L_{\mathrm{loop}}$.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Wave~11 Complete Module \& SPICE Pack Summary (\texttt{M137--M152}, \texttt{Packs 27--42}: 16 Zero-Axiom Modules \& 64 Hardware Netlists, Zero \texttt{B}-Sources).}
+\label{tab:wave11_modules}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}p{7.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mod.} & \textbf{Pack} & \textbf{Emergent Zero-Axiom Algebraic Breakthrough / Paradox Resolution} & \textbf{Hardware \& Engineering Application} \\
+\midrule
+\texttt{M137} & \texttt{P27} & Inductive flux-sharing braid, Hankel $(F_{n+1}/F_{2n+1})I_0$ SMES ladder \& zero-loss magnetic transfer vs.\ $\tfrac{1}{2}CV^2$ paradox & Superconducting SMES pulse compression \& crowbar protection. \\
+\texttt{M138} & \texttt{P28} & Polarity-inverting H-bridge signed-charge braid, $(1/3)V_0$ asymptote \& $\tfrac{5}{9}{\to}\tfrac{7}{9}{\to}1$ soft-charge energy recovery & Bipolar switched-cap converters \& adiabatic H-bridge drivers. \\
+\texttt{M139} & \texttt{P29} & Projective M\"obius loaded-cable divider $y(x){=}(ax{+}b)/(cx{+}d)$ \& 4-tap cross-ratio 100\% cable/supply/ADC drift invariance & Long-cable 2-wire Pt100 RTD \& remote resistive bridge metrology. \\
+\texttt{M140} & \texttt{P30} & Grounded-RC maximum-principle monotonicity vs.\ floating-bridge passive RC $[0,V_{\mathrm{in}}]$ undershoot/overshoot ($3a^2<G^2$) & Inductorless pulse shaping \& Elmore-delay RC glitch screening. \\
+\texttt{M141} & \texttt{P31} & Absorptive reflectionless Bridged-T / Twin-$\Pi$ constant-$R_0$ notch ($S_{11}(\omega)\equiv 0, S_{21}(\omega_0)=0$) \& diplexer duality & PA-safe absorptive RF interference notches \& crossover diplexers. \\
+\texttt{M142} & \texttt{P32} & Switched-cap multiplier charge conservation, Dickson vs.\ Cockcroft--Walton $14{:}3$ $R_{\mathrm{out}}$ hierarchy \& Cauchy--Schwarz tapering & On-chip NAND-flash HV charge pumps \& X-ray HVDC multipliers. \\
+\texttt{M143} & \texttt{P33} & Boucherot LCL/T V-to-I gyrator ($I_L{=}V_s/(\omega L)$), dead-short source immunity \& LCC wireless $f_{\mathrm{CC}}{\to}\tfrac{4}{3}f_{\mathrm{CC}}$ CC/CV ZPA dichotomy & 85\,kHz EV wireless CC/CV battery chargers \& laser/plasma ballasts. \\
+\texttt{M144} & \texttt{P34} & 4-phase Gingell polyphase RC sequence-chirality breaking, exact negative-sequence image null \& loading-invariant cascade & Inductorless CMOS low-IF SSB receivers \& broadband Hilbert I/Q. \\
+\texttt{M145} & \texttt{P35} & 4-cell wrap-around switched-cap ring 1-cycle deadbeat equalization ($\lambda_{\mathrm{ring}}{=}0$) vs.\ open-chain $(1/2)^k$ dipole stall & Fast-equalizing modular EV/ESS ring battery balancers. \\
+\texttt{M146} & \texttt{P36} & Wilkinson even/odd symmetry-protected selective dissipation, $S_{23}{=}0$ isolation \& $\sqrt{2}$-free rational $k^2{:}1$ power split & Broadband RF PA combiners \& phased-array unequal beamfeeds. \\
+\texttt{M147} & \texttt{P37} & Miller/bootstrapped triaxial guard $C_{\mathrm{in}}$ cancellation, finite-GBW negative-$\operatorname{Re}Y_{\mathrm{in}}$ instability \& series-$R$ damping cure & Femtoamp electrometer triaxial guards \& high-$Z$ bio-probes. \\
+\texttt{M148} & \texttt{P38} & $N$-bit $R$--$2R$ self-replicating Th\'evenin induction ($R_{\mathrm{th}}{=}R$), binary CMOS $R_{\mathrm{sw}}$ absorption \& thermometer-MSB monotonicity & Precision segmented CMOS multiplying DACs \& SAR references. \\
+\texttt{M149} & \texttt{P39} & Boost converter continuous/sampled RHP-zero step-up undershoot ($I_L > V_{\mathrm{out}}/R$) \& tri-state freewheeling elimination & Fast-transient point-of-load tri-state boost DC--DC regulators. \\
+\texttt{M150} & \texttt{P40} & Non-equilibrium kinetic proofreading circuit selectivity amplification ($\gamma{\to}\gamma^2$) vs.\ detailed-balance passive Hopfield limit & High-specificity neuromorphic \& cytometric biosensor frontends. \\
+\texttt{M151} & \texttt{P41} & Parallel-busbar proximity high-$di/dt$ backward current reversal ($M>L_2$), excess AC loss \& $180^\circ$ midpoint transposition cure & High-$di/dt$ GaN/SiC VRM parallel PCB power planes \& inverter bars. \\
+\texttt{M152} & \texttt{P42} & Constant-resistance Bridged-T all-pass phase/group-delay lattice ($|H(j\omega)|^2{=}1$), exact $Z_0$ match \& dispersive pulse compression & Broadband analog group-delay equalizers \& radar chirp compressors. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\subsection{Wave 12: Constructive Conservation-Breaking Dichotomies and Extended-Universe Restoration (M153--M160, Packs 43--50)}
+\label{subsec:wave12}
+
+Wave~12 adds eight zero-axiom modules (\texttt{M153--M160}: 312 machine-checked theorems comprising 126 public \texttt{\#print axioms} audits and 186 private helpers across 14{,}751 lines) and eight 4-netlist \texttt{ngspice-39} verification packs (\texttt{Packs 43--50}, 32/32 \texttt{PASS}; Table~\ref{tab:wave12_modules}). Rather than treating conservation laws as axiomatic decrees, Wave~12 proves bidirectional (\texttt{iff}) theorems establishing the exact algebraic obstructions that break classical subsystem invariants---and proves exact conservation restoration in the enlarged universe:
+
+\paragraph{1.\ Operator Adjoint Defects: Gain-Incidence KCL, Dual-Graph Tellegen, and Open-Aperture Stokes--Poynting Breaking (\texttt{M153, M154}).}
+Module \texttt{M153} (\texttt{Pack 43}, 34 theorems) replaces unit graph incidence with branch carrier-gain incidence $(\operatorname{div}_g i)_v = \sum_{\mathrm{src}=v} i_e - \sum_{\mathrm{dst}=v} g_e i_e$, proving $\sum_v (\operatorname{div}_g i)_v = \sum_e (1-g_e)i_e$: global two-terminal KCL holds iff $g_e=1$ (breaking negatively under avalanche multiplication $M>1$, e.g., $2\to 54\text{\,mA}$ across 3 dynode/APD stages, and positively under BJT base recombination $\alpha_F < 1$), while multi-phase switched-capacitor converters break dual-graph Tellegen orthogonality ($\langle d^0_{G_V}\phi, i_{G_I}\rangle = +16\text{\,W} \neq 0$) despite satisfying exact nodal KCL in every phase. Module \texttt{M154} (\texttt{Pack 44}, 29 theorems) generalizes \texttt{M03}'s closed nilpotent Maxwell--Yee complex by introducing cochain torsion $\operatorname{div}(\mathrm{curl}^* H) = \mathcal{T}(H)$ (lattice dislocations / longitudinal Proca--London channels~\cite{Yee1966}) and open-aperture Stokes boundary flux $\langle H, \mathrm{curl}\,E\rangle = \langle\mathrm{curl}^* H, E\rangle - \mathcal{B}(H,E)$~\cite{Poynting1884}: local charge continuity $\dot{\rho}+\operatorname{div}J = \mathcal{T}(H)$ holds iff $\mathcal{T}(H)=0$, and midpoint discrete electromagnetic balance $\Delta U_{\mathrm{EM}} + P_{\mathrm{Joule}} = \mathcal{B}(\bar{H},\bar{E})$ exhibits strict resistor-free radiative decay under passive wave impedance $Z_{\mathrm{rad}}>0$ versus $>16\times$ coherent Silver--M\"uller aperture super-accumulation without internal sources.
+
+\paragraph{2.\ Discrete Noether Parameter-Jump Pumping, Non-Hermitian Manley--Rowe, Symplectic Unitarity, and Anti-Reciprocal Momentum (\texttt{M155, M156}).}
+Module \texttt{M155} (\texttt{Pack 45}, 39 theorems) formalizes discrete time-translation symmetry breaking~\cite{Noether1918}: stepping capacitance $C_0 \to C_1$ at conserved charge $q_0$ injects mechanical/pump elastance work $\Delta U = \tfrac{1}{2}q_0^2(C_1^{-1}-C_0^{-1})$ ($2\times$ per pull, $2^K\times$ across $K$ synchronous $2f_0$ strokes, and $5\times$ magnetic energy under constant-flux inductance compression $L:5\to 1\text{\,mH}$), while non-Hermitian Conductance+Varactor parametric mixers break Manley--Rowe photon-number balance~\cite{ManleyRowe1956} ($\mathrm{MR}=-60\text{\,mW}\neq 0$) to achieve zero-back-action unidirectional parametric isolation. Module \texttt{M156} (\texttt{Pack 46}, 50 theorems) proves from raw 2-port KCL that ABCD phase-space area scales by $\omega(Tu,Tv) = (\det T)\omega(u,v)$ with $\det T = Y_{12}/Y_{21}$: Liouville symplecticity ($\det T = 1$) holds iff $Y_{12}=Y_{21}$, whereas lossless Tellegen gyrators are \emph{antisymplectic} ($\det T = -1$, restored to $\det(T^2)=+1$ across even cascades), hybrid bridges realize all four determinant regimes ($\det \in \{1, 0, -1, >1\}$), unilateral transconductance amplifiers break passive scattering unitarity ($|S_{11}|^2+|S_{21}|^2 = 4 > 1$), and anti-reciprocal coupled dimers ($k_{12}=-k_{21}\neq 0$) break Newton's third law to generate linear center-of-mass momentum $p_1+p_2 = +12 > 0$ from rest.
+
+\paragraph{3.\ Frustrated Gauge Holonomy, Odd Hall/Righi--Leduc Grounded-$RC$ Rebound, SPICE Integrator Perpetual Motion, and Universal Five-Obstruction Synthesis (\texttt{M157--M160}).}
+Module \texttt{M157} (\texttt{Pack 47}, 41 theorems) proves from Amp\`ere-turn and Faraday ratio laws that a passive $1{:}r$ switched-transformer coupler multiplies raw scalar charge ($\Delta Q_{\mathrm{raw}} = (1-r)C_a C_b(rv_a-v_b)/(C_a+r^2 C_b) > 0$, $+20\%$ on $(0,5){\to}(2,4)\text{\,V}$ at $r=2$) while dissipating Joule energy, preserves parallel-transported gauge charge $I_{\mathrm{tree}} = q_1 + r_{12}q_2 + r_{12}r_{23}q_3$ and positive energy floor $I_{\mathrm{tree}}^2/(2C_{\mathrm{eff}})>0$ on open trees, yet destroys \emph{every} non-zero linear charge (and dual SMES magnetic flux) conservation law around a closed ring \emph{if and only if} the gauge-invariant Wilson holonomy~\cite{Wilson1974} satisfies $\mathcal{H}_{\mathrm{loop}} = r_{12}r_{23}r_{31} \neq 1$, driving ground-free geometric vacuum extinction $E(\mathcal{C}^k s)\le (3/5)^k E(s)\to 0$ (certified via an explicit 4-square SoS identity at $\mathcal{H}_{\mathrm{loop}}=8$). Module \texttt{M158} (\texttt{Pack 48}, 40 theorems) proves that workless time-reversal-odd Hall/Righi--Leduc skew conductance ($\langle v,\Omega v\rangle \equiv 0$) breaks transverse Onsager symmetry ($v_2-v_3 = 2g_b\omega(V_H-V_C)/[(g_b+3g)^2+3\omega^2] \neq 0 \iff \omega\neq 0$, obeying Casimir reversal~\cite{Casimir1945} $v_2(-\omega)=v_3(\omega)$ and ideal 3-port circulation $T_{21}=1/2, T_{12}=0$) and shatters \texttt{M140}'s grounded-capacitor $RC$ positivity and monotonicity without inductors ($L=0$): lossless step $(5,0){\to}(-3,-4)\text{\,V}$ and dissipative underdamped rebound $(8,0){\to}(-4,-4){\to}(0,+4)\text{\,V}$ via negative spectral discriminant $\Delta = -4\omega^2 < 0$ (zero real eigenvalues over $F$). Module \texttt{M159} (\texttt{Pack 49}, 40 theorems) proves Forward Euler energy creation $(1+\alpha)^K$, Backward Euler phantom destruction $(1+\alpha)^{-K}$, linear Trapezoidal symplecticity ($\det=1$), and the \emph{SPICE \texttt{method=trap} Quartic Conservation-Breaking Theorem}: on $U(q)=\tfrac{a}{2}q^2+\tfrac{b}{4}q^4$, $\Delta U - W_{\mathrm{trap}} = -\tfrac{b}{4}(q_1-q_0)^3(q_1+q_0)$ ($\iff b=0$), generating $W_{\mathrm{cycle,trap}} = \tfrac{b}{2}q_A q_B(q_A-q_B)(q_A+q_B) = -3\text{\,J} < 0$ of spurious perpetual-motion energy every closed $0{\to}1{\to}2{\to}0$ cycle ($-3.0018\text{\,J}$ in \texttt{ngspice-39}), cured identically ($0\text{\,J}$ across all $N$-cycles) by the Itoh--Abe discrete gradient~\cite{ItohAbe1988,Gonzalez1996} $v_{\mathrm{DG}}(q_0,q_1) = a\tfrac{q_0+q_1}{2} + \tfrac{b}{4}(q_0^2+q_1^2)(q_0+q_1)$. Finally, Module \texttt{M160} (\texttt{Pack 50}, 39 theorems) unifies all eight realms into five universal algebraic obstructions (operator adjoint defect $\mathcal{D}_{L,L^*}$, discrete Noether jump $\Delta_k I$, arbitrary $N$-cycle holonomy $\mathcal{H}_N = \prod_{k=0}^{N-1} r_k$, $2\times 2$ skew $b\neq c$, and trapezoidal secant defect) and proves exact zero-residual Extended-Universe conservation restoration.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Wave~12 Complete Conservation-Breaking Module \& SPICE Pack Summary (\texttt{M153--M160}, \texttt{Packs 43--50}: 8 Zero-Axiom Modules, 312 Theorems [126 Public + 186 Private], \& 32/32 Passing \texttt{ngspice-39} Netlists).}
+\label{tab:wave12_modules}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}p{7.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mod.} & \textbf{Pack} & \textbf{Constructive Conservation-Breaking \texttt{iff} Law \& Restoration Cure} & \textbf{Hardware \& EDA Sign-Off Application} \\
+\midrule
+\texttt{M153} & \texttt{P43} & Gain-incidence global KCL defect $\sum_e(1{-}g_e)i_e$ ($g_e{=}1$ \texttt{iff}) \& multi-phase switched-cap dual-graph Tellegen breaking ($+16\text{\,W}$) & APD/SPAD receiver multiplication chains, BJT base-current budgeting \& flying-cap power audits. \\
+\texttt{M154} & \texttt{P44} & De~Rham cochain torsion $\dot{\rho}{+}\operatorname{div}J{=}\mathcal{T}(H)$ \& open-aperture Stokes--Poynting radiative decay vs.\ coherent super-accumulation & Antenna wave-port FDTD/FEM sign-off, leaky cavities \& London/Proca superconducting channels. \\
+\texttt{M155} & \texttt{P45} & Discrete Noether elastance/flux-compression energy pumping ($2^K\times$, $5\times$) \& non-Hermitian parametric mixer Manley--Rowe breaking & Varactor JPAs, flux-compression pulse generators \& magnet-free unidirectional parametric isolators. \\
+\texttt{M156} & \texttt{P46} & ABCD symplectic scaling $\det T{=}Y_{12}/Y_{21}$ (gyrator $-1$, isolator $0$), scattering unitarity $|S_{21}|^2{=}4{>}1$ \& self-propelling dimer momentum & Non-reciprocal CMOS RF isolators, unilateral LNA/PA stability \& active metamaterial propulsion. \\
+\texttt{M157} & \texttt{P47} & Passive $1{:}r$ $+20\%$ scalar charge multiplication, open-tree $I_{\mathrm{tree}}$ floor vs.\ $\mathcal{H}_{\mathrm{loop}}{\neq}1$ total linear law destruction \& $(3/5)^k$ vacuum decay & Ground-isolated tapped-SMES quench demagnetizers, Marx pulse chargers \& grid tap-changer loops. \\
+\texttt{M158} & \texttt{P48} & Workless Hall skew $\langle v,\Omega v\rangle{=}0$, Righi--Leduc $(9,6,4)\text{\,V}$ Onsager breaking \& $0$-L grounded-$RC$ negative rebound ($\Delta{=}{-}4\omega^2{<}0$) & Cryogenic quantum-Hall / CMOS OTA 3-port circulators \& parasitic-immune grounded-$C$ filters. \\
+\texttt{M159} & \texttt{P49} & FE/BE area drift, SPICE \texttt{method=trap} quartic $-\tfrac{b}{4}\Delta q^3(q_1{+}q_0)$ breaking \& $-3\text{\,J}$ closed-cycle extraction vs.\ $0\text{\,J}$ Itoh--Abe DG cure & Class-II X7R/X5R MLCC resonant converter sign-off \& division-free Verilog-A MNA secant stamps. \\
+\texttt{M160} & \texttt{P50} & Universal 5-obstruction master dichotomy ($\mathcal{D}_{L,L^*}$, $\Delta_k I$, $N$-cycle $\mathcal{H}_N$, $2{\times}2$ skew, secant) \& Extended-Universe zero-residual ledger & Automated mixed-signal/RF EDA power-and-charge conservation sign-off \& multi-realm hardware chains. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Wave 13: Twelve Standout Non-Textbook Physical-COTS Circuit Breakthroughs (M161--M172, Packs 51--62)}
+\label{subsec:wave13}
+
+Wave~13 expands \texttt{\RepoVersion} by twelve non-textbook zero-axiom modules (\texttt{M161--M172}: 35{,}465 lines, 529 machine-checked theorems comprising 148 public \texttt{\#print axioms} audits and 381 private constructive helpers) and twelve 4-netlist \texttt{ngspice-39} benchmark packs (\texttt{Packs 51--62}, 48/48 \texttt{PASS}, \textbf{100.0\% \texttt{PHYSICAL\_COTS}} and \textbf{100.0\% Tier-1 Direct COTS Benchtop}; Table~\ref{tab:wave13_modules}):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Dissipative Zeno Holonomy, Non-Perturbative $Y$--$\Delta$ Tomography, and Nonlinear Monotonicity (\texttt{M161--M164}):} Module~\texttt{M161} proves that stepping rank-2 coboundary dark subspaces of an unpowered passive $RC$ bank executes exact conformal $SO(2,F)$ Givens rotations with $O(1/M)$ total Joule loss ($72.47\%$ energy retention on 12 capacitors + \texttt{CD4066B} switches in \texttt{B161\_04}) and non-commuting 4-capacitor $SO(3,F)$ holonomy gates. Module~\texttt{M162} proves universal non-perturbative $\Delta$-Dirichlet and $Y$-Neumann cross-modulation annihilation (uncloaking \texttt{M100} $K_4$ outer cloaks), characterizes the 3rd-order Euler--Kennelly cubic stealth ray, proves unconditional 5th-order and finite-bias shattering, and recovers all 6 nonlinear Star parameters via Virtual-Ground Star-Null drives. Module~\texttt{M163} proves opposite-sign DC-secant vs.\ AC-differential Rayleigh splitting ($\mathcal{E}_g > 1$: $+38.4\%$ DC vs.\ $-88.2\%$ AC in \texttt{B163\_01}) and depth-2 quadratic ($s=2$) / dual ($s=1/2$) Series-Parallel collapse isolating Ohm's law ($s=1$). Module~\texttt{M164} proves the Passive Monotone Transfer Trichotomy (universal grounded-node monotonicity and SP internal branch monotonicity vs.\ an 8-part \texttt{1N4148} $K_4$ N-shaped double polarity reversal $+\to 0\to -\to 0\to +$).
+  \item \textbf{Chiral Foster Compression, Sub-Unity Gyrator TUR, and Isothermal Chiral Noise Rings (\texttt{M165--M167}):} Module~\texttt{M165} establishes Chiral Foster's First Theorem ($\sum w_{ij} R_{ij}^{\mathrm{eff}}(\Gamma) < V - 1$) and nonlocal disjoint-edge $K_4$ resistance compression ($701.75\to 629.21\,\Omega$) with zero active gyrator power. Module~\texttt{M166} solves dual $4\times 4$ Sylvester--Lyapunov and Green--Kubo systems for a gyrator-coupled $RLC$ quadrature clock, proving a reciprocal $LC$ inertia No-Go ($\mathcal{Q}|_{R_g=0} > 2$) alongside $6\times$ sub-$k_B T/C$ charge-noise localization and a sub-unity TUR breach $\mathcal{Q} = 7/9 < 1 < 2$ ($0.7661$ in discrete \texttt{2SK170}/\texttt{2N3904}/\texttt{2N3906} hardware). Module~\texttt{M167} proves a universal 2-port isothermal zero-circulation No-Go versus persistent $4{:}1$ clockwise Johnson--Nyquist power circulation at $300\text{\,K}$ isothermal equilibrium and a $4{:}1$ Lumped Electronic Thermal Hall heat split on a 3-port chiral ring.
+  \item \textbf{Galois Network Synthesis, Finite-Nudge Learning, Electrostatic Catalysis, SC-TLVR, and Hodge Flux Gauges (\texttt{M168--M172}):} Module~\texttt{M168} refutes Reichert's minimum-element theorem over $\mathbb{Q}$ via a 6-element rational bridge $Z_6(s)$ whose 5-element realizations live exclusively in $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$ ($p^2\neq 5q^2, 21q^2$), and constructs a $\sqrt{\cdot}$-free 12-element rational Richards synthesis hitting irrational $\mathbb{Q}(\sqrt{106})$ minima. Module~\texttt{M169} proves exact zero-$O(\beta)$-bias finite-nudge/jump Tellegen--Kron Cross-Bilinear gradients ($0.0000^\circ$ vs.\ $19.1^\circ$ CL / $24.1^\circ$ EP), Squared Bregman--Tellegen nonlinear error bounds ($252.4\times$ \texttt{1N4148} error cut), and a $48.4\text{\,ppm}$ \texttt{BAT54} Primal-Dual LP sandwich. Module~\texttt{M170} proves 28-chord closure of the 7-vertex catalytic reachability heptagon ($<\frac{2}{3}$ universal parallel cap) and constructs sub-unity Cold-Catalyst ($5\to 6\text{\,V}$) and $0\text{\,V}$ Vacuum-Catalyst ($5\to 5.5\text{\,V}$) over-unity passive voltage pumps. Module~\texttt{M171} proves spatial AI-VPD TLVR sympathetic idle-tile runaway ($\rho > \rho_{\max}$), its SC-TLVR quadrant cure, and a lossy-invariant Clamped-Tellegen universal hybrid reactive lower bound saturated across continuous $M$ by the $K$-Cap Series-Charge/Parallel-Return Hybrid Buck. Module~\texttt{M172} proves multi-loop capacitive-Hodge Faraday flux gauging ($D C W = 0 \iff W = W_{\mathrm{irr}}$) with non-local cross-loop weights and all-order 6-arm $\mathbb{Z}_3$ Chebyshev cyclotomic harmonic resummation ($>138\text{\,dB}$ $f_0,2f_0$ rejection).
+\end{enumerate}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Wave~13 Standout Non-Textbook Module \& \texttt{100\% PHYSICAL\_COTS} SPICE Pack Summary (\texttt{M161--M172}, \texttt{Packs 51--62}: 12 Zero-Axiom Modules, 529 Theorems [148 Public + 381 Private], \& 48/48 Tier-1 \texttt{PHYSICAL\_COTS} \texttt{ngspice-39} Netlists).}
+\label{tab:wave13_modules}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}p{7.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mod.} & \textbf{Pack} & \textbf{Constructive Zero-Axiom Breakthrough over \texttt{OrderedField F}} & \textbf{Direct COTS Hardware \& Engineering Application} \\
+\midrule
+\texttt{M161} & \texttt{P51} & Inductorless Marx--Farey $RC$ dissipative Zeno holonomy: conformal $SO(2,F)$ Givens gate, $O(1/M)$ Joule bound ($>72\%$ energy at $K=4$) \& 4-cap non-Abelian $SO(3,F)$ commutator & Magnet-free CMOS switched-cap vector rotators, adiabatic polarity inverters \& holonomic analog gates. \\
+\texttt{M162} & \texttt{P52} & Non-perturbative $Y$--$\Delta$--$K_4$ cross-modulation tomography, \texttt{M100} outer-cloak cancellation, 3rd-order Euler--Kennelly stealth ray, 5th-order shattering \& 6-param Star-Null & Non-invasive 3-pin package/BGA fault tomography, varactor array verification \& uncloaking hidden stars. \\
+\texttt{M163} & \texttt{P53} & Secant--incremental Rayleigh splitting on SP graphs ($\mathcal{E}_g > 1$), depth-2 quadratic ($s=2$) \& dual ($s=1/2$) collapse isolating Ohm's law ($s=1$) & Small-signal dynamic impedance sign-off in diode/MOSFET clamp meshes \& nonlinear power dividers. \\
+\texttt{M164} & \texttt{P54} & Passive monotone transfer trichotomy (grounded secant max principle, SP branch monotonicity vs.\ $K_4$ \texttt{1N4148} N-shaped double polarity reversal) & Zero-power passive window comparators, $3\times$ analog frequency folders \& tunnel-diode-free N-curves. \\
+\texttt{M165} & \texttt{P55} & Chiral Foster's First Theorem ($\sum w_{ij} R_{ij}^{\mathrm{eff}}(\Gamma) < V-1$) \& universal lossless-gyrator effective-resistance compression across disjoint $K_4$ edges & Non-reciprocal impedance compression networks, active-power-free Howland bridges \& Hall interconnects. \\
+\texttt{M166} & \texttt{P56} & Dual-Lyapunov $4\times 4$ gyrator-$RLC$ quadrature clock: Routh--Hurwitz positivity, reciprocal $LC$ No-Go ($\mathcal{Q}>2$) \& sub-unity TUR breach $\mathcal{Q}=7/9 < 1$ & Ultra-precision sub-equipartition autonomous oscillators, Lorentz-stabilized clocks \& noise localization. \\
+\texttt{M167} & \texttt{P57} & Universal 2-port isothermal zero-circulation No-Go vs.\ 3-port persistent $4{:}1$ isothermal Johnson--Nyquist circulation \& Lumped Thermal Hall Ring & Room-temperature non-reciprocal radiative thermal routers, noise-thermometry bridges \& Hall calorimeters. \\
+\texttt{M168} & \texttt{P58} & Galois element-count gap refuting Reichert's theorem over $\mathbb{Q}$ ($\mathbb{Q}(\sqrt{21}),\mathbb{Q}(\sqrt{5})$) \& 12-element $\sqrt{\cdot}$-free rational Richards synthesis & Exact rational-component transformerless impedance matching hitting irrational $\min \operatorname{Re}Z(j\omega)$ targets. \\
+\texttt{M169} & \texttt{P59} & Exact finite-nudge/jump Tellegen--Kron Cross-Bilinear Adjoint, Squared Bregman--Tellegen bound \& \texttt{BAT54} Schottky Primal-Dual LP sandwich & Zero-$O(\beta)$-bias analog Equilibrium-Propagation accelerators, digipot training \& ns passive LP solvers. \\
+\texttt{M170} & \texttt{P60} & Electrostatic catalysis: 28-chord 7-vertex heptagon ($<2/3$ cap), signed-parallel $\ell_\infty$ barrier \& Cold- / $0\text{\,V}$ Vacuum-Catalyst over-unity pumps & Auxiliary-restored capacitive energy shuttles \& rail-free passive cold/vacuum-catalyzed voltage boosters. \\
+\texttt{M171} & \texttt{P61} & Spatial AI-VPD TLVR idle-tile runaway ($\rho > \rho_{\max}$), SC-TLVR quadrant cure \& lossy-invariant Clamped-Tellegen universal hybrid reactive lower bound & Multi-tile 3D-packaged AI/GPU vertical power delivery (SC-TLVR) \& minimum-volume hybrid buck VRMs. \\
+\texttt{M172} & \texttt{P62} & Multi-loop Capacitive-Hodge non-local Faraday flux gauge ($D C W = 0 \iff W = W_{\mathrm{irr}}$) \& Chebyshev 4/5/6-arm $\mathbb{Z}_3$ cyclotomic harmonic resummation & Time-dependent flux-driven multi-loop cQED/transformer EDA modeling \& $>138\text{\,dB}$ $3f_0$ harmonic triplers. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Wave 14: Closed-System Persistent DC Circulation and Parametric Back-Action Dichotomies (\texttt{M173--M174}, Packs 63--64)}
+\label{subsec:wave14}
+
+Wave~14 investigates exact algebraic boundaries governing isolated lossless networks and open-versus-closed parametric pumping across two zero-axiom modules (\texttt{M173--M174}: 105 total theorems, 32 public + 73 private) and 10 \texttt{100\% PHYSICAL\_COTS} \texttt{ngspice-39} benchmarks (\texttt{Packs 63--64}, 10/10 \texttt{PASS}):
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Self-Dual Zero-Casimir Persistent DC Circulation (\texttt{M173}, Pack~63: 64 theorems [16 pub + 48 priv], 2{,}833 module lines, 6/6 \texttt{PASS}):} In a strictly isolated, autonomous, lossless ($R=0$), zero-magnetic-field ($B_{\mathrm{ext}}=0$), dihedral-mirror-symmetric ($D_N=\mathbb{Z}_N\rtimes\mathbb{Z}_2$), charge-conjugation-odd ($f(-x)=-f(x)$) passive $LC$ ring, First-Law Hamiltonian energy ($\Delta H\equiv 0$) and all topological Casimirs ($\Phi_{\mathrm{loop}}(t)\equiv 0$, $Q_{\mathrm{tot}}(t)\equiv 0$) remain conserved identically. While $b=0$ or $N=2$ enforces zero circulation and $N=3$ secretly conserves an emergent chiral angular momentum $\mathcal{L}_3 = x_0\dot{x}_1 - x_1\dot{x}_0$ via Newton's fourth-power identity $2(x_0^4+x_1^4+x_2^4)=(x_0^2+x_1^2+x_2^2)^2$ on $x_0+x_1+x_2=0$ (locking $\overline{I_{\mathrm{loop}}}=0$), stepping to $N=4$ shatters $\mathcal{L}_3$ conservation ($\iff b\neq 0$) via quartic anisotropy and factors the observable as $6b x_2(x_1^2-y_1^2)$. An 8D Floquet-elliptic $2{:}1$ internal-resonance orbit from $I_{\mathrm{loop}}(0)=0$ rectifies a permanent DC circulating current $\overline{I_{\mathrm{loop}}}=\pm 0.159465\text{\,A}$ (with dual COTS varactor-$LC$ common-mode offset $\overline{V_{\mathrm{cm}}}=\pm 0.896818\text{\,mV}$ in \texttt{ngspice-39} vs.\ $\pm 0.896848\text{\,mV}$ in \texttt{DOP853}, 20/20 Monte Carlo chiral survival).
+  \item \textbf{Parametric Self-Start Threshold $m>2/Q$ vs.\ Closed Self-Pump Back-Action (\texttt{M174}, Pack~64: 41 theorems [16 pub + 25 priv], 1{,}753 module / 3{,}143 monograph lines, 16/16 \texttt{\#print axioms}, 4/4 \texttt{PASS}):} Module~\texttt{M174} derives from bottom-up discrete energetics the exact open-boundary parametric balance $\Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}}$, proving the bidirectional Mathieu self-start threshold
+  \begin{equation}
+    P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > \frac{2}{Q},
+    \label{eq:m174_threshold}
+  \end{equation}
+  and the varactor-detuned steady-state limit-cycle amplitude $A_*^2 = (m - 2/Q_{\mathrm{tot}})/\kappa$. When the parametric modulator is instead enclosed inside an autonomous self-pumped box driven by an internal energy reservoir, exact discrete variational back-action cancellation $\Delta W_{\mathrm{elec}} + \Delta W_{\mathrm{mod}} = 0$ forces the inescapable cumulative load ceiling
+  \begin{equation}
+    \sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0),
+    \label{eq:m174_closed_ceiling}
+  \end{equation}
+  verified 4/4 \texttt{PASS} in \texttt{ngspice-39} (\texttt{B174\_01--B174\_04}) and \texttt{DOP853} ($1.69\times 10^{-16}$ Hamiltonian monotonicity).
+\end{enumerate}
+
+\subsection{Wave 15A: Constructive \texttt{NonOrderedField K} and Total Choice-Free \texttt{ComplexExt F} (\texttt{M175}, Pack 65)}
+\label{subsec:wave15a}
+
+Across \texttt{M01--M174}, all proofs are parameterized over $\OrderedField\,F$, where square non-negativity ($x^2\ge 0$) blocks any element $i$ with $i^2=-1$. Module~\texttt{M175} (\lid{Module\_175.lean}: 7{,}027 module / 8{,}011 monograph lines, \texttt{L238,458--L245,484} of the \texttt{\RepoTag} monolith, \textbf{538 zero-axiom theorems} [242 public + 296 private, 242/242 \texttt{\#print axioms}], Pack~65: 4/4 \texttt{PASS}) lifts \emph{Axiomatic Circuit Theory} into full complex algebraic and frequency-domain multiphysics with zero axioms:
+
+\begin{theorem}[Constructive \texttt{NonOrderedField K}, Choice-Free \texttt{ComplexExt F} Inversion, and Ordering Impossibility (\texttt{M175})]
+\label{thm:m175_core}
+Decoupling commutative field algebra, $2\times 2$ Cramer solvability, $\mathrm{GL}(2,K)$ M\"obius composition, and finite Fubini discrete graph cohomology ($\langle d^0\phi,i\rangle_E = \langle \phi,\partial_1 i\rangle_V$) from order trichotomy into \texttt{class NonOrderedField K}:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item Over any \texttt{[OrderedField F]}, \texttt{ComplexExt F} $\cong F[i]/(i^2+1)$ equipped with the branch-free total inverse
+  \begin{equation}
+    \mathrm{ComplexExt.inv}\langle a,b\rangle \coloneqq \left\langle \frac{a}{a^2+b^2},\, \frac{-b}{a^2+b^2}\right\rangle
+    \label{eq:m175_inv}
+  \end{equation}
+  requires zero \texttt{DecidableEq F} and zero \texttt{Classical.choice}; eliminating \lid{OrderedField.lt\_trichotomy} strictly into \texttt{Prop} proves $z\neq 0\implies a^2+b^2>0$ and instantiates \texttt{NonOrderedField (ComplexExt F)} with $\mathrm{inv}(0)=0$ and Brahmagupta--Fibonacci multiplicativity $\normSq(zw)=\normSq(z)\normSq(w)$.
+  \item No ring-compatible \texttt{OrderedField (ComplexExt F)} exists ($0\le I^2 = -1 \implies 0<1\le 0\implies \bot$), while every underdamped $RLC$ quadratic $P(s)=s^2+2\alpha s+(\alpha^2+\omega_d^2)$ ($\omega_d>0$) has zero roots in $F$ yet splits linearly over \texttt{ComplexExt F} at $s_\pm = \langle -\alpha,\pm\omega_d\rangle$.
+\end{enumerate}
+\end{theorem}
+
+Using conjugation invariance of real graph incidence ($\partial_1 I = 0\implies \partial_1 \overline{I}=0$), \texttt{M175} establishes \textbf{Sesquilinear Hermitian Tellegen Orthogonality} $\sum_e V_e\overline{I_e}=0$ and \textbf{Whole-Network Complex Poynting Splitting} ($\operatorname{Re}(S_{\mathrm{in}})=\sum_e G_e|V_e|^2$, $\operatorname{Im}(S_{\mathrm{in}})=\sum_e (B_{L,e}-\omega C_e)|V_e|^2$), \textbf{Unconditional Brune Passivity Equivalence} ($\operatorname{Re}(Z)>0 \iff \operatorname{Re}(Z^{-1})>0$ without $Z\neq 0$ side-conditions)~\cite{Brune1931}, all-frequency Zobel $RL\parallel RC$ constant-resistance compensation ($L=R^2 C$)~\cite{Zobel1928}, resonant Boucherot \texttt{L-C-L} constant-current gyration ($I_{\mathrm{load}}=(-i/X)V_{\mathrm{in}}$ independent of $Z_{\mathrm{load}}$, including dead shorts $Z_{\mathrm{load}}=0$)~\cite{Boucherot1919}, and the \textbf{Master Smith-Chart Power Law}~\cite{Smith1939,Kurokawa1965}:
+\begin{equation}
+  1 - |\Gamma(Z,Z_0)|^2 = \frac{4 Z_0 \operatorname{Re}(Z)}{|Z+\mathrm{ofReal}(Z_0)|^2},
+  \label{eq:m175_smith}
+\end{equation}
+yielding the exact 3-way passivity/unitarity/amplification trichotomy ($|\Gamma|^2 \lesseqgtr 1 \iff \operatorname{Re}(Z)\gtreqless 0$) alongside six universal Gaussian-rational $\mathbb{Q}(i)$ and $50\,\Omega$ RF bench witnesses (cross-checked in \lid{check\_m175\_complex\_field\_smith\_phasor.py} and Pack~65).
+
+\subsection{Wave 15B: Emergent \texttt{NonOrderedField K} Self-Sustaining Oscillation and Ambient-Coupled Generation (\texttt{M176}, Pack 66)}
+\label{subsec:wave15b}
+
+Module~\texttt{M176} (\lid{Module\_176.lean}: 11{,}808 module / 19{,}886 monograph lines, \texttt{L245,486--L257,293} of the \texttt{\RepoTag} monolith, \textbf{556 zero-axiom theorems} [308 public + 248 private, 308/308 \texttt{\#print axioms}], Pack~66: 6/6 \texttt{100\% PHYSICAL\_COTS} \texttt{PASS}) characterizes the exact dynamical, electromagnetic, and thermodynamic hinge separating $\OrderedField\,F$ passive extinction from emergent $\NonOrderedField\,K$ ($\GFfive$ and $\ComplexExt\,F$) autonomous oscillation and ambient-coupled energy generation across ten parts (Fig.~\ref{fig:nonordered_bifurcation}):
+
+\begin{theorem}[Ordered-Field Rigidity No-Go vs.\ Emergent $\GFfive$ and $\ComplexExt\,F$ Self-Sustaining Generation (\texttt{M176})]
+\label{thm:m176_grand}
+Over any \texttt{[OrderedField F]}:
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Ordered-Field Extinction \& Rigidity (\texttt{Part~1}):} Positive-conductance Joule loss vanishes only at zero ($\sum_k G_k v_k^2=0\iff \forall k,\,v_k=0$), the isotropic cone collapses ($x^2+y^2=0\iff x=y=0$), energy-preserving multipliers collapse to $r\in\{+1,-1\}$, and midpoint $RC$ steps contract strictly ($E_{RC}(v_{n+1})<E_{RC}(v_n)$ for $v_n\neq 0$), forbidding nonzero periodic orbits.
+  \item \textbf{Finite Galois $\GFfive$ \& Unitary Cayley Rotors (\texttt{Parts~2--3}):} Instantiating $\NonOrderedField\,\GFfive$ ($\mathbb{F}_5$, $2^2\equiv -1$) yields non-trivial isotropic zero-loss states ($1^2+2^2=0$) and a period-4 zero-DC autonomous oscillator ($1\to 2\to 4\to 3\to 1$). Over $\ComplexExt\,F$, the choice-free midpoint Cayley rotor $\lambda_\alpha=(1+i\alpha)/(1-i\alpha)$ satisfies $|\lambda_\alpha|^2=1$, zero midpoint active work, and perpetual non-stationary energy-conserving rotation $z_n=\lambda_\alpha^n z_0$.
+  \item \textbf{$\PT$-Symmetric Dimer, Saturating Limit Cycles, $2\omega_0$ Parametric Gain, and Gyrator-$C$ Rings (\texttt{Parts~4--7}):} The $\PT$-symmetric dimer $H_{\PT}$~\cite{Bender1998,Schindler2011,Assawaworrarit2017} exhibits equal-energy real-frequency power transfer for $\kappa>G$, Exceptional-Point isotropic null-cone coalescence $z_1^2+z_2^2=0$ at $\kappa=G$, and autonomous gain-clamped lock for $G_0>\kappa$. Cross-coupled Van der Pol transconductance~\cite{VanDerPol1926} $g_m(R)=g_{m0}-\beta R$ obeys a strict threshold dichotomy ($g_{m0}\le G_{\mathrm{coil}}+G_{\mathrm{load}}$ extinction vs.\ $U(1)$ limit circle $R_*=(g_{m0}-G_{\mathrm{coil}}-G_{\mathrm{load}})/\beta$), completion-of-squares optimal load matching
+  \begin{equation}
+    P_{\mathrm{load},\max} = \frac{(g_{m0}-G_{\mathrm{coil}})^2}{4\beta} \quad\text{at}\quad G_{\mathrm{load}}^* = \frac{g_{m0}-G_{\mathrm{coil}}}{2},
+    \label{eq:m176_vdp}
+  \end{equation}
+  and strict discrete Riccati Lyapunov contraction. Galois-conjugate $2\omega_0$ pumping $I_{\mathrm{param}}(V)=(G+i\delta)V-i\eta\overline{V}$ generates active power iff $\eta>G$ with $\mathrm{SU}(1,1)$ Bogoliubov unitarity and over-unity reflection gain $|\Gamma_+|^2>1$. Lossless Tellegen gyrator-$C$ rings~\cite{Tellegen1948} synthesize coil-free inductance $L_{\mathrm{eff}}=C/g_m^2$ and deliver constant zero-ripple two-phase power $P_{2\phi}=G_{\mathrm{load}}R_0>0$.
+  \item \textbf{Bottom-Up 4-Channel First-Law Dichotomy \& $(1+Q_s^2/4)\times$ Conjugate Rectennas (\texttt{Parts~8--9}):} Tracking $\mathcal{S}=(z,E_{\mathrm{res}},W_{\mathrm{load}},W_{\mathrm{coil}})$ with internal pump $\Delta E_{\mathrm{pump}}$ cancelling identically yields $E_{\mathrm{tot}}(\mathcal{S}_N)-E_{\mathrm{init}}(\mathcal{S}_0)=\sum_{k<N}\Delta t_k P_{\mathrm{amb},k}$ without postulating conservation: sealed boxes ($P_{\mathrm{amb}}=0$) obey $W_{\mathrm{load},N}\le E_{\mathrm{init}}$ (exhausting $E_{\mathrm{res},N}<0$ if $R_*>0$ is held), whereas open ambient-replenished Cayley limit cycles overtake $E_{\mathrm{init}}$ linearly ($W_{\mathrm{load},N}/E_{\mathrm{init}}\to\infty$; $1{,}600\times$ at $N=1{,}000$ in \texttt{B176\_03}) at sub-unity ambient efficiency $\eta_{\mathrm{amb}}=G_{\mathrm{load}}/(G_{\mathrm{load}}+G_{\mathrm{coil}})\le 1$. Finally, complex-conjugate rectenna matching ($Z_L=\overline{Z_s}$) satisfies $P_{\mathrm{avail}}-P_L(Z_L)=|V_s|^2((R_L-R_s)^2+(X_L+X_s)^2)/(4R_s|Z_s+Z_L|^2)\ge 0$ and multiplies resistive harvest by $1+Q_s^2/4$ ($26\times$ at $Q_s=10$ in \texttt{B176\_05}).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Latex, thick]
+  % Left: OrderedField F Cage
+  \begin{scope}[xshift=0cm]
+    \draw[rounded corners=3.5pt, fill=softbg, draw=warnred!65] (0,-1.55) rectangle (5.45,1.55);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=warnred] at (0.14,1.44) {(a) $\OrderedField\,F$ Rigidity (\texttt{M176 P1})};
+    \node[align=left, anchor=west] at (0.16,0.72) {$\bullet\;\forall x,\, x^2\ge 0 \implies x^2+1\neq 0$};
+    \node[align=left, anchor=west] at (0.16,0.22) {$\bullet\;x^2+y^2=0 \iff x=y=0$};
+    \node[align=left, anchor=west] at (0.16,-0.28) {$\bullet\;r^2=1 \iff r\in\{+1,-1\}$};
+    \node[align=left, anchor=west, text=warnred] at (0.16,-0.82) {$\bullet\;$Midpoint $RC$: $E_{n+1}<E_n$ (extinction)};
+    \node[align=left, anchor=west, text=primary] at (0.16,-1.28) {$\bullet\;$Sealed $P_{\mathrm{amb}}=0 \implies W_{\mathrm{load},N}\le E_{\mathrm{init}}$};
+  \end{scope}
+
+  % Center: NonOrderedField K Bridge
+  \begin{scope}[xshift=6.05cm]
+    \draw[rounded corners=3.5pt, fill=accent!8, draw=accent!80] (0,-1.55) rectangle (5.75,1.55);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=accent] at (0.14,1.44) {(b) $\NonOrderedField\,K$ Lift (\texttt{M175--M176})};
+    \node[align=left, anchor=west] at (0.16,0.72) {$\bullet\;\GFfive$ ($\mathbb{F}_5$): $2^2\equiv -1$, period-4 zero-DC};
+    \node[align=left, anchor=west] at (0.16,0.22) {$\bullet\;\ComplexExt\,F$: total choice-free $\mathrm{inv}\langle a,b\rangle$};
+    \node[align=left, anchor=west] at (0.16,-0.28) {$\bullet\;$Sesquilinear Tellegen $\sum V_e\overline{I_e}=0$};
+    \node[align=left, anchor=west] at (0.16,-0.78) {$\bullet\;$Smith law: $1-|\Gamma|^2=\frac{4Z_0\operatorname{Re}Z}{|Z+Z_0|^2}$};
+    \node[align=left, anchor=west, text=accent] at (0.16,-1.28) {$\bullet\;$Cayley rotor: $|\lambda_\alpha|^2=1$, $z_n=\lambda_\alpha^n z_0$};
+  \end{scope}
+
+  % Right: Open Ambient Generation
+  \begin{scope}[xshift=12.40cm]
+    \draw[rounded corners=3.5pt, fill=tealacc!8, draw=tealacc!80] (0,-1.55) rectangle (5.80,1.55);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=tealacc] at (0.14,1.44) {(c) Emergent Generation (\texttt{M176 P4--P9})};
+    \node[align=left, anchor=west] at (0.16,0.72) {$\bullet\;\PT$ dimer ($\kappa>G$) \& EP null cone $z_1^2+z_2^2=0$};
+    \node[align=left, anchor=west] at (0.16,0.22) {$\bullet\;$VdP peak: $P_{\max}=(g_{m0}-G_{\mathrm{coil}})^2/(4\beta)$};
+    \node[align=left, anchor=west] at (0.16,-0.28) {$\bullet\;2\omega_0$ parametric $|\Gamma_+|^2>1$; gyrator-$C$ $P_{2\phi}$};
+    \node[align=left, anchor=west] at (0.16,-0.78) {$\bullet\;$Conjugate rectenna: $(1+Q_s^2/4)\times$ boost};
+    \node[align=left, anchor=west, text=tealacc] at (0.16,-1.28) {$\bullet\;P_{\mathrm{amb}}>0$: $W_{\mathrm{load},N}\to\infty$, $\eta_{\mathrm{amb}}\le 1$};
+  \end{scope}
+
+  \draw[->, line width=1.1pt, draw=primary] (5.50,0.0) -- (6.00,0.0);
+  \draw[->, line width=1.1pt, draw=primary] (11.85,0.0) -- (12.35,0.0);
+\end{tikzpicture}%
+}
+\caption{Algebraic and thermodynamic bifurcation across Wave~15 (\texttt{M175--M176}): lifting from $\OrderedField\,F$ (a) into $\NonOrderedField\,K$ (\texttt{GF5} and choice-free $\ComplexExt\,F$, b) unlocks autonomous rotation, $\PT$-symmetric dimers, saturating limit cycles, $2\omega_0$ parametric amplification, and $(1+Q_s^2/4)\times$ conjugate rectennas (c) while preserving bottom-up First-Law integrity across sealed vs.\ ambient-coupled boundaries.}
+\label{fig:nonordered_bifurcation}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Wave~14--15 Flagship Frontier Summary (\texttt{M173--M176}, \texttt{Packs 63--66}: 4 Zero-Axiom Modules, 1{,}199 Theorems [582 Public + 617 Private], 20/20 \texttt{100\% PHYSICAL\_COTS} \texttt{ngspice-39} Netlists, and Exact Rational/\texttt{DOP853} Oracles).}
+\label{tab:wave14_15_frontier}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{l l r r r >{\raggedright\arraybackslash}p{6.65cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mod.} & \textbf{Pack} & \textbf{Lines} & \textbf{Pub} & \textbf{Tot.} & \textbf{Constructive Zero-Axiom Frontier Result} & \textbf{Hardware / SPICE Verification} \\
+\midrule
+\texttt{M173} & \texttt{P63} (6/6) & 2{,}833 & 16 & 64 & Self-dual zero-Casimir $D_N$ $LC$ ring: $N=3$ hidden $SO(2)$ $\mathcal{L}_3$ lock vs.\ $N=4$ quartic breaking \& persistent DC circulation & $\overline{I_{\mathrm{loop}}}=\pm 0.159465\text{\,A}$; COTS varactor $\overline{V_{\mathrm{cm}}}=\pm 0.896818\text{\,mV}$ (20/20 MC). \\
+\texttt{M174} & \texttt{P64} (4/4) & 1{,}753 & 16 & 41 & Open parametric Mathieu self-start $P_{\mathrm{pump}}>P_{\mathrm{diss}}\iff m>2/Q$, $A_*^2=(m-2/Q_{\mathrm{tot}})/\kappa$ vs.\ closed back-action $\sum Q_{\mathrm{load}}\le H_{\mathrm{tot}}(0)$ & \texttt{B174\_01--B174\_04} PASS; \texttt{DOP853} $1.69\times 10^{-16}$ Hamiltonian monotonicity. \\
+\texttt{M175} & \texttt{P65} (4/4) & 7{,}027 & 242 & 538 & \texttt{NonOrderedField K}, total choice-free \texttt{ComplexExt F} inverse, ordering impossibility, sesquilinear Tellegen--Poynting, Brune, Zobel/Boucherot, Smith 3-way trichotomy & 6 universal $\mathbb{Q}(i)$/$50\,\Omega$ RF witnesses; \texttt{check\_m175\_*.py} + Pack~65 4/4 PASS. \\
+\texttt{M176} & \texttt{P66} (6/6) & 11{,}808 & 308 & 556 & \texttt{OrderedField} extinction No-Go vs.\ \texttt{GF5} period-4 oscillator, Cayley rotor, $\PT$ dimer/EP, VdP $P_{\max}$, $2\omega_0$ $|\Gamma_+|^2>1$, gyrator-$C$, 4-channel First-Law dichotomy, $(1+Q_s^2/4)\times$ rectenna & \texttt{B176\_01--B176\_06} PASS ($26\times$ rectenna, $9\times$ $|\Gamma_+|^2$, $1{,}600\times$ seed overtake); 24/24 \texttt{pytest}. \\
+\midrule
+\textbf{Total} & \textbf{20/20} & \textbf{23{,}421} & \textbf{582} & \textbf{1{,}199} & \textbf{582/582 \texttt{\#print axioms} zero-axiom verified (\texttt{M173--M176})} & \textbf{100\% \texttt{PHYSICAL\_COTS} across Packs 63--66} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Architectural Wave Summary of \texttt{\RepoVersion} (\lid{lean/\allowbreak{}axiomatic\_\allowbreak{}circuits.lean}: \ModuleCount\ Modules, \TotalTheorems\ Theorems) with Concrete Real-World Engineering Usage.}
+\label{tab:extended_waves}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{l r >{\raggedright\arraybackslash}p{7.1cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Range} & \textbf{Mod.} & \textbf{Primary Constructive Algebraic Scope} & \textbf{Real-World Engineering Usage} \\
+\midrule
+\texttt{M01--M48} & 48 & Core zero-axiom foundations, Bregman MNA, Third-Law thermal, 3D Yee, SQUID/MEMS, \texttt{M42} memcapacitor passivity refutation & Drift-free multiphysics EDA solver design, electro-thermal IC SOA checks, MEMS pull-in sizing, and compact-model passivity audits. \\
+\texttt{M49--M60} & 12 & Certified power, EMI, Woodbury fault-tomography, Zobel CPL, chopper-CDS, and GaN ZVS dead-time topologies & EV DC-link prechargers, buried-trace fault diagnosis, 3-winding zero-ripple EMI filters, and GaN half-bridge dead-time optimization. \\
+\texttt{M61--M72} & 12 & Two-sided LTI/reciprocal bounds (Bode--Fano, Foster) vs.\ time-switched, N-path, $\mathcal{PT}$-symmetric, and Ising models & Magnet-free CMOS full-duplexers, broadband switched-antenna matching, and analog Ising combinatorial accelerators. \\
+\texttt{M73--M84} & 12 & Discrete topological (SSH), $2T$ parametric, reversible Fredkin/Toffoli, hypercube, Kramers, and FitzHugh--Nagumo lattices & Disorder-tolerant LC band-edge filters, adiabatic/reversible logic gates, and active neuromorphic wave-propagation lines. \\
+\texttt{M85--M96} & 12 & Electromechanical and transduction electricity-generation bounds (SSHI piezo, WPT efficiency, thermal/radiative limits) & Self-powered IoT piezoelectric harvesters, inductive EV wireless charging pads, and electromechanical generator efficiency bounds. \\
+\texttt{M97--M108} & 12 & Frontier circuit topology (Electrical Braess, Hodge cohomology, DtN cloak, Bott--Duffin, Sierpinski $5/3$, $\pi$-flux caging) & Power-grid IR-drop layout verification (avoiding Braess bottlenecks), resistive cloak sensors, and localized $\pi$-flux RF cavities. \\
+\texttt{M109--M120} & 12 & Wave~8 (317 thms): Quantum-symplectic cQED (Fluxonium, $0\text{--}\pi$, KITE, GKP), Caves $G{-}1$ JTWPA, Cayley circulators, Majorana/Fibonacci braiding & Cryogenic quantum-processor readout chains, multi-pole Purcell filter sizing, and quantum-limited parametric amplifier noise budgeting. \\
+\texttt{M121--M132} & 12 & Wave~9 (284 thms): Passive levitation, Halbach $4\times$, inverse VRM, \'Cuk $0\text{\,A}$ ripple, Dowell planar interleaving, magnetic gears, G\"om\"ory cloaks & Multi-phase CPU/GPU VRM magnetics, zero-ripple DC--DC converters, brushless coaxial magnetic gears, and DC magnetic shielding. \\
+\texttt{M133--M136} & 4 & Wave~10 (85 core monolith thms): Diode-cloaked BIC \& Ohmic Zeno (\texttt{M133}), bottom-up 2-DOF work dichotomy (\texttt{M134}), arithmetic--harmonic aperture inversion (\texttt{M135}), charge-sharing braid algebra \& 4-sample Hankel BMS diagnostics (\texttt{M136}) & High-$Q$ diode-protected RF storage, actuator cycle passivity auditing, optical-aperture polarity sensors, and single-pin EV/ESS BMS cell-health \& minimum-heat balancing. \\
+\texttt{M137--M152} & 16 & Wave~11 (Table~\ref{tab:wave11_modules}): Inductive/signed-charge braids \& 1-cycle deadbeat rings (\texttt{M137--138, 145}), 4-tap M\"obius cross-ratio (\texttt{M139}), RC overshoot \& kinetic proofreading (\texttt{M140, 150}), Bridged-T notch/all-pass, Boucherot LCC, Gingell RC \& Wilkinson RF (\texttt{M141, 143--144, 146, 152}), Dickson/CW \& $R$--$2R$ ladders (\texttt{M142, 148}), active guard, boost RHPZ \& transposed busbars (\texttt{M147, 149, 151}) & Long-cable Pt100 metrology, 1-cycle ring BMS balancers, 85\,kHz EV wireless CC/CV chargers, image-reject RF front-ends, precision DACs, tri-state boost converters, and transposed GaN VRM busbars. \\
+\texttt{M153--M160} & 8 & Wave~12 (312 thms, Table~\ref{tab:wave12_modules}): Gain-incidence KCL \& dual-graph Tellegen (\texttt{M153}), cochain torsion \& open-aperture Poynting (\texttt{M154}), discrete Noether \& non-Hermitian Manley--Rowe (\texttt{M155}), symplectic/unitarity/momentum breaking (\texttt{M156}), frustrated $N$-cycle gauge holonomy (\texttt{M157, 160}), Hall Onsager \& $0$-L grounded-$RC$ rebound (\texttt{M158}), SPICE \texttt{method=trap} quartic perpetual motion vs.\ Itoh--Abe DG (\texttt{M159}), and Extended-Universe restoration (\texttt{M160}) & APD/SPAD frontends, antenna wave-port FDTD sign-off, varactor JPAs, CMOS isolators, tapped-SMES quench neutralizers, Hall circulators, and Discrete-Gradient SPICE sign-off. \\
+\texttt{M161--M172} & 12 & Wave~13 (529 thms, Table~\ref{tab:wave13_modules}): Inductorless Marx--Farey $RC$ Zeno holonomy (\texttt{M161}), non-perturbative $Y$--$\Delta$--$K_4$ stealth tomography (\texttt{M162}), secant--incremental Rayleigh splitting (\texttt{M163}), passive monotone trichotomy \& N-folded $K_4$ bridge (\texttt{M164}), Chiral Foster resistance compression (\texttt{M165}), sub-unity $\mathcal{Q}=7/9$ gyrator-$RLC$ TUR (\texttt{M166}), $4{:}1$ isothermal Johnson--Nyquist \& Thermal Hall ring (\texttt{M167}), Galois Reichert refutation \& rational Richards (\texttt{M168}), finite-nudge Tellegen--Kron learning \& diode LP (\texttt{M169}), 7-vertex catalysis heptagon \& $0\text{\,V}$ vacuum pumps (\texttt{M170}), SC-TLVR \& Clamped-Tellegen hybrid bound (\texttt{M171}), and capacitive-Hodge flux gauge \& $\mathbb{Z}_3$ Chebyshev tripler (\texttt{M172}) & Magnet-free switched-cap rotators, 3-pin fault tomography, passive N-curve folders, sub-equipartition clocks, thermal routers, rational RF synthesis, analog EP chips, AI/GPU VPD VRMs, and cQED flux modeling. \\
+\texttt{M173--M174} & 2 & Wave~14 (105 thms, Table~\ref{tab:wave14_15_frontier}): Self-dual zero-Casimir $D_4$ persistent DC circulation (\texttt{M173}); parametric Mathieu self-start $m>2/Q$ vs.\ closed back-action ceiling (\texttt{M174}) & Isolated lossless persistent-current resonators, parametric varactor amplifiers, and closed-box energy-budget auditing. \\
+\texttt{M175} & 1 & Wave~15A (538 thms, Table~\ref{tab:wave14_15_frontier}): \texttt{NonOrderedField K}, choice-free \texttt{ComplexExt F}, ordering No-Go, sesquilinear Tellegen--Poynting, Brune, Zobel/Boucherot, Smith trichotomy & AC phasor EDA sign-off, $50\,\Omega$ RF Smith-chart scattering verification, all-frequency Zobel equalizers, and Boucherot CC gyrators. \\
+\texttt{M176} & 1 & Wave~15B (556 thms, Table~\ref{tab:wave14_15_frontier}): \texttt{OrderedField} extinction No-Go vs.\ \texttt{GF5} period-4 oscillator, Cayley rotor, $\PT$ dimer/EP, VdP $P_{\max}$, $2\omega_0$ parametric gain, gyrator-$C$, First-Law dichotomy, $(1+Q_s^2/4)\times$ rectenna & $\PT$-symmetric WPT harvesters, self-starting BJT limit-cycle oscillators, inductorless CMOS quadrature rings, and high-$Q$ piezo/RF rectennas. \\
+\midrule
+\textbf{Total} & \textbf{\ModuleCount} & \textbf{\MonolithLines\ lines (\MonolithMB\,MB), \TotalTheorems\ theorems (\PublicTheoremsDecl\ pub + \PrivateTheoremsDecl\ priv, 100\% \texttt{Init}-only)} & \textbf{\PublicTheorems\ zero-axiom audits; \SpiceNetlistCount/\SpiceNetlistCount\ \texttt{ngspice-39} PASS (\SpicePackCount\ packs)} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ==============================================================================
+\section{Scope, Limitations, and Physical Bench Bounds}
+\label{sec:limitations}
+% ==============================================================================
+
+A rigorous peer-review assessment of formal verification in electrical engineering requires stating clearly what is---and is not---proved, and where ideal algebraic identities meet physical hardware tolerances:
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Algebraic Model Consistency vs.\ Continuum PDEs.} Proving an identity over \texttt{OrderedField F} certifies exact algebraic and discrete-time consistency of the discretized lumped or Yee-lattice model. It does not prove continuum convergence as $\Delta t\to 0$ or $\Delta x\to 0$, nor does it capture unmodeled parasitic physics (e.g., radiative EMI outside the modeled cavity, high-frequency skin effect, or dielectric breakdown).
+  \item \textbf{Exact Field Arithmetic vs.\ IEEE-754 Floating Point.} The Lean~4 proofs assume exact ordered-field arithmetic, whereas the Python and JavaScript solvers execute in IEEE-754 binary64 floating point. Although 22-term Maclaurin/Horner safeguards and independent conservation audits verify worst-case drift $\le 6.85\times 10^{-17}\text{\,J}$ across all 42 test cases, a formal floating-point rounding-error proof (e.g., via Flocq-style interval bounds) remains future work.
+  \item \textbf{Simulation Verification vs.\ Future Physical Bench Measurements.} All \SpiceNetlistCount/\SpiceNetlistCount\ passing \texttt{ngspice-39} benchmarks across \SpicePackCount\ packs (including 672 multi-tier parasitic-corner runs across Packs~1--42 plus 32 Wave-12, 48 Wave-13, and 20 Wave-14--15 100\%-\texttt{PHYSICAL\_COTS} benchmarks) (\SpicePhysCotsCount\ \texttt{PHYSICAL\_COTS}, \SpiceHybridCount\ \texttt{HYBRID\_ANALOG}, and \SpiceBehavCount\ \texttt{BEHAVIORAL\_EMULATION}) represent circuit-level or behavioral simulations, not physical PCB or breadboard measurements. Translating any topology to fabricated hardware requires vendor PDK/parasitic extraction and laboratory bench characterization.
+  \item \textbf{Realistic ESR, Passive Tolerance, and ADC Quantization Bounds.} On physical hardware, three practical bounds govern departures from exact algebraic limits:
+  \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \emph{Switch $R_{\mathrm{on}}$ and Capacitor ESR:} The $R_{\mathrm{on}}$-invariant Lagrange Joule-heat limit (\texttt{M06, M136}) requires complete equilibration across each switching dwell ($t_{\mathrm{dwell}} \gtrsim 5 (R_{\mathrm{on}} + \mathrm{ESR}_a + \mathrm{ESR}_b) C_{\mathrm{eq}}$); for typical COTS MOSFETs ($5\text{--}50\,\text{m}\Omega$) and film/electrolytic capacitors ($10\text{--}100\,\text{m}\Omega$ ESR), premature switching leaves residual unshared charge and shifts the effective contraction $\kappa$.
+    \item \emph{Component and Layout Tolerances:} Standard $\pm 0.1\%$ to $\pm 5\%$ passive and PCB layout tolerances perturb exact algebraic nulls---such as 9:1 BIC port cancellation (\texttt{M133}), $6{:}2{:}1$ iso-heat cone equality (\texttt{M136}), Bridged-T/Gingell/Wilkinson notches and isolation nulls (\texttt{M141, M144, M146}), mux $\Delta R_{\mathrm{on}}$ spread across 4-tap cross-ratio channels (\texttt{M139}), and off-center PCB busbar transposition placement $\alpha\neq 0.50$ where excess AC loss scales quadratically as $(1-2\alpha)^2$ (\texttt{M151})---turning ideal zero leakage into finite rejection floors quantified by the multi-tier parasitic stress runs.
+    \item \emph{ADC Quantization in Single-Pin Hankel Reconstruction (\texttt{M136}):} Because $\widehat{V}_\infty = (u_1 u_4 - u_2 u_3)/((u_1-u_2)-u_3+u_4)$ divides by the second voltage difference, practical EV/ESS BMS implementations require sufficient initial cell imbalance $|u_1 - u_2| \gg \Delta_{\mathrm{ADC}}$ (e.g., a 12--16 bit ADC with $\Delta_{\mathrm{ADC}}\approx 0.08\text{--}1.2\text{\,mV}$ on a $5\text{\,V}$ span, targeting $|u_1 - u_2| \gtrsim 50\text{\,mV}$) to prevent denominator noise amplification.
+  \end{itemize}
+  \item \textbf{\texttt{Init}-Only Zero-Axiom Isolation vs.\ \texttt{Mathlib} Interoperability.} Avoiding \texttt{Mathlib} and eliminating all kernel axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) guarantees self-contained compilation of all \MonolithLines\ lines of the unified monolith in stock Lean~4.15.0 under \texttt{-DwarningAsError=true} and maximal foundational trust, at the cost of explicit recursor and congruence engineering (\texttt{M01--M02}). Bridging \texttt{OrderedField F} to \texttt{Mathlib}'s \texttt{LinearOrderedField} would connect these constructive discrete invariants with continuum functional analysis.
+\end{enumerate}
+
+% ==============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+% ==============================================================================
+
+We have demonstrated that a \ModuleCount-module (\texttt{\RepoVersion}) body of multiphysics circuit theory---spanning graph cohomology, discrete-gradient MNA conservation, Third-Law electro-thermal barriers, 3D Maxwell--Yee lattices, algebraic MEMS pull-in, memcapacitor passivity refutations, quantum-symplectic braiding topology, industrial magnetics, nonlinear BIC/Zeno dynamics, bottom-up 2-DOF work dichotomies, arithmetic--harmonic DC polarity inversion, non-commutative switched-capacitor/inductive braids and 1-cycle wrap-around deadbeat rings, 4-tap projective M\"obius sensor metrology, Boucherot LCC wireless CC/CV gyration, Gingell polyphase RC and Wilkinson RF symmetry, kinetic proofreading selectivity amplification, proximity-coupled parallel-busbar current-reversal transposition cures, Wave~12's universal five-obstruction conservation-breaking dichotomies (\texttt{M153--M160}), Wave~13's twelve non-textbook \texttt{100\% PHYSICAL\_COTS} breakthroughs (\texttt{M161--M172}), Wave~14's isolated persistent-DC $D_4$ ring (\texttt{M173}) and parametric $m>2/Q$ vs.\ closed back-action dichotomy (\texttt{M174}), and Wave~15's constructive \texttt{NonOrderedField K} / choice-free \texttt{ComplexExt F} foundation (\texttt{M175}) and emergent \texttt{GF5}/\texttt{ComplexExt F} self-sustaining oscillation and ambient-coupled generation suite (\texttt{M176})---can be formally verified in stock \texttt{Init}-only Lean~4.15.0 with \textbf{100.0\% zero-axiom purity} (\MonolithLines\ lines / \MonolithMB\,MB; \TotalTheorems\ machine-checked theorems = \PublicTheoremsDecl\ public + \PrivateTheoremsDecl\ private; \PublicTheorems\ \texttt{\#print axioms} audits with 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}, and \texttt{-DwarningAsError=true}), mirrored 1-to-1 in a 22-axiom Python~3 discrete-gradient MNA simulator backed by 11 standalone verification oracles and an HTML5 Canvas laboratory, and independently cross-validated across \textbf{\SpiceNetlistCount/\SpiceNetlistCount\ passing \texttt{ngspice-39} netlists} in \SpicePackCount\ parallel packs (including 672 multi-tier parasitic-corner runs across Packs~1--42 plus 32 Wave-12, 48 Wave-13, and 20 Wave-14--15 100\%-\texttt{PHYSICAL\_COTS} benchmarks) covering all \ModuleCount/\ModuleCount\ \texttt{M}-modules plus \texttt{S27} (\SpicePhysCotsCount\ \texttt{PHYSICAL\_COTS}, \SpiceHybridCount\ \texttt{HYBRID\_ANALOG}, and \SpiceBehavCount\ \texttt{BEHAVIORAL\_EMULATION}). By deriving conservation, non-reciprocity, thermodynamic bounds, and emergent circuit paradoxes constructively from bottom-up algebraic mechanics while clearly separating formal proofs, SPICE simulations, and physical hardware tolerances, this work provides both a foundational benchmark for zero-axiom theorem proving and a practical blueprint for structure-preserving multiphysics engineering.
+
+
+\section*{Acknowledgments \& AI Assistance Disclosure}
+This work was directed, scoped, and curated by Ramesh Ganesan with substantial formalization, SPICE test-harness engineering, and manuscript drafting assistance from Google Gemini. While every formal theorem is independently machine-checked by the stock Lean~4.15.0 kernel with zero external axioms and every circuit benchmark is reproduced in \texttt{ngspice-39}, this preprint is shared as an exploratory open-source research release: physical modeling assumptions, prose interpretations, citations, and bench extrapolations may still contain errors or oversights, and constructive corrections or independent replications from the community are warmly welcomed. This manuscript and all accompanying repository artifacts are released under the Apache License 2.0.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.6pt}\setlength{\parskip}{0pt}
+
+\bibitem{Kirchhoff1845}
+G.~Kirchhoff, ``Ueber den Durchgang eines elektrischen Stromes durch eine Ebene, insbesondere durch eine kreisf\"ormige,'' \emph{Ann.\ Phys.\ Chem.}, vol.~140, no.~4, pp.~497--514, 1845.
+
+\bibitem{Tellegen1952}
+B.~D.~H. Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+
+\bibitem{Ho1975}
+C.-W. Ho, A.~E. Ruehli, and P.~A. Brennan, ``The modified nodal approach to network analysis,'' \emph{IEEE Trans.\ Circuits Syst.}, vol.~22, no.~6, pp.~504--509, 1975.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ 28th Int.\ Conf.\ Automated Deduction (CADE-28)}, LNCS vol.~12699, pp.~625--635, 2021.
+
+\bibitem{Gonzalez1996}
+O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, no.~5, pp.~449--467, 1996.
+
+\bibitem{Quispel2008}
+G.~R.~W. Quispel and D.~I. McLaren, ``A new class of energy-preserving numerical integration methods,'' \emph{J.\ Phys.\ A: Math.\ Theor.}, vol.~41, no.~4, p.~045206, 2008.
+
+\bibitem{vanderSchaft2014}
+A.~van~der~Schaft and D.~Jeltsema, ``Port-Hamiltonian systems theory: An introductory overview,'' \emph{Found.\ Trends Syst.\ Control}, vol.~1, no.~2--3, pp.~173--378, 2014.
+
+\bibitem{Bertotti1988}
+G.~Bertotti, ``General properties of power losses in soft ferromagnetic materials,'' \emph{IEEE Trans.\ Magn.}, vol.~24, no.~1, pp.~621--630, 1988.
+
+\bibitem{Chua1971}
+L.~O. Chua, ``Memristor---The missing circuit element,'' \emph{IEEE Trans.\ Circuit Theory}, vol.~18, no.~5, pp.~507--519, 1971.
+
+\bibitem{DiVentra2009}
+M.~Di~Ventra, Y.~V. Pershin, and L.~O. Chua, ``Circuit elements with memory: Memristors, memcapacitors, and meminductors,'' \emph{Proc.\ IEEE}, vol.~97, no.~10, pp.~1717--1724, 2009.
+
+\bibitem{Clausius1854}
+R.~Clausius, ``Ueber eine ver\"anderte Form des zweiten Hauptsatzes der mechanischen W\"armetheorie,'' \emph{Ann.\ Phys.\ Chem.}, vol.~169, no.~12, pp.~481--506, 1854.
+
+\bibitem{Kelvin1854}
+W.~Thomson (Lord Kelvin), ``On a dynamical theory of heat, Part V: Thermo-electric currents,'' \emph{Trans.\ R.\ Soc.\ Edinburgh}, vol.~21, pp.~123--171, 1854.
+
+\bibitem{Onsager1931}
+L.~Onsager, ``Reciprocal relations in irreversible processes. I,'' \emph{Phys.\ Rev.}, vol.~37, no.~4, pp.~405--426, 1931.
+
+\bibitem{Yee1966}
+K.~S. Yee, ``Numerical solution of initial boundary value problems involving Maxwell's equations in isotropic media,'' \emph{IEEE Trans.\ Antennas Propag.}, vol.~14, no.~3, pp.~302--307, 1966.
+
+\bibitem{Josephson1962}
+B.~D. Josephson, ``Possible new effects in superconductive tunnelling,'' \emph{Phys.\ Lett.}, vol.~1, no.~7, pp.~251--253, 1962.
+
+\bibitem{Nathanson1967}
+H.~C. Nathanson, W.~E. Newell, R.~A. Wickstrom, and J.~R. Davis, ``The resonant gate transistor,'' \emph{IEEE Trans.\ Electron Devices}, vol.~14, no.~3, pp.~117--133, 1967.
+
+\bibitem{Foster1924}
+R.~M. Foster, ``A reactance theorem,'' \emph{Bell Syst.\ Tech.\ J.}, vol.~3, no.~2, pp.~259--267, 1924.
+
+\bibitem{ManleyRowe1956}
+J.~M. Manley and H.~E. Rowe, ``Some general properties of nonlinear elements---Part I: General energy relations,'' \emph{Proc.\ IRE}, vol.~44, no.~7, pp.~904--913, 1956.
+
+\bibitem{Nyquist1928}
+H.~Nyquist, ``Thermal agitation of electric charge in conductors,'' \emph{Phys.\ Rev.}, vol.~32, no.~1, pp.~110--113, 1928.
+
+\bibitem{Kron1939}
+G.~Kron, \emph{Tensor Analysis of Networks}. New York, NY, USA: John Wiley \& Sons, 1939.
+
+\bibitem{Heaviside1887}
+O.~Heaviside, ``Electromagnetic induction and its propagation,'' \emph{The Electrician}, vol.~19, pp.~79--81, 1887.
+
+\bibitem{Bode1945}
+H.~W. Bode, \emph{Network Analysis and Feedback Amplifier Design}. New York, NY, USA: D.~Van Nostrand, 1945.
+
+\bibitem{Bender1998}
+C.~M. Bender and S.~Boettcher, ``Real spectra in non-Hermitian Hamiltonians having $\mathcal{PT}$ symmetry,'' \emph{Phys.\ Rev.\ Lett.}, vol.~80, no.~24, pp.~5243--5246, 1998.
+
+\bibitem{SSH1979}
+W.~P. Su, J.~R. Schrieffer, and A.~J. Heeger, ``Solitons in polyacetylene,'' \emph{Phys.\ Rev.\ Lett.}, vol.~42, no.~25, pp.~1698--1701, 1979.
+
+\bibitem{Fredkin1982}
+E.~Fredkin and T.~Toffoli, ``Conservative logic,'' \emph{Int.\ J.\ Theor.\ Phys.}, vol.~21, no.~3--4, pp.~219--253, 1982.
+
+\bibitem{WilczekZee1984}
+F.~Wilczek and A.~Zee, ``Appearance of gauge structure in simple dynamical systems,'' \emph{Phys.\ Rev.\ Lett.}, vol.~52, no.~24, pp.~2111--2114, 1984.
+
+\bibitem{FitzHugh1961}
+R.~FitzHugh, ``Impulses and physiological states in theoretical models of nerve membrane,'' \emph{Biophys.\ J.}, vol.~1, no.~6, pp.~445--466, 1961.
+
+\bibitem{Ngspice2023}
+P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release 39),'' \emph{ngspice.sourceforge.io}, 2023.
+
+\bibitem{Manucharyan2009}
+V.~E. Manucharyan, J.~Koch, L.~I. Glazman, and M.~H. Devoret, ``Fluxonium: Single Cooper-pair circuit free of charge offsets,'' \emph{Science}, vol.~326, no.~5949, pp.~113--116, 2009.
+
+\bibitem{Kitaev2003}
+A.~Yu. Kitaev, ``Fault-tolerant quantum computation by anyons,'' \emph{Ann.\ Phys.}, vol.~303, no.~1, pp.~2--30, 2003.
+
+\bibitem{Caves1982}
+C.~M. Caves, ``Quantum limits on noise in linear amplifiers,'' \emph{Phys.\ Rev.\ D}, vol.~26, no.~8, pp.~1817--1839, 1982.
+
+\bibitem{Ivanov2001}
+D.~A. Ivanov, ``Non-Abelian statistics of half-quantum vortices in $p$-wave superconductors,'' \emph{Phys.\ Rev.\ Lett.}, vol.~86, no.~2, pp.~268--271, 2001.
+
+\bibitem{Mallinson1973}
+J.~C. Mallinson, ``One-sided fluxes---A magnetic curiosity?,'' \emph{IEEE Trans.\ Magn.}, vol.~9, no.~4, pp.~678--682, 1973.
+
+\bibitem{Atallah2001}
+K.~Atallah and D.~Howe, ``A novel high-performance magnetic gear,'' \emph{IEEE Trans.\ Magn.}, vol.~37, no.~4, pp.~2844--2846, 2001.
+
+\bibitem{Gomory2012}
+F.~G\"om\"ory, M.~Solovyov, J.~\v{S}ouc, C.~Navau, J.~Prat-Camps, and A.~Sanchez, ``Experimental realization of a magnetic cloak,'' \emph{Science}, vol.~335, no.~6075, pp.~1466--1468, 2012.
+
+\bibitem{FriedrichWintgen1985}
+H.~Friedrich and D.~Wintgen, ``Interfering resonances and bound states in the continuum,'' \emph{Phys.\ Rev.\ A}, vol.~32, no.~6, pp.~3231--3242, 1985.
+
+\bibitem{Koshelev2018}
+K.~Koshelev, S.~Lepeshov, M.~Liu, A.~Bogdanov, and Y.~Kivshar, ``Asymmetric metasurfaces with high-$Q$ resonances governed by bound states in the continuum,'' \emph{Phys.\ Rev.\ Lett.}, vol.~121, no.~19, p.~193903, 2018.
+
+\bibitem{Choi2018}
+Y.~Choi, C.~Hahn, J.~W. Yoon, and S.~H. Song, ``Observation of an anti-PT-symmetric exceptional point and energy-difference conserving dynamics in electrical circuit resonators,'' \emph{Nat.\ Commun.}, vol.~9, p.~2182, 2018.
+
+\bibitem{MitchellChiao1997}
+M.~W. Mitchell and R.~Y. Chiao, ``Negative group delay and `fronts' in a causal system: An experiment with very low frequency bandpass amplifiers,'' \emph{Phys.\ Lett.\ A}, vol.~230, no.~3--4, pp.~133--138, 1997.
+
+
+\bibitem{Roebel1914}
+L.~Roebel, ``Conductor for electrical machines,'' U.S.\ Patent 1,144,252, 1915 (German Patent DE277012, 1912).
+
+\bibitem{Boucherot1919}
+P.~Boucherot, ``Syst\`emes de distribution \`a intensit\'e constante obtenus au moyen de capacit\'es et de self-inductances,'' \emph{Rev.\ G\'en.\ \'Electr.}, vol.~5, pp.~203--211, 1919.
+
+\bibitem{Wilkinson1960}
+E.~J. Wilkinson, ``An $N$-way hybrid power divider,'' \emph{IRE Trans.\ Microw.\ Theory Tech.}, vol.~8, no.~1, pp.~116--118, 1960.
+
+\bibitem{Gingell1973}
+M.~J. Gingell, ``Single sideband modulation using sequence asymmetric polyphase networks,'' \emph{Electr.\ Commun.}, vol.~48, no.~1--2, pp.~21--25, 1973.
+
+\bibitem{Hopfield1974}
+J.~J. Hopfield, ``Kinetic proofreading: A new mechanism for reducing errors in biosynthetic processes requiring high specificity,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~71, no.~10, pp.~4135--4139, 1974.
+
+\bibitem{Dickson1976}
+J.~F. Dickson, ``On-chip high-voltage generation in MNOS integrated circuits using an improved voltage multiplier technique,'' \emph{IEEE J.\ Solid-State Circuits}, vol.~11, no.~3, pp.~374--378, 1976.
+
+\bibitem{Poynting1884}
+J.~H. Poynting, ``On the transfer of energy in the electromagnetic field,'' \emph{Philos.\ Trans.\ R.\ Soc.\ Lond.}, vol.~175, pp.~343--361, 1884.
+
+\bibitem{Noether1918}
+E.~Noether, ``Invariante Variationsprobleme,'' \emph{Nachr.\ Ges.\ Wiss.\ G\"ottingen, Math.-Phys.\ Kl.}, pp.~235--257, 1918.
+
+\bibitem{Casimir1945}
+H.~B.~G. Casimir, ``On Onsager's principle of microscopic reversibility,'' \emph{Rev.\ Mod.\ Phys.}, vol.~17, no.~2--3, pp.~343--350, 1945.
+
+\bibitem{Wilson1974}
+K.~G. Wilson, ``Confinement of quarks,'' \emph{Phys.\ Rev.\ D}, vol.~10, no.~8, pp.~2445--2459, 1974.
+
+\bibitem{ItohAbe1988}
+T.~Itoh and K.~Abe, ``Hamiltonian-conserving discrete canonical equations based on variational difference quotients,'' \emph{J.\ Comput.\ Phys.}, vol.~76, no.~1, pp.~85--102, 1988.
+
+
+\bibitem{Brune1931}
+O.~Brune, ``Synthesis of a finite two-terminal network whose driving-point impedance is a prescribed function of frequency,'' \emph{J.\ Math.\ Phys.}, vol.~10, no.~3, pp.~191--236, 1931.
+
+\bibitem{Zobel1928}
+O.~J.~Zobel, ``Distortion correction in electrical circuits with constant resistance recurrent networks,'' \emph{Bell Syst.\ Tech.\ J.}, vol.~7, no.~3, pp.~438--534, 1928.
+
+\bibitem{Smith1939}
+P.~H.~Smith, ``Transmission line calculator,'' \emph{Electronics}, vol.~12, no.~1, pp.~29--31, Jan.\ 1939.
+
+\bibitem{Tellegen1948}
+B.~D.~H.~Tellegen, ``The gyrator, a new electric network element,'' \emph{Philips Res.\ Rep.}, vol.~3, pp.~81--101, Apr.\ 1948.
+
+\bibitem{Kurokawa1965}
+K.~Kurokawa, ``Power waves and the scattering matrix,'' \emph{IEEE Trans.\ Microw.\ Theory Tech.}, vol.~13, no.~2, pp.~194--202, Mar.\ 1965.
+
+\bibitem{VanDerPol1926}
+B.~van der Pol, ``On `relaxation-oscillations','' \emph{Lond.\ Edinb.\ Dubl.\ Phil.\ Mag.}, vol.~2, no.~11, pp.~978--992, Nov.\ 1926.
+
+\bibitem{Schindler2011}
+J.~Schindler, A.~Li, M.~C.~Zheng, F.~M.~Ellis, and T.~Kottos, ``Experimental study of active LRC circuits with $\mathcal{PT}$ symmetries,'' \emph{Phys.\ Rev.\ A}, vol.~84, no.~4, p.~040101(R), Oct.\ 2011.
+
+\bibitem{Assawaworrarit2017}
+S.~Assawaworrarit, X.~Yu, and S.~Fan, ``Robust wireless power transfer using a nonlinear parity--time-symmetric circuit,'' \emph{Nature}, vol.~546, no.~7658, pp.~387--390, Jun.\ 2017.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,50 @@
+# Axiomatic Circuit Theory — Lean 4 Formalization (`v1.76.0` / `v176`)
+
+Machine-checked, strictly constructive Lean 4 formalization of circuit theory, electromagnetism, thermodynamics, complex AC phasor/scattering algebra, non-ordered field self-sustaining oscillation, ambient-coupled energy generation, and multiphysics across **176 modules (`M01`–`M176`)** and **6,769 zero-axiom theorems** (**5,049 public**, **1,720 private**; **262,355 lines**, `14,496,426` bytes), built on stock Lean `Init` with **zero Mathlib dependencies** and **zero axioms**.
+
+## Zero-Axiom Guarantee
+
+Every theorem in the unified `v176` monolith (`axiomatic_circuits.lean`, **262,355 lines**, `14,496,426` bytes) and standalone monographs compiles under stock **Lean 4.15.0** with `-DwarningAsError=true` and passes **5,050 / 5,050** `#print axioms` kernel audits with:
+
+- `propext`: **0**
+- `Quot.sound`: **0**
+- `Classical.choice`: **0**
+- `sorryAx`: **0**
+- Custom `axiom` declarations: **0**
+- Compiler warnings: **0**
+
+See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.76.0` audit record.
+
+## Repository Layout (`lean/`)
+
+| Path | Description |
+| :--- | :--- |
+| `lean-toolchain` | Pins `leanprover/lean4:v4.15.0` |
+| `lakefile.toml` | Lake package config (`v1.76.0`: targets `AxiomaticCircuits`, `M175Monograph`, and `M176Monograph` with `-DwarningAsError=true`) |
+| `verify_zero_axioms.sh` | End-to-end build and zero-axiom `#print axioms` audit script (`--m176`, `--m175`, `--lake`, or custom target) |
+| `m176_non_ordered_field_self_sustaining_generation_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**19,886 lines**, **556 theorems** = **308 public** + **248 private**, **308/308** `#print axioms` audits) formalizing emergent non-ordered field self-sustaining oscillation, isotropic Cayley rotors, and ambient-coupled energy generation across finite `GF5` and continuous `ComplexExt F` |
+| `m175_non_ordered_field_complex_ext_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**8,011 lines**, **538 theorems** = **242 public** + **296 private**, **242/242** `#print axioms` audits) defining `NonOrderedField K` and `ComplexExt F` with total multiplicative inverse, complex phasor Tellegen/Poynting, and Smith-chart unitarity proofs |
+| `field_lean_v176_176modules_6769theorems_zero_axiom.zip` | Compressed `v1.76.0` release bundle containing the verified `axiomatic_circuits.lean` monolith (`262,355` lines), `v176_zero_axiom_audit_summary.json`, and standalone monographs |
+| `v176_zero_axiom_audit_summary.json` | Machine-readable `v1.76.0` / `v176` line, byte, theorem, and `#print axioms` audit counts |
+| `modules/` | **176** per-module `.lean` section files (`Module_01`–`Module_176`) split from the monolith for browsing and diffing |
+
+### Monolith vs. Modular Structure
+
+- **Unified monolith (`axiomatic_circuits.lean`)**: The canonical, self-contained compilation target inside `field_lean_v176_176modules_6769theorems_zero_axiom.zip` (**262,355 lines**, `14,496,426` bytes). It defines the `OrderedField` foundation (`Module 1`), `NonOrderedField K` and `ComplexExt F` (`Module 175`), emergent non-ordered field self-sustaining oscillation & ambient-coupled energy generation across `GF5` and `ComplexExt F` (`Module 176`), and all multiphysics modules inside `namespace AxiomaticCircuits`, ending with **5,050** `#print axioms` checks.
+- **Standalone zero-axiom monographs (`m176_non_ordered_field_self_sustaining_generation_monograph.lean` & `m175_non_ordered_field_complex_ext_monograph.lean`)**: Directly executable via `lean -DwarningAsError=true` or `./verify_zero_axioms.sh` (`308/308` and `242/242` `#print axioms` audits respectively) with zero archive unpacking required.
+- **Per-module files (`modules/Module_*.lean`)**: Individual `section ... end` extracts corresponding to each module (`M01`–`M176`, including `Module_176.lean` at `11,808` lines) for reading, citation, and targeted splicing.
+
+## Quick Start: Build & Audit
+
+1. **Verify the standalone `M176` (`GF5` & `ComplexExt F` self-sustaining oscillation & generation) and `M175` monographs directly**:
+   ```bash
+   chmod +x verify_zero_axioms.sh
+   ./verify_zero_axioms.sh m176_non_ordered_field_self_sustaining_generation_monograph.lean
+   ./verify_zero_axioms.sh m175_non_ordered_field_complex_ext_monograph.lean
+   ```
+2. **Unpack and audit the full `v1.76.0` (`v176`) monolith** in `lean/`:
+   ```bash
+   unzip -o field_lean_v176_176modules_6769theorems_zero_axiom.zip
+   lake build AxiomaticCircuits
+   ./verify_zero_axioms.sh
+   ```
