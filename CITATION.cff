@@ -3,7 +3,9 @@ message: "If you use this software, Lean 4 formalization, or SPICE verification 
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
 version: "1.76.0"
-date-released: "2026-12-15"
+date-released: "2026-12-16"
+repository-code: "https://github.com/ai-personas/field-lean"
+url: "https://ai-personas.github.io/field-lean/"
 license: Apache-2.0
 authors:
   - family-names: "Ganesan"

@@ -1,12 +1,12 @@
 # FieldLean (`v1.76.0`)
 
-[![Lean 4.15.0](https://img.shields.io/badge/Lean-4.15.0%20Init--only-blue)](lean/)
-[![Zero Axioms](https://img.shields.io/badge/Axioms-0%20propext%20%7C%200%20Quot.sound%20%7C%200%20Classical.choice%20%7C%200%20sorryAx-brightgreen)](docs/THEOREM_ENCYCLOPEDIA_INDEX.md)
-[![Theorems](https://img.shields.io/badge/Theorems-6%2C769%20%28176%20modules%29-informational)](docs/THEOREM_ENCYCLOPEDIA_INDEX.md)
-[![SPICE](https://img.shields.io/badge/ngspice--39-324%2F324%20PASS-success)](spice/)
+[![Verify Lean 4.15.0](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml)
+[![Verify SPICE Suite](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml)
+[![Verify Simulator](https://github.com/ai-personas/field-lean/actions/workflows/verify-simulator.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-simulator.yml)
+[![Web Lab Pages](https://github.com/ai-personas/field-lean/actions/workflows/pages.yml/badge.svg)](https://ai-personas.github.io/field-lean/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **324-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and an **HTML5 Canvas** browser lab.
+Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **324-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and a live **[HTML5 Canvas Circuit Lab](https://ai-personas.github.io/field-lean/)**.
 
 Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]` (`GF5`, `ComplexExt F`), cellular cochains, graph incidence matrices, and branch constitutive laws—conservation laws, passivity ceilings, and conservation-breaking dichotomies emerge algebraically rather than by postulate.
 
@@ -14,10 +14,10 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Lean 4.15.0 Proofs** | [`lean/`](lean/) · [`lean/modules/`](lean/modules/) | 176 modules (`M01–M176` + `S27`), 262,355 lines, **6,769 theorems** (5,049 public + 1,720 private), **5,050/5,050** `#print axioms` checks passing (`-DwarningAsError=true`) |
+| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | 176 modules (`M01–M176` + `S27`), 262,355 lines, **6,769 theorems**, **5,050/5,050** kernel `#print axioms` checks passing (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `-DwarningAsError=true`), plus CI-verified `M177Monograph` preview (114 theorems) |
 | **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **324/324 PASS** across 66 parallel `ngspice-39` packs (`M01–M176` + `S27`) |
 | **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`) + 11 automated verification oracles |
-| **HTML5 Browser Lab** | [`web/`](web/) | Zero-dependency interactive circuit & energy-ledger simulator ([`field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html)) |
+| **HTML5 Browser Lab** | [Live Web Lab](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | Zero-dependency interactive circuit & energy-ledger simulator |
 | **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 176 per-module catalogs (`docs/theorems/`), illustrated diagrams |
 | **Preprints & LaTeX** | [`papers/`](papers/) · [Releases](https://github.com/ai-personas/field-lean/releases) | [Flagship v1.76 preprint](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf), 183 per-module preprints, visual guides, encyclopedia, LaTeX sources; 8,332 individual theorem PDFs attached to Release `v1.76.0` |
 
@@ -35,10 +35,16 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 
 **1. Verify Lean 4.15.0 Proofs (Zero Axioms)**
 ```bash
-elan toolchain install leanprover/lean4:v4.15.0
-elan override set leanprover/lean4:v4.15.0
-lean -DwarningAsError=true lean/m176_non_ordered_field_self_sustaining_generation_monograph.lean
-bash lean/verify_zero_axioms.sh
+# elan auto-detects leanprover/lean4:v4.15.0 from root lean-toolchain
+ulimit -s unlimited
+lake build AxiomaticCircuits
+
+# Run kernel #print axioms zero-axiom audits
+bash lean/verify_zero_axioms.sh        # 5,050/5,050 monolith checks
+bash lean/verify_zero_axioms.sh --m176 # standalone M176 monograph
+
+# Or compile a standalone monograph directly
+lean -DwarningAsError=true --tstack=131072 lean/m176_non_ordered_field_self_sustaining_generation_monograph.lean
 ```
 
 **2. Run the Python Simulator & Oracles**
@@ -57,7 +63,7 @@ python3 spice/03_runners_and_results/verify_m176_spice_suite.py
 ```
 
 **4. Open the Interactive Web Lab**
-Open [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) directly in any modern browser.
+Launch the live deployment at **[ai-personas.github.io/field-lean](https://ai-personas.github.io/field-lean/)** or open [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) locally.
 
 ## Authorship, Citation & License
 

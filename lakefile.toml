@@ -1,0 +1,34 @@
+name = "field_lean"
+version = "1.76.0"
+srcDir = "lean"
+defaultTargets = ["AxiomaticCircuits"]
+
+# Enforce zero warnings and 128 MB worker thread stack for the 262k-line monolith
+moreLeanArgs = ["-DwarningAsError=true", "--tstack=131072"]
+moreServerArgs = ["-DwarningAsError=true", "--tstack=131072"]
+
+[[lean_lib]]
+name = "AxiomaticCircuits"
+# Unified v1.76.0 monolith (lean/axiomatic_circuits.lean):
+# 176 modules (M01-M176), 262,355 lines, 6,769 zero-axiom theorems
+# (5,049 public + 1,720 private), 5,050 #print axioms audits
+roots = ["axiomatic_circuits"]
+
+[[lean_lib]]
+name = "M175Monograph"
+# Standalone Module 175 monograph: NonOrderedField K & ComplexExt F
+# (8,011 lines, 538 zero-axiom theorems = 242 public + 296 private)
+roots = ["m175_non_ordered_field_complex_ext_monograph"]
+
+[[lean_lib]]
+name = "M176Monograph"
+# Standalone Module 176 monograph: Emergent Non-Ordered Field Self-Sustaining
+# Oscillation & Ambient-Coupled Energy Generation across GF5 and ComplexExt F
+# (19,886 lines, 556 zero-axiom theorems = 308 public + 248 private)
+roots = ["m176_non_ordered_field_self_sustaining_generation_monograph"]
+
+[[lean_lib]]
+name = "M177Monograph"
+# Standalone Module 177 preview monograph: Zero-Axiom Categorical Root Foundation
+# (2,376 lines, 114 zero-axiom theorems, 13 #print axioms audits)
+roots = ["m177_zero_axiom_categorical_root_foundation_monograph"]

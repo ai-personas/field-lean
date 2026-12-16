@@ -5,73 +5,146 @@ on:
     branches: [main]
     paths:
       - "lean/**"
+      - "lakefile.toml"
+      - "lean-toolchain"
       - ".github/workflows/verify-lean.yml"
   pull_request:
     paths:
       - "lean/**"
+      - "lakefile.toml"
+      - "lean-toolchain"
       - ".github/workflows/verify-lean.yml"
   workflow_dispatch:
 
 jobs:
-  lean-zero-axiom:
+  static-and-monographs:
+    name: Static Guard, Sync & Monographs (M175–M177)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install elan and Lean 4.15.0
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.15.0
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Verify Lean and Lake toolchain versions
-        run: |
-          lean --version
-          lake --version
-
-      - name: Unpack v1.76.0 AxiomaticCircuits monolith if zipped
-        working-directory: lean
-        run: |
-          if [ ! -f axiomatic_circuits.lean ] && [ -f field_lean_v176_176modules_6769theorems_zero_axiom.zip ]; then
-            unzip -o field_lean_v176_176modules_6769theorems_zero_axiom.zip
-          fi
-          ls -lh axiomatic_circuits.lean m175_non_ordered_field_complex_ext_monograph.lean m176_non_ordered_field_self_sustaining_generation_monograph.lean
-
-      - name: Static zero-axiom, Init-only, and v1.76.0 metric guard
+      - name: Static zero-axiom, anti-cheat, and monolith-sync guard
         run: |
           python3 - << 'EOF'
-          import pathlib, re, sys
+          import hashlib, pathlib, re, sys, zipfile
+
+          lean_dir = pathlib.Path("lean")
+          forbidden = {
+              "custom axiom declaration": r"^\s*axiom\b",
+              "sorry token": r"\bsorry\b",
+              "native_decide tactic": r"\bnative_decide\b",
+              "unsafe keyword": r"\bunsafe\b",
+              "@[implemented_by] attribute": r"@\[[^\]]*implemented_by\b",
+              "@[extern] attribute": r"@\[[^\]]*extern\b",
+              "Lean.trustCompiler": r"\b(?:Lean\.)?trustCompiler\b",
+              "Lean.ofReduceBool": r"\b(?:Lean\.)?ofReduceBool\b",
+          }
+
           bad = []
-          for p in sorted(pathlib.Path("lean").rglob("*.lean")):
+          lean_files = sorted(lean_dir.rglob("*.lean"))
+          assert lean_files, "No .lean files found under lean/"
+          for p in lean_files:
               txt = p.read_text(encoding="utf-8", errors="replace")
-              if re.search(r"^\s*axiom\b", txt, re.M):
-                  bad.append((str(p), "custom axiom declaration"))
               stripped = re.sub(r"/-.*?-/", "", txt, flags=re.S)
               stripped = re.sub(r"--.*", "", stripped)
-              if re.search(r"\bsorry\b", stripped):
-                  bad.append((str(p), "sorry token"))
+              for label, pat in forbidden.items():
+                  if re.search(pat, stripped, re.M):
+                      bad.append((str(p), label))
+
           if bad:
               for f, r in bad:
                   print(f"FAIL: {f}: {r}")
               sys.exit(1)
 
-          mono = pathlib.Path("lean/axiomatic_circuits.lean")
-          if mono.exists():
-              txt = mono.read_text(encoding="utf-8", errors="replace")
-              thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
-              print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
-              print(f"axiomatic_circuits.lean: {thm_count} theorems, {print_axioms} #print axioms checks (v1.76.0 target: 176 modules / 6,769 theorems / 5,050 #print axioms)")
-          print("Static zero-axiom scan passed.")
+          # Verify unpacked lean/axiomatic_circuits.lean matches the zip bundle byte-for-byte
+          mono = lean_dir / "axiomatic_circuits.lean"
+          zbundle = lean_dir / "field_lean_v176_176modules_6769theorems_zero_axiom.zip"
+          assert mono.exists(), "lean/axiomatic_circuits.lean must exist unpacked in repo"
+          assert zbundle.exists(), "lean/field_lean_v176_176modules_6769theorems_zero_axiom.zip missing"
+          mono_bytes = mono.read_bytes()
+          with zipfile.ZipFile(zbundle) as zf:
+              zip_mono_bytes = zf.read("axiomatic_circuits.lean")
+          if hashlib.sha256(mono_bytes).hexdigest() != hashlib.sha256(zip_mono_bytes).hexdigest():
+              print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
+              sys.exit(1)
+
+          # Verify all 176 v1.76.0 modules exist and Module_177 matches M177 monograph
+          mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
+          assert len(mods) >= 177, f"Expected >= 177 module files, found {len(mods)}"
+          m177_txt = (lean_dir / "m177_zero_axiom_categorical_root_foundation_monograph.lean").read_text()
+          mod177_txt = (lean_dir / "modules" / "Module_177.lean").read_text()
+          m177_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", m177_txt, re.M))
+          mod177_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", mod177_txt, re.M))
+          missing_177 = sorted(mod177_thms - m177_thms)
+          assert not missing_177, f"Module_177 theorems missing from M177 monograph: {missing_177}"
+
+          txt = mono_bytes.decode("utf-8", errors="replace")
+          thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
+          print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
+          print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens).")
+          print(f"Monolith SHA-256 parity OK: {thm_count} theorems, {print_axioms} #print axioms checks.")
           EOF
 
-      - name: Build AxiomaticCircuits (176 modules / 6,769 theorems / 5,050 #print axioms)
-        working-directory: lean
+      - name: Install elan (auto-detects root lean-toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify elan auto-detected Lean 4.15.0 from root lean-toolchain
+        run: |
+          lean --version | grep -F "4.15.0"
+          lake --version
+
+      - name: Lake build standalone monographs (M175, M176, M177)
+        run: |
+          ulimit -s unlimited
+          lake build M175Monograph M176Monograph M177Monograph
+
+      - name: Enforce #print axioms zero-axiom audits on M175, M176, and M177
+        run: |
+          bash lean/verify_zero_axioms.sh --m175
+          bash lean/verify_zero_axioms.sh --m176
+          bash lean/verify_zero_axioms.sh --m177
+
+  monolith-lake-build:
+    name: Lake Build AxiomaticCircuits Monolith (176 modules)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (auto-detects root lean-toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4.15.0 toolchain
+        run: |
+          lean --version | grep -F "4.15.0"
+          lake --version
+
+      - name: Build AxiomaticCircuits via root lakefile.toml
         run: |
           ulimit -s unlimited
           lake build AxiomaticCircuits
 
-      - name: Build standalone monographs M175Monograph and M176Monograph
-        working-directory: lean
+  monolith-zero-axiom-audit:
+    name: Kernel #print axioms Audit (5,050/5,050 Zero Axioms)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (auto-detects root lean-toolchain)
         run: |
-          ulimit -s unlimited
-          lake build M175Monograph M176Monograph
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4.15.0 toolchain
+        run: |
+          lean --version | grep -F "4.15.0"
+
+      - name: Enforce 5,050/5,050 #print axioms zero-axiom audit on axiomatic_circuits.lean
+        run: |
+          bash lean/verify_zero_axioms.sh
