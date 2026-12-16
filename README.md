@@ -15,7 +15,7 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | 176 modules (`M01–M176` + `S27`), 262,355 lines, **6,769 theorems**, **5,050/5,050** kernel `#print axioms` checks passing (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `-DwarningAsError=true`), plus CI-verified `M177Monograph` preview (114 theorems) |
+| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | 176 modules (`M01–M176` + `S27`), 262,355 lines, **6,769 theorems**, **5,050/5,050** kernel `#print axioms` checks passing (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `-DwarningAsError=true`) |
 | **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **324/324 PASS** across 66 parallel `ngspice-39` packs (`M01–M176` + `S27`) |
 | **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`) + 11 automated verification oracles |
 | **HTML5 Browser Lab** | [Live Web Lab](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | Zero-dependency interactive circuit & energy-ledger simulator |

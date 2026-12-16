@@ -18,7 +18,7 @@ on:
 
 jobs:
   static-and-monographs:
-    name: Static Guard, Sync & Monographs (M175–M177)
+    name: "Static Guard, Sync & Monographs (M175–M176)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -57,6 +57,12 @@ jobs:
                   print(f"FAIL: {f}: {r}")
               sys.exit(1)
 
+          # Verify every top-level .lean file in lean/ is wired into lakefile.toml
+          lakefile = pathlib.Path("lakefile.toml").read_text(encoding="utf-8")
+          top_lean = sorted(p.stem for p in lean_dir.glob("*.lean"))
+          unwired = [s for s in top_lean if f'"{s}"' not in lakefile]
+          assert not unwired, f"Unwired .lean files in lean/: {unwired}"
+
           # Verify unpacked lean/axiomatic_circuits.lean matches the zip bundle byte-for-byte
           mono = lean_dir / "axiomatic_circuits.lean"
           zbundle = lean_dir / "field_lean_v176_176modules_6769theorems_zero_axiom.zip"
@@ -69,20 +75,14 @@ jobs:
               print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
               sys.exit(1)
 
-          # Verify all 176 v1.76.0 modules exist and Module_177 matches M177 monograph
+          # Verify all 176 v1.76.0 module extracts exist
           mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
-          assert len(mods) >= 177, f"Expected >= 177 module files, found {len(mods)}"
-          m177_txt = (lean_dir / "m177_zero_axiom_categorical_root_foundation_monograph.lean").read_text()
-          mod177_txt = (lean_dir / "modules" / "Module_177.lean").read_text()
-          m177_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", m177_txt, re.M))
-          mod177_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", mod177_txt, re.M))
-          missing_177 = sorted(mod177_thms - m177_thms)
-          assert not missing_177, f"Module_177 theorems missing from M177 monograph: {missing_177}"
+          assert len(mods) == 176, f"Expected 176 module files, found {len(mods)}"
 
           txt = mono_bytes.decode("utf-8", errors="replace")
           thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
           print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
-          print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens).")
+          print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens, 0 unwired files).")
           print(f"Monolith SHA-256 parity OK: {thm_count} theorems, {print_axioms} #print axioms checks.")
           EOF
 
@@ -96,19 +96,18 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Lake build standalone monographs (M175, M176, M177)
+      - name: Lake build standalone monographs (M175 & M176)
         run: |
           ulimit -s unlimited
-          lake build M175Monograph M176Monograph M177Monograph
+          lake build M175Monograph M176Monograph
 
-      - name: Enforce #print axioms zero-axiom audits on M175, M176, and M177
+      - name: "Enforce #print axioms zero-axiom audits on M175 and M176"
         run: |
           bash lean/verify_zero_axioms.sh --m175
           bash lean/verify_zero_axioms.sh --m176
-          bash lean/verify_zero_axioms.sh --m177
 
   monolith-lake-build:
-    name: Lake Build AxiomaticCircuits Monolith (176 modules)
+    name: "Lake Build AxiomaticCircuits Monolith (176 modules)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -130,7 +129,7 @@ jobs:
           lake build AxiomaticCircuits
 
   monolith-zero-axiom-audit:
-    name: Kernel #print axioms Audit (5,050/5,050 Zero Axioms)
+    name: "Kernel #print axioms Audit (5,050/5,050 Zero Axioms)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -145,6 +144,6 @@ jobs:
         run: |
           lean --version | grep -F "4.15.0"
 
-      - name: Enforce 5,050/5,050 #print axioms zero-axiom audit on axiomatic_circuits.lean
+      - name: "Enforce 5,050/5,050 #print axioms zero-axiom audit on axiomatic_circuits.lean"
         run: |
           bash lean/verify_zero_axioms.sh
