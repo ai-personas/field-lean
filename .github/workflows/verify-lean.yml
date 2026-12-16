@@ -67,9 +67,11 @@ jobs:
       - name: Build AxiomaticCircuits (176 modules / 6,769 theorems / 5,050 #print axioms)
         working-directory: lean
         run: |
+          ulimit -s unlimited
           lake build AxiomaticCircuits
 
       - name: Build standalone monographs M175Monograph and M176Monograph
         working-directory: lean
         run: |
+          ulimit -s unlimited
           lake build M175Monograph M176Monograph

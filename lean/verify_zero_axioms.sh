@@ -100,7 +100,7 @@ echo "=== [3/4] Typechecking $(basename "${TARGET_FILE}") with -DwarningAsError=
 AUDIT_LOG="$(mktemp)"
 trap 'rm -f "${AUDIT_LOG}"' EXIT
 
-lean -DwarningAsError=true "${TARGET_FILE}" >"${AUDIT_LOG}" 2>&1
+lean -DwarningAsError=true --tstack=131072 "${TARGET_FILE}" >"${AUDIT_LOG}" 2>&1
 echo "Typecheck passed with 0 errors and 0 warnings."
 
 echo "=== [4/4] Auditing #print axioms output for zero axioms ==="

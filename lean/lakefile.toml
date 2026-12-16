@@ -2,9 +2,9 @@ name = "axiomatic_circuits"
 version = "1.76.0"
 defaultTargets = ["AxiomaticCircuits"]
 
-# Enforce zero warnings across all Lean 4.15.0 builds (paired with lean-toolchain)
-moreLeanArgs = ["-DwarningAsError=true"]
-moreServerArgs = ["-DwarningAsError=true"]
+# Enforce zero warnings and sufficient worker thread stack (128 MB) for the 262k-line monolith
+moreLeanArgs = ["-DwarningAsError=true", "--tstack=131072"]
+moreServerArgs = ["-DwarningAsError=true", "--tstack=131072"]
 
 [[lean_lib]]
 name = "AxiomaticCircuits"
