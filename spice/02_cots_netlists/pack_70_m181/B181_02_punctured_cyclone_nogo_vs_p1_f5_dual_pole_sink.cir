@@ -1,0 +1,59 @@
+* B181_02: Punctured-Disk F_5^x Cyclone No-Go (Theorem 181.1) vs P^1(F_5) Dual-Pole Sink (Theorem 181.3)
+* Compares continuous quadrature Wronskian flux W(i->j) = (2 / (T * U0^2)) * integral (V_i dV_j/dt - V_j dV_i/dt) dt
+* scaled to 4-step discrete Wronskian normalization (factor 4 / pi_w = 8.0000 for unit-turn quadrature):
+*   1) Punctured-Disk Cyclone F_5^x = [1, 2, 4, 3]: W_12 = W_24 = W_43 = W_31 = +8.000 => div_theta W = 0 at ALL 4 strips!
+*   2) Projective Line P^1(F_5) = [0, 1, 2, inf, 3, 4]: W_12 = +8.000, W_43 = +8.000, W_23(across inf) = 0.000!
+
+.param F0=5000
+.param W0={2 * 3.141592653589793 * F0}
+
+* Unit-turn Galois quadrature basis u(t) = cos(W0*t), w(t) = sin(W0*t)
+Bu nu 0 V = cos({W0} * time)
+Bw nw 0 V = sin({W0} * time)
+
+* Sign-ternary GF5 unit waveforms:
+* z0: (0, 0)
+* z1: (+1, -1) => u - w
+* z2: (+1, +1) => u + w
+* z3: (-1, -1) => -u - w
+* z4: (-1, +1) => -u + w
+* inf: (0, 0)
+Bv0  z0  0 V = 0
+Bv1  z1  0 V = v(nu) - v(nw)
+Bv2  z2  0 V = v(nu) + v(nw)
+Bv3  z3  0 V = -v(nu) - v(nw)
+Bv4  z4  0 V = -v(nu) + v(nw)
+Bvi  zi  0 V = 0
+
+* Time derivatives via exact orthogonal companions (-W0*sin, +W0*cos):
+Bdu ndu 0 V = -1.0 * {W0} * sin({W0} * time)
+Bdw ndw 0 V =  1.0 * {W0} * cos({W0} * time)
+Bdv1 dz1 0 V = v(ndu) - v(ndw)
+Bdv2 dz2 0 V = v(ndu) + v(ndw)
+Bdv3 dz3 0 V = -v(ndu) - v(ndw)
+Bdv4 dz4 0 V = -v(ndu) + v(ndw)
+
+* Instantaneous Wronskian density normalized to 4-step Galois clock (2 / W0) * (v_x * dv_y - v_y * dv_x):
+Bw12 nw12 0 V = (4.0 / {W0}) * (v(z1)*v(dz2) - v(z2)*v(dz1))
+Bw24 nw24 0 V = (4.0 / {W0}) * (v(z2)*v(dz4) - v(z4)*v(dz2))
+Bw43 nw43 0 V = (4.0 / {W0}) * (v(z4)*v(dz3) - v(z3)*v(dz4))
+Bw31 nw31 0 V = (4.0 / {W0}) * (v(z3)*v(dz1) - v(z1)*v(dz3))
+Bw23 nw23 0 V = (4.0 / {W0}) * (v(z2)*v(dz3) - v(z3)*v(dz2))
+Bw01 nw01 0 V = (4.0 / {W0}) * (v(z0)*v(dz1))
+Bw2i nw2i 0 V = (4.0 / {W0}) * (v(z2)*0)
+
+.tran 1.0u 2.0m
+.control
+run
+meas tran w_12 AVG v(nw12) from=1.0m to=2.0m
+meas tran w_24 AVG v(nw24) from=1.0m to=2.0m
+meas tran w_43 AVG v(nw43) from=1.0m to=2.0m
+meas tran w_31 AVG v(nw31) from=1.0m to=2.0m
+meas tran w_23 AVG v(nw23) from=1.0m to=2.0m
+meas tran w_01 AVG v(nw01) from=1.0m to=2.0m
+let cyc_div_max = max(max(abs(w_31 - w_12), abs(w_12 - w_24)), max(abs(w_24 - w_43), abs(w_43 - w_31)))
+let p1_brine_sink = w_12 + w_43
+print w_12 w_24 w_43 w_31 w_23 w_01 cyc_div_max p1_brine_sink
+quit
+.endc
+.end

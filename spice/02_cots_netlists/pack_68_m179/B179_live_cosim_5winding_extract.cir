@@ -1,0 +1,81 @@
+* Live Co-Simulation 5-Winding COTS Transformer Phasor Extractor
+.param F0=4000.0
+.param W0={2 * 3.141592653589793 * F0}
+.param U0=0.45
+.param C_FULL=34.11u
+.param R_FULL=0.240
+
+Bvc p_c 0 V = {U0} * (1.0 - exp(-time / 0.5m)) * cos({W0} * time)
+Bvs p_s 0 V = {U0} * (1.0 - exp(-time / 0.5m)) * sin({W0} * time)
+Vmc p_c pc1 0
+Vms p_s ps1 0
+Rpc pc1 pc2 8m
+Rps ps1 ps2 8m
+
+Lcp pc2 0   47u
+Lc1 c1a 0   47u
+Lc2 c2a 0   188u
+Lc3 0   c3a 188u
+Lc4 0   c4a 47u
+Kca_1 Lcp Lc1 0.996
+Kca_2 Lcp Lc2 0.996
+Kca_3 Lcp Lc3 0.996
+Kca_4 Lcp Lc4 0.996
+Kca_5 Lc1 Lc2 0.996
+Kca_6 Lc1 Lc3 0.996
+Kca_7 Lc1 Lc4 0.996
+Kca_8 Lc2 Lc3 0.996
+Kca_9 Lc2 Lc4 0.996
+Kca_10 Lc3 Lc4 0.996
+
+Lsp ps2 0   47u
+Ls1 c1a s1b 188u
+Ls2 s2b c2a 47u
+Ls3 c3a s3b 47u
+Ls4 s4b c4a 188u
+Ksa_1 Lsp Ls1 0.996
+Ksa_2 Lsp Ls2 0.996
+Ksa_3 Lsp Ls3 0.996
+Ksa_4 Lsp Ls4 0.996
+Ksa_5 Ls1 Ls2 0.996
+Ksa_6 Ls1 Ls3 0.996
+Ksa_7 Ls1 Ls4 0.996
+Ksa_8 Ls2 Ls3 0.996
+Ksa_9 Ls2 Ls4 0.996
+Ksa_10 Ls3 Ls4 0.996
+
+Rs0 0   e0 1m
+Rs1 s1b e1 10m
+Rs2 s2b e2 10m
+Rs3 s3b e3 10m
+Rs4 s4b e4 10m
+
+Cdl0 e0 w0 {C_FULL}
+Cdl1 e1 w1 {C_FULL}
+Cdl2 e2 w2 {C_FULL}
+Cdl3 e3 w3 {C_FULL}
+Cdl4 e4 w4 {C_FULL}
+
+Rw0 w0 wn {R_FULL}
+Rw1 w1 wn {R_FULL}
+Rw2 w2 wn {R_FULL}
+Rw3 w3 wn {R_FULL}
+Rw4 w4 wn {R_FULL}
+Rwn wn 0  10Meg
+
+Bpin npin 0 V = v(p_c)*i(Vmc) + v(p_s)*i(Vms)
+Bedl nedl 0 V = 0.5 * {C_FULL} * ((v(e0)-v(w0))^2 + (v(e1)-v(w1))^2 + (v(e2)-v(w2))^2 + (v(e3)-v(w3))^2 + (v(e4)-v(w4))^2)
+
+.tran 2.5u 6.0m
+.control
+run
+meas tran pin_w AVG v(npin) from=5.0m to=6.0m
+meas tran edl_max MAX v(nedl) from=5.0m to=6.0m
+meas tran edl_min MIN v(nedl) from=5.0m to=6.0m
+meas tran edl_avg AVG v(nedl) from=5.0m to=6.0m
+let rip_pct = 100.0 * (edl_max - edl_min) / edl_avg
+print pin_w rip_pct
+wrdata /working_dir/c_a0a5dc184659eadd/artifacts/file_generation/ttl=63d/output/pack_68_m179_spice/live_5winding_waveforms.txt v(e0) v(e1) v(e2) v(e3) v(e4)
+quit
+.endc
+.end

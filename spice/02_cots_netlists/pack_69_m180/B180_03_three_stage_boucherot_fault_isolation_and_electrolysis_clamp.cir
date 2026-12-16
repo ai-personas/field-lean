@@ -1,0 +1,90 @@
+* B180_03: 3-Stage Parallel Resonant Boucherot L-C-L Busbar (f0 = 50 kHz) Fault Firewall & Non-Electrolysis Clamp
+* COTS Wurth WE-HCF L = 47 uH (DCR = 22 mOhm), KEMET C0G C = 215.63 nF (ESR = 10 mOhm), X0 = 14.765 Ohm
+*   Stage 1: Suffering catastrophic 1 mOhm conductive silt bridge dead-short!
+*   Stage 2: Healthy sterile Si3N4 nanopore wafer with +/-2% COTS capacitance & water-resistance spread
+*   Stage 3: Healthy tapered nanoporous polishing stage during [2.3m, 2.5m], then hit by a 100 kOhm air-lock
+*            open-circuit bubble fault at t = 2.6m while protected by the 1.20 V non-electrolysis clamp!
+
+.param PI=3.141592653589793
+.param F_BUS=50k
+.param W_BUS={2 * PI * F_BUS}
+
+Bbus nbus 0 V = 2.5 * (1.0 - exp(-time / 120u)) * sin({W_BUS} * time)
+.model DCLAMP D(IS=1e-9 N=1.05 RS=0.05)
+
+* ==============================================================================
+* STAGE 1 BRANCH: 1 mOhm Conductive Silt Bridge Dead-Short Fault
+* ==============================================================================
+Vs1 nbus a1 0
+L1a a1 m1 47u
+R1a m1 b1 22m
+C1  b1 c1 215.63n
+Rc1 c1 0  10m
+L1b b1 d1 47u
+R1b d1 out1 22m
+Rsilt_short out1 0 1m
+
+* ==============================================================================
+* STAGE 2 BRANCH: Healthy Sterile Si3N4 Nanopore Wafer (+/-2% COTS Component Spread)
+* ==============================================================================
+Vs2 nbus a2 0
+L2a a2 m2 47u
+R2a m2 b2 22m
+C2  b2 c2 215.63n
+Rc2 c2 0  10m
+L2b b2 d2 47u
+R2b d2 out2 22m
+
+Cs2_1 out2 w2_1 4.61u
+Rw2_1 w2_1 0    24.5
+Cs2_2 out2 w2_2 4.79u
+Rw2_2 w2_2 0    23.5
+Cs2_3 out2 w2_3 4.66u
+Rw2_3 w2_3 0    24.2
+Cs2_4 out2 w2_4 4.74u
+Rw2_4 w2_4 0    23.8
+Bv2_abs nv2_abs 0 V = abs(v(out2))
+
+* ==============================================================================
+* STAGE 3 BRANCH: Tapered Nanoporous Polishing Stage + Dynamic Air-Lock Fault + 1.20 V Clamp
+* Healthy polishing impedance (R = 6.2 Ohm + C_edl = 47 uF) for t < 2.6 ms,
+* switching smoothly to 100 kOhm air-lock open fault for t > 2.6 ms!
+* ==============================================================================
+Vs3 nbus a3 0
+L3a a3 m3 47u
+R3a m3 b3 22m
+C3  b3 c3 215.63n
+Rc3 c3 0  10m
+L3b b3 d3 47u
+R3b d3 out3 22m
+
+C3_edl out3 w3_p 47u
+B3_load w3_p 0 I = v(w3_p) / (6.2 + 99993.8 * (0.5 + 0.5 * tanh((time - 2.6m) / 20u)))
+
+Vp3 clp3_p 0  0.62
+Vn3 clp3_n 0 -0.62
+Dp3 out3   clp3_p DCLAMP
+Dn3 clp3_n out3   DCLAMP
+Bv3_abs nv3_abs 0 V = abs(v(out3))
+
+.tran 0.5u 4.6m
+.control
+run
+* Interval 1 [2.3m, 2.5m]: Stage 1 dead-short vs Stage 2 healthy vs Stage 3 healthy polishing
+meas tran i1_short_rms    RMS i(Vs1)     from=2.3m to=2.5m
+meas tran i2_healthy_rms  RMS i(Vs2)     from=2.3m to=2.5m
+meas tran i3_polish_rms   RMS i(Vs3)     from=2.3m to=2.5m
+meas tran v2_healthy_pk   MAX v(nv2_abs) from=2.3m to=2.5m
+meas tran v3_polish_pk    MAX v(nv3_abs) from=2.3m to=2.5m
+
+* Interval 2 [4.4m, 4.6m]: Stage 1 dead-short + Stage 3 air-lock open fault clamped < 1.20 V, Stage 2 uninterrupted!
+meas tran i1_short_post   RMS i(Vs1)     from=4.4m to=4.6m
+meas tran i2_unint_rms    RMS i(Vs2)     from=4.4m to=4.6m
+meas tran v2_unint_pk     MAX v(nv2_abs) from=4.4m to=4.6m
+meas tran v3_airlock_pk   MAX v(nv3_abs) from=4.4m to=4.6m
+
+let quarantine_ratio = i2_unint_rms / i1_short_post
+print i1_short_post i2_unint_rms i3_polish_rms quarantine_ratio v2_healthy_pk v2_unint_pk v3_polish_pk v3_airlock_pk
+quit
+.endc
+.end

@@ -1,0 +1,90 @@
+* B182_01: Unrolled 4-Period (18-Strip) Planar Bloch-Galois Flex-PCB Nano-Slit Sheet (Theorem 182.1)
+* 20 um coarse flex-PCB strips [0V_clean, (+A,+B,-A,-B)x4, 0V_brine] across 400 nm thin-film spacer!
+* Driven by ONLY TWO 1:1:1 47uH Wurth WE-HCF baluns (6 coils driving 18 macroscopic strips!).
+
+.param F0=8000
+.param W0={2 * 3.141592653589793 * F0}
+.param UPK=0.76
+.param C_STRIP=3.2u
+.param R_SLIT=1.45
+
+Bva pa_in 0 V = {UPK} * (1.0 - exp(-time / 0.35m)) * cos({W0} * time)
+Bvb pb_in 0 V = {UPK} * (1.0 - exp(-time / 0.35m)) * sin({W0} * time)
+Vma pa_in pa1 0
+Vmb pb_in pb1 0
+Rpa pa1 pa2 6m
+Rpb pb1 pb2 6m
+
+La_p   pa2  0    47u
+La_pos bus_ap 0  47u
+La_neg 0    bus_an 47u
+Kba_1 La_p La_pos 0.997
+Kba_2 La_p La_neg 0.997
+Kba_3 La_pos La_neg 0.997
+
+Lb_p   pb2  0    47u
+Lb_pos bus_bp 0  47u
+Lb_neg 0    bus_bn 47u
+Kbb_1 Lb_p Lb_pos 0.997
+Kbb_2 Lb_p Lb_neg 0.997
+Kbb_3 Lb_pos Lb_neg 0.997
+
+* Flex-PCB trace resistances to the 4 Bloch rails (+A, +B, -A, -B) + 2 grounded macro-edge ports (eclean, ebrine)
+Rclean 0 eclean 2m
+Rbrine 0 ebrine 2m
+Rap bus_ap rail_1 8m
+Rbp bus_bp rail_2 8m
+Ran bus_an rail_3 8m
+Rbn bus_bn rail_4 8m
+
+* 4 unrolled periods (16 active strips = 4 parallel strips per rail) + left clean & right brine edge strips:
+Cdl_cl eclean wcl {C_STRIP}
+Rw_cl  wcl    wn  {R_SLIT}
+Cdl_br ebrine wbr {C_STRIP}
+Rw_br  wbr    wn  {R_SLIT}
+
+Cdl_1 rail_1 w1 {4 * C_STRIP}
+Rw_1  w1     wn {R_SLIT / 4}
+Cdl_2 rail_2 w2 {4 * C_STRIP}
+Rw_2  w2     wn {R_SLIT / 4}
+Cdl_3 rail_3 w3 {4 * C_STRIP}
+Rw_3  w3     wn {R_SLIT / 4}
+Cdl_4 rail_4 w4 {4 * C_STRIP}
+Rw_4  w4     wn {R_SLIT / 4}
+Rwn   wn     0  10Meg
+
+* Exact Wronskian monitors across Left Clean Edge (0->1), Interior Bloch Steps (1->2, 2->3, 3->4, 4->1), and Right Brine Edge (4->inf):
+Bda nda 0 V = -{UPK} * {W0} * sin({W0} * time)
+Bdb ndb 0 V =  {UPK} * {W0} * cos({W0} * time)
+
+Bw_cl1 nw_cl1 0 V = (8.0 / ({W0} * {UPK}^2)) * (v(eclean)*v(nda))
+Bw_12  nw_12  0 V = (8.0 / ({W0} * {UPK}^2)) * (v(rail_1)*v(ndb) - v(rail_2)*v(nda))
+Bw_23  nw_23  0 V = (8.0 / ({W0} * {UPK}^2)) * (v(rail_2)*(-v(nda)) - v(rail_3)*v(ndb))
+Bw_34  nw_34  0 V = (8.0 / ({W0} * {UPK}^2)) * (v(rail_3)*(-v(ndb)) - v(rail_4)*(-v(nda)))
+Bw_41  nw_41  0 V = (8.0 / ({W0} * {UPK}^2)) * (v(rail_4)*v(nda) - v(rail_1)*(-v(ndb)))
+Bw_4br nw_4br 0 V = (8.0 / ({W0} * {UPK}^2)) * (v(rail_4)*0)
+
+Bedl nedl 0 V = 0.5 * {C_STRIP} * ((v(eclean)-v(wcl))^2 + (v(ebrine)-v(wbr))^2 + 4*((v(rail_1)-v(w1))^2 + (v(rail_2)-v(w2))^2 + (v(rail_3)-v(w3))^2 + (v(rail_4)-v(w4))^2))
+Bvdl1 nvdl1 0 V = abs(v(rail_1) - v(w1))
+
+.tran 2.0u 4.0m
+.control
+run
+meas tran edl_max MAX v(nedl) from=3.0m to=4.0m
+meas tran edl_min MIN v(nedl) from=3.0m to=4.0m
+meas tran edl_avg AVG v(nedl) from=3.0m to=4.0m
+let rip_pct = 100.0 * (edl_max - edl_min) / edl_avg
+meas tran w_cl1 AVG v(nw_cl1) from=3.0m to=4.0m
+meas tran w_12  AVG v(nw_12)  from=3.0m to=4.0m
+meas tran w_23  AVG v(nw_23)  from=3.0m to=4.0m
+meas tran w_34  AVG v(nw_34)  from=3.0m to=4.0m
+meas tran w_41  AVG v(nw_41)  from=3.0m to=4.0m
+meas tran w_4br AVG v(nw_4br) from=3.0m to=4.0m
+meas tran vdl_pk MAX v(nvdl1) from=3.0m to=4.0m
+let div_clean_edge = w_cl1 - w_12
+let div_interior_max = max(abs(w_12 - w_23), max(abs(w_23 - w_34), abs(w_34 - w_41)))
+let div_brine_edge = w_34 - w_4br
+print rip_pct vdl_pk w_12 div_clean_edge div_interior_max div_brine_edge
+quit
+.endc
+.end

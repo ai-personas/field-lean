@@ -1,14 +1,24 @@
-name: Verify ngspice-39 Hardware Suite (v1.76.0)
+name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–71)
 
 on:
   push:
     branches: [main]
     paths:
       - "spice/**"
+      - "simulator/checks/check_m178_*.py"
+      - "simulator/checks/check_m179_*.py"
+      - "simulator/checks/check_m180_*.py"
+      - "simulator/checks/check_m181_*.py"
+      - "simulator/checks/check_m182_*.py"
       - ".github/workflows/verify-spice.yml"
   pull_request:
     paths:
       - "spice/**"
+      - "simulator/checks/check_m178_*.py"
+      - "simulator/checks/check_m179_*.py"
+      - "simulator/checks/check_m180_*.py"
+      - "simulator/checks/check_m181_*.py"
+      - "simulator/checks/check_m182_*.py"
       - ".github/workflows/verify-spice.yml"
   workflow_dispatch:
 
@@ -39,10 +49,24 @@ jobs:
         run: |
           python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py
 
-      - name: Run M175 standalone SPICE verification suite
+      - name: Run M175 and M176 standalone SPICE verification suites
         run: |
           python3 spice/03_runners_and_results/verify_m175_spice_suite.py
-
-      - name: Run M176 standalone SPICE verification suite
-        run: |
           python3 spice/03_runners_and_results/verify_m176_spice_suite.py
+
+      - name: Run M178–M182 COTS SPICE Packs 67–71 (20 netlists)
+        run: |
+          python3 spice/03_runners_and_results/pack_67_m178_sbcg_cdi_water_filter_spice.py
+          python3 spice/03_runners_and_results/pack_68_m179_gf5_vortex_water_filter_spice.py
+          python3 spice/03_runners_and_results/pack_69_m180_total_water_purifier_spice.py
+          python3 spice/03_runners_and_results/pack_70_m181_optimal_math_water_system_spice.py
+          python3 spice/03_runners_and_results/pack_71_m182_seawater_bloch_intercalation_spice.py
+
+      - name: Run ngspice-coupled M178–M182 co-simulation oracles
+        run: |
+          pytest -v \
+            simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
+            simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
+            simulator/checks/check_m180_total_solid_state_water_purifier.py \
+            simulator/checks/check_m181_pure_math_theorem_tournament.py \
+            simulator/checks/check_m182_zero_litho_seawater_purifier.py

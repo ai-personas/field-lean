@@ -1,0 +1,66 @@
+* B178_02: 4-Stage Resonant L-C-L Boucherot Immittance-Gyrator Busbar (f0 = 50 kHz)
+* COTS L = 47 uH (DCR = 22 mOhm), C = 215.63 nF (ESR = 10 mOhm), X0 = 2*pi*50k*47u = 14.765 Ohm
+* Soft-started 50 kHz AC bus so high-Q dead-shorted tank reaches true steady state without turn-on ringing
+Bbus nbus 0 V = 3.0 * (1.0 - exp(-time / 120u)) * sin(2 * 3.141592653589793 * 50k * time)
+
+* Stage 1 (Brackish 12 Ohm)
+Vs1 nbus a1 0
+L1a a1 m1 47u
+R1a m1 b1 22m
+C1  b1 c1 215.63n
+Rc1 c1 0  10m
+L1b b1 d1 47u
+R1b d1 out1 22m
+Vo1 out1 w1 0
+Rwater1 w1 0 12
+
+* Stage 2 (Dead-Short Scale Fault 1 mOhm)
+Vs2 nbus a2 0
+L2a a2 m2 47u
+R2a m2 b2 22m
+C2  b2 c2 215.63n
+Rc2 c2 0  10m
+L2b b2 d2 47u
+R2b d2 out2 22m
+Vo2 out2 w2 0
+Rshort2 w2 0 1m
+
+* Stage 3 (Clean Drinking Water 90 Ohm)
+Vs3 nbus a3 0
+L3a a3 m3 47u
+R3a m3 b3 22m
+C3  b3 c3 215.63n
+Rc3 c3 0  10m
+L3b b3 d3 47u
+R3b d3 out3 22m
+Vo3 out3 w3 0
+Rwater3 w3 0 90
+
+* Stage 4 (Air-Lock Fouled 100 kOhm + 1.20V Non-Electrolysis Clamp)
+Vs4 nbus a4 0
+L4a a4 m4 47u
+R4a m4 b4 22m
+C4  b4 c4 215.63n
+Rc4 c4 0  10m
+L4b b4 d4 47u
+R4b d4 out4 22m
+Rfoul4 out4 0 100k
+.model DCLAMP D(IS=1e-9 N=1.05 RS=0.05)
+Vp4 clp_p 0 0.52
+Vn4 clp_n 0 -0.52
+Dp4 out4 clp_p DCLAMP
+Dn4 clp_n out4 DCLAMP
+
+.tran 0.5u 4.5m
+.control
+run
+meas tran iin1_rms RMS i(Vs1) from=4.3m to=4.5m
+meas tran iin2_rms RMS i(Vs2) from=4.3m to=4.5m
+meas tran iin3_rms RMS i(Vs3) from=4.3m to=4.5m
+meas tran icell1_rms RMS i(Vo1) from=4.3m to=4.5m
+meas tran icell3_rms RMS i(Vo3) from=4.3m to=4.5m
+meas tran vout4_max MAX v(out4) from=4.3m to=4.5m
+print iin1_rms iin2_rms iin3_rms icell1_rms icell3_rms vout4_max
+quit
+.endc
+.end

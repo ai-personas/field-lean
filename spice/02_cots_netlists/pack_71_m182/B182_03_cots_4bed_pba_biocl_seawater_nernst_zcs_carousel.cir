@@ -1,0 +1,57 @@
+* B182_03: 4-Bed Sub-Debye 3.2A PBA/BiOCl Seawater Nernst-Intercalation ZCS Carousel (Theorem 182.6)
+* Models realistic Na_xCu[Fe(CN)_6] / BiOCl crystal-cage intercalation bed discharging from
+* V_high = 0.80 V (brine-loaded plateau, < 1.23 V non-Cl2/O2 clamp!) across 3 staggered intermediate
+* carousel midpoint beds held at E_Nernst + (5/6, 3/6, 1/6)*dV0 via COTS Infineon OptiMOS 8mOhm
+* ZCS half-sine transfers + Wurth 68uH / 16mOhm inductor!
+
+.param C_INT=10m
+.param E_NERNST=0.18
+.param L_ZCS=68u
+.param R_ZCS=24m
+
+* Active crystal bed: C_int in series with reversible Nernst chemical potential E_NERNST = 0.18V
+* Initial over-Nernst swing dV0 = 0.62 V (total initial terminal voltage = 0.18 + 0.62 = 0.80 V < 1.23 V!)
+Vnernst n_nernst 0 {E_NERNST}
+Cbed    n_cap    n_nernst {C_INT} ic=0.62
+Rasr    n_bed    n_cap    8m
+
+* 3 Staggered intermediate carousel midpoint rails at E_Nernst + (5/6, 3/6, 1/6)*0.62V:
+Vstep1 r1 0 {E_NERNST + 0.516667}
+Vstep2 r2 0 {E_NERNST + 0.310000}
+Vstep3 r3 0 {E_NERNST + 0.103333}
+
+* Half-period T_half = pi * sqrt(68u * 10m) = 2.5906 ms -> 3 ZCS half-sine transfers:
+Bsw1 g1 0 V = (time > 0.10m && time < 2.6906m) ? 5 : 0
+Bsw2 g2 0 V = (time > 3.00m && time < 5.5906m) ? 5 : 0
+Bsw3 g3 0 V = (time > 6.00m && time < 8.5906m) ? 5 : 0
+
+S1 n_bed lx1 g1 0 SW_ZCS
+L1 lx1   ly1 {L_ZCS}
+R1 ly1   r1  {R_ZCS}
+
+S2 n_bed lx2 g2 0 SW_ZCS
+L2 lx2   ly2 {L_ZCS}
+R2 ly2   r2  {R_ZCS}
+
+S3 n_bed lx3 g3 0 SW_ZCS
+L3 lx3   ly3 {L_ZCS}
+R3 ly3   r3  {R_ZCS}
+
+.model SW_ZCS SW(Vt=2.5 Vh=0.1 Ron=8m Roff=10Meg)
+
+* Track capacitive swing energy recovered into intermediate carousel reservoirs (above E_Nernst floor):
+Bp_rec nprec 0 V = (v(r1) - {E_NERNST})*i(Vstep1) + (v(r2) - {E_NERNST})*i(Vstep2) + (v(r3) - {E_NERNST})*i(Vstep3)
+Bvsw   nvsw  0 V = v(n_cap) - v(n_nernst)
+
+.tran 5u 9.2m uic
+.control
+run
+meas tran e_rec_swing INTEG v(nprec) from=0m to=9.0m
+meas tran vbed_max MAX v(n_bed) from=0m to=9.0m
+meas tran vswing_end FIND v(nvsw) at=9.0m
+let e_swing_init = 0.5 * 10e-3 * (0.62^2)
+let swing_rec_pct = 100.0 * e_rec_swing / e_swing_init
+print e_swing_init e_rec_swing swing_rec_pct vbed_max vswing_end
+quit
+.endc
+.end

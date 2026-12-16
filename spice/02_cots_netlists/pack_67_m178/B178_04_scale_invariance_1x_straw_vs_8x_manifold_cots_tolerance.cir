@@ -1,0 +1,33 @@
+* B178_04: Modular Scale-Invariance (1x Pocket Straw Unit vs. 8x Parallel Household Manifold)
+* Includes realistic +/-2% COTS component tolerances across the 8x manifold!
+
+Vsrc nbus 0 1.05
+
+* 1x Pocket Straw Reference Unit (Q_1 = 50 mL/min)
+Vs_ref nbus u_in 0
+R_gyr_eq_ref u_in u_cell 3.50
+R_water_ref  u_cell 0    7.00
+
+* 8x Parallel Manifold (Q_8 = 400 mL/min) with +/-2% realistic COTS spread
+Vs_arr nbus a_bus 0
+R1 a_bus 0 10.30
+R2 a_bus 0 10.70
+R3 a_bus 0 10.42
+R4 a_bus 0 10.58
+R5 a_bus 0 10.35
+R6 a_bus 0 10.65
+R7 a_bus 0 10.48
+R8 a_bus 0 10.52
+
+.op
+.control
+run
+let p_1x = abs(v(nbus) * i(Vs_ref))
+let p_8x = abs(v(nbus) * i(Vs_arr))
+let sec_1x = p_1x / 0.050
+let sec_8x = p_8x / 0.400
+let sec_rel_err = abs(sec_8x - sec_1x) / sec_1x
+print p_1x p_8x sec_1x sec_8x sec_rel_err
+quit
+.endc
+.end

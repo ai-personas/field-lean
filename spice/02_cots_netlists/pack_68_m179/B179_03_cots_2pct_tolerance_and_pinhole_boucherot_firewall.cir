@@ -1,0 +1,49 @@
+* B179_03: +/-2% COTS Component Mismatch + Dielectric Pinhole Dead-Short Boucherot Fault Firewall
+* Combines M177 Boucherot L-C-L primary feed (f0 = 50 kHz) with M179 5-strip wafer under:
+*   (a) Healthy +/-2% COTS strip tolerance spread
+*   (b) Catastrophic 1 mOhm dielectric pinhole dead-short on Strip 2!
+
+.param F_BUS=50k
+.param W_BUS={2 * 3.141592653589793 * F_BUS}
+Bbus nbus 0 V = 2.5 * (1.0 - exp(-time / 120u)) * sin({W_BUS} * time)
+
+* Branch A: Healthy M179 5-Strip Wafer Segment with +/-2% COTS Capacitance & Water-Resistance Mismatch
+Vsa nbus a1 0
+La1 a1 ma1 47u
+Ra1 ma1 ba1 22m
+Ca1 ba1 ca1 215.63n
+Rca1 ca1 0 10m
+La2 ba1 da1 47u
+Ra2 da1 out_a 22m
+
+Csa1 out_a wa1 4.61u
+Rwa1 wa1   0   24.5
+Csa2 out_a wa2 4.79u
+Rwa2 wa2   0   23.5
+Csa3 out_a wa3 4.66u
+Rwa3 wa3   0   24.2
+Csa4 out_a wa4 4.74u
+Rwa4 wa4   0   23.8
+Bvpk_a nvpk_a 0 V = abs(v(out_a))
+
+* Branch B: Catastrophic Dielectric Pinhole Short (1 mOhm dead short across wafer bus!)
+Vsb nbus b1 0
+Lb1 b1 mb1 47u
+Rb1 mb1 bb1 22m
+Cb1 bb1 cb1 215.63n
+Rcb1 cb1 0 10m
+Lb2 bb1 db1 47u
+Rb2 db1 out_b 22m
+Rpinhole out_b 0 1m
+
+.tran 0.5u 4.0m
+.control
+run
+meas tran i_healthy_rms RMS i(Vsa) from=3.8m to=4.0m
+meas tran i_pinhole_rms RMS i(Vsb) from=3.8m to=4.0m
+meas tran v_healthy_pk  MAX v(nvpk_a) from=3.8m to=4.0m
+let quarantine_ratio = i_healthy_rms / i_pinhole_rms
+print i_healthy_rms i_pinhole_rms quarantine_ratio v_healthy_pk
+quit
+.endc
+.end

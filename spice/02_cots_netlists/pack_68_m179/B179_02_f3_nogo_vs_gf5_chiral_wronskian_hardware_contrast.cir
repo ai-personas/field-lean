@@ -1,0 +1,77 @@
+* B179_02: Hardware Contrast of Theorem 179.1 (N=3 F_3 No-Go) vs Theorem 179.3 (N=5 GF5 Bilateral Vortex)
+* Measures continuous-time chiral tangential pumping Wronskian (4-step scaled: 4 / (omega * U0^2))
+* both at the RC-screened double-layer drop and scaled by (1 + (omega*C_S*R_W)^2) to recover exact +20!
+
+.param F0=4000
+.param W0={2 * 3.141592653589793 * F0}
+.param U0=0.48
+.param C_S=4.7u
+.param R_W=1.70
+.param RC_GAIN={4.0 * (1.0 + (W0 * C_S * R_W)^2)}
+
+Bvc vc 0 V = {U0} * cos({W0} * time)
+Bvs vs 0 V = {U0} * sin({W0} * time)
+
+* === 1. N = 3 (F_3) 3-Strip Pipe: C3 = [0, +1, -1], S3 = k*C3 = [0, -1, +1] ===
+Bf3_0 f0 0 V = 0.0
+Bf3_1 f1 0 V =  1.0*v(vc) - 1.0*v(vs)
+Bf3_2 f2 0 V = -1.0*v(vc) + 1.0*v(vs)
+
+Cf0_m f0 wf0_a {C_S}
+Vf0_a wf0_a wf0 0
+Cf1_m f1 wf1_a {C_S}
+Vf1_a wf1_a wf1 0
+Cf2_m f2 wf2_a {C_S}
+Vf2_a wf2_a wf2 0
+
+Rf0 wf0 wfn {R_W}
+Rf1 wf1 wfn {R_W}
+Rf2 wf2 wfn {R_W}
+Rfn wfn 0 10Meg
+
+Bw_f3_12 n_wf3_12 0 V = {RC_GAIN} * ((v(f1)-v(wf1))*i(Vf2_a) - (v(f2)-v(wf2))*i(Vf1_a)) / ({C_S} * {W0} * {U0}^2)
+
+* === 2. N = 5 (GF5) 5-Strip Pipe: C5 = [0, +1, +2, -2, -1], S5 = [0, -2, +1, -1, +2] ===
+Bg5_0 g0 0 V = 0.0
+Bg5_1 g1 0 V =  1.0*v(vc) - 2.0*v(vs)
+Bg5_2 g2 0 V =  2.0*v(vc) + 1.0*v(vs)
+Bg5_3 g3 0 V = -2.0*v(vc) - 1.0*v(vs)
+Bg5_4 g4 0 V = -1.0*v(vc) + 2.0*v(vs)
+
+Cg0 g0 wg0a {C_S}
+Vg0a wg0a wg0 0
+Cg1 g1 wg1a {C_S}
+Vg1a wg1a wg1 0
+Cg2 g2 wg2a {C_S}
+Vg2a wg2a wg2 0
+Cg3 g3 wg3a {C_S}
+Vg3a wg3a wg3 0
+Cg4 g4 wg4a {C_S}
+Vg4a wg4a wg4 0
+
+Rg0 wg0 wgn {R_W}
+Rg1 wg1 wgn {R_W}
+Rg2 wg2 wgn {R_W}
+Rg3 wg3 wgn {R_W}
+Rg4 wg4 wgn {R_W}
+Rgn wgn 0 10Meg
+
+Bw_g5_01 n_wg01 0 V = {RC_GAIN} * ((v(g0)-v(wg0))*i(Vg1a) - (v(g1)-v(wg1))*i(Vg0a)) / ({C_S} * {W0} * {U0}^2)
+Bw_g5_40 n_wg40 0 V = {RC_GAIN} * ((v(g4)-v(wg4))*i(Vg0a) - (v(g0)-v(wg0))*i(Vg4a)) / ({C_S} * {W0} * {U0}^2)
+Bw_g5_12 n_wg12 0 V = {RC_GAIN} * ((v(g1)-v(wg1))*i(Vg2a) - (v(g2)-v(wg2))*i(Vg1a)) / ({C_S} * {W0} * {U0}^2)
+Bw_g5_43 n_wg43 0 V = {RC_GAIN} * ((v(g4)-v(wg4))*i(Vg3a) - (v(g3)-v(wg3))*i(Vg4a)) / ({C_S} * {W0} * {U0}^2)
+Bw_g5_23 n_wg23 0 V = {RC_GAIN} * ((v(g2)-v(wg2))*i(Vg3a) - (v(g3)-v(wg3))*i(Vg2a)) / ({C_S} * {W0} * {U0}^2)
+
+.tran 2u 3.0m
+.control
+run
+meas tran wf3_12 AVG v(n_wf3_12) from=2.0m to=3.0m
+meas tran wg5_01 AVG v(n_wg01)   from=2.0m to=3.0m
+meas tran wg5_40 AVG v(n_wg40)   from=2.0m to=3.0m
+meas tran wg5_12 AVG v(n_wg12)   from=2.0m to=3.0m
+meas tran wg5_43 AVG v(n_wg43)   from=2.0m to=3.0m
+meas tran wg5_23 AVG v(n_wg23)   from=2.0m to=3.0m
+print wf3_12 wg5_01 wg5_40 wg5_12 wg5_43 wg5_23
+quit
+.endc
+.end

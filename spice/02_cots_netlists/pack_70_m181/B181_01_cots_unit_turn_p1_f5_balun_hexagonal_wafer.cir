@@ -1,0 +1,86 @@
+* B181_01: COTS 1:1:1 Unit-Turn Balun P^1(F_5) 6-Strip Hexagonal Honeycomb Drive (f0 = 6.8 kHz)
+* Verifies Theorems 181.2 & 181.3 on realistic COTS Wurth WE-HCF 47uH 1:1:1 magnetics:
+*   C_P1 = [0, +1, +1, 0, -1, -1], S_P1 = [0, -1, +1, 0, -1, +1]
+*   V1 = U_pk*cos(wt), V5 = -V1; V2 = U_pk*sin(wt), V4 = -V2; V0 = 0, V3(inf) = 0!
+*   ZERO 2x multi-turn coils, constant 6-electrode instantaneous energy (< 0.15% ripple), < 1.23 V safe!
+
+.param F0=6800
+.param W0={2 * 3.141592653589793 * F0}
+.param UPK=0.78
+.param C_HEX=28.4u
+.param R_HEX=0.285
+
+Bva pa_in 0 V = {UPK} * (1.0 - exp(-time / 0.4m)) * cos({W0} * time)
+Bvb pb_in 0 V = {UPK} * (1.0 - exp(-time / 0.4m)) * sin({W0} * time)
+Vma pa_in pa1 0
+Vmb pb_in pb1 0
+Rpa pa1 pa2 6m
+Rpb pb1 pb2 6m
+
+* Two identical COTS 1:1:1 center-tapped 47uH ferrite baluns (6 total windings vs 10 in M179!)
+La_p   pa2 0   47u
+La_pos e1a 0   47u
+La_neg 0   e5a 47u
+Kba_1 La_p La_pos 0.997
+Kba_2 La_p La_neg 0.997
+Kba_3 La_pos La_neg 0.997
+
+Lb_p   pb2 0   47u
+Lb_pos e2a 0   47u
+Lb_neg 0   e4a 47u
+Kbb_1 Lb_p Lb_pos 0.997
+Kbb_2 Lb_p Lb_neg 0.997
+Kbb_3 Lb_pos Lb_neg 0.997
+
+* Secondary winding DCR (uniform 7 mOhm 1:1 turns — zero 24 mOhm 2x-turn penalty!)
+Rs0 0   e0 1m
+Rs1 e1a e1 7m
+Rs2 e2a e2 7m
+Rs3 0   e3 1m
+Rs4 e4a e4 7m
+Rs5 e5a e5 7m
+
+* 6-wall hexagonal honeycomb double-layer + aqueous lumen star impedance
+Cdl0 e0 w0 {C_HEX}
+Cdl1 e1 w1 {C_HEX}
+Cdl2 e2 w2 {C_HEX}
+Cdl3 e3 w3 {C_HEX}
+Cdl4 e4 w4 {C_HEX}
+Cdl5 e5 w5 {C_HEX}
+
+Rw0 w0 wn {R_HEX}
+Rw1 w1 wn {R_HEX}
+Rw2 w2 wn {R_HEX}
+Rw3 w3 wn {R_HEX}
+Rw4 w4 wn {R_HEX}
+Rw5 w5 wn {R_HEX}
+Rwn wn 0  10Meg
+
+Bpin npin 0 V = v(pa_in)*i(Vma) + v(pb_in)*i(Vmb)
+Bpwater npw 0 V = ((v(w0)-v(wn))^2 + (v(w1)-v(wn))^2 + (v(w2)-v(wn))^2 + (v(w3)-v(wn))^2 + (v(w4)-v(wn))^2 + (v(w5)-v(wn))^2) / {R_HEX}
+Bedl nedl 0 V = 0.5 * {C_HEX} * ((v(e0)-v(w0))^2 + (v(e1)-v(w1))^2 + (v(e2)-v(w2))^2 + (v(e3)-v(w3))^2 + (v(e4)-v(w4))^2 + (v(e5)-v(w5))^2)
+Bbot_aff n_aff 0 V = (v(e2) - v(e4))^2
+Bbot_p1  n_p1  0 V = (v(e2) - v(e3))^2 + (v(e3) - v(e4))^2
+Bvdl1 nvdl1 0 V = abs(v(e1) - v(w1))
+Bvdl2 nvdl2 0 V = abs(v(e2) - v(w2))
+
+.tran 2.0u 5.0m
+.control
+run
+meas tran pin_w AVG v(npin) from=4.0m to=5.0m
+meas tran pw_w  AVG v(npw)  from=4.0m to=5.0m
+meas tran edl_max MAX v(nedl) from=4.0m to=5.0m
+meas tran edl_min MIN v(nedl) from=4.0m to=5.0m
+meas tran edl_avg AVG v(nedl) from=4.0m to=5.0m
+let ripple_pct = 100.0 * (edl_max - edl_min) / edl_avg
+meas tran vdl1_pk MAX v(nvdl1) from=4.0m to=5.0m
+meas tran vdl2_pk MAX v(nvdl2) from=4.0m to=5.0m
+meas tran ve0_pk  MAX v(e0)    from=4.0m to=5.0m
+meas tran ve3_pk  MAX v(e3)    from=4.0m to=5.0m
+meas tran bot_aff_avg AVG v(n_aff) from=4.0m to=5.0m
+meas tran bot_p1_avg  AVG v(n_p1)  from=4.0m to=5.0m
+let short_cut_ratio = bot_p1_avg / bot_aff_avg
+print pin_w pw_w ripple_pct vdl1_pk vdl2_pk ve0_pk ve3_pk short_cut_ratio
+quit
+.endc
+.end

@@ -1,0 +1,85 @@
+* B181_03: Eisenstein Z[omega] 100%-Shared-Wall Hexagonal Honeycomb 2-Column Array (Theorem 181.5)
+* Couples Even Column (q=0, pumping DOWNWARD +2) and Odd Column (q=1, pumping UPWARD -2)
+* across their MONOLITHIC shared TiN/ALD-Ta2O5 walls:
+*   - Shared Wall UR_even(60 deg) === LL_odd(240 deg) = (+1, -1)
+*   - Shared Wall LR_even(120 deg) === UL_odd(300 deg) = (+1, +1)
+*   - Shared Horizontal Walls 0 deg === 180 deg = (0, 0)
+* Verifies 0.000 mA cross-wall differential leakage current across a 1 mOhm shared fin bridge!
+
+.param F0=6800
+.param W0={2 * 3.141592653589793 * F0}
+.param VPK=0.75
+.param C_FACE=14.2u
+.param R_PORE=0.57
+
+Bu nu 0 V = {VPK} * cos({W0} * time)
+Bw nw 0 V = {VPK} * sin({W0} * time)
+Bdu ndu 0 V = -{VPK} * {W0} * sin({W0} * time)
+Bdw ndw 0 V =  {VPK} * {W0} * cos({W0} * time)
+
+* Even column (q=0) wall buses: 60:(+1,-1), 120:(+1,+1), 240:(-1,-1), 300:(-1,+1)
+Bve0   e_0   0 V = 0
+Bve60  e_60  0 V = v(nu) - v(nw)
+Bve120 e_120 0 V = v(nu) + v(nw)
+Bve180 e_180 0 V = 0
+Bve240 e_240 0 V = -v(nu) - v(nw)
+Bve300 e_300 0 V = -v(nu) + v(nw)
+
+* Odd column (q=1) wall buses per Theorem 181.5: 60:(-1,-1), 120:(-1,+1), 240:(+1,-1), 300:(+1,+1)
+Bvo0   o_0   0 V = 0
+Bvo60  o_60  0 V = -v(nu) - v(nw)
+Bvo120 o_120 0 V = -v(nu) + v(nw)
+Bvo180 o_180 0 V = 0
+Bvo240 o_240 0 V = v(nu) - v(nw)
+Bvo300 o_300 0 V = v(nu) + v(nw)
+
+* Physical monolithic-fin weld check between Even-60 & Odd-240, and Even-120 & Odd-300:
+Rshare_a e_60  sh_a 1m
+Vmeas_a  sh_a  o_240 0
+Rshare_b e_120 sh_b 1m
+Vmeas_b  sh_b  o_300 0
+
+* Dual-sided ALD-Ta2O5 EDL faces feeding independent Even (wn_e) and Odd (wn_o) hexagonal water lumens:
+Ce0   e_0   we0   {C_FACE}
+Ce60  e_60  we60  {C_FACE}
+Ce120 e_120 we120 {C_FACE}
+Ce180 e_180 we180 {C_FACE}
+Ce240 e_240 we240 {C_FACE}
+Ce300 e_300 we300 {C_FACE}
+Rwe0   we0   wn_e {R_PORE}
+Rwe60  we60  wn_e {R_PORE}
+Rwe120 we120 wn_e {R_PORE}
+Rwe180 we180 wn_e {R_PORE}
+Rwe240 we240 wn_e {R_PORE}
+Rwe300 we300 wn_e {R_PORE}
+Rwne wn_e 0 10Meg
+
+Co0   o_0   wo0   {C_FACE}
+Co60  o_60  wo60  {C_FACE}
+Co120 o_120 wo120 {C_FACE}
+Co180 o_180 wo180 {C_FACE}
+Co240 o_240 wo240 {C_FACE}
+Co300 o_300 wo300 {C_FACE}
+Rwo0   wo0   wn_o {R_PORE}
+Rwo60  wo60  wn_o {R_PORE}
+Rwo120 wo120 wn_o {R_PORE}
+Rwo180 wo180 wn_o {R_PORE}
+Rwo240 wo240 wn_o {R_PORE}
+Rwo300 wo300 wn_o {R_PORE}
+Rwno wn_o 0 10Meg
+
+* Measure normalized pair Wronskian in Even (+2.0) vs Odd (-2.0) columns:
+Bw_even nwe 0 V = (1.0 / ({W0} * {VPK}^2)) * (v(e_60)*(v(ndu)+v(ndw)) - v(e_120)*(v(ndu)-v(ndw)))
+Bw_odd  nwo 0 V = (1.0 / ({W0} * {VPK}^2)) * (v(o_60)*(-v(ndu)+v(ndw)) - v(o_120)*(-v(ndu)-v(ndw)))
+
+.tran 2.0u 3.0m
+.control
+run
+meas tran i_leak_a_rms RMS i(Vmeas_a) from=2.0m to=3.0m
+meas tran i_leak_b_rms RMS i(Vmeas_b) from=2.0m to=3.0m
+meas tran w_even_r AVG v(nwe) from=2.0m to=3.0m
+meas tran w_odd_r  AVG v(nwo) from=2.0m to=3.0m
+print i_leak_a_rms i_leak_b_rms w_even_r w_odd_r
+quit
+.endc
+.end

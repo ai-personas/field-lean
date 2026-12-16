@@ -1,0 +1,42 @@
+* B182_02: High-k Antiferroelectric Hf0.5Zr0.5O2 (8 F/m^2) vs Ta2O5 (0.5 F/m^2) Seawater Pre-Shield (Theorem 182.5)
+* Seawater (550 mM, sigma = 5.5 S/m) across 400 nm shallow slit (10 mm^2 active patch:
+* C_GC = 20 uF, C_Ta2O5 = 5 uF, C_HZO = 80 uF, R_seawater_slit = 7 mOhm at f0 = 25 kHz, w_hat << 1).
+* Verifies exact 16.00x diffuse-layer electrokinetic power transfer boost: (V_GC_HZO / V_GC_Ta)^2 = 16.00!
+
+.param F0=25000
+.param W0={2 * 3.141592653589793 * F0}
+.param VDRV=0.80
+
+Vsrc nin 0 SIN(0 {VDRV} {F0})
+
+* Branch A: Standard 10 nm Ta2O5 Passivation (C_pass = 5 uF, C_GC = 20 uF -> divider = 1/5)
+Rtr_ta nin ta_e 2m
+Cpass_ta ta_e ta_dl 5u
+Rleak_ta ta_e ta_dl 50k
+Cgc_ta   ta_dl ta_w 20u
+Rleak_gta ta_dl ta_w 50k
+Rsea_ta  ta_w 0     5m
+
+* Branch B: 4.5 nm High-k Antiferroelectric Hf0.5Zr0.5O2 (C_pass = 80 uF, C_GC = 20 uF -> divider = 4/5)
+Rtr_hz nin hz_e 2m
+Cpass_hz hz_e hz_dl 80u
+Rleak_hz hz_e hz_dl 50k
+Cgc_hz   hz_dl hz_w 20u
+Rleak_ghz hz_dl hz_w 50k
+Rsea_hz  hz_w 0     5m
+
+Bvsq_ta nsq_ta 0 V = (v(ta_dl) - v(ta_w))^2
+Bvsq_hz nsq_hz 0 V = (v(hz_dl) - v(hz_w))^2
+Bvtot_hz ntot_hz 0 V = abs(v(hz_e) - v(hz_w))
+
+.tran 0.5u 0.4m
+.control
+run
+meas tran psq_ta AVG v(nsq_ta) from=0.2m to=0.4m
+meas tran psq_hz AVG v(nsq_hz) from=0.2m to=0.4m
+meas tran vtot_pk MAX v(ntot_hz) from=0.2m to=0.4m
+let hzo_boost_x = psq_hz / psq_ta
+print psq_ta psq_hz hzo_boost_x vtot_pk
+quit
+.endc
+.end

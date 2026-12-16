@@ -32,3 +32,33 @@ name = "M177Monograph"
 # Standalone Module 177 monograph: Zero-Axiom Categorical Root Foundation
 # (2,427 lines, 114 zero-axiom theorems, 13 #print axioms audits)
 roots = ["m177_zero_axiom_categorical_root_foundation_monograph"]
+
+[[lean_lib]]
+name = "M178Monograph"
+# Standalone Module 178 monograph: Self-Powered, Scale-Invariant SBCG-CDI Water Filter
+# (2,129 lines, 16 #print axioms audits)
+roots = ["m178_sbcg_cdi_water_filter_monograph"]
+
+[[lean_lib]]
+name = "M179Monograph"
+# Standalone Module 179 monograph: GF5 Galois-Imaginary Membraneless Vortex Water Filter
+# (514 lines, 4 #print axioms audits)
+roots = ["m179_out_of_the_blue_gf5_vortex_water_filter"]
+
+[[lean_lib]]
+name = "M180Monograph"
+# Standalone Module 180 monograph: 3-Stage 100% Solid-State Water Purification System
+# (2,038 lines, 10 #print axioms audits)
+roots = ["m180_total_solid_state_water_purification_monograph"]
+
+[[lean_lib]]
+name = "M181Monograph"
+# Standalone Module 181 monograph: Pure-Math Channel Tournament & P1(F5) x Z[omega] x Q8 Water System
+# (1,237 lines, 8 #print axioms audits)
+roots = ["m181_optimal_galois_projective_quaternion_water_system_monograph"]
+
+[[lean_lib]]
+name = "M182Monograph"
+# Standalone Module 182 monograph: Zero-Litho Planar Bloch-Galois Louver Sheet & Seawater Intercalation
+# (1,143 lines, 8 #print axioms audits)
+roots = ["m182_zero_litho_bloch_sheet_seawater_intercalation_monograph"]

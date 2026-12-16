@@ -1,0 +1,37 @@
+* B178_01: COTS 4-Bed Staggered Voltage-Ladder Gyrator Carousel (>98% Energy Recovery)
+* Compares 4-Bed Staggered Differential ZCS Carousel (L=47uH, DCR=11.8mOhm, 2x5mOhm MOSFET Ron, 1mOhm ESR)
+* Initial periodic ladder state for V0=1.20V: Bed0=1.200V (flushing), Bed1=0.7980V, Bed2=0.3990V, Bed3=0.000V (fresh)
+.param C_CELL=100u L_GYR=47u R_LOOP=23.8m
+
+* Swap 1: Bed 0 (1.2000V) <-> Bed 1 (0.7980V), half-cycle T_half = pi*sqrt(L*C_eq) = pi*sqrt(47u*50u) = 152.3us
+C01 n0_1 0 {C_CELL} ic=1.2000
+C11 n1_1 0 {C_CELL} ic=0.7980
+L1  n0_1 m1 {L_GYR} ic=0
+R1  m1 n1_1 {R_LOOP}
+
+* Swap 2: Bed 0_post1 (0.8005V) <-> Bed 2 (0.3990V)
+C02 n0_2 0 {C_CELL} ic=0.8005
+C22 n2_2 0 {C_CELL} ic=0.3990
+L2  n0_2 m2 {L_GYR} ic=0
+R2  m2 n2_2 {R_LOOP}
+
+* Swap 3: Bed 0_post2 (0.4015V) <-> Bed 3 (0.0000V)
+C03 n0_3 0 {C_CELL} ic=0.4015
+C33 n3_3 0 {C_CELL} ic=0.0000
+L3  n0_3 m3 {L_GYR} ic=0
+R3  m3 n3_3 {R_LOOP}
+
+.tran 0.5u 152.3u uic
+.control
+run
+let v_top_delivered = v(n1_1)[length(v(n1_1))-1]
+let v_mid1_shifted  = v(n2_2)[length(v(n2_2))-1]
+let v_mid2_shifted  = v(n3_3)[length(v(n3_3))-1]
+let v_flush_resid   = v(n0_3)[length(v(n0_3))-1]
+let e_init = 0.5 * 100e-6 * (1.2000^2 + 0.7980^2 + 0.3990^2 + 0.0^2)
+let e_fin  = 0.5 * 100e-6 * (v_top_delivered^2 + v_mid1_shifted^2 + v_mid2_shifted^2 + v_flush_resid^2)
+let eta_pct = 100.0 * e_fin / e_init
+print v_top_delivered v_flush_resid eta_pct
+quit
+.endc
+.end

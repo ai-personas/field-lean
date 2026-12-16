@@ -1,0 +1,179 @@
+* B180_01: Dual-Wafer COTS Iso-Energy Drive — Stage 1 (5.0 um DRIE Pre-Shield, 1.0 kHz) + Stage 2 (0.30 um 800 nm Si3N4 Nanopore GF5, 16.0 kHz)
+* Throughput matched at Q_feed = 50 mL/min (3.00 L/hr), system clean recovery >= 75% (Q_clean = 2.25 L/hr):
+*   Stage 1: 933,257 open 5.0 um bores (L_w1 = 150 um), C1 = 34.11 uF/strip, R1 = 0.2333 Ohm -> w_hat_1 = 2*pi*1k*34.11u*0.2333 = 0.0500, U0_1 = 0.45 V
+*   Stage 2: 8.38e7 sterile 0.30 um bores in 800 nm micro-ribbed Si3N4 (L_w2 = 0.80 um), C2 = 2.487 uF/strip, R2 = 0.2000 Ohm -> w_hat_2 = 2*pi*16k*2.487u*0.2000 = 0.0500, U0_2 = 0.45 V
+*   Both driven by passive COTS 2-core 5-winding GF5 integer-tap ferrite transformers (k = 0.996, 0 active switches/valves!)
+
+.param PI=3.141592653589793
+.param F1=1000
+.param W1={2 * PI * F1}
+.param U0_1=0.45
+.param C1_S=34.11u
+.param R1_W=0.2333
+
+.param F2=16000
+.param W2={2 * PI * F2}
+.param U0_2=0.45
+.param C2_S=2.487u
+.param R2_W=0.2000
+
+* ==============================================================================
+* STAGE 1: 5.0 um DRIE Colloid/Divalent Pre-Shield Wafer (f1 = 1.0 kHz, w_hat = 0.05)
+* COTS Wurth/TDK N87 RM10 core: L_unit = 180 uH, L_2turn = 720 uH, k = 0.996 (f_leak > 10 kHz >> 1 kHz)
+* ==============================================================================
+B1c p1_c 0 V = {U0_1} * (1.0 - exp(-time / 0.6m)) * cos({W1} * time)
+B1s p1_s 0 V = {U0_1} * (1.0 - exp(-time / 0.6m)) * sin({W1} * time)
+Vm1c p1_c p1_c1 0
+Vm1s p1_s p1_s1 0
+Rp1c p1_c1 p1_c2 6m
+Rp1s p1_s1 p1_s2 6m
+
+Lc1_p p1_c2 0     180u
+Lc1_1 c1_1a 0     180u
+Lc1_2 c1_2a 0     720u
+Lc1_3 0     c1_3a 720u
+Lc1_4 0     c1_4a 180u
+Kc1_1 Lc1_p Lc1_1 0.996
+Kc1_2 Lc1_p Lc1_2 0.996
+Kc1_3 Lc1_p Lc1_3 0.996
+Kc1_4 Lc1_p Lc1_4 0.996
+Kc1_5 Lc1_1 Lc1_2 0.996
+Kc1_6 Lc1_1 Lc1_3 0.996
+Kc1_7 Lc1_1 Lc1_4 0.996
+Kc1_8 Lc1_2 Lc1_3 0.996
+Kc1_9 Lc1_2 Lc1_4 0.996
+Kc1_10 Lc1_3 Lc1_4 0.996
+
+Ls1_p p1_s2 0     180u
+Ls1_1 c1_1a s1_1b 720u
+Ls1_2 s1_2b c1_2a 180u
+Ls1_3 c1_3a s1_3b 180u
+Ls1_4 s1_4b c1_4a 720u
+Ks1_1 Ls1_p Ls1_1 0.996
+Ks1_2 Ls1_p Ls1_2 0.996
+Ks1_3 Ls1_p Ls1_3 0.996
+Ks1_4 Ls1_p Ls1_4 0.996
+Ks1_5 Ls1_1 Ls1_2 0.996
+Ks1_6 Ls1_1 Ls1_3 0.996
+Ks1_7 Ls1_1 Ls1_4 0.996
+Ks1_8 Ls1_2 Ls1_3 0.996
+Ks1_9 Ls1_2 Ls1_4 0.996
+Ks1_10 Ls1_3 Ls1_4 0.996
+
+Rs1_0 0     e1_0 1m
+Rs1_1 s1_1b e1_1 10m
+Rs1_2 s1_2b e1_2 10m
+Rs1_3 s1_3b e1_3 10m
+Rs1_4 s1_4b e1_4 10m
+
+C1_0 e1_0 w1_0 {C1_S}
+C1_1 e1_1 w1_1 {C1_S}
+C1_2 e1_2 w1_2 {C1_S}
+C1_3 e1_3 w1_3 {C1_S}
+C1_4 e1_4 w1_4 {C1_S}
+
+Rw1_0 w1_0 wn1 {R1_W}
+Rw1_1 w1_1 wn1 {R1_W}
+Rw1_2 w1_2 wn1 {R1_W}
+Rw1_3 w1_3 wn1 {R1_W}
+Rw1_4 w1_4 wn1 {R1_W}
+Rwn1  wn1  0   10Meg
+
+Be1   n_edl1 0 V = 0.5 * {C1_S} * ((v(e1_0)-v(w1_0))^2 + (v(e1_1)-v(w1_1))^2 + (v(e1_2)-v(w1_2))^2 + (v(e1_3)-v(w1_3))^2 + (v(e1_4)-v(w1_4))^2)
+Bpin1 n_pin1 0 V = v(p1_c)*i(Vm1c) + v(p1_s)*i(Vm1s)
+Bpw1  n_pw1  0 V = ((v(w1_0)-v(wn1))^2 + (v(w1_1)-v(wn1))^2 + (v(w1_2)-v(wn1))^2 + (v(w1_3)-v(wn1))^2 + (v(w1_4)-v(wn1))^2) / {R1_W}
+Bv1pk n_v1pk 0 V = max(max(abs(v(e1_1)-v(w1_1)), abs(v(e1_2)-v(w1_2))), max(abs(v(e1_3)-v(w1_3)), abs(v(e1_4)-v(w1_4))))
+
+* ==============================================================================
+* STAGE 2: 0.30 um Sterile 800 nm-Thick Micro-Ribbed Si3N4 Nanopore Wafer (f2 = 16.0 kHz, w_hat = 0.05)
+* COTS HF Planar N87 RM8 core: L_unit = 12 uH, L_2turn = 48 uH, k = 0.996 (f_leak > 145 kHz >> 16 kHz)
+* ==============================================================================
+B2c p2_c 0 V = {U0_2} * (1.0 - exp(-time / 0.6m)) * cos({W2} * time)
+B2s p2_s 0 V = {U0_2} * (1.0 - exp(-time / 0.6m)) * sin({W2} * time)
+Vm2c p2_c p2_c1 0
+Vm2s p2_s p2_s1 0
+Rp2c p2_c1 p2_c2 5m
+Rp2s p2_s1 p2_s2 5m
+
+Lc2_p p2_c2 0     12u
+Lc2_1 c2_1a 0     12u
+Lc2_2 c2_2a 0     48u
+Lc2_3 0     c2_3a 48u
+Lc2_4 0     c2_4a 12u
+Kc2_1 Lc2_p Lc2_1 0.996
+Kc2_2 Lc2_p Lc2_2 0.996
+Kc2_3 Lc2_p Lc2_3 0.996
+Kc2_4 Lc2_p Lc2_4 0.996
+Kc2_5 Lc2_1 Lc2_2 0.996
+Kc2_6 Lc2_1 Lc2_3 0.996
+Kc2_7 Lc2_1 Lc2_4 0.996
+Kc2_8 Lc2_2 Lc2_3 0.996
+Kc2_9 Lc2_2 Lc2_4 0.996
+Kc2_10 Lc2_3 Lc2_4 0.996
+
+Ls2_p p2_s2 0     12u
+Ls2_1 c2_1a s2_1b 48u
+Ls2_2 s2_2b c2_2a 12u
+Ls2_3 c2_3a s2_3b 12u
+Ls2_4 s2_4b c2_4a 48u
+Ks2_1 Ls2_p Ls2_1 0.996
+Ks2_2 Ls2_p Ls2_2 0.996
+Ks2_3 Ls2_p Ls2_3 0.996
+Ks2_4 Ls2_p Ls2_4 0.996
+Ks2_5 Ls2_1 Ls2_2 0.996
+Ks2_6 Ls2_1 Ls2_3 0.996
+Ks2_7 Ls2_1 Ls2_4 0.996
+Ks2_8 Ls2_2 Ls2_3 0.996
+Ks2_9 Ls2_2 Ls2_4 0.996
+Ks2_10 Ls2_3 Ls2_4 0.996
+
+Rs2_0 0     e2_0 1m
+Rs2_1 s2_1b e2_1 8m
+Rs2_2 s2_2b e2_2 8m
+Rs2_3 s2_3b e2_3 8m
+Rs2_4 s2_4b e2_4 8m
+
+C2_0 e2_0 w2_0 {C2_S}
+C2_1 e2_1 w2_1 {C2_S}
+C2_2 e2_2 w2_2 {C2_S}
+C2_3 e2_3 w2_3 {C2_S}
+C2_4 e2_4 w2_4 {C2_S}
+
+Rw2_0 w2_0 wn2 {R2_W}
+Rw2_1 w2_1 wn2 {R2_W}
+Rw2_2 w2_2 wn2 {R2_W}
+Rw2_3 w2_3 wn2 {R2_W}
+Rw2_4 w2_4 wn2 {R2_W}
+Rwn2  wn2  0   10Meg
+
+Be2   n_edl2 0 V = 0.5 * {C2_S} * ((v(e2_0)-v(w2_0))^2 + (v(e2_1)-v(w2_1))^2 + (v(e2_2)-v(w2_2))^2 + (v(e2_3)-v(w2_3))^2 + (v(e2_4)-v(w2_4))^2)
+Bpin2 n_pin2 0 V = v(p2_c)*i(Vm2c) + v(p2_s)*i(Vm2s)
+Bpw2  n_pw2  0 V = ((v(w2_0)-v(wn2))^2 + (v(w2_1)-v(wn2))^2 + (v(w2_2)-v(wn2))^2 + (v(w2_3)-v(wn2))^2 + (v(w2_4)-v(wn2))^2) / {R2_W}
+Bv2pk n_v2pk 0 V = max(max(abs(v(e2_1)-v(w2_1)), abs(v(e2_2)-v(w2_2))), max(abs(v(e2_3)-v(w2_3)), abs(v(e2_4)-v(w2_4))))
+
+* Window [6.0m, 8.0m] spans exactly 2 cycles of 1.0 kHz and 32 cycles of 16.0 kHz
+.tran 1u 8.0m
+.control
+run
+meas tran edl1_max MAX v(n_edl1) from=6.0m to=8.0m
+meas tran edl1_min MIN v(n_edl1) from=6.0m to=8.0m
+meas tran edl1_avg AVG v(n_edl1) from=6.0m to=8.0m
+meas tran pin1_w   AVG v(n_pin1) from=6.0m to=8.0m
+meas tran pw1_w    AVG v(n_pw1)  from=6.0m to=8.0m
+meas tran vdl1_pk  MAX v(n_v1pk) from=6.0m to=8.0m
+
+meas tran edl2_max MAX v(n_edl2) from=6.0m to=8.0m
+meas tran edl2_min MIN v(n_edl2) from=6.0m to=8.0m
+meas tran edl2_avg AVG v(n_edl2) from=6.0m to=8.0m
+meas tran pin2_w   AVG v(n_pin2) from=6.0m to=8.0m
+meas tran pw2_w    AVG v(n_pw2)  from=6.0m to=8.0m
+meas tran vdl2_pk  MAX v(n_v2pk) from=6.0m to=8.0m
+
+let rip1_pct = 100.0 * (edl1_max - edl1_min) / edl1_avg
+let rip2_pct = 100.0 * (edl2_max - edl2_min) / edl2_avg
+let pin_12_total_w = pin1_w + pin2_w
+let wh_per_l_clean_12 = pin_12_total_w / 2.25
+print edl1_avg rip1_pct pin1_w pw1_w vdl1_pk edl2_avg rip2_pct pin2_w pw2_w vdl2_pk pin_12_total_w wh_per_l_clean_12
+quit
+.endc
+.end

@@ -1,0 +1,40 @@
+* B181_04: Boucherot-Quarantined Shared-Wall Honeycomb Single-Fin Silt/Dendrite Short (Theorem 181.8)
+* 64-sub-array shared-wall hexagonal honeycomb fed through +/-2% COTS series-parallel Boucherot tanks
+* at f0 = 6.8 kHz: 63 healthy sub-arrays + 1 faulted sub-array with a 20 mOhm metal-dendrite dead short!
+
+.param F0=6800
+.param W0={2 * 3.141592653589793 * F0}
+.param L_NOM=548.31u
+.param C_NOM=1.00u
+
+Bbus vbus 0 V = 0.78 * (1.0 - exp(-time / 0.3m)) * cos({W0} * time)
+Rbus vbus vb1 12m
+
+* 63 healthy honeycomb sub-arrays lumped (63x admittance, +1.5% COTS tolerance):
+Vmh vb1 h1 0
+Cs_h h1 h2 {63.0 * 1.015 * C_NOM}
+Rcs_h h2 h3 {0.06 / 63.0}
+Lp_h h3 0  {L_NOM / (63.0 * 0.99)}
+Rlp_h h3 0 {80.0 / 63.0}
+Cdl_h h3 wh {63.0 * 1.80u}
+Rw_h  wh 0  {18.0 / 63.0}
+
+* 1 faulted honeycomb sub-array with 20 mOhm conductive silt/dendrite dead-short across shared fin (-1.5% COTS tol):
+Vmf vb1 f1 0
+Cs_f f1 f2 {0.985 * C_NOM}
+Rcs_f f2 f3 0.06
+Lp_f f3 0  {1.01 * L_NOM}
+Rlp_f f3 0 80.0
+Rshort f3 0 20m
+
+.tran 2.0u 4.5m
+.control
+run
+meas tran ih_rms RMS i(Vmh) from=3.5m to=4.5m
+meas tran if_rms RMS i(Vmf) from=3.5m to=4.5m
+meas tran vh_pk  MAX v(h3)  from=3.5m to=4.5m
+let q_ratio = ih_rms / if_rms
+print ih_rms if_rms vh_pk q_ratio
+quit
+.endc
+.end

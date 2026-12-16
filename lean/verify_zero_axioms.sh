@@ -1,20 +1,8 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177)
-# Release scope:
-#   - Unified monolith (lean/axiomatic_circuits.lean): 176 modules (M01-M176), 262,355 lines
-#     (14,496,426 bytes), 6,769 zero-axiom theorems (5,049 public + 1,720 private),
-#     5,050/5,050 '#print axioms' audits
-#   - Standalone M175 monograph (lean/m175_non_ordered_field_complex_ext_monograph.lean):
-#     8,011 lines, 538 zero-axiom theorems (242 public + 296 private, 242 '#print axioms' audits)
-#   - Standalone M176 monograph (lean/m176_non_ordered_field_self_sustaining_generation_monograph.lean):
-#     19,886 lines, 556 zero-axiom theorems (308 public + 248 private, 308 '#print axioms' audits)
-#   - Standalone M177 monograph (lean/m177_zero_axiom_categorical_root_foundation_monograph.lean):
-#     2,427 lines, 114 zero-axiom theorems (13 '#print axioms' audits)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M182)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
-#   ./lean/verify_zero_axioms.sh --m175
-#   ./lean/verify_zero_axioms.sh --m176
-#   ./lean/verify_zero_axioms.sh --m177
+#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -26,6 +14,11 @@ ZIP_BUNDLE="${SCRIPT_DIR}/field_lean_v176_176modules_6769theorems_zero_axiom.zip
 M175_MONOGRAPH="${SCRIPT_DIR}/m175_non_ordered_field_complex_ext_monograph.lean"
 M176_MONOGRAPH="${SCRIPT_DIR}/m176_non_ordered_field_self_sustaining_generation_monograph.lean"
 M177_MONOGRAPH="${SCRIPT_DIR}/m177_zero_axiom_categorical_root_foundation_monograph.lean"
+M178_MONOGRAPH="${SCRIPT_DIR}/m178_sbcg_cdi_water_filter_monograph.lean"
+M179_MONOGRAPH="${SCRIPT_DIR}/m179_out_of_the_blue_gf5_vortex_water_filter.lean"
+M180_MONOGRAPH="${SCRIPT_DIR}/m180_total_solid_state_water_purification_monograph.lean"
+M181_MONOGRAPH="${SCRIPT_DIR}/m181_optimal_galois_projective_quaternion_water_system_monograph.lean"
+M182_MONOGRAPH="${SCRIPT_DIR}/m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -51,13 +44,35 @@ for arg in "$@"; do
       LAKE_TARGET="M177Monograph"
       MIN_AUDITS=13
       ;;
+    --m178)
+      TARGET_FILE="${M178_MONOGRAPH}"
+      LAKE_TARGET="M178Monograph"
+      MIN_AUDITS=16
+      ;;
+    --m179)
+      TARGET_FILE="${M179_MONOGRAPH}"
+      LAKE_TARGET="M179Monograph"
+      MIN_AUDITS=4
+      ;;
+    --m180)
+      TARGET_FILE="${M180_MONOGRAPH}"
+      LAKE_TARGET="M180Monograph"
+      MIN_AUDITS=10
+      ;;
+    --m181)
+      TARGET_FILE="${M181_MONOGRAPH}"
+      LAKE_TARGET="M181Monograph"
+      MIN_AUDITS=8
+      ;;
+    --m182)
+      TARGET_FILE="${M182_MONOGRAPH}"
+      LAKE_TARGET="M182Monograph"
+      MIN_AUDITS=8
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|--m177|target.lean]"
-      echo "  Default: verifies lean/axiomatic_circuits.lean (v1.76.0: 176 modules, 6,769 theorems,"
-      echo "           5,050 '#print axioms' audits) with 'lean -DwarningAsError=true --tstack=131072'."
-      echo "  --m175:  verifies m175_non_ordered_field_complex_ext_monograph.lean (242 '#print axioms')."
-      echo "  --m176:  verifies m176_non_ordered_field_self_sustaining_generation_monograph.lean (308 '#print axioms')."
-      echo "  --m177:  verifies m177_zero_axiom_categorical_root_foundation_monograph.lean (13 '#print axioms')."
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|target.lean]"
+      echo "  Default: verifies lean/axiomatic_circuits.lean (5,050 '#print axioms' audits)."
+      echo "  --m175..--m182: verifies the corresponding standalone monograph."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -66,24 +81,25 @@ for arg in "$@"; do
       MIN_AUDITS=1
       case "$(basename "$arg")" in
         m175_non_ordered_field_complex_ext_monograph.lean)
-          LAKE_TARGET="M175Monograph"
-          MIN_AUDITS=242
-          ;;
+          LAKE_TARGET="M175Monograph"; MIN_AUDITS=242 ;;
         m176_non_ordered_field_self_sustaining_generation_monograph.lean)
-          LAKE_TARGET="M176Monograph"
-          MIN_AUDITS=308
-          ;;
+          LAKE_TARGET="M176Monograph"; MIN_AUDITS=308 ;;
         m177_zero_axiom_categorical_root_foundation_monograph.lean)
-          LAKE_TARGET="M177Monograph"
-          MIN_AUDITS=13
-          ;;
+          LAKE_TARGET="M177Monograph"; MIN_AUDITS=13 ;;
+        m178_sbcg_cdi_water_filter_monograph.lean)
+          LAKE_TARGET="M178Monograph"; MIN_AUDITS=16 ;;
+        m179_out_of_the_blue_gf5_vortex_water_filter.lean)
+          LAKE_TARGET="M179Monograph"; MIN_AUDITS=4 ;;
+        m180_total_solid_state_water_purification_monograph.lean)
+          LAKE_TARGET="M180Monograph"; MIN_AUDITS=10 ;;
+        m181_optimal_galois_projective_quaternion_water_system_monograph.lean)
+          LAKE_TARGET="M181Monograph"; MIN_AUDITS=8 ;;
+        m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean)
+          LAKE_TARGET="M182Monograph"; MIN_AUDITS=8 ;;
         axiomatic_circuits.lean)
-          LAKE_TARGET="AxiomaticCircuits"
-          MIN_AUDITS=5050
-          ;;
+          LAKE_TARGET="AxiomaticCircuits"; MIN_AUDITS=5050 ;;
         *)
-          LAKE_TARGET="AxiomaticCircuits"
-          ;;
+          LAKE_TARGET="AxiomaticCircuits" ;;
       esac
       ;;
   esac

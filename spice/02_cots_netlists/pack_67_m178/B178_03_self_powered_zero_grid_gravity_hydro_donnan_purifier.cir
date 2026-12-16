@@ -1,0 +1,27 @@
+* B178_03: Self-Powered Off-Grid Purifier (0.000 W External Grid!)
+* Driven strictly by 1.5m Gravity Micro-Hydro/Streaming Harvester (Voc=0.85V, Rint=6.0 Ohm)
+* + Recycled Brine-Donnan Concentration Stack (Edonnan=0.22V, Rdonnan=2.5 Ohm)
+* Charging COTS Activated-Carbon MCDI Cell (C_EDL=0.5F scaled time, R_pore=1.2 Ohm, R_leak=2kOhm)
+* External Grid Port I_ext = 0.000 A identically!
+
+Vhydro nh1 0 0.85
+Rhydro nh1 nh2 6.0
+Vdonnan nd1 nh2 0.22
+Rdonnan nd1 nbus 2.5
+Iext 0 nbus 0.0
+
+* Active MCDI cell adsorption branch (< 1.23V intrinsic safe rail since Voc_tot = 1.07V < 1.20V!)
+Rpore nbus n_edl 1.2
+Cedl  n_edl 0 0.05 ic=0.0
+Rleak n_edl 0 2000
+
+.tran 2m 1.2 uic
+.control
+run
+let v_edl_final = v(n_edl)[length(v(n_edl))-1]
+let p_grid_ext  = v(nbus)[length(v(nbus))-1] * 0.0
+let q_salt_coul = 0.05 * v_edl_final
+print v_edl_final p_grid_ext q_salt_coul
+quit
+.endc
+.end

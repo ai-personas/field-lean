@@ -1,0 +1,40 @@
+* B182_04: Seawater (550 mM, sigma=5.5 S/m) Flex-PCB 5 mOhm Trace Dead-Short Boucherot Firewall (Theorem 182.8)
+* 64 parallel planar Bloch-Galois seawater pre-shield sheets at f0 = 25 kHz (+/-1.5% COTS LC tanks):
+* 63 healthy seawater sheets + 1 faulted sheet with a 5 mOhm conductive brine/dendrite short!
+
+.param F0=25000
+.param W0={2 * 3.141592653589793 * F0}
+.param C_NOM=0.47u
+.param L_NOM={1.0 / ((W0^2) * C_NOM)}
+
+Bbus vbus 0 V = 0.76 * (1.0 - exp(-time / 0.15m)) * cos({W0} * time)
+Rbus vbus vb1 8m
+
+* 63 healthy seawater sheets (+1.5% COTS tolerance):
+Vmh vb1 h1 0
+Cs_h h1 h2 {63.0 * 1.015 * C_NOM}
+Rcs_h h2 h3 {0.05 / 63.0}
+Lp_h h3 0  {L_NOM / (63.0 * 0.99)}
+Rlp_h h3 0 {45.0 / 63.0}
+Cdl_h h3 wh {63.0 * 2.2u}
+Rw_h  wh 0  {6.5 / 63.0}
+
+* 1 faulted seawater sheet with 5 mOhm seawater pinhole dead-short (-1.5% COTS tolerance):
+Vmf vb1 f1 0
+Cs_f f1 f2 {0.985 * C_NOM}
+Rcs_f f2 f3 0.05
+Lp_f f3 0  {1.01 * L_NOM}
+Rlp_f f3 0 45.0
+Rshort f3 0 5m
+
+.tran 0.5u 1.2m
+.control
+run
+meas tran ih_rms RMS i(Vmh) from=0.8m to=1.2m
+meas tran if_rms RMS i(Vmf) from=0.8m to=1.2m
+meas tran vh_pk  MAX v(h3)  from=0.8m to=1.2m
+let q_ratio = ih_rms / if_rms
+print ih_rms if_rms vh_pk q_ratio
+quit
+.endc
+.end
