@@ -263,7 +263,9 @@ def main() -> None:
     root_dir = os.path.abspath(args.root)
     max_workers = max(1, args.jobs)
 
-    pack_dirs = sorted(glob.glob(os.path.join(root_dir, "pack_*")))
+    pack_dirs = sorted(
+        p for p in glob.glob(os.path.join(root_dir, "pack_*")) if os.path.isdir(p)
+    )
     t_start = time.time()
     pack_outputs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
