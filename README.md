@@ -21,13 +21,15 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 | **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 176 per-module catalogs (`docs/theorems/`), illustrated diagrams |
 | **Preprints & LaTeX** | [`papers/`](papers/) · [Releases](https://github.com/ai-personas/field-lean/releases) | [Flagship v1.76 preprint](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf), 183 per-module preprints, visual guides, encyclopedia, LaTeX sources; 8,332 individual theorem PDFs attached to Release `v1.76.0` |
 
-## Frontier Highlights (`M153–M176`)
+## Highlights
 
-- **Wave 17 (`M176`, Pack 66)** — Non-ordered field self-sustaining dynamics over `GF5` and `ComplexExt F`: $\mathbb{F}_5$ period-4 oscillators, Cayley rotors, $\mathcal{PT}$-symmetric dimers, saturating COTS limit cycles, open vs. closed First-Law dichotomy, and conjugate-matched rectennas (556 theorems, `6/6` SPICE PASS).
-- **Wave 16 (`M175`, Pack 65)** — Constructive `NonOrderedField K` & choice-free `ComplexExt F` inverse, sesquilinear Complex Tellegen–Poynting, Brune passivity, and Smith-chart unitarity trichotomy (538 theorems, `4/4` SPICE PASS).
-- **Wave 14 (`M173–M174`, Packs 63–64)** — $D_4$ zero-Casimir persistent DC circulation (`M173`, 64 theorems, `6/6` PASS) and parametric self-start threshold $m > 2/Q$ vs. closed back-action cancellation (`M174`, 41 theorems, `4/4` PASS).
-- **Wave 13 (`M161–M172`, Packs 51–62)** — 12 `PHYSICAL_COTS` breakthroughs spanning Marx–Farey holonomy, $K_4$ polarity reversal, chiral Foster compression, sub-unity TUR, isothermal Nyquist circulation, and Galois refutation over $\mathbb{Q}$ (529 theorems, `48/48` PASS).
-- **Wave 12 (`M153–M160`, Packs 43–50)** — Bidirectional conservation-breaking taxonomy across gain incidence, de Rham torsion, parametric Noether/Manley–Rowe, gauge holonomy, and discrete gradients (312 theorems, `32/32` PASS).
+- **Flagship Overview (`v1.76.0`)** — Full architecture, zero-axiom Lean 4.15.0 foundation, and 324-netlist SPICE verification across 176 modules ([PDF](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf)).
+- **Non-Ordered Field Self-Sustaining Dynamics (`M176`)** — Autonomous oscillators, limit cycles, and open vs. closed energy dichotomies over `GF5` and `ComplexExt F` ([PDF](papers/01_flagship_and_frontier_preprints/m176_non_ordered_field_self_sustaining_energy_generation_arxiv_preprint.pdf)).
+- **Constructive Complex Extension & Phasor Theory (`M175`)** — Choice-free complex inverse, sesquilinear Tellegen–Poynting, Brune passivity, and Smith-chart unitarity ([PDF](papers/01_flagship_and_frontier_preprints/m175_non_ordered_field_complex_ext_arxiv_preprint.pdf)).
+- **Parametric Self-Start vs. Closed Back-Action (`M174`)** — Exact open-boundary self-start threshold ($m > 2/Q$) contrasted with closed-box back-action cancellation ([PDF](papers/01_flagship_and_frontier_preprints/m174_parametric_self_start_vs_closed_back_action_arxiv_preprint.pdf)).
+- **Persistent DC Circulation in Passive LC Rings (`M173`)** — Zero-Casimir chiral symmetry breaking sustaining persistent DC current without magnets or rectifiers ([PDF](papers/01_flagship_and_frontier_preprints/m173_closed_zero_casimir_persistent_dc_conservation_breaking_arxiv_preprint.pdf)).
+- **12 COTS Circuit Breakthroughs (`M161–M172`)** — Twelve hardware-verified circuit phenomena spanning holonomy, polarity reversal, chiral Foster networks, and noise circulation ([PDF](papers/01_flagship_and_frontier_preprints/m161_m172_wave13_standout_cots_circuit_breakthroughs_arxiv_preprint.pdf)).
+- **Conservation-Breaking Taxonomy (`M153–M160`)** — Exact bidirectional conditions separating energy conservation from conservation breaking across eight physical realms ([PDF](papers/01_flagship_and_frontier_preprints/m153_m160_wave12_conservation_breaking_theorems_arxiv_preprint.pdf)).
 
 ## Quick Start
 
