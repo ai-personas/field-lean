@@ -1,0 +1,135 @@
+* B177_01: Cascaded L-C-L Gyrator-to-Transformer Synthesis, Self-Inverse EIso & Braid Conjugation
+* FieldLean Module 177 (Theorems 177.18, 177.29, 177.31, 177.32) — 100% PHYSICAL_COTS Passive Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; realistic COTS inductor DCR (0.10-0.20 Ohm) & C0G ESR (0.02 Ohm)
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-8 abstol=1e-14 vntol=1e-10
+
+* ==============================================================================
+* ARM A: DIRECT PARALLEL TENSOR PRODUCT (f (x) g) ON 2-PORT BANK (N = 2)
+*   Channel 1 (f): Gyr(X1=100 Ohm) o Gyr(X2=200 Ohm) => 2.00x Ideal Transformer, R_in = R_load / 4
+*   Channel 2 (g): Gyr(X1=100 Ohm) o Gyr(X2=100 Ohm) => 1.00x Self-Inverse EIso Identity, R_in = R_load
+* ==============================================================================
+
+* --- Direct Channel 1: 5.0 Vpk input -> Gyr(100) -> Gyr(200) -> R_load1 = 400 Ohm ---
+Va1 na1_in 0 DC 0 AC 5.0 0
+
+* Stage 1 L-C-L T-Gyrator (X1 = 100 Ohm: L = 100 uH, Rdcr = 0.10 Ohm; C = 10 nF, Resr = 0.02 Ohm)
+L1_a1 na1_in na1_s1a 100u
+Rd1_a1 na1_s1a na1_m1 0.10
+C1_a1 na1_m1 na1_c1 10n
+Re1_a1 na1_c1 0 0.02
+L2_a1 na1_m1 na1_s1b 100u
+Rd2_a1 na1_s1b na1_mid 0.10
+
+* Stage 2 L-C-L T-Gyrator (X2 = 200 Ohm: L = 200 uH, Rdcr = 0.20 Ohm; C = 5 nF, Resr = 0.02 Ohm)
+L3_a1 na1_mid na1_s2a 200u
+Rd3_a1 na1_s2a na1_m2 0.20
+C2_a1 na1_m2 na1_c2 5n
+Re2_a1 na1_c2 0 0.02
+L4_a1 na1_m2 na1_s2b 200u
+Rd4_a1 na1_s2b na1_out 0.20
+
+Rload_a1 na1_out 0 400.0
+
+* --- Direct Channel 2: 7.5 Vpk input -> Gyr(100) -> Gyr(100) -> R_load2 = 150 Ohm ---
+Va2 na2_in 0 DC 0 AC 7.5 0
+
+* Stage 1 L-C-L T-Gyrator (X1 = 100 Ohm)
+L1_a2 na2_in na2_s1a 100u
+Rd1_a2 na2_s1a na2_m1 0.10
+C1_a2 na2_m1 na2_c1 10n
+Re1_a2 na2_c1 0 0.02
+L2_a2 na2_m1 na2_s1b 100u
+Rd2_a2 na2_s1b na2_mid 0.10
+
+* Stage 2 L-C-L T-Gyrator (X2 = 100 Ohm)
+L3_a2 na2_mid na2_s2a 100u
+Rd3_a2 na2_s2a na2_m2 0.10
+C2_a2 na2_m2 na2_c2 10n
+Re2_a2 na2_c2 0 0.02
+L4_a2 na2_m2 na2_s2b 100u
+Rd4_a2 na2_s2b na2_out 0.10
+
+Rload_a2 na2_out 0 150.0
+
+* ==============================================================================
+* ARM B: BRAIDED CONJUGATE 2-PORT NETWORK (sigma o (g (x) f) o sigma)
+*   Input Braid sigma_in swaps (Port 1 -> Slot 2 [f], Port 2 -> Slot 1 [g]);
+*   Output Braid sigma_out swaps (Slot 1 [g] -> Port 2 Load 150 Ohm, Slot 2 [f] -> Port 1 Load 400 Ohm).
+* ==============================================================================
+
+Vb1 nb1_in 0 DC 0 AC 5.0 0
+Vb2 nb2_in 0 DC 0 AC 7.5 0
+
+* Input Passive Copper Cross-Over Braid sigma_in (10 uOhm physical PCB trace cross-over)
+Rbraid_in_1to2 nb1_in nslot2_in 1e-5
+Rbraid_in_2to1 nb2_in nslot1_in 1e-5
+
+* Slot 1 carries g = Gyr(100) o Gyr(100)
+L1_s1 nslot1_in ns1_s1a 100u
+Rd1_s1 ns1_s1a ns1_m1 0.10
+C1_s1 ns1_m1 ns1_c1 10n
+Re1_s1 ns1_c1 0 0.02
+L2_s1 ns1_m1 ns1_s1b 100u
+Rd2_s1 ns1_s1b ns1_mid 0.10
+
+L3_s1 ns1_mid ns1_s2a 100u
+Rd3_s1 ns1_s2a ns1_m2 0.10
+C2_s1 ns1_m2 ns1_c2 10n
+Re2_s1 ns1_c2 0 0.02
+L4_s1 ns1_m2 ns1_s2b 100u
+Rd4_s1 ns1_s2b nslot1_out 0.10
+
+* Slot 2 carries f = Gyr(100) o Gyr(200)
+L1_s2 nslot2_in ns2_s1a 100u
+Rd1_s2 ns2_s1a ns2_m1 0.10
+C1_s2 ns2_m1 ns2_c1 10n
+Re1_s2 ns2_c1 0 0.02
+L2_s2 ns2_m1 ns2_s1b 100u
+Rd2_s2 ns2_s1b ns2_mid 0.10
+
+L3_s2 ns2_mid ns2_s2a 200u
+Rd3_s2 ns2_s2a ns2_m2 0.20
+C2_s2 ns2_m2 ns2_c2 5n
+Re2_s2 ns2_c2 0 0.02
+L4_s2 ns2_m2 ns2_s2b 200u
+Rd4_s2 ns2_s2b nslot2_out 0.20
+
+* Output Passive Copper Cross-Over Braid sigma_out
+Rbraid_out_2to1 nslot2_out nb1_out 1e-5
+Rbraid_out_1to2 nslot1_out nb2_out 1e-5
+
+Rload_b1 nb1_out 0 400.0
+Rload_b2 nb2_out 0 150.0
+
+.control
+ac lin 1 159154.94309190 159154.94309190
+
+let ch1_v_gain = mag(v(na1_out)) / mag(v(na1_in))
+let ch1_zin = real(v(na1_in) / (-i(Va1)))
+let ch1_zin_ratio = ch1_zin / 400.0
+
+let ch2_v_gain = mag(v(na2_out)) / mag(v(na2_in))
+let ch2_zin = real(v(na2_in) / (-i(Va2)))
+let ch2_zin_ratio = ch2_zin / 150.0
+
+let pin_tot = 0.5 * real(v(na1_in) * conj(-i(Va1)) + v(na2_in) * conj(-i(Va2)))
+let pout_tot = 0.5 * (mag(v(na1_out))^2 / 400.0 + mag(v(na2_out))^2 / 150.0)
+let eff_pct = 100.0 * pout_tot / pin_tot
+
+let braid_err_ch1_v = mag(v(nb1_out) - v(na1_out))
+let braid_err_ch2_v = mag(v(nb2_out) - v(na2_out))
+let braid_err_max_v = 0.5 * (braid_err_ch1_v + braid_err_ch2_v + abs(braid_err_ch1_v - braid_err_ch2_v))
+
+echo RESULT_B177_01_CH1_STEPUP_GAIN_X = $&ch1_v_gain
+echo RESULT_B177_01_CH1_ZIN_OHM = $&ch1_zin
+echo RESULT_B177_01_CH1_ZIN_TO_RLOAD_RATIO = $&ch1_zin_ratio
+echo RESULT_B177_01_CH2_IDENTITY_GAIN_X = $&ch2_v_gain
+echo RESULT_B177_01_CH2_ZIN_OHM = $&ch2_zin
+echo RESULT_B177_01_CH2_ZIN_TO_RLOAD_RATIO = $&ch2_zin_ratio
+echo RESULT_B177_01_TWO_PORT_EFFICIENCY_PCT = $&eff_pct
+echo RESULT_B177_01_BRAID_SWAP_MAX_ERR_V = $&braid_err_max_v
+quit
+.endc
+.end

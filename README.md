@@ -7,7 +7,7 @@
 [![DOI](https://zenodo.org/badge/github/1498956654.svg)](https://doi.org/10.5281/zenodo.25278540)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **324-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and a live **[HTML5 Canvas Circuit Lab](https://ai-personas.github.io/field-lean/)**.
+Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **360-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and a live **[HTML5 Canvas Circuit Lab](https://ai-personas.github.io/field-lean/)**.
 
 Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]` (`GF5`, `ComplexExt F`), cellular cochains, graph incidence matrices, and branch constitutive laws—conservation laws, passivity ceilings, and conservation-breaking dichotomies emerge algebraically rather than by postulate.
 
@@ -15,8 +15,8 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified standalone [`M177–M182`](lean/) monographs (**+59** `#print axioms` PASS; `-DwarningAsError=true`) |
-| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **344/344 PASS** across 71 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–71` for `M178–M182`) |
+| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified standalone [`M177–M182`](lean/) monographs (**+131** `#print axioms` PASS; `-DwarningAsError=true`) |
+| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **360/360 PASS** across 75 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–71` for `M178–M182` + `Packs 74–77` for `M177`) |
 | **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`) + 17 automated verification oracles (`M01–M182`) |
 | **HTML5 Browser Labs** | [Live Web Labs](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | 5 zero-dependency interactive circuit & solid-state water purification browser labs |
 | **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 182 per-module catalogs (`docs/theorems/`), illustrated diagrams |
@@ -25,6 +25,7 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 ## Highlights
 
 - **Flagship Overview (`v1.76.0`)** — Full architecture, zero-axiom Lean 4.15.0 foundation, and 324-netlist SPICE verification across 176 modules ([PDF](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf)).
+- **Zero-Axiom Categorical Root Kernel, 85-Theorem Emergent Pattern Calculus & Quantum Zero-Point / Casimir Theory (`M177`)** — Setoid-enriched Yoneda & Kleisli monads, compact-closed `Cup`/`Cap` feedback, Redheffer–Einstein Ramsauer tunneling, `C₃`/`C₄` Pfaffian parity, Bott–Duffin transformerless bridges, passive Braess voltage drops, `k`-survivor `50 V` AC / `94 V` DC Lazarus fault amplification, CMOS charge braids, bosonic Fock zero-point floor & Circuit-QED Virial equipartition, London dispersion lowering, Planck–Callen–Welton crossover, Boyer `PEC–PMC` repulsive anti-stiction, Casimir-Zobel EMI recycling, and gyrator cold damping (`85/85` zero-axiom theorems, `76/76` `pytest`, `16/16` COTS SPICE Packs 74–77; [M177](docs/theorems/Module_177.md)).
 - **Solid-State Brackish & Seawater Purification Stack (`M178–M182`)** — Zero-membrane, zero-lithography $\mathbb{F}_5$/$\mathbb{P}^1(\mathbb{F}_5)\times\mathbb{Z}[\omega]\times Q_8$ Bloch–Galois louver sheets & sub-Debye crystal-cage seawater desalination (`46/46` zero-axiom theorems, `20/20` COTS SPICE Packs 67–71; [M178](docs/theorems/Module_178.md) · [M179](docs/theorems/Module_179.md) · [M180](docs/theorems/Module_180.md) · [M181](docs/theorems/Module_181.md) · [M182](docs/theorems/Module_182.md) · [Live Seawater Lab](https://ai-personas.github.io/field-lean/m182_solid_state_seawater_purifier_lab.html)).
 - **Non-Ordered Field Self-Sustaining Dynamics (`M176`)** — Autonomous oscillators, limit cycles, and open vs. closed energy dichotomies over `GF5` and `ComplexExt F` ([PDF](papers/01_flagship_and_frontier_preprints/m176_non_ordered_field_self_sustaining_energy_generation_arxiv_preprint.pdf)).
 - **Constructive Complex Extension & Phasor Theory (`M175`)** — Choice-free complex inverse, sesquilinear Tellegen–Poynting, Brune passivity, and Smith-chart unitarity ([PDF](papers/01_flagship_and_frontier_preprints/m175_non_ordered_field_complex_ext_arxiv_preprint.pdf)).

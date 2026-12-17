@@ -1,0 +1,465 @@
+* B177_04: Pentagrammic Lazarus Matrix (PLM-177) Over-Rail Boost, Fault Compass & Hibernation
+* FieldLean Module 177 (Theorem 177.35) — 100% PHYSICAL_COTS Passive + 1N4148 Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; realistic COTS DCR (0.12-0.30 Ohm), C0G ESR (0.02 Ohm), 1N4148
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+* === Regime h0: [] ===
+VI_h0 ni_h0 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_h0 nq_h0 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_h0_p1 nq_h0 nin_h0_p1 DC 0
+C1_gp1_h0 nin_h0_p1 gp1_h0_1m 10.0n
+Re1_gp1_h0 gp1_h0_1m gp1_h0_mid 0.02
+L_gp1_h0 gp1_h0_mid gp1_h0_lm 100.0u
+Rd_gp1_h0 gp1_h0_lm 0 0.12
+C2_gp1_h0 gp1_h0_mid gp1_h0_2m 10.0n
+Re2_gp1_h0 gp1_h0_2m np1_h0 0.02
+RL_h0_p1 np1_h0 0 100.0
+Vam_h0_p2 ni_h0 nin_h0_p2 DC 0
+L1_gp2_h0 nin_h0_p2 gp2_h0_1m 100.0u
+Rd1_gp2_h0 gp2_h0_1m gp2_h0_mid 0.12
+C_gp2_h0 gp2_h0_mid gp2_h0_cm 10.0n
+Re_gp2_h0 gp2_h0_cm 0 0.02
+L2_gp2_h0 gp2_h0_mid gp2_h0_2m 100.0u
+Rd2_gp2_h0 gp2_h0_2m np2_h0 0.12
+RL_h0_p2 np2_h0 0 100.0
+Vam_h0_p4 nq_h0 nin_h0_p4 DC 0
+L1_gp4_h0 nin_h0_p4 gp4_h0_1m 100.0u
+Rd1_gp4_h0 gp4_h0_1m gp4_h0_mid 0.12
+C_gp4_h0 gp4_h0_mid gp4_h0_cm 10.0n
+Re_gp4_h0 gp4_h0_cm 0 0.02
+L2_gp4_h0 gp4_h0_mid gp4_h0_2m 100.0u
+Rd2_gp4_h0 gp4_h0_2m np4_h0 0.12
+RL_h0_p4 np4_h0 0 100.0
+Vam_h0_p3 ni_h0 nin_h0_p3 DC 0
+C1_gp3_h0 nin_h0_p3 gp3_h0_1m 10.0n
+Re1_gp3_h0 gp3_h0_1m gp3_h0_mid 0.02
+L_gp3_h0 gp3_h0_mid gp3_h0_lm 100.0u
+Rd_gp3_h0 gp3_h0_lm 0 0.12
+C2_gp3_h0 gp3_h0_mid gp3_h0_2m 10.0n
+Re2_gp3_h0 gp3_h0_2m np3_h0 0.02
+RL_h0_p3 np3_h0 0 100.0
+L1_glaz1_h0 np1_h0 glaz1_h0_1m 300.0u
+Rd1_glaz1_h0 glaz1_h0_1m glaz1_h0_mid 0.3
+C_glaz1_h0 glaz1_h0_mid glaz1_h0_cm 3.33333333n
+Re_glaz1_h0 glaz1_h0_cm 0 0.02
+L2_glaz1_h0 glaz1_h0_mid glaz1_h0_2m 300.0u
+Rd2_glaz1_h0 glaz1_h0_2m n0_h0 0.3
+L1_glaz2_h0 np2_h0 glaz2_h0_1m 300.0u
+Rd1_glaz2_h0 glaz2_h0_1m glaz2_h0_mid 0.3
+C_glaz2_h0 glaz2_h0_mid glaz2_h0_cm 3.33333333n
+Re_glaz2_h0 glaz2_h0_cm 0 0.02
+L2_glaz2_h0 glaz2_h0_mid glaz2_h0_2m 300.0u
+Rd2_glaz2_h0 glaz2_h0_2m n0_h0 0.3
+L1_glaz4_h0 np4_h0 glaz4_h0_1m 300.0u
+Rd1_glaz4_h0 glaz4_h0_1m glaz4_h0_mid 0.3
+C_glaz4_h0 glaz4_h0_mid glaz4_h0_cm 3.33333333n
+Re_glaz4_h0 glaz4_h0_cm 0 0.02
+L2_glaz4_h0 glaz4_h0_mid glaz4_h0_2m 300.0u
+Rd2_glaz4_h0 glaz4_h0_2m n0_h0 0.3
+L1_glaz3_h0 np3_h0 glaz3_h0_1m 300.0u
+Rd1_glaz3_h0 glaz3_h0_1m glaz3_h0_mid 0.3
+C_glaz3_h0 glaz3_h0_mid glaz3_h0_cm 3.33333333n
+Re_glaz3_h0 glaz3_h0_cm 0 0.02
+L2_glaz3_h0 glaz3_h0_mid glaz3_h0_2m 300.0u
+Rd2_glaz3_h0 glaz3_h0_2m n0_h0 0.3
+Rlaz_h0 n0_h0 0 1000.0
+Cc_laz_h0 n0_h0 nrect_h0 10n
+D1_laz_h0 0 nrect_h0 D1N4148
+D2_laz_h0 nrect_h0 ndc_h0 D1N4148
+Cf_laz_h0 ndc_h0 0 10n
+Rdc_laz_h0 ndc_h0 0 100k
+* === Regime s1: [1] ===
+VI_s1 ni_s1 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_s1 nq_s1 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_s1_p1 nq_s1 nin_s1_p1 DC 0
+C1_gp1_s1 nin_s1_p1 gp1_s1_1m 10.0n
+Re1_gp1_s1 gp1_s1_1m gp1_s1_mid 0.02
+L_gp1_s1 gp1_s1_mid gp1_s1_lm 100.0u
+Rd_gp1_s1 gp1_s1_lm 0 0.12
+C2_gp1_s1 gp1_s1_mid gp1_s1_2m 10.0n
+Re2_gp1_s1 gp1_s1_2m np1_s1 0.02
+RL_s1_p1 np1_s1 0 0.001
+Vam_s1_p2 ni_s1 nin_s1_p2 DC 0
+L1_gp2_s1 nin_s1_p2 gp2_s1_1m 100.0u
+Rd1_gp2_s1 gp2_s1_1m gp2_s1_mid 0.12
+C_gp2_s1 gp2_s1_mid gp2_s1_cm 10.0n
+Re_gp2_s1 gp2_s1_cm 0 0.02
+L2_gp2_s1 gp2_s1_mid gp2_s1_2m 100.0u
+Rd2_gp2_s1 gp2_s1_2m np2_s1 0.12
+RL_s1_p2 np2_s1 0 100.0
+Vam_s1_p4 nq_s1 nin_s1_p4 DC 0
+L1_gp4_s1 nin_s1_p4 gp4_s1_1m 100.0u
+Rd1_gp4_s1 gp4_s1_1m gp4_s1_mid 0.12
+C_gp4_s1 gp4_s1_mid gp4_s1_cm 10.0n
+Re_gp4_s1 gp4_s1_cm 0 0.02
+L2_gp4_s1 gp4_s1_mid gp4_s1_2m 100.0u
+Rd2_gp4_s1 gp4_s1_2m np4_s1 0.12
+RL_s1_p4 np4_s1 0 100.0
+Vam_s1_p3 ni_s1 nin_s1_p3 DC 0
+C1_gp3_s1 nin_s1_p3 gp3_s1_1m 10.0n
+Re1_gp3_s1 gp3_s1_1m gp3_s1_mid 0.02
+L_gp3_s1 gp3_s1_mid gp3_s1_lm 100.0u
+Rd_gp3_s1 gp3_s1_lm 0 0.12
+C2_gp3_s1 gp3_s1_mid gp3_s1_2m 10.0n
+Re2_gp3_s1 gp3_s1_2m np3_s1 0.02
+RL_s1_p3 np3_s1 0 100.0
+L1_glaz1_s1 np1_s1 glaz1_s1_1m 300.0u
+Rd1_glaz1_s1 glaz1_s1_1m glaz1_s1_mid 0.3
+C_glaz1_s1 glaz1_s1_mid glaz1_s1_cm 3.33333333n
+Re_glaz1_s1 glaz1_s1_cm 0 0.02
+L2_glaz1_s1 glaz1_s1_mid glaz1_s1_2m 300.0u
+Rd2_glaz1_s1 glaz1_s1_2m n0_s1 0.3
+L1_glaz2_s1 np2_s1 glaz2_s1_1m 300.0u
+Rd1_glaz2_s1 glaz2_s1_1m glaz2_s1_mid 0.3
+C_glaz2_s1 glaz2_s1_mid glaz2_s1_cm 3.33333333n
+Re_glaz2_s1 glaz2_s1_cm 0 0.02
+L2_glaz2_s1 glaz2_s1_mid glaz2_s1_2m 300.0u
+Rd2_glaz2_s1 glaz2_s1_2m n0_s1 0.3
+L1_glaz4_s1 np4_s1 glaz4_s1_1m 300.0u
+Rd1_glaz4_s1 glaz4_s1_1m glaz4_s1_mid 0.3
+C_glaz4_s1 glaz4_s1_mid glaz4_s1_cm 3.33333333n
+Re_glaz4_s1 glaz4_s1_cm 0 0.02
+L2_glaz4_s1 glaz4_s1_mid glaz4_s1_2m 300.0u
+Rd2_glaz4_s1 glaz4_s1_2m n0_s1 0.3
+L1_glaz3_s1 np3_s1 glaz3_s1_1m 300.0u
+Rd1_glaz3_s1 glaz3_s1_1m glaz3_s1_mid 0.3
+C_glaz3_s1 glaz3_s1_mid glaz3_s1_cm 3.33333333n
+Re_glaz3_s1 glaz3_s1_cm 0 0.02
+L2_glaz3_s1 glaz3_s1_mid glaz3_s1_2m 300.0u
+Rd2_glaz3_s1 glaz3_s1_2m n0_s1 0.3
+Rlaz_s1 n0_s1 0 1000.0
+Cc_laz_s1 n0_s1 nrect_s1 10n
+D1_laz_s1 0 nrect_s1 D1N4148
+D2_laz_s1 nrect_s1 ndc_s1 D1N4148
+Cf_laz_s1 ndc_s1 0 10n
+Rdc_laz_s1 ndc_s1 0 100k
+* === Regime o14: [1, 4] ===
+VI_o14 ni_o14 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_o14 nq_o14 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_o14_p1 nq_o14 nin_o14_p1 DC 0
+C1_gp1_o14 nin_o14_p1 gp1_o14_1m 10.0n
+Re1_gp1_o14 gp1_o14_1m gp1_o14_mid 0.02
+L_gp1_o14 gp1_o14_mid gp1_o14_lm 100.0u
+Rd_gp1_o14 gp1_o14_lm 0 0.12
+C2_gp1_o14 gp1_o14_mid gp1_o14_2m 10.0n
+Re2_gp1_o14 gp1_o14_2m np1_o14 0.02
+RL_o14_p1 np1_o14 0 0.001
+Vam_o14_p2 ni_o14 nin_o14_p2 DC 0
+L1_gp2_o14 nin_o14_p2 gp2_o14_1m 100.0u
+Rd1_gp2_o14 gp2_o14_1m gp2_o14_mid 0.12
+C_gp2_o14 gp2_o14_mid gp2_o14_cm 10.0n
+Re_gp2_o14 gp2_o14_cm 0 0.02
+L2_gp2_o14 gp2_o14_mid gp2_o14_2m 100.0u
+Rd2_gp2_o14 gp2_o14_2m np2_o14 0.12
+RL_o14_p2 np2_o14 0 100.0
+Vam_o14_p4 nq_o14 nin_o14_p4 DC 0
+L1_gp4_o14 nin_o14_p4 gp4_o14_1m 100.0u
+Rd1_gp4_o14 gp4_o14_1m gp4_o14_mid 0.12
+C_gp4_o14 gp4_o14_mid gp4_o14_cm 10.0n
+Re_gp4_o14 gp4_o14_cm 0 0.02
+L2_gp4_o14 gp4_o14_mid gp4_o14_2m 100.0u
+Rd2_gp4_o14 gp4_o14_2m np4_o14 0.12
+RL_o14_p4 np4_o14 0 0.001
+Vam_o14_p3 ni_o14 nin_o14_p3 DC 0
+C1_gp3_o14 nin_o14_p3 gp3_o14_1m 10.0n
+Re1_gp3_o14 gp3_o14_1m gp3_o14_mid 0.02
+L_gp3_o14 gp3_o14_mid gp3_o14_lm 100.0u
+Rd_gp3_o14 gp3_o14_lm 0 0.12
+C2_gp3_o14 gp3_o14_mid gp3_o14_2m 10.0n
+Re2_gp3_o14 gp3_o14_2m np3_o14 0.02
+RL_o14_p3 np3_o14 0 100.0
+L1_glaz1_o14 np1_o14 glaz1_o14_1m 300.0u
+Rd1_glaz1_o14 glaz1_o14_1m glaz1_o14_mid 0.3
+C_glaz1_o14 glaz1_o14_mid glaz1_o14_cm 3.33333333n
+Re_glaz1_o14 glaz1_o14_cm 0 0.02
+L2_glaz1_o14 glaz1_o14_mid glaz1_o14_2m 300.0u
+Rd2_glaz1_o14 glaz1_o14_2m n0_o14 0.3
+L1_glaz2_o14 np2_o14 glaz2_o14_1m 300.0u
+Rd1_glaz2_o14 glaz2_o14_1m glaz2_o14_mid 0.3
+C_glaz2_o14 glaz2_o14_mid glaz2_o14_cm 3.33333333n
+Re_glaz2_o14 glaz2_o14_cm 0 0.02
+L2_glaz2_o14 glaz2_o14_mid glaz2_o14_2m 300.0u
+Rd2_glaz2_o14 glaz2_o14_2m n0_o14 0.3
+L1_glaz4_o14 np4_o14 glaz4_o14_1m 300.0u
+Rd1_glaz4_o14 glaz4_o14_1m glaz4_o14_mid 0.3
+C_glaz4_o14 glaz4_o14_mid glaz4_o14_cm 3.33333333n
+Re_glaz4_o14 glaz4_o14_cm 0 0.02
+L2_glaz4_o14 glaz4_o14_mid glaz4_o14_2m 300.0u
+Rd2_glaz4_o14 glaz4_o14_2m n0_o14 0.3
+L1_glaz3_o14 np3_o14 glaz3_o14_1m 300.0u
+Rd1_glaz3_o14 glaz3_o14_1m glaz3_o14_mid 0.3
+C_glaz3_o14 glaz3_o14_mid glaz3_o14_cm 3.33333333n
+Re_glaz3_o14 glaz3_o14_cm 0 0.02
+L2_glaz3_o14 glaz3_o14_mid glaz3_o14_2m 300.0u
+Rd2_glaz3_o14 glaz3_o14_2m n0_o14 0.3
+Rlaz_o14 n0_o14 0 1000.0
+Cc_laz_o14 n0_o14 nrect_o14 10n
+D1_laz_o14 0 nrect_o14 D1N4148
+D2_laz_o14 nrect_o14 ndc_o14 D1N4148
+Cf_laz_o14 ndc_o14 0 10n
+Rdc_laz_o14 ndc_o14 0 100k
+* === Regime d12: [1, 2] ===
+VI_d12 ni_d12 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_d12 nq_d12 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_d12_p1 nq_d12 nin_d12_p1 DC 0
+C1_gp1_d12 nin_d12_p1 gp1_d12_1m 10.0n
+Re1_gp1_d12 gp1_d12_1m gp1_d12_mid 0.02
+L_gp1_d12 gp1_d12_mid gp1_d12_lm 100.0u
+Rd_gp1_d12 gp1_d12_lm 0 0.12
+C2_gp1_d12 gp1_d12_mid gp1_d12_2m 10.0n
+Re2_gp1_d12 gp1_d12_2m np1_d12 0.02
+RL_d12_p1 np1_d12 0 0.001
+Vam_d12_p2 ni_d12 nin_d12_p2 DC 0
+L1_gp2_d12 nin_d12_p2 gp2_d12_1m 100.0u
+Rd1_gp2_d12 gp2_d12_1m gp2_d12_mid 0.12
+C_gp2_d12 gp2_d12_mid gp2_d12_cm 10.0n
+Re_gp2_d12 gp2_d12_cm 0 0.02
+L2_gp2_d12 gp2_d12_mid gp2_d12_2m 100.0u
+Rd2_gp2_d12 gp2_d12_2m np2_d12 0.12
+RL_d12_p2 np2_d12 0 0.001
+Vam_d12_p4 nq_d12 nin_d12_p4 DC 0
+L1_gp4_d12 nin_d12_p4 gp4_d12_1m 100.0u
+Rd1_gp4_d12 gp4_d12_1m gp4_d12_mid 0.12
+C_gp4_d12 gp4_d12_mid gp4_d12_cm 10.0n
+Re_gp4_d12 gp4_d12_cm 0 0.02
+L2_gp4_d12 gp4_d12_mid gp4_d12_2m 100.0u
+Rd2_gp4_d12 gp4_d12_2m np4_d12 0.12
+RL_d12_p4 np4_d12 0 100.0
+Vam_d12_p3 ni_d12 nin_d12_p3 DC 0
+C1_gp3_d12 nin_d12_p3 gp3_d12_1m 10.0n
+Re1_gp3_d12 gp3_d12_1m gp3_d12_mid 0.02
+L_gp3_d12 gp3_d12_mid gp3_d12_lm 100.0u
+Rd_gp3_d12 gp3_d12_lm 0 0.12
+C2_gp3_d12 gp3_d12_mid gp3_d12_2m 10.0n
+Re2_gp3_d12 gp3_d12_2m np3_d12 0.02
+RL_d12_p3 np3_d12 0 100.0
+L1_glaz1_d12 np1_d12 glaz1_d12_1m 300.0u
+Rd1_glaz1_d12 glaz1_d12_1m glaz1_d12_mid 0.3
+C_glaz1_d12 glaz1_d12_mid glaz1_d12_cm 3.33333333n
+Re_glaz1_d12 glaz1_d12_cm 0 0.02
+L2_glaz1_d12 glaz1_d12_mid glaz1_d12_2m 300.0u
+Rd2_glaz1_d12 glaz1_d12_2m n0_d12 0.3
+L1_glaz2_d12 np2_d12 glaz2_d12_1m 300.0u
+Rd1_glaz2_d12 glaz2_d12_1m glaz2_d12_mid 0.3
+C_glaz2_d12 glaz2_d12_mid glaz2_d12_cm 3.33333333n
+Re_glaz2_d12 glaz2_d12_cm 0 0.02
+L2_glaz2_d12 glaz2_d12_mid glaz2_d12_2m 300.0u
+Rd2_glaz2_d12 glaz2_d12_2m n0_d12 0.3
+L1_glaz4_d12 np4_d12 glaz4_d12_1m 300.0u
+Rd1_glaz4_d12 glaz4_d12_1m glaz4_d12_mid 0.3
+C_glaz4_d12 glaz4_d12_mid glaz4_d12_cm 3.33333333n
+Re_glaz4_d12 glaz4_d12_cm 0 0.02
+L2_glaz4_d12 glaz4_d12_mid glaz4_d12_2m 300.0u
+Rd2_glaz4_d12 glaz4_d12_2m n0_d12 0.3
+L1_glaz3_d12 np3_d12 glaz3_d12_1m 300.0u
+Rd1_glaz3_d12 glaz3_d12_1m glaz3_d12_mid 0.3
+C_glaz3_d12 glaz3_d12_mid glaz3_d12_cm 3.33333333n
+Re_glaz3_d12 glaz3_d12_cm 0 0.02
+L2_glaz3_d12 glaz3_d12_mid glaz3_d12_2m 300.0u
+Rd2_glaz3_d12 glaz3_d12_2m n0_d12 0.3
+Rlaz_d12 n0_d12 0 1000.0
+Cc_laz_d12 n0_d12 nrect_d12 10n
+D1_laz_d12 0 nrect_d12 D1N4148
+D2_laz_d12 nrect_d12 ndc_d12 D1N4148
+Cf_laz_d12 ndc_d12 0 10n
+Rdc_laz_d12 ndc_d12 0 100k
+* === Regime t124: [1, 2, 4] ===
+VI_t124 ni_t124 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_t124 nq_t124 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_t124_p1 nq_t124 nin_t124_p1 DC 0
+C1_gp1_t124 nin_t124_p1 gp1_t124_1m 10.0n
+Re1_gp1_t124 gp1_t124_1m gp1_t124_mid 0.02
+L_gp1_t124 gp1_t124_mid gp1_t124_lm 100.0u
+Rd_gp1_t124 gp1_t124_lm 0 0.12
+C2_gp1_t124 gp1_t124_mid gp1_t124_2m 10.0n
+Re2_gp1_t124 gp1_t124_2m np1_t124 0.02
+RL_t124_p1 np1_t124 0 0.001
+Vam_t124_p2 ni_t124 nin_t124_p2 DC 0
+L1_gp2_t124 nin_t124_p2 gp2_t124_1m 100.0u
+Rd1_gp2_t124 gp2_t124_1m gp2_t124_mid 0.12
+C_gp2_t124 gp2_t124_mid gp2_t124_cm 10.0n
+Re_gp2_t124 gp2_t124_cm 0 0.02
+L2_gp2_t124 gp2_t124_mid gp2_t124_2m 100.0u
+Rd2_gp2_t124 gp2_t124_2m np2_t124 0.12
+RL_t124_p2 np2_t124 0 0.001
+Vam_t124_p4 nq_t124 nin_t124_p4 DC 0
+L1_gp4_t124 nin_t124_p4 gp4_t124_1m 100.0u
+Rd1_gp4_t124 gp4_t124_1m gp4_t124_mid 0.12
+C_gp4_t124 gp4_t124_mid gp4_t124_cm 10.0n
+Re_gp4_t124 gp4_t124_cm 0 0.02
+L2_gp4_t124 gp4_t124_mid gp4_t124_2m 100.0u
+Rd2_gp4_t124 gp4_t124_2m np4_t124 0.12
+RL_t124_p4 np4_t124 0 0.001
+Vam_t124_p3 ni_t124 nin_t124_p3 DC 0
+C1_gp3_t124 nin_t124_p3 gp3_t124_1m 10.0n
+Re1_gp3_t124 gp3_t124_1m gp3_t124_mid 0.02
+L_gp3_t124 gp3_t124_mid gp3_t124_lm 100.0u
+Rd_gp3_t124 gp3_t124_lm 0 0.12
+C2_gp3_t124 gp3_t124_mid gp3_t124_2m 10.0n
+Re2_gp3_t124 gp3_t124_2m np3_t124 0.02
+RL_t124_p3 np3_t124 0 100.0
+L1_glaz1_t124 np1_t124 glaz1_t124_1m 300.0u
+Rd1_glaz1_t124 glaz1_t124_1m glaz1_t124_mid 0.3
+C_glaz1_t124 glaz1_t124_mid glaz1_t124_cm 3.33333333n
+Re_glaz1_t124 glaz1_t124_cm 0 0.02
+L2_glaz1_t124 glaz1_t124_mid glaz1_t124_2m 300.0u
+Rd2_glaz1_t124 glaz1_t124_2m n0_t124 0.3
+L1_glaz2_t124 np2_t124 glaz2_t124_1m 300.0u
+Rd1_glaz2_t124 glaz2_t124_1m glaz2_t124_mid 0.3
+C_glaz2_t124 glaz2_t124_mid glaz2_t124_cm 3.33333333n
+Re_glaz2_t124 glaz2_t124_cm 0 0.02
+L2_glaz2_t124 glaz2_t124_mid glaz2_t124_2m 300.0u
+Rd2_glaz2_t124 glaz2_t124_2m n0_t124 0.3
+L1_glaz4_t124 np4_t124 glaz4_t124_1m 300.0u
+Rd1_glaz4_t124 glaz4_t124_1m glaz4_t124_mid 0.3
+C_glaz4_t124 glaz4_t124_mid glaz4_t124_cm 3.33333333n
+Re_glaz4_t124 glaz4_t124_cm 0 0.02
+L2_glaz4_t124 glaz4_t124_mid glaz4_t124_2m 300.0u
+Rd2_glaz4_t124 glaz4_t124_2m n0_t124 0.3
+L1_glaz3_t124 np3_t124 glaz3_t124_1m 300.0u
+Rd1_glaz3_t124 glaz3_t124_1m glaz3_t124_mid 0.3
+C_glaz3_t124 glaz3_t124_mid glaz3_t124_cm 3.33333333n
+Re_glaz3_t124 glaz3_t124_cm 0 0.02
+L2_glaz3_t124 glaz3_t124_mid glaz3_t124_2m 300.0u
+Rd2_glaz3_t124 glaz3_t124_2m n0_t124 0.3
+Rlaz_t124 n0_t124 0 1000.0
+Cc_laz_t124 n0_t124 nrect_t124 10n
+D1_laz_t124 0 nrect_t124 D1N4148
+D2_laz_t124 nrect_t124 ndc_t124 D1N4148
+Cf_laz_t124 ndc_t124 0 10n
+Rdc_laz_t124 ndc_t124 0 100k
+* === Regime all4: [1, 2, 4, 3] ===
+VI_all4 ni_all4 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_all4 nq_all4 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_all4_p1 nq_all4 nin_all4_p1 DC 0
+C1_gp1_all4 nin_all4_p1 gp1_all4_1m 10.0n
+Re1_gp1_all4 gp1_all4_1m gp1_all4_mid 0.02
+L_gp1_all4 gp1_all4_mid gp1_all4_lm 100.0u
+Rd_gp1_all4 gp1_all4_lm 0 0.12
+C2_gp1_all4 gp1_all4_mid gp1_all4_2m 10.0n
+Re2_gp1_all4 gp1_all4_2m np1_all4 0.02
+RL_all4_p1 np1_all4 0 0.001
+Vam_all4_p2 ni_all4 nin_all4_p2 DC 0
+L1_gp2_all4 nin_all4_p2 gp2_all4_1m 100.0u
+Rd1_gp2_all4 gp2_all4_1m gp2_all4_mid 0.12
+C_gp2_all4 gp2_all4_mid gp2_all4_cm 10.0n
+Re_gp2_all4 gp2_all4_cm 0 0.02
+L2_gp2_all4 gp2_all4_mid gp2_all4_2m 100.0u
+Rd2_gp2_all4 gp2_all4_2m np2_all4 0.12
+RL_all4_p2 np2_all4 0 0.001
+Vam_all4_p4 nq_all4 nin_all4_p4 DC 0
+L1_gp4_all4 nin_all4_p4 gp4_all4_1m 100.0u
+Rd1_gp4_all4 gp4_all4_1m gp4_all4_mid 0.12
+C_gp4_all4 gp4_all4_mid gp4_all4_cm 10.0n
+Re_gp4_all4 gp4_all4_cm 0 0.02
+L2_gp4_all4 gp4_all4_mid gp4_all4_2m 100.0u
+Rd2_gp4_all4 gp4_all4_2m np4_all4 0.12
+RL_all4_p4 np4_all4 0 0.001
+Vam_all4_p3 ni_all4 nin_all4_p3 DC 0
+C1_gp3_all4 nin_all4_p3 gp3_all4_1m 10.0n
+Re1_gp3_all4 gp3_all4_1m gp3_all4_mid 0.02
+L_gp3_all4 gp3_all4_mid gp3_all4_lm 100.0u
+Rd_gp3_all4 gp3_all4_lm 0 0.12
+C2_gp3_all4 gp3_all4_mid gp3_all4_2m 10.0n
+Re2_gp3_all4 gp3_all4_2m np3_all4 0.02
+RL_all4_p3 np3_all4 0 0.001
+L1_glaz1_all4 np1_all4 glaz1_all4_1m 300.0u
+Rd1_glaz1_all4 glaz1_all4_1m glaz1_all4_mid 0.3
+C_glaz1_all4 glaz1_all4_mid glaz1_all4_cm 3.33333333n
+Re_glaz1_all4 glaz1_all4_cm 0 0.02
+L2_glaz1_all4 glaz1_all4_mid glaz1_all4_2m 300.0u
+Rd2_glaz1_all4 glaz1_all4_2m n0_all4 0.3
+L1_glaz2_all4 np2_all4 glaz2_all4_1m 300.0u
+Rd1_glaz2_all4 glaz2_all4_1m glaz2_all4_mid 0.3
+C_glaz2_all4 glaz2_all4_mid glaz2_all4_cm 3.33333333n
+Re_glaz2_all4 glaz2_all4_cm 0 0.02
+L2_glaz2_all4 glaz2_all4_mid glaz2_all4_2m 300.0u
+Rd2_glaz2_all4 glaz2_all4_2m n0_all4 0.3
+L1_glaz4_all4 np4_all4 glaz4_all4_1m 300.0u
+Rd1_glaz4_all4 glaz4_all4_1m glaz4_all4_mid 0.3
+C_glaz4_all4 glaz4_all4_mid glaz4_all4_cm 3.33333333n
+Re_glaz4_all4 glaz4_all4_cm 0 0.02
+L2_glaz4_all4 glaz4_all4_mid glaz4_all4_2m 300.0u
+Rd2_glaz4_all4 glaz4_all4_2m n0_all4 0.3
+L1_glaz3_all4 np3_all4 glaz3_all4_1m 300.0u
+Rd1_glaz3_all4 glaz3_all4_1m glaz3_all4_mid 0.3
+C_glaz3_all4 glaz3_all4_mid glaz3_all4_cm 3.33333333n
+Re_glaz3_all4 glaz3_all4_cm 0 0.02
+L2_glaz3_all4 glaz3_all4_mid glaz3_all4_2m 300.0u
+Rd2_glaz3_all4 glaz3_all4_2m n0_all4 0.3
+Rlaz_all4 n0_all4 0 1000.0
+Cc_laz_all4 n0_all4 nrect_all4 10n
+D1_laz_all4 0 nrect_all4 D1N4148
+D2_laz_all4 nrect_all4 ndc_all4 D1N4148
+Cf_laz_all4 ndc_all4 0 10n
+Rdc_laz_all4 ndc_all4 0 100k
+.control
+tran 0.1u 10.2m 10.0m 0.05u uic
+let v0c_h0 = 2.0 * v(n0_h0) * (v(ni_h0) / 10.0)
+let v0s_h0 = -2.0 * v(n0_h0) * (v(nq_h0) / 10.0)
+let pin_inst_h0 = -v(ni_h0) * i(VI_h0) - v(nq_h0) * i(VQ_h0)
+meas tran re_h0 AVG v0c_h0 from=10.02m to=10.08283185m
+meas tran im_h0 AVG v0s_h0 from=10.02m to=10.08283185m
+meas tran vdc_h0 AVG v(ndc_h0) from=10.02m to=10.08283185m
+meas tran pin_h0 AVG pin_inst_h0 from=10.02m to=10.08283185m
+let mag_h0 = sqrt(re_h0*re_h0 + im_h0*im_h0)
+let v0c_s1 = 2.0 * v(n0_s1) * (v(ni_s1) / 10.0)
+let v0s_s1 = -2.0 * v(n0_s1) * (v(nq_s1) / 10.0)
+let pin_inst_s1 = -v(ni_s1) * i(VI_s1) - v(nq_s1) * i(VQ_s1)
+meas tran re_s1 AVG v0c_s1 from=10.02m to=10.08283185m
+meas tran im_s1 AVG v0s_s1 from=10.02m to=10.08283185m
+meas tran vdc_s1 AVG v(ndc_s1) from=10.02m to=10.08283185m
+meas tran pin_s1 AVG pin_inst_s1 from=10.02m to=10.08283185m
+let mag_s1 = sqrt(re_s1*re_s1 + im_s1*im_s1)
+let v0c_o14 = 2.0 * v(n0_o14) * (v(ni_o14) / 10.0)
+let v0s_o14 = -2.0 * v(n0_o14) * (v(nq_o14) / 10.0)
+let pin_inst_o14 = -v(ni_o14) * i(VI_o14) - v(nq_o14) * i(VQ_o14)
+meas tran re_o14 AVG v0c_o14 from=10.02m to=10.08283185m
+meas tran im_o14 AVG v0s_o14 from=10.02m to=10.08283185m
+meas tran vdc_o14 AVG v(ndc_o14) from=10.02m to=10.08283185m
+meas tran pin_o14 AVG pin_inst_o14 from=10.02m to=10.08283185m
+let mag_o14 = sqrt(re_o14*re_o14 + im_o14*im_o14)
+let v0c_d12 = 2.0 * v(n0_d12) * (v(ni_d12) / 10.0)
+let v0s_d12 = -2.0 * v(n0_d12) * (v(nq_d12) / 10.0)
+let pin_inst_d12 = -v(ni_d12) * i(VI_d12) - v(nq_d12) * i(VQ_d12)
+meas tran re_d12 AVG v0c_d12 from=10.02m to=10.08283185m
+meas tran im_d12 AVG v0s_d12 from=10.02m to=10.08283185m
+meas tran vdc_d12 AVG v(ndc_d12) from=10.02m to=10.08283185m
+meas tran pin_d12 AVG pin_inst_d12 from=10.02m to=10.08283185m
+let mag_d12 = sqrt(re_d12*re_d12 + im_d12*im_d12)
+let v0c_t124 = 2.0 * v(n0_t124) * (v(ni_t124) / 10.0)
+let v0s_t124 = -2.0 * v(n0_t124) * (v(nq_t124) / 10.0)
+let pin_inst_t124 = -v(ni_t124) * i(VI_t124) - v(nq_t124) * i(VQ_t124)
+meas tran re_t124 AVG v0c_t124 from=10.02m to=10.08283185m
+meas tran im_t124 AVG v0s_t124 from=10.02m to=10.08283185m
+meas tran vdc_t124 AVG v(ndc_t124) from=10.02m to=10.08283185m
+meas tran pin_t124 AVG pin_inst_t124 from=10.02m to=10.08283185m
+let mag_t124 = sqrt(re_t124*re_t124 + im_t124*im_t124)
+let v0c_all4 = 2.0 * v(n0_all4) * (v(ni_all4) / 10.0)
+let v0s_all4 = -2.0 * v(n0_all4) * (v(nq_all4) / 10.0)
+let pin_inst_all4 = -v(ni_all4) * i(VI_all4) - v(nq_all4) * i(VQ_all4)
+meas tran re_all4 AVG v0c_all4 from=10.02m to=10.08283185m
+meas tran im_all4 AVG v0s_all4 from=10.02m to=10.08283185m
+meas tran vdc_all4 AVG v(ndc_all4) from=10.02m to=10.08283185m
+meas tran pin_all4 AVG pin_inst_all4 from=10.02m to=10.08283185m
+let mag_all4 = sqrt(re_all4*re_all4 + im_all4*im_all4)
+let s1_phase_deg = 90.0 - (180.0 / 3.141592653589793) * atan(re_s1 / im_s1)
+let pin_all4_mw = 1000.0 * pin_all4
+let iin_s1_p1_sq = 2.0 * i(Vam_s1_p1) * i(Vam_s1_p1)
+meas tran iin_s1_p1_msq AVG iin_s1_p1_sq from=10.02m to=10.08283185m
+let iin_s1_p1_pk_ma = 1000.0 * sqrt(iin_s1_p1_msq)
+echo RESULT_PLM_0SHORT_V0_PK_V = $&mag_h0
+echo RESULT_PLM_0SHORT_PIN_W = $&pin_h0
+echo RESULT_PLM_1SHORT_P1_V0_PK_V = $&mag_s1
+echo RESULT_PLM_1SHORT_P1_PHASE_DEG = $&s1_phase_deg
+echo RESULT_PLM_1SHORT_P1_IIN_MA = $&iin_s1_p1_pk_ma
+echo RESULT_PLM_2ANTIPODAL_V0_PK_V = $&mag_o14
+echo RESULT_PLM_2ADJACENT_V0_PK_V = $&mag_d12
+echo RESULT_PLM_2ADJACENT_VDC_V = $&vdc_d12
+echo RESULT_PLM_3SHORT_V0_PK_V = $&mag_t124
+echo RESULT_PLM_3SHORT_VDC_V = $&vdc_t124
+echo RESULT_PLM_4SHORT_V0_PK_V = $&mag_all4
+echo RESULT_PLM_4SHORT_PIN_MW = $&pin_all4_mw
+quit
+.endc
+.end

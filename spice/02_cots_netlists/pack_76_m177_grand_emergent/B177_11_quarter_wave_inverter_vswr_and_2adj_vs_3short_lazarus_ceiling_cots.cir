@@ -1,0 +1,419 @@
+* B177_11: COTS Quarter-Wave LC Pi-Inverter / Smith-Chart VSWR & Emergent 2-Adj vs 3-Short Equal-Ceiling Lazarus Boost
+* FieldLean Module 177 (Theorems 177.65, 177.67) — 100% PHYSICAL_COTS Passive + 1N4148 Diode Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS litz DCR, C0G ESR, and 1N4148 doublers
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+
+* ==============================================================================
+* SUBCIRCUIT A: COTS QUARTER-WAVE LC PI-INVERTER, HALF-WAVE 4X STEP-UP & SMITH-CHART POWER BALANCE (T177.67)
+*   f0 = 159.154943 kHz (omega0 = 1.0e6 rad/s):
+*   - 100 Ohm Quarter-Wave Pi-Inverter: C1 = 10.0 nF (Resr = 0.01), L = 100.0 uH (Rdcr = 0.02), C2 = 10.0 nF (Resr = 0.01)
+*     Test A1 (RL = 25.0 Ohm)  -> Z_in = 100^2 / 25  = 400.0 Ohm
+*     Test A2 (RL = 200.0 Ohm) -> Z_in = 100^2 / 200 = 50.0 Ohm
+*   - Stepped Half-Wave Cascade (Z01 = 100 Ohm Pi -> Z02 = 50 Ohm Pi [C=20nF, L=50uH] into RL = 25.0 Ohm):
+*     Test A3 -> Z_in = (100/50)^2 * 25 = 100.0 Ohm (exact 4x step-up match!)
+*   - Complex Mismatched Load Smith-Chart Reflection Test (R0 = 100 Ohm driving ZL = 50.0 + j*100.0 Ohm [50 Ohm + 100 uH]):
+*     Verifies (1 - |Gamma|^2) == 4 * R0 * RL / |ZL + R0|^2 AND P_load / P_avail == 1 - |Gamma|^2 within < 2e-3!
+* ==============================================================================
+
+* A1: 100 Ohm Quarter-Wave Pi into 25 Ohm load
+Vs_qw25 nin_qw25 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+C1_qw25 nin_qw25 nc1_qw25 10.0n
+Re1_qw25 nc1_qw25 0 0.01
+L_qw25 nin_qw25 nl_qw25 100.0u
+Rd_qw25 nl_qw25 nout_qw25 0.02
+C2_qw25 nout_qw25 nc2_qw25 10.0n
+Re2_qw25 nc2_qw25 0 0.01
+RL_qw25 nout_qw25 0 25.0
+
+* A2: 100 Ohm Quarter-Wave Pi into 200 Ohm load
+Vs_qw200 nin_qw200 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+C1_qw200 nin_qw200 nc1_qw200 10.0n
+Re1_qw200 nc1_qw200 0 0.01
+L_qw200 nin_qw200 nl_qw200 100.0u
+Rd_qw200 nl_qw200 nout_qw200 0.02
+C2_qw200 nout_qw200 nc2_qw200 10.0n
+Re2_qw200 nc2_qw200 0 0.01
+RL_qw200 nout_qw200 0 200.0
+
+* A3: Cascaded Half-Wave Stepped Transformer (Z01 = 100 Ohm Pi -> Z02 = 50 Ohm Pi) into 25 Ohm load
+Vs_hw nin_hw 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+C1_hw1 nin_hw nc1_hw1 10.0n
+Re1_hw1 nc1_hw1 0 0.01
+L_hw1 nin_hw nl_hw1 100.0u
+Rd_hw1 nl_hw1 nmid_hw 0.02
+C2_hw1 nmid_hw nc2_hw1 10.0n
+Re2_hw1 nc2_hw1 0 0.01
+C1_hw2 nmid_hw nc1_hw2 20.0n
+Re1_hw2 nc1_hw2 0 0.01
+L_hw2 nmid_hw nl_hw2 50.0u
+Rd_hw2 nl_hw2 nout_hw 0.015
+C2_hw2 nout_hw nc2_hw2 20.0n
+Re2_hw2 nc2_hw2 0 0.01
+RL_hw nout_hw 0 25.0
+
+* A4: Smith-Chart Mismatched Complex Load ZL = 50 + j*100 Ohm driven from R0 = 100 Ohm source
+Vs_sm nvs_sm 0 DC 0 SIN(0 20.0 159154.94309190 0 0 0)
+R0_sm nvs_sm nin_sm 100.0
+RL_sm nin_sm nxl_sm 50.0
+LL_sm nxl_sm nll_sm 100.0u
+RdL_sm nll_sm 0 0.02
+
+* ==============================================================================
+* SUBCIRCUIT B: EMERGENT k-SURVIVOR EQUAL-CEILING LAZARUS DISCOVERY (T177.65)
+*   4 parallel 100% PHYSICAL_COTS 5-port Pentagrammic Lazarus Matrices (Vpk = 10 V, R0 = 100 Ohm, Rlaz = 10 kOhm, rho = 10):
+*   1. m2adj  (2-adjacent shorts [1, 2], m=2, S2=2, tuned X_opt^(2) = sqrt(2)*1000 = 1414.213562 Ohm) + 1N4148 doubler -> ~48.7 Vpk AC, >88 V DC!
+*   2. m3sh   (3-shorts [1, 2, 4],       m=1, S2=1, tuned X_opt^(1) = 1000.000000 Ohm)               + 1N4148 doubler -> ~48.4 Vpk AC, >88 V DC!
+*   3. m1sh   (1-short  [1],             m=3, S2=1, tuned X_opt^(3) = sqrt(3)*1000 = 1732.050808 Ohm)                 -> ~28.3 Vpk AC (50/sqrt(3) V)!
+*   4. m2anti (2-antipodal shorts [1, 4], m=2, S2=0, X = 1414.213562 Ohm)                                            -> < 0.05 V null!
+* ==============================================================================
+* === PLM-177 Regime m2adj: shorts=[1, 2], X_laz=1414.213562 Ohm, R_laz=10.0 kOhm ===
+VI_m2adj ni_m2adj 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_m2adj nq_m2adj 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_m2adj_p1 nq_m2adj nin_m2adj_p1 DC 0
+C1_gp1_m2adj nin_m2adj_p1 gp1_m2adj_1m 10.0n
+Re1_gp1_m2adj gp1_m2adj_1m gp1_m2adj_mid 0.02
+L_gp1_m2adj gp1_m2adj_mid gp1_m2adj_lm 100.0u
+Rd_gp1_m2adj gp1_m2adj_lm 0 0.12
+C2_gp1_m2adj gp1_m2adj_mid gp1_m2adj_2m 10.0n
+Re2_gp1_m2adj gp1_m2adj_2m np1_m2adj 0.02
+RL_m2adj_p1 np1_m2adj 0 0.001
+L1_glaz1_m2adj np1_m2adj glaz1_m2adj_1m 1414.213562u
+Rd1_glaz1_m2adj glaz1_m2adj_1m glaz1_m2adj_mid 1.1314
+C_glaz1_m2adj glaz1_m2adj_mid glaz1_m2adj_cm 0.70710678n
+Re_glaz1_m2adj glaz1_m2adj_cm 0 0.02
+L2_glaz1_m2adj glaz1_m2adj_mid glaz1_m2adj_2m 1414.213562u
+Rd2_glaz1_m2adj glaz1_m2adj_2m n0_m2adj 1.1314
+Vam_m2adj_p2 ni_m2adj nin_m2adj_p2 DC 0
+L1_gp2_m2adj nin_m2adj_p2 gp2_m2adj_1m 100.0u
+Rd1_gp2_m2adj gp2_m2adj_1m gp2_m2adj_mid 0.12
+C_gp2_m2adj gp2_m2adj_mid gp2_m2adj_cm 10.0n
+Re_gp2_m2adj gp2_m2adj_cm 0 0.02
+L2_gp2_m2adj gp2_m2adj_mid gp2_m2adj_2m 100.0u
+Rd2_gp2_m2adj gp2_m2adj_2m np2_m2adj 0.12
+RL_m2adj_p2 np2_m2adj 0 0.001
+L1_glaz2_m2adj np2_m2adj glaz2_m2adj_1m 1414.213562u
+Rd1_glaz2_m2adj glaz2_m2adj_1m glaz2_m2adj_mid 1.1314
+C_glaz2_m2adj glaz2_m2adj_mid glaz2_m2adj_cm 0.70710678n
+Re_glaz2_m2adj glaz2_m2adj_cm 0 0.02
+L2_glaz2_m2adj glaz2_m2adj_mid glaz2_m2adj_2m 1414.213562u
+Rd2_glaz2_m2adj glaz2_m2adj_2m n0_m2adj 1.1314
+Vam_m2adj_p4 nq_m2adj nin_m2adj_p4 DC 0
+L1_gp4_m2adj nin_m2adj_p4 gp4_m2adj_1m 100.0u
+Rd1_gp4_m2adj gp4_m2adj_1m gp4_m2adj_mid 0.12
+C_gp4_m2adj gp4_m2adj_mid gp4_m2adj_cm 10.0n
+Re_gp4_m2adj gp4_m2adj_cm 0 0.02
+L2_gp4_m2adj gp4_m2adj_mid gp4_m2adj_2m 100.0u
+Rd2_gp4_m2adj gp4_m2adj_2m np4_m2adj 0.12
+RL_m2adj_p4 np4_m2adj 0 100.0
+L1_glaz4_m2adj np4_m2adj glaz4_m2adj_1m 1414.213562u
+Rd1_glaz4_m2adj glaz4_m2adj_1m glaz4_m2adj_mid 1.1314
+C_glaz4_m2adj glaz4_m2adj_mid glaz4_m2adj_cm 0.70710678n
+Re_glaz4_m2adj glaz4_m2adj_cm 0 0.02
+L2_glaz4_m2adj glaz4_m2adj_mid glaz4_m2adj_2m 1414.213562u
+Rd2_glaz4_m2adj glaz4_m2adj_2m n0_m2adj 1.1314
+Vam_m2adj_p3 ni_m2adj nin_m2adj_p3 DC 0
+C1_gp3_m2adj nin_m2adj_p3 gp3_m2adj_1m 10.0n
+Re1_gp3_m2adj gp3_m2adj_1m gp3_m2adj_mid 0.02
+L_gp3_m2adj gp3_m2adj_mid gp3_m2adj_lm 100.0u
+Rd_gp3_m2adj gp3_m2adj_lm 0 0.12
+C2_gp3_m2adj gp3_m2adj_mid gp3_m2adj_2m 10.0n
+Re2_gp3_m2adj gp3_m2adj_2m np3_m2adj 0.02
+RL_m2adj_p3 np3_m2adj 0 100.0
+L1_glaz3_m2adj np3_m2adj glaz3_m2adj_1m 1414.213562u
+Rd1_glaz3_m2adj glaz3_m2adj_1m glaz3_m2adj_mid 1.1314
+C_glaz3_m2adj glaz3_m2adj_mid glaz3_m2adj_cm 0.70710678n
+Re_glaz3_m2adj glaz3_m2adj_cm 0 0.02
+L2_glaz3_m2adj glaz3_m2adj_mid glaz3_m2adj_2m 1414.213562u
+Rd2_glaz3_m2adj glaz3_m2adj_2m n0_m2adj 1.1314
+Rlaz_m2adj n0_m2adj 0 10000.0
+Cc_laz_m2adj n0_m2adj nrect_m2adj 2.2n
+D1_laz_m2adj 0 nrect_m2adj D1N4148
+D2_laz_m2adj nrect_m2adj ndc_m2adj D1N4148
+Cf_laz_m2adj ndc_m2adj 0 2.2n
+Rdc_laz_m2adj ndc_m2adj 0 2.0Meg
+* === PLM-177 Regime m3sh: shorts=[1, 2, 4], X_laz=1000.000000 Ohm, R_laz=10.0 kOhm ===
+VI_m3sh ni_m3sh 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_m3sh nq_m3sh 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_m3sh_p1 nq_m3sh nin_m3sh_p1 DC 0
+C1_gp1_m3sh nin_m3sh_p1 gp1_m3sh_1m 10.0n
+Re1_gp1_m3sh gp1_m3sh_1m gp1_m3sh_mid 0.02
+L_gp1_m3sh gp1_m3sh_mid gp1_m3sh_lm 100.0u
+Rd_gp1_m3sh gp1_m3sh_lm 0 0.12
+C2_gp1_m3sh gp1_m3sh_mid gp1_m3sh_2m 10.0n
+Re2_gp1_m3sh gp1_m3sh_2m np1_m3sh 0.02
+RL_m3sh_p1 np1_m3sh 0 0.001
+L1_glaz1_m3sh np1_m3sh glaz1_m3sh_1m 1000.000000u
+Rd1_glaz1_m3sh glaz1_m3sh_1m glaz1_m3sh_mid 0.8000
+C_glaz1_m3sh glaz1_m3sh_mid glaz1_m3sh_cm 1.00000000n
+Re_glaz1_m3sh glaz1_m3sh_cm 0 0.02
+L2_glaz1_m3sh glaz1_m3sh_mid glaz1_m3sh_2m 1000.000000u
+Rd2_glaz1_m3sh glaz1_m3sh_2m n0_m3sh 0.8000
+Vam_m3sh_p2 ni_m3sh nin_m3sh_p2 DC 0
+L1_gp2_m3sh nin_m3sh_p2 gp2_m3sh_1m 100.0u
+Rd1_gp2_m3sh gp2_m3sh_1m gp2_m3sh_mid 0.12
+C_gp2_m3sh gp2_m3sh_mid gp2_m3sh_cm 10.0n
+Re_gp2_m3sh gp2_m3sh_cm 0 0.02
+L2_gp2_m3sh gp2_m3sh_mid gp2_m3sh_2m 100.0u
+Rd2_gp2_m3sh gp2_m3sh_2m np2_m3sh 0.12
+RL_m3sh_p2 np2_m3sh 0 0.001
+L1_glaz2_m3sh np2_m3sh glaz2_m3sh_1m 1000.000000u
+Rd1_glaz2_m3sh glaz2_m3sh_1m glaz2_m3sh_mid 0.8000
+C_glaz2_m3sh glaz2_m3sh_mid glaz2_m3sh_cm 1.00000000n
+Re_glaz2_m3sh glaz2_m3sh_cm 0 0.02
+L2_glaz2_m3sh glaz2_m3sh_mid glaz2_m3sh_2m 1000.000000u
+Rd2_glaz2_m3sh glaz2_m3sh_2m n0_m3sh 0.8000
+Vam_m3sh_p4 nq_m3sh nin_m3sh_p4 DC 0
+L1_gp4_m3sh nin_m3sh_p4 gp4_m3sh_1m 100.0u
+Rd1_gp4_m3sh gp4_m3sh_1m gp4_m3sh_mid 0.12
+C_gp4_m3sh gp4_m3sh_mid gp4_m3sh_cm 10.0n
+Re_gp4_m3sh gp4_m3sh_cm 0 0.02
+L2_gp4_m3sh gp4_m3sh_mid gp4_m3sh_2m 100.0u
+Rd2_gp4_m3sh gp4_m3sh_2m np4_m3sh 0.12
+RL_m3sh_p4 np4_m3sh 0 0.001
+L1_glaz4_m3sh np4_m3sh glaz4_m3sh_1m 1000.000000u
+Rd1_glaz4_m3sh glaz4_m3sh_1m glaz4_m3sh_mid 0.8000
+C_glaz4_m3sh glaz4_m3sh_mid glaz4_m3sh_cm 1.00000000n
+Re_glaz4_m3sh glaz4_m3sh_cm 0 0.02
+L2_glaz4_m3sh glaz4_m3sh_mid glaz4_m3sh_2m 1000.000000u
+Rd2_glaz4_m3sh glaz4_m3sh_2m n0_m3sh 0.8000
+Vam_m3sh_p3 ni_m3sh nin_m3sh_p3 DC 0
+C1_gp3_m3sh nin_m3sh_p3 gp3_m3sh_1m 10.0n
+Re1_gp3_m3sh gp3_m3sh_1m gp3_m3sh_mid 0.02
+L_gp3_m3sh gp3_m3sh_mid gp3_m3sh_lm 100.0u
+Rd_gp3_m3sh gp3_m3sh_lm 0 0.12
+C2_gp3_m3sh gp3_m3sh_mid gp3_m3sh_2m 10.0n
+Re2_gp3_m3sh gp3_m3sh_2m np3_m3sh 0.02
+RL_m3sh_p3 np3_m3sh 0 100.0
+L1_glaz3_m3sh np3_m3sh glaz3_m3sh_1m 1000.000000u
+Rd1_glaz3_m3sh glaz3_m3sh_1m glaz3_m3sh_mid 0.8000
+C_glaz3_m3sh glaz3_m3sh_mid glaz3_m3sh_cm 1.00000000n
+Re_glaz3_m3sh glaz3_m3sh_cm 0 0.02
+L2_glaz3_m3sh glaz3_m3sh_mid glaz3_m3sh_2m 1000.000000u
+Rd2_glaz3_m3sh glaz3_m3sh_2m n0_m3sh 0.8000
+Rlaz_m3sh n0_m3sh 0 10000.0
+Cc_laz_m3sh n0_m3sh nrect_m3sh 2.2n
+D1_laz_m3sh 0 nrect_m3sh D1N4148
+D2_laz_m3sh nrect_m3sh ndc_m3sh D1N4148
+Cf_laz_m3sh ndc_m3sh 0 2.2n
+Rdc_laz_m3sh ndc_m3sh 0 2.0Meg
+* === PLM-177 Regime m1sh: shorts=[1], X_laz=1732.050808 Ohm, R_laz=10.0 kOhm ===
+VI_m1sh ni_m1sh 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_m1sh nq_m1sh 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_m1sh_p1 nq_m1sh nin_m1sh_p1 DC 0
+C1_gp1_m1sh nin_m1sh_p1 gp1_m1sh_1m 10.0n
+Re1_gp1_m1sh gp1_m1sh_1m gp1_m1sh_mid 0.02
+L_gp1_m1sh gp1_m1sh_mid gp1_m1sh_lm 100.0u
+Rd_gp1_m1sh gp1_m1sh_lm 0 0.12
+C2_gp1_m1sh gp1_m1sh_mid gp1_m1sh_2m 10.0n
+Re2_gp1_m1sh gp1_m1sh_2m np1_m1sh 0.02
+RL_m1sh_p1 np1_m1sh 0 0.001
+L1_glaz1_m1sh np1_m1sh glaz1_m1sh_1m 1732.050808u
+Rd1_glaz1_m1sh glaz1_m1sh_1m glaz1_m1sh_mid 1.3856
+C_glaz1_m1sh glaz1_m1sh_mid glaz1_m1sh_cm 0.57735027n
+Re_glaz1_m1sh glaz1_m1sh_cm 0 0.02
+L2_glaz1_m1sh glaz1_m1sh_mid glaz1_m1sh_2m 1732.050808u
+Rd2_glaz1_m1sh glaz1_m1sh_2m n0_m1sh 1.3856
+Vam_m1sh_p2 ni_m1sh nin_m1sh_p2 DC 0
+L1_gp2_m1sh nin_m1sh_p2 gp2_m1sh_1m 100.0u
+Rd1_gp2_m1sh gp2_m1sh_1m gp2_m1sh_mid 0.12
+C_gp2_m1sh gp2_m1sh_mid gp2_m1sh_cm 10.0n
+Re_gp2_m1sh gp2_m1sh_cm 0 0.02
+L2_gp2_m1sh gp2_m1sh_mid gp2_m1sh_2m 100.0u
+Rd2_gp2_m1sh gp2_m1sh_2m np2_m1sh 0.12
+RL_m1sh_p2 np2_m1sh 0 100.0
+L1_glaz2_m1sh np2_m1sh glaz2_m1sh_1m 1732.050808u
+Rd1_glaz2_m1sh glaz2_m1sh_1m glaz2_m1sh_mid 1.3856
+C_glaz2_m1sh glaz2_m1sh_mid glaz2_m1sh_cm 0.57735027n
+Re_glaz2_m1sh glaz2_m1sh_cm 0 0.02
+L2_glaz2_m1sh glaz2_m1sh_mid glaz2_m1sh_2m 1732.050808u
+Rd2_glaz2_m1sh glaz2_m1sh_2m n0_m1sh 1.3856
+Vam_m1sh_p4 nq_m1sh nin_m1sh_p4 DC 0
+L1_gp4_m1sh nin_m1sh_p4 gp4_m1sh_1m 100.0u
+Rd1_gp4_m1sh gp4_m1sh_1m gp4_m1sh_mid 0.12
+C_gp4_m1sh gp4_m1sh_mid gp4_m1sh_cm 10.0n
+Re_gp4_m1sh gp4_m1sh_cm 0 0.02
+L2_gp4_m1sh gp4_m1sh_mid gp4_m1sh_2m 100.0u
+Rd2_gp4_m1sh gp4_m1sh_2m np4_m1sh 0.12
+RL_m1sh_p4 np4_m1sh 0 100.0
+L1_glaz4_m1sh np4_m1sh glaz4_m1sh_1m 1732.050808u
+Rd1_glaz4_m1sh glaz4_m1sh_1m glaz4_m1sh_mid 1.3856
+C_glaz4_m1sh glaz4_m1sh_mid glaz4_m1sh_cm 0.57735027n
+Re_glaz4_m1sh glaz4_m1sh_cm 0 0.02
+L2_glaz4_m1sh glaz4_m1sh_mid glaz4_m1sh_2m 1732.050808u
+Rd2_glaz4_m1sh glaz4_m1sh_2m n0_m1sh 1.3856
+Vam_m1sh_p3 ni_m1sh nin_m1sh_p3 DC 0
+C1_gp3_m1sh nin_m1sh_p3 gp3_m1sh_1m 10.0n
+Re1_gp3_m1sh gp3_m1sh_1m gp3_m1sh_mid 0.02
+L_gp3_m1sh gp3_m1sh_mid gp3_m1sh_lm 100.0u
+Rd_gp3_m1sh gp3_m1sh_lm 0 0.12
+C2_gp3_m1sh gp3_m1sh_mid gp3_m1sh_2m 10.0n
+Re2_gp3_m1sh gp3_m1sh_2m np3_m1sh 0.02
+RL_m1sh_p3 np3_m1sh 0 100.0
+L1_glaz3_m1sh np3_m1sh glaz3_m1sh_1m 1732.050808u
+Rd1_glaz3_m1sh glaz3_m1sh_1m glaz3_m1sh_mid 1.3856
+C_glaz3_m1sh glaz3_m1sh_mid glaz3_m1sh_cm 0.57735027n
+Re_glaz3_m1sh glaz3_m1sh_cm 0 0.02
+L2_glaz3_m1sh glaz3_m1sh_mid glaz3_m1sh_2m 1732.050808u
+Rd2_glaz3_m1sh glaz3_m1sh_2m n0_m1sh 1.3856
+Rlaz_m1sh n0_m1sh 0 10000.0
+* === PLM-177 Regime m2anti: shorts=[1, 4], X_laz=1414.213562 Ohm, R_laz=10.0 kOhm ===
+VI_m2anti ni_m2anti 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_m2anti nq_m2anti 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_m2anti_p1 nq_m2anti nin_m2anti_p1 DC 0
+C1_gp1_m2anti nin_m2anti_p1 gp1_m2anti_1m 10.0n
+Re1_gp1_m2anti gp1_m2anti_1m gp1_m2anti_mid 0.02
+L_gp1_m2anti gp1_m2anti_mid gp1_m2anti_lm 100.0u
+Rd_gp1_m2anti gp1_m2anti_lm 0 0.12
+C2_gp1_m2anti gp1_m2anti_mid gp1_m2anti_2m 10.0n
+Re2_gp1_m2anti gp1_m2anti_2m np1_m2anti 0.02
+RL_m2anti_p1 np1_m2anti 0 0.001
+L1_glaz1_m2anti np1_m2anti glaz1_m2anti_1m 1414.213562u
+Rd1_glaz1_m2anti glaz1_m2anti_1m glaz1_m2anti_mid 1.1314
+C_glaz1_m2anti glaz1_m2anti_mid glaz1_m2anti_cm 0.70710678n
+Re_glaz1_m2anti glaz1_m2anti_cm 0 0.02
+L2_glaz1_m2anti glaz1_m2anti_mid glaz1_m2anti_2m 1414.213562u
+Rd2_glaz1_m2anti glaz1_m2anti_2m n0_m2anti 1.1314
+Vam_m2anti_p2 ni_m2anti nin_m2anti_p2 DC 0
+L1_gp2_m2anti nin_m2anti_p2 gp2_m2anti_1m 100.0u
+Rd1_gp2_m2anti gp2_m2anti_1m gp2_m2anti_mid 0.12
+C_gp2_m2anti gp2_m2anti_mid gp2_m2anti_cm 10.0n
+Re_gp2_m2anti gp2_m2anti_cm 0 0.02
+L2_gp2_m2anti gp2_m2anti_mid gp2_m2anti_2m 100.0u
+Rd2_gp2_m2anti gp2_m2anti_2m np2_m2anti 0.12
+RL_m2anti_p2 np2_m2anti 0 100.0
+L1_glaz2_m2anti np2_m2anti glaz2_m2anti_1m 1414.213562u
+Rd1_glaz2_m2anti glaz2_m2anti_1m glaz2_m2anti_mid 1.1314
+C_glaz2_m2anti glaz2_m2anti_mid glaz2_m2anti_cm 0.70710678n
+Re_glaz2_m2anti glaz2_m2anti_cm 0 0.02
+L2_glaz2_m2anti glaz2_m2anti_mid glaz2_m2anti_2m 1414.213562u
+Rd2_glaz2_m2anti glaz2_m2anti_2m n0_m2anti 1.1314
+Vam_m2anti_p4 nq_m2anti nin_m2anti_p4 DC 0
+L1_gp4_m2anti nin_m2anti_p4 gp4_m2anti_1m 100.0u
+Rd1_gp4_m2anti gp4_m2anti_1m gp4_m2anti_mid 0.12
+C_gp4_m2anti gp4_m2anti_mid gp4_m2anti_cm 10.0n
+Re_gp4_m2anti gp4_m2anti_cm 0 0.02
+L2_gp4_m2anti gp4_m2anti_mid gp4_m2anti_2m 100.0u
+Rd2_gp4_m2anti gp4_m2anti_2m np4_m2anti 0.12
+RL_m2anti_p4 np4_m2anti 0 0.001
+L1_glaz4_m2anti np4_m2anti glaz4_m2anti_1m 1414.213562u
+Rd1_glaz4_m2anti glaz4_m2anti_1m glaz4_m2anti_mid 1.1314
+C_glaz4_m2anti glaz4_m2anti_mid glaz4_m2anti_cm 0.70710678n
+Re_glaz4_m2anti glaz4_m2anti_cm 0 0.02
+L2_glaz4_m2anti glaz4_m2anti_mid glaz4_m2anti_2m 1414.213562u
+Rd2_glaz4_m2anti glaz4_m2anti_2m n0_m2anti 1.1314
+Vam_m2anti_p3 ni_m2anti nin_m2anti_p3 DC 0
+C1_gp3_m2anti nin_m2anti_p3 gp3_m2anti_1m 10.0n
+Re1_gp3_m2anti gp3_m2anti_1m gp3_m2anti_mid 0.02
+L_gp3_m2anti gp3_m2anti_mid gp3_m2anti_lm 100.0u
+Rd_gp3_m2anti gp3_m2anti_lm 0 0.12
+C2_gp3_m2anti gp3_m2anti_mid gp3_m2anti_2m 10.0n
+Re2_gp3_m2anti gp3_m2anti_2m np3_m2anti 0.02
+RL_m2anti_p3 np3_m2anti 0 100.0
+L1_glaz3_m2anti np3_m2anti glaz3_m2anti_1m 1414.213562u
+Rd1_glaz3_m2anti glaz3_m2anti_1m glaz3_m2anti_mid 1.1314
+C_glaz3_m2anti glaz3_m2anti_mid glaz3_m2anti_cm 0.70710678n
+Re_glaz3_m2anti glaz3_m2anti_cm 0 0.02
+L2_glaz3_m2anti glaz3_m2anti_mid glaz3_m2anti_2m 1414.213562u
+Rd2_glaz3_m2anti glaz3_m2anti_2m n0_m2anti 1.1314
+Rlaz_m2anti n0_m2anti 0 10000.0
+.control
+* Run steady-state transient up to 12.2 ms (10 full cycles measured over 12.02 ms .. 12.08283185 ms)
+tran 0.1u 12.2m 12.0m 0.05u uic
+
+* --- Subcircuit A: Quarter-Wave Pi-Inverter, Half-Wave 4x Step-Up & Smith-Chart Reflection Power ---
+* Demodulate complex phasors against reference sin/cos wave (Vs_qw25 = 10 * sin(w0 t)):
+let s_ref = v(nin_qw25) / 10.0
+let c_ref = v(ni_m3sh) / 10.0
+
+let i25_s = 2.0 * (-i(Vs_qw25)) * s_ref
+let i25_c = 2.0 * (-i(Vs_qw25)) * c_ref
+meas tran i25_re AVG i25_s from=12.02m to=12.08283185m
+meas tran i25_im AVG i25_c from=12.02m to=12.08283185m
+let zin_qw25 = 10.0 / sqrt(i25_re*i25_re + i25_im*i25_im)
+
+let i200_s = 2.0 * (-i(Vs_qw200)) * s_ref
+let i200_c = 2.0 * (-i(Vs_qw200)) * c_ref
+meas tran i200_re AVG i200_s from=12.02m to=12.08283185m
+meas tran i200_im AVG i200_c from=12.02m to=12.08283185m
+let zin_qw200 = 10.0 / sqrt(i200_re*i200_re + i200_im*i200_im)
+
+let ihw_s = 2.0 * (-i(Vs_hw)) * s_ref
+let ihw_c = 2.0 * (-i(Vs_hw)) * c_ref
+meas tran ihw_re AVG ihw_s from=12.02m to=12.08283185m
+meas tran ihw_im AVG ihw_c from=12.02m to=12.08283185m
+let zin_hw25 = 10.0 / sqrt(ihw_re*ihw_re + ihw_im*ihw_im)
+
+* Smith-Chart reflection & power balance on ZL = 50 + j*100 Ohm from R0 = 100 Ohm, Vs = 20 Vpk (P_avail = 20^2/(8*100) = 0.500 W)
+let vsm_s = 2.0 * v(nin_sm) * s_ref
+let vsm_c = 2.0 * v(nin_sm) * c_ref
+let ism_s = 2.0 * (-i(Vs_sm)) * s_ref
+let ism_c = 2.0 * (-i(Vs_sm)) * c_ref
+meas tran vsm_re AVG vsm_s from=12.02m to=12.08283185m
+meas tran vsm_im AVG vsm_c from=12.02m to=12.08283185m
+meas tran ism_re AVG ism_s from=12.02m to=12.08283185m
+meas tran ism_im AVG ism_c from=12.02m to=12.08283185m
+let im2 = ism_re*ism_re + ism_im*ism_im
+let zl_re = (vsm_re*ism_re + vsm_im*ism_im) / im2
+let zl_im = (vsm_im*ism_re - vsm_re*ism_im) / im2
+* Gamma = (ZL - R0) / (ZL + R0) with R0 = 100
+let g_den = (zl_re + 100.0)*(zl_re + 100.0) + zl_im*zl_im
+let gamma_sq = ((zl_re - 100.0)*(zl_re - 100.0) + zl_im*zl_im) / g_den
+let gamma_mag = sqrt(gamma_sq)
+let vswr_meas = (1.0 + gamma_mag) / (1.0 - gamma_mag)
+let p_inst_sm = v(nin_sm) * (-i(Vs_sm))
+meas tran p_load_sm AVG p_inst_sm from=12.02m to=12.08283185m
+let trans_frac_meas = p_load_sm / 0.5
+let smith_rhs = (4.0 * 100.0 * 50.0) / ((100.0 + 50.0)*(100.0 + 50.0) + 100.0*100.0)
+let smith_balance_err = abs((1.0 - gamma_sq) - smith_rhs)
+let smith_pwr_err = abs(trans_frac_meas - smith_rhs)
+
+* --- Subcircuit B: Emergent Equal-Ceiling Lazarus Hierarchy ---
+let vc_2adj = 2.0 * v(n0_m2adj) * (v(ni_m2adj) / 10.0)
+let vs_2adj = -2.0 * v(n0_m2adj) * (v(nq_m2adj) / 10.0)
+meas tran re_2adj AVG vc_2adj from=12.02m to=12.08283185m
+meas tran im_2adj AVG vs_2adj from=12.02m to=12.08283185m
+let mag_2adj = sqrt(re_2adj*re_2adj + im_2adj*im_2adj)
+meas tran vdc_2adj AVG v(ndc_m2adj) from=12.02m to=12.08283185m
+
+let vc_3sh = 2.0 * v(n0_m3sh) * (v(ni_m3sh) / 10.0)
+let vs_3sh = -2.0 * v(n0_m3sh) * (v(nq_m3sh) / 10.0)
+meas tran re_3sh AVG vc_3sh from=12.02m to=12.08283185m
+meas tran im_3sh AVG vs_3sh from=12.02m to=12.08283185m
+let mag_3sh = sqrt(re_3sh*re_3sh + im_3sh*im_3sh)
+meas tran vdc_3sh AVG v(ndc_m3sh) from=12.02m to=12.08283185m
+
+let vc_1sh = 2.0 * v(n0_m1sh) * (v(ni_m1sh) / 10.0)
+let vs_1sh = -2.0 * v(n0_m1sh) * (v(nq_m1sh) / 10.0)
+meas tran re_1sh AVG vc_1sh from=12.02m to=12.08283185m
+meas tran im_1sh AVG vs_1sh from=12.02m to=12.08283185m
+let mag_1sh = sqrt(re_1sh*re_1sh + im_1sh*im_1sh)
+
+let vc_2anti = 2.0 * v(n0_m2anti) * (v(ni_m2anti) / 10.0)
+let vs_2anti = -2.0 * v(n0_m2anti) * (v(nq_m2anti) / 10.0)
+meas tran re_2anti AVG vc_2anti from=12.02m to=12.08283185m
+meas tran im_2anti AVG vs_2anti from=12.02m to=12.08283185m
+let mag_2anti = sqrt(re_2anti*re_2anti + im_2anti*im_2anti)
+
+let ceiling_diff_pct = 100.0 * abs(mag_2adj - mag_3sh) / mag_3sh
+let pwr_ratio_2adj_to_1sh = (mag_2adj * mag_2adj) / (mag_1sh * mag_1sh)
+
+echo RESULT_B177_11_QW_ZIN_25_OHM = $&zin_qw25
+echo RESULT_B177_11_QW_ZIN_200_OHM = $&zin_qw200
+echo RESULT_B177_11_HW_ZIN_25_OHM = $&zin_hw25
+echo RESULT_B177_11_SMITH_GAMMA_MAG = $&gamma_mag
+echo RESULT_B177_11_SMITH_VSWR = $&vswr_meas
+echo RESULT_B177_11_SMITH_TRANS_FRAC = $&trans_frac_meas
+echo RESULT_B177_11_SMITH_BAL_ERR = $&smith_balance_err
+echo RESULT_B177_11_SMITH_PWR_ERR = $&smith_pwr_err
+echo RESULT_B177_11_LAZ_2ADJ_V0_PK_V = $&mag_2adj
+echo RESULT_B177_11_LAZ_2ADJ_VDC_V = $&vdc_2adj
+echo RESULT_B177_11_LAZ_3SHORT_V0_PK_V = $&mag_3sh
+echo RESULT_B177_11_LAZ_3SHORT_VDC_V = $&vdc_3sh
+echo RESULT_B177_11_LAZ_1SHORT_V0_PK_V = $&mag_1sh
+echo RESULT_B177_11_LAZ_2ANTI_V0_PK_V = $&mag_2anti
+echo RESULT_B177_11_LAZ_2ADJ_VS_3SH_DIFF_PCT = $&ceiling_diff_pct
+echo RESULT_B177_11_LAZ_2ADJ_TO_1SH_PWR_RATIO = $&pwr_ratio_2adj_to_1sh
+quit
+.endc
+.end

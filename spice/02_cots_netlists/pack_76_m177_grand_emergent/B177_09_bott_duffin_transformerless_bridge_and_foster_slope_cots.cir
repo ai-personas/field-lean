@@ -1,0 +1,204 @@
+* B177_09: Bott-Duffin Transformerless Balanced RLC Bridge & Foster LC Reactance Slope Positivity
+* FieldLean Module 177 (Theorems 177.58, 177.59) — 100% PHYSICAL_COTS Passive Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or ideal switch cards; realistic COTS DCR & C0G ESR parasitics
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-11
+
+* ==============================================================================
+* SUBCIRCUIT A: BOTT-DUFFIN 4-ARM TRANSFORMERLESS BALANCED RLC BRIDGE (T177.59)
+*   Reference R0 = 100.0 Ohm, Richards parameter u = 2.0 (Z2 = 200.0 Ohm, Z3 = 50.0 Ohm -> Z2*Z3 = 10,000 Ohm^2)
+*   Foster arm Z1 = R0 * W(s): series L1 = 100.0 uH (Rdcr = 0.02 Ohm) + C1 = 40.0 nF (Resr = 0.01 Ohm)
+*   Dual arm   Z4 = R0 / W(s): parallel L4 = C1 * R0^2 = 400.0 uH (Rdcr = 0.08 Ohm) || C4 = L1 / R0^2 = 10.0 nF (Resr = 0.005 Ohm)
+*   Exact Bridge Balance: Z1(s) * Z4(s) == R0^2 == 10,000 Ohm^2 == Z2 * Z3 across ALL frequencies!
+*   Central Bridge Detector: R_det = 50.0 Ohm (via 0V ammeter Vam_det) across midpoints nA_bd and nB_bd
+*   Unbalanced Reference Bridge: Z3_unb = 150.0 Ohm (Z2*Z3 = 30,000 != 10,000 Ohm^2 -> >36 mA detector current)
+* ==============================================================================
+
+Vs_bd nin_bd 0 DC 0 AC 10.0 0
+
+* Left branch: nin_bd -> Z1 (series L1 + C1) -> nA_bd -> Z2 (200 Ohm) -> GND
+L1_bd nin_bd nl1_bd 100.0u
+Rd1_bd nl1_bd nc1_bd 0.02
+C1_bd nc1_bd nA_bd 40.0n
+Re1_bd nA_bd nA2_bd 0.01
+R2_bd nA2_bd 0 200.0
+
+* Right branch: nin_bd -> Z3 (50 Ohm) -> nB_bd -> Z4 (parallel L4 || C4) -> GND
+R3_bd nin_bd nB_bd 50.0
+L4_bd nB_bd nl4_bd 400.0u
+Rd4_bd nl4_bd 0 0.08
+C4_bd nB_bd nc4_bd 10.0n
+Re4_bd nc4_bd 0 0.005
+
+* Central 50 Ohm bridge detector resistor + ammeter between nA_bd and nB_bd
+Vam_det nA_bd ndet_bd DC 0
+Rdet_bd ndet_bd nB_bd 50.0
+
+* Unbalanced reference bridge (identical except R3_unb = 150 Ohm instead of 50 Ohm)
+Vs_unb nin_unb 0 DC 0 AC 10.0 0
+L1_unb nin_unb nl1_unb 100.0u
+Rd1_unb nl1_unb nc1_unb 0.02
+C1_unb nc1_unb nA_unb 40.0n
+Re1_unb nA_unb nA2_unb 0.01
+R2_unb nA2_unb 0 200.0
+R3_unb nin_unb nB_unb 150.0
+L4_unb nB_unb nl4_unb 400.0u
+Rd4_unb nl4_unb 0 0.08
+C4_unb nB_unb nc4_unb 10.0n
+Re4_unb nc4_unb 0 0.005
+Vam_unb nA_unb ndet_unb DC 0
+Rdet_unb ndet_unb nB_unb 50.0
+
+* ==============================================================================
+* SUBCIRCUIT B: 2-TANK COTS FOSTER I LC REACTANCE NETWORK (T177.58)
+*   Series C0 = 20.0 nF + Tank 1 (L_t1 = 100.0 uH, Rdcr = 15 mOhm || C_t1 = 25.0 nF -> fp1 ~ 100.66 kHz)
+*                       + Tank 2 (L_t2 = 25.0 uH,  Rdcr = 15 mOhm || C_t2 = 10.0 nF -> fp2 ~ 318.31 kHz)
+*                       + Series L_inf = 15.0 uH (Rdcr = 15 mOhm)
+*   Verifies strictly positive Foster reactance secant slope dX / df > 0 in every pole-free band!
+* ==============================================================================
+
+Vs_fos nin_fos 0 DC 0 AC 1.0 0
+C0_fos nin_fos nf1 20.0n
+Re0_fos nf1 nf1b 0.005
+
+* Parallel LC Tank 1 (fp1 = 100.658 kHz)
+Lt1_fos nf1b nlt1 100.0u
+Rdt1_fos nlt1 nf2 0.015
+Ct1_fos nf1b nct1 25.0n
+Ret1_fos nct1 nf2 0.005
+
+* Parallel LC Tank 2 (fp2 = 318.310 kHz)
+Lt2_fos nf2 nlt2 25.0u
+Rdt2_fos nlt2 nf3 0.015
+Ct2_fos nf2 nct2 10.0n
+Ret2_fos nct2 nf3 0.005
+
+* High-frequency series inductor L_inf = 15.0 uH
+Linf_fos nf3 nlinf 15.0u
+Rdinf_fos nlinf 0 0.015
+
+.control
+* Spot 1: 10.0 kHz
+ac lin 1 10000 10000
+let j_u = (0.0, 1.0)
+let w10 = 2.0 * 3.141592653589793 * 10000.0
+let wn10 = j_u * (w10 * 100.0e-6 - 1.0 / (w10 * 40.0e-9)) / 100.0
+let ztgt10 = 100.0 * (wn10 + 2.0) / (1.0 + 2.0 * wn10)
+let zmeas10 = v(nin_bd) / (-i(Vs_bd))
+let zerr10 = 100.0 * abs(zmeas10 - ztgt10) / abs(ztgt10)
+let idet10 = abs(i(Vam_det))
+let iunb10 = abs(i(Vam_unb))
+let zre10 = real(zmeas10)
+echo RESULT_B177_09_BD_IDET_10KHZ_A = $&idet10
+echo RESULT_B177_09_BD_IUNB_10KHZ_A = $&iunb10
+echo RESULT_B177_09_BD_ZERR_10KHZ_PCT = $&zerr10
+echo RESULT_B177_09_BD_ZRE_10KHZ_OHM = $&zre10
+
+* Spot 2: 50.0 kHz
+ac lin 1 50000 50000
+let j_u = (0.0, 1.0)
+let w50 = 2.0 * 3.141592653589793 * 50000.0
+let wn50 = j_u * (w50 * 100.0e-6 - 1.0 / (w50 * 40.0e-9)) / 100.0
+let ztgt50 = 100.0 * (wn50 + 2.0) / (1.0 + 2.0 * wn50)
+let zmeas50 = v(nin_bd) / (-i(Vs_bd))
+let zerr50 = 100.0 * abs(zmeas50 - ztgt50) / abs(ztgt50)
+let idet50 = abs(i(Vam_det))
+let iunb50 = abs(i(Vam_unb))
+let zre50 = real(zmeas50)
+echo RESULT_B177_09_BD_IDET_50KHZ_A = $&idet50
+echo RESULT_B177_09_BD_IUNB_50KHZ_A = $&iunb50
+echo RESULT_B177_09_BD_ZERR_50KHZ_PCT = $&zerr50
+echo RESULT_B177_09_BD_ZRE_50KHZ_OHM = $&zre50
+
+* Spot 3: 159.154943 kHz
+ac lin 1 159154.94309190 159154.94309190
+let j_u = (0.0, 1.0)
+let w159 = 2.0 * 3.141592653589793 * 159154.94309190
+let wn159 = j_u * (w159 * 100.0e-6 - 1.0 / (w159 * 40.0e-9)) / 100.0
+let ztgt159 = 100.0 * (wn159 + 2.0) / (1.0 + 2.0 * wn159)
+let zmeas159 = v(nin_bd) / (-i(Vs_bd))
+let zerr159 = 100.0 * abs(zmeas159 - ztgt159) / abs(ztgt159)
+let idet159 = abs(i(Vam_det))
+let iunb159 = abs(i(Vam_unb))
+let zre159 = real(zmeas159)
+echo RESULT_B177_09_BD_IDET_159KHZ_A = $&idet159
+echo RESULT_B177_09_BD_IUNB_159KHZ_A = $&iunb159
+echo RESULT_B177_09_BD_ZERR_159KHZ_PCT = $&zerr159
+echo RESULT_B177_09_BD_ZRE_159KHZ_OHM = $&zre159
+
+* Spot 4: 500.0 kHz
+ac lin 1 500000 500000
+let j_u = (0.0, 1.0)
+let w500 = 2.0 * 3.141592653589793 * 500000.0
+let wn500 = j_u * (w500 * 100.0e-6 - 1.0 / (w500 * 40.0e-9)) / 100.0
+let ztgt500 = 100.0 * (wn500 + 2.0) / (1.0 + 2.0 * wn500)
+let zmeas500 = v(nin_bd) / (-i(Vs_bd))
+let zerr500 = 100.0 * abs(zmeas500 - ztgt500) / abs(ztgt500)
+let idet500 = abs(i(Vam_det))
+let iunb500 = abs(i(Vam_unb))
+let zre500 = real(zmeas500)
+echo RESULT_B177_09_BD_IDET_500KHZ_A = $&idet500
+echo RESULT_B177_09_BD_IUNB_500KHZ_A = $&iunb500
+echo RESULT_B177_09_BD_ZERR_500KHZ_PCT = $&zerr500
+echo RESULT_B177_09_BD_ZRE_500KHZ_OHM = $&zre500
+
+* Spot 5: 1.000 MHz
+ac lin 1 1000000 1000000
+let j_u = (0.0, 1.0)
+let w1m = 2.0 * 3.141592653589793 * 1000000.0
+let wn1m = j_u * (w1m * 100.0e-6 - 1.0 / (w1m * 40.0e-9)) / 100.0
+let ztgt1m = 100.0 * (wn1m + 2.0) / (1.0 + 2.0 * wn1m)
+let zmeas1m = v(nin_bd) / (-i(Vs_bd))
+let zerr1m = 100.0 * abs(zmeas1m - ztgt1m) / abs(ztgt1m)
+let idet1m = abs(i(Vam_det))
+let iunb1m = abs(i(Vam_unb))
+let zre1m = real(zmeas1m)
+echo RESULT_B177_09_BD_IDET_1MHZ_A = $&idet1m
+echo RESULT_B177_09_BD_IUNB_1MHZ_A = $&iunb1m
+echo RESULT_B177_09_BD_ZERR_1MHZ_PCT = $&zerr1m
+echo RESULT_B177_09_BD_ZRE_1MHZ_OHM = $&zre1m
+
+* Broadband 2-decade sweep (10 kHz .. 1 MHz, 100 pts/dec => 201 pts, exact decade multiples)
+* Indices: [0]=10k, [48]=30.1995k, [85]=70.7946k, [118]=151.356k, [138]=239.883k, [165]=446.684k, [190]=794.328k
+ac dec 100 10k 1Meg
+let j_vec = (0.0, 1.0)
+let w_vec = 2.0 * 3.141592653589793 * frequency
+let wn_vec = j_vec * (w_vec * 100.0e-6 - 1.0 / (w_vec * 40.0e-9)) / 100.0
+let ztgt_vec = 100.0 * (wn_vec + 2.0) / (1.0 + 2.0 * wn_vec)
+let zmeas_vec = v(nin_bd) / (-i(Vs_bd))
+let zerr_vec = 100.0 * abs(zmeas_vec - ztgt_vec) / abs(ztgt_vec)
+let idet_sweep = abs(i(Vam_det))
+let iunb_sweep = abs(i(Vam_unb))
+meas ac bd_idet_max MAX idet_sweep
+meas ac bd_iunb_max MAX iunb_sweep
+meas ac bd_zerr_max MAX zerr_vec
+
+let x_fos = imag(v(nin_fos) / (-i(Vs_fos)))
+let f_khz = frequency / 1000.0
+let x_b1_lo = x_fos[48]
+let x_b1_hi = x_fos[85]
+let slp_b1 = (x_b1_hi - x_b1_lo) / (f_khz[85] - f_khz[48])
+
+let x_b2_lo = x_fos[118]
+let x_b2_hi = x_fos[138]
+let slp_b2 = (x_b2_hi - x_b2_lo) / (f_khz[138] - f_khz[118])
+
+let x_b3_lo = x_fos[165]
+let x_b3_hi = x_fos[190]
+let slp_b3 = (x_b3_hi - x_b3_lo) / (f_khz[190] - f_khz[165])
+
+echo RESULT_B177_09_BD_IDET_MAX_A = $&bd_idet_max
+echo RESULT_B177_09_BD_IUNB_MAX_A = $&bd_iunb_max
+echo RESULT_B177_09_BD_ZERR_MAX_PCT = $&bd_zerr_max
+echo RESULT_B177_09_FOSTER_X_B1_LO_OHM = $&x_b1_lo
+echo RESULT_B177_09_FOSTER_X_B1_HI_OHM = $&x_b1_hi
+echo RESULT_B177_09_FOSTER_SLOPE_BAND1_OHM_PER_KHZ = $&slp_b1
+echo RESULT_B177_09_FOSTER_X_B2_LO_OHM = $&x_b2_lo
+echo RESULT_B177_09_FOSTER_X_B2_HI_OHM = $&x_b2_hi
+echo RESULT_B177_09_FOSTER_SLOPE_BAND2_OHM_PER_KHZ = $&slp_b2
+echo RESULT_B177_09_FOSTER_X_B3_LO_OHM = $&x_b3_lo
+echo RESULT_B177_09_FOSTER_X_B3_HI_OHM = $&x_b3_hi
+echo RESULT_B177_09_FOSTER_SLOPE_BAND3_OHM_PER_KHZ = $&slp_b3
+quit
+.endc
+.end

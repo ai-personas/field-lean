@@ -1,0 +1,153 @@
+* B177_12: Adiabatic Staircase Charging & CMOS 2N7002/BSS84 3-Capacitor Charge-Sharing Yang-Baxter Braid
+* FieldLean Module 177 (Theorems 177.68, 177.69) — 100% PHYSICAL_COTS V + R + C + MOSFET Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or ideal switch cards; pure physical V, R, C, M devices!
+
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+* Realistic COTS Discrete Trench MOSFET Models: 2N7002 (N-ch) & BSS84 (P-ch) complementary transmission gates
+* Body rails tied to Vss_sub = -5 V (NMOS) and Vdd_sub = +15 V (PMOS) so 0..10 V signals pass rail-to-rail with zero body-diode forward bias!
+.model M2N7002 NMOS(LEVEL=1 VTO=1.8 KP=0.35 GAMMA=0.2 PHI=0.6 LAMBDA=0.01 CBD=12p CBS=12p CGSO=15n CGDO=15n)
+.model MBSS84  PMOS(LEVEL=1 VTO=-1.8 KP=0.22 GAMMA=0.2 PHI=0.6 LAMBDA=0.01 CBD=12p CBS=12p CGSO=15n CGDO=15n)
+
+Vsub_n nvss 0 DC -5.0
+Vsub_p nvdd 0 DC 15.0
+
+* ==============================================================================
+* PART 1: N-STEP ADIABATIC STAIRCASE CHARGING OF C_load = 10 uF TO 10 V VIA R_sw = 10 Ohm (T177.68)
+*   Time constant tau = R_sw * C_load = 10 Ohm * 10 uF = 100 us (each 0.75 ms step = 7.5 tau -> 99.945% settled!)
+*   - N = 1 Direct Step (0 -> 10 V at t = 10 us): E_diss = 1/2 C Vdd^2 = 500.0 uJ (1.0x baseline)
+*   - N = 4 Staircase (2.5 -> 5.0 -> 7.5 -> 10.0 V every 0.75 ms): E_diss = (1/4)*500 = 125.0 uJ (4.0x reduction!)
+*   - N = 8 Staircase (1.25 -> 2.50 -> ... -> 10.0 V every 0.75 ms): E_diss = (1/8)*500 = 62.5 uJ (8.0x reduction!)
+* ==============================================================================
+
+* 1-Step Direct Charging
+Vst_n1 nsrc_n1 0 PWL(0 0 9.9u 0 10.0u 10.0 6.5m 10.0)
+Rsw_n1 nsrc_n1 ncap_n1 10.0
+Cload_n1 ncap_n1 0 10.0u IC=0.0
+
+* 4-Step Adiabatic Staircase
+Vst_n4 nsrc_n4 0 PWL(0 0 9.9u 0 10.0u 2.5 0.7599m 2.5 0.7600m 5.0 1.5099m 5.0 1.5100m 7.5 2.2599m 7.5 2.2600m 10.0 6.5m 10.0)
+Rsw_n4 nsrc_n4 ncap_n4 10.0
+Cload_n4 ncap_n4 0 10.0u IC=0.0
+
+* 8-Step Adiabatic Staircase
+Vst_n8 nsrc_n8 0 PWL(0 0 9.9u 0 10.0u 1.25 0.7599m 1.25 0.7600m 2.50 1.5099m 2.50 1.5100m 3.75 2.2599m 3.75 2.2600m 5.00 3.0099m 5.00 3.0100m 6.25 3.7599m 6.25 3.7600m 7.50 4.5099m 7.50 4.5100m 8.75 5.2599m 8.75 5.2600m 10.00 6.5m 10.00)
+Rsw_n8 nsrc_n8 ncap_n8 10.0
+Cload_n8 ncap_n8 0 10.0u IC=0.0
+
+* ==============================================================================
+* PART 2: NON-COMMUTATIVE 3-CAPACITOR CHARGE-SHARING YANG-BAXTER BRAID (T177.69)
+*   Two identical 3-capacitor banks (C1 = C2 = C3 = 10.0 uF, initial state V = (10.0 V, 0.0 V, 0.0 V))
+*   interconnected by complementary 2N7002/BSS84 CMOS transmission gates (W=2000u, L=1u -> R_on ~ 0.8 Ohm + R_sw = 10 Ohm):
+*   3 non-overlapping clock windows:
+*     Window 1: 0.10 ms .. 1.60 ms (1.50 ms duration > 25 tau_eq where tau_eq = R_tot * (C/2) ~ 54 us!)
+*     Window 2: 2.10 ms .. 3.60 ms (500 us dead-time guard band!)
+*     Window 3: 4.10 ms .. 5.60 ms (settles cleanly by t = 6.00 ms!)
+*   - Bank A clocks S12 (Win 1 & Win 3), S23 (Win 2): S12 -> S23 -> S12 => (3.75 V, 3.75 V, 2.50 V), E = 171.875 uJ!
+*   - Bank B clocks S23 (Win 1 & Win 3), S12 (Win 2): S23 -> S12 -> S23 => (5.00 V, 2.50 V, 2.50 V), E = 187.500 uJ!
+* ==============================================================================
+
+* Non-overlapping complementary gate clocks (-5 V OFF / +15 V ON for NMOS; +15 V OFF / -5 V ON for PMOS)
+* Clock Phase Phi_13 (active in Window 1 [0.1..1.6 ms] AND Window 3 [4.1..5.6 ms]):
+Vclk_13_n nclk13_n 0 PWL(0 -5 99u -5 100u 15 1600u 15 1601u -5 4099u -5 4100u 15 5600u 15 5601u -5 6500u -5)
+Vclk_13_p nclk13_p 0 PWL(0 15 99u 15 100u -5 1600u -5 1601u 15 4099u 15 4100u -5 5600u -5 5601u 15 6500u 15)
+
+* Clock Phase Phi_2 (active in Window 2 [2.1..3.6 ms]):
+Vclk_2_n nclk2_n 0 PWL(0 -5 2099u -5 2100u 15 3600u 15 3601u -5 6500u -5)
+Vclk_2_p nclk2_p 0 PWL(0 15 2099u 15 2100u -5 3600u -5 3601u 15 6500u 15)
+
+* --- Bank A: Braid Word (S12 -> S23 -> S12) ---
+CA1 na1 0 10.0u IC=10.0
+CA2 na2 0 10.0u IC=0.0
+CA3 na3 0 10.0u IC=0.0
+
+* S12_A controlled by Phi_13
+Rsw_a12 na1 na12_m 10.0
+Mn_a12 na12_m nclk13_n na2 nvss M2N7002 W=2000u L=1u
+Mp_a12 na12_m nclk13_p na2 nvdd MBSS84  W=3180u L=1u
+
+* S23_A controlled by Phi_2
+Rsw_a23 na2 na23_m 10.0
+Mn_a23 na23_m nclk2_n na3 nvss M2N7002 W=2000u L=1u
+Mp_a23 na23_m nclk2_p na3 nvdd MBSS84  W=3180u L=1u
+
+* --- Bank B: Braid Word (S23 -> S12 -> S23) ---
+CB1 nb1 0 10.0u IC=10.0
+CB2 nb2 0 10.0u IC=0.0
+CB3 nb3 0 10.0u IC=0.0
+
+* S12_B controlled by Phi_2
+Rsw_b12 nb1 nb12_m 10.0
+Mn_b12 nb12_m nclk2_n nb2 nvss M2N7002 W=2000u L=1u
+Mp_b12 nb12_m nclk2_p nb2 nvdd MBSS84  W=3180u L=1u
+
+* S23_B controlled by Phi_13
+Rsw_b23 nb2 nb23_m 10.0
+Mn_b23 nb23_m nclk13_n nb3 nvss M2N7002 W=2000u L=1u
+Mp_b23 nb23_m nclk13_p nb3 nvdd MBSS84  W=3180u L=1u
+
+.control
+tran 1.0u 6.0m 0 1.0u uic
+
+* --- Part 1: Adiabatic Staircase Dissipation Integration (in uJ) ---
+* Instantaneous resistor Joule power P(t) = (V_src - V_cap)^2 / R_sw; integral over 0..6.0 ms = 6.0e-3 * AVG(P(t))
+let pdiss_n1_uj = 1.0e6 * ((v(nsrc_n1) - v(ncap_n1))^2) / 10.0
+let pdiss_n4_uj = 1.0e6 * ((v(nsrc_n4) - v(ncap_n4))^2) / 10.0
+let pdiss_n8_uj = 1.0e6 * ((v(nsrc_n8) - v(ncap_n8))^2) / 10.0
+
+meas tran pavg_n1 AVG pdiss_n1_uj from=0 to=6.0m
+meas tran pavg_n4 AVG pdiss_n4_uj from=0 to=6.0m
+meas tran pavg_n8 AVG pdiss_n8_uj from=0 to=6.0m
+
+let ediss_n1_uj = 0.006 * pavg_n1
+let ediss_n4_uj = 0.006 * pavg_n4
+let ediss_n8_uj = 0.006 * pavg_n8
+let ratio_n1_n4 = ediss_n1_uj / ediss_n4_uj
+let ratio_n1_n8 = ediss_n1_uj / ediss_n8_uj
+
+meas tran vfin_n1 FIND v(ncap_n1) AT=6.0m
+meas tran vfin_n4 FIND v(ncap_n4) AT=6.0m
+meas tran vfin_n8 FIND v(ncap_n8) AT=6.0m
+
+* --- Part 2: 3-Capacitor CMOS Charge-Sharing Yang-Baxter Braid at t = 6.0 ms ---
+meas tran va1_fin FIND v(na1) AT=6.0m
+meas tran va2_fin FIND v(na2) AT=6.0m
+meas tran va3_fin FIND v(na3) AT=6.0m
+
+meas tran vb1_fin FIND v(nb1) AT=6.0m
+meas tran vb2_fin FIND v(nb2) AT=6.0m
+meas tran vb3_fin FIND v(nb3) AT=6.0m
+
+let qa_uc = 10.0 * (va1_fin + va2_fin + va3_fin)
+let qb_uc = 10.0 * (vb1_fin + vb2_fin + vb3_fin)
+let qa_err_pct = 100.0 * abs(qa_uc - 100.0) / 100.0
+let qb_err_pct = 100.0 * abs(qb_uc - 100.0) / 100.0
+
+let ea_uj = 0.5 * 10.0 * (va1_fin*va1_fin + va2_fin*va2_fin + va3_fin*va3_fin)
+let eb_uj = 0.5 * 10.0 * (vb1_fin*vb1_fin + vb2_fin*vb2_fin + vb3_fin*vb3_fin)
+let yb_v1_gap_v = vb1_fin - va1_fin
+let yb_energy_gap_uj = eb_uj - ea_uj
+
+echo RESULT_B177_12_ADIAB_EDISS_N1_UJ = $&ediss_n1_uj
+echo RESULT_B177_12_ADIAB_EDISS_N4_UJ = $&ediss_n4_uj
+echo RESULT_B177_12_ADIAB_EDISS_N8_UJ = $&ediss_n8_uj
+echo RESULT_B177_12_ADIAB_RATIO_N1_TO_N4 = $&ratio_n1_n4
+echo RESULT_B177_12_ADIAB_RATIO_N1_TO_N8 = $&ratio_n1_n8
+echo RESULT_B177_12_ADIAB_VFIN_N8_V = $&vfin_n8
+echo RESULT_B177_12_BRAID_A_V1_V = $&va1_fin
+echo RESULT_B177_12_BRAID_A_V2_V = $&va2_fin
+echo RESULT_B177_12_BRAID_A_V3_V = $&va3_fin
+echo RESULT_B177_12_BRAID_B_V1_V = $&vb1_fin
+echo RESULT_B177_12_BRAID_B_V2_V = $&vb2_fin
+echo RESULT_B177_12_BRAID_B_V3_V = $&vb3_fin
+echo RESULT_B177_12_BRAID_QA_UC = $&qa_uc
+echo RESULT_B177_12_BRAID_QB_UC = $&qb_uc
+echo RESULT_B177_12_BRAID_QA_ERR_PCT = $&qa_err_pct
+echo RESULT_B177_12_BRAID_QB_ERR_PCT = $&qb_err_pct
+echo RESULT_B177_12_BRAID_EA_UJ = $&ea_uj
+echo RESULT_B177_12_BRAID_EB_UJ = $&eb_uj
+echo RESULT_B177_12_BRAID_V1_GAP_V = $&yb_v1_gap_v
+echo RESULT_B177_12_BRAID_EGAP_UJ = $&yb_energy_gap_uj
+quit
+.endc
+.end

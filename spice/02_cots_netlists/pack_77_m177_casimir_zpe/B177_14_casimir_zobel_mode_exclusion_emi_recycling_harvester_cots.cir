@@ -1,0 +1,126 @@
+* B177_14: Casimir-Zobel Zero-Reflection Mode-Exclusion Quiet Zone & 1N4148 Excluded-EMI DC Harvester
+* FieldLean Module 177 (Theorem 177.77) — 100% PHYSICAL_COTS Passive RLC + 1N4148 Diode Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS DCR, C0G ESR, and 1N4148 rectifier
+
+.options method=trap reltol=1e-7 abstol=1e-13 vntol=1e-10
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+
+* ==============================================================================
+* SUBCIRCUIT A: BROADBAND .AC CONSTANT-RESISTANCE & MODE-EXCLUSION AUDIT (10 kHz - 10 MHz)
+*   System characteristic resistance R0 = 100.0 Ohm, protected quiet resonance f0 = 159.154943 kHz:
+*   - Protected Quiet-Cavity Branch: series L_q = 500.0 uH (Rdcr = 50 mOhm) + C_q = 2.0 nF (Resr = 10 mOhm) + R_q = 100.0 Ohm
+*   - Boucherot-Dual Zobel Dump Branch: parallel (L_d = 20.0 uH, Rdcr = 2 mOhm || C_d = 50.0 nF, Resr = 5 mOhm) + R_d = 100.0 Ohm
+*     Exact Boucherot duality invariant: L_q / C_d == L_d / C_q == 100^2 == 10,000 Ohm^2!
+* ==============================================================================
+
+Vs_ac nin_ac 0 DC 0 AC 1.0 0
+
+* Quiet-cavity branch (grounded 100 Ohm quiet sensor load at nq_ac)
+Lq_ac nin_ac nlq_ac 500.0u
+Rdq_ac nlq_ac ncq_ac 0.05
+Cq_ac ncq_ac nqe_ac 2.0n
+Req_ac nqe_ac nq_ac 0.01
+Rq_ac nq_ac 0 100.0
+
+* Boucherot-dual Zobel dump branch (grounded 100 Ohm dump load at nd_ac)
+Ld_ac nin_ac nld_ac 20.0u
+Rdld_ac nld_ac nd_ac 0.002
+Cd_ac nin_ac ncd_ac 50.0n
+Recd_ac ncd_ac nd_ac 0.005
+Rd_ac nd_ac 0 100.0
+
+* ==============================================================================
+* SUBCIRCUIT B: LIVE MULTI-TONE .TRAN QUIET-CARRIER + 1N4148 EXCLUDED-EMI DC HARVESTER
+*   Matched R_src = 100.0 Ohm bus driven by:
+*     - Desired in-band sensor carrier: 2.0 Vpk EMF -> 1.0 Vpk on matched 100 Ohm bus at 159.154943 kHz
+*     - Massive out-of-band switching EMI: 20.0 Vpk EMF -> 10.0 Vpk on matched 100 Ohm bus at 20.0 kHz
+*   Because the Casimir-Zobel pair maintains Z_in ~ 100 Ohm across all frequencies, the 10 Vpk 20 kHz EMI
+*   experiences zero upstream reflection, is excluded > 31 dB in power (> 39x in amplitude!) from the quiet
+*   sensor load Rq_tr, and is routed > 99.9% into the Zobel dump port where a real 1N4148 voltage-doubler
+*   rectifier recycles it into > 16.5 V clean DC auxiliary bias (> 27 mW DC into R_aux = 10 kOhm)!
+* ==============================================================================
+
+Vcar_tr nvs1_tr 0 DC 0 SIN(0 2.0 159154.94309190 0 0 0)
+Vemi_tr nsrc_tr nvs1_tr DC 0 SIN(0 20.0 20000.0 0 0 0)
+Rsrc_tr nsrc_tr nbus_tr 100.0
+
+* Protected quiet-cavity sensor branch
+Lq_tr nbus_tr nlq_tr 500.0u
+Rdq_tr nlq_tr ncq_tr 0.05
+Cq_tr ncq_tr nqe_tr 2.0n
+Req_tr nqe_tr nq_tr 0.01
+Rq_tr nq_tr 0 100.0
+
+* Boucherot-dual Zobel dump branch + 1N4148 voltage-doubler DC harvester
+Ld_tr nbus_tr nld_tr 20.0u
+Rdld_tr nld_tr nd_tr 0.002
+Cd_tr nbus_tr ncd_tr 50.0n
+Recd_tr ncd_tr nd_tr 0.005
+Rd_tr nd_tr 0 100.0
+
+Cpump_tr nd_tr npump_tr 100.0n
+Dclamp_tr 0 npump_tr D1N4148
+Drect_tr npump_tr ndc_tr D1N4148
+Cdc_tr ndc_tr 0 220.0n
+Raux_tr ndc_tr 0 10000.0
+
+.control
+ac dec 4000 10k 10Meg
+let zin_c   = v(nin_ac) / (-i(Vs_ac))
+let zin_mag = mag(zin_c)
+let s11_mag = mag((zin_c - 100.0) / (zin_c + 100.0))
+let pq_w    = (vm(nq_ac)^2) / 100.0
+let pd_w    = (vm(nd_ac)^2) / 100.0
+let ptot_w  = pq_w + pd_w
+let pq_frac = pq_w / ptot_w
+let pd_frac = pd_w / ptot_w
+let pin_ac  = real(v(nin_ac) * conj(-i(Vs_ac)))
+let pq_in_frac = pq_w / pin_ac
+
+meas ac zin_min MIN zin_mag from=10k to=10Meg
+meas ac zin_max MAX zin_mag from=10k to=10Meg
+meas ac s11_max MAX s11_mag from=10k to=10Meg
+
+meas ac pq_f0 FIND pq_frac AT=159154.94309
+meas ac pq_in_f0 FIND pq_in_frac AT=159154.94309
+meas ac pd_f0 FIND pd_frac AT=159154.943
+meas ac pq_20k FIND pq_frac AT=20k
+meas ac pd_20k FIND pd_frac AT=20k
+meas ac pq_1p2m FIND pq_frac AT=1.2Meg
+meas ac pd_1p2m FIND pd_frac AT=1.2Meg
+
+let pq_f0_pct   = 100.0 * pq_f0
+let pq_in_f0_pct = 100.0 * pq_in_f0
+let pd_f0_pct   = 100.0 * pd_f0
+let pd_20k_pct  = 100.0 * pd_20k
+let pd_1p2m_pct = 100.0 * pd_1p2m
+let rej_20k_db  = -10.0 * log10(pq_20k)
+let rej_1p2m_db = -10.0 * log10(pq_1p2m)
+
+echo RESULT_B177_14_ZIN_MIN_OHM = $&zin_min
+echo RESULT_B177_14_ZIN_MAX_OHM = $&zin_max
+echo RESULT_B177_14_S11_MAX = $&s11_max
+echo RESULT_B177_14_QUIET_PASS_F0_PCT = $&pq_f0_pct
+echo RESULT_B177_14_QUIET_PIN_EFF_F0_PCT = $&pq_in_f0_pct
+echo RESULT_B177_14_DUMP_LOSS_F0_PCT = $&pd_f0_pct
+echo RESULT_B177_14_EMI_REJ_20KHZ_DB = $&rej_20k_db
+echo RESULT_B177_14_EMI_REJ_1P2MHZ_DB = $&rej_1p2m_db
+echo RESULT_B177_14_DUMP_ROUTE_20KHZ_PCT = $&pd_20k_pct
+echo RESULT_B177_14_DUMP_ROUTE_1P2MHZ_PCT = $&pd_1p2m_pct
+
+tran 0.1u 2.5m 2.0m 0.1u
+meas tran vdc_harv AVG v(ndc_tr) from=2.0m to=2.5m
+meas tran vdc_rip_pp PP v(ndc_tr) from=2.0m to=2.5m
+meas tran vq_pp PP v(nq_tr) from=2.0m to=2.5m
+meas tran vbus_pp PP v(nbus_tr) from=2.0m to=2.5m
+let pdc_harv_mw = 1000.0 * (vdc_harv * vdc_harv) / 10000.0
+let emi_amp_atten_x = (vbus_pp - 2.0) / (vq_pp - 2.0)
+echo RESULT_B177_14_TRAN_VBUS_PP_V = $&vbus_pp
+echo RESULT_B177_14_TRAN_VQUIET_PP_V = $&vq_pp
+echo RESULT_B177_14_TRAN_EMI_ATTEN_X = $&emi_amp_atten_x
+echo RESULT_B177_14_HARV_VDC_V = $&vdc_harv
+echo RESULT_B177_14_HARV_VRIPPLE_PP_V = $&vdc_rip_pp
+echo RESULT_B177_14_HARV_PDC_MW = $&pdc_harv_mw
+quit
+.endc
+.end

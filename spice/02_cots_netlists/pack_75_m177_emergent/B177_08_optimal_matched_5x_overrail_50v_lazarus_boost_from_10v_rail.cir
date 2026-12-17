@@ -1,0 +1,366 @@
+* B177_08: Optimal Conjugate-Matched 5x Over-Rail (50 Vpk AC / >93 V DC) PLM-177 Lazarus Boost from 10 V Rail
+* FieldLean Module 177 (Theorem 177.49) — 100% PHYSICAL_COTS Passive + 1N4148 Diode Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; realistic COTS litz DCR, C0G ESR (0.02 Ohm), and 1N4148 doubler
+* Compares X_laz = 300 Ohm (under-coupled) vs X_opt = rho*R0 = 1000 Ohm (global peak) vs X_laz = 3000 Ohm (over-coupled)
+.options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+* === Subcircuit Regime h0: shorts=[], X_laz=1000.0 Ohm, R_laz=10.0 kOhm ===
+VI_h0 ni_h0 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_h0 nq_h0 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_h0_p1 nq_h0 nin_h0_p1 DC 0
+C1_gp1_h0 nin_h0_p1 gp1_h0_1m 10.0n
+Re1_gp1_h0 gp1_h0_1m gp1_h0_mid 0.02
+L_gp1_h0 gp1_h0_mid gp1_h0_lm 100.0u
+Rd_gp1_h0 gp1_h0_lm 0 0.12
+C2_gp1_h0 gp1_h0_mid gp1_h0_2m 10.0n
+Re2_gp1_h0 gp1_h0_2m np1_h0 0.02
+RL_h0_p1 np1_h0 0 100.0
+L1_glaz1_h0 np1_h0 glaz1_h0_1m 1000.000000u
+Rd1_glaz1_h0 glaz1_h0_1m glaz1_h0_mid 0.8000
+C_glaz1_h0 glaz1_h0_mid glaz1_h0_cm 1.00000000n
+Re_glaz1_h0 glaz1_h0_cm 0 0.02
+L2_glaz1_h0 glaz1_h0_mid glaz1_h0_2m 1000.000000u
+Rd2_glaz1_h0 glaz1_h0_2m n0_h0 0.8000
+Vam_h0_p2 ni_h0 nin_h0_p2 DC 0
+L1_gp2_h0 nin_h0_p2 gp2_h0_1m 100.0u
+Rd1_gp2_h0 gp2_h0_1m gp2_h0_mid 0.12
+C_gp2_h0 gp2_h0_mid gp2_h0_cm 10.0n
+Re_gp2_h0 gp2_h0_cm 0 0.02
+L2_gp2_h0 gp2_h0_mid gp2_h0_2m 100.0u
+Rd2_gp2_h0 gp2_h0_2m np2_h0 0.12
+RL_h0_p2 np2_h0 0 100.0
+L1_glaz2_h0 np2_h0 glaz2_h0_1m 1000.000000u
+Rd1_glaz2_h0 glaz2_h0_1m glaz2_h0_mid 0.8000
+C_glaz2_h0 glaz2_h0_mid glaz2_h0_cm 1.00000000n
+Re_glaz2_h0 glaz2_h0_cm 0 0.02
+L2_glaz2_h0 glaz2_h0_mid glaz2_h0_2m 1000.000000u
+Rd2_glaz2_h0 glaz2_h0_2m n0_h0 0.8000
+Vam_h0_p4 nq_h0 nin_h0_p4 DC 0
+L1_gp4_h0 nin_h0_p4 gp4_h0_1m 100.0u
+Rd1_gp4_h0 gp4_h0_1m gp4_h0_mid 0.12
+C_gp4_h0 gp4_h0_mid gp4_h0_cm 10.0n
+Re_gp4_h0 gp4_h0_cm 0 0.02
+L2_gp4_h0 gp4_h0_mid gp4_h0_2m 100.0u
+Rd2_gp4_h0 gp4_h0_2m np4_h0 0.12
+RL_h0_p4 np4_h0 0 100.0
+L1_glaz4_h0 np4_h0 glaz4_h0_1m 1000.000000u
+Rd1_glaz4_h0 glaz4_h0_1m glaz4_h0_mid 0.8000
+C_glaz4_h0 glaz4_h0_mid glaz4_h0_cm 1.00000000n
+Re_glaz4_h0 glaz4_h0_cm 0 0.02
+L2_glaz4_h0 glaz4_h0_mid glaz4_h0_2m 1000.000000u
+Rd2_glaz4_h0 glaz4_h0_2m n0_h0 0.8000
+Vam_h0_p3 ni_h0 nin_h0_p3 DC 0
+C1_gp3_h0 nin_h0_p3 gp3_h0_1m 10.0n
+Re1_gp3_h0 gp3_h0_1m gp3_h0_mid 0.02
+L_gp3_h0 gp3_h0_mid gp3_h0_lm 100.0u
+Rd_gp3_h0 gp3_h0_lm 0 0.12
+C2_gp3_h0 gp3_h0_mid gp3_h0_2m 10.0n
+Re2_gp3_h0 gp3_h0_2m np3_h0 0.02
+RL_h0_p3 np3_h0 0 100.0
+L1_glaz3_h0 np3_h0 glaz3_h0_1m 1000.000000u
+Rd1_glaz3_h0 glaz3_h0_1m glaz3_h0_mid 0.8000
+C_glaz3_h0 glaz3_h0_mid glaz3_h0_cm 1.00000000n
+Re_glaz3_h0 glaz3_h0_cm 0 0.02
+L2_glaz3_h0 glaz3_h0_mid glaz3_h0_2m 1000.000000u
+Rd2_glaz3_h0 glaz3_h0_2m n0_h0 0.8000
+Rlaz_h0 n0_h0 0 10000.0
+* === Subcircuit Regime x300: shorts=[1, 2, 4], X_laz=300.0 Ohm, R_laz=10.0 kOhm ===
+VI_x300 ni_x300 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_x300 nq_x300 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_x300_p1 nq_x300 nin_x300_p1 DC 0
+C1_gp1_x300 nin_x300_p1 gp1_x300_1m 10.0n
+Re1_gp1_x300 gp1_x300_1m gp1_x300_mid 0.02
+L_gp1_x300 gp1_x300_mid gp1_x300_lm 100.0u
+Rd_gp1_x300 gp1_x300_lm 0 0.12
+C2_gp1_x300 gp1_x300_mid gp1_x300_2m 10.0n
+Re2_gp1_x300 gp1_x300_2m np1_x300 0.02
+RL_x300_p1 np1_x300 0 0.001
+L1_glaz1_x300 np1_x300 glaz1_x300_1m 300.000000u
+Rd1_glaz1_x300 glaz1_x300_1m glaz1_x300_mid 0.2400
+C_glaz1_x300 glaz1_x300_mid glaz1_x300_cm 3.33333333n
+Re_glaz1_x300 glaz1_x300_cm 0 0.02
+L2_glaz1_x300 glaz1_x300_mid glaz1_x300_2m 300.000000u
+Rd2_glaz1_x300 glaz1_x300_2m n0_x300 0.2400
+Vam_x300_p2 ni_x300 nin_x300_p2 DC 0
+L1_gp2_x300 nin_x300_p2 gp2_x300_1m 100.0u
+Rd1_gp2_x300 gp2_x300_1m gp2_x300_mid 0.12
+C_gp2_x300 gp2_x300_mid gp2_x300_cm 10.0n
+Re_gp2_x300 gp2_x300_cm 0 0.02
+L2_gp2_x300 gp2_x300_mid gp2_x300_2m 100.0u
+Rd2_gp2_x300 gp2_x300_2m np2_x300 0.12
+RL_x300_p2 np2_x300 0 0.001
+L1_glaz2_x300 np2_x300 glaz2_x300_1m 300.000000u
+Rd1_glaz2_x300 glaz2_x300_1m glaz2_x300_mid 0.2400
+C_glaz2_x300 glaz2_x300_mid glaz2_x300_cm 3.33333333n
+Re_glaz2_x300 glaz2_x300_cm 0 0.02
+L2_glaz2_x300 glaz2_x300_mid glaz2_x300_2m 300.000000u
+Rd2_glaz2_x300 glaz2_x300_2m n0_x300 0.2400
+Vam_x300_p4 nq_x300 nin_x300_p4 DC 0
+L1_gp4_x300 nin_x300_p4 gp4_x300_1m 100.0u
+Rd1_gp4_x300 gp4_x300_1m gp4_x300_mid 0.12
+C_gp4_x300 gp4_x300_mid gp4_x300_cm 10.0n
+Re_gp4_x300 gp4_x300_cm 0 0.02
+L2_gp4_x300 gp4_x300_mid gp4_x300_2m 100.0u
+Rd2_gp4_x300 gp4_x300_2m np4_x300 0.12
+RL_x300_p4 np4_x300 0 0.001
+L1_glaz4_x300 np4_x300 glaz4_x300_1m 300.000000u
+Rd1_glaz4_x300 glaz4_x300_1m glaz4_x300_mid 0.2400
+C_glaz4_x300 glaz4_x300_mid glaz4_x300_cm 3.33333333n
+Re_glaz4_x300 glaz4_x300_cm 0 0.02
+L2_glaz4_x300 glaz4_x300_mid glaz4_x300_2m 300.000000u
+Rd2_glaz4_x300 glaz4_x300_2m n0_x300 0.2400
+Vam_x300_p3 ni_x300 nin_x300_p3 DC 0
+C1_gp3_x300 nin_x300_p3 gp3_x300_1m 10.0n
+Re1_gp3_x300 gp3_x300_1m gp3_x300_mid 0.02
+L_gp3_x300 gp3_x300_mid gp3_x300_lm 100.0u
+Rd_gp3_x300 gp3_x300_lm 0 0.12
+C2_gp3_x300 gp3_x300_mid gp3_x300_2m 10.0n
+Re2_gp3_x300 gp3_x300_2m np3_x300 0.02
+RL_x300_p3 np3_x300 0 100.0
+L1_glaz3_x300 np3_x300 glaz3_x300_1m 300.000000u
+Rd1_glaz3_x300 glaz3_x300_1m glaz3_x300_mid 0.2400
+C_glaz3_x300 glaz3_x300_mid glaz3_x300_cm 3.33333333n
+Re_glaz3_x300 glaz3_x300_cm 0 0.02
+L2_glaz3_x300 glaz3_x300_mid glaz3_x300_2m 300.000000u
+Rd2_glaz3_x300 glaz3_x300_2m n0_x300 0.2400
+Rlaz_x300 n0_x300 0 10000.0
+* === Subcircuit Regime xopt: shorts=[1, 2, 4], X_laz=1000.0 Ohm, R_laz=10.0 kOhm ===
+VI_xopt ni_xopt 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_xopt nq_xopt 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_xopt_p1 nq_xopt nin_xopt_p1 DC 0
+C1_gp1_xopt nin_xopt_p1 gp1_xopt_1m 10.0n
+Re1_gp1_xopt gp1_xopt_1m gp1_xopt_mid 0.02
+L_gp1_xopt gp1_xopt_mid gp1_xopt_lm 100.0u
+Rd_gp1_xopt gp1_xopt_lm 0 0.12
+C2_gp1_xopt gp1_xopt_mid gp1_xopt_2m 10.0n
+Re2_gp1_xopt gp1_xopt_2m np1_xopt 0.02
+RL_xopt_p1 np1_xopt 0 0.001
+L1_glaz1_xopt np1_xopt glaz1_xopt_1m 1000.000000u
+Rd1_glaz1_xopt glaz1_xopt_1m glaz1_xopt_mid 0.8000
+C_glaz1_xopt glaz1_xopt_mid glaz1_xopt_cm 1.00000000n
+Re_glaz1_xopt glaz1_xopt_cm 0 0.02
+L2_glaz1_xopt glaz1_xopt_mid glaz1_xopt_2m 1000.000000u
+Rd2_glaz1_xopt glaz1_xopt_2m n0_xopt 0.8000
+Vam_xopt_p2 ni_xopt nin_xopt_p2 DC 0
+L1_gp2_xopt nin_xopt_p2 gp2_xopt_1m 100.0u
+Rd1_gp2_xopt gp2_xopt_1m gp2_xopt_mid 0.12
+C_gp2_xopt gp2_xopt_mid gp2_xopt_cm 10.0n
+Re_gp2_xopt gp2_xopt_cm 0 0.02
+L2_gp2_xopt gp2_xopt_mid gp2_xopt_2m 100.0u
+Rd2_gp2_xopt gp2_xopt_2m np2_xopt 0.12
+RL_xopt_p2 np2_xopt 0 0.001
+L1_glaz2_xopt np2_xopt glaz2_xopt_1m 1000.000000u
+Rd1_glaz2_xopt glaz2_xopt_1m glaz2_xopt_mid 0.8000
+C_glaz2_xopt glaz2_xopt_mid glaz2_xopt_cm 1.00000000n
+Re_glaz2_xopt glaz2_xopt_cm 0 0.02
+L2_glaz2_xopt glaz2_xopt_mid glaz2_xopt_2m 1000.000000u
+Rd2_glaz2_xopt glaz2_xopt_2m n0_xopt 0.8000
+Vam_xopt_p4 nq_xopt nin_xopt_p4 DC 0
+L1_gp4_xopt nin_xopt_p4 gp4_xopt_1m 100.0u
+Rd1_gp4_xopt gp4_xopt_1m gp4_xopt_mid 0.12
+C_gp4_xopt gp4_xopt_mid gp4_xopt_cm 10.0n
+Re_gp4_xopt gp4_xopt_cm 0 0.02
+L2_gp4_xopt gp4_xopt_mid gp4_xopt_2m 100.0u
+Rd2_gp4_xopt gp4_xopt_2m np4_xopt 0.12
+RL_xopt_p4 np4_xopt 0 0.001
+L1_glaz4_xopt np4_xopt glaz4_xopt_1m 1000.000000u
+Rd1_glaz4_xopt glaz4_xopt_1m glaz4_xopt_mid 0.8000
+C_glaz4_xopt glaz4_xopt_mid glaz4_xopt_cm 1.00000000n
+Re_glaz4_xopt glaz4_xopt_cm 0 0.02
+L2_glaz4_xopt glaz4_xopt_mid glaz4_xopt_2m 1000.000000u
+Rd2_glaz4_xopt glaz4_xopt_2m n0_xopt 0.8000
+Vam_xopt_p3 ni_xopt nin_xopt_p3 DC 0
+C1_gp3_xopt nin_xopt_p3 gp3_xopt_1m 10.0n
+Re1_gp3_xopt gp3_xopt_1m gp3_xopt_mid 0.02
+L_gp3_xopt gp3_xopt_mid gp3_xopt_lm 100.0u
+Rd_gp3_xopt gp3_xopt_lm 0 0.12
+C2_gp3_xopt gp3_xopt_mid gp3_xopt_2m 10.0n
+Re2_gp3_xopt gp3_xopt_2m np3_xopt 0.02
+RL_xopt_p3 np3_xopt 0 100.0
+L1_glaz3_xopt np3_xopt glaz3_xopt_1m 1000.000000u
+Rd1_glaz3_xopt glaz3_xopt_1m glaz3_xopt_mid 0.8000
+C_glaz3_xopt glaz3_xopt_mid glaz3_xopt_cm 1.00000000n
+Re_glaz3_xopt glaz3_xopt_cm 0 0.02
+L2_glaz3_xopt glaz3_xopt_mid glaz3_xopt_2m 1000.000000u
+Rd2_glaz3_xopt glaz3_xopt_2m n0_xopt 0.8000
+Rlaz_xopt n0_xopt 0 10000.0
+Cc_laz_xopt n0_xopt nrect_xopt 2.2n
+D1_laz_xopt 0 nrect_xopt D1N4148
+D2_laz_xopt nrect_xopt ndc_xopt D1N4148
+Cf_laz_xopt ndc_xopt 0 2.2n
+Rdc_laz_xopt ndc_xopt 0 2.0Meg
+* === Subcircuit Regime x3000: shorts=[1, 2, 4], X_laz=3000.0 Ohm, R_laz=10.0 kOhm ===
+VI_x3000 ni_x3000 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_x3000 nq_x3000 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_x3000_p1 nq_x3000 nin_x3000_p1 DC 0
+C1_gp1_x3000 nin_x3000_p1 gp1_x3000_1m 10.0n
+Re1_gp1_x3000 gp1_x3000_1m gp1_x3000_mid 0.02
+L_gp1_x3000 gp1_x3000_mid gp1_x3000_lm 100.0u
+Rd_gp1_x3000 gp1_x3000_lm 0 0.12
+C2_gp1_x3000 gp1_x3000_mid gp1_x3000_2m 10.0n
+Re2_gp1_x3000 gp1_x3000_2m np1_x3000 0.02
+RL_x3000_p1 np1_x3000 0 0.001
+L1_glaz1_x3000 np1_x3000 glaz1_x3000_1m 3000.000000u
+Rd1_glaz1_x3000 glaz1_x3000_1m glaz1_x3000_mid 2.4000
+C_glaz1_x3000 glaz1_x3000_mid glaz1_x3000_cm 0.33333333n
+Re_glaz1_x3000 glaz1_x3000_cm 0 0.02
+L2_glaz1_x3000 glaz1_x3000_mid glaz1_x3000_2m 3000.000000u
+Rd2_glaz1_x3000 glaz1_x3000_2m n0_x3000 2.4000
+Vam_x3000_p2 ni_x3000 nin_x3000_p2 DC 0
+L1_gp2_x3000 nin_x3000_p2 gp2_x3000_1m 100.0u
+Rd1_gp2_x3000 gp2_x3000_1m gp2_x3000_mid 0.12
+C_gp2_x3000 gp2_x3000_mid gp2_x3000_cm 10.0n
+Re_gp2_x3000 gp2_x3000_cm 0 0.02
+L2_gp2_x3000 gp2_x3000_mid gp2_x3000_2m 100.0u
+Rd2_gp2_x3000 gp2_x3000_2m np2_x3000 0.12
+RL_x3000_p2 np2_x3000 0 0.001
+L1_glaz2_x3000 np2_x3000 glaz2_x3000_1m 3000.000000u
+Rd1_glaz2_x3000 glaz2_x3000_1m glaz2_x3000_mid 2.4000
+C_glaz2_x3000 glaz2_x3000_mid glaz2_x3000_cm 0.33333333n
+Re_glaz2_x3000 glaz2_x3000_cm 0 0.02
+L2_glaz2_x3000 glaz2_x3000_mid glaz2_x3000_2m 3000.000000u
+Rd2_glaz2_x3000 glaz2_x3000_2m n0_x3000 2.4000
+Vam_x3000_p4 nq_x3000 nin_x3000_p4 DC 0
+L1_gp4_x3000 nin_x3000_p4 gp4_x3000_1m 100.0u
+Rd1_gp4_x3000 gp4_x3000_1m gp4_x3000_mid 0.12
+C_gp4_x3000 gp4_x3000_mid gp4_x3000_cm 10.0n
+Re_gp4_x3000 gp4_x3000_cm 0 0.02
+L2_gp4_x3000 gp4_x3000_mid gp4_x3000_2m 100.0u
+Rd2_gp4_x3000 gp4_x3000_2m np4_x3000 0.12
+RL_x3000_p4 np4_x3000 0 0.001
+L1_glaz4_x3000 np4_x3000 glaz4_x3000_1m 3000.000000u
+Rd1_glaz4_x3000 glaz4_x3000_1m glaz4_x3000_mid 2.4000
+C_glaz4_x3000 glaz4_x3000_mid glaz4_x3000_cm 0.33333333n
+Re_glaz4_x3000 glaz4_x3000_cm 0 0.02
+L2_glaz4_x3000 glaz4_x3000_mid glaz4_x3000_2m 3000.000000u
+Rd2_glaz4_x3000 glaz4_x3000_2m n0_x3000 2.4000
+Vam_x3000_p3 ni_x3000 nin_x3000_p3 DC 0
+C1_gp3_x3000 nin_x3000_p3 gp3_x3000_1m 10.0n
+Re1_gp3_x3000 gp3_x3000_1m gp3_x3000_mid 0.02
+L_gp3_x3000 gp3_x3000_mid gp3_x3000_lm 100.0u
+Rd_gp3_x3000 gp3_x3000_lm 0 0.12
+C2_gp3_x3000 gp3_x3000_mid gp3_x3000_2m 10.0n
+Re2_gp3_x3000 gp3_x3000_2m np3_x3000 0.02
+RL_x3000_p3 np3_x3000 0 100.0
+L1_glaz3_x3000 np3_x3000 glaz3_x3000_1m 3000.000000u
+Rd1_glaz3_x3000 glaz3_x3000_1m glaz3_x3000_mid 2.4000
+C_glaz3_x3000 glaz3_x3000_mid glaz3_x3000_cm 0.33333333n
+Re_glaz3_x3000 glaz3_x3000_cm 0 0.02
+L2_glaz3_x3000 glaz3_x3000_mid glaz3_x3000_2m 3000.000000u
+Rd2_glaz3_x3000 glaz3_x3000_2m n0_x3000 2.4000
+Rlaz_x3000 n0_x3000 0 10000.0
+* === Subcircuit Regime all4: shorts=[1, 2, 4, 3], X_laz=1000.0 Ohm, R_laz=10.0 kOhm ===
+VI_all4 ni_all4 0 DC 0 SIN(0 10.0 159154.94309190 0 0 90)
+VQ_all4 nq_all4 0 DC 0 SIN(0 10.0 159154.94309190 0 0 0)
+Vam_all4_p1 nq_all4 nin_all4_p1 DC 0
+C1_gp1_all4 nin_all4_p1 gp1_all4_1m 10.0n
+Re1_gp1_all4 gp1_all4_1m gp1_all4_mid 0.02
+L_gp1_all4 gp1_all4_mid gp1_all4_lm 100.0u
+Rd_gp1_all4 gp1_all4_lm 0 0.12
+C2_gp1_all4 gp1_all4_mid gp1_all4_2m 10.0n
+Re2_gp1_all4 gp1_all4_2m np1_all4 0.02
+RL_all4_p1 np1_all4 0 0.001
+L1_glaz1_all4 np1_all4 glaz1_all4_1m 1000.000000u
+Rd1_glaz1_all4 glaz1_all4_1m glaz1_all4_mid 0.8000
+C_glaz1_all4 glaz1_all4_mid glaz1_all4_cm 1.00000000n
+Re_glaz1_all4 glaz1_all4_cm 0 0.02
+L2_glaz1_all4 glaz1_all4_mid glaz1_all4_2m 1000.000000u
+Rd2_glaz1_all4 glaz1_all4_2m n0_all4 0.8000
+Vam_all4_p2 ni_all4 nin_all4_p2 DC 0
+L1_gp2_all4 nin_all4_p2 gp2_all4_1m 100.0u
+Rd1_gp2_all4 gp2_all4_1m gp2_all4_mid 0.12
+C_gp2_all4 gp2_all4_mid gp2_all4_cm 10.0n
+Re_gp2_all4 gp2_all4_cm 0 0.02
+L2_gp2_all4 gp2_all4_mid gp2_all4_2m 100.0u
+Rd2_gp2_all4 gp2_all4_2m np2_all4 0.12
+RL_all4_p2 np2_all4 0 0.001
+L1_glaz2_all4 np2_all4 glaz2_all4_1m 1000.000000u
+Rd1_glaz2_all4 glaz2_all4_1m glaz2_all4_mid 0.8000
+C_glaz2_all4 glaz2_all4_mid glaz2_all4_cm 1.00000000n
+Re_glaz2_all4 glaz2_all4_cm 0 0.02
+L2_glaz2_all4 glaz2_all4_mid glaz2_all4_2m 1000.000000u
+Rd2_glaz2_all4 glaz2_all4_2m n0_all4 0.8000
+Vam_all4_p4 nq_all4 nin_all4_p4 DC 0
+L1_gp4_all4 nin_all4_p4 gp4_all4_1m 100.0u
+Rd1_gp4_all4 gp4_all4_1m gp4_all4_mid 0.12
+C_gp4_all4 gp4_all4_mid gp4_all4_cm 10.0n
+Re_gp4_all4 gp4_all4_cm 0 0.02
+L2_gp4_all4 gp4_all4_mid gp4_all4_2m 100.0u
+Rd2_gp4_all4 gp4_all4_2m np4_all4 0.12
+RL_all4_p4 np4_all4 0 0.001
+L1_glaz4_all4 np4_all4 glaz4_all4_1m 1000.000000u
+Rd1_glaz4_all4 glaz4_all4_1m glaz4_all4_mid 0.8000
+C_glaz4_all4 glaz4_all4_mid glaz4_all4_cm 1.00000000n
+Re_glaz4_all4 glaz4_all4_cm 0 0.02
+L2_glaz4_all4 glaz4_all4_mid glaz4_all4_2m 1000.000000u
+Rd2_glaz4_all4 glaz4_all4_2m n0_all4 0.8000
+Vam_all4_p3 ni_all4 nin_all4_p3 DC 0
+C1_gp3_all4 nin_all4_p3 gp3_all4_1m 10.0n
+Re1_gp3_all4 gp3_all4_1m gp3_all4_mid 0.02
+L_gp3_all4 gp3_all4_mid gp3_all4_lm 100.0u
+Rd_gp3_all4 gp3_all4_lm 0 0.12
+C2_gp3_all4 gp3_all4_mid gp3_all4_2m 10.0n
+Re2_gp3_all4 gp3_all4_2m np3_all4 0.02
+RL_all4_p3 np3_all4 0 0.001
+L1_glaz3_all4 np3_all4 glaz3_all4_1m 1000.000000u
+Rd1_glaz3_all4 glaz3_all4_1m glaz3_all4_mid 0.8000
+C_glaz3_all4 glaz3_all4_mid glaz3_all4_cm 1.00000000n
+Re_glaz3_all4 glaz3_all4_cm 0 0.02
+L2_glaz3_all4 glaz3_all4_mid glaz3_all4_2m 1000.000000u
+Rd2_glaz3_all4 glaz3_all4_2m n0_all4 0.8000
+Rlaz_all4 n0_all4 0 10000.0
+.control
+tran 0.1u 12.2m 12.0m 0.05u uic
+let vc_h0 = 2.0 * v(n0_h0) * (v(ni_h0) / 10.0)
+let vs_h0 = -2.0 * v(n0_h0) * (v(nq_h0) / 10.0)
+let pin_h0_i = -v(ni_h0) * i(VI_h0) - v(nq_h0) * i(VQ_h0)
+meas tran re_h0 AVG vc_h0 from=12.02m to=12.08283185m
+meas tran im_h0 AVG vs_h0 from=12.02m to=12.08283185m
+meas tran pin_h0 AVG pin_h0_i from=12.02m to=12.08283185m
+let mag_h0 = sqrt(re_h0*re_h0 + im_h0*im_h0)
+let vc_x300 = 2.0 * v(n0_x300) * (v(ni_x300) / 10.0)
+let vs_x300 = -2.0 * v(n0_x300) * (v(nq_x300) / 10.0)
+let pin_x300_i = -v(ni_x300) * i(VI_x300) - v(nq_x300) * i(VQ_x300)
+meas tran re_x300 AVG vc_x300 from=12.02m to=12.08283185m
+meas tran im_x300 AVG vs_x300 from=12.02m to=12.08283185m
+meas tran pin_x300 AVG pin_x300_i from=12.02m to=12.08283185m
+let mag_x300 = sqrt(re_x300*re_x300 + im_x300*im_x300)
+let vc_xopt = 2.0 * v(n0_xopt) * (v(ni_xopt) / 10.0)
+let vs_xopt = -2.0 * v(n0_xopt) * (v(nq_xopt) / 10.0)
+let pin_xopt_i = -v(ni_xopt) * i(VI_xopt) - v(nq_xopt) * i(VQ_xopt)
+meas tran re_xopt AVG vc_xopt from=12.02m to=12.08283185m
+meas tran im_xopt AVG vs_xopt from=12.02m to=12.08283185m
+meas tran pin_xopt AVG pin_xopt_i from=12.02m to=12.08283185m
+let mag_xopt = sqrt(re_xopt*re_xopt + im_xopt*im_xopt)
+let vc_x3000 = 2.0 * v(n0_x3000) * (v(ni_x3000) / 10.0)
+let vs_x3000 = -2.0 * v(n0_x3000) * (v(nq_x3000) / 10.0)
+let pin_x3000_i = -v(ni_x3000) * i(VI_x3000) - v(nq_x3000) * i(VQ_x3000)
+meas tran re_x3000 AVG vc_x3000 from=12.02m to=12.08283185m
+meas tran im_x3000 AVG vs_x3000 from=12.02m to=12.08283185m
+meas tran pin_x3000 AVG pin_x3000_i from=12.02m to=12.08283185m
+let mag_x3000 = sqrt(re_x3000*re_x3000 + im_x3000*im_x3000)
+let vc_all4 = 2.0 * v(n0_all4) * (v(ni_all4) / 10.0)
+let vs_all4 = -2.0 * v(n0_all4) * (v(nq_all4) / 10.0)
+let pin_all4_i = -v(ni_all4) * i(VI_all4) - v(nq_all4) * i(VQ_all4)
+meas tran re_all4 AVG vc_all4 from=12.02m to=12.08283185m
+meas tran im_all4 AVG vs_all4 from=12.02m to=12.08283185m
+meas tran pin_all4 AVG pin_all4_i from=12.02m to=12.08283185m
+let mag_all4 = sqrt(re_all4*re_all4 + im_all4*im_all4)
+meas tran vdc_xopt AVG v(ndc_xopt) from=12.02m to=12.08283185m
+let boost_gain_x = mag_xopt / 10.0
+let dc_boost_gain_x = vdc_xopt / 10.0
+let pin_all4_mw = 1000.0 * pin_all4
+echo RESULT_B177_08_0SHORT_V0_PK_V = $&mag_h0
+echo RESULT_B177_08_0SHORT_PIN_W = $&pin_h0
+echo RESULT_B177_08_3SHORT_X300_V0_PK_V = $&mag_x300
+echo RESULT_B177_08_3SHORT_XOPT1000_V0_PK_V = $&mag_xopt
+echo RESULT_B177_08_3SHORT_X3000_V0_PK_V = $&mag_x3000
+echo RESULT_B177_08_3SHORT_XOPT_AC_GAIN_X = $&boost_gain_x
+echo RESULT_B177_08_3SHORT_XOPT_VDC_V = $&vdc_xopt
+echo RESULT_B177_08_3SHORT_XOPT_DC_GAIN_X = $&dc_boost_gain_x
+echo RESULT_B177_08_3SHORT_XOPT_PIN_W = $&pin_xopt
+echo RESULT_B177_08_4SHORT_V0_PK_V = $&mag_all4
+echo RESULT_B177_08_4SHORT_PIN_MW = $&pin_all4_mw
+quit
+.endc
+.end

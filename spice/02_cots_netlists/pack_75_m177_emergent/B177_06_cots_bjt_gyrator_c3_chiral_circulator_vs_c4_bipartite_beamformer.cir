@@ -1,0 +1,379 @@
+* B177_06: COTS 2N3904/2N3906 Silicon BJT Gyrator C3 Chiral Circulator vs C4 Bipartite Beamformer
+* FieldLean Module 177 (Theorems 177.39, 177.40) — 100% PHYSICAL_COTS Active Transistor Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; pure Q (2N3904/2N3906), R, C, V physical COTS devices
+* Small-signal AC benchtop characterization at f = 10.0 kHz (matched effective Thevenin Vs = 1.000 V, R0_eff = 513.92 Ohm)
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-11
+.model QN2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=0.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=0.3085 VJC=0.75 FC=0.5 CJE=4.493p MJE=0.2593 VJE=0.75 TR=239.5n TF=301.2p ITF=0.4 VTF=4 XTF=2 RB=10)
+.model QP2N3906 PNP(IS=1.41f XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5 ISE=0 IKF=80m XTB=1.5 BR=4.977 NC=2 ISC=0 IKR=0 RC=2.5 CJC=9.728p MJC=0.5776 VJC=0.75 FC=0.5 CJE=8.063p MJE=0.3677 VJE=0.75 TR=33.42n TF=179.3p ITF=0.4 VTF=4 XTF=6 RB=10)
+
+* Dual +-15 V benchtop DC supply rails & 2N3906 PNP precision tail-bias reference bus (-7.50 V AC-bypassed)
+VCC nvcc 0 DC 15.0
+VEE nvee 0 DC -15.0
+Rp_div1 nvcc np_ref_b 47k
+Rp_div2 np_ref_b 0 47k
+Cp_div np_ref_b 0 47u
+Qp_mir1 np_c1 np_c1 np_e1 QP2N3906
+Qp_mir2 nb_tail_bus np_c1 np_e2 QP2N3906
+Rp_e1 nvcc np_e1 2.2k
+Rp_e2 nvcc np_e2 2.2k
+Rp_iref np_c1 np_ref_b 10.5k
+Rtb_top 0 nb_tail_bus 47k
+Rtb_bot nb_tail_bus nvee 27.6k
+Ctb_bus nb_tail_bus 0 220u
+
+* Calibration 2-port gyrator cell to verify live COTS silicon transconductance g_gyr & port match
+Va_cal na_cal 0 DC 0 AC 1.0 0
+Vb_cal nb_cal 0 DC 0
+* --- COTS BJT Gyrator Edge cal: na_cal -> nb_cal ---
+Cin_cal_ab nb_cal nbin_cal_ab 100u
+Rbias1_cal_ab nvcc nbin_cal_ab 220k
+Rbias2_cal_ab nbin_cal_ab nvee 220k
+Qbuf_cal_ab nvcc nbin_cal_ab nebuf_cal_ab QN2N3904
+Rebuf_cal_ab nebuf_cal_ab nvee 10k
+Cac1_cal_ab nebuf_cal_ab nb1_cal_ab 100u
+Rb1_cal_ab nb1_cal_ab 0 22k
+Rb2_cal_ab nb2_cal_ab 0 22k
+Cac2_cal_ab nb2_cal_ab 0 100u
+Qtail_cal_ab ntail_cal_ab nb_tail_bus net_cal_ab QN2N3904
+Rtail_cal_ab net_cal_ab nvee 8.5k
+Q1_cal_ab nc1_cal_ab nb1_cal_ab ne1_cal_ab QN2N3904
+Q2_cal_ab nc2_cal_ab nb2_cal_ab ne2_cal_ab QN2N3904
+Re1_cal_ab ne1_cal_ab ntail_cal_ab 185.0
+Re2_cal_ab ne2_cal_ab ntail_cal_ab 185.0
+Rc1_cal_ab nvcc nc1_cal_ab 18k
+Rc2_cal_ab nvcc nc2_cal_ab 18k
+Cout_cal_ab nc1_cal_ab na_cal 100u
+Cin_cal_ba na_cal nbin_cal_ba 100u
+Rbias1_cal_ba nvcc nbin_cal_ba 220k
+Rbias2_cal_ba nbin_cal_ba nvee 220k
+Qbuf_cal_ba nvcc nbin_cal_ba nebuf_cal_ba QN2N3904
+Rebuf_cal_ba nebuf_cal_ba nvee 10k
+Cac1_cal_ba nebuf_cal_ba nb1_cal_ba 100u
+Rb1_cal_ba nb1_cal_ba 0 22k
+Rb2_cal_ba nb2_cal_ba 0 22k
+Cac2_cal_ba nb2_cal_ba 0 100u
+Qtail_cal_ba ntail_cal_ba nb_tail_bus net_cal_ba QN2N3904
+Rtail_cal_ba net_cal_ba nvee 8.5k
+Q1_cal_ba nc1_cal_ba nb1_cal_ba ne1_cal_ba QN2N3904
+Q2_cal_ba nc2_cal_ba nb2_cal_ba ne2_cal_ba QN2N3904
+Re1_cal_ba ne1_cal_ba ntail_cal_ba 185.0
+Re2_cal_ba ne2_cal_ba ntail_cal_ba 185.0
+Rc1_cal_ba nvcc nc1_cal_ba 18k
+Rc2_cal_ba nvcc nc2_cal_ba 18k
+Cout_cal_ba nc2_cal_ba nb_cal 100u
+
+* ==============================================================================
+* ARM 1: 3-PORT ODD-CYCLE CHIRAL GYRATOR TRIANGLE C3 (0 -> 1 -> 2 -> 0)
+*   Theorem 177.39: V0 = 0.500 Vs, V1 = 0.500 Vs (100% forward circulation), V2 = 0.000 Vs (isolated null port!)
+* ==============================================================================
+Vs_c3 nvs_c3 0 DC 0 AC 1.073037 0
+R0_c3_0 nvs_c3 nc3_0 551.45
+R0_c3_1 nc3_1 0 551.45
+R0_c3_2 nc3_2 0 551.45
+* --- COTS BJT Gyrator Edge c3_01: nc3_0 -> nc3_1 ---
+Cin_c3_01_ab nc3_1 nbin_c3_01_ab 100u
+Rbias1_c3_01_ab nvcc nbin_c3_01_ab 220k
+Rbias2_c3_01_ab nbin_c3_01_ab nvee 220k
+Qbuf_c3_01_ab nvcc nbin_c3_01_ab nebuf_c3_01_ab QN2N3904
+Rebuf_c3_01_ab nebuf_c3_01_ab nvee 10k
+Cac1_c3_01_ab nebuf_c3_01_ab nb1_c3_01_ab 100u
+Rb1_c3_01_ab nb1_c3_01_ab 0 22k
+Rb2_c3_01_ab nb2_c3_01_ab 0 22k
+Cac2_c3_01_ab nb2_c3_01_ab 0 100u
+Qtail_c3_01_ab ntail_c3_01_ab nb_tail_bus net_c3_01_ab QN2N3904
+Rtail_c3_01_ab net_c3_01_ab nvee 8.5k
+Q1_c3_01_ab nc1_c3_01_ab nb1_c3_01_ab ne1_c3_01_ab QN2N3904
+Q2_c3_01_ab nc2_c3_01_ab nb2_c3_01_ab ne2_c3_01_ab QN2N3904
+Re1_c3_01_ab ne1_c3_01_ab ntail_c3_01_ab 185.0
+Re2_c3_01_ab ne2_c3_01_ab ntail_c3_01_ab 185.0
+Rc1_c3_01_ab nvcc nc1_c3_01_ab 18k
+Rc2_c3_01_ab nvcc nc2_c3_01_ab 18k
+Cout_c3_01_ab nc1_c3_01_ab nc3_0 100u
+Cin_c3_01_ba nc3_0 nbin_c3_01_ba 100u
+Rbias1_c3_01_ba nvcc nbin_c3_01_ba 220k
+Rbias2_c3_01_ba nbin_c3_01_ba nvee 220k
+Qbuf_c3_01_ba nvcc nbin_c3_01_ba nebuf_c3_01_ba QN2N3904
+Rebuf_c3_01_ba nebuf_c3_01_ba nvee 10k
+Cac1_c3_01_ba nebuf_c3_01_ba nb1_c3_01_ba 100u
+Rb1_c3_01_ba nb1_c3_01_ba 0 22k
+Rb2_c3_01_ba nb2_c3_01_ba 0 22k
+Cac2_c3_01_ba nb2_c3_01_ba 0 100u
+Qtail_c3_01_ba ntail_c3_01_ba nb_tail_bus net_c3_01_ba QN2N3904
+Rtail_c3_01_ba net_c3_01_ba nvee 8.5k
+Q1_c3_01_ba nc1_c3_01_ba nb1_c3_01_ba ne1_c3_01_ba QN2N3904
+Q2_c3_01_ba nc2_c3_01_ba nb2_c3_01_ba ne2_c3_01_ba QN2N3904
+Re1_c3_01_ba ne1_c3_01_ba ntail_c3_01_ba 185.0
+Re2_c3_01_ba ne2_c3_01_ba ntail_c3_01_ba 185.0
+Rc1_c3_01_ba nvcc nc1_c3_01_ba 18k
+Rc2_c3_01_ba nvcc nc2_c3_01_ba 18k
+Cout_c3_01_ba nc2_c3_01_ba nc3_1 100u
+* --- COTS BJT Gyrator Edge c3_12: nc3_1 -> nc3_2 ---
+Cin_c3_12_ab nc3_2 nbin_c3_12_ab 100u
+Rbias1_c3_12_ab nvcc nbin_c3_12_ab 220k
+Rbias2_c3_12_ab nbin_c3_12_ab nvee 220k
+Qbuf_c3_12_ab nvcc nbin_c3_12_ab nebuf_c3_12_ab QN2N3904
+Rebuf_c3_12_ab nebuf_c3_12_ab nvee 10k
+Cac1_c3_12_ab nebuf_c3_12_ab nb1_c3_12_ab 100u
+Rb1_c3_12_ab nb1_c3_12_ab 0 22k
+Rb2_c3_12_ab nb2_c3_12_ab 0 22k
+Cac2_c3_12_ab nb2_c3_12_ab 0 100u
+Qtail_c3_12_ab ntail_c3_12_ab nb_tail_bus net_c3_12_ab QN2N3904
+Rtail_c3_12_ab net_c3_12_ab nvee 8.5k
+Q1_c3_12_ab nc1_c3_12_ab nb1_c3_12_ab ne1_c3_12_ab QN2N3904
+Q2_c3_12_ab nc2_c3_12_ab nb2_c3_12_ab ne2_c3_12_ab QN2N3904
+Re1_c3_12_ab ne1_c3_12_ab ntail_c3_12_ab 185.0
+Re2_c3_12_ab ne2_c3_12_ab ntail_c3_12_ab 185.0
+Rc1_c3_12_ab nvcc nc1_c3_12_ab 18k
+Rc2_c3_12_ab nvcc nc2_c3_12_ab 18k
+Cout_c3_12_ab nc1_c3_12_ab nc3_1 100u
+Cin_c3_12_ba nc3_1 nbin_c3_12_ba 100u
+Rbias1_c3_12_ba nvcc nbin_c3_12_ba 220k
+Rbias2_c3_12_ba nbin_c3_12_ba nvee 220k
+Qbuf_c3_12_ba nvcc nbin_c3_12_ba nebuf_c3_12_ba QN2N3904
+Rebuf_c3_12_ba nebuf_c3_12_ba nvee 10k
+Cac1_c3_12_ba nebuf_c3_12_ba nb1_c3_12_ba 100u
+Rb1_c3_12_ba nb1_c3_12_ba 0 22k
+Rb2_c3_12_ba nb2_c3_12_ba 0 22k
+Cac2_c3_12_ba nb2_c3_12_ba 0 100u
+Qtail_c3_12_ba ntail_c3_12_ba nb_tail_bus net_c3_12_ba QN2N3904
+Rtail_c3_12_ba net_c3_12_ba nvee 8.5k
+Q1_c3_12_ba nc1_c3_12_ba nb1_c3_12_ba ne1_c3_12_ba QN2N3904
+Q2_c3_12_ba nc2_c3_12_ba nb2_c3_12_ba ne2_c3_12_ba QN2N3904
+Re1_c3_12_ba ne1_c3_12_ba ntail_c3_12_ba 185.0
+Re2_c3_12_ba ne2_c3_12_ba ntail_c3_12_ba 185.0
+Rc1_c3_12_ba nvcc nc1_c3_12_ba 18k
+Rc2_c3_12_ba nvcc nc2_c3_12_ba 18k
+Cout_c3_12_ba nc2_c3_12_ba nc3_2 100u
+* --- COTS BJT Gyrator Edge c3_20: nc3_2 -> nc3_0 ---
+Cin_c3_20_ab nc3_0 nbin_c3_20_ab 100u
+Rbias1_c3_20_ab nvcc nbin_c3_20_ab 220k
+Rbias2_c3_20_ab nbin_c3_20_ab nvee 220k
+Qbuf_c3_20_ab nvcc nbin_c3_20_ab nebuf_c3_20_ab QN2N3904
+Rebuf_c3_20_ab nebuf_c3_20_ab nvee 10k
+Cac1_c3_20_ab nebuf_c3_20_ab nb1_c3_20_ab 100u
+Rb1_c3_20_ab nb1_c3_20_ab 0 22k
+Rb2_c3_20_ab nb2_c3_20_ab 0 22k
+Cac2_c3_20_ab nb2_c3_20_ab 0 100u
+Qtail_c3_20_ab ntail_c3_20_ab nb_tail_bus net_c3_20_ab QN2N3904
+Rtail_c3_20_ab net_c3_20_ab nvee 8.5k
+Q1_c3_20_ab nc1_c3_20_ab nb1_c3_20_ab ne1_c3_20_ab QN2N3904
+Q2_c3_20_ab nc2_c3_20_ab nb2_c3_20_ab ne2_c3_20_ab QN2N3904
+Re1_c3_20_ab ne1_c3_20_ab ntail_c3_20_ab 185.0
+Re2_c3_20_ab ne2_c3_20_ab ntail_c3_20_ab 185.0
+Rc1_c3_20_ab nvcc nc1_c3_20_ab 18k
+Rc2_c3_20_ab nvcc nc2_c3_20_ab 18k
+Cout_c3_20_ab nc1_c3_20_ab nc3_2 100u
+Cin_c3_20_ba nc3_2 nbin_c3_20_ba 100u
+Rbias1_c3_20_ba nvcc nbin_c3_20_ba 220k
+Rbias2_c3_20_ba nbin_c3_20_ba nvee 220k
+Qbuf_c3_20_ba nvcc nbin_c3_20_ba nebuf_c3_20_ba QN2N3904
+Rebuf_c3_20_ba nebuf_c3_20_ba nvee 10k
+Cac1_c3_20_ba nebuf_c3_20_ba nb1_c3_20_ba 100u
+Rb1_c3_20_ba nb1_c3_20_ba 0 22k
+Rb2_c3_20_ba nb2_c3_20_ba 0 22k
+Cac2_c3_20_ba nb2_c3_20_ba 0 100u
+Qtail_c3_20_ba ntail_c3_20_ba nb_tail_bus net_c3_20_ba QN2N3904
+Rtail_c3_20_ba net_c3_20_ba nvee 8.5k
+Q1_c3_20_ba nc1_c3_20_ba nb1_c3_20_ba ne1_c3_20_ba QN2N3904
+Q2_c3_20_ba nc2_c3_20_ba nb2_c3_20_ba ne2_c3_20_ba QN2N3904
+Re1_c3_20_ba ne1_c3_20_ba ntail_c3_20_ba 185.0
+Re2_c3_20_ba ne2_c3_20_ba ntail_c3_20_ba 185.0
+Rc1_c3_20_ba nvcc nc1_c3_20_ba 18k
+Rc2_c3_20_ba nvcc nc2_c3_20_ba 18k
+Cout_c3_20_ba nc2_c3_20_ba nc3_0 100u
+
+* ==============================================================================
+* ARM 2: 4-PORT EVEN-CYCLE BIPARTITE GYRATOR SQUARE C4 (0 -> 1 -> 2 -> 3 -> 0)
+*   Theorem 177.40: V0 = 0.600 Vs, V1 = +0.200 Vs, V2 = +0.400 Vs (4x antipodal power!), V3 = -0.200 Vs (P1 == P3!)
+* ==============================================================================
+Vs_c4 nvs_c4 0 DC 0 AC 1.073037 0
+R0_c4_0 nvs_c4 nc4_0 551.45
+R0_c4_1 nc4_1 0 551.45
+R0_c4_2 nc4_2 0 551.45
+R0_c4_3 nc4_3 0 551.45
+* --- COTS BJT Gyrator Edge c4_01: nc4_0 -> nc4_1 ---
+Cin_c4_01_ab nc4_1 nbin_c4_01_ab 100u
+Rbias1_c4_01_ab nvcc nbin_c4_01_ab 220k
+Rbias2_c4_01_ab nbin_c4_01_ab nvee 220k
+Qbuf_c4_01_ab nvcc nbin_c4_01_ab nebuf_c4_01_ab QN2N3904
+Rebuf_c4_01_ab nebuf_c4_01_ab nvee 10k
+Cac1_c4_01_ab nebuf_c4_01_ab nb1_c4_01_ab 100u
+Rb1_c4_01_ab nb1_c4_01_ab 0 22k
+Rb2_c4_01_ab nb2_c4_01_ab 0 22k
+Cac2_c4_01_ab nb2_c4_01_ab 0 100u
+Qtail_c4_01_ab ntail_c4_01_ab nb_tail_bus net_c4_01_ab QN2N3904
+Rtail_c4_01_ab net_c4_01_ab nvee 8.5k
+Q1_c4_01_ab nc1_c4_01_ab nb1_c4_01_ab ne1_c4_01_ab QN2N3904
+Q2_c4_01_ab nc2_c4_01_ab nb2_c4_01_ab ne2_c4_01_ab QN2N3904
+Re1_c4_01_ab ne1_c4_01_ab ntail_c4_01_ab 185.0
+Re2_c4_01_ab ne2_c4_01_ab ntail_c4_01_ab 185.0
+Rc1_c4_01_ab nvcc nc1_c4_01_ab 18k
+Rc2_c4_01_ab nvcc nc2_c4_01_ab 18k
+Cout_c4_01_ab nc1_c4_01_ab nc4_0 100u
+Cin_c4_01_ba nc4_0 nbin_c4_01_ba 100u
+Rbias1_c4_01_ba nvcc nbin_c4_01_ba 220k
+Rbias2_c4_01_ba nbin_c4_01_ba nvee 220k
+Qbuf_c4_01_ba nvcc nbin_c4_01_ba nebuf_c4_01_ba QN2N3904
+Rebuf_c4_01_ba nebuf_c4_01_ba nvee 10k
+Cac1_c4_01_ba nebuf_c4_01_ba nb1_c4_01_ba 100u
+Rb1_c4_01_ba nb1_c4_01_ba 0 22k
+Rb2_c4_01_ba nb2_c4_01_ba 0 22k
+Cac2_c4_01_ba nb2_c4_01_ba 0 100u
+Qtail_c4_01_ba ntail_c4_01_ba nb_tail_bus net_c4_01_ba QN2N3904
+Rtail_c4_01_ba net_c4_01_ba nvee 8.5k
+Q1_c4_01_ba nc1_c4_01_ba nb1_c4_01_ba ne1_c4_01_ba QN2N3904
+Q2_c4_01_ba nc2_c4_01_ba nb2_c4_01_ba ne2_c4_01_ba QN2N3904
+Re1_c4_01_ba ne1_c4_01_ba ntail_c4_01_ba 185.0
+Re2_c4_01_ba ne2_c4_01_ba ntail_c4_01_ba 185.0
+Rc1_c4_01_ba nvcc nc1_c4_01_ba 18k
+Rc2_c4_01_ba nvcc nc2_c4_01_ba 18k
+Cout_c4_01_ba nc2_c4_01_ba nc4_1 100u
+* --- COTS BJT Gyrator Edge c4_12: nc4_1 -> nc4_2 ---
+Cin_c4_12_ab nc4_2 nbin_c4_12_ab 100u
+Rbias1_c4_12_ab nvcc nbin_c4_12_ab 220k
+Rbias2_c4_12_ab nbin_c4_12_ab nvee 220k
+Qbuf_c4_12_ab nvcc nbin_c4_12_ab nebuf_c4_12_ab QN2N3904
+Rebuf_c4_12_ab nebuf_c4_12_ab nvee 10k
+Cac1_c4_12_ab nebuf_c4_12_ab nb1_c4_12_ab 100u
+Rb1_c4_12_ab nb1_c4_12_ab 0 22k
+Rb2_c4_12_ab nb2_c4_12_ab 0 22k
+Cac2_c4_12_ab nb2_c4_12_ab 0 100u
+Qtail_c4_12_ab ntail_c4_12_ab nb_tail_bus net_c4_12_ab QN2N3904
+Rtail_c4_12_ab net_c4_12_ab nvee 8.5k
+Q1_c4_12_ab nc1_c4_12_ab nb1_c4_12_ab ne1_c4_12_ab QN2N3904
+Q2_c4_12_ab nc2_c4_12_ab nb2_c4_12_ab ne2_c4_12_ab QN2N3904
+Re1_c4_12_ab ne1_c4_12_ab ntail_c4_12_ab 185.0
+Re2_c4_12_ab ne2_c4_12_ab ntail_c4_12_ab 185.0
+Rc1_c4_12_ab nvcc nc1_c4_12_ab 18k
+Rc2_c4_12_ab nvcc nc2_c4_12_ab 18k
+Cout_c4_12_ab nc1_c4_12_ab nc4_1 100u
+Cin_c4_12_ba nc4_1 nbin_c4_12_ba 100u
+Rbias1_c4_12_ba nvcc nbin_c4_12_ba 220k
+Rbias2_c4_12_ba nbin_c4_12_ba nvee 220k
+Qbuf_c4_12_ba nvcc nbin_c4_12_ba nebuf_c4_12_ba QN2N3904
+Rebuf_c4_12_ba nebuf_c4_12_ba nvee 10k
+Cac1_c4_12_ba nebuf_c4_12_ba nb1_c4_12_ba 100u
+Rb1_c4_12_ba nb1_c4_12_ba 0 22k
+Rb2_c4_12_ba nb2_c4_12_ba 0 22k
+Cac2_c4_12_ba nb2_c4_12_ba 0 100u
+Qtail_c4_12_ba ntail_c4_12_ba nb_tail_bus net_c4_12_ba QN2N3904
+Rtail_c4_12_ba net_c4_12_ba nvee 8.5k
+Q1_c4_12_ba nc1_c4_12_ba nb1_c4_12_ba ne1_c4_12_ba QN2N3904
+Q2_c4_12_ba nc2_c4_12_ba nb2_c4_12_ba ne2_c4_12_ba QN2N3904
+Re1_c4_12_ba ne1_c4_12_ba ntail_c4_12_ba 185.0
+Re2_c4_12_ba ne2_c4_12_ba ntail_c4_12_ba 185.0
+Rc1_c4_12_ba nvcc nc1_c4_12_ba 18k
+Rc2_c4_12_ba nvcc nc2_c4_12_ba 18k
+Cout_c4_12_ba nc2_c4_12_ba nc4_2 100u
+* --- COTS BJT Gyrator Edge c4_23: nc4_2 -> nc4_3 ---
+Cin_c4_23_ab nc4_3 nbin_c4_23_ab 100u
+Rbias1_c4_23_ab nvcc nbin_c4_23_ab 220k
+Rbias2_c4_23_ab nbin_c4_23_ab nvee 220k
+Qbuf_c4_23_ab nvcc nbin_c4_23_ab nebuf_c4_23_ab QN2N3904
+Rebuf_c4_23_ab nebuf_c4_23_ab nvee 10k
+Cac1_c4_23_ab nebuf_c4_23_ab nb1_c4_23_ab 100u
+Rb1_c4_23_ab nb1_c4_23_ab 0 22k
+Rb2_c4_23_ab nb2_c4_23_ab 0 22k
+Cac2_c4_23_ab nb2_c4_23_ab 0 100u
+Qtail_c4_23_ab ntail_c4_23_ab nb_tail_bus net_c4_23_ab QN2N3904
+Rtail_c4_23_ab net_c4_23_ab nvee 8.5k
+Q1_c4_23_ab nc1_c4_23_ab nb1_c4_23_ab ne1_c4_23_ab QN2N3904
+Q2_c4_23_ab nc2_c4_23_ab nb2_c4_23_ab ne2_c4_23_ab QN2N3904
+Re1_c4_23_ab ne1_c4_23_ab ntail_c4_23_ab 185.0
+Re2_c4_23_ab ne2_c4_23_ab ntail_c4_23_ab 185.0
+Rc1_c4_23_ab nvcc nc1_c4_23_ab 18k
+Rc2_c4_23_ab nvcc nc2_c4_23_ab 18k
+Cout_c4_23_ab nc1_c4_23_ab nc4_2 100u
+Cin_c4_23_ba nc4_2 nbin_c4_23_ba 100u
+Rbias1_c4_23_ba nvcc nbin_c4_23_ba 220k
+Rbias2_c4_23_ba nbin_c4_23_ba nvee 220k
+Qbuf_c4_23_ba nvcc nbin_c4_23_ba nebuf_c4_23_ba QN2N3904
+Rebuf_c4_23_ba nebuf_c4_23_ba nvee 10k
+Cac1_c4_23_ba nebuf_c4_23_ba nb1_c4_23_ba 100u
+Rb1_c4_23_ba nb1_c4_23_ba 0 22k
+Rb2_c4_23_ba nb2_c4_23_ba 0 22k
+Cac2_c4_23_ba nb2_c4_23_ba 0 100u
+Qtail_c4_23_ba ntail_c4_23_ba nb_tail_bus net_c4_23_ba QN2N3904
+Rtail_c4_23_ba net_c4_23_ba nvee 8.5k
+Q1_c4_23_ba nc1_c4_23_ba nb1_c4_23_ba ne1_c4_23_ba QN2N3904
+Q2_c4_23_ba nc2_c4_23_ba nb2_c4_23_ba ne2_c4_23_ba QN2N3904
+Re1_c4_23_ba ne1_c4_23_ba ntail_c4_23_ba 185.0
+Re2_c4_23_ba ne2_c4_23_ba ntail_c4_23_ba 185.0
+Rc1_c4_23_ba nvcc nc1_c4_23_ba 18k
+Rc2_c4_23_ba nvcc nc2_c4_23_ba 18k
+Cout_c4_23_ba nc2_c4_23_ba nc4_3 100u
+* --- COTS BJT Gyrator Edge c4_30: nc4_3 -> nc4_0 ---
+Cin_c4_30_ab nc4_0 nbin_c4_30_ab 100u
+Rbias1_c4_30_ab nvcc nbin_c4_30_ab 220k
+Rbias2_c4_30_ab nbin_c4_30_ab nvee 220k
+Qbuf_c4_30_ab nvcc nbin_c4_30_ab nebuf_c4_30_ab QN2N3904
+Rebuf_c4_30_ab nebuf_c4_30_ab nvee 10k
+Cac1_c4_30_ab nebuf_c4_30_ab nb1_c4_30_ab 100u
+Rb1_c4_30_ab nb1_c4_30_ab 0 22k
+Rb2_c4_30_ab nb2_c4_30_ab 0 22k
+Cac2_c4_30_ab nb2_c4_30_ab 0 100u
+Qtail_c4_30_ab ntail_c4_30_ab nb_tail_bus net_c4_30_ab QN2N3904
+Rtail_c4_30_ab net_c4_30_ab nvee 8.5k
+Q1_c4_30_ab nc1_c4_30_ab nb1_c4_30_ab ne1_c4_30_ab QN2N3904
+Q2_c4_30_ab nc2_c4_30_ab nb2_c4_30_ab ne2_c4_30_ab QN2N3904
+Re1_c4_30_ab ne1_c4_30_ab ntail_c4_30_ab 185.0
+Re2_c4_30_ab ne2_c4_30_ab ntail_c4_30_ab 185.0
+Rc1_c4_30_ab nvcc nc1_c4_30_ab 18k
+Rc2_c4_30_ab nvcc nc2_c4_30_ab 18k
+Cout_c4_30_ab nc1_c4_30_ab nc4_3 100u
+Cin_c4_30_ba nc4_3 nbin_c4_30_ba 100u
+Rbias1_c4_30_ba nvcc nbin_c4_30_ba 220k
+Rbias2_c4_30_ba nbin_c4_30_ba nvee 220k
+Qbuf_c4_30_ba nvcc nbin_c4_30_ba nebuf_c4_30_ba QN2N3904
+Rebuf_c4_30_ba nebuf_c4_30_ba nvee 10k
+Cac1_c4_30_ba nebuf_c4_30_ba nb1_c4_30_ba 100u
+Rb1_c4_30_ba nb1_c4_30_ba 0 22k
+Rb2_c4_30_ba nb2_c4_30_ba 0 22k
+Cac2_c4_30_ba nb2_c4_30_ba 0 100u
+Qtail_c4_30_ba ntail_c4_30_ba nb_tail_bus net_c4_30_ba QN2N3904
+Rtail_c4_30_ba net_c4_30_ba nvee 8.5k
+Q1_c4_30_ba nc1_c4_30_ba nb1_c4_30_ba ne1_c4_30_ba QN2N3904
+Q2_c4_30_ba nc2_c4_30_ba nb2_c4_30_ba ne2_c4_30_ba QN2N3904
+Re1_c4_30_ba ne1_c4_30_ba ntail_c4_30_ba 185.0
+Re2_c4_30_ba ne2_c4_30_ba ntail_c4_30_ba 185.0
+Rc1_c4_30_ba nvcc nc1_c4_30_ba 18k
+Rc2_c4_30_ba nvcc nc2_c4_30_ba 18k
+Cout_c4_30_ba nc2_c4_30_ba nc4_0 100u
+
+.control
+op
+let v_tail_bus_dc = v(nb_tail_bus)
+echo RESULT_B177_06_TAIL_BUS_DC_V = $&v_tail_bus_dc
+ac lin 1 10k 10k
+let g_gyr_ms = 1000.0 * abs(real(-i(Vb_cal)))
+let c3_v0 = abs(v(nc3_0))
+let c3_v1 = abs(v(nc3_1))
+let c3_v2 = abs(v(nc3_2))
+let c3_iso_ratio = c3_v1 / c3_v2
+let c3_iso_db = 20.0 * log10(c3_iso_ratio)
+let c4_v0 = abs(v(nc4_0))
+let c4_v1 = abs(v(nc4_1))
+let c4_v2 = abs(v(nc4_2))
+let c4_v3 = abs(v(nc4_3))
+let c4_neighbor_asym_pct = 100.0 * abs(c4_v1 - c4_v3) / c4_v1
+let c4_neighbor_ph_diff_deg = abs((180.0 / 3.141592653589793) * (phase(v(nc4_1)) - phase(v(nc4_3))))
+let c4_antipodal_v_ratio = c4_v2 / c4_v1
+let c4_antipodal_p_ratio = (c4_v2 / c4_v1)^2
+echo RESULT_B177_06_GYR_GM_MS = $&g_gyr_ms
+echo RESULT_B177_06_C3_V0_V = $&c3_v0
+echo RESULT_B177_06_C3_V1_V = $&c3_v1
+echo RESULT_B177_06_C3_V2_V = $&c3_v2
+echo RESULT_B177_06_C3_ISO_RATIO = $&c3_iso_ratio
+echo RESULT_B177_06_C3_ISO_DB = $&c3_iso_db
+echo RESULT_B177_06_C4_V0_V = $&c4_v0
+echo RESULT_B177_06_C4_V1_V = $&c4_v1
+echo RESULT_B177_06_C4_V2_V = $&c4_v2
+echo RESULT_B177_06_C4_V3_V = $&c4_v3
+echo RESULT_B177_06_C4_NEIGHBOR_ASYM_PCT = $&c4_neighbor_asym_pct
+echo RESULT_B177_06_C4_NEIGHBOR_PHASE_DEG = $&c4_neighbor_ph_diff_deg
+echo RESULT_B177_06_C4_ANTIPODAL_V_RATIO = $&c4_antipodal_v_ratio
+echo RESULT_B177_06_C4_ANTIPODAL_P_RATIO = $&c4_antipodal_p_ratio
+quit
+.endc
+.end

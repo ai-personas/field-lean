@@ -1,0 +1,154 @@
+* B177_03: Galois-Conjugate +jX0 / -jX0 Unity-PF Cancellation & Cayley All-Pass Unitarity
+* FieldLean Module 177 (Theorems 177.23, 177.34) — 100% PHYSICAL_COTS Passive Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; realistic COTS DCR (0.10-0.12 Ohm) & C0G ESR (0.02 Ohm)
+* 3-Frequency Sweep: [0] 0.5*f0 = 79577.4715 Hz, [1] f0 = 159154.9431 Hz (w0 = 1e6 rad/s), [2] 1.5*f0 = 238732.4146 Hz
+
+.options reltol=1e-8 abstol=1e-14 vntol=1e-10
+
+* ==============================================================================
+* PART A: PASSIVE COTS BALANCED LATTICE/BRIDGE CAYLEY ALL-PASS PHASE SHIFTER
+*   H(jw) = (1 - j w R C) / (1 + j w R C) with R = 100.0 Ohm, C = 10.0 nF (Resr = 0.02 Ohm)
+*   Maintains |H(jw)| ~= 1.000 across [0.5*f0, 1.0*f0, 1.5*f0] while rotating phase (-53.1 deg, -90.0 deg, -112.6 deg)
+* ==============================================================================
+
+Vap_p nap_p 0 DC 0 AC 10.0 0
+Vap_n nap_n 0 DC 0 AC 10.0 180
+
+Rap_arm nap_p nap_out 100.0
+Cap_arm nap_out nap_cm 10.0n
+Re_ap nap_cm nap_n 0.02
+
+* ==============================================================================
+* PART B1: GALOIS-CONJUGATE +j100 (L-C-L) + -j100 (C-L-C) PAIR ON 10 Vpk RAIL INTO R0 = 100 Ohm
+*   Evaluated at index [1]: f0 = 159154.94309190 Hz (w0 = 1.0e6 rad/s)
+* ==============================================================================
+
+Vrail_r0 nrail_r0 0 DC 0 AC 10.0 0
+
+* +j100 Ohm L-C-L branch into R0 = 100 Ohm
+L1_r0p nrail_r0 nr0p_1m 100u
+Rd1_r0p nr0p_1m nr0p_mid 0.12
+C_r0p nr0p_mid nr0p_cm 10n
+Re_r0p nr0p_cm 0 0.02
+L2_r0p nr0p_mid nr0p_2m 100u
+Rd2_r0p nr0p_2m nr0p_out 0.12
+Rload_r0p nr0p_out 0 100.0
+
+* -j100 Ohm C-L-C Galois-conjugate branch into R0 = 100 Ohm
+C1_r0n nrail_r0 nr0n_1m 10n
+Re1_r0n nr0n_1m nr0n_mid 0.02
+L_r0n nr0n_mid nr0n_lm 100u
+Rd_r0n nr0n_lm 0 0.12
+C2_r0n nr0n_mid nr0n_2m 10n
+Re2_r0n nr0n_2m nr0n_out 0.02
+Rload_r0n nr0n_out 0 100.0
+
+* ==============================================================================
+* PART B2: CONJUGATE REACTIVE LOADS & UNPAIRED / MISTUNED CONTROLS ON 10 Vpk RAIL
+*   - Paired Rail: +j100 L-C-L driving Z_L = (100 Ohm + 80 uH) + -j100 C-L-C driving conj(Z_L) = (100 Ohm + 12.5 nF)
+*   - Control 1 (Unpaired L-C-L into reactive load 100 Ohm + 80 uH): large +80 mA leading reactive current!
+*   - Control 2 (Mistuned L-L series branch without shunt C compensation into 100 Ohm): large lagging reactive current!
+* ==============================================================================
+
+Vrail_conj nrail_conj 0 DC 0 AC 10.0 0
+
+* +j100 L-C-L driving inductive load (100 Ohm + 80 uH, Rdcr = 0.10 Ohm)
+L1_cp nrail_conj ncp_1m 100u
+Rd1_cp ncp_1m ncp_mid 0.12
+C_cp ncp_mid ncp_cm 10n
+Re_cp ncp_cm 0 0.02
+L2_cp ncp_mid ncp_2m 100u
+Rd2_cp ncp_2m ncp_out 0.12
+Rload_cp ncp_out ncp_lm 99.90
+Lload_cp ncp_lm ncp_l2 80u
+Rdload_cp ncp_l2 0 0.10
+
+* -j100 C-L-C driving Galois-conjugate capacitive load (100 Ohm + 12.5 nF, Resr = 0.02 Ohm)
+C1_cn nrail_conj ncn_1m 10n
+Re1_cn ncn_1m ncn_mid 0.02
+L_cn ncn_mid ncn_lm 100u
+Rd_cn ncn_lm 0 0.12
+C2_cn ncn_mid ncn_2m 10n
+Re2_cn ncn_2m ncn_out 0.02
+Rload_cn ncn_out ncn_cm 99.98
+Cload_cn ncn_cm ncn_c2 12.5n
+Reload_cn ncn_c2 0 0.02
+Rbleed_cn1 ncn_2m 0 100Meg
+Rbleed_cn2 ncn_cm 0 100Meg
+
+* Control 1: Unpaired +j100 L-C-L driving reactive load (100 Ohm + 80 uH)
+Vunpaired nunp 0 DC 0 AC 10.0 0
+L1_up nunp nup_1m 100u
+Rd1_up nup_1m nup_mid 0.12
+C_up nup_mid nup_cm 10n
+Re_up nup_cm 0 0.02
+L2_up nup_mid nup_2m 100u
+Rd2_up nup_2m nup_out 0.12
+Rload_up nup_out nup_lm 99.90
+Lload_up nup_lm nup_l2 80u
+Rdload_up nup_l2 0 0.10
+
+* Control 2: Mistuned inductive branch (open shunt C -> 200 uH series + 100 Ohm load)
+Vmistuned nmis 0 DC 0 AC 10.0 0
+L1_ms nmis nms_1m 100u
+Rd1_ms nms_1m nms_mid 0.12
+L2_ms nms_mid nms_2m 100u
+Rd2_ms nms_2m nms_out 0.12
+Rload_ms nms_out 0 100.0
+
+.control
+ac lin 3 79577.47154595 238732.41463785
+
+let pi_val = 3.141592653589793
+
+* Part A: Cayley All-Pass Gain & Phase across 3 frequencies
+let ap_gain_f1 = mag(v(nap_out)[0]) / 10.0
+let ap_gain_f2 = mag(v(nap_out)[1]) / 10.0
+let ap_gain_f3 = mag(v(nap_out)[2]) / 10.0
+
+let ap_deg_f1 = (180.0 / pi_val) * ph(v(nap_out)[0])
+let ap_deg_f2 = (180.0 / pi_val) * ph(v(nap_out)[1])
+let ap_deg_f3 = (180.0 / pi_val) * ph(v(nap_out)[2])
+
+* Part B1: Galois-conjugate L-C-L + C-L-C pair into R0 = 100 Ohm at f0 (index [1])
+let irail_r0 = -i(Vrail_r0)[1]
+let deg_pair_r0 = abs((180.0 / pi_val) * ph(irail_r0))
+let pf_pair_r0 = real(irail_r0) / mag(irail_r0)
+
+* Part B2: Galois-conjugate L-C-L + C-L-C pair into conjugate reactive loads (100 +/- j80 Ohm) at f0
+let irail_conj = -i(Vrail_conj)[1]
+let deg_pair_conj = abs((180.0 / pi_val) * ph(irail_conj))
+let pf_pair_conj = real(irail_conj) / mag(irail_conj)
+let iq_pair_conj_ma = 1000.0 * abs(imag(irail_conj))
+
+* Unpaired L-C-L & mistuned reactive controls at f0
+let i_unp = -i(Vunpaired)[1]
+let deg_unpaired = abs((180.0 / pi_val) * ph(i_unp))
+let pf_unpaired = real(i_unp) / mag(i_unp)
+let iq_unpaired_ma = 1000.0 * abs(imag(i_unp))
+
+let i_mis = -i(Vmistuned)[1]
+let deg_mistuned = abs((180.0 / pi_val) * ph(i_mis))
+let pf_mistuned = real(i_mis) / mag(i_mis)
+let iq_mistuned_ma = 1000.0 * abs(imag(i_mis))
+
+echo RESULT_CAYLEY_GAIN_0P5F0 = $&ap_gain_f1
+echo RESULT_CAYLEY_GAIN_1P0F0 = $&ap_gain_f2
+echo RESULT_CAYLEY_GAIN_1P5F0 = $&ap_gain_f3
+echo RESULT_CAYLEY_PHASE_0P5F0_DEG = $&ap_deg_f1
+echo RESULT_CAYLEY_PHASE_1P0F0_DEG = $&ap_deg_f2
+echo RESULT_CAYLEY_PHASE_1P5F0_DEG = $&ap_deg_f3
+echo RESULT_GALOIS_R0_PAIR_PHASE_DEG = $&deg_pair_r0
+echo RESULT_GALOIS_R0_PAIR_PF = $&pf_pair_r0
+echo RESULT_GALOIS_CONJ_PAIR_PHASE_DEG = $&deg_pair_conj
+echo RESULT_GALOIS_CONJ_PAIR_PF = $&pf_pair_conj
+echo RESULT_GALOIS_CONJ_PAIR_IQ_MA = $&iq_pair_conj_ma
+echo RESULT_UNPAIRED_LCL_PHASE_DEG = $&deg_unpaired
+echo RESULT_UNPAIRED_LCL_PF = $&pf_unpaired
+echo RESULT_UNPAIRED_LCL_IQ_MA = $&iq_unpaired_ma
+echo RESULT_MISTUNED_PHASE_DEG = $&deg_mistuned
+echo RESULT_MISTUNED_PF = $&pf_mistuned
+echo RESULT_MISTUNED_IQ_MA = $&iq_mistuned_ma
+quit
+.endc
+.end

@@ -1,0 +1,298 @@
+* B177_13: Waveguide Casimir PEC-PEC vs Boyer PEC-PMC Mode Spectrum & Seeger-Crary MEMS Series Guard Cure
+* FieldLean Module 177 (Theorems 177.72, 177.73, 177.74) — 100% PHYSICAL_COTS Passive LC/RC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS DCR & C0G ESR parasitics
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+* ==============================================================================
+* PART 1: 16-SECTION COTS LUMPED LC WAVEGUIDE CAVITY SPECTRUM (T177.72, T177.73)
+*   16 sections: L_sec = 100.0 uH (Rdcr = 20 mOhm), C_sec = 10.0 nF (Resr = 5 mOhm, C16 = 5.0 nF symmetric half-cell)
+*   Fundamental PEC-PEC half-wave resonance f1 ~ 31.20 kHz:
+*   - Cavity 1 (PEC-PEC, far-end short R_term = 1 mOhm): integer standing-wave lattice (1*f1, 2*f1, 3*f1)
+*   - Cavity 2 (PEC-PMC Boyer dual, far-end open R_term = 10 MOhm): odd half-integer Boyer lattice (0.5*f1, 1.5*f1, 2.5*f1)!
+* ==============================================================================
+
+Vs_pec nvs_pec 0 DC 0 AC 1.0 0
+Rsrc_pec nvs_pec n0_pec 0.05
+L1_pec n0_pec nl1_pec 100.0u
+Rd1_pec nl1_pec n1_pec 0.02
+C1_pec n1_pec nc1_pec 10.0n
+Re1_pec nc1_pec 0 0.005
+L2_pec n1_pec nl2_pec 100.0u
+Rd2_pec nl2_pec n2_pec 0.02
+C2_pec n2_pec nc2_pec 10.0n
+Re2_pec nc2_pec 0 0.005
+L3_pec n2_pec nl3_pec 100.0u
+Rd3_pec nl3_pec n3_pec 0.02
+C3_pec n3_pec nc3_pec 10.0n
+Re3_pec nc3_pec 0 0.005
+L4_pec n3_pec nl4_pec 100.0u
+Rd4_pec nl4_pec n4_pec 0.02
+C4_pec n4_pec nc4_pec 10.0n
+Re4_pec nc4_pec 0 0.005
+L5_pec n4_pec nl5_pec 100.0u
+Rd5_pec nl5_pec n5_pec 0.02
+C5_pec n5_pec nc5_pec 10.0n
+Re5_pec nc5_pec 0 0.005
+L6_pec n5_pec nl6_pec 100.0u
+Rd6_pec nl6_pec n6_pec 0.02
+C6_pec n6_pec nc6_pec 10.0n
+Re6_pec nc6_pec 0 0.005
+L7_pec n6_pec nl7_pec 100.0u
+Rd7_pec nl7_pec n7_pec 0.02
+C7_pec n7_pec nc7_pec 10.0n
+Re7_pec nc7_pec 0 0.005
+L8_pec n7_pec nl8_pec 100.0u
+Rd8_pec nl8_pec n8_pec 0.02
+C8_pec n8_pec nc8_pec 10.0n
+Re8_pec nc8_pec 0 0.005
+L9_pec n8_pec nl9_pec 100.0u
+Rd9_pec nl9_pec n9_pec 0.02
+C9_pec n9_pec nc9_pec 10.0n
+Re9_pec nc9_pec 0 0.005
+L10_pec n9_pec nl10_pec 100.0u
+Rd10_pec nl10_pec n10_pec 0.02
+C10_pec n10_pec nc10_pec 10.0n
+Re10_pec nc10_pec 0 0.005
+L11_pec n10_pec nl11_pec 100.0u
+Rd11_pec nl11_pec n11_pec 0.02
+C11_pec n11_pec nc11_pec 10.0n
+Re11_pec nc11_pec 0 0.005
+L12_pec n11_pec nl12_pec 100.0u
+Rd12_pec nl12_pec n12_pec 0.02
+C12_pec n12_pec nc12_pec 10.0n
+Re12_pec nc12_pec 0 0.005
+L13_pec n12_pec nl13_pec 100.0u
+Rd13_pec nl13_pec n13_pec 0.02
+C13_pec n13_pec nc13_pec 10.0n
+Re13_pec nc13_pec 0 0.005
+L14_pec n13_pec nl14_pec 100.0u
+Rd14_pec nl14_pec n14_pec 0.02
+C14_pec n14_pec nc14_pec 10.0n
+Re14_pec nc14_pec 0 0.005
+L15_pec n14_pec nl15_pec 100.0u
+Rd15_pec nl15_pec n15_pec 0.02
+C15_pec n15_pec nc15_pec 10.0n
+Re15_pec nc15_pec 0 0.005
+L16_pec n15_pec nl16_pec 100.0u
+Rd16_pec nl16_pec n16_pec 0.02
+C16_pec n16_pec nc16_pec 5.0n
+Re16_pec nc16_pec 0 0.005
+Rterm_pec n16_pec 0 0.001
+
+Vs_pmc nvs_pmc 0 DC 0 AC 1.0 0
+Rsrc_pmc nvs_pmc n0_pmc 0.05
+L1_pmc n0_pmc nl1_pmc 100.0u
+Rd1_pmc nl1_pmc n1_pmc 0.02
+C1_pmc n1_pmc nc1_pmc 10.0n
+Re1_pmc nc1_pmc 0 0.005
+L2_pmc n1_pmc nl2_pmc 100.0u
+Rd2_pmc nl2_pmc n2_pmc 0.02
+C2_pmc n2_pmc nc2_pmc 10.0n
+Re2_pmc nc2_pmc 0 0.005
+L3_pmc n2_pmc nl3_pmc 100.0u
+Rd3_pmc nl3_pmc n3_pmc 0.02
+C3_pmc n3_pmc nc3_pmc 10.0n
+Re3_pmc nc3_pmc 0 0.005
+L4_pmc n3_pmc nl4_pmc 100.0u
+Rd4_pmc nl4_pmc n4_pmc 0.02
+C4_pmc n4_pmc nc4_pmc 10.0n
+Re4_pmc nc4_pmc 0 0.005
+L5_pmc n4_pmc nl5_pmc 100.0u
+Rd5_pmc nl5_pmc n5_pmc 0.02
+C5_pmc n5_pmc nc5_pmc 10.0n
+Re5_pmc nc5_pmc 0 0.005
+L6_pmc n5_pmc nl6_pmc 100.0u
+Rd6_pmc nl6_pmc n6_pmc 0.02
+C6_pmc n6_pmc nc6_pmc 10.0n
+Re6_pmc nc6_pmc 0 0.005
+L7_pmc n6_pmc nl7_pmc 100.0u
+Rd7_pmc nl7_pmc n7_pmc 0.02
+C7_pmc n7_pmc nc7_pmc 10.0n
+Re7_pmc nc7_pmc 0 0.005
+L8_pmc n7_pmc nl8_pmc 100.0u
+Rd8_pmc nl8_pmc n8_pmc 0.02
+C8_pmc n8_pmc nc8_pmc 10.0n
+Re8_pmc nc8_pmc 0 0.005
+L9_pmc n8_pmc nl9_pmc 100.0u
+Rd9_pmc nl9_pmc n9_pmc 0.02
+C9_pmc n9_pmc nc9_pmc 10.0n
+Re9_pmc nc9_pmc 0 0.005
+L10_pmc n9_pmc nl10_pmc 100.0u
+Rd10_pmc nl10_pmc n10_pmc 0.02
+C10_pmc n10_pmc nc10_pmc 10.0n
+Re10_pmc nc10_pmc 0 0.005
+L11_pmc n10_pmc nl11_pmc 100.0u
+Rd11_pmc nl11_pmc n11_pmc 0.02
+C11_pmc n11_pmc nc11_pmc 10.0n
+Re11_pmc nc11_pmc 0 0.005
+L12_pmc n11_pmc nl12_pmc 100.0u
+Rd12_pmc nl12_pmc n12_pmc 0.02
+C12_pmc n12_pmc nc12_pmc 10.0n
+Re12_pmc nc12_pmc 0 0.005
+L13_pmc n12_pmc nl13_pmc 100.0u
+Rd13_pmc nl13_pmc n13_pmc 0.02
+C13_pmc n13_pmc nc13_pmc 10.0n
+Re13_pmc nc13_pmc 0 0.005
+L14_pmc n13_pmc nl14_pmc 100.0u
+Rd14_pmc nl14_pmc n14_pmc 0.02
+C14_pmc n14_pmc nc14_pmc 10.0n
+Re14_pmc nc14_pmc 0 0.005
+L15_pmc n14_pmc nl15_pmc 100.0u
+Rd15_pmc nl15_pmc n15_pmc 0.02
+C15_pmc n15_pmc nc15_pmc 10.0n
+Re15_pmc nc15_pmc 0 0.005
+L16_pmc n15_pmc nl16_pmc 100.0u
+Rd16_pmc nl16_pmc n16_pmc 0.02
+C16_pmc n16_pmc nc16_pmc 5.0n
+Re16_pmc nc16_pmc 0 0.005
+Rterm_pmc n16_pmc 0 10.0Meg
+
+* ==============================================================================
+* PART 2: SEEGER-CRARY SERIES GUARD CAPACITOR MEMS PULL-IN CURE (T177.74)
+*   Sweeps COTS capacitive voltage dividers across 6 normalized MEMS gap positions
+*   x/d0 in {0.9, 0.7, 0.667 (2/3 pull-in), 0.5, 0.3, 0.1} with C0 = 100.0 pF (C_mems(x) = C0*d0/x):
+*   - Unguarded direct drive (R_lead = 1.0 Ohm) vs Series-Guarded C_s = 45.0 pF < C0/2 (d_s = 2.222*d0 > 2*d0)!
+*   - High-impedance 100 MOhm DC bleed resistors provide clean physical DC operating-point bias.
+* ==============================================================================
+
+Vs_mems nmems_drv 0 DC 0 AC 1.0 0
+Rung_090 nmems_drv nung_090 1.0
+Cm_u_090 nung_090 ncmu_090 111.111111p
+Rem_u_090 ncmu_090 0 0.05
+Rbl_u_090 nung_090 0 100.0Meg
+Cs_g_090 nmems_drv ncsg_090 45.0p
+Res_g_090 ncsg_090 ngrd_090 0.05
+Cm_g_090 ngrd_090 ncmg_090 111.111111p
+Rem_g_090 ncmg_090 0 0.05
+Rbl_g_090 ngrd_090 0 100.0Meg
+Rung_070 nmems_drv nung_070 1.0
+Cm_u_070 nung_070 ncmu_070 142.857143p
+Rem_u_070 ncmu_070 0 0.05
+Rbl_u_070 nung_070 0 100.0Meg
+Cs_g_070 nmems_drv ncsg_070 45.0p
+Res_g_070 ncsg_070 ngrd_070 0.05
+Cm_g_070 ngrd_070 ncmg_070 142.857143p
+Rem_g_070 ncmg_070 0 0.05
+Rbl_g_070 ngrd_070 0 100.0Meg
+Rung_667 nmems_drv nung_667 1.0
+Cm_u_667 nung_667 ncmu_667 150.000000p
+Rem_u_667 ncmu_667 0 0.05
+Rbl_u_667 nung_667 0 100.0Meg
+Cs_g_667 nmems_drv ncsg_667 45.0p
+Res_g_667 ncsg_667 ngrd_667 0.05
+Cm_g_667 ngrd_667 ncmg_667 150.000000p
+Rem_g_667 ncmg_667 0 0.05
+Rbl_g_667 ngrd_667 0 100.0Meg
+Rung_050 nmems_drv nung_050 1.0
+Cm_u_050 nung_050 ncmu_050 200.000000p
+Rem_u_050 ncmu_050 0 0.05
+Rbl_u_050 nung_050 0 100.0Meg
+Cs_g_050 nmems_drv ncsg_050 45.0p
+Res_g_050 ncsg_050 ngrd_050 0.05
+Cm_g_050 ngrd_050 ncmg_050 200.000000p
+Rem_g_050 ncmg_050 0 0.05
+Rbl_g_050 ngrd_050 0 100.0Meg
+Rung_030 nmems_drv nung_030 1.0
+Cm_u_030 nung_030 ncmu_030 333.333333p
+Rem_u_030 ncmu_030 0 0.05
+Rbl_u_030 nung_030 0 100.0Meg
+Cs_g_030 nmems_drv ncsg_030 45.0p
+Res_g_030 ncsg_030 ngrd_030 0.05
+Cm_g_030 ngrd_030 ncmg_030 333.333333p
+Rem_g_030 ncmg_030 0 0.05
+Rbl_g_030 ngrd_030 0 100.0Meg
+Rung_010 nmems_drv nung_010 1.0
+Cm_u_010 nung_010 ncmu_010 1000.000000p
+Rem_u_010 ncmu_010 0 0.05
+Rbl_u_010 nung_010 0 100.0Meg
+Cs_g_010 nmems_drv ncsg_010 45.0p
+Res_g_010 ncsg_010 ngrd_010 0.05
+Cm_g_010 ngrd_010 ncmg_010 1000.000000p
+Rem_g_010 ncmg_010 0 0.05
+Rbl_g_010 ngrd_010 0 100.0Meg
+
+.control
+ac lin 11001 5k 115k
+
+* --- Part 1: PEC-PEC vs Boyer PEC-PMC Mode Spectrum Extraction ---
+let yin_pec = mag(i(Vs_pec))
+let yin_pmc = mag(i(Vs_pmc))
+
+meas ac f_pec1 MAX_AT yin_pec from=20k to=42k
+meas ac f_pec2 MAX_AT yin_pec from=50k to=72k
+meas ac f_pec3 MAX_AT yin_pec from=80k to=105k
+
+meas ac f_pmc1 MAX_AT yin_pmc from=8k to=25k
+meas ac f_pmc2 MAX_AT yin_pmc from=35k to=56k
+meas ac f_pmc3 MAX_AT yin_pmc from=65k to=88k
+
+let ratio_boyer1 = f_pmc1 / f_pec1
+let ratio_boyer2 = f_pmc2 / f_pec1
+let ratio_boyer3 = f_pmc3 / f_pec1
+let ratio_pec2   = f_pec2 / f_pec1
+let ratio_pec3   = f_pec3 / f_pec1
+let boyer1_err_pct = 100.0 * abs(ratio_boyer1 - 0.5) / 0.5
+
+* --- Part 2: Seeger-Crary Capacitive Voltage Divider Evaluation at f_sense = 100 kHz ---
+* Spring-electrostatic equilibrium plate voltage scale V_mems_eq(u) = 10.0 * u * sqrt(1 - u):
+meas ac hu_090 FIND vm(nung_090) AT=100k
+meas ac hu_070 FIND vm(nung_070) AT=100k
+meas ac hu_667 FIND vm(nung_667) AT=100k
+meas ac hu_050 FIND vm(nung_050) AT=100k
+meas ac hu_030 FIND vm(nung_030) AT=100k
+meas ac hu_010 FIND vm(nung_010) AT=100k
+
+meas ac hg_090 FIND vm(ngrd_090) AT=100k
+meas ac hg_070 FIND vm(ngrd_070) AT=100k
+meas ac hg_667 FIND vm(ngrd_667) AT=100k
+meas ac hg_050 FIND vm(ngrd_050) AT=100k
+meas ac hg_030 FIND vm(ngrd_030) AT=100k
+meas ac hg_010 FIND vm(ngrd_010) AT=100k
+
+let vreq_ung_090 = (10.0 * 0.9 * sqrt(0.1)) / hu_090
+let vreq_ung_070 = (10.0 * 0.7 * sqrt(0.3)) / hu_070
+let vreq_ung_667 = (10.0 * (2.0/3.0) * sqrt(1.0/3.0)) / hu_667
+let vreq_ung_050 = (10.0 * 0.5 * sqrt(0.5)) / hu_050
+let vreq_ung_030 = (10.0 * 0.3 * sqrt(0.7)) / hu_030
+let vreq_ung_010 = (10.0 * 0.1 * sqrt(0.9)) / hu_010
+
+let vreq_grd_090 = (10.0 * 0.9 * sqrt(0.1)) / hg_090
+let vreq_grd_070 = (10.0 * 0.7 * sqrt(0.3)) / hg_070
+let vreq_grd_667 = (10.0 * (2.0/3.0) * sqrt(1.0/3.0)) / hg_667
+let vreq_grd_050 = (10.0 * 0.5 * sqrt(0.5)) / hg_050
+let vreq_grd_030 = (10.0 * 0.3 * sqrt(0.7)) / hg_030
+let vreq_grd_010 = (10.0 * 0.1 * sqrt(0.9)) / hg_010
+
+let ung_collapse_drop_v = vreq_ung_667 - vreq_ung_010
+let grd_min_step_v = min(min(vreq_grd_070 - vreq_grd_090, vreq_grd_667 - vreq_grd_070), min(min(vreq_grd_050 - vreq_grd_667, vreq_grd_030 - vreq_grd_050), vreq_grd_010 - vreq_grd_030))
+
+echo RESULT_B177_13_F_PEC1_HZ = $&f_pec1
+echo RESULT_B177_13_F_PEC2_HZ = $&f_pec2
+echo RESULT_B177_13_F_PEC3_HZ = $&f_pec3
+echo RESULT_B177_13_F_BOYER1_HZ = $&f_pmc1
+echo RESULT_B177_13_F_BOYER2_HZ = $&f_pmc2
+echo RESULT_B177_13_F_BOYER3_HZ = $&f_pmc3
+echo RESULT_B177_13_RATIO_BOYER1_TO_PEC1 = $&ratio_boyer1
+echo RESULT_B177_13_RATIO_BOYER2_TO_PEC1 = $&ratio_boyer2
+echo RESULT_B177_13_RATIO_BOYER3_TO_PEC1 = $&ratio_boyer3
+echo RESULT_B177_13_RATIO_PEC2_TO_PEC1 = $&ratio_pec2
+echo RESULT_B177_13_RATIO_PEC3_TO_PEC1 = $&ratio_pec3
+echo RESULT_B177_13_BOYER1_ERR_PCT = $&boyer1_err_pct
+echo RESULT_B177_13_VREQ_UNG_090_V = $&vreq_ung_090
+echo RESULT_B177_13_VREQ_UNG_070_V = $&vreq_ung_070
+echo RESULT_B177_13_VREQ_UNG_667_V = $&vreq_ung_667
+echo RESULT_B177_13_VREQ_UNG_050_V = $&vreq_ung_050
+echo RESULT_B177_13_VREQ_UNG_030_V = $&vreq_ung_030
+echo RESULT_B177_13_VREQ_UNG_010_V = $&vreq_ung_010
+echo RESULT_B177_13_VREQ_GRD_090_V = $&vreq_grd_090
+echo RESULT_B177_13_VREQ_GRD_070_V = $&vreq_grd_070
+echo RESULT_B177_13_VREQ_GRD_667_V = $&vreq_grd_667
+echo RESULT_B177_13_VREQ_GRD_050_V = $&vreq_grd_050
+echo RESULT_B177_13_VREQ_GRD_030_V = $&vreq_grd_030
+echo RESULT_B177_13_VREQ_GRD_010_V = $&vreq_grd_010
+echo RESULT_B177_13_UNG_PULLIN_COLLAPSE_V = $&ung_collapse_drop_v
+echo RESULT_B177_13_GRD_MIN_MONOTONIC_STEP_V = $&grd_min_step_v
+quit
+.endc
+.end

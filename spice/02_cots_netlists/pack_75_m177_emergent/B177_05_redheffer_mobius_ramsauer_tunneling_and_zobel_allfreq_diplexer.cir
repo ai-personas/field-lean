@@ -1,0 +1,121 @@
+* B177_05: Redheffer-Mobius Ramsauer-Townsend Dual-Barrier Tunneling & All-Frequency Zobel Diplexer
+* FieldLean Module 177 (Theorems 177.38, 177.45) — 100% PHYSICAL_COTS Passive Netlist
+* Zero B/E/G/H/F behavioral or controlled sources; realistic COTS DCR & C0G ESR parasitics
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-11
+
+* ==============================================================================
+* ARM 1: RAMSAUER-TOWNSEND CONJUGATE DUAL-BARRIER RESONANT TUNNELING AT f0 = 159.154943 kHz
+*   Line impedance R0 = 50.0 Ohm, Source Vs = 10.0 Vpk -> Matched forward wave V_fwd = 5.0 Vpk (P_avail = 0.250 W)
+*   1A (Single Barrier): C_bar = 100.0 nF (5x20nF C0G bank, Resr = 0.004 Ohm, X_C = -j 10.0 Ohm, b = 5.0)
+*     Reflects |S11|^2 = 25/29 = 86.2% (> 75%) of incident power; transmits only 13.8%!
+*   1B (Dual-Barrier Ramsauer-Townsend Cell): Two identical 100.0 nF reflective barriers coupled by
+*     phase-conjugate series cavity inductor L_cav = 250/13 uH = 19.23076923 uH (high-Q air-core Rdcr = 0.008 Ohm)
+*     Cancels reflection (|S11| < 0.005 < 0.01) and tunnels > 99.0% of incident power into 50.0 Ohm load!
+* ==============================================================================
+
+* Matched 50 Ohm reference
+Vs_ref nvs_ref 0 DC 0 AC 10.0 0
+Rs_ref nvs_ref nin_ref 50.0
+RL_ref nin_ref 0 50.0
+
+* Single 100 nF capacitive reflection barrier across 50 Ohm line
+Vs_b1 nvs_b1 0 DC 0 AC 10.0 0
+Rs_b1 nvs_b1 nin_b1 50.0
+Cbar_b1 nin_b1 nc_b1 100.0n
+Resr_b1 nc_b1 0 0.004
+RL_b1 nin_b1 0 50.0
+
+* Conjugate Dual-Barrier Ramsauer-Townsend cell (100 nF || series 19.23076923 uH || 100 nF)
+Vs_rt nvs_rt 0 DC 0 AC 10.0 0
+Rs_rt nvs_rt nin_rt 50.0
+Cbar1_rt nin_rt nc1_rt 100.0n
+Resr1_rt nc1_rt 0 0.004
+Lcav_rt nin_rt nl_rt 19.23076923u
+Rdcr_rt nl_rt nout_rt 0.008
+Cbar2_rt nout_rt nc2_rt 100.0n
+Resr2_rt nc2_rt 0 0.004
+RL_rt nout_rt 0 50.0
+
+* ==============================================================================
+* ARM 2: ALL-FREQUENCY ZOBEL-BOUCHEROT CONSTANT-RESISTANCE RLC CROSSOVER DIPLEXER (1 kHz .. 10 MHz)
+*   Characteristic resistance R0 = 100.0 Ohm, Source Vs = 10.0 Vpk (P_in = 0.500 W across all 4 decades)
+*   Branch LP: R0_lp = 100.0 Ohm + L_z = 100.0 uH (Rdcr = 0.05 Ohm)
+*   Branch HP: R0_hp = 100.0 Ohm + C_z = L_z / R0^2 = 10.0 nF (Resr = 0.02 Ohm)
+* ==============================================================================
+
+Vs_zob nin_zob 0 DC 0 AC 10.0 0
+Vam_lp nin_zob nlp_a DC 0
+Rlp_zob nlp_a nlp_b 100.0
+Lz_zob nlp_b nlp_c 100.0u
+Rdcr_zob nlp_c 0 0.05
+
+Vam_hp nin_zob nhp_a DC 0
+Rhp_zob nhp_a nhp_b 100.0
+Cz_zob nhp_b nhp_c 10.0n
+Resr_zob nhp_c 0 0.02
+
+.control
+ac lin 1 159154.94309190 159154.94309190
+let v_fwd = abs(v(nin_ref))
+let s11_single = abs((v(nin_b1) - v(nin_ref)) / v(nin_ref))
+let refl_single_pct = 100.0 * s11_single * s11_single
+let trans_single_pct = 100.0 * (abs(v(nin_b1)) / v_fwd)^2
+let s11_rt = abs((v(nin_rt) - v(nin_ref)) / v(nin_ref))
+let trans_rt_pct = 100.0 * (abs(v(nout_rt)) / v_fwd)^2
+
+echo RESULT_B177_05_SINGLE_S11_MAG = $&s11_single
+echo RESULT_B177_05_SINGLE_REFL_PCT = $&refl_single_pct
+echo RESULT_B177_05_SINGLE_TRANS_PCT = $&trans_single_pct
+echo RESULT_B177_05_RAMSAUER_S11_MAG = $&s11_rt
+echo RESULT_B177_05_RAMSAUER_TRANS_PCT = $&trans_rt_pct
+
+* 4-Decade AC sweep: 1 kHz to 10 MHz (20 pts/dec => 81 frequency points)
+* Key indices: [0]=1.000 kHz, [34]=50.119 kHz, [44]=158.489 kHz (~f0), [60]=1.000 MHz, [80]=10.000 MHz
+ac dec 20 1k 10Meg
+let zin_vec = v(nin_zob) / (-i(Vs_zob))
+let zin_mag = abs(zin_vec)
+let zin_deg_abs = abs((180.0 / 3.141592653589793) * phase(zin_vec))
+let zin_err_abs = abs(zin_mag - 100.0)
+let pin_vec = 0.5 * real(v(nin_zob) * conj(-i(Vs_zob)))
+let plp_vec = 0.5 * real(v(nin_zob) * conj(i(Vam_lp)))
+let php_vec = 0.5 * real(v(nin_zob) * conj(i(Vam_hp)))
+let pbal_err_vec = abs(pin_vec - (plp_vec + php_vec))
+
+meas ac zin_min MIN zin_mag
+meas ac zin_max MAX zin_mag
+meas ac zin_max_dev MAX zin_err_abs
+meas ac phase_max_deg MAX zin_deg_abs
+meas ac pbal_max_err MAX pbal_err_vec
+
+let z_1k = zin_mag[0]
+let z_50k = zin_mag[34]
+let z_159k = zin_mag[44]
+let z_1m = zin_mag[60]
+let z_10m = zin_mag[80]
+let plp_1k = plp_vec[0]
+let php_1k = php_vec[0]
+let plp_159k = plp_vec[44]
+let php_159k = php_vec[44]
+let plp_10m = plp_vec[80]
+let php_10m = php_vec[80]
+
+echo RESULT_B177_05_ZOBEL_ZIN_MIN_OHM = $&zin_min
+echo RESULT_B177_05_ZOBEL_ZIN_MAX_OHM = $&zin_max
+echo RESULT_B177_05_ZOBEL_ZIN_MAX_DEV_OHM = $&zin_max_dev
+echo RESULT_B177_05_ZOBEL_PHASE_MAX_DEG = $&phase_max_deg
+echo RESULT_B177_05_ZOBEL_PBAL_MAX_ERR_W = $&pbal_max_err
+echo RESULT_B177_05_ZOBEL_ZIN_1KHZ_OHM = $&z_1k
+echo RESULT_B177_05_ZOBEL_ZIN_50KHZ_OHM = $&z_50k
+echo RESULT_B177_05_ZOBEL_ZIN_159KHZ_OHM = $&z_159k
+echo RESULT_B177_05_ZOBEL_ZIN_1MHZ_OHM = $&z_1m
+echo RESULT_B177_05_ZOBEL_ZIN_10MHZ_OHM = $&z_10m
+echo RESULT_B177_05_ZOBEL_PLP_1KHZ_W = $&plp_1k
+echo RESULT_B177_05_ZOBEL_PHP_1KHZ_W = $&php_1k
+echo RESULT_B177_05_ZOBEL_PLP_159KHZ_W = $&plp_159k
+echo RESULT_B177_05_ZOBEL_PHP_159KHZ_W = $&php_159k
+echo RESULT_B177_05_ZOBEL_PLP_10MHZ_W = $&plp_10m
+echo RESULT_B177_05_ZOBEL_PHP_10MHZ_W = $&php_10m
+quit
+.endc
+.end

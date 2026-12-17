@@ -1,0 +1,166 @@
+* B177_10: Passive Electrical Braess Voltage Drop & Exact Finite-Nudge Cohn-Tellegen Sensitivity / Green's Max Principle
+* FieldLean Module 177 (Theorems 177.60, 177.63, 177.64) — 100% PHYSICAL_COTS Passive Resistor/Source Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; pure physical V, I, R devices
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14 gmin=1e-18
+
+* ==============================================================================
+* SUBCIRCUIT A: PASSIVE ELECTRICAL BRAESS PARADOX (T177.63)
+*   Bridge 1 (Open cross-link, gm = 0):
+*     Vs = 10.0 V DC, R_topL = 1000 Ohm (a = 1 mS), R_botL = 250 Ohm (b = 4 mS),
+*                     R_topR = 250 Ohm  (c = 4 mS), R_botR = 1000 Ohm (d = 1 mS)
+*     Exact equilibrium: VA = 2.0000 V, VB = 8.0000 V, I_in = 16.0000 mA, P_load(R_botR) = 64.0000 mW!
+*   Bridge 2 (+ Rm = 200 Ohm passive cross-link, gm = 5 mS > 0):
+*     Exact equilibrium: VA = 4.0000 V, VB = 6.0000 V (-2.0000 V drop!), I_in = 22.0000 mA (+37.5% rise!), P_load = 36.00 mW!
+*   Bridge 3 (+ Rm = 80 Ohm passive cross-link, gm = 12.5 mS > 0):
+*     Exact equilibrium: VA = 4.5000 V, VB = 5.5000 V (-2.5000 V, -31.25% drop!), I_in = 23.5000 mA (+46.875% rise!), P_load = 30.25 mW!
+* ==============================================================================
+
+Vs_br1 nvs_br1 0 DC 10.0
+R_topL1 nvs_br1 na_br1 1000.0
+R_botL1 na_br1 0 250.0
+R_topR1 nvs_br1 nb_br1 250.0
+R_botR1 nb_br1 0 1000.0
+
+Vs_br2 nvs_br2 0 DC 10.0
+R_topL2 nvs_br2 na_br2 1000.0
+R_botL2 na_br2 0 250.0
+R_topR2 nvs_br2 nb_br2 250.0
+R_botR2 nb_br2 0 1000.0
+R_m200 na_br2 nb_br2 200.0
+
+Vs_br3 nvs_br3 0 DC 10.0
+R_topL3 nvs_br3 na_br3 1000.0
+R_botL3 na_br3 0 250.0
+R_topR3 nvs_br3 nb_br3 250.0
+R_botR3 nb_br3 0 1000.0
+R_m80 na_br3 nb_br3 80.0
+
+* ==============================================================================
+* SUBCIRCUIT B: EXACT FINITE-NUDGE COHN-TELLEGEN SENSITIVITY & GREEN'S RECIPROCITY / MAX PRINCIPLE (T177.60, T177.64)
+*   6-node, 10-edge non-series-parallel K4-extended Wheatstone mesh (nodes n0, n1, n2, n3, n4 + ground 0):
+*   Mesh M1 (Baseline conductances g1, port injection I_in = 10 mA at n0_m1):
+*     e0(0,1)=100, e1(0,2)=200, e2(0,3)=150, e3(1,2)=120, e4(1,4)=180,
+*     e5(2,3)=250, e6(2,4)=300, e7(3,4)=220, e8(1,0g)=100, e9(4,0g)=150 Ohm
+*   Mesh M2 (Finite large jumps on 3 internal resistors:
+*     e0 conductance +100% [R: 100 -> 50 Ohm],
+*     e3 conductance -40%  [R: 120 -> 200 Ohm],
+*     e6 conductance +100% [R: 300 -> 150 Ohm])
+*   Mesh M1_rec (Identical to M1, but 10 mA injected at node n3_mr instead of n0_mr -> verifies Green's reciprocity V(n3_m1) == V(n0_mr)!)
+* ==============================================================================
+
+Iin_m1 0 n0_m1 DC 0.010
+Re0_m1 n0_m1 n1_m1 100.0
+Re1_m1 n0_m1 n2_m1 200.0
+Re2_m1 n0_m1 n3_m1 150.0
+Re3_m1 n1_m1 n2_m1 120.0
+Re4_m1 n1_m1 n4_m1 180.0
+Re5_m1 n2_m1 n3_m1 250.0
+Re6_m1 n2_m1 n4_m1 300.0
+Re7_m1 n3_m1 n4_m1 220.0
+Re8_m1 n1_m1 0 100.0
+Re9_m1 n4_m1 0 150.0
+
+Iin_m2 0 n0_m2 DC 0.010
+Re0_m2 n0_m2 n1_m2 50.0
+Re1_m2 n0_m2 n2_m2 200.0
+Re2_m2 n0_m2 n3_m2 150.0
+Re3_m2 n1_m2 n2_m2 200.0
+Re4_m2 n1_m2 n4_m2 180.0
+Re5_m2 n2_m2 n3_m2 250.0
+Re6_m2 n2_m2 n4_m2 150.0
+Re7_m2 n3_m2 n4_m2 220.0
+Re8_m2 n1_m2 0 100.0
+Re9_m2 n4_m2 0 150.0
+
+Iin_mr 0 n3_mr DC 0.010
+Re0_mr n0_mr n1_mr 100.0
+Re1_mr n0_mr n2_mr 200.0
+Re2_mr n0_mr n3_mr 150.0
+Re3_mr n1_mr n2_mr 120.0
+Re4_mr n1_mr n4_mr 180.0
+Re5_mr n2_mr n3_mr 250.0
+Re6_mr n2_mr n4_mr 300.0
+Re7_mr n3_mr n4_mr 220.0
+Re8_mr n1_mr 0 100.0
+Re9_mr n4_mr 0 150.0
+
+.control
+op
+
+* --- Subcircuit A: Passive Braess Paradox ---
+let iin_open_ma = -1000.0 * i(Vs_br1)
+let vb_open = v(nb_br1)
+let pb_open_mw = 1000.0 * (vb_open * vb_open) / 1000.0
+
+let iin_rm200_ma = -1000.0 * i(Vs_br2)
+let vb_rm200 = v(nb_br2)
+let pb_rm200_mw = 1000.0 * (vb_rm200 * vb_rm200) / 1000.0
+let drop_rm200_v = vb_rm200 - vb_open
+let formula_rm200_err = abs(drop_rm200_v - (-2.0))
+
+let iin_rm80_ma = -1000.0 * i(Vs_br3)
+let vb_rm80 = v(nb_br3)
+let pb_rm80_mw = 1000.0 * (vb_rm80 * vb_rm80) / 1000.0
+let drop_rm80_v = vb_rm80 - vb_open
+let formula_rm80_err = abs(drop_rm80_v - (-2.5))
+
+echo RESULT_B177_10_BRAESS_IIN_OPEN_MA = $&iin_open_ma
+echo RESULT_B177_10_BRAESS_VB_OPEN_V = $&vb_open
+echo RESULT_B177_10_BRAESS_PLOAD_OPEN_MW = $&pb_open_mw
+echo RESULT_B177_10_BRAESS_IIN_RM200_MA = $&iin_rm200_ma
+echo RESULT_B177_10_BRAESS_VB_RM200_V = $&vb_rm200
+echo RESULT_B177_10_BRAESS_PLOAD_RM200_MW = $&pb_rm200_mw
+echo RESULT_B177_10_BRAESS_FORMULA_RM200_ERR_V = $&formula_rm200_err
+echo RESULT_B177_10_BRAESS_IIN_RM80_MA = $&iin_rm80_ma
+echo RESULT_B177_10_BRAESS_VB_RM80_V = $&vb_rm80
+echo RESULT_B177_10_BRAESS_PLOAD_RM80_MW = $&pb_rm80_mw
+echo RESULT_B177_10_BRAESS_FORMULA_RM80_ERR_V = $&formula_rm80_err
+
+* --- Subcircuit B: Exact Finite-Nudge Cohn-Tellegen Identity ---
+* Jump edges:
+*   e0: g1 = 1/100, g2 = 1/50  => dg0 = +1/100 S, R1 - R2 = +50 Ohm
+*   e3: g1 = 1/120, g2 = 1/200 => dg3 = -1/300 S, R1 - R2 = -80 Ohm
+*   e6: g1 = 1/300, g2 = 1/150 => dg6 = +1/300 S, R1 - R2 = +150 Ohm
+let i_in_port = 0.010
+let reff_1 = v(n0_m1) / i_in_port
+let reff_2 = v(n0_m2) / i_in_port
+let lhs_dreff = reff_1 - reff_2
+
+let dv0_1 = v(n0_m1) - v(n1_m1)
+let dv0_2 = v(n0_m2) - v(n1_m2)
+let dv3_1 = v(n1_m1) - v(n2_m1)
+let dv3_2 = v(n1_m2) - v(n2_m2)
+let dv6_1 = v(n2_m1) - v(n4_m1)
+let dv6_2 = v(n2_m2) - v(n4_m2)
+
+* Edge currents i1_e = g1_e * dv1_e and i2_e = g2_e * dv2_e; note (R1_e - R2_e) * i1_e * i2_e == (g2_e - g1_e) * dv1_e * dv2_e!
+let term0 = (0.02 - 0.01) * dv0_1 * dv0_2
+let term3 = (0.005 - (1.0 / 120.0)) * dv3_1 * dv3_2
+let term6 = ((1.0 / 150.0) - (1.0 / 300.0)) * dv6_1 * dv6_2
+let rhs_cohn_dreff = (term0 + term3 + term6) / (i_in_port * i_in_port)
+let cohn_rel_err = abs(lhs_dreff - rhs_cohn_dreff) / abs(lhs_dreff)
+
+* Green's Reciprocity: V_3(I_0 = 10 mA) vs V_0(I_3 = 10 mA)
+let green_rec_err_v = abs(v(n3_m1) - v(n0_mr))
+
+* Discrete Harmonic Interior Maximum/Minimum Principle: all 4 interior nodes n1..n4 strictly inside (0, V(n0_m1))
+let v_drive = v(n0_m1)
+let v_int_min = min(min(v(n1_m1), v(n2_m1)), min(v(n3_m1), v(n4_m1)))
+let v_int_max = max(max(v(n1_m1), v(n2_m1)), max(v(n3_m1), v(n4_m1)))
+let margin_low_v = v_int_min
+let margin_high_v = v_drive - v_int_max
+
+echo RESULT_B177_10_COHN_REFF1_OHM = $&reff_1
+echo RESULT_B177_10_COHN_REFF2_OHM = $&reff_2
+echo RESULT_B177_10_COHN_DREFF_OHM = $&lhs_dreff
+echo RESULT_B177_10_COHN_REL_ERR = $&cohn_rel_err
+echo RESULT_B177_10_GREEN_RECIP_ERR_V = $&green_rec_err_v
+echo RESULT_B177_10_MAXPRINC_VDRIVE_V = $&v_drive
+echo RESULT_B177_10_MAXPRINC_VINT_MIN_V = $&v_int_min
+echo RESULT_B177_10_MAXPRINC_VINT_MAX_V = $&v_int_max
+echo RESULT_B177_10_MAXPRINC_MARGIN_LOW_V = $&margin_low_v
+echo RESULT_B177_10_MAXPRINC_MARGIN_HIGH_V = $&margin_high_v
+quit
+.endc
+.end

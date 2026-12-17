@@ -42,7 +42,7 @@ for arg in "$@"; do
     --m177)
       TARGET_FILE="${M177_MONOGRAPH}"
       LAKE_TARGET="M177Monograph"
-      MIN_AUDITS=13
+      MIN_AUDITS=85
       ;;
     --m178)
       TARGET_FILE="${M178_MONOGRAPH}"
@@ -85,7 +85,7 @@ for arg in "$@"; do
         m176_non_ordered_field_self_sustaining_generation_monograph.lean)
           LAKE_TARGET="M176Monograph"; MIN_AUDITS=308 ;;
         m177_zero_axiom_categorical_root_foundation_monograph.lean)
-          LAKE_TARGET="M177Monograph"; MIN_AUDITS=13 ;;
+          LAKE_TARGET="M177Monograph"; MIN_AUDITS=85 ;;
         m178_sbcg_cdi_water_filter_monograph.lean)
           LAKE_TARGET="M178Monograph"; MIN_AUDITS=16 ;;
         m179_out_of_the_blue_gf5_vortex_water_filter.lean)

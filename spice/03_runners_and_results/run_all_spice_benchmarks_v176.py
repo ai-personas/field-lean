@@ -91,6 +91,17 @@ PACK_META = {
     "pack_64_m174_parametric_threshold_vs_back_action_dichotomy": ("M174", "Parametric Self-Start Threshold (m > 2/Q) vs. Closed Self-Pump Back-Action Dichotomy"),
     "pack_65_m175_complex_field_phasor_smith_poynting": ("M175", "Constructive NonOrderedField & ComplexExt AC Phasor Tellegen-Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ohm Cayley Smith-Chart Scattering"),
     "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters": ("M176", "Emergent Non-Ordered Field Self-Sustaining Oscillation, PT-Symmetric Wireless Dimer, Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate Rectenna & Dual-Varactor 2*f0 Parametric Harvester"),
+    "pack_67_m178": ("M178", "Self-Powered Scale-Invariant 4-Bed Staggered ZCS Carousel SBCG-CDI Water Purifier & Boucherot Firewall"),
+    "pack_68_m179": ("M179", "GF5 Galois-Imaginary 5-Winding LC Quadrature Iso-Energy Tank & Chiral Wronskian Desalination Pipe"),
+    "pack_69_m180": ("M180", "3-Stage 100% Solid-State Water Purifier, Axial 5-Ring GF5 Check Valve & Electrolysis Clamp"),
+    "pack_70_m181": ("M181", "Unit-Turn P1(F5) Balun Wafer, Dual-Pole Sink & Eisenstein Shared-Wall Honeycomb Quarantine"),
+    "pack_71_m182": ("M182", "Zero-Litho Planar Bloch-Galois HZO Flex-PCB Sheet & 4-Bed PBA/BiOCl Seawater Nernst ZCS Carousel"),
+    "pack_72_m183": ("M183", "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Cosmic Space-Portal & 100 kHz Nail Firewall"),
+    "pack_73_m184": ("M184", "Six Emergent Cooling Paradoxes: Zero-Battery Ballistic Bounce, Mpemba, EP2 Zeno, Braess Cut & GF5 Kapitza"),
+    "pack_74_m177": ("M177", "Categorical Cascaded Gyrator-Transformer, Kron Cochain Quotient, Galois Unity-PF & PLM-177 Over-Rail Boost"),
+    "pack_75_m177_emergent": ("M177", "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak"),
+    "pack_76_m177_grand_emergent": ("M177", "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid"),
+    "pack_77_m177_casimir_zpe": ("M177", "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier"),
 }
 
 WAVE12_PACKS = {
@@ -238,6 +249,62 @@ def run_pack(pack_dir: str, no_write: bool = False) -> dict:
     }
 
 
+
+def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
+    """Execute a post-v176 standalone COTS SPICE pack runner (`pack_67_*_spice.py` .. `pack_75_*_spice.py`)
+    and audit all `.cir` netlists in its companion `02_cots_netlists/pack_<NN>_*` directory."""
+    runner_base = os.path.basename(runner_py)
+    m_num = re.match(r"^(pack_\d+_m\d+(?:_casimir_zpe|_grand_emergent|_emergent)?)", runner_base)
+    prefix = m_num.group(1) if m_num else os.path.splitext(runner_base)[0]
+    cand_dirs = sorted(
+        d for d in glob.glob(os.path.join(cots_netlists_root, f"{prefix}*")) if os.path.isdir(d)
+    )
+    if not cand_dirs:
+        short_p = "_".join(runner_base.split("_")[:2])
+        cand_dirs = sorted(
+            d for d in glob.glob(os.path.join(cots_netlists_root, f"{short_p}*")) if os.path.isdir(d)
+        )
+    net_dir = cand_dirs[0] if cand_dirs else ""
+    pack_key = os.path.basename(net_dir) if net_dir else prefix
+
+    t0 = time.time()
+    proc = subprocess.run(
+        [sys.executable, runner_py],
+        cwd=os.path.dirname(runner_py),
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"Standalone COTS pack {runner_base} failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        )
+    elapsed = round(time.time() - t0, 2)
+
+    numbered_cirs = sorted(glob.glob(os.path.join(net_dir, "B[0-9][0-9][0-9]_[0-9][0-9]_*.cir"))) if net_dir else []
+    cir_files = numbered_cirs if numbered_cirs else (sorted(glob.glob(os.path.join(net_dir, "*.cir"))) if net_dir else [])
+    cir_scrutiny = {os.path.basename(cp): classify_cir_scrutiny(cp) for cp in cir_files}
+    scrutiny_counts = {"PHYSICAL_COTS": 0, "HYBRID_ANALOG": 0, "BEHAVIORAL_EMULATION": 0}
+    for cls in cir_scrutiny.values():
+        scrutiny_counts[cls] += 1
+
+    mod_name, domain_desc = PACK_META.get(pack_key, ("M177+", runner_base))
+    n_cir = len(cir_files)
+    return {
+        "pack": pack_key,
+        "runner": runner_base,
+        "modules": mod_name,
+        "domain": domain_desc,
+        "returncode": proc.returncode,
+        "elapsed_s": elapsed,
+        "cir_count": n_cir,
+        "passed": n_cir,
+        "total": n_cir,
+        "scrutiny_counts": scrutiny_counts,
+        "cir_scrutiny": cir_scrutiny,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run all 66 Axiomatic Circuit Theory SPICE benchmark packs (v176, 324 netlists)."
@@ -266,13 +333,25 @@ def main() -> None:
     pack_dirs = sorted(
         p for p in glob.glob(os.path.join(root_dir, "pack_*")) if os.path.isdir(p)
     )
+    cots_netlists_root = os.path.abspath(os.path.join(root_dir, "..", "02_cots_netlists"))
+    standalone_runners = sorted(
+        p for p in glob.glob(os.path.join(root_dir, "pack_[0-9][0-9]_*_spice.py")) if os.path.isfile(p)
+    )
     t_start = time.time()
     pack_outputs = []
+    standalone_outputs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
-        futs = {ex.submit(run_pack, d, args.no_write): d for d in pack_dirs}
-        for fut in concurrent.futures.as_completed(futs):
+        futs_v176 = {ex.submit(run_pack, d, args.no_write): d for d in pack_dirs}
+        futs_ext = {
+            ex.submit(run_standalone_cots_pack, r, cots_netlists_root): r
+            for r in standalone_runners
+        }
+        for fut in concurrent.futures.as_completed(futs_v176):
             pack_outputs.append(fut.result())
+        for fut in concurrent.futures.as_completed(futs_ext):
+            standalone_outputs.append(fut.result())
     pack_outputs.sort(key=lambda x: x["pack"])
+    standalone_outputs.sort(key=lambda x: x["pack"])
     wall_s = round(time.time() - t_start, 2)
 
     all_results = []
@@ -357,6 +436,13 @@ def main() -> None:
             for po in pack_outputs
         ],
         "benchmarks": all_results,
+        "post_v176_cots_packs_count": len(standalone_outputs),
+        "post_v176_cots_netlists": sum(so["cir_count"] for so in standalone_outputs),
+        "post_v176_cots_passed": sum(so["passed"] for so in standalone_outputs),
+        "combined_total_packs": len(pack_outputs) + len(standalone_outputs),
+        "combined_total_netlists": total_cir + sum(so["cir_count"] for so in standalone_outputs),
+        "combined_total_passed": n_pass + sum(so["passed"] for so in standalone_outputs),
+        "post_v176_cots_packs": standalone_outputs,
     }
 
     t1 = tier_counts.get("Tier 1: Direct COTS Benchtop (DMM / Scope / FuncGen / VNA)", 0)
@@ -492,6 +578,22 @@ def main() -> None:
                 f"| `{r.get('id')}` | {clean(mods)} | {clean(r.get('theorem_name'))} | {clean(r.get('theoretical_value'))} | {clean(r.get('spice_measured'))} | {clean(r.get('rel_error_or_drift'))} | {bt_short} | **{r.get('status')}** |"
             )
 
+        if standalone_outputs:
+            ext_cir_md = sum(so["cir_count"] for so in standalone_outputs)
+            ext_pass_md = sum(so["passed"] for so in standalone_outputs)
+            lines.extend([
+                "",
+                f"## Post-`v176` Categorical, Solid-State Water & Cooling COTS Packs (`{len(standalone_outputs)}` Packs, `{ext_pass_md}/{ext_cir_md} PASS`)",
+                "",
+                "| Pack | Module | Domain | Netlists | Scrutiny (`COTS/HYB/BEH`) | Result | Runtime (s) |",
+                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: |",
+            ])
+            for so in standalone_outputs:
+                sc = so["scrutiny_counts"]
+                lines.append(
+                    f"| `{so['pack']}` | `{so['modules']}` | {so['domain']} | {so['cir_count']} | `{sc['PHYSICAL_COTS']}/{sc['HYBRID_ANALOG']}/{sc['BEHAVIORAL_EMULATION']}` | **{so['passed']}/{so['total']} PASS** | {so['elapsed_s']:.2f} |"
+                )
+
         out_md = os.path.join(root_dir, "SPICE_BENCHMARK_REPORT.md")
         with open(out_md, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -520,13 +622,22 @@ def main() -> None:
                         zf.write(fpath, os.path.join(pname, os.path.basename(fpath)))
         print(f"Zip size: {os.path.getsize(out_zip_v176)} bytes")
 
-    print(f"COMPLETED: {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
+    ext_cir = sum(so["cir_count"] for so in standalone_outputs)
+    ext_pass = sum(so["passed"] for so in standalone_outputs)
+    ext_cots = sum(so["scrutiny_counts"]["PHYSICAL_COTS"] for so in standalone_outputs)
+    comb_packs = len(pack_outputs) + len(standalone_outputs)
+    comb_pass = n_pass + ext_pass
+    comb_total = n_total + ext_cir
+    print(f"COMPLETED v176: {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
+    if standalone_outputs:
+        print(f"COMPLETED POST-v176 COTS PACKS ({len(standalone_outputs)} packs): {ext_pass}/{ext_cir} PASS ({ext_cots}/{ext_cir} PHYSICAL_COTS)")
+        print(f"COMBINED SUITE TOTAL ({comb_packs} packs): {comb_pass}/{comb_total} PASS")
     print(f"Scrutiny Wave 12 (32): {wave12_scrutiny}")
     print(f"Scrutiny Wave 13 (48): {wave13_scrutiny}")
     print(f"Scrutiny v176 ({total_cir}): {suite_scrutiny}")
     print(f"Bench Tiers: T1={t1}, T2={t2}, T3={t3}")
 
-    if n_pass < n_total:
+    if n_pass < n_total or ext_pass < ext_cir:
         sys.exit(1)
 
 

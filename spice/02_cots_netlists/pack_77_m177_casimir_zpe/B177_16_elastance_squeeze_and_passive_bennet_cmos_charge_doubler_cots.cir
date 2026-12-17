@@ -1,0 +1,169 @@
+* B177_16: Elastance Squeeze & 6-Cycle Synchronous Passive Bennet 2N7002/BSS84 CMOS Electrostatic Multiplier
+* FieldLean Module 177 (Theorem 177.79) — 100% PHYSICAL_COTS V + R + C + D + MOSFET Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or ideal switch cards; pure physical V, R, C, D, M devices!
+
+.options method=gear reltol=1e-6 abstol=1e-12 vntol=1e-9
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+.model M2N7002 NMOS(LEVEL=1 VTO=1.6 KP=0.35 GAMMA=0.15 PHI=0.6 LAMBDA=0.01 CBD=5p CBS=5p CGSO=2n CGDO=2n)
+.model MBSS84  PMOS(LEVEL=1 VTO=-1.6 KP=0.25 GAMMA=0.15 PHI=0.6 LAMBDA=0.01 CBD=5p CBS=5p CGSO=2n CGDO=2n)
+
+* Isolated substrate rails (-6 V NMOS body, +10 V PMOS body) — zero DC current path to C_store!
+Vsub_n nvss 0 DC -6.0
+Vsub_p nvdd 0 DC 10.0
+
+* ==============================================================================
+* BRANCH A: 6-CYCLE PASSIVE BENNET ELASTANCE MULTIPLIER (kappa = 3, gain = 2*3/(3+1) = 1.500x/cycle)
+*   Starts from tiny 0.300 V initial seed on C_store = 10.0 uF (E_0 = 0.450 uJ, zero DC battery rail!).
+*   In each cycle k = 1..6, variable capacitor C_var,k = C0 / kappa = 3.333333333333 uF squeezed at open circuit
+*   to V_sq,k = kappa * V_{k-1} shares charge into C_store via a real 2N7002/BSS84 CMOS transmission gate,
+*   bootstrapping V(C_store) along (0.30 V) * (3/2)^k -> 3.4171875 V (11.3906x voltage, 129.746x energy = 58.386 uJ)!
+* BRANCH B: ZERO-WORK CONTROL (kappa = 1, unsqueezed C_ctrl,k = 10.0 uF at 1.0 * V_seed = 0.300 V)
+*   Identical 6-cycle 2N7002/BSS84 CMOS clocking without mechanical elastance squeeze -> V_final = 0.3000 V (1.000x)!
+* ==============================================================================
+
+Cstore nstore 0 10.0u IC=0.30
+Cstore_ctrl nstore_c 0 10.0u IC=0.30
+
+Vclk1_n nvclk1_n 0 PWL(0 -6 95u -6 100u 10 900u 10 905u -6 7000u -6)
+Rg1_n nvclk1_n nclk1_n 100.0
+Vclk1_p nvclk1_p 0 PWL(0 10 95u 10 100u -6 900u -6 905u 10 7000u 10)
+Rg1_p nvclk1_p nclk1_p 100.0
+Cvar1 nvar1 0 3.333333333333u IC=0.9000000000
+Rsw1 nvar1 nmid1 5.0
+Mn1 nmid1 nclk1_n nstore nvss M2N7002 W=1000u L=1u
+Mp1 nmid1 nclk1_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl1 nctrl1 0 10.0u IC=0.30
+Rswc1 nctrl1 nmidc1 5.0
+Mnc1 nmidc1 nclk1_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc1 nmidc1 nclk1_p nstore_c nvdd MBSS84  W=1000u L=1u
+Vclk2_n nvclk2_n 0 PWL(0 -6 1095u -6 1100u 10 1900u 10 1905u -6 7000u -6)
+Rg2_n nvclk2_n nclk2_n 100.0
+Vclk2_p nvclk2_p 0 PWL(0 10 1095u 10 1100u -6 1900u -6 1905u 10 7000u 10)
+Rg2_p nvclk2_p nclk2_p 100.0
+Cvar2 nvar2 0 3.333333333333u IC=1.3500000000
+Rsw2 nvar2 nmid2 5.0
+Mn2 nmid2 nclk2_n nstore nvss M2N7002 W=1000u L=1u
+Mp2 nmid2 nclk2_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl2 nctrl2 0 10.0u IC=0.30
+Rswc2 nctrl2 nmidc2 5.0
+Mnc2 nmidc2 nclk2_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc2 nmidc2 nclk2_p nstore_c nvdd MBSS84  W=1000u L=1u
+Vclk3_n nvclk3_n 0 PWL(0 -6 2095u -6 2100u 10 2900u 10 2905u -6 7000u -6)
+Rg3_n nvclk3_n nclk3_n 100.0
+Vclk3_p nvclk3_p 0 PWL(0 10 2095u 10 2100u -6 2900u -6 2905u 10 7000u 10)
+Rg3_p nvclk3_p nclk3_p 100.0
+Cvar3 nvar3 0 3.333333333333u IC=2.0250000000
+Rsw3 nvar3 nmid3 5.0
+Mn3 nmid3 nclk3_n nstore nvss M2N7002 W=1000u L=1u
+Mp3 nmid3 nclk3_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl3 nctrl3 0 10.0u IC=0.30
+Rswc3 nctrl3 nmidc3 5.0
+Mnc3 nmidc3 nclk3_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc3 nmidc3 nclk3_p nstore_c nvdd MBSS84  W=1000u L=1u
+Vclk4_n nvclk4_n 0 PWL(0 -6 3095u -6 3100u 10 3900u 10 3905u -6 7000u -6)
+Rg4_n nvclk4_n nclk4_n 100.0
+Vclk4_p nvclk4_p 0 PWL(0 10 3095u 10 3100u -6 3900u -6 3905u 10 7000u 10)
+Rg4_p nvclk4_p nclk4_p 100.0
+Cvar4 nvar4 0 3.333333333333u IC=3.0375000000
+Rsw4 nvar4 nmid4 5.0
+Mn4 nmid4 nclk4_n nstore nvss M2N7002 W=1000u L=1u
+Mp4 nmid4 nclk4_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl4 nctrl4 0 10.0u IC=0.30
+Rswc4 nctrl4 nmidc4 5.0
+Mnc4 nmidc4 nclk4_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc4 nmidc4 nclk4_p nstore_c nvdd MBSS84  W=1000u L=1u
+Vclk5_n nvclk5_n 0 PWL(0 -6 4095u -6 4100u 10 4900u 10 4905u -6 7000u -6)
+Rg5_n nvclk5_n nclk5_n 100.0
+Vclk5_p nvclk5_p 0 PWL(0 10 4095u 10 4100u -6 4900u -6 4905u 10 7000u 10)
+Rg5_p nvclk5_p nclk5_p 100.0
+Cvar5 nvar5 0 3.333333333333u IC=4.5562500000
+Rsw5 nvar5 nmid5 5.0
+Mn5 nmid5 nclk5_n nstore nvss M2N7002 W=1000u L=1u
+Mp5 nmid5 nclk5_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl5 nctrl5 0 10.0u IC=0.30
+Rswc5 nctrl5 nmidc5 5.0
+Mnc5 nmidc5 nclk5_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc5 nmidc5 nclk5_p nstore_c nvdd MBSS84  W=1000u L=1u
+Vclk6_n nvclk6_n 0 PWL(0 -6 5095u -6 5100u 10 5900u 10 5905u -6 7000u -6)
+Rg6_n nvclk6_n nclk6_n 100.0
+Vclk6_p nvclk6_p 0 PWL(0 10 5095u 10 5100u -6 5900u -6 5905u 10 7000u 10)
+Rg6_p nvclk6_p nclk6_p 100.0
+Cvar6 nvar6 0 3.333333333333u IC=6.8343750000
+Rsw6 nvar6 nmid6 5.0
+Mn6 nmid6 nclk6_n nstore nvss M2N7002 W=1000u L=1u
+Mp6 nmid6 nclk6_p nstore nvdd MBSS84  W=1000u L=1u
+Cctrl6 nctrl6 0 10.0u IC=0.30
+Rswc6 nctrl6 nmidc6 5.0
+Mnc6 nmidc6 nclk6_n nstore_c nvss M2N7002 W=1000u L=1u
+Mpc6 nmidc6 nclk6_p nstore_c nvdd MBSS84  W=1000u L=1u
+
+* ==============================================================================
+* BRANCH C: POST-BOOTSTRAP 1N4148 DIODE HARVEST READOUT VS RAW 0.30 V SEED DIODE BLOCK
+*   At t = 6.2 ms (after Cycle-6 measurement at t = 6.1 ms), Cycle-7 readout gate connects C_store
+*   (and raw 0.30 V Cseed_raw) through real 1N4148 diodes into 0.10 uF harvest buffers:
+*   - Bootstrapped 3.417 V easily surmounts the 1N4148 forward barrier -> > 3.0 V harvested output!
+*   - Unbootstrapped 0.30 V seed is blocked by the 1N4148 forward drop -> < 0.02 V (< 20 mV)!
+* ==============================================================================
+
+Vclk7_n nvclk7_n 0 PWL(0 -6 6195u -6 6200u 10 6900u 10 6905u -6 7000u -6)
+Rg7_n nvclk7_n nclk7_n 100.0
+Vclk7_p nvclk7_p 0 PWL(0 10 6195u 10 6200u -6 6900u -6 6905u 10 7000u 10)
+Rg7_p nvclk7_p nclk7_p 100.0
+
+Mn7 nstore nclk7_n nharv_in nvss M2N7002 W=1000u L=1u
+Mp7 nstore nclk7_p nharv_in nvdd MBSS84  W=1000u L=1u
+D_harv nharv_in nout_harv D1N4148
+Cout_harv nout_harv 0 0.10u IC=0.0
+Rbleed_harv nout_harv 0 10.0Meg
+
+Cseed_raw nraw 0 10.0u IC=0.30
+Mn7c nraw nclk7_n nraw_in nvss M2N7002 W=1000u L=1u
+Mp7c nraw nclk7_p nraw_in nvdd MBSS84  W=1000u L=1u
+D_raw nraw_in nout_raw D1N4148
+Cout_raw nout_raw 0 0.10u IC=0.0
+Rbleed_raw nout_raw 0 10.0Meg
+
+.control
+tran 1.0u 6.9m 0 1.0u uic
+
+meas tran v_c0 FIND v(nstore) AT=50u
+meas tran v_c1 FIND v(nstore) AT=980u
+meas tran v_c2 FIND v(nstore) AT=1980u
+meas tran v_c3 FIND v(nstore) AT=2980u
+meas tran v_c4 FIND v(nstore) AT=3980u
+meas tran v_c5 FIND v(nstore) AT=4980u
+meas tran v_c6 FIND v(nstore) AT=6100u
+meas tran v_ctrl_fin FIND v(nstore_c) AT=6100u
+meas tran v_harv_diode FIND v(nout_harv) AT=6850u
+meas tran v_raw_diode FIND v(nout_raw) AT=6850u
+
+let v_theory6    = 0.30 * (1.5^6)
+let v_err6_pct   = 100.0 * abs(v_c6 - v_theory6) / v_theory6
+let v_gain_x     = v_c6 / 0.30
+let e_seed_uj    = 0.5 * 10.0 * (0.30^2)
+let e_final_uj   = 0.5 * 10.0 * (v_c6^2)
+let e_gain_x     = e_final_uj / e_seed_uj
+let ctrl_gain_x  = v_ctrl_fin / 0.30
+let ctrl_err_pct = 100.0 * abs(v_ctrl_fin - 0.30) / 0.30
+
+echo RESULT_B177_16_V_SEED_V = $&v_c0
+echo RESULT_B177_16_V_CYCLE1_V = $&v_c1
+echo RESULT_B177_16_V_CYCLE2_V = $&v_c2
+echo RESULT_B177_16_V_CYCLE3_V = $&v_c3
+echo RESULT_B177_16_V_CYCLE4_V = $&v_c4
+echo RESULT_B177_16_V_CYCLE5_V = $&v_c5
+echo RESULT_B177_16_V_CYCLE6_V = $&v_c6
+echo RESULT_B177_16_V_THEORY6_V = $&v_theory6
+echo RESULT_B177_16_V_CYCLE6_ERR_PCT = $&v_err6_pct
+echo RESULT_B177_16_VOLT_GAIN_X = $&v_gain_x
+echo RESULT_B177_16_E_SEED_UJ = $&e_seed_uj
+echo RESULT_B177_16_E_FINAL_UJ = $&e_final_uj
+echo RESULT_B177_16_ENERGY_GAIN_X = $&e_gain_x
+echo RESULT_B177_16_CTRL_VFIN_V = $&v_ctrl_fin
+echo RESULT_B177_16_CTRL_GAIN_X = $&ctrl_gain_x
+echo RESULT_B177_16_CTRL_ERR_PCT = $&ctrl_err_pct
+echo RESULT_B177_16_DIODE_HARV_BOOTSTRAPPED_V = $&v_harv_diode
+echo RESULT_B177_16_DIODE_HARV_RAW_SEED_V = $&v_raw_diode
+quit
+.endc
+.end

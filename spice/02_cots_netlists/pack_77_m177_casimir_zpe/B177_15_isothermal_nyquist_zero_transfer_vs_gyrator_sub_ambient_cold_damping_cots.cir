@@ -1,0 +1,95 @@
+* B177_15: Isothermal Johnson-Nyquist Equipartition vs Lossless COTS T-Gyrator Sub-Ambient Cold Damping
+* FieldLean Module 177 (Theorems 177.75, 177.78) — 100% PHYSICAL_COTS Passive RLC Thermal .noise Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; native ngspice physical resistor thermal noise!
+* Note: In ngspice-39 resistor cards, thermal noise temperature is T_kelvin = TEMP + dtemp + 273.15
+*       (TEMP = 27.0 C -> 300.15 K ambient when temp=27 / dtemp=0; dtemp=-296 -> 4.15 K cold-sky load!)
+
+.options sqrnoise reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+* ==============================================================================
+* ARM 1: UNDAMPED 300.15 K HIGH-Q LC SENSOR TANK (f0 = 159.154943 kHz)
+*   L = 100.0 uH (Rdcr = 2 mOhm at temp=27), C = 10.0 nF, intrinsic parallel tank loss R_loss = 50.0 kOhm at temp=27
+*   Equipartition theoretical total RMS voltage: sqrt(k_B * 300.15 / 10 nF) = 643.65 nV_rms!
+* ==============================================================================
+
+Iref1 0 nt1 DC 0 AC 1.0
+L1 nt1 nl1 100.0u
+Rd1 nl1 0 0.002 temp=27
+C1 nt1 0 10.0n
+Rloss1 nt1 0 50000.0 temp=27
+
+* ==============================================================================
+* ARM 2: ISOTHERMAL 300.15 K LOCALLY DAMPED SENSOR TANK (T177.75)
+*   Adds 10x local damping resistor R_damp = 5.0 kOhm ALSO at ambient 300.15 K (temp=27):
+*   Lowers tank Q by 11x, yet integrated RMS thermal voltage stays pinned at ~643 nV_rms (0% cooling)!
+* ==============================================================================
+
+Iref2 0 nt2 DC 0 AC 1.0
+L2 nt2 nl2 100.0u
+Rd2 nl2 0 0.002 temp=27
+C2 nt2 0 10.0n
+Rloss2 nt2 0 50000.0 temp=27
+Rdamp2 nt2 0 5000.0 temp=27
+
+* ==============================================================================
+* ARM 3: LOSSLESS COTS T-GYRATOR SUB-AMBIENT COLD DAMPING (T177.78)
+*   Identical 300.15 K sensor tank (R_loss = 50.0 kOhm at temp=27) coupled via a lossless COTS reactive
+*   T-gyrator (C_gyr1 = 1.0 nF, L_gyr = 1.0 mH [Rdcr = 5 mOhm temp=27], C_gyr2 = 1.0 nF; X = 1000.0 Ohm at f0)
+*   to a remote 4.15 K cold-sky radiative termination R_cold = 200.0 Ohm (dtemp=-296 -> T_cold = 4.15 K),
+*   synthesizing R_syn = X^2 / R_cold = 5.0 kOhm of sub-ambient cold damping directly across the 300.15 K tank!
+*   Theoretical effective tank temperature: T_eff = (1*300.15 + 10*4.15) / 11 = 31.06 K (< 38 K, > 3.2x voltage cooling, > 10x power cooling)!
+* ==============================================================================
+
+Iref3 0 nt3 DC 0 AC 1.0
+L3 nt3 nl3 100.0u
+Rd3 nl3 0 0.002 temp=27
+C3 nt3 0 10.0n
+Rloss3 nt3 0 50000.0 temp=27
+Cgyr1 nt3 nmid3 1.0n
+Lgyr nmid3 nlgyr 1.0m
+Rdgyr nlgyr 0 0.005 temp=27
+Cgyr2 nmid3 ncold3 1.0n
+Rcold ncold3 0 200.0 dtemp=-296
+
+.control
+* Wideband equipartition integration (1 kHz .. 2 MHz) comparing Arm 1 (undamped 300.15 K) vs Arm 2 (10x locally damped 300.15 K)
+noise v(nt1) Iref1 lin 10001 1k 2Meg
+noise v(nt2) Iref2 lin 10001 1k 2Meg
+
+* Tankband integration around f0 = 159.155 kHz (130 kHz .. 190 kHz) comparing Arm 1, Arm 2, and Arm 3 (T-gyrator cold-damped)
+noise v(nt1) Iref1 lin 6001 130k 190k
+noise v(nt2) Iref2 lin 6001 130k 190k
+noise v(nt3) Iref3 lin 6001 130k 190k
+
+let nw = length(noise1.onoise_spectrum) - 1
+let df_w = (noise1.frequency[nw] - noise1.frequency[0]) / nw
+let vrms_wide_arm1_nv = 1.0e9 * sqrt(df_w * (mean(noise1.onoise_spectrum)*(nw+1) - 0.5*(noise1.onoise_spectrum[0] + noise1.onoise_spectrum[nw])))
+let vrms_wide_arm2_nv = 1.0e9 * sqrt(df_w * (mean(noise3.onoise_spectrum)*(nw+1) - 0.5*(noise3.onoise_spectrum[0] + noise3.onoise_spectrum[nw])))
+let iso_wide_diff_pct = 100.0 * abs(vrms_wide_arm2_nv - vrms_wide_arm1_nv) / vrms_wide_arm1_nv
+
+let nb = length(noise5.onoise_spectrum) - 1
+let df_b = (noise5.frequency[nb] - noise5.frequency[0]) / nb
+let vrms_band_arm1_nv = 1.0e9 * sqrt(df_b * (mean(noise5.onoise_spectrum)*(nb+1) - 0.5*(noise5.onoise_spectrum[0] + noise5.onoise_spectrum[nb])))
+let vrms_band_arm2_nv = 1.0e9 * sqrt(df_b * (mean(noise7.onoise_spectrum)*(nb+1) - 0.5*(noise7.onoise_spectrum[0] + noise7.onoise_spectrum[nb])))
+let vrms_band_arm3_nv = 1.0e9 * sqrt(df_b * (mean(noise9.onoise_spectrum)*(nb+1) - 0.5*(noise9.onoise_spectrum[0] + noise9.onoise_spectrum[nb])))
+
+let cool_volt_ratio_vs_arm1 = vrms_band_arm1_nv / vrms_band_arm3_nv
+let cool_volt_ratio_vs_arm2 = vrms_band_arm2_nv / vrms_band_arm3_nv
+let cool_pwr_ratio_vs_arm1  = (vrms_band_arm1_nv / vrms_band_arm3_nv)^2
+let cool_pwr_ratio_vs_arm2  = (vrms_band_arm2_nv / vrms_band_arm3_nv)^2
+let teff_vs_arm2_k          = 300.15 * ((vrms_band_arm3_nv / vrms_band_arm2_nv)^2)
+
+echo RESULT_B177_15_WIDE_ARM1_UNDAMPED_NV = $&vrms_wide_arm1_nv
+echo RESULT_B177_15_WIDE_ARM2_ISODAMPED_NV = $&vrms_wide_arm2_nv
+echo RESULT_B177_15_ISO_WIDE_DIFF_PCT = $&iso_wide_diff_pct
+echo RESULT_B177_15_BAND_ARM1_UNDAMPED_NV = $&vrms_band_arm1_nv
+echo RESULT_B177_15_BAND_ARM2_ISODAMPED_NV = $&vrms_band_arm2_nv
+echo RESULT_B177_15_BAND_ARM3_COLDDAMPED_NV = $&vrms_band_arm3_nv
+echo RESULT_B177_15_COOL_VOLT_RATIO_X = $&cool_volt_ratio_vs_arm1
+echo RESULT_B177_15_COOL_VOLT_RATIO_VS_ISO_X = $&cool_volt_ratio_vs_arm2
+echo RESULT_B177_15_COOL_PWR_RATIO_X = $&cool_pwr_ratio_vs_arm1
+echo RESULT_B177_15_COOL_PWR_RATIO_VS_ISO_X = $&cool_pwr_ratio_vs_arm2
+echo RESULT_B177_15_TEFF_TANK_K = $&teff_vs_arm2_k
+quit
+.endc
+.end

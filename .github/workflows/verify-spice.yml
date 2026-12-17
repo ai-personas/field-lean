@@ -1,10 +1,11 @@
-name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–71)
+name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–71, 74–77)
 
 on:
   push:
     branches: [main]
     paths:
       - "spice/**"
+      - "simulator/checks/check_m177_*.py"
       - "simulator/checks/check_m178_*.py"
       - "simulator/checks/check_m179_*.py"
       - "simulator/checks/check_m180_*.py"
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - "spice/**"
+      - "simulator/checks/check_m177_*.py"
       - "simulator/checks/check_m178_*.py"
       - "simulator/checks/check_m179_*.py"
       - "simulator/checks/check_m180_*.py"
@@ -45,7 +47,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run full v1.76.0 SPICE benchmark suite (66 packs / 324 netlists)
+      - name: Run full SPICE benchmark suite (v1.76.0 66 packs + auto-discovered COTS Packs 67–71, 74–77 = 360 netlists)
         run: |
           python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py
 
@@ -54,17 +56,22 @@ jobs:
           python3 spice/03_runners_and_results/verify_m175_spice_suite.py
           python3 spice/03_runners_and_results/verify_m176_spice_suite.py
 
-      - name: Run M178–M182 COTS SPICE Packs 67–71 (20 netlists)
+      - name: Run M177–M184 COTS SPICE Packs 67–71, 74–77 (44 netlists)
         run: |
           python3 spice/03_runners_and_results/pack_67_m178_sbcg_cdi_water_filter_spice.py
           python3 spice/03_runners_and_results/pack_68_m179_gf5_vortex_water_filter_spice.py
           python3 spice/03_runners_and_results/pack_69_m180_total_water_purifier_spice.py
           python3 spice/03_runners_and_results/pack_70_m181_optimal_math_water_system_spice.py
           python3 spice/03_runners_and_results/pack_71_m182_seawater_bloch_intercalation_spice.py
+          python3 spice/03_runners_and_results/pack_74_m177_categorical_lemma_expansion_spice.py
+          python3 spice/03_runners_and_results/pack_75_m177_emergent_pattern_lemmas_spice.py
+          python3 spice/03_runners_and_results/pack_76_m177_grand_emergent_spice.py
+          python3 spice/03_runners_and_results/pack_77_m177_casimir_zpe_spice.py
 
-      - name: Run ngspice-coupled M178–M182 co-simulation oracles
+      - name: Run ngspice-coupled & categorical M177–M182 verification oracles
         run: |
           pytest -v \
+            simulator/checks/check_m177_categorical_open_port_foundation.py \
             simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
             simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
             simulator/checks/check_m180_total_solid_state_water_purifier.py \

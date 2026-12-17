@@ -30,7 +30,7 @@ roots = ["m176_non_ordered_field_self_sustaining_generation_monograph"]
 [[lean_lib]]
 name = "M177Monograph"
 # Standalone Module 177 monograph: Zero-Axiom Categorical Root Foundation
-# (2,427 lines, 114 zero-axiom theorems, 13 #print axioms audits)
+# (25,666 lines, 787 zero-axiom theorems, 85 #print axioms audits)
 roots = ["m177_zero_axiom_categorical_root_foundation_monograph"]
 
 [[lean_lib]]
