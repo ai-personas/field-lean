@@ -9,6 +9,7 @@ validates all benchtop acceptance assertions, and writes `pack_74_summary.json`.
 from __future__ import annotations
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def main() -> None:
         cpath = PACK_DIR / cname
         cots_devices = assert_zero_behavioral_cards(cpath)
         res = subprocess.run(
-            ["/usr/bin/ngspice", "-b", str(cpath)],
+            [shutil.which("ngspice") or "ngspice", "-b", str(cpath)],
             capture_output=True,
             text=True,
             check=True,

@@ -20,16 +20,17 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 | Path | Description |
 | :--- | :--- |
 | `../lean-toolchain` | Root toolchain file auto-detected by `elan` (`leanprover/lean4:v4.15.0`) |
-| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits` + standalone `M175Monograph`–`M182Monograph` with `-DwarningAsError=true --tstack=131072`) |
+| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits` + standalone `M175Monograph`–`M184Monograph` with `-DwarningAsError=true --tstack=131072`) |
 | `axiomatic_circuits.lean` | Canonical unpacked `v1.76.0` monolith (`262,355` lines, `14.50` MB, `6,769` theorems, `5,050` `#print axioms` audits) — SHA-256 parity checked against the zip bundle in CI |
-| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` audit script (`--m175`..`--m182`, `--lake`, or custom target) |
-| `m177_zero_axiom_categorical_root_foundation_monograph.lean` | Self-contained `M177` categorical root foundation monograph (`2,427` lines, `13/13` `#print axioms` audits) |
+| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` audit script (`--m175`..`--m184`, `--lake`, or custom target) |
+| `m177_zero_axiom_categorical_root_foundation_monograph.lean` | Self-contained `M177` categorical root foundation, emergent calculus & Casimir/fluctuation monograph (`25,666` lines, `85/85` `#print axioms` audits) |
 | `m178_sbcg_cdi_water_filter_monograph.lean` .. `m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean` | Self-contained `M178–M182` solid-state brackish & seawater purification monographs (`46/46` `#print axioms` audits) |
+| `m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean` · `m184_emergent_impossible_cooling_monograph.lean` | Self-contained `M183–M184` cosmic space-portal & emergent cooling monographs (`26/26` `#print axioms` audits) |
 | `m176_non_ordered_field_self_sustaining_generation_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**19,886 lines**, **556 theorems** = **308 public** + **248 private**, **308/308** `#print axioms` audits) formalizing emergent non-ordered field self-sustaining oscillation, isotropic Cayley rotors, and ambient-coupled energy generation across finite `GF5` and continuous `ComplexExt F` |
 | `m175_non_ordered_field_complex_ext_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**8,011 lines**, **538 theorems** = **242 public** + **296 private**, **242/242** `#print axioms` audits) defining `NonOrderedField K` and `ComplexExt F` with total multiplicative inverse, complex phasor Tellegen/Poynting, and Smith-chart unitarity proofs |
 | `field_lean_v176_176modules_6769theorems_zero_axiom.zip` | Compressed `v1.76.0` release bundle containing the verified `axiomatic_circuits.lean` monolith (`262,355` lines), `v176_zero_axiom_audit_summary.json`, and standalone monographs |
 | `v176_zero_axiom_audit_summary.json` | Machine-readable `v1.76.0` / `v176` line, byte, theorem, and `#print axioms` audit counts |
-| `modules/` | **176** per-module `.lean` section files (`Module_01`–`Module_176`) split from the monolith for browsing and diffing |
+| `modules/` | **184** per-module `.lean` section files (`Module_01`–`Module_184`) for browsing, diffing, and CI theorem-parity checks |
 
 ### Monolith vs. Modular Structure
 
@@ -39,9 +40,9 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 
 ## Quick Start: Build & Audit
 
-1. **Verify the standalone monographs (`M175–M182`) directly from the repo root**:
+1. **Verify the standalone monographs (`M175–M184`) directly from the repo root**:
    ```bash
-   for m in m175 m176 m177 m178 m179 m180 m181 m182; do
+   for m in m175 m176 m177 m178 m179 m180 m181 m182 m183 m184; do
      ./lean/verify_zero_axioms.sh "--$m"
    done
    ```

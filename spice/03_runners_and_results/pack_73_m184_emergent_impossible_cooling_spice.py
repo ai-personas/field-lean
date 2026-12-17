@@ -8,6 +8,7 @@ validates all benchtop acceptance assertions, and writes `pack_73_summary.json`.
 from __future__ import annotations
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def main() -> None:
     for cname in netlists:
         cpath = PACK_DIR / cname
         res = subprocess.run(
-            ["/usr/bin/ngspice", "-b", str(cpath)],
+            [shutil.which("ngspice") or "ngspice", "-b", str(cpath)],
             capture_output=True,
             text=True,
             check=True,
