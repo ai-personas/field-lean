@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.76.0"
+version = "1.84.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 

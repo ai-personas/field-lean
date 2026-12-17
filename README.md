@@ -1,4 +1,4 @@
-# FieldLean (`v1.76.0`)
+# FieldLean (`v1.84.0`)
 
 [![Verify Lean 4.15.0](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml)
 [![Verify SPICE Suite](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml)
@@ -11,7 +11,7 @@ Constructive, dependency-free formalization of multiphysics circuit theory in st
 
 Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]` (`GF5`, `ComplexExt F`), cellular cochains, graph incidence matrices, and branch constitutive laws—conservation laws, passivity ceilings, and conservation-breaking dichotomies emerge algebraically rather than by postulate.
 
-## Repository Map (`v1.76.0`)
+## Repository Map (`v1.84.0`)
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |

@@ -4,6 +4,24 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.84.0] - 2026-12-17
+
+### Added
+- **Root Toolchain, Lake Configuration & Full Modular Layout**:
+  - Moved `lean-toolchain` (`leanprover/lean4:v4.15.0`) and `lakefile.toml` (`srcDir = "lean"`, `-DwarningAsError=true --tstack=131072`) to the repository root for automatic `elan` detection and standard `lake` consumption.
+  - Committed the canonical unpacked `lean/axiomatic_circuits.lean` monolith (SHA-256 parity-checked against the release zip in CI) alongside all **184** modular `.lean` files in `lean/modules/Module_01.lean`–`Module_184.lean`.
+- **CI Zero-Axiom Enforcement (`verify_zero_axioms.sh`)**:
+  - Wired `bash lean/verify_zero_axioms.sh` (5,050/5,050 monolith checks) and `--m175`..`--m184` (+157 standalone monograph audits) directly into `.github/workflows/verify-lean.yml`, plus static anti-cheat guards blocking custom `axiom`, `sorry`, `native_decide`, `unsafe`, `@[implemented_by]`, `@[extern]`, `Lean.trustCompiler`, and `Lean.ofReduceBool`, and an unwired-`.lean` guard.
+- **Module 177 — Zero-Axiom Categorical Root Kernel, Emergent Calculus & Casimir/Fluctuation Hardware (`85/85` `#print axioms` PASS)**:
+  - Added and expanded `lean/m177_zero_axiom_categorical_root_foundation_monograph.lean` (25,666 lines, `T177.1–T177.85`), `lean/modules/Module_177.lean`, `simulator/checks/check_m177_categorical_open_port_foundation.py` (`76/76` pytest), `docs/theorems/Module_177.md`, and 100% `PHYSICAL_COTS` SPICE Packs 74–77 (`16/16` netlists `B177_01–B177_16`, portable across `ngspice-36..45+`).
+- **Modules 178–182 — Solid-State Brackish & Seawater Purification Stack (`46/46` `#print axioms` PASS)**:
+  - Added standalone monographs `M178–M182`, modular extracts `Module_178.lean`–`Module_182.lean`, `docs/theorems/Module_178.md`–`Module_182.md`, SPICE Packs 67–71 (`20/20` netlists), 5 verification oracles, and 3 interactive HTML5 Web Labs (`M180–M182`).
+- **Modules 183–184 — Cosmic Space-Portal & Emergent Cooling Laws (`26/26` `#print axioms` PASS)**:
+  - Added standalone monographs `M183–M184`, modular extracts `Module_183.lean`–`Module_184.lean`, `docs/theorems/Module_183.md`–`Module_184.md`, SPICE Packs 72–73 (`8/8` netlists), 2 verification oracles, and 2 interactive HTML5 Web Labs (`M183–M184`), all indexed in `web/index.html` and deployed to GitHub Pages.
+
+### Changed
+- Expanded CI-verified totals to **184 modules (`M01–M184`)**, **5,207 kernel `#print axioms` zero-axiom audits** (`5,050` monolith + `157` standalone `M177–M184`), **77 SPICE packs (`368/368 PASS`)**, **19 Python verification oracles**, and **7 live HTML5 Web Labs**.
+
 ## [1.76.0] - 2026-12-15
 
 ### Added
