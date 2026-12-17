@@ -4,7 +4,7 @@
 * Note: In ngspice-39 resistor cards, thermal noise temperature is T_kelvin = TEMP + dtemp + 273.15
 *       (TEMP = 27.0 C -> 300.15 K ambient when temp=27 / dtemp=0; dtemp=-296 -> 4.15 K cold-sky load!)
 
-.options sqrnoise reltol=1e-9 abstol=1e-15 vntol=1e-12
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12
 
 * ==============================================================================
 * ARM 1: UNDAMPED 300.15 K HIGH-Q LC SENSOR TANK (f0 = 159.154943 kHz)
@@ -52,6 +52,7 @@ Cgyr2 nmid3 ncold3 1.0n
 Rcold ncold3 0 200.0 dtemp=-296
 
 .control
+unset sqrnoise
 * Wideband equipartition integration (1 kHz .. 2 MHz) comparing Arm 1 (undamped 300.15 K) vs Arm 2 (10x locally damped 300.15 K)
 noise v(nt1) Iref1 lin 10001 1k 2Meg
 noise v(nt2) Iref2 lin 10001 1k 2Meg
@@ -61,17 +62,22 @@ noise v(nt1) Iref1 lin 6001 130k 190k
 noise v(nt2) Iref2 lin 6001 130k 190k
 noise v(nt3) Iref3 lin 6001 130k 190k
 
-let nw = length(noise1.onoise_spectrum) - 1
+let s1w = noise1.onoise_spectrum * noise1.onoise_spectrum
+let s2w = noise3.onoise_spectrum * noise3.onoise_spectrum
+let nw = length(s1w) - 1
 let df_w = (noise1.frequency[nw] - noise1.frequency[0]) / nw
-let vrms_wide_arm1_nv = 1.0e9 * sqrt(df_w * (mean(noise1.onoise_spectrum)*(nw+1) - 0.5*(noise1.onoise_spectrum[0] + noise1.onoise_spectrum[nw])))
-let vrms_wide_arm2_nv = 1.0e9 * sqrt(df_w * (mean(noise3.onoise_spectrum)*(nw+1) - 0.5*(noise3.onoise_spectrum[0] + noise3.onoise_spectrum[nw])))
+let vrms_wide_arm1_nv = 1.0e9 * sqrt(df_w * (mean(s1w)*(nw+1) - 0.5*(s1w[0] + s1w[nw])))
+let vrms_wide_arm2_nv = 1.0e9 * sqrt(df_w * (mean(s2w)*(nw+1) - 0.5*(s2w[0] + s2w[nw])))
 let iso_wide_diff_pct = 100.0 * abs(vrms_wide_arm2_nv - vrms_wide_arm1_nv) / vrms_wide_arm1_nv
 
-let nb = length(noise5.onoise_spectrum) - 1
+let s1b = noise5.onoise_spectrum * noise5.onoise_spectrum
+let s2b = noise7.onoise_spectrum * noise7.onoise_spectrum
+let s3b = noise9.onoise_spectrum * noise9.onoise_spectrum
+let nb = length(s1b) - 1
 let df_b = (noise5.frequency[nb] - noise5.frequency[0]) / nb
-let vrms_band_arm1_nv = 1.0e9 * sqrt(df_b * (mean(noise5.onoise_spectrum)*(nb+1) - 0.5*(noise5.onoise_spectrum[0] + noise5.onoise_spectrum[nb])))
-let vrms_band_arm2_nv = 1.0e9 * sqrt(df_b * (mean(noise7.onoise_spectrum)*(nb+1) - 0.5*(noise7.onoise_spectrum[0] + noise7.onoise_spectrum[nb])))
-let vrms_band_arm3_nv = 1.0e9 * sqrt(df_b * (mean(noise9.onoise_spectrum)*(nb+1) - 0.5*(noise9.onoise_spectrum[0] + noise9.onoise_spectrum[nb])))
+let vrms_band_arm1_nv = 1.0e9 * sqrt(df_b * (mean(s1b)*(nb+1) - 0.5*(s1b[0] + s1b[nb])))
+let vrms_band_arm2_nv = 1.0e9 * sqrt(df_b * (mean(s2b)*(nb+1) - 0.5*(s2b[0] + s2b[nb])))
+let vrms_band_arm3_nv = 1.0e9 * sqrt(df_b * (mean(s3b)*(nb+1) - 0.5*(s3b[0] + s3b[nb])))
 
 let cool_volt_ratio_vs_arm1 = vrms_band_arm1_nv / vrms_band_arm3_nv
 let cool_volt_ratio_vs_arm2 = vrms_band_arm2_nv / vrms_band_arm3_nv

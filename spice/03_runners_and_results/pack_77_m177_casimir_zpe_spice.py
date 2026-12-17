@@ -163,14 +163,14 @@ def main() -> None:
 
     # B177_15 Assertions: T177.75 Isothermal Nyquist Detailed Balance vs T177.78 Lossless T-Gyrator Sub-Ambient Cold Damping
     m15 = summary[netlists[2]]["metrics"]
-    assert 635.0 < m15["RESULT_B177_15_WIDE_ARM1_UNDAMPED_NV"] < 652.0
-    assert 635.0 < m15["RESULT_B177_15_WIDE_ARM2_ISODAMPED_NV"] < 652.0
-    assert m15["RESULT_B177_15_ISO_WIDE_DIFF_PCT"] < 0.50
-    assert m15["RESULT_B177_15_COOL_VOLT_RATIO_X"] > 2.80
-    assert m15["RESULT_B177_15_COOL_VOLT_RATIO_VS_ISO_X"] > 2.80
-    assert m15["RESULT_B177_15_COOL_PWR_RATIO_X"] > 8.0
-    assert m15["RESULT_B177_15_COOL_PWR_RATIO_VS_ISO_X"] > 8.0
-    assert m15["RESULT_B177_15_TEFF_TANK_K"] < 38.0
+    assert 635.0 < m15["RESULT_B177_15_WIDE_ARM1_UNDAMPED_NV"] < 652.0, f"m15={m15}"
+    assert 635.0 < m15["RESULT_B177_15_WIDE_ARM2_ISODAMPED_NV"] < 652.0, f"m15={m15}"
+    assert m15["RESULT_B177_15_ISO_WIDE_DIFF_PCT"] < 0.50, f"m15={m15}"
+    assert m15["RESULT_B177_15_COOL_VOLT_RATIO_X"] > 2.80, f"m15={m15}"
+    assert m15["RESULT_B177_15_COOL_VOLT_RATIO_VS_ISO_X"] > 2.80, f"m15={m15}"
+    assert m15["RESULT_B177_15_COOL_PWR_RATIO_X"] > 8.0, f"m15={m15}"
+    assert m15["RESULT_B177_15_COOL_PWR_RATIO_VS_ISO_X"] > 8.0, f"m15={m15}"
+    assert m15["RESULT_B177_15_TEFF_TANK_K"] < 38.0, f"m15={m15}"
 
     # B177_16 Assertions: T177.79 6-Cycle Synchronous Passive Bennet 2N7002/BSS84 CMOS Electrostatic Multiplier
     m16 = summary[netlists[3]]["metrics"]
