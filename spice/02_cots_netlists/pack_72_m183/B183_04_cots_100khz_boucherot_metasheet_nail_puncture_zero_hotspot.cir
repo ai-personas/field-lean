@@ -1,0 +1,105 @@
+* B183_04: 8-Pixel 24 Vrms 100 kHz COTS E24 L-C-L Boucherot Metasheet Nail-Puncture Zero-Hotspot Firewall
+* Shared 24 Vrms (33.9411255 Vpk) 100 kHz SELV busbar (R_bus = 5 mOhm) feeding 8 parallel metasheet pixels
+* via per-pixel COTS E24 L-C-L Boucherot gyrator cells (Coilcraft 15.91 uH 16 mOhm, Murata 159.1 nF 4 mOhm).
+
+.param F0=100000
+.param W0={2 * 3.141592653589793 * F0}
+.param VRMS=24.0
+.param VPK={VRMS * 1.4142135623730951}
+.param L_COTS=15.91u
+.param R_DCR=16m
+.param C_COTS=159.1n
+.param R_ESR=4m
+
+.subckt BOUCHEROT_CELL_100K vin vout
+Rdcr1 vin   n_l1  {R_DCR}
+L1    n_l1  n_mid {L_COTS}
+Resr  n_mid n_c0  {R_ESR}
+C0    n_c0  0     {C_COTS}
+Rdcr2 n_mid n_l2  {R_DCR}
+L2    n_l2  vout  {L_COTS}
+.ends BOUCHEROT_CELL_100K
+
+Bsrc src 0 V = {VPK} * (1.0 - exp(-time / 15u)) * sin({W0} * time)
+Rbus src bus 5m
+
+* Pixel 1: 1 uOhm dead nail puncture short
+Vin1  bus  in1  0
+Xbc1  in1  out1 BOUCHEROT_CELL_100K
+Vpix1 out1 p1   0
+Rpix1 p1   0    1u
+
+* Pixel 2: 10 mOhm MLCC dielectric pinhole short
+Vin2  bus  in2  0
+Xbc2  in2  out2 BOUCHEROT_CELL_100K
+Vpix2 out2 p2   0
+Rpix2 p2   0    10m
+
+* Pixels 3..6: Healthy 2.0 Ohm cooling pixels
+Vin3  bus  in3  0
+Xbc3  in3  out3 BOUCHEROT_CELL_100K
+Vpix3 out3 p3   0
+Rpix3 p3   0    2.0
+
+Vin4  bus  in4  0
+Xbc4  in4  out4 BOUCHEROT_CELL_100K
+Vpix4 out4 p4   0
+Rpix4 p4   0    2.0
+
+Vin5  bus  in5  0
+Xbc5  in5  out5 BOUCHEROT_CELL_100K
+Vpix5 out5 p5   0
+Rpix5 p5   0    2.0
+
+Vin6  bus  in6  0
+Xbc6  in6  out6 BOUCHEROT_CELL_100K
+Vpix6 out6 p6   0
+Rpix6 p6   0    2.0
+
+* Pixel 7: Healthy 2.0 - j0.5 Ohm capacitive pixel
+Vin7  bus  in7  0
+Xbc7  in7  out7 BOUCHEROT_CELL_100K
+Vpix7 out7 p7   0
+Rpix7 p7   p7c  2.0
+Cpix7 p7c  0    3.18309886u
+
+* Pixel 8: Healthy 2.0 + j0.5 Ohm inductive pixel
+Vin8  bus  in8  0
+Xbc8  in8  out8 BOUCHEROT_CELL_100K
+Vpix8 out8 p8   0
+Rpix8 p8   p8l  2.0
+Lpix8 p8l  0    0.7957747u
+
+* Direct 24 Vrms parallel voltage-bus reference into 10 mOhm dielectric pinhole
+Brail rail_v 0 V = {VPK} * (1.0 - exp(-time / 15u)) * sin({W0} * time)
+Vrail rail_v p_rail 0
+Rrail_short p_rail 0 10m
+
+.tran 100n 8.0m 0 100n
+.control
+run
+meas tran vbus_rms   RMS v(bus)    from=7.8m to=8.0m
+meas tran irail_rms  RMS i(Vrail)  from=7.8m to=8.0m
+meas tran iin1_rms   RMS i(Vin1)   from=7.8m to=8.0m
+meas tran imid1_rms  RMS i(Vpix1)  from=7.8m to=8.0m
+meas tran iin2_rms   RMS i(Vin2)   from=7.8m to=8.0m
+meas tran imid2_rms  RMS i(Vpix2)  from=7.8m to=8.0m
+meas tran imid3_rms  RMS i(Vpix3)  from=7.8m to=8.0m
+meas tran imid7_rms  RMS i(Vpix7)  from=7.8m to=8.0m
+meas tran imid8_rms  RMS i(Vpix8)  from=7.8m to=8.0m
+
+let rail_hot_w = 0.010 * (irail_rms^2)
+let nail_hot_uw = 1e6 * 1e-6 * (imid1_rms^2)
+let pin_hot_mw = 1000.0 * 0.010 * (imid2_rms^2)
+let supp_x = rail_hot_w / (0.010 * (imid2_rms^2))
+let healthy_pct = 100.0 * min(imid3_rms, min(imid7_rms, imid8_rms)) / 2.40
+
+echo "RESULT_B183_04_VBUS_RMS" $&vbus_rms
+echo "RESULT_B183_04_RAIL_HOTSPOT_W" $&rail_hot_w
+echo "RESULT_B183_04_PIX1_NAIL_UW" $&nail_hot_uw
+echo "RESULT_B183_04_PIX2_PINHOLE_MW" $&pin_hot_mw
+echo "RESULT_B183_04_SUPPRESSION_X" $&supp_x
+echo "RESULT_B183_04_HEALTHY_RETENTION_PCT" $&healthy_pct
+quit
+.endc
+.end

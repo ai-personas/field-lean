@@ -1,0 +1,88 @@
+* B184_01: Zero-Battery Hot-Object Ballistic Sub-Ambient Overshoot (W_ext = 0)
+* FieldLean Module 184 — Pack 73 COTS Hardware Benchmark 01 (1 V = 1 K Thermal-Electrical Scaling)
+* Arm 1: Classical Overdamped Passive Fourier Reference (C_th = 100 uF, T(0) = 340.0 K -> 300.0 K bath)
+* Arm 2: Symplectic Electro-Thermal Gyrator + COTS Gapped N87 Litz Inductor (100 mH, DCR = 0.85 Ohm)
+*        + Real COTS BAT54 Schottky Zero-Current Diode Latch (0 W external power / 0 clocks!)
+
+.param T_BATH = 300.0
+.param T_INIT = 340.0
+.param DT_INIT = {T_INIT - T_BATH}
+.param C_TH = 100u
+.param R_ESR_TH = 20m
+.param R_FOURIER = 100.0
+.param R_LEAK = 1200.0
+.param ALPHA_GYR = 1.0
+.param L_LITZ = 100m
+.param R_DCR = 0.85
+.param C_WIND = 18p
+.param R_CORE = 18k
+
+* Isothermal 300.0 K ambient bath reference rail & zero-work external electrical rail monitor
+Vbath tbath 0 DC {T_BATH}
+Vw_ext egnd 0 DC 0.0
+
+* ==============================================================================
+* ARM 1: Classical Overdamped Passive Fourier Reference (T(0) = 340.0 K -> 300.0 K)
+* ==============================================================================
+Cth_arm1 n_cap_arm1 tbath {C_TH} ic={DT_INIT}
+Resr_arm1 t_arm1 n_cap_arm1 {R_ESR_TH}
+Rfourier_arm1 t_arm1 tbath {R_FOURIER}
+
+* ==============================================================================
+* ARM 2: Symplectic Gyrator + COTS Gapped N87 Litz Inductor + BAT54 Schottky Latch
+* ==============================================================================
+Cth_arm2 n_cap_arm2 tbath {C_TH} ic={DT_INIT}
+Resr_arm2 t_arm2 n_cap_arm2 {R_ESR_TH}
+Rleak_arm2 t_arm2 tbath {R_LEAK}
+
+* Lossless Symplectic Seebeck/Peltier Electro-Thermal Gyrator:
+* Electrical port voltage v_elec = ALPHA_GYR * (T_arm2 - T_bath)
+* Electrical port current entering gyrator: i_elec = -i(Vesense)
+* Thermal port current entering gyrator:    i_th_gyr = +ALPHA_GYR * i(Vesense)
+* Exact instantaneous power identity: v_elec * i_elec + (T_arm2 - T_bath) * i_th_gyr = 0
+Bgyr_elec velec egnd V = {ALPHA_GYR} * (v(t_arm2) - v(tbath))
+Vesense velec n_da DC 0.0
+Bgyr_th t_arm2 tbath I = {ALPHA_GYR} * i(Vesense)
+
+* Real COTS BAT54 Schottky Barrier Diode Zero-Current Passive Latch
+.model D_BAT54 D(Is=100n Rs=0.35 N=1.08 Cjo=10p)
+Dbat54 n_da n_dk D_BAT54
+
+* COTS Gapped EPCOS/TDK N87 Litz Inductor (L = 100 mH, R_dcr = 0.85 Ohm, C_wind = 18 pF, R_core = 18 kOhm)
+Rdcr_litz n_dk n_l1 {R_DCR}
+Llitz n_l1 egnd {L_LITZ} ic=0.0
+Cwind_litz n_dk egnd {C_WIND}
+Rcore_litz n_l1 egnd {R_CORE}
+
+* Telemetry & Exact Gyrator Power Conservation / Zero External Work Monitors
+Bgyr_perr n_perr 0 V = abs((v(velec) - v(egnd)) * (-i(Vesense)) + (v(t_arm2) - v(tbath)) * ({ALPHA_GYR} * i(Vesense)))
+Bp_ext n_pext 0 V = v(egnd) * i(Vw_ext)
+
+.tran 5u 60m uic
+
+.control
+run
+let t_init_k = v(n_cap_arm2)[0]
+meas tran t_bath_k AVG v(tbath) from=5u to=60m
+meas tran arm1_min_k MIN v(t_arm1) from=5u to=60m
+meas tran arm2_min_k MIN v(t_arm2) from=5u to=60m
+meas tran arm2_t_min_s WHEN v(t_arm2)=arm2_min_k
+meas tran arm2_latched_20ms_k FIND v(t_arm2) AT=20m
+meas tran il_peak_a MAX i(Vesense) from=5u to=60m
+meas tran gyr_perr_max_w MAX v(n_perr) from=5u to=60m
+meas tran w_ext_j INTEG v(n_pext) from=5u to=60m
+let sub_ambient_drop_k = t_bath_k - arm2_min_k
+
+echo "RESULT_B184_01_T_INIT_K=$&t_init_k"
+echo "RESULT_B184_01_T_BATH_K=$&t_bath_k"
+echo "RESULT_B184_01_ARM1_MIN_K=$&arm1_min_k"
+echo "RESULT_B184_01_ARM2_MIN_K=$&arm2_min_k"
+echo "RESULT_B184_01_SUB_AMBIENT_DROP_K=$&sub_ambient_drop_k"
+echo "RESULT_B184_01_ARM2_LATCHED_20MS_K=$&arm2_latched_20ms_k"
+echo "RESULT_B184_01_ARM2_T_MIN_S=$&arm2_t_min_s"
+echo "RESULT_B184_01_IL_PEAK_A=$&il_peak_a"
+echo "RESULT_B184_01_GYR_PERR_MAX_W=$&gyr_perr_max_w"
+echo "RESULT_B184_01_W_EXT_J=$&w_ext_j"
+quit
+.endc
+.end

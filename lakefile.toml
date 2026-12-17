@@ -62,3 +62,15 @@ name = "M182Monograph"
 # Standalone Module 182 monograph: Zero-Litho Planar Bloch-Galois Louver Sheet & Seawater Intercalation
 # (1,143 lines, 8 #print axioms audits)
 roots = ["m182_zero_litho_bloch_sheet_seawater_intercalation_monograph"]
+
+[[lean_lib]]
+name = "M183Monograph"
+# Standalone Module 183 monograph: GF5-Boucherot 420 K Cosmic Space-Portal Environmental Cooling Skin
+# (5,308 lines, 12 #print axioms audits)
+roots = ["m183_gf5_boucherot_cosmic_space_portal_cooling_monograph"]
+
+[[lean_lib]]
+name = "M184Monograph"
+# Standalone Module 184 monograph: Six Emergent Cooling Paradoxes & Zero-Electricity Manley-Rowe Cooler
+# (5,672 lines, 14 #print axioms audits)
+roots = ["m184_emergent_impossible_cooling_monograph"]

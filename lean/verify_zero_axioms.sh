@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M182)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M184)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
-#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182
+#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -19,6 +19,8 @@ M179_MONOGRAPH="${SCRIPT_DIR}/m179_out_of_the_blue_gf5_vortex_water_filter.lean"
 M180_MONOGRAPH="${SCRIPT_DIR}/m180_total_solid_state_water_purification_monograph.lean"
 M181_MONOGRAPH="${SCRIPT_DIR}/m181_optimal_galois_projective_quaternion_water_system_monograph.lean"
 M182_MONOGRAPH="${SCRIPT_DIR}/m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean"
+M183_MONOGRAPH="${SCRIPT_DIR}/m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean"
+M184_MONOGRAPH="${SCRIPT_DIR}/m184_emergent_impossible_cooling_monograph.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -69,10 +71,20 @@ for arg in "$@"; do
       LAKE_TARGET="M182Monograph"
       MIN_AUDITS=8
       ;;
+    --m183)
+      TARGET_FILE="${M183_MONOGRAPH}"
+      LAKE_TARGET="M183Monograph"
+      MIN_AUDITS=12
+      ;;
+    --m184)
+      TARGET_FILE="${M184_MONOGRAPH}"
+      LAKE_TARGET="M184Monograph"
+      MIN_AUDITS=14
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|target.lean]"
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|target.lean]"
       echo "  Default: verifies lean/axiomatic_circuits.lean (5,050 '#print axioms' audits)."
-      echo "  --m175..--m182: verifies the corresponding standalone monograph."
+      echo "  --m175..--m184: verifies the corresponding standalone monograph."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -96,6 +108,10 @@ for arg in "$@"; do
           LAKE_TARGET="M181Monograph"; MIN_AUDITS=8 ;;
         m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean)
           LAKE_TARGET="M182Monograph"; MIN_AUDITS=8 ;;
+        m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean)
+          LAKE_TARGET="M183Monograph"; MIN_AUDITS=12 ;;
+        m184_emergent_impossible_cooling_monograph.lean)
+          LAKE_TARGET="M184Monograph"; MIN_AUDITS=14 ;;
         axiomatic_circuits.lean)
           LAKE_TARGET="AxiomaticCircuits"; MIN_AUDITS=5050 ;;
         *)

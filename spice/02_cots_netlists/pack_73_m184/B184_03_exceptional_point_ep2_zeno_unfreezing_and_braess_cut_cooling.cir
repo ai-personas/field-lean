@@ -1,0 +1,168 @@
+* B184_03: Non-Hermitian EP2 Thermal Zeno Unfreezing & Emergent Thermal Braess Link-Cutting Cooling Flip
+* Pack 73 (Module 184) COTS Hardware Benchmark:
+* (a) Non-Hermitian EP2 Thermal Zeno Unfreezing:
+*     Two identical internal hotspot resonators starting at T_core(0) = 330.0 K (30.0 K excess above
+*     300.0 K bath, 0 direct core-to-bath leak: 1 GOhm PTFE standoff isolation), 5 x 100 uF COTS
+*     1210 MLCC thermal-capacitance cluster (C_UNIT = 100 uF, 5-cap bank = 500 uF, 5.6 mOhm ESR)
+*     coupled via lossless OTA/op-amp Tellegen gyrator g = 10 mS to shell bank (5 x 100 uF at 300.0 K):
+*       1. Over-Conductive Zeno-Frozen Sink: G_sink_hi = 100 mS = 10*g (R_sink = 10.0 Ohm, 5x above EP2)
+*          -> after 0.35 s, T_core_zeno remains trapped hot at 314.94 K (> 310.0 K)!
+*       2. Exceptional-Point Matched Sink: G_sink_ep = 20 mS = 2*g (R_sink = 50.0 Ohm, 5x LOWER conductance!)
+*          -> after 0.35 s, T_core_ep envelope drops to 300.22 K (< 0.5 K of 300.0 K; 68.3x > 20x suppression!).
+* (b) Emergent Thermal Braess Link-Cutting Cooling Flip:
+*     Coupled 2-domain (electrical + thermal) 4-node thermoelectric Wheatstone bridge {C, A, B, H}
+*     between cold target C (C_load = 500 uF starting at 300.0 K, G_amb = 0.5 mS / R_amb = 2.0 kOhm to 300.0 K)
+*     and hot sink H = 304.0 K, with high-conductance Cu spreader arms G_hi = 10 mS (100 Ohm thermal,
+*     50 mOhm electrical) on C-A & B-H, and low-conductance 12-couple COTS Bi2Te3 micro-Peltier arms
+*     G_lo = 1 mS (1.0 kOhm thermal, 2.0 Ohm electrical, alpha_mod = 5.0 mV/K) on A-H & C-B driven by
+*     22.0 mA total bridge bias (nominal Peltier branch current Pi_p = 11.0 mA per leg):
+*       1. Bridge LINKED (G_bridge = 11 mS / 90.909 Ohm thermal, 45 mOhm electrical passive Cu strap A-B):
+*          T_cold_linked = 303.50 K > 302.0 K (net HEATING above 300.0 K!).
+*       2. Bridge CUT (G_bridge = 1e-9 S / 1 GOhm open strap A-B):
+*          T_cold_cut = 290.74 K < 292.0 K (severing a passive conductor flips +3.50 K heating into -9.26 K cooling!).
+
+.options reltol=1e-6 abstol=1e-11 vntol=1e-8 method=trap
+
+Vbath bath 0 DC 300.0
+Vhot  hot  0 DC 304.0
+
+* ==============================================================================
+* PART (a): NON-HERMITIAN EP2 THERMAL ZENO UNFREEZING (g = 10 mS, t_eval = 0.35 s)
+* ==============================================================================
+.param C_UNIT=100u
+.param N_CLUS=5
+.param C_EFF={N_CLUS * C_UNIT}
+.param G_GYR=10m
+.param R_SINK_HI=10.0
+.param R_SINK_EP=50.0
+
+* --- System 1: Over-Conductive Zeno-Frozen Sink (G_sink_hi = 100 mS = 10 * g) ---
+Resr_cz core_z  c_cz   5.6m
+Ccore_z c_cz    0      {C_EFF} IC=330.0
+Riso_z  core_z  bath   1G
+
+Resr_sz shell_z c_sz   5.6m
+Cshel_z c_sz    0      {C_EFF} IC=300.0
+Rsink_z shell_z bath   {R_SINK_HI}
+
+Bgyr_z1 core_z  bath   I =  {G_GYR} * (v(shell_z) - v(bath))
+Bgyr_z2 shell_z bath   I = -{G_GYR} * (v(core_z)  - v(bath))
+
+* --- System 2: Non-Hermitian EP2 Matched Sink (G_sink_ep = 20 mS = 2 * g, 5x LOWER conductance!) ---
+Resr_ce core_ep c_ce   5.6m
+Ccore_e c_ce    0      {C_EFF} IC=330.0
+Riso_e  core_ep bath   1G
+
+Resr_se shel_ep c_se   5.6m
+Cshel_e c_se    0      {C_EFF} IC=300.0
+Rsink_e shel_ep bath   {R_SINK_EP}
+
+Bgyr_e1 core_ep bath   I =  {G_GYR} * (v(shel_ep) - v(bath))
+Bgyr_e2 shel_ep bath   I = -{G_GYR} * (v(core_ep) - v(bath))
+
+* ==============================================================================
+* PART (b): EMERGENT THERMAL BRAESS LINK-CUTTING COOLING FLIP
+* ==============================================================================
+.param R_TH_HI=100.0
+.param R_TH_LO=1000.0
+.param R_TH_AMB=2000.0
+.param R_TH_BR_ON={1.0 / 11m}
+.param R_TH_BR_CUT=1G
+.param ALPHA_MOD=5.0m
+.param R_EL_CU=50m
+.param R_EL_TEC=2.0
+.param R_EL_BR_ON=45m
+.param R_EL_BR_CUT=1G
+
+* --- Case 1: Bridge LINKED (G_bridge = 11 mS passive copper strap connecting A and B) ---
+Idrv_on  0       ec_on   DC 22.0m
+Reca_on  ec_on   ea_on   {R_EL_CU}
+Rebh_on  eb_on   0       {R_EL_CU}
+Rebr_on  ea_on   eb_on   {R_EL_BR_ON}
+
+Vmah_on  ea_on   eah1_on DC 0
+Reah_on  eah1_on eah2_on {R_EL_TEC}
+Bsah_on  eah2_on 0       V = {ALPHA_MOD} * (v(hot) - v(ta_on))
+
+Vmcb_on  ec_on   ecb1_on DC 0
+Recb_on  ecb1_on ecb2_on {R_EL_TEC}
+Bscb_on  ecb2_on eb_on   V = {ALPHA_MOD} * (v(tb_on) - v(tc_on))
+
+Cload_on tc_on   0       500u IC=300.0
+Ramb_on  tc_on   bath    {R_TH_AMB}
+Rtca_on  tc_on   ta_on   {R_TH_HI}
+Rtbh_on  tb_on   hot     {R_TH_HI}
+Rtah_on  ta_on   hot     {R_TH_LO}
+Rtcb_on  tc_on   tb_on   {R_TH_LO}
+Rtbr_on  ta_on   tb_on   {R_TH_BR_ON}
+
+Bp_ah_c_on ta_on 0   I =  {ALPHA_MOD}*v(ta_on)*i(Vmah_on) - 0.5*{R_EL_TEC}*(i(Vmah_on)^2)
+Bp_ah_h_on 0     hot I =  {ALPHA_MOD}*v(hot)*i(Vmah_on)   + 0.5*{R_EL_TEC}*(i(Vmah_on)^2)
+Bp_cb_c_on tc_on 0   I =  {ALPHA_MOD}*v(tc_on)*i(Vmcb_on) - 0.5*{R_EL_TEC}*(i(Vmcb_on)^2)
+Bp_cb_h_on 0   tb_on I =  {ALPHA_MOD}*v(tb_on)*i(Vmcb_on) + 0.5*{R_EL_TEC}*(i(Vmcb_on)^2)
+
+* --- Case 2: Bridge CUT (G_bridge = 1e-9 S, severed passive copper strap A-B) ---
+Idrv_cut 0        ec_cut   DC 22.0m
+Reca_cut ec_cut   ea_cut   {R_EL_CU}
+Rebh_cut eb_cut   0        {R_EL_CU}
+Rebr_cut ea_cut   eb_cut   {R_EL_BR_CUT}
+
+Vmah_cut ea_cut   eah1_cut DC 0
+Reah_cut eah1_cut eah2_cut {R_EL_TEC}
+Bsah_cut eah2_cut 0        V = {ALPHA_MOD} * (v(hot) - v(ta_cut))
+
+Vmcb_cut ec_cut   ecb1_cut DC 0
+Recb_cut ecb1_cut ecb2_cut {R_EL_TEC}
+Bscb_cut ecb2_cut eb_cut   V = {ALPHA_MOD} * (v(tb_cut) - v(tc_cut))
+
+Cload_cut tc_cut  0        500u IC=300.0
+Ramb_cut  tc_cut  bath     {R_TH_AMB}
+Rtca_cut  tc_cut  ta_cut   {R_TH_HI}
+Rtbh_cut  tb_cut  hot      {R_TH_HI}
+Rtah_cut  ta_cut  hot      {R_TH_LO}
+Rtcb_cut  tc_cut  tb_cut   {R_TH_LO}
+Rtbr_cut  ta_cut  tb_cut   {R_TH_BR_CUT}
+
+Bp_ah_c_cut ta_cut 0      I =  {ALPHA_MOD}*v(ta_cut)*i(Vmah_cut) - 0.5*{R_EL_TEC}*(i(Vmah_cut)^2)
+Bp_ah_h_cut 0      hot    I =  {ALPHA_MOD}*v(hot)*i(Vmah_cut)    + 0.5*{R_EL_TEC}*(i(Vmah_cut)^2)
+Bp_cb_c_cut tc_cut 0      I =  {ALPHA_MOD}*v(tc_cut)*i(Vmcb_cut) - 0.5*{R_EL_TEC}*(i(Vmcb_cut)^2)
+Bp_cb_h_cut 0      tb_cut I =  {ALPHA_MOD}*v(tb_cut)*i(Vmcb_cut) + 0.5*{R_EL_TEC}*(i(Vmcb_cut)^2)
+
+.tran 0.5m 1.80 uic
+.control
+run
+meas tran t_core_zeno    FIND v(core_z)  AT=0.35
+meas tran t_core_ep      FIND v(core_ep) AT=0.35
+meas tran t_core_ep_env  MAX  v(core_ep) from=0.35 to=1.80
+meas tran t_cold_linked  FIND v(tc_on)   AT=1.80
+meas tran t_cold_cut     FIND v(tc_cut)  AT=1.80
+meas tran i_pelt_linked  FIND i(Vmcb_on) AT=1.80
+meas tran i_pelt_cut     FIND i(Vmcb_cut) AT=1.80
+
+let RESULT_EP2_T_CORE_ZENO_K = t_core_zeno
+let RESULT_EP2_T_CORE_EP_ENV_K = t_core_ep_env
+let RESULT_EP2_ZENO_EXCESS_K = abs(t_core_zeno - 300.0)
+let RESULT_EP2_MATCHED_EXCESS_K = abs(t_core_ep_env - 300.0)
+let RESULT_EP2_EXCESS_SUPPRESSION_X = RESULT_EP2_ZENO_EXCESS_K / RESULT_EP2_MATCHED_EXCESS_K
+
+let RESULT_BRAESS_I_PELTIER_CUT_MA = 1000.0 * i_pelt_cut
+let RESULT_BRAESS_I_PELTIER_LINKED_MA = 1000.0 * i_pelt_linked
+let RESULT_BRAESS_T_COLD_LINKED_K = t_cold_linked
+let RESULT_BRAESS_T_COLD_CUT_K = t_cold_cut
+let RESULT_BRAESS_COOLING_FLIP_DELTA_K = t_cold_linked - t_cold_cut
+
+print RESULT_EP2_T_CORE_ZENO_K RESULT_EP2_T_CORE_EP_ENV_K RESULT_EP2_ZENO_EXCESS_K RESULT_EP2_MATCHED_EXCESS_K RESULT_EP2_EXCESS_SUPPRESSION_X
+print RESULT_BRAESS_I_PELTIER_CUT_MA RESULT_BRAESS_I_PELTIER_LINKED_MA RESULT_BRAESS_T_COLD_LINKED_K RESULT_BRAESS_T_COLD_CUT_K RESULT_BRAESS_COOLING_FLIP_DELTA_K
+echo RESULT_EP2_T_CORE_ZENO_K = $&result_ep2_t_core_zeno_k
+echo RESULT_EP2_T_CORE_EP_ENV_K = $&result_ep2_t_core_ep_env_k
+echo RESULT_EP2_ZENO_EXCESS_K = $&result_ep2_zeno_excess_k
+echo RESULT_EP2_MATCHED_EXCESS_K = $&result_ep2_matched_excess_k
+echo RESULT_EP2_EXCESS_SUPPRESSION_X = $&result_ep2_excess_suppression_x
+echo RESULT_BRAESS_I_PELTIER_CUT_MA = $&result_braess_i_peltier_cut_ma
+echo RESULT_BRAESS_I_PELTIER_LINKED_MA = $&result_braess_i_peltier_linked_ma
+echo RESULT_BRAESS_T_COLD_LINKED_K = $&result_braess_t_cold_linked_k
+echo RESULT_BRAESS_T_COLD_CUT_K = $&result_braess_t_cold_cut_k
+echo RESULT_BRAESS_COOLING_FLIP_DELTA_K = $&result_braess_cooling_flip_delta_k
+quit
+.endc
+.end

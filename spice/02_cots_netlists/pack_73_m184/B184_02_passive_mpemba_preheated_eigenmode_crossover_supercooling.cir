@@ -1,0 +1,101 @@
+* B184_02: Passive 2-Mode COTS Thermal Network Mpemba Crossover (Hotter State Cools Faster)
+* FieldLean Module 184 — Pack 73 COTS Hardware Benchmark 02 (1 V = 1 K, W_ext = 0)
+* Two Identical Purely Passive 2-Node COTS Polypropylene-RC Thermal Networks:
+*   C_shell = 100 uF (ESR = 25 mOhm), C_core = 100 uF (ESR = 25 mOhm),
+*   R_shell_bath = 333.33 Ohm (G1 = 3.00003 mS), R_shell_core = 500.0 Ohm (G12 = 2.00000 mS),
+*   Ambient Bath = 300.0 K, 0 W Active Input!
+* Network A (Strictly Hotter Pre-Heated): T_shell_A(0) = 313.0 K, T_core_A(0) = 301.0 K (Mean = 307.0 K)
+* Network B (Warm Baseline):              T_shell_B(0) = 304.0 K, T_core_B(0) = 308.0 K (Mean = 306.0 K)
+
+.param T_BATH = 300.0
+.param C_SHELL = 100u
+.param C_CORE = 100u
+.param R_ESR = 25m
+.param R_SHELL_BATH = 333.33
+.param R_SHELL_CORE = 500.0
+
+* Isothermal 300.0 K ambient bath rail & zero-work external rail monitor
+Vbath tbath 0 DC {T_BATH}
+Vw_ext egnd 0 DC 0.0
+Rgnd_tie egnd 0 10Meg
+
+* ==============================================================================
+* NETWORK A: Strictly Hotter Pre-Heated State (313.0 K Shell, 301.0 K Core -> Mean 307.0 K)
+* ==============================================================================
+Cshell_a n_csa tbath {C_SHELL} ic=13.0
+Resr_sa tshell_a n_csa {R_ESR}
+Ccore_a n_cca tbath {C_CORE} ic=1.0
+Resr_ca tcore_a n_cca {R_ESR}
+Rsb_a tshell_a tbath {R_SHELL_BATH}
+Rsc_a tshell_a tcore_a {R_SHELL_CORE}
+
+* ==============================================================================
+* NETWORK B: Warm Baseline State (304.0 K Shell, 308.0 K Core -> Mean 306.0 K)
+* ==============================================================================
+Cshell_b n_csb tbath {C_SHELL} ic=4.0
+Resr_sb tshell_b n_csb {R_ESR}
+Ccore_b n_ccb tbath {C_CORE} ic=8.0
+Resr_cb tcore_b n_ccb {R_ESR}
+Rsb_b tshell_b tbath {R_SHELL_BATH}
+Rsc_b tshell_b tcore_b {R_SHELL_CORE}
+
+* High-Impedance Telemetry Monitors (0 A Load on RC Thermal Nodes)
+Bmean_a tmean_a 0 V = 0.5 * (v(tshell_a) + v(tcore_a))
+Bmean_b tmean_b 0 V = 0.5 * (v(tshell_b) + v(tcore_b))
+Bp_ext n_pext 0 V = v(egnd) * i(Vw_ext)
+
+.tran 50u 0.40 uic
+
+.control
+run
+let t_bath_0 = v(tbath)[0]
+let tshell_a0_k = v(n_csa)[0]
+let tcore_a0_k = v(n_cca)[0]
+let tshell_b0_k = v(n_csb)[0]
+let tcore_b0_k = v(n_ccb)[0]
+let tot_excess_a0_k = (tshell_a0_k - t_bath_0) + (tcore_a0_k - t_bath_0)
+let tot_excess_b0_k = (tshell_b0_k - t_bath_0) + (tcore_b0_k - t_bath_0)
+let mean_excess_a0_k = 0.5 * tot_excess_a0_k
+let mean_excess_b0_k = 0.5 * tot_excess_b0_k
+let tmean_a0_k = t_bath_0 + mean_excess_a0_k
+let tmean_b0_k = t_bath_0 + mean_excess_b0_k
+
+meas tran t_bath_k AVG v(tbath) from=50u to=0.40
+meas tran t_cross_s WHEN v(tmean_a)=v(tmean_b) FALL=1
+meas tran tmean_at_cross_k FIND v(tmean_a) AT=t_cross_s
+meas tran t_cool_300p5_a_s WHEN v(tmean_a)=300.5 FALL=1
+meas tran t_cool_300p5_b_s WHEN v(tmean_b)=300.5 FALL=1
+let cool_time_saved_s = t_cool_300p5_b_s - t_cool_300p5_a_s
+let cool_speedup_ratio = t_cool_300p5_b_s / t_cool_300p5_a_s
+
+meas tran tshell_a_250ms_k FIND v(tshell_a) AT=0.25
+meas tran tshell_b_250ms_k FIND v(tshell_b) AT=0.25
+meas tran tcore_a_250ms_k FIND v(tcore_a) AT=0.25
+meas tran tcore_b_250ms_k FIND v(tcore_b) AT=0.25
+meas tran w_ext_j INTEG v(n_pext) from=50u to=0.40
+
+echo "RESULT_B184_02_T_BATH_K=$&t_bath_k"
+echo "RESULT_B184_02_TSHELL_A0_K=$&tshell_a0_k"
+echo "RESULT_B184_02_TCORE_A0_K=$&tcore_a0_k"
+echo "RESULT_B184_02_TSHELL_B0_K=$&tshell_b0_k"
+echo "RESULT_B184_02_TCORE_B0_K=$&tcore_b0_k"
+echo "RESULT_B184_02_TMEAN_A0_K=$&tmean_a0_k"
+echo "RESULT_B184_02_TMEAN_B0_K=$&tmean_b0_k"
+echo "RESULT_B184_02_MEAN_EXCESS_A0_K=$&mean_excess_a0_k"
+echo "RESULT_B184_02_MEAN_EXCESS_B0_K=$&mean_excess_b0_k"
+echo "RESULT_B184_02_TOTAL_EXCESS_A0_K=$&tot_excess_a0_k"
+echo "RESULT_B184_02_TOTAL_EXCESS_B0_K=$&tot_excess_b0_k"
+echo "RESULT_B184_02_T_CROSS_S=$&t_cross_s"
+echo "RESULT_B184_02_TMEAN_AT_CROSS_K=$&tmean_at_cross_k"
+echo "RESULT_B184_02_T_COOL_300P5_A_S=$&t_cool_300p5_a_s"
+echo "RESULT_B184_02_T_COOL_300P5_B_S=$&t_cool_300p5_b_s"
+echo "RESULT_B184_02_COOL_TIME_SAVED_S=$&cool_time_saved_s"
+echo "RESULT_B184_02_COOL_SPEEDUP_RATIO=$&cool_speedup_ratio"
+echo "RESULT_B184_02_TSHELL_A_250MS_K=$&tshell_a_250ms_k"
+echo "RESULT_B184_02_TSHELL_B_250MS_K=$&tshell_b_250ms_k"
+echo "RESULT_B184_02_TCORE_A_250MS_K=$&tcore_a_250ms_k"
+echo "RESULT_B184_02_TCORE_B_250MS_K=$&tcore_b_250ms_k"
+echo "RESULT_B184_02_W_EXT_J=$&w_ext_j"
+quit
+.endc
+.end

@@ -1,0 +1,120 @@
+* B183_02: Symplectic Boucherot ZCS Electrocaloric MLCC Carousel vs Hard-Switched RC Rail Joule Swamping
+* Coupled Electro-Thermal COTS Benchmark (1 V = 1 K, 1 A = 1 W on thermal nodes)
+* Identical COTS BZT MLCC Arrays: C0 = 10 uF, alpha_ec = 40 nF/K, Resr = 28 mOhm, T_amb = 300 K, f = 400 Hz
+
+.param C0_val = 10u
+.param alpha_val = 40n
+.param Resr_val = 28m
+.param Tamb_val = 300.0
+.param Vdd_val = 60.0
+.param Cth_ec = 3.6m
+.param Cth_cold = 25m
+.param R_air_load = 2.0
+
+.model SW_RAIL SW(Ron=5m   Roff=10Meg Vt=2.5 Vh=0.2)
+.model SW_ZCS  SW(Ron=2m   Roff=10Meg Vt=2.5 Vh=0.2)
+.model SW_CLMP SW(Ron=60m  Roff=10Meg Vt=2.5 Vh=0.2)
+.model D_SYNC  D(Is=1e-3 Rs=2m N=0.15 Cjo=10p)
+.model SW_TH   SW(Ron=0.02 Roff=1.0   Vt=2.5 Vh=0.2)
+
+V_tamb tamb 0 DC {Tamb_val}
+
+Vclk_a1_hi clk_a1_hi 0 PULSE(0 5 5u    2u 2u 1220u 2500u)
+Vclk_a1_lo clk_a1_lo 0 PULSE(0 5 1255u 2u 2u 1220u 2500u)
+
+Vclk_zcs_up clk_zcs_up 0 PULSE(0 5 5u    1u 1u 232u 2500u)
+Vclk_top    clk_top    0 PULSE(0 5 242u  2u 2u 985u 2500u)
+Vclk_zcs_dn clk_zcs_dn 0 PULSE(0 5 1255u 1u 1u 232u 2500u)
+Vclk_bot    clk_bot    0 PULSE(0 5 1492u 2u 2u 985u 2500u)
+
+Vclk_th_hot  clk_th_hot  0 PULSE(0 5 225u  5u 5u 1000u 2500u)
+Vclk_th_cold clk_th_cold 0 PULSE(0 5 1475u 5u 5u 1000u 2500u)
+
+* ARM 1: Hard-Switched Resistive Rail
+Vdd1 vdd1 0 DC {Vdd_val}
+S1_hi vdd1 ep1 clk_a1_hi 0 SW_RAIL
+S1_lo ep1  0   clk_a1_lo 0 SW_RAIL
+
+Vesr1 ep1 n_esr1 DC 0
+Resr1 n_esr1 ec1 {Resr_val}
+Vsense_c1 ec1 cap1 DC 0
+C_base1 cap1 0 {C0_val} ic=0
+B_ec_e1 ec1 0 I = -({alpha_val}/{C0_val})*(V(th_ec1)-V(tamb))*I(Vsense_c1) - ({alpha_val}/{Cth_ec})*V(ec1)*I(Vsense_th1)
+
+Vsense_th1 th_ec1 th_cap1 DC 0
+C_th1 th_cap1 0 {Cth_ec} ic={Tamb_val}
+B_ec_th1 0 th_ec1 I = ({alpha_val}/{C0_val})*V(th_ec1)*V(ec1)*I(Vsense_c1) + I(Vesr1)*I(Vesr1)*{Resr_val}
+
+S1_th_hot  th_ec1 tamb    clk_th_hot  0 SW_TH
+S1_th_cold th_ec1 t_cold1 clk_th_cold 0 SW_TH
+C_cold1 t_cold1 0 {Cth_cold} ic={Tamb_val}
+Vload1 tamb n_load1 DC 0
+R_load1 n_load1 t_cold1 {R_air_load}
+
+* ARM 2: Symplectic Boucherot ZCS Carousel (Q_tank = 140.0)
+Vdd2 vdd2 0 DC {Vdd_val}
+C_mid vmid2 0 4700u ic=30.0
+R_mid_bleed vmid2 0 10Meg
+
+S2_zcs_up vmid2 n_up2 clk_zcs_up 0 SW_ZCS
+D2_up     n_up2 n_tank2 D_SYNC
+S2_zcs_dn vmid2 n_dn2 clk_zcs_dn 0 SW_ZCS
+D2_dn     n_tank2 n_dn2 D_SYNC
+
+L_bouch n_tank2 n_rl2 490u ic=0
+R_bouch n_rl2   ep2   18m
+
+S2_top vdd2 ep2 clk_top 0 SW_CLMP
+S2_bot ep2  0   clk_bot 0 SW_CLMP
+
+Vesr2 ep2 n_esr2 DC 0
+Resr2 n_esr2 ec2 {Resr_val}
+Vsense_c2 ec2 cap2 DC 0
+C_base2 cap2 0 {C0_val} ic=0
+B_ec_e2 ec2 0 I = -({alpha_val}/{C0_val})*(V(th_ec2)-V(tamb))*I(Vsense_c2) - ({alpha_val}/{Cth_ec})*V(ec2)*I(Vsense_th2)
+
+Vsense_th2 th_ec2 th_cap2 DC 0
+C_th2 th_cap2 0 {Cth_ec} ic={Tamb_val}
+B_ec_th2 0 th_ec2 I = ({alpha_val}/{C0_val})*V(th_ec2)*V(ec2)*I(Vsense_c2) + I(Vesr2)*I(Vesr2)*{Resr_val}
+
+S2_th_hot  th_ec2 tamb    clk_th_hot  0 SW_TH
+S2_th_cold th_ec2 t_cold2 clk_th_cold 0 SW_TH
+C_cold2 t_cold2 0 {Cth_cold} ic={Tamb_val}
+Vload2 tamb n_load2 DC 0
+R_load2 n_load2 t_cold2 {R_air_load}
+
+.ic V(ec1)=0 V(th_ec1)=300.0 V(t_cold1)=300.0 V(ec2)=0 V(th_ec2)=300.0 V(t_cold2)=300.0 V(vmid2)=30.0
+.options method=trap reltol=1e-4 abstol=1e-8 vntol=1e-6 maxord=2
+
+.control
+tran 2u 120m uic
+let p_in1_vec = -v(vdd1)*i(Vdd1)
+let p_vdd2_vec = -v(vdd2)*i(Vdd2)
+let q_cool1_vec = i(Vload1)
+let q_cool2_vec = i(Vload2)
+
+meas tran p_in_arm1 AVG p_in1_vec from=95m to=120m
+meas tran p_vdd_arm2 AVG p_vdd2_vec from=95m to=120m
+meas tran vmid_95m FIND v(vmid2) AT=95m
+meas tran vmid_120m FIND v(vmid2) AT=120m
+meas tran q_cool_arm1 AVG q_cool1_vec from=95m to=120m
+meas tran q_cool_arm2 AVG q_cool2_vec from=95m to=120m
+meas tran t_cold_arm1 AVG v(t_cold1) from=115m to=120m
+meas tran t_cold_arm2 AVG v(t_cold2) from=115m to=120m
+
+let p_cmid_arm2 = 0.5 * 4700e-6 * (vmid_95m*vmid_95m - vmid_120m*vmid_120m) / 0.025
+let p_in_arm2 = p_vdd_arm2 + p_cmid_arm2
+let p_reactive_circ = 400.0 * 10e-6 * 60.0 * 60.0
+let eta_recovery_pct = 100.0 * (1.0 - (p_in_arm2 / p_reactive_circ))
+let power_reduction_x = p_in_arm1 / p_in_arm2
+let cop_arm1 = q_cool_arm1 / p_in_arm1
+let cop_arm2 = q_cool_arm2 / p_in_arm2
+
+echo "RESULT_B183_02_REACTIVE_RECOVERY_PCT" $&eta_recovery_pct
+echo "RESULT_B183_02_POWER_REDUCTION_X" $&power_reduction_x
+echo "RESULT_B183_02_COP_ARM1" $&cop_arm1
+echo "RESULT_B183_02_COP_ARM2" $&cop_arm2
+echo "RESULT_B183_02_T_COLD_ARM2_K" $&t_cold_arm2
+quit
+.endc
+.end

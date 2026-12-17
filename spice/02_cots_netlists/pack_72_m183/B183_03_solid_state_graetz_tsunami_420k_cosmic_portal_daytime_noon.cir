@@ -1,0 +1,119 @@
+* B183_03: Solid-State Graetz Geometric Tsunami 420 K Cosmic Space-Portal Skin vs Monolithic Passive Sky Paint
+* Coupled Electro-Thermal Daytime Noon Benchmark (1 V = 1 K, 1 A = 1 W/m^2, Area = 1 m^2)
+
+.param Tamb_val   = 303.0
+.param Isolar_val = 1000.0
+.param Rsolar_val = 0.985
+.param Psol_val   = {Isolar_val * (1.0 - Rsolar_val)}
+
+.param h_nat_val   = 11.2
+.param C_bulk_val  = 2200.0
+.param U_top_a     = 3.48
+.param sig_paint_a = 1.70e-8
+
+.param h_ehd_val   = 110.0
+.param C_stage_val = {C_bulk_val / 16.0}
+.param U_top_b     = 0.30
+.param sig_space_b = 1.4783e-8
+.param sig_shldr_b = 6.52e-9
+.param G_ec1       = 1.372
+.param r_tsunami   = 1.036
+.param K_leak_stg  = 0.85
+.param P_loss_stg  = 22.5
+.param Vbus_val    = 48.0
+
+V_tamb tamb 0 DC {Tamb_val}
+Vbus_b vbus 0 DC {Vbus_val}
+
+* 3-Port Chiral Non-Reciprocal Polariton Horizon-Clutter Isolator
+.param G0_iso = 1.0
+.param gc_iso = 1.2243
+V_clut_wave n_clut_src 0 DC 25.29822128
+R_port2 n_clut_src p2_iso {1.0 / G0_iso}
+R_port1 p1_iso 0 {1.0 / G0_iso}
+R_port3 p3_iso 0 {1.0 / G0_iso}
+
+B_circ1 p1_iso 0 I = {gc_iso} * (V(p2_iso) - V(p3_iso))
+B_circ2 p2_iso 0 I = {gc_iso} * (V(p3_iso) - V(p1_iso))
+B_circ3 p3_iso 0 I = {gc_iso} * (V(p1_iso) - V(p2_iso))
+
+* ARM A: Un-Stripped Monolithic Passive Sky Paint
+C_bulk_a t_emit_a 0 {C_bulk_val} ic={Tamb_val}
+Vcool_a tamb n_cool_a DC 0
+R_nat_a n_cool_a t_emit_a {1.0 / h_nat_val}
+R_top_a tamb t_emit_a {1.0 / U_top_a}
+I_sol_a 0 t_emit_a DC {Psol_val}
+B_clut_a 0 t_emit_a I = {G0_iso} * V(p1_iso) * V(p1_iso)
+B_rad_a t_emit_a 0 I = {sig_paint_a} * pow(V(t_emit_a), 4)
+
+* ARM B: M183 GF5 EHD-Stripped (h_ehd = 110) + N = 4 Micro-Lamina Tsunami Cascade
+C_s1     th_s1     0 {C_stage_val} ic={Tamb_val}
+C_s2     th_s2     0 {C_stage_val} ic={Tamb_val}
+C_s3     th_s3     0 {C_stage_val} ic={Tamb_val}
+C_s4     th_s4     0 {C_stage_val} ic={Tamb_val}
+C_emit_b th_emit_b 0 {C_stage_val} ic={Tamb_val}
+
+Vcool_b tamb n_cool_b DC 0
+R_ehd_b n_cool_b th_s1 {1.0 / h_ehd_val}
+
+B_qc1 th_s1 0 I = ({G_ec1})*V(th_s1) - {K_leak_stg}*(V(th_s2)-V(th_s1)) - 0.5*{P_loss_stg}
+B_qh1 0 th_s2 I = ({G_ec1})*V(th_s2) - {K_leak_stg}*(V(th_s2)-V(th_s1)) + 0.5*{P_loss_stg}
+B_we1 vbus  0 I = (({G_ec1})*(V(th_s2)-V(th_s1)) + {P_loss_stg}) / V(vbus)
+
+B_qc2 th_s2 0 I = ({G_ec1*r_tsunami})*V(th_s2) - {K_leak_stg}*(V(th_s3)-V(th_s2)) - 0.5*{P_loss_stg}
+B_qh2 0 th_s3 I = ({G_ec1*r_tsunami})*V(th_s3) - {K_leak_stg}*(V(th_s3)-V(th_s2)) + 0.5*{P_loss_stg}
+B_we2 vbus  0 I = (({G_ec1*r_tsunami})*(V(th_s3)-V(th_s2)) + {P_loss_stg}) / V(vbus)
+
+B_qc3 th_s3 0 I = ({G_ec1*r_tsunami*r_tsunami})*V(th_s3) - {K_leak_stg}*(V(th_s4)-V(th_s3)) - 0.5*{P_loss_stg}
+B_qh3 0 th_s4 I = ({G_ec1*r_tsunami*r_tsunami})*V(th_s4) - {K_leak_stg}*(V(th_s4)-V(th_s3)) + 0.5*{P_loss_stg}
+B_we3 vbus  0 I = (({G_ec1*r_tsunami*r_tsunami})*(V(th_s4)-V(th_s3)) + {P_loss_stg}) / V(vbus)
+
+B_qc4 th_s4     0 I = ({G_ec1*pow(r_tsunami,3)})*V(th_s4) - {K_leak_stg}*(V(th_emit_b)-V(th_s4)) - 0.5*{P_loss_stg}
+B_qh4 0 th_emit_b I = ({G_ec1*pow(r_tsunami,3)})*V(th_emit_b) - {K_leak_stg}*(V(th_emit_b)-V(th_s4)) + 0.5*{P_loss_stg}
+B_we4 vbus      0 I = (({G_ec1*pow(r_tsunami,3)})*(V(th_emit_b)-V(th_s4)) + {P_loss_stg}) / V(vbus)
+
+I_sol_b 0 th_emit_b DC {Psol_val}
+B_clut_b 0 th_emit_b I = {G0_iso} * V(p1_iso) * V(p1_iso)
+R_aerogel_b th_emit_b tamb {1.0 / U_top_b}
+
+Vspace_b th_emit_b n_space_b DC 0
+B_space_b n_space_b 0 I = {sig_space_b} * pow(V(th_emit_b), 4)
+B_shldr_b th_emit_b 0 I = {sig_shldr_b} * (pow(V(th_emit_b), 4) - pow(V(tamb), 4))
+
+.ic V(t_emit_a)=303.0 V(th_s1)=303.0 V(th_s2)=303.0 V(th_s3)=303.0 V(th_s4)=303.0 V(th_emit_b)=303.0
+.options method=gear reltol=1e-5 abstol=1e-9 vntol=1e-7
+
+.control
+tran 50m 900 uic
+meas tran t_a_start FIND v(t_emit_a) AT=1m
+meas tran t_a_1s    FIND v(t_emit_a) AT=1001m
+meas tran t_b_start FIND v(th_s1)    AT=1m
+meas tran t_b_1s    FIND v(th_s1)    AT=1001m
+
+let dtdt_passive_ks = (t_a_start - t_a_1s) / 1.0
+let dtdt_m183_ks    = (t_b_start - t_b_1s) / 1.0
+let speedup_dtdt_x  = dtdt_m183_ks / dtdt_passive_ks
+
+meas tran p_cool_passive   FIND i(Vcool_a)   AT=900
+meas tran t_emit_m183_k    FIND v(th_emit_b) AT=900
+meas tran p_cool_m183      FIND i(Vcool_b)   AT=900
+meas tran p_to_space_m183  FIND i(Vspace_b)  AT=900
+meas tran i_bus_m183       FIND i(Vbus_b)    AT=900
+meas tran v_iso_p1         FIND v(p1_iso)    AT=900
+
+let p_elec_m183    = -48.0 * i_bus_m183
+let iso_db         = 10.0 * log10((v_iso_p1 * v_iso_p1) / 160.0)
+let cooling_gain_x = p_cool_m183 / p_cool_passive
+let delta_p_env    = p_elec_m183 + 15.0 - p_to_space_m183
+
+echo "RESULT_B183_03_CHIRAL_ISO_DB" $&iso_db
+echo "RESULT_B183_03_DTDT_SPEEDUP_X" $&speedup_dtdt_x
+echo "RESULT_B183_03_M183_DTDT_KS" $&dtdt_m183_ks
+echo "RESULT_B183_03_M183_T_EMIT_K" $&t_emit_m183_k
+echo "RESULT_B183_03_M183_P_COOL_WM2" $&p_cool_m183
+echo "RESULT_B183_03_COOLING_GAIN_X" $&cooling_gain_x
+echo "RESULT_B183_03_M183_P_TO_SPACE_WM2" $&p_to_space_m183
+echo "RESULT_B183_03_DELTA_P_ENV_WM2" $&delta_p_env
+quit
+.endc
+.end

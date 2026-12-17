@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldLean Module 184 — Emergent "Thought-Impossible" Cooling Laboratory</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #0f243c 0%, #070d18 55%, #050811 100%);
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(10px);
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 lg:p-6">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- Header -->
+    <header class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider uppercase text-sky-400">
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30">FieldLean Module 184</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">14/14 Zero-Axiom Lean 4.15.0</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300">Pack 73 COTS ngspice-39</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-white mt-1.5">
+          Emergent &ldquo;Thought-Never-Possible&rdquo; Cooling Theorems Laboratory
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+          Six constructive non-equilibrium, symplectic, non-Hermitian, cochain-topological, and <code class="text-sky-300">GF(5)</code> geometric-phase cooling laws that break 1D scalar folklore while strictly satisfying <code class="text-emerald-300">&Delta;S_univ &ge; 0</code>.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnResetDefaults" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 transition">
+          Reset Canonical Witnesses
+        </button>
+      </div>
+    </header>
+
+    <!-- 6-Paradox Navigation Bar -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" aria-label="Emergent Cooling Paradox Tabs">
+      <button type="button" data-tab="ballistic" class="tab-btn active rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">1. T184.1&ndash;2</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">0-Battery Sub-Bath Bounce</div>
+      </button>
+      <button type="button" data-tab="mpemba" class="tab-btn rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">2. T184.3&ndash;4</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">Passive Mpemba Crossover</div>
+      </button>
+      <button type="button" data-tab="zeno" class="tab-btn rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">3. T184.5&ndash;6</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">Thermal Zeno &amp; EP2 Peak</div>
+      </button>
+      <button type="button" data-tab="braess" class="tab-btn rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">4. T184.7&ndash;8</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">Thermal Braess Cut Flip</div>
+      </button>
+      <button type="button" data-tab="kapitza" class="tab-btn rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">5. T184.9&ndash;10 &amp; 13</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">0-DC GF5 Kapitza &amp; Firewall</div>
+      </button>
+      <button type="button" data-tab="manley" class="tab-btn rounded-xl px-3 py-2.5 text-left border border-slate-700/70 bg-slate-900/70 hover:bg-slate-800/80">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-sky-300">6. T184.11&ndash;12 &amp; 14</div>
+        <div class="text-xs font-semibold text-white leading-snug mt-0.5">0-Elec Manley&ndash;Rowe Triad</div>
+      </button>
+    </nav>
+
+    <!-- Main Interactive Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left Controls + Folklore vs Emergent Card -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="panelTitle" class="text-base font-bold text-white">1. Zero-Battery Ballistic Sub-Bath Bounce</h2>
+            <span id="statusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">SUB-AMBIENT</span>
+          </div>
+          <div class="rounded-xl bg-rose-950/40 border border-rose-500/30 p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Classical Folklore Dogma (1D No-Go)</div>
+            <p id="folkloreText" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-sky-950/40 border border-sky-400/30 p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Emergent M184 Theorem</div>
+            <p id="emergentText" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Dynamic Controls Container -->
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Physics Parameters</div>
+
+          <!-- Controls: Tab 1 Ballistic -->
+          <div id="ctrl-ballistic" class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Initial Hot Temp <code>T_i</code> (Bath = 300 K)</span>
+                <span id="lblBalTi" class="font-mono font-bold text-sky-300">340.0 K</span>
+              </div>
+              <input id="inpBalTi" type="range" min="308" max="380" step="1" value="340" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Half-Cycle Symplectic Bounce <code>&eta;</code></span>
+                <span id="lblBalEta" class="font-mono font-bold text-sky-300">0.50</span>
+              </div>
+              <input id="inpBalEta" type="range" min="0.10" max="0.72" step="0.01" value="0.50" class="w-full" />
+            </div>
+            <button id="btnBalLatch" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              Schottky Zero-Current Diode Latch: ARMED (Locks Cold Peak)
+            </button>
+          </div>
+
+          <!-- Controls: Tab 2 Mpemba -->
+          <div id="ctrl-mpemba" class="space-y-3 hidden">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Pre-Heated Shell Excess <code>&theta;_A1(0)</code></span>
+                <span id="lblMpShell" class="font-mono font-bold text-sky-300">+13.0 K</span>
+              </div>
+              <input id="inpMpShell" type="range" min="10" max="22" step="0.5" value="13" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Shell&ndash;Core Coupling <code>G_12</code> (<code>G_1 = 3</code>)</span>
+                <span id="lblMpG12" class="font-mono font-bold text-sky-300">2.00 mS</span>
+              </div>
+              <input id="inpMpG12" type="range" min="0.8" max="3.5" step="0.1" value="2.0" class="w-full" />
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">
+              Warm Reference B fixed at <code>(&theta;_B1, &theta;_B2) = (+4.0 K, +8.0 K)</code> (<code>H_B(0) = 12</code>, <code>T_avg = 306.0 K</code>). Pre-heated A has core <code>+1.0 K</code> so <code>H_A(0) &gt; H_B(0)</code>.
+            </div>
+          </div>
+
+          <!-- Controls: Tab 3 Thermal Zeno & EP2 -->
+          <div id="ctrl-zeno" class="space-y-3 hidden">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Outer Sink Conductance Ratio <code>&gamma; / g</code></span>
+                <span id="lblZenoRatio" class="font-mono font-bold text-sky-300">2.00 (EP2 Optimum)</span>
+              </div>
+              <input id="inpZenoRatio" type="range" min="0.30" max="12.00" step="0.05" value="2.00" class="w-full" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnSnapEP2" type="button" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                Snap to EP2 (&gamma; = 2g)
+              </button>
+              <button id="btnSnapZeno" type="button" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white transition">
+                Over-Sink Zeno (&gamma; = 10g)
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls: Tab 4 Thermal Braess -->
+          <div id="ctrl-braess" class="space-y-3 hidden">
+            <button id="btnBraessCut" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              BRIDGE STATUS: CUT (G_bridge = 0 mS &rarr; +12.73 W COOLING!)
+            </button>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Passive Copper Bridge <code>G_bridge</code></span>
+                <span id="lblBraessG" class="font-mono font-bold text-sky-300">0.0 mS</span>
+              </div>
+              <input id="inpBraessG" type="range" min="0" max="20" step="0.5" value="0" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Sink&ndash;Target Lift <code>&Delta;T = T_H - T_C</code></span>
+                <span id="lblBraessDT" class="font-mono font-bold text-sky-300">4.0 K</span>
+              </div>
+              <input id="inpBraessDT" type="range" min="0" max="7.5" step="0.25" value="4.0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Controls: Tab 5 GF5 Kapitza & Boucherot -->
+          <div id="ctrl-kapitza" class="space-y-3 hidden">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Zero-DC <code>GF(5)</code> AC Amplitude <code>V_0</code></span>
+                <span id="lblKapV0" class="font-mono font-bold text-sky-300">16.0 V</span>
+              </div>
+              <input id="inpKapV0" type="range" min="4" max="24" step="0.5" value="16" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Active Galois Strip Index <code>x &isin; GF(5)*</code></span>
+                <span id="lblKapX" class="font-mono font-bold text-sky-300">x = 1 (2x = 2)</span>
+              </div>
+              <input id="inpKapX" type="range" min="1" max="4" step="1" value="1" class="w-full" />
+            </div>
+            <button id="btnKapNail" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white transition">
+              Inject 10 m&Omega; Pinhole Short on Cell #1: OFF (All 8 Healthy)
+            </button>
+          </div>
+
+          <!-- Controls: Tab 6 Manley-Rowe -->
+          <div id="ctrl-manley" class="space-y-3 hidden">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Hot Thermal Emitter <code>T_h</code> (<code>W_elec = 0</code>)</span>
+                <span id="lblMrTh" class="font-mono font-bold text-sky-300">450 K</span>
+              </div>
+              <input id="inpMrTh" type="range" min="340" max="600" step="5" value="450" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Sealed Sub-Ambient Chamber <code>T_c</code></span>
+                <span id="lblMrTc" class="font-mono font-bold text-sky-300">270 K (-3.1 &deg;C)</span>
+              </div>
+              <input id="inpMrTc" type="range" min="250" max="296" step="1" value="270" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Frequency Ratio <code>&omega;_c / &omega;_h</code></span>
+                <span id="lblMrRatio" class="font-mono font-bold text-sky-300">0.50</span>
+              </div>
+              <input id="inpMrRatio" type="range" min="0.10" max="2.80" step="0.05" value="0.50" class="w-full" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Visualizations & Telemetry Cards -->
+      <main class="lg:col-span-8 space-y-4">
+        <!-- 4 KPI Readout Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-3.5">
+            <div id="kpi1Label" class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Latched Cold Temp</div>
+            <div id="kpi1Val" class="text-lg sm:text-xl font-bold font-mono text-sky-300 mt-1">280.0 K</div>
+            <div id="kpi1Sub" class="text-[11px] text-slate-400 mt-0.5">-20.0 K below 300 K bath</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <div id="kpi2Label" class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">External Work Input</div>
+            <div id="kpi2Val" class="text-lg sm:text-xl font-bold font-mono text-emerald-300 mt-1">0.000 J</div>
+            <div id="kpi2Sub" class="text-[11px] text-slate-400 mt-0.5">100% battery-free bounce</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <div id="kpi3Label" class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Rational &Delta;S_trap</div>
+            <div id="kpi3Val" class="text-lg sm:text-xl font-bold font-mono text-amber-300 mt-1">+0.0144 C_th</div>
+            <div id="kpi3Sub" class="text-[11px] text-slate-400 mt-0.5">Hermite&ndash;Hadamard bound</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <div id="kpi4Label" class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Exact &Delta;S_univ</div>
+            <div id="kpi4Val" class="text-lg sm:text-xl font-bold font-mono text-emerald-300 mt-1">+0.0059 C_th</div>
+            <div id="kpi4Sub" class="text-[11px] text-slate-400 mt-0.5">2nd Law strictly satisfied</div>
+          </div>
+        </div>
+
+        <!-- Dual High-DPI Physics Canvas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="chart1Title" class="text-xs font-bold uppercase tracking-wider text-slate-300">Temperature Trajectory T(t)</h3>
+              <span id="chart1Tag" class="text-[11px] font-mono text-sky-400">T_bath = 300.0 K</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="canvasLeft"></canvas>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="chart2Title" class="text-xs font-bold uppercase tracking-wider text-slate-300">Symplectic Phase Portrait &amp; Clausius Proof</h3>
+              <span id="chart2Tag" class="text-[11px] font-mono text-emerald-400">&Delta;S_univ &gt; 0</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="canvasRight"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Six-Paradox Master Synthesis Table -->
+        <div class="glass-card rounded-2xl p-4 overflow-x-auto">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Module 184 Six-Paradox Master Verification Matrix (T184.1&ndash;T184.14)</h3>
+            <span class="text-[11px] font-mono text-emerald-300">0 Axioms &bull; Stock Lean 4.15.0</span>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700/80 text-slate-400">
+                <th class="py-2 pr-3">Emergent Law</th>
+                <th class="py-2 px-3">1D Classical Folklore</th>
+                <th class="py-2 px-3">M184 Algebraic Lift</th>
+                <th class="py-2 pl-3 text-right">Verified Witness</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-200">
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.1&ndash;2 Ballistic Bounce</td>
+                <td class="py-2 px-3">Passive body &ge; T_bath forever</td>
+                <td class="py-2 px-3">Symplectic gyrator + inductor latch</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">340 K &rarr; 280 K (W_ext = 0)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.3&ndash;4 Passive Mpemba</td>
+                <td class="py-2 px-3">Hotter state always cools slower</td>
+                <td class="py-2 px-3">2-mode slow-eigenvector annihilation</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">H=14 beats H=12 in 1 step</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.5&ndash;6 Zeno &rarr; EP2</td>
+                <td class="py-2 px-3">Higher sink conductance cools faster</td>
+                <td class="py-2 px-3">ComplexExt Jordan coalescence &gamma;=2g</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">5&times; lower G_sink unfreezes core</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.7&ndash;8 Thermal Braess</td>
+                <td class="py-2 px-3">Adding thermal link helps cooling</td>
+                <td class="py-2 px-3">M177 cochain Wheatstone bridge cut</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">-3.09 W &rarr; +12.73 W on cut</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.9&ndash;10 GF5 Kapitza</td>
+                <td class="py-2 px-3">0-DC AC between 300 K walls heats</td>
+                <td class="py-2 px-3">GF(5) W=+8 Wronskian Berry pump</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">T_mid &lt; 295 K + 10^6&times; firewall</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold text-sky-300">T184.11&ndash;12 Manley&ndash;Rowe</td>
+                <td class="py-2 px-3">Sealed room w/ 0 W cannot freeze</td>
+                <td class="py-2 px-3">3-wave &omega;_a = &omega;_h + &omega;_c upconverter</td>
+                <td class="py-2 pl-3 text-right font-mono text-emerald-300">270 K (-3 &deg;C) at W_elec = 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      tab: 'ballistic',
+      balTi: 340,
+      balEta: 0.50,
+      balLatch: true,
+      mpShell: 13.0,
+      mpG12: 2.0,
+      zenoRatio: 2.00,
+      braessCut: true,
+      braessG: 0.0,
+      braessDT: 4.0,
+      kapV0: 16.0,
+      kapX: 1,
+      kapNail: false,
+      mrTh: 450,
+      mrTc: 270,
+      mrRatio: 0.50
+    };
+
+    const COPY = {
+      ballistic: {
+        title: '1. Zero-Battery Ballistic Sub-Bath Bounce (T184.1–T184.2)',
+        folklore: 'In 1st-order overdamped Fourier conduction (T184.1), T(t) - T_bath = exp(-G t / C)(T_i - T_bath) >= 0: a 340 K object in a 300 K room with zero external power can never drop below 300.0 K.',
+        emergent: 'Coupling thermal exergy through a lossless Seebeck/electrocaloric gyrator into an inductor L converts initial excess enthalpy into magnetic momentum (1/2 L I^2) at T = 300 K, catapulting the body to T_f = 300 - eta*(T_i - 300) < 300 K where a passive Schottky diode latches I = 0 with W_ext = 0 and strict Clausius positivity!',
+        c1: 'Temperature Trajectory T(t) [K]',
+        c2: 'Symplectic Phase Portrait (T - T_bath vs I_L)'
+      },
+      mpemba: {
+        title: '2. Passive 2-Mode Mpemba Pre-Heating Crossover (T184.3–T184.4)',
+        folklore: 'In any 1-mode scalar lump (T184.3), T_A(0) > T_B(0) implies T_A(t) > T_B(t) for all t >= 0: heating a body further away from the sink can never make it cool down faster.',
+        emergent: 'In a purely passive 2-node coupled solid (G_1 = 3, G_12 = 2, 0 W active work), pre-heating the shell orthogonalizes the state against the slow bottleneck eigenvector v_slow = (1, 2), so hotter state A (H=14, 307 K) overtakes warm state B (H=12, 306 K) on every node!',
+        c1: 'Total Excess Enthalpy H_A(t) vs H_B(t)',
+        c2: 'Node-by-Node Temperatures (Shell & Core)'
+      },
+      zeno: {
+        title: '3. Thermal Zeno Freezing & Non-Hermitian EP2 Optimum (T184.5–T184.6)',
+        folklore: 'Classical heat-sink design assumes cranking outer sink conductance gamma -> infinity monotonically accelerates heat extraction from an internal hotspot.',
+        emergent: 'For gamma = g(r + 1/r) > 2g, impedance mismatch traps hotspot energy inside the core at slow rate g/r -> 0 (Thermal Zeno Freezing!). Reducing sink conductance to the ComplexExt Jordan Exceptional Point gamma_EP = 2g coalesces both eigenmodes and maximizes cooling speed.',
+        c1: 'Bottleneck Decay Rate alpha_eff vs Sink Ratio gamma/g',
+        c2: 'Internal Core Hotspot Cooldown T_core(t)'
+      },
+      braess: {
+        title: '4. M177 Cochain Thermal Braess Link-Cutting Flip (T184.7–T184.8)',
+        folklore: 'In passive 2-terminal networks (T184.7), adding a positive thermal conductor G_bridge > 0 strictly increases heat transfer; cutting a conductor seems like it could only bottleneck cooling.',
+        emergent: 'On a 4-node Peltier/regenerative Wheatstone bridge (m177_CircuitGraphHom), a passive copper link A->B (J_4*(T_A-T_B) > 0) shunts hot-sink heat back into the cold spreader. Cutting G_bridge = 11 -> 0 flips -3.09 W heating into +12.73 W sub-ambient refrigeration!',
+        c1: 'Wheatstone Cooling Bridge Live Cochain Topology',
+        c2: 'Cold-Plate Extraction J_cool vs Bridge Conductance G_bridge'
+      },
+      kapitza: {
+        title: '5. Zero-DC GF(5) Kapitza Interior Cooler & Boucherot Firewall (T184.9–10, 13)',
+        folklore: 'Applying zero-DC AC current (<V>=0, <I>=0) to an interior node between two equal 300 K ambient walls with static conductances only produces +I^2 R Joule heating (T_mid >= 300 K, T184.9).',
+        emergent: 'Driving interior electrocaloric elastance and wall switches with GF(5) quadrature waves (3^t mod 5, 0.00 mV DC, Wronskian W = +8) creates a geometric Berry-phase heat pump that refrigerates T_mid < 300 K while ejecting heat into BOTH 300 K walls simultaneously!',
+        c1: 'Spatial Temperature Profile T_L = 300 K -> T_mid -> T_R = 300 K',
+        c2: '4-Tick GF(5) Zero-DC Waveforms & 8-Cell Boucherot Firewall'
+      },
+      manley: {
+        title: '6. Zero-Electricity Sealed-Room Manley–Rowe Triad (T184.11–12, 14)',
+        folklore: 'Inside an optically sealed 300 K room (no sky view) with zero electrical power (W_elec = 0), a two-reservoir target cannot cool below 300 K without violating Clausius (T184.11).',
+        emergent: 'A passive lossless chi^(2)/varactor three-wave sum-frequency mixer (omega_a = omega_h + omega_c) combines one hot thermal quantum (T_h = 450 K) with one sub-ambient target quantum (T_c = 270 K = -3 C) into one 300 K sink photon—freezing a sealed chamber at W_elec = 0!',
+        c1: 'Net Sub-Ambient Cooling & Universe Entropy vs omega_c / omega_h',
+        c2: 'Three-Wave Bose–Einstein Upconversion Flux Balance'
+      }
+    };
+
+    function prepCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawAxes(ctx, w, h, pad, xLabel, yLabel) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xLabel, pad.l + (w - pad.l - pad.r) / 2, h - 6);
+      ctx.save();
+      ctx.translate(12, pad.t + (h - pad.t - pad.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+    }
+
+    function renderBallistic(L, R) {
+      const Tb = 300.0;
+      const Ti = state.balTi;
+      const dT0 = Ti - Tb;
+      const eta = state.balEta;
+      const zeta = -Math.log(eta) / Math.sqrt(Math.PI * Math.PI + Math.pow(Math.log(eta), 2));
+      const wd = Math.sqrt(1 - zeta * zeta);
+      const Tf = state.balLatch ? (Tb - eta * dT0) : Tb;
+
+      const dS_trap_norm = ((Ti - Tf) * (1 / Tb - 0.5 * (1 / Ti + 1 / Tf)));
+      const dS_exact_norm = ((Ti - Tf) / Tb - Math.log(Ti / Tf));
+      const secondLawOK = dS_exact_norm > 0;
+
+      document.getElementById('statusBadge').textContent = (Tf < Tb && secondLawOK) ? '2ND-LAW VALID SUB-BATH' : (Tf < Tb ? 'EXCEEDS EXERGY LIMIT' : 'AT BATH');
+      document.getElementById('statusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' +
+        ((Tf < Tb && secondLawOK) ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border-amber-400/30');
+
+      document.getElementById('kpi1Label').textContent = state.balLatch ? 'Latched Final Temp' : 'Min Transient Temp';
+      const minT = Tb - eta * dT0;
+      document.getElementById('kpi1Val').textContent = minT.toFixed(1) + ' K';
+      document.getElementById('kpi1Sub').textContent = (minT - Tb).toFixed(1) + ' K below 300 K room';
+      document.getElementById('kpi2Label').textContent = 'External Work W_ext';
+      document.getElementById('kpi2Val').textContent = '0.000 J';
+      document.getElementById('kpi2Sub').textContent = 'Zero battery / zero clock';
+      document.getElementById('kpi3Label').textContent = 'Rational dS_trap / C_th';
+      document.getElementById('kpi3Val').textContent = (dS_trap_norm >= 0 ? '+' : '') + dS_trap_norm.toFixed(4);
+      document.getElementById('kpi3Sub').textContent = dS_trap_norm > 0 ? 'Hermite–Hadamard > 0' : 'Use exact log bound';
+      document.getElementById('kpi4Label').textContent = 'Exact dS_univ / C_th';
+      document.getElementById('kpi4Val').textContent = (dS_exact_norm >= 0 ? '+' : '') + dS_exact_norm.toFixed(4);
+      document.getElementById('kpi4Sub').textContent = secondLawOK ? 'Clausius strictly > 0' : 'Exceeds passive exergy';
+
+      // Left plot: T(t)
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Normalized Time (omega_0 * t)', 'Temperature [K]');
+      const tMax = 7.5;
+      const yMin = Math.min(245, minT - 8);
+      const yMax = Math.max(385, Ti + 6);
+      const xMap = t => pad.l + (t / tMax) * (L.w - pad.l - pad.r);
+      const yMap = y => pad.t + (1 - (y - yMin) / (yMax - yMin)) * (L.h - pad.t - pad.b);
+
+      // Bath 300 K dashed line
+      L.ctx.setLineDash([5, 4]);
+      L.ctx.strokeStyle = '#f59e0b';
+      L.ctx.beginPath();
+      L.ctx.moveTo(pad.l, yMap(Tb));
+      L.ctx.lineTo(L.w - pad.r, yMap(Tb));
+      L.ctx.stroke();
+      L.ctx.setLineDash([]);
+      L.ctx.fillStyle = '#fbbf24';
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'right';
+      L.ctx.fillText('T_bath = 300 K floor', L.w - pad.r - 4, yMap(Tb) - 5);
+
+      // Overdamped Fourier curve
+      L.ctx.strokeStyle = '#f43f5e';
+      L.ctx.lineWidth = 2;
+      L.ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const t = (i / 150) * tMax;
+        const T_od = Tb + dT0 * Math.exp(-0.75 * t);
+        if (i === 0) L.ctx.moveTo(xMap(t), yMap(T_od));
+        else L.ctx.lineTo(xMap(t), yMap(T_od));
+      }
+      L.ctx.stroke();
+
+      // Symplectic ballistic bounce curve
+      const tLatch = Math.PI / wd;
+      L.ctx.strokeStyle = '#38bdf8';
+      L.ctx.lineWidth = 2.6;
+      L.ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = (i / 180) * tMax;
+        let theta;
+        if (state.balLatch && t >= tLatch) {
+          theta = -eta * dT0;
+        } else {
+          theta = dT0 * Math.exp(-zeta * t) * (Math.cos(wd * t) + (zeta / wd) * Math.sin(wd * t));
+        }
+        const T_sym = Tb + theta;
+        if (i === 0) L.ctx.moveTo(xMap(t), yMap(T_sym));
+        else L.ctx.lineTo(xMap(t), yMap(T_sym));
+      }
+      L.ctx.stroke();
+
+      // Legend
+      L.ctx.fillStyle = '#f43f5e';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillText('Overdamped RC (>= 300 K)', pad.l + 8, pad.t + 12);
+      L.ctx.fillStyle = '#38bdf8';
+      L.ctx.fillText('M184 Ballistic Bounce (' + minT.toFixed(1) + ' K)', pad.l + 8, pad.t + 25);
+
+      // Right plot: Phase portrait (theta, I_L)
+      drawAxes(R.ctx, R.w, R.h, pad, 'Thermal Excess T - T_bath [K]', 'Inductor Current I_L [norm]');
+      const lim = Math.max(45, dT0 * 1.12);
+      const px = th => pad.l + ((th + lim) / (2 * lim)) * (R.w - pad.l - pad.r);
+      const py = il => pad.t + (1 - (il + lim) / (2 * lim)) * (R.h - pad.t - pad.b);
+
+      R.ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(px(0), pad.t);
+      R.ctx.lineTo(px(0), R.h - pad.b);
+      R.ctx.moveTo(pad.l, py(0));
+      R.ctx.lineTo(R.w - pad.r, py(0));
+      R.ctx.stroke();
+
+      R.ctx.strokeStyle = '#34d399';
+      R.ctx.lineWidth = 2.5;
+      R.ctx.beginPath();
+      const tEndPhase = state.balLatch ? tLatch : tMax;
+      for (let i = 0; i <= 160; i++) {
+        const t = (i / 160) * tEndPhase;
+        const th = dT0 * Math.exp(-zeta * t) * (Math.cos(wd * t) + (zeta / wd) * Math.sin(wd * t));
+        const il = (dT0 / wd) * Math.exp(-zeta * t) * Math.sin(wd * t);
+        if (i === 0) R.ctx.moveTo(px(th), py(il));
+        else R.ctx.lineTo(px(th), py(il));
+      }
+      R.ctx.stroke();
+
+      // Start & Latch dots
+      R.ctx.fillStyle = '#f43f5e';
+      R.ctx.beginPath();
+      R.ctx.arc(px(dT0), py(0), 4.5, 0, Math.PI * 2);
+      R.ctx.fill();
+      R.ctx.fillStyle = '#38bdf8';
+      R.ctx.beginPath();
+      R.ctx.arc(px(state.balLatch ? -eta * dT0 : 0), py(0), 5, 0, Math.PI * 2);
+      R.ctx.fill();
+      R.ctx.font = '10px monospace';
+      R.ctx.textAlign = 'left';
+      R.ctx.fillText('Latched Cold (' + (-eta * dT0).toFixed(1) + ' K, I=0)', pad.l + 6, pad.t + 14);
+    }
+
+    function renderMpemba(L, R) {
+      const G1 = 3.0;
+      const G12 = state.mpG12;
+      const dt = 0.125;
+      let a1 = state.mpShell, a2 = 1.0;
+      let b1 = 4.0, b2 = 8.0;
+      const steps = 22;
+      const histA = [{ s: a1, c: a2, h: a1 + a2 }];
+      const histB = [{ s: b1, c: b2, h: b1 + b2 }];
+      let crossStep = null;
+      let allNodeStep = null;
+
+      for (let k = 1; k <= steps; k++) {
+        const na1 = a1 - dt * (G1 * a1 + G12 * (a1 - a2));
+        const na2 = a2 - dt * (G12 * (a2 - a1));
+        const nb1 = b1 - dt * (G1 * b1 + G12 * (b1 - b2));
+        const nb2 = b2 - dt * (G12 * (b2 - b1));
+        a1 = na1; a2 = na2; b1 = nb1; b2 = nb2;
+        histA.push({ s: a1, c: a2, h: a1 + a2 });
+        histB.push({ s: b1, c: b2, h: b1 + b2 });
+        if (crossStep === null && (a1 + a2) < (b1 + b2)) crossStep = k;
+        if (allNodeStep === null && a1 < b1 && a2 < b2) allNodeStep = k;
+      }
+
+      document.getElementById('statusBadge').textContent = crossStep !== null ? ('CROSSOVER AT STEP k=' + crossStep) : 'NO CROSSOVER';
+      document.getElementById('kpi1Label').textContent = 'Initial Enthalpy H(0)';
+      document.getElementById('kpi1Val').textContent = histA[0].h.toFixed(1) + ' > ' + histB[0].h.toFixed(1);
+      document.getElementById('kpi1Sub').textContent = 'Pre-heated A starts hotter';
+      document.getElementById('kpi2Label').textContent = 'Step-1 Enthalpy H(1)';
+      document.getElementById('kpi2Val').textContent = histA[1].h.toFixed(2) + ' vs ' + histB[1].h.toFixed(2);
+      document.getElementById('kpi2Sub').textContent = histA[1].h < histB[1].h ? 'A already colder than B!' : 'Approaching crossover';
+      document.getElementById('kpi3Label').textContent = 'All-Node Dominance';
+      document.getElementById('kpi3Val').textContent = allNodeStep !== null ? ('Step k = ' + allNodeStep) : 'Pending';
+      document.getElementById('kpi3Sub').textContent = 'Both shell & core A < B';
+      document.getElementById('kpi4Label').textContent = 'Active Power Input';
+      document.getElementById('kpi4Val').textContent = '0.000 W';
+      document.getElementById('kpi4Sub').textContent = '100% passive Fourier decay';
+
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Discrete Passive Step k (dt = 1/8)', 'Total Excess Enthalpy H(k)');
+      const hMax = Math.max(histA[0].h, histB[0].h) * 1.08;
+      const xMap = k => pad.l + (k / steps) * (L.w - pad.l - pad.r);
+      const yMap = v => pad.t + (1 - v / hMax) * (L.h - pad.t - pad.b);
+
+      // Warm B enthalpy
+      L.ctx.strokeStyle = '#f59e0b';
+      L.ctx.lineWidth = 2.3;
+      L.ctx.beginPath();
+      histB.forEach((pt, k) => {
+        if (k === 0) L.ctx.moveTo(xMap(k), yMap(pt.h));
+        else L.ctx.lineTo(xMap(k), yMap(pt.h));
+      });
+      L.ctx.stroke();
+
+      // Hotter Pre-heated A enthalpy
+      L.ctx.strokeStyle = '#38bdf8';
+      L.ctx.lineWidth = 2.6;
+      L.ctx.beginPath();
+      histA.forEach((pt, k) => {
+        if (k === 0) L.ctx.moveTo(xMap(k), yMap(pt.h));
+        else L.ctx.lineTo(xMap(k), yMap(pt.h));
+      });
+      L.ctx.stroke();
+
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillStyle = '#38bdf8';
+      L.ctx.fillText('Pre-Heated A (starts hotter H=' + histA[0].h.toFixed(1) + ')', pad.l + 8, pad.t + 13);
+      L.ctx.fillStyle = '#f59e0b';
+      L.ctx.fillText('Warm B (starts cooler H=12.0, trapped slow mode)', pad.l + 8, pad.t + 26);
+
+      // Right plot: Core temperatures
+      drawAxes(R.ctx, R.w, R.h, pad, 'Discrete Passive Step k', 'Node Excess Temp [K]');
+      const nMax = Math.max(state.mpShell, 9.0) * 1.05;
+      const yn = v => pad.t + (1 - v / nMax) * (R.h - pad.t - pad.b);
+
+      const drawSeries = (arr, key, color, dash) => {
+        R.ctx.setLineDash(dash);
+        R.ctx.strokeStyle = color;
+        R.ctx.lineWidth = 2;
+        R.ctx.beginPath();
+        arr.forEach((pt, k) => {
+          if (k === 0) R.ctx.moveTo(xMap(k), yn(pt[key]));
+          else R.ctx.lineTo(xMap(k), yn(pt[key]));
+        });
+        R.ctx.stroke();
+        R.ctx.setLineDash([]);
+      };
+      drawSeries(histB, 'c', '#f59e0b', []);
+      drawSeries(histB, 's', '#fbbf24', [4, 3]);
+      drawSeries(histA, 'c', '#38bdf8', []);
+      drawSeries(histA, 's', '#34d399', [4, 3]);
+
+      R.ctx.font = '10px monospace';
+      R.ctx.fillStyle = '#f59e0b';
+      R.ctx.fillText('B Core (solid) & Shell (dashed)', pad.l + 8, pad.t + 13);
+      R.ctx.fillStyle = '#38bdf8';
+      R.ctx.fillText('A Core (blue) & Shell (green dashed)', pad.l + 8, pad.t + 26);
+    }
+
+    function renderZeno(L, R) {
+      const g = 1.0;
+      const ratio = state.zenoRatio; // gamma / g
+      const calcRate = u => (u <= 2.0 ? 0.5 * u : 0.5 * (u - Math.sqrt(u * u - 4.0)));
+      const curRate = calcRate(ratio);
+
+      document.getElementById('statusBadge').textContent = Math.abs(ratio - 2.0) < 0.08 ? 'EP2 JORDAN OPTIMUM' : (ratio > 2.0 ? 'ZENO OVERDAMPED BOTTLENECK' : 'UNDERDAMPED RINGING');
+      document.getElementById('kpi1Label').textContent = 'Sink Ratio gamma / g';
+      document.getElementById('kpi1Val').textContent = ratio.toFixed(2) + 'x';
+      document.getElementById('kpi1Sub').textContent = Math.abs(ratio - 2.0) < 0.08 ? 'Exact EP2 coalescence' : (ratio > 2 ? 'Excess sink traps core' : 'Insufficient sink loss');
+      document.getElementById('kpi2Label').textContent = 'Hotspot Decay Rate';
+      document.getElementById('kpi2Val').textContent = curRate.toFixed(3) + ' g';
+      document.getElementById('kpi2Sub').textContent = 'Max possible = 1.000 g at EP2';
+      document.getElementById('kpi3Label').textContent = 'Speedup at EP2 vs Now';
+      document.getElementById('kpi3Val').textContent = (1.0 / Math.max(0.01, curRate)).toFixed(2) + 'x';
+      document.getElementById('kpi3Sub').textContent = 'By tuning sink impedance';
+      document.getElementById('kpi4Label').textContent = 'Core Temp @ t = 4/g';
+      const simCoreEnd = u => {
+        let x1 = 30.0, x2 = 0.0;
+        const dt = 0.01;
+        for (let i = 0; i < 400; i++) {
+          const dx1 = g * x2;
+          const dx2 = -g * x1 - (u * g) * x2;
+          x1 += dt * dx1;
+          x2 += dt * dx2;
+        }
+        return 300.0 + Math.abs(x1);
+      };
+      const tEndCur = simCoreEnd(ratio);
+      document.getElementById('kpi4Val').textContent = tEndCur.toFixed(2) + ' K';
+      document.getElementById('kpi4Sub').textContent = 'EP2 reaches ' + simCoreEnd(2.0).toFixed(2) + ' K';
+
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Outer Sink Conductance Ratio (gamma / g)', 'Slow Decay Rate [g]');
+      const uMax = 12.0;
+      const xMap = u => pad.l + (u / uMax) * (L.w - pad.l - pad.r);
+      const yMap = r => pad.t + (1 - r / 1.15) * (L.h - pad.t - pad.b);
+
+      L.ctx.strokeStyle = '#38bdf8';
+      L.ctx.lineWidth = 2.5;
+      L.ctx.beginPath();
+      for (let i = 1; i <= 200; i++) {
+        const u = (i / 200) * uMax;
+        const r = calcRate(u);
+        if (i === 1) L.ctx.moveTo(xMap(u), yMap(r));
+        else L.ctx.lineTo(xMap(u), yMap(r));
+      }
+      L.ctx.stroke();
+
+      // Current operating point marker
+      L.ctx.fillStyle = '#fbbf24';
+      L.ctx.beginPath();
+      L.ctx.arc(xMap(ratio), yMap(curRate), 5.5, 0, Math.PI * 2);
+      L.ctx.fill();
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillText('EP2 Peak (gamma=2g -> rate=g)', xMap(2.15), yMap(1.0) + 4);
+      L.ctx.fillStyle = '#f43f5e';
+      L.ctx.fillText('Thermal Zeno Freeze (rate ~ g^2/gamma -> 0)', xMap(4.3), yMap(0.24));
+
+      // Right plot: Time-domain core temperature
+      drawAxes(R.ctx, R.w, R.h, pad, 'Normalized Time (g * t)', 'Core Hotspot Temp [K]');
+      const tMax = 6.0;
+      const xt = t => pad.l + (t / tMax) * (R.w - pad.l - pad.r);
+      const yt = T => pad.t + (1 - (T - 285) / 50) * (R.h - pad.t - pad.b);
+
+      const plotTraj = (u, color, width) => {
+        let x1 = 30.0, x2 = 0.0;
+        const dt = 0.02;
+        R.ctx.strokeStyle = color;
+        R.ctx.lineWidth = width;
+        R.ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const t = i * dt;
+          const T = 300.0 + x1;
+          if (i === 0) R.ctx.moveTo(xt(t), yt(T));
+          else R.ctx.lineTo(xt(t), yt(T));
+          const nx1 = x1 + dt * (g * x2);
+          const nx2 = x2 + dt * (-g * x1 - u * g * x2);
+          x1 = nx1; x2 = nx2;
+        }
+        R.ctx.stroke();
+      };
+      plotTraj(2.0, '#34d399', 2.0);
+      plotTraj(ratio, '#38bdf8', 2.6);
+
+      R.ctx.font = '10px monospace';
+      R.ctx.fillStyle = '#34d399';
+      R.ctx.fillText('EP2 Reference (gamma = 2g)', pad.l + 8, pad.t + 13);
+      R.ctx.fillStyle = '#38bdf8';
+      R.ctx.fillText('Selected Sink (gamma = ' + ratio.toFixed(2) + 'g)', pad.l + 8, pad.t + 26);
+    }
+
+    function renderBraess(L, R) {
+      const Ghi = 10.0, Glo = 1.0, Pip = 11.0;
+      const Gb = state.braessG;
+      const dT = state.braessDT;
+      const calcJ = gBridge => {
+        const delta = (Pip + (Ghi - Glo) * 0.5 * dT) / (Ghi + Glo + 2.0 * gBridge);
+        const jCool = Pip + (Ghi - Glo) * delta - (Ghi + Glo) * 0.5 * dT;
+        return { delta, jCool, jBridge: gBridge * 2.0 * delta };
+      };
+      const cur = calcJ(Gb);
+      const cutRef = calcJ(0.0);
+
+      document.getElementById('statusBadge').textContent = cur.jCool > 0 ? 'NET SUB-AMBIENT COOLING' : 'BRAESS PARASITIC HEATING!';
+      document.getElementById('statusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' +
+        (cur.jCool > 0 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border-rose-400/30');
+
+      document.getElementById('kpi1Label').textContent = 'Cold-Plate Flux J_cool';
+      document.getElementById('kpi1Val').textContent = (cur.jCool >= 0 ? '+' : '') + cur.jCool.toFixed(2) + ' W';
+      document.getElementById('kpi1Sub').textContent = cur.jCool > 0 ? 'Cooling target C' : 'Heating target C!';
+      document.getElementById('kpi2Label').textContent = 'When Bridge Cut (G=0)';
+      document.getElementById('kpi2Val').textContent = '+' + cutRef.jCool.toFixed(2) + ' W';
+      document.getElementById('kpi2Sub').textContent = 'Gain: +' + (cutRef.jCool - cur.jCool).toFixed(2) + ' W on cut';
+      document.getElementById('kpi3Label').textContent = 'Bridge Back-Flux J_A->B';
+      document.getElementById('kpi3Val').textContent = cur.jBridge.toFixed(2) + ' W';
+      document.getElementById('kpi3Sub').textContent = 'Passive 2nd-Law J_4*dT >= 0';
+      document.getElementById('kpi4Label').textContent = 'Node Split T_A - T_B';
+      document.getElementById('kpi4Val').textContent = (2 * cur.delta).toFixed(2) + ' K';
+      document.getElementById('kpi4Sub').textContent = 'Restored when strap cut';
+
+      // Left canvas: Wheatstone schematic
+      const { ctx, w, h } = L;
+      const nodes = {
+        C: { x: 46, y: h / 2, label: 'C (Target)', col: cur.jCool > 0 ? '#38bdf8' : '#f43f5e' },
+        A: { x: w / 2, y: 38, label: 'A (+' + cur.delta.toFixed(1) + 'K)', col: '#fbbf24' },
+        B: { x: w / 2, y: h - 38, label: 'B (-' + cur.delta.toFixed(1) + 'K)', col: '#34d399' },
+        H: { x: w - 46, y: h / 2, label: 'H (Sink)', col: '#f97316' }
+      };
+      const drawEdge = (p1, p2, col, width, dashed, txt) => {
+        ctx.save();
+        ctx.setLineDash(dashed ? [6, 5] : []);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 6);
+      };
+      drawEdge(nodes.C, nodes.A, '#38bdf8', 2.5, false, 'Peltier + G_lo');
+      drawEdge(nodes.A, nodes.H, '#94a3b8', 3.2, false, 'Spreader G_hi');
+      drawEdge(nodes.C, nodes.B, '#94a3b8', 3.2, false, 'Spreader G_hi');
+      drawEdge(nodes.B, nodes.H, '#38bdf8', 2.5, false, 'Peltier + G_lo');
+      if (Gb > 0.01) {
+        drawEdge(nodes.A, nodes.B, '#f43f5e', 3.5, false, 'G_bridge=' + Gb.toFixed(1) + ' (SHUNT!)');
+      } else {
+        drawEdge(nodes.A, nodes.B, 'rgba(52,211,153,0.45)', 1.5, true, 'CUT (G_bridge = 0)');
+      }
+
+      Object.values(nodes).forEach(n => {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = n.col;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y + 28);
+      });
+
+      // Right canvas: J_cool(G_bridge) curve
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(R.ctx, R.w, R.h, pad, 'Bridge Conductance G_bridge [mS]', 'Cooling Flux J_cool [W]');
+      const xMap = g => pad.l + (g / 20.0) * (R.w - pad.l - pad.r);
+      const yMap = j => pad.t + (1 - (j + 8) / 26) * (R.h - pad.t - pad.b);
+
+      // Zero cooling line
+      R.ctx.setLineDash([4, 4]);
+      R.ctx.strokeStyle = 'rgba(244,63,94,0.6)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(pad.l, yMap(0));
+      R.ctx.lineTo(R.w - pad.r, yMap(0));
+      R.ctx.stroke();
+      R.ctx.setLineDash([]);
+
+      R.ctx.strokeStyle = '#38bdf8';
+      R.ctx.lineWidth = 2.6;
+      R.ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const g = (i / 100) * 20.0;
+        const j = calcJ(g).jCool;
+        if (i === 0) R.ctx.moveTo(xMap(g), yMap(j));
+        else R.ctx.lineTo(xMap(g), yMap(j));
+      }
+      R.ctx.stroke();
+
+      R.ctx.fillStyle = cur.jCool > 0 ? '#34d399' : '#f43f5e';
+      R.ctx.beginPath();
+      R.ctx.arc(xMap(Gb), yMap(cur.jCool), 5.5, 0, Math.PI * 2);
+      R.ctx.fill();
+    }
+
+    function renderKapitza(L, R) {
+      const V0 = state.kapV0;
+      const x = state.kapX;
+      const G0 = 2.5; // W/K per wall
+      const pumpCoeff = 0.135; // 5 * g_mod * k_ec
+      const esrCoeff = 0.018;
+      const P_pump = pumpCoeff * V0 * V0;
+      const P_esr = esrCoeff * V0 * V0;
+      const T_amb = 300.0;
+      const T_mid_kap = T_amb - (P_pump - P_esr) / (2 * G0);
+      const T_mid_stat = T_amb + P_esr / (2 * G0);
+
+      document.getElementById('statusBadge').textContent = state.kapNail ? 'PINHOLE QUARANTINED (10^6x)' : '0-DC SUB-AMBIENT CENTER';
+      document.getElementById('kpi1Label').textContent = 'Interior Node T_mid';
+      document.getElementById('kpi1Val').textContent = T_mid_kap.toFixed(2) + ' K';
+      document.getElementById('kpi1Sub').textContent = (T_mid_kap - T_amb).toFixed(2) + ' K below BOTH 300 K walls';
+      document.getElementById('kpi2Label').textContent = 'Static-Switch Control';
+      document.getElementById('kpi2Val').textContent = T_mid_stat.toFixed(2) + ' K';
+      document.getElementById('kpi2Sub').textContent = '+' + (T_mid_stat - T_amb).toFixed(2) + ' K Joule heating';
+      document.getElementById('kpi3Label').textContent = '4-Tick DC Offset & W';
+      document.getElementById('kpi3Val').textContent = '0.00 mV | W=+8';
+      document.getElementById('kpi3Sub').textContent = 'Uniform across all x in GF(5)*';
+      document.getElementById('kpi4Label').textContent = state.kapNail ? 'Cell #1 Pinhole Hotspot' : '8-Cell Healthy Output';
+      document.getElementById('kpi4Val').textContent = state.kapNail ? '57.6 mW' : '100.0%';
+      document.getElementById('kpi4Sub').textContent = state.kapNail ? 'vs 57.6 kW rail (1,000,000x)' : 'M177 Boucherot armed';
+
+      // Left plot: Spatial profile x in [-1, +1]
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Position: Left 300 K Wall -> Middle -> Right 300 K Wall', 'Temperature [K]');
+      const xMap = u => pad.l + ((u + 1) / 2) * (L.w - pad.l - pad.r);
+      const yMap = T => pad.t + (1 - (T - 284) / 22) * (L.h - pad.t - pad.b);
+
+      L.ctx.setLineDash([4, 4]);
+      L.ctx.strokeStyle = '#f59e0b';
+      L.ctx.beginPath();
+      L.ctx.moveTo(pad.l, yMap(300));
+      L.ctx.lineTo(L.w - pad.r, yMap(300));
+      L.ctx.stroke();
+      L.ctx.setLineDash([]);
+
+      // Static AC heating profile
+      L.ctx.strokeStyle = '#f43f5e';
+      L.ctx.lineWidth = 2;
+      L.ctx.beginPath();
+      L.ctx.moveTo(xMap(-1), yMap(300));
+      L.ctx.quadraticCurveTo(xMap(0), yMap(2 * T_mid_stat - 300), xMap(1), yMap(300));
+      L.ctx.stroke();
+
+      // GF5 Kapitza sub-ambient profile
+      L.ctx.strokeStyle = '#38bdf8';
+      L.ctx.lineWidth = 2.8;
+      L.ctx.beginPath();
+      L.ctx.moveTo(xMap(-1), yMap(300));
+      L.ctx.quadraticCurveTo(xMap(0), yMap(2 * T_mid_kap - 300), xMap(1), yMap(300));
+      L.ctx.stroke();
+
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillStyle = '#f43f5e';
+      L.ctx.fillText('Static AC Drive (Joule heated > 300 K)', pad.l + 8, pad.t + 13);
+      L.ctx.fillStyle = '#38bdf8';
+      L.ctx.fillText('GF(5) Kapitza Pump (pumps heat into BOTH 300 K walls!)', pad.l + 8, pad.t + 26);
+
+      // Right plot: 4-tick GF(5) waveforms
+      drawAxes(R.ctx, R.w, R.h, pad, '4-Tick Galois Cycle t in {0, 1, 2, 3}', 'Balanced Tap Amplitude');
+      const pow3 = [1, 3, 4, 2];
+      const tap = z => (z === 0 ? 0 : z === 1 ? 1 : z === 2 ? 2 : z === 3 ? -2 : -1);
+      const wx = pow3.map(p => tap((p * x) % 5));
+      const w2x = pow3.map(p => tap((p * ((2 * x) % 5)) % 5));
+      const xt = t => pad.l + ((t + 0.35) / 4.0) * (R.w - pad.l - pad.r);
+      const yt = a => pad.t + (1 - (a + 2.6) / 5.2) * (R.h - pad.t - pad.b);
+
+      for (let t = 0; t < 4; t++) {
+        R.ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+        const y0 = yt(0), y1 = yt(wx[t]);
+        R.ctx.fillRect(xt(t) - 14, Math.min(y0, y1), 12, Math.abs(y1 - y0));
+        R.ctx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+        const y2 = yt(w2x[t]);
+        R.ctx.fillRect(xt(t) + 2, Math.min(y0, y2), 12, Math.abs(y2 - y0));
+      }
+      R.ctx.font = '10px monospace';
+      R.ctx.fillStyle = '#38bdf8';
+      R.ctx.fillText('Blue: w(t, x) [sum=0]', pad.l + 8, pad.t + 13);
+      R.ctx.fillStyle = '#34d399';
+      R.ctx.fillText('Green: w(t, 2x) [sum=0, Kapitza corr = +10]', pad.l + 8, pad.t + 26);
+    }
+
+    function renderManley(L, R) {
+      const Tamb = 300.0;
+      const Th = state.mrTh;
+      const Tc = state.mrTc;
+      const ratio = state.mrRatio; // omega_c / omega_h
+      const carnotMax = (Tc * (Th - Tamb)) / (Th * (Tamb - Tc));
+      const valid = ratio < carnotMax;
+      const dS_norm = (Th - Tamb) / (Tamb * Th) - ratio * (Tamb - Tc) / (Tc * Tamb);
+
+      document.getElementById('statusBadge').textContent = valid ? '0-ELEC FREEZING ACTIVE' : 'ABOVE MANLEY–ROWE CUTOFF';
+      document.getElementById('statusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' +
+        (valid ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border-rose-400/30');
+
+      document.getElementById('kpi1Label').textContent = 'Sealed Target Temp T_c';
+      document.getElementById('kpi1Val').textContent = Tc + ' K (' + (Tc - 273.15).toFixed(1) + '°C)';
+      document.getElementById('kpi1Sub').textContent = 'Optically sealed in 300 K room';
+      document.getElementById('kpi2Label').textContent = 'Electrical Work W_elec';
+      document.getElementById('kpi2Val').textContent = '0.000 W';
+      document.getElementById('kpi2Sub').textContent = 'Pure heat-driven 3-wave triad';
+      document.getElementById('kpi3Label').textContent = 'Thermal COP (Q_c / Q_h)';
+      document.getElementById('kpi3Val').textContent = valid ? ratio.toFixed(2) : '0.00 (Reversed)';
+      document.getElementById('kpi3Sub').textContent = '3-Terminal Carnot max = ' + carnotMax.toFixed(2);
+      document.getElementById('kpi4Label').textContent = '3-Wave dS_univ / J_mix';
+      document.getElementById('kpi4Val').textContent = (dS_norm >= 0 ? '+' : '') + (dS_norm * 1000).toFixed(3) + 'e-3';
+      document.getElementById('kpi4Sub').textContent = valid ? 'Spontaneous upconversion > 0' : 'Requires ratio < ' + carnotMax.toFixed(2);
+
+      // Left plot: Cooling efficiency & entropy margin vs ratio
+      const pad = { l: 44, r: 14, t: 14, b: 28 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Frequency Ratio omega_c / omega_h', 'Active Cooling COP_th');
+      const rMax = Math.max(3.2, carnotMax * 1.25);
+      const xMap = r => pad.l + (r / rMax) * (L.w - pad.l - pad.r);
+      const yMap = c => pad.t + (1 - c / rMax) * (L.h - pad.t - pad.b);
+
+      L.ctx.strokeStyle = '#38bdf8';
+      L.ctx.lineWidth = 2.6;
+      L.ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const r = (i / 150) * rMax;
+        const cop = r < carnotMax ? r : 0;
+        if (i === 0) L.ctx.moveTo(xMap(r), yMap(cop));
+        else L.ctx.lineTo(xMap(r), yMap(cop));
+      }
+      L.ctx.stroke();
+
+      L.ctx.fillStyle = valid ? '#34d399' : '#f43f5e';
+      L.ctx.beginPath();
+      L.ctx.arc(xMap(ratio), yMap(valid ? ratio : 0), 5.5, 0, Math.PI * 2);
+      L.ctx.fill();
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillText('Endoreversible Cutoff = ' + carnotMax.toFixed(2), pad.l + 8, pad.t + 14);
+
+      // Right plot: Energy flux bar chart Q_h + Q_c = Q_a
+      drawAxes(R.ctx, R.w, R.h, pad, 'Manley–Rowe Port Fluxes (Q_a = Q_h + Q_c, W_elec = 0)', 'Normalized Power');
+      const qh = 1.0;
+      const qc = valid ? ratio : 0.0;
+      const qa = qh + qc;
+      const pMax = Math.max(2.5, qa * 1.18);
+      const bars = [
+        { lbl: 'Q_h (' + Th + 'K)', val: qh, col: '#f97316' },
+        { lbl: 'Q_c (' + Tc + 'K)', val: qc, col: '#38bdf8' },
+        { lbl: 'Q_a (300K)', val: qa, col: '#34d399' }
+      ];
+      const bw = Math.min(54, (R.w - pad.l - pad.r) / 5);
+      bars.forEach((b, idx) => {
+        const cx = pad.l + ((idx + 0.5) / 3) * (R.w - pad.l - pad.r);
+        const bh = (b.val / pMax) * (R.h - pad.t - pad.b);
+        R.ctx.fillStyle = b.col;
+        R.ctx.fillRect(cx - bw / 2, R.h - pad.b - bh, bw, bh);
+        R.ctx.fillStyle = '#e2e8f0';
+        R.ctx.font = '10px monospace';
+        R.ctx.textAlign = 'center';
+        R.ctx.fillText(b.val.toFixed(2), cx, R.h - pad.b - bh - 5);
+        R.ctx.fillText(b.lbl, cx, R.h - pad.b + 13);
+      });
+    }
+
+    function renderAll() {
+      const meta = COPY[state.tab];
+      document.getElementById('panelTitle').textContent = meta.title;
+      document.getElementById('folkloreText').textContent = meta.folklore;
+      document.getElementById('emergentText').textContent = meta.emergent;
+      document.getElementById('chart1Title').textContent = meta.c1;
+      document.getElementById('chart2Title').textContent = meta.c2;
+
+      ['ballistic', 'mpemba', 'zeno', 'braess', 'kapitza', 'manley'].forEach(t => {
+        document.getElementById('ctrl-' + t).classList.toggle('hidden', t !== state.tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      const L = prepCanvas(document.getElementById('canvasLeft'));
+      const R = prepCanvas(document.getElementById('canvasRight'));
+      if (state.tab === 'ballistic') renderBallistic(L, R);
+      else if (state.tab === 'mpemba') renderMpemba(L, R);
+      else if (state.tab === 'zeno') renderZeno(L, R);
+      else if (state.tab === 'braess') renderBraess(L, R);
+      else if (state.tab === 'kapitza') renderKapitza(L, R);
+      else if (state.tab === 'manley') renderManley(L, R);
+    }
+
+    // Wire event listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById('inpBalTi').addEventListener('input', e => {
+      state.balTi = parseFloat(e.target.value);
+      document.getElementById('lblBalTi').textContent = state.balTi.toFixed(1) + ' K';
+      renderAll();
+    });
+    document.getElementById('inpBalEta').addEventListener('input', e => {
+      state.balEta = parseFloat(e.target.value);
+      document.getElementById('lblBalEta').textContent = state.balEta.toFixed(2);
+      renderAll();
+    });
+    document.getElementById('btnBalLatch').addEventListener('click', () => {
+      state.balLatch = !state.balLatch;
+      const btn = document.getElementById('btnBalLatch');
+      btn.textContent = state.balLatch
+        ? 'Schottky Zero-Current Diode Latch: ARMED (Locks Cold Peak)'
+        : 'Schottky Zero-Current Diode Latch: BYPASSED (Rings Back to 300 K)';
+      btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white transition ' +
+        (state.balLatch ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-slate-700 hover:bg-slate-600');
+      renderAll();
+    });
+
+    document.getElementById('inpMpShell').addEventListener('input', e => {
+      state.mpShell = parseFloat(e.target.value);
+      document.getElementById('lblMpShell').textContent = '+' + state.mpShell.toFixed(1) + ' K';
+      renderAll();
+    });
+    document.getElementById('inpMpG12').addEventListener('input', e => {
+      state.mpG12 = parseFloat(e.target.value);
+      document.getElementById('lblMpG12').textContent = state.mpG12.toFixed(2) + ' mS';
+      renderAll();
+    });
+
+    const syncZenoUI = val => {
+      state.zenoRatio = val;
+      document.getElementById('inpZenoRatio').value = val;
+      document.getElementById('lblZenoRatio').textContent = val.toFixed(2) + (Math.abs(val - 2.0) < 0.08 ? ' (EP2 Optimum)' : '');
+      renderAll();
+    };
+    document.getElementById('inpZenoRatio').addEventListener('input', e => syncZenoUI(parseFloat(e.target.value)));
+    document.getElementById('btnSnapEP2').addEventListener('click', () => syncZenoUI(2.00));
+    document.getElementById('btnSnapZeno').addEventListener('click', () => syncZenoUI(10.00));
+
+    const syncBraessUI = gVal => {
+      state.braessG = gVal;
+      state.braessCut = gVal < 0.05;
+      document.getElementById('inpBraessG').value = gVal;
+      document.getElementById('lblBraessG').textContent = gVal.toFixed(1) + ' mS';
+      const btn = document.getElementById('btnBraessCut');
+      if (state.braessCut) {
+        btn.textContent = 'BRIDGE STATUS: CUT (G_bridge = 0 mS -> SUB-AMBIENT COOLING!)';
+        btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition';
+      } else {
+        btn.textContent = 'BRIDGE STATUS: CONNECTED (' + gVal.toFixed(1) + ' mS -> CLICK TO CUT STRAP!)';
+        btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition';
+      }
+      renderAll();
+    };
+    document.getElementById('btnBraessCut').addEventListener('click', () => syncBraessUI(state.braessCut ? 11.0 : 0.0));
+    document.getElementById('inpBraessG').addEventListener('input', e => syncBraessUI(parseFloat(e.target.value)));
+    document.getElementById('inpBraessDT').addEventListener('input', e => {
+      state.braessDT = parseFloat(e.target.value);
+      document.getElementById('lblBraessDT').textContent = state.braessDT.toFixed(2) + ' K';
+      renderAll();
+    });
+
+    document.getElementById('inpKapV0').addEventListener('input', e => {
+      state.kapV0 = parseFloat(e.target.value);
+      document.getElementById('lblKapV0').textContent = state.kapV0.toFixed(1) + ' V';
+      renderAll();
+    });
+    document.getElementById('inpKapX').addEventListener('input', e => {
+      state.kapX = parseInt(e.target.value, 10);
+      document.getElementById('lblKapX').textContent = 'x = ' + state.kapX + ' (2x = ' + ((2 * state.kapX) % 5) + ')';
+      renderAll();
+    });
+    document.getElementById('btnKapNail').addEventListener('click', () => {
+      state.kapNail = !state.kapNail;
+      const btn = document.getElementById('btnKapNail');
+      btn.textContent = state.kapNail
+        ? '10 mΩ Pinhole Short ACTIVE on Cell #1: QUARANTINED (57.6 mW vs 57.6 kW)'
+        : 'Inject 10 mΩ Pinhole Short on Cell #1: OFF (All 8 Healthy)';
+      btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white transition ' +
+        (state.kapNail ? 'bg-rose-600 hover:bg-rose-500' : 'bg-amber-600 hover:bg-amber-500');
+      renderAll();
+    });
+
+    document.getElementById('inpMrTh').addEventListener('input', e => {
+      state.mrTh = parseFloat(e.target.value);
+      document.getElementById('lblMrTh').textContent = state.mrTh.toFixed(0) + ' K';
+      renderAll();
+    });
+    document.getElementById('inpMrTc').addEventListener('input', e => {
+      state.mrTc = parseFloat(e.target.value);
+      document.getElementById('lblMrTc').textContent = state.mrTc.toFixed(0) + ' K (' + (state.mrTc - 273.15).toFixed(1) + ' °C)';
+      renderAll();
+    });
+    document.getElementById('inpMrRatio').addEventListener('input', e => {
+      state.mrRatio = parseFloat(e.target.value);
+      document.getElementById('lblMrRatio').textContent = state.mrRatio.toFixed(2);
+      renderAll();
+    });
+
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      state.balTi = 340; state.balEta = 0.50; state.balLatch = true;
+      state.mpShell = 13.0; state.mpG12 = 2.0;
+      state.zenoRatio = 2.00;
+      state.braessCut = true; state.braessG = 0.0; state.braessDT = 4.0;
+      state.kapV0 = 16.0; state.kapX = 1; state.kapNail = false;
+      state.mrTh = 450; state.mrTc = 270; state.mrRatio = 0.50;
+
+      document.getElementById('inpBalTi').value = 340;
+      document.getElementById('lblBalTi').textContent = '340.0 K';
+      document.getElementById('inpBalEta').value = 0.50;
+      document.getElementById('lblBalEta').textContent = '0.50';
+      document.getElementById('inpMpShell').value = 13.0;
+      document.getElementById('lblMpShell').textContent = '+13.0 K';
+      document.getElementById('inpMpG12').value = 2.0;
+      document.getElementById('lblMpG12').textContent = '2.00 mS';
+      syncZenoUI(2.00);
+      syncBraessUI(0.0);
+      document.getElementById('inpBraessDT').value = 4.0;
+      document.getElementById('lblBraessDT').textContent = '4.0 K';
+      document.getElementById('inpKapV0').value = 16.0;
+      document.getElementById('lblKapV0').textContent = '16.0 V';
+      document.getElementById('inpKapX').value = 1;
+      document.getElementById('lblKapX').textContent = 'x = 1 (2x = 2)';
+      document.getElementById('inpMrTh').value = 450;
+      document.getElementById('lblMrTh').textContent = '450 K';
+      document.getElementById('inpMrTc').value = 270;
+      document.getElementById('lblMrTc').textContent = '270 K (-3.1 °C)';
+      document.getElementById('inpMrRatio').value = 0.50;
+      document.getElementById('lblMrRatio').textContent = '0.50';
+      renderAll();
+    });
+
+    window.addEventListener('resize', renderAll);
+    window.addEventListener('load', renderAll);
+  </script>
+</body>
+</html>

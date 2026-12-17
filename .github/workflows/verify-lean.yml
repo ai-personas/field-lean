@@ -1,4 +1,4 @@
-name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M182)
+name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M184)
 
 on:
   push:
@@ -18,7 +18,7 @@ on:
 
 jobs:
   static-and-monographs:
-    name: "Static Guard, Sync & Monographs (M175–M182)"
+    name: "Static Guard, Sync & Monographs (M175–M184)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -75,9 +75,9 @@ jobs:
               print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
               sys.exit(1)
 
-          # Verify all 182 module extracts exist and M177-M182 theorem sets match their monographs
+          # Verify all 184 module extracts exist and M177-M184 theorem sets match their monographs
           mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
-          assert len(mods) == 182, f"Expected 182 module files, found {len(mods)}"
+          assert len(mods) == 184, f"Expected 184 module files, found {len(mods)}"
           pairs = [
               ("m177_zero_axiom_categorical_root_foundation_monograph.lean", "Module_177.lean"),
               ("m178_sbcg_cdi_water_filter_monograph.lean", "Module_178.lean"),
@@ -85,6 +85,8 @@ jobs:
               ("m180_total_solid_state_water_purification_monograph.lean", "Module_180.lean"),
               ("m181_optimal_galois_projective_quaternion_water_system_monograph.lean", "Module_181.lean"),
               ("m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean", "Module_182.lean"),
+              ("m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean", "Module_183.lean"),
+              ("m184_emergent_impossible_cooling_monograph.lean", "Module_184.lean"),
           ]
           for mono_fn, mod_fn in pairs:
               mt = (lean_dir / mono_fn).read_text(encoding="utf-8")
@@ -98,7 +100,7 @@ jobs:
           thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
           print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
           print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens, 0 unwired files).")
-          print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M182 parity OK.")
+          print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M184 parity OK.")
           EOF
 
       - name: Install elan (auto-detects root lean-toolchain)
@@ -111,12 +113,12 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Lake build standalone monographs (M175–M182)
+      - name: Lake build standalone monographs (M175–M184)
         run: |
           ulimit -s unlimited
-          lake build M175Monograph M176Monograph M177Monograph M178Monograph M179Monograph M180Monograph M181Monograph M182Monograph
+          lake build M175Monograph M176Monograph M177Monograph M178Monograph M179Monograph M180Monograph M181Monograph M182Monograph M183Monograph M184Monograph
 
-      - name: "Enforce #print axioms zero-axiom audits on M175–M182"
+      - name: "Enforce #print axioms zero-axiom audits on M175–M184"
         run: |
           bash lean/verify_zero_axioms.sh --m175
           bash lean/verify_zero_axioms.sh --m176
@@ -126,6 +128,8 @@ jobs:
           bash lean/verify_zero_axioms.sh --m180
           bash lean/verify_zero_axioms.sh --m181
           bash lean/verify_zero_axioms.sh --m182
+          bash lean/verify_zero_axioms.sh --m183
+          bash lean/verify_zero_axioms.sh --m184
 
   monolith-lake-build:
     name: "Lake Build AxiomaticCircuits Monolith (176 modules)"
