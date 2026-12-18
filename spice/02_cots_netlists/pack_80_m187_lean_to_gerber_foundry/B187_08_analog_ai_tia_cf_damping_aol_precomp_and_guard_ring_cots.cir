@@ -1,0 +1,264 @@
+* B187_08: Analog AI High-C_bus TIA C_f Damping, Finite-A_ol Pre-Scaling, Driven Copper Guard Ring & Star AGND/DGND
+* FieldLean Module 187 Pack 80 (Part G, Theorems T187.31-T187.35) — 100% PHYSICAL_COTS Netlist
+* Zero B/E/G/H/F/S/W/K behavioral, controlled, or switch cards; 100% physical V, I, R, L, C, D, Q COTS devices
+
+.options reltol=1e-7 abstol=1e-13 vntol=1e-10
+
+* --- Physical COTS Discrete Semiconductor Models ---
+.model D1N4148 D(Is=2.52e-9 Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n Bv=100 Ibv=100u)
+.model Q2N3904 NPN(Is=4.639f Bf=210 Vaf=100 Ikf=120m Rb=8 Rc=0.4 Re=0.15 Cje=4.5p Cjc=3.6p Tf=300p Tr=200n)
+.model Q2N3906 PNP(Is=4.974f Bf=195 Vaf=80 Ikf=110m Rb=8 Rc=0.5 Re=0.18 Cje=8.0p Cjc=9.7p Tf=180p Tr=35n)
+
+* --- Symmetric +-12.0 V Analog Supply Rails ---
+Vvcc nvcc 0 DC 12.0
+Vvee nvee 0 DC -12.0
+
+* ==============================================================================
+* BENCH 1A: HIGH-C_BUS (2.2 nF) CROSSBAR TIA STEP RESPONSE — C_f = 0 RINGING vs T187.31 C_f LEAD DAMPING
+* ==============================================================================
+
+Vstep_tia nst_tia 0 PULSE(0.0 -1.0 2.0u 50n 50n 100u 200u)
+
+* --- Arm 1A-Comp: Critically Damped TIA with Closed-Form C_f = 180 pF ---
+Rin_tc   nst_tia  nsum_tc  10.0k
+Cbus_tc  nsum_tc  0        2.2n
+Rf_tc    nsum_tc  nout_tc  10.0k
+Cf_tc    nsum_tc  nout_tc  180.0p
+
+Rts1_tc nvcc     nets1_tc 100.0
+Qts1_tc nbts_tc  nbts_tc  nets1_tc Q2N3906
+Rref_tc nbts_tc  nvee     22.0k
+Rts2_tc nvcc     nets2_tc 100.0
+Qts2_tc ntail_tc nbts_tc  nets2_tc Q2N3906
+Rcs_tc  nvcc     necs_tc  68.0
+Qcs_tc  nbhi_tc  nbts_tc  necs_tc  Q2N3906
+
+Qdp1_tc nd1_tc   0        ntail_tc Q2N3906
+Qdp2_tc nd2_tc   nsum_tc  ntail_tc Q2N3906
+Rd1_tc  nd1_tc   nvee     1.5k
+Rd2_tc  nd2_tc   nvee     1.5k
+
+Qvas_tc nblo_tc  nd1_tc   nevas_tc Q2N3904
+Rvas_tc nevas_tc nvee     47.0
+Cc_tc   nblo_tc  nd1_tc   120.0p
+
+Dab1_tc nbhi_tc  nmid_tc  D1N4148
+Dab2_tc nmid_tc  nblo_tc  D1N4148
+Qon_tc  nvcc     nbhi_tc  nehi_tc  Q2N3904
+Qop_tc  nvee     nblo_tc  nelo_tc  Q2N3906
+Reh_tc  nehi_tc  nout_tc  2.0
+Rel_tc  nelo_tc  nout_tc  2.0
+
+* --- Arm 1A-Uncomp: Uncompensated TIA (C_f = 0) on Identical C_bus = 2.2 nF ---
+Rin_tu   nst_tia  nsum_tu  10.0k
+Cbus_tu  nsum_tu  0        2.2n
+Rf_tu    nsum_tu  nout_tu  10.0k
+
+Rts1_tu nvcc     nets1_tu 100.0
+Qts1_tu nbts_tu  nbts_tu  nets1_tu Q2N3906
+Rref_tu nbts_tu  nvee     22.0k
+Rts2_tu nvcc     nets2_tu 100.0
+Qts2_tu ntail_tu nbts_tu  nets2_tu Q2N3906
+Rcs_tu  nvcc     necs_tu  68.0
+Qcs_tu  nbhi_tu  nbts_tu  necs_tu  Q2N3906
+
+Qdp1_tu nd1_tu   0        ntail_tu Q2N3906
+Qdp2_tu nd2_tu   nsum_tu  ntail_tu Q2N3906
+Rd1_tu  nd1_tu   nvee     1.5k
+Rd2_tu  nd2_tu   nvee     1.5k
+
+Qvas_tu nblo_tu  nd1_tu   nevas_tu Q2N3904
+Rvas_tu nevas_tu nvee     47.0
+Cc_tu   nblo_tu  nd1_tu   120.0p
+
+Dab1_tu nbhi_tu  nmid_tu  D1N4148
+Dab2_tu nmid_tu  nblo_tu  D1N4148
+Qon_tu  nvcc     nbhi_tu  nehi_tu  Q2N3904
+Qop_tu  nvee     nblo_tu  nelo_tu  Q2N3906
+Reh_tu  nehi_tu  nout_tu  2.0
+Rel_tu  nelo_tu  nout_tu  2.0
+
+* ==============================================================================
+* BENCH 1B: T187.32 FINITE-A_ol GAIN DROOP vs CLOSED-FORM R_f_pre GAIN PRE-SCALING
+*   2-stage discrete BJT TIA with emitter-degenerated VAS (R_vas = 82 Ohm, R_sh = 330 Ohm -> A_ol ~ 43.2):
+*     - Raw nominal R_f = 1000.0 Ohm (R_in = 1000.0 Ohm -> target AC gain 1.0000) suffers ~4.45% droop!
+*     - Closed-form T187.32 pre-scaled R_f_pre = R_f / (1 - (1 + R_f/R_in)/A_ol) restores 1.0000 (< 0.05%)!
+* ==============================================================================
+
+Vin_aol nin_aol 0 DC 0.0 AC 1.0 0
+
+* --- Raw Uncompensated Finite-A_ol TIA (R_f = 1000.0 Ohm) ---
+Rin_ar   nin_aol  nsum_ar  1000.0
+Rf_ar    nsum_ar  nout_ar  1000.0
+Rbal_ar  nvref_ar 0        500.0
+
+Rts1_ar nvcc     nets1_ar 100.0
+Qts1_ar nbts_ar  nbts_ar  nets1_ar Q2N3906
+Rref_ar nbts_ar  nvee     18.0k
+Rts2_ar nvcc     nets2_ar 100.0
+Qts2_ar ntail_ar nbts_ar  nets2_ar Q2N3906
+Rcs_ar  nvcc     necs_ar  100.0
+Qcs_ar  nbhi_ar  nbts_ar  necs_ar  Q2N3906
+
+Qdp1_ar nd1_ar   nvref_ar ntail_ar Q2N3906
+Qdp2_ar nd2_ar   nsum_ar  ntail_ar Q2N3906
+Rd1_ar  nd1_ar   nvee     1.2k
+Rd2_ar  nd2_ar   nvee     1.2k
+
+Qvas_ar nblo_ar  nd1_ar   nevas_ar Q2N3904
+Rvas_ar nevas_ar nvee     82.0
+Rsh_ar  nmid_ar  0        330.0
+Cc_ar   nblo_ar  nd1_ar   33.0p
+
+Dab1_ar nbhi_ar  nmid_ar  D1N4148
+Dab2_ar nmid_ar  nblo_ar  D1N4148
+Qon_ar  nvcc     nbhi_ar  nehi_ar  Q2N3904
+Qop_ar  nvee     nblo_ar  nelo_ar  Q2N3906
+Reh_ar  nehi_ar  nout_ar  1.0
+Rel_ar  nelo_ar  nout_ar  1.0
+
+* --- Pre-Compensated Finite-A_ol TIA (R_f_pre from T187.32) ---
+Rin_ap   nin_aol  nsum_ap  1000.0
+Rf_ap    nsum_ap  nout_ap  1056.6
+Rbal_ap  nvref_ap 0        500.0
+
+Rts1_ap nvcc     nets1_ap 100.0
+Qts1_ap nbts_ap  nbts_ap  nets1_ap Q2N3906
+Rref_ap nbts_ap  nvee     18.0k
+Rts2_ap nvcc     nets2_ap 100.0
+Qts2_ap ntail_ap nbts_ap  nets2_ap Q2N3906
+Rcs_ap  nvcc     necs_ap  100.0
+Qcs_ap  nbhi_ap  nbts_ap  necs_ap  Q2N3906
+
+Qdp1_ap nd1_ap   nvref_ap ntail_ap Q2N3906
+Qdp2_ap nd2_ap   nsum_ap  ntail_ap Q2N3906
+Rd1_ap  nd1_ap   nvee     1.2k
+Rd2_ap  nd2_ap   nvee     1.2k
+
+Qvas_ap nblo_ap  nd1_ap   nevas_ap Q2N3904
+Rvas_ap nevas_ap nvee     82.0
+Rsh_ap  nmid_ap  0        330.0
+Cc_ap   nblo_ap  nd1_ap   33.0p
+
+Dab1_ap nbhi_ap  nmid_ap  D1N4148
+Dab2_ap nmid_ap  nblo_ap  D1N4148
+Qon_ap  nvcc     nbhi_ap  nehi_ap  Q2N3904
+Qop_ap  nvee     nblo_ap  nelo_ap  Q2N3906
+Reh_ap  nehi_ap  nout_ap  1.0
+Rel_ap  nelo_ap  nout_ap  1.0
+
+* ==============================================================================
+* BENCH 2A: T187.34 DRIVEN PCB COPPER GUARD-RING SURFACE LEAKAGE ANNIHILATION
+* ==============================================================================
+
+Vref_grd nvref_g 0 DC 2.5
+
+Rleak_ug  nvcc       n_ug_am  10.0e6
+Vam_ug    n_ug_am    nvref_g  DC 0.0
+
+Rleak_out nvcc       nguard   5.0e6
+Rleak_in  nguard     n_gd_am  5.0e6
+Vam_gd    n_gd_am    nvref_g  DC 0.0
+
+Rts1_g nvcc    nets1_g 100.0
+Qts1_g nbts_g  nbts_g  nets1_g Q2N3906
+Rref_g nbts_g  nvee    18.0k
+Rts2_g nvcc    nets2_g 100.0
+Qts2_g ntail_g nbts_g  nets2_g Q2N3906
+Rcs_g  nvcc    necs_g  68.0
+Qcs_g  nbhi_g  nbts_g  necs_g  Q2N3906
+
+Qdp1_g nd1_g   nvref_g ntail_g Q2N3906
+Qdp2_g nd2_g   nguard  ntail_g Q2N3906
+Rd1_g  nd1_g   nvee    1.2k
+Rd2_g  nd2_g   nvee    1.2k
+
+Qvas_g nblo_g  nd1_g   nevas_g Q2N3904
+Rvas_g nevas_g nvee    33.0
+Cc_g   nblo_g  nd1_g   33.0p
+
+Dab1_g nbhi_g  nmid_g  D1N4148
+Dab2_g nmid_g  nblo_g  D1N4148
+Qon_g  nvcc    nbhi_g  nehi_g  Q2N3904
+Qop_g  nvee    nblo_g  nelo_g  Q2N3906
+Reh_g  nehi_g  nguard  1.0
+Rel_g  nelo_g  nguard  1.0
+
+* ==============================================================================
+* BENCH 2B: T187.35 STAR AGND/DGND PARTITIONING vs SHARED 25 mOhm RETURN TRACE (@ 10 MHz AC)
+* ==============================================================================
+
+Idig_sh   0        ndgnd_sh DC 0.0 AC 2.0 0
+Rgnd_sh   ndgnd_sh nsh_l    0.025
+Lgnd_sh   nsh_l    0        0.2n
+Rana_sh   nagnd_sh ndgnd_sh 100.0
+Cana_sh   nagnd_sh 0        10.0p
+
+Idig_st   0        ndgnd_st DC 0.0 AC 2.0 0
+Rgnd_dg   ndgnd_st nstar_pt 0.025
+Rstar_pt  nstar_pt 0        1.0e-6
+Rgnd_ag   nagnd_st nstar_pt 0.025
+Coup_dgag ndgnd_st nagnd_st 0.05p
+Cbyp_ag   nagnd_st nstar_pt 100.0n
+
+.control
+* --- 1. DC Operating Point: Driven Guard-Ring Leakage ---
+op
+let leak_ug_na = 1.0e9 * abs(i(Vam_ug))
+let leak_gd_na = 1.0e9 * abs(i(Vam_gd))
+let guard_supp_x = leak_ug_na / (leak_gd_na + 1.0e-15)
+
+set s_leak_ug = "$&leak_ug_na"
+set s_leak_gd = "$&leak_gd_na"
+set s_grd_x = "$&guard_supp_x"
+
+* --- 2. Low-Frequency AC @ 100 Hz: Finite-A_ol Raw Droop vs T187.32 R_f_pre Pre-Scaling ---
+ac lin 1 100.0 100.0
+let aol_meas = mag(v(nout_ar) / (v(nvref_ar) - v(nsum_ar)))
+let aol_raw_gain = mag(v(nout_ar) / v(nin_aol))
+let aol_pre_gain = mag(v(nout_ap) / v(nin_aol))
+let aol_raw_err_pct = 100.0 * abs(aol_raw_gain - 1.0)
+let aol_pre_err_pct = 100.0 * abs(aol_pre_gain - 1.0)
+
+set s_aol_val = "$&aol_meas"
+set s_aol_raw = "$&aol_raw_err_pct"
+set s_aol_pre = "$&aol_pre_err_pct"
+
+* --- 3. High-Frequency AC @ 10 MHz: Star AGND/DGND vs Shared 25 mOhm Digital Return Bounce ---
+ac lin 1 10.0e6 10.0e6
+let shared_bounce_mv = 1.0e3 * mag(v(nagnd_sh))
+let star_bounce_uv = 1.0e6 * mag(v(nagnd_st))
+
+set s_sh_mv = "$&shared_bounce_mv"
+set s_st_uv = "$&star_bounce_uv"
+
+* --- 4. Transient Step Response: High-C_bus = 2.2 nF TIA Uncompensated vs C_f = 180 pF ---
+tran 0.1u 50u
+meas tran v_tc_max MAX v(nout_tc) from=2.0u to=50u
+meas tran v_tc_end FIND v(nout_tc) AT=48u
+meas tran v_tu_max MAX v(nout_tu) from=2.0u to=50u
+meas tran v_tu_end FIND v(nout_tu) AT=48u
+
+let tc_os_pct = 100.0 * (v_tc_max - v_tc_end) / abs(v_tc_end)
+if tc_os_pct < 0.0
+  let tc_os_pct = 0.0
+end
+let tu_os_pct = 100.0 * (v_tu_max - v_tu_end) / abs(v_tu_end)
+
+set s_tc_os = "$&tc_os_pct"
+set s_tu_os = "$&tu_os_pct"
+
+echo ""
+echo "RESULT_B187_08_TIA_COMP_OVERSHOOT_PCT = $s_tc_os"
+echo "RESULT_B187_08_TIA_UNCOMP_OVERSHOOT_PCT = $s_tu_os"
+echo "RESULT_B187_08_AOL_MEAS = $s_aol_val"
+echo "RESULT_B187_08_AOL_RAW_GAIN_ERR_PCT = $s_aol_raw"
+echo "RESULT_B187_08_AOL_PRECOMP_GAIN_ERR_PCT = $s_aol_pre"
+echo "RESULT_B187_08_UNGUARDED_LEAK_NA = $s_leak_ug"
+echo "RESULT_B187_08_GUARDED_LEAK_NA = $s_leak_gd"
+echo "RESULT_B187_08_GUARD_SUPPRESSION_X = $s_grd_x"
+echo "RESULT_B187_08_SHARED_GND_BOUNCE_MV = $s_sh_mv"
+echo "RESULT_B187_08_STAR_AGND_BOUNCE_UV = $s_st_uv"
+quit
+.endc
+.end

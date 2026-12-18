@@ -1,0 +1,174 @@
+* B187_06: Damped Input EMI Pi-Filter Middlebrook Ceiling, ESL-Matched 4-Wire Kelvin Shunt & DC-Link Inrush Clamp
+* FieldLean Module 187 Pack 80 (Part E, Theorems T187.21-T187.25) — 100% PHYSICAL_COTS Power Electronics Netlist
+* Strictly physical V/I/R/L/C/D/Q/M COTS element cards ONLY (ZERO B/E/G/H/F/S/W/K behavioral or non-allowlisted cards!)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+* ==============================================================================
+* BENCH 1: DAMPED VS. UNDAMPED INPUT EMI FILTER MIDDLEBROOK IMPEDANCE CEILING & 100 kHz ATTENUATION
+*   Target 1 kW @ 400 V SMPS constant-power input impedance magnitude: |Z_in_smps| = 400^2 / 1000 = 160.0 Ohm.
+*   - Arm 1A (Undamped EMI Filter, L_dm = 68 uH, C_x = 2.2 uF):
+*       Output impedance |Z_out(f)| spikes > 180 Ohm at f_0 ~ 13 kHz, violating Middlebrook |Z_out| << 160 Ohm!
+*   - Arm 1B (R_damp = 5.6 Ohm + C_damp = 10 uF Damped EMI Filter):
+*       Crushes |Z_out_max| to < 8 Ohm (<< 160 Ohm, > 20 dB Middlebrook margin!) while delivering
+*       < -55 dB switching harmonic attenuation at f_sw = 100 kHz!
+* ==============================================================================
+
+* --- Sub-bench 1A: Undamped EMI Filter Output Driving-Point Impedance |Z_out(f)| ---
+Vline_und n_line_u 0 DC 0.0
+Rline_und n_line_u n_s1_u 0.020
+Ldm1_und  n_s1_u   n_m1_u 22.0u
+Rcx1_und  n_m1_u   n_c1_u 0.015
+Cx1_und   n_c1_u   0      1.5u
+Rldm_und  n_m1_u   n_l2_u 0.035
+Ldm_und   n_l2_u   n_zout_und 68.0u
+Rcx_und   n_zout_und n_c2_u 0.015
+Cx_und    n_c2_u   0      2.2u
+Izout_und 0        n_zout_und DC 0.0 AC 1.0 0
+
+* --- Sub-bench 1B: Damped EMI Filter Output Driving-Point Impedance |Z_out(f)| (R_damp = 5.6 Ohm, C_damp = 10 uF) ---
+Vline_dmp n_line_d 0 DC 0.0
+Rline_dmp n_line_d n_s1_d 0.020
+Ldm1_dmp  n_s1_d   n_m1_d 22.0u
+Rcx1_dmp  n_m1_d   n_c1_d 0.015
+Cx1_dmp   n_c1_d   0      1.5u
+Rd1_dmp   n_m1_d   n_cd1_d 3.9
+Cd1_dmp   n_cd1_d  0      6.8u
+Rldm_dmp  n_m1_d   n_l2_d 0.035
+Ldm_dmp   n_l2_d   n_zout_dmp 68.0u
+Rcx_dmp   n_zout_dmp n_c2_d 0.015
+Cx_dmp    n_c2_d   0      2.2u
+Rdamp     n_zout_dmp n_cd2_d 5.6
+Cdamp     n_cd2_d  0      10.0u
+Izout_dmp 0        n_zout_dmp DC 0.0 AC 1.0 0
+
+* --- Sub-bench 1C: Damped EMI Filter Forward Attenuation at f_sw = 100 kHz ---
+Vemi_src  n_emi_in 0 DC 0.0 AC 1.0 0
+Remi_src  n_emi_in n_es1  0.020
+Lemi_1    n_es1    n_em1  22.0u
+Rce_1     n_em1    n_ec1  0.015
+Cemi_1    n_ec1    0      1.5u
+Rde_1     n_em1    n_ecd1 3.9
+Cde_1     n_ecd1   0      6.8u
+Rle_2     n_em1    n_el2  0.035
+Lemi_2    n_el2    n_emi_out 68.0u
+Rce_2     n_emi_out n_ec2 0.015
+Cemi_2    n_ec2    0      2.2u
+Rdamp_att n_emi_out n_ecd2 5.6
+Cdamp_att n_ecd2   0      10.0u
+Rsmps_eq  n_emi_out 0     160.0
+
+* ==============================================================================
+* BENCH 2: ESL-CANCELLED 4-WIRE KELVIN CURRENT-SENSE SHUNT (R_f * C_f = L_shunt / R_shunt = 1.000 us)
+*   - R_shunt = 2.0 mOhm, L_shunt = 2.0 nH => tau_shunt = L_shunt / R_shunt = 1.000 us
+*   - Matched RC Kelvin compensator: R_f = 100.0 Ohm, C_f = 10.0 nF => tau_f = R_f * C_f = 1.000 us
+*   - Sub-bench 2A (AC Sweep DC..10 MHz): Raw shunt spikes 6.362x at 1 MHz; compensated gain is 1.000000 flat!
+*   - Sub-bench 2B (Fast 25 A / 25 ns SMPS Switch Pulse): Raw shunt spikes > 200 mV (2,050 mV = 41x false trip!),
+*     while ESL-matched Kelvin filter reads a clean flat 50.00 mV (= 25 A * 2.0 mOhm)!
+* ==============================================================================
+
+* --- Sub-bench 2A: AC Frequency Response (1 Hz .. 10 MHz) ---
+Ishunt_ac 0 n_sh_ac DC 0.0 AC 1.0 0
+Lshunt_ac n_sh_ac n_sh_mid_ac 2.0n
+Rshunt_ac n_sh_mid_ac 0 0.0020
+Rf_ac     n_sh_ac n_kelvin_ac 100.0
+Cf_ac     n_kelvin_ac 0 10.0n
+
+* --- Sub-bench 2B: Fast 25 A / 25 ns SMPS Switch Current Pulse ---
+Ishunt_tr 0 n_sh_tr PULSE(0.0 25.0 20n 25n 25n 400n 1.0u)
+Lshunt_tr n_sh_tr n_sh_mid_tr 2.0n
+Rshunt_tr n_sh_mid_tr 0 0.0020
+Rf_tr     n_sh_tr n_kelvin_tr 100.0
+Cf_tr     n_kelvin_tr 0 10.0n
+
+* ==============================================================================
+* BENCH 3: 400 V / 470 uF DC-LINK NTC / PRE-CHARGE INRUSH CURRENT CLAMPING (T187.25)
+*   - Unclamped 400 V hot-plug into 470 uF (R_line + R_esr = 0.20 Ohm, L_line = 5 uH) surges > 450 A!
+*   - COTS 40.0 Ohm NTC / pre-charge limiter clamps peak charging current to < 10.0 A (~9.95 A)!
+* ==============================================================================
+
+Vin_unclamped n_in_unc 0 PULSE(0.0 400.0 1u 100n 100n 20m 40m)
+Rline_unc     n_in_unc n_l_unc 0.182
+Lline_unc     n_l_unc  n_c_unc 5.0u IC=0.0
+Resr_unc      n_c_unc  n_cap_unc 0.018
+Cbus_unc      n_cap_unc 0 470.0u IC=0.0
+
+Vin_clamped   n_in_clp 0 PULSE(0.0 400.0 1u 100n 100n 20m 40m)
+Rntc_clamp    n_in_clp n_ntc_b 40.0
+Rline_clp     n_ntc_b  n_l_clp 0.182
+Lline_clp     n_l_clp  n_c_clp 5.0u IC=0.0
+Resr_clp      n_c_clp  n_cap_clp 0.018
+Cbus_clp      n_cap_clp 0 470.0u IC=0.0
+
+.control
+set numdgt=10
+
+* --- Plot 1: Broadband AC Sweep (1 Hz .. 10 MHz) for EMI Middlebrook & Kelvin Shunt ---
+ac dec 200 1 10Meg
+
+let z_und_mag     = mag(v(n_zout_und))
+let z_dmp_mag     = mag(v(n_zout_dmp))
+let emi_att_db    = 20.0 * log10(mag(v(n_emi_out) / v(n_emi_in)))
+
+let sh_comp_gain  = mag(v(n_kelvin_ac)) / 0.0020
+let sh_raw_gain   = mag(v(n_sh_ac)) / 0.0020
+
+meas ac zpeak_und_ohm    MAX  z_und_mag    from=1k to=200k
+meas ac zpeak_dmp_ohm    MAX  z_dmp_mag    from=100 to=200k
+meas ac atten_100khz_db  FIND emi_att_db   AT=100k
+
+meas ac comp_dc_gain     FIND sh_comp_gain AT=1
+meas ac comp_1mhz_gain   FIND sh_comp_gain AT=1Meg
+meas ac comp_10mhz_gain  FIND sh_comp_gain AT=10Meg
+meas ac raw_1mhz_spike_x FIND sh_raw_gain  AT=1Meg
+
+set s_zund_ohm     = "$&zpeak_und_ohm"
+set s_zdmp_ohm     = "$&zpeak_dmp_ohm"
+set s_att_100k_db  = "$&atten_100khz_db"
+set s_comp_dc      = "$&comp_dc_gain"
+set s_comp_1m      = "$&comp_1mhz_gain"
+set s_comp_10m     = "$&comp_10mhz_gain"
+set s_raw_1m_x     = "$&raw_1mhz_spike_x"
+
+* --- Plot 2: Fast Nanosecond Transient for 25 A / 25 ns Kelvin Shunt Pulse & Microsecond Inrush ---
+tran 0.5n 600n uic
+
+let v_raw_mv  = 1000.0 * v(n_sh_tr)
+let v_comp_mv = 1000.0 * v(n_kelvin_tr)
+
+meas tran raw_pulse_peak_mv  MAX v_raw_mv  from=10n to=500n
+meas tran comp_pulse_peak_mv MAX v_comp_mv from=10n to=420n
+meas tran comp_pulse_flat_mv FIND v_comp_mv AT=250n
+
+set s_raw_pk_mv    = "$&raw_pulse_peak_mv"
+set s_comp_pk_mv   = "$&comp_pulse_peak_mv"
+set s_comp_flat_mv = "$&comp_pulse_flat_mv"
+
+* --- Plot 3: Millisecond Transient for 400 V / 470 uF DC-Link Inrush Clamp ---
+tran 2u 1.5m uic
+
+let i_inr_unc = -i(Vin_unclamped)
+let i_inr_clp = -i(Vin_clamped)
+
+meas tran inrush_unclamped_a MAX i_inr_unc from=0 to=1.5m
+meas tran inrush_clamped_a   MAX i_inr_clp from=0 to=1.5m
+
+set s_inr_unc_a = "$&inrush_unclamped_a"
+set s_inr_clp_a = "$&inrush_clamped_a"
+
+echo ""
+echo RESULT_B187_06_EMI_UNDAMPED_ZPEAK_OHM = $s_zund_ohm
+echo RESULT_B187_06_EMI_DAMPED_ZPEAK_OHM = $s_zdmp_ohm
+echo RESULT_B187_06_EMI_ATTEN_100KHZ_DB = $s_att_100k_db
+echo RESULT_B187_06_SHUNT_COMP_DC_GAIN = $s_comp_dc
+echo RESULT_B187_06_SHUNT_COMP_1MHZ_GAIN = $s_comp_1m
+echo RESULT_B187_06_SHUNT_COMP_10MHZ_GAIN = $s_comp_10m
+echo RESULT_B187_06_SHUNT_RAW_1MHZ_SPIKE_X = $s_raw_1m_x
+echo RESULT_B187_06_SHUNT_RAW_PULSE_PEAK_MV = $s_raw_pk_mv
+echo RESULT_B187_06_SHUNT_COMP_PULSE_PEAK_MV = $s_comp_pk_mv
+echo RESULT_B187_06_SHUNT_COMP_PULSE_FLAT_MV = $s_comp_flat_mv
+echo RESULT_B187_06_INRUSH_UNCLAMPED_PEAK_A = $s_inr_unc_a
+echo RESULT_B187_06_INRUSH_CLAMPED_PEAK_A = $s_inr_clp_a
+quit
+.endc
+.end

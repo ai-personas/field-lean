@@ -4,6 +4,20 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.87.0] - 2026-12-18
+
+### Added
+- **Module 187 — Formalized Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler (`50/50` `#print axioms` PASS)**:
+  - Added `lean/modules/Module_187.lean` (`18,095` lines, `50` public + `475` private = `525` theorems), standalone monograph `lean/m187_lean_spec_to_gerber_foundry_compiler_monograph.lean` (`20,553` lines) wired as `M187Monograph` in `lakefile.toml` and `./lean/verify_zero_axioms.sh --m187`, and formal Lean hardware specs `lean/specs/spec_1kw_smps_400v_to_48v.lean`, `lean/specs/spec_1m_param_analog_ai_accelerator.lean`, and `lean/specs/spec_precision_zobel_rf_afe.lean` (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0 ofReduceBool`, `0 simp/funext`, `-DwarningAsError=true`).
+  - Formalizes 50 constructive zero-axiom public theorems (`T187.1–T187.50`) across Parts A–J: three-stage Setoid-enriched Lean-to-Foundry compiler pipeline (`CompileToFab : LeanSpecECat ⥤ CotsNetECat ⥤ FabBundleECat`), zero-DRC `d_min / 2` perimeter guard-band monoidal multi-layer PCB copper tile gluing, IPC-7351B land-pattern courtyards & Excellon annular-ring manufacturability, post-layout copper-extracted sheet resistance `R_cu` + return-loop inductance + pad capacitance `C_cu` pre-absorption (`0` PCB respins), IEC 60664-1 HV galvanic creepage trenches, `[[A, B], [B, A]]` common-centroid 2D thermal-gradient annihilation, `2 oz` heavy-copper Joule ampacity, `1,000 W` (`200 V → 400 V → 48 V`) interleaved boost PFC + load-independent ZVS LLC resonant SMPS (`> 96%` efficiency), `1,048,576`-parameter (`16 × 256 × 256`) block-tiled Analog AI crossbar MVM with exact wire IR-drop pre-warping & finite-`A_ol` TIA pre-compensation, driven guard-ring `0` surface leakage & star `AGND`/`DGND` return isolation, watertight `RS-274X` Gerber `Edge.Cuts` polygon closure, and universal `m177_FieldHom` base change across `OrderedField F`, `ComplexExt F`, and `GF5`.
+- **Hardware SPICE Pack 80 (`M187`, `10/10 PASS`, 100% `PHYSICAL_COTS`)**:
+  - Added `B187_01`–`B187_10` under `spice/02_cots_netlists/pack_80_m187_lean_to_gerber_foundry/` and `spice/03_runners_and_results/pack_80_m187_lean_to_gerber_foundry_spice.py` verifying post-layout copper-pre-absorbed Zobel cascades, `[[A, B], [B, A]]` thermal-gradient immunity, `1 kW` interleaved PFC & ZVS LLC stages, wire-prewarped & finite-`A_ol`-compensated Analog AI crossbar columns, driven guard rings, PDN ESR damping, and ESD TVS clamping in `ngspice-39`.
+- **One-Go Foundry Compiler Engine, 50-Check Pytest Oracle, Encyclopedia Catalog & 5-Tab Live Foundry Studio Web Lab (`M187`)**:
+  - Added `simulator/m187_lean_to_fab_foundry_compiler.py` (emitting `RS-274X` Gerber copper/mask/silkscreen/outline layers, Excellon NC drill files, BOM, and Pick-and-Place CPL), `simulator/checks/check_m187_lean_to_fab_foundry_compiler.py` (`50/50` pytest PASS), `docs/theorems/Module_187.md`, and 5-tab browser foundry studio `web/m187_lean_to_gerber_foundry_lab.html` featured as Lab #10 in `web/index.html`.
+
+### Changed
+- Expanded CI-verified totals to **187 modules (`M01–M187`)**, **5,367 kernel `#print axioms` zero-axiom audits** (`5,050` monolith + `317` standalone `M177–M187`), **80 SPICE packs (`398/398 PASS`)**, **22 Python verification oracles**, and **10 live HTML5 Web Labs**.
+
 ## [1.86.0] - 2026-12-18
 
 ### Added

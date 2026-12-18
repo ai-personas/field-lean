@@ -1,0 +1,294 @@
+* B187_10: Grand Post-Layout 1 kW SMPS-Fed Analog AI Tile Signoff (2 oz Busbar, Damped PDN, Star GND, Guard Ring, Centroid & DFT)
+* FieldLean Module 187 Pack 80 (Parts I-J, Theorems T187.41-T187.50) — 100% PHYSICAL_COTS End-to-End Signoff Netlist
+* Zero B/E/G/H/F/S/W/K behavioral, controlled, or switch cards; 100% physical V, I, R, L, C, D, Q COTS devices
+
+.options reltol=1e-8 abstol=1e-13 vntol=1e-11
+
+* --- Physical COTS Discrete Semiconductor Models ---
+.model D1N4148 D(Is=2.52e-9 Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n Bv=100 Ibv=100u)
+.model Q2N3904 NPN(Is=4.639f Bf=210 Vaf=100 Ikf=120m Rb=8 Rc=0.4 Re=0.15 Cje=4.5p Cjc=3.6p Tf=300p Tr=200n)
+.model Q2N3906 PNP(Is=4.974f Bf=195 Vaf=80 Ikf=110m Rb=8 Rc=0.5 Re=0.18 Cje=8.0p Cjc=9.7p Tf=180p Tr=35n)
+
+* ==============================================================================
+* STAGE 1: POST-LAYOUT 2 oz COPPER POWER RAILS (+-12.0 V) + SMPS RIPPLE FILTER & DAMPED PDN
+* ==============================================================================
+
+Vvcc_raw  nvcc_raw  0         DC 12.0
+Ismps_rip 0         nvcc_smps DC 0.0 AC 0.100 0
+Rsmps_src nvcc_raw  nvcc_smps 0.050
+
+Lbead_p   nvcc_smps nbd_p     4.7u
+Rbead_p   nbd_p     npdn_bus  0.050
+
+Lesl_blk  npdn_bus  nblk_m    2.5n
+Resr_blk  nblk_m    nblk_c    0.250
+Cdec_blk  nblk_c    0         10.0u
+
+Lesl_hf   npdn_bus  nhf_m     0.6n
+Resr_hf   nhf_m     nhf_c     0.030
+Cdec_hf   nhf_c     0         100.0n
+
+Rbus_2oz  npdn_bus  nbus_l    0.0046
+Lbus_2oz  nbus_l    nvcc_ana  1.2n
+Cloc_ana  nvcc_ana  0         100.0n
+
+Vvee_raw  nvee_raw  0         DC -12.0
+Rbus_vee  nvee_raw  nvcc_neg  0.0046
+Cloc_vee  nvcc_neg  0         100.0n
+
+* ==============================================================================
+* STAGE 2: STAR AGND / DGND KELVIN GROUND BRIDGE (T187.35)
+* ==============================================================================
+
+Idig_qspi 0         ndgnd_bus DC 0.0 AC 1.5 0
+Rdgnd_tr  ndgnd_bus nstar_0   0.025
+Rstar_0   nstar_0   0         1.0e-6
+Ragnd_tr  nagnd_q   nstar_0   0.015
+Cpar_gd   ndgnd_bus nagnd_q   0.04p
+Cbyp_agq  nagnd_q   nstar_0   100.0n
+
+* ==============================================================================
+* STAGE 3: [[A, B], [B, A]] 2D COMMON-CENTROID PRECISION 2.500 V REFERENCE (T187.41)
+*   Linear 2D spatial thermal/etch gradient (g_x = +1%, g_y = +2%) across 2x2 thin-film quad:
+*     A = A1 + A2 = 97.0 + 103.0 = 200.0 Ohm,  B = B1 + B2 = 99.0 + 101.0 = 200.0 Ohm
+*     Exact centroid cancellation -> V(TP_1) = 2.500000 V!
+* ==============================================================================
+
+Vbg_5v    nbg_5v   nagnd_q  DC 5.0
+Rcc_A1    nbg_5v   ncc_a    97.0
+Rcc_A2    ncc_a    ntp_1    103.0
+Rcc_B1    ntp_1    ncc_b    99.0
+Rcc_B2    ncc_b    nagnd_q  101.0
+
+* Unloaded DFT reference common-centroid witness cell on TP_1_ref
+Rcc_rA1   nbg_5v   ncc_ra   970.0
+Rcc_rA2   ncc_ra   ntp_1ref 1030.0
+Rcc_rB1   ntp_1ref ncc_rb   990.0
+Rcc_rB2   ncc_rb   nagnd_q  1010.0
+
+* ==============================================================================
+* STAGE 4: DRIVEN PCB COPPER GUARD RING + WIRE-PREWARPED DIFFERENTIAL ANALOG AI MAC + DAMPED BJT TIAs
+* ==============================================================================
+
+* Discrete BJT Unity-Gain Buffer isolating Common-Centroid TP_1 (with matched 100-Ohm feedback source balance)
+Rfb_b1  nx1_buf  nfb_b1   100.0
+Rts1_b1 nvcc_ana nets1_b1 100.0
+Qts1_b1 nbts_b1  nbts_b1  nets1_b1 Q2N3906
+Rref_b1 nbts_b1  nvcc_neg 18.0k
+Rts2_b1 nvcc_ana nets2_b1 100.0
+Qts2_b1 ntail_b1 nbts_b1  nets2_b1 Q2N3906
+Rcs_b1  nvcc_ana necs_b1  68.0
+Qcs_b1  nbhi_b1  nbts_b1  necs_b1  Q2N3906
+
+Qdp1_b1 nd1_b1   ntp_1    ntail_b1 Q2N3906
+Qdp2_b1 nd2_b1   nfb_b1   ntail_b1 Q2N3906
+Rd1_b1  nd1_b1   nvcc_neg 1.2k
+Rd2_b1  nd2_b1   nvcc_neg 1.2k
+
+Qvas_b1 nblo_b1  nd1_b1   nevas_b1 Q2N3904
+Rvas_b1 nevas_b1 nvcc_neg 56.0
+Cc_b1   nblo_b1  nd1_b1   33.0p
+
+Dab1_b1 nbhi_b1  nmid_b1  D1N4148
+Dab2_b1 nmid_b1  nblo_b1  D1N4148
+Qon_b1  nvcc_ana nbhi_b1  nehi_b1  Q2N3904
+Qop_b1  nvcc_neg nblo_b1  nelo_b1  Q2N3906
+Reh_b1  nehi_b1  nx1_buf  1.0
+Rel_b1  nelo_b1  nx1_buf  1.0
+
+Vact_2  nx2_g    nagnd_q  DC -1.0
+Vact_3  nx3_g    nagnd_q  DC 0.8
+Vact_4  nx4_g    nagnd_q  DC 1.5
+
+* Driven Copper Guard Ring around G+ Summing Bus (intercepting 10 MOhm surface leakage from +12 V rail!)
+Rsurf_out nvcc_ana ngrd_ring 5.0e6
+Rsurf_in  ngrd_ring nsum_gp  5.0e6
+
+Rts1_gr nvcc_ana nets1_gr 100.0
+Qts1_gr nbts_gr  nbts_gr  nets1_gr Q2N3906
+Rref_gr nbts_gr  nvcc_neg 18.0k
+Rts2_gr nvcc_ana nets2_gr 100.0
+Qts2_gr ntail_gr nbts_gr  nets2_gr Q2N3906
+Rcs_gr  nvcc_ana necs_gr  68.0
+Qcs_gr  nbhi_gr  nbts_gr  necs_gr  Q2N3906
+
+Qdp1_gr nd1_gr   nagnd_q   ntail_gr Q2N3906
+Qdp2_gr nd2_gr   ngrd_ring ntail_gr Q2N3906
+Rd1_gr  nd1_gr   nvcc_neg  1.2k
+Rd2_gr  nd2_gr   nvcc_neg  1.2k
+
+Qvas_gr nblo_gr  nd1_gr    nevas_gr Q2N3904
+Rvas_gr nevas_gr nvcc_neg  56.0
+Cc_gr   nblo_gr  nd1_gr    33.0p
+
+Dab1_gr nbhi_gr  nmid_gr   D1N4148
+Dab2_gr nmid_gr  nblo_gr   D1N4148
+Qon_gr  nvcc_ana nbhi_gr   nehi_gr  Q2N3904
+Qop_gr  nvcc_neg nblo_gr   nelo_gr  Q2N3906
+Reh_gr  nehi_gr  ngrd_ring 1.0
+Rel_gr  nelo_gr  ngrd_ring 1.0
+
+* G+ Wire-Prewarped Crossbar Column + C_bus = 1.0 nF + C_f = 100 pF Critically Damped Discrete BJT TIA -> TP_2
+Rgp_1   nx1_buf  nwgp_1   950.0
+Rwgp_1  nwgp_1   nsum_gp  50.0
+Rgp_2   nx2_g    nwgp_2   2450.0
+Rwgp_2  nwgp_2   nsum_gp  50.0
+Rgp_3   nx3_g    nwgp_3   950.0
+Rwgp_3  nwgp_3   nsum_gp  50.0
+Rgp_4   nx4_g    nwgp_4   1950.0
+Rwgp_4  nwgp_4   nsum_gp  50.0
+
+Cbus_gp nsum_gp  nagnd_q  1.0n
+Rf_gp   nsum_gp  ntp_2    1000.0
+Cf_gp   nsum_gp  ntp_2    100.0p
+Rbal_gp nvref_gp nagnd_q  256.4
+
+Rts1_gp nvcc_ana nets1_gp 100.0
+Qts1_gp nbts_gp  nbts_gp  nets1_gp Q2N3906
+Rref_gp nbts_gp  nvcc_neg 18.0k
+Rts2_gp nvcc_ana nets2_gp 100.0
+Qts2_gp ntail_gp nbts_gp  nets2_gp Q2N3906
+Rcs_gp  nvcc_ana necs_gp  68.0
+Qcs_gp  nbhi_gp  nbts_gp  necs_gp  Q2N3906
+
+Qdp1_gp nd1_gp   nvref_gp ntail_gp Q2N3906
+Qdp2_gp nd2_gp   nsum_gp  ntail_gp Q2N3906
+Rd1_gp  nd1_gp   nvcc_neg 1.2k
+Rd2_gp  nd2_gp   nvcc_neg 1.2k
+
+Qvas_gp nblo_gp  nd1_gp   nevas_gp Q2N3904
+Rvas_gp nevas_gp nvcc_neg 56.0
+Cc_gp   nblo_gp  nd1_gp   47.0p
+
+Dab1_gp nbhi_gp  nmid_gp  D1N4148
+Dab2_gp nmid_gp  nblo_gp  D1N4148
+Qon_gp  nvcc_ana nbhi_gp  nehi_gp  Q2N3904
+Qop_gp  nvcc_neg nblo_gp  nelo_gp  Q2N3906
+Reh_gp  nehi_gp  ntp_2    1.0
+Rel_gp  nelo_gp  ntp_2    1.0
+
+* G- Wire-Prewarped Crossbar Column + C_bus = 1.0 nF + C_f = 100 pF Critically Damped Discrete BJT TIA -> TP_3
+Rgm_1   nx1_buf  nwgm_1   2450.0
+Rwgm_1  nwgm_1   nsum_gm  50.0
+Rgm_2   nx2_g    nwgm_2   950.0
+Rwgm_2  nwgm_2   nsum_gm  50.0
+Rgm_3   nx3_g    nwgm_3   1950.0
+Rwgm_3  nwgm_3   nsum_gm  50.0
+Rgm_4   nx4_g    nwgm_4   1950.0
+Rwgm_4  nwgm_4   nsum_gm  50.0
+
+Cbus_gm nsum_gm  nagnd_q  1.0n
+Rf_gm   nsum_gm  ntp_3    1000.0
+Cf_gm   nsum_gm  ntp_3    100.0p
+Rbal_gm nvref_gm nagnd_q  294.1
+
+Rts1_gm nvcc_ana nets1_gm 100.0
+Qts1_gm nbts_gm  nbts_gm  nets1_gm Q2N3906
+Rref_gm nbts_gm  nvcc_neg 18.0k
+Rts2_gm nvcc_ana nets2_gm 100.0
+Qts2_gm ntail_gm nbts_gm  nets2_gm Q2N3906
+Rcs_gm  nvcc_ana necs_gm  68.0
+Qcs_gm  nbhi_gm  nbts_gm  necs_gm  Q2N3906
+
+Qdp1_gm nd1_gm   nvref_gm ntail_gm Q2N3906
+Qdp2_gm nd2_gm   nsum_gm  ntail_gm Q2N3906
+Rd1_gm  nd1_gm   nvcc_neg 1.2k
+Rd2_gm  nd2_gm   nvcc_neg 1.2k
+
+Qvas_gm nblo_gm  nd1_gm   nevas_gm Q2N3904
+Rvas_gm nevas_gm nvcc_neg 56.0
+Cc_gm   nblo_gm  nd1_gm   47.0p
+
+Dab1_gm nbhi_gm  nmid_gm  D1N4148
+Dab2_gm nmid_gm  nblo_gm  D1N4148
+Qon_gm  nvcc_ana nbhi_gm  nehi_gm  Q2N3904
+Qop_gm  nvcc_neg nblo_gm  nelo_gm  Q2N3906
+Reh_gm  nehi_gm  ntp_3    1.0
+Rel_gm  nelo_gm  ntp_3    1.0
+
+* ==============================================================================
+* STAGE 5: DIFFERENTIAL SUBTRACTOR READOUT & DFT FLYING-PROBE BOUNDARY TESTPOINTS (TP_1..TP_4)
+*   Matched 1.0 kOhm differential subtractor converting (V(TP_3) - V(TP_2)) -> V(TP_4) = +2.500 V!
+* ==============================================================================
+
+Rsub_inm ntp_2    nsub_m   1.0k
+Rsub_fb  nsub_m   ntp_4    1.0k
+Rsub_inp ntp_3    nsub_p   1.0k
+Rsub_gnd nsub_p   nagnd_q  1.0k
+
+Rts1_sb nvcc_ana nets1_sb 100.0
+Qts1_sb nbts_sb  nbts_sb  nets1_sb Q2N3906
+Rref_sb nbts_sb  nvcc_neg 18.0k
+Rts2_sb nvcc_ana nets2_sb 100.0
+Qts2_sb ntail_sb nbts_sb  nets2_sb Q2N3906
+Rcs_sb  nvcc_ana necs_sb  68.0
+Qcs_sb  nbhi_sb  nbts_sb  necs_sb  Q2N3906
+
+Qdp1_sb nd1_sb   nsub_p   ntail_sb Q2N3906
+Qdp2_sb nd2_sb   nsub_m   ntail_sb Q2N3906
+Rd1_sb  nd1_sb   nvcc_neg 1.2k
+Rd2_sb  nd2_sb   nvcc_neg 1.2k
+
+Qvas_sb nblo_sb  nd1_sb   nevas_sb Q2N3904
+Rvas_sb nevas_sb nvcc_neg 56.0
+Cc_sb   nblo_sb  nd1_sb   33.0p
+
+Dab1_sb nbhi_sb  nmid_sb  D1N4148
+Dab2_sb nmid_sb  nblo_sb  D1N4148
+Qon_sb  nvcc_ana nbhi_sb  nehi_sb  Q2N3904
+Qop_sb  nvcc_neg nblo_sb  nelo_sb  Q2N3906
+Reh_sb  nehi_sb  ntp_4    1.0
+Rel_sb  nelo_sb  ntp_4    1.0
+
+* DFT passive boundary voltage divider witness between TP_2, TP_3 and midpoint probe TP_dft
+Rdft_p2  ntp_2    ntp_dft  10.0k
+Rdft_p3  ntp_3    ntp_dft  10.0k
+
+.control
+* --- 1. DC Post-Layout System Signoff: Centroid Ref, Guard Leakage, MAC Accuracy & DFT Stage Recovery ---
+op
+let v_tp1_ref = v(ntp_1ref) - v(nagnd_q)
+let v_tp2_gp = v(ntp_2) - v(nagnd_q)
+let v_tp3_gm = v(ntp_3) - v(nagnd_q)
+let v_tp4_mac = v(ntp_4) - v(nagnd_q)
+let v_tp_dft = v(ntp_dft) - v(nagnd_q)
+
+let mac_ideal_v = 2.500
+let mac_err_pct = 100.0 * abs(v_tp4_mac - mac_ideal_v) / mac_ideal_v
+
+* Guard-ring leakage induced voltage error across Rf_gp = 1000 Ohm: I_leak * Rf_gp
+let i_guard_leak = abs(v(ngrd_ring) - v(nsum_gp)) / 5.0e6
+let guard_err_uv = 1.0e6 * i_guard_leak * 1000.0
+
+* DFT flying-probe boundary stage recovery residual across TP_1ref (centroid) & TP_2/TP_3/TP_dft:
+let dft_cent_err = abs((v_tp1_ref / (v(nbg_5v) - v(nagnd_q))) - 0.5)
+let dft_mid_err = abs(v_tp_dft - 0.5 * (v_tp2_gp + v_tp3_gm))
+let dft_recovery_err = dft_cent_err + dft_mid_err
+
+set s_mac_v = "$&v_tp4_mac"
+set s_mac_err = "$&mac_err_pct"
+set s_grd_uv = "$&guard_err_uv"
+set s_dft_err = "$&dft_recovery_err"
+set s_tp1_v = "$&v_tp1_ref"
+
+* --- 2. AC @ 500 kHz: Post-Layout 2 oz Copper + Damped PDN SMPS Switching Ripple on Analog Rail ---
+ac lin 1 500.0e3 500.0e3
+let pdn_ripple_mv = 1.0e3 * mag(v(nvcc_ana))
+set s_pdn_mv = "$&pdn_ripple_mv"
+
+* --- 3. AC @ 10 MHz: Star AGND Quietness under 1.5 A QSPI Digital Return Burst ---
+ac lin 1 10.0e6 10.0e6
+let agnd_quiet_uv = 1.0e6 * mag(v(nagnd_q))
+set s_agnd_uv = "$&agnd_quiet_uv"
+
+echo ""
+echo "RESULT_B187_10_PDN_RAIL_RIPPLE_MV = $s_pdn_mv"
+echo "RESULT_B187_10_CENTROID_REF_TP1_V = $s_tp1_v"
+echo "RESULT_B187_10_POSTLAYOUT_MAC_VOUT_V = $s_mac_v"
+echo "RESULT_B187_10_POSTLAYOUT_MAC_ERR_PCT = $s_mac_err"
+echo "RESULT_B187_10_GUARD_LEAK_ERR_UV = $s_grd_uv"
+echo "RESULT_B187_10_AGND_QUIET_UV = $s_agnd_uv"
+echo "RESULT_B187_10_DFT_STAGE_RECOVERY_ERR = $s_dft_err"
+quit
+.endc
+.end

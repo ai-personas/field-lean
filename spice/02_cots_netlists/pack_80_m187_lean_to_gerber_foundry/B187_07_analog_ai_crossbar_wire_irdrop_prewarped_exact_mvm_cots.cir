@@ -1,0 +1,277 @@
+* B187_07: Analog AI Crossbar Interconnect IR-Drop Prewarping, Signed G+/G- Differential MVM, Block-Tiling & Hadamard Demux
+* FieldLean Module 187 Pack 80 (Part F, Theorems T187.26-T187.30) — 100% PHYSICAL_COTS Netlist
+* Zero B/E/G/H/F/S/W/K behavioral, controlled, or switch cards; 100% physical V, R, C, D, Q COTS devices
+
+.options reltol=1e-8 abstol=1e-13 vntol=1e-11
+
+* --- Physical COTS Discrete Semiconductor Models ---
+.model D1N4148 D(Is=2.52e-9 Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n Bv=100 Ibv=100u)
+.model Q2N3904 NPN(Is=4.639f Bf=210 Vaf=100 Ikf=120m Rb=8 Rc=0.4 Re=0.15 Cje=4.5p Cjc=3.6p Tf=300p Tr=200n)
+.model Q2N3906 PNP(Is=4.974f Bf=195 Vaf=80 Ikf=110m Rb=8 Rc=0.5 Re=0.18 Cje=8.0p Cjc=9.7p Tf=180p Tr=35n)
+
+* --- Symmetric +-12.0 V Power Rails ---
+Vvcc nvcc 0 DC 12.0
+Vvee nvee 0 DC -12.0
+
+* --- 4-Element Analog AI Activation Input Vector x = (1.0 V, -0.8 V, 0.5 V, 1.2 V) ---
+Vx1 nx1 0 DC 1.0
+Vx2 nx2 0 DC -0.8
+Vx3 nx3 0 DC 0.5
+Vx4 nx4 0 DC 1.2
+
+* ==============================================================================
+* BENCH 1A: T187.27 WIRE-PREWARPED SIGNED DIFFERENTIAL (G+ - G-) CROSSBAR + DISCRETE BJT TIAs
+*   Explicit PCB row/switch interconnect resistance: R_wire = 50.0 Ohm on EVERY crossbar cell!
+*   Target weights (with R_f = 1000.0 Ohm -> V_mac_ideal = +2.075000 V):
+*     Row 1 (x1 = +1.0 V): R1+ = 1000 -> R_phys1+ =  950 + 50, R1- = 2000 -> R_phys1- = 1950 + 50
+*     Row 2 (x2 = -0.8 V): R2+ = 4000 -> R_phys2+ = 3950 + 50, R2- = 1000 -> R_phys2- =  950 + 50
+*     Row 3 (x3 = +0.5 V): R3+ = 1000 -> R_phys3+ =  950 + 50, R3- = 4000 -> R_phys3- = 3950 + 50
+*     Row 4 (x4 = +1.2 V): R4+ = 1000 -> R_phys4+ =  950 + 50, R4- = 2000 -> R_phys4- = 1950 + 50
+* ==============================================================================
+
+* Positive weight column (G+ prewarped cells + explicit 50.0 Ohm PCB wire resistances -> virtual ground nsum_p)
+Rpw_p1 nx1    nw_p1  950.0
+Rwr_p1 nw_p1  nsum_p 50.0
+Rpw_p2 nx2    nw_p2  3950.0
+Rwr_p2 nw_p2  nsum_p 50.0
+Rpw_p3 nx3    nw_p3  950.0
+Rwr_p3 nw_p3  nsum_p 50.0
+Rpw_p4 nx4    nw_p4  950.0
+Rwr_p4 nw_p4  nsum_p 50.0
+Rf_pw_p nsum_p nvout_p 1000.0
+Rbal_p  nvref_p 0      235.3
+
+* Discrete COTS High-Gain 2-Stage Lin Op-Amp for G+ Column TIA (virtual ground nsum_p -> nvout_p)
+Rts1_p nvcc    nets1_p 100.0
+Qts1_p nbts_p  nbts_p  nets1_p Q2N3906
+Rref_p nbts_p  nvee    18.0k
+Rts2_p nvcc    nets2_p 100.0
+Qts2_p ntail_p nbts_p  nets2_p Q2N3906
+Rcs_p  nvcc    necs_p  68.0
+Qcs_p  nbhi_p  nbts_p  necs_p  Q2N3906
+
+Qdp1_p nd1_p   nvref_p ntail_p Q2N3906
+Qdp2_p nd2_p   nsum_p  ntail_p Q2N3906
+Rd1_p  nd1_p   nvee    1.2k
+Rd2_p  nd2_p   nvee    1.2k
+
+Qvas_p nblo_p  nd1_p   nevas_p Q2N3904
+Rvas_p nevas_p nvee    33.0
+Cc_p   nblo_p  nd1_p   33.0p
+
+Dab1_p nbhi_p  nmid_p  D1N4148
+Dab2_p nmid_p  nblo_p  D1N4148
+Qon_p  nvcc    nbhi_p  nehi_p  Q2N3904
+Qop_p  nvee    nblo_p  nelo_p  Q2N3906
+Reh_p  nehi_p  nvout_p 1.0
+Rel_p  nelo_p  nvout_p 1.0
+
+* Negative weight column (G- prewarped cells + explicit 50.0 Ohm PCB wire resistances -> virtual ground nsum_m)
+Rpw_m1 nx1    nw_m1  1950.0
+Rwr_m1 nw_m1  nsum_m 50.0
+Rpw_m2 nx2    nw_m2  950.0
+Rwr_m2 nw_m2  nsum_m 50.0
+Rpw_m3 nx3    nw_m3  3950.0
+Rwr_m3 nw_m3  nsum_m 50.0
+Rpw_m4 nx4    nw_m4  1950.0
+Rwr_m4 nw_m4  nsum_m 50.0
+Rf_pw_m nsum_m nvout_m 1000.0
+Rbal_m  nvref_m 0      307.7
+
+* Discrete COTS High-Gain 2-Stage Lin Op-Amp for G- Column TIA (virtual ground nsum_m -> nvout_m)
+Rts1_m nvcc    nets1_m 100.0
+Qts1_m nbts_m  nbts_m  nets1_m Q2N3906
+Rref_m nbts_m  nvee    18.0k
+Rts2_m nvcc    nets2_m 100.0
+Qts2_m ntail_m nbts_m  nets2_m Q2N3906
+Rcs_m  nvcc    necs_m  68.0
+Qcs_m  nbhi_m  nbts_m  necs_m  Q2N3906
+
+Qdp1_m nd1_m   nvref_m ntail_m Q2N3906
+Qdp2_m nd2_m   nsum_m  ntail_m Q2N3906
+Rd1_m  nd1_m   nvee    1.2k
+Rd2_m  nd2_m   nvee    1.2k
+
+Qvas_m nblo_m  nd1_m   nevas_m Q2N3904
+Rvas_m nevas_m nvee    33.0
+Cc_m   nblo_m  nd1_m   33.0p
+
+Dab1_m nbhi_m  nmid_m  D1N4148
+Dab2_m nmid_m  nblo_m  D1N4148
+Qon_m  nvcc    nbhi_m  nehi_m  Q2N3904
+Qop_m  nvee    nblo_m  nelo_m  Q2N3906
+Reh_m  nehi_m  nvout_m 1.0
+Rel_m  nelo_m  nvout_m 1.0
+
+* ==============================================================================
+* BENCH 1B: NAIVE UNCOMPENSATED CROSSBAR WITH IDENTICAL R_wire = 50.0 OHM IR DROP
+*   Nominal cells (1000, 4000, 1000, 1000) & (2000, 1000, 4000, 2000) corrupted by 50 Ohm traces
+* ==============================================================================
+
+Rnv_p1 nx1     nnw_p1  1000.0
+Rnwr_p1 nnw_p1 nnsum_p 50.0
+Rnv_p2 nx2     nnw_p2  4000.0
+Rnwr_p2 nnw_p2 nnsum_p 50.0
+Rnv_p3 nx3     nnw_p3  1000.0
+Rnwr_p3 nnw_p3 nnsum_p 50.0
+Rnv_p4 nx4     nnw_p4  1000.0
+Rnwr_p4 nnw_p4 nnsum_p 50.0
+Rf_nv_p nnsum_p nnvout_p 1000.0
+Rbal_np nnvref_p 0       242.0
+
+Rts1_np nvcc     nets1_np 100.0
+Qts1_np nbts_np  nbts_np  nets1_np Q2N3906
+Rref_np nbts_np  nvee     18.0k
+Rts2_np nvcc     nets2_np 100.0
+Qts2_np ntail_np nbts_np  nets2_np Q2N3906
+Rcs_np  nvcc     necs_np  68.0
+Qcs_np  nbhi_np  nbts_np  necs_np  Q2N3906
+
+Qdp1_np nd1_np   nnvref_p ntail_np Q2N3906
+Qdp2_np nd2_np   nnsum_p  ntail_np Q2N3906
+Rd1_np  nd1_np   nvee     1.2k
+Rd2_np  nd2_np   nvee     1.2k
+
+Qvas_np nblo_np  nd1_np   nevas_np Q2N3904
+Rvas_np nevas_np nvee     33.0
+Cc_np   nblo_np  nd1_np   33.0p
+
+Dab1_np nbhi_np  nmid_np  D1N4148
+Dab2_np nmid_np  nblo_np  D1N4148
+Qon_np  nvcc     nbhi_np  nehi_np  Q2N3904
+Qop_np  nvee     nblo_np  nelo_np  Q2N3906
+Reh_np  nehi_np  nnvout_p 1.0
+Rel_np  nelo_np  nnvout_p 1.0
+
+Rnv_m1 nx1     nnw_m1  2000.0
+Rnwr_m1 nnw_m1 nnsum_m 50.0
+Rnv_m2 nx2     nnw_m2  1000.0
+Rnwr_m2 nnw_m2 nnsum_m 50.0
+Rnv_m3 nx3     nnw_m3  4000.0
+Rnwr_m3 nnw_m3 nnsum_m 50.0
+Rnv_m4 nx4     nnw_m4  2000.0
+Rnwr_m4 nnw_m4 nnsum_m 50.0
+Rf_nv_m nnsum_m nnvout_m 1000.0
+Rbal_nm nnvref_m 0       315.0
+
+Rts1_nm nvcc     nets1_nm 100.0
+Qts1_nm nbts_nm  nbts_nm  nets1_nm Q2N3906
+Rref_nm nbts_nm  nvee     18.0k
+Rts2_nm nvcc     nets2_nm 100.0
+Qts2_nm ntail_nm nbts_nm  nets2_nm Q2N3906
+Rcs_nm  nvcc     necs_nm  68.0
+Qcs_nm  nbhi_nm  nbts_nm  necs_nm  Q2N3906
+
+Qdp1_nm nd1_nm   nnvref_m ntail_nm Q2N3906
+Qdp2_nm nd2_nm   nnsum_m  ntail_nm Q2N3906
+Rd1_nm  nd1_nm   nvee     1.2k
+Rd2_nm  nd2_nm   nvee     1.2k
+
+Qvas_nm nblo_nm  nd1_nm   nevas_nm Q2N3904
+Rvas_nm nevas_nm nvee     33.0
+Cc_nm   nblo_nm  nd1_nm   33.0p
+
+Dab1_nm nbhi_nm  nmid_nm  D1N4148
+Dab2_nm nmid_nm  nblo_nm  D1N4148
+Qon_nm  nvcc     nbhi_nm  nehi_nm  Q2N3904
+Qop_nm  nvee     nblo_nm  nelo_nm  Q2N3906
+Reh_nm  nehi_nm  nnvout_m 1.0
+Rel_nm  nelo_nm  nnvout_m 1.0
+
+* ==============================================================================
+* BENCH 2: T187.28 DIFFERENTIAL G+ = G- COMMON-MODE BIAS PEDESTAL REJECTION
+*   +1.5 V common-mode input pedestal applied to balanced prewarped cell (950 + 50 Ohm on G+ and G-)
+* ==============================================================================
+
+Vcm_ped  ncm_in   0        DC 1.5
+Rcm_p    ncm_in   ncmw_p   950.0
+Rcm_wp   ncmw_p   ncm_outp 50.0
+Rcm_lp   ncm_outp 0        1000.0
+
+Rcm_m    ncm_in   ncmw_m   950.0
+Rcm_wm   ncmw_m   ncm_outm 50.0
+Rcm_lm   ncm_outm 0        1000.0
+
+* ==============================================================================
+* BENCH 3: T187.29 2x2 BLOCK-TILED HIERARCHICAL SUMMING EQUIVALENCE vs MONOLITHIC 4-ROW MVM
+* ==============================================================================
+
+* Monolithic 4-row prewarped column
+Rmono_1 nx1 nmw1 950.0
+Rmonw_1 nmw1 nmono_bus 50.0
+Rmono_2 nx2 nmw2 3950.0
+Rmonw_2 nmw2 nmono_bus 50.0
+Rmono_3 nx3 nmw3 950.0
+Rmonw_3 nmw3 nmono_bus 50.0
+Rmono_4 nx4 nmw4 950.0
+Rmonw_4 nmw4 nmono_bus 50.0
+Rmono_ld nmono_bus 0 100.0
+
+* 2x2 Block-Tiled Sub-Tiles A (rows 1-2) + B (rows 3-4) merged onto hierarchical KCL bus
+RtileA_1 nx1 ntw1 950.0
+RtilwA_1 ntw1 ntile_A 50.0
+RtileA_2 nx2 ntw2 3950.0
+RtilwA_2 ntw2 ntile_A 50.0
+Vtie_A   ntile_A ntiled_bus DC 0.0
+
+RtileB_3 nx3 ntw3 950.0
+RtilwB_3 ntw3 ntile_B 50.0
+RtileB_4 nx4 ntw4 950.0
+RtilwB_4 ntw4 ntile_B 50.0
+Vtie_B   ntile_B ntiled_bus DC 0.0
+Rtiled_ld ntiled_bus 0 100.0
+
+* ==============================================================================
+* BENCH 4: T187.30 4-CHANNEL WALSH-HADAMARD ORTHOGONAL FRAME DEMUX (ZERO CROSSTALK)
+*   Transmit Ch1 code w1 = (+1, -1, +1, -1) V; correlate against orthogonal Ch2 code w2 = (+1, +1, -1, -1)
+* ==============================================================================
+
+Vwh1 nwh1 0 DC 1.0
+Vwh2 nwh2 0 DC -1.0
+Vwh3 nwh3 0 DC 1.0
+Vwh4 nwh4 0 DC -1.0
+
+* Positive w2 taps (+1 on lanes 1, 2) vs Negative w2 taps (-1 on lanes 3, 4)
+Rwh2_p1 nwh1 nhad_p 1000.0
+Rwh2_p2 nwh2 nhad_p 1000.0
+Rwh2_lp nhad_p 0    1000.0
+
+Rwh2_m3 nwh3 nhad_m 1000.0
+Rwh2_m4 nwh4 nhad_m 1000.0
+Rwh2_lm nhad_m 0    1000.0
+
+.control
+op
+let v_mac_ideal = 2.075
+let v_mac_prewarp = v(nvout_m) - v(nvout_p)
+let v_mac_naive = v(nnvout_m) - v(nnvout_p)
+
+let prewarp_err_pct = 100.0 * abs(v_mac_prewarp - v_mac_ideal) / v_mac_ideal
+let naive_err_pct = 100.0 * abs(v_mac_naive - v_mac_ideal) / v_mac_ideal
+let err_suppression_x = naive_err_pct / (prewarp_err_pct + 1.0e-15)
+
+let cm_bias_err_uv = 1.0e6 * abs(v(ncm_outp) - v(ncm_outm))
+let block_tiled_err_v = abs(v(nmono_bus) - v(ntiled_bus))
+let hadamard_xtalk_v = abs(v(nhad_p) - v(nhad_m))
+
+set s_prewarp_v = "$&v_mac_prewarp"
+set s_naive_v = "$&v_mac_naive"
+set s_prewarp_err = "$&prewarp_err_pct"
+set s_naive_err = "$&naive_err_pct"
+set s_supp_x = "$&err_suppression_x"
+set s_cm_uv = "$&cm_bias_err_uv"
+set s_tiled_v = "$&block_tiled_err_v"
+set s_had_v = "$&hadamard_xtalk_v"
+
+echo ""
+echo "RESULT_B187_07_PREWARP_MVM_VOUT_V = $s_prewarp_v"
+echo "RESULT_B187_07_NAIVE_WIRE_MVM_VOUT_V = $s_naive_v"
+echo "RESULT_B187_07_PREWARP_MVM_ERR_PCT = $s_prewarp_err"
+echo "RESULT_B187_07_NAIVE_WIRE_MVM_ERR_PCT = $s_naive_err"
+echo "RESULT_B187_07_WIRE_ERR_SUPPRESSION_X = $s_supp_x"
+echo "RESULT_B187_07_CM_BIAS_DRIFT_ERR_UV = $s_cm_uv"
+echo "RESULT_B187_07_BLOCK_TILED_PARITY_ERR_V = $s_tiled_v"
+echo "RESULT_B187_07_HADAMARD_CROSSTALK_V = $s_had_v"
+quit
+.endc
+.end

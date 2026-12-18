@@ -1,4 +1,4 @@
-# FieldLean (`v1.86.0`)
+# FieldLean (`v1.87.0`)
 
 [![Verify Lean 4.15.0](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml)
 [![Verify SPICE Suite](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml)
@@ -7,24 +7,25 @@
 [![DOI](https://zenodo.org/badge/github/1498956654.svg)](https://doi.org/10.5281/zenodo.25278540)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **388-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and a live **[HTML5 Canvas Circuit Lab](https://ai-personas.github.io/field-lean/)**.
+Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **398-netlist `ngspice-39` verification suite**, a **Python 3 discrete-gradient MNA simulator**, and **10 live [HTML5 Canvas Circuit & Foundry Labs](https://ai-personas.github.io/field-lean/)**.
 
 Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]` (`GF5`, `ComplexExt F`), cellular cochains, graph incidence matrices, and branch constitutive laws—conservation laws, passivity ceilings, and conservation-breaking dichotomies emerge algebraically rather than by postulate.
 
-## Repository Map (`v1.86.0`)
+## Repository Map (`v1.87.0`)
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | **186 modules** (`M01–M186`, **5,317/5,317** `#print axioms` PASS): 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified standalone [`M177–M186`](lean/) monographs (**+267** `#print axioms` PASS; `-DwarningAsError=true`) |
-| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **388/388 PASS** across 79 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–73` for `M178–M184` + `Packs 74–77` for `M177` + `Pack 78` for `M185` + `Pack 79` for `M186`) |
-| **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`) + 21 automated verification oracles (`M01–M186`) |
-| **HTML5 Browser Labs** | [Live Web Labs](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | 9 zero-dependency interactive circuit, solid-state water purification, cosmic/emergent cooling, categorical Casimir & one-go COTS stock compiler browser labs |
-| **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 186 per-module catalogs (`docs/theorems/`), illustrated diagrams |
+| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | **187 modules** (`M01–M187`, **5,367/5,367** `#print axioms` PASS): 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified standalone [`M177–M187`](lean/) monographs (**+317** `#print axioms` PASS; `-DwarningAsError=true`) |
+| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **398/398 PASS** across 80 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–73` for `M178–M184` + `Packs 74–77` for `M177` + `Pack 78` for `M185` + `Pack 79` for `M186` + `Pack 80` for `M187`) |
+| **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`), one-go Lean-to-Gerber foundry compiler (`m187_lean_to_fab_foundry_compiler.py`) + 22 automated verification oracles (`M01–M187`) |
+| **HTML5 Browser Labs** | [Live Web Labs](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | 10 zero-dependency interactive circuit, solid-state water purification, cosmic/emergent cooling, categorical Casimir, COTS stock compiler & live Lean-to-Gerber foundry studio labs |
+| **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 187 per-module catalogs (`docs/theorems/`), formal Lean hardware specs (`lean/specs/`), illustrated diagrams |
 | **Preprints & LaTeX** | [`papers/`](papers/) · [Releases](https://github.com/ai-personas/field-lean/releases) | [Flagship v1.76 preprint](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf), 183 per-module preprints, visual guides, encyclopedia, LaTeX sources; 8,332 individual theorem PDFs attached to Release `v1.76.0` |
 
 ## Highlights
 
 - **Flagship Overview (`v1.76.0`)** — Full architecture, zero-axiom Lean 4.15.0 foundation, and 324-netlist SPICE verification across 176 modules ([PDF](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf)).
+- **Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler (`M187`)** — End-to-end Setoid-enriched compiler functor (`CompileToFab : LeanSpecECat ⥤ CotsNetECat ⥤ FabBundleECat`), zero-DRC `d_min / 2` perimeter guard-band monoidal copper tiles, post-layout Gerber copper-extracted `R_cu`/`L`/`C_cu` pre-absorption (`0` PCB respins), `[[A, B], [B, A]]` common-centroid 2D thermal-gradient annihilation, `1,000 W` (`200 V → 400 V → 48 V`) interleaved PFC + ZVS LLC SMPS (`> 96%` efficiency) with `2 oz` heavy-copper ampacity & HV creepage barriers, and `1,048,576`-parameter (`16 × 256 × 256`) wire-prewarped & finite-`A_ol`-compensated Analog AI crossbar synthesis (`50/50` zero-axiom theorems across `18,095`-line `Module_187.lean` / `20,553`-line `M187Monograph`, `10/10` COTS SPICE Pack 80; [M187](docs/theorems/Module_187.md) · [Lean-to-Gerber Foundry Lab](https://ai-personas.github.io/field-lean/m187_lean_to_gerber_foundry_lab.html)).
 - **Categorical COTS-Stock One-Shot Circuit Synthesis & One-Go Compiler (`M186`)** — Deterministic zero-iteration Setoid-enriched compiler functor (`CompileStock : SpecECat ⥤ StockNetECat`), zero-back-action Redheffer Zobel Bridged-T cascades, single-SKU Euclidean Cauer ladders, all-frequency lossy-LC ESR pre-absorption, Weil 2-jet `84×` (`±5% → 1/1681`) cheap-stock tolerance shielding, Kron clique-to-star BOM compression, active BJT+MLCC Antoniou gyrators & Wilson `>100×` `β`-error suppression, and Moore–Shannon `2×2` quad-stock fault-immune synthesis (`50/50` zero-axiom theorems, `10/10` COTS SPICE Pack 79; [M186](docs/theorems/Module_186.md) · [One-Go Stock Compiler Lab](https://ai-personas.github.io/field-lean/m186_categorical_stock_oneshot_compiler_lab.html)).
 - **Categorical Root Kernel, Emergent Calculus & Casimir/Fluctuation Hardware (`M177`)** — Setoid-enriched categorical kernel, Redheffer–Ramsauer tunneling, Pfaffian/Braess/Lazarus fault calculus, and grounded Casimir–Boyer anti-stiction, Zobel EMI recycling, and cold damping (`85/85` zero-axiom theorems, `16/16` COTS SPICE Packs 74–77; [M177](docs/theorems/Module_177.md)).
 - **Categorical Casimir Cohomology (`M185`)** — Hochschild 2- & 3-cocycle cavity gluing, passive Smith-chart quantum-levitation traps (`u_★ = 7/25`), `GF5` `-1/12 ↦ 2` vs. `B_4`/`B_6` base change, 4D Tesseract & 8D Octonion anti-stiction, `EP_2–EP_4` Jordan hyper-sensors, Borromean 3-body rings, and `10⁶`-tile stiction firewalls (`60/60` zero-axiom theorems, `10/10` COTS SPICE Pack 78; [M185](docs/theorems/Module_185.md) · [Casimir Cohomology Lab](https://ai-personas.github.io/field-lean/m185_categorical_casimir_cohomology_lab.html)).
@@ -47,30 +48,32 @@ lake build AxiomaticCircuits
 
 # Run kernel #print axioms zero-axiom audits
 bash lean/verify_zero_axioms.sh        # 5,050/5,050 monolith checks
+bash lean/verify_zero_axioms.sh --m187 # standalone M187 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m186 # standalone M186 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m176 # standalone M176 monograph
 
 # Or compile a standalone monograph directly
-lean -DwarningAsError=true --tstack=131072 lean/m186_categorical_stock_oneshot_synthesis_monograph.lean
+lean -DwarningAsError=true --tstack=131072 lean/m187_lean_spec_to_gerber_foundry_compiler_monograph.lean
 ```
 
-**2. Run the Python Simulator & Oracles**
+**2. Run the Python Simulator, Foundry Compiler & Oracles**
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python3 simulator/field_lean_circuit_simulator.py
+python3 simulator/m187_lean_to_fab_foundry_compiler.py
 pytest simulator/checks/
 ```
 
 **3. Run the `ngspice-39` SPICE Suite**
 ```bash
 python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py
-# Or run Pack 66 (M176) standalone:
-python3 spice/03_runners_and_results/verify_m176_spice_suite.py
+# Or run Pack 80 (M187) standalone:
+python3 spice/03_runners_and_results/pack_80_m187_lean_to_gerber_foundry_spice.py
 ```
 
-**4. Open the Interactive Web Lab**
-Launch the live deployment at **[ai-personas.github.io/field-lean](https://ai-personas.github.io/field-lean/)** or open [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) locally.
+**4. Open the Interactive Web Labs**
+Launch the live deployment at **[ai-personas.github.io/field-lean](https://ai-personas.github.io/field-lean/)** or open [`web/m187_lean_to_gerber_foundry_lab.html`](web/m187_lean_to_gerber_foundry_lab.html) and [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) locally.
 
 ## Authorship, Citation & License
 

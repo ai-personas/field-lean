@@ -1,0 +1,277 @@
+* B187_05: 1,000 W ZVS LLC Resonant 400 V -> 48 V @ 20.833 A Converter, Load-Independent f_r Focal Point & Sync Rectifier
+* FieldLean Module 187 Pack 80 (Parts D-E, Theorems T187.17-T187.20, T187.23) — 100% PHYSICAL_COTS Netlist
+* Strictly physical V/I/R/L/C/D/Q/M COTS element cards ONLY (ZERO B/E/G/H/F/S/W/K behavioral or non-allowlisted cards!)
+
+.options reltol=1e-4 abstol=1e-9 vntol=1e-6 method=gear maxord=2 gmin=1e-10
+
+* ==============================================================================
+* REALISTIC COTS POWER SEMICONDUCTOR MODELS
+*   - QNMOS_650V_ZVS : 650 V Primary Half-Bridge NMOS + discrete anti-parallel COTS body diode DBODY_650V (C_oss ~ 260 pF)
+*   - QNMOS_100V_2M  : 100 V Ultra-Low-R_DS(on) Synchronous Rectifier NMOS (2.0 mOhm each at V_GS = 12 V) + DBODY_100V
+*   - DSCHOTTKY_100V : 100 V Power Schottky Rectifier Diode (V_F = 0.58 V at 20.8 A, RS = 8.0 mOhm)
+* ==============================================================================
+.model QNMOS_650V_ZVS NMOS(LEVEL=1 VTO=3.6 KP=75.0 RD=0.021 RS=0.021 IS=1e-30 CGSO=450p CGDO=25p)
+.model DBODY_650V     D(IS=5.0e-13 RS=0.035 N=1.10 CJO=260p VJ=0.80 M=0.5 TT=25n)
+
+.model QNMOS_100V_2M  NMOS(LEVEL=1 VTO=2.5 KP=450.0 RD=0.00088 RS=0.00088 IS=1e-30 CGSO=300p CGDO=20p)
+.model DBODY_100V     D(IS=1.0e-11 RS=0.006 N=1.08 CJO=150p VJ=0.75 M=0.5 TT=10n)
+
+.model DSCHOTTKY_100V D(IS=1.0e-8 RS=0.0080 N=1.05 CJO=200p VJ=0.68 M=0.5 TT=0)
+
+* ==============================================================================
+* BENCH 1: LLC RESONANT TANK (L_r = 25.3303 uH, C_r = 100 nF, L_m = 152 uH => f_r = 100.000 kHz, m = 6)
+*   Load-Independent Unity Gain Verification across 10% (100 W), 50% (500 W), and 100% (1,000 W) Loads:
+*   Primary-referred FHA AC loads for 400 V Half-Bridge -> 48 V @ 20.833 A (n = 200/48 = 4.1667, R_L = 2.304 Ohm):
+*     R_ac(1000 W) = (8 / pi^2) * n^2 * 2.304  = 32.4228 Ohm
+*     R_ac(500 W)  = (8 / pi^2) * n^2 * 4.608  = 64.8456 Ohm
+*     R_ac(100 W)  = (8 / pi^2) * n^2 * 23.040 = 324.228 Ohm
+* ==============================================================================
+
+* --- 10% Light Load (100 W) LLC Tank ---
+Vac_100w n_in_100w 0 DC 0.0 AC 1.0 0
+Rlr_100w n_in_100w n_lr_100w 0.015
+Lr_100w  n_lr_100w n_cr_100w 25.330296u
+Rcr_100w n_cr_100w n_c1_100w 0.005
+Cr_100w  n_c1_100w n_out_100w 100.0n
+Rlm_100w n_out_100w n_lm_100w 0.045
+Lm_100w  n_lm_100w 0 152.0u
+Rac_100w n_out_100w 0 324.228
+
+* --- 50% Half Load (500 W) LLC Tank ---
+Vac_500w n_in_500w 0 DC 0.0 AC 1.0 0
+Rlr_500w n_in_500w n_lr_500w 0.015
+Lr_500w  n_lr_500w n_cr_500w 25.330296u
+Rcr_500w n_cr_500w n_c1_500w 0.005
+Cr_500w  n_c1_500w n_out_500w 100.0n
+Rlm_500w n_out_500w n_lm_500w 0.045
+Lm_500w  n_lm_500w 0 152.0u
+Rac_500w n_out_500w 0 64.8456
+
+* --- 100% Full Load (1,000 W) LLC Tank ---
+Vac_1000w n_in_1000w 0 DC 0.0 AC 1.0 0
+Rlr_1000w n_in_1000w n_lr_1000w 0.015
+Lr_1000w  n_lr_1000w n_cr_1000w 25.330296u
+Rcr_1000w n_cr_1000w n_c1_1000w 0.005
+Cr_1000w  n_c1_1000w n_out_1000w 100.0n
+Rlm_1000w n_out_1000w n_lm_1000w 0.045
+Lm_1000w  n_lm_1000w 0 152.0u
+Rac_1000w n_out_1000w 0 32.4228
+
+* ==============================================================================
+* BENCH 2A: 400 V PHYSICAL NMOS ZVS HALF-BRIDGE WITH C_oss & t_dead = 180 ns SOFT SWITCHING
+*   High-side M_zvs_hi turns OFF at t = k*10us + 4.920us; during the 180 ns dead-time [4.920 us, 5.100 us],
+*   inductive magnetizing current discharges 2*C_oss smoothly from 400 V down to ~0 V before
+*   low-side M_zvs_lo turns ON at t = k*10us + 5.100us (V_DS_turnon < 1.5 V!).
+* ==============================================================================
+
+Vbus_400  n_bus400 0 DC 400.0
+Rbleed_hi n_bus400 n_sw400 200k
+Rbleed_lo n_sw400  0       200k
+
+M_zvs_hi  n_bus400 n_gzvs_hi n_sw400 n_sw400 QNMOS_650V_ZVS
+Dzvs_hi   n_sw400  n_bus400  DBODY_650V
+M_zvs_lo  n_sw400  n_gzvs_lo 0       0       QNMOS_650V_ZVS
+Dzvs_lo   0        n_sw400   DBODY_650V
+
+Vdrv_zvs_hi n_dzvs_hi n_sw400 PULSE(0.0 12.0 0.100u 25n 25n 4.770u 10.0u)
+Rg_zvs_hi   n_dzvs_hi n_gzvs_hi 4.7
+Vdrv_zvs_lo n_dzvs_lo 0       PULSE(0.0 12.0 5.100u 25n 25n 4.770u 10.0u)
+Rg_zvs_lo   n_dzvs_lo n_gzvs_lo 4.7
+
+Rlr_zvs  n_sw400    n_lrz_b   0.015
+Lr_zvs   n_lrz_b    n_crz_a   25.330296u
+Cr_zvs   n_crz_a    n_zvs_ac  100.0n
+Rlm_zvs  n_zvs_ac   n_lmz_b   0.045
+Lm_zvs   n_lmz_b    0         152.0u
+Rac_zvs  n_zvs_ac   0         32.4228
+
+* ==============================================================================
+* BENCH 2B: 1,000 W (48.0 V @ 20.833 A) SECONDARY-REFERRED STEINMETZ ZVS HALF-BRIDGE LLC
+*   + SYNCHRONOUS NMOS RECTIFIER (4x PARALLEL 2.0 mOhm MOSFETs) VS. SCHOTTKY DIODE RECTIFIER
+*   (V_F = 0.58 V, 8.0 mOhm) + 1.5 mOhm 2-OZ HEAVY-COPPER BUSBAR INTO 2.304 Ohm LOAD (ZERO K CARDS!)
+* ==============================================================================
+
+Vbus_sec_sr n_vsec_sr 0 DC 97.30
+Rbl_sr_h n_vsec_sr n_sw_sr 100k
+Rbl_sr_l n_sw_sr   0       100k
+
+* Primary-referred 400 V MOSFET + planar winding resistance referred to secondary
+Rpri_eq_sr n_vsec_sr n_vsec_sr_d 0.032
+M_sr_hbh   n_vsec_sr_d n_gsr_h n_sw_sr n_sw_sr QNMOS_100V_2M
+Dsr_hbh    n_sw_sr     n_vsec_sr_d DBODY_100V
+M_sr_hbl   n_sw_sr     n_gsr_l 0       0       QNMOS_100V_2M
+Dsr_hbl    0           n_sw_sr DBODY_100V
+Vdrv_sr_h  n_dsr_h n_sw_sr PULSE(0.0 12.0 0.100u 25n 25n 4.770u 10.0u)
+Rg_sr_h    n_dsr_h n_gsr_h 4.7
+Vdrv_sr_l  n_dsr_l 0       PULSE(0.0 12.0 5.100u 25n 25n 4.770u 10.0u)
+Rg_sr_l    n_dsr_l n_gsr_l 4.7
+
+Rlr_sr   n_sw_sr   n_lrsr_b  0.0035
+Lr_sr    n_lrsr_b  n_crsr_a  1.4764u
+Rcr_sr   n_crsr_a  n_crsr_b  0.0012
+Cr_sr    n_crsr_b  n_ac_sr   1.7160u
+Rlm_sr   n_ac_sr   n_lmsr_b  0.0050
+Lm_sr    n_lmsr_b  0         8.858u
+
+* --- Synchronous Full-Bridge MOSFET Rectifier (4x Parallel 2.0 mOhm MOSFETs = 0.50 mOhm per leg) ---
+Rpr_sr_ph n_ac_sr n_sr_ph 0.00001
+Msr_ph1 n_dc_sr_p n_gsr_ph n_sr_ph n_sr_ph QNMOS_100V_2M
+Msr_ph2 n_dc_sr_p n_gsr_ph n_sr_ph n_sr_ph QNMOS_100V_2M
+Msr_ph3 n_dc_sr_p n_gsr_ph n_sr_ph n_sr_ph QNMOS_100V_2M
+Msr_ph4 n_dc_sr_p n_gsr_ph n_sr_ph n_sr_ph QNMOS_100V_2M
+Dsr_ph  n_sr_ph   n_dc_sr_p DBODY_100V
+Vgs_sr_ph n_dgsr_ph n_sr_ph PULSE(0.0 12.0 0.220u 30n 30n 4.550u 10.0u)
+Rgs_sr_ph n_dgsr_ph n_gsr_ph 10.0
+
+Rpr_sr_nl n_dc_sr_n n_sr_nl 0.00001
+Msr_nl1 0         n_gsr_nl n_sr_nl n_sr_nl QNMOS_100V_2M
+Msr_nl2 0         n_gsr_nl n_sr_nl n_sr_nl QNMOS_100V_2M
+Msr_nl3 0         n_gsr_nl n_sr_nl n_sr_nl QNMOS_100V_2M
+Msr_nl4 0         n_gsr_nl n_sr_nl n_sr_nl QNMOS_100V_2M
+Dsr_nl  n_sr_nl   0         DBODY_100V
+Vgs_sr_nl n_dgsr_nl n_sr_nl PULSE(0.0 12.0 0.220u 30n 30n 4.550u 10.0u)
+Rgs_sr_nl n_dgsr_nl n_gsr_nl 10.0
+
+Rpr_sr_nh 0 n_sr_nh 0.00001
+Msr_nh1 n_dc_sr_p n_gsr_nh n_sr_nh n_sr_nh QNMOS_100V_2M
+Msr_nh2 n_dc_sr_p n_gsr_nh n_sr_nh n_sr_nh QNMOS_100V_2M
+Msr_nh3 n_dc_sr_p n_gsr_nh n_sr_nh n_sr_nh QNMOS_100V_2M
+Msr_nh4 n_dc_sr_p n_gsr_nh n_sr_nh n_sr_nh QNMOS_100V_2M
+Dsr_nh  n_sr_nh   n_dc_sr_p DBODY_100V
+Vgs_sr_nh n_dgsr_nh n_sr_nh PULSE(0.0 12.0 5.220u 30n 30n 4.550u 10.0u)
+Rgs_sr_nh n_dgsr_nh n_gsr_nh 10.0
+
+Rpr_sr_pl n_dc_sr_n n_sr_pl 0.00001
+Msr_pl1 n_ac_sr   n_gsr_pl n_sr_pl n_sr_pl QNMOS_100V_2M
+Msr_pl2 n_ac_sr   n_gsr_pl n_sr_pl n_sr_pl QNMOS_100V_2M
+Msr_pl3 n_ac_sr   n_gsr_pl n_sr_pl n_sr_pl QNMOS_100V_2M
+Msr_pl4 n_ac_sr   n_gsr_pl n_sr_pl n_sr_pl QNMOS_100V_2M
+Dsr_pl  n_sr_pl   n_ac_sr   DBODY_100V
+Vgs_sr_pl n_dgsr_pl n_sr_pl PULSE(0.0 12.0 5.220u 30n 30n 4.550u 10.0u)
+Rgs_sr_pl n_dgsr_pl n_gsr_pl 10.0
+
+Rref_sr     n_dc_sr_n   0           10k
+Resr_48_sr  n_dc_sr_p   n_cap48_sr  0.0020
+Cout_48_sr  n_cap48_sr  n_dc_sr_n   47.0u
+Rbus_2oz_sr n_dc_sr_p   n_load48_sr 0.0015
+Rload_48_sr n_load48_sr n_dc_sr_n   2.304
+
+* --- Twin Control Arm: Power Schottky Diode Rectifier (V_F = 0.58 V, RS = 8.0 mOhm) at 48.0 V @ 20.833 A ---
+Vbus_sec_di n_vsec_di 0 DC 100.25
+Rbl_di_h n_vsec_di n_sw_di 100k
+Rbl_di_l n_sw_di   0       100k
+
+Rpri_eq_di n_vsec_di n_vsec_di_d 0.032
+M_di_hbh   n_vsec_di_d n_gdi_h n_sw_di n_sw_di QNMOS_100V_2M
+Ddi_hbh    n_sw_di     n_vsec_di_d DBODY_100V
+M_di_hbl   n_sw_di     n_gdi_l 0       0       QNMOS_100V_2M
+Ddi_hbl    0           n_sw_di DBODY_100V
+Vdrv_di_h  n_ddi_h n_sw_di PULSE(0.0 12.0 0.100u 25n 25n 4.770u 10.0u)
+Rg_di_h    n_ddi_h n_gdi_h 4.7
+Vdrv_di_l  n_ddi_l 0       PULSE(0.0 12.0 5.100u 25n 25n 4.770u 10.0u)
+Rg_di_l    n_ddi_l n_gdi_l 4.7
+
+Rlr_di   n_sw_di   n_lrdi_b  0.0035
+Lr_di    n_lrdi_b  n_crdi_a  1.4764u
+Rcr_di   n_crdi_a  n_crdi_b  0.0012
+Cr_di    n_crdi_b  n_ac_di   1.7160u
+Rlm_di   n_ac_di   n_lmdi_b  0.0050
+Lm_di    n_lmdi_b  0         8.858u
+
+Rpr_di_ph n_ac_di   n_di_ph   0.00001
+Dsch_ph   n_di_ph   n_dc_di_p DSCHOTTKY_100V
+Rpr_di_nh 0         n_di_nh   0.00001
+Dsch_nh   n_di_nh   n_dc_di_p DSCHOTTKY_100V
+Dsch_nl   n_dc_di_n 0         DSCHOTTKY_100V
+Dsch_pl   n_dc_di_n n_ac_di   DSCHOTTKY_100V
+
+Rref_di     n_dc_di_n   0           10k
+Resr_48_di  n_dc_di_p   n_cap48_di  0.0020
+Cout_48_di  n_cap48_di  n_dc_di_n   47.0u
+Rbus_2oz_di n_dc_di_p   n_load48_di 0.0015
+Rload_48_di n_load48_di n_dc_di_n   2.304
+
+.ic v(n_crsr_b)=48.65 v(n_ac_sr)=0.0 v(n_dc_sr_p)=48.0 v(n_cap48_sr)=48.0 v(n_dc_sr_n)=0.0 v(n_crdi_b)=50.12 v(n_ac_di)=0.0 v(n_dc_di_p)=48.0 v(n_cap48_di)=48.0 v(n_dc_di_n)=0.0
+
+.control
+set numdgt=10
+
+* --- Plot 1: Bench 1 AC Sweep across LLC Tank Resonance f_r = 100.000 kHz ---
+ac lin 401 50k 150k
+
+let g_100w  = mag(v(n_out_100w))
+let g_500w  = mag(v(n_out_500w))
+let g_1000w = mag(v(n_out_1000w))
+
+meas ac gain_100w_fr  FIND g_100w  AT=100k
+meas ac gain_500w_fr  FIND g_500w  AT=100k
+meas ac gain_1000w_fr FIND g_1000w AT=100k
+
+let g_max_fr = max(gain_100w_fr, max(gain_500w_fr, gain_1000w_fr))
+let g_min_fr = min(gain_100w_fr, min(gain_500w_fr, gain_1000w_fr))
+let reg_spread_pct = 100.0 * (g_max_fr - g_min_fr)
+
+set s_g100w      = "$&gain_100w_fr"
+set s_g500w      = "$&gain_500w_fr"
+set s_g1000w     = "$&gain_1000w_fr"
+set s_spread_pct = "$&reg_spread_pct"
+
+* --- Plot 2: Bench 2 Time-Domain 1,000 W 48 V @ 20.833 A ZVS + Sync Rectifier vs Schottky Audit ---
+tran 25n 550u 480u
+
+let v_load_sr    = v(n_load48_sr) - v(n_dc_sr_n)
+let i_load_sr    = v_load_sr / 2.304
+let p_out_sr     = v_load_sr * i_load_sr
+let p_in_sr      = v(n_vsec_sr) * (-i(Vbus_sec_sr))
+let p_bus_2oz    = (v(n_dc_sr_p) - v(n_load48_sr)) * i_load_sr
+
+let i_sr_ph      = (v(n_ac_sr) - v(n_sr_ph)) / 0.00001
+let i_sr_nh      = (-v(n_sr_nh)) / 0.00001
+let i_sr_nl      = (v(n_dc_sr_n) - v(n_sr_nl)) / 0.00001
+let i_sr_pl      = (v(n_dc_sr_n) - v(n_sr_pl)) / 0.00001
+let p_sr_inst    = (v(n_sr_ph) - v(n_dc_sr_p)) * i_sr_ph + (v(n_sr_nh) - v(n_dc_sr_p)) * i_sr_nh + v(n_sr_nl) * i_sr_nl + (v(n_sr_pl) - v(n_ac_sr)) * i_sr_pl
+
+let i_di_ph      = (v(n_ac_di) - v(n_di_ph)) / 0.00001
+let i_di_nh      = (-v(n_di_nh)) / 0.00001
+let p_di_inst    = (v(n_di_ph) - v(n_dc_di_p)) * i_di_ph + (v(n_di_nh) - v(n_dc_di_p)) * i_di_nh
+let vds_lo_400   = abs(v(n_sw400))
+
+meas tran vout_48_v        AVG v_load_sr  from=500u to=550u
+meas tran iout_48_a        AVG i_load_sr  from=500u to=550u
+meas tran pout_1kw_w       AVG p_out_sr   from=500u to=550u
+meas tran pin_1kw_w        AVG p_in_sr    from=500u to=550u
+meas tran sr_cond_loss_w   AVG p_sr_inst  from=500u to=550u
+meas tran di_cond_loss_w   AVG p_di_inst  from=500u to=550u
+meas tran bus_2oz_loss_w   AVG p_bus_2oz  from=500u to=550u
+meas tran zvs_vds_turnon_v FIND vds_lo_400 AT=525.105u
+
+let sr_savings_w       = di_cond_loss_w - sr_cond_loss_w
+let total_stage_eff    = 100.0 * pout_1kw_w / pin_1kw_w
+
+set s_vout_48      = "$&vout_48_v"
+set s_iout_48      = "$&iout_48_a"
+set s_pout_1kw     = "$&pout_1kw_w"
+set s_sr_loss      = "$&sr_cond_loss_w"
+set s_di_loss      = "$&di_cond_loss_w"
+set s_sr_save      = "$&sr_savings_w"
+set s_bus_loss     = "$&bus_2oz_loss_w"
+set s_zvs_vds      = "$&zvs_vds_turnon_v"
+set s_stage_eff    = "$&total_stage_eff"
+
+echo ""
+echo RESULT_B187_05_LLC_GAIN_100W = $s_g100w
+echo RESULT_B187_05_LLC_GAIN_500W = $s_g500w
+echo RESULT_B187_05_LLC_GAIN_1000W = $s_g1000w
+echo RESULT_B187_05_LLC_LOAD_REG_SPREAD_PCT = $s_spread_pct
+echo RESULT_B187_05_VOUT_48V_V = $s_vout_48
+echo RESULT_B187_05_IOUT_20A8_A = $s_iout_48
+echo RESULT_B187_05_POUT_1KW_W = $s_pout_1kw
+echo RESULT_B187_05_SR_COND_LOSS_W = $s_sr_loss
+echo RESULT_B187_05_DIODE_COND_LOSS_W = $s_di_loss
+echo RESULT_B187_05_SR_SAVINGS_W = $s_sr_save
+echo RESULT_B187_05_BUSBAR_2OZ_LOSS_W = $s_bus_loss
+echo RESULT_B187_05_ZVS_VDS_AT_TURNON_V = $s_zvs_vds
+echo RESULT_B187_05_TOTAL_STAGE_EFF_PCT = $s_stage_eff
+quit
+.endc
+.end

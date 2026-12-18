@@ -1,0 +1,179 @@
+* B187_09: 50-Ohm Lumped FR-4 Microstrip Transmission Line, Tightly Coupled Diff-Pair CMRR, Controlled-ESR PDN & ESD Clamp
+* FieldLean Module 187 Pack 80 (Part H, Theorems T187.36-T187.40) — 100% PHYSICAL_COTS Netlist
+* Zero B/E/G/H/F/S/W/K behavioral, controlled, or switch cards; 100% physical V, I, R, L, C, D COTS devices
+
+.options reltol=1e-9 abstol=1e-14 vntol=1e-12 method=gear maxord=2
+
+* --- Physical COTS Diode & Zener TVS Models ---
+.model D1N4148 D(Is=2.52e-9 Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n Bv=100 Ibv=100u)
+.model DBZX84C4V3 D(Is=1.0e-12 Rs=0.45 N=1.65 Cjo=35p M=0.35 tt=10n Bv=4.1 Ibv=1m)
+
+* ==============================================================================
+* BENCH 1A: 8-SECTION SYMMETRIC L-C 50-OHM FR-4 MICROSTRIP LINE (T187.36)
+*   L_sec = 2.5 nH, C_sec = 1.0 pF -> Z0 = sqrt(L_sec / C_sec) = 50.000 Ohm (f_Bragg = 6.366 GHz).
+* ==============================================================================
+
+Vrf_m  nvrf_m 0     DC 0.0 AC 2.0 0
+Rsrc_m nvrf_m ntl_0 50.0
+
+Ltl_1a ntl_0  ntm_1  1.25n
+Ctl_1  ntm_1  0      1.0p
+Ltl_12 ntm_1  ntm_2  2.5n
+Ctl_2  ntm_2  0      1.0p
+Ltl_23 ntm_2  ntm_3  2.5n
+Ctl_3  ntm_3  0      1.0p
+Ltl_34 ntm_3  ntm_4  2.5n
+Ctl_4  ntm_4  0      1.0p
+Ltl_45 ntm_4  ntm_5  2.5n
+Ctl_5  ntm_5  0      1.0p
+Ltl_56 ntm_5  ntm_6  2.5n
+Ctl_6  ntm_6  0      1.0p
+Ltl_67 ntm_6  ntm_7  2.5n
+Ctl_7  ntm_7  0      1.0p
+Ltl_78 ntm_7  ntm_8  2.5n
+Ctl_8  ntm_8  0      1.0p
+Ltl_8b ntm_8  ntl_ld 1.25n
+Rterm_m ntl_ld 0     50.0
+
+* Unterminated (10 kOhm CMOS input) 8-Section Microstrip Line
+Vrf_u  nvrf_u 0     DC 0.0 AC 2.0 0
+Rsrc_u nvrf_u ntu_0 50.0
+
+Ltu_1a ntu_0  num_1  1.25n
+Ctu_1  num_1  0      1.0p
+Ltu_12 num_1  num_2  2.5n
+Ctu_2  num_2  0      1.0p
+Ltu_23 num_2  num_3  2.5n
+Ctu_3  num_3  0      1.0p
+Ltu_34 num_3  num_4  2.5n
+Ctu_4  num_4  0      1.0p
+Ltu_45 num_4  num_5  2.5n
+Ctu_5  num_5  0      1.0p
+Ltu_56 num_5  num_6  2.5n
+Ctu_6  num_6  0      1.0p
+Ltu_67 num_6  num_7  2.5n
+Ctu_7  num_7  0      1.0p
+Ltu_78 num_7  num_8  2.5n
+Ctu_8  num_8  0      1.0p
+Ltu_8b num_8  ntu_ld 1.25n
+Rterm_u ntu_ld 0     10.0k
+
+* ==============================================================================
+* BENCH 1B: TIGHTLY COUPLED 100-OHM DIFFERENTIAL MICROSTRIP PAIR AGGRESSOR CMRR (T187.37)
+* ==============================================================================
+
+Vagg      nagg    0       DC 0.0 AC 5.0 0
+Cagg_p    nagg    ndiff_p 0.25p
+Cagg_m    nagg    ndiff_m 0.25p
+Rdrv_p    ndiff_p 0       50.0
+Rdrv_m    ndiff_m 0       50.0
+Ldp_p     ndiff_p nrx_p   5.0n
+Ldp_m     ndiff_m nrx_m   5.0n
+Cdp_pm    nrx_p   nrx_m   0.5p
+Rrx_p     nrx_p   0       50.0
+Rrx_m     nrx_m   0       50.0
+
+* ==============================================================================
+* BENCH 2A: MULTI-DECADE PDN ANTI-RESONANCE DAMPING (T187.38)
+*   VRM feed (R_vrm = 10 mOhm, L_vrm = 40 nH) + 100 nF (ESL = 0.6 nH, ESR = 5 mOhm)
+*   || 10 uF (ESL = 2.5 nH, ESR = 5 mOhm) across 100 kHz .. 50 MHz:
+*     - Raw low-ESR PDN: sharp parallel anti-resonance spike > 1.8 Ohm at ~9.1 MHz!
+*     - T187.38 Controlled-ESR (0.35 Ohm) Damped PDN: |Z_pdn_max| < 0.20 Ohm (< 0.25 Ohm target)!
+* ==============================================================================
+
+* Raw Undamped Ultra-Low-ESR (5 mOhm) PDN
+Ipdn_raw  0        npdn_raw DC 0.0 AC 1.0 0
+Rvrm_raw  npdn_raw nvrm_r   0.010
+Lvrm_raw  nvrm_r   0        40.0n
+
+Lesl1_raw npdn_raw nr1_mid  0.6n
+Resr1_raw nr1_mid  nr1_cap  0.005
+Cdec1_raw nr1_cap  0        100.0n
+
+Lesl2_raw npdn_raw nr2_mid  2.5n
+Resr2_raw nr2_mid  nr2_cap  0.005
+Cdec2_raw nr2_cap  0        10.0u
+
+* Controlled-ESR (0.35 Ohm) Damped PDN (T187.38 parallel controlled-ESR damping branch)
+Ipdn_dmp  0        npdn_dmp DC 0.0 AC 1.0 0
+Rvrm_dmp  npdn_dmp nvrm_d   0.010
+Lvrm_dmp  nvrm_d   0        40.0n
+
+Lesl1_dmp npdn_dmp nd1_mid  0.6n
+Resr1_dmp nd1_mid  nd1_cap  0.015
+Cdec1_dmp nd1_cap  0        100.0n
+
+Lesl2_dmp npdn_dmp nd2_mid  2.5n
+Resr2_dmp nd2_mid  nd2_cap  0.015
+Cdec2_dmp nd2_cap  0        10.0u
+
+Lesl3_dmp npdn_dmp nd3_mid  1.0n
+Resr3_dmp nd3_mid  nd3_cap  0.350
+Cdec3_dmp nd3_cap  0        2.2u
+
+* ==============================================================================
+* BENCH 2B: COTS TVS ZENER + 1N4148 RAIL CLAMP + SERIES RESISTOR ESD PIN PROTECTION (T187.40)
+* ==============================================================================
+
+Vvdd_io   nvdd_io  0        DC 3.3
+Vesd_hbm  nesd_src 0        PULSE(0.0 150.0 5.0n 1.0n 1.0n 40.0n 200.0n)
+Rhbm      nesd_src nesd_pad 1.5k
+Dtvs_pad  0        nesd_pad DBZX84C4V3
+Resd_ser  nesd_pad nesd_pin 47.0
+Drail_hi  nesd_pin nvdd_io  D1N4148
+Drail_lo  0        nesd_pin D1N4148
+Cgate_io  nesd_pin 0        5.0p
+
+Rhbm_unp  nesd_src nesd_unp 1.5k
+Cgate_unp nesd_unp 0        5.0p
+
+.control
+* --- 1. AC @ 50 MHz: Microstrip S11 (Matched vs Unterminated) & Diff-Pair Aggressor CMRR ---
+ac lin 1 50.0e6 50.0e6
+let zin_m_50m = v(ntl_0) / (-i(Vrf_m))
+let s11_m_50m = mag((zin_m_50m - 50.0) / (zin_m_50m + 50.0))
+let zin_u_50m = v(ntu_0) / (-i(Vrf_u))
+let s11_u_50m = mag((zin_u_50m - 50.0) / (zin_u_50m + 50.0))
+let vdiff_agg = mag(v(nrx_p) - v(nrx_m))
+let cmrr_db = -20.0 * log10((vdiff_agg / mag(v(nagg))) + 1.0e-18)
+
+set s_s11_50m = "$&s11_m_50m"
+set s_s11_unp = "$&s11_u_50m"
+set s_cmrr_db = "$&cmrr_db"
+
+* --- 2. AC @ 500 MHz: Upper-Band Matched 50-Ohm Microstrip S11 (< 0.01) ---
+ac lin 1 500.0e6 500.0e6
+let zin_m_500m = v(ntl_0) / (-i(Vrf_m))
+let s11_m_500m = mag((zin_m_500m - 50.0) / (zin_m_500m + 50.0))
+set s_s11_500m = "$&s11_m_500m"
+
+* --- 3. AC Sweep 100 kHz .. 50 MHz: Multi-Decade PDN Raw Anti-Resonance vs Controlled-ESR Damping ---
+ac dec 200 100.0e3 50.0e6
+let z_raw_mag = mag(v(npdn_raw))
+let z_dmp_mag = mag(v(npdn_dmp))
+meas ac pdn_raw_zpeak MAX z_raw_mag from=100.0e3 to=50.0e6
+meas ac pdn_dmp_zpeak MAX z_dmp_mag from=100.0e3 to=50.0e6
+
+set s_pdn_raw = "$&pdn_raw_zpeak"
+set s_pdn_dmp = "$&pdn_dmp_zpeak"
+
+* --- 4. Transient 150 V HBM ESD Surge: Protected Pin Clamp vs Unprotected Oxide Breakdown ---
+tran 0.2n 100.0n
+meas tran esd_pin_clamp MAX v(nesd_pin) from=0 to=100.0n
+meas tran esd_pin_unp MAX v(nesd_unp) from=0 to=100.0n
+
+set s_esd_clmp = "$&esd_pin_clamp"
+set s_esd_unp = "$&esd_pin_unp"
+
+echo ""
+echo "RESULT_B187_09_TLINE_S11_50MHZ = $s_s11_50m"
+echo "RESULT_B187_09_TLINE_S11_500MHZ = $s_s11_500m"
+echo "RESULT_B187_09_TLINE_UNTERM_S11_50MHZ = $s_s11_unp"
+echo "RESULT_B187_09_DIFF_AGGRESSOR_CMRR_DB = $s_cmrr_db"
+echo "RESULT_B187_09_PDN_RAW_ZPEAK_OHM = $s_pdn_raw"
+echo "RESULT_B187_09_PDN_DAMPED_ZPEAK_OHM = $s_pdn_dmp"
+echo "RESULT_B187_09_ESD_PIN_CLAMP_V = $s_esd_clmp"
+echo "RESULT_B187_09_ESD_UNPROTECTED_V = $s_esd_unp"
+quit
+.endc
+.end

@@ -1,0 +1,204 @@
+* B187_03: 2oz Via-Stitched Heavy-Copper Busbar, TO-247-4 Kelvin Gate Drive & 4x DC-Link Bank (100% PHYSICAL_COTS)
+* FieldLean v1.87.0 Module 187 (Pack 80) - Part C, Theorems T187.11-T187.15
+* Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, I, R, L, C, D, M elements.
+*
+* Bench 1: 1 kW @ 48 V (20.833333 A) Multi-Layer 2 oz Copper Busbar (F.Cu + In2.Cu + B.Cu, w=15 mm, l=80 mm)
+*          stitched by 16 physical 0.3 mm plated barrel vias (R_via = 1.2 mOhm each) vs single 1 oz 3 mm trace.
+*          - Each 2 oz 15mm x 80mm layer: R_layer = 1.31352 mOhm (4 segments of 0.32838 mOhm).
+*          - 16 physical barrel vias across 4 stitching stations (8 F.Cu-to-In2.Cu + 8 In2.Cu-to-B.Cu, 1.2 mOhm each).
+*          - Single 1 oz 3mm x 80mm trace: R_1oz = 13.1352 mOhm.
+*
+* Bench 2: TO-247-4 Kelvin-Source Gate Drive vs TO-247-3 Shared Common-Source Inductance (L_cs = 8 nH)
+*          at V_bus = 400 V, 20 A clamped inductive/resistive power switching load, 12 V 20 ns gate pulse
+*          through R_g = 4.7 Ohm, L_g = 5 nH using identical physical NMOS power switch models (M card) + SiC diode (D).
+*
+* Bench 3: 4x Parallel Symmetric COTS DC-Link Capacitor Bank Ripple Current & Per-Part ESR Heating (T187.15)
+*          verifying exact 1/N^2 = 1/16 = 0.062500 per-capacitor ohmic heating vs single capacitor.
+
+.options method=gear reltol=1e-3 vntol=1e-4 abstol=1e-9
+
+* ==============================================================================
+* BENCH 1: 20.833333 A (1 kW @ 48 V) 3-LAYER 2 OZ 16-VIA BUSBAR VS 1 OZ 3 MM TRACE
+* ==============================================================================
+V_bus48_2oz  nb2_f0       0            DC 48.0
+
+* F.Cu 2oz pour (4 x 20mm segments = 80mm, 0.32838 mOhm/seg)
+Rb2_f1       nb2_f0       nb2_f1       0.32838m
+Rb2_f2       nb2_f1       nb2_f2       0.32838m
+Rb2_f3       nb2_f2       nb2_f3       0.32838m
+Rb2_f4       nb2_f3       nb2_f4       0.32838m
+
+* In2.Cu 2oz pour (4 x 20mm segments = 80mm, 0.32838 mOhm/seg)
+Rb2_m1       nb2_m0       nb2_m1       0.32838m
+Rb2_m2       nb2_m1       nb2_m2       0.32838m
+Rb2_m3       nb2_m2       nb2_m3       0.32838m
+Rb2_m4       nb2_m3       nb2_m4       0.32838m
+
+* B.Cu 2oz pour (4 x 20mm segments = 80mm, 0.32838 mOhm/seg)
+Rb2_b1       nb2_b0       nb2_b1       0.32838m
+Rb2_b2       nb2_b1       nb2_b2       0.32838m
+Rb2_b3       nb2_b2       nb2_b3       0.32838m
+Rb2_b4       nb2_b3       nb2_b4       0.32838m
+
+* 16 Physical 0.3 mm Barrel Vias (R_via = 1.2 mOhm each across 4 stitching stations)
+Rvia_01      nb2_f0       nb2_m0       1.2m
+Rvia_02      nb2_f0       nb2_m0       1.2m
+Rvia_03      nb2_m0       nb2_b0       1.2m
+Rvia_04      nb2_m0       nb2_b0       1.2m
+
+Rvia_05      nb2_f1       nb2_m1       1.2m
+Rvia_06      nb2_f1       nb2_m1       1.2m
+Rvia_07      nb2_m1       nb2_b1       1.2m
+Rvia_08      nb2_m1       nb2_b1       1.2m
+
+Rvia_09      nb2_f3       nb2_m3       1.2m
+Rvia_10      nb2_f3       nb2_m3       1.2m
+Rvia_11      nb2_m3       nb2_b3       1.2m
+Rvia_12      nb2_m3       nb2_b3       1.2m
+
+Rvia_13      nb2_f4       nb2_m4       1.2m
+Rvia_14      nb2_f4       nb2_m4       1.2m
+Rvia_15      nb2_m4       nb2_b4       1.2m
+Rvia_16      nb2_m4       nb2_b4       1.2m
+
+I_load_2oz   nb2_f4       0            DC 20.83333333
+
+* Single 1 oz 3 mm x 80 mm narrow trace benchmark at 20.833333 A
+V_bus48_1oz  nb1_in       0            DC 48.0
+Rb1_narrow   nb1_in       nb1_out      13.1352m
+I_load_1oz   nb1_out      0            DC 20.83333333
+
+
+* ==============================================================================
+* BENCH 2: TO-247-4 KELVIN-SOURCE VS TO-247-3 SHARED L_CS = 8 nH POWER SWITCHING
+* V_bus = 400 V, clamped 20 A resistive/inductive load, 12 V 20 ns gate pulse, R_g=4.7, L_g=5nH
+* ==============================================================================
+.model M_PWR_650V NMOS (LEVEL=1 VTO=3.5 KP=0.08 LAMBDA=0.001)
+.model D_SIC_650V D (IS=1.0e-14 RS=0.030 N=1.08 CJO=60p VJ=0.85)
+
+V_hv400      nhv400       0            DC 400.0
+R_hv_bus     nhv400       nbus400      0.02
+
+* --- Arm 2A: TO-247-4 Separate Kelvin-Source Pin Gate Return ---
+R_load_k     nbus400      nl_mid_k     19.8
+L_load_k     nl_mid_k     nd_k         25.0n
+D_clamp_k    nd_k         nbus400      D_SIC_650V
+V_id_k       nd_k         nd_die_k     DC 0.0
+R_rd_k       nd_die_k     nd_ch_k      0.045
+M_pwr_k      nd_ch_k      ng_die_k     ns_die_k   ns_die_k  M_PWR_650V W=100u L=1u
+C_gs_k       ng_die_k     ns_die_k     1.2n
+C_gd_k       ng_die_k     nd_die_k     45.0p
+C_ds_k       nd_die_k     ns_die_k     110.0p
+R_gspd_k     ng_die_k     ns_die_k     10.0e3
+L_ps_k       ns_die_k     ns_ps_k      8.0n
+R_ps_k       ns_ps_k      0            5.0m
+
+* Isolated Gate Driver returning directly to TO-247-4 Kelvin Source Pin (ns_die_k)
+V_gdrv_k     ng_drv_k     ns_ks_ret    PULSE(0.0 12.0 10.0n 20.0n 20.0n 140.0n 300.0n)
+R_ks_pin     ns_ks_ret    ns_die_k     5.0m
+R_rg_k       ng_drv_k     ng_mid_k     4.7
+L_lg_k       ng_mid_k     ng_die_k     5.0n
+
+* --- Arm 2B: TO-247-3 Shared Common-Source Lead Inductance L_cs = 8 nH ---
+R_load_s     nbus400      nl_mid_s     19.8
+L_load_s     nl_mid_s     nd_s         25.0n
+D_clamp_s    nd_s         nbus400      D_SIC_650V
+V_id_s       nd_s         nd_die_s     DC 0.0
+R_rd_s       nd_die_s     nd_ch_s      0.045
+M_pwr_s      nd_ch_s      ng_die_s     ns_die_s   ns_die_s  M_PWR_650V W=100u L=1u
+C_gs_s       ng_die_s     ns_die_s     1.2n
+C_gd_s       ng_die_s     nd_die_s     45.0p
+C_ds_s       nd_die_s     ns_die_s     110.0p
+R_gspd_s     ng_die_s     ns_die_s     10.0e3
+L_cs_shared  ns_die_s     ns_cs_mid    8.0n
+R_cs_shared  ns_cs_mid    0            5.0m
+
+* Gate Driver returning to Power Ground below shared L_cs = 8 nH!
+V_gdrv_s     ng_drv_s     0            PULSE(0.0 12.0 10.0n 20.0n 20.0n 140.0n 300.0n)
+R_rg_s       ng_drv_s     ng_mid_s     4.7
+L_lg_s       ng_mid_s     ng_die_s     5.0n
+
+
+* ==============================================================================
+* BENCH 3: 4x PARALLEL SYMMETRIC COTS DC-LINK CAPACITOR BANK RIPPLE SHARING (T187.15)
+* Single cap: C=100 uF, R_esr=40 mOhm vs 4x parallel matched caps (each C=100 uF, R_esr=40 mOhm)
+* excited at 100 kHz, 20 A switching ripple current, with physical 100 kOhm DC safety bleeders.
+* ==============================================================================
+I_rip_1cap   0            nrip_1       DC 0.0 AC 20.0
+R_bld_1cap   nrip_1       0            100.0e3
+R_esr_1cap   nrip_1       ncap_1       40.0m
+C_dc_1cap    ncap_1       0            100.0u
+
+I_rip_4cap   0            nrip_4       DC 0.0 AC 20.0
+R_bld_4cap   nrip_4       0            100.0e3
+R_tr_4c1     nrip_4       n4c1_a       1.0m
+R_esr_4c1    n4c1_a       n4c1_b       40.0m
+C_dc_4c1     n4c1_b       0            100.0u
+
+R_tr_4c2     nrip_4       n4c2_a       1.0m
+R_esr_4c2    n4c2_a       n4c2_b       40.0m
+C_dc_4c2     n4c2_b       0            100.0u
+
+R_tr_4c3     nrip_4       n4c3_a       1.0m
+R_esr_4c3    n4c3_a       n4c3_b       40.0m
+C_dc_4c3     n4c3_b       0            100.0u
+
+R_tr_4c4     nrip_4       n4c4_a       1.0m
+R_esr_4c4    n4c4_a       n4c4_b       40.0m
+C_dc_4c4     n4c4_b       0            100.0u
+
+.control
+* 1. DC Operating Point for Heavy-Copper Busbar Loss Benchmark
+op
+let vdrop_2oz_v  = v(nb2_f0) - v(nb2_f4)
+let vdrop_2oz_mv = vdrop_2oz_v * 1.0e3
+let ploss_2oz_w  = vdrop_2oz_v * 20.83333333
+
+let vdrop_1oz_v  = v(nb1_in) - v(nb1_out)
+let ploss_1oz_w  = vdrop_1oz_v * 20.83333333
+let loss_red_x   = ploss_1oz_w / ploss_2oz_w
+
+set s_2oz_vdrop_mv = "$&vdrop_2oz_mv"
+set s_2oz_ploss_w  = "$&ploss_2oz_w"
+set s_1oz_ploss_w  = "$&ploss_1oz_w"
+set s_loss_red_x   = "$&loss_red_x"
+
+* 2. Fast Power MOSFET Turn-On Transient (TO-247-4 Kelvin vs TO-247-3 Shared L_cs = 8 nH)
+tran 0.1n 100.0n
+let id_kelvin   = i(V_id_k)
+let id_shared   = i(V_id_s)
+let v_lcs_droop = v(ns_die_s)
+
+meas tran t10_k WHEN id_kelvin=2.0 RISE=1
+meas tran t90_k WHEN id_kelvin=18.0 RISE=1
+meas tran t10_s WHEN id_shared=2.0 RISE=1
+meas tran t90_s WHEN id_shared=18.0 RISE=1
+meas tran pk_lcs_droop MAX v_lcs_droop from=5.0n to=95.0n
+
+let didt_kelvin_a_us = (16.0 / (t90_k - t10_k)) * 1.0e-6
+let didt_shared_a_us = (16.0 / (t90_s - t10_s)) * 1.0e-6
+
+set s_kelvin_didt = "$&didt_kelvin_a_us"
+set s_shared_didt = "$&didt_shared_a_us"
+set s_lcs_droop   = "$&pk_lcs_droop"
+
+* 3. 100 kHz AC Ripple Analysis for 4x Parallel DC-Link Capacitor Bank
+ac lin 1 100.0e3 100.0e3
+let vesr_1c    = mag(v(nrip_1) - v(ncap_1))
+let vesr_4c    = mag(v(n4c1_a) - v(n4c1_b))
+let heat_ratio = (vesr_4c * vesr_4c) / (vesr_1c * vesr_1c)
+set s_heat_ratio = "$&heat_ratio"
+
+echo ""
+echo RESULT_B187_03_2OZ_STITCHED_VDROP_MV = $s_2oz_vdrop_mv
+echo RESULT_B187_03_2OZ_STITCHED_PLOSS_W = $s_2oz_ploss_w
+echo RESULT_B187_03_1OZ_NARROW_PLOSS_W = $s_1oz_ploss_w
+echo RESULT_B187_03_LOSS_REDUCTION_X = $s_loss_red_x
+echo RESULT_B187_03_KELVIN_TON_RISE_A_PER_US = $s_kelvin_didt
+echo RESULT_B187_03_SHARED_LCS_TON_RISE_A_PER_US = $s_shared_didt
+echo RESULT_B187_03_LCS_GATE_DROOP_V = $s_lcs_droop
+echo RESULT_B187_03_4CAP_PER_PART_HEAT_RATIO = $s_heat_ratio
+
+quit
+.endc
+.end

@@ -1,0 +1,106 @@
+* B187_02: [[A,B],[B,A]] Common-Centroid Thermal Gradient Bridge & 6.4 mm HV Creepage Trench (100% PHYSICAL_COTS)
+* FieldLean v1.87.0 Module 187 (Pack 80) - Part B, Theorems T187.9-T187.10
+* Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, R, C elements.
+*
+* Bench 1: 2D Linear Power-MOSFET Hotspot PCB Thermal Field T(x, y) = 25 + 1.5*x + 0.8*y [degC]
+*          with alpha_TCR = 200 ppm/degC (2.0e-4 /degC) COTS thick-film bridge resistors, V_exc = 10.0 V.
+*          - Arm A (Common-Centroid [[A,B],[B,A]] Quad Full Bridge, 5 kOhm sub-elements -> 10 kOhm/arm):
+*            A_quad = A1(-10,-10) [T=2C, dT=-23C, R=4977.0] + A2(+10,+10) [T=48C, dT=+23C, R=5023.0] -> 10000.0 Ohm
+*            B_quad = B1(-10,+10) [T=18C, dT=-7C, R=4993.0] + B2(+10,-10) [T=32C, dT=+7C, R=5007.0] -> 10000.0 Ohm
+*            Identical spatial centroid (0, 0) -> V_null = 0.0 uV!
+*          - Arm B (Naive Side-by-Side 10 kOhm Bridge):
+*            A_side(-10, 0) [T=10C, dT=-15C, R=9970.0] vs B_side(+10, 0) [T=40C, dT=+15C, R=10030.0]
+*            Differential drift V_null = 10.0 * (10030/20000 - 9970/20000) = 30.000 mV!
+*
+* Bench 2: 400 V_DC Primary-to-48 V_DC SELV Galvanic Isolation Creepage Trench Benchmark (T187.9):
+*          - Contaminated narrow 0.5 mm unslotted PCB gap (R_surf = 50 MOhm) -> 7.04 uA leakage into 48 V SELV.
+*          - 6.4 mm IEC 60664-1 milled-slot HV trench + PE guard ring (> 10 GOhm barrier: 16 GOhm air clearance
+*            + 10 GOhm / 1 Ohm PE guard / 10 GOhm surface barrier) -> < 50 nA leakage into 48 V SELV!
+
+* ==============================================================================
+* BENCH 1A: [[A,B],[B,A]] 2D COMMON-CENTROID QUAD WHEATSTONE BRIDGE (T187.10)
+* ==============================================================================
+V_exc_cc     ncc_vdd      0            DC 10.0
+
+* Left half-bridge: Top arm = A_quad (A1 + A2), Bottom arm = B_quad (B1 + B2)
+Rcc_a1_L     ncc_vdd      ncc_L_ta     4977.0
+Rcc_a2_L     ncc_L_ta     ncc_mid_p    5023.0
+Rcc_b1_L     ncc_mid_p    ncc_L_ba     4993.0
+Rcc_b2_L     ncc_L_ba     0            5007.0
+
+* Right half-bridge: Top arm = B_quad (B3 + B4), Bottom arm = A_quad (A3 + A4)
+Rcc_b3_R     ncc_vdd      ncc_R_tb     4993.0
+Rcc_b4_R     ncc_R_tb     ncc_mid_m    5007.0
+Rcc_a3_R     ncc_mid_m    ncc_R_ba     4977.0
+Rcc_a4_R     ncc_R_ba     0            5023.0
+
+Rcc_meter    ncc_mid_p    ncc_mid_m    10.0e6
+
+* ==============================================================================
+* BENCH 1B: NAIVE SIDE-BY-SIDE PLACEMENT WHEATSTONE BRIDGE
+* A_side(-10, 0): dT = -15 degC -> R = 9970.0 Ohm
+* B_side(+10, 0): dT = +15 degC -> R = 10030.0 Ohm
+* ==============================================================================
+V_exc_nv     nnv_vdd      0            DC 10.0
+
+Rnv_a_topL   nnv_vdd      nnv_mid_p    9970.0
+Rnv_b_botL   nnv_mid_p    0            10030.0
+
+Rnv_b_topR   nnv_vdd      nnv_mid_m    10030.0
+Rnv_a_botR   nnv_mid_m    0            9970.0
+
+Rnv_meter    nnv_mid_p    nnv_mid_m    10.0e6
+
+* ==============================================================================
+* BENCH 2: 400 V_DC HV CREEPAGE TRENCH (6.4 mm MILLED SLOT + GUARD) VS 0.5 mm GAP (T187.9)
+* ==============================================================================
+V_hv_bus     nhv_400      0            DC 400.0
+
+* --- Arm 2A: Contaminated Narrow 0.5 mm Surface Gap (50 MOhm) into 48 V SELV ---
+R_gap_narrow nhv_400      nselv_nar_in 50.0e6
+C_gap_narrow nhv_400      nselv_nar_in 0.45p
+V_am_narrow  nselv_nar_in nselv_nar_48 DC 0.0
+V_selv_nar   nselv_nar_48 0            DC 48.0
+R_selv_nar_l nselv_nar_48 0            10.0e3
+
+* --- Arm 2B: 6.4 mm Milled-Slot HV Trench + SELV-Referenced Guard Ring (> 10 GOhm) ---
+* Primary 400 V -> 10 GOhm milled creepage -> 48 V SELV guard ring (diverts surface leakage away from sense node!)
+* plus 16 GOhm (> 10 GOhm) air-slot bulk clearance path directly across the 6.4 mm milled trench.
+R_tr_pri_grd nhv_400      ntrench_grd  10.0e9
+V_guard_48   ntrench_grd  0            DC 48.0
+R_tr_grd_sec ntrench_grd  nselv_tr_in  10.0e9
+R_tr_air_clr nhv_400      nselv_tr_in  16.0e9
+C_tr_air_clr nhv_400      nselv_tr_in  0.04p
+V_am_trench  nselv_tr_in  nselv_tr_48  DC 0.0
+V_selv_tr    nselv_tr_48  0            DC 48.0
+R_selv_tr_l  nselv_tr_48  0            10.0e3
+
+.control
+op
+
+let vnull_cc_v     = abs(v(ncc_mid_p) - v(ncc_mid_m))
+let vnull_cc_uv    = vnull_cc_v * 1.0e6
+let vnull_naive_v  = abs(v(nnv_mid_p) - v(nnv_mid_m))
+let vnull_naive_mv = vnull_naive_v * 1.0e3
+* Reference 1 nV physical Johnson-noise floor so exact 0.0 V common-centroid null yields a finite numeric ratio
+let grad_rej_x     = vnull_naive_v / (vnull_cc_v + 1.0e-9)
+
+let ileak_trench_na = abs(i(V_am_trench)) * 1.0e9
+let ileak_narrow_ua = abs(i(V_am_narrow)) * 1.0e6
+
+set s_cc_uv     = "$&vnull_cc_uv"
+set s_naive_mv  = "$&vnull_naive_mv"
+set s_rej_x     = "$&grad_rej_x"
+set s_trench_na = "$&ileak_trench_na"
+set s_narrow_ua = "$&ileak_narrow_ua"
+
+echo ""
+echo RESULT_B187_02_CENTROID_VNULL_UV = $s_cc_uv
+echo RESULT_B187_02_NAIVE_SIDE_VNULL_MV = $s_naive_mv
+echo RESULT_B187_02_THERMAL_GRAD_REJECTION_X = $s_rej_x
+echo RESULT_B187_02_TRENCH_SELV_LEAK_NA = $s_trench_na
+echo RESULT_B187_02_NARROW_LEAK_UA = $s_narrow_ua
+
+quit
+.endc
+.end

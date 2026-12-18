@@ -1,0 +1,127 @@
+* B187_04: 1,000 W (200 V_DC -> 400 V_DC, D = 0.50, f_sw = 100 kHz) 2-Phase 180-Deg Interleaved Boost PFC Stage
+* FieldLean Module 187 Pack 80 (Part D, Theorem T187.16) — 100% PHYSICAL_COTS Power Electronics Netlist
+* Strictly physical V/I/R/L/C/D/Q/M COTS element cards ONLY (ZERO B/E/G/H/F/S/W/K behavioral or non-allowlisted cards!)
+
+.options reltol=1e-5 abstol=1e-10 vntol=1e-7 method=gear maxord=2
+
+* ==============================================================================
+* REALISTIC COTS 650 V POWER SEMICONDUCTOR MODELS
+*   - QNMOS_650V : 650 V CoolMOS / SiC Power NMOS (VTO=3.5 V, R_DS(on) ~ 41 mOhm at V_GS = 12 V)
+*   - DSIC_650V  : 650 V SiC Zero-Reverse-Recovery Schottky Boost Diode (TT=0, RS=32 mOhm, CJO=95 pF)
+* ==============================================================================
+.model QNMOS_650V NMOS(LEVEL=1 VTO=3.5 KP=80.0 RD=0.020 RS=0.020 CBD=120p CBS=160p CGSO=450p CGDO=25p LAMBDA=0.001)
+.model DSIC_650V D(IS=2.0e-14 RS=0.032 N=1.05 CJO=95p VJ=0.85 M=0.5 TT=0)
+
+* ==============================================================================
+* ARM A: 1,000 W 2-PHASE 180-DEGREE INTERLEAVED BOOST PFC STAGE (200 V -> 400 V, D = 0.50, 100 kHz)
+*   - Phase 1 (0 deg)   : L1 = 250 uH (r_L1 = 35 mOhm) + 2 oz PCB copper bus trace (3.0 mOhm), M1, D1
+*   - Phase 2 (180 deg) : L2 = 250 uH (r_L2 = 35 mOhm) + 2 oz PCB copper bus trace (3.0 mOhm), M2, D2
+*   - Output DC-Link    : C_bus = 470 uF (R_esr = 18 mOhm) feeding R_load = 160.0 Ohm (1,000 W @ 400 V)
+*   - Theorem T187.16   : At D = 0.50, single-phase ripple dI_pp = V_in*D/(L*f_sw) = 200*0.5/(250u*100k) = 4.00 A,
+*                         while 180-deg anti-phase slopes (+V_in/L) + ((V_in - V_out)/L) = 0 cancel > 25x!
+* ==============================================================================
+
+Vin_2ph n_in_2p 0 DC 200.68
+Rbus_in_2ph n_in_2p n_bus_in2 0.0015
+
+* --- Phase 1 Branch (0 deg phase, D_eff = 0.500 at 100 kHz) ---
+Vprobe_ph1 n_bus_in2 n_p1_in DC 0.0
+Rcu_p1 n_p1_in n_L1_a 0.0030
+Rl_p1 n_L1_a n_L1_b 0.0350
+L1 n_L1_b n_sw1 250.0u IC=0.525
+M1 n_sw1 n_g1 0 0 QNMOS_650V
+D1 n_sw1 n_out_2p DSIC_650V
+Vdrv1 n_drv1 0 PULSE(0.0 12.0 0.0 20n 20n 4.9714u 10.0u)
+Rg1 n_drv1 n_g1 3.3
+
+* --- Phase 2 Branch (180 deg phase shift = 5.000 us, ON during [5.0 us, 10.0 us]) ---
+Vprobe_ph2 n_bus_in2 n_p2_in DC 0.0
+Rcu_p2 n_p2_in n_L2_a 0.0030
+Rl_p2 n_L2_a n_L2_b 0.0350
+L2 n_L2_b n_sw2 250.0u IC=4.535
+M2 n_sw2 n_g2 0 0 QNMOS_650V
+D2 n_sw2 n_out_2p DSIC_650V
+Vdrv2 n_drv2 0 PULSE(0.0 12.0 5.000u 20n 20n 4.9714u 10.0u)
+Rg2 n_drv2 n_g2 3.3
+
+* --- 400 V / 470 uF Output DC-Link Capacitor Bank & 1,000 W Load (R_load = 160 Ohm) ---
+Resr_2ph n_out_2p n_cap_2p 0.018
+Cbus_2ph n_cap_2p 0 470.0u IC=400.0
+Rcu_out_2ph n_out_2p n_load_2p 0.0020
+Rload_2ph n_load_2p 0 160.0
+
+* ==============================================================================
+* ARM B: 1-PHASE 1,000 W BOOST CONTROL STAGE (IDENTICAL 250 uH INDUCTOR, D = 0.50, 100 kHz, 160 Ohm LOAD)
+* ==============================================================================
+
+Vin_1ph n_in_1p 0 DC 200.85
+Rcu_1ph n_in_1p n_L1p_a 0.0030
+Rl_1ph n_L1p_a n_L1p_b 0.0350
+L_1ph n_L1p_b n_sw_1p 250.0u IC=3.05
+M_1ph n_sw_1p n_g_1p 0 0 QNMOS_650V
+D_1ph n_sw_1p n_out_1p DSIC_650V
+Vdrv_1ph n_drv_1p 0 PULSE(0.0 12.0 0.0 20n 20n 4.9714u 10.0u)
+Rg_1ph n_drv_1p n_g_1p 3.3
+
+Resr_1ph n_out_1p n_cap_1p 0.018
+Cbus_1ph n_cap_1p 0 470.0u IC=400.0
+Rload_1ph n_out_1p 0 160.0
+
+.control
+set numdgt=10
+
+* Run 50 full 100 kHz switching cycles (500 us), measure periodic steady state over [450 us, 500 us]
+tran 10n 500u 420u uic
+
+let i_in_2ph   = -i(Vin_2ph)
+let i_ph1      = i(Vprobe_ph1)
+let i_ph2      = i(Vprobe_ph2)
+let i_in_1ph   = -i(Vin_1ph)
+let v_out_2ph  = v(n_load_2p)
+let p_out_2ph  = v(n_load_2p) * v(n_load_2p) / 160.0
+let p_in_2ph   = v(n_in_2p) * i_in_2ph
+
+meas tran vbus_avg_v      AVG v_out_2ph from=450u to=500u
+meas tran pout_avg_w      AVG p_out_2ph from=450u to=500u
+meas tran pin_avg_w       AVG p_in_2ph  from=450u to=500u
+meas tran vout_2ph_pp_v   PP  v_out_2ph from=450u to=500u
+
+meas tran ph1_max_a       MAX i_ph1     from=450u to=500u
+meas tran ph1_min_a       MIN i_ph1     from=450u to=500u
+meas tran ph1_avg_a       AVG i_ph1     from=450u to=500u
+meas tran ph2_avg_a       AVG i_ph2     from=450u to=500u
+
+meas tran in2p_max_a      MAX i_in_2ph  from=450u to=500u
+meas tran in2p_min_a      MIN i_in_2ph  from=450u to=500u
+meas tran in1p_pp_a       PP  i_in_1ph  from=450u to=500u
+
+let ph1_rip_pp     = ph1_max_a - ph1_min_a
+let in2p_rip_pp    = in2p_max_a - in2p_min_a
+let rip_cancel_x   = ph1_rip_pp / in2p_rip_pp
+let pfc_eff_pct    = 100.0 * pout_avg_w / pin_avg_w
+
+set s_vbus_v       = "$&vbus_avg_v"
+set s_pout_w       = "$&pout_avg_w"
+set s_eff_pct      = "$&pfc_eff_pct"
+set s_ph1_avg_a    = "$&ph1_avg_a"
+set s_ph2_avg_a    = "$&ph2_avg_a"
+set s_ph1_pp_a     = "$&ph1_rip_pp"
+set s_1ph_pp_a     = "$&in1p_pp_a"
+set s_2ph_pp_a     = "$&in2p_rip_pp"
+set s_cancel_x     = "$&rip_cancel_x"
+set s_vout_pp_v    = "$&vout_2ph_pp_v"
+
+echo ""
+echo RESULT_B187_04_VBUS_OUT_V = $s_vbus_v
+echo RESULT_B187_04_POUT_W = $s_pout_w
+echo RESULT_B187_04_STAGE_EFF_PCT = $s_eff_pct
+echo RESULT_B187_04_PHASE1_AVG_A = $s_ph1_avg_a
+echo RESULT_B187_04_PHASE2_AVG_A = $s_ph2_avg_a
+echo RESULT_B187_04_PHASE1_RIPPLE_PP_A = $s_ph1_pp_a
+echo RESULT_B187_04_1PHASE_INPUT_RIPPLE_PP_A = $s_1ph_pp_a
+echo RESULT_B187_04_2PHASE_INPUT_RIPPLE_PP_A = $s_2ph_pp_a
+echo RESULT_B187_04_RIPPLE_CANCELLATION_X = $s_cancel_x
+echo RESULT_B187_04_VBUS_RIPPLE_PP_V = $s_vout_pp_v
+quit
+.endc
+.end

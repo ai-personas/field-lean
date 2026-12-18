@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.86.0"
+version = "1.87.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 
@@ -89,3 +89,11 @@ name = "M186Monograph"
 # Lossy-LC ESR Pre-Absorption, Weil 2-Jet 84x Cheap-Stock Tolerance Shielding & Fault-Immune Hardware
 # (18,644 lines, 50 #print axioms audits)
 roots = ["m186_categorical_stock_oneshot_synthesis_monograph"]
+
+[[lean_lib]]
+name = "M187Monograph"
+# Standalone Module 187 monograph: Formalized Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler,
+# Monoidal Zero-DRC Multi-Layer PCB Copper Tiles, Trace R/L/C Pre-Absorption, HV Creepage Trenches,
+# 2 oz Heavy-Copper Ampacity, 1 kW ZVS LLC + Interleaved PFC SMPS & 1,048,576-Parameter Analog AI Crossbar
+# (20,553 lines, 525 zero-axiom theorems = 50 public + 475 private, 50 #print axioms audits)
+roots = ["m187_lean_spec_to_gerber_foundry_compiler_monograph"]

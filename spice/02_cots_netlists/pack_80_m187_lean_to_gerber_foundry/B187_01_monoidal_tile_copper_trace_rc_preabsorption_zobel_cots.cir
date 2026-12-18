@@ -1,0 +1,320 @@
+* B187_01: Monoidal PCB Tile Cascade Copper Trace R/L/C Pre-Absorption & RF Pad Pre-Warping (100% PHYSICAL_COTS)
+* FieldLean v1.87.0 Module 187 (Pack 80) - Parts A-B, Theorems T187.1-T187.8
+* Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, I, R, L, C elements.
+*
+* Bench 1: 4-Tile Cascaded 100-Ohm Zobel Bridged-T PCB with physical F.Cu copper trace
+*          parasitics (R_cu = 0.85 Ohm, L_cu = 4.2 nH, C_pad = 1.8 pF) and SMD/coil ESR:
+*          Stage gains g1 = 1/2, g2 = 2/3, g3 = 1/2, g4 = 3/4 -> G_ideal = 0.125,
+*          terminated in an all-frequency reactive Zobel constant-resistance cell
+*          (R0 = 100 Ohm, L_target = 1.0 uH, C_target = 100.0 pF, L/C = R0^2 = 10000).
+*          Arm A: Post-layout copper-pre-absorbed board (T187.6 & T187.8: R_pad = R_target - r_esr - R_cu,
+*                 L_stock = L_target - L_cu, C_stock = C_target - C_pad).
+*          Arm B: Autorouted uncompensated board (raw schematic R_target, L_target, C_target
+*                 placed onto F.Cu traces without parasitic pre-subtraction, plus 0.85 Ohm inter-tile routing).
+*
+* Bench 2: 50-MHz RF Series-LC Shunt Notch Filter with 12 pF SMD Landing-Pad Parasitic Capacitance (T187.8):
+*          Target tank: L_rf = 101.321183642338 nH, C_target = 100.0 pF -> f0 = 50.000000 MHz.
+*          Arm C (Pre-warped): C_stock = 88.0 pF || C_pad = 12.0 pF = 100.0 pF -> 50.00 MHz exact notch.
+*          Arm D (Uncompensated): C_nom = 100.0 pF || C_pad = 12.0 pF = 112.0 pF -> 47.25 MHz detuned notch.
+
+* ==============================================================================
+* ARM A: POST-LAYOUT COPPER-PRE-ABSORBED 4-TILE ZOBEL BRIDGED-T PCB (T187.6, T187.8)
+* Per resistive branch: R_cu = 0.85 Ohm, r_esr = 0.15 Ohm (sum = 1.00 Ohm), L_cu = 4.2 nH.
+* Pre-absorbed stock values: R_pad = R_target - 1.00 Ohm.
+* ==============================================================================
+V_pre_src    npa_t1_in    0            DC 10.0 AC 1.0
+
+* --- Tile 1 (g1 = 1/2: R0 = 100, Z1 = 100, Z2 = 100) ---
+Rpa1_a_cu    npa_t1_in    npa1_a1      0.85
+Lpa1_a_cu    npa1_a1      npa1_a2      4.2n
+Rpa1_a_esr   npa1_a2      npa1_a3      0.15
+Rpa1_a_pad   npa1_a3      npa_t1_mid   99.00
+
+Rpa1_b_cu    npa_t1_mid   npa1_b1      0.85
+Lpa1_b_cu    npa1_b1      npa1_b2      4.2n
+Rpa1_b_esr   npa1_b2      npa1_b3      0.15
+Rpa1_b_pad   npa1_b3      npa_t2_in    99.00
+
+Rpa1_z1_cu   npa_t1_in    npa1_z1a     0.85
+Lpa1_z1_cu   npa1_z1a     npa1_z1b     4.2n
+Rpa1_z1_esr  npa1_z1b     npa1_z1c     0.15
+Rpa1_z1_pad  npa1_z1c     npa_t2_in    99.00
+
+Rpa1_z2_cu   npa_t1_mid   npa1_z2a     0.85
+Lpa1_z2_cu   npa1_z2a     npa1_z2b     4.2n
+Rpa1_z2_esr  npa1_z2b     npa1_z2c     0.15
+Rpa1_z2_pad  npa1_z2c     0            99.00
+Cpa1_pad     npa_t1_mid   0            1.8p
+
+* --- Tile 2 (g2 = 2/3: R0 = 100, Z1 = 50, Z2 = 200) ---
+Rpa2_a_cu    npa_t2_in    npa2_a1      0.85
+Lpa2_a_cu    npa2_a1      npa2_a2      4.2n
+Rpa2_a_esr   npa2_a2      npa2_a3      0.15
+Rpa2_a_pad   npa2_a3      npa_t2_mid   99.00
+
+Rpa2_b_cu    npa_t2_mid   npa2_b1      0.85
+Lpa2_b_cu    npa2_b1      npa2_b2      4.2n
+Rpa2_b_esr   npa2_b2      npa2_b3      0.15
+Rpa2_b_pad   npa2_b3      npa_t3_in    99.00
+
+Rpa2_z1_cu   npa_t2_in    npa2_z1a     0.85
+Lpa2_z1_cu   npa2_z1a     npa2_z1b     4.2n
+Rpa2_z1_esr  npa2_z1b     npa2_z1c     0.15
+Rpa2_z1_pad  npa2_z1c     npa_t3_in    49.00
+
+Rpa2_z2_cu   npa_t2_mid   npa2_z2a     0.85
+Lpa2_z2_cu   npa2_z2a     npa2_z2b     4.2n
+Rpa2_z2_esr  npa2_z2b     npa2_z2c     0.15
+Rpa2_z2_pad  npa2_z2c     0            199.00
+Cpa2_pad     npa_t2_mid   0            1.8p
+
+* --- Tile 3 (g3 = 1/2: R0 = 100, Z1 = 100, Z2 = 100) ---
+Rpa3_a_cu    npa_t3_in    npa3_a1      0.85
+Lpa3_a_cu    npa3_a1      npa3_a2      4.2n
+Rpa3_a_esr   npa3_a2      npa3_a3      0.15
+Rpa3_a_pad   npa3_a3      npa_t3_mid   99.00
+
+Rpa3_b_cu    npa_t3_mid   npa3_b1      0.85
+Lpa3_b_cu    npa3_b1      npa3_b2      4.2n
+Rpa3_b_esr   npa3_b2      npa3_b3      0.15
+Rpa3_b_pad   npa3_b3      npa_t4_in    99.00
+
+Rpa3_z1_cu   npa_t3_in    npa3_z1a     0.85
+Lpa3_z1_cu   npa3_z1a     npa3_z1b     4.2n
+Rpa3_z1_esr  npa3_z1b     npa3_z1c     0.15
+Rpa3_z1_pad  npa3_z1c     npa_t4_in    99.00
+
+Rpa3_z2_cu   npa_t3_mid   npa3_z2a     0.85
+Lpa3_z2_cu   npa3_z2a     npa3_z2b     4.2n
+Rpa3_z2_esr  npa3_z2b     npa3_z2c     0.15
+Rpa3_z2_pad  npa3_z2c     0            99.00
+Cpa3_pad     npa_t3_mid   0            1.8p
+
+* --- Tile 4 (g4 = 3/4: R0 = 100, Z1 = 100/3 = 33.33333333, Z2 = 300) ---
+Rpa4_a_cu    npa_t4_in    npa4_a1      0.85
+Lpa4_a_cu    npa4_a1      npa4_a2      4.2n
+Rpa4_a_esr   npa4_a2      npa4_a3      0.15
+Rpa4_a_pad   npa4_a3      npa_t4_mid   99.00
+
+Rpa4_b_cu    npa_t4_mid   npa4_b1      0.85
+Lpa4_b_cu    npa4_b1      npa4_b2      4.2n
+Rpa4_b_esr   npa4_b2      npa4_b3      0.15
+Rpa4_b_pad   npa4_b3      npa_out      99.00
+
+Rpa4_z1_cu   npa_t4_in    npa4_z1a     0.85
+Lpa4_z1_cu   npa4_z1a     npa4_z1b     4.2n
+Rpa4_z1_esr  npa4_z1b     npa4_z1c     0.15
+Rpa4_z1_pad  npa4_z1c     npa_out      32.33333333
+
+Rpa4_z2_cu   npa_t4_mid   npa4_z2a     0.85
+Lpa4_z2_cu   npa4_z2a     npa4_z2b     4.2n
+Rpa4_z2_esr  npa4_z2b     npa4_z2c     0.15
+Rpa4_z2_pad  npa4_z2c     0            299.00
+Cpa4_pad     npa_t4_mid   0            1.8p
+
+* --- Termination: All-Frequency Reactive Zobel Constant-Resistance Load Cell (100.000 Ohm) ---
+* Inductive arm: R_cu=0.85 + r_L_esr=2.15 + R_pad_L=97.00 = 100.00 Ohm; L_cu=4.2n + L_stock=995.8n = 1000.0nH
+Rpa_zl_cu    npa_out      npa_zl1      0.85
+Lpa_zl_cu    npa_zl1      npa_zl2      4.2n
+Rpa_zl_esr   npa_zl2      npa_zl3      2.15
+Rpa_zl_pad   npa_zl3      npa_zl4      97.00
+Lpa_zl_stk   npa_zl4      0            995.8n
+
+* Capacitive arm: R_cu=0.85 + r_C_esr=0.15 + R_pad_C=99.00 = 100.00 Ohm; C_pad=1.8p || C_stock=98.2p = 100.0pF
+Rpa_zc_cu    npa_out      npa_zc1      0.85
+Rpa_zc_esr   npa_zc1      npa_zc2      0.15
+Rpa_zc_pad   npa_zc2      npa_zc3      99.00
+Cpa_zc_stk   npa_zc3      0            98.2p
+Cpa_zc_pad   npa_zc3      0            1.8p
+
+
+* ==============================================================================
+* ARM B: AUTOROUTED UNCOMPENSATED 4-TILE ZOBEL BRIDGED-T PCB
+* Nominal schematic components placed without subtracting R_cu=0.85, r_esr, L_cu=4.2n, C_pad=1.8p,
+* plus unabsorbed 0.85-Ohm autorouted inter-tile F.Cu feeder traces.
+* ==============================================================================
+V_unc_src    nun_src      0            DC 10.0 AC 1.0
+Run_feed0    nun_src      nun_t1_in    0.85
+
+* --- Uncompensated Tile 1 ---
+Run1_a_cu    nun_t1_in    nun1_a1      0.85
+Lun1_a_cu    nun1_a1      nun1_a2      4.2n
+Run1_a_esr   nun1_a2      nun1_a3      0.15
+Run1_a_nom   nun1_a3      nun_t1_mid   100.00
+
+Run1_b_cu    nun_t1_mid   nun1_b1      0.85
+Lun1_b_cu    nun1_b1      nun1_b2      4.2n
+Run1_b_esr   nun1_b2      nun1_b3      0.15
+Run1_b_nom   nun1_b3      nun_t1_out   100.00
+
+Run1_z1_cu   nun_t1_in    nun1_z1a     0.85
+Lun1_z1_cu   nun1_z1a     nun1_z1b     4.2n
+Run1_z1_esr  nun1_z1b     nun1_z1c     0.15
+Run1_z1_nom  nun1_z1c     nun_t1_out   100.00
+
+Run1_z2_cu   nun_t1_mid   nun1_z2a     0.85
+Lun1_z2_cu   nun1_z2a     nun1_z2b     4.2n
+Run1_z2_esr  nun1_z2b     nun1_z2c     0.15
+Run1_z2_nom  nun1_z2c     0            100.00
+Cun1_pad     nun_t1_mid   0            1.8p
+Run_route12  nun_t1_out   nun_t2_in    0.85
+
+* --- Uncompensated Tile 2 ---
+Run2_a_cu    nun_t2_in    nun2_a1      0.85
+Lun2_a_cu    nun2_a1      nun2_a2      4.2n
+Run2_a_esr   nun2_a2      nun2_a3      0.15
+Run2_a_nom   nun2_a3      nun_t2_mid   100.00
+
+Run2_b_cu    nun_t2_mid   nun2_b1      0.85
+Lun2_b_cu    nun2_b1      nun2_b2      4.2n
+Run2_b_esr   nun2_b2      nun2_b3      0.15
+Run2_b_nom   nun2_b3      nun_t2_out   100.00
+
+Run2_z1_cu   nun_t2_in    nun2_z1a     0.85
+Lun2_z1_cu   nun2_z1a     nun2_z1b     4.2n
+Run2_z1_esr  nun2_z1b     nun2_z1c     0.15
+Run2_z1_nom  nun2_z1c     nun_t2_out   50.00
+
+Run2_z2_cu   nun_t2_mid   nun2_z2a     0.85
+Lun2_z2_cu   nun2_z2a     nun2_z2b     4.2n
+Run2_z2_esr  nun2_z2b     nun2_z2c     0.15
+Run2_z2_nom  nun2_z2c     0            200.00
+Cun2_pad     nun_t2_mid   0            1.8p
+Run_route23  nun_t2_out   nun_t3_in    0.85
+
+* --- Uncompensated Tile 3 ---
+Run3_a_cu    nun_t3_in    nun3_a1      0.85
+Lun3_a_cu    nun3_a1      nun3_a2      4.2n
+Run3_a_esr   nun3_a2      nun3_a3      0.15
+Run3_a_nom   nun3_a3      nun_t3_mid   100.00
+
+Run3_b_cu    nun_t3_mid   nun3_b1      0.85
+Lun3_b_cu    nun3_b1      nun3_b2      4.2n
+Run3_b_esr   nun3_b2      nun3_b3      0.15
+Run3_b_nom   nun3_b3      nun_t3_out   100.00
+
+Run3_z1_cu   nun_t3_in    nun3_z1a     0.85
+Lun3_z1_cu   nun3_z1a     nun3_z1b     4.2n
+Run3_z1_esr  nun3_z1b     nun3_z1c     0.15
+Run3_z1_nom  nun3_z1c     nun_t3_out   100.00
+
+Run3_z2_cu   nun_t3_mid   nun3_z2a     0.85
+Lun3_z2_cu   nun3_z2a     nun3_z2b     4.2n
+Run3_z2_esr  nun3_z2b     nun3_z2c     0.15
+Run3_z2_nom  nun3_z2c     0            100.00
+Cun3_pad     nun_t3_mid   0            1.8p
+Run_route34  nun_t3_out   nun_t4_in    0.85
+
+* --- Uncompensated Tile 4 ---
+Run4_a_cu    nun_t4_in    nun4_a1      0.85
+Lun4_a_cu    nun4_a1      nun4_a2      4.2n
+Run4_a_esr   nun4_a2      nun4_a3      0.15
+Run4_a_nom   nun4_a3      nun_t4_mid   100.00
+
+Run4_b_cu    nun_t4_mid   nun4_b1      0.85
+Lun4_b_cu    nun4_b1      nun4_b2      4.2n
+Run4_b_esr   nun4_b2      nun4_b3      0.15
+Run4_b_nom   nun4_b3      nun_out_raw  100.00
+
+Run4_z1_cu   nun_t4_in    nun4_z1a     0.85
+Lun4_z1_cu   nun4_z1a     nun4_z1b     4.2n
+Run4_z1_esr  nun4_z1b     nun4_z1c     0.15
+Run4_z1_nom  nun4_z1c     nun_out_raw  33.33333333
+
+Run4_z2_cu   nun_t4_mid   nun4_z2a     0.85
+Lun4_z2_cu   nun4_z2a     nun4_z2b     4.2n
+Run4_z2_esr  nun4_z2b     nun4_z2c     0.15
+Run4_z2_nom  nun4_z2c     0            300.00
+Cun4_pad     nun_t4_mid   0            1.8p
+Run_route4L  nun_out_raw  nun_out      0.85
+
+* --- Uncompensated Reactive Zobel Load ---
+Run_zl_cu    nun_out      nun_zl1      0.85
+Lun_zl_cu    nun_zl1      nun_zl2      4.2n
+Run_zl_esr   nun_zl2      nun_zl3      2.15
+Run_zl_nom   nun_zl3      nun_zl4      100.00
+Lun_zl_nom   nun_zl4      0            1000.0n
+
+Run_zc_cu    nun_out      nun_zc1      0.85
+Run_zc_esr   nun_zc1      nun_zc2      0.15
+Run_zc_nom   nun_zc2      nun_zc3      100.00
+Cun_zc_nom   nun_zc3      0            100.0p
+Cun_zc_pad   nun_zc3      0            1.8p
+
+
+* ==============================================================================
+* ARM C & ARM D: 50.000-MHz RF TANK PAD-CAPACITANCE PRE-WARPING BENCHMARK (T187.8)
+* C_target = 100.0 pF, SMD pad parasitic C_pad = 12.0 pF, L_rf = 101.321183642338 nH.
+* Pre-warped: C_stock = 88.0 pF || C_pad = 12.0 pF -> f_notch = 50.000000 MHz.
+* Raw unprewarped: C_nom = 100.0 pF || C_pad = 12.0 pF -> f_notch = 47.245559 MHz.
+* ==============================================================================
+V_rf_pre     nrf_pre_src  0            DC 0.0 AC 1.0
+R_rf_pre_s   nrf_pre_src  nrf_pre_out  50.0
+R_rf_pre_l   nrf_pre_out  0            50.0
+L_rf_pre     nrf_pre_out  nrf_pre_mid  101.321183642338n
+R_rf_pre_esr nrf_pre_mid  nrf_pre_cap  0.05
+C_rf_pre_stk nrf_pre_cap  0            88.0p
+C_rf_pre_pad nrf_pre_cap  0            12.0p
+
+V_rf_raw     nrf_raw_src  0            DC 0.0 AC 1.0
+R_rf_raw_s   nrf_raw_src  nrf_raw_out  50.0
+R_rf_raw_l   nrf_raw_out  0            50.0
+L_rf_raw     nrf_raw_out  nrf_raw_mid  101.321183642338n
+R_rf_raw_esr nrf_raw_mid  nrf_raw_cap  0.05
+C_rf_raw_nom nrf_raw_cap  0            100.0p
+C_rf_raw_pad nrf_raw_cap  0            12.0p
+
+.control
+* 1. DC Operating Point
+op
+let zin_pre_dc  = v(npa_t1_in) / (-i(V_pre_src))
+let gain_pre_dc = v(npa_out) / v(npa_t1_in)
+let gerr_pre_dc = abs(gain_pre_dc - 0.125)
+
+let zin_unc_dc  = v(nun_src) / (-i(V_unc_src))
+let gain_unc_dc = v(nun_out) / v(nun_src)
+let gerr_unc_dc = abs(gain_unc_dc - 0.125)
+
+set s_pre_zin_dc  = "$&zin_pre_dc"
+set s_pre_gerr_dc = "$&gerr_pre_dc"
+set s_unc_zin_dc  = "$&zin_unc_dc"
+set s_unc_gerr_dc = "$&gerr_unc_dc"
+
+* 2. AC Spot at 100 kHz
+ac lin 1 100.0e3 100.0e3
+let zin_pre_100k = mag(v(npa_t1_in) / (-i(V_pre_src)))
+let zin_unc_100k = mag(v(nun_src) / (-i(V_unc_src)))
+set s_pre_zin_100k = "$&zin_pre_100k"
+set s_unc_zin_100k = "$&zin_unc_100k"
+
+* 3. AC Spot at 10 MHz
+ac lin 1 10.0e6 10.0e6
+let zin_pre_10m = mag(v(npa_t1_in) / (-i(V_pre_src)))
+let zin_unc_10m = mag(v(nun_src) / (-i(V_unc_src)))
+set s_pre_zin_10m = "$&zin_pre_10m"
+set s_unc_zin_10m = "$&zin_unc_10m"
+
+* 4. High-Resolution AC Sweep (40 MHz .. 60 MHz, 10 kHz step) for RF Resonant Notch
+ac lin 2001 40.0e6 60.0e6
+let m_rf_pre = mag(v(nrf_pre_out))
+let m_rf_raw = mag(v(nrf_raw_out))
+meas ac f_notch_pre MIN_AT m_rf_pre from=40.0e6 to=60.0e6
+meas ac f_notch_raw MIN_AT m_rf_raw from=40.0e6 to=60.0e6
+set s_f_notch_pre = "$&f_notch_pre"
+set s_f_notch_raw = "$&f_notch_raw"
+
+echo ""
+echo RESULT_B187_01_PREABS_ZIN_DC_OHM = $s_pre_zin_dc
+echo RESULT_B187_01_PREABS_ZIN_100KHZ_OHM = $s_pre_zin_100k
+echo RESULT_B187_01_PREABS_ZIN_10MHZ_OHM = $s_pre_zin_10m
+echo RESULT_B187_01_PREABS_GAIN_ERR_DC = $s_pre_gerr_dc
+echo RESULT_B187_01_UNCOMP_ZIN_DC_OHM = $s_unc_zin_dc
+echo RESULT_B187_01_UNCOMP_ZIN_100KHZ_OHM = $s_unc_zin_100k
+echo RESULT_B187_01_UNCOMP_ZIN_10MHZ_OHM = $s_unc_zin_10m
+echo RESULT_B187_01_UNCOMP_GAIN_ERR_DC = $s_unc_gerr_dc
+echo RESULT_B187_01_RESONANT_NOTCH_PREWARP_HZ = $s_f_notch_pre
+echo RESULT_B187_01_RESONANT_NOTCH_RAW_HZ = $s_f_notch_raw
+
+quit
+.endc
+.end
