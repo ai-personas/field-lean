@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.85.0"
+version = "1.86.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 
@@ -81,3 +81,11 @@ name = "M185Monograph"
 # Passive Smith-Chart Levitation, GF5 Base Change, 4D Tesseract Anti-Stiction & EP Hyper-Forces
 # (45,208 lines, 60 #print axioms audits)
 roots = ["m185_categorical_casimir_cohomology_monograph"]
+
+[[lean_lib]]
+name = "M186Monograph"
+# Standalone Module 186 monograph: Categorical COTS-Stock One-Shot Circuit Synthesis,
+# Zero-Iteration Correct-by-Construction Compiler Functor, Single-SKU Euclidean Cauer Ladders,
+# Lossy-LC ESR Pre-Absorption, Weil 2-Jet 84x Cheap-Stock Tolerance Shielding & Fault-Immune Hardware
+# (18,644 lines, 50 #print axioms audits)
+roots = ["m186_categorical_stock_oneshot_synthesis_monograph"]

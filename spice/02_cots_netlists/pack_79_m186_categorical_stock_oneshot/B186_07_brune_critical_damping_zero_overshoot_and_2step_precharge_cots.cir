@@ -1,0 +1,128 @@
+* B186_07: Brune-Cayley One-Shot Critical Damping, 2-Step Half-Energy Precharger & 1N4148 Flyback Clamp
+* FieldLean Module 186 Pack 79 (Theorems T186.31-T186.35) — 100% PHYSICAL_COTS Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.31-T186.35
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, R, L, C, D, Q elements
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=gear maxord=2
+
+* --- Physical COTS Semiconductor Models ---
+.model D1N4148 D(Is=2.52e-9 Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n Bv=100 Ibv=100u)
+.model Q2N3904 NPN(Is=4.639f Bf=210 Vaf=100 Ikf=120m Rb=8 Rc=0.4 Re=0.15 Cje=4.5p Cjc=3.6p Tf=300p Tr=200n)
+
+* ==============================================================================
+* BENCH 1: ONE-SHOT CRITICALLY DAMPED RLC POWER FILTER vs NAIVE UNCOMPENSATED (T186.32)
+*   L = 1.0 mH (r_L = 5.0 Ohm), C = 100.0 nF -> R0 = sqrt(L/C) = 100.0 Ohm.
+*   Closed-form critical damping (discriminant R_tot^2 - 4*L/C = 0):
+*     R_damp = 2 * R0 - r_L = 200.0 - 5.0 = 195.0 Ohm (R_tot = 200.0 Ohm).
+*   5.0 V rail step:
+*     Critically damped settles monotonically to 5.000 V with 0.00% overshoot;
+*     Naive uncompensated (r_L = 5.0 Ohm only) rings violently to > 9.6 V (> 92% overshoot)!
+* ==============================================================================
+
+Vstep_crit nst_c 0 PULSE(0.0 5.0 0 10n 10n 10m 20m)
+Lcrit      nst_c nlc1  1.0m
+Rrl_crit   nlc1  nlc2  5.0
+Rdamp_crit nlc2  nvc_c 195.0
+Ccrit      nvc_c 0     100.0n
+
+Vstep_naiv nst_n 0 PULSE(0.0 5.0 0 10n 10n 10m 20m)
+Lnaive     nst_n nln1  1.0m
+Rrl_naive  nln1  nvc_n 5.0
+Cnaive     nvc_n 0     100.0n
+
+* ==============================================================================
+* BENCH 2: 2-STEP ADIABATIC HALF-ENERGY STOCK PRECHARGER vs 1-STEP INRUSH (T186.34)
+*   C = 1.0 uF (r_C = 0.005 Ohm), R = 100.0 Ohm, V_dd = 5.0 V (tau = 100 us):
+*     1-Step (0 -> 5.0 V):            I_peak = 50.0 mA, E_Joule = 12.50 uJ
+*     2-Step (0 -> 2.5 V -> 5.0 V):   I_peak = 25.0 mA, E_Joule =  6.25 uJ (50.0% reduction!)
+* ==============================================================================
+
+Vpre1     np1_in  0       PWL(0 0.0 10n 5.0 3000u 5.0)
+Rpre1     np1_in  np1_cap 100.0
+Cpre1     np1_cap np1_esr 1.0u
+Resr_pre1 np1_esr 0       0.005
+
+Vpre2     np2_in  0       PWL(0 0.0 10n 2.5 1500u 2.5 1500.01u 5.0 3000u 5.0)
+Rpre2     np2_in  np2_cap 100.0
+Cpre2     np2_cap np2_esr 1.0u
+Resr_pre2 np2_esr 0       0.005
+
+* ==============================================================================
+* BENCH 3: ONE-SHOT 1N4148 + C_CLAMP INDUCTIVE FLYBACK CEILING CLAMP (T186.35)
+*   Coil L_fly = 10.0 mH, R_coil = 120.0 Ohm, inter-winding Cp = 150.0 pF on V_sup = 12.0 V
+*   (I_0 ~ 98.5 mA). For V_max = 30.0 V ceiling (DeltaV = 18.0 V):
+*   Stock C_clamp = 470.0 nF || R_bleed = 10.0 kOhm + 1N4148 clamps peak collector voltage
+*   safely around ~21 V (< 30.0 V ceiling), vs > 590 V unclamped inductive spike!
+* ==============================================================================
+
+Vsup_fly nvsup 0 DC 12.0
+Vdrv_fly ndrv  0 PULSE(0.0 5.0 10u 2u 2u 300u 5000u)
+
+* Clamped 1N4148 + 470 nF || 10 kOhm RCD stock snubber arm
+Lfly_c   nvsup   nlf_c   10.0m
+Rcoil_c  nlf_c   ncol_c  120.0
+Cp_c     ncol_c  nvsup   150.0p
+Rb_c     ndrv    nbase_c 2.2k
+Qsw_c    ncol_c  nbase_c 0 Q2N3904
+Dclamp   ncol_c  ncl_cap D1N4148
+Cclamp   ncl_cap nvsup   470.0n
+Rclamp   ncl_cap nvsup   10.0k
+
+* Unclamped reference arm (identical coil + 2N3904 switch without 1N4148 snubber)
+Lfly_u   nvsup   nlf_u   10.0m
+Rcoil_u  nlf_u   ncol_u  120.0
+Cp_u     ncol_u  nvsup   150.0p
+Rb_u     ndrv    nbase_u 2.2k
+Qsw_u    ncol_u  nbase_u 0 Q2N3904
+
+.control
+tran 0.5u 3000u
+
+* --- 1. Critically Damped vs Naive RLC Power Filter ---
+meas tran crit_vmax MAX v(nvc_c) from=0 to=1500u
+meas tran crit_vsettle FIND v(nvc_c) AT=1500u
+meas tran naive_vmax MAX v(nvc_n) from=0 to=1500u
+
+let crit_overshoot_pct = 100.0 * (crit_vmax - 5.0) / 5.0
+if crit_overshoot_pct < 0.0
+  let crit_overshoot_pct = 0.0
+end
+let naive_overshoot_pct = 100.0 * (naive_vmax - 5.0) / 5.0
+
+* --- 2. 1-Step vs 2-Step Adiabatic RC Precharger ---
+let i_pre1_ma = 1000.0 * abs(v(np1_in) - v(np1_cap)) / 100.0
+let i_pre2_ma = 1000.0 * abs(v(np2_in) - v(np2_cap)) / 100.0
+let p_pre1_uw = 1.0e6 * ((v(np1_in) - v(np1_cap)) * (v(np1_in) - v(np1_cap)) / 100.0 + v(np1_esr) * v(np1_esr) / 0.005)
+let p_pre2_uw = 1.0e6 * ((v(np2_in) - v(np2_cap)) * (v(np2_in) - v(np2_cap)) / 100.0 + v(np2_esr) * v(np2_esr) / 0.005)
+
+meas tran pre1_ipeak MAX i_pre1_ma from=0 to=3000u
+meas tran pre2_ipeak MAX i_pre2_ma from=0 to=3000u
+meas tran pre1_joule INTEG p_pre1_uw from=0 to=3000u
+meas tran pre2_joule INTEG p_pre2_uw from=0 to=3000u
+meas tran pre2_vcfinal FIND v(np2_cap) AT=3000u
+
+let heat_saving_pct = 100.0 * (pre1_joule - pre2_joule) / pre1_joule
+
+* --- 3. 1N4148 Flyback Clamp vs Unclamped Turn-Off Spike ---
+meas tran fly_clamped_vmax MAX v(ncol_c) from=300u to=1500u
+meas tran fly_unclamped_vmax MAX v(ncol_u) from=300u to=1500u
+let fly_vmax_margin = 30.0 - fly_clamped_vmax
+
+echo ""
+echo RESULT_B186_07_CRIT_VMAX_V = $&crit_vmax
+echo RESULT_B186_07_CRIT_VSETTLE_V = $&crit_vsettle
+echo RESULT_B186_07_CRIT_OVERSHOOT_PCT = $&crit_overshoot_pct
+echo RESULT_B186_07_NAIVE_VMAX_V = $&naive_vmax
+echo RESULT_B186_07_NAIVE_OVERSHOOT_PCT = $&naive_overshoot_pct
+echo RESULT_B186_07_1STEP_IPEAK_MA = $&pre1_ipeak
+echo RESULT_B186_07_2STEP_IPEAK_MA = $&pre2_ipeak
+echo RESULT_B186_07_1STEP_JOULE_UJ = $&pre1_joule
+echo RESULT_B186_07_2STEP_JOULE_UJ = $&pre2_joule
+echo RESULT_B186_07_2STEP_HEAT_SAVING_PCT = $&heat_saving_pct
+echo RESULT_B186_07_2STEP_VC_FINAL_V = $&pre2_vcfinal
+echo RESULT_B186_07_FLYBACK_CLAMPED_VMAX_V = $&fly_clamped_vmax
+echo RESULT_B186_07_FLYBACK_UNCLAMPED_VMAX_V = $&fly_unclamped_vmax
+echo RESULT_B186_07_FLYBACK_VMAX_MARGIN_V = $&fly_vmax_margin
+quit
+.endc
+.end

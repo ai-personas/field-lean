@@ -1,0 +1,181 @@
+* B186_01: 4-Stage Single-SKU 100-Ohm Zobel Bridged-T Zero-Loading Cascade vs Naive Divider & Symmetric Lattice All-Pass
+* FieldLean Module 186 Pack 79 (Theorems T186.1-T186.5) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.1-T186.5
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, R, L, C elements
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* ARM A: 4-STAGE ZOBEL-BOUCHEROT BRIDGED-T CONSTANT-RESISTANCE CASCADE (T186.2, T186.3)
+*   Characteristic stock resistance: R0 = 100.0 Ohm (single 100-Ohm COTS resistor SKU!).
+*   Closed-form synthesis rule (T186.3): for target stage voltage gain g_k = R0 / (R0 + Z1_k),
+*     Z1_k = R0 * (1 - g_k) / g_k,   Z2_k = R0^2 / Z1_k   (so Z1_k * Z2_k = R0^2 = 10000 Ohm^2).
+*   Stage 1 (g1 = 1/2): Z1 = 100 Ohm (1x100),           Z2 = 100 Ohm (1x100)
+*   Stage 2 (g2 = 2/3): Z1 = 50 Ohm  (100||100),        Z2 = 200 Ohm (100+100)
+*   Stage 3 (g3 = 1/3): Z1 = 200 Ohm (100+100),         Z2 = 50 Ohm  (100||100)
+*   Stage 4 (g4 = 3/4): Z1 = 100/3   (100||100||100),   Z2 = 300 Ohm (100+100+100)
+*   Terminated in R_load = 100.0 Ohm, driven by V_in = 10.0 V.
+*   Exact one-shot closed-form predictions (0 inter-stage loading back-action):
+*     Z_in = 100.000000 Ohm
+*     V_s1 = 5.000000 V, V_s2 = 3.333333 V, V_s3 = 1.111111 V, V_s4 = 0.833333 V (= 10/12 V)
+* ==============================================================================
+
+Vz_in nz0 0 DC 10.0 AC 10.0 0
+
+* --- Stage 1 Bridged-T: g1 = 1/2 (Z1 = 100, Z2 = 100) ---
+R_z1_left  nz0 nm1 100.0
+R_z1_right nm1 nz1 100.0
+R_z1_br    nz0 nz1 100.0
+R_z1_sh    nm1 0   100.0
+
+* --- Stage 2 Bridged-T: g2 = 2/3 (Z1 = 50 = 100||100, Z2 = 200 = 100+100) ---
+R_z2_left  nz1     nm2     100.0
+R_z2_right nm2     nz2     100.0
+R_z2_bra   nz1     nz2     100.0
+R_z2_brb   nz1     nz2     100.0
+R_z2_sha   nm2     nm2_ser 100.0
+R_z2_shb   nm2_ser 0       100.0
+
+* --- Stage 3 Bridged-T: g3 = 1/3 (Z1 = 200 = 100+100, Z2 = 50 = 100||100) ---
+R_z3_left  nz2     nm3 100.0
+R_z3_right nm3     nz3 100.0
+R_z3_bra   nz2     nb3_ser 100.0
+R_z3_brb   nb3_ser nz3     100.0
+R_z3_sha   nm3     0   100.0
+R_z3_shb   nm3     0   100.0
+
+* --- Stage 4 Bridged-T: g4 = 3/4 (Z1 = 100/3 = 100||100||100, Z2 = 300 = 100+100+100) ---
+R_z4_left  nz3      nm4      100.0
+R_z4_right nm4      nz4      100.0
+R_z4_bra   nz3      nz4      100.0
+R_z4_brb   nz3      nz4      100.0
+R_z4_brc   nz3      nz4      100.0
+R_z4_sha   nm4      nm4_ser1 100.0
+R_z4_shb   nm4_ser1 nm4_ser2 100.0
+R_z4_shc   nm4_ser2 0        100.0
+
+* --- Matched 100-Ohm Load Termination ---
+R_zload nz4 0 100.0
+
+* ==============================================================================
+* ARM B: NAIVE UNBUFFERED 4-STAGE VOLTAGE DIVIDER CASCADE (T186.5 LOADING DICHOTOMY)
+*   Same unloaded stage gains (1/2, 2/3, 1/3, 3/4) built from 100-Ohm unit stock resistors
+*   and cascaded directly into R_load = 100.0 Ohm without Zobel impedance matching:
+*     Stage 1 (1/2): R1 = 100, R2 = 100
+*     Stage 2 (2/3): R1 = 100, R2 = 200 (100+100)
+*     Stage 3 (1/3): R1 = 200 (100+100), R2 = 100
+*     Stage 4 (3/4): R1 = 100, R2 = 300 (100+100+100)
+*   Exact loaded MNA prediction: V_out_naive = 60 / 269 = 0.22304833 V (73.23% loading collapse!).
+* ==============================================================================
+
+Vn_in nn0 0 DC 10.0
+
+* Naive Stage 1 (unloaded 1/2)
+R_n1_top nn0 nn1 100.0
+R_n1_bot nn1 0   100.0
+
+* Naive Stage 2 (unloaded 2/3)
+R_n2_top  nn1      nn2      100.0
+R_n2_bota nn2      nn2_ser  100.0
+R_n2_botb nn2_ser  0        100.0
+
+* Naive Stage 3 (unloaded 1/3)
+R_n3_topa nn2      nn3_ser  100.0
+R_n3_topb nn3_ser  nn3      100.0
+R_n3_bot  nn3      0        100.0
+
+* Naive Stage 4 (unloaded 3/4)
+R_n4_top  nn3      nn4      100.0
+R_n4_bota nn4      nn4_ser1 100.0
+R_n4_botb nn4_ser1 nn4_ser2 100.0
+R_n4_botc nn4_ser2 0        100.0
+
+* Naive 100-Ohm Load
+R_nload nn4 0 100.0
+
+* ==============================================================================
+* ARM C: SYMMETRIC REACTIVE LATTICE (X-BRIDGE) ALL-PASS SECTION (T186.4)
+*   R0 = 100.0 Ohm, L = 159.1549 uH, C = 15.91549 nF => L / C = 10000.0 = R0^2!
+*   4-terminal symmetric X-bridge: Port 1 = (nlat_1p, 0), floating differential Port 2 = (nlat_2p, nlat_2m)
+*   terminated across Port 2 by R_lat_load = 100.0 Ohm.
+*   Exact T186.4 prediction across all frequencies: |V_out / V_in| = 1.000000, Z_in = 100.000000 + j*0 Ohm.
+* ==============================================================================
+
+Vlat_in nlat_1p 0 DC 0 AC 1.0 0
+L_lat_top    nlat_1p nlat_2p 159.1549u
+L_lat_bot    0       nlat_2m 159.1549u
+C_lat_cross1 nlat_1p nlat_2m 15.91549n
+C_lat_cross2 0       nlat_2p 15.91549n
+R_lat_load   nlat_2p nlat_2m 100.0
+
+.control
+* --- DC Operating Point for Arm A (4-Stage Zobel Bridged-T) & Arm B (Naive 4-Stage Divider) ---
+op
+
+let z_in_zobel = v(nz0) / (-i(Vz_in))
+let v_z1 = v(nz1)
+let v_z2 = v(nz2)
+let v_z3 = v(nz3)
+let v_z4 = v(nz4)
+
+let err_zin_zobel = abs(z_in_zobel - 100.0)
+let err_v_z1 = abs(v_z1 - 5.0)
+let err_v_z2 = abs(v_z2 - (10.0 / 3.0))
+let err_v_z3 = abs(v_z3 - (10.0 / 9.0))
+let err_v_z4 = abs(v_z4 - (10.0 / 12.0))
+let wheatstone_balance_l1_err = abs(v(nm1) - v(nz1)) + abs(v(nm2) - v(nz2)) + abs(v(nm3) - v(nz3)) + abs(v(nm4) - v(nz4))
+
+let z_in_naive = v(nn0) / (-i(Vn_in))
+let v_n1 = v(nn1)
+let v_n2 = v(nn2)
+let v_n3 = v(nn3)
+let v_n4 = v(nn4)
+let naive_err_pct = 100.0 * abs((10.0 / 12.0) - v_n4) / (10.0 / 12.0)
+
+echo ""
+echo RESULT_B186_01_ZOBEL_ZIN_OHM = $&z_in_zobel
+echo RESULT_B186_01_ZOBEL_ZIN_ERR_OHM = $&err_zin_zobel
+echo RESULT_B186_01_ZOBEL_V1_V = $&v_z1
+echo RESULT_B186_01_ZOBEL_V2_V = $&v_z2
+echo RESULT_B186_01_ZOBEL_V3_V = $&v_z3
+echo RESULT_B186_01_ZOBEL_V4_OUT_V = $&v_z4
+echo RESULT_B186_01_ZOBEL_V1_ERR_V = $&err_v_z1
+echo RESULT_B186_01_ZOBEL_V2_ERR_V = $&err_v_z2
+echo RESULT_B186_01_ZOBEL_V3_ERR_V = $&err_v_z3
+echo RESULT_B186_01_ZOBEL_V4_ERR_V = $&err_v_z4
+echo RESULT_B186_01_WHEATSTONE_DETECTOR_ERR_V = $&wheatstone_balance_l1_err
+echo RESULT_B186_01_NAIVE_ZIN_OHM = $&z_in_naive
+echo RESULT_B186_01_NAIVE_V1_V = $&v_n1
+echo RESULT_B186_01_NAIVE_V2_V = $&v_n2
+echo RESULT_B186_01_NAIVE_V3_V = $&v_n3
+echo RESULT_B186_01_NAIVE_V4_OUT_V = $&v_n4
+echo RESULT_B186_01_NAIVE_LOADING_ERR_PCT = $&naive_err_pct
+
+* --- AC Verification of Symmetric Reactive Lattice All-Pass Section (T186.4) at 10 kHz, 100 kHz, 1 MHz ---
+ac lin 1 10.0e3 10.0e3
+let lat_gain_10k = mag((v(nlat_2p) - v(nlat_2m)) / v(nlat_1p))
+let lat_zin_10k  = mag(v(nlat_1p) / (-i(Vlat_in)))
+echo RESULT_B186_01_LATTICE_GAIN_10KHZ = $&lat_gain_10k
+echo RESULT_B186_01_LATTICE_ZIN_10KHZ_OHM = $&lat_zin_10k
+
+ac lin 1 100.0e3 100.0e3
+let lat_tf_100k   = (v(nlat_2p) - v(nlat_2m)) / v(nlat_1p)
+let lat_gain_100k = mag(lat_tf_100k)
+let lat_z_100k    = v(nlat_1p) / (-i(Vlat_in))
+let lat_zin_re_100k = real(lat_z_100k)
+let lat_zin_im_100k = imag(lat_z_100k)
+let lat_phase_deg_100k = (180.0 / 3.141592653589793) * ph(lat_tf_100k)
+echo RESULT_B186_01_LATTICE_GAIN_100KHZ = $&lat_gain_100k
+echo RESULT_B186_01_LATTICE_ZIN_RE_100KHZ_OHM = $&lat_zin_re_100k
+echo RESULT_B186_01_LATTICE_ZIN_IM_100KHZ_OHM = $&lat_zin_im_100k
+echo RESULT_B186_01_LATTICE_PHASE_100KHZ_DEG = $&lat_phase_deg_100k
+
+ac lin 1 1.0e6 1.0e6
+let lat_gain_1m = mag((v(nlat_2p) - v(nlat_2m)) / v(nlat_1p))
+let lat_zin_1m  = mag(v(nlat_1p) / (-i(Vlat_in)))
+echo RESULT_B186_01_LATTICE_GAIN_1MHZ = $&lat_gain_1m
+echo RESULT_B186_01_LATTICE_ZIN_1MHZ_OHM = $&lat_zin_1m
+
+quit
+.endc
+.end

@@ -1,0 +1,160 @@
+* B186_05: Kron Schur 6-Pin Clique-to-Star 15-to-6 BOM Cost Compression & Kennelly 3x Area Delta-Wye Inversion
+* FieldLean Module 186 Pack 79 (Theorems T186.21-T186.25) — 100% PHYSICAL_COTS Passive Resistor Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; synthesized one-shot from closed-form M186 formulas
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* ARM A: 6-PIN KRON CLIQUE-TO-STAR 15 -> 6 BOM COST COMPRESSION (T186.21-T186.23)
+*   Star conductances (g1..g6) = (1, 1, 2, 2, 2, 4) mS => G_sum = 12 mS
+*   Asymmetric 6-pin boundary voltage vector: (5.0, 3.2, -1.5, 4.1, 0.8, -2.4) V
+*   - Network A (15-Resistor All-Pairs Clique Mesh): R_ab = 12000 / (g_a * g_b) in {12000, 6000, 3000, 1500} Ohm
+*   - Network B (One-Shot 6-Resistor Kron Interior-Hub Star): (1000, 1000, 500, 500, 500, 250) Ohm (2.5x BOM savings!)
+*   Verifies max_k |I_clique(k) - I_star(k)| < 1e-13 A across all 6 exterior pins!
+* ==============================================================================
+
+* --- Network A: Unreduced 15-Resistor 6-Pin All-Pairs Clique Mesh ---
+Vc1 n_c1 0 DC 5.0
+Vc2 n_c2 0 DC 3.2
+Vc3 n_c3 0 DC -1.5
+Vc4 n_c4 0 DC 4.1
+Vc5 n_c5 0 DC 0.8
+Vc6 n_c6 0 DC -2.4
+
+Rc_12 n_c1 n_c2 12000.0
+Rc_13 n_c1 n_c3 6000.0
+Rc_14 n_c1 n_c4 6000.0
+Rc_15 n_c1 n_c5 6000.0
+Rc_16 n_c1 n_c6 3000.0
+Rc_23 n_c2 n_c3 6000.0
+Rc_24 n_c2 n_c4 6000.0
+Rc_25 n_c2 n_c5 6000.0
+Rc_26 n_c2 n_c6 3000.0
+Rc_34 n_c3 n_c4 3000.0
+Rc_35 n_c3 n_c5 3000.0
+Rc_36 n_c3 n_c6 1500.0
+Rc_45 n_c4 n_c5 3000.0
+Rc_46 n_c4 n_c6 1500.0
+Rc_56 n_c5 n_c6 1500.0
+
+* --- Network B: One-Shot 6-Resistor Kron Interior-Hub Star (2.5x Part & BOM Compression) ---
+Vs1 n_s1 0 DC 5.0
+Vs2 n_s2 0 DC 3.2
+Vs3 n_s3 0 DC -1.5
+Vs4 n_s4 0 DC 4.1
+Vs5 n_s5 0 DC 0.8
+Vs6 n_s6 0 DC -2.4
+
+Rs_1 n_s1 n_star_hub 1000.0
+Rs_2 n_s2 n_star_hub 1000.0
+Rs_3 n_s3 n_star_hub 500.0
+Rs_4 n_s4 n_star_hub 500.0
+Rs_5 n_s5 n_star_hub 500.0
+Rs_6 n_s6 n_star_hub 250.0
+
+* ==============================================================================
+* ARM B: 3-TERMINAL DELTA (3k, 3k, 3k = 9 kOhm) VS KENNELLY WYE (1k, 1k, 1k = 3 kOhm — 3x AREA REDUCTION, T186.24)
+*   Driven by asymmetric 3-pin test vector (4.5, -1.2, 2.7) V:
+*   Verifies exact exterior current equivalence across all 3 pins with 3.000000x total resistance reduction!
+* ==============================================================================
+
+Vd_a n_da 0 DC 4.5
+Vd_b n_db 0 DC -1.2
+Vd_c n_dc 0 DC 2.7
+
+Rdel_ab n_da n_db 3000.0
+Rdel_bc n_db n_dc 3000.0
+Rdel_ca n_dc n_da 3000.0
+
+Vy_a n_ya 0 DC 4.5
+Vy_b n_yb 0 DC -1.2
+Vy_c n_yc 0 DC 2.7
+
+Rwye_a n_ya n_wye_hub 1000.0
+Rwye_b n_yb n_wye_hub 1000.0
+Rwye_c n_yc n_wye_hub 1000.0
+
+.control
+set numdgt=12
+op
+
+* Arm A: 6-Pin Clique (15 resistors) vs Kron Star (6 resistors) exterior terminal currents
+let ic1 = -i(Vc1)
+let ic2 = -i(Vc2)
+let ic3 = -i(Vc3)
+let ic4 = -i(Vc4)
+let ic5 = -i(Vc5)
+let ic6 = -i(Vc6)
+
+let is1 = -i(Vs1)
+let is2 = -i(Vs2)
+let is3 = -i(Vs3)
+let is4 = -i(Vs4)
+let is5 = -i(Vs5)
+let is6 = -i(Vs6)
+
+let e1 = abs(ic1 - is1)
+let e2 = abs(ic2 - is2)
+let e3 = abs(ic3 - is3)
+let e4 = abs(ic4 - is4)
+let e5 = abs(ic5 - is5)
+let e6 = abs(ic6 - is6)
+
+let m12  = (e1 + e2 + abs(e1 - e2)) / 2.0
+let m34  = (e3 + e4 + abs(e3 - e4)) / 2.0
+let m56  = (e5 + e6 + abs(e5 - e6)) / 2.0
+let m1234 = (m12 + m34 + abs(m12 - m34)) / 2.0
+let max_pin_err_a = (m1234 + m56 + abs(m1234 - m56)) / 2.0
+let sum_pin_err_a = e1 + e2 + e3 + e4 + e5 + e6
+
+let v_hub_star = v(n_star_hub)
+let v_hub_theo_err = abs(v_hub_star - 0.45)
+
+let p_clique_w = 5.0 * ic1 + 3.2 * ic2 + (-1.5) * ic3 + 4.1 * ic4 + 0.8 * ic5 + (-2.4) * ic6
+let p_star_w   = 5.0 * is1 + 3.2 * is2 + (-1.5) * is3 + 4.1 * is4 + 0.8 * is5 + (-2.4) * is6
+let p_dirichlet_err_w = abs(p_clique_w - p_star_w)
+let bom_compression_x = 15.0 / 6.0
+
+echo ""
+echo RESULT_B186_05_ICLIQUE_1_A = $&ic1
+echo RESULT_B186_05_ISTAR_1_A = $&is1
+echo RESULT_B186_05_ICLIQUE_6_A = $&ic6
+echo RESULT_B186_05_ISTAR_6_A = $&is6
+echo RESULT_B186_05_PIN1_ERR_A = $&e1
+echo RESULT_B186_05_PIN2_ERR_A = $&e2
+echo RESULT_B186_05_PIN3_ERR_A = $&e3
+echo RESULT_B186_05_PIN4_ERR_A = $&e4
+echo RESULT_B186_05_PIN5_ERR_A = $&e5
+echo RESULT_B186_05_PIN6_ERR_A = $&e6
+echo RESULT_B186_05_MAX_PIN_CURRENT_ERR_A = $&max_pin_err_a
+echo RESULT_B186_05_SUM_PIN_CURRENT_ERR_A = $&sum_pin_err_a
+echo RESULT_B186_05_STAR_VHUB_V = $&v_hub_star
+echo RESULT_B186_05_STAR_VHUB_THEO_ERR_V = $&v_hub_theo_err
+echo RESULT_B186_05_P_CLIQUE_W = $&p_clique_w
+echo RESULT_B186_05_P_STAR_W = $&p_star_w
+echo RESULT_B186_05_P_DIRICHLET_ERR_W = $&p_dirichlet_err_w
+echo RESULT_B186_05_BOM_COMPRESSION_15_TO_6_X = $&bom_compression_x
+
+* Arm B: 3-Terminal Delta (9 kOhm sum) vs Wye (3 kOhm sum = 3x area compression)
+let id_a = -i(Vd_a)
+let id_b = -i(Vd_b)
+let id_c = -i(Vd_c)
+let iy_a = -i(Vy_a)
+let iy_b = -i(Vy_b)
+let iy_c = -i(Vy_c)
+
+let dy_err_sum_a = abs(id_a - iy_a) + abs(id_b - iy_b) + abs(id_c - iy_c)
+let rsum_delta_ohm = 3000.0 + 3000.0 + 3000.0
+let rsum_wye_ohm   = 1000.0 + 1000.0 + 1000.0
+let area_reduction_x = rsum_delta_ohm / rsum_wye_ohm
+let v_wye_hub = v(n_wye_hub)
+
+echo ""
+echo RESULT_B186_05_DELTA_WYE_CURRENT_ERR_SUM_A = $&dy_err_sum_a
+echo RESULT_B186_05_RSUM_DELTA_OHM = $&rsum_delta_ohm
+echo RESULT_B186_05_RSUM_WYE_OHM = $&rsum_wye_ohm
+echo RESULT_B186_05_DELTA_WYE_AREA_REDUCTION_X = $&area_reduction_x
+echo RESULT_B186_05_WYE_VHUB_V = $&v_wye_hub
+quit
+.endc
+.end

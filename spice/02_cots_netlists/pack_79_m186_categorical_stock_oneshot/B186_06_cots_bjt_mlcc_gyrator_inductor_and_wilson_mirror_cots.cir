@@ -1,0 +1,201 @@
+* B186_06: COTS 2N3904/2N3906 + MLCC Active Gyrator Inductor Tank, 1N4148 Push-Pull VBE Canceler & Wilson Mirror
+* FieldLean Module 186 Pack 79 (Theorems T186.26-T186.30) — 100% PHYSICAL_COTS Transistor/Diode/RC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; zero L inductor cards in active gyrator!
+
+.options reltol=1e-10 abstol=1e-14 vntol=1e-12
+
+* Realistic COTS Discrete Semiconductor Models (2N3904 NPN, 2N3906 PNP, 1N4148 Silicon Switching Diode)
+.model QN2N3904 NPN(IS=1.0e-14 BF=100 VAF=800 RB=10 RC=1 RE=0.5 CJE=4.49p CJC=3.64p TF=301p TR=240n)
+.model QP2N3906 PNP(IS=1.2e-14 BF=100 VAF=800 RB=10 RC=1 RE=0.5 CJE=5.00p CJC=4.00p TF=450p TR=260n)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4.0p M=0.4 TT=20n)
+
+* Shared DC Power Rails (+6.0 V / -6.0 V)
+Vcc n_vcc 0 DC 6.0
+Vee n_vee 0 DC -6.0
+
+* ==============================================================================
+* ARM A: COTS 2N3904/2N3906 + 100nF MLCC ACTIVE GYRATOR SYNTHETIC INDUCTOR (L_eq = 100 mH, ZERO L CARDS! T186.26)
+*   Closed-form T186.26 synthesis: Rg1 = 1000 Ohm, Rg2 = 1000 Ohm, C_stock = 100 nF => L_eq = Rg1 * Rg2 * C_stock = 100.0 mH!
+*   - Sub-bench A1: Direct AC driving-point impedance Z_in(f) probe of grounded 2N3904/2N3906 + 100nF MLCC gyrator
+*   - Sub-bench A2: Parallel resonant bandpass tank (C_res = 10 nF across 100 mH gyrator => f0 ~ 5.03 kHz, ZERO L elements!)
+* ==============================================================================
+
+* --- Sub-bench A1: Driving-Point Synthetic Inductor Impedance Z_in(f) Probe ---
+Vgyr_z n_gz1 0 DC 0.0 AC 1.0 0
+
+* Stage 1 (+Gm1 = 1/Rg1): Q1a (2N3904) + PNP mirror (Q1b, Q1c 2N3906) pushes +v1/Rg1 into C_stock at n_gz2
+Qgz_1a n_gz_m1 n_gz1 n_gz_e1a QN2N3904
+Rgz_g1 n_gz_e1a n_vee 995.0
+Qgz_1b n_gz_m1 n_gz_m1 n_gz_eb1 QP2N3906
+Rgz_mb n_vcc n_gz_eb1 200.0
+Qgz_1c n_gz2 n_gz_m1 n_gz_ec1 QP2N3906
+Rgz_mc n_vcc n_gz_ec1 200.0
+Qgz_sk2 n_gz2 0 n_gz_esk2 QN2N3904
+Rgz_sk2 n_gz_esk2 n_vee 1015.0
+
+* Stock MLCC C_stock = 100 nF + dielectric/bleeder R_leak = 100 kOhm at Port 2 (n_gz2)
+Cgz_stock n_gz2 0 100.0n
+Rgz_leak n_gz2 0 100000.0
+
+* Stage 2 (-Gm2 = -1/Rg2): Q2 (2N3904) sinks +v2/Rg2 from Port 1 (n_gz1), DC-balanced by Q_pull1 (2N3906)
+Qgz_2 n_gz1 n_gz2 n_gz_e2 QN2N3904
+Rgz_g2 n_gz_e2 n_vee 995.0
+Qgz_pl1 n_gz1 0 n_gz_epl1 QP2N3906
+Rgz_pl1 n_vcc n_gz_epl1 995.0
+
+* --- Sub-bench A2: Zero-Inductor Bandpass Resonant Tank (100 mH BJT-MLCC Gyrator || C_res = 10 nF, f0 ~ 5.0 kHz) ---
+Vgyr_bp n_gbp_src 0 DC 0.0 AC 1.0 0
+Rgyr_src n_gbp_src n_gbp1 22000.0
+Cgyr_res n_gbp1 0 10.0n
+
+Qgb_1a n_gb_m1 n_gbp1 n_gb_e1a QN2N3904
+Rgb_g1 n_gb_e1a n_vee 995.0
+Qgb_1b n_gb_m1 n_gb_m1 n_gb_eb1 QP2N3906
+Rgb_mb n_vcc n_gb_eb1 200.0
+Qgb_1c n_gbp2 n_gb_m1 n_gb_ec1 QP2N3906
+Rgb_mc n_vcc n_gb_ec1 200.0
+Qgb_sk2 n_gbp2 0 n_gb_esk2 QN2N3904
+Rgb_sk2 n_gb_esk2 n_vee 1015.0
+
+Cgb_stock n_gbp2 0 100.0n
+Rgb_leak n_gbp2 0 100000.0
+
+Qgb_2 n_gbp1 n_gbp2 n_gb_e2 QN2N3904
+Rgb_g2 n_gb_e2 n_vee 995.0
+Qgb_pl1 n_gbp1 0 n_gb_epl1 QP2N3906
+Rgb_pl1 n_vcc n_gb_epl1 995.0
+
+* ==============================================================================
+* ARM B: COMPLEMENTARY 1N4148 + 2N3904/2N3906 VBE-CANCELED PUSH-PULL FOLLOWER VS SINGLE FOLLOWER (T186.28)
+*   Input Vin = 1.500 V driving RL = 2.0 kOhm:
+*   - 1N4148 dual-diode constant-current references bias complementary 2N3906/2N3904 pre-shift + push-pull output
+*     canceling the ~680 mV V_BE drop down to < 15 mV DC offset out of the box!
+*   - Uncompensated single 2N3904 emitter follower suffers ~680 mV V_BE drop!
+* ==============================================================================
+
+Vin_fol n_vin_f 0 DC 1.500
+
+* High-side 1N4148 bias reference & 2N3906 constant-current tail (~2.1 mA)
+Dhi_1 n_vcc n_dhi_m D1N4148
+Dhi_2 n_dhi_m n_bcs_hi D1N4148
+Rbias_hi n_bcs_hi n_vee 4700.0
+Qcs_hi n_mid_hi n_bcs_hi n_ecs_hi QP2N3906
+Recs_hi n_vcc n_ecs_hi 270.0
+
+* Low-side 1N4148 bias reference & 2N3904 constant-current sink (~2.1 mA)
+Rbias_lo n_vcc n_bcs_lo 4700.0
+Dlo_1 n_bcs_lo n_dlo_m D1N4148
+Dlo_2 n_dlo_m n_vee D1N4148
+Qcs_lo n_mid_lo n_bcs_lo n_ecs_lo QN2N3904
+Recs_lo n_ecs_lo n_vee 270.0
+
+* Complementary pre-shift followers (Qin_p 2N3906 shifts +V_EB, Qin_n 2N3904 shifts -V_BE)
+Qin_p n_vee n_vin_f n_mid_hi QP2N3906
+Qin_n n_vcc n_vin_f n_mid_lo QN2N3904
+
+* Complementary Class-AB push-pull output followers (Qout_n 2N3904, Qout_p 2N3906) into 2.0 kOhm load
+Qout_n n_vcc n_mid_hi n_vout_comp QN2N3904
+Qout_p n_vee n_mid_lo n_vout_comp QP2N3906
+Rload_comp n_vout_comp 0 2000.0
+
+* Uncompensated single-BJT 2N3904 emitter follower control into identical 2.0 kOhm load
+Qfol_uncomp n_vcc n_vin_f n_vout_uncomp QN2N3904
+Rtail_uncomp n_vout_uncomp n_vee 3300.0
+Rload_uncomp n_vout_uncomp 0 2000.0
+
+* ==============================================================================
+* ARM C: 3-BJT 2N3904 WILSON CURRENT MIRROR VS NAIVE 2-BJT MIRROR AT BF = 100 (T186.30)
+*   Reference current I_ref = 1.000000 mA, output compliance voltage V_load = 1.40 V:
+*   - Naive 2-BJT mirror suffers ~2% base-current loss (2 / (BF + 2) = 1.96%)
+*   - 3-BJT Wilson stock mirror suppresses base-current error by > 15x (zero trimpots, zero calibration!)
+* ==============================================================================
+
+* --- Naive 2-BJT 2N3904 Current Mirror ---
+Iref_naive n_vcc n_nref DC 1.0m
+Vload_naive n_nout 0 DC 1.40
+Qnv_1 n_nref n_nref 0 QN2N3904
+Qnv_2 n_nout n_nref 0 QN2N3904
+
+* --- 3-BJT 2N3904 Wilson Stock Current Mirror ---
+Iref_wilson n_vcc n_wref DC 1.0m
+Vload_wilson n_wout 0 DC 1.40
+Qwl_1 n_wref n_wfb 0 QN2N3904
+Qwl_2 n_wfb n_wfb 0 QN2N3904
+Qwl_3 n_wout n_wref n_wfb QN2N3904
+
+.control
+set numdgt=12
+* --- DC Operating Point Verification (Arm B Follower & Arm C Current Mirrors) ---
+op
+
+let v_in_mv          = 1000.0 * v(n_vin_f)
+let v_out_comp_v     = v(n_vout_comp)
+let v_out_uncomp_v   = v(n_vout_uncomp)
+let offset_comp_mv   = 1000.0 * abs(v(n_vout_comp) - v(n_vin_f))
+let offset_uncomp_mv = 1000.0 * abs(v(n_vout_uncomp) - v(n_vin_f))
+let vbe_cancel_x     = offset_uncomp_mv / offset_comp_mv
+
+let i_naive_ma       = 1000.0 * (-i(Vload_naive))
+let i_wilson_ma      = 1000.0 * (-i(Vload_wilson))
+let err_naive_pct    = 100.0 * abs(1.0 - i_naive_ma)
+let err_wilson_pct   = 100.0 * abs(1.0 - i_wilson_ma)
+let wilson_improve_x = err_naive_pct / err_wilson_pct
+
+let v_gyr_dc_n1_mv   = 1000.0 * v(n_gbp1)
+let v_gyr_dc_n2_mv   = 1000.0 * v(n_gbp2)
+
+echo ""
+echo RESULT_B186_06_FOLLOWER_VOUT_COMP_V = $&v_out_comp_v
+echo RESULT_B186_06_FOLLOWER_VOUT_UNCOMP_V = $&v_out_uncomp_v
+echo RESULT_B186_06_FOLLOWER_OFFSET_COMP_MV = $&offset_comp_mv
+echo RESULT_B186_06_FOLLOWER_OFFSET_UNCOMP_MV = $&offset_uncomp_mv
+echo RESULT_B186_06_FOLLOWER_CANCELLATION_X = $&vbe_cancel_x
+echo RESULT_B186_06_MIRROR_INAIVE_MA = $&i_naive_ma
+echo RESULT_B186_06_MIRROR_IWILSON_MA = $&i_wilson_ma
+echo RESULT_B186_06_MIRROR_NAIVE_ERR_PCT = $&err_naive_pct
+echo RESULT_B186_06_MIRROR_WILSON_ERR_PCT = $&err_wilson_pct
+echo RESULT_B186_06_MIRROR_WILSON_SUPPRESSION_X = $&wilson_improve_x
+echo RESULT_B186_06_GYRATOR_DC_N1_MV = $&v_gyr_dc_n1_mv
+echo RESULT_B186_06_GYRATOR_DC_N2_MV = $&v_gyr_dc_n2_mv
+
+* --- Spot AC Inductive Impedance Check at f = 5000.0 Hz (w = 31,415.93 rad/s => w*L_eq ~ 3141.6 Ohm) ---
+ac lin 1 5000.0 5000.0
+let zin_gyr = v(n_gz1) / (-i(Vgyr_z))
+let zin_re_5khz = real(zin_gyr)
+let zin_im_5khz = imag(zin_gyr)
+let zin_phase_deg_5khz = 180.0 * ph(zin_gyr) / 3.141592653589793
+let leq_meas_mh = 1000.0 * zin_im_5khz / (2.0 * 3.141592653589793 * 5000.0)
+
+echo ""
+echo RESULT_B186_06_GYR_ZIN_RE_5KHZ_OHM = $&zin_re_5khz
+echo RESULT_B186_06_GYR_ZIN_IM_5KHZ_OHM = $&zin_im_5khz
+echo RESULT_B186_06_GYR_ZIN_PHASE_5KHZ_DEG = $&zin_phase_deg_5khz
+echo RESULT_B186_06_GYR_LEQ_MEAS_MH = $&leq_meas_mh
+
+* --- Broadband AC Sweep (190 Hz .. 110 kHz) for Zero-Inductor Bandpass Resonant Tank ---
+ac dec 400 190 110k
+let bp_mag = mag(v(n_gbp1))
+let zin_sweep = v(n_gz1) / (-i(Vgyr_z))
+let zin_phase_deg = 180.0 * ph(zin_sweep) / 3.141592653589793
+
+meas ac bp_peak_gain MAX bp_mag from=200 to=100k
+let bp_thresh = 0.999 * bp_peak_gain
+meas ac bp_flo_hz WHEN bp_mag=bp_thresh RISE=1
+meas ac bp_fhi_hz WHEN bp_mag=bp_thresh FALL=1
+let bp_f0_hz = 0.5 * (bp_flo_hz + bp_fhi_hz)
+meas ac bp_low_200hz FIND bp_mag AT=200
+meas ac bp_high_100khz FIND bp_mag AT=100k
+meas ac gyr_max_phase_deg MAX zin_phase_deg from=200 to=25k
+
+let bp_rejection_low_db  = 20.0 * log10(bp_peak_gain / bp_low_200hz)
+let bp_rejection_high_db = 20.0 * log10(bp_peak_gain / bp_high_100khz)
+
+echo ""
+echo RESULT_B186_06_BP_PEAK_GAIN = $&bp_peak_gain
+echo RESULT_B186_06_BP_F0_HZ = $&bp_f0_hz
+echo RESULT_B186_06_BP_REJ_200HZ_DB = $&bp_rejection_low_db
+echo RESULT_B186_06_BP_REJ_100KHZ_DB = $&bp_rejection_high_db
+echo RESULT_B186_06_GYR_MAX_PHASE_DEG = $&gyr_max_phase_deg
+quit
+.endc
+.end

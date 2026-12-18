@@ -1,0 +1,145 @@
+* B186_03: All-Frequency Lossy-LC ESR Pre-Absorbed Zobel Tank, RC-Compensated 10:1 Probe & 4-Wire Kelvin Sense
+* FieldLean Module 186 Pack 79 (Theorems T186.11-T186.15) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.11-T186.15
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, I, R, L, C elements
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* ARM A: ALL-FREQUENCY LOSSY-LC ESR PRE-ABSORBED ZOBEL TANK VS UNPADDED LOSSY LC (T186.11)
+*   Target characteristic impedance: R0 = 100.0 Ohm.
+*   Raw lossy inductor: L = 100.0 uH, parasitic winding DCR R_dcr = 18.0 Ohm.
+*   Raw lossy capacitor: C = 10.0 nF, parasitic ESR R_esr = 4.7 Ohm  (L / C = 10000 = R0^2).
+*   One-shot T186.11 parasitic pre-absorption pads:
+*     R_padL = R0 - R_dcr = 100.0 - 18.0 = 82.0 Ohm
+*     R_padC = R0 - R_esr = 100.0 -  4.7 = 95.3 Ohm
+*   Exact T186.11 prediction at ALL frequencies (100 Hz, 159.155 kHz, 10 MHz):
+*     |Z_in(f)| = 100.000000 Ohm,  Im(Z_in(f)) = 0.000000 Ohm  (vs > 440 Ohm raw resonant spike!).
+* ==============================================================================
+
+* --- Pre-Absorbed Lossy-LC Zobel Tank (Driven by 1 A AC test current => V(nzob_in) = Z_in) ---
+Izob 0 nzob_in DC 0 AC 1.0 0
+L_zob     nzob_in nl_zob  100.0u
+Rdcr_zob  nl_zob  nrl_zob 18.0
+RpadL_zob nrl_zob 0       82.0
+
+C_zob     nzob_in nc_zob  10.0n
+Resr_zob  nc_zob  nrc_zob 4.7
+RpadC_zob nrc_zob 0       95.3
+
+* --- Unpadded Raw Lossy-LC Tank Control ---
+Iraw 0 nraw_in DC 0 AC 1.0 0
+L_raw    nraw_in nl_raw 100.0u
+Rdcr_raw nl_raw  0      18.0
+
+C_raw    nraw_in nc_raw 10.0n
+Resr_raw nc_raw  0      4.7
+
+* ==============================================================================
+* ARM B: RC-COMPENSATED 10:1 ATTENUATOR PROBE VS UNCOMPENSATED PROBE (T186.13)
+*   R1 = 9000.0 Ohm (9 kOhm), R2 = 1000.0 Ohm (1 kOhm), scope shunt C2 = 90.0 pF.
+*   One-shot T186.13 compensation capacitor: C1 = (R2 * C2) / R1 = (1000 * 90p) / 9000 = 10.0 pF.
+*   Exact T186.13 prediction: |H_comp(f)| = 0.10000000 flat (Im = 0) at 100 Hz and 10 MHz,
+*   whereas uncompensated C1 = 0 suffers severe capacitive droop at 10 MHz!
+* ==============================================================================
+
+Vprobe_src npr_src 0 DC 0 AC 1.0 0
+
+* RC-Compensated 10:1 Probe (R1*C1 = R2*C2 = 90 ns)
+R1_comp npr_src      npr_comp_out 9000.0
+C1_comp npr_src      npr_comp_out 10.0p
+R2_comp npr_comp_out 0            1000.0
+C2_comp npr_comp_out 0            90.0p
+
+* Uncompensated 10:1 Probe Control (C1 = 0)
+R1_unc npr_src     npr_unc_out 9000.0
+R2_unc npr_unc_out 0           1000.0
+C2_unc npr_unc_out 0           90.0p
+
+* ==============================================================================
+* ARM C: 4-WIRE KELVIN FORCE/SENSE SHUNT & PRE-COMPENSATED FINITE-RIN SHUNT (T186.14, T186.15)
+*   1) Open-port high-Z 4-wire Kelvin sense: R_ref = 0.100 Ohm at I_load = 2.0 A,
+*      force leads R_f_hi = 0.25 Ohm, R_f_lo = 0.31 Ohm, sense leads R_s_hi = 0.18 Ohm, R_s_lo = 0.22 Ohm.
+*      Exact T186.14(a) prediction: V_kelvin = 0.200000 V vs V_2wire = 1.320000 V!
+*   2) Finite-Rin pre-compensated Kelvin shunt (T186.14(b)): R_in = 10.10 Ohm, r_s = 0.20 + 0.20 = 0.40 Ohm,
+*      one-shot R_stock_comp = (0.100 * 10.50) / (10.10 - 0.100) = 0.105000 Ohm => V_sense_loaded = 0.200000 V!
+* ==============================================================================
+
+Ikel_force 0 nforce_hi DC 2.0
+Rf_hi  nforce_hi nkel_hi   0.25
+R_ref  nkel_hi   nkel_lo   0.100
+Rf_lo  nkel_lo   0         0.31
+Rs_hi  nkel_hi   nsense_hi 0.18
+Rs_lo  nkel_lo   nsense_lo 0.22
+
+* Finite-Rin Pre-Compensated 4-Wire Kelvin Shunt (T186.14(b))
+Ikel_comp 0 nfc_hi DC 2.0
+Rfc_hi     nfc_hi  nkc_hi  0.25
+R_ref_comp nkc_hi  nkc_lo  0.105
+Rfc_lo     nkc_lo  0       0.31
+Rsc_hi     nkc_hi  nsc_hi  0.20
+Rsc_lo     nkc_lo  nsc_lo  0.20
+R_in_meter nsc_hi  nsc_lo  10.10
+
+.control
+* --- DC Operating Point for Arm C (4-Wire Kelvin vs 2-Wire Force Terminal) ---
+op
+
+let v_kelvin_4w   = v(nsense_hi) - v(nsense_lo)
+let v_2wire_raw   = v(nforce_hi)
+let err_kelvin_4w = abs(v_kelvin_4w - 0.20)
+let err_2wire_v   = v_2wire_raw - 0.20
+let v_kelvin_precomp = v(nsc_hi) - v(nsc_lo)
+let err_kelvin_precomp = abs(v_kelvin_precomp - 0.20)
+
+echo ""
+echo RESULT_B186_03_KELVIN_4W_SENSE_V = $&v_kelvin_4w
+echo RESULT_B186_03_KELVIN_4W_ERR_V = $&err_kelvin_4w
+echo RESULT_B186_03_NAIVE_2W_TERMINAL_V = $&v_2wire_raw
+echo RESULT_B186_03_NAIVE_2W_LEAD_DROP_ERR_V = $&err_2wire_v
+echo RESULT_B186_03_KELVIN_FINITE_RIN_PRECOMP_V = $&v_kelvin_precomp
+echo RESULT_B186_03_KELVIN_FINITE_RIN_PRECOMP_ERR_V = $&err_kelvin_precomp
+
+* --- AC Spot 1: f = 100 Hz (Low Frequency) ---
+ac lin 1 100.0 100.0
+let zob_mag_100hz = mag(v(nzob_in))
+let zob_im_100hz  = imag(v(nzob_in))
+let raw_mag_100hz = mag(v(nraw_in))
+let pr_comp_100hz = mag(v(npr_comp_out))
+let pr_unc_100hz  = mag(v(npr_unc_out))
+
+echo RESULT_B186_03_ZOBEL_ZMAG_100HZ_OHM = $&zob_mag_100hz
+echo RESULT_B186_03_ZOBEL_ZIM_100HZ_OHM = $&zob_im_100hz
+echo RESULT_B186_03_RAWLC_ZMAG_100HZ_OHM = $&raw_mag_100hz
+echo RESULT_B186_03_PROBE_COMP_GAIN_100HZ = $&pr_comp_100hz
+echo RESULT_B186_03_PROBE_UNCOMP_GAIN_100HZ = $&pr_unc_100hz
+
+* --- AC Spot 2: f0 = 159.154943 kHz (w0 = 1.0e6 rad/s LC Tank Resonance) ---
+ac lin 1 159154.94309190 159154.94309190
+let zob_mag_res = mag(v(nzob_in))
+let zob_im_res  = imag(v(nzob_in))
+let raw_mag_res = mag(v(nraw_in))
+
+echo RESULT_B186_03_ZOBEL_ZMAG_159KHZ_OHM = $&zob_mag_res
+echo RESULT_B186_03_ZOBEL_ZIM_159KHZ_OHM = $&zob_im_res
+echo RESULT_B186_03_RAWLC_RESONANT_SPIKE_OHM = $&raw_mag_res
+
+* --- AC Spot 3: f = 10 MHz (High Frequency) ---
+ac lin 1 10.0e6 10.0e6
+let zob_mag_10mhz   = mag(v(nzob_in))
+let zob_im_10mhz    = imag(v(nzob_in))
+let raw_mag_10mhz   = mag(v(nraw_in))
+let pr_comp_10mhz   = mag(v(npr_comp_out))
+let pr_comp_im_10mhz = imag(v(npr_comp_out))
+let pr_unc_10mhz    = mag(v(npr_unc_out))
+
+echo RESULT_B186_03_ZOBEL_ZMAG_10MHZ_OHM = $&zob_mag_10mhz
+echo RESULT_B186_03_ZOBEL_ZIM_10MHZ_OHM = $&zob_im_10mhz
+echo RESULT_B186_03_RAWLC_ZMAG_10MHZ_OHM = $&raw_mag_10mhz
+echo RESULT_B186_03_PROBE_COMP_GAIN_10MHZ = $&pr_comp_10mhz
+echo RESULT_B186_03_PROBE_COMP_IM_10MHZ = $&pr_comp_im_10mhz
+echo RESULT_B186_03_PROBE_UNCOMP_GAIN_10MHZ = $&pr_unc_10mhz
+
+quit
+.endc
+.end

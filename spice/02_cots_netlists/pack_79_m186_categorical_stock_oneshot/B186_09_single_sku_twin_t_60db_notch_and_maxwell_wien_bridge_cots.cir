@@ -1,0 +1,94 @@
+* B186_09: Single-SKU Twin-T >100 dB Passive Notch & Maxwell-Wien All-Frequency Lossy Inductor Bridge
+* FieldLean Module 186 Pack 79 (Theorems T186.41-T186.45) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.41-T186.45
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, R, L, C elements
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* BENCH 1: SINGLE-SKU TWIN-T PASSIVE NOTCH FILTER (T186.42)
+*   Built ONLY from 4 x R_s = 1000.0 Ohm stock resistors (1k, 1k, 1k||1k) and
+*   4 x C_s = 10.0 nF (r_C = 0.01 Ohm NP0/C0G ESR) stock capacitors (10n, 10n, 10n||10n):
+*     f_notch = 1 / (2 * pi * 1000 * 10e-9) = 15915.49430919 Hz.
+*   Pass-1 rejection > 106 dB (|V_out / V_in| = 5.0e-6 < 1e-4) with > 0.997 transmission at 100 Hz & 1 MHz!
+* ==============================================================================
+
+Vtt_in ntt_in 0 DC 0.0 AC 1.0 0
+
+* Low-pass T branch: 1k + 1k series, (10n || 10n) shunt to ground
+Rtt1    ntt_in  ntt_ml  1000.0
+Rtt2    ntt_ml  ntt_out 1000.0
+Ctt3a   ntt_ml  nttc3a  10.0n
+Rett3a  nttc3a  0       0.01
+Ctt3b   ntt_ml  nttc3b  10.0n
+Rett3b  nttc3b  0       0.01
+
+* High-pass T branch: 10n + 10n series, (1k || 1k) shunt to ground
+Ctt1    ntt_in  nttc1   10.0n
+Rett1   nttc1   ntt_mh  0.01
+Ctt2    ntt_mh  nttc2   10.0n
+Rett2   nttc2   ntt_out 0.01
+Rtt3a   ntt_mh  0       1000.0
+Rtt3b   ntt_mh  0       1000.0
+
+* High-impedance 10 MOhm scope probe termination
+Rtt_prb ntt_out 0       10.0e6
+
+* ==============================================================================
+* BENCH 2: MAXWELL-WIEN ALL-FREQUENCY LOSSY INDUCTOR BRIDGE (T186.45)
+*   Lossy coil L_x = 10.0 mH, r_x = 100.0 Ohm balanced across ALL frequencies by capacitive stock:
+*     R2 = 1000.0 Ohm, R3 = 1000.0 Ohm,
+*     C4 = L_x / (R2 * R3) = 10.0 nF,  R4 = (R2 * R3) / r_x = 10000.0 Ohm!
+*   Exact differential bridge null |V(na) - V(nb)| < 1e-14 V simultaneously at 1 kHz, 10 kHz, and 100 kHz!
+* ==============================================================================
+
+Vmw_in nmw_top 0       DC 0.0 AC 10.0 0
+Rmw_rx nmw_top nmw_x   100.0
+Lmw_lx nmw_x   nmw_a   10.0m
+Rmw_r2 nmw_a   0       1000.0
+
+Rmw_r3 nmw_top nmw_b   1000.0
+Rmw_r4 nmw_b   0       10000.0
+Cmw_c4 nmw_b   0       10.0n
+Rmw_det nmw_a  nmw_b   10.0e6
+
+.control
+* --- 1. Twin-T Notch at f_notch = 15915.4943 Hz, Low Passband 100 Hz & High Passband 1 MHz ---
+ac lin 1 15915.4943 15915.4943
+let tt_notch_gain = mag(v(ntt_out) / v(ntt_in))
+let tt_notch_rej_db = -20.0 * log10(tt_notch_gain + 1.0e-18)
+set s_tt_notch_gain = "$&tt_notch_gain"
+set s_tt_notch_rej_db = "$&tt_notch_rej_db"
+
+ac lin 1 100.0 100.0
+let tt_gain_100hz = mag(v(ntt_out) / v(ntt_in))
+set s_tt_gain_100hz = "$&tt_gain_100hz"
+
+ac lin 1 1.0e6 1.0e6
+let tt_gain_1mhz = mag(v(ntt_out) / v(ntt_in))
+set s_tt_gain_1mhz = "$&tt_gain_1mhz"
+
+* --- 2. Maxwell-Wien All-Frequency Bridge Null at 1 kHz, 10 kHz, and 100 kHz ---
+ac lin 1 1.0e3 1.0e3
+let mw_null_1khz = mag(v(nmw_a) - v(nmw_b))
+set s_mw_null_1khz = "$&mw_null_1khz"
+
+ac lin 1 10.0e3 10.0e3
+let mw_null_10khz = mag(v(nmw_a) - v(nmw_b))
+set s_mw_null_10khz = "$&mw_null_10khz"
+
+ac lin 1 100.0e3 100.0e3
+let mw_null_100khz = mag(v(nmw_a) - v(nmw_b))
+set s_mw_null_100khz = "$&mw_null_100khz"
+
+echo ""
+echo RESULT_B186_09_TWINT_NOTCH_GAIN = $s_tt_notch_gain
+echo RESULT_B186_09_TWINT_NOTCH_REJ_DB = $s_tt_notch_rej_db
+echo RESULT_B186_09_TWINT_GAIN_100HZ = $s_tt_gain_100hz
+echo RESULT_B186_09_TWINT_GAIN_1MHZ = $s_tt_gain_1mhz
+echo RESULT_B186_09_MW_NULL_1KHZ_V = $s_mw_null_1khz
+echo RESULT_B186_09_MW_NULL_10KHZ_V = $s_mw_null_10khz
+echo RESULT_B186_09_MW_NULL_100KHZ_V = $s_mw_null_100khz
+quit
+.endc
+.end

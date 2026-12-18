@@ -1,0 +1,163 @@
+* B186_04: Weil 2-Jet Stationary-Point 84x Cheap-Stock Power Shield, Homogeneous Drift & Quadratic Bridge Null
+* FieldLean Module 186 Pack 79 (Theorems T186.16-T186.20) — 100% PHYSICAL_COTS Passive Resistor Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; synthesized one-shot from closed-form M186 formulas
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* ARM A: WEIL 2-JET STATIONARY-POINT 84.05x CHEAP 5%-STOCK POWER SHIELD (T186.16-T186.17)
+*   Source Vs = 10.0 V, Rs = 1000.0 Ohm:
+*     - A0 (Nominal match RL0 = 1000.0 Ohm): P_max = 25.000000 mW
+*     - A1 (+5% cheap COTS stock RL_5pct = 1050.0 Ohm): P_5pct = 24.985128 mW,
+*       relative error = 1/1681 = 0.0594884% (84.05x below 5%!)
+*     - A2 (+10% cheap COTS stock RL_10pct = 1100.0 Ohm): P_10pct = 24.943311 mW,
+*       relative error = 1/441 = 0.2267574% (44.10x below 10%!)
+*     - U0..U2 (Unshielded direct current-setting resistor I = Vs / R_set):
+*       4.761905% (+5% stock) and 9.090909% (+10% stock) first-order linear error!
+* ==============================================================================
+
+Vs_a0 n_vs_a0 0 DC 10.0
+Rs_a0 n_vs_a0 n_rl_a0 1000.0
+RL_a0 n_rl_a0 0 1000.0
+
+Vs_a1 n_vs_a1 0 DC 10.0
+Rs_a1 n_vs_a1 n_rl_a1 1000.0
+RL_a1 n_rl_a1 0 1050.0
+
+Vs_a2 n_vs_a2 0 DC 10.0
+Rs_a2 n_vs_a2 n_rl_a2 1000.0
+RL_a2 n_rl_a2 0 1100.0
+
+Vs_u0 n_u0 0 DC 10.0
+Rset_u0 n_u0 0 1000.0
+
+Vs_u1 n_u1 0 DC 10.0
+Rset_u1 n_u1 0 1050.0
+
+Vs_u2 n_u2 0 DC 10.0
+Rset_u2 n_u2 0 1100.0
+
+* ==============================================================================
+* ARM B: HOMOGENEOUS SINGLE-LOT +15% THERMAL DRIFT CANCELLATION & 2x2 ENSEMBLE (T186.18-T186.19)
+*   - B0: Nominal single-lot divider (1000.0 Ohm, 1000.0 Ohm) at Vin = 10.0 V => Vout = 5.000000 V
+*   - B1: Extreme +15% uniform single-lot thermal drift (1150.0 Ohm, 1150.0 Ohm) => Vout = 5.000000 V (0.000000 V shift!)
+*   - B2: 2x2 impedance-preserving parallel-series ensemble cell of +-5% conductance-perturbed stock parts
+*         (g_hi = 1.05 mS => 952.3809523809524 Ohm, g_lo = 0.95 mS => 1052.6315789473683 Ohm) => R_eff = 1000.000000 Ohm!
+* ==============================================================================
+
+Vs_b0 n_vb0 0 DC 10.0
+R1_b0 n_vb0 n_div_b0 1000.0
+R2_b0 n_div_b0 0 1000.0
+
+Vs_b1 n_vb1 0 DC 10.0
+R1_b1 n_vb1 n_div_b1 1150.0
+R2_b1 n_div_b1 0 1150.0
+
+Vs_b2 n_vb2 0 DC 10.0
+Rens_1a n_vb2 n_ens_mid 952.3809523809524
+Rens_1b n_vb2 n_ens_mid 1052.6315789473683
+Rens_2a n_ens_mid 0 952.3809523809524
+Rens_2b n_ens_mid 0 1052.6315789473683
+
+* ==============================================================================
+* ARM C: SELF-DUAL BALANCED BRIDGE TRACKING NULL & +-5% QUADRATIC POWER LEAKAGE (T186.20)
+*   - C1: +8% symmetric tracking drift (1080, 1080, 1080, 1080 Ohm) => V_null = 0.000000 V
+*   - C2: +-5% anti-symmetric push-pull mismatch (R1=950, R2=1050, R3=1000, R4=1000 Ohm)
+*         => (V_null / V_in)^2 = (0.025)^2 = 6.25e-4 <= (0.05)^2 / 4 = 6.25e-4
+*   - C3: +-5% anti-symmetric diagonal self-dual mismatch (R1=1050, R2=1000, R3=1000, R4=950 Ohm)
+*         => V_null / V_in = 0.05^2 / (4 - 0.05^2) = 1/1599, (V_null / V_in)^2 = 3.9111e-7 << (0.05)^2 / 4!
+* ==============================================================================
+
+Vs_c1 n_vc1 0 DC 10.0
+R1_c1 n_vc1 n_c1_p 1080.0
+R2_c1 n_c1_p 0 1080.0
+R3_c1 n_vc1 n_c1_m 1080.0
+R4_c1 n_c1_m 0 1080.0
+
+Vs_c2 n_vc2 0 DC 10.0
+R1_c2 n_vc2 n_c2_p 950.0
+R2_c2 n_c2_p 0 1050.0
+R3_c2 n_vc2 n_c2_m 1000.0
+R4_c2 n_c2_m 0 1000.0
+
+Vs_c3 n_vc3 0 DC 10.0
+R1_c3 n_vc3 n_c3_p 1050.0
+R2_c3 n_c3_p 0 1000.0
+R3_c3 n_vc3 n_c3_m 1000.0
+R4_c3 n_c3_m 0 950.0
+
+.control
+set numdgt=12
+op
+
+* Arm A: Stationary-point 84x power shield measurements
+let p_max_mw     = 1000.0 * v(n_rl_a0) * (-i(Vs_a0))
+let p_5pct_mw    = 1000.0 * v(n_rl_a1) * (-i(Vs_a1))
+let p_10pct_mw   = 1000.0 * v(n_rl_a2) * (-i(Vs_a2))
+
+let rel_err_5pct  = (p_max_mw - p_5pct_mw) / p_max_mw
+let rel_err_10pct = (p_max_mw - p_10pct_mw) / p_max_mw
+let rel_err_5pct_pct  = 100.0 * rel_err_5pct
+let rel_err_10pct_pct = 100.0 * rel_err_10pct
+
+let shield_5pct_x  = 0.05 / rel_err_5pct
+let shield_10pct_x = 0.10 / rel_err_10pct
+let formula_1681_err = abs(rel_err_5pct - (1.0 / 1681.0))
+let formula_441_err  = abs(rel_err_10pct - (1.0 / 441.0))
+
+let i_u0 = -i(Vs_u0)
+let i_u1 = -i(Vs_u1)
+let i_u2 = -i(Vs_u2)
+let unshield_5pct_pct  = 100.0 * abs(i_u0 - i_u1) / i_u0
+let unshield_10pct_pct = 100.0 * abs(i_u0 - i_u2) / i_u0
+
+echo ""
+echo RESULT_B186_04_PMAX_MW = $&p_max_mw
+echo RESULT_B186_04_P_5PCT_MW = $&p_5pct_mw
+echo RESULT_B186_04_P_10PCT_MW = $&p_10pct_mw
+echo RESULT_B186_04_REL_ERR_5PCT_PCT = $&rel_err_5pct_pct
+echo RESULT_B186_04_REL_ERR_10PCT_PCT = $&rel_err_10pct_pct
+echo RESULT_B186_04_SHIELD_FACTOR_5PCT_X = $&shield_5pct_x
+echo RESULT_B186_04_SHIELD_FACTOR_10PCT_X = $&shield_10pct_x
+echo RESULT_B186_04_FORMULA_1681_ABS_ERR = $&formula_1681_err
+echo RESULT_B186_04_FORMULA_441_ABS_ERR = $&formula_441_err
+echo RESULT_B186_04_UNSHIELDED_5PCT_ERR_PCT = $&unshield_5pct_pct
+echo RESULT_B186_04_UNSHIELDED_10PCT_ERR_PCT = $&unshield_10pct_pct
+
+* Arm B: Homogeneous +15% thermal drift cancellation & 2x2 ensemble cell
+let v_div_nom   = v(n_div_b0)
+let v_div_15pct = v(n_div_b1)
+let v_div_shift = abs(v_div_15pct - v_div_nom)
+let r_ens_ohm   = v(n_vb2) / (-i(Vs_b2))
+let r_ens_err   = abs(r_ens_ohm - 1000.0)
+
+echo ""
+echo RESULT_B186_04_DIV_NOM_V = $&v_div_nom
+echo RESULT_B186_04_DIV_DRIFT15PCT_V = $&v_div_15pct
+echo RESULT_B186_04_DIV_DRIFT15PCT_SHIFT_V = $&v_div_shift
+echo RESULT_B186_04_ENSEMBLE_2X2_REFF_OHM = $&r_ens_ohm
+echo RESULT_B186_04_ENSEMBLE_2X2_ERR_OHM = $&r_ens_err
+
+* Arm C: Self-dual balanced bridge tracking null & +-5% quadratic power leakage bound
+let v_null_track = abs(v(n_c1_p) - v(n_c1_m))
+let v_null_pp    = v(n_c2_p) - v(n_c2_m)
+let v_null_diag  = v(n_c3_p) - v(n_c3_m)
+
+let p_leak_pp    = (v_null_pp / 10.0) * (v_null_pp / 10.0)
+let p_leak_diag  = (v_null_diag / 10.0) * (v_null_diag / 10.0)
+let p_leak_bound = (0.05 * 0.05) / 4.0
+let p_leak_pp_margin   = p_leak_bound - p_leak_pp
+let p_leak_diag_margin = p_leak_bound - p_leak_diag
+
+echo ""
+echo RESULT_B186_04_BRIDGE_TRACK8PCT_NULL_V = $&v_null_track
+echo RESULT_B186_04_BRIDGE_PUSHPULL_VNULL_V = $&v_null_pp
+echo RESULT_B186_04_BRIDGE_PUSHPULL_PLEAK = $&p_leak_pp
+echo RESULT_B186_04_BRIDGE_DIAG_VNULL_V = $&v_null_diag
+echo RESULT_B186_04_BRIDGE_DIAG_PLEAK = $&p_leak_diag
+echo RESULT_B186_04_BRIDGE_QUAD_BOUND = $&p_leak_bound
+echo RESULT_B186_04_BRIDGE_PUSHPULL_MARGIN = $&p_leak_pp_margin
+echo RESULT_B186_04_BRIDGE_DIAG_MARGIN = $&p_leak_diag_margin
+quit
+.endc
+.end

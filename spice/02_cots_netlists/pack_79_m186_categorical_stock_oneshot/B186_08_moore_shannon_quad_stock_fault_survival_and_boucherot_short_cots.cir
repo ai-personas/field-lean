@@ -1,0 +1,148 @@
+* B186_08: Moore-Shannon 2x2 Quad-Stock Fault Survival, Boucherot LC Short Firewall & 4-Phase Zero-Neutral Bus
+* FieldLean Module 186 Pack 79 (Theorems T186.36-T186.40) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.36-T186.40
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, R, L, C elements
+
+.options reltol=1e-11 abstol=1e-16 vntol=1e-13
+
+* ==============================================================================
+* BENCH 1: MOORE-SHANNON 2x2 QUAD-STOCK OPEN/SHORT SELF-HEALING CELL (T186.36)
+*   Four 1000.0 Ohm single-SKU stock resistors across V_bus = 10.0 V with bridge tie:
+*     1a. Healthy:                    R_eq = 1000.00 Ohm, P_each = 25.00 mW (4x derating), I_tie = 0.000 A
+*     1b. Single Dead Short (1 mOhm): R_eq =  500.001 Ohm (survives without bus short!)
+*     1c. Single Burn-Open (1 GOhm):  R_eq = 1500.00 Ohm  (survives without blackout!)
+* ==============================================================================
+
+* 1a. Healthy 2x2 Quad-Stock Cell
+Vms_ok   nms_ok   0        DC 10.0
+Rms_ok11 nms_ok   nmok_L   1000.0
+Rms_ok12 nms_ok   nmok_R   1000.0
+Vms_tie  nmok_L   nmok_R   DC 0.0
+Rms_ok21 nmok_L   0        1000.0
+Rms_ok22 nmok_R   0        1000.0
+
+* 1b. Single Dead-Short Fault on R11 (0.001 Ohm)
+Vms_sh   nms_sh   0        DC 10.0
+Rms_sh11 nms_sh   nmsh_mid 0.001
+Rms_sh12 nms_sh   nmsh_mid 1000.0
+Rms_sh21 nmsh_mid 0        1000.0
+Rms_sh22 nmsh_mid 0        1000.0
+
+* 1c. Single Burn-Open Fault on R11 (1.0 GOhm)
+Vms_op   nms_op   0        DC 10.0
+Rms_op11 nms_op   nmop_mid 1.0e9
+Rms_op12 nms_op   nmop_mid 1000.0
+Rms_op21 nmop_mid 0        1000.0
+Rms_op22 nmop_mid 0        1000.0
+
+* ==============================================================================
+* BENCH 2: BOUCHEROT LC RESONANT SHORT-CIRCUIT FIREWALL (T186.37)
+*   L_stock = 100.0 uH (r_L = 0.015 Ohm), C_stock = 10.0 nF (r_C = 0.015 Ohm) -> X0 = 100.0 Ohm,
+*   f0 = 1 / (2*pi*sqrt(L*C)) = 159154.94309190 Hz, V_src = 10.0 V AC:
+*     |I_load| = V_src / X0 = 100.0 mA invariant across R_load = 100 Ohm, 500 Ohm, AND 0.001 Ohm dead short!
+*     Under 0.001 Ohm dead short, upstream |I_source_short| collapses to < 0.04 mA (> 99.96% firewall)!
+* ==============================================================================
+
+* 2a. Matched Load R_load = 100.0 Ohm
+Vb_100    nb100_in  0         DC 0.0 AC 10.0 0
+Lb1_100   nb100_in  nb100_l1  100.0u
+Rlb1_100  nb100_l1  nb100_mid 0.015
+Cb_100    nb100_mid nb100_c   10.0n
+Rcb_100   nb100_c   0         0.015
+Lb2_100   nb100_mid nb100_l2  100.0u
+Rlb2_100  nb100_l2  nb100_out 0.015
+Vamb_100  nb100_out nb100_ld  DC 0.0
+Rload_100 nb100_ld  0         100.0
+
+* 2b. High-Impedance Load R_load = 500.0 Ohm
+Vb_500    nb500_in  0         DC 0.0 AC 10.0 0
+Lb1_500   nb500_in  nb500_l1  100.0u
+Rlb1_500  nb500_l1  nb500_mid 0.015
+Cb_500    nb500_mid nb500_c   10.0n
+Rcb_500   nb500_c   0         0.015
+Lb2_500   nb500_mid nb500_l2  100.0u
+Rlb2_500  nb500_l2  nb500_out 0.015
+Vamb_500  nb500_out nb500_ld  DC 0.0
+Rload_500 nb500_ld  0         500.0
+
+* 2c. Dead-Short Load Fault R_load = 0.001 Ohm
+Vb_sh     nbsh_in   0         DC 0.0 AC 10.0 0
+Lb1_sh    nbsh_in   nbsh_l1   100.0u
+Rlb1_sh   nbsh_l1   nbsh_mid  0.015
+Cb_sh     nbsh_mid  nbsh_c    10.0n
+Rcb_sh    nbsh_c    0         0.015
+Lb2_sh    nbsh_mid  nbsh_l2   100.0u
+Rlb2_sh   nbsh_l2   nbsh_out  0.015
+Vamb_sh   nbsh_out  nbsh_ld   DC 0.0
+Rload_sh  nbsh_ld   0         0.001
+
+* ==============================================================================
+* BENCH 3: 4-PHASE QUADRATURE ZERO-NEUTRAL & ZERO-RIPPLE STAR BUS (T186.38)
+*   Four 90-degree-phased 10.0 V sources (0, 90, 180, 270 deg at 10.0 kHz) into matched 100.0 Ohm star loads:
+*   Neutral return current I_neutral = 0.000 A (< 1e-15 A) and instantaneous power ripple = 0.000 W!
+* ==============================================================================
+
+Vph0   nph0 0 DC 0.0 AC 10.0   0.0 SIN(0.0 10.0 10.0k 0     0 0.0)
+Vph90  nph1 0 DC 0.0 AC 10.0  90.0 SIN(0.0 10.0 10.0k 0     0 90.0)
+Vph180 nph2 0 DC 0.0 AC 10.0 180.0 SIN(0.0 10.0 10.0k 0     0 180.0)
+Vph270 nph3 0 DC 0.0 AC 10.0 270.0 SIN(0.0 10.0 10.0k 0     0 270.0)
+
+Rph0 nph0 nneu 100.0
+Rph1 nph1 nneu 100.0
+Rph2 nph2 nneu 100.0
+Rph3 nph3 nneu 100.0
+Vam_neu nneu nneu_r DC 0.0
+Rneu_ret nneu_r 0 0.1
+
+.control
+* --- 1. DC Verification of Moore-Shannon 2x2 Quad-Stock Cell ---
+op
+let ms_req_healthy = 10.0 / (-i(Vms_ok))
+let ms_ptot_mw = 1000.0 * 10.0 * (-i(Vms_ok))
+let ms_peach_mw = 1000.0 * (v(nms_ok) - v(nmok_L)) * (v(nms_ok) - v(nmok_L)) / 1000.0
+let ms_derating_x = ms_ptot_mw / ms_peach_mw
+let ms_itie_a = abs(i(Vms_tie))
+let ms_req_short = 10.0 / (-i(Vms_sh))
+let ms_req_open = 10.0 / (-i(Vms_op))
+
+echo ""
+echo RESULT_B186_08_MS_REQ_HEALTHY_OHM = $&ms_req_healthy
+echo RESULT_B186_08_MS_PTOT_MW = $&ms_ptot_mw
+echo RESULT_B186_08_MS_PEACH_MW = $&ms_peach_mw
+echo RESULT_B186_08_MS_DERATING_X = $&ms_derating_x
+echo RESULT_B186_08_MS_ITIE_A = $&ms_itie_a
+echo RESULT_B186_08_MS_REQ_SHORT_OHM = $&ms_req_short
+echo RESULT_B186_08_MS_REQ_OPEN_OHM = $&ms_req_open
+
+* --- 2. AC Verification of Boucherot LC Short-Circuit Firewall & 4-Phase Neutral Null ---
+ac lin 1 159154.94309190 159154.94309190
+let bouch_iload_100_ma = 1000.0 * mag(i(Vamb_100))
+let bouch_iload_500_ma = 1000.0 * mag(i(Vamb_500))
+let bouch_iload_short_ma = 1000.0 * mag(i(Vamb_sh))
+let bouch_isrc_100_ma = 1000.0 * mag(i(Vb_100))
+let bouch_isrc_short_ma = 1000.0 * mag(i(Vb_sh))
+let bouch_firewall_supp_pct = 100.0 * (bouch_isrc_100_ma - bouch_isrc_short_ma) / bouch_isrc_100_ma
+let fourphase_ineu_ac = mag(i(Vam_neu))
+
+echo RESULT_B186_08_BOUCH_ILOAD_100_MA = $&bouch_iload_100_ma
+echo RESULT_B186_08_BOUCH_ILOAD_500_MA = $&bouch_iload_500_ma
+echo RESULT_B186_08_BOUCH_ILOAD_SHORT_MA = $&bouch_iload_short_ma
+echo RESULT_B186_08_BOUCH_ISRC_100_MA = $&bouch_isrc_100_ma
+echo RESULT_B186_08_BOUCH_ISRC_SHORT_MA = $&bouch_isrc_short_ma
+echo RESULT_B186_08_BOUCH_FIREWALL_SUPP_PCT = $&bouch_firewall_supp_pct
+echo RESULT_B186_08_4PHASE_INEUTRAL_AC_A = $&fourphase_ineu_ac
+
+* --- 3. Time-Domain 4-Phase Neutral Return Current & Instantaneous Power Ripple ---
+tran 0.5u 200u
+let ineu_abs = abs(i(Vam_neu))
+let ptot_4ph = ((v(nph0)-v(nneu))*(v(nph0)-v(nneu)) + (v(nph1)-v(nneu))*(v(nph1)-v(nneu)) + (v(nph2)-v(nneu))*(v(nph2)-v(nneu)) + (v(nph3)-v(nneu))*(v(nph3)-v(nneu))) / 100.0
+meas tran ineu_tran_max MAX ineu_abs from=20u to=200u
+meas tran ptot_max MAX ptot_4ph from=20u to=200u
+meas tran ptot_min MIN ptot_4ph from=20u to=200u
+let ptot_ripple = ptot_max - ptot_min
+
+echo RESULT_B186_08_4PHASE_INEUTRAL_TRAN_MAX_A = $&ineu_tran_max
+echo RESULT_B186_08_4PHASE_PTOT_RIPPLE_W = $&ptot_ripple
+quit
+.endc
+.end

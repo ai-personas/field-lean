@@ -1,0 +1,157 @@
+* B186_02: Single-SKU 1k Euclidean Cauer Fibonacci Ladders, 3-Part E12 Vernier Cell & 6-Bit Single-SKU R-2R DAC
+* FieldLean Module 186 Pack 79 (Theorems T186.6-T186.10) — 100% PHYSICAL_COTS Passive Resistor Netlist
+* Synthesized in ONE GO (zero iterative tuning) from closed-form formulas of T186.6-T186.10
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; 100% physical V, I, R elements
+
+.options reltol=1e-12 abstol=1e-16 vntol=1e-14
+
+* ==============================================================================
+* ARM A: SINGLE-SKU 1 kOhm (1000.0 Ohm) EUCLIDEAN CAUER FIBONACCI LADDERS (T186.6)
+*   1) Z_fib1 = (13/8) * 1000 = 1625.000000 Ohm synthesized from 6 unit 1000-Ohm resistors
+*      via continued fraction [1; 1, 1, 1, 2]:
+*        1000 + (1000 || (1000 + (1000 || (1000 + 1000)))) = 1625.000000 Ohm
+*   2) Z_fib2 = (21/13) * 1000 = 1615.384615 Ohm synthesized from 7 unit 1000-Ohm resistors
+*      via continued fraction [1; 1, 1, 1, 1, 2]:
+*        1000 + (1000 || (1000 + (1000 || (1000 + (1000 || 1000))))) = 1615.384615 Ohm
+* ==============================================================================
+
+* --- Cauer Ladder 1: (13/8) * 1000 = 1625.000 Ohm (6 unit 1k resistors) ---
+Ifib1 0 nf1_in DC 1.0m
+Rf1_1 nf1_in nf1_a 1000.0
+Rf1_2 nf1_a  0     1000.0
+Rf1_3 nf1_a  nf1_b 1000.0
+Rf1_4 nf1_b  0     1000.0
+Rf1_5 nf1_b  nf1_s 1000.0
+Rf1_6 nf1_s  0     1000.0
+
+* --- Cauer Ladder 2: (21/13) * 1000 = 1615.384615 Ohm (7 unit 1k resistors) ---
+Ifib2 0 nf2_in DC 1.0m
+Rf2_1 nf2_in nf2_a 1000.0
+Rf2_2 nf2_a  0     1000.0
+Rf2_3 nf2_a  nf2_b 1000.0
+Rf2_4 nf2_b  0     1000.0
+Rf2_5 nf2_b  nf2_c 1000.0
+Rf2_6 nf2_c  0     1000.0
+Rf2_7 nf2_c  0     1000.0
+
+* ==============================================================================
+* ARM B: 3-PART TRIM-FREE E12 VERNIER STOCK CELL & +10% TOLERANCE SHIELDING (T186.8)
+*   Z_vernier(Ra, Rb, Rc) = Ra + (Rb * Rc) / (Rb + Rc)
+*   Nominal E12 stock cell: Ra = 1000 Ohm, Rb = 100 Ohm, Rc = 1000 Ohm => 12000/11 = 1090.909091 Ohm
+*   +10% perturbed Rc cell: Ra = 1000 Ohm, Rb = 100 Ohm, Rc = 1100 Ohm => 13100/12 = 1091.666667 Ohm
+*   Exact T186.8 finite-perturbation shift: +25/33 = +0.757576 Ohm (+0.069444% shift for +10% Rc error!)
+* ==============================================================================
+
+Iv_nom  0 nv_nom_in DC 1.0m
+Rv_na   nv_nom_in nv_nom_p 1000.0
+Rv_nb   nv_nom_p  0        100.0
+Rv_nc   nv_nom_p  0        1000.0
+
+Iv_pert 0 nv_pert_in DC 1.0m
+Rv_pa   nv_pert_in nv_pert_p 1000.0
+Rv_pb   nv_pert_p  0         100.0
+Rv_pc   nv_pert_p  0         1100.0
+
+* ==============================================================================
+* ARM C: SINGLE-SKU 1 kOhm 6-BIT R-2R LADDER DAC (T186.10)
+*   Built EXCLUSIVELY from 19 identical 1000.0 Ohm unit stock resistors (3*6 + 1 = 19):
+*   every 2R leg is two 1000.0 Ohm unit stock resistors in series!
+*   V_ref = 6.4 V, binary input code b5..b0 = 101010_2 = 42 (b5=1, b4=0, b3=1, b2=0, b1=1, b0=0).
+*   Exact closed-form T186.10 prediction:
+*     V_out = (42 / 64) * 6.4 V = 4.200000 V,   R_th = 1000.000000 Ohm!
+* ==============================================================================
+
+Vdac_ref ndac_ref 0 DC 6.4
+
+* Stage 0 single-unit termination
+Rdac_term ndac_n0 0 1000.0
+
+* Stage 1 (LSB b0 = 0 -> ground)
+Rdac_rung1 ndac_n0  ndac_n1 1000.0
+Rdac_b0a   0        ndac_m0 1000.0
+Rdac_b0b   ndac_m0  ndac_n1 1000.0
+
+* Stage 2 (b1 = 1 -> V_ref)
+Rdac_rung2 ndac_n1  ndac_n2 1000.0
+Rdac_b1a   ndac_ref ndac_m1 1000.0
+Rdac_b1b   ndac_m1  ndac_n2 1000.0
+
+* Stage 3 (b2 = 0 -> ground)
+Rdac_rung3 ndac_n2  ndac_n3 1000.0
+Rdac_b2a   0        ndac_m2 1000.0
+Rdac_b2b   ndac_m2  ndac_n3 1000.0
+
+* Stage 4 (b3 = 1 -> V_ref)
+Rdac_rung4 ndac_n3  ndac_n4 1000.0
+Rdac_b3a   ndac_ref ndac_m3 1000.0
+Rdac_b3b   ndac_m3  ndac_n4 1000.0
+
+* Stage 5 (b4 = 0 -> ground)
+Rdac_rung5 ndac_n4  ndac_n5 1000.0
+Rdac_b4a   0        ndac_m4 1000.0
+Rdac_b4b   ndac_m4  ndac_n5 1000.0
+
+* Stage 6 (MSB b5 = 1 -> V_ref)
+Rdac_rung6 ndac_n5  ndac_out 1000.0
+Rdac_b5a   ndac_ref ndac_m5  1000.0
+Rdac_b5b   ndac_m5  ndac_out 1000.0
+
+* --- Twin Zero-Source 6-Stage Single-SKU 1k R-2R Replica for Direct R_th Port Measurement ---
+Idac_th 0 ndac_th_out DC 1.0m
+Rth_term  nth_n0 0      1000.0
+Rth_rung1 nth_n0 nth_n1 1000.0
+Rth_b0a   0      nth_m0 1000.0
+Rth_b0b   nth_m0 nth_n1 1000.0
+Rth_rung2 nth_n1 nth_n2 1000.0
+Rth_b1a   0      nth_m1 1000.0
+Rth_b1b   nth_m1 nth_n2 1000.0
+Rth_rung3 nth_n2 nth_n3 1000.0
+Rth_b2a   0      nth_m2 1000.0
+Rth_b2b   nth_m2 nth_n3 1000.0
+Rth_rung4 nth_n3 nth_n4 1000.0
+Rth_b3a   0      nth_m3 1000.0
+Rth_b3b   nth_m3 nth_n4 1000.0
+Rth_rung5 nth_n4 nth_n5 1000.0
+Rth_b4a   0      nth_m4 1000.0
+Rth_b4b   nth_m4 nth_n5 1000.0
+Rth_rung6 nth_n5 ndac_th_out 1000.0
+Rth_b5a   0      nth_m5      1000.0
+Rth_b5b   nth_m5 ndac_th_out 1000.0
+
+.control
+op
+
+let z_fib1 = v(nf1_in) / 1.0e-3
+let z_fib2 = v(nf2_in) / 1.0e-3
+let err_z_fib1 = abs(z_fib1 - 1625.0)
+let err_z_fib2 = abs(z_fib2 - (21000.0 / 13.0))
+
+let z_vern_nom  = v(nv_nom_in) / 1.0e-3
+let z_vern_pert = v(nv_pert_in) / 1.0e-3
+let dz_vern_ohm = z_vern_pert - z_vern_nom
+let dz_vern_pct = 100.0 * dz_vern_ohm / z_vern_nom
+let err_dz_formula = abs(dz_vern_ohm - (25.0 / 33.0))
+
+let v_dac_42   = v(ndac_out)
+let r_th_dac   = v(ndac_th_out) / 1.0e-3
+let err_v_dac  = abs(v_dac_42 - 4.2)
+let err_rth_dac = abs(r_th_dac - 1000.0)
+
+echo ""
+echo RESULT_B186_02_CAUER_FIB1_13_8_OHM = $&z_fib1
+echo RESULT_B186_02_CAUER_FIB1_ERR_OHM = $&err_z_fib1
+echo RESULT_B186_02_CAUER_FIB2_21_13_OHM = $&z_fib2
+echo RESULT_B186_02_CAUER_FIB2_ERR_OHM = $&err_z_fib2
+echo RESULT_B186_02_VERNIER_NOM_OHM = $&z_vern_nom
+echo RESULT_B186_02_VERNIER_PERT10PCT_OHM = $&z_vern_pert
+echo RESULT_B186_02_VERNIER_SHIFT_OHM = $&dz_vern_ohm
+echo RESULT_B186_02_VERNIER_SHIFT_PCT = $&dz_vern_pct
+echo RESULT_B186_02_VERNIER_FORMULA_ERR_OHM = $&err_dz_formula
+echo RESULT_B186_02_R2R_6BIT_CODE42_V = $&v_dac_42
+echo RESULT_B186_02_R2R_6BIT_V_ERR_V = $&err_v_dac
+echo RESULT_B186_02_R2R_6BIT_RTH_OHM = $&r_th_dac
+echo RESULT_B186_02_R2R_6BIT_RTH_ERR_OHM = $&err_rth_dac
+
+quit
+.endc
+.end
