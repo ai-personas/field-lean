@@ -1,0 +1,332 @@
+* B185_02: Boyer PEC-PMC Doubling, Gyrator Magnetic-Reversal Shielding & Smith Levitation Trap
+* FieldLean Module 185 Pack 78 (Theorems T185.6, T185.10, T185.11, T185.13, T185.32) — 100% PHYSICAL_COTS Passive Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-10 abstol=1e-16 vntol=1e-13
+
+* ==============================================================================
+* ARM A: N = 3 AND N = 6 SYMMETRIC DISCRETE LC CAVITY LADDERS — PEC-PEC VS BOYER PEC-PMC DOUBLING (T185.6)
+*   Each symmetric T-cell: series (L_half = 50 uH, Rd = 5 mOhm) + shunt (C0 = 10 nF, Re = 2 mOhm) + series (50 uH, Rd = 5 mOhm)
+*   Cell scale w0 = 1/sqrt(100u * 10n) = 1.0e6 rad/s (f0 = 159.154943 kHz):
+*     - Ladder 1: N = 3 Short-Short (PEC-PEC, far end shorted via 1 uOhm) -> eigenmodes f2, f4 of N=6 PEC-PEC
+*     - Ladder 2: N = 3 Short-Open  (PEC-PMC Boyer, far end open via 100 MOhm) -> eigenmodes f1, f3, f5 of N=6 PEC-PEC
+*     - Ladder 3: N = 6 Short-Short (PEC-PEC doubled mirror cavity, far end shorted via 1 uOhm)
+*   Verifies BOTH modal spectrum interleaving AND exact off-resonance Boyer doubling identity:
+*     2 * Y_in,PEC(6) / (Y_in,PEC(3) + Y_in,PMC(3)) == 1.000000000000!
+* ==============================================================================
+
+* --- Ladder A1: N = 3 PEC-PEC (Short-Short) ---
+Va_pec3 np3s_0 0 DC 0 AC 1.0 0
+L1a_p3 np3s_0 nl1a_p3 50.0u
+Rd1a_p3 nl1a_p3 np3s_m1 0.005
+C1_p3 np3s_m1 nc1_p3 10.0n
+Re1_p3 nc1_p3 0 0.002
+L1b_p3 np3s_m1 nl1b_p3 50.0u
+Rd1b_p3 nl1b_p3 np3s_1 0.005
+
+L2a_p3 np3s_1 nl2a_p3 50.0u
+Rd2a_p3 nl2a_p3 np3s_m2 0.005
+C2_p3 np3s_m2 nc2_p3 10.0n
+Re2_p3 nc2_p3 0 0.002
+L2b_p3 np3s_m2 nl2b_p3 50.0u
+Rd2b_p3 nl2b_p3 np3s_2 0.005
+
+L3a_p3 np3s_2 nl3a_p3 50.0u
+Rd3a_p3 nl3a_p3 np3s_m3 0.005
+C3_p3 np3s_m3 nc3_p3 10.0n
+Re3_p3 nc3_p3 0 0.002
+L3b_p3 np3s_m3 nl3b_p3 50.0u
+Rd3b_p3 nl3b_p3 np3s_3 0.005
+Rt_pec3 np3s_3 0 1.0e-6
+
+* --- Ladder A2: N = 3 Boyer PEC-PMC (Short-Open) ---
+Va_pmc3 np3o_0 0 DC 0 AC 1.0 0
+L1a_o3 np3o_0 nl1a_o3 50.0u
+Rd1a_o3 nl1a_o3 np3o_m1 0.005
+C1_o3 np3o_m1 nc1_o3 10.0n
+Re1_o3 nc1_o3 0 0.002
+L1b_o3 np3o_m1 nl1b_o3 50.0u
+Rd1b_o3 nl1b_o3 np3o_1 0.005
+
+L2a_o3 np3o_1 nl2a_o3 50.0u
+Rd2a_o3 nl2a_o3 np3o_m2 0.005
+C2_o3 np3o_m2 nc2_o3 10.0n
+Re2_o3 nc2_o3 0 0.002
+L2b_o3 np3o_m2 nl2b_o3 50.0u
+Rd2b_o3 nl2b_o3 np3o_2 0.005
+
+L3a_o3 np3o_2 nl3a_o3 50.0u
+Rd3a_o3 nl3a_o3 np3o_m3 0.005
+C3_o3 np3o_m3 nc3_o3 10.0n
+Re3_o3 nc3_o3 0 0.002
+L3b_o3 np3o_m3 nl3b_o3 50.0u
+Rd3b_o3 nl3b_o3 np3o_3 0.005
+Rt_pmc3 np3o_3 0 100.0Meg
+
+* --- Ladder A3: N = 6 Doubled PEC-PEC (Short-Short) ---
+Va_pec6 np6s_0 0 DC 0 AC 1.0 0
+L1a_p6 np6s_0 nl1a_p6 50.0u
+Rd1a_p6 nl1a_p6 np6s_m1 0.005
+C1_p6 np6s_m1 nc1_p6 10.0n
+Re1_p6 nc1_p6 0 0.002
+L1b_p6 np6s_m1 nl1b_p6 50.0u
+Rd1b_p6 nl1b_p6 np6s_1 0.005
+
+L2a_p6 np6s_1 nl2a_p6 50.0u
+Rd2a_p6 nl2a_p6 np6s_m2 0.005
+C2_p6 np6s_m2 nc2_p6 10.0n
+Re2_p6 nc2_p6 0 0.002
+L2b_p6 np6s_m2 nl2b_p6 50.0u
+Rd2b_p6 nl2b_p6 np6s_2 0.005
+
+L3a_p6 np6s_2 nl3a_p6 50.0u
+Rd3a_p6 nl3a_p6 np6s_m3 0.005
+C3_p6 np6s_m3 nc3_p6 10.0n
+Re3_p6 nc3_p6 0 0.002
+L3b_p6 np6s_m3 nl3b_p6 50.0u
+Rd3b_p6 nl3b_p6 np6s_3 0.005
+
+L4a_p6 np6s_3 nl4a_p6 50.0u
+Rd4a_p6 nl4a_p6 np6s_m4 0.005
+C4_p6 np6s_m4 nc4_p6 10.0n
+Re4_p6 nc4_p6 0 0.002
+L4b_p6 np6s_m4 nl4b_p6 50.0u
+Rd4b_p6 nl4b_p6 np6s_4 0.005
+
+L5a_p6 np6s_4 nl5a_p6 50.0u
+Rd5a_p6 nl5a_p6 np6s_m5 0.005
+C5_p6 np6s_m5 nc5_p6 10.0n
+Re5_p6 nc5_p6 0 0.002
+L5b_p6 np6s_m5 nl5b_p6 50.0u
+Rd5b_p6 nl5b_p6 np6s_5 0.005
+
+L6a_p6 np6s_5 nl6a_p6 50.0u
+Rd6a_p6 nl6a_p6 np6s_m6 0.005
+C6_p6 np6s_m6 nc6_p6 10.0n
+Re6_p6 nc6_p6 0 0.002
+L6b_p6 np6s_m6 nl6b_p6 50.0u
+Rd6b_p6 nl6b_p6 np6s_6 0.005
+Rt_pec6 np6s_6 0 1.0e-6
+
+* ==============================================================================
+* ARM B: 2-CHANNEL RESONANT T-GYRATOR SMITH LEVITATION TRAP & MAGNETIC-REVERSAL INVARIANCE
+*   (T185.10, T185.11, T185.13, T185.32)
+*   At w0 = 1.0e6 rad/s on 50.0 Ohm reference channels:
+*     - (+g) Resonant L-C-L T-gyrator plate (L = 150.0 uH, Rd = 0.05 Ohm; C = 6.6666666667 nF, Re = 0.01 Ohm)
+*       has 2x2 scattering matrix Gamma(+g) = [[4/5, -j*3/5], [-j*3/5, 4/5]] (r ~ 0.80, g ~ 0.60, r^2+g^2 ~ 1).
+*     - (-g) Dual C-L-C T-gyrator plate (C = 6.6666666667 nF, Re = 0.01 Ohm; L = 150.0 uH, Rd = 0.05 Ohm)
+*       has reversed off-diagonal chirality Gamma(-g) = [[4/5, +j*3/5], [+j*3/5, 4/5]].
+*     - Physical 2-channel 50-Ohm matched resistive T-attenuator bridges sweep gap coupling u in {0.20, 0.28, 0.50}:
+*         u = 0.20 (long-range attraction):   Omega(0.20) ~ 0.9280
+*         u = 0.28 = 7/25 (levitation trap!): Omega(0.28) ~ 0.9216 = 576/625 (minimum!)
+*         u = 0.50 (short-range repulsion!):  Omega(0.50) ~ 0.9700 > Omega(0.20) > Omega(0.28)!
+*     - Single-gyrator magnetic/chirality reversal (+g vs -g) facing an isotropic reciprocal dielectric load
+*       (R_dielec = 150 Ohm => r_B = +0.50, g_B = 0) yields identical Omega(+g) == Omega(-g)!
+* ==============================================================================
+
+* --- Characterization of (+g) L-C-L T-Gyrator Plate (50 Ohm reference ports) ---
+Vg_pos nvs_gp 0 DC 0 AC 2.0 0
+Rsg_pos nvs_gp ngp_p1 50.0
+Lg1_gp ngp_p1 nlg1_gp 150.0u
+Rdg1_gp nlg1_gp ngp_mid 0.05
+Cg_gp ngp_mid ncg_gp 6.6666666667n
+Reg_gp ncg_gp 0 0.01
+Lg2_gp ngp_mid nlg2_gp 150.0u
+Rdg2_gp nlg2_gp ngp_p2 0.05
+Rtg_pos ngp_p2 0 50.0
+
+* --- Characterization of (-g) Dual C-L-C T-Gyrator Plate (50 Ohm reference ports) ---
+Vg_neg nvs_gn 0 DC 0 AC 2.0 0
+Rsg_neg nvs_gn ngn_p1 50.0
+Cg1_gn ngn_p1 ncg1_gn 6.6666666667n
+Reg1_gn ncg1_gn ngn_mid 0.01
+Lg_gn ngn_mid nlg_gn 150.0u
+Rdg_gn nlg_gn 0 0.05
+Cg2_gn ngn_mid ncg2_gn 6.6666666667n
+Reg2_gn ncg2_gn ngn_p2 0.01
+Rtg_neg ngn_p2 0 50.0
+
+* --- Physical Gap Bridge 1: u = 0.20 (t = sqrt(0.20) = 0.4472135955 -> Rs_pad = 19.09830056, Rp_pad = 55.90169944) ---
+* Measures Y_seen(u=0.20) of [2-Channel 50-Ohm Gap T-Pad(u=0.20) + Plate B(+g)] on Ch1 (by symmetry Y11=Y22, Y12=Y21)
+Vu20 nvs_u20 0 DC 0 AC 2.0 0
+Rsu20 nvs_u20 nu20_p1 50.0
+Rtu20 nu20_p2 0 50.0
+* Ch1 T-pad (u = 0.20)
+Rpad1a_20 nu20_p1 npad1m_20 19.09830056
+Rpad1p_20 npad1m_20 0 55.90169944
+Rpad1b_20 npad1m_20 nb20_q1 19.09830056
+* Ch2 T-pad (u = 0.20)
+Rpad2a_20 nu20_p2 npad2m_20 19.09830056
+Rpad2p_20 npad2m_20 0 55.90169944
+Rpad2b_20 npad2m_20 nb20_q2 19.09830056
+* Plate B (+g L-C-L T-gyrator) across (nb20_q1, nb20_q2)
+Lg1_b20 nb20_q1 nlg1_b20 150.0u
+Rdg1_b20 nlg1_b20 nb20_mid 0.05
+Cg_b20 nb20_mid ncg_b20 6.6666666667n
+Reg_b20 ncg_b20 0 0.01
+Lg2_b20 nb20_mid nlg2_b20 150.0u
+Rdg2_b20 nlg2_b20 nb20_q2 0.05
+
+* --- Physical Gap Bridge 2: u = 0.28 = 7/25 Trap Minimum (t = sqrt(0.28) -> Rs_pad = 15.39579787, Rp_pad = 73.49309197) ---
+Vu28 nvs_u28 0 DC 0 AC 2.0 0
+Rsu28 nvs_u28 nu28_p1 50.0
+Rtu28 nu28_p2 0 50.0
+* Ch1 T-pad (u = 0.28)
+Rpad1a_28 nu28_p1 npad1m_28 15.39579787
+Rpad1p_28 npad1m_28 0 73.49309197
+Rpad1b_28 npad1m_28 nb28_q1 15.39579787
+* Ch2 T-pad (u = 0.28)
+Rpad2a_28 nu28_p2 npad2m_28 15.39579787
+Rpad2p_28 npad2m_28 0 73.49309197
+Rpad2b_28 npad2m_28 nb28_q2 15.39579787
+* Plate B (+g L-C-L T-gyrator)
+Lg1_b28 nb28_q1 nlg1_b28 150.0u
+Rdg1_b28 nlg1_b28 nb28_mid 0.05
+Cg_b28 nb28_mid ncg_b28 6.6666666667n
+Reg_b28 ncg_b28 0 0.01
+Lg2_b28 nb28_mid nlg2_b28 150.0u
+Rdg2_b28 nlg2_b28 nb28_q2 0.05
+
+* --- Physical Gap Bridge 3: u = 0.50 Short-Range Repulsion (t = sqrt(0.50) -> Rs_pad = 8.57864376, Rp_pad = 141.42135624) ---
+Vu50 nvs_u50 0 DC 0 AC 2.0 0
+Rsu50 nvs_u50 nu50_p1 50.0
+Rtu50 nu50_p2 0 50.0
+* Ch1 T-pad (u = 0.50)
+Rpad1a_50 nu50_p1 npad1m_50 8.57864376
+Rpad1p_50 npad1m_50 0 141.42135624
+Rpad1b_50 npad1m_50 nb50_q1 8.57864376
+* Ch2 T-pad (u = 0.50)
+Rpad2a_50 nu50_p2 npad2m_50 8.57864376
+Rpad2p_50 npad2m_50 0 141.42135624
+Rpad2b_50 npad2m_50 nb50_q2 8.57864376
+* Plate B (+g L-C-L T-gyrator)
+Lg1_b50 nb50_q1 nlg1_b50 150.0u
+Rdg1_b50 nlg1_b50 nb50_mid 0.05
+Cg_b50 nb50_mid ncg_b50 6.6666666667n
+Reg_b50 ncg_b50 0 0.01
+Lg2_b50 nb50_mid nlg2_b50 150.0u
+Rdg2_b50 nlg2_b50 nb50_q2 0.05
+
+* --- Physical Reciprocal Dielectric Load (R_dielec = 150.0 Ohm on Ch1 & Ch2 behind u = 0.28 T-pad) ---
+Vrec nvs_rec 0 DC 0 AC 2.0 0
+Rsrec nvs_rec nrec_p1 50.0
+Rpad1a_rec nrec_p1 npad1m_rec 15.39579787
+Rpad1p_rec npad1m_rec 0 73.49309197
+Rpad1b_rec npad1m_rec nrec_q1 15.39579787
+Rload_rec1 nrec_q1 0 150.0
+
+.control
+* --- Part 1: Eigenmode Spectrum Sweep (20 kHz .. 330 kHz) for N=3 PEC-PEC, N=3 Boyer PEC-PMC, N=6 PEC-PEC ---
+ac lin 15501 20k 330k
+
+let y_p3 = mag(i(Va_pec3))
+let y_o3 = mag(i(Va_pmc3))
+let y_p6 = mag(i(Va_pec6))
+
+* N=6 PEC-PEC has 5 resonances: ~82.4k, ~159.2k, ~225.1k, ~275.7k, ~307.5k
+meas ac f_p6_1 MAX_AT y_p6 from=65k to=100k
+meas ac f_p6_2 MAX_AT y_p6 from=140k to=175k
+meas ac f_p6_3 MAX_AT y_p6 from=205k to=245k
+meas ac f_p6_4 MAX_AT y_p6 from=255k to=290k
+meas ac f_p6_5 MAX_AT y_p6 from=295k to=325k
+
+* N=3 Boyer PEC-PMC has 3 odd-mode resonances matching f_p6_1, f_p6_3, f_p6_5!
+meas ac f_o3_1 MAX_AT y_o3 from=65k to=100k
+meas ac f_o3_2 MAX_AT y_o3 from=205k to=245k
+meas ac f_o3_3 MAX_AT y_o3 from=295k to=325k
+
+* N=3 PEC-PEC has 2 even-mode resonances matching f_p6_2, f_p6_4!
+meas ac f_p3_1 MAX_AT y_p3 from=140k to=175k
+meas ac f_p3_2 MAX_AT y_p3 from=255k to=290k
+
+let boyer_mode1_err_pct = 100.0 * abs(f_o3_1 - f_p6_1) / f_p6_1
+let boyer_mode2_err_pct = 100.0 * abs(f_o3_2 - f_p6_3) / f_p6_3
+let boyer_mode3_err_pct = 100.0 * abs(f_o3_3 - f_p6_5) / f_p6_5
+let pec3_mode1_err_pct  = 100.0 * abs(f_p3_1 - f_p6_2) / f_p6_2
+let pec3_mode2_err_pct  = 100.0 * abs(f_p3_2 - f_p6_4) / f_p6_4
+
+echo ""
+echo RESULT_B185_02_F_PEC6_1_HZ = $&f_p6_1
+echo RESULT_B185_02_F_PEC6_2_HZ = $&f_p6_2
+echo RESULT_B185_02_F_PEC6_3_HZ = $&f_p6_3
+echo RESULT_B185_02_F_BOYER3_1_HZ = $&f_o3_1
+echo RESULT_B185_02_F_BOYER3_2_HZ = $&f_o3_2
+echo RESULT_B185_02_F_BOYER3_3_HZ = $&f_o3_3
+echo RESULT_B185_02_F_PEC3_1_HZ = $&f_p3_1
+echo RESULT_B185_02_F_PEC3_2_HZ = $&f_p3_2
+echo RESULT_B185_02_BOYER_ODD_MATCH_MAX_ERR_PCT = $&boyer_mode1_err_pct
+echo RESULT_B185_02_PEC3_EVEN_MATCH_ERR_PCT = $&pec3_mode1_err_pct
+
+* --- Exact Off-Resonance Boyer Doubling Ratio at f_probe = 40.0 kHz (below f1 = 82.4 kHz) ---
+ac lin 1 40000 40000
+let yin_p3_40k = -i(Va_pec3)
+let yin_o3_40k = -i(Va_pmc3)
+let yin_p6_40k = -i(Va_pec6)
+let doubling_ratio = mag((2.0 * yin_p6_40k) / (yin_p3_40k + yin_o3_40k))
+let doubling_err   = abs(doubling_ratio - 1.0)
+echo ""
+echo RESULT_B185_02_BOYER_DOUBLING_RATIO_40KHZ = $&doubling_ratio
+echo RESULT_B185_02_BOYER_DOUBLING_ERR_40KHZ = $&doubling_err
+
+* --- Part 2: Smith Levitation Trap & Magnetic-Reversal Invariance at w0 = 1.0e6 rad/s ---
+ac lin 1 159154.94309190 159154.94309190
+
+* Plate A (+g) and (-g) 2x2 symmetric scattering parameters (r = S11 = S22, g_cpl = S21 = S12)
+let r_pos = v(ngp_p1) - 1.0
+let c_pos = v(ngp_p2)
+let r_neg = v(ngn_p1) - 1.0
+let c_neg = v(ngn_p2)
+
+let r_mag = mag(r_pos)
+let g_mag = mag(c_pos)
+
+* Gap-attenuated Plate B reflection matrices Gamma_seen(u) = [[s11_u, s21_u], [s21_u, s11_u]]
+let s11_20 = v(nu20_p1) - 1.0
+let s21_20 = v(nu20_p2)
+let s11_28 = v(nu28_p1) - 1.0
+let s21_28 = v(nu28_p2)
+let s11_50 = v(nu50_p1) - 1.0
+let s21_50 = v(nu50_p2)
+
+* 2x2 Determinant det(I_2 - Gamma_A(+g) * Gamma_seen(u)):
+* For symmetric circulant 2x2 [[a, b], [b, a]], eigenvalues are (a + b) and (a - b)!
+* Product M_u = [[r_pos, c_pos], [c_pos, r_pos]] * [[s11_u, s21_u], [s21_u, s11_u]]
+* has diagonal d_u = r_pos*s11_u + c_pos*s21_u and off-diagonal o_u = r_pos*s21_u + c_pos*s11_u,
+* so det(I_2 - M_u) = (1 - d_u)^2 - o_u^2!
+let d20 = r_pos * s11_20 + c_pos * s21_20
+let o20 = r_pos * s21_20 + c_pos * s11_20
+let om_u20 = real((1.0 - d20) * (1.0 - d20) - o20 * o20)
+
+let d28 = r_pos * s11_28 + c_pos * s21_28
+let o28 = r_pos * s21_28 + c_pos * s11_28
+let om_u28 = real((1.0 - d28) * (1.0 - d28) - o28 * o28)
+
+let d50 = r_pos * s11_50 + c_pos * s21_50
+let o50 = r_pos * s21_50 + c_pos * s11_50
+let om_u50 = real((1.0 - d50) * (1.0 - d50) - o50 * o50)
+
+* Opposite-chirality (+g facing -g) control at u = 0.28 (pure attraction without trap!)
+let d28_opp = r_neg * s11_28 + c_neg * s21_28
+let o28_opp = r_neg * s21_28 + c_neg * s11_28
+let om_u28_opp = real((1.0 - d28_opp) * (1.0 - d28_opp) - o28_opp * o28_opp)
+
+* Single-gyrator magnetic/chirality reversal (+g vs -g) facing reciprocal dielectric load Gamma_rec = s_rec * I_2
+let s_rec = v(nrec_p1) - 1.0
+let om_rec_pos = mag((1.0 - r_pos * s_rec) * (1.0 - r_pos * s_rec) - (c_pos * s_rec) * (c_pos * s_rec))
+let om_rec_neg = mag((1.0 - r_neg * s_rec) * (1.0 - r_neg * s_rec) - (c_neg * s_rec) * (c_neg * s_rec))
+let mag_rev_diff = abs(om_rec_pos - om_rec_neg)
+
+echo ""
+echo RESULT_B185_02_GYR_R_MAG = $&r_mag
+echo RESULT_B185_02_GYR_G_MAG = $&g_mag
+echo RESULT_B185_02_OMEGA_U020_LONG_RANGE = $&om_u20
+echo RESULT_B185_02_OMEGA_U028_TRAP_MIN = $&om_u28
+echo RESULT_B185_02_OMEGA_U050_SHORT_REPULSION = $&om_u50
+echo RESULT_B185_02_OMEGA_U028_OPPOSITE_CHIRAL = $&om_u28_opp
+echo RESULT_B185_02_RECIP_PLUS_G_OMEGA = $&om_rec_pos
+echo RESULT_B185_02_RECIP_MINUS_G_OMEGA = $&om_rec_neg
+echo RESULT_B185_02_MAG_REVERSAL_INVARIANCE_ERR = $&mag_rev_diff
+quit
+.endc
+.end

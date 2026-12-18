@@ -1,0 +1,218 @@
+* B185_03: Discrete -1/12 vs +1/6 Curvature Dispersion Ladder & Cross-Coupled BJT Linvill-NIC Active Casimir
+* FieldLean Module 185 Pack 78 (Theorems T185.7, T185.8, T185.12) — 100% PHYSICAL_COTS RLC + 2N3904/2N3906 BJT Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; DC +/-9V powered active BJT NIC & passive RC/LC ladders
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+.model Q2N3906 PNP(IS=1.41f XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5 ISE=0 IKF=80m XTB=1.5 BR=4.977 NC=2 ISC=0 IKR=0 RC=2.5 CJC=9.728p MJC=.5776 VJC=.75 FC=.5 CJE=8.063p MJE=.3677 VJE=.75 TR=33.42n TF=179.3p ITF=.4 VTF=4 XTF=6 RB=10)
+
+* ==============================================================================
+* ARM A: N = 4 STAGGERED MIDPOINT VS VERTEX-TRAPEZOIDAL DISPERSION CURVATURE DEFECT (T185.7, T185.8)
+*   Unit conductance scale G0 = 1.0 mS (R0 = 1000.0 Ohm), continuum quadratic dispersion integral I_4 = 4^3 / 3 = 64/3:
+*     1. Staggered Midpoint (Boyer half-integer modes q_m = m + 1/2 for m = 0, 1, 2, 3: q^2 = 0.25, 2.25, 6.25, 12.25):
+*        R_mid = {4000.0, 444.444444444444, 160.0, 81.6326530612245} Ohm in parallel with modal C0 = 10.0 nF tanks!
+*        Total normalized spectral sum S_mid = 21.000000 => per-cell defect (S_mid - 64/3)/4 = -1/12 = -0.083333333333!
+*     2. Vertex-Trapezoidal (PEC integer modes q_k = 1, 2, 3 plus half-weighted Nyquist boundary 0.5*4^2 = 8: 1, 4, 9, 8):
+*        R_trap = {1000.0, 250.0, 111.111111111111, 125.0} Ohm in parallel with modal C0 = 10.0 nF tanks!
+*        Total normalized spectral sum S_trap = 22.000000 => per-cell defect (S_trap - 64/3)/4 = +1/6 = +0.166666666667!
+*     3. Boyer Difference per cell: (S_mid - S_trap) / 4 = -1/12 - 1/6 = -1/4 = -0.250000000000!
+*     4. Coupled N = 4 discrete LC waveguide ladders (PEC-PMC vs PEC-PEC, L = 100 uH, C = 10 nF) verify
+*        fundamental Boyer redshift f_mid1 < f_trap1 on the physical coupled 4-cell LC lattice!
+* ==============================================================================
+
+* --- N = 4 Staggered Midpoint Modal RC Dispersion Bank ---
+Vmid_bus nmid_bus 0 DC 1.0 AC 1.0 0
+Rmid0 nmid_bus 0 4000.0
+Cmid0 nmid_bus ncmid0 10.0n
+Remid0 ncmid0 0 0.02
+Rmid1 nmid_bus 0 444.444444444444
+Cmid1 nmid_bus ncmid1 10.0n
+Remid1 ncmid1 0 0.02
+Rmid2 nmid_bus 0 160.0
+Cmid2 nmid_bus ncmid2 10.0n
+Remid2 ncmid2 0 0.02
+Rmid3 nmid_bus 0 81.6326530612245
+Cmid3 nmid_bus ncmid3 10.0n
+Remid3 ncmid3 0 0.02
+
+* --- N = 4 Vertex-Trapezoidal Modal RC Dispersion Bank ---
+Vtrap_bus ntrap_bus 0 DC 1.0 AC 1.0 0
+Rtrap1 ntrap_bus 0 1000.0
+Ctrap1 ntrap_bus nctrap1 10.0n
+Retrap1 nctrap1 0 0.02
+Rtrap2 ntrap_bus 0 250.0
+Ctrap2 ntrap_bus nctrap2 10.0n
+Retrap2 nctrap2 0 0.02
+Rtrap3 ntrap_bus 0 111.111111111111
+Ctrap3 ntrap_bus nctrap3 10.0n
+Retrap3 nctrap3 0 0.02
+Rtrap4 ntrap_bus 0 125.0
+Ctrap4 ntrap_bus nctrap4 10.0n
+Retrap4 nctrap4 0 0.02
+
+* --- Coupled N = 4 Staggered LC Ladder (PEC-PMC Half-Integer vs PEC-PEC Integer Lattice) ---
+Vlc_mid nvlcm 0 DC 0 AC 1.0 0
+Rslc_mid nvlcm nlcm_0 0.05
+Llcm1 nlcm_0 nllcm1 100.0u
+Rdlcm1 nllcm1 nlcm_1 0.02
+Clcm1 nlcm_1 nclcm1 10.0n
+Relcm1 nclcm1 0 0.005
+Llcm2 nlcm_1 nllcm2 100.0u
+Rdlcm2 nllcm2 nlcm_2 0.02
+Clcm2 nlcm_2 nclcm2 10.0n
+Relcm2 nclcm2 0 0.005
+Llcm3 nlcm_2 nllcm3 100.0u
+Rdlcm3 nllcm3 nlcm_3 0.02
+Clcm3 nlcm_3 nclcm3 10.0n
+Relcm3 nclcm3 0 0.005
+Llcm4 nlcm_3 nllcm4 100.0u
+Rdlcm4 nllcm4 nlcm_4 0.02
+Clcm4 nlcm_4 nclcm4 5.0n
+Relcm4 nclcm4 0 0.005
+Rtlcm_open nlcm_4 0 50.0Meg
+
+Vlc_trap nvlct 0 DC 0 AC 1.0 0
+Rslc_trap nvlct nlct_0 0.05
+Llct1 nlct_0 nllct1 100.0u
+Rdlct1 nllct1 nlct_1 0.02
+Clct1 nlct_1 nclct1 10.0n
+Relct1 nclct1 0 0.005
+Llct2 nlct_1 nllct2 100.0u
+Rdlct2 nllct2 nlct_2 0.02
+Clct2 nlct_2 nclct2 10.0n
+Relct2 nclct2 0 0.005
+Llct3 nlct_2 nllct3 100.0u
+Rdlct3 nllct3 nlct_3 0.02
+Clct3 nlct_3 nclct3 10.0n
+Relct3 nclct3 0 0.005
+Llct4 nlct_3 nllct4 100.0u
+Rdlct4 nllct4 nlct_4 0.02
+Rtlct_short nlct_4 0 1.0e-4
+
+* ==============================================================================
+* ARM B: CROSS-COUPLED 2N3904/2N3906 BJT LINVILL-NIC ACTIVE NEGATIVE-IMPEDANCE CASIMIR PORT (T185.12)
+*   Powered by DC +/-9.0 V supplies (VCC = +9 V, VEE = -9 V):
+*   - Cross-coupled 2N3904 differential pair (Q1, Q2) with precision emitter degeneration R_deg = 18.25 Ohm
+*     and complementary 2N3906 PNP active collector bias source (Qp1, Qp2) synthesizes Re(Z_in) ~ -25.0 Ohm
+*     at f_nic = 50.0 kHz across the 50.0 Ohm Smith scattering bridge!
+*   - Yields Gamma_1 = (Z_in - 50)/(Z_in + 50) ~ -3.00 => |Gamma_1|^2 ~ 9.00 > 4.0,
+*     Smith passivity deficit 1 - |Gamma_1|^2 ~ -8.00 < 0 (active gain!), and facing a passive dielectric
+*     mirror R_mirror = 75.0 Ohm (Gamma_2 = +0.20, stable net loop R = -25 + 75 = +50 Ohm > 0!),
+*     reverses the Casimir secular factor to Omega_act = |1 - Gamma_1 * Gamma_2| ~ 1.60 > 1.0!
+* ==============================================================================
+
+VCC nvcc 0 DC 9.0
+VEE nvee 0 DC -9.0
+
+* 50-Ohm Smith bridge probing the active BJT NIC port
+Vs_nic nvs_nic 0 DC 0 AC 1.0 0
+Rs_nic nvs_nic nport_nic 50.0
+Cin_nic nport_nic nc1_nic 22.0u
+
+* Complementary 2N3906 PNP active collector bias mirror + resistive pull-ups
+Qp1_nic nbp_nic nbp_nic nep1_nic Q2N3906
+Qp2_nic nc1_nic nbp_nic nep2_nic Q2N3906
+Rep1_nic nvcc nep1_nic 1.2k
+Rep2_nic nvcc nep2_nic 1.2k
+Rbp_ref nbp_nic 0 8.2k
+
+Rc1_nic nvcc nc1_nic 360.0
+Rc2_nic nvcc nc2_nic 330.0
+Rb1_nic nb1_nic 0 4.7k
+Cb1_nic nb1_nic 0 22.0u
+Rb2_nic nb2_nic 0 4.7k
+Ccc_nic nc1_nic nb2_nic 22.0u
+
+Q1_nic nc1_nic nb1_nic ne1_nic Q2N3904
+Q2_nic nc2_nic nb2_nic ne2_nic Q2N3904
+Rdeg_nic ne1_nic ne2_nic 18.25
+Ree1_nic ne1_nic nvee 560.0
+Ree2_nic ne2_nic nvee 560.0
+
+* Passive dielectric mirror control (R_pass = +150 Ohm => Gamma_pass = +0.50, |Gamma_pass|^2 = 0.25 < 1, Omega_pass = 0.90 < 1)
+Vs_pass nvs_pass 0 DC 0 AC 1.0 0
+Rs_pass nvs_pass nport_pass 50.0
+Rload_pass nport_pass 0 150.0
+
+* Passive partner plate R_mirror = 75.0 Ohm (Gamma_2 = +0.20)
+Vs_mir nvs_mir 0 DC 0 AC 1.0 0
+Rs_mir nvs_mir nport_mir 50.0
+Rload_mir nport_mir 0 75.0
+
+.control
+* --- Arm A1: Exact DC / Low-Frequency Spectral Curvature Defect on N = 4 RC Dispersion Banks ---
+op
+let s_mid  = (-i(Vmid_bus)) / 1.0e-3
+let s_trap = (-i(Vtrap_bus)) / 1.0e-3
+let i_cont = 64.0 / 3.0
+
+let def_mid_cell  = (s_mid - i_cont) / 4.0
+let def_trap_cell = (s_trap - i_cont) / 4.0
+let boyer_diff_cell = (s_mid - s_trap) / 4.0
+
+let err_mid12  = abs(def_mid_cell - (-1.0 / 12.0))
+let err_trap6  = abs(def_trap_cell - (1.0 / 6.0))
+let err_boyer4 = abs(boyer_diff_cell - (-1.0 / 4.0))
+
+* Verify DC bias rails on BJT NIC (forward-active headroom check)
+let vc1_dc = v(nc1_nic)
+let p_dc_mw = 1000.0 * (9.0 * (-i(VCC)) + 9.0 * i(VEE))
+
+echo ""
+echo RESULT_B185_03_N4_SMID_NORM = $&s_mid
+echo RESULT_B185_03_N4_STRAP_NORM = $&s_trap
+echo RESULT_B185_03_DEFECT_MID_PER_CELL = $&def_mid_cell
+echo RESULT_B185_03_DEFECT_TRAP_PER_CELL = $&def_trap_cell
+echo RESULT_B185_03_BOYER_DIFF_PER_CELL = $&boyer_diff_cell
+echo RESULT_B185_03_ERR_MINUS_ONE_TWELFTH = $&err_mid12
+echo RESULT_B185_03_ERR_PLUS_ONE_SIXTH = $&err_trap6
+echo RESULT_B185_03_ERR_MINUS_ONE_FOURTH = $&err_boyer4
+echo RESULT_B185_03_NIC_VC1_DC_V = $&vc1_dc
+echo RESULT_B185_03_NIC_PDC_MW = $&p_dc_mw
+
+* --- Arm A2: Coupled N = 4 LC Lattice Mode Redshift (15 kHz .. 150 kHz) ---
+ac lin 6751 15k 150k
+let y_lcm = mag(i(Vlc_mid))
+let y_lct = mag(i(Vlc_trap))
+meas ac f_lc_mid1 MAX_AT y_lcm from=35k to=75k
+meas ac f_lc_trap1 MAX_AT y_lct from=95k to=145k
+let lc_boyer_ratio = f_lc_mid1 / f_lc_trap1
+echo ""
+echo RESULT_B185_03_LC4_FMID1_HZ = $&f_lc_mid1
+echo RESULT_B185_03_LC4_FTRAP1_HZ = $&f_lc_trap1
+echo RESULT_B185_03_LC4_BOYER_RATIO = $&lc_boyer_ratio
+
+* --- Arm B: Active BJT Linvill-NIC Casimir Reflection & Force-Sign Reversal at f = 50.0 kHz ---
+ac lin 1 50000 50000
+let zin_nic = v(nport_nic) / (-i(Vs_nic))
+let zin_nic_re = real(zin_nic)
+let zin_nic_im = imag(zin_nic)
+
+let g1_act = (zin_nic - 50.0) / (zin_nic + 50.0)
+let g1_act_sq = mag(g1_act)^2
+let smith_deficit_act = 1.0 - g1_act_sq
+
+let zin_mir = v(nport_mir) / (-i(Vs_mir))
+let g2_mir  = (zin_mir - 50.0) / (zin_mir + 50.0)
+
+let zin_pass = v(nport_pass) / (-i(Vs_pass))
+let g1_pass  = (zin_pass - 50.0) / (zin_pass + 50.0)
+let g1_pass_sq = mag(g1_pass)^2
+let smith_deficit_pass = 1.0 - g1_pass_sq
+
+let om_act  = mag(1.0 - g1_act * g2_mir)
+let om_pass = mag(1.0 - g1_pass * g2_mir)
+
+echo ""
+echo RESULT_B185_03_NIC_ZIN_RE_OHM = $&zin_nic_re
+echo RESULT_B185_03_NIC_ZIN_IM_OHM = $&zin_nic_im
+echo RESULT_B185_03_NIC_GAMMA1_SQ = $&g1_act_sq
+echo RESULT_B185_03_NIC_ONE_MINUS_GAMMA1_SQ = $&smith_deficit_act
+echo RESULT_B185_03_NIC_OMEGA_ACTIVE = $&om_act
+echo RESULT_B185_03_PASS_GAMMA1_SQ = $&g1_pass_sq
+echo RESULT_B185_03_PASS_ONE_MINUS_GAMMA1_SQ = $&smith_deficit_pass
+echo RESULT_B185_03_PASS_OMEGA = $&om_pass
+quit
+.endc
+.end

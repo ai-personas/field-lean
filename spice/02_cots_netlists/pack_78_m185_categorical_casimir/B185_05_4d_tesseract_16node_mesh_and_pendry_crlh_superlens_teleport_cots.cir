@@ -1,0 +1,275 @@
+* B185_05: 4D Tesseract 16-Node/32-Branch Mesh, Boucherot Firewall & Pendry CRLH Superlens Teleportation
+* FieldLean Module 185 Pack 78 (Theorems T185.16, T185.19, T185.21, T185.33) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+* ==============================================================================
+* ARM A1: 16-NODE, 32-BRANCH 4D TESSERACT (Q_4) PCB MESH WITH DUAL-PLANE (x,y) & (z,w) T-GYRATORS
+*         VS 8-NODE, 12-BRANCH 3D CUBE (Q_3) SINGLE-PLANE GYRATED CONTROL (T185.21, T185.33)
+*   - Q_4 has 16 vertices b = (bx,by,bz,bw) in {0,1}^4 (origin 0000 grounded at node 0, 15 active nodes)
+*     connected by ALL 32 hypercube edges (R_edge = 30.0 Ohm => raw ungyrated polarization impedance is
+*     Z_raw = 30.0 Ohm < 50 Ohm, sitting on the attractive PEC stiction side Re(Gamma) = -0.250 < 0!).
+*   - Because dim = 4 is EVEN, dual-plane (x,y) and (z,w) L-C-L T-gyrator couplings (X_g = 50 Ohm:
+*     L = 50 uH, Rd = 0.05 Ohm; C = 20 nF, Re = 0.01 Ohm) invert ALL FOUR polarizations (x, y, z, w)
+*     to Z_gyr = 50^2 / 30 ~ 83.33 Ohm > 50 Ohm => Re(Gamma_{x,y,z,w}) ~ +0.250 > 0 (4/4 past stiction dead-axis!).
+*   - In contrast, 3D Q_3 (8 vertices, 12 edges R_e3 = 30.0 Ohm) has ODD dimension 3:
+*     pairing Plane (x,y) shifts Re(Gamma_x), Re(Gamma_y) > +0.28 > 0, while the unpaired 3rd longitudinal
+*     axis z remains trapped at Re(Gamma_z) < -0.28 < 0 (3D topological longitudinal stiction mode!).
+* ==============================================================================
+
+* --- 32 Edges of the 16-Node 4D Tesseract Q_4 (node 0000 = GND `0`, nodes nq4_0001 .. nq4_1111) ---
+* 8 X-axis edges (flip bit 3):
+Rq4_x0 0        nq4_1000 30.0
+Rq4_x1 nq4_0001 nq4_1001 30.0
+Rq4_x2 nq4_0010 nq4_1010 30.0
+Rq4_x3 nq4_0011 nq4_1011 30.0
+Rq4_x4 nq4_0100 nq4_1100 30.0
+Rq4_x5 nq4_0101 nq4_1101 30.0
+Rq4_x6 nq4_0110 nq4_1110 30.0
+Rq4_x7 nq4_0111 nq4_1111 30.0
+* 8 Y-axis edges (flip bit 2):
+Rq4_y0 0        nq4_0100 30.0
+Rq4_y1 nq4_0001 nq4_0101 30.0
+Rq4_y2 nq4_0010 nq4_0110 30.0
+Rq4_y3 nq4_0011 nq4_0111 30.0
+Rq4_y4 nq4_1000 nq4_1100 30.0
+Rq4_y5 nq4_1001 nq4_1101 30.0
+Rq4_y6 nq4_1010 nq4_1110 30.0
+Rq4_y7 nq4_1011 nq4_1111 30.0
+* 8 Z-axis edges (flip bit 1):
+Rq4_z0 0        nq4_0010 30.0
+Rq4_z1 nq4_0001 nq4_0011 30.0
+Rq4_z2 nq4_0100 nq4_0110 30.0
+Rq4_z3 nq4_0101 nq4_0111 30.0
+Rq4_z4 nq4_1000 nq4_1010 30.0
+Rq4_z5 nq4_1001 nq4_1011 30.0
+Rq4_z6 nq4_1100 nq4_1110 30.0
+Rq4_z7 nq4_1101 nq4_1111 30.0
+* 8 W-axis edges (flip bit 0):
+Rq4_w0 0        nq4_0001 30.0
+Rq4_w1 nq4_0010 nq4_0011 30.0
+Rq4_w2 nq4_0100 nq4_0101 30.0
+Rq4_w3 nq4_0110 nq4_0111 30.0
+Rq4_w4 nq4_1000 nq4_1001 30.0
+Rq4_w5 nq4_1010 nq4_1011 30.0
+Rq4_w6 nq4_1100 nq4_1101 30.0
+Rq4_w7 nq4_1110 nq4_1111 30.0
+
+* Realistic PCB node pad capacitances (5 pF C0G/FR4 pad parasitic on active hypercube vertices)
+Cp_q4_1 nq4_1000 0 5.0p
+Cp_q4_2 nq4_0100 0 5.0p
+Cp_q4_3 nq4_0010 0 5.0p
+Cp_q4_4 nq4_0001 0 5.0p
+Cp_q4_5 nq4_1111 0 5.0p
+
+* Dual-Plane Symplectic L-C-L T-Gyrators on Q_4: Plane 1 pairs (Px <-> nq4_0100, Py <-> nq4_1000);
+* Plane 2 pairs (Pz <-> nq4_0001, Pw <-> nq4_0010), all driven on 50-Ohm ports!
+Vq4_px nvs_q4x 0 DC 0 AC 2.0 0
+Rsq4_px nvs_q4x nq4_px 50.0
+Lq4_x1 nq4_px nlq4_x1 50.0u
+Rdq4_x1 nlq4_x1 nq4_mx 0.05
+Cq4_x  nq4_mx ncq4_x 20.0n
+Req4_x ncq4_x 0 0.01
+Lq4_x2 nq4_mx nlq4_x2 50.0u
+Rdq4_x2 nlq4_x2 nq4_0100 0.05
+
+Vq4_py nvs_q4y 0 DC 0 AC 2.0 0
+Rsq4_py nvs_q4y nq4_py 50.0
+Lq4_y1 nq4_py nlq4_y1 50.0u
+Rdq4_y1 nlq4_y1 nq4_my 0.05
+Cq4_y  nq4_my ncq4_y 20.0n
+Req4_y ncq4_y 0 0.01
+Lq4_y2 nq4_my nlq4_y2 50.0u
+Rdq4_y2 nlq4_y2 nq4_1000 0.05
+
+Vq4_pz nvs_q4z 0 DC 0 AC 2.0 0
+Rsq4_pz nvs_q4z nq4_pz 50.0
+Lq4_z1 nq4_pz nlq4_z1 50.0u
+Rdq4_z1 nlq4_z1 nq4_mz 0.05
+Cq4_z  nq4_mz ncq4_z 20.0n
+Req4_z ncq4_z 0 0.01
+Lq4_z2 nq4_mz nlq4_z2 50.0u
+Rdq4_z2 nlq4_z2 nq4_0001 0.05
+
+Vq4_pw nvs_q4w 0 DC 0 AC 2.0 0
+Rsq4_pw nvs_q4w nq4_pw 50.0
+Lq4_w1 nq4_pw nlq4_w1 50.0u
+Rdq4_w1 nlq4_w1 nq4_mw 0.05
+Cq4_w  nq4_mw ncq4_w 20.0n
+Req4_w ncq4_w 0 0.01
+Lq4_w2 nq4_mw nlq4_w2 50.0u
+Rdq4_w2 nlq4_w2 nq4_0010 0.05
+
+* --- 12 Edges of the 8-Node 3D Cube Q_3 Control (node 000 = GND `0`, nodes nq3_001 .. nq3_111) ---
+* 4 X-edges:
+Rq3_x0 0       nq3_100 30.0
+Rq3_x1 nq3_001 nq3_101 30.0
+Rq3_x2 nq3_010 nq3_110 30.0
+Rq3_x3 nq3_011 nq3_111 30.0
+* 4 Y-edges:
+Rq3_y0 0       nq3_010 30.0
+Rq3_y1 nq3_001 nq3_011 30.0
+Rq3_y2 nq3_100 nq3_110 30.0
+Rq3_y3 nq3_101 nq3_111 30.0
+* 4 Z-edges:
+Rq3_z0 0       nq3_001 30.0
+Rq3_z1 nq3_010 nq3_011 30.0
+Rq3_z2 nq3_100 nq3_101 30.0
+Rq3_z3 nq3_110 nq3_111 30.0
+
+* Single-Plane (x,y) T-Gyrator on Q_3 (Px <-> nq3_010, Py <-> nq3_100); odd 3rd axis Pz is UNGYRATED!
+Vq3_px nvs_q3x 0 DC 0 AC 2.0 0
+Rsq3_px nvs_q3x nq3_px 50.0
+Lq3_x1 nq3_px nlq3_x1 50.0u
+Rdq3_x1 nlq3_x1 nq3_mx 0.05
+Cq3_x  nq3_mx ncq3_x 20.0n
+Req3_x ncq3_x 0 0.01
+Lq3_x2 nq3_mx nlq3_x2 50.0u
+Rdq3_x2 nlq3_x2 nq3_010 0.05
+
+Vq3_py nvs_q3y 0 DC 0 AC 2.0 0
+Rsq3_py nvs_q3y nq3_py 50.0
+Lq3_y1 nq3_py nlq3_y1 50.0u
+Rdq3_y1 nlq3_y1 nq3_my 0.05
+Cq3_y  nq3_my ncq3_y 20.0n
+Req3_y ncq3_y 0 0.01
+Lq3_y2 nq3_my nlq3_y2 50.0u
+Rdq3_y2 nlq3_y2 nq3_100 0.05
+
+Vq3_pz nvs_q3z 0 DC 0 AC 2.0 0
+Rsq3_pz nvs_q3z nq3_001 50.0
+
+* ==============================================================================
+* ARM A2: BOUCHEROT GYRATOR FAULT-FIREWALL WITH SHORTED PUNCTURE LOAD (< 0.5% BUS CURRENT) (T185.16)
+* ==============================================================================
+
+Vbus_nom nbus_nom 0 DC 0 AC 10.0 0
+Lf1_nom nbus_nom nlf1_nom 100.0u
+Rdf1_nom nlf1_nom nfw_mnom 0.08
+Cf_nom nfw_mnom ncf_nom 10.0n
+Ref_nom ncf_nom 0 0.02
+Lf2_nom nfw_mnom nlf2_nom 100.0u
+Rdf2_nom nlf2_nom nfw_onom 0.08
+Rload_nom nfw_onom 0 100.0
+
+Vbus_flt nbus_flt 0 DC 0 AC 10.0 0
+Lf1_flt nbus_flt nlf1_flt 100.0u
+Rdf1_flt nlf1_flt nfw_mflt 0.08
+Cf_flt nfw_mflt ncf_flt 10.0n
+Ref_flt ncf_flt 0 0.02
+Lf2_flt nfw_mflt nlf2_flt 100.0u
+Rdf2_flt nlf2_flt nfw_oflt 0.08
+Rpuncture_flt nfw_oflt 0 0.01
+
+* ==============================================================================
+* ARM B: PENDRY CRLH NEGATIVE-INDEX SUPERLENS TELEPORTATION (K_gap = 2 RH + K_lens = 2 LH) (T185.19)
+*   At w0 = 1/sqrt(L0*C0) = 1.0e6 rad/s (L0 = 50.0 uH, C0 = 20.0 nF, Z0 = 50.0 Ohm):
+*     - Each RH vacuum T-cell: series (L0/2 = 25 uH, Rd=0.02) + shunt (C0 = 20 nF, Re=0.005) + series (25 uH, Rd=0.02)
+*       [Z_half = +j*25 Ohm, Y_shunt = +j*0.02 S => +60 deg phase lag per cell, +120 deg across K_gap = 2]
+*     - Each LH Pendry T-cell: series (2*C0 = 40 nF, Re=0.005) + shunt (L0 = 50 uH, Rd=0.02) + series (40 nF, Re=0.005)
+*       [Z_half = -j*25 Ohm, Y_shunt = -j*0.02 S => -60 deg phase lead per cell, T_RH * T_LH == I_2!]
+*   100 MOhm DC bleed resistor on inter-capacitor junction nsl_lh1 prevents DC floating-capacitor matrix warning.
+* ==============================================================================
+
+Vsl_in nsl_in 0 DC 0 AC 1.0 0
+* RH Cell 1
+Lrh1a nsl_in nlrh1a 25.0u
+Rdrh1a nlrh1a nsl_m1 0.02
+Crh1 nsl_m1 ncrh1 20.0n
+Rerh1 ncrh1 0 0.005
+Lrh1b nsl_m1 nlrh1b 25.0u
+Rdrh1b nlrh1b nsl_rh1 0.02
+* RH Cell 2 (end of K_gap = 2 vacuum gap)
+Lrh2a nsl_rh1 nlrh2a 25.0u
+Rdrh2a nlrh2a nsl_m2 0.02
+Crh2 nsl_m2 ncrh2 20.0n
+Rerh2 ncrh2 0 0.005
+Lrh2b nsl_m2 nlrh2b 25.0u
+Rdrh2b nlrh2b nsl_mid 0.02
+* LH Pendry Superlens Cell 1 (shunt L0 = 50.0 uH => Y_p = -j * 0.02 S!)
+Clh1a nsl_mid nclh1a 40.0n
+Relh1a nclh1a nsl_m3 0.005
+Llh1 nsl_m3 nllh1 50.0u
+Rdlh1 nllh1 0 0.02
+Clh1b nsl_m3 nclh1b 40.0n
+Relh1b nclh1b nsl_lh1 0.005
+Rbl_lh1 nsl_lh1 0 100.0Meg
+* LH Pendry Superlens Cell 2 (shunt L0 = 50.0 uH => Y_p = -j * 0.02 S!)
+Clh2a nsl_lh1 nclh2a 40.0n
+Relh2a nclh2a nsl_m4 0.005
+Llh2 nsl_m4 nllh2 50.0u
+Rdlh2 nllh2 0 0.02
+Clh2b nsl_m4 nclh2b 40.0n
+Relh2b nclh2b nsl_out 0.005
+Rload_sl nsl_out 0 50.0
+
+* Unlensed K_gap = 2 RH Vacuum Gap Control terminated in identical R_load = 50.0 Ohm
+Vun_in nun_in 0 DC 0 AC 1.0 0
+Lurh1a nun_in nlurh1a 25.0u
+Rdurh1a nlurh1a nun_m1 0.02
+Curh1 nun_m1 ncurh1 20.0n
+Reurh1 ncurh1 0 0.005
+Lurh1b nun_m1 nlurh1b 25.0u
+Rdurh1b nlurh1b nun_rh1 0.02
+Lurh2a nun_rh1 nlurh2a 25.0u
+Rdurh2a nlurh2a nun_m2 0.02
+Curh2 nun_m2 ncurh2 20.0n
+Reurh2 ncurh2 0 0.005
+Lurh2b nun_m2 nlurh2b 25.0u
+Rdurh2b nlurh2b nun_out 0.02
+Rload_un nun_out 0 50.0
+
+.control
+ac lin 1 159154.94309190 159154.94309190
+
+* --- Arm A1: 4D Tesseract Q_4 vs 3D Cube Q_3 Polarization Reflection Audit ---
+let g4_x = real(v(nq4_px) - 1.0)
+let g4_y = real(v(nq4_py) - 1.0)
+let g4_z = real(v(nq4_pz) - 1.0)
+let g4_w = real(v(nq4_pw) - 1.0)
+let g4_min = min(min(g4_x, g4_y), min(g4_z, g4_w))
+
+let g3_x = real(v(nq3_px) - 1.0)
+let g3_y = real(v(nq3_py) - 1.0)
+let g3_z = real(v(nq3_001) - 1.0)
+let g3_min = min(min(g3_x, g3_y), g3_z)
+
+echo ""
+echo RESULT_B185_05_Q4_GAMMA_X_RE = $&g4_x
+echo RESULT_B185_05_Q4_GAMMA_Y_RE = $&g4_y
+echo RESULT_B185_05_Q4_GAMMA_Z_RE = $&g4_z
+echo RESULT_B185_05_Q4_GAMMA_W_RE = $&g4_w
+echo RESULT_B185_05_Q4_GAMMA_MIN_RE = $&g4_min
+echo RESULT_B185_05_Q3_GAMMA_X_RE = $&g3_x
+echo RESULT_B185_05_Q3_GAMMA_Y_RE = $&g3_y
+echo RESULT_B185_05_Q3_GAMMA_Z_STICTION_RE = $&g3_z
+echo RESULT_B185_05_Q3_GAMMA_MIN_RE = $&g3_min
+
+* --- Arm A2: Boucherot Gyrator Fault-Firewall ---
+let ibus_nom_ma = 1000.0 * mag(i(Vbus_nom))
+let ibus_flt_ma = 1000.0 * mag(i(Vbus_flt))
+let flt_bus_pct = 100.0 * ibus_flt_ma / ibus_nom_ma
+echo ""
+echo RESULT_B185_05_FIREWALL_IBUS_NOM_MA = $&ibus_nom_ma
+echo RESULT_B185_05_FIREWALL_IBUS_SHORT_MA = $&ibus_flt_ma
+echo RESULT_B185_05_FIREWALL_SHORT_BUS_PCT = $&flt_bus_pct
+
+* --- Arm B: Pendry CRLH Superlens Teleportation vs Unlensed RH Gap ---
+let pi_c = 3.141592653589793
+let h_sl = v(nsl_out) / v(nsl_in)
+let h_un = v(nun_out) / v(nun_in)
+let amp_sl = mag(h_sl)
+let amp_un = mag(h_un)
+let ph_sl_deg = abs(180.0 * cph(h_sl) / pi_c)
+let ph_un_deg = abs(180.0 * cph(h_un) / pi_c)
+
+echo ""
+echo RESULT_B185_05_SUPERLENS_AMP_RATIO = $&amp_sl
+echo RESULT_B185_05_SUPERLENS_PHASE_LAG_DEG = $&ph_sl_deg
+echo RESULT_B185_05_UNLENSED_AMP_RATIO = $&amp_un
+echo RESULT_B185_05_UNLENSED_PHASE_LAG_DEG = $&ph_un_deg
+quit
+.endc
+.end

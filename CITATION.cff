@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.84.0"
+version: "1.85.0"
 date-released: "2026-12-17"
 doi: "10.5281/zenodo.25357644"
 identifiers:
@@ -31,12 +31,12 @@ abstract: >-
   An exploratory, constructive, dependency-free formalization of multiphysics circuit
   theory in stock Lean 4.15.0 (Init-only, zero axioms) spanning the 176-module unified
   monolith (M01-M176 + S27, 262,355 lines, 6,769 zero-axiom theorems, 5,050/5,050
-  #print axioms PASS) and standalone verified monographs M177-M184 (+157 #print axioms
+  #print axioms PASS) and standalone verified monographs M177-M185 (+217 #print axioms
   PASS across categorical root calculus, Casimir/fluctuation hardware, solid-state
   brackish/seawater purification, and cosmic/emergent cooling; 0 propext, 0 Quot.sound,
-  0 Classical.choice, 0 sorryAx), paired with a 368-netlist ngspice hardware suite
-  (77 packs, 368/368 PASS), a 22-axiom Python 3 discrete-gradient MNA simulator with
-  19 automated verification oracles, and 7 interactive HTML5 Canvas browser labs.
+  0 Classical.choice, 0 sorryAx), paired with a 378-netlist ngspice hardware suite
+  (78 packs, 378/378 PASS), a 22-axiom Python 3 discrete-gradient MNA simulator with
+  20 automated verification oracles, and 8 interactive HTML5 Canvas browser labs.
   Directed and curated by Ramesh Ganesan with substantial code, proof-engineering, and
   manuscript drafting assistance from Google Gemini; shared openly for independent
   scrutiny, replication, and community refinement.

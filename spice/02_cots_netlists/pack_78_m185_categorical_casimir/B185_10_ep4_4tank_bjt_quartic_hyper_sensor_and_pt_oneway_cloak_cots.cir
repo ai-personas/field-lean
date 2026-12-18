@@ -1,0 +1,370 @@
+* B185_10: 4-Tank 2N3904/2N3906 BJT EP4 Quartic Hyper-Sensor & PT-Symmetric One-Way Reflection Cloak
+* FieldLean Module 185 Pack 78 Wave-2 (Theorems T185.46, T185.47, T185.52, T185.53) — 100% PHYSICAL_COTS RLC + Q Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; DC +/-9.0 V powered active 2N3904/2N3906 BJT arrays
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-10 abstol=1e-16 vntol=1e-13
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+.model Q2N3906 PNP(IS=1.41f XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5 ISE=0 IKF=80m XTB=1.5 BR=4.977 NC=2 ISC=0 IKR=0 RC=2.5 CJC=9.728p MJC=.5776 VJC=.75 FC=.5 CJE=8.063p MJE=.3677 VJE=.75 TR=33.42n TF=179.3p ITF=.4 VTF=4 XTF=6 RB=10)
+
+VCC nvcc 0 DC 9.0
+VEE nvee 0 DC -9.0
+
+* ==============================================================================
+* ARM A: 4-TANK COUPLED 2N3904/2N3906 EP4 QUARTIC HYPER-SENSOR VS EP2 2-TANK & HERMITIAN 1-TANK (T185.47, T185.52, T185.53)
+*   All resonators operate at w0 = 1/sqrt(100u * 10n) = 1.0e6 rad/s (f0 = 159.154943 kHz) on conductance scale G0 = 1.00 mS
+*   with symmetric PT standoff eps = 0.14945 (active BJT cell R_deg = 785.0 Ohm => net -G_gain = -0.85055 mS,
+*   matched passive loss tank R_loss = 873.78 Ohm + inductor DCR => net +G_loss = +1.14945 mS):
+*     1. Hermitian 1-Tank Passive Control (L = 100 uH, C = 10.000 nF, R = 1000.0 Ohm):
+*        Linear perturbation scaling under tiny Casimir nudge Delta_C = 10.0 pF (0.1% of 10 nF) => |Delta_Z_Herm| ~ 9.9 Ohm!
+*     2. EP2 2-Tank Active-Gain/Passive-Loss BJT Dimer (C_12 = 1.000 nF, B_c = G0 = 1.00 mS):
+*        Quadratic standoff det(Y_2) ~ eps^2 * G0^2 => |Delta_Z_EP2| > 10,000 Ohm!
+*     3. EP4 4-Tank Golden-Ratio Dimerized Active-Gain/Passive-Loss BJT Chain:
+*        Exact 4th-order Jordan coalescence couplings B_1 = sqrt(sqrt(5)-2)*G0 (C_12 = C_34 = 0.48587 nF)
+*        and B_2 = (sqrt(5)-1)*G0 (C_23 = 1.23607 nF) across (Gain 1 -- Gain 2 -- Loss 3 -- Loss 4),
+*        yielding quartic standoff det(Y_4) ~ eps^4 * G0^4 => |Delta_Z_EP4| >> |Delta_Z_EP2| >> |Delta_Z_Herm|!
+* ==============================================================================
+
+* --- A1: Passive Hermitian 1-Tank Control (Unperturbed vs Perturbed by Delta_C = 10.0 pF) ---
+Ihm_u 0 nhm_u DC 0 AC 1.0e-5 0
+Lhm_u nhm_u nlhm_u 100.0u
+Rdhm_u nlhm_u 0 0.05
+Chm_u nhm_u 0 10.000n
+Rhm_u nhm_u 0 1000.0
+
+Ihm_p 0 nhm_p DC 0 AC 1.0e-5 0
+Lhm_p nhm_p nlhm_p 100.0u
+Rdhm_p nlhm_p 0 0.05
+Chm_p nhm_p 0 10.000n
+Cd_hmp nhm_p 0 10.0p
+Rhm_p nhm_p 0 1000.0
+
+* --- A2: EP2 2-Tank Active-Gain / Passive-Loss BJT Dimer (Unperturbed vs Perturbed by Delta_C = 10.0 pF on Tank 2) ---
+Iep2_u 0 ne2_1u DC 0 AC 1.0e-5 0
+Le2_1u ne2_1u nle2_1u 100.0u
+Rde2_1u nle2_1u 0 0.05
+Ce2_1u ne2_1u 0 8.97735n
+Cc_e2u ne2_1u ne2_2u 1.000n
+Le2_2u ne2_2u nle2_2u 100.0u
+Rde2_2u nle2_2u 0 0.05
+Ce2_2u ne2_2u 0 9.000n
+Rl_e2u ne2_2u 0 873.78
+Cac_e2u ne2_1u nc1_e2u 100.0n
+Rc1_e2u nvcc nc1_e2u 3.3k
+Rc2_e2u nvcc nc2_e2u 3.3k
+Rb1_e2u nb1_e2u 0 22.0k
+Cb1_e2u nb1_e2u 0 100.0n
+Rb2_e2u nb2_e2u 0 22.0k
+Ccc_e2u nc1_e2u nb2_e2u 100.0n
+Q1_e2u nc1_e2u nb1_e2u ne1_e2u Q2N3904
+Q2_e2u nc2_e2u nb2_e2u ne2_e2u Q2N3904
+Rdeg_e2u ne1_e2u ne2_e2u 785.0
+Qp_e2u nc2_e2u nbp_e2u nep_e2u Q2N3906
+Rbp1_e2u nvcc nbp_e2u 15.0k
+Rbp2_e2u nbp_e2u 0 33.0k
+Rep_e2u nvcc nep_e2u 10.0k
+Ree1_e2u ne1_e2u nvee 3.9k
+Ree2_e2u ne2_e2u nvee 3.9k
+
+Iep2_p 0 ne2_1p DC 0 AC 1.0e-5 0
+Le2_1p ne2_1p nle2_1p 100.0u
+Rde2_1p nle2_1p 0 0.05
+Ce2_1p ne2_1p 0 8.97735n
+Cc_e2p ne2_1p ne2_2p 1.000n
+Le2_2p ne2_2p nle2_2p 100.0u
+Rde2_2p nle2_2p 0 0.05
+Ce2_2p ne2_2p 0 9.000n
+Cd_e2p ne2_2p 0 10.0p
+Rl_e2p ne2_2p 0 873.78
+Cac_e2p ne2_1p nc1_e2p 100.0n
+Rc1_e2p nvcc nc1_e2p 3.3k
+Rc2_e2p nvcc nc2_e2p 3.3k
+Rb1_e2p nb1_e2p 0 22.0k
+Cb1_e2p nb1_e2p 0 100.0n
+Rb2_e2p nb2_e2p 0 22.0k
+Ccc_e2p nc1_e2p nb2_e2p 100.0n
+Q1_e2p nc1_e2p nb1_e2p ne1_e2p Q2N3904
+Q2_e2p nc2_e2p nb2_e2p ne2_e2p Q2N3904
+Rdeg_e2p ne1_e2p ne2_e2p 785.0
+Qp_e2p nc2_e2p nbp_e2p nep_e2p Q2N3906
+Rbp1_e2p nvcc nbp_e2p 15.0k
+Rbp2_e2p nbp_e2p 0 33.0k
+Rep_e2p nvcc nep_e2p 10.0k
+Ree1_e2p ne1_e2p nvee 3.9k
+Ree2_e2p ne2_e2p nvee 3.9k
+
+* --- A3: EP4 4-Tank Golden-Ratio Dimerized BJT Hyper-Sensor (Unperturbed vs Perturbed by Delta_C = 10.0 pF on Tank 4) ---
+Iep4_u 0 ne4_1u DC 0 AC 1.0e-5 0
+Le4_1u ne4_1u nle4_1u 100.0u
+Rde4_1u nle4_1u 0 0.05
+Ce4_1u ne4_1u 0 9.49148n
+C12_4u ne4_1u ne4_2u 0.48587n
+Le4_2u ne4_2u nle4_2u 100.0u
+Rde4_2u nle4_2u 0 0.05
+Ce4_2u ne4_2u 0 8.25541n
+C23_4u ne4_2u ne4_3u 1.23607n
+Le4_3u ne4_3u nle4_3u 100.0u
+Rde4_3u nle4_3u 0 0.05
+Ce4_3u ne4_3u 0 8.27806n
+Rl3_4u ne4_3u 0 873.78
+C34_4u ne4_3u ne4_4u 0.48587n
+Le4_4u ne4_4u nle4_4u 100.0u
+Rde4_4u nle4_4u 0 0.05
+Ce4_4u ne4_4u 0 9.51413n
+Rl4_4u ne4_4u 0 873.78
+* BJT Gain Cell 1 on Tank 1
+Cac_41u ne4_1u nc1_41u 100.0n
+Rc1_41u nvcc nc1_41u 3.3k
+Rc2_41u nvcc nc2_41u 3.3k
+Rb1_41u nb1_41u 0 22.0k
+Cb1_41u nb1_41u 0 100.0n
+Rb2_41u nb2_41u 0 22.0k
+Ccc_41u nc1_41u nb2_41u 100.0n
+Q1_41u nc1_41u nb1_41u ne1_41u Q2N3904
+Q2_41u nc2_41u nb2_41u ne2_41u Q2N3904
+Rdeg_41u ne1_41u ne2_41u 785.0
+Qp_41u nc2_41u nbp_41u nep_41u Q2N3906
+Rbp1_41u nvcc nbp_41u 15.0k
+Rbp2_41u nbp_41u 0 33.0k
+Rep_41u nvcc nep_41u 10.0k
+Ree1_41u ne1_41u nvee 3.9k
+Ree2_41u ne2_41u nvee 3.9k
+* BJT Gain Cell 2 on Tank 2
+Cac_42u ne4_2u nc1_42u 100.0n
+Rc1_42u nvcc nc1_42u 3.3k
+Rc2_42u nvcc nc2_42u 3.3k
+Rb1_42u nb1_42u 0 22.0k
+Cb1_42u nb1_42u 0 100.0n
+Rb2_42u nb2_42u 0 22.0k
+Ccc_42u nc1_42u nb2_42u 100.0n
+Q1_42u nc1_42u nb1_42u ne1_42u Q2N3904
+Q2_42u nc2_42u nb2_42u ne2_42u Q2N3904
+Rdeg_42u ne1_42u ne2_42u 785.0
+Qp_42u nc2_42u nbp_42u nep_42u Q2N3906
+Rbp1_42u nvcc nbp_42u 15.0k
+Rbp2_42u nbp_42u 0 33.0k
+Rep_42u nvcc nep_42u 10.0k
+Ree1_42u ne1_42u nvee 3.9k
+Ree2_42u ne2_42u nvee 3.9k
+
+* Perturbed EP4 (Delta_C = 10.0 pF on Tank 4)
+Iep4_p 0 ne4_1p DC 0 AC 1.0e-5 0
+Le4_1p ne4_1p nle4_1p 100.0u
+Rde4_1p nle4_1p 0 0.05
+Ce4_1p ne4_1p 0 9.49148n
+C12_4p ne4_1p ne4_2p 0.48587n
+Le4_2p ne4_2p nle4_2p 100.0u
+Rde4_2p nle4_2p 0 0.05
+Ce4_2p ne4_2p 0 8.25541n
+C23_4p ne4_2p ne4_3p 1.23607n
+Le4_3p ne4_3p nle4_3p 100.0u
+Rde4_3p nle4_3p 0 0.05
+Ce4_3p ne4_3p 0 8.27806n
+Rl3_4p ne4_3p 0 873.78
+C34_4p ne4_3p ne4_4p 0.48587n
+Le4_4p ne4_4p nle4_4p 100.0u
+Rde4_4p nle4_4p 0 0.05
+Ce4_4p ne4_4p 0 9.51413n
+Cd_e4p ne4_4p 0 10.0p
+Rl4_4p ne4_4p 0 873.78
+Cac_41p ne4_1p nc1_41p 100.0n
+Rc1_41p nvcc nc1_41p 3.3k
+Rc2_41p nvcc nc2_41p 3.3k
+Rb1_41p nb1_41p 0 22.0k
+Cb1_41p nb1_41p 0 100.0n
+Rb2_41p nb2_41p 0 22.0k
+Ccc_41p nc1_41p nb2_41p 100.0n
+Q1_41p nc1_41p nb1_41p ne1_41p Q2N3904
+Q2_41p nc2_41p nb2_41p ne2_41p Q2N3904
+Rdeg_41p ne1_41p ne2_41p 785.0
+Qp_41p nc2_41p nbp_41p nep_41p Q2N3906
+Rbp1_41p nvcc nbp_41p 15.0k
+Rbp2_41p nbp_41p 0 33.0k
+Rep_41p nvcc nep_41p 10.0k
+Ree1_41p ne1_41p nvee 3.9k
+Ree2_41p ne2_41p nvee 3.9k
+Cac_42p ne4_2p nc1_42p 100.0n
+Rc1_42p nvcc nc1_42p 3.3k
+Rc2_42p nvcc nc2_42p 3.3k
+Rb1_42p nb1_42p 0 22.0k
+Cb1_42p nb1_42p 0 100.0n
+Rb2_42p nb2_42p 0 22.0k
+Ccc_42p nc1_42p nb2_42p 100.0n
+Q1_42p nc1_42p nb1_42p ne1_42p Q2N3904
+Q2_42p nc2_42p nb2_42p ne2_42p Q2N3904
+Rdeg_42p ne1_42p ne2_42p 785.0
+Qp_42p nc2_42p nbp_42p nep_42p Q2N3906
+Rbp1_42p nvcc nbp_42p 15.0k
+Rbp2_42p nbp_42p 0 33.0k
+Rep_42p nvcc nep_42p 10.0k
+Ree1_42p ne1_42p nvee 3.9k
+Ree2_42p ne2_42p nvee 3.9k
+
+* --- Standalone BJT Cell Probe (for exact MNA cross-verification of Y_BJT at Rdeg = 785.0 & Rdeg = 102.0) ---
+Vpr_785 nvpr_785 0 DC 0 AC 1.0 0
+Rspr_785 nvpr_785 np_785 500.0
+Cac_pr7 np_785 nc1_pr7 100.0n
+Rc1_pr7 nvcc nc1_pr7 3.3k
+Rc2_pr7 nvcc nc2_pr7 3.3k
+Rb1_pr7 nb1_pr7 0 22.0k
+Cb1_pr7 nb1_pr7 0 100.0n
+Rb2_pr7 nb2_pr7 0 22.0k
+Ccc_pr7 nc1_pr7 nb2_pr7 100.0n
+Q1_pr7 nc1_pr7 nb1_pr7 ne1_pr7 Q2N3904
+Q2_pr7 nc2_pr7 nb2_pr7 ne2_pr7 Q2N3904
+Rdeg_pr7 ne1_pr7 ne2_pr7 785.0
+Qp_pr7 nc2_pr7 nbp_pr7 nep_pr7 Q2N3906
+Rbp1_pr7 nvcc nbp_pr7 15.0k
+Rbp2_pr7 nbp_pr7 0 33.0k
+Rep_pr7 nvcc nep_pr7 10.0k
+Ree1_pr7 ne1_pr7 nvee 3.9k
+Ree2_pr7 ne2_pr7 nvee 3.9k
+
+Vpr_102 nvpr_102 0 DC 0 AC 1.0 0
+Rspr_102 nvpr_102 np_102 50.0
+Cac_pr1 np_102 nc1_pr1 10.0u
+Qp1_pr1 nbp_pr1 nbp_pr1 nep1_pr1 Q2N3906
+Qp2_pr1 nc1_pr1 nbp_pr1 nep2_pr1 Q2N3906
+Rep1_pr1 nvcc nep1_pr1 1.2k
+Rep2_pr1 nvcc nep2_pr1 1.2k
+Rbp_pr1 nbp_pr1 0 8.2k
+Rc1_pr1 nvcc nc1_pr1 680.0
+Rc2_pr1 nvcc nc2_pr1 680.0
+Rb1_pr1 nb1_pr1 0 6.8k
+Cb1_pr1 nb1_pr1 0 10.0u
+Rb2_pr1 nb2_pr1 0 6.8k
+Ccc_pr1 nc1_pr1 nb2_pr1 10.0u
+Q1_pr1 nc1_pr1 nb1_pr1 ne1_pr1 Q2N3904
+Q2_pr1 nc2_pr1 nb2_pr1 ne2_pr1 Q2N3904
+Rdeg_pr1 ne1_pr1 ne2_pr1 102.0
+Ree1_pr1 ne1_pr1 nvee 820.0
+Ree2_pr1 ne2_pr1 nvee 820.0
+
+* ==============================================================================
+* ARM B: UNIDIRECTIONAL PT-SYMMETRIC ONE-WAY REFLECTION ASYMMETRY CLOAK (T185.46)
+*   On 50.0 Ohm waveguide ports (G0 = 20.0 mS) at w0 = 1.0e6 rad/s:
+*     - Port 1 (Reflective Face): Passive loss shunt R_loss = 135.02 Ohm (+G_p = +7.4063 mS)
+*     - Quarter-Wave 90-deg L-C-L Inverter: G_inv = G0 + G_p = 27.4063 mS
+*       (L_inv = 36.488 uH, Rd = 0.04 Ohm; C_inv = 27.406 nF, Re = 0.01 Ohm)
+*     - Port 2 (Invisible Face): Matched active 2N3904/2N3906 BJT negative-conductance shunt (-G_p = -7.4064 mS)
+*   Demonstrates |S22| < 0.001 < 0.05 (invisible face!) vs |S11| ~ 0.540 > 0.50 (reflective face!),
+*   delivering > 800x (>> 10x) unidirectional Casimir reflection contrast with |S21| = |S12| ~ 0.999!
+* ==============================================================================
+
+* --- Forward Waveguide Probe (Port 1 driven, Port 2 terminated in 50 Ohm -> extracts S11, S21) ---
+Vow_f nvow_f 0 DC 0 AC 2.0 0
+Rsow_f nvow_f now1_f 50.0
+Rloss_f now1_f 0 135.02
+Linv1_f now1_f nlinv1_f 36.488u
+Rdinv1_f nlinv1_f nowm_f 0.04
+Cinv_f nowm_f ncinv_f 27.406n
+Reinv_f ncinv_f 0 0.01
+Linv2_f nowm_f nlinv2_f 36.488u
+Rdinv2_f nlinv2_f now2_f 0.04
+Rtow_f now2_f 0 50.0
+Cac_owf now2_f nc1_owf 10.0u
+Qp1_owf nbp_owf nbp_owf nep1_owf Q2N3906
+Qp2_owf nc1_owf nbp_owf nep2_owf Q2N3906
+Rep1_owf nvcc nep1_owf 1.2k
+Rep2_owf nvcc nep2_owf 1.2k
+Rbp_owf nbp_owf 0 8.2k
+Rc1_owf nvcc nc1_owf 680.0
+Rc2_owf nvcc nc2_owf 680.0
+Rb1_owf nb1_owf 0 6.8k
+Cb1_owf nb1_owf 0 10.0u
+Rb2_owf nb2_owf 0 6.8k
+Ccc_owf nc1_owf nb2_owf 10.0u
+Q1_owf nc1_owf nb1_owf ne1_owf Q2N3904
+Q2_owf nc2_owf nb2_owf ne2_owf Q2N3904
+Rdeg_owf ne1_owf ne2_owf 102.0
+Ree1_owf ne1_owf nvee 820.0
+Ree2_owf ne2_owf nvee 820.0
+
+* --- Reverse Waveguide Probe (Port 2 driven, Port 1 terminated in 50 Ohm -> extracts S22, S12) ---
+Vow_r nvow_r 0 DC 0 AC 2.0 0
+Rsow_r nvow_r now2_r 50.0
+Rtow_r now1_r 0 50.0
+Rloss_r now1_r 0 135.02
+Linv1_r now1_r nlinv1_r 36.488u
+Rdinv1_r nlinv1_r nowm_r 0.04
+Cinv_r nowm_r ncinv_r 27.406n
+Reinv_r ncinv_r 0 0.01
+Linv2_r nowm_r nlinv2_r 36.488u
+Rdinv2_r nlinv2_r now2_r 0.04
+Cac_owr now2_r nc1_owr 10.0u
+Qp1_owr nbp_owr nbp_owr nep1_owr Q2N3906
+Qp2_owr nc1_owr nbp_owr nep2_owr Q2N3906
+Rep1_owr nvcc nep1_owr 1.2k
+Rep2_owr nvcc nep2_owr 1.2k
+Rbp_owr nbp_owr 0 8.2k
+Rc1_owr nvcc nc1_owr 680.0
+Rc2_owr nvcc nc2_owr 680.0
+Rb1_owr nb1_owr 0 6.8k
+Cb1_owr nb1_owr 0 10.0u
+Rb2_owr nb2_owr 0 6.8k
+Ccc_owr nc1_owr nb2_owr 10.0u
+Q1_owr nc1_owr nb1_owr ne1_owr Q2N3904
+Q2_owr nc2_owr nb2_owr ne2_owr Q2N3904
+Rdeg_owr ne1_owr ne2_owr 102.0
+Ree1_owr ne1_owr nvee 820.0
+Ree2_owr ne2_owr nvee 820.0
+
+.control
+ac lin 1 159154.94309190 159154.94309190
+
+* --- Arm A: EP4 vs EP2 vs Hermitian Sensitivity Escalation under Delta_C = 10.0 pF ---
+let z_hm_u  = v(nhm_u) / 1.0e-5
+let z_hm_p  = v(nhm_p) / 1.0e-5
+let dz_herm = mag(z_hm_p - z_hm_u)
+
+let z_ep2_u = v(ne2_1u) / 1.0e-5
+let z_ep2_p = v(ne2_1p) / 1.0e-5
+let dz_ep2  = mag(z_ep2_p - z_ep2_u)
+
+let z_ep4_u = v(ne4_1u) / 1.0e-5
+let z_ep4_p = v(ne4_1p) / 1.0e-5
+let dz_ep4  = mag(z_ep4_p - z_ep4_u)
+
+let boost_ep2_over_herm_x = dz_ep2 / dz_herm
+let boost_ep4_over_ep2_x  = dz_ep4 / dz_ep2
+let boost_ep4_over_herm_x = dz_ep4 / dz_herm
+
+let ybjt_785 = (-i(Vpr_785)) / v(np_785)
+let ybjt_785_re = real(ybjt_785)
+let ybjt_785_im = imag(ybjt_785)
+
+let ybjt_102 = (-i(Vpr_102)) / v(np_102)
+let ybjt_102_re = real(ybjt_102)
+let ybjt_102_im = imag(ybjt_102)
+
+echo ""
+echo RESULT_B185_10_DZ_HERM_10PF_OHM = $&dz_herm
+echo RESULT_B185_10_DZ_EP2_10PF_OHM = $&dz_ep2
+echo RESULT_B185_10_DZ_EP4_10PF_OHM = $&dz_ep4
+echo RESULT_B185_10_BOOST_EP2_VS_HERM_X = $&boost_ep2_over_herm_x
+echo RESULT_B185_10_BOOST_EP4_VS_EP2_X = $&boost_ep4_over_ep2_x
+echo RESULT_B185_10_BOOST_EP4_VS_HERM_X = $&boost_ep4_over_herm_x
+echo RESULT_B185_10_YBJT785_RE_S = $&ybjt_785_re
+echo RESULT_B185_10_YBJT785_IM_S = $&ybjt_785_im
+echo RESULT_B185_10_YBJT102_RE_S = $&ybjt_102_re
+echo RESULT_B185_10_YBJT102_IM_S = $&ybjt_102_im
+
+* --- Arm B: Unidirectional PT-Symmetric One-Way Reflection Asymmetry ---
+let s11_ow = mag(v(now1_f) - 1.0)
+let s21_ow = mag(v(now2_f))
+let s22_ow = mag(v(now2_r) - 1.0)
+let s12_ow = mag(v(now1_r))
+let oneway_contrast_x = s11_ow / s22_ow
+let recip_tx_diff = abs(s21_ow - s12_ow)
+
+echo ""
+echo RESULT_B185_10_PT_ONEWAY_S11_REFL = $&s11_ow
+echo RESULT_B185_10_PT_ONEWAY_S22_INVIS = $&s22_ow
+echo RESULT_B185_10_PT_ONEWAY_S21_TX = $&s21_ow
+echo RESULT_B185_10_PT_ONEWAY_S12_TX = $&s12_ow
+echo RESULT_B185_10_PT_ONEWAY_CONTRAST_X = $&oneway_contrast_x
+echo RESULT_B185_10_PT_ONEWAY_RECIP_TX_ERR = $&recip_tx_diff
+quit
+.endc
+.end

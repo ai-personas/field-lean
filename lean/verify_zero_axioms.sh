@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M184)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M185)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
-#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184
+#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184 | --m185
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -21,6 +21,7 @@ M181_MONOGRAPH="${SCRIPT_DIR}/m181_optimal_galois_projective_quaternion_water_sy
 M182_MONOGRAPH="${SCRIPT_DIR}/m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean"
 M183_MONOGRAPH="${SCRIPT_DIR}/m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean"
 M184_MONOGRAPH="${SCRIPT_DIR}/m184_emergent_impossible_cooling_monograph.lean"
+M185_MONOGRAPH="${SCRIPT_DIR}/m185_categorical_casimir_cohomology_monograph.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -81,10 +82,15 @@ for arg in "$@"; do
       LAKE_TARGET="M184Monograph"
       MIN_AUDITS=14
       ;;
+    --m185)
+      TARGET_FILE="${M185_MONOGRAPH}"
+      LAKE_TARGET="M185Monograph"
+      MIN_AUDITS=60
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|target.lean]"
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|--m185|target.lean]"
       echo "  Default: verifies lean/axiomatic_circuits.lean (5,050 '#print axioms' audits)."
-      echo "  --m175..--m184: verifies the corresponding standalone monograph."
+      echo "  --m175..--m185: verifies the corresponding standalone monograph."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -112,6 +118,8 @@ for arg in "$@"; do
           LAKE_TARGET="M183Monograph"; MIN_AUDITS=12 ;;
         m184_emergent_impossible_cooling_monograph.lean)
           LAKE_TARGET="M184Monograph"; MIN_AUDITS=14 ;;
+        m185_categorical_casimir_cohomology_monograph.lean)
+          LAKE_TARGET="M185Monograph"; MIN_AUDITS=60 ;;
         axiomatic_circuits.lean)
           LAKE_TARGET="AxiomaticCircuits"; MIN_AUDITS=5050 ;;
         *)

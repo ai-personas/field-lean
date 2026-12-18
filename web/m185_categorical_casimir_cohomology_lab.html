@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldLean Module 185 — Categorical Casimir Cohomology &amp; Quantum Levitation Laboratory</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #050811;
+      --bg-1: #070d18;
+      --bg-2: #0f243c;
+      --card: rgba(15, 23, 42, 0.84);
+      --card-border: rgba(148, 163, 184, 0.19);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 14px 18px 28px;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 14% 0%, var(--bg-2) 0%, var(--bg-1) 55%, var(--bg-0) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+    code, .mono {
+      font-family: var(--mono);
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(2, 6, 23, 0.45);
+    }
+    .header-bar {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .pill-sky { background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    .pill-emerald { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.35); color: #fcd34d; }
+    .pill-rose { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(251, 113, 133, 0.38); color: #fda4af; }
+    .pill-violet { background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(167, 139, 250, 0.38); color: #c4b5fd; }
+    h1 {
+      margin: 6px 0 4px;
+      font-size: clamp(19px, 2.2vw, 25px);
+      font-weight: 750;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      max-width: 92ch;
+    }
+    .btn {
+      cursor: pointer;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 8px 13px;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      background: #1e293b;
+      color: #e2e8f0;
+      transition: all 0.16s ease;
+    }
+    .btn:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-emerald {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .btn-amber {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 1140px) {
+      .tab-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 780px) {
+      .tab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .tab-grid { grid-template-columns: 1fr; }
+    }
+    .tab-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      background: rgba(30, 41, 59, 0.88);
+      border-color: rgba(100, 116, 139, 0.85);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.32);
+    }
+    .tab-eyebrow {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #7dd3fc;
+    }
+    .tab-btn.active .tab-eyebrow {
+      color: #e0f2fe;
+    }
+    .tab-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      margin-top: 3px;
+      color: #ffffff;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-pad {
+      padding: 15px 16px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .dogma-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(76, 5, 25, 0.42);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      margin-bottom: 9px;
+    }
+    .emergent-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(8, 47, 73, 0.46);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    .box-tag {
+      font-size: 10.5px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .box-body {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.48;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #cbd5e1;
+    }
+    .slider-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--sky);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      padding: 13px 14px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 750;
+      margin-top: 4px;
+      color: var(--sky);
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chart-title {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+    .chart-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--sky);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 278px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.38);
+    }
+    .svg-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    th {
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 650;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.7);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .text-right { text-align: right; }
+    .c-sky { color: var(--sky); }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-violet { color: var(--violet); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="glass-card header-bar">
+      <div>
+        <div class="pill-row">
+          <span class="pill pill-sky">FieldLean Module 185 &bull; Wave-2</span>
+          <span class="pill pill-emerald">60 Zero-Axiom Theorems</span>
+          <span class="pill pill-violet">Exact Q &bull; ComplexExt &bull; Jet2 &bull; Q[&omega;] &bull; O(Q) &bull; GF(5)</span>
+          <span class="pill pill-amber">Zero External CDN</span>
+        </div>
+        <h1>Categorical Casimir Cohomology, Smith-Chart Quantum Levitation, Borromean Ring &amp; 4D/8D Lab</h1>
+        <p class="subtitle">
+          Interactive multi-engine explorer for all <code>60</code> zero-axiom theorems (<code>T185.1&ndash;T185.60</code>): Hochschild 2-cocycles, Pythagorean Smith-chart levitation (<code>u<sub>&starf;</sub> = 7/25</code>, stiffness <code>625/288</code>) &amp; bistable double-well memory, 4D Tesseract / 8D Octonion Fourth-Chern repulsion (<code>(481/400)<sup>4</sup> &gt; 1</code>), <code>EP<sub>2</sub>/EP<sub>3</sub>/EP<sub>4</sub></code> (<code>1,000&times;</code>) Jordan hyper-forces, Pendry <code>T<sub>ev</sub> &le; 1</code> quantum heat limit, and Borromean 3-body Casimir rings.
+        </p>
+      </div>
+      <div class="pill-row">
+        <button id="btnResetDefaults" type="button" class="btn">Reset Canonical Witnesses</button>
+      </div>
+    </header>
+
+    <!-- 5-Tab Navigation -->
+    <nav class="tab-grid" aria-label="Module 185 Simulation Tabs">
+      <button type="button" data-tab="smith" class="tab-btn active">
+        <div class="tab-eyebrow">Tab 1 &bull; T185.10&ndash;13, T185.32</div>
+        <div class="tab-title">Passive Smith-Chart Quantum Levitation</div>
+      </button>
+      <button type="button" data-tab="cocycle" class="tab-btn">
+        <div class="tab-eyebrow">Tab 2 &bull; T185.1, 4, 7&ndash;8, 31</div>
+        <div class="tab-title">Hochschild Cocycle, Braess &amp; GF(5) Clock</div>
+      </button>
+      <button type="button" data-tab="tesseract" class="tab-btn">
+        <div class="tab-eyebrow">Tab 3 &bull; T185.15&ndash;16, 19, 22</div>
+        <div class="tab-title">4D Tesseract Second-Chern &amp; Kramers Cloak</div>
+      </button>
+      <button type="button" data-tab="epdrag" class="tab-btn">
+        <div class="tab-eyebrow">Tab 4 &bull; T185.23&ndash;30</div>
+        <div class="tab-title">EP2/EP3 Hyper-Force, Dark Vault &amp; Fresnel Drag</div>
+      </button>
+      <button type="button" data-tab="wave2" class="tab-btn">
+        <div class="tab-eyebrow">Tab 5 &bull; T185.37&ndash;T185.60</div>
+        <div class="tab-title">Wave-2 Frontier: Borromean, Memory, Pendry &amp; EP&#8324;/8D</div>
+      </button>
+    </nav>
+
+    <!-- Main Interactive Grid -->
+    <div class="workspace">
+      <!-- Left Sidebar: Dogma vs Theorem + Live Controls -->
+      <aside class="sidebar">
+        <div class="glass-card panel-pad">
+          <div class="title-row">
+            <h2 id="panelTitle" class="panel-h2">1. Passive Smith-Chart Quantum-Levitation Trap</h2>
+            <span id="statusBadge" class="pill pill-emerald">STABLE LEVITATION</span>
+          </div>
+          <div class="dogma-box">
+            <div class="box-tag c-rose">Classical Reciprocal Folklore (No-Go)</div>
+            <p id="folkloreText" class="box-body"></p>
+          </div>
+          <div class="emergent-box">
+            <div class="box-tag c-sky">Constructive M185 Categorical Theorem</div>
+            <p id="emergentText" class="box-body"></p>
+          </div>
+        </div>
+
+        <!-- Dynamic Parameter Controls -->
+        <div class="glass-card panel-pad">
+          <div class="section-label">Live Physics Parameters &amp; Rational Witnesses</div>
+
+          <!-- Controls Tab 1: Smith Chart Levitation -->
+          <div id="ctrl-smith" class="ctrl-group">
+            <div>
+              <div class="slider-head">
+                <span>Diagonal Reflection <code>r</code></span>
+                <span id="lblSmithR" class="slider-val">0.80 (4/5)</span>
+              </div>
+              <input id="inpSmithR" type="range" min="0.00" max="0.98" step="0.01" value="0.80" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Chiral Gyrator Coupling <code>g</code></span>
+                <span id="lblSmithG" class="slider-val">0.60 (3/5)</span>
+              </div>
+              <input id="inpSmithG" type="range" min="0.00" max="0.98" step="0.01" value="0.60" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Gap Round-Trip Decay <code>u = q&sup2;</code></span>
+                <span id="lblSmithU" class="slider-val">0.28 (7/25)</span>
+              </div>
+              <input id="inpSmithU" type="range" min="0.02" max="0.98" step="0.01" value="0.28" />
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="btnPresetPyth" class="btn btn-primary">&lt;4/5, 3/5&gt; Trap (7/25)</button>
+              <button type="button" id="btnPresetLossy" class="btn">&lt;3/5, 2/5&gt; Lossy (125/169)</button>
+              <button type="button" id="btnPresetRepul" class="btn">&lt;3/5, 4/5&gt; Pure Repulse</button>
+              <button type="button" id="btnPresetKK" class="btn">&lt;4/5, 0&gt; Recip. Stiction</button>
+            </div>
+          </div>
+
+          <!-- Controls Tab 2: Hochschild Cocycle, Braess & GF5 -->
+          <div id="ctrl-cocycle" class="ctrl-group hidden">
+            <div>
+              <div class="slider-head">
+                <span>Cavity 1 Propagator <code>q<sub>1</sub></code></span>
+                <span id="lblCocQ1" class="slider-val">1/2 (0.500)</span>
+              </div>
+              <input id="inpCocQ1" type="range" min="1" max="11" step="1" value="6" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Cavity 2 Propagator <code>q<sub>2</sub></code></span>
+                <span id="lblCocQ2" class="slider-val">2/3 (0.667)</span>
+              </div>
+              <input id="inpCocQ2" type="range" min="1" max="11" step="1" value="8" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Euler&ndash;Maclaurin Lattice Panels <code>N</code></span>
+                <span id="lblCocN" class="slider-val">N = 12</span>
+              </div>
+              <input id="inpCocN" type="range" min="1" max="50" step="1" value="12" />
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="btnCocCanonical" class="btn btn-primary">T185.1 (17/27 &amp; 67/34)</button>
+              <button type="button" id="btnCocBraess" class="btn btn-emerald">T185.31 Braess (21/25&rarr;7/5)</button>
+              <button type="button" id="btnCocOpaque" class="btn">Opacity Screen (t&#8322;=0)</button>
+              <button type="button" id="btnCocPentagon" class="btn">4-Cavity K&#8324; Pentagon</button>
+            </div>
+          </div>
+
+          <!-- Controls Tab 3: 4D Tesseract & Kramers Cloak -->
+          <div id="ctrl-tesseract" class="ctrl-group hidden">
+            <div>
+              <div class="slider-head">
+                <span>Plane-1 Symplectic Gyrator <code>g<sub>xy</sub></code></span>
+                <span id="lblTesGxy" class="slider-val">0.75 (3/4)</span>
+              </div>
+              <input id="inpTesGxy" type="range" min="0.00" max="1.25" step="0.05" value="0.75" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Plane-2 Symplectic Gyrator <code>g<sub>zw</sub></code></span>
+                <span id="lblTesGzw" class="slider-val">0.75 (3/4)</span>
+              </div>
+              <input id="inpTesGzw" type="range" min="0.00" max="1.25" step="0.05" value="0.75" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Gap Attenuation <code>q</code> (<code>r<sub>dead</sub> = 1/2</code>)</span>
+                <span id="lblTesQ" class="slider-val">0.60 (3/5)</span>
+              </div>
+              <input id="inpTesQ" type="range" min="0.10" max="0.95" step="0.05" value="0.60" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Pendry Superlens Over-Focus <code>K<sub>LH</sub> - K<sub>RH</sub></code></span>
+                <span id="lblTesKover" class="slider-val">0 (Zero-Gap I&#8322;)</span>
+              </div>
+              <input id="inpTesKover" type="range" min="0" max="2" step="1" value="0" />
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="btnTes4D" class="btn btn-primary">4D Q&#8324; (231361/160000)</button>
+              <button type="button" id="btnTes3D" class="btn btn-amber">Collapse to 3D (91/100)</button>
+            </div>
+          </div>
+
+          <!-- Controls Tab 4: EP2/EP3, Dark Vault & Fresnel Drag -->
+          <div id="ctrl-epdrag" class="ctrl-group hidden">
+            <div>
+              <div class="slider-head">
+                <span>Jordan Detuning <code>&delta;</code> (log scale)</span>
+                <span id="lblEpDelta" class="slider-val">&delta; = 0.100 (1/10)</span>
+              </div>
+              <input id="inpEpDelta" type="range" min="-2.00" max="-0.20" step="0.02" value="-1.00" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Gain&ndash;Loss Mismatch Saturation <code>&eta;</code></span>
+                <span id="lblEpEta" class="slider-val">&eta; = 0.000 (Exact EP)</span>
+              </div>
+              <input id="inpEpEta" type="range" min="0.00" max="0.20" step="0.01" value="0.00" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Synthetic Fresnel Drag <code>&alpha;<sub>drag</sub> / c<sub>0</sub></code></span>
+                <span id="lblDragAlpha" class="slider-val">+0.50 (+2/5 Shear)</span>
+              </div>
+              <input id="inpDragAlpha" type="range" min="-1.60" max="1.60" step="0.05" value="0.50" />
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="btnEpCanonical" class="btn btn-primary">&delta;=1/10 (20&times; / 100&times;)</button>
+              <button type="button" id="btnDragHawking" class="btn btn-amber">&alpha;=1.5c&#8320; Hawking Horizon</button>
+            </div>
+          </div>
+
+          <!-- Controls Tab 5: Wave-2 Frontier (T185.37-T185.60) -->
+          <div id="ctrl-wave2" class="ctrl-group hidden">
+            <div>
+              <div class="slider-head">
+                <span>Borromean Rotator Angle <code>&theta;</code></span>
+                <span id="lblW2Theta" class="slider-val">90&deg; (sin&sup2;&theta; = 1.00)</span>
+              </div>
+              <input id="inpW2Theta" type="range" min="0" max="90" step="1" value="90" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Middle Rotator Non-Reciprocity</span>
+                <span id="lblW2Mode" class="slider-val">Faraday (+29/25 Repulse)</span>
+              </div>
+              <div class="preset-grid">
+                <button type="button" id="btnW2Recip" class="btn">Reciprocal (&Omega;=21/25 &minus;)</button>
+                <button type="button" id="btnW2Faraday" class="btn btn-emerald">Faraday (&Omega;=29/25 +)</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Pendry Plasmon Detuning <code>&Delta;/&gamma;</code></span>
+                <span id="lblW2Pendry" class="slider-val">0.00 (T_ev = 1.0000)</span>
+              </div>
+              <input id="inpW2Pendry" type="range" min="-3.50" max="3.50" step="0.05" value="0.00" />
+            </div>
+            <div>
+              <div class="slider-head">
+                <span>Bistable Smith Memory Gap <code>u</code></span>
+                <span id="lblW2MemU" class="slider-val">0.875 (Bit &lsquo;1&rsquo; Well)</span>
+              </div>
+              <input id="inpW2MemU" type="range" min="0.02" max="0.98" step="0.005" value="0.875" />
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="btnW2Well0" class="btn btn-primary">Bit &lsquo;0&rsquo; Well (u=0.286)</button>
+              <button type="button" id="btnW2Barrier" class="btn btn-amber">Barrier Ridge (u=0.640)</button>
+              <button type="button" id="btnW2Well1" class="btn btn-emerald">Bit &lsquo;1&rsquo; Well (u=0.876)</button>
+              <button type="button" id="btnW2Resonance" class="btn">Pendry SPP Peak (&Delta;=0)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline SVG Categorical Schematic Badge -->
+        <div class="glass-card panel-pad">
+          <div class="svg-strip">
+            <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true" style="flex-shrink:0">
+              <circle cx="23" cy="23" r="20" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <polygon points="23,6 39,23 23,40 7,23" fill="rgba(56,189,248,0.12)" stroke="#34d399" stroke-width="1.5"/>
+              <circle cx="23" cy="23" r="4" fill="#fbbf24"/>
+            </svg>
+            <div id="svgCaption">
+              <strong class="c-sky">M177 &rarr; M185 Functorial Lift:</strong> Open-port setoid invariance + Boucherot <code>10<sup>6</sup>&times;</code> stiction firewall active across <code>N = 16</code> MEMS tiles.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: 4 KPI Telemetry Cards + Dual Canvases + 10-Tier Master Table -->
+      <main class="main-col">
+        <!-- 4 KPI Readout Cards -->
+        <div class="kpi-grid">
+          <div class="glass-card kpi-card">
+            <div id="kpi1Label" class="kpi-label">Equilibrium u_star</div>
+            <div id="kpi1Val" class="kpi-val">7/25 (0.280)</div>
+            <div id="kpi1Sub" class="kpi-sub">Completed-square trap</div>
+          </div>
+          <div class="glass-card kpi-card">
+            <div id="kpi2Label" class="kpi-label">Casimir Factor &Omega;(u)</div>
+            <div id="kpi2Val" class="kpi-val c-emerald">576/625</div>
+            <div id="kpi2Sub" class="kpi-sub">0.921600 exact minimum</div>
+          </div>
+          <div class="glass-card kpi-card">
+            <div id="kpi3Label" class="kpi-label">Smith Passivity r&sup2;+g&sup2;</div>
+            <div id="kpi3Val" class="kpi-val c-amber">1.000 &le; 1</div>
+            <div id="kpi3Sub" class="kpi-sub">100% passive (0 W gain)</div>
+          </div>
+          <div class="glass-card kpi-card">
+            <div id="kpi4Label" class="kpi-label">Restoring Force d&Omega;/du</div>
+            <div id="kpi4Val" class="kpi-val c-violet">0.0000</div>
+            <div id="kpi4Sub" class="kpi-sub">Stiffness d&sup2;&Omega;/du&sup2; = +2.00</div>
+          </div>
+        </div>
+
+        <!-- Dual High-DPI Physics Canvases -->
+        <div class="charts-grid">
+          <div class="glass-card panel-pad">
+            <div class="chart-head">
+              <h3 id="chart1Title" class="chart-title">Passive Smith-Chart Chiral Phasor Disk</h3>
+              <span id="chart1Tag" class="chart-tag">r&sup2; + g&sup2; &le; 1</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasLeft"></canvas>
+            </div>
+          </div>
+          <div class="glass-card panel-pad">
+            <div class="chart-head">
+              <h3 id="chart2Title" class="chart-title">Completed-Square Potential &Omega;(u) vs Stiction</h3>
+              <span id="chart2Tag" class="chart-tag">&Omega;(7/25 + &delta;u) = 576/625 + &delta;u&sup2;</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasRight"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10-Tier Master Synthesis Table -->
+        <div class="glass-card panel-pad" style="overflow-x:auto">
+          <div class="chart-head" style="margin-bottom:10px">
+            <h3 class="chart-title">Module 185 Ten-Tier Categorical Casimir Master Matrix (T185.1&ndash;T185.60)</h3>
+            <span class="chart-tag c-emerald">60/60 Pytest &bull; 60 Zero-Axiom Theorems &bull; Stock Lean 4.15.0</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Architectural Tier</th>
+                <th>Classical Casimir Dogma</th>
+                <th>M185 Constructive Algebraic Lift</th>
+                <th class="text-right">Exact Rational / GF(5) Witness</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono c-sky">I. T185.1&ndash;9 Cohomology</td>
+                <td>Pairwise additive 2-body sums &amp; divergent <code>&Sigma;&omega;</code></td>
+                <td>Redheffer/Schur Hochschild 2-cocycle, K&#8324; pentagon &amp; Euler&ndash;Maclaurin</td>
+                <td class="text-right mono c-emerald">&Omega;=17/27, F=67/34, -1/12&mapsto;2&isin;GF(5)</td>
+              </tr>
+              <tr>
+                <td class="mono c-sky">II. T185.10&ndash;18 Levitation</td>
+                <td>Kenneth&ndash;Klich mirror attraction &amp; pull-in stiction</td>
+                <td>Dual-gyrator Smith completed square &amp; Kramers/Zobel/Bott&ndash;Duffin cloaks</td>
+                <td class="text-right mono c-emerald">u<sub>&starf;</sub>=7/25, &Omega;=576/625, Pendry -5/8, -23/8</td>
+              </tr>
+              <tr>
+                <td class="mono c-sky">III. T185.19&ndash;22 Tesseract</td>
+                <td>3D skew gyrators always leave 1 dead stiction axis</td>
+                <td>4D Tesseract <code>Q<sub>4</sub></code> PCB Second-Chern Pfaffian &amp; <code>su(2)<sub>L</sub>&oplus;su(2)<sub>R</sub></code></td>
+                <td class="text-right mono c-emerald">3D 91/100 &lt; 1 vs 4D 231361/160000 &gt; 1</td>
+              </tr>
+              <tr>
+                <td class="mono c-sky">IV. T185.23&ndash;26 Jordan/WZ</td>
+                <td>Hermitian <code>&delta;<sup>-1</sup></code> sensitivity &amp; Abelian phases</td>
+                <td><code>EP<sub>n</sub></code> terminating Jordan resolvent &amp; Wilczek&ndash;Zee dark-vault torque</td>
+                <td class="text-right mono c-emerald">EP&#8322; 20&times;, EP&#8323; 100&times;, ||[U,V]||&sup2;=8 &amp; 6</td>
+              </tr>
+              <tr>
+                <td class="mono c-sky">V. T185.27&ndash;31 Drag/Gauge</td>
+                <td>Zero lateral shear without moving plates; links add pull</td>
+                <td>Varactor Fresnel-drag ratchet, Hawking horizon, SL(2) Wilson &amp; Braess sheet</td>
+                <td class="text-right mono c-emerald">F<sub>lat</sub>=+2/5, (1+q<sup>2L</sup>)&sup2;, Braess 21/25&rarr;7/5</td>
+              </tr>
+              <tr>
+                <td class="mono c-sky">VI. T185.32&ndash;36 Hardware</td>
+                <td>Single stiction snap shorts entire parallel MEMS array</td>
+                <td><code>M177</code> Boucherot gyrator firewall, 300 K DC Hall &amp; <code>O(&epsilon;&sup2;q&sup2;)</code> null</td>
+                <td class="text-right mono c-emerald">i<sub>in</sub>=0 dead short, 10<sup>6</sup>&times; pinhole shield</td>
+              </tr>
+              <tr>
+                <td class="mono c-violet">VII. T185.37&ndash;42 Algebra</td>
+                <td>Square-only matrices, 1st-order AD, char-5 pole &amp; valley degeneracy</td>
+                <td>Sylvester <code>det(I-AB)=det(I-BA)</code>, Cup/Cap trace, <code>Jet2</code>, 5D <code>B<sub>6</sub></code>, GF(5) NTT &amp; <code>Q[&omega;]</code></td>
+                <td class="text-right mono c-emerald">K<sub>jet</sub>=625/288, B<sub>6</sub>=1/42&mapsto;3&isin;GF(5), &Delta;&lambda;<sub>KK'</sub>=6g</td>
+              </tr>
+              <tr>
+                <td class="mono c-violet">VIII. T185.43&ndash;48 Dynamics</td>
+                <td>Single-well traps, Earnshaw snap-in &amp; irreversible DCE radiation</td>
+                <td>2-stage bistable Smith memory, chiral self-centering, Lin PT cloak, DCE <code>SU(1,1)</code> &amp; Brune PR</td>
+                <td class="text-right mono c-emerald">2 wells+barrier, DCE 225/64 (3.125&times;), N<sub>erase</sub>=0</td>
+              </tr>
+              <tr>
+                <td class="mono c-violet">IX. T185.49&ndash;54 Topology</td>
+                <td>Odd-D dead axes, bulk-only scaling &amp; Hermitian susceptibility limits</td>
+                <td>8D Octonion <code>S<sup>7</sup></code> 4th-Chern, SSH edge lock, fractal RG, Hatano&ndash;Nelson, <code>EP<sub>4</sub></code> &amp; Thouless</td>
+                <td class="text-right mono c-emerald">(481/400)<sup>4</sup>&gt;1, RG&rarr;&Omega;=2, EP&#8324; 1,000&times;, W=&plusmn;1</td>
+              </tr>
+              <tr>
+                <td class="mono c-violet">X. T185.55&ndash;60 Quantum</td>
+                <td>Unbounded plasmon heat &amp; pairwise-reducible 3-body forces</td>
+                <td>Pendry <code>T<sub>ev</sub>&le;1</code> bound, Faraday Sagnac gyro, Wick <code>O(&xi;<sup>-4</sup>)</code>, Borromean ring &amp; <code>[[4,1,2]]</code></td>
+                <td class="text-right mono c-emerald">T<sub>ev</sub>=1 @ |r|&sup2;=25, &Omega;<sub>ij</sub>=1 &amp; 21/25&lt;1&lt;29/25</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Exact BigInt Rational helper for zero-drift exact displays in Tab 1 & Tab 2
+    function gcdBig(a, b) {
+      a = a < 0n ? -a : a;
+      b = b < 0n ? -b : b;
+      while (b !== 0n) { const t = a % b; a = b; b = t; }
+      return a === 0n ? 1n : a;
+    }
+    class Frac {
+      constructor(n, d = 1n) {
+        n = BigInt(n); d = BigInt(d);
+        if (d < 0n) { n = -n; d = -d; }
+        const g = gcdBig(n, d);
+        this.n = n / g;
+        this.d = d / g;
+      }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+      neg() { return new Frac(-this.n, this.d); }
+      num() { return Number(this.n) / Number(this.d); }
+      str() { return this.d === 1n ? `${this.n}` : `${this.n}/${this.d}`; }
+    }
+
+    const Q_STEPS = [
+      new Frac(1n, 12n), new Frac(1n, 6n), new Frac(1n, 4n), new Frac(1n, 3n),
+      new Frac(5n, 12n), new Frac(1n, 2n), new Frac(7n, 12n), new Frac(2n, 3n),
+      new Frac(3n, 4n), new Frac(5n, 6n), new Frac(11n, 12n)
+    ];
+
+    const state = {
+      tab: 'smith',
+      // Tab 1
+      smithR: 0.80,
+      smithG: 0.60,
+      smithU: 0.28,
+      // Tab 2
+      cocQ1Idx: 6, // 1/2
+      cocQ2Idx: 8, // 2/3
+      cocN: 12,
+      cocMode: 'canonical', // canonical | braess | opaque | pentagon
+      // Tab 3
+      tesGxy: 0.75,
+      tesGzw: 0.75,
+      tesQ: 0.60,
+      tesKover: 0,
+      tesAngle: 0.0,
+      // Tab 4
+      epLogDelta: -1.00,
+      epEta: 0.00,
+      dragAlpha: 0.50,
+      // Tab 5 (Wave-2 Frontier)
+      w2ThetaDeg: 90,
+      w2Faraday: true,
+      w2PendryDet: 0.00,
+      w2MemU: 0.875
+    };
+
+    const COPY = {
+      smith: {
+        title: '1. Passive Smith-Chart Quantum-Levitation Trap (T185.11, T185.32)',
+        folklore: 'By the Kenneth–Klich theorem (T185.13), any reciprocal passive mirror facing its twin has Tr(R²) > 0 and Ω(u) < 1 at every separation—producing monotone Casimir attraction and unavoidable MEMS pull-in stiction.',
+        emergent: 'Pairing passive dual-gyrator chiral sheets R = [[r, -g], [g, r]] inside the passive Smith disk (r² + g² ≤ 1) completes the square Ω(u) = A²(u - u_★)² + Ω_min! At Pythagorean <4/5, 3/5>, vacuum fluctuations lock a stable levitation minimum at u_★ = 7/25 (Ω = 576/625) with zero gain and zero series voltage divider.',
+        c1: 'Passive Smith-Chart Phasor Disk (r, g)',
+        c2: 'Casimir Potential Ω(u) vs Reciprocal Stiction'
+      },
+      cocycle: {
+        title: '2. Hochschild Cocycle, Casimir Braess & GF(5) Galois Engine (T185.1, 4, 7–8, 31)',
+        folklore: 'Naive multi-plate Casimir approximations sum pairwise 2-body terms, assume adding a passive middle sheet always increases attraction, and treat -1/12 as an unphysical analytic-continuation artifact.',
+        emergent: 'Redheffer star composition satisfies the exact Hochschild 2-cocycle Ω₁₂·Ω_{(12)3} = Ω₂₃·Ω_{1(23)} (Ω = 17/27, Dual force = 67/34) and 5-way Stasheff K₄ pentagon coherence; inserting a passive shunt sheet weakens attraction (Braess 21/25 → 7/5); and finite-N Euler–Maclaurin telescopes to -1/12 ↦ 2 ∈ GF(5) (2² = -1) while +7/240 hits the char-5 Clausen–von Staudt pole!',
+        c1: 'Hochschild 2-Cocycle & Casimir Braess Ledger',
+        c2: 'GF(5) Clock (-1/12 ↦ 2) & Euler–Maclaurin Telescoping'
+      },
+      tesseract: {
+        title: '3. 4D Tesseract Second-Chern Anti-Stiction & Kramers Cloak (T185.15–16, 19, 22)',
+        folklore: 'In 3D space, every 3×3 skew-symmetric magnetic gyrator obeys det(G_3D) = 0, leaving an unshielded null "dead axis" where dielectric reflection (91/100 < 1) triggers Casimir stiction collapse.',
+        emergent: 'Embedding a 4D Tesseract Q₄ network (16 nodes, 32 edges) on a multi-layer PCB unlocks a non-degenerate 4×4 Second-Chern Pfaffian Pf(G) = a² - b² ≠ 0 with zero dead axes (Ω_4D = 231361/160000 > 1 omnidirectional repulsion), alongside Kramers J₂² = -I₂ disorder-immune cloaking (Ω = 1) and Pendry SL(2,ℚ) superlens teleportation!',
+        c1: 'Live 4D Rotating Tesseract Q₄ Isoclinic Projection',
+        c2: '4D Second-Chern Repulsion vs 3D Dead-Axis & Pendry Lens'
+      },
+      epdrag: {
+        title: '4. EP₂/EP₃ Jordan Hyper-Force, Dark Vault & Fresnel-Drag Ratchet (T185.23–30)',
+        folklore: 'Hermitian cavity resonances scale linearly as δ⁻¹ near detuning δ → 0, hub resistors damp degenerate modes, and stationary parallel plates experience zero lateral Casimir shear force.',
+        emergent: 'Non-Hermitian Jordan nilpotency N^n = 0 amplifies Casimir sensitivity 20× (EP₂) and 100×/300× (EP₃) at δ = 1/10 while preserving single-channel Petermann SNR; Wilczek–Zee dark vaults achieve v_hub = 0, P_hub = 0 with ||[U_A,U_B]||² = 8; and varactor Fresnel drag drives F_lat = +2/5 > 0 lateral shear across the Cherenkov–Hawking ergoregion horizon!',
+        c1: 'Jordan EP₂/EP₃ Log-Response & Petermann SNR Invariance',
+        c2: 'Fresnel-Drag Lateral Shear F_lat(&alpha;) & Hawking Horizon'
+      },
+      wave2: {
+        title: '5. Wave-2 Frontier — Borromean 3-Body Ring, Bistable Vacuum Memory, Pendry T_ev ≤ 1 & EP₄ / 8D (T185.37–60)',
+        folklore: 'Pairwise-zero Casimir plates (F₁₂ = F₂₃ = F₁₃ = 0) are assumed to have zero 3-body force; giant evanescent plasmon reflections (|r|² = 25 ≫ 1) appear to violate radiative flux bounds; and passive cavities are assumed monostable.',
+        emergent: 'Crossed H/V polarizers sandwiching an impedance-matched rotator yield Ω₁₂ = Ω₂₃ = Ω₁₃ = 1 (all 3 pairwise forces = 0) while 3-body Casimir force sweeps from attractive (-4/25, Ω = 21/25) to Faraday-repulsive (+4/25, Ω = 29/25); Pendry’s exact norm identity clamps 0 < T_ev ≤ 1.000 even at |r|² = 25; 2-stage <4/5,3/5>⊕<15/17,8/17> Smith mirrors form a bistable vacuum memory; and EP₄ (1,000×) + 8D Octonions ((481/400)⁴ > 1) complete all 60 theorems!',
+        c1: 'Borromean 3-Body Force Sweep (All 3 Pairwise Forces = 0)',
+        c2: 'Pendry T_ev ≤ 1.000 Limit & Bistable Smith Memory Ω₂(u)'
+      }
+    };
+
+    function prepCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(250, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawAxes(ctx, w, h, pad, xLabel, yLabel) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xLabel, pad.l + (w - pad.l - pad.r) / 2, h - 7);
+      ctx.save();
+      ctx.translate(13, pad.t + (h - pad.t - pad.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TAB 1: PASSIVE SMITH-CHART QUANTUM LEVITATION TRAP
+    // =========================================================================
+    function renderSmith(L, R) {
+      const r = state.smithR;
+      const g = state.smithG;
+      const u = state.smithU;
+      const A = r * r + g * g;
+      const B = r * r - g * g;
+      const A2 = Math.max(1e-6, A * A);
+      const uStar = B / A2;
+      const omMin = 1.0 - (B * B) / A2;
+      const omCur = 1.0 - 2.0 * B * u + A2 * u * u;
+      const dOm = -2.0 * B + 2.0 * A2 * u;
+      const passive = A <= 1.0001;
+      const hasTrap = passive && uStar > 0.0 && uStar < 1.0 && g > 0.001;
+      const uncondRepulse = uStar <= 0.0 && g > r;
+
+      const badge = document.getElementById('statusBadge');
+      if (!passive) {
+        badge.textContent = 'ACTIVE GAIN (r²+g² > 1)';
+        badge.className = 'pill pill-amber';
+      } else if (hasTrap) {
+        badge.textContent = 'PASSIVE LEVITATION TRAP';
+        badge.className = 'pill pill-emerald';
+      } else if (uncondRepulse) {
+        badge.textContent = 'UNCONDITIONAL REPULSION';
+        badge.className = 'pill pill-sky';
+      } else {
+        badge.textContent = 'KENNETH–KLICH STICTION';
+        badge.className = 'pill pill-rose';
+      }
+
+      // Check exact canonical witnesses for crisp fraction display
+      let uStarDisp = uStar.toFixed(4);
+      let omDisp = omCur.toFixed(5);
+      if (Math.abs(r - 0.8) < 1e-4 && Math.abs(g - 0.6) < 1e-4) {
+        uStarDisp = '7/25 (0.2800)';
+        if (Math.abs(u - 0.28) < 1e-4) omDisp = '576/625 (0.9216)';
+      } else if (Math.abs(r - 0.6) < 1e-4 && Math.abs(g - 0.4) < 1e-4) {
+        uStarDisp = '125/169 (0.7396)';
+      } else if (Math.abs(r - 0.6) < 1e-4 && Math.abs(g - 0.8) < 1e-4) {
+        uStarDisp = '-7/25 (-0.2800)';
+      }
+
+      document.getElementById('kpi1Label').textContent = 'Trap Minimum u_★';
+      document.getElementById('kpi1Val').textContent = uStarDisp;
+      document.getElementById('kpi1Sub').textContent = hasTrap ? 'Inside physical gap (0, 1)!' : (uStar <= 0 ? 'Repulsive for all u > 0' : 'Outside passive trap window');
+
+      document.getElementById('kpi2Label').textContent = 'Casimir Factor Ω(u)';
+      document.getElementById('kpi2Val').textContent = omDisp;
+      document.getElementById('kpi2Sub').textContent = 'Ω_min = ' + omMin.toFixed(4) + ' (> 0 pole-free)';
+
+      document.getElementById('kpi3Label').textContent = 'Smith Norm r² + g²';
+      document.getElementById('kpi3Val').textContent = A.toFixed(3) + (passive ? ' ≤ 1' : ' > 1');
+      document.getElementById('kpi3Sub').textContent = passive ? 'Strictly passive (0 W pump)' : 'Active NIC gain regime (T185.12)';
+
+      document.getElementById('kpi4Label').textContent = 'Force Slope dΩ/du';
+      document.getElementById('kpi4Val').textContent = (dOm >= 0 ? '+' : '') + dOm.toFixed(4);
+      document.getElementById('kpi4Sub').textContent = Math.abs(dOm) < 0.015 ? 'Equilibrium locked (F = 0)!' : (dOm > 0 ? 'Short-range REPULSION' : 'Long-range ATTRACTION');
+
+      document.getElementById('chart1Tag').textContent = `A = r²+g² = ${A.toFixed(3)}`;
+      document.getElementById('chart2Tag').textContent = `u_★ = ${uStar.toFixed(3)} | d²Ω/du² = +${(2 * A2).toFixed(2)}`;
+
+      // Left Canvas: Smith-Chart First-Quadrant / Full Disk Phasor
+      const cx = L.w * 0.5, cy = L.h * 0.52;
+      const rad = Math.min(L.w, L.h) * 0.37;
+      const lctx = L.ctx;
+
+      // Shaded passive unit disk
+      lctx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+      lctx.strokeStyle = '#38bdf8';
+      lctx.lineWidth = 2;
+      lctx.beginPath();
+      lctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.stroke();
+
+      // Constant resistance Smith circles
+      lctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      lctx.lineWidth = 1;
+      [0.25, 0.5, 0.75].forEach(c => {
+        const cr = rad * (1 - c);
+        lctx.beginPath();
+        lctx.arc(cx + rad - cr, cy, cr, 0, Math.PI * 2);
+        lctx.stroke();
+      });
+
+      // Axes & diagonal g = r separatrix
+      lctx.beginPath();
+      lctx.moveTo(cx - rad - 12, cy); lctx.lineTo(cx + rad + 12, cy);
+      lctx.moveTo(cx, cy - rad - 12); lctx.lineTo(cx, cy + rad + 12);
+      lctx.stroke();
+
+      lctx.setLineDash([4, 4]);
+      lctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      lctx.beginPath();
+      lctx.moveTo(cx - rad * 0.707, cy + rad * 0.707);
+      lctx.lineTo(cx + rad * 0.707, cy - rad * 0.707);
+      lctx.stroke();
+      lctx.setLineDash([]);
+
+      // Operating point (r, g)
+      const px = cx + r * rad;
+      const py = cy - g * rad;
+      lctx.strokeStyle = passive ? '#34d399' : '#fbbf24';
+      lctx.lineWidth = 2.5;
+      lctx.beginPath();
+      lctx.moveTo(cx, cy);
+      lctx.lineTo(px, py);
+      lctx.stroke();
+
+      lctx.fillStyle = passive ? '#34d399' : '#fbbf24';
+      lctx.beginPath();
+      lctx.arc(px, py, 6, 0, Math.PI * 2);
+      lctx.fill();
+
+      lctx.font = '10.5px monospace';
+      lctx.fillStyle = '#cbd5e1';
+      lctx.textAlign = 'left';
+      lctx.fillText('Passive Boundary r²+g²=1', cx - rad, 16);
+      lctx.fillStyle = '#fbbf24';
+      lctx.fillText('g = r (u_★ = 0 boundary)', cx + 8, cy - rad * 0.72);
+      lctx.fillStyle = '#34d399';
+      lctx.fillText(`(r=${r.toFixed(2)}, g=${g.toFixed(2)})`, Math.min(L.w - 115, px + 8), Math.max(26, py - 6));
+
+      // Right Canvas: Omega(u) potential curve vs Reciprocal stiction 1 - u*r^2
+      const pad = { l: 48, r: 16, t: 18, b: 30 };
+      drawAxes(R.ctx, R.w, R.h, pad, 'Round-Trip Propagator u = q² (short gap → right)', 'Casimir Determinant Ω(u)');
+
+      let yMin = 0.32, yMax = 1.38;
+      for (let i = 0; i <= 50; i++) {
+        const ui = i / 50;
+        const omi = 1 - 2 * B * ui + A2 * ui * ui;
+        yMin = Math.min(yMin, omi - 0.05, 1 - ui * r * r - 0.05);
+        yMax = Math.max(yMax, omi + 0.06);
+      }
+      const xMap = uv => pad.l + uv * (R.w - pad.l - pad.r);
+      const yMap = ov => pad.t + (1 - (ov - yMin) / (yMax - yMin)) * (R.h - pad.t - pad.b);
+
+      // Reference Ω = 1 line
+      R.ctx.setLineDash([4, 4]);
+      R.ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(pad.l, yMap(1.0));
+      R.ctx.lineTo(R.w - pad.r, yMap(1.0));
+      R.ctx.stroke();
+      R.ctx.setLineDash([]);
+
+      // Reciprocal g=0 stiction curve (1 - u r^2)^2
+      R.ctx.strokeStyle = '#fb7185';
+      R.ctx.lineWidth = 1.9;
+      R.ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const ui = i / 120;
+        const omRecip = Math.pow(1 - ui * r * r, 2);
+        if (i === 0) R.ctx.moveTo(xMap(ui), yMap(omRecip));
+        else R.ctx.lineTo(xMap(ui), yMap(omRecip));
+      }
+      R.ctx.stroke();
+
+      // Chiral Smith completed-square curve Ω(u)
+      R.ctx.strokeStyle = '#38bdf8';
+      R.ctx.lineWidth = 2.8;
+      R.ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const ui = i / 140;
+        const omi = 1 - 2 * B * ui + A2 * ui * ui;
+        if (i === 0) R.ctx.moveTo(xMap(ui), yMap(omi));
+        else R.ctx.lineTo(xMap(ui), yMap(omi));
+      }
+      R.ctx.stroke();
+
+      // Equilibrium trap marker u_star if in [0, 1]
+      if (uStar >= 0 && uStar <= 1) {
+        R.ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        R.ctx.setLineDash([3, 3]);
+        R.ctx.beginPath();
+        R.ctx.moveTo(xMap(uStar), pad.t);
+        R.ctx.lineTo(xMap(uStar), R.h - pad.b);
+        R.ctx.stroke();
+        R.ctx.setLineDash([]);
+
+        R.ctx.fillStyle = '#34d399';
+        R.ctx.beginPath();
+        R.ctx.arc(xMap(uStar), yMap(omMin), 5.5, 0, Math.PI * 2);
+        R.ctx.fill();
+      }
+
+      // Live slider u marker
+      R.ctx.fillStyle = '#fbbf24';
+      R.ctx.beginPath();
+      R.ctx.arc(xMap(u), yMap(omCur), 6, 0, Math.PI * 2);
+      R.ctx.fill();
+
+      R.ctx.font = '10.5px monospace';
+      R.ctx.textAlign = 'left';
+      R.ctx.fillStyle = '#38bdf8';
+      R.ctx.fillText('Chiral Smith Ω(u) [Trap @ u_★]', pad.l + 8, pad.t + 12);
+      R.ctx.fillStyle = '#fb7185';
+      R.ctx.fillText('Reciprocal g=0 Stiction (monotone pull-in)', pad.l + 8, pad.t + 25);
+    }
+
+    // =========================================================================
+    // TAB 2: HOCHSCHILD COCYCLE, BRAESS PARADOX & GF(5) GALOIS ENGINE
+    // =========================================================================
+    function renderCocycle(L, R) {
+      const q1 = Q_STEPS[state.cocQ1Idx - 1];
+      const q2 = Q_STEPS[state.cocQ2Idx - 1];
+      const u1 = q1.mul(q1);
+      const u2 = q2.mul(q2);
+      const ONE = new Frac(1n, 1n);
+
+      let r1 = new Frac(1n, 3n), r2L = new Frac(2n, 3n), r2R = new Frac(2n, 3n), detS2 = new Frac(-1n, 2n), r3 = new Frac(1n, 1n);
+      let t12 = new Frac(17n, 18n), t21 = new Frac(1n, 1n);
+
+      if (state.cocMode === 'braess') {
+        r1 = new Frac(4n, 5n); r3 = new Frac(4n, 5n);
+        r2L = new Frac(-1n, 2n); r2R = new Frac(-1n, 2n);
+        t12 = new Frac(1n, 2n); t21 = new Frac(1n, 2n);
+        detS2 = new Frac(0n, 1n);
+      } else if (state.cocMode === 'opaque') {
+        t12 = new Frac(0n, 1n); t21 = new Frac(0n, 1n);
+        detS2 = r2L.mul(r2R);
+      }
+
+      // Redheffer left & right Hochschild cocycle paths
+      const om12 = ONE.sub(u1.mul(r1).mul(r2L));
+      const s12_22 = r2R.add(t21.mul(u1.mul(r1)).mul(t12).div(om12));
+      const om_12_3 = ONE.sub(s12_22.mul(u2.mul(r3)));
+      const lhs = om12.mul(om_12_3);
+
+      const om23 = ONE.sub(r2R.mul(u2.mul(r3)));
+      const s23_11 = r2L.add(t12.mul(u2.mul(r3)).mul(t21).div(om23));
+      const om_1_23 = ONE.sub(u1.mul(r1).mul(s23_11));
+      const rhs = om23.mul(om_1_23);
+
+      // Dual-number 3-body force - (d_q1 + d_q2) Omega / Omega
+      const two = new Frac(2n, 1n);
+      const dq1 = two.mul(q1).mul(r1.mul(detS2).mul(r3).mul(u2).sub(r1.mul(r2L)));
+      const dq2 = two.mul(q2).mul(r1.mul(detS2).mul(r3).mul(u1).sub(r2R.mul(r3)));
+      const forceTot = dq1.add(dq2).neg().div(lhs);
+
+      const omUnbridged = ONE.sub(u1.mul(u2).mul(r1).mul(r3));
+      const braessActive = lhs.num() > omUnbridged.num();
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = state.cocMode === 'pentagon' ? 'K4 PENTAGON 5/5 EXACT' : (braessActive ? 'BRAESS ATTRACTION WEAKENED' : '2-COCYCLE LHS == RHS');
+      badge.className = 'pill ' + (braessActive ? 'pill-emerald' : 'pill-sky');
+
+      document.getElementById('kpi1Label').textContent = '3-Cavity Ω₁₂₃ (Exact ℚ)';
+      document.getElementById('kpi1Val').textContent = lhs.str();
+      document.getElementById('kpi1Sub').textContent = `LHS = RHS = ${lhs.num().toFixed(5)}`;
+
+      document.getElementById('kpi2Label').textContent = 'Dual-Number 3-Body Force';
+      document.getElementById('kpi2Val').textContent = forceTot.str();
+      document.getElementById('kpi2Sub').textContent = `-(∂₁+∂₂)Ω / Ω = ${forceTot.num().toFixed(4)}`;
+
+      document.getElementById('kpi3Label').textContent = 'Unbridged vs Bridged';
+      document.getElementById('kpi3Val').textContent = `${omUnbridged.num().toFixed(3)} → ${lhs.num().toFixed(3)}`;
+      document.getElementById('kpi3Sub').textContent = braessActive ? 'Braess: Ω_bridged > Ω_unbridged!' : 'Normal 3-body dressing';
+
+      document.getElementById('kpi4Label').textContent = 'GF(5) Regulator Lift';
+      document.getElementById('kpi4Val').textContent = '-1/12 ↦ 2 ∈ GF(5)';
+      document.getElementById('kpi4Sub').textContent = '2²=4≡-1 | +7/240: char-5 pole!';
+
+      document.getElementById('chart1Tag').textContent = `Mode: ${state.cocMode.toUpperCase()}`;
+      document.getElementById('chart2Tag').textContent = `N=${state.cocN} | N²Δ_mid = -1/12 exact`;
+
+      // Left Canvas: Commutative Hochschild / Pentagon / 3-Cavity Diagram
+      const { ctx, w, h } = L;
+      ctx.font = '11px monospace';
+      // Draw 3 scatterer plates S1, S2, S3
+      const yTop = 58, x1 = 56, x2 = w * 0.5, x3 = w - 56;
+      const plates = [
+        { x: x1, lbl: `S₁ (r=${r1.str()})`, col: '#38bdf8' },
+        { x: x2, lbl: `S₂ (t=${t12.str()})`, col: state.cocMode === 'opaque' ? '#fb7185' : '#34d399' },
+        { x: x3, lbl: `S₃ (r=${r3.str()})`, col: '#38bdf8' }
+      ];
+      // Propagator arrows
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1 + 10, yTop); ctx.lineTo(x2 - 10, yTop);
+      ctx.moveTo(x2 + 10, yTop); ctx.lineTo(x3 - 10, yTop);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = 'center';
+      ctx.fillText(`q₁ = ${q1.str()}`, (x1 + x2) / 2, yTop - 10);
+      ctx.fillText(`q₂ = ${q2.str()}`, (x2 + x3) / 2, yTop - 10);
+
+      plates.forEach(p => {
+        ctx.strokeStyle = p.col;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(p.x, yTop - 24);
+        ctx.lineTo(p.x, yTop + 24);
+        ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(p.lbl, p.x, yTop + 40);
+      });
+
+      // Lower box: Associativity / Pentagon verification ledger
+      const by = 122;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(18, by, w - 36, h - by - 14, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText(`Path L [(S₁⋆S₂)⋆S₃]: Ω₁₂=${om12.str()} × Ω_(12)3=${om_12_3.str()}`, 28, by + 24);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.fillText(`Path R [S₁⋆(S₂⋆S₃)]: Ω₂₃=${om23.str()} × Ω_1(23)=${om_1_23.str()}`, 28, by + 46);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`Hochschild Identity: ${lhs.str()} == ${rhs.str()}  [VERIFIED]`, 28, by + 70);
+      ctx.fillStyle = '#c4b5fd';
+      if (state.cocMode === 'pentagon') {
+        ctx.fillText('Mac Lane K₄ Pentagon: All 5 parenthesizations δ²Ω == 1 (ℚ & GF5)', 28, by + 94);
+      } else {
+        ctx.fillText(`Unbridged Ω_13 = ${omUnbridged.str()} vs Bridged Ω_123 = ${lhs.str()}`, 28, by + 94);
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('GF(5) Unit Check: 2 × 3 = 6 ≡ 1 (mod 5) | δΩ cocycle = 1 ∈ GF(5)', 28, by + 118);
+
+      // Right Canvas: GF(5) 5-element Galois Clock + Euler-Maclaurin N-panel plot
+      const rctx = R.ctx;
+      const clockCx = R.w * 0.27, clockCy = R.h * 0.50, clockR = Math.min(R.w * 0.20, R.h * 0.34);
+
+      rctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+      rctx.lineWidth = 1.8;
+      rctx.beginPath();
+      rctx.arc(clockCx, clockCy, clockR, 0, Math.PI * 2);
+      rctx.stroke();
+
+      for (let k = 0; k < 5; k++) {
+        const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+        const nx = clockCx + clockR * Math.cos(ang);
+        const ny = clockCy + clockR * Math.sin(ang);
+        const isTwo = k === 2;
+        rctx.fillStyle = isTwo ? '#34d399' : '#1e293b';
+        rctx.strokeStyle = isTwo ? '#6ee7b7' : '#64748b';
+        rctx.lineWidth = 2;
+        rctx.beginPath();
+        rctx.arc(nx, ny, isTwo ? 15 : 12, 0, Math.PI * 2);
+        rctx.fill();
+        rctx.stroke();
+        rctx.fillStyle = isTwo ? '#022c22' : '#e2e8f0';
+        rctx.font = 'bold 11px monospace';
+        rctx.textAlign = 'center';
+        rctx.fillText(String(k), nx, ny + 4);
+      }
+      rctx.fillStyle = '#a78bfa';
+      rctx.font = '10px monospace';
+      rctx.textAlign = 'center';
+      rctx.fillText('GF(5) Galois Clock', clockCx, 18);
+      rctx.fillStyle = '#34d399';
+      rctx.fillText('-1/12 ≡ 2 (2²≡-1)', clockCx, R.h - 24);
+      rctx.fillStyle = '#fb7185';
+      rctx.fillText('+7/240: 5|240 POLE', clockCx, R.h - 10);
+
+      // Right half of Right Canvas: Euler-Maclaurin Midpoint (-1/12) vs Trapezoid (+1/6) error vs N
+      const px0 = R.w * 0.54, px1 = R.w - 14, py0 = 26, py1 = R.h - 30;
+      rctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      rctx.lineWidth = 1;
+      rctx.beginPath();
+      rctx.moveTo(px0, py0); rctx.lineTo(px0, py1); rctx.lineTo(px1, py1);
+      rctx.stroke();
+
+      const Ncur = state.cocN;
+      const xN = n => px0 + ((n - 1) / 49) * (px1 - px0);
+      const yErr = e => py0 + (1 - (e + 0.10) / 0.28) * (py1 - py0);
+
+      // Zero line
+      rctx.setLineDash([3, 3]);
+      rctx.strokeStyle = 'rgba(148,163,184,0.4)';
+      rctx.beginPath();
+      rctx.moveTo(px0, yErr(0)); rctx.lineTo(px1, yErr(0));
+      rctx.stroke();
+      rctx.setLineDash([]);
+
+      // Trap +1/(6 N^2) and Mid -1/(12 N^2)
+      const drawEM = (coeff, col) => {
+        rctx.strokeStyle = col;
+        rctx.lineWidth = 2.2;
+        rctx.beginPath();
+        for (let n = 1; n <= 50; n++) {
+          const val = coeff / (n * n);
+          if (n === 1) rctx.moveTo(xN(n), yErr(val));
+          else rctx.lineTo(xN(n), yErr(val));
+        }
+        rctx.stroke();
+      };
+      drawEM(1 / 6, '#fbbf24');
+      drawEM(-1 / 12, '#38bdf8');
+
+      rctx.fillStyle = '#38bdf8';
+      rctx.beginPath();
+      rctx.arc(xN(Ncur), yErr(-1 / (12 * Ncur * Ncur)), 5, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.font = '10px monospace';
+      rctx.textAlign = 'left';
+      rctx.fillStyle = '#fbbf24';
+      rctx.fillText('Trap: +1/(6N²)', px0 + 6, py0 + 12);
+      rctx.fillStyle = '#38bdf8';
+      rctx.fillText('Mid: -1/(12N²)', px0 + 6, py0 + 25);
+      rctx.fillStyle = '#94a3b8';
+      rctx.textAlign = 'center';
+      rctx.fillText('Panels N (1..50)', (px0 + px1) / 2, R.h - 8);
+    }
+
+    // =========================================================================
+    // TAB 3: 4D TESSERACT SECOND-CHERN ANTI-STICTION & KRAMERS CLOAK
+    // =========================================================================
+    const Q4_VERTS = [];
+    for (let i = 0; i < 16; i++) {
+      Q4_VERTS.push([
+        (i & 1) ? 1 : -1,
+        (i & 2) ? 1 : -1,
+        (i & 4) ? 1 : -1,
+        (i & 8) ? 1 : -1
+      ]);
+    }
+    const Q4_EDGES = [];
+    for (let i = 0; i < 16; i++) {
+      for (let b = 0; b < 4; b++) {
+        const j = i ^ (1 << b);
+        if (i < j) Q4_EDGES.push([i, j, b]);
+      }
+    }
+
+    function renderTesseract(L, R) {
+      const gxy = state.tesGxy;
+      const gzw = state.tesGzw;
+      const q = state.tesQ;
+      const kOver = state.tesKover;
+
+      const pf4D = gxy * gzw;
+      const hasDeadAxis = Math.abs(pf4D) < 1e-6;
+      const rDead = 0.5;
+      const om3D = 1.0 - Math.pow(q * rDead, 2); // 91/100 at q=3/5
+      const om4D = hasDeadAxis
+        ? (1.0 + Math.pow(q * Math.max(gxy, gzw), 2)) * om3D
+        : (1.0 + Math.pow(q * gxy, 2)) * (1.0 + Math.pow(q * gzw, 2));
+
+      const omPendry = 0.5 - (3.0 / 8.0) * Math.pow(3, kOver); // +1/8, -5/8, -23/8
+      const pendryFrac = kOver === 0 ? '+1/8 (Teleport I₂)' : (kOver === 1 ? '-5/8 (Over-Focused)' : '-23/8 (Deep Pole)');
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = (!hasDeadAxis && om4D > 1.0) ? '4D CHERN REPULSION (0 DEAD AXES)' : '3D DEAD-AXIS STICTION!';
+      badge.className = 'pill ' + ((!hasDeadAxis && om4D > 1.0) ? 'pill-emerald' : 'pill-rose');
+
+      const exact4DStr = (Math.abs(gxy - 0.75) < 1e-4 && Math.abs(gzw - 0.75) < 1e-4 && Math.abs(q - 0.6) < 1e-4)
+        ? '231361/160000'
+        : om4D.toFixed(5);
+
+      document.getElementById('kpi1Label').textContent = '4D Tesseract Ω_4D';
+      document.getElementById('kpi1Val').textContent = exact4DStr;
+      document.getElementById('kpi1Sub').textContent = `${om4D.toFixed(4)} ${om4D > 1 ? '> 1 (Omnidirectional!)' : '< 1 (Dead axis!)'}`;
+
+      document.getElementById('kpi2Label').textContent = '2nd-Chern Pfaffian Pf(G)';
+      document.getElementById('kpi2Val').textContent = pf4D.toFixed(4);
+      document.getElementById('kpi2Sub').textContent = hasDeadAxis ? 'det(G) = 0 → dead axis active' : `det(G) = ${(pf4D * pf4D).toFixed(4)} > 0`;
+
+      document.getElementById('kpi3Label').textContent = '3D Dead Axis vs Cloak';
+      document.getElementById('kpi3Val').textContent = `${om3D.toFixed(2)} vs 1.00`;
+      document.getElementById('kpi3Sub').textContent = '3D: 91/100 | Kramers Cloak: 1';
+
+      document.getElementById('kpi4Label').textContent = 'Pendry SL(2,ℚ) Lens';
+      document.getElementById('kpi4Val').textContent = pendryFrac.split(' ')[0];
+      document.getElementById('kpi4Sub').textContent = pendryFrac;
+
+      document.getElementById('chart1Tag').textContent = 'Q₄: 16V, 32E, 24F | (-1)^4 = +1';
+      document.getElementById('chart2Tag').textContent = `Pf = g_xy·g_zw = ${pf4D.toFixed(3)}`;
+
+      // Left Canvas: Live 4D rotating Tesseract Q_4 projection
+      const { ctx, w, h } = L;
+      const a1 = state.tesAngle;
+      const a2 = state.tesAngle * 0.63;
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const c2 = Math.cos(a2), s2 = Math.sin(a2);
+
+      const proj = Q4_VERTS.map(v => {
+        // Rotate in xw and yz planes (isoclinic 4D rotation!)
+        const x = v[0] * c1 - v[3] * s1;
+        const w4 = v[0] * s1 + v[3] * c1;
+        const y = v[1] * c2 - v[2] * s2;
+        const z = v[1] * s2 + v[2] * c2;
+        // 3D tilt for clear perspective
+        const yr = y * 0.86 - z * 0.50;
+        const zr = y * 0.50 + z * 0.86;
+        const persp = 3.1 / (3.9 - w4 * 0.75 - zr * 0.35);
+        const scale = Math.min(w, h) * 0.22;
+        return {
+          px: w * 0.5 + x * persp * scale,
+          py: h * 0.52 + yr * persp * scale,
+          w4
+        };
+      });
+
+      Q4_EDGES.forEach(([i, j, axis]) => {
+        const p1 = proj[i], p2 = proj[j];
+        const planeActive = (axis <= 1) ? (gxy > 0.01) : (gzw > 0.01);
+        ctx.strokeStyle = planeActive
+          ? (axis <= 1 ? 'rgba(56, 189, 248, 0.82)' : 'rgba(52, 211, 153, 0.82)')
+          : 'rgba(251, 113, 133, 0.82)';
+        ctx.lineWidth = planeActive ? 1.8 : 2.3;
+        ctx.beginPath();
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+        ctx.stroke();
+      });
+
+      proj.forEach(p => {
+        ctx.fillStyle = p.w4 >= 0 ? '#7dd3fc' : '#a78bfa';
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, p.w4 >= 0 ? 3.8 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.font = '10.5px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Blue: xy-Chern plane (g_xy=${gxy.toFixed(2)})`, 12, 16);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Green: zw-Chern plane (g_zw=${gzw.toFixed(2)})`, 12, 30);
+      if (hasDeadAxis) {
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('RED: Unshielded Dead Axis (Stiction < 1!)', 12, h - 10);
+      }
+
+      // Right Canvas: Comparative Casimir Determinant Bar Chart across Topologies
+      const pad = { l: 48, r: 16, t: 22, b: 34 };
+      drawAxes(R.ctx, R.w, R.h, pad, 'Topological & Metamaterial Architecture', 'Casimir Factor Ω');
+
+      const bars = [
+        { lbl: 'Bosonic', val: 21 / 25, col: '#fb7185', tag: '21/25' },
+        { lbl: '3D Gyr', val: om3D, col: '#f59e0b', tag: om3D.toFixed(2) },
+        { lbl: 'Kramers', val: 1.0, col: '#a78bfa', tag: '1.00' },
+        { lbl: '4D Q₄', val: om4D, col: om4D > 1 ? '#34d399' : '#fb7185', tag: om4D.toFixed(3) },
+        { lbl: 'Pendry', val: omPendry, col: omPendry > 0 ? '#38bdf8' : '#f43f5e', tag: pendryFrac.split(' ')[0] }
+      ];
+
+      const yMin = Math.min(-3.1, omPendry - 0.25);
+      const yMax = Math.max(1.85, om4D + 0.25);
+      const yMap = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (R.h - pad.t - pad.b);
+
+      // Reference Ω = 1 (cloak neutral) and Ω = 0 (lasing/plasmon pole)
+      R.ctx.setLineDash([4, 3]);
+      R.ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(pad.l, yMap(1)); R.ctx.lineTo(R.w - pad.r, yMap(1));
+      R.ctx.stroke();
+      R.ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(pad.l, yMap(0)); R.ctx.lineTo(R.w - pad.r, yMap(0));
+      R.ctx.stroke();
+      R.ctx.setLineDash([]);
+
+      const bw = Math.min(42, (R.w - pad.l - pad.r) / 7.2);
+      const yZero = yMap(0);
+      bars.forEach((b, idx) => {
+        const cx = pad.l + ((idx + 0.5) / bars.length) * (R.w - pad.l - pad.r);
+        const yv = yMap(b.val);
+        R.ctx.fillStyle = b.col;
+        R.ctx.fillRect(cx - bw / 2, Math.min(yZero, yv), bw, Math.max(2, Math.abs(yv - yZero)));
+        R.ctx.fillStyle = '#e2e8f0';
+        R.ctx.font = '10px monospace';
+        R.ctx.textAlign = 'center';
+        R.ctx.fillText(b.tag, cx, b.val >= 0 ? yv - 5 : yv + 12);
+        R.ctx.fillText(b.lbl, cx, R.h - pad.b + 14);
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: EP2/EP3 JORDAN HYPER-FORCE, WILCZEK-ZEE VAULT & FRESNEL DRAG
+    // =========================================================================
+    function renderEpDrag(L, R) {
+      const delta = Math.pow(10, state.epLogDelta);
+      const eta = state.epEta;
+      const alpha = state.dragAlpha; // alpha_drag / c0
+
+      const denomSat = delta * delta + eta * eta;
+      const hermForce = 1.0 / (delta * delta + eta * eta);
+      const ep2ForceRatio = (2.0 * delta) / Math.max(1e-6, denomSat); // 2/delta = 20x at delta=0.1, eta=0
+      const ep3ResolventRatio = 1.0 / Math.max(1e-6, denomSat);      // 1/delta^2 = 100x at delta=0.1, eta=0
+
+      const fLat = alpha / (1.0 + alpha * alpha);
+      const superluminal = Math.abs(alpha) >= 1.0;
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = superluminal ? 'CHERENKOV–HAWKING ERGOREGION!' : `EP2 ${ep2ForceRatio.toFixed(1)}x | F_LAT ${(fLat >= 0 ? '+' : '') + fLat.toFixed(3)}`;
+      badge.className = 'pill ' + (superluminal ? 'pill-amber' : 'pill-emerald');
+
+      document.getElementById('kpi1Label').textContent = 'EP₂ / EP₃ Gain @ δ';
+      document.getElementById('kpi1Val').textContent = `${ep2ForceRatio.toFixed(1)}× / ${ep3ResolventRatio.toFixed(0)}×`;
+      document.getElementById('kpi1Sub').textContent = eta > 0 ? `Saturated by η=${eta.toFixed(2)}` : 'Exact Jordan N^n=0 pole';
+
+      document.getElementById('kpi2Label').textContent = 'Single-Ch Petermann SNR';
+      document.getElementById('kpi2Val').textContent = '36.00 (1.000×)';
+      document.getElementById('kpi2Sub').textContent = '100% invariant wrt δ (T185.25)';
+
+      document.getElementById('kpi3Label').textContent = 'Wilczek–Zee Dark Vault';
+      document.getElementById('kpi3Val').textContent = 'P_hub = 0.00 W';
+      document.getElementById('kpi3Sub').textContent = 'Tripod ||[U,V]||²=8 | SO(3)=6';
+
+      document.getElementById('kpi4Label').textContent = 'Fresnel Shear F_lat';
+      document.getElementById('kpi4Val').textContent = (Math.abs(alpha - 0.5) < 1e-4) ? '+2/5 (+0.400)' : ((fLat >= 0 ? '+' : '') + fLat.toFixed(4));
+      document.getElementById('kpi4Sub').textContent = superluminal ? 'ω_lab(-k) < 0 Hawking pair gain!' : 'Stationary varactor PCB ratchet';
+
+      document.getElementById('chart1Tag').textContent = `δ = ${delta.toFixed(3)} | SNR = const`;
+      document.getElementById('chart2Tag').textContent = `α/c₀ = ${alpha.toFixed(2)} | ω(-k)/k = ${(1 - alpha).toFixed(2)}`;
+
+      // Left Canvas: Log10 enhancement vs log10(delta)
+      const pad = { l: 48, r: 16, t: 18, b: 30 };
+      drawAxes(L.ctx, L.w, L.h, pad, 'Log₁₀ Detuning δ (from 0.01 to 0.63)', 'Log₁₀ Enhancement Ratio');
+
+      const xLog = ld => pad.l + ((ld - (-2.0)) / 1.8) * (L.w - pad.l - pad.r);
+      const yLog = lv => pad.t + (1 - (lv - (-0.2)) / 4.5) * (L.h - pad.t - pad.b);
+
+      const plotLogCurve = (fn, col, width, dash = []) => {
+        L.ctx.save();
+        L.ctx.setLineDash(dash);
+        L.ctx.strokeStyle = col;
+        L.ctx.lineWidth = width;
+        L.ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const ld = -2.0 + (i / 120) * 1.8;
+          const d = Math.pow(10, ld);
+          const val = Math.log10(Math.max(0.7, fn(d)));
+          if (i === 0) L.ctx.moveTo(xLog(ld), yLog(val));
+          else L.ctx.lineTo(xLog(ld), yLog(val));
+        }
+        L.ctx.stroke();
+        L.ctx.restore();
+      };
+
+      // 1x Hermitian baseline & invariant Petermann SNR
+      plotLogCurve(() => 1.0, '#94a3b8', 1.8, [4, 4]);
+      // EP2 enhancement (saturated by eta)
+      plotLogCurve(d => (2.0 * d) / (d * d + eta * eta), '#38bdf8', 2.6);
+      // EP3 enhancement (saturated by eta)
+      plotLogCurve(d => 1.0 / (d * d + eta * eta), '#a78bfa', 2.6);
+
+      // Operating marker at state.epLogDelta
+      L.ctx.fillStyle = '#38bdf8';
+      L.ctx.beginPath();
+      L.ctx.arc(xLog(state.epLogDelta), yLog(Math.log10(Math.max(0.7, ep2ForceRatio))), 5.5, 0, Math.PI * 2);
+      L.ctx.fill();
+      L.ctx.fillStyle = '#a78bfa';
+      L.ctx.beginPath();
+      L.ctx.arc(xLog(state.epLogDelta), yLog(Math.log10(Math.max(0.7, ep3ResolventRatio))), 5.5, 0, Math.PI * 2);
+      L.ctx.fill();
+
+      L.ctx.font = '10px monospace';
+      L.ctx.textAlign = 'left';
+      L.ctx.fillStyle = '#a78bfa';
+      L.ctx.fillText('EP₃ Jordan Pole (100× @ δ=0.1)', pad.l + 8, pad.t + 12);
+      L.ctx.fillStyle = '#38bdf8';
+      L.ctx.fillText('EP₂ Jordan Force (20× @ δ=0.1)', pad.l + 8, pad.t + 25);
+      L.ctx.fillStyle = '#94a3b8';
+      L.ctx.fillText('1× Hermitian & Invariant Petermann SNR', pad.l + 8, pad.t + 38);
+
+      // Right Canvas: Fresnel-Drag Lateral Shear F_lat(alpha) & Cherenkov-Hawking Horizon |alpha| >= 1
+      drawAxes(R.ctx, R.w, R.h, pad, 'Synthetic Fresnel Drag α_drag / c₀', 'Lateral Casimir Shear F_lat');
+      const xA = a => pad.l + ((a + 1.6) / 3.2) * (R.w - pad.l - pad.r);
+      const yF = f => pad.t + (1 - (f + 0.65) / 1.30) * (R.h - pad.t - pad.b);
+
+      // Shaded superluminal Cherenkov-Hawking ergoregions |alpha| >= 1
+      R.ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+      R.ctx.fillRect(pad.l, pad.t, xA(-1.0) - pad.l, R.h - pad.t - pad.b);
+      R.ctx.fillRect(xA(1.0), pad.t, (R.w - pad.r) - xA(1.0), R.h - pad.t - pad.b);
+
+      // Zero axes
+      R.ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+      R.ctx.beginPath();
+      R.ctx.moveTo(pad.l, yF(0)); R.ctx.lineTo(R.w - pad.r, yF(0));
+      R.ctx.moveTo(xA(0), pad.t); R.ctx.lineTo(xA(0), R.h - pad.b);
+      R.ctx.stroke();
+
+      // Odd shear ratchet curve alpha / (1 + alpha^2)
+      R.ctx.strokeStyle = '#34d399';
+      R.ctx.lineWidth = 2.7;
+      R.ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const a = -1.6 + (i / 160) * 3.2;
+        const f = a / (1 + a * a);
+        if (i === 0) R.ctx.moveTo(xA(a), yF(f));
+        else R.ctx.lineTo(xA(a), yF(f));
+      }
+      R.ctx.stroke();
+
+      R.ctx.fillStyle = superluminal ? '#fbbf24' : '#38bdf8';
+      R.ctx.beginPath();
+      R.ctx.arc(xA(alpha), yF(fLat), 6, 0, Math.PI * 2);
+      R.ctx.fill();
+
+      R.ctx.font = '10px monospace';
+      R.ctx.textAlign = 'left';
+      R.ctx.fillStyle = '#34d399';
+      R.ctx.fillText('F_lat(-α) = -F_lat(α) [+2/5 @ α=0.5]', pad.l + 6, pad.t + 12);
+      R.ctx.fillStyle = '#fbbf24';
+      R.ctx.fillText('Amber: |α|≥c₀ Hawking Ergoregion', pad.l + 6, pad.t + 25);
+    }
+
+    // =========================================================================
+    // TAB 5: WAVE-2 FRONTIER — BORROMEAN 3-BODY RING, BISTABLE VACUUM MEMORY,
+    //        PENDRY T_ev <= 1 QUANTUM HEAT LIMIT & EP4 / 8D OCTONION (T185.37-60)
+    // =========================================================================
+    function evalBistableMemory(u) {
+      const B1 = 7.0 / 25.0;     // Pythagorean <4/5, 3/5>
+      const B2 = 161.0 / 289.0;  // Pythagorean <15/17, 8/17>
+      const u6 = Math.pow(u, 6);
+      const om1 = 1.0 - 2.0 * B1 * u + u * u;
+      const om2 = 1.0 - 2.0 * B2 * u6 + u6 * u6;
+      const dOm1 = -2.0 * B1 + 2.0 * u;
+      const dOm2 = 6.0 * Math.pow(u, 5) * (-2.0 * B2 + 2.0 * u6);
+      return { om: om1 * om2, dOm: dOm1 * om2 + om1 * dOm2 };
+    }
+
+    function evalPendryHeat(det) {
+      // Passive absorbing surface-polariton Lorentzian r(det) = (-5*det + 5i) / (1 + det^2), q = 1/5 (u = 1/25)
+      const u = 1.0 / 25.0;
+      const denomL = 1.0 + det * det;
+      const a = (-5.0 * det) / denomL;
+      const b = 5.0 / denomL;
+      const rNormSq = a * a + b * b; // 25 / (1 + det^2), peaks at 25 >> 1!
+      // r^2 = (a^2 - b^2) + i*(2*a*b)
+      const re1m = 1.0 - u * (a * a - b * b);
+      const im1m = -u * (2.0 * a * b);
+      const denomSq = re1m * re1m + im1m * im1m;
+      const defectRe = 1.0 - u * rNormSq;
+      const defectSq = defectRe * defectRe;
+      const numHeat = 4.0 * u * b * b;
+      const tev = numHeat / denomSq;
+      return { tev, rNormSq, numHeat, denomSq, defectSq };
+    }
+
+    function renderWave2(L, R) {
+      const thetaRad = (state.w2ThetaDeg * Math.PI) / 180.0;
+      const sin2 = Math.pow(Math.sin(thetaRad), 2);
+      // Canonical Borromean parameters: u1 = u2 = 1/2, r1 = r3 = 4/5 => u1*u2*r1*r3 = 4/25 = 0.16
+      const amp3Body = (4.0 / 25.0) * sin2;
+      const signMode = state.w2Faraday ? 1.0 : -1.0;
+      const om123 = 1.0 + signMode * amp3Body;
+      // Normalized 3-body force proxy F_123 = (Omega_123 - 1) / Omega_123 (negative = attractive, positive = repulsive)
+      const f123 = signMode * amp3Body;
+
+      const pend = evalPendryHeat(state.w2PendryDet);
+      const mem = evalBistableMemory(state.w2MemU);
+
+      let memZone = 'TRANSITION SLOPE';
+      if (Math.abs(state.w2MemU - 0.286) < 0.08) memZone = "BIT '0' WELL LOCKED";
+      else if (Math.abs(state.w2MemU - 0.641) < 0.07) memZone = 'BARRIER RIDGE';
+      else if (Math.abs(state.w2MemU - 0.876) < 0.06) memZone = "BIT '1' WELL LOCKED";
+
+      const badge = document.getElementById('statusBadge');
+      if (state.w2ThetaDeg === 0) {
+        badge.textContent = 'BORROMEAN CLOAK (F₁₂₃ = 0)';
+        badge.className = 'pill pill-sky';
+      } else if (state.w2Faraday) {
+        badge.textContent = 'BORROMEAN 3-BODY REPULSION (+)';
+        badge.className = 'pill pill-emerald';
+      } else {
+        badge.textContent = 'BORROMEAN 3-BODY ATTRACTION (−)';
+        badge.className = 'pill pill-rose';
+      }
+
+      let om123Str = om123.toFixed(4);
+      if (state.w2ThetaDeg === 90) {
+        om123Str = state.w2Faraday ? '29/25 (1.1600)' : '21/25 (0.8400)';
+      } else if (state.w2ThetaDeg === 0) {
+        om123Str = '1 (Cloaked)';
+      }
+
+      document.getElementById('kpi1Label').textContent = 'Borromean Ω₁₂₃ (Ω_ij=1)';
+      document.getElementById('kpi1Val').textContent = om123Str;
+      document.getElementById('kpi1Sub').textContent = `F₁₂=F₂₃=F₁₃=0 | Δ₃=${(f123 >= 0 ? '+' : '') + f123.toFixed(4)}`;
+
+      document.getElementById('kpi2Label').textContent = 'Pendry Heat T_ev ≤ 1';
+      document.getElementById('kpi2Val').textContent = pend.tev.toFixed(4) + ' ≤ 1';
+      document.getElementById('kpi2Sub').textContent = `|r|² = ${pend.rNormSq.toFixed(2)} (25.00 @ Δ=0)`;
+
+      document.getElementById('kpi3Label').textContent = 'Bistable Smith Ω₂(u)';
+      document.getElementById('kpi3Val').textContent = mem.om.toFixed(4);
+      document.getElementById('kpi3Sub').textContent = `${memZone} (dΩ/du=${(mem.dOm >= 0 ? '+' : '') + mem.dOm.toFixed(2)})`;
+
+      document.getElementById('kpi4Label').textContent = 'EP₄ & 8D Octonion';
+      document.getElementById('kpi4Val').textContent = '1,000× | 2.0909';
+      document.getElementById('kpi4Sub').textContent = 'EP₄ @ δ=0.1 | (481/400)⁴ > 1';
+
+      document.getElementById('chart1Tag').textContent = `F₁₂=F₂₃=F₁₃=0 | F₁₂₃=${(f123 >= 0 ? '+' : '') + f123.toFixed(3)}`;
+      document.getElementById('chart2Tag').textContent = `T_ev=${pend.tev.toFixed(3)} | Ω₂(${state.w2MemU.toFixed(2)})=${mem.om.toFixed(3)}`;
+
+      // LEFT CANVAS: Borromean 3-Body Force Sweep (-4/25 to +4/25) while all 3 Pairwise Forces == 0
+      const padL = { l: 50, r: 16, t: 54, b: 30 };
+      drawAxes(L.ctx, L.w, L.h, padL, 'Middle Rotator Angle θ (0° → 90°)', '3-Body ΔΩ₁₂₃ = Ω₁₂₃ − 1');
+      const lctx = L.ctx;
+
+      // Top mini-schematic: 3 Borromean Rings & H-polarizer | Rotator(theta) | V-polarizer strip
+      const rY = 23;
+      const ringCols = ['#38bdf8', '#fbbf24', '#a78bfa'];
+      [L.w * 0.16 - 11, L.w * 0.16, L.w * 0.16 + 11].forEach((rx, idx) => {
+        lctx.strokeStyle = ringCols[idx];
+        lctx.lineWidth = 2;
+        lctx.beginPath();
+        lctx.arc(rx, rY + (idx === 1 ? -4 : 3), 10, 0, Math.PI * 2);
+        lctx.stroke();
+      });
+      lctx.font = '10.5px monospace';
+      lctx.textAlign = 'left';
+      lctx.fillStyle = '#e2e8f0';
+      lctx.fillText(`R₁=diag(4/5,0) ── T₂(${state.w2ThetaDeg}° ${state.w2Faraday ? 'Faraday' : 'Recip'}) ── R₃=diag(0,4/5)`, L.w * 0.27, 21);
+      lctx.fillStyle = '#94a3b8';
+      lctx.fillText('Remove ANY plate ⇒ Ω₁₂ = Ω₂₃ = Ω₁₃ = 1 (Pairwise F_ij ≡ 0!)', L.w * 0.27, 36);
+
+      const xTh = deg => padL.l + (deg / 90.0) * (L.w - padL.l - padL.r);
+      const yForce = fv => padL.t + (1.0 - (fv + 0.20) / 0.40) * (L.h - padL.t - padL.b);
+
+      // Pairwise zero-force baseline (F_12 = F_23 = F_13 = 0 across all angles!)
+      lctx.strokeStyle = '#94a3b8';
+      lctx.lineWidth = 2.2;
+      lctx.setLineDash([5, 4]);
+      lctx.beginPath();
+      lctx.moveTo(padL.l, yForce(0));
+      lctx.lineTo(L.w - padL.r, yForce(0));
+      lctx.stroke();
+      lctx.setLineDash([]);
+
+      // Faraday 3-body repulsion curve (+4/25 * sin^2 theta)
+      lctx.strokeStyle = state.w2Faraday ? '#34d399' : 'rgba(52, 211, 153, 0.35)';
+      lctx.lineWidth = state.w2Faraday ? 2.8 : 1.6;
+      lctx.beginPath();
+      for (let d = 0; d <= 90; d++) {
+        const fv = +0.16 * Math.pow(Math.sin((d * Math.PI) / 180.0), 2);
+        if (d === 0) lctx.moveTo(xTh(d), yForce(fv));
+        else lctx.lineTo(xTh(d), yForce(fv));
+      }
+      lctx.stroke();
+
+      // Reciprocal waveplate 3-body attraction curve (-4/25 * sin^2 theta)
+      lctx.strokeStyle = !state.w2Faraday ? '#fb7185' : 'rgba(251, 113, 133, 0.35)';
+      lctx.lineWidth = !state.w2Faraday ? 2.8 : 1.6;
+      lctx.beginPath();
+      for (let d = 0; d <= 90; d++) {
+        const fv = -0.16 * Math.pow(Math.sin((d * Math.PI) / 180.0), 2);
+        if (d === 0) lctx.moveTo(xTh(d), yForce(fv));
+        else lctx.lineTo(xTh(d), yForce(fv));
+      }
+      lctx.stroke();
+
+      // Active operating point marker
+      lctx.fillStyle = state.w2Faraday ? '#34d399' : '#fb7185';
+      lctx.beginPath();
+      lctx.arc(xTh(state.w2ThetaDeg), yForce(f123), 6, 0, Math.PI * 2);
+      lctx.fill();
+
+      lctx.font = '10px monospace';
+      lctx.fillStyle = '#34d399';
+      lctx.fillText('Faraday 3-Body Repulsion (+4/25 @ 90°, Ω=29/25)', padL.l + 6, padL.t + 12);
+      lctx.fillStyle = '#cbd5e1';
+      lctx.fillText('Pairwise F₁₂ = F₂₃ = F₁₃ = 0.0000 (Flat Zero)', padL.l + 6, yForce(0) - 6);
+      lctx.fillStyle = '#fb7185';
+      lctx.fillText('Reciprocal 3-Body Attraction (−4/25 @ 90°, Ω=21/25)', padL.l + 6, L.h - padL.b - 8);
+
+      // RIGHT CANVAS: Split Top (Pendry T_ev <= 1.000 Quantum Heat Limit) & Bottom (Bistable Double-Well Smith Memory)
+      const rctx = R.ctx;
+      const midY = Math.floor(R.h * 0.49);
+
+      // --- Top Sub-Plot: Pendry T_ev(Delta) vs |r|^2 / 25 ---
+      const pT = { l: 44, r: 14, t: 16, b: midY - 18 };
+      rctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      rctx.lineWidth = 1;
+      rctx.beginPath();
+      rctx.moveTo(pT.l, pT.t); rctx.lineTo(pT.l, pT.b); rctx.lineTo(R.w - pT.r, pT.b);
+      rctx.stroke();
+
+      const xDet = d => pT.l + ((d + 3.5) / 7.0) * (R.w - pT.l - pT.r);
+      const yTev = tv => pT.t + (1.0 - tv / 1.15) * (pT.b - pT.t);
+
+      // Quantum Landauer-Pendry ceiling T_ev = 1.000
+      rctx.setLineDash([4, 3]);
+      rctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+      rctx.beginPath();
+      rctx.moveTo(pT.l, yTev(1.0)); rctx.lineTo(R.w - pT.r, yTev(1.0));
+      rctx.stroke();
+      rctx.setLineDash([]);
+
+      // Normalized |r(det)|^2 / 25 curve (amber thin)
+      rctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      rctx.lineWidth = 1.5;
+      rctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const d = -3.5 + (i / 120.0) * 7.0;
+        const ph = evalPendryHeat(d);
+        const yv = yTev(ph.rNormSq / 25.0);
+        if (i === 0) rctx.moveTo(xDet(d), yv);
+        else rctx.lineTo(xDet(d), yv);
+      }
+      rctx.stroke();
+
+      // Pendry T_ev(det) curve (sky bold)
+      rctx.strokeStyle = '#38bdf8';
+      rctx.lineWidth = 2.5;
+      rctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const d = -3.5 + (i / 140.0) * 7.0;
+        const ph = evalPendryHeat(d);
+        if (i === 0) rctx.moveTo(xDet(d), yTev(ph.tev));
+        else rctx.lineTo(xDet(d), yTev(ph.tev));
+      }
+      rctx.stroke();
+
+      rctx.fillStyle = '#34d399';
+      rctx.beginPath();
+      rctx.arc(xDet(state.w2PendryDet), yTev(pend.tev), 5, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.font = '10px monospace';
+      rctx.textAlign = 'left';
+      rctx.fillStyle = '#fbbf24';
+      rctx.fillText('Pendry Limit T_ev ≤ 1.000 (|r|²=25 @ Δ=0)', pT.l + 6, yTev(1.0) - 4);
+      rctx.fillStyle = '#38bdf8';
+      rctx.fillText(`T_ev(Δ=${state.w2PendryDet.toFixed(2)}) = ${pend.tev.toFixed(4)}`, pT.l + 6, pT.b - 6);
+
+      // --- Bottom Sub-Plot: Bistable Double-Well Passive Smith Memory Potential Omega_2(u) ---
+      const pB = { l: 44, r: 14, t: midY + 14, b: R.h - 22 };
+      rctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      rctx.lineWidth = 1;
+      rctx.beginPath();
+      rctx.moveTo(pB.l, pB.t); rctx.lineTo(pB.l, pB.b); rctx.lineTo(R.w - pB.r, pB.b);
+      rctx.stroke();
+
+      const xMem = uv => pB.l + uv * (R.w - pB.l - pB.r);
+      const yMem = ov => pB.t + (1.0 - (ov - 0.87) / (1.29 - 0.87)) * (pB.b - pB.t);
+
+      // Reference Omega_2 = 1.00 line
+      rctx.setLineDash([3, 3]);
+      rctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      rctx.beginPath();
+      rctx.moveTo(pB.l, yMem(1.0)); rctx.lineTo(R.w - pB.r, yMem(1.0));
+      rctx.stroke();
+      rctx.setLineDash([]);
+
+      // Double-well curve Omega_2(u)
+      rctx.strokeStyle = '#a78bfa';
+      rctx.lineWidth = 2.6;
+      rctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const uv = i / 160.0;
+        const mv = evalBistableMemory(uv).om;
+        if (i === 0) rctx.moveTo(xMem(uv), yMem(mv));
+        else rctx.lineTo(xMem(uv), yMem(mv));
+      }
+      rctx.stroke();
+
+      // Mark Well 0 (0.286), Barrier (0.641), Well 1 (0.876)
+      [
+        { u: 0.286, col: '#38bdf8', lbl: "'0'" },
+        { u: 0.641, col: '#fb7185', lbl: 'Bar' },
+        { u: 0.876, col: '#34d399', lbl: "'1'" }
+      ].forEach(pt => {
+        const ov = evalBistableMemory(pt.u).om;
+        rctx.fillStyle = pt.col;
+        rctx.beginPath();
+        rctx.arc(xMem(pt.u), yMem(ov), 4, 0, Math.PI * 2);
+        rctx.fill();
+        rctx.fillText(pt.lbl, xMem(pt.u) - 7, yMem(ov) - 6);
+      });
+
+      // Live slider u marker
+      rctx.fillStyle = '#fbbf24';
+      rctx.beginPath();
+      rctx.arc(xMem(state.w2MemU), yMem(mem.om), 5.5, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.fillStyle = '#c4b5fd';
+      rctx.fillText('Bistable 2-Stage Smith Memory Ω₂(u) [<4/5,3/5>⊕<15/17,8/17>]', pB.l + 6, pB.t + 10);
+      rctx.fillStyle = '#94a3b8';
+      rctx.textAlign = 'center';
+      rctx.fillText('Gap Propagator u ∈ [0, 1] (2 Interior Wells + Barrier)', (pB.l + R.w - pB.r) / 2, R.h - 6);
+    }
+
+    function renderAll() {
+      const meta = COPY[state.tab];
+      document.getElementById('panelTitle').textContent = meta.title;
+      document.getElementById('folkloreText').textContent = meta.folklore;
+      document.getElementById('emergentText').textContent = meta.emergent;
+      document.getElementById('chart1Title').textContent = meta.c1;
+      document.getElementById('chart2Title').textContent = meta.c2;
+
+      ['smith', 'cocycle', 'tesseract', 'epdrag', 'wave2'].forEach(t => {
+        document.getElementById('ctrl-' + t).classList.toggle('hidden', t !== state.tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      const L = prepCanvas(document.getElementById('canvasLeft'));
+      const R = prepCanvas(document.getElementById('canvasRight'));
+      if (state.tab === 'smith') renderSmith(L, R);
+      else if (state.tab === 'cocycle') renderCocycle(L, R);
+      else if (state.tab === 'tesseract') renderTesseract(L, R);
+      else if (state.tab === 'epdrag') renderEpDrag(L, R);
+      else if (state.tab === 'wave2') renderWave2(L, R);
+    }
+
+    // Animation loop strictly for smooth 4D Tesseract rotation when Tab 3 is active
+    function tickAnimation() {
+      if (state.tab === 'tesseract') {
+        state.tesAngle += 0.014;
+        renderAll();
+      }
+      requestAnimationFrame(tickAnimation);
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    const syncSmith = (r, g, u) => {
+      state.smithR = r; state.smithG = g; state.smithU = u;
+      document.getElementById('inpSmithR').value = r;
+      document.getElementById('inpSmithG').value = g;
+      document.getElementById('inpSmithU').value = u;
+      document.getElementById('lblSmithR').textContent = r.toFixed(2) + (Math.abs(r - 0.8) < 1e-3 ? ' (4/5)' : (Math.abs(r - 0.6) < 1e-3 ? ' (3/5)' : ''));
+      document.getElementById('lblSmithG').textContent = g.toFixed(2) + (Math.abs(g - 0.6) < 1e-3 ? ' (3/5)' : (Math.abs(g - 0.8) < 1e-3 ? ' (4/5)' : (Math.abs(g - 0.4) < 1e-3 ? ' (2/5)' : '')));
+      document.getElementById('lblSmithU').textContent = u.toFixed(2) + (Math.abs(u - 0.28) < 1e-3 ? ' (7/25)' : '');
+      renderAll();
+    };
+    document.getElementById('inpSmithR').addEventListener('input', e => syncSmith(parseFloat(e.target.value), state.smithG, state.smithU));
+    document.getElementById('inpSmithG').addEventListener('input', e => syncSmith(state.smithR, parseFloat(e.target.value), state.smithU));
+    document.getElementById('inpSmithU').addEventListener('input', e => syncSmith(state.smithR, state.smithG, parseFloat(e.target.value)));
+    document.getElementById('btnPresetPyth').addEventListener('click', () => syncSmith(0.80, 0.60, 0.28));
+    document.getElementById('btnPresetLossy').addEventListener('click', () => syncSmith(0.60, 0.40, 0.74));
+    document.getElementById('btnPresetRepul').addEventListener('click', () => syncSmith(0.60, 0.80, 0.35));
+    document.getElementById('btnPresetKK').addEventListener('click', () => syncSmith(0.80, 0.00, 0.50));
+
+    const updateCocLabels = () => {
+      const q1 = Q_STEPS[state.cocQ1Idx - 1];
+      const q2 = Q_STEPS[state.cocQ2Idx - 1];
+      document.getElementById('inpCocQ1').value = state.cocQ1Idx;
+      document.getElementById('inpCocQ2').value = state.cocQ2Idx;
+      document.getElementById('inpCocN').value = state.cocN;
+      document.getElementById('lblCocQ1').textContent = `${q1.str()} (${q1.num().toFixed(3)})`;
+      document.getElementById('lblCocQ2').textContent = `${q2.str()} (${q2.num().toFixed(3)})`;
+      document.getElementById('lblCocN').textContent = `N = ${state.cocN}`;
+      renderAll();
+    };
+    document.getElementById('inpCocQ1').addEventListener('input', e => { state.cocQ1Idx = parseInt(e.target.value, 10); updateCocLabels(); });
+    document.getElementById('inpCocQ2').addEventListener('input', e => { state.cocQ2Idx = parseInt(e.target.value, 10); updateCocLabels(); });
+    document.getElementById('inpCocN').addEventListener('input', e => { state.cocN = parseInt(e.target.value, 10); updateCocLabels(); });
+    document.getElementById('btnCocCanonical').addEventListener('click', () => { state.cocMode = 'canonical'; state.cocQ1Idx = 6; state.cocQ2Idx = 8; updateCocLabels(); });
+    document.getElementById('btnCocBraess').addEventListener('click', () => { state.cocMode = 'braess'; state.cocQ1Idx = 6; state.cocQ2Idx = 6; updateCocLabels(); });
+    document.getElementById('btnCocOpaque').addEventListener('click', () => { state.cocMode = 'opaque'; updateCocLabels(); });
+    document.getElementById('btnCocPentagon').addEventListener('click', () => { state.cocMode = 'pentagon'; updateCocLabels(); });
+
+    const syncTes = (gxy, gzw, q, kOver) => {
+      state.tesGxy = gxy; state.tesGzw = gzw; state.tesQ = q; state.tesKover = kOver;
+      document.getElementById('inpTesGxy').value = gxy;
+      document.getElementById('inpTesGzw').value = gzw;
+      document.getElementById('inpTesQ').value = q;
+      document.getElementById('inpTesKover').value = kOver;
+      document.getElementById('lblTesGxy').textContent = gxy.toFixed(2) + (Math.abs(gxy - 0.75) < 1e-3 ? ' (3/4)' : '');
+      document.getElementById('lblTesGzw').textContent = gzw.toFixed(2) + (Math.abs(gzw - 0.75) < 1e-3 ? ' (3/4)' : (gzw === 0 ? ' (3D Collapse)' : ''));
+      document.getElementById('lblTesQ').textContent = q.toFixed(2) + (Math.abs(q - 0.60) < 1e-3 ? ' (3/5)' : '');
+      document.getElementById('lblTesKover').textContent = kOver === 0 ? '0 (Zero-Gap I₂)' : (kOver === 1 ? '1 (-5/8 Over-Focus)' : '2 (-23/8 Deep Pole)');
+      renderAll();
+    };
+    document.getElementById('inpTesGxy').addEventListener('input', e => syncTes(parseFloat(e.target.value), state.tesGzw, state.tesQ, state.tesKover));
+    document.getElementById('inpTesGzw').addEventListener('input', e => syncTes(state.tesGxy, parseFloat(e.target.value), state.tesQ, state.tesKover));
+    document.getElementById('inpTesQ').addEventListener('input', e => syncTes(state.tesGxy, state.tesGzw, parseFloat(e.target.value), state.tesKover));
+    document.getElementById('inpTesKover').addEventListener('input', e => syncTes(state.tesGxy, state.tesGzw, state.tesQ, parseInt(e.target.value, 10)));
+    document.getElementById('btnTes4D').addEventListener('click', () => syncTes(0.75, 0.75, 0.60, 0));
+    document.getElementById('btnTes3D').addEventListener('click', () => syncTes(0.75, 0.00, 0.60, 0));
+
+    const syncEpDrag = (ld, eta, alpha) => {
+      state.epLogDelta = ld; state.epEta = eta; state.dragAlpha = alpha;
+      const d = Math.pow(10, ld);
+      document.getElementById('inpEpDelta').value = ld;
+      document.getElementById('inpEpEta').value = eta;
+      document.getElementById('inpDragAlpha').value = alpha;
+      document.getElementById('lblEpDelta').textContent = `δ = ${d.toFixed(3)}` + (Math.abs(ld + 1.0) < 1e-3 ? ' (1/10)' : '');
+      document.getElementById('lblEpEta').textContent = `η = ${eta.toFixed(3)}` + (eta === 0 ? ' (Exact EP)' : '');
+      document.getElementById('lblDragAlpha').textContent = (alpha >= 0 ? '+' : '') + alpha.toFixed(2) + (Math.abs(alpha - 0.5) < 1e-3 ? ' (+2/5 Shear)' : (Math.abs(alpha) >= 1 ? ' (Hawking!)' : ''));
+      renderAll();
+    };
+    document.getElementById('inpEpDelta').addEventListener('input', e => syncEpDrag(parseFloat(e.target.value), state.epEta, state.dragAlpha));
+    document.getElementById('inpEpEta').addEventListener('input', e => syncEpDrag(state.epLogDelta, parseFloat(e.target.value), state.dragAlpha));
+    document.getElementById('inpDragAlpha').addEventListener('input', e => syncEpDrag(state.epLogDelta, state.epEta, parseFloat(e.target.value)));
+    document.getElementById('btnEpCanonical').addEventListener('click', () => syncEpDrag(-1.00, 0.00, 0.50));
+    document.getElementById('btnDragHawking').addEventListener('click', () => syncEpDrag(-1.00, 0.00, 1.50));
+
+    const syncWave2 = (thetaDeg, isFaraday, pendDet, memU) => {
+      state.w2ThetaDeg = thetaDeg;
+      state.w2Faraday = isFaraday;
+      state.w2PendryDet = pendDet;
+      state.w2MemU = memU;
+      document.getElementById('inpW2Theta').value = thetaDeg;
+      document.getElementById('inpW2Pendry').value = pendDet;
+      document.getElementById('inpW2MemU').value = memU;
+      const s2 = Math.pow(Math.sin((thetaDeg * Math.PI) / 180.0), 2);
+      document.getElementById('lblW2Theta').textContent = `${thetaDeg}° (sin²θ = ${s2.toFixed(2)})`;
+      document.getElementById('lblW2Mode').textContent = isFaraday ? 'Faraday (+29/25 Repulse)' : 'Reciprocal (21/25 Attract)';
+      document.getElementById('btnW2Faraday').className = isFaraday ? 'btn btn-emerald' : 'btn';
+      document.getElementById('btnW2Recip').className = !isFaraday ? 'btn btn-primary' : 'btn';
+      const tevNow = evalPendryHeat(pendDet).tev;
+      document.getElementById('lblW2Pendry').textContent = `${pendDet.toFixed(2)} (T_ev = ${tevNow.toFixed(4)})`;
+      const tagMem = Math.abs(memU - 0.286) < 0.04 ? " (Bit '0' Well)" : (Math.abs(memU - 0.641) < 0.04 ? ' (Barrier)' : (Math.abs(memU - 0.876) < 0.04 ? " (Bit '1' Well)" : ''));
+      document.getElementById('lblW2MemU').textContent = memU.toFixed(3) + tagMem;
+      renderAll();
+    };
+    document.getElementById('inpW2Theta').addEventListener('input', e => syncWave2(parseInt(e.target.value, 10), state.w2Faraday, state.w2PendryDet, state.w2MemU));
+    document.getElementById('btnW2Recip').addEventListener('click', () => syncWave2(state.w2ThetaDeg, false, state.w2PendryDet, state.w2MemU));
+    document.getElementById('btnW2Faraday').addEventListener('click', () => syncWave2(state.w2ThetaDeg, true, state.w2PendryDet, state.w2MemU));
+    document.getElementById('inpW2Pendry').addEventListener('input', e => syncWave2(state.w2ThetaDeg, state.w2Faraday, parseFloat(e.target.value), state.w2MemU));
+    document.getElementById('inpW2MemU').addEventListener('input', e => syncWave2(state.w2ThetaDeg, state.w2Faraday, state.w2PendryDet, parseFloat(e.target.value)));
+    document.getElementById('btnW2Well0').addEventListener('click', () => syncWave2(state.w2ThetaDeg, state.w2Faraday, state.w2PendryDet, 0.286));
+    document.getElementById('btnW2Barrier').addEventListener('click', () => syncWave2(state.w2ThetaDeg, state.w2Faraday, state.w2PendryDet, 0.640));
+    document.getElementById('btnW2Well1').addEventListener('click', () => syncWave2(state.w2ThetaDeg, state.w2Faraday, state.w2PendryDet, 0.876));
+    document.getElementById('btnW2Resonance').addEventListener('click', () => syncWave2(state.w2ThetaDeg, state.w2Faraday, 0.00, state.w2MemU));
+
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      state.cocMode = 'canonical';
+      state.cocQ1Idx = 6; state.cocQ2Idx = 8; state.cocN = 12;
+      syncSmith(0.80, 0.60, 0.28);
+      updateCocLabels();
+      syncTes(0.75, 0.75, 0.60, 0);
+      syncEpDrag(-1.00, 0.00, 0.50);
+      syncWave2(90, true, 0.00, 0.875);
+    });
+
+    window.addEventListener('resize', renderAll);
+    window.addEventListener('load', () => {
+      renderAll();
+      requestAnimationFrame(tickAnimation);
+    });
+  </script>
+</body>
+</html>

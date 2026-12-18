@@ -1,0 +1,371 @@
+* B185_01: 3-Cavity Hochschild Gluing 2-Cocycle, 50-Ohm Zobel Bulk Cloak & Cut-Vertex Firewall
+* FieldLean Module 185 Pack 78 (Theorems T185.1-T185.5) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-10 abstol=1e-16 vntol=1e-13
+
+* ==============================================================================
+* ARM A: 5-NODE, 3-CAVITY PASSIVE RLC LADDER HOCHSCHILD 2-COCYCLE PARITY (T185.1-T185.2)
+*   Full 5-node ladder nodes: (n1, b1, n2, b2, n3) across two gluing interfaces b1 (1|2) and b2 (2|3),
+*   evaluated with 50.0 Ohm Redheffer/Cayley scattering ports at w0 = 1.0e6 rad/s:
+*     - Cavity 1 (nodes n1, b1): shunt tank at n1 (L1=80uH Rd=0.08, C1=12nF Re=0.02, R1=120),
+*       coupling branch n1--b1 (Lc1=50uH Rd=0.05), interface shunt at b1 (Cb1=6nF Re=0.02, Rb1=200).
+*     - Cavity 2 (nodes b1, n2, b2): left coupling b1--n2 (Lc2a=60uH Rd=0.06), central tank at n2
+*       (L2=100uH Rd=0.10, C2=10nF Re=0.02, R2=150), right coupling n2--b2 (Lc2b=75uH Rd=0.08).
+*     - Cavity 3 (nodes b2, n3): interface shunt at b2 (Cb2=8nF Re=0.02, Rb2=180), coupling branch
+*       b2--n3 (Lc3=65uH Rd=0.06), shunt tank at n3 (L3=125uH Rd=0.12, C3=8nF Re=0.02, R3=140).
+*   Five distinct physical COTS sub-netlists measure Gamma_1, S^(2), Gamma_3, glued Gamma_12, and glued Gamma_23
+*   to test hardware associativity |Omega_12 * Omega_(12)3 - Omega_23 * Omega_1(23)| < 1e-12, plus the
+*   complete 5-node 3-cavity ladder (A123) for exact Python/SciPy complex MNA determinant cross-verification!
+* ==============================================================================
+
+* --- Sub-netlist A1: Isolated Cavity 1 driven from Interface b1 (50 Ohm reference port) ---
+Va1 nvs_a1 0 DC 0 AC 2.0 0
+Rsa1 nvs_a1 nb1_a1 50.0
+Cb1_a1 nb1_a1 ncb1_a1 6.0n
+Reb1_a1 ncb1_a1 0 0.02
+Rb1_a1 nb1_a1 0 200.0
+Lc1_a1 nb1_a1 nlc1_a1 50.0u
+Rdc1_a1 nlc1_a1 nn1_a1 0.05
+L1_a1 nn1_a1 nl1_a1 80.0u
+Rd1_a1 nl1_a1 0 0.08
+C1_a1 nn1_a1 nc1_a1 12.0n
+Re1_a1 nc1_a1 0 0.02
+R1_a1 nn1_a1 0 120.0
+
+* --- Sub-netlist A2_F: Isolated Cavity 2 forward S11, S21 (Port b1 driven, Port b2 terminated in 50 Ohm) ---
+Va2f nvs_a2f 0 DC 0 AC 2.0 0
+Rsa2f nvs_a2f nb1_a2f 50.0
+Lc2a_a2f nb1_a2f nlc2a_a2f 60.0u
+Rdc2a_a2f nlc2a_a2f nn2_a2f 0.06
+L2_a2f nn2_a2f nl2_a2f 100.0u
+Rd2_a2f nl2_a2f 0 0.10
+C2_a2f nn2_a2f nc2_a2f 10.0n
+Re2_a2f nc2_a2f 0 0.02
+R2_a2f nn2_a2f 0 150.0
+Lc2b_a2f nn2_a2f nlc2b_a2f 75.0u
+Rdc2b_a2f nlc2b_a2f nb2_a2f 0.08
+Rta2f nb2_a2f 0 50.0
+
+* --- Sub-netlist A2_R: Isolated Cavity 2 reverse S22, S12 (Port b2 driven, Port b1 terminated in 50 Ohm) ---
+Va2r nvs_a2r 0 DC 0 AC 2.0 0
+Rsa2r nvs_a2r nb2_a2r 50.0
+Rta2r nb1_a2r 0 50.0
+Lc2a_a2r nb1_a2r nlc2a_a2r 60.0u
+Rdc2a_a2r nlc2a_a2r nn2_a2r 0.06
+L2_a2r nn2_a2r nl2_a2r 100.0u
+Rd2_a2r nl2_a2r 0 0.10
+C2_a2r nn2_a2r nc2_a2r 10.0n
+Re2_a2r nc2_a2r 0 0.02
+R2_a2r nn2_a2r 0 150.0
+Lc2b_a2r nn2_a2r nlc2b_a2r 75.0u
+Rdc2b_a2r nlc2b_a2r nb2_a2r 0.08
+
+* --- Sub-netlist A3: Isolated Cavity 3 driven from Interface b2 (50 Ohm reference port) ---
+Va3 nvs_a3 0 DC 0 AC 2.0 0
+Rsa3 nvs_a3 nb2_a3 50.0
+Cb2_a3 nb2_a3 ncb2_a3 8.0n
+Reb2_a3 ncb2_a3 0 0.02
+Rb2_a3 nb2_a3 0 180.0
+Lc3_a3 nb2_a3 nlc3_a3 65.0u
+Rdc3_a3 nlc3_a3 nn3_a3 0.06
+L3_a3 nn3_a3 nl3_a3 125.0u
+Rd3_a3 nl3_a3 0 0.12
+C3_a3 nn3_a3 nc3_a3 8.0n
+Re3_a3 nc3_a3 0 0.02
+R3_a3 nn3_a3 0 140.0
+
+* --- Sub-netlist A12: Physically Glued Cavity (1 U 2) driven from Interface b2 (50 Ohm port) ---
+Va12 nvs_a12 0 DC 0 AC 2.0 0
+Rsa12 nvs_a12 nb2_a12 50.0
+L1_a12 nn1_a12 nl1_a12 80.0u
+Rd1_a12 nl1_a12 0 0.08
+C1_a12 nn1_a12 nc1_a12 12.0n
+Re1_a12 nc1_a12 0 0.02
+R1_a12 nn1_a12 0 120.0
+Lc1_a12 nb1_a12 nlc1_a12 50.0u
+Rdc1_a12 nlc1_a12 nn1_a12 0.05
+Cb1_a12 nb1_a12 ncb1_a12 6.0n
+Reb1_a12 ncb1_a12 0 0.02
+Rb1_a12 nb1_a12 0 200.0
+Lc2a_a12 nb1_a12 nlc2a_a12 60.0u
+Rdc2a_a12 nlc2a_a12 nn2_a12 0.06
+L2_a12 nn2_a12 nl2_a12 100.0u
+Rd2_a12 nl2_a12 0 0.10
+C2_a12 nn2_a12 nc2_a12 10.0n
+Re2_a12 nc2_a12 0 0.02
+R2_a12 nn2_a12 0 150.0
+Lc2b_a12 nn2_a12 nlc2b_a12 75.0u
+Rdc2b_a12 nlc2b_a12 nb2_a12 0.08
+
+* --- Sub-netlist A23: Physically Glued Cavity (2 U 3) driven from Interface b1 (50 Ohm port) ---
+Va23 nvs_a23 0 DC 0 AC 2.0 0
+Rsa23 nvs_a23 nb1_a23 50.0
+Lc2a_a23 nb1_a23 nlc2a_a23 60.0u
+Rdc2a_a23 nlc2a_a23 nn2_a23 0.06
+L2_a23 nn2_a23 nl2_a23 100.0u
+Rd2_a23 nl2_a23 0 0.10
+C2_a23 nn2_a23 nc2_a23 10.0n
+Re2_a23 nc2_a23 0 0.02
+R2_a23 nn2_a23 0 150.0
+Lc2b_a23 nn2_a23 nlc2b_a23 75.0u
+Rdc2b_a23 nlc2b_a23 nb2_a23 0.08
+Cb2_a23 nb2_a23 ncb2_a23 8.0n
+Reb2_a23 ncb2_a23 0 0.02
+Rb2_a23 nb2_a23 0 180.0
+Lc3_a23 nb2_a23 nlc3_a23 65.0u
+Rdc3_a23 nlc3_a23 nn3_a23 0.06
+L3_a23 nn3_a23 nl3_a23 125.0u
+Rd3_a23 nl3_a23 0 0.12
+C3_a23 nn3_a23 nc3_a23 8.0n
+Re3_a23 nc3_a23 0 0.02
+R3_a23 nn3_a23 0 140.0
+
+* --- Sub-netlist A123: Complete 5-Node (n1, b1, n2, b2, n3) 3-Cavity Glued Ladder driven at n2 ---
+Ia123 0 nn2_full DC 0 AC 1.0 0
+L1_f nn1_full nl1_f 80.0u
+Rd1_f nl1_f 0 0.08
+C1_f nn1_full nc1_f 12.0n
+Re1_f nc1_f 0 0.02
+R1_f nn1_full 0 120.0
+Lc1_f nb1_full nlc1_f 50.0u
+Rdc1_f nlc1_f nn1_full 0.05
+Cb1_f nb1_full ncb1_f 6.0n
+Reb1_f ncb1_f 0 0.02
+Rb1_f nb1_full 0 200.0
+Lc2a_f nb1_full nlc2a_f 60.0u
+Rdc2a_f nlc2a_f nn2_full 0.06
+L2_f nn2_full nl2_f 100.0u
+Rd2_f nl2_f 0 0.10
+C2_f nn2_full nc2_f 10.0n
+Re2_f nc2_f 0 0.02
+R2_f nn2_full 0 150.0
+Lc2b_f nn2_full nlc2b_f 75.0u
+Rdc2b_f nlc2b_f nb2_full 0.08
+Cb2_f nb2_full ncb2_f 8.0n
+Reb2_f ncb2_f 0 0.02
+Rb2_f nb2_full 0 180.0
+Lc3_f nb2_full nlc3_f 65.0u
+Rdc3_f nlc3_f nn3_full 0.06
+L3_f nn3_full nl3_f 125.0u
+Rd3_f nl3_f 0 0.12
+C3_f nn3_full nc3_f 8.0n
+Re3_f nc3_f 0 0.02
+R3_f nn3_full 0 140.0
+
+* ==============================================================================
+* ARM B: 50-OHM CONSTANT-RESISTANCE ZOBEL BULK DIPLEXER TREE VS BARE 50-OHM (T185.3)
+*   Primary Zobel bridge: L_z1 = 25.0 uH (Rdcr = 0.05 Ohm), C_z1 = 10.0 nF (Resr = 0.02 Ohm),
+*   sqrt(L_z1 / C_z1) = sqrt(25e-6 / 10e-9) = 50.0 Ohm = R0!
+*   Nested 2-level bulk tree replaces R_low with a second 50-Ohm Zobel sub-cavity (L_z2 = 50 uH, C_z2 = 20 nF),
+*   demonstrating < 0.2% reflection shift (|S11| < 0.002) across 1 kHz - 10 MHz (bulk Casimir invisibility!).
+* ==============================================================================
+
+Vz_tree nvs_zt 0 DC 0 AC 2.0 0
+Rsz_tree nvs_zt nzt_in 50.0
+
+* High-pass arm 1: C_z1 = 10 nF (Resr = 0.02 Ohm) + R_z1h = 50.0 Ohm
+Cz1 nzt_in ncz1 10.0n
+Rez1 ncz1 nrz1h 0.02
+Rz1h nrz1h 0 50.0
+
+* Low-pass arm 1: L_z1 = 25 uH (Rdcr = 0.05 Ohm) feeding Level-2 Zobel bulk sub-tree at nzt_mid
+Lz1 nzt_in nlz1 25.0u
+Rdz1 nlz1 nzt_mid 0.05
+
+Cz2 nzt_mid ncz2 20.0n
+Rez2 ncz2 nrz2h 0.02
+Rz2h nrz2h 0 50.0
+
+Lz2 nzt_mid nlz2 50.0u
+Rdz2 nlz2 nrz2l 0.05
+Rz2l nrz2l 0 50.0
+
+* Bare 50-Ohm reference termination control
+Vz_bare nvs_zb 0 DC 0 AC 2.0 0
+Rsz_bare nvs_zb nzb_in 50.0
+Rz_bare nzb_in 0 50.0
+
+* ==============================================================================
+* ARM C: CUT-VERTEX SINGLE-GROUND STAR ISOLATOR (Delta_beta1 = 0) VS 2-TERMINAL BRIDGED LOOP (T185.4-T185.5)
+*   - Lobe L: parallel (L_cL = 100 uH + Rd=0.10 || C_cL = 15 nF + Re=0.02 || R_cL = 80 Ohm)
+*   - Lobe R: parallel (L_cR = 120 uH + Rd=0.12 || C_cR = 6 nF  + Re=0.02 || R_cR = 90 Ohm)
+*   - Gap admittance y_gap: series C_gap = 5.0 nF + R_gap = 20.0 Ohm bridging terminal A and terminal B
+*   Verifies cut-vertex star cross-talk < -120 dB (Omega_cut = 1.000000) vs bridged 1-loop
+*   Omega_1loop = 1 + y_gap * (Z_L + Z_R) to < 1e-12!
+* ==============================================================================
+
+* --- Cut-Vertex Single-Ground Star (Delta_beta1 = 0): Lobe L driven, Lobe R shares ONLY ground node 0 ---
+Vcut_drv nvcut 0 DC 0 AC 2.0 0
+Rcut_src nvcut ncut_a 50.0
+LcL_cut ncut_a nlcL_cut 100.0u
+RdcL_cut nlcL_cut 0 0.10
+CcL_cut ncut_a nccL_cut 15.0n
+RecL_cut nccL_cut 0 0.02
+RcL_cut ncut_a 0 80.0
+
+LcR_cut ncut_b nlcR_cut 120.0u
+RdcR_cut nlcR_cut 0 0.12
+CcR_cut ncut_b nccR_cut 6.0n
+RecR_cut nccR_cut 0 0.02
+RcR_cut ncut_b 0 90.0
+
+* Isolated impedance probes for exact Z_L, Z_R, and y_gap measurement in SPICE
+Ipr_L 0 npr_L DC 0 AC 1.0 0
+LcL_p npr_L nlcL_p 100.0u
+RdcL_p nlcL_p 0 0.10
+CcL_p npr_L nccL_p 15.0n
+RecL_p nccL_p 0 0.02
+RcL_p npr_L 0 80.0
+
+Ipr_R 0 npr_R DC 0 AC 1.0 0
+LcR_p npr_R nlcR_p 120.0u
+RdcR_p nlcR_p 0 0.12
+CcR_p npr_R nccR_p 6.0n
+RecR_p nccR_p 0 0.02
+RcR_p npr_R 0 90.0
+
+Vpr_gap npr_gap 0 DC 0 AC 1.0 0
+Cgap_p npr_gap ncgap_p 5.0n
+Rgap_p ncgap_p 0 20.0
+
+* --- 2-Terminal Bridged Gap Loop (Delta_beta1 = 1): Port 1 & Port 2 Y-matrix extraction ---
+Vbr1 nbr_a1 0 DC 0 AC 1.0 0
+Vam_br12 nbr_b1 0 DC 0
+LcL_b1 nbr_a1 nlcL_b1 100.0u
+RdcL_b1 nlcL_b1 0 0.10
+CcL_b1 nbr_a1 nccL_b1 15.0n
+RecL_b1 nccL_b1 0 0.02
+RcL_b1 nbr_a1 0 80.0
+Cgap_b1 nbr_a1 ncgap_b1 5.0n
+Rgap_b1 ncgap_b1 nbr_b1 20.0
+LcR_b1 nbr_b1 nlcR_b1 120.0u
+RdcR_b1 nlcR_b1 0 0.12
+CcR_b1 nbr_b1 nccR_b1 6.0n
+RecR_b1 nccR_b1 0 0.02
+RcR_b1 nbr_b1 0 90.0
+
+Vam_br21 nbr_a2 0 DC 0
+Vbr2 nbr_b2 0 DC 0 AC 1.0 0
+LcL_b2 nbr_a2 nlcL_b2 100.0u
+RdcL_b2 nlcL_b2 0 0.10
+CcL_b2 nbr_a2 nccL_b2 15.0n
+RecL_b2 nccL_b2 0 0.02
+RcL_b2 nbr_a2 0 80.0
+Cgap_b2 nbr_a2 ncgap_b2 5.0n
+Rgap_b2 ncgap_b2 nbr_b2 20.0
+LcR_b2 nbr_b2 nlcR_b2 120.0u
+RdcR_b2 nlcR_b2 0 0.12
+CcR_b2 nbr_b2 nccR_b2 6.0n
+RecR_b2 nccR_b2 0 0.02
+RcR_b2 nbr_b2 0 90.0
+
+* Bridged cross-talk witness (50 Ohm drive on Lobe L, voltage measured on Lobe R)
+Vbr_drv nvbr_d 0 DC 0 AC 2.0 0
+Rbr_src nvbr_d nbr_da 50.0
+LcL_bd nbr_da nlcL_bd 100.0u
+RdcL_bd nlcL_bd 0 0.10
+CcL_bd nbr_da nccL_bd 15.0n
+RecL_bd nccL_bd 0 0.02
+RcL_bd nbr_da 0 80.0
+Cgap_bd nbr_da ncgap_bd 5.0n
+Rgap_bd ncgap_bd nbr_db 20.0
+LcR_bd nbr_db nlcR_bd 120.0u
+RdcR_bd nlcR_bd 0 0.12
+CcR_bd nbr_db nccR_bd 6.0n
+RecR_bd nccR_bd 0 0.02
+RcR_bd nbr_db 0 90.0
+
+.control
+* --- Spot evaluation at w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz) for Arm A & Arm C ---
+ac lin 1 159154.94309190 159154.94309190
+
+* Arm A: Scattering coefficients on 50 Ohm ports (Vs = 2.0 V => V_matched = 1.0 V, S_ii = V_port - 1.0, S_ji = V_other)
+let g1   = v(nb1_a1) - 1.0
+let s11  = v(nb1_a2f) - 1.0
+let s21  = v(nb2_a2f)
+let s22  = v(nb2_a2r) - 1.0
+let s12  = v(nb1_a2r)
+let g3   = v(nb2_a3) - 1.0
+let g12  = v(nb2_a12) - 1.0
+let g23  = v(nb1_a23) - 1.0
+
+let om_12    = 1.0 - g1 * s11
+let om_12_3  = 1.0 - g12 * g3
+let om_23    = 1.0 - s22 * g3
+let om_1_23  = 1.0 - g1 * g23
+
+let cocycle_lhs = om_12 * om_12_3
+let cocycle_rhs = om_23 * om_1_23
+let cocycle_diff = mag(cocycle_lhs - cocycle_rhs)
+let om123_re = real(cocycle_lhs)
+let om123_im = imag(cocycle_lhs)
+let om123_mag = mag(cocycle_lhs)
+let z22_full_re = real(v(nn2_full))
+let z22_full_im = imag(v(nn2_full))
+
+echo ""
+echo RESULT_B185_01_COCYCLE_LHS_RE = $&om123_re
+echo RESULT_B185_01_COCYCLE_LHS_IM = $&om123_im
+echo RESULT_B185_01_COCYCLE_MAG = $&om123_mag
+echo RESULT_B185_01_COCYCLE_PARITY_ERR = $&cocycle_diff
+echo RESULT_B185_01_FULL5NODE_Z22_RE_OHM = $&z22_full_re
+echo RESULT_B185_01_FULL5NODE_Z22_IM_OHM = $&z22_full_im
+
+* Arm C: Cut-Vertex Single-Ground Star vs 2-Terminal Bridged Loop
+let xtalk_cut_ratio = mag(v(ncut_b)) / mag(v(ncut_a))
+let xtalk_cut_db = 20.0 * log10(xtalk_cut_ratio + 1.0e-18)
+let xtalk_br_ratio = mag(v(nbr_db)) / mag(v(nbr_da))
+let xtalk_br_db = 20.0 * log10(xtalk_br_ratio)
+
+let zL = v(npr_L)
+let zR = v(npr_R)
+let yL = 1.0 / zL
+let yR = 1.0 / zR
+let ygap = -i(Vpr_gap)
+
+let zL_cut_meas = v(ncut_a) / (-i(Vcut_drv))
+let om_cut = mag(zL / zL_cut_meas)
+
+let y11_br = -i(Vbr1)
+let y21_br = i(Vam_br12)
+let y12_br = i(Vam_br21)
+let y22_br = -i(Vbr2)
+let det_y_br = y11_br * y22_br - y12_br * y21_br
+let om_1loop_meas = det_y_br / (yL * yR)
+let om_1loop_theo = 1.0 + ygap * (zL + zR)
+let om_1loop_err  = mag(om_1loop_meas - om_1loop_theo)
+let om_1loop_re   = real(om_1loop_meas)
+let om_1loop_im   = imag(om_1loop_meas)
+
+echo ""
+echo RESULT_B185_01_CUT_XTALK_DB = $&xtalk_cut_db
+echo RESULT_B185_01_BRIDGED_XTALK_DB = $&xtalk_br_db
+echo RESULT_B185_01_OMEGA_CUT = $&om_cut
+echo RESULT_B185_01_OMEGA_1LOOP_RE = $&om_1loop_re
+echo RESULT_B185_01_OMEGA_1LOOP_IM = $&om_1loop_im
+echo RESULT_B185_01_OMEGA_1LOOP_FORMULA_ERR = $&om_1loop_err
+
+* --- Broadband sweep 1 kHz .. 10 MHz for Arm B Zobel Constant-Resistance Bulk Cloak ---
+ac dec 500 1k 10Meg
+let z_tree = v(nzt_in) / (-i(Vz_tree))
+let z_bare = v(nzb_in) / (-i(Vz_bare))
+let s11_tree = mag((z_tree - 50.0) / (z_tree + 50.0))
+let s11_bare = mag((z_bare - 50.0) / (z_bare + 50.0))
+let s11_shift = abs(s11_tree - s11_bare)
+let ztree_mag = mag(z_tree)
+
+meas ac zobel_s11_max MAX s11_tree from=1k to=10Meg
+meas ac zobel_shift_max MAX s11_shift from=1k to=10Meg
+meas ac zobel_zin_min MIN ztree_mag from=1k to=10Meg
+meas ac zobel_zin_max MAX ztree_mag from=1k to=10Meg
+
+echo ""
+echo RESULT_B185_01_ZOBEL_S11_MAX = $&zobel_s11_max
+echo RESULT_B185_01_ZOBEL_REFL_SHIFT_MAX = $&zobel_shift_max
+echo RESULT_B185_01_ZOBEL_ZIN_MIN_OHM = $&zobel_zin_min
+echo RESULT_B185_01_ZOBEL_ZIN_MAX_OHM = $&zobel_zin_max
+quit
+.endc
+.end

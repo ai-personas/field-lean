@@ -1,0 +1,326 @@
+* B185_07: Borromean 3-Body Faraday Polarization Cavity & Weinstein-Aronszajn 1-to-2 Port Duality
+* FieldLean Module 185 Pack 78 Wave-2 (Theorems T185.37, T185.38, T185.58) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-10 abstol=1e-16 vntol=1e-13
+
+* ==============================================================================
+* ARM A: BORROMEAN 3-BODY CASIMIR CAVITY ON 2-CHANNEL (H, V) POLARIZATION BUS (T185.58)
+*   Reference waveguide impedance R0 = 50.0 Ohm on both H and V channels at w0 = 1.0e6 rad/s:
+*     - Body 1 (H-only reflector): R_H1 = 450.0 Ohm (r_1H = +0.8000), R_V1 = 50.0 Ohm (r_1V = 0.0000).
+*     - Body 3 (V-only reflector): R_H3 = 50.0 Ohm  (r_3H = 0.0000), R_V3 = 450.0 Ohm (r_3V = +0.8000).
+*     - Body 2 (4-port impedance-matched 90-deg chiral L-C-L / C-L-C T-gyrator polarization rotator):
+*         H_L <-> V_R via 50-Ohm 90-deg L-C-L T-inverter (L = 50.0 uH, Rd = 0.05; C = 20.0 nF, Re = 0.01 => S_VR,HL ~ -j)
+*         V_L <-> H_R via 50-Ohm 90-deg C-L-C T-inverter (C = 20.0 nF, Re = 0.01; L = 50.0 uH, Rd = 0.05 => S_HR,VL ~ +j)
+*       Self-reflection vanishes on BOTH sides when opposite side faces 50-Ohm vacuum (R_L2 ~ 0, R_R2 ~ 0)!
+*   Live hardware tests verify:
+*     1. Pair (1, 2) [Body 3 absent = 50 Ohm]: |Omega_12 - 1| < 0.005 (zero pairwise interaction!)
+*     2. Pair (2, 3) [Body 1 absent = 50 Ohm]: |Omega_23 - 1| < 0.005 (zero pairwise interaction!)
+*     3. Pair (1, 3) [Body 2 absent = direct]: |Omega_13 - 1| = 0.000000 < 0.005 (orthogonal polarizations!)
+*     4. Triple (1, 2_bridge, 3) [crossed reciprocal bridge H_L<->V_R, V_L<->H_R]:
+*        Omega_123_bridge ~ 0.3605 < 1.0 (|Omega_123 - 1| ~ 0.6395 > 0.20, attractive Borromean link!)
+*     5. Triple (1, 2_gyrator, 3) [90-deg chiral L-C-L T-gyrator polarization rotator]:
+*        Omega_123_gyr ~ 1.6384 > 1.0 (|Omega_123 - 1| ~ 0.6384 > 0.20, repulsive Borromean sign flip!)
+* ==============================================================================
+
+* --- Sub-netlist A_B1: Body 1 Reflection Matrix R_1 = diag(r_1H, r_1V) on 50-Ohm (H, V) ports ---
+Vb1_h nvs_b1h 0 DC 0 AC 2.0 0
+Rsb1_h nvs_b1h nb1_h 50.0
+Rload_b1h nb1_h 0 450.0
+
+Vb1_v nvs_b1v 0 DC 0 AC 2.0 0
+Rsb1_v nvs_b1v nb1_v 50.0
+Rload_b1v nb1_v 0 50.0
+
+* --- Sub-netlist A_B3: Body 3 Reflection Matrix R_3 = diag(r_3H, r_3V) on 50-Ohm (H, V) ports ---
+Vb3_h nvs_b3h 0 DC 0 AC 2.0 0
+Rsb3_h nvs_b3h nb3_h 50.0
+Rload_b3h nb3_h 0 50.0
+
+Vb3_v nvs_b3v 0 DC 0 AC 2.0 0
+Rsb3_v nvs_b3v nb3_v 50.0
+Rload_b3v nb3_v 0 450.0
+
+* --- Sub-netlist A_P12: Pair (1, 2) — Body 2 Left Reflection R_L2 when Right faces 50-Ohm vacuum (Body 3 absent) ---
+Vp12_h nvs_p12h 0 DC 0 AC 2.0 0
+Rsp12_h nvs_p12h np12_hl 50.0
+Lg1_p12 np12_hl nlg1_p12 50.0u
+Rdg1_p12 nlg1_p12 nmid1_p12 0.05
+Cg1_p12 nmid1_p12 ncg1_p12 20.0n
+Reg1_p12 ncg1_p12 0 0.01
+Lg2_p12 nmid1_p12 nlg2_p12 50.0u
+Rdg2_p12 nlg2_p12 np12_vr 0.05
+Rtp12_vr np12_vr 0 50.0
+
+Vp12_v nvs_p12v 0 DC 0 AC 2.0 0
+Rsp12_v nvs_p12v np12_vl 50.0
+Cg2a_p12 np12_vl ncg2a_p12 20.0n
+Reg2a_p12 ncg2a_p12 nmid2_p12 0.01
+Lg3_p12 nmid2_p12 nlg3_p12 50.0u
+Rdg3_p12 nlg3_p12 0 0.05
+Cg2b_p12 nmid2_p12 ncg2b_p12 20.0n
+Reg2b_p12 ncg2b_p12 np12_hr 0.01
+Rtp12_hr np12_hr 0 50.0
+
+* --- Sub-netlist A_P23: Pair (2, 3) — Body 2 Right Reflection R_R2 when Left faces 50-Ohm vacuum (Body 1 absent) ---
+Vp23_h nvs_p23h 0 DC 0 AC 2.0 0
+Rsp23_h nvs_p23h np23_hr 50.0
+Rtp23_vl np23_vl 0 50.0
+Cg2a_p23 np23_vl ncg2a_p23 20.0n
+Reg2a_p23 ncg2a_p23 nmid2_p23 0.01
+Lg3_p23 nmid2_p23 nlg3_p23 50.0u
+Rdg3_p23 nlg3_p23 0 0.05
+Cg2b_p23 nmid2_p23 ncg2b_p23 20.0n
+Reg2b_p23 ncg2b_p23 np23_hr 0.01
+
+Vp23_v nvs_p23v 0 DC 0 AC 2.0 0
+Rsp23_v nvs_p23v np23_vr 50.0
+Rtp23_hl np23_hl 0 50.0
+Lg1_p23 np23_hl nlg1_p23 50.0u
+Rdg1_p23 nlg1_p23 nmid1_p23 0.05
+Cg1_p23 nmid1_p23 ncg1_p23 20.0n
+Reg1_p23 ncg1_p23 0 0.01
+Lg2_p23 nmid1_p23 nlg2_p23 50.0u
+Rdg2_p23 nlg2_p23 np23_vr 0.05
+
+* --- Sub-netlist A_123_GYR: Glued (2_gyrator U 3) seen at Left (H_L, V_L) interface facing Body 1 ---
+* When Body 3 (R_H3 = 50 Ohm, R_V3 = 450 Ohm) terminates Right (H_R, V_R) of Body 2:
+Vgyr_hl nvs_ghl 0 DC 0 AC 2.0 0
+Rsgyr_hl nvs_ghl ngyr_hl 50.0
+Lg1_123 ngyr_hl nlg1_123 50.0u
+Rdg1_123 nlg1_123 nmid1_123 0.05
+Cg1_123 nmid1_123 ncg1_123 20.0n
+Reg1_123 ncg1_123 0 0.01
+Lg2_123 nmid1_123 nlg2_123 50.0u
+Rdg2_123 nlg2_123 ngyr_vr 0.05
+Rb3v_gyr ngyr_vr 0 450.0
+
+Vgyr_vl nvs_gvl 0 DC 0 AC 2.0 0
+Rsgyr_vl nvs_gvl ngyr_vl 50.0
+Cg2a_123 ngyr_vl ncg2a_123 20.0n
+Reg2a_123 ncg2a_123 nmid2_123 0.01
+Lg3_123 nmid2_123 nlg3_123 50.0u
+Rdg3_123 nlg3_123 0 0.05
+Cg2b_123 nmid2_123 ncg2b_123 20.0n
+Reg2b_123 ncg2b_123 ngyr_hr 0.01
+Rb3h_gyr ngyr_hr 0 50.0
+
+* --- Sub-netlist A_123_BRIDGE: Glued (2_crossed_bridge U 3) seen at Left (H_L, V_L) facing Body 1 ---
+* Crossed reciprocal PCB trace crossover (R_trace = 0.02 Ohm: H_L <-> V_R, V_L <-> H_R) terminated in Body 3!
+Vbrg_hl nvs_bhl 0 DC 0 AC 2.0 0
+Rsbrg_hl nvs_bhl nbrg_hl 50.0
+Rtr_hv nbrg_hl nbrg_vr 0.02
+Rb3v_brg nbrg_vr 0 450.0
+
+Vbrg_vl nvs_bvl 0 DC 0 AC 2.0 0
+Rsbrg_vl nvs_bvl nbrg_vl 50.0
+Rtr_vh nbrg_vl nbrg_hr 0.02
+Rb3h_brg nbrg_hr 0 50.0
+
+* ==============================================================================
+* ARM B: WEINSTEIN-ARONSZAJN ASYMMETRIC 1-TO-2 PORT DUALITY: 1 - u*v == det(I_2 - v*u) (T185.37, T185.38)
+*   Asymmetric 3-node passive RLC star cavity at w0 = 1.0e6 rad/s:
+*     - 1-Port Hub 0: shunt tank (L0 = 80 uH Rd=0.08, C0 = 12 nF Re=0.02, R0 = 110 Ohm)
+*     - Branch 0--1 (yc1): inductive coupling Lc1 = 55 uH, Rdc1 = 0.05 Ohm
+*     - Branch 0--2 (yc2): capacitive-resistive coupling Cc2 = 9.0 nF, Rec2 = 0.02 Ohm, Rc2 = 15.0 Ohm
+*     - Boundary Port 1: shunt tank (L1 = 100 uH Rd=0.10, C1 = 10 nF Re=0.02, R1 = 95 Ohm)
+*     - Boundary Port 2: shunt tank (L2 = 140 uH Rd=0.14, C2 = 7.0 nF Re=0.02, R2 = 130 Ohm)
+*   Directly extracts 1x2 transfer row u = [u1, u2], 2x1 transfer column v = [v1, v2]^T,
+*   1-port hub admittance ratio Omega_1port = Y_in0 / y_00, and 2-port boundary determinant ratio
+*   Omega_2port = det(Y_2port) / (Y_11 * Y_22), verifying |(1 - u*v) - det(I_2 - v*u)| < 1e-12!
+* ==============================================================================
+
+* --- Sub-netlist B_CLAMP0: Hub 0 driven with 1V AC (measures y_00 = -i(Vw_0c) AND transfer column v = [v(nw1_c0), v(nw2_c0)]^T!) ---
+Vw_0c nw0_c0 0 DC 0 AC 1.0 0
+L0_c0 nw0_c0 nl0_c0 80.0u
+Rd0_c0 nl0_c0 0 0.08
+C0_c0 nw0_c0 nc0_c0 12.0n
+Re0_c0 nc0_c0 0 0.02
+R0_c0 nw0_c0 0 110.0
+Lc1_c0 nw0_c0 nlc1_c0 55.0u
+Rdc1_c0 nlc1_c0 nw1_c0 0.05
+Cc2_c0 nw0_c0 ncc2_c0 9.0n
+Rec2_c0 ncc2_c0 nrc2_c0 0.02
+Rc2_c0 nrc2_c0 nw2_c0 15.0
+L1_c0 nw1_c0 nl1_c0 100.0u
+Rd1_c0 nl1_c0 0 0.10
+C1_c0 nw1_c0 nc1_c0 10.0n
+Re1_c0 nc1_c0 0 0.02
+R1_c0 nw1_c0 0 95.0
+L2_c0 nw2_c0 nl2_c0 140.0u
+Rd2_c0 nl2_c0 0 0.14
+C2_c0 nw2_c0 nc2_c0 7.0n
+Re2_c0 nc2_c0 0 0.02
+R2_c0 nw2_c0 0 130.0
+
+*Wait: above has Nodes 1 & 2 active so -i(Vw_0c) = Y_in0 (coupled 1-port admittance!) AND v = [v(nw1_c0), v(nw2_c0)]^T!
+* Now measure uncoupled y_00 (Nodes 1 & 2 grounded) and uncoupled Y_11, Y_22 (Hub 0 grounded):
+Vw_0g nw0_g 0 DC 0 AC 1.0 0
+L0_g nw0_g nl0_g 80.0u
+Rd0_g nl0_g 0 0.08
+C0_g nw0_g nc0_g 12.0n
+Re0_g nc0_g 0 0.02
+R0_g nw0_g 0 110.0
+Lc1_g nw0_g nlc1_g 55.0u
+Rdc1_g nlc1_g 0 0.05
+Cc2_g nw0_g ncc2_g 9.0n
+Rec2_g ncc2_g nrc2_g 0.02
+Rc2_g nrc2_g 0 15.0
+
+Vw_1g nw1_g 0 DC 0 AC 1.0 0
+Lc1_1g 0 nlc1_1g 55.0u
+Rdc1_1g nlc1_1g nw1_g 0.05
+L1_1g nw1_g nl1_1g 100.0u
+Rd1_1g nl1_1g 0 0.10
+C1_1g nw1_g nc1_1g 10.0n
+Re1_1g nc1_1g 0 0.02
+R1_1g nw1_g 0 95.0
+
+Vw_2g nw2_g 0 DC 0 AC 1.0 0
+Cc2_2g 0 ncc2_2g 9.0n
+Rec2_2g ncc2_2g nrc2_2g 0.02
+Rc2_2g nrc2_2g nw2_g 15.0
+L2_2g nw2_g nl2_2g 140.0u
+Rd2_2g nl2_2g 0 0.14
+C2_2g nw2_g nc2_2g 7.0n
+Re2_2g nc2_2g 0 0.02
+R2_2g nw2_g 0 130.0
+
+* --- 2-Port Boundary Y-matrix & 1x2 Transfer Row u = [u1, u2] (Hub 0 active/floating!) ---
+* Column 1: Port 1 = 1V AC, Port 2 = 0V (measures Y2p_11 = -i(Vw_p1), Y2p_21 = i(Vam_p21), and u1 = v(nw0_p1)!)
+Vw_p1 nw1_p1 0 DC 0 AC 1.0 0
+Vam_p21 nw2_p1 0 DC 0
+L0_p1 nw0_p1 nl0_p1 80.0u
+Rd0_p1 nl0_p1 0 0.08
+C0_p1 nw0_p1 nc0_p1 12.0n
+Re0_p1 nc0_p1 0 0.02
+R0_p1 nw0_p1 0 110.0
+Lc1_p1 nw0_p1 nlc1_p1 55.0u
+Rdc1_p1 nlc1_p1 nw1_p1 0.05
+Cc2_p1 nw0_p1 ncc2_p1 9.0n
+Rec2_p1 ncc2_p1 nrc2_p1 0.02
+Rc2_p1 nrc2_p1 nw2_p1 15.0
+L1_p1 nw1_p1 nl1_p1 100.0u
+Rd1_p1 nl1_p1 0 0.10
+C1_p1 nw1_p1 nc1_p1 10.0n
+Re1_p1 nc1_p1 0 0.02
+R1_p1 nw1_p1 0 95.0
+L2_p1 nw2_p1 nl2_p1 140.0u
+Rd2_p1 nl2_p1 0 0.14
+C2_p1 nw2_p1 nc2_p1 7.0n
+Re2_p1 nc2_p1 0 0.02
+R2_p1 nw2_p1 0 130.0
+
+* Column 2: Port 1 = 0V, Port 2 = 1V AC (measures Y2p_12 = i(Vam_p12), Y2p_22 = -i(Vw_p2), and u2 = v(nw0_p2)!)
+Vam_p12 nw1_p2 0 DC 0
+Vw_p2 nw2_p2 0 DC 0 AC 1.0 0
+L0_p2 nw0_p2 nl0_p2 80.0u
+Rd0_p2 nl0_p2 0 0.08
+C0_p2 nw0_p2 nc0_p2 12.0n
+Re0_p2 nc0_p2 0 0.02
+R0_p2 nw0_p2 0 110.0
+Lc1_p2 nw0_p2 nlc1_p2 55.0u
+Rdc1_p2 nlc1_p2 nw1_p2 0.05
+Cc2_p2 nw0_p2 ncc2_p2 9.0n
+Rec2_p2 ncc2_p2 nrc2_p2 0.02
+Rc2_p2 nrc2_p2 nw2_p2 15.0
+L1_p2 nw1_p2 nl1_p2 100.0u
+Rd1_p2 nl1_p2 0 0.10
+C1_p2 nw1_p2 nc1_p2 10.0n
+Re1_p2 nc1_p2 0 0.02
+R1_p2 nw1_p2 0 95.0
+L2_p2 nw2_p2 nl2_p2 140.0u
+Rd2_p2 nl2_p2 0 0.14
+C2_p2 nw2_p2 nc2_p2 7.0n
+Re2_p2 nc2_p2 0 0.02
+R2_p2 nw2_p2 0 130.0
+
+.control
+ac lin 1 159154.94309190 159154.94309190
+
+* --- Arm A: Borromean 3-Body Faraday Polarization Cavity ---
+let r1_h = v(nb1_h) - 1.0
+let r1_v = v(nb1_v) - 1.0
+let r3_h = v(nb3_h) - 1.0
+let r3_v = v(nb3_v) - 1.0
+
+* Body 2 isolated diagonal reflections (Left R_L2 when Right matched, Right R_R2 when Left matched; off-diag 0)
+let rl2_h = v(np12_hl) - 1.0
+let rl2_v = v(np12_vl) - 1.0
+let rr2_h = v(np23_hr) - 1.0
+let rr2_v = v(np23_vr) - 1.0
+
+* All three 2-body secular determinants: Omega_12, Omega_23, Omega_13
+let om_12 = (1.0 - r1_h * rl2_h) * (1.0 - r1_v * rl2_v)
+let om_23 = (1.0 - rr2_h * r3_h) * (1.0 - rr2_v * r3_v)
+let om_13 = (1.0 - r1_h * r3_h) * (1.0 - r1_v * r3_v)
+
+let dev_12 = mag(om_12 - 1.0)
+let dev_23 = mag(om_23 - 1.0)
+let dev_13 = mag(om_13 - 1.0)
+let max_pair_dev = max(max(dev_12, dev_23), dev_13)
+
+* Glued 3-body secular determinants: Omega_123 = Omega_23 * det(I_2 - R_1 * R_eff_23)
+let r23_gyr_h = v(ngyr_hl) - 1.0
+let r23_gyr_v = v(ngyr_vl) - 1.0
+let om_123_gyr_c = om_23 * (1.0 - r1_h * r23_gyr_h) * (1.0 - r1_v * r23_gyr_v)
+let om_123_gyr_re = real(om_123_gyr_c)
+let om_123_gyr_dev = mag(om_123_gyr_c - 1.0)
+
+let r23_brg_h = v(nbrg_hl) - 1.0
+let r23_brg_v = v(nbrg_vl) - 1.0
+let om_123_brg_c = (1.0 - r1_h * r23_brg_h) * (1.0 - r1_v * r23_brg_v)
+let om_123_brg_re = real(om_123_brg_c)
+let om_123_brg_dev = mag(om_123_brg_c - 1.0)
+
+echo ""
+echo RESULT_B185_07_PAIR12_DEV = $&dev_12
+echo RESULT_B185_07_PAIR23_DEV = $&dev_23
+echo RESULT_B185_07_PAIR13_DEV = $&dev_13
+echo RESULT_B185_07_MAX_PAIR_DEV = $&max_pair_dev
+echo RESULT_B185_07_OMEGA123_BRIDGE_RE = $&om_123_brg_re
+echo RESULT_B185_07_OMEGA123_BRIDGE_DEV = $&om_123_brg_dev
+echo RESULT_B185_07_OMEGA123_GYRATOR_RE = $&om_123_gyr_re
+echo RESULT_B185_07_OMEGA123_GYRATOR_DEV = $&om_123_gyr_dev
+
+* --- Arm B: Weinstein-Aronszajn 1-to-2 Port Duality (1 - u*v == det(I_2 - v*u)) ---
+let u1 = v(nw0_p1)
+let u2 = v(nw0_p2)
+let v1 = v(nw1_c0)
+let v2 = v(nw2_c0)
+
+* Scalar 1x1 form: 1 - u*v
+let wa_scalar = 1.0 - (u1 * v1 + u2 * v2)
+
+* Matrix 2x2 form: det(I_2 - v*u) = (1 - v1*u1)*(1 - v2*u2) - (-v1*u2)*(-v2*u1)
+let wa_det2x2 = (1.0 - v1 * u1) * (1.0 - v2 * u2) - (v1 * u2) * (v2 * u1)
+
+* Direct physical admittance ratios from 1-port Hub 0 and 2-port Boundary (1, 2)
+let yin_0 = -i(Vw_0c)
+let y00_g = -i(Vw_0g)
+let om_1port = yin_0 / y00_g
+
+let y11_g = -i(Vw_1g)
+let y22_g = -i(Vw_2g)
+let y2p_11 = -i(Vw_p1)
+let y2p_21 = i(Vam_p21)
+let y2p_12 = i(Vam_p12)
+let y2p_22 = -i(Vw_p2)
+let om_2port = (y2p_11 * y2p_22 - y2p_12 * y2p_21) / (y11_g * y22_g)
+
+let wa_uv_vs_det_err = mag(wa_scalar - wa_det2x2)
+let wa_1p_vs_2p_err  = mag(om_1port - om_2port)
+let wa_1p_vs_uv_err  = mag(om_1port - wa_scalar)
+let wa_re = real(om_1port)
+let wa_im = imag(om_1port)
+
+echo ""
+echo RESULT_B185_07_WA_OMEGA_RE = $&wa_re
+echo RESULT_B185_07_WA_OMEGA_IM = $&wa_im
+echo RESULT_B185_07_WA_UV_VS_DET2_ERR = $&wa_uv_vs_det_err
+echo RESULT_B185_07_WA_1PORT_VS_2PORT_ERR = $&wa_1p_vs_2p_err
+echo RESULT_B185_07_WA_1PORT_VS_UV_ERR = $&wa_1p_vs_uv_err
+quit
+.endc
+.end

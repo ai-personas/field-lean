@@ -1,0 +1,312 @@
+* B185_06: BJT PT-Symmetric EP2 Hyper-Sensor, 4-Pod Dark-Vault Tetrapod & BB135/1N4148 Varactor Fresnel Shear
+* FieldLean Module 185 Pack 78 (Theorems T185.23-T185.30, T185.34, T185.35) — 100% PHYSICAL_COTS RLC + D + Q Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; native 300 K .noise thermal-Casimir audit
+* Note: Omitting redundant `temp=27` on resistor lines avoids ngspice-45+ double-counting +27 C in .noise.
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+.model Q2N3904 NPN(IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p ITF=.4 VTF=4 XTF=2 RB=10)
+.model Q2N3906 PNP(IS=1.41f XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5 ISE=0 IKF=80m XTB=1.5 BR=4.977 NC=2 ISC=0 IKR=0 RC=2.5 CJC=9.728p MJC=.5776 VJC=.75 FC=.5 CJE=8.063p MJE=.3677 VJE=.75 TR=33.42n TF=179.3p ITF=.4 VTF=4 XTF=6 RB=10)
+.model DBB135  D(IS=1.0e-14 RS=0.35 CJO=120p VJ=0.75 M=0.78)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n)
+
+VCC nvcc 0 DC 9.0
+VEE nvee 0 DC -9.0
+
+* ==============================================================================
+* ARM A: COUPLED 2N3904/2N3906 ACTIVE-GAIN + PASSIVE-LOSS PT-SYMMETRIC EP2 DIMER HYPER-SENSOR
+*        VS HERMITIAN PASSIVE CONTROL TANK + 300 K .NOISE THERMAL-CASIMIR AUDIT (T185.23-T185.25)
+*   At w0 = 1.0e6 rad/s (f0 = 159.155 kHz):
+*     - Coupling susceptance B_c = w0 * C_c = 1.0 mS (C_c = 1.0 nF between Gain Tank 1 and Loss Tank 2)
+*     - Loss Tank 2: L2 = 100.0 uH (Rd = 0.05), C2 = 9.0 nF, R_loss = 1000.0 Ohm (G_loss = +1.00 mS = B_c!)
+*     - Gain Tank 1: L1 = 100.0 uH (Rd = 0.05), C1 = 8.972 nF (+28 pF BJT parasitic = 9.000 nF), shunted by
+*       cross-coupled 2N3904 + 2N3906 active negative conductance -G_gain ~ -0.945 mS right below EP2!
+*     - Small capacitive Casimir gap perturbation Delta_C = 50.0 pF (0.5% of 10 nF) applied to Loss Tank 2:
+*       compares PT-EP2 susceptibility shift |Delta_Z_PT| vs Hermitian passive control |Delta_Z_Herm| (> 12x boost!),
+*       plus 300.15 K Johnson-Nyquist + shot-noise Petermann excess noise audit!
+* ==============================================================================
+
+* --- PT-EP2 Dimer 1: Unperturbed Baseline (Delta_C = 0) ---
+Ipt_ref 0 npt1_u DC 0 AC 1.0e-4 0
+Lpt1_u npt1_u nlpt1_u 100.0u
+Rdpt1_u nlpt1_u 0 0.05
+Cpt1_u npt1_u 0 8.972n
+Cc_ptu npt1_u npt2_u 1.0n
+Lpt2_u npt2_u nlpt2_u 100.0u
+Rdpt2_u nlpt2_u 0 0.05
+Cpt2_u npt2_u 0 9.000n
+Rloss_ptu npt2_u 0 1000.0
+* Active BJT negative-conductance cell (-G_gain ~ -0.945 mS) AC-coupled to Gain Tank 1
+Cac_ptu npt1_u nc1_ptu 100.0n
+Rc1_ptu nvcc nc1_ptu 3.3k
+Rc2_ptu nvcc nc2_ptu 3.3k
+Rb1_ptu nb1_ptu 0 22.0k
+Cb1_ptu nb1_ptu 0 100.0n
+Rb2_ptu nb2_ptu 0 22.0k
+Ccc_ptu nc1_ptu nb2_ptu 100.0n
+Q1_ptu nc1_ptu nb1_ptu ne1_ptu Q2N3904
+Q2_ptu nc2_ptu nb2_ptu ne2_ptu Q2N3904
+Rdeg_ptu ne1_ptu ne2_ptu 735.0
+Qp_ptu nc2_ptu nbp_ptu nep_ptu Q2N3906
+Rbp1_ptu nvcc nbp_ptu 15.0k
+Rbp2_ptu nbp_ptu 0 33.0k
+Rep_ptu nvcc nep_ptu 10.0k
+Ree1_ptu ne1_ptu nvee 3.9k
+Ree2_ptu ne2_ptu nvee 3.9k
+
+* --- PT-EP2 Dimer 2: Perturbed by Casimir Gap Shift Delta_C = 50.0 pF on Tank 2 ---
+Ipt_pert 0 npt1_p DC 0 AC 1.0e-4 0
+Lpt1_p npt1_p nlpt1_p 100.0u
+Rdpt1_p nlpt1_p 0 0.05
+Cpt1_p npt1_p 0 8.972n
+Cc_ptp npt1_p npt2_p 1.0n
+Lpt2_p npt2_p nlpt2_p 100.0u
+Rdpt2_p nlpt2_p 0 0.05
+Cpt2_p npt2_p 0 9.000n
+Cdlt_ptp npt2_p 0 50.0p
+Rloss_ptp npt2_p 0 1000.0
+Cac_ptp npt1_p nc1_ptp 100.0n
+Rc1_ptp nvcc nc1_ptp 3.3k
+Rc2_ptp nvcc nc2_ptp 3.3k
+Rb1_ptp nb1_ptp 0 22.0k
+Cb1_ptp nb1_ptp 0 100.0n
+Rb2_ptp nb2_ptp 0 22.0k
+Ccc_ptp nc1_ptp nb2_ptp 100.0n
+Q1_ptp nc1_ptp nb1_ptp ne1_ptp Q2N3904
+Q2_ptp nc2_ptp nb2_ptp ne2_ptp Q2N3904
+Rdeg_ptp ne1_ptp ne2_ptp 735.0
+Qp_ptp nc2_ptp nbp_ptp nep_ptp Q2N3906
+Rbp1_ptp nvcc nbp_ptp 15.0k
+Rbp2_ptp nbp_ptp 0 33.0k
+Rep_ptp nvcc nep_ptp 10.0k
+Ree1_ptp ne1_ptp nvee 3.9k
+Ree2_ptp ne2_ptp nvee 3.9k
+
+* --- Hermitian Passive Control Dimer (Unperturbed vs Perturbed by identical Delta_C = 50.0 pF) ---
+Iherm_ref 0 nhm1_u DC 0 AC 1.0e-4 0
+Lhm1_u nhm1_u nlhm1_u 100.0u
+Rdhm1_u nlhm1_u 0 0.05
+Chm1_u nhm1_u 0 9.000n
+Rloss1_hmu nhm1_u 0 1000.0
+Cc_hmu nhm1_u nhm2_u 1.0n
+Lhm2_u nhm2_u nlhm2_u 100.0u
+Rdhm2_u nlhm2_u 0 0.05
+Chm2_u nhm2_u 0 9.000n
+Rloss2_hmu nhm2_u 0 1000.0
+
+Iherm_pert 0 nhm1_p DC 0 AC 1.0e-4 0
+Lhm1_p nhm1_p nlhm1_p 100.0u
+Rdhm1_p nlhm1_p 0 0.05
+Chm1_p nhm1_p 0 9.000n
+Rloss1_hmp nhm1_p 0 1000.0
+Cc_hmp nhm1_p nhm2_p 1.0n
+Lhm2_p nhm2_p nlhm2_p 100.0u
+Rdhm2_p nlhm2_p 0 0.05
+Chm2_p nhm2_p 0 9.000n
+Cdlt_hmp nhm2_p 0 50.0p
+Rloss2_hmp nhm2_p 0 1000.0
+
+* ==============================================================================
+* ARM B1: 4-POD (M = 4) CAPACITOR DARK-VAULT TETRAPOD ORTHOGONAL EXCITATIONS (T185.26-T185.29)
+*   4 C0G capacitor pods (C_pod = 10.0 nF, Resr = 0.02 Ohm, with realistic 0.01% C0G trim tolerance
+*   10.0005n, 9.9995n, 10.0005n, 9.9995n) meeting at central 50.0 Ohm hub resistor R_hub:
+*     - Dark Mode D1 (+5, -5, +5, -5 V), Dark Mode D2 (+5, +5, -5, -5 V), Dark Mode D3 (+5, -5, -5, +5 V):
+*       maintain virtual ground |V_hub| < 0.5 mV (< 1 mV, < 0.01% < 0.02% leakage, < 5 nW hub Joule power)!
+*     - Bright Mode B0 (+5, +5, +5, +5 V): drives |V_hub| > 4.4 V (> 190 mW hub Joule power)!
+* ==============================================================================
+
+* Dark Mode 1: (+5, -5, +5, -5)
+Vd1_1 nvd1_1 0 DC 0 AC 5.0 0
+Vd1_2 nvd1_2 0 DC 0 AC 5.0 180
+Vd1_3 nvd1_3 0 DC 0 AC 5.0 0
+Vd1_4 nvd1_4 0 DC 0 AC 5.0 180
+Cp_d1_1 nvd1_1 ncd1_1 10.0005n
+Re_d1_1 ncd1_1 nhub_d1 0.02
+Cp_d1_2 nvd1_2 ncd1_2 9.9995n
+Re_d1_2 ncd1_2 nhub_d1 0.02
+Cp_d1_3 nvd1_3 ncd1_3 10.0005n
+Re_d1_3 ncd1_3 nhub_d1 0.02
+Cp_d1_4 nvd1_4 ncd1_4 9.9995n
+Re_d1_4 ncd1_4 nhub_d1 0.02
+Rhub_d1 nhub_d1 0 50.0
+
+* Dark Mode 2: (+5, +5, -5, -5)
+Vd2_1 nvd2_1 0 DC 0 AC 5.0 0
+Vd2_2 nvd2_2 0 DC 0 AC 5.0 0
+Vd2_3 nvd2_3 0 DC 0 AC 5.0 180
+Vd2_4 nvd2_4 0 DC 0 AC 5.0 180
+Cp_d2_1 nvd2_1 ncd2_1 10.0005n
+Re_d2_1 ncd2_1 nhub_d2 0.02
+Cp_d2_2 nvd2_2 ncd2_2 9.9995n
+Re_d2_2 ncd2_2 nhub_d2 0.02
+Cp_d2_3 nvd2_3 ncd2_3 10.0005n
+Re_d2_3 ncd2_3 nhub_d2 0.02
+Cp_d2_4 nvd2_4 ncd2_4 9.9995n
+Re_d2_4 ncd2_4 nhub_d2 0.02
+Rhub_d2 nhub_d2 0 50.0
+
+* Dark Mode 3: (+5, -5, -5, +5)
+Vd3_1 nvd3_1 0 DC 0 AC 5.0 0
+Vd3_2 nvd3_2 0 DC 0 AC 5.0 180
+Vd3_3 nvd3_3 0 DC 0 AC 5.0 180
+Vd3_4 nvd3_4 0 DC 0 AC 5.0 0
+Cp_d3_1 nvd3_1 ncd3_1 10.0005n
+Re_d3_1 ncd3_1 nhub_d3 0.02
+Cp_d3_2 nvd3_2 ncd3_2 9.9995n
+Re_d3_2 ncd3_2 nhub_d3 0.02
+Cp_d3_3 nvd3_3 ncd3_3 10.0005n
+Re_d3_3 ncd3_3 nhub_d3 0.02
+Cp_d3_4 nvd3_4 ncd3_4 9.9995n
+Re_d3_4 ncd3_4 nhub_d3 0.02
+Rhub_d3 nhub_d3 0 50.0
+
+* Bright Symmetric Mode 0: (+5, +5, +5, +5)
+Vbr_1 nvbr_1 0 DC 0 AC 5.0 0
+Vbr_2 nvbr_2 0 DC 0 AC 5.0 0
+Vbr_3 nvbr_3 0 DC 0 AC 5.0 0
+Vbr_4 nvbr_4 0 DC 0 AC 5.0 0
+Cp_br_1 nvbr_1 ncbr_1 10.0005n
+Re_br_1 ncbr_1 nhub_br 0.02
+Cp_br_2 nvbr_2 ncbr_2 9.9995n
+Re_br_2 ncbr_2 nhub_br 0.02
+Cp_br_3 nvbr_3 ncbr_3 10.0005n
+Re_br_3 ncbr_3 nhub_br 0.02
+Cp_br_4 nvbr_4 ncbr_4 9.9995n
+Re_br_4 ncbr_4 nhub_br 0.02
+Rhub_br nhub_br 0 50.0
+
+* ==============================================================================
+* ARM B2: REVERSE-BIASED BB135/1N4148 VARACTOR-LOADED DISPERSIVE TRANSMISSION LADDER (T185.30, T185.34, T185.35)
+*   4-cell Drude-plasma high-pass dispersive metamaterial ladder on 50.0 Ohm ports:
+*   Each cell combines series coupling C_s = 1.5 nF, shunt plasma inductor L_p = 1.8 uH (Rd = 0.05 Ohm),
+*   and reverse-biased BB135 + 1N4148 varactor bank (DC reverse bias V_bias = 1.5 V via 47 kOhm chokes):
+*     - Below plasma cutoff (Doppler red-shifted sideband f_minus = 1.50 MHz): metallic screening => R(w_-) > 0.75!
+*     - Above plasma cutoff (Doppler blue-shifted sideband f_plus = 5.00 MHz): transparent passband => R(w_+) < 0.08!
+*     - Positive lateral Casimir shear recoil proxy F_lat = R(w_-) - R(w_+) > +0.65 > 0!
+* ==============================================================================
+
+Vvbias nvb_var 0 DC 1.5
+Vs_fres nvs_fr 0 DC 0 AC 2.0 0
+Rs_fres nvs_fr nfr_p1 50.0
+
+* Cell 1
+Cs_fr1 nfr_p1 nfr_1 1.5n
+Lp_fr1 nfr_1 nlp_fr1 1.8u
+Rdp_fr1 nlp_fr1 ncap_fr1 0.05
+Cac_fr1 ncap_fr1 0 100.0n
+Rbias_fr1 nvb_var nfr_1 47.0k
+Dv1_a 0 nfr_1 DBB135
+Dv1_b 0 nfr_1 DBB135
+Dv1_c 0 nfr_1 D1N4148
+
+* Cell 2
+Cs_fr2 nfr_1 nfr_2 1.5n
+Lp_fr2 nfr_2 nlp_fr2 1.8u
+Rdp_fr2 nlp_fr2 ncap_fr2 0.05
+Cac_fr2 ncap_fr2 0 100.0n
+Rbias_fr2 nvb_var nfr_2 47.0k
+Dv2_a 0 nfr_2 DBB135
+Dv2_b 0 nfr_2 DBB135
+Dv2_c 0 nfr_2 D1N4148
+
+* Cell 3
+Cs_fr3 nfr_2 nfr_3 1.5n
+Lp_fr3 nfr_3 nlp_fr3 1.8u
+Rdp_fr3 nlp_fr3 ncap_fr3 0.05
+Cac_fr3 ncap_fr3 0 100.0n
+Rbias_fr3 nvb_var nfr_3 47.0k
+Dv3_a 0 nfr_3 DBB135
+Dv3_b 0 nfr_3 DBB135
+Dv3_c 0 nfr_3 D1N4148
+
+* Cell 4 + 50 Ohm waveguide termination
+Cs_fr4 nfr_3 nfr_4 1.5n
+Lp_fr4 nfr_4 nlp_fr4 1.8u
+Rdp_fr4 nlp_fr4 ncap_fr4 0.05
+Cac_fr4 ncap_fr4 0 100.0n
+Rbias_fr4 nvb_var nfr_4 47.0k
+Dv4_a 0 nfr_4 DBB135
+Dv4_b 0 nfr_4 DBB135
+Dv4_c 0 nfr_4 D1N4148
+Cout_fr nfr_4 nfr_out 100.0n
+Rterm_fr nfr_out 0 50.0
+
+.control
+* --- Arm A1 & Arm B1 Spot Evaluation at w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz) ---
+ac lin 1 159154.94309190 159154.94309190
+
+* PT-EP2 Dimer vs Hermitian Control Susceptibility Shift under Delta_C = 50 pF
+let z_pt_u = v(npt1_u) / 1.0e-4
+let z_pt_p = v(npt1_p) / 1.0e-4
+let dz_pt_ohm = mag(z_pt_p - z_pt_u)
+
+let z_hm_u = v(nhm1_u) / 1.0e-4
+let z_hm_p = v(nhm1_p) / 1.0e-4
+let dz_hm_ohm = mag(z_hm_p - z_hm_u)
+
+let ep2_susc_boost_x = dz_pt_ohm / dz_hm_ohm
+let z_pt_peak_ohm = mag(z_pt_u)
+let z_hm_base_ohm = mag(z_hm_u)
+
+* 4-Pod Dark-Vault Tetrapod Hub Virtual Ground & Joule Power
+let vhub_d1_mv = 1000.0 * mag(v(nhub_d1))
+let vhub_d2_mv = 1000.0 * mag(v(nhub_d2))
+let vhub_d3_mv = 1000.0 * mag(v(nhub_d3))
+let vhub_dark_max_mv = max(max(vhub_d1_mv, vhub_d2_mv), vhub_d3_mv)
+let vhub_dark_leak_pct = 100.0 * (vhub_dark_max_mv / 1000.0) / 5.0
+let phub_dark_max_nw = 1.0e9 * 0.5 * ((vhub_dark_max_mv / 1000.0)^2) / 50.0
+
+let vhub_bright_v = mag(v(nhub_br))
+let phub_bright_mw = 1000.0 * 0.5 * (vhub_bright_v^2) / 50.0
+
+echo ""
+echo RESULT_B185_06_PT_Z0_OHM = $&z_pt_peak_ohm
+echo RESULT_B185_06_HERM_Z0_OHM = $&z_hm_base_ohm
+echo RESULT_B185_06_PT_DZ_50PF_OHM = $&dz_pt_ohm
+echo RESULT_B185_06_HERM_DZ_50PF_OHM = $&dz_hm_ohm
+echo RESULT_B185_06_EP2_SUSCEPTIBILITY_BOOST_X = $&ep2_susc_boost_x
+echo RESULT_B185_06_TETRAPOD_DARK_VHUB_MAX_MV = $&vhub_dark_max_mv
+echo RESULT_B185_06_TETRAPOD_DARK_LEAK_PCT = $&vhub_dark_leak_pct
+echo RESULT_B185_06_TETRAPOD_DARK_PHUB_MAX_NW = $&phub_dark_max_nw
+echo RESULT_B185_06_TETRAPOD_BRIGHT_VHUB_V = $&vhub_bright_v
+echo RESULT_B185_06_TETRAPOD_BRIGHT_PHUB_MW = $&phub_bright_mw
+
+* --- Arm A2: 300.15 K Thermal-Casimir Johnson-Nyquist + Petermann .noise Audit (130 kHz .. 190 kHz) ---
+unset sqrnoise
+noise v(nhm1_u) Iherm_ref lin 4001 130k 190k
+noise v(npt1_u) Ipt_ref   lin 4001 130k 190k
+
+* Determine latest two noise plots dynamically: after two ac/noise runs, check plot names
+* Wait: ac was ac1; noise 1 creates noise1 (spectrum) and noise2 (total); noise 2 creates noise3 (spectrum) and noise4 (total)!
+let s_hm = noise1.onoise_spectrum * noise1.onoise_spectrum
+let s_pt = noise3.onoise_spectrum * noise3.onoise_spectrum
+let nn = length(s_hm) - 1
+let df_n = (noise1.frequency[nn] - noise1.frequency[0]) / nn
+let vrms_herm_nv = 1.0e9 * sqrt(df_n * (mean(s_hm)*(nn+1) - 0.5*(s_hm[0] + s_hm[nn])))
+let vrms_pt_nv   = 1.0e9 * sqrt(df_n * (mean(s_pt)*(nn+1) - 0.5*(s_pt[0] + s_pt[nn])))
+let petermann_noise_x = vrms_pt_nv / vrms_herm_nv
+
+echo ""
+echo RESULT_B185_06_NOISE_300K_HERM_NV_RMS = $&vrms_herm_nv
+echo RESULT_B185_06_NOISE_300K_PT_EP2_NV_RMS = $&vrms_pt_nv
+echo RESULT_B185_06_PETERMANN_NOISE_RATIO_X = $&petermann_noise_x
+
+* --- Arm B2: Dispersive Varactor Ladder Forward/Backward Sideband Reflectivity & Lateral Shear Recoil ---
+ac lin 4501 1.0Meg 5.5Meg
+let refl_pwr = mag(v(nfr_p1) - 1.0)^2
+meas ac r_w_minus FIND refl_pwr AT=1.5Meg
+meas ac r_w_0     FIND refl_pwr AT=2.6Meg
+meas ac r_w_plus  FIND refl_pwr AT=5.0Meg
+
+let f_lat_recoil_proxy = r_w_minus - r_w_plus
+let r_asym_ratio_x = r_w_minus / r_w_plus
+
+echo ""
+echo RESULT_B185_06_VARACTOR_R_WMINUS = $&r_w_minus
+echo RESULT_B185_06_VARACTOR_R_W0 = $&r_w_0
+echo RESULT_B185_06_VARACTOR_R_WPLUS = $&r_w_plus
+echo RESULT_B185_06_VARACTOR_ASYM_RATIO_X = $&r_asym_ratio_x
+echo RESULT_B185_06_VARACTOR_FLAT_RECOIL_PROXY = $&f_lat_recoil_proxy
+quit
+.endc
+.end

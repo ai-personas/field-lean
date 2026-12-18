@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.84.0"
+version = "1.85.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 
@@ -74,3 +74,10 @@ name = "M184Monograph"
 # Standalone Module 184 monograph: Six Emergent Cooling Paradoxes & Zero-Electricity Manley-Rowe Cooler
 # (5,672 lines, 14 #print axioms audits)
 roots = ["m184_emergent_impossible_cooling_monograph"]
+
+[[lean_lib]]
+name = "M185Monograph"
+# Standalone Module 185 monograph: Categorical Casimir Cohomology, Hochschild 2- & 3-Cocycles,
+# Passive Smith-Chart Levitation, GF5 Base Change, 4D Tesseract Anti-Stiction & EP Hyper-Forces
+# (45,208 lines, 60 #print axioms audits)
+roots = ["m185_categorical_casimir_cohomology_monograph"]

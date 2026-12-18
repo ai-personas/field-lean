@@ -102,6 +102,7 @@ PACK_META = {
     "pack_75_m177_emergent": ("M177", "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak"),
     "pack_76_m177_grand_emergent": ("M177", "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid"),
     "pack_77_m177_casimir_zpe": ("M177", "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier"),
+    "pack_78_m185_categorical_casimir": ("M185", "Categorical Casimir Cohomology: 3-Cavity Hochschild Cocycle, Zobel/Kramers/Bott-Duffin Cloaks, Boyer Doubling, Smith Levitation, 4D Tesseract, Pendry Superlens, PT-EP2 & Varactor Fresnel Shear"),
 }
 
 WAVE12_PACKS = {

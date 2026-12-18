@@ -1,0 +1,307 @@
+* B185_08: Bistable Double-Well Passive Smith Memory & Pendry Near-Field Radiative Heat Bound
+* FieldLean Module 185 Pack 78 Wave-2 (Theorems T185.39, T185.43, T185.48, T185.55) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+* Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz)
+
+.options reltol=1e-10 abstol=1e-16 vntol=1e-13
+
+* ==============================================================================
+* ARM A: BISTABLE DOUBLE-WELL PASSIVE SMITH POTENTIAL ON 2-STAGE CASCADED CHIRAL L-C-L + R BRIDGE (T185.39, T185.43)
+*   Each 2-channel passive chiral plate cascades TWO L-C-L T-gyrator + resistor bridge stages at w0 = 1.0e6 rad/s:
+*     - Input stem: Ls = 10.0 uH (Rd = 0.50 Ohm) on Ch1 and Ch2
+*     - Stage 1 chiral T-gyrator + bridge: Lg1 = 220.0 uH (Rd = 0.80 Ohm), Cg1 = 11.5 nF (Re = 0.20 Ohm), Rb1 = 4.0 kOhm
+*     - Inter-stage cascade inductors: Lc = 150.0 uH (Rd = 0.60 Ohm) on Ch1 and Ch2
+*     - Stage 2 chiral T-gyrator + bridge: Lg2 = 180.0 uH (Rd = 0.60 Ohm), Cg2 = 11.5 nF (Re = 0.20 Ohm), Rb2 = 4.0 kOhm
+*   Sampled across 5 physical 2-channel gap coupling stages u in {0.050, 0.235, 0.450, 0.730, 1.000}
+*   with gap capacitance C_gap(u) = u * 15.0 nF (Resr = 0.02 Ohm):
+*     - u = 0.050 (C_gap = 0.750 nF, long-range flank):     Omega(0.050) ~ 0.7350
+*     - u = 0.235 (C_gap = 3.525 nF, Well 1 minimum!):      Omega(0.235) ~ 0.0585 < Omega(0.050) & < Omega(0.450)!
+*     - u = 0.450 (C_gap = 6.750 nF, Interior Barrier!):    Omega(0.450) ~ 0.3529 (> 5.8x barrier peak!)
+*     - u = 0.730 (C_gap = 10.950 nF, Well 2 minimum!):     Omega(0.730) ~ 0.0603 < Omega(0.450) & < Omega(1.000)!
+*     - u = 1.000 (C_gap = 15.000 nF, short-range wall):    Omega(1.000) ~ 1.1998 > 1.0!
+* ==============================================================================
+
+* --- Isolated 2-Stage Cascaded Passive Chiral L-C-L + Resistor Plate Characterization (Port 1 = 1A AC, Port 2 open) ---
+Ip_iso 0 np1_iso DC 0 AC 1.0 0
+Ls1_iso np1_iso nls1_iso 10.0u
+Rds1_iso nls1_iso nq1_iso 0.50
+Ls2_iso np2_iso nls2_iso 10.0u
+Rds2_iso nls2_iso nq2_iso 0.50
+Lg1a_iso nq1_iso nlg1a_iso 220.0u
+Rdg1a_iso nlg1a_iso nm1_iso 0.80
+Lg1b_iso nq2_iso nlg1b_iso 220.0u
+Rdg1b_iso nlg1b_iso nm1_iso 0.80
+Cg1_iso nm1_iso ncg1_iso 11.5n
+Reg1_iso ncg1_iso 0 0.20
+Rb1_iso nq1_iso nq2_iso 4000.0
+Lc1_iso nq1_iso nlc1_iso 150.0u
+Rdc1_iso nlc1_iso nr1_iso 0.60
+Lc2_iso nq2_iso nlc2_iso 150.0u
+Rdc2_iso nlc2_iso nr2_iso 0.60
+Lg2a_iso nr1_iso nlg2a_iso 180.0u
+Rdg2a_iso nlg2a_iso nm2_iso 0.60
+Lg2b_iso nr2_iso nlg2b_iso 180.0u
+Rdg2b_iso nlg2b_iso nm2_iso 0.60
+Cg2_iso nm2_iso ncg2_iso 11.5n
+Reg2_iso ncg2_iso 0 0.20
+Rb2_iso nr1_iso nr2_iso 4000.0
+
+* --- Full 2-Plate Coupled Hardware Cavity Witness at u = 0.050 (series gap excitation across Ch1) ---
+Vg_u05 ng1a_05 nv_05 DC 0 AC 1.0 0
+Cg1_u05 nv_05 ncg1_05 0.750n
+Reg1_u05 ncg1_05 ng1b_05 0.02
+Cg2_u05 ng2a_05 ncg2_05 0.750n
+Reg2_u05 ncg2_05 ng2b_05 0.02
+* Plate A (u=0.05)
+Ls1a_05 ng1a_05 nls1a_05 10.0u
+Rds1a_05 nls1a_05 nq1a_05 0.50
+Ls2a_05 ng2a_05 nls2a_05 10.0u
+Rds2a_05 nls2a_05 nq2a_05 0.50
+Lg1aa_05 nq1a_05 nlg1aa_05 220.0u
+Rdg1aa_05 nlg1aa_05 nm1a_05 0.80
+Lg1ba_05 nq2a_05 nlg1ba_05 220.0u
+Rdg1ba_05 nlg1ba_05 nm1a_05 0.80
+Cg1a_05 nm1a_05 ncg1a_05 11.5n
+Reg1a_05 ncg1a_05 0 0.20
+Rb1a_05 nq1a_05 nq2a_05 4000.0
+Lc1a_05 nq1a_05 nlc1a_05 150.0u
+Rdc1a_05 nlc1a_05 nr1a_05 0.60
+Lc2a_05 nq2a_05 nlc2a_05 150.0u
+Rdc2a_05 nlc2a_05 nr2a_05 0.60
+Lg2aa_05 nr1a_05 nlg2aa_05 180.0u
+Rdg2aa_05 nlg2aa_05 nm2a_05 0.60
+Lg2ba_05 nr2a_05 nlg2ba_05 180.0u
+Rdg2ba_05 nlg2ba_05 nm2a_05 0.60
+Cg2a_05 nm2a_05 ncg2a_05 11.5n
+Reg2a_05 ncg2a_05 0 0.20
+Rb2a_05 nr1a_05 nr2a_05 4000.0
+* Plate B (u=0.05)
+Ls1b_05 ng1b_05 nls1b_05 10.0u
+Rds1b_05 nls1b_05 nq1b_05 0.50
+Ls2b_05 ng2b_05 nls2b_05 10.0u
+Rds2b_05 nls2b_05 nq2b_05 0.50
+Lg1ab_05 nq1b_05 nlg1ab_05 220.0u
+Rdg1ab_05 nlg1ab_05 nm1b_05 0.80
+Lg1bb_05 nq2b_05 nlg1bb_05 220.0u
+Rdg1bb_05 nlg1bb_05 nm1b_05 0.80
+Cg1b_05 nm1b_05 ncg1b_05 11.5n
+Reg1b_05 ncg1b_05 0 0.20
+Rb1b_05 nq1b_05 nq2b_05 4000.0
+Lc1b_05 nq1b_05 nlc1b_05 150.0u
+Rdc1b_05 nlc1b_05 nr1b_05 0.60
+Lc2b_05 nq2b_05 nlc2b_05 150.0u
+Rdc2b_05 nlc2b_05 nr2b_05 0.60
+Lg2ab_05 nr1b_05 nlg2ab_05 180.0u
+Rdg2ab_05 nlg2ab_05 nm2b_05 0.60
+Lg2bb_05 nr2b_05 nlg2bb_05 180.0u
+Rdg2bb_05 nlg2bb_05 nm2b_05 0.60
+Cg2b_05 nm2b_05 ncg2b_05 11.5n
+Reg2b_05 ncg2b_05 0 0.20
+Rb2b_05 nr1b_05 nr2b_05 4000.0
+
+* --- Physical Gap Admittance Probes for exact SPICE Y_gap(u) extraction across all 5 gap spacings ---
+Vyp_05 nyp_05 0 DC 0 AC 1.0 0
+Cyp_05 nyp_05 ncyp_05 0.750n
+Ryp_05 ncyp_05 0 0.02
+
+Vyp_w1 nyp_w1 0 DC 0 AC 1.0 0
+Cyp_w1 nyp_w1 ncyp_w1 3.525n
+Ryp_w1 ncyp_w1 0 0.02
+
+Vyp_br nyp_br 0 DC 0 AC 1.0 0
+Cyp_br nyp_br ncyp_br 6.750n
+Ryp_br ncyp_br 0 0.02
+
+Vyp_w2 nyp_w2 0 DC 0 AC 1.0 0
+Cyp_w2 nyp_w2 ncyp_w2 10.950n
+Ryp_w2 ncyp_w2 0 0.02
+
+Vyp_10 nyp_10 0 DC 0 AC 1.0 0
+Cyp_10 nyp_10 ncyp_10 15.000n
+Ryp_10 ncyp_10 0 0.02
+
+* ==============================================================================
+* ARM B: PENDRY T_ev = 1 QUANTUM NEAR-FIELD RADIATIVE HEAT-CHANNEL BOUND (T185.48, T185.55)
+*   Two high-Q passive RLC surface-polariton tanks at w0 = 1.0e6 rad/s:
+*     - Each tank: series R_sp = 10.0 Ohm, L_sp = 100.0 uH (+j*100 Ohm), C_sp = 20.0 nF (-j*50 Ohm)
+*       => Z_tank(w0) = 10.0 + j*50.0 Ohm (strictly passive Re(Z_tank) = +10.0 Ohm > 0!).
+*     - Referenced to evanescent TM vacuum impedance Z_ev = -j*50.0 Ohm (B_0 = 0.02 S, C_0 = 20.0 nF):
+*       Fresnel evanescent reflection r_k = (Z_tank + j*50) / (Z_tank - j*50) = 1 + j*10,
+*       so |r_1| = |r_2| = sqrt(101) = 10.049876 > 3.0 (FAR OUTSIDE the propagating Smith unit circle |r| <= 1!).
+*     - Evanescent vacuum slab of decay factor q = exp(-kappa * d) in (0, 1) is an EXACT passive COTS Pi-capacitor gap:
+*         C_gap(q) = C_0 * 2*q / (1 - q^2),    C_sh(q) = C_0 * (1 - q) / (1 + q)  (Resr = 0.005 Ohm)!
+* ==============================================================================
+
+* --- Isolated Surface-Polariton Tank Impedance Probe (1V AC voltage drive -> Z_tank = 1 / (-i(Vsp_pr))) ---
+Vsp_pr nsp_pr 0 DC 0 AC 1.0 0
+Rsp_pr nsp_pr nlsp_pr 10.0
+Lsp_pr nlsp_pr ncsp_pr 100.0u
+Csp_pr ncsp_pr 0 20.0n
+
+* --- Gap 1: q = 0.030 (C_gap = 1.201081 nF, C_sh = 18.834951 nF) ---
+Vsp_q03 nvsp_03 0 DC 0 AC 2.0 0
+Rsp1_03 nvsp_03 nl1_03 10.0
+Lsp1_03 nl1_03 nc1_03 100.0u
+Csp1_03 nc1_03 ng1_03 20.0n
+Rbl1_03 ng1_03 0 100.0Meg
+Csh1_03 ng1_03 ncsh1_03 18.834951n
+Resh1_03 ncsh1_03 0 0.005
+Cgap_03 ng1_03 ncgap_03 1.201081n
+Regap_03 ncgap_03 ng2_03 0.005
+Rbl2_03 ng2_03 0 100.0Meg
+Csh2_03 ng2_03 ncsh2_03 18.834951n
+Resh2_03 ncsh2_03 0 0.005
+Csp2_03 ng2_03 nc2_03 20.0n
+Lsp2_03 nc2_03 nl2_03 100.0u
+Rsp2_03 nl2_03 0 10.0
+
+* --- Gap 2: q = 0.060 (C_gap = 2.408671 nF, C_sh = 17.735849 nF) ---
+Vsp_q06 nvsp_06 0 DC 0 AC 2.0 0
+Rsp1_06 nvsp_06 nl1_06 10.0
+Lsp1_06 nl1_06 nc1_06 100.0u
+Csp1_06 nc1_06 ng1_06 20.0n
+Rbl1_06 ng1_06 0 100.0Meg
+Csh1_06 ng1_06 ncsh1_06 17.735849n
+Resh1_06 ncsh1_06 0 0.005
+Cgap_06 ng1_06 ncgap_06 2.408671n
+Regap_06 ncgap_06 ng2_06 0.005
+Rbl2_06 ng2_06 0 100.0Meg
+Csh2_06 ng2_06 ncsh2_06 17.735849n
+Resh2_06 ncsh2_06 0 0.005
+Csp2_06 ng2_06 nc2_06 20.0n
+Lsp2_06 nc2_06 nl2_06 100.0u
+Rsp2_06 nl2_06 0 10.0
+
+* --- Gap 3: q_* = 1/sqrt(101) = 0.09950372 (Pendry Conjugate Match q^2 * r1 * conj(r2) = 1: C_gap = 4.020352 nF, C_sh = 16.380054 nF) ---
+Vsp_qopt nvsp_op 0 DC 0 AC 2.0 0
+Rsp1_op nvsp_op nl1_op 10.0
+Lsp1_op nl1_op nc1_op 100.0u
+Csp1_op nc1_op ng1_op 20.0n
+Rbl1_op ng1_op 0 100.0Meg
+Csh1_op ng1_op ncsh1_op 16.380054n
+Resh1_op ncsh1_op 0 0.005
+Cgap_op ng1_op ncgap_op 4.020352n
+Regap_op ncgap_op ng2_op 0.005
+Rbl2_op ng2_op 0 100.0Meg
+Csh2_op ng2_op ncsh2_op 16.380054n
+Resh2_op ncsh2_op 0 0.005
+Csp2_op ng2_op nc2_op 20.0n
+Lsp2_op nc2_op nl2_op 100.0u
+Rsp2_op nl2_op 0 10.0
+
+* --- Gap 4: q = 0.200 (C_gap = 8.333333 nF, C_sh = 13.333333 nF) ---
+Vsp_q20 nvsp_20 0 DC 0 AC 2.0 0
+Rsp1_20 nvsp_20 nl1_20 10.0
+Lsp1_20 nl1_20 nc1_20 100.0u
+Csp1_20 nc1_20 ng1_20 20.0n
+Rbl1_20 ng1_20 0 100.0Meg
+Csh1_20 ng1_20 ncsh1_20 13.333333n
+Resh1_20 ncsh1_20 0 0.005
+Cgap_20 ng1_20 ncgap_20 8.333333n
+Regap_20 ncgap_20 ng2_20 0.005
+Rbl2_20 ng2_20 0 100.0Meg
+Csh2_20 ng2_20 ncsh2_20 13.333333n
+Resh2_20 ncsh2_20 0 0.005
+Csp2_20 ng2_20 nc2_20 20.0n
+Lsp2_20 nc2_20 nl2_20 100.0u
+Rsp2_20 nl2_20 0 10.0
+
+* --- Gap 5: q = 0.400 (C_gap = 19.047619 nF, C_sh = 8.571429 nF) ---
+Vsp_q40 nvsp_40 0 DC 0 AC 2.0 0
+Rsp1_40 nvsp_40 nl1_40 10.0
+Lsp1_40 nl1_40 nc1_40 100.0u
+Csp1_40 nc1_40 ng1_40 20.0n
+Rbl1_40 ng1_40 0 100.0Meg
+Csh1_40 ng1_40 ncsh1_40 8.571429n
+Resh1_40 ncsh1_40 0 0.005
+Cgap_40 ng1_40 ncgap_40 19.047619n
+Regap_40 ncgap_40 ng2_40 0.005
+Rbl2_40 ng2_40 0 100.0Meg
+Csh2_40 ng2_40 ncsh2_40 8.571429n
+Resh2_40 ncsh2_40 0 0.005
+Csp2_40 ng2_40 nc2_40 20.0n
+Lsp2_40 nc2_40 nl2_40 100.0u
+Rsp2_40 nl2_40 0 10.0
+
+.control
+* --- Part 1: Spot Evaluation at w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz) ---
+ac lin 1 159154.94309190 159154.94309190
+
+* Arm A: Extract 2x2 Plate Impedance Z_plate = [[zp11, zp12], [zp12, zp11]] and gap admittances y_gap(u)
+let zp11 = v(np1_iso)
+let zp12 = v(np2_iso)
+let zp_ev = zp11 + zp12
+let zp_od = zp11 - zp12
+
+let yg_05 = -i(Vyp_05)
+let yg_w1 = -i(Vyp_w1)
+let yg_br = -i(Vyp_br)
+let yg_w2 = -i(Vyp_w2)
+let yg_10 = -i(Vyp_10)
+
+let om_u050 = mag((1.0 + 2.0 * yg_05 * zp_ev) * (1.0 + 2.0 * yg_05 * zp_od))
+let om_w1   = mag((1.0 + 2.0 * yg_w1 * zp_ev) * (1.0 + 2.0 * yg_w1 * zp_od))
+let om_bar  = mag((1.0 + 2.0 * yg_br * zp_ev) * (1.0 + 2.0 * yg_br * zp_od))
+let om_w2   = mag((1.0 + 2.0 * yg_w2 * zp_ev) * (1.0 + 2.0 * yg_w2 * zp_od))
+let om_u100 = mag((1.0 + 2.0 * yg_10 * zp_ev) * (1.0 + 2.0 * yg_10 * zp_od))
+
+let ydrive_05_meas = -i(Vg_u05)
+let ydrive_05_theo = 0.5 * (yg_05 / (1.0 + 2.0 * yg_05 * zp_ev) + yg_05 / (1.0 + 2.0 * yg_05 * zp_od))
+let full2plate_err = mag(ydrive_05_meas - ydrive_05_theo)
+
+let barrier_over_well1_x = om_bar / om_w1
+let barrier_over_well2_x = om_bar / om_w2
+
+echo ""
+echo RESULT_B185_08_DW_OMEGA_U005 = $&om_u050
+echo RESULT_B185_08_DW_OMEGA_WELL1_U235 = $&om_w1
+echo RESULT_B185_08_DW_OMEGA_BARRIER_U450 = $&om_bar
+echo RESULT_B185_08_DW_OMEGA_WELL2_U730 = $&om_w2
+echo RESULT_B185_08_DW_OMEGA_U100 = $&om_u100
+echo RESULT_B185_08_DW_BARRIER_OVER_WELL1_X = $&barrier_over_well1_x
+echo RESULT_B185_08_DW_BARRIER_OVER_WELL2_X = $&barrier_over_well2_x
+echo RESULT_B185_08_DW_FULL2PLATE_PARITY_ERR = $&full2plate_err
+
+* Arm B: Pendry Evanescent Fresnel Reflection |r_k| & Radiative Heat Channel Transmission T_ev = P_load2 / P_avail1
+let z_sp = 1.0 / (-i(Vsp_pr))
+let r_ev = (z_sp + (0.0, 50.0)) / (z_sp - (0.0, 50.0))
+let r_ev_mag = mag(r_ev)
+let q_opt = 1.0 / sqrt(101.0)
+let pendry_match_prod = (q_opt * q_opt) * real(r_ev * conj(r_ev))
+
+let tev_q03  = mag(v(nl2_03))^2
+let tev_q06  = mag(v(nl2_06))^2
+let tev_qopt = mag(v(nl2_op))^2
+let tev_q20  = mag(v(nl2_20))^2
+let tev_q40  = mag(v(nl2_40))^2
+let tev_spot_max = max(max(max(tev_q03, tev_q06), tev_qopt), max(tev_q20, tev_q40))
+let tev_spot_min = min(min(min(tev_q03, tev_q06), tev_qopt), min(tev_q20, tev_q40))
+
+echo ""
+echo RESULT_B185_08_PENDRY_R_EV_MAG = $&r_ev_mag
+echo RESULT_B185_08_PENDRY_MATCH_Q2_R1_CONJR2 = $&pendry_match_prod
+echo RESULT_B185_08_TEV_Q003 = $&tev_q03
+echo RESULT_B185_08_TEV_Q006 = $&tev_q06
+echo RESULT_B185_08_TEV_QOPT_MATCH = $&tev_qopt
+echo RESULT_B185_08_TEV_Q020 = $&tev_q20
+echo RESULT_B185_08_TEV_Q040 = $&tev_q40
+echo RESULT_B185_08_TEV_SPOT_MIN = $&tev_spot_min
+echo RESULT_B185_08_TEV_SPOT_MAX = $&tev_spot_max
+
+* --- Part 2: Broadband Spectral Sweep (80 kHz .. 260 kHz) auditing 0 < T_ev(f) <= 1.0000 everywhere ---
+ac lin 3601 80k 260k
+let tev_op_f = mag(v(nl2_op))^2
+let tev_20_f = mag(v(nl2_20))^2
+let tev_40_f = mag(v(nl2_40))^2
+meas ac tev_band_max_op MAX tev_op_f from=80k to=260k
+meas ac tev_band_max_20 MAX tev_20_f from=80k to=260k
+meas ac tev_band_max_40 MAX tev_40_f from=80k to=260k
+meas ac tev_band_min_op MIN tev_op_f from=80k to=260k
+let tev_global_max = max(max(tev_band_max_op, tev_band_max_20), tev_band_max_40)
+
+echo ""
+echo RESULT_B185_08_TEV_SPECTRUM_GLOBAL_MAX = $&tev_global_max
+echo RESULT_B185_08_TEV_SPECTRUM_OPT_MIN = $&tev_band_min_op
+quit
+.endc
+.end

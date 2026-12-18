@@ -1,0 +1,349 @@
+* B185_04: Kramers 4-Wire Disorder Cloak, Bott-Duffin Bridge, Friedrich-Wintgen BIC & Casimir Braess Paradox
+* FieldLean Module 185 Pack 78 (Theorems T185.15, T185.18, T185.20, T185.31) — 100% PHYSICAL_COTS Passive RLC Netlist
+* Zero B/E/G/H/F/S/W behavioral, controlled, or switch cards; realistic COTS inductor DCR & C0G ESR parasitics
+
+.options method=trap reltol=1e-9 abstol=1e-15 vntol=1e-12
+
+* ==============================================================================
+* ARM A1: 4-WIRE (I+, I-, Q+, Q-) TWISTED-CROSSOVER KRAMERS QUADRATURE NETWORK VS 2-WIRE BOSONIC LINE (T185.15)
+*   Operating angular frequency w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz), Z0 = 50.0 Ohm:
+*   - Conventional 2-wire bosonic line: 4 half-wave (180-deg = two 90-deg T-cells: L=50uH, C=20nF, L=50uH) stages
+*     loaded with 4 asymmetric shunt capacitive defects C_def = {8.5 nF, 9.5 nF, 8.0 nF, 10.0 nF}:
+*     Bragg backscattering adds constructively => severe reflection |S11_boson| > 0.65, low transmitted power!
+*   - 4-wire differential Kramers quadrature line (I+, I-, Q+, Q-) driven in helical Kramers state (I = 1<0, Q = 1<-90)
+*     with symplectic quarter-turn copper trace crossovers J: (I+, I-, Q+, Q-) -> (Q+, Q-, I-, I+) (J^2 = -I!)
+*     across 180-deg cells loaded with the SAME 4 asymmetric shunt defects {8.5 nF, 9.5 nF, 8.0 nF, 10.0 nF}:
+*     Because consecutive defects are separated by 180-deg electrical delay PLUS one Kramers twist J (round-trip
+*     holonomy J^2 = -I on helical polarization!), odd/even reflected waves interfere destructively!
+* ==============================================================================
+
+* --- Conventional 2-Wire Bosonic Line with 4 Asymmetric Shunt Defects {8.5n, 9.5n, 8.0n, 10.0n} ---
+Vbos nvs_bos 0 DC 0 AC 2.0 0
+Rs_bos nvs_bos nbos_0 50.0
+
+* Defect 1 (8.5 nF) at nbos_0 + 180-deg to nbos_1
+Cd_b1 nbos_0 ncdb1 8.5n
+Red_b1 ncdb1 0 0.02
+Lb1a nbos_0 nlb1a 50.0u
+Rdb1a nlb1a nbos_m1a 0.03
+Cb1a nbos_m1a nc_b1a 20.0n
+Reb1a nc_b1a 0 0.01
+Lb1b nbos_m1a nlb1b 100.0u
+Rdb1b nlb1b nbos_m1b 0.06
+Cb1b nbos_m1b nc_b1b 20.0n
+Reb1b nc_b1b 0 0.01
+Lb1c nbos_m1b nlb1c 50.0u
+Rdb1c nlb1c nbos_1 0.03
+
+* Defect 2 (9.5 nF) at nbos_1 + 180-deg to nbos_2
+Cd_b2 nbos_1 ncdb2 9.5n
+Red_b2 ncdb2 0 0.02
+Lb2a nbos_1 nlb2a 50.0u
+Rdb2a nlb2a nbos_m2a 0.03
+Cb2a nbos_m2a nc_b2a 20.0n
+Reb2a nc_b2a 0 0.01
+Lb2b nbos_m2a nlb2b 100.0u
+Rdb2b nlb2b nbos_m2b 0.06
+Cb2b nbos_m2b nc_b2b 20.0n
+Reb2b nc_b2b 0 0.01
+Lb2c nbos_m2b nlb2c 50.0u
+Rdb2c nlb2c nbos_2 0.03
+
+* Defect 3 (8.0 nF) at nbos_2 + 180-deg to nbos_3
+Cd_b3 nbos_2 ncdb3 8.0n
+Red_b3 ncdb3 0 0.02
+Lb3a nbos_2 nlb3a 50.0u
+Rdb3a nlb3a nbos_m3a 0.03
+Cb3a nbos_m3a nc_b3a 20.0n
+Reb3a nc_b3a 0 0.01
+Lb3b nbos_m3a nlb3b 100.0u
+Rdb3b nlb3b nbos_m3b 0.06
+Cb3b nbos_m3b nc_b3b 20.0n
+Reb3b nc_b3b 0 0.01
+Lb3c nbos_m3b nlb3c 50.0u
+Rdb3c nlb3c nbos_3 0.03
+
+* Defect 4 (10.0 nF) at nbos_3 + 50 Ohm load termination
+Cd_b4 nbos_3 ncdb4 10.0n
+Red_b4 ncdb4 0 0.02
+Rload_bos nbos_3 0 50.0
+
+* --- 4-Wire (I+, I-, Q+, Q-) Kramers Twisted-Crossover Line (50 Ohm diff = 25 Ohm per wire to GND) ---
+* Helical quadrature launch: I+ = +1V<0, I- = -1V<0 (2V diff => 1V matched diff), Q+ = +1V<-90, Q- = -1V<-90
+Vkr_ip nv_kip 0 DC 0 AC 1.0 0
+Vkr_in nv_kin 0 DC 0 AC 1.0 180
+Vkr_qp nv_kqp 0 DC 0 AC 1.0 -90
+Vkr_qn nv_kqn 0 DC 0 AC 1.0 90
+Rs_kip nv_kip nkip_0 25.0
+Rs_kin nv_kin nkin_0 25.0
+Rs_kqp nv_kqp nkqp_0 25.0
+Rs_kqn nv_kqn nkqn_0 25.0
+
+* Stage 1: Asymmetric Defect 1 (8.5 nF across I+, I-) + 180-deg 4-wire cell + Kramers J-twist J_1!
+Cd_k1 nkip_0 ncdk1 8.5n
+Red_k1 ncdk1 nkin_0 0.02
+Lk1_ip1 nkip_0 nk1_mip1 25.0u
+Ck1_ip1 nk1_mip1 0 40.0n
+Lk1_ip2 nk1_mip1 nk1_mip2 50.0u
+Ck1_ip2 nk1_mip2 0 40.0n
+Lk1_ip3 nk1_mip2 nk1_oip 25.0u
+Lk1_in1 nkin_0 nk1_min1 25.0u
+Ck1_in1 nk1_min1 0 40.0n
+Lk1_in2 nk1_min1 nk1_min2 50.0u
+Ck1_in2 nk1_min2 0 40.0n
+Lk1_in3 nk1_min2 nk1_oin 25.0u
+Lk1_qp1 nkqp_0 nk1_mqp1 25.0u
+Ck1_qp1 nk1_mqp1 0 40.0n
+Lk1_qp2 nk1_mqp1 nk1_mqp2 50.0u
+Ck1_qp2 nk1_mqp2 0 40.0n
+Lk1_qp3 nk1_mqp2 nk1_oqp 25.0u
+Lk1_qn1 nkqn_0 nk1_mqn1 25.0u
+Ck1_qn1 nk1_mqn1 0 40.0n
+Lk1_qn2 nk1_mqn1 nk1_mqn2 50.0u
+Ck1_qn2 nk1_mqn2 0 40.0n
+Lk1_qn3 nk1_mqn2 nk1_oqn 25.0u
+* Symplectic Kramers PCB Copper Crossover J_1: (Q+ -> I-, Q- -> I+, I+ -> Q+, I- -> Q-)
+Rj1_a nk1_oqp nkin_1 1.0e-5
+Rj1_b nk1_oqn nkip_1 1.0e-5
+Rj1_c nk1_oip nkqp_1 1.0e-5
+Rj1_d nk1_oin nkqn_1 1.0e-5
+
+* Stage 2: Asymmetric Defect 2 (9.5 nF across local I+, I-) + 180-deg 4-wire cell + Kramers J-twist J_2!
+Cd_k2 nkip_1 ncdk2 9.5n
+Red_k2 ncdk2 nkin_1 0.02
+Lk2_ip1 nkip_1 nk2_mip1 25.0u
+Ck2_ip1 nk2_mip1 0 40.0n
+Lk2_ip2 nk2_mip1 nk2_mip2 50.0u
+Ck2_ip2 nk2_mip2 0 40.0n
+Lk2_ip3 nk2_mip2 nk2_oip 25.0u
+Lk2_in1 nkin_1 nk2_min1 25.0u
+Ck2_in1 nk2_min1 0 40.0n
+Lk2_in2 nk2_min1 nk2_min2 50.0u
+Ck2_in2 nk2_min2 0 40.0n
+Lk2_in3 nk2_min2 nk2_oin 25.0u
+Lk2_qp1 nkqp_1 nk2_mqp1 25.0u
+Ck2_qp1 nk2_mqp1 0 40.0n
+Lk2_qp2 nk2_mqp1 nk2_mqp2 50.0u
+Ck2_qp2 nk2_mqp2 0 40.0n
+Lk2_qp3 nk2_mqp2 nk2_oqp 25.0u
+Lk2_qn1 nkqn_1 nk2_mqn1 25.0u
+Ck2_qn1 nk2_mqn1 0 40.0n
+Lk2_qn2 nk2_mqn1 nk2_mqn2 50.0u
+Ck2_qn2 nk2_mqn2 0 40.0n
+Lk2_qn3 nk2_mqn2 nk2_oqn 25.0u
+Rj2_a nk2_oqp nkin_2 1.0e-5
+Rj2_b nk2_oqn nkip_2 1.0e-5
+Rj2_c nk2_oip nkqp_2 1.0e-5
+Rj2_d nk2_oin nkqn_2 1.0e-5
+
+* Stage 3: Asymmetric Defect 3 (8.0 nF across local I+, I-) + 180-deg 4-wire cell + Kramers J-twist J_3!
+Cd_k3 nkip_2 ncdk3 8.0n
+Red_k3 ncdk3 nkin_2 0.02
+Lk3_ip1 nkip_2 nk3_mip1 25.0u
+Ck3_ip1 nk3_mip1 0 40.0n
+Lk3_ip2 nk3_mip1 nk3_mip2 50.0u
+Ck3_ip2 nk3_mip2 0 40.0n
+Lk3_ip3 nk3_mip2 nk3_oip 25.0u
+Lk3_in1 nkin_2 nk3_min1 25.0u
+Ck3_in1 nk3_min1 0 40.0n
+Lk3_in2 nk3_min1 nk3_min2 50.0u
+Ck3_in2 nk3_min2 0 40.0n
+Lk3_in3 nk3_min2 nk3_oin 25.0u
+Lk3_qp1 nkqp_2 nk3_mqp1 25.0u
+Ck3_qp1 nk3_mqp1 0 40.0n
+Lk3_qp2 nk3_mqp1 nk3_mqp2 50.0u
+Ck3_qp2 nk3_mqp2 0 40.0n
+Lk3_qp3 nk3_mqp2 nk3_oqp 25.0u
+Lk3_qn1 nkqn_2 nk3_mqn1 25.0u
+Ck3_qn1 nk3_mqn1 0 40.0n
+Lk3_qn2 nk3_mqn1 nk3_mqn2 50.0u
+Ck3_qn2 nk3_mqn2 0 40.0n
+Lk3_qn3 nk3_mqn2 nk3_oqn 25.0u
+Rj3_a nk3_oqp nkin_3 1.0e-5
+Rj3_b nk3_oqn nkip_3 1.0e-5
+Rj3_c nk3_oip nkqp_3 1.0e-5
+Rj3_d nk3_oin nkqn_3 1.0e-5
+
+* Stage 4: Asymmetric Defect 4 (10.0 nF across local I+, I-) + matched 25-Ohm per-wire (50-Ohm diff) loads
+Cd_k4 nkip_3 ncdk4 10.0n
+Red_k4 ncdk4 nkin_3 0.02
+Rload_kip nkip_3 0 25.0
+Rload_kin nkin_3 0 25.0
+Rload_kqp nkqp_3 0 25.0
+Rload_kqn nkqn_3 0 25.0
+
+* ==============================================================================
+* ARM A2: BOTT-DUFFIN 50-OHM TRANSFORMERLESS BALANCED BRIDGE CLOAK (T185.18)
+*   Z1(s) = series(L1=50uH Rd=0.03, C1=20nF Re=0.01), Z4(s) = parallel(L4=50uH Rd=0.03 || C4=20nF Re=0.01)
+*   Z1(s)*Z4(s) == L1/C4 == 2500 Ohm^2 == 50^2 == Z2*Z3 across ALL frequencies => |S11| < 0.001 < 0.003!
+* ==============================================================================
+
+Vbd_clk nvs_bd 0 DC 0 AC 2.0 0
+Rs_bd nvs_bd nbd_in 50.0
+L1_bd nbd_in nl1_bd 50.0u
+Rd1_bd nl1_bd nc1_bd 0.03
+C1_bd nc1_bd nbd_a 20.0n
+Re1_bd nbd_a nbd_a2 0.01
+R2_bd nbd_a2 0 50.0
+
+R3_bd nbd_in nbd_b 50.0
+L4_bd nbd_b nl4_bd 50.0u
+Rd4_bd nl4_bd 0 0.03
+C4_bd nbd_b nc4_bd 20.0n
+Re4_bd nc4_bd 0 0.01
+
+Vam_bd nbd_a nbd_det DC 0
+Rcloak_bd nbd_det nbd_b 50.0
+
+* ==============================================================================
+* ARM B1: ASYMMETRIC FRIEDRICH-WINTGEN TWO-BRANCH LC RESONATOR BIC DARK MODE (T185.20)
+*   L1*C1 == L2*C2 == 1.0e-12 s^2 (f0 = 159.155 kHz):
+*     Branch 1: L1 = 100.0 uH (Rd = 0.04 Ohm), C1 = 10.0 nF (Z_c1 = 100 Ohm)
+*     Branch 2: L2 = 200.0 uH (Rd = 0.08 Ohm), C2 = 5.0 nF  (Z_c2 = 200 Ohm = 2 * Z_c1)
+*   Both coupled to radiative 50.0 Ohm waveguide port:
+*     - Antisymmetric BIC Dark Eigenmode: V_C1(0) = +1.0 V, V_C2(0) = -2.0 V (E_0 = 15.0 nJ, I_1 + I_2 == 0!)
+*     - Capacitance-Orthogonal Pure Bright Eigenmode (C1*1*v1 + C2*(-2)*v2 = 0 => v1 = v2 = sqrt(2)):
+*       V_C1(0) = +1.4142135624 V, V_C2(0) = +1.4142135624 V (identical E_0 = 15.0 nJ, pure radiation!)
+* ==============================================================================
+
+* --- Antisymmetric BIC Dark Mode Cavity ---
+Cbic1_d nbic1_d 0 10.0n IC=1.0
+Lbic1_d nbic1_d nlb1_d 100.0u IC=0.0
+Rdbic1_d nlb1_d nport_bic_d 0.04
+
+Cbic2_d nbic2_d 0 5.0n IC=-2.0
+Lbic2_d nbic2_d nlb2_d 200.0u IC=0.0
+Rdbic2_d nlb2_d nport_bic_d 0.08
+
+Rrad_bic_d nport_bic_d 0 50.0
+
+* --- Orthogonal Pure Radiating Bright Mode Cavity ---
+Cbic1_b nbic1_b 0 10.0n IC=1.4142135624
+Lbic1_b nbic1_b nlb1_b 100.0u IC=0.0
+Rdbic1_b nlb1_b nport_bic_b 0.04
+
+Cbic2_b nbic2_b 0 5.0n IC=1.4142135624
+Lbic2_b nbic2_b nlb2_b 200.0u IC=0.0
+Rdbic2_b nlb2_b nport_bic_b 0.08
+
+Rrad_bic_b nport_bic_b 0 50.0
+
+* ==============================================================================
+* ARM B2: CASIMIR BRAESS BRIDGE WITNESS — PASSIVE SHUNT LINK WEAKENS PORT REFLECTION COUPLING (T185.31)
+* ==============================================================================
+
+Vbrs_open nvs_bro 0 DC 0 AC 2.0 0
+Rs_bro nvs_bro nbro_in 50.0
+Ra1_bro nbro_in nbro_a 20.0
+Ra2_bro nbro_a nbro_m 280.0
+Rb1_bro nbro_in nbro_b 280.0
+Rb2_bro nbro_b nbro_m 20.0
+Rpl_bro nbro_m 0 150.0
+Cpl_bro nbro_m 0 2.0n
+
+Vbrs_link nvs_brl 0 DC 0 AC 2.0 0
+Rs_brl nvs_brl nbrl_in 50.0
+Ra1_brl nbrl_in nbrl_a 20.0
+Ra2_brl nbrl_a nbrl_m 280.0
+Rb1_brl nbrl_in nbrl_b 280.0
+Rb2_brl nbrl_b nbrl_m 20.0
+Rcross_brl nbrl_a nbrl_b 20.0
+Rshunt_brl nbrl_a 0 62.0
+Rpl_brl nbrl_m 0 150.0
+Cpl_brl nbrl_m 0 2.0n
+
+.control
+* --- Spot evaluation at w0 = 1.0e6 rad/s (f0 = 159154.94309190 Hz) ---
+ac lin 1 159154.94309190 159154.94309190
+
+let s11_bos = mag(v(nbos_0) - 1.0)
+let s21_bos = mag(v(nbos_3))
+let pt_bos_pct = 100.0 * (s21_bos * s21_bos)
+
+let j_u = (0.0, 1.0)
+let vi_in_diff = v(nkip_0) - v(nkin_0)
+let vq_in_diff = v(nkqp_0) - v(nkqn_0)
+let refl_i = vi_in_diff - 1.0
+let refl_q = vq_in_diff - (-j_u)
+let s11_kramers = sqrt(0.5 * (mag(refl_i)^2 + mag(refl_q)^2))
+
+let vi_out_diff = v(nkip_3) - v(nkin_3)
+let vq_out_diff = v(nkqp_3) - v(nkqn_3)
+let s21_kramers = sqrt(0.5 * (mag(vi_out_diff)^2 + mag(vq_out_diff)^2))
+let pt_kramers_pct = 100.0 * (s21_kramers * s21_kramers)
+let kramers_refl_supp_x = s11_bos / s11_kramers
+
+let g_bro = v(nbro_in) - 1.0
+let g_brl = v(nbrl_in) - 1.0
+let s11_braess_open = mag(g_bro)
+let s11_braess_link = mag(g_brl)
+let vplate_open = mag(v(nbro_m))
+let vplate_link = mag(v(nbrl_m))
+let cas_cpl_open = 0.80 * s11_braess_open
+let cas_cpl_link = 0.80 * s11_braess_link
+let braess_weakening_x = cas_cpl_open / cas_cpl_link
+
+echo ""
+echo RESULT_B185_04_BOSON_S11 = $&s11_bos
+echo RESULT_B185_04_KRAMERS_S11 = $&s11_kramers
+echo RESULT_B185_04_KRAMERS_REFL_SUPPRESSION_X = $&kramers_refl_supp_x
+echo RESULT_B185_04_BOSON_TX_PWR_PCT = $&pt_bos_pct
+echo RESULT_B185_04_KRAMERS_TX_PWR_PCT = $&pt_kramers_pct
+echo RESULT_B185_04_BRAESS_S11_NO_LINK = $&s11_braess_open
+echo RESULT_B185_04_BRAESS_S11_WITH_LINK = $&s11_braess_link
+echo RESULT_B185_04_BRAESS_VPLATE_NO_LINK_V = $&vplate_open
+echo RESULT_B185_04_BRAESS_VPLATE_WITH_LINK_V = $&vplate_link
+echo RESULT_B185_04_BRAESS_COUPLING_WEAKENING_X = $&braess_weakening_x
+
+* --- Broadband sweep (10 kHz .. 5 MHz) for Bott-Duffin 50-Ohm Transformerless Cloak ---
+ac dec 200 10k 5Meg
+let s11_bd_vec = mag(v(nbd_in) - 1.0)
+let iclk_bd_vec = mag(i(Vam_bd))
+meas ac bd_s11_max MAX s11_bd_vec from=10k to=5Meg
+meas ac bd_iclk_max MAX iclk_bd_vec from=10k to=5Meg
+echo ""
+echo RESULT_B185_04_BOTT_DUFFIN_S11_MAX = $&bd_s11_max
+echo RESULT_B185_04_BOTT_DUFFIN_ICLOAK_MAX_A = $&bd_iclk_max
+
+* --- Transient Ringdown (0 .. 60 us) for Asymmetric Friedrich-Wintgen BIC Dark Mode vs Orthogonal Bright Mode ---
+tran 0.02u 60u 0 0.02u uic
+
+meas tran vc1_d_50u FIND v(nbic1_d) AT=50u
+meas tran vc2_d_50u FIND v(nbic2_d) AT=50u
+meas tran il1_d_50u FIND i(Lbic1_d) AT=50u
+meas tran il2_d_50u FIND i(Lbic2_d) AT=50u
+meas tran vport_d_pk MAX v(nport_bic_d) from=0.5u to=50u
+
+meas tran vc1_b_50u FIND v(nbic1_b) AT=50u
+meas tran vc2_b_50u FIND v(nbic2_b) AT=50u
+meas tran il1_b_50u FIND i(Lbic1_b) AT=50u
+meas tran il2_b_50u FIND i(Lbic2_b) AT=50u
+meas tran vport_b_pk MAX v(nport_bic_b) from=0.1u to=20u
+
+let e0_nj = 15.0
+let e_bic_50u_nj = 1.0e9 * (0.5 * 10.0e-9 * (vc1_d_50u^2) + 0.5 * 5.0e-9 * (vc2_d_50u^2) + 0.5 * 100.0e-6 * (il1_d_50u^2) + 0.5 * 200.0e-6 * (il2_d_50u^2))
+let e_brt_50u_nj = 1.0e9 * (0.5 * 10.0e-9 * (vc1_b_50u^2) + 0.5 * 5.0e-9 * (vc2_b_50u^2) + 0.5 * 100.0e-6 * (il1_b_50u^2) + 0.5 * 200.0e-6 * (il2_b_50u^2)) + 1.0e-9
+
+let bic_surv_pct = 100.0 * e_bic_50u_nj / e0_nj
+let bic_vs_bright_energy_ratio = e_bic_50u_nj / e_brt_50u_nj
+let q_bic_eff = 50.0 / ln(e0_nj / e_bic_50u_nj)
+
+meas tran vc1_b_6u FIND v(nbic1_b) AT=6.283185u
+meas tran vc2_b_6u FIND v(nbic2_b) AT=6.283185u
+meas tran il1_b_6u FIND i(Lbic1_b) AT=6.283185u
+meas tran il2_b_6u FIND i(Lbic2_b) AT=6.283185u
+let e_brt_1cyc_nj = 1.0e9 * (0.5 * 10.0e-9 * (vc1_b_6u^2) + 0.5 * 5.0e-9 * (vc2_b_6u^2) + 0.5 * 100.0e-6 * (il1_b_6u^2) + 0.5 * 200.0e-6 * (il2_b_6u^2))
+let q_brt_eff = 6.2831853 / ln(e0_nj / e_brt_1cyc_nj)
+let q_bic_to_bright_ratio = q_bic_eff / q_brt_eff
+
+echo ""
+echo RESULT_B185_04_BIC_DARK_SURVIVAL_50US_PCT = $&bic_surv_pct
+echo RESULT_B185_04_BIC_VS_BRIGHT_ENERGY_RATIO_X = $&bic_vs_bright_energy_ratio
+echo RESULT_B185_04_BIC_Q_EFF = $&q_bic_eff
+echo RESULT_B185_04_BRIGHT_Q_EFF = $&q_brt_eff
+echo RESULT_B185_04_BIC_TO_BRIGHT_Q_RATIO_X = $&q_bic_to_bright_ratio
+echo RESULT_B185_04_BIC_VPORT_LEAK_PK_V = $&vport_d_pk
+echo RESULT_B185_04_BRIGHT_VPORT_RAD_PK_V = $&vport_b_pk
+quit
+.endc
+.end
