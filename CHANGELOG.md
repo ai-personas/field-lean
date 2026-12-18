@@ -4,7 +4,7 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.85.0] - 2026-12-17
+## [1.85.0] - 2026-12-18
 
 ### Added
 - **Module 185 — Categorical Casimir Cohomology, Non-Ordered Field Cocycles & Frontier Vacuum Phenomena (`60/60` `#print axioms` PASS)**:
