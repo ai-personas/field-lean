@@ -27,6 +27,7 @@ import FieldLean.Bridges.B07_ConservationCOTS
 import FieldLean.Bridges.B08_FrontierCohomology
 import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import specs.spec_multisystem_complex_spef_gf5_foundry_soc
 
 set_option autoImplicit false
 
@@ -36,16 +37,17 @@ universe u
 
 /-!
 ================================================================================
-UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES)
+UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES + SPEC 13)
 ================================================================================
 Imports all 189 FieldLean modules (`M01–M189`, including `FieldLeanHardwareDag`
 `modules.Spine → Module_186 → Module_187 → Module_188 → Module_189`), the
 multi-math-system stock categorical engine (`FieldLean.UniversalMath` across
 `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, and `OrderedField F`), all 9
-cross-module categorical bridge suites (`B01–B09`), and `FieldLean.DiscoveredTheorems`
-(`37/37` Batch 1 + Batch 2 `M186–M189` multi-system lifted theorems) into ONE
-connected zero-axiom Lean 4.15.0 proof environment (`0 propext`, `0 Quot.sound`,
-`0 Classical.choice`, `0 sorryAx`).
+cross-module categorical bridge suites (`B01–B09`), `FieldLean.DiscoveredTheorems`
+(`37/37` Batch 1 + Batch 2 `M186–M189` multi-system lifted theorems), and the
+13th formal SoC specification (`specs.spec_multisystem_complex_spef_gf5_foundry_soc`)
+into ONE connected zero-axiom Lean 4.15.0 proof environment (`0 propext`,
+`0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 ================================================================================
 -/
 
@@ -153,8 +155,38 @@ theorem field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
   have hd := disc_four_system_m186_to_m189_ring_field_complex_gf5_grand_synthesis CR (K := K) (F := F)
   exact ⟨hd.1.1, hd.1.2.1, hd.2.1.1, hd.2.1.2.2, hd.2.2.1.2, ⟨hd.2.2.2.1.1, hd.2.2.2.2⟩⟩
 
+/-- **Unified Multi-System Hardware SoC Specification Root
+    (`field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom`)**:
+    Wires `lean/specs/spec_multisystem_complex_spef_gf5_foundry_soc.lean` (`Spec 13`) directly into
+    `FieldLean.All`, certifying the `(4, 4)`-port `125 MHz` mixed-signal SoC Graph IR, `16`-sink
+    `ComplexExt F` AC/Laplace `H`-tree + `SPEF` signoff, and `GF5` Boucherot / `SVPWM` / `8`-stage
+    compensation-free `CORDIC` / `SPEF` foundry oracles with zero axioms! -/
+theorem field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
+    {F : Type u} [OrderedField F]
+    (r_wire ωL_wire g_leak ωC_wire σ ω : F)
+    (armBase Z_buf Y_buf t_intr Z_sink : ComplexExt F)
+    (s1 s2 : Fin 4 → Bool)
+    (b0 b1 b2 b3 b4 b5 b6 b7 : Bool) (xy0 : GF5 × GF5) :
+    (spec13InferPorts spec_multisystem_complex_spef_gf5_foundry_soc.graph = some (4, 4) ∧
+     spec13IsCombLoopFree spec_multisystem_complex_spef_gf5_foundry_soc.graph = true) ∧
+    (let treeC := spec13Complex16SinkHTree armBase Z_buf Y_buf t_intr Z_sink
+     let skewC := disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 4 treeC s1 -
+                  disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 4 treeC s2
+     skewC.re = (0 : F) ∧ skewC.im = (0 : F)) ∧
+    (spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
+     disc_ringCordicNormSq univGF5CommRingCore
+       (disc_ringCordicPipeline univGF5CommRingCore
+         (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =
+       disc_ringCordicNormSq univGF5CommRingCore xy0) := by
+  have hs :=
+    spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
+      r_wire ωL_wire g_leak ωC_wire σ ω armBase Z_buf Y_buf t_intr Z_sink
+      s1 s2 b0 b1 b2 b3 b4 b5 b6 b7 xy0
+  exact ⟨⟨hs.1.1, hs.1.2.1⟩, ⟨hs.2.1.2.1, hs.2.1.2.2⟩, ⟨hs.2.2.2.1.1, hs.2.2.2.1.2.2⟩⟩
+
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
+#print axioms field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
 
 end AxiomaticCircuits
