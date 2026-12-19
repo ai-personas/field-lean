@@ -28,6 +28,7 @@ import FieldLean.Bridges.B08_FrontierCohomology
 import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
 import specs.spec_multisystem_complex_spef_gf5_foundry_soc
+import specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc
 
 set_option autoImplicit false
 
@@ -37,17 +38,17 @@ universe u
 
 /-!
 ================================================================================
-UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES + SPEC 13)
+UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES + SPECS 13 & 14)
 ================================================================================
 Imports all 189 FieldLean modules (`M01–M189`, including `FieldLeanHardwareDag`
 `modules.Spine → Module_186 → Module_187 → Module_188 → Module_189`), the
 multi-math-system stock categorical engine (`FieldLean.UniversalMath` across
 `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, and `OrderedField F`), all 9
 cross-module categorical bridge suites (`B01–B09`), `FieldLean.DiscoveredTheorems`
-(`53/53` Batch 1 + Batch 2 + Batch 3 multi-system lifted theorems), and the
-13th formal SoC specification (`specs.spec_multisystem_complex_spef_gf5_foundry_soc`)
-into ONE connected zero-axiom Lean 4.15.0 proof environment (`0 propext`,
-`0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
+(`53/53` Batch 1 + Batch 2 + Batch 3 multi-system lifted theorems), and formal
+multi-system SoC specifications `Spec 13` & `Spec 14` (`lean/specs/`) into ONE
+connected zero-axiom Lean 4.15.0 proof environment (`0 propext`, `0 Quot.sound`,
+`0 Classical.choice`, `0 sorryAx`).
 ================================================================================
 -/
 
@@ -155,8 +156,8 @@ theorem field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
   have hd := disc_four_system_m186_to_m189_ring_field_complex_gf5_grand_synthesis CR (K := K) (F := F)
   exact ⟨hd.1.1, hd.1.2.1, hd.2.1.1, hd.2.1.2.2, hd.2.2.1.2, ⟨hd.2.2.2.1.1, hd.2.2.2.2⟩⟩
 
-/-- **Unified Multi-System Hardware SoC Specification Root
-    (`field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom`)**:
+/-- **Unified Multi-System Hardware SoC Specification Root (`Spec 13`,
+    `field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom`)**:
     Wires `lean/specs/spec_multisystem_complex_spef_gf5_foundry_soc.lean` (`Spec 13`) directly into
     `FieldLean.All`, certifying the `(4, 4)`-port `125 MHz` mixed-signal SoC Graph IR, `16`-sink
     `ComplexExt F` AC/Laplace `H`-tree + `SPEF` signoff, and `GF5` Boucherot / `SVPWM` / `8`-stage
@@ -222,10 +223,52 @@ theorem field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
     disc_four_system_batch3_maxwell_cauer_stern_brocot_brune_grand_synthesis CR (K := K) (F := F)
   exact ⟨⟨hb3.1.2.1, hb3.1.2.2⟩, ⟨hb3.2.1.2.2, hb3.2.1.2.1⟩, hb3.2.2.1, hb3.2.2.2⟩
 
+/-- **Unified Multi-System RF Kurokawa, Non-Planar `K_{3,3}/K_5` & `GF(5)` Yee/`[2;2]`-Cauer BIST Spec Root
+    (`Spec 14`, `field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axiom`)**:
+    Wires `lean/specs/spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc.lean` (`Spec 14`) directly
+    into `FieldLean.All`, certifying the `250 MHz` `24`-block SoC Graph IR, full complex-port Kurokawa
+    Brune–Cayley round-trip involution & `32`-sink `H`-tree zero skew, arbitrary-branch non-planar
+    `K_{3,3}`/`K_5` complex transformer synthesis, and `GF(5)` Yee-plaquette / open-torsion fault detector /
+    complete `[2; 2]` resonant-null Cauer surjectivity / Galois-imaginary Brune–Cayley BIST! -/
+theorem field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axiom
+    {F : Type u} [OrderedField F]
+    (r_wire ωL_wire g_leak ωC_wire : F)
+    (armBase Z_buf Y_buf t_intr Z_sink : ComplexExt F)
+    (s1 s2 : Fin 5 → Bool)
+    (Z0 : ComplexExt F) (hZ0_re : Z0.re ≠ (0 : F))
+    (z_b33 i_b33 v_p33 i_p33 : Fin 9 → ComplexExt F)
+    (z_b5 i_b5 v_p5 i_p5 : Fin 10 → ComplexExt F) :
+    let hZ0_ne : Z0 ≠ (0 : ComplexExt F) := fun h0 => hZ0_re (congrArg ComplexExt.re h0)
+    let S33 := spec14ComplexK33Synthesis Z0 hZ0_ne z_b33 i_b33 v_p33 i_p33
+    let S5 := spec14ComplexK5Synthesis Z0 hZ0_ne z_b5 i_b5 v_p5 i_p5
+    (spec14InferPorts spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc.graph = some (4, 4) ∧
+     spec14IsCombLoopFree spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc.graph = true) ∧
+    (spec14KurokawaGamma Z0 Z0 = ComplexExt.zero ∧
+     ∀ (Z : ComplexExt F), Z + disc_complexConj Z0 ≠ ComplexExt.zero →
+       spec14KurokawaImpedance Z0 (spec14KurokawaGamma Z0 Z) = Z) ∧
+    (S33.G = disc_k33Graph ∧ S5.G = disc_k5Graph ∧
+     m175_nof_dot (disc_cauerDualV S33) (disc_cauerDualI S33) = S33.V_port * S33.I_port ∧
+     m175_nof_dot (disc_cauerDualV S5) (disc_cauerDualI S5) = S5.V_port * S5.I_port) ∧
+    (spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
+     (∀ (Z_stock Z_target : GF5), Z_stock ≠ GF5.z0 →
+       disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
+       disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
+     (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
+       (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3)))) := by
+  have hs14 :=
+    spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
+      r_wire ωL_wire g_leak ωC_wire armBase Z_buf Y_buf t_intr Z_sink
+      s1 s2 Z0 hZ0_re z_b33 i_b33 v_p33 i_p33 z_b5 i_b5 v_p5 i_p5
+  exact ⟨⟨hs14.1.1, hs14.1.2.1⟩,
+         ⟨hs14.2.1.1, fun Z hden => (hs14.2.1.2.1 Z hden).1⟩,
+         ⟨hs14.2.2.1.1, hs14.2.2.1.2.1, hs14.2.2.1.2.2.1, hs14.2.2.1.2.2.2.1⟩,
+         ⟨hs14.2.2.2.1.2.1, hs14.2.2.2.1.2.2.1, hs14.2.2.2.1.2.2.2⟩⟩
+
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
 #print axioms field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
 #print axioms field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
+#print axioms field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axiom
 
 end AxiomaticCircuits

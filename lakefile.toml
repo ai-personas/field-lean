@@ -176,7 +176,10 @@ roots = ["FieldLean.DiscoveredTheorems"]
 
 [[lean_lib]]
 name = "FieldLeanSpecs"
-roots = ["specs.spec_multisystem_complex_spef_gf5_foundry_soc"]
+roots = [
+  "specs.spec_multisystem_complex_spef_gf5_foundry_soc",
+  "specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc"
+]
 
 [[lean_lib]]
 name = "FieldLeanBridges"
