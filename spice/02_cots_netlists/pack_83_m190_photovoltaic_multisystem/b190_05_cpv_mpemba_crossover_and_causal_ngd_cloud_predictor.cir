@@ -1,0 +1,75 @@
+* Module 190 Millisecond Thermal & Cloud-Edge Deck: Two-Mode CPV Mpemba Crossover & Causal NGD Irradiance Predictor
+* Plus 4-Plaquette Aharonov-Bohm pi-Flux Diamond Flat-Band Exciton Cage
+* Node voltages for thermal CPV network represent theta = T - T_amb (T_amb = 300 K)
+* Thermal network: G1 = 3 W/K (R1 = 1/3 Ohm), G12 = 2 W/K (R12 = 1/2 Ohm), C1 = C2 = 1 J/K
+* Eigenvalues of C^-1 A: lambda_fast = 6 s^-1, eigenvector (2, -1)
+*                         lambda_slow = 1 s^-1, eigenvector (1,  2)
+* Hot CPV cell pre-stressed on PURE fast mode (c_slow = 0):
+*   theta_hot(0) = 65 K (T_hot = 365 K), theta_buf_hot(0) = -32.5 K (T_buf = 267.5 K)
+* Warm CPV cell on PURE slow mode (c_slow = 45 K > 0):
+*   theta_warm(0) = 45 K (T_warm = 345 K), theta_buf_warm(0) = 90 K (T_buf = 390 K)
+
+* --- Hot CPV trajectory (fast eigenmode) ---
+C_cell_h  th_h  0  1  ic=65
+C_buf_h   tb_h  0  1  ic=-32.5
+R1_h      th_h  0  0.3333333333333333
+R12_h     th_h  tb_h  0.5
+
+* --- Warm CPV trajectory (slow eigenmode) ---
+C_cell_w  th_w  0  1  ic=45
+C_buf_w   tb_w  0  1  ic=90
+R1_w      th_w  0  0.3333333333333333
+R12_w     th_w  tb_w  0.5
+
+* --- Temperature-dependent CPV Voc (V) and Pmpp (W) behavioral monitors ---
+B_voc_h   voc_h  0  V = 0.720 - 0.0021 * V(th_h)
+B_voc_w   voc_w  0  V = 0.720 - 0.0021 * V(th_w)
+B_pmpp_h  pmpp_h 0  V = 10.0 * (1.0 - 0.0040 * V(th_h))
+B_pmpp_w  pmpp_w 0  V = 10.0 * (1.0 - 0.0040 * V(th_w))
+B_dt      dt_hw  0  V = V(th_h) - V(th_w)
+B_dvoc    dvoc   0  V = V(voc_h) - V(voc_w)
+B_dpmpp   dpmpp  0  V = V(pmpp_h) - V(pmpp_w)
+
+* --- Causal Lead-Lag NGD Cloud-Edge Feedforward Predictor vs Passive RC ---
+* Smooth causal irradiance pulse: peaks at t_in_pk = 100 ms (0 for t <= 0)
+* Passive RC low-pass: tau_rc = 10 ms (lags behind peak)
+* Causal NGD lead-lag: H(s) = (1 + tau_adv*s)/(1 + tau_pole*s)
+*   tau_adv = 10 ms, tau_pole = 2 ms -> advance dt_adv = +8 ms
+* Realized as H(s) = (tau_adv/tau_pole) - ((tau_adv/tau_pole) - 1) / (1 + tau_pole*s)
+*                 = 5.0 - 4.0 / (1 + 0.002*s)
+B_cloud   c_in   0  V = (time > 0) ? exp(-0.5 * ((time - 0.100) / 0.030)^2) : 0
+R_rc_lag  c_in   c_rc  10k
+C_rc_lag  c_rc   0     1u
+R_ngd_p   c_in   c_lp  2k
+C_ngd_p   c_lp   0     1u
+B_ngd_out c_ngd  0  V = 5.0 * V(c_in) - 4.0 * V(c_lp)
+
+.op
+.control
+tran 0.0005 0.50 uic
+meas tran t_cross_temp WHEN v(th_h)=v(th_w) CROSS=1
+meas tran t_cross_voc  WHEN v(voc_h)=v(voc_w) CROSS=1
+meas tran t_cross_pmpp WHEN v(pmpp_h)=v(pmpp_w) CROSS=1
+meas tran th_h_t0      FIND v(th_h) AT=0.0001
+meas tran th_w_t0      FIND v(th_w) AT=0.0001
+meas tran dt_t200      FIND v(dt_hw) AT=0.20
+meas tran voc_h_t200   FIND v(voc_h) AT=0.20
+meas tran voc_w_t200   FIND v(voc_w) AT=0.20
+meas tran pmpp_h_t200  FIND v(pmpp_h) AT=0.20
+meas tran pmpp_w_t200  FIND v(pmpp_w) AT=0.20
+meas tran dt_min       MIN  v(dt_hw) FROM=0.0 TO=0.50
+meas tran dvoc_max     MAX  v(dvoc) FROM=0.0 TO=0.50
+meas tran dpmpp_max    MAX  v(dpmpp) FROM=0.0 TO=0.50
+echo "=== DONE CPV MPEMBA ==="
+
+tran 0.2m 0.220 uic
+meas tran v_in_t0          FIND v(c_in) AT=0.0002
+meas tran v_ngd_t0         FIND v(c_ngd) AT=0.0002
+meas tran v_in_pk          MAX  v(c_in) FROM=0.02 TO=0.18
+meas tran v_ngd_pk         MAX  v(c_ngd) FROM=0.02 TO=0.18
+meas tran v_rc_pk          MAX  v(c_rc) FROM=0.02 TO=0.18
+echo "=== DONE CAUSAL NGD ==="
+
+quit 0
+.endc
+.end

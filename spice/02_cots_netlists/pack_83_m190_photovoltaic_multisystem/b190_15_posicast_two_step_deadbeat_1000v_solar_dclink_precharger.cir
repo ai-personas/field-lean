@@ -1,0 +1,35 @@
+* Track S09: Direct 1000 V Solar Contactor Double-Overshoot vs 2-Step Posicast Pre-Charger
+* Parameters: V_str = 1000 V, L = 1 mH, C = 100 uF, R_s = 10 mOhm (Q ~ 316)
+* Z_0 = sqrt(L/C) = 3.16227766 Ohm, T_half = pi*sqrt(L*C) = 993.4588 us
+* Direct contactor: 1000 V step -> ~1995 V peak, ~315.4 A peak inrush
+* 2-Step Posicast: 500 V [0, T_half] -> 1000 V [T_half, inf) -> deadbeat 1000 V, ~157.7 A peak
+
+* --- 1. Direct 1000 V Solar Contactor Closure ---
+V_dir n_d_src 0 1000.0
+R_dir n_d_src n_d_r 0.010
+L_dir n_d_r n_d_cap 1.0e-3 ic=0
+C_dir n_d_cap 0 100.0e-6 ic=0
+
+* --- 2. 2-Step Half-Amplitude Posicast Pre-Charger (500 V -> 1000 V at T_half) ---
+V_pos n_p_src 0 PWL(0 500.0 993.4588u 500.0 993.4688u 1000.0 4m 1000.0)
+R_pos n_p_src n_p_r 0.010
+L_pos n_p_r n_p_cap 1.0e-3 ic=0
+C_pos n_p_cap 0 100.0e-6 ic=0
+
+.control
+  tran 1u 3.5m 0 1u uic
+  meas tran v_dir_pk MAX v(n_d_cap) FROM=0 TO=3.5m
+  meas tran i_dir_pk MAX i(L_dir) FROM=0 TO=3.5m
+  meas tran v_pos_at_half FIND v(n_p_cap) AT=993.46u
+  meas tran i_pos_at_half FIND i(L_pos) AT=993.46u
+  meas tran v_pos_pk MAX v(n_p_cap) FROM=0 TO=3.5m
+  meas tran i_pos_pk MAX i(L_pos) FROM=0 TO=3.5m
+  meas tran v_pos_post_min MIN v(n_p_cap) FROM=1.0m TO=3.5m
+  meas tran v_pos_post_max MAX v(n_p_cap) FROM=1.0m TO=3.5m
+  let v_pos_post_pp = v_pos_post_max - v_pos_post_min
+  let inrush_ratio = i_pos_pk / i_dir_pk
+  echo "=== POSICAST PRE-CHARGER RESULTS ==="
+  print v_dir_pk i_dir_pk v_pos_at_half i_pos_at_half v_pos_pk i_pos_pk v_pos_post_pp inrush_ratio
+  quit
+.endc
+.end

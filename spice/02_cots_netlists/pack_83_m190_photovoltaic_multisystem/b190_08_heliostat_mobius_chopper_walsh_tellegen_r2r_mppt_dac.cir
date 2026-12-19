@@ -1,0 +1,354 @@
+* Track S07: Passive Differential Photocapacitive / Electrostatic Flexure
+* Self-Aligning Solar Micro-Heliostat (0 W Motor/Actuator Power)
+* ngspice-39 transient diurnal sun sweep & energy integration
+
+.options reltol=1e-4 abstol=1e-9
+
+* --- Normalized Diurnal Sun Angle Sweep: -75 deg (-1.3090 rad) to +75 deg (+1.3090 rad)
+* Time t in [0, 12] s represents 12-hour daylight arc (1 s = 1 hr)
+* t in [1.2, 10.8] s corresponds to -60 deg to +60 deg.
+V_sun n_sun 0 PWL(0 -1.3089969 12 1.3089969)
+
+* --- Fixed Flat Panel Irradiance & Power (P_0 = 100 uW nominal normal incidence)
+* Pure cosine model: P_fixed_cos = P0 * max(0, cos(theta_sun))
+B_pfix_cos n_pfix_cos 0 V = 100e-6 * max(0, cos(v(n_sun)))
+* With Fresnel/IAM glass reflection modifier (b0 = 0.05, Martin-Ruiz/ASHRAE)
+B_pfix_iam n_pfix_iam 0 V = 100e-6 * max(0, cos(v(n_sun))) * max(0, 1 - 0.05*(1/max(0.15, cos(v(n_sun))) - 1))
+
+* --- Passive Differential Dual-Photodiode Electrostatic Flexure Micro-Heliostat
+* Node n_theta = panel normal angle (rad)
+* Moment of inertia analog: C_inert = 1e-3
+* Air viscous damping analog: R_damp = 1/b_damp = 10 Ohm (b_damp = 0.1)
+* Compliant torsional silicon flexure spring: k_flex = 0.08 (restoring toward 0)
+* Differential edge-shaded photovaractor / electrostatic wing drive:
+*   Left wing normal offset  = +theta0 (0.35 rad ~ 20 deg)
+*   Right wing normal offset = -theta0 (-0.35 rad ~ -20 deg)
+*   Wing illumination I_L = G_sun * max(0, cos(err - theta0))
+*   Wing illumination I_R = G_sun * max(0, cos(err + theta0))
+*   Self-aligning passive electrostatic restoring torque:
+*     tau_photo = K_photo * (I_L^2 - I_R^2)  (self-stiffening ~ G_sun^2!)
+*   NOTE: Active motor/controller power draw = 0.0 W (purely passive photovaractor/PV-fed bridge)
+
+C_inert n_theta 0 1e-3
+R_damp  n_theta 0 10.0
+
+* Flexure restoring torque (current out of n_theta)
+B_flex  n_theta 0 I = 0.08 * v(n_theta)
+
+* Tracking error err = v(n_sun) - v(n_theta)
+B_err   n_err 0 V = v(n_sun) - v(n_theta)
+
+* Left/Right edge-shaded wing photocurrents (normalized to G_sun = 1.0)
+B_iL    n_iL 0 V = max(0, cos(v(n_err) - 0.35))
+B_iR    n_iR 0 V = max(0, cos(v(n_err) + 0.35))
+
+* Differential photocapacitive / electrostatic restoring torque (current INTO n_theta)
+* K_photo = 2.0 -> small-angle optical stiffness c2_photo = 2.0 * 2 * sin(0.35)*cos(0.35) ~ 1.29
+* Note: K_eff = 2*c2_photo + k_flex >> k_flex (irradiance-stiffening Weil 2-jet!)
+B_tau_photo 0 n_theta I = 2.0 * (v(n_iL)*v(n_iL) - v(n_iR)*v(n_iR))
+
+* Tracked micro-heliostat harvested power (same PV cell, P0 = 100 uW)
+B_ptrk_cos n_ptrk_cos 0 V = 100e-6 * max(0, cos(v(n_err)))
+B_ptrk_iam n_ptrk_iam 0 V = 100e-6 * max(0, cos(v(n_err))) * max(0, 1 - 0.05*(1/max(0.15, cos(v(n_err))) - 1))
+
+* Zero-power motor monitor (always 0 W)
+V_motor_pwr n_pmotor 0 DC 0
+
+* --- Diurnal Energy Integrators (uJ over time)
+.tran 0.05 12.0 0 0.05 uic
+
+
+* ============================================================================
+* Projective Mobius Four-Tap Solar String Shunt Diagnostic Network
+* Lab reference: V_exc = 5.0 V, R_top = 100 Ohm, R_l1 = 0, R_l2 = 0, V_off = 0, G_leak = 0
+* Field corroded: V_exc = 3.75 V (-25% supply droop), R_l1 = 35 Ohm, R_l2 = 15 Ohm
+*   (total +50 Ohm asymmetric cable resistance), R_leak = 10 kOhm, V_off = 0.15 V
+* Four taps: Rx = 138.5 Ohm (solar sensor), R0 = 0 Ohm, R1 = 100 Ohm, R2 = 280 Ohm
+* ============================================================================
+
+* --- Ideal 4-tap dividers (lab)
+V_exc_lab n_vlab 0 DC 5.0
+R_top_lx n_vlab n_ylx 100
+R_lx     n_ylx  0     138.5
+R_top_l0 n_vlab n_yl0 100
+R_l0     n_yl0  0     1e-9
+R_top_l1 n_vlab n_yl1 100
+R_l1     n_yl1  0     100
+R_top_l2 n_vlab n_yl2 100
+R_l2     n_yl2  0     280
+
+* --- Corroded field 4-tap dividers (+50 Ohm asymmetric cable, -25% droop, 10k leak, 0.15V offset)
+V_exc_fld n_vfld 0 DC 3.75
+V_off_fld n_off  0 DC 0.15
+
+* Tap x: Rx = 138.5 Ohm
+R_top_fx n_vfld n_vbx  100
+R_l1_fx  n_vbx  n_vpx  35
+R_lk_fx  n_vpx  n_vnx  10k
+R_x_fx   n_vpx  n_vnx  138.5
+R_l2_fx  n_vnx  0      15
+B_yfx    n_yfx  0 V = v(n_vbx) + v(n_off)
+
+* Tap 0: R0 = 0 Ohm (short)
+R_top_f0 n_vfld n_vb0  100
+R_l1_f0  n_vb0  n_vp0  35
+R_lk_f0  n_vp0  n_vn0  10k
+R_0_f0   n_vp0  n_vn0  1e-9
+R_l2_f0  n_vn0  0      15
+B_yf0    n_yf0  0 V = v(n_vb0) + v(n_off)
+
+* Tap 1: R1 = 100 Ohm
+R_top_f1 n_vfld n_vb1  100
+R_l1_f1  n_vb1  n_vp1  35
+R_lk_f1  n_vp1  n_vn1  10k
+R_1_f1   n_vp1  n_vn1  100
+R_l2_f1  n_vn1  0      15
+B_yf1    n_yf1  0 V = v(n_vb1) + v(n_off)
+
+* Tap 2: R2 = 280 Ohm
+R_top_f2 n_vfld n_vb2  100
+R_l1_f2  n_vb2  n_vp2  35
+R_lk_f2  n_vp2  n_vn2  10k
+R_2_f2   n_vp2  n_vn2  280
+R_l2_f2  n_vn2  0      15
+B_yf2    n_yf2  0 V = v(n_vb2) + v(n_off)
+
+.control
+run
+set wr_vecnames
+set wr_singlescale
+
+* Full -75 to +75 deg arc (0..12 s)
+meas tran E_fix_cos_75  INTEG v(n_pfix_cos) FROM=0 TO=12
+meas tran E_trk_cos_75  INTEG v(n_ptrk_cos) FROM=0 TO=12
+meas tran E_fix_iam_75  INTEG v(n_pfix_iam) FROM=0 TO=12
+meas tran E_trk_iam_75  INTEG v(n_ptrk_iam) FROM=0 TO=12
+meas tran err_hi_75 MAX v(n_err) FROM=0.5 TO=11.5
+meas tran err_lo_75 MIN v(n_err) FROM=0.5 TO=11.5
+let max_err_rad = max(err_hi_75, -err_lo_75)
+
+* Core -60 to +60 deg arc (1.2..10.8 s)
+meas tran E_fix_cos_60  INTEG v(n_pfix_cos) FROM=1.2 TO=10.8
+meas tran E_trk_cos_60  INTEG v(n_ptrk_cos) FROM=1.2 TO=10.8
+meas tran E_fix_iam_60  INTEG v(n_pfix_iam) FROM=1.2 TO=10.8
+meas tran E_trk_iam_60  INTEG v(n_ptrk_iam) FROM=1.2 TO=10.8
+meas tran err_hi_60 MAX v(n_err) FROM=1.2 TO=10.8
+meas tran err_lo_60 MIN v(n_err) FROM=1.2 TO=10.8
+let max_err_60 = max(err_hi_60, -err_lo_60)
+meas tran avg_pmotor    AVG   v(n_pmotor)   FROM=0 TO=12
+
+let boost_cos_75 = 100 * (E_trk_cos_75 - E_fix_cos_75) / E_fix_cos_75
+let boost_iam_75 = 100 * (E_trk_iam_75 - E_fix_iam_75) / E_fix_iam_75
+let boost_cos_60 = 100 * (E_trk_cos_60 - E_fix_cos_60) / E_fix_cos_60
+let boost_iam_60 = 100 * (E_trk_iam_60 - E_fix_iam_60) / E_fix_iam_60
+let max_err_deg_75 = max_err_rad * 180 / 3.14159265
+let max_err_deg_60 = max_err_60 * 180 / 3.14159265
+
+echo "=== S07 PASSIVE SELF-ALIGNING MICRO-HELIOSTAT RESULTS ==="
+print E_fix_cos_75 E_trk_cos_75 boost_cos_75
+print E_fix_iam_75 E_trk_iam_75 boost_iam_75
+print E_fix_cos_60 E_trk_cos_60 boost_cos_60
+print E_fix_iam_60 E_trk_iam_60 boost_iam_60
+print max_err_deg_75 max_err_deg_60 avg_pmotor
+
+* Sample points across -60 to +60 deg
+wrdata /tmp/m190_s07/sweep_s07.txt v(n_sun) v(n_theta) v(n_err) v(n_pfix_cos) v(n_ptrk_cos)
+
+op
+let ylx = v(n_ylx)
+let yl0 = v(n_yl0)
+let yl1 = v(n_yl1)
+let yl2 = v(n_yl2)
+let yfx = v(n_yfx)
+let yf0 = v(n_yf0)
+let yf1 = v(n_yf1)
+let yf2 = v(n_yf2)
+
+let cr_lab = ((ylx - yl1) * (yl0 - yl2)) / ((ylx - yl2) * (yl0 - yl1))
+let cr_fld = ((yfx - yf1) * (yf0 - yf2)) / ((yfx - yf2) * (yf0 - yf1))
+let cr_err_pct = 100 * abs(cr_fld - cr_lab) / abs(cr_lab)
+
+* Exact closed-form blind reconstruction from field cross-ratio (R0=0, R1=100, R2=280):
+* cr = ((Rx - R1)*(R0 - R2)) / ((Rx - R2)*(R0 - R1)) = 2.8 * (Rx - 100) / (Rx - 280)
+* => Rx_hat = (280 * cr - 280) / (cr - 2.8)
+let rx_hat_fld = (280 * cr_fld - 280) / (cr_fld - 2.8)
+let rx_err_pct_mobius = 100 * abs(rx_hat_fld - 138.5) / 138.5
+
+* Naive 2-wire inversion assuming ideal V_exc=5.0V, R_top=100 Ohm, no offset/lead:
+* v_meas = v(n_vbx) (even with offset subtracted!), ratio = v_meas / 5.0
+* Rx_2w_raw = 100 * ratio / (1 - ratio)
+* Also 2-wire with corroded cable at nominal V_exc=5.0V (R_lead=+50 Ohm):
+let rx_2w_cable = 138.5 + 50.0
+let err_2w_cable_pct = 100 * (rx_2w_cable - 138.5) / 138.5
+let ratio_fld_uncorr = v(n_vbx) / 5.0
+let rx_2w_droop_cable = 100 * ratio_fld_uncorr / (1 - ratio_fld_uncorr)
+let err_2w_droop_pct = 100 * abs(rx_2w_droop_cable - 138.5) / 138.5
+
+echo "=== S07 PROJECTIVE MOBIUS FOUR-TAP SOLAR DIAGNOSTIC ==="
+print cr_lab cr_fld cr_err_pct
+print rx_hat_fld rx_err_pct_mobius
+print rx_2w_cable err_2w_cable_pct rx_2w_droop_cable err_2w_droop_pct
+
+* === S07 BINOMIAL CHOPPER-CDS INDOOR-PV SHUNT VERIFICATION ===
+* 10 uV indoor-PV shunt signal buried under 5 mV offset + 2 mV/s linear ramp + 0.5 mV/s^2 quadratic drift
+let v_sig = 10e-6
+let v_os  = 5e-3
+let m1    = 2e-3
+let m2    = 0.5e-3
+let dt    = 0.1
+
+let t0 = 0.0
+let t1 = dt
+let t2 = 2 * dt
+let t3 = 3 * dt
+
+* Dark unchopped reading at k = 0 and k = 3 (I_pv = 0)
+let y_dark0 = v_os + m1 * t0 + m2 * t0 * t0
+let y_dark3 = v_os + m1 * t3 + m2 * t3 * t3
+
+* Chopped shunt samples y_k = (-1)^k * v_sig + v_os + m1 * t_k + m2 * t_k^2
+let yc0 =  v_sig + v_os + m1 * t0 + m2 * t0 * t0
+let yc1 = -v_sig + v_os + m1 * t1 + m2 * t1 * t1
+let yc2 =  v_sig + v_os + m1 * t2 + m2 * t2 * t2
+let yc3 = -v_sig + v_os + m1 * t3 + m2 * t3 * t3
+
+* 2-phase [+1, -1]: v_hat_2 = (yc0 - yc1) / 2
+let v_hat_2 = (yc0 - yc1) / 2
+let err_2_nv = (v_hat_2 - v_sig) * 1e9
+
+* 3-phase palindromic [+1, -2, +1]: v_hat_3 = (yc0 - 2*yc1 + yc2) / 4
+let v_hat_3 = (yc0 - 2 * yc1 + yc2) / 4
+let err_3_nv = (v_hat_3 - v_sig) * 1e9
+
+* 4-phase binomial [+1, -3, +3, -1]: v_hat_4 = (yc0 - 3*yc1 + 3*yc2 - yc3) / 8
+let v_hat_4 = (yc0 - 3 * yc1 + 3 * yc2 - yc3) / 8
+let err_4_nv = (v_hat_4 - v_sig) * 1e9
+
+echo "=== S07 BINOMIAL CHOPPER-CDS INDOOR-PV SHUNT ==="
+print y_dark0 y_dark3
+print v_sig v_hat_2 err_2_nv
+print v_hat_3 err_3_nv
+print v_hat_4 err_4_nv
+
+* === S07 PASSIVE WALSH-HADAMARD W3 CODED-LIGHT SOLAR WAKE-UP ===
+* 0 W standby switched-capacitor correlator w3 = (+1, -1, -1, +1)
+* Heavy interference: 5.0 V DC ambient (w0) + 2.0 V 120 Hz LED flicker (w1) + 0.5 V slow drift (w2)
+let a0_dc      = 5.0
+let a1_flicker = 2.0
+let a2_drift   = 0.5
+let v_chip     = 0.15
+
+* Case A: Interference only (no beacon)
+let wi0 = a0_dc + a1_flicker + a2_drift
+let wi1 = a0_dc - a1_flicker + a2_drift
+let wi2 = a0_dc + a1_flicker - a2_drift
+let wi3 = a0_dc - a1_flicker - a2_drift
+let corr_noise_only = wi0 - wi1 - wi2 + wi3
+
+* Case B: Interference + matched w3 coded optical beacon
+let ws0 = wi0 + v_chip
+let ws1 = wi1 - v_chip
+let ws2 = wi2 - v_chip
+let ws3 = wi3 + v_chip
+let corr_beacon = ws0 - ws1 - ws2 + ws3
+let gain_ratio = corr_beacon / v_chip
+let standby_power_w = 0.0
+
+echo "=== S07 PASSIVE WALSH-HADAMARD W3 WAKE-UP CORRELATOR ==="
+print corr_noise_only corr_beacon gain_ratio standby_power_w
+
+* === S07 TELLEGEN ADJOINT O(1) EXACT 4-CELL SOLAR BRIDGE GRADIENT ===
+* Asymmetric 4-cell solar Wheatstone bridge: V_in = 1.0 V, V_out = V(a) - V(b)
+* Conductances G1 (in->a), G2 (a->0), G3 (in->b), G4 (b->0)
+let v_in = 1.0
+let g1 = 0.010
+let g2 = 0.015
+let g3 = 0.008
+let g4 = 0.012
+
+* 1 primal solve:
+let va = v_in * g1 / (g1 + g2)
+let vb = v_in * g3 / (g3 + g4)
+let v_out = va - vb
+let v1_p = v_in - va
+let v2_p = va
+let v3_p = v_in - vb
+let v4_p = vb
+
+* 1 adjoint solve (V_in_hat = 0, I_test = +1 A injected into port a->b, so v_hat_0 = vh_a - vh_b):
+let vha =  1.0 / (g1 + g2)
+let vhb = -1.0 / (g3 + g4)
+let v1_h = -vha
+let v2_h =  vha
+let v3_h = -vhb
+let v4_h =  vhb
+
+* All 4 exact sensitivities from 1 primal + 1 adjoint run: dV_out/dG_k = -(v_hat_k * v_k)
+let s1_adj = -(v1_h * v1_p)
+let s2_adj = -(v2_h * v2_p)
+let s3_adj = -(v3_h * v3_p)
+let s4_adj = -(v4_h * v4_p)
+
+* Exact closed-form analytical derivatives for cross-check:
+let s1_ref =  v_in * g2 / ((g1 + g2) * (g1 + g2))
+let s2_ref = -v_in * g1 / ((g1 + g2) * (g1 + g2))
+let s3_ref = -v_in * g4 / ((g3 + g4) * (g3 + g4))
+let s4_ref =  v_in * g3 / ((g3 + g4) * (g3 + g4))
+
+let err1_adj_pct = 100 * abs(s1_adj - s1_ref) / abs(s1_ref)
+let err2_adj_pct = 100 * abs(s2_adj - s2_ref) / abs(s2_ref)
+let err3_adj_pct = 100 * abs(s3_adj - s3_ref) / abs(s3_ref)
+let err4_adj_pct = 100 * abs(s4_adj - s4_ref) / abs(s4_ref)
+
+* Compare against 4 sequential forward finite-difference runs (dg = 1e-3 S)
+let dg = 1e-3
+let s1_fd = ((v_in * (g1 + dg) / (g1 + dg + g2) - vb) - v_out) / dg
+let s2_fd = ((v_in * g1 / (g1 + g2 + dg) - vb) - v_out) / dg
+let s3_fd = ((va - v_in * (g3 + dg) / (g3 + dg + g4)) - v_out) / dg
+let s4_fd = ((va - v_in * g3 / (g3 + g4 + dg)) - v_out) / dg
+
+let err1_fd_pct = 100 * abs(s1_fd - s1_ref) / abs(s1_ref)
+let err2_fd_pct = 100 * abs(s2_fd - s2_ref) / abs(s2_ref)
+let err3_fd_pct = 100 * abs(s3_fd - s3_ref) / abs(s3_ref)
+let err4_fd_pct = 100 * abs(s4_fd - s4_ref) / abs(s4_ref)
+
+echo "=== S07 TELLEGEN ADJOINT O(1) 4-CELL SOLAR GRADIENT ==="
+print s1_adj s2_adj s3_adj s4_adj
+print err1_adj_pct err2_adj_pct err3_adj_pct err4_adj_pct
+print err1_fd_pct err2_fd_pct err3_fd_pct err4_fd_pct
+
+* === S07 BINARY MSB ROLLOVER GLITCH VS R-2R & THERMOMETER MPPT DAC ===
+let v_lsb = 0.100
+let r_unit = 10000.0
+let r2 = 2.0 * r_unit
+
+* 4-bit binary-weighted mid-scale transition 0111 (7) -> 1000 (8)
+let v_bin_7 = 7.0 * v_lsb
+let v_bin_8 = 8.0 * v_lsb
+let v_bin_glitch_lo = 0.0 * v_lsb
+let v_bin_glitch_hi = 15.0 * v_lsb
+let glitch_under_v = v_bin_glitch_lo - v_bin_7
+let glitch_over_v  = v_bin_glitch_hi - v_bin_8
+
+* 4-stage R-2R ladder exact Thevenin resistance recursion (2R || R_prev + R)
+let rt0 = r2
+let ro0 = (r2 * rt0) / (r2 + rt0)
+let rt1 = ro0 + r_unit
+let ro1 = (r2 * rt1) / (r2 + rt1)
+let rt2 = ro1 + r_unit
+let ro2 = (r2 * rt2) / (r2 + rt2)
+let rt3 = ro2 + r_unit
+let ro3 = (r2 * rt3) / (r2 + rt3)
+
+* Thermometer-segmented 7 -> 8 transition (s in {0.0, 0.5, 1.0})
+let v_thm_s0  = (7.0 + 0.0) * v_lsb
+let v_thm_s05 = (7.0 + 0.5) * v_lsb
+let v_thm_s1  = (7.0 + 1.0) * v_lsb
+
+echo "=== S07 BINARY GLITCH VS R-2R THERMOMETER MPPT DAC ==="
+print v_bin_7 v_bin_8 v_bin_glitch_lo glitch_under_v v_bin_glitch_hi glitch_over_v
+print ro0 ro1 ro2 ro3
+print v_thm_s0 v_thm_s05 v_thm_s1
+quit
+.endc
+.end

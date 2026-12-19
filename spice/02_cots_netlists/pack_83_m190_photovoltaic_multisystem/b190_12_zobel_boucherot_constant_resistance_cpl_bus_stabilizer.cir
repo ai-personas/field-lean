@@ -1,0 +1,63 @@
+* Track S09: Zobel-Boucherot Constant-Resistance Diplexer (Z_in = 10.000 Ohm, 1 Hz - 10 MHz)
+* + LC-Filtered 48 V Solar Bus Feeding Negative-Resistance CPL (P_0 = 144 W, R_cpl = -16 Ohm)
+
+.param R0=10
+.param Cz=1u
+.param Lz=100u
+
+* ---- 1. Standalone Zobel-Boucherot Diplexer AC Impedance Sweep (1 Hz - 10 MHz) ----
+Iac_z z_in 0 AC 1
+Rz1 z_in z_rc {R0}
+Cz1 z_rc 0 {Cz}
+Rz2 z_in z_rl {R0}
+Lz1 z_rl 0 {Lz}
+
+* ---- 2. Unbuffered LC-Filtered 48 V Solar Bus + Negative-Resistance CPL ----
+* Active negative resistance R_cpl = -16 Ohm (g_cpl = -0.0625 S) pumps energy into LC tank!
+Vsrc_u su 0 DC 48
+Rl_u su lu_a 0.05
+L_u lu_a bus_u 100u
+C_u bus_u 0 10u
+* Load step current trigger to excite instability at t = 100 us
+Istep_u bus_u 0 PULSE(0 1.0 100u 1u 1u 10u 10m)
+* Exact negative small-signal incremental conductance around 48 V: i = 3.0 - (v - 48)/16
+Bcpl_u bus_u 0 I = 3.0 - (v(bus_u) - 48.0) / 16.0
+
+* ---- 3. Zobel-Boucherot Stabilized 48 V Solar Bus + Same CPL ----
+* Shunt Zobel diplexer (R_0 = 10 Ohm, C_z = 1 uF, L_z = 100 uH) gives flat R_0 = 10 Ohm damping!
+* Net conductance: 1/10 - 1/16 = +0.0375 S > 0!
+Vsrc_z sz 0 DC 48
+Rl_z sz lz_a 0.05
+L_z lz_a bus_z 100u
+C_z bus_z 0 10u
+Rz_c bus_z bz_c {R0}
+Cz_b bz_c 0 {Cz}
+Rz_l bus_z bz_l {R0}
+Lz_b bz_l 0 {Lz}
+Istep_z bus_z 0 PULSE(0 1.0 100u 1u 1u 10u 10m)
+Bcpl_z bus_z 0 I = 3.0 - (v(bus_z) - 48.0) / 16.0
+
+.control
+* AC sweep across 1 Hz - 10 MHz confirming exact constant resistance 10.000 Ohm
+ac dec 20 1 10MEG
+let zmag = mag(v(z_in))
+let zph = 180.0 * ph(v(z_in)) / 3.141592653589793
+meas ac z_min MIN zmag FROM=1 TO=10MEG
+meas ac z_max MAX zmag FROM=1 TO=10MEG
+
+* Transient step response showing unbuffered LC-CPL instability vs Zobel deadbeat stability
+tran 1u 1.2m 0 1u
+meas tran vu_max MAX v(bus_u) FROM=100u TO=1.2m
+meas tran vu_min MIN v(bus_u) FROM=100u TO=1.2m
+meas tran vu_late_pp PP v(bus_u) FROM=800u TO=1.2m
+meas tran vz_max MAX v(bus_z) FROM=100u TO=1.2m
+meas tran vz_min MIN v(bus_z) FROM=100u TO=1.2m
+meas tran vz_late_pp PP v(bus_z) FROM=800u TO=1.2m
+
+echo "=== TRACK S09 ZOBEL-BOUCHEROT CPL STABILIZER RESULTS ==="
+print z_min z_max
+print vu_max vu_min vu_late_pp
+print vz_max vz_min vz_late_pp
+quit
+.endc
+.end

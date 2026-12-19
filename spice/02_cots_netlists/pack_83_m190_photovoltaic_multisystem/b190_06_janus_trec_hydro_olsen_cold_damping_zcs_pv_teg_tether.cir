@@ -1,0 +1,228 @@
+* Track S05: 24-Hour Tri-Mode Janus PV + 3 K Cold-Sky TR + Endothermic TREC + Hydrovoltaic/Olsen Co-Harvester
+* Benchtop SPICE Verification (ngspice-39)
+* Parameters: alpha_TREC = +1.4 mV/K, T_night = 285 K, T_day = 335 K (dT = 50 K), R_esr = 1.0 Ohm
+* Auxiliary co-harvest: morning-dew hydrovoltaic streaming + cloud-flicker Olsen ferroelectric cycle + evaporative PV cooling
+
+.param Is_d = 1e-3
+.param I_th_emit = 5.0e-3
+.param I_sun_pk = 25.0e-3
+.param R_load = 10.0
+
+.param T_night = 285.0
+.param T_day = 335.0
+.param alpha_trec = 1.4e-3
+.param V_cell_base = 0.500
+.param R_esr = 1.0
+.param I_cyc = 0.010
+.param Q_cyc = 1.0
+
+* Hydrovoltaic streaming + evaporative cooling parameters
+.param G_ek = 2.0e-6
+.param dP_evap_pk = 1.0e3
+.param R_hydro = 100.0
+.param L_vap_Jkg = 2.45e6
+.param J_mass_pk = 2.0e-5
+.param K_th_WK = 5.0
+.param V_oc_ref = 0.650
+.param beta_voc = 2.0e-3
+.param T_ref = 298.15
+
+* Olsen ferroelectric varactor cycle parameters (cloud-flicker T_low <-> T_high)
+.param P_low = 0.25
+.param P_high = 0.15
+.param V_low = 50.0
+.param V_high = 150.0
+.param area_pyro = 1.0e-4
+.param tau_cycle = 100.0
+
+* --- Unified Janus PV / Nighttime Cold-Sky TR Diode ---
+B_rad 0 n_j I = { I_sun_pk * max(0, sin(3.14159265359 * (time - 6) / 12)) }
+B_emit n_j 0 I = { I_th_emit }
+D_janus n_j 0 DMOD
+.model DMOD D(IS={Is_d} N=1.0 BV=100 IBV=1e-12)
+R_junc n_j 0 {R_load}
+B_hbridge n_rect 0 V = { abs(V(n_j)) }
+R_rect n_rect 0 {R_load}
+B_p_janus n_pj 0 V = { V(n_rect) * V(n_rect) / R_load }
+
+* --- Endothermic TREC Back-Layer (diurnal T_cell(t) between 285 K and 335 K) ---
+B_temp n_T 0 V = { T_night + (T_day - T_night) * max(0, sin(3.14159265359 * (time - 6) / 12)) }
+B_voc_trec n_voc 0 V = { V_cell_base + alpha_trec * (V(n_T) - T_night) }
+
+* Nighttime charge node (at T_night = 285 K, V_chg = V_oc(285K) + I_cyc * R_esr)
+V_trec_n n_tn 0 DC { V_cell_base }
+R_esr_n n_tn n_chg { R_esr }
+I_chg 0 n_chg DC { I_cyc }
+
+* Daytime discharge node (at T_day = 335 K, V_dis = V_oc(335K) - I_cyc * R_esr)
+V_trec_d n_td 0 DC { V_cell_base + alpha_trec * (T_day - T_night) }
+R_esr_d n_td n_dis { R_esr }
+I_dis n_dis 0 DC { I_cyc }
+
+* Isothermal control discharge node (at T_night = 285 K, V_dis_iso = V_oc(285K) - I_cyc * R_esr)
+V_trec_iso n_ti 0 DC { V_cell_base }
+R_esr_iso n_ti n_dis_iso { R_esr }
+I_dis_iso n_dis_iso 0 DC { I_cyc }
+
+* --- Coupled Morning-Dew Hydrovoltaic Streaming + Evaporative PV Cooling ---
+* Active evaporation window peaked around morning/early afternoon (5 h to 17 h)
+B_dpevap n_dp 0 V = { dP_evap_pk * max(0, sin(3.14159265359 * (time - 5) / 12)) }
+B_hydro 0 n_hy I = { G_ek * V(n_dp) }
+R_hydro_l n_hy 0 {R_hydro}
+B_p_hydro n_phy 0 V = { V(n_hy) * V(n_hy) / R_hydro }
+
+* Evaporative cooling delta-T and PV V_oc boost
+B_dT_evap n_dte 0 V = { (L_vap_Jkg * J_mass_pk / K_th_WK) * max(0, sin(3.14159265359 * (time - 5) / 12)) }
+B_T_evap n_Te 0 V = { V(n_T) - V(n_dte) }
+B_voc_dry n_vdry 0 V = { V_oc_ref - beta_voc * (V(n_T) - T_ref) }
+B_voc_evap n_vevap 0 V = { V_oc_ref - beta_voc * (V(n_Te) - T_ref) }
+B_dvoc n_dvoc 0 V = { V(n_vevap) - V(n_vdry) }
+
+* --- Cloud-Flicker Olsen Ferroelectric Varactor Cycle ---
+* Instantaneous average cycle power: P_olsen = area_pyro * (P_low - P_high) * (V_high - V_low) / tau_cycle
+* Modulated during sunlit hours (6 h to 18 h) by cloud-flicker activity
+B_p_olsen n_pol 0 V = { (area_pyro * (P_low - P_high) * (V_high - V_low) / tau_cycle) * max(0, sin(3.14159265359 * (time - 6) / 12)) }
+
+* Combined 24-hour instantaneous power (Janus PV/TR + Hydrovoltaic + Olsen)
+B_p_aux n_paux 0 V = { V(n_phy) + V(n_pol) }
+B_p_tot n_ptot 0 V = { V(n_pj) + V(n_phy) + V(n_pol) }
+
+* --- Room-Temp Warm Ohmic vs Cold-Damped Starlight Photodiode Front-End (.noise) ---
+* Warm 300 K termination: R_dark = 1 MOhm (300 K) || R_load = 100 kOhm (300 K) || C_d = 10 pF
+.temp 26.85
+I_sig_w n_nw 0 AC 1
+R_dark_w n_nw 0 1e6
+R_load_w n_nw 0 1e5
+C_d_w n_nw 0 10p
+
+* Cold-damped capacitive-feedback / wave-port termination: identical damping R_cold = 100 kOhm at T_eff_fb = 10 K (dtemp = -290 K)
+I_sig_c n_nc 0 AC 1
+R_dark_c n_nc 0 1e6
+R_cold_c n_nc 0 1e5 dtemp=-290
+C_d_c n_nc 0 10p
+
+* --- Direct Resistive Equalization vs Half-Cycle ZCS Inductive Charge Shuttle ---
+* Equal capacitors C_1 = C_2 = 10 uF, initial (4.0 V, 1.0 V), E_0 = 85.0 uJ, E_diff = 45.0 uJ
+C_d1 n_d1 0 10u ic=4.0
+R_sw n_d1 n_d2 1.0
+C_d2 n_d2 0 10u ic=1.0
+
+* Half-cycle ZCS resonant shuttle: L_zcs = 100 uH, C_s = 5 uF, T_half = pi*sqrt(L*C_s) = 70.248 us
+C_z1 n_z1 0 10u ic=4.0
+L_zcs n_z1 n_zm 100u ic=0
+R_zcs_par n_zm n_z2 0.005
+C_z2 n_z2 0 10u ic=1.0
+
+* --- Hybrid PV-TEG Gouy-Stodola Crossover (dT_crit = 4*R_teg*P_pv0*beta_pv / S_teg^2 = 10.0 K) ---
+.param P_pv0 = 1.0
+.param beta_pv = 0.004
+.param S_teg = 0.040
+.param R_teg = 1.0
+* Subcritical regime: dT = 6.0 K < 10.0 K (matched TEG load R_m = R_teg = 1.0 Ohm)
+V_teg_sub n_ts1 0 DC { S_teg * 6.0 }
+R_teg_sub n_ts1 n_ts2 { R_teg }
+R_ml_sub n_ts2 0 { R_teg }
+* Critical crossover: dT = 10.0 K
+V_teg_crt n_tc1 0 DC { S_teg * 10.0 }
+R_teg_crt n_tc1 n_tc2 { R_teg }
+R_ml_crt n_tc2 0 { R_teg }
+* Supercritical regime: dT = 20.0 K > 10.0 K
+V_teg_sup n_tp1 0 DC { S_teg * 20.0 }
+R_teg_sup n_tp1 n_tp2 { R_teg }
+R_ml_sup n_tp2 0 { R_teg }
+
+* --- 1 km LEO SBSP Electrodynamic Tether (V_emf = 180 V, R_teth = 20 Ohm) ---
+.param V_emf_t = 180.0
+.param R_teth_v = 20.0
+* Passive short (V_pv = 0 V): orbital drag decay
+V_emf_dr n_ed1 0 DC { V_emf_t }
+R_teth_dr n_ed1 0 { R_teth_v }
+* Sunlit PV reboost (V_pv = 260 V > 180 V): propellantless thrust
+V_pv_rb n_eb1 0 DC 260.0
+R_teth_rb n_eb1 n_eb2 { R_teth_v }
+V_emf_rb n_eb2 0 DC { V_emf_t }
+* Eclipse emergency harvest (V_bus = 90 V < 180 V): orbital kinetic recovery
+V_emf_ec n_ee1 0 DC { V_emf_t }
+R_teth_ec n_ee1 n_ee2 { R_teth_v }
+V_bus_ec n_ee2 0 DC 90.0
+
+* Transient 24-hour sweep (1 s = 1 hr)
+.tran 0.25 24 0 0.25
+
+R_bl_d1 n_d1 0 1e12
+R_bl_d2 n_d2 0 1e12
+R_bl_z1 n_z1 0 1e12
+R_bl_z2 n_z2 0 1e12
+.control
+run
+meas tran V_janus_midnight FIND v(n_j) AT=0
+meas tran V_janus_noon FIND v(n_j) AT=12
+meas tran V_trec_chg FIND v(n_chg) AT=0
+meas tran V_trec_dis FIND v(n_dis) AT=12
+meas tran V_trec_dis_iso FIND v(n_dis_iso) AT=12
+meas tran E_janus_24h_Ws INTEG v(n_pj) FROM=0 TO=24
+meas tran E_hydro_24h_Ws INTEG v(n_phy) FROM=0 TO=24
+meas tran E_olsen_24h_Ws INTEG v(n_pol) FROM=0 TO=24
+meas tran E_aux_24h_Ws INTEG v(n_paux) FROM=0 TO=24
+meas tran E_total_24h_Ws INTEG v(n_ptot) FROM=0 TO=24
+meas tran dT_evap_peak MAX v(n_dte) FROM=0 TO=24
+meas tran Voc_dry_noon FIND v(n_vdry) AT=12
+meas tran Voc_evap_noon FIND v(n_vevap) AT=12
+meas tran dVoc_evap_noon FIND v(n_dvoc) AT=12
+set wr_vecnames
+set wr_singlescale
+wrdata /tmp/m190_s05/bench_s05_data.txt v(n_j) v(n_rect) v(n_pj) v(n_T) v(n_Te) v(n_voc) v(n_phy) v(n_pol) v(n_ptot) v(n_vdry) v(n_vevap)
+
+* .noise comparison at 1 kHz (low-frequency flatband)
+noise v(n_nw) I_sig_w dec 10 100 100k
+noise v(n_nc) I_sig_c dec 10 100 100k
+let noise_supp_db = 20 * log10(noise1.inoise_spectrum[10] / noise3.inoise_spectrum[10])
+let t_eff_cold_K = 300.0 * (noise3.inoise_spectrum[10] / noise1.inoise_spectrum[10])^2
+echo "--- COLD-DAMPING NOISE BENCHMARK (1 kHz) ---"
+print noise1.inoise_spectrum[10] noise3.inoise_spectrum[10] noise_supp_db t_eff_cold_K
+
+* ZCS shuttle vs direct switch transient verification (UIC preserves initial voltages)
+tran 0.25u 100u 0 0.25u uic
+meas tran Vd1_end FIND v(n_d1) AT=70.25u
+meas tran Vd2_end FIND v(n_d2) AT=70.25u
+meas tran Vz1_end FIND v(n_z1) AT=70.25u
+meas tran Vz2_end FIND v(n_z2) AT=70.25u
+let E0_uJ = 0.5 * 10 * (4.0 * 4.0 + 1.0 * 1.0)
+let Ed_end_uJ = 0.5 * 10 * (Vd1_end * Vd1_end + Vd2_end * Vd2_end)
+let Ez_end_uJ = 0.5 * 10 * (Vz1_end * Vz1_end + Vz2_end * Vz2_end)
+let bregman_loss_uJ = E0_uJ - Ed_end_uJ
+let zcs_eff_pct = 100.0 * Ez_end_uJ / E0_uJ
+echo "--- ZCS CHARGE SHUTTLE BENCHMARK (t = 70.25 us) ---"
+print Vd1_end Vd2_end Vz1_end Vz2_end E0_uJ Ed_end_uJ bregman_loss_uJ Ez_end_uJ zcs_eff_pct
+
+* Hybrid PV-TEG Gouy-Stodola crossover operating-point verification
+op
+let P_teg_sub = v(n_ts2) * v(n_ts2) / 1.0
+let P_pv_sub = 1.0 * (1.0 - 0.004 * 6.0)
+let P_hyb_sub = P_pv_sub + P_teg_sub
+let P_teg_crt = v(n_tc2) * v(n_tc2) / 1.0
+let P_pv_crt = 1.0 * (1.0 - 0.004 * 10.0)
+let P_hyb_crt = P_pv_crt + P_teg_crt
+let P_teg_sup = v(n_tp2) * v(n_tp2) / 1.0
+let P_pv_sup = 1.0 * (1.0 - 0.004 * 20.0)
+let P_hyb_sup = P_pv_sup + P_teg_sup
+let dT_crit_K = (4.0 * 1.0 * 1.0 * 0.004) / (0.040 * 0.040)
+echo "--- PV-TEG GOUY-STODOLA CROSSOVER BENCHMARK (dT_crit = 10.0 K) ---"
+print dT_crit_K P_pv_sub P_teg_sub P_hyb_sub P_pv_crt P_teg_crt P_hyb_crt P_pv_sup P_teg_sup P_hyb_sup
+
+* LEO SBSP electrodynamic tether operating-point verification
+let I_drag_A = -i(v_emf_dr)
+let P_mech_drag_W = 180.0 * I_drag_A
+let I_boost_A = -i(v_pv_rb)
+let P_pv_in_W = 260.0 * I_boost_A
+let P_mech_boost_W = 180.0 * I_boost_A
+let P_ohm_boost_W = 20.0 * I_boost_A * I_boost_A
+let eta_boost_pct = 100.0 * P_mech_boost_W / P_pv_in_W
+let I_ecl_A = -i(v_emf_ec)
+let P_elec_ecl_W = 90.0 * I_ecl_A
+let P_ohm_ecl_W = 20.0 * I_ecl_A * I_ecl_A
+echo "--- SBSP ELECTRODYNAMIC TETHER BENCHMARK (V_emf = 180 V, R_teth = 20 Ohm) ---"
+print I_drag_A P_mech_drag_W I_boost_A P_pv_in_W P_mech_boost_W P_ohm_boost_W eta_boost_pct I_ecl_A P_elec_ecl_W P_ohm_ecl_W
+quit
+.endc
+.end

@@ -1,0 +1,139 @@
+* Track S09: Distributed IBC Solar Finger Waveguide + 200 Hz SSHI Chopped-PV Harvester
+*   10-Stage Distributed IBC Solar Finger (RC L_f=1 nH vs Heaviside-Pupin L_f=100 nH)
+*   Companion SSHI netlist: bench_s09_sshi.cir
+
+.param Rf=0.2
+.param Cpv=10n
+.param Rpv=50
+.param Z0=3.16227766
+.param Lrc=1n
+.param Lhp=100n
+
+* =========================================================================
+* 1. Standard Unloaded RC Solar Finger (L_f = 1 nH, R_f = 0.2, C_pv = 10 nF)
+* =========================================================================
+Vsrc_rc n_src_rc 0 PULSE(0 3.16227766 10n 2n 2n 96n 2u)
+Rsrc_rc n_src_rc rc0 {Z0}
+Rrc1 rc0 rc1a {Rf}
+Lrc1 rc1a rc1 {Lrc}
+Crc1 rc1 0 {Cpv}
+Rprv1 rc1 0 {Rpv}
+Rrc2 rc1 rc2a {Rf}
+Lrc2 rc2a rc2 {Lrc}
+Crc2 rc2 0 {Cpv}
+Rprv2 rc2 0 {Rpv}
+Rrc3 rc2 rc3a {Rf}
+Lrc3 rc3a rc3 {Lrc}
+Crc3 rc3 0 {Cpv}
+Rprv3 rc3 0 {Rpv}
+Rrc4 rc3 rc4a {Rf}
+Lrc4 rc4a rc4 {Lrc}
+Crc4 rc4 0 {Cpv}
+Rprv4 rc4 0 {Rpv}
+Rrc5 rc4 rc5a {Rf}
+Lrc5 rc5a rc5 {Lrc}
+Crc5 rc5 0 {Cpv}
+Rprv5 rc5 0 {Rpv}
+Rrc6 rc5 rc6a {Rf}
+Lrc6 rc6a rc6 {Lrc}
+Crc6 rc6 0 {Cpv}
+Rprv6 rc6 0 {Rpv}
+Rrc7 rc6 rc7a {Rf}
+Lrc7 rc7a rc7 {Lrc}
+Crc7 rc7 0 {Cpv}
+Rprv7 rc7 0 {Rpv}
+Rrc8 rc7 rc8a {Rf}
+Lrc8 rc8a rc8 {Lrc}
+Crc8 rc8 0 {Cpv}
+Rprv8 rc8 0 {Rpv}
+Rrc9 rc8 rc9a {Rf}
+Lrc9 rc9a rc9 {Lrc}
+Crc9 rc9 0 {Cpv}
+Rprv9 rc9 0 {Rpv}
+Rrc10 rc9 rc10a {Rf}
+Lrc10 rc10a rc10 {Lrc}
+Crc10 rc10 0 {Cpv}
+Rprv10 rc10 0 {Rpv}
+Rload_rc rc10 0 {Z0}
+
+* =========================================================================
+* 2. Heaviside-Pupin Balanced Rear Busbar (L_f = 100 nH, exact R_f*C_pv = L_f*G_pv)
+* =========================================================================
+Vsrc_hp n_src_hp 0 PULSE(0 3.16227766 10n 2n 2n 96n 2u)
+Rsrc_hp n_src_hp hp0 {Z0}
+Rhp1 hp0 hp1a {Rf}
+Lhp1 hp1a hp1 {Lhp}
+Chp1 hp1 0 {Cpv}
+Rphp1 hp1 0 {Rpv}
+Rhp2 hp1 hp2a {Rf}
+Lhp2 hp2a hp2 {Lhp}
+Chp2 hp2 0 {Cpv}
+Rphp2 hp2 0 {Rpv}
+Rhp3 hp2 hp3a {Rf}
+Lhp3 hp3a hp3 {Lhp}
+Chp3 hp3 0 {Cpv}
+Rphp3 hp3 0 {Rpv}
+Rhp4 hp3 hp4a {Rf}
+Lhp4 hp4a hp4 {Lhp}
+Chp4 hp4 0 {Cpv}
+Rphp4 hp4 0 {Rpv}
+Rhp5 hp4 hp5a {Rf}
+Lhp5 hp5a hp5 {Lhp}
+Chp5 hp5 0 {Cpv}
+Rphp5 hp5 0 {Rpv}
+Rhp6 hp5 hp6a {Rf}
+Lhp6 hp6a hp6 {Lhp}
+Chp6 hp6 0 {Cpv}
+Rphp6 hp6 0 {Rpv}
+Rhp7 hp6 hp7a {Rf}
+Lhp7 hp7a hp7 {Lhp}
+Chp7 hp7 0 {Cpv}
+Rphp7 hp7 0 {Rpv}
+Rhp8 hp7 hp8a {Rf}
+Lhp8 hp8a hp8 {Lhp}
+Chp8 hp8 0 {Cpv}
+Rphp8 hp8 0 {Rpv}
+Rhp9 hp8 hp9a {Rf}
+Lhp9 hp9a hp9 {Lhp}
+Chp9 hp9 0 {Cpv}
+Rphp9 hp9 0 {Rpv}
+Rhp10 hp9 hp10a {Rf}
+Lhp10 hp10a hp10 {Lhp}
+Chp10 hp10 0 {Cpv}
+Rphp10 hp10 0 {Rpv}
+Rload_hp hp10 0 {Z0}
+
+.tran 0.5n 1.5u 0 0.5n
+
+.control
+run
+meas tran vpk_rc MAX v(rc10)
+meas tran vpk_hp MAX v(hp10)
+let vhalf_rc = 0.5 * vpk_rc
+let vhalf_hp = 0.5 * vpk_hp
+meas tran trise_rc WHEN v(rc10)=vhalf_rc RISE=1
+meas tran tfall_rc WHEN v(rc10)=vhalf_rc FALL=1
+meas tran trise_hp WHEN v(hp10)=vhalf_hp RISE=1
+meas tran tfall_hp WHEN v(hp10)=vhalf_hp FALL=1
+meas tran vin_rc_60n FIND v(rc0) AT=60n
+meas tran vin_hp_60n FIND v(hp0) AT=60n
+meas tran vref_rc_max MAX v(rc0) FROM=150n TO=1.5u
+meas tran vref_hp_max MAX v(hp0) FROM=150n TO=1.5u
+let p_rc = (v(rc10) * v(rc10)) / 3.16227766
+let p_hp = (v(hp10) * v(hp10)) / 3.16227766
+meas tran e_rc INTEG p_rc FROM=0 TO=1.5u
+meas tran e_hp INTEG p_hp FROM=0 TO=1.5u
+let ppk_rc = (vpk_rc * vpk_rc) / 3.16227766
+let ppk_hp = (vpk_hp * vpk_hp) / 3.16227766
+let fwhm_rc = tfall_rc - trise_rc
+let fwhm_hp = tfall_hp - trise_hp
+let gamma_rc_60n = (vin_rc_60n - 1.58113883) / 1.58113883
+let gamma_hp_60n = (vin_hp_60n - 1.58113883) / 1.58113883
+let e_gain_pct = 100.0 * (e_hp - e_rc) / e_rc
+let vpk_ratio = vpk_hp / vpk_rc
+let ppk_ratio = ppk_hp / ppk_rc
+echo "=== TRACK S09 HEAVISIDE-PUPIN RESULTS ==="
+print vpk_rc vpk_hp vpk_ratio ppk_rc ppk_hp ppk_ratio fwhm_rc fwhm_hp vin_rc_60n vin_hp_60n gamma_rc_60n gamma_hp_60n vref_rc_max vref_hp_max e_rc e_hp e_gain_pct
+quit
+.endc
+.end

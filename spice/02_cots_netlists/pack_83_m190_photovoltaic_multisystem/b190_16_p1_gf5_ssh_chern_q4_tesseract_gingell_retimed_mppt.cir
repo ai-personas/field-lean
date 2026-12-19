@@ -1,0 +1,397 @@
+* Module 190 Topological & Projective Deck: P1(GF5) 6-Band Router, Disordered SSH, 2D Chern Tile, 4D Tesseract Q4, Gingell SBSP & Leiserson-Saxe Retiming
+.model D_Z0 D(IS=1.0e-32 N=1.05)
+.model D_Z1 D(IS=1.0e-26 N=1.05)
+.model D_Z2 D(IS=1.0e-22 N=1.05)
+.model D_Z3 D(IS=1.0e-18 N=1.05)
+.model D_Z4 D(IS=1.0e-14 N=1.05)
+.model D_INF D(IS=1.0e-10 N=1.05)
+
+* --- P1(GF5) 6-Port Independent Lateral Router ---
+Iph_z0 0 n_z0 DC 2.1m
+Dz0 n_z0 0 D_Z0
+Rsh_z0 n_z0 0 10k
+Rlat_z0 n_z0 0 714
+
+Iph_z1 0 n_z1 DC 5.4m
+Dz1 n_z1 0 D_Z1
+Rsh_z1 n_z1 0 10k
+Rlat_z1 n_z1 0 231
+
+Iph_z2 0 n_z2 DC 8.2m
+Dz2 n_z2 0 D_Z2
+Rsh_z2 n_z2 0 10k
+Rlat_z2 n_z2 0 128
+
+Iph_z3 0 n_z3 DC 11.5m
+Dz3 n_z3 0 D_Z3
+Rsh_z3 n_z3 0 10k
+Rlat_z3 n_z3 0 74
+
+Iph_z4 0 n_z4 DC 14.0m
+Dz4 n_z4 0 D_Z4
+Rsh_z4 n_z4 0 10k
+Rlat_z4 n_z4 0 46
+
+Iph_inf 0 n_inf DC 15.8m
+Dinf n_inf 0 D_INF
+Rsh_inf n_inf 0 10k
+Rlat_inf n_inf 0 27
+
+* --- 2-Terminal Series-Connected 6J Tandem (clamped by z0 = 2.1 mA) ---
+Iph_s0 0 s1 DC 2.1m
+Ds0 s1 0 D_Z0
+Rsh_s0 s1 0 10k
+
+Iph_s1 s1 s2 DC 5.4m
+Ds1 s2 s1 D_Z1
+Rsh_s1 s2 s1 10k
+
+Iph_s2 s2 s3 DC 8.2m
+Ds2 s3 s2 D_Z2
+Rsh_s2 s3 s2 10k
+
+Iph_s3 s3 s4 DC 11.5m
+Ds3 s4 s3 D_Z3
+Rsh_s3 s4 s3 10k
+
+Iph_s4 s4 s5 DC 14.0m
+Ds4 s5 s4 D_Z4
+Rsh_s4 s5 s4 10k
+
+Iph_s5 s5 s6 DC 15.8m
+Ds5 s6 s5 D_INF
+Rsh_s5 s6 s5 10k
+
+Rload_ser s6 0 2900
+
+* ===== 6-Cell +-30% Chiral-Disordered SSH Edge Collector Transient Step Response =====
+I_ssh 0 A0 SIN(0 1m 225079.08 0 0 0)
+
+LA0 A0 0 10u
+RA0 A0 0 5k
+LB0 B0 0 10u
+RB0 B0 0 5k
+LA1 A1 0 10u
+RA1 A1 0 5k
+LB1 B1 0 10u
+RB1 B1 0 5k
+LA2 A2 0 10u
+RA2 A2 0 5k
+LB2 B2 0 10u
+RB2 B2 0 5k
+LA3 A3 0 10u
+RA3 A3 0 5k
+LB3 B3 0 10u
+RB3 B3 0 5k
+LA4 A4 0 10u
+RA4 A4 0 5k
+LB4 B4 0 10u
+RB4 B4 0 5k
+LA5 A5 0 10u
+RA5 A5 0 5k
+LB5 B5 0 10u
+RB5 B5 0 5k
+LA6 A6 0 10u
+RA6 A6 0 5k
+
+C1_0 A0 B0 10.539n
+C2_0 B0 A1 49.259n
+C1_1 A1 B1 12.166n
+C2_1 B1 A2 32.921n
+C1_2 A2 B2 11.264n
+C2_2 B2 A3 39.391n
+C1_3 A3 B3 10.067n
+C2_3 B3 A4 38.963n
+C1_4 A4 B4 10.247n
+C2_4 B4 A5 41.447n
+C1_5 A5 B5 11.115n
+C2_5 B5 A6 42.623n
+
+* ===== 3x3 2D Chiral Gyrator Chern Solar Tile with Punched Void vs Reciprocal Sheet =====
+* Chiral unidirectional perimeter bypass around excised corner void:
+*   ch_sw -> ch_se -> ch_detour -> ch_ne (busbar) with unity VCCS gyrator stages (Z0=50 Ohm)
+I_ch_in 0 ch_sw DC 1m
+R_ch_sw ch_sw 0 50
+G_ch_1 0 ch_se ch_sw 0 20m
+R_ch_se ch_se 0 50
+G_ch_2 0 ch_det ch_se 0 20m
+R_ch_det ch_det 0 50
+G_ch_3 0 ch_ne ch_det 0 20m
+R_ch_ne ch_ne 0 50
+* Reverse-direction sense node (no backward coupling)
+R_ch_back ch_back 0 50
+
+* Reciprocal 3x3 resistive sheet (intact vs punched dead-pixel void lane)
+V_rec_int rec_int_in 0 DC 1
+R_bulk_int rec_int_in 0 100
+R_pix_int rec_int_in 0 100
+
+V_rec_dmg rec_dmg_in 0 DC 1
+R_bulk_dmg rec_dmg_in 0 100
+R_void_dmg rec_dmg_in 0 100Meg
+
+* ===== 16-Node 32-Resistor 4D Tesseract (Q_4) Solar Wafer vs Planar 2-Cut Corner =====
+* Q_4 Adjacent (0000 to 0001)
+R_qa_00 qa_0000 qa_0001 1
+R_qa_01 qa_0000 qa_0010 1
+R_qa_02 qa_0000 qa_0100 1
+R_qa_03 qa_0000 qa_1000 1
+R_qa_04 qa_0001 qa_0011 1
+R_qa_05 qa_0001 qa_0101 1
+R_qa_06 qa_0001 qa_1001 1
+R_qa_07 qa_0010 qa_0011 1
+R_qa_08 qa_0010 qa_0110 1
+R_qa_09 qa_0010 qa_1010 1
+R_qa_10 qa_0011 qa_0111 1
+R_qa_11 qa_0011 qa_1011 1
+R_qa_12 qa_0100 qa_0101 1
+R_qa_13 qa_0100 qa_0110 1
+R_qa_14 qa_0100 qa_1100 1
+R_qa_15 qa_0101 qa_0111 1
+R_qa_16 qa_0101 qa_1101 1
+R_qa_17 qa_0110 qa_0111 1
+R_qa_18 qa_0110 qa_1110 1
+R_qa_19 qa_0111 qa_1111 1
+R_qa_20 qa_1000 qa_1001 1
+R_qa_21 qa_1000 qa_1010 1
+R_qa_22 qa_1000 qa_1100 1
+R_qa_23 qa_1001 qa_1011 1
+R_qa_24 qa_1001 qa_1101 1
+R_qa_25 qa_1010 qa_1011 1
+R_qa_26 qa_1010 qa_1110 1
+R_qa_27 qa_1011 qa_1111 1
+R_qa_28 qa_1100 qa_1101 1
+R_qa_29 qa_1100 qa_1110 1
+R_qa_30 qa_1101 qa_1111 1
+R_qa_31 qa_1110 qa_1111 1
+R_qa_gnd qa_0001 0 1u
+I_qa_src 0 qa_0000 DC 1.0
+* Q_4 Face-Diagonal Distance-2 (0000 to 0011)
+R_qd_00 qd_0000 qd_0001 1
+R_qd_01 qd_0000 qd_0010 1
+R_qd_02 qd_0000 qd_0100 1
+R_qd_03 qd_0000 qd_1000 1
+R_qd_04 qd_0001 qd_0011 1
+R_qd_05 qd_0001 qd_0101 1
+R_qd_06 qd_0001 qd_1001 1
+R_qd_07 qd_0010 qd_0011 1
+R_qd_08 qd_0010 qd_0110 1
+R_qd_09 qd_0010 qd_1010 1
+R_qd_10 qd_0011 qd_0111 1
+R_qd_11 qd_0011 qd_1011 1
+R_qd_12 qd_0100 qd_0101 1
+R_qd_13 qd_0100 qd_0110 1
+R_qd_14 qd_0100 qd_1100 1
+R_qd_15 qd_0101 qd_0111 1
+R_qd_16 qd_0101 qd_1101 1
+R_qd_17 qd_0110 qd_0111 1
+R_qd_18 qd_0110 qd_1110 1
+R_qd_19 qd_0111 qd_1111 1
+R_qd_20 qd_1000 qd_1001 1
+R_qd_21 qd_1000 qd_1010 1
+R_qd_22 qd_1000 qd_1100 1
+R_qd_23 qd_1001 qd_1011 1
+R_qd_24 qd_1001 qd_1101 1
+R_qd_25 qd_1010 qd_1011 1
+R_qd_26 qd_1010 qd_1110 1
+R_qd_27 qd_1011 qd_1111 1
+R_qd_28 qd_1100 qd_1101 1
+R_qd_29 qd_1100 qd_1110 1
+R_qd_30 qd_1101 qd_1111 1
+R_qd_31 qd_1110 qd_1111 1
+R_qd_gnd qd_0011 0 1u
+I_qd_src 0 qd_0000 DC 1.0
+* Q_4 Antipodal Distance-4 (0000 to 1111)
+R_qp_00 qp_0000 qp_0001 1
+R_qp_01 qp_0000 qp_0010 1
+R_qp_02 qp_0000 qp_0100 1
+R_qp_03 qp_0000 qp_1000 1
+R_qp_04 qp_0001 qp_0011 1
+R_qp_05 qp_0001 qp_0101 1
+R_qp_06 qp_0001 qp_1001 1
+R_qp_07 qp_0010 qp_0011 1
+R_qp_08 qp_0010 qp_0110 1
+R_qp_09 qp_0010 qp_1010 1
+R_qp_10 qp_0011 qp_0111 1
+R_qp_11 qp_0011 qp_1011 1
+R_qp_12 qp_0100 qp_0101 1
+R_qp_13 qp_0100 qp_0110 1
+R_qp_14 qp_0100 qp_1100 1
+R_qp_15 qp_0101 qp_0111 1
+R_qp_16 qp_0101 qp_1101 1
+R_qp_17 qp_0110 qp_0111 1
+R_qp_18 qp_0110 qp_1110 1
+R_qp_19 qp_0111 qp_1111 1
+R_qp_20 qp_1000 qp_1001 1
+R_qp_21 qp_1000 qp_1010 1
+R_qp_22 qp_1000 qp_1100 1
+R_qp_23 qp_1001 qp_1011 1
+R_qp_24 qp_1001 qp_1101 1
+R_qp_25 qp_1010 qp_1011 1
+R_qp_26 qp_1010 qp_1110 1
+R_qp_27 qp_1011 qp_1111 1
+R_qp_28 qp_1100 qp_1101 1
+R_qp_29 qp_1100 qp_1110 1
+R_qp_30 qp_1101 qp_1111 1
+R_qp_31 qp_1110 qp_1111 1
+R_qp_gnd qp_1111 0 1u
+I_qp_src 0 qp_0000 DC 1.0
+* Q_4 Fault-Tolerant 3-Cut Survival (sever 3 of 4 edges at 0000: 0001, 0010, 0100; 1000 intact)
+R_qc_00 qc_0000 qc_0001 100Meg
+R_qc_01 qc_0000 qc_0010 100Meg
+R_qc_02 qc_0000 qc_0100 100Meg
+R_qc_03 qc_0000 qc_1000 1
+R_qc_04 qc_0001 qc_0011 1
+R_qc_05 qc_0001 qc_0101 1
+R_qc_06 qc_0001 qc_1001 1
+R_qc_07 qc_0010 qc_0011 1
+R_qc_08 qc_0010 qc_0110 1
+R_qc_09 qc_0010 qc_1010 1
+R_qc_10 qc_0011 qc_0111 1
+R_qc_11 qc_0011 qc_1011 1
+R_qc_12 qc_0100 qc_0101 1
+R_qc_13 qc_0100 qc_0110 1
+R_qc_14 qc_0100 qc_1100 1
+R_qc_15 qc_0101 qc_0111 1
+R_qc_16 qc_0101 qc_1101 1
+R_qc_17 qc_0110 qc_0111 1
+R_qc_18 qc_0110 qc_1110 1
+R_qc_19 qc_0111 qc_1111 1
+R_qc_20 qc_1000 qc_1001 1
+R_qc_21 qc_1000 qc_1010 1
+R_qc_22 qc_1000 qc_1100 1
+R_qc_23 qc_1001 qc_1011 1
+R_qc_24 qc_1001 qc_1101 1
+R_qc_25 qc_1010 qc_1011 1
+R_qc_26 qc_1010 qc_1110 1
+R_qc_27 qc_1011 qc_1111 1
+R_qc_28 qc_1100 qc_1101 1
+R_qc_29 qc_1100 qc_1110 1
+R_qc_30 qc_1101 qc_1111 1
+R_qc_31 qc_1110 qc_1111 1
+R_qc_gnd qc_1000 0 1u
+I_qc_src 0 qc_0000 DC 1.0
+* Planar 4x4 Corner Subcell after 2 cuts (total disconnection)
+I_pl_cut pl_c 0 DC 1
+R_pl_e1 pl_c 0 100Meg
+R_pl_e2 pl_c 0 100Meg
+V_pl_bus pl_bus 0 DC 1
+R_pl_c1 pl_bus pl_dead 100Meg
+R_pl_c2 pl_bus pl_dead 100Meg
+R_pl_load pl_dead 0 1
+
+
+* ===== 4-Phase Passive RC Gingell Polyphase SBSP Polarization Filter (f0 = 100 kHz) =====
+* Positive-sequence SBSP beam (phases: 0, -90, -180, +90 deg)
+Vp0 gp_i0 0 AC 1 0
+Vp1 gp_i1 0 AC 1 -90
+Vp2 gp_i2 0 AC 1 -180
+Vp3 gp_i3 0 AC 1 90
+Rgp0 gp_i0 gp_o0 1591.549431
+Rgp1 gp_i1 gp_o1 1591.549431
+Rgp2 gp_i2 gp_o2 1591.549431
+Rgp3 gp_i3 gp_o3 1591.549431
+Cgp0 gp_o0 gp_i1 1n
+Cgp1 gp_o1 gp_i2 1n
+Cgp2 gp_o2 gp_i3 1n
+Cgp3 gp_o3 gp_i0 1n
+
+* Negative-sequence cross-polarized image (phases: 0, +90, -180, -90 deg)
+Vn0 gn_i0 0 AC 1 0
+Vn1 gn_i1 0 AC 1 90
+Vn2 gn_i2 0 AC 1 -180
+Vn3 gn_i3 0 AC 1 -90
+Rgn0 gn_i0 gn_o0 1591.549431
+Rgn1 gn_i1 gn_o1 1591.549431
+Rgn2 gn_i2 gn_o2 1591.549431
+Rgn3 gn_i3 gn_o3 1591.549431
+Cgn0 gn_o0 gn_i1 1n
+Cgn1 gn_o1 gn_i2 1n
+Cgn2 gn_o2 gn_i3 1n
+Cgn3 gn_o3 gn_i0 1n
+
+
+* ===== Leiserson-Saxe 4-Stage Retimed MPPT Pipeline RC Timing Verification =====
+* Single combinational stage: R = 1k, C = 1n -> tau_stage = 1.0 us (90% settle ~ 2.303 us)
+* Unpipelined 4-stage cascade (buffered so equal-stage non-loading): 4 * tau_stage = 4.0 us
+V_ls_step ls_in 0 PULSE(0 1 0 1n 1n 50u 100u)
+* Retimed single critical stage
+R_ls_s1 ls_in ls_s1 1k
+C_ls_s1 ls_s1 0 1n
+* Unpipelined 4-stage buffered combinational cascade
+R_ls_u1 ls_in ls_u1 1k
+C_ls_u1 ls_u1 0 1n
+E_ls_b1 ls_b1 0 ls_u1 0 1
+R_ls_u2 ls_b1 ls_u2 1k
+C_ls_u2 ls_u2 0 1n
+E_ls_b2 ls_b2 0 ls_u2 0 1
+R_ls_u3 ls_b2 ls_u3 1k
+C_ls_u3 ls_u3 0 1n
+E_ls_b3 ls_b3 0 ls_u3 0 1
+R_ls_u4 ls_b3 ls_u4 1k
+C_ls_u4 ls_u4 0 1n
+
+.control
+op
+let p_z0  = v(n_z0)*v(n_z0)/714
+let p_z1  = v(n_z1)*v(n_z1)/231
+let p_z2  = v(n_z2)*v(n_z2)/128
+let p_z3  = v(n_z3)*v(n_z3)/74
+let p_z4  = v(n_z4)*v(n_z4)/46
+let p_inf = v(n_inf)*v(n_inf)/27
+let p_lat_tot = p_z0 + p_z1 + p_z2 + p_z3 + p_z4 + p_inf
+let v_ser = v(s6)
+let i_ser = v(s6)/2900
+let p_ser = v_ser * i_ser
+let ratio_lat_ser = p_lat_tot / p_ser
+print p_lat_tot v_ser i_ser p_ser ratio_lat_ser
+let r_q4_adj = v(qa_0000) - v(qa_0001)
+let r_q4_diag2 = v(qd_0000) - v(qd_0011)
+let r_q4_antipodal = v(qp_0000) - v(qp_1111)
+let foster_q4_sum = 32 * r_q4_adj
+let r_q4_cut3 = v(qc_0000) - v(qc_1000)
+let i_q4_cut3 = 1.0
+let p_q4_cut3_delivered = v(qc_1000) * 1.0 + (v(qc_0000) - v(qc_1000)) * 1.0
+let p_planar_2cut = v(pl_dead) * v(pl_dead) / 1.0
+print r_q4_adj r_q4_diag2 r_q4_antipodal foster_q4_sum r_q4_cut3 p_q4_cut3_delivered p_planar_2cut
+ac dec 100 10k 1Meg
+let g_pass = mag(v(gp_o0))
+let g_stop = mag(v(gn_o0))
+let g_irr_db = 20 * log10(g_pass / g_stop)
+meas ac g_pass_100k FIND g_pass AT=100k
+meas ac g_stop_100k FIND g_stop AT=100k
+meas ac g_irr_100k FIND g_irr_db AT=100k
+print g_pass_100k g_stop_100k g_irr_100k
+tran 10n 20u
+meas tran t_retimed_90 WHEN v(ls_s1)=0.9 RISE=1
+meas tran t_unpipelined_90 WHEN v(ls_u4)=0.9 RISE=1
+let ls_speedup = t_unpipelined_90 / t_retimed_90
+print t_retimed_90 t_unpipelined_90 ls_speedup
+
+op
+let ch_trans = v(ch_ne) / v(ch_sw)
+let ch_back_ratio = v(ch_back) / v(ch_sw)
+let i_rec_int = -i(V_rec_int)
+let i_rec_dmg = -i(V_rec_dmg)
+let g_rec_ratio = i_rec_dmg / i_rec_int
+let gamma_rec = (i_rec_int - i_rec_dmg) / (i_rec_int + i_rec_dmg)
+print v(ch_sw) v(ch_se) v(ch_det) v(ch_ne) v(ch_back) ch_trans ch_back_ratio
+print i_rec_int i_rec_dmg g_rec_ratio gamma_rec
+
+tran 50n 120u uic
+let a0_abs = abs(v(A0))
+let b0_abs = abs(v(B0))
+let a1_abs = abs(v(A1))
+let a6_abs = abs(v(A6))
+meas tran va0_pk MAX a0_abs FROM=80u TO=120u
+meas tran vb0_pk MAX b0_abs FROM=80u TO=120u
+meas tran va1_pk MAX a1_abs FROM=80u TO=120u
+meas tran va6_pk MAX a6_abs FROM=80u TO=120u
+let tr_b0_supp = va0_pk / vb0_pk
+let tr_a1_ratio = va1_pk / va0_pk
+let tr_a6_atten = va0_pk / va6_pk
+print tr_b0_supp tr_a1_ratio tr_a6_atten
+
+quit 0
+.endc
+.end

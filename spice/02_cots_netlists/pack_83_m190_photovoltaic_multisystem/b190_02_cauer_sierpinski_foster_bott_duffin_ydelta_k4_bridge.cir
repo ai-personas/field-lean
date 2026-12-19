@@ -1,0 +1,275 @@
+* Track S02: 6-Cell Partial Shade PV & 2-Generation Sierpinski Gasket Solar Front Grid
+* (1) 6-cell Cauer equalizer vs bypassed series string, I_ph = [1.0, 0.2, 0.8, 0.1, 0.9, 0.3] A
+* (2) Generation-2 Sierpinski gasket (15 equal R=1 ohm resistors, corner-to-corner R_eff = (5/3)^2 = 25/9 = 2.7778 ohm)
+.model DPV D(Is=1e-9 N=1.2 Rs=0.01)
+.model DSCH D(Is=1e-5 N=1.05 Rs=0.02)
+
+Vsw vbus 0 1.0
+
+* Series string with Schottky bypass diodes
+I_s1 0  s1 1.0
+D_s1 s1 0  DPV
+R_s1 s1 0  1000
+Db_s1 0 s1 DSCH
+
+I_s2 s1 s2 0.2
+D_s2 s2 s1 DPV
+R_s2 s2 s1 1000
+Db_s2 s1 s2 DSCH
+
+I_s3 s2 s3 0.8
+D_s3 s3 s2 DPV
+R_s3 s3 s2 1000
+Db_s3 s2 s3 DSCH
+
+I_s4 s3 s4 0.1
+D_s4 s4 s3 DPV
+R_s4 s4 s3 1000
+Db_s4 s3 s4 DSCH
+
+I_s5 s4 s5 0.9
+D_s5 s5 s4 DPV
+R_s5 s5 s4 1000
+Db_s5 s4 s5 DSCH
+
+I_s6 s5 s6 0.3
+D_s6 s6 s5 DPV
+R_s6 s6 s5 1000
+Db_s6 s5 s6 DSCH
+
+B_vs s6 0 V = v(vbus)
+
+* 6-cell K_{3,3} Cauer ideal-transformer differential equalizer
+I_e1 0  e1 1.0
+D_e1 e1 0  DPV
+R_e1 e1 0  1000
+
+I_e2 e1 e2 0.2
+D_e2 e2 e1 DPV
+R_e2 e2 e1 1000
+
+I_e3 e2 e3 0.8
+D_e3 e3 e2 DPV
+R_e3 e3 e2 1000
+
+I_e4 e3 e4 0.1
+D_e4 e4 e3 DPV
+R_e4 e4 e3 1000
+
+I_e5 e4 e5 0.9
+D_e5 e5 e4 DPV
+R_e5 e5 e4 1000
+
+I_e6 e5 e6 0.3
+D_e6 e6 e5 DPV
+R_e6 e6 e5 1000
+
+B_eq1 e1 0  I = 1e4 * ((v(e1)-0)     - v(e6)/6)
+B_eq2 e2 e1 I = 1e4 * ((v(e2)-v(e1)) - v(e6)/6)
+B_eq3 e3 e2 I = 1e4 * ((v(e3)-v(e2)) - v(e6)/6)
+B_eq4 e4 e3 I = 1e4 * ((v(e4)-v(e3)) - v(e6)/6)
+B_eq5 e5 e4 I = 1e4 * ((v(e5)-v(e4)) - v(e6)/6)
+B_eq6 e6 e5 I = 1e4 * ((v(e6)-v(e5)) - v(e6)/6)
+
+B_ve e6 0 V = v(vbus)
+
+* Generation-0 (single triangle, 3 resistors R=1 ohm -> R_eff = 2/3 ohm)
+* Wait: unit edge R=1 ohm -> Gen-0 corner-to-corner R_0 = (2/3)*1 = 0.6667 ohm
+I_g0 g0a 0 1.0
+Rg0_1 g0a 0   1.0
+Rg0_2 g0a g0b 1.0
+Rg0_3 g0b 0   1.0
+
+* Generation-1 Sierpinski gasket (9 resistors R=1 ohm -> R_1 = (5/3)*R_0 = 10/9 = 1.1111 ohm)
+* Outer corners: g1a (top), 0 (bottom-left), g1b (bottom-right)
+* Midpoints: m1 (left), m2 (bottom), m3 (right)
+* Inner vertices of 3 sub-triangles:
+*   Top sub-triangle (g1a, t1, t2) joined at midpoints t1=m1, t2=m3
+*   Left sub-triangle (0, t1, t3) joined at t3=m2
+*   Right sub-triangle (g1b, t2, t3)
+* Wait: a Gen-1 gasket has 3 sub-triangles of 3 edges = 9 edges sharing 3 midpoints (6 total nodes)!
+I_g1 g1a 0 1.0
+* Top triangle: g1a - g1_ml - g1_mr
+Rg1_1 g1a   g1_ml 1.0
+Rg1_2 g1a   g1_mr 1.0
+Rg1_3 g1_ml g1_mr 1.0
+* Bottom-left triangle: 0 - g1_ml - g1_mb
+Rg1_4 0     g1_ml 1.0
+Rg1_5 0     g1_mb 1.0
+Rg1_6 g1_ml g1_mb 1.0
+* Bottom-right triangle: g1b - g1_mr - g1_mb
+Rg1_7 g1b   g1_mr 1.0
+Rg1_8 g1b   g1_mb 1.0
+Rg1_9 g1_mr g1_mb 1.0
+
+* Generation-2 Sierpinski gasket (9 sub-triangles, 27 resistors R=1 ohm -> R_2 = (5/3)^2 * R_0 = 50/27 = 1.85185 ohm)
+* Wait: standard 15-node / 27-resistor Gen-2 Sierpinski gasket, OR 3 Gen-1 triangles (5/3 ohm each) = (5/3)*(5/3)*R_0!
+* Note: a 15-resistor triangle mesh (N=4 side) has 15 nodes? Actually row-4 triangular lattice has 15 edges = 3*(3+2)/2 = 15 (3 rows: 3+6+9? No: Gen-2 SG has 3*9 = 27 edges and 15 nodes).
+* We simulate the exact 15-node, 27-resistor Gen-2 Sierpinski gasket (outer corners: n00=0, n40=g2b, n04=g2a)!
+I_g2 n04 0 1.0
+* 3 sub-gaskets of Gen-1 (9 edges each = 27 edges total, R=1 ohm each):
+* Sub-gasket A (bottom-left: 0, m_mb, m_ml)
+Ra1 n02 m_a1 1.0
+Ra2 n02 m_a2 1.0
+Ra3 m_a1 m_a2 1.0
+Ra4 0 m_a1 1.0
+Ra5 0 m_a3 1.0
+Ra6 m_a1 m_a3 1.0
+Ra7 n20 m_a2 1.0
+Ra8 n20 m_a3 1.0
+Ra9 m_a2 m_a3 1.0
+* Sub-gasket B (bottom-right: n20, n40, n22)
+Rb1 n22 m_b1 1.0
+Rb2 n22 m_b2 1.0
+Rb3 m_b1 m_b2 1.0
+Rb4 n20 m_b1 1.0
+Rb5 n20 m_b3 1.0
+Rb6 m_b1 m_b3 1.0
+Rb7 n40 m_b2 1.0
+Rb8 n40 m_b3 1.0
+Rb9 m_b2 m_b3 1.0
+* Sub-gasket C (top: n02, n22, n04)
+Rc1 n04 m_c1 1.0
+Rc2 n04 m_c2 1.0
+Rc3 m_c1 m_c2 1.0
+Rc4 n02 m_c1 1.0
+Rc5 n02 m_c3 1.0
+Rc6 m_c1 m_c3 1.0
+Rc7 n22 m_c2 1.0
+Rc8 n22 m_c3 1.0
+Rc9 m_c2 m_c3 1.0
+
+
+* 4-node 6-edge K_4 solar busbar mesh (equal R=1 ohm fingers -> each R_eff = 0.5 ohm, Foster sum = 6 * 1 * 0.5 = 3 = V - 1)
+I_k4 k4a 0 1.0
+Rk4_01 k4a 0   1.0
+Rk4_02 k4b 0   1.0
+Rk4_03 k4c 0   1.0
+Rk4_12 k4a k4b 1.0
+Rk4_13 k4a k4c 1.0
+Rk4_23 k4b k4c 1.0
+
+* K_4 mesh after severing 2 fingers (k4a-0 and k4a-k4b removed -> 4 edges remain, node k4a still connected to 0!)
+* Delivered load power at 1.0 A / 1 ohm load resistance (vs radial tree where severing 1 edge disconnects k4a!)
+I_k4c k4ca 0 1.0
+Rk4c_02 k4cb 0    1.0
+Rk4c_03 k4cc 0    1.0
+Rk4c_13 k4ca k4cc 1.0
+Rk4c_23 k4cb k4cc 1.0
+Rload_k4c k4ca 0  1.0
+
+* Radial tree (3 edges: 0-t1, t1-t2, t2-t3) after severing 1 finger (0-t1 open = 1e12 ohm): total power loss!
+I_tree t3 0 1.0
+Rtr_01 0  t1 1e12
+Rtr_12 t1 t2 1.0
+Rtr_23 t2 t3 1.0
+Rload_tr t3 0 1.0
+
+* Bott-Duffin transformerless balanced bridge impedance synthesis (R0 = 50.000 ohm, w = 1, 0 mutual inductors K)
+* Branch A: R_ba = 50 ohm in series with L_ba = 1 mH
+* Branch B: R_bb = 50 ohm in series with C_bb = 400 nF (L_ba / C_bb = 2500 ohm^2 = R0^2)
+I_bd 0 bd_in AC 1.0
+R_ba bd_in bd_a 50.0
+L_ba bd_a  0    1m
+R_bb bd_in bd_b 50.0
+C_bb bd_b  0    400n
+
+* Linear Y vs Delta indistinguishability at probe (v1, v2, v3) = (1.0, -1.0, 0.0) V
+* G_0 = 1.0 S (Delta: 1 ohm), G_Y = 3.0 S (Y: 1/3 ohm) -> I1_Y = I1_D = 3.000 A
+V_ly1 ly1 0 1.0
+V_ly2 ly2 0 -1.0
+V_ly3 ly3 0 0.0
+R_ly1 ly1 lyc 0.3333333333333333
+R_ly2 ly2 lyc 0.3333333333333333
+R_ly3 ly3 lyc 0.3333333333333333
+
+V_ld1 ld1 0 1.0
+V_ld2 ld2 0 -1.0
+V_ld3 ld3 0 0.0
+R_ld12 ld1 ld2 1.0
+R_ld23 ld2 ld3 1.0
+R_ld31 ld3 ld1 1.0
+
+* Nonlinear cubic Y vs Delta crack discriminator at probe (V, -V, 0) = (1.0, -1.0, 0.0) V
+* Branch law: i(v) = G * v + gamma * v^3, gamma = 0.2 A/V^3
+* Expected: I1_Y = 3.0*1 + 0.2*1 = 3.200 A; I1_D = 3.0*1 + 9*0.2*1 = 4.800 A; diff = 8*0.2*1 = 1.600 A
+V_ny1 ny1 0 1.0
+V_ny2 ny2 0 -1.0
+V_ny3 ny3 0 0.0
+B_ny1 ny1 nyc I = 3.0 * (v(ny1) - v(nyc)) + 0.2 * (v(ny1) - v(nyc)) * (v(ny1) - v(nyc)) * (v(ny1) - v(nyc))
+B_ny2 ny2 nyc I = 3.0 * (v(ny2) - v(nyc)) + 0.2 * (v(ny2) - v(nyc)) * (v(ny2) - v(nyc)) * (v(ny2) - v(nyc))
+B_ny3 ny3 nyc I = 3.0 * (v(ny3) - v(nyc)) + 0.2 * (v(ny3) - v(nyc)) * (v(ny3) - v(nyc)) * (v(ny3) - v(nyc))
+
+V_nd1 nd1 0 1.0
+V_nd2 nd2 0 -1.0
+V_nd3 nd3 0 0.0
+B_nd12 nd1 nd2 I = 1.0 * (v(nd1) - v(nd2)) + 0.2 * (v(nd1) - v(nd2)) * (v(nd1) - v(nd2)) * (v(nd1) - v(nd2))
+B_nd23 nd2 nd3 I = 1.0 * (v(nd2) - v(nd3)) + 0.2 * (v(nd2) - v(nd3)) * (v(nd2) - v(nd3)) * (v(nd2) - v(nd3))
+B_nd31 nd3 nd1 I = 1.0 * (v(nd3) - v(nd1)) + 0.2 * (v(nd3) - v(nd1)) * (v(nd3) - v(nd1)) * (v(nd3) - v(nd1))
+
+* Non-series-parallel K_4 Wheatstone bridge fault current limiter
+* Balanced (G_a=1, G_b=2, G_c=2, G_d=4 S -> R = [1, 0.5, 0.5, 0.25] ohm): cross-tie carries 0.000 A
+V_wb wbt 0 1.0
+R_wba wbt wbm1 1.0
+R_wbb wbt wbm2 0.5
+R_wbc wbm1 0   0.5
+R_wbd wbm2 0   0.25
+V_wbtie wbm1 wbm2 0.0
+
+* Asymmetric fault (G_a=1, G_b=2, G_c=3, G_d=5 S -> R = [1, 0.5, 1/3, 0.2] ohm)
+* Expected: G_shorted = 24/11 = 2.181818 S, G_open = 61/28 = 2.178571 S, diff = 1/308 = 0.00324675 S
+V_wf_s wfst 0 1.0
+R_wfsa wfst wfsm 1.0
+R_wfsb wfst wfsm 0.5
+R_wfsc wfsm 0    0.3333333333333333
+R_wfsd wfsm 0    0.2
+
+V_wf_o wfot 0 1.0
+R_wfoa wfot wfom1 1.0
+R_wfob wfot wfom2 0.5
+R_wfoc wfom1 0    0.3333333333333333
+R_wfod wfom2 0    0.2
+
+.print op v(k4a)
+
+.control
+op
+let r_eff_k4_edge = v(k4a)
+let foster_sum_k4 = 6 * 1.0 * r_eff_k4_edge
+let p_k4_2cut_load = v(k4ca) * v(k4ca) / 1.0
+let p_tree_1cut_pct = 100.0 * (1.0 / (v(t3) + 1e-30))
+print r_eff_k4_edge foster_sum_k4 p_k4_2cut_load p_tree_1cut_pct
+let i_wb_tie = i(V_wbtie)
+let g_wf_short = -i(V_wf_s)
+let g_wf_open = -i(V_wf_o)
+let g_wf_diff = g_wf_short - g_wf_open
+let g_wf_theory = 1.0 / 308.0
+print i_wb_tie g_wf_short g_wf_open g_wf_diff g_wf_theory
+let i_lin_y1 = -i(V_ly1)
+let i_lin_d1 = -i(V_ld1)
+let i_lin_diff = i_lin_d1 - i_lin_y1
+let i_nl_y1 = -i(V_ny1)
+let i_nl_d1 = -i(V_nd1)
+let i_nl_diff = i_nl_d1 - i_nl_y1
+print i_lin_y1 i_lin_d1 i_lin_diff i_nl_y1 i_nl_d1 i_nl_diff
+let r0 = v(g0a)
+let r1 = v(g1a)
+let r2 = v(n04)
+let ratio1 = r1 / r0
+let ratio2 = r2 / r0
+print r0 r1 r2 ratio1 ratio2
+ac dec 5 1k 100k
+let z_bd_mag = vm(bd_in)
+let z_bd_ph  = vp(bd_in)
+let z_bd_min = vecmin(z_bd_mag)
+let z_bd_max = vecmax(z_bd_mag)
+let z_bd_ph_max = vecmax(abs(z_bd_ph))
+print z_bd_min z_bd_max z_bd_ph_max
+dc Vsw 0.1 4.0 0.05
+let p_series = v(vbus) * i(B_vs)
+let p_cauer  = v(vbus) * i(B_ve)
+let pmax_s = vecmax(p_series)
+let pmax_c = vecmax(p_cauer)
+print pmax_s pmax_c
+.endc
+.end

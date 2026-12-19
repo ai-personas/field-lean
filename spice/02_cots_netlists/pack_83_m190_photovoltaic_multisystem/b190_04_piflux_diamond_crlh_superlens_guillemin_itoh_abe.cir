@@ -1,0 +1,242 @@
+* Module 190 Photonic & RF Metamaterial Deck: Pi-Flux Diamond CLS, CRLH Flat Superlens, Tapered Guillemin LC & Itoh-Abe Integrator
+* --- 4-Plaquette Aharonov-Bohm pi-Flux Diamond LC Solar Lattice (CLS mode) ---
+* Plaquette top/bottom resonators (L = 1 uH, C = 1 uF, ic = 1.0 V)
+* Coupled to exterior spine hubs (nhp0..nhp4) via mutual inductance (+0.20 / -0.20)
+* Wafer-edge killer trap: R_edge = 1 Ohm on nhp4
+Cp_t1  pt1  0  1u  ic=1.0
+Lp_t1  pt1  0  1u
+Cp_b1  pb1  0  1u  ic=1.0
+Lp_b1  pb1  0  1u
+
+Cp_t2  pt2  0  1u  ic=1.0
+Lp_t2  pt2  0  1u
+Cp_b2  pb2  0  1u  ic=1.0
+Lp_b2  pb2  0  1u
+
+Cp_t3  pt3  0  1u  ic=1.0
+Lp_t3  pt3  0  1u
+Cp_b3  pb3  0  1u  ic=1.0
+Lp_b3  pb3  0  1u
+
+Cp_t4  pt4  0  1u  ic=1.0
+Lp_t4  pt4  0  1u
+Cp_b4  pb4  0  1u  ic=1.0
+Lp_b4  pb4  0  1u
+
+Cp_h0  ph0  0  1u  ic=0
+Lp_h0  ph0  0  1u
+Cp_h1  ph1  0  1u  ic=0
+Lp_h1  ph1  0  1u
+Cp_h2  ph2  0  1u  ic=0
+Lp_h2  ph2  0  1u
+Cp_h3  ph3  0  1u  ic=0
+Lp_h3  ph3  0  1u
+Cp_h4  ph4  0  1u  ic=0
+Lp_h4  ph4  0  1u
+R_edge_pi  ph4  0  1.0
+
+* pi-flux alternating couplings (+0.20 on top, -0.20 on bottom)
+Kp_0t1  Lp_h0 Lp_t1  0.20
+Kp_0b1  Lp_h0 Lp_b1 -0.20
+Kp_1t1  Lp_h1 Lp_t1  0.20
+Kp_1b1  Lp_h1 Lp_b1 -0.20
+Kp_1t2  Lp_h1 Lp_t2  0.20
+Kp_1b2  Lp_h1 Lp_b2 -0.20
+Kp_2t2  Lp_h2 Lp_t2  0.20
+Kp_2b2  Lp_h2 Lp_b2 -0.20
+Kp_2t3  Lp_h2 Lp_t3  0.20
+Kp_2b3  Lp_h2 Lp_b3 -0.20
+Kp_3t3  Lp_h3 Lp_t3  0.20
+Kp_3b3  Lp_h3 Lp_b3 -0.20
+Kp_3t4  Lp_h3 Lp_t4  0.20
+Kp_3b4  Lp_h3 Lp_b4 -0.20
+Kp_4t4  Lp_h4 Lp_t4  0.20
+Kp_4b4  Lp_h4 Lp_b4 -0.20
+
+* --- Control: 4-Plaquette 0-Flux Dispersive Diamond LC Lattice ---
+* Identical LC values & initial conditions, BOTH couplings +0.20 (no cancellation)
+Cd_t1  dt1  0  1u  ic=1.0
+Ld_t1  dt1  0  1u
+Cd_b1  db1  0  1u  ic=1.0
+Ld_b1  db1  0  1u
+
+Cd_t2  dt2  0  1u  ic=1.0
+Ld_t2  dt2  0  1u
+Cd_b2  db2  0  1u  ic=1.0
+Ld_b2  db2  0  1u
+
+Cd_t3  dt3  0  1u  ic=1.0
+Ld_t3  dt3  0  1u
+Cd_b3  db3  0  1u  ic=1.0
+Ld_b3  db3  0  1u
+
+Cd_t4  dt4  0  1u  ic=1.0
+Ld_t4  dt4  0  1u
+Cd_b4  db4  0  1u  ic=1.0
+Ld_b4  db4  0  1u
+
+Cd_h0  dh0  0  1u  ic=0
+Ld_h0  dh0  0  1u
+Cd_h1  dh1  0  1u  ic=0
+Ld_h1  dh1  0  1u
+Cd_h2  dh2  0  1u  ic=0
+Ld_h2  dh2  0  1u
+Cd_h3  dh3  0  1u  ic=0
+Ld_h3  dh3  0  1u
+Cd_h4  dh4  0  1u  ic=0
+Ld_h4  dh4  0  1u
+R_edge_d   dh4  0  1.0
+
+* 0-flux constructive couplings (+0.20 on both top and bottom)
+Kd_0t1  Ld_h0 Ld_t1  0.20
+Kd_0b1  Ld_h0 Ld_b1  0.20
+Kd_1t1  Ld_h1 Ld_t1  0.20
+Kd_1b1  Ld_h1 Ld_b1  0.20
+Kd_1t2  Ld_h1 Ld_t2  0.20
+Kd_1b2  Ld_h1 Ld_b2  0.20
+Kd_2t2  Ld_h2 Ld_t2  0.20
+Kd_2b2  Ld_h2 Ld_b2  0.20
+Kd_2t3  Ld_h2 Ld_t3  0.20
+Kd_2b3  Ld_h2 Ld_b3  0.20
+Kd_3t3  Ld_h3 Ld_t3  0.20
+Kd_3b3  Ld_h3 Ld_b3  0.20
+Kd_3t4  Ld_h3 Ld_t4  0.20
+Kd_3b4  Ld_h3 Ld_b4  0.20
+Kd_4t4  Ld_h4 Ld_t4  0.20
+Kd_4b4  Ld_h4 Ld_b4  0.20
+
+
+* --- Balanced CRLH Flat Superlens Pair (Z0 = 50 Ohm, f0 = 1.0 MHz) ---
+* L_R * C_L = L_L * C_R = 2.53303e-14 s^2 -> zero transition stopband
+* Matched source Vs = 2 V AC (Rs = 50 Ohm) -> V_out = 1.000 V /_ 0 deg iff S21 = 1 /_ 0 deg
+V_crlh_b  sb_src  0  ac 2.0
+Rs_b      sb_src  sb_in  50.0
+L_Rb      sb_in   sb_m1  7.957747u
+C_Lb      sb_m1   sb_out 3.183099n
+C_Rb      sb_out  0      3.183099n
+L_Lb      sb_out  0      7.957747u
+Rl_b      sb_out  0      50.0
+
+* --- Unbalanced CRLH Control (L_L = 4 * L_R, stopband gap opened) ---
+* f_se = 1.0 MHz, f_sh = 0.5 MHz, midpoint ~0.707 MHz
+V_crlh_u  su_src  0  ac 2.0
+Rs_u      su_src  su_in  50.0
+L_Ru      su_in   su_m1  7.957747u
+C_Lu      su_m1   su_out 3.183099n
+C_Ru      su_out  0      3.183099n
+L_Lu      su_out  0      31.83099u
+Rl_u      su_out  0      50.0
+
+* --- 8-Stage Switch-Free Exponentially Tapered Guillemin LC Solar Pulse Multiplier ---
+* Launched 0.40 V forward pulse (0.80 V source behind 10 Ohm Z0)
+* Per-stage delay sqrt(L_k C_k) = 1.0 us (constant), taper ratio q_Z = 1.38 per stage
+* Z_0 = 10 Ohm -> Z_8 = 10 * 1.38^8 = 131.62 Ohm, ideal WKB gain = 1.38^4 = 3.628x (1.45 V)
+V_g_src  g0  0  PULSE(0 0.80 1u 1.5u 1.5u 8u 100u)
+R_g_src  g0  g1  10.0
+Lg1  g1  g2  10.000u
+Cg1  g2  0   100.00n
+Lg2  g2  g3  13.800u
+Cg2  g3  0   72.464n
+Lg3  g3  g4  19.044u
+Cg3  g4  0   52.510n
+Lg4  g4  g5  26.281u
+Cg4  g5  0   38.051n
+Lg5  g5  g6  36.267u
+Cg5  g6  0   27.573n
+Lg6  g6  g7  50.049u
+Cg6  g7  0   19.980n
+Lg7  g7  g8  69.068u
+Cg7  g8  0   14.479n
+Lg8  g8  g9  95.313u
+Cg8  g9  0   10.492n
+R_g_load g9  0  131.62
+
+* --- Control: 8-Stage Uniform LC Ladder (Z_0 = 10 Ohm, L = 10 uH, C = 100 nF) ---
+V_u_src  u0  0  PULSE(0 0.80 1u 1.5u 1.5u 8u 100u)
+R_u_src  u0  u1  10.0
+Lu1  u1  u2  10.0u
+Cu1  u2  0   100.0n
+Lu2  u2  u3  10.0u
+Cu2  u3  0   100.0n
+Lu3  u3  u4  10.0u
+Cu3  u4  0   100.0n
+Lu4  u4  u5  10.0u
+Cu4  u5  0   100.0n
+Lu5  u5  u6  10.0u
+Cu5  u6  0   100.0n
+Lu6  u6  u7  10.0u
+Cu6  u7  0   100.0n
+Lu7  u7  u8  10.0u
+Cu7  u8  0   100.0n
+Lu8  u8  u9  10.0u
+Cu8  u9  0   100.0n
+R_u_load u9  0  10.0
+
+.op
+.control
+tran 0.05u 30u uic
+meas tran v_guillemin_pk MAX v(g9) FROM=1u TO=30u
+meas tran v_uniform_pk   MAX v(u9) FROM=1u TO=30u
+let gain_guillemin = v_guillemin_pk / v_uniform_pk
+print v_guillemin_pk v_uniform_pk gain_guillemin
+echo "=== DONE GUILLEMIN LC MULTIPLIER ==="
+
+tran 0.05u 100u uic
+meas tran v_edge_pi_max    MAX  v(ph4) FROM=0 TO=100u
+meas tran v_edge_pi_min    MIN  v(ph4) FROM=0 TO=100u
+meas tran v_pi_t1_pk       MAX  v(pt1) FROM=80u TO=100u
+meas tran v_pi_t4_pk       MAX  v(pt4) FROM=80u TO=100u
+meas tran v_edge_disp_max  MAX  v(dh4) FROM=0 TO=100u
+meas tran v_edge_disp_min  MIN  v(dh4) FROM=0 TO=100u
+meas tran v_disp_t1_pk     MAX  v(dt1) FROM=80u TO=100u
+meas tran v_disp_t4_pk     MAX  v(dt4) FROM=80u TO=100u
+echo "=== DONE PI-FLUX DIAMOND ==="
+
+ac dec 100 1e5 1e7
+meas ac s21_bal_mag_1m     FIND vm(sb_out) AT=1.0e6
+meas ac s21_bal_ph_1m      FIND vp(sb_out) AT=1.0e6
+meas ac s21_unbal_mag_1m   FIND vm(su_out) AT=1.0e6
+meas ac s21_unbal_mag_707k FIND vm(su_out) AT=7.07107e5
+meas ac s21_unbal_min      MIN  vm(su_out) FROM=4e5 TO=1.2e6
+echo "=== DONE CRLH SUPERLENS ==="
+
+* --- 20-Step Explicit Forward Euler vs Itoh-Abe Discrete-Gradient ---
+let h = 0.25
+let qe = 1.0
+let pe = 0.0
+let e0 = qe*qe + pe*pe
+let q = 1.0
+let p = 0.0
+let h0 = 0.5*q*q + 0.25*q^4 + 0.5*p*p
+let n = 0
+while n < 20
+  let qe_n = qe + h * pe
+  let pe_n = pe - h * qe
+  let qe = qe_n
+  let pe = pe_n
+  * Implicit Itoh-Abe step via 12 fixed-point iterations (a=1, b=1, c_L=1)
+  let qn = q
+  let pn = p
+  let it = 0
+  while it < 12
+    let qn_new = q + 0.5 * h * (pn + p)
+    let grad = 0.5 * (qn_new + q) + 0.25 * (qn_new*qn_new + q*q) * (qn_new + q)
+    let pn_new = p - h * grad
+    let qn = qn_new
+    let pn = pn_new
+    let it = it + 1
+  end
+  let q = qn
+  let p = pn
+  let n = n + 1
+end
+let e20 = qe*qe + pe*pe
+let euler_drift_pct = (e20 - e0) / e0 * 100
+let h20 = 0.5*q*q + 0.25*q^4 + 0.5*p*p
+let ia_drift = h20 - h0
+print e0 e20 euler_drift_pct h0 h20 ia_drift
+echo "=== DONE EULER VS ITOH-ABE ==="
+quit
+quit 0
+.endc
+.end

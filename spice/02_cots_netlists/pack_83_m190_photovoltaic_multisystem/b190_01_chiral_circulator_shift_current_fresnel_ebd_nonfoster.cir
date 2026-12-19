@@ -1,0 +1,235 @@
+* Track S01: Ferroelectric BPVE Shift-Current (V_oc > E_g/q), 3-Port Chiral Circulator Recycler,
+* Centrosymmetric Inversion Cancellation, and Kramers Helical Zero-Backscatter Waveguide
+* Verified on ngspice-39 batch mode
+
+.model DCELL D(Is=1e-12 N=1.0 Rs=0.05)
+
+* --- 3-Port Cayley-Gyrator Circulator Scattering Matrix ---
+* i1 = gc*(v2 - v3), i2 = gc*(v3 - v1), i3 = gc*(v1 - v2), gc = 1 mS, R0 = 1 kOhm
+V1s p1s 0 DC 2.0
+R01 p1s p1 1000
+R02 p2 0 1000
+R03 p3 0 1000
+Bgc1 p1 0 I = 1e-3 * (V(p2) - V(p3))
+Bgc2 p2 0 I = 1e-3 * (V(p3) - V(p1))
+Bgc3 p3 0 I = 1e-3 * (V(p1) - V(p2))
+
+V2s r2s 0 DC 2.0
+R01r r1 0 1000
+R02r r2s r2 1000
+R03r r3 0 1000
+Bgcr1 r1 0 I = 1e-3 * (V(r2) - V(r3))
+Bgcr2 r2 0 I = 1e-3 * (V(r3) - V(r1))
+Bgcr3 r3 0 I = 1e-3 * (V(r1) - V(r2))
+
+* --- Centrosymmetric Bulk Crystal Inversion-Symmetry Cancellation ---
+* J_shift(E) = chi2 * E^2 with J_shift(-E) = -J_shift(E) => J_net = 0.5*(J(+E)+J(-E)) = 0
+* E_opt = 1000 V/m, chi2_sym = 1e-10 A/V^2, R_bulk = 6 kOhm
+V_eopt eopt 0 DC 1000
+B_centro 0 c_centro I = 0.5 * (1e-10 * V(eopt)*V(eopt) - 1e-10 * (-V(eopt))*(-V(eopt)))
+R_bulk_centro c_centro 0 6000
+
+* --- Polar Non-Centrosymmetric Ferroelectric BPVE Shift-Current Tile ---
+* I_opt = 1000 W/m^2, chi2_eff = 1e-6 A/W -> I_shift = 1.000 mA
+* sigma_bulk = 1e-4 S/m, A_cryst = 1e-2 m^2, L_cryst = 6.0 mm
+* G_bulk = (sigma_bulk * A_cryst) / L_cryst = 1.666667e-4 S -> R_bulk = 6000 Ohm
+* Critical length for Si bandgap (E_g/q = 1.12 V): L_crit = 1.12 mm
+I_shift_oc 0 bpve_oc DC 1.0e-3
+R_bulk_oc bpve_oc 0 6000
+
+* Loaded branch at MPP (R_L1 = R_bulk = 6000 Ohm -> V_mpp = 3.000 V, P_base = 1.500 mW)
+I_shift_ld 0 bpve_ld DC 1.0e-3
+Vs_rec bpve_ld rb_a DC 0
+R_bulk_ld rb_a 0 6000
+R_L1 bpve_ld 0 6000
+
+* --- 3-Port Chiral Circulator Luminescence Recycler (eps_ins = 0.05) vs Reciprocal 50/50 Splitter ---
+Brec_ch 0 c2_ch I = 0.95 * 0.80 * I(Vs_rec)
+D2_ch c2_ch 0 DCELL
+RL2_ch c2_ch 0 600
+
+Brec_rc 0 c2_rc I = 0.50 * 0.80 * I(Vs_rec)
+D2_rc c2_rc 0 DCELL
+RL2_rc c2_rc 0 600
+
+* --- Scalar Dielectric Index Step vs Kramers Helical Skew-Symplectic Waveguide ---
+* Scalar index step: Z1 = 50 Ohm (air/cover), Z2 = 175 Ohm (n = 3.5 semiconductor)
+* Normal Fresnel reflection Gamma = (Z2 - Z1) / (Z2 + Z1) = 125/225 = 0.555556
+* Power reflectance R = Gamma^2 = 0.308642 (30.86% photon loss)
+V_sc sc_src 0 DC 2.0
+R_sc_z1 sc_src sc_in 50
+R_sc_z2 sc_in 0 175
+
+* Kramers skew-coupled 2-channel disordered junction (gc_d = 1/50 = 20 mS, disorder g_d = 35 mS)
+* Satisfies skew-symplectic scattering S^T = -S via crossed gyrator i1 = -gc_d*v2, i2 = +gc_d*v1
+* Driving channel 1 with Thévenin V_k = 2 V, R0 = 50 Ohm -> v1 = 1 V (S11_kr = 0), v2 = -1 V
+V_kr kr_src 0 DC 2.0
+R_kr1 kr_src kr1 50
+R_kr2 kr2 0 50
+Bkr1 kr1 0 I = 20e-3 * V(kr2)
+Bkr2 kr2 0 I = -20e-3 * V(kr1)
+
+.control
+op
+let s11 = V(p1) - 1.0
+let s21 = V(p2)
+let s31 = V(p3)
+let s12 = V(r1)
+let s22 = V(r2) - 1.0
+let s32 = V(r3)
+let p_norm_err1 = abs((s11*s11 + s21*s21 + s31*s31) - 1.0)
+let p_norm_err2 = abs((s12*s12 + s22*s22 + s32*s32) - 1.0)
+
+let i1 = 1e-3 * (V(p2) - V(p3))
+let i2 = 1e-3 * (V(p3) - V(p1))
+let i3 = 1e-3 * (V(p1) - V(p2))
+let p_gyr_res = abs(V(p1)*i1 + V(p2)*i2 + V(p3)*i3)
+
+let v_oc_centro = V(c_centro)
+let v_oc_shift = V(bpve_oc)
+let e_g_si = 1.12
+let l_cryst_mm = 6.0
+let l_crit_mm = (e_g_si * 1e-4 * 1e-2) / (1e-6 * 1000.0) * 1e3
+let voc_over_eg = v_oc_shift / e_g_si
+
+let v_mpp = V(bpve_ld)
+let i_rec_ma = I(Vs_rec) * 1e3
+let j_rad_ma = 0.80 * i_rec_ma
+let v_c2_ch = V(c2_ch)
+let v_c2_rc = V(c2_rc)
+
+let p_tile_base_mw = (v_mpp * v_mpp / 6000.0) * 1e3
+let p2_ch_mw = (v_c2_ch * v_c2_ch / 600.0) * 1e3
+let p2_rc_mw = (v_c2_rc * v_c2_rc / 600.0) * 1e3
+let p_tot_ch_mw = p_tile_base_mw + p2_ch_mw
+let p_tot_rc_mw = p_tile_base_mw + p2_rc_mw
+let chiral_gain_vs_recip_mw = p_tot_ch_mw - p_tot_rc_mw
+
+* Scalar vs Kramers waveguide reflection
+let gamma_scalar = V(sc_in) - 1.0
+let r_pwr_scalar = gamma_scalar * gamma_scalar
+let s11_kramers = V(kr1) - 1.0
+let s21_kramers = V(kr2)
+let t_pwr_kramers = s21_kramers * s21_kramers
+
+echo "=== 3-PORT CAYLEY CIRCULATOR S-PARAMETERS ==="
+print s11 s21 s31 s12 s22 s32
+print p_norm_err1 p_norm_err2 p_gyr_res
+echo "=== CENTROSYMMETRIC VS POLAR BPVE SHIFT-CURRENT ==="
+print v_oc_centro v_oc_shift e_g_si l_cryst_mm l_crit_mm voc_over_eg
+echo "=== CHIRAL CIRCULATOR RECYCLER VS RECIPROCAL 50/50 SPLITTER ==="
+print v_mpp i_rec_ma j_rad_ma v_c2_ch v_c2_rc
+print p_tile_base_mw p2_ch_mw p2_rc_mw p_tot_ch_mw p_tot_rc_mw chiral_gain_vs_recip_mw
+echo "=== SCALAR INDEX STEP VS KRAMERS HELICAL ZERO-BACKSCATTER ==="
+print gamma_scalar r_pwr_scalar s11_kramers s21_kramers t_pwr_kramers
+
+* --- Spacetime-Modulated Travelling-Wave Fresnel Drag vs Static Dielectric ---
+* Normalized units: w0 = 1.00, k_opt = 1.00, Bragg notch [0.75, 0.95]
+* Static unmodulated dielectric: v_drag = 0.00 -> w_fwd = w_bwd = 1.00 (zero splitting)
+* Modulated travelling-wave dielectric: v_drag = 0.15 -> w_bwd = 0.85 (in notch), w_fwd = 1.15 (passband)
+let w0 = 1.00
+let k_opt = 1.00
+let v_drag_static = 0.00
+let v_drag_mod = 0.15
+let w_fwd_static = w0 + k_opt * v_drag_static
+let w_bwd_static = w0 - k_opt * v_drag_static
+let dw_static = w_fwd_static - w_bwd_static
+let w_fwd_mod = w0 + k_opt * v_drag_mod
+let w_bwd_mod = w0 - k_opt * v_drag_mod
+let dw_mod = w_fwd_mod - w_bwd_mod
+let notch_lo = 0.75
+let notch_hi = 0.95
+let bwd_lo_margin = w_bwd_mod - notch_lo
+let bwd_hi_margin = notch_hi - w_bwd_mod
+let fwd_pass_margin = w_fwd_mod - notch_hi
+echo "=== SPACETIME FRESNEL DRAG LUMINESCENCE DIODE ==="
+print w_fwd_static w_bwd_static dw_static w_fwd_mod w_bwd_mod dw_mod bwd_lo_margin bwd_hi_margin fwd_pass_margin
+
+* --- Skewed Wheatstone Electrical-Balance Duplexer (EBD) for Full-Duplex Li-Fi + PV ---
+* R_pv = 50 Ohm, Z_pv = 50 Ohm; k_skew = 9 -> R_bal = 450 Ohm, Z_bal = 450 Ohm
+let r_pv_ebd = 50.0
+let z_pv_ebd = 50.0
+let k_skew_ebd = 9.0
+let r_bal_ebd = k_skew_ebd * r_pv_ebd
+let z_bal_ebd = k_skew_ebd * z_pv_ebd
+let v_tx_ebd = 1.0
+let v_arm_pv = v_tx_ebd * (z_pv_ebd / (r_pv_ebd + z_pv_ebd))
+let v_arm_bal = v_tx_ebd * (z_bal_ebd / (r_bal_ebd + z_bal_ebd))
+let v_rx_diff_ebd = abs(v_arm_pv - v_arm_bal)
+let tx_rx_iso_db = -20.0 * log10(v_rx_diff_ebd + 1e-9)
+let eta_sym_pct = (1.0 / (1.0 + 1.0)) * 100.0
+let eta_skew_pct = (k_skew_ebd / (1.0 + k_skew_ebd)) * 100.0
+let eta_pareto_sum = (k_skew_ebd / (1.0 + k_skew_ebd)) + (1.0 / (1.0 + k_skew_ebd))
+let i_dc_pv_ma = 10.0
+let dc_choke_drop_mv = 10.0e-3 * 0.001 * 1e3
+echo "=== SKEWED EBD LIFI PHOTOVOLTAIC PARETO DUPLEXER ==="
+print v_rx_diff_ebd tx_rx_iso_db eta_sym_pct eta_skew_pct eta_pareto_sum i_dc_pv_ma dc_choke_drop_mv
+
+* --- Passive-L vs Lyapunov-Stable Non-Foster -C Broadband Solar Rectenna ---
+* Rectenna C_ant = 10 pF, G_ant = G_load = 20 mS (50 Ohm match), G_nic = 0.2 mS, C_load = 1 pF
+* Passive shunt L tuned to f0 = 1.0 GHz (w0 = 2*pi*1e9)
+let pi_val = 3.141592653589793
+let c_ant = 10e-12
+let c_nic = 10e-12
+let c_load = 1e-12
+let g_ant = 20e-3
+let g_load = 20e-3
+let g_nic = 0.2e-3
+let w0_nf = 2.0 * pi_val * 1e9
+let l0_nf = 1.0 / (w0_nf * w0_nf * c_ant)
+
+* Evaluate |S11| in dB across 3 decades: 10 MHz, 100 MHz, 1 GHz, 10 GHz
+* |S11|^2 = ((G_in - G_load)^2 + B_in^2) / ((G_in + G_load)^2 + B_in^2)
+let w_10m = 2.0 * pi_val * 1e7
+let w_100m = 2.0 * pi_val * 1e8
+let w_1g = 2.0 * pi_val * 1e9
+let w_10g = 2.0 * pi_val * 1e10
+
+let b_pass_10m = w_10m * c_ant - 1.0 / (w_10m * l0_nf)
+let b_pass_100m = w_100m * c_ant - 1.0 / (w_100m * l0_nf)
+let b_pass_1g = w_1g * c_ant - 1.0 / (w_1g * l0_nf)
+let b_pass_10g = w_10g * c_ant - 1.0 / (w_10g * l0_nf)
+
+let s11_pass_10m_db = 10.0 * log10((b_pass_10m*b_pass_10m) / ((g_ant+g_load)*(g_ant+g_load) + b_pass_10m*b_pass_10m) + 1e-12)
+let s11_pass_100m_db = 10.0 * log10((b_pass_100m*b_pass_100m) / ((g_ant+g_load)*(g_ant+g_load) + b_pass_100m*b_pass_100m) + 1e-12)
+let s11_pass_1g_db = 10.0 * log10((b_pass_1g*b_pass_1g) / ((g_ant+g_load)*(g_ant+g_load) + b_pass_1g*b_pass_1g) + 1e-12)
+let s11_pass_10g_db = 10.0 * log10((b_pass_10g*b_pass_10g) / ((g_ant+g_load)*(g_ant+g_load) + b_pass_10g*b_pass_10g) + 1e-12)
+
+let g_in_nf = g_ant - g_nic
+let b_nf_res = w_10g * c_ant - w_10g * c_nic
+let s11_nf_db = 10.0 * log10(((g_in_nf-g_load)*(g_in_nf-g_load) + b_nf_res*b_nf_res) / ((g_in_nf+g_load)*(g_in_nf+g_load) + b_nf_res*b_nf_res) + 1e-12)
+let g_stab_margin_ms = (g_ant + g_load - g_nic) * 1e3
+let lyap_decay_ghz = ((g_ant + g_load - g_nic) / c_load) * 1e-9
+
+echo "=== NON-FOSTER BROADBAND SOLAR RECTENNA (3 DECADES: 10 MHz - 10 GHz) ==="
+print s11_pass_10m_db s11_pass_100m_db s11_pass_1g_db s11_pass_10g_db
+print b_nf_res s11_nf_db g_stab_margin_ms lyap_decay_ghz
+
+* --- Chiral Radiative Heat Diode: Unidirectional 300 K vs 3 K Cold-Sky Noise Routing ---
+* Port 1: Solar aperture (T_sun = 5800 K), Port 2: Absorber (T_cell = 300 K), Port 3: Cold sky (T_sky = 3 K)
+* Cyclic 3-port chiral circulator: S21 = S32 = S13 = 1, S12 = S22 = S23 = S31 = 0
+let t_sun_k = 5800.0
+let t_hot_k = 300.0
+let t_sky_k = 3.0
+let t_cell_k = 300.0
+let s21_hd = 1.0
+let s32_hd = 1.0
+let s13_hd = 1.0
+let s12_hd = 0.0
+let s22_hd = 0.0
+let s23_hd = 0.0
+
+* Reciprocal 2-port baseline (S12 = S21 = 1) vs chiral 3-port circulator
+let p_noise_recip_k = (s21_hd*s21_hd)*t_sun_k + (s21_hd*s21_hd)*t_hot_k
+let p_noise_chiral_k = (s21_hd*s21_hd)*t_sun_k + (s23_hd*s23_hd)*t_hot_k + (s13_hd*s13_hd)*t_sky_k
+let dt_saved_k = p_noise_recip_k - p_noise_chiral_k
+let t_dump_p3_k = (s32_hd*s32_hd)*t_cell_k
+let t_leak_p1_k = (s12_hd*s12_hd)*t_cell_k
+let boson_sum_hd = s21_hd*s21_hd + s22_hd*s22_hd + s23_hd*s23_hd
+let noise_ratio_db = 10.0 * log10(t_hot_k / t_sky_k)
+
+echo "=== CHIRAL RADIATIVE HEAT DIODE (300 K HOT vs 3 K COLD-SKY ROUTING) ==="
+print p_noise_recip_k p_noise_chiral_k dt_saved_k t_dump_p3_k t_leak_p1_k boson_sum_hd noise_ratio_db
+quit
+.endc
+.end

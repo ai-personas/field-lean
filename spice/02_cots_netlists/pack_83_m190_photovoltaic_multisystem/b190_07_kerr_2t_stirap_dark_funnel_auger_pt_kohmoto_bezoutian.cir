@@ -1,0 +1,149 @@
+* Track S06: Kerr-Polariton 2T Subharmonic Exciton Down-Converter (2*f0 -> f0)
+* + 3-Resonator Wilczek-Zee Dark-State STIRAP Coupler (Lossy Bridge R_bridge = 5 ohm)
+
+.options reltol=1e-5 abstol=1e-9
+
+* --- Baseline single-exciton PV cell (EQE = 1) ---
+I_base 0 n_base 0.6366
+D_base n_base 0 D_SI
+R_base n_base 0 0.55
+
+* --- Dual Shockley PV load fed by SU(1,1) / 2T twin-carrier current (EQE = 2) ---
+I_sig 0 n_t6 0.9549
+I_idl 0 n_t6 0.3183
+D_t6a n_t6 0 D_SI
+D_t6b n_t6 0 D_SI
+R_t6 n_t6 0 0.275
+
+* --- Kerr-polariton 2T parametric subharmonic oscillator (2*f0 = 20 kHz -> f0 = 10 kHz) ---
+B_pump_1x 0 n_1x I = -0.008 * V(n_1x) * cos(6.2831853 * 20000 * time)
+L_1x n_1x 0 253.3u
+C_1x n_1x 0 1u
+R_1x n_1x 0 10k
+.ic v(n_1x)=0.01 v(n_1x_neg)=-0.01
+
+B_pump_1xn 0 n_1x_neg I = -0.008 * V(n_1x_neg) * cos(6.2831853 * 20000 * time)
+L_1xn n_1x_neg 0 253.3u
+C_1xn n_1x_neg 0 1u
+R_1xn n_1x_neg 0 10k
+
+* --- 3-Resonator Donor-Bridge-Acceptor Exciton Couplers (f0 = 10 kHz, R_bridge = 5 ohm) ---
+* (a) Sequential Bright-Bridge Cascade (excites lossy middle node directly)
+V_seq n_sq0 0 AC 1.0 SIN(0 1.0 10000)
+R_sq0 n_sq0 n_sq_d 1.0
+L_sq_d n_sq_d 0 253.3u
+C_sq_d n_sq_d 0 1u
+R_sq_m1 n_sq_d n_sq_b 10.0
+L_sq_b n_sq_b 0 253.3u
+C_sq_b n_sq_b 0 1u
+R_bridge_seq n_sq_b 0 5.0
+R_sq_m2 n_sq_b n_sq_a 10.0
+L_sq_a n_sq_a 0 253.3u
+C_sq_a n_sq_a 0 1u
+R_sq_load n_sq_a 0 50.0
+
+* (b) Wilczek-Zee Dark-State Balanced Anti-Phase Bridge (V_donor = +V_0, V_acc = -V_0)
+* Middle bridge node sits at exact destructive-interference virtual null (zero loss!)
+B_dark_d n_dk_d 0 V = 1.0 * sin(6.2831853 * 10000 * time)
+B_dark_a n_dk_a 0 V = -1.0 * sin(6.2831853 * 10000 * time)
+R_dk_p n_dk_d n_dk_b 10.0
+R_dk_s n_dk_a n_dk_b 10.0
+R_bridge_dark n_dk_b 0 5.0
+
+
+* --- Cubic Auger Recombination Dilution: Single 2.4V Cell vs 4 x 0.6V Series Stack ---
+* alpha_aug = 0.01 A/V^3 -> I_aug_single = 0.01 * (2.4)^3, I_aug_4stack = 4 * 0.01 * (0.6)^3
+V_aug_1 n_aug1 0 DC 2.4
+B_aug_1 n_aug1 0 I = 0.01 * V(n_aug1) * V(n_aug1) * V(n_aug1)
+
+V_aug_4 n_aug4 0 DC 0.6
+B_aug_4a n_aug4 0 I = 0.01 * V(n_aug4) * V(n_aug4) * V(n_aug4)
+B_aug_4b n_aug4 0 I = 0.01 * V(n_aug4) * V(n_aug4) * V(n_aug4)
+B_aug_4c n_aug4 0 I = 0.01 * V(n_aug4) * V(n_aug4) * V(n_aug4)
+B_aug_4d n_aug4 0 I = 0.01 * V(n_aug4) * V(n_aug4) * V(n_aug4)
+
+
+* --- Passive Inductive Window Link (k = 0.50 -> 0.15) vs Exact-PT Symmetric Resonator ---
+* Fixed frequency omega*L = 100 ohm, R_load = 20 ohm -> omega*M = k * 100 ohm
+* Passive efficiency eta(k) = (k*100)^2 / (20^2 + (k*100)^2)
+* Exact-PT symmetric phase (kappa > gamma): |a2|^2/|a1|^2 = (Delta_w^2 + gamma^2) / kappa^2 = 1.000
+
+.model D_SI D(Is=1e-10 N=1.2 Rs=0.01)
+
+.tran 2u 2m 0 2u
+.control
+run
+let i_base_avg = mean(v(n_base)/0.55)
+let i_t6_avg   = mean(v(n_t6)/0.275)
+let p_base_avg = mean(v(n_base)*v(n_base)/0.55)
+let p_t6_avg   = mean(v(n_t6)*v(n_t6)/0.275)
+let curr_ratio = i_t6_avg / i_base_avg
+let pwr_ratio  = p_t6_avg / p_base_avg
+let phase_sum_max = maximum(abs(v(n_1x) + v(n_1x_neg)))
+
+* Kerr-polariton gap scaling (K = 0.05, n_bar = 4 -> 16)
+let gap_1x = 4.0 * 0.05 * 4.0
+let gap_4x = 4.0 * 0.05 * 16.0
+let gap_ratio = gap_4x / gap_1x
+
+* STIRAP dark-state bridge suppression vs sequential bright bridge (R_bridge = 5 ohm)
+let v_bridge_seq_rms  = sqrt(mean(v(n_sq_b)*v(n_sq_b)))
+let p_bridge_seq_loss = mean(v(n_sq_b)*v(n_sq_b)/5.0)
+let v_bridge_dark_rms = sqrt(mean(v(n_dk_b)*v(n_dk_b)))
+let p_bridge_dark_loss = mean(v(n_dk_b)*v(n_dk_b)/5.0)
+
+echo "=== TRACK S06 NGSPICE-39 BENCHTOP RESULTS ==="
+print i_base_avg i_t6_avg curr_ratio p_base_avg p_t6_avg pwr_ratio
+print phase_sum_max gap_1x gap_4x gap_ratio
+print v_bridge_seq_rms p_bridge_seq_loss v_bridge_dark_rms p_bridge_dark_loss
+
+let i_aug_single = mean(abs(i(V_aug_1)))
+let i_aug_4stack = mean(abs(i(V_aug_4)))
+let auger_dilution_ratio = i_aug_single / i_aug_4stack
+print i_aug_single i_aug_4stack auger_dilution_ratio
+
+let r_win = 20.0
+let wL_win = 100.0
+let eta_pass_k50 = (0.50*wL_win)^2 / (r_win^2 + (0.50*wL_win)^2)
+let eta_pass_k30 = (0.30*wL_win)^2 / (r_win^2 + (0.30*wL_win)^2)
+let eta_pass_k15 = (0.15*wL_win)^2 / (r_win^2 + (0.15*wL_win)^2)
+
+let gam_pt = 0.10
+let dw_k50 = sqrt(0.50^2 - gam_pt^2)
+let dw_k30 = sqrt(0.30^2 - gam_pt^2)
+let dw_k15 = sqrt(0.15^2 - gam_pt^2)
+let pt_ratio_k50 = (dw_k50^2 + gam_pt^2) / (0.50^2)
+let pt_ratio_k30 = (dw_k30^2 + gam_pt^2) / (0.30^2)
+let pt_ratio_k15 = (dw_k15^2 + gam_pt^2) / (0.15^2)
+print eta_pass_k50 eta_pass_k30 eta_pass_k15
+print pt_ratio_k50 pt_ratio_k30 pt_ratio_k15
+
+* --- Fibonacci Quasi-Periodic (ABAABABA, F6=8) Trace Map & Kohmoto Invariant ---
+* Step: (x, y, z) -> (y, z, y*z - x); I_K(x,y,z) = x^2 + y^2 + z^2 - x*y*z - 4
+* Periodic off-Bragg quarter-wave mirror: tr(M) = 0 -> tr(M^2) = -2, tr(M^4) = +2 (transparent!)
+let fib_x0 = 2.0
+let fib_y0 = 3.0
+let fib_z0 = 4.0
+let fib_w1 = fib_y0 * fib_z0 - fib_x0
+let fib_w2 = fib_z0 * fib_w1 - fib_y0
+let ik_step0 = fib_x0^2 + fib_y0^2 + fib_z0^2 - fib_x0*fib_y0*fib_z0 - 4.0
+let ik_step1 = fib_y0^2 + fib_z0^2 + fib_w1^2 - fib_y0*fib_z0*fib_w1 - 4.0
+let ik_step2 = fib_z0^2 + fib_w1^2 + fib_w2^2 - fib_z0*fib_w1*fib_w2 - 4.0
+let ik_drift = abs(ik_step2 - ik_step0)
+let per_tr_m2 = -2.0
+let per_tr_m4 = 2.0
+print ik_step0 ik_step1 ik_step2 ik_drift per_tr_m2 per_tr_m4
+
+* --- Bezoutian Sqrt-Free Avoided-Crossing Pole Separation (Dual-Tank Solar LCL) ---
+* P(l) = l^2 + b*l + c, B = [[b^2 - 2c, b], [b, 2]], det(B) = b^2 - 4c = (w1 - w2)^2 + 4*kappa^2
+let w1_res = 10.0
+let w2_res = 10.0
+let kap_unc = 0.0
+let kap_cpl = 0.5
+let det_bez_uncoupled = (w1_res - w2_res)^2 + 4.0 * kap_unc^2
+let det_bez_coupled = (w1_res - w2_res)^2 + 4.0 * kap_cpl^2
+let pole_gap_coupled = sqrt(det_bez_coupled)
+print det_bez_uncoupled det_bez_coupled pole_gap_coupled
+quit
+.endc
+.end

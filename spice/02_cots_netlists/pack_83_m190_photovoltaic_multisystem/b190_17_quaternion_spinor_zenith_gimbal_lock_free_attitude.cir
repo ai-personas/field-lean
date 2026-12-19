@@ -1,0 +1,42 @@
+* Module 190 Analog Quaternion Spinor Attitude Kinematics Deck: Gimbal-Lock-Free 90-Degree Zenith Solar Slew
+* ===== Analog Quaternion Attitude Kinematics Integrator vs Euler Gimbal Lock =====
+* Constant slew about body y-axis at omega_y = pi/2 rad/s (1.57079632679 rad/s)
+* q(0) = (1, 0, 0, 0) -> q(t) = (cos(pi*t/4), 0, sin(pi*t/4), 0)
+* Passes smoothly through 90 deg zenith elevation at t = 1.0 s with |q|^2 = 1.000000 invariant.
+* Quaternion differential equations: dq_w/dt = -0.5*omega_y*q_y, dq_y/dt = +0.5*omega_y*q_w
+Cq_w qw 0 1 ic=1.0
+Rq_w_leak qw 0 1G
+Bq_w 0 qw I = -0.7853981633974483 * V(qy)
+Cq_y qy 0 1 ic=0.0
+Rq_y_leak qy 0 1G
+Bq_y 0 qy I = 0.7853981633974483 * V(qw)
+Cq_x qx 0 1 ic=0.0
+Rq_x_leak qx 0 1G
+Cq_z qz 0 1 ic=0.0
+Rq_z_leak qz 0 1G
+* Euler 2-axis azimuth-elevation gimbal rate: omega_az = omega_cross / cos(el)
+* Near zenith el(t) = (pi/2) * t, omega_cross = 1.0 rad/s (clamped numerator cos_el >= 1e-6)
+B_cosel cosel 0 V = cos(1.5707963267948966 * min(time, 1.0))
+R_cosel cosel 0 1k
+B_waz waz 0 V = 1.0 / max(abs(V(cosel)), 1e-6)
+R_waz waz 0 1k
+
+
+R_bleed_qw qw 0 1e12
+R_bleed_qy qy 0 1e12
+.control
+* Quaternion zenith slew transient (0 -> 1.0 s, 90 deg zenith at t = 1.0 s)
+tran 1m 1.0 uic
+let q_norm_sq = v(qw)*v(qw) + v(qx)*v(qx) + v(qy)*v(qy) + v(qz)*v(qz)
+let q_norm_err = abs(q_norm_sq - 1.0)
+meas tran qw_zenith FIND v(qw) AT=1.0
+meas tran qy_zenith FIND v(qy) AT=1.0
+meas tran qnorm_zenith FIND q_norm_sq AT=1.0
+meas tran qnorm_err_max MAX q_norm_err FROM=0.0 TO=1.0
+meas tran cosel_zenith FIND v(cosel) AT=1.0
+meas tran waz_89deg FIND v(waz) AT=0.988889
+meas tran waz_zenith FIND v(waz) AT=1.0
+quit
+quit 0
+.endc
+.end

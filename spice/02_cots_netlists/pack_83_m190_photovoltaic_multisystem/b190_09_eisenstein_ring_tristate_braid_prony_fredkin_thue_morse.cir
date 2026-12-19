@@ -1,0 +1,217 @@
+* Track S08: Transformerless 3-Phase PV Micro-Inverter Ground-Leakage Suppression
+* & Four-Subcell Wrap-Around Ring Exact One-Cycle Deadbeat Solar Balancer
+* Parasitic solar glass-to-frame capacitance: C_gnd = 2.2 nF per phase, 20 kHz switching
+
+.option reltol=1e-6 abstol=1e-12 method=gear
+
+* --- Case 1: Standard Unipolar 3-Phase PWM (non-zero homopolar sum) ---
+Va_u a_u 0 pulse(-160 160 0u 1u 1u 24u 50u)
+Vb_u b_u 0 pulse(-160 160 16.667u 1u 1u 24u 50u)
+Vc_u c_u 0 pulse(-160 160 33.333u 1u 1u 24u 50u)
+
+Ra_u a_u pa_u 10
+Rb_u b_u pb_u 10
+Rc_u c_u pc_u 10
+Ca_u pa_u gnd_u 2.2n
+Cb_u pb_u gnd_u 2.2n
+Cc_u pc_u gnd_u 2.2n
+Rgnd_u gnd_u 0 1
+
+* --- Case 2: Balanced Eisenstein Z[omega] Switching (va + vb + vc = 0 at ALL t) ---
+Va_e a_e 0 sin(0 160 20k 0 0 0)
+Vb_e b_e 0 sin(0 160 20k 0 0 120)
+Vc_e c_e 0 sin(0 160 20k 0 0 240)
+
+Ra_e a_e pa_e 10
+Rb_e b_e pb_e 10
+Rc_e c_e pc_e 10
+Ca_e pa_e gnd_e 2.2n
+Cb_e pb_e gnd_e 2.2n
+Cc_e pc_e gnd_e 2.2n
+Rgnd_e gnd_e 0 1
+
+* --- Case 3: 4-Subcell Shaded PV Balancer [0.70, 0.65, 0.35, 0.30] V ---
+* C_sub = 100 pF, R_on = 10 Ohm (tau = 0.5 ns), Phase 1: [0, 20 ns], Phase 2: [25, 50 ns]
+* Open chain: Phase 1 (0<->1, 2<->3), Phase 2 (1<->2 only, no 3<->0)
+Co0 o0 0 100p ic=0.70
+Co1 o1 0 100p ic=0.65
+Co2 o2 0 100p ic=0.35
+Co3 o3 0 100p ic=0.30
+So01 o0 o1 ph1 0 swmod
+So23 o2 o3 ph1 0 swmod
+So12 o1 o2 ph2 0 swmod
+
+* Wrap-around ring: Phase 1 (0<->1, 2<->3), Phase 2 (1<->2 AND 3<->0)
+Cr0 r0 0 100p ic=0.70
+Cr1 r1 0 100p ic=0.65
+Cr2 r2 0 100p ic=0.35
+Cr3 r3 0 100p ic=0.30
+Sr01 r0 r1 ph1 0 swmod
+Sr23 r2 r3 ph1 0 swmod
+Sr12 r1 r2 ph2 0 swmod
+Sr30 r3 r0 ph2 0 swmod
+
+Vph1 ph1 0 pulse(0 1.8 1n 50p 50p 20n 1000n)
+Vph2 ph2 0 pulse(0 1.8 25n 50p 50p 25n 1000n)
+
+.model swmod sw(vt=0.9 vh=0.05 ron=10 roff=1e12)
+
+* --- Case 4: Two-State vs Tri-State Freewheeling Solar Boost (Cloud-Edge Step at 50 us) ---
+* Vin = 12 V, L = 20 mH, C = 100 uF, R_load = 24 Ohm, V0 = 24.0 V steady-state
+* Two-state boost: D_charge steps 0.50 -> 0.60, D_deliver steps 0.50 -> 0.40 (I_L0 = 2.0 A)
+V_d2 d2 0 pwl(0 0.50 50u 0.50 50.1u 0.60 200u 0.60)
+* L * d(iL)/dt = Vin - D_del * Vout ;  C * d(Vout)/dt = D_del * iL - Vout / Rload
+* Two-state node names: i_2s (voltage = Amps on C=20mF), v_2s (100 uF)
+C_l2s i_2s 0 20m ic=2.0
+B_l2s 0 i_2s I = 12 - (1 - v(d2)) * v(v_2s)
+C_o2s v_2s 0 100u ic=24.0
+B_o2s 0 v_2s I = (1 - v(d2)) * v(i_2s) - v(v_2s) / 24
+
+* Tri-state freewheeling boost: D_del = 0.40 constant, D_charge: 0.40 -> 0.50, D_free: 0.20 -> 0.10 (I_L0 = 2.5 A)
+V_dc3 dc3 0 pwl(0 0.40 50u 0.40 50.1u 0.50 200u 0.50)
+V_dd3 dd3 0 0.40
+C_l3s i_3s 0 20m ic=2.5
+B_l3s 0 i_3s I = (v(dc3) + v(dd3)) * 12 - v(dd3) * v(v_3s)
+C_o3s v_3s 0 100u ic=24.0
+B_o3s 0 v_3s I = v(dd3) * v(i_3s) - v(v_3s) / 24
+
+* --- Case 5A: 3-Capacitor Charge-Sharing Braid Non-Commutativity ---
+* v = [0.80, 0.50, 0.20] V, C = 100 pF, R_on = 10 Ohm (tau = 0.5 ns)
+* Schedule AB (sigma_1 after sigma_2): Phase A (2<->3) [1n..21n], Phase B (1<->2) [25n..45n]
+Cab1 ab1 0 100p ic=0.80
+Cab2 ab2 0 100p ic=0.50
+Cab3 ab3 0 100p ic=0.20
+Sab23 ab2 ab3 bphA 0 swmod
+Sab12 ab1 ab2 bphB 0 swmod
+
+* Schedule BA (sigma_2 after sigma_1): Phase A (1<->2) [1n..21n], Phase B (2<->3) [25n..45n]
+Cba1 ba1 0 100p ic=0.80
+Cba2 ba2 0 100p ic=0.50
+Cba3 ba3 0 100p ic=0.20
+Sba12 ba1 ba2 bphA 0 swmod
+Sba23 ba2 ba3 bphB 0 swmod
+
+VbphA bphA 0 pulse(0 1.8 1n 50p 50p 20n 1000n)
+VbphB bphB 0 pulse(0 1.8 25n 50p 50p 20n 1000n)
+
+* --- Case 5B: 4-Sample Hankel Prony Dual-RC PV Recombination Decay ---
+* Bulk SRH branch: A1 = 0.40 V, R1 = 10 kOhm, C1 = 1 nF -> tau1 = 10 us
+* Surface branch:  A2 = 0.30 V, R2 = 10 kOhm, C2 = 4 nF -> tau2 = 40 us
+* Sampled at t = 0, 10 us, 20 us, 30 us (dt = 10 us)
+Rp1 p_b 0 10k
+Cp1 p_b 0 1n ic=0.40
+Rp2 p_s 0 10k
+Cp2 p_s 0 4n ic=0.30
+B_pv_sum p_sum 0 V = v(p_b) + v(p_s)
+
+* --- Case 6: Hard-Switched CMOS vs Trapezoidal Adiabatic Reversible Logic ---
+* C_gate = 10 pF, V_dd = 1.0 V, R_on = 500 Ohm (tau = 5 ns), E_cv2 = C_gate * V_dd^2 = 10 pJ
+* Hard-switched step: 0 -> 1 V in 0.5 ns, hold, 1 -> 0 V in 0.5 ns (100% CV^2 lost in R_on)
+V_hard h_src 0 pulse(0 1.0 100n 0.5n 0.5n 500n 2000n)
+R_hard h_src h_g 500
+C_hard h_g 0 10p ic=0
+
+* Trapezoidal adiabatic clock: 0 -> 1 V in 250 ns, hold, 1 -> 0 V in 250 ns
+* Theoretical fraction lost = 2 * R_on * C_gate / t_r = 2 * 500 * 10p / 250n = 4.0% (>92% recovered)
+V_adia a_src 0 pulse(0 1.0 100n 250n 250n 500n 2000n)
+R_adia a_src a_g 500
+C_adia a_g 0 10p ic=0
+
+* --- Case 7: Side-by-Side vs Thue-Morse A-B-B-A-B-A-A-B 8-Cell Wafer Gradient ---
+* Profile: V_oc(u) = 0.600 + 0.004*u + 0.001*u^2 (x = 1, g1 = 4 mV, g2 = 1 mV)
+* Side-by-side: A at (-7,-5,-3,-1), B at (+1,+3,+5,+7) -> dv = -32*g1*x = -128 mV (|dv| > 96 mV)
+* Thue-Morse A-B-B-A-B-A-A-B: A at (-7,-1,+3,+5), B at (-5,-3,+1,+7) -> dv = 0.000 V exact
+B_c7_sa c7_sa 0 V = (0.6+0.004*(-7)+0.001*49) + (0.6+0.004*(-5)+0.001*25) + (0.6+0.004*(-3)+0.001*9) + (0.6+0.004*(-1)+0.001*1)
+B_c7_sb c7_sb 0 V = (0.6+0.004*(1)+0.001*1) + (0.6+0.004*(3)+0.001*9) + (0.6+0.004*(5)+0.001*25) + (0.6+0.004*(7)+0.001*49)
+B_c7_ta c7_ta 0 V = (0.6+0.004*(-7)+0.001*49) + (0.6+0.004*(-1)+0.001*1) + (0.6+0.004*(3)+0.001*9) + (0.6+0.004*(5)+0.001*25)
+B_c7_tb c7_tb 0 V = (0.6+0.004*(-5)+0.001*25) + (0.6+0.004*(-3)+0.001*9) + (0.6+0.004*(1)+0.001*1) + (0.6+0.004*(7)+0.001*49)
+
+.tran 50n 200u uic
+
+.control
+run
+let icm_u = v(gnd_u)
+let icm_e = v(gnd_e)
+meas tran icm_u_rms RMS icm_u FROM=50u TO=200u
+meas tran icm_e_rms RMS icm_e FROM=50u TO=200u
+let ratio = icm_u_rms / (icm_e_rms + 1e-18)
+let supp_db = 20 * log10(ratio)
+print ratio supp_db
+
+meas tran Vo0_final FIND v(o0) AT=60n
+meas tran Vo1_final FIND v(o1) AT=60n
+meas tran Vo2_final FIND v(o2) AT=60n
+meas tran Vo3_final FIND v(o3) AT=60n
+meas tran Vr0_final FIND v(r0) AT=60n
+meas tran Vr1_final FIND v(r1) AT=60n
+meas tran Vr2_final FIND v(r2) AT=60n
+meas tran Vr3_final FIND v(r3) AT=60n
+
+meas tran v2s_init FIND v(v_2s) AT=50u
+meas tran v2s_cycle1 FIND v(v_2s) AT=150u
+meas tran v2s_min MIN v(v_2s) FROM=50u TO=200u
+let dv2s_dip_mv = (v2s_min - v2s_init) * 1000
+meas tran v3s_init FIND v(v_3s) AT=50u
+meas tran v3s_cycle1 FIND v(v_3s) AT=150u
+meas tran v3s_min MIN v(v_3s) FROM=50u TO=200u
+let dv3s_dip_mv = (v3s_min - v3s_init) * 1000
+print dv2s_dip_mv dv3s_dip_mv
+
+* Case 5A measurements
+meas tran vab1 FIND v(ab1) AT=55n
+meas tran vab2 FIND v(ab2) AT=55n
+meas tran vab3 FIND v(ab3) AT=55n
+meas tran vba1 FIND v(ba1) AT=55n
+meas tran vba2 FIND v(ba2) AT=55n
+meas tran vba3 FIND v(ba3) AT=55n
+let def1 = vab1 - vba1
+let def2 = vab2 - vba2
+let def3 = vab3 - vba3
+let def_sum = def1 + def2 + def3
+print def1 def2 def3 def_sum
+
+* Case 5B: 4-sample Hankel Prony extraction (shift-invariant, dt = 10 us at 10u..40u)
+meas tran y0 FIND v(p_sum) AT=10u
+meas tran y1 FIND v(p_sum) AT=20u
+meas tran y2 FIND v(p_sum) AT=30u
+meas tran y3 FIND v(p_sum) AT=40u
+let detH = y0 * y2 - y1 * y1
+let s1_est = (y0 * y3 - y1 * y2) / detH
+let s2_est = (y1 * y3 - y2 * y2) / detH
+let disc = sqrt(s1_est * s1_est - 4 * s2_est)
+let r1_est = (s1_est - disc) / 2
+let r2_est = (s1_est + disc) / 2
+let tau1_est_us = -10.0 / log(r1_est)
+let tau2_est_us = -10.0 / log(r2_est)
+let err1_pct = abs(tau1_est_us - 10.0) / 10.0 * 100
+let err2_pct = abs(tau2_est_us - 40.0) / 40.0 * 100
+print detH s1_est s2_est r1_est r2_est tau1_est_us tau2_est_us err1_pct err2_pct
+
+* Case 6: Hard-switched CMOS vs adiabatic energy recovery (1 full charge+discharge cycle)
+let p_hard = (v(h_src) - v(h_g)) * (v(h_src) - v(h_g)) / 500
+let p_adia = (v(a_src) - v(a_g)) * (v(a_src) - v(a_g)) / 500
+meas tran e_hard_j INTEG p_hard FROM=0 TO=1.5u
+meas tran e_adia_j INTEG p_adia FROM=0 TO=1.5u
+let e_cv2_j = 10e-12
+let loss_hard_pct = e_hard_j / e_cv2_j * 100
+let loss_adia_pct = e_adia_j / e_cv2_j * 100
+let recov_adia_pct = (1 - e_adia_j / e_hard_j) * 100
+* 10 pF total capacitance (= 1000 x 10 fF gates) at 200 kHz under 1.5 uW indoor dim-light PV cell
+let p_dim_pv_uw = 1.5
+let p_cmos_uw = 200e3 * e_hard_j * 1e6
+let p_adiab_uw = 200e3 * e_adia_j * 1e6
+let net_hard_uw = p_dim_pv_uw - p_cmos_uw
+let net_adia_uw = p_dim_pv_uw - p_adiab_uw
+print e_hard_j e_adia_j loss_hard_pct loss_adia_pct recov_adia_pct p_cmos_uw p_adiab_uw net_hard_uw net_adia_uw
+
+* Case 7: Side-by-side vs Thue-Morse A-B-B-A-B-A-A-B 8-cell solar wafer gradient
+meas tran v_c7_sa FIND v(c7_sa) AT=100u
+meas tran v_c7_sb FIND v(c7_sb) AT=100u
+meas tran v_c7_ta FIND v(c7_ta) AT=100u
+meas tran v_c7_tb FIND v(c7_tb) AT=100u
+let dv_side_mv = (v_c7_sa - v_c7_sb) * 1000
+let dv_tm_mv = (v_c7_ta - v_c7_tb) * 1000
+print v_c7_sa v_c7_sb dv_side_mv v_c7_ta v_c7_tb dv_tm_mv
+quit
+.endc
+.end

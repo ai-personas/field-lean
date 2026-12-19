@@ -1,0 +1,59 @@
+* Track S09: Active GaN Ideal-Diode Zero-Backfeed Blocking & Exact ZVS Dead-Time Benchmark
+* Compares:
+*   1. Daytime forward drop & loss (5 A): 0.45 V Schottky diode vs 1.5 mOhm active GaN switch
+*   2. Nocturnal reverse leakage (24 V): Schottky vs active GaN OFF state (R_off = 100 GOhm)
+*   3. 48 V GaN half-bridge transition (2*C_oss = 1 nF, I_zvs = 2 A, t_dead = 24 ns):
+*      hard-switched (t_dead = 0) vs exact ZVS dead-time (V_ds -> 0.00 V prior to turn-on)
+
+* --- 1. Daytime forward drop (5 A constant PV current) ---
+.model D_SCH D(IS=9.5e-7 N=1.0 RS=0.01)
+I_sch_day 0 n_sch_d 5.0
+D_sch_day n_sch_d 0 D_SCH
+
+I_gan_day 0 n_gan_d 5.0
+R_gan_day n_gan_d 0 1.5e-3
+
+* --- 2. Nocturnal reverse backfeed (V_pv = 0 V, V_bus = 24 V) ---
+V_night_sch n_bus_sch 0 24.0
+D_sch_night 0 n_bus_sch D_SCH
+
+V_night_gan n_bus_gan 0 24.0
+R_gan_night 0 n_bus_gan 100e9
+
+* --- 3. 48 V Half-bridge hard-switch vs exact ZVS dead-time (t_dead = 24 ns) ---
+* Transition starts at t = 10 ns; exact dead-time ends at t = 34 ns
+* Hard-switch reference: holds at 48.0 V until hard turn-on at t = 10 ns
+V_hs_src n_hs 0 48.0
+C_hs_node n_hs_node 0 1.0e-9 ic=48.0
+R_hs_pre n_hs n_hs_node 1e6
+
+* ZVS switch node: 2*C_oss = 1.0 nF charged to 48.0 V, discharged by I_zvs = 2.0 A
+* active strictly during [10 ns, 34 ns] (24 ns exact dead-time)
+C_zvs_node n_zvs 0 1.0e-9 ic=48.0
+R_zvs_bleed n_zvs 0 1e12
+I_zvs_src n_zvs 0 PULSE(0 2.0 10n 1p 1p 24n 200n)
+
+.control
+  op
+  let vf_sch = v(n_sch_d)
+  let p_sch_day = vf_sch * 5.0
+  let vf_gan = v(n_gan_d)
+  let p_gan_day = vf_gan * 5.0
+  let irev_sch = -i(V_night_sch)
+  let irev_gan = -i(V_night_gan)
+  let e_hard_uJ = 0.5 * 1.0e-9 * 48.0 * 48.0 * 1e6
+
+  echo "=== BLOCKING SWITCH OP RESULTS ==="
+  print vf_sch p_sch_day vf_gan p_gan_day irev_sch irev_gan e_hard_uJ
+
+  tran 0.1n 50n 0 0.1n uic
+  meas tran vds_zvs_start FIND v(n_zvs) AT=10n
+  meas tran vds_zvs_mid   FIND v(n_zvs) AT=22n
+  meas tran vds_zvs_end   FIND v(n_zvs) AT=34n
+  meas tran vds_zvs_post  FIND v(n_zvs) AT=45n
+  let e_zvs_uJ = 0.5 * 1.0e-9 * vds_zvs_end * vds_zvs_end * 1e6
+  echo "=== EXACT ZVS DEAD-TIME ENERGY ==="
+  print e_zvs_uJ
+  quit
+.endc
+.end

@@ -1,0 +1,67 @@
+* Track S09: 180-deg 2-Phase Inverse-Coupled Solar Boost (D = 0.50, 100 kHz)
+* + Symmetric 180-deg Half-Length Twisted Solar Ribbon Busbar EMI Cancellation
+*
+* Single-phase reference: L = 100 uH, V_pv = 24 V, T_half = 5 us -> dI_pp = 1.2000 A
+* 2-phase inverse-coupled: L1 = L2 = 100 uH, K = -0.80 (M = 80 uH), (L+M)/(L-M) = 9.00
+
+* ---- 1. Single-Phase Uncoupled Boost Inductor (D = 0.50, V_pv = 24 V, 100 kHz) ----
+Vs_1p n_1p 0 PULSE(-24 24 0 1n 1n 4.999u 10u)
+Rs_1p n_1p a_1p 1m
+L_1p a_1p 0 100u
+
+* ---- 2. 2-Phase 180-deg Interleaved Inverse-Coupled Boost (K = -0.80) ----
+Vpv_sum pv_bus 0 DC 0
+Vs_p1 n_p1 pv_bus PULSE(-24 24 0 1n 1n 4.999u 10u)
+Vs_p2 n_p2 pv_bus PULSE(24 -24 0 1n 1n 4.999u 10u)
+Rs_p1 n_p1 a_p1 1m
+Rs_p2 n_p2 a_p2 1m
+L_p1 a_p1 0 100u
+L_p2 a_p2 0 100u
+K_inv L_p1 L_p2 -0.80
+
+* ---- 3. Twisted Solar Ribbon Busbar Surge EMI Cancellation ----
+* External lightning/EMI magnetic flux pulse modeled as primary current I_emi
+L_emi emi_in 0 10u
+I_emi 0 emi_in PULSE(0 100 1u 0.1u 0.1u 5u 100u)
+
+* Untwisted ribbon busbar: two additive 10 uH half-loops (M1 = +1u, M2 = +1u)
+L_ut1 ut_a ut_mid 10u
+L_ut2 ut_mid 0 10u
+K_ut1 L_emi L_ut1 0.1
+K_ut2 L_emi L_ut2 0.1
+R_ut ut_a 0 1k
+
+* Symmetric 180-deg twisted ribbon busbar: opposite polarity half-loops (M1 = +1u, M2 = -1u)
+L_tw1 tw_a tw_mid 10u
+L_tw2 tw_mid 0 10u
+K_tw1 L_emi L_tw1 0.1
+K_tw2 L_emi L_tw2 -0.1
+R_tw tw_a 0 1k
+
+.tran 10n 50u 0 10n uic
+
+.control
+run
+* Steady-state ripple measurements over [20 us, 50 us]
+let i_1p = i(Vs_1p)
+let i_pv_int = i(Vpv_sum)
+let i_ph1 = i(Vs_p1)
+let i_ph2 = i(Vs_p2)
+meas tran dI_1p_pp PP i_1p FROM=20u TO=50u
+meas tran dI_pv_int_pp PP i_pv_int FROM=20u TO=50u
+meas tran dI_ph1_pp PP i_ph1 FROM=20u TO=50u
+meas tran dI_ph2_pp PP i_ph2 FROM=20u TO=50u
+
+* EMI surge pickup across [0, 10 us]
+let vut_abs = abs(v(ut_a))
+let vtw_abs = abs(v(tw_a))
+meas tran v_ut_pk MAX vut_abs FROM=0 TO=10u
+meas tran v_tw_pk MAX vtw_abs FROM=0 TO=10u
+let emi_rej_db = 20.0 * log10(v_ut_pk / (v_tw_pk + 1e-18))
+
+echo "=== TRACK S09 INTERLEAVED BOOST & TWISTED BUSBAR RESULTS ==="
+print dI_1p_pp dI_pv_int_pp dI_ph1_pp dI_ph2_pp
+print v_ut_pk v_tw_pk emi_rej_db
+quit
+.endc
+.end

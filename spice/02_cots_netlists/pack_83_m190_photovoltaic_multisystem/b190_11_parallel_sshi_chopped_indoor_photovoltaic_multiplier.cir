@@ -1,0 +1,56 @@
+* Track S09: 200 Hz PWM-Dimmed Indoor-LED Solar Cell (C_pv = 220 nF)
+* Comparing Passive Full-Wave Diode Bridge vs Synchronous Parallel-SSHI Polarity-Flip Harvester
+*
+* f_mod = 200 Hz (T = 5.0 ms, half-cycle = 2.5 ms)
+* I_pk = 0.90 mA -> Q_half = 2 * 0.90m / (2 * pi * 200) = 1.4324 uC
+* V_dc = 2.8 V, C_pv = 220 nF -> 2 * C_pv * V_dc = 1.232 uC (passive bridge wastes 86%!)
+* SSHI resonant inductor: L_flip = 1 mH, R_esr = 6 Ohm -> half-period pi*sqrt(L*C) = 46.6 us
+* Predicted flip factor: gamma_inv = exp(-pi*6 / (2*sqrt(1m/220n))) = 0.870
+* Predicted residual slew charge: (1 - 0.870)*220n*2.8 = 0.080 uC (16x smaller tax!)
+
+.model dschott D(IS=1e-10 N=1.15 RS=0.5)
+.model swmod SW(RON=0.5 ROFF=100MEG VT=2.5 VH=0.2)
+
+* ---- 1. Passive Full-Wave Diode Bridge ----
+Iac_std pv_std_p pv_std_n SIN(0 0.9m 200 0 0 0)
+Cpv_std pv_std_p pv_std_n 220n
+Rleak_std pv_std_p pv_std_n 100MEG
+
+Dstd1 pv_std_p vbus_std dschott
+Dstd2 0 pv_std_p dschott
+Dstd3 pv_std_n vbus_std dschott
+Dstd4 0 pv_std_n dschott
+Vbus_std vbus_std 0 DC 2.8
+
+* ---- 2. Parallel-SSHI Inductive Polarity-Flip Harvester ----
+Iac_sshi pv_s_p pv_s_n SIN(0 0.9m 200 0 0 0)
+Cpv_sshi pv_s_p pv_s_n 220n
+Rleak_sshi pv_s_p pv_s_n 100MEG
+
+Dss1 pv_s_p vbus_s dschott
+Dss2 0 pv_s_p dschott
+Dss3 pv_s_n vbus_s dschott
+Dss4 0 pv_s_n dschott
+Vbus_s vbus_s 0 DC 2.8
+
+* Trigger flip switch for 46.6 us at every zero crossing (period = 2.5 ms)
+Vgate s_gate 0 PULSE(0 5 2.49m 0.5u 0.5u 46u 2.5m)
+Sflip pv_s_p s_mid s_gate 0 swmod
+Resr s_mid s_ind 6.0
+Lflip s_ind pv_s_n 1m
+
+.tran 1u 30m 0 2u
+
+.control
+run
+* Steady-state average DC harvested power over 4 full cycles: t in [10 ms, 30 ms]
+let p_std = v(vbus_std) * i(Vbus_std)
+let p_sshi = v(vbus_s) * i(Vbus_s)
+meas tran p_std_avg AVG p_std FROM=10m TO=30m
+meas tran p_sshi_avg AVG p_sshi FROM=10m TO=30m
+let boost_ratio = p_sshi_avg / p_std_avg
+echo "=== TRACK S09 200 HZ SSHI CHOPPED-PV RESULTS ==="
+print p_std_avg p_sshi_avg boost_ratio
+quit
+.endc
+.end
