@@ -1,7 +1,9 @@
+import modules.Module_186
+
 set_option autoImplicit false
 
 namespace AxiomaticCircuits
-
+universe u v w u1 v1 w1 u2 v2 w2
 /-!
 ================================================================================
 MODULE 187 (`Module_187.lean`):

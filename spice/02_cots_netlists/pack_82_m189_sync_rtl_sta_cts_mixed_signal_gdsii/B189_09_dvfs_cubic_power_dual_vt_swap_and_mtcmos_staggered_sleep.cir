@@ -1,0 +1,255 @@
+* B189_09: DVFS Cubic Power Scaling, Dual-Vt Subthreshold Swap, MTCMOS Staggered Sleep & 16-Via Thermal Signoff
+*   1. DVFS Nominal (1.8 V, 100 MHz) vs Scaled (1.2 V, 66.67 MHz) Cubic Dynamic Power (> 3.1x Reduction, T189.41)
+*   2. All-LVT (VTO = +-0.35 V) vs Dual-Vt (LVT Critical + HVT Non-Critical, VTO = +-0.58 V)
+*      (> 8x Static Subthreshold Leakage Reduction at Identical Critical-Path Delay, T189.42)
+*   3. Simultaneous vs 4-Stage Daisy-Chained Staggered MTCMOS Sleep Header Wakeup + ISO_AND Clamp
+*      (> 3.2x Peak VDD Inrush Droop Reduction & Zero Floating-Output Crowbar Current, T189.43)
+*   4. Electro-Thermal Die-QFN-16-Thermal-Via 2 oz PCB Ladder (16 Vias Cool T_J from > 138 C to < 88 C, T189.44)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-5 abstol=1e-13 vntol=1e-9 gmin=1e-15 method=gear
+
+* --- Sky130A 130 nm Physical CMOS Models: LEVEL=3 Subthreshold Standby + LEVEL=1 High-Speed Transient ---
+.model SKY130_N_LVT NMOS(LEVEL=3 VTO=0.35 KP=260u TOX=4.15e-9 NSUB=4e17 NFS=2.0e11 VMAX=1.5e5 CGSO=190p CGDO=190p)
+.model SKY130_P_LVT PMOS(LEVEL=3 VTO=-0.35 KP=98u TOX=4.15e-9 NSUB=4e17 NFS=2.0e11 VMAX=1.2e5 CGSO=190p CGDO=190p)
+.model SKY130_N_HVT NMOS(LEVEL=3 VTO=0.58 KP=235u TOX=4.15e-9 NSUB=4e17 NFS=2.0e11 VMAX=1.5e5 CGSO=190p CGDO=190p)
+.model SKY130_P_HVT PMOS(LEVEL=3 VTO=-0.58 KP=88u TOX=4.15e-9 NSUB=4e17 NFS=2.0e11 VMAX=1.2e5 CGSO=190p CGDO=190p)
+
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.52 KP=250u GAMMA=0.42 PHI=0.68 LAMBDA=0.035 CGSO=180p CGDO=180p)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.54 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.045 CGSO=180p CGDO=180p)
+
+* ==============================================================================
+* 1. DVFS CUBIC POWER SCALING: NOMINAL (1.80 V, 100 MHz, T=10 ns) vs DVFS (1.20 V, 66.67 MHz, T=15 ns)
+* ==============================================================================
+
+Vvdd_nom    nvdd_nom   0          DC 1.800
+Vclk_nom    nck_nom    0          PULSE(0.0 1.80 0.5n 0.15n 0.15n 4.85n 10.0n)
+
+Mp_dn1      ndn_1      nck_nom    nvdd_nom   nvdd_nom   SKY130_PFET_01V8 W=12.0u L=0.15u
+Mn_dn1      ndn_1      nck_nom    0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Cdn_1       ndn_1      0          250.0f
+Mp_dn2      ndn_2      ndn_1      nvdd_nom   nvdd_nom   SKY130_PFET_01V8 W=24.0u L=0.15u
+Mn_dn2      ndn_2      ndn_1      0          0          SKY130_NFET_01V8 W=12.0u L=0.15u
+Cdn_2       ndn_2      0          500.0f
+Mp_dn3      ndn_3      ndn_2      nvdd_nom   nvdd_nom   SKY130_PFET_01V8 W=48.0u L=0.15u
+Mn_dn3      ndn_3      ndn_2      0          0          SKY130_NFET_01V8 W=24.0u L=0.15u
+Cdn_3       ndn_3      0          1.0p
+
+Vvdd_dvf    nvdd_dvf   0          DC 1.200
+Vclk_dvf    nck_dvf    0          PULSE(0.0 1.20 0.5n 0.15n 0.15n 7.35n 15.0n)
+
+Mp_dd1      ndd_1      nck_dvf    nvdd_dvf   nvdd_dvf   SKY130_PFET_01V8 W=12.0u L=0.15u
+Mn_dd1      ndd_1      nck_dvf    0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Cdd_1       ndd_1      0          250.0f
+Mp_dd2      ndd_2      ndd_1      nvdd_dvf   nvdd_dvf   SKY130_PFET_01V8 W=24.0u L=0.15u
+Mn_dd2      ndd_2      ndd_1      0          0          SKY130_NFET_01V8 W=12.0u L=0.15u
+Cdd_2       ndd_2      0          500.0f
+Mp_dd3      ndd_3      ndd_2      nvdd_dvf   nvdd_dvf   SKY130_PFET_01V8 W=48.0u L=0.15u
+Mn_dd3      ndd_3      ndd_2      0          0          SKY130_NFET_01V8 W=24.0u L=0.15u
+Cdd_3       ndd_3      0          1.0p
+
+* ==============================================================================
+* 2. DUAL-Vt STATIC SUBTHRESHOLD LEAKAGE & CRITICAL-PATH DELAY PARITY (T189.42)
+* ==============================================================================
+
+Vstby_in    nin_crit   0          PULSE(0.0 1.80 1.0n 0.12n 0.12n 4.0n 40.0n)
+
+* --- Block A: All-LVT Realization ---
+Vvdd_lvt    nvdd_lvt   0          DC 1.800
+Mp_ca1      nca_1      nin_crit   nvdd_lvt   nvdd_lvt   SKY130_P_LVT W=4.0u  L=0.15u
+Mn_ca1      nca_1      nin_crit   0          0          SKY130_N_LVT W=2.0u  L=0.15u
+Cca_1       nca_1      0          80.0f
+Mp_ca2      nca_out    nca_1      nvdd_lvt   nvdd_lvt   SKY130_P_LVT W=4.0u  L=0.15u
+Mn_ca2      nca_out    nca_1      0          0          SKY130_N_LVT W=2.0u  L=0.15u
+Cca_2       nca_out    0          80.0f
+Mp_ncs_a    nncs_a     0          nvdd_lvt   nvdd_lvt   SKY130_P_LVT W=88.0u L=0.15u
+Mn_ncs_a    nncs_a     0          0          0          SKY130_N_LVT W=44.0u L=0.15u
+Mp_ncs_a2   nncs_a2    nvdd_lvt   nvdd_lvt   nvdd_lvt   SKY130_P_LVT W=88.0u L=0.15u
+Mn_ncs_a2   nncs_a2    nvdd_lvt   0          0          SKY130_N_LVT W=44.0u L=0.15u
+
+* --- Block B: T189.42 Dual-Vt Realization (Critical Path = LVT, Non-Critical Side Bank = HVT!) ---
+Vvdd_dvt    nvdd_dvt   0          DC 1.800
+Mp_cb1      ncb_1      nin_crit   nvdd_dvt   nvdd_dvt   SKY130_P_LVT W=4.0u  L=0.15u
+Mn_cb1      ncb_1      nin_crit   0          0          SKY130_N_LVT W=2.0u  L=0.15u
+Ccb_1       ncb_1      0          80.0f
+Mp_cb2      ncb_out    ncb_1      nvdd_dvt   nvdd_dvt   SKY130_P_LVT W=4.0u  L=0.15u
+Mn_cb2      ncb_out    ncb_1      0          0          SKY130_N_LVT W=2.0u  L=0.15u
+Ccb_2       ncb_out    0          80.0f
+Mp_ncs_b    nncs_b     0          nvdd_dvt   nvdd_dvt   SKY130_P_HVT W=88.0u L=0.15u
+Mn_ncs_b    nncs_b     0          0          0          SKY130_N_HVT W=44.0u L=0.15u
+Mp_ncs_b2   nncs_b2    nvdd_dvt   nvdd_dvt   nvdd_dvt   SKY130_P_HVT W=88.0u L=0.15u
+Mn_ncs_b2   nncs_b2    nvdd_dvt   0          0          SKY130_N_HVT W=44.0u L=0.15u
+
+* ==============================================================================
+* 3. MTCMOS SLEEP HEADER WAKEUP (SIMULTANEOUS vs 4-STAGE STAGGERED) + ISO_AND CLAMP (T189.43)
+* ==============================================================================
+
+Vslp_n      nslp_b     0          PWL(0n 1.80 2.0n 1.80 2.4n 0.00 30.0n 0.00)
+
+* --- 3A. Simultaneous All-at-Once MTCMOS Header Wakeup ---
+Vvdd_mt_a   nmt_sa     0          DC 1.800
+Rpdn_mta    nmt_sa     nmt_la     3.20
+Lpdn_mta    nmt_la     nvdd_mta   1.2n
+Cpdn_mta    nvdd_mta   0          15.0p
+
+Mhdr_a1     nvv_a1     nslp_b     nvdd_mta   nvdd_mta   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_a1      nvv_a1     0          30.0p
+Rdis_a1     nvv_a1     0          100.0k
+Mhdr_a2     nvv_a2     nslp_b     nvdd_mta   nvdd_mta   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_a2      nvv_a2     0          30.0p
+Rdis_a2     nvv_a2     0          100.0k
+Mhdr_a3     nvv_a3     nslp_b     nvdd_mta   nvdd_mta   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_a3      nvv_a3     0          30.0p
+Rdis_a3     nvv_a3     0          100.0k
+Mhdr_a4     nvv_a4     nslp_b     nvdd_mta   nvdd_mta   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_a4      nvv_a4     0          30.0p
+Rdis_a4     nvv_a4     0          100.0k
+
+* --- 3B. T189.43 4-Stage Daisy-Chained Staggered MTCMOS Header Wakeup ---
+Vvdd_mt_b   nmt_sb     0          DC 1.800
+Rpdn_mtb    nmt_sb     nmt_lb     3.20
+Lpdn_mtb    nmt_lb     nvdd_mtb   1.2n
+Cpdn_mtb    nvdd_mtb   0          15.0p
+
+Rstg_1      nslp_b     nstg_1     10.0k
+Cstg_1      nstg_1     0          180.0f
+Rstg_2      nstg_1     nstg_2     16.0k
+Cstg_2      nstg_2     0          280.0f
+Rstg_3      nstg_2     nstg_3     20.0k
+Cstg_3      nstg_3     0          340.0f
+Rstg_4      nstg_3     nstg_4     24.0k
+Cstg_4      nstg_4     0          400.0f
+
+Mhdr_b1     nvv_b1     nstg_1     nvdd_mtb   nvdd_mtb   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_b1      nvv_b1     0          30.0p
+Rdis_b1     nvv_b1     0          100.0k
+Mhdr_b2     nvv_b2     nstg_2     nvdd_mtb   nvdd_mtb   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_b2      nvv_b2     0          30.0p
+Rdis_b2     nvv_b2     0          100.0k
+Mhdr_b3     nvv_b3     nstg_3     nvdd_mtb   nvdd_mtb   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_b3      nvv_b3     0          30.0p
+Rdis_b3     nvv_b3     0          100.0k
+Mhdr_b4     nvv_b4     nstg_4     nvdd_mtb   nvdd_mtb   SKY130_PFET_01V8 W=120.0u L=0.15u
+Cvv_b4      nvv_b4     0          30.0p
+Rdis_b4     nvv_b4     0          100.0k
+
+* --- 3C. Sleep Floating-Node Crowbar Prevention: Unisolated vs ISO_AND Clamped Always-On Receiver ---
+Vflt_slp    nflt_mid   0          DC 0.900
+Vvdd_cru    nvdd_cru   0          DC 1.800
+Mp_cru      ncru_out   nflt_mid   nvdd_cru   nvdd_cru   SKY130_P_HVT W=16.0u  L=0.15u
+Mn_cru      ncru_out   nflt_mid   0          0          SKY130_N_HVT W=8.0u   L=0.15u
+
+Vvdd_cri    nvdd_cri   0          DC 1.800
+Miso_pa     niso_nd    nflt_mid   nvdd_cri   nvdd_cri   SKY130_P_HVT W=4.0u   L=0.15u
+Miso_pb     niso_nd    0          nvdd_cri   nvdd_cri   SKY130_P_HVT W=4.0u   L=0.15u
+Miso_na     niso_nd    nflt_mid   niso_nm    0          SKY130_N_HVT W=4.0u   L=0.15u
+Miso_nb     niso_nm    0          0          0          SKY130_N_HVT W=4.0u   L=0.15u
+Miso_ip     niso_out   niso_nd    nvdd_cri   nvdd_cri   SKY130_P_HVT W=4.0u   L=0.15u
+Miso_in     niso_out   niso_nd    0          0          SKY130_N_HVT W=2.0u   L=0.15u
+Mp_cri      ncri_out   niso_out   nvdd_cri   nvdd_cri   SKY130_P_HVT W=16.0u  L=0.15u
+Mn_cri      ncri_out   niso_out   0          0          SKY130_N_HVT W=8.0u   L=0.15u
+
+* ==============================================================================
+* 4. ELECTRO-THERMAL EQUIVALENT DIE-QFN-16-THERMAL-VIA 2 oz PCB LADDER (1 W = 1 A, K/W = Ohm, T_amb = 25 C)
+* ==============================================================================
+
+Vtamb       nt_amb     0          DC 25.0
+
+Ipwr_novia  0          ntj_novia  DC 1.80
+Rjc_nov     ntj_novia  npad_nov   4.50
+Rtim_nov    npad_nov   ntop_nov   1.50
+Rfr4_nov    ntop_nov   npln_nov   38.00
+Ramb_nov    npln_nov   nt_amb     22.00
+
+Ipwr_16v    0          ntj_16via  DC 1.80
+Rjc_16v     ntj_16via  npad_16v   4.50
+Rtim_16v    npad_16v   ntop_16v   1.50
+Rfr4_16v    ntop_16v   npln_16v   38.00
+Rtvia_01    ntop_16v   npln_16v   96.00
+Rtvia_02    ntop_16v   npln_16v   96.00
+Rtvia_03    ntop_16v   npln_16v   96.00
+Rtvia_04    ntop_16v   npln_16v   96.00
+Rtvia_05    ntop_16v   npln_16v   96.00
+Rtvia_06    ntop_16v   npln_16v   96.00
+Rtvia_07    ntop_16v   npln_16v   96.00
+Rtvia_08    ntop_16v   npln_16v   96.00
+Rtvia_09    ntop_16v   npln_16v   96.00
+Rtvia_10    ntop_16v   npln_16v   96.00
+Rtvia_11    ntop_16v   npln_16v   96.00
+Rtvia_12    ntop_16v   npln_16v   96.00
+Rtvia_13    ntop_16v   npln_16v   96.00
+Rtvia_14    ntop_16v   npln_16v   96.00
+Rtvia_15    ntop_16v   npln_16v   96.00
+Rtvia_16    ntop_16v   npln_16v   96.00
+Ramb_16v    npln_16v   nt_amb     22.00
+
+.control
+* --- 1. DC Standby Audit at gmin=1e-15: Subthreshold Leakage, ISO_AND Crowbar & Thermal T_J ---
+op
+let leak_all_lvt_pa = 1.0e12 * abs(i(Vvdd_lvt))
+let leak_dual_vt_pa = 1.0e12 * abs(i(Vvdd_dvt))
+let dual_vt_leak_red_x = leak_all_lvt_pa / leak_dual_vt_pa
+
+let crowbar_uniso_ua = 1.0e6 * abs(i(Vvdd_cru))
+let crowbar_iso_pa = 1.0e12 * abs(i(Vvdd_cri))
+
+let tj_novia_degc = v(ntj_novia)
+let tj_16via_degc = v(ntj_16via)
+
+set s_lk_lvt = "$&leak_all_lvt_pa"
+set s_lk_dvt = "$&leak_dual_vt_pa"
+set s_lk_red = "$&dual_vt_leak_red_x"
+set s_cr_ua = "$&crowbar_uniso_ua"
+set s_cr_pa = "$&crowbar_iso_pa"
+set s_tj_nov = "$&tj_novia_degc"
+set s_tj_16v = "$&tj_16via_degc"
+
+* --- 2. Transient (0 .. 30 ns) at standard transient tolerances ---
+option reltol=1e-4 abstol=1e-10 vntol=1e-7 gmin=1e-12
+tran 20p 30.0n
+
+let p_nom_vec = -1.800 * i(Vvdd_nom)
+let p_dvf_vec = -1.200 * i(Vvdd_dvf)
+meas tran p_nom_w AVG p_nom_vec FROM=0.0n TO=30.0n
+meas tran p_dvf_w AVG p_dvf_vec FROM=0.0n TO=30.0n
+let p_nom_uw = 1.0e6 * p_nom_w
+let p_dvf_uw = 1.0e6 * p_dvf_w
+let dvfs_power_red_x = p_nom_w / p_dvf_w
+
+meas tran t_cin WHEN v(nin_crit)=0.900 RISE=1
+meas tran t_ca_out WHEN v(nca_out)=0.900 RISE=1
+meas tran t_cb_out WHEN v(ncb_out)=0.900 RISE=1
+let tcrit_lvt_ps = 1.0e12 * (t_ca_out - t_cin)
+let tcrit_dvt_ps = 1.0e12 * (t_cb_out - t_cin)
+let tcrit_diff_ps = abs(tcrit_lvt_ps - tcrit_dvt_ps)
+
+let droop_simul_mv = 1.0e3 * (1.800 - vecmin(v(nvdd_mta)))
+let droop_stagg_mv = 1.0e3 * (1.800 - vecmin(v(nvdd_mtb)))
+let mtcmos_droop_red_x = droop_simul_mv / droop_stagg_mv
+
+set s_pnom = "$&p_nom_uw"
+set s_pdvf = "$&p_dvf_uw"
+set s_pred = "$&dvfs_power_red_x"
+set s_td_diff = "$&tcrit_diff_ps"
+set s_dr_sim = "$&droop_simul_mv"
+set s_dr_stg = "$&droop_stagg_mv"
+set s_dr_red = "$&mtcmos_droop_red_x"
+
+echo ""
+echo "RESULT_B189_09_NOM_1V8_100M_PWR_UW = $s_pnom"
+echo "RESULT_B189_09_DVFS_1V2_67M_PWR_UW = $s_pdvf"
+echo "RESULT_B189_09_DVFS_CUBIC_RED_X = $s_pred"
+echo "RESULT_B189_09_ALL_LVT_LEAK_PA = $s_lk_lvt"
+echo "RESULT_B189_09_DUAL_VT_LEAK_PA = $s_lk_dvt"
+echo "RESULT_B189_09_DUAL_VT_LEAK_RED_X = $s_lk_red"
+echo "RESULT_B189_09_CRIT_PATH_DELTA_PS = $s_td_diff"
+echo "RESULT_B189_09_MTCMOS_SIMUL_DROOP_MV = $s_dr_sim"
+echo "RESULT_B189_09_MTCMOS_STAGG_DROOP_MV = $s_dr_stg"
+echo "RESULT_B189_09_MTCMOS_DROOP_RED_X = $s_dr_red"
+echo "RESULT_B189_09_UNISO_CROWBAR_UA = $s_cr_ua"
+echo "RESULT_B189_09_ISO_AND_CROWBAR_PA = $s_cr_pa"
+echo "RESULT_B189_09_THERMAL_NOVIA_TJ_C = $s_tj_nov"
+echo "RESULT_B189_09_THERMAL_16VIA_TJ_C = $s_tj_16v"
+quit
+.endc
+.end

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M188)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M189)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
-#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184 | --m185 | --m186 | --m187 | --m188
+#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184 | --m185 | --m186 | --m187 | --m188 | --m189 | --hardware-dag
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -25,6 +25,8 @@ M185_MONOGRAPH="${SCRIPT_DIR}/m185_categorical_casimir_cohomology_monograph.lean
 M186_MONOGRAPH="${SCRIPT_DIR}/m186_categorical_stock_oneshot_synthesis_monograph.lean"
 M187_MONOGRAPH="${SCRIPT_DIR}/m187_lean_spec_to_gerber_foundry_compiler_monograph.lean"
 M188_MONOGRAPH="${SCRIPT_DIR}/m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean"
+M189_MONOGRAPH="${SCRIPT_DIR}/m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean"
+HARDWARE_DAG="${SCRIPT_DIR}/field_lean_hardware_dag.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -105,10 +107,21 @@ for arg in "$@"; do
       LAKE_TARGET="M188Monograph"
       MIN_AUDITS=50
       ;;
+    --m189)
+      TARGET_FILE="${M189_MONOGRAPH}"
+      LAKE_TARGET="M189Monograph"
+      MIN_AUDITS=50
+      ;;
+    --hardware-dag)
+      USE_LAKE=1
+      TARGET_FILE="${HARDWARE_DAG}"
+      LAKE_TARGET="FieldLeanHardwareDag"
+      MIN_AUDITS=201
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|--m185|--m186|--m187|--m188|target.lean]"
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|--m185|--m186|--m187|--m188|--m189|--hardware-dag|target.lean]"
       echo "  Default: verifies lean/axiomatic_circuits.lean (5,050 '#print axioms' audits)."
-      echo "  --m175..--m188: verifies the corresponding standalone monograph (M177–M188)."
+      echo "  --m175..--m189: verifies the corresponding standalone monograph (M177–M189)."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -144,6 +157,10 @@ for arg in "$@"; do
           LAKE_TARGET="M187Monograph"; MIN_AUDITS=50 ;;
         m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean)
           LAKE_TARGET="M188Monograph"; MIN_AUDITS=50 ;;
+        m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean)
+          LAKE_TARGET="M189Monograph"; MIN_AUDITS=50 ;;
+        field_lean_hardware_dag.lean)
+          LAKE_TARGET="FieldLeanHardwareDag"; MIN_AUDITS=201 ;;
         axiomatic_circuits.lean)
           LAKE_TARGET="AxiomaticCircuits"; MIN_AUDITS=5050 ;;
         *)
@@ -188,7 +205,11 @@ echo "=== [3/4] Typechecking $(basename "${TARGET_FILE}") with -DwarningAsError=
 AUDIT_LOG="$(mktemp)"
 trap 'rm -f "${AUDIT_LOG}"' EXIT
 
-(cd "${REPO_ROOT}" && lean -DwarningAsError=true --tstack=131072 "${TARGET_FILE}") >"${AUDIT_LOG}" 2>&1
+if [[ "${USE_LAKE}" -eq 1 ]]; then
+  (cd "${REPO_ROOT}" && lake env lean -DwarningAsError=true --tstack=131072 "${TARGET_FILE}") >"${AUDIT_LOG}" 2>&1
+else
+  (cd "${REPO_ROOT}" && lean -DwarningAsError=true --tstack=131072 "${TARGET_FILE}") >"${AUDIT_LOG}" 2>&1
+fi
 echo "Typecheck passed with 0 errors and 0 warnings."
 
 echo "=== [4/4] Auditing #print axioms output for zero axioms ==="

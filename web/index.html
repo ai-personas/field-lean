@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FieldLean v1.88.0 — 11 Interactive Circuit &amp; Dual-Foundry Web Labs</title>
+  <title>FieldLean v1.89.0 — 12 Interactive Circuit, RTL/STA/CTS &amp; Dual-Foundry Web Labs</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -142,10 +142,10 @@
 <body>
   <main class="page">
     <header class="hero">
-      <div class="eyebrow">FieldLean v1.88.0 &bull; 11 Interactive Web Labs &bull; 188 Modules &bull; 5,417 #print axioms PASS &bull; 81 SPICE Packs (408/408 PASS)</div>
+      <div class="eyebrow">FieldLean v1.89.0 &bull; 12 Interactive Web Labs &bull; 189 Modules &bull; 5,467 #print axioms PASS &bull; 82 SPICE Packs (418/418 PASS)</div>
       <h1>Interactive Circuit &amp; Multiphysics Web Labs</h1>
       <p class="subtitle">
-        11 zero-CDN browser-native implicit midpoint MNA simulators and silicon/PCB foundry studios backed by 188 zero-axiom Lean 4.15.0 modules (5,417/5,417 <code>#print axioms</code> audits), 81 <code>ngspice-39</code> packs (408/408 PASS), and 23 Python verification oracles.
+        12 zero-CDN browser-native implicit midpoint MNA simulators, RTL/STA/CTS signoff studios, and silicon/PCB foundry workbenches backed by 189 zero-axiom Lean 4.15.0 modules (5,467/5,467 <code>#print axioms</code> audits + 201 unified <code>import</code>-DAG audits), 82 <code>ngspice-39</code> packs (418/418 PASS), and 24 Python verification oracles.
       </p>
     </header>
 
@@ -174,6 +174,19 @@
           Focused interactive explorer resolving the classic two-capacitor energy paradox from first principles. Sweep wire resistance, length, and initial voltage to inspect magnetic energy storage, Joule dissipation, and machine-precision total energy conservation across lossless, underdamped, and overdamped regimes.
         </p>
         <a class="cta" href="field_lean_two_capacitor_simulator.html">Launch Two-Capacitor Simulator &rarr;</a>
+      </article>
+
+      <article class="lab-card">
+        <div class="badge-row">
+          <span class="badge">Module 189</span>
+          <span class="badge">50 Zero-Axiom Theorems</span>
+          <span class="badge">RTL + STA/CTS + GDSII</span>
+        </div>
+        <h2>Module 189 &mdash; Synchronous RTL, STA/CTS &amp; Mixed-Signal GDSII Foundry Lab</h2>
+        <p>
+          Interactive RTL-to-GDSII + companion PCB signoff studio compiling cycle-accurate <code>Verilog-2005</code>/<code>FIRRTL</code> cores (<code>RV32I</code>, <code>Kogge&ndash;Stone</code>, <code>CORDIC</code>, <code>FIR/CIC</code>) with <code>NLDM</code>/<code>OCV</code> static timing analysis, zero-skew <code>H</code>-tree + <code>DME</code> clock-tree synthesis, <code>sky130_fd_sc_hd</code> placement/routing, <code>SPEF</code>/<code>SDF</code> PEX, full-scan <code>DFT</code>, and bit-exact transistor SPICE signoff.
+        </p>
+        <a class="cta" href="./m189_sync_rtl_sta_cts_gdsii_foundry_lab.html">Launch M189 RTL/STA/GDSII Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
@@ -295,7 +308,7 @@
     </section>
 
     <footer>
-      FieldLean v1.88.0 &mdash; 11 Zero-CDN Interactive Web Labs &bull; 188 Zero-Axiom Lean 4.15.0 Modules (5,417 #print axioms Audits) &bull; 81 SPICE Packs (408/408 PASS) &bull; 23 Python Oracles.
+      FieldLean v1.89.0 &mdash; 12 Zero-CDN Interactive Web Labs &bull; 189 Zero-Axiom Lean 4.15.0 Modules (5,467 #print axioms Audits) &bull; 82 SPICE Packs (418/418 PASS) &bull; 24 Python Oracles.
     </footer>
   </main>
 </body>

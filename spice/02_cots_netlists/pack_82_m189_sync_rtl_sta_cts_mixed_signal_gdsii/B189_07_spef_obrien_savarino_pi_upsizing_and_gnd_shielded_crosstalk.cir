@@ -1,0 +1,158 @@
+* B189_07: Post-Layout SPEF O'Brien-Savarino Pi-Model Reduction, 4x Gate Upsizing & VSS-Shielded Clock Crosstalk
+*   1. 8-Segment Distributed SPEF RC Tree vs Exact 3-Element O'Brien-Savarino (C_near, R_pi, C_far) Pi-Model
+*      (< 2.5% 50% CMOS driver delay discrepancy) vs Lumped-C_total Pessimism (> 15% delay overestimate, T189.31)
+*   2. 4x CMOS Driver Upsizing (inv_1 -> inv_4) Cutting Post-PEX Stage Delay by > 2.2x (T189.33)
+*   3. Unshielded Lateral Clock Coupling (C_c = 40 fF -> > 350 mV glitch) vs Coplanar VSS-Shielded H-Tree
+*      (< 10 mV glitch, > 30 dB crosstalk suppression, T189.34)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-7 abstol=1e-13 vntol=1e-10 method=gear
+
+* --- Sky130A 130 nm 1.8 V Physical CMOS Models ---
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.040 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=9.5e-4)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.050 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=1.15e-3)
+
+Vvdd        nvdd       0          DC 1.800
+
+* ==============================================================================
+* 1. SPEF 8-SEGMENT DISTRIBUTED RC TREE vs O'BRIEN-SAVARINO PI-MODEL vs LUMPED C_TOTAL (T189.31)
+*    SPEF Line: 8 segments x 110.0 Ohm = 880.0 Ohm; C0=20 fF, C1..C7=40 fF, C8=60 fF (Total C = 360.0 fF)
+*    Exact Admittance Moments: y1 = 360.0 fF, C_near = 61.6987 fF, C_far = 298.3013 fF,
+*                              R_pi = 1087.8402 * (110 / 250) = 478.6497 Ohm
+* ==============================================================================
+
+Vin_spef    nin_sp     0          PULSE(1.80 0.00 0.40n 120p 120p 2.5n 6.0n)
+
+* --- 1A. Full 8-Segment Distributed SPEF RC Tree Driven by Sky130 inv_1 (Wp=2.4u, Wn=1.2u) ---
+Mp_sp8      nsp_n0     nin_sp     nvdd       nvdd       SKY130_PFET_01V8 W=2.4u L=0.15u
+Mn_sp8      nsp_n0     nin_sp     0          0          SKY130_NFET_01V8 W=1.2u L=0.15u
+Csp_0       nsp_n0     0          20.0f
+Rsp_1       nsp_n0     nsp_n1     110.0
+Csp_1       nsp_n1     0          40.0f
+Rsp_2       nsp_n1     nsp_n2     110.0
+Csp_2       nsp_n2     0          40.0f
+Rsp_3       nsp_n2     nsp_n3     110.0
+Csp_3       nsp_n3     0          40.0f
+Rsp_4       nsp_n3     nsp_n4     110.0
+Csp_4       nsp_n4     0          40.0f
+Rsp_5       nsp_n4     nsp_n5     110.0
+Csp_5       nsp_n5     0          40.0f
+Rsp_6       nsp_n5     nsp_n6     110.0
+Csp_6       nsp_n6     0          40.0f
+Rsp_7       nsp_n6     nsp_n7     110.0
+Csp_7       nsp_n7     0          40.0f
+Rsp_8       nsp_n7     nsp_n8     110.0
+Csp_8       nsp_n8     0          60.0f
+
+* --- 1B. Exact 3-Element O'Brien-Savarino Pi-Model Driven by Identical Sky130 inv_1 ---
+Mp_pi       npi_near   nin_sp     nvdd       nvdd       SKY130_PFET_01V8 W=2.4u L=0.15u
+Mn_pi       npi_near   nin_sp     0          0          SKY130_NFET_01V8 W=1.2u L=0.15u
+Cpi_near    npi_near   0          61.6987f
+Rpi_os      npi_near   npi_far    478.6497
+Cpi_far     npi_far    0          298.3013f
+
+* --- 1C. Naive Lumped C_total (360.0 fF, Zero Resistive Shielding) Driven by Identical Sky130 inv_1 ---
+Mp_lmp      nlmp_out   nin_sp     nvdd       nvdd       SKY130_PFET_01V8 W=2.4u L=0.15u
+Mn_lmp      nlmp_out   nin_sp     0          0          SKY130_NFET_01V8 W=1.2u L=0.15u
+Clmp_tot    nlmp_out   0          360.0000f
+
+* ==============================================================================
+* 2. SDF POST-PEX GATE UPSIZING CLOSURE: inv_1 (1x) vs inv_4 (4x) ON HEAVY INTERCONNECT (T189.33)
+* ==============================================================================
+
+Vin_ups     nin_up     0          PULSE(1.80 0.00 0.40n 50p 50p 2.5n 6.0n)
+
+* --- 2A. Minimum-Sized inv_1 (Wp=1.6u, Wn=0.8u) Driving Post-PEX Interconnect (180 Ohm + 260 fF) ---
+Mp_u1       nu1_drv    nin_up     nvdd       nvdd       SKY130_PFET_01V8 W=1.6u L=0.15u
+Mn_u1       nu1_drv    nin_up     0          0          SKY130_NFET_01V8 W=0.8u L=0.15u
+Cu1_near    nu1_drv    0          90.0f
+Ru1_wire    nu1_drv    nu1_rcv    180.0
+Cu1_far     nu1_rcv    0          170.0f
+
+* --- 2B. 4x Upsized inv_4 (Wp=6.4u, Wn=3.2u) Driving Identical Post-PEX Interconnect ---
+Mp_u4       nu4_drv    nin_up     nvdd       nvdd       SKY130_PFET_01V8 W=6.4u L=0.15u
+Mn_u4       nu4_drv    nin_up     0          0          SKY130_NFET_01V8 W=3.2u L=0.15u
+Cu4_near    nu4_drv    0          90.0f
+Ru4_wire    nu4_drv    nu4_rcv    180.0
+Cu4_far     nu4_rcv    0          170.0f
+
+* ==============================================================================
+* 3. COPLANAR VSS-SHIELDED H-TREE CLOCK TRUNK vs UNSHIELDED LATERAL CROSSTALK (C_c = 40 fF, T189.34)
+* ==============================================================================
+
+Vaggr       naggr_in   0          PULSE(0.00 1.80 0.50n 50p 50p 1.5n 4.0n)
+Raggr_drv   naggr_in   naggr_net  25.0
+
+* --- 3A. Unshielded Victim Clock Trunk (Held at 0 V by inv_2 Clock Buffer, Lateral C_c = 40.0 fF) ---
+Mp_vcu      nclk_unsh  nvdd       nvdd       nvdd       SKY130_PFET_01V8 W=4.0u L=0.15u
+Mn_vcu      nclk_unsh  nvdd       0          0          SKY130_NFET_01V8 W=2.0u L=0.15u
+Rw_vcu      nclk_unsh  nvic_unsh  140.0
+Cg_vcu      nvic_unsh  0          32.0f
+Cc_unsh     naggr_net  nvic_unsh  40.0f
+
+* --- 3B. Coplanar VSS-Shielded H-Tree Clock Trunk (Grounded met2/met3 Shield Intercepting Lateral Flux) ---
+Mp_vcs      nclk_shld  nvdd       nvdd       nvdd       SKY130_PFET_01V8 W=4.0u L=0.15u
+Mn_vcs      nclk_shld  nvdd       0          0          SKY130_NFET_01V8 W=2.0u L=0.15u
+Rw_vcs      nclk_shld  nvic_shld  140.0
+Cg_vcs      nvic_shld  0          32.0f
+Rvss_shld   nshld_trk  0          6.0
+Cc_ag_sh    naggr_net  nshld_trk  39.6f
+Cc_sh_vc    nshld_trk  nvic_shld  39.6f
+Cc_resid    naggr_net  nvic_shld  0.30f
+
+.control
+tran 1p 2.5n
+
+* --- 1. O'Brien-Savarino Pi-Model vs 8-Seg SPEF vs Lumped-C_total 50% CMOS Gate Delay ---
+meas tran t_in50 WHEN v(nin_sp)=0.900 FALL=1
+meas tran t_spef50 WHEN v(nsp_n0)=0.900 RISE=1
+meas tran t_pi50 WHEN v(npi_near)=0.900 RISE=1
+meas tran t_lmp50 WHEN v(nlmp_out)=0.900 RISE=1
+
+let td_spef_ps = 1.0e12 * (t_spef50 - t_in50)
+let td_pi_ps = 1.0e12 * (t_pi50 - t_in50)
+let td_lmp_ps = 1.0e12 * (t_lmp50 - t_in50)
+let pi_err_pct = 100.0 * abs(td_pi_ps - td_spef_ps) / td_spef_ps
+let lmp_pess_pct = 100.0 * abs(td_lmp_ps - td_spef_ps) / td_spef_ps
+
+* --- 2. 4x CMOS Gate Upsizing (inv_1 -> inv_4) Receiver 50% Stage Delay Speedup ---
+meas tran t_up_in WHEN v(nin_up)=0.900 FALL=1
+meas tran t_u1_rcv WHEN v(nu1_rcv)=0.900 RISE=1
+meas tran t_u4_rcv WHEN v(nu4_rcv)=0.900 RISE=1
+
+let td_inv1_ps = 1.0e12 * (t_u1_rcv - t_up_in)
+let td_inv4_ps = 1.0e12 * (t_u4_rcv - t_up_in)
+let upsize_speedup_x = td_inv1_ps / td_inv4_ps
+
+* --- 3. Coplanar VSS-Shielded vs Unshielded Clock Crosstalk Glitch ---
+let xtalk_unsh_mv = 1.0e3 * vecmax(v(nvic_unsh))
+let xtalk_shld_mv = 1.0e3 * vecmax(v(nvic_shld))
+let xtalk_supp_db = 20.0 * log10(xtalk_unsh_mv / xtalk_shld_mv)
+
+set s_td_sp = "$&td_spef_ps"
+set s_td_pi = "$&td_pi_ps"
+set s_td_lm = "$&td_lmp_ps"
+set s_pi_err = "$&pi_err_pct"
+set s_lm_err = "$&lmp_pess_pct"
+set s_td_u1 = "$&td_inv1_ps"
+set s_td_u4 = "$&td_inv4_ps"
+set s_up_x = "$&upsize_speedup_x"
+set s_xt_u = "$&xtalk_unsh_mv"
+set s_xt_s = "$&xtalk_shld_mv"
+set s_xt_db = "$&xtalk_supp_db"
+
+echo ""
+echo "RESULT_B189_07_SPEF_8SEG_DELAY_PS = $s_td_sp"
+echo "RESULT_B189_07_OBRIEN_PI_DELAY_PS = $s_td_pi"
+echo "RESULT_B189_07_LUMPED_CTOT_DELAY_PS = $s_td_lm"
+echo "RESULT_B189_07_OBRIEN_PI_ERR_PCT = $s_pi_err"
+echo "RESULT_B189_07_LUMPED_PESSIMISM_PCT = $s_lm_err"
+echo "RESULT_B189_07_INV1_STAGE_DELAY_PS = $s_td_u1"
+echo "RESULT_B189_07_INV4_STAGE_DELAY_PS = $s_td_u4"
+echo "RESULT_B189_07_UPSIZE_SPEEDUP_X = $s_up_x"
+echo "RESULT_B189_07_UNSHIELDED_XTALK_MV = $s_xt_u"
+echo "RESULT_B189_07_SHIELDED_XTALK_MV = $s_xt_s"
+echo "RESULT_B189_07_XTALK_SUPPRESSION_DB = $s_xt_db"
+quit
+.endc
+.end

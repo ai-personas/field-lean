@@ -1,0 +1,183 @@
+* B189_03: Multi-Corner Synchronous Setup/Hold STA & Surgical CMOS Hold-Buffer Cure (100% PHYSICAL_COTS)
+* FieldLean v1.89.0 Module 189 (Pack 82) - Part C, Theorems T189.13-T189.15
+* Zero behavioral/controlled/switch/coupled cards (0 B/E/G/H/F/S/W/K);
+* 100% transistor-level physical V, R, C, M static CMOS devices.
+*
+* Architecture (T_clk = 4.0 ns = 4000 ps, Positive Capture Clock Skew ~ +450 ps):
+*   - Shared Launch Register (DFF_launch clocked by CLK_LAUNCH) & Three Capture Registers
+*     (clocked by delayed CLK_CAP with physical distributed RC + 2-inverter clock-tree skew ~ +450 ps):
+*     1. Path A (Critical Long Path, 8 cascaded static CMOS logic stages, d_long ~ 1800 ps):
+*        Meets setup slack at T_clk = 4.0 ns (Slack_setup > 0) and cleanly latches launched data on
+*        the next capture clock edge (t ~ 9.5 ns) without glitching early!
+*     2. Path B_uncured (Fast Short Path, 0 logic stages: Q_launch -> D_cap_uncured):
+*        Suffers positive-skew hold violation (t_clk2q < skew + t_hold => Slack_hold < 0),
+*        causing same-edge shoot-through race corruption (latches the NEW 1.8 V bit on the SAME
+*        5.0 ns launch/capture clock edge instead of retaining the prior cycle's 0.0 V bit!).
+*     3. Path B_cured (Fast Short Path + Surgical 2-Inverter CMOS Hold Buffer d_buf ~ 650 ps):
+*        Restores positive hold slack (Slack_hold > 0) without violating setup slack, cleanly
+*        retaining the prior cycle's 0.0 V bit across Cycle 1 and latching 1.8 V on Cycle 2!
+
+.options method=trap reltol=1e-3 vntol=1e-4 abstol=1e-10
+
+.model NCH18 NMOS (LEVEL=1 VTO=0.42 KP=240u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+.model PCH18 PMOS (LEVEL=1 VTO=-0.42 KP=96u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+
+* ==============================================================================
+* 1. STATIC 1.8 V CMOS STANDARD CELLS
+* ==============================================================================
+
+.subckt INV18 in out vdd vss
+Mp out in vdd vdd PCH18 W=1.80u L=0.18u
+Mn out in vss vss NCH18 W=0.72u L=0.18u
+Cw out vss 3.0f
+.ends INV18
+
+* Critical-path logic stage (inverter + local fanout/wire load -> 8 stages ~ 1.80 ns)
+.subckt LOGIC_STAGE_A in out vdd vss
+Mp out  in vdd vdd PCH18 W=1.80u L=0.18u
+Mn out  in vss vss NCH18 W=0.72u L=0.18u
+Rw out  nld 350.0
+Cw out  vss 95.0f
+Cld nld vss 95.0f
+.ends LOGIC_STAGE_A
+
+* Surgical 2-Inverter Non-Inverting CMOS Hold Delay Buffer (~650 ps total insertion delay)
+.subckt HOLD_BUF2_18 in out vdd vss
+Mp1 n1  in  vdd vdd PCH18 W=1.44u L=0.18u
+Mn1 n1  in  vss vss NCH18 W=0.58u L=0.18u
+Ch1 n1  vss 220.0f
+Mp2 out n1  vdd vdd PCH18 W=1.80u L=0.18u
+Mn2 out n1  vss vss NCH18 W=0.72u L=0.18u
+Ch2 out vss 165.0f
+.ends HOLD_BUF2_18
+
+* 24-Transistor Positive-Edge Master-Slave Static CMOS D Flip-Flop
+.subckt DFF_MS_18 d clk q vdd vss
+Xinv_cn clk   clkn vdd vss INV18
+Xinv_cb clkn  clkb vdd vss INV18
+Xinv_dn d     dn   vdd vss INV18
+Mtg_m1n m_in clkn dn   vss NCH18 W=0.90u L=0.18u
+Mtg_m1p m_in clkb dn   vdd PCH18 W=2.25u L=0.18u
+Xinv_mf m_in m_q  vdd  vss INV18
+Xinv_mb m_q  m_fb vdd  vss INV18
+Mtg_m2n m_in clkb m_fb vss NCH18 W=0.54u L=0.18u
+Mtg_m2p m_in clkn m_fb vdd PCH18 W=1.35u L=0.18u
+Mtg_s1n s_in clkb m_q  vss NCH18 W=0.90u L=0.18u
+Mtg_s1p s_in clkn m_q  vdd PCH18 W=2.25u L=0.18u
+Xinv_sf s_in s_qn vdd  vss INV18
+Xinv_sb s_qn s_fb vdd  vss INV18
+Mtg_s2n s_in clkn s_fb vss NCH18 W=0.54u L=0.18u
+Mtg_s2p s_in clkb s_fb vdd PCH18 W=1.35u L=0.18u
+Xinv_qo s_qn q    vdd  vss INV18
+.ends DFF_MS_18
+
+* ==============================================================================
+* 2. POWER RAILS & CLOCK DISTRIBUTION NETWORK (T_CLK = 4.0 ns, SKEW ~ +450 ps)
+* ==============================================================================
+Vdd nvdd 0 DC 1.8
+Vss nvss 0 DC 0.0
+
+* Master 250 MHz Root Clock (T_clk = 4.0 ns; rising edges at 1.0 ns, 5.0 ns, 9.0 ns, 13.0 ns)
+Vclk_root nclk_root 0 PULSE(0.0 1.8 1.0n 50p 50p 1.95n 4.0n)
+
+* Launch Clock Branch (2-inverter non-inverting CMOS clock buffer)
+Xclk_l1 nclk_root nclk_l_n  nvdd nvss INV18
+Xclk_l2 nclk_l_n  nclk_lnch nvdd nvss INV18
+
+* Skewed Capture Clock Branch (+450 ps physical RC wire + 2-inverter CMOS clock tree)
+Rskew1  nclk_lnch nsk_rc1   760.0
+Cskew1  nsk_rc1   0         122.0f
+Xclk_c1 nsk_rc1   nsk_inv1  nvdd nvss INV18
+Rskew2  nsk_inv1  nsk_rc2   600.0
+Cskew2  nsk_rc2   0         98.0f
+Xclk_c2 nsk_rc2   nclk_cap  nvdd nvss INV18
+
+* ==============================================================================
+* 3. SHARED LAUNCH REGISTER & THREE CAPTURE TIMING PATHS
+* ==============================================================================
+Vd_lnch nd_lnch 0 PWL(0 0.0  3.50n 0.0  3.55n 1.8  15.0n 1.8)
+
+Xdff_launch nd_lnch nclk_lnch nq_lnch nvdd nvss DFF_MS_18
+
+* --- Path A: 8-Stage Critical Long Logic Path ---
+Xla1 nq_lnch nla1 nvdd nvss LOGIC_STAGE_A
+Xla2 nla1    nla2 nvdd nvss LOGIC_STAGE_A
+Xla3 nla2    nla3 nvdd nvss LOGIC_STAGE_A
+Xla4 nla3    nla4 nvdd nvss LOGIC_STAGE_A
+Xla5 nla4    nla5 nvdd nvss LOGIC_STAGE_A
+Xla6 nla5    nla6 nvdd nvss LOGIC_STAGE_A
+Xla7 nla6    nla7 nvdd nvss LOGIC_STAGE_A
+Xla8 nla7    nd_cap_long nvdd nvss LOGIC_STAGE_A
+Xdff_cap_long nd_cap_long nclk_cap nq_cap_long nvdd nvss DFF_MS_18
+
+* --- Path B_uncured: 0-Stage Fast Short Path (direct wire Q_launch -> D_cap_uncured) ---
+Rshort_wire nq_lnch nd_cap_uncured 5.0
+Cshort_wire nd_cap_uncured 0 4.0f
+Xdff_cap_uncured nd_cap_uncured nclk_cap nq_cap_uncured nvdd nvss DFF_MS_18
+
+* --- Path B_cured: Short Path with Surgical 2-Inverter CMOS Hold Buffer (d_buf ~ 650 ps) ---
+Xhold_buf nq_lnch nd_cap_cured nvdd nvss HOLD_BUF2_18
+Xdff_cap_cured nd_cap_cured nclk_cap nq_cap_cured nvdd nvss DFF_MS_18
+
+.control
+tran 10p 13.0n
+
+* 1. Measure exact transistor-level clock skew, clk-to-Q, hold-buffer delay, and 8-stage critical path delay
+*    (TD=4.5n anchors measurements cleanly on the 5.0 ns launch edge after Cycle-0 initialization)
+meas tran clk_skew_s    TRIG v(nclk_lnch) VAL=0.9 RISE=1 TD=4.5n TARG v(nclk_cap)     VAL=0.9 RISE=1 TD=4.5n
+meas tran tclk2q_s      TRIG v(nclk_lnch) VAL=0.9 RISE=1 TD=4.5n TARG v(nq_lnch)      VAL=0.9 RISE=1 TD=4.5n
+meas tran dbuf_hold_s   TRIG v(nq_lnch)   VAL=0.9 RISE=1 TD=4.5n TARG v(nd_cap_cured) VAL=0.9 RISE=1 TD=4.5n
+meas tran dpath_long_s  TRIG v(nq_lnch)   VAL=0.9 RISE=1 TD=4.5n TARG v(nd_cap_long)  VAL=0.9 RISE=1 TD=4.5n
+
+let clk_skew_ps   = clk_skew_s * 1e12
+let tclk2q_ps     = tclk2q_s * 1e12
+let dbuf_hold_ps  = dbuf_hold_s * 1e12
+let dpath_long_ps = dpath_long_s * 1e12
+
+* STA Slack Equations (T_clk = 4000 ps, physical DFF internal master-close aperture t_hold_ff = 45 ps, t_setup_ff = 90 ps)
+let t_clk_ps            = 4000.0
+let t_hold_ff_ps        = 45.0
+let t_setup_ff_ps       = 90.0
+let slack_hold_uncured  = tclk2q_ps - (clk_skew_ps + t_hold_ff_ps)
+let slack_hold_cured    = (tclk2q_ps + dbuf_hold_ps) - (clk_skew_ps + t_hold_ff_ps)
+let slack_setup_cured   = (t_clk_ps + clk_skew_ps) - (tclk2q_ps + dbuf_hold_ps + t_setup_ff_ps)
+let slack_setup_long    = (t_clk_ps + clk_skew_ps) - (tclk2q_ps + dpath_long_ps + t_setup_ff_ps)
+
+* 2. Sampled Capture Register Voltages:
+meas tran v_uncured_cyc1 FIND v(nq_cap_uncured) AT=7.5n
+meas tran v_cured_cyc1   FIND v(nq_cap_cured)   AT=7.5n
+meas tran v_long_cyc1    FIND v(nq_cap_long)    AT=7.5n
+
+meas tran v_cured_cyc2   FIND v(nq_cap_cured)   AT=11.5n
+meas tran v_long_cyc2    FIND v(nq_cap_long)    AT=11.5n
+
+set s_skew         = "$&clk_skew_ps"
+set s_clk2q        = "$&tclk2q_ps"
+set s_dbuf         = "$&dbuf_hold_ps"
+set s_dlong        = "$&dpath_long_ps"
+set s_shold_uncur  = "$&slack_hold_uncured"
+set s_shold_cur    = "$&slack_hold_cured"
+set s_ssetup_cur   = "$&slack_setup_cured"
+set s_ssetup_long  = "$&slack_setup_long"
+set s_v_uncur_c1   = "$&v_uncured_cyc1"
+set s_v_cur_c1     = "$&v_cured_cyc1"
+set s_v_long_c1    = "$&v_long_cyc1"
+set s_v_cur_c2     = "$&v_cured_cyc2"
+set s_v_long_c2    = "$&v_long_cyc2"
+
+echo RESULT_B189_03_CLK_SKEW_PS = $s_skew
+echo RESULT_B189_03_TCLK2Q_PS = $s_clk2q
+echo RESULT_B189_03_HOLD_BUFFER_DELAY_PS = $s_dbuf
+echo RESULT_B189_03_CRITICAL_LONG_PATH_8STAGE_PS = $s_dlong
+echo RESULT_B189_03_SLACK_HOLD_UNCURED_PS = $s_shold_uncur
+echo RESULT_B189_03_SLACK_HOLD_CURED_PS = $s_shold_cur
+echo RESULT_B189_03_SLACK_SETUP_CURED_PS = $s_ssetup_cur
+echo RESULT_B189_03_SLACK_SETUP_LONG_PATH_PS = $s_ssetup_long
+echo RESULT_B189_03_VCAP_UNCURED_SHOOTTHROUGH_CYC1_V = $s_v_uncur_c1
+echo RESULT_B189_03_VCAP_CURED_PRIOR_BIT_CYC1_V = $s_v_cur_c1
+echo RESULT_B189_03_VCAP_LONG_PRIOR_BIT_CYC1_V = $s_v_long_c1
+echo RESULT_B189_03_VCAP_CURED_CAPTURED_CYC2_V = $s_v_cur_c2
+echo RESULT_B189_03_VCAP_LONG_CAPTURED_CYC2_V = $s_v_long_c2
+quit
+.endc
+.end

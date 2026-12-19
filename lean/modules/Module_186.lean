@@ -1,7 +1,9 @@
+import modules.Spine
+
 set_option autoImplicit false
 
 namespace AxiomaticCircuits
-
+universe u v w u1 v1 w1 u2 v2 w2
 /-!
 ================================================================================
 MODULE 186 (`Module_186.lean`):

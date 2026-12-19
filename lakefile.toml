@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.88.0"
+version = "1.89.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 
@@ -108,3 +108,20 @@ name = "M188Monograph"
 # Sky130 PDK + 8-Byte Binary GDSII P-Cells, LVS/PEX & Chip-Package-Board Co-Design
 # (22,548 lines, 565 zero-axiom theorems = 50 public + 515 private, 50 #print axioms audits)
 roots = ["m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph"]
+
+[[lean_lib]]
+name = "M189Monograph"
+# Standalone Module 189 monograph: Synchronous Verilog-2005/FIRRTL Lowering,
+# NLDM + Logical Effort + OCV Static Timing Analysis (STA), Zero-Skew H-Tree + DME
+# Clock-Tree Synthesis (CTS), Sky130A Standard-Cell Placement/Routing + Analog Macro
+# Binary GDSII v6.0 Signoff, SPEF/SDF PEX, Scan DFT/ATPG & Companion COTS Power PCB
+# (24,526 lines, 695 zero-axiom theorems = 50 public + 645 private, 50 #print axioms audits)
+roots = ["m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph"]
+
+[[lean_lib]]
+name = "FieldLeanHardwareDag"
+# Unified-kernel single-spine Lean 4 import DAG:
+# modules.Spine → modules.Module_186 → modules.Module_187 → modules.Module_188 → modules.Module_189
+# Interconnecting all 200 public theorems of M186-M189 + cross-module coherence witness
+# across a single shared OrderedField/NonOrderedField/m177_ECategory spine (201 #print axioms audits)
+roots = ["modules.Spine", "modules.Module_186", "modules.Module_187", "modules.Module_188", "modules.Module_189", "field_lean_hardware_dag"]

@@ -1,0 +1,292 @@
+* B189_02: Sutherland-Sproull 4-Stage Logical-Effort Tapered CMOS Driver, Liberty NLDM Monotonicity & Transposed FIR Slice (100% PHYSICAL_COTS)
+* FieldLean v1.89.0 Module 189 (Pack 82) - Parts B-C, Theorems T189.7-T189.12
+* Zero behavioral/controlled/switch/coupled cards (0 B/E/G/H/F/S/W/K);
+* 100% transistor-level physical V, R, C, M static CMOS devices.
+*
+* Bench 1 (Sutherland-Sproull 4-Stage Logical-Effort Tapered CMOS Clock/Bus Driver, T189.12):
+*   - Unit 1x CMOS inverter (Wn = 3.20 um, Wp = 8.00 um, L = 0.18 um)
+*     driving heavy bus/clock load C_load = 4.0 pF:
+*     * Arm 1A (Untapered 1x CMOS inverter driving C_load = 4.0 pF directly)
+*     * Arm 1B (4-stage tapered 1x -> 2.5x -> 6.25x -> 16x equal-effort CMOS buffer driving C_load = 4.0 pF)
+*   - Verifies > 2.5x 50% propagation delay reduction AND > 5x 10%-90% output slew sharpening!
+*
+* Bench 2 (Liberty NLDM 2D Slew/Load Table Monotonicity across 2x2 Corners, T189.11):
+*   - Evaluates identical 1x static CMOS buffer cells across (slew_low = 40 ps, slew_high = 800 ps)
+*     x (C_low = 40 fF, C_high = 400 fF), verifying strict cell delay & output slew monotonicity.
+*
+* Bench 3 (Pipelined Transposed Direct-Form vs. Direct-Form I 2-Tap 4-Bit CMOS FIR Slice, T189.8):
+*   - Discrete convolution y[t] = 1*x[t] + 2*x[t-1] implemented in 1.8 V transistor-level CMOS
+*     comparing Direct-Form I (input delay DFF bank -> adder) vs. Transposed Direct-Form
+*     (tap-1 product -> inter-tap accumulator DFF bank -> tap-0 adder) over x = [3, 4, 1] -> y = [3, 10, 9].
+
+.options method=trap reltol=1e-3 vntol=1e-4 abstol=1e-10
+
+.model NCH18 NMOS (LEVEL=1 VTO=0.42 KP=240u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+.model PCH18 PMOS (LEVEL=1 VTO=-0.42 KP=96u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+
+* ==============================================================================
+* 1. CORE STATIC CMOS SUBCIRCUITS (FOR NLDM & TRANSPOSED FIR)
+* ==============================================================================
+
+.subckt INV18 in out vdd vss
+Mp out in vdd vdd PCH18 W=1.80u L=0.18u
+Mn out in vss vss NCH18 W=0.72u L=0.18u
+Cw out vss 3.0f
+.ends INV18
+
+.subckt BUF18 in out vdd vss
+Xi1 in  mid vdd vss INV18
+Xi2 mid out vdd vss INV18
+.ends BUF18
+
+.subckt NAND2_18 a b out vdd vss
+Mp1 out a    vdd vdd PCH18 W=1.80u L=0.18u
+Mp2 out b    vdd vdd PCH18 W=1.80u L=0.18u
+Mn1 out a    nmid vss NCH18 W=1.44u L=0.18u
+Mn2 nmid b   vss vss NCH18 W=1.44u L=0.18u
+Cw  out vss  4.0f
+.ends NAND2_18
+
+.subckt NOR2_18 a b out vdd vss
+Mp1 pmid a   vdd vdd PCH18 W=3.60u L=0.18u
+Mp2 out  b   pmid vdd PCH18 W=3.60u L=0.18u
+Mn1 out  a   vss vss NCH18 W=0.72u L=0.18u
+Mn2 out  b   vss vss NCH18 W=0.72u L=0.18u
+Cw  out vss  4.0f
+.ends NOR2_18
+
+.subckt AND2_18 a b out vdd vss
+Xnand a b nand_o vdd vss NAND2_18
+Xinv  nand_o out vdd vss INV18
+.ends AND2_18
+
+.subckt OR2_18 a b out vdd vss
+Xnor a b nor_o vdd vss NOR2_18
+Xinv nor_o out vdd vss INV18
+.ends OR2_18
+
+.subckt XOR2_18 a b out vdd vss
+Xinv_a a an vdd vss INV18
+Xinv_b b bn vdd vss INV18
+Mp1a p1  a   vdd vdd PCH18 W=3.60u L=0.18u
+Mp1b out bn  p1  vdd PCH18 W=3.60u L=0.18u
+Mp2a p2  an  vdd vdd PCH18 W=3.60u L=0.18u
+Mp2b out b   p2  vdd PCH18 W=3.60u L=0.18u
+Mn1a out a   n1  vss NCH18 W=1.44u L=0.18u
+Mn1b n1  b   vss vss NCH18 W=1.44u L=0.18u
+Mn2a out an  n2  vss NCH18 W=1.44u L=0.18u
+Mn2b n2  bn  vss vss NCH18 W=1.44u L=0.18u
+Cw   out vss 5.0f
+.ends XOR2_18
+
+.subckt FA1_18 a b cin sum cout vdd vss
+Xxor1 a   b   p    vdd vss XOR2_18
+Xxor2 p   cin sum  vdd vss XOR2_18
+Xand1 a   b   g    vdd vss AND2_18
+Xand2 p   cin pcin vdd vss AND2_18
+Xor1  g   pcin cout vdd vss OR2_18
+.ends FA1_18
+
+.subckt ADD4_18 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout vdd vss
+Xfa0 a0 b0 cin s0 c1   vdd vss FA1_18
+Xfa1 a1 b1 c1  s1 c2   vdd vss FA1_18
+Xfa2 a2 b2 c2  s2 c3   vdd vss FA1_18
+Xfa3 a3 b3 c3  s3 cout vdd vss FA1_18
+.ends ADD4_18
+
+.subckt DFF_MS_18 d clk q vdd vss
+Xinv_cn clk   clkn vdd vss INV18
+Xinv_cb clkn  clkb vdd vss INV18
+Xinv_dn d     dn   vdd vss INV18
+Mtg_m1n m_in clkn dn   vss NCH18 W=0.90u L=0.18u
+Mtg_m1p m_in clkb dn   vdd PCH18 W=2.25u L=0.18u
+Xinv_mf m_in m_q  vdd  vss INV18
+Xinv_mb m_q  m_fb vdd  vss INV18
+Mtg_m2n m_in clkb m_fb vss NCH18 W=0.54u L=0.18u
+Mtg_m2p m_in clkn m_fb vdd PCH18 W=1.35u L=0.18u
+Mtg_s1n s_in clkb m_q  vss NCH18 W=0.90u L=0.18u
+Mtg_s1p s_in clkn m_q  vdd PCH18 W=2.25u L=0.18u
+Xinv_sf s_in s_qn vdd  vss INV18
+Xinv_sb s_qn s_fb vdd  vss INV18
+Mtg_s2n s_in clkn s_fb vss NCH18 W=0.54u L=0.18u
+Mtg_s2p s_in clkb s_fb vdd PCH18 W=1.35u L=0.18u
+Xinv_qo s_qn q    vdd  vss INV18
+.ends DFF_MS_18
+
+.subckt REG4_18 d0 d1 d2 d3 clk q0 q1 q2 q3 vdd vss
+Xdff0 d0 clk q0 vdd vss DFF_MS_18
+Xdff1 d1 clk q1 vdd vss DFF_MS_18
+Xdff2 d2 clk q2 vdd vss DFF_MS_18
+Xdff3 d3 clk q3 vdd vss DFF_MS_18
+.ends REG4_18
+
+* ==============================================================================
+* 2. POWER RAILS
+* ==============================================================================
+Vdd nvdd 0 DC 1.8
+Vss nvss 0 DC 0.0
+
+* ==============================================================================
+* 3. BENCH 1: SUTHERLAND-SPROULL 4-STAGE LOGICAL-EFFORT TAPERED DRIVER (C_LOAD = 4 pF)
+*    1x -> 2.5x -> 6.25x -> 16x (stage effort f ~ 2.51) vs Untapered 1x Inverter
+* ==============================================================================
+Vdrv_src ndrv_src 0 PWL(0 0.0  2.00n 0.0  2.04n 1.8  12.00n 1.8  12.04n 0.0  22n 0.0)
+Rsrc_u   ndrv_src nin_untap 25.0
+Rsrc_t   ndrv_src nin_tap   25.0
+
+* --- Arm 1A: Untapered 1x CMOS Inverter driving C_load = 4.0 pF directly ---
+Mp_u1    nout_untap nin_untap nvdd nvdd PCH18 W=8.00u   L=0.18u
+Mn_u1    nout_untap nin_untap nvss nvss NCH18 W=3.20u   L=0.18u
+Cload_u  nout_untap 0         4.0p
+
+* --- Arm 1B: 4-Stage Logical-Effort Tapered Chain (1x -> 2.5x -> 6.25x -> 16x) driving 4.0 pF ---
+* Stage 1 (1.0x)
+Mp_t1    ntap_s1    nin_tap   nvdd nvdd PCH18 W=8.00u   L=0.18u
+Mn_t1    ntap_s1    nin_tap   nvss nvss NCH18 W=3.20u   L=0.18u
+* Stage 2 (2.5x)
+Mp_t2    ntap_s2    ntap_s1   nvdd nvdd PCH18 W=20.00u  L=0.18u
+Mn_t2    ntap_s2    ntap_s1   nvss nvss NCH18 W=8.00u   L=0.18u
+* Stage 3 (6.25x)
+Mp_t3    ntap_s3    ntap_s2   nvdd nvdd PCH18 W=50.00u  L=0.18u
+Mn_t3    ntap_s3    ntap_s2   nvss nvss NCH18 W=20.00u  L=0.18u
+* Stage 4 (16.0x)
+Mp_t4    nout_tap   ntap_s3   nvdd nvdd PCH18 W=128.00u L=0.18u
+Mn_t4    nout_tap   ntap_s3   nvss nvss NCH18 W=51.20u  L=0.18u
+Cload_t  nout_tap   0         4.0p
+
+* ==============================================================================
+* 4. BENCH 2: LIBERTY NLDM 2D (INPUT SLEW x OUTPUT C_LOAD) MONOTONICITY (T189.11)
+* ==============================================================================
+Vnldm_fast nnldm_fast 0 PWL(0 0.0  2.00n 0.0  2.05n 1.8  22n 1.8)
+Vnldm_slow nnldm_slow 0 PWL(0 0.0  2.00n 0.0  3.00n 1.8  22n 1.8)
+
+Xbuf_ll nnldm_fast nout_ll nvdd nvss BUF18
+Cload_ll nout_ll 0 40f
+
+Xbuf_lh nnldm_fast nout_lh nvdd nvss BUF18
+Cload_lh nout_lh 0 400f
+
+Xbuf_hl nnldm_slow nout_hl nvdd nvss BUF18
+Cload_hl nout_hl 0 40f
+
+Xbuf_hh nnldm_slow nout_hh nvdd nvss BUF18
+Cload_hh nout_hh 0 400f
+
+* ==============================================================================
+* 5. BENCH 3: PIPELINED TRANSPOSED DIRECT-FORM VS DIRECT-FORM I 2-TAP FIR (T189.8)
+* ==============================================================================
+Vclk_fir nclk_fir 0 PULSE(0.0 1.8 1.0n 50p 50p 1.95n 4.0n)
+
+Vx0 nx0_in 0 PWL(0 0.0  3.0n 0.0  3.05n 1.8  7.0n 1.8  7.05n 0.0  11.0n 0.0  11.05n 1.8  20n 1.8)
+Vx1 nx1_in 0 PWL(0 0.0  3.0n 0.0  3.05n 1.8  7.0n 1.8  7.05n 0.0  20n 0.0)
+Vx2 nx2_in 0 PWL(0 0.0  7.0n 0.0  7.05n 1.8  11.0n 1.8  11.05n 0.0  20n 0.0)
+Vx3 nx3_in 0 DC 0.0
+
+Xreg_xin nx0_in nx1_in nx2_in nx3_in nclk_fir qx0 qx1 qx2 qx3 nvdd nvss REG4_18
+
+* Direct-Form I
+Xreg_df1 qx0 qx1 qx2 qx3 nclk_fir dx0 dx1 dx2 dx3 nvdd nvss REG4_18
+Xadd_df1 qx0 qx1 qx2 qx3 nvss dx0 dx1 dx2 nvss ydf0 ydf1 ydf2 ydf3 ydf_c nvdd nvss ADD4_18
+
+* Pipelined Transposed Direct-Form
+Xreg_tdf nvss qx0 qx1 qx2 nclk_fir ts0 ts1 ts2 ts3 nvdd nvss REG4_18
+Xadd_tdf qx0 qx1 qx2 qx3 ts0 ts1 ts2 ts3 nvss ytdf0 ytdf1 ytdf2 ytdf3 ytdf_c nvdd nvss ADD4_18
+
+.control
+tran 20p 17.5n
+
+* 1. Bench 1: Untapered 1x vs 4-Stage Tapered Logical-Effort Driver (C_load = 4.0 pF)
+meas tran tphl_untap  TRIG v(nin_untap) VAL=0.9 RISE=1 TARG v(nout_untap) VAL=0.9 FALL=1
+meas tran tplh_untap  TRIG v(nin_untap) VAL=0.9 FALL=1 TARG v(nout_untap) VAL=0.9 RISE=1
+meas tran trise_untap TRIG v(nout_untap) VAL=0.18 RISE=1 TARG v(nout_untap) VAL=1.62 RISE=1
+
+meas tran tplh_tap    TRIG v(nin_tap)   VAL=0.9 RISE=1 TARG v(nout_tap)   VAL=0.9 RISE=1
+meas tran tphl_tap    TRIG v(nin_tap)   VAL=0.9 FALL=1 TARG v(nout_tap)   VAL=0.9 FALL=1
+meas tran trise_tap   TRIG v(nout_tap)  VAL=0.18 RISE=1 TARG v(nout_tap)  VAL=1.62 RISE=1
+
+let tpd_untap_ps   = 0.5 * (tphl_untap + tplh_untap) * 1e12
+let tpd_tap_ps     = 0.5 * (tplh_tap + tphl_tap) * 1e12
+let tpd_speedup    = tpd_untap_ps / tpd_tap_ps
+let slew_untap_ps  = trise_untap * 1e12
+let slew_tap_ps    = trise_tap * 1e12
+let slew_sharpen   = slew_untap_ps / slew_tap_ps
+
+* 2. Bench 2: Liberty NLDM 2x2 Monotonicity
+meas tran d_ll TRIG v(nnldm_fast) VAL=0.9 RISE=1 TARG v(nout_ll) VAL=0.9 RISE=1
+meas tran d_lh TRIG v(nnldm_fast) VAL=0.9 RISE=1 TARG v(nout_lh) VAL=0.9 RISE=1
+meas tran d_hl TRIG v(nnldm_slow) VAL=0.9 RISE=1 TARG v(nout_hl) VAL=0.9 RISE=1
+meas tran d_hh TRIG v(nnldm_slow) VAL=0.9 RISE=1 TARG v(nout_hh) VAL=0.9 RISE=1
+
+let nldm_d_ll_ps = d_ll * 1e12
+let nldm_d_lh_ps = d_lh * 1e12
+let nldm_d_hl_ps = d_hl * 1e12
+let nldm_d_hh_ps = d_hh * 1e12
+
+* 3. Bench 3: Transposed Direct-Form vs Direct-Form I FIR Convolution Stream Equivalence
+meas tran df_k0_b0 FIND v(ydf0)  AT=7.5n
+meas tran df_k0_b1 FIND v(ydf1)  AT=7.5n
+meas tran df_k0_b2 FIND v(ydf2)  AT=7.5n
+meas tran df_k0_b3 FIND v(ydf3)  AT=7.5n
+meas tran tf_k0_b0 FIND v(ytdf0) AT=7.5n
+meas tran tf_k0_b1 FIND v(ytdf1) AT=7.5n
+meas tran tf_k0_b2 FIND v(ytdf2) AT=7.5n
+meas tran tf_k0_b3 FIND v(ytdf3) AT=7.5n
+
+meas tran df_k1_b0 FIND v(ydf0)  AT=11.5n
+meas tran df_k1_b1 FIND v(ydf1)  AT=11.5n
+meas tran df_k1_b2 FIND v(ydf2)  AT=11.5n
+meas tran df_k1_b3 FIND v(ydf3)  AT=11.5n
+meas tran tf_k1_b0 FIND v(ytdf0) AT=11.5n
+meas tran tf_k1_b1 FIND v(ytdf1) AT=11.5n
+meas tran tf_k1_b2 FIND v(ytdf2) AT=11.5n
+meas tran tf_k1_b3 FIND v(ytdf3) AT=11.5n
+
+meas tran df_k2_b0 FIND v(ydf0)  AT=15.5n
+meas tran df_k2_b1 FIND v(ydf1)  AT=15.5n
+meas tran df_k2_b2 FIND v(ydf2)  AT=15.5n
+meas tran df_k2_b3 FIND v(ydf3)  AT=15.5n
+meas tran tf_k2_b0 FIND v(ytdf0) AT=15.5n
+meas tran tf_k2_b1 FIND v(ytdf1) AT=15.5n
+meas tran tf_k2_b2 FIND v(ytdf2) AT=15.5n
+meas tran tf_k2_b3 FIND v(ytdf3) AT=15.5n
+
+let fir_tdf_y0 = (tf_k0_b0 + 2.0*tf_k0_b1 + 4.0*tf_k0_b2 + 8.0*tf_k0_b3) / 1.8
+let fir_tdf_y1 = (tf_k1_b0 + 2.0*tf_k1_b1 + 4.0*tf_k1_b2 + 8.0*tf_k1_b3) / 1.8
+let fir_tdf_y2 = (tf_k2_b0 + 2.0*tf_k2_b1 + 4.0*tf_k2_b2 + 8.0*tf_k2_b3) / 1.8
+let fir_df1_y0 = (df_k0_b0 + 2.0*df_k0_b1 + 4.0*df_k0_b2 + 8.0*df_k0_b3) / 1.8
+let fir_df1_y1 = (df_k1_b0 + 2.0*df_k1_b1 + 4.0*df_k1_b2 + 8.0*df_k1_b3) / 1.8
+let fir_df1_y2 = (df_k2_b0 + 2.0*df_k2_b1 + 4.0*df_k2_b2 + 8.0*df_k2_b3) / 1.8
+let fir_max_err = max(abs(fir_tdf_y0 - fir_df1_y0), max(abs(fir_tdf_y1 - fir_df1_y1), abs(fir_tdf_y2 - fir_df1_y2)))
+
+set s_tpd_untap  = "$&tpd_untap_ps"
+set s_tpd_tap    = "$&tpd_tap_ps"
+set s_tpd_ratio  = "$&tpd_speedup"
+set s_slew_untap = "$&slew_untap_ps"
+set s_slew_tap   = "$&slew_tap_ps"
+set s_slew_ratio = "$&slew_sharpen"
+set s_nldm_ll    = "$&nldm_d_ll_ps"
+set s_nldm_lh    = "$&nldm_d_lh_ps"
+set s_nldm_hl    = "$&nldm_d_hl_ps"
+set s_nldm_hh    = "$&nldm_d_hh_ps"
+set s_fir_y0     = "$&fir_tdf_y0"
+set s_fir_y1     = "$&fir_tdf_y1"
+set s_fir_y2     = "$&fir_tdf_y2"
+set s_fir_err    = "$&fir_max_err"
+
+echo RESULT_B189_02_TPD_UNTAPERED_1X_PS = $s_tpd_untap
+echo RESULT_B189_02_TPD_TAPERED_4STAGE_PS = $s_tpd_tap
+echo RESULT_B189_02_LOGICAL_EFFORT_DELAY_SPEEDUP = $s_tpd_ratio
+echo RESULT_B189_02_SLEW_10_90_UNTAPERED_PS = $s_slew_untap
+echo RESULT_B189_02_SLEW_10_90_TAPERED_PS = $s_slew_tap
+echo RESULT_B189_02_LOGICAL_EFFORT_SLEW_SHARPENING = $s_slew_ratio
+echo RESULT_B189_02_NLDM_DELAY_LOW_SLEW_LOW_LOAD_PS = $s_nldm_ll
+echo RESULT_B189_02_NLDM_DELAY_LOW_SLEW_HIGH_LOAD_PS = $s_nldm_lh
+echo RESULT_B189_02_NLDM_DELAY_HIGH_SLEW_LOW_LOAD_PS = $s_nldm_hl
+echo RESULT_B189_02_NLDM_DELAY_HIGH_SLEW_HIGH_LOAD_PS = $s_nldm_hh
+echo RESULT_B189_02_FIR_TDF_Y0_CODE = $s_fir_y0
+echo RESULT_B189_02_FIR_TDF_Y1_CODE = $s_fir_y1
+echo RESULT_B189_02_FIR_TDF_Y2_CODE = $s_fir_y2
+echo RESULT_B189_02_FIR_TDF_VS_DF1_MAX_CODE_ERR = $s_fir_err
+quit
+.endc
+.end

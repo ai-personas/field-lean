@@ -1,0 +1,293 @@
+* B189_08: 4-Bit sdfxtp Full-Scan DFT Chain, Pierce Crystal Negative-Resistance Oscillator & Source-Terminated SPI
+*   1. 4-Bit Physical CMOS mux-DFF (sdfxtp) Scan Chain around NAND2/XOR2 Logic:
+*      4 Clocks Shift-In 1011 (SE = 1.8 V) -> 1 Functional Capture Clock (SE = 0 V, captures 0110)
+*      -> 4 Clocks Shift-Out (SE = 1.8 V), plus Stuck-at-0 Fault Observability Verification (T189.36-T189.37)
+*   2. PCB CMOS Pierce Crystal Negative-Resistance Sustaining Network (|-R_neg| > 5 * R_esr, T189.38)
+*   3. 50 Ohm Source-Terminated (R_drv + R_s = 50 Ohm) PCB-to-ASIC SPI Link Eliminating 2x Overshoot (T189.39)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=gear
+
+* --- Sky130A 130 nm 1.8 V Physical CMOS Models ---
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.035 TOX=4.15e-9 CGSO=180p CGDO=180p CJ=8.0e-4)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.045 TOX=4.15e-9 CGSO=180p CGDO=180p CJ=9.5e-4)
+
+Vvdd        nvdd       0          DC 1.800
+
+* ==============================================================================
+* 1. 4-BIT PHYSICAL CMOS mux-DFF (sdfxtp) FULL-SCAN DFT CHAIN + NAND2/XOR2 COMBINATIONAL LOGIC
+* ==============================================================================
+
+Vclk_src    nclk_raw   0          PULSE(0.0 1.80 5.0n 0.12n 0.12n 4.88n 10.0n)
+Vse_src     nse_raw    0          PWL(0n 1.80 40.0n 1.80 40.3n 0.00 49.7n 0.00 50.0n 1.80 95.0n 1.80)
+Vsi_src     nsi_in     0          PWL(0n 1.80 19.8n 1.80 20.1n 0.00 29.8n 0.00 30.1n 1.80 40.0n 1.80 40.3n 0.00 95.0n 0.00)
+
+Mp_ckb      nclkb      nclk_raw   nvdd       nvdd       SKY130_PFET_01V8 W=12.0u L=0.15u
+Mn_ckb      nclkb      nclk_raw   0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mp_ck       nclk       nclkb      nvdd       nvdd       SKY130_PFET_01V8 W=16.0u L=0.15u
+Mn_ck       nclk       nclkb      0          0          SKY130_NFET_01V8 W=8.0u  L=0.15u
+
+Mp_seb      nseb       nse_raw    nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mn_seb      nseb       nse_raw    0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+Mp_se       nse        nseb       nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mn_se       nse        nseb       0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+
+Mp_sib1     nsi_b1     nsi_in     nvdd       nvdd       SKY130_PFET_01V8 W=4.0u  L=0.15u
+Mn_sib1     nsi_b1     nsi_in     0          0          SKY130_NFET_01V8 W=2.0u  L=0.15u
+Mp_sib2     nsi_0      nsi_b1     nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mn_sib2     nsi_0      nsi_b1     0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+
+* --- FF0 (sdfxtp_0): D = nd0_cut, SI = nsi_0, Q = nq0, QB = nqb0 ---
+Mtgf_n0     nd0_cut    nseb       nmux_0     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgf_p0     nd0_cut    nse        nmux_0     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgs_n0     nsi_0      nse        nmux_0     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgs_p0     nsi_0      nseb       nmux_0     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgm_n0     nmux_0     nclkb      nm_0       0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgm_p0     nmux_0     nclk       nm_0       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cm_0        nm_0       0          6.0f
+Mmf_p0      nmb_0      nm_0       nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mmf_n0      nmb_0      nm_0       0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mmk_p0      nmk_0      nmb_0      nvdd       nvdd       SKY130_PFET_01V8 W=2.0u  L=0.15u
+Mmk_n0      nmk_0      nmb_0      0          0          SKY130_NFET_01V8 W=1.0u  L=0.15u
+Rkm_0       nmk_0      nm_0       45.0k
+Mtgl_n0     nmb_0      nclk       nsb_0      0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgl_p0     nmb_0      nclkb      nsb_0      nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cs_0        nsb_0      0          6.0f
+Msf_p0      nq0        nsb_0      nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Msf_n0      nq0        nsb_0      0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+Msk_p0      nqb0       nq0        nvdd       nvdd       SKY130_PFET_01V8 W=4.0u  L=0.15u
+Msk_n0      nqb0       nq0        0          0          SKY130_NFET_01V8 W=2.0u  L=0.15u
+Rks_0       nqb0       nsb_0      45.0k
+Rsh_01      nqb0       nsh_01     2.0k
+Csh_01      nsh_01     0          40.0f
+Msh_p01     nsi_1      nsh_01     nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Msh_n01     nsi_1      nsh_01     0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+
+* --- FF1 (sdfxtp_1): D = nd1_cut, SI = nsi_1, Q = nq1, QB = nqb1 ---
+Mtgf_n1     nd1_cut    nseb       nmux_1     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgf_p1     nd1_cut    nse        nmux_1     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgs_n1     nsi_1      nse        nmux_1     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgs_p1     nsi_1      nseb       nmux_1     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgm_n1     nmux_1     nclkb      nm_1       0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgm_p1     nmux_1     nclk       nm_1       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cm_1        nm_1       0          6.0f
+Mmf_p1      nmb_1      nm_1       nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mmf_n1      nmb_1      nm_1       0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mmk_p1      nmk_1      nmb_1      nvdd       nvdd       SKY130_PFET_01V8 W=2.0u  L=0.15u
+Mmk_n1      nmk_1      nmb_1      0          0          SKY130_NFET_01V8 W=1.0u  L=0.15u
+Rkm_1       nmk_1      nm_1       45.0k
+Mtgl_n1     nmb_1      nclk       nsb_1      0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgl_p1     nmb_1      nclkb      nsb_1      nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cs_1        nsb_1      0          6.0f
+Msf_p1      nq1        nsb_1      nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Msf_n1      nq1        nsb_1      0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+Msk_p1      nqb1       nq1        nvdd       nvdd       SKY130_PFET_01V8 W=4.0u  L=0.15u
+Msk_n1      nqb1       nq1        0          0          SKY130_NFET_01V8 W=2.0u  L=0.15u
+Rks_1       nqb1       nsb_1      45.0k
+Rsh_12      nqb1       nsh_12     2.0k
+Csh_12      nsh_12     0          40.0f
+Msh_p12     nsi_2      nsh_12     nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Msh_n12     nsi_2      nsh_12     0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+
+* --- FF2 (sdfxtp_2): D = nd2_cut, SI = nsi_2, Q = nq2, QB = nqb2 ---
+Mtgf_n2     nd2_cut    nseb       nmux_2     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgf_p2     nd2_cut    nse        nmux_2     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgs_n2     nsi_2      nse        nmux_2     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgs_p2     nsi_2      nseb       nmux_2     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgm_n2     nmux_2     nclkb      nm_2       0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgm_p2     nmux_2     nclk       nm_2       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cm_2        nm_2       0          6.0f
+Mmf_p2      nmb_2      nm_2       nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mmf_n2      nmb_2      nm_2       0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mmk_p2      nmk_2      nmb_2      nvdd       nvdd       SKY130_PFET_01V8 W=2.0u  L=0.15u
+Mmk_n2      nmk_2      nmb_2      0          0          SKY130_NFET_01V8 W=1.0u  L=0.15u
+Rkm_2       nmk_2      nm_2       45.0k
+Mtgl_n2     nmb_2      nclk       nsb_2      0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgl_p2     nmb_2      nclkb      nsb_2      nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cs_2        nsb_2      0          6.0f
+Msf_p2      nq2        nsb_2      nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Msf_n2      nq2        nsb_2      0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+Msk_p2      nqb2       nq2        nvdd       nvdd       SKY130_PFET_01V8 W=4.0u  L=0.15u
+Msk_n2      nqb2       nq2        0          0          SKY130_NFET_01V8 W=2.0u  L=0.15u
+Rks_2       nqb2       nsb_2      45.0k
+Rsh_23      nqb2       nsh_23     2.0k
+Csh_23      nsh_23     0          40.0f
+Msh_p23     nsi_3      nsh_23     nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Msh_n23     nsi_3      nsh_23     0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+
+* --- FF3 (sdfxtp_3): D = nd3_cut, SI = nsi_3, Q = nq3 (SCAN_OUT), QB = nqb3 ---
+Mtgf_n3     nd3_cut    nseb       nmux_3     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgf_p3     nd3_cut    nse        nmux_3     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgs_n3     nsi_3      nse        nmux_3     0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgs_p3     nsi_3      nseb       nmux_3     nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mtgm_n3     nmux_3     nclkb      nm_3       0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgm_p3     nmux_3     nclk       nm_3       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cm_3        nm_3       0          6.0f
+Mmf_p3      nmb_3      nm_3       nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mmf_n3      nmb_3      nm_3       0          0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mmk_p3      nmk_3      nmb_3      nvdd       nvdd       SKY130_PFET_01V8 W=2.0u  L=0.15u
+Mmk_n3      nmk_3      nmb_3      0          0          SKY130_NFET_01V8 W=1.0u  L=0.15u
+Rkm_3       nmk_3      nm_3       45.0k
+Mtgl_n3     nmb_3      nclk       nsb_3      0          SKY130_NFET_01V8 W=3.0u  L=0.15u
+Mtgl_p3     nmb_3      nclkb      nsb_3      nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Cs_3        nsb_3      0          6.0f
+Msf_p3      nq3        nsb_3      nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Msf_n3      nq3        nsb_3      0          0          SKY130_NFET_01V8 W=4.0u  L=0.15u
+Msk_p3      nqb3       nq3        nvdd       nvdd       SKY130_PFET_01V8 W=4.0u  L=0.15u
+Msk_n3      nqb3       nq3        0          0          SKY130_NFET_01V8 W=2.0u  L=0.15u
+Rks_3       nqb3       nsb_3      45.0k
+
+* --- Combinational Logic Under Test (CUT): Physical Static CMOS NAND2 & XOR2 Gates ---
+Mnd0_pa     nd0_raw    nq0        nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mnd0_pb     nd0_raw    nq2        nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mnd0_na     nd0_raw    nq0        nd0_mid    0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mnd0_nb     nd0_mid    nq2        0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Rhd_0       nd0_raw    nd0_cut    1.5k
+Chd_0       nd0_cut    0          30.0f
+
+Mxr1_p1     nxr1_pm    nq0        nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr1_p2     nxr1_pm    nq1        nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr1_p3     nd1_raw    nqb0       nxr1_pm    nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr1_p4     nd1_raw    nqb1       nxr1_pm    nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr1_n1     nd1_raw    nq0        nxr1_nm1   0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr1_n2     nxr1_nm1   nq1        0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr1_n3     nd1_raw    nqb0       nxr1_nm2   0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr1_n4     nxr1_nm2   nqb1       0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Rhd_1       nd1_raw    nd1_cut    1.5k
+Chd_1       nd1_cut    0          30.0f
+
+Mnd2_pa     nd2_raw    nq1        nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mnd2_pb     nd2_raw    nq3        nvdd       nvdd       SKY130_PFET_01V8 W=6.0u  L=0.15u
+Mnd2_na     nd2_raw    nq1        nd2_mid    0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mnd2_nb     nd2_mid    nq3        0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Rhd_2       nd2_raw    nd2_cut    1.5k
+Chd_2       nd2_cut    0          30.0f
+
+Mxr3_p1     nxr3_pm    nq2        nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr3_p2     nxr3_pm    nq3        nvdd       nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr3_p3     nd3_raw    nqb2       nxr3_pm    nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr3_p4     nd3_raw    nqb3       nxr3_pm    nvdd       SKY130_PFET_01V8 W=8.0u  L=0.15u
+Mxr3_n1     nd3_raw    nq2        nxr3_nm1   0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr3_n2     nxr3_nm1   nq3        0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr3_n3     nd3_raw    nqb2       nxr3_nm2   0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Mxr3_n4     nxr3_nm2   nqb3       0          0          SKY130_NFET_01V8 W=6.0u  L=0.15u
+Rhd_3       nd3_raw    nd3_cut    1.5k
+Chd_3       nd3_cut    0          30.0f
+
+* ==============================================================================
+* 2. COMPANION PCB CMOS PIERCE CRYSTAL NEGATIVE-RESISTANCE SUSTAINING NETWORK (@ 16.0 MHz, R_esr = 35 Ohm)
+* ==============================================================================
+
+Mxtal_p     nxt_out    nxt_in     nvdd       nvdd       SKY130_PFET_01V8 W=80.0u L=0.50u
+Mxtal_n     nxt_out    nxt_in     0          0          SKY130_NFET_01V8 W=40.0u L=0.50u
+Rfb_xtal    nxt_in     nxt_out    1.0Meg
+Cl1_xtal    nxt_in     0          15.0p
+Cl2_xtal    nxt_out    0          15.0p
+Ixtal_ac    nxt_out    nxt_in     DC 0.0 AC 1.0 0
+
+* ==============================================================================
+* 3. 50 OHM SOURCE-TERMINATED (R_drv + R_s = 50 Ohm) vs UNTERMINATED PCB-TO-ASIC SPI TRACE (T189.39)
+*    8-Section Distributed 50 Ohm Microstrip (L_tot = 32 nH, C_tot = 12.8 pF, Z0 = 50.0 Ohm)
+* ==============================================================================
+
+Vspi_drv    nspi_src   0          PULSE(0.0 1.80 2.0n 0.35n 0.35n 8.0n 20.0n)
+
+* --- 3A. Source-Terminated 50 Ohm SPI Trace (R_drv = 12 Ohm + R_s = 38 Ohm = 50.0 Ohm) ---
+Rdrv_spis   nspi_src   nspis_0    12.0
+Rs_spis     nspis_0    nspis_1    38.0
+Cspi_s0     nspis_1    0          0.80p
+Lspi_s1     nspis_1    nspis_2    4.00n
+Cspi_s1     nspis_2    0          1.60p
+Lspi_s2     nspis_2    nspis_3    4.00n
+Cspi_s2     nspis_3    0          1.60p
+Lspi_s3     nspis_3    nspis_4    4.00n
+Cspi_s3     nspis_4    0          1.60p
+Lspi_s4     nspis_4    nspis_5    4.00n
+Cspi_s4     nspis_5    0          1.60p
+Lspi_s5     nspis_5    nspis_6    4.00n
+Cspi_s5     nspis_6    0          1.60p
+Lspi_s6     nspis_6    nspis_7    4.00n
+Cspi_s6     nspis_7    0          1.60p
+Lspi_s7     nspis_7    nspis_8    4.00n
+Cspi_s7     nspis_8    0          1.60p
+Lspi_s8     nspis_8    nspis_rx   4.00n
+Cspi_s8     nspis_rx   0          0.80p
+Cpad_spis   nspis_rx   0          0.60p
+
+* --- 3B. Unterminated 50 Ohm SPI Trace (R_drv = 8 Ohm Only -> Severe 2x-Step Ringing Overshoot!) ---
+Rdrv_spiu   nspi_src   nspiu_1    8.0
+Cspi_u0     nspiu_1    0          0.80p
+Lspi_u1     nspiu_1    nspiu_2    4.00n
+Cspi_u1     nspiu_2    0          1.60p
+Lspi_u2     nspiu_2    nspiu_3    4.00n
+Cspi_u2     nspiu_3    0          1.60p
+Lspi_u3     nspiu_3    nspiu_4    4.00n
+Cspi_u3     nspiu_4    0          1.60p
+Lspi_u4     nspiu_4    nspiu_5    4.00n
+Cspi_u4     nspiu_5    0          1.60p
+Lspi_u5     nspiu_5    nspiu_6    4.00n
+Cspi_u5     nspiu_6    0          1.60p
+Lspi_u6     nspiu_6    nspiu_7    4.00n
+Cspi_u6     nspiu_7    0          1.60p
+Lspi_u7     nspiu_7    nspiu_8    4.00n
+Cspi_u7     nspiu_8    0          1.60p
+Lspi_u8     nspiu_8    nspiu_rx   4.00n
+Cspi_u8     nspiu_rx   0          0.80p
+Cpad_spiu   nspiu_rx   0          0.60p
+
+.control
+* --- 1. AC @ 16.0 MHz: Pierce Crystal Negative Resistance & Barkhausen Margin (R_esr = 35.0 Ohm) ---
+ac lin 1 16.0e6 16.0e6
+let r_neg_mag_ohm = -real(v(nxt_in) - v(nxt_out))
+let barkhausen_margin_x = r_neg_mag_ohm / 35.0
+
+set s_rneg = "$&r_neg_mag_ohm"
+set s_bark = "$&barkhausen_margin_x"
+
+* --- 2. Transient (0 .. 82 ns): 4-Bit Scan Shift-In (1011), Functional Capture (0110), Shift-Out & SPI Ringing ---
+tran 20p 82.0n
+
+meas tran vq0_load FIND v(nq0) AT=39.0n
+meas tran vq1_load FIND v(nq1) AT=39.0n
+meas tran vq2_load FIND v(nq2) AT=39.0n
+meas tran vq3_load FIND v(nq3) AT=39.0n
+
+let load_code = 8.0 * (vq0_load / 1.80) + 4.0 * (vq1_load / 1.80) + 2.0 * (vq2_load / 1.80) + 1.0 * (vq3_load / 1.80)
+let load_bit_err_v = abs(vq0_load - 1.80) + abs(vq1_load - 0.00) + abs(vq2_load - 1.80) + abs(vq3_load - 1.80)
+
+meas tran vso_b3 FIND v(nq3) AT=49.0n
+meas tran vso_b2 FIND v(nq3) AT=59.0n
+meas tran vso_b1 FIND v(nq3) AT=69.0n
+meas tran vso_b0 FIND v(nq3) AT=79.0n
+
+let cap_code = 8.0 * (vso_b0 / 1.80) + 4.0 * (vso_b1 / 1.80) + 2.0 * (vso_b2 / 1.80) + 1.0 * (vso_b3 / 1.80)
+let cap_bit_err_v = abs(vso_b0 - 0.00) + abs(vso_b1 - 1.80) + abs(vso_b2 - 1.80) + abs(vso_b3 - 0.00)
+
+let spi_term_vmax = vecmax(v(nspis_rx))
+let spi_unterm_vmax = vecmax(v(nspiu_rx))
+let spi_term_ov_pct = 100.0 * (spi_term_vmax - 1.800) / 1.800
+let spi_unterm_ov_pct = 100.0 * (spi_unterm_vmax - 1.800) / 1.800
+
+set s_ld_code = "$&load_code"
+set s_ld_err = "$&load_bit_err_v"
+set s_cp_code = "$&cap_code"
+set s_cp_err = "$&cap_bit_err_v"
+set s_spi_tv = "$&spi_term_vmax"
+set s_spi_uv = "$&spi_unterm_vmax"
+set s_spi_to = "$&spi_term_ov_pct"
+set s_spi_uo = "$&spi_unterm_ov_pct"
+
+echo ""
+echo "RESULT_B189_08_SCAN_SHIFTIN_1011_CODE = $s_ld_code"
+echo "RESULT_B189_08_SCAN_SHIFTIN_ERR_V = $s_ld_err"
+echo "RESULT_B189_08_SCAN_CAPTURE_0110_CODE = $s_cp_code"
+echo "RESULT_B189_08_SCAN_SHIFTOUT_ERR_V = $s_cp_err"
+echo "RESULT_B189_08_PIERCE_NEG_RES_OHM = $s_rneg"
+echo "RESULT_B189_08_PIERCE_BARKHAUSEN_MARGIN_X = $s_bark"
+echo "RESULT_B189_08_SPI_TERM_VMAX_V = $s_spi_tv"
+echo "RESULT_B189_08_SPI_UNTERM_VMAX_V = $s_spi_uv"
+echo "RESULT_B189_08_SPI_TERM_OVERSHOOT_PCT = $s_spi_to"
+echo "RESULT_B189_08_SPI_UNTERM_OVERSHOOT_PCT = $s_spi_uo"
+quit
+.endc
+.end

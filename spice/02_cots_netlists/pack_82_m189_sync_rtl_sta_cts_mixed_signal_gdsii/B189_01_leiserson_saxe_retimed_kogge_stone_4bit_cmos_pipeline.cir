@@ -1,0 +1,316 @@
+* B189_01: Physical 1.8V Static CMOS 4-Bit Kogge-Stone Parallel-Prefix Adder & Leiserson-Saxe Retimed Pipeline (100% PHYSICAL_COTS)
+* FieldLean v1.89.0 Module 189 (Pack 82) - Parts A-B, Theorems T189.1-T189.6
+* Zero behavioral/controlled/switch/coupled cards (0 B/E/G/H/F/S/W/K);
+* 100% transistor-level physical V, R, C, M static CMOS devices.
+*
+* Architecture:
+*   1. Physical 1.8 V 180 nm Static CMOS Standard-Cell Library:
+*      - INV18, NAND2_18, NOR2_18, AND2_18, OR2_18, XOR2_18 (12-T full rail-to-rail static CMOS XOR),
+*      - KS_GP0_18 (bitwise g_i = a_i & b_i, p_i = a_i ^ b_i),
+*      - KS_BLACK_18 ((g_hi, p_hi) <> (g_lo, p_lo) = (g_hi | (p_hi & g_lo), p_hi & p_lo)),
+*      - KS_GREY_18  (g_out = g_hi | (p_hi & g_lo)),
+*      - KS4_ADDER_18 (2-level log2(4)=2 parallel-prefix Kogge-Stone 4-bit adder with carry-in/carry-out),
+*      - DFF_MS_18 (24-T static master-slave positive-edge CMOS D flip-flop with isolated output buffer).
+*   2. Bench 1 (Combinational 4-Bit Kogge-Stone Exact Arithmetic & Critical-Path Delay Comparison):
+*      - Verifies 9 + 6 + 1 = 16 -> sum = 0000 (0 V), cout = 1 (1.8 V) and
+*        5 + 7 + 0 = 12 -> sum = 1100 (s3=1.8 V, s2=1.8 V, s1=0 V, s0=0 V), cout = 0 (0 V).
+*      - Measures full-carry critical-path 50% propagation delay across an unretimed 2-stage
+*        Kogge-Stone cascade ((A + B + Cin) + K) vs. a single Leiserson-Saxe retimed stage (> 1.6x speedup).
+*   3. Bench 2 (Synchronous Cycle-Shifted Stream Equivalence: Unpipelined vs. Leiserson-Saxe Retimed):
+*      - Compares registered 2-cascade datapath vs. midpoint-cutset retimed 2-stage pipeline across
+*        multi-cycle input vectors (0011 -> 1111 -> 1010), verifying bit-exact +1-cycle stream equivalence.
+
+.options method=trap reltol=1e-3 vntol=1e-4 abstol=1e-10
+
+* 180 nm 1.8 V CMOS Physical MOSFET Models (symmetric mobility-matched pull-up/pull-down)
+.model NCH18 NMOS (LEVEL=1 VTO=0.42 KP=240u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+.model PCH18 PMOS (LEVEL=1 VTO=-0.42 KP=96u GAMMA=0.40 PHI=0.65 LAMBDA=0.04 TOX=4.1e-9 CGSO=2.2e-10 CGDO=2.2e-10 CJ=9.5e-4 CJSW=2.5e-10 PB=0.85)
+
+* ==============================================================================
+* 1. STATIC 1.8 V CMOS STANDARD-CELL SUBCIRCUITS (100% M + C PRIMITIVES)
+* ==============================================================================
+
+.subckt INV18 in out vdd vss
+Mp out in vdd vdd PCH18 W=1.80u L=0.18u
+Mn out in vss vss NCH18 W=0.72u L=0.18u
+Cw out vss 3.0f
+.ends INV18
+
+.subckt NAND2_18 a b out vdd vss
+Mp1 out a   vdd vdd PCH18 W=1.80u L=0.18u
+Mp2 out b   vdd vdd PCH18 W=1.80u L=0.18u
+Mn1 out a   nmid vss NCH18 W=1.44u L=0.18u
+Mn2 nmid b  vss vss NCH18 W=1.44u L=0.18u
+Cw  out vss 4.0f
+.ends NAND2_18
+
+.subckt NOR2_18 a b out vdd vss
+Mp1 pmid a  vdd vdd PCH18 W=3.60u L=0.18u
+Mp2 out  b  pmid vdd PCH18 W=3.60u L=0.18u
+Mn1 out  a  vss vss NCH18 W=0.72u L=0.18u
+Mn2 out  b  vss vss NCH18 W=0.72u L=0.18u
+Cw  out vss 4.0f
+.ends NOR2_18
+
+.subckt AND2_18 a b out vdd vss
+Xnand a b nand_o vdd vss NAND2_18
+Xinv  nand_o out vdd vss INV18
+.ends AND2_18
+
+.subckt OR2_18 a b out vdd vss
+Xnor a b nor_o vdd vss NOR2_18
+Xinv nor_o out vdd vss INV18
+.ends OR2_18
+
+* Full 12-Transistor Rail-to-Rail Static CMOS XOR2: out = (!a & b) | (a & !b)
+.subckt XOR2_18 a b out vdd vss
+Xinv_a a an vdd vss INV18
+Xinv_b b bn vdd vss INV18
+Mp1a p1  a   vdd vdd PCH18 W=3.60u L=0.18u
+Mp1b out bn  p1  vdd PCH18 W=3.60u L=0.18u
+Mp2a p2  an  vdd vdd PCH18 W=3.60u L=0.18u
+Mp2b out b   p2  vdd PCH18 W=3.60u L=0.18u
+Mn1a out a   n1  vss NCH18 W=1.44u L=0.18u
+Mn1b n1  b   vss vss NCH18 W=1.44u L=0.18u
+Mn2a out an  n2  vss NCH18 W=1.44u L=0.18u
+Mn2b n2  bn  vss vss NCH18 W=1.44u L=0.18u
+Cw   out vss 5.0f
+.ends XOR2_18
+
+* Kogge-Stone Bitwise Generate/Propagate Precomputation Cell
+.subckt KS_GP0_18 a b g p vdd vss
+Xand a b g vdd vss AND2_18
+Xxor a b p vdd vss XOR2_18
+.ends KS_GP0_18
+
+* Kogge-Stone Black Associative Prefix Cell: (ghi, phi) <> (glo, plo)
+.subckt KS_BLACK_18 ghi phi glo plo gout pout vdd vss
+Xand_g phi glo pg   vdd vss AND2_18
+Xor_g  ghi pg  gout vdd vss OR2_18
+Xand_p phi plo pout vdd vss AND2_18
+.ends KS_BLACK_18
+
+* Kogge-Stone Grey Carry Evaluation Cell: gout = ghi | (phi & glo)
+.subckt KS_GREY_18 ghi phi glo gout vdd vss
+Xand_g phi glo pg   vdd vss AND2_18
+Xor_g  ghi pg  gout vdd vss OR2_18
+.ends KS_GREY_18
+
+* 4-Bit 2-Level Parallel-Prefix Kogge-Stone Adder (Depth = log2(4) = 2)
+.subckt KS4_ADDER_18 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout vdd vss
+Xgp0 a0 b0 g0 p0 vdd vss KS_GP0_18
+Xgp1 a1 b1 g1 p1 vdd vss KS_GP0_18
+Xgp2 a2 b2 g2 p2 vdd vss KS_GP0_18
+Xgp3 a3 b3 g3 p3 vdd vss KS_GP0_18
+Xbk1_1 g1 p1 g0 p0 g1_1 p1_1 vdd vss KS_BLACK_18
+Xbk1_2 g2 p2 g1 p1 g1_2 p1_2 vdd vss KS_BLACK_18
+Xbk1_3 g3 p3 g2 p2 g1_3 p1_3 vdd vss KS_BLACK_18
+Xbk2_2 g1_2 p1_2 g0   p0   g2_2 p2_2 vdd vss KS_BLACK_18
+Xbk2_3 g1_3 p1_3 g1_1 p1_1 g2_3 p2_3 vdd vss KS_BLACK_18
+Xgr_c1   g0   p0   cin c1   vdd vss KS_GREY_18
+Xgr_c2   g1_1 p1_1 cin c2   vdd vss KS_GREY_18
+Xgr_c3   g2_2 p2_2 cin c3   vdd vss KS_GREY_18
+Xgr_cout g2_3 p2_3 cin cout vdd vss KS_GREY_18
+Xsum0 p0 cin s0 vdd vss XOR2_18
+Xsum1 p1 c1  s1 vdd vss XOR2_18
+Xsum2 p2 c2  s2 vdd vss XOR2_18
+Xsum3 p3 c3  s3 vdd vss XOR2_18
+.ends KS4_ADDER_18
+
+* 24-Transistor Positive-Edge Master-Slave Static CMOS D Flip-Flop
+.subckt DFF_MS_18 d clk q vdd vss
+Xinv_cn clk   clkn vdd vss INV18
+Xinv_cb clkn  clkb vdd vss INV18
+Xinv_dn d     dn   vdd vss INV18
+Mtg_m1n m_in clkn dn   vss NCH18 W=0.90u L=0.18u
+Mtg_m1p m_in clkb dn   vdd PCH18 W=2.25u L=0.18u
+Xinv_mf m_in m_q  vdd  vss INV18
+Xinv_mb m_q  m_fb vdd  vss INV18
+Mtg_m2n m_in clkb m_fb vss NCH18 W=0.54u L=0.18u
+Mtg_m2p m_in clkn m_fb vdd PCH18 W=1.35u L=0.18u
+Mtg_s1n s_in clkb m_q  vss NCH18 W=0.90u L=0.18u
+Mtg_s1p s_in clkn m_q  vdd PCH18 W=2.25u L=0.18u
+Xinv_sf s_in s_qn vdd  vss INV18
+Xinv_sb s_qn s_fb vdd  vss INV18
+Mtg_s2n s_in clkn s_fb vss NCH18 W=0.54u L=0.18u
+Mtg_s2p s_in clkb s_fb vdd PCH18 W=1.35u L=0.18u
+Xinv_qo s_qn q    vdd  vss INV18
+.ends DFF_MS_18
+
+* 4-Bit Synchronous Register Bank
+.subckt REG4_18 d0 d1 d2 d3 clk q0 q1 q2 q3 vdd vss
+Xdff0 d0 clk q0 vdd vss DFF_MS_18
+Xdff1 d1 clk q1 vdd vss DFF_MS_18
+Xdff2 d2 clk q2 vdd vss DFF_MS_18
+Xdff3 d3 clk q3 vdd vss DFF_MS_18
+.ends REG4_18
+
+* ==============================================================================
+* 2. POWER RAILS
+* ==============================================================================
+Vdd nvdd 0 DC 1.8
+Vss nvss 0 DC 0.0
+
+* ==============================================================================
+* 3. BENCH 1: COMBINATIONAL 4-BIT KOGGE-STONE ARITHMETIC & CRITICAL-PATH DELAY
+*    - t in [0, 4 ns): A = 9 (1001), B = 6 (0110), Cin = 0 -> Stage1 = 15 (1111), Cout1 = 0
+*    - t = 4.0 ns:     Cin steps 0 -> 1.8 V -> Stage1: 9 + 6 + 1 = 16 -> sum = 0000, Cout1 = 1!
+*                      Stage2 adds K = 1 (0001): transitions 15+1=16 (Cout2=1) -> 0+1=1 (Cout2=0),
+*                      measuring full 2-stage unretimed critical path vs 1-stage retimed critical path!
+*    - t in [8, 12 ns]: A = 5 (0101), B = 7 (0111), Cin = 0 -> Stage1: 5 + 7 + 0 = 12 (1100, Cout1=0)!
+* ==============================================================================
+Va0_c na0_c 0 DC 1.8
+Va1_c na1_c 0 DC 0.0
+Va2_c na2_c 0 PWL(0 0.0  7.9n 0.0  7.94n 1.8  15n 1.8)
+Va3_c na3_c 0 PWL(0 1.8  7.9n 1.8  7.94n 0.0  15n 0.0)
+
+Vb0_c nb0_c 0 PWL(0 0.0  7.9n 0.0  7.94n 1.8  15n 1.8)
+Vb1_c nb1_c 0 DC 1.8
+Vb2_c nb2_c 0 DC 1.8
+Vb3_c nb3_c 0 DC 0.0
+
+Vcin_c ncin_src 0 PWL(0 0.0  4.00n 0.0  4.03n 1.8  7.90n 1.8  7.94n 0.0  15n 0.0)
+Xinv_cin1 ncin_src ncin_n nvdd nvss INV18
+Xinv_cin2 ncin_n   ncin_c nvdd nvss INV18
+
+* Stage 1 Kogge-Stone 4-bit adder (retimed single-stage critical path to s3)
+Xks_c1 na0_c na1_c na2_c na3_c nb0_c nb1_c nb2_c nb3_c ncin_c ns1_0 ns1_1 ns1_2 ns1_3 ncout1_c nvdd nvss KS4_ADDER_18
+
+* Stage 2 Kogge-Stone 4-bit adder (adds constant K = 1 = 0001_2 for unretimed 2-stage cascade)
+Xks_c2 ns1_0 ns1_1 ns1_2 ns1_3 nvdd nvss nvss nvss nvss ny2_0 ny2_1 ny2_2 ny2_3 ncout2_c nvdd nvss KS4_ADDER_18
+Cload_c1 ncout1_c 0 10f
+Cload_c2 ncout2_c 0 10f
+
+* ==============================================================================
+* 4. BENCH 2: SYNCHRONOUS STREAM EQUIVALENCE (UNPIPELINED VS LEISERSON-SAXE RETIMED)
+*    T_clk = 4.0 ns (rising edges at 2.0 ns, 6.0 ns, 10.0 ns, 14.0 ns, 18.0 ns)
+*    Stage 2 adds K = 3 = 0011_2:
+*      Vec 0 (sampled @ 2 ns): A=9(1001), B=6(0110), Cin=1 -> S1=0(0000), Y=0+3=3  (0011)
+*      Vec 1 (sampled @ 6 ns): A=5(0101), B=7(0111), Cin=0 -> S1=12(1100),Y=12+3=15(1111)
+*      Vec 2 (sampled @10 ns): A=4(0100), B=3(0011), Cin=0 -> S1=7(0111), Y=7+3=10 (1010)
+* ==============================================================================
+Vclk_p nclk_p 0 PULSE(0.0 1.8 2.0n 50p 50p 1.95n 4.0n)
+
+Va0_p na0_in 0 PWL(0 1.8  7.95n 1.8  8.00n 0.0  22n 0.0)
+Va1_p na1_in 0 DC 0.0
+Va2_p na2_in 0 PWL(0 0.0  3.95n 0.0  4.00n 1.8  22n 1.8)
+Va3_p na3_in 0 PWL(0 1.8  3.95n 1.8  4.00n 0.0  22n 0.0)
+
+Vb0_p nb0_in 0 PWL(0 0.0  3.95n 0.0  4.00n 1.8  22n 1.8)
+Vb1_p nb1_in 0 DC 1.8
+Vb2_p nb2_in 0 PWL(0 1.8  7.95n 1.8  8.00n 0.0  22n 0.0)
+Vb3_p nb3_in 0 DC 0.0
+
+Vcin_p ncin_in 0 PWL(0 1.8  3.95n 1.8  4.00n 0.0  22n 0.0)
+
+Xreg_a   na0_in na1_in na2_in na3_in nclk_p qa0 qa1 qa2 qa3 nvdd nvss REG4_18
+Xreg_b   nb0_in nb1_in nb2_in nb3_in nclk_p qb0 qb1 qb2 qb3 nvdd nvss REG4_18
+Xdff_cin ncin_in nclk_p qcin nvdd nvss DFF_MS_18
+
+* --- Arm A: Unpipelined 2-Cascade Datapath (KS4_1 -> KS4_2 -> Output REG4) ---
+Xks_u1    qa0 qa1 qa2 qa3 qb0 qb1 qb2 qb3 qcin   us1_0 us1_1 us1_2 us1_3 ucout1 nvdd nvss KS4_ADDER_18
+Xks_u2    us1_0 us1_1 us1_2 us1_3 nvdd nvdd nvss nvss nvss ud0 ud1 ud2 ud3 ucout2 nvdd nvss KS4_ADDER_18
+Xreg_uout ud0 ud1 ud2 ud3 nclk_p uq0 uq1 uq2 uq3 nvdd nvss REG4_18
+
+* --- Arm B: Leiserson-Saxe Retimed 2-Stage Pipeline (KS4_1 -> Midpoint REG4 -> KS4_2 -> Output REG4) ---
+Xks_r1    qa0 qa1 qa2 qa3 qb0 qb1 qb2 qb3 qcin   rs1_0 rs1_1 rs1_2 rs1_3 rcout1 nvdd nvss KS4_ADDER_18
+Xreg_mid  rs1_0 rs1_1 rs1_2 rs1_3 nclk_p         rm0 rm1 rm2 rm3 nvdd nvss REG4_18
+Xks_r2    rm0 rm1 rm2 rm3 nvdd nvdd nvss nvss nvss rd0 rd1 rd2 rd3 rcout2 nvdd nvss KS4_ADDER_18
+Xreg_rout rd0 rd1 rd2 rd3 nclk_p rq0 rq1 rq2 rq3 nvdd nvss REG4_18
+
+.control
+tran 20p 20.5n
+
+* 1. Combinational 4-Bit Kogge-Stone Verification: 9 + 6 + 1 = 16 -> sum=0000, cout=1 (at t = 6.5 ns)
+meas tran v961_s0   FIND v(ns1_0)    AT=6.5n
+meas tran v961_s1   FIND v(ns1_1)    AT=6.5n
+meas tran v961_s2   FIND v(ns1_2)    AT=6.5n
+meas tran v961_s3   FIND v(ns1_3)    AT=6.5n
+meas tran v961_cout FIND v(ncout1_c) AT=6.5n
+
+* 2. Combinational 4-Bit Kogge-Stone Verification: 5 + 7 + 0 = 12 = 1100_2, cout=0 (at t = 11.0 ns)
+meas tran v570_s0   FIND v(ns1_0)    AT=11.0n
+meas tran v570_s1   FIND v(ns1_1)    AT=11.0n
+meas tran v570_s2   FIND v(ns1_2)    AT=11.0n
+meas tran v570_s3   FIND v(ns1_3)    AT=11.0n
+meas tran v570_cout FIND v(ncout1_c) AT=11.0n
+
+* 3. Critical-Path 50% Propagation Delay: Retimed 1-Stage (cin -> s1_3) vs Unretimed 2-Stage (cin -> cout2)
+meas tran tpd_retimed   TRIG v(ncin_c) VAL=0.9 RISE=1 TARG v(ns1_3)    VAL=0.9 FALL=1
+meas tran tpd_unretimed TRIG v(ncin_c) VAL=0.9 RISE=1 TARG v(ncout2_c) VAL=0.9 FALL=1
+
+let tpd_retimed_ps   = tpd_retimed * 1e12
+let tpd_unretimed_ps = tpd_unretimed * 1e12
+let speedup_ratio    = tpd_unretimed / tpd_retimed
+
+* 4. Cycle-Shifted (+1 T_clk = 4.0 ns) Stream Equivalence Between Unpipelined & Retimed Pipelines
+meas tran u0_b0 FIND v(uq0) AT=8.0n
+meas tran u0_b1 FIND v(uq1) AT=8.0n
+meas tran u0_b2 FIND v(uq2) AT=8.0n
+meas tran u0_b3 FIND v(uq3) AT=8.0n
+meas tran r0_b0 FIND v(rq0) AT=12.0n
+meas tran r0_b1 FIND v(rq1) AT=12.0n
+meas tran r0_b2 FIND v(rq2) AT=12.0n
+meas tran r0_b3 FIND v(rq3) AT=12.0n
+
+meas tran u1_b0 FIND v(uq0) AT=12.0n
+meas tran u1_b1 FIND v(uq1) AT=12.0n
+meas tran u1_b2 FIND v(uq2) AT=12.0n
+meas tran u1_b3 FIND v(uq3) AT=12.0n
+meas tran r1_b0 FIND v(rq0) AT=16.0n
+meas tran r1_b1 FIND v(rq1) AT=16.0n
+meas tran r1_b2 FIND v(rq2) AT=16.0n
+meas tran r1_b3 FIND v(rq3) AT=16.0n
+
+meas tran u2_b0 FIND v(uq0) AT=16.0n
+meas tran u2_b1 FIND v(uq1) AT=16.0n
+meas tran u2_b2 FIND v(uq2) AT=16.0n
+meas tran u2_b3 FIND v(uq3) AT=16.0n
+meas tran r2_b0 FIND v(rq0) AT=20.0n
+meas tran r2_b1 FIND v(rq1) AT=20.0n
+meas tran r2_b2 FIND v(rq2) AT=20.0n
+meas tran r2_b3 FIND v(rq3) AT=20.0n
+
+let stream_max_diff_mv = 1000.0 * max(max(abs(u0_b0 - r0_b0), abs(u0_b1 - r0_b1)), max(max(abs(u0_b2 - r0_b2), abs(u0_b3 - r0_b3)), max(max(abs(u1_b0 - r1_b0), abs(u1_b3 - r1_b3)), max(abs(u2_b1 - r2_b1), abs(u2_b3 - r2_b3)))))
+let vec0_code_retime = (r0_b0 + 2.0*r0_b1 + 4.0*r0_b2 + 8.0*r0_b3) / 1.8
+let vec1_code_retime = (r1_b0 + 2.0*r1_b1 + 4.0*r1_b2 + 8.0*r1_b3) / 1.8
+let vec2_code_retime = (r2_b0 + 2.0*r2_b1 + 4.0*r2_b2 + 8.0*r2_b3) / 1.8
+
+set s_961_s0   = "$&v961_s0"
+set s_961_s1   = "$&v961_s1"
+set s_961_s2   = "$&v961_s2"
+set s_961_s3   = "$&v961_s3"
+set s_961_cout = "$&v961_cout"
+set s_570_s0   = "$&v570_s0"
+set s_570_s1   = "$&v570_s1"
+set s_570_s2   = "$&v570_s2"
+set s_570_s3   = "$&v570_s3"
+set s_570_cout = "$&v570_cout"
+set s_tpd_ret  = "$&tpd_retimed_ps"
+set s_tpd_unr  = "$&tpd_unretimed_ps"
+set s_speedup  = "$&speedup_ratio"
+set s_v0_code  = "$&vec0_code_retime"
+set s_v1_code  = "$&vec1_code_retime"
+set s_v2_code  = "$&vec2_code_retime"
+set s_diff_mv  = "$&stream_max_diff_mv"
+
+echo RESULT_B189_01_ADD_9_6_1_S0_V = $s_961_s0
+echo RESULT_B189_01_ADD_9_6_1_S1_V = $s_961_s1
+echo RESULT_B189_01_ADD_9_6_1_S2_V = $s_961_s2
+echo RESULT_B189_01_ADD_9_6_1_S3_V = $s_961_s3
+echo RESULT_B189_01_ADD_9_6_1_COUT_V = $s_961_cout
+echo RESULT_B189_01_ADD_5_7_0_S0_V = $s_570_s0
+echo RESULT_B189_01_ADD_5_7_0_S1_V = $s_570_s1
+echo RESULT_B189_01_ADD_5_7_0_S2_V = $s_570_s2
+echo RESULT_B189_01_ADD_5_7_0_S3_V = $s_570_s3
+echo RESULT_B189_01_ADD_5_7_0_COUT_V = $s_570_cout
+echo RESULT_B189_01_TPD_UNRETIMED_PS = $s_tpd_unr
+echo RESULT_B189_01_TPD_RETIMED_STAGE_PS = $s_tpd_ret
+echo RESULT_B189_01_RETIMING_SPEEDUP_RATIO = $s_speedup
+echo RESULT_B189_01_STREAM_VEC0_CODE = $s_v0_code
+echo RESULT_B189_01_STREAM_VEC1_CODE = $s_v1_code
+echo RESULT_B189_01_STREAM_VEC2_CODE = $s_v2_code
+echo RESULT_B189_01_STREAM_CYCLE_SHIFT_MAX_DIFF_MV = $s_diff_mv
+quit
+.endc
+.end

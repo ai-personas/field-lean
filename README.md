@@ -1,4 +1,4 @@
-# FieldLean (`v1.88.0`)
+# FieldLean (`v1.89.0`)
 
 [![Verify Lean 4.15.0](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-lean.yml)
 [![Verify SPICE Suite](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/verify-spice.yml)
@@ -7,24 +7,25 @@
 [![DOI](https://zenodo.org/badge/github/1498956654.svg)](https://doi.org/10.5281/zenodo.25278540)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **408-netlist `ngspice-39` verification suite** (`81` packs), a **Python 3 discrete-gradient MNA simulator & dual PCB-Gerber + `Sky130A` `GDSII` foundry compiler** (`23` verification oracles), and **11 live [HTML5 Canvas Circuit & Foundry Labs](https://ai-personas.github.io/field-lean/)**.
+Constructive, dependency-free formalization of multiphysics circuit theory in stock **Lean 4.15.0** (`Init`-only, zero axioms), paired with a **418-netlist `ngspice-39` verification suite** (`82` packs), a **Python 3 discrete-gradient MNA simulator & synchronous RTL/STA/CTS + mixed-signal `Sky130A` `GDSII` / PCB foundry compiler** (`24` verification oracles), and **12 live [HTML5 Canvas Circuit & Foundry Labs](https://ai-personas.github.io/field-lean/)**.
 
 Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]` (`GF5`, `ComplexExt F`), cellular cochains, graph incidence matrices, and branch constitutive laws—conservation laws, passivity ceilings, and conservation-breaking dichotomies emerge algebraically rather than by postulate.
 
-## Repository Map (`v1.88.0`)
+## Repository Map (`v1.89.0`)
 
 | Component | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lakefile.toml`](lakefile.toml) | **188 modules** (`M01–M188`, **5,417/5,417** `#print axioms` PASS): 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified standalone [`M177–M188`](lean/) monographs (**+367** `#print axioms` PASS; `-DwarningAsError=true`) |
-| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **408/408 PASS** across 81 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–73` for `M178–M184` + `Packs 74–77` for `M177` + `Pack 78` for `M185` + `Pack 79` for `M186` + `Pack 80` for `M187` + `Pack 81` for `M188`) |
-| **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`), universal dual PCB-Gerber + `Sky130A` `GDSII` compiler (`m188_universal_ir_pcb_and_gdsii_compiler.py`), Lean-to-Gerber compiler (`m187_lean_to_fab_foundry_compiler.py`) + 23 automated verification oracles (`M01–M188`) |
-| **HTML5 Browser Labs** | [Live Web Labs](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | 11 zero-dependency interactive circuit, solid-state water purification, cosmic/emergent cooling, categorical Casimir, COTS stock compiler, Lean-to-Gerber & universal dual PCB-Gerber + CMOS `GDSII` foundry labs |
-| **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 188 per-module catalogs (`docs/theorems/`), 8 formal Lean hardware specs (`lean/specs/`), illustrated diagrams |
+| **Lean 4.15.0 Proofs** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lean/field_lean_hardware_dag.lean`](lean/field_lean_hardware_dag.lean) · [`lakefile.toml`](lakefile.toml) | **189 modules** (`M01–M189`, **5,467/5,467** `#print axioms` PASS): 176-module monolith (`M01–M176` + `S27`, **6,769 theorems**, **5,050/5,050** `#print axioms` PASS) + verified [`M177–M189`](lean/) monographs (**+417** `#print axioms` PASS) + unified `Spine → M186..M189` `import` DAG (`FieldLeanHardwareDag`, **201/201** `#print axioms` PASS; `-DwarningAsError=true`) |
+| **SPICE Hardware Suite** | [`spice/`](spice/) · [`run_all_spice_benchmarks_v176.py`](spice/03_runners_and_results/run_all_spice_benchmarks_v176.py) | **418/418 PASS** across 82 `ngspice-39` packs (`Packs 1–66` for `M01–M176` + `Packs 67–73` for `M178–M184` + `Packs 74–77` for `M177` + `Pack 78` for `M185` + `Pack 79` for `M186` + `Pack 80` for `M187` + `Pack 81` for `M188` + `Pack 82` for `M189`) |
+| **Python MNA Simulator** | [`simulator/`](simulator/) · [`simulator/checks/`](simulator/checks/) | 22-axiom discrete-gradient MNA engine (`numpy`), synchronous RTL/STA/CTS + mixed-signal `GDSII` compiler (`m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py`), dual PCB-Gerber + `GDSII` compiler (`m188_universal_ir_pcb_and_gdsii_compiler.py`) + 24 automated verification oracles (`M01–M189`) |
+| **HTML5 Browser Labs** | [Live Web Labs](https://ai-personas.github.io/field-lean/) · [`web/`](web/) | 12 zero-dependency interactive circuit, solid-state water purification, cosmic/emergent cooling, categorical Casimir, COTS stock compiler, Lean-to-Gerber, dual PCB + `GDSII` & synchronous RTL/STA/CTS + mixed-signal `GDSII` foundry labs |
+| **Catalogs & Graphics** | [`docs/`](docs/) · [`graphics/`](graphics/) | [`THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md), 189 per-module catalogs (`docs/theorems/`), 12 formal Lean hardware specs (`lean/specs/`), illustrated diagrams |
 | **Preprints & LaTeX** | [`papers/`](papers/) · [Releases](https://github.com/ai-personas/field-lean/releases) | [Flagship v1.76 preprint](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf), 183 per-module preprints, visual guides, encyclopedia, LaTeX sources; 8,332 individual theorem PDFs attached to Release `v1.76.0` |
 
 ## Highlights
 
 - **Flagship Overview (`v1.76.0`)** — Full architecture, zero-axiom Lean 4.15.0 foundation, and 324-netlist SPICE verification across 176 modules ([PDF](papers/01_flagship_and_frontier_preprints/field_lean_v176_arxiv_preprint.pdf)).
+- **Synchronous `Verilog-2005`/`FIRRTL` RTL, `STA`/`CTS` & Mixed-Signal `Sky130A` `GDSII` Foundry Compiler (`M189`)** — Unified synchronous + mixed-signal compiler functor (`CompileSyncMixedSignalSoC`) interconnected across the single-spine `import` DAG `modules.Spine → Module_186 → Module_187 → Module_188 → Module_189` (`FieldLeanHardwareDag`, `201/201` `#print axioms` PASS), lowering 4 synchronous mixed-signal `.lean` SoC specs (`spec_sync_rv32i_edge_ai_biomedical_soc.lean`, `spec_sync_cordic_svpwm_foc_motor_soc.lean`, `spec_sync_ddc_sdr_radar_baseband_soc.lean`, `spec_sync_digital_pid_dab_microgrid_soc.lean`) to synthesizable `Verilog-2005`/`FIRRTL`, `NLDM` + Logical Effort + `OCV` `STA` timing signoff, zero-skew `H`-tree + `DME` `CTS` + glitch-free `ICG` + Gray `CDC`, `sky130_fd_sc_hd` standard-cell + analog macro binary `GDSII` v6.0 + `SPEF`/`SDF` PEX + CMP dummy fill, full-scan `DFT`/`ATPG`, `DVFS`/dual-`Vt`/power-gating, and cycle-inductive RTL-vs-post-CTS/PEX transistor SPICE bit-exactness (`50/50` zero-axiom theorems across `22,070`-line `Module_189.lean` / `24,526`-line `M189Monograph`, `10/10` COTS SPICE Pack 82; [M189](docs/theorems/Module_189.md) · [RTL/STA/GDSII Foundry Lab](https://ai-personas.github.io/field-lean/m189_sync_rtl_sta_cts_gdsii_foundry_lab.html)).
 - **Universal Traced Monoidal Hardware IR & Dual PCB-Gerber + `Sky130A` CMOS `GDSII` Foundry Compiler (`M188`)** — Open compositional traced symmetric monoidal hardware IR (`MonoidalCellIR`) and product compiler functor (`UniversalCompile : HwGraphSpecECat ⥤ PcbGerberFabECat × CmosGdsiiFabECat`), lowering open `.lean` graph specs (`spec_universal_biomedical_ecg_ai_soc.lean`, `spec_universal_foc_motor_drive_bms.lean`, `spec_universal_sdr_rf_transceiver.lean`, `spec_universal_solar_mppt_dab_microgrid.lean`) simultaneously to `RS-274X` PCB Gerbers and `Sky130A` 8-byte binary `GDSII` P-cells across arbitrary rational biquads/state-space/switched-cap filters, Vorperian PWM/3-phase/DAB power trees, static CMOS + `B`-bit SAR/ΔΣ, left-edge `H-V` Manhattan `0`-short routing & Otten slicing floorplans, CMOS `g_m/I_D` + `A-B-B-A` + gain-boosted cascode + `0`-TCR bandgap, LVS/PEX equivalence, and chip-package-board co-design (`50/50` zero-axiom theorems across `20,090`-line `Module_188.lean` / `22,548`-line `M188Monograph`, `10/10` COTS SPICE Pack 81; [M188](docs/theorems/Module_188.md) · [Dual PCB + GDSII Foundry Lab](https://ai-personas.github.io/field-lean/m188_universal_ir_gerber_and_gdsii_foundry_lab.html)).
 - **Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler (`M187`)** — End-to-end Setoid-enriched compiler functor (`CompileToFab : LeanSpecECat ⥤ CotsNetECat ⥤ FabBundleECat`), zero-DRC `d_min / 2` perimeter guard-band monoidal copper tiles, post-layout Gerber copper-extracted `R_cu`/`L`/`C_cu` pre-absorption (`0` PCB respins), `[[A, B], [B, A]]` common-centroid 2D thermal-gradient annihilation, `1,000 W` (`200 V → 400 V → 48 V`) interleaved PFC + ZVS LLC SMPS (`> 96%` efficiency) with `2 oz` heavy-copper ampacity & HV creepage barriers, and `1,048,576`-parameter (`16 × 256 × 256`) wire-prewarped & finite-`A_ol`-compensated Analog AI crossbar synthesis (`50/50` zero-axiom theorems across `18,095`-line `Module_187.lean` / `20,553`-line `M187Monograph`, `10/10` COTS SPICE Pack 80; [M187](docs/theorems/Module_187.md) · [Lean-to-Gerber Foundry Lab](https://ai-personas.github.io/field-lean/m187_lean_to_gerber_foundry_lab.html)).
 - **Categorical COTS-Stock One-Shot Circuit Synthesis & One-Go Compiler (`M186`)** — Deterministic zero-iteration Setoid-enriched compiler functor (`CompileStock : SpecECat ⥤ StockNetECat`), zero-back-action Redheffer Zobel Bridged-T cascades, single-SKU Euclidean Cauer ladders, all-frequency lossy-LC ESR pre-absorption, Weil 2-jet `84×` (`±5% → 1/1681`) cheap-stock tolerance shielding, Kron clique-to-star BOM compression, active BJT+MLCC Antoniou gyrators & Wilson `>100×` `β`-error suppression, and Moore–Shannon `2×2` quad-stock fault-immune synthesis (`50/50` zero-axiom theorems, `10/10` COTS SPICE Pack 79; [M186](docs/theorems/Module_186.md) · [One-Go Stock Compiler Lab](https://ai-personas.github.io/field-lean/m186_categorical_stock_oneshot_compiler_lab.html)).
@@ -45,17 +46,19 @@ Every result is built bottom-up from `[OrderedField F]` and `[NonOrderedField K]
 ```bash
 # elan auto-detects leanprover/lean4:v4.15.0 from root lean-toolchain
 ulimit -s unlimited
-lake build AxiomaticCircuits
+lake build AxiomaticCircuits FieldLeanHardwareDag
 
 # Run kernel #print axioms zero-axiom audits
 bash lean/verify_zero_axioms.sh        # 5,050/5,050 monolith checks
+bash lean/verify_zero_axioms.sh --hardware-dag # unified Spine->M186..M189 import DAG (201/201 audits)
+bash lean/verify_zero_axioms.sh --m189 # standalone M189 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m188 # standalone M188 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m187 # standalone M187 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m186 # standalone M186 monograph (50/50 audits)
 bash lean/verify_zero_axioms.sh --m176 # standalone M176 monograph
 
 # Or compile a standalone monograph directly
-lean -DwarningAsError=true --tstack=131072 lean/m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean
+lean -DwarningAsError=true --tstack=131072 lean/m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean
 ```
 
 **2. Run the Python Simulator, Foundry Compiler & Oracles**
@@ -63,6 +66,7 @@ lean -DwarningAsError=true --tstack=131072 lean/m188_universal_monoidal_ir_pcb_a
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python3 simulator/field_lean_circuit_simulator.py
+python3 simulator/m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py
 python3 simulator/m188_universal_ir_pcb_and_gdsii_compiler.py
 python3 simulator/m187_lean_to_fab_foundry_compiler.py
 pytest simulator/checks/
@@ -71,13 +75,14 @@ pytest simulator/checks/
 **3. Run the `ngspice-39` SPICE Suite**
 ```bash
 python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py
-# Or run Pack 81 (M188) and Pack 80 (M187) standalone:
+# Or run Pack 82 (M189), Pack 81 (M188), and Pack 80 (M187) standalone:
+python3 spice/03_runners_and_results/pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii_spice.py
 python3 spice/03_runners_and_results/pack_81_m188_universal_ir_pcb_and_gdsii_spice.py
 python3 spice/03_runners_and_results/pack_80_m187_lean_to_gerber_foundry_spice.py
 ```
 
 **4. Open the Interactive Web Labs**
-Launch the live deployment at **[ai-personas.github.io/field-lean](https://ai-personas.github.io/field-lean/)** or open [`web/m188_universal_ir_gerber_and_gdsii_foundry_lab.html`](web/m188_universal_ir_gerber_and_gdsii_foundry_lab.html), [`web/m187_lean_to_gerber_foundry_lab.html`](web/m187_lean_to_gerber_foundry_lab.html), and [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) locally.
+Launch the live deployment at **[ai-personas.github.io/field-lean](https://ai-personas.github.io/field-lean/)** or open [`web/m189_sync_rtl_sta_cts_gdsii_foundry_lab.html`](web/m189_sync_rtl_sta_cts_gdsii_foundry_lab.html), [`web/m188_universal_ir_gerber_and_gdsii_foundry_lab.html`](web/m188_universal_ir_gerber_and_gdsii_foundry_lab.html), [`web/m187_lean_to_gerber_foundry_lab.html`](web/m187_lean_to_gerber_foundry_lab.html), and [`web/field_lean_circuit_lab.html`](web/field_lean_circuit_lab.html) locally.
 
 ## Authorship, Citation & License
 

@@ -1,0 +1,296 @@
+* B189_04: Balanced 4-Sink H-Tree, Asymmetric-Load DME Zero-Skew Tap & Glitch-Free CMOS ICG (dlclkp_1)
+* FieldLean Module 189 Pack 82 (Part D, Theorems T189.16-T189.20) — 100% PHYSICAL_COTS Transistor/RC Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X cards!)
+
+.options reltol=1e-5 abstol=1e-13 vntol=1e-8 method=gear maxord=2 gmin=1e-13
+
+* ==============================================================================
+* SKY130-STYLE 1.8 V COMPLEMENTARY CMOS TRANSISTOR MODELS
+* ==============================================================================
+.model SKY_NFET NMOS(LEVEL=1 VTO=0.48 KP=180e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.2f CBS=1.2f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET PMOS(LEVEL=1 VTO=-0.48 KP=72e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.5f CBS=1.5f CGSO=0.12n CGDO=0.12n)
+
+* Dedicated 1.800 V supplies
+Vdd_ht  n_vdd_ht  0 DC 1.800
+Vdd_dme n_vdd_dme 0 DC 1.800
+Vdd_icg n_vdd_icg 0 DC 1.800
+
+* Master 100 MHz (T = 10.0 ns) clock source (rising edges at t = 2.0 ns, 12.0 ns, 22.0 ns, 32.0 ns)
+Vclk_master n_clk_in 0 PULSE(0.0 1.8 2.0n 0.10n 0.10n 4.90n 10.0n)
+
+* ==============================================================================
+* PART 1 (T189.16): 2-LEVEL (4-SINK) SYMMETRIC SKY130 MET3/MET2 RC H-TREE
+*   - Root non-inverting CMOS clock driver -> met3 trunk -> H-center split n_ht_c
+*   - Two symmetric Level-1 met3 arms (Left & Right, 2-section distributed RC)
+*   - Two mid-tree physical CMOS clock repeaters (Left n_rep_l & Right n_rep_r)
+*   - Four symmetric Level-2 met2 leaf branches (2-section distributed RC each)
+*   - Four matched physical CMOS FF clock-pin receiver loads (Sinks 1..4)
+* ==============================================================================
+
+* Root CMOS Clock Buffer (Inverter 1 -> Inverter 2)
+Mp_ht_r1 n_ht_r1b n_clk_in n_vdd_ht n_vdd_ht SKY_PFET W=10u L=0.15u
+Mn_ht_r1 n_ht_r1b n_clk_in 0        0        SKY_NFET W=4u  L=0.15u
+Mp_ht_r2 n_ht_drv n_ht_r1b n_vdd_ht n_vdd_ht SKY_PFET W=25u L=0.15u
+Mn_ht_r2 n_ht_drv n_ht_r1b 0        0        SKY_NFET W=10u L=0.15u
+
+* Root met3 trunk to H-center split n_ht_c
+Cht_tr0  n_ht_drv 0      15.0f
+Rht_tr   n_ht_drv n_ht_c 25.0
+Cht_tr1  n_ht_c   0      30.0f
+
+* Level-1 Left met3 H-arm (2-section distributed RC) + Mid-tree CMOS Repeater L
+Rht_l1a  n_ht_c   n_ht_lm  40.0
+Cht_l1a  n_ht_lm  0        30.0f
+Rht_l1b  n_ht_lm  n_ht_lin 40.0
+Cht_l1b  n_ht_lin 0        30.0f
+Mp_rep_l1 n_rep_lb n_ht_lin n_vdd_ht n_vdd_ht SKY_PFET W=10u L=0.15u
+Mn_rep_l1 n_rep_lb n_ht_lin 0        0        SKY_NFET W=4u  L=0.15u
+Mp_rep_l2 n_rep_l  n_rep_lb n_vdd_ht n_vdd_ht SKY_PFET W=20u L=0.15u
+Mn_rep_l2 n_rep_l  n_rep_lb 0        0        SKY_NFET W=8u  L=0.15u
+
+* Level-1 Right met3 H-arm (2-section distributed RC) + Mid-tree CMOS Repeater R
+Rht_r1a  n_ht_c   n_ht_rm  40.0
+Cht_r1a  n_ht_rm  0        30.0f
+Rht_r1b  n_ht_rm  n_ht_rin 40.0
+Cht_r1b  n_ht_rin 0        30.0f
+Mp_rep_r1 n_rep_rb n_ht_rin n_vdd_ht n_vdd_ht SKY_PFET W=10u L=0.15u
+Mn_rep_r1 n_rep_rb n_ht_rin 0        0        SKY_NFET W=4u  L=0.15u
+Mp_rep_r2 n_rep_r  n_rep_rb n_vdd_ht n_vdd_ht SKY_PFET W=20u L=0.15u
+Mn_rep_r2 n_rep_r  n_rep_rb 0        0        SKY_NFET W=8u  L=0.15u
+
+* Level-2 met2 Leaf Branch 1 -> Sink 1 (FF clock input receiver + 25 fF)
+Cht_b1_0 n_rep_l  0        12.5f
+Rht_b1_a n_rep_l  n_b1_m   50.0
+Cht_b1_m n_b1_m   0        25.0f
+Rht_b1_b n_b1_m   n_sink1  50.0
+Cht_b1_e n_sink1  0        37.5f
+Mp_ff_s1 n_ff1_q  n_sink1  n_vdd_ht n_vdd_ht SKY_PFET W=5u L=0.15u
+Mn_ff_s1 n_ff1_q  n_sink1  0        0        SKY_NFET W=2u L=0.15u
+
+* Level-2 met2 Leaf Branch 2 -> Sink 2 (FF clock input receiver + 25 fF)
+Cht_b2_0 n_rep_l  0        12.5f
+Rht_b2_a n_rep_l  n_b2_m   50.0
+Cht_b2_m n_b2_m   0        25.0f
+Rht_b2_b n_b2_m   n_sink2  50.0
+Cht_b2_e n_sink2  0        37.5f
+Mp_ff_s2 n_ff2_q  n_sink2  n_vdd_ht n_vdd_ht SKY_PFET W=5u L=0.15u
+Mn_ff_s2 n_ff2_q  n_sink2  0        0        SKY_NFET W=2u L=0.15u
+
+* Level-2 met2 Leaf Branch 3 -> Sink 3 (FF clock input receiver + 25 fF)
+Cht_b3_0 n_rep_r  0        12.5f
+Rht_b3_a n_rep_r  n_b3_m   50.0
+Cht_b3_m n_b3_m   0        25.0f
+Rht_b3_b n_b3_m   n_sink3  50.0
+Cht_b3_e n_sink3  0        37.5f
+Mp_ff_s3 n_ff3_q  n_sink3  n_vdd_ht n_vdd_ht SKY_PFET W=5u L=0.15u
+Mn_ff_s3 n_ff3_q  n_sink3  0        0        SKY_NFET W=2u L=0.15u
+
+* Level-2 met2 Leaf Branch 4 -> Sink 4 (FF clock input receiver + 25 fF)
+Cht_b4_0 n_rep_r  0        12.5f
+Rht_b4_a n_rep_r  n_b4_m   50.0
+Cht_b4_m n_b4_m   0        25.0f
+Rht_b4_b n_b4_m   n_sink4  50.0
+Cht_b4_e n_sink4  0        37.5f
+Mp_ff_s4 n_ff4_q  n_sink4  n_vdd_ht n_vdd_ht SKY_PFET W=5u L=0.15u
+Mn_ff_s4 n_ff4_q  n_sink4  0        0        SKY_NFET W=2u L=0.15u
+
+* ==============================================================================
+* PART 2 (T189.17-T189.18): ASYMMETRIC SINKS (C1 = 50 fF vs C2 = 250 fF)
+*   Total met2 interconnect budget: R_w = 900 Ohm, C_w = 200 fF
+*   (A) Naive Geometric Midpoint Tap (x = 0.500):
+*       R_1 = 450 Ohm, C_w1 = 100 fF -> tau_E1 = 45.0 ps
+*       R_2 = 450 Ohm, C_w2 = 100 fF -> tau_E2 = 135.0 ps (Skew > 60 ps!)
+*   (B) Exact T189.17 DME Rational Zero-Skew Tap:
+*       x* = (C2 + C_w/2) / (C1 + C2 + C_w) = (250 + 100) / (50 + 250 + 200) = 0.7000
+*       Branch 1 (x* = 0.70): R_1 = 630 Ohm, C_w1 = 140 fF -> tau_E1 = 75.60 ps
+*       Branch 2 (1-x* = 0.30): R_2 = 270 Ohm, C_w2 = 60 fF -> tau_E2 = 75.60 ps
+*       Modeled as 2-section distributed pi-RC wires per branch!
+* ==============================================================================
+
+* --- (2A) Naive Midpoint Tap CMOS Driver + 2-Section Distributed RC Branches ---
+Mp_nv_d1 n_nv_b   n_clk_in n_vdd_dme n_vdd_dme SKY_PFET W=10u L=0.15u
+Mn_nv_d1 n_nv_b   n_clk_in 0         0         SKY_NFET W=4u  L=0.15u
+Mp_nv_d2 n_nv_tap n_nv_b   n_vdd_dme n_vdd_dme SKY_PFET W=25u L=0.15u
+Mn_nv_d2 n_nv_tap n_nv_b   0         0         SKY_NFET W=10u L=0.15u
+
+* Naive Branch 1 (x = 0.50: R1 = 450 Ohm = 225 + 225, Cw1 = 100 fF = 25 + 50 + 25, C1 = 50 fF)
+Cnv_1_0  n_nv_tap 0        25.0f
+Rnv_1_a  n_nv_tap n_nv_1m  225.0
+Cnv_1_m  n_nv_1m  0        50.0f
+Rnv_1_b  n_nv_1m  n_nv_s1  225.0
+Cnv_1_e  n_nv_s1  0        25.0f
+Cnv_load1 n_nv_s1 0        50.0f
+
+* Naive Branch 2 (1-x = 0.50: R2 = 450 Ohm = 225 + 225, Cw2 = 100 fF = 25 + 50 + 25, C2 = 250 fF)
+Cnv_2_0  n_nv_tap 0        25.0f
+Rnv_2_a  n_nv_tap n_nv_2m  225.0
+Cnv_2_m  n_nv_2m  0        50.0f
+Rnv_2_b  n_nv_2m  n_nv_s2  225.0
+Cnv_2_e  n_nv_s2  0        25.0f
+Cnv_load2 n_nv_s2 0        250.0f
+
+* --- (2B) Exact T189.17 DME Tap CMOS Driver + 2-Section Distributed RC Branches ---
+Mp_dm_d1 n_dm_b   n_clk_in n_vdd_dme n_vdd_dme SKY_PFET W=10u L=0.15u
+Mn_dm_d1 n_dm_b   n_clk_in 0         0         SKY_NFET W=4u  L=0.15u
+Mp_dm_d2 n_dm_tap n_dm_b   n_vdd_dme n_vdd_dme SKY_PFET W=25u L=0.15u
+Mn_dm_d2 n_dm_tap n_dm_b   0         0         SKY_NFET W=10u L=0.15u
+
+* DME Branch 1 (x* = 0.70: R1 = 630 Ohm = 315 + 315, Cw1 = 140 fF = 35 + 70 + 35, C1 = 50 fF)
+Cdm_1_0  n_dm_tap 0        35.0f
+Rdm_1_a  n_dm_tap n_dm_1m  315.0
+Cdm_1_m  n_dm_1m  0        70.0f
+Rdm_1_b  n_dm_1m  n_dm_s1  315.0
+Cdm_1_e  n_dm_s1  0        35.0f
+Cdm_load1 n_dm_s1 0        50.0f
+
+* DME Branch 2 (1-x* = 0.30: R2 = 270 Ohm = 135 + 135, Cw2 = 60 fF = 15 + 30 + 15, C2 = 250 fF)
+Cdm_2_0  n_dm_tap 0        15.0f
+Rdm_2_a  n_dm_tap n_dm_2m  135.0
+Cdm_2_m  n_dm_2m  0        30.0f
+Rdm_2_b  n_dm_2m  n_dm_s2  135.0
+Cdm_2_e  n_dm_s2  0        15.0f
+Cdm_load2 n_dm_s2 0        250.0f
+
+* ==============================================================================
+* PART 3 (T189.19-T189.20): GLITCH-FREE CMOS ICG CELL (dlclkp_1) vs NAIVE AND2
+*   Clock Schedule (Vclk_master, period = 10 ns, CLK=1 in [2..7], [12..17], [22..27], [32..37] ns):
+*     - Cycle 0 [ 0..10 ns]: GATED OFF (EN=0 at t=2 ns rising edge), WITH combinational EN hazard glitches:
+*         * Glitch H0 during CLK=0: [0.6..1.3 ns] (settles back to 0 before t=2.0 ns CLK rise!)
+*         * Glitch H1 during CLK=1: [3.0..4.0 ns] -> Naive AND2 emits Corrupt Runt Pulse #1!
+*         * Glitch H2 during CLK=1: [5.0..6.0 ns] -> Naive AND2 emits Corrupt Runt Pulse #2!
+*     - Cycle 1 [10..20 ns]: ENABLED (EN rises cleanly at t=9.0 ns during CLK=0, held high through t=18.5 ns):
+*         * Both ICG and Naive emit full-width 5.0 ns clock pulse [12..17 ns].
+*     - Cycle 2 [20..30 ns]: GATED OFF (EN=0 at t=22 ns rising edge), WITH combinational EN hazard glitch:
+*         * Glitch H3 during CLK=1: [23.5..24.8 ns] -> Naive AND2 emits Corrupt Runt Pulse #3!
+*     - Cycle 3 [30..40 ns]: ENABLED (EN rises at t=29.0 ns during CLK=0), WITH combinational EN dropout glitch
+*         during CLK=1 [34.0..35.0 ns] -> ICG holds clean unbroken 5.0 ns clock pulse, Naive splits pulse!
+* ==============================================================================
+
+Ven_haz n_en_in 0 PWL(0 0.0 0.55n 0.0 0.65n 1.8 1.25n 1.8 1.35n 0.0 2.95n 0.0 3.05n 1.8 3.95n 1.8 4.05n 0.0 4.95n 0.0 5.05n 1.8 5.95n 1.8 6.05n 0.0 8.95n 0.0 9.05n 1.8 18.45n 1.8 18.55n 0.0 23.45n 0.0 23.55n 1.8 24.75n 1.8 24.85n 0.0 28.95n 0.0 29.05n 1.8 33.95n 1.8 34.05n 0.0 34.95n 0.0 35.05n 1.8 39.0n 1.8)
+
+* --- (3A) Naive Combinational AND2 Clock Gate: GCLK_naive = CLK && EN ---
+Mp_na_clk n_na_nand n_clk_in  n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mp_na_en  n_na_nand n_en_in   n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mn_na_en  n_na_nand n_en_in   n_na_mid  0         SKY_NFET W=8u  L=0.15u
+Mn_na_clk n_na_mid  n_clk_in  0         0         SKY_NFET W=8u  L=0.15u
+Mp_na_inv n_gclk_nv n_na_nand n_vdd_icg n_vdd_icg SKY_PFET W=15u L=0.15u
+Mn_na_inv n_gclk_nv n_na_nand 0         0         SKY_NFET W=6u  L=0.15u
+Cgclk_nv  n_gclk_nv 0         20.0f
+
+* --- (3B) Physical Sky130-Style Glitch-Free ICG Cell (dlclkp_1): Negative D-Latch + Hazard-Shielded AND2 ---
+* Internal clock complement & buffered clock for complementary CMOS transmission-gate latch
+Mp_icg_cb n_icg_clkb n_clk_in   n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mn_icg_cb n_icg_clkb n_clk_in   0         0         SKY_NFET W=4u  L=0.15u
+Mp_icg_c2 n_icg_clkb2 n_icg_clkb n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mn_icg_c2 n_icg_clkb2 n_icg_clkb 0         0         SKY_NFET W=4u  L=0.15u
+
+* Input EN buffer inverter (n_enb = ~EN)
+Mp_icg_eb n_icg_enb n_en_in n_vdd_icg n_vdd_icg SKY_PFET W=7.5u L=0.15u
+Mn_icg_eb n_icg_enb n_en_in 0         0         SKY_NFET W=3.0u L=0.15u
+
+* Input CMOS transmission gate (TRANSPARENT when CLK = 0: NFET gate = clkb, PFET gate = clkb2)
+Mn_tg_in  n_icg_enb  n_icg_clkb  n_lat_sb  0         SKY_NFET W=4u  L=0.15u
+Mp_tg_in  n_icg_enb  n_icg_clkb2 n_lat_sb  n_vdd_icg SKY_PFET W=10u L=0.15u
+Clat_sb   n_lat_sb   0           8.0f
+
+* Forward latch inverter: n_lat_q = ~n_lat_sb (= EN when transparent)
+Mp_lat_f  n_lat_q    n_lat_sb    n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mn_lat_f  n_lat_q    n_lat_sb    0         0         SKY_NFET W=4u  L=0.15u
+
+* Feedback inverter + CMOS transmission gate (OPAQUE hold loop ON when CLK = 1)
+Mp_lat_b  n_lat_fb   n_lat_q     n_vdd_icg n_vdd_icg SKY_PFET W=5u  L=0.15u
+Mn_lat_b  n_lat_fb   n_lat_q     0         0         SKY_NFET W=2u  L=0.15u
+Mn_tg_fb  n_lat_fb   n_icg_clkb2 n_lat_sb  0         SKY_NFET W=3u  L=0.15u
+Mp_tg_fb  n_lat_fb   n_icg_clkb  n_lat_sb  n_vdd_icg SKY_PFET W=7.5u L=0.15u
+
+* Output Clock-Gating AND2 (NAND2 + INV) with LATCH_Q on top NFET to shield CLK=0->1 charge sharing
+Mp_icg_q  n_icg_nand n_lat_q     n_vdd_icg n_vdd_icg SKY_PFET W=15u L=0.15u
+Mp_icg_ck n_icg_nand n_clk_in    n_vdd_icg n_vdd_icg SKY_PFET W=10u L=0.15u
+Mn_icg_q  n_icg_nand n_lat_q     n_icg_mid 0         SKY_NFET W=8u  L=0.15u
+Mn_icg_ck n_icg_mid  n_clk_in    0         0         SKY_NFET W=8u  L=0.15u
+Mp_icg_yo n_gclk_icg n_icg_nand  n_vdd_icg n_vdd_icg SKY_PFET W=15u L=0.15u
+Mn_icg_yo n_gclk_icg n_icg_nand  0         0         SKY_NFET W=6u  L=0.15u
+Cgclk_icg n_gclk_icg 0           20.0f
+
+.control
+set numdgt=10
+
+tran 1p 39n
+
+* --- PART 1: 4-Sink Balanced H-Tree 50% VDD (0.900 V) Arrival Times & Skew ---
+meas tran t50_ht_s1 WHEN v(n_sink1)=0.900 RISE=1 TD=1.5n
+meas tran t50_ht_s2 WHEN v(n_sink2)=0.900 RISE=1 TD=1.5n
+meas tran t50_ht_s3 WHEN v(n_sink3)=0.900 RISE=1 TD=1.5n
+meas tran t50_ht_s4 WHEN v(n_sink4)=0.900 RISE=1 TD=1.5n
+
+let ht_tmax = max(max(t50_ht_s1, t50_ht_s2), max(t50_ht_s3, t50_ht_s4))
+let ht_tmin = min(min(t50_ht_s1, t50_ht_s2), min(t50_ht_s3, t50_ht_s4))
+let ht_skew_ps = 1e12 * (ht_tmax - ht_tmin)
+let ht_ins_delay_ps = 1e12 * (t50_ht_s1 - 2.05e-9)
+
+* --- PART 2: Asymmetric Load (50 fF vs 250 fF) Naive Midpoint vs Exact DME Tap ---
+meas tran t50_nv_s1 WHEN v(n_nv_s1)=0.900 RISE=1 TD=1.5n
+meas tran t50_nv_s2 WHEN v(n_nv_s2)=0.900 RISE=1 TD=1.5n
+meas tran t50_dm_s1 WHEN v(n_dm_s1)=0.900 RISE=1 TD=1.5n
+meas tran t50_dm_s2 WHEN v(n_dm_s2)=0.900 RISE=1 TD=1.5n
+
+let naive_skew_ps = 1e12 * abs(t50_nv_s2 - t50_nv_s1)
+let dme_skew_ps   = 1e12 * abs(t50_dm_s2 - t50_dm_s1)
+let dme_skew_reduction_x = naive_skew_ps / max(dme_skew_ps, 1e-6)
+
+* --- PART 3: Glitch-Free ICG vs Naive AND2 Under Multi-Pulse EN Hazards ---
+* Cycle 0 [0..9.5 ns] and Cycle 2 [20..28.5 ns] are GATED OFF cycles:
+meas tran nv_glitch1_v   MAX v(n_gclk_nv)  FROM=2.8n  TO=4.3n
+meas tran nv_glitch2_v   MAX v(n_gclk_nv)  FROM=4.8n  TO=6.3n
+meas tran nv_glitch3_v   MAX v(n_gclk_nv)  FROM=23.2n TO=25.2n
+
+meas tran icg_c0_max_v   MAX v(n_gclk_icg) FROM=0.2n  TO=9.5n
+meas tran icg_c2_max_v   MAX v(n_gclk_icg) FROM=20.2n TO=28.5n
+let icg_gated_glitch_max_mv = 1000.0 * max(icg_c0_max_v, icg_c2_max_v)
+
+* Cycle 1 [12..17 ns] and Cycle 3 [32..37 ns] are ENABLED cycles:
+meas tran icg_en_c1_voh  FIND v(n_gclk_icg) AT=14.5n
+meas tran icg_en_c3_min  MIN  v(n_gclk_icg) FROM=32.5n TO=36.5n
+meas tran nv_en_c3_drop  MIN  v(n_gclk_nv)  FROM=32.5n TO=36.5n
+meas tran icg_pw_c1_s    TRIG v(n_gclk_icg) VAL=0.900 RISE=1 TD=11n TARG v(n_gclk_icg) VAL=0.900 FALL=1 TD=11n
+let icg_pw_c1_ns = 1e9 * icg_pw_c1_s
+
+* Count corrupt runt pulses (exceeding 0.9 V) on Naive AND2 vs ICG using ngspice `gt`
+let nv_runt_count  = (nv_glitch1_v gt 0.9) + (nv_glitch2_v gt 0.9) + (nv_glitch3_v gt 0.9)
+let icg_runt_count = (icg_c0_max_v gt 0.9) + (icg_c2_max_v gt 0.9)
+
+set s_ht_skew_ps   = "$&ht_skew_ps"
+set s_ht_delay_ps  = "$&ht_ins_delay_ps"
+set s_nv_skew_ps   = "$&naive_skew_ps"
+set s_dm_skew_ps   = "$&dme_skew_ps"
+set s_dm_red_x     = "$&dme_skew_reduction_x"
+set s_nv_g1_v      = "$&nv_glitch1_v"
+set s_nv_g2_v      = "$&nv_glitch2_v"
+set s_nv_g3_v      = "$&nv_glitch3_v"
+set s_nv_runts     = "$&nv_runt_count"
+set s_icg_runts    = "$&icg_runt_count"
+set s_icg_gl_mv    = "$&icg_gated_glitch_max_mv"
+set s_icg_voh_v    = "$&icg_en_c1_voh"
+set s_icg_c3_min_v = "$&icg_en_c3_min"
+set s_nv_c3_drop_v = "$&nv_en_c3_drop"
+set s_icg_pw_ns    = "$&icg_pw_c1_ns"
+
+echo ""
+echo RESULT_B189_04_HTREE_4SINK_SKEW_PS = $s_ht_skew_ps
+echo RESULT_B189_04_HTREE_INSERTION_DELAY_PS = $s_ht_delay_ps
+echo RESULT_B189_04_ASYM_NAIVE_MIDPOINT_SKEW_PS = $s_nv_skew_ps
+echo RESULT_B189_04_ASYM_DME_TAP_SKEW_PS = $s_dm_skew_ps
+echo RESULT_B189_04_DME_SKEW_REDUCTION_X = $s_dm_red_x
+echo RESULT_B189_04_NAIVE_AND2_GLITCH1_V = $s_nv_g1_v
+echo RESULT_B189_04_NAIVE_AND2_GLITCH2_V = $s_nv_g2_v
+echo RESULT_B189_04_NAIVE_AND2_GLITCH3_V = $s_nv_g3_v
+echo RESULT_B189_04_NAIVE_AND2_RUNT_GLITCH_COUNT = $s_nv_runts
+echo RESULT_B189_04_ICG_RUNT_GLITCH_COUNT = $s_icg_runts
+echo RESULT_B189_04_ICG_GATED_GLITCH_MAX_MV = $s_icg_gl_mv
+echo RESULT_B189_04_ICG_ENABLED_VOH_V = $s_icg_voh_v
+echo RESULT_B189_04_ICG_ENABLED_DROPOUT_HOLD_MIN_V = $s_icg_c3_min_v
+echo RESULT_B189_04_NAIVE_ENABLED_DROPOUT_MIN_V = $s_nv_c3_drop_v
+echo RESULT_B189_04_ICG_ENABLED_PULSE_WIDTH_NS = $s_icg_pw_ns
+quit
+.endc
+.end

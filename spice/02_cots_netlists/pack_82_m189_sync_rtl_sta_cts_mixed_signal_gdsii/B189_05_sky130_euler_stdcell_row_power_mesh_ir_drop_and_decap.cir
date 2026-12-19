@@ -1,0 +1,447 @@
+* B189_05: Sky130 Euler Standard-Cell Row, VPWR/VGND Power-Mesh Pitch Scaling (4.0x IR) & decap_8 Droop Suppression
+* FieldLean Module 189 Pack 82 (Part E, Theorems T189.21-T189.25, T189.30) — 100% PHYSICAL_COTS Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X cards!)
+
+.options reltol=1e-5 abstol=1e-13 vntol=1e-8 method=gear maxord=2 gmin=1e-13
+
+* ==============================================================================
+* SKY130-STYLE 1.8 V CMOS MODELS (STANDARD, EULER-MERGED S/D, AND BROKEN-DIFFUSION)
+* ==============================================================================
+.model SKY_NFET        NMOS(LEVEL=1 VTO=0.48  KP=180e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=1.5f CBS=1.5f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET        PMOS(LEVEL=1 VTO=-0.48 KP=72e-6  GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=1.8f CBS=1.8f CGSO=0.12n CGDO=0.12n)
+
+* Euler-shared continuous single-strip diffusion: merged S/D contact halves area & eliminates inner STI sidewall Cjsw
+.model SKY_NFET_EULER  NMOS(LEVEL=1 VTO=0.48  KP=180e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=1.8f CBS=1.8f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET_EULER  PMOS(LEVEL=1 VTO=-0.48 KP=72e-6  GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=2.2f CBS=2.2f CGSO=0.12n CGDO=0.12n)
+
+* Broken-diffusion STI-isolated islands: unmerged 4-sided STI perimeter + full S/D area Cj per transistor finger
+.model SKY_NFET_BROKEN NMOS(LEVEL=1 VTO=0.48  KP=180e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=5.6f CBS=5.6f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET_BROKEN PMOS(LEVEL=1 VTO=-0.48 KP=72e-6  GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 TOX=4.1e-9 CBD=6.8f CBS=6.8f CGSO=0.12n CGDO=0.12n)
+
+* ==============================================================================
+* PART A (T189.30): 8-SEGMENT MET1 VPWR/VGND LADDER STATIC IR-DROP PITCH SCALING
+*   - R_m1_seg = 6.0 Ohm per met1 VPWR & VGND cell segment across 8 segments (0..8)
+*   - Uniform distributed active row current density (0.50 mA/segment -> 4.00 mA total row)
+*   - Ladder 1x (Sparse pitch L): met3 straps at outer ends {0, 8} ONLY
+*       -> Midpoint (node 4) VPWR drop = 24.0 mV, VGND bounce = 24.0 mV, Total = 48.0 mV
+*   - Ladder 2x (Half pitch L/2): met3 straps at {0, 4, 8}
+*       -> Worst sub-span midpoints (nodes 2, 6) VPWR drop = 6.0 mV, Total = 12.0 mV (Exact 4.00x!)
+* ==============================================================================
+
+Vdd_ir1 n_vdd_ir1 0 DC 1.800
+Vdd_ir2 n_vdd_ir2 0 DC 1.800
+
+* --- (A1) Sparse 1x Outer-Strapped 8-Segment met1 VPWR/VGND Rail Ladder ---
+Rm3_1x_p0 n_vdd_ir1 n_p1x_0 0.002
+Rm3_1x_p8 n_vdd_ir1 n_p1x_8 0.002
+Rm3_1x_g0 n_g1x_0   0       0.002
+Rm3_1x_g8 n_g1x_8   0       0.002
+
+Rm1_1x_p1 n_p1x_0 n_p1x_1 6.0
+Rm1_1x_p2 n_p1x_1 n_p1x_2 6.0
+Rm1_1x_p3 n_p1x_2 n_p1x_3 6.0
+Rm1_1x_p4 n_p1x_3 n_p1x_4 6.0
+Rm1_1x_p5 n_p1x_4 n_p1x_5 6.0
+Rm1_1x_p6 n_p1x_5 n_p1x_6 6.0
+Rm1_1x_p7 n_p1x_6 n_p1x_7 6.0
+Rm1_1x_p8 n_p1x_7 n_p1x_8 6.0
+
+Rm1_1x_g1 n_g1x_0 n_g1x_1 6.0
+Rm1_1x_g2 n_g1x_1 n_g1x_2 6.0
+Rm1_1x_g3 n_g1x_2 n_g1x_3 6.0
+Rm1_1x_g4 n_g1x_3 n_g1x_4 6.0
+Rm1_1x_g5 n_g1x_4 n_g1x_5 6.0
+Rm1_1x_g6 n_g1x_5 n_g1x_6 6.0
+Rm1_1x_g7 n_g1x_6 n_g1x_7 6.0
+Rm1_1x_g8 n_g1x_7 n_g1x_8 6.0
+
+Icell_1x_0 n_p1x_0 n_g1x_0 DC 0.25m
+Icell_1x_1 n_p1x_1 n_g1x_1 DC 0.50m
+Icell_1x_2 n_p1x_2 n_g1x_2 DC 0.50m
+Icell_1x_3 n_p1x_3 n_g1x_3 DC 0.50m
+Icell_1x_4 n_p1x_4 n_g1x_4 DC 0.50m
+Icell_1x_5 n_p1x_5 n_g1x_5 DC 0.50m
+Icell_1x_6 n_p1x_6 n_g1x_6 DC 0.50m
+Icell_1x_7 n_p1x_7 n_g1x_7 DC 0.50m
+Icell_1x_8 n_p1x_8 n_g1x_8 DC 0.25m
+
+* --- (A2) 2x-Denser (L_pitch / 2) Center-Strapped 8-Segment met1 VPWR/VGND Rail Ladder ---
+Rm3_2x_p0 n_vdd_ir2 n_p2x_0 0.002
+Rm3_2x_p4 n_vdd_ir2 n_p2x_4 0.002
+Rm3_2x_p8 n_vdd_ir2 n_p2x_8 0.002
+Rm3_2x_g0 n_g2x_0   0       0.002
+Rm3_2x_g4 n_g2x_4   0       0.002
+Rm3_2x_g8 n_g2x_8   0       0.002
+
+Rm1_2x_p1 n_p2x_0 n_p2x_1 6.0
+Rm1_2x_p2 n_p2x_1 n_p2x_2 6.0
+Rm1_2x_p3 n_p2x_2 n_p2x_3 6.0
+Rm1_2x_p4 n_p2x_3 n_p2x_4 6.0
+Rm1_2x_p5 n_p2x_4 n_p2x_5 6.0
+Rm1_2x_p6 n_p2x_5 n_p2x_6 6.0
+Rm1_2x_p7 n_p2x_6 n_p2x_7 6.0
+Rm1_2x_p8 n_p2x_7 n_p2x_8 6.0
+
+Rm1_2x_g1 n_g2x_0 n_g2x_1 6.0
+Rm1_2x_g2 n_g2x_1 n_g2x_2 6.0
+Rm1_2x_g3 n_g2x_2 n_g2x_3 6.0
+Rm1_2x_g4 n_g2x_3 n_g2x_4 6.0
+Rm1_2x_g5 n_g2x_4 n_g2x_5 6.0
+Rm1_2x_g6 n_g2x_5 n_g2x_6 6.0
+Rm1_2x_g7 n_g2x_6 n_g2x_7 6.0
+Rm1_2x_g8 n_g2x_7 n_g2x_8 6.0
+
+Icell_2x_0 n_p2x_0 n_g2x_0 DC 0.25m
+Icell_2x_1 n_p2x_1 n_g2x_1 DC 0.50m
+Icell_2x_2 n_p2x_2 n_g2x_2 DC 0.50m
+Icell_2x_3 n_p2x_3 n_g2x_3 DC 0.50m
+Icell_2x_4 n_p2x_4 n_g2x_4 DC 0.50m
+Icell_2x_5 n_p2x_5 n_g2x_5 DC 0.50m
+Icell_2x_6 n_p2x_6 n_g2x_6 DC 0.50m
+Icell_2x_7 n_p2x_7 n_g2x_7 DC 0.50m
+Icell_2x_8 n_p2x_8 n_g2x_8 DC 0.25m
+
+* ==============================================================================
+* PART B (T189.24-T189.25): SIMULTANEOUS 8-GATE 100 MHZ CMOS SWITCHING DROOP
+*   Row A: No decap cells (package/grid feed L=1.2 nH + met1 row ladder + 8 buf_4 cells)
+*   Row B: Abutted sky130_fd_sc_hd__decap_8 MOS + MiM decoupling cells at all 8 sites
+* ==============================================================================
+
+Vdd_nod  n_vdd_nod 0 DC 1.800
+Vdd_dec  n_vdd_dec 0 DC 1.800
+Vclk_row n_row_clk 0 PULSE(0.0 1.8 2.0n 0.08n 0.08n 4.92n 10.0n)
+
+* --- (B1) Row A: 8-Gate Switching Standard-Cell Row WITHOUT decap Cells ---
+Lpkg_na_p0 n_vdd_nod  n_nap_L   1.2n
+Rpkg_na_p0 n_nap_L    n_vp_na0  3.0
+Lpkg_na_p8 n_vdd_nod  n_nap_R   1.2n
+Rpkg_na_p8 n_nap_R    n_vp_na8  3.0
+Lpkg_na_g0 n_vg_na0   n_nag_L   0.08n
+Rpkg_na_g0 n_nag_L    0         0.4
+Lpkg_na_g8 n_vg_na8   n_nag_R   0.08n
+Rpkg_na_g8 n_nag_R    0         0.4
+
+Rna_p1 n_vp_na0 n_vp_na1 4.0
+Rna_p2 n_vp_na1 n_vp_na2 4.0
+Rna_p3 n_vp_na2 n_vp_na3 4.0
+Rna_p4 n_vp_na3 n_vp_na4 4.0
+Rna_p5 n_vp_na4 n_vp_na5 4.0
+Rna_p6 n_vp_na5 n_vp_na6 4.0
+Rna_p7 n_vp_na6 n_vp_na7 4.0
+Rna_p8 n_vp_na7 n_vp_na8 4.0
+
+Rna_g1 n_vg_na0 n_vg_na1 4.0
+Rna_g2 n_vg_na1 n_vg_na2 4.0
+Rna_g3 n_vg_na2 n_vg_na3 4.0
+Rna_g4 n_vg_na3 n_vg_na4 4.0
+Rna_g5 n_vg_na4 n_vg_na5 4.0
+Rna_g6 n_vg_na5 n_vg_na6 4.0
+Rna_g7 n_vg_na6 n_vg_na7 4.0
+Rna_g8 n_vg_na7 n_vg_na8 4.0
+
+* 8 Simultaneous CMOS buf_4 Drivers (Sites 1..8) on Row A (No Decap)
+Mp_na1_a n_na1_b n_row_clk n_vp_na1 n_vp_na1 SKY_PFET W=7.5u L=0.15u
+Mn_na1_a n_na1_b n_row_clk n_vg_na1 n_vg_na1 SKY_NFET W=3.0u L=0.15u
+Mp_na1_y n_na1_y n_na1_b   n_vp_na1 n_vp_na1 SKY_PFET W=22u  L=0.15u
+Mn_na1_y n_na1_y n_na1_b   n_vg_na1 n_vg_na1 SKY_NFET W=9.0u L=0.15u
+Cna1_ld  n_na1_y n_vg_na1  140.0f
+
+Mp_na2_a n_na2_b n_row_clk n_vp_na2 n_vp_na2 SKY_PFET W=7.5u L=0.15u
+Mn_na2_a n_na2_b n_row_clk n_vg_na2 n_vg_na2 SKY_NFET W=3.0u L=0.15u
+Mp_na2_y n_na2_y n_na2_b   n_vp_na2 n_vp_na2 SKY_PFET W=22u  L=0.15u
+Mn_na2_y n_na2_y n_na2_b   n_vg_na2 n_vg_na2 SKY_NFET W=9.0u L=0.15u
+Cna2_ld  n_na2_y n_vg_na2  140.0f
+
+Mp_na3_a n_na3_b n_row_clk n_vp_na3 n_vp_na3 SKY_PFET W=7.5u L=0.15u
+Mn_na3_a n_na3_b n_row_clk n_vg_na3 n_vg_na3 SKY_NFET W=3.0u L=0.15u
+Mp_na3_y n_na3_y n_na3_b   n_vp_na3 n_vp_na3 SKY_PFET W=22u  L=0.15u
+Mn_na3_y n_na3_y n_na3_b   n_vg_na3 n_vg_na3 SKY_NFET W=9.0u L=0.15u
+Cna3_ld  n_na3_y n_vg_na3  140.0f
+
+Mp_na4_a n_na4_b n_row_clk n_vp_na4 n_vp_na4 SKY_PFET W=7.5u L=0.15u
+Mn_na4_a n_na4_b n_row_clk n_vg_na4 n_vg_na4 SKY_NFET W=3.0u L=0.15u
+Mp_na4_y n_na4_y n_na4_b   n_vp_na4 n_vp_na4 SKY_PFET W=22u  L=0.15u
+Mn_na4_y n_na4_y n_na4_b   n_vg_na4 n_vg_na4 SKY_NFET W=9.0u L=0.15u
+Cna4_ld  n_na4_y n_vg_na4  140.0f
+
+Mp_na5_a n_na5_b n_row_clk n_vp_na5 n_vp_na5 SKY_PFET W=7.5u L=0.15u
+Mn_na5_a n_na5_b n_row_clk n_vg_na5 n_vg_na5 SKY_NFET W=3.0u L=0.15u
+Mp_na5_y n_na5_y n_na5_b   n_vp_na5 n_vp_na5 SKY_PFET W=22u  L=0.15u
+Mn_na5_y n_na5_y n_na5_b   n_vg_na5 n_vg_na5 SKY_NFET W=9.0u L=0.15u
+Cna5_ld  n_na5_y n_vg_na5  140.0f
+
+Mp_na6_a n_na6_b n_row_clk n_vp_na6 n_vp_na6 SKY_PFET W=7.5u L=0.15u
+Mn_na6_a n_na6_b n_row_clk n_vg_na6 n_vg_na6 SKY_NFET W=3.0u L=0.15u
+Mp_na6_y n_na6_y n_na6_b   n_vp_na6 n_vp_na6 SKY_PFET W=22u  L=0.15u
+Mn_na6_y n_na6_y n_na6_b   n_vg_na6 n_vg_na6 SKY_NFET W=9.0u L=0.15u
+Cna6_ld  n_na6_y n_vg_na6  140.0f
+
+Mp_na7_a n_na7_b n_row_clk n_vp_na7 n_vp_na7 SKY_PFET W=7.5u L=0.15u
+Mn_na7_a n_na7_b n_row_clk n_vg_na7 n_vg_na7 SKY_NFET W=3.0u L=0.15u
+Mp_na7_y n_na7_y n_na7_b   n_vp_na7 n_vp_na7 SKY_PFET W=22u  L=0.15u
+Mn_na7_y n_na7_y n_na7_b   n_vg_na7 n_vg_na7 SKY_NFET W=9.0u L=0.15u
+Cna7_ld  n_na7_y n_vg_na7  140.0f
+
+Mp_na8_a n_na8_b n_row_clk n_vp_na8 n_vp_na8 SKY_PFET W=7.5u L=0.15u
+Mn_na8_a n_na8_b n_row_clk n_vg_na8 n_vg_na8 SKY_NFET W=3.0u L=0.15u
+Mp_na8_y n_na8_y n_na8_b   n_vp_na8 n_vp_na8 SKY_PFET W=22u  L=0.15u
+Mn_na8_y n_na8_y n_na8_b   n_vg_na8 n_vg_na8 SKY_NFET W=9.0u L=0.15u
+Cna8_ld  n_na8_y n_vg_na8  140.0f
+
+* --- (B2) Row B: Identical 8-Gate Switching Row WITH Abutted sky130_fd_sc_hd__decap_8 Cells ---
+Lpkg_dc_p0 n_vdd_dec  n_dcp_L   1.2n
+Rpkg_dc_p0 n_dcp_L    n_vp_dc0  3.0
+Lpkg_dc_p8 n_vdd_dec  n_dcp_R   1.2n
+Rpkg_dc_p8 n_dcp_R    n_vp_dc8  3.0
+Lpkg_dc_g0 n_vg_dc0   n_dcg_L   0.08n
+Rpkg_dc_g0 n_dcg_L    0         0.4
+Lpkg_dc_g8 n_vg_dc8   n_dcg_R   0.08n
+Rpkg_dc_g8 n_dcg_R    0         0.4
+
+Rdc_p1 n_vp_dc0 n_vp_dc1 4.0
+Rdc_p2 n_vp_dc1 n_vp_dc2 4.0
+Rdc_p3 n_vp_dc2 n_vp_dc3 4.0
+Rdc_p4 n_vp_dc3 n_vp_dc4 4.0
+Rdc_p5 n_vp_dc4 n_vp_dc5 4.0
+Rdc_p6 n_vp_dc5 n_vp_dc6 4.0
+Rdc_p7 n_vp_dc6 n_vp_dc7 4.0
+Rdc_p8 n_vp_dc7 n_vp_dc8 4.0
+
+Rdc_g1 n_vg_dc0 n_vg_dc1 4.0
+Rdc_g2 n_vg_dc1 n_vg_dc2 4.0
+Rdc_g3 n_vg_dc2 n_vg_dc3 4.0
+Rdc_g4 n_vg_dc3 n_vg_dc4 4.0
+Rdc_g5 n_vg_dc4 n_vg_dc5 4.0
+Rdc_g6 n_vg_dc5 n_vg_dc6 4.0
+Rdc_g7 n_vg_dc6 n_vg_dc7 4.0
+Rdc_g8 n_vg_dc7 n_vg_dc8 4.0
+
+* 8 Simultaneous CMOS buf_4 Drivers + Abutted decap_8 (MOS thin-ox + damped MiM cap) at Sites 1..8
+Mp_dc1_a  n_dc1_b  n_row_clk n_vp_dc1 n_vp_dc1 SKY_PFET W=7.5u L=0.15u
+Mn_dc1_a  n_dc1_b  n_row_clk n_vg_dc1 n_vg_dc1 SKY_NFET W=3.0u L=0.15u
+Mp_dc1_y  n_dc1_y  n_dc1_b   n_vp_dc1 n_vp_dc1 SKY_PFET W=22u  L=0.15u
+Mn_dc1_y  n_dc1_y  n_dc1_b   n_vg_dc1 n_vg_dc1 SKY_NFET W=9.0u L=0.15u
+Cdc1_ld   n_dc1_y  n_vg_dc1  140.0f
+Mn_dec1   n_vg_dc1 n_vp_dc1  n_vg_dc1 n_vg_dc1 SKY_NFET W=30u  L=0.50u
+Mp_dec1   n_vp_dc1 n_vg_dc1  n_vp_dc1 n_vp_dc1 SKY_PFET W=30u  L=0.50u
+Rdec1_esr n_vp_dc1 n_dec1_c  1.0
+Cdec1_mim n_dec1_c n_vg_dc1  4.0p
+
+Mp_dc2_a  n_dc2_b  n_row_clk n_vp_dc2 n_vp_dc2 SKY_PFET W=7.5u L=0.15u
+Mn_dc2_a  n_dc2_b  n_row_clk n_vg_dc2 n_vg_dc2 SKY_NFET W=3.0u L=0.15u
+Mp_dc2_y  n_dc2_y  n_dc2_b   n_vp_dc2 n_vp_dc2 SKY_PFET W=22u  L=0.15u
+Mn_dc2_y  n_dc2_y  n_dc2_b   n_vg_dc2 n_vg_dc2 SKY_NFET W=9.0u L=0.15u
+Cdc2_ld   n_dc2_y  n_vg_dc2  140.0f
+Mn_dec2   n_vg_dc2 n_vp_dc2  n_vg_dc2 n_vg_dc2 SKY_NFET W=30u  L=0.50u
+Mp_dec2   n_vp_dc2 n_vg_dc2  n_vp_dc2 n_vp_dc2 SKY_PFET W=30u  L=0.50u
+Rdec2_esr n_vp_dc2 n_dec2_c  1.0
+Cdec2_mim n_dec2_c n_vg_dc2  4.0p
+
+Mp_dc3_a  n_dc3_b  n_row_clk n_vp_dc3 n_vp_dc3 SKY_PFET W=7.5u L=0.15u
+Mn_dc3_a  n_dc3_b  n_row_clk n_vg_dc3 n_vg_dc3 SKY_NFET W=3.0u L=0.15u
+Mp_dc3_y  n_dc3_y  n_dc3_b   n_vp_dc3 n_vp_dc3 SKY_PFET W=22u  L=0.15u
+Mn_dc3_y  n_dc3_y  n_dc3_b   n_vg_dc3 n_vg_dc3 SKY_NFET W=9.0u L=0.15u
+Cdc3_ld   n_dc3_y  n_vg_dc3  140.0f
+Mn_dec3   n_vg_dc3 n_vp_dc3  n_vg_dc3 n_vg_dc3 SKY_NFET W=30u  L=0.50u
+Mp_dec3   n_vp_dc3 n_vg_dc3  n_vp_dc3 n_vp_dc3 SKY_PFET W=30u  L=0.50u
+Rdec3_esr n_vp_dc3 n_dec3_c  1.0
+Cdec3_mim n_dec3_c n_vg_dc3  4.0p
+
+Mp_dc4_a  n_dc4_b  n_row_clk n_vp_dc4 n_vp_dc4 SKY_PFET W=7.5u L=0.15u
+Mn_dc4_a  n_dc4_b  n_row_clk n_vg_dc4 n_vg_dc4 SKY_NFET W=3.0u L=0.15u
+Mp_dc4_y  n_dc4_y  n_dc4_b   n_vp_dc4 n_vp_dc4 SKY_PFET W=22u  L=0.15u
+Mn_dc4_y  n_dc4_y  n_dc4_b   n_vg_dc4 n_vg_dc4 SKY_NFET W=9.0u L=0.15u
+Cdc4_ld   n_dc4_y  n_vg_dc4  140.0f
+Mn_dec4   n_vg_dc4 n_vp_dc4  n_vg_dc4 n_vg_dc4 SKY_NFET W=30u  L=0.50u
+Mp_dec4   n_vp_dc4 n_vg_dc4  n_vp_dc4 n_vp_dc4 SKY_PFET W=30u  L=0.50u
+Rdec4_esr n_vp_dc4 n_dec4_c  1.0
+Cdec4_mim n_dec4_c n_vg_dc4  4.0p
+
+Mp_dc5_a  n_dc5_b  n_row_clk n_vp_dc5 n_vp_dc5 SKY_PFET W=7.5u L=0.15u
+Mn_dc5_a  n_dc5_b  n_row_clk n_vg_dc5 n_vg_dc5 SKY_NFET W=3.0u L=0.15u
+Mp_dc5_y  n_dc5_y  n_dc5_b   n_vp_dc5 n_vp_dc5 SKY_PFET W=22u  L=0.15u
+Mn_dc5_y  n_dc5_y  n_dc5_b   n_vg_dc5 n_vg_dc5 SKY_NFET W=9.0u L=0.15u
+Cdc5_ld   n_dc5_y  n_vg_dc5  140.0f
+Mn_dec5   n_vg_dc5 n_vp_dc5  n_vg_dc5 n_vg_dc5 SKY_NFET W=30u  L=0.50u
+Mp_dec5   n_vp_dc5 n_vg_dc5  n_vp_dc5 n_vp_dc5 SKY_PFET W=30u  L=0.50u
+Rdec5_esr n_vp_dc5 n_dec5_c  1.0
+Cdec5_mim n_dec5_c n_vg_dc5  4.0p
+
+Mp_dc6_a  n_dc6_b  n_row_clk n_vp_dc6 n_vp_dc6 SKY_PFET W=7.5u L=0.15u
+Mn_dc6_a  n_dc6_b  n_row_clk n_vg_dc6 n_vg_dc6 SKY_NFET W=3.0u L=0.15u
+Mp_dc6_y  n_dc6_y  n_dc6_b   n_vp_dc6 n_vp_dc6 SKY_PFET W=22u  L=0.15u
+Mn_dc6_y  n_dc6_y  n_dc6_b   n_vg_dc6 n_vg_dc6 SKY_NFET W=9.0u L=0.15u
+Cdc6_ld   n_dc6_y  n_vg_dc6  140.0f
+Mn_dec6   n_vg_dc6 n_vp_dc6  n_vg_dc6 n_vg_dc6 SKY_NFET W=30u  L=0.50u
+Mp_dec6   n_vp_dc6 n_vg_dc6  n_vp_dc6 n_vp_dc6 SKY_PFET W=30u  L=0.50u
+Rdec6_esr n_vp_dc6 n_dec6_c  1.0
+Cdec6_mim n_dec6_c n_vg_dc6  4.0p
+
+Mp_dc7_a  n_dc7_b  n_row_clk n_vp_dc7 n_vp_dc7 SKY_PFET W=7.5u L=0.15u
+Mn_dc7_a  n_dc7_b  n_row_clk n_vg_dc7 n_vg_dc7 SKY_NFET W=3.0u L=0.15u
+Mp_dc7_y  n_dc7_y  n_dc7_b   n_vp_dc7 n_vp_dc7 SKY_PFET W=22u  L=0.15u
+Mn_dc7_y  n_dc7_y  n_dc7_b   n_vg_dc7 n_vg_dc7 SKY_NFET W=9.0u L=0.15u
+Cdc7_ld   n_dc7_y  n_vg_dc7  140.0f
+Mn_dec7   n_vg_dc7 n_vp_dc7  n_vg_dc7 n_vg_dc7 SKY_NFET W=30u  L=0.50u
+Mp_dec7   n_vp_dc7 n_vg_dc7  n_vp_dc7 n_vp_dc7 SKY_PFET W=30u  L=0.50u
+Rdec7_esr n_vp_dc7 n_dec7_c  1.0
+Cdec7_mim n_dec7_c n_vg_dc7  4.0p
+
+Mp_dc8_a  n_dc8_b  n_row_clk n_vp_dc8 n_vp_dc8 SKY_PFET W=7.5u L=0.15u
+Mn_dc8_a  n_dc8_b  n_row_clk n_vg_dc8 n_vg_dc8 SKY_NFET W=3.0u L=0.15u
+Mp_dc8_y  n_dc8_y  n_dc8_b   n_vp_dc8 n_vp_dc8 SKY_PFET W=22u  L=0.15u
+Mn_dc8_y  n_dc8_y  n_dc8_b   n_vg_dc8 n_vg_dc8 SKY_NFET W=9.0u L=0.15u
+Cdc8_ld   n_dc8_y  n_vg_dc8  140.0f
+Mn_dec8   n_vg_dc8 n_vp_dc8  n_vg_dc8 n_vg_dc8 SKY_NFET W=30u  L=0.50u
+Mp_dec8   n_vp_dc8 n_vg_dc8  n_vp_dc8 n_vp_dc8 SKY_PFET W=30u  L=0.50u
+Rdec8_esr n_vp_dc8 n_dec8_c  1.0
+Cdec8_mim n_dec8_c n_vg_dc8  4.0p
+Rdec0_esr n_vp_dc0 n_dec0_c  1.0
+Cdec0_mim n_dec0_c n_vg_dc0  3.0p
+Rdec9_esr n_vp_dc8 n_dec9_c  1.0
+Cdec9_mim n_dec9_c n_vg_dc8  3.0p
+
+* ==============================================================================
+* PART C (T189.21-T189.23): EULER-SHARED vs BROKEN-DIFFUSION NAND2 -> AOI21 -> NAND2
+*   Active sensitized path:
+*     - Stage 1 NAND2(X, VDD)       : Y1 = ~X
+*     - Stage 2 AOI21(A1=Y1,A2=1,B=0): Y2 = ~((Y1 & 1) | 0) = ~Y1 = X
+*     - Stage 3 NAND2(Y2, VDD)      : Y3 = ~Y2 = ~X
+* ==============================================================================
+
+Vdd_eul n_vdd_eul 0 DC 1.800
+Vin_eul n_eul_in  0 PULSE(0.0 1.8 2.0n 0.06n 0.06n 4.94n 10.0n)
+
+* --- (C1) Euler-Shared Single-Strip Active Diffusion Chain (Merged S/D Junctions) ---
+* Stage 1 Euler NAND2(n_eul_in, 1) -> n_eu_y1
+Mp_eu1_a n_eu_y1  n_eul_in  n_vdd_eul n_vdd_eul SKY_PFET_EULER W=5u  L=0.15u
+Mp_eu1_b n_eu_y1  n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_EULER W=5u  L=0.15u
+Mn_eu1_a n_eu_y1  n_eul_in  n_eu1_m   0         SKY_NFET_EULER W=4u  L=0.15u
+Mn_eu1_b n_eu1_m  n_vdd_eul 0         0         SKY_NFET_EULER W=4u  L=0.15u
+
+* Stage 2 Euler AOI21(A1=n_eu_y1, A2=1, B=0) -> n_eu_y2
+* PUN: (Mp_a1 || Mp_a2) in series with Mp_b(gate=0)
+Mp_eu2_a1 n_eu2_p  n_eu_y1   n_vdd_eul n_vdd_eul SKY_PFET_EULER W=10u L=0.15u
+Mp_eu2_a2 n_eu2_p  n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_EULER W=10u L=0.15u
+Mp_eu2_b  n_eu_y2  0         n_eu2_p   n_vdd_eul SKY_PFET_EULER W=10u L=0.15u
+* PDN: (Mn_a1 && Mn_a2) in parallel with Mn_b(gate=0)
+Mn_eu2_a1 n_eu_y2  n_eu_y1   n_eu2_n   0         SKY_NFET_EULER W=4u  L=0.15u
+Mn_eu2_a2 n_eu2_n  n_vdd_eul 0         0         SKY_NFET_EULER W=4u  L=0.15u
+Mn_eu2_b  n_eu_y2  0         0         0         SKY_NFET_EULER W=2u  L=0.15u
+
+* Stage 3 Euler NAND2(n_eu_y2, 1) -> n_eu_out
+Mp_eu3_a n_eu_out n_eu_y2   n_vdd_eul n_vdd_eul SKY_PFET_EULER W=5u  L=0.15u
+Mp_eu3_b n_eu_out n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_EULER W=5u  L=0.15u
+Mn_eu3_a n_eu_out n_eu_y2   n_eu3_m   0         SKY_NFET_EULER W=4u  L=0.15u
+Mn_eu3_b n_eu3_m  n_vdd_eul 0         0         SKY_NFET_EULER W=4u  L=0.15u
+Ceu_out  n_eu_out 0         10.0f
+
+* --- (C2) Broken-Diffusion Multi-Island Chain (Unmerged STI Junctions + met1 Jumpers) ---
+* Stage 1 Broken-Diffusion NAND2
+Mp_br1_a n_br1_d  n_eul_in  n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=5u  L=0.15u
+Mp_br1_b n_br1_d  n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=5u  L=0.15u
+Mn_br1_a n_br1_d  n_eul_in  n_br1_m   0         SKY_NFET_BROKEN W=4u  L=0.15u
+Mn_br1_b n_br1_m  n_vdd_eul 0         0         SKY_NFET_BROKEN W=4u  L=0.15u
+Rbr_j1   n_br1_d  n_br_y1   55.0
+Cbr_j1   n_br_y1  0         5.0f
+
+* Stage 2 Broken-Diffusion AOI21
+Mp_br2_a1 n_br2_p  n_br_y1   n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=10u L=0.15u
+Mp_br2_a2 n_br2_p  n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=10u L=0.15u
+Mp_br2_b  n_br2_d  0         n_br2_p   n_vdd_eul SKY_PFET_BROKEN W=10u L=0.15u
+Mn_br2_a1 n_br2_d  n_br_y1   n_br2_n   0         SKY_NFET_BROKEN W=4u  L=0.15u
+Mn_br2_a2 n_br2_n  n_vdd_eul 0         0         SKY_NFET_BROKEN W=4u  L=0.15u
+Mn_br2_b  n_br2_d  0         0         0         SKY_NFET_BROKEN W=2u  L=0.15u
+Rbr_j2    n_br2_d  n_br_y2   55.0
+Cbr_j2    n_br_y2  0         5.0f
+
+* Stage 3 Broken-Diffusion NAND2
+Mp_br3_a n_br3_d  n_br_y2   n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=5u  L=0.15u
+Mp_br3_b n_br3_d  n_vdd_eul n_vdd_eul n_vdd_eul SKY_PFET_BROKEN W=5u  L=0.15u
+Mn_br3_a n_br3_d  n_br_y2   n_br3_m   0         SKY_NFET_BROKEN W=4u  L=0.15u
+Mn_br3_b n_br3_m  n_vdd_eul 0         0         SKY_NFET_BROKEN W=4u  L=0.15u
+Rbr_j3   n_br3_d  n_br_out  55.0
+Cbr_j3   n_br_out 0         5.0f
+Cbr_out  n_br_out 0         10.0f
+
+.control
+set numdgt=10
+
+* --- STEP 1: DC Operating Point for Static Power-Mesh IR-Drop Pitch Scaling ---
+op
+let ir_1x_vpwr_mv  = 1000.0 * (1.800 - v(n_p1x_4))
+let ir_1x_vgnd_mv  = 1000.0 * v(n_g1x_4)
+let ir_1x_total_mv = 1000.0 * (1.800 - (v(n_p1x_4) - v(n_g1x_4)))
+
+let ir_2x_vpwr_mv  = 1000.0 * (1.800 - v(n_p2x_2))
+let ir_2x_vgnd_mv  = 1000.0 * v(n_g2x_2)
+let ir_2x_total_mv = 1000.0 * (1.800 - (v(n_p2x_2) - v(n_g2x_2)))
+let ir_pitch_ratio_x = ir_1x_total_mv / ir_2x_total_mv
+
+set s_ir1_vpwr_mv = "$&ir_1x_vpwr_mv"
+set s_ir1_tot_mv  = "$&ir_1x_total_mv"
+set s_ir2_vpwr_mv = "$&ir_2x_vpwr_mv"
+set s_ir2_tot_mv  = "$&ir_2x_total_mv"
+set s_ir_ratio_x  = "$&ir_pitch_ratio_x"
+
+* --- STEP 2: 100 MHz Transient for Dynamic VPWR Droop & Euler vs Broken Delay ---
+tran 1p 14n
+
+let vrail_nodecap = v(n_vp_na4) - v(n_vg_na4)
+let vrail_decap8  = v(n_vp_dc4) - v(n_vg_dc4)
+
+meas tran vrail_min_nodecap MIN vrail_nodecap FROM=1.5n TO=13.5n
+meas tran vrail_min_decap8  MIN vrail_decap8  FROM=1.5n TO=13.5n
+meas tran vpwr_min_nodecap  MIN v(n_vp_na4)   FROM=1.5n TO=13.5n
+meas tran vpwr_min_decap8   MIN v(n_vp_dc4)   FROM=1.5n TO=13.5n
+
+let dyn_droop_nodecap_mv = 1000.0 * (1.800 - vrail_min_nodecap)
+let dyn_droop_decap8_mv  = 1000.0 * (1.800 - vrail_min_decap8)
+let dyn_droop_reduction_x = dyn_droop_nodecap_mv / dyn_droop_decap8_mv
+
+let vpwr_droop_nodecap_mv = 1000.0 * (1.800 - vpwr_min_nodecap)
+let vpwr_droop_decap8_mv  = 1000.0 * (1.800 - vpwr_min_decap8)
+let vpwr_droop_reduction_x = vpwr_droop_nodecap_mv / vpwr_droop_decap8_mv
+
+* Euler-shared vs Broken-diffusion 3-stage NAND2->AOI21->NAND2 propagation delays
+* Rising Vin at t ~ 2.03 ns produces Falling Vout (t_pdHL); Falling Vin at t ~ 7.03 ns produces Rising Vout (t_pdLH)
+meas tran tpd_hl_euler_s  TRIG v(n_eul_in) VAL=0.900 RISE=1 TARG v(n_eu_out) VAL=0.900 FALL=1
+meas tran tpd_lh_euler_s  TRIG v(n_eul_in) VAL=0.900 FALL=1 TARG v(n_eu_out) VAL=0.900 RISE=1
+meas tran tpd_hl_broken_s TRIG v(n_eul_in) VAL=0.900 RISE=1 TARG v(n_br_out) VAL=0.900 FALL=1
+meas tran tpd_lh_broken_s TRIG v(n_eul_in) VAL=0.900 FALL=1 TARG v(n_br_out) VAL=0.900 RISE=1
+
+let tpd_euler_avg_ps  = 0.5e12 * (tpd_hl_euler_s  + tpd_lh_euler_s)
+let tpd_broken_avg_ps = 0.5e12 * (tpd_hl_broken_s + tpd_lh_broken_s)
+let euler_speedup_pct = 100.0 * (tpd_broken_avg_ps - tpd_euler_avg_ps) / tpd_broken_avg_ps
+let euler_speedup_x   = tpd_broken_avg_ps / tpd_euler_avg_ps
+
+set s_droop_na_mv   = "$&dyn_droop_nodecap_mv"
+set s_droop_dc_mv   = "$&dyn_droop_decap8_mv"
+set s_droop_red_x   = "$&dyn_droop_reduction_x"
+set s_vpwr_na_mv    = "$&vpwr_droop_nodecap_mv"
+set s_vpwr_dc_mv    = "$&vpwr_droop_decap8_mv"
+set s_vpwr_red_x    = "$&vpwr_droop_reduction_x"
+set s_tpd_eul_ps    = "$&tpd_euler_avg_ps"
+set s_tpd_brk_ps    = "$&tpd_broken_avg_ps"
+set s_eul_spdup_pct = "$&euler_speedup_pct"
+set s_eul_spdup_x   = "$&euler_speedup_x"
+
+echo ""
+echo RESULT_B189_05_STATIC_IR_1X_VPWR_MV = $s_ir1_vpwr_mv
+echo RESULT_B189_05_STATIC_IR_1X_TOTAL_MV = $s_ir1_tot_mv
+echo RESULT_B189_05_STATIC_IR_2X_VPWR_MV = $s_ir2_vpwr_mv
+echo RESULT_B189_05_STATIC_IR_2X_TOTAL_MV = $s_ir2_tot_mv
+echo RESULT_B189_05_STATIC_IR_PITCH_REDUCTION_X = $s_ir_ratio_x
+echo RESULT_B189_05_DYN_RAIL_DROOP_NODECAP_MV = $s_droop_na_mv
+echo RESULT_B189_05_DYN_RAIL_DROOP_DECAP8_MV = $s_droop_dc_mv
+echo RESULT_B189_05_DYN_RAIL_DROOP_REDUCTION_X = $s_droop_red_x
+echo RESULT_B189_05_DYN_VPWR_DROOP_NODECAP_MV = $s_vpwr_na_mv
+echo RESULT_B189_05_DYN_VPWR_DROOP_DECAP8_MV = $s_vpwr_dc_mv
+echo RESULT_B189_05_DYN_VPWR_DROOP_REDUCTION_X = $s_vpwr_red_x
+echo RESULT_B189_05_EULER_SHARED_TPD_AVG_PS = $s_tpd_eul_ps
+echo RESULT_B189_05_BROKEN_DIFF_TPD_AVG_PS = $s_tpd_brk_ps
+echo RESULT_B189_05_EULER_SPEEDUP_PCT = $s_eul_spdup_pct
+echo RESULT_B189_05_EULER_SPEEDUP_X = $s_eul_spdup_x
+quit
+.endc
+.end

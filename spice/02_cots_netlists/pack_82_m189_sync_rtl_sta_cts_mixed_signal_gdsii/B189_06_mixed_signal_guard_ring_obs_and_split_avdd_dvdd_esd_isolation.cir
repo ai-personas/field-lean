@@ -1,0 +1,318 @@
+* B189_06: Mixed-Signal Guard Ring, LEF OBS Routing Blockage & Split AVDD/DVDD Kelvin ESD Padring Isolation
+* FieldLean Module 189 Pack 82 (Part F, Theorems T189.26-T189.29) — 100% PHYSICAL_COTS Mixed-Signal SoC Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X cards!)
+
+.options reltol=1e-5 abstol=1e-13 vntol=1e-8 method=gear maxord=2 gmin=1e-13
+
+* ==============================================================================
+* SKY130-STYLE 1.8 V MIXED-SIGNAL CMOS & LOW-OHMIC ESD DIODE MODELS
+* ==============================================================================
+.model SKY_NFET     NMOS(LEVEL=1 VTO=0.48  KP=180e-6 GAMMA=0.32 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.5f CBS=1.5f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET     PMOS(LEVEL=1 VTO=-0.48 KP=72e-6  GAMMA=0.32 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.8f CBS=1.8f CGSO=0.12n CGDO=0.12n)
+.model SKY_NFET_ANA NMOS(LEVEL=1 VTO=0.46  KP=190e-6 GAMMA=0.38 PHI=0.70 LAMBDA=0.018 IS=1e-17 CBD=1.2f CBS=1.2f CGSO=0.10n CGDO=0.10n)
+.model D_ESD_CLAMP  D(IS=1e-16 N=1.05 RS=0.20 CJO=10f VJ=0.75 M=0.33 TT=50p)
+.model D_RAIL_CLAMP D(IS=1e-15 N=1.05 RS=0.08 BV=1.85 IBV=10m CJO=25f)
+.model D_NWELL_GUARD D(IS=1e-17 N=1.05 RS=2.0 CJO=15f VJ=0.80)
+
+* Master 100 MHz Digital Aggressor Clock (t_r = t_f = 120 ps)
+Vclk_dig n_dig_clk 0 PULSE(0.0 1.8 2.0n 0.12n 0.12n 4.88n 10.0n)
+
+* ==============================================================================
+* SYSTEM 1: UNISOLATED MIXED-SIGNAL LAYOUT (BASELINE FAILURE MODE)
+*   - Shared on-die ground pad + single shared 2.5 nH ground bondwire (n_gnd_sh)
+*   - No LEF OBS blockage -> 25 fF digital bus crossover directly onto 12-bit SAR CDAC top plate
+*   - Unguarded p-substrate resistive coupling (R_sub = 90 Ohm) from digital switching active area
+* ==============================================================================
+
+Vdvdd_u  n_pcb_dvdd_u 0 DC 1.800
+Vavdd_u  n_pcb_avdd_u 0 DC 1.800
+
+* 2.5 nH Digital VDD bondwire, 2.5 nH Analog VDD bondwire, and SHARED 2.5 nH Ground bondwire
+Lbw_dvdd_u n_pcb_dvdd_u n_dvdd_u1 2.5n
+Rbw_dvdd_u n_dvdd_u1    n_dvdd_u  0.15
+Lbw_avdd_u n_pcb_avdd_u n_avdd_u1 2.5n
+Rbw_avdd_u n_avdd_u1    n_avdd_u  0.15
+Lbw_gnd_sh n_gnd_sh     n_gnd_sh1 2.5n
+Rbw_gnd_sh n_gnd_sh1    0         0.15
+
+* Local on-die rail capacitances
+Rdec_du  n_dvdd_u n_dec_du 1.2
+Cdec_du  n_dec_du n_gnd_sh 14.0p
+Rdec_au  n_avdd_u n_dec_au 0.8
+Cdec_au  n_dec_au n_gnd_sh 20.0p
+
+* 4-Driver 100 MHz Digital CMOS Buffer Array (Unisolated)
+Mp_du_pre n_du_clkb n_dig_clk n_dvdd_u n_dvdd_u SKY_PFET W=20u L=0.15u
+Mn_du_pre n_du_clkb n_dig_clk n_gnd_sh n_psub_du SKY_NFET W=8u  L=0.15u
+
+Mp_du_b1  n_du_bus1 n_du_clkb n_dvdd_u n_dvdd_u SKY_PFET W=35u L=0.15u
+Mn_du_b1  n_du_bus1 n_du_clkb n_gnd_sh n_psub_du SKY_NFET W=14u L=0.15u
+Cdu_bus1  n_du_bus1 n_gnd_sh  350.0f
+
+Mp_du_b2  n_du_bus2 n_du_clkb n_dvdd_u n_dvdd_u SKY_PFET W=35u L=0.15u
+Mn_du_b2  n_du_bus2 n_du_clkb n_gnd_sh n_psub_du SKY_NFET W=14u L=0.15u
+Cdu_bus2  n_du_bus2 n_gnd_sh  350.0f
+
+Mp_du_b3  n_du_bus3 n_du_clkb n_dvdd_u n_dvdd_u SKY_PFET W=35u L=0.15u
+Mn_du_b3  n_du_bus3 n_du_clkb n_gnd_sh n_psub_du SKY_NFET W=14u L=0.15u
+Cdu_bus3  n_du_bus3 n_gnd_sh  350.0f
+
+Mp_du_b4  n_du_bus4 n_du_clkb n_dvdd_u n_dvdd_u SKY_PFET W=35u L=0.15u
+Mn_du_b4  n_du_bus4 n_du_clkb n_gnd_sh n_psub_du SKY_NFET W=14u L=0.15u
+Cdu_bus4  n_du_bus4 n_gnd_sh  350.0f
+
+* Unguarded P-Substrate Mesh (digital switching drain/substrate -> analog bulk)
+Csub_du_inj n_du_bus1 n_psub_du 120.0f
+Rsub_du_tie n_psub_du n_gnd_sh  180.0
+Rsub_u_leak n_psub_du n_psub_au 90.0
+Rsub_au_tie n_psub_au n_gnd_sh  250.0
+Csub_au_top n_psub_au n_cdac_u  45.0f
+
+* VIOLATION OF LEF OBS: Over-macro digital bus route crossing 12-bit SAR CDAC top plate (C_couple = 25 fF)
+Cobs_viol   n_du_bus1 n_cdac_u  25.0f
+
+* Unisolated High-Precision 12-Bit (6+6 Split-Capacitor) MiM SAR CDAC (Midscale Code 2048/4096 = 0.9000 V)
+* Unit MiM capacitor C_u = 25.0 fF; MSB 6-bit array (32C..1C, MSB=AVDD, bits 10..6=GND -> 32/64 * AVDD)
+Cu_m5 n_cdac_u  n_avdd_u   800.0f
+Cu_m4 n_cdac_u  n_gnd_sh   400.0f
+Cu_m3 n_cdac_u  n_gnd_sh   200.0f
+Cu_m2 n_cdac_u  n_gnd_sh   100.0f
+Cu_m1 n_cdac_u  n_gnd_sh   50.0f
+Cu_m0 n_cdac_u  n_gnd_sh   25.0f
+* Split-capacitor bridge C_bridge = (64/63) * 25.0 fF = 25.396825 fF + 6-bit LSB array (64 * 25 fF = 1600 fF)
+Cu_br n_cdac_u  n_lsb_u    25.396825f
+Cu_l5 n_lsb_u   n_gnd_sh   800.0f
+Cu_l4 n_lsb_u   n_gnd_sh   400.0f
+Cu_l3 n_lsb_u   n_gnd_sh   200.0f
+Cu_l2 n_lsb_u   n_gnd_sh   100.0f
+Cu_l1 n_lsb_u   n_gnd_sh   50.0f
+Cu_l0 n_lsb_u   n_gnd_sh   25.0f
+Cu_lt n_lsb_u   n_gnd_sh   25.0f
+* High-Z 40 MOhm bias-hold divider fixing initial midscale DC operating point (0.900 V) without loading 100 MHz
+Rcm_u_hi n_avdd_u n_cdac_u 80Meg
+Rcm_u_lo n_cdac_u n_gnd_sh 80Meg
+Rcm_ul_g n_lsb_u  n_gnd_sh 80Meg
+
+* Unisolated Cascode Analog LNA (Input coupled from SAR CDAC / analog front-end node)
+Rcas_u_b1 n_avdd_u  n_vcas_u  60k
+Rcas_u_b2 n_vcas_u  n_gnd_sh  90k
+Ccas_u_b  n_vcas_u  n_gnd_sh  2.0p
+Mn_lna_u1 n_cas_m_u n_cdac_u  n_gnd_sh  n_psub_au SKY_NFET_ANA W=24u L=0.30u
+Mn_lna_u2 n_lna_u_o n_vcas_u  n_cas_m_u n_psub_au SKY_NFET_ANA W=24u L=0.30u
+Rlna_u_ld n_avdd_u  n_lna_u_o 800.0
+Clna_u_ld n_lna_u_o n_gnd_sh  100.0f
+
+* ==============================================================================
+* SYSTEM 2: MODULE 189 ISOLATED MIXED-SIGNAL LAYOUT (T189.26-T189.29)
+*   - Split DVDD/DGND (2.5 nH bondwires) and AVDD/AGND (2.5 nH bondwires) to PCB star ground 0
+*   - Anti-parallel back-to-back ESD diodes (D_esd1, D_esd2) across AGND <-> DGND
+*   - LEF OBS routing blockage over analog macro -> C_couple = 0!
+*   - Grounded Double p+ / Deep N-Well Substrate Guard Ring shunting digital substrate currents
+* ==============================================================================
+
+Vdvdd_i  n_pcb_dvdd_i 0 DC 1.800
+Vavdd_i  n_pcb_avdd_i 0 DC 1.800
+
+* Dedicated Digital Padring Bondwires (2.5 nH DVDD, 2.5 nH DGND -> PCB star ground 0)
+Lbw_dvdd_i n_pcb_dvdd_i n_dvdd_i1 2.5n
+Rbw_dvdd_i n_dvdd_i1    n_dvdd_i  0.15
+Lbw_dgnd_i n_dgnd_i     n_dgnd_i1 2.5n
+Rbw_dgnd_i n_dgnd_i1    0         0.15
+
+* Dedicated Analog Kelvin Padring Bondwires (2.5 nH AVDD, 2.5 nH AGND -> PCB star ground 0)
+Lbw_avdd_i n_pcb_avdd_i n_avdd_i1 2.5n
+Rbw_avdd_i n_avdd_i1    n_avdd_i  0.15
+Lbw_agnd_i n_agnd_i     n_agnd_i1 2.5n
+Rbw_agnd_i n_agnd_i1    0         0.15
+
+* Anti-parallel back-to-back cross-domain ESD protection diodes between AGND and DGND
+Desd_ag2dg n_agnd_i n_dgnd_i D_ESD_CLAMP
+Desd_dg2ag n_dgnd_i n_agnd_i D_ESD_CLAMP
+
+* On-die digital & analog MiM decoupling + package die-attach paddle capacitance
+Rdec_di    n_dvdd_i n_dec_di 1.2
+Cdec_di    n_dec_di n_dgnd_i 14.0p
+Rdec_ai    n_avdd_i n_dec_ai 0.4
+Cdec_ai    n_dec_ai n_agnd_i 45.0p
+Cpad_agnd  n_agnd_i 0        35.0p
+
+* Identical 4-Driver 100 MHz Digital CMOS Buffer Array on (DVDD_i, DGND_i)
+Mp_di_pre n_di_clkb n_dig_clk n_dvdd_i n_dvdd_i  SKY_PFET W=20u L=0.15u
+Mn_di_pre n_di_clkb n_dig_clk n_dgnd_i n_psub_di SKY_NFET W=8u  L=0.15u
+
+Mp_di_b1  n_di_bus1 n_di_clkb n_dvdd_i n_dvdd_i  SKY_PFET W=35u L=0.15u
+Mn_di_b1  n_di_bus1 n_di_clkb n_dgnd_i n_psub_di SKY_NFET W=14u L=0.15u
+Cdi_bus1  n_di_bus1 n_dgnd_i  350.0f
+
+Mp_di_b2  n_di_bus2 n_di_clkb n_dvdd_i n_dvdd_i  SKY_PFET W=35u L=0.15u
+Mn_di_b2  n_di_bus2 n_di_clkb n_dgnd_i n_psub_di SKY_NFET W=14u L=0.15u
+Cdi_bus2  n_di_bus2 n_dgnd_i  350.0f
+
+Mp_di_b3  n_di_bus3 n_di_clkb n_dvdd_i n_dvdd_i  SKY_PFET W=35u L=0.15u
+Mn_di_b3  n_di_bus3 n_di_clkb n_dgnd_i n_psub_di SKY_NFET W=14u L=0.15u
+Cdi_bus3  n_di_bus3 n_dgnd_i  350.0f
+
+Mp_di_b4  n_di_bus4 n_di_clkb n_dvdd_i n_dvdd_i  SKY_PFET W=35u L=0.15u
+Mn_di_b4  n_di_bus4 n_di_clkb n_dgnd_i n_psub_di SKY_NFET W=14u L=0.15u
+Cdi_bus4  n_di_bus4 n_dgnd_i  350.0f
+
+* Grounded Double p+ / N-Well Guard Ring Substrate Isolation Network (T189.26)
+Csub_di_inj  n_di_bus1 n_psub_di  120.0f
+Rsub_di_tie  n_psub_di n_dgnd_i   180.0
+Rsub_d_to_g1 n_psub_di n_gr_p1    350.0
+Rgr_p1_kelv  n_gr_p1   0          1.5
+Rsub_nwell_b n_gr_p1   n_gr_nw    1.8k
+Dnwell_guard n_gr_nw   n_avdd_i   D_NWELL_GUARD
+Rnwell_bias  n_avdd_i  n_gr_nw    10.0
+Rsub_nw_to_2 n_gr_nw   n_gr_p2    1.8k
+Rgr_p2_agnd  n_gr_p2   n_agnd_i   1.5
+Rsub_g2_to_a n_gr_p2   n_psub_ai  450.0
+Rsub_ai_tie  n_psub_ai n_agnd_i   80.0
+Csub_ai_top  n_psub_ai n_cdac_i   45.0f
+
+* LEF OBS Macro Blockage Active (T189.27): ZERO over-macro digital crossover (C_couple = 0)!
+
+* Isolated High-Precision 12-Bit (6+6 Split-Capacitor) MiM SAR CDAC (Midscale Code 2048/4096 = 0.9000 V)
+Ci_m5 n_cdac_i  n_avdd_i   800.0f
+Ci_m4 n_cdac_i  n_agnd_i   400.0f
+Ci_m3 n_cdac_i  n_agnd_i   200.0f
+Ci_m2 n_cdac_i  n_agnd_i   100.0f
+Ci_m1 n_cdac_i  n_agnd_i   50.0f
+Ci_m0 n_cdac_i  n_agnd_i   25.0f
+Ci_br n_cdac_i  n_lsb_i    25.396825f
+Ci_l5 n_lsb_i   n_agnd_i   800.0f
+Ci_l4 n_lsb_i   n_agnd_i   400.0f
+Ci_l3 n_lsb_i   n_agnd_i   200.0f
+Ci_l2 n_lsb_i   n_agnd_i   100.0f
+Ci_l1 n_lsb_i   n_agnd_i   50.0f
+Ci_l0 n_lsb_i   n_agnd_i   25.0f
+Ci_lt n_lsb_i   n_agnd_i   25.0f
+Rcm_i_hi n_avdd_i n_cdac_i 80Meg
+Rcm_i_lo n_cdac_i n_agnd_i 80Meg
+Rcm_il_g n_lsb_i  n_agnd_i 80Meg
+
+* Isolated Cascode Analog LNA inside Protected Analog Island
+Rcas_i_b1 n_avdd_i  n_vcas_i  60k
+Rcas_i_b2 n_vcas_i  n_agnd_i  90k
+Ccas_i_b  n_vcas_i  n_agnd_i  4.0p
+Mn_lna_i1 n_cas_m_i n_cdac_i  n_agnd_i  n_psub_ai SKY_NFET_ANA W=24u L=0.30u
+Mn_lna_i2 n_lna_i_o n_vcas_i  n_cas_m_i n_psub_ai SKY_NFET_ANA W=24u L=0.30u
+Rlna_i_ld n_avdd_i  n_lna_i_o 800.0
+Clna_i_ld n_lna_i_o n_agnd_i  100.0f
+
+* ==============================================================================
+* SYSTEM 3 (T189.29): 1.0 A ESD SURGE PAD CLAMP TESTBENCH (< 4.5 V GATE-OXIDE LIMIT)
+*   - Analog I/O pad with dual-diode ESD clamp to AVDD_esd / AGND_esd + rail clamp
+*     and anti-parallel D_esd1/D_esd2 cross-domain clamp to DGND_esd (0)
+*   - Subjected to a 1.0 A peak positive ESD current pulse (t_r = 1 ns, width = 10 ns)
+* ==============================================================================
+
+Vdd_esd    n_vdd_esd_s 0 DC 1.800
+Rdd_esd_s  n_vdd_esd_s n_avdd_esd 25.0
+Cdd_esd_d  n_avdd_esd  n_agnd_esd 100.0p
+
+Iesd_surge 0           n_esd_pad  PULSE(0.0 1.0 3.0n 1.0n 1.0n 8.0n 40.0n)
+Cpad_esd   n_esd_pad   n_agnd_esd 1.5p
+
+* Dual-finger 2 kV HBM pad ESD diodes + active AVDD-AGND rail clamp + dual back-to-back AGND-DGND ESD diodes
+Desd_pad_p1 n_esd_pad   n_avdd_esd D_ESD_CLAMP
+Desd_pad_p2 n_esd_pad   n_avdd_esd D_ESD_CLAMP
+Desd_pad_n1 n_agnd_esd  n_esd_pad  D_ESD_CLAMP
+Desd_pad_n2 n_agnd_esd  n_esd_pad  D_ESD_CLAMP
+Desd_rail   n_agnd_esd  n_avdd_esd D_RAIL_CLAMP
+Desd_x1a    n_agnd_esd  0          D_ESD_CLAMP
+Desd_x1b    n_agnd_esd  0          D_ESD_CLAMP
+Desd_x2a    0           n_agnd_esd D_ESD_CLAMP
+Desd_x2b    0           n_agnd_esd D_ESD_CLAMP
+
+.control
+set numdgt=10
+
+* --- STEP 1: DC Operating Point Reference Levels ---
+op
+let cdac_u_dc = v(n_cdac_u) - v(n_gnd_sh)
+let cdac_i_dc = v(n_cdac_i) - v(n_agnd_i)
+let lna_u_dc  = v(n_lna_u_o) - v(n_gnd_sh)
+let lna_i_dc  = v(n_lna_i_o) - v(n_agnd_i)
+
+set s_cdac_u_dc = "$&cdac_u_dc"
+set s_cdac_i_dc = "$&cdac_i_dc"
+
+* --- STEP 2: 100 MHz Mixed-Signal Switching + 1 A ESD Surge Transient ---
+tran 2p 24n
+
+* Differential on-die analog signal integrity (relative to local analog ground reference)
+let v_cdac_u_diff = v(n_cdac_u) - v(n_gnd_sh)
+let v_cdac_i_diff = v(n_cdac_i) - v(n_agnd_i)
+let v_lna_u_diff  = v(n_lna_u_o) - v(n_gnd_sh)
+let v_lna_i_diff  = v(n_lna_i_o) - v(n_agnd_i)
+
+meas tran cdac_u_max MAX v_cdac_u_diff FROM=1.5n TO=23.5n
+meas tran cdac_u_min MIN v_cdac_u_diff FROM=1.5n TO=23.5n
+meas tran cdac_i_max MAX v_cdac_i_diff FROM=1.5n TO=23.5n
+meas tran cdac_i_min MIN v_cdac_i_diff FROM=1.5n TO=23.5n
+
+meas tran lna_u_max  MAX v_lna_u_diff  FROM=1.5n TO=23.5n
+meas tran lna_u_min  MIN v_lna_u_diff  FROM=1.5n TO=23.5n
+meas tran lna_i_max  MAX v_lna_i_diff  FROM=1.5n TO=23.5n
+meas tran lna_i_min  MIN v_lna_i_diff  FROM=1.5n TO=23.5n
+
+meas tran gnd_sh_pk  MAX v(n_gnd_sh)   FROM=1.5n TO=23.5n
+meas tran dgnd_i_pk  MAX v(n_dgnd_i)   FROM=1.5n TO=23.5n
+meas tran agnd_i_pk  MAX v(n_agnd_i)   FROM=1.5n TO=23.5n
+
+* Peak-to-peak digital switching noise on 12-bit SAR CDAC top plate (1 LSB = 1800 mV / 4096 = 0.439453 mV)
+let cdac_uniso_pp_mv = 1000.0 * (cdac_u_max - cdac_u_min)
+let cdac_iso_pp_mv   = 1000.0 * (cdac_i_max - cdac_i_min)
+let cdac_lsb_12b_mv  = 1800.0 / 4096.0
+let cdac_iso_lsb     = cdac_iso_pp_mv / cdac_lsb_12b_mv
+
+let noise_supp_x     = cdac_uniso_pp_mv / cdac_iso_pp_mv
+let noise_supp_db    = 20.0 * log10(noise_supp_x)
+
+let lna_uniso_pp_mv  = 1000.0 * (lna_u_max - lna_u_min)
+let lna_iso_pp_mv    = 1000.0 * (lna_i_max - lna_i_min)
+let lna_supp_db      = 20.0 * log10(lna_uniso_pp_mv / lna_iso_pp_mv)
+
+let gnd_sh_pk_mv     = 1000.0 * gnd_sh_pk
+let dgnd_i_pk_mv     = 1000.0 * dgnd_i_pk
+let agnd_i_pk_mv     = 1000.0 * agnd_i_pk
+
+* 1.0 A ESD surge pad peak clamped voltage (< 4.5 V requirement)
+meas tran esd_pad_peak_v   MAX v(n_esd_pad)  FROM=2.5n TO=15.0n
+meas tran esd_agnd_xdom_v  MAX v(n_agnd_esd) FROM=2.5n TO=15.0n
+
+set s_cdac_uniso_mv = "$&cdac_uniso_pp_mv"
+set s_cdac_iso_mv   = "$&cdac_iso_pp_mv"
+set s_cdac_lsb_mv   = "$&cdac_lsb_12b_mv"
+set s_cdac_iso_lsb  = "$&cdac_iso_lsb"
+set s_supp_x        = "$&noise_supp_x"
+set s_supp_db       = "$&noise_supp_db"
+set s_lna_u_mv      = "$&lna_uniso_pp_mv"
+set s_lna_i_mv      = "$&lna_iso_pp_mv"
+set s_lna_supp_db   = "$&lna_supp_db"
+set s_gnd_sh_mv     = "$&gnd_sh_pk_mv"
+set s_dgnd_i_mv     = "$&dgnd_i_pk_mv"
+set s_agnd_i_mv     = "$&agnd_i_pk_mv"
+set s_esd_peak_v    = "$&esd_pad_peak_v"
+set s_esd_xdom_v    = "$&esd_agnd_xdom_v"
+
+echo ""
+echo RESULT_B189_06_CDAC_MIDSCALE_DC_V = $s_cdac_i_dc
+echo RESULT_B189_06_CDAC_12BIT_LSB_MV = $s_cdac_lsb_mv
+echo RESULT_B189_06_UNISO_CDAC_NOISE_PP_MV = $s_cdac_uniso_mv
+echo RESULT_B189_06_ISO_CDAC_NOISE_PP_MV = $s_cdac_iso_mv
+echo RESULT_B189_06_ISO_CDAC_NOISE_LSB = $s_cdac_iso_lsb
+echo RESULT_B189_06_CDAC_NOISE_SUPPRESSION_X = $s_supp_x
+echo RESULT_B189_06_CDAC_NOISE_SUPPRESSION_DB = $s_supp_db
+echo RESULT_B189_06_UNISO_LNA_NOISE_PP_MV = $s_lna_u_mv
+echo RESULT_B189_06_ISO_LNA_NOISE_PP_MV = $s_lna_i_mv
+echo RESULT_B189_06_LNA_NOISE_SUPPRESSION_DB = $s_lna_supp_db
+echo RESULT_B189_06_SHARED_GROUND_BOUNCE_MV = $s_gnd_sh_mv
+echo RESULT_B189_06_SPLIT_DGROUND_BOUNCE_MV = $s_dgnd_i_mv
+echo RESULT_B189_06_SPLIT_AGROUND_BOUNCE_MV = $s_agnd_i_mv
+echo RESULT_B189_06_ESD_1A_PAD_CLAMP_PEAK_V = $s_esd_peak_v
+echo RESULT_B189_06_ESD_1A_XDOMAIN_CLAMP_V = $s_esd_xdom_v
+quit
+.endc
+.end
