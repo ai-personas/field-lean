@@ -1,4 +1,4 @@
-name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M185)
+name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M189 + FieldLean.All)
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Static zero-axiom, anti-cheat, and monolith-sync guard
+      - name: Static zero-axiom, anti-cheat, and 189-module sync guard
         run: |
           python3 - << 'EOF'
           import hashlib, pathlib, re, sys, zipfile
@@ -75,9 +75,9 @@ jobs:
               print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
               sys.exit(1)
 
-          # Verify all 185 module extracts exist and M177-M185 theorem sets match their monographs
+          # Verify all 189 module extracts exist and M177-M189 theorem sets match their monographs
           mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
-          assert len(mods) == 185, f"Expected 185 module files, found {len(mods)}"
+          assert len(mods) == 189, f"Expected 189 module files, found {len(mods)}"
           pairs = [
               ("m177_zero_axiom_categorical_root_foundation_monograph.lean", "Module_177.lean"),
               ("m178_sbcg_cdi_water_filter_monograph.lean", "Module_178.lean"),
@@ -88,6 +88,10 @@ jobs:
               ("m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean", "Module_183.lean"),
               ("m184_emergent_impossible_cooling_monograph.lean", "Module_184.lean"),
               ("m185_categorical_casimir_cohomology_monograph.lean", "Module_185.lean"),
+              ("m186_categorical_stock_oneshot_synthesis_monograph.lean", "Module_186.lean"),
+              ("m187_lean_spec_to_gerber_foundry_compiler_monograph.lean", "Module_187.lean"),
+              ("m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean", "Module_188.lean"),
+              ("m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean", "Module_189.lean"),
           ]
           for mono_fn, mod_fn in pairs:
               mt = (lean_dir / mono_fn).read_text(encoding="utf-8")
@@ -101,7 +105,7 @@ jobs:
           thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
           print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
           print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens, 0 unwired files).")
-          print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M185 parity OK.")
+          print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M189 parity OK.")
           EOF
 
       - name: Install elan (auto-detects root lean-toolchain)
@@ -132,6 +136,36 @@ jobs:
           bash lean/verify_zero_axioms.sh --m183
           bash lean/verify_zero_axioms.sh --m184
           bash lean/verify_zero_axioms.sh --m185
+
+  hardware-foundry-monographs:
+    name: "Hardware Foundry Monographs (M186–M189) & FieldLeanHardwareDag"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (auto-detects root lean-toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4.15.0 toolchain
+        run: |
+          lean --version | grep -F "4.15.0"
+          lake --version
+
+      - name: Lake build M186–M189 monographs & FieldLeanHardwareDag
+        run: |
+          ulimit -s unlimited
+          lake build M186Monograph M187Monograph M188Monograph M189Monograph FieldLeanHardwareDag
+
+      - name: "Enforce #print axioms zero-axiom audits on M186–M189 & FieldLeanHardwareDag"
+        run: |
+          bash lean/verify_zero_axioms.sh --m186
+          bash lean/verify_zero_axioms.sh --m187
+          bash lean/verify_zero_axioms.sh --m188
+          bash lean/verify_zero_axioms.sh --m189
+          bash lean/verify_zero_axioms.sh --hardware-dag
 
   monolith-lake-build:
     name: "Lake Build AxiomaticCircuits Monolith (176 modules)"

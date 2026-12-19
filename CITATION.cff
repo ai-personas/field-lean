@@ -2,16 +2,16 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.85.0"
-date-released: "2026-12-18"
-doi: "10.5281/zenodo.25382796"
+version: "1.89.0"
+date-released: "2026-12-19"
+doi: "10.5281/zenodo.25278540"
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25382796"
-    description: "Zenodo archival DOI for FieldLean v1.85.0"
   - type: doi
     value: "10.5281/zenodo.25278540"
     description: "Zenodo concept DOI resolving to the latest archived release of FieldLean"
+  - type: doi
+    value: "10.5281/zenodo.25382796"
+    description: "Zenodo archival DOI for FieldLean v1.85.0"
   - type: doi
     value: "10.5281/zenodo.25357644"
     description: "Zenodo archival DOI for FieldLean v1.84.0"
@@ -35,17 +35,17 @@ authors:
     given-names: "Ramesh"
 abstract: >-
   An exploratory, constructive, dependency-free formalization of multiphysics circuit
-  theory in stock Lean 4.15.0 (Init-only, zero axioms) spanning the 176-module unified
-  monolith (M01-M176 + S27, 262,355 lines, 6,769 zero-axiom theorems, 5,050/5,050
-  #print axioms PASS) and standalone verified monographs M177-M185 (+217 #print axioms
-  PASS across categorical root calculus, Casimir/fluctuation hardware, solid-state
-  brackish/seawater purification, and cosmic/emergent cooling; 0 propext, 0 Quot.sound,
-  0 Classical.choice, 0 sorryAx), paired with a 378-netlist ngspice hardware suite
-  (78 packs, 378/378 PASS), a 22-axiom Python 3 discrete-gradient MNA simulator with
-  20 automated verification oracles, and 8 interactive HTML5 Canvas browser labs.
-  Directed and curated by Ramesh Ganesan with substantial code, proof-engineering, and
-  manuscript drafting assistance from Google Gemini; shared openly for independent
-  scrutiny, replication, and community refinement.
+  theory and verified hardware synthesis in stock Lean 4.15.0 (Init-only, zero axioms),
+  unifying all 189 modules (M01-M189) inside the multi-system categorical proof graph
+  FieldLean.All (16,156 public constants, 6,510 public theorems, 188,920 dependency
+  edges, 69 cross-system DiscoveredTheorems, 14 formal lean/specs/ hardware specs,
+  5,467+ #print axioms zero-axiom audits with 0 propext, 0 Quot.sound, 0 Classical.choice,
+  and 0 sorryAx), paired with a 418-netlist ngspice hardware suite (82 packs, 418/418 PASS),
+  a 22-axiom Python 3 discrete-gradient MNA simulator & deterministic PCB Gerber / Sky130A
+  CMOS GDSII / Verilog-2005 RTL-to-GDSII foundry compilers with 24 verification oracles,
+  and 12 interactive HTML5 Canvas browser labs. Directed and curated by Ramesh Ganesan
+  with substantial code, proof-engineering, and manuscript drafting assistance from
+  Google Gemini; shared openly for independent scrutiny, replication, and community refinement.
 keywords:
   - lean4
   - formal-verification

@@ -20,18 +20,22 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 | Path | Description |
 | :--- | :--- |
 | `../lean-toolchain` | Root toolchain file auto-detected by `elan` (`leanprover/lean4:v4.15.0`) |
-| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits` + standalone `M175Monograph`–`M185Monograph` with `-DwarningAsError=true --tstack=131072`) |
+| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits`, `M175Monograph`–`M189Monograph`, `FieldLeanHardwareDag`, `FieldLean` (`FieldLean.All`), `FieldLeanSpecs`, and `field_lean_discovery` with `-DwarningAsError=true --tstack=131072`) |
 | `axiomatic_circuits.lean` | Canonical unpacked `v1.76.0` monolith (`262,355` lines, `14.50` MB, `6,769` theorems, `5,050` `#print axioms` audits) — SHA-256 parity checked against the zip bundle in CI |
-| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` audit script (`--m175`..`--m185`, `--lake`, or custom target) |
+| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` audit script (`--m175`..`--m189`, `--hardware-dag`, `--unified`, `--lake`, or custom target) |
+| `FieldLean/` | Unified 189-module multi-system categorical proof graph (`FieldLean.All`, `UniversalMath`, `Categorical`, `Waves`, `Frontier`, `Bridges/B01–B09`, `DiscoveredTheorems` 69/69, `Discovery` CLI) |
+| `field_lean_hardware_dag.lean` | Single-spine unified `import` DAG (`modules.Spine → M186..M189`, `201/201` `#print axioms` audits) |
+| `specs/` | **14** formal zero-axiom Lean 4 hardware specifications (including `FieldLeanSpecs` Specs 13–14) |
 | `m177_zero_axiom_categorical_root_foundation_monograph.lean` | Self-contained `M177` categorical root foundation, emergent calculus & Casimir/fluctuation monograph (`25,666` lines, `85/85` `#print axioms` audits) |
 | `m178_sbcg_cdi_water_filter_monograph.lean` .. `m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean` | Self-contained `M178–M182` solid-state brackish & seawater purification monographs (`46/46` `#print axioms` audits) |
 | `m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean` · `m184_emergent_impossible_cooling_monograph.lean` | Self-contained `M183–M184` cosmic space-portal & emergent cooling monographs (`26/26` `#print axioms` audits) |
 | `m185_categorical_casimir_cohomology_monograph.lean` | Self-contained `M185` categorical Casimir cohomology, Smith-chart levitation & 4D Tesseract anti-stiction monograph (`60/60` `#print axioms` audits) |
+| `m186_*.lean` .. `m189_*.lean` | Self-contained `M186–M189` hardware foundry monographs: COTS stock compiler, Lean-to-Gerber, dual PCB + Sky130A GDSII, and sync Verilog/STA/CTS/GDSII (`200/200` `#print axioms` audits) |
 | `m176_non_ordered_field_self_sustaining_generation_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**19,886 lines**, **556 theorems** = **308 public** + **248 private**, **308/308** `#print axioms` audits) formalizing emergent non-ordered field self-sustaining oscillation, isotropic Cayley rotors, and ambient-coupled energy generation across finite `GF5` and continuous `ComplexExt F` |
 | `m175_non_ordered_field_complex_ext_monograph.lean` | Self-contained stock Lean 4.15.0 (`Init`-only, zero-axiom) monograph (**8,011 lines**, **538 theorems** = **242 public** + **296 private**, **242/242** `#print axioms` audits) defining `NonOrderedField K` and `ComplexExt F` with total multiplicative inverse, complex phasor Tellegen/Poynting, and Smith-chart unitarity proofs |
 | `field_lean_v176_176modules_6769theorems_zero_axiom.zip` | Compressed `v1.76.0` release bundle containing the verified `axiomatic_circuits.lean` monolith (`262,355` lines), `v176_zero_axiom_audit_summary.json`, and standalone monographs |
 | `v176_zero_axiom_audit_summary.json` | Machine-readable `v1.76.0` / `v176` line, byte, theorem, and `#print axioms` audit counts |
-| `modules/` | **185** per-module `.lean` section files (`Module_01`–`Module_185`) for browsing, diffing, and CI theorem-parity checks |
+| `modules/` | **189** per-module `.lean` section files (`Module_01`–`Module_189`) for browsing, diffing, and CI theorem-parity checks |
 
 ### Monolith vs. Modular Structure
 
@@ -41,9 +45,11 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 
 ## Quick Start: Build & Audit
 
-1. **Verify the standalone monographs (`M175–M185`) directly from the repo root**:
+1. **Verify the unified 189-module proof graph (`FieldLean.All`) & standalone monographs (`M175–M189`) directly from the repo root**:
    ```bash
-   for m in m175 m176 m177 m178 m179 m180 m181 m182 m183 m184 m185; do
+   ./lean/verify_zero_axioms.sh --unified
+   ./lean/verify_zero_axioms.sh --hardware-dag
+   for m in m175 m176 m177 m178 m179 m180 m181 m182 m183 m184 m185 m186 m187 m188 m189; do
      ./lean/verify_zero_axioms.sh "--$m"
    done
    ```
