@@ -9,8 +9,8 @@ import FieldLean.Waves.W05
 import FieldLean.Waves.W06
 import FieldLean.Waves.W07
 import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
 import FieldLean.Frontier.M180
+import FieldLean.Frontier.M179
 import FieldLean.Frontier.M181
 import FieldLean.Frontier.M182
 import FieldLean.Frontier.M183
@@ -43,8 +43,9 @@ Imports all 189 FieldLean modules (`M01–M189`, including `FieldLeanHardwareDag
 multi-math-system stock categorical engine (`FieldLean.UniversalMath` across
 `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, and `OrderedField F`), all 9
 cross-module categorical bridge suites (`B01–B09`), and `FieldLean.DiscoveredTheorems`
-into ONE connected zero-axiom Lean 4.15.0 proof environment (`0 propext`,
-`0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
+(`37/37` Batch 1 + Batch 2 `M186–M189` multi-system lifted theorems) into ONE
+connected zero-axiom Lean 4.15.0 proof environment (`0 propext`, `0 Quot.sound`,
+`0 Classical.choice`, `0 sorryAx`).
 ================================================================================
 -/
 
@@ -100,20 +101,15 @@ theorem field_lean_all_189_modules_connected_zero_axiom_root
     (xT yT : TropNat)
     (r c C_sink : F) (lvlSpec : Nat → m189d_HTreeLevelSpec F)
     (L : Nat) (s1 s2 : Fin L → Bool) :
-    -- (1) Complete M01-M185 + 6-math-system categorical root witness
     ((∀ b : Bool, univTropToBoolHom.toFun (univBoolToTropHom.toFun b) = b) ∧
      (univGF5CommRingCore.add
       (univRingDot univGF5CommRingCore (univRingCoboundary univGF5CommRingCore G φ5) J5)
       (univRingDot univGF5CommRingCore φ5 (univRingDivergence univGF5CommRingCore G J5)) = GF5.z0)) ∧
-    -- (2) TropNat -> M186 continuous tropical synthesis semiring homomorphism (B09 + M186)
     (b09_tropNatToM186 (F := F) (tropMul xT yT) =
       m186e_tropAdd (b09_tropNatToM186 (F := F) xT) (b09_tropNatToM186 (F := F) yT)) ∧
-    -- (3) M186 Weil 2-jet 84x cheap-stock quadratic power shielding (1/1681 < 1/1600)
     ((1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
-    -- (4) M188 Black's feedback Schur closed-loop gain over GF5 & GDSII 5-pt box header
     (m188a_schurClosedLoopGain (m188a_blacksFeedbackBlock GF5.z2 GF5.z1) = GF5.z4 ∧
      (m188g_gdsXyHeader 5).byte_len = 44) ∧
-    -- (5) M189 2^L-sink balanced H-tree exact zero nominal Elmore clock skew
     (m189d_sinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 -
      m189d_sinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2 = 0) := by
   have h185 := field_lean_all_185_modules_connected_zero_axiom_root G φ5 J5 φC JC φR JR
@@ -125,7 +121,40 @@ theorem field_lean_all_189_modules_connected_zero_axiom_root
       r c lvlSpec C_sink L s1 s2).2
   exact ⟨⟨h185.1, h185.2.2.1⟩, h_trop, h_weil, ⟨rfl, h_gds⟩, h_htree⟩
 
+/-- **Unified 189-Module Multi-System Hardware Discovery Root
+    (`field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom`)**:
+    Connects the 189-module proof graph directly into Batch 2 of `FieldLean.DiscoveredTheorems`
+    (`Lifts 22–37`), simultaneously certifying lifted `M186–M189` hardware & foundry compiler laws
+    across `m177_CommRingCore R`, `[NonOrderedField K]`, `ComplexExt F`, and `GF5`! -/
+theorem field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
+    {R : Type u} (CR : m177_CommRingCore R)
+    {K : Type u} [NonOrderedField K]
+    {F : Type u} [OrderedField F] :
+    (∀ (rot : m187a_Rot90) (cx cy : R) (rect : m187a_Rect2D R),
+      disc_ringRectArea CR (disc_ringPlaceRect CR rot cx cy rect) = disc_ringRectArea CR rect) ∧
+    (∀ (c0 m : R) (k : Nat),
+      disc_ringSecondOrderNoiseDiff CR (fun j => CR.add c0 (CR.mul m (univNatCast CR j))) k = CR.zero) ∧
+    (∀ R0 : K,
+      (disc_m186_StockNetECat K).equiv
+        ((disc_m186_compileStockFunctor K).map ((disc_m186_SpecECat K).id R0))
+        ((disc_m186_StockNetECat K).id ((disc_m186_compileStockFunctor K).obj R0))) ∧
+    (∀ {A B : m189j_SoCPortObj K} (f : (disc_m189_SyncIrECat K).Hom A B),
+      ((disc_m189_CompileSyncSoCFunctor K).map f).sta.clockSkew = 0 ∧
+      ((disc_m189_CompileSyncSoCFunctor K).map f).gdsii.lvsResidual = 0) ∧
+    (∀ (z_u y_u Z_s : ComplexExt F) (lvlSpec : Nat → m189d_HTreeLevelSpec (ComplexExt F))
+       (L : Nat) (s1 s2 : Fin L → Bool),
+      disc_nofSinkElmoreDelay z_u y_u L (m189d_buildBalancedHTree lvlSpec Z_s L) s1 -
+        disc_nofSinkElmoreDelay z_u y_u L (m189d_buildBalancedHTree lvlSpec Z_s L) s2 =
+        ComplexExt.zero) ∧
+    (GF5.z2 * GF5.z2 = -GF5.z1 ∧
+     ∀ (C0 Rw Cw : GF5), Rw ≠ GF5.z0 → Cw ≠ GF5.z0 →
+       disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
+         ⟨C0, Rw, Cw⟩) := by
+  have hd := disc_four_system_m186_to_m189_ring_field_complex_gf5_grand_synthesis CR (K := K) (F := F)
+  exact ⟨hd.1.1, hd.1.2.1, hd.2.1.1, hd.2.1.2.2, hd.2.2.1.2, ⟨hd.2.2.2.1.1, hd.2.2.2.2⟩⟩
+
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
+#print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
 
 end AxiomaticCircuits
