@@ -44,7 +44,7 @@ Imports all 189 FieldLean modules (`M01–M189`, including `FieldLeanHardwareDag
 multi-math-system stock categorical engine (`FieldLean.UniversalMath` across
 `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, and `OrderedField F`), all 9
 cross-module categorical bridge suites (`B01–B09`), `FieldLean.DiscoveredTheorems`
-(`37/37` Batch 1 + Batch 2 `M186–M189` multi-system lifted theorems), and the
+(`53/53` Batch 1 + Batch 2 + Batch 3 multi-system lifted theorems), and the
 13th formal SoC specification (`specs.spec_multisystem_complex_spef_gf5_foundry_soc`)
 into ONE connected zero-axiom Lean 4.15.0 proof environment (`0 propext`,
 `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
@@ -184,9 +184,48 @@ theorem field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
       s1 s2 b0 b1 b2 b3 b4 b5 b6 b7 xy0
   exact ⟨⟨hs.1.1, hs.1.2.1⟩, ⟨hs.2.1.2.1, hs.2.1.2.2⟩, ⟨hs.2.2.2.1.1, hs.2.2.2.1.2.2⟩⟩
 
+/-- **Unified Batch-3 Maxwell–Curl, Cauer Continued-Fraction, Stern–Brocot & Brune–Cayley Root
+    (`field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom`)**:
+    Connects the 189-module proof graph directly into Batch 3 of `FieldLean.DiscoveredTheorems`
+    (`Lifts 38–53`), simultaneously certifying open-torsion Maxwell–curl cochain continuity &
+    Poynting balance, Euler–Cauer continuant Cassini `SL(2, R)` alternation & complex single-SKU
+    continued fractions, Stern–Brocot tree path unimodularity, non-planar Kuratowski `K_{3,3}, K_5`
+    Cauer ideal-transformer duality, Kurokawa Hermitian Brune–Cayley power-wave balance, and
+    `GF(5)` Galois-imaginary Brune–Cayley fixed points (`2 ↦ 2, 3 ↦ 3`)! -/
+theorem field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
+    {R : Type u} (CR : m177_CommRingCore R)
+    {K : Type u} [NonOrderedField K]
+    {F : Type u} [OrderedField F] :
+    ((∀ (coeffs : List R),
+        disc_ringMat2Det CR (disc_ringCauerMat CR coeffs) = disc_ringAltSign CR coeffs.length) ∧
+     (∀ (path : List Bool),
+        disc_ringSBDet CR (disc_ringSBWalk CR path (disc_ringSBRoot CR)) = CR.one)) ∧
+    ((∀ (t : m186b_SPNet), disc_nofCapScale K (m186b_dualNet t) = disc_nofIndScale K t) ∧
+     (∀ (R0 : K), R0 ≠ 0 →
+        ∃ (S33 : disc_NoFCauerDualSynthesis K 6 9) (S5 : disc_NoFCauerDualSynthesis K 5 10),
+          S33.G = disc_k33Graph ∧ S5.G = disc_k5Graph ∧
+          (S33.V_port / S33.I_port) * ((S33.R_0 * S33.I_port) / (S33.V_port / S33.R_0)) = R0 * R0 ∧
+          (S5.V_port / S5.I_port) * ((S5.R_0 * S5.I_port) / (S5.V_port / S5.R_0)) = R0 * R0)) ∧
+    ((∀ (Z0 Z : ComplexExt F),
+        ComplexExt.normSq (Z + disc_complexConj Z0) - ComplexExt.normSq (Z - Z0) =
+          (((1 : F) + 1) * ((1 : F) + 1)) * (Z0.re * Z.re)) ∧
+     (∀ (Z_stock : ComplexExt F), Z_stock ≠ 0 →
+        ∀ (coeffs : List Nat), m186b_allPos coeffs →
+          disc_nofCauerEval Z_stock coeffs =
+            (disc_nofNatCast (m186b_cauerRat coeffs).1 /
+             disc_nofNatCast (m186b_cauerRat coeffs).2) * Z_stock)) ∧
+    (disc_nofCayleyToScatter GF5.z1 GF5.z2 = GF5.z2 ∧
+     disc_nofCayleyToScatter GF5.z1 GF5.z3 = GF5.z3 ∧
+     ∀ (Z_stock : GF5), Z_stock ≠ GF5.z0 →
+       disc_nofCauerEval Z_stock [2, 2] = GF5.z0) := by
+  have hb3 :=
+    disc_four_system_batch3_maxwell_cauer_stern_brocot_brune_grand_synthesis CR (K := K) (F := F)
+  exact ⟨⟨hb3.1.2.1, hb3.1.2.2⟩, ⟨hb3.2.1.2.2, hb3.2.1.2.1⟩, hb3.2.2.1, hb3.2.2.2⟩
+
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
 #print axioms field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
+#print axioms field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
 
 end AxiomaticCircuits
