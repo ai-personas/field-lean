@@ -37,8 +37,19 @@ Generated from the live output of `field_lean_discovery --module FieldLean.All`:
       3. `ComplexExt F` (AC phasor & damped Laplace hardware discoveries across `M186–M189`);
       4. `GF5` (`𝔽_5` Galois resonant Boucherot tank `2² = -1 mod 5`, `SVPWM`, `H`-tree/`DME`, & `SPEF`);
       5. Simultaneous 3-Field & 4-System Grand Hardware Discovery Synthesis (`Lifts 36–37`).
+  - Batch 3 (`Lifts 38–53`, Maxwell–Curl, Cauer Continued Fractions, Stern–Brocot & Brune–Cayley):
+    Lifts Maxwell–curl cochain continuity/Poynting/open-torsion, Cauer `SL(2, R)` continuants &
+    single-SKU rational/complex/`GF(5)` ladders, non-planar Kuratowski `K_{3,3}`/`K_5` Cauer
+    transformer duality, Stern–Brocot mediant unimodularity, and Kurokawa Brune–Cayley transforms.
+  - Batch 4 (`Lifts 54–69`, Weil 2-Jets, Nonlinear Secant/Boltzmann/Josephson & Onsager–Casimir):
+    Lifts functorial Weil 2-jet sensitivity algebras `J²(R) = R[ε]/(ε³)`, discrete-gradient
+    secant/quartic-Bregman/Intercalation-Gibbs/Boltzmann/rational-Josephson `RCSJ` laws,
+    `N`-port Onsager–Casimir field-reversal & Hall–Corbino magnetoresistance, partitioned
+    Schur-complement `DtN` Onsager reciprocity, `2×2` Sylvester Casimir & complex Hermitian
+    `SU(1, 1)` Bogoliubov Manley–Rowe twin-photon conservation, and `GF(5)` Fermat Boltzmann /
+    resonant Corbino Super-Hall zero-impedance null oracles.
 
-All 37 public theorems are proved constructively (`Init`-only, 0 `propext`,
+All 69 public theorems are proved constructively (`Init`-only, 0 `propext`,
 0 `Quot.sound`, 0 `Classical.choice`, 0 `sorryAx`, 0 `simp`, 0 `funext`).
 ================================================================================
 -/
@@ -5575,7 +5586,2938 @@ theorem disc_four_system_batch3_maxwell_cauer_stern_brocot_brune_grand_synthesis
 end Batch3ComplexAndGF5MaxwellCauerBruneDiscoveries
 
 
-/-! ### Kernel Zero-Axiom Audits (`#print axioms`, `53/53` Zero Axioms) -/
+
+
+/-!
+================================================================================
+BATCH 4 (`Lifts 54–69`): WEIL 2-JET SENSITIVITY ALGEBRAS, NONLINEAR SECANT /
+BOLTZMANN / JOSEPHSON / GIBBS LAWS, AND ONSAGER–CASIMIR MULTI-PORT RECIPROCITY
+(`m177_CommRingCore R`, `[NonOrderedField K]`, `ComplexExt F`, and `GF5`)
+================================================================================
+Closes the highest-impact remaining Pass-1 `OrderedField` duality-gap candidates
+(`NonlinearCapLaw`, `NonlinearIndLaw`, `BoltzmannExpLaw`, `HomomorphicBoltzmannExpLaw`,
+`JosephsonTrigLaw`, `IntercalationGibbsLaw`, `IsButlerVolmerOverpotential`,
+`simulator_trajectory_conservation`, `bregmanCubic`, `m85_ValidOnsagerNanopore`,
+`m100_ValidPartitionedLaplacian`, `M185.4` Sylvester Casimir, `M76` `SU(1,1)`
+Bogoliubov squeezing) together with functorial Weil 2-jet sensitivity algebras
+`J²(R) = R[ε]/(ε³)` (`M186.16/20/43`, `M185.15`), Hall–Corbino Onsager–Casimir
+field-reversal reciprocity (`W02a.33.3–33.4`), and Kelvin's Second Relation
+Clausius-Demon rational entropy anomaly (`W01.29.3`).
+================================================================================
+-/
+
+section Batch4CommRingWeilJetNonlinearOnsagerCasimir
+
+/-! ### 32. Lift 54 (`M186.16` + `M185.15` → `m177_CommRingCore R`): Functorial Weil 2-Jet Ring `J²(R)` & Chain Rule -/
+
+private theorem pdisc_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
+    (hv : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := by
+  cases x with
+  | mk xv x1 x2 =>
+    cases y with
+    | mk yv y1 y2 =>
+      cases hv; cases h1; cases h2; rfl
+
+def disc_ringJet2Zero {R : Type u} (C : m177_CommRingCore R) : m186d_Jet2 R :=
+  ⟨C.zero, C.zero, C.zero⟩
+
+def disc_ringJet2One {R : Type u} (C : m177_CommRingCore R) : m186d_Jet2 R :=
+  ⟨C.one, C.zero, C.zero⟩
+
+def disc_ringJet2Const {R : Type u} (C : m177_CommRingCore R) (c : R) : m186d_Jet2 R :=
+  ⟨c, C.zero, C.zero⟩
+
+def disc_ringJet2Eps {R : Type u} (C : m177_CommRingCore R) : m186d_Jet2 R :=
+  ⟨C.zero, C.one, C.zero⟩
+
+def disc_ringJet2Add {R : Type u} (C : m177_CommRingCore R)
+    (x y : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.add x.val y.val, C.add x.d1 y.d1, C.add x.d2 y.d2⟩
+
+def disc_ringJet2Neg {R : Type u} (C : m177_CommRingCore R)
+    (x : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.neg x.val, C.neg x.d1, C.neg x.d2⟩
+
+def disc_ringJet2Sub {R : Type u} (C : m177_CommRingCore R)
+    (x y : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.sub x.val y.val, C.sub x.d1 y.d1, C.sub x.d2 y.d2⟩
+
+def disc_ringJet2Mul {R : Type u} (C : m177_CommRingCore R)
+    (x y : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.mul x.val y.val,
+   C.add (C.mul x.val y.d1) (C.mul x.d1 y.val),
+   C.add (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val)⟩
+
+/-- Division-free & order-free commutative unital ring structure `J²(R) = R[ε]/(ε³)` on `m186d_Jet2 R`
+    for **every** `C : m177_CommRingCore R` (enabling `J²(ℤ)`, `J²(GF(5))`, `J²(ComplexExt F)`, and
+    iterated Hessian 2-jets `J²(J²(R))`!). -/
+def disc_ringJet2CommRingCore {R : Type u} (C : m177_CommRingCore R) :
+    m177_CommRingCore (m186d_Jet2 R) where
+  zero := disc_ringJet2Zero C
+  one := disc_ringJet2One C
+  add := disc_ringJet2Add C
+  neg := disc_ringJet2Neg C
+  sub := disc_ringJet2Sub C
+  mul := disc_ringJet2Mul C
+  sub_def := fun a b =>
+    pdisc_jet2_ext (C.sub_def a.val b.val) (C.sub_def a.d1 b.d1) (C.sub_def a.d2 b.d2)
+  add_assoc := fun a b c =>
+    pdisc_jet2_ext (C.add_assoc a.val b.val c.val) (C.add_assoc a.d1 b.d1 c.d1) (C.add_assoc a.d2 b.d2 c.d2)
+  add_comm := fun a b =>
+    pdisc_jet2_ext (C.add_comm a.val b.val) (C.add_comm a.d1 b.d1) (C.add_comm a.d2 b.d2)
+  zero_add := fun a =>
+    pdisc_jet2_ext (C.zero_add a.val) (C.zero_add a.d1) (C.zero_add a.d2)
+  add_zero := fun a =>
+    pdisc_jet2_ext (C.add_zero a.val) (C.add_zero a.d1) (C.add_zero a.d2)
+  neg_add_cancel := fun a =>
+    pdisc_jet2_ext (C.neg_add_cancel a.val) (C.neg_add_cancel a.d1) (C.neg_add_cancel a.d2)
+  add_neg_cancel := fun a =>
+    pdisc_jet2_ext (C.add_neg_cancel a.val) (C.add_neg_cancel a.d1) (C.add_neg_cancel a.d2)
+  mul_comm := fun x y => by
+    apply pdisc_jet2_ext
+    · exact C.mul_comm x.val y.val
+    · show C.add (C.mul x.val y.d1) (C.mul x.d1 y.val) =
+           C.add (C.mul y.val x.d1) (C.mul y.d1 x.val)
+      rw [C.mul_comm x.val y.d1, C.mul_comm x.d1 y.val, C.add_comm]
+    · show C.add (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val) =
+           C.add (C.add (C.mul y.val x.d2) (C.mul y.d1 x.d1)) (C.mul y.d2 x.val)
+      rw [C.mul_comm x.val y.d2, C.mul_comm x.d1 y.d1, C.mul_comm x.d2 y.val,
+          C.add_assoc, C.add_comm (C.mul y.d2 x.val), C.add_comm (C.mul y.d1 x.d1) (C.mul y.val x.d2)]
+  mul_assoc := fun x y z => by
+    apply pdisc_jet2_ext
+    · exact C.mul_assoc x.val y.val z.val
+    · show C.add (C.mul (C.mul x.val y.val) z.d1)
+                 (C.mul (C.add (C.mul x.val y.d1) (C.mul x.d1 y.val)) z.val) =
+           C.add (C.mul x.val (C.add (C.mul y.val z.d1) (C.mul y.d1 z.val)))
+                 (C.mul x.d1 (C.mul y.val z.val))
+      rw [C.mul_assoc x.val y.val z.d1,
+          C.right_distrib (C.mul x.val y.d1) (C.mul x.d1 y.val) z.val,
+          C.mul_assoc x.val y.d1 z.val, C.mul_assoc x.d1 y.val z.val,
+          ← C.add_assoc, ← C.left_distrib x.val (C.mul y.val z.d1) (C.mul y.d1 z.val)]
+    · show C.add (C.add (C.mul (C.mul x.val y.val) z.d2)
+                        (C.mul (C.add (C.mul x.val y.d1) (C.mul x.d1 y.val)) z.d1))
+                 (C.mul (C.add (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val)) z.val) =
+           C.add (C.add (C.mul x.val (C.add (C.add (C.mul y.val z.d2) (C.mul y.d1 z.d1)) (C.mul y.d2 z.val)))
+                        (C.mul x.d1 (C.add (C.mul y.val z.d1) (C.mul y.d1 z.val))))
+                 (C.mul x.d2 (C.mul y.val z.val))
+      rw [C.mul_assoc x.val y.val z.d2,
+          C.right_distrib (C.mul x.val y.d1) (C.mul x.d1 y.val) z.d1,
+          C.mul_assoc x.val y.d1 z.d1, C.mul_assoc x.d1 y.val z.d1,
+          C.right_distrib (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val) z.val,
+          C.right_distrib (C.mul x.val y.d2) (C.mul x.d1 y.d1) z.val,
+          C.mul_assoc x.val y.d2 z.val, C.mul_assoc x.d1 y.d1 z.val, C.mul_assoc x.d2 y.val z.val,
+          ← C.add_assoc (C.add (C.mul x.val (C.mul y.val z.d2)) _) _ (C.mul x.d2 (C.mul y.val z.val)),
+          ← C.add_assoc (C.mul x.val (C.mul y.val z.d2)) (C.mul x.val (C.mul y.d1 z.d1)) (C.mul x.d1 (C.mul y.val z.d1)),
+          pdisc_ring_add_add_add_comm C
+            (C.add (C.mul x.val (C.mul y.val z.d2)) (C.mul x.val (C.mul y.d1 z.d1)))
+            (C.mul x.d1 (C.mul y.val z.d1))
+            (C.mul x.val (C.mul y.d2 z.val))
+            (C.mul x.d1 (C.mul y.d1 z.val)),
+          ← C.left_distrib x.val (C.mul y.val z.d2) (C.mul y.d1 z.d1),
+          ← C.left_distrib x.val (C.add (C.mul y.val z.d2) (C.mul y.d1 z.d1)) (C.mul y.d2 z.val),
+          ← C.left_distrib x.d1 (C.mul y.val z.d1) (C.mul y.d1 z.val)]
+  one_mul := fun x => by
+    apply pdisc_jet2_ext
+    · exact C.one_mul x.val
+    · show C.add (C.mul C.one x.d1) (C.mul C.zero x.val) = x.d1
+      rw [C.one_mul, pdisc_ring_zero_mul, C.add_zero]
+    · show C.add (C.add (C.mul C.one x.d2) (C.mul C.zero x.d1)) (C.mul C.zero x.val) = x.d2
+      rw [C.one_mul, pdisc_ring_zero_mul, pdisc_ring_zero_mul, C.add_zero, C.add_zero]
+  mul_one := fun x => by
+    apply pdisc_jet2_ext
+    · exact C.mul_one x.val
+    · show C.add (C.mul x.val C.zero) (C.mul x.d1 C.one) = x.d1
+      rw [pdisc_ring_mul_zero, C.mul_one, C.zero_add]
+    · show C.add (C.add (C.mul x.val C.zero) (C.mul x.d1 C.zero)) (C.mul x.d2 C.one) = x.d2
+      rw [pdisc_ring_mul_zero, pdisc_ring_mul_zero, C.mul_one, C.add_zero, C.zero_add]
+  left_distrib := fun x y z => by
+    apply pdisc_jet2_ext
+    · exact C.left_distrib x.val y.val z.val
+    · show C.add (C.mul x.val (C.add y.d1 z.d1)) (C.mul x.d1 (C.add y.val z.val)) =
+           C.add (C.add (C.mul x.val y.d1) (C.mul x.d1 y.val))
+                 (C.add (C.mul x.val z.d1) (C.mul x.d1 z.val))
+      rw [C.left_distrib, C.left_distrib, pdisc_ring_add_add_add_comm]
+    · show C.add (C.add (C.mul x.val (C.add y.d2 z.d2)) (C.mul x.d1 (C.add y.d1 z.d1)))
+                 (C.mul x.d2 (C.add y.val z.val)) =
+           C.add (C.add (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val))
+                 (C.add (C.add (C.mul x.val z.d2) (C.mul x.d1 z.d1)) (C.mul x.d2 z.val))
+      rw [C.left_distrib x.val, C.left_distrib x.d1, C.left_distrib x.d2,
+          pdisc_ring_add_add_add_comm C (C.mul x.val y.d2) (C.mul x.val z.d2) (C.mul x.d1 y.d1) (C.mul x.d1 z.d1),
+          pdisc_ring_add_add_add_comm C]
+  right_distrib := fun x y z => by
+    apply pdisc_jet2_ext
+    · exact C.right_distrib x.val y.val z.val
+    · show C.add (C.mul (C.add x.val y.val) z.d1) (C.mul (C.add x.d1 y.d1) z.val) =
+           C.add (C.add (C.mul x.val z.d1) (C.mul x.d1 z.val))
+                 (C.add (C.mul y.val z.d1) (C.mul y.d1 z.val))
+      rw [C.right_distrib, C.right_distrib, pdisc_ring_add_add_add_comm]
+    · show C.add (C.add (C.mul (C.add x.val y.val) z.d2) (C.mul (C.add x.d1 y.d1) z.d1))
+                 (C.mul (C.add x.d2 y.d2) z.val) =
+           C.add (C.add (C.add (C.mul x.val z.d2) (C.mul x.d1 z.d1)) (C.mul x.d2 z.val))
+                 (C.add (C.add (C.mul y.val z.d2) (C.mul y.d1 z.d1)) (C.mul y.d2 z.val))
+      rw [C.right_distrib x.val, C.right_distrib x.d1, C.right_distrib x.d2,
+          pdisc_ring_add_add_add_comm C (C.mul x.val z.d2) (C.mul y.val z.d2) (C.mul x.d1 z.d1) (C.mul y.d1 z.d1),
+          pdisc_ring_add_add_add_comm C]
+
+def disc_ringJet2ConstHom {R : Type u} (C : m177_CommRingCore R) :
+    m177_RingHom C (disc_ringJet2CommRingCore C) where
+  toFun := disc_ringJet2Const C
+  map_zero := rfl
+  map_one := rfl
+  map_add := fun _ _ =>
+    pdisc_jet2_ext rfl (C.add_zero C.zero).symm (C.add_zero C.zero).symm
+  map_mul := fun a b => by
+    apply pdisc_jet2_ext
+    · rfl
+    · show C.zero = C.add (C.mul a C.zero) (C.mul C.zero b)
+      rw [pdisc_ring_mul_zero, pdisc_ring_zero_mul, C.add_zero]
+    · show C.zero = C.add (C.add (C.mul a C.zero) (C.mul C.zero C.zero)) (C.mul C.zero b)
+      rw [pdisc_ring_mul_zero, pdisc_ring_zero_mul, pdisc_ring_zero_mul, C.add_zero, C.add_zero]
+
+def disc_ringJet2ValHom {R : Type u} (C : m177_CommRingCore R) :
+    m177_RingHom (disc_ringJet2CommRingCore C) C where
+  toFun := m186d_Jet2.val
+  map_zero := rfl
+  map_one := rfl
+  map_add := fun _ _ => rfl
+  map_mul := fun _ _ => rfl
+
+/-- Functorial pushforward `J²(f) : J²(R1) →+* J²(R2)` of any unital ring homomorphism `f : R1 →+* R2`. -/
+def disc_ringJet2MapHom {R1 R2 : Type u}
+    (C1 : m177_CommRingCore R1) (C2 : m177_CommRingCore R2)
+    (f : m177_RingHom C1 C2) :
+    m177_RingHom (disc_ringJet2CommRingCore C1) (disc_ringJet2CommRingCore C2) where
+  toFun := fun x => ⟨f.toFun x.val, f.toFun x.d1, f.toFun x.d2⟩
+  map_zero := pdisc_jet2_ext f.map_zero f.map_zero f.map_zero
+  map_one := pdisc_jet2_ext f.map_one f.map_zero f.map_zero
+  map_add := fun x y =>
+    pdisc_jet2_ext (f.map_add x.val y.val) (f.map_add x.d1 y.d1) (f.map_add x.d2 y.d2)
+  map_mul := fun x y => by
+    apply pdisc_jet2_ext
+    · exact f.map_mul x.val y.val
+    · show f.toFun (C1.add (C1.mul x.val y.d1) (C1.mul x.d1 y.val)) =
+           C2.add (C2.mul (f.toFun x.val) (f.toFun y.d1)) (C2.mul (f.toFun x.d1) (f.toFun y.val))
+      rw [f.map_add, f.map_mul, f.map_mul]
+    · show f.toFun (C1.add (C1.add (C1.mul x.val y.d2) (C1.mul x.d1 y.d1)) (C1.mul x.d2 y.val)) =
+           C2.add (C2.add (C2.mul (f.toFun x.val) (f.toFun y.d2))
+                          (C2.mul (f.toFun x.d1) (f.toFun y.d1)))
+                  (C2.mul (f.toFun x.d2) (f.toFun y.val))
+      rw [f.map_add, f.map_add, f.map_mul, f.map_mul, f.map_mul]
+
+/-- Taylor/Faà di Bruno quadratic 2-jet expansion `P(u) = c0 + c1 * (u - u0) + c2 * (u - u0)²` in `J²(R)`. -/
+def disc_ringJet2QuadEval {R : Type u} (C : m177_CommRingCore R)
+    (c0 c1 c2 u0 : R) (u : m186d_Jet2 R) : m186d_Jet2 R :=
+  let J := disc_ringJet2CommRingCore C
+  let du := J.sub u (disc_ringJet2Const C u0)
+  J.add (J.add (disc_ringJet2Const C c0)
+               (J.mul (disc_ringJet2Const C c1) du))
+        (J.mul (disc_ringJet2Const C c2) (J.mul du du))
+
+/-- **Discovered Lift 54 (`disc_ring_weil_2jet_comm_ring_functor_and_chain_rule`)**:
+    Lifts `M186.16` and `M185.15`'s Weil 2-jet algebra `J²(R) = R[ε]/(ε³)` to an **exact endofunctor
+    on arbitrary commutative rings `m177_CommRingCore R`** (`0` order, `0` division):
+    1. Exact section-retraction `val (const c) = c`, quadratic carrier `ε² = ⟨0, 0, 1⟩`, and cubic
+       nilpotency `ε³ = 0`;
+    2. Functoriality of `disc_ringJet2MapHom` preserving `ε`, `const`, and `val`;
+    3. **Universal Faà di Bruno 2-Jet Chain Rule & Stationary-Point Shielding**: evaluating
+       `P(u) = c0 + c1(u - u0) + c2(u - u0)²` on `u = ⟨u0, δ1, δ2⟩` yields
+       `⟨c0, c1 * δ1, c1 * δ2 + c2 * δ1²⟩`, collapsing at any stationary point `c1 = 0` to
+       `⟨c0, 0, c2 * δ1²⟩` (`d1 = 0` and zero dependence on second-order input drift `δ2`!) in **every** ring! -/
+theorem disc_ring_weil_2jet_comm_ring_functor_and_chain_rule
+    {R : Type u} (C : m177_CommRingCore R) :
+    ((∀ c : R, (disc_ringJet2ValHom C).toFun ((disc_ringJet2ConstHom C).toFun c) = c) ∧
+     disc_ringJet2Mul C (disc_ringJet2Eps C) (disc_ringJet2Eps C) = ⟨C.zero, C.zero, C.one⟩ ∧
+     disc_ringJet2Mul C (disc_ringJet2Mul C (disc_ringJet2Eps C) (disc_ringJet2Eps C))
+       (disc_ringJet2Eps C) = disc_ringJet2Zero C) ∧
+    (∀ {R2 : Type u} (C2 : m177_CommRingCore R2) (f : m177_RingHom C C2),
+      (disc_ringJet2MapHom C C2 f).toFun (disc_ringJet2Eps C) = disc_ringJet2Eps C2 ∧
+      ∀ x : m186d_Jet2 R,
+        ((disc_ringJet2MapHom C C2 f).toFun x).val = f.toFun x.val) ∧
+    (∀ (c0 c1 c2 u0 δ1 δ2 : R),
+      disc_ringJet2QuadEval C c0 c1 c2 u0 ⟨u0, δ1, δ2⟩ =
+        ⟨c0, C.mul c1 δ1, C.add (C.mul c1 δ2) (C.mul c2 (C.mul δ1 δ1))⟩ ∧
+      (c1 = C.zero →
+        disc_ringJet2QuadEval C c0 c1 c2 u0 ⟨u0, δ1, δ2⟩ =
+          ⟨c0, C.zero, C.mul c2 (C.mul δ1 δ1)⟩)) := by
+  have h_eps2 :
+      disc_ringJet2Mul C (disc_ringJet2Eps C) (disc_ringJet2Eps C) = ⟨C.zero, C.zero, C.one⟩ := by
+    apply pdisc_jet2_ext
+    · exact pdisc_ring_zero_mul C C.zero
+    · show C.add (C.mul C.zero C.one) (C.mul C.one C.zero) = C.zero
+      rw [pdisc_ring_zero_mul, pdisc_ring_mul_zero, C.add_zero]
+    · show C.add (C.add (C.mul C.zero C.zero) (C.mul C.one C.one)) (C.mul C.zero C.zero) = C.one
+      rw [pdisc_ring_zero_mul, C.one_mul, C.zero_add, C.add_zero]
+  have h_eps3 :
+      disc_ringJet2Mul C (disc_ringJet2Mul C (disc_ringJet2Eps C) (disc_ringJet2Eps C))
+        (disc_ringJet2Eps C) = disc_ringJet2Zero C := by
+    rw [h_eps2]
+    apply pdisc_jet2_ext
+    · exact pdisc_ring_zero_mul C C.zero
+    · show C.add (C.mul C.zero C.one) (C.mul C.zero C.zero) = C.zero
+      rw [pdisc_ring_zero_mul, pdisc_ring_zero_mul, C.add_zero]
+    · show C.add (C.add (C.mul C.zero C.zero) (C.mul C.zero C.one)) (C.mul C.one C.zero) = C.zero
+      rw [pdisc_ring_zero_mul, pdisc_ring_zero_mul, pdisc_ring_mul_zero, C.add_zero, C.add_zero]
+  refine ⟨⟨fun _ => rfl, h_eps2, h_eps3⟩, ?_, ?_⟩
+  · intro R2 C2 f
+    exact ⟨pdisc_jet2_ext f.map_zero f.map_one f.map_zero, fun _ => rfl⟩
+  · intro c0 c1 c2 u0 δ1 δ2
+    have h_du :
+        disc_ringJet2Sub C ⟨u0, δ1, δ2⟩ (disc_ringJet2Const C u0) = ⟨C.zero, δ1, δ2⟩ :=
+      pdisc_jet2_ext (pdisc_ring_sub_self C u0) (pdisc_ring_sub_zero C δ1) (pdisc_ring_sub_zero C δ2)
+    have h_du2 :
+        disc_ringJet2Mul C ⟨C.zero, δ1, δ2⟩ ⟨C.zero, δ1, δ2⟩ =
+          ⟨C.zero, C.zero, C.mul δ1 δ1⟩ := by
+      apply pdisc_jet2_ext
+      · exact pdisc_ring_zero_mul C C.zero
+      · show C.add (C.mul C.zero δ1) (C.mul δ1 C.zero) = C.zero
+        rw [pdisc_ring_zero_mul, pdisc_ring_mul_zero, C.add_zero]
+      · show C.add (C.add (C.mul C.zero δ2) (C.mul δ1 δ1)) (C.mul δ2 C.zero) = C.mul δ1 δ1
+        rw [pdisc_ring_zero_mul, pdisc_ring_mul_zero, C.zero_add, C.add_zero]
+    have h_eval :
+        disc_ringJet2QuadEval C c0 c1 c2 u0 ⟨u0, δ1, δ2⟩ =
+          ⟨c0, C.mul c1 δ1, C.add (C.mul c1 δ2) (C.mul c2 (C.mul δ1 δ1))⟩ := by
+      unfold disc_ringJet2QuadEval
+      change disc_ringJet2Add C
+               (disc_ringJet2Add C (disc_ringJet2Const C c0)
+                 (disc_ringJet2Mul C (disc_ringJet2Const C c1)
+                   (disc_ringJet2Sub C ⟨u0, δ1, δ2⟩ (disc_ringJet2Const C u0))))
+               (disc_ringJet2Mul C (disc_ringJet2Const C c2)
+                 (disc_ringJet2Mul C
+                   (disc_ringJet2Sub C ⟨u0, δ1, δ2⟩ (disc_ringJet2Const C u0))
+                   (disc_ringJet2Sub C ⟨u0, δ1, δ2⟩ (disc_ringJet2Const C u0)))) = _
+      rw [h_du, h_du2]
+      apply pdisc_jet2_ext
+      · show C.add (C.add c0 (C.mul c1 C.zero)) (C.mul c2 C.zero) = c0
+        rw [pdisc_ring_mul_zero, pdisc_ring_mul_zero, C.add_zero, C.add_zero]
+      · show C.add (C.add C.zero (C.add (C.mul c1 δ1) (C.mul C.zero C.zero)))
+                   (C.add (C.mul c2 C.zero) (C.mul C.zero C.zero)) = C.mul c1 δ1
+        rw [pdisc_ring_zero_mul, pdisc_ring_mul_zero, C.add_zero, C.zero_add, C.add_zero, C.add_zero]
+      · show C.add (C.add C.zero (C.add (C.add (C.mul c1 δ2) (C.mul C.zero δ1)) (C.mul C.zero C.zero)))
+                   (C.add (C.add (C.mul c2 (C.mul δ1 δ1)) (C.mul C.zero C.zero)) (C.mul C.zero C.zero)) =
+             C.add (C.mul c1 δ2) (C.mul c2 (C.mul δ1 δ1))
+        rw [pdisc_ring_zero_mul, pdisc_ring_zero_mul, C.add_zero, C.add_zero, C.zero_add,
+            C.add_zero, C.add_zero]
+    refine ⟨h_eval, fun hc1 => ?_⟩
+    rw [h_eval, hc1, pdisc_ring_zero_mul, pdisc_ring_zero_mul, C.zero_add]
+
+/-! ### 33. Lift 55 (`Core` + `W01.24` + `W02a.32` → `m177_CommRingCore R`): Nonlinear Secant, Trajectory, Josephson & Gibbs Balance -/
+
+/-- Ring-generalized discrete-gradient secant constitutive law (`NonlinearCapLaw` / `NonlinearIndLaw` / `IntercalationGibbsLaw`). -/
+structure disc_RingSecantLaw {R : Type u} (C : m177_CommRingCore R)
+    (q U : R → R) (v_bar : R → R → R) : Prop where
+  diag_eq : ∀ x : R, v_bar x x = x
+  secant_eq : ∀ x0 x1 : R, C.mul (v_bar x0 x1) (C.sub (q x1) (q x0)) = C.sub (U x1) (U x0)
+
+/-- Ring-generalized cumulative variable-step trajectory sum (lifting `cumTrajectorySum`). -/
+def disc_ringCumTrajectory {R : Type u} (C : m177_CommRingCore R) (d : Nat → R) : Nat → R
+  | 0 => C.zero
+  | k + 1 => C.add (disc_ringCumTrajectory C d k) (d k)
+
+/-- **Discovered Lift 55 (`disc_ring_nonlinear_secant_trajectory_josephson_and_gibbs_balance`)**:
+    Lifts Pass-1 `simulator_trajectory_conservation`, `NonlinearCapLaw`, `NonlinearIndLaw`,
+    `JosephsonTrigLaw` (`jj_sin_sq_factorization`, `josephson_supercurrent_step_work_identity`),
+    and `IntercalationGibbsLaw` (`emergent_battery_step_energy_balance`) to **any** commutative
+    ring `C : m177_CommRingCore R` (`0` order, `0` division — valid over `ZPair`, `GF5`,
+    `ComplexExt F`, and `J²(R)`!):
+    1. Telescoping `K`-step trajectory conservation `(U K - U 0) + ∑ dJ = ∑ dW`;
+    2. Division-free `4×`-scaled Kerr/intercalation quartic secant identity
+       `(q1 - q0) * (4 E0 + 2 k1 (q1 + q0) + k3 (q1 + q0)(q1² + q0²)) = G4(q1) - G4(q0)`;
+    3. Ring Josephson Pythagorean factorization `(1 - cos φ)(1 + cos φ) = sin² φ` and exact
+       AC-Josephson supercurrent step work `dt * (v_bar * i_sc) = E_J(1 - cos φ1) - E_J(1 - cos φ0)`;
+    4. Exact ring Intercalation-Gibbs + Butler–Volmer electrochemical step energy balance! -/
+theorem disc_ring_nonlinear_secant_trajectory_josephson_and_gibbs_balance
+    {R : Type u} (C : m177_CommRingCore R) :
+    (∀ (N_steps : Nat) (U dJ dW : Nat → R),
+      (∀ k : Nat, C.add (C.sub (U (k + 1)) (U k)) (dJ k) = dW k) →
+      C.add (C.sub (U N_steps) (U 0)) (disc_ringCumTrajectory C dJ N_steps) =
+        disc_ringCumTrajectory C dW N_steps) ∧
+    (∀ (E0 k1 k3 q0 q1 : R),
+      let two := C.add C.one C.one
+      let four := C.add two two
+      let sqR := fun x : R => C.mul x x
+      let G4 := fun q : R =>
+        C.add (C.add (C.mul four (C.mul E0 q)) (C.mul two (C.mul k1 (sqR q))))
+              (C.mul k3 (sqR (sqR q)))
+      let mu4 :=
+        C.add (C.add (C.mul four E0) (C.mul two (C.mul k1 (C.add q1 q0))))
+              (C.mul k3 (C.mul (C.add q1 q0) (C.add (sqR q1) (sqR q0))))
+      C.mul (C.sub q1 q0) mu4 = C.sub (G4 q1) (G4 q0)) ∧
+    (∀ (sinJ cosJ phi0_scale I_c dt phi0 phi1 v_bar i_sc s_sec : R),
+      (C.add (C.mul sinJ sinJ) (C.mul cosJ cosJ) = C.one →
+        C.mul (C.sub C.one cosJ) (C.add C.one cosJ) = C.mul sinJ sinJ) ∧
+      (C.mul phi0_scale (C.sub phi1 phi0) = C.mul dt v_bar →
+       i_sc = C.mul I_c s_sec →
+       C.sub (C.sub C.one cosJ) (C.sub C.one phi0) = C.mul s_sec (C.sub phi1 phi0) →
+       C.mul dt (C.mul v_bar i_sc) =
+         C.sub (C.mul (C.mul phi0_scale I_c) (C.sub C.one cosJ))
+               (C.mul (C.mul phi0_scale I_c) (C.sub C.one phi0)))) ∧
+    (∀ {G_chem : R → R} {mu_sec : R → R → R}
+       (q0 q1 dt i_cell R_el eta_BV v_term : R),
+      C.mul (C.sub q1 q0) (mu_sec q0 q1) = C.sub (G_chem q1) (G_chem q0) →
+      C.sub q1 q0 = C.mul dt i_cell →
+      v_term = C.add (C.add (mu_sec q0 q1) (C.mul R_el i_cell)) eta_BV →
+      C.add (C.sub (G_chem q1) (G_chem q0))
+            (C.mul dt (C.add (C.mul R_el (C.mul i_cell i_cell)) (C.mul eta_BV i_cell))) =
+        C.mul dt (C.mul v_term i_cell)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro N_steps U dJ dW h_step
+    induction N_steps with
+    | zero =>
+      show C.add (C.sub (U 0) (U 0)) C.zero = C.zero
+      rw [pdisc_ring_sub_self, C.add_zero]
+    | succ k ih =>
+      show C.add (C.sub (U (k + 1)) (U 0)) (C.add (disc_ringCumTrajectory C dJ k) (dJ k)) =
+           C.add (disc_ringCumTrajectory C dW k) (dW k)
+      calc C.add (C.sub (U (k + 1)) (U 0)) (C.add (disc_ringCumTrajectory C dJ k) (dJ k))
+        _ = C.add (C.add (C.sub (U (k + 1)) (U k)) (C.sub (U k) (U 0)))
+                  (C.add (disc_ringCumTrajectory C dJ k) (dJ k)) := by
+            rw [pdisc_ring_sub_add_sub_cancel C (U (k + 1)) (U k) (U 0)]
+        _ = C.add (C.add (C.sub (U k) (U 0)) (disc_ringCumTrajectory C dJ k))
+                  (C.add (C.sub (U (k + 1)) (U k)) (dJ k)) := by
+            rw [C.add_comm (C.sub (U (k + 1)) (U k)) (C.sub (U k) (U 0)),
+                pdisc_ring_add_add_add_comm]
+        _ = C.add (disc_ringCumTrajectory C dW k) (dW k) := by rw [ih, h_step k]
+  · intro E0 k1 k3 q0 q1
+    let two := C.add C.one C.one
+    let four := C.add two two
+    have h_diff_sq : ∀ a b : R,
+        C.mul (C.sub a b) (C.add a b) = C.sub (C.mul a a) (C.mul b b) := by
+      intro a b
+      rw [C.left_distrib (C.sub a b) a b,
+          pdisc_ring_sub_mul C a b a, pdisc_ring_sub_mul C a b b,
+          C.mul_comm b a,
+          C.sub_def (C.mul a a) (C.mul a b),
+          C.sub_def (C.mul a b) (C.mul b b),
+          C.add_assoc (C.mul a a) (C.neg (C.mul a b)) _,
+          ← C.add_assoc (C.neg (C.mul a b)) (C.mul a b) _,
+          C.neg_add_cancel, C.zero_add, ← C.sub_def]
+    have h_sub_add_sub : ∀ a b c d : R,
+        C.sub (C.add a c) (C.add b d) = C.add (C.sub a b) (C.sub c d) := by
+      intro a b c d
+      rw [C.sub_def, pdisc_ring_neg_add, pdisc_ring_add_add_add_comm, ← C.sub_def, ← C.sub_def]
+    have h1 :
+        C.mul (C.sub q1 q0) (C.mul four E0) =
+          C.sub (C.mul four (C.mul E0 q1)) (C.mul four (C.mul E0 q0)) := by
+      calc C.mul (C.sub q1 q0) (C.mul four E0)
+        _ = C.mul (C.mul four E0) (C.sub q1 q0) := C.mul_comm _ _
+        _ = C.mul four (C.mul E0 (C.sub q1 q0)) := C.mul_assoc four E0 _
+        _ = C.sub (C.mul four (C.mul E0 q1)) (C.mul four (C.mul E0 q0)) := by
+            rw [pdisc_ring_mul_sub C E0 q1 q0, pdisc_ring_mul_sub C four]
+    have h2 :
+        C.mul (C.sub q1 q0) (C.mul two (C.mul k1 (C.add q1 q0))) =
+          C.sub (C.mul two (C.mul k1 (C.mul q1 q1))) (C.mul two (C.mul k1 (C.mul q0 q0))) := by
+      calc C.mul (C.sub q1 q0) (C.mul two (C.mul k1 (C.add q1 q0)))
+        _ = C.mul (C.mul two k1) (C.mul (C.sub q1 q0) (C.add q1 q0)) := by
+            rw [← C.mul_assoc two k1 (C.add q1 q0),
+                ← C.mul_assoc (C.sub q1 q0) (C.mul two k1) (C.add q1 q0),
+                C.mul_comm (C.sub q1 q0) (C.mul two k1),
+                C.mul_assoc (C.mul two k1) (C.sub q1 q0) (C.add q1 q0)]
+        _ = C.mul two (C.mul k1 (C.sub (C.mul q1 q1) (C.mul q0 q0))) := by
+            rw [h_diff_sq q1 q0, C.mul_assoc two k1 _]
+        _ = C.sub (C.mul two (C.mul k1 (C.mul q1 q1))) (C.mul two (C.mul k1 (C.mul q0 q0))) := by
+            rw [pdisc_ring_mul_sub C k1, pdisc_ring_mul_sub C two]
+    have h3 :
+        C.mul (C.sub q1 q0) (C.mul k3 (C.mul (C.add q1 q0) (C.add (C.mul q1 q1) (C.mul q0 q0)))) =
+          C.sub (C.mul k3 (C.mul (C.mul q1 q1) (C.mul q1 q1)))
+                (C.mul k3 (C.mul (C.mul q0 q0) (C.mul q0 q0))) := by
+      calc C.mul (C.sub q1 q0) (C.mul k3 (C.mul (C.add q1 q0) (C.add (C.mul q1 q1) (C.mul q0 q0))))
+        _ = C.mul k3 (C.mul (C.mul (C.sub q1 q0) (C.add q1 q0))
+                            (C.add (C.mul q1 q1) (C.mul q0 q0))) := by
+            rw [← C.mul_assoc (C.sub q1 q0) k3 _, C.mul_comm (C.sub q1 q0) k3,
+                C.mul_assoc k3 (C.sub q1 q0) _,
+                ← C.mul_assoc (C.sub q1 q0) (C.add q1 q0) _]
+        _ = C.mul k3 (C.sub (C.mul (C.mul q1 q1) (C.mul q1 q1))
+                            (C.mul (C.mul q0 q0) (C.mul q0 q0))) := by
+            rw [h_diff_sq q1 q0, h_diff_sq (C.mul q1 q1) (C.mul q0 q0)]
+        _ = C.sub (C.mul k3 (C.mul (C.mul q1 q1) (C.mul q1 q1)))
+                  (C.mul k3 (C.mul (C.mul q0 q0) (C.mul q0 q0))) :=
+            pdisc_ring_mul_sub C k3 _ _
+    dsimp only
+    rw [C.left_distrib (C.sub q1 q0), C.left_distrib (C.sub q1 q0),
+        h1, h2, h3, ← h_sub_add_sub, ← h_sub_add_sub]
+  · intro sinJ cosJ phi0_scale I_c dt phi0 phi1 v_bar i_sc s_sec
+    refine ⟨?_, ?_⟩
+    · intro h_pyth
+      calc C.mul (C.sub C.one cosJ) (C.add C.one cosJ)
+        _ = C.add (C.mul (C.sub C.one cosJ) C.one) (C.mul (C.sub C.one cosJ) cosJ) :=
+            C.left_distrib _ _ _
+        _ = C.add (C.sub C.one cosJ) (C.sub cosJ (C.mul cosJ cosJ)) := by
+            rw [C.mul_one, pdisc_ring_sub_mul, C.one_mul]
+        _ = C.sub C.one (C.mul cosJ cosJ) :=
+            pdisc_ring_sub_add_sub_cancel C C.one cosJ (C.mul cosJ cosJ)
+        _ = C.sub (C.add (C.mul sinJ sinJ) (C.mul cosJ cosJ)) (C.mul cosJ cosJ) := by
+            rw [h_pyth]
+        _ = C.mul sinJ sinJ := pdisc_ring_add_sub_cancel C _ _
+    · intro h_ac h_isc h_sec
+      calc C.mul dt (C.mul v_bar i_sc)
+        _ = C.mul (C.mul dt v_bar) i_sc := (C.mul_assoc dt v_bar i_sc).symm
+        _ = C.mul (C.mul phi0_scale (C.sub phi1 phi0)) (C.mul I_c s_sec) := by
+            rw [← h_ac, h_isc]
+        _ = C.mul (C.mul phi0_scale I_c) (C.mul s_sec (C.sub phi1 phi0)) := by
+            rw [pdisc_ring_mul_mul_mul_comm C phi0_scale (C.sub phi1 phi0) I_c s_sec,
+                C.mul_comm (C.sub phi1 phi0) s_sec]
+        _ = C.mul (C.mul phi0_scale I_c) (C.sub (C.sub C.one cosJ) (C.sub C.one phi0)) := by
+            rw [← h_sec]
+        _ = C.sub (C.mul (C.mul phi0_scale I_c) (C.sub C.one cosJ))
+                  (C.mul (C.mul phi0_scale I_c) (C.sub C.one phi0)) :=
+            pdisc_ring_mul_sub C _ _ _
+  · intro G_chem mu_sec q0 q1 dt i_cell R_el eta_BV v_term h_sec h_far h_vt
+    calc C.add (C.sub (G_chem q1) (G_chem q0))
+               (C.mul dt (C.add (C.mul R_el (C.mul i_cell i_cell)) (C.mul eta_BV i_cell)))
+      _ = C.add (C.mul (C.sub q1 q0) (mu_sec q0 q1))
+                (C.mul dt (C.add (C.mul R_el (C.mul i_cell i_cell)) (C.mul eta_BV i_cell))) := by
+          rw [← h_sec]
+      _ = C.add (C.mul dt (C.mul (mu_sec q0 q1) i_cell))
+                (C.mul dt (C.add (C.mul R_el (C.mul i_cell i_cell)) (C.mul eta_BV i_cell))) := by
+          rw [h_far, C.mul_assoc dt i_cell (mu_sec q0 q1), C.mul_comm i_cell (mu_sec q0 q1)]
+      _ = C.mul dt (C.add (C.mul (mu_sec q0 q1) i_cell)
+                          (C.add (C.mul R_el (C.mul i_cell i_cell)) (C.mul eta_BV i_cell))) :=
+          (C.left_distrib dt _ _).symm
+      _ = C.mul dt (C.mul v_term i_cell) := by
+          rw [h_vt, C.right_distrib, C.right_distrib, C.add_assoc, C.mul_assoc R_el i_cell i_cell]
+
+/-! ### 34. Lift 56 (`W02a.33.3` + `W04a.85` + `W01.29.3` → `m177_CommRingCore R`): Multi-Port Onsager–Casimir Field-Reversal & Kelvin Anomaly -/
+
+def disc_ringMatVec {R : Type u} (C : m177_CommRingCore R) {M N : Nat}
+    (A : Fin M → Fin N → R) (x : Fin N → R) (i : Fin M) : R :=
+  univRingFinSum C N (fun j => C.mul (A i j) (x j))
+
+private theorem pdisc_ring_mul_finSum {R : Type u} (C : m177_CommRingCore R)
+    (n : Nat) (c : R) (f : Fin n → R) :
+    C.mul c (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul c (f i)) := by
+  induction n with
+  | zero => exact pdisc_ring_mul_zero C c
+  | succ k ih =>
+    rw [pdisc_ring_finSum_succ, pdisc_ring_finSum_succ, C.left_distrib,
+        ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
+
+private theorem pdisc_ring_finSum_mul {R : Type u} (C : m177_CommRingCore R)
+    (n : Nat) (f : Fin n → R) (c : R) :
+    C.mul (univRingFinSum C n f) c = univRingFinSum C n (fun i => C.mul (f i) c) := by
+  rw [C.mul_comm _ c, pdisc_ring_mul_finSum]
+  exact pdisc_ring_finSum_congr C n (fun i => C.mul_comm c (f i))
+
+/-- **Discovered Lift 56 (`disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly`)**:
+    Lifts `W02a` Theorem 33.3 (`emergent_onsager_casimir_field_reversal_reciprocity`), Pass-1
+    `m85_ValidOnsagerNanopore.reciprocity` (`m85_onsager_symmetric_dissipation_expansion`), and
+    `W01` Theorem 29.3's Kelvin thermoelectric entropy anomaly to **any** commutative ring
+    `C : m177_CommRingCore R` (`0` order, `0` division):
+    1. **`N`-Port Onsager–Casimir Field-Reversal Reciprocity**: for ANY `N`-port transport matrix
+       `L(B)(a, b) = S a b + B * A a b` with symmetric Onsager dissipation `S a b = S b a` and
+       antisymmetric Casimir gyrotropy `A a b = -(A b a)`, `⟨L(+B) J1, J2⟩ = ⟨L(-B) J2, J1⟩` across
+       all `N : Nat` and `J1, J2 : Fin N → R` (specializing at `N = 2` to 2D Hall–Lorentz reciprocity!);
+    2. **`M85` Coupled 2-Port Onsager Nanopore Dissipation**: under `L_pe = L_ep`,
+       `dP * (L_pp dP + L_pe(-V)) + (-V) * (L_ep dP + L_ee(-V)) = (L_pp dP² - 2 L_ep dP V) + L_ee V²`;
+    3. **`M29` Kelvin First-to-Second Relation Thermoelectric Anomaly**: under First-Law balance
+       `Pi_H - Pi_C = alpha_S * (T_H - T_C)`, `Pi_C * T_H - Pi_H * T_C = (Pi_C - alpha_S * T_C) * (T_H - T_C)`! -/
+theorem disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+    {R : Type u} (C : m177_CommRingCore R) :
+    (∀ {N : Nat} (S A : Fin N → Fin N → R) (B : R) (J1 J2 : Fin N → R),
+      (∀ a b : Fin N, S a b = S b a) →
+      (∀ a b : Fin N, A a b = C.neg (A b a)) →
+      let L_pos := fun a b : Fin N => C.add (S a b) (C.mul B (A a b))
+      let L_rev := fun a b : Fin N => C.add (S a b) (C.mul (C.neg B) (A a b))
+      univRingDot C (disc_ringMatVec C L_pos J1) J2 =
+        univRingDot C (disc_ringMatVec C L_rev J2) J1) ∧
+    (∀ (L_pp L_pe L_ep L_ee dP V : R),
+      L_pe = L_ep →
+      C.add (C.mul dP (C.add (C.mul L_pp dP) (C.mul L_pe (C.neg V))))
+            (C.mul (C.neg V) (C.add (C.mul L_ep dP) (C.mul L_ee (C.neg V)))) =
+      C.add (C.sub (C.mul L_pp (C.mul dP dP))
+                   (C.add (C.mul (C.mul L_ep dP) V) (C.mul (C.mul L_ep dP) V)))
+            (C.mul L_ee (C.mul V V))) ∧
+    (∀ (Pi_H Pi_C alpha_S T_H T_C : R),
+      C.sub Pi_H Pi_C = C.mul alpha_S (C.sub T_H T_C) →
+      C.sub (C.mul Pi_C T_H) (C.mul Pi_H T_C) =
+        C.mul (C.sub Pi_C (C.mul alpha_S T_C)) (C.sub T_H T_C) ∧
+      (Pi_C = C.mul alpha_S T_C → C.sub (C.mul Pi_C T_H) (C.mul Pi_H T_C) = C.zero)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro N S A B J1 J2 hS hA
+    unfold univRingDot disc_ringMatVec
+    have h_lhs :
+        univRingFinSum C N (fun a =>
+          C.mul (univRingFinSum C N (fun b =>
+            C.mul (C.add (S a b) (C.mul B (A a b))) (J1 b))) (J2 a)) =
+        univRingFinSum C N (fun a => univRingFinSum C N (fun b =>
+          C.mul (C.mul (C.add (S a b) (C.mul B (A a b))) (J1 b)) (J2 a))) :=
+      pdisc_ring_finSum_congr C N (fun a => pdisc_ring_finSum_mul C N _ (J2 a))
+    have h_rhs :
+        univRingFinSum C N (fun b =>
+          C.mul (univRingFinSum C N (fun a =>
+            C.mul (C.add (S b a) (C.mul (C.neg B) (A b a))) (J2 a))) (J1 b)) =
+        univRingFinSum C N (fun a => univRingFinSum C N (fun b =>
+          C.mul (C.mul (C.add (S b a) (C.mul (C.neg B) (A b a))) (J2 a)) (J1 b))) := by
+      calc univRingFinSum C N (fun b =>
+             C.mul (univRingFinSum C N (fun a =>
+               C.mul (C.add (S b a) (C.mul (C.neg B) (A b a))) (J2 a))) (J1 b))
+        _ = univRingFinSum C N (fun b => univRingFinSum C N (fun a =>
+              C.mul (C.mul (C.add (S b a) (C.mul (C.neg B) (A b a))) (J2 a)) (J1 b))) :=
+            pdisc_ring_finSum_congr C N (fun b => pdisc_ring_finSum_mul C N _ (J1 b))
+        _ = univRingFinSum C N (fun a => univRingFinSum C N (fun b =>
+              C.mul (C.mul (C.add (S b a) (C.mul (C.neg B) (A b a))) (J2 a)) (J1 b))) :=
+            pdisc_ring_finSum_comm C N N _
+    dsimp only
+    rw [h_lhs, h_rhs]
+    refine pdisc_ring_finSum_congr C N (fun a => pdisc_ring_finSum_congr C N (fun b => ?_))
+    have h_neg_term : C.mul (C.neg B) (A b a) = C.mul B (A a b) := by
+      rw [hA a b, pdisc_ring_neg_mul, pdisc_ring_mul_neg]
+    rw [hS b a, h_neg_term,
+        C.mul_assoc _ (J1 b) (J2 a), C.mul_comm (J1 b) (J2 a), ← C.mul_assoc]
+  · intro L_pp L_pe L_ep L_ee dP V h_rec
+    rw [h_rec,
+        C.left_distrib dP (C.mul L_pp dP) (C.mul L_ep (C.neg V)),
+        C.left_distrib (C.neg V) (C.mul L_ep dP) (C.mul L_ee (C.neg V)),
+        ← C.mul_assoc dP L_pp dP, C.mul_comm dP L_pp, C.mul_assoc L_pp dP dP,
+        pdisc_ring_mul_neg C L_ep V, pdisc_ring_mul_neg C dP (C.mul L_ep V),
+        ← C.mul_assoc dP L_ep V, C.mul_comm dP L_ep,
+        pdisc_ring_neg_mul C V (C.mul L_ep dP), C.mul_comm V (C.mul L_ep dP),
+        pdisc_ring_mul_neg C L_ee V,
+        pdisc_ring_neg_mul C V (C.neg (C.mul L_ee V)),
+        pdisc_ring_mul_neg C V (C.mul L_ee V), pdisc_ring_neg_neg,
+        ← C.mul_assoc V L_ee V, C.mul_comm V L_ee, C.mul_assoc L_ee V V,
+        ← C.add_assoc,
+        C.add_assoc (C.mul L_pp (C.mul dP dP))
+          (C.neg (C.mul (C.mul L_ep dP) V)) (C.neg (C.mul (C.mul L_ep dP) V)),
+        ← pdisc_ring_neg_add C (C.mul (C.mul L_ep dP) V) (C.mul (C.mul L_ep dP) V),
+        ← C.sub_def]
+  · intro Pi_H Pi_C alpha_S T_H T_C h_k1
+    have hPiH : Pi_H = C.add Pi_C (C.mul alpha_S (C.sub T_H T_C)) := by
+      calc Pi_H
+        _ = C.add (C.sub Pi_H Pi_C) Pi_C := (pdisc_ring_sub_add_cancel C Pi_H Pi_C).symm
+        _ = C.add Pi_C (C.mul alpha_S (C.sub T_H T_C)) := by rw [h_k1, C.add_comm]
+    have h_anom :
+        C.sub (C.mul Pi_C T_H) (C.mul Pi_H T_C) =
+          C.mul (C.sub Pi_C (C.mul alpha_S T_C)) (C.sub T_H T_C) := by
+      calc C.sub (C.mul Pi_C T_H) (C.mul Pi_H T_C)
+        _ = C.sub (C.mul Pi_C T_H)
+                  (C.add (C.mul Pi_C T_C) (C.mul (C.mul alpha_S (C.sub T_H T_C)) T_C)) := by
+            rw [hPiH, C.right_distrib]
+        _ = C.sub (C.sub (C.mul Pi_C T_H) (C.mul Pi_C T_C))
+                  (C.mul (C.mul alpha_S T_C) (C.sub T_H T_C)) := by
+            rw [C.sub_def (C.mul Pi_C T_H) _, pdisc_ring_neg_add,
+                ← C.add_assoc, ← C.sub_def, ← C.sub_def,
+                C.mul_assoc alpha_S (C.sub T_H T_C) T_C,
+                C.mul_comm (C.sub T_H T_C) T_C,
+                ← C.mul_assoc alpha_S T_C (C.sub T_H T_C)]
+        _ = C.mul (C.sub Pi_C (C.mul alpha_S T_C)) (C.sub T_H T_C) := by
+            rw [← pdisc_ring_mul_sub C Pi_C T_H T_C, ← pdisc_ring_sub_mul]
+    refine ⟨h_anom, fun h_k2 => ?_⟩
+    rw [h_anom, h_k2, pdisc_ring_sub_self, pdisc_ring_zero_mul]
+
+/-! ### 35. Lift 57 (`W04.100` → `m177_CommRingCore R`): Partitioned Laplacian & Schur-Complement `DtN` Onsager Symmetry -/
+
+def disc_ringEye {R : Type u} (C : m177_CommRingCore R) (n : Nat) (i j : Fin n) : R :=
+  if i.val = j.val then C.one else C.zero
+
+def disc_ringTranspose {R : Type u} {M N : Nat} (A : Fin M → Fin N → R) (j : Fin N) (i : Fin M) : R :=
+  A i j
+
+def disc_ringMatMul {R : Type u} (C : m177_CommRingCore R) {M K_dim N : Nat}
+    (A : Fin M → Fin K_dim → R) (B : Fin K_dim → Fin N → R) (i : Fin M) (j : Fin N) : R :=
+  univRingFinSum C K_dim (fun k => C.mul (A i k) (B k j))
+
+/-- Ring-generalized partitioned `(B, I)` boundary-interior Laplacian with interior Green's inverse `G_II`
+    (lifting Pass-1 `m100_PartitionedLaplacian` and `m100_ValidPartitionedLaplacian`). -/
+structure disc_RingPartitionedLaplacian (R : Type u) (B I : Nat) where
+  L_BB : Fin B → Fin B → R
+  L_BI : Fin B → Fin I → R
+  L_II : Fin I → Fin I → R
+  G_II : Fin I → Fin I → R
+
+structure disc_RingValidPartitionedLaplacian {R : Type u} (C : m177_CommRingCore R)
+    {B I : Nat} (P : disc_RingPartitionedLaplacian R B I) : Prop where
+  sym_BB : ∀ a b : Fin B, P.L_BB a b = P.L_BB b a
+  sym_II : ∀ i j : Fin I, P.L_II i j = P.L_II j i
+  left_inv_II : ∀ i j : Fin I, disc_ringMatMul C P.G_II P.L_II i j = disc_ringEye C I i j
+  right_inv_II : ∀ i j : Fin I, disc_ringMatMul C P.L_II P.G_II i j = disc_ringEye C I i j
+  null_B : ∀ b : Fin B,
+    C.add (univRingFinSum C B (fun b' => P.L_BB b b'))
+          (univRingFinSum C I (fun i => P.L_BI b i)) = C.zero
+  null_I : ∀ i : Fin I,
+    C.add (univRingFinSum C B (fun b => P.L_BI b i))
+          (univRingFinSum C I (fun j => P.L_II i j)) = C.zero
+
+def disc_ringHarmonicInterior {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    (P : disc_RingPartitionedLaplacian R B I) (v_B : Fin B → R) (i : Fin I) : R :=
+  C.neg (disc_ringMatVec C P.G_II (disc_ringMatVec C (disc_ringTranspose P.L_BI) v_B) i)
+
+def disc_ringSchurDtNMatrix {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    (P : disc_RingPartitionedLaplacian R B I) (a b : Fin B) : R :=
+  C.sub (P.L_BB a b)
+        (disc_ringMatMul C P.L_BI (disc_ringMatMul C P.G_II (disc_ringTranspose P.L_BI)) a b)
+
+def disc_ringSchurDtNOp {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    (P : disc_RingPartitionedLaplacian R B I) (v_B : Fin B → R) : Fin B → R :=
+  disc_ringMatVec C (disc_ringSchurDtNMatrix C P) v_B
+
+def disc_ringFullDirichletEnergy {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    (P : disc_RingPartitionedLaplacian R B I) (v_B : Fin B → R) (v_I : Fin I → R) : R :=
+  let cross := univRingDot C v_B (disc_ringMatVec C P.L_BI v_I)
+  C.add (C.add (univRingDot C v_B (disc_ringMatVec C P.L_BB v_B)) (C.add cross cross))
+        (univRingDot C v_I (disc_ringMatVec C P.L_II v_I))
+
+private theorem pdisc_ring_eye_mul_left {R : Type u} (C : m177_CommRingCore R)
+    {M N : Nat} (A : Fin M → Fin N → R) (i : Fin M) (j : Fin N) :
+    disc_ringMatMul C (disc_ringEye C M) A i j = A i j := by
+  unfold disc_ringMatMul disc_ringEye
+  have hc :
+      univRingFinSum C M (fun k => C.mul (if i.val = k.val then C.one else C.zero) (A k j)) =
+      univRingFinSum C M (fun k => if k.val = i.val then A i j else C.zero) := by
+    refine pdisc_ring_finSum_congr C M (fun k => ?_)
+    cases Nat.decEq i.val k.val with
+    | isTrue hEq =>
+      have hFin : k = i := Fin.eq_of_val_eq hEq.symm
+      rw [if_pos hEq, if_pos hEq.symm, hFin, C.one_mul]
+    | isFalse hNe =>
+      rw [if_neg hNe, if_neg (fun h => hNe h.symm), pdisc_ring_zero_mul]
+  rw [hc]
+  exact univ_semiring_fin_sum_delta (univCommRingToSemiring C) M i (A i j)
+
+private theorem pdisc_ring_eye_mul_right {R : Type u} (C : m177_CommRingCore R)
+    {M N : Nat} (A : Fin M → Fin N → R) (i : Fin M) (j : Fin N) :
+    disc_ringMatMul C A (disc_ringEye C N) i j = A i j := by
+  unfold disc_ringMatMul disc_ringEye
+  have hc :
+      univRingFinSum C N (fun k => C.mul (A i k) (if k.val = j.val then C.one else C.zero)) =
+      univRingFinSum C N (fun k => if k.val = j.val then A i j else C.zero) := by
+    refine pdisc_ring_finSum_congr C N (fun k => ?_)
+    cases Nat.decEq k.val j.val with
+    | isTrue hEq =>
+      have hFin : k = j := Fin.eq_of_val_eq hEq
+      rw [if_pos hEq, hFin, C.mul_one, if_pos rfl]
+    | isFalse hNe =>
+      rw [if_neg hNe, if_neg hNe, pdisc_ring_mul_zero]
+  rw [hc]
+  exact univ_semiring_fin_sum_delta (univCommRingToSemiring C) N j (A i j)
+
+private theorem pdisc_ring_eye_matVec {R : Type u} (C : m177_CommRingCore R)
+    {N : Nat} (x : Fin N → R) (i : Fin N) :
+    disc_ringMatVec C (disc_ringEye C N) x i = x i :=
+  pdisc_ring_eye_mul_left C (fun r (_ : Fin 1) => x r) i ⟨0, Nat.zero_lt_succ 0⟩
+
+private theorem pdisc_ring_matMul_assoc {R : Type u} (C : m177_CommRingCore R)
+    {M K1 K2 N : Nat}
+    (A : Fin M → Fin K1 → R) (B : Fin K1 → Fin K2 → R) (D : Fin K2 → Fin N → R)
+    (i : Fin M) (j : Fin N) :
+    disc_ringMatMul C (disc_ringMatMul C A B) D i j =
+      disc_ringMatMul C A (disc_ringMatMul C B D) i j := by
+  unfold disc_ringMatMul
+  have hL :
+      univRingFinSum C K2 (fun k2 =>
+        C.mul (univRingFinSum C K1 (fun k1 => C.mul (A i k1) (B k1 k2))) (D k2 j)) =
+      univRingFinSum C K2 (fun k2 =>
+        univRingFinSum C K1 (fun k1 => C.mul (C.mul (A i k1) (B k1 k2)) (D k2 j))) :=
+    pdisc_ring_finSum_congr C K2 (fun k2 => pdisc_ring_finSum_mul C K1 _ (D k2 j))
+  have hR :
+      univRingFinSum C K1 (fun k1 =>
+        C.mul (A i k1) (univRingFinSum C K2 (fun k2 => C.mul (B k1 k2) (D k2 j)))) =
+      univRingFinSum C K1 (fun k1 =>
+        univRingFinSum C K2 (fun k2 => C.mul (C.mul (A i k1) (B k1 k2)) (D k2 j))) :=
+    pdisc_ring_finSum_congr C K1 (fun k1 =>
+      (pdisc_ring_mul_finSum C K2 (A i k1) _).trans
+        (pdisc_ring_finSum_congr C K2 (fun k2 => (C.mul_assoc (A i k1) (B k1 k2) (D k2 j)).symm)))
+  rw [hL, hR, pdisc_ring_finSum_comm C K2 K1]
+
+private theorem pdisc_ring_matVec_matMul {R : Type u} (C : m177_CommRingCore R)
+    {M K1 N : Nat} (A : Fin M → Fin K1 → R) (B : Fin K1 → Fin N → R) (x : Fin N → R) (i : Fin M) :
+    disc_ringMatVec C (disc_ringMatMul C A B) x i =
+      disc_ringMatVec C A (disc_ringMatVec C B x) i :=
+  pdisc_ring_matMul_assoc C A B (fun r (_ : Fin 1) => x r) i ⟨0, Nat.zero_lt_succ 0⟩
+
+private theorem pdisc_ring_dot_matVec_transpose {R : Type u} (C : m177_CommRingCore R)
+    {M N : Nat} (A : Fin M → Fin N → R) (u : Fin M → R) (v : Fin N → R) :
+    univRingDot C u (disc_ringMatVec C A v) =
+      univRingDot C (disc_ringMatVec C (disc_ringTranspose A) u) v := by
+  unfold univRingDot disc_ringMatVec disc_ringTranspose
+  have h1 :
+      univRingFinSum C M (fun i =>
+        C.mul (u i) (univRingFinSum C N (fun j => C.mul (A i j) (v j)))) =
+      univRingFinSum C M (fun i => univRingFinSum C N (fun j => C.mul (u i) (C.mul (A i j) (v j)))) :=
+    pdisc_ring_finSum_congr C M (fun i => pdisc_ring_mul_finSum C N (u i) _)
+  have h2 :
+      univRingFinSum C N (fun j =>
+        C.mul (univRingFinSum C M (fun i => C.mul (A i j) (u i))) (v j)) =
+      univRingFinSum C M (fun i => univRingFinSum C N (fun j => C.mul (u i) (C.mul (A i j) (v j)))) := by
+    calc univRingFinSum C N (fun j =>
+           C.mul (univRingFinSum C M (fun i => C.mul (A i j) (u i))) (v j))
+      _ = univRingFinSum C N (fun j => univRingFinSum C M (fun i => C.mul (C.mul (A i j) (u i)) (v j))) :=
+          pdisc_ring_finSum_congr C N (fun j => pdisc_ring_finSum_mul C M _ (v j))
+      _ = univRingFinSum C M (fun i => univRingFinSum C N (fun j => C.mul (C.mul (A i j) (u i)) (v j))) :=
+          pdisc_ring_finSum_comm C N M _
+      _ = univRingFinSum C M (fun i => univRingFinSum C N (fun j => C.mul (u i) (C.mul (A i j) (v j)))) :=
+          pdisc_ring_finSum_congr C M (fun i => pdisc_ring_finSum_congr C N (fun j => by
+            rw [C.mul_comm (A i j) (u i), C.mul_assoc (u i) (A i j) (v j)]))
+  rw [h1, h2]
+
+/-- **Discovered Lift 57 (`disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity`)**:
+    Lifts Pass-1 `m100_ValidPartitionedLaplacian` and `W04` Flagship Theorem 5
+    (`invented_m100_dtn_schur_complement_conservation_of_nullspace_and_symmetry`) to **any**
+    commutative ring `C : m177_CommRingCore R` (`0` order, `0` division!):
+    1. Automatic interior Green's operator symmetry `G_II i j = G_II j i`;
+    2. Discrete equipotential harmonic interior extension `v_I*(c · 1) = c · 1`;
+    3. **Exact Multi-Port Onsager Reciprocity of the Schur-Complement `DtN` Matrix `Λ`**:
+       `Λ a b = Λ b a` and `⟨u, Λ v⟩ = ⟨Λ u, v⟩`;
+    4. Exact constant-potential nullspace `Λ(c · 1) = 0` and interior-equilibrated Dirichlet
+       energy compression `⟨v_B, Λ v_B⟩ = disc_ringFullDirichletEnergy C P v_B (v_I*(v_B))`! -/
+theorem disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity
+    {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    (P : disc_RingPartitionedLaplacian R B I)
+    (hP : disc_RingValidPartitionedLaplacian C P) :
+    (∀ i j : Fin I, P.G_II i j = P.G_II j i) ∧
+    (∀ (c : R) (i : Fin I), disc_ringHarmonicInterior C P (fun _ => c) i = c) ∧
+    (∀ a b : Fin B, disc_ringSchurDtNMatrix C P a b = disc_ringSchurDtNMatrix C P b a) ∧
+    (∀ u v : Fin B → R,
+      univRingDot C u (disc_ringSchurDtNOp C P v) =
+        univRingDot C (disc_ringSchurDtNOp C P u) v) ∧
+    (∀ (c : R) (b : Fin B), disc_ringSchurDtNOp C P (fun _ => c) b = C.zero) ∧
+    (∀ v_B : Fin B → R,
+      univRingDot C v_B (disc_ringSchurDtNOp C P v_B) =
+        disc_ringFullDirichletEnergy C P v_B (disc_ringHarmonicInterior C P v_B)) := by
+  have h_gsym : ∀ i j : Fin I, P.G_II i j = P.G_II j i := by
+    intro i j
+    calc P.G_II i j
+      _ = disc_ringMatMul C (disc_ringTranspose P.G_II) (disc_ringEye C I) j i :=
+          (pdisc_ring_eye_mul_right C (disc_ringTranspose P.G_II) j i).symm
+      _ = disc_ringMatMul C (disc_ringTranspose P.G_II) (disc_ringMatMul C P.L_II P.G_II) j i :=
+          pdisc_ring_finSum_congr C I (fun m =>
+            congrArg (fun z => C.mul (disc_ringTranspose P.G_II j m) z) (hP.right_inv_II m i).symm)
+      _ = disc_ringMatMul C (disc_ringMatMul C (disc_ringTranspose P.G_II) P.L_II) P.G_II j i :=
+          (pdisc_ring_matMul_assoc C (disc_ringTranspose P.G_II) P.L_II P.G_II j i).symm
+      _ = disc_ringMatMul C (disc_ringEye C I) P.G_II j i := by
+          refine pdisc_ring_finSum_congr C I (fun m => ?_)
+          have htr : disc_ringMatMul C (disc_ringTranspose P.G_II) P.L_II j m =
+              disc_ringEye C I j m := by
+            calc univRingFinSum C I (fun k => C.mul (P.G_II k j) (P.L_II k m))
+              _ = univRingFinSum C I (fun k => C.mul (P.L_II m k) (P.G_II k j)) :=
+                  pdisc_ring_finSum_congr C I (fun k => by rw [hP.sym_II k m, C.mul_comm])
+              _ = disc_ringEye C I m j := hP.right_inv_II m j
+              _ = disc_ringEye C I j m := by
+                  unfold disc_ringEye
+                  cases Nat.decEq m.val j.val with
+                  | isTrue hEq => rw [if_pos hEq, if_pos hEq.symm]
+                  | isFalse hNe => rw [if_neg hNe, if_neg (fun h => hNe h.symm)]
+          exact congrArg (fun z => C.mul z (P.G_II m i)) htr
+      _ = P.G_II j i := pdisc_ring_eye_mul_left C P.G_II j i
+  have h_harm_const : ∀ (c : R) (i : Fin I),
+      disc_ringHarmonicInterior C P (fun _ => c) i = c := by
+    intro c i
+    unfold disc_ringHarmonicInterior
+    have h_lbi : ∀ k : Fin I,
+        disc_ringMatVec C (disc_ringTranspose P.L_BI) (fun _ => c) k =
+          C.neg (disc_ringMatVec C P.L_II (fun _ => c) k) := by
+      intro k
+      unfold disc_ringMatVec disc_ringTranspose
+      rw [← pdisc_ring_finSum_mul C B (fun b => P.L_BI b k) c,
+          ← pdisc_ring_finSum_mul C I (fun j => P.L_II k j) c]
+      have hn := hP.null_I k
+      rw [C.add_comm] at hn
+      have hneg : univRingFinSum C B (fun b => P.L_BI b k) =
+          C.neg (univRingFinSum C I (fun j => P.L_II k j)) := by
+        have h1 := congrArg (fun t => C.add (C.neg (univRingFinSum C I (fun j => P.L_II k j))) t) hn
+        dsimp only at h1
+        rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
+        exact h1
+      rw [hneg, pdisc_ring_neg_mul]
+    have h1 :
+        disc_ringMatVec C P.G_II (disc_ringMatVec C (disc_ringTranspose P.L_BI) (fun _ => c)) i =
+          C.neg (disc_ringMatVec C (disc_ringMatMul C P.G_II P.L_II) (fun _ => c) i) := by
+      rw [pdisc_ring_matVec_matMul C P.G_II P.L_II]
+      unfold disc_ringMatVec
+      rw [← pdisc_ring_finSum_neg C I]
+      exact pdisc_ring_finSum_congr C I (fun k => by
+        change C.mul (P.G_II i k) (disc_ringMatVec C (disc_ringTranspose P.L_BI) (fun _ => c) k) =
+               C.neg (C.mul (P.G_II i k) (disc_ringMatVec C P.L_II (fun _ => c) k))
+        rw [h_lbi k, pdisc_ring_mul_neg])
+    rw [h1, pdisc_ring_neg_neg]
+    have h2 :
+        disc_ringMatVec C (disc_ringMatMul C P.G_II P.L_II) (fun _ => c) i =
+          disc_ringMatVec C (disc_ringEye C I) (fun _ => c) i :=
+      pdisc_ring_finSum_congr C I (fun j => congrArg (fun z => C.mul z c) (hP.left_inv_II i j))
+    rw [h2, pdisc_ring_eye_matVec C (fun _ => c) i]
+  have dtn_decomp : ∀ (v_B : Fin B → R) (b : Fin B),
+      disc_ringSchurDtNOp C P v_B b =
+        C.add (disc_ringMatVec C P.L_BB v_B b)
+              (disc_ringMatVec C P.L_BI (disc_ringHarmonicInterior C P v_B) b) := by
+    intro v_B b
+    have h_fin_sub : ∀ (f g : Fin B → R),
+        univRingFinSum C B (fun c => C.sub (f c) (g c)) =
+          C.sub (univRingFinSum C B f) (univRingFinSum C B g) := by
+      intro f g
+      have hc : univRingFinSum C B (fun c => C.sub (f c) (g c)) =
+                univRingFinSum C B (fun c => C.add (f c) (C.neg (g c))) :=
+        pdisc_ring_finSum_congr C B (fun c => C.sub_def (f c) (g c))
+      rw [hc, pdisc_ring_finSum_add, pdisc_ring_finSum_neg, ← C.sub_def]
+    have hsub :
+        disc_ringSchurDtNOp C P v_B b =
+          C.sub (disc_ringMatVec C P.L_BB v_B b)
+                (disc_ringMatVec C
+                  (disc_ringMatMul C P.L_BI (disc_ringMatMul C P.G_II (disc_ringTranspose P.L_BI)))
+                  v_B b) := by
+      unfold disc_ringSchurDtNOp disc_ringMatVec disc_ringSchurDtNMatrix
+      rw [← h_fin_sub]
+      exact pdisc_ring_finSum_congr C B (fun c => pdisc_ring_sub_mul C _ _ (v_B c))
+    rw [hsub, pdisc_ring_matVec_matMul C P.L_BI, C.sub_def]
+    apply congrArg (fun z => C.add (disc_ringMatVec C P.L_BB v_B b) z)
+    show C.neg (univRingFinSum C I (fun i =>
+           C.mul (P.L_BI b i)
+             (disc_ringMatVec C (disc_ringMatMul C P.G_II (disc_ringTranspose P.L_BI)) v_B i))) =
+         univRingFinSum C I (fun i => C.mul (P.L_BI b i) (disc_ringHarmonicInterior C P v_B i))
+    rw [← pdisc_ring_finSum_neg C I]
+    refine pdisc_ring_finSum_congr C I (fun i => ?_)
+    rw [pdisc_ring_matVec_matMul C P.G_II (disc_ringTranspose P.L_BI) v_B i,
+        ← pdisc_ring_mul_neg C (P.L_BI b i)]
+    rfl
+  have hsym_mat : ∀ a b : Fin B,
+      disc_ringSchurDtNMatrix C P a b = disc_ringSchurDtNMatrix C P b a := by
+    intro a b
+    unfold disc_ringSchurDtNMatrix disc_ringMatMul disc_ringTranspose
+    rw [hP.sym_BB a b]
+    apply congrArg (fun z => C.sub (P.L_BB b a) z)
+    have h1 :
+        univRingFinSum C I (fun i => C.mul (P.L_BI a i)
+          (univRingFinSum C I (fun j => C.mul (P.G_II i j) (P.L_BI b j)))) =
+        univRingFinSum C I (fun i => univRingFinSum C I (fun j =>
+          C.mul (P.L_BI a i) (C.mul (P.G_II i j) (P.L_BI b j)))) :=
+      pdisc_ring_finSum_congr C I (fun i => pdisc_ring_mul_finSum C I (P.L_BI a i) _)
+    rw [h1, pdisc_ring_finSum_comm C I I]
+    refine pdisc_ring_finSum_congr C I (fun j => ?_)
+    rw [pdisc_ring_mul_finSum C I (P.L_BI b j)]
+    refine pdisc_ring_finSum_congr C I (fun i => ?_)
+    rw [h_gsym i j, ← C.mul_assoc (P.L_BI a i) (P.G_II j i) (P.L_BI b j),
+        C.mul_comm (C.mul (P.L_BI a i) (P.G_II j i)) (P.L_BI b j),
+        C.mul_comm (P.L_BI a i) (P.G_II j i)]
+  have hsym_op : ∀ u v : Fin B → R,
+      univRingDot C u (disc_ringSchurDtNOp C P v) =
+        univRingDot C (disc_ringSchurDtNOp C P u) v := by
+    intro u v
+    unfold disc_ringSchurDtNOp
+    rw [pdisc_ring_dot_matVec_transpose C (disc_ringSchurDtNMatrix C P) u v]
+    unfold univRingDot disc_ringMatVec disc_ringTranspose
+    exact pdisc_ring_finSum_congr C B (fun b => congrArg (fun z => C.mul z (v b))
+      (pdisc_ring_finSum_congr C B (fun a => congrArg (fun w => C.mul w (u a)) (hsym_mat a b))))
+  have hnull_const : ∀ (c : R) (b : Fin B),
+      disc_ringSchurDtNOp C P (fun _ => c) b = C.zero := by
+    intro c b
+    rw [dtn_decomp (fun _ => c) b]
+    have hext :
+        disc_ringMatVec C P.L_BI (disc_ringHarmonicInterior C P (fun _ => c)) b =
+          disc_ringMatVec C P.L_BI (fun _ => c) b :=
+      pdisc_ring_finSum_congr C I (fun i =>
+        congrArg (fun z => C.mul (P.L_BI b i) z) (h_harm_const c i))
+    rw [hext]
+    unfold disc_ringMatVec
+    rw [← pdisc_ring_finSum_mul C B (fun b' => P.L_BB b b') c,
+        ← pdisc_ring_finSum_mul C I (fun i => P.L_BI b i) c,
+        ← C.right_distrib, hP.null_B b, pdisc_ring_zero_mul]
+  refine ⟨h_gsym, h_harm_const, hsym_mat, hsym_op, hnull_const, ?_⟩
+  intro v_B
+  let v_I := disc_ringHarmonicInterior C P v_B
+  let w := disc_ringMatVec C (disc_ringTranspose P.L_BI) v_B
+  have hint_kcl : ∀ i : Fin I, C.add (w i) (disc_ringMatVec C P.L_II v_I i) = C.zero := by
+    intro i
+    have hneg_mv :
+        disc_ringMatVec C P.L_II v_I i =
+          C.neg (disc_ringMatVec C (disc_ringMatMul C P.L_II P.G_II) w i) := by
+      rw [pdisc_ring_matVec_matMul C P.L_II P.G_II w i]
+      unfold disc_ringMatVec
+      rw [← pdisc_ring_finSum_neg C I]
+      exact pdisc_ring_finSum_congr C I (fun k => pdisc_ring_mul_neg C (P.L_II i k) _)
+    have hc :
+        disc_ringMatVec C (disc_ringMatMul C P.L_II P.G_II) w i =
+          disc_ringMatVec C (disc_ringEye C I) w i :=
+      pdisc_ring_finSum_congr C I (fun k => congrArg (fun z => C.mul z (w k)) (hP.right_inv_II i k))
+    rw [hneg_mv, hc, pdisc_ring_eye_matVec C w i, C.add_neg_cancel]
+  have horth :
+      C.add (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I))
+            (univRingDot C v_I (disc_ringMatVec C P.L_II v_I)) = C.zero := by
+    rw [pdisc_ring_dot_matVec_transpose C P.L_BI v_B v_I]
+    change C.add (univRingDot C w v_I) (univRingDot C v_I (disc_ringMatVec C P.L_II v_I)) = C.zero
+    unfold univRingDot
+    have hcomm :
+        univRingFinSum C I (fun i => C.mul (w i) (v_I i)) =
+          univRingFinSum C I (fun i => C.mul (v_I i) (w i)) :=
+      pdisc_ring_finSum_congr C I (fun i => C.mul_comm (w i) (v_I i))
+    rw [hcomm, ← pdisc_ring_finSum_add C I]
+    have hzero_pt :
+        univRingFinSum C I (fun i => C.add (C.mul (v_I i) (w i))
+                                           (C.mul (v_I i) (disc_ringMatVec C P.L_II v_I i))) =
+        univRingFinSum C I (fun _ => C.zero) := by
+      refine pdisc_ring_finSum_congr C I (fun i => ?_)
+      rw [← C.left_distrib, hint_kcl i, pdisc_ring_mul_zero]
+    have hsum0 : ∀ n : Nat, univRingFinSum C n (fun _ => C.zero) = C.zero := by
+      intro n
+      induction n with
+      | zero => rfl
+      | succ k ih => rw [pdisc_ring_finSum_succ, ih, C.add_zero]
+    rw [hzero_pt, hsum0 I]
+  have hsplit :
+      univRingDot C v_B (disc_ringSchurDtNOp C P v_B) =
+        C.add (univRingDot C v_B (disc_ringMatVec C P.L_BB v_B))
+              (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I)) := by
+    unfold univRingDot
+    rw [← pdisc_ring_finSum_add C B]
+    refine pdisc_ring_finSum_congr C B (fun b => ?_)
+    rw [dtn_decomp v_B b, C.left_distrib]
+  unfold disc_ringFullDirichletEnergy
+  dsimp only
+  rw [hsplit,
+      C.add_assoc (univRingDot C v_B (disc_ringMatVec C P.L_BB v_B))
+        (C.add (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I))
+               (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I)))
+        (univRingDot C v_I (disc_ringMatVec C P.L_II v_I)),
+      C.add_assoc (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I))
+        (univRingDot C v_B (disc_ringMatVec C P.L_BI v_I))
+        (univRingDot C v_I (disc_ringMatVec C P.L_II v_I)),
+      horth, C.add_zero]
+
+/-! ### 36. Lift 62 (`M185.4` + `M76` → `m177_CommRingCore R`): Non-Commutative `2×2` Sylvester Casimir Reciprocity & `SU(1,1)` Bogoliubov Squeezing Group -/
+
+def disc_ringMat2Sub {R : Type u} (C : m177_CommRingCore R)
+    (A B : disc_RingMat2 R) : disc_RingMat2 R :=
+  ⟨C.sub A.a11 B.a11, C.sub A.a12 B.a12, C.sub A.a21 B.a21, C.sub A.a22 B.a22⟩
+
+def disc_ringBogoliubovMat {R : Type u} (u v : R) : disc_RingMat2 R :=
+  ⟨u, v, v, u⟩
+
+/-- **Discovered Lift 62 (`disc_ring_casimir_sylvester_and_su11_bogoliubov_group`)**:
+    Unifies `M185.4` (Weinstein–Aronszajn / Sylvester non-commutative `2×2` Casimir determinant
+    and trace reciprocity) with `M76` (`SU(1, 1)` Bogoliubov hyperbolic squeezing group closure &
+    inversion) over **any** commutative ring `C : m177_CommRingCore R` (`0` order, `0` division):
+    1. Exact `2×2` trace cyclicity `tr(AB) = tr(BA)`, determinant multiplicativity
+       `det(AB) = det(A) * det(B) = det(BA)`, characteristic expansion
+       `det(I - M) = (1 - tr(M)) + det(M)`, and **Sylvester's Non-Commutative Casimir Reciprocity**
+       `det(I - AB) = det(I - BA)`;
+    2. **Hyperbolic `SU(1, 1)` Bogoliubov Group Law**: for `bogMat(u, v) = [[u, v], [v, u]]`,
+       `(u1 u2 + v1 v2)² - (u1 v2 + v1 u2)² = (u1² - v1²) * (u2² - v2²)` (`= 1` when factors `= 1`),
+       and `bogMat(u, v) * bogMat(u, -v) = I` whenever `u² - v² = 1`! -/
+theorem disc_ring_casimir_sylvester_and_su11_bogoliubov_group
+    {R : Type u} (C : m177_CommRingCore R) :
+    (∀ A B : disc_RingMat2 R,
+      disc_ringMat2Trace C (disc_ringMat2Mul C A B) = disc_ringMat2Trace C (disc_ringMat2Mul C B A) ∧
+      disc_ringMat2Det C (disc_ringMat2Mul C A B) =
+        C.mul (disc_ringMat2Det C A) (disc_ringMat2Det C B) ∧
+      disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) A) =
+        C.add (C.sub C.one (disc_ringMat2Trace C A)) (disc_ringMat2Det C A) ∧
+      disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) (disc_ringMat2Mul C A B)) =
+        disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) (disc_ringMat2Mul C B A))) ∧
+    (∀ u1 v1 u2 v2 : R,
+      let u12 := C.add (C.mul u1 u2) (C.mul v1 v2)
+      let v12 := C.add (C.mul u1 v2) (C.mul v1 u2)
+      C.sub (C.mul u12 u12) (C.mul v12 v12) =
+        C.mul (C.sub (C.mul u1 u1) (C.mul v1 v1)) (C.sub (C.mul u2 u2) (C.mul v2 v2)) ∧
+      (C.sub (C.mul u1 u1) (C.mul v1 v1) = C.one →
+       disc_ringMat2Mul C (disc_ringBogoliubovMat u1 v1) (disc_ringBogoliubovMat u1 (C.neg v1)) =
+         disc_ringMat2Id C)) := by
+  have h_tr : ∀ A B : disc_RingMat2 R,
+      disc_ringMat2Trace C (disc_ringMat2Mul C A B) = disc_ringMat2Trace C (disc_ringMat2Mul C B A) := by
+    intro A B
+    unfold disc_ringMat2Trace disc_ringMat2Mul
+    show C.add (C.add (C.mul A.a11 B.a11) (C.mul A.a12 B.a21))
+               (C.add (C.mul A.a21 B.a12) (C.mul A.a22 B.a22)) =
+         C.add (C.add (C.mul B.a11 A.a11) (C.mul B.a12 A.a21))
+               (C.add (C.mul B.a21 A.a12) (C.mul B.a22 A.a22))
+    rw [C.mul_comm A.a11 B.a11, C.mul_comm A.a12 B.a21,
+        C.mul_comm A.a21 B.a12, C.mul_comm A.a22 B.a22,
+        pdisc_ring_add_add_add_comm]
+  have h_char : ∀ M : disc_RingMat2 R,
+      disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) M) =
+        C.add (C.sub C.one (disc_ringMat2Trace C M)) (disc_ringMat2Det C M) := by
+    intro M
+    unfold disc_ringMat2Det disc_ringMat2Sub disc_ringMat2Id disc_ringMat2Trace
+    dsimp only
+    have h0 : C.mul (C.sub C.zero M.a12) (C.sub C.zero M.a21) = C.mul M.a12 M.a21 := by
+      rw [C.sub_def C.zero M.a12, C.zero_add,
+          C.sub_def C.zero M.a21, C.zero_add,
+          pdisc_ring_neg_mul, pdisc_ring_mul_neg, pdisc_ring_neg_neg]
+    rw [h0, pdisc_ring_sub_mul C C.one M.a11 (C.sub C.one M.a22),
+        C.one_mul, pdisc_ring_mul_sub C M.a11 C.one M.a22, C.mul_one]
+    calc C.sub (C.sub (C.sub C.one M.a22) (C.sub M.a11 (C.mul M.a11 M.a22)))
+               (C.mul M.a12 M.a21)
+      _ = C.sub (C.add (C.sub C.one (C.add M.a11 M.a22)) (C.mul M.a11 M.a22))
+                (C.mul M.a12 M.a21) := by
+          apply congrArg (fun z => C.sub z (C.mul M.a12 M.a21))
+          rw [C.sub_def (C.sub C.one M.a22) _,
+              C.sub_def C.one M.a22, C.sub_def M.a11 (C.mul M.a11 M.a22),
+              pdisc_ring_neg_add, pdisc_ring_neg_neg,
+              ← C.add_assoc (C.add C.one (C.neg M.a22)) (C.neg M.a11) (C.mul M.a11 M.a22),
+              C.add_assoc C.one (C.neg M.a22) (C.neg M.a11),
+              C.add_comm (C.neg M.a22) (C.neg M.a11),
+              ← pdisc_ring_neg_add C M.a11 M.a22, ← C.sub_def]
+      _ = C.add (C.sub C.one (C.add M.a11 M.a22))
+                (C.sub (C.mul M.a11 M.a22) (C.mul M.a12 M.a21)) := by
+          rw [C.sub_def, C.add_assoc, ← C.sub_def]
+  refine ⟨fun A B => ⟨h_tr A B, pdisc_ring_mat2_det_mul C A B, h_char A, ?_⟩, ?_⟩
+  · rw [h_char (disc_ringMat2Mul C A B), h_char (disc_ringMat2Mul C B A),
+        h_tr A B, pdisc_ring_mat2_det_mul C A B, pdisc_ring_mat2_det_mul C B A,
+        C.mul_comm (disc_ringMat2Det C A)]
+  · intro u1 v1 u2 v2
+    have h_bog := pdisc_ring_mat2_det_mul C (disc_ringBogoliubovMat u1 v1) (disc_ringBogoliubovMat u2 v2)
+    unfold disc_ringBogoliubovMat disc_ringMat2Mul disc_ringMat2Det at h_bog
+    dsimp only at h_bog
+    have h_sym_prod :
+        C.mul (C.add (C.mul u1 u2) (C.mul v1 v2)) (C.add (C.mul v1 v2) (C.mul u1 u2)) =
+          C.mul (C.add (C.mul u1 u2) (C.mul v1 v2)) (C.add (C.mul u1 u2) (C.mul v1 v2)) := by
+      rw [C.add_comm (C.mul v1 v2) (C.mul u1 u2)]
+    have h_sym_off :
+        C.mul (C.add (C.mul u1 v2) (C.mul v1 u2)) (C.add (C.mul v1 u2) (C.mul u1 v2)) =
+          C.mul (C.add (C.mul u1 v2) (C.mul v1 u2)) (C.add (C.mul u1 v2) (C.mul v1 u2)) := by
+      rw [C.add_comm (C.mul v1 u2) (C.mul u1 v2)]
+    rw [h_sym_prod, h_sym_off] at h_bog
+    refine ⟨h_bog, fun h_unit => ?_⟩
+    unfold disc_ringBogoliubovMat disc_ringMat2Mul disc_ringMat2Id
+    apply pdisc_ring_mat2_ext
+    · show C.add (C.mul u1 u1) (C.mul v1 (C.neg v1)) = C.one
+      rw [pdisc_ring_mul_neg, ← C.sub_def, h_unit]
+    · show C.add (C.mul u1 (C.neg v1)) (C.mul v1 u1) = C.zero
+      rw [pdisc_ring_mul_neg, C.mul_comm v1 u1, C.neg_add_cancel]
+    · show C.add (C.mul v1 u1) (C.mul u1 (C.neg v1)) = C.zero
+      rw [pdisc_ring_mul_neg, C.mul_comm v1 u1, C.add_neg_cancel]
+    · show C.add (C.mul v1 (C.neg v1)) (C.mul u1 u1) = C.one
+      rw [C.add_comm, pdisc_ring_mul_neg, ← C.sub_def, h_unit]
+
+end Batch4CommRingWeilJetNonlinearOnsagerCasimir
+
+
+section Batch4NonOrderedFieldWeilNonlinearOnsagerCasimir
+
+/-! ### 37. Lift 58 (`M186.16/20/43` + `M185.15` → `[NonOrderedField K]`): Weil 2-Jet Unit Inversion, Power Shielding & Casimir Stiffness -/
+
+def disc_nofForceJet {K : Type u} [NonOrderedField K] (U : m186d_Jet2 K) : K :=
+  -(U.d1 / U.val)
+
+def disc_nofStiffnessJet {K : Type u} [NonOrderedField K] (U : m186d_Jet2 K) : K :=
+  (((1 : K) + 1) * U.d2 * U.val - U.d1 * U.d1) / (U.val * U.val)
+
+def disc_nofBridgeNullPower {K : Type u} [NonOrderedField K] (R1 R2 R3 R4 : K) : K :=
+  let diff := R2 / (R1 + R2) - R4 / (R3 + R4)
+  diff * diff
+
+/-- **Discovered Lift 58 (`disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle`)**:
+    Unifies `Module_186`'s Weil 2-jet sensitivity algebra (`T186.16`), antithetic Wheatstone null
+    stability (`T186.20`), and 3-opamp instrumentation CMRR tolerance invariance (`T186.43`) with
+    `M185.15`'s logarithmic Casimir force/stiffness 2-jet homomorphism over **any** `[NonOrderedField K]`:
+    1. Two-sided unit inverse `m186d_mulJet2 x (m186d_invJet2 x) = 1` (`x.val ≠ 0`), and for
+       **arbitrary perturbed match 2-jet** `u = ⟨1, δ1, δ2⟩` (`(1 : K) + 1 ≠ 0`),
+       `m186d_powerMatchJet2 ⟨1, δ1, δ2⟩ = ⟨1, 0, -((δ1 * δ1) / 4)⟩` (`d1 = 0` stationary shielding
+       and zero dependence on `δ2`!);
+    2. Logarithmic force & stiffness 2-jet additive homomorphism on `U * V` (`U.val ≠ 0, V.val ≠ 0`);
+    3. Order-free antithetic Wheatstone bridge null power `(R(1+δ), R(1-δ), R(1-δ), R(1+δ)) ↦ δ²`
+       (`R ≠ 0, 2 ≠ 0`) and 3-opamp CMRR unity cancellation `(1 + α) * V_cm - α * V_cm = V_cm`! -/
+theorem disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle
+    {K : Type u} [NonOrderedField K] :
+    ((∀ x : m186d_Jet2 K, x.val ≠ 0 →
+        m186d_mulJet2 x (m186d_invJet2 x) = m186d_oneJet2 ∧
+        m186d_mulJet2 (m186d_invJet2 x) x = m186d_oneJet2) ∧
+     ((1 : K) + 1 ≠ 0 →
+        ∀ (δ1 δ2 : K),
+          m186d_powerMatchJet2 (⟨(1 : K), δ1, δ2⟩ : m186d_Jet2 K) =
+            ⟨(1 : K), 0, -((δ1 * δ1) / (((1 : K) + 1) * ((1 : K) + 1)))⟩ ∧
+          (m186d_powerMatchJet2 (⟨(1 : K), δ1, δ2⟩ : m186d_Jet2 K)).d1 = 0)) ∧
+    (∀ (U V : m186d_Jet2 K), U.val ≠ 0 → V.val ≠ 0 →
+      (m186d_mulJet2 U V).val ≠ 0 ∧
+      disc_nofForceJet (m186d_mulJet2 U V) = disc_nofForceJet U + disc_nofForceJet V ∧
+      disc_nofStiffnessJet (m186d_mulJet2 U V) = disc_nofStiffnessJet U + disc_nofStiffnessJet V) ∧
+    (((1 : K) + 1 ≠ 0 →
+        ∀ (R0 δ : K), R0 ≠ 0 →
+          disc_nofBridgeNullPower
+            (R0 * ((1 : K) + δ)) (R0 * ((1 : K) - δ))
+            (R0 * ((1 : K) - δ)) (R0 * ((1 : K) + δ)) = δ * δ) ∧
+     (∀ (α V_cm : K), ((1 : K) + α) * V_cm - α * V_cm = V_cm)) := by
+  have h186 := m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity (K := K)
+  refine ⟨⟨h186.2.2.2.1, ?_⟩, ?_, ⟨?_, ?_⟩⟩
+  · intro h2 δ1 δ2
+    let two := (1 : K) + 1
+    let four := two * two
+    have h4_ne : four ≠ 0 := NonOrderedField.mul_ne_zero h2 h2
+    have h4_eq : (4 : K) = four := by
+      show ((1 : K) + 1) + ((1 : K) + 1) = ((1 : K) + 1) * ((1 : K) + 1)
+      rw [disc_nof_left_distrib, disc_nof_mul_one]
+    have h22 : two + two = four := h4_eq
+    let u : m186d_Jet2 K := ⟨1, δ1, δ2⟩
+    let num := m186d_mulJet2 (m186d_constJet2 4) u
+    let den := m186d_sqJet2 (m186d_addJet2 m186d_oneJet2 u)
+    let target : m186d_Jet2 K := ⟨1, 0, -((δ1 * δ1) / four)⟩
+    have h_num : num = ⟨four, four * δ1, four * δ2⟩ := by
+      apply pdisc_jet2_ext
+      · show (4 : K) * 1 = four
+        rw [disc_nof_mul_one, h4_eq]
+      · show (4 : K) * δ1 + (0 : K) * 1 = four * δ1
+        rw [disc_nof_zero_mul, disc_nof_add_zero, h4_eq]
+      · show ((4 : K) * δ2 + (0 : K) * δ1) + (0 : K) * 1 = four * δ2
+        rw [disc_nof_zero_mul, disc_nof_zero_mul, disc_nof_add_zero, disc_nof_add_zero, h4_eq]
+    have h_den : den = ⟨four, four * δ1, four * δ2 + δ1 * δ1⟩ := by
+      apply pdisc_jet2_ext
+      · rfl
+      · show two * ((0 : K) + δ1) + ((0 : K) + δ1) * two = four * δ1
+        rw [disc_nof_zero_add, disc_nof_mul_comm δ1 two, ← disc_nof_right_distrib two two δ1, h22]
+      · show (two * ((0 : K) + δ2) + ((0 : K) + δ1) * ((0 : K) + δ1)) +
+             ((0 : K) + δ2) * two = four * δ2 + δ1 * δ1
+        rw [disc_nof_zero_add, disc_nof_zero_add, disc_nof_mul_comm δ2 two,
+            disc_nof_add_comm (two * δ2) (δ1 * δ1),
+            disc_nof_add_assoc (δ1 * δ1) (two * δ2) (two * δ2),
+            ← disc_nof_right_distrib two two δ2, h22,
+            disc_nof_add_comm (δ1 * δ1)]
+    have h_den_val : den.val ≠ 0 := by
+      rw [h_den]; exact h4_ne
+    have h_prod : m186d_mulJet2 den target = num := by
+      rw [h_den, h_num]
+      apply pdisc_jet2_ext
+      · exact disc_nof_mul_one four
+      · show four * 0 + (four * δ1) * 1 = four * δ1
+        rw [disc_nof_mul_zero, disc_nof_mul_one, disc_nof_zero_add]
+      · show (four * (-((δ1 * δ1) / four)) + (four * δ1) * 0) +
+             (four * δ2 + δ1 * δ1) * 1 = four * δ2
+        rw [disc_nof_mul_neg, NonOrderedField.mul_div_cancel_left (δ1 * δ1) h4_ne,
+            disc_nof_mul_zero, disc_nof_add_zero, disc_nof_mul_one,
+            disc_nof_add_comm (four * δ2) (δ1 * δ1),
+            ← disc_nof_add_assoc (-(δ1 * δ1)) (δ1 * δ1) (four * δ2),
+            disc_nof_neg_add_cancel, disc_nof_zero_add]
+    have h_eval : m186d_powerMatchJet2 u = target := by
+      change m186d_mulJet2 num (m186d_invJet2 den) = target
+      calc m186d_mulJet2 num (m186d_invJet2 den)
+        _ = m186d_mulJet2 (m186d_mulJet2 den target) (m186d_invJet2 den) := by rw [← h_prod]
+        _ = m186d_mulJet2 (m186d_mulJet2 target den) (m186d_invJet2 den) := by
+            rw [(h186.2.2.1 den target target).1]
+        _ = m186d_mulJet2 target (m186d_mulJet2 den (m186d_invJet2 den)) :=
+            (h186.2.2.1 target den (m186d_invJet2 den)).2.1
+        _ = m186d_mulJet2 target m186d_oneJet2 := by
+            rw [(h186.2.2.2.1 den h_den_val).1]
+        _ = target := (m186d_jet2CommRingCore K).mul_one target
+    exact ⟨h_eval, by rw [h_eval]⟩
+  · intro U V hU hV
+    have hUV : U.val * V.val ≠ 0 := NonOrderedField.mul_ne_zero hU hV
+    have h_force :
+        disc_nofForceJet (m186d_mulJet2 U V) = disc_nofForceJet U + disc_nofForceJet V := by
+      unfold disc_nofForceJet
+      show -((U.val * V.d1 + U.d1 * V.val) / (U.val * V.val)) =
+           -(U.d1 / U.val) + -(V.d1 / V.val)
+      rw [← disc_nof_neg_add]
+      apply congrArg (fun z => -z)
+      apply pdisc_nof_div_eq_of_eq_mul hUV
+      symm
+      calc (U.d1 / U.val + V.d1 / V.val) * (U.val * V.val)
+        _ = ((U.d1 / U.val) * U.val) * V.val + ((V.d1 / V.val) * V.val) * U.val := by
+            rw [disc_nof_right_distrib,
+                ← disc_nof_mul_assoc (U.d1 / U.val) U.val V.val,
+                disc_nof_mul_comm U.val V.val,
+                ← disc_nof_mul_assoc (V.d1 / V.val) V.val U.val]
+        _ = U.val * V.d1 + U.d1 * V.val := by
+            rw [pdisc_nof_div_mul_cancel U.d1 hU, pdisc_nof_div_mul_cancel V.d1 hV,
+                disc_nof_mul_comm V.d1 U.val, disc_nof_add_comm]
+    have h_stiff :
+        disc_nofStiffnessJet (m186d_mulJet2 U V) =
+          disc_nofStiffnessJet U + disc_nofStiffnessJet V := by
+      unfold disc_nofStiffnessJet
+      let two := (1 : K) + 1
+      have hU2 : U.val * U.val ≠ 0 := NonOrderedField.mul_ne_zero hU hU
+      have hV2 : V.val * V.val ≠ 0 := NonOrderedField.mul_ne_zero hV hV
+      have hUV2 : (U.val * V.val) * (U.val * V.val) ≠ 0 := NonOrderedField.mul_ne_zero hUV hUV
+      apply pdisc_nof_div_eq_of_eq_mul hUV2
+      symm
+      have h_uv_sq : (U.val * V.val) * (U.val * V.val) = (U.val * U.val) * (V.val * V.val) :=
+        disc_nof_mul_mul_mul_comm U.val V.val U.val V.val
+      rw [h_uv_sq, disc_nof_right_distrib,
+          ← disc_nof_mul_assoc _ (U.val * U.val) (V.val * V.val),
+          pdisc_nof_div_mul_cancel _ hU2,
+          disc_nof_mul_comm (U.val * U.val) (V.val * V.val),
+          ← disc_nof_mul_assoc _ (V.val * V.val) (U.val * U.val),
+          pdisc_nof_div_mul_cancel _ hV2]
+      show (two * U.d2 * U.val - U.d1 * U.d1) * (V.val * V.val) +
+           (two * V.d2 * V.val - V.d1 * V.d1) * (U.val * U.val) =
+           two * ((U.val * V.d2 + U.d1 * V.d1) + U.d2 * V.val) * (U.val * V.val) -
+           (U.val * V.d1 + U.d1 * V.val) * (U.val * V.d1 + U.d1 * V.val)
+      have h_sq_d1 :
+          (U.val * V.d1 + U.d1 * V.val) * (U.val * V.d1 + U.d1 * V.val) =
+            ((U.val * U.val) * (V.d1 * V.d1) + (U.d1 * U.d1) * (V.val * V.val)) +
+            two * ((U.d1 * V.d1) * (U.val * V.val)) := by
+        let A := U.val * V.d1
+        let B := U.d1 * V.val
+        have hAA : A * A = (U.val * U.val) * (V.d1 * V.d1) :=
+          disc_nof_mul_mul_mul_comm U.val V.d1 U.val V.d1
+        have hBB : B * B = (U.d1 * U.d1) * (V.val * V.val) :=
+          disc_nof_mul_mul_mul_comm U.d1 V.val U.d1 V.val
+        have hAB : A * B = (U.d1 * V.d1) * (U.val * V.val) := by
+          calc (U.val * V.d1) * (U.d1 * V.val)
+            _ = (U.val * U.d1) * (V.d1 * V.val) :=
+                disc_nof_mul_mul_mul_comm U.val V.d1 U.d1 V.val
+            _ = (U.d1 * U.val) * (V.d1 * V.val) := by rw [disc_nof_mul_comm U.val U.d1]
+            _ = (U.d1 * V.d1) * (U.val * V.val) :=
+                disc_nof_mul_mul_mul_comm U.d1 U.val V.d1 V.val
+        have hBA : B * A = (U.d1 * V.d1) * (U.val * V.val) := by
+          rw [disc_nof_mul_comm B A]; exact hAB
+        calc (A + B) * (A + B)
+          _ = (A * A + A * B) + (B * A + B * B) := by
+              rw [disc_nof_right_distrib A B (A + B),
+                  disc_nof_left_distrib A A B,
+                  disc_nof_left_distrib B A B]
+          _ = (A * A + B * B) + (A * B + B * A) := by
+              rw [disc_nof_add_comm (B * A) (B * B),
+                  disc_nof_add_add_add_comm (A * A) (A * B) (B * B) (B * A)]
+          _ = ((U.val * U.val) * (V.d1 * V.d1) + (U.d1 * U.d1) * (V.val * V.val)) +
+              two * ((U.d1 * V.d1) * (U.val * V.val)) := by
+              rw [hAA, hBB, hAB, hBA, disc_nof_right_distrib 1 1 _, disc_nof_one_mul]
+      have h_d2_expand :
+          two * ((U.val * V.d2 + U.d1 * V.d1) + U.d2 * V.val) * (U.val * V.val) =
+            ((two * V.d2 * V.val) * (U.val * U.val) + (two * U.d2 * U.val) * (V.val * V.val)) +
+            two * ((U.d1 * V.d1) * (U.val * V.val)) := by
+        have t1 : (two * (U.val * V.d2)) * (U.val * V.val) =
+                  (two * V.d2 * V.val) * (U.val * U.val) := by
+          calc (two * (U.val * V.d2)) * (U.val * V.val)
+            _ = two * ((U.val * V.d2) * (U.val * V.val)) := disc_nof_mul_assoc two _ _
+            _ = two * ((U.val * U.val) * (V.d2 * V.val)) := by
+                rw [disc_nof_mul_mul_mul_comm U.val V.d2 U.val V.val]
+            _ = (two * (V.d2 * V.val)) * (U.val * U.val) := by
+                rw [disc_nof_mul_comm (U.val * U.val) (V.d2 * V.val), ← disc_nof_mul_assoc]
+            _ = (two * V.d2 * V.val) * (U.val * U.val) := by
+                rw [← disc_nof_mul_assoc two V.d2 V.val]
+        have t2 : (two * (U.d2 * V.val)) * (U.val * V.val) =
+                  (two * U.d2 * U.val) * (V.val * V.val) := by
+          calc (two * (U.d2 * V.val)) * (U.val * V.val)
+            _ = two * ((U.d2 * V.val) * (U.val * V.val)) := disc_nof_mul_assoc two _ _
+            _ = two * ((U.d2 * U.val) * (V.val * V.val)) := by
+                rw [disc_nof_mul_mul_mul_comm U.d2 V.val U.val V.val]
+            _ = (two * U.d2 * U.val) * (V.val * V.val) := by
+                rw [← disc_nof_mul_assoc two (U.d2 * U.val) _, ← disc_nof_mul_assoc two U.d2 U.val]
+        rw [disc_nof_left_distrib two, disc_nof_left_distrib two,
+            disc_nof_right_distrib, disc_nof_right_distrib,
+            t1, t2, disc_nof_mul_assoc two (U.d1 * V.d1) (U.val * V.val),
+            disc_nof_add_comm ((two * V.d2 * V.val) * (U.val * U.val))
+                              (two * ((U.d1 * V.d1) * (U.val * V.val))),
+            disc_nof_add_assoc (two * ((U.d1 * V.d1) * (U.val * V.val))),
+            disc_nof_add_comm (two * ((U.d1 * V.d1) * (U.val * V.val)))]
+      rw [h_sq_d1, h_d2_expand]
+      let P_U := (two * U.d2 * U.val) * (V.val * V.val)
+      let P_V := (two * V.d2 * V.val) * (U.val * U.val)
+      let Q_U := (U.d1 * U.d1) * (V.val * V.val)
+      let Q_V := (V.d1 * V.d1) * (U.val * U.val)
+      let C_mid := two * ((U.d1 * V.d1) * (U.val * V.val))
+      have hQV_comm : (U.val * U.val) * (V.d1 * V.d1) = Q_V :=
+        disc_nof_mul_comm (U.val * U.val) (V.d1 * V.d1)
+      rw [hQV_comm, disc_nof_sub_mul, disc_nof_sub_mul]
+      show (P_U - Q_U) + (P_V - Q_V) = ((P_V + P_U) + C_mid) - ((Q_V + Q_U) + C_mid)
+      calc (P_U - Q_U) + (P_V - Q_V)
+        _ = (P_V + P_U) - (Q_V + Q_U) := by
+            rw [disc_nof_add_comm (P_U - Q_U) (P_V - Q_V),
+                disc_nof_sub_def P_V Q_V, disc_nof_sub_def P_U Q_U,
+                disc_nof_add_add_add_comm P_V (-Q_V) P_U (-Q_U),
+                ← disc_nof_neg_add Q_V Q_U, ← disc_nof_sub_def]
+        _ = ((P_V + P_U) + C_mid) - ((Q_V + Q_U) + C_mid) := by
+            rw [disc_nof_sub_def ((P_V + P_U) + C_mid) _,
+                disc_nof_neg_add (Q_V + Q_U) C_mid,
+                disc_nof_add_add_add_comm (P_V + P_U) C_mid (-(Q_V + Q_U)) (-C_mid),
+                disc_nof_add_neg_cancel, disc_nof_add_zero, ← disc_nof_sub_def]
+    exact ⟨hUV, h_force, h_stiff⟩
+  · intro h2 R0 δ hR0
+    unfold disc_nofBridgeNullPower
+    let two := (1 : K) + 1
+    have h_sum1 : R0 * ((1 : K) + δ) + R0 * ((1 : K) - δ) = R0 * two := by
+      rw [← disc_nof_left_distrib, disc_nof_sub_def 1 δ,
+          disc_nof_add_add_add_comm 1 δ 1 (-δ), disc_nof_add_neg_cancel, disc_nof_add_zero]
+    have h_sum2 : R0 * ((1 : K) - δ) + R0 * ((1 : K) + δ) = R0 * two := by
+      rw [disc_nof_add_comm]; exact h_sum1
+    have hR2_ne : R0 * two ≠ 0 := NonOrderedField.mul_ne_zero hR0 h2
+    have h_cancel : ∀ x : K, (R0 * x) / (R0 * two) = x / two := by
+      intro x
+      apply pdisc_nof_div_eq_of_eq_mul hR2_ne
+      calc R0 * x
+        _ = R0 * ((x / two) * two) := by rw [pdisc_nof_div_mul_cancel x h2]
+        _ = (x / two) * (R0 * two) := by
+            rw [← disc_nof_mul_assoc R0 (x / two) two, disc_nof_mul_comm R0 (x / two),
+                disc_nof_mul_assoc (x / two) R0 two]
+    dsimp only
+    rw [h_sum1, h_sum2, h_cancel ((1 : K) - δ), h_cancel ((1 : K) + δ)]
+    have h_diff : ((1 : K) - δ) / two - ((1 : K) + δ) / two = -δ := by
+      apply pdisc_nof_eq_of_mul_right_cancel h2
+      rw [disc_nof_sub_mul,
+          pdisc_nof_div_mul_cancel _ h2, pdisc_nof_div_mul_cancel _ h2,
+          disc_nof_sub_def ((1 : K) - δ) ((1 : K) + δ),
+          disc_nof_sub_def 1 δ, disc_nof_neg_add 1 δ,
+          disc_nof_add_add_add_comm 1 (-δ) (-1) (-δ),
+          disc_nof_add_neg_cancel, disc_nof_zero_add,
+          disc_nof_neg_mul, disc_nof_mul_comm δ two,
+          disc_nof_right_distrib 1 1 δ, disc_nof_one_mul, disc_nof_neg_add]
+    rw [h_diff, disc_nof_neg_mul_neg]
+  · intro α V_cm
+    rw [disc_nof_right_distrib, disc_nof_one_mul, disc_nof_sub_def,
+        disc_nof_add_assoc, disc_nof_add_neg_cancel, disc_nof_add_zero]
+
+/-! ### 38. Lift 59 (`Core.9` + `W02a.32` → `[NonOrderedField K]`): Cubic Varactor, Quartic Bregman & Intercalation Gibbs Laws -/
+
+def disc_nofQCubic {K : Type u} [NonOrderedField K] (C0 alpha v : K) : K :=
+  C0 * v + alpha * (v * (v * v))
+
+def disc_nofUCubic {K : Type u} [NonOrderedField K] (C0 alpha v : K) : K :=
+  let two := (1 : K) + 1
+  let three := two + 1
+  let four := two * two
+  (C0 * (v * v)) / two + ((three * alpha) * ((v * v) * (v * v))) / four
+
+def disc_nofDCubic {K : Type u} [NonOrderedField K] (C0 alpha v0 v1 : K) : K :=
+  C0 + alpha * (((v1 * v1) + v1 * v0) + (v0 * v0))
+
+def disc_nofVBarCubic {K : Type u} [NonOrderedField K] (C0 alpha v0 v1 : K) : K :=
+  let two := (1 : K) + 1
+  let three := two + 1
+  let four := two * two
+  (((C0 * (v1 + v0)) / two) +
+   (((three * alpha) * (v1 + v0)) * ((v1 * v1) + (v0 * v0))) / four) /
+    disc_nofDCubic C0 alpha v0 v1
+
+def disc_nofBregmanCubic {K : Type u} [NonOrderedField K] (C0 alpha v vf : K) : K :=
+  (disc_nofUCubic C0 alpha v - disc_nofUCubic C0 alpha vf) -
+    vf * (disc_nofQCubic C0 alpha v - disc_nofQCubic C0 alpha vf)
+
+def disc_nofMuIntercalation {K : Type u} [NonOrderedField K] (E0 k1 k3 q : K) : K :=
+  (E0 + k1 * q) + k3 * (q * (q * q))
+
+def disc_nofMuSecIntercalation {K : Type u} [NonOrderedField K] (E0 k1 k3 q0 q1 : K) : K :=
+  let two := (1 : K) + 1
+  let four := two * two
+  (E0 + (k1 * (q1 + q0)) / two) + ((k3 * (q1 + q0)) * ((q1 * q1) + (q0 * q0))) / four
+
+def disc_nofGIntercalation {K : Type u} [NonOrderedField K] (E0 k1 k3 q : K) : K :=
+  let two := (1 : K) + 1
+  let four := two * two
+  (E0 * q + (k1 * (q * q)) / two) + (k3 * ((q * q) * (q * q))) / four
+
+/-- **Discovered Lift 59 (`disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant`)**:
+    Lifts Pass-1 `NonlinearCapLaw` (`cubic_satisfies_nonlinear_cap_law`, `bregmanCubic`) and
+    `IntercalationGibbsLaw` (`cubic_intercalation_satisfies_gibbs_law`) to **any** `[NonOrderedField K]`
+    with `(1 : K) + 1 ≠ 0` (covering `OrderedField F`, `ComplexExt F`, and `GF5`!):
+    1. Order-free cubic Kerr varactor diagonal & secant conservation whenever `disc_nofDCubic ≠ 0`;
+    2. **Exact Closed-Form Quartic Bregman Divergence Factorization** (`0` positivity needed!):
+       `disc_nofBregmanCubic C0 alpha v vf = (((v - vf) * (v - vf)) / 4) * (2 * C0 + alpha * (2 * (v * v) + (v + vf) * (v + vf)))`;
+    3. **Unconditional Division-by-Variable-Free Intercalation Gibbs Secant Law**:
+       `disc_nofMuSecIntercalation E0 k1 k3 q q = disc_nofMuIntercalation E0 k1 k3 q` and
+       `(q1 - q0) * disc_nofMuSecIntercalation E0 k1 k3 q0 q1 = disc_nofGIntercalation E0 k1 k3 q1 - disc_nofGIntercalation E0 k1 k3 q0`! -/
+theorem disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant
+    {K : Type u} [NonOrderedField K] (h2 : (1 : K) + 1 ≠ 0) :
+    let two := (1 : K) + 1
+    let four := two * two
+    (∀ (C0 alpha : K),
+      (∀ v : K, disc_nofDCubic C0 alpha v v ≠ 0 →
+        disc_nofVBarCubic C0 alpha v v = v) ∧
+      (∀ v0 v1 : K, disc_nofDCubic C0 alpha v0 v1 ≠ 0 →
+        disc_nofVBarCubic C0 alpha v0 v1 *
+          (disc_nofQCubic C0 alpha v1 - disc_nofQCubic C0 alpha v0) =
+        disc_nofUCubic C0 alpha v1 - disc_nofUCubic C0 alpha v0)) ∧
+    (∀ (C0 alpha v vf : K),
+      disc_nofBregmanCubic C0 alpha v vf =
+        (((v - vf) * (v - vf)) / four) *
+          (two * C0 + alpha * (two * (v * v) + (v + vf) * (v + vf)))) ∧
+    (∀ (E0 k1 k3 : K),
+      (∀ q : K, disc_nofMuSecIntercalation E0 k1 k3 q q = disc_nofMuIntercalation E0 k1 k3 q) ∧
+      (∀ q0 q1 : K,
+        (q1 - q0) * disc_nofMuSecIntercalation E0 k1 k3 q0 q1 =
+          disc_nofGIntercalation E0 k1 k3 q1 - disc_nofGIntercalation E0 k1 k3 q0)) := by
+  let two := (1 : K) + 1
+  let three := two + 1
+  let four := two * two
+  have h4 : four ≠ 0 := NonOrderedField.mul_ne_zero h2 h2
+  have h4_add : two + two = four := by
+    show ((1 : K) + 1) + ((1 : K) + 1) = ((1 : K) + 1) * ((1 : K) + 1)
+    rw [disc_nof_left_distrib, disc_nof_mul_one]
+  have h_half4 : ∀ X : K, (X / two) * four = X * two := by
+    intro X
+    show (X / two) * (two * two) = X * two
+    rw [← disc_nof_mul_assoc (X / two) two two, pdisc_nof_div_mul_cancel X h2]
+  have h_qdiff : ∀ (C0 alpha v0 v1 : K),
+      disc_nofQCubic C0 alpha v1 - disc_nofQCubic C0 alpha v0 =
+        (v1 - v0) * disc_nofDCubic C0 alpha v0 v1 := by
+    intro C0 alpha v0 v1
+    unfold disc_nofQCubic disc_nofDCubic
+    have hcub : v1 * (v1 * v1) - v0 * (v0 * v0) =
+                (v1 - v0) * ((v1 * v1 + v1 * v0) + v0 * v0) := by
+      rw [← disc_nof_mul_assoc v1 v1 v1, ← disc_nof_mul_assoc v0 v0 v0]
+      exact disc_nof_qCubic_diff_factor v1 v0
+    have hs2 : ∀ a b c d : K, (a + c) - (b + d) = (a - b) + (c - d) := by
+      intro a b c d
+      rw [disc_nof_sub_def (a + c) (b + d), disc_nof_neg_add,
+          disc_nof_add_add_add_comm, ← disc_nof_sub_def, ← disc_nof_sub_def]
+    rw [hs2 (C0 * v1) (C0 * v0) (alpha * (v1 * (v1 * v1))) (alpha * (v0 * (v0 * v0))),
+        ← disc_nof_mul_sub C0 v1 v0,
+        ← disc_nof_mul_sub alpha (v1 * (v1 * v1)) (v0 * (v0 * v0)),
+        hcub, disc_nof_mul_comm C0 (v1 - v0),
+        ← disc_nof_mul_assoc alpha (v1 - v0) _,
+        disc_nof_mul_comm alpha (v1 - v0),
+        disc_nof_mul_assoc (v1 - v0) alpha _,
+        ← disc_nof_left_distrib (v1 - v0)]
+  have h_gibbs_sec : ∀ (E0 k1 k3 q0 q1 : K),
+      (q1 - q0) * disc_nofMuSecIntercalation E0 k1 k3 q0 q1 =
+        disc_nofGIntercalation E0 k1 k3 q1 - disc_nofGIntercalation E0 k1 k3 q0 := by
+    intro E0 k1 k3 q0 q1
+    unfold disc_nofMuSecIntercalation disc_nofGIntercalation
+    dsimp only
+    apply pdisc_nof_eq_of_mul_right_cancel h4
+    have h_ring4 :=
+      (disc_ring_nonlinear_secant_trajectory_josephson_and_gibbs_balance
+        (disc_nofCommRingCore K)).2.1 E0 k1 k3 q0 q1
+    dsimp only [disc_nofCommRingCore] at h_ring4
+    rw [h4_add] at h_ring4
+    have hL :
+        ((q1 - q0) * ((E0 + (k1 * (q1 + q0)) / two) +
+          ((k3 * (q1 + q0)) * ((q1 * q1) + (q0 * q0))) / four)) * four =
+        (q1 - q0) * ((four * E0 + two * (k1 * (q1 + q0))) +
+          k3 * ((q1 + q0) * (q1 * q1 + q0 * q0))) := by
+      rw [disc_nof_mul_assoc (q1 - q0) _ four]
+      apply congrArg ((q1 - q0) * ·)
+      rw [disc_nof_right_distrib, disc_nof_right_distrib,
+          h_half4 (k1 * (q1 + q0)),
+          pdisc_nof_div_mul_cancel _ h4,
+          disc_nof_mul_comm E0 four,
+          disc_nof_mul_comm (k1 * (q1 + q0)) two,
+          disc_nof_mul_assoc k3 (q1 + q0) (q1 * q1 + q0 * q0)]
+    have hR_pt : ∀ q : K,
+        ((E0 * q + (k1 * (q * q)) / two) + (k3 * ((q * q) * (q * q))) / four) * four =
+          (four * (E0 * q) + two * (k1 * (q * q))) + k3 * ((q * q) * (q * q)) := by
+      intro q
+      rw [disc_nof_right_distrib, disc_nof_right_distrib,
+          h_half4 (k1 * (q * q)), pdisc_nof_div_mul_cancel _ h4,
+          disc_nof_mul_comm (E0 * q) four, disc_nof_mul_comm (k1 * (q * q)) two]
+    dsimp only [two, four] at hL hR_pt h_ring4 ⊢
+    rw [hL, disc_nof_sub_mul _ _ (((1 : K) + 1) * ((1 : K) + 1)), hR_pt q1, hR_pt q0]
+    exact h_ring4
+  refine ⟨?_, ?_, ?_⟩
+  · intro C0 alpha
+    refine ⟨?_, ?_⟩
+    · intro v hD
+      unfold disc_nofVBarCubic
+      apply pdisc_nof_div_eq_of_eq_mul hD
+      apply pdisc_nof_eq_of_mul_right_cancel h4
+      rw [disc_nof_right_distrib, h_half4 (C0 * (v + v)), pdisc_nof_div_mul_cancel _ h4]
+      have hvv : v + v = two * v := by
+        rw [disc_nof_right_distrib 1 1 v, disc_nof_one_mul]
+      have hv2 : v * v + v * v = two * (v * v) := by
+        rw [disc_nof_right_distrib 1 1 (v * v), disc_nof_one_mul]
+      have h3sq : (v * v + v * v) + v * v = three * (v * v) := by
+        rw [hv2, disc_nof_right_distrib two 1 (v * v), disc_nof_one_mul]
+      unfold disc_nofDCubic
+      rw [h3sq, hvv, hv2]
+      calc (C0 * (two * v)) * two + ((three * alpha) * (two * v)) * (two * (v * v))
+        _ = (v * C0) * (two * two) + (v * (alpha * (three * (v * v)))) * (two * two) := by
+            have t1 : (C0 * (two * v)) * two = (v * C0) * (two * two) := by
+              rw [disc_nof_mul_comm two v, ← disc_nof_mul_assoc C0 v two,
+                  disc_nof_mul_comm C0 v, disc_nof_mul_assoc (v * C0) two two]
+            have t2 : ((three * alpha) * (two * v)) * (two * (v * v)) =
+                      (v * (alpha * (three * (v * v)))) * (two * two) := by
+              calc ((three * alpha) * (two * v)) * (two * (v * v))
+                _ = ((three * alpha) * (v * two)) * ((v * v) * two) := by
+                    rw [disc_nof_mul_comm two v, disc_nof_mul_comm two (v * v)]
+                _ = (((three * alpha) * v) * two) * ((v * v) * two) := by
+                    rw [← disc_nof_mul_assoc (three * alpha) v two]
+                _ = (((three * alpha) * v) * (v * v)) * (two * two) :=
+                    disc_nof_mul_mul_mul_comm ((three * alpha) * v) two (v * v) two
+                _ = (v * (alpha * (three * (v * v)))) * (two * two) := by
+                    rw [disc_nof_mul_comm three alpha,
+                        disc_nof_mul_assoc alpha three v,
+                        disc_nof_mul_comm (alpha * (three * v)) (v * v)]
+                    have h_in : (v * v) * (alpha * (three * v)) = v * (alpha * (three * (v * v))) := by
+                      calc (v * v) * (alpha * (three * v))
+                        _ = v * (v * (alpha * (three * v))) := disc_nof_mul_assoc v v _
+                        _ = v * (alpha * (v * (three * v))) := by
+                            rw [← disc_nof_mul_assoc v alpha _, disc_nof_mul_comm v alpha,
+                                disc_nof_mul_assoc alpha v _]
+                        _ = v * (alpha * (three * (v * v))) := by
+                            rw [← disc_nof_mul_assoc v three v, disc_nof_mul_comm v three,
+                                disc_nof_mul_assoc three v v]
+                    rw [h_in]
+            rw [t1, t2]
+        _ = (v * (C0 + alpha * (three * (v * v)))) * four := by
+            rw [← disc_nof_right_distrib, ← disc_nof_left_distrib v]
+    · intro v0 v1 hD
+      unfold disc_nofVBarCubic
+      rw [h_qdiff C0 alpha v0 v1,
+          disc_nof_mul_comm (v1 - v0) (disc_nofDCubic C0 alpha v0 v1),
+          ← disc_nof_mul_assoc _ (disc_nofDCubic C0 alpha v0 v1) (v1 - v0),
+          pdisc_nof_div_mul_cancel _ hD,
+          disc_nof_mul_comm _ (v1 - v0)]
+      have hg := h_gibbs_sec 0 C0 (three * alpha) v0 v1
+      unfold disc_nofMuSecIntercalation disc_nofGIntercalation at hg
+      dsimp only at hg
+      rw [disc_nof_zero_add, disc_nof_zero_mul, disc_nof_zero_add,
+          disc_nof_zero_mul, disc_nof_zero_add] at hg
+      unfold disc_nofUCubic
+      dsimp only
+      exact hg
+  · intro C0 alpha v vf
+    unfold disc_nofBregmanCubic disc_nofUCubic disc_nofQCubic
+    dsimp only
+    apply pdisc_nof_eq_of_mul_right_cancel h4
+    have h_lin :
+        ((C0 * (v * v)) / two - (C0 * (vf * vf)) / two - vf * (C0 * v - C0 * vf)) * four =
+          ((v - vf) * (v - vf)) * (two * C0) := by
+      rw [disc_nof_sub_mul, disc_nof_sub_mul,
+          h_half4 (C0 * (v * v)), h_half4 (C0 * (vf * vf))]
+      have h1 : (C0 * (v * v)) * two - (C0 * (vf * vf)) * two =
+                (v * v - vf * vf) * (two * C0) := by
+        rw [← disc_nof_sub_mul, ← disc_nof_mul_sub C0,
+            disc_nof_mul_comm C0 (v * v - vf * vf),
+            disc_nof_mul_assoc (v * v - vf * vf) C0 two,
+            disc_nof_mul_comm C0 two]
+      have h2 : (vf * (C0 * v - C0 * vf)) * four = ((two * vf) * (v - vf)) * (two * C0) := by
+        rw [← disc_nof_mul_sub C0 v vf]
+        calc (vf * (C0 * (v - vf))) * (two * two)
+          _ = ((vf * (v - vf)) * C0) * (two * two) := by
+              rw [← disc_nof_mul_assoc vf C0 _, disc_nof_mul_comm vf C0,
+                  disc_nof_mul_assoc C0 vf _, disc_nof_mul_comm C0 _]
+          _ = ((vf * (v - vf)) * two) * (C0 * two) :=
+              disc_nof_mul_mul_mul_comm (vf * (v - vf)) C0 two two
+          _ = ((two * vf) * (v - vf)) * (two * C0) := by
+              rw [disc_nof_mul_comm (vf * (v - vf)) two,
+                  ← disc_nof_mul_assoc two vf (v - vf),
+                  disc_nof_mul_comm C0 two]
+      rw [h1, h2, ← disc_nof_sub_mul]
+      apply congrArg (· * (two * C0))
+      calc (v * v - vf * vf) - (two * vf) * (v - vf)
+        _ = (v + vf) * (v - vf) - (two * vf) * (v - vf) := by
+            have hd : (v + vf) * (v - vf) = v * v - vf * vf := by
+              rw [disc_nof_mul_comm (v + vf) (v - vf),
+                  disc_nof_left_distrib (v - vf) v vf,
+                  disc_nof_sub_mul, disc_nof_sub_mul, disc_nof_mul_comm vf v,
+                  disc_nof_sub_def (v * v) (v * vf), disc_nof_sub_def (v * vf) (vf * vf),
+                  disc_nof_add_assoc (v * v) (-(v * vf)) _,
+                  ← disc_nof_add_assoc (-(v * vf)) (v * vf) _,
+                  disc_nof_neg_add_cancel, disc_nof_zero_add, ← disc_nof_sub_def]
+            rw [hd]
+        _ = ((v + vf) - two * vf) * (v - vf) := (disc_nof_sub_mul _ _ _).symm
+        _ = (v - vf) * (v - vf) := by
+            have hsub : (v + vf) - two * vf = v - vf := by
+              rw [disc_nof_right_distrib 1 1 vf, disc_nof_one_mul,
+                  disc_nof_sub_def (v + vf) (vf + vf), disc_nof_neg_add,
+                  disc_nof_add_assoc v vf ((-vf) + (-vf)),
+                  ← disc_nof_add_assoc vf (-vf) (-vf),
+                  disc_nof_add_neg_cancel, disc_nof_zero_add, ← disc_nof_sub_def]
+            rw [hsub]
+    have h_quart_poly :
+        three * ((v * v) * (v * v) - (vf * vf) * (vf * vf)) -
+          four * (vf * (v * (v * v) - vf * (vf * vf))) =
+        ((v - vf) * (v - vf)) * (two * (v * v) + (v + vf) * (v + vf)) := by
+      let v2 := v * v
+      let vf2 := vf * vf
+      have h_rhs_exp :
+          ((v - vf) * (v - vf)) * (two * v2 + (v + vf) * (v + vf)) =
+            (three * (v2 * v2) + vf2 * vf2) - four * (vf * (v * v2)) := by
+        have h_sub_sq : (v - vf) * (v - vf) = (v2 + vf2) - two * (v * vf) := by
+          calc (v - vf) * (v - vf)
+            _ = (v * v - v * vf) - (vf * v - vf * vf) := by
+                rw [disc_nof_sub_mul, disc_nof_mul_sub, disc_nof_mul_sub]
+            _ = (v2 + vf2) - ((v * vf) + (v * vf)) := by
+                rw [disc_nof_mul_comm vf v,
+                    disc_nof_sub_def (v2 - v * vf) _,
+                    disc_nof_sub_def v2 (v * vf),
+                    disc_nof_sub_def (v * vf) vf2,
+                    disc_nof_neg_add, disc_nof_neg_neg,
+                    disc_nof_add_comm (-(v * vf)) vf2,
+                    disc_nof_add_add_add_comm v2 (-(v * vf)) vf2 (-(v * vf)),
+                    ← disc_nof_neg_add, ← disc_nof_sub_def]
+            _ = (v2 + vf2) - two * (v * vf) := by
+                rw [disc_nof_right_distrib 1 1 (v * vf), disc_nof_one_mul]
+        have h_add_sq : two * v2 + (v + vf) * (v + vf) = (three * v2 + vf2) + two * (v * vf) := by
+          have ha : (v + vf) * (v + vf) = (v2 + vf2) + two * (v * vf) := by
+            calc (v + vf) * (v + vf)
+              _ = (v * v + v * vf) + (vf * v + vf * vf) := by
+                  rw [disc_nof_right_distrib, disc_nof_left_distrib, disc_nof_left_distrib]
+              _ = (v2 + vf2) + ((v * vf) + (v * vf)) := by
+                  rw [disc_nof_mul_comm vf v, disc_nof_add_comm (v * vf) vf2,
+                      disc_nof_add_add_add_comm v2 (v * vf) vf2 (v * vf)]
+              _ = (v2 + vf2) + two * (v * vf) := by
+                  rw [disc_nof_right_distrib 1 1 (v * vf), disc_nof_one_mul]
+          rw [ha, ← disc_nof_add_assoc (two * v2) (v2 + vf2) _,
+              ← disc_nof_add_assoc (two * v2) v2 vf2]
+          have h21 : two * v2 + v2 = three * v2 := by
+            rw [disc_nof_right_distrib two 1 v2, disc_nof_one_mul]
+          rw [h21]
+        rw [h_sub_sq, h_add_sq]
+        let A := v2 + vf2
+        let B := three * v2 + vf2
+        let M := two * (v * vf)
+        have h_prod_AB :
+            (A - M) * (B + M) = (A * B - M * M) - (B - A) * M := by
+          calc (A - M) * (B + M)
+            _ = (A * B + A * M) - (M * B + M * M) := by
+                rw [disc_nof_sub_mul A M (B + M),
+                    disc_nof_left_distrib A B M,
+                    disc_nof_left_distrib M B M]
+            _ = (A * B - M * M) - (B * M - A * M) := by
+                rw [disc_nof_mul_comm M B,
+                    disc_nof_sub_def (A * B + A * M) _,
+                    disc_nof_neg_add (B * M) (M * M),
+                    disc_nof_add_comm (-(B * M)) (-(M * M)),
+                    disc_nof_add_add_add_comm (A * B) (A * M) (-(M * M)) (-(B * M)),
+                    ← disc_nof_sub_def (A * B) (M * M),
+                    ← disc_nof_sub_def (A * M) (B * M),
+                    ← disc_nof_neg_sub (B * M) (A * M),
+                    ← disc_nof_sub_def]
+            _ = (A * B - M * M) - (B - A) * M := by rw [disc_nof_sub_mul]
+        rw [h_prod_AB]
+        have hBmA : (B - A) * M = four * (vf * (v * v2)) := by
+          have hsubBA : B - A = two * v2 := by
+            show (three * v2 + vf2) - (v2 + vf2) = two * v2
+            rw [disc_nof_sub_def (three * v2 + vf2) _, disc_nof_neg_add,
+                disc_nof_add_add_add_comm (three * v2) vf2 (-v2) (-vf2),
+                disc_nof_add_neg_cancel, disc_nof_add_zero,
+                disc_nof_right_distrib two 1 v2, disc_nof_one_mul,
+                disc_nof_add_assoc (two * v2) v2 (-v2),
+                disc_nof_add_neg_cancel, disc_nof_add_zero]
+          rw [hsubBA]
+          show (two * v2) * (two * (v * vf)) = four * (vf * (v * v2))
+          rw [disc_nof_mul_mul_mul_comm two v2 two (v * vf),
+              disc_nof_mul_comm v vf, ← disc_nof_mul_assoc v2 vf v,
+              disc_nof_mul_comm v2 vf, disc_nof_mul_assoc vf v2 v,
+              disc_nof_mul_comm v2 v]
+        have hAB_sub_MM : A * B - M * M = three * (v2 * v2) + vf2 * vf2 := by
+          have hMM : M * M = four * (v2 * vf2) := by
+            show (two * (v * vf)) * (two * (v * vf)) = four * (v2 * vf2)
+            rw [disc_nof_mul_mul_mul_comm two (v * vf) two (v * vf),
+                disc_nof_mul_mul_mul_comm v vf v vf]
+          have hAB : A * B = (three * (v2 * v2) + vf2 * vf2) + four * (v2 * vf2) := by
+            show (v2 + vf2) * (three * v2 + vf2) = _
+            rw [disc_nof_right_distrib v2 vf2 _,
+                disc_nof_left_distrib v2 (three * v2) vf2,
+                disc_nof_left_distrib vf2 (three * v2) vf2]
+            have p1 : v2 * (three * v2) = three * (v2 * v2) := by
+              rw [← disc_nof_mul_assoc v2 three v2, disc_nof_mul_comm v2 three,
+                  disc_nof_mul_assoc three v2 v2]
+            have p2 : v2 * vf2 + vf2 * (three * v2) = four * (v2 * vf2) := by
+              have q : vf2 * (three * v2) = three * (v2 * vf2) := by
+                rw [disc_nof_mul_comm vf2 (three * v2), disc_nof_mul_assoc three v2 vf2]
+              have h13 : (1 : K) + three = four := by
+                show (1 : K) + (two + 1) = four
+                rw [disc_nof_add_comm two 1, ← disc_nof_add_assoc 1 1 two]
+                exact h4_add
+              calc v2 * vf2 + vf2 * (three * v2)
+                _ = (1 : K) * (v2 * vf2) + three * (v2 * vf2) := by rw [q, disc_nof_one_mul]
+                _ = ((1 : K) + three) * (v2 * vf2) := (disc_nof_right_distrib 1 three (v2 * vf2)).symm
+                _ = four * (v2 * vf2) := by rw [h13]
+            rw [p1, disc_nof_add_assoc (three * (v2 * v2)) (v2 * vf2) _,
+                ← disc_nof_add_assoc (v2 * vf2) (vf2 * (three * v2)) (vf2 * vf2),
+                p2, disc_nof_add_comm (four * (v2 * vf2)) (vf2 * vf2),
+                ← disc_nof_add_assoc]
+          rw [hAB, hMM, disc_nof_sub_def, disc_nof_add_assoc,
+              disc_nof_add_neg_cancel, disc_nof_add_zero]
+        rw [hBmA, hAB_sub_MM]
+      rw [h_rhs_exp]
+      calc three * (v2 * v2 - vf2 * vf2) - four * (vf * (v * v2 - vf * vf2))
+        _ = (three * (v2 * v2) - three * (vf2 * vf2)) -
+            (four * (vf * (v * v2)) - four * (vf2 * vf2)) := by
+            have hvf4 : vf * (vf * vf2) = vf2 * vf2 := by
+              show vf * (vf * (vf * vf)) = (vf * vf) * (vf * vf)
+              exact (disc_nof_mul_assoc vf vf (vf * vf)).symm
+            rw [disc_nof_mul_sub three, disc_nof_mul_sub vf, hvf4, disc_nof_mul_sub four]
+        _ = (three * (v2 * v2) + vf2 * vf2) - four * (vf * (v * v2)) := by
+            have h43 : four * (vf2 * vf2) - three * (vf2 * vf2) = vf2 * vf2 := by
+              have h4_31 : four = three + 1 := by
+                calc four
+                  _ = two + (1 + 1) := h4_add.symm
+                  _ = (two + 1) + 1 := (disc_nof_add_assoc two 1 1).symm
+              rw [← disc_nof_sub_mul four three (vf2 * vf2), h4_31,
+                  disc_nof_sub_def (three + 1) three,
+                  disc_nof_add_comm three 1, disc_nof_add_assoc 1 three (-three),
+                  disc_nof_add_neg_cancel, disc_nof_add_zero, disc_nof_one_mul]
+            rw [disc_nof_sub_def (three * (v2 * v2) - three * (vf2 * vf2)) _,
+                disc_nof_sub_def (three * (v2 * v2)) (three * (vf2 * vf2)),
+                disc_nof_sub_def (four * (vf * (v * v2))) (four * (vf2 * vf2)),
+                disc_nof_neg_add, disc_nof_neg_neg,
+                disc_nof_add_comm (-(four * (vf * (v * v2)))) (four * (vf2 * vf2)),
+                disc_nof_add_add_add_comm (three * (v2 * v2)) (-(three * (vf2 * vf2)))
+                  (four * (vf2 * vf2)) (-(four * (vf * (v * v2)))),
+                ← disc_nof_add_assoc (three * (v2 * v2) + four * (vf2 * vf2))
+                  (-(three * (vf2 * vf2))) (-(four * (vf * (v * v2)))),
+                disc_nof_add_assoc (three * (v2 * v2)) (four * (vf2 * vf2))
+                  (-(three * (vf2 * vf2))),
+                ← disc_nof_sub_def (four * (vf2 * vf2)) (three * (vf2 * vf2)),
+                h43, ← disc_nof_sub_def]
+    have h_lhs_split :
+        (((C0 * (v * v)) / two + ((three * alpha) * ((v * v) * (v * v))) / four) -
+         ((C0 * (vf * vf)) / two + ((three * alpha) * ((vf * vf) * (vf * vf))) / four)) -
+        vf * ((C0 * v + alpha * (v * (v * v))) - (C0 * vf + alpha * (vf * (vf * vf)))) =
+        ((C0 * (v * v)) / two - (C0 * (vf * vf)) / two - vf * (C0 * v - C0 * vf)) +
+        ((((three * alpha) * ((v * v) * (v * v))) / four -
+          ((three * alpha) * ((vf * vf) * (vf * vf))) / four) -
+         vf * (alpha * (v * (v * v)) - alpha * (vf * (vf * vf)))) := by
+      have h_s2 : ∀ a b c d : K, (a + c) - (b + d) = (a - b) + (c - d) := by
+        intro a b c d
+        rw [disc_nof_sub_def (a + c) (b + d), disc_nof_neg_add,
+            disc_nof_add_add_add_comm, ← disc_nof_sub_def, ← disc_nof_sub_def]
+      rw [h_s2 ((C0 * (v * v)) / two) ((C0 * (vf * vf)) / two),
+          h_s2 (C0 * v) (C0 * vf),
+          disc_nof_left_distrib vf,
+          h_s2 ((C0 * (v * v)) / two - (C0 * (vf * vf)) / two) (vf * (C0 * v - C0 * vf))]
+    rw [h_lhs_split, disc_nof_right_distrib _ _ four, h_lin]
+    have h_quart :
+        (((((three * alpha) * ((v * v) * (v * v))) / four -
+           ((three * alpha) * ((vf * vf) * (vf * vf))) / four) -
+          vf * (alpha * (v * (v * v)) - alpha * (vf * (vf * vf)))) * four) =
+        ((v - vf) * (v - vf)) * (alpha * (two * (v * v) + (v + vf) * (v + vf))) := by
+      rw [disc_nof_sub_mul, disc_nof_sub_mul,
+          pdisc_nof_div_mul_cancel _ h4, pdisc_nof_div_mul_cancel _ h4,
+          ← disc_nof_mul_sub (three * alpha),
+          ← disc_nof_mul_sub alpha]
+      have ha1 : (three * alpha) * ((v * v) * (v * v) - (vf * vf) * (vf * vf)) =
+                 alpha * (three * ((v * v) * (v * v) - (vf * vf) * (vf * vf))) := by
+        rw [disc_nof_mul_comm three alpha, disc_nof_mul_assoc]
+      have ha2 : (vf * (alpha * (v * (v * v) - vf * (vf * vf)))) * four =
+                 alpha * (four * (vf * (v * (v * v) - vf * (vf * vf)))) := by
+        rw [← disc_nof_mul_assoc vf alpha _, disc_nof_mul_comm vf alpha,
+            disc_nof_mul_assoc alpha vf _, disc_nof_mul_assoc alpha _ four,
+            disc_nof_mul_comm _ four]
+      rw [ha1, ha2, ← disc_nof_mul_sub alpha, h_quart_poly,
+          ← disc_nof_mul_assoc alpha ((v - vf) * (v - vf)) _,
+          disc_nof_mul_comm alpha ((v - vf) * (v - vf)),
+          disc_nof_mul_assoc ((v - vf) * (v - vf)) alpha _]
+    rw [h_quart, ← disc_nof_left_distrib ((v - vf) * (v - vf))]
+    symm
+    rw [disc_nof_mul_comm _ four,
+        ← disc_nof_mul_assoc four (((v - vf) * (v - vf)) / four) _,
+        NonOrderedField.mul_div_cancel_left _ h4]
+  · intro E0 k1 k3
+    refine ⟨?_, fun q0 q1 => h_gibbs_sec E0 k1 k3 q0 q1⟩
+    intro q
+    unfold disc_nofMuSecIntercalation disc_nofMuIntercalation
+    dsimp only
+    have hqq : q + q = q * two := by
+      rw [disc_nof_mul_comm q two, disc_nof_right_distrib 1 1 q, disc_nof_one_mul]
+    have hq2 : q * q + q * q = (q * q) * two := by
+      rw [disc_nof_mul_comm (q * q) two, disc_nof_right_distrib 1 1 (q * q), disc_nof_one_mul]
+    have ht1 : (k1 * (q + q)) / two = k1 * q := by
+      rw [hqq, ← disc_nof_mul_assoc k1 q two, pdisc_nof_div_eq_of_eq_mul h2 rfl]
+    have ht2 : ((k3 * (q + q)) * (q * q + q * q)) / four = k3 * (q * (q * q)) := by
+      apply pdisc_nof_div_eq_of_eq_mul h4
+      rw [hqq, hq2,
+          ← disc_nof_mul_assoc k3 q two,
+          disc_nof_mul_mul_mul_comm (k3 * q) two (q * q) two,
+          disc_nof_mul_assoc k3 q (q * q)]
+    rw [ht1, ht2]
+
+/-! ### 39. Lift 60 (`Core.8/11` + `W01.24/28` + `W02a.32` → `[NonOrderedField K]`): Boltzmann Homomorphism, Butler–Volmer & Rational Josephson `RCSJ` -/
+
+/-- Order-free Boltzmann exponential group homomorphism (`exp 0 = 1`, `exp(x + y) = exp x * exp y`). -/
+structure disc_NoFBoltzmannHom {K : Type u} [NonOrderedField K] (exp : K → K) : Prop where
+  exp_zero : exp 0 = 1
+  exp_add : ∀ x y : K, exp (x + y) = exp x * exp y
+
+/-- Order-free Josephson trigonometric secant law over `[NonOrderedField K]`. -/
+structure disc_NoFJosephsonTrigLaw (K : Type u) [NonOrderedField K] where
+  sinJ : K → K
+  cosJ : K → K
+  sincHalfDiff : K → K → K
+  pythagoras : ∀ phi : K, sinJ phi * sinJ phi + cosJ phi * cosJ phi = 1
+  sin_zero : sinJ 0 = 0
+  cos_zero : cosJ 0 = 1
+  sinc_diag : ∀ phi : K, sincHalfDiff phi phi = 1
+  cos_diff_secant : ∀ phi0 phi1 : K,
+    ((1 : K) - cosJ phi1) - ((1 : K) - cosJ phi0) =
+      (sinJ ((phi0 + phi1) / ((1 : K) + 1)) * sincHalfDiff phi0 phi1) * (phi1 - phi0)
+
+def disc_nofRatSin {K : Type u} [NonOrderedField K] (t : K) : K :=
+  (((1 : K) + 1) * t) / ((1 : K) + t * t)
+
+def disc_nofRatCos {K : Type u} [NonOrderedField K] (t : K) : K :=
+  ((1 : K) - t * t) / ((1 : K) + t * t)
+
+/-- **Discovered Lift 60 (`disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj`)**:
+    Lifts Pass-1 `BoltzmannExpLaw`, `HomomorphicBoltzmannExpLaw`, `IsButlerVolmerOverpotential`,
+    and `JosephsonTrigLaw` (`josephson_rcsj_step_conservation`) to **any** `[NonOrderedField K]`:
+    1. **Order-Free Boltzmann Group Inversion & Geometric-Mean Law**: from `exp 0 = 1` and
+       `exp(x + y) = exp x * exp y` alone, `exp x * exp (-x) = 1`, `exp x ≠ 0`, `exp (-x) = 1 / exp x`,
+       Boltzmann temperature geometric-mean `(T_ref * exp u0) * (T_ref * exp u1) = (T_ref * exp((u0+u1)/2))²`
+       (`2 ≠ 0`), and symmetric Butler–Volmer zero-bias & odd symmetry `i_BV(-η) = -i_BV(η)`;
+    2. **Weierstrass–Cayley Rational Josephson Phase Circle**: `sin(t) = 2t/(1+t²)`, `cos(t) = (1-t²)/(1+t²)`
+       satisfies `sin(0) = 0`, `cos(0) = 1`, and `sin(t)² + cos(t)² = 1` for every `t : K` with `1 + t² ≠ 0`;
+    3. **Order-Free Josephson `RCSJ` Discrete Energy Conservation**: exact step balance over `[NonOrderedField K]` (`2 ≠ 0`)! -/
+theorem disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj
+    {K : Type u} [NonOrderedField K] :
+    (∀ {exp : K → K}, disc_NoFBoltzmannHom exp →
+      (∀ x : K, exp x * exp (-x) = 1 ∧ exp x ≠ 0 ∧ exp (-x) = (1 : K) / exp x) ∧
+      ((1 : K) + 1 ≠ 0 →
+        ∀ (T_ref u0 u1 : K),
+          (T_ref * exp u0) * (T_ref * exp u1) =
+            (T_ref * exp ((u0 + u1) / ((1 : K) + 1))) *
+            (T_ref * exp ((u0 + u1) / ((1 : K) + 1)))) ∧
+      (∀ (I_0 alpha eta : K),
+        let i_bv := fun v : K => I_0 * (exp (alpha * v) - exp (-(alpha * v)))
+        i_bv 0 = 0 ∧ i_bv (-eta) = -(i_bv eta))) ∧
+    (disc_nofRatSin (0 : K) = 0 ∧
+     disc_nofRatCos (0 : K) = 1 ∧
+     ∀ t : K, (1 : K) + t * t ≠ 0 →
+       disc_nofRatSin t * disc_nofRatSin t + disc_nofRatCos t * disc_nofRatCos t = 1) ∧
+    ((1 : K) + 1 ≠ 0 →
+      ∀ (J : disc_NoFJosephsonTrigLaw K)
+        (phi0_scale I_c C_J G_N dt phi0 phi1 v0 v1 v_bar i_sc i_cap i_qp i_total : K),
+        phi0_scale * (phi1 - phi0) = dt * v_bar →
+        i_sc = I_c * (J.sinJ ((phi0 + phi1) / ((1 : K) + 1)) * J.sincHalfDiff phi0 phi1) →
+        C_J * (v1 - v0) = dt * i_cap →
+        v_bar = (v0 + v1) / ((1 : K) + 1) →
+        i_qp = G_N * v_bar →
+        i_total = (i_sc + i_cap) + i_qp →
+        let E_J := phi0_scale * I_c
+        let two := (1 : K) + 1
+        ((E_J * ((1 : K) - J.cosJ phi1) + (C_J * (v1 * v1)) / two) -
+         (E_J * ((1 : K) - J.cosJ phi0) + (C_J * (v0 * v0)) / two)) +
+        dt * (G_N * (v_bar * v_bar)) =
+          dt * (v_bar * i_total)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro exp hexp
+    have h_inv : ∀ x : K, exp x * exp (-x) = 1 ∧ exp x ≠ 0 ∧ exp (-x) = (1 : K) / exp x := by
+      intro x
+      have h1 : exp x * exp (-x) = 1 := by
+        rw [← hexp.exp_add x (-x), disc_nof_add_neg_cancel, hexp.exp_zero]
+      have hne : exp x ≠ 0 := by
+        intro h0
+        rw [h0, disc_nof_zero_mul] at h1
+        exact NonOrderedField.one_ne_zero h1.symm
+      have hdiv : exp (-x) = (1 : K) / exp x :=
+        ((pdisc_nof_eq_div_iff_mul_eq hne).mpr (by rw [disc_nof_mul_comm]; exact h1))
+      exact ⟨h1, hne, hdiv⟩
+    refine ⟨h_inv, ?_, ?_⟩
+    · intro h2 T_ref u0 u1
+      let two := (1 : K) + 1
+      let m := (u0 + u1) / two
+      have hm2 : m + m = u0 + u1 := by
+        calc m + m
+          _ = two * m := by rw [disc_nof_right_distrib 1 1 m, disc_nof_one_mul]
+          _ = u0 + u1 := NonOrderedField.mul_div_cancel_left (u0 + u1) h2
+      calc (T_ref * exp u0) * (T_ref * exp u1)
+        _ = (T_ref * T_ref) * (exp u0 * exp u1) :=
+            disc_nof_mul_mul_mul_comm T_ref (exp u0) T_ref (exp u1)
+        _ = (T_ref * T_ref) * exp (u0 + u1) := by rw [← hexp.exp_add]
+        _ = (T_ref * T_ref) * exp (m + m) := by rw [← hm2]
+        _ = (T_ref * T_ref) * (exp m * exp m) := by rw [hexp.exp_add]
+        _ = (T_ref * exp m) * (T_ref * exp m) :=
+            disc_nof_mul_mul_mul_comm T_ref T_ref (exp m) (exp m)
+    · intro I_0 alpha eta
+      refine ⟨?_, ?_⟩
+      · show I_0 * (exp (alpha * 0) - exp (-(alpha * 0))) = 0
+        rw [disc_nof_mul_zero, disc_nof_neg_zero, disc_nof_sub_self, disc_nof_mul_zero]
+      · show I_0 * (exp (alpha * (-eta)) - exp (-(alpha * (-eta)))) =
+             -(I_0 * (exp (alpha * eta) - exp (-(alpha * eta))))
+        rw [disc_nof_mul_neg alpha eta, disc_nof_neg_neg,
+            ← disc_nof_neg_sub (exp (alpha * eta)) (exp (-(alpha * eta))),
+            disc_nof_mul_neg]
+  · refine ⟨?_, ?_, ?_⟩
+    · unfold disc_nofRatSin
+      rw [disc_nof_mul_zero, pdisc_nof_zero_div]
+    · unfold disc_nofRatCos
+      rw [disc_nof_mul_zero, disc_nof_sub_zero, disc_nof_add_zero, pdisc_nof_div_one]
+    · intro t hden
+      unfold disc_nofRatSin disc_nofRatCos
+      let two := (1 : K) + 1
+      let t2 := t * t
+      let D := (1 : K) + t2
+      have hD2 : D * D ≠ 0 := NonOrderedField.mul_ne_zero hden hden
+      rw [pdisc_nof_div_mul_div (two * t) (two * t) hden hden,
+          pdisc_nof_div_mul_div ((1 : K) - t2) ((1 : K) - t2) hden hden]
+      have h_add_same : ∀ a b : K, a / (D * D) + b / (D * D) = (a + b) / (D * D) := by
+        intro a b
+        apply (pdisc_nof_eq_div_iff_mul_eq hD2).mpr
+        rw [disc_nof_right_distrib, pdisc_nof_div_mul_cancel a hD2, pdisc_nof_div_mul_cancel b hD2]
+      rw [h_add_same]
+      apply pdisc_nof_div_eq_of_eq_mul hD2
+      rw [disc_nof_one_mul]
+      calc (two * t) * (two * t) + ((1 : K) - t2) * ((1 : K) - t2)
+        _ = (two * two) * t2 + (((1 : K) - t2) - (t2 - t2 * t2)) := by
+            rw [disc_nof_mul_mul_mul_comm two t two t,
+                disc_nof_sub_mul 1 t2 (1 - t2), disc_nof_one_mul,
+                disc_nof_mul_sub t2 1 t2, disc_nof_mul_one]
+        _ = (two + two) * t2 + (((1 : K) + t2 * t2) - (t2 + t2)) := by
+            have h4 : two * two = two + two := by
+              show ((1 : K) + 1) * ((1 : K) + 1) = ((1 : K) + 1) + ((1 : K) + 1)
+              rw [disc_nof_left_distrib, disc_nof_mul_one]
+            rw [h4,
+                disc_nof_sub_def ((1 : K) - t2) (t2 - t2 * t2),
+                disc_nof_sub_def 1 t2, disc_nof_sub_def t2 (t2 * t2),
+                disc_nof_neg_add, disc_nof_neg_neg,
+                disc_nof_add_comm (-t2) (t2 * t2),
+                disc_nof_add_add_add_comm 1 (-t2) (t2 * t2) (-t2),
+                ← disc_nof_neg_add t2 t2, ← disc_nof_sub_def]
+        _ = ((1 : K) + t2) * ((1 : K) + t2) := by
+            have h2t2 : (two + two) * t2 = (t2 + t2) + (t2 + t2) := by
+              rw [disc_nof_right_distrib two two t2,
+                  disc_nof_right_distrib 1 1 t2, disc_nof_one_mul]
+            calc (two + two) * t2 + (((1 : K) + t2 * t2) - (t2 + t2))
+              _ = (((1 : K) + t2 * t2) + -(t2 + t2)) + ((t2 + t2) + (t2 + t2)) := by
+                  rw [h2t2, disc_nof_sub_def, disc_nof_add_comm ((t2 + t2) + (t2 + t2)) _]
+              _ = ((1 : K) + t2 * t2) + (t2 + t2) := by
+                  rw [disc_nof_add_assoc ((1 : K) + t2 * t2) (-(t2 + t2)) _,
+                      ← disc_nof_add_assoc (-(t2 + t2)) (t2 + t2) (t2 + t2),
+                      disc_nof_neg_add_cancel, disc_nof_zero_add]
+              _ = ((1 : K) + t2) + (t2 + t2 * t2) := by
+                  rw [disc_nof_add_add_add_comm 1 (t2 * t2) t2 t2,
+                      disc_nof_add_comm (t2 * t2) t2]
+              _ = ((1 : K) + t2) * ((1 : K) + t2) := by
+                  rw [disc_nof_left_distrib ((1 : K) + t2) 1 t2,
+                      disc_nof_mul_one, disc_nof_right_distrib 1 t2 t2, disc_nof_one_mul]
+  · intro h2 J phi0_scale I_c C_J G_N dt phi0 phi1 v0 v1 v_bar i_sc i_cap i_qp i_total
+          h_ac h_isc h_cap h_vbar h_qp h_kcl
+    let two := (1 : K) + 1
+    let E_J := phi0_scale * I_c
+    have h_sc :
+        E_J * ((1 : K) - J.cosJ phi1) - E_J * ((1 : K) - J.cosJ phi0) = dt * (v_bar * i_sc) := by
+      rw [← disc_nof_mul_sub E_J, J.cos_diff_secant phi0 phi1]
+      symm
+      calc dt * (v_bar * i_sc)
+        _ = (dt * v_bar) * i_sc := (disc_nof_mul_assoc dt v_bar i_sc).symm
+        _ = (phi0_scale * (phi1 - phi0)) *
+            (I_c * (J.sinJ ((phi0 + phi1) / two) * J.sincHalfDiff phi0 phi1)) := by
+            rw [← h_ac, h_isc]
+        _ = E_J * ((J.sinJ ((phi0 + phi1) / two) * J.sincHalfDiff phi0 phi1) * (phi1 - phi0)) := by
+            rw [disc_nof_mul_mul_mul_comm phi0_scale (phi1 - phi0) I_c _,
+                disc_nof_mul_comm (phi1 - phi0) _]
+    have h_cap_w :
+        (C_J * (v1 * v1)) / two - (C_J * (v0 * v0)) / two = dt * (v_bar * i_cap) := by
+      apply pdisc_nof_eq_of_mul_right_cancel h2
+      rw [disc_nof_sub_mul,
+          pdisc_nof_div_mul_cancel _ h2, pdisc_nof_div_mul_cancel _ h2,
+          ← disc_nof_mul_sub C_J]
+      have hd : v1 * v1 - v0 * v0 = (v1 - v0) * (v0 + v1) := by
+        rw [disc_nof_left_distrib (v1 - v0) v0 v1,
+            disc_nof_sub_mul, disc_nof_sub_mul, disc_nof_mul_comm v1 v0,
+            disc_nof_add_comm (v0 * v1 - v0 * v0),
+            disc_nof_sub_def (v1 * v1) (v0 * v1), disc_nof_sub_def (v0 * v1) (v0 * v0),
+            disc_nof_add_assoc (v1 * v1) (-(v0 * v1)) _,
+            ← disc_nof_add_assoc (-(v0 * v1)) (v0 * v1) _,
+            disc_nof_neg_add_cancel, disc_nof_zero_add, ← disc_nof_sub_def]
+      rw [hd, ← disc_nof_mul_assoc C_J (v1 - v0) (v0 + v1), h_cap]
+      have hv2 : v0 + v1 = v_bar * two := by
+        rw [h_vbar, pdisc_nof_div_mul_cancel (v0 + v1) h2]
+      rw [hv2, disc_nof_mul_assoc dt i_cap (v_bar * two),
+          ← disc_nof_mul_assoc i_cap v_bar two, disc_nof_mul_comm i_cap v_bar,
+          ← disc_nof_mul_assoc dt (v_bar * i_cap) two]
+    have h_qp_w : dt * (G_N * (v_bar * v_bar)) = dt * (v_bar * i_qp) := by
+      rw [← disc_nof_mul_assoc G_N v_bar v_bar, disc_nof_mul_comm (G_N * v_bar) v_bar, ← h_qp]
+    have h_split :
+        (E_J * ((1 : K) - J.cosJ phi1) + (C_J * (v1 * v1)) / two) -
+        (E_J * ((1 : K) - J.cosJ phi0) + (C_J * (v0 * v0)) / two) =
+        (E_J * ((1 : K) - J.cosJ phi1) - E_J * ((1 : K) - J.cosJ phi0)) +
+        ((C_J * (v1 * v1)) / two - (C_J * (v0 * v0)) / two) := by
+      rw [disc_nof_sub_def (E_J * _ + _) _, disc_nof_neg_add,
+          disc_nof_add_add_add_comm, ← disc_nof_sub_def, ← disc_nof_sub_def]
+    dsimp only
+    rw [h_split, h_sc, h_cap_w, h_qp_w,
+        ← disc_nof_left_distrib dt (v_bar * i_sc) (v_bar * i_cap),
+        ← disc_nof_left_distrib dt,
+        ← disc_nof_left_distrib v_bar i_sc i_cap,
+        ← disc_nof_left_distrib v_bar (i_sc + i_cap) i_qp,
+        ← h_kcl]
+
+/-! ### 40. Lift 61 (`W02a.33.4` + `W04a.85` + `W01.29.3` → `[NonOrderedField K]`): Onsager Corbino Magnetoresistance, Nanopore Square-Completion & Clausius-Demon Collapse -/
+
+def disc_nofTeEntropyUniv {K : Type u} [NonOrderedField K]
+    (dt Pi_H Pi_C R T_H T_C i : K) : K :=
+  let two := (1 : K) + 1
+  let qH := -(Pi_H * i) + (R * (i * i)) / two
+  let qC := Pi_C * i + (R * (i * i)) / two
+  dt * (qH / T_H + qC / T_C)
+
+/-- **Discovered Lift 61 (`disc_nof_onsager_corbino_magnetoresistance_and_nanopore_harvesting`)**:
+    Lifts `W02a.33.4` (Hall Bar vs. Corbino Disk topological magnetoresistance), `W04a.85.2`
+    (Onsager nanopore completion-of-square & matched-load peak DC power), and `W01.29.3`
+    (Lord Kelvin Second-Relation Clausius-Demon exact rational entropy collapse) to **any**
+    `[NonOrderedField K]` (`0` order):
+    1. **Hall Bar vs. Corbino Disk**: for `eta ≠ 0`, open Hall bar (`Jy = 0`) has `Ex_bar = eta * Jx`,
+       while shorted Corbino disk (`Ey = 0`) has `Jy_corb = -(R_H * B * Jx) / eta`,
+       `Ex_corb = (eta + ((R_H * B)² / eta)) * Jx`, and excess power `((R_H * B)² / eta) * Jx²`;
+    2. **Onsager Nanopore Square-Completion & Matched-Load Power**: under `L_pe = L_ep` and `L_pp ≠ 0`,
+       `dP * J_vol + (-V) * I_ion = L_pp * (dP - (L_ep / L_pp) * V)² + ((L_pp * L_ee - L_ep²) / L_pp) * V²`,
+       and at matched load `G_load = L_ee` (`2 ≠ 0, L_ee ≠ 0`), `P_DC(L_ee) = (L_ep * dP)² / (4 * L_ee)`;
+    3. **Kelvin Clausius-Demon Rational Entropy Identity**: under `Pi_H - Pi_C = alpha_S * (T_H - T_C)`,
+       evaluating `disc_nofTeEntropyUniv` at `i_demon = -(((Pi_C - alpha_S * T_C) * (T_H - T_C)) / (R * (T_H + T_C)))`
+       equals `-((dt * M²) / ((2 * (T_C * T_H)) * (R * (T_H + T_C))))`! -/
+theorem disc_nof_onsager_corbino_magnetoresistance_and_nanopore_harvesting
+    {K : Type u} [NonOrderedField K] :
+    (∀ (eta R_H B_ext Jx Ex_bar Ey_bar Jy_corb Ex_corb : K),
+      eta ≠ 0 →
+      Ex_bar = eta * Jx - (R_H * B_ext) * 0 →
+      Ey_bar = (R_H * B_ext) * Jx + eta * 0 →
+      Ex_corb = eta * Jx - (R_H * B_ext) * Jy_corb →
+      (0 : K) = (R_H * B_ext) * Jx + eta * Jy_corb →
+      (Ex_bar = eta * Jx ∧ Ey_bar = (R_H * B_ext) * Jx) ∧
+      (Jy_corb = (-((R_H * B_ext) * Jx)) / eta ∧
+       Ex_corb = (eta + ((R_H * B_ext) * (R_H * B_ext)) / eta) * Jx ∧
+       Ex_corb * Jx - Ex_bar * Jx =
+         (((R_H * B_ext) * (R_H * B_ext)) / eta) * (Jx * Jx))) ∧
+    (∀ (L_pp L_pe L_ep L_ee dP V : K),
+      L_pe = L_ep → L_pp ≠ 0 →
+      (dP * (L_pp * dP + L_pe * (-V)) + (-V) * (L_ep * dP + L_ee * (-V)) =
+        L_pp * ((dP - (L_ep / L_pp) * V) * (dP - (L_ep / L_pp) * V)) +
+          ((L_pp * L_ee - L_ep * L_ep) / L_pp) * (V * V)) ∧
+      ((1 : K) + 1 ≠ 0 → L_ee ≠ 0 →
+        let V_match := (L_ep * dP) / (L_ee + L_ee)
+        L_ee * (V_match * V_match) =
+          ((L_ep * dP) * (L_ep * dP)) / ((((1 : K) + 1) * ((1 : K) + 1)) * L_ee))) ∧
+    ((1 : K) + 1 ≠ 0 →
+      ∀ (dt Pi_H Pi_C alpha_S R T_H T_C : K),
+        Pi_H - Pi_C = alpha_S * (T_H - T_C) →
+        R ≠ 0 → T_H ≠ 0 → T_C ≠ 0 → T_H + T_C ≠ 0 →
+        let M := (Pi_C - alpha_S * T_C) * (T_H - T_C)
+        let D := R * (T_H + T_C)
+        let i_demon := -(M / D)
+        disc_nofTeEntropyUniv dt Pi_H Pi_C R T_H T_C i_demon =
+          -((dt * (M * M)) / ((((1 : K) + 1) * (T_C * T_H)) * D))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro eta R_H B_ext Jx Ex_bar Ey_bar Jy_corb Ex_corb heta hEx_b hEy_b hEx_c hEy_c
+    have h_bx : Ex_bar = eta * Jx := by rw [hEx_b, disc_nof_mul_zero, disc_nof_sub_zero]
+    have h_by : Ey_bar = (R_H * B_ext) * Jx := by rw [hEy_b, disc_nof_mul_zero, disc_nof_add_zero]
+    have h_eta_Jy : eta * Jy_corb = -((R_H * B_ext) * Jx) :=
+      disc_nof_eq_neg_of_add_eq_zero hEy_c.symm
+    have h_Jy : Jy_corb = (-((R_H * B_ext) * Jx)) / eta :=
+      (pdisc_nof_eq_div_iff_mul_eq heta).mpr (by rw [disc_nof_mul_comm]; exact h_eta_Jy)
+    have h_Exc : Ex_corb = (eta + ((R_H * B_ext) * (R_H * B_ext)) / eta) * Jx := by
+      apply pdisc_nof_eq_of_mul_right_cancel heta
+      calc Ex_corb * eta
+        _ = (eta * Jx) * eta - ((R_H * B_ext) * Jy_corb) * eta := by
+            rw [hEx_c, disc_nof_sub_mul]
+        _ = (eta * eta) * Jx - (R_H * B_ext) * (eta * Jy_corb) := by
+            rw [disc_nof_mul_assoc eta Jx eta, disc_nof_mul_comm Jx eta,
+                ← disc_nof_mul_assoc eta eta Jx,
+                disc_nof_mul_assoc (R_H * B_ext) Jy_corb eta, disc_nof_mul_comm Jy_corb eta]
+        _ = (eta * eta + (R_H * B_ext) * (R_H * B_ext)) * Jx := by
+            rw [h_eta_Jy, disc_nof_mul_neg, disc_nof_sub_def, disc_nof_neg_neg,
+                ← disc_nof_mul_assoc (R_H * B_ext) (R_H * B_ext) Jx, ← disc_nof_right_distrib]
+        _ = ((eta + ((R_H * B_ext) * (R_H * B_ext)) / eta) * eta) * Jx := by
+            rw [disc_nof_right_distrib eta _ eta, pdisc_nof_div_mul_cancel _ heta]
+        _ = ((eta + ((R_H * B_ext) * (R_H * B_ext)) / eta) * Jx) * eta := by
+            rw [disc_nof_mul_assoc _ eta Jx, disc_nof_mul_comm eta Jx, ← disc_nof_mul_assoc]
+    have h_exc :
+        Ex_corb * Jx - Ex_bar * Jx =
+          (((R_H * B_ext) * (R_H * B_ext)) / eta) * (Jx * Jx) := by
+      rw [h_Exc, h_bx, disc_nof_right_distrib eta _ Jx,
+          disc_nof_right_distrib (eta * Jx) _ Jx,
+          disc_nof_sub_def, disc_nof_add_comm (eta * Jx * Jx) _,
+          disc_nof_add_assoc, disc_nof_add_neg_cancel, disc_nof_add_zero,
+          disc_nof_mul_assoc _ Jx Jx]
+    exact ⟨⟨h_bx, h_by⟩, ⟨h_Jy, h_Exc, h_exc⟩⟩
+  · intro L_pp L_pe L_ep L_ee dP V h_rec hpp
+    have h_ring :=
+      (disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+        (disc_nofCommRingCore K)).2.1 L_pp L_pe L_ep L_ee dP V h_rec
+    dsimp only [disc_nofCommRingCore] at h_ring
+    refine ⟨?_, ?_⟩
+    · rw [h_ring]
+      apply pdisc_nof_eq_of_mul_right_cancel hpp
+      let d := dP - (L_ep / L_pp) * V
+      let X := dP * L_pp
+      let Y := L_ep * V
+      have hd_mul : d * L_pp = X - Y := by
+        show (dP - (L_ep / L_pp) * V) * L_pp = dP * L_pp - L_ep * V
+        rw [disc_nof_sub_mul,
+            disc_nof_mul_comm (L_ep / L_pp) V,
+            disc_nof_mul_assoc V (L_ep / L_pp) L_pp,
+            pdisc_nof_div_mul_cancel L_ep hpp, disc_nof_mul_comm V L_ep]
+      have h1 : (L_pp * (d * d)) * L_pp = (X - Y) * (X - Y) := by
+        calc (L_pp * (d * d)) * L_pp
+          _ = (d * d) * (L_pp * L_pp) := by
+              rw [disc_nof_mul_comm L_pp (d * d), disc_nof_mul_assoc (d * d) L_pp L_pp]
+          _ = (d * L_pp) * (d * L_pp) := disc_nof_mul_mul_mul_comm d d L_pp L_pp
+          _ = (X - Y) * (X - Y) := by rw [hd_mul]
+      have h2 : (((L_pp * L_ee - L_ep * L_ep) / L_pp) * (V * V)) * L_pp =
+                (L_pp * L_ee) * (V * V) - Y * Y := by
+        rw [disc_nof_mul_comm _ (V * V),
+            disc_nof_mul_assoc (V * V) _ L_pp,
+            pdisc_nof_div_mul_cancel _ hpp,
+            disc_nof_mul_comm (V * V) _,
+            disc_nof_sub_mul,
+            disc_nof_mul_mul_mul_comm L_ep L_ep V V]
+      have h_sq_XY : (X - Y) * (X - Y) = (X * X - (X * Y + X * Y)) + Y * Y := by
+        calc (X - Y) * (X - Y)
+          _ = (X * X - X * Y) - (Y * X - Y * Y) := by
+              rw [disc_nof_sub_mul, disc_nof_mul_sub, disc_nof_mul_sub]
+          _ = (X * X - (X * Y + X * Y)) + Y * Y := by
+              rw [disc_nof_mul_comm Y X,
+                  disc_nof_sub_def (X * X - X * Y) _,
+                  disc_nof_sub_def (X * X) (X * Y),
+                  disc_nof_sub_def (X * Y) (Y * Y),
+                  disc_nof_neg_add, disc_nof_neg_neg,
+                  ← disc_nof_add_assoc (X * X + -(X * Y)) (-(X * Y)) (Y * Y),
+                  disc_nof_add_assoc (X * X) (-(X * Y)) (-(X * Y)),
+                  ← disc_nof_neg_add (X * Y) (X * Y),
+                  ← disc_nof_sub_def]
+      have k1 : X * X = (L_pp * (dP * dP)) * L_pp := by
+        calc (dP * L_pp) * (dP * L_pp)
+          _ = (dP * dP) * (L_pp * L_pp) := disc_nof_mul_mul_mul_comm dP L_pp dP L_pp
+          _ = ((dP * dP) * L_pp) * L_pp := (disc_nof_mul_assoc (dP * dP) L_pp L_pp).symm
+          _ = (L_pp * (dP * dP)) * L_pp := by rw [disc_nof_mul_comm (dP * dP) L_pp]
+      have k2 : X * Y = ((L_ep * dP) * V) * L_pp := by
+        show (dP * L_pp) * (L_ep * V) = ((L_ep * dP) * V) * L_pp
+        rw [disc_nof_mul_mul_mul_comm dP L_pp L_ep V,
+            disc_nof_mul_comm dP L_ep,
+            disc_nof_mul_comm L_pp V,
+            ← disc_nof_mul_assoc (L_ep * dP) V L_pp]
+      have k3 : (L_pp * L_ee) * (V * V) = (L_ee * (V * V)) * L_pp := by
+        rw [disc_nof_mul_comm L_pp L_ee,
+            disc_nof_mul_assoc L_ee L_pp (V * V),
+            disc_nof_mul_comm L_pp (V * V),
+            ← disc_nof_mul_assoc L_ee (V * V) L_pp]
+      symm
+      rw [disc_nof_right_distrib (L_pp * (d * d)) _ L_pp, h1, h2, h_sq_XY]
+      let A0 := X * X - (X * Y + X * Y)
+      let Z0 := (L_pp * L_ee) * (V * V)
+      calc (A0 + Y * Y) + (Z0 - Y * Y)
+        _ = A0 + Z0 := by
+            rw [disc_nof_sub_def Z0 (Y * Y),
+                disc_nof_add_add_add_comm A0 (Y * Y) Z0 (-(Y * Y)),
+                disc_nof_add_neg_cancel, disc_nof_add_zero]
+        _ = ((L_pp * (dP * dP) - ((L_ep * dP) * V + (L_ep * dP) * V)) + L_ee * (V * V)) * L_pp := by
+            dsimp only [A0, Z0]
+            rw [k1, k2, k3,
+                ← disc_nof_right_distrib ((L_ep * dP) * V) ((L_ep * dP) * V) L_pp,
+                ← disc_nof_sub_mul, ← disc_nof_right_distrib]
+    · intro h2 hee
+      let two := (1 : K) + 1
+      let P0 := L_ep * dP
+      let Dm := two * L_ee
+      have hDm_eq : L_ee + L_ee = Dm := by
+        show L_ee + L_ee = ((1 : K) + 1) * L_ee
+        rw [disc_nof_right_distrib 1 1 L_ee, disc_nof_one_mul]
+      have hDm_ne : Dm ≠ 0 := NonOrderedField.mul_ne_zero h2 hee
+      have h4_ne : two * two ≠ 0 := NonOrderedField.mul_ne_zero h2 h2
+      have h4ee_ne : (two * two) * L_ee ≠ 0 := NonOrderedField.mul_ne_zero h4_ne hee
+      have hDm2_ne : Dm * Dm ≠ 0 := NonOrderedField.mul_ne_zero hDm_ne hDm_ne
+      show L_ee * ((P0 / (L_ee + L_ee)) * (P0 / (L_ee + L_ee))) =
+           (P0 * P0) / ((two * two) * L_ee)
+      rw [hDm_eq, pdisc_nof_div_mul_div P0 P0 hDm_ne hDm_ne]
+      apply (pdisc_nof_eq_div_iff_mul_eq h4ee_ne).mpr
+      have h_d2 : L_ee * ((two * two) * L_ee) = Dm * Dm := by
+        calc L_ee * ((two * two) * L_ee)
+          _ = ((two * two) * L_ee) * L_ee := disc_nof_mul_comm L_ee _
+          _ = (two * two) * (L_ee * L_ee) := disc_nof_mul_assoc (two * two) L_ee L_ee
+          _ = (two * L_ee) * (two * L_ee) := disc_nof_mul_mul_mul_comm two two L_ee L_ee
+      calc (L_ee * ((P0 * P0) / (Dm * Dm))) * ((two * two) * L_ee)
+        _ = ((P0 * P0) / (Dm * Dm)) * (L_ee * ((two * two) * L_ee)) := by
+            rw [disc_nof_mul_comm L_ee ((P0 * P0) / (Dm * Dm)), disc_nof_mul_assoc]
+        _ = ((P0 * P0) / (Dm * Dm)) * (Dm * Dm) := by rw [h_d2]
+        _ = P0 * P0 := pdisc_nof_div_mul_cancel (P0 * P0) hDm2_ne
+  · intro h2 dt Pi_H Pi_C alpha_S R T_H T_C h_k1 hR hTH hTC hTsum
+    let two := (1 : K) + 1
+    let M := (Pi_C - alpha_S * T_C) * (T_H - T_C)
+    let D := R * (T_H + T_C)
+    let i_d := -(M / D)
+    let Den_T := two * (T_C * T_H)
+    have hTC_TH : T_C * T_H ≠ 0 := NonOrderedField.mul_ne_zero hTC hTH
+    have hDen_T : Den_T ≠ 0 := NonOrderedField.mul_ne_zero h2 hTC_TH
+    have hD : D ≠ 0 := NonOrderedField.mul_ne_zero hR hTsum
+    have hDen_all : Den_T * D ≠ 0 := NonOrderedField.mul_ne_zero hDen_T hD
+    have h_anom : Pi_C * T_H - Pi_H * T_C = M :=
+      ((disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+          (disc_nofCommRingCore K)).2.2 Pi_H Pi_C alpha_S T_H T_C h_k1).1
+    unfold disc_nofTeEntropyUniv
+    dsimp only
+    let qH := -(Pi_H * i_d) + (R * (i_d * i_d)) / two
+    let qC := Pi_C * i_d + (R * (i_d * i_d)) / two
+    have hqH_mul : (qH / T_H) * Den_T = (-(Pi_H * i_d)) * (two * T_C) + (R * (i_d * i_d)) * T_C := by
+      have hT_re : Den_T = T_H * (two * T_C) := by
+        show two * (T_C * T_H) = T_H * (two * T_C)
+        rw [disc_nof_mul_comm T_C T_H, ← disc_nof_mul_assoc two T_H T_C,
+            disc_nof_mul_comm two T_H, disc_nof_mul_assoc T_H two T_C]
+      rw [hT_re, ← disc_nof_mul_assoc (qH / T_H) T_H (two * T_C),
+          pdisc_nof_div_mul_cancel qH hTH]
+      dsimp only [qH]
+      rw [disc_nof_right_distrib,
+          ← disc_nof_mul_assoc ((R * (i_d * i_d)) / two) two T_C,
+          pdisc_nof_div_mul_cancel _ h2]
+    have hqC_mul : (qC / T_C) * Den_T = (Pi_C * i_d) * (two * T_H) + (R * (i_d * i_d)) * T_H := by
+      have hT_re : Den_T = T_C * (two * T_H) := by
+        show two * (T_C * T_H) = T_C * (two * T_H)
+        rw [← disc_nof_mul_assoc two T_C T_H, disc_nof_mul_comm two T_C,
+            disc_nof_mul_assoc T_C two T_H]
+      rw [hT_re, ← disc_nof_mul_assoc (qC / T_C) T_C (two * T_H),
+          pdisc_nof_div_mul_cancel qC hTC]
+      dsimp only [qC]
+      rw [disc_nof_right_distrib,
+          ← disc_nof_mul_assoc ((R * (i_d * i_d)) / two) two T_H,
+          pdisc_nof_div_mul_cancel _ h2]
+    have h_sum_T : (qH / T_H + qC / T_C) * Den_T = (two * M) * i_d + D * (i_d * i_d) := by
+      rw [disc_nof_right_distrib, hqH_mul, hqC_mul,
+          disc_nof_add_add_add_comm]
+      have h_lin_i :
+          (-(Pi_H * i_d)) * (two * T_C) + (Pi_C * i_d) * (two * T_H) = (two * M) * i_d := by
+        have h_pt : ∀ P T : K, (P * i_d) * (two * T) = (two * (P * T)) * i_d := by
+          intro P T
+          calc (P * i_d) * (two * T)
+            _ = (P * two) * (i_d * T) := disc_nof_mul_mul_mul_comm P i_d two T
+            _ = (two * P) * (T * i_d) := by rw [disc_nof_mul_comm P two, disc_nof_mul_comm i_d T]
+            _ = ((two * P) * T) * i_d := (disc_nof_mul_assoc (two * P) T i_d).symm
+            _ = (two * (P * T)) * i_d := by rw [disc_nof_mul_assoc two P T]
+        have p1 : (-(Pi_H * i_d)) * (two * T_C) = -((two * (Pi_H * T_C)) * i_d) := by
+          rw [disc_nof_neg_mul, h_pt Pi_H T_C]
+        have p2 : (Pi_C * i_d) * (two * T_H) = (two * (Pi_C * T_H)) * i_d :=
+          h_pt Pi_C T_H
+        rw [p1, p2, disc_nof_add_comm (-(two * (Pi_H * T_C) * i_d)),
+            ← disc_nof_sub_def, ← disc_nof_sub_mul, ← disc_nof_mul_sub two, h_anom]
+      have h_quad_i :
+          (R * (i_d * i_d)) * T_C + (R * (i_d * i_d)) * T_H = D * (i_d * i_d) := by
+        rw [← disc_nof_left_distrib (R * (i_d * i_d)) T_C T_H,
+            disc_nof_add_comm T_C T_H,
+            disc_nof_mul_assoc R (i_d * i_d) (T_H + T_C),
+            disc_nof_mul_comm (i_d * i_d) (T_H + T_C),
+            ← disc_nof_mul_assoc R (T_H + T_C) (i_d * i_d)]
+      rw [h_lin_i, h_quad_i]
+    have h_quad_collapse : ((two * M) * i_d + D * (i_d * i_d)) * D = -(M * M) := by
+      have h_id_D : i_d * D = -M := by
+        show (-(M / D)) * D = -M
+        rw [disc_nof_neg_mul, pdisc_nof_div_mul_cancel M hD]
+      calc ((two * M) * i_d + D * (i_d * i_d)) * D
+        _ = (two * M) * (i_d * D) + (i_d * D) * (i_d * D) := by
+            have hd_sq : (D * (i_d * i_d)) * D = (i_d * D) * (i_d * D) := by
+              calc (D * (i_d * i_d)) * D
+                _ = (i_d * i_d) * (D * D) := by
+                    rw [disc_nof_mul_comm D (i_d * i_d), disc_nof_mul_assoc (i_d * i_d) D D]
+                _ = (i_d * D) * (i_d * D) := disc_nof_mul_mul_mul_comm i_d i_d D D
+            rw [disc_nof_right_distrib, disc_nof_mul_assoc (two * M) i_d D, hd_sq]
+        _ = -((two * M) * M) + M * M := by
+            rw [h_id_D, disc_nof_mul_neg (two * M) M, disc_nof_neg_mul_neg]
+        _ = -(M * M) := by
+            rw [disc_nof_right_distrib 1 1 M, disc_nof_one_mul,
+                disc_nof_right_distrib M M M, disc_nof_neg_add,
+                disc_nof_add_assoc (-(M * M)) (-(M * M)) (M * M),
+                disc_nof_neg_add_cancel, disc_nof_add_zero]
+    apply pdisc_nof_eq_of_mul_right_cancel hDen_all
+    calc (dt * (qH / T_H + qC / T_C)) * (Den_T * D)
+      _ = dt * (((qH / T_H + qC / T_C) * Den_T) * D) := by
+          rw [disc_nof_mul_assoc dt _ (Den_T * D),
+              ← disc_nof_mul_assoc (qH / T_H + qC / T_C) Den_T D]
+      _ = -(dt * (M * M)) := by
+          rw [h_sum_T, h_quad_collapse, disc_nof_mul_neg]
+      _ = (-((dt * (M * M)) / (Den_T * D))) * (Den_T * D) := by
+          rw [disc_nof_neg_mul, pdisc_nof_div_mul_cancel _ hDen_all]
+
+end Batch4NonOrderedFieldWeilNonlinearOnsagerCasimir
+
+
+section Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
+
+/-! ### 41. Lift 63 (`ComplexExt F`): Holomorphic Complex-Mismatch Weil 2-Jet Shielding & Chiral Smith-Chart Levitation -/
+
+/-- **Discovered Lift 63 (`disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation`)**:
+    Synthesizes **complex-phasor Weil 2-jet sensitivity shielding** (`M186.16`) with **Pythagorean
+    chiral Casimir Smith-chart levitation** (`M185.15`) across `ComplexExt F` (`[OrderedField F]`):
+    1. **Holomorphic Complex-Mismatch Stationary Shielding**: for **ANY** complex 1st- and 2nd-order
+       load/component mismatch `δ1, δ2 : ComplexExt F`,
+       `m186d_powerMatchJet2 ⟨1, δ1, δ2⟩ = ⟨1, 0, -((δ1 * δ1) / 4)⟩`, with simultaneous real AND
+       imaginary first-order sensitivity annihilation `d1.re = 0 ∧ d1.im = 0`;
+    2. **Complex Casimir Force & Stiffness 2-Jet Homomorphism** on `m186d_Jet2 (ComplexExt F)`;
+    3. **Chiral Pythagorean `(7/25, 24/25)` Smith-Chart Casimir Levitation**: for
+       `Γ_c = ⟨7/25, 24/25⟩ : ComplexExt F`, `|Γ_c|² = 1` and for EVERY coupling perturbation `ε : F`,
+       `|1 - ⟨7/25 + ε, 0⟩ * Γ_c|² = 576/625 + ε * ε` (achieving positive stiffness & zero first-order
+       force at `ε = 0`)! -/
+theorem disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation
+    {F : Type u} [OrderedField F] :
+    (∀ (δ1 δ2 : ComplexExt F),
+      let J := m186d_powerMatchJet2 (⟨(1 : ComplexExt F), δ1, δ2⟩ : m186d_Jet2 (ComplexExt F))
+      let fourC := ((1 : ComplexExt F) + 1) * ((1 : ComplexExt F) + 1)
+      J = ⟨(1 : ComplexExt F), 0, -((δ1 * δ1) / fourC)⟩ ∧
+      J.d1.re = (0 : F) ∧ J.d1.im = (0 : F)) ∧
+    (∀ (U V : m186d_Jet2 (ComplexExt F)),
+      U.val ≠ (0 : ComplexExt F) → V.val ≠ (0 : ComplexExt F) →
+      disc_nofForceJet (m186d_mulJet2 U V) = disc_nofForceJet U + disc_nofForceJet V ∧
+      disc_nofStiffnessJet (m186d_mulJet2 U V) = disc_nofStiffnessJet U + disc_nofStiffnessJet V) ∧
+    (let t0 : F := disc_nofNatCast 7 / disc_nofNatCast 25
+     let s0 : F := disc_nofNatCast 24 / disc_nofNatCast 25
+     let Γ_c : ComplexExt F := ⟨t0, s0⟩
+     ComplexExt.normSq Γ_c = (1 : F) ∧
+     ∀ ε : F,
+       ComplexExt.normSq ((1 : ComplexExt F) - (⟨t0 + ε, (0 : F)⟩ : ComplexExt F) * Γ_c) =
+         (disc_nofNatCast 576 / disc_nofNatCast 625) + ε * ε) := by
+  have hw := disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle (K := ComplexExt F)
+  refine ⟨?_, ?_, ?_⟩
+  · intro δ1 δ2
+    have h1 := (hw.1.2 (pdisc_complex_two_ne_zero (F := F)) δ1 δ2).1
+    exact ⟨h1, by rw [h1]; rfl, by rw [h1]; rfl⟩
+  · intro U V hU hV
+    have h2 := hw.2.1 U V hU hV
+    exact ⟨h2.2.1, h2.2.2⟩
+  · let n7 : F := disc_nofNatCast 7
+    let n24 : F := disc_nofNatCast 24
+    let n25 : F := disc_nofNatCast 25
+    let n576 : F := disc_nofNatCast 576
+    let n625 : F := disc_nofNatCast 625
+    let t0 : F := n7 / n25
+    let s0 : F := n24 / n25
+    have hn25_ne : n25 ≠ (0 : F) :=
+      ne_of_gt (pdisc_ord_natCast_pos (F := F) 25 (Nat.zero_lt_succ 24))
+    have h_cast_add : ∀ a b : Nat,
+        disc_nofNatCast (K := F) (a + b) = disc_nofNatCast (K := F) a + disc_nofNatCast (K := F) b := by
+      intro a b
+      induction b with
+      | zero => exact (disc_nof_add_zero _).symm
+      | succ k ih =>
+        show disc_nofNatCast (K := F) (a + k) + 1 =
+             disc_nofNatCast (K := F) a + (disc_nofNatCast (K := F) k + 1)
+        rw [ih, disc_nof_add_assoc]
+    have h_cast_mul : ∀ a b : Nat,
+        disc_nofNatCast (K := F) (a * b) = disc_nofNatCast (K := F) a * disc_nofNatCast (K := F) b := by
+      intro a b
+      induction b with
+      | zero => exact (disc_nof_mul_zero _).symm
+      | succ k ih =>
+        rw [Nat.mul_succ, h_cast_add (a * k) a, ih]
+        show disc_nofNatCast (K := F) a * disc_nofNatCast (K := F) k + disc_nofNatCast (K := F) a =
+             disc_nofNatCast (K := F) a * (disc_nofNatCast (K := F) k + 1)
+        rw [disc_nof_left_distrib, disc_nof_mul_one]
+    have h25_sq : n25 * n25 = n625 := (h_cast_mul 25 25).symm
+    have h24_sq : n24 * n24 = n576 := (h_cast_mul 24 24).symm
+    have h7_24_25 : n7 * n7 + n24 * n24 = n25 * n25 := by
+      rw [← h_cast_mul 7 7, ← h_cast_mul 24 24, ← h_cast_add (7 * 7) (24 * 24), ← h_cast_mul 25 25]
+    have hn625_ne : n25 * n25 ≠ (0 : F) := NonOrderedField.mul_ne_zero hn25_ne hn25_ne
+    have hs0_sq : s0 * s0 = n576 / n625 := by
+      show (n24 / n25) * (n24 / n25) = n576 / n625
+      rw [pdisc_nof_div_mul_div n24 n24 hn25_ne hn25_ne, h24_sq, h25_sq]
+    have h_unit : t0 * t0 + s0 * s0 = (1 : F) := by
+      show (n7 / n25) * (n7 / n25) + (n24 / n25) * (n24 / n25) = 1
+      rw [pdisc_nof_div_mul_div n7 n7 hn25_ne hn25_ne,
+          pdisc_nof_div_mul_div n24 n24 hn25_ne hn25_ne]
+      apply pdisc_nof_eq_of_mul_right_cancel hn625_ne
+      rw [disc_nof_right_distrib,
+          pdisc_nof_div_mul_cancel _ hn625_ne,
+          pdisc_nof_div_mul_cancel _ hn625_ne,
+          disc_nof_one_mul, h7_24_25]
+    refine ⟨h_unit, ?_⟩
+    intro ε
+    show sq ((1 : F) - ((t0 + ε) * t0 - (0 : F) * s0)) +
+         sq ((0 : F) - ((t0 + ε) * s0 + (0 : F) * t0)) =
+         n576 / n625 + ε * ε
+    unfold sq
+    rw [disc_nof_zero_mul, disc_nof_sub_zero, disc_nof_zero_mul, disc_nof_add_zero,
+        disc_nof_sub_def (0 : F) ((t0 + ε) * s0), disc_nof_zero_add,
+        disc_nof_neg_mul_neg]
+    have h1_sub_t0 : (1 : F) - (t0 + ε) * t0 = s0 * s0 - ε * t0 := by
+      have h1t : (1 : F) - t0 * t0 = s0 * s0 := by
+        rw [← h_unit, disc_nof_add_comm (t0 * t0) (s0 * s0), disc_nof_add_sub_cancel]
+      rw [disc_nof_right_distrib t0 ε t0,
+          disc_nof_sub_def (1 : F) (t0 * t0 + ε * t0),
+          disc_nof_neg_add, ← disc_nof_add_assoc, ← disc_nof_sub_def (1 : F) (t0 * t0),
+          h1t, ← disc_nof_sub_def]
+    rw [h1_sub_t0, disc_nof_right_distrib t0 ε s0]
+    let A := s0 * s0
+    let B := ε * t0
+    let C1 := t0 * s0
+    let D1 := ε * s0
+    have h_cross : A * B = C1 * D1 := by
+      calc (s0 * s0) * (ε * t0)
+        _ = (s0 * ε) * (s0 * t0) := disc_nof_mul_mul_mul_comm s0 s0 ε t0
+        _ = (ε * s0) * (t0 * s0) := by rw [disc_nof_mul_comm s0 ε, disc_nof_mul_comm s0 t0]
+        _ = (t0 * s0) * (ε * s0) := disc_nof_mul_comm _ _
+    have h_sq1 : (A - B) * (A - B) = (A * A + B * B) - (A * B + A * B) := by
+      calc (A - B) * (A - B)
+        _ = (A * A - A * B) - (B * A - B * B) := by
+            rw [disc_nof_sub_mul, disc_nof_mul_sub, disc_nof_mul_sub]
+        _ = (A * A + B * B) - (A * B + A * B) := by
+            rw [disc_nof_mul_comm B A,
+                disc_nof_sub_def (A * A - A * B) _,
+                disc_nof_sub_def (A * A) (A * B),
+                disc_nof_sub_def (A * B) (B * B),
+                disc_nof_neg_add, disc_nof_neg_neg,
+                disc_nof_add_comm (-(A * B)) (B * B),
+                disc_nof_add_add_add_comm (A * A) (-(A * B)) (B * B) (-(A * B)),
+                ← disc_nof_neg_add, ← disc_nof_sub_def]
+    have h_sq2 : (C1 + D1) * (C1 + D1) = (C1 * C1 + D1 * D1) + (A * B + A * B) := by
+      calc (C1 + D1) * (C1 + D1)
+        _ = (C1 * C1 + C1 * D1) + (D1 * C1 + D1 * D1) := by
+            rw [disc_nof_right_distrib, disc_nof_left_distrib, disc_nof_left_distrib]
+        _ = (C1 * C1 + D1 * D1) + (A * B + A * B) := by
+            rw [disc_nof_mul_comm D1 C1, ← h_cross,
+                disc_nof_add_comm (A * B) (D1 * D1),
+                disc_nof_add_add_add_comm (C1 * C1) (A * B) (D1 * D1) (A * B)]
+    rw [h_sq1, h_sq2]
+    let Q := A * B + A * B
+    calc ((A * A + B * B) - Q) + ((C1 * C1 + D1 * D1) + Q)
+      _ = (A * A + C1 * C1) + (B * B + D1 * D1) := by
+          rw [disc_nof_sub_def (A * A + B * B) Q,
+              disc_nof_add_add_add_comm (A * A + B * B) (-Q) (C1 * C1 + D1 * D1) Q,
+              disc_nof_neg_add_cancel, disc_nof_add_zero,
+              disc_nof_add_add_add_comm (A * A) (B * B) (C1 * C1) (D1 * D1)]
+      _ = A * (s0 * s0 + t0 * t0) + (ε * ε) * (t0 * t0 + s0 * s0) := by
+          have p1 : A * A + C1 * C1 = A * (s0 * s0 + t0 * t0) := by
+            show A * (s0 * s0) + (t0 * s0) * (t0 * s0) = A * (s0 * s0 + t0 * t0)
+            rw [disc_nof_mul_mul_mul_comm t0 s0 t0 s0,
+                disc_nof_mul_comm (t0 * t0) A, ← disc_nof_left_distrib A]
+          have p2 : B * B + D1 * D1 = (ε * ε) * (t0 * t0 + s0 * s0) := by
+            show (ε * t0) * (ε * t0) + (ε * s0) * (ε * s0) = (ε * ε) * (t0 * t0 + s0 * s0)
+            rw [disc_nof_mul_mul_mul_comm ε t0 ε t0,
+                disc_nof_mul_mul_mul_comm ε s0 ε s0,
+                ← disc_nof_left_distrib (ε * ε)]
+          rw [p1, p2]
+      _ = n576 / n625 + ε * ε := by
+          dsimp only [A]
+          rw [disc_nof_add_comm (s0 * s0) (t0 * t0), h_unit,
+              disc_nof_mul_one, disc_nof_mul_one, hs0_sq]
+
+/-! ### 42. Lift 64 (`ComplexExt F`): Complex Quartic Bregman, Intercalation Gibbs & Hermitian `SU(1,1)` Manley–Rowe Conservation -/
+
+private theorem pdisc_complex_normSq_conj {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    ComplexExt.normSq (disc_complexConj z) = ComplexExt.normSq z := by
+  show sq z.re + sq (-z.im) = sq z.re + sq z.im
+  unfold sq
+  rw [disc_nof_neg_mul_neg]
+
+private theorem pdisc_complex_conj_conj {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    disc_complexConj (disc_complexConj z) = z := by
+  cases z with
+  | mk zr zi =>
+    show (⟨zr, -(-zi)⟩ : ComplexExt F) = ⟨zr, zi⟩
+    rw [disc_nof_neg_neg]
+
+private theorem pdisc_complex_conj_mul {F : Type u} [OrderedField F] (z w : ComplexExt F) :
+    disc_complexConj (z * w) = disc_complexConj z * disc_complexConj w := by
+  show (⟨z.re * w.re - z.im * w.im, -(z.re * w.im + z.im * w.re)⟩ : ComplexExt F) =
+       ⟨z.re * w.re - (-z.im) * (-w.im), z.re * (-w.im) + (-z.im) * w.re⟩
+  rw [disc_nof_neg_mul_neg, disc_nof_mul_neg, disc_nof_neg_mul, disc_nof_neg_add]
+
+private theorem pdisc_complex_normSq_add {F : Type u} [OrderedField F] (x y : ComplexExt F) :
+    ComplexExt.normSq (x + y) =
+      (ComplexExt.normSq x + ComplexExt.normSq y) +
+      ((1 : F) + 1) * (x * disc_complexConj y).re := by
+  let a := x.re; let b := x.im; let c := y.re; let d := y.im
+  let two := (1 : F) + 1
+  show sq (a + c) + sq (b + d) =
+       ((sq a + sq b) + (sq c + sq d)) + two * (a * c - b * (-d))
+  unfold sq
+  have h_ac : (a + c) * (a + c) = (a * a + c * c) + two * (a * c) := by
+    calc (a + c) * (a + c)
+      _ = (a * a + a * c) + (c * a + c * c) := by
+          rw [disc_nof_right_distrib, disc_nof_left_distrib, disc_nof_left_distrib]
+      _ = (a * a + c * c) + two * (a * c) := by
+          rw [disc_nof_mul_comm c a, disc_nof_add_comm (a * c) (c * c),
+              disc_nof_add_add_add_comm (a * a) (a * c) (c * c) (a * c),
+              disc_nof_right_distrib 1 1 (a * c), disc_nof_one_mul]
+  have h_bd : (b + d) * (b + d) = (b * b + d * d) + two * (b * d) := by
+    calc (b + d) * (b + d)
+      _ = (b * b + b * d) + (d * b + d * d) := by
+          rw [disc_nof_right_distrib, disc_nof_left_distrib, disc_nof_left_distrib]
+      _ = (b * b + d * d) + two * (b * d) := by
+          rw [disc_nof_mul_comm d b, disc_nof_add_comm (b * d) (d * d),
+              disc_nof_add_add_add_comm (b * b) (b * d) (d * d) (b * d),
+              disc_nof_right_distrib 1 1 (b * d), disc_nof_one_mul]
+  rw [h_ac, h_bd,
+      disc_nof_mul_neg b d, disc_nof_sub_def (a * c) (-(b * d)), disc_nof_neg_neg,
+      disc_nof_left_distrib two (a * c) (b * d),
+      disc_nof_add_add_add_comm (a * a + c * c) (two * (a * c)) (b * b + d * d) (two * (b * d)),
+      disc_nof_add_add_add_comm (a * a) (c * c) (b * b) (d * d)]
+
+/-- **Discovered Lift 64 (`disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe`)**:
+    Synthesizes **complex nonlinear secant & Bregman laws** with **genuine complex Hermitian `SU(1, 1)`
+    Bogoliubov Manley–Rowe twin-photon conservation** across `ComplexExt F` (`[OrderedField F]`):
+    1. **Complex Quartic Bregman Divergence Factorization** and **Complex Intercalation-Gibbs Secant Law**
+       over all complex voltages/charges `v, vf, q0, q1 : ComplexExt F`;
+    2. **Complex Rational Weierstrass–Cayley Josephson Phase Circle** `sin(t)² + cos(t)² = 1` (`1 + t² ≠ 0`);
+    3. **Complex Hermitian `SU(1, 1)` Bogoliubov Manley–Rowe Twin-Photon Difference Conservation (`M76`)**:
+       for **ANY** complex squeezing coefficients `u, v : ComplexExt F` and complex signal/idler mode
+       amplitudes `α, β : ComplexExt F`,
+       `|u α + v β*|² - |v α* + u β|² = (|u|² - |v|²) * (|α|² - |β|²)`,
+       which equals `|α|² - |β|²` whenever `|u|² - |v|² = 1`! -/
+theorem disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe
+    {F : Type u} [OrderedField F] :
+    (let twoC := (1 : ComplexExt F) + 1
+     let fourC := twoC * twoC
+     (∀ (C0 alpha v vf : ComplexExt F),
+        disc_nofBregmanCubic C0 alpha v vf =
+          (((v - vf) * (v - vf)) / fourC) *
+            (twoC * C0 + alpha * (twoC * (v * v) + (v + vf) * (v + vf)))) ∧
+     (∀ (E0 k1 k3 q0 q1 : ComplexExt F),
+        (q1 - q0) * disc_nofMuSecIntercalation E0 k1 k3 q0 q1 =
+          disc_nofGIntercalation E0 k1 k3 q1 - disc_nofGIntercalation E0 k1 k3 q0)) ∧
+    (∀ t : ComplexExt F, (1 : ComplexExt F) + t * t ≠ 0 →
+      disc_nofRatSin t * disc_nofRatSin t + disc_nofRatCos t * disc_nofRatCos t = 1) ∧
+    (∀ (u v α β : ComplexExt F),
+      let α_out := u * α + v * disc_complexConj β
+      let β_out := v * disc_complexConj α + u * β
+      ComplexExt.normSq α_out - ComplexExt.normSq β_out =
+        (ComplexExt.normSq u - ComplexExt.normSq v) *
+        (ComplexExt.normSq α - ComplexExt.normSq β) ∧
+      (ComplexExt.normSq u - ComplexExt.normSq v = (1 : F) →
+        ComplexExt.normSq α_out - ComplexExt.normSq β_out =
+          ComplexExt.normSq α - ComplexExt.normSq β)) := by
+  have h59 := disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant
+                (K := ComplexExt F) (pdisc_complex_two_ne_zero (F := F))
+  have h60 := disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj (K := ComplexExt F)
+  refine ⟨⟨h59.2.1, fun E0 k1 k3 q0 q1 => (h59.2.2 E0 k1 k3).2 q0 q1⟩, h60.2.1.2.2, ?_⟩
+  intro u v α β
+  have h_cross_eq :
+      ((u * α) * disc_complexConj (v * disc_complexConj β)).re =
+      ((v * disc_complexConj α) * disc_complexConj (u * β)).re := by
+    have h_prod :
+        disc_complexConj ((u * α) * disc_complexConj (v * disc_complexConj β)) =
+          (v * disc_complexConj α) * disc_complexConj (u * β) := by
+      rw [pdisc_complex_conj_mul (u * α),
+          pdisc_complex_conj_conj (v * disc_complexConj β),
+          pdisc_complex_conj_mul u α,
+          pdisc_complex_conj_mul u β,
+          disc_nof_mul_mul_mul_comm (disc_complexConj u) (disc_complexConj α) v (disc_complexConj β),
+          disc_nof_mul_comm (disc_complexConj u) v,
+          disc_nof_mul_mul_mul_comm v (disc_complexConj u) (disc_complexConj α) (disc_complexConj β)]
+    have h_re_conj : ∀ z : ComplexExt F, (disc_complexConj z).re = z.re := fun _ => rfl
+    rw [← h_re_conj ((u * α) * disc_complexConj (v * disc_complexConj β)), h_prod]
+  have h_mr :
+      ComplexExt.normSq (u * α + v * disc_complexConj β) -
+        ComplexExt.normSq (v * disc_complexConj α + u * β) =
+      (ComplexExt.normSq u - ComplexExt.normSq v) *
+        (ComplexExt.normSq α - ComplexExt.normSq β) := by
+    rw [pdisc_complex_normSq_add (u * α) (v * disc_complexConj β),
+        pdisc_complex_normSq_add (v * disc_complexConj α) (u * β),
+        h_cross_eq]
+    let D1 := ComplexExt.normSq (u * α) + ComplexExt.normSq (v * disc_complexConj β)
+    let D2 := ComplexExt.normSq (v * disc_complexConj α) + ComplexExt.normSq (u * β)
+    let Cr := ((1 : F) + 1) * ((v * disc_complexConj α) * disc_complexConj (u * β)).re
+    have h_cancel_cr : (D1 + Cr) - (D2 + Cr) = D1 - D2 := by
+      rw [disc_nof_sub_def (D1 + Cr) (D2 + Cr), disc_nof_neg_add D2 Cr,
+          disc_nof_add_add_add_comm D1 Cr (-D2) (-Cr),
+          disc_nof_add_neg_cancel, disc_nof_add_zero, ← disc_nof_sub_def]
+    rw [h_cancel_cr]
+    dsimp only [D1, D2]
+    rw [pdisc_complex_normSq_mul u α,
+        pdisc_complex_normSq_mul v (disc_complexConj β),
+        pdisc_complex_normSq_mul v (disc_complexConj α),
+        pdisc_complex_normSq_mul u β,
+        pdisc_complex_normSq_conj β,
+        pdisc_complex_normSq_conj α]
+    let Nu := ComplexExt.normSq u
+    let Nv := ComplexExt.normSq v
+    let Nα := ComplexExt.normSq α
+    let Nβ := ComplexExt.normSq β
+    calc (Nu * Nα + Nv * Nβ) - (Nv * Nα + Nu * Nβ)
+      _ = (Nu * Nα - Nv * Nα) - (Nu * Nβ - Nv * Nβ) := by
+          rw [disc_nof_sub_def (Nu * Nα + Nv * Nβ) _,
+              disc_nof_neg_add (Nv * Nα) (Nu * Nβ),
+              disc_nof_add_add_add_comm (Nu * Nα) (Nv * Nβ) (-(Nv * Nα)) (-(Nu * Nβ)),
+              ← disc_nof_sub_def (Nu * Nα) (Nv * Nα),
+              ← disc_nof_sub_def (Nv * Nβ) (Nu * Nβ),
+              ← disc_nof_neg_sub (Nu * Nβ) (Nv * Nβ),
+              ← disc_nof_sub_def]
+      _ = (Nu - Nv) * (Nα - Nβ) := by
+          rw [← disc_nof_sub_mul Nu Nv Nα, ← disc_nof_sub_mul Nu Nv Nβ, ← disc_nof_mul_sub]
+  refine ⟨h_mr, fun h_unit => ?_⟩
+  rw [h_mr, h_unit, disc_nof_one_mul]
+
+/-! ### 43. Lift 65 (`ComplexExt F`): Complex AC Magneto-Optical Onsager–Casimir, Corbino & Schur `DtN` Reciprocity -/
+
+/-- **Discovered Lift 65 (`disc_complex_onsager_casimir_hall_corbino_and_schur_dtn_reciprocity`)**:
+    Synthesizes **complex AC magneto-optical / gyrotropic Onsager–Casimir reciprocity**, **complex AC
+    Drude Hall–Corbino magneto-impedance**, and **complex multi-port Schur-complement `DtN` admittance
+    compression** across `ComplexExt F` (`[OrderedField F]`):
+    1. **`N`-Port Complex AC Magneto-Optical Onsager–Casimir Field-Reversal Reciprocity**:
+       for any complex symmetric `S` and complex antisymmetric `A` under `B ↦ -B`,
+       `⟨(S + B A) J1, J2⟩ = ⟨(S + (-B) A) J2, J1⟩`;
+    2. **Complex AC Hall Bar vs. Corbino Disk Magneto-Impedance**: for any nonzero complex Drude
+       resistivity `eta = ρ + j ω L_k : ComplexExt F`, `Ex_corb = (eta + (R_H * B)² / eta) * Jx`;
+    3. **Complex AC Partitioned Admittance Schur-Complement `DtN` Symmetry & Power Compression**:
+       `Λ a b = Λ b a` and `⟨v_B, Λ v_B⟩ = E_Dir(v_B, v_I*(v_B))` over `ComplexExt F`! -/
+theorem disc_complex_onsager_casimir_hall_corbino_and_schur_dtn_reciprocity
+    {F : Type u} [OrderedField F] :
+    let CC := univComplexCommRingCore F
+    (∀ {N : Nat} (S A : Fin N → Fin N → ComplexExt F) (B : ComplexExt F)
+       (J1 J2 : Fin N → ComplexExt F),
+       (∀ a b : Fin N, S a b = S b a) →
+       (∀ a b : Fin N, A a b = -A b a) →
+       let L_pos := fun a b : Fin N => S a b + B * A a b
+       let L_rev := fun a b : Fin N => S a b + (-B) * A a b
+       univRingDot CC (disc_ringMatVec CC L_pos J1) J2 =
+         univRingDot CC (disc_ringMatVec CC L_rev J2) J1) ∧
+    (∀ (eta R_H B_ext Jx Jy_corb Ex_corb : ComplexExt F),
+      eta ≠ 0 →
+      Ex_corb = eta * Jx - (R_H * B_ext) * Jy_corb →
+      (0 : ComplexExt F) = (R_H * B_ext) * Jx + eta * Jy_corb →
+      Jy_corb = (-((R_H * B_ext) * Jx)) / eta ∧
+      Ex_corb = (eta + ((R_H * B_ext) * (R_H * B_ext)) / eta) * Jx) ∧
+    (∀ {B I : Nat} (P : disc_RingPartitionedLaplacian (ComplexExt F) B I),
+       disc_RingValidPartitionedLaplacian CC P →
+       (∀ a b : Fin B, disc_ringSchurDtNMatrix CC P a b = disc_ringSchurDtNMatrix CC P b a) ∧
+       (∀ v_B : Fin B → ComplexExt F,
+         univRingDot CC v_B (disc_ringSchurDtNOp CC P v_B) =
+           disc_ringFullDirichletEnergy CC P v_B (disc_ringHarmonicInterior CC P v_B))) := by
+  refine ⟨(disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+            (univComplexCommRingCore F)).1, ?_, ?_⟩
+  · intro eta R_H B_ext Jx Jy_corb Ex_corb heta hExc hEyc
+    have h61 :=
+      (disc_nof_onsager_corbino_magnetoresistance_and_nanopore_harvesting
+        (K := ComplexExt F)).1
+        eta R_H B_ext Jx (eta * Jx - (R_H * B_ext) * 0) ((R_H * B_ext) * Jx + eta * 0)
+        Jy_corb Ex_corb heta rfl rfl hExc hEyc
+    exact ⟨h61.2.1, h61.2.2.1⟩
+  · intro _ _ P hP
+    have h57 := disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity
+                  (univComplexCommRingCore F) P hP
+    exact ⟨h57.2.2.1, h57.2.2.2.2.2⟩
+
+/-! ### 44. Lift 66 (`GF5`): `J²(GF(5))` Curvature Inversion, Fermat Boltzmann Period-4 Character & Galois Josephson Circle -/
+
+/-- Explicit discrete Boltzmann thermal character `n ↦ 2^n ∈ GF(5)×` generated by primitive root `2 ∈ 𝔽_5`. -/
+def disc_gf5BoltzmannExp : Nat → GF5
+  | 0 => GF5.z1
+  | n + 1 => GF5.z2 * disc_gf5BoltzmannExp n
+
+/-- **Discovered Lift 66 (`disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle`)**:
+    Synthesizes **three genuinely novel finite-field `GF(5)` discoveries** across Weil 2-jets,
+    Boltzmann group laws, and rational Josephson phase circles:
+    1. **`J²(GF(5))` Modular Curvature Sign-Flip (`-1/4 ≡ +1 mod 5`)**: for **EVERY** `δ1, δ2 : GF5`,
+       `m186d_powerMatchJet2 ⟨GF5.z1, δ1, δ2⟩ = ⟨GF5.z1, GF5.z0, δ1 * δ1⟩` (`d1 = 0`, `d2 = +δ1²`!);
+    2. **Fermat Period-4 Discrete Boltzmann Character (`disc_gf5BoltzmannExp : Nat → GF5`)**:
+       `exp(m + n) = exp m * exp n`, `exp 4 = GF5.z1`, `exp(n + 4) = exp n`, and `exp n ≠ GF5.z0` for all `n : Nat`;
+    3. **`GF(5)` Rational Weierstrass–Cayley Josephson Circle & Galois Pole Characterization**:
+       `1 + t² = 0 ↔ (t = GF5.z2 ∨ t = GF5.z3)`, while on all pole-free parameters `t ∈ {0, 1, 4}`,
+       `disc_nofRatSin t ^ 2 + disc_nofRatCos t ^ 2 = GF5.z1`! -/
+theorem disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle :
+    (∀ (δ1 δ2 : GF5),
+      m186d_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m186d_Jet2 GF5) =
+        ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
+    ((∀ m n : Nat,
+        disc_gf5BoltzmannExp (m + n) = disc_gf5BoltzmannExp m * disc_gf5BoltzmannExp n) ∧
+     disc_gf5BoltzmannExp 4 = GF5.z1 ∧
+     (∀ n : Nat, disc_gf5BoltzmannExp (n + 4) = disc_gf5BoltzmannExp n) ∧
+     (∀ n : Nat, disc_gf5BoltzmannExp n ≠ GF5.z0)) ∧
+    (∀ t : GF5,
+      ((GF5.z1 + t * t = GF5.z0) ↔ (t = GF5.z2 ∨ t = GF5.z3)) ∧
+      (GF5.z1 + t * t ≠ GF5.z0 →
+        disc_nofRatSin t * disc_nofRatSin t + disc_nofRatCos t * disc_nofRatCos t = GF5.z1)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro δ1 δ2
+    have h2_gf5 : (1 : GF5) + 1 ≠ 0 := by intro h; cases h
+    have h58 :=
+      ((disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle (K := GF5)).1.2
+        h2_gf5 δ1 δ2).1
+    have h_neg_quarter : ∀ x : GF5, -(x / (((1 : GF5) + 1) * ((1 : GF5) + 1))) = x := by
+      intro x; cases x <;> rfl
+    change m186d_powerMatchJet2 (⟨(1 : GF5), δ1, δ2⟩ : m186d_Jet2 GF5) =
+           ⟨(1 : GF5), 0, δ1 * δ1⟩
+    rw [h58, h_neg_quarter (δ1 * δ1)]
+  · have h_hom : ∀ m n : Nat,
+        disc_gf5BoltzmannExp (m + n) = disc_gf5BoltzmannExp m * disc_gf5BoltzmannExp n := by
+      intro m n
+      induction n with
+      | zero =>
+        show disc_gf5BoltzmannExp m = disc_gf5BoltzmannExp m * GF5.z1
+        exact (disc_nof_mul_one (disc_gf5BoltzmannExp m)).symm
+      | succ k ih =>
+        show GF5.z2 * disc_gf5BoltzmannExp (m + k) =
+             disc_gf5BoltzmannExp m * (GF5.z2 * disc_gf5BoltzmannExp k)
+        rw [ih, ← disc_nof_mul_assoc GF5.z2 (disc_gf5BoltzmannExp m) (disc_gf5BoltzmannExp k),
+            disc_nof_mul_comm GF5.z2 (disc_gf5BoltzmannExp m),
+            disc_nof_mul_assoc]
+    have h_p4 : ∀ n : Nat, disc_gf5BoltzmannExp (n + 4) = disc_gf5BoltzmannExp n := by
+      intro n
+      rw [h_hom n 4]
+      show disc_gf5BoltzmannExp n * GF5.z1 = disc_gf5BoltzmannExp n
+      exact disc_nof_mul_one (disc_gf5BoltzmannExp n)
+    have h_nz : ∀ n : Nat, disc_gf5BoltzmannExp n ≠ GF5.z0 := by
+      intro n
+      induction n with
+      | zero => intro h; cases h
+      | succ k ih =>
+        show GF5.z2 * disc_gf5BoltzmannExp k ≠ GF5.z0
+        have h2nz : GF5.z2 ≠ GF5.z0 := by intro h; cases h
+        exact NonOrderedField.mul_ne_zero h2nz ih
+    exact ⟨h_hom, rfl, h_p4, h_nz⟩
+  · intro t
+    refine ⟨?_, (disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj (K := GF5)).2.1.2.2 t⟩
+    cases t <;> constructor <;> intro h
+    · cases h
+    · rcases h with h | h <;> cases h
+    · cases h
+    · rcases h with h | h <;> cases h
+    · exact Or.inl rfl
+    · rfl
+    · exact Or.inr rfl
+    · rfl
+    · cases h
+    · rcases h with h | h <;> cases h
+
+/-! ### 45. Lift 67 (`GF5`): Resonant `GF(5)` Corbino Super-Hall Zero-Impedance Null & `4`-Node Path Schur `DtN` Oracle -/
+
+/-- Concrete `GF(5)` 4-node series resistor chain `B0 — I0 — I1 — B1` partitioned `(B=2, I=2)` Laplacian:
+    `L_BB = I_2`, `L_BI = 4 · I_2 = -I_2`, `L_II = [[2, 4], [4, 2]]`, and exact interior Green's
+    inverse `G_II = [[4, 2], [2, 4]]` (`det(L_II) = 4 - 16 ≡ 3 mod 5`, `3⁻¹ ≡ 2 mod 5`). -/
+def disc_gf5Path4Laplacian : disc_RingPartitionedLaplacian GF5 2 2 where
+  L_BB := fun a b => if a.val = b.val then GF5.z1 else GF5.z0
+  L_BI := fun a i => if a.val = i.val then GF5.z4 else GF5.z0
+  L_II := fun i j => if i.val = j.val then GF5.z2 else GF5.z4
+  G_II := fun i j => if i.val = j.val then GF5.z4 else GF5.z2
+
+private theorem pdisc_gf5_fin2_cases {P : Fin 2 → Prop}
+    (h0 : P ⟨0, Nat.zero_lt_succ 1⟩)
+    (h1 : P ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩) :
+    ∀ x : Fin 2, P x
+  | ⟨0, _⟩ => h0
+  | ⟨1, _⟩ => h1
+  | ⟨n + 2, hlt⟩ => False.elim (Nat.not_lt_zero n (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hlt)))
+
+private theorem pdisc_gf5Path4_valid :
+    disc_RingValidPartitionedLaplacian univGF5CommRingCore disc_gf5Path4Laplacian where
+  sym_BB := pdisc_gf5_fin2_cases (pdisc_gf5_fin2_cases rfl rfl) (pdisc_gf5_fin2_cases rfl rfl)
+  sym_II := pdisc_gf5_fin2_cases (pdisc_gf5_fin2_cases rfl rfl) (pdisc_gf5_fin2_cases rfl rfl)
+  left_inv_II := pdisc_gf5_fin2_cases (pdisc_gf5_fin2_cases rfl rfl) (pdisc_gf5_fin2_cases rfl rfl)
+  right_inv_II := pdisc_gf5_fin2_cases (pdisc_gf5_fin2_cases rfl rfl) (pdisc_gf5_fin2_cases rfl rfl)
+  null_B := pdisc_gf5_fin2_cases rfl rfl
+  null_I := pdisc_gf5_fin2_cases rfl rfl
+
+/-- **Discovered Lift 67 (`disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle`)**:
+    Synthesizes **resonant `GF(5)` Corbino Super-Hall zero-impedance cancellation**, **`GF(5)`
+    Onsager–Casimir field-reversal reciprocity**, and the **`4`-node `GF(5)` Schur-complement `DtN`
+    admittance oracle**:
+    1. **Resonant `GF(5)` Corbino Disk Super-Hall Zero-Impedance Null**: unlike `OrderedField F`
+       where `Ex_corb = (η + (R_H B)² / η) Jx` strictly increases resistance, in `GF(5)` at
+       `η = GF5.z1` and `R_H * B = GF5.z2` (`1 + 2² / 1 = 5 ≡ 0 mod 5`), the shorted Corbino disk
+       (`Jy_corb = GF5.z3 * Jx`) achieves **exact zero radial electric field `Ex_corb = GF5.z0`**
+       for EVERY radial drive `Jx : GF5`, while the open Hall bar has `Ex_bar = Jx`!
+    2. **Exact `N`-Port `GF(5)` Onsager–Casimir Field-Reversal Reciprocity** under `B ↦ -B`;
+    3. **Concrete `(2, 2)` `GF(5)` Path-Graph Schur-Complement `DtN` Oracle**: `disc_gf5Path4Laplacian`
+       compresses the 3-resistor chain (`R_tot = 3`, `1/3 ≡ 2 mod 5`) to the exact symmetric `DtN`
+       port matrix `Λ = [[2, 3], [3, 2]]` satisfying `Λ a b = Λ b a`, `Λ(c · 1) = 0`, and exact
+       Dirichlet energy compression! -/
+theorem disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle :
+    (∀ Jx : GF5,
+      let eta := GF5.z1
+      let RB := GF5.z2
+      let Ex_bar := eta * Jx - RB * GF5.z0
+      let Jy_corb := GF5.z3 * Jx
+      let Ex_corb := eta * Jx - RB * Jy_corb
+      GF5.z0 = RB * Jx + eta * Jy_corb ∧
+      Ex_bar = Jx ∧
+      Ex_corb = GF5.z0) ∧
+    (∀ {N : Nat} (S A : Fin N → Fin N → GF5) (B : GF5) (J1 J2 : Fin N → GF5),
+      (∀ a b : Fin N, S a b = S b a) →
+      (∀ a b : Fin N, A a b = -A b a) →
+      let CG := univGF5CommRingCore
+      let L_pos := fun a b : Fin N => S a b + B * A a b
+      let L_rev := fun a b : Fin N => S a b + (-B) * A a b
+      univRingDot CG (disc_ringMatVec CG L_pos J1) J2 =
+        univRingDot CG (disc_ringMatVec CG L_rev J2) J1) ∧
+    (let CG := univGF5CommRingCore
+     let i0 : Fin 2 := ⟨0, Nat.zero_lt_succ 1⟩
+     let i1 : Fin 2 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩
+     disc_ringSchurDtNMatrix CG disc_gf5Path4Laplacian i0 i0 = GF5.z2 ∧
+     disc_ringSchurDtNMatrix CG disc_gf5Path4Laplacian i0 i1 = GF5.z3 ∧
+     (∀ a b : Fin 2,
+       disc_ringSchurDtNMatrix CG disc_gf5Path4Laplacian a b =
+         disc_ringSchurDtNMatrix CG disc_gf5Path4Laplacian b a) ∧
+     (∀ (c : GF5) (b : Fin 2),
+       disc_ringSchurDtNOp CG disc_gf5Path4Laplacian (fun _ => c) b = GF5.z0) ∧
+     (∀ v_B : Fin 2 → GF5,
+       univRingDot CG v_B (disc_ringSchurDtNOp CG disc_gf5Path4Laplacian v_B) =
+         disc_ringFullDirichletEnergy CG disc_gf5Path4Laplacian v_B
+           (disc_ringHarmonicInterior CG disc_gf5Path4Laplacian v_B))) := by
+  have h57 := disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity
+                univGF5CommRingCore disc_gf5Path4Laplacian pdisc_gf5Path4_valid
+  refine ⟨?_, ?_, ⟨rfl, rfl, h57.2.2.1, h57.2.2.2.2.1, h57.2.2.2.2.2⟩⟩
+  · intro Jx
+    cases Jx <;> exact ⟨rfl, rfl, rfl⟩
+  · exact (disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+            univGF5CommRingCore).1
+
+/-! ### 46. Lifts 68 & 69: Simultaneous 3-Field & 4-System Batch-4 Grand Synthesis -/
+
+/-- **Discovered Lift 68 (`disc_simultaneous_weil_2jet_nonlinear_bregman_and_onsager_three_fields`)**:
+    Simultaneous 3-Field Certification (`OrderedField F × ComplexExt F × GF5`) proving that
+    Weil 2-jet conjugate-match stationary shielding (`d1 = 0`), closed-form quartic Bregman
+    divergence factorization, and Onsager Hall–Corbino magnetoresistance hold **identically and
+    constructively** across real ordered scalars, complex AC phasors, and modular `GF(5)` arithmetic! -/
+theorem disc_simultaneous_weil_2jet_nonlinear_bregman_and_onsager_three_fields
+    {F : Type u} [OrderedField F] :
+    ((∀ (δ1 δ2 : F),
+        (m186d_powerMatchJet2 (⟨(1 : F), δ1, δ2⟩ : m186d_Jet2 F)).d1 = 0) ∧
+     (∀ (C0 alpha v vf : F),
+        let two := (1 : F) + 1
+        disc_nofBregmanCubic C0 alpha v vf =
+          (((v - vf) * (v - vf)) / (two * two)) *
+            (two * C0 + alpha * (two * (v * v) + (v + vf) * (v + vf))))) ∧
+    ((∀ (δ1 δ2 : ComplexExt F),
+        (m186d_powerMatchJet2 (⟨(1 : ComplexExt F), δ1, δ2⟩ : m186d_Jet2 (ComplexExt F))).d1 = 0) ∧
+     (∀ (u v α β : ComplexExt F),
+        ComplexExt.normSq (u * α + v * disc_complexConj β) -
+          ComplexExt.normSq (v * disc_complexConj α + u * β) =
+        (ComplexExt.normSq u - ComplexExt.normSq v) *
+          (ComplexExt.normSq α - ComplexExt.normSq β))) ∧
+    ((∀ (δ1 δ2 : GF5),
+        m186d_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m186d_Jet2 GF5) =
+          ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
+     (∀ Jx : GF5, GF5.z1 * Jx - GF5.z2 * (GF5.z3 * Jx) = GF5.z0)) := by
+  have h2_F : (1 : F) + 1 ≠ 0 :=
+    ne_of_gt (add_pos (OrderedField.zero_lt_one (F := F)) OrderedField.zero_lt_one)
+  refine ⟨⟨fun δ1 δ2 =>
+             ((disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle (K := F)).1.2
+               h2_F δ1 δ2).2,
+           (disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant (K := F) h2_F).2.1⟩,
+          ⟨fun δ1 δ2 =>
+             ((disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle
+               (K := ComplexExt F)).1.2 (pdisc_complex_two_ne_zero (F := F)) δ1 δ2).2,
+           fun u v α β =>
+             ((disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe (F := F)).2.2 u v α β).1⟩,
+          ⟨disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle.1,
+           fun Jx => (disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle.1 Jx).2.2⟩⟩
+
+/-- **Discovered Lift 69 (`disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis`)**:
+    Four-System Batch-4 Grand Discovery Synthesis uniting:
+    1. **Ring-Level (`m177_CommRingCore R`)**: Functorial Weil 2-jet Faà di Bruno stationary shielding,
+       `N`-port Onsager–Casimir field-reversal reciprocity, partitioned Schur-complement `DtN`
+       Onsager symmetry, and `2×2` Sylvester Casimir determinant reciprocity;
+    2. **Order-Free Field (`[NonOrderedField K]`)**: Logarithmic Casimir force/stiffness 2-jet
+       homomorphism, unconditional Intercalation-Gibbs secant law, and Weierstrass–Cayley rational
+       Josephson phase circle;
+    3. **Complex AC / Quantum Mode (`ComplexExt F`)**: Chiral Pythagorean `(7/25, 24/25)` Smith-chart
+       levitation and Hermitian `SU(1, 1)` Bogoliubov Manley–Rowe twin-photon conservation;
+    4. **Galois Foundry / BIST (`GF5`)**: `J²(GF(5))` `+δ1²` curvature inversion, Fermat period-4
+       Boltzmann thermal cycle, and resonant Corbino Super-Hall zero-impedance null! -/
+theorem disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis
+    {R : Type u} (C : m177_CommRingCore R)
+    {K : Type u} [NonOrderedField K]
+    {F : Type u} [OrderedField F] :
+    ((∀ (c0 c2 u0 δ1 δ2 : R),
+        disc_ringJet2QuadEval C c0 C.zero c2 u0 ⟨u0, δ1, δ2⟩ =
+          ⟨c0, C.zero, C.mul c2 (C.mul δ1 δ1)⟩) ∧
+     (∀ {N : Nat} (S A : Fin N → Fin N → R) (B : R) (J1 J2 : Fin N → R),
+        (∀ a b : Fin N, S a b = S b a) →
+        (∀ a b : Fin N, A a b = C.neg (A b a)) →
+        univRingDot C (disc_ringMatVec C (fun a b => C.add (S a b) (C.mul B (A a b))) J1) J2 =
+          univRingDot C (disc_ringMatVec C (fun a b => C.add (S a b) (C.mul (C.neg B) (A a b))) J2) J1) ∧
+     (∀ A B : disc_RingMat2 R,
+        disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) (disc_ringMat2Mul C A B)) =
+          disc_ringMat2Det C (disc_ringMat2Sub C (disc_ringMat2Id C) (disc_ringMat2Mul C B A)))) ∧
+    ((∀ (U V : m186d_Jet2 K), U.val ≠ 0 → V.val ≠ 0 →
+        disc_nofForceJet (m186d_mulJet2 U V) = disc_nofForceJet U + disc_nofForceJet V ∧
+        disc_nofStiffnessJet (m186d_mulJet2 U V) = disc_nofStiffnessJet U + disc_nofStiffnessJet V) ∧
+     ((1 : K) + 1 ≠ 0 →
+        ∀ (E0 k1 k3 q0 q1 : K),
+          (q1 - q0) * disc_nofMuSecIntercalation E0 k1 k3 q0 q1 =
+            disc_nofGIntercalation E0 k1 k3 q1 - disc_nofGIntercalation E0 k1 k3 q0) ∧
+     (∀ t : K, (1 : K) + t * t ≠ 0 →
+        disc_nofRatSin t * disc_nofRatSin t + disc_nofRatCos t * disc_nofRatCos t = 1)) ∧
+    ((∀ (u v α β : ComplexExt F),
+        ComplexExt.normSq (u * α + v * disc_complexConj β) -
+          ComplexExt.normSq (v * disc_complexConj α + u * β) =
+        (ComplexExt.normSq u - ComplexExt.normSq v) *
+          (ComplexExt.normSq α - ComplexExt.normSq β)) ∧
+     (∀ ε : F,
+        ComplexExt.normSq
+          ((1 : ComplexExt F) -
+           (⟨disc_nofNatCast 7 / disc_nofNatCast 25 + ε, (0 : F)⟩ : ComplexExt F) *
+           ⟨disc_nofNatCast 7 / disc_nofNatCast 25, disc_nofNatCast 24 / disc_nofNatCast 25⟩) =
+          (disc_nofNatCast 576 / disc_nofNatCast 625) + ε * ε)) ∧
+    ((∀ (δ1 δ2 : GF5),
+        m186d_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m186d_Jet2 GF5) =
+          ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
+     (∀ n : Nat, disc_gf5BoltzmannExp (n + 4) = disc_gf5BoltzmannExp n) ∧
+     (∀ Jx : GF5, GF5.z1 * Jx - GF5.z2 * (GF5.z3 * Jx) = GF5.z0)) := by
+  refine ⟨⟨fun c0 c2 u0 δ1 δ2 =>
+             ((disc_ring_weil_2jet_comm_ring_functor_and_chain_rule C).2.2 c0 C.zero c2 u0 δ1 δ2).2 rfl,
+           (disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly C).1,
+           fun A B => ((disc_ring_casimir_sylvester_and_su11_bogoliubov_group C).1 A B).2.2.2⟩,
+          ⟨fun U V hU hV =>
+             let h := (disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle (K := K)).2.1
+                        U V hU hV
+             ⟨h.2.1, h.2.2⟩,
+           fun h2 E0 k1 k3 q0 q1 =>
+             ((disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant (K := K) h2).2.2
+               E0 k1 k3).2 q0 q1,
+           (disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj (K := K)).2.1.2.2⟩,
+          ⟨fun u v α β =>
+             ((disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe (F := F)).2.2 u v α β).1,
+           (disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation (F := F)).2.2.2⟩,
+          ⟨disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle.1,
+           disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle.2.1.2.2.1,
+           fun Jx => (disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle.1 Jx).2.2⟩⟩
+
+end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
+
+
+/-! ### Kernel Zero-Axiom Audits (`#print axioms`, `69/69` Zero Axioms) -/
 
 -- Batch 1 (`Lifts 1–21`)
 #print axioms disc_nof_finSum_add
@@ -5635,5 +8577,23 @@ end Batch3ComplexAndGF5MaxwellCauerBruneDiscoveries
 #print axioms disc_gf5_cauer_stern_brocot_and_projective_brune_cayley_bijection
 #print axioms disc_simultaneous_maxwell_cauer_stern_brocot_brune_three_fields
 #print axioms disc_four_system_batch3_maxwell_cauer_stern_brocot_brune_grand_synthesis
+
+-- Batch 4 (`Lifts 54–69`, Weil 2-Jets, Nonlinear Secant/Boltzmann/Josephson & Onsager–Casimir)
+#print axioms disc_ring_weil_2jet_comm_ring_functor_and_chain_rule
+#print axioms disc_ring_nonlinear_secant_trajectory_josephson_and_gibbs_balance
+#print axioms disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
+#print axioms disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity
+#print axioms disc_ring_casimir_sylvester_and_su11_bogoliubov_group
+#print axioms disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle
+#print axioms disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant
+#print axioms disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj
+#print axioms disc_nof_onsager_corbino_magnetoresistance_and_nanopore_harvesting
+#print axioms disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation
+#print axioms disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe
+#print axioms disc_complex_onsager_casimir_hall_corbino_and_schur_dtn_reciprocity
+#print axioms disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle
+#print axioms disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle
+#print axioms disc_simultaneous_weil_2jet_nonlinear_bregman_and_onsager_three_fields
+#print axioms disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis
 
 end AxiomaticCircuits
