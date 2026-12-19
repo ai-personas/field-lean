@@ -28,6 +28,7 @@ M188_MONOGRAPH="${SCRIPT_DIR}/m188_universal_monoidal_ir_pcb_and_cmos_gdsii_mono
 M189_MONOGRAPH="${SCRIPT_DIR}/m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean"
 HARDWARE_DAG="${SCRIPT_DIR}/field_lean_hardware_dag.lean"
 USE_LAKE=0
+UNIFIED_MODE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
 MIN_AUDITS=5050
@@ -36,6 +37,9 @@ for arg in "$@"; do
   case "$arg" in
     --lake)
       USE_LAKE=1
+      ;;
+    --unified)
+      UNIFIED_MODE=1
       ;;
     --m175)
       TARGET_FILE="${M175_MONOGRAPH}"
@@ -182,6 +186,15 @@ LEAN_VER="$(cd "${REPO_ROOT}" && lean --version)"
 echo "Detected: ${LEAN_VER}"
 if [[ "${LEAN_VER}" != *"${EXPECTED_TOOLCHAIN}"* ]]; then
   echo "WARNING: Expected Lean ${EXPECTED_TOOLCHAIN} (see lean-toolchain), got: ${LEAN_VER}" >&2
+fi
+
+if [[ "${UNIFIED_MODE}" -eq 1 ]]; then
+  echo "=== [2/4] Building unified 189-module FieldLean DAG & Discovery executable via Lake ==="
+  (cd "${REPO_ROOT}" && lake build FieldLean field_lean_discovery)
+  echo "=== [3/4] Running kernel CollectAxioms (trustLevel := 0) & theorem discovery across FieldLean.All ==="
+  (cd "${REPO_ROOT}" && lake exe field_lean_discovery --module FieldLean.All)
+  echo "=== [4/4] Unified 189-module multi-system categorical zero-axiom gate PASSED ==="
+  exit 0
 fi
 
 if [[ ! -f "${TARGET_FILE}" ]]; then

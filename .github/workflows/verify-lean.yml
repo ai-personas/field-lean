@@ -174,3 +174,25 @@ jobs:
       - name: "Enforce 5,050/5,050 #print axioms zero-axiom audit on axiomatic_circuits.lean"
         run: |
           bash lean/verify_zero_axioms.sh
+
+  unified-categorical-dag:
+    name: "Unified 189-Module Multi-System Categorical DAG & Kernel Discovery (0 Axioms)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (auto-detects root lean-toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4.15.0 toolchain
+        run: |
+          lean --version | grep -F "4.15.0"
+          lake --version
+
+      - name: Build unified FieldLean.All (M01-M189) & enforce 0 axioms via field_lean_discovery
+        run: |
+          ulimit -s unlimited
+          bash lean/verify_zero_axioms.sh --unified

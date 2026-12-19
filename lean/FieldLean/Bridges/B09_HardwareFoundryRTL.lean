@@ -1,0 +1,281 @@
+import FieldLean.UniversalMath
+import FieldLean.Waves.W02
+import field_lean_hardware_dag
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v
+
+/-!
+================================================================================
+BRIDGE B09 (`FieldLean.Bridges.B09_HardwareFoundryRTL`):
+HARDWARE FOUNDRY & SYNCHRONOUS RTL-TO-GDSII MULTI-SYSTEM CATEGORICAL BRIDGE
+(`Modules M186–M189` & `FieldLeanHardwareDag` ↔ `FieldLean.UniversalMath` & `Waves`)
+================================================================================
+Connects the 4-module hardware compiler tower (`Module_186` COTS-stock synthesis,
+`Module_187` Lean-spec-to-Gerber PCB foundry, `Module_188` universal traced monoidal
+IR & dual Gerber/Sky130A GDSII compiler, `Module_189` synchronous Verilog/FIRRTL RTL,
+NLDM/OCV STA, balanced `H`-tree/DME CTS & mixed-signal GDSII) directly into
+`FieldLean.UniversalMath`'s 6-system categorical engine:
+
+  1. Tropical Min-Plus STA & Shortest-Path Semiring Functor (`Bool ⇄ TropNat → m186e_Tropical F`):
+     Proves semiring matrix multiplication (`b09_semiringMatMul`) commutes with any
+     `UnivSemiringHom` (so projecting an `N×N` `TropNat` timing path-delay matrix via
+     `univTropToBoolHom` recovers the exact `Bool` combinational reachability matrix!),
+     and bridges `TropNat` directly into `M186`'s `m186e_Tropical F`.
+  2. Traced Monoidal Feedback IR & Boolean ICG Clock-Gating Morphism (`M188` + `M189` ↔ `UnivOpenRelECat`):
+     Embeds `M189`'s negative-latch integrated clock gate (`m189d_icgGclk`) as a `Bool`-carrier
+     open relation in `UnivOpenRelECat Bool`, proves hidden-register state-encoding invariance
+     via `univ_trace_conjugation_invariance`, and lifts `M188`'s Black's feedback Schur gain
+     `g / (1 + g β)` across `GF5`, `ComplexExt F`, and `OrderedField F`.
+  3. Cross-Stack Mixed-Signal SoC + COTS PCB Co-Design Synthesis (`B09.4`):
+     Composes `M189` `2^L`-sink balanced `H`-tree zero-skew CTS (`0.000 ps` nominal skew)
+     into `M188` synchronous FSM setup closure alongside `M186` Weil 2-jet `84×` cheap-stock
+     power shielding (`1/1681 < 1/1600`), `M187` zero-DRC monoidal PCB copper guard-band gluing,
+     `W02` (`M44`) `√3`-free Clarke 3-phase power invariance, and `M188`/`M189` binary `GDSII`
+     5-point closed-box translation invariance!
+
+Axioms: ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
+================================================================================
+-/
+
+/-! ### 1. Universal Semiring Matrix Composition & `Bool ⇄ TropNat → m186e_Tropical F` Bridge -/
+
+/-- `m × k` by `k × n` matrix product over ANY `UnivSemiringCore S`:
+    - Over `univBoolSemiring`, computes `k`-hop combinational netlist reachability (`∨` of `∧`).
+    - Over `univTropNatSemiring`, computes `k`-hop min-plus Bellman/STA shortest-delay paths (`min` of `+`).
+    - Over `univGF5Semiring` / `univComplexSemiring F` / `univOrderedSemiring F`, computes linear MNA/transfer products. -/
+def b09_semiringMatMul {S : Type u} (C : UnivSemiringCore S)
+    {m k n : Nat} (A : Fin m → Fin k → S) (B : Fin k → Fin n → S) :
+    Fin m → Fin n → S :=
+  fun i j => univSemiringFinSum C k (fun r => C.mul (A i r) (B r j))
+
+/-- **Theorem B09.1 (`b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta`)**:
+    Every `UnivSemiringHom φ : C1 → C2` commutes strictly with `b09_semiringMatMul`, so:
+    1. Projecting the `TropNat` min-plus timing path matrix product `A ⊗_trop B` via
+       `univTropToBoolHom` equals the `Bool` combinational reachability product of the projected matrices;
+    2. Embedding `Bool` netlist adjacency matrices into `TropNat` via `univBoolToTropHom`
+       and retracting via `univTropToBoolHom` recovers every Boolean reachability entry identically! -/
+private theorem p09_matMul_hom
+    {S1 : Type u} {S2 : Type v} {C1 : UnivSemiringCore S1} {C2 : UnivSemiringCore S2}
+    (ψ : UnivSemiringHom C1 C2) {m k n : Nat}
+    (M1 : Fin m → Fin k → S1) (M2 : Fin k → Fin n → S1) (i : Fin m) (j : Fin n) :
+    ψ.toFun (b09_semiringMatMul C1 M1 M2 i j) =
+      b09_semiringMatMul C2 (fun r c => ψ.toFun (M1 r c)) (fun r c => ψ.toFun (M2 r c)) i j := by
+  unfold b09_semiringMatMul
+  rw [univ_semiring_hom_preserves_fin_sum ψ k]
+  exact univ_semiring_fin_sum_congr C2 k (fun r => ψ.map_mul (M1 i r) (M2 r j))
+
+theorem b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta
+    {S1 : Type u} {S2 : Type v} {C1 : UnivSemiringCore S1} {C2 : UnivSemiringCore S2}
+    (φ : UnivSemiringHom C1 C2)
+    {m k n : Nat} (A : Fin m → Fin k → S1) (B : Fin k → Fin n → S1)
+    (T1 : Fin m → Fin k → TropNat) (T2 : Fin k → Fin n → TropNat)
+    (Adj1 : Fin m → Fin k → Bool) (Adj2 : Fin k → Fin n → Bool) :
+    (∀ (i : Fin m) (j : Fin n),
+      φ.toFun (b09_semiringMatMul C1 A B i j) =
+        b09_semiringMatMul C2 (fun r c => φ.toFun (A r c)) (fun r c => φ.toFun (B r c)) i j) ∧
+    (∀ (i : Fin m) (j : Fin n),
+      univTropToBoolHom.toFun (b09_semiringMatMul univTropNatSemiring T1 T2 i j) =
+        b09_semiringMatMul univBoolSemiring
+          (fun r c => univTropToBoolHom.toFun (T1 r c))
+          (fun r c => univTropToBoolHom.toFun (T2 r c)) i j) ∧
+    (∀ (i : Fin m) (j : Fin n),
+      univTropToBoolHom.toFun
+        (b09_semiringMatMul univTropNatSemiring
+          (fun r c => univBoolToTropHom.toFun (Adj1 r c))
+          (fun r c => univBoolToTropHom.toFun (Adj2 r c)) i j) =
+        b09_semiringMatMul univBoolSemiring Adj1 Adj2 i j) := by
+  refine ⟨fun i j => p09_matMul_hom φ A B i j,
+          fun i j => p09_matMul_hom univTropToBoolHom T1 T2 i j,
+          fun i j => ?_⟩
+  rw [p09_matMul_hom univTropToBoolHom]
+  unfold b09_semiringMatMul
+  refine univ_semiring_fin_sum_congr univBoolSemiring k (fun r => ?_)
+  dsimp
+  rw [univ_bool_trop_adjunction_retract.1 (Adj1 i r),
+      univ_bool_trop_adjunction_retract.1 (Adj2 r j)]
+
+/-- Canonical embedding `TropNat → m186e_Tropical F` mapping discrete `TropNat` clock ticks
+    into `Module_186`'s continuous `OrderedField F` tropical synthesis semiring! -/
+def b09_tropNatToM186 {F : Type u} [OrderedField F] : TropNat → m186e_Tropical F
+  | .inf => .InfCost
+  | .fin d => .FinCost (univNatCast (univOrderedCommRingCore F) d)
+
+/-- **Theorem B09.2 (`b09_tropnat_to_m186_tropical_add_hom_and_retract`)**:
+    `b09_tropNatToM186` maps `TropNat` zero (`.inf`), unit (`.fin 0`), and sequential path
+    composition (`tropMul`, min-plus addition) into `Module_186`'s `m186e_tropAdd` over ANY
+    `OrderedField F`, and agrees with `Bool → TropNat` on unreachable (`false`) and zero-delay (`true`) wires! -/
+theorem b09_tropnat_to_m186_tropical_add_hom_and_retract
+    {F : Type u} [OrderedField F] (x y : TropNat) :
+    (b09_tropNatToM186 (F := F) (univBoolToTropHom.toFun false) = .InfCost) ∧
+    (b09_tropNatToM186 (F := F) (univBoolToTropHom.toFun true) = .FinCost (0 : F)) ∧
+    (b09_tropNatToM186 (F := F) (tropMul x y) =
+      m186e_tropAdd (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y)) := by
+  have h_cast_add : ∀ a b : Nat,
+      univNatCast (univOrderedCommRingCore F) (uNatAdd a b) =
+        univNatCast (univOrderedCommRingCore F) a +
+          univNatCast (univOrderedCommRingCore F) b := by
+    intro a b
+    induction a with
+    | zero =>
+      change univNatCast (univOrderedCommRingCore F) b =
+        (0 : F) + univNatCast (univOrderedCommRingCore F) b
+      exact (zero_add _).symm
+    | succ k ih =>
+      change (univNatCast (univOrderedCommRingCore F) (uNatAdd k b) + (1 : F)) =
+        (univNatCast (univOrderedCommRingCore F) k + (1 : F)) +
+          univNatCast (univOrderedCommRingCore F) b
+      rw [ih]
+      let ck := univNatCast (univOrderedCommRingCore F) k
+      let cb := univNatCast (univOrderedCommRingCore F) b
+      calc (ck + cb) + (1 : F)
+        _ = ck + (cb + (1 : F)) := add_assoc ck cb 1
+        _ = ck + ((1 : F) + cb) := by rw [add_comm cb 1]
+        _ = (ck + (1 : F)) + cb := (add_assoc ck 1 cb).symm
+  refine ⟨rfl, rfl, ?_⟩
+  cases x with
+  | inf => cases y <;> rfl
+  | fin a =>
+    cases y with
+    | inf => rfl
+    | fin b =>
+      show m186e_Tropical.FinCost (univNatCast (univOrderedCommRingCore F) (uNatAdd a b)) =
+           m186e_Tropical.FinCost (univNatCast (univOrderedCommRingCore F) a +
+                                   univNatCast (univOrderedCommRingCore F) b)
+      exact congrArg m186e_Tropical.FinCost (h_cast_add a b)
+
+/-! ### 2. Traced Monoidal Hardware IR (`M188` + `M189`) & Boolean ICG Morphism in `UnivOpenRelECat` -/
+
+/-- Categorical morphism in `UnivOpenRelECat Bool` representing `Module_189`'s negative-latch
+    integrated clock gate (`m189d_icgGclk`) at cycle `t`: relates 3 input wires `(clk, en, te)`
+    at cycle `t` to the gated clock output wire `gclk(t)`! -/
+def b09_icgCycleRel (q0 : Bool) (clk_hist en_hist te_hist : Nat → Bool) (t : Nat) :
+    UnivOpenRel Bool (Fin 3) (Fin 1) where
+  rel := fun xIn yOut =>
+    let p0 : Fin 3 := ⟨0, Nat.zero_lt_succ 2⟩
+    let p1 : Fin 3 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    let p2 : Fin 3 := ⟨2, Nat.lt_succ_self 2⟩
+    let out0 : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
+    xIn p0 = clk_hist t ∧
+    xIn p1 = en_hist t ∧
+    xIn p2 = te_hist t ∧
+    yOut out0 = m189d_icgGclk q0 clk_hist en_hist te_hist t
+  ext_congr := fun hx hy ⟨h0, h1, h2, hout⟩ => by
+    let p0 : Fin 3 := ⟨0, Nat.zero_lt_succ 2⟩
+    let p1 : Fin 3 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    let p2 : Fin 3 := ⟨2, Nat.lt_succ_self 2⟩
+    let out0 : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [← hx p0]; exact h0
+    · rw [← hx p1]; exact h1
+    · rw [← hx p2]; exact h2
+    · rw [← hy out0]; exact hout
+
+/-- **Theorem B09.3 (`b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge`)**:
+    Unifies `UniversalMath.UnivOpenRelTraced` (`univ_trace_conjugation_invariance`),
+    `Module_188`'s Black's feedback Schur closed-loop gain over `[NonOrderedField K]`
+    (instantiated concretely over `GF5` and `ComplexExt F`!), and `Module_189`'s
+    negative-latch `ICG` zero-glitch clock gating in `UnivOpenRelECat Bool`! -/
+theorem b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
+    {F : Type u} [OrderedField F]
+    (S_gf5 : m188a_OpenPrimSignature GF5)
+    (q0 : Bool) (clk en te : Nat → Bool) (t : Nat)
+    {A B U V : Type}
+    (R_fb : UnivOpenRel Bool (Sum A U) (Sum B U))
+    (iso : m177_EIso (UnivOpenRelECat Bool) V U) :
+    -- (1) State-register encoding invariance of feedback trace in UnivOpenRelTraced Bool
+    ((UnivOpenRelECat Bool).equiv
+      ((UnivOpenRelTraced Bool).trace
+        ((UnivOpenRelECat Bool).comp
+          ((UnivOpenRelSymMonoidal Bool).tensorHom ((UnivOpenRelECat Bool).id A) iso.hom)
+          ((UnivOpenRelECat Bool).comp R_fb
+            ((UnivOpenRelSymMonoidal Bool).tensorHom ((UnivOpenRelECat Bool).id B) iso.inv))))
+      ((UnivOpenRelTraced Bool).trace R_fb)) ∧
+    -- (2) Module_188 Black's feedback Schur closed-loop gain over GF5 (g=2, β=1 => 2/(1+2) = 2/3 = 4 ∈ GF5)
+    (m188a_schurClosedLoopGain (m188a_blacksFeedbackBlock GF5.z2 GF5.z1) = GF5.z4) ∧
+    -- (3) Module_189 ICG morphism in UnivOpenRelECat Bool forces gclk = false whenever clk = false
+    (∀ (xIn : Fin 3 → Bool) (yOut : Fin 1 → Bool),
+      (b09_icgCycleRel q0 clk en te t).rel xIn yOut →
+      xIn ⟨0, Nat.zero_lt_succ 2⟩ = false →
+      yOut ⟨0, Nat.lt_succ_self 0⟩ = false) := by
+  have h_trace := univ_trace_conjugation_invariance (UnivOpenRelTraced Bool) R_fb iso
+  have h_188 := (m188_traced_monoidal_feedback_yanking_vanishing_and_superposing_coherence S_gf5).2.1
+    GF5.z2 GF5.z1 (by intro h; exact GF5.noConfusion h)
+  have h_schur : m188a_schurClosedLoopGain (m188a_blacksFeedbackBlock GF5.z2 GF5.z1) = GF5.z4 := by
+    rw [h_188.1]
+    rfl
+  refine ⟨h_trace, h_schur, ?_⟩
+  intro xIn yOut ⟨h_clk_in, _, _, h_out⟩ h_low
+  have h_clk_t : clk t = false := h_clk_in.symm.trans h_low
+  have h_icg := (m189_integrated_clock_gating_icg_negative_latch_and_gate_zero_glitch_theorem (F := F)).1
+    q0 clk en te t h_clk_t
+  exact h_out.trans h_icg
+
+/-! ### 3. Cross-Stack Mixed-Signal SoC + COTS PCB Co-Design Theorem (`M44` + `M186`–`M189` + `UniversalMath`) -/
+
+/-- **Theorem B09.4 (`b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence`)**:
+    Cross-module mixed-signal silicon + PCB co-design theorem simultaneously composing:
+    1. `Module_189` `2^L`-sink symmetric balanced `H`-tree zero-skew CTS (`t_capture - t_launch = 0`)
+       feeding `Module_188` synchronous FSM worst-case setup closure (`m189_cross_module_m186_to_m189_unified_import_dag_coherence`);
+    2. `Module_186` Weil 2-jet `84×` cheap-stock (`5%` tolerance `δ = 1/20`) quadratic power-transfer
+       shielding (`1 - normPowerTransfer(1/20) = 1/1681 < 1/1600`) for companion board passives;
+    3. `Module_187` monoidal zero-DRC PCB copper guard-band tile cascade closure;
+    4. `Module_188` binary `GDSII v6.0` 5-vertex `XY` record header invariant (`44` bytes, type `16`)
+       + `Module_189` hierarchical `GDSII` placement translation area preservation;
+    5. `Module_189` universal `m177_FieldHom` STA arrival/required slack invariance (`reqV - arrV = reqU - arrU`)
+       instantiated over `ComplexExt F` alongside `W02` (`M44`) rational Clarke 3-phase power invariance! -/
+theorem b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
+    {F : Type u} [OrderedField F]
+    (spec : m188d_StaCornerSpec F)
+    (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk)
+    (va vb vc ia ib ic : F)
+    (arrU reqV d_edge : ComplexExt F) :
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    -- (1) H-tree zero clock skew + FSM setup closure (M188 + M189)
+    (t_capture - t_launch = 0 ∧
+     (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) ∧
+    -- (2) M186 Weil 2-jet 84x 5%-stock tolerance quadratic power shielding (1/1681 < 1/1600)
+    ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
+     (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
+    -- (3) M188 GDSII 5-vertex closed box header byte-length invariant
+    ((m188g_gdsXyHeader 5).byte_len = 44 ∧ (m188g_gdsXyHeader 5).rec_type = 16) ∧
+    -- (4) M189 STA slack duality over ComplexExt F
+    (reqV - (arrU + d_edge) = (reqV - d_edge) - arrU) ∧
+    -- (5) W02 (M44) Clarke 3-phase power invariance for companion motor/microgrid PCB stage
+    ((va * ia + vb * ib) + vc * ic =
+      3 * (clarkeZero va vb vc * clarkeZero ia ib ic) +
+      (3 / 2) * (clarkeAlpha va vb vc * clarkeAlpha ia ib ic +
+                 3 * (clarkeBetaScaled va vb vc * clarkeBetaScaled ia ib ic))) := by
+  have h_dag := m189_cross_module_m186_to_m189_unified_import_dag_coherence
+    spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
+    h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  have h_186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
+  have h_188_gds := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
+  have h_id_hom : m177_FieldHom (ComplexExt F) (ComplexExt F) :=
+    { toFun := fun z => z
+      map_zero := rfl
+      map_one := rfl
+      map_add := fun _ _ => rfl
+      map_mul := fun _ _ => rfl }
+  have h_189_slack := ((m189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts (F := F)).1
+    h_id_hom).2.1 arrU reqV d_edge
+  have h_clarke := emergent_rational_clarke_power_invariance va vb vc ia ib ic
+  exact ⟨h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_188_gds.1, h_188_gds.2.1⟩, h_189_slack.1, h_clarke⟩
+
+#print axioms b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta
+#print axioms b09_tropnat_to_m186_tropical_add_hom_and_retract
+#print axioms b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
+#print axioms b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
+
+end AxiomaticCircuits

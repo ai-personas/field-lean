@@ -125,3 +125,74 @@ name = "FieldLeanHardwareDag"
 # Interconnecting all 200 public theorems of M186-M189 + cross-module coherence witness
 # across a single shared OrderedField/NonOrderedField/m177_ECategory spine (201 #print axioms audits)
 roots = ["modules.Spine", "modules.Module_186", "modules.Module_187", "modules.Module_188", "modules.Module_189", "field_lean_hardware_dag"]
+
+[[lean_lib]]
+name = "FieldLeanCore"
+roots = ["FieldLean.Core"]
+
+[[lean_lib]]
+name = "FieldLeanCategorical"
+roots = ["FieldLean.Categorical"]
+
+[[lean_lib]]
+name = "FieldLeanUniversalMath"
+roots = ["FieldLean.UniversalMath"]
+
+[[lean_lib]]
+name = "FieldLeanWaves"
+roots = [
+  "FieldLean.Waves.W01",
+  "FieldLean.Waves.W02a",
+  "FieldLean.Waves.W02",
+  "FieldLean.Waves.W03a",
+  "FieldLean.Waves.W03",
+  "FieldLean.Waves.W04a",
+  "FieldLean.Waves.W04",
+  "FieldLean.Waves.W05a",
+  "FieldLean.Waves.W05",
+  "FieldLean.Waves.W06a",
+  "FieldLean.Waves.W06",
+  "FieldLean.Waves.W07a",
+  "FieldLean.Waves.W07"
+]
+
+[[lean_lib]]
+name = "FieldLeanFrontier"
+roots = [
+  "FieldLean.Frontier.M178",
+  "FieldLean.Frontier.M179",
+  "FieldLean.Frontier.M180",
+  "FieldLean.Frontier.M181",
+  "FieldLean.Frontier.M182",
+  "FieldLean.Frontier.M183",
+  "FieldLean.Frontier.M184",
+  "FieldLean.Frontier.M185Part1",
+  "FieldLean.Frontier.M185"
+]
+
+[[lean_lib]]
+name = "FieldLeanDiscoveredTheorems"
+roots = ["FieldLean.DiscoveredTheorems"]
+
+[[lean_lib]]
+name = "FieldLeanBridges"
+roots = [
+  "FieldLean.Bridges.B01_SpineNonlinear",
+  "FieldLean.Bridges.B02_ElectromechDistributed",
+  "FieldLean.Bridges.B03_ActiveTopological",
+  "FieldLean.Bridges.B04_EnergyQuantumGraph",
+  "FieldLean.Bridges.B05_SymplecticAnyonMagnetics",
+  "FieldLean.Bridges.B06_BraidMobiusBoucherot",
+  "FieldLean.Bridges.B07_ConservationCOTS",
+  "FieldLean.Bridges.B08_FrontierCohomology",
+  "FieldLean.Bridges.B09_HardwareFoundryRTL"
+]
+
+[[lean_lib]]
+name = "FieldLean"
+roots = ["FieldLean.All"]
+
+[[lean_exe]]
+name = "field_lean_discovery"
+root = "FieldLean.Discovery"
+supportInterpreter = true
