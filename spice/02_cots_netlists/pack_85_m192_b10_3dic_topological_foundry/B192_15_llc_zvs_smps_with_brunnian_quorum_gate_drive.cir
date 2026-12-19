@@ -1,0 +1,158 @@
+* B192_15: 48V-to-1.8V Resonant LLC Power Stage With 3-Key Brunnian Galvanic Gate-Enable Interlock & ZVS Deadtime
+* Pack 85 Live ngspice-39 COTS Benchmark
+* Section A: LLC resonant tank (f_r = 500 kHz, L_r = 2.533 uH, C_r = 40.0 nF, L_m = 15.0 uH, R_esr = 20 mOhm, Np:Ns = 40:3)
+* Section B: 3-key Brunnian galvanic gate-enable interlock (7 kHz, 11 kHz, 19 kHz, k = +-0.9995)
+
+.param Lr = 2.533u
+.param Cr = 40.0n
+.param Lm = 15.0u
+.param Resr = 20m
+.param Rac_heavy = 72.05
+.param Rac_light = 288.20
+.param Rbr = 10
+.param Rdcr = 0.15
+.param Lself = 100u
+.param Lpair = 10u
+.param kpair = 0.9995
+.param Cself = 1u
+.param kB3 = 5.0
+
+* ============================================================================
+* SECTION A1: LLC Resonant Tank AC Transfer (Heavy Load R_load = 0.5 Ohm)
+* ============================================================================
+Vllc_h  lh_in 0   AC 24.0 0
+Rllc_h  lh_in lh_1 {Resr}
+Lllc_h  lh_1  lh_2 {Lr}
+Cllc_h  lh_2  lh_out {Cr}
+Lm_h    lh_out 0  {Lm}
+Rac_h   lh_out 0  {Rac_heavy}
+
+* ============================================================================
+* SECTION A2: LLC Resonant Tank AC Transfer (Light Load R_load = 2.0 Ohm, 4x step)
+* ============================================================================
+Vllc_l  ll_in 0   AC 24.0 0
+Rllc_l  ll_in ll_1 {Resr}
+Lllc_l  ll_1  ll_2 {Lr}
+Cllc_l  ll_2  ll_out {Cr}
+Lm_l    ll_out 0  {Lm}
+Rac_l   ll_out 0  {Rac_light}
+
+* ============================================================================
+* SECTION A3: Half-Bridge ZVS Magnetizing-Current Transient (500 kHz, +-24 V)
+* ============================================================================
+* 500 kHz symmetric square drive: T = 2 us, half-cycle = 1 us, 10 ns edge
+Vhb_sw  hb_in 0   PULSE(-24 24 0 10n 10n 990n 2u)
+Rhb_esr hb_in hb_1 {Resr}
+Lhb_r   hb_1  hb_2 {Lr}
+Chb_r   hb_2  hb_out {Cr}
+Lhb_m   hb_out 0  {Lm}
+Rhb_ac  hb_out 0  {Rac_heavy}
+
+* ============================================================================
+* SECTION B: 3-Key Brunnian Galvanic Gate-Enable Interlock (Keys 1, 2, 3)
+* ============================================================================
+* Key 1 (7 kHz)
+V3_1   b1a 0   SIN(0 2.0 7k)
+Rsw1   b1a b1b 1m
+R3_1   b1b b1c {Rbr}
+L3_1   b1c b1d {Lself}
+C3_1   b1d b1e {Cself}
+Rd12p  b1e b1f {Rdcr}
+L12p   b1f b1g {Lpair}
+Rd12m  b1g b1h {Rdcr}
+L12m   b1h b1i {Lpair}
+B3_1   b1i b1j V = { kB3 * I(Vs3_2) * I(Vs3_3) }
+Vs3_1  b1j 0   DC 0
+
+* Key 2 (11 kHz)
+V3_2   b2a 0   SIN(0 2.0 11k)
+Rsw2   b2a b2b 1m
+R3_2   b2b b2c {Rbr}
+L3_2   b2c b2d {Lself}
+C3_2   b2d b2e {Cself}
+Rd21p  b2e b2f {Rdcr}
+L21p   b2f b2g {Lpair}
+Rd21m  b2g b2h {Rdcr}
+L21m   b2h b2i {Lpair}
+K12p   L12p L21p {kpair}
+K12m   L12m L21m {-kpair}
+B3_2   b2i b2j V = { kB3 * I(Vs3_3) * I(Vs3_1) }
+Vs3_2  b2j 0   DC 0
+
+* Key 3 (HV gate-enable output loop, R_gate = 10 Ohm)
+Rsw3   b3a b3b 1m
+R3_3   b3b b3c {Rbr}
+L3_3   b3c b3d {Lself}
+C3_3   b3d b3e {Cself}
+Rd31p  b3e b3f {Rdcr}
+L31p   b3f b3g {Lpair}
+Rd31m  b3g b3h {Rdcr}
+L31m   b3h b3i {Lpair}
+B3_3   b3i b3j V = { kB3 * I(Vs3_1) * I(Vs3_2) }
+Vs3_3  b3j 0   DC 0
+Rgnd3  b3a 0   1m
+
+.control
+set noaskquit
+
+* --- AC Analysis: LLC Unity-Gain Load-Independence at f_r = 500 kHz ---
+ac lin 5 498k 502k
+let v_heavy = abs(v(lh_out)[2])
+let v_light = abs(v(ll_out)[2])
+let gain_heavy = v_heavy / 24.0
+let gain_light = v_light / 24.0
+let vout_heavy_1p8 = v_heavy * (3.0 / 40.0)
+let vout_light_1p8 = v_light * (3.0 / 40.0)
+let load_var_pct = 100.0 * abs(gain_light - gain_heavy) / gain_light
+print v_heavy v_light gain_heavy gain_light vout_heavy_1p8 vout_light_1p8 load_var_pct
+
+* --- Transient Run 1: LLC ZVS Magnetizing Current (500 kHz steady-state) ---
+tran 5n 40u 30u
+meas tran ilm_pk MAX i(Lhb_m) from=30u to=40u
+meas tran ilm_min MIN i(Lhb_m) from=30u to=40u
+let ilm_p = ilm_pk
+let q_mag_nC = ilm_p * 120e-9 * 1e9
+let q_req_nC = 1.0e-9 * 48.0 * 1e9
+print ilm_pk ilm_min q_mag_nC q_req_nC
+
+* --- Transient Run 2: 3-Key Brunnian All Closed ---
+alter Rsw1 = 1m
+alter Rsw2 = 1m
+alter Rsw3 = 1m
+tran 2u 6m 2m
+meas tran i3_closed_rms RMS I(Vs3_3) from=2m to=6m
+let i3_c = i3_closed_rms
+
+* --- Transient Run 3: Key 1 Open (1G) ---
+alter Rsw1 = 1G
+alter Rsw2 = 1m
+alter Rsw3 = 1m
+tran 2u 6m 2m
+meas tran i3_open1_rms RMS I(Vs3_3) from=2m to=6m
+let i3_o1 = i3_open1_rms
+
+* --- Transient Run 4: Key 2 Open (1G) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1G
+alter Rsw3 = 1m
+tran 2u 6m 2m
+meas tran i3_open2_rms RMS I(Vs3_3) from=2m to=6m
+let i3_o2 = i3_open2_rms
+
+* --- Transient Run 5: Key 3 Open (1G) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1m
+alter Rsw3 = 1G
+tran 2u 6m 2m
+meas tran i3_open3_rms RMS I(Vs3_3) from=2m to=6m
+let i3_o3 = i3_open3_rms
+
+* Compute gate-drive enable power collapse in dB (P = I^2 * R_gate -> 10*log10(P_c/P_o) = 20*log10(I_c/I_o))
+let pwr_iso_k1_db = 20.0 * log10(tran2.i3_c / tran3.i3_o1)
+let pwr_iso_k2_db = 20.0 * log10(tran2.i3_c / tran4.i3_o2)
+let pwr_iso_k3_db = 20.0 * log10(tran2.i3_c / tran5.i3_o3)
+print pwr_iso_k1_db pwr_iso_k2_db pwr_iso_k3_db
+
+quit
+.endc
+.end

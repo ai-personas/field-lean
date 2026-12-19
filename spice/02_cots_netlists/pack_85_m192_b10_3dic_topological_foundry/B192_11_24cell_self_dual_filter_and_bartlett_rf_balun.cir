@@ -1,0 +1,286 @@
+* B192_11: 2-Stage Lossy-ESR Pre-Absorbed Bartlett X-Lattice RF AFE
+* and 24-Node Self-Dual 24-Cell (96-Edge, Degree-8) Resistive Mesh
+* Self-contained ngspice-39 COTS benchmark netlist
+
+.title B192_11 24-Cell Self-Dual Mesh and Bartlett Lossy-ESR RF Balun
+
+* ============================================================================
+* CIRCUIT A: 2-Stage Lossy-ESR Pre-Absorbed Bartlett X-Lattice (R0 = 100 Ohm)
+*   Stage 1: f1 = 100 MHz, L1 = 159.1549431nH, R_esr1 = 0.5 Ohm
+*            Dual cross-arm: C1 = 15.91549431pF || R_p1 = 20k Ohm
+*   Stage 2: f2 = 250 MHz, L2 = 63.66197724nH,  R_esr2 = 0.5 Ohm
+*            Dual cross-arm: C2 = 6.366197724pF || R_p2 = 20k Ohm
+*   Exact duality: Z_a(s) * Z_b(s) = R0^2 = 10000 Ohm^2
+* ============================================================================
+
+V_rf_src  rf_src 0 DC 0 AC 1
+R_rf_s    rf_src s1_in_p 100
+
+* Stage 1 symmetric X-lattice (balanced around virtual ground s1_in_n=0, s1_out_n=0)
+* Series arms: Z_a1 = R_esr1 + s*L1
+R_s1_at   s1_in_p  s1_at_m  0.5
+L_s1_at   s1_at_m  s1_out_p 159.15494309n
+R_s1_ab   s1_in_n  s1_ab_m  0.5
+L_s1_ab   s1_ab_m  s1_out_n 159.15494309n
+* Cross arms: Z_b1 = R_p1 || C1 (exact dual R0^2 / Z_a1)
+R_s1_bt   s1_in_p  s1_out_n 20000
+C_s1_bt   s1_in_p  s1_out_n 15.915494309p
+R_s1_bb   s1_in_n  s1_out_p 20000
+C_s1_bb   s1_in_n  s1_out_p 15.915494309p
+* Differential balun tie for single-ended reference check
+R_s1_gnd  s1_in_n  0 1e-9
+
+* Stage 2 symmetric X-lattice cascaded directly to Stage 1 output
+R_s2_at   s1_out_p s2_at_m  0.5
+L_s2_at   s2_at_m  s2_out_p 63.661977237n
+R_s2_ab   s1_out_n s2_ab_m  0.5
+L_s2_ab   s2_ab_m  s2_out_n 63.661977237n
+R_s2_bt   s1_out_p s2_out_n 20000
+C_s2_bt   s1_out_p s2_out_n 6.3661977237p
+R_s2_bb   s1_out_n s2_out_p 20000
+C_s2_bb   s1_out_n s2_out_p 6.3661977237p
+
+* Matched 100 Ohm differential load
+R_rf_load s2_out_p s2_out_n 100
+
+* Also check single-ended balanced return reference (isolated copy not needed;
+* note: differential input impedance across s1_in_p..s1_in_n is R0=100 Ohm)
+
+* ============================================================================
+* CIRCUIT B: 24-Node Self-Dual 24-Cell (96-Edge, Degree-8, R_edge = 80 Ohm)
+*   Two identical mesh instances driven at distinct antipodal pairs:
+*     Pair 1: nodes (3, 0)  [(1,1,0,0) <-> (-1,-1,0,0)]
+*     Pair 2: nodes (22, 21)  [(0,0,1,-1) <-> (0,0,-1,1)]
+* ============================================================================
+
+* Mesh instance c1 driven at antipodal pair (3, 0)
+I_c1 0 c1_n3 DC 1
+R_c1_ref c1_n0 0 1e-9
+R_c1_e00 c1_n0 c1_n4 80
+R_c1_e01 c1_n0 c1_n5 80
+R_c1_e02 c1_n0 c1_n8 80
+R_c1_e03 c1_n0 c1_n9 80
+R_c1_e04 c1_n0 c1_n12 80
+R_c1_e05 c1_n0 c1_n13 80
+R_c1_e06 c1_n0 c1_n16 80
+R_c1_e07 c1_n0 c1_n17 80
+R_c1_e08 c1_n1 c1_n4 80
+R_c1_e09 c1_n1 c1_n5 80
+R_c1_e10 c1_n1 c1_n8 80
+R_c1_e11 c1_n1 c1_n9 80
+R_c1_e12 c1_n1 c1_n14 80
+R_c1_e13 c1_n1 c1_n15 80
+R_c1_e14 c1_n1 c1_n18 80
+R_c1_e15 c1_n1 c1_n19 80
+R_c1_e16 c1_n2 c1_n6 80
+R_c1_e17 c1_n2 c1_n7 80
+R_c1_e18 c1_n2 c1_n10 80
+R_c1_e19 c1_n2 c1_n11 80
+R_c1_e20 c1_n2 c1_n12 80
+R_c1_e21 c1_n2 c1_n13 80
+R_c1_e22 c1_n2 c1_n16 80
+R_c1_e23 c1_n2 c1_n17 80
+R_c1_e24 c1_n3 c1_n6 80
+R_c1_e25 c1_n3 c1_n7 80
+R_c1_e26 c1_n3 c1_n10 80
+R_c1_e27 c1_n3 c1_n11 80
+R_c1_e28 c1_n3 c1_n14 80
+R_c1_e29 c1_n3 c1_n15 80
+R_c1_e30 c1_n3 c1_n18 80
+R_c1_e31 c1_n3 c1_n19 80
+R_c1_e32 c1_n4 c1_n8 80
+R_c1_e33 c1_n4 c1_n9 80
+R_c1_e34 c1_n4 c1_n12 80
+R_c1_e35 c1_n4 c1_n14 80
+R_c1_e36 c1_n4 c1_n20 80
+R_c1_e37 c1_n4 c1_n21 80
+R_c1_e38 c1_n5 c1_n8 80
+R_c1_e39 c1_n5 c1_n9 80
+R_c1_e40 c1_n5 c1_n13 80
+R_c1_e41 c1_n5 c1_n15 80
+R_c1_e42 c1_n5 c1_n22 80
+R_c1_e43 c1_n5 c1_n23 80
+R_c1_e44 c1_n6 c1_n10 80
+R_c1_e45 c1_n6 c1_n11 80
+R_c1_e46 c1_n6 c1_n12 80
+R_c1_e47 c1_n6 c1_n14 80
+R_c1_e48 c1_n6 c1_n20 80
+R_c1_e49 c1_n6 c1_n21 80
+R_c1_e50 c1_n7 c1_n10 80
+R_c1_e51 c1_n7 c1_n11 80
+R_c1_e52 c1_n7 c1_n13 80
+R_c1_e53 c1_n7 c1_n15 80
+R_c1_e54 c1_n7 c1_n22 80
+R_c1_e55 c1_n7 c1_n23 80
+R_c1_e56 c1_n8 c1_n16 80
+R_c1_e57 c1_n8 c1_n18 80
+R_c1_e58 c1_n8 c1_n20 80
+R_c1_e59 c1_n8 c1_n22 80
+R_c1_e60 c1_n9 c1_n17 80
+R_c1_e61 c1_n9 c1_n19 80
+R_c1_e62 c1_n9 c1_n21 80
+R_c1_e63 c1_n9 c1_n23 80
+R_c1_e64 c1_n10 c1_n16 80
+R_c1_e65 c1_n10 c1_n18 80
+R_c1_e66 c1_n10 c1_n20 80
+R_c1_e67 c1_n10 c1_n22 80
+R_c1_e68 c1_n11 c1_n17 80
+R_c1_e69 c1_n11 c1_n19 80
+R_c1_e70 c1_n11 c1_n21 80
+R_c1_e71 c1_n11 c1_n23 80
+R_c1_e72 c1_n12 c1_n16 80
+R_c1_e73 c1_n12 c1_n17 80
+R_c1_e74 c1_n12 c1_n20 80
+R_c1_e75 c1_n12 c1_n21 80
+R_c1_e76 c1_n13 c1_n16 80
+R_c1_e77 c1_n13 c1_n17 80
+R_c1_e78 c1_n13 c1_n22 80
+R_c1_e79 c1_n13 c1_n23 80
+R_c1_e80 c1_n14 c1_n18 80
+R_c1_e81 c1_n14 c1_n19 80
+R_c1_e82 c1_n14 c1_n20 80
+R_c1_e83 c1_n14 c1_n21 80
+R_c1_e84 c1_n15 c1_n18 80
+R_c1_e85 c1_n15 c1_n19 80
+R_c1_e86 c1_n15 c1_n22 80
+R_c1_e87 c1_n15 c1_n23 80
+R_c1_e88 c1_n16 c1_n20 80
+R_c1_e89 c1_n16 c1_n22 80
+R_c1_e90 c1_n17 c1_n21 80
+R_c1_e91 c1_n17 c1_n23 80
+R_c1_e92 c1_n18 c1_n20 80
+R_c1_e93 c1_n18 c1_n22 80
+R_c1_e94 c1_n19 c1_n21 80
+R_c1_e95 c1_n19 c1_n23 80
+
+* Mesh instance c2 driven at antipodal pair (22, 21)
+I_c2 0 c2_n22 DC 1
+R_c2_ref c2_n21 0 1e-9
+R_c2_e00 c2_n0 c2_n4 80
+R_c2_e01 c2_n0 c2_n5 80
+R_c2_e02 c2_n0 c2_n8 80
+R_c2_e03 c2_n0 c2_n9 80
+R_c2_e04 c2_n0 c2_n12 80
+R_c2_e05 c2_n0 c2_n13 80
+R_c2_e06 c2_n0 c2_n16 80
+R_c2_e07 c2_n0 c2_n17 80
+R_c2_e08 c2_n1 c2_n4 80
+R_c2_e09 c2_n1 c2_n5 80
+R_c2_e10 c2_n1 c2_n8 80
+R_c2_e11 c2_n1 c2_n9 80
+R_c2_e12 c2_n1 c2_n14 80
+R_c2_e13 c2_n1 c2_n15 80
+R_c2_e14 c2_n1 c2_n18 80
+R_c2_e15 c2_n1 c2_n19 80
+R_c2_e16 c2_n2 c2_n6 80
+R_c2_e17 c2_n2 c2_n7 80
+R_c2_e18 c2_n2 c2_n10 80
+R_c2_e19 c2_n2 c2_n11 80
+R_c2_e20 c2_n2 c2_n12 80
+R_c2_e21 c2_n2 c2_n13 80
+R_c2_e22 c2_n2 c2_n16 80
+R_c2_e23 c2_n2 c2_n17 80
+R_c2_e24 c2_n3 c2_n6 80
+R_c2_e25 c2_n3 c2_n7 80
+R_c2_e26 c2_n3 c2_n10 80
+R_c2_e27 c2_n3 c2_n11 80
+R_c2_e28 c2_n3 c2_n14 80
+R_c2_e29 c2_n3 c2_n15 80
+R_c2_e30 c2_n3 c2_n18 80
+R_c2_e31 c2_n3 c2_n19 80
+R_c2_e32 c2_n4 c2_n8 80
+R_c2_e33 c2_n4 c2_n9 80
+R_c2_e34 c2_n4 c2_n12 80
+R_c2_e35 c2_n4 c2_n14 80
+R_c2_e36 c2_n4 c2_n20 80
+R_c2_e37 c2_n4 c2_n21 80
+R_c2_e38 c2_n5 c2_n8 80
+R_c2_e39 c2_n5 c2_n9 80
+R_c2_e40 c2_n5 c2_n13 80
+R_c2_e41 c2_n5 c2_n15 80
+R_c2_e42 c2_n5 c2_n22 80
+R_c2_e43 c2_n5 c2_n23 80
+R_c2_e44 c2_n6 c2_n10 80
+R_c2_e45 c2_n6 c2_n11 80
+R_c2_e46 c2_n6 c2_n12 80
+R_c2_e47 c2_n6 c2_n14 80
+R_c2_e48 c2_n6 c2_n20 80
+R_c2_e49 c2_n6 c2_n21 80
+R_c2_e50 c2_n7 c2_n10 80
+R_c2_e51 c2_n7 c2_n11 80
+R_c2_e52 c2_n7 c2_n13 80
+R_c2_e53 c2_n7 c2_n15 80
+R_c2_e54 c2_n7 c2_n22 80
+R_c2_e55 c2_n7 c2_n23 80
+R_c2_e56 c2_n8 c2_n16 80
+R_c2_e57 c2_n8 c2_n18 80
+R_c2_e58 c2_n8 c2_n20 80
+R_c2_e59 c2_n8 c2_n22 80
+R_c2_e60 c2_n9 c2_n17 80
+R_c2_e61 c2_n9 c2_n19 80
+R_c2_e62 c2_n9 c2_n21 80
+R_c2_e63 c2_n9 c2_n23 80
+R_c2_e64 c2_n10 c2_n16 80
+R_c2_e65 c2_n10 c2_n18 80
+R_c2_e66 c2_n10 c2_n20 80
+R_c2_e67 c2_n10 c2_n22 80
+R_c2_e68 c2_n11 c2_n17 80
+R_c2_e69 c2_n11 c2_n19 80
+R_c2_e70 c2_n11 c2_n21 80
+R_c2_e71 c2_n11 c2_n23 80
+R_c2_e72 c2_n12 c2_n16 80
+R_c2_e73 c2_n12 c2_n17 80
+R_c2_e74 c2_n12 c2_n20 80
+R_c2_e75 c2_n12 c2_n21 80
+R_c2_e76 c2_n13 c2_n16 80
+R_c2_e77 c2_n13 c2_n17 80
+R_c2_e78 c2_n13 c2_n22 80
+R_c2_e79 c2_n13 c2_n23 80
+R_c2_e80 c2_n14 c2_n18 80
+R_c2_e81 c2_n14 c2_n19 80
+R_c2_e82 c2_n14 c2_n20 80
+R_c2_e83 c2_n14 c2_n21 80
+R_c2_e84 c2_n15 c2_n18 80
+R_c2_e85 c2_n15 c2_n19 80
+R_c2_e86 c2_n15 c2_n22 80
+R_c2_e87 c2_n15 c2_n23 80
+R_c2_e88 c2_n16 c2_n20 80
+R_c2_e89 c2_n16 c2_n22 80
+R_c2_e90 c2_n17 c2_n21 80
+R_c2_e91 c2_n17 c2_n23 80
+R_c2_e92 c2_n18 c2_n20 80
+R_c2_e93 c2_n18 c2_n22 80
+R_c2_e94 c2_n19 c2_n21 80
+R_c2_e95 c2_n19 c2_n23 80
+
+.control
+op
+let r_anti_pair1 = v(c1_n3) - v(c1_n0)
+let r_anti_pair2 = v(c2_n22) - v(c2_n21)
+let r_anti_diff  = abs(r_anti_pair1 - r_anti_pair2)
+print r_anti_pair1 r_anti_pair2 r_anti_diff
+
+ac dec 200 1meg 1gig
+let zin_mag = abs(v(s1_in_p) / v_rf_src#branch)
+let zin_err = abs(zin_mag - 100)
+let h_diff  = (v(s2_out_p) - v(s2_out_n)) / 0.5
+let h_mag   = abs(h_diff)
+let h_ph    = 180 / 3.141592653589793 * cph(h_diff)
+meas ac zin_1m    find zin_mag at=1meg
+meas ac zin_100m  find zin_mag at=100meg
+meas ac zin_250m  find zin_mag at=250meg
+meas ac zin_1g    find zin_mag at=1gig
+meas ac zin_min   min  zin_mag
+meas ac zin_max   max  zin_mag
+meas ac zin_err_max max zin_err
+meas ac h_mag_1m   find h_mag at=1meg
+meas ac h_mag_100m find h_mag at=100meg
+meas ac h_mag_250m find h_mag at=250meg
+meas ac h_mag_1g   find h_mag at=1gig
+meas ac h_ph_1m    find h_ph  at=1meg
+meas ac h_ph_100m  find h_ph  at=100meg
+meas ac h_ph_250m  find h_ph  at=250meg
+meas ac h_ph_1g    find h_ph  at=1gig
+quit
+.endc
+.end

@@ -1,0 +1,235 @@
+* B192_05: 4-Key Brunnian Galvanic HV Safety Interlock & Quadrature SU(2) Hopf-Stokes Hybrid Coupler
+* Pack 85 Live ngspice-39 COTS Benchmark
+* Section A: Whitehead polarity-reversal-immune interlock + 4-key Brunnian HV safety interlock
+* Section B: Lossy COTS 90-deg lumped LC quadrature SU(2) branch-line hybrid coupler (100 MHz, 50 Ohm)
+
+.param Rload = 10
+.param Rdcr = 0.15
+.param Lself = 100u
+.param Lpair = 10u
+.param kpair = 0.9995
+.param Cself = 1u
+.param kB4 = 100.0
+.param kWH = 20.0
+
+* COTS Schottky diode model for Whitehead interlock rectification
+.model DSCHOTTKY D(Is=1e-6 Rs=0.2 N=1.05 Cjo=2p Bv=40)
+
+* ============================================================================
+* SECTION A1: 2-Channel Whitehead Polarity-Reversal-Immune Power Interlock
+* ============================================================================
+* Channel 1 (primary safety drive, 10 kHz, polarity toggled between +5.0 V and -5.0 V)
+Vwh_1  w1a 0   SIN(0 5.0 10k)
+Rwh_1  w1a w1b {Rload}
+Lwh_1  w1b w1c {Lself}
+Cwh_1  w1c w1d {Cself}
+Rdwh1p w1d w1e {Rdcr}
+Lwh1p  w1e w1f {Lpair}
+Rdwh1m w1f w1g {Rdcr}
+Lwh1m  w1g w1h {Lpair}
+Vswh_1 w1h 0   DC 0
+
+* Channel 2 (counter-wound opposing pair cancels linear M12; quadratic Whitehead EMF)
+Rdwh2p w2a w2b {Rdcr}
+Lwh2p  w2b w2c {Lpair}
+Rdwh2m w2c w2d {Rdcr}
+Lwh2m  w2d w2e {Lpair}
+Kwh12p Lwh1p Lwh2p {kpair}
+Kwh12m Lwh1m Lwh2m {-kpair}
+Bwh_2  w2a 0   V = { kWH * I(Vswh_1) * I(Vswh_1) }
+Dwh_2  w2e wh_out DSCHOTTKY
+Rwh_ld wh_out 0 1k
+Cwh_f  wh_out 0 10u
+
+* ============================================================================
+* SECTION A2: 4-Key Brunnian Galvanic HV Safety Interlock (7 kHz, 11 kHz, 19 kHz)
+* ============================================================================
+* Key 1 (7 kHz)
+V4_1   q1a 0   SIN(0 2.0 7k)
+Rsw1   q1a q1b 1m
+R4_1   q1b q1c {Rload}
+L4_1   q1c q1d {Lself}
+C4_1   q1d q1e {Cself}
+Rdq12p q1e q1f {Rdcr}
+Lq12p  q1f q1g {Lpair}
+Rdq12m q1g q1h {Rdcr}
+Lq12m  q1h q1i {Lpair}
+B4_1   q1i q1j V = { kB4 * I(Vs4_2) * I(Vs4_3) * I(Vs4_4) }
+Vs4_1  q1j 0   DC 0
+
+* Key 2 (11 kHz)
+V4_2   q2a 0   SIN(0 2.0 11k)
+Rsw2   q2a q2b 1m
+R4_2   q2b q2c {Rload}
+L4_2   q2c q2d {Lself}
+C4_2   q2d q2e {Cself}
+Rdq21p q2e q2f {Rdcr}
+Lq21p  q2f q2g {Lpair}
+Rdq21m q2g q2h {Rdcr}
+Lq21m  q2h q2i {Lpair}
+Kq12p  Lq12p Lq21p {kpair}
+Kq12m  Lq12m Lq21m {-kpair}
+B4_2   q2i q2j V = { kB4 * I(Vs4_3) * I(Vs4_4) * I(Vs4_1) }
+Vs4_2  q2j 0   DC 0
+
+* Key 3 (19 kHz)
+V4_3   q3a 0   SIN(0 2.0 19k)
+Rsw3   q3a q3b 1m
+R4_3   q3b q3c {Rload}
+L4_3   q3c q3d {Lself}
+C4_3   q3d q3e {Cself}
+Rdq34p q3e q3f {Rdcr}
+Lq34p  q3f q3g {Lpair}
+Rdq34m q3g q3h {Rdcr}
+Lq34m  q3h q3i {Lpair}
+B4_3   q3i q3j V = { kB4 * I(Vs4_4) * I(Vs4_1) * I(Vs4_2) }
+Vs4_3  q3j 0   DC 0
+
+* Key 4 (HV gate-enable probe loop)
+Rsw4   q4a q4b 1m
+R4_4   q4b q4c {Rload}
+L4_4   q4c q4d {Lself}
+C4_4   q4d q4e {Cself}
+Rdq43p q4e q4f {Rdcr}
+Lq43p  q4f q4g {Lpair}
+Rdq43m q4g q4h {Rdcr}
+Lq43m  q4h q4i {Lpair}
+Kq34p  Lq34p Lq43p {kpair}
+Kq34m  Lq34m Lq43m {-kpair}
+B4_4   q4i q4j V = { kB4 * I(Vs4_1) * I(Vs4_2) * I(Vs4_3) }
+Vs4_4  q4j 0   DC 0
+Rgnd4  q4a 0   1m
+
+* ============================================================================
+* SECTION B: Lossy COTS 90-deg Quadrature SU(2) Lumped LC Hybrid Coupler
+* Z0 = 50 Ohm, f0 = 100 MHz
+* L_50 = 79.58 nH, C_50 = 31.83 pF, L_35 = 56.27 nH, C_35 = 45.02 pF, R_esr = 0.15 Ohm
+* ============================================================================
+* Input port 1 (linear spinor (1, 0), 50 Ohm source)
+Vhb_in hb_src 0 AC 2.0 0
+Rhb_s  hb_src hb_p1 50
+
+* Series 35.36 Ohm branches (Port 1-2 and Port 3-4)
+Rhb_12 hb_p1 hb_12n 0.15
+Lhb_12 hb_12n hb_p2 56.27n
+
+Rhb_34 hb_p3 hb_34n 0.15
+Lhb_34 hb_34n hb_p4 56.27n
+
+* Shunt 50 Ohm branches (Port 1-4 and Port 2-3)
+Rhb_14 hb_p1 hb_14n 0.15
+Lhb_14 hb_14n hb_p4 79.58n
+
+Rhb_23 hb_p2 hb_23n 0.15
+Lhb_23 hb_23n hb_p3 79.58n
+
+* Shunt node capacitances (C_50 + C_35 = 31.83 pF + 45.02 pF = 76.85 pF)
+Chb_1a hb_p1 0 31.83p
+Chb_1b hb_p1 0 45.02p
+Chb_2a hb_p2 0 31.83p
+Chb_2b hb_p2 0 45.02p
+Chb_3a hb_p3 0 31.83p
+Chb_3b hb_p3 0 45.02p
+Chb_4a hb_p4 0 31.83p
+Chb_4b hb_p4 0 45.02p
+
+* Matched 50 Ohm terminations on Thru (p2), Coupled (p3), Isolated (p4)
+Rhb_p2 hb_p2 0 50
+Rhb_p3 hb_p3 0 50
+Rhb_p4 hb_p4 0 50
+
+.control
+set noaskquit
+
+* --- Transient Run 1: All 4 Keys Closed + Whitehead Positive Polarity (+5 V) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1m
+alter Rsw3 = 1m
+alter Rsw4 = 1m
+tran 2u 6m 2m
+meas tran i4_closed_rms RMS I(Vs4_4) from=2m to=6m
+let i4_c = i4_closed_rms
+meas tran wh_pos_avg    AVG V(wh_out) from=4m to=6m
+meas tran wh_pos_rms    RMS V(wh_out) from=4m to=6m
+let wp_a = wh_pos_avg
+
+* --- Transient Run 2: Whitehead Polarity Reversed (-5 V, 180-deg phase flip) ---
+alter @Vwh_1[sin] = [ 0 -5.0 10k ]
+tran 2u 6m 2m
+meas tran wh_neg_avg    AVG V(wh_out) from=4m to=6m
+meas tran wh_neg_rms    RMS V(wh_out) from=4m to=6m
+let wn_a = wh_neg_avg
+
+* --- Transient Run 3: Key 1 Open (1G) ---
+alter @Vwh_1[sin] = [ 0 5.0 10k ]
+alter Rsw1 = 1G
+alter Rsw2 = 1m
+alter Rsw3 = 1m
+alter Rsw4 = 1m
+tran 2u 6m 2m
+meas tran i4_open1_rms  RMS I(Vs4_4) from=2m to=6m
+let i4_o1 = i4_open1_rms
+
+* --- Transient Run 4: Key 2 Open (1G) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1G
+alter Rsw3 = 1m
+alter Rsw4 = 1m
+tran 2u 6m 2m
+meas tran i4_open2_rms  RMS I(Vs4_4) from=2m to=6m
+let i4_o2 = i4_open2_rms
+
+* --- Transient Run 5: Key 3 Open (1G) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1m
+alter Rsw3 = 1G
+alter Rsw4 = 1m
+tran 2u 6m 2m
+meas tran i4_open3_rms  RMS I(Vs4_4) from=2m to=6m
+let i4_o3 = i4_open3_rms
+
+* --- Transient Run 6: Key 4 Open (1G) ---
+alter Rsw1 = 1m
+alter Rsw2 = 1m
+alter Rsw3 = 1m
+alter Rsw4 = 1G
+tran 2u 6m 2m
+meas tran i4_open4_rms  RMS I(Vs4_4) from=2m to=6m
+let i4_o4 = i4_open4_rms
+
+* --- AC Analysis: 90-deg Quadrature SU(2) Hybrid Coupler at 100 MHz ---
+ac lin 5 98meg 102meg
+let z1 = v(hb_p2)[2]
+let z2 = v(hb_p3)[2]
+let z4 = v(hb_p4)[2]
+let z1_re = real(z1)
+let z1_im = imag(z1)
+let z2_re = real(z2)
+let z2_im = imag(z2)
+let s0 = z1_re*z1_re + z1_im*z1_im + z2_re*z2_re + z2_im*z2_im
+let s1 = 2*(z1_re*z2_re + z1_im*z2_im)
+let s2 = 2*(z1_im*z2_re - z1_re*z2_im)
+let s3 = (z1_re*z1_re + z1_im*z1_im) - (z2_re*z2_re + z2_im*z2_im)
+let bloch_norm = sqrt(s1*s1 + s2*s2 + s3*s3) / s0
+let bloch_err = abs(bloch_norm - 1.0)
+let s1_norm = s1 / s0
+let s2_norm = s2 / s0
+let s3_norm = s3 / s0
+let iso_mag = abs(z4)
+let p2_mag = abs(z1)
+let p3_mag = abs(z2)
+let iso_db = 20*log10(iso_mag)
+let iso_k1_db = 20*log10(tran1.i4_c / tran3.i4_o1)
+let iso_k2_db = 20*log10(tran1.i4_c / tran4.i4_o2)
+let iso_k3_db = 20*log10(tran1.i4_c / tran5.i4_o3)
+let iso_k4_db = 20*log10(tran1.i4_c / tran6.i4_o4)
+let wh_err_pct = 100*abs(tran1.wp_a - tran2.wn_a)/tran1.wp_a
+print z1_re z1_im z2_re z2_im
+print p2_mag p3_mag iso_mag iso_db
+print s0 s1 s2 s3
+print s1_norm s2_norm s3_norm bloch_norm bloch_err
+print iso_k1_db iso_k2_db iso_k3_db iso_k4_db wh_err_pct
+
+quit
+.endc
+.end

@@ -1,0 +1,552 @@
+* Benchmark B192_03: 4D Tesseract Q4 SPEF Pi-Mesh Multi-Corner Hold-Cure & Kalb-Ramond 24-Plaquette Gauge Invariance
+* Self-contained ngspice-39 deck (no external path dependencies).
+.options reltol=1e-9 abstol=1e-18 vntol=1e-12
+
+* --- Circuit A: 16-node, 32-edge Q4 SPEF O'Brien-Savarino RC Pi-Network ---
+* Nominal per-edge parameters: R_pi = 25 Ohm, C_near = 20 fF, C_far = 20 fF
+* Corners: TT (1.0x RC), FF uncured (0.7x RC), FF cured (0.7x RC + 5.0 Ohm launch buffer), SS cured (1.4x RC + 5.0 Ohm launch buffer)
+
+* TT (nominal 1.0x RC)
+V_tt_in tt_v0000 0 PULSE(0 1 1p 0.1p 0.1p 200p 400p)
+R_tt_e0 tt_v0000 tt_v0001 25
+C_tt_e0n tt_v0000 0 20f
+C_tt_e0f tt_v0001 0 20f
+R_tt_e1 tt_v0010 tt_v0011 25
+C_tt_e1n tt_v0010 0 20f
+C_tt_e1f tt_v0011 0 20f
+R_tt_e2 tt_v0100 tt_v0101 25
+C_tt_e2n tt_v0100 0 20f
+C_tt_e2f tt_v0101 0 20f
+R_tt_e3 tt_v0110 tt_v0111 25
+C_tt_e3n tt_v0110 0 20f
+C_tt_e3f tt_v0111 0 20f
+R_tt_e4 tt_v1000 tt_v1001 25
+C_tt_e4n tt_v1000 0 20f
+C_tt_e4f tt_v1001 0 20f
+R_tt_e5 tt_v1010 tt_v1011 25
+C_tt_e5n tt_v1010 0 20f
+C_tt_e5f tt_v1011 0 20f
+R_tt_e6 tt_v1100 tt_v1101 25
+C_tt_e6n tt_v1100 0 20f
+C_tt_e6f tt_v1101 0 20f
+R_tt_e7 tt_v1110 tt_v1111 25
+C_tt_e7n tt_v1110 0 20f
+C_tt_e7f tt_v1111 0 20f
+R_tt_e8 tt_v0000 tt_v0010 25
+C_tt_e8n tt_v0000 0 20f
+C_tt_e8f tt_v0010 0 20f
+R_tt_e9 tt_v0001 tt_v0011 25
+C_tt_e9n tt_v0001 0 20f
+C_tt_e9f tt_v0011 0 20f
+R_tt_e10 tt_v0100 tt_v0110 25
+C_tt_e10n tt_v0100 0 20f
+C_tt_e10f tt_v0110 0 20f
+R_tt_e11 tt_v0101 tt_v0111 25
+C_tt_e11n tt_v0101 0 20f
+C_tt_e11f tt_v0111 0 20f
+R_tt_e12 tt_v1000 tt_v1010 25
+C_tt_e12n tt_v1000 0 20f
+C_tt_e12f tt_v1010 0 20f
+R_tt_e13 tt_v1001 tt_v1011 25
+C_tt_e13n tt_v1001 0 20f
+C_tt_e13f tt_v1011 0 20f
+R_tt_e14 tt_v1100 tt_v1110 25
+C_tt_e14n tt_v1100 0 20f
+C_tt_e14f tt_v1110 0 20f
+R_tt_e15 tt_v1101 tt_v1111 25
+C_tt_e15n tt_v1101 0 20f
+C_tt_e15f tt_v1111 0 20f
+R_tt_e16 tt_v0000 tt_v0100 25
+C_tt_e16n tt_v0000 0 20f
+C_tt_e16f tt_v0100 0 20f
+R_tt_e17 tt_v0001 tt_v0101 25
+C_tt_e17n tt_v0001 0 20f
+C_tt_e17f tt_v0101 0 20f
+R_tt_e18 tt_v0010 tt_v0110 25
+C_tt_e18n tt_v0010 0 20f
+C_tt_e18f tt_v0110 0 20f
+R_tt_e19 tt_v0011 tt_v0111 25
+C_tt_e19n tt_v0011 0 20f
+C_tt_e19f tt_v0111 0 20f
+R_tt_e20 tt_v1000 tt_v1100 25
+C_tt_e20n tt_v1000 0 20f
+C_tt_e20f tt_v1100 0 20f
+R_tt_e21 tt_v1001 tt_v1101 25
+C_tt_e21n tt_v1001 0 20f
+C_tt_e21f tt_v1101 0 20f
+R_tt_e22 tt_v1010 tt_v1110 25
+C_tt_e22n tt_v1010 0 20f
+C_tt_e22f tt_v1110 0 20f
+R_tt_e23 tt_v1011 tt_v1111 25
+C_tt_e23n tt_v1011 0 20f
+C_tt_e23f tt_v1111 0 20f
+R_tt_e24 tt_v0000 tt_v1000 25
+C_tt_e24n tt_v0000 0 20f
+C_tt_e24f tt_v1000 0 20f
+R_tt_e25 tt_v0001 tt_v1001 25
+C_tt_e25n tt_v0001 0 20f
+C_tt_e25f tt_v1001 0 20f
+R_tt_e26 tt_v0010 tt_v1010 25
+C_tt_e26n tt_v0010 0 20f
+C_tt_e26f tt_v1010 0 20f
+R_tt_e27 tt_v0011 tt_v1011 25
+C_tt_e27n tt_v0011 0 20f
+C_tt_e27f tt_v1011 0 20f
+R_tt_e28 tt_v0100 tt_v1100 25
+C_tt_e28n tt_v0100 0 20f
+C_tt_e28f tt_v1100 0 20f
+R_tt_e29 tt_v0101 tt_v1101 25
+C_tt_e29n tt_v0101 0 20f
+C_tt_e29f tt_v1101 0 20f
+R_tt_e30 tt_v0110 tt_v1110 25
+C_tt_e30n tt_v0110 0 20f
+C_tt_e30f tt_v1110 0 20f
+R_tt_e31 tt_v0111 tt_v1111 25
+C_tt_e31n tt_v0111 0 20f
+C_tt_e31f tt_v1111 0 20f
+
+* FF uncured (0.7x RC)
+V_ffu_in ffu_v0000 0 PULSE(0 1 1p 0.1p 0.1p 200p 400p)
+R_ffu_e0 ffu_v0000 ffu_v0001 17.5
+C_ffu_e0n ffu_v0000 0 14f
+C_ffu_e0f ffu_v0001 0 14f
+R_ffu_e1 ffu_v0010 ffu_v0011 17.5
+C_ffu_e1n ffu_v0010 0 14f
+C_ffu_e1f ffu_v0011 0 14f
+R_ffu_e2 ffu_v0100 ffu_v0101 17.5
+C_ffu_e2n ffu_v0100 0 14f
+C_ffu_e2f ffu_v0101 0 14f
+R_ffu_e3 ffu_v0110 ffu_v0111 17.5
+C_ffu_e3n ffu_v0110 0 14f
+C_ffu_e3f ffu_v0111 0 14f
+R_ffu_e4 ffu_v1000 ffu_v1001 17.5
+C_ffu_e4n ffu_v1000 0 14f
+C_ffu_e4f ffu_v1001 0 14f
+R_ffu_e5 ffu_v1010 ffu_v1011 17.5
+C_ffu_e5n ffu_v1010 0 14f
+C_ffu_e5f ffu_v1011 0 14f
+R_ffu_e6 ffu_v1100 ffu_v1101 17.5
+C_ffu_e6n ffu_v1100 0 14f
+C_ffu_e6f ffu_v1101 0 14f
+R_ffu_e7 ffu_v1110 ffu_v1111 17.5
+C_ffu_e7n ffu_v1110 0 14f
+C_ffu_e7f ffu_v1111 0 14f
+R_ffu_e8 ffu_v0000 ffu_v0010 17.5
+C_ffu_e8n ffu_v0000 0 14f
+C_ffu_e8f ffu_v0010 0 14f
+R_ffu_e9 ffu_v0001 ffu_v0011 17.5
+C_ffu_e9n ffu_v0001 0 14f
+C_ffu_e9f ffu_v0011 0 14f
+R_ffu_e10 ffu_v0100 ffu_v0110 17.5
+C_ffu_e10n ffu_v0100 0 14f
+C_ffu_e10f ffu_v0110 0 14f
+R_ffu_e11 ffu_v0101 ffu_v0111 17.5
+C_ffu_e11n ffu_v0101 0 14f
+C_ffu_e11f ffu_v0111 0 14f
+R_ffu_e12 ffu_v1000 ffu_v1010 17.5
+C_ffu_e12n ffu_v1000 0 14f
+C_ffu_e12f ffu_v1010 0 14f
+R_ffu_e13 ffu_v1001 ffu_v1011 17.5
+C_ffu_e13n ffu_v1001 0 14f
+C_ffu_e13f ffu_v1011 0 14f
+R_ffu_e14 ffu_v1100 ffu_v1110 17.5
+C_ffu_e14n ffu_v1100 0 14f
+C_ffu_e14f ffu_v1110 0 14f
+R_ffu_e15 ffu_v1101 ffu_v1111 17.5
+C_ffu_e15n ffu_v1101 0 14f
+C_ffu_e15f ffu_v1111 0 14f
+R_ffu_e16 ffu_v0000 ffu_v0100 17.5
+C_ffu_e16n ffu_v0000 0 14f
+C_ffu_e16f ffu_v0100 0 14f
+R_ffu_e17 ffu_v0001 ffu_v0101 17.5
+C_ffu_e17n ffu_v0001 0 14f
+C_ffu_e17f ffu_v0101 0 14f
+R_ffu_e18 ffu_v0010 ffu_v0110 17.5
+C_ffu_e18n ffu_v0010 0 14f
+C_ffu_e18f ffu_v0110 0 14f
+R_ffu_e19 ffu_v0011 ffu_v0111 17.5
+C_ffu_e19n ffu_v0011 0 14f
+C_ffu_e19f ffu_v0111 0 14f
+R_ffu_e20 ffu_v1000 ffu_v1100 17.5
+C_ffu_e20n ffu_v1000 0 14f
+C_ffu_e20f ffu_v1100 0 14f
+R_ffu_e21 ffu_v1001 ffu_v1101 17.5
+C_ffu_e21n ffu_v1001 0 14f
+C_ffu_e21f ffu_v1101 0 14f
+R_ffu_e22 ffu_v1010 ffu_v1110 17.5
+C_ffu_e22n ffu_v1010 0 14f
+C_ffu_e22f ffu_v1110 0 14f
+R_ffu_e23 ffu_v1011 ffu_v1111 17.5
+C_ffu_e23n ffu_v1011 0 14f
+C_ffu_e23f ffu_v1111 0 14f
+R_ffu_e24 ffu_v0000 ffu_v1000 17.5
+C_ffu_e24n ffu_v0000 0 14f
+C_ffu_e24f ffu_v1000 0 14f
+R_ffu_e25 ffu_v0001 ffu_v1001 17.5
+C_ffu_e25n ffu_v0001 0 14f
+C_ffu_e25f ffu_v1001 0 14f
+R_ffu_e26 ffu_v0010 ffu_v1010 17.5
+C_ffu_e26n ffu_v0010 0 14f
+C_ffu_e26f ffu_v1010 0 14f
+R_ffu_e27 ffu_v0011 ffu_v1011 17.5
+C_ffu_e27n ffu_v0011 0 14f
+C_ffu_e27f ffu_v1011 0 14f
+R_ffu_e28 ffu_v0100 ffu_v1100 17.5
+C_ffu_e28n ffu_v0100 0 14f
+C_ffu_e28f ffu_v1100 0 14f
+R_ffu_e29 ffu_v0101 ffu_v1101 17.5
+C_ffu_e29n ffu_v0101 0 14f
+C_ffu_e29f ffu_v1101 0 14f
+R_ffu_e30 ffu_v0110 ffu_v1110 17.5
+C_ffu_e30n ffu_v0110 0 14f
+C_ffu_e30f ffu_v1110 0 14f
+R_ffu_e31 ffu_v0111 ffu_v1111 17.5
+C_ffu_e31n ffu_v0111 0 14f
+C_ffu_e31f ffu_v1111 0 14f
+
+* FF cured (0.7x RC + surgical hold-buffer R_buf = 5.0 Ohm nominal -> 3.5 Ohm FF)
+V_ffc_in ffc_src 0 PULSE(0 1 1p 0.1p 0.1p 200p 400p)
+R_ffc_buf ffc_src ffc_v0000 3.5
+R_ffc_e0 ffc_v0000 ffc_v0001 17.5
+C_ffc_e0n ffc_v0000 0 14f
+C_ffc_e0f ffc_v0001 0 14f
+R_ffc_e1 ffc_v0010 ffc_v0011 17.5
+C_ffc_e1n ffc_v0010 0 14f
+C_ffc_e1f ffc_v0011 0 14f
+R_ffc_e2 ffc_v0100 ffc_v0101 17.5
+C_ffc_e2n ffc_v0100 0 14f
+C_ffc_e2f ffc_v0101 0 14f
+R_ffc_e3 ffc_v0110 ffc_v0111 17.5
+C_ffc_e3n ffc_v0110 0 14f
+C_ffc_e3f ffc_v0111 0 14f
+R_ffc_e4 ffc_v1000 ffc_v1001 17.5
+C_ffc_e4n ffc_v1000 0 14f
+C_ffc_e4f ffc_v1001 0 14f
+R_ffc_e5 ffc_v1010 ffc_v1011 17.5
+C_ffc_e5n ffc_v1010 0 14f
+C_ffc_e5f ffc_v1011 0 14f
+R_ffc_e6 ffc_v1100 ffc_v1101 17.5
+C_ffc_e6n ffc_v1100 0 14f
+C_ffc_e6f ffc_v1101 0 14f
+R_ffc_e7 ffc_v1110 ffc_v1111 17.5
+C_ffc_e7n ffc_v1110 0 14f
+C_ffc_e7f ffc_v1111 0 14f
+R_ffc_e8 ffc_v0000 ffc_v0010 17.5
+C_ffc_e8n ffc_v0000 0 14f
+C_ffc_e8f ffc_v0010 0 14f
+R_ffc_e9 ffc_v0001 ffc_v0011 17.5
+C_ffc_e9n ffc_v0001 0 14f
+C_ffc_e9f ffc_v0011 0 14f
+R_ffc_e10 ffc_v0100 ffc_v0110 17.5
+C_ffc_e10n ffc_v0100 0 14f
+C_ffc_e10f ffc_v0110 0 14f
+R_ffc_e11 ffc_v0101 ffc_v0111 17.5
+C_ffc_e11n ffc_v0101 0 14f
+C_ffc_e11f ffc_v0111 0 14f
+R_ffc_e12 ffc_v1000 ffc_v1010 17.5
+C_ffc_e12n ffc_v1000 0 14f
+C_ffc_e12f ffc_v1010 0 14f
+R_ffc_e13 ffc_v1001 ffc_v1011 17.5
+C_ffc_e13n ffc_v1001 0 14f
+C_ffc_e13f ffc_v1011 0 14f
+R_ffc_e14 ffc_v1100 ffc_v1110 17.5
+C_ffc_e14n ffc_v1100 0 14f
+C_ffc_e14f ffc_v1110 0 14f
+R_ffc_e15 ffc_v1101 ffc_v1111 17.5
+C_ffc_e15n ffc_v1101 0 14f
+C_ffc_e15f ffc_v1111 0 14f
+R_ffc_e16 ffc_v0000 ffc_v0100 17.5
+C_ffc_e16n ffc_v0000 0 14f
+C_ffc_e16f ffc_v0100 0 14f
+R_ffc_e17 ffc_v0001 ffc_v0101 17.5
+C_ffc_e17n ffc_v0001 0 14f
+C_ffc_e17f ffc_v0101 0 14f
+R_ffc_e18 ffc_v0010 ffc_v0110 17.5
+C_ffc_e18n ffc_v0010 0 14f
+C_ffc_e18f ffc_v0110 0 14f
+R_ffc_e19 ffc_v0011 ffc_v0111 17.5
+C_ffc_e19n ffc_v0011 0 14f
+C_ffc_e19f ffc_v0111 0 14f
+R_ffc_e20 ffc_v1000 ffc_v1100 17.5
+C_ffc_e20n ffc_v1000 0 14f
+C_ffc_e20f ffc_v1100 0 14f
+R_ffc_e21 ffc_v1001 ffc_v1101 17.5
+C_ffc_e21n ffc_v1001 0 14f
+C_ffc_e21f ffc_v1101 0 14f
+R_ffc_e22 ffc_v1010 ffc_v1110 17.5
+C_ffc_e22n ffc_v1010 0 14f
+C_ffc_e22f ffc_v1110 0 14f
+R_ffc_e23 ffc_v1011 ffc_v1111 17.5
+C_ffc_e23n ffc_v1011 0 14f
+C_ffc_e23f ffc_v1111 0 14f
+R_ffc_e24 ffc_v0000 ffc_v1000 17.5
+C_ffc_e24n ffc_v0000 0 14f
+C_ffc_e24f ffc_v1000 0 14f
+R_ffc_e25 ffc_v0001 ffc_v1001 17.5
+C_ffc_e25n ffc_v0001 0 14f
+C_ffc_e25f ffc_v1001 0 14f
+R_ffc_e26 ffc_v0010 ffc_v1010 17.5
+C_ffc_e26n ffc_v0010 0 14f
+C_ffc_e26f ffc_v1010 0 14f
+R_ffc_e27 ffc_v0011 ffc_v1011 17.5
+C_ffc_e27n ffc_v0011 0 14f
+C_ffc_e27f ffc_v1011 0 14f
+R_ffc_e28 ffc_v0100 ffc_v1100 17.5
+C_ffc_e28n ffc_v0100 0 14f
+C_ffc_e28f ffc_v1100 0 14f
+R_ffc_e29 ffc_v0101 ffc_v1101 17.5
+C_ffc_e29n ffc_v0101 0 14f
+C_ffc_e29f ffc_v1101 0 14f
+R_ffc_e30 ffc_v0110 ffc_v1110 17.5
+C_ffc_e30n ffc_v0110 0 14f
+C_ffc_e30f ffc_v1110 0 14f
+R_ffc_e31 ffc_v0111 ffc_v1111 17.5
+C_ffc_e31n ffc_v0111 0 14f
+C_ffc_e31f ffc_v1111 0 14f
+
+* SS cured (1.4x RC + surgical hold-buffer R_buf = 5.0 Ohm nominal -> 7.0 Ohm SS)
+V_ssc_in ssc_src 0 PULSE(0 1 1p 0.1p 0.1p 200p 400p)
+R_ssc_buf ssc_src ssc_v0000 7.0
+R_ssc_e0 ssc_v0000 ssc_v0001 35
+C_ssc_e0n ssc_v0000 0 28f
+C_ssc_e0f ssc_v0001 0 28f
+R_ssc_e1 ssc_v0010 ssc_v0011 35
+C_ssc_e1n ssc_v0010 0 28f
+C_ssc_e1f ssc_v0011 0 28f
+R_ssc_e2 ssc_v0100 ssc_v0101 35
+C_ssc_e2n ssc_v0100 0 28f
+C_ssc_e2f ssc_v0101 0 28f
+R_ssc_e3 ssc_v0110 ssc_v0111 35
+C_ssc_e3n ssc_v0110 0 28f
+C_ssc_e3f ssc_v0111 0 28f
+R_ssc_e4 ssc_v1000 ssc_v1001 35
+C_ssc_e4n ssc_v1000 0 28f
+C_ssc_e4f ssc_v1001 0 28f
+R_ssc_e5 ssc_v1010 ssc_v1011 35
+C_ssc_e5n ssc_v1010 0 28f
+C_ssc_e5f ssc_v1011 0 28f
+R_ssc_e6 ssc_v1100 ssc_v1101 35
+C_ssc_e6n ssc_v1100 0 28f
+C_ssc_e6f ssc_v1101 0 28f
+R_ssc_e7 ssc_v1110 ssc_v1111 35
+C_ssc_e7n ssc_v1110 0 28f
+C_ssc_e7f ssc_v1111 0 28f
+R_ssc_e8 ssc_v0000 ssc_v0010 35
+C_ssc_e8n ssc_v0000 0 28f
+C_ssc_e8f ssc_v0010 0 28f
+R_ssc_e9 ssc_v0001 ssc_v0011 35
+C_ssc_e9n ssc_v0001 0 28f
+C_ssc_e9f ssc_v0011 0 28f
+R_ssc_e10 ssc_v0100 ssc_v0110 35
+C_ssc_e10n ssc_v0100 0 28f
+C_ssc_e10f ssc_v0110 0 28f
+R_ssc_e11 ssc_v0101 ssc_v0111 35
+C_ssc_e11n ssc_v0101 0 28f
+C_ssc_e11f ssc_v0111 0 28f
+R_ssc_e12 ssc_v1000 ssc_v1010 35
+C_ssc_e12n ssc_v1000 0 28f
+C_ssc_e12f ssc_v1010 0 28f
+R_ssc_e13 ssc_v1001 ssc_v1011 35
+C_ssc_e13n ssc_v1001 0 28f
+C_ssc_e13f ssc_v1011 0 28f
+R_ssc_e14 ssc_v1100 ssc_v1110 35
+C_ssc_e14n ssc_v1100 0 28f
+C_ssc_e14f ssc_v1110 0 28f
+R_ssc_e15 ssc_v1101 ssc_v1111 35
+C_ssc_e15n ssc_v1101 0 28f
+C_ssc_e15f ssc_v1111 0 28f
+R_ssc_e16 ssc_v0000 ssc_v0100 35
+C_ssc_e16n ssc_v0000 0 28f
+C_ssc_e16f ssc_v0100 0 28f
+R_ssc_e17 ssc_v0001 ssc_v0101 35
+C_ssc_e17n ssc_v0001 0 28f
+C_ssc_e17f ssc_v0101 0 28f
+R_ssc_e18 ssc_v0010 ssc_v0110 35
+C_ssc_e18n ssc_v0010 0 28f
+C_ssc_e18f ssc_v0110 0 28f
+R_ssc_e19 ssc_v0011 ssc_v0111 35
+C_ssc_e19n ssc_v0011 0 28f
+C_ssc_e19f ssc_v0111 0 28f
+R_ssc_e20 ssc_v1000 ssc_v1100 35
+C_ssc_e20n ssc_v1000 0 28f
+C_ssc_e20f ssc_v1100 0 28f
+R_ssc_e21 ssc_v1001 ssc_v1101 35
+C_ssc_e21n ssc_v1001 0 28f
+C_ssc_e21f ssc_v1101 0 28f
+R_ssc_e22 ssc_v1010 ssc_v1110 35
+C_ssc_e22n ssc_v1010 0 28f
+C_ssc_e22f ssc_v1110 0 28f
+R_ssc_e23 ssc_v1011 ssc_v1111 35
+C_ssc_e23n ssc_v1011 0 28f
+C_ssc_e23f ssc_v1111 0 28f
+R_ssc_e24 ssc_v0000 ssc_v1000 35
+C_ssc_e24n ssc_v0000 0 28f
+C_ssc_e24f ssc_v1000 0 28f
+R_ssc_e25 ssc_v0001 ssc_v1001 35
+C_ssc_e25n ssc_v0001 0 28f
+C_ssc_e25f ssc_v1001 0 28f
+R_ssc_e26 ssc_v0010 ssc_v1010 35
+C_ssc_e26n ssc_v0010 0 28f
+C_ssc_e26f ssc_v1010 0 28f
+R_ssc_e27 ssc_v0011 ssc_v1011 35
+C_ssc_e27n ssc_v0011 0 28f
+C_ssc_e27f ssc_v1011 0 28f
+R_ssc_e28 ssc_v0100 ssc_v1100 35
+C_ssc_e28n ssc_v0100 0 28f
+C_ssc_e28f ssc_v1100 0 28f
+R_ssc_e29 ssc_v0101 ssc_v1101 35
+C_ssc_e29n ssc_v0101 0 28f
+C_ssc_e29f ssc_v1101 0 28f
+R_ssc_e30 ssc_v0110 ssc_v1110 35
+C_ssc_e30n ssc_v0110 0 28f
+C_ssc_e30f ssc_v1110 0 28f
+R_ssc_e31 ssc_v0111 ssc_v1111 35
+C_ssc_e31n ssc_v0111 0 28f
+C_ssc_e31f ssc_v1111 0 28f
+
+* --- Circuit B: Q4 24-Plaquette 1-Form Kalb-Ramond Flux Sensor & Bianchi Identity ---
+* 24-plaquette 2-form potential B (non-uniform DC excitation)
+VB_0 b_0 0 DC 0.86
+VB_1 b_1 0 DC 1.94
+VB_2 b_2 0 DC 1.15
+VB_3 b_3 0 DC 0.36
+VB_4 b_4 0 DC 1.88
+VB_5 b_5 0 DC 1.09
+VB_6 b_6 0 DC 0.3
+VB_7 b_7 0 DC 1.38
+VB_8 b_8 0 DC 1.03
+VB_9 b_9 0 DC 0.24
+VB_10 b_10 0 DC 1.32
+VB_11 b_11 0 DC 0.53
+VB_12 b_12 0 DC 2.05
+VB_13 b_13 0 DC 1.26
+VB_14 b_14 0 DC 0.47
+VB_15 b_15 0 DC 1.55
+VB_16 b_16 0 DC 1.2
+VB_17 b_17 0 DC 0.41
+VB_18 b_18 0 DC 1.49
+VB_19 b_19 0 DC 0.7
+VB_20 b_20 0 DC 0.35
+VB_21 b_21 0 DC 1.43
+VB_22 b_22 0 DC 0.64
+VB_23 b_23 0 DC 1.72
+* 32-edge 1-form gauge shift Lambda (non-uniform DC excitation)
+VL_0 lam_0 0 DC 0.35
+VL_1 lam_1 0 DC -0.04
+VL_2 lam_2 0 DC -0.43
+VL_3 lam_3 0 DC 2.17
+VL_4 lam_4 0 DC 1.78
+VL_5 lam_5 0 DC 1.04
+VL_6 lam_6 0 DC 0.65
+VL_7 lam_7 0 DC 0.26
+VL_8 lam_8 0 DC -0.13
+VL_9 lam_9 0 DC -0.52
+VL_10 lam_10 0 DC 1.73
+VL_11 lam_11 0 DC 1.34
+VL_12 lam_12 0 DC 0.95
+VL_13 lam_13 0 DC 0.56
+VL_14 lam_14 0 DC 0.17
+VL_15 lam_15 0 DC -0.57
+VL_16 lam_16 0 DC 2.03
+VL_17 lam_17 0 DC 1.64
+VL_18 lam_18 0 DC 1.25
+VL_19 lam_19 0 DC 0.86
+VL_20 lam_20 0 DC 0.12
+VL_21 lam_21 0 DC -0.27
+VL_22 lam_22 0 DC -0.66
+VL_23 lam_23 0 DC 1.94
+VL_24 lam_24 0 DC 1.55
+VL_25 lam_25 0 DC 0.81
+VL_26 lam_26 0 DC 0.42
+VL_27 lam_27 0 DC 0.03
+VL_28 lam_28 0 DC -0.36
+VL_29 lam_29 0 DC 2.24
+VL_30 lam_30 0 DC 1.5
+VL_31 lam_31 0 DC 1.11
+* Shifted 2-form potential B' = B + d1(Lambda)
+BBP_0 bp_0 0 V=V(b_0)+V(lam_9)-V(lam_8)-V(lam_1)+V(lam_0)
+BBP_1 bp_1 0 V=V(b_1)+V(lam_11)-V(lam_10)-V(lam_3)+V(lam_2)
+BBP_2 bp_2 0 V=V(b_2)+V(lam_13)-V(lam_12)-V(lam_5)+V(lam_4)
+BBP_3 bp_3 0 V=V(b_3)+V(lam_15)-V(lam_14)-V(lam_7)+V(lam_6)
+BBP_4 bp_4 0 V=V(b_4)+V(lam_17)-V(lam_16)-V(lam_2)+V(lam_0)
+BBP_5 bp_5 0 V=V(b_5)+V(lam_19)-V(lam_18)-V(lam_3)+V(lam_1)
+BBP_6 bp_6 0 V=V(b_6)+V(lam_21)-V(lam_20)-V(lam_6)+V(lam_4)
+BBP_7 bp_7 0 V=V(b_7)+V(lam_23)-V(lam_22)-V(lam_7)+V(lam_5)
+BBP_8 bp_8 0 V=V(b_8)+V(lam_25)-V(lam_24)-V(lam_4)+V(lam_0)
+BBP_9 bp_9 0 V=V(b_9)+V(lam_27)-V(lam_26)-V(lam_5)+V(lam_1)
+BBP_10 bp_10 0 V=V(b_10)+V(lam_29)-V(lam_28)-V(lam_6)+V(lam_2)
+BBP_11 bp_11 0 V=V(b_11)+V(lam_31)-V(lam_30)-V(lam_7)+V(lam_3)
+BBP_12 bp_12 0 V=V(b_12)+V(lam_18)-V(lam_16)-V(lam_10)+V(lam_8)
+BBP_13 bp_13 0 V=V(b_13)+V(lam_19)-V(lam_17)-V(lam_11)+V(lam_9)
+BBP_14 bp_14 0 V=V(b_14)+V(lam_22)-V(lam_20)-V(lam_14)+V(lam_12)
+BBP_15 bp_15 0 V=V(b_15)+V(lam_23)-V(lam_21)-V(lam_15)+V(lam_13)
+BBP_16 bp_16 0 V=V(b_16)+V(lam_26)-V(lam_24)-V(lam_12)+V(lam_8)
+BBP_17 bp_17 0 V=V(b_17)+V(lam_27)-V(lam_25)-V(lam_13)+V(lam_9)
+BBP_18 bp_18 0 V=V(b_18)+V(lam_30)-V(lam_28)-V(lam_14)+V(lam_10)
+BBP_19 bp_19 0 V=V(b_19)+V(lam_31)-V(lam_29)-V(lam_15)+V(lam_11)
+BBP_20 bp_20 0 V=V(b_20)+V(lam_28)-V(lam_24)-V(lam_20)+V(lam_16)
+BBP_21 bp_21 0 V=V(b_21)+V(lam_29)-V(lam_25)-V(lam_21)+V(lam_17)
+BBP_22 bp_22 0 V=V(b_22)+V(lam_30)-V(lam_26)-V(lam_22)+V(lam_18)
+BBP_23 bp_23 0 V=V(b_23)+V(lam_31)-V(lam_27)-V(lam_23)+V(lam_19)
+* Original 8 bounding 3-cube 3-form fluxes H = d2(B)
+BH_0 h_0 0 V=+V(b_13)-V(b_12)-V(b_5)+V(b_4)+V(b_1)-V(b_0)
+BH_1 h_1 0 V=+V(b_15)-V(b_14)-V(b_7)+V(b_6)+V(b_3)-V(b_2)
+BH_2 h_2 0 V=+V(b_17)-V(b_16)-V(b_9)+V(b_8)+V(b_2)-V(b_0)
+BH_3 h_3 0 V=+V(b_19)-V(b_18)-V(b_11)+V(b_10)+V(b_3)-V(b_1)
+BH_4 h_4 0 V=+V(b_21)-V(b_20)-V(b_10)+V(b_8)+V(b_6)-V(b_4)
+BH_5 h_5 0 V=+V(b_23)-V(b_22)-V(b_11)+V(b_9)+V(b_7)-V(b_5)
+BH_6 h_6 0 V=+V(b_22)-V(b_20)-V(b_18)+V(b_16)+V(b_14)-V(b_12)
+BH_7 h_7 0 V=+V(b_23)-V(b_21)-V(b_19)+V(b_17)+V(b_15)-V(b_13)
+* Gauge-shifted 8 bounding 3-cube 3-form fluxes H' = d2(B')
+BHP_0 hp_0 0 V=+V(bp_13)-V(bp_12)-V(bp_5)+V(bp_4)+V(bp_1)-V(bp_0)
+BHP_1 hp_1 0 V=+V(bp_15)-V(bp_14)-V(bp_7)+V(bp_6)+V(bp_3)-V(bp_2)
+BHP_2 hp_2 0 V=+V(bp_17)-V(bp_16)-V(bp_9)+V(bp_8)+V(bp_2)-V(bp_0)
+BHP_3 hp_3 0 V=+V(bp_19)-V(bp_18)-V(bp_11)+V(bp_10)+V(bp_3)-V(bp_1)
+BHP_4 hp_4 0 V=+V(bp_21)-V(bp_20)-V(bp_10)+V(bp_8)+V(bp_6)-V(bp_4)
+BHP_5 hp_5 0 V=+V(bp_23)-V(bp_22)-V(bp_11)+V(bp_9)+V(bp_7)-V(bp_5)
+BHP_6 hp_6 0 V=+V(bp_22)-V(bp_20)-V(bp_18)+V(bp_16)+V(bp_14)-V(bp_12)
+BHP_7 hp_7 0 V=+V(bp_23)-V(bp_21)-V(bp_19)+V(bp_17)+V(bp_15)-V(bp_13)
+* Per-cube gauge-invariance residuals dH_c = H'_c - H_c
+BDH_0 dh_0 0 V=V(hp_0)-V(h_0)
+BDH_1 dh_1 0 V=V(hp_1)-V(h_1)
+BDH_2 dh_2 0 V=V(hp_2)-V(h_2)
+BDH_3 dh_3 0 V=V(hp_3)-V(h_3)
+BDH_4 dh_4 0 V=V(hp_4)-V(h_4)
+BDH_5 dh_5 0 V=V(hp_5)-V(h_5)
+BDH_6 dh_6 0 V=V(hp_6)-V(h_6)
+BDH_7 dh_7 0 V=V(hp_7)-V(h_7)
+* 4D Bianchi identities: d3(H) and d3(H')
+BBIAN_0 bianchi_orig 0 V=+V(h_7)-V(h_6)-V(h_5)+V(h_4)+V(h_3)-V(h_2)-V(h_1)+V(h_0)
+BBIAN_1 bianchi_shift 0 V=+V(hp_7)-V(hp_6)-V(hp_5)+V(hp_4)+V(hp_3)-V(hp_2)-V(hp_1)+V(hp_0)
+
+.control
+op
+print v(h_0) v(hp_0) v(dh_0)
+print v(h_1) v(hp_1) v(dh_1)
+print v(h_2) v(hp_2) v(dh_2)
+print v(h_3) v(hp_3) v(dh_3)
+print v(h_4) v(hp_4) v(dh_4)
+print v(h_5) v(hp_5) v(dh_5)
+print v(h_6) v(hp_6) v(dh_6)
+print v(h_7) v(hp_7) v(dh_7)
+print v(bianchi_orig) v(bianchi_shift)
+tran 0.05p 45p
+meas tran tt_d1 when v(tt_v1000)=0.5 rise=1
+meas tran tt_d2 when v(tt_v1100)=0.5 rise=1
+meas tran tt_d3 when v(tt_v1110)=0.5 rise=1
+meas tran tt_d4 when v(tt_v1111)=0.5 rise=1
+meas tran ffu_d1 when v(ffu_v1000)=0.5 rise=1
+meas tran ffu_d2 when v(ffu_v1100)=0.5 rise=1
+meas tran ffu_d3 when v(ffu_v1110)=0.5 rise=1
+meas tran ffu_d4 when v(ffu_v1111)=0.5 rise=1
+meas tran ffc_d1 when v(ffc_v1000)=0.5 rise=1
+meas tran ffc_d2 when v(ffc_v1100)=0.5 rise=1
+meas tran ffc_d3 when v(ffc_v1110)=0.5 rise=1
+meas tran ffc_d4 when v(ffc_v1111)=0.5 rise=1
+meas tran ssc_d1 when v(ssc_v1000)=0.5 rise=1
+meas tran ssc_d2 when v(ssc_v1100)=0.5 rise=1
+meas tran ssc_d3 when v(ssc_v1110)=0.5 rise=1
+meas tran ssc_d4 when v(ssc_v1111)=0.5 rise=1
+quit
+.endc
+.end

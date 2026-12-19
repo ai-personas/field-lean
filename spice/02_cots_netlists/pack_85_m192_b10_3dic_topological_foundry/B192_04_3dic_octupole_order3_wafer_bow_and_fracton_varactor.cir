@@ -1,0 +1,180 @@
+* B192_04: 3D-IC Octupole + Order-3 1:3:3:1 Wafer-Bow Differential MAC Array
+*          and Nonlinear 4-Terminal COTS Varactor Plaquette Benchmark
+* Simulator: ngspice-39 batch mode (self-contained, relative paths only)
+
+.options reltol=1e-12 abstol=1e-18 vntol=1e-14
+
+* ----------------------------------------------------------------------------
+* Parameters for 3D-IC conductance profile:
+*   G(x,y,z) = G0 * (1 + gx*x + gy*y + gz*z
+*                      + gxy*x*y + gyz*y*z + gzx*z*x
+*                      + gq*(x^2 + y^2 + z^2))
+* Nominal unit resistor: R_nom = 10 kOhm (G0 = 100 uS)
+* ----------------------------------------------------------------------------
+.param G0  = 1e-4
+.param Vref = 1.0
+.param gx  = 0.04
+.param gy  = -0.03
+.param gz  = 0.05
+.param gxy = 0.025
+.param gyz = -0.020
+.param gzx = 0.018
+.param gq  = 0.030
+
+* Convenience resistance function for a cell of signed weight |w| at (x,y,z)
+.func G3d(x,y,z) { G0 * (1 + gx*x + gy*y + gz*z + gxy*x*y + gyz*y*z + gzx*z*x + gq*(x*x + y*y + z*z)) }
+.func R3d(x,y,z,w) { 1.0 / (w * G3d(x,y,z)) }
+
+* Common DC excitation reference (1.0 V)
+V_REF vref 0 DC {Vref}
+
+* ============================================================================
+* SECTION A: Differential MAC Array Offset Comparison Under 3D-IC Thermal Dome
+* ============================================================================
+
+* (1) Unmatched adjacent pair: A at (0,0,0), B at (1,0,0)
+R_adj_p vref nadj_p {R3d(0,0,0,1)}
+R_adj_n vref nadj_n {R3d(1,0,0,1)}
+V_adj_p nadj_p 0 DC 0
+V_adj_n nadj_n 0 DC 0
+
+* (2) Planar 2D A-B-B-A common-centroid quad (z=0):
+*     A (+1): (0,0,0), (1,1,0)   B (-1): (1,0,0), (0,1,0)
+R_abba_p0 vref nabba_p {R3d(0,0,0,1)}
+R_abba_p1 vref nabba_p {R3d(1,1,0,1)}
+R_abba_n0 vref nabba_n {R3d(1,0,0,1)}
+R_abba_n1 vref nabba_n {R3d(0,1,0,1)}
+V_abba_p nabba_p 0 DC 0
+V_abba_n nabba_n 0 DC 0
+
+* (3) 3D 2x2x2 Octupole Cube (x,y,z in {0,1}):
+*     A (+1): even parity (0,0,0),(1,1,0),(1,0,1),(0,1,1)
+*     B (-1): odd  parity (1,0,0),(0,1,0),(0,0,1),(1,1,1)
+R_oct_p0 vref noct_p {R3d(0,0,0,1)}
+R_oct_p1 vref noct_p {R3d(1,1,0,1)}
+R_oct_p2 vref noct_p {R3d(1,0,1,1)}
+R_oct_p3 vref noct_p {R3d(0,1,1,1)}
+R_oct_n0 vref noct_n {R3d(1,0,0,1)}
+R_oct_n1 vref noct_n {R3d(0,1,0,1)}
+R_oct_n2 vref noct_n {R3d(0,0,1,1)}
+R_oct_n3 vref noct_n {R3d(1,1,1,1)}
+V_oct_p noct_p 0 DC 0
+V_oct_n noct_n 0 DC 0
+
+* (4) 3D Order-3 1:3:3:1 Quadrupole Tensor Array (x,y,z in {0,1,2,3}):
+*     1D weights w = [+1, -3, +3, -1]
+*     Along x (at y=0, z=0), plus 3D 4x4x1 biquadratic tensor extension (x,y in {0,1,2,3}, z=0)
+*     Here we instantiate the full 2D 4x4 tensor (16 weighted cells, 32 unit cells/side, gain=64)
+*     AND a separate 1D 1:3:3:1 z-axis verification array so x,y,z quadratic terms are all verified!
+*     2D 4x4 Tensor (+ weights = +32 total, - weights = -32 total):
+*       Positive (+): (0,0):1, (0,2):3, (1,1):9, (1,3):3, (2,0):3, (2,2):9, (3,1):3, (3,3):1
+R_t2_p00 vref nt2_p {R3d(0,0,0,1)}
+R_t2_p02 vref nt2_p {R3d(0,2,0,3)}
+R_t2_p11 vref nt2_p {R3d(1,1,0,9)}
+R_t2_p13 vref nt2_p {R3d(1,3,0,3)}
+R_t2_p20 vref nt2_p {R3d(2,0,0,3)}
+R_t2_p22 vref nt2_p {R3d(2,2,0,9)}
+R_t2_p31 vref nt2_p {R3d(3,1,0,3)}
+R_t2_p33 vref nt2_p {R3d(3,3,0,1)}
+*       Negative (-): (0,1):3, (0,3):1, (1,0):3, (1,2):9, (2,1):9, (2,3):3, (3,0):1, (3,2):3
+R_t2_n01 vref nt2_n {R3d(0,1,0,3)}
+R_t2_n03 vref nt2_n {R3d(0,3,0,1)}
+R_t2_n10 vref nt2_n {R3d(1,0,0,3)}
+R_t2_n12 vref nt2_n {R3d(1,2,0,9)}
+R_t2_n21 vref nt2_n {R3d(2,1,0,9)}
+R_t2_n23 vref nt2_n {R3d(2,3,0,3)}
+R_t2_n30 vref nt2_n {R3d(3,0,0,1)}
+R_t2_n32 vref nt2_n {R3d(3,2,0,3)}
+V_t2_p nt2_p 0 DC 0
+V_t2_n nt2_n 0 DC 0
+
+* 3D Order-3 1:3:3:1 along z-axis (x=0, y=0) to confirm z and z^2 bow cancellation
+R_z3_p0 vref nz3_p {R3d(0,0,0,1)}
+R_z3_p2 vref nz3_p {R3d(0,0,2,3)}
+R_z3_n1 vref nz3_n {R3d(0,0,1,3)}
+R_z3_n3 vref nz3_n {R3d(0,0,3,1)}
+V_z3_p nz3_p 0 DC 0
+V_z3_n nz3_n 0 DC 0
+
+* ============================================================================
+* SECTION B: Nonlinear 4-Terminal COTS Varactor Plaquette (1SV149-class)
+*            Invariant Under 5 V 2D Affine Common-Mode Ramp
+*            V_aff(x,y) = 2 + 1.5*x - 1.0*y
+* ============================================================================
+.model DVAR D(IS=1e-14 CJO=50p VJ=0.8 M=0.5 RS=0.35 N=1.05)
+
+* Reference plaquette (0.5 V differential signal only, zero affine ramp)
+V_rs00 nr00 0 DC 0.5
+V_rs10 nr10 0 DC 0.0
+V_rs01 nr01 0 DC 0.0
+V_rs11 nr11 0 DC 0.0
+* Floating difference-pair series-secondary flux-summing ring (exact plaquette voltage)
+B_plaq_ref vpr 0 V = (V(nr00) - V(nr10)) - (V(nr01) - V(nr11))
+* Reverse-bias DC offset keeps varactor in nonlinear depletion capacitance regime
+V_bias_ref vbr vpr DC 2.0
+D_var_ref vmr vbr DVAR
+V_im_ref vmr 0 DC 0
+
+* Stressed plaquette (identical 0.5 V signal PLUS 5 V 2D affine ramp)
+* Ramp envelope s(t): 0 -> 1 over 1 ms
+V_ramp env 0 PWL(0 0 1m 1.0)
+B_sa00 ns00 0 V = 0.5 + V(env) * (2.0 + 1.5*0 - 1.0*0)
+B_sa10 ns10 0 V = 0.0 + V(env) * (2.0 + 1.5*1 - 1.0*0)
+B_sa01 ns01 0 V = 0.0 + V(env) * (2.0 + 1.5*0 - 1.0*1)
+B_sa11 ns11 0 V = 0.0 + V(env) * (2.0 + 1.5*1 - 1.0*1)
+* Floating difference-pair series-secondary flux-summing ring
+B_plaq_aff vpa 0 V = (V(ns00) - V(ns10)) - (V(ns01) - V(ns11))
+V_bias_aff vba vpa DC 2.0
+D_var_aff vma vba DVAR
+V_im_aff vma 0 DC 0
+
+.control
+  set filetype=ascii
+  op
+  let i_adj_p  = -I(V_adj_p)
+  let i_adj_n  = -I(V_adj_n)
+  let i_adj_d  = abs(i_adj_p - i_adj_n)
+
+  let i_abba_p = -I(V_abba_p)
+  let i_abba_n = -I(V_abba_n)
+  let i_abba_d = abs(i_abba_p - i_abba_n)
+
+  let i_oct_p  = -I(V_oct_p)
+  let i_oct_n  = -I(V_oct_n)
+  let i_oct_d  = abs(i_oct_p - i_oct_n)
+
+  let i_t2_p   = -I(V_t2_p)
+  let i_t2_n   = -I(V_t2_n)
+  let i_t2_d   = abs(i_t2_p - i_t2_n)
+
+  let i_z3_p   = -I(V_z3_p)
+  let i_z3_n   = -I(V_z3_n)
+  let i_z3_d   = abs(i_z3_p - i_z3_n)
+
+  let supp_abba_db = 20 * log10((i_adj_d + 1e-30) / (i_abba_d + 1e-30))
+  let supp_oct_db  = 20 * log10((i_adj_d + 1e-30) / (i_oct_d + 1e-30))
+  let supp_t2_db   = 20 * log10((i_adj_d + 1e-30) / (i_t2_d + 1e-30))
+  let supp_z3_db   = 20 * log10((i_adj_d + 1e-30) / (i_z3_d + 1e-30))
+
+  echo "=== B192_04 SECTION A: DC DIFFERENTIAL OFFSET ==="
+  print i_adj_p i_adj_n i_adj_d
+  print i_abba_p i_abba_n i_abba_d supp_abba_db
+  print i_oct_p i_oct_n i_oct_d supp_oct_db
+  print i_t2_p i_t2_n i_t2_d supp_t2_db
+  print i_z3_p i_z3_n i_z3_d supp_z3_db
+
+  tran 10u 1m
+  let v_err = abs(v(vpr) - v(vpa))
+  let i_var_err = abs(I(V_im_ref) - I(V_im_aff))
+  let q_var_err = integ(i_var_err)
+  meas tran max_v_err MAX v_err
+  meas tran max_i_var_err MAX i_var_err
+  meas tran final_q_err FIND q_var_err AT=1m
+  meas tran ref_v_plaq FIND v(vpr) AT=1m
+  meas tran aff_v_plaq FIND v(vpa) AT=1m
+
+  echo "=== B192_04 SECTION B: VARACTOR AFFINE RAMP INVARIANCE ==="
+  print max_v_err max_i_var_err final_q_err ref_v_plaq aff_v_plaq
+  quit
+.endc
+.end

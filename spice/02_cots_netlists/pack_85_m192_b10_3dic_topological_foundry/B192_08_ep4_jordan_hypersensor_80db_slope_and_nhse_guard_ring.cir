@@ -1,0 +1,131 @@
+* B192_08: 4-Stage EP4 Jordan-Block +80 dB/dec Hypersensor With Nonlinear Saturation
+* and Driven Guard-Ring NHSE Unidirectional Substrate Sink (ngspice-39)
+
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 BV=100 IBV=100u)
+
+* ----------------------------------------------------------------------
+* Circuit A (AC): 1-Stage Reference Tank vs 4-Stage Unidirectional EP4 Chain
+* f0 = 1.000 MHz, L = 15.9155 uH, C = 1.59155 nF, R_damp = 10 kOhm (Q = 100)
+* ----------------------------------------------------------------------
+Iref 0 nref ac 1
+Lref nref 0 15.9155u
+Cref nref 0 1.59155n
+Rref nref 0 10k
+
+I1 0 n1 ac 1
+L1 n1 0 15.9155u
+C1 n1 0 1.59155n
+R1 n1 0 10k
+
+G12 0 n2 n1 0 1m
+L2 n2 0 15.9155u
+C2 n2 0 1.59155n
+R2 n2 0 10k
+
+G23 0 n3 n2 0 1m
+L3 n3 0 15.9155u
+C3 n3 0 1.59155n
+R3 n3 0 10k
+
+G34 0 n4 n3 0 1m
+L4 n4 0 15.9155u
+C4 n4 0 1.59155n
+R4 n4 0 10k
+
+* ----------------------------------------------------------------------
+* Circuit A (Transient): Closed-Loop EP4 Sensor With 1N4148 Clamp Diodes
+* ----------------------------------------------------------------------
+Lt1 t1 0 15.9155u ic=0.05
+Ct1 t1 0 1.59155n
+Rt1 t1 0 10k
+
+Gt12 0 t2 t1 0 1m
+Lt2 t2 0 15.9155u
+Ct2 t2 0 1.59155n
+Rt2 t2 0 10k
+
+Gt23 0 t3 t2 0 1m
+Lt3 t3 0 15.9155u
+Ct3 t3 0 1.59155n
+Rt3 t3 0 10k
+
+Gt34 0 t4 t3 0 1m
+Lt4 t4 0 15.9155u
+Ct4 t4 0 1.59155n
+Rt4 t4 0 10k
+
+* Small active feedback and anti-parallel silicon diode saturation clamp
+Gfb 0 t1 t4 0 0.05m
+Dcl1 t4 0 D1N4148
+Dcl2 0 t4 D1N4148
+
+* ----------------------------------------------------------------------
+* Circuit B: Victim Node Crosstalk Suppression
+* Neither vs Driven Guard-Only (eps_buf = 0.002) vs Guard + 4-Hop NHSE Sink (r = 0.25)
+* ----------------------------------------------------------------------
+Vagg agg 0 ac 1
+
+* Baseline: Neither
+Rsub_none agg vic_none 100k
+Rvic_none vic_none 0 1Meg
+Cvic_none vic_none 0 2p
+
+* Guard-Only (finite op-amp gain error eps_buf = 0.002 -> -54 dB residual)
+Egrd_only grd_only 0 agg 0 0.002
+Riso_grd grd_only vic_grd 100k
+Rvic_grd vic_grd 0 1Meg
+Cvic_grd vic_grd 0 2p
+
+* 4-Hop Unidirectional NHSE Substrate Sink (r = 0.25 per hop -> 0.25^4 = -48.16 dB)
+Esink1 s1 0 agg 0 0.25
+Esink2 s2 0 s1 0 0.25
+Esink3 s3 0 s2 0 0.25
+Esink4 s4 0 s3 0 0.25
+
+* Guard + 4-Hop NHSE Sink
+Egrd_both grd_both 0 s4 0 0.002
+Riso_both grd_both vic_both 100k
+Rvic_both vic_both 0 1Meg
+Cvic_both vic_both 0 2p
+
+.control
+set noaskquit
+
+* AC sweep around f0 = 1.000 MHz
+ac lin 1001 0.9Meg 1.15Meg
+meas ac vref_100k find vm(nref) at=1.10Meg
+meas ac vref_10k  find vm(nref) at=1.01Meg
+meas ac v4_100k   find vm(n4)   at=1.10Meg
+meas ac v4_10k    find vm(n4)   at=1.01Meg
+meas ac v4_f0     find vm(n4)   at=1.00Meg
+
+let ratio_ref = vref_10k / vref_100k
+let slope_ref_db = 20 * log10(ratio_ref)
+let ratio_ep4 = v4_10k / v4_100k
+let slope_ep4_db = 20 * log10(ratio_ep4)
+let pwr_ratio_ep4 = ratio_ep4 * ratio_ep4
+
+print vref_100k vref_10k ratio_ref slope_ref_db
+print v4_100k v4_10k v4_f0 ratio_ep4 slope_ep4_db pwr_ratio_ep4
+
+* Circuit B crosstalk measured at 10 kHz
+ac dec 20 1k 1Meg
+meas ac v_none_10k find vm(vic_none) at=10k
+meas ac v_grd_10k  find vm(vic_grd)  at=10k
+meas ac v_both_10k find vm(vic_both) at=10k
+
+let db_none_10k = 20 * log10(v_none_10k)
+let db_grd_10k  = 20 * log10(v_grd_10k)
+let db_both_10k = 20 * log10(v_both_10k)
+
+print v_none_10k db_none_10k v_grd_10k db_grd_10k v_both_10k db_both_10k
+
+* Transient closed-loop EP4 with 1N4148 clamp diodes
+tran 20n 80u uic
+meas tran vt4_max max v(t4) from=40u to=80u
+meas tran vt4_min min v(t4) from=40u to=80u
+print vt4_max vt4_min
+
+quit
+.endc
+.end

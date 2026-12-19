@@ -1,0 +1,153 @@
+* B192_02: 8-Port E8 Cartan Unimodular LC Array & Sky130 MIM-Array BBH Corner Tolerance Shielding
+* Self-contained ngspice-39 COTS benchmark netlist.
+*
+* Section A: Passive 8-node E8 Cartan susceptance network Y(w0) = j * B0 * G_E8
+*   Dynkin tree edges: (0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(2,7)
+*   Unit frequency: f0 = 1.5915494309 MHz (w0 = 1e7 rad/s), C0 = 100 pF => B0 = 1.000 mS
+*   Node degrees: [1, 2, 3, 2, 2, 2, 1, 1]
+*   Shunts for exact diagonal 2*B0:
+*     - Nodes 0, 6, 7 (deg 1): C_shunt = 100 pF (+B0)
+*     - Nodes 1, 3, 4, 5 (deg 2): none (0)
+*     - Node 2 (deg 3): L_shunt = 100 uH (-B0, cancels excess capacitive degree 3*B0 - B0 = 2*B0)
+*   Drive: I_0 = 1 mA AC at f0 -> expected |V| = [4, 7, 10, 8, 6, 4, 2, 5] V (col 0 of G_E8^-1)
+*
+* Section B: Sky130 Unit-MIM Capacitor Array SSH/BBH Corner-Mode Tolerance Shielding
+*   Unit MIM cell: C_unit = 50 fF * 2000 = 100 pF; N_gamma = 1 (100 pF), N_lambda = 5 (500 pF)
+*   Nominal (subcircuit prefix bn): f_nom = 1.5915494309 MHz, L_edge = 166.6667 uH, L_mid = 166.6667 uH
+*   +10% uniform C_unit drift (prefix bd): C_gamma = 110 pF, C_lambda = 550 pF, f_drift = f_nom / sqrt(1.1)
+*   Wait: for fixed-frequency invariance, both use tuned shunt L so diagonal cancels identically:
+*     Nominal: w0 = 1e7 rad/s, Cg = 100 pF, Cl = 500 pF, Csum_mid = 600 pF -> L_mid = 16.6667 uH
+*              Node A0 (edge) Csum_0 = 100 pF -> L_0 = 100.0000 uH; Node B4 (edge) Csum_9 = 100 pF -> L_9 = 100.0000 uH
+*     +10% drift: Cg = 110 pF, Cl = 550 pF, w0d = 1e7 / sqrt(1.1) => SAME L_mid and L_0 values!
+*     That is, NO inductor re-tuning needed: uniform +10% C_unit drift simply shifts f0 -> f0/sqrt(1.1)
+*     while preserving the EXACT ratio Cg/Cl = 1/5 = 0.2000 and corner/bulk impedance ratio > 35 dB!
+*   Series COTS ESR: 0.4 Ohm on MIM branches, 0.05 Ohm on E8 branches (with high-value DC Bleed 100 Meg).
+
+* ---- Circuit A: 8-Port E8 Cartan Unimodular LC Network ----
+I_e8_0 0 e8_0 AC 1m
+
+* Tree edge capacitors (C0 = 100 pF) with 0.05 Ohm ESR
+C_e8_01 e8_0 e8_1n 100p
+R_e8_01 e8_1n e8_1 0.05
+C_e8_12 e8_1 e8_2n 100p
+R_e8_12 e8_2n e8_2 0.05
+C_e8_23 e8_2 e8_3n 100p
+R_e8_23 e8_3n e8_3 0.05
+C_e8_34 e8_3 e8_4n 100p
+R_e8_34 e8_4n e8_4 0.05
+C_e8_45 e8_4 e8_5n 100p
+R_e8_45 e8_5n e8_5 0.05
+C_e8_56 e8_5 e8_6n 100p
+R_e8_56 e8_6n e8_6 0.05
+C_e8_27 e8_2 e8_7n 100p
+R_e8_27 e8_7n e8_7 0.05
+
+* Degree-1 shunts (+B0 via C_shunt = 100 pF) with 0.05 Ohm ESR
+C_e8_s0 e8_0 e8_s0n 100p
+R_e8_s0 e8_s0n 0 0.05
+C_e8_s6 e8_6 e8_s6n 100p
+R_e8_s6 e8_s6n 0 0.05
+C_e8_s7 e8_7 e8_s7n 100p
+R_e8_s7 e8_s7n 0 0.05
+
+* Degree-3 branch node 2 shunt (-B0 via L_shunt = 100 uH) with 0.05 Ohm ESR
+L_e8_s2 e8_2 e8_s2n 100u
+R_e8_s2 e8_s2n 0 0.05
+
+* DC convergence bleed resistors (100 Meg, negligible at 1.59 MHz)
+R_e8_dc0 e8_0 0 100Meg
+R_e8_dc1 e8_1 0 100Meg
+R_e8_dc2 e8_2 0 100Meg
+R_e8_dc3 e8_3 0 100Meg
+R_e8_dc4 e8_4 0 100Meg
+R_e8_dc5 e8_5 0 100Meg
+R_e8_dc6 e8_6 0 100Meg
+R_e8_dc7 e8_7 0 100Meg
+
+* ---- Circuit B1: Nominal Sky130 MIM SSH/BBH Dimer Chain (Cg=100p, Cl=500p, R_esr=0.4) ----
+* 4 unit cells (8 nodes: a0, b0, a1, b1, a2, b2, a3, b3)
+I_bn_a0 0 bn_a0 AC 1m
+
+* Intracell couplings (N_gamma = 1, 100 pF)
+C_bn_g0 bn_a0 bn_g0n 100p
+R_bn_g0 bn_g0n bn_b0 0.4
+C_bn_g1 bn_a1 bn_g1n 100p
+R_bn_g1 bn_g1n bn_b1 0.4
+C_bn_g2 bn_a2 bn_g2n 100p
+R_bn_g2 bn_g2n bn_b2 0.4
+C_bn_g3 bn_a3 bn_g3n 100p
+R_bn_g3 bn_g3n bn_b3 0.4
+
+* Intercell couplings (N_lambda = 5, 500 pF)
+C_bn_l0 bn_b0 bn_l0n 500p
+R_bn_l0 bn_l0n bn_a1 0.4
+C_bn_l1 bn_b1 bn_l1n 500p
+R_bn_l1 bn_l1n bn_a2 0.4
+C_bn_l2 bn_b2 bn_l2n 500p
+R_bn_l2 bn_l2n bn_a3 0.4
+
+* Shunt inductors tuned for w0 = 1e7 rad/s (1.5915494309 MHz):
+*   edge nodes (a0, b3): Csum = 100 pF -> L = 100 uH
+*   interior nodes (b0, a1, b1, a2, b2, a3): Csum = 600 pF -> L = 16.6666667 uH
+L_bn_a0 bn_a0 0 100u
+L_bn_b0 bn_b0 0 16.6666667u
+L_bn_a1 bn_a1 0 16.6666667u
+L_bn_b1 bn_b1 0 16.6666667u
+L_bn_a2 bn_a2 0 16.6666667u
+L_bn_b2 bn_b2 0 16.6666667u
+L_bn_a3 bn_a3 0 16.6666667u
+L_bn_b3 bn_b3 0 100u
+
+* ---- Circuit B2: +10% Uniform C_unit Drift (Cg=110p, Cl=550p, R_esr=0.4, SAME L) ----
+I_bd_a0 0 bd_a0 AC 1m
+
+C_bd_g0 bd_a0 bd_g0n 110p
+R_bd_g0 bd_g0n bd_b0 0.4
+C_bd_g1 bd_a1 bd_g1n 110p
+R_bd_g1 bd_g1n bd_b1 0.4
+C_bd_g2 bd_a2 bd_g2n 110p
+R_bd_g2 bd_g2n bd_b2 0.4
+C_bd_g3 bd_a3 bd_g3n 110p
+R_bd_g3 bd_g3n bd_b3 0.4
+
+C_bd_l0 bd_b0 bd_l0n 550p
+R_bd_l0 bd_l0n bd_a1 0.4
+C_bd_l1 bd_b1 bd_l1n 550p
+R_bd_l1 bd_l1n bd_a2 0.4
+C_bd_l2 bd_b2 bd_l2n 550p
+R_bd_l2 bd_l2n bd_a3 0.4
+
+L_bd_a0 bd_a0 0 100u
+L_bd_b0 bd_b0 0 16.6666667u
+L_bd_a1 bd_a1 0 16.6666667u
+L_bd_b1 bd_b1 0 16.6666667u
+L_bd_a2 bd_a2 0 16.6666667u
+L_bd_b2 bd_b2 0 16.6666667u
+L_bd_a3 bd_a3 0 16.6666667u
+L_bd_b3 bd_b3 0 100u
+
+.control
+  * Section A & B1 at nominal resonance f0 = 1.5915494309 MHz
+  ac lin 1 1.5915494309meg 1.5915494309meg
+  echo "=== E8_NOMINAL_F0 ==="
+  print vm(e8_0) vm(e8_1) vm(e8_2) vm(e8_3) vm(e8_4) vm(e8_5) vm(e8_6) vm(e8_7)
+  echo "=== BBH_MIM_NOMINAL_F0 ==="
+  print vm(bn_a0) vm(bn_a1) vm(bn_a2) vm(bn_a3) vm(bn_b0) vm(bn_b3)
+  let bn_decay_01 = vm(bn_a1) / vm(bn_a0)
+  let bn_decay_12 = vm(bn_a2) / vm(bn_a1)
+  let bn_decay_23 = vm(bn_a3) / vm(bn_a2)
+  let bn_cb_db = 20 * log10(vm(bn_a0) / vm(bn_a3))
+  print bn_decay_01 bn_decay_12 bn_decay_23 bn_cb_db
+
+  * Section B2 at shifted resonance f_drift = f0 / sqrt(1.1) = 1.5174832265 MHz
+  ac lin 1 1.5174832265meg 1.5174832265meg
+  echo "=== BBH_MIM_DRIFT10_FDRIFT ==="
+  print vm(bd_a0) vm(bd_a1) vm(bd_a2) vm(bd_a3) vm(bd_b0) vm(bd_b3)
+  let bd_decay_01 = vm(bd_a1) / vm(bd_a0)
+  let bd_decay_12 = vm(bd_a2) / vm(bd_a1)
+  let bd_decay_23 = vm(bd_a3) / vm(bd_a2)
+  let bd_cb_db = 20 * log10(vm(bd_a0) / vm(bd_a3))
+  print bd_decay_01 bd_decay_12 bd_decay_23 bd_cb_db
+  quit
+.endc
+.end

@@ -1,0 +1,174 @@
+* B192_09: 2x2 Matrix-Stalk Prewarped Differential AI Crossbar
+*          and Multi-Threshold Percolation Ultrametric Kron Network
+* Simulator: ngspice-39 (COTS batch mode, exit code 0)
+
+.param rs = 50
+.param rm = 15
+.param gp_t = 2.0e-3
+.param gm_t = 0.5e-3
+
+* Exact 2x2 matrix-stalk prewarping: G_pre = G_target * inv(I2 - R_mat * G_target)
+* Eigenvalues: r_diff = rs - rm = 35, r_comm = rs + rm = 65
+*              g_diff = gp_t - gm_t = 1.5e-3, g_comm = gp_t + gm_t = 2.5e-3
+.param gp_pre = 2.2840940416650251e-3
+.param gm_pre = 7.0098058520064589e-4
+
+* Scalar-only prewarping ignoring off-diagonal rm = 15 ohm (assumes R = rs * I2)
+.param gp_sc = 2.2393822393822396e-3
+.param gm_sc = 6.1776061776061780e-4
+
+* ----------------------------------------------------------------------------
+* Subcircuit: 2-conductor differential crossbar column with R_mat & TIA virtual gnd
+* Ports: in_p in_n sum_p sum_n
+* ----------------------------------------------------------------------------
+.subckt xbar_col in_p in_n sum_p sum_n rself=50 rmut=15 gp=2e-3 gm=0.5e-3
+  * Wire self-resistance + mutual cross-resistance drop
+  Rs_p in_p w1_p {rself}
+  Rs_n in_n w1_n {rself}
+  Hmut_p w1_p n_p Vsens_n {rmut}
+  Hmut_n w1_n n_n Vsens_p {rmut}
+  * Zero-volt current-sense elements before 2x2 conductance stalk
+  Vsens_p n_p st_p 0
+  Vsens_n n_n st_n 0
+  * Symmetric 2x2 conductance stalk feeding virtual-ground summing nodes
+  Gp_diag st_p sum_p st_p sum_p {gp}
+  Gp_mut  st_p sum_p st_n sum_n {gm}
+  Gn_diag st_n sum_n st_n sum_n {gp}
+  Gn_mut  st_n sum_n st_p sum_p {gm}
+  * Ideal virtual-ground TIA summing nodes (0 V)
+  Vtia_p sum_p 0 0
+  Vtia_n sum_n 0 0
+.ends xbar_col
+
+.subckt xbar_ideal in_p in_n sum_p sum_n gp=2e-3 gm=0.5e-3
+  * Ideal zero-wire-resistance 2x2 conductance stalk
+  Gp_diag in_p sum_p in_p sum_p {gp}
+  Gp_mut  in_p sum_p in_n sum_n {gm}
+  Gn_diag in_n sum_n in_n sum_n {gp}
+  Gn_mut  in_n sum_n in_p sum_p {gm}
+  Vtia_p sum_p 0 0
+  Vtia_n sum_n 0 0
+.ends xbar_ideal
+
+* ============================================================================
+* CIRCUIT A1: Differential input V_diff = (+1.0 V, -1.0 V)
+* ============================================================================
+Vd_in_p d_in_p 0 1.0
+Vd_in_n d_in_n 0 -1.0
+
+X_d_ideal  d_in_p d_in_n d_id_sp d_id_sn xbar_ideal gp={gp_t}   gm={gm_t}
+X_d_naive  d_in_p d_in_n d_nv_sp d_nv_sn xbar_col rself={rs} rmut={rm} gp={gp_t}   gm={gm_t}
+X_d_scalar d_in_p d_in_n d_sc_sp d_sc_sn xbar_col rself={rs} rmut={rm} gp={gp_sc}  gm={gm_sc}
+X_d_exact  d_in_p d_in_n d_ex_sp d_ex_sn xbar_col rself={rs} rmut={rm} gp={gp_pre} gm={gm_pre}
+
+* ============================================================================
+* CIRCUIT A2: Common-mode input V_cm = (+2.5 V, +2.5 V)
+* ============================================================================
+Vc_in_p c_in_p 0 2.5
+Vc_in_n c_in_n 0 2.5
+
+X_c_ideal  c_in_p c_in_n c_id_sp c_id_sn xbar_ideal gp={gp_t}   gm={gm_t}
+X_c_naive  c_in_p c_in_n c_nv_sp c_nv_sn xbar_col rself={rs} rmut={rm} gp={gp_t}   gm={gm_t}
+X_c_scalar c_in_p c_in_n c_sc_sp c_sc_sn xbar_col rself={rs} rmut={rm} gp={gp_sc}  gm={gm_sc}
+X_c_exact  c_in_p c_in_n c_ex_sp c_ex_sn xbar_col rself={rs} rmut={rm} gp={gp_pre} gm={gm_pre}
+
+* ============================================================================
+* CIRCUIT B1: Linear Series-Parallel Kron Sandwich (g1 = 1 mS, g2 = 10 mS)
+* ============================================================================
+Vkron k_in 0 1.0
+Rk1 k_in k_mid 1000
+Rk2 k_mid 0 100
+
+* ============================================================================
+* CIRCUIT B2: 4-Node Diamond Percolation Threshold Network (Vth = 1, 2, 4, 5 V)
+* Sub-triangle {1,2,3} has edge thresholds (1,2)=1V, (2,3)=2V, (1,3)=4V
+* -> Ultrametric pairwise thresholds: d(1,2)=1V, d(2,3)=2V, d(1,3)=2V
+* ============================================================================
+.param g_on = 1.0e-3
+.param g_leak = 1.0e-12
+
+* Pair (1,2) probe: drive Vp12 on 1 with 2 grounded, 3 floating
+Vp12 t12_1 0 0.0
+* Edge (1,2) Vth = 1 V
+Bp12_12 t12_1 0 i = {g_leak*v(t12_1) + g_on*max(0, v(t12_1) - 1.0)}
+* Edge (1,3) Vth = 4 V
+Bp12_13 t12_1 t12_3 i = {g_leak*v(t12_1,t12_3) + g_on*max(0, v(t12_1,t12_3) - 4.0)}
+* Edge (3,2) Vth = 2 V
+Bp12_32 t12_3 0 i = {g_leak*v(t12_3) + g_on*max(0, v(t12_3) - 2.0)}
+
+* Pair (2,3) probe: drive Vp23 on 2 with 3 grounded, 1 floating
+Vp23 t23_2 0 0.0
+Bp23_23 t23_2 0 i = {g_leak*v(t23_2) + g_on*max(0, v(t23_2) - 2.0)}
+Bp23_21 t23_2 t23_1 i = {g_leak*v(t23_2,t23_1) + g_on*max(0, v(t23_2,t23_1) - 1.0)}
+Bp23_13 t23_1 0 i = {g_leak*v(t23_1) + g_on*max(0, v(t23_1) - 4.0)}
+
+* Pair (1,3) probe: drive Vp13 on 1 with 3 grounded, 2 floating
+Vp13 t13_1 0 0.0
+Bp13_12 t13_1 t13_2 i = {g_leak*v(t13_1,t13_2) + g_on*max(0, v(t13_1,t13_2) - 1.0)}
+Bp13_23 t13_2 0 i = {g_leak*v(t13_2) + g_on*max(0, v(t13_2) - 2.0)}
+Bp13_13 t13_1 0 i = {g_leak*v(t13_1) + g_on*max(0, v(t13_1) - 4.0)}
+
+* Fourth node (3,4) with Vth = 5 V completes the diamond
+Vp34 t34_1 0 0.0
+Bp34_12 t34_1 t34_2 i = {g_leak*v(t34_1,t34_2) + g_on*max(0, v(t34_1,t34_2) - 1.0)}
+Bp34_23 t34_2 t34_3 i = {g_leak*v(t34_2,t34_3) + g_on*max(0, v(t34_2,t34_3) - 2.0)}
+Bp34_13 t34_1 t34_3 i = {g_leak*v(t34_1,t34_3) + g_on*max(0, v(t34_1,t34_3) - 4.0)}
+Bp34_34 t34_3 0 i = {g_leak*v(t34_3) + g_on*max(0, v(t34_3) - 5.0)}
+
+.control
+  op
+  let id_ideal  = i(v.x_d_ideal.vtia_p)  - i(v.x_d_ideal.vtia_n)
+  let id_naive  = i(v.x_d_naive.vtia_p)  - i(v.x_d_naive.vtia_n)
+  let id_scalar = i(v.x_d_scalar.vtia_p) - i(v.x_d_scalar.vtia_n)
+  let id_exact  = i(v.x_d_exact.vtia_p)  - i(v.x_d_exact.vtia_n)
+
+  let err_nv_d = abs(id_naive  - id_ideal)
+  let err_sc_d = abs(id_scalar - id_ideal)
+  let err_ex_d = abs(id_exact  - id_ideal)
+  let pct_nv_d = 100 * err_nv_d / abs(id_ideal)
+  let pct_sc_d = 100 * err_sc_d / abs(id_ideal)
+  let pct_ex_d = 100 * err_ex_d / abs(id_ideal)
+
+  let icm_sum_ideal  = i(v.x_c_ideal.vtia_p)  + i(v.x_c_ideal.vtia_n)
+  let icm_sum_naive  = i(v.x_c_naive.vtia_p)  + i(v.x_c_naive.vtia_n)
+  let icm_sum_scalar = i(v.x_c_scalar.vtia_p) + i(v.x_c_scalar.vtia_n)
+  let icm_sum_exact  = i(v.x_c_exact.vtia_p)  + i(v.x_c_exact.vtia_n)
+  let pct_nv_cm = 100 * abs(icm_sum_naive  - icm_sum_ideal) / abs(icm_sum_ideal)
+  let pct_sc_cm = 100 * abs(icm_sum_scalar - icm_sum_ideal) / abs(icm_sum_ideal)
+  let pct_ex_cm = 100 * abs(icm_sum_exact  - icm_sum_ideal) / abs(icm_sum_ideal)
+
+  let icm_diff_exact = abs(i(v.x_c_exact.vtia_p) - i(v.x_c_exact.vtia_n))
+
+  let g_kron = -i(Vkron) / 1.0
+
+  echo "=== CIRCUIT A: 2x2 DIFFERENTIAL CROSSBAR ==="
+  print id_ideal id_naive id_scalar id_exact
+  print err_nv_d err_sc_d err_ex_d
+  print pct_nv_d pct_sc_d pct_ex_d
+  print icm_sum_ideal icm_sum_naive icm_sum_scalar icm_sum_exact
+  print pct_nv_cm pct_sc_cm pct_ex_cm
+  print icm_diff_exact
+  echo "=== CIRCUIT B1: KRON CONDUCTANCE ==="
+  print g_kron
+
+  * Sweep all three sub-triangle probes + diamond probe from 0 V to 8 V
+  dc Vp12 0 8 0.05
+  let i12 = -i(Vp12)
+  meas dc vth_12 WHEN i12=1.0e-5 CROSS=1
+
+  dc Vp23 0 8 0.05
+  let i23 = -i(Vp23)
+  meas dc vth_23 WHEN i23=1.0e-5 CROSS=1
+
+  dc Vp13 0 8 0.05
+  let i13 = -i(Vp13)
+  meas dc vth_13 WHEN i13=1.0e-5 CROSS=1
+
+  dc Vp34 0 10 0.05
+  let i34 = -i(Vp34)
+  meas dc vth_14 WHEN i34=1.0e-5 CROSS=1
+
+  echo "=== CIRCUIT B2: PERCOLATION THRESHOLDS MEASURED ABOVE ==="
+  quit
+.endc
+.end

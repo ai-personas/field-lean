@@ -1,0 +1,293 @@
+* B192_16: 3-Port Spin-1 Maxwell-Curl Flat-Band RF Filter & Quaternionic Wilson Loop BIST
+* Bare LC tank: L0 = 10 uH, C0 = 2.53303 nF, R_tank = 20 kOhm (f0 = 1.000 MHz)
+* Spin-1 curl vector: d = (3, 4, 0) mS, ||d|| = 5 mS
+
+.options reltol=1e-14 abstol=1e-16 vntol=1e-16
+
+* === Network A1: Longitudinal Drive I_long = (3, 4, 0) mA (parallel to d) ===
+L_l1 l1 0 1e-05
+C_l1 l1 0 2.53303e-09
+R_l1 l1 0 20000.0
+L_l2 l2 0 1e-05
+C_l2 l2 0 2.53303e-09
+R_l2 l2 0 20000.0
+L_l3 l3 0 1e-05
+C_l3 l3 0 2.53303e-09
+R_l3 l3 0 20000.0
+
+* Spin-1 curl gyrator coupling M(d): M13=+4mS, M31=-4mS, M23=-3mS, M32=+3mS
+G_l13 l1 0 l3 0 0.004
+G_l31 l3 0 l1 0 -0.004
+G_l23 l2 0 l3 0 -0.003
+G_l32 l3 0 l2 0 0.003
+
+I_l1 0 l1 AC 0.003
+I_l2 0 l2 AC 0.004
+I_l3 0 l3 AC 0.0
+
+* === Network A2: Transverse Drive I_trans = (-4, 3, 0) mA (orthogonal to d) ===
+L_t1 t1 0 1e-05
+C_t1 t1 0 2.53303e-09
+R_t1 t1 0 20000.0
+L_t2 t2 0 1e-05
+C_t2 t2 0 2.53303e-09
+R_t2 t2 0 20000.0
+L_t3 t3 0 1e-05
+C_t3 t3 0 2.53303e-09
+R_t3 t3 0 20000.0
+
+G_t13 t1 0 t3 0 0.004
+G_t31 t3 0 t1 0 -0.004
+G_t23 t2 0 t3 0 -0.003
+G_t32 t3 0 t2 0 0.003
+
+I_t1 0 t1 AC -0.004
+I_t2 0 t2 AC 0.003
+I_t3 0 t3 AC 0.0
+
+* === Network B: 4x4 Real-Matrix SU(2) Quaternion Berry-Wilson Plaquette Holonomy ===
+.subckt Q_U01 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.59988003598800421
+E_0_1 t_0_1 t_0_0 in1 0 -0.49990002999000355
+E_0_2 t_0_2 t_0_1 in2 0 0.39992002399200288
+E_0_3 out0 t_0_2 in3 0 -0.47990402879040339
+E_1_0 t_1_0 0 in0 0 0.49990002999000355
+E_1_1 t_1_1 t_1_0 in1 0 0.59988003598800421
+E_1_2 t_1_2 t_1_1 in2 0 -0.47990402879040339
+E_1_3 out1 t_1_2 in3 0 -0.39992002399200288
+E_2_0 t_2_0 0 in0 0 -0.39992002399200288
+E_2_1 t_2_1 t_2_0 in1 0 0.47990402879040339
+E_2_2 t_2_2 t_2_1 in2 0 0.59988003598800421
+E_2_3 out2 t_2_2 in3 0 -0.49990002999000355
+E_3_0 t_3_0 0 in0 0 0.47990402879040339
+E_3_1 t_3_1 t_3_0 in1 0 0.39992002399200288
+E_3_2 t_3_2 t_3_1 in2 0 0.49990002999000355
+E_3_3 out3 t_3_2 in3 0 0.59988003598800421
+.ends Q_U01
+.subckt Q_U12 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.50047567794850356
+E_0_1 t_0_1 t_0_0 in1 0 0.30028540676910215
+E_0_2 t_0_2 t_0_1 in2 0 -0.70066594912790503
+E_0_3 out0 t_0_2 in3 0 -0.41039005591777294
+E_1_0 t_1_0 0 in0 0 -0.30028540676910215
+E_1_1 t_1_1 t_1_0 in1 0 0.50047567794850356
+E_1_2 t_1_2 t_1_1 in2 0 -0.41039005591777294
+E_1_3 out1 t_1_2 in3 0 0.70066594912790503
+E_2_0 t_2_0 0 in0 0 0.70066594912790503
+E_2_1 t_2_1 t_2_0 in1 0 0.41039005591777294
+E_2_2 t_2_2 t_2_1 in2 0 0.50047567794850356
+E_2_3 out2 t_2_2 in3 0 0.30028540676910215
+E_3_0 t_3_0 0 in0 0 0.41039005591777294
+E_3_1 t_3_1 t_3_0 in1 0 -0.70066594912790503
+E_3_2 t_3_2 t_3_1 in2 0 -0.30028540676910215
+E_3_3 out3 t_3_2 in3 0 0.50047567794850356
+.ends Q_U12
+.subckt Q_U23 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.70263985851989386
+E_0_1 t_0_1 t_0_0 in1 0 -0.20075424529139826
+E_0_2 t_0_2 t_0_1 in2 0 -0.40150849058279653
+E_0_3 out0 t_0_2 in3 0 0.55207417455134522
+E_1_0 t_1_0 0 in0 0 0.20075424529139826
+E_1_1 t_1_1 t_1_0 in1 0 0.70263985851989386
+E_1_2 t_1_2 t_1_1 in2 0 0.55207417455134522
+E_1_3 out1 t_1_2 in3 0 0.40150849058279653
+E_2_0 t_2_0 0 in0 0 0.40150849058279653
+E_2_1 t_2_1 t_2_0 in1 0 -0.55207417455134522
+E_2_2 t_2_2 t_2_1 in2 0 0.70263985851989386
+E_2_3 out2 t_2_2 in3 0 -0.20075424529139826
+E_3_0 t_3_0 0 in0 0 -0.55207417455134522
+E_3_1 t_3_1 t_3_0 in1 0 -0.40150849058279653
+E_3_2 t_3_2 t_3_1 in2 0 0.20075424529139826
+E_3_3 out3 t_3_2 in3 0 0.70263985851989386
+.ends Q_U23
+.subckt Q_U30 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.40183251645260815
+E_0_1 t_0_1 t_0_0 in1 0 0.60274877467891219
+E_0_2 t_0_2 t_0_1 in2 0 0.50229064556576009
+E_0_3 out0 t_0_2 in3 0 -0.4721532068318145
+E_1_0 t_1_0 0 in0 0 -0.60274877467891219
+E_1_1 t_1_1 t_1_0 in1 0 0.40183251645260815
+E_1_2 t_1_2 t_1_1 in2 0 -0.4721532068318145
+E_1_3 out1 t_1_2 in3 0 -0.50229064556576009
+E_2_0 t_2_0 0 in0 0 -0.50229064556576009
+E_2_1 t_2_1 t_2_0 in1 0 0.4721532068318145
+E_2_2 t_2_2 t_2_1 in2 0 0.40183251645260815
+E_2_3 out2 t_2_2 in3 0 0.60274877467891219
+E_3_0 t_3_0 0 in0 0 0.4721532068318145
+E_3_1 t_3_1 t_3_0 in1 0 0.50229064556576009
+E_3_2 t_3_2 t_3_1 in2 0 -0.60274877467891219
+E_3_3 out3 t_3_2 in3 0 0.40183251645260815
+.ends Q_U30
+.subckt Q_Up01 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.50989803058980343
+E_0_1 t_0_1 t_0_0 in1 0 -0.38992202339220267
+E_0_2 t_0_2 t_0_1 in2 0 0.4899020293902035
+E_0_3 out0 t_0_2 in3 0 -0.58988203538820405
+E_1_0 t_1_0 0 in0 0 0.38992202339220267
+E_1_1 t_1_1 t_1_0 in1 0 0.50989803058980343
+E_1_2 t_1_2 t_1_1 in2 0 -0.58988203538820405
+E_1_3 out1 t_1_2 in3 0 -0.4899020293902035
+E_2_0 t_2_0 0 in0 0 -0.4899020293902035
+E_2_1 t_2_1 t_2_0 in1 0 0.58988203538820405
+E_2_2 t_2_2 t_2_1 in2 0 0.50989803058980343
+E_2_3 out2 t_2_2 in3 0 -0.38992202339220267
+E_3_0 t_3_0 0 in0 0 0.58988203538820405
+E_3_1 t_3_1 t_3_0 in1 0 0.4899020293902035
+E_3_2 t_3_2 t_3_1 in2 0 0.38992202339220267
+E_3_3 out3 t_3_2 in3 0 0.50989803058980343
+.ends Q_Up01
+.subckt Q_Up12 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.20525605250386647
+E_0_1 t_0_1 t_0_0 in1 0 -0.7856352354458338
+E_0_2 t_0_2 t_0_1 in2 0 0.56622359311411441
+E_0_3 out0 t_0_2 in3 0 0.14155589827852857
+E_1_0 t_1_0 0 in0 0 0.7856352354458338
+E_1_1 t_1_1 t_1_0 in1 0 0.20525605250386647
+E_1_2 t_1_2 t_1_1 in2 0 0.14155589827852857
+E_1_3 out1 t_1_2 in3 0 -0.56622359311411441
+E_2_0 t_2_0 0 in0 0 -0.56622359311411441
+E_2_1 t_2_1 t_2_0 in1 0 -0.14155589827852857
+E_2_2 t_2_2 t_2_1 in2 0 0.20525605250386647
+E_2_3 out2 t_2_2 in3 0 -0.7856352354458338
+E_3_0 t_3_0 0 in0 0 -0.14155589827852857
+E_3_1 t_3_1 t_3_0 in1 0 0.56622359311411441
+E_3_2 t_3_2 t_3_1 in2 0 0.7856352354458338
+E_3_3 out3 t_3_2 in3 0 0.20525605250386647
+.ends Q_Up12
+.subckt Q_Up23 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 -0.22584852595282306
+E_0_1 t_0_1 t_0_0 in1 0 0.52697989388992039
+E_0_2 t_0_2 t_0_1 in2 0 -0.3764142099213717
+E_0_3 out0 t_0_2 in3 0 -0.72773413918131868
+E_1_0 t_1_0 0 in0 0 -0.52697989388992039
+E_1_1 t_1_1 t_1_0 in1 0 -0.22584852595282306
+E_1_2 t_1_2 t_1_1 in2 0 -0.72773413918131868
+E_1_3 out1 t_1_2 in3 0 0.3764142099213717
+E_2_0 t_2_0 0 in0 0 0.3764142099213717
+E_2_1 t_2_1 t_2_0 in1 0 0.72773413918131868
+E_2_2 t_2_2 t_2_1 in2 0 -0.22584852595282306
+E_2_3 out2 t_2_2 in3 0 0.52697989388992039
+E_3_0 t_3_0 0 in0 0 0.72773413918131868
+E_3_1 t_3_1 t_3_0 in1 0 -0.3764142099213717
+E_3_2 t_3_2 t_3_1 in2 0 -0.52697989388992039
+E_3_3 out3 t_3_2 in3 0 -0.22584852595282306
+.ends Q_Up23
+.subckt Q_Up30 in0 in1 in2 in3 out0 out1 out2 out3
+E_0_0 t_0_0 0 in0 0 0.71034624321223538
+E_0_1 t_0_1 t_0_0 in1 0 -0.68903585591586813
+E_0_2 t_0_2 t_0_1 in2 0 0.14206924864244708
+E_0_3 out0 t_0_2 in3 0 0.021310387296367084
+E_1_0 t_1_0 0 in0 0 0.68903585591586813
+E_1_1 t_1_1 t_1_0 in1 0 0.71034624321223538
+E_1_2 t_1_2 t_1_1 in2 0 0.021310387296367084
+E_1_3 out1 t_1_2 in3 0 -0.14206924864244708
+E_2_0 t_2_0 0 in0 0 -0.14206924864244708
+E_2_1 t_2_1 t_2_0 in1 0 -0.021310387296367084
+E_2_2 t_2_2 t_2_1 in2 0 0.71034624321223538
+E_2_3 out2 t_2_2 in3 0 -0.68903585591586813
+E_3_0 t_3_0 0 in0 0 -0.021310387296367084
+E_3_1 t_3_1 t_3_0 in1 0 0.14206924864244708
+E_3_2 t_3_2 t_3_1 in2 0 0.68903585591586813
+E_3_3 out3 t_3_2 in3 0 0.71034624321223538
+.ends Q_Up30
+
+V_orig_c0_r0 orig_s0_c0_r0 0 DC 1.0
+V_orig_c0_r1 orig_s0_c0_r1 0 DC 0.0
+V_orig_c0_r2 orig_s0_c0_r2 0 DC 0.0
+V_orig_c0_r3 orig_s0_c0_r3 0 DC 0.0
+X_orig_c0_30 orig_s0_c0_r0 orig_s0_c0_r1 orig_s0_c0_r2 orig_s0_c0_r3 orig_s1_c0_r0 orig_s1_c0_r1 orig_s1_c0_r2 orig_s1_c0_r3 Q_U30
+X_orig_c0_23 orig_s1_c0_r0 orig_s1_c0_r1 orig_s1_c0_r2 orig_s1_c0_r3 orig_s2_c0_r0 orig_s2_c0_r1 orig_s2_c0_r2 orig_s2_c0_r3 Q_U23
+X_orig_c0_12 orig_s2_c0_r0 orig_s2_c0_r1 orig_s2_c0_r2 orig_s2_c0_r3 orig_s3_c0_r0 orig_s3_c0_r1 orig_s3_c0_r2 orig_s3_c0_r3 Q_U12
+X_orig_c0_01 orig_s3_c0_r0 orig_s3_c0_r1 orig_s3_c0_r2 orig_s3_c0_r3 orig_s4_c0_r0 orig_s4_c0_r1 orig_s4_c0_r2 orig_s4_c0_r3 Q_U01
+V_orig_c1_r0 orig_s0_c1_r0 0 DC 0.0
+V_orig_c1_r1 orig_s0_c1_r1 0 DC 1.0
+V_orig_c1_r2 orig_s0_c1_r2 0 DC 0.0
+V_orig_c1_r3 orig_s0_c1_r3 0 DC 0.0
+X_orig_c1_30 orig_s0_c1_r0 orig_s0_c1_r1 orig_s0_c1_r2 orig_s0_c1_r3 orig_s1_c1_r0 orig_s1_c1_r1 orig_s1_c1_r2 orig_s1_c1_r3 Q_U30
+X_orig_c1_23 orig_s1_c1_r0 orig_s1_c1_r1 orig_s1_c1_r2 orig_s1_c1_r3 orig_s2_c1_r0 orig_s2_c1_r1 orig_s2_c1_r2 orig_s2_c1_r3 Q_U23
+X_orig_c1_12 orig_s2_c1_r0 orig_s2_c1_r1 orig_s2_c1_r2 orig_s2_c1_r3 orig_s3_c1_r0 orig_s3_c1_r1 orig_s3_c1_r2 orig_s3_c1_r3 Q_U12
+X_orig_c1_01 orig_s3_c1_r0 orig_s3_c1_r1 orig_s3_c1_r2 orig_s3_c1_r3 orig_s4_c1_r0 orig_s4_c1_r1 orig_s4_c1_r2 orig_s4_c1_r3 Q_U01
+V_orig_c2_r0 orig_s0_c2_r0 0 DC 0.0
+V_orig_c2_r1 orig_s0_c2_r1 0 DC 0.0
+V_orig_c2_r2 orig_s0_c2_r2 0 DC 1.0
+V_orig_c2_r3 orig_s0_c2_r3 0 DC 0.0
+X_orig_c2_30 orig_s0_c2_r0 orig_s0_c2_r1 orig_s0_c2_r2 orig_s0_c2_r3 orig_s1_c2_r0 orig_s1_c2_r1 orig_s1_c2_r2 orig_s1_c2_r3 Q_U30
+X_orig_c2_23 orig_s1_c2_r0 orig_s1_c2_r1 orig_s1_c2_r2 orig_s1_c2_r3 orig_s2_c2_r0 orig_s2_c2_r1 orig_s2_c2_r2 orig_s2_c2_r3 Q_U23
+X_orig_c2_12 orig_s2_c2_r0 orig_s2_c2_r1 orig_s2_c2_r2 orig_s2_c2_r3 orig_s3_c2_r0 orig_s3_c2_r1 orig_s3_c2_r2 orig_s3_c2_r3 Q_U12
+X_orig_c2_01 orig_s3_c2_r0 orig_s3_c2_r1 orig_s3_c2_r2 orig_s3_c2_r3 orig_s4_c2_r0 orig_s4_c2_r1 orig_s4_c2_r2 orig_s4_c2_r3 Q_U01
+V_orig_c3_r0 orig_s0_c3_r0 0 DC 0.0
+V_orig_c3_r1 orig_s0_c3_r1 0 DC 0.0
+V_orig_c3_r2 orig_s0_c3_r2 0 DC 0.0
+V_orig_c3_r3 orig_s0_c3_r3 0 DC 1.0
+X_orig_c3_30 orig_s0_c3_r0 orig_s0_c3_r1 orig_s0_c3_r2 orig_s0_c3_r3 orig_s1_c3_r0 orig_s1_c3_r1 orig_s1_c3_r2 orig_s1_c3_r3 Q_U30
+X_orig_c3_23 orig_s1_c3_r0 orig_s1_c3_r1 orig_s1_c3_r2 orig_s1_c3_r3 orig_s2_c3_r0 orig_s2_c3_r1 orig_s2_c3_r2 orig_s2_c3_r3 Q_U23
+X_orig_c3_12 orig_s2_c3_r0 orig_s2_c3_r1 orig_s2_c3_r2 orig_s2_c3_r3 orig_s3_c3_r0 orig_s3_c3_r1 orig_s3_c3_r2 orig_s3_c3_r3 Q_U12
+X_orig_c3_01 orig_s3_c3_r0 orig_s3_c3_r1 orig_s3_c3_r2 orig_s3_c3_r3 orig_s4_c3_r0 orig_s4_c3_r1 orig_s4_c3_r2 orig_s4_c3_r3 Q_U01
+V_gaug_c0_r0 gaug_s0_c0_r0 0 DC 1.0
+V_gaug_c0_r1 gaug_s0_c0_r1 0 DC 0.0
+V_gaug_c0_r2 gaug_s0_c0_r2 0 DC 0.0
+V_gaug_c0_r3 gaug_s0_c0_r3 0 DC 0.0
+X_gaug_c0_30 gaug_s0_c0_r0 gaug_s0_c0_r1 gaug_s0_c0_r2 gaug_s0_c0_r3 gaug_s1_c0_r0 gaug_s1_c0_r1 gaug_s1_c0_r2 gaug_s1_c0_r3 Q_Up30
+X_gaug_c0_23 gaug_s1_c0_r0 gaug_s1_c0_r1 gaug_s1_c0_r2 gaug_s1_c0_r3 gaug_s2_c0_r0 gaug_s2_c0_r1 gaug_s2_c0_r2 gaug_s2_c0_r3 Q_Up23
+X_gaug_c0_12 gaug_s2_c0_r0 gaug_s2_c0_r1 gaug_s2_c0_r2 gaug_s2_c0_r3 gaug_s3_c0_r0 gaug_s3_c0_r1 gaug_s3_c0_r2 gaug_s3_c0_r3 Q_Up12
+X_gaug_c0_01 gaug_s3_c0_r0 gaug_s3_c0_r1 gaug_s3_c0_r2 gaug_s3_c0_r3 gaug_s4_c0_r0 gaug_s4_c0_r1 gaug_s4_c0_r2 gaug_s4_c0_r3 Q_Up01
+V_gaug_c1_r0 gaug_s0_c1_r0 0 DC 0.0
+V_gaug_c1_r1 gaug_s0_c1_r1 0 DC 1.0
+V_gaug_c1_r2 gaug_s0_c1_r2 0 DC 0.0
+V_gaug_c1_r3 gaug_s0_c1_r3 0 DC 0.0
+X_gaug_c1_30 gaug_s0_c1_r0 gaug_s0_c1_r1 gaug_s0_c1_r2 gaug_s0_c1_r3 gaug_s1_c1_r0 gaug_s1_c1_r1 gaug_s1_c1_r2 gaug_s1_c1_r3 Q_Up30
+X_gaug_c1_23 gaug_s1_c1_r0 gaug_s1_c1_r1 gaug_s1_c1_r2 gaug_s1_c1_r3 gaug_s2_c1_r0 gaug_s2_c1_r1 gaug_s2_c1_r2 gaug_s2_c1_r3 Q_Up23
+X_gaug_c1_12 gaug_s2_c1_r0 gaug_s2_c1_r1 gaug_s2_c1_r2 gaug_s2_c1_r3 gaug_s3_c1_r0 gaug_s3_c1_r1 gaug_s3_c1_r2 gaug_s3_c1_r3 Q_Up12
+X_gaug_c1_01 gaug_s3_c1_r0 gaug_s3_c1_r1 gaug_s3_c1_r2 gaug_s3_c1_r3 gaug_s4_c1_r0 gaug_s4_c1_r1 gaug_s4_c1_r2 gaug_s4_c1_r3 Q_Up01
+V_gaug_c2_r0 gaug_s0_c2_r0 0 DC 0.0
+V_gaug_c2_r1 gaug_s0_c2_r1 0 DC 0.0
+V_gaug_c2_r2 gaug_s0_c2_r2 0 DC 1.0
+V_gaug_c2_r3 gaug_s0_c2_r3 0 DC 0.0
+X_gaug_c2_30 gaug_s0_c2_r0 gaug_s0_c2_r1 gaug_s0_c2_r2 gaug_s0_c2_r3 gaug_s1_c2_r0 gaug_s1_c2_r1 gaug_s1_c2_r2 gaug_s1_c2_r3 Q_Up30
+X_gaug_c2_23 gaug_s1_c2_r0 gaug_s1_c2_r1 gaug_s1_c2_r2 gaug_s1_c2_r3 gaug_s2_c2_r0 gaug_s2_c2_r1 gaug_s2_c2_r2 gaug_s2_c2_r3 Q_Up23
+X_gaug_c2_12 gaug_s2_c2_r0 gaug_s2_c2_r1 gaug_s2_c2_r2 gaug_s2_c2_r3 gaug_s3_c2_r0 gaug_s3_c2_r1 gaug_s3_c2_r2 gaug_s3_c2_r3 Q_Up12
+X_gaug_c2_01 gaug_s3_c2_r0 gaug_s3_c2_r1 gaug_s3_c2_r2 gaug_s3_c2_r3 gaug_s4_c2_r0 gaug_s4_c2_r1 gaug_s4_c2_r2 gaug_s4_c2_r3 Q_Up01
+V_gaug_c3_r0 gaug_s0_c3_r0 0 DC 0.0
+V_gaug_c3_r1 gaug_s0_c3_r1 0 DC 0.0
+V_gaug_c3_r2 gaug_s0_c3_r2 0 DC 0.0
+V_gaug_c3_r3 gaug_s0_c3_r3 0 DC 1.0
+X_gaug_c3_30 gaug_s0_c3_r0 gaug_s0_c3_r1 gaug_s0_c3_r2 gaug_s0_c3_r3 gaug_s1_c3_r0 gaug_s1_c3_r1 gaug_s1_c3_r2 gaug_s1_c3_r3 Q_Up30
+X_gaug_c3_23 gaug_s1_c3_r0 gaug_s1_c3_r1 gaug_s1_c3_r2 gaug_s1_c3_r3 gaug_s2_c3_r0 gaug_s2_c3_r1 gaug_s2_c3_r2 gaug_s2_c3_r3 Q_Up23
+X_gaug_c3_12 gaug_s2_c3_r0 gaug_s2_c3_r1 gaug_s2_c3_r2 gaug_s2_c3_r3 gaug_s3_c3_r0 gaug_s3_c3_r1 gaug_s3_c3_r2 gaug_s3_c3_r3 Q_Up12
+X_gaug_c3_01 gaug_s3_c3_r0 gaug_s3_c3_r1 gaug_s3_c3_r2 gaug_s3_c3_r3 gaug_s4_c3_r0 gaug_s4_c3_r1 gaug_s4_c3_r2 gaug_s4_c3_r3 Q_Up01
+
+.control
+set numdgt=12
+
+* DC verification of non-Abelian Wilson plaquette trace gauge invariance
+op
+let tr_orig = v(orig_s4_c0_r0) + v(orig_s4_c1_r1) + v(orig_s4_c2_r2) + v(orig_s4_c3_r3)
+let tr_gaug = v(gaug_s4_c0_r0) + v(gaug_s4_c1_r1) + v(gaug_s4_c2_r2) + v(gaug_s4_c3_r3)
+let tr_diff = tr_gaug - tr_orig
+print tr_orig tr_gaug tr_diff
+
+* AC sweep across 500 kHz - 1.8 MHz
+ac lin 1301 500k 1.8Meg
+let vlong_mag = sqrt(mag(v(l1))*mag(v(l1)) + mag(v(l2))*mag(v(l2)) + mag(v(l3))*mag(v(l3)))
+let vtrans_mag = sqrt(mag(v(t1))*mag(v(t1)) + mag(v(t2))*mag(v(t2)) + mag(v(t3))*mag(v(t3)))
+
+meas ac long_f0_V find vlong_mag at=1.000Meg
+meas ac long_fm_V find vlong_mag at=855182.1383
+meas ac long_fp_V find vlong_mag at=1169341.3529
+meas ac long_peak_V max vlong_mag
+meas ac long_fpeak max_at vlong_mag
+
+meas ac trans_f0_V find vtrans_mag at=1.000Meg
+meas ac trans_fm_V find vtrans_mag at=855182.1383
+meas ac trans_fp_V find vtrans_mag at=1169341.3529
+meas ac trans_peak_V max vtrans_mag
+meas ac trans_fpeak max_at vtrans_mag
+
+let long_sideband_supp_fm_dB = 20*log10(long_f0_V / long_fm_V)
+let long_sideband_supp_fp_dB = 20*log10(long_f0_V / long_fp_V)
+let trans_notch_dB = 20*log10(trans_peak_V / trans_f0_V)
+print long_sideband_supp_fm_dB long_sideband_supp_fp_dB trans_notch_dB
+
+quit
+.endc
+.end

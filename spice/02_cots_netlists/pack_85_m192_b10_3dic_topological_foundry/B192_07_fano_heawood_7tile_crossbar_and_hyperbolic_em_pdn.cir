@@ -1,0 +1,282 @@
+* B192_07: 14-Node Heawood/Fano PG(2,2) 7-Tile Crossbar & 3-ary Hyperbolic EM-Safe PDN/Clock Tree
+* Self-contained ngspice-39 verification netlist (no external paths)
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Fano PG(2,2) 14-node bipartite interconnect (7 tiles P0..P6, 7 floating buses L0..L6)
+* Cyclic difference set {0, 1, 3} mod 7; 21 identical RL links (R=21.0 Ohm, L=2.1 nH)
+* ----------------------------------------------------------------------------
+.subckt fano_rl P0 P1 P2 P3 P4 P5 P6 L0 L1 L2 L3 L4 L5 L6
+* Bus L0: P0, P1, P3
+R_L0_P0 P0 m00 21.0
+L_L0_P0 m00 L0 2.1n
+R_L0_P1 P1 m01 21.0
+L_L0_P1 m01 L0 2.1n
+R_L0_P3 P3 m03 21.0
+L_L0_P3 m03 L0 2.1n
+* Bus L1: P1, P2, P4
+R_L1_P1 P1 m11 21.0
+L_L1_P1 m11 L1 2.1n
+R_L1_P2 P2 m12 21.0
+L_L1_P2 m12 L1 2.1n
+R_L1_P4 P4 m14 21.0
+L_L1_P4 m14 L1 2.1n
+* Bus L2: P2, P3, P5
+R_L2_P2 P2 m22 21.0
+L_L2_P2 m22 L2 2.1n
+R_L2_P3 P3 m23 21.0
+L_L2_P3 m23 L2 2.1n
+R_L2_P5 P5 m25 21.0
+L_L2_P5 m25 L2 2.1n
+* Bus L3: P3, P4, P6
+R_L3_P3 P3 m33 21.0
+L_L3_P3 m33 L3 2.1n
+R_L3_P4 P4 m34 21.0
+L_L3_P4 m34 L3 2.1n
+R_L3_P6 P6 m36 21.0
+L_L3_P6 m36 L3 2.1n
+* Bus L4: P4, P5, P0
+R_L4_P4 P4 m44 21.0
+L_L4_P4 m44 L4 2.1n
+R_L4_P5 P5 m45 21.0
+L_L4_P5 m45 L4 2.1n
+R_L4_P0 P0 m40 21.0
+L_L4_P0 m40 L4 2.1n
+* Bus L5: P5, P6, P1
+R_L5_P5 P5 m55 21.0
+L_L5_P5 m55 L5 2.1n
+R_L5_P6 P6 m56 21.0
+L_L5_P6 m56 L5 2.1n
+R_L5_P1 P1 m51 21.0
+L_L5_P1 m51 L5 2.1n
+* Bus L6: P6, P0, P2
+R_L6_P6 P6 m66 21.0
+L_L6_P6 m66 L6 2.1n
+R_L6_P0 P0 m60 21.0
+L_L6_P0 m60 L6 2.1n
+R_L6_P2 P2 m62 21.0
+L_L6_P2 m62 L6 2.1n
+.ends fano_rl
+
+* ----------------------------------------------------------------------------
+* Circuit A: Broadband pair symmetry test across (P0,P1), (P0,P3), and (P0,P6)
+* ----------------------------------------------------------------------------
+XFA a0 a1 a2 a3 a4 a5 a6 al0 al1 al2 al3 al4 al5 al6 fano_rl
+I_a_pos 0 a0 DC 0 AC 1
+V_a_ref a1 0 DC 0 AC 0
+
+XFB b0 b1 b2 b3 b4 b5 b6 bl0 bl1 bl2 bl3 bl4 bl5 bl6 fano_rl
+I_b_pos 0 b0 DC 0 AC 1
+V_b_ref b3 0 DC 0 AC 0
+
+XFC c0 c1 c2 c3 c4 c5 c6 cl0 cl1 cl2 cl3 cl4 cl5 cl6 fano_rl
+I_c_pos 0 c0 DC 0 AC 1
+V_c_ref c6 0 DC 0 AC 0
+
+* ----------------------------------------------------------------------------
+* Circuit B1: 3-level b=3 (27 leaves) hyperbolic radial PDN at VDD = 1.8 V
+* R_seg = 1.5 Ohm, I_load = 1 mA/leaf (27 mA total)
+* ----------------------------------------------------------------------------
+V_PDN vdd_root 0 DC 1.8
+
+* Shell 1 (3 branches, 9 mA each)
+V_m1 vdd_root s1_0 DC 0
+R_1_0 s1_0 p_0 1.5
+R_1_1 vdd_root p_1 1.5
+R_1_2 vdd_root p_2 1.5
+
+* Shell 2 (9 branches, 3 mA each)
+V_m2 p_0 s2_00 DC 0
+R_2_00 s2_00 p_00 1.5
+R_2_01 p_0 p_01 1.5
+R_2_02 p_0 p_02 1.5
+R_2_10 p_1 p_10 1.5
+R_2_11 p_1 p_11 1.5
+R_2_12 p_1 p_12 1.5
+R_2_20 p_2 p_20 1.5
+R_2_21 p_2 p_21 1.5
+R_2_22 p_2 p_22 1.5
+
+* Shell 3 (27 branches, 1 mA each)
+V_m3 p_00 s3_000 DC 0
+R_3_000 s3_000 p_000 1.5
+R_3_001 p_00 p_001 1.5
+R_3_002 p_00 p_002 1.5
+R_3_010 p_01 p_010 1.5
+R_3_011 p_01 p_011 1.5
+R_3_012 p_01 p_012 1.5
+R_3_020 p_02 p_020 1.5
+R_3_021 p_02 p_021 1.5
+R_3_022 p_02 p_022 1.5
+R_3_100 p_10 p_100 1.5
+R_3_101 p_10 p_101 1.5
+R_3_102 p_10 p_102 1.5
+R_3_110 p_11 p_110 1.5
+R_3_111 p_11 p_111 1.5
+R_3_112 p_11 p_112 1.5
+R_3_120 p_12 p_120 1.5
+R_3_121 p_12 p_121 1.5
+R_3_122 p_12 p_122 1.5
+R_3_200 p_20 p_200 1.5
+R_3_201 p_20 p_201 1.5
+R_3_202 p_20 p_202 1.5
+R_3_210 p_21 p_210 1.5
+R_3_211 p_21 p_211 1.5
+R_3_212 p_21 p_212 1.5
+R_3_220 p_22 p_220 1.5
+R_3_221 p_22 p_221 1.5
+R_3_222 p_22 p_222 1.5
+
+* 27 leaf current sinks (1 mA each = 27 mA total)
+I_000 p_000 0 DC 1m
+I_001 p_001 0 DC 1m
+I_002 p_002 0 DC 1m
+I_010 p_010 0 DC 1m
+I_011 p_011 0 DC 1m
+I_012 p_012 0 DC 1m
+I_020 p_020 0 DC 1m
+I_021 p_021 0 DC 1m
+I_022 p_022 0 DC 1m
+I_100 p_100 0 DC 1m
+I_101 p_101 0 DC 1m
+I_102 p_102 0 DC 1m
+I_110 p_110 0 DC 1m
+I_111 p_111 0 DC 1m
+I_112 p_112 0 DC 1m
+I_120 p_120 0 DC 1m
+I_121 p_121 0 DC 1m
+I_122 p_122 0 DC 1m
+I_200 p_200 0 DC 1m
+I_201 p_201 0 DC 1m
+I_202 p_202 0 DC 1m
+I_210 p_210 0 DC 1m
+I_211 p_211 0 DC 1m
+I_212 p_212 0 DC 1m
+I_220 p_220 0 DC 1m
+I_221 p_221 0 DC 1m
+I_222 p_222 0 DC 1m
+
+* ----------------------------------------------------------------------------
+* Circuit B2: 3-level b=3 (27 leaves) symmetric hyperbolic clock tree
+* R_seg = 1.5 Ohm, C_seg = 40 fF at every node
+* ----------------------------------------------------------------------------
+V_CLK clk_root 0 PULSE(0 1.8 10p 5p 5p 200p 500p)
+
+* Level 1
+RC_1_0 clk_root c_0 1.5
+CC_1_0 c_0 0 40f
+RC_1_1 clk_root c_1 1.5
+CC_1_1 c_1 0 40f
+RC_1_2 clk_root c_2 1.5
+CC_1_2 c_2 0 40f
+
+* Level 2
+RC_2_00 c_0 c_00 1.5
+CC_2_00 c_00 0 40f
+RC_2_01 c_0 c_01 1.5
+CC_2_01 c_01 0 40f
+RC_2_02 c_0 c_02 1.5
+CC_2_02 c_02 0 40f
+RC_2_10 c_1 c_10 1.5
+CC_2_10 c_10 0 40f
+RC_2_11 c_1 c_11 1.5
+CC_2_11 c_11 0 40f
+RC_2_12 c_1 c_12 1.5
+CC_2_12 c_12 0 40f
+RC_2_20 c_2 c_20 1.5
+CC_2_20 c_20 0 40f
+RC_2_21 c_2 c_21 1.5
+CC_2_21 c_21 0 40f
+RC_2_22 c_2 c_22 1.5
+CC_2_22 c_22 0 40f
+
+* Level 3 (27 leaves)
+RC_3_000 c_00 c_000 1.5
+CC_3_000 c_000 0 40f
+RC_3_001 c_00 c_001 1.5
+CC_3_001 c_001 0 40f
+RC_3_002 c_00 c_002 1.5
+CC_3_002 c_002 0 40f
+RC_3_010 c_01 c_010 1.5
+CC_3_010 c_010 0 40f
+RC_3_011 c_01 c_011 1.5
+CC_3_011 c_011 0 40f
+RC_3_012 c_01 c_012 1.5
+CC_3_012 c_012 0 40f
+RC_3_020 c_02 c_020 1.5
+CC_3_020 c_020 0 40f
+RC_3_021 c_02 c_021 1.5
+CC_3_021 c_021 0 40f
+RC_3_022 c_02 c_022 1.5
+CC_3_022 c_022 0 40f
+RC_3_100 c_10 c_100 1.5
+CC_3_100 c_100 0 40f
+RC_3_101 c_10 c_101 1.5
+CC_3_101 c_101 0 40f
+RC_3_102 c_10 c_102 1.5
+CC_3_102 c_102 0 40f
+RC_3_110 c_11 c_110 1.5
+CC_3_110 c_110 0 40f
+RC_3_111 c_11 c_111 1.5
+CC_3_111 c_111 0 40f
+RC_3_112 c_11 c_112 1.5
+CC_3_112 c_112 0 40f
+RC_3_120 c_12 c_120 1.5
+CC_3_120 c_120 0 40f
+RC_3_121 c_12 c_121 1.5
+CC_3_121 c_121 0 40f
+RC_3_122 c_12 c_122 1.5
+CC_3_122 c_122 0 40f
+RC_3_200 c_20 c_200 1.5
+CC_3_200 c_200 0 40f
+RC_3_201 c_20 c_201 1.5
+CC_3_201 c_201 0 40f
+RC_3_202 c_20 c_202 1.5
+CC_3_202 c_202 0 40f
+RC_3_210 c_21 c_210 1.5
+CC_3_210 c_210 0 40f
+RC_3_211 c_21 c_211 1.5
+CC_3_211 c_211 0 40f
+RC_3_212 c_21 c_212 1.5
+CC_3_212 c_212 0 40f
+RC_3_220 c_22 c_220 1.5
+CC_3_220 c_220 0 40f
+RC_3_221 c_22 c_221 1.5
+CC_3_221 c_221 0 40f
+RC_3_222 c_22 c_222 1.5
+CC_3_222 c_222 0 40f
+
+.control
+set numdgt=12
+op
+let i_s1 = i(V_m1)
+let i_s2 = i(V_m2)
+let i_s3 = i(V_m3)
+let ir_drop_mv = (v(vdd_root) - v(p_000)) * 1000
+let ir_drop_222_mv = (v(vdd_root) - v(p_222)) * 1000
+print i_s1 i_s2 i_s3 v(vdd_root) v(p_000) v(p_222) ir_drop_mv ir_drop_222_mv
+
+ac lin 1 1 1
+let z_p01_dc = vm(a0)
+let z_p03_dc = vm(b0)
+let z_p06_dc = vm(c0)
+let d_dc_01_03 = abs(z_p01_dc - z_p03_dc)
+let d_dc_01_06 = abs(z_p01_dc - z_p06_dc)
+print z_p01_dc z_p03_dc z_p06_dc d_dc_01_03 d_dc_01_06
+
+ac lin 1 1G 1G
+let z_p01_1g = vm(a0)
+let z_p03_1g = vm(b0)
+let z_p06_1g = vm(c0)
+let d_1g_01_03 = abs(z_p01_1g - z_p03_1g)
+let d_1g_01_06 = abs(z_p01_1g - z_p06_1g)
+print z_p01_1g z_p03_1g z_p06_1g d_1g_01_03 d_1g_01_06
+
+tran 0.05p 60p
+meas tran t50_000 when v(c_000)=0.9 rise=1
+meas tran t50_222 when v(c_222)=0.9 rise=1
+let skew_ps = (t50_000 - t50_222) * 1e12
+print skew_ps
+quit
+.endc
+
+.end

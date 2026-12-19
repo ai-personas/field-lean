@@ -1,0 +1,246 @@
+* B192_01: 5-Port Pentachoron K5 Symmetric Power Splitter &
+* Antipodal RP2 Microstrip Common-Mode Flux Cancellation Benchmark
+* COTS benchmark netlist for ngspice-39 (self-contained, no external paths)
+
+.title B192_01 Pentachoron K5 Splitter and Microstrip CM Cancellation
+
+* ============================================================================
+* CIRCUIT A: 5-Port Symmetric K5 Complete Clique Splitter (R0 = 50 Ohm)
+*   Matched branch resistance R_edge = 3 * R0 = 150 Ohm (10 edges of K5)
+*   Realistic COTS parasitics: L_lead = 0.5 nH, C_pad = 0.2 pF per port
+*   Driven at port 1 with 1 V AC source behind 50 Ohm source impedance
+* ============================================================================
+
+* Ideal lossless K5 clique (DC reference & exact match check)
+V_src_id  k5i_src 0 DC 0 AC 1
+R_s_id    k5i_src k5i_1 50
+R_t2_id   k5i_2 0 50
+R_t3_id   k5i_3 0 50
+R_t4_id   k5i_4 0 50
+R_t5_id   k5i_5 0 50
+
+* 10 edges of complete graph K5 (R_edge = 150 Ohm)
+R_i12 k5i_1 k5i_2 150
+R_i13 k5i_1 k5i_3 150
+R_i14 k5i_1 k5i_4 150
+R_i15 k5i_1 k5i_5 150
+R_i23 k5i_2 k5i_3 150
+R_i24 k5i_2 k5i_4 150
+R_i25 k5i_2 k5i_5 150
+R_i34 k5i_3 k5i_4 150
+R_i35 k5i_3 k5i_5 150
+R_i45 k5i_4 k5i_5 150
+
+* 5-leg equivalent star (Kron dual: R_leg = R_edge / 5 = 30 Ohm)
+V_src_st  st_src 0 DC 0 AC 1
+R_s_st    st_src st_1 50
+R_t2_st   st_2 0 50
+R_t3_st   st_3 0 50
+R_t4_st   st_4 0 50
+R_t5_st   st_5 0 50
+R_st1     st_1 st_c 30
+R_st2     st_2 st_c 30
+R_st3     st_3 st_c 30
+R_st4     st_4 st_c 30
+R_st5     st_5 st_c 30
+
+* COTS parasitic K5 clique (L_lead = 0.5 nH, C_pad = 0.2 pF per port)
+V_src_p   k5p_src 0 DC 0 AC 1
+R_s_p     k5p_src k5p_p1 50
+R_t2_p    k5p_p2 0 50
+R_t3_p    k5p_p3 0 50
+R_t4_p    k5p_p4 0 50
+R_t5_p    k5p_p5 0 50
+
+L_lead1   k5p_p1 k5p_1 0.5n
+L_lead2   k5p_p2 k5p_2 0.5n
+L_lead3   k5p_p3 k5p_3 0.5n
+L_lead4   k5p_p4 k5p_4 0.5n
+L_lead5   k5p_p5 k5p_5 0.5n
+
+C_pad1    k5p_1 0 0.2p
+C_pad2    k5p_2 0 0.2p
+C_pad3    k5p_3 0 0.2p
+C_pad4    k5p_4 0 0.2p
+C_pad5    k5p_5 0 0.2p
+
+R_p12 k5p_1 k5p_2 150
+R_p13 k5p_1 k5p_3 150
+R_p14 k5p_1 k5p_4 150
+R_p15 k5p_1 k5p_5 150
+R_p23 k5p_2 k5p_3 150
+R_p24 k5p_2 k5p_4 150
+R_p25 k5p_2 k5p_5 150
+R_p34 k5p_3 k5p_4 150
+R_p35 k5p_3 k5p_5 150
+R_p45 k5p_4 k5p_5 150
+
+* ============================================================================
+* CIRCUIT B: 2-Segment Coupled Differential Microstrip & Victim Sense Loop
+*   L_self = 25 nH, R_trace = 0.12 Ohm, k_mut = 0.65, k_vic = 0.08
+*   Aggressor: 1 V AC common-mode (CM) and 1 Vpp differential-mode (DM)
+* ============================================================================
+
+* --- B1: Untransposed Victim Sense Loop under Common-Mode (1 V, 100 MHz) ---
+V_cm_u_a  cu_src_a 0 DC 0 AC 1
+V_cm_u_b  cu_src_b 0 DC 0 AC 1
+R_cu_sa   cu_src_a cu_a0 50
+R_cu_sb   cu_src_b cu_b0 50
+
+R_cu_a1   cu_a0 cu_am1 0.12
+L_cu_a1   cu_am1 cu_am2 25n
+R_cu_a2   cu_am2 cu_am3 0.12
+L_cu_a2   cu_am3 cu_aout 25n
+
+R_cu_b1   cu_b0 cu_bm1 0.12
+L_cu_b1   cu_bm1 cu_bm2 25n
+R_cu_b2   cu_bm2 cu_bm3 0.12
+L_cu_b2   cu_bm3 cu_bout 25n
+
+R_cu_la   cu_aout 0 50
+R_cu_lb   cu_bout 0 50
+
+* Untransposed victim loop: both segments couple with +k_vic polarity
+L_vu1     vu_1 vu_mid 25n
+R_vu1     vu_mid vu_m2 0.12
+L_vu2     vu_m2 vu_2 25n
+R_vu_g    vu_1 0 1e-6
+R_vu_load vu_2 0 1e6
+
+K_cu_ab1  L_cu_a1 L_cu_b1 0.65
+K_cu_ab2  L_cu_a2 L_cu_b2 0.65
+K_vu_a1   L_cu_a1 L_vu1   0.08
+K_vu_b1   L_cu_b1 L_vu1   0.08
+K_vu_a2   L_cu_a2 L_vu2   0.08
+K_vu_b2   L_cu_b2 L_vu2   0.08
+
+* --- B2: Antipodal RP2 Cross-Strap Transposed Victim under CM (1 V, 100 MHz) ---
+V_cm_t_a  ct_src_a 0 DC 0 AC 1
+V_cm_t_b  ct_src_b 0 DC 0 AC 1
+R_ct_sa   ct_src_a ct_a0 50
+R_ct_sb   ct_src_b ct_b0 50
+
+R_ct_a1   ct_a0 ct_am1 0.12
+L_ct_a1   ct_am1 ct_am2 25n
+R_ct_a2   ct_am2 ct_am3 0.12
+L_ct_a2   ct_am3 ct_aout 25n
+
+R_ct_b1   ct_b0 ct_bm1 0.12
+L_ct_b1   ct_bm1 ct_bm2 25n
+R_ct_b2   ct_bm2 ct_bm3 0.12
+L_ct_b2   ct_bm3 ct_bout 25n
+
+R_ct_la   ct_aout 0 50
+R_ct_lb   ct_bout 0 50
+
+* Transposed victim loop: seg2 reversed (antipodal cross-strap twist)
+L_vt1     vt_1 vt_mid 25n
+R_vt1     vt_mid vt_m2 0.12
+L_vt2     vt_2 vt_m2 25n
+R_vt_g    vt_1 0 1e-6
+R_vt_load vt_2 0 1e6
+
+K_ct_ab1  L_ct_a1 L_ct_b1 0.65
+K_ct_ab2  L_ct_a2 L_ct_b2 0.65
+K_vt_a1   L_ct_a1 L_vt1   0.08
+K_vt_b1   L_ct_b1 L_vt1   0.08
+K_vt_a2   L_ct_a2 L_vt2   0.08
+K_vt_b2   L_ct_b2 L_vt2   0.08
+
+* --- B3: Differential-Mode (DM) Transmission Verification (Va=+0.5V, Vb=-0.5V) ---
+V_dm_a    dm_src_a 0 DC 0 AC 0.5 0
+V_dm_b    dm_src_b 0 DC 0 AC 0.5 180
+R_dm_sa   dm_src_a dm_a0 50
+R_dm_sb   dm_src_b dm_b0 50
+
+R_dm_a1   dm_a0 dm_am1 0.12
+L_dm_a1   dm_am1 dm_am2 25n
+R_dm_a2   dm_am2 dm_am3 0.12
+L_dm_a2   dm_am3 dm_aout 25n
+
+R_dm_b1   dm_b0 dm_bm1 0.12
+L_dm_b1   dm_bm1 dm_bm2 25n
+R_dm_b2   dm_bm2 dm_bm3 0.12
+L_dm_b2   dm_bm3 dm_bout 25n
+
+R_dm_la   dm_aout 0 50
+R_dm_lb   dm_bout 0 50
+
+L_vdm1    vdm_1 vdm_mid 25n
+R_vdm1    vdm_mid vdm_m2 0.12
+L_vdm2    vdm_2 vdm_m2 25n
+R_vdm_g   vdm_1 0 1e-6
+R_vdm_ld  vdm_2 0 1e6
+
+K_dm_ab1  L_dm_a1 L_dm_b1 0.65
+K_dm_ab2  L_dm_a2 L_dm_b2 0.65
+K_vdm_a1  L_dm_a1 L_vdm1  0.08
+K_vdm_b1  L_dm_b1 L_vdm1  0.08
+K_vdm_a2  L_dm_a2 L_vdm2  0.08
+K_vdm_b2  L_dm_b2 L_vdm2  0.08
+
+* ============================================================================
+* Control Script: AC Sweep 1 MHz to 500 MHz + Exact Measurements
+* ============================================================================
+.control
+ac dec 200 1meg 500meg
+
+* Circuit A measurements at 1 MHz (low-frequency), 100 MHz, 500 MHz
+meas ac k5i_v1_1m find vm(k5i_1) at=1meg
+meas ac k5i_v2_1m find vm(k5i_2) at=1meg
+meas ac k5i_v3_1m find vm(k5i_3) at=1meg
+meas ac k5i_v4_1m find vm(k5i_4) at=1meg
+meas ac k5i_v5_1m find vm(k5i_5) at=1meg
+meas ac st_v2_1m  find vm(st_2)  at=1meg
+
+let k5i_kron_err_abs = abs(vm(k5i_2) - vm(st_2))
+let k5i_max_asym = max(abs(vm(k5i_2)-vm(k5i_3)), max(abs(vm(k5i_2)-vm(k5i_4)), abs(vm(k5i_2)-vm(k5i_5))))
+meas ac k5i_kron_err_max max k5i_kron_err_abs
+meas ac k5i_asym_max max k5i_max_asym
+
+* Ideal return loss S11 = (V1 - 0.5) / 0.5 (for 1V src behind 50 Ohm)
+let k5i_zin = vm(k5i_1) / abs(v_src_id#branch)
+meas ac k5i_zin_1m find k5i_zin at=1meg
+let k5i_s11_mag = abs((v(k5i_1) - 0.5) / 0.5)
+meas ac k5i_s11_max max k5i_s11_mag
+
+* COTS parasitic K5 splitter at 1 MHz, 100 MHz, 500 MHz
+meas ac k5p_v1_1m   find vm(k5p_p1) at=1meg
+meas ac k5p_v2_1m   find vm(k5p_p2) at=1meg
+meas ac k5p_v2_100m find vm(k5p_p2) at=100meg
+meas ac k5p_v2_500m find vm(k5p_p2) at=500meg
+meas ac k5p_v3_500m find vm(k5p_p3) at=500meg
+meas ac k5p_v4_500m find vm(k5p_p4) at=500meg
+meas ac k5p_v5_500m find vm(k5p_p5) at=500meg
+
+let k5p_s11_mag = abs((v(k5p_p1) - 0.5) / 0.5)
+meas ac k5p_s11_1m   find k5p_s11_mag at=1meg
+meas ac k5p_s11_100m find k5p_s11_mag at=100meg
+meas ac k5p_s11_500m find k5p_s11_mag at=500meg
+
+let k5p_asym = max(abs(v(k5p_p2)-v(k5p_p3)), max(abs(v(k5p_p2)-v(k5p_p4)), abs(v(k5p_p2)-v(k5p_p5))))
+meas ac k5p_asym_max max k5p_asym
+
+* Circuit B measurements at 100 MHz
+meas ac vu_cm_100m  find vm(vu_2)  at=100meg
+meas ac vt_cm_100m  find vm(vt_2)  at=100meg
+let cm_rej_db = 20 * log10(vm(vu_2) / max(vm(vt_2), 1e-18))
+meas ac cm_rej_100m find cm_rej_db at=100meg
+
+* Also check across the full 1 MHz - 500 MHz sweep
+meas ac vu_cm_min  min vm(vu_2)
+meas ac vt_cm_max  max vm(vt_2)
+meas ac cm_rej_min min cm_rej_db
+
+* Check differential signal transmission magnitude at 100 MHz
+let dm_vdiff_in  = abs(v(dm_a0) - v(dm_b0))
+let dm_vdiff_out = abs(v(dm_aout) - v(dm_bout))
+let dm_loss_db   = 20 * log10(dm_vdiff_out / dm_vdiff_in)
+meas ac dm_in_100m   find dm_vdiff_in  at=100meg
+meas ac dm_out_100m  find dm_vdiff_out at=100meg
+meas ac dm_loss_100m find dm_loss_db   at=100meg
+meas ac vdm_vic_100m find vm(vdm_2)    at=100meg
+
+quit
+.endc
+.end

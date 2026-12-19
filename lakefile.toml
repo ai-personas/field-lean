@@ -169,7 +169,8 @@ roots = [
   "FieldLean.Frontier.M185Part1",
   "FieldLean.Frontier.M185",
   "FieldLean.Frontier.M190",
-  "FieldLean.Frontier.M191"
+  "FieldLean.Frontier.M191",
+  "FieldLean.Frontier.M192"
 ]
 
 [[lean_lib]]
@@ -180,7 +181,8 @@ roots = ["FieldLean.DiscoveredTheorems"]
 name = "FieldLeanSpecs"
 roots = [
   "specs.spec_multisystem_complex_spef_gf5_foundry_soc",
-  "specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc"
+  "specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc",
+  "specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc"
 ]
 
 [[lean_lib]]
@@ -194,7 +196,8 @@ roots = [
   "FieldLean.Bridges.B06_BraidMobiusBoucherot",
   "FieldLean.Bridges.B07_ConservationCOTS",
   "FieldLean.Bridges.B08_FrontierCohomology",
-  "FieldLean.Bridges.B09_HardwareFoundryRTL"
+  "FieldLean.Bridges.B09_HardwareFoundryRTL",
+  "FieldLean.Bridges.B10_Topology3DIcFoundry"
 ]
 
 [[lean_lib]]

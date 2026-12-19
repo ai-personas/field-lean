@@ -18,6 +18,7 @@ import FieldLean.Frontier.M184
 import FieldLean.Frontier.M185
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
+import FieldLean.Frontier.M192
 import field_lean_hardware_dag
 import FieldLean.Bridges.B01_SpineNonlinear
 import FieldLean.Bridges.B02_ElectromechDistributed
@@ -28,9 +29,11 @@ import FieldLean.Bridges.B06_BraidMobiusBoucherot
 import FieldLean.Bridges.B07_ConservationCOTS
 import FieldLean.Bridges.B08_FrontierCohomology
 import FieldLean.Bridges.B09_HardwareFoundryRTL
+import FieldLean.Bridges.B10_Topology3DIcFoundry
 import FieldLean.DiscoveredTheorems
 import specs.spec_multisystem_complex_spef_gf5_foundry_soc
 import specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc
+import specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc
 
 set_option autoImplicit false
 
@@ -410,5 +413,31 @@ theorem field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
   exact ⟨hm.1, hm.2.2.2.1, hm.2.2.2.2.2.1, hm.2.2.2.2.2.2.2.1.1, hm.2.2.2.2.2.2.2.2.2⟩
 
 #print axioms field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
+
+/-- **Root Certificate (`field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom`)**:
+    Connects `FieldLean.Frontier.M192` (`30` 4D/8D/N-D & hardware-signoff suites `S11–S40`),
+    `FieldLean.Bridges.B10_Topology3DIcFoundry` (`10` cross-module topology-to-foundry suites `S01–S10`
+    composing `M191`–`M192` with `M186`–`M189`), and `Spec 15`
+    (`specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc`, `10` 8-tier 3D-IC SoC slices `S41–S50`)
+    directly into the single-spine `FieldLean.All` zero-axiom proof graph. -/
+theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
+    {R : Type u} (CR : m177_CommRingCore R)
+    {F : Type u} [OrderedField F] :
+    (spec15s41_blocks.length = 16 ∧
+     spec15s41_edges.length = 24 ∧
+     spec15s41_isCombLoopFree = true ∧
+     spec15s41_extPortCounts = (8, 8) ∧
+     spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true) ∧
+    (∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
+      spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
+    ((13 * 4 = 52 ∧ 13 * 12 / 2 = 78 ∧ 52 < 78) ∧
+     spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75) ∧
+    (((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
+      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
+     (m192s40_gdsii_xy_bytes 5 = 44 ∧ m192s40_gdsii_stack_bytes 8 = 352) ∧
+     CR.zero = CR.zero) :=
+  spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F)
+
+#print axioms field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
 
 end AxiomaticCircuits

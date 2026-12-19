@@ -1,0 +1,154 @@
+* B192_19: 4-Row x 2-Tile Hierarchical 2x2-Sheaf-Prewarped Differential
+*          Analog AI MAC Accelerator & Spec 15 Padring ESD TVS Surge Clamp
+* Simulator: ngspice-39 (COTS batch mode, exit code 0)
+
+.param A_ol = 10000
+.param R_fb = 1000
+* Finite-gain TIA virtual-ground input resistance: R_tia_in = R_fb / (1 + A_ol)
+.param R_tia = 0.0999900009999
+
+* Differential inputs x_0..x_7 (half-amplitudes: +x_k, -x_k)
+.param x0 =  0.8
+.param x1 = -0.5
+.param x2 =  0.6
+.param x3 = -0.7
+.param x4 =  0.4
+.param x5 =  0.9
+.param x6 = -0.3
+.param x7 =  0.5
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Finite-gain differential TIA summing node
+* Outputs: V_out = V_out_p - V_out_n = -R_fb * (A_ol / (1 + A_ol)) * I_diff
+* ----------------------------------------------------------------------------
+.subckt fg_tia sum_p sum_n out_p out_n aol=10000 rfb=1000
+  Eop out_p 0 0 sum_p {aol}
+  Eon out_n 0 0 sum_n {aol}
+  Rfp sum_p out_p {rfb}
+  Rfn sum_n out_n {rfb}
+.ends fg_tia
+
+* ----------------------------------------------------------------------------
+* Subcircuit: One 2x2 differential sheaf crossbar row
+* Includes wire self resistance, mutual cross-resistance, and 2x2 G stalk
+* ----------------------------------------------------------------------------
+.subckt sheaf_row in_p in_n sum_p sum_n rs=50 rm=15 gp=2e-3 gm=0.5e-3
+  Rs_p in_p w1_p {rs}
+  Rs_n in_n w1_n {rs}
+  Hmut_p w1_p n_p Vsens_n {rm}
+  Hmut_n w1_n n_n Vsens_p {rm}
+  Vsens_p n_p st_p 0
+  Vsens_n n_n st_n 0
+  Gp_diag st_p sum_p st_p sum_p {gp}
+  Gp_mut  st_p sum_p st_n sum_n {gm}
+  Gn_diag st_n sum_n st_n sum_n {gp}
+  Gn_mut  st_n sum_n st_p sum_p {gm}
+.ends sheaf_row
+
+* ============================================================================
+* CIRCUIT A: 2 Tiles x 4 Rows = 8-Input Differential AI MAC Array
+* Tile 0: rows 0..3; Tile 1: rows 4..7
+* Each row's 2x2 sheaf prewarp absorbs BOTH R_wire_k AND R_tia_in
+* ============================================================================
+Vx0p x0p 0 { x0}
+Vx0n x0n 0 {-x0}
+Vx1p x1p 0 { x1}
+Vx1n x1n 0 {-x1}
+Vx2p x2p 0 { x2}
+Vx2n x2n 0 {-x2}
+Vx3p x3p 0 { x3}
+Vx3n x3n 0 {-x3}
+Vx4p x4p 0 { x4}
+Vx4n x4n 0 {-x4}
+Vx5p x5p 0 { x5}
+Vx5n x5n 0 {-x5}
+Vx6p x6p 0 { x6}
+Vx6n x6n 0 {-x6}
+Vx7p x7p 0 { x7}
+Vx7n x7n 0 {-x7}
+
+* --- Exact 2x2 Sheaf Prewarped Tile 0 (rows 0..3, individual finite-gain TIAs summed) ---
+X_p0 x0p x0n sp_p0 sn_p0 sheaf_row rs=45 rm=12 gp=2.4836649809127885e-3 gm=5.6962660917382699e-4
+X_p1 x1p x1n sp_p1 sn_p1 sheaf_row rs=50 rm=15 gp=2.9395487287381008e-3 gm=7.8854855990147178e-4
+X_p2 x2p x2n sp_p2 sn_p2 sheaf_row rs=55 rm=14 gp=2.2811566296876695e-3 gm=4.5345515899843032e-4
+X_p3 x3p x3n sp_p3 sn_p3 sheaf_row rs=60 rm=18 gp=2.8837808350705902e-3 gm=6.9989793888505889e-4
+Xt_p0 sp_p0 sn_p0 op_p0 on_p0 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p1 sp_p1 sn_p1 op_p1 on_p1 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p2 sp_p2 sn_p2 op_p2 on_p2 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p3 sp_p3 sn_p3 op_p3 on_p3 fg_tia aol={A_ol} rfb={R_fb}
+
+* --- Exact 2x2 Sheaf Prewarped Tile 1 (rows 4..7) ---
+X_p4 x4p x4n sp_p4 sn_p4 sheaf_row rs=48 rm=10 gp=2.3832552411066576e-3 gm=6.7938749027512545e-4
+X_p5 x5p x5n sp_p5 sn_p5 sheaf_row rs=52 rm=16 gp=3.1236449023457212e-3 gm=9.6800795807802122e-4
+X_p6 x6p x6n sp_p6 sn_p6 sheaf_row rs=58 rm=15 gp=2.7167048439404491e-3 gm=6.4723608672832291e-4
+X_p7 x7p x7n sp_p7 sn_p7 sheaf_row rs=62 rm=19 gp=3.3759883752967172e-3 gm=9.4553261342027249e-4
+Xt_p4 sp_p4 sn_p4 op_p4 on_p4 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p5 sp_p5 sn_p5 op_p5 on_p5 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p6 sp_p6 sn_p6 op_p6 on_p6 fg_tia aol={A_ol} rfb={R_fb}
+Xt_p7 sp_p7 sn_p7 op_p7 on_p7 fg_tia aol={A_ol} rfb={R_fb}
+
+* --- Naive Unprewarped Finite-Gain Crossbar (rows 0..7) ---
+X_n0 x0p x0n sp_n0 sn_n0 sheaf_row rs=45 rm=12 gp=2.2e-3 gm=0.4e-3
+X_n1 x1p x1n sp_n1 sn_n1 sheaf_row rs=50 rm=15 gp=2.5e-3 gm=0.5e-3
+X_n2 x2p x2n sp_n2 sn_n2 sheaf_row rs=55 rm=14 gp=2.0e-3 gm=0.3e-3
+X_n3 x3p x3n sp_n3 sn_n3 sheaf_row rs=60 rm=18 gp=2.4e-3 gm=0.4e-3
+X_n4 x4p x4n sp_n4 sn_n4 sheaf_row rs=48 rm=10 gp=2.1e-3 gm=0.5e-3
+X_n5 x5p x5n sp_n5 sn_n5 sheaf_row rs=52 rm=16 gp=2.6e-3 gm=0.6e-3
+X_n6 x6p x6n sp_n6 sn_n6 sheaf_row rs=58 rm=15 gp=2.3e-3 gm=0.4e-3
+X_n7 x7p x7n sp_n7 sn_n7 sheaf_row rs=62 rm=19 gp=2.7e-3 gm=0.5e-3
+Xt_n0 sp_n0 sn_n0 op_n0 on_n0 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n1 sp_n1 sn_n1 op_n1 on_n1 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n2 sp_n2 sn_n2 op_n2 on_n2 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n3 sp_n3 sn_n3 op_n3 on_n3 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n4 sp_n4 sn_n4 op_n4 on_n4 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n5 sp_n5 sn_n5 op_n5 on_n5 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n6 sp_n6 sn_n6 op_n6 on_n6 fg_tia aol={A_ol} rfb={R_fb}
+Xt_n7 sp_n7 sn_n7 op_n7 on_n7 fg_tia aol={A_ol} rfb={R_fb}
+
+* ============================================================================
+* CIRCUIT B: Spec 15 Padring ESD TVS Surge Clamp Survival
+* I_surge = 8.0 A peak pulse, TVS V_br = 2.2 V, R_dyn = 0.25 ohm
+* Series limit resistor R_ser = 50 ohm, internal gate leak R_gate = 1 Mohm
+* Oxide breakdown ceiling V_ox_max = 5.5 V
+* ============================================================================
+Isurge 0 esd_pad PULSE(0 8.0 2n 1n 1n 20n 100n)
+* Piecewise-linear bidirectional TVS clamp: conducts when V > V_br = 2.2 V with R_dyn = 0.25 ohm
+Btvs esd_pad 0 i = {1e-12*v(esd_pad) + max(0, v(esd_pad) - 2.2) / 0.25}
+Rser esd_pad esd_gate 50
+Rgate_leak esd_gate 0 1e6
+Cgate esd_gate 0 50f
+
+.control
+  op
+  let v_tile0_p = (v(op_p0)-v(on_p0)) + (v(op_p1)-v(on_p1)) + (v(op_p2)-v(on_p2)) + (v(op_p3)-v(on_p3))
+  let v_tile1_p = (v(op_p4)-v(on_p4)) + (v(op_p5)-v(on_p5)) + (v(op_p6)-v(on_p6)) + (v(op_p7)-v(on_p7))
+  let v_mac_exact = v_tile0_p + v_tile1_p
+
+  let v_tile0_n = (v(op_n0)-v(on_n0)) + (v(op_n1)-v(on_n1)) + (v(op_n2)-v(on_n2)) + (v(op_n3)-v(on_n3))
+  let v_tile1_n = (v(op_n4)-v(on_n4)) + (v(op_n5)-v(on_n5)) + (v(op_n6)-v(on_n6)) + (v(op_n7)-v(on_n7))
+  let v_mac_naive = v_tile0_n + v_tile1_n
+
+  * Exact mathematical reference: -R_fb * (A_ol/(1+A_ol)) * sum_{k=0}^7 2*(gp_k - gm_k)*x_k
+  let i_dot_ref = 0.006060000000000
+  let v_dot_ref = -1000.0 * (10000.0 / 10001.0) * i_dot_ref
+
+  let err_exact_V = abs(v_mac_exact - v_dot_ref)
+  let pct_exact   = 100.0 * err_exact_V / abs(v_dot_ref)
+  let err_naive_V = abs(v_mac_naive - v_dot_ref)
+  let pct_naive   = 100.0 * err_naive_V / abs(v_dot_ref)
+
+  echo "=== CIRCUIT A: 2-TILE x 4-ROW SHEAF AI MAC ACCELERATOR ==="
+  print v_tile0_p v_tile1_p v_mac_exact v_dot_ref
+  print err_exact_V pct_exact
+  print v_mac_naive err_naive_V pct_naive
+
+  tran 0.2n 40n
+  meas tran v_pad_peak MAX v(esd_pad)
+  meas tran v_gate_peak MAX v(esd_gate)
+  let i_gate = v(esd_gate) / 1e6
+  meas tran i_gate_peak MAX i_gate
+  echo "=== CIRCUIT B: SPEC 15 ESD TVS CLAMP SURVIVAL ==="
+  print v_pad_peak v_gate_peak i_gate_peak
+  quit
+.endc
+.end

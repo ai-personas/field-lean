@@ -1,0 +1,132 @@
+* B192_06: 4D Second-Chern Hall-Pump Tensor & Zobel Wirebond-Decap Network
+* Self-contained ngspice-39 deck (no external dependencies)
+
+.subckt Y4D_POS n1 n2 n3 n4
+R1 n1 0 100
+R2 n2 0 100
+R3 n3 0 100
+R4 n4 0 100
+G12 n1 0 n2 0 0.003
+G21 n2 0 n1 0 -0.003
+G13 n1 0 n3 0 0.004
+G31 n3 0 n1 0 -0.004
+G14 n1 0 n4 0 -0.0035
+G41 n4 0 n1 0 0.0035
+G23 n2 0 n3 0 0.0025
+G32 n3 0 n2 0 -0.0025
+G24 n2 0 n4 0 0.0015
+G42 n4 0 n2 0 -0.0015
+G34 n3 0 n4 0 0.002
+G43 n4 0 n3 0 -0.002
+.ends Y4D_POS
+
+
+.subckt Y4D_NEG n1 n2 n3 n4
+R1 n1 0 100
+R2 n2 0 100
+R3 n3 0 100
+R4 n4 0 100
+G12 n1 0 n2 0 -0.003
+G21 n2 0 n1 0 0.003
+G13 n1 0 n3 0 -0.004
+G31 n3 0 n1 0 0.004
+G14 n1 0 n4 0 0.0035
+G41 n4 0 n1 0 -0.0035
+G23 n2 0 n3 0 -0.0025
+G32 n3 0 n2 0 0.0025
+G24 n2 0 n4 0 -0.0015
+G42 n4 0 n2 0 0.0015
+G34 n3 0 n4 0 -0.002
+G43 n4 0 n3 0 0.002
+.ends Y4D_NEG
+
+
+* --- 4-port admittance testbeds (AC 1 kHz - 100 MHz) ---
+* Drive port 2 of Y4D(+F) to measure Y12(+F)
+Xp2 p2_1 p2_2 p2_3 p2_4 Y4D_POS
+Vp2_1 p2_1 0 AC 0
+Vp2_2 p2_2 0 AC 1
+Vp2_3 p2_3 0 AC 0
+Vp2_4 p2_4 0 AC 0
+
+* Drive port 1 of Y4D(-F) to measure Y21(-F) and Y41(-F)
+Xn1 n1_1 n1_2 n1_3 n1_4 Y4D_NEG
+Vn1_1 n1_1 0 AC 1
+Vn1_2 n1_2 0 AC 0
+Vn1_3 n1_3 0 AC 0
+Vn1_4 n1_4 0 AC 0
+
+* Drive port 4 of Y4D(+F) to measure Y14(+F)
+Xp4 p4_1 p4_2 p4_3 p4_4 Y4D_POS
+Vp4_1 p4_1 0 AC 0
+Vp4_2 p4_2 0 AC 0
+Vp4_3 p4_3 0 AC 0
+Vp4_4 p4_4 0 AC 1
+
+* --- Power balance testbed (DC asymmetric excitation) ---
+Xpow pw_1 pw_2 pw_3 pw_4 Y4D_POS
+Vpw1 pw_1 0 DC 1.0
+Vpw2 pw_2 0 DC -0.7
+Vpw3 pw_3 0 DC 1.3
+Vpw4 pw_4 0 DC 0.4
+
+* --- Wirebond-Decap PDN testbed (1 kHz - 1 GHz) ---
+* Undamped parallel (L_pkg + R_bond) || (C_d + R_esr)
+Iundamp u_node 0 AC 1
+L_u u_node u_mid 2.5e-09
+Rb_u u_mid 0 0.05
+C_u u_node u_cmid 1e-09
+Re_u u_cmid 0 0.05
+
+* Exact Zobel-Heaviside damped (L_pkg + R_d) || (C_d + R_d), R_d = sqrt(L_pkg/C_d)
+Izob z_node 0 AC 1
+L_z z_node z_mid 2.5e-09
+Rd1_z z_mid 0 1.58113883008
+C_z z_node z_cmid 1e-09
+Rd2_z z_cmid 0 1.58113883008
+
+* Multi-finger N=4 parallel bondwire scaling (L_pkg/4 + R_d/4) || (4*C_d + R_d/4)
+Izob4 z4_node 0 AC 1
+L_z4 z4_node z4_mid 6.25e-10
+Rd1_z4 z4_mid 0 0.395284707521
+C_z4 z4_node z4_cmid 4e-09
+Rd2_z4 z4_cmid 0 0.395284707521
+
+.control
+set numdgt=12
+op
+let p_total = -(v(pw_1)*i(Vpw1) + v(pw_2)*i(Vpw2) + v(pw_3)*i(Vpw3) + v(pw_4)*i(Vpw4))
+let p_ohmic = 0.01 * (v(pw_1)*v(pw_1) + v(pw_2)*v(pw_2) + v(pw_3)*v(pw_3) + v(pw_4)*v(pw_4))
+let p_err = abs(p_total - p_ohmic)
+echo "POWER_TOTAL=" $&p_total
+echo "POWER_OHMIC=" $&p_ohmic
+echo "POWER_ERR=" $&p_err
+
+ac dec 100 1k 100Meg
+let y12_pos = -real(i(Vp2_1))
+let y21_neg = -real(i(Vn1_2))
+let y14_pos = -real(i(Vp4_1))
+let y41_neg = -real(i(Vn1_4))
+let err_12 = abs(y12_pos - y21_neg)
+let err_14 = abs(y14_pos - y41_neg)
+meas ac max_err_12 MAX err_12 FROM=1k TO=100Meg
+meas ac max_err_14 MAX err_14 FROM=1k TO=100Meg
+meas ac y12_mid FIND y12_pos AT=1Meg
+meas ac y21_mid FIND y21_neg AT=1Meg
+meas ac y14_mid FIND y14_pos AT=1Meg
+meas ac y41_mid FIND y41_neg AT=1Meg
+
+ac dec 500 1k 1G
+let zu_mag = vm(u_node)
+let zz_mag = vm(z_node)
+let zz4_mag = vm(z4_node)
+meas ac zu_peak MAX zu_mag FROM=1k TO=1G
+meas ac zz_min MIN zz_mag FROM=1k TO=1G
+meas ac zz_max MAX zz_mag FROM=1k TO=1G
+meas ac zz4_min MIN zz4_mag FROM=1k TO=1G
+meas ac zz4_max MAX zz4_mag FROM=1k TO=1G
+let peak_atten_db = 20*log10(zu_peak/zz_max)
+echo "PEAK_ATTEN_DB=" $&peak_atten_db
+quit
+.endc
+.end

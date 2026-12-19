@@ -1,0 +1,192 @@
+* B192_12: 8-Channel Octonionic Left-Alternative MIMO Bus Equalizer & Weil 2-Jet Power Shielding
+* Self-contained ngspice-39 COTS benchmark netlist.
+*
+* Section A: 8-Channel Octonionic Cayley-Dickson MIMO Mixer L_x & Conjugate Equalizer (1/8) L_{x*}
+*   Mixing vector: x = [1, 1, 1, 1, 1, 1, 1, 1], ||x||^2 = 8
+*   Input vector:  y = [0.10, -0.20, 0.30, -0.40, 0.50, -0.60, 0.70, -0.80] V (||y||^2 = 2.04 V^2)
+*   Mixer output:  z = L_x * y (||z||^2 = 8 * 2.04 = 16.32 V^2)
+*   Equalizer:     y_rec = (1/8) * L_{x*} * z using R_sum = 8 kOhm, R_fb = 1 kOhm inverting summers
+*                  driven by high-gain precision op-amp VCVS (gain 1e15) + unit sign inverters.
+*
+* Section B: Weil 2-Jet Stationary Impedance-Matched Power Transfer
+*   Source: V_s = 1.0 V DC, R_src = 50 Ohm
+*   Nominal load: R_load_nom = 50.0 Ohm
+*   +5% COTS tolerance load: R_load_p5 = 52.5 Ohm
+*   Expected power loss: 1/1681 = 0.059488% (-0.002584 dB), 84.05x shielded vs 5% load drift.
+
+* ---- Circuit A: Input Data Bus y_0..y_7 ----
+Vy0 y0 0 DC  0.10
+Vy1 y1 0 DC -0.20
+Vy2 y2 0 DC  0.30
+Vy3 y3 0 DC -0.40
+Vy4 y4 0 DC  0.50
+Vy5 y5 0 DC -0.60
+Vy6 y6 0 DC  0.70
+Vy7 y7 0 DC -0.80
+
+* ---- Octonionic Mixing Matrix L_x (Cayley-Dickson product x * y) ----
+* Row 0: [+1, -1, -1, -1, -1, -1, -1, -1]
+Bz0 z0 0 V =  v(y0) - v(y1) - v(y2) - v(y3) - v(y4) - v(y5) - v(y6) - v(y7)
+* Row 1: [+1, +1, -1, +1, -1, +1, +1, -1]
+Bz1 z1 0 V =  v(y0) + v(y1) - v(y2) + v(y3) - v(y4) + v(y5) + v(y6) - v(y7)
+* Row 2: [+1, +1, +1, -1, -1, -1, +1, +1]
+Bz2 z2 0 V =  v(y0) + v(y1) + v(y2) - v(y3) - v(y4) - v(y5) + v(y6) + v(y7)
+* Row 3: [+1, -1, +1, +1, -1, +1, -1, +1]
+Bz3 z3 0 V =  v(y0) - v(y1) + v(y2) + v(y3) - v(y4) + v(y5) - v(y6) + v(y7)
+* Row 4: [+1, +1, +1, +1, +1, -1, -1, -1]
+Bz4 z4 0 V =  v(y0) + v(y1) + v(y2) + v(y3) + v(y4) - v(y5) - v(y6) - v(y7)
+* Row 5: [+1, -1, +1, -1, +1, +1, +1, -1]
+Bz5 z5 0 V =  v(y0) - v(y1) + v(y2) - v(y3) + v(y4) + v(y5) + v(y6) - v(y7)
+* Row 6: [+1, -1, -1, +1, +1, -1, +1, +1]
+Bz6 z6 0 V =  v(y0) - v(y1) - v(y2) + v(y3) + v(y4) - v(y5) + v(y6) + v(y7)
+* Row 7: [+1, +1, -1, -1, +1, +1, -1, +1]
+Bz7 z7 0 V =  v(y0) + v(y1) - v(y2) - v(y3) + v(y4) + v(y5) - v(y6) + v(y7)
+
+* Inverted rails nz_k = -z_k for R_sum = 8k / R_fb = 1k inverting summer sign control
+Enz0 nz0 0 0 z0 1
+Enz1 nz1 0 0 z1 1
+Enz2 nz2 0 0 z2 1
+Enz3 nz3 0 0 z3 1
+Enz4 nz4 0 0 z4 1
+Enz5 nz5 0 0 z5 1
+Enz6 nz6 0 0 z6 1
+Enz7 nz7 0 0 z7 1
+
+* ---- Left-Alternative Conjugate Equalizer: y_rec = (1/8) * L_{x*} * z (L_{x*} = L_x^T) ----
+* Because an inverting summer computes -(1/8) sum(w_j * z_j), feed nz_j for +1 and z_j for -1.
+* Col 0 of L_x: [+1, +1, +1, +1, +1, +1, +1, +1]
+R0_0 nz0 s0 8k
+R0_1 nz1 s0 8k
+R0_2 nz2 s0 8k
+R0_3 nz3 s0 8k
+R0_4 nz4 s0 8k
+R0_5 nz5 s0 8k
+R0_6 nz6 s0 8k
+R0_7 nz7 s0 8k
+Rf0 s0 yr0 1k
+Eop0 yr0 0 0 s0 1e15
+
+* Col 1 of L_x: [-1, +1, +1, -1, +1, -1, -1, +1]
+R1_0 z0  s1 8k
+R1_1 nz1 s1 8k
+R1_2 nz2 s1 8k
+R1_3 z3  s1 8k
+R1_4 nz4 s1 8k
+R1_5 z5  s1 8k
+R1_6 z6  s1 8k
+R1_7 nz7 s1 8k
+Rf1 s1 yr1 1k
+Eop1 yr1 0 0 s1 1e15
+
+* Col 2 of L_x: [-1, -1, +1, +1, +1, +1, -1, -1]
+R2_0 z0  s2 8k
+R2_1 z1  s2 8k
+R2_2 nz2 s2 8k
+R2_3 nz3 s2 8k
+R2_4 nz4 s2 8k
+R2_5 nz5 s2 8k
+R2_6 z6  s2 8k
+R2_7 z7  s2 8k
+Rf2 s2 yr2 1k
+Eop2 yr2 0 0 s2 1e15
+
+* Col 3 of L_x: [-1, +1, -1, +1, +1, -1, +1, -1]
+R3_0 z0  s3 8k
+R3_1 nz1 s3 8k
+R3_2 z2  s3 8k
+R3_3 nz3 s3 8k
+R3_4 nz4 s3 8k
+R3_5 z5  s3 8k
+R3_6 nz6 s3 8k
+R3_7 z7  s3 8k
+Rf3 s3 yr3 1k
+Eop3 yr3 0 0 s3 1e15
+
+* Col 4 of L_x: [-1, -1, -1, -1, +1, +1, +1, +1]
+R4_0 z0  s4 8k
+R4_1 z1  s4 8k
+R4_2 z2  s4 8k
+R4_3 z3  s4 8k
+R4_4 nz4 s4 8k
+R4_5 nz5 s4 8k
+R4_6 nz6 s4 8k
+R4_7 nz7 s4 8k
+Rf4 s4 yr4 1k
+Eop4 yr4 0 0 s4 1e15
+
+* Col 5 of L_x: [-1, +1, -1, +1, -1, +1, -1, +1]
+R5_0 z0  s5 8k
+R5_1 nz1 s5 8k
+R5_2 z2  s5 8k
+R5_3 nz3 s5 8k
+R5_4 z4  s5 8k
+R5_5 nz5 s5 8k
+R5_6 z6  s5 8k
+R5_7 nz7 s5 8k
+Rf5 s5 yr5 1k
+Eop5 yr5 0 0 s5 1e15
+
+* Col 6 of L_x: [-1, +1, +1, -1, -1, +1, +1, -1]
+R6_0 z0  s6 8k
+R6_1 nz1 s6 8k
+R6_2 nz2 s6 8k
+R6_3 z3  s6 8k
+R6_4 z4  s6 8k
+R6_5 nz5 s6 8k
+R6_6 nz6 s6 8k
+R6_7 z7  s6 8k
+Rf6 s6 yr6 1k
+Eop6 yr6 0 0 s6 1e15
+
+* Col 7 of L_x: [-1, -1, +1, +1, -1, -1, +1, +1]
+R7_0 z0  s7 8k
+R7_1 z1  s7 8k
+R7_2 nz2 s7 8k
+R7_3 nz3 s7 8k
+R7_4 z4  s7 8k
+R7_5 z5  s7 8k
+R7_6 nz6 s7 8k
+R7_7 nz7 s7 8k
+Rf7 s7 yr7 1k
+Eop7 yr7 0 0 s7 1e15
+
+* ---- Circuit B: Weil 2-Jet Stationary Impedance-Matched Power Transfer ----
+Vs_nom  vn_s 0 DC 1.0
+Rsrc_n  vn_s vn_l 50.0
+Rload_n vn_l 0    50.0
+
+Vs_p5   vp_s 0 DC 1.0
+Rsrc_p  vp_s vp_l 50.0
+Rload_p vp_l 0    52.5
+
+.control
+  op
+  echo "=== OCTONION_MIXER_POWER ==="
+  let y_pow = v(y0)*v(y0) + v(y1)*v(y1) + v(y2)*v(y2) + v(y3)*v(y3) + v(y4)*v(y4) + v(y5)*v(y5) + v(y6)*v(y6) + v(y7)*v(y7)
+  let z_pow = v(z0)*v(z0) + v(z1)*v(z1) + v(z2)*v(z2) + v(z3)*v(z3) + v(z4)*v(z4) + v(z5)*v(z5) + v(z6)*v(z6) + v(z7)*v(z7)
+  print y_pow z_pow
+  echo "=== OCTONION_EQUALIZER_RECOVERY ==="
+  let e0 = abs(v(yr0) - v(y0))
+  let e1 = abs(v(yr1) - v(y1))
+  let e2 = abs(v(yr2) - v(y2))
+  let e3 = abs(v(yr3) - v(y3))
+  let e4 = abs(v(yr4) - v(y4))
+  let e5 = abs(v(yr5) - v(y5))
+  let e6 = abs(v(yr6) - v(y6))
+  let e7 = abs(v(yr7) - v(y7))
+  let max_err = max(max(max(e0,e1),max(e2,e3)),max(max(e4,e5),max(e6,e7)))
+  print v(yr0) v(yr1) v(yr2) v(yr3) v(yr4) v(yr5) v(yr6) v(yr7)
+  print max_err
+  echo "=== WEIL_2JET_POWER_SHIELD ==="
+  let p_nom = v(vn_l)*v(vn_l)/50.0
+  let p_p5  = v(vp_l)*v(vp_l)/52.5
+  let p_loss_frac = 1.0 - (p_p5 / p_nom)
+  let p_loss_pct  = 100.0 * p_loss_frac
+  let p_loss_db   = 10.0 * log10(p_p5 / p_nom)
+  let v_div_shift_pct = 100.0 * (v(vp_l) - v(vn_l)) / v(vn_l)
+  let shield_vs_tol = 5.0 / p_loss_pct
+  let shield_vs_div = v_div_shift_pct / p_loss_pct
+  print p_nom p_p5 p_loss_frac p_loss_pct p_loss_db v_div_shift_pct shield_vs_tol shield_vs_div
+  quit
+.endc
+.end

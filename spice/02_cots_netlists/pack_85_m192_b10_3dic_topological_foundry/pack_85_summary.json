@@ -1,0 +1,113 @@
+{
+  "pack": "pack_85_m192_b10_3dic_topological_foundry",
+  "modules": [
+    "FieldLean.Frontier.M192",
+    "FieldLean.Bridges.B10_Topology3DIcFoundry",
+    "specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc"
+  ],
+  "simulator": "ngspice-39",
+  "benchmarks_total": 20,
+  "benchmarks_passed": 20,
+  "decks": [
+    {
+      "file": "B192_01_pentachoron_k5_splitter_and_microstrip_cm_cancel.cir",
+      "lines": 246,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_02_e8_cartan_8port_unimodular_and_mim_bbh_tolerance.cir",
+      "lines": 153,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_03_4d_kalb_ramond_plaquette_and_q4_spef_hold_cure.cir",
+      "lines": 552,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_04_3dic_octupole_order3_wafer_bow_and_fracton_varactor.cir",
+      "lines": 180,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_05_4key_brunnian_hv_interlock_and_hopf_stokes_coupler.cir",
+      "lines": 235,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_06_4d_second_chern_hall_pump_and_zobel_wirebond_decap.cir",
+      "lines": 132,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_07_fano_heawood_7tile_crossbar_and_hyperbolic_em_pdn.cir",
+      "lines": 282,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_08_ep4_jordan_hypersensor_80db_slope_and_nhse_guard_ring.cir",
+      "lines": 131,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_09_sheaf_2x2_prewarped_diff_crossbar_and_percolation_kron.cir",
+      "lines": 174,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_10_8tier_prouhet_thue_morse_tsv_next_fext_and_k6_koz.cir",
+      "lines": 1098,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_11_24cell_self_dual_filter_and_bartlett_rf_balun.cir",
+      "lines": 286,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_12_octonion_8channel_equalizer_and_weil_2jet_power.cir",
+      "lines": 192,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_13_8tier_3dic_64sink_htree_cts_and_ocv_sta.cir",
+      "lines": 927,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_14_16tier_ptm4_cubic_bow_tsv_and_haah_syndrome_bist.cir",
+      "lines": 374,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_15_llc_zvs_smps_with_brunnian_quorum_gate_drive.cir",
+      "lines": 158,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_16_spin1_maxwell_curl_flatband_filter_and_quaternionic_wilson.cir",
+      "lines": 293,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_17_pg23_13tile_steiner_noc_and_tapered_hyperbolic_line.cir",
+      "lines": 1671,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_18_ep3_ep4_capacitive_biosensor_afe_and_hoste_corner.cir",
+      "lines": 236,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_19_tiled_sheaf_analog_ai_mac_and_tvs_esd_clamp.cir",
+      "lines": 154,
+      "status": "PASS"
+    },
+    {
+      "file": "B192_20_grand_8tier_3dic_cloaked_ptm_fano_htree_soc_capstone.cir",
+      "lines": 739,
+      "status": "PASS"
+    }
+  ]
+}

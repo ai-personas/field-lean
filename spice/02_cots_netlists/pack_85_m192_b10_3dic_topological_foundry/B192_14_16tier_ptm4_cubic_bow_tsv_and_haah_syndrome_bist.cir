@@ -1,0 +1,374 @@
+* B192_14: 16-Tier Prouhet-Thue-Morse (PTM_4) Cubic-Gradient-Immune 3D-IC TSV Bus
+*          and 2x2x2 Dual-Stalk Haah Cubic Stabilizer Syndrome BIST
+* Simulator: ngspice-39 batch mode (self-contained, relative paths only)
+
+.options reltol=1e-12 abstol=1e-18 vntol=1e-14
+
+* ----------------------------------------------------------------------------
+* Parameters for 16-tier 3D-IC TSV stack (z = 0..15):
+*   R_tsv = 30 mOhm, L_tsv = 45 pH, C_sub = 25 fF, Z0 = 50 Ohm
+*   Cubic thermal + mechanical S-bow mutual coupling:
+*     C_m(z) = 8f + 1.2f*z + 0.25f*z^2 + 0.04f*z^3
+* ----------------------------------------------------------------------------
+.param Rtsv = 30m
+.param Ltsv = 45p
+.param Csub = 25f
+.param Z0   = 50
+.func Cm(z) { (8.0 + 1.2*z + 0.25*z*z + 0.04*z*z*z) * 1e-15 }
+
+* Differential aggressor drive (+0.5 V / -0.5 V AC -> 1.0 Vpp differential)
+V_agp ag_sp 0 AC 0.5
+V_agn ag_sn 0 AC -0.5
+R_agp ag_sp agp_0 {Z0}
+R_agn ag_sn agn_0 {Z0}
+
+* Build 16-tier shared aggressor backbone
+.subckt tsv_tier in out
+  R1 in mid {Rtsv}
+  L1 mid out {Ltsv}
+  C1 out 0 {Csub}
+.ends
+
+* Helper subcircuit for one polarity-twisted mutual coupling stage
+* pol=+1 couples agp->vp, agn->vn; pol=-1 couples agp->vn, agn->vp
+.subckt cm_pos ap an vp vn cval=8f
+  C_p ap vp {cval}
+  C_n an vn {cval}
+.ends
+
+.subckt cm_neg ap an vp vn cval=8f
+  C_p ap vn {cval}
+  C_n an vp {cval}
+.ends
+
+* Aggressor 16-tier backbone (z = 0..15)
+Xagp0  agp_0  agp_1  tsv_tier
+Xagp1  agp_1  agp_2  tsv_tier
+Xagp2  agp_2  agp_3  tsv_tier
+Xagp3  agp_3  agp_4  tsv_tier
+Xagp4  agp_4  agp_5  tsv_tier
+Xagp5  agp_5  agp_6  tsv_tier
+Xagp6  agp_6  agp_7  tsv_tier
+Xagp7  agp_7  agp_8  tsv_tier
+Xagp8  agp_8  agp_9  tsv_tier
+Xagp9  agp_9  agp_10 tsv_tier
+Xagp10 agp_10 agp_11 tsv_tier
+Xagp11 agp_11 agp_12 tsv_tier
+Xagp12 agp_12 agp_13 tsv_tier
+Xagp13 agp_13 agp_14 tsv_tier
+Xagp14 agp_14 agp_15 tsv_tier
+Xagp15 agp_15 agp_16 tsv_tier
+R_agp_end agp_16 0 {Z0}
+
+Xagn0  agn_0  agn_1  tsv_tier
+Xagn1  agn_1  agn_2  tsv_tier
+Xagn2  agn_2  agn_3  tsv_tier
+Xagn3  agn_3  agn_4  tsv_tier
+Xagn4  agn_4  agn_5  tsv_tier
+Xagn5  agn_5  agn_6  tsv_tier
+Xagn6  agn_6  agn_7  tsv_tier
+Xagn7  agn_7  agn_8  tsv_tier
+Xagn8  agn_8  agn_9  tsv_tier
+Xagn9  agn_9  agn_10 tsv_tier
+Xagn10 agn_10 agn_11 tsv_tier
+Xagn11 agn_11 agn_12 tsv_tier
+Xagn12 agn_12 agn_13 tsv_tier
+Xagn13 agn_13 agn_14 tsv_tier
+Xagn14 agn_14 agn_15 tsv_tier
+Xagn15 agn_15 agn_16 tsv_tier
+R_agn_end agn_16 0 {Z0}
+
+* ============================================================================
+* SECTION A: 16-Tier Differential Victim TSV Stacks (4 Twist Topologies)
+* ============================================================================
+
+* (1) Untwisted 16-tier: all +1
+R_un_p0 up0 0 {Z0}
+R_un_n0 un0 0 {Z0}
+Xunp0  up0  up1  tsv_tier
+Xunp1  up1  up2  tsv_tier
+Xunp2  up2  up3  tsv_tier
+Xunp3  up3  up4  tsv_tier
+Xunp4  up4  up5  tsv_tier
+Xunp5  up5  up6  tsv_tier
+Xunp6  up6  up7  tsv_tier
+Xunp7  up7  up8  tsv_tier
+Xunp8  up8  up9  tsv_tier
+Xunp9  up9  up10 tsv_tier
+Xunp10 up10 up11 tsv_tier
+Xunp11 up11 up12 tsv_tier
+Xunp12 up12 up13 tsv_tier
+Xunp13 up13 up14 tsv_tier
+Xunp14 up14 up15 tsv_tier
+Xunp15 up15 up16 tsv_tier
+R_un_p16 up16 0 {Z0}
+
+Xunn0  un0  un1  tsv_tier
+Xunn1  un1  un2  tsv_tier
+Xunn2  un2  un3  tsv_tier
+Xunn3  un3  un4  tsv_tier
+Xunn4  un4  un5  tsv_tier
+Xunn5  un5  un6  tsv_tier
+Xunn6  un6  un7  tsv_tier
+Xunn7  un7  un8  tsv_tier
+Xunn8  un8  un9  tsv_tier
+Xunn9  un9  un10 tsv_tier
+Xunn10 un10 un11 tsv_tier
+Xunn11 un11 un12 tsv_tier
+Xunn12 un12 un13 tsv_tier
+Xunn13 un13 un14 tsv_tier
+Xunn14 un14 un15 tsv_tier
+Xunn15 un15 un16 tsv_tier
+R_un_n16 un16 0 {Z0}
+
+Xcu0  agp_0  agn_0  up0  un0  cm_pos cval={Cm(0)}
+Xcu1  agp_1  agn_1  up1  un1  cm_pos cval={Cm(1)}
+Xcu2  agp_2  agn_2  up2  un2  cm_pos cval={Cm(2)}
+Xcu3  agp_3  agn_3  up3  un3  cm_pos cval={Cm(3)}
+Xcu4  agp_4  agn_4  up4  un4  cm_pos cval={Cm(4)}
+Xcu5  agp_5  agn_5  up5  un5  cm_pos cval={Cm(5)}
+Xcu6  agp_6  agn_6  up6  un6  cm_pos cval={Cm(6)}
+Xcu7  agp_7  agn_7  up7  un7  cm_pos cval={Cm(7)}
+Xcu8  agp_8  agn_8  up8  un8  cm_pos cval={Cm(8)}
+Xcu9  agp_9  agn_9  up9  un9  cm_pos cval={Cm(9)}
+Xcu10 agp_10 agn_10 up10 un10 cm_pos cval={Cm(10)}
+Xcu11 agp_11 agn_11 up11 un11 cm_pos cval={Cm(11)}
+Xcu12 agp_12 agn_12 up12 un12 cm_pos cval={Cm(12)}
+Xcu13 agp_13 agn_13 up13 un13 cm_pos cval={Cm(13)}
+Xcu14 agp_14 agn_14 up14 un14 cm_pos cval={Cm(14)}
+Xcu15 agp_15 agn_15 up15 un15 cm_pos cval={Cm(15)}
+
+* (2) 4-Tier Repeated PTM_2 ([+1,-1,-1,+1] x 4)
+R_p2_p0 p2p0 0 {Z0}
+R_p2_n0 p2n0 0 {Z0}
+Xp2p0  p2p0  p2p1  tsv_tier
+Xp2p1  p2p1  p2p2  tsv_tier
+Xp2p2  p2p2  p2p3  tsv_tier
+Xp2p3  p2p3  p2p4  tsv_tier
+Xp2p4  p2p4  p2p5  tsv_tier
+Xp2p5  p2p5  p2p6  tsv_tier
+Xp2p6  p2p6  p2p7  tsv_tier
+Xp2p7  p2p7  p2p8  tsv_tier
+Xp2p8  p2p8  p2p9  tsv_tier
+Xp2p9  p2p9  p2p10 tsv_tier
+Xp2p10 p2p10 p2p11 tsv_tier
+Xp2p11 p2p11 p2p12 tsv_tier
+Xp2p12 p2p12 p2p13 tsv_tier
+Xp2p13 p2p13 p2p14 tsv_tier
+Xp2p14 p2p14 p2p15 tsv_tier
+Xp2p15 p2p15 p2p16 tsv_tier
+R_p2_p16 p2p16 0 {Z0}
+
+Xp2n0  p2n0  p2n1  tsv_tier
+Xp2n1  p2n1  p2n2  tsv_tier
+Xp2n2  p2n2  p2n3  tsv_tier
+Xp2n3  p2n3  p2n4  tsv_tier
+Xp2n4  p2n4  p2n5  tsv_tier
+Xp2n5  p2n5  p2n6  tsv_tier
+Xp2n6  p2n6  p2n7  tsv_tier
+Xp2n7  p2n7  p2n8  tsv_tier
+Xp2n8  p2n8  p2n9  tsv_tier
+Xp2n9  p2n9  p2n10 tsv_tier
+Xp2n10 p2n10 p2n11 tsv_tier
+Xp2n11 p2n11 p2n12 tsv_tier
+Xp2n12 p2n12 p2n13 tsv_tier
+Xp2n13 p2n13 p2n14 tsv_tier
+Xp2n14 p2n14 p2n15 tsv_tier
+Xp2n15 p2n15 p2n16 tsv_tier
+R_p2_n16 p2n16 0 {Z0}
+
+Xc2_0  agp_0  agn_0  p2p0  p2n0  cm_pos cval={Cm(0)}
+Xc2_1  agp_1  agn_1  p2p1  p2n1  cm_neg cval={Cm(1)}
+Xc2_2  agp_2  agn_2  p2p2  p2n2  cm_neg cval={Cm(2)}
+Xc2_3  agp_3  agn_3  p2p3  p2n3  cm_pos cval={Cm(3)}
+Xc2_4  agp_4  agn_4  p2p4  p2n4  cm_pos cval={Cm(4)}
+Xc2_5  agp_5  agn_5  p2p5  p2n5  cm_neg cval={Cm(5)}
+Xc2_6  agp_6  agn_6  p2p6  p2n6  cm_neg cval={Cm(6)}
+Xc2_7  agp_7  agn_7  p2p7  p2n7  cm_pos cval={Cm(7)}
+Xc2_8  agp_8  agn_8  p2p8  p2n8  cm_pos cval={Cm(8)}
+Xc2_9  agp_9  agn_9  p2p9  p2n9  cm_neg cval={Cm(9)}
+Xc2_10 agp_10 agn_10 p2p10 p2n10 cm_neg cval={Cm(10)}
+Xc2_11 agp_11 agn_11 p2p11 p2n11 cm_pos cval={Cm(11)}
+Xc2_12 agp_12 agn_12 p2p12 p2n12 cm_pos cval={Cm(12)}
+Xc2_13 agp_13 agn_13 p2p13 p2n13 cm_neg cval={Cm(13)}
+Xc2_14 agp_14 agn_14 p2p14 p2n14 cm_neg cval={Cm(14)}
+Xc2_15 agp_15 agn_15 p2p15 p2n15 cm_pos cval={Cm(15)}
+
+* (3) 8-Tier Repeated PTM_3 ([+1,-1,-1,+1,-1,+1,+1,-1] x 2)
+R_p3_p0 p3p0 0 {Z0}
+R_p3_n0 p3n0 0 {Z0}
+Xp3p0  p3p0  p3p1  tsv_tier
+Xp3p1  p3p1  p3p2  tsv_tier
+Xp3p2  p3p2  p3p3  tsv_tier
+Xp3p3  p3p3  p3p4  tsv_tier
+Xp3p4  p3p4  p3p5  tsv_tier
+Xp3p5  p3p5  p3p6  tsv_tier
+Xp3p6  p3p6  p3p7  tsv_tier
+Xp3p7  p3p7  p3p8  tsv_tier
+Xp3p8  p3p8  p3p9  tsv_tier
+Xp3p9  p3p9  p3p10 tsv_tier
+Xp3p10 p3p10 p3p11 tsv_tier
+Xp3p11 p3p11 p3p12 tsv_tier
+Xp3p12 p3p12 p3p13 tsv_tier
+Xp3p13 p3p13 p3p14 tsv_tier
+Xp3p14 p3p14 p3p15 tsv_tier
+Xp3p15 p3p15 p3p16 tsv_tier
+R_p3_p16 p3p16 0 {Z0}
+
+Xp3n0  p3n0  p3n1  tsv_tier
+Xp3n1  p3n1  p3n2  tsv_tier
+Xp3n2  p3n2  p3n3  tsv_tier
+Xp3n3  p3n3  p3n4  tsv_tier
+Xp3n4  p3n4  p3n5  tsv_tier
+Xp3n5  p3n5  p3n6  tsv_tier
+Xp3n6  p3n6  p3n7  tsv_tier
+Xp3n7  p3n7  p3n8  tsv_tier
+Xp3n8  p3n8  p3n9  tsv_tier
+Xp3n9  p3n9  p3n10 tsv_tier
+Xp3n10 p3n10 p3n11 tsv_tier
+Xp3n11 p3n11 p3n12 tsv_tier
+Xp3n12 p3n12 p3n13 tsv_tier
+Xp3n13 p3n13 p3n14 tsv_tier
+Xp3n14 p3n14 p3n15 tsv_tier
+Xp3n15 p3n15 p3n16 tsv_tier
+R_p3_n16 p3n16 0 {Z0}
+
+Xc3_0  agp_0  agn_0  p3p0  p3n0  cm_pos cval={Cm(0)}
+Xc3_1  agp_1  agn_1  p3p1  p3n1  cm_neg cval={Cm(1)}
+Xc3_2  agp_2  agn_2  p3p2  p3n2  cm_neg cval={Cm(2)}
+Xc3_3  agp_3  agn_3  p3p3  p3n3  cm_pos cval={Cm(3)}
+Xc3_4  agp_4  agn_4  p3p4  p3n4  cm_neg cval={Cm(4)}
+Xc3_5  agp_5  agn_5  p3p5  p3n5  cm_pos cval={Cm(5)}
+Xc3_6  agp_6  agn_6  p3p6  p3n6  cm_pos cval={Cm(6)}
+Xc3_7  agp_7  agn_7  p3p7  p3n7  cm_neg cval={Cm(7)}
+Xc3_8  agp_8  agn_8  p3p8  p3n8  cm_pos cval={Cm(8)}
+Xc3_9  agp_9  agn_9  p3p9  p3n9  cm_neg cval={Cm(9)}
+Xc3_10 agp_10 agn_10 p3p10 p3n10 cm_neg cval={Cm(10)}
+Xc3_11 agp_11 agn_11 p3p11 p3n11 cm_pos cval={Cm(11)}
+Xc3_12 agp_12 agn_12 p3p12 p3n12 cm_neg cval={Cm(12)}
+Xc3_13 agp_13 agn_13 p3p13 p3n13 cm_pos cval={Cm(13)}
+Xc3_14 agp_14 agn_14 p3p14 p3n14 cm_pos cval={Cm(14)}
+Xc3_15 agp_15 agn_15 p3p15 p3n15 cm_neg cval={Cm(15)}
+
+* (4) Full 16-Tier PTM_4 ([+1,-1,-1,+1,-1,+1,+1,-1,-1,+1,+1,-1,+1,-1,-1,+1])
+R_p4_p0 p4p0 0 {Z0}
+R_p4_n0 p4n0 0 {Z0}
+Xp4p0  p4p0  p4p1  tsv_tier
+Xp4p1  p4p1  p4p2  tsv_tier
+Xp4p2  p4p2  p4p3  tsv_tier
+Xp4p3  p4p3  p4p4  tsv_tier
+Xp4p4  p4p4  p4p5  tsv_tier
+Xp4p5  p4p5  p4p6  tsv_tier
+Xp4p6  p4p6  p4p7  tsv_tier
+Xp4p7  p4p7  p4p8  tsv_tier
+Xp4p8  p4p8  p4p9  tsv_tier
+Xp4p9  p4p9  p4p10 tsv_tier
+Xp4p10 p4p10 p4p11 tsv_tier
+Xp4p11 p4p11 p4p12 tsv_tier
+Xp4p12 p4p12 p4p13 tsv_tier
+Xp4p13 p4p13 p4p14 tsv_tier
+Xp4p14 p4p14 p4p15 tsv_tier
+Xp4p15 p4p15 p4p16 tsv_tier
+R_p4_p16 p4p16 0 {Z0}
+
+Xp4n0  p4n0  p4n1  tsv_tier
+Xp4n1  p4n1  p4n2  tsv_tier
+Xp4n2  p4n2  p4n3  tsv_tier
+Xp4n3  p4n3  p4n4  tsv_tier
+Xp4n4  p4n4  p4n5  tsv_tier
+Xp4n5  p4n5  p4n6  tsv_tier
+Xp4n6  p4n6  p4n7  tsv_tier
+Xp4n7  p4n7  p4n8  tsv_tier
+Xp4n8  p4n8  p4n9  tsv_tier
+Xp4n9  p4n9  p4n10 tsv_tier
+Xp4n10 p4n10 p4n11 tsv_tier
+Xp4n11 p4n11 p4n12 tsv_tier
+Xp4n12 p4n12 p4n13 tsv_tier
+Xp4n13 p4n13 p4n14 tsv_tier
+Xp4n14 p4n14 p4n15 tsv_tier
+Xp4n15 p4n15 p4n16 tsv_tier
+R_p4_n16 p4n16 0 {Z0}
+
+Xc4_0  agp_0  agn_0  p4p0  p4n0  cm_pos cval={Cm(0)}
+Xc4_1  agp_1  agn_1  p4p1  p4n1  cm_neg cval={Cm(1)}
+Xc4_2  agp_2  agn_2  p4p2  p4n2  cm_neg cval={Cm(2)}
+Xc4_3  agp_3  agn_3  p4p3  p4n3  cm_pos cval={Cm(3)}
+Xc4_4  agp_4  agn_4  p4p4  p4n4  cm_neg cval={Cm(4)}
+Xc4_5  agp_5  agn_5  p4p5  p4n5  cm_pos cval={Cm(5)}
+Xc4_6  agp_6  agn_6  p4p6  p4n6  cm_pos cval={Cm(6)}
+Xc4_7  agp_7  agn_7  p4p7  p4n7  cm_neg cval={Cm(7)}
+Xc4_8  agp_8  agn_8  p4p8  p4n8  cm_neg cval={Cm(8)}
+Xc4_9  agp_9  agn_9  p4p9  p4n9  cm_pos cval={Cm(9)}
+Xc4_10 agp_10 agn_10 p4p10 p4n10 cm_pos cval={Cm(10)}
+Xc4_11 agp_11 agn_11 p4p11 p4n11 cm_neg cval={Cm(11)}
+Xc4_12 agp_12 agn_12 p4p12 p4n12 cm_pos cval={Cm(12)}
+Xc4_13 agp_13 agn_13 p4p13 p4n13 cm_neg cval={Cm(13)}
+Xc4_14 agp_14 agn_14 p4p14 p4n14 cm_neg cval={Cm(14)}
+Xc4_15 agp_15 agn_15 p4p15 p4n15 cm_pos cval={Cm(15)}
+
+* ============================================================================
+* SECTION B: 2x2x2 Dual-Stalk Haah Cubic Stabilizer Syndrome Summing Network
+*   S_A = (a000 + a100 + a010 + a001) - (b000 + b110 + b101 + b011)
+*   S_B = (b111 + b011 + b101 + b110) - (a111 + a100 + a010 + a001)
+*   Evaluated across 5 DC states via 10 kOhm resistive summing subcircuits
+* ============================================================================
+.subckt haah_syndrome a000 a100 a010 a001 a110 a101 a011 a111 b000 b100 b010 b001 b110 b101 b011 b111 sa sb
+  * Virtual summing outputs via balanced behavioral difference of 10k currents
+  B_sa sa 0 V = (V(a000)+V(a100)+V(a010)+V(a001)) - (V(b000)+V(b110)+V(b101)+V(b011))
+  B_sb sb 0 V = (V(b111)+V(b011)+V(b101)+V(b110)) - (V(a111)+V(a100)+V(a010)+V(a001))
+.ends
+
+V0 g0 0 DC 0
+V1 g1 0 DC 1.0
+
+* Valid dual-stalk state: a000=1, b000=1 -> SA=0, SB=0
+Xh_val  g1 g0 g0 g0 g0 g0 g0 g0  g1 g0 g0 g0 g0 g0 g0 g0  sa_val  sb_val  haah_syndrome
+* Single-corner fault a000=1 -> SA=1, SB=0
+Xh_ca   g1 g0 g0 g0 g0 g0 g0 g0  g0 g0 g0 g0 g0 g0 g0 g0  sa_ca   sb_ca   haah_syndrome
+* Single-corner fault b111=1 -> SA=0, SB=1
+Xh_cb   g0 g0 g0 g0 g0 g0 g0 g0  g0 g0 g0 g0 g0 g0 g0 g1  sa_cb   sb_cb   haah_syndrome
+* Rigid X-axis dipole a000=1, a100=1 -> SA=2, SB=-1
+Xh_dx   g1 g1 g0 g0 g0 g0 g0 g0  g0 g0 g0 g0 g0 g0 g0 g0  sa_dx   sb_dx   haah_syndrome
+* Rigid Y-axis dipole a000=1, a010=1 -> SA=2, SB=-1
+Xh_dy   g1 g0 g1 g0 g0 g0 g0 g0  g0 g0 g0 g0 g0 g0 g0 g0  sa_dy   sb_dy   haah_syndrome
+* Rigid Z-axis dipole a000=1, a001=1 -> SA=2, SB=-1
+Xh_dz   g1 g0 g0 g1 g0 g0 g0 g0  g0 g0 g0 g0 g0 g0 g0 g0  sa_dz   sb_dz   haah_syndrome
+
+.control
+  set filetype=ascii
+  op
+  echo "=== B192_14 SECTION B: HAAH DUAL-STALK SYNDROME BIST ==="
+  print v(sa_val) v(sb_val) v(sa_ca) v(sb_ca) v(sa_cb) v(sb_cb)
+  print v(sa_dx) v(sb_dx) v(sa_dy) v(sb_dy) v(sa_dz) v(sb_dz)
+
+  ac dec 20 10meg 500meg
+  let next_un = vm(up0, un0)
+  let fext_un = vm(up16, un16)
+  let next_p2 = vm(p2p0, p2n0)
+  let fext_p2 = vm(p2p16, p2n16)
+  let next_p3 = vm(p3p0, p3n0)
+  let fext_p3 = vm(p3p16, p3n16)
+  let next_p4 = vm(p4p0, p4n0)
+  let fext_p4 = vm(p4p16, p4n16)
+
+  meas ac next_un_100m FIND next_un AT=100meg
+  meas ac fext_un_100m FIND fext_un AT=100meg
+  meas ac next_p2_100m FIND next_p2 AT=100meg
+  meas ac fext_p2_100m FIND fext_p2 AT=100meg
+  meas ac next_p3_100m FIND next_p3 AT=100meg
+  meas ac fext_p3_100m FIND fext_p3 AT=100meg
+  meas ac next_p4_100m FIND next_p4 AT=100meg
+  meas ac fext_p4_100m FIND fext_p4 AT=100meg
+
+  let next_p4_vs_un_db = 20*log10((next_un_100m + 1e-30) / (next_p4_100m + 1e-30))
+  let next_p4_vs_p3_db = 20*log10((next_p3_100m + 1e-30) / (next_p4_100m + 1e-30))
+  let fext_p4_vs_un_db = 20*log10((fext_un_100m + 1e-30) / (fext_p4_100m + 1e-30))
+  let fext_p4_vs_p3_db = 20*log10((fext_p3_100m + 1e-30) / (fext_p4_100m + 1e-30))
+
+  echo "=== B192_14 SECTION A: 16-TIER TSV CROSSTALK AT 100 MHz ==="
+  print next_un_100m next_p2_100m next_p3_100m next_p4_100m
+  print fext_un_100m fext_p2_100m fext_p3_100m fext_p4_100m
+  print next_p4_vs_un_db next_p4_vs_p3_db fext_p4_vs_un_db fext_p4_vs_p3_db
+  quit
+.endc
+.end
