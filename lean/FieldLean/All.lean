@@ -17,6 +17,7 @@ import FieldLean.Frontier.M183
 import FieldLean.Frontier.M184
 import FieldLean.Frontier.M185
 import FieldLean.Frontier.M190
+import FieldLean.Frontier.M191
 import field_lean_hardware_dag
 import FieldLean.Bridges.B01_SpineNonlinear
 import FieldLean.Bridges.B02_ElectromechDistributed
@@ -39,14 +40,15 @@ universe u
 
 /-!
 ================================================================================
-UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES + SPECS 13 & 14)
+UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 189 MODULES + M191 + SPECS 13 & 14)
 ================================================================================
 Imports all 189 FieldLean modules (`M01–M189`, including `FieldLeanHardwareDag`
-`modules.Spine → Module_186 → Module_187 → Module_188 → Module_189`), the
+`modules.Spine → Module_186 → Module_187 → Module_188 → Module_189`), `FieldLean.Frontier.M191`
+(20-track 2D/3D/4D/`N`-D circuit topology theorems), the
 multi-math-system stock categorical engine (`FieldLean.UniversalMath` across
 `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, and `OrderedField F`), all 9
 cross-module categorical bridge suites (`B01–B09`), `FieldLean.DiscoveredTheorems`
-(`53/53` Batch 1 + Batch 2 + Batch 3 multi-system lifted theorems), and formal
+(`69/69` Batches 1–4 multi-system lifted theorems), and formal
 multi-system SoC specifications `Spec 13` & `Spec 14` (`lean/specs/`) into ONE
 connected zero-axiom Lean 4.15.0 proof environment (`0 propext`, `0 Quot.sound`,
 `0 Classical.choice`, `0 sorryAx`).
@@ -302,6 +304,60 @@ theorem field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom
       CR (K := K) (F := F)
   exact ⟨⟨hb4.1.1, hb4.1.2.2⟩, ⟨hb4.2.1.1, hb4.2.1.2.2⟩, hb4.2.2.1.1, hb4.2.2.2⟩
 
+/-- **Unified Module 191 Cross-Dimensional 2D/3D/4D/N-D Circuit Topology Root Certificate
+    (`field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom`)**:
+    Connects all 20 zero-axiom tracks of `FieldLean.Frontier.M191` (`T01–T20`) directly into the
+    unified `FieldLean.All` spine across `m177_CommRingCore R`, `[OrderedField F]`, `ComplexExt F`,
+    `GF5`, and `TropNat` — simultaneously certifying `RP²`/`RP^n` projective torsion, 3D octupole &
+    4D tesseract BBH corner modes, `d`-dim `Q_d`/`T^d` de Rham–Hodge cohomology, 3D fracton multipole
+    & `X`-cube pinch-point null-lines, Borromean/`N`-loop Brunnian locks, Spin-1 flat bands & 4D
+    `(E·B)²` Pfaffians, 2D/3D hyperbolic boundary dominance, 3D passive NHSE skin funnels, cellular
+    sheaf Bianchi conservation, and `N`-port Calderón volumetric cloaking + 4-tier Thue–Morse TSVs! -/
+theorem field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
+    {R : Type u} (CR : m177_CommRingCore R)
+    {F : Type u} [OrderedField F] :
+    ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+        t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
+     (∀ (k : Nat) (x : R),
+        t11_rpND CR (k + 1) (t11_rpND CR k x) = CR.zero)) ∧
+    ((∀ (tx ty tz : R) (v : t02_Vec8 R),
+        t02_oct_H CR tx ty tz (t02_oct_H CR tx ty tz v) =
+          t02_v8_smul CR (CR.add (CR.add (CR.mul tx tx) (CR.mul ty ty)) (CR.mul tz tz)) v) ∧
+     (∀ (tw tx ty tz : R) (v : t12_Vec16 R),
+        t12_H4D CR tw tx ty tz (t12_H4D CR tw tx ty tz v) =
+          t12_v16_smul CR
+            (CR.add (CR.mul tw tw) (CR.add (CR.add (CR.mul tx tx) (CR.mul ty ty)) (CR.mul tz tz))) v)) ∧
+    ((∀ (A : t03_CubeC1 R), t03_Cube_d2 CR (t03_Cube_d1 CR A) = t03_CubeC3_zero CR) ∧
+     (∀ (d : Nat), t13_eulerChar CR (t13_Q_fvec d) = CR.one ∧ t13_eulerChar CR (t13_T_fvec (d + 1)) = CR.zero)) ∧
+    ((∀ (p : t04_Cube2Flux R),
+        t04_monopole CR (t04_div_fracton CR p) = CR.zero ∧
+        t04_dipole_x CR (t04_div_fracton CR p) = CR.zero) ∧
+     (∀ (k : R),
+        t14_L_frac CR k CR.zero CR.zero = CR.zero ∧
+        t14_L_frac CR CR.zero k CR.zero = CR.zero ∧
+        t14_L_frac CR CR.zero CR.zero k = CR.zero)) ∧
+    ((∀ (p : t05_CrossingSign) (pre post : List t05_CrossingSign),
+        t05_gaussLink CR (pre ++ t05_r2Pair p ++ post) = t05_gaussLink CR (pre ++ post)) ∧
+     (∀ (dx dy dz : R),
+        t16_mat3_mul_vec CR (t16_spin1_bloch CR dx dy dz) ⟨dx, dy, dz⟩ =
+          ⟨CR.zero, CR.zero, CR.zero⟩) ∧
+     (∀ (ex ey ez bx by_ bz : R),
+        let eb := CR.add (CR.add (CR.mul ex bx) (CR.mul ey by_)) (CR.mul ez bz)
+        t16_det4_skew_F CR ex ey ez bx by_ bz = CR.mul eb eb)) ∧
+    ((∀ (n : Nat),
+        t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1) ∧
+        2 * t17_ball_nodes 4 (n + 1) < 3 * t17_shell 4 (n + 1)) ∧
+     (∀ (κ : R) (n : Nat),
+        CR.sub (CR.mul (t07_chebU CR κ (n + 1)) (t07_chebU CR κ (n + 1)))
+               (CR.mul (t07_chebU CR κ (n + 2)) (t07_chebU CR κ n)) = CR.one)) ∧
+    ((∀ (G γ V1 V2 : F), OrderedField.zero < G →
+        OrderedField.zero ≤ V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2) ∧
+     (∀ (S : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R),
+        t09_inner1 CR (t09_delta0 CR S x) J = t09_inner0 CR x (t09_delta0_adj CR S J)) ∧
+     (∀ (c0 c1 : R),
+        t20_thue_morse_4tier_grad_sum CR c0 c1 = CR.zero)) :=
+  m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis CR (F := F)
+
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
@@ -309,6 +365,7 @@ theorem field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom
 #print axioms field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
 #print axioms field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axiom
 #print axioms field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom
+#print axioms field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
 
 /-- **Unified 190-Module Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion
     Root Certificate (`field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom`)**:

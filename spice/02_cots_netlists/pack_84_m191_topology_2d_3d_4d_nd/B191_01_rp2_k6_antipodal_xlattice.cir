@@ -1,0 +1,215 @@
+* =============================================================================
+* B191_01: RP2 K6 Hemi-Icosahedron + Transformerless 1:-1 Antipodal X-Lattice
+* COTS PHYSICAL BENCHMARK (ngspice-39)
+* =============================================================================
+
+.title B191_01 RP2 K6 Torsion & All-Pass Antipodal Cross-Strapped X-Lattice
+
+* -----------------------------------------------------------------------------
+* PART 1A: 6-node, 15-branch RP2 K6 Hemi-Icosahedron (d1(d0 phi) = 0 check)
+*   V = 6 (v0..v5), E = 15 (R = 100 Ohm), F = 10 triangular faces
+*   Parasitic node capacitance = 0.5 pF each to ground
+* -----------------------------------------------------------------------------
+V_src_v1 v1 0 DC 3.3
+V_src_v2 v2 0 DC 1.8
+I_inj_v3 0 v3 DC 5m
+I_inj_v5 v5 0 DC 2.5m
+R_gnd_v0 v0 0 1G
+
+R_e01 v0 v1 100
+R_e02 v0 v2 100
+R_e03 v0 v3 100
+R_e04 v0 v4 100
+R_e05 v0 v5 100
+R_e12 v1 v2 100
+R_e13 v1 v3 100
+R_e14 v1 v4 100
+R_e15 v1 v5 100
+R_e23 v2 v3 100
+R_e24 v2 v4 100
+R_e25 v2 v5 100
+R_e34 v3 v4 100
+R_e35 v3 v5 100
+R_e45 v4 v5 100
+
+C_p0 v0 0 0.5p
+C_p1 v1 0 0.5p
+C_p2 v2 0 0.5p
+C_p3 v3 0 0.5p
+C_p4 v4 0 0.5p
+C_p5 v5 0 0.5p
+
+* -----------------------------------------------------------------------------
+* PART 1B: Non-exact 1-cochain A on RP2 K6 (independent branch voltage sources)
+*   Tests orientation-parity torsion anomaly:
+*     sum_{f=1}^{10} (d1 A)_f = 2 * (e14 - e24 + e25 - e35 - e13)
+*   Set arbitrary non-exact branch voltages across all 5 equatorial edges:
+*     e14 = 1.25 V, e24 = 0.40 V, e25 = 0.75 V, e35 = -0.30 V, e13 = 0.20 V
+*   Expected equatorial loop:
+*     c = 1.25 - 0.40 + 0.75 - (-0.30) - 0.20 = 1.70 V
+*   Expected 10-face total curl: 2 * 1.70 V = 3.40 V
+* -----------------------------------------------------------------------------
+V_a01 na01 0 DC 0.10
+V_a02 na02 0 DC -0.35
+V_a03 na03 0 DC 0.50
+V_a04 na04 0 DC -0.15
+V_a05 na05 0 DC 0.60
+V_a12 na12 0 DC 0.22
+V_a13 na13 0 DC 0.20
+V_a14 na14 0 DC 1.25
+V_a15 na15 0 DC -0.45
+V_a23 na23 0 DC 0.18
+V_a24 na24 0 DC 0.40
+V_a25 na25 0 DC 0.75
+V_a34 na34 0 DC -0.28
+V_a35 na35 0 DC -0.30
+V_a45 na45 0 DC 0.33
+
+* -----------------------------------------------------------------------------
+* Section 2: COTS Transformerless 1:-1 Antipodal Cross-Strapped All-Pass X-Lattice
+*   Target differential Z0 = 100 Ohm (source RS = 100 Ohm, load RL = 100 Ohm)
+*   Series arms: Ls = 100 nH with COTS ESR = 0.15 Ohm (half each top/bottom rail)
+*   Wait: standard symmetric balanced X-lattice has:
+*     - Top series arm:    Z_s = R_esr + j*w*L_s  (between inp and outp)
+*     - Bottom series arm: Z_s = R_esr + j*w*L_s  (between inn and outn)
+*     - Cross arm 1:       Z_x = 1/(j*w*C_x)      (between inp and outn)
+*     - Cross arm 2:       Z_x = 1/(j*w*C_x)      (between inn and outp)
+*   With Z0 = 100 Ohm, L_s = 100 nH, C_x = 10 pF:
+*     - At resonance/crossover f0 = 1/(2*pi*sqrt(Ls*Cx)) = 159.155 MHz
+*     - Differential image impedance Z_in = sqrt(Z_s * Z_x) = 100 Ohm (flat!)
+*     - Differential voltage transfer H(j*w) = (Z0 - j*w*Ls)/(Z0 + j*w*Ls)
+*       Note: for balanced load RL = 100 Ohm, V_out/V_src = 0.5 * H(j*w), so
+*       S21 = 2 * V_out / V_src = H(j*w)  (|S21| = 1.0 = 0 dB, phase 0 -> -180 deg)
+* -----------------------------------------------------------------------------
+V_rf src_p 0 AC 2.0
+R_src src_p inp 50
+R_srn 0     inn 50
+
+* Series arms Z_s = Ls (100 nH) + Resr (0.15 Ohm)
+R_esr_top inp n_lt 0.15
+L_s_top   n_lt outp 100n
+R_esr_bot inn n_lb 0.15
+L_s_bot   n_lb outn 100n
+
+* Antipodal cross-strap arms Z_x = C_x (10 pF C0G)
+C_x_1 inp outn 10p
+C_x_2 inn outp 10p
+
+* Differential load RL = 100 Ohm
+R_load outp outn 100
+
+* -----------------------------------------------------------------------------
+* Ideal lossless comparison cell (R_esr = 0) for exact Lean unitarity check
+* -----------------------------------------------------------------------------
+V_rfi isrc_p 0 AC 2.0
+R_srci isrc_p iinp 50
+R_srni 0      iinn 50
+L_si_top iinp ioutp 100n
+L_si_bot iinn ioutn 100n
+C_xi_1 iinp ioutn 10p
+C_xi_2 iinn ioutp 10p
+R_loadi ioutp ioutn 100
+
+.control
+set noaskquit
+
+* --- OP Analysis for RP2 K6 ---
+op
+let e01 = v(v1)-v(v0)
+let e02 = v(v2)-v(v0)
+let e03 = v(v3)-v(v0)
+let e04 = v(v4)-v(v0)
+let e05 = v(v5)-v(v0)
+let e12 = v(v2)-v(v1)
+let e13 = v(v3)-v(v1)
+let e14 = v(v4)-v(v1)
+let e15 = v(v5)-v(v1)
+let e23 = v(v3)-v(v2)
+let e24 = v(v4)-v(v2)
+let e25 = v(v5)-v(v2)
+let e34 = v(v4)-v(v3)
+let e35 = v(v5)-v(v3)
+let e45 = v(v5)-v(v4)
+
+let f012 = e01 + e12 - e02
+let f023 = e02 + e23 - e03
+let f034 = e03 + e34 - e04
+let f045 = e04 + e45 - e05
+let f051 = e05 - e15 - e01
+let f214 = -e12 + e14 - e24
+let f325 = -e23 + e25 - e35
+let f431 = -e34 - e13 + e14
+let f542 = -e45 - e24 + e25
+let f153 = e15 - e35 - e13
+
+let max_cap = max(max(max(max(abs(f012),abs(f023)),max(abs(f034),abs(f045))),abs(f051)),0)
+let max_band = max(max(max(max(abs(f214),abs(f325)),max(abs(f431),abs(f542))),abs(f153)),0)
+let max_d1d0 = max(max_cap, max_band)
+
+echo "=== RP2_K6_D1D0 ==="
+print max_d1d0
+
+* --- Torsion anomaly check on non-exact 1-cochain A ---
+let af012 = v(na01) + v(na12) - v(na02)
+let af023 = v(na02) + v(na23) - v(na03)
+let af034 = v(na03) + v(na34) - v(na04)
+let af045 = v(na04) + v(na45) - v(na05)
+let af051 = v(na05) - v(na15) - v(na01)
+let af214 = -v(na12) + v(na14) - v(na24)
+let af325 = -v(na23) + v(na25) - v(na35)
+let af431 = -v(na34) - v(na13) + v(na14)
+let af542 = -v(na45) - v(na24) + v(na25)
+let af153 = v(na15) - v(na35) - v(na13)
+
+let total_curl = (af012 + af023 + af034 + af045 + af051) + (af214 + af325 + af431 + af542 + af153)
+let eq_loop = v(na14) - v(na24) + v(na25) - v(na35) - v(na13)
+let torsion_res = abs(total_curl - 2 * eq_loop)
+
+echo "=== RP2_K6_TORSION ==="
+print total_curl eq_loop torsion_res
+
+* --- AC Sweep 1 MHz - 500 MHz for X-Lattice ---
+ac dec 200 1Meg 500Meg
+let zin_cots = (v(inp) - v(inn)) / (-i(V_rf))
+let s21_cots = v(outp) - v(outn)
+let s21_ideal = v(ioutp) - v(ioutn)
+let zin_mag_cots = mag(zin_cots)
+let s21_mag_cots = mag(s21_cots)
+let s21_db_cots = 20 * log10(s21_mag_cots)
+let s21_ph_cots = cph(s21_cots) * 180 / pi
+let s21_mag_ideal = mag(s21_ideal)
+let s21_ph_ideal = cph(s21_ideal) * 180 / pi
+let zin_mag_ideal = mag((v(iinp) - v(iinn)) / (-i(V_rfi)))
+
+meas ac zin_1m     find zin_mag_cots  at=1Meg
+meas ac zin_159m   find zin_mag_cots  at=159.155Meg
+meas ac zin_500m   find zin_mag_cots  at=500Meg
+meas ac s21_1m     find s21_mag_cots  at=1Meg
+meas ac s21_159m   find s21_mag_cots  at=159.155Meg
+meas ac s21_500m   find s21_mag_cots  at=500Meg
+meas ac s21db_1m   find s21_db_cots   at=1Meg
+meas ac s21db_159m find s21_db_cots   at=159.155Meg
+meas ac s21db_500m find s21_db_cots   at=500Meg
+meas ac ph_1m      find s21_ph_cots   at=1Meg
+meas ac ph_159m    find s21_ph_cots   at=159.155Meg
+meas ac ph_500m    find s21_ph_cots   at=500Meg
+
+meas ac izin_159m  find zin_mag_ideal at=159.155Meg
+meas ac is21_1m    find s21_mag_ideal at=1Meg
+meas ac is21_159m  find s21_mag_ideal at=159.155Meg
+meas ac is21_500m  find s21_mag_ideal at=500Meg
+meas ac iph_1m     find s21_ph_ideal  at=1Meg
+meas ac iph_159m   find s21_ph_ideal  at=159.155Meg
+meas ac iph_500m   find s21_ph_ideal  at=500Meg
+
+meas ac zin_min    min  zin_mag_cots  from=1Meg to=500Meg
+meas ac zin_max    max  zin_mag_cots  from=1Meg to=500Meg
+meas ac s21_min    min  s21_mag_cots  from=1Meg to=500Meg
+meas ac s21_max    max  s21_mag_cots  from=1Meg to=500Meg
+meas ac is21_min   min  s21_mag_ideal from=1Meg to=500Meg
+meas ac is21_max   max  s21_mag_ideal from=1Meg to=500Meg
+
+echo "=== B191_01_DONE ==="
+quit
+.endc
+.end

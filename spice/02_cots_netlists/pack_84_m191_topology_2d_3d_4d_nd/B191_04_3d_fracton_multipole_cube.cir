@@ -1,0 +1,124 @@
+* Pack 84 - B191_04: 3D Fracton Rank-2 Plaquette Cube & Order-3 Quadrupole Chain (PHYSICAL_COTS)
+* Floating Difference-Pair Series-Secondary Flux-Summing Ring COTS Realization
+
+* Subcircuit: Rank-2 Plaquette Coupler enforcing D_plaq(V) = (V00 - V10) - (V01 - V11)
+* Uses two floating 1:1 COTS toroidal pulse transformers (L_mag = 50 mH, R_w = 0.15 Ohm, k = 0.9999)
+* with primaries across floating edge pairs (n00,n10) & (n11,n01) and secondaries in series loop!
+.subckt fracton_plaq n00 n10 n01 n11 vprobe Lmag=50m Rw=0.15 Rdamp=10
+R1p n00 n00a {Rw}
+L1p n00a n10 {Lmag}
+L1s s1a 0 {Lmag}
+K1 L1p L1s 0.9999
+
+R2p n11 n11a {Rw}
+L2p n11a n01 {Lmag}
+L2s s2a s1a {Lmag}
+K2 L2p L2s 0.9999
+
+* Series secondary KVL probe & damping loop
+Rloop s2a 0 {Rdamp}
+Eprobe vprobe 0 s2a 0 1.0
+Rprb vprobe 0 1Meg
+.ends fracton_plaq
+
+* Subcircuit: Order-3 Quadrupole Coupler enforcing D3(V) = V0 - 3*V1 + 3*V2 - V3
+* Uses three floating COTS transformers across (n0,n1) [1:1], (n2,n1) [1:2], (n2,n3) [1:1]
+.subckt quad_d3_coupler n0 n1 n2 n3 vprobe Lmag=50m Rw=0.15 Rdamp=10
+R1p n0 n0a {Rw}
+L1p n0a n1 {Lmag}
+L1s s1 0 {Lmag}
+K1 L1p L1s 0.9999
+
+R2p n2 n2a {Rw}
+L2p n2a n1 {Lmag}
+L2s s2 s1 {4*Lmag}
+K2 L2p L2s 0.9999
+
+R3p n2 n2b {Rw}
+L3p n2b n3 {Lmag}
+L3s s3 s2 {Lmag}
+K3 L3p L3s 0.9999
+
+Rloop s3 0 {Rdamp}
+Eprobe vprobe 0 s3 0 1.0
+Rprb vprobe 0 1Meg
+.ends quad_d3_coupler
+
+* ==============================================================================
+* TEST A: 4D Affine Potential Gauge Blindness V(x,y,z) = 1.2 + 0.8x - 1.1y + 0.5z
+* ==============================================================================
+Va000 a000 0 PULSE(0 1.2 0 100n 100n 100u 200u)
+Va100 a100 0 PULSE(0 2.0 0 100n 100n 100u 200u)
+Va010 a010 0 PULSE(0 0.1 0 100n 100n 100u 200u)
+Va110 a110 0 PULSE(0 0.9 0 100n 100n 100u 200u)
+Va001 a001 0 PULSE(0 1.7 0 100n 100n 100u 200u)
+Va101 a101 0 PULSE(0 2.5 0 100n 100n 100u 200u)
+Va011 a011 0 PULSE(0 0.6 0 100n 100n 100u 200u)
+Va111 a111 0 PULSE(0 1.4 0 100n 100n 100u 200u)
+
+Xaxy0 a000 a100 a010 a110 p_xy0 fracton_plaq Rdamp=1Meg
+Xaxy1 a001 a101 a011 a111 p_xy1 fracton_plaq Rdamp=1Meg
+Xayz0 a000 a010 a001 a011 p_yz0 fracton_plaq Rdamp=1Meg
+Xayz1 a100 a110 a101 a111 p_yz1 fracton_plaq Rdamp=1Meg
+Xazx0 a000 a100 a001 a101 p_zx0 fracton_plaq Rdamp=1Meg
+Xazx1 a010 a110 a011 a111 p_zx1 fracton_plaq Rdamp=1Meg
+
+* ==============================================================================
+* TEST B: 2x2x2 Capacitive Fracton Cube Multipole Conservation (Q_tot, Px, Py, Pz)
+* ==============================================================================
+Cb000 b000 0 100n IC=5.0
+Cb100 b100 0 100n IC=0.0
+Cb010 b010 0 100n IC=0.0
+Cb110 b110 0 100n IC=0.0
+Cb001 b001 0 100n IC=0.0
+Cb101 b101 0 100n IC=0.0
+Cb011 b011 0 100n IC=0.0
+Cb111 b111 0 100n IC=0.0
+
+Rb000 b000 0 100Meg
+Rb100 b100 0 100Meg
+Rb010 b010 0 100Meg
+Rb110 b110 0 100Meg
+Rb001 b001 0 100Meg
+Rb101 b101 0 100Meg
+Rb011 b011 0 100Meg
+Rb111 b111 0 100Meg
+
+Xbxy0 b000 b100 b010 b110 pb_xy0 fracton_plaq Lmag=200m Rdamp=5
+Xbxy1 b001 b101 b011 b111 pb_xy1 fracton_plaq Lmag=200m Rdamp=5
+Xbyz0 b000 b010 b001 b011 pb_yz0 fracton_plaq Lmag=200m Rdamp=5
+Xbyz1 b100 b110 b101 b111 pb_yz1 fracton_plaq Lmag=200m Rdamp=5
+Xbzx0 b000 b100 b001 b101 pb_zx0 fracton_plaq Lmag=200m Rdamp=5
+Xbzx1 b010 b110 b011 b111 pb_zx1 fracton_plaq Lmag=200m Rdamp=5
+
+* ==============================================================================
+* TEST C: Order-3 [+1,-3,+3,-1] Quadratic Gauge Blindness V(n) = 1 + 0.5n + 0.25n^2
+* ==============================================================================
+Vc0 c0 0 PULSE(0 1.00 0 100n 100n 100u 200u)
+Vc1 c1 0 PULSE(0 1.75 0 100n 100n 100u 200u)
+Vc2 c2 0 PULSE(0 3.00 0 100n 100n 100u 200u)
+Vc3 c3 0 PULSE(0 4.75 0 100n 100n 100u 200u)
+Xcd3 c0 c1 c2 c3 p_d3 quad_d3_coupler Rdamp=1Meg
+
+.tran 50n 10u uic
+
+.control
+run
+let qtot = 100n*(v(b000)+v(b100)+v(b010)+v(b110)+v(b001)+v(b101)+v(b011)+v(b111))
+let px   = 100n*(v(b100)+v(b110)+v(b101)+v(b111))
+let py   = 100n*(v(b010)+v(b110)+v(b011)+v(b111))
+let pz   = 100n*(v(b001)+v(b101)+v(b011)+v(b111))
+let emf_xy0_max = maximum(abs(v(p_xy0)))
+let emf_yz0_max = maximum(abs(v(p_yz0)))
+let emf_zx0_max = maximum(abs(v(p_zx0)))
+let emf_d3_max  = maximum(abs(v(p_d3)))
+print emf_xy0_max emf_yz0_max emf_zx0_max emf_d3_max
+meas tran qtot_end FIND qtot AT=10u
+meas tran px_end   FIND px   AT=10u
+meas tran py_end   FIND py   AT=10u
+meas tran pz_end   FIND pz   AT=10u
+meas tran vb000_end FIND v(b000) AT=10u
+meas tran vb110_end FIND v(b110) AT=10u
+quit
+.endc
+.end

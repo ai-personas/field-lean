@@ -1,0 +1,174 @@
+* B191_09_2conductor_sheaf_frustration_kron.cir
+* Track 19 (Suite 2): 2-Conductor Cellular Sheaf Frustration & Kron-Schur Benchmark
+* Stock ngspice-39 PHYSICAL_COTS DC Operating Point Verification
+*
+* Subcircuits:
+*   Case 1a: Flat Identity Square Plaquette (dim H0 = 2)
+*   Case 1b: Unipotent Shear U = [[1, 1], [0, 1]] (dim H0 = 1, wire a free, wire b locked to 0V)
+*   Case 1c: Frustrated SO(2) Rotation J = [[0, -1], [1, 0]] (dim H0 = 0, invertible without bleed)
+*   Case 2 : 3-Bus (A -- M -- B) Sheaf Kron-Schur (M_A = [[1,0],[0,2]], M_B = [[1,0],[0,1]], R=100)
+*            vs exact 2-Bus Kron-Schur Reduced Equivalent (R_red = 200)
+
+* ============================================================================
+* CASE 1a: Flat Identity Square Plaquette (R_edge = 100 Ohm)
+* Verify global section (3.0 V, 5.0 V) is constant across all 4 nodes (I=0, P=0)
+* ============================================================================
+Va1a_00 a1a_00 0 DC 3.0
+Vb1a_00 b1a_00 0 DC 5.0
+
+* Bottom edge (v00 - v10)
+R1a_Ba a1a_00 a1a_10 100
+R1a_Bb b1a_00 b1a_10 100
+* Right edge (v10 - v11)
+R1a_Ra a1a_10 a1a_11 100
+R1a_Rb b1a_10 b1a_11 100
+* Left edge (v00 - v01)
+R1a_La a1a_00 a1a_01 100
+R1a_Lb b1a_00 b1a_01 100
+* Top edge (v01 - v11)
+R1a_Ta a1a_01 a1a_11 100
+R1a_Tb b1a_01 b1a_11 100
+
+* ============================================================================
+* CASE 1b-1: Unipotent Shear U = [[1, 1], [0, 1]] — Constant Global Section
+* Drive ONLY a00 = 5.0 V; leave b00 and all other 6 nodes with NO ground/bleed!
+* Theory: U forces b = 0V everywhere and a = 5.0V everywhere (dim H0 = 1).
+* ============================================================================
+Va1b1_00 a1b1_00 0 DC 5.0
+
+R1b1_Ba a1b1_00 a1b1_10 100
+R1b1_Bb b1b1_00 b1b1_10 100
+R1b1_Ra a1b1_10 a1b1_11 100
+R1b1_Rb b1b1_10 b1b1_11 100
+R1b1_La a1b1_00 a1b1_01 100
+R1b1_Lb b1b1_00 b1b1_01 100
+R1b1_Ta a1b1_01 t1b1_a 100
+R1b1_Tb b1b1_01 t1b1_b 100
+
+* Port transform t = U * x11 = (a11 + b11, b11)
+E1b1_ta t1b1_a_s 0 VALUE = { V(a1b1_11) + V(b1b1_11) }
+Vm1b1_ta t1b1_a_s t1b1_a DC 0
+E1b1_tb t1b1_b_s 0 VALUE = { V(b1b1_11) }
+Vm1b1_tb t1b1_b_s t1b1_b DC 0
+
+* Adjoint KCL current reflection i11 = U^T * i_t = (i_ta, i_ta + i_tb)
+* Positive I(Vm) flows from source t_s into port t (out into edge resistor).
+* F pulls that current OUT of the bus node toward 0.
+F1b1_a a1b1_11 0 Vm1b1_ta 1.0
+F1b1_b1 b1b1_11 0 Vm1b1_ta 1.0
+F1b1_b2 b1b1_11 0 Vm1b1_tb 1.0
+
+* ============================================================================
+* CASE 1b-2: Unipotent Shear U = [[1, 1], [0, 1]] — Transverse Injection
+* Pin a00 = 5.0 V and inject I_b = 10 mA into b00 (NO ground on b!).
+* Verify b sub-bus is non-singular (finite unique DC voltage).
+* ============================================================================
+Va1b2_00 a1b2_00 0 DC 5.0
+Ib1b2_00 0 b1b2_00 DC 0.01
+
+R1b2_Ba a1b2_00 a1b2_10 100
+R1b2_Bb b1b2_00 b1b2_10 100
+R1b2_Ra a1b2_10 a1b2_11 100
+R1b2_Rb b1b2_10 b1b2_11 100
+R1b2_La a1b2_00 a1b2_01 100
+R1b2_Lb b1b2_00 b1b2_01 100
+R1b2_Ta a1b2_01 t1b2_a 100
+R1b2_Tb b1b2_01 t1b2_b 100
+
+E1b2_ta t1b2_a_s 0 VALUE = { V(a1b2_11) + V(b1b2_11) }
+Vm1b2_ta t1b2_a_s t1b2_a DC 0
+E1b2_tb t1b2_b_s 0 VALUE = { V(b1b2_11) }
+Vm1b2_tb t1b2_b_s t1b2_b DC 0
+
+F1b2_a a1b2_11 0 Vm1b2_ta 1.0
+F1b2_b1 b1b2_11 0 Vm1b2_ta 1.0
+F1b2_b2 b1b2_11 0 Vm1b2_tb 1.0
+
+* ============================================================================
+* CASE 1c: Frustrated SO(2) Rotation J = [[0, -1], [1, 0]]
+* ZERO voltage sources and ZERO bleed resistors on ALL 8 bus nodes!
+* Inject I_a = 10 mA at a00. Theory: H0 = {0}, unique invertible DC solution.
+* ============================================================================
+Ia1c_00 0 a1c_00 DC 0.01
+
+R1c_Ba a1c_00 a1c_10 100
+R1c_Bb b1c_00 b1c_10 100
+R1c_Ra a1c_10 a1c_11 100
+R1c_Rb b1c_10 b1c_11 100
+R1c_La a1c_00 a1c_01 100
+R1c_Lb b1c_00 b1c_01 100
+R1c_Ta a1c_01 t1c_a 100
+R1c_Tb b1c_01 t1c_b 100
+
+* Port transform t = J * x11 = (-b11, a11)
+E1c_ta t1c_a_s 0 VALUE = { -V(b1c_11) }
+Vm1c_ta t1c_a_s t1c_a DC 0
+E1c_tb t1c_b_s 0 VALUE = { V(a1c_11) }
+Vm1c_tb t1c_b_s t1c_b DC 0
+
+* Adjoint KCL reflection i11 = J^T * i_t = (i_tb, -i_ta)
+F1c_a a1c_11 0 Vm1c_tb 1.0
+F1c_b b1c_11 0 Vm1c_ta -1.0
+
+* ============================================================================
+* CASE 2a: Full 3-Bus (A -- M -- B) Sheaf Kron-Schur Circuit
+* M_A = [[1, 0], [0, 2]], M_B = [[1, 0], [0, 1]], R_edge = 100 Ohm
+* Driven: V_A = (10 V, 5 V), V_B = (2 V, 1 V)
+* ============================================================================
+Va2f_A a2f_A 0 DC 10.0
+Vb2f_A b2f_A 0 DC 5.0
+Va2f_B a2f_B 0 DC 2.0
+Vb2f_B b2f_B 0 DC 1.0
+
+* Transform port at A: t_A = M_A * x_A = (a_A, 2*b_A)
+E2f_aA t2f_aA_s 0 VALUE = { V(a2f_A) }
+Vm2f_aA t2f_aA_s t2f_aA DC 0
+E2f_bA t2f_bA_s 0 VALUE = { 2.0 * V(b2f_A) }
+Vm2f_bA t2f_bA_s t2f_bA DC 0
+F2f_aA a2f_A 0 Vm2f_aA 1.0
+F2f_bA b2f_A 0 Vm2f_bA 2.0
+
+* Edge 1: t_A --(100)-- x_M
+R2f_1a t2f_aA a2f_M 100
+R2f_1b t2f_bA b2f_M 100
+
+* Edge 2: x_M --(100)-- x_B (M_B = I)
+R2f_2a a2f_M a2f_B 100
+R2f_2b b2f_M b2f_B 100
+
+* ============================================================================
+* CASE 2b: Exact 2-Bus Kron-Schur Reduced Equivalent (R_red = 200 Ohm)
+* ============================================================================
+Va2r_A a2r_A 0 DC 10.0
+Vb2r_A b2r_A 0 DC 5.0
+Va2r_B a2r_B 0 DC 2.0
+Vb2r_B b2r_B 0 DC 1.0
+
+E2r_aA t2r_aA_s 0 VALUE = { V(a2r_A) }
+Vm2r_aA t2r_aA_s t2r_aA DC 0
+E2r_bA t2r_bA_s 0 VALUE = { 2.0 * V(b2r_A) }
+Vm2r_bA t2r_bA_s t2r_bA DC 0
+F2r_aA a2r_A 0 Vm2r_aA 1.0
+F2r_bA b2r_A 0 Vm2r_bA 2.0
+
+* Reduced single edge: t_A --(200)-- x_B
+R2r_a t2r_aA a2r_B 200
+R2r_b t2r_bA b2r_B 200
+
+.op
+.control
+run
+print v(a1a_00) v(b1a_00) v(a1a_10) v(b1a_10) v(a1a_01) v(b1a_01) v(a1a_11) v(b1a_11)
+print i(Va1a_00) i(Vb1a_00)
+print v(a1b1_00) v(b1b1_00) v(a1b1_10) v(b1b1_10) v(a1b1_01) v(b1b1_01) v(a1b1_11) v(b1b1_11)
+print i(Va1b1_00) i(Vm1b1_ta) i(Vm1b1_tb)
+print v(a1b2_00) v(b1b2_00) v(a1b2_10) v(b1b2_10) v(a1b2_01) v(b1b2_01) v(a1b2_11) v(b1b2_11)
+print i(Va1b2_00) i(Vm1b2_ta) i(Vm1b2_tb)
+print v(a1c_00) v(b1c_00) v(a1c_10) v(b1c_10) v(a1c_01) v(b1c_01) v(a1c_11) v(b1c_11)
+print i(Vm1c_ta) i(Vm1c_tb)
+print v(a2f_M) v(b2f_M)
+print i(Va2f_A) i(Vb2f_A) i(Va2f_B) i(Vb2f_B)
+print i(Va2r_A) i(Vb2r_A) i(Va2r_B) i(Vb2r_B)
+quit
+.endc
+.end

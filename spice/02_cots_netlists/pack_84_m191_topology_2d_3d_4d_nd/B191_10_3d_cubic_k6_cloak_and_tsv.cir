@@ -1,0 +1,892 @@
+* B191_10: 3x3x3 3D Cubic Broadband RLC K_6 Cloak + 4-Tier Thue-Morse 3D TSV Benchmark
+* Track 20 - ngspice-39 PHYSICAL_COTS Verification
+
+* --- Excitation: Asymmetric 3D Corner (0,0,0) -> (2,2,2) ---
+V_src_s src_s 0 DC 1.0 AC 1.0
+R_src_s src_s s_000 50
+R_gnd_s s_222 0 50
+
+V_src_c src_c 0 DC 1.0 AC 1.0
+R_src_c src_c c_000 50
+R_gnd_c c_222 0 50
+
+* --- Solid 3x3x3 (27-node, 54-branch) 3D Cubic Broadband RLC Crystal ---
+R_s_000_100 s_000 s_100 1000.0
+C_s_000_100 s_000 s_100 1e-10
+Rs_s_000_100 s_000 s_000_100_m 1.0
+L_s_000_100 s_000_100_m s_100 1e-05
+R_s_000_010 s_000 s_010 1000.0
+C_s_000_010 s_000 s_010 1e-10
+Rs_s_000_010 s_000 s_000_010_m 1.0
+L_s_000_010 s_000_010_m s_010 1e-05
+R_s_000_001 s_000 s_001 1000.0
+C_s_000_001 s_000 s_001 1e-10
+Rs_s_000_001 s_000 s_000_001_m 1.0
+L_s_000_001 s_000_001_m s_001 1e-05
+R_s_001_101 s_001 s_101 1000.0
+C_s_001_101 s_001 s_101 1e-10
+Rs_s_001_101 s_001 s_001_101_m 1.0
+L_s_001_101 s_001_101_m s_101 1e-05
+R_s_001_011 s_001 s_011 1000.0
+C_s_001_011 s_001 s_011 1e-10
+Rs_s_001_011 s_001 s_001_011_m 1.0
+L_s_001_011 s_001_011_m s_011 1e-05
+R_s_001_002 s_001 s_002 1000.0
+C_s_001_002 s_001 s_002 1e-10
+Rs_s_001_002 s_001 s_001_002_m 1.0
+L_s_001_002 s_001_002_m s_002 1e-05
+R_s_002_102 s_002 s_102 1000.0
+C_s_002_102 s_002 s_102 1e-10
+Rs_s_002_102 s_002 s_002_102_m 1.0
+L_s_002_102 s_002_102_m s_102 1e-05
+R_s_002_012 s_002 s_012 1000.0
+C_s_002_012 s_002 s_012 1e-10
+Rs_s_002_012 s_002 s_002_012_m 1.0
+L_s_002_012 s_002_012_m s_012 1e-05
+R_s_010_110 s_010 s_110 1000.0
+C_s_010_110 s_010 s_110 1e-10
+Rs_s_010_110 s_010 s_010_110_m 1.0
+L_s_010_110 s_010_110_m s_110 1e-05
+R_s_010_020 s_010 s_020 1000.0
+C_s_010_020 s_010 s_020 1e-10
+Rs_s_010_020 s_010 s_010_020_m 1.0
+L_s_010_020 s_010_020_m s_020 1e-05
+R_s_010_011 s_010 s_011 1000.0
+C_s_010_011 s_010 s_011 1e-10
+Rs_s_010_011 s_010 s_010_011_m 1.0
+L_s_010_011 s_010_011_m s_011 1e-05
+R_s_011_111 s_011 s_111 1000.0
+C_s_011_111 s_011 s_111 1e-10
+Rs_s_011_111 s_011 s_011_111_m 1.0
+L_s_011_111 s_011_111_m s_111 1e-05
+R_s_011_021 s_011 s_021 1000.0
+C_s_011_021 s_011 s_021 1e-10
+Rs_s_011_021 s_011 s_011_021_m 1.0
+L_s_011_021 s_011_021_m s_021 1e-05
+R_s_011_012 s_011 s_012 1000.0
+C_s_011_012 s_011 s_012 1e-10
+Rs_s_011_012 s_011 s_011_012_m 1.0
+L_s_011_012 s_011_012_m s_012 1e-05
+R_s_012_112 s_012 s_112 1000.0
+C_s_012_112 s_012 s_112 1e-10
+Rs_s_012_112 s_012 s_012_112_m 1.0
+L_s_012_112 s_012_112_m s_112 1e-05
+R_s_012_022 s_012 s_022 1000.0
+C_s_012_022 s_012 s_022 1e-10
+Rs_s_012_022 s_012 s_012_022_m 1.0
+L_s_012_022 s_012_022_m s_022 1e-05
+R_s_020_120 s_020 s_120 1000.0
+C_s_020_120 s_020 s_120 1e-10
+Rs_s_020_120 s_020 s_020_120_m 1.0
+L_s_020_120 s_020_120_m s_120 1e-05
+R_s_020_021 s_020 s_021 1000.0
+C_s_020_021 s_020 s_021 1e-10
+Rs_s_020_021 s_020 s_020_021_m 1.0
+L_s_020_021 s_020_021_m s_021 1e-05
+R_s_021_121 s_021 s_121 1000.0
+C_s_021_121 s_021 s_121 1e-10
+Rs_s_021_121 s_021 s_021_121_m 1.0
+L_s_021_121 s_021_121_m s_121 1e-05
+R_s_021_022 s_021 s_022 1000.0
+C_s_021_022 s_021 s_022 1e-10
+Rs_s_021_022 s_021 s_021_022_m 1.0
+L_s_021_022 s_021_022_m s_022 1e-05
+R_s_022_122 s_022 s_122 1000.0
+C_s_022_122 s_022 s_122 1e-10
+Rs_s_022_122 s_022 s_022_122_m 1.0
+L_s_022_122 s_022_122_m s_122 1e-05
+R_s_100_200 s_100 s_200 1000.0
+C_s_100_200 s_100 s_200 1e-10
+Rs_s_100_200 s_100 s_100_200_m 1.0
+L_s_100_200 s_100_200_m s_200 1e-05
+R_s_100_110 s_100 s_110 1000.0
+C_s_100_110 s_100 s_110 1e-10
+Rs_s_100_110 s_100 s_100_110_m 1.0
+L_s_100_110 s_100_110_m s_110 1e-05
+R_s_100_101 s_100 s_101 1000.0
+C_s_100_101 s_100 s_101 1e-10
+Rs_s_100_101 s_100 s_100_101_m 1.0
+L_s_100_101 s_100_101_m s_101 1e-05
+R_s_101_201 s_101 s_201 1000.0
+C_s_101_201 s_101 s_201 1e-10
+Rs_s_101_201 s_101 s_101_201_m 1.0
+L_s_101_201 s_101_201_m s_201 1e-05
+R_s_101_111 s_101 s_111 1000.0
+C_s_101_111 s_101 s_111 1e-10
+Rs_s_101_111 s_101 s_101_111_m 1.0
+L_s_101_111 s_101_111_m s_111 1e-05
+R_s_101_102 s_101 s_102 1000.0
+C_s_101_102 s_101 s_102 1e-10
+Rs_s_101_102 s_101 s_101_102_m 1.0
+L_s_101_102 s_101_102_m s_102 1e-05
+R_s_102_202 s_102 s_202 1000.0
+C_s_102_202 s_102 s_202 1e-10
+Rs_s_102_202 s_102 s_102_202_m 1.0
+L_s_102_202 s_102_202_m s_202 1e-05
+R_s_102_112 s_102 s_112 1000.0
+C_s_102_112 s_102 s_112 1e-10
+Rs_s_102_112 s_102 s_102_112_m 1.0
+L_s_102_112 s_102_112_m s_112 1e-05
+R_s_110_210 s_110 s_210 1000.0
+C_s_110_210 s_110 s_210 1e-10
+Rs_s_110_210 s_110 s_110_210_m 1.0
+L_s_110_210 s_110_210_m s_210 1e-05
+R_s_110_120 s_110 s_120 1000.0
+C_s_110_120 s_110 s_120 1e-10
+Rs_s_110_120 s_110 s_110_120_m 1.0
+L_s_110_120 s_110_120_m s_120 1e-05
+R_s_110_111 s_110 s_111 1000.0
+C_s_110_111 s_110 s_111 1e-10
+Rs_s_110_111 s_110 s_110_111_m 1.0
+L_s_110_111 s_110_111_m s_111 1e-05
+R_s_111_211 s_111 s_211 1000.0
+C_s_111_211 s_111 s_211 1e-10
+Rs_s_111_211 s_111 s_111_211_m 1.0
+L_s_111_211 s_111_211_m s_211 1e-05
+R_s_111_121 s_111 s_121 1000.0
+C_s_111_121 s_111 s_121 1e-10
+Rs_s_111_121 s_111 s_111_121_m 1.0
+L_s_111_121 s_111_121_m s_121 1e-05
+R_s_111_112 s_111 s_112 1000.0
+C_s_111_112 s_111 s_112 1e-10
+Rs_s_111_112 s_111 s_111_112_m 1.0
+L_s_111_112 s_111_112_m s_112 1e-05
+R_s_112_212 s_112 s_212 1000.0
+C_s_112_212 s_112 s_212 1e-10
+Rs_s_112_212 s_112 s_112_212_m 1.0
+L_s_112_212 s_112_212_m s_212 1e-05
+R_s_112_122 s_112 s_122 1000.0
+C_s_112_122 s_112 s_122 1e-10
+Rs_s_112_122 s_112 s_112_122_m 1.0
+L_s_112_122 s_112_122_m s_122 1e-05
+R_s_120_220 s_120 s_220 1000.0
+C_s_120_220 s_120 s_220 1e-10
+Rs_s_120_220 s_120 s_120_220_m 1.0
+L_s_120_220 s_120_220_m s_220 1e-05
+R_s_120_121 s_120 s_121 1000.0
+C_s_120_121 s_120 s_121 1e-10
+Rs_s_120_121 s_120 s_120_121_m 1.0
+L_s_120_121 s_120_121_m s_121 1e-05
+R_s_121_221 s_121 s_221 1000.0
+C_s_121_221 s_121 s_221 1e-10
+Rs_s_121_221 s_121 s_121_221_m 1.0
+L_s_121_221 s_121_221_m s_221 1e-05
+R_s_121_122 s_121 s_122 1000.0
+C_s_121_122 s_121 s_122 1e-10
+Rs_s_121_122 s_121 s_121_122_m 1.0
+L_s_121_122 s_121_122_m s_122 1e-05
+R_s_122_222 s_122 s_222 1000.0
+C_s_122_222 s_122 s_222 1e-10
+Rs_s_122_222 s_122 s_122_222_m 1.0
+L_s_122_222 s_122_222_m s_222 1e-05
+R_s_200_210 s_200 s_210 1000.0
+C_s_200_210 s_200 s_210 1e-10
+Rs_s_200_210 s_200 s_200_210_m 1.0
+L_s_200_210 s_200_210_m s_210 1e-05
+R_s_200_201 s_200 s_201 1000.0
+C_s_200_201 s_200 s_201 1e-10
+Rs_s_200_201 s_200 s_200_201_m 1.0
+L_s_200_201 s_200_201_m s_201 1e-05
+R_s_201_211 s_201 s_211 1000.0
+C_s_201_211 s_201 s_211 1e-10
+Rs_s_201_211 s_201 s_201_211_m 1.0
+L_s_201_211 s_201_211_m s_211 1e-05
+R_s_201_202 s_201 s_202 1000.0
+C_s_201_202 s_201 s_202 1e-10
+Rs_s_201_202 s_201 s_201_202_m 1.0
+L_s_201_202 s_201_202_m s_202 1e-05
+R_s_202_212 s_202 s_212 1000.0
+C_s_202_212 s_202 s_212 1e-10
+Rs_s_202_212 s_202 s_202_212_m 1.0
+L_s_202_212 s_202_212_m s_212 1e-05
+R_s_210_220 s_210 s_220 1000.0
+C_s_210_220 s_210 s_220 1e-10
+Rs_s_210_220 s_210 s_210_220_m 1.0
+L_s_210_220 s_210_220_m s_220 1e-05
+R_s_210_211 s_210 s_211 1000.0
+C_s_210_211 s_210 s_211 1e-10
+Rs_s_210_211 s_210 s_210_211_m 1.0
+L_s_210_211 s_210_211_m s_211 1e-05
+R_s_211_221 s_211 s_221 1000.0
+C_s_211_221 s_211 s_221 1e-10
+Rs_s_211_221 s_211 s_211_221_m 1.0
+L_s_211_221 s_211_221_m s_221 1e-05
+R_s_211_212 s_211 s_212 1000.0
+C_s_211_212 s_211 s_212 1e-10
+Rs_s_211_212 s_211 s_211_212_m 1.0
+L_s_211_212 s_211_212_m s_212 1e-05
+R_s_212_222 s_212 s_222 1000.0
+C_s_212_222 s_212 s_222 1e-10
+Rs_s_212_222 s_212 s_212_222_m 1.0
+L_s_212_222 s_212_222_m s_222 1e-05
+R_s_220_221 s_220 s_221 1000.0
+C_s_220_221 s_220 s_221 1e-10
+Rs_s_220_221 s_220 s_220_221_m 1.0
+L_s_220_221 s_220_221_m s_221 1e-05
+R_s_221_222 s_221 s_222 1000.0
+C_s_221_222 s_221 s_222 1e-10
+Rs_s_221_222 s_221 s_221_222_m 1.0
+L_s_221_222 s_221_222_m s_222 1e-05
+
+* --- Excised-Center K_6 Cloaked 3x3x3 Crystal (15 K_6 RLC edges + isolated IC) ---
+R_c_000_100 c_000 c_100 1000.0
+C_c_000_100 c_000 c_100 1e-10
+Rs_c_000_100 c_000 c_000_100_m 1.0
+L_c_000_100 c_000_100_m c_100 1e-05
+R_c_000_010 c_000 c_010 1000.0
+C_c_000_010 c_000 c_010 1e-10
+Rs_c_000_010 c_000 c_000_010_m 1.0
+L_c_000_010 c_000_010_m c_010 1e-05
+R_c_000_001 c_000 c_001 1000.0
+C_c_000_001 c_000 c_001 1e-10
+Rs_c_000_001 c_000 c_000_001_m 1.0
+L_c_000_001 c_000_001_m c_001 1e-05
+R_c_001_101 c_001 c_101 1000.0
+C_c_001_101 c_001 c_101 1e-10
+Rs_c_001_101 c_001 c_001_101_m 1.0
+L_c_001_101 c_001_101_m c_101 1e-05
+R_c_001_011 c_001 c_011 1000.0
+C_c_001_011 c_001 c_011 1e-10
+Rs_c_001_011 c_001 c_001_011_m 1.0
+L_c_001_011 c_001_011_m c_011 1e-05
+R_c_001_002 c_001 c_002 1000.0
+C_c_001_002 c_001 c_002 1e-10
+Rs_c_001_002 c_001 c_001_002_m 1.0
+L_c_001_002 c_001_002_m c_002 1e-05
+R_c_002_102 c_002 c_102 1000.0
+C_c_002_102 c_002 c_102 1e-10
+Rs_c_002_102 c_002 c_002_102_m 1.0
+L_c_002_102 c_002_102_m c_102 1e-05
+R_c_002_012 c_002 c_012 1000.0
+C_c_002_012 c_002 c_012 1e-10
+Rs_c_002_012 c_002 c_002_012_m 1.0
+L_c_002_012 c_002_012_m c_012 1e-05
+R_c_010_110 c_010 c_110 1000.0
+C_c_010_110 c_010 c_110 1e-10
+Rs_c_010_110 c_010 c_010_110_m 1.0
+L_c_010_110 c_010_110_m c_110 1e-05
+R_c_010_020 c_010 c_020 1000.0
+C_c_010_020 c_010 c_020 1e-10
+Rs_c_010_020 c_010 c_010_020_m 1.0
+L_c_010_020 c_010_020_m c_020 1e-05
+R_c_010_011 c_010 c_011 1000.0
+C_c_010_011 c_010 c_011 1e-10
+Rs_c_010_011 c_010 c_010_011_m 1.0
+L_c_010_011 c_010_011_m c_011 1e-05
+R_c_011_021 c_011 c_021 1000.0
+C_c_011_021 c_011 c_021 1e-10
+Rs_c_011_021 c_011 c_011_021_m 1.0
+L_c_011_021 c_011_021_m c_021 1e-05
+R_c_011_012 c_011 c_012 1000.0
+C_c_011_012 c_011 c_012 1e-10
+Rs_c_011_012 c_011 c_011_012_m 1.0
+L_c_011_012 c_011_012_m c_012 1e-05
+R_c_012_112 c_012 c_112 1000.0
+C_c_012_112 c_012 c_112 1e-10
+Rs_c_012_112 c_012 c_012_112_m 1.0
+L_c_012_112 c_012_112_m c_112 1e-05
+R_c_012_022 c_012 c_022 1000.0
+C_c_012_022 c_012 c_022 1e-10
+Rs_c_012_022 c_012 c_012_022_m 1.0
+L_c_012_022 c_012_022_m c_022 1e-05
+R_c_020_120 c_020 c_120 1000.0
+C_c_020_120 c_020 c_120 1e-10
+Rs_c_020_120 c_020 c_020_120_m 1.0
+L_c_020_120 c_020_120_m c_120 1e-05
+R_c_020_021 c_020 c_021 1000.0
+C_c_020_021 c_020 c_021 1e-10
+Rs_c_020_021 c_020 c_020_021_m 1.0
+L_c_020_021 c_020_021_m c_021 1e-05
+R_c_021_121 c_021 c_121 1000.0
+C_c_021_121 c_021 c_121 1e-10
+Rs_c_021_121 c_021 c_021_121_m 1.0
+L_c_021_121 c_021_121_m c_121 1e-05
+R_c_021_022 c_021 c_022 1000.0
+C_c_021_022 c_021 c_022 1e-10
+Rs_c_021_022 c_021 c_021_022_m 1.0
+L_c_021_022 c_021_022_m c_022 1e-05
+R_c_022_122 c_022 c_122 1000.0
+C_c_022_122 c_022 c_122 1e-10
+Rs_c_022_122 c_022 c_022_122_m 1.0
+L_c_022_122 c_022_122_m c_122 1e-05
+R_c_100_200 c_100 c_200 1000.0
+C_c_100_200 c_100 c_200 1e-10
+Rs_c_100_200 c_100 c_100_200_m 1.0
+L_c_100_200 c_100_200_m c_200 1e-05
+R_c_100_110 c_100 c_110 1000.0
+C_c_100_110 c_100 c_110 1e-10
+Rs_c_100_110 c_100 c_100_110_m 1.0
+L_c_100_110 c_100_110_m c_110 1e-05
+R_c_100_101 c_100 c_101 1000.0
+C_c_100_101 c_100 c_101 1e-10
+Rs_c_100_101 c_100 c_100_101_m 1.0
+L_c_100_101 c_100_101_m c_101 1e-05
+R_c_101_201 c_101 c_201 1000.0
+C_c_101_201 c_101 c_201 1e-10
+Rs_c_101_201 c_101 c_101_201_m 1.0
+L_c_101_201 c_101_201_m c_201 1e-05
+R_c_101_102 c_101 c_102 1000.0
+C_c_101_102 c_101 c_102 1e-10
+Rs_c_101_102 c_101 c_101_102_m 1.0
+L_c_101_102 c_101_102_m c_102 1e-05
+R_c_102_202 c_102 c_202 1000.0
+C_c_102_202 c_102 c_202 1e-10
+Rs_c_102_202 c_102 c_102_202_m 1.0
+L_c_102_202 c_102_202_m c_202 1e-05
+R_c_102_112 c_102 c_112 1000.0
+C_c_102_112 c_102 c_112 1e-10
+Rs_c_102_112 c_102 c_102_112_m 1.0
+L_c_102_112 c_102_112_m c_112 1e-05
+R_c_110_210 c_110 c_210 1000.0
+C_c_110_210 c_110 c_210 1e-10
+Rs_c_110_210 c_110 c_110_210_m 1.0
+L_c_110_210 c_110_210_m c_210 1e-05
+R_c_110_120 c_110 c_120 1000.0
+C_c_110_120 c_110 c_120 1e-10
+Rs_c_110_120 c_110 c_110_120_m 1.0
+L_c_110_120 c_110_120_m c_120 1e-05
+R_c_112_212 c_112 c_212 1000.0
+C_c_112_212 c_112 c_212 1e-10
+Rs_c_112_212 c_112 c_112_212_m 1.0
+L_c_112_212 c_112_212_m c_212 1e-05
+R_c_112_122 c_112 c_122 1000.0
+C_c_112_122 c_112 c_122 1e-10
+Rs_c_112_122 c_112 c_112_122_m 1.0
+L_c_112_122 c_112_122_m c_122 1e-05
+R_c_120_220 c_120 c_220 1000.0
+C_c_120_220 c_120 c_220 1e-10
+Rs_c_120_220 c_120 c_120_220_m 1.0
+L_c_120_220 c_120_220_m c_220 1e-05
+R_c_120_121 c_120 c_121 1000.0
+C_c_120_121 c_120 c_121 1e-10
+Rs_c_120_121 c_120 c_120_121_m 1.0
+L_c_120_121 c_120_121_m c_121 1e-05
+R_c_121_221 c_121 c_221 1000.0
+C_c_121_221 c_121 c_221 1e-10
+Rs_c_121_221 c_121 c_121_221_m 1.0
+L_c_121_221 c_121_221_m c_221 1e-05
+R_c_121_122 c_121 c_122 1000.0
+C_c_121_122 c_121 c_122 1e-10
+Rs_c_121_122 c_121 c_121_122_m 1.0
+L_c_121_122 c_121_122_m c_122 1e-05
+R_c_122_222 c_122 c_222 1000.0
+C_c_122_222 c_122 c_222 1e-10
+Rs_c_122_222 c_122 c_122_222_m 1.0
+L_c_122_222 c_122_222_m c_222 1e-05
+R_c_200_210 c_200 c_210 1000.0
+C_c_200_210 c_200 c_210 1e-10
+Rs_c_200_210 c_200 c_200_210_m 1.0
+L_c_200_210 c_200_210_m c_210 1e-05
+R_c_200_201 c_200 c_201 1000.0
+C_c_200_201 c_200 c_201 1e-10
+Rs_c_200_201 c_200 c_200_201_m 1.0
+L_c_200_201 c_200_201_m c_201 1e-05
+R_c_201_211 c_201 c_211 1000.0
+C_c_201_211 c_201 c_211 1e-10
+Rs_c_201_211 c_201 c_201_211_m 1.0
+L_c_201_211 c_201_211_m c_211 1e-05
+R_c_201_202 c_201 c_202 1000.0
+C_c_201_202 c_201 c_202 1e-10
+Rs_c_201_202 c_201 c_201_202_m 1.0
+L_c_201_202 c_201_202_m c_202 1e-05
+R_c_202_212 c_202 c_212 1000.0
+C_c_202_212 c_202 c_212 1e-10
+Rs_c_202_212 c_202 c_202_212_m 1.0
+L_c_202_212 c_202_212_m c_212 1e-05
+R_c_210_220 c_210 c_220 1000.0
+C_c_210_220 c_210 c_220 1e-10
+Rs_c_210_220 c_210 c_210_220_m 1.0
+L_c_210_220 c_210_220_m c_220 1e-05
+R_c_210_211 c_210 c_211 1000.0
+C_c_210_211 c_210 c_211 1e-10
+Rs_c_210_211 c_210 c_210_211_m 1.0
+L_c_210_211 c_210_211_m c_211 1e-05
+R_c_211_221 c_211 c_221 1000.0
+C_c_211_221 c_211 c_221 1e-10
+Rs_c_211_221 c_211 c_211_221_m 1.0
+L_c_211_221 c_211_221_m c_221 1e-05
+R_c_211_212 c_211 c_212 1000.0
+C_c_211_212 c_211 c_212 1e-10
+Rs_c_211_212 c_211 c_211_212_m 1.0
+L_c_211_212 c_211_212_m c_212 1e-05
+R_c_212_222 c_212 c_222 1000.0
+C_c_212_222 c_212 c_222 1e-10
+Rs_c_212_222 c_212 c_212_222_m 1.0
+L_c_212_222 c_212_222_m c_222 1e-05
+R_c_220_221 c_220 c_221 1000.0
+C_c_220_221 c_220 c_221 1e-10
+Rs_c_220_221 c_220 c_220_221_m 1.0
+L_c_220_221 c_220_221_m c_221 1e-05
+R_c_221_222 c_221 c_222 1000.0
+C_c_221_222 c_221 c_222 1e-10
+Rs_c_221_222 c_221 c_221_222_m 1.0
+L_c_221_222 c_221_222_m c_222 1e-05
+R_k6_xp_xm c_211 c_011 6000.0
+C_k6_xp_xm c_211 c_011 1.66666666667e-11
+Rs_k6_xp_xm c_211 k6_xp_xm_m 6.0
+L_k6_xp_xm k6_xp_xm_m c_011 6.000000000000001e-05
+R_k6_xp_yp c_211 c_121 6000.0
+C_k6_xp_yp c_211 c_121 1.66666666667e-11
+Rs_k6_xp_yp c_211 k6_xp_yp_m 6.0
+L_k6_xp_yp k6_xp_yp_m c_121 6.000000000000001e-05
+R_k6_xp_ym c_211 c_101 6000.0
+C_k6_xp_ym c_211 c_101 1.66666666667e-11
+Rs_k6_xp_ym c_211 k6_xp_ym_m 6.0
+L_k6_xp_ym k6_xp_ym_m c_101 6.000000000000001e-05
+R_k6_xp_zp c_211 c_112 6000.0
+C_k6_xp_zp c_211 c_112 1.66666666667e-11
+Rs_k6_xp_zp c_211 k6_xp_zp_m 6.0
+L_k6_xp_zp k6_xp_zp_m c_112 6.000000000000001e-05
+R_k6_xp_zm c_211 c_110 6000.0
+C_k6_xp_zm c_211 c_110 1.66666666667e-11
+Rs_k6_xp_zm c_211 k6_xp_zm_m 6.0
+L_k6_xp_zm k6_xp_zm_m c_110 6.000000000000001e-05
+R_k6_xm_yp c_011 c_121 6000.0
+C_k6_xm_yp c_011 c_121 1.66666666667e-11
+Rs_k6_xm_yp c_011 k6_xm_yp_m 6.0
+L_k6_xm_yp k6_xm_yp_m c_121 6.000000000000001e-05
+R_k6_xm_ym c_011 c_101 6000.0
+C_k6_xm_ym c_011 c_101 1.66666666667e-11
+Rs_k6_xm_ym c_011 k6_xm_ym_m 6.0
+L_k6_xm_ym k6_xm_ym_m c_101 6.000000000000001e-05
+R_k6_xm_zp c_011 c_112 6000.0
+C_k6_xm_zp c_011 c_112 1.66666666667e-11
+Rs_k6_xm_zp c_011 k6_xm_zp_m 6.0
+L_k6_xm_zp k6_xm_zp_m c_112 6.000000000000001e-05
+R_k6_xm_zm c_011 c_110 6000.0
+C_k6_xm_zm c_011 c_110 1.66666666667e-11
+Rs_k6_xm_zm c_011 k6_xm_zm_m 6.0
+L_k6_xm_zm k6_xm_zm_m c_110 6.000000000000001e-05
+R_k6_yp_ym c_121 c_101 6000.0
+C_k6_yp_ym c_121 c_101 1.66666666667e-11
+Rs_k6_yp_ym c_121 k6_yp_ym_m 6.0
+L_k6_yp_ym k6_yp_ym_m c_101 6.000000000000001e-05
+R_k6_yp_zp c_121 c_112 6000.0
+C_k6_yp_zp c_121 c_112 1.66666666667e-11
+Rs_k6_yp_zp c_121 k6_yp_zp_m 6.0
+L_k6_yp_zp k6_yp_zp_m c_112 6.000000000000001e-05
+R_k6_yp_zm c_121 c_110 6000.0
+C_k6_yp_zm c_121 c_110 1.66666666667e-11
+Rs_k6_yp_zm c_121 k6_yp_zm_m 6.0
+L_k6_yp_zm k6_yp_zm_m c_110 6.000000000000001e-05
+R_k6_ym_zp c_101 c_112 6000.0
+C_k6_ym_zp c_101 c_112 1.66666666667e-11
+Rs_k6_ym_zp c_101 k6_ym_zp_m 6.0
+L_k6_ym_zp k6_ym_zp_m c_112 6.000000000000001e-05
+R_k6_ym_zm c_101 c_110 6000.0
+C_k6_ym_zm c_101 c_110 1.66666666667e-11
+Rs_k6_ym_zm c_101 k6_ym_zm_m 6.0
+L_k6_ym_zm k6_ym_zm_m c_110 6.000000000000001e-05
+R_k6_zp_zm c_112 c_110 6000.0
+C_k6_zp_zm c_112 c_110 1.66666666667e-11
+Rs_k6_zp_zm c_112 k6_zp_zm_m 6.0
+L_k6_zp_zm k6_zp_zm_m c_110 6.000000000000001e-05
+* Isolated 3D IC macro inside cloaked cavity (zero cutset coupling)
+V_ic_drv ic_drv 0 DC 3.3 AC 1.0
+R_ic_src ic_drv ic_int 50
+R_ic_load ic_int 0 100
+C_ic_load ic_int 0 10p
+
+* --- 4-Tier 3D TSV Differential Quadrupole Arrays (15%/tier linear gradient) ---
+* TSV Topology: tu signs=[1, 1, 1, 1]
+V_tu_ap tu_ap_0 0 DC 0 AC 0.5
+V_tu_am tu_am_0 0 DC 0 AC -0.5
+R_tu_ap_t tu_ap_4 0 50
+R_tu_am_t tu_am_4 0 50
+R_tu_bp_b tu_bp_0 0 50
+R_tu_bm_b tu_bm_0 0 50
+R_tu_bp_t tu_bp_4 0 50
+R_tu_bm_t tu_bm_4 0 50
+R_tu_ap_0 tu_ap_0 tu_ap_m0 0.05
+L_tu_ap_0 tu_ap_m0 tu_ap_1 5e-11
+R_tu_am_0 tu_am_0 tu_am_m0 0.05
+L_tu_am_0 tu_am_m0 tu_am_1 5e-11
+R_tu_bp_0 tu_bp_0 tu_bp_m0 0.05
+L_tu_bp_0 tu_bp_m0 tu_bp_1 5e-11
+R_tu_bm_0 tu_bm_0 tu_bm_m0 0.05
+L_tu_bm_0 tu_bm_m0 tu_bm_1 5e-11
+C_tu_ddp_0 tu_ap_m0 tu_bp_m0 4e-14
+C_tu_ddm_0 tu_am_m0 tu_bm_m0 4e-14
+C_tu_dop_0 tu_ap_m0 tu_bm_m0 1e-14
+C_tu_dom_0 tu_am_m0 tu_bp_m0 1e-14
+K_tu_ddp_0 L_tu_ap_0 L_tu_bp_0 0.1
+K_tu_ddm_0 L_tu_am_0 L_tu_bm_0 0.1
+K_tu_dop_0 L_tu_ap_0 L_tu_bm_0 0.025
+K_tu_dom_0 L_tu_am_0 L_tu_bp_0 0.025
+R_tu_ap_1 tu_ap_1 tu_ap_m1 0.05
+L_tu_ap_1 tu_ap_m1 tu_ap_2 5e-11
+R_tu_am_1 tu_am_1 tu_am_m1 0.05
+L_tu_am_1 tu_am_m1 tu_am_2 5e-11
+R_tu_bp_1 tu_bp_1 tu_bp_m1 0.05
+L_tu_bp_1 tu_bp_m1 tu_bp_2 5e-11
+R_tu_bm_1 tu_bm_1 tu_bm_m1 0.05
+L_tu_bm_1 tu_bm_m1 tu_bm_2 5e-11
+C_tu_ddp_1 tu_ap_m1 tu_bp_m1 4.6e-14
+C_tu_ddm_1 tu_am_m1 tu_bm_m1 4.6e-14
+C_tu_dop_1 tu_ap_m1 tu_bm_m1 1.15e-14
+C_tu_dom_1 tu_am_m1 tu_bp_m1 1.15e-14
+K_tu_ddp_1 L_tu_ap_1 L_tu_bp_1 0.115
+K_tu_ddm_1 L_tu_am_1 L_tu_bm_1 0.115
+K_tu_dop_1 L_tu_ap_1 L_tu_bm_1 0.02875
+K_tu_dom_1 L_tu_am_1 L_tu_bp_1 0.02875
+R_tu_ap_2 tu_ap_2 tu_ap_m2 0.05
+L_tu_ap_2 tu_ap_m2 tu_ap_3 5e-11
+R_tu_am_2 tu_am_2 tu_am_m2 0.05
+L_tu_am_2 tu_am_m2 tu_am_3 5e-11
+R_tu_bp_2 tu_bp_2 tu_bp_m2 0.05
+L_tu_bp_2 tu_bp_m2 tu_bp_3 5e-11
+R_tu_bm_2 tu_bm_2 tu_bm_m2 0.05
+L_tu_bm_2 tu_bm_m2 tu_bm_3 5e-11
+C_tu_ddp_2 tu_ap_m2 tu_bp_m2 5.2e-14
+C_tu_ddm_2 tu_am_m2 tu_bm_m2 5.2e-14
+C_tu_dop_2 tu_ap_m2 tu_bm_m2 1.3e-14
+C_tu_dom_2 tu_am_m2 tu_bp_m2 1.3e-14
+K_tu_ddp_2 L_tu_ap_2 L_tu_bp_2 0.13
+K_tu_ddm_2 L_tu_am_2 L_tu_bm_2 0.13
+K_tu_dop_2 L_tu_ap_2 L_tu_bm_2 0.0325
+K_tu_dom_2 L_tu_am_2 L_tu_bp_2 0.0325
+R_tu_ap_3 tu_ap_3 tu_ap_m3 0.05
+L_tu_ap_3 tu_ap_m3 tu_ap_4 5e-11
+R_tu_am_3 tu_am_3 tu_am_m3 0.05
+L_tu_am_3 tu_am_m3 tu_am_4 5e-11
+R_tu_bp_3 tu_bp_3 tu_bp_m3 0.05
+L_tu_bp_3 tu_bp_m3 tu_bp_4 5e-11
+R_tu_bm_3 tu_bm_3 tu_bm_m3 0.05
+L_tu_bm_3 tu_bm_m3 tu_bm_4 5e-11
+C_tu_ddp_3 tu_ap_m3 tu_bp_m3 5.8e-14
+C_tu_ddm_3 tu_am_m3 tu_bm_m3 5.8e-14
+C_tu_dop_3 tu_ap_m3 tu_bm_m3 1.45e-14
+C_tu_dom_3 tu_am_m3 tu_bp_m3 1.45e-14
+K_tu_ddp_3 L_tu_ap_3 L_tu_bp_3 0.145
+K_tu_ddm_3 L_tu_am_3 L_tu_bm_3 0.145
+K_tu_dop_3 L_tu_ap_3 L_tu_bm_3 0.03625
+K_tu_dom_3 L_tu_am_3 L_tu_bp_3 0.03625
+* TSV Topology: t2 signs=[1, -1, 1, -1]
+V_t2_ap t2_ap_0 0 DC 0 AC 0.5
+V_t2_am t2_am_0 0 DC 0 AC -0.5
+R_t2_ap_t t2_ap_4 0 50
+R_t2_am_t t2_am_4 0 50
+R_t2_bp_b t2_bp_0 0 50
+R_t2_bm_b t2_bm_0 0 50
+R_t2_bp_t t2_bp_4 0 50
+R_t2_bm_t t2_bm_4 0 50
+R_t2_ap_0 t2_ap_0 t2_ap_m0 0.05
+L_t2_ap_0 t2_ap_m0 t2_ap_1 5e-11
+R_t2_am_0 t2_am_0 t2_am_m0 0.05
+L_t2_am_0 t2_am_m0 t2_am_1 5e-11
+R_t2_bp_0 t2_bp_0 t2_bp_m0 0.05
+L_t2_bp_0 t2_bp_m0 t2_bp_1 5e-11
+R_t2_bm_0 t2_bm_0 t2_bm_m0 0.05
+L_t2_bm_0 t2_bm_m0 t2_bm_1 5e-11
+C_t2_ddp_0 t2_ap_m0 t2_bp_m0 4e-14
+C_t2_ddm_0 t2_am_m0 t2_bm_m0 4e-14
+C_t2_dop_0 t2_ap_m0 t2_bm_m0 1e-14
+C_t2_dom_0 t2_am_m0 t2_bp_m0 1e-14
+K_t2_ddp_0 L_t2_ap_0 L_t2_bp_0 0.1
+K_t2_ddm_0 L_t2_am_0 L_t2_bm_0 0.1
+K_t2_dop_0 L_t2_ap_0 L_t2_bm_0 0.025
+K_t2_dom_0 L_t2_am_0 L_t2_bp_0 0.025
+R_t2_ap_1 t2_ap_1 t2_ap_m1 0.05
+L_t2_ap_1 t2_ap_m1 t2_ap_2 5e-11
+R_t2_am_1 t2_am_1 t2_am_m1 0.05
+L_t2_am_1 t2_am_m1 t2_am_2 5e-11
+R_t2_bp_1 t2_bm_1 t2_bp_m1 0.05
+L_t2_bp_1 t2_bp_m1 t2_bm_2 5e-11
+R_t2_bm_1 t2_bp_1 t2_bm_m1 0.05
+L_t2_bm_1 t2_bm_m1 t2_bp_2 5e-11
+C_t2_ddp_1 t2_ap_m1 t2_bp_m1 4.6e-14
+C_t2_ddm_1 t2_am_m1 t2_bm_m1 4.6e-14
+C_t2_dop_1 t2_ap_m1 t2_bm_m1 1.15e-14
+C_t2_dom_1 t2_am_m1 t2_bp_m1 1.15e-14
+K_t2_ddp_1 L_t2_ap_1 L_t2_bp_1 0.115
+K_t2_ddm_1 L_t2_am_1 L_t2_bm_1 0.115
+K_t2_dop_1 L_t2_ap_1 L_t2_bm_1 0.02875
+K_t2_dom_1 L_t2_am_1 L_t2_bp_1 0.02875
+R_t2_ap_2 t2_ap_2 t2_ap_m2 0.05
+L_t2_ap_2 t2_ap_m2 t2_ap_3 5e-11
+R_t2_am_2 t2_am_2 t2_am_m2 0.05
+L_t2_am_2 t2_am_m2 t2_am_3 5e-11
+R_t2_bp_2 t2_bp_2 t2_bp_m2 0.05
+L_t2_bp_2 t2_bp_m2 t2_bp_3 5e-11
+R_t2_bm_2 t2_bm_2 t2_bm_m2 0.05
+L_t2_bm_2 t2_bm_m2 t2_bm_3 5e-11
+C_t2_ddp_2 t2_ap_m2 t2_bp_m2 5.2e-14
+C_t2_ddm_2 t2_am_m2 t2_bm_m2 5.2e-14
+C_t2_dop_2 t2_ap_m2 t2_bm_m2 1.3e-14
+C_t2_dom_2 t2_am_m2 t2_bp_m2 1.3e-14
+K_t2_ddp_2 L_t2_ap_2 L_t2_bp_2 0.13
+K_t2_ddm_2 L_t2_am_2 L_t2_bm_2 0.13
+K_t2_dop_2 L_t2_ap_2 L_t2_bm_2 0.0325
+K_t2_dom_2 L_t2_am_2 L_t2_bp_2 0.0325
+R_t2_ap_3 t2_ap_3 t2_ap_m3 0.05
+L_t2_ap_3 t2_ap_m3 t2_ap_4 5e-11
+R_t2_am_3 t2_am_3 t2_am_m3 0.05
+L_t2_am_3 t2_am_m3 t2_am_4 5e-11
+R_t2_bp_3 t2_bm_3 t2_bp_m3 0.05
+L_t2_bp_3 t2_bp_m3 t2_bm_4 5e-11
+R_t2_bm_3 t2_bp_3 t2_bm_m3 0.05
+L_t2_bm_3 t2_bm_m3 t2_bp_4 5e-11
+C_t2_ddp_3 t2_ap_m3 t2_bp_m3 5.8e-14
+C_t2_ddm_3 t2_am_m3 t2_bm_m3 5.8e-14
+C_t2_dop_3 t2_ap_m3 t2_bm_m3 1.45e-14
+C_t2_dom_3 t2_am_m3 t2_bp_m3 1.45e-14
+K_t2_ddp_3 L_t2_ap_3 L_t2_bp_3 0.145
+K_t2_ddm_3 L_t2_am_3 L_t2_bm_3 0.145
+K_t2_dop_3 L_t2_ap_3 L_t2_bm_3 0.03625
+K_t2_dom_3 L_t2_am_3 L_t2_bp_3 0.03625
+* TSV Topology: tm signs=[1, -1, -1, 1]
+V_tm_ap tm_ap_0 0 DC 0 AC 0.5
+V_tm_am tm_am_0 0 DC 0 AC -0.5
+R_tm_ap_t tm_ap_4 0 50
+R_tm_am_t tm_am_4 0 50
+R_tm_bp_b tm_bp_0 0 50
+R_tm_bm_b tm_bm_0 0 50
+R_tm_bp_t tm_bp_4 0 50
+R_tm_bm_t tm_bm_4 0 50
+R_tm_ap_0 tm_ap_0 tm_ap_m0 0.05
+L_tm_ap_0 tm_ap_m0 tm_ap_1 5e-11
+R_tm_am_0 tm_am_0 tm_am_m0 0.05
+L_tm_am_0 tm_am_m0 tm_am_1 5e-11
+R_tm_bp_0 tm_bp_0 tm_bp_m0 0.05
+L_tm_bp_0 tm_bp_m0 tm_bp_1 5e-11
+R_tm_bm_0 tm_bm_0 tm_bm_m0 0.05
+L_tm_bm_0 tm_bm_m0 tm_bm_1 5e-11
+C_tm_ddp_0 tm_ap_m0 tm_bp_m0 4e-14
+C_tm_ddm_0 tm_am_m0 tm_bm_m0 4e-14
+C_tm_dop_0 tm_ap_m0 tm_bm_m0 1e-14
+C_tm_dom_0 tm_am_m0 tm_bp_m0 1e-14
+K_tm_ddp_0 L_tm_ap_0 L_tm_bp_0 0.1
+K_tm_ddm_0 L_tm_am_0 L_tm_bm_0 0.1
+K_tm_dop_0 L_tm_ap_0 L_tm_bm_0 0.025
+K_tm_dom_0 L_tm_am_0 L_tm_bp_0 0.025
+R_tm_ap_1 tm_ap_1 tm_ap_m1 0.05
+L_tm_ap_1 tm_ap_m1 tm_ap_2 5e-11
+R_tm_am_1 tm_am_1 tm_am_m1 0.05
+L_tm_am_1 tm_am_m1 tm_am_2 5e-11
+R_tm_bp_1 tm_bm_1 tm_bp_m1 0.05
+L_tm_bp_1 tm_bp_m1 tm_bm_2 5e-11
+R_tm_bm_1 tm_bp_1 tm_bm_m1 0.05
+L_tm_bm_1 tm_bm_m1 tm_bp_2 5e-11
+C_tm_ddp_1 tm_ap_m1 tm_bp_m1 4.6e-14
+C_tm_ddm_1 tm_am_m1 tm_bm_m1 4.6e-14
+C_tm_dop_1 tm_ap_m1 tm_bm_m1 1.15e-14
+C_tm_dom_1 tm_am_m1 tm_bp_m1 1.15e-14
+K_tm_ddp_1 L_tm_ap_1 L_tm_bp_1 0.115
+K_tm_ddm_1 L_tm_am_1 L_tm_bm_1 0.115
+K_tm_dop_1 L_tm_ap_1 L_tm_bm_1 0.02875
+K_tm_dom_1 L_tm_am_1 L_tm_bp_1 0.02875
+R_tm_ap_2 tm_ap_2 tm_ap_m2 0.05
+L_tm_ap_2 tm_ap_m2 tm_ap_3 5e-11
+R_tm_am_2 tm_am_2 tm_am_m2 0.05
+L_tm_am_2 tm_am_m2 tm_am_3 5e-11
+R_tm_bp_2 tm_bm_2 tm_bp_m2 0.05
+L_tm_bp_2 tm_bp_m2 tm_bm_3 5e-11
+R_tm_bm_2 tm_bp_2 tm_bm_m2 0.05
+L_tm_bm_2 tm_bm_m2 tm_bp_3 5e-11
+C_tm_ddp_2 tm_ap_m2 tm_bp_m2 5.2e-14
+C_tm_ddm_2 tm_am_m2 tm_bm_m2 5.2e-14
+C_tm_dop_2 tm_ap_m2 tm_bm_m2 1.3e-14
+C_tm_dom_2 tm_am_m2 tm_bp_m2 1.3e-14
+K_tm_ddp_2 L_tm_ap_2 L_tm_bp_2 0.13
+K_tm_ddm_2 L_tm_am_2 L_tm_bm_2 0.13
+K_tm_dop_2 L_tm_ap_2 L_tm_bm_2 0.0325
+K_tm_dom_2 L_tm_am_2 L_tm_bp_2 0.0325
+R_tm_ap_3 tm_ap_3 tm_ap_m3 0.05
+L_tm_ap_3 tm_ap_m3 tm_ap_4 5e-11
+R_tm_am_3 tm_am_3 tm_am_m3 0.05
+L_tm_am_3 tm_am_m3 tm_am_4 5e-11
+R_tm_bp_3 tm_bp_3 tm_bp_m3 0.05
+L_tm_bp_3 tm_bp_m3 tm_bp_4 5e-11
+R_tm_bm_3 tm_bm_3 tm_bm_m3 0.05
+L_tm_bm_3 tm_bm_m3 tm_bm_4 5e-11
+C_tm_ddp_3 tm_ap_m3 tm_bp_m3 5.8e-14
+C_tm_ddm_3 tm_am_m3 tm_bm_m3 5.8e-14
+C_tm_dop_3 tm_ap_m3 tm_bm_m3 1.45e-14
+C_tm_dom_3 tm_am_m3 tm_bp_m3 1.45e-14
+K_tm_ddp_3 L_tm_ap_3 L_tm_bp_3 0.145
+K_tm_ddm_3 L_tm_am_3 L_tm_bm_3 0.145
+K_tm_dop_3 L_tm_ap_3 L_tm_bm_3 0.03625
+K_tm_dom_3 L_tm_am_3 L_tm_bp_3 0.03625
+
+.control
+set filetype=ascii
+set wr_vecnames
+op
+let dc_max_err = 0
+let dce = abs(v(s_000) - v(c_000))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_001) - v(c_001))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_002) - v(c_002))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_010) - v(c_010))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_011) - v(c_011))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_012) - v(c_012))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_020) - v(c_020))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_021) - v(c_021))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_022) - v(c_022))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_100) - v(c_100))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_101) - v(c_101))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_102) - v(c_102))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_110) - v(c_110))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_112) - v(c_112))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_120) - v(c_120))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_121) - v(c_121))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_122) - v(c_122))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_200) - v(c_200))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_201) - v(c_201))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_202) - v(c_202))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_210) - v(c_210))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_211) - v(c_211))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_212) - v(c_212))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_220) - v(c_220))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_221) - v(c_221))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+let dce = abs(v(s_222) - v(c_222))
+if dce > dc_max_err
+  let dc_max_err = dce
+end
+print dc_max_err v(s_111) v(s_000) v(c_000) v(ic_int)
+ac dec 20 1k 101meg
+let ac_max_err = 0
+let ac_err_vec = 0 * frequency
+let ace_000 = mag(v(s_000) - v(c_000))
+let ac_err_vec = max(ac_err_vec, ace_000)
+let ace_001 = mag(v(s_001) - v(c_001))
+let ac_err_vec = max(ac_err_vec, ace_001)
+let ace_002 = mag(v(s_002) - v(c_002))
+let ac_err_vec = max(ac_err_vec, ace_002)
+let ace_010 = mag(v(s_010) - v(c_010))
+let ac_err_vec = max(ac_err_vec, ace_010)
+let ace_011 = mag(v(s_011) - v(c_011))
+let ac_err_vec = max(ac_err_vec, ace_011)
+let ace_012 = mag(v(s_012) - v(c_012))
+let ac_err_vec = max(ac_err_vec, ace_012)
+let ace_020 = mag(v(s_020) - v(c_020))
+let ac_err_vec = max(ac_err_vec, ace_020)
+let ace_021 = mag(v(s_021) - v(c_021))
+let ac_err_vec = max(ac_err_vec, ace_021)
+let ace_022 = mag(v(s_022) - v(c_022))
+let ac_err_vec = max(ac_err_vec, ace_022)
+let ace_100 = mag(v(s_100) - v(c_100))
+let ac_err_vec = max(ac_err_vec, ace_100)
+let ace_101 = mag(v(s_101) - v(c_101))
+let ac_err_vec = max(ac_err_vec, ace_101)
+let ace_102 = mag(v(s_102) - v(c_102))
+let ac_err_vec = max(ac_err_vec, ace_102)
+let ace_110 = mag(v(s_110) - v(c_110))
+let ac_err_vec = max(ac_err_vec, ace_110)
+let ace_112 = mag(v(s_112) - v(c_112))
+let ac_err_vec = max(ac_err_vec, ace_112)
+let ace_120 = mag(v(s_120) - v(c_120))
+let ac_err_vec = max(ac_err_vec, ace_120)
+let ace_121 = mag(v(s_121) - v(c_121))
+let ac_err_vec = max(ac_err_vec, ace_121)
+let ace_122 = mag(v(s_122) - v(c_122))
+let ac_err_vec = max(ac_err_vec, ace_122)
+let ace_200 = mag(v(s_200) - v(c_200))
+let ac_err_vec = max(ac_err_vec, ace_200)
+let ace_201 = mag(v(s_201) - v(c_201))
+let ac_err_vec = max(ac_err_vec, ace_201)
+let ace_202 = mag(v(s_202) - v(c_202))
+let ac_err_vec = max(ac_err_vec, ace_202)
+let ace_210 = mag(v(s_210) - v(c_210))
+let ac_err_vec = max(ac_err_vec, ace_210)
+let ace_211 = mag(v(s_211) - v(c_211))
+let ac_err_vec = max(ac_err_vec, ace_211)
+let ace_212 = mag(v(s_212) - v(c_212))
+let ac_err_vec = max(ac_err_vec, ace_212)
+let ace_220 = mag(v(s_220) - v(c_220))
+let ac_err_vec = max(ac_err_vec, ace_220)
+let ace_221 = mag(v(s_221) - v(c_221))
+let ac_err_vec = max(ac_err_vec, ace_221)
+let ace_222 = mag(v(s_222) - v(c_222))
+let ac_err_vec = max(ac_err_vec, ace_222)
+meas ac peak_cloak_err max ac_err_vec from=1k to=100meg
+meas ac cloak_err_1k find ac_err_vec at=1k
+meas ac cloak_err_1meg find ac_err_vec at=1meg
+meas ac cloak_err_10meg find ac_err_vec at=10meg
+meas ac cloak_err_100meg find ac_err_vec at=100meg
+let xtalk_tu = mag(v(tu_bp_4) - v(tu_bm_4))
+let xtalk_t2 = mag(v(t2_bp_4) - v(t2_bm_4))
+let xtalk_tm = mag(v(tm_bp_4) - v(tm_bm_4))
+meas ac tu_10meg find xtalk_tu at=10meg
+meas ac t2_10meg find xtalk_t2 at=10meg
+meas ac tm_10meg find xtalk_tm at=10meg
+meas ac tu_100meg find xtalk_tu at=100meg
+meas ac t2_100meg find xtalk_t2 at=100meg
+meas ac tm_100meg find xtalk_tm at=100meg
+quit
+.endc
+.end

@@ -1,0 +1,288 @@
+* B191_08: 3x3x3 3D Passive Gyrator + Resistor NHSE Corner Funneling & Oblique-Cut Balance
+* Branch model: I1 = G*(V1 - V2) + gam*V2, I2 = G*(V2 - V1) - gam*V1 (P_gyr = 0 identically)
+.subckt t08_branch n1 n2 G=1m gam=0.6m
+Rpar n1 n2 {1/G}
+G12  n1 0  n2 0 {gam}
+G21  n2 0  n1 0 {-gam}
+.ends t08_branch
+
+* --- A: gam_x=0.6m, gam_y=0.6m, gam_z=0.6m ---
+Rsh_A_000 A_000 0 5k
+Iin_A_000 0 A_000 1m
+Rsh_A_001 A_001 0 5k
+Iin_A_001 0 A_001 1m
+Rsh_A_002 A_002 0 5k
+Iin_A_002 0 A_002 1m
+Rsh_A_010 A_010 0 5k
+Iin_A_010 0 A_010 1m
+Rsh_A_011 A_011 0 5k
+Iin_A_011 0 A_011 1m
+Rsh_A_012 A_012 0 5k
+Iin_A_012 0 A_012 1m
+Rsh_A_020 A_020 0 5k
+Iin_A_020 0 A_020 1m
+Rsh_A_021 A_021 0 5k
+Iin_A_021 0 A_021 1m
+Rsh_A_022 A_022 0 5k
+Iin_A_022 0 A_022 1m
+Rsh_A_100 A_100 0 5k
+Iin_A_100 0 A_100 1m
+Rsh_A_101 A_101 0 5k
+Iin_A_101 0 A_101 1m
+Rsh_A_102 A_102 0 5k
+Iin_A_102 0 A_102 1m
+Rsh_A_110 A_110 0 5k
+Iin_A_110 0 A_110 1m
+Rsh_A_111 A_111 0 5k
+Iin_A_111 0 A_111 1m
+Rsh_A_112 A_112 0 5k
+Iin_A_112 0 A_112 1m
+Rsh_A_120 A_120 0 5k
+Iin_A_120 0 A_120 1m
+Rsh_A_121 A_121 0 5k
+Iin_A_121 0 A_121 1m
+Rsh_A_122 A_122 0 5k
+Iin_A_122 0 A_122 1m
+Rsh_A_200 A_200 0 5k
+Iin_A_200 0 A_200 1m
+Rsh_A_201 A_201 0 5k
+Iin_A_201 0 A_201 1m
+Rsh_A_202 A_202 0 5k
+Iin_A_202 0 A_202 1m
+Rsh_A_210 A_210 0 5k
+Iin_A_210 0 A_210 1m
+Rsh_A_211 A_211 0 5k
+Iin_A_211 0 A_211 1m
+Rsh_A_212 A_212 0 5k
+Iin_A_212 0 A_212 1m
+Rsh_A_220 A_220 0 5k
+Iin_A_220 0 A_220 1m
+Rsh_A_221 A_221 0 5k
+Iin_A_221 0 A_221 1m
+Rsh_A_222 A_222 0 5k
+Iin_A_222 0 A_222 1m
+Xbx_A_000 A_000 A_100 t08_branch G=1m gam=0.6m
+Xby_A_000 A_000 A_010 t08_branch G=1m gam=0.6m
+Xbz_A_000 A_000 A_001 t08_branch G=1m gam=0.6m
+Xbx_A_001 A_001 A_101 t08_branch G=1m gam=0.6m
+Xby_A_001 A_001 A_011 t08_branch G=1m gam=0.6m
+Xbz_A_001 A_001 A_002 t08_branch G=1m gam=0.6m
+Xbx_A_002 A_002 A_102 t08_branch G=1m gam=0.6m
+Xby_A_002 A_002 A_012 t08_branch G=1m gam=0.6m
+Xbx_A_010 A_010 A_110 t08_branch G=1m gam=0.6m
+Xby_A_010 A_010 A_020 t08_branch G=1m gam=0.6m
+Xbz_A_010 A_010 A_011 t08_branch G=1m gam=0.6m
+Xbx_A_011 A_011 A_111 t08_branch G=1m gam=0.6m
+Xby_A_011 A_011 A_021 t08_branch G=1m gam=0.6m
+Xbz_A_011 A_011 A_012 t08_branch G=1m gam=0.6m
+Xbx_A_012 A_012 A_112 t08_branch G=1m gam=0.6m
+Xby_A_012 A_012 A_022 t08_branch G=1m gam=0.6m
+Xbx_A_020 A_020 A_120 t08_branch G=1m gam=0.6m
+Xbz_A_020 A_020 A_021 t08_branch G=1m gam=0.6m
+Xbx_A_021 A_021 A_121 t08_branch G=1m gam=0.6m
+Xbz_A_021 A_021 A_022 t08_branch G=1m gam=0.6m
+Xbx_A_022 A_022 A_122 t08_branch G=1m gam=0.6m
+Xbx_A_100 A_100 A_200 t08_branch G=1m gam=0.6m
+Xby_A_100 A_100 A_110 t08_branch G=1m gam=0.6m
+Xbz_A_100 A_100 A_101 t08_branch G=1m gam=0.6m
+Xbx_A_101 A_101 A_201 t08_branch G=1m gam=0.6m
+Xby_A_101 A_101 A_111 t08_branch G=1m gam=0.6m
+Xbz_A_101 A_101 A_102 t08_branch G=1m gam=0.6m
+Xbx_A_102 A_102 A_202 t08_branch G=1m gam=0.6m
+Xby_A_102 A_102 A_112 t08_branch G=1m gam=0.6m
+Xbx_A_110 A_110 A_210 t08_branch G=1m gam=0.6m
+Xby_A_110 A_110 A_120 t08_branch G=1m gam=0.6m
+Xbz_A_110 A_110 A_111 t08_branch G=1m gam=0.6m
+Xbx_A_111 A_111 A_211 t08_branch G=1m gam=0.6m
+Xby_A_111 A_111 A_121 t08_branch G=1m gam=0.6m
+Xbz_A_111 A_111 A_112 t08_branch G=1m gam=0.6m
+Xbx_A_112 A_112 A_212 t08_branch G=1m gam=0.6m
+Xby_A_112 A_112 A_122 t08_branch G=1m gam=0.6m
+Xbx_A_120 A_120 A_220 t08_branch G=1m gam=0.6m
+Xbz_A_120 A_120 A_121 t08_branch G=1m gam=0.6m
+Xbx_A_121 A_121 A_221 t08_branch G=1m gam=0.6m
+Xbz_A_121 A_121 A_122 t08_branch G=1m gam=0.6m
+Xbx_A_122 A_122 A_222 t08_branch G=1m gam=0.6m
+Xby_A_200 A_200 A_210 t08_branch G=1m gam=0.6m
+Xbz_A_200 A_200 A_201 t08_branch G=1m gam=0.6m
+Xby_A_201 A_201 A_211 t08_branch G=1m gam=0.6m
+Xbz_A_201 A_201 A_202 t08_branch G=1m gam=0.6m
+Xby_A_202 A_202 A_212 t08_branch G=1m gam=0.6m
+Xby_A_210 A_210 A_220 t08_branch G=1m gam=0.6m
+Xbz_A_210 A_210 A_211 t08_branch G=1m gam=0.6m
+Xby_A_211 A_211 A_221 t08_branch G=1m gam=0.6m
+Xbz_A_211 A_211 A_212 t08_branch G=1m gam=0.6m
+Xby_A_212 A_212 A_222 t08_branch G=1m gam=0.6m
+Xbz_A_220 A_220 A_221 t08_branch G=1m gam=0.6m
+Xbz_A_221 A_221 A_222 t08_branch G=1m gam=0.6m
+
+* --- B: gam_x=0.6m, gam_y=0.6m, gam_z=-0.8823529412m ---
+Rsh_B_000 B_000 0 5k
+Iin_B_000 0 B_000 1m
+Rsh_B_001 B_001 0 5k
+Iin_B_001 0 B_001 1m
+Rsh_B_002 B_002 0 5k
+Iin_B_002 0 B_002 1m
+Rsh_B_010 B_010 0 5k
+Iin_B_010 0 B_010 1m
+Rsh_B_011 B_011 0 5k
+Iin_B_011 0 B_011 1m
+Rsh_B_012 B_012 0 5k
+Iin_B_012 0 B_012 1m
+Rsh_B_020 B_020 0 5k
+Iin_B_020 0 B_020 1m
+Rsh_B_021 B_021 0 5k
+Iin_B_021 0 B_021 1m
+Rsh_B_022 B_022 0 5k
+Iin_B_022 0 B_022 1m
+Rsh_B_100 B_100 0 5k
+Iin_B_100 0 B_100 1m
+Rsh_B_101 B_101 0 5k
+Iin_B_101 0 B_101 1m
+Rsh_B_102 B_102 0 5k
+Iin_B_102 0 B_102 1m
+Rsh_B_110 B_110 0 5k
+Iin_B_110 0 B_110 1m
+Rsh_B_111 B_111 0 5k
+Iin_B_111 0 B_111 1m
+Rsh_B_112 B_112 0 5k
+Iin_B_112 0 B_112 1m
+Rsh_B_120 B_120 0 5k
+Iin_B_120 0 B_120 1m
+Rsh_B_121 B_121 0 5k
+Iin_B_121 0 B_121 1m
+Rsh_B_122 B_122 0 5k
+Iin_B_122 0 B_122 1m
+Rsh_B_200 B_200 0 5k
+Iin_B_200 0 B_200 1m
+Rsh_B_201 B_201 0 5k
+Iin_B_201 0 B_201 1m
+Rsh_B_202 B_202 0 5k
+Iin_B_202 0 B_202 1m
+Rsh_B_210 B_210 0 5k
+Iin_B_210 0 B_210 1m
+Rsh_B_211 B_211 0 5k
+Iin_B_211 0 B_211 1m
+Rsh_B_212 B_212 0 5k
+Iin_B_212 0 B_212 1m
+Rsh_B_220 B_220 0 5k
+Iin_B_220 0 B_220 1m
+Rsh_B_221 B_221 0 5k
+Iin_B_221 0 B_221 1m
+Rsh_B_222 B_222 0 5k
+Iin_B_222 0 B_222 1m
+Xbx_B_000 B_000 B_100 t08_branch G=1m gam=0.6m
+Xby_B_000 B_000 B_010 t08_branch G=1m gam=0.6m
+Xbz_B_000 B_000 B_001 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_001 B_001 B_101 t08_branch G=1m gam=0.6m
+Xby_B_001 B_001 B_011 t08_branch G=1m gam=0.6m
+Xbz_B_001 B_001 B_002 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_002 B_002 B_102 t08_branch G=1m gam=0.6m
+Xby_B_002 B_002 B_012 t08_branch G=1m gam=0.6m
+Xbx_B_010 B_010 B_110 t08_branch G=1m gam=0.6m
+Xby_B_010 B_010 B_020 t08_branch G=1m gam=0.6m
+Xbz_B_010 B_010 B_011 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_011 B_011 B_111 t08_branch G=1m gam=0.6m
+Xby_B_011 B_011 B_021 t08_branch G=1m gam=0.6m
+Xbz_B_011 B_011 B_012 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_012 B_012 B_112 t08_branch G=1m gam=0.6m
+Xby_B_012 B_012 B_022 t08_branch G=1m gam=0.6m
+Xbx_B_020 B_020 B_120 t08_branch G=1m gam=0.6m
+Xbz_B_020 B_020 B_021 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_021 B_021 B_121 t08_branch G=1m gam=0.6m
+Xbz_B_021 B_021 B_022 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_022 B_022 B_122 t08_branch G=1m gam=0.6m
+Xbx_B_100 B_100 B_200 t08_branch G=1m gam=0.6m
+Xby_B_100 B_100 B_110 t08_branch G=1m gam=0.6m
+Xbz_B_100 B_100 B_101 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_101 B_101 B_201 t08_branch G=1m gam=0.6m
+Xby_B_101 B_101 B_111 t08_branch G=1m gam=0.6m
+Xbz_B_101 B_101 B_102 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_102 B_102 B_202 t08_branch G=1m gam=0.6m
+Xby_B_102 B_102 B_112 t08_branch G=1m gam=0.6m
+Xbx_B_110 B_110 B_210 t08_branch G=1m gam=0.6m
+Xby_B_110 B_110 B_120 t08_branch G=1m gam=0.6m
+Xbz_B_110 B_110 B_111 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_111 B_111 B_211 t08_branch G=1m gam=0.6m
+Xby_B_111 B_111 B_121 t08_branch G=1m gam=0.6m
+Xbz_B_111 B_111 B_112 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_112 B_112 B_212 t08_branch G=1m gam=0.6m
+Xby_B_112 B_112 B_122 t08_branch G=1m gam=0.6m
+Xbx_B_120 B_120 B_220 t08_branch G=1m gam=0.6m
+Xbz_B_120 B_120 B_121 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_121 B_121 B_221 t08_branch G=1m gam=0.6m
+Xbz_B_121 B_121 B_122 t08_branch G=1m gam=-0.8823529412m
+Xbx_B_122 B_122 B_222 t08_branch G=1m gam=0.6m
+Xby_B_200 B_200 B_210 t08_branch G=1m gam=0.6m
+Xbz_B_200 B_200 B_201 t08_branch G=1m gam=-0.8823529412m
+Xby_B_201 B_201 B_211 t08_branch G=1m gam=0.6m
+Xbz_B_201 B_201 B_202 t08_branch G=1m gam=-0.8823529412m
+Xby_B_202 B_202 B_212 t08_branch G=1m gam=0.6m
+Xby_B_210 B_210 B_220 t08_branch G=1m gam=0.6m
+Xbz_B_210 B_210 B_211 t08_branch G=1m gam=-0.8823529412m
+Xby_B_211 B_211 B_221 t08_branch G=1m gam=0.6m
+Xbz_B_211 B_211 B_212 t08_branch G=1m gam=-0.8823529412m
+Xby_B_212 B_212 B_222 t08_branch G=1m gam=0.6m
+Xbz_B_220 B_220 B_221 t08_branch G=1m gam=-0.8823529412m
+Xbz_B_221 B_221 B_222 t08_branch G=1m gam=-0.8823529412m
+
+.op
+.control
+run
+print v(a_000)
+print v(a_001)
+print v(a_002)
+print v(a_010)
+print v(a_011)
+print v(a_012)
+print v(a_020)
+print v(a_021)
+print v(a_022)
+print v(a_100)
+print v(a_101)
+print v(a_102)
+print v(a_110)
+print v(a_111)
+print v(a_112)
+print v(a_120)
+print v(a_121)
+print v(a_122)
+print v(a_200)
+print v(a_201)
+print v(a_202)
+print v(a_210)
+print v(a_211)
+print v(a_212)
+print v(a_220)
+print v(a_221)
+print v(a_222)
+print v(b_000)
+print v(b_001)
+print v(b_002)
+print v(b_010)
+print v(b_011)
+print v(b_012)
+print v(b_020)
+print v(b_021)
+print v(b_022)
+print v(b_100)
+print v(b_101)
+print v(b_102)
+print v(b_110)
+print v(b_111)
+print v(b_112)
+print v(b_120)
+print v(b_121)
+print v(b_122)
+print v(b_200)
+print v(b_201)
+print v(b_202)
+print v(b_210)
+print v(b_211)
+print v(b_212)
+print v(b_220)
+print v(b_221)
+print v(b_222)
+quit
+.endc
+.end

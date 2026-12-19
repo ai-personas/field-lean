@@ -168,7 +168,8 @@ roots = [
   "FieldLean.Frontier.M184",
   "FieldLean.Frontier.M185Part1",
   "FieldLean.Frontier.M185",
-  "FieldLean.Frontier.M190"
+  "FieldLean.Frontier.M190",
+  "FieldLean.Frontier.M191"
 ]
 
 [[lean_lib]]

@@ -1,0 +1,219 @@
+* B191_03_3d_cube_t3_helmholtz_hodge.cir
+* Suite 2 Track 13 — Live ngspice-39 PHYSICAL_COTS Benchmark
+* 1) 3D Unit-Cube (V=8, E=12, F=6, W=1) COTS RL Network (R_e=10 Ohm, L_e=10 uH)
+*    - Verify all 6 face KVL curls d1(d0 phi) = 0 under asymmetric DC & 100 kHz AC drive
+*    - Verify d2(d1 A) = 0 (voxel monopole residual) for 12 independent branch sources A_1..A_12
+* 2) Periodic 3-Torus T^3 (V=1, E=3, F=3, W=1) 3-loop harmonic persistent current circuit
+* 3) Explicit 3-way Helmholtz-Hodge orthogonal power additivity:
+*    P(J_grad + J_harm + J_curl) = P(J_grad) + P(J_harm) + P(J_curl)
+
+* ----------------------------------------------------------------------
+* Section 1: 3D Unit-Cube COTS RL Network (R_e = 10 Ohm, L_e = 10 uH)
+* Asymmetric corner voltage drive (DC + 100 kHz AC)
+* ----------------------------------------------------------------------
+Vdrv100 v100 0 DC 1.25 AC 1.0 15
+Vdrv011 v011 0 DC -2.10 AC 0.8 -40
+Vdrv111 v111 0 DC 3.40 AC 1.5 72
+Rref000 v000 0 1e-9
+
+* X-edges (ex00: v000->v100, ex10: v010->v110, ex01: v001->v101, ex11: v011->v111)
+Rex00 v000 nx00 10
+Lex00 nx00 v100 10u
+Rex10 v010 nx10 10
+Lex10 nx10 v110 10u
+Rex01 v001 nx01 10
+Lex01 nx01 v101 10u
+Rex11 v011 nx11 10
+Lex11 nx11 v111 10u
+
+* Y-edges (ey00: v000->v010, ey10: v100->v110, ey01: v001->v011, ey11: v101->v111)
+Rey00 v000 ny00 10
+Ley00 ny00 v010 10u
+Rey10 v100 ny10 10
+Ley10 ny10 v110 10u
+Rey01 v001 ny01 10
+Ley01 ny01 v011 10u
+Rey11 v101 ny11 10
+Ley11 ny11 v111 10u
+
+* Z-edges (ez00: v000->v001, ez10: v100->v101, ez01: v010->v011, ez11: v110->v111)
+Rez00 v000 nz00 10
+Lez00 nz00 v001 10u
+Rez10 v100 nz10 10
+Lez10 nz10 v101 10u
+Rez01 v010 nz01 10
+Lez01 nz01 v011 10u
+Rez11 v110 nz11 10
+Lez11 nz11 v111 10u
+
+* ----------------------------------------------------------------------
+* Section 2: 12 Independent Vector Potential Sources A_1..A_12 (non-exact)
+* Used to verify d2(d1 A) = 0 across all 6 faces (no magnetic monopoles)
+* ----------------------------------------------------------------------
+Vax00 ax00 0 DC 1.7
+Vax10 ax10 0 DC -3.2
+Vax01 ax01 0 DC 5.1
+Vax11 ax11 0 DC 0.9
+Vay00 ay00 0 DC -4.5
+Vay10 ay10 0 DC 2.8
+Vay01 ay01 0 DC 6.3
+Vay11 ay11 0 DC -1.4
+Vaz00 az00 0 DC 7.6
+Vaz10 az10 0 DC -2.9
+Vaz01 az01 0 DC 4.2
+Vaz11 az11 0 DC -5.8
+
+* ----------------------------------------------------------------------
+* Section 3: 3-Torus T^3 Minimal Harmonic Loop Circuit (V=1, E=3, F=3, W=1)
+* Three independent persistent-current loops with R=10 Ohm, L=10 uH
+* ----------------------------------------------------------------------
+Vh_x thx 0 DC 15.0
+Rh_x thx thx_r 10
+Lh_x thx_r 0 10u
+
+Vh_y thy 0 DC -8.0
+Rh_y thy thy_r 10
+Lh_y thy_r 0 10u
+
+Vh_z thz 0 DC 21.0
+Rh_z thz thz_r 10
+Lh_z thz_r 0 10u
+
+* ----------------------------------------------------------------------
+* Section 4: Explicit 3-Way Orthogonal Cochain Sources for Power Check
+* Scalar potential phi on 8 cube corners (defines J_grad = d0 phi)
+* ----------------------------------------------------------------------
+Vp000 p000 0 DC 0.0
+Vp100 p100 0 DC 1.5
+Vp010 p010 0 DC -0.7
+Vp110 p110 0 DC 2.3
+Vp001 p001 0 DC 0.8
+Vp101 p101 0 DC -1.2
+Vp011 p011 0 DC 1.9
+Vp111 p111 0 DC 3.1
+
+* 2-cochain face flux psi on 6 cube faces (defines J_curl = b2 psi)
+Vf_x0 fx0s 0 DC 1.1
+Vf_x1 fx1s 0 DC -0.6
+Vf_y0 fy0s 0 DC 0.9
+Vf_y1 fy1s 0 DC -1.4
+Vf_z0 fz0s 0 DC 0.5
+Vf_z1 fz1s 0 DC 1.8
+
+.control
+set filetype=ascii
+
+* --- 1A. DC Operating Point: 3D Unit-Cube d1(d0 phi) = 0 & d2(d1 A) = 0 ---
+op
+let ex00 = v(v100) - v(v000)
+let ex10 = v(v110) - v(v010)
+let ex01 = v(v101) - v(v001)
+let ex11 = v(v111) - v(v011)
+let ey00 = v(v010) - v(v000)
+let ey10 = v(v110) - v(v100)
+let ey01 = v(v011) - v(v001)
+let ey11 = v(v111) - v(v101)
+let ez00 = v(v001) - v(v000)
+let ez10 = v(v101) - v(v100)
+let ez01 = v(v011) - v(v010)
+let ez11 = v(v111) - v(v110)
+
+let kvl_fx0 = (ey00 + ez01) - ey01 - ez00
+let kvl_fx1 = (ey10 + ez11) - ey11 - ez10
+let kvl_fy0 = (ez00 + ex01) - ez10 - ex00
+let kvl_fy1 = (ez01 + ex11) - ez11 - ex10
+let kvl_fz0 = (ex00 + ey10) - ex10 - ey00
+let kvl_fz1 = (ex01 + ey11) - ex11 - ey01
+
+echo "=== DC_KVL_CURL_d1_d0 ==="
+print kvl_fx0 kvl_fx1 kvl_fy0 kvl_fy1 kvl_fz0 kvl_fz1
+
+* Div-of-curl Stokes-Gauss cancellation d2(d1 A) = 0
+let b_fx0 = (v(ay00) + v(az01)) - v(ay01) - v(az00)
+let b_fx1 = (v(ay10) + v(az11)) - v(ay11) - v(az10)
+let b_fy0 = (v(az00) + v(ax01)) - v(az10) - v(ax00)
+let b_fy1 = (v(az01) + v(ax11)) - v(az11) - v(ax10)
+let b_fz0 = (v(ax00) + v(ay10)) - v(ax10) - v(ay00)
+let b_fz1 = (v(ax01) + v(ay11)) - v(ax11) - v(ay01)
+let div_curl_A = (b_fx1 - b_fx0) + (b_fy1 - b_fy0) + (b_fz1 - b_fz0)
+
+echo "=== DC_DIV_CURL_d2_d1_A ==="
+print b_fx0 b_fx1 b_fy0 b_fy1 b_fz0 b_fz1 div_curl_A
+
+* --- 1B. 3-Way Helmholtz-Hodge Orthogonal Power Additivity (R_ref = 10 Ohm) ---
+let Rref = 10.0
+
+* J_grad = d0 phi (12 cube edges)
+let jgx00 = v(p100) - v(p000)
+let jgx10 = v(p110) - v(p010)
+let jgx01 = v(p101) - v(p001)
+let jgx11 = v(p111) - v(p011)
+let jgy00 = v(p010) - v(p000)
+let jgy10 = v(p110) - v(p100)
+let jgy01 = v(p011) - v(p001)
+let jgy11 = v(p111) - v(p101)
+let jgz00 = v(p001) - v(p000)
+let jgz10 = v(p101) - v(p100)
+let jgz01 = v(p011) - v(p010)
+let jgz11 = v(p111) - v(p110)
+
+* J_curl = b2 psi (12 cube edges, exact transpose of d1)
+let jcx00 = v(fz0s) - v(fy0s)
+let jcx10 = -(v(fz0s) + v(fy1s))
+let jcx01 = v(fz1s) + v(fy0s)
+let jcx11 = v(fy1s) - v(fz1s)
+let jcy00 = v(fx0s) - v(fz0s)
+let jcy10 = v(fx1s) + v(fz0s)
+let jcy01 = -(v(fx0s) + v(fz1s))
+let jcy11 = v(fz1s) - v(fx1s)
+let jcz00 = v(fy0s) - v(fx0s)
+let jcz10 = -(v(fx1s) + v(fy0s))
+let jcz01 = v(fx0s) + v(fy1s)
+let jcz11 = v(fx1s) - v(fy1s)
+
+* J_harm on T^3 (3 periodic loop currents directly measured from ngspice)
+let jhx = -i(Vh_x)
+let jhy = -i(Vh_y)
+let jhz = -i(Vh_z)
+
+* Powers (W) = R * sum(J_e^2)
+let P_grad = Rref * (jgx00^2 + jgx10^2 + jgx01^2 + jgx11^2 + jgy00^2 + jgy10^2 + jgy01^2 + jgy11^2 + jgz00^2 + jgz10^2 + jgz01^2 + jgz11^2)
+let P_curl = Rref * (jcx00^2 + jcx10^2 + jcx01^2 + jcx11^2 + jcy00^2 + jcy10^2 + jcy01^2 + jcy11^2 + jcz00^2 + jcz10^2 + jcz01^2 + jcz11^2)
+let P_harm = Rref * (jhx^2 + jhy^2 + jhz^2)
+
+let P_sum_sq = Rref * ((jgx00+jcx00)^2 + (jgx10+jcx10)^2 + (jgx01+jcx01)^2 + (jgx11+jcx11)^2 + (jgy00+jcy00)^2 + (jgy10+jcy10)^2 + (jgy01+jcy01)^2 + (jgy11+jcy11)^2 + (jgz00+jcz00)^2 + (jgz10+jcz10)^2 + (jgz01+jcz01)^2 + (jgz11+jcz11)^2 + jhx^2 + jhy^2 + jhz^2)
+
+let P_cross_gc = Rref * (jgx00*jcx00 + jgx10*jcx10 + jgx01*jcx01 + jgx11*jcx11 + jgy00*jcy00 + jgy10*jcy10 + jgy01*jcy01 + jgy11*jcy11 + jgz00*jcz00 + jgz10*jcz10 + jgz01*jcz01 + jgz11*jcz11)
+let P_additive = P_grad + P_harm + P_curl
+let P_residual = P_sum_sq - P_additive
+
+echo "=== HELMHOLTZ_HODGE_POWER ==="
+print jhx jhy jhz P_grad P_curl P_harm P_sum_sq P_additive P_cross_gc P_residual
+
+* --- 1C. 100 kHz AC Analysis: Complex Phasor d1(d0 phi) = 0 ---
+ac lin 1 100k 100k
+let aex00 = v(v100) - v(v000)
+let aex10 = v(v110) - v(v010)
+let aex01 = v(v101) - v(v001)
+let aex11 = v(v111) - v(v011)
+let aey00 = v(v010) - v(v000)
+let aey10 = v(v110) - v(v100)
+let aey01 = v(v011) - v(v001)
+let aey11 = v(v111) - v(v101)
+let aez00 = v(v001) - v(v000)
+let aez10 = v(v101) - v(v100)
+let aez01 = v(v011) - v(v010)
+let aez11 = v(v111) - v(v110)
+
+let akvl_fx0 = mag((aey00 + aez01) - aey01 - aez00)
+let akvl_fx1 = mag((aey10 + aez11) - aey11 - aez10)
+let akvl_fy0 = mag((aez00 + aex01) - aez10 - aex00)
+let akvl_fy1 = mag((aez01 + aex11) - aez11 - aex10)
+let akvl_fz0 = mag((aex00 + aey10) - aex10 - aey00)
+let akvl_fz1 = mag((aex01 + aey11) - aex11 - aey01)
+
+echo "=== AC_100KHZ_KVL_CURL_MAG ==="
+print akvl_fx0 akvl_fx1 akvl_fy0 akvl_fy1 akvl_fz0 akvl_fz1
+quit
+.endc
+.end

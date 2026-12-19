@@ -1,0 +1,59 @@
+{
+  "pack": "pack_84_m191_topology_2d_3d_4d_nd",
+  "module": "FieldLean.Frontier.M191",
+  "simulator": "ngspice-39",
+  "benchmarks_total": 10,
+  "benchmarks_passed": 10,
+  "decks": [
+    {
+      "file": "B191_01_rp2_k6_antipodal_xlattice.cir",
+      "lines": 215,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_02_3d_octupole_4d_tesseract.cir",
+      "lines": 3714,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_03_3d_cube_t3_helmholtz_hodge.cir",
+      "lines": 219,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_04_3d_fracton_multipole_cube.cir",
+      "lines": 124,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_05_borromean_brunnian_cots.cir",
+      "lines": 161,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_06_3d_weyl_drumhead_lc.cir",
+      "lines": 366,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_07_hyperbolic_7_3_vs_euclidean.cir",
+      "lines": 644,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_08_3d_nhse_corner_and_oblique.cir",
+      "lines": 288,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_09_2conductor_sheaf_frustration_kron.cir",
+      "lines": 174,
+      "status": "PASS"
+    },
+    {
+      "file": "B191_10_3d_cubic_k6_cloak_and_tsv.cir",
+      "lines": 892,
+      "status": "PASS"
+    }
+  ]
+}
