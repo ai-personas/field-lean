@@ -1,0 +1,348 @@
+* B188_10: Grand Dual-Foundry Capstone — PCB Copper (3.3 V) vs Sky130A Post-PEX Silicon (1.8 V)
+*   Exact Behavioral Equivalence of One Universal Monoidal Hardware IR Graph (T188.47-T188.50):
+*     [Zobel 100 Ohm Sensor Input] o [2nd-Order Active Biquad Band-Conditioner (f0 = 250 kHz, Q = 0.5)]
+*       o [4x4 Differential Analog AI MVM Row] o [Static CMOS Threshold Comparator + Bistable Latch]
+*   - Sub-system A: Turnkey COTS PCB Realization (VDD_PCB = 3.30 V, R_cu & C_pad Pre-Absorbed)
+*   - Sub-system B: Sky130A 130 nm Post-PEX ASIC Realization (VDD_ASIC = 1.80 V, R_li1/met1 & C_fringe Pre-Absorbed)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+* --- Physical Semiconductor Models: PCB Discrete 3.3 V CMOS vs Sky130A 1.8 V 130 nm CMOS ---
+.model PCB_CMOS_NMOS NMOS(LEVEL=1 VTO=0.72 KP=200u GAMMA=0.35 PHI=0.65 LAMBDA=0.018 CGSO=120p CGDO=120p CJ=4.5e-4)
+.model PCB_CMOS_PMOS PMOS(LEVEL=1 VTO=-0.72 KP=90u GAMMA=0.38 PHI=0.65 LAMBDA=0.022 CGSO=120p CGDO=120p CJ=5.5e-4)
+
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.025 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=9.5e-4)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.030 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=1.15e-3)
+
+* ==============================================================================
+* SUB-SYSTEM A: TURNKEY COTS PCB REALIZATION (VDD_PCB = 3.300 V, VCM_A = 1.650 V, VREF_A = 0.495 V = 0.15*VDD)
+*   2-Stage PMOS-Input Miller Op-Amp Polarity:
+*     nd1 (diode-connected Mnl1 load) = INVERTING (-) input; nd2 (driving Mn2 gate) = NON-INVERTING (+) input!
+* ==============================================================================
+
+Vvdd_a      nvdd_a     0          DC 3.300
+Vvcm_a      nvcm_a     0          DC 1.650
+
+* --- Stage A1: Zobel Constant-Resistance 100.0 Ohm Sensor Input (0603 Thin-Film R_cu Pre-Absorbed + C0G C_pad Pre-Absorbed) ---
+Vsens_a     nsens_a    0          DC 2.145 AC 3.300 0
+Rsens_a     nsens_a    nzob_a     100.0
+
+Rz1_pcb     nzob_a     nz1m_a     99.82
+Rcu_z1a     nz1m_a     nzL_a      0.18
+Lz_pcb      nzL_a      nvcm_a     1.000u
+
+Rz2_pcb     nzob_a     nz2m_a     99.82
+Rcu_z2a     nz2m_a     nzC_a      0.18
+Cz_pcb      nzC_a      nvcm_a     99.35p
+Cpad_za     nzC_a      nvcm_a     0.65p
+
+* --- Stage A2: 2nd-Order Unity-Gain Active Biquad Low-Pass Conditioner (f0 = 250.0 kHz, Q = 0.50) ---
+Rbq1_a      nzob_a     nbq1m_a    9998.5
+Rcu_bq1a    nbq1m_a    nbq_mid_a  1.5
+Rbq2_a      nbq_mid_a  nbq2m_a    9998.5
+Rcu_bq2a    nbq2m_a    nbq_in_a   1.5
+
+Cbq1_a      nbq_mid_a  nbq_out_a  63.012p
+Cpad_b1a    nbq_mid_a  nbq_out_a  0.650p
+Cbq2_a      nbq_in_a   nvcm_a     63.000p
+Cpad_b2a    nbq_in_a   nvcm_a     0.650p
+
+Mpb_bqa     npb_bqa    npb_bqa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=40.0u  L=0.50u
+Rpb_bqa     npb_bqa    0          16.5k
+Mpt_bqa     ntail_bqa  npb_bqa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Minv_bqa    nd1_bqa    nbq_out_a  ntail_bqa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnon_bqa    nd2_bqa    nbq_in_a   ntail_bqa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnl1_bqa    nd1_bqa    nd1_bqa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mnl2_bqa    nd2_bqa    nd1_bqa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mp2_bqa     nbq_out_a  npb_bqa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=160.0u L=0.50u
+Mn2_bqa     nbq_out_a  nd2_bqa    0          0          PCB_CMOS_NMOS W=160.0u L=0.50u
+Rz_bqa      nbq_out_a  ncz_bqa    600.0
+Cc_bqa      ncz_bqa    nd2_bqa    1.5p
+
+* --- Stage A3: 4x4 Differential Analog AI MVM Crossbar Row (w = [+0.50, +0.75, -0.50, +0.25], Rf = 20.0 kOhm) ---
+*     u = [+0.500 (from Biquad), +0.800, -0.400, +0.600] * VREF_A (0.495 V) around VCM_A (1.650 V)
+*     Exact Dot Product: w . u = +1.20000
+Vx2_a       nx2_a      0          DC 2.046
+Vx3_a       nx3_a      0          DC 1.452
+Vx4_a       nx4_a      0          DC 1.947
+
+* G+ Crossbar Column (nd1 = - summing node nsum_gpa, nd2 = + reference nvcm_a)
+Rgp1_a      nbq_out_a  nwgp1_a    19998.5
+Rcw_gp1a    nwgp1_a    nsum_gpa   1.5
+Rgp2_a      nx2_a      nwgp2_a    19998.5
+Rcw_gp2a    nwgp2_a    nsum_gpa   1.5
+Rgp3_a      nx3_a      nwgp3_a    39998.5
+Rcw_gp3a    nwgp3_a    nsum_gpa   1.5
+Rgp4_a      nx4_a      nwgp4_a    39998.5
+Rcw_gp4a    nwgp4_a    nsum_gpa   1.5
+Rfgp_a      nsum_gpa   nvgp_a     20000.0
+
+Mpb_gpa     npb_gpa    npb_gpa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=40.0u  L=0.50u
+Rpb_gpa     npb_gpa    0          16.5k
+Mpt_gpa     ntail_gpa  npb_gpa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Minv_gpa    nd1_gpa    nsum_gpa   ntail_gpa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnon_gpa    nd2_gpa    nvcm_a     ntail_gpa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnl1_gpa    nd1_gpa    nd1_gpa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mnl2_gpa    nd2_gpa    nd1_gpa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mp2_gpa     nvgp_a     npb_gpa    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=160.0u L=0.50u
+Mn2_gpa     nvgp_a     nd2_gpa    0          0          PCB_CMOS_NMOS W=160.0u L=0.50u
+Cc_gpa      nvgp_a     nd2_gpa    2.0p
+
+* G- Crossbar Column (nd1 = - summing node nsum_gma, nd2 = + reference nvcm_a)
+Rgm1_a      nbq_out_a  nwgm1_a    39998.5
+Rcw_gm1a    nwgm1_a    nsum_gma   1.5
+Rgm2_a      nx2_a      nwgm2_a    79998.5
+Rcw_gm2a    nwgm2_a    nsum_gma   1.5
+Rgm3_a      nx3_a      nwgm3_a    19998.5
+Rcw_gm3a    nwgm3_a    nsum_gma   1.5
+Rgm4_a      nx4_a      nwgm4_a    79998.5
+Rcw_gm4a    nwgm4_a    nsum_gma   1.5
+Rfgm_a      nsum_gma   nvgm_a     20000.0
+
+Mpb_gma     npb_gma    npb_gma    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=40.0u  L=0.50u
+Rpb_gma     npb_gma    0          16.5k
+Mpt_gma     ntail_gma  npb_gma    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Minv_gma    nd1_gma    nsum_gma   ntail_gma  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnon_gma    nd2_gma    nvcm_a     ntail_gma  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnl1_gma    nd1_gma    nd1_gma    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mnl2_gma    nd2_gma    nd1_gma    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mp2_gma     nvgm_a     npb_gma    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=160.0u L=0.50u
+Mn2_gma     nvgm_a     nd2_gma    0          0          PCB_CMOS_NMOS W=160.0u L=0.50u
+Cc_gma      nvgm_a     nd2_gma    2.0p
+
+* Differential Readout Subtractor (nd1 = - nsubm_a, nd2 = + nsubp_a)
+Rsub1_a     nvgp_a     nsubm_a    40.0k
+Rsub2_a     nsubm_a    nmac_a     40.0k
+Rsub3_a     nvgm_a     nsubp_a    40.0k
+Rsub4_a     nsubp_a    nvcm_a     40.0k
+
+Mpb_sba     npb_sba    npb_sba    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=40.0u  L=0.50u
+Rpb_sba     npb_sba    0          16.5k
+Mpt_sba     ntail_sba  npb_sba    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Minv_sba    nd1_sba    nsubm_a    ntail_sba  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnon_sba    nd2_sba    nsubp_a    ntail_sba  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnl1_sba    nd1_sba    nd1_sba    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mnl2_sba    nd2_sba    nd1_sba    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mp2_sba     nmac_a     npb_sba    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=160.0u L=0.50u
+Mn2_sba     nmac_a     nd2_sba    0          0          PCB_CMOS_NMOS W=160.0u L=0.50u
+Cc_sba      nmac_a     nd2_sba    2.0p
+
+* --- Stage A4: Static CMOS Threshold Comparator (V_TH_A = 2.046 V; nd1 = - nvth_a, nd2 = + nmac_a) + Latch ---
+Vth_a       nvth_a     0          DC 2.046
+Mpt_cpa     ntail_cpa  npb_sba    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Minv_cpa    nd1_cpa    nvth_a     ntail_cpa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnon_cpa    nd2_cpa    nmac_a     ntail_cpa  nvdd_a     PCB_CMOS_PMOS W=80.0u  L=0.50u
+Mnl1_cpa    nd1_cpa    nd1_cpa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mnl2_cpa    nd2_cpa    nd1_cpa    0          0          PCB_CMOS_NMOS W=40.0u  L=0.50u
+Mp2_cpa     ncmp_a     npb_sba    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=160.0u L=0.50u
+Mn2_cpa     ncmp_a     nd2_cpa    0          0          PCB_CMOS_NMOS W=160.0u L=0.50u
+
+Rdrv_la     ncmp_a     nlat_in_a  2.0k
+Mlat1_pa    nqbar_a    nlat_in_a  nvdd_a     nvdd_a     PCB_CMOS_PMOS W=20.0u  L=0.50u
+Mlat1_na    nqbar_a    nlat_in_a  0          0          PCB_CMOS_NMOS W=10.0u  L=0.50u
+Mlat2_pa    nq_pcb     nqbar_a    nvdd_a     nvdd_a     PCB_CMOS_PMOS W=20.0u  L=0.50u
+Mlat2_na    nq_pcb     nqbar_a    0          0          PCB_CMOS_NMOS W=10.0u  L=0.50u
+Rkeep_a     nq_pcb     nlat_in_a  100.0k
+
+
+* ==============================================================================
+* SUB-SYSTEM B: SKY130A 130 nm POST-PEX SILICON REALIZATION (VDD_ASIC = 1.800 V, VCM_B = 0.900 V, VREF_B = 0.270 V = 0.15*VDD)
+* ==============================================================================
+
+Vvdd_b      nvdd_b     0          DC 1.800
+Vvcm_b      nvcm_b     0          DC 0.900
+
+* --- Stage B1: Zobel Constant-Resistance 100.0 Ohm Sensor Input (xhrpoly R_li1/met1 Pre-Absorbed + capm C_fringe Pre-Absorbed) ---
+Vsens_b     nsens_b    0          DC 1.170 AC 1.800 0
+Rsens_b     nsens_b    nzob_b     100.0
+
+Rz1_sky     nzob_b     nz1m_b     96.40
+Rpex_z1b    nz1m_b     nzL_b      3.60
+Lz_sky      nzL_b      nvcm_b     1.000u
+
+Rz2_sky     nzob_b     nz2m_b     96.40
+Rpex_z2b    nz2m_b     nzC_b      3.60
+Cz_sky      nzC_b      nvcm_b     96.20p
+Cfrg_zb     nzC_b      nvcm_b     3.80p
+
+* --- Stage B2: 2nd-Order Unity-Gain Active Biquad Low-Pass Conditioner (f0 = 250.0 kHz, Q = 0.50) ---
+Rbq1_b      nzob_b     nbq1m_b    9720.0
+Rpex_bq1b   nbq1m_b    nbq_mid_b  280.0
+Rbq2_b      nbq_mid_b  nbq2m_b    9720.0
+Rpex_bq2b   nbq2m_b    nbq_in_b   280.0
+
+Cbq1_b      nbq_mid_b  nbq_out_b  61.262p
+Cfrg_b1b    nbq_mid_b  nbq_out_b  2.400p
+Cbq2_b      nbq_in_b   nvcm_b     61.240p
+Cfrg_b2b    nbq_in_b   nvcm_b     2.400p
+
+Mpb_bqb     npb_bqb    npb_bqb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_bqb     npb_bqb    0          11.4k
+Mpt_bqb     ntail_bqb  npb_bqb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_bqb    nd1_bqb    nbq_out_b  ntail_bqb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_bqb    nd2_bqb    nbq_in_b   ntail_bqb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_bqb    nd1_bqb    nd1_bqb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_bqb    nd2_bqb    nd1_bqb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_bqb     nbq_out_b  npb_bqb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_bqb     nbq_out_b  nd2_bqb    0          0          SKY130_NFET_01V8 W=160.0u L=0.50u
+Rz_bqb      nbq_out_b  ncz_bqb    500.0
+Cc_bqb      ncz_bqb    nd2_bqb    1.5p
+
+* --- Stage B3: 4x4 Differential Analog AI MVM Crossbar Row (xhrpoly + li1/met1 120.0 Ohm Pre-Absorbed, Rf = 20.0 kOhm) ---
+Vx2_b       nx2_b      0          DC 1.116
+Vx3_b       nx3_b      0          DC 0.792
+Vx4_b       nx4_b      0          DC 1.062
+
+* G+ Crossbar Column (nd1 = - nsum_gpb, nd2 = + nvcm_b)
+Rgp1_b      nbq_out_b  nwgp1_b    19880.0
+Rpx_gp1b    nwgp1_b    nsum_gpb   120.0
+Rgp2_b      nx2_b      nwgp2_b    19880.0
+Rpx_gp2b    nwgp2_b    nsum_gpb   120.0
+Rgp3_b      nx3_b      nwgp3_b    39880.0
+Rpx_gp3b    nwgp3_b    nsum_gpb   120.0
+Rgp4_b      nx4_b      nwgp4_b    39880.0
+Rpx_gp4b    nwgp4_b    nsum_gpb   120.0
+Rfgp_b      nsum_gpb   nfgp_mb    19880.0
+Rpx_fgpb    nfgp_mb    nvgp_b     120.0
+
+Mpb_gpb     npb_gpb    npb_gpb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_gpb     npb_gpb    0          11.4k
+Mpt_gpb     ntail_gpb  npb_gpb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_gpb    nd1_gpb    nsum_gpb   ntail_gpb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_gpb    nd2_gpb    nvcm_b     ntail_gpb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_gpb    nd1_gpb    nd1_gpb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_gpb    nd2_gpb    nd1_gpb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_gpb     nvgp_b     npb_gpb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_gpb     nvgp_b     nd2_gpb    0          0          SKY130_NFET_01V8 W=160.0u L=0.50u
+Cc_gpb      nvgp_b     nd2_gpb    2.0p
+
+* G- Crossbar Column (nd1 = - nsum_gmb, nd2 = + nvcm_b)
+Rgm1_b      nbq_out_b  nwgm1_b    39880.0
+Rpx_gm1b    nwgm1_b    nsum_gmb   120.0
+Rgm2_b      nx2_b      nwgm2_b    79880.0
+Rpx_gm2b    nwgm2_b    nsum_gmb   120.0
+Rgm3_b      nx3_b      nwgm3_b    19880.0
+Rpx_gm3b    nwgm3_b    nsum_gmb   120.0
+Rgm4_b      nx4_b      nwgm4_b    79880.0
+Rpx_gm4b    nwgm4_b    nsum_gmb   120.0
+Rfgm_b      nsum_gmb   nfgm_mb    19880.0
+Rpx_fgmb    nfgm_mb    nvgm_b     120.0
+
+Mpb_gmb     npb_gmb    npb_gmb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_gmb     npb_gmb    0          11.4k
+Mpt_gmb     ntail_gmb  npb_gmb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_gmb    nd1_gmb    nsum_gmb   ntail_gmb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_gmb    nd2_gmb    nvcm_b     ntail_gmb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_gmb    nd1_gmb    nd1_gmb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_gmb    nd2_gmb    nd1_gmb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_gmb     nvgm_b     npb_gmb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_gmb     nvgm_b     nd2_gmb    0          0          SKY130_NFET_01V8 W=160.0u L=0.50u
+Cc_gmb      nvgm_b     nd2_gmb    2.0p
+
+* Differential Readout Subtractor (nd1 = - nsubm_b, nd2 = + nsubp_b)
+Rsub1_b     nvgp_b     nsb1m_b    39880.0
+Rpx_sb1b    nsb1m_b    nsubm_b    120.0
+Rsub2_b     nsubm_b    nsb2m_b    39880.0
+Rpx_sb2b    nsb2m_b    nmac_b     120.0
+Rsub3_b     nvgm_b     nsb3m_b    39880.0
+Rpx_sb3b    nsb3m_b    nsubp_b    120.0
+Rsub4_b     nsubp_b    nsb4m_b    39880.0
+Rpx_sb4b    nsb4m_b    nvcm_b     120.0
+
+Mpb_sbb     npb_sbb    npb_sbb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_sbb     npb_sbb    0          11.4k
+Mpt_sbb     ntail_sbb  npb_sbb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_sbb    nd1_sbb    nsubm_b    ntail_sbb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_sbb    nd2_sbb    nsubp_b    ntail_sbb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_sbb    nd1_sbb    nd1_sbb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_sbb    nd2_sbb    nd1_sbb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_sbb     nmac_b     npb_sbb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_sbb     nmac_b     nd2_sbb    0          0          SKY130_NFET_01V8 W=160.0u L=0.50u
+Cc_sbb      nmac_b     nd2_sbb    2.0p
+
+* --- Stage B4: Sky130 unithd Static CMOS Threshold Comparator (V_TH_B = 1.116 V; nd1 = - nvth_b, nd2 = + nmac_b) + Latch ---
+Vth_b       nvth_b     0          DC 1.116
+Mpt_cpb     ntail_cpb  npb_sbb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_cpb    nd1_cpb    nvth_b     ntail_cpb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_cpb    nd2_cpb    nmac_b     ntail_cpb  nvdd_b     SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_cpb    nd1_cpb    nd1_cpb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_cpb    nd2_cpb    nd1_cpb    0          0          SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_cpb     ncmp_b     npb_sbb    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_cpb     ncmp_b     nd2_cpb    0          0          SKY130_NFET_01V8 W=160.0u L=0.50u
+
+Rdrv_lb     ncmp_b     nlat_in_b  2.0k
+Mlat1_pb    nqbar_b    nlat_in_b  nvdd_b     nvdd_b     SKY130_PFET_01V8 W=16.0u  L=0.15u
+Mlat1_nb    nqbar_b    nlat_in_b  0          0          SKY130_NFET_01V8 W=8.0u   L=0.15u
+Mlat2_pb    nq_sky     nqbar_b    nvdd_b     nvdd_b     SKY130_PFET_01V8 W=16.0u  L=0.15u
+Mlat2_nb    nq_sky     nqbar_b    0          0          SKY130_NFET_01V8 W=8.0u   L=0.15u
+Rkeep_b     nq_sky     nlat_in_b  100.0k
+
+.control
+* --- 1. DC End-to-End Dual-Foundry Equivalence: Zobel DC, Biquad DC, 4x4 MVM Dot-Product & CMOS Latch Bit ---
+op
+let vref_a = 0.495
+let vref_b = 0.270
+
+let dc_biq_norm_pcb = (v(nbq_out_a) - v(nvcm_a)) / vref_a
+let dc_biq_norm_sky = (v(nbq_out_b) - v(nvcm_b)) / vref_b
+let dc_biq_mismatch_pct = 100.0 * abs(dc_biq_norm_pcb - dc_biq_norm_sky) / abs(dc_biq_norm_pcb)
+
+let mvm_ratio_pcb = (v(nmac_a) - v(nvcm_a)) / vref_a
+let mvm_ratio_sky = (v(nmac_b) - v(nvcm_b)) / vref_b
+let mvm_dual_mismatch_pct = 100.0 * abs(mvm_ratio_pcb - mvm_ratio_sky) / 1.20000
+
+let q_bit_pcb = v(nq_pcb) / 3.300
+let q_bit_sky = v(nq_sky) / 1.800
+let q_bit_diff_pct = 100.0 * abs(q_bit_pcb - q_bit_sky)
+
+set s_dc_pcb = "$&dc_biq_norm_pcb"
+set s_dc_sky = "$&dc_biq_norm_sky"
+set s_dc_mis = "$&dc_biq_mismatch_pct"
+set s_mvm_pcb = "$&mvm_ratio_pcb"
+set s_mvm_sky = "$&mvm_ratio_sky"
+set s_mvm_mis = "$&mvm_dual_mismatch_pct"
+set s_q_pcb = "$&q_bit_pcb"
+set s_q_sky = "$&q_bit_sky"
+set s_q_mis = "$&q_bit_diff_pct"
+
+* --- 2. AC Passband @ 1 kHz: Dual-Foundry Passband Gain Equivalence ---
+ac lin 1 1.0e3 1.0e3
+let biq_pb_pcb = mag(v(nbq_out_a)) / 3.300
+let biq_pb_sky = mag(v(nbq_out_b)) / 1.800
+let biq_pb_mismatch_pct = 100.0 * abs(biq_pb_pcb - biq_pb_sky) / biq_pb_pcb
+set s_pb_mis = "$&biq_pb_mismatch_pct"
+
+* --- 3. AC Cutoff @ f0 = 250 kHz: Zobel 100 Ohm RF Input Match & Biquad Cutoff Gain Equivalence ---
+ac lin 1 250.0e3 250.0e3
+let zob_250k_pcb = mag(v(nzob_a)) / 3.300
+let zob_250k_sky = mag(v(nzob_b)) / 1.800
+let zob_mismatch_pct = 100.0 * abs(zob_250k_pcb - zob_250k_sky) / 0.50000
+
+let biq_f0_pcb = mag(v(nbq_out_a)) / mag(v(nzob_a))
+let biq_f0_sky = mag(v(nbq_out_b)) / mag(v(nzob_b))
+let biq_f0_mismatch_pct = 100.0 * abs(biq_f0_pcb - biq_f0_sky) / biq_f0_pcb
+
+set s_zob_mis = "$&zob_mismatch_pct"
+set s_f0_pcb = "$&biq_f0_pcb"
+set s_f0_sky = "$&biq_f0_sky"
+set s_f0_mis = "$&biq_f0_mismatch_pct"
+
+echo ""
+echo "RESULT_B188_10_DC_NORM_PCB = $s_dc_pcb"
+echo "RESULT_B188_10_DC_NORM_SKY130 = $s_dc_sky"
+echo "RESULT_B188_10_DC_DUAL_MISMATCH_PCT = $s_dc_mis"
+echo "RESULT_B188_10_ZOBEL_AC_MISMATCH_PCT = $s_zob_mis"
+echo "RESULT_B188_10_BIQUAD_PB_MISMATCH_PCT = $s_pb_mis"
+echo "RESULT_B188_10_BIQUAD_F0_GAIN_PCB = $s_f0_pcb"
+echo "RESULT_B188_10_BIQUAD_F0_GAIN_SKY130 = $s_f0_sky"
+echo "RESULT_B188_10_BIQUAD_F0_MISMATCH_PCT = $s_f0_mis"
+echo "RESULT_B188_10_MVM_RATIO_PCB = $s_mvm_pcb"
+echo "RESULT_B188_10_MVM_RATIO_SKY130 = $s_mvm_sky"
+echo "RESULT_B188_10_MVM_DUAL_MISMATCH_PCT = $s_mvm_mis"
+echo "RESULT_B188_10_CMP_LATCH_BIT_PCB = $s_q_pcb"
+echo "RESULT_B188_10_CMP_LATCH_BIT_SKY130 = $s_q_sky"
+echo "RESULT_B188_10_CMP_LATCH_MISMATCH_PCT = $s_q_mis"
+quit
+.endc
+.end

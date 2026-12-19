@@ -1,0 +1,229 @@
+* B188_06: CMOS A-B-B-A Common-Centroid Diff Pair, Regulated Gain-Boosted Cascode, Bandgap & Well-Tap Latchup Guard
+* FieldLean Module 188 Pack 81 (Part F, Theorems T188.26-T188.30) — 100% PHYSICAL_COTS Analog CMOS/BJT Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X behavioral or subckt cards!)
+
+.options reltol=1e-7 abstol=1e-13 vntol=1e-10 gmin=1e-13
+.nodeset v(n_vbg)=1.205 v(n_bga)=0.682 v(n_bgb)=0.682 v(n_bg_e2)=0.628 v(n_bg_g2)=2.56 v(n_bg_d1)=2.56
+
+* ==============================================================================
+* REALISTIC 1.8 V / 3.3 V ANALOG CMOS & SUBSTRATE BJT DEVICE MODELS
+* ==============================================================================
+* 4-Finger Linear Spatial Wafer Process Gradient across x = {0, 1, 2, 3} (linear mobility/Cox + Vth gradient)
+.model NFET_GRAD_X0 NMOS(LEVEL=1 VTO=0.4994 KP=168.0e-6 LAMBDA=0.04)
+.model NFET_GRAD_X1 NMOS(LEVEL=1 VTO=0.4998 KP=176.0e-6 LAMBDA=0.04)
+.model NFET_GRAD_X2 NMOS(LEVEL=1 VTO=0.5002 KP=184.0e-6 LAMBDA=0.04)
+.model NFET_GRAD_X3 NMOS(LEVEL=1 VTO=0.5006 KP=192.0e-6 LAMBDA=0.04)
+
+* 3.3 V Analog Cascode & Two-Stage Miller Op-Amp MOSFETs
+.model NFET_3V3 NMOS(LEVEL=1 VTO=0.55 KP=160e-6 LAMBDA=0.045 CBD=4f CBS=4f CGSO=0.2n CGDO=0.2n)
+.model PFET_3V3 PMOS(LEVEL=1 VTO=-0.55 KP=65e-6 LAMBDA=0.045 CBD=5f CBS=5f CGSO=0.2n CGDO=0.2n)
+.model NFET_LVT NMOS(LEVEL=1 VTO=0.42 KP=180e-6 LAMBDA=0.040 CBD=4f CBS=4f CGSO=0.2n CGDO=0.2n)
+
+* Kuijk / Brokaw Bandgap Substrate Vertical PNP (VG0 tuned to 1.205 V zero-TCR inflection) & Parasitic Latchup BJTs
+.model QBG_PNP    PNP(IS=1.80e-16 BF=120 VAF=90 RB=15 RC=5 RE=0.5 EG=1.127 XTI=3.0)
+.model QLATCH_NPN NPN(IS=2.0e-15 BF=85 VAF=50 RB=20 RC=4 RE=1 CJE=15f CJC=12f TF=150p)
+.model QLATCH_PNP PNP(IS=2.5e-15 BF=45 VAF=50 RB=25 RC=5 RE=1 CJE=18f CJC=15f TF=250p)
+
+Vdd_3v3 n_vdd33 0 DC 3.300
+Vdd_1v8 n_vdd18 0 DC 1.800
+
+* ==============================================================================
+* BENCH 1: 4-FINGER A-B-B-A COMMON-CENTROID DIFF PAIR VS. NAIVE A-A-B-B LAYOUT (T188.27)
+*   Linear wafer gradient across x in {0, 1, 2, 3}:
+*   - Naive A-A-B-B: M1 = {x0, x1}, M2 = {x2, x3} -> large linear gradient mismatch!
+*   - Common-Centroid A-B-B-A: M1 = {x0, x3} (centroid 1.5), M2 = {x1, x2} (centroid 1.5) -> first-order cancellation!
+* ==============================================================================
+
+Vcm_in n_vcm 0 DC 1.650
+
+* --- Arm 1A: Naive A-A-B-B Differential Pair ---
+Itail_aabb n_tail_nn 0 DC 200.0u
+Rd_aabb_1  n_vdd33 n_out_nn1 10000.0
+Rd_aabb_2  n_vdd33 n_out_nn2 10000.0
+Mnn_1a n_out_nn1 n_vcm n_tail_nn 0 NFET_GRAD_X0 W=10u L=1u
+Mnn_1b n_out_nn1 n_vcm n_tail_nn 0 NFET_GRAD_X1 W=10u L=1u
+Mnn_2a n_out_nn2 n_vcm n_tail_nn 0 NFET_GRAD_X2 W=10u L=1u
+Mnn_2b n_out_nn2 n_vcm n_tail_nn 0 NFET_GRAD_X3 W=10u L=1u
+
+* --- Arm 1B: 4-Finger A-B-B-A Common-Centroid Differential Pair ---
+Itail_abba n_tail_cc 0 DC 200.0u
+Rd_abba_1  n_vdd33 n_out_cc1 10000.0
+Rd_abba_2  n_vdd33 n_out_cc2 10000.0
+Mcc_1a n_out_cc1 n_vcm n_tail_cc 0 NFET_GRAD_X0 W=10u L=1u
+Mcc_2a n_out_cc2 n_vcm n_tail_cc 0 NFET_GRAD_X1 W=10u L=1u
+Mcc_2b n_out_cc2 n_vcm n_tail_cc 0 NFET_GRAD_X2 W=10u L=1u
+Mcc_1b n_out_cc1 n_vcm n_tail_cc 0 NFET_GRAD_X3 W=10u L=1u
+
+* ==============================================================================
+* BENCH 2: REGULATED GAIN-BOOSTED CASCODE OUTPUT IMPEDANCE R_out = (1 + A_aux)*g_m2*r_o1*r_o2 (T188.28)
+*   All 3 stages biased at I_D = 100 uA, V_out = 2.00 V, probed by AC 1.0 V test sources at 10 Hz:
+*     - Stage 2A: Single NMOS transistor M_single (r_o1 ~ 230 kOhm)
+*     - Stage 2B: Unboosted Telescopic Cascode M_casc1 + M_casc2 (R_out_casc ~ g_m2 * r_o1 * r_o2 ~ 45 MOhm)
+*     - Stage 2C: Regulated Gain-Boosted Cascode M_gb1 + M_gb2 + Physical 5-Transistor CMOS Diff-Amp A_aux (~13.8 GOhm!)
+* ==============================================================================
+
+* Shared 100 uA NMOS gate bias reference
+Ibias_ref n_vdd33 n_gbias_100u DC 100.0u
+Mbias_ref n_gbias_100u n_gbias_100u 0 0 NFET_3V3 W=20u L=1u
+
+* --- Stage 2A: Single Transistor Output Resistance r_o1 ---
+Vtest_single n_ro_s 0 DC 2.000 AC 1.0 0
+M_single     n_ro_s n_gbias_100u 0 0 NFET_3V3 W=20u L=1u
+
+* --- Stage 2B: Unboosted Cascode Output Resistance g_m2 * r_o1 * r_o2 ---
+Vcasc_g      n_vcasc_g 0 DC 1.500
+Vtest_casc   n_ro_c    0 DC 2.000 AC 1.0 0
+M_casc1      n_mid_c   n_gbias_100u 0 0 NFET_3V3 W=20u L=1u
+M_casc2      n_ro_c    n_vcasc_g n_mid_c 0 NFET_3V3 W=20u L=1u
+
+* --- Stage 2C: Regulated Gain-Boosted Cascode with Physical CMOS Auxiliary Amplifier A_aux ---
+Vcas_sense_ref n_vref_cas 0 DC 0.720
+Vtest_boost    n_ro_gb    0 DC 2.000 AC 1.0 0
+M_gb1          n_mid_gb   n_gbias_100u 0        0 NFET_3V3 W=20u L=1u
+M_gb2          n_ro_gb    n_aux_out    n_mid_gb 0 NFET_3V3 W=20u L=1u
+
+* Physical 5-MOSFET CMOS Differential Auxiliary Amplifier (Negative Feedback: V+ = n_vref_cas, V- = n_mid_gb, Out = n_aux_out)
+Itail_aux n_aux_tail 0 DC 40.0u
+Maux_in_p n_aux_mir  n_vref_cas n_aux_tail 0       NFET_3V3 W=40u L=1u
+Maux_in_n n_aux_out  n_mid_gb   n_aux_tail 0       NFET_3V3 W=40u L=1u
+Maux_ld_p n_aux_mir  n_aux_mir  n_vdd33    n_vdd33 PFET_3V3 W=20u L=1u
+Maux_ld_n n_aux_out  n_aux_mir  n_vdd33    n_vdd33 PFET_3V3 W=20u L=1u
+
+* ==============================================================================
+* BENCH 3: KUIJK / BROKAW PTAT + CTAT ZERO-TCR BANDGAP REFERENCE (V_BG ~ 1.205 V, 1:8 BJT AREA RATIO, T188.29)
+*   - Physical 1:8 substrate PNP emitter area ratio (Qbg_1 vs 8 parallel unit PNPs Qbg_2a..Qbg_2h)
+*   - Physical 2-stage CMOS Miller error op-amp (LVT NMOS diff-pair + PMOS mirror + PFET rail driver)
+*     forces V(n_bga) = V(n_bgb), producing dV_BE = V_T * ln(8) = 53.8 mV across R_ptat = 1076 Ohm
+*     and V_BG = V_BE1 + (R_2 / R_1) * V_T * ln(8) = 1.205 V at 27 degC!
+* ==============================================================================
+
+* 1x Unit Diode-Connected Substrate PNP Branch
+Rbg_top1 n_vbg  n_bga 10480.0
+Qbg_1    0      0     n_bga QBG_PNP
+
+* 8x Parallel Unit Diode-Connected Substrate PNP PTAT Branch
+Rbg_top2 n_vbg  n_bgb   10480.0
+Rbg_ptat n_bgb  n_bg_e2 1076.0
+Qbg_2a   0      0       n_bg_e2 QBG_PNP
+Qbg_2b   0      0       n_bg_e2 QBG_PNP
+Qbg_2c   0      0       n_bg_e2 QBG_PNP
+Qbg_2d   0      0       n_bg_e2 QBG_PNP
+Qbg_2e   0      0       n_bg_e2 QBG_PNP
+Qbg_2f   0      0       n_bg_e2 QBG_PNP
+Qbg_2g   0      0       n_bg_e2 QBG_PNP
+Qbg_2h   0      0       n_bg_e2 QBG_PNP
+
+* Classic 2-Stage CMOS Miller Error Op-Amp (LVT NMOS diff-pair at Vcm ~ 0.68 V + PMOS active mirror + PFET second stage)
+Ibg_tail  n_bg_tail 0         DC 24.0u
+Mbg_inp   n_bg_d1   n_bgb     n_bg_tail 0       NFET_LVT W=80u  L=1u
+Mbg_inn   n_bg_g2   n_bga     n_bg_tail 0       NFET_LVT W=80u  L=1u
+Mbg_mir1  n_bg_d1   n_bg_d1   n_vdd33   n_vdd33 PFET_3V3 W=24u  L=1u
+Mbg_mir2  n_bg_g2   n_bg_d1   n_vdd33   n_vdd33 PFET_3V3 W=24u  L=1u
+
+* Second stage PFET common-source rail driver + passive startup trickle + Miller compensation
+Mbg_drv   n_vbg     n_bg_g2   n_vdd33   n_vdd33 PFET_3V3 W=180u L=1u
+Rbg_start n_vdd33   n_vbg     330000.0
+Rbg_bleed n_vbg     0         24000.0
+Cbg_comp  n_bg_g2   n_vbg     4.0p
+
+* ==============================================================================
+* BENCH 4: PARASITIC PNPN CMOS LATCHUP THYRISTOR WITH <= 15 um WELL-TAP RING (R_tap = 15 Ohm)
+*   VS. POORLY TAPPED WELL (R_well = 420 Ohm) UNDER 5.0 mA SUBSTRATE INJECTION PULSE (T188.30)
+* ==============================================================================
+
+* --- Arm 4A: Guarded <= 15 um Well-Tap Ring (R_nwell = 15 Ohm, R_pwell = 15 Ohm) ---
+Vdd_lu_ok   n_vdd_ok 0 DC 1.800
+Rlim_lu_ok  n_vdd_ok n_e_ok   25.0
+Rnw_tap_ok  n_e_ok   n_nw_ok  15.0
+Rpw_tap_ok  n_pw_ok  0        15.0
+Qpnp_lu_ok  n_pw_ok  n_nw_ok  n_e_ok  QLATCH_PNP
+Qnpn_lu_ok  n_nw_ok  n_pw_ok  0       QLATCH_NPN
+Itrig_lu_ok 0        n_pw_ok  PULSE(0.0 5.0m 20n 2n 2n 80n 500n)
+
+* --- Arm 4B: Unguarded Wide-Spacing Well (R_nwell = 420 Ohm, R_pwell = 420 Ohm -> Thyristor Crowbar Latchup!) ---
+Vdd_lu_bad   n_vdd_bad 0 DC 1.800
+Rlim_lu_bad  n_vdd_bad n_e_bad  25.0
+Rnw_bad      n_e_bad   n_nw_bad 420.0
+Rpw_bad      n_pw_bad  0        420.0
+Qpnp_lu_bad  n_pw_bad  n_nw_bad n_e_bad QLATCH_PNP
+Qnpn_lu_bad  n_nw_bad  n_pw_bad 0       QLATCH_NPN
+Itrig_lu_bad 0         n_pw_bad PULSE(0.0 5.0m 20n 2n 2n 80n 500n)
+
+.control
+set numdgt=10
+
+* --- Plot 1: Nominal 27 degC DC Operating Point (ABBA Common-Centroid & Kuijk/Brokaw Bandgap) ---
+op
+
+let vos_aabb_mv     = 1000.0 * abs(v(n_out_nn1) - v(n_out_nn2))
+let vos_abba_uv     = 1e6    * abs(v(n_out_cc1) - v(n_out_cc2))
+let abba_improve_x  = (1000.0 * vos_aabb_mv) / max(vos_abba_uv, 1e-6)
+
+let vbg_27c_v       = v(n_vbg)
+let dvbe_ptat_mv    = 1000.0 * (v(n_bga) - v(n_bg_e2))
+let vbg_err_mv      = 1000.0 * abs(vbg_27c_v - 1.205)
+
+set s_vos_aabb_mv   = "$&vos_aabb_mv"
+set s_vos_abba_uv   = "$&vos_abba_uv"
+set s_abba_impr_x   = "$&abba_improve_x"
+set s_vbg_27c       = "$&vbg_27c_v"
+set s_dvbe_mv       = "$&dvbe_ptat_mv"
+set s_vbg_err_mv    = "$&vbg_err_mv"
+
+* --- Plot 2: Bandgap DC Temperature Sweep across [0 degC .. 100 degC] (Zero-TCR Curvature Audit) ---
+dc temp 0 100 5
+let vbg_span_mv     = 1000.0 * (vecmax(v(n_vbg)) - vecmin(v(n_vbg)))
+let vbg_tcr_ppm_c   = (1e6 * (vecmax(v(n_vbg)) - vecmin(v(n_vbg)))) / (1.205 * 100.0)
+set s_vbg_span_mv   = "$&vbg_span_mv"
+set s_vbg_tcr_ppm   = "$&vbg_tcr_ppm_c"
+
+* --- Plot 3: Spot Low-Frequency AC (10 Hz) Output Impedance Audit of Gain-Boosted Cascode ---
+ac lin 1 10.0 10.0
+
+let ro_single_kohm  = 1e-3 * real(v(n_ro_s)  / (-i(Vtest_single)))
+let ro_casc_mohm    = 1e-6 * real(v(n_ro_c)  / (-i(Vtest_casc)))
+let ro_boost_mohm   = 1e-6 * real(v(n_ro_gb) / (-i(Vtest_boost)))
+let boost_over_ro1  = (1000.0 * ro_boost_mohm) / ro_single_kohm
+let boost_over_casc = ro_boost_mohm / ro_casc_mohm
+
+set s_ro1_kohm      = "$&ro_single_kohm"
+set s_rocasc_mohm   = "$&ro_casc_mohm"
+set s_roboost_mohm  = "$&ro_boost_mohm"
+set s_boost_vs_ro1  = "$&boost_over_ro1"
+set s_boost_vs_casc = "$&boost_over_casc"
+
+* --- Plot 4: Transient 5 mA Substrate Injection Latchup Immunity Audit ---
+tran 0.5n 280n
+
+let vbe_tap_ok      = v(n_pw_ok)
+let idd_ok_ma       = 1000.0 * (-i(Vdd_lu_ok))
+let idd_bad_ma      = 1000.0 * (-i(Vdd_lu_bad))
+
+meas tran vbe_tap_peak_v    MAX  vbe_tap_ok from=0 to=280n
+meas tran idd_ok_post_ma    FIND idd_ok_ma  AT=250n
+meas tran idd_bad_post_ma   FIND idd_bad_ma AT=250n
+
+set s_vbe_tap_pk_v  = "$&vbe_tap_peak_v"
+set s_idd_ok_ma     = "$&idd_ok_post_ma"
+set s_idd_bad_ma    = "$&idd_bad_post_ma"
+
+echo ""
+echo RESULT_B188_06_AABB_OFFSET_MV = $s_vos_aabb_mv
+echo RESULT_B188_06_ABBA_OFFSET_UV = $s_vos_abba_uv
+echo RESULT_B188_06_ABBA_SUPPRESSION_X = $s_abba_impr_x
+echo RESULT_B188_06_RO1_SINGLE_KOHM = $s_ro1_kohm
+echo RESULT_B188_06_ROUT_CASCODE_MOHM = $s_rocasc_mohm
+echo RESULT_B188_06_ROUT_GAIN_BOOSTED_MOHM = $s_roboost_mohm
+echo RESULT_B188_06_BOOST_VS_SINGLE_X = $s_boost_vs_ro1
+echo RESULT_B188_06_BOOST_VS_CASCODE_X = $s_boost_vs_casc
+echo RESULT_B188_06_BANDGAP_VBG_27C_V = $s_vbg_27c
+echo RESULT_B188_06_BANDGAP_DVBE_PTAT_MV = $s_dvbe_mv
+echo RESULT_B188_06_BANDGAP_TARGET_ERR_MV = $s_vbg_err_mv
+echo RESULT_B188_06_BANDGAP_0_100C_SPAN_MV = $s_vbg_span_mv
+echo RESULT_B188_06_BANDGAP_TCR_PPM_PER_C = $s_vbg_tcr_ppm
+echo RESULT_B188_06_LATCHUP_TAP15_VBE_PEAK_V = $s_vbe_tap_pk_v
+echo RESULT_B188_06_LATCHUP_TAP15_POST_IDD_MA = $s_idd_ok_ma
+echo RESULT_B188_06_LATCHUP_UNTAPPED_POST_IDD_MA = $s_idd_bad_ma
+quit
+.endc
+.end

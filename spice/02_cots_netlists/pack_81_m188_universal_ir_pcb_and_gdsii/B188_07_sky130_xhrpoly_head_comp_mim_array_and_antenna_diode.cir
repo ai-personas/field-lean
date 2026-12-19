@@ -1,0 +1,209 @@
+* B188_07: Open-PDK Sky130A P-Cell Physical Extraction Benchmark
+*   1. xhrpoly (2000 Ohm/sq) Precision 25.000 kOhm Array with licon1 Head Pre-Compensation (T188.33)
+*   2. 4x4 Unit-Tiled capm MiM (2.0 fF/um^2 + 0.19 fF/um fringe) 4:1 Ratioed Divider (< 10 ppm, T188.33)
+*   3. Reverse-Biased n+/pwell Sky130 Antenna Tie Diode (< 1 pA @ 1.8 V, Plasma Clamp < 5.5 V, T188.34)
+*   4. Parallel 16-Cut Via + met3 Power Strap Electromigration & IR-Drop Bound (< 2 mV @ 50 mA, T188.35)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-9 abstol=1e-15 vntol=1e-12 gmin=1e-15
+
+* --- Sky130A 130 nm Physical Device Models ---
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.045 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=9.5e-4)
+.model DSKY130_ANT D(Is=1.0e-16 Rs=35.0 N=1.05 Cjo=2.0f M=0.38 Vj=0.82 tt=15p Bv=4.65 Ibv=10.0u)
+
+* ==============================================================================
+* 1. SKY130A xhrpoly (2000 Ohm/sq, W=1.0 um) 25.000 kOhm ARRAY: HEAD-PRECOMPENSATED vs NAIVE
+*    Physical licon1 + implant contact head resistance: R_head = 400.0 Ohm per end (2*R_head = 800 Ohm = +3.2%)
+*    - T188.33 Pre-compensated body: L_body = 12.10 um -> 4 series 3.025 um segments (6,050.0 Ohm each = 24.200 kOhm)
+*    - Uncompensated naive body:     L_body = 12.50 um -> 4 series 3.125 um segments (6,250.0 Ohm each = 25.000 kOhm)
+* ==============================================================================
+
+Vvdd_poly   nvdd_p     0          DC 1.800
+
+* T188.33 Head-Compensated xhrpoly P-Cell (Total = 400 + 4*6050 + 400 = 25,000.0 Ohm)
+Vmeas_rcmp  nvdd_p     nrc_h1     DC 0.0
+Rxh_cmp_h1  nrc_h1     nrc_s1     400.0
+Rxh_cmp_b1  nrc_s1     nrc_s2     6050.0
+Rxh_cmp_b2  nrc_s2     nrc_s3     6050.0
+Rxh_cmp_b3  nrc_s3     nrc_s4     6050.0
+Rxh_cmp_b4  nrc_s4     nrc_h2     6050.0
+Rxh_cmp_h2  nrc_h2     0          400.0
+
+* Naive Uncompensated xhrpoly P-Cell (Total = 400 + 4*6250 + 400 = 25,800.0 Ohm -> +3.200% error)
+Vmeas_rnav  nvdd_p     nrn_h1     DC 0.0
+Rxh_nav_h1  nrn_h1     nrn_s1     400.0
+Rxh_nav_b1  nrn_s1     nrn_s2     6250.0
+Rxh_nav_b2  nrn_s2     nrn_s3     6250.0
+Rxh_nav_b3  nrn_s3     nrn_s4     6250.0
+Rxh_nav_b4  nrn_s4     nrn_h2     6250.0
+Rxh_nav_h2  nrn_h2     0          400.0
+
+* ==============================================================================
+* 2. SKY130A capm MiM (2.0 fF/um^2 area + 0.19 fF/um perimeter fringe) 4:1 RATIOED DIVIDER (0.20000)
+*    - Unit-Tiled Array: 4 top unit cells (10x10 um) + 4x4 = 16 bottom unit cells (10x10 um)
+*      Each unit cell explicitly separates C_area = 200.0 fF and C_fringe = 7.6 fF (+ 0.004 fF met4 routing asymmetry)
+*    - Naive Monolithic Area-Scaled Divider: Top 20x20 um (800 fF + 15.2 fF) vs Bottom 40x40 um (3200 fF + 30.4 fF)
+* ==============================================================================
+
+Vac_mim     nmim_in    0          DC 0.0 AC 1.0 0
+
+* Top 1x4 Unit-Tiled capm Row (4 unit cells: C_area = 200.0 fF, C_fringe = 7.6 fF each)
+Cmt_a1      nmim_in    ndiv_tile  200.0f
+Cmt_f1      nmim_in    ndiv_tile  7.6f
+Cmt_a2      nmim_in    ndiv_tile  200.0f
+Cmt_f2      nmim_in    ndiv_tile  7.6f
+Cmt_a3      nmim_in    ndiv_tile  200.0f
+Cmt_f3      nmim_in    ndiv_tile  7.6f
+Cmt_a4      nmim_in    ndiv_tile  200.0f
+Cmt_f4      nmim_in    ndiv_tile  7.604f
+
+* Bottom 4x4 Unit-Tiled capm Array (16 unit cells: C_area = 200.0 fF, C_fringe = 7.6 fF each)
+Cmb_a01     ndiv_tile  0          200.0f
+Cmb_f01     ndiv_tile  0          7.6f
+Cmb_a02     ndiv_tile  0          200.0f
+Cmb_f02     ndiv_tile  0          7.6f
+Cmb_a03     ndiv_tile  0          200.0f
+Cmb_f03     ndiv_tile  0          7.6f
+Cmb_a04     ndiv_tile  0          200.0f
+Cmb_f04     ndiv_tile  0          7.6f
+Cmb_a05     ndiv_tile  0          200.0f
+Cmb_f05     ndiv_tile  0          7.6f
+Cmb_a06     ndiv_tile  0          200.0f
+Cmb_f06     ndiv_tile  0          7.6f
+Cmb_a07     ndiv_tile  0          200.0f
+Cmb_f07     ndiv_tile  0          7.6f
+Cmb_a08     ndiv_tile  0          200.0f
+Cmb_f08     ndiv_tile  0          7.6f
+Cmb_a09     ndiv_tile  0          200.0f
+Cmb_f09     ndiv_tile  0          7.6f
+Cmb_a10     ndiv_tile  0          200.0f
+Cmb_f10     ndiv_tile  0          7.6f
+Cmb_a11     ndiv_tile  0          200.0f
+Cmb_f11     ndiv_tile  0          7.6f
+Cmb_a12     ndiv_tile  0          200.0f
+Cmb_f12     ndiv_tile  0          7.6f
+Cmb_a13     ndiv_tile  0          200.0f
+Cmb_f13     ndiv_tile  0          7.6f
+Cmb_a14     ndiv_tile  0          200.0f
+Cmb_f14     ndiv_tile  0          7.6f
+Cmb_a15     ndiv_tile  0          200.0f
+Cmb_f15     ndiv_tile  0          7.6f
+Cmb_a16     ndiv_tile  0          200.0f
+Cmb_f16     ndiv_tile  0          7.6f
+Rdc_tile    ndiv_tile  0          100.0G
+
+* Naive Monolithic Area-Scaled 4:1 MiM Divider (20x20 um top vs 40x40 um bottom)
+Cmono_ta    nmim_in    ndiv_mono  800.0f
+Cmono_tf    nmim_in    ndiv_mono  15.2f
+Cmono_ba    ndiv_mono  0          3200.0f
+Cmono_bf    ndiv_mono  0          30.4f
+Rdc_mono    ndiv_mono  0          100.0G
+
+* ==============================================================================
+* 3. REVERSE-BIASED n+/pwell ANTENNA TIE DIODE (D_ant, C_j0 = 2 fF, I_s = 1e-16 A) ON LONG met3 GATE ROUTE
+*    - Normal 1.8 V operation test: verify |I_leak| < 1.0 pA
+*    - Plasma etch charge-collection transient (360 fC onto 40 fF long met3 + gate oxide):
+*      Protected gate clamps < 5.5 V vs Unprotected gate > 8.5 V (> V_ox_max = 5.5 V)
+* ==============================================================================
+
+Vgate_1v8   ng_drv     0          DC 1.800
+Vmeas_ant   ng_drv     ng_m3_in   DC 0.0
+Rm3_norm    ng_m3_in   ng_norm    18.0
+Cm3_norm    ng_norm    0          28.0f
+Dant_norm   0          ng_norm    DSKY130_ANT
+Mgate_norm  nvdd_p     ng_norm    0          0          SKY130_NFET_01V8 W=2.0u L=0.15u
+
+* Plasma Etch Stress Branch A: Protected by Sky130 n+/pwell Antenna Diode D_ant
+Iplas_prot  0          nm3_p1     PULSE(0 72.0u 0.5n 0.1n 0.1n 4.9n 20.0n)
+Rm3_prot    nm3_p1     ng_prot    18.0
+Cm3_prot    ng_prot    0          28.0f
+Cox_prot    ng_prot    0          10.0f
+Dant_prot   0          ng_prot    DSKY130_ANT
+Rsub_prot   ng_prot    0          100.0G
+
+* Plasma Etch Stress Branch B: Unprotected Long met3 Gate Route (No Antenna Diode)
+Iplas_unpr  0          nm3_u1     PULSE(0 72.0u 0.5n 0.1n 0.1n 4.9n 20.0n)
+Rm3_unpr    nm3_u1     ng_unpr    18.0
+Cm3_unpr    ng_unpr    0          28.0f
+Cox_unpr    ng_unpr    0          12.0f
+Rsub_unpr   ng_unpr    0          100.0G
+
+* ==============================================================================
+* 4. PARALLEL 16-CUT VIA ARRAY + met3 POWER STRAP ELECTROMIGRATION & IR-DROP (< 2 mV @ 50 mA, T188.35)
+* ==============================================================================
+
+Vvdd_em     nem_src    0          DC 1.800
+Rmet3_em    nem_src    nem_vtop   0.0156
+Rvia_01     nem_vtop   nem_load   0.240
+Rvia_02     nem_vtop   nem_load   0.240
+Rvia_03     nem_vtop   nem_load   0.240
+Rvia_04     nem_vtop   nem_load   0.240
+Rvia_05     nem_vtop   nem_load   0.240
+Rvia_06     nem_vtop   nem_load   0.240
+Rvia_07     nem_vtop   nem_load   0.240
+Rvia_08     nem_vtop   nem_load   0.240
+Rvia_09     nem_vtop   nem_load   0.240
+Rvia_10     nem_vtop   nem_load   0.240
+Rvia_11     nem_vtop   nem_load   0.240
+Rvia_12     nem_vtop   nem_load   0.240
+Rvia_13     nem_vtop   nem_load   0.240
+Rvia_14     nem_vtop   nem_load   0.240
+Rvia_15     nem_vtop   nem_load   0.240
+Rvia_16     nem_vtop   nem_load   0.240
+Iload_em    nem_load   0          DC 50.0m
+
+.control
+* --- 1. DC Operating Point: xhrpoly Resistance, Antenna Leakage & 16-Via Strap IR Drop ---
+op
+let r_poly_comp_kohm = 1.0e-3 * (v(nvdd_p) / abs(i(Vmeas_rcmp)))
+let r_poly_naive_kohm = 1.0e-3 * (v(nvdd_p) / abs(i(Vmeas_rnav)))
+let r_poly_comp_err_pct = 100.0 * abs(r_poly_comp_kohm - 25.000) / 25.000
+let r_poly_naive_err_pct = 100.0 * abs(r_poly_naive_kohm - 25.000) / 25.000
+
+let ant_leak_pa = 1.0e12 * abs(i(Vmeas_ant))
+let strap_drop_mv = 1.0e3 * (v(nem_src) - v(nem_load))
+let via_cut_curr_ma = 1.0e3 * (v(nem_vtop) - v(nem_load)) / 0.240
+
+set s_rcmp_k = "$&r_poly_comp_kohm"
+set s_rnav_k = "$&r_poly_naive_kohm"
+set s_rcmp_err = "$&r_poly_comp_err_pct"
+set s_rnav_err = "$&r_poly_naive_err_pct"
+set s_ant_pa = "$&ant_leak_pa"
+set s_strap_mv = "$&strap_drop_mv"
+set s_via_ma = "$&via_cut_curr_ma"
+
+* --- 2. AC @ 10 MHz: 4x4 Unit-Tiled capm MiM 4:1 Divider vs Monolithic Fringe Error ---
+ac lin 1 10.0e6 10.0e6
+let mim_tiled_ratio = mag(v(ndiv_tile))
+let mim_mono_ratio = mag(v(ndiv_mono))
+let mim_tiled_err_ppm = 1.0e6 * abs(mim_tiled_ratio - 0.200000) / 0.200000
+let mim_mono_err_ppm = 1.0e6 * abs(mim_mono_ratio - 0.200000) / 0.200000
+
+set s_mim_tile = "$&mim_tiled_ratio"
+set s_mim_tile_ppm = "$&mim_tiled_err_ppm"
+set s_mim_mono_ppm = "$&mim_mono_err_ppm"
+
+* --- 3. Transient: Plasma Etch Antenna Gate-Oxide Overvoltage Stress ---
+tran 20p 10n
+let v_ant_prot_max = vecmax(v(ng_prot))
+let v_ant_unpr_max = vecmax(v(ng_unpr))
+
+set s_ant_pmax = "$&v_ant_prot_max"
+set s_ant_umax = "$&v_ant_unpr_max"
+
+echo ""
+echo "RESULT_B188_07_XHRPOLY_COMP_KOHM = $s_rcmp_k"
+echo "RESULT_B188_07_XHRPOLY_NAIVE_KOHM = $s_rnav_k"
+echo "RESULT_B188_07_XHRPOLY_COMP_ERR_PCT = $s_rcmp_err"
+echo "RESULT_B188_07_XHRPOLY_NAIVE_ERR_PCT = $s_rnav_err"
+echo "RESULT_B188_07_MIM_TILED_RATIO = $s_mim_tile"
+echo "RESULT_B188_07_MIM_TILED_ERR_PPM = $s_mim_tile_ppm"
+echo "RESULT_B188_07_MIM_MONO_ERR_PPM = $s_mim_mono_ppm"
+echo "RESULT_B188_07_ANTENNA_LEAK_1V8_PA = $s_ant_pa"
+echo "RESULT_B188_07_ANTENNA_CLAMP_VMAX_V = $s_ant_pmax"
+echo "RESULT_B188_07_ANTENNA_UNPROT_VMAX_V = $s_ant_umax"
+echo "RESULT_B188_07_STRAP_16VIA_DROP_MV = $s_strap_mv"
+echo "RESULT_B188_07_VIA_PER_CUT_CURR_MA = $s_via_ma"
+quit
+.endc
+.end

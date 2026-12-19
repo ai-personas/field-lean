@@ -1,0 +1,215 @@
+* B188_05: 4-Track Hashimoto-Stevens Left-Edge Manhattan H-V Channel, Zobel Pre-Absorption & Sigma Braid Crossover
+* FieldLean Module 188 Pack 81 (Part E, Theorems T188.21-T188.25) — 100% PHYSICAL_COTS Interconnect Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X behavioral or subckt cards!)
+
+.options reltol=1e-8 abstol=1e-14 vntol=1e-11
+
+* ==============================================================================
+* BENCH 1: 5-SEGMENT MANHATTAN H-V CHANNEL (met1 / via / met2) — UNCOMPENSATED VS. T188.23 ZOBEL PRE-ABSORBED
+*   Each of the 5 Manhattan H-V segments has met1/met2 trace resistance R_seg = 1.80 Ohm + via resistance R_via = 0.60 Ohm
+*   (R_seg_tot = 2.40 Ohm/seg => total 5-segment routed channel resistance R_channel = 5 * 2.40 = 12.00 Ohm)
+*   and ground capacitance C_gnd = 12.0 fF/seg (C_tot = 60.0 fF).
+*
+*   - Arm 1A (Uncompensated 5-Segment Manhattan RC Channel into 100.0 Ohm Termination):
+*       Z_in_dc = 112.00 Ohm (|S_11| = -24.9 dB), matched-driver gain = 100 / 212 = 0.47170 (-5.66% IR loss!).
+*   - Arm 1B (T188.23 Zobel & Trace-Preabsorbed 5-Segment Channel, R_0 = 100.00 Ohm):
+*       Termination pre-absorption R_pad_term = R_0 - R_channel = 100.00 - 12.00 = 88.00 Ohm (+ Zobel L_zob = R_0^2*C_tot = 600 pH)
+*       yields exact Z_in = 100.000 Ohm (|S_11| < -90 dB << -50 dB!) across passband, while driver pre-absorption
+*       R_pad_drv = R_0 - R_channel = 88.00 Ohm driving R_load = 100.00 Ohm yields exact 0.500000 passband gain!
+* ==============================================================================
+
+* --- Arm 1A: Uncompensated 5-Segment Manhattan RC Channel (Z_in & Gain Reference) ---
+Vsrc_unc  n_s_unc  0 DC 1.0 AC 1.0 0
+Rsrc_unc  n_s_unc  n_u0 100.0
+
+Ru_s1 n_u0  n_u1m 1.80
+Ru_v1 n_u1m n_u1  0.60
+Cu_g1 n_u1  0     12.0f
+
+Ru_s2 n_u1  n_u2m 1.80
+Ru_v2 n_u2m n_u2  0.60
+Cu_g2 n_u2  0     12.0f
+
+Ru_s3 n_u2  n_u3m 1.80
+Ru_v3 n_u3m n_u3  0.60
+Cu_g3 n_u3  0     12.0f
+
+Ru_s4 n_u3  n_u4m 1.80
+Ru_v4 n_u4m n_u4  0.60
+Cu_g4 n_u4  0     12.0f
+
+Ru_s5 n_u4  n_u5m 1.80
+Ru_v5 n_u5m n_u5  0.60
+Cu_g5 n_u5  0     12.0f
+
+Rload_unc n_u5 0 100.0
+
+* --- Arm 1B-Zin: T188.23 Zobel / Trace-Preabsorbed 5-Segment Manhattan Channel Input Impedance Z_in Probe ---
+Vzob_in   n_zin0 0 DC 1.0 AC 1.0 0
+
+Rz_s1 n_zin0 n_z1m 1.80
+Rz_v1 n_z1m  n_z1  0.60
+Cz_g1 n_z1   0     12.0f
+Lz_c1 n_z1   n_z1L 120.0p
+
+Rz_s2 n_z1L  n_z2m 1.80
+Rz_v2 n_z2m  n_z2  0.60
+Cz_g2 n_z2   0     12.0f
+Lz_c2 n_z2   n_z2L 120.0p
+
+Rz_s3 n_z2L  n_z3m 1.80
+Rz_v3 n_z3m  n_z3  0.60
+Cz_g3 n_z3   0     12.0f
+Lz_c3 n_z3   n_z3L 120.0p
+
+Rz_s4 n_z3L  n_z4m 1.80
+Rz_v4 n_z4m  n_z4  0.60
+Cz_g4 n_z4   0     12.0f
+Lz_c4 n_z4   n_z4L 120.0p
+
+Rz_s5 n_z4L  n_z5m 1.80
+Rz_v5 n_z5m  n_z5  0.60
+Cz_g5 n_z5   0     12.0f
+Lz_c5 n_z5   n_z5L 120.0p
+
+* Pre-absorbed termination pad R_pad = R_0 - R_channel = 100.00 - 12.00 = 88.00 Ohm
+Rpad_term n_z5L 0 88.00
+
+* ==============================================================================
+* BENCH 2: 4-TRACK HASHIMOTO-STEVENS LEFT-EDGE ROUTED 2-LAYER MANHATTAN CHANNEL WITH SIGMA BRAID CROSSOVER
+*   - Track 1 (Net A, Aggressor): Source-preabsorbed R_pad_drv = 88.00 Ohm + 5 Manhattan met1/via/met2 segments
+*     (12.00 Ohm, crossing OVER Track 2 at Segment 3 via met2 bridge) into R_load = 100.00 Ohm => exact gain 0.5000!
+*   - Track 2 (Net B, Victim crossing UNDER Track 1 at Segment 3 on met1): 100 Ohm matched terminations at both ends,
+*     coupled only through interlayer SiO2 crossover dielectric C_cross = 1.2 fF (ZERO ohmic short: I_short = 0 A!).
+*   - Track 3 (Ground Shield Track on met1/met2, 0 V low-Z shield return between Track 2 and Track 4).
+*   - Track 4 (Net C, Quiet Neighbor Track routed by Left-Edge interval packing into 4-track density ceiling).
+* ==============================================================================
+
+* --- Track 1 (Aggressor Net A: 1.8 V DC + 1.0 V AC, Driver Pre-Absorbed R_pad_drv = 88.00 Ohm) ---
+Vtrk1_src n_t1_src 0 DC 1.800 AC 1.0 0
+Rpad_drv1 n_t1_src n_t1_0 88.00
+
+Rt1_s1 n_t1_0  n_t1_1m 1.80
+Rt1_v1 n_t1_1m n_t1_1  0.60
+Ct1_g1 n_t1_1  0       12.0f
+
+Rt1_s2 n_t1_1  n_t1_2m 1.80
+Rt1_v2 n_t1_2m n_t1_2  0.60
+Ct1_g2 n_t1_2  0       12.0f
+
+* Segment 3: Sigma-braid met2 airbridge / IMD crossover above Track 2 met1
+Rt1_v3u n_t1_2  n_t1_3b 0.60
+Rt1_m2b n_t1_3b n_t1_3  1.80
+Ct1_g3  n_t1_3  0       12.0f
+
+Rt1_s4 n_t1_3  n_t1_4m 1.80
+Rt1_v4 n_t1_4m n_t1_4  0.60
+Ct1_g4 n_t1_4  0       12.0f
+
+Rt1_s5 n_t1_4  n_t1_5m 1.80
+Rt1_v5 n_t1_5m n_t1_rx 0.60
+Ct1_g5 n_t1_rx 0       12.0f
+
+Rtrk1_rx n_t1_rx 0 100.00
+
+* --- Interlayer Dielectric Crossover & Adjacent Track Capacitances (ZERO Ohmic Short!) ---
+Csigma_cross n_t1_3b n_t2_3 1.2f
+Cadj_12_s1   n_t1_1  n_t2_1 0.8f
+Cadj_12_s5   n_t1_rx n_t2_5 0.8f
+
+* --- Track 2 (Victim Net B: Crosses Under Track 1 on met1 at Segment 3, DC 0 V via Vshort_probe) ---
+Vshort_probe 0      n_t2_gnd DC 0.0
+Rtrk2_near   n_t2_gnd n_t2_0 88.00
+
+Rt2_s1 n_t2_0  n_t2_1m 1.80
+Rt2_v1 n_t2_1m n_t2_1  0.60
+Ct2_g1 n_t2_1  0       12.0f
+
+Rt2_s2 n_t2_1  n_t2_2m 1.80
+Rt2_v2 n_t2_2m n_t2_2  0.60
+Ct2_g2 n_t2_2  0       12.0f
+
+Rt2_m1u n_t2_2 n_t2_3m 1.80
+Rt2_v3  n_t2_3m n_t2_3 0.60
+Ct2_g3  n_t2_3 n_t3_sh 15.0f
+
+Rt2_s4 n_t2_3  n_t2_4m 1.80
+Rt2_v4 n_t2_4m n_t2_4  0.60
+Ct2_g4 n_t2_4  0       12.0f
+
+Rt2_s5 n_t2_4  n_t2_5m 1.80
+Rt2_v5 n_t2_5m n_t2_5  0.60
+Ct2_g5 n_t2_5  0       12.0f
+
+Rtrk2_far n_t2_5 n_t2_gnd 100.00
+
+* --- Track 3 (Dedicated Ground Shield Track) & Track 4 (Left-Edge Packed Quiet Track) ---
+Rtrk3_sh1 0       n_t3_sh 0.50
+Cadj_23   n_t2_4  n_t3_sh 2.0f
+Cadj_34   n_t3_sh n_t4_rx 2.0f
+
+Rtrk4_drv 0       n_t4_0  88.00
+Rt4_ch    n_t4_0  n_t4_rx 12.00
+Ct4_g     n_t4_rx 0       60.0f
+Rtrk4_rx  n_t4_rx 0       100.00
+
+.control
+set numdgt=12
+
+* --- Plot 1: DC Operating Point (DC Short Check & Exact DC Pre-Absorbed Gain 0.5000) ---
+op
+
+let dc_ishort_a     = abs(i(Vshort_probe))
+let dc_zin_pre_ohm  = v(n_zin0) / (-i(Vzob_in))
+let dc_gain_pre     = v(n_t1_rx) / v(n_t1_src)
+let dc_gain_uncomp  = v(n_u5) / v(n_s_unc)
+
+set s_ishort_a      = "$&dc_ishort_a"
+set s_dc_zin_ohm    = "$&dc_zin_pre_ohm"
+set s_dc_gain_pre   = "$&dc_gain_pre"
+set s_dc_gain_unc   = "$&dc_gain_uncomp"
+
+* --- Plot 2: Broadband AC Passband Sweep (100 kHz .. 100 MHz) for Z_in, |S_11|, Gain & Crosstalk ---
+ac dec 100 100k 100Meg
+
+let zin_cpx         = v(n_zin0) / (-i(Vzob_in))
+let zin_mag         = mag(zin_cpx)
+let s11_db          = 20.0 * log10(mag((zin_cpx - 100.0) / (zin_cpx + 100.0)))
+
+let zin_unc_cpx     = (v(n_u0) / (-i(Vsrc_unc)))
+let s11_unc_db      = 20.0 * log10(mag((zin_unc_cpx - 100.0) / (zin_unc_cpx + 100.0)))
+
+let pass_gain_mag   = mag(v(n_t1_rx) / v(n_t1_src))
+let xtalk_iso_db    = -20.0 * log10(mag(v(n_t2_5) / v(n_t1_src)))
+
+meas ac zin_10mhz_ohm     FIND zin_mag       AT=10Meg
+meas ac s11_10mhz_db      FIND s11_db        AT=10Meg
+meas ac s11_max_100mhz_db MAX  s11_db        from=100k to=100Meg
+meas ac s11_unc_10mhz_db  FIND s11_unc_db    AT=10Meg
+meas ac gain_10mhz        FIND pass_gain_mag AT=10Meg
+meas ac xtalk_10mhz_db    FIND xtalk_iso_db  AT=10Meg
+meas ac xtalk_min_100m_db MIN  xtalk_iso_db  from=100k to=100Meg
+
+set s_zin_10m_ohm   = "$&zin_10mhz_ohm"
+set s_s11_10m_db    = "$&s11_10mhz_db"
+set s_s11_max_db    = "$&s11_max_100mhz_db"
+set s_s11_unc_db    = "$&s11_unc_10mhz_db"
+set s_gain_10m      = "$&gain_10mhz"
+set s_xtalk_10m_db  = "$&xtalk_10mhz_db"
+set s_xtalk_min_db  = "$&xtalk_min_100m_db"
+
+echo ""
+echo RESULT_B188_05_ZIN_DC_OHM = $s_dc_zin_ohm
+echo RESULT_B188_05_ZIN_10MHZ_OHM = $s_zin_10m_ohm
+echo RESULT_B188_05_S11_10MHZ_DB = $s_s11_10m_db
+echo RESULT_B188_05_S11_MAX_TO_100MHZ_DB = $s_s11_max_db
+echo RESULT_B188_05_S11_UNCOMP_10MHZ_DB = $s_s11_unc_db
+echo RESULT_B188_05_GAIN_DC_PREABSORBED = $s_dc_gain_pre
+echo RESULT_B188_05_GAIN_10MHZ_PREABSORBED = $s_gain_10m
+echo RESULT_B188_05_GAIN_DC_UNCOMPENSATED = $s_dc_gain_unc
+echo RESULT_B188_05_SIGMA_CROSS_ISHORT_A = $s_ishort_a
+echo RESULT_B188_05_XTALK_ISO_10MHZ_DB = $s_xtalk_10m_db
+echo RESULT_B188_05_XTALK_ISO_MIN_100MHZ_DB = $s_xtalk_min_db
+quit
+.endc
+.end

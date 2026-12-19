@@ -1,0 +1,202 @@
+* B188_09: Chip-Package-PCB Co-Design: QFN-32 Bondwire PDN Damping & Dedicated Kelvin Sense Bondwires
+*   1. QFN-32 2.5 nH Gold Bondwire + 1.2 nH Leadframe + 100 pF On-Die MiM + 1 uF PCB 0402 MLCC PDN:
+*      Undamped LC Anti-Resonance (Z_peak > 15 Ohm @ ~430 MHz) vs Critically Damped On-Die R_damp Decap
+*      (|Z_pdn(f)| < 1.8 Ohm, > 18 dB resonance suppression, T188.42)
+*   2. Dedicated Kelvin VSS_SENSE / VREF_SENSE Package Bondwires (T188.44) Eliminating 80 mA x 120 mOhm
+*      = 9.6 mV (21.8 LSB @ 12-bit 1.8 V) Power-Ground Bounce (< 0.02 mV Kelvin Error)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9
+
+* --- Sky130A 130 nm 1.8 V Physical CMOS Models for On-Die Precision Reference Buffer ---
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.025 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=9.5e-4)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.030 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=1.15e-3)
+
+* ==============================================================================
+* 1A. UNDAMPED QFN-32 CHIP-PACKAGE-PCB PDN (3 Parallel VDD Pins: 2.5 nH Bondwire + 1.2 nH Leadframe,
+*     100 pF On-Die MiM Decap, 1 uF 0402 PCB MLCC -> Sharp Anti-Resonance Spike @ ~450 MHz, Z_peak > 15 Ohm)
+* ==============================================================================
+
+Vvrm_u      nvrm_u     0          DC 1.800
+Rvrm_u      nvrm_u     npcb_u     0.010
+
+* PCB 0402 1.0 uF MLCC at QFN-32 Package Landing Pad
+Lesl_pcbu   npcb_u     nmlc_u1    0.35n
+Resr_pcbu   nmlc_u1    nmlc_u2    0.015
+Cpcb_u      nmlc_u2    0          1.0u
+
+* 3 Parallel QFN-32 VDD Package Fingers (Each: 1.2 nH Leadframe + 2.5 nH Gold Bondwire)
+Rlf_u1      npcb_u     nlf_u1     0.040
+Llf_u1      nlf_u1     nbp_u1     1.2n
+Rbw_u1      nbp_u1     nbw_u1     0.080
+Lbw_u1      nbw_u1     ndie_u     2.5n
+
+Rlf_u2      npcb_u     nlf_u2     0.040
+Llf_u2      nlf_u2     nbp_u2     1.2n
+Rbw_u2      nbp_u2     nbw_u2     0.080
+Lbw_u2      nbw_u2     ndie_u     2.5n
+
+Rlf_u3      npcb_u     nlf_u3     0.040
+Llf_u3      nlf_u3     nbp_u3     1.2n
+Rbw_u3      nbp_u3     nbw_u3     0.080
+Lbw_u3      nbw_u3     ndie_u     2.5n
+
+* On-Die 100 pF Low-ESR MiM Decoupling Capacitor + 1.0 A AC Impedance Probe
+Rmim_u      ndie_u     nmim_u     0.420
+Cmim_u      nmim_u     0          100.0p
+Ipdn_u      0          ndie_u     DC 0.0 AC 1.0 0
+
+* ==============================================================================
+* 1B. T188.42 CRITICALLY DAMPED QFN-32 CHIP-PACKAGE-PCB PDN
+*     Identical QFN-32 Package + 100 pF MiM + 1 uF 0402 MLCC + On-Die R_damp-Series Decap Bank
+* ==============================================================================
+
+Vvrm_d      nvrm_d     0          DC 1.800
+Rvrm_d      nvrm_d     npcb_d     0.010
+
+Lesl_pcbd   npcb_d     nmlc_d1    0.35n
+Resr_pcbd   nmlc_d1    nmlc_d2    0.015
+Cpcb_d      nmlc_d2    0          1.0u
+
+Rlf_d1      npcb_d     nlf_d1     0.040
+Llf_d1      nlf_d1     nbp_d1     1.2n
+Rbw_d1      nbp_d1     nbw_d1     0.080
+Lbw_d1      nbw_d1     ndie_d     2.5n
+
+Rlf_d2      npcb_d     nlf_d2     0.040
+Llf_d2      nlf_d2     nbp_d2     1.2n
+Rbw_d2      nbp_d2     nbw_d2     0.080
+Lbw_d2      nbw_d2     ndie_d     2.5n
+
+Rlf_d3      npcb_d     nlf_d3     0.040
+Llf_d3      nlf_d3     nbp_d3     1.2n
+Rbw_d3      nbp_d3     nbw_d3     0.080
+Lbw_d3      nbw_d3     ndie_d     2.5n
+
+Rmim_d      ndie_d     nmim_d     0.420
+Cmim_d      nmim_d     0          100.0p
+
+* T188.42 On-Die R_damp-Series MOS/MiM Damping Network (4 Parallel Damped Banks = 1.2 nF, R_eff = 0.95 Ohm)
+Rdmp_1      ndie_d     ndmp_1     3.80
+Cdmp_1      ndmp_1     0          300.0p
+Rdmp_2      ndie_d     ndmp_2     3.80
+Cdmp_2      ndmp_2     0          300.0p
+Rdmp_3      ndie_d     ndmp_3     3.80
+Cdmp_3      ndmp_3     0          300.0p
+Rdmp_4      ndie_d     ndmp_4     3.80
+Cdmp_4      ndmp_4     0          300.0p
+
+Ipdn_d      0          ndie_d     DC 0.0 AC 1.0 0
+
+* ==============================================================================
+* 2. KELVIN VSS_SENSE / VREF_SENSE BONDWIRES vs SHARED 120 mOhm POWER-GROUND BONDWIRE (T188.44)
+*    12-bit Full-Scale = 1.800 V -> 1 LSB = 0.43945 mV (~0.44 mV)
+*    On-Die Target Precision Reference = 0.900000 V under 80.0 mA Core Digital Return Current!
+*    Note on 2-Stage PMOS-Input Miller Op-Amp Polarity:
+*      nd1 (diode-connected Mnl1 side) = INVERTING (-) input; nd2 (driving Mn2 gate) = NON-INVERTING (+) input!
+* ==============================================================================
+
+Vvdd_asic   nvdd_k_pcb 0          DC 1.800
+Rvdd_bw_k   nvdd_k_pcb nvdd_die   0.120
+Lvdd_bw_k   nvdd_die   nvdd_core  3.7n
+
+* --- Case A: Shared Power VSS Bondwire (R_vss = 120 mOhm, L_vss = 3.7 nH carrying 80.0 mA Core Return) ---
+Rvss_sh     nvss_sh_m  0          0.120
+Lvss_sh     nvss_sh    nvss_sh_m  3.7n
+Icore_sh    nvdd_core  nvss_sh    DC 80.0m
+
+* External 1.800 V Reference Referenced to PCB Ground (0), Divided On-Die Against Noisy Shared VSS!
+Vref18_pcb  nref18_pcb 0          DC 1.800
+Rdiv1_sh    nref18_pcb nref_sh_in 40.0k
+Rdiv2_sh    nref_sh_in nvss_sh    40.0k
+
+* 2-Stage Sky130 CMOS Unity-Gain Reference Buffer (nd2 = + input nref_sh_in, nd1 = - feedback nout_sh)
+Mpb_sh      npb_sh     npb_sh     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_sh      npb_sh     nvss_sh    11.4k
+Mpt_sh      ntail_sh   npb_sh     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_sh     nd1_sh     nout_sh    ntail_sh   nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_sh     nd2_sh     nref_sh_in ntail_sh   nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_sh     nd1_sh     nd1_sh     nvss_sh    nvss_sh    SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_sh     nd2_sh     nd1_sh     nvss_sh    nvss_sh    SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_sh      nout_sh    npb_sh     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_sh      nout_sh    nd2_sh     nvss_sh    nvss_sh    SKY130_NFET_01V8 W=160.0u L=0.50u
+Cc_sh       nout_sh    nd2_sh     2.0p
+Rload_sh    nout_sh    nvss_sh    100.0k
+
+* Also direct ground-referenced on-die 0.900 V reference corrupted by full 80 mA x 120 mOhm = 9.6 mV shared VSS bounce:
+Vref09_sh   nref09_sh  nvss_sh    DC 0.900
+
+* --- Case B: T188.44 Dedicated Kelvin VSS_SENSE & VREF_SENSE Package Bondwires ---
+Rvss_pwr_k  nvss_pk_m  0          0.120
+Lvss_pwr_k  nvss_pwrk  nvss_pk_m  3.7n
+Icore_kel   nvdd_core  nvss_pwrk  DC 80.0m
+
+* Dedicated Kelvin VSS_SENSE Bondwire (120 mOhm) + Dedicated Kelvin VREF_SENSE Bondwire (180 mOhm asymmetric route)
+Rvss_kelv   nvss_ks_m  0          0.120
+Lvss_kelv   nvss_ksns  nvss_ks_m  3.7n
+Rvref_kelv  nref18_pcb nref_ks_m  0.180
+Lvref_kelv  nref_ks_m  nref18_ks  3.7n
+
+Rdiv1_ks    nref18_ks  nref_ks_in 40.0k
+Rdiv2_ks    nref_ks_in nvss_ksns  40.0k
+
+* 2-Stage Sky130 CMOS Unity-Gain Buffer: Power Return goes to noisy nvss_pwrk, Input & Feedback are Kelvin-sensed!
+Mpb_ks      npb_ks     npb_ks     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=40.0u  L=0.50u
+Rpb_ks      npb_ks     nvss_pwrk  11.4k
+Mpt_ks      ntail_ks   npb_ks     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Minv_ks     nd1_ks     nout_ks_p  ntail_ks   nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnon_ks     nd2_ks     nref_ks_in ntail_ks   nvdd_core  SKY130_PFET_01V8 W=80.0u  L=0.50u
+Mnl1_ks     nd1_ks     nd1_ks     nvss_pwrk  nvss_pwrk  SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mnl2_ks     nd2_ks     nd1_ks     nvss_pwrk  nvss_pwrk  SKY130_NFET_01V8 W=40.0u  L=0.50u
+Mp2_ks      nout_ks    npb_ks     nvdd_core  nvdd_core  SKY130_PFET_01V8 W=160.0u L=0.50u
+Mn2_ks      nout_ks    nd2_ks     nvss_pwrk  nvss_pwrk  SKY130_NFET_01V8 W=160.0u L=0.50u
+Cc_ks       nout_ks    nd2_ks     2.0p
+
+Rvout_kelv  nout_ks    nout_ks_p  0.120
+Rload_kelv  nout_ks_p  0          100.0k
+
+.control
+* --- 1. DC Precision Kelvin Sense vs Shared VSS Ground-Bounce Verification ---
+op
+let lsb_12b_mv = 1800.0 / 4096.0
+let vss_bounce_mv = 1.0e3 * v(nvss_sh)
+let shared_vref_err_mv = 1.0e3 * abs(v(nref09_sh) - 0.900000)
+let shared_vref_err_lsb = shared_vref_err_mv / lsb_12b_mv
+
+let kelvin_buf_err_mv = 1.0e3 * abs(v(nout_ks_p) - 0.900000)
+let kelvin_err_lsb = kelvin_buf_err_mv / lsb_12b_mv
+
+set s_bnc_mv = "$&vss_bounce_mv"
+set s_sh_mv = "$&shared_vref_err_mv"
+set s_sh_lsb = "$&shared_vref_err_lsb"
+set s_kv_mv = "$&kelvin_buf_err_mv"
+set s_kv_lsb = "$&kelvin_err_lsb"
+
+* --- 2. AC Sweep (1 MHz .. 2 GHz): QFN-32 Package Bondwire PDN Anti-Resonance vs Damped PDN ---
+ac dec 400 1.0e6 2.0e9
+let z_undamped = mag(v(ndie_u))
+let z_damped = mag(v(ndie_d))
+let z_peak_undamped = vecmax(z_undamped)
+let z_peak_damped = vecmax(z_damped)
+meas ac f_peak_hz MAX_AT vmag(ndie_u)
+let f_peak_mhz = 1.0e-6 * f_peak_hz
+let pdn_supp_db = 20.0 * log10(z_peak_undamped / z_peak_damped)
+
+set s_zu_ohm = "$&z_peak_undamped"
+set s_zd_ohm = "$&z_peak_damped"
+set s_fpk_mhz = "$&f_peak_mhz"
+set s_sup_db = "$&pdn_supp_db"
+
+echo ""
+echo "RESULT_B188_09_PDN_UNDAMPED_ZPEAK_OHM = $s_zu_ohm"
+echo "RESULT_B188_09_PDN_UNDAMPED_FPEAK_MHZ = $s_fpk_mhz"
+echo "RESULT_B188_09_PDN_DAMPED_ZPEAK_OHM = $s_zd_ohm"
+echo "RESULT_B188_09_PDN_RESONANCE_SUPP_DB = $s_sup_db"
+echo "RESULT_B188_09_SHARED_VSS_BOUNCE_MV = $s_bnc_mv"
+echo "RESULT_B188_09_SHARED_VREF_ERR_MV = $s_sh_mv"
+echo "RESULT_B188_09_SHARED_VREF_ERR_LSB = $s_sh_lsb"
+echo "RESULT_B188_09_KELVIN_SENSE_ERR_MV = $s_kv_mv"
+echo "RESULT_B188_09_KELVIN_SENSE_ERR_LSB = $s_kv_lsb"
+quit
+.endc
+.end

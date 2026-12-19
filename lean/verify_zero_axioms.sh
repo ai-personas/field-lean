@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M187)
+# Zero-axiom & zero-warning verification script for FieldLean (v1.76.0 + M177–M188)
 # Usage:
 #   ./lean/verify_zero_axioms.sh [path/to/target.lean]
-#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184 | --m185 | --m186 | --m187
+#   ./lean/verify_zero_axioms.sh --m175 | --m176 | --m177 | --m178 | --m179 | --m180 | --m181 | --m182 | --m183 | --m184 | --m185 | --m186 | --m187 | --m188
 #   ./lean/verify_zero_axioms.sh --lake
 
 set -euo pipefail
@@ -24,6 +24,7 @@ M184_MONOGRAPH="${SCRIPT_DIR}/m184_emergent_impossible_cooling_monograph.lean"
 M185_MONOGRAPH="${SCRIPT_DIR}/m185_categorical_casimir_cohomology_monograph.lean"
 M186_MONOGRAPH="${SCRIPT_DIR}/m186_categorical_stock_oneshot_synthesis_monograph.lean"
 M187_MONOGRAPH="${SCRIPT_DIR}/m187_lean_spec_to_gerber_foundry_compiler_monograph.lean"
+M188_MONOGRAPH="${SCRIPT_DIR}/m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean"
 USE_LAKE=0
 LAKE_TARGET="AxiomaticCircuits"
 TARGET_FILE="${SCRIPT_DIR}/axiomatic_circuits.lean"
@@ -99,10 +100,15 @@ for arg in "$@"; do
       LAKE_TARGET="M187Monograph"
       MIN_AUDITS=50
       ;;
+    --m188)
+      TARGET_FILE="${M188_MONOGRAPH}"
+      LAKE_TARGET="M188Monograph"
+      MIN_AUDITS=50
+      ;;
     -h|--help)
-      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|--m185|--m186|--m187|target.lean]"
+      echo "Usage: $0 [--lake] [--m175|--m176|--m177|--m178|--m179|--m180|--m181|--m182|--m183|--m184|--m185|--m186|--m187|--m188|target.lean]"
       echo "  Default: verifies lean/axiomatic_circuits.lean (5,050 '#print axioms' audits)."
-      echo "  --m175..--m186: verifies the corresponding standalone monograph (M177–M187)."
+      echo "  --m175..--m188: verifies the corresponding standalone monograph (M177–M188)."
       echo "  --lake:  also runs 'lake build <target>' from the repository root."
       exit 0
       ;;
@@ -136,6 +142,8 @@ for arg in "$@"; do
           LAKE_TARGET="M186Monograph"; MIN_AUDITS=50 ;;
         m187_lean_spec_to_gerber_foundry_compiler_monograph.lean)
           LAKE_TARGET="M187Monograph"; MIN_AUDITS=50 ;;
+        m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean)
+          LAKE_TARGET="M188Monograph"; MIN_AUDITS=50 ;;
         axiomatic_circuits.lean)
           LAKE_TARGET="AxiomaticCircuits"; MIN_AUDITS=5050 ;;
         *)

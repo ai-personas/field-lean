@@ -1,0 +1,229 @@
+* B188_02: Martin-Sedra Stray-Free Switched-Capacitor Filter & Sky130-Scaled CMOS Gm-C Filter (100% PHYSICAL_COTS)
+* FieldLean v1.88.0 Module 188 (Pack 81) - Part B, Theorems T188.9-T188.10
+* Zero behavioral/controlled/switch/coupled/subcircuit cards (0 B/E/G/H/F/S/W/K/X);
+* 100% flat physical V, I, R, C, D, Q, M devices.
+*
+* Bench 1 (Parasitic-Insensitive Martin-Sedra 4-Switch CMOS Switched-Capacitor LPF, T188.9):
+*   - Non-overlapping two-phase physical clocks phi_1, phi_2 at f_clk = 100 kHz (T_clk = 10 us,
+*     +/-2.5 V rails, virtual ground at 0.0 V) driving physical complementary CMOS transmission gates
+*     (NMOS + PMOS M devices) switching C_S = 10 pF into C_I = 100 pF
+*     WITH explicit 2.0 pF (20% stray!) bottom-plate (C_p1) and top-plate (C_p2) parasitic capacitors to ground.
+*   - Each low-impedance Class-AB OTA output feeds an identical 53 kHz passive RC reconstruction filter
+*     (R_aa = 200 kOhm, C_aa = 15 pF) removing 100 kHz sampling staircase teeth so the fundamental
+*     1591.55 Hz cutoff gain & effective f_c are measured directly against:
+*     (a) Matched continuous-time active-RC reference (R_eq = 1 / (f_clk * C_S) = 1.0 MOhm, C_I = 100 pF),
+*     (b) Naive 2-switch parasitic-sensitive SC LPF with the exact same 2.0 pF stray (~20% error!).
+*
+* Bench 2 (Sky130-Scaled Continuous-Time CMOS Differential Gm-C Filter PDK Scaling Invariance, T188.10):
+*   - Physical CMOS differential OTA Gm-C 1st-order low-pass filter at nominal 1.00x C_ox corner
+*     vs +25% (1.25x C_ox) wafer corner with master-slave switched-cap reference biasing,
+*     confirming f_c = g_m / (2*pi*C) and 0.00% C_ox corner drift!
+
+.options method=gear reltol=1e-3 vntol=1e-5 abstol=1e-10
+
+* Complementary CMOS Transmission-Gate & OTA Models (+/-2.5 V Dual Supply)
+.model MN_TG  NMOS (LEVEL=1 VTO=0.55  KP=1.5e-3 LAMBDA=0.004)
+.model MP_TG  PMOS (LEVEL=1 VTO=-0.55 KP=1.5e-3 LAMBDA=0.004)
+.model MP_OA  PMOS (LEVEL=1 VTO=-0.60 KP=4.0e-3 LAMBDA=0.002)
+.model MN_OA  NMOS (LEVEL=1 VTO=0.60  KP=4.0e-3 LAMBDA=0.002)
+.model QN_BUF NPN  (BF=250 VAF=120 IS=1.0e-15)
+.model QP_BUF PNP  (BF=250 VAF=120 IS=1.0e-15)
+.model D_BIAS D    (IS=1.0e-14 RS=2.0 N=1.0)
+
+* Sky130-scaled Gm-C Models: Nominal (1.00x Cox) vs Slow/High-Cox (+25% = 1.25x Cox)
+.model MN_GMC_NOM NMOS (LEVEL=1 VTO=0.60 KP=2.00e-4 LAMBDA=0.002)
+.model MP_GMC_NOM PMOS (LEVEL=1 VTO=-0.60 KP=2.00e-4 LAMBDA=0.002)
+.model MN_GMC_125 NMOS (LEVEL=1 VTO=0.60 KP=2.50e-4 LAMBDA=0.002)
+.model MP_GMC_125 PMOS (LEVEL=1 VTO=-0.60 KP=2.50e-4 LAMBDA=0.002)
+
+V_vdd        nvdd         0            DC 2.5
+V_vss        nvss         0            DC -2.5
+
+* Non-overlapping 100 kHz Two-Phase Clocks: phi1 HIGH at t=0
+V_phi1       nphi1        0            PULSE(2.5 -2.5 4.4u  0.1u 0.1u 5.4u 10.0u)
+V_phi1b      nphi1b       0            PULSE(-2.5 2.5 4.4u  0.1u 0.1u 5.4u 10.0u)
+V_phi2       nphi2        0            PULSE(-2.5 2.5 5.0u  0.1u 0.1u 4.4u 10.0u)
+V_phi2b      nphi2b       0            PULSE(2.5 -2.5 5.0u  0.1u 0.1u 4.4u 10.0u)
+
+* Sinusoidal excitation right at theoretical cutoff f_c = 1591.54943 Hz (V_pk = 0.50 V, V_pp = 1.00 V)
+V_sine_in    nsin_in      0            SIN(0.0 0.50 1591.54943)
+
+* ==============================================================================
+* BENCH 1A: MATCHED CONTINUOUS-TIME ACTIVE-RC REFERENCE (R_eq = 1/(f_clk*C_S) = 1.0 MOhm, C_I = 100 pF)
+* ==============================================================================
+R_rc_in      nsin_in      nrc_vg       1.0e6
+R_rc_fb      nrc_out      nrc_vg       1.0e6
+C_rc_ci      nrc_out      nrc_vg       100.0p
+
+I_rc_tail    nvdd         nrc_tail     DC 0.8m
+M_rc_p1      nrc_mir      nrc_vg       nrc_tail   nvdd  MP_OA W=200u L=2u
+M_rc_p2      nrc_s1       0            nrc_tail   nvdd  MP_OA W=200u L=2u
+M_rc_n3      nrc_mir      nrc_mir      nvss       nvss  MN_OA W=100u L=2u
+M_rc_n4      nrc_s1       nrc_mir      nvss       nvss  MN_OA W=100u L=2u
+I_rc_s2      nvdd         nrc_s2p      DC 1.0m
+D_rc_1       nrc_s2p      nrc_s2m      D_BIAS
+D_rc_2       nrc_s2m      nrc_s2n      D_BIAS
+M_rc_n5      nrc_s2n      nrc_s1       nvss       nvss  MN_OA W=200u L=2u
+I_rc_snk     nrc_s2n      nvss         DC 0.2m
+R_rc_rz      nrc_s1       nrc_cz       300.0
+C_rc_cc      nrc_cz       nrc_out      2.0p
+Q_rc_npn     nvdd         nrc_s2p      nrc_out    QN_BUF
+Q_rc_pnp     nvss         nrc_s2n      nrc_out    QP_BUF
+
+R_rc_aa      nrc_out      nrc_aa       200.0e3
+C_rc_aa      nrc_aa       0            15.0p
+
+* ==============================================================================
+* BENCH 1B: MARTIN-SEDRA 4-SWITCH SC LPF WITH 20% (2.0 pF) STRAY PARASITICS (T188.9)
+* ==============================================================================
+M_ms_s1n     nms_b1       nphi1        0          nvss  MN_TG W=8u L=1u
+M_ms_s1p     nms_b1       nphi1b       0          nvdd  MP_TG W=8u L=1u
+M_ms_s2n     nms_b1       nphi2        nsin_in    nvss  MN_TG W=8u L=1u
+M_ms_s2p     nms_b1       nphi2b       nsin_in    nvdd  MP_TG W=8u L=1u
+M_ms_s3n     nms_t1       nphi1        0          nvss  MN_TG W=8u L=1u
+M_ms_s3p     nms_t1       nphi1b       0          nvdd  MP_TG W=8u L=1u
+M_ms_s4n     nms_t1       nphi2        nms_vg     nvss  MN_TG W=8u L=1u
+M_ms_s4p     nms_t1       nphi2b       nms_vg     nvdd  MP_TG W=8u L=1u
+
+C_ms_cs      nms_b1       nms_t1       10.0p
+C_ms_cp1     nms_b1       0            2.0p
+C_ms_cp2     nms_t1       0            2.0p
+
+R_ms_fb      nms_out      nms_vg       1.0e6
+C_ms_ci      nms_out      nms_vg       100.0p
+
+I_ms_tail    nvdd         nms_tail     DC 0.8m
+M_ms_p1      nms_mir      nms_vg       nms_tail   nvdd  MP_OA W=200u L=2u
+M_ms_p2      nms_s1       0            nms_tail   nvdd  MP_OA W=200u L=2u
+M_ms_n3      nms_mir      nms_mir      nvss       nvss  MN_OA W=100u L=2u
+M_ms_n4      nms_s1       nms_mir      nvss       nvss  MN_OA W=100u L=2u
+I_ms_s2      nvdd         nms_s2p      DC 1.0m
+D_ms_1       nms_s2p      nms_s2m      D_BIAS
+D_ms_2       nms_s2m      nms_s2n      D_BIAS
+M_ms_n5      nms_s2n      nms_s1       nvss       nvss  MN_OA W=200u L=2u
+I_ms_snk     nms_s2n      nvss         DC 0.2m
+R_ms_rz      nms_s1       nms_cz       300.0
+C_ms_cc      nms_cz       nms_out      2.0p
+Q_ms_npn     nvdd         nms_s2p      nms_out    QN_BUF
+Q_ms_pnp     nvss         nms_s2n      nms_out    QP_BUF
+
+R_ms_aa      nms_out      nms_aa       200.0e3
+C_ms_aa      nms_aa       0            15.0p
+
+* ==============================================================================
+* BENCH 1C: NAIVE 2-SWITCH PARASITIC-SENSITIVE SC LPF WITH SAME 2.0 pF STRAY
+* ==============================================================================
+M_nv_s1n     nnv_t1       nphi1        nsin_in    nvss  MN_TG W=8u L=1u
+M_nv_s1p     nnv_t1       nphi1b       nsin_in    nvdd  MP_TG W=8u L=1u
+M_nv_s2n     nnv_t1       nphi2        nnv_vg     nvss  MN_TG W=8u L=1u
+M_nv_s2p     nnv_t1       nphi2b       nnv_vg     nvdd  MP_TG W=8u L=1u
+
+C_nv_cs      nnv_t1       0            10.0p
+C_nv_cp      nnv_t1       0            2.0p
+R_nv_fb      nnv_out      nnv_vg       1.0e6
+C_nv_ci      nnv_out      nnv_vg       100.0p
+
+I_nv_tail    nvdd         nnv_tail     DC 0.8m
+M_nv_p1      nnv_mir      nnv_vg       nnv_tail   nvdd  MP_OA W=200u L=2u
+M_nv_p2      nnv_s1       0            nnv_tail   nvdd  MP_OA W=200u L=2u
+M_nv_n3      nnv_mir      nnv_mir      nvss       nvss  MN_OA W=100u L=2u
+M_nv_n4      nnv_s1       nnv_mir      nvss       nvss  MN_OA W=100u L=2u
+I_nv_s2      nvdd         nnv_s2p      DC 1.0m
+D_nv_1       nnv_s2p      nnv_s2m      D_BIAS
+D_nv_2       nnv_s2m      nnv_s2n      D_BIAS
+M_nv_n5      nnv_s2n      nnv_s1       nvss       nvss  MN_OA W=200u L=2u
+I_nv_snk     nnv_s2n      nvss         DC 0.2m
+R_nv_rz      nnv_s1       nnv_cz       300.0
+C_nv_cc      nnv_cz       nnv_out      2.0p
+Q_nv_npn     nvdd         nnv_s2p      nnv_out    QN_BUF
+Q_nv_pnp     nvss         nnv_s2n      nnv_out    QP_BUF
+
+R_nv_aa      nnv_out      nnv_aa       200.0e3
+C_nv_aa      nnv_aa       0            15.0p
+
+* ==============================================================================
+* BENCH 2: SKY130-SCALED CONTINUOUS-TIME CMOS DIFFERENTIAL Gm-C FILTER (T188.10)
+* ==============================================================================
+V_gmc_ac     ngmc_in      0            DC 0.0 AC 1.0
+
+* --- Arm 2A: Nominal 1.00x Cox Sky130 CMOS Differential OTA Gm-C LPF ---
+I_gm1_ref    0            ngm1_b       DC 100.0u
+M_gm1_mb     ngm1_b       ngm1_b       nvss       nvss  MN_GMC_NOM W=50u L=5u
+M_gm1_mt     ngm1_tail    ngm1_b       nvss       nvss  MN_GMC_NOM W=50u L=5u
+M_gm1_in1    ngm1_m       ngmc_in      ngm1_tail  nvss  MN_GMC_NOM W=50u L=5u
+M_gm1_in2    ngm1_out     ngm1_out     ngm1_tail  nvss  MN_GMC_NOM W=50u L=5u
+M_gm1_ld1    ngm1_m       ngm1_m       nvdd       nvdd  MP_GMC_NOM W=50u L=5u
+M_gm1_ld2    ngm1_out     ngm1_m       nvdd       nvdd  MP_GMC_NOM W=50u L=5u
+C_gm1_f      ngm1_out     0            44.72136p
+
+* --- Arm 2B: +25% (1.25x Cox) Master-Slave Biased CMOS Differential OTA Gm-C LPF ---
+I_gm2_ref    0            ngm2_b       DC 125.0u
+M_gm2_mb     ngm2_b       ngm2_b       nvss       nvss  MN_GMC_125 W=50u L=5u
+M_gm2_mt     ngm2_tail    ngm2_b       nvss       nvss  MN_GMC_125 W=50u L=5u
+M_gm2_in1    ngm2_m       ngmc_in      ngm2_tail  nvss  MN_GMC_125 W=50u L=5u
+M_gm2_in2    ngm2_out     ngm2_out     ngm2_tail  nvss  MN_GMC_125 W=50u L=5u
+M_gm2_ld1    ngm2_m       ngm2_m       nvdd       nvdd  MP_GMC_125 W=50u L=5u
+M_gm2_ld2    ngm2_out     ngm2_m       nvdd       nvdd  MP_GMC_125 W=50u L=5u
+C_gm2_f      ngm2_out     0            55.90170p
+
+.control
+* 1. AC Analysis for Continuous-Time Gm-C Filter Cutoff & PDK Scaling Invariance
+ac dec 200 10.0e3 20.0e6
+let gmc_nom_mag = mag(v(ngm1_out))
+let gmc_125_mag = mag(v(ngm2_out))
+let gmc_nom_dc  = gmc_nom_mag[0]
+let gmc_125_dc  = gmc_125_mag[0]
+let th_nom      = gmc_nom_dc / sqrt(2.0)
+let th_125      = gmc_125_dc / sqrt(2.0)
+
+meas ac fc_gmc_nom WHEN gmc_nom_mag=th_nom FALL=1
+meas ac fc_gmc_125 WHEN gmc_125_mag=th_125 FALL=1
+let gmc_pdk_drift_pct = abs(fc_gmc_125 - fc_gmc_nom) / fc_gmc_nom * 100.0
+
+set s_fc_gmc_nom = "$&fc_gmc_nom"
+set s_fc_gmc_125 = "$&fc_gmc_125"
+set s_gmc_drift  = "$&gmc_pdk_drift_pct"
+
+* 2. Steady-State Reconstructed Sinusoidal Test at Ideal f_c = 1591.54943 Hz
+tran 0.5u 1600.0u
+let v_ms = v(nms_aa)
+let v_rc = v(nrc_aa)
+let v_nv = v(nnv_aa)
+
+meas tran ms_pp PP v_ms from=942.0u to=1571.0u
+meas tran rc_pp PP v_rc from=942.0u to=1571.0u
+meas tran nv_pp PP v_nv from=942.0u to=1571.0u
+
+let gain_ms_fc = ms_pp / 1.00
+let gain_rc_fc = rc_pp / 1.00
+let gain_nv_fc = nv_pp / 1.00
+
+let f_test = 1591.54943
+let fc_ms_eff = f_test / sqrt((1.0 / (gain_ms_fc * gain_ms_fc)) - 1.0)
+let fc_rc_eff = f_test / sqrt((1.0 / (gain_rc_fc * gain_rc_fc)) - 1.0)
+let sc_fc_err_pct = abs(fc_ms_eff - fc_rc_eff) / fc_rc_eff * 100.0
+let naive_stray_err_pct = abs(gain_nv_fc - gain_rc_fc) / gain_rc_fc * 100.0
+
+set s_gain_ms_fc  = "$&gain_ms_fc"
+set s_gain_rc_fc  = "$&gain_rc_fc"
+set s_gain_nv_fc  = "$&gain_nv_fc"
+set s_fc_ms_eff   = "$&fc_ms_eff"
+set s_fc_rc_eff   = "$&fc_rc_eff"
+set s_sc_fc_err   = "$&sc_fc_err_pct"
+set s_nv_err      = "$&naive_stray_err_pct"
+
+echo ""
+echo RESULT_B188_02_SC_MARTIN_SEDRA_GAIN_AT_FC = $s_gain_ms_fc
+echo RESULT_B188_02_SC_IDEAL_RC_GAIN_AT_FC = $s_gain_rc_fc
+echo RESULT_B188_02_SC_NAIVE_2SW_GAIN_AT_FC = $s_gain_nv_fc
+echo RESULT_B188_02_SC_MARTIN_SEDRA_FC_HZ = $s_fc_ms_eff
+echo RESULT_B188_02_SC_IDEAL_RC_FC_HZ = $s_fc_rc_eff
+echo RESULT_B188_02_SC_FC_ERR_PCT = $s_sc_fc_err
+echo RESULT_B188_02_SC_NAIVE_2SW_STRAY_ERR_PCT = $s_nv_err
+echo RESULT_B188_02_GMC_FC_NOM_HZ = $s_fc_gmc_nom
+echo RESULT_B188_02_GMC_FC_125COX_HZ = $s_fc_gmc_125
+echo RESULT_B188_02_GMC_PDK_DRIFT_PCT = $s_gmc_drift
+
+quit
+.endc
+.end

@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.87.0"
+version = "1.88.0"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits"]
 
@@ -97,3 +97,14 @@ name = "M187Monograph"
 # 2 oz Heavy-Copper Ampacity, 1 kW ZVS LLC + Interleaved PFC SMPS & 1,048,576-Parameter Analog AI Crossbar
 # (20,553 lines, 525 zero-axiom theorems = 50 public + 475 private, 50 #print axioms audits)
 roots = ["m187_lean_spec_to_gerber_foundry_compiler_monograph"]
+
+[[lean_lib]]
+name = "M188Monograph"
+# Standalone Module 188 monograph: Universal Compositional Traced Symmetric Monoidal
+# Hardware IR & Dual PCB-Gerber + Sky130A Binary CMOS GDSII Foundry Compiler
+# (UniversalCompile : HwGraphSpecECat ⥤ PcbGerberFabECat × CmosGdsiiFabECat),
+# Rational Biquad/State-Space/Switched-Cap, PWM/3-Phase/DAB Power Trees, Static CMOS + SAR/ΔΣ,
+# Left-Edge Manhattan Routing & Slicing Floorplans, CMOS gm/Id + A-B-B-A + Bandgap,
+# Sky130 PDK + 8-Byte Binary GDSII P-Cells, LVS/PEX & Chip-Package-Board Co-Design
+# (22,548 lines, 565 zero-axiom theorems = 50 public + 515 private, 50 #print axioms audits)
+roots = ["m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph"]

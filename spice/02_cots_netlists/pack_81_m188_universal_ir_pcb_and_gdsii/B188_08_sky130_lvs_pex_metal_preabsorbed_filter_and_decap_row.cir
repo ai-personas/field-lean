@@ -1,0 +1,178 @@
+* B188_08: Sky130A LVS/PEX Metal Pre-Absorbed Active Filter, unithd decap_12 Row & Dual-Diode Padring ESD
+*   1. Post-PEX li1 (12.8 Ohm/sq) + licon1 (15 Ohm/cut) + met1 Fringe (180 fF) Pre-Absorbed 5.000 MHz Filter (T188.37)
+*   2. Sky130 unithd Standard-Cell VPWR/VGND Rail with Abutted decap_12 Filler Cells (> 4x Droop Suppression, T188.38)
+*   3. Dual-Diode Padring ESD Clamp Protecting nfet_01v8 Input Gate (< V_ox_max = 5.5 V, T188.39)
+* 100% PHYSICAL_COTS — Only V, I, R, L, C, D, Q, M physical elements (ZERO B/E/G/H/F/S/W/K cards)
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=gear
+
+* --- Sky130A 130 nm Physical CMOS & Padring ESD Models ---
+.model SKY130_NFET_01V8 NMOS(LEVEL=1 VTO=0.48 KP=260u GAMMA=0.42 PHI=0.68 LAMBDA=0.045 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=9.5e-4)
+.model SKY130_PFET_01V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u GAMMA=0.45 PHI=0.70 LAMBDA=0.055 TOX=4.15e-9 CGSO=210p CGDO=210p CJ=1.15e-3)
+.model DSKY130_ESD D(Is=2.0e-14 Rs=0.85 N=1.06 Cjo=120.0f M=0.38 Vj=0.80 tt=25p Bv=15.0 Ibv=10.0u)
+
+* ==============================================================================
+* 1. SKY130A POST-PEX 5.000 MHz ON-CHIP FILTER: NAIVE vs T188.37 PEX-PREABSORBED
+*    Target Specification: R_spec = 10,000.0 Ohm, C_spec = 3,183.099 fF -> f_c_spec = 5.0000 MHz
+*    Extracted Silicon PEX Parasitics:
+*      - 2 licon1 contact cuts: 2 x 15.0 Ohm = 30.0 Ohm
+*      - 20 squares of li1 local interconnect (12.8 Ohm/sq): 256.0 Ohm
+*      - met1/met2 interconnect trace resistance: 14.0 Ohm  (Total R_metal_pex = 300.0 Ohm)
+*      - met1/met2 parallel-plate + sidewall fringe capacitance: C_wire_pex = 180.0 fF
+*      - Sky130 CMOS buffer gate input capacitance at DC bias: C_gate_buf ~ 1.85 fF
+* ==============================================================================
+
+Vvdd_flt    nvdd_f     0          DC 1.800
+Vin_flt     nflt_in    0          DC 0.900 AC 1.0 0
+
+* --- Branch A: Uncompensated Post-PEX Sky130 Cell (R_poly = 10,000.0 Ohm, C_mim = 3,183.10 fF) ---
+Rlic1_u     nflt_in    nu_n1      15.0
+Rli1_u      nu_n1      nu_n2      256.0
+Rpoly_u     nu_n2      nu_n3      10000.0
+Rlic2_u     nu_n3      nu_n4      15.0
+Rmet1_u     nu_n4      nf_naive   14.0
+Cmim_u      nf_naive   0          3183.10f
+Cw_m1_u     nf_naive   0          180.00f
+Mbuf_pu     0          nf_naive   nsf_u      nvdd_f     SKY130_PFET_01V8 W=4.0u L=0.15u
+Mcur_pu     nsf_u      nbias_p    nvdd_f     nvdd_f     SKY130_PFET_01V8 W=8.0u L=0.50u
+
+* --- Branch B: T188.37 PEX-Preabsorbed Sky130 Cell ---
+*     R_poly_pre = 10,000.0 - (15 + 256 + 15 + 14) = 9,700.0 Ohm
+*     C_mim_pre  = 3,183.099 - 180.0 - 1.85 - 1.35 = 2,999.90 fF
+Rlic1_p     nflt_in    np_n1      15.0
+Rli1_p      np_n1      np_n2      256.0
+Rpoly_p     np_n2      np_n3      9700.0
+Rlic2_p     np_n3      np_n4      15.0
+Rmet1_p     np_n4      nf_pre     14.0
+Cmim_p      nf_pre     0          2999.90f
+Cw_m1_p     nf_pre     0          180.00f
+Mbuf_pp     0          nf_pre     nsf_p      nvdd_f     SKY130_PFET_01V8 W=4.0u L=0.15u
+Mcur_pp     nsf_p      nbias_p    nvdd_f     nvdd_f     SKY130_PFET_01V8 W=8.0u L=0.50u
+
+Mbias_p0    nbias_p    nbias_p    nvdd_f     nvdd_f     SKY130_PFET_01V8 W=8.0u L=0.50u
+Rbias_p0    nbias_p    0          12.0k
+
+* ==============================================================================
+* 2. SKY130 unithd STANDARD-CELL VPWR/VGND ROW WITH vs WITHOUT ABUTTED decap_12 CELLS (T188.38)
+* ==============================================================================
+
+Vclk_row    nclk_in    0          PULSE(0 1.80 0.8n 120p 120p 1.2n 3.0n)
+
+* --- Row A: Bare unithd Standard-Cell Rail (No decap_12 Filler Cells) ---
+Vvpwr_a     nvp_src_a  0          DC 1.800
+Rvpwr_a     nvp_src_a  nvp_m_a    2.20
+Lvpwr_a     nvp_m_a    nvpwr_a    1.8n
+Rvgnd_a     nvgnd_a    nvg_m_a    2.20
+Lvgnd_a     nvg_m_a    0          1.8n
+Cpar_ra     nvpwr_a    nvgnd_a    1.5p
+
+Minv1_pa    nv1_a      nclk_in    nvpwr_a    nvpwr_a    SKY130_PFET_01V8 W=16.0u L=0.15u
+Minv1_na    nv1_a      nclk_in    nvgnd_a    nvgnd_a    SKY130_NFET_01V8 W=8.0u  L=0.15u
+Minv2_pa    nv2_a      nv1_a      nvpwr_a    nvpwr_a    SKY130_PFET_01V8 W=32.0u L=0.15u
+Minv2_na    nv2_a      nv1_a      nvgnd_a    nvgnd_a    SKY130_NFET_01V8 W=16.0u L=0.15u
+Cload_a     nv2_a      nvgnd_a    300.0f
+Icore_a     nvpwr_a    nvgnd_a    PULSE(0 18.0m 0.80n 120p 120p 0.30n 3.0n)
+
+* --- Row B: unithd Standard-Cell Rail WITH 8 Abutted sky130_fd_sc_hd__decap_12 Filler Banks ---
+Vvpwr_b     nvp_src_b  0          DC 1.800
+Rvpwr_b     nvp_src_b  nvp_m_b    2.20
+Lvpwr_b     nvp_m_b    nvpwr_b    1.8n
+Rvgnd_b     nvgnd_b    nvg_m_b    2.20
+Lvgnd_b     nvg_m_b    0          1.8n
+Cpar_rb     nvpwr_b    nvgnd_b    1.5p
+
+Minv1_pb    nv1_b      nclk_in    nvpwr_b    nvpwr_b    SKY130_PFET_01V8 W=16.0u L=0.15u
+Minv1_nb    nv1_b      nclk_in    nvgnd_b    nvgnd_b    SKY130_NFET_01V8 W=8.0u  L=0.15u
+Minv2_pb    nv2_b      nv1_b      nvpwr_b    nvpwr_b    SKY130_PFET_01V8 W=32.0u L=0.15u
+Minv2_nb    nv2_b      nv1_b      nvgnd_b    nvgnd_b    SKY130_NFET_01V8 W=16.0u L=0.15u
+Cload_b     nv2_b      nvgnd_b    300.0f
+Icore_b     nvpwr_b    nvgnd_b    PULSE(0 18.0m 0.80n 120p 120p 0.30n 3.0n)
+
+* 8 Abutted decap_12 Thin-Oxide MOS Decap Banks along VPWR/VGND Row
+Rdec_01     nvpwr_b    ndc_01     0.40
+Cdec_01     ndc_01     nvgnd_b    22.0p
+Rdec_02     nvpwr_b    ndc_02     0.40
+Cdec_02     ndc_02     nvgnd_b    22.0p
+Rdec_03     nvpwr_b    ndc_03     0.40
+Cdec_03     ndc_03     nvgnd_b    22.0p
+Rdec_04     nvpwr_b    ndc_04     0.40
+Cdec_04     ndc_04     nvgnd_b    22.0p
+Rdec_05     nvpwr_b    ndc_05     0.40
+Cdec_05     ndc_05     nvgnd_b    22.0p
+Rdec_06     nvpwr_b    ndc_06     0.40
+Cdec_06     ndc_06     nvgnd_b    22.0p
+Rdec_07     nvpwr_b    ndc_07     0.40
+Cdec_07     ndc_07     nvgnd_b    22.0p
+Rdec_08     nvpwr_b    ndc_08     0.40
+Cdec_08     ndc_08     nvgnd_b    22.0p
+
+* ==============================================================================
+* 3. DUAL-DIODE PADRING ESD CLAMP + CDM SECONDARY RESISTOR vs UNPROTECTED PAD (T188.39)
+* ==============================================================================
+
+Vvdd_io     nvdd_io_s  0          DC 1.800
+Rvdd_esd    nvdd_io_s  nvdd_esd   0.50
+Crail_esd   nvdd_esd   0          4.0n
+
+* Protected Sky130 I/O Pad (0.40 A ESD Strike)
+Iesd_prot   0          npad_prot  PULSE(0 0.40 0.6n 0.25n 0.25n 1.2n 10.0n)
+Cpad_prot   npad_prot  0          1.5p
+Desd_up     npad_prot  nvdd_esd   DSKY130_ESD
+Desd_dn     0          npad_prot  DSKY130_ESD
+Rcdm_sec    npad_prot  ngate_esd  150.0
+Dsec_up     ngate_esd  nvdd_esd   DSKY130_ESD
+Dsec_dn     0          ngate_esd  DSKY130_ESD
+Mio_prot    nvdd_esd   ngate_esd  0          0          SKY130_NFET_01V8 W=4.0u L=0.15u
+
+* Unprotected I/O Pad (Identical 0.40 A ESD Strike into 2.0 pF Pad + Gate Oxide)
+Iesd_unpr   0          npad_unpr  PULSE(0 0.40 0.6n 0.25n 0.25n 1.2n 10.0n)
+Cpad_unpr   npad_unpr  0          2.0p
+Rleak_iou   npad_unpr  0          1.0k
+
+.control
+* --- 1. Fine AC Sweep (100 kHz .. 50 MHz): Exact -3 dB Cutoff of Naive vs PEX-Preabsorbed Filter ---
+ac dec 2000 100.0e3 50.0e6
+meas ac fc_naive_hz WHEN vmag(nf_naive)=0.70710678
+meas ac fc_pre_hz WHEN vmag(nf_pre)=0.70710678
+
+let fc_spec = 5.000e6
+let fc_naive_mhz = 1.0e-6 * fc_naive_hz
+let fc_pre_mhz = 1.0e-6 * fc_pre_hz
+let fc_naive_err_pct = 100.0 * abs(fc_naive_hz - fc_spec) / fc_spec
+let fc_pre_err_pct = 100.0 * abs(fc_pre_hz - fc_spec) / fc_spec
+
+set s_fc_nav = "$&fc_naive_mhz"
+set s_fc_pre = "$&fc_pre_mhz"
+set s_err_nav = "$&fc_naive_err_pct"
+set s_err_pre = "$&fc_pre_err_pct"
+
+* --- 2. Transient: unithd decap_12 VDD Droop Suppression & Dual-Diode Padring ESD Clamping ---
+tran 10p 3.5n
+let vrail_a = v(nvpwr_a) - v(nvgnd_a)
+let vrail_b = v(nvpwr_b) - v(nvgnd_b)
+let droop_nodecap_mv = 1.0e3 * (1.800 - vecmin(vrail_a))
+let droop_decap_mv = 1.0e3 * (1.800 - vecmin(vrail_b))
+let droop_suppression_x = droop_nodecap_mv / droop_decap_mv
+
+let esd_gate_clamp_v = vecmax(v(ngate_esd))
+let esd_unprot_vmax_v = vecmax(v(npad_unpr))
+
+set s_drp_raw = "$&droop_nodecap_mv"
+set s_drp_dec = "$&droop_decap_mv"
+set s_drp_sup = "$&droop_suppression_x"
+set s_esd_clmp = "$&esd_gate_clamp_v"
+set s_esd_unpr = "$&esd_unprot_vmax_v"
+
+echo ""
+echo "RESULT_B188_08_PEX_NAIVE_FC_MHZ = $s_fc_nav"
+echo "RESULT_B188_08_PEX_PREABS_FC_MHZ = $s_fc_pre"
+echo "RESULT_B188_08_PEX_NAIVE_FC_ERR_PCT = $s_err_nav"
+echo "RESULT_B188_08_PEX_PREABS_FC_ERR_PCT = $s_err_pre"
+echo "RESULT_B188_08_UNITHD_NODECAP_DROOP_MV = $s_drp_raw"
+echo "RESULT_B188_08_UNITHD_DECAP12_DROOP_MV = $s_drp_dec"
+echo "RESULT_B188_08_DECAP_DROOP_SUPPRESSION_X = $s_drp_sup"
+echo "RESULT_B188_08_ESD_GATE_CLAMP_V = $s_esd_clmp"
+echo "RESULT_B188_08_ESD_UNPROTECTED_V = $s_esd_unpr"
+quit
+.endc
+.end

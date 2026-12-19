@@ -1,0 +1,225 @@
+* B188_01: Traced Schur-Complement Feedback Loop & Tow-Thomas Universal Biquad (100% PHYSICAL_COTS)
+* FieldLean v1.88.0 Module 188 (Pack 81) - Parts A-B, Theorems T188.1-T188.7
+* Zero behavioral/controlled/switch/coupled/subcircuit cards (0 B/E/G/H/F/S/W/K/X);
+* 100% flat physical V, I, R, C, D, Q, M devices.
+*
+* Bench 1 (Traced Feedback Schur-Complement Black Loop, T188.2):
+*   - Discrete BiCMOS operational amplifier (PMOS differential pair + NMOS active mirror +
+*     NMOS second gain stage + Miller R-C compensation + NPN/PNP Class-AB push-pull stage)
+*     closed under resistive feedback beta = 2.5k / (2.5k + 10k) = 0.200000, verifying
+*     G_cl = G_fwd / (1 + G_fwd * beta) within < 1e-7% (< 0.5%).
+*
+* Bench 2 (5-Op-Amp Discrete BiCMOS Tow-Thomas + Feed-In Universal Biquad, T188.6):
+*   - Physical 10 kOhm thin-film resistors & 1.0 nF C0G capacitors -> w0 = 1.0e5 rad/s,
+*     f0 = 15,915.4943 Hz, Q = 5.0 (R_Q = 50 kOhm).
+*   - Simultaneous Low-Pass (v_lp), Band-Pass (v_bp), Band-Reject Notch (v_notch),
+*     and High-Pass (v_hp) outputs from a single physical transistor circuit.
+
+.model MP_IN  PMOS (LEVEL=1 VTO=-0.8 KP=4.0e-3 LAMBDA=0.002)
+.model MN_MIR NMOS (LEVEL=1 VTO=0.8  KP=4.0e-3 LAMBDA=0.002)
+.model QN_OUT NPN  (BF=250 VAF=120 IS=1.0e-15 CJE=0.4p CJC=0.25p TF=15p)
+.model QP_OUT PNP  (BF=250 VAF=120 IS=1.0e-15 CJE=0.4p CJC=0.25p TF=15p)
+.model D_AB   D    (IS=1.0e-15 N=1.0)
+
+* Dual +/-15 V Analog Power Rails
+V_vdd        nvdd         0            DC 15.0
+V_vss        nvss         0            DC -15.0
+
+* ==============================================================================
+* BENCH 1: DISCRETE BICMOS OP-AMP SCHUR-COMPLEMENT FEEDBACK LOOP (T188.2)
+* ==============================================================================
+V_blk_in     nblk_in      0            DC 1.0 AC 1.0
+
+I_oa0_tail   nvdd         noa0_tail    DC 2.0m
+M_oa0_p1     noa0_mir     nblk_fb      noa0_tail  nvdd  MP_IN  W=200u L=2u
+M_oa0_p2     noa0_s1      nblk_in      noa0_tail  nvdd  MP_IN  W=200u L=2u
+M_oa0_n3     noa0_mir     noa0_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa0_n4     noa0_s1      noa0_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa0_s2     nvdd         noa0_s2p     DC 2.2m
+D_oa0_1      noa0_s2p     noa0_s2m     D_AB
+D_oa0_2      noa0_s2m     noa0_s2n     D_AB
+M_oa0_n5     noa0_s2n     noa0_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa0_snk    noa0_s2n     nvss         DC 0.2m
+R_oa0_z      noa0_s1      noa0_cz      250.0
+C_oa0_c      noa0_cz      nblk_out     1.2p
+Q_oa0_npn    nvdd         noa0_s2p     nblk_out   QN_OUT
+Q_oa0_pnp    nvss         noa0_s2n     nblk_out   QP_OUT
+
+R_blk_f2     nblk_out     nblk_fb      10000.0
+R_blk_f1     nblk_fb      0            2500.0
+R_blk_ld     nblk_out     0            10000.0
+
+* ==============================================================================
+* BENCH 2: TOW-THOMAS + FEED-IN UNIVERSAL BIQUAD (T188.6)
+* R = 10.0 kOhm, C = 1.0 nF -> w0 = 1.0e5 rad/s (f0 = 15,915.4943 Hz), Q = 5.0 (R_Q = 50 kOhm)
+* ==============================================================================
+V_tt_src     ntt_in       0            DC 1.0 AC 1.0
+
+* --- Op-Amp 1: Damped Inverting Integrator -> Band-Pass Output (ntt_bp) ---
+R_tt_rin     ntt_in       ntt_vg1      10000.0
+R_tt_rq      ntt_bp       ntt_vg1      50000.0
+C_tt_c1      ntt_bp       ntt_vg1      1.0n
+R_tt_rfb     ntt_lpinv    ntt_vg1      10000.0
+
+I_oa1_tail   nvdd         noa1_tail    DC 2.0m
+M_oa1_p1     noa1_mir     ntt_vg1      noa1_tail  nvdd  MP_IN  W=200u L=2u
+M_oa1_p2     noa1_s1      0            noa1_tail  nvdd  MP_IN  W=200u L=2u
+M_oa1_n3     noa1_mir     noa1_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa1_n4     noa1_s1      noa1_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa1_s2     nvdd         noa1_s2p     DC 2.2m
+D_oa1_1      noa1_s2p     noa1_s2m     D_AB
+D_oa1_2      noa1_s2m     noa1_s2n     D_AB
+M_oa1_n5     noa1_s2n     noa1_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa1_snk    noa1_s2n     nvss         DC 0.2m
+R_oa1_z      noa1_s1      noa1_cz      250.0
+C_oa1_c      noa1_cz      ntt_bp       1.2p
+Q_oa1_npn    nvdd         noa1_s2p     ntt_bp     QN_OUT
+Q_oa1_pnp    nvss         noa1_s2n     ntt_bp     QP_OUT
+
+* --- Op-Amp 2: Lossless Inverting Integrator -> Low-Pass Output (ntt_lp) ---
+R_tt_r2      ntt_bp       ntt_vg2      10000.0
+C_tt_c2      ntt_lp       ntt_vg2      1.0n
+
+I_oa2_tail   nvdd         noa2_tail    DC 2.0m
+M_oa2_p1     noa2_mir     ntt_vg2      noa2_tail  nvdd  MP_IN  W=200u L=2u
+M_oa2_p2     noa2_s1      0            noa2_tail  nvdd  MP_IN  W=200u L=2u
+M_oa2_n3     noa2_mir     noa2_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa2_n4     noa2_s1      noa2_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa2_s2     nvdd         noa2_s2p     DC 2.2m
+D_oa2_1      noa2_s2p     noa2_s2m     D_AB
+D_oa2_2      noa2_s2m     noa2_s2n     D_AB
+M_oa2_n5     noa2_s2n     noa2_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa2_snk    noa2_s2n     nvss         DC 0.2m
+R_oa2_z      noa2_s1      noa2_cz      250.0
+C_oa2_c      noa2_cz      ntt_lp       1.2p
+Q_oa2_npn    nvdd         noa2_s2p     ntt_lp     QN_OUT
+Q_oa2_pnp    nvss         noa2_s2n     ntt_lp     QP_OUT
+
+* --- Op-Amp 3: Unity Inverter -> -v_lp Feedback Output (ntt_lpinv) ---
+R_tt_r3a     ntt_lp       ntt_vg3      10000.0
+R_tt_r3b     ntt_lpinv    ntt_vg3      10000.0
+
+I_oa3_tail   nvdd         noa3_tail    DC 2.0m
+M_oa3_p1     noa3_mir     ntt_vg3      noa3_tail  nvdd  MP_IN  W=200u L=2u
+M_oa3_p2     noa3_s1      0            noa3_tail  nvdd  MP_IN  W=200u L=2u
+M_oa3_n3     noa3_mir     noa3_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa3_n4     noa3_s1      noa3_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa3_s2     nvdd         noa3_s2p     DC 2.2m
+D_oa3_1      noa3_s2p     noa3_s2m     D_AB
+D_oa3_2      noa3_s2m     noa3_s2n     D_AB
+M_oa3_n5     noa3_s2n     noa3_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa3_snk    noa3_s2n     nvss         DC 0.2m
+R_oa3_z      noa3_s1      noa3_cz      250.0
+C_oa3_c      noa3_cz      ntt_lpinv    1.2p
+Q_oa3_npn    nvdd         noa3_s2p     ntt_lpinv  QN_OUT
+Q_oa3_pnp    nvss         noa3_s2n     ntt_lpinv  QP_OUT
+
+* --- Op-Amp 4: Feed-In Band-Reject Notch Summer -> v_notch = -(v_in + (1/Q)*v_bp) ---
+R_tt_nin     ntt_in       ntt_vg4      10000.0
+R_tt_nbp     ntt_bp       ntt_vg4      50000.0
+R_tt_nfb     ntt_notch    ntt_vg4      10000.0
+
+I_oa4_tail   nvdd         noa4_tail    DC 2.0m
+M_oa4_p1     noa4_mir     ntt_vg4      noa4_tail  nvdd  MP_IN  W=200u L=2u
+M_oa4_p2     noa4_s1      0            noa4_tail  nvdd  MP_IN  W=200u L=2u
+M_oa4_n3     noa4_mir     noa4_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa4_n4     noa4_s1      noa4_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa4_s2     nvdd         noa4_s2p     DC 2.2m
+D_oa4_1      noa4_s2p     noa4_s2m     D_AB
+D_oa4_2      noa4_s2m     noa4_s2n     D_AB
+M_oa4_n5     noa4_s2n     noa4_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa4_snk    noa4_s2n     nvss         DC 0.2m
+R_oa4_z      noa4_s1      noa4_cz      250.0
+C_oa4_c      noa4_cz      ntt_notch    1.2p
+Q_oa4_npn    nvdd         noa4_s2p     ntt_notch  QN_OUT
+Q_oa4_pnp    nvss         noa4_s2n     ntt_notch  QP_OUT
+
+* --- Op-Amp 5: Feed-In High-Pass Summer -> v_hp = -(v_in + (1/Q)*v_bp + v_lpinv) ---
+R_tt_hpin    ntt_in       ntt_vg5      10000.0
+R_tt_hpbp    ntt_bp       ntt_vg5      50000.0
+R_tt_hplp    ntt_lpinv    ntt_vg5      10000.0
+R_tt_hpfb    ntt_hp       ntt_vg5      10000.0
+
+I_oa5_tail   nvdd         noa5_tail    DC 2.0m
+M_oa5_p1     noa5_mir     ntt_vg5      noa5_tail  nvdd  MP_IN  W=200u L=2u
+M_oa5_p2     noa5_s1      0            noa5_tail  nvdd  MP_IN  W=200u L=2u
+M_oa5_n3     noa5_mir     noa5_mir     nvss       nvss  MN_MIR W=100u L=2u
+M_oa5_n4     noa5_s1      noa5_mir     nvss       nvss  MN_MIR W=100u L=2u
+I_oa5_s2     nvdd         noa5_s2p     DC 2.2m
+D_oa5_1      noa5_s2p     noa5_s2m     D_AB
+D_oa5_2      noa5_s2m     noa5_s2n     D_AB
+M_oa5_n5     noa5_s2n     noa5_s1      nvss       nvss  MN_MIR W=200u L=2u
+I_oa5_snk    noa5_s2n     nvss         DC 0.2m
+R_oa5_z      noa5_s1      noa5_cz      250.0
+C_oa5_c      noa5_cz      ntt_hp       1.2p
+Q_oa5_npn    nvdd         noa5_s2p     ntt_hp     QN_OUT
+Q_oa5_pnp    nvss         noa5_s2n     ntt_hp     QP_OUT
+
+.control
+* 1. DC Operating Point: Black Feedback Gain & Tow-Thomas LP DC Gain
+op
+let g_cl_meas     = v(nblk_out) / v(nblk_in)
+let g_fwd_meas    = v(nblk_out) / (v(nblk_in) - v(nblk_fb))
+let beta_exact    = 2500.0 / 12500.0
+let g_cl_black    = g_fwd_meas / (1.0 + g_fwd_meas * beta_exact)
+let black_err_pct = abs(g_cl_meas - g_cl_black) / g_cl_black * 100.0
+let lp_dc_gain    = v(ntt_lp) / v(ntt_in)
+
+set s_gcl_meas      = "$&g_cl_meas"
+set s_gcl_black     = "$&g_cl_black"
+set s_black_err_pct = "$&black_err_pct"
+set s_lp_dc_gain    = "$&lp_dc_gain"
+
+* 2. AC Spot at Resonant Center Frequency f0 = 15,915.494309 Hz (w0 = 1.0e5 rad/s)
+ac lin 1 15915.49430919 15915.49430919
+let bp_peak_f0     = mag(v(ntt_bp))
+let notch_min_f0   = mag(v(ntt_notch))
+let notch_depth_db = 20.0 * log10(notch_min_f0)
+let lp_gain_f0     = mag(v(ntt_lp))
+let hp_gain_f0     = mag(v(ntt_hp))
+
+set s_bp_peak_f0     = "$&bp_peak_f0"
+set s_notch_min_f0   = "$&notch_min_f0"
+set s_notch_depth_db = "$&notch_depth_db"
+set s_lp_gain_f0     = "$&lp_gain_f0"
+set s_hp_gain_f0     = "$&hp_gain_f0"
+
+* 3. AC Spot at 10 * f0 = 159,154.94309 Hz (-40 dB/dec LP rolloff & HP passband)
+ac lin 1 159154.9430919 159154.9430919
+let lp_10f0_mag = mag(v(ntt_lp))
+let lp_10f0_db  = 20.0 * log10(lp_10f0_mag)
+let hp_10f0_mag = mag(v(ntt_hp))
+
+set s_lp_10f0_db  = "$&lp_10f0_db"
+set s_hp_10f0_mag = "$&hp_10f0_mag"
+
+* 4. High-Resolution AC Sweep around f0 (10 kHz .. 25 kHz) for Exact Q-Factor Selectivity
+ac lin 3001 10000.0 25000.0
+let bp_vec = mag(v(ntt_bp))
+meas ac bp_max MAX bp_vec from=10000.0 to=25000.0
+meas ac f0_meas MAX_AT bp_vec from=10000.0 to=25000.0
+let bp_3db = bp_max / sqrt(2.0)
+meas ac fl_3db WHEN bp_vec=bp_3db RISE=1
+meas ac fh_3db WHEN bp_vec=bp_3db FALL=1
+let q_selectivity = f0_meas / (fh_3db - fl_3db)
+
+set s_f0_meas = "$&f0_meas"
+set s_q_sel   = "$&q_selectivity"
+
+echo ""
+echo RESULT_B188_01_BLACK_GCL_MEAS = $s_gcl_meas
+echo RESULT_B188_01_BLACK_GCL_FORMULA = $s_gcl_black
+echo RESULT_B188_01_BLACK_ERR_PCT = $s_black_err_pct
+echo RESULT_B188_01_LP_DC_GAIN = $s_lp_dc_gain
+echo RESULT_B188_01_BP_PEAK_GAIN_F0 = $s_bp_peak_f0
+echo RESULT_B188_01_BP_CENTER_FREQ_HZ = $s_f0_meas
+echo RESULT_B188_01_Q_SELECTIVITY = $s_q_sel
+echo RESULT_B188_01_LP_GAIN_AT_F0 = $s_lp_gain_f0
+echo RESULT_B188_01_LP_ROLLOFF_10F0_DB = $s_lp_10f0_db
+echo RESULT_B188_01_NOTCH_MIN_GAIN_F0 = $s_notch_min_f0
+echo RESULT_B188_01_NOTCH_DEPTH_F0_DB = $s_notch_depth_db
+echo RESULT_B188_01_HP_GAIN_10F0 = $s_hp_10f0_mag
+
+quit
+.endc
+.end

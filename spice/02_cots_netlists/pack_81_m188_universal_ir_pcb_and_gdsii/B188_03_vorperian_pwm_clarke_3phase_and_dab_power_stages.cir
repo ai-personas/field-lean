@@ -1,0 +1,217 @@
+* B188_03: Multi-Rail Power Tree, 48V->12V Sync Buck, 3-Phase Clarke Inverter & Phase-Shifted DAB (100% PHYSICAL_COTS)
+* FieldLean v1.88.0 Module 188 (Pack 81) - Part C, Theorems T188.11-T188.15
+* Zero behavioral/controlled/switch/coupled-inductor/subcircuit cards (0 B/E/G/H/F/S/W/K/X);
+* 100% flat physical V, R, L, C, D, M devices.
+*
+* Bench 1 (48 V Multi-Rail Power Tree + Canonical Synchronous PWM Buck 48 V -> 12 V, D = 0.25, T188.11-T188.12):
+*   - f_sw = 200 kHz (T_sw = 5.0 us), D = 0.25, physical high-side & synchronous low-side
+*     power NMOS switches (M_PWR), L_buck = 10 uH, C_buck = 4.7 uF, R_load = 4.0 Ohm (3.0 A = 36 W @ 12 V)
+*     plus auxiliary 48 V rail branch (R_aux48 = 48 Ohm, 1.0 A) verifying multi-rail bus current aggregation.
+*
+* Bench 2 (Balanced 3-Phase 120-Deg MOSFET Half-Bridge Inverter with Zero Clarke Neutral Sum, T188.13):
+*   - +/-24 V bipolar DC link, 6 physical power NMOS half-bridge switches + 6 anti-parallel body diodes
+*     switching at f_inv = 20 kHz (T_inv = 50 us) at 0 deg (0 us), 120 deg (16.6667 us), 240 deg (33.3333 us),
+*     driving a balanced floating Y-connected (star) 3-phase load -> |v_a + v_b + v_c| << 50 mV!
+*
+* Bench 3 (Phase-Shifted Dual-Active-Bridge DAB Converter with Physical T-Equivalent Transformer, T188.14):
+*   - Zero K mutual-inductor cards: 1:1 HF transformer realized via physical T-network
+*     (L_lk1 = 5.0 uH, L_mag = 500 uH, L_lk2 = 5.0 uH -> L_tot = 10 uH) at f_dab = 100 kHz (T = 10.0 us).
+*   - Arm 3A: Phase shift phi = +90 deg (d = +0.25 of period = 2.50 us lag) between Primary & Secondary
+*             physical MOSFET half-bridges (+/-24 V -> +/-24 V), delivering P_dab > +65 W into secondary bus!
+*   - Arm 3B: Zero phase shift phi = 0 deg (d = 0.0) between Primary & Secondary physical MOSFET half-bridges,
+*             delivering P_dab ~ 0.0 W!
+
+.options method=gear reltol=1e-3 vntol=1e-4 abstol=1e-9
+
+.model M_PWR NMOS (LEVEL=1 VTO=2.5 KP=4.0 LAMBDA=0.001)
+.model D_PWR D    (IS=1.0e-12 RS=0.015 N=1.05 CJO=40p VJ=0.8)
+
+* ==============================================================================
+* BENCH 1: 48 V MULTI-RAIL TREE & SYNCHRONOUS PWM BUCK (48 V -> 12 V, D = 0.25)
+* ==============================================================================
+V_tree48     ntree48      0            DC 48.0
+R_tree_bus   ntree48      nbuck_vin    5.0m
+C_buck_in    nbuck_vin    0            22.0u
+R_aux48_ld   nbuck_vin    0            48.0
+
+M_buck_hs    nbuck_vin    nbuck_ghs    nbuck_sw   nbuck_sw  M_PWR W=1 L=1
+D_buck_hs    nbuck_sw     nbuck_vin    D_PWR
+V_drv_bhs    nbuck_ghs_s  nbuck_sw     PULSE(0.0 10.0 0.0 20.0n 20.0n 1.24u 5.0u)
+R_rg_bhs     nbuck_ghs_s  nbuck_ghs    2.2
+
+M_buck_ls    nbuck_sw     nbuck_gls    0          0         M_PWR W=1 L=1
+D_buck_ls    0            nbuck_sw     D_PWR
+V_drv_bls    nbuck_gls_s  0            PULSE(0.0 10.0 1.29u 20.0n 20.0n 3.66u 5.0u)
+R_rg_bls     nbuck_gls_s  nbuck_gls    2.2
+
+L_buck       nbuck_sw     nbuck_lout   10.0u
+R_buck_dcr   nbuck_lout   nbuck_out    10.0m
+C_buck_out   nbuck_out    0            4.7u
+R_buck_load  nbuck_out    0            4.0
+
+
+* ==============================================================================
+* BENCH 2: BALANCED 3-PHASE 120-DEG MOSFET HALF-BRIDGE INVERTER (T188.13)
+* f_inv = 20 kHz (T = 50.0 us): Phase A @ 0 us, Phase B @ 16.666667 us, Phase C @ 33.333333 us
+* ==============================================================================
+V_inv_p      ninv_p       0            DC 24.0
+V_inv_n      ninv_n       0            DC -24.0
+
+* --- Phase A Half-Bridge (0 deg) ---
+M_pa_hs      ninv_p       npa_gh       npa_sw     npa_sw    M_PWR W=1 L=1
+D_pa_hs      npa_sw       ninv_p       D_PWR
+V_pa_gh      npa_ghs      npa_sw       PULSE(0.0 10.0 0.0 40.0n 40.0n 24.80u 50.0u)
+R_pa_gh      npa_ghs      npa_gh       2.2
+
+M_pa_ls      npa_sw       npa_gl       ninv_n     ninv_n    M_PWR W=1 L=1
+D_pa_ls      ninv_n       npa_sw       D_PWR
+V_pa_gl      npa_gls      ninv_n       PULSE(0.0 10.0 25.00u 40.0n 40.0n 24.80u 50.0u)
+R_pa_gl      npa_gls      npa_gl       2.2
+
+* --- Phase B Half-Bridge (-120 deg = 16.666667 us) ---
+M_pb_hs      ninv_p       npb_gh       npb_sw     npb_sw    M_PWR W=1 L=1
+D_pb_hs      npb_sw       ninv_p       D_PWR
+V_pb_gh      npb_ghs      npb_sw       PULSE(0.0 10.0 16.666667u 40.0n 40.0n 24.80u 50.0u)
+R_pb_gh      npb_ghs      npb_gh       2.2
+
+M_pb_ls      npb_sw       npb_gl       ninv_n     ninv_n    M_PWR W=1 L=1
+D_pb_ls      ninv_n       npb_sw       D_PWR
+V_pb_gl      npb_gls      ninv_n       PULSE(0.0 10.0 41.666667u 40.0n 40.0n 24.80u 50.0u)
+R_pb_gl      npb_gls      npb_gl       2.2
+
+* --- Phase C Half-Bridge (-240 deg = 33.333333 us) ---
+M_pc_hs      ninv_p       npc_gh       npc_sw     npc_sw    M_PWR W=1 L=1
+D_pc_hs      npc_sw       ninv_p       D_PWR
+V_pc_gh      npc_ghs      npc_sw       PULSE(0.0 10.0 33.333333u 40.0n 40.0n 24.80u 50.0u)
+R_pc_gh      npc_ghs      npc_gh       2.2
+
+M_pc_ls      npc_sw       npc_gl       ninv_n     ninv_n    M_PWR W=1 L=1
+D_pc_ls      ninv_n       npc_sw       D_PWR
+V_pc_gl      npc_gls      ninv_n       PULSE(0.0 10.0 8.333333u  40.0n 40.0n 24.80u 50.0u)
+R_pc_gl      npc_gls      npc_gl       2.2
+
+* Balanced Y-Connected (Star) 3-Phase R-L Load meeting at floating star neutral nstar
+L_ph_a       npa_sw       npa_load     40.0u
+R_ph_a       npa_load     nstar        10.0
+L_ph_b       npb_sw       npb_load     40.0u
+R_ph_b       npb_load     nstar        10.0
+L_ph_c       npc_sw       npc_load     40.0u
+R_ph_c       npc_load     nstar        10.0
+R_star_ref   nstar        0            10.0e6
+
+
+* ==============================================================================
+* BENCH 3A: PHASE-SHIFTED DUAL-ACTIVE-BRIDGE (DAB, phi = +90 deg, d = +0.25, T188.14)
+* f_dab = 100 kHz (T = 10.0 us), +/-24 V Half-Bridge Primary -> T-Transformer -> +/-24 V Half-Bridge Secondary
+* ==============================================================================
+V_dab1_pp    nd1_pp       0            DC 24.0
+V_dab1_pn    nd1_pn       0            DC -24.0
+V_dab1_sp    nd1_sp       0            DC 24.0
+V_dab1_sn    nd1_sn       0            DC -24.0
+
+M_d1_phs     nd1_pp       nd1_gph      nd1_psw    nd1_psw   M_PWR W=1 L=1
+D_d1_phs     nd1_psw      nd1_pp       D_PWR
+V_d1_phs     nd1_gphs     nd1_psw      PULSE(0.0 10.0 0.0   20.0n 20.0n 4.86u 10.0u)
+R_d1_phs     nd1_gphs     nd1_gph      2.2
+
+M_d1_pls     nd1_psw      nd1_gpl      nd1_pn     nd1_pn    M_PWR W=1 L=1
+D_d1_pls     nd1_pn       nd1_psw      D_PWR
+V_d1_pls     nd1_gpls     nd1_pn       PULSE(0.0 10.0 5.00u 20.0n 20.0n 4.86u 10.0u)
+R_d1_pls     nd1_gpls     nd1_gpl      2.2
+
+* Physical T-Equivalent HF Transformer (0 K cards: L_lk1 = 5 uH, L_mag = 500 uH, L_lk2 = 5 uH)
+L_d1_lk1     nd1_psw      nd1_t1       5.0u
+R_d1_w1      nd1_t1       nd1_tm       20.0m
+L_d1_mag     nd1_tm       nd1_mret     500.0u
+R_d1_mret    nd1_mret     0            50.0m
+L_d1_lk2     nd1_tm       nd1_s1       5.0u
+R_d1_w2      nd1_s1       nd1_ssw      20.0m
+
+M_d1_shs     nd1_sp       nd1_gsh      nd1_ssw    nd1_ssw   M_PWR W=1 L=1
+D_d1_shs     nd1_ssw      nd1_sp       D_PWR
+V_d1_shs     nd1_gshs     nd1_ssw      PULSE(0.0 10.0 2.50u 20.0n 20.0n 4.86u 10.0u)
+R_d1_shs     nd1_gshs     nd1_gsh      2.2
+
+M_d1_sls     nd1_ssw      nd1_gsl      nd1_sn     nd1_sn    M_PWR W=1 L=1
+D_d1_sls     nd1_sn       nd1_ssw      D_PWR
+V_d1_sls     nd1_gsls     nd1_sn       PULSE(0.0 10.0 7.50u 20.0n 20.0n 4.86u 10.0u)
+R_d1_sls     nd1_gsls     nd1_gsl      2.2
+
+
+* ==============================================================================
+* BENCH 3B: ZERO-PHASE-SHIFT DUAL-ACTIVE-BRIDGE REFERENCE (phi = 0 deg, d = 0.0)
+* ==============================================================================
+V_dab0_pp    nd0_pp       0            DC 24.0
+V_dab0_pn    nd0_pn       0            DC -24.0
+V_dab0_sp    nd0_sp       0            DC 24.0
+V_dab0_sn    nd0_sn       0            DC -24.0
+
+M_d0_phs     nd0_pp       nd0_gph      nd0_psw    nd0_psw   M_PWR W=1 L=1
+D_d0_phs     nd0_psw      nd0_pp       D_PWR
+V_d0_phs     nd0_gphs     nd0_psw      PULSE(0.0 10.0 0.0   20.0n 20.0n 4.86u 10.0u)
+R_d0_phs     nd0_gphs     nd0_gph      2.2
+
+M_d0_pls     nd0_psw      nd0_gpl      nd0_pn     nd0_pn    M_PWR W=1 L=1
+D_d0_pls     nd0_pn       nd0_psw      D_PWR
+V_d0_pls     nd0_gpls     nd0_pn       PULSE(0.0 10.0 5.00u 20.0n 20.0n 4.86u 10.0u)
+R_d0_pls     nd0_gpls     nd0_gpl      2.2
+
+L_d0_lk1     nd0_psw      nd0_t1       5.0u
+R_d0_w1      nd0_t1       nd0_tm       20.0m
+L_d0_mag     nd0_tm       nd0_mret     500.0u
+R_d0_mret    nd0_mret     0            50.0m
+L_d0_lk2     nd0_tm       nd0_s1       5.0u
+R_d0_w2      nd0_s1       nd0_ssw      20.0m
+
+M_d0_shs     nd0_sp       nd0_gsh      nd0_ssw    nd0_ssw   M_PWR W=1 L=1
+D_d0_shs     nd0_ssw      nd0_sp       D_PWR
+V_d0_shs     nd0_gshs     nd0_ssw      PULSE(0.0 10.0 0.0   20.0n 20.0n 4.86u 10.0u)
+R_d0_shs     nd0_gshs     nd0_gsh      2.2
+
+M_d0_sls     nd0_ssw      nd0_gsl      nd0_sn     nd0_sn    M_PWR W=1 L=1
+D_d0_sls     nd0_sn       nd0_ssw      D_PWR
+V_d0_sls     nd0_gsls     nd0_sn       PULSE(0.0 10.0 5.00u 20.0n 20.0n 4.86u 10.0u)
+R_d0_sls     nd0_gsls     nd0_gsl      2.2
+
+.control
+tran 50.0n 250.0u
+
+* 1. Synchronous PWM Buck Steady-State Output Voltage (200 us .. 250 us = 10 switching cycles)
+let v_buck = v(nbuck_out)
+let i_tree = -i(V_tree48)
+meas tran buck_vout_avg AVG v_buck from=200.0u to=250.0u
+meas tran tree_iin_avg  AVG i_tree from=200.0u to=250.0u
+
+* 2. 3-Phase Balanced Load Phase-to-Neutral Clarke Sum Residual (v_a + v_b + v_c across star load)
+let va_ph = v(npa_load) - v(nstar)
+let vb_ph = v(npb_load) - v(nstar)
+let vc_ph = v(npc_load) - v(nstar)
+let clarke_neutral_abs_mv = abs(va_ph + vb_ph + vc_ph) * 1.0e3
+let va_abs = abs(va_ph)
+meas tran clarke_max_neutral_mv MAX clarke_neutral_abs_mv from=200.0u to=250.0u
+meas tran va_pk_v               MAX va_abs                from=200.0u to=250.0u
+
+* 3. Phase-Shifted DAB Power Delivered into Secondary +/-24 V Bus
+let p_dab_d025_inst = i(V_dab1_sp) * 24.0 - i(V_dab1_sn) * 24.0
+let p_dab_d000_inst = i(V_dab0_sp) * 24.0 - i(V_dab0_sn) * 24.0
+meas tran p_dab_d025_w AVG p_dab_d025_inst from=200.0u to=250.0u
+meas tran p_dab_d000_w AVG p_dab_d000_inst from=200.0u to=250.0u
+
+set s_buck_vout    = "$&buck_vout_avg"
+set s_tree_iin     = "$&tree_iin_avg"
+set s_clarke_mv    = "$&clarke_max_neutral_mv"
+set s_va_pk_v      = "$&va_pk_v"
+set s_pdab_d025_w  = "$&p_dab_d025_w"
+set s_pdab_d000_w  = "$&p_dab_d000_w"
+
+echo ""
+echo RESULT_B188_03_BUCK_VOUT_AVG_V = $s_buck_vout
+echo RESULT_B188_03_TREE_48V_IIN_AVG_A = $s_tree_iin
+echo RESULT_B188_03_3PH_PHASE_PK_V = $s_va_pk_v
+echo RESULT_B188_03_CLARKE_NEUTRAL_SUM_MAX_MV = $s_clarke_mv
+echo RESULT_B188_03_DAB_POWER_D025_W = $s_pdab_d025_w
+echo RESULT_B188_03_DAB_POWER_D000_W = $s_pdab_d000_w
+
+quit
+.endc
+.end

@@ -1,0 +1,271 @@
+* B188_04: 1.8 V Sky130-Style Complementary Static CMOS NAND2, Shannon MUX2, Sync 2-Bit DFF FSM & 4-Bit SAR CDAC
+* FieldLean Module 188 Pack 81 (Part D, Theorems T188.16-T188.20) — 100% PHYSICAL_COTS Transistor/MiM-Cap Netlist
+* Strictly physical V/I/R/L/C/D/Q/M element cards ONLY (ZERO B/E/G/H/F/S/W/K/X behavioral or subckt cards!)
+
+.options reltol=1e-5 abstol=1e-12 vntol=1e-8 method=gear maxord=2 gmin=1e-13
+
+* ==============================================================================
+* SKY130-STYLE 1.8 V COMPLEMENTARY CMOS TRANSISTOR MODELS
+*   - SKY_NFET : VTO = +0.48 V, KP = 180 uA/V^2, symmetric Ron ~ 315 Ohm at W=2u, L=0.15u
+*   - SKY_PFET : VTO = -0.48 V, KP =  72 uA/V^2, symmetric Ron ~ 315 Ohm at W=5u, L=0.15u
+* ==============================================================================
+.model SKY_NFET NMOS(LEVEL=1 VTO=0.48 KP=180e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.2f CBS=1.2f CGSO=0.12n CGDO=0.12n)
+.model SKY_PFET PMOS(LEVEL=1 VTO=-0.48 KP=72e-6 GAMMA=0.30 PHI=0.70 LAMBDA=0.03 IS=1e-17 CBD=1.5f CBS=1.5f CGSO=0.12n CGDO=0.12n)
+
+* Low-charge-injection minimum-geometry reset NFET for 16 pF MiM SAR CDAC top plate
+.model SKY_NFET_SW NMOS(LEVEL=1 VTO=0.45 KP=180e-6 LAMBDA=0.02 IS=1e-17 CBD=0.2f CBS=0.2f CGSO=0.02n CGDO=0.02n)
+
+* Dedicated 1.800 V rails (separate supply Vdd_gates for static crowbar current measurement)
+Vdd_gates n_vdd_g 0 DC 1.800
+Vdd_fsm   n_vdd_f 0 DC 1.800
+Vref_dac  n_vref  0 DC 1.800
+
+* ==============================================================================
+* BENCH 1A: COMPLEMENTARY STATIC CMOS 2-INPUT NAND2 (T188.16)
+*   Exhaustive 4-state truth table across [0..80 ns]:
+*     [ 0..20 ns]: (A,B) = (0,0) -> Y = 1 (1.800 V)
+*     [20..40 ns]: (A,B) = (0,1) -> Y = 1 (1.800 V)
+*     [40..60 ns]: (A,B) = (1,0) -> Y = 1 (1.800 V)
+*     [60..80 ns]: (A,B) = (1,1) -> Y = 0 (0.000 V)
+* ==============================================================================
+
+Va_nand n_na 0 PULSE(0.0 1.8 40n 0.3n 0.3n 45n 100n)
+Vb_nand n_nb 0 PULSE(0.0 1.8 20n 0.3n 0.3n 19.7n 40n)
+
+* Dual Parallel PUN (PFETs) + Series PDN (NFETs)
+Mp_nand_a n_nand_y   n_na n_vdd_g n_vdd_g SKY_PFET W=5u L=0.15u
+Mp_nand_b n_nand_y   n_nb n_vdd_g n_vdd_g SKY_PFET W=5u L=0.15u
+Mn_nand_a n_nand_y   n_na n_nand_m 0      SKY_NFET W=4u L=0.15u
+Mn_nand_b n_nand_m   n_nb 0        0      SKY_NFET W=4u L=0.15u
+Cnand_y   n_nand_y   0    5.0f
+
+* ==============================================================================
+* BENCH 1B: COMPLEMENTARY STATIC SHANNON MUX2: Y = (~S & D0) | (S & D1) (T188.17)
+*   Built 100% from complementary dual PUN/PDN static CMOS (INV(S) + AOI22 + INV):
+*     [ 0..20 ns]: S=0, D0=1, D1=0 -> Y = 1 (1.800 V)
+*     [20..40 ns]: S=0, D0=0, D1=1 -> Y = 0 (0.000 V)
+*     [40..60 ns]: S=1, D0=0, D1=1 -> Y = 1 (1.800 V)
+*     [60..80 ns]: S=1, D0=1, D1=0 -> Y = 0 (0.000 V)
+* ==============================================================================
+
+Vs_mux  n_ms  0 PULSE(0.0 1.8 40n 0.3n 0.3n 45n 100n)
+Vd0_mux n_md0 0 PWL(0 1.8 19.7n 1.8 20n 0.0 59.7n 0.0 60n 1.8 100n 1.8)
+Vd1_mux n_md1 0 PWL(0 0.0 19.7n 0.0 20n 1.8 59.7n 1.8 60n 0.0 100n 0.0)
+
+* Select inverter: n_msb = ~S
+Mp_mux_si n_msb n_ms n_vdd_g n_vdd_g SKY_PFET W=5u L=0.15u
+Mn_mux_si n_msb n_ms 0       0       SKY_NFET W=2u L=0.15u
+
+* Static CMOS AOI22: n_mux_b = ~((D0 & ~S) | (D1 & S))
+* PUN: (Mp_d0 || Mp_msb) in series with (Mp_d1 || Mp_ms)
+Mp_aoi_d0  n_aoi_p1 n_md0 n_vdd_g  n_vdd_g SKY_PFET W=10u L=0.15u
+Mp_aoi_sb  n_aoi_p1 n_msb n_vdd_g  n_vdd_g SKY_PFET W=10u L=0.15u
+Mp_aoi_d1  n_mux_b  n_md1 n_aoi_p1 n_vdd_g SKY_PFET W=10u L=0.15u
+Mp_aoi_s   n_mux_b  n_ms  n_aoi_p1 n_vdd_g SKY_PFET W=10u L=0.15u
+* PDN: (Mn_d0 && Mn_msb) in parallel with (Mn_d1 && Mn_ms)
+Mn_aoi_d0  n_mux_b  n_md0 n_aoi_n0 0       SKY_NFET W=4u  L=0.15u
+Mn_aoi_sb  n_aoi_n0 n_msb 0        0       SKY_NFET W=4u  L=0.15u
+Mn_aoi_d1  n_mux_b  n_md1 n_aoi_n1 0       SKY_NFET W=4u  L=0.15u
+Mn_aoi_s   n_aoi_n1 n_ms  0        0       SKY_NFET W=4u  L=0.15u
+
+* Output restoring CMOS inverter: n_mux_y = ~n_mux_b
+Mp_mux_yo n_mux_y n_mux_b n_vdd_g n_vdd_g SKY_PFET W=5u L=0.15u
+Mn_mux_yo n_mux_y n_mux_b 0       0       SKY_NFET W=2u L=0.15u
+Cmux_y    n_mux_y 0       5.0f
+
+* ==============================================================================
+* BENCH 2: MASTER-SLAVE POSITIVE-EDGE DFF SYNCHRONOUS 2-BIT GRAY/MOD-4 FSM (T188.18)
+*   Synchronous 4-state Gray loop: (Q1, Q0) = 00 -> 01 -> 11 -> 10 -> 00
+*   - Positive clock edges at t = 10 ns (synchronous reset -> 00), 30 ns (-> 01),
+*     50 ns (-> 11), 70 ns (-> 10), 90 ns (-> 00 wrap-around)!
+*   - Next-state equations with synchronous active-low reset RSTB:
+*       D1 = Q0  & RSTB,   D0 = QB1 & RSTB
+* ==============================================================================
+
+Vclk_raw n_clk_raw 0 PULSE(0.0 1.8 10n 0.25n 0.25n 9.75n 20n)
+Vrst_b   n_rstb    0 PWL(0 0.0 15n 0.0 15.3n 1.8 120n 1.8)
+
+* Two-stage CMOS clock generator producing crisp complementary CLKB & CLKD
+Mp_ck1 n_clkb n_clk_raw n_vdd_f n_vdd_f SKY_PFET W=10u L=0.15u
+Mn_ck1 n_clkb n_clk_raw 0       0       SKY_NFET W=4u  L=0.15u
+Mp_ck2 n_clkd n_clkb    n_vdd_f n_vdd_f SKY_PFET W=10u L=0.15u
+Mn_ck2 n_clkd n_clkb    0       0       SKY_NFET W=4u  L=0.15u
+
+* --- Next-State Combinational Logic: D1 = ~(~(Q0 & RSTB)), D0 = ~(~(QB1 & RSTB)) ---
+Mp_nd1_a n_nd1 n_q0   n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mp_nd1_b n_nd1 n_rstb n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_nd1_a n_nd1 n_q0   n_nd1_m 0       SKY_NFET W=4u L=0.15u
+Mn_nd1_b n_nd1_m n_rstb 0     0       SKY_NFET W=4u L=0.15u
+Mp_d1_i  n_d1  n_nd1  n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_d1_i  n_d1  n_nd1  0       0       SKY_NFET W=2u L=0.15u
+
+Mp_nd0_a n_nd0 n_qb1  n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mp_nd0_b n_nd0 n_rstb n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_nd0_a n_nd0 n_qb1  n_nd0_m 0       SKY_NFET W=4u L=0.15u
+Mn_nd0_b n_nd0_m n_rstb 0     0       SKY_NFET W=4u L=0.15u
+Mp_d0_i  n_d0  n_nd0  n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_d0_i  n_d0  n_nd0  0       0       SKY_NFET W=2u L=0.15u
+
+* --- DFF0 (Master-Slave Positive-Edge DFF storing Q0, QB0) ---
+* Master latch (samples D0 when CLK=0, holds when CLK=1)
+Mn_f0_mi n_d0    n_clkb n_f0_m1 0       SKY_NFET W=3u L=0.15u
+Mp_f0_mi n_d0    n_clkd n_f0_m1 n_vdd_f SKY_PFET W=6u L=0.15u
+Mp_f0_m1 n_f0_mb n_f0_m1 n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_f0_m1 n_f0_mb n_f0_m1 0       0       SKY_NFET W=2u L=0.15u
+Mp_f0_m2 n_f0_mq n_f0_mb n_vdd_f n_vdd_f SKY_PFET W=2.5u L=0.15u
+Mn_f0_m2 n_f0_mq n_f0_mb 0       0       SKY_NFET W=1u   L=0.15u
+Mn_f0_mf n_f0_mq n_clkd n_f0_m1 0       SKY_NFET W=1.5u L=0.15u
+Mp_f0_mf n_f0_mq n_clkb n_f0_m1 n_vdd_f SKY_PFET W=3u   L=0.15u
+* Slave latch (captures ~Qm on rising CLK=1, holds when CLK=0 -> zero hold race!)
+Mn_f0_si n_f0_mb n_clkd n_f0_s1 0       SKY_NFET W=3u L=0.15u
+Mp_f0_si n_f0_mb n_clkb n_f0_s1 n_vdd_f SKY_PFET W=6u L=0.15u
+Mp_f0_s1 n_q0    n_f0_s1 n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_f0_s1 n_q0    n_f0_s1 0       0       SKY_NFET W=2u L=0.15u
+Mp_f0_s2 n_qb0   n_q0    n_vdd_f n_vdd_f SKY_PFET W=2.5u L=0.15u
+Mn_f0_s2 n_qb0   n_q0    0       0       SKY_NFET W=1u   L=0.15u
+Mn_f0_sf n_qb0   n_clkb n_f0_s1 0       SKY_NFET W=1.5u L=0.15u
+Mp_f0_sf n_qb0   n_clkd n_f0_s1 n_vdd_f SKY_PFET W=3u   L=0.15u
+
+* --- DFF1 (Master-Slave Positive-Edge DFF storing Q1, QB1) ---
+Mn_f1_mi n_d1    n_clkb n_f1_m1 0       SKY_NFET W=3u L=0.15u
+Mp_f1_mi n_d1    n_clkd n_f1_m1 n_vdd_f SKY_PFET W=6u L=0.15u
+Mp_f1_m1 n_f1_mb n_f1_m1 n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_f1_m1 n_f1_mb n_f1_m1 0       0       SKY_NFET W=2u L=0.15u
+Mp_f1_m2 n_f1_mq n_f1_mb n_vdd_f n_vdd_f SKY_PFET W=2.5u L=0.15u
+Mn_f1_m2 n_f1_mq n_f1_mb 0       0       SKY_NFET W=1u   L=0.15u
+Mn_f1_mf n_f1_mq n_clkd n_f1_m1 0       SKY_NFET W=1.5u L=0.15u
+Mp_f1_mf n_f1_mq n_clkb n_f1_m1 n_vdd_f SKY_PFET W=3u   L=0.15u
+
+Mn_f1_si n_f1_mb n_clkd n_f1_s1 0       SKY_NFET W=3u L=0.15u
+Mp_f1_si n_f1_mb n_clkb n_f1_s1 n_vdd_f SKY_PFET W=6u L=0.15u
+Mp_f1_s1 n_q1    n_f1_s1 n_vdd_f n_vdd_f SKY_PFET W=5u L=0.15u
+Mn_f1_s1 n_q1    n_f1_s1 0       0       SKY_NFET W=2u L=0.15u
+Mp_f1_s2 n_qb1   n_q1    n_vdd_f n_vdd_f SKY_PFET W=2.5u L=0.15u
+Mn_f1_s2 n_qb1   n_q1    0       0       SKY_NFET W=1u   L=0.15u
+Mn_f1_sf n_qb1   n_clkb n_f1_s1 0       SKY_NFET W=1.5u L=0.15u
+Mp_f1_sf n_qb1   n_clkd n_f1_s1 n_vdd_f SKY_PFET W=3u   L=0.15u
+
+* ==============================================================================
+* BENCH 3: BINARY-WEIGHTED 4-BIT (8C, 4C, 2C, C, C_term; C_u = 1.0 pF) SAR CDAC (T188.19)
+*   - [ 0..18 ns]: Top-plate reset switch ON, all bottom plates at 0 V -> Q_top = 0
+*   - [25..65 ns]: Code = 1011_2 (11/16): b3=1, b2=0, b1=1, b0=1 -> V_dac = (11/16)*1.8 V = 1.237500 V
+*   - [70..100ns]: Code = 1000_2 ( 8/16): b3=1, b2=0, b1=0, b0=0 -> V_dac =  (8/16)*1.8 V = 0.900000 V
+* ==============================================================================
+
+Vdac_rst   n_drst   0 PWL(0 1.8 18n 1.8 18.4n 0.0 120n 0.0)
+Vdac_rstb  n_drstb  0 PWL(0 0.0 18n 0.0 18.4n 1.8 120n 1.8)
+
+* Inverted bit controls for CMOS bottom-plate drivers (driver out = ~ctrl_bar = bit * 1.8 V)
+Vcb_b3 n_cb3 0 PWL(0 1.8 25n 1.8 25.4n 0.0 120n 0.0)
+Vcb_b2 n_cb2 0 DC 1.8
+Vcb_b1 n_cb1 0 PWL(0 1.8 25n 1.8 25.4n 0.0 70n 0.0 70.4n 1.8 120n 1.8)
+Vcb_b0 n_cb0 0 PWL(0 1.8 25n 1.8 25.4n 0.0 70n 0.0 70.4n 1.8 120n 1.8)
+
+* Physical CMOS Bottom-Plate Reference Drivers (pull cleanly to 1.800000 V or 0.000000 V)
+Mp_drv_b3 n_bot3 n_cb3 n_vref n_vref SKY_PFET W=15u L=0.15u
+Mn_drv_b3 n_bot3 n_cb3 0      0      SKY_NFET W=6u  L=0.15u
+Mp_drv_b2 n_bot2 n_cb2 n_vref n_vref SKY_PFET W=10u L=0.15u
+Mn_drv_b2 n_bot2 n_cb2 0      0      SKY_NFET W=4u  L=0.15u
+Mp_drv_b1 n_bot1 n_cb1 n_vref n_vref SKY_PFET W=10u L=0.15u
+Mn_drv_b1 n_bot1 n_cb1 0      0      SKY_NFET W=4u  L=0.15u
+Mp_drv_b0 n_bot0 n_cb0 n_vref n_vref SKY_PFET W=5u  L=0.15u
+Mn_drv_b0 n_bot0 n_cb0 0      0      SKY_NFET W=2u  L=0.15u
+
+* Physical Top-Plate Reset Switch + Half-Size Dummy Charge-Injection Canceler
+Mn_dac_rst n_dac_top n_drst  0         0 SKY_NFET_SW W=0.4u L=0.15u
+Mn_dac_dum n_dac_top n_drstb n_dac_top 0 SKY_NFET_SW W=0.2u L=0.15u
+
+* Binary-Weighted MiM Capacitor Array (8C + 4C + 2C + 1C + 1C_term = 16.0 pF, C_u = 1.0 pF)
+Cmim_8c   n_dac_top n_bot3 8.0p
+Cmim_4c   n_dac_top n_bot2 4.0p
+Cmim_2c   n_dac_top n_bot1 2.0p
+Cmim_1c   n_dac_top n_bot0 1.0p
+Cmim_term n_dac_top 0      1.0p
+
+.control
+set numdgt=10
+
+tran 0.05n 105n
+
+let idd_gates_na = 1e9 * abs(-i(Vdd_gates))
+
+* --- NAND2 & Shannon MUX2 Truth-Table Levels & Static Crowbar Leakage ---
+meas tran nand_voh_00_v   FIND v(n_nand_y)  AT=18n
+meas tran nand_voh_01_v   FIND v(n_nand_y)  AT=38n
+meas tran nand_voh_10_v   FIND v(n_nand_y)  AT=58n
+meas tran nand_vol_11_mv  FIND v(n_nand_y)  AT=78n
+let nand_vol_mv = 1000.0 * nand_vol_11_mv
+let nand_voh_min_v = min(nand_voh_00_v, min(nand_voh_01_v, nand_voh_10_v))
+
+meas tran mux_voh_s0_v    FIND v(n_mux_y)   AT=18n
+meas tran mux_vol_s0_v    FIND v(n_mux_y)   AT=38n
+meas tran mux_voh_s1_v    FIND v(n_mux_y)   AT=58n
+meas tran mux_vol_s1_v    FIND v(n_mux_y)   AT=78n
+let mux_voh_min_v = min(mux_voh_s0_v, mux_voh_s1_v)
+let mux_vol_max_mv = 1000.0 * max(mux_vol_s0_v, mux_vol_s1_v)
+
+meas tran idd_stat_18n_na FIND idd_gates_na AT=18n
+meas tran idd_stat_78n_na FIND idd_gates_na AT=78n
+let idd_static_max_na = max(idd_stat_18n_na, idd_stat_78n_na)
+
+* --- 2-Bit Master-Slave DFF Gray FSM State Trajectory (00 -> 01 -> 11 -> 10 -> 00) ---
+meas tran fsm_s0_q1 FIND v(n_q1) AT=25n
+meas tran fsm_s0_q0 FIND v(n_q0) AT=25n
+meas tran fsm_s1_q1 FIND v(n_q1) AT=45n
+meas tran fsm_s1_q0 FIND v(n_q0) AT=45n
+meas tran fsm_s2_q1 FIND v(n_q1) AT=65n
+meas tran fsm_s2_q0 FIND v(n_q0) AT=65n
+meas tran fsm_s3_q1 FIND v(n_q1) AT=85n
+meas tran fsm_s3_q0 FIND v(n_q0) AT=85n
+meas tran fsm_s4_q1 FIND v(n_q1) AT=102n
+meas tran fsm_s4_q0 FIND v(n_q0) AT=102n
+
+* --- 4-Bit MiM SAR CDAC Code 11/16 (= 1.237500 V) & Code 8/16 (= 0.900000 V) ---
+meas tran cdac_code11_v   FIND v(n_dac_top) AT=60n
+meas tran cdac_code8_v    FIND v(n_dac_top) AT=95n
+let cdac_code11_err_mv = 1000.0 * abs(cdac_code11_v - 1.2375)
+let cdac_code8_err_mv  = 1000.0 * abs(cdac_code8_v  - 0.9000)
+
+set s_nand_voh    = "$&nand_voh_min_v"
+set s_nand_vol_mv = "$&nand_vol_mv"
+set s_mux_voh     = "$&mux_voh_min_v"
+set s_mux_vol_mv  = "$&mux_vol_max_mv"
+set s_idd_stat_na = "$&idd_static_max_na"
+set s_fsm_s0_q1   = "$&fsm_s0_q1"
+set s_fsm_s0_q0   = "$&fsm_s0_q0"
+set s_fsm_s1_q1   = "$&fsm_s1_q1"
+set s_fsm_s1_q0   = "$&fsm_s1_q0"
+set s_fsm_s2_q1   = "$&fsm_s2_q1"
+set s_fsm_s2_q0   = "$&fsm_s2_q0"
+set s_fsm_s3_q1   = "$&fsm_s3_q1"
+set s_fsm_s3_q0   = "$&fsm_s3_q0"
+set s_fsm_s4_q1   = "$&fsm_s4_q1"
+set s_fsm_s4_q0   = "$&fsm_s4_q0"
+set s_cdac_11_v   = "$&cdac_code11_v"
+set s_cdac_11_err = "$&cdac_code11_err_mv"
+set s_cdac_8_v    = "$&cdac_code8_v"
+set s_cdac_8_err  = "$&cdac_code8_err_mv"
+
+echo ""
+echo RESULT_B188_04_NAND2_VOH_MIN_V = $s_nand_voh
+echo RESULT_B188_04_NAND2_VOL_MV = $s_nand_vol_mv
+echo RESULT_B188_04_MUX2_VOH_MIN_V = $s_mux_voh
+echo RESULT_B188_04_MUX2_VOL_MAX_MV = $s_mux_vol_mv
+echo RESULT_B188_04_STATIC_IDD_NA = $s_idd_stat_na
+echo RESULT_B188_04_FSM_S0_Q1_V = $s_fsm_s0_q1
+echo RESULT_B188_04_FSM_S0_Q0_V = $s_fsm_s0_q0
+echo RESULT_B188_04_FSM_S1_Q1_V = $s_fsm_s1_q1
+echo RESULT_B188_04_FSM_S1_Q0_V = $s_fsm_s1_q0
+echo RESULT_B188_04_FSM_S2_Q1_V = $s_fsm_s2_q1
+echo RESULT_B188_04_FSM_S2_Q0_V = $s_fsm_s2_q0
+echo RESULT_B188_04_FSM_S3_Q1_V = $s_fsm_s3_q1
+echo RESULT_B188_04_FSM_S3_Q0_V = $s_fsm_s3_q0
+echo RESULT_B188_04_FSM_WRAP_Q1_V = $s_fsm_s4_q1
+echo RESULT_B188_04_FSM_WRAP_Q0_V = $s_fsm_s4_q0
+echo RESULT_B188_04_CDAC_CODE11_V = $s_cdac_11_v
+echo RESULT_B188_04_CDAC_CODE11_ERR_MV = $s_cdac_11_err
+echo RESULT_B188_04_CDAC_CODE8_V = $s_cdac_8_v
+echo RESULT_B188_04_CDAC_CODE8_ERR_MV = $s_cdac_8_err
+quit
+.endc
+.end
