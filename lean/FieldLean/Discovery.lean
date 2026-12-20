@@ -30,8 +30,28 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
   | flag :: _ =>
     .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>]"
 
-private def isPublicAxiomatic (n : Name) : Bool :=
-  (`AxiomaticCircuits).isPrefixOf n && !isPrivateName n && !n.isInternal && !n.isInternalDetail
+private def isCoreStdModule (modName : Name) : Bool :=
+  let root := modName.getRoot
+  root == `Init || root == `Lean || root == `Std
+
+private def isLoadedProjectConstant (env : Environment) (n : Name) : Bool :=
+  match env.getModuleIdxFor? n with
+  | some idx =>
+    if h : idx.toNat < env.header.moduleNames.size then
+      !isCoreStdModule env.header.moduleNames[idx.toNat]
+    else
+      false
+  | none => false
+
+private def isPublicProjectDecl (env : Environment) (n : Name) : Bool :=
+  isLoadedProjectConstant env n && !isPrivateName n && !n.isInternal && !n.isInternalDetail
+
+private def isAuditedUserOrPrivateDecl (env : Environment) (n : Name) : Bool :=
+  if !isLoadedProjectConstant env n then
+    false
+  else
+    let uName := (privateToUserName? n).getD n
+    !uName.isInternal && !uName.isInternalDetail
 
 private def isCompilerAux (n : Name) : Bool :=
   let s := n.toString
@@ -251,28 +271,38 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"=== FieldLean Kernel Theorem-Discovery Metaprogram ==="
   IO.println s!"Modules loaded: {String.intercalate ", " (cfg.modules.toList.map toString)} ({loadMs - startMs} ms)"
 
-  -- Collect all public AxiomaticCircuits constants, theorems, and definitions
+  -- Collect all loaded project constants (public + private, all namespaces)
+  -- and all public non-internal project declarations for discovery passes.
+  let mut projectAllConstants : Array (Name × ConstantInfo) := #[]
   let mut publicTheorems : Array (Name × ConstantInfo) := #[]
   let mut publicDefs : Array (Name × ConstantInfo) := #[]
   let mut publicAll : Array (Name × ConstantInfo) := #[]
+  let mut privateCount : Nat := 0
   let mut compilerAuxSkipped : Nat := 0
 
   for (n, ci) in env.constants.map₁.toList do
-    if isPublicAxiomatic n then
-      if isCompilerAux n then
-        compilerAuxSkipped := compilerAuxSkipped + 1
-      else
-        publicAll := publicAll.push (n, ci)
-        match ci with
-        | .thmInfo _ => publicTheorems := publicTheorems.push (n, ci)
-        | .defnInfo _ => publicDefs := publicDefs.push (n, ci)
-        | _ => pure (PUnit.unit)
+    if isAuditedUserOrPrivateDecl env n then
+      let uName := (privateToUserName? n).getD n
+      if !isCompilerAux uName then
+        projectAllConstants := projectAllConstants.push (n, ci)
+        if isPrivateName n then
+          privateCount := privateCount + 1
+      if isPublicProjectDecl env n then
+        if isCompilerAux n then
+          compilerAuxSkipped := compilerAuxSkipped + 1
+        else
+          publicAll := publicAll.push (n, ci)
+          match ci with
+          | .thmInfo _ => publicTheorems := publicTheorems.push (n, ci)
+          | .defnInfo _ => publicDefs := publicDefs.push (n, ci)
+          | _ => pure (PUnit.unit)
 
   publicTheorems := publicTheorems.qsort (fun a b => a.1.toString < b.1.toString)
   publicDefs := publicDefs.qsort (fun a b => a.1.toString < b.1.toString)
   publicAll := publicAll.qsort (fun a b => a.1.toString < b.1.toString)
 
-  IO.println s!"Public user AxiomaticCircuits constants: {publicAll.size} ({publicTheorems.size} theorems, {publicDefs.size} definitions; {compilerAuxSkipped} compiler-aux skipped)"
+  IO.println s!"Loaded project constants (all namespaces, public + private): {projectAllConstants.size} ({privateCount} private)"
+  IO.println s!"Public user project constants: {publicAll.size} ({publicTheorems.size} theorems, {publicDefs.size} definitions; {compilerAuxSkipped} compiler-aux skipped)"
 
   -- ==========================================================================
   -- PASS 1: Transitive Kernel Order-Free Multi-System Lifter
@@ -369,7 +399,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"    Coverage ratios vs OrderedField ({ofCnt}): NonOrderedField={nofCnt}, ComplexExt={cextCnt}, GF5={gf5Cnt}, CommRingCore={crCnt}"
 
   -- ==========================================================================
-  -- PASS 4: 100% Public-Theorem Zero-Axiom & Connectivity Gate
+  -- PASS 4: 100% Project-Wide (Public + Private, All Namespaces) Zero-Axiom & Connectivity Gate
   -- ==========================================================================
   let mut axiomViolations : Array (String × Array String) := #[]
   let mut inDegree : Std.HashMap Name Nat := {}
@@ -380,13 +410,15 @@ def main (args : List String) : IO UInt32 := do
   for (n, _) in publicAll do
     publicSet := publicSet.insert n
 
-  for (n, ci) in publicAll do
+  for (n, _) in projectAllConstants do
     let axs := collectAxiomsFor env n
     if !axs.isEmpty then
       let suspicious := axs.filter isAxiomSuspicious
       if !suspicious.isEmpty then
         axiomViolations := axiomViolations.push (shortName n, sortStrings (suspicious.map toString))
-    -- Constant-level dependency graph degree (within public AxiomaticCircuits constants)
+
+  for (n, ci) in publicAll do
+    -- Constant-level dependency graph degree (within public project constants)
     let deps := collectDirectDeps ci
     let mut seenDeps : Std.HashSet Name := {}
     for d in deps do
@@ -401,9 +433,9 @@ def main (args : List String) : IO UInt32 := do
 
   IO.println ""
   IO.println s!"[Pass 4: ZeroAxiomGate]"
-  IO.println s!"  Constants audited (theorems + definitions) : {publicAll.size}"
-  IO.println s!"  Axiom violations found                     : {axiomViolations.size}"
-  IO.println s!"  Internal dependency edges                  : {totalEdges}"
+  IO.println s!"  Constants audited (public + private, all ns): {projectAllConstants.size} ({publicAll.size} public user, {privateCount} private)"
+  IO.println s!"  Axiom violations found                      : {axiomViolations.size}"
+  IO.println s!"  Internal dependency edges                   : {totalEdges}"
   IO.println s!"  Top in-degree hubs:"
   for (nm, deg) in topIn do
     IO.println s!"    {shortName nm}: {deg}"
@@ -436,6 +468,8 @@ def main (args : List String) : IO UInt32 := do
       , s!"  \"modules\": {jsonStrArray (cfg.modules.map toString)},"
       , s!"  \"elapsed_ms\": {elapsedMs},"
       , s!"  \"public_constants\": {publicAll.size},"
+      , s!"  \"project_total_constants\": {projectAllConstants.size},"
+      , s!"  \"project_private_constants\": {privateCount},"
       , s!"  \"public_theorems\": {publicTheorems.size},"
       , s!"  \"public_definitions\": {publicDefs.size},"
       , "  \"pass1_order_free_lifter\": {"
@@ -462,7 +496,9 @@ def main (args : List String) : IO UInt32 := do
       , s!"    \"duality_gap_liftable_ordered_field\": {dualityGapLiftable}"
       , "  },"
       , "  \"pass4_zero_axiom_gate\": {"
-      , s!"    \"audited_constants\": {publicAll.size},"
+      , s!"    \"audited_constants\": {projectAllConstants.size},"
+      , s!"    \"audited_public_constants\": {publicAll.size},"
+      , s!"    \"audited_private_constants\": {privateCount},"
       , s!"    \"violation_count\": {axiomViolations.size},"
       , s!"    \"internal_edges\": {totalEdges},"
       , "    \"violations\": ["
@@ -484,5 +520,5 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
     return 1
-  IO.println "PASS: 0 axioms across 100% of public AxiomaticCircuits constants."
+  IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."
   return 0

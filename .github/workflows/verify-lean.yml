@@ -29,39 +29,170 @@ jobs:
           python3 - << 'EOF'
           import hashlib, pathlib, re, sys, zipfile
 
+          def strip_lean_comments_and_strings(src: str) -> str:
+              """Character-by-character stateful Lean 4 lexer.
+              Properly handles:
+                - Arbitrary nested block comments: /- ... /- ... -/ ... -/
+                - Line comments: -- ... \n (only outside block comments and strings)
+                - Double-quoted strings: "..." with \\ and \" escapes (interior -> spaces)
+                - Character literals: 'c' / '\'' / '\\' (interior -> spaces)
+              Preserves newlines so line numbers remain exact.
+              """
+              out = []
+              n = len(src)
+              i = 0
+              block_depth = 0
+              in_line_comment = False
+              in_string = False
+
+              while i < n:
+                  ch = src[i]
+                  nxt = src[i + 1] if i + 1 < n else ""
+
+                  if in_line_comment:
+                      if ch == "\n":
+                          in_line_comment = False
+                          out.append("\n")
+                      else:
+                          out.append(" ")
+                      i += 1
+                      continue
+
+                  if block_depth > 0:
+                      if ch == "/" and nxt == "-":
+                          block_depth += 1
+                          out.append("  ")
+                          i += 2
+                      elif ch == "-" and nxt == "/":
+                          block_depth -= 1
+                          out.append("  ")
+                          i += 2
+                      elif ch == "\n":
+                          out.append("\n")
+                          i += 1
+                      else:
+                          out.append(" ")
+                          i += 1
+                      continue
+
+                  if in_string:
+                      if ch == "\\" and i + 1 < n:
+                          if nxt == "\n":
+                              out.append(" \n")
+                          else:
+                              out.append("  ")
+                          i += 2
+                      elif ch == '"':
+                          in_string = False
+                          out.append('"')
+                          i += 1
+                      elif ch == "\n":
+                          out.append("\n")
+                          i += 1
+                      else:
+                          out.append(" ")
+                          i += 1
+                      continue
+
+                  if ch == "/" and nxt == "-":
+                      block_depth = 1
+                      out.append("  ")
+                      i += 2
+                  elif ch == "-" and nxt == "-":
+                      in_line_comment = True
+                      out.append("  ")
+                      i += 2
+                  elif ch == '"':
+                      in_string = True
+                      out.append('"')
+                      i += 1
+                  elif ch == "'":
+                      prev = src[i - 1] if i > 0 else ""
+                      is_ident_prime = prev.isalnum() or prev in "_'"
+                      if not is_ident_prime and i + 2 < n and src[i + 1] == "\\" and i + 3 < n and src[i + 3] == "'":
+                          out.append("'  '")
+                          i += 4
+                      elif not is_ident_prime and i + 2 < n and src[i + 1] != "\\" and src[i + 1] != "\n" and src[i + 2] == "'":
+                          out.append("' '")
+                          i += 3
+                      else:
+                          out.append(ch)
+                          i += 1
+                  else:
+                      out.append(ch)
+                      i += 1
+
+              return "".join(out)
+
           lean_dir = pathlib.Path("lean")
           forbidden = {
-              "custom axiom declaration": r"^\s*axiom\b",
+              "custom axiom declaration": r"^\s*(?:private\s+|protected\s+)?axiom\b",
               "sorry token": r"\bsorry\b",
+              "admit tactic": r"\badmit\b",
+              "opaque declaration": r"^\s*(?:private\s+|protected\s+)?opaque\b",
+              "constant declaration": r"^\s*(?:private\s+|protected\s+)?constant\b",
               "native_decide tactic": r"\bnative_decide\b",
+              "bv_decide tactic": r"\bbv_decide\b",
               "unsafe keyword": r"\bunsafe\b",
-              "@[implemented_by] attribute": r"@\[[^\]]*implemented_by\b",
-              "@[extern] attribute": r"@\[[^\]]*extern\b",
+              "@[implemented_by] attribute": r"@\[[^\]]*\bimplemented_by\b",
+              "@[extern] attribute": r"@\[[^\]]*\bextern\b",
+              "@[csimp] attribute": r"@\[[^\]]*\bcsimp\b",
               "Lean.trustCompiler": r"\b(?:Lean\.)?trustCompiler\b",
               "Lean.ofReduceBool": r"\b(?:Lean\.)?ofReduceBool\b",
+              "#exit premature abort": r"^\s*#exit\b",
+              "linter suppression": r"\bset_option\s+linter\.[A-Za-z0-9_.]+\s+false\b",
+              "partial def": r"\bpartial\s+def\b",
           }
+
+          PARTIAL_DEF_ALLOWLIST = {"lean/FieldLean/Discovery.lean"}
 
           bad = []
           lean_files = sorted(lean_dir.rglob("*.lean"))
           assert lean_files, "No .lean files found under lean/"
           for p in lean_files:
+              rel = p.as_posix()
               txt = p.read_text(encoding="utf-8", errors="replace")
-              stripped = re.sub(r"/-.*?-/", "", txt, flags=re.S)
-              stripped = re.sub(r"--.*", "", stripped)
+              stripped = strip_lean_comments_and_strings(txt)
               for label, pat in forbidden.items():
-                  if re.search(pat, stripped, re.M):
-                      bad.append((str(p), label))
+                  if label == "partial def" and rel in PARTIAL_DEF_ALLOWLIST:
+                      continue
+                  for m in re.finditer(pat, stripped, re.M):
+                      lineno = stripped.count("\n", 0, m.start()) + 1
+                      bad.append((rel, lineno, label))
 
           if bad:
-              for f, r in bad:
-                  print(f"FAIL: {f}: {r}")
+              for f, ln, r in bad:
+                  print(f"FAIL: {f}:{ln}: {r}")
               sys.exit(1)
 
-          # Verify every top-level .lean file in lean/ is wired into lakefile.toml
+          # Verify every top-level .lean file, FieldLean/**/*.lean, specs/*.lean,
+          # and core DAG module extracts are explicitly registered in lakefile.toml
           lakefile = pathlib.Path("lakefile.toml").read_text(encoding="utf-8")
-          top_lean = sorted(p.stem for p in lean_dir.glob("*.lean"))
-          unwired = [s for s in top_lean if f'"{s}"' not in lakefile]
-          assert not unwired, f"Unwired .lean files in lean/: {unwired}"
+          unwired = []
+
+          for p in sorted(lean_dir.glob("*.lean")):
+              mod = p.stem
+              if f'"{mod}"' not in lakefile:
+                  unwired.append((p.as_posix(), mod))
+
+          for p in sorted((lean_dir / "FieldLean").rglob("*.lean")):
+              rel_parts = p.relative_to(lean_dir).with_suffix("").parts
+              mod = ".".join(rel_parts)
+              if f'"{mod}"' not in lakefile:
+                  unwired.append((p.as_posix(), mod))
+
+          for p in sorted((lean_dir / "specs").glob("*.lean")):
+              mod = f"specs.{p.stem}"
+              if f'"{mod}"' not in lakefile:
+                  unwired.append((p.as_posix(), mod))
+
+          for name in ["Spine", "Module_186", "Module_187", "Module_188", "Module_189"]:
+              p = lean_dir / "modules" / f"{name}.lean"
+              mod = f"modules.{name}"
+              if not p.exists() or f'"{mod}"' not in lakefile:
+                  unwired.append((p.as_posix(), mod))
+
+          assert not unwired, f"Unwired .lean files missing from lakefile.toml: {unwired}"
 
           # Verify unpacked lean/axiomatic_circuits.lean matches the zip bundle byte-for-byte
           mono = lean_dir / "axiomatic_circuits.lean"
@@ -94,19 +225,20 @@ jobs:
               ("m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean", "Module_189.lean"),
           ]
           for mono_fn, mod_fn in pairs:
-              mt = (lean_dir / mono_fn).read_text(encoding="utf-8")
-              st = (lean_dir / "modules" / mod_fn).read_text(encoding="utf-8")
-              mt_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", mt, re.M))
-              st_thms = set(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", st, re.M))
+              mt = strip_lean_comments_and_strings((lean_dir / mono_fn).read_text(encoding="utf-8"))
+              st = strip_lean_comments_and_strings((lean_dir / "modules" / mod_fn).read_text(encoding="utf-8"))
+              mt_thms = set(re.findall(r"^(?:private\s+|protected\s+)?theorem\s+([A-Za-z0-9_']+)", mt, re.M))
+              st_thms = set(re.findall(r"^(?:private\s+|protected\s+)?theorem\s+([A-Za-z0-9_']+)", st, re.M))
               missing = sorted(st_thms - mt_thms)
               assert not missing, f"{mod_fn} theorems missing from {mono_fn}: {missing}"
 
-          txt = mono_bytes.decode("utf-8", errors="replace")
-          thm_count = len(re.findall(r"^(?:private\s+)?theorem\b", txt, re.M))
+          txt = strip_lean_comments_and_strings(mono_bytes.decode("utf-8", errors="replace"))
+          thm_count = len(re.findall(r"^(?:private\s+|protected\s+)?theorem\b", txt, re.M))
           print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
-          print(f"Static guard passed across {len(lean_files)} .lean files (0 forbidden tokens, 0 unwired files).")
+          print(f"Static guard passed across {len(lean_files)} .lean files (16 rules, 0 forbidden tokens, 0 unwired files).")
           print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M189 parity OK.")
           EOF
+          python3 scripts/sync_and_verify_extracts.py
 
       - name: Install elan (auto-detects root lean-toolchain)
         run: |
@@ -210,7 +342,7 @@ jobs:
           bash lean/verify_zero_axioms.sh
 
   unified-categorical-dag:
-    name: "Unified 192-Module + Emergent Categorical DAG & Kernel Discovery (0 Axioms)"
+    name: "Unified 192-Module + Emergent Categorical DAG, Specs & Kernel Discovery (0 Axioms)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -226,7 +358,9 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Build unified FieldLean.All (M01-M192 + B10 + Spec 15 + 22 Emergent) & enforce 0 axioms via field_lean_discovery
+      - name: Build FieldLean, FieldLeanSpecs, FieldLeanVerification & field_lean_discovery and enforce 0 axioms
         run: |
           ulimit -s unlimited
+          lake build FieldLean FieldLeanSpecs FieldLeanVerification field_lean_discovery
           bash lean/verify_zero_axioms.sh --unified
+          bash lean/verify_zero_axioms.sh --specs
