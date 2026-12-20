@@ -1,3 +1,5 @@
+import specs.spec_m187_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -8,101 +10,11 @@ set_option autoImplicit false
 (`4`-Layer `2 oz` `70 um` Copper PCB with `6400 um` IEC 60664-1 Reinforced Creepage Trench)
 -/
 
-namespace M187FormalSpecs
+namespace AxiomaticCircuits
 
-/-- Exact constructive non-negative rational parameter `num / den` (`0` quotient axioms). -/
-structure RationalVal where
-  num : Nat
-  den : Nat
+open M187FormalSpecs
 
-/-- Electrical boundary port specification. -/
-structure PortSpec where
-  port_name : String
-  num_terminals : Nat
-  nominal_voltage_mv : Nat
-  impedance_ohm : Nat
-  isolated : Bool
-
-/-- Multi-layer PCB foundry & IPC-2221 / IPC-7351B / Excellon DFM rule specification. -/
-structure FabRuleSpec where
-  board_w_mm : Nat
-  board_h_mm : Nat
-  layer_count : Nat
-  copper_weight_oz : Nat
-  copper_thickness_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-  min_annular_ring_um : Nat
-  hv_creepage_min_um : Nat
-  pcb_thickness_um : Nat
-
-/-- Isolated high-efficiency SMPS power-conversion domain target. -/
-structure PowerTarget where
-  vin_ac_rms_v : Nat
-  vbus_pfc_v : Nat
-  vout_dc_v : Nat
-  pout_w : Nat
-  iout_max_a : RationalVal
-  pfc_phases : Nat
-  pfc_interleave_deg : Nat
-  llc_freq_khz : Nat
-  xfmr_pri_turns : Nat
-  xfmr_sec_turns : Nat
-  xfmr_core : String
-  sync_rect_parallel_count : Nat
-  sync_rect_vds_v : Nat
-  sync_rect_rdson_uohm : Nat
-  hv_creepage_trench_um : Nat
-  efficiency_min_pct : Nat
-  tj_max_c : Nat
-
-/-- Tiled Analog AI In-Memory / MDAC-TIA Matrix-Vector Accelerator domain target. -/
-structure AnalogAiTarget where
-  total_params : Nat
-  matrix_rows : Nat
-  matrix_cols : Nat
-  num_tiles : Nat
-  tile_rows : Nat
-  tile_cols : Nat
-  physical_synapses_per_tile : Nat
-  qspi_flash_mbits : Nat
-  mdac_channels : Nat
-  mdac_bits : Nat
-  adc_bits : Nat
-  enob_min_bits : Nat
-  controlled_z0_ohm : Nat
-  wire_ir_drop_prewarp : Bool
-  driven_guard_ring : Bool
-  star_agnd_dgnd : Bool
-
-/-- Zero-Drift Constant-Resistance Zobel RF & Precision Sensor AFE domain target. -/
-structure AfeTarget where
-  r0_ohm : Nat
-  passband_gain : RationalVal
-  notch_freq_hz : Nat
-  notch_rej_min_db : Nat
-  esr_copper_preabsorb : Bool
-  common_centroid_bridge : Bool
-  moore_shannon_quad_load : Bool
-  esd_tvs_clamp : Bool
-
-/-- Tagged union of formal hardware synthesis target domains. -/
-inductive DomainTarget where
-  | power (target : PowerTarget)
-  | analogAi (target : AnalogAiTarget)
-  | afe (target : AfeTarget)
-
-/-- Top-level machine-checkable Formal Hardware Specification for direct Lean-to-Fab compilation. -/
-structure FormalHardwareSpec where
-  spec_id : String
-  title : String
-  input_port : PortSpec
-  output_port : PortSpec
-  fab_rules : FabRuleSpec
-  domain : DomainTarget
-  bom_budget_cents : Nat
+universe u
 
 /-- Power-stage target for the `1,000 W` (`400 V` PFC bus to `48 V` DC) isolated SMPS. -/
 def smps_1kw_power_target : PowerTarget where
@@ -159,17 +71,7 @@ def spec_1kw_smps_400v_to_48v : FormalHardwareSpec where
   domain := DomainTarget.power smps_1kw_power_target
   bom_budget_cents := 4850
 
-/-- Zero-axiom constructive consistency & DFM soundness certificate for `spec_1kw_smps_400v_to_48v`:
-    1. Half-bridge LLC primary swing `400 / 2 = 200 V` through planar `PQ3535` `25:6` turns ratio
-       yields exact nominal volt-second output `200 * 6 / 25 = 48 V` (`200 * 6 = 48 * 25 = 1200`),
-    2. Full-load rational output current `125 / 6 A` satisfies `48 * 125 = 1000 * 6 = 6000 W*den`,
-    3. `2`-phase `180°` PFC interleaving spans exact `360°` phase symmetry (`2 * 180 = 360`),
-    4. `4x` parallel `2.2 mOhm` (`2200 uOhm`) `80 V` synchronous rectifiers achieve `550 uOhm`
-       effective resistance, `< 1 W` SR conduction loss (`40 W` total loss budget at `96%` min
-       efficiency on `1000 W`, giving positive efficiency margin above `96%`),
-    5. Primary-secondary isolation trench satisfies IEC 60664-1 reinforced creepage `>= 6400 um`
-       (`6.4 mm`), and Excellon `300 um` thermal vias satisfy `D_drill + 2*a_min <= D_pad` and
-       aspect ratio `T_pcb <= 8 * D_drill`. -/
+/-- Zero-axiom constructive consistency & DFM soundness certificate for `spec_1kw_smps_400v_to_48v`. -/
 theorem spec_1kw_smps_consistency_certificate :
     let p := smps_1kw_power_target
     let f := smps_1kw_fab_rules
@@ -196,6 +98,63 @@ theorem spec_1kw_smps_consistency_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-end M187FormalSpecs
+/-- `Module_187` compiler-backed foundry signoff theorem for `spec_1kw_smps_400v_to_48v`:
+    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    closure, solder-mask web no-sliver, Excellon via DFM),
+    `m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`6400 um` trench),
+    and `m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate`
+    (`> 96%` Pass-1 efficiency on `1000 W` / `32 W` total loss). -/
+theorem spec_1kw_smps_m187_foundry_signoff
+    {F : Type u} [OrderedField F]
+    {a b c : Nat}
+    (T1 : m187a_PcbTile F a b)
+    (T2 : m187a_PcbTile F b c)
+    (hH : T1.height = T2.height)
+    (hL : T1.layerCount = T2.layerCount)
+    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance smps_1kw_fab_rules))
+    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance smps_1kw_fab_rules))
+    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance smps_1kw_fab_rules))
+    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance smps_1kw_fab_rules))
+    (N : Nat) (q : F) (hq : (0 : F) < q)
+    (p : Fin (N + 1) → F)
+    (ix iy : Fin (N + 1) → Int)
+    (x_pad1_right d_cu e_mask w_web_min : F)
+    (he_mask : (0 : F) ≤ e_mask)
+    (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_1kw_smps_400v_to_48v).dDrill)
+    (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
+    (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
+    (hVbus_nn : (0 : F) ≤ m187i_natCast smps_1kw_power_target.vbus_pfc_v)
+    (hW_trench :
+      m187b_minTrenchRule c_creep (m187i_natCast smps_1kw_power_target.vbus_pfc_v) d_base ≤
+      m187i_natCast smps_1kw_power_target.hv_creepage_trench_um)
+    (hrib : (0 : F) ≤ h_rib)
+    (hpri : x_p ≤ X_pri_max)
+    (hsec : X_pri_max + m187i_natCast smps_1kw_power_target.hv_creepage_trench_um ≤ x_s) :
+    let dMin : F := fabMinClearance smps_1kw_fab_rules
+    let wTrench : F := m187i_natCast smps_1kw_power_target.hv_creepage_trench_um
+    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
+    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (m187i_gerberContourStep px) = 0 ∧
+      finSum N (m187i_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
+      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    (wTrench ≤ x_s - x_p ∧
+     sq wTrench ≤ m187b_euclidDistSq2D x_p y_p x_s y_s) ∧
+    ((m187d_c24 : F) / m187d_c25 <
+     m187d_smpsEfficiency m187d_c1000 (m187d_cots1kWBenchmarkBudget (F := F))) := by
+  intro dMin wTrench px py
+  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+    spec_1kw_smps_400v_to_48v T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
+    N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
+  have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
+    c_creep (m187i_natCast smps_1kw_power_target.vbus_pfc_v) d_base wTrench
+    X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
+  have hSmps :=
+    (m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
+  exact ⟨hBase.1, hBase.2.1, ⟨hCreep.1.2.2.1, hCreep.2.1⟩, hSmps.2.2.2.2.2⟩
 
-#print axioms M187FormalSpecs.spec_1kw_smps_consistency_certificate
+end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.spec_1kw_smps_consistency_certificate
+#print axioms AxiomaticCircuits.spec_1kw_smps_m187_foundry_signoff

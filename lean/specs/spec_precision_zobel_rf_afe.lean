@@ -1,3 +1,5 @@
+import specs.spec_m187_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -8,101 +10,11 @@ Interference Notch + `[[A,B],[B,A]]` Common-Centroid Matched Bridge + Moore-Shan
 Termination Load + Low-Capacitance ESD TVS Clamp on `2`-Layer `1 oz` (`35 um`) FR-4 (`95 x 60 mm`).
 -/
 
-namespace M187FormalSpecs
+namespace AxiomaticCircuits
 
-/-- Exact constructive non-negative rational parameter `num / den` (`0` quotient axioms). -/
-structure RationalVal where
-  num : Nat
-  den : Nat
+open M187FormalSpecs
 
-/-- Electrical boundary port specification. -/
-structure PortSpec where
-  port_name : String
-  num_terminals : Nat
-  nominal_voltage_mv : Nat
-  impedance_ohm : Nat
-  isolated : Bool
-
-/-- Multi-layer PCB foundry & IPC-2221 / IPC-7351B / Excellon DFM rule specification. -/
-structure FabRuleSpec where
-  board_w_mm : Nat
-  board_h_mm : Nat
-  layer_count : Nat
-  copper_weight_oz : Nat
-  copper_thickness_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-  min_annular_ring_um : Nat
-  hv_creepage_min_um : Nat
-  pcb_thickness_um : Nat
-
-/-- Isolated high-efficiency SMPS power-conversion domain target. -/
-structure PowerTarget where
-  vin_ac_rms_v : Nat
-  vbus_pfc_v : Nat
-  vout_dc_v : Nat
-  pout_w : Nat
-  iout_max_a : RationalVal
-  pfc_phases : Nat
-  pfc_interleave_deg : Nat
-  llc_freq_khz : Nat
-  xfmr_pri_turns : Nat
-  xfmr_sec_turns : Nat
-  xfmr_core : String
-  sync_rect_parallel_count : Nat
-  sync_rect_vds_v : Nat
-  sync_rect_rdson_uohm : Nat
-  hv_creepage_trench_um : Nat
-  efficiency_min_pct : Nat
-  tj_max_c : Nat
-
-/-- Tiled Analog AI In-Memory / MDAC-TIA Matrix-Vector Accelerator domain target. -/
-structure AnalogAiTarget where
-  total_params : Nat
-  matrix_rows : Nat
-  matrix_cols : Nat
-  num_tiles : Nat
-  tile_rows : Nat
-  tile_cols : Nat
-  physical_synapses_per_tile : Nat
-  qspi_flash_mbits : Nat
-  mdac_channels : Nat
-  mdac_bits : Nat
-  adc_bits : Nat
-  enob_min_bits : Nat
-  controlled_z0_ohm : Nat
-  wire_ir_drop_prewarp : Bool
-  driven_guard_ring : Bool
-  star_agnd_dgnd : Bool
-
-/-- Zero-Drift Constant-Resistance Zobel RF & Precision Sensor AFE domain target. -/
-structure AfeTarget where
-  r0_ohm : Nat
-  passband_gain : RationalVal
-  notch_freq_hz : Nat
-  notch_rej_min_db : Nat
-  esr_copper_preabsorb : Bool
-  common_centroid_bridge : Bool
-  moore_shannon_quad_load : Bool
-  esd_tvs_clamp : Bool
-
-/-- Tagged union of formal hardware synthesis target domains. -/
-inductive DomainTarget where
-  | power (target : PowerTarget)
-  | analogAi (target : AnalogAiTarget)
-  | afe (target : AfeTarget)
-
-/-- Top-level machine-checkable Formal Hardware Specification for direct Lean-to-Fab compilation. -/
-structure FormalHardwareSpec where
-  spec_id : String
-  title : String
-  input_port : PortSpec
-  output_port : PortSpec
-  fab_rules : FabRuleSpec
-  domain : DomainTarget
-  bom_budget_cents : Nat
+universe u
 
 /-- Domain target for the `100 Ohm` Zero-Drift Precision Sensor & RF Transceiver Front-End. -/
 def precision_afe_target : AfeTarget where
@@ -185,19 +97,7 @@ private theorem common_centroid_thermal_cancel (g0 gx gy : Nat) :
     _ = (g0 + gx) + (g0 + gy) := nat_add_assoc (g0 + gx) g0 gy
 
 /-- Zero-axiom constructive consistency & DFM soundness certificate for
-    `spec_precision_zobel_rf_afe`:
-    1. Exact Zobel Bridged-T Boucherot synthesis at `R0 = 100 Ohm` and `gain = 1/2`:
-       `Z1 = R0 * (2 - 1) / 1 = 100 Ohm`, `Z2 = R0^2 / Z1 = 100 Ohm`, satisfying `Z1 * Z2 = R0^2`
-       (`100 * 100 = 10000`) and input/output port impedance match `100 = 100`,
-    2. Exact closed-form ESR + PCB copper-trace resistance pre-absorption: whenever
-       `r_esr_mohm + r_cu_mohm <= 100000`, selecting `r_pad = 100000 - (r_esr_mohm + r_cu_mohm)`
-       yields `r_pad + (r_esr_mohm + r_cu_mohm) = 100000 mOhm` (`100.000 Ohm`, `0` drift),
-    3. Exact `[[A,B],[B,A]]` 2D common-centroid linear thermal-gradient cancellation
-       `g(0,0) + g(1,1) = g(1,0) + g(0,1)` for all `(g0, gx, gy)` and Moore-Shannon `2x2`
-       quad-resistor invariance `(100 + 100) / 2 = 100 Ohm` with `4x` power derating,
-    4. Architectural flags (`esr_copper_preabsorb`, `common_centroid_bridge`,
-       `moore_shannon_quad_load`, `esd_tvs_clamp`), `>= 80 dB` Twin-T notch target at `15,915 Hz`,
-       and Excellon annular-ring & aspect-ratio DFM compliance. -/
+    `spec_precision_zobel_rf_afe`. -/
 theorem spec_precision_zobel_rf_afe_consistency_certificate :
     let a := precision_afe_target
     let f := precision_afe_fab_rules
@@ -225,6 +125,68 @@ theorem spec_precision_zobel_rf_afe_consistency_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-end M187FormalSpecs
+/-- `Module_187` compiler-backed foundry signoff theorem for `spec_precision_zobel_rf_afe`:
+    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    closure, solder-mask web no-sliver, Excellon via DFM),
+    `m187_copper_sheet_resistance_trace_drop_and_pad_preabsorption` (`100 Ohm` Zobel copper/ESR
+    pad pre-absorption), and
+    `m187_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation`
+    (`[[A,B],[B,A]]` matched bridge thermal-gradient cancellation). -/
+theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
+    {F : Type u} [OrderedField F]
+    {a b c : Nat}
+    (T1 : m187a_PcbTile F a b)
+    (T2 : m187a_PcbTile F b c)
+    (hH : T1.height = T2.height)
+    (hL : T1.layerCount = T2.layerCount)
+    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance precision_afe_fab_rules))
+    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance precision_afe_fab_rules))
+    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance precision_afe_fab_rules))
+    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance precision_afe_fab_rules))
+    (N : Nat) (q : F) (hq : (0 : F) < q)
+    (p : Fin (N + 1) → F)
+    (ix iy : Fin (N + 1) → Int)
+    (x_pad1_right d_cu e_mask w_web_min : F)
+    (he_mask : (0 : F) ≤ e_mask)
+    (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_precision_zobel_rf_afe).dDrill)
+    (ρ_cu t_cu ℓ w r_esr R_cu_in R_cu_out I_branch : F)
+    (hρ : (0 : F) < ρ_cu) (ht : (0 : F) < t_cu) (hℓ : (0 : F) ≤ ℓ) (hw : (0 : F) < w)
+    (h_budget : r_esr + (R_cu_in + R_cu_out) < m187i_natCast precision_afe_target.r0_ohm)
+    (T0 gx gy x0 y0 dx dy α_tcr T_ref : F)
+    (h2 : (2 : F) ≠ 0)
+    (hR_ne : (m187i_natCast precision_afe_target.r0_ohm : F) ≠ 0)
+    (h_tcr_ne : (1 : F) + α_tcr * (m187b_affineTemp2D T0 gx gy x0 y0 - T_ref) ≠ 0) :
+    let dMin : F := fabMinClearance precision_afe_fab_rules
+    let r0 : F := m187i_natCast precision_afe_target.r0_ohm
+    let R_pad : F := m187b_cuPreabsorbedPad r0 r_esr R_cu_in R_cu_out
+    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
+    let TA1 := m187b_affineTemp2D T0 gx gy (x0 - dx) (y0 - dy)
+    let TA2 := m187b_affineTemp2D T0 gx gy (x0 + dx) (y0 + dy)
+    let TB1 := m187b_affineTemp2D T0 gx gy (x0 - dx) (y0 + dy)
+    let TB2 := m187b_affineTemp2D T0 gx gy (x0 + dx) (y0 - dy)
+    let RA_tot := m187b_linearTcrResistance r0 α_tcr T_ref TA1 +
+                  m187b_linearTcrResistance r0 α_tcr T_ref TA2
+    let RB_tot := m187b_linearTcrResistance r0 α_tcr T_ref TB1 +
+                  m187b_linearTcrResistance r0 α_tcr T_ref TB2
+    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (m187i_gerberContourStep px) = 0 ∧
+      finSum N (m187i_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
+      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    ((0 : F) < R_pad ∧ R_cu_in + r_esr + R_pad + R_cu_out = r0) ∧
+    (RA_tot = RB_tot ∧ RA_tot / (RA_tot + RB_tot) = (1 : F) / 2) := by
+  intro dMin r0 R_pad px py TA1 TA2 TB1 TB2 RA_tot RB_tot
+  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+    spec_precision_zobel_rf_afe T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
+    N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
+  have hCu := m187_copper_sheet_resistance_trace_drop_and_pad_preabsorption (F := F)
+    ρ_cu t_cu ℓ w r0 r_esr R_cu_in R_cu_out I_branch hρ ht hℓ hw h_budget
+  have hCc := m187_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation
+    T0 gx gy x0 y0 dx dy r0 α_tcr T_ref h2 hR_ne h_tcr_ne
+  exact ⟨hBase.1, hBase.2.1, ⟨hCu.2.1.1, hCu.2.1.2.1⟩, ⟨hCc.2.1.1, hCc.2.1.2.1⟩⟩
 
-#print axioms M187FormalSpecs.spec_precision_zobel_rf_afe_consistency_certificate
+end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_consistency_certificate
+#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m187_foundry_signoff

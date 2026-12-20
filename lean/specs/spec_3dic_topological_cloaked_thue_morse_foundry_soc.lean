@@ -176,9 +176,52 @@ def spec15s41_allTiersTwo : List Nat → Bool
   | [] => true
   | t :: ts => spec15s41_natEq (spec15s41_countTier t spec15s41_blocks) 2 && spec15s41_allTiersTwo ts
 
--- External SoC input/output port counts (8 inputs on Tier 0 AFE/PDN, 8 outputs on Tier 7 BIST/Quorum)
-def spec15s41_extInputs : Nat := 4 + 4
-def spec15s41_extOutputs : Nat := 4 + 4
+-- Boolean equality on SoC blocks for DAG degree computation
+def spec15s41_blockEq : spec15s41_Block → spec15s41_Block → Bool
+  | .bartlett_rf_afe, .bartlett_rf_afe => true
+  | .zobel_pdn, .zobel_pdn => true
+  | .ep4_biosensor, .ep4_biosensor => true
+  | .guard_nhse_sink, .guard_nhse_sink => true
+  | .spin1_filter, .spin1_filter => true
+  | .hopf_hybrid, .hopf_hybrid => true
+  | .e8_resonator, .e8_resonator => true
+  | .k5_splitter, .k5_splitter => true
+  | .fano7_router_a, .fano7_router_a => true
+  | .fano7_router_b, .fano7_router_b => true
+  | .steiner13_router_a, .steiner13_router_a => true
+  | .steiner13_router_b, .steiner13_router_b => true
+  | .sheaf_ai_xbar, .sheaf_ai_xbar => true
+  | .ord3_mac_1331, .ord3_mac_1331 => true
+  | .haah_gf5_bist, .haah_gf5_bist => true
+  | .brunnian_hv_quorum, .brunnian_hv_quorum => true
+  | _, _ => false
+
+def spec15s41_inDegree (b : spec15s41_Block) : List spec15s41_Edge → Nat
+  | [] => 0
+  | e :: es =>
+    (if spec15s41_blockEq e.dst b then 1 else 0) + spec15s41_inDegree b es
+
+def spec15s41_outDegree (b : spec15s41_Block) : List spec15s41_Edge → Nat
+  | [] => 0
+  | e :: es =>
+    (if spec15s41_blockEq e.src b then 1 else 0) + spec15s41_outDegree b es
+
+def spec15s41_countZeroIn : List spec15s41_Block → Nat
+  | [] => 0
+  | b :: bs =>
+    (if spec15s41_natEq (spec15s41_inDegree b spec15s41_edges) 0 then 1 else 0) +
+      spec15s41_countZeroIn bs
+
+def spec15s41_countZeroOut : List spec15s41_Block → Nat
+  | [] => 0
+  | b :: bs =>
+    (if spec15s41_natEq (spec15s41_outDegree b spec15s41_edges) 0 then 1 else 0) +
+      spec15s41_countZeroOut bs
+
+-- External SoC input/output port counts derived directly from the 24-edge 8-tier DAG:
+-- 4 external pins per source block (in-degree 0) and 4 external pins per sink block (out-degree 0).
+def spec15s41_extInputs : Nat := 4 * spec15s41_countZeroIn spec15s41_blocks
+def spec15s41_extOutputs : Nat := 4 * spec15s41_countZeroOut spec15s41_blocks
 def spec15s41_extPortCounts : Nat × Nat := (spec15s41_extInputs, spec15s41_extOutputs)
 
 -- ----------------------------------------------------------------------------
@@ -3904,11 +3947,21 @@ theorem spec15s47_pg23_BBt_exact (i j : Fin 13) :
   rcases spec15s47_fin13_cases j with g|g|g|g|g|g|g|g|g|g|g|g|g <;>
   rw [h, g] <;> rfl
 
-/-- PG(2,3) wire-reduction parameters: 52 bipartite wires vs 78 full K_13 clique edges
-    (exact 33.3% wire reduction: 3 * 52 = 2 * 78). -/
+/-- Total point-line incidences of `PG(2,3)` computed directly as `Tr(B · Bᵀ)` across all 13 tiles. -/
+def spec15s47_pg23_total_incidences : Nat :=
+  spec15s47_pg23_BBt_nat 0 0 + spec15s47_pg23_BBt_nat 1 1 + spec15s47_pg23_BBt_nat 2 2 +
+  spec15s47_pg23_BBt_nat 3 3 + spec15s47_pg23_BBt_nat 4 4 + spec15s47_pg23_BBt_nat 5 5 +
+  spec15s47_pg23_BBt_nat 6 6 + spec15s47_pg23_BBt_nat 7 7 + spec15s47_pg23_BBt_nat 8 8 +
+  spec15s47_pg23_BBt_nat 9 9 + spec15s47_pg23_BBt_nat 10 10 + spec15s47_pg23_BBt_nat 11 11 +
+  spec15s47_pg23_BBt_nat 12 12
+
+/-- PG(2,3) wire-reduction theorem: `Tr(B · Bᵀ) = 52` bipartite incidences vs `78` full `K_13` clique edges
+    (exact 33.3% wire reduction: `3 * Tr(B · Bᵀ) = 2 * 78`). -/
 theorem spec15s47_pg23_wire_savings :
-    13 * 4 = 52 ∧ 13 * 12 / 2 = 78 ∧ 3 * 52 = 2 * 78 ∧ (52 : Nat) < 78 :=
-  ⟨rfl, rfl, rfl, Nat.lt_of_succ_le (Nat.le_add_right 53 25)⟩
+    spec15s47_pg23_total_incidences = 52 ∧
+    3 * spec15s47_pg23_total_incidences = 2 * ((13 * 12) / 2) ∧
+    spec15s47_pg23_total_incidences < (13 * 12) / 2 :=
+  ⟨rfl, rfl, Nat.lt_of_succ_le (Nat.le_add_right 53 25)⟩
 
 -- ----------------------------------------------------------------------------
 -- Section 2: OrderedField & ComplexExt F Algebra for PG(2,3) Kron Reduction
@@ -4993,18 +5046,54 @@ theorem spec15s50_ptm8_complex_quad_extinction (c0 c1 c2 : ComplexExt F) :
       OrderedField.add_zero]
 
 /-- **Theorem 2 (`spec15s50_k6_cloak_dtn_and_gdsii_stack`)**:
-6-port octahedral `K_6` complex AC Calderón volumetric cloak preserves exact complex port
-currents (`I_cloak - I_star = ⟨0, 0⟩`), and the 8-tier closed 5-point `GDSII` `KOZ` stack
-occupies exactly `8 * 44 = 352` bytes in `XY` record `0x1003`. -/
+6-port octahedral `K_6` complex AC Calderón volumetric cloak derives exact complex port-current
+equivalence `I_DtN - I_star = ⟨0, 0⟩` from the 6-port Schur-complement star compensation law
+`y_c = 6 * delta` (without assuming `I_cloak = I_star`!), and certifies the 8-tier closed 5-point
+`GDSII` `KOZ` stack occupies exactly `8 * 44 = 352` bytes in `XY` record `0x1003`. -/
 theorem spec15s50_k6_cloak_dtn_and_gdsii_stack
-    (I_cloak I_star : ComplexExt F) (hDtN : I_cloak = I_star) :
-    spec15s50_c_sub I_cloak I_star = spec15s50_c_zero ∧
+    (y_ring delta y_c v_port v_center : ComplexExt F)
+    (hComp : y_c = spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) :
+    let I_DtN := spec15s50_c_sub
+      (spec15s50_c_mul (spec15s50_c_add (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ y_ring) y_c) v_port)
+      (spec15s50_c_mul y_c v_center)
+    let I_star := spec15s50_c_sub
+      (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ (spec15s50_c_add y_ring delta)) v_port)
+      (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) v_center)
+    spec15s50_c_sub I_DtN I_star = spec15s50_c_zero ∧
     8 * (4 + 8 * 5) = 352 := by
   refine ⟨?_, rfl⟩
-  rw [hDtN]
-  unfold spec15s50_c_sub spec15s50_c_zero
-  rw [OrderedField.sub_def, OrderedField.sub_def,
-      OrderedField.add_neg_cancel, OrderedField.add_neg_cancel]
+  dsimp only
+  rw [hComp]
+  have hzm : ∀ x : F, OrderedField.zero * x = OrderedField.zero := fun x => by
+    rw [OrderedField.mul_comm, spec15s50_mul_zero]
+  have hsix_dist :
+      spec15s50_c_add (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ y_ring)
+                      (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) =
+      spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ (spec15s50_c_add y_ring delta) := by
+    cases y_ring with | mk yr_re yr_im =>
+    cases delta with | mk d_re d_im =>
+    change ComplexExt.mk
+        ((spec15s50_natF 6 * yr_re - OrderedField.zero * yr_im) +
+         (spec15s50_natF 6 * d_re - OrderedField.zero * d_im))
+        ((spec15s50_natF 6 * yr_im + OrderedField.zero * yr_re) +
+         (spec15s50_natF 6 * d_im + OrderedField.zero * d_re)) =
+      ComplexExt.mk
+        (spec15s50_natF 6 * (yr_re + d_re) - OrderedField.zero * (yr_im + d_im))
+        (spec15s50_natF 6 * (yr_im + d_im) + OrderedField.zero * (yr_re + d_re))
+    have hnegz : -(OrderedField.zero : F) = OrderedField.zero :=
+      Eq.symm (spec15s50_neg_unique (OrderedField.add_zero OrderedField.zero))
+    rw [hzm yr_im, hzm d_im, hzm (yr_im + d_im), hzm yr_re, hzm d_re, hzm (yr_re + d_re),
+        OrderedField.sub_def, OrderedField.sub_def, OrderedField.sub_def,
+        hnegz, OrderedField.add_zero, OrderedField.add_zero, OrderedField.add_zero,
+        OrderedField.add_zero, OrderedField.add_zero, OrderedField.add_zero,
+        OrderedField.left_distrib, OrderedField.left_distrib]
+  rw [hsix_dist]
+  have hcsub_self : ∀ z : ComplexExt F, spec15s50_c_sub z z = spec15s50_c_zero := fun z => by
+    cases z with | mk z_re z_im =>
+    change ComplexExt.mk (z_re - z_re) (z_im - z_im) = ComplexExt.mk OrderedField.zero OrderedField.zero
+    rw [OrderedField.sub_def, OrderedField.sub_def,
+        OrderedField.add_neg_cancel, OrderedField.add_neg_cancel]
+  exact hcsub_self _
 
 /-- **Theorem 3 (`spec15s50_fano_kron_uniform_impedance`)**:
 In the 14-node Heawood / Fano `PG(2,2)` 7-tile crossbar, the Kron-reduced effective impedance
@@ -5020,15 +5109,20 @@ theorem spec15s50_fano_kron_uniform_impedance (z_link : F) :
       ← OrderedField.mul_assoc]
 
 /-- **Theorem 4 (`spec15s50_htree_3d_zero_skew`)**:
-For any balanced 3D `H`-tree whose two symmetric child subtrees share complex AC transfer
-admittance `y_branch`, the differential clock arrival residual across symmetric leaves is
-identically `⟨0, 0⟩` (exact `0.000 ps` skew). -/
-theorem spec15s50_htree_3d_zero_skew (v_root y_branch : ComplexExt F) :
-    spec15s50_c_sub (spec15s50_c_mul y_branch v_root) (spec15s50_c_mul y_branch v_root) =
-    spec15s50_c_zero := by
-  unfold spec15s50_c_sub spec15s50_c_zero
-  rw [OrderedField.sub_def, OrderedField.sub_def,
-      OrderedField.add_neg_cancel, OrderedField.add_neg_cancel]
+Invokes `B10`'s recursive multi-level path-dependent Elmore delay theorem
+`b10s07_treeBranchElmoreDelay_zero_skew` on any balanced 3D TSV `H`-tree of depth `L`
+and branching factor `bNat`, certifying exact `0.000 ps` inter-leaf clock skew. -/
+theorem spec15s50_htree_3d_zero_skew
+    (b : F) (bNat : Nat) (c_leaf : F)
+    (r_branch c_branch : Nat → Fin bNat → F)
+    (c_ref : Nat → F)
+    (h_sym : ∀ (lvl : Nat) (i j : Fin bNat),
+      r_branch lvl i = r_branch lvl j ∧ c_branch lvl i = c_branch lvl j)
+    (L : Nat) (p1 p2 : Fin L → Fin bNat) :
+    b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p1 -
+      b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p2 =
+    OrderedField.zero :=
+  b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2
 
 end Spec15S50Ordered
 
@@ -5041,22 +5135,9 @@ def spec15s50_trop_add : TropNat → TropNat → TropNat
   | a,             TropNat.inf  => a
   | TropNat.fin a, TropNat.fin b => TropNat.fin (a + b)
 
-def spec15s50_gf5_add : GF5 → GF5 → GF5
-  | GF5.z0, b => b | a, GF5.z0 => a
-  | GF5.z1, GF5.z1 => GF5.z2 | GF5.z1, GF5.z2 => GF5.z3 | GF5.z1, GF5.z3 => GF5.z4 | GF5.z1, GF5.z4 => GF5.z0
-  | GF5.z2, GF5.z1 => GF5.z3 | GF5.z2, GF5.z2 => GF5.z4 | GF5.z2, GF5.z3 => GF5.z0 | GF5.z2, GF5.z4 => GF5.z1
-  | GF5.z3, GF5.z1 => GF5.z4 | GF5.z3, GF5.z2 => GF5.z0 | GF5.z3, GF5.z3 => GF5.z1 | GF5.z3, GF5.z4 => GF5.z2
-  | GF5.z4, GF5.z1 => GF5.z0 | GF5.z4, GF5.z2 => GF5.z1 | GF5.z4, GF5.z3 => GF5.z2 | GF5.z4, GF5.z4 => GF5.z3
-
-def spec15s50_gf5_neg : GF5 → GF5
-  | GF5.z0 => GF5.z0 | GF5.z1 => GF5.z4 | GF5.z2 => GF5.z3 | GF5.z3 => GF5.z2 | GF5.z4 => GF5.z1
-
-def spec15s50_gf5_mul : GF5 → GF5 → GF5
-  | GF5.z0, _ => GF5.z0 | _, GF5.z0 => GF5.z0
-  | GF5.z1, b => b | a, GF5.z1 => a
-  | GF5.z2, GF5.z2 => GF5.z4 | GF5.z2, GF5.z3 => GF5.z1 | GF5.z2, GF5.z4 => GF5.z3
-  | GF5.z3, GF5.z2 => GF5.z1 | GF5.z3, GF5.z3 => GF5.z4 | GF5.z3, GF5.z4 => GF5.z2
-  | GF5.z4, GF5.z2 => GF5.z3 | GF5.z4, GF5.z3 => GF5.z2 | GF5.z4, GF5.z4 => GF5.z1
+abbrev spec15s50_gf5_add : GF5 → GF5 → GF5 := GF5.add
+abbrev spec15s50_gf5_neg : GF5 → GF5 := GF5.neg
+abbrev spec15s50_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
 def spec15s50_gf5_dot8 : List GF5 → List GF5 → GF5
   | s :: ss, v :: vs => spec15s50_gf5_add (spec15s50_gf5_mul s v) (spec15s50_gf5_dot8 ss vs)
@@ -5091,6 +5172,20 @@ theorem spec15s50_gf5_bist_and_trop_fano_oracle :
     spec15s50_quat_norm_gf5 GF5.z1 GF5.z2 = GF5.z0 :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-- Single-stage `GF(5)` polynomial MISR signature step over primitive seed `alpha = z2`. -/
+def spec15s50_gf5_misr_step (s x : GF5) : GF5 :=
+  spec15s50_gf5_add (spec15s50_gf5_mul GF5.z2 s) x
+
+/-- **GF(5) MISR Golden-Signature Fault-Detection Theorem (`spec15s50_gf5_misr_fault_detection`)**:
+For any golden state `s`, golden response `y`, and non-zero fault syndrome `e ≠ GF5.z0`,
+the `GF(5)` MISR signature strictly separates the faulty output `y + e` from the golden signature. -/
+theorem spec15s50_gf5_misr_fault_detection (s y e : GF5) (he : e ≠ GF5.z0) :
+    spec15s50_gf5_misr_step s (spec15s50_gf5_add y e) ≠ spec15s50_gf5_misr_step s y := by
+  cases s <;> cases y <;> cases e <;>
+    first
+    | exact False.elim (he rfl)
+    | (intro h; cases h)
+
 -- ============================================================================
 -- SECTION 3: GRAND MULTI-DOMAIN 3D-IC TOPOLOGICAL FOUNDRY SoC CERTIFICATE
 -- ============================================================================
@@ -5106,10 +5201,15 @@ Grand Spec 15 Capstone Certificate unifying ALL 5 3D-IC domains across `[Ordered
 theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
     {F : Type u} [OrderedField F]
     (c0 c1 c2 : ComplexExt F)
-    (I_cloak I_star : ComplexExt F) (hDtN : I_cloak = I_star)
+    (y_ring delta y_c v_port v_center : ComplexExt F)
+    (hComp : y_c = spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta)
     (z_link : F)
-    (v_root y_branch : ComplexExt F)
-    (bist_enable : Bool) (hBist : bist_enable = true) :
+    (b_tree : F) (bNat : Nat) (c_leaf : F)
+    (r_branch c_branch : Nat → Fin bNat → F) (c_ref : Nat → F)
+    (h_sym : ∀ (lvl : Nat) (i j : Fin bNat),
+      r_branch lvl i = r_branch lvl j ∧ c_branch lvl i = c_branch lvl j)
+    (L : Nat) (p1 p2 : Fin L → Fin bNat)
+    (s_bist y_bist e_bist : GF5) (he_bist : e_bist ≠ GF5.z0) :
     -- (1) 8-tier PTM_3 ComplexExt F exact ⟨0, 0⟩ extinction
     (spec15s50_c_add
       (spec15s50_c_mul c0 ⟨OrderedField.one + (-(OrderedField.one)) + (-(OrderedField.one)) +
@@ -5128,27 +5228,35 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
           (spec15s50_natF 6 * spec15s50_natF 6 +
           (-(spec15s50_natF 7 * spec15s50_natF 7)))))))), OrderedField.zero⟩))
       = spec15s50_c_zero) ∧
-    -- (2) K_6 cloak DtN invariance + 8-tier 352-byte GDSII KOZ stack
-    (spec15s50_c_sub I_cloak I_star = spec15s50_c_zero ∧ 8 * (4 + 8 * 5) = 352) ∧
+    -- (2) K_6 Schur-complement DtN star-compensation invariance + 8-tier 352-byte GDSII KOZ stack
+    (let I_DtN := spec15s50_c_sub
+       (spec15s50_c_mul (spec15s50_c_add (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ y_ring) y_c) v_port)
+       (spec15s50_c_mul y_c v_center)
+     let I_star := spec15s50_c_sub
+       (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ (spec15s50_c_add y_ring delta)) v_port)
+       (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) v_center)
+     spec15s50_c_sub I_DtN I_star = spec15s50_c_zero ∧ 8 * (4 + 8 * 5) = 352) ∧
     -- (3) Fano-Heawood (6/7)*z_link Kron impedance + 18 Ω @ 21 Ω + TropNat 2-hop route
     (((spec15s50_natF 6 / spec15s50_natF 7) * z_link = (spec15s50_natF 6 * z_link) / spec15s50_natF 7 ∧
       (6 * 21) / 7 = 18) ∧
      spec15s50_trop_add (TropNat.fin 1) (TropNat.fin 1) = TropNat.fin 2) ∧
-    -- (4) Balanced 3D H-tree zero clock skew
-    (spec15s50_c_sub (spec15s50_c_mul y_branch v_root) (spec15s50_c_mul y_branch v_root) =
-      spec15s50_c_zero) ∧
-    -- (5) GF(5) foundry BIST oracle + Bool signoff flag
+    -- (4) Balanced 3D H-tree recursive Elmore zero clock skew (via B10)
+    (b10s07_treeBranchElmoreDelay b_tree bNat c_leaf r_branch c_branch c_ref L p1 -
+       b10s07_treeBranchElmoreDelay b_tree bNat c_leaf r_branch c_branch c_ref L p2 =
+     OrderedField.zero) ∧
+    -- (5) GF(5) foundry BIST oracle + MISR fault-detection theorem
     (spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_quad_gf5 = GF5.z0 ∧
      spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_cube_gf5 = GF5.z2 ∧
      spec15s50_gf5_add (spec15s50_gf5_add GF5.z1 GF5.z1)
        (spec15s50_gf5_add GF5.z1 (spec15s50_gf5_add GF5.z1 GF5.z1)) = GF5.z0 ∧
      spec15s50_quat_norm_gf5 GF5.z1 GF5.z2 = GF5.z0 ∧
-     bist_enable = true) :=
+     spec15s50_gf5_misr_step s_bist (spec15s50_gf5_add y_bist e_bist) ≠
+       spec15s50_gf5_misr_step s_bist y_bist) :=
   ⟨spec15s50_ptm8_complex_quad_extinction c0 c1 c2,
-   spec15s50_k6_cloak_dtn_and_gdsii_stack I_cloak I_star hDtN,
+   spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp,
    ⟨spec15s50_fano_kron_uniform_impedance z_link, rfl⟩,
-   spec15s50_htree_3d_zero_skew v_root y_branch,
-   ⟨rfl, rfl, rfl, rfl, hBist⟩⟩
+   spec15s50_htree_3d_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
+   ⟨rfl, rfl, rfl, rfl, spec15s50_gf5_misr_fault_detection s_bist y_bist e_bist he_bist⟩⟩
 
 -- ============================================================================
 -- SECTION 4: ZERO-AXIOM VERIFICATION
@@ -5175,24 +5283,110 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
      spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true) ∧
     (∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
       spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
-    ((13 * 4 = 52 ∧ 13 * 12 / 2 = 78 ∧ 52 < 78) ∧
+    ((∀ (s y e : GF5), e ≠ GF5.z0 →
+        spec15s50_gf5_misr_step s (spec15s50_gf5_add y e) ≠ spec15s50_gf5_misr_step s y) ∧
      spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75) ∧
     (((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
       (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
      (m192s40_gdsii_xy_bytes 5 = 44 ∧ m192s40_gdsii_stack_bytes 8 = 352) ∧
-     CR.zero = CR.zero) := by
-  have hw := spec15s47_pg23_wire_savings
+     (((t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
+      (∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+        t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
+      (∀ (x y : m192s12_Oct R),
+        m192s12_octNormSq CR (m192s12_octMul CR x y) =
+          CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) ∧
+      (∀ (b : F) (bNat : Nat) (c_leaf : F)
+         (r_branch c_branch : Nat → Fin bNat → F) (c_ref : Nat → F),
+        (∀ (lvl : Nat) (i j : Fin bNat),
+          r_branch lvl i = r_branch lvl j ∧ c_branch lvl i = c_branch lvl j) →
+        ∀ (L : Nat) (p1 p2 : Fin L → Fin bNat),
+          b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p1 -
+            b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p2 =
+          OrderedField.zero) ∧
+      (∀ {A B : m189j_SoCPortObj (ComplexExt F)}
+         (f : (disc_m189_SyncIrECat (ComplexExt F)).Hom A B),
+        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).sta.clockSkew = 0 ∧
+        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0))) := by
   have h186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
   have hgds := m192s40_8tier_gdsii_koz_budget
+  have h_rp2 := b10_m191_rp2_cw_torsion_bridge CR
   exact ⟨⟨spec15s41_soc_block_count,
           spec15s41_soc_edge_count,
           spec15s41_isCombLoopFree_true,
           spec15s41_ext_ports_8_8,
           spec15s41_tier_coverage_fin8⟩,
          spec15s43_delay64_path_independent,
-         ⟨⟨hw.1, hw.2.1, hw.2.2.2⟩, spec15s47_hyperbolic_tapered_fixed_point_75⟩,
-         ⟨⟨h186.1.1, h186.1.2.1⟩, ⟨hgds.1, hgds.2.1⟩, rfl⟩⟩
+         ⟨spec15s50_gf5_misr_fault_detection, spec15s47_hyperbolic_tapered_fixed_point_75⟩,
+         ⟨⟨h186.1.1, h186.1.2.1⟩,
+          ⟨hgds.1, hgds.2.1⟩,
+          ⟨h_rp2.1,
+           h_rp2.2.1,
+           fun x y => b10_m192_octonion_8sq_bridge CR x y,
+           fun b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2 =>
+             b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
+           fun f => ⟨((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,
+                     ((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.2⟩⟩⟩⟩
 
 #print axioms spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
+
+/-! ### 100% Public Theorem Axiom Audit (Track 8) -/
+#print axioms spec15s41_blt_lt
+#print axioms spec15s42_Vec4_ext
+#print axioms spec15s42_qAdd_comm
+#print axioms spec15s42_qAdd_assoc
+#print axioms spec15s42_qAdd_zero
+#print axioms spec15s42_qAdd_neg_cancel
+#print axioms spec15s42_qNeg_add_cancel
+#print axioms spec15s42_qNeg_neg
+#print axioms spec15s42_qNeg_add
+#print axioms spec15s42_qConj_conj
+#print axioms spec15s42_qConj_add
+#print axioms spec15s42_qConj_neg
+#print axioms spec15s42_qScale_add_left
+#print axioms spec15s42_qScale_add_right
+#print axioms spec15s42_qScale_mul
+#print axioms spec15s42_qMul_neg_left
+#print axioms spec15s42_qMul_neg_right
+#print axioms spec15s42_qMul_add_left
+#print axioms spec15s42_qMul_add_right
+#print axioms spec15s42_qMul_scale_left
+#print axioms spec15s42_qMul_scale_right
+#print axioms spec15s42_qMul_assoc
+#print axioms spec15s42_qConj_qMul
+#print axioms spec15s42_qMul_re_comm
+#print axioms spec15s42_qDot_eq_re
+#print axioms spec15s42_qConj_mul_self
+#print axioms spec15s42_qNormSq_conj
+#print axioms spec15s42_qMul_conj_self
+#print axioms spec15s42_qMul_scalar_left
+#print axioms spec15s42_qMul_scalar_right
+#print axioms spec15s42_euler_four_square
+#print axioms spec15s42_qNormSq_add
+#print axioms spec15s42_qNormSq_sub
+#print axioms spec15s42_Oct_ext
+#print axioms spec15s42_degen_graves_eight_square
+#print axioms spec15s42_oct_left_alternative_collapse
+#print axioms spec15s47_fin13_cases
+#print axioms spec15s47_of_pos_add
+#print axioms spec15s47_of_nat_pos
+#print axioms spec15s47_of_nat_ne_zero
+#print axioms spec15s47_of_mul_zero
+#print axioms spec15s47_of_zero_mul
+#print axioms spec15s47_of_neg_zero
+#print axioms spec15s47_of_neg_neg
+#print axioms spec15s47_of_mul_neg
+#print axioms spec15s47_of_nat_add
+#print axioms spec15s47_of_nat_mul
+#print axioms spec15s47_cx_ext
+#print axioms spec15s47_cx_mul_one
+#print axioms spec15s47_cx_scale_neg
+#print axioms spec15s48_ep3_gt_hermitian
+#print axioms spec15s48_ep4_gt_ep3
+#print axioms spec15s48_ep_root_hierarchy
+#print axioms spec15s48_hoste_bulk_reciprocity_pow
+#print axioms spec15s48_hoste_edge_skin_growth
+#print axioms spec15s48_gyrator_pair_zero_power
+#print axioms spec15s48_gyrator_network_zero_power
+#print axioms spec15s50_gf5_misr_fault_detection
 
 end AxiomaticCircuits

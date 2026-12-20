@@ -1,3 +1,5 @@
+import specs.spec_m188_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -8,170 +10,10 @@ IEEE 1149.1 JTAG/BIST CMOS Supervisor
 (Partitioned `Sky130A` Neural/PI/JTAG Controller Die + `4`-Layer `2 oz` `6400 um`-Creepage Power PCB)
 -/
 
+namespace AxiomaticCircuits
 namespace M188UniversalIrSpecs
 
-/-- Open basis of 16 compositional physical hardware primitive cell operators (`T188.3`). -/
-inductive PrimCellIr where
-  | zobel_match (r0_ohm atten_num atten_den : Nat)
-  | biquad_filter (f0_hz q_num q_den : Nat)
-  | sc_integrator (f_clk_hz c_unit_ff gain_num gain_den : Nat)
-  | gmc_stage (gm_ns c_int_ff : Nat)
-  | antoniou_gyrator (r_gyr_ohm c_load_pf : Nat)
-  | mvm_crossbar (rows cols unit_r_kohm : Nat)
-  | tia_summer (inputs_n rf_kohm : Nat)
-  | ota_gain_boost (gm_main_us a_aux_db v_sense_mv : Nat)
-  | bandgap_ref (vref_mv tc_ppm : Nat)
-  | pwm_canonical (f_sw_khz duty_num duty_den v_bus_mv : Nat)
-  | three_phase_bridge (v_bus_mv i_phase_ma f_pwm_khz deadtime_ns : Nat)
-  | dab_bridge (v_pri_mv v_sec_mv phase_num phase_den f_sw_khz : Nat)
-  | charge_pump (stages c_fly_pf v_in_mv v_out_mv : Nat)
-  | cmos_gate_network (in_bits out_bits nand2_equiv_gates : Nat)
-  | sync_fsm (in_bits out_bits state_bits clk_khz : Nat)
-  | sar_adc_cdac (bits f_sample_ksps vref_mv : Nat)
-
-/-- Open inductive Traced Symmetric Monoidal Hardware Graph IR (`T188.1`, `T188.2`). -/
-inductive HwGraphIr where
-  | prim (id : String) (op : PrimCellIr)
-  | seq (g1 g2 : HwGraphIr)
-  | par (g1 g2 : HwGraphIr)
-  | braid (m n : Nat)
-  | feedback (k : Nat) (loop_gain_num loop_gain_den : Nat) (g : HwGraphIr)
-
-structure PdkTargetSpec where
-  pdk_name : String
-  dbu_nm : Nat
-  grid_nm : Nat
-  vdd_mv : Nat
-  io_vdd_mv : Nat
-  max_die_w_um : Nat
-  max_die_h_um : Nat
-  max_tap_dist_um : Nat
-  max_antenna_ratio : Nat
-
-structure PcbStackupSpec where
-  layers : Nat
-  cu_oz : Nat
-  board_w_mm : Nat
-  board_h_mm : Nat
-  creepage_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-
-structure SafetyEnvelopeSpec where
-  v_max_mv : Nat
-  i_max_ma : Nat
-  p_thermal_max_mw : Nat
-  die_area_max_um2 : Nat
-  pcb_area_max_mm2 : Nat
-
-structure UniversalHardwareSpec where
-  spec_id : String
-  title : String
-  expected_in_ports : Nat
-  expected_out_ports : Nat
-  pdk_target : PdkTargetSpec
-  pcb_stackup : PcbStackupSpec
-  envelope : SafetyEnvelopeSpec
-  graph : HwGraphIr
-
-def primInPorts : PrimCellIr → Nat
-  | .zobel_match _ _ _ => 1
-  | .biquad_filter _ _ _ => 1
-  | .sc_integrator _ _ _ _ => 1
-  | .gmc_stage _ _ => 1
-  | .antoniou_gyrator _ _ => 1
-  | .mvm_crossbar _ cols _ => cols
-  | .tia_summer inputs_n _ => inputs_n
-  | .ota_gain_boost _ _ _ => 1
-  | .bandgap_ref _ _ => 1
-  | .pwm_canonical _ _ _ _ => 1
-  | .three_phase_bridge _ _ _ _ => 3
-  | .dab_bridge _ _ _ _ _ => 1
-  | .charge_pump _ _ _ _ => 1
-  | .cmos_gate_network in_bits _ _ => in_bits
-  | .sync_fsm in_bits _ _ _ => in_bits
-  | .sar_adc_cdac _ _ _ => 1
-
-def primOutPorts : PrimCellIr → Nat
-  | .zobel_match _ _ _ => 1
-  | .biquad_filter _ _ _ => 1
-  | .sc_integrator _ _ _ _ => 1
-  | .gmc_stage _ _ => 1
-  | .antoniou_gyrator _ _ => 1
-  | .mvm_crossbar rows _ _ => rows
-  | .tia_summer _ _ => 1
-  | .ota_gain_boost _ _ _ => 1
-  | .bandgap_ref _ _ => 1
-  | .pwm_canonical _ _ _ _ => 1
-  | .three_phase_bridge _ _ _ _ => 3
-  | .dab_bridge _ _ _ _ _ => 1
-  | .charge_pump _ _ _ _ => 1
-  | .cmos_gate_network _ out_bits _ => out_bits
-  | .sync_fsm _ out_bits _ _ => out_bits
-  | .sar_adc_cdac _ _ _ => 1
-
-def primMaxVoltageMv : PrimCellIr → Nat
-  | .pwm_canonical _ _ _ v_bus_mv => v_bus_mv
-  | .three_phase_bridge v_bus_mv _ _ _ => v_bus_mv
-  | .dab_bridge v_pri_mv v_sec_mv _ _ _ =>
-    if Nat.ble v_pri_mv v_sec_mv then v_sec_mv else v_pri_mv
-  | .charge_pump _ _ v_in_mv v_out_mv =>
-    if Nat.ble v_in_mv v_out_mv then v_out_mv else v_in_mv
-  | .sar_adc_cdac _ _ vref_mv =>
-    if Nat.ble vref_mv 1800 then 1800 else vref_mv
-  | .bandgap_ref vref_mv _ =>
-    if Nat.ble vref_mv 1800 then 1800 else vref_mv
-  | _ => 1800
-
-def inferGraphPorts : HwGraphIr → Option (Nat × Nat)
-  | .prim _ op => some (primInPorts op, primOutPorts op)
-  | .seq g1 g2 =>
-    match inferGraphPorts g1, inferGraphPorts g2 with
-    | some (m1, n1), some (m2, n2) =>
-      if Nat.beq n1 m2 then some (m1, n2) else none
-    | _, _ => none
-  | .par g1 g2 =>
-    match inferGraphPorts g1, inferGraphPorts g2 with
-    | some (m1, n1), some (m2, n2) => some (m1 + m2, n1 + n2)
-    | _, _ => none
-  | .braid m n => some (m + n, n + m)
-  | .feedback k _ den g =>
-    match inferGraphPorts g with
-    | some (mTotal, nTotal) =>
-      if Nat.ble k mTotal && Nat.ble k nTotal && Nat.blt 0 den then
-        some (mTotal - k, nTotal - k)
-      else
-        none
-    | none => none
-
-def countPrimCells : HwGraphIr → Nat
-  | .prim _ _ => 1
-  | .seq g1 g2 => countPrimCells g1 + countPrimCells g2
-  | .par g1 g2 => countPrimCells g1 + countPrimCells g2
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => countPrimCells g
-
-def maxGraphVoltageMv : HwGraphIr → Nat
-  | .prim _ op => primMaxVoltageMv op
-  | .seq g1 g2 =>
-    let v1 := maxGraphVoltageMv g1
-    let v2 := maxGraphVoltageMv g2
-    if Nat.ble v1 v2 then v2 else v1
-  | .par g1 g2 =>
-    let v1 := maxGraphVoltageMv g1
-    let v2 := maxGraphVoltageMv g2
-    if Nat.ble v1 v2 then v2 else v1
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => maxGraphVoltageMv g
-
-def countHvPcbPartitionCells (io_vdd_mv : Nat) : HwGraphIr → Nat
-  | .prim _ op => if Nat.blt io_vdd_mv (primMaxVoltageMv op) then 1 else 0
-  | .seq g1 g2 => countHvPcbPartitionCells io_vdd_mv g1 + countHvPcbPartitionCells io_vdd_mv g2
-  | .par g1 g2 => countHvPcbPartitionCells io_vdd_mv g1 + countHvPcbPartitionCells io_vdd_mv g2
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => countHvPcbPartitionCells io_vdd_mv g
+universe u
 
 def microgrid_sky130_pdk : PdkTargetSpec where
   pdk_name := "sky130A"
@@ -247,17 +89,7 @@ def spec_universal_solar_mppt_dab_microgrid : UniversalHardwareSpec where
   graph := microgrid_full_graph
 
 /-- Zero-axiom constructive port-arity, `d = 1/4` DAB power transfer, HV `T188.43` partitioning,
-    and IEC 60664-1 `6400 um` galvanic creepage certificate:
-    1. Open compositional graph `microgrid_full_graph` (`par`, `seq`, `feedback 1`) is well-typed
-       with exact `(2, 2)` port signature,
-    2. Integrates `12` mixed-domain primitives across `96 V` MPPT boost, `96 V / 48 V` `d = 1/4`
-       isolated DAB bridge, traced PI compensator, `8x8` (`64`-synapse) analog neural load
-       predictor, `10-bit` SAR ADC, `1.200 V` bandgap, and `10`-state-bit JTAG/BIST CMOS FSM,
-    3. Exactly `2` HV cells (`solar_mppt_boost_96v` and `dab_iso_bridge_96v_48v` at `96000 mV > 3300 mV`)
-       are automatically partitioned onto the `4`-layer `2 oz` PCB with `>= 6400 um` (`6.4 mm`)
-       reinforced galvanic creepage trench (`T188.43`),
-    4. `d = 1/4` DAB quadrature phase shift satisfies `2:1` half-bridge turns balance (`96000 / 2 = 48000`)
-       and maximizes `d * (1 - d) = 3 / 16` (`1 * (4 - 1) = 3`, `4 * 4 = 16`). -/
+    and IEC 60664-1 `6400 um` galvanic creepage certificate. -/
 theorem spec_universal_solar_mppt_dab_microgrid_certificate :
     let s := spec_universal_solar_mppt_dab_microgrid
     (inferGraphPorts s.graph = some (s.expected_in_ports, s.expected_out_ports)) ∧
@@ -279,6 +111,58 @@ theorem spec_universal_solar_mppt_dab_microgrid_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-#print axioms M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_certificate
+/-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
+    Bidirectional Solar MPPT + `d = 1/4` Isolated DAB Microgrid Controller, invoking:
+    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `m188_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem` (`T188.14`). -/
+theorem spec_universal_solar_mppt_dab_microgrid_m188_signoff
+    {F : Type u} [OrderedField F]
+    (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
+    {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
+    (xLo xHi : Fin N → F) (t : Fin N → Nat)
+    (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
+    (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
+    (h_sched : ∀ a b : Fin N, a ≠ b →
+      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+    (n V_1 V_2 f_sw L_k : F)
+    (hn : (0 : F) < n) (hV1 : (0 : F) < V_1) (hV2 : (0 : F) < V_2)
+    (hf : (0 : F) < f_sw) (hLk : (0 : F) < L_k) :
+    let s := spec_universal_solar_mppt_dab_microgrid
+    let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
+    let hom := lowerSpecToGraphHom (F := F) s gain
+    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    let K_dab := (n * V_1 * V_2) / (f_sw * L_k)
+    let P_max := m188c_dabMaxPower n V_1 V_2 f_sw L_k
+    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+      v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
+      m188g_gdsPoly5NetDx v = 0 ∧
+      m188g_gdsPoly5NetDy v = 0 ∧
+      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+     (∀ a b : Fin N, a ≠ b →
+       m188e_sameLayerSep2D
+         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       (∀ px py : F,
+         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+    ((0 : F) < K_dab ∧ (0 : F) < P_max ∧
+     m188c_dabForwardPower n V_1 V_2 f_sw L_k 0 = 0) := by
+  have hDab := m188_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem
+    n V_1 V_2 f_sw L_k hn hV1 hV2 hf hLk
+  exact ⟨m188_ir_base_universal_compiler_signoff spec_universal_solar_mppt_dab_microgrid
+      r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
+      xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
+    ⟨hDab.1.1, hDab.1.2, hDab.2.2.1.1⟩⟩
+
+#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_certificate
+#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_m188_signoff
 
 end M188UniversalIrSpecs
+end AxiomaticCircuits

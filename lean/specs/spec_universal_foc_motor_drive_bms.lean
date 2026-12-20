@@ -1,3 +1,5 @@
+import specs.spec_m188_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -7,174 +9,10 @@ Cascode AFE + `12-bit` SAR ADC + Synchronous PWM Deadtime FSM + Bandgap Referenc
 (Partitioned `Sky130A` FOC Controller ASIC + `4`-Layer `2 oz` `48 V / 15 A` Power Stage PCB)
 -/
 
+namespace AxiomaticCircuits
 namespace M188UniversalIrSpecs
 
-/-- Open basis of 16 compositional physical hardware primitive cell operators (`T188.3`). -/
-inductive PrimCellIr where
-  | zobel_match (r0_ohm atten_num atten_den : Nat)
-  | biquad_filter (f0_hz q_num q_den : Nat)
-  | sc_integrator (f_clk_hz c_unit_ff gain_num gain_den : Nat)
-  | gmc_stage (gm_ns c_int_ff : Nat)
-  | antoniou_gyrator (r_gyr_ohm c_load_pf : Nat)
-  | mvm_crossbar (rows cols unit_r_kohm : Nat)
-  | tia_summer (inputs_n rf_kohm : Nat)
-  | ota_gain_boost (gm_main_us a_aux_db v_sense_mv : Nat)
-  | bandgap_ref (vref_mv tc_ppm : Nat)
-  | pwm_canonical (f_sw_khz duty_num duty_den v_bus_mv : Nat)
-  | three_phase_bridge (v_bus_mv i_phase_ma f_pwm_khz deadtime_ns : Nat)
-  | dab_bridge (v_pri_mv v_sec_mv phase_num phase_den f_sw_khz : Nat)
-  | charge_pump (stages c_fly_pf v_in_mv v_out_mv : Nat)
-  | cmos_gate_network (in_bits out_bits nand2_equiv_gates : Nat)
-  | sync_fsm (in_bits out_bits state_bits clk_khz : Nat)
-  | sar_adc_cdac (bits f_sample_ksps vref_mv : Nat)
-
-/-- Open inductive Traced Symmetric Monoidal Hardware Graph IR (`T188.1`, `T188.2`). -/
-inductive HwGraphIr where
-  | prim (id : String) (op : PrimCellIr)
-  | seq (g1 g2 : HwGraphIr)
-  | par (g1 g2 : HwGraphIr)
-  | braid (m n : Nat)
-  | feedback (k : Nat) (loop_gain_num loop_gain_den : Nat) (g : HwGraphIr)
-
-/-- Open-PDK CMOS foundry physical target specification (`Sky130A` / `GF180MCU`). -/
-structure PdkTargetSpec where
-  pdk_name : String
-  dbu_nm : Nat
-  grid_nm : Nat
-  vdd_mv : Nat
-  io_vdd_mv : Nat
-  max_die_w_um : Nat
-  max_die_h_um : Nat
-  max_tap_dist_um : Nat
-  max_antenna_ratio : Nat
-
-/-- Multi-layer PCB stackup & IPC-2221 / IPC-7351B DFM specification. -/
-structure PcbStackupSpec where
-  layers : Nat
-  cu_oz : Nat
-  board_w_mm : Nat
-  board_h_mm : Nat
-  creepage_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-
-/-- Compile-time physical realizability envelope (`T188.4`). -/
-structure SafetyEnvelopeSpec where
-  v_max_mv : Nat
-  i_max_ma : Nat
-  p_thermal_max_mw : Nat
-  die_area_max_um2 : Nat
-  pcb_area_max_mm2 : Nat
-
-/-- Top-level domain-agnostic Universal Hardware Graph Specification. -/
-structure UniversalHardwareSpec where
-  spec_id : String
-  title : String
-  expected_in_ports : Nat
-  expected_out_ports : Nat
-  pdk_target : PdkTargetSpec
-  pcb_stackup : PcbStackupSpec
-  envelope : SafetyEnvelopeSpec
-  graph : HwGraphIr
-
-def primInPorts : PrimCellIr → Nat
-  | .zobel_match _ _ _ => 1
-  | .biquad_filter _ _ _ => 1
-  | .sc_integrator _ _ _ _ => 1
-  | .gmc_stage _ _ => 1
-  | .antoniou_gyrator _ _ => 1
-  | .mvm_crossbar _ cols _ => cols
-  | .tia_summer inputs_n _ => inputs_n
-  | .ota_gain_boost _ _ _ => 1
-  | .bandgap_ref _ _ => 1
-  | .pwm_canonical _ _ _ _ => 1
-  | .three_phase_bridge _ _ _ _ => 3
-  | .dab_bridge _ _ _ _ _ => 1
-  | .charge_pump _ _ _ _ => 1
-  | .cmos_gate_network in_bits _ _ => in_bits
-  | .sync_fsm in_bits _ _ _ => in_bits
-  | .sar_adc_cdac _ _ _ => 1
-
-def primOutPorts : PrimCellIr → Nat
-  | .zobel_match _ _ _ => 1
-  | .biquad_filter _ _ _ => 1
-  | .sc_integrator _ _ _ _ => 1
-  | .gmc_stage _ _ => 1
-  | .antoniou_gyrator _ _ => 1
-  | .mvm_crossbar rows _ _ => rows
-  | .tia_summer _ _ => 1
-  | .ota_gain_boost _ _ _ => 1
-  | .bandgap_ref _ _ => 1
-  | .pwm_canonical _ _ _ _ => 1
-  | .three_phase_bridge _ _ _ _ => 3
-  | .dab_bridge _ _ _ _ _ => 1
-  | .charge_pump _ _ _ _ => 1
-  | .cmos_gate_network _ out_bits _ => out_bits
-  | .sync_fsm _ out_bits _ _ => out_bits
-  | .sar_adc_cdac _ _ _ => 1
-
-def primMaxVoltageMv : PrimCellIr → Nat
-  | .pwm_canonical _ _ _ v_bus_mv => v_bus_mv
-  | .three_phase_bridge v_bus_mv _ _ _ => v_bus_mv
-  | .dab_bridge v_pri_mv v_sec_mv _ _ _ =>
-    if Nat.ble v_pri_mv v_sec_mv then v_sec_mv else v_pri_mv
-  | .charge_pump _ _ v_in_mv v_out_mv =>
-    if Nat.ble v_in_mv v_out_mv then v_out_mv else v_in_mv
-  | .sar_adc_cdac _ _ vref_mv =>
-    if Nat.ble vref_mv 1800 then 1800 else vref_mv
-  | .bandgap_ref vref_mv _ =>
-    if Nat.ble vref_mv 1800 then 1800 else vref_mv
-  | _ => 1800
-
-def inferGraphPorts : HwGraphIr → Option (Nat × Nat)
-  | .prim _ op => some (primInPorts op, primOutPorts op)
-  | .seq g1 g2 =>
-    match inferGraphPorts g1, inferGraphPorts g2 with
-    | some (m1, n1), some (m2, n2) =>
-      if Nat.beq n1 m2 then some (m1, n2) else none
-    | _, _ => none
-  | .par g1 g2 =>
-    match inferGraphPorts g1, inferGraphPorts g2 with
-    | some (m1, n1), some (m2, n2) => some (m1 + m2, n1 + n2)
-    | _, _ => none
-  | .braid m n => some (m + n, n + m)
-  | .feedback k _ den g =>
-    match inferGraphPorts g with
-    | some (mTotal, nTotal) =>
-      if Nat.ble k mTotal && Nat.ble k nTotal && Nat.blt 0 den then
-        some (mTotal - k, nTotal - k)
-      else
-        none
-    | none => none
-
-def countPrimCells : HwGraphIr → Nat
-  | .prim _ _ => 1
-  | .seq g1 g2 => countPrimCells g1 + countPrimCells g2
-  | .par g1 g2 => countPrimCells g1 + countPrimCells g2
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => countPrimCells g
-
-def maxGraphVoltageMv : HwGraphIr → Nat
-  | .prim _ op => primMaxVoltageMv op
-  | .seq g1 g2 =>
-    let v1 := maxGraphVoltageMv g1
-    let v2 := maxGraphVoltageMv g2
-    if Nat.ble v1 v2 then v2 else v1
-  | .par g1 g2 =>
-    let v1 := maxGraphVoltageMv g1
-    let v2 := maxGraphVoltageMv g2
-    if Nat.ble v1 v2 then v2 else v1
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => maxGraphVoltageMv g
-
-def countHvPcbPartitionCells (io_vdd_mv : Nat) : HwGraphIr → Nat
-  | .prim _ op => if Nat.blt io_vdd_mv (primMaxVoltageMv op) then 1 else 0
-  | .seq g1 g2 => countHvPcbPartitionCells io_vdd_mv g1 + countHvPcbPartitionCells io_vdd_mv g2
-  | .par g1 g2 => countHvPcbPartitionCells io_vdd_mv g1 + countHvPcbPartitionCells io_vdd_mv g2
-  | .braid _ _ => 0
-  | .feedback _ _ _ g => countHvPcbPartitionCells io_vdd_mv g
+universe u
 
 def foc_sky130_pdk : PdkTargetSpec where
   pdk_name := "sky130A"
@@ -247,16 +85,7 @@ def spec_universal_foc_motor_drive_bms : UniversalHardwareSpec where
   envelope := foc_safety_envelope
   graph := foc_closed_loop_graph
 
-/-- Zero-axiom constructive port-arity, HV `T188.43` partitioning, and DFM soundness certificate:
-    1. Traced closed-loop FOC graph `foc_closed_loop_graph` is well-typed with exact `3 -> 3`
-       phase port signature (`inferGraphPorts = some (3, 3)`),
-    2. Integrates `10` mixed-domain cells across `48 V` `3`-phase power switching, Clarke-Park
-       `2x2` analog rotation MVM, `84 dB` gain-boosted Kelvin OTA, `12-bit` (`4096`-code) `500 kSPS`
-       SAR ADC, `20 MHz` `50 ns`-deadtime SVPWM FSM, and `1.200 V` bandgap reference,
-    3. Peak voltage `48000 mV` (`48 V`) strictly exceeds `Sky130A` `3300 mV` IO oxide limit on
-       exactly `1` primitive cell (`bldc_3ph_bridge_48v`), triggering automatic `T188.43`
-       off-die PCB power-stage partitioning with Kelvin sense bondwires,
-    4. `48 V * 15 A = 720 W` phase rating and PCB/die envelopes satisfy all `T188.4` guardrails. -/
+/-- Zero-axiom constructive port-arity, HV `T188.43` partitioning, and DFM soundness certificate. -/
 theorem spec_universal_foc_motor_drive_bms_certificate :
     let s := spec_universal_foc_motor_drive_bms
     (inferGraphPorts s.graph = some (s.expected_in_ports, s.expected_out_ports)) ∧
@@ -278,6 +107,62 @@ theorem spec_universal_foc_motor_drive_bms_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-#print axioms M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_certificate
+/-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
+    `48 V` `3-Phase` FOC BLDC Motor Drive & BMS SoC/PCB, invoking:
+    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `m188_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis` (`T188.13`). -/
+theorem spec_universal_foc_motor_drive_bms_m188_signoff
+    {F : Type u} [OrderedField F]
+    (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
+    {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
+    (xLo xHi : Fin N → F) (t : Fin N → Nat)
+    (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
+    (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
+    (h_sched : ∀ a b : Fin N, a ≠ b →
+      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+    (V_dc s_a s_b s_c : F) :
+    let s := spec_universal_foc_motor_drive_bms
+    let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
+    let hom := lowerSpecToGraphHom (F := F) s gain
+    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    let p := m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c
+    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+      v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
+      m188g_gdsPoly5NetDx v = 0 ∧
+      m188g_gdsPoly5NetDy v = 0 ∧
+      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+     (∀ a b : Fin N, a ≠ b →
+       m188e_sameLayerSep2D
+         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       (∀ px py : F,
+         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+    ((p.1 + p.2.1) + p.2.2 = 0 ∧
+     m188c_clarkeZero p.1 p.2.1 p.2.2 = 0 ∧
+     m188c_clarkeAlpha p.1 p.2.1 p.2.2 = p.1) := by
+  have h3ph := m188_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis (F := F)
+  have hZero : (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).1 +
+      (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1 +
+      (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 = 0 := h3ph.1 V_dc s_a s_b s_c
+  have hClarke := h3ph.2.1
+    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).1
+    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1
+    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 hZero
+  exact ⟨m188_ir_base_universal_compiler_signoff spec_universal_foc_motor_drive_bms
+      r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
+      xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
+    ⟨hZero, hClarke.1, hClarke.2⟩⟩
+
+#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_certificate
+#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_m188_signoff
 
 end M188UniversalIrSpecs
+end AxiomaticCircuits

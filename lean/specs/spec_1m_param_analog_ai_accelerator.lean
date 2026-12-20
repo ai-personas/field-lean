@@ -1,3 +1,5 @@
+import specs.spec_m187_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -9,101 +11,11 @@ Weight Frames + `16`-Channel `16`-Bit Multiplying DAC + `OPA4197` Low-Offset FET
 Virtual-Ground Shielding, and Star `AGND`/`DGND` Single-Point Bridge on `4`-Layer `50 Ohm` FR-4.
 -/
 
-namespace M187FormalSpecs
+namespace AxiomaticCircuits
 
-/-- Exact constructive non-negative rational parameter `num / den` (`0` quotient axioms). -/
-structure RationalVal where
-  num : Nat
-  den : Nat
+open M187FormalSpecs
 
-/-- Electrical boundary port specification. -/
-structure PortSpec where
-  port_name : String
-  num_terminals : Nat
-  nominal_voltage_mv : Nat
-  impedance_ohm : Nat
-  isolated : Bool
-
-/-- Multi-layer PCB foundry & IPC-2221 / IPC-7351B / Excellon DFM rule specification. -/
-structure FabRuleSpec where
-  board_w_mm : Nat
-  board_h_mm : Nat
-  layer_count : Nat
-  copper_weight_oz : Nat
-  copper_thickness_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-  min_annular_ring_um : Nat
-  hv_creepage_min_um : Nat
-  pcb_thickness_um : Nat
-
-/-- Isolated high-efficiency SMPS power-conversion domain target. -/
-structure PowerTarget where
-  vin_ac_rms_v : Nat
-  vbus_pfc_v : Nat
-  vout_dc_v : Nat
-  pout_w : Nat
-  iout_max_a : RationalVal
-  pfc_phases : Nat
-  pfc_interleave_deg : Nat
-  llc_freq_khz : Nat
-  xfmr_pri_turns : Nat
-  xfmr_sec_turns : Nat
-  xfmr_core : String
-  sync_rect_parallel_count : Nat
-  sync_rect_vds_v : Nat
-  sync_rect_rdson_uohm : Nat
-  hv_creepage_trench_um : Nat
-  efficiency_min_pct : Nat
-  tj_max_c : Nat
-
-/-- Tiled Analog AI In-Memory / MDAC-TIA Matrix-Vector Accelerator domain target. -/
-structure AnalogAiTarget where
-  total_params : Nat
-  matrix_rows : Nat
-  matrix_cols : Nat
-  num_tiles : Nat
-  tile_rows : Nat
-  tile_cols : Nat
-  physical_synapses_per_tile : Nat
-  qspi_flash_mbits : Nat
-  mdac_channels : Nat
-  mdac_bits : Nat
-  adc_bits : Nat
-  enob_min_bits : Nat
-  controlled_z0_ohm : Nat
-  wire_ir_drop_prewarp : Bool
-  driven_guard_ring : Bool
-  star_agnd_dgnd : Bool
-
-/-- Zero-Drift Constant-Resistance Zobel RF & Precision Sensor AFE domain target. -/
-structure AfeTarget where
-  r0_ohm : Nat
-  passband_gain : RationalVal
-  notch_freq_hz : Nat
-  notch_rej_min_db : Nat
-  esr_copper_preabsorb : Bool
-  common_centroid_bridge : Bool
-  moore_shannon_quad_load : Bool
-  esd_tvs_clamp : Bool
-
-/-- Tagged union of formal hardware synthesis target domains. -/
-inductive DomainTarget where
-  | power (target : PowerTarget)
-  | analogAi (target : AnalogAiTarget)
-  | afe (target : AfeTarget)
-
-/-- Top-level machine-checkable Formal Hardware Specification for direct Lean-to-Fab compilation. -/
-structure FormalHardwareSpec where
-  spec_id : String
-  title : String
-  input_port : PortSpec
-  output_port : PortSpec
-  fab_rules : FabRuleSpec
-  domain : DomainTarget
-  bom_budget_cents : Nat
+universe u
 
 /-- Domain target for the `1,048,576`-parameter (`16 x 256 x 256`) Analog AI MVM Accelerator. -/
 def analog_ai_1m_target : AnalogAiTarget where
@@ -170,15 +82,7 @@ private theorem nat_add_sub_cancel (a b : Nat) : (a + b) - b = a := by
     exact ih
 
 /-- Zero-axiom constructive consistency & signal-integrity certificate for
-    `spec_1m_param_analog_ai_accelerator`:
-    1. Exact tiled parameter factorization `16 * (256 * 256) = 1048576` and `1024 * 1024 = 1048576`,
-    2. Weight-frame streaming factorization `(256 * 256 / 64) * (16 * 64) = 1024 * 1024 = 1048576`
-       and `64-Mbit` QSPI storage capacity `1048576 * 16 <= 64 * 1048576` (`4x` weight-bank headroom),
-    3. Exact wire IR-drop pre-warping cancellation `(g_target + g_wire_loss) - g_wire_loss = g_target`
-       and exact driven-guard virtual-ground leakage elimination `(v_vgnd - v_vgnd) * g_surf = 0`,
-    4. Architectural flags (`wire_ir_drop_prewarp`, `driven_guard_ring`, `star_agnd_dgnd`),
-       `12`-bit ENOB margin inside `16`-bit MDAC/SAR-ADC conversion (`12 + 4 <= 16`), and
-       Excellon annular-ring & aspect-ratio DFM compliance. -/
+    `spec_1m_param_analog_ai_accelerator`. -/
 theorem spec_1m_param_analog_ai_consistency_certificate :
     let t := analog_ai_1m_target
     let f := analog_ai_1m_fab_rules
@@ -207,6 +111,58 @@ theorem spec_1m_param_analog_ai_consistency_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-end M187FormalSpecs
+/-- `Module_187` compiler-backed foundry signoff theorem for `spec_1m_param_analog_ai_accelerator`:
+    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    closure, solder-mask web no-sliver, Excellon via DFM),
+    `m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion`
+    (exact zero-error wire IR-drop conductance pre-warping over `[OrderedField F]`), and
+    `m187_guard_ring_driven_shield_leakage_current_annihilation` (virtual-ground guard-ring
+    leakage elimination). -/
+theorem spec_1m_param_analog_ai_m187_foundry_signoff
+    {F : Type u} [OrderedField F]
+    {a b c : Nat}
+    (T1 : m187a_PcbTile F a b)
+    (T2 : m187a_PcbTile F b c)
+    (hH : T1.height = T2.height)
+    (hL : T1.layerCount = T2.layerCount)
+    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance analog_ai_1m_fab_rules))
+    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance analog_ai_1m_fab_rules))
+    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance analog_ai_1m_fab_rules))
+    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance analog_ai_1m_fab_rules))
+    (N : Nat) (q : F) (hq : (0 : F) < q)
+    (p : Fin (N + 1) → F)
+    (ix iy : Fin (N + 1) → Int)
+    (x_pad1_right d_cu e_mask w_web_min : F)
+    (he_mask : (0 : F) ≤ e_mask)
+    (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_1m_param_analog_ai_accelerator).dDrill)
+    (r_w G_target : F)
+    (hG_pos : (0 : F) < G_target)
+    (hRW : r_w * G_target < 1)
+    (st : m187g_DrivenGuardRingState F)
+    (hGuardZero : st.δv_buf = 0) :
+    let dMin : F := fabMinClearance analog_ai_1m_fab_rules
+    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
+    let G_phys : F := m187f_prewarpConductance r_w G_target
+    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (m187i_gerberContourStep px) = 0 ∧
+      finSum N (m187i_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
+      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    ((0 : F) < G_phys ∧ m187f_seriesCorruptedConductance r_w G_phys = G_target) ∧
+    (st.i_leak_guarded = 0) := by
+  intro dMin px py G_phys
+  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+    spec_1m_param_analog_ai_accelerator T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
+    N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
+  have hPrewarp :=
+    (m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion.2.1)
+      r_w G_target hG_pos hRW
+  have hGuard :=
+    (m187_guard_ring_driven_shield_leakage_current_annihilation.1 st).2.1 hGuardZero
+  exact ⟨hBase.1, hBase.2.1, ⟨hPrewarp.2.1, hPrewarp.2.2.2.2⟩, hGuard.1⟩
 
-#print axioms M187FormalSpecs.spec_1m_param_analog_ai_consistency_certificate
+end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.spec_1m_param_analog_ai_consistency_certificate
+#print axioms AxiomaticCircuits.spec_1m_param_analog_ai_m187_foundry_signoff

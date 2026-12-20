@@ -1,3 +1,5 @@
+import specs.spec_m187_ir_base
+
 set_option autoImplicit false
 
 /-!
@@ -9,69 +11,11 @@ set_option autoImplicit false
 (`4`-Layer `3 oz` `105 um` Heavy-Copper PCB with `8000 um` `8.0 mm` Reinforced `800 V` Trench)
 -/
 
-namespace M187FormalSpecs
+namespace AxiomaticCircuits
 
-/-- Exact constructive non-negative rational parameter `num / den` (`0` quotient axioms). -/
-structure RationalVal where
-  num : Nat
-  den : Nat
+open M187FormalSpecs
 
-/-- Electrical boundary port specification. -/
-structure PortSpec where
-  port_name : String
-  num_terminals : Nat
-  nominal_voltage_mv : Nat
-  impedance_ohm : Nat
-  isolated : Bool
-
-/-- Multi-layer PCB foundry & IPC-2221 / IPC-7351B / Excellon DFM rule specification. -/
-structure FabRuleSpec where
-  board_w_mm : Nat
-  board_h_mm : Nat
-  layer_count : Nat
-  copper_weight_oz : Nat
-  copper_thickness_um : Nat
-  min_trace_um : Nat
-  min_clearance_um : Nat
-  min_via_drill_um : Nat
-  min_via_pad_um : Nat
-  min_annular_ring_um : Nat
-  hv_creepage_min_um : Nat
-  pcb_thickness_um : Nat
-
-/-- Isolated high-efficiency SMPS power-conversion domain target. -/
-structure PowerTarget where
-  vin_ac_rms_v : Nat
-  vbus_pfc_v : Nat
-  vout_dc_v : Nat
-  pout_w : Nat
-  iout_max_a : RationalVal
-  pfc_phases : Nat
-  pfc_interleave_deg : Nat
-  llc_freq_khz : Nat
-  xfmr_pri_turns : Nat
-  xfmr_sec_turns : Nat
-  xfmr_core : String
-  sync_rect_parallel_count : Nat
-  sync_rect_vds_v : Nat
-  sync_rect_rdson_uohm : Nat
-  hv_creepage_trench_um : Nat
-  efficiency_min_pct : Nat
-  tj_max_c : Nat
-
-/-- Tagged union of formal hardware synthesis target domains. -/
-inductive DomainTarget where
-  | power (target : PowerTarget)
-
-/-- Top-level machine-checkable Formal Hardware Specification for direct Lean-to-Fab compilation. -/
-structure FormalHardwareSpec where
-  spec_id : String
-  title : String
-  input_port : PortSpec
-  output_port : PortSpec
-  fab_rules : FabRuleSpec
-  domain : DomainTarget
-  bom_budget_cents : Nat
+universe u
 
 /-- Power-stage target for the `3,200 W` (`800 V` EV bus to `48 V @ 66.67 A`) isolated ZVS LLC converter. -/
 def ev_3kw2_power_target : PowerTarget where
@@ -128,17 +72,7 @@ def spec_3kw2_800v_ev_to_48v_zvs_llc : FormalHardwareSpec where
   domain := DomainTarget.power ev_3kw2_power_target
   bom_budget_cents := 8500
 
-/-- Zero-axiom constructive consistency & DFM soundness certificate for `spec_3kw2_800v_ev_to_48v_zvs_llc`:
-    1. Half-bridge LLC primary swing `800 / 2 = 400 V` through planar `25:3` turns ratio yields
-       exact nominal volt-second output `400 * 3 / 25 = 48 V` (`400 * 3 = 48 * 25 = 1200`),
-    2. Full-load rational output current `200 / 3 A` (`66.67 A`) satisfies `48 * 200 = 3200 * 3 = 9600`,
-    3. `3`-phase `120°` interleaving spans exact `360°` phase symmetry (`3 * 120 = 360`),
-    4. `8x` parallel `1.8 mOhm` (`1800 uOhm`) `80 V` synchronous rectifiers achieve `225 uOhm`
-       effective resistance (`1.0 W` SR conduction loss at `66.67 A`, well inside the `96 W` total
-       loss budget at `97%` minimum efficiency on `3,200 W`),
-    5. Primary-secondary isolation trench satisfies `800 V` reinforced creepage `>= 8000 um` (`8.0 mm`),
-       `3 oz` (`105 um`) heavy copper meets automotive busbar ampacity, and `300 um` thermal vias
-       satisfy annular-ring (`300 + 2*150 <= 650`) and plating aspect-ratio (`1600 <= 8*300`) rules. -/
+/-- Zero-axiom constructive consistency & DFM soundness certificate for `spec_3kw2_800v_ev_to_48v_zvs_llc`. -/
 theorem spec_3kw2_800v_ev_consistency_certificate :
     let p := ev_3kw2_power_target
     let f := ev_3kw2_fab_rules
@@ -167,6 +101,63 @@ theorem spec_3kw2_800v_ev_consistency_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-end M187FormalSpecs
+/-- `Module_187` compiler-backed foundry signoff theorem for `spec_3kw2_800v_ev_to_48v_zvs_llc`:
+    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    closure, solder-mask web no-sliver, Excellon annular-ring/aspect-ratio DFM) and
+    `m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`8000 um` reinforced
+    `800 V` EV trench). -/
+theorem spec_3kw2_800v_ev_m187_foundry_signoff
+    {F : Type u} [OrderedField F]
+    {a b c : Nat}
+    (T1 : m187a_PcbTile F a b)
+    (T2 : m187a_PcbTile F b c)
+    (hH : T1.height = T2.height)
+    (hL : T1.layerCount = T2.layerCount)
+    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance ev_3kw2_fab_rules))
+    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance ev_3kw2_fab_rules))
+    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance ev_3kw2_fab_rules))
+    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance ev_3kw2_fab_rules))
+    (N : Nat) (q : F) (hq : (0 : F) < q)
+    (p : Fin (N + 1) → F)
+    (ix iy : Fin (N + 1) → Int)
+    (x_pad1_right d_cu e_mask w_web_min : F)
+    (he_mask : (0 : F) ≤ e_mask)
+    (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc).dDrill)
+    (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
+    (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
+    (hVbus_nn : (0 : F) ≤ m187i_natCast ev_3kw2_power_target.vbus_pfc_v)
+    (hW_trench :
+      m187b_minTrenchRule c_creep (m187i_natCast ev_3kw2_power_target.vbus_pfc_v) d_base ≤
+      m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um)
+    (hrib : (0 : F) ≤ h_rib)
+    (hpri : x_p ≤ X_pri_max)
+    (hsec : X_pri_max + m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um ≤ x_s) :
+    let dMin : F := fabMinClearance ev_3kw2_fab_rules
+    let v : m187a_ExcellonViaSpec F := specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc
+    let aMin : F := fabMinAnnularRing ev_3kw2_fab_rules
+    let wTrench : F := m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um
+    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
+    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (m187i_gerberContourStep px) = 0 ∧
+      finSum N (m187i_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
+      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    (aMin ≤ (v.dPad - v.dDrill) / 2 ↔ v.dDrill + 2 * aMin ≤ v.dPad) ∧
+    (∀ alphaMax : F, v.tPcb / v.dDrill ≤ alphaMax ↔ v.tPcb ≤ alphaMax * v.dDrill) ∧
+    (wTrench ≤ x_s - x_p ∧
+     sq wTrench ≤ m187b_euclidDistSq2D x_p y_p x_s y_s) := by
+  intro dMin v aMin wTrench px py
+  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+    spec_3kw2_800v_ev_to_48v_zvs_llc T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
+    N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
+  have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
+    c_creep (m187i_natCast ev_3kw2_power_target.vbus_pfc_v) d_base wTrench
+    X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
+  exact ⟨hBase.1, hBase.2.1, hBase.2.2.2.2.1, hBase.2.2.2.2.2,
+         ⟨hCreep.1.2.2.1, hCreep.2.1⟩⟩
 
-#print axioms M187FormalSpecs.spec_3kw2_800v_ev_consistency_certificate
+end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.spec_3kw2_800v_ev_consistency_certificate
+#print axioms AxiomaticCircuits.spec_3kw2_800v_ev_m187_foundry_signoff

@@ -1,0 +1,398 @@
+import modules.Module_189
+
+set_option autoImplicit false
+
+/-!
+# Shared M189 Synchronous RTL + Mixed-Signal SoC Graph IR Base
+
+Factors out the 18 shared M189 SoC specification declarations used across all
+`spec_sync_*.lean` specifications and replaces the unsound boolean-OR
+`hasStateOrAnalogCut` check (Issue #2) with a sound per-port combinational
+dependency tracker `combPortDep` and `k`-step transitive feedback closure.
+-/
+
+namespace AxiomaticCircuits
+namespace M189SyncMixedSocSpecs
+
+/-- Open compositional basis of 10 Synchronous Digital RTL + 14 Analog/RF/Power Mixed-Signal primitives. -/
+inductive SyncMixedPrimIr where
+  -- 10 Synchronous Digital RTL Primitives
+  | reg_stage (width init_val : Nat)
+  | kogge_stone_alu (width op_code : Nat)
+  | booth_wallace_mac (width acc_bits : Nat)
+  | transposed_fir (width taps : Nat)
+  | cic_decimator (width stages ratio : Nat)
+  | cordic_rotator (width stages : Nat)
+  | rv32i_forwarding_core (imem_words reg_count : Nat)
+  | icg_clock_gate (fanout_ffs act_pct : Nat)
+  | gray_cdc_fifo (width depth_log2 : Nat)
+  | scan_dft_fsm (in_bits out_bits state_bits clk_mhz : Nat)
+  -- 14 Analog / RF / Power Mixed-Signal Primitives
+  | zobel_match (r0_ohm atten_num atten_den : Nat)
+  | biquad_filter (f0_hz q_num q_den : Nat)
+  | sc_integrator (f_clk_hz c_unit_ff gain_num gain_den : Nat)
+  | gmc_stage (gm_ns c_int_ff : Nat)
+  | antoniou_gyrator (r_gyr_ohm c_load_pf : Nat)
+  | mvm_crossbar (rows cols unit_r_kohm : Nat)
+  | tia_summer (inputs_n rf_kohm : Nat)
+  | ota_gain_boost (gm_main_us a_aux_db v_sense_mv : Nat)
+  | bandgap_ref (vref_mv tc_ppm : Nat)
+  | pwm_canonical (f_sw_khz duty_num duty_den v_bus_mv : Nat)
+  | three_phase_bridge (v_bus_mv i_phase_ma f_pwm_khz deadtime_ns : Nat)
+  | dab_bridge (v_pri_mv v_sec_mv phase_num phase_den f_sw_khz : Nat)
+  | charge_pump (stages c_fly_pf v_in_mv v_out_mv : Nat)
+  | sar_adc_cdac (bits f_sample_ksps vref_mv : Nat)
+
+/-- Open inductive Synchronous + Mixed-Signal Traced Monoidal SoC Graph IR (`T189.1`). -/
+inductive SyncMixedGraphIr where
+  | prim (id : String) (op : SyncMixedPrimIr)
+  | seq (g1 g2 : SyncMixedGraphIr)
+  | par (g1 g2 : SyncMixedGraphIr)
+  | braid (m n : Nat)
+  | feedback_comb (k : Nat) (loop_gain_num loop_gain_den : Nat) (g : SyncMixedGraphIr)
+  | feedback_reg (k : Nat) (reg_width init_val : Nat) (g : SyncMixedGraphIr)
+
+/-- Multi-corner `OCV` Static Timing Analysis, `H`-Tree `CTS`, `ICG`, `DFT` & Dual-`Vt` target. -/
+structure ClockTimingTargetSpec where
+  f_clk_mhz : Nat
+  period_ps : Nat
+  uncertainty_ps : Nat
+  ocv_late_pct : Nat
+  ocv_early_pct : Nat
+  htree_levels : Nat
+  enable_icg : Bool
+  enable_full_scan : Bool
+  enable_dual_vt : Bool
+
+/-- Open-PDK Standard-Cell (`unithd`) + Analog Macro physical target (`Sky130A` / `GF180MCU`). -/
+structure PdkTargetSpec where
+  pdk_name : String
+  dbu_nm : Nat
+  grid_nm : Nat
+  vdd_mv : Nat
+  io_vdd_mv : Nat
+  unithd_site_w_nm : Nat
+  unithd_site_h_nm : Nat
+  max_tap_dist_nm : Nat
+  max_antenna_ratio : Nat
+
+/-- Companion multi-layer COTS PCB stackup & IPC-2221 / IPC-7351B DFM specification. -/
+structure PcbStackupSpec where
+  layers : Nat
+  cu_oz : Nat
+  board_w_mm : Nat
+  board_h_mm : Nat
+  creepage_um : Nat
+  min_trace_um : Nat
+  min_clearance_um : Nat
+  min_via_drill_um : Nat
+  min_via_pad_um : Nat
+
+/-- Compile-time physical realizability & timing envelope (`T188.4`, `T189.4`, `T189.5`). -/
+structure SafetyEnvelopeSpec where
+  v_max_mv : Nat
+  i_max_ma : Nat
+  p_thermal_max_mw : Nat
+  die_area_max_um2 : Nat
+  pcb_area_max_mm2 : Nat
+
+/-- Top-level Synchronous RTL + Mixed-Signal SoC Hardware Specification. -/
+structure SyncMixedSocSpec where
+  spec_id : String
+  title : String
+  expected_in_ports : Nat
+  expected_out_ports : Nat
+  clock_timing : ClockTimingTargetSpec
+  pdk_target : PdkTargetSpec
+  pcb_stackup : PcbStackupSpec
+  envelope : SafetyEnvelopeSpec
+  graph : SyncMixedGraphIr
+
+def primInPorts : SyncMixedPrimIr → Nat
+  | .reg_stage _ _ => 1
+  | .kogge_stone_alu _ _ => 2
+  | .booth_wallace_mac _ _ => 1
+  | .transposed_fir _ _ => 1
+  | .cic_decimator _ _ _ => 1
+  | .cordic_rotator _ _ => 2
+  | .rv32i_forwarding_core _ _ => 1
+  | .icg_clock_gate _ _ => 1
+  | .gray_cdc_fifo _ _ => 1
+  | .scan_dft_fsm in_bits _ _ _ => in_bits
+  | .zobel_match _ _ _ => 1
+  | .biquad_filter _ _ _ => 1
+  | .sc_integrator _ _ _ _ => 1
+  | .gmc_stage _ _ => 1
+  | .antoniou_gyrator _ _ => 1
+  | .mvm_crossbar _ cols _ => cols
+  | .tia_summer inputs_n _ => inputs_n
+  | .ota_gain_boost _ _ _ => 1
+  | .bandgap_ref _ _ => 1
+  | .pwm_canonical _ _ _ _ => 1
+  | .three_phase_bridge _ _ _ _ => 3
+  | .dab_bridge _ _ _ _ _ => 1
+  | .charge_pump _ _ _ _ => 1
+  | .sar_adc_cdac _ _ _ => 1
+
+def primOutPorts : SyncMixedPrimIr → Nat
+  | .reg_stage _ _ => 1
+  | .kogge_stone_alu _ _ => 1
+  | .booth_wallace_mac _ _ => 1
+  | .transposed_fir _ _ => 1
+  | .cic_decimator _ _ _ => 1
+  | .cordic_rotator _ _ => 2
+  | .rv32i_forwarding_core _ _ => 1
+  | .icg_clock_gate _ _ => 1
+  | .gray_cdc_fifo _ _ => 1
+  | .scan_dft_fsm _ out_bits _ _ => out_bits
+  | .zobel_match _ _ _ => 1
+  | .biquad_filter _ _ _ => 1
+  | .sc_integrator _ _ _ _ => 1
+  | .gmc_stage _ _ => 1
+  | .antoniou_gyrator _ _ => 1
+  | .mvm_crossbar rows _ _ => rows
+  | .tia_summer _ _ => 1
+  | .ota_gain_boost _ _ _ => 1
+  | .bandgap_ref _ _ => 1
+  | .pwm_canonical _ _ _ _ => 1
+  | .three_phase_bridge _ _ _ _ => 3
+  | .dab_bridge _ _ _ _ _ => 1
+  | .charge_pump _ _ _ _ => 1
+  | .sar_adc_cdac _ _ _ => 1
+
+def isDigitalRtlPrim : SyncMixedPrimIr → Bool
+  | .reg_stage _ _ => true
+  | .kogge_stone_alu _ _ => true
+  | .booth_wallace_mac _ _ => true
+  | .transposed_fir _ _ => true
+  | .cic_decimator _ _ _ => true
+  | .cordic_rotator _ _ => true
+  | .rv32i_forwarding_core _ _ => true
+  | .icg_clock_gate _ _ => true
+  | .gray_cdc_fifo _ _ => true
+  | .scan_dft_fsm _ _ _ _ => true
+  | _ => false
+
+/-- True iff primitive contains an edge-triggered state boundary or analog dynamical element
+    cutting digital combinational loops. -/
+def primCutsDigitalCombLoop : SyncMixedPrimIr → Bool
+  | .kogge_stone_alu _ _ => false
+  | .icg_clock_gate _ _ => false
+  | _ => true
+
+def primMaxVoltageMv : SyncMixedPrimIr → Nat
+  | .pwm_canonical _ _ _ v_bus_mv => v_bus_mv
+  | .three_phase_bridge v_bus_mv _ _ _ => v_bus_mv
+  | .dab_bridge v_pri_mv v_sec_mv _ _ _ =>
+    if Nat.ble v_pri_mv v_sec_mv then v_sec_mv else v_pri_mv
+  | .charge_pump _ _ v_in_mv v_out_mv =>
+    if Nat.ble v_in_mv v_out_mv then v_out_mv else v_in_mv
+  | _ => 1800
+
+def inferSocPorts : SyncMixedGraphIr → Option (Nat × Nat)
+  | .prim _ op => some (primInPorts op, primOutPorts op)
+  | .seq g1 g2 =>
+    match inferSocPorts g1, inferSocPorts g2 with
+    | some (m1, n1), some (m2, n2) =>
+      if Nat.beq n1 m2 then some (m1, n2) else none
+    | _, _ => none
+  | .par g1 g2 =>
+    match inferSocPorts g1, inferSocPorts g2 with
+    | some (m1, n1), some (m2, n2) => some (m1 + m2, n1 + n2)
+    | _, _ => none
+  | .braid m n => some (m + n, n + m)
+  | .feedback_comb k _ den g =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      if Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 den then
+        some (mTot - k, nTot - k)
+      else
+        none
+    | none => none
+  | .feedback_reg k reg_w _ g =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      if Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 reg_w then
+        some (mTot - k, nTot - k)
+      else
+        none
+    | none => none
+
+/-- Computable bounded existential check `∃ w < n, p w = true`. -/
+def anyFin : Nat → (Nat → Bool) → Bool
+  | 0, _ => false
+  | n + 1, p => anyFin n p || p n
+
+/-- Computable bounded universal check `∀ w < n, p w = true`. -/
+def allFin : Nat → (Nat → Bool) → Bool
+  | 0, _ => true
+  | n + 1, p => allFin n p && p n
+
+/-- One-or-more-step transitive reachability in `k` feedback lanes across `1 .. steps` hops. -/
+def fbReach (k : Nat) (step : Nat → Nat → Bool) : Nat → Nat → Nat → Bool
+  | 0, _, _ => false
+  | s + 1, u, v =>
+    step u v || anyFin k (fun w => fbReach k step s u w && step w v)
+
+/-- Sound per-port combinational dependency tracker: returns `true` iff input port `src`
+    has an unbroken register-free/analog-free combinational path to output port `dst`. -/
+def combPortDep : SyncMixedGraphIr → Nat → Nat → Bool
+  | .prim _ op, src, dst =>
+    if primCutsDigitalCombLoop op then
+      false
+    else
+      Nat.blt src (primInPorts op) && Nat.blt dst (primOutPorts op)
+  | .seq g1 g2, src, dst =>
+    match inferSocPorts g1, inferSocPorts g2 with
+    | some (m1, n1), some (m2, n2) =>
+      if Nat.beq n1 m2 && Nat.blt src m1 && Nat.blt dst n2 then
+        anyFin n1 (fun w => combPortDep g1 src w && combPortDep g2 w dst)
+      else
+        false
+    | _, _ => false
+  | .par g1 g2, src, dst =>
+    match inferSocPorts g1, inferSocPorts g2 with
+    | some (m1, n1), some (m2, n2) =>
+      if Nat.blt src m1 && Nat.blt dst n1 then
+        combPortDep g1 src dst
+      else if Nat.ble m1 src && Nat.blt src (m1 + m2) &&
+              Nat.ble n1 dst && Nat.blt dst (n1 + n2) then
+        combPortDep g2 (src - m1) (dst - n1)
+      else
+        false
+    | _, _ => false
+  | .braid m n, src, dst =>
+    (Nat.blt src m && Nat.beq dst (src + n)) ||
+    (Nat.ble m src && Nat.blt src (m + n) && Nat.beq (dst + m) src)
+  | .feedback_reg k reg_w _ g, src, dst =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      if Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 reg_w then
+        Nat.blt src (mTot - k) && Nat.blt dst (nTot - k) && combPortDep g src dst
+      else
+        false
+    | none => false
+  | .feedback_comb k _ den g, src, dst =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      if Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 den then
+        let m := mTot - k
+        let n := nTot - k
+        if Nat.blt src m && Nat.blt dst n then
+          let step := fun l1 l2 => combPortDep g (m + l1) (n + l2)
+          let reach := fbReach k step k
+          combPortDep g src dst ||
+            anyFin k (fun l1 =>
+              combPortDep g src (n + l1) &&
+              anyFin k (fun l2 =>
+                (Nat.beq l1 l2 || reach l1 l2) && combPortDep g (m + l2) dst))
+        else
+          false
+      else
+        false
+    | none => false
+
+/-- Sound compile-time combinational-loop freedom guard (`T189.4`):
+    every `.feedback_comb` sub-graph is port-valid, internally loop-free, and has zero
+    combinational self-loops in the `k`-step transitive closure of its feedback submatrix. -/
+def isCombLoopFree : SyncMixedGraphIr → Bool
+  | .prim _ _ => true
+  | .seq g1 g2 => isCombLoopFree g1 && isCombLoopFree g2
+  | .par g1 g2 => isCombLoopFree g1 && isCombLoopFree g2
+  | .braid _ _ => true
+  | .feedback_reg k reg_w _ g =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 reg_w && isCombLoopFree g
+    | none => false
+  | .feedback_comb k _ den g =>
+    match inferSocPorts g with
+    | some (mTot, nTot) =>
+      if Nat.ble k mTot && Nat.ble k nTot && Nat.blt 0 den then
+        let m := mTot - k
+        let n := nTot - k
+        let step := fun l1 l2 => combPortDep g (m + l1) (n + l2)
+        let reach := fbReach k step k
+        isCombLoopFree g && allFin k (fun l => !(reach l l))
+      else
+        false
+    | none => false
+
+def countDigitalCells : SyncMixedGraphIr → Nat
+  | .prim _ op => if isDigitalRtlPrim op then 1 else 0
+  | .seq g1 g2 => countDigitalCells g1 + countDigitalCells g2
+  | .par g1 g2 => countDigitalCells g1 + countDigitalCells g2
+  | .braid _ _ => 0
+  | .feedback_comb _ _ _ g => countDigitalCells g
+  | .feedback_reg k _ _ g => k + countDigitalCells g
+
+def countAnalogCells : SyncMixedGraphIr → Nat
+  | .prim _ op => if isDigitalRtlPrim op then 0 else 1
+  | .seq g1 g2 => countAnalogCells g1 + countAnalogCells g2
+  | .par g1 g2 => countAnalogCells g1 + countAnalogCells g2
+  | .braid _ _ => 0
+  | .feedback_comb _ _ _ g => countAnalogCells g
+  | .feedback_reg _ _ _ g => countAnalogCells g
+
+def countHvOffDieCells (io_vdd_mv : Nat) : SyncMixedGraphIr → Nat
+  | .prim _ op => if Nat.blt io_vdd_mv (primMaxVoltageMv op) then 1 else 0
+  | .seq g1 g2 => countHvOffDieCells io_vdd_mv g1 + countHvOffDieCells io_vdd_mv g2
+  | .par g1 g2 => countHvOffDieCells io_vdd_mv g1 + countHvOffDieCells io_vdd_mv g2
+  | .braid _ _ => 0
+  | .feedback_comb _ _ _ g => countHvOffDieCells io_vdd_mv g
+  | .feedback_reg _ _ _ g => countHvOffDieCells io_vdd_mv g
+
+/-- Counterexample 1: 2-lane graph putting a registered primitive on lane 0 in parallel
+    with a pure combinational ALU on lane 1 inside `.seq`, then closing lane 1 with
+    `.feedback_comb` (naive `||` cut checking would falsely accept this!). -/
+def multiLaneBypassLoop : SyncMixedGraphIr :=
+  SyncMixedGraphIr.feedback_comb 1 1 1
+    (SyncMixedGraphIr.seq
+      (SyncMixedGraphIr.par
+        (SyncMixedGraphIr.prim "lane0_reg_cut" (SyncMixedPrimIr.reg_stage 16 0))
+        (SyncMixedGraphIr.par
+          (SyncMixedGraphIr.prim "lane1_icg_a" (SyncMixedPrimIr.icg_clock_gate 16 50))
+          (SyncMixedGraphIr.prim "lane1_icg_b" (SyncMixedPrimIr.icg_clock_gate 16 50))))
+      (SyncMixedGraphIr.par
+        (SyncMixedGraphIr.prim "lane0_reg_cut2" (SyncMixedPrimIr.reg_stage 16 0))
+        (SyncMixedGraphIr.prim "lane1_alu_comb" (SyncMixedPrimIr.kogge_stone_alu 16 0))))
+
+/-- Counterexample 2: outer `.feedback_comb` wrapping an inner `.feedback_reg` whose
+    registered feedback only guards lane 2 while lane 1 is a pure combinational bypass. -/
+def nestedRegBypassLoop : SyncMixedGraphIr :=
+  SyncMixedGraphIr.feedback_comb 1 1 1
+    (SyncMixedGraphIr.feedback_reg 1 16 0
+      (SyncMixedGraphIr.par
+        (SyncMixedGraphIr.prim "inner_reg_lane0" (SyncMixedPrimIr.reg_stage 16 0))
+        (SyncMixedGraphIr.par
+          (SyncMixedGraphIr.prim "inner_comb_bypass_lane1" (SyncMixedPrimIr.icg_clock_gate 16 50))
+          (SyncMixedGraphIr.prim "inner_reg_fb_lane2" (SyncMixedPrimIr.reg_stage 16 0)))))
+
+/-- **Soundness Theorem 1 (Issue #2 Regression Rejection)**:
+    Both `multiLaneBypassLoop` (registered lane 0 + combinational ALU lane 1 inside `.seq`)
+    and `nestedRegBypassLoop` (outer `.feedback_comb` wrapping inner `.feedback_reg` with a
+    combinational bypass lane) are port-valid yet rejected by the sound per-port analyzer. -/
+theorem m189_spec_comb_loop_multi_lane_bypass_rejected :
+    inferSocPorts multiLaneBypassLoop = some (2, 1) ∧
+    isCombLoopFree multiLaneBypassLoop = false ∧
+    inferSocPorts nestedRegBypassLoop = some (1, 1) ∧
+    isCombLoopFree nestedRegBypassLoop = false :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **Soundness Theorem 2 (Bridge to `Module_189` `T189.4`)**:
+    Any finite combinational netlist `G : m189a_CombNetGraph V E` certified by a strict
+    topological rank witness `m189a_CombDagCert G rank` rejects all closed walks
+    `m189a_CombWalk G v v`. -/
+theorem m189_spec_topological_rank_soundness_bridge.{u}
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : m189a_CombNetGraph V E) (rank : Fin V → F)
+    (cert : m189a_CombDagCert G rank) :
+    ∀ v : Fin V, m189a_CombWalk G v v → False :=
+  ((m189_combinational_loop_freedom_topological_rank_certificate_dichotomy
+      (F := F) (Val := Unit)).2.2.2.2.1 cert).2.1
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_comb_loop_multi_lane_bypass_rejected
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_topological_rank_soundness_bridge
+
+end M189SyncMixedSocSpecs
+end AxiomaticCircuits
