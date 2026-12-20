@@ -24147,7 +24147,8 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
     2. `(ω₊ + ω₋)² < (2 ω₀)²`, hence `ω₊ + ω₋ < 2 ω₀`,
     3. **Attractive London Dispersion Zero-Point Shift**:
        `(ħ / 2) * (ω₊ + ω₋) < ħ * ω₀` (coupling two neutral modes strictly lowers their combined
-       zero-point ground-state energy). -/
+       zero-point ground-state energy),
+    4. **Sub-Critical Stability Margin**: `0 < 1 - κ`. -/
 theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
     {F : Type u} [OrderedField F]
     (hbar w0 wPlus wMinus κ : F)
