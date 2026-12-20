@@ -88,39 +88,102 @@ def b01_dissipativeStepPortRel {F : Type u} [OrderedField F] (Q_loss : F) :
       finSum_congr (fun q => by rw [hvOut q, hiOut q])
     exact ⟨by rw [← hIn, ← hOut]; exact hbal, hnn⟩
 
-/-- Wrap an `M07` `MidpointSimulatorStep` as an `m177_ExtOpenPortRel F 1 1` morphism. -/
+/-- Wrap an `M07` `MidpointSimulatorStep` as an `m177_ExtOpenPortRel F 1 1` morphism, coupling
+    its intrinsic Joule dissipation `stepJoule s` with any additional port loss `Q_loss`. -/
 def b01_midpointStep_extOpenPort {F : Type u} [OrderedField F] {V E : Nat}
-    {G : CircuitGraph V E} (_s : MidpointSimulatorStep (F := F) G) (Q_loss : F) :
+    {G : CircuitGraph V E} (s : MidpointSimulatorStep (F := F) G) (Q_loss : F) :
     m177_ExtOpenPortRel F 1 1 :=
-  b01_dissipativeStepPortRel Q_loss
+  b01_dissipativeStepPortRel (stepJoule s + Q_loss)
 
-/-- Wrap an `M16` `UnifiedElectromagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism. -/
+/-- Wrap an `M16` `UnifiedElectromagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+    coupling its intrinsic Joule, diode, and Barkhausen dissipation with `Q_loss`. -/
 def b01_unifiedEMStep_extOpenPort {F : Type u} [OrderedField F] {V E T : Nat}
-    {G : CircuitGraph V E} (_s : UnifiedElectromagneticStep (F := F) (T := T) G) (Q_loss : F) :
+    {G : CircuitGraph V E} (s : UnifiedElectromagneticStep (F := F) (T := T) G) (Q_loss : F) :
     m177_ExtOpenPortRel F 1 1 :=
-  b01_dissipativeStepPortRel Q_loss
+  b01_dissipativeStepPortRel
+    (((unifiedStepJoule s + unifiedStepDiodeDiss s) + unifiedStepBarkhausen s) + Q_loss)
 
-/-- Wrap an `M20` `GrandUnifiedElectrodynamicStep` as an `m177_ExtOpenPortRel F 1 1` morphism. -/
+/-- Wrap an `M20` `GrandUnifiedElectrodynamicStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+    coupling its intrinsic 6-channel dissipation (Joule, diode, Barkhausen, Bertotti, MOSFET,
+    memristor) with `Q_loss`. -/
 def b01_grandUnifiedStep_extOpenPort {F : Type u} [OrderedField F] {V E T K_mos : Nat}
     {G : CircuitGraph V E}
-    (_s : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G) (Q_loss : F) :
+    (s : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G) (Q_loss : F) :
     m177_ExtOpenPortRel F 1 1 :=
-  b01_dissipativeStepPortRel Q_loss
+  b01_dissipativeStepPortRel
+    ((((((grandStepJoule s + grandStepDiodeDiss s) + grandStepBarkhausen s) +
+        grandStepBertottiEddy s) + grandStepMosfetDiss s) + grandStepMemristorDiss s) + Q_loss)
 
-/-- Wrap an `M23` `CompleteElectroThermoMagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism. -/
+/-- Wrap an `M23` `CompleteElectroThermoMagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+    coupling its intrinsic electrical dissipation `cetmTotalElecDiss s` with `Q_loss`. -/
 def b01_completeETMStep_extOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
-    (_s : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
+    (s : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
     (Q_loss : F) :
     m177_ExtOpenPortRel F 1 1 :=
-  b01_dissipativeStepPortRel Q_loss
+  b01_dissipativeStepPortRel (cetmTotalElecDiss s + Q_loss)
 
-/-- Wrap an `M26` `UniversalQETMStep` as an `m177_ExtOpenPortRel F 1 1` morphism. -/
+/-- Wrap an `M26` `UniversalQETMStep` as an `m177_ExtOpenPortRel F 1 1` morphism, coupling
+    `s`'s intrinsic 8-channel multiphysics dissipation `uqetmTotalIrrevDiss s` with `Q_loss`. -/
 def b01_universalQETMStep_extOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
-    (_s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) (Q_loss : F) :
+    (s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) (Q_loss : F) :
     m177_ExtOpenPortRel F 1 1 :=
-  b01_dissipativeStepPortRel Q_loss
+  b01_dissipativeStepPortRel (uqetmTotalIrrevDiss s + Q_loss)
+
+/-- Intrinsic open-port wrapper for an `M26` `UniversalQETMStep` whose dissipation term IS
+    exactly `s`'s 8-channel irreversible multiphysics energy loss `uqetmTotalIrrevDiss s`. -/
+def b01_universalQETMStep_intrinsicExtOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
+    {G : CircuitGraph V E}
+    (s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
+    m177_ExtOpenPortRel F 1 1 :=
+  b01_dissipativeStepPortRel (uqetmTotalIrrevDiss s)
+
+/-- **Bridge Theorem B01.1b (`b01_universalQETMStep_coupled_categorical_energy_ledger`)**:
+    Serial categorical composition `(m177_ExtOpenPortECat F).comp` of two intrinsic
+    `UniversalQETMStep` open-port morphisms `s1` and `s2` adds their actual physical
+    8-channel multiphysics dissipations `uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2`
+    (equivalently `finSum E s1.Q_total_diss + finSum E s2.Q_total_diss` via `uqetm_total_diss_eq`)
+    and preserves thermodynamic passivity (`0 ≤ P_in - P_out`). -/
+theorem b01_universalQETMStep_coupled_categorical_energy_ledger
+    {F : Type u} [OrderedField F] {V E T M N_yee : Nat} {G : CircuitGraph V E}
+    (s1 s2 : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
+    (∀ (vIn iIn vOut iOut : Fin 1 → F),
+      ((m177_ExtOpenPortECat F).comp
+        (b01_universalQETMStep_intrinsicExtOpenPort s1)
+        (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel.rel vIn iIn vOut iOut →
+      (dot vIn iIn - dot vOut iOut = uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2) ∧
+      (dot vIn iIn - dot vOut iOut = finSum E s1.Q_total_diss + finSum E s2.Q_total_diss) ∧
+      (0 : F) ≤ dot vIn iIn - dot vOut iOut) ∧
+    m177_isPassiveOpenPort
+      ((m177_ExtOpenPortECat F).comp
+        (b01_universalQETMStep_intrinsicExtOpenPort s1)
+        (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel := by
+  have h_ledger : ∀ (vIn iIn vOut iOut : Fin 1 → F),
+      ((m177_ExtOpenPortECat F).comp
+        (b01_universalQETMStep_intrinsicExtOpenPort s1)
+        (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel.rel vIn iIn vOut iOut →
+      (dot vIn iIn - dot vOut iOut = uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2) ∧
+      (dot vIn iIn - dot vOut iOut = finSum E s1.Q_total_diss + finSum E s2.Q_total_diss) ∧
+      (0 : F) ≤ dot vIn iIn - dot vOut iOut := by
+    intro vIn iIn vOut iOut hcomp
+    rcases hcomp with ⟨vMid, iMid, ⟨h1, hnn1⟩, ⟨h2, hnn2⟩⟩
+    have h_add : dot vIn iIn - dot vOut iOut = uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2 := by
+      rw [← h1, ← h2]
+      rw [sub_eq_add_neg (dot vIn iIn) (dot vMid iMid),
+          sub_eq_add_neg (dot vMid iMid) (dot vOut iOut),
+          add_assoc,
+          ← add_assoc (-dot vMid iMid) (dot vMid iMid) (-dot vOut iOut),
+          neg_add_cancel, zero_add,
+          ← sub_eq_add_neg]
+    have h_node : dot vIn iIn - dot vOut iOut =
+        finSum E s1.Q_total_diss + finSum E s2.Q_total_diss := by
+      rw [h_add, uqetm_total_diss_eq s1, uqetm_total_diss_eq s2]
+    have h_nn : (0 : F) ≤ dot vIn iIn - dot vOut iOut := by
+      rw [h_add]
+      exact add_nonneg hnn1 hnn2
+    exact ⟨h_add, h_node, h_nn⟩
+  exact ⟨h_ledger, fun vIn iIn vOut iOut hcomp => (h_ledger vIn iIn vOut iOut hcomp).2.2⟩
 
 /-- **Bridge Theorem B01.1 (`b01_circuitGraph_wrapper_roundtrip`)**:
     All five multiphysics step wrappers preserve the exact underlying `M04` graph inside
@@ -246,9 +309,14 @@ theorem b01_multiphysics_four_stage_passive_cascade
           (b01_completeETMStep_extOpenPort s23 q23))).toRel := by
   exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
     ((m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
-      (b01_dissipativeStepPortRel_isPassive q07) (b01_dissipativeStepPortRel_isPassive q16))
+      (b01_dissipativeStepPortRel_isPassive (stepJoule s07 + q07))
+      (b01_dissipativeStepPortRel_isPassive
+        (((unifiedStepJoule s16 + unifiedStepDiodeDiss s16) + unifiedStepBarkhausen s16) + q16)))
     ((m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
-      (b01_dissipativeStepPortRel_isPassive q20) (b01_dissipativeStepPortRel_isPassive q23))
+      (b01_dissipativeStepPortRel_isPassive
+        ((((((grandStepJoule s20 + grandStepDiodeDiss s20) + grandStepBarkhausen s20) +
+            grandStepBertottiEddy s20) + grandStepMosfetDiss s20) + grandStepMemristorDiss s20) + q20))
+      (b01_dissipativeStepPortRel_isPassive (cetmTotalElecDiss s23 + q23)))
 
 /-! ### Part 4: Non-Ordered Field Lift of `M17` Telegrapher & `M30` 3D Yee Cohomology -/
 
@@ -624,5 +692,21 @@ theorem b01_gyrator_kelvin_cascade_lossless_nonOrd
     (b01_kelvinOnsager_thermoelectric_lossless_nonOrd alpha_S T_H T_C)
 
 end B01SpineNonlinearBridge
+
+#print axioms b01_universalQETMStep_coupled_categorical_energy_ledger
+#print axioms b01_circuitGraph_wrapper_roundtrip
+#print axioms b01_nonOrd_discrete_green_gauss_and_kcl_naturality
+#print axioms b01_green_gauss_kcl_nat_three_math_systems
+#print axioms b01_dissipativeStepPortRel_isPassive
+#print axioms b01_powerBalancePortRel_isLossless
+#print axioms b01_extOpenPort_lossless_and_passive_cascade_closure
+#print axioms b01_multiphysics_four_stage_passive_cascade
+#print axioms b01_nof_yee3d_div_curl_zero
+#print axioms b01_nof_telegrapher_cell_poynting_step
+#print axioms b01_telegrapher_and_3d_yee_cochain_functor_lift
+#print axioms b01_shockley_and_brillouin_derived_strict_monotonicity
+#print axioms b01_lorentzFaraday_gyrator_lossless_nonOrd
+#print axioms b01_kelvinOnsager_thermoelectric_lossless_nonOrd
+#print axioms b01_gyrator_kelvin_cascade_lossless_nonOrd
 
 end AxiomaticCircuits

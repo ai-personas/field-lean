@@ -70,7 +70,41 @@ theorem b06_w06_charge_braid_and_walsh_hadamard_deadbeat_bridge
   exact ⟨⟨h136.1, h136.2.1⟩, h145p.1, ⟨h145d.1, h145d.2.2.2.2.1⟩,
          b06_universal_charge_flux_braid_noncommutativity_gf5⟩
 
+/-- **Theorem B06.3 (`b06_coupled_walsh_hadamard_boucherot_charge_braid`)**:
+    Shared-variable cross-domain coupling uniting `M136` pairwise charge braids with
+    `M145` 4-capacitor Walsh-Hadamard ring deadbeat collapse over the exact same
+    shared capacitance `C4 > 0` and state `s4 : m145_Cap4State F`:
+    extracting the 3-node sub-bank `B := ⟨C4, C4, C4⟩` and `s3 := ⟨s4.v1, s4.v2, s4.v3⟩`
+    directly links:
+    1. `M136` pairwise charge conservation `cap3TotalQ B (share12 B s3) = cap3TotalQ B s3`,
+    2. `M145` deadbeat ring equilibration `(m145_ringCycle s4).v1 = m145_equilMean s4` with
+       `m145_quadrupoleMode (m145_ringCycle s4) = 0`, and
+    3. exact shared charge-mean coupling
+       `cap3TotalQ B (share12 B s3) + C4 * s4.v4 = C4 * (((s4.v1 + s4.v2) + s4.v3) + s4.v4)`! -/
+theorem b06_coupled_walsh_hadamard_boucherot_charge_braid
+    {F : Type u} [OrderedField F]
+    (C4 : F) (hC4 : (0 : F) < C4) (s4 : m145_Cap4State F) :
+    let B : Cap3Bank F := ⟨C4, C4, C4⟩
+    let s3 : Cap3State F := ⟨s4.v1, s4.v2, s4.v3⟩
+    (cap3TotalQ B (share12 B s3) = cap3TotalQ B s3) ∧
+    ((m145_ringCycle s4).v1 = m145_equilMean s4 ∧
+     m145_quadrupoleMode (m145_ringCycle s4) = 0) ∧
+    (cap3TotalQ B (share12 B s3) + C4 * s4.v4 =
+      C4 * (((s4.v1 + s4.v2) + s4.v3) + s4.v4)) := by
+  let B : Cap3Bank F := ⟨C4, C4, C4⟩
+  let s3 : Cap3State F := ⟨s4.v1, s4.v2, s4.v3⟩
+  have h136 := (m136_emergent_pairwise_global_charge_and_joule_heat B s3 hC4 hC4 hC4).1
+  have h145d := m145_wrap_around_ring_exact_one_cycle_deadbeat_collapse C4 s4
+  have h_link : cap3TotalQ B (share12 B s3) + C4 * s4.v4 =
+      C4 * (((s4.v1 + s4.v2) + s4.v3) + s4.v4) := by
+    rw [h136]
+    change ((C4 * s4.v1 + C4 * s4.v2) + C4 * s4.v3) + C4 * s4.v4 =
+      C4 * (((s4.v1 + s4.v2) + s4.v3) + s4.v4)
+    rw [← mul_add, ← mul_add, ← mul_add]
+  exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h_link⟩
+
 #print axioms b06_universal_charge_flux_braid_noncommutativity_gf5
 #print axioms b06_w06_charge_braid_and_walsh_hadamard_deadbeat_bridge
+#print axioms b06_coupled_walsh_hadamard_boucherot_charge_braid
 
 end AxiomaticCircuits

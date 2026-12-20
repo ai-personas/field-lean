@@ -115,8 +115,48 @@ theorem b02_w02_electromech_and_clarke_categorical_bridge
    emergent_rational_clarke_power_invariance va vb vc ia ib ic,
    (UnivOpenRelECat (F × F)).equiv_refl _⟩
 
+/-- **Theorem B02.4 (`b02_coupled_clarke_open_port_composition`)**:
+    Shared-variable cross-domain coupling between the `√3`-free Clarke transform (`M44`)
+    and serial categorical composition of two `b02_movingCapPortRel` stages in
+    `UnivOpenRelECat (F × F)`:
+    - The exact reconstructed phase-`a` voltage `clarkeZero va vb vc + clarkeAlpha va vb vc`
+      flows directly into the moving-capacitor co-energy work split;
+    - Composing `b02_movingCapPortRel C0 C1` and `b02_movingCapPortRel C1 C2` in
+      `UnivOpenRelECat (F × F)` yields an explicit witness linking `vIn`, `vMid`, and `vOut`
+      through the shared capacitance `C1`! -/
+theorem b02_coupled_clarke_open_port_composition
+    {F : Type u} [OrderedField F]
+    (C0 C1 C2 va vb vc v1 : F)
+    (vIn iIn vOut iOut : Fin 1 → F)
+    (hcomp :
+      ((UnivOpenRelECat (F × F)).comp
+        (univEmbedExtOpenPort (b02_movingCapPortRel C0 C1))
+        (univEmbedExtOpenPort (b02_movingCapPortRel C1 C2))).rel
+        (fun p => (vIn p, iIn p)) (fun q => (vOut q, iOut q))) :
+    (((v1 + (clarkeZero va vb vc + clarkeAlpha va vb vc)) / 2) *
+        (C1 * v1 - C0 * (clarkeZero va vb vc + clarkeAlpha va vb vc)) =
+      ((C1 * sq v1) / 2 - (C0 * sq va) / 2) + ((C1 - C0) * (va * v1)) / 2) ∧
+    (∃ vMid : F,
+      let idx : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
+      iIn idx = C1 * vMid - C0 * vIn idx ∧
+      ((C1 - C0) * (vIn idx * vMid)) / 2 = C2 * vOut idx - C1 * vMid ∧
+      iOut idx = ((C2 - C1) * (vMid * vOut idx)) / 2) := by
+  have h_rec : clarkeZero va vb vc + clarkeAlpha va vb vc = va :=
+    (emergent_rational_clarke_reconstruction va vb vc).1.symm
+  have h_work :
+      ((v1 + (clarkeZero va vb vc + clarkeAlpha va vb vc)) / 2) *
+          (C1 * v1 - C0 * (clarkeZero va vb vc + clarkeAlpha va vb vc)) =
+        ((C1 * sq v1) / 2 - (C0 * sq va) / 2) + ((C1 - C0) * (va * v1)) / 2 := by
+    rw [h_rec]
+    exact emergent_moving_cap_coenergy_work_split C0 C1 va v1
+  refine ⟨h_work, ?_⟩
+  rcases hcomp with ⟨mid, ⟨h1a, h1b⟩, ⟨h2a, h2b⟩⟩
+  let idx : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
+  exact ⟨(mid idx).1, h1a, h1b.symm.trans h2a, h2b⟩
+
 #print axioms b02_universal_clarke_phase_a_reconstruction
 #print axioms b02_gf5_clarke_exact_bijection
 #print axioms b02_w02_electromech_and_clarke_categorical_bridge
+#print axioms b02_coupled_clarke_open_port_composition
 
 end AxiomaticCircuits

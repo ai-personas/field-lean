@@ -59,6 +59,48 @@ theorem b08_frontier_m178_to_m185_and_wave_unified_synthesis
   have h185_mv := (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := ComplexExt F)).1
   exact ⟨univ_bool_trop_adjunction_retract.1, rfl, h179.2.2.1, ⟨h181.1, h181.2.1⟩, h97, h185_mv⟩
 
+/-- **Theorem B08.2 (`b08_coupled_mayer_vietoris_water_cooling_flux_conservation`)**:
+    Shared-variable cross-domain coupling uniting `M185` Mayer-Vietoris Betti cut-vertex
+    decomposition across the exact same topology `(EL, VL, ER, VR, N)` in both
+    `OrderedField F` (real thermal/cooling flux network) and `ComplexExt F` (AC electrical network),
+    showing that under single-cut-vertex gluing (`N = 1`) the combined Betti number is strictly
+    additive (`β₁(L ∪ R) = β₁(L) + β₁(R)`), while adding a single Braess shunt edge (`ΔE = 1, ΔV = 0`)
+    strictly reduces `M97` linear divider target power! -/
+theorem b08_coupled_mayer_vietoris_water_cooling_flux_conservation
+    {F : Type u} [OrderedField F]
+    (EL VL ER VR : F)
+    {V_s R_s R_target G_base G_new : F}
+    (hVs : (0 : F) < V_s) (hRs : (0 : F) < R_s) (hRt : (0 : F) < R_target)
+    (hGb : (0 : F) ≤ G_base) (hGn : (0 : F) < G_new) :
+    let cEL : ComplexExt F := ⟨EL, 0⟩
+    let cVL : ComplexExt F := ⟨VL, 0⟩
+    let cER : ComplexExt F := ⟨ER, 0⟩
+    let cVR : ComplexExt F := ⟨VR, 0⟩
+    (((EL + ER) - ((VL + VR) - 1)) + 1 = ((EL - VL) + 1) + ((ER - VR) + 1)) ∧
+    ((((cEL + cER) - ((cVL + cVR) - 1)) + 1) =
+      (((cEL - cVL) + 1) + ((cER - cVR) + 1))) ∧
+    (m97_linearDividerTargetPower V_s R_s R_target G_base G_new <
+     m97_linearDividerTargetPower V_s R_s R_target G_base 0) := by
+  have h_mv_real := (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := F)).1 EL VL ER VR 1
+  rw [sub_self, add_zero] at h_mv_real
+  let cEL : ComplexExt F := ⟨EL, 0⟩
+  let cVL : ComplexExt F := ⟨VL, 0⟩
+  let cER : ComplexExt F := ⟨ER, 0⟩
+  let cVR : ComplexExt F := ⟨VR, 0⟩
+  have h_mv_cx := (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := ComplexExt F)).1
+    cEL cVL cER cVR (1 : ComplexExt F)
+  have h_sub_self : (1 : ComplexExt F) - 1 = 0 := by
+    rw [NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
+    rfl
+  rw [h_sub_self] at h_mv_cx
+  have h_add_z : (((cEL - cVL) + 1) + ((cER - cVR) + 1)) + (0 : ComplexExt F) =
+      ((cEL - cVL) + 1) + ((cER - cVR) + 1) :=
+    NonOrderedField.add_zero _
+  rw [h_add_z] at h_mv_cx
+  have h97 := (invented_m97_purely_linear_transfer_current_braess_paradox hVs hRs hRt hGb hGn).2.2.2
+  exact ⟨h_mv_real, h_mv_cx, h97⟩
+
 #print axioms b08_frontier_m178_to_m185_and_wave_unified_synthesis
+#print axioms b08_coupled_mayer_vietoris_water_cooling_flux_conservation
 
 end AxiomaticCircuits

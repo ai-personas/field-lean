@@ -64,6 +64,42 @@ theorem b07_conservation_breaking_adjoint_defect_unification
     (fun _ => h_one_ne)).1
   exact ⟨h153_glob, h153_iff, h_gf5, h_def, h166, h177⟩
 
+/-- **Theorem B07.2 (`b07_coupled_tellegen_adjoint_defect_cots_ledger`)**:
+    Shared-variable cross-domain coupling uniting `M153` non-unit gain KCL anomaly,
+    `UniversalMath` ring adjoint-defect / Green-Gauss Tellegen conservation, and
+    `M166` lossless gyrator-RLC clock over the exact same graph `G`, branch gain `alpha`,
+    current `i`, and edge `e0`!
+    1. When `alpha e0 = 1`, the `M153` Kronecker KCL anomaly vanishes identically;
+    2. For ANY `alpha` and `i`, `finSum V (m153_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)`,
+       coupled directly to the `UniversalMath` adjoint-defect identity over `univOrderedCommRingCore F`
+       on the exact same `G, i, phi`;
+    3. Driving the `M166` gyrator clock with the exact same edge current `i e0` yields zero instantaneous
+       gyrator power `m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0 = 0`! -/
+theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
+    {F : Type u} [OrderedField F]
+    {V E : Nat} (G : CircuitGraph V E) (alpha : Fin E → F)
+    (phi : Fin V → F) (i : Fin E → F)
+    (e0 : Fin E) {I0 : F} (hI0 : I0 ≠ 0)
+    (P : m166_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C) :
+    (finSum V (m153_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)) ∧
+    (finSum V (m153_gainDivergence G alpha (m153_kroneckerEdge e0 I0)) = 0 ↔ alpha e0 = 1) ∧
+    (let C := univOrderedCommRingCore F
+     let L : (Fin E → F) → (Fin V → F) := univRingDivergence C G
+     let L_adj : (Fin V → F) → (Fin E → F) := fun ψ e => C.neg (univRingCoboundary C G ψ e)
+     univRingDot C (L i) phi =
+       C.add (univRingDot C i (L_adj phi))
+         (C.sub (univRingDot C (L i) phi) (univRingDot C i (L_adj phi)))) ∧
+    (m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0 = 0) :=
+  ⟨(m153_global_gain_kcl_anomaly_identity G alpha i).1,
+   (m153_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2,
+   (univ_ring_adjoint_defect_dichotomy (univOrderedCommRingCore F)
+     (univRingDivergence (univOrderedCommRingCore F) G)
+     (fun ψ e => (univOrderedCommRingCore F).neg
+       (univRingCoboundary (univOrderedCommRingCore F) G ψ e))
+     i phi).1,
+   (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0)⟩
+
 #print axioms b07_conservation_breaking_adjoint_defect_unification
+#print axioms b07_coupled_tellegen_adjoint_defect_cots_ledger
 
 end AxiomaticCircuits

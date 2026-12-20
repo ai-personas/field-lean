@@ -273,9 +273,56 @@ theorem b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
   have h_clarke := emergent_rational_clarke_power_invariance va vb vc ia ib ic
   exact ⟨h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_188_gds.1, h_188_gds.2.1⟩, h_189_slack.1, h_clarke⟩
 
+/-- **Theorem B09.5 (`b09_coupled_tropical_sta_htree_weil_gdsii_signoff`)**:
+    Shared-variable RTL-to-GDSII signoff theorem coupling:
+    1. `TropNat` min-plus timing matrix product `T1 ⊗_trop T2` projected directly via
+       `univTropToBoolHom` into `Bool` netlist reachability AND lifted via
+       `b09_tropNatToM186` into `M186`'s continuous tropical synthesis semiring;
+    2. `M189` `2^L`-sink symmetric balanced `H`-tree zero-skew CTS (`t_capture - t_launch = 0`)
+       flowing directly into `M188` synchronous FSM worst-case setup closure;
+    3. `M186` Weil 2-jet `84×` cheap-stock (`5%` tolerance) quadratic power shielding (`1/1681 < 1/1600`);
+    4. `M188` binary `GDSII v6.0` 5-vertex closed-box `XY` header invariant (`44` bytes, type `16`). -/
+theorem b09_coupled_tropical_sta_htree_weil_gdsii_signoff
+    {F : Type u} [OrderedField F]
+    {m k n : Nat}
+    (T1 : Fin m → Fin k → TropNat) (T2 : Fin k → Fin n → TropNat)
+    (xT yT : TropNat)
+    (spec : m188d_StaCornerSpec F)
+    (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    (∀ (i : Fin m) (j : Fin n),
+      univTropToBoolHom.toFun (b09_semiringMatMul univTropNatSemiring T1 T2 i j) =
+        b09_semiringMatMul univBoolSemiring
+          (fun a b => univTropToBoolHom.toFun (T1 a b))
+          (fun a b => univTropToBoolHom.toFun (T2 a b)) i j) ∧
+    (b09_tropNatToM186 (F := F) (tropMul xT yT) =
+      m186e_tropAdd (b09_tropNatToM186 (F := F) xT) (b09_tropNatToM186 (F := F) yT)) ∧
+    (t_capture - t_launch = 0 ∧
+     (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) ∧
+    ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
+     (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
+    ((m188g_gdsXyHeader 5).byte_len = 44 ∧ (m188g_gdsXyHeader 5).rec_type = 16) := by
+  have h_sta := fun i j => p09_matMul_hom univTropToBoolHom T1 T2 i j
+  have h_trop := (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) xT yT).2.2
+  have h_dag := m189_cross_module_m186_to_m189_unified_import_dag_coherence
+    spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
+    h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  have h_186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
+  have h_gds := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
+  exact ⟨h_sta, h_trop, h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_gds.1, h_gds.2.1⟩⟩
+
 #print axioms b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta
 #print axioms b09_tropnat_to_m186_tropical_add_hom_and_retract
 #print axioms b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
 #print axioms b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
+#print axioms b09_coupled_tropical_sta_htree_weil_gdsii_signoff
 
 end AxiomaticCircuits

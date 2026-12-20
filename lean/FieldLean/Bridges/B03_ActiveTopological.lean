@@ -67,7 +67,60 @@ theorem b03_w03_zobel_cpa_and_holonomy_categorical_bridge
    m81_dot3_sub_left u v w,
    (invented_m84_constructive_multiverse_consistency_rational_witness (F := F)).1.1⟩
 
+/-- **Theorem B03.2 (`b03_coupled_zobel_cpa_scattering_cascade`)**:
+    Shared-variable cross-domain cascade between `M56` Zobel constant-resistance diplexer
+    and `M70` Coherent Perfect Absorber (`CPA`): using the exact same `st.i_total_mid` current
+    as the CPA incident wave amplitude `w_0` (with `G_0 * R_0 = 1`), constant-resistance
+    matching `L_d = sq R_0 * C_d` and CPA shunt matching `G_s = 2 * G_0` jointly drive:
+    1. `st.i_total_mid = G_0 * v_mid`,
+    2. both CPA scattered waves driven by `st.i_total_mid` vanish identically, and
+    3. `b03_zobelMemorylessPort R_0` realizes the exact matched-port relation on `(v_mid, st.i_total_mid)`! -/
+theorem b03_coupled_zobel_cpa_scattering_cascade
+    {F : Type u} [OrderedField F]
+    {R_0 C_d L_d dt v_mid G_0 G_s : F}
+    (hR0 : (0 : F) < R_0) (hCd : (0 : F) < C_d) (hLd : (0 : F) < L_d) (hdt : (0 : F) < dt)
+    (hv_ne : v_mid ≠ 0) (st : m56_ZobelDiplexerStep R_0 C_d L_d dt v_mid)
+    (hv0 : st.v_C0 = 0) (hi0 : st.i_L0 = 0)
+    (hG0 : (0 : F) < G_0) (hGs : (0 : F) < G_s)
+    (h_GR : G_0 * R_0 = 1)
+    (h_zobel : L_d = sq R_0 * C_d)
+    (h_cpa : b03_cpaReflectionFactor (univOrderedCommRingCore F) G_0 G_s = 0) :
+    st.i_total_mid = G_0 * v_mid ∧
+    m70_cpaScatteredWave1 G_0 G_s st.i_total_mid st.i_total_mid = 0 ∧
+    m70_cpaScatteredWave2 G_0 G_s st.i_total_mid st.i_total_mid = 0 ∧
+    (b03_zobelMemorylessPort R_0).toRel.rel
+      (fun _ => v_mid) (fun _ => st.i_total_mid) (fun _ => 0) (fun _ => 0) := by
+  have hR0_ne : R_0 ≠ 0 := ne_of_gt hR0
+  have h_i_div : st.i_total_mid = v_mid / R_0 :=
+    (invented_zobel_time_domain_constant_resistance_iff hR0 hCd hLd hdt hv_ne st hv0 hi0).mpr h_zobel
+  have h_G0_eq : G_0 = (1 : F) / R_0 := by
+    have h := congrArg (fun t => t * OrderedField.inv R_0) h_GR
+    dsimp at h
+    rw [mul_assoc, OrderedField.mul_inv_cancel hR0_ne, OrderedField.mul_one, ← OrderedField.div_def] at h
+    exact h
+  have h_i_mul : st.i_total_mid = G_0 * v_mid := by
+    rw [h_i_div, h_G0_eq, OrderedField.div_def, OrderedField.div_def, one_mul, mul_comm]
+  have h_i_ne : st.i_total_mid ≠ 0 := by
+    rw [h_i_mul]
+    intro hz
+    have h_v : v_mid = 0 := by
+      have hG0_ne : G_0 ≠ 0 := ne_of_gt hG0
+      have h1 := congrArg (fun t => R_0 * t) hz
+      dsimp at h1
+      rw [← mul_assoc, mul_comm R_0 G_0, h_GR, one_mul, mul_zero] at h1
+      exact h1
+    exact hv_ne h_v
+  have h_Gs_eq : G_s = 2 * G_0 := by
+    have h := (b03_universal_cpa_zero_reflection_iff_matched_shunt (univOrderedCommRingCore F) G_0 G_s).mp h_cpa
+    exact h
+  have h_cpa_waves := (invented_two_port_coherent_perfect_absorber_antilaser_hundred_percent
+    hG0 hGs h_i_ne).2.2.2.1.mpr h_Gs_eq
+  have h_port : v_mid = R_0 * st.i_total_mid := by
+    rw [h_i_mul, ← mul_assoc, mul_comm R_0 G_0, h_GR, one_mul]
+  exact ⟨h_i_mul, h_cpa_waves.1, h_cpa_waves.2, ⟨h_port, rfl, rfl⟩⟩
+
 #print axioms b03_universal_cpa_zero_reflection_iff_matched_shunt
 #print axioms b03_w03_zobel_cpa_and_holonomy_categorical_bridge
+#print axioms b03_coupled_zobel_cpa_scattering_cascade
 
 end AxiomaticCircuits

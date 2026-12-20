@@ -79,7 +79,33 @@ theorem b04_w04_onsager_wheatstone_and_braess_categorical_bridge
    rfl,
    (UnivOpenRelECat (F × F)).equiv_refl _⟩
 
+/-- **Theorem B04.3 (`b04_coupled_wheatstone_onsager_reciprocity_balance`)**:
+    Shared-variable cross-domain coupling uniting `M85` Onsager electrokinetic transport
+    with `M97` universal ring Wheatstone balance over the exact same matrix entries
+    `(cell.L_pp, cell.L_pe, cell.L_ep, cell.L_ee)` and port state `(dP, -V)`:
+    1. `(dP, fIn)` and `(-V, iOut)` belong to `b04_onsagerTransducerPort` with nonnegative
+       Onsager entropy production `0 ≤ dP * fIn + (-V) * iOut`;
+    2. The Wheatstone cross-defect `b04_ringWheatstoneCross` on `(cell.L_pp, cell.L_pe, cell.L_ep, cell.L_ee)`
+       vanishes iff `cell.L_pp * cell.L_ee = cell.L_pe * cell.L_ep` (degenerate Onsager determinant)! -/
+theorem b04_coupled_wheatstone_onsager_reciprocity_balance
+    {F : Type u} [OrderedField F]
+    (cell : m85_OnsagerNanopore F) (hv : m85_ValidOnsagerNanopore cell)
+    (dP V : F) :
+    let fIn := cell.L_pp * dP + cell.L_pe * (-V)
+    let iOut := cell.L_ep * dP + cell.L_ee * (-V)
+    (b04_onsagerTransducerPort cell.L_pp cell.L_pe cell.L_ep cell.L_ee).toRel.rel
+      (fun _ => dP) (fun _ => fIn) (fun _ => -V) (fun _ => iOut) ∧
+    ((0 : F) ≤ dP * fIn + (-V) * iOut) ∧
+    (b04_ringWheatstoneCross (univOrderedCommRingCore F)
+      cell.L_pp cell.L_pe cell.L_ep cell.L_ee = 0 ↔
+      cell.L_pp * cell.L_ee = cell.L_pe * cell.L_ep) :=
+  ⟨⟨rfl, rfl⟩,
+   (invented_m85_onsager_electrokinetic_coupled_transport_and_positivity cell hv dP V).2.1,
+   b04_universal_ring_wheatstone_balance_iff (univOrderedCommRingCore F)
+     cell.L_pp cell.L_pe cell.L_ep cell.L_ee⟩
+
 #print axioms b04_universal_ring_wheatstone_balance_iff
 #print axioms b04_w04_onsager_wheatstone_and_braess_categorical_bridge
+#print axioms b04_coupled_wheatstone_onsager_reciprocity_balance
 
 end AxiomaticCircuits
