@@ -4051,7 +4051,7 @@ theorem m188_state_space_ode_companion_and_modal_integrator_network_realization
     (A : Fin n → Fin n → K) (B : Fin n → Fin m → K)
     (C : Fin p → Fin n → K) (D : Fin p → Fin m → K)
     (T T_inv : Fin n → Fin n → K)
-    (_hT_right : ∀ i j : Fin n, m188b_matMul T T_inv i j = m188b_matId n i j)
+    (hT_right : ∀ i j : Fin n, m188b_matMul T T_inv i j = m188b_matId n i j)
     (hT_left  : ∀ i j : Fin n, m188b_matMul T_inv T i j = m188b_matId n i j) :
     (∀ (s : K) (u : Fin m → K) (x x_dot x_fb x_drive : Fin n → K) (y : Fin p → K),
       m188b_TracedIntegratorCrossbarNetwork A B C D s u x x_dot x_fb x_drive y →
@@ -4064,6 +4064,7 @@ theorem m188_state_space_ode_companion_and_modal_integrator_network_realization
       let B' := m188b_matMul T B
       let C' := m188b_matMul C T_inv
       (∀ i : Fin n, m188b_matVec T_inv z i = x i) ∧
+      (∀ i : Fin n, m188b_matVec T (m188b_matVec T_inv x) i = x i) ∧
       (∀ i : Fin n, s * z i = m188b_matVec A' z i + m188b_matVec B' u i) ∧
       (∀ r : Fin p,
         m188b_matVec C' z r + m188b_matVec D u r =
@@ -4112,7 +4113,15 @@ theorem m188_state_space_ode_companion_and_modal_integrator_network_realization
         _ = m188b_matVec (m188b_matId n) x i :=
           m175_nof_finSum_congr (fun j => by rw [hT_left i j])
         _ = x i := p188b_matId_vec x i
-    refine ⟨hx_rec, ?_, ?_⟩
+    have hx_right : ∀ i : Fin n, m188b_matVec T (m188b_matVec T_inv x) i = x i := by
+      intro i
+      calc m188b_matVec T (m188b_matVec T_inv x) i
+        _ = m188b_matVec (m188b_matMul T T_inv) x i :=
+          (p188b_matMul_vec_assoc T T_inv x i).symm
+        _ = m188b_matVec (m188b_matId n) x i :=
+          m175_nof_finSum_congr (fun j => by rw [hT_right i j])
+        _ = x i := p188b_matId_vec x i
+    refine ⟨hx_rec, hx_right, ?_, ?_⟩
     · intro i
       have hsz : s * z i = m188b_matVec T (fun j => s * x j) i := by
         unfold z m188b_matVec
@@ -4368,7 +4377,6 @@ theorem m188_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmo
         (0 : F) < c_ox_mim → (0 : F) < A_int →
         sc.C_u = c_ox_mim * A_u → sc.C_int = c_ox_mim * A_int →
         m188b_scPoleFrequency sc = sc.f_clk * (A_u / A_int))) := by
-  have _ := hCint
   have hf_ne : sc.f_clk ≠ 0 := ne_of_gt hf
   have hGeq_pos : (0 : F) < sc.f_clk * sc.C_u := OrderedField.mul_pos hf hCu
   have hGeq_ne : sc.f_clk * sc.C_u ≠ 0 := ne_of_gt hGeq_pos
@@ -4596,7 +4604,6 @@ theorem m188_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance
     exact p188b_div_pos hC2 hgm12_pos
   · -- Part 2b: Active Gyrator-Capacitor Inductive Law v_1 = (s * ofReal L_eq) * i_1
     intro s v_1 v_2 i_1 hgyr
-    have _ := hgm2_ne
     have hgm12_c_ne : ComplexExt.ofReal (g_m1 * g_m2) ≠ ComplexExt.zero :=
       p188b_ofReal_ne_zero hgm12_ne
     apply NonOrderedField.eq_of_mul_left_cancel hgm12_c_ne
@@ -5430,7 +5437,6 @@ theorem m188_multi_rail_power_tree_dag_current_aggregation_and_sequencing_order
               ← add_assoc (-V_parent) V_parent V_diode_th, neg_add_cancel, zero_add] at hstep
           exact hstep
         | inr h_after_c =>
-          have _ := htc_span
           exact h_zero_child_case (hc_post t h_after_c)
   · intro V_parent V_child V_diode_th t_up_p t_down_p t_up_c t_down_c v_parent v_child
       ⟨_, _, hp_pre, _, _⟩
@@ -7698,12 +7704,13 @@ private theorem p188d_sarRun_invariants {F : Type u} [OrderedField F] (v_in V_re
        For `v_dac = (lo_B + hi_B) / 2`, `-(V_ref / 2^(B + 1)) ≤ v_in - v_dac ≤ V_ref / 2^(B + 1)`! -/
 theorem m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence
     {F : Type u} [OrderedField F] (B : Nat) (v_in V_ref : F) (bits : Fin B → Bool)
-    (_hVref : (0 : F) < V_ref) (h_lo0 : (0 : F) ≤ v_in) (h_hi0 : v_in ≤ V_ref)
+    (hVref : (0 : F) < V_ref) (h_lo0 : (0 : F) ≤ v_in) (h_hi0 : v_in ≤ V_ref)
     (htr : m188d_ValidSarTrace v_in B (0, V_ref) bits) :
     let iv := m188d_sarRun B (0, V_ref) bits
     let v_dac := (iv.1 + iv.2) / 2
     iv.1 ≤ v_in ∧
     v_in ≤ iv.2 ∧
+    (0 : F) < iv.2 - iv.1 ∧
     iv.2 - iv.1 = V_ref / m188d_pow2 B ∧
     iv.1 = (V_ref * m188d_sarCode B bits) / m188d_pow2 B ∧
     -(V_ref / m188d_pow2 (B + 1)) ≤ v_in - v_dac ∧
@@ -7759,7 +7766,12 @@ theorem m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_converge
     rw [← h_hi_sub_dac]
     rw [sub_eq_add_neg v_in v_dac, sub_eq_add_neg iv.2 v_dac]
     exact p188d_add_le_add_right h_hi (-v_dac)
-  exact ⟨h_lo, h_hi, h_width, h_code, h_lower, h_upper⟩
+  have h_width_pos : (0 : F) < iv.2 - iv.1 := by
+    change (0 : F) < (m188d_sarRun B (0, V_ref) bits).2 - (m188d_sarRun B (0, V_ref) bits).1
+    rw [h_width]
+    rw [div_eq_mul_inv]
+    exact OrderedField.mul_pos hVref (p188d_inv_pos (p188d_pow2_pos B))
+  exact ⟨h_lo, h_hi, h_width_pos, h_width, h_code, h_lower, h_upper⟩
 
 /-! ### Section D.5: 1st- & 2nd-Order `ΔΣ` Modulator High-Pass Noise Shaping (`T188.20`) -/
 
@@ -8802,7 +8814,7 @@ theorem m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theor
     (xLo xHi : Fin N → F) (t : Fin N → Nat)
     (hw_pos : (0 : F) < wTrace)
     (hd_pos : (0 : F) < dMin)
-    (hpad_pos : (0 : F) < dPad)
+    (_hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad)
     (hpitch_y : wTrace + dMin ≤ pitchY)
     (hpitch_x : dPad + dMin ≤ pitchX)
@@ -8851,7 +8863,6 @@ theorem m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theor
     rw [p188e_add_div, p188e_half_add_half]
   have h_half_pad : (dPad + dPad) / 2 = dPad := by
     rw [p188e_add_div, p188e_half_add_half]
-  have _ := hpad_pos
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro a b hab
     have h_sep : m188e_sameLayerSep2D
@@ -9161,7 +9172,7 @@ theorem m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption
     (hrSqV : (0 : F) ≤ rSqV) (hdy : (0 : F) ≤ deltaY)
     (hz0 : (0 : F) < z0)
     (hrDrv : (0 : F) ≤ rDriver)
-    (hcMax : (0 : F) ≤ cMax) (hcLoad : (0 : F) ≤ cLoad) :
+    (_hcMax : (0 : F) ≤ cMax) (hcLoad : (0 : F) ≤ cLoad) :
     (∀ (rRoute cRoute : F),
       m188e_piTreeFirstMoment rDriver rRoute cRoute cLoad =
       m188e_routedElmoreDelay rDriver rRoute cRoute cLoad) ∧
@@ -9319,7 +9330,6 @@ theorem m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption
         (p188e_mul_le_mul_of_nonneg_left hrDrv (p188e_add_le_add_right hcR_le cLoad))
         (p188e_mul_le_mul_of_nonneg h_r_le (p188e_add_le_add_right h_c_half cLoad)
           h_c2_nonneg h_r1_nonneg)
-    have _ := hcMax
     refine ⟨h_r_le, h_tau_le, ?_⟩
     intro h_slack1
     exact p188e_sub_nonneg_iff_le.mpr
@@ -9363,7 +9373,6 @@ theorem m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption
               ← add_assoc tBudget (-(rDriver * (cMax + cLoad))) (-((2 * rVia) * cEff))]
         _ = tAvail - (kSheet * cEff) / w := by
           rw [← sub_eq_add_neg, ← sub_eq_add_neg, ← sub_eq_add_neg]
-    have _ := hc_eff
     rw [h_slack_rewrite]
     unfold m188e_minTimingTraceWidth
     change (kSheet * cEff) / tAvail ≤ w ↔ (0 : F) ≤ tAvail - (kSheet * cEff) / w
@@ -10799,7 +10808,6 @@ theorem m188_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizi
             rw [h_two_ID, mul_comm (m188f_mosTransconductance k_proc W_tot L V_ov) V_ov,
                 ← mul_assoc lam_clm V_ov _]
       rw [h_lhs, h_rhs]
-    have _ := hgm_ne
     exact ⟨hID_pos, hgm_pos, hro_pos, h_diff, h_gm_eq, h_eta_eq, h_gain_eq⟩
   · -- Part (2): Zero-iteration closed-form sizing theorem
     intro g_m_spec η_gm A_intr_min L lam_clm N_fingers hgm_s hη hA hL hlam hNf
@@ -10998,8 +11006,6 @@ theorem m188_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizi
           _ = A_intr_min * lam_0 := mul_comm _ _
           _ ≤ L * η_gm := h3
           _ = η_gm * L := mul_comm _ _
-    have _ := hk_ne
-    have _ := hVov_ne
     exact ⟨hVov_pos, hID_sz_pos, hW_tot_pos, hWf_pos, hNf_mul,
            hID_hit, hgm_hit, h_eta_hit, h_intr_bound, h_Lmin_iff⟩
   · -- Part (3): Short-channel velocity-saturated MOSFET regime
@@ -11251,7 +11257,6 @@ theorem m188_interdigitated_ab_ba_multi_finger_cmos_layout_oxide_gradient_cancel
       rw [h_n2, p188f_nof_zero_add]
     have h_c3 : m188f_nofNatCast (K := K) 3 = three := by
       rw [h_n3, p188f_nof_zero_add]
-    have _ := h_n1
     have h_03 : m188f_nofNatCast (K := K) 0 + m188f_nofNatCast (K := K) 3 = three := by
       rw [h_n0, h_c3, p188f_nof_zero_add]
     have h_12 : m188f_nofNatCast (K := K) 1 + m188f_nofNatCast (K := K) 2 = three := by
@@ -12312,7 +12317,6 @@ theorem m188_cmos_pwell_nwell_tap_ring_substrate_resistance_latchup_immunity
       apply (p188f_div_lt_iff_pos h20_pos).mpr
       rw [NonOrderedField.mul_div_cancel_left thirteen (ne_of_gt h20_pos)]
       exact h_12_lt_13
-    have _ := hV_pos
     have h_d_lt :
         fifteen <
           m188f_maxSafeTapDistance (thirteen / twenty) ten fiveHundred ((4 : F) / fiveThousand) :=
@@ -13068,6 +13072,283 @@ def m188g_decodeGdsReal8 {K : Type u} [NonOrderedField K]
   match sign_neg with
   | false => mantissa * hex_scale
   | true  => -(mantissa * hex_scale)
+
+/-- Pure structural `Nat.rec` quotient/remainder modulo `d + 1` (`0` `WellFounded`, `0` axioms). -/
+def m188g_divModAux : Nat → Nat → Nat → Nat × Nat
+  | 0, _, _ => (0, 0)
+  | fuel + 1, n, d =>
+    if n < d + 1 then (0, n)
+    else
+      let qr := m188g_divModAux fuel (n - (d + 1)) d
+      (qr.1 + 1, qr.2)
+
+def m188g_divMod256 (n : Nat) : Nat × Nat := m188g_divModAux (n + 1) n 255
+def m188g_divMod128 (n : Nat) : Nat × Nat := m188g_divModAux (n + 1) n 127
+
+private theorem p188g_nat_sub_add_cancel {a b : Nat} (h : b ≤ a) : a - b + b = a := by
+  induction b generalizing a with
+  | zero => exact rfl
+  | succ b' ih =>
+    cases a with
+    | zero => exact False.elim (Nat.not_succ_le_zero b' h)
+    | succ a' =>
+      rw [Nat.succ_sub_succ, ← Nat.add_assoc, ih (Nat.le_of_succ_le_succ h)]
+
+private theorem p188g_divModAux_spec (fuel n d : Nat) (hf : n < fuel) :
+    (m188g_divModAux fuel n d).1 * (d + 1) + (m188g_divModAux fuel n d).2 = n ∧
+    (m188g_divModAux fuel n d).2 < d + 1 := by
+  induction fuel generalizing n with
+  | zero => exact False.elim (Nat.not_lt_zero n hf)
+  | succ f' ih =>
+    unfold m188g_divModAux
+    cases Nat.decLt n (d + 1) with
+    | isTrue hlt =>
+      rw [if_pos hlt]
+      dsimp only
+      rw [Nat.zero_mul, Nat.zero_add]
+      exact ⟨rfl, hlt⟩
+    | isFalse hnot =>
+      have hge : d + 1 ≤ n := Nat.le_of_not_lt hnot
+      rw [if_neg hnot]
+      dsimp only
+      have hsub_lt : n - (d + 1) < n :=
+        Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.succ_pos d) hge) (Nat.succ_pos d)
+      have hsub_f : n - (d + 1) < f' := Nat.lt_of_lt_of_le hsub_lt (Nat.le_of_lt_succ hf)
+      have hrec := ih (n - (d + 1)) hsub_f
+      have hstep : ((m188g_divModAux f' (n - (d + 1)) d).1 + 1) * (d + 1) +
+                   (m188g_divModAux f' (n - (d + 1)) d).2 = n := by
+        rw [Nat.mul_comm ((m188g_divModAux f' (n - (d + 1)) d).1 + 1) (d + 1), Nat.mul_succ (d + 1) ((m188g_divModAux f' (n - (d + 1)) d).1),
+            Nat.mul_comm (d + 1) _, Nat.add_assoc, Nat.add_comm (d + 1) _, ← Nat.add_assoc, hrec.1]
+        exact p188g_nat_sub_add_cancel hge
+      exact ⟨hstep, hrec.2⟩
+
+private theorem p188g_divMod256_spec (n : Nat) :
+    (m188g_divMod256 n).1 * 256 + (m188g_divMod256 n).2 = n ∧
+    (m188g_divMod256 n).2 < 256 :=
+  p188g_divModAux_spec (n + 1) n 255 (Nat.lt_succ_self n)
+
+private theorem p188g_divMod128_spec (n : Nat) :
+    (m188g_divMod128 n).1 * 128 + (m188g_divMod128 n).2 = n ∧
+    (m188g_divMod128 n).2 < 128 :=
+  p188g_divModAux_spec (n + 1) n 127 (Nat.lt_succ_self n)
+
+def m188g_mkU8Mod (n : Nat) : UInt8 :=
+  UInt8.mk (BitVec.ofFin ⟨(m188g_divMod256 n).2, (p188g_divMod256_spec n).2⟩)
+
+private theorem p188g_mkU8Mod_lt {n : Nat} (hn : n < 256) :
+    (m188g_mkU8Mod n).toNat = n := by
+  change (m188g_divModAux (n + 1) n 255).2 = n
+  unfold m188g_divModAux
+  rw [if_pos hn]
+
+/-- Iterated structural base-256 quotient `n / 256^k` (`0` axioms). -/
+def m188g_shr256 : Nat → Nat → Nat
+  | n, 0 => n
+  | n, k + 1 => (m188g_divMod256 (m188g_shr256 n k)).1
+
+/-- Encode the sign bit and 7-bit Excess-64 base-16 exponent of a Calma GDSII `REAL8` value
+    into byte `0` (`bit 7 = sign`, `bits 6..0 = exp7`). -/
+def m188g_encodeGdsReal8Byte0 (signNeg : Bool) (exp7 : Nat) : UInt8 :=
+  m188g_mkU8Mod ((if signNeg then 128 else 0) + (m188g_divMod128 exp7).2)
+
+/-- Encode byte `idx` (`0..6`, big-endian) of a 56-bit Calma GDSII `REAL8` mantissa. -/
+def m188g_encodeGdsReal8MantByte (mant56 : Nat) (idx : Fin 7) : UInt8 :=
+  m188g_mkU8Mod (m188g_shr256 mant56 (6 - idx.val))
+
+/-- Encode `(signNeg, exp7, mant56)` into the canonical 8-byte big-endian Calma GDSII `REAL8`
+    wire representation (`Fin 8 → UInt8`). -/
+def m188g_encodeGdsReal8Bytes (signNeg : Bool) (exp7 mant56 : Nat) : Fin 8 → UInt8
+  | ⟨0, _⟩ => m188g_encodeGdsReal8Byte0 signNeg exp7
+  | ⟨k + 1, hk⟩ =>
+    m188g_encodeGdsReal8MantByte mant56 ⟨k, Nat.lt_of_succ_lt_succ hk⟩
+
+/-- Decode the sign bit from byte `0` of a Calma GDSII `REAL8` word. -/
+def m188g_decodeGdsReal8Sign (bytes : Fin 8 → UInt8) : Bool :=
+  Nat.ble 128 (bytes ⟨0, Nat.succ_pos 7⟩).toNat
+
+/-- Decode the 7-bit Excess-64 base-16 exponent from byte `0` of a Calma GDSII `REAL8` word. -/
+def m188g_decodeGdsReal8Exp (bytes : Fin 8 → UInt8) : Nat :=
+  (m188g_divMod128 (bytes ⟨0, Nat.succ_pos 7⟩).toNat).2
+
+/-- Decode the 56-bit big-endian mantissa from bytes `1..7` of a Calma GDSII `REAL8` word. -/
+def m188g_decodeGdsReal8Mant (bytes : Fin 8 → UInt8) : Nat :=
+  ((((((bytes ⟨1, Nat.succ_lt_succ (Nat.succ_pos 6)⟩).toNat * 256 +
+       (bytes ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 5))⟩).toNat) * 256 +
+       (bytes ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 4)))⟩).toNat) * 256 +
+       (bytes ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 3))))⟩).toNat) * 256 +
+       (bytes ⟨5, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 2)))))⟩).toNat) * 256 +
+       (bytes ⟨6, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 1))))))⟩).toNat) * 256 +
+       (bytes ⟨7, Nat.lt_succ_self 7⟩).toNat
+
+/-- Full 8-byte Calma GDSII `REAL8` byte-array decoder returning `(signNeg, exp7, mant56)`. -/
+def m188g_decodeGdsReal8Bytes (bytes : Fin 8 → UInt8) : Bool × Nat × Nat :=
+  (m188g_decodeGdsReal8Sign bytes,
+   m188g_decodeGdsReal8Exp bytes,
+   m188g_decodeGdsReal8Mant bytes)
+
+private theorem p188g_ble_add_right : ∀ (a b : Nat), Nat.ble a (a + b) = true
+  | 0, 0 => rfl
+  | 0, _ + 1 => rfl
+  | a + 1, b => by rw [Nat.succ_add]; exact p188g_ble_add_right a b
+
+private theorem p188g_ble_false_of_lt : ∀ (a b : Nat), b < a → Nat.ble a b = false
+  | 0, _, h => False.elim (Nat.not_lt_zero _ h)
+  | _ + 1, 0, _ => rfl
+  | a + 1, b + 1, h => p188g_ble_false_of_lt a b (Nat.lt_of_succ_lt_succ h)
+
+private theorem p188g_nat_add_sub_cancel_left : ∀ (a b : Nat), (a + b) - a = b
+  | 0, b => by rw [Nat.zero_add]; rfl
+  | a + 1, b => by rw [Nat.succ_add, Nat.succ_sub_succ]; exact p188g_nat_add_sub_cancel_left a b
+
+/-- **Theorem 188.32b (`m188g_gdsReal8_byte_codec_roundtrip`)**:
+    Exact lossless round-trip for the 8-byte Excess-64 Base-16 Calma GDSII `REAL8` wire codec:
+    for any sign bit `signNeg`, 7-bit biased exponent `exp7 < 128`, and 56-bit mantissa
+    `mant56 < 2 ^ 56`, encoding to `Fin 8 → UInt8` and decoding recovers
+    `(signNeg, exp7, mant56)` identically, with zero precision loss and zero axioms. -/
+theorem m188g_gdsReal8_byte_codec_roundtrip
+    (signNeg : Bool) (exp7 mant56 : Nat)
+    (hexp : exp7 < 128) (hmant : mant56 < 2 ^ 56) :
+    m188g_decodeGdsReal8Bytes (m188g_encodeGdsReal8Bytes signNeg exp7 mant56) =
+      (signNeg, exp7, mant56) := by
+  have hmod_exp : (m188g_divMod128 exp7).2 = exp7 := by
+    change (m188g_divModAux (exp7 + 1) exp7 127).2 = exp7
+    unfold m188g_divModAux
+    rw [if_pos hexp]
+  have hb0_lt : (if signNeg then 128 else 0) + exp7 < 256 := by
+    cases signNeg with
+    | false =>
+      change 0 + exp7 < 256
+      rw [Nat.zero_add]
+      exact Nat.lt_trans hexp (Nat.lt_add_of_pos_right (Nat.succ_pos 127))
+    | true =>
+      change 128 + exp7 < 256
+      exact Nat.add_lt_add_left hexp 128
+  have hb0 : (m188g_encodeGdsReal8Byte0 signNeg exp7).toNat =
+      (if signNeg then 128 else 0) + exp7 := by
+    unfold m188g_encodeGdsReal8Byte0
+    rw [hmod_exp]
+    exact p188g_mkU8Mod_lt hb0_lt
+  have hsign : m188g_decodeGdsReal8Sign (m188g_encodeGdsReal8Bytes signNeg exp7 mant56) = signNeg := by
+    unfold m188g_decodeGdsReal8Sign m188g_encodeGdsReal8Bytes
+    dsimp only
+    rw [hb0]
+    cases signNeg with
+    | false =>
+      change Nat.ble 128 (0 + exp7) = false
+      rw [Nat.zero_add]
+      exact p188g_ble_false_of_lt 128 exp7 hexp
+    | true =>
+      change Nat.ble 128 (128 + exp7) = true
+      exact p188g_ble_add_right 128 exp7
+  have hexp_rt : m188g_decodeGdsReal8Exp (m188g_encodeGdsReal8Bytes signNeg exp7 mant56) = exp7 := by
+    unfold m188g_decodeGdsReal8Exp m188g_encodeGdsReal8Bytes
+    dsimp only
+    rw [hb0]
+    cases signNeg with
+    | false =>
+      change (m188g_divMod128 (0 + exp7)).2 = exp7
+      rw [Nat.zero_add]
+      exact hmod_exp
+    | true =>
+      change (m188g_divModAux ((128 + exp7) + 1) (128 + exp7) 127).2 = exp7
+      unfold m188g_divModAux
+      have hnot : ¬ (128 + exp7 < 128) := Nat.not_lt_of_ge (Nat.le_add_right 128 exp7)
+      rw [if_neg hnot]
+      dsimp only
+      have hsub : (128 + exp7) - 128 = exp7 := p188g_nat_add_sub_cancel_left 128 exp7
+      rw [hsub]
+      cases exp7 with
+      | zero =>
+        change (m188g_divModAux 128 0 127).2 = 0
+        unfold m188g_divModAux
+        rw [if_pos (Nat.succ_pos 127)]
+      | succ e' =>
+        change (m188g_divModAux (128 + (e' + 1)) (e' + 1) 127).2 = e' + 1
+        unfold m188g_divModAux
+        rw [if_pos hexp]
+  have hmant_rt : m188g_decodeGdsReal8Mant (m188g_encodeGdsReal8Bytes signNeg exp7 mant56) = mant56 := by
+    unfold m188g_decodeGdsReal8Mant m188g_encodeGdsReal8Bytes m188g_encodeGdsReal8MantByte
+    dsimp only
+    have hs0 := (p188g_divMod256_spec (m188g_shr256 mant56 0)).1
+    have hs1 := (p188g_divMod256_spec (m188g_shr256 mant56 1)).1
+    have hs2 := (p188g_divMod256_spec (m188g_shr256 mant56 2)).1
+    have hs3 := (p188g_divMod256_spec (m188g_shr256 mant56 3)).1
+    have hs4 := (p188g_divMod256_spec (m188g_shr256 mant56 4)).1
+    have hs5 := (p188g_divMod256_spec (m188g_shr256 mant56 5)).1
+    have h6_lt : m188g_shr256 mant56 6 < 256 := by
+      cases Nat.decLt (m188g_shr256 mant56 6) 256 with
+      | isTrue h => exact h
+      | isFalse hnot =>
+        have hg6 : 256 ≤ m188g_shr256 mant56 6 := Nat.le_of_not_lt hnot
+        have hg5 : 256 * 256 ≤ m188g_shr256 mant56 5 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg6) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 5)).2)
+          change 256 * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 5)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 5)).2 at h
+          rw [hs5] at h; exact h
+        have hg4 : (256 * 256) * 256 ≤ m188g_shr256 mant56 4 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg5) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 4)).2)
+          change (256 * 256) * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 4)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 4)).2 at h
+          rw [hs4] at h; exact h
+        have hg3 : ((256 * 256) * 256) * 256 ≤ m188g_shr256 mant56 3 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg4) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 3)).2)
+          change ((256 * 256) * 256) * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 3)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 3)).2 at h
+          rw [hs3] at h; exact h
+        have hg2 : (((256 * 256) * 256) * 256) * 256 ≤ m188g_shr256 mant56 2 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg3) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 2)).2)
+          change (((256 * 256) * 256) * 256) * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 2)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 2)).2 at h
+          rw [hs2] at h; exact h
+        have hg1 : ((((256 * 256) * 256) * 256) * 256) * 256 ≤ m188g_shr256 mant56 1 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg2) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 1)).2)
+          change ((((256 * 256) * 256) * 256) * 256) * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 1)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 1)).2 at h
+          rw [hs1] at h; exact h
+        have hg0 : (((((256 * 256) * 256) * 256) * 256) * 256) * 256 ≤ mant56 := by
+          have h := Nat.le_trans (Nat.mul_le_mul_right 256 hg1) (Nat.le_add_right _ (m188g_divMod256 (m188g_shr256 mant56 0)).2)
+          change (((((256 * 256) * 256) * 256) * 256) * 256) * 256 ≤ (m188g_divMod256 (m188g_shr256 mant56 0)).1 * 256 + (m188g_divMod256 (m188g_shr256 mant56 0)).2 at h
+          rw [hs0] at h; exact h
+        have hpow : (((((256 * 256) * 256) * 256) * 256) * 256) * 256 = 2 ^ 56 := rfl
+        rw [hpow] at hg0
+        exact False.elim (Nat.not_le_of_gt hmant hg0)
+    have hu6 : (m188g_mkU8Mod (m188g_shr256 mant56 6)).toNat = (m188g_divMod256 (m188g_shr256 mant56 5)).1 :=
+      p188g_mkU8Mod_lt h6_lt
+    have hu_rem : ∀ k : Nat, (m188g_mkU8Mod (m188g_shr256 mant56 k)).toNat = (m188g_divMod256 (m188g_shr256 mant56 k)).2 :=
+      fun _ => rfl
+    change (((((((m188g_mkU8Mod (m188g_shr256 mant56 6)).toNat * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 5)).toNat) * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 4)).toNat) * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 3)).toNat) * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 2)).toNat) * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 1)).toNat) * 256 +
+                 (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu6, hu_rem 5, hs5]
+    change ((((((m188g_divMod256 (m188g_shr256 mant56 4)).1 * 256 +
+                (m188g_mkU8Mod (m188g_shr256 mant56 4)).toNat) * 256 +
+                (m188g_mkU8Mod (m188g_shr256 mant56 3)).toNat) * 256 +
+                (m188g_mkU8Mod (m188g_shr256 mant56 2)).toNat) * 256 +
+                (m188g_mkU8Mod (m188g_shr256 mant56 1)).toNat) * 256 +
+                (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu_rem 4, hs4]
+    change (((((m188g_divMod256 (m188g_shr256 mant56 3)).1 * 256 +
+               (m188g_mkU8Mod (m188g_shr256 mant56 3)).toNat) * 256 +
+               (m188g_mkU8Mod (m188g_shr256 mant56 2)).toNat) * 256 +
+               (m188g_mkU8Mod (m188g_shr256 mant56 1)).toNat) * 256 +
+               (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu_rem 3, hs3]
+    change ((((m188g_divMod256 (m188g_shr256 mant56 2)).1 * 256 +
+              (m188g_mkU8Mod (m188g_shr256 mant56 2)).toNat) * 256 +
+              (m188g_mkU8Mod (m188g_shr256 mant56 1)).toNat) * 256 +
+              (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu_rem 2, hs2]
+    change (((m188g_divMod256 (m188g_shr256 mant56 1)).1 * 256 +
+             (m188g_mkU8Mod (m188g_shr256 mant56 1)).toNat) * 256 +
+             (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu_rem 1, hs1]
+    change ((m188g_divMod256 (m188g_shr256 mant56 0)).1 * 256 +
+            (m188g_mkU8Mod (m188g_shr256 mant56 0)).toNat) = mant56
+    rw [hu_rem 0, hs0]
+    rfl
+  unfold m188g_decodeGdsReal8Bytes
+  rw [hsign, hexp_rt, hmant_rt]
+
+#print axioms m188g_gdsReal8_byte_codec_roundtrip
 
 /-- Physical coordinate conversion from GDSII integer database units `x_dbu` via `UNITS` record
     pair `(dbu_in_user, dbu_in_meters)`. -/
@@ -15516,9 +15797,9 @@ theorem m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_co
     (hw : (0 : F) < arch.wSite)
     (hgnd : (0 : F) < arch.yGnd1)
     (hrail_sep : arch.yGnd1 < arch.yPwr0)
-    (_hpwr_top : arch.yPwr0 ≤ arch.hRow)
-    (_hnw_bot : arch.yGnd1 < arch.yNwell0)
-    (_hnw_top : arch.yNwell0 < arch.hRow)
+    (hpwr_top : arch.yPwr0 ≤ arch.hRow)
+    (hnw_bot : arch.yGnd1 < arch.yNwell0)
+    (hnw_top : arch.yNwell0 < arch.hRow)
     (hcdecap : (0 : F) ≤ arch.cDecapPerSite)
     (row : List m188h_StdCellInst)
     (hvalid : m188h_allValidCells row) :
@@ -15543,9 +15824,11 @@ theorem m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_co
         m188h_cellXStart arch row k ≤ x ∧ x ≤ m188h_cellXEnd arch row k) ∧
     (m188h_rowDecapCap arch row = m188h_natCast S_fill * arch.cDecapPerSite ∧
      (0 : F) ≤ m188h_rowDecapCap arch row ∧
-     (m188h_rowWidthSum arch row * arch.hRow) - A_allocated = 0) := by
+     (m188h_rowWidthSum arch row * arch.hRow) - A_allocated = 0 ∧
+     (0 : F) < arch.hRow ∧
+     arch.yGnd1 < arch.yNwell0 ∧
+     arch.yNwell0 < arch.hRow) := by
   intro S_tot S_logic S_fill W_row A_allocated
-  have _ := hgnd
   refine ⟨⟨p188h_sites_partition row, p188h_row_width_sum_eq arch row⟩,
           ?_, ?_, ?_,
           p188h_row_point_cover arch hw row,
@@ -15576,7 +15859,9 @@ theorem m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_co
       rw [h_seam]
     refine ⟨h_xeq, ?_, hrail_sep⟩
     rw [h_xeq, sub_self]
-  · refine ⟨p188h_row_decap_eq arch row, ?_, ?_⟩
+  · refine ⟨p188h_row_decap_eq arch row, ?_, ?_,
+            OrderedField.lt_trans hgnd (p188h_lt_of_lt_of_le hrail_sep hpwr_top),
+            hnw_bot, hnw_top⟩
     · rw [p188h_row_decap_eq arch row]
       exact p188h_mul_nonneg (p188h_natCast_nonneg S_fill) hcdecap
     · rw [p188h_row_width_sum_eq arch row, sub_self]
@@ -17023,7 +17308,7 @@ theorem m188_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_log
     (Cost_hv_pcb C_shuttle_die c_discrete_synapse : F)
     (N_syn : Nat)
     (hV_hv : V_cmos_max < V_op) (hV_pcb : V_op ≤ V_pcb_max)
-    (hVdd_pos : (0 : F) < V_dd) (_hVdd_safe : V_dd ≤ V_cmos_max)
+    (hVdd_pos : (0 : F) < V_dd) (hVdd_safe : V_dd ≤ V_cmos_max)
     (hN_syn : Nat.le 1 N_syn)
     (ha_lt : a_cmos < a_pcb)
     (hc_lt : c_par_cmos < c_par_pcb)
@@ -17151,7 +17436,7 @@ theorem m188_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_log
       exact OrderedField.mul_pos
         (OrderedField.mul_pos hNf_pos ((p188i_sub_pos_iff_lt c_par_cmos c_par_pcb).mpr hc_lt))
         (sq_pos_of_ne_zero (ne_of_gt hVdd_pos))
-    exact ⟨_hVdd_safe, h_area_diff, h_area_lt, h_energy_diff, h_energy_lt⟩
+    exact ⟨hVdd_safe, h_area_diff, h_area_lt, h_energy_diff, h_energy_lt⟩
   · refine ⟨?_, ?_⟩
     · intro ratio h_ratio
       rw [h_ratio, ← mul_assoc (m188i_natCast N_syn) ratio a_cmos,
@@ -18588,15 +18873,46 @@ def m188j_CmosGdsiiFabECat (F : Type u) [OrderedField F] :
       (mul_assoc a.sMat.s12 b.sMat.s12 c.sMat.s12)
       (mul_assoc c.sMat.s21 b.sMat.s21 a.sMat.s21).symm rfl
 
-/-- Front-End Lowering E-Functor `m188j_LowerGraphToIR : HwGraphSpecECat F ⥤ MonoidalCellIRECat F`. -/
+/-- Reciprocal matched 2-port scattering matrix synthesis from scalar forward/reverse gain. -/
+def m188j_lowerScatter2Port {F : Type u} [OrderedField F] (gain : F) : m188j_Scatter2Port F :=
+  ⟨0, gain, gain, 0⟩
+
+/-- Additive Manhattan PCB routed footprint lowering: combines nominal tile width with
+    the non-negative inter-cell DRC guard-band pitch margin (`mm`). -/
+def m188j_lowerRoutedManhattanMm {F : Type u} [OrderedField F]
+    (pcbWidthMm extraPcbGuardMm : F) : F :=
+  pcbWidthMm + extraPcbGuardMm
+
+/-- Additive `Sky130A` GDSII cell pitch lowering: combines nominal silicon width with
+    the non-negative well/metal enclosure guard-band margin (`DBU nm`). -/
+def m188j_lowerSky130PitchNm {F : Type u} [OrderedField F]
+    (gdsWidthNm extraGdsGuardNm : F) : F :=
+  gdsWidthNm + extraGdsGuardNm
+
+/-- Additive PCB Gerber tile collar emission: routed IR width plus final perimeter copper halo (`mm`). -/
+def m188j_emitPcbTileWidthMm {F : Type u} [OrderedField F]
+    (irWidthMm extraGuardMm : F) : F :=
+  irWidthMm + extraGuardMm
+
+/-- Additive `Sky130A` GDSII macro width emission: routed IR pitch plus final enclosure halo (`DBU nm`). -/
+def m188j_emitGdsiiCellWidthNm {F : Type u} [OrderedField F]
+    (irWidthNm extraGuardNm : F) : F :=
+  irWidthNm + extraGuardNm
+
+private theorem p188j_add_interchange {F : Type u} [OrderedField F] (a b c d : F) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [add_assoc a b (c + d), ← add_assoc b c d, add_comm b c, add_assoc c b d, ← add_assoc a c (b + d)]
+
+/-- Front-End Lowering E-Functor `m188j_LowerGraphToIR : HwGraphSpecECat F ⥤ MonoidalCellIRECat F`
+    computing matched 2-port scattering synthesis, Manhattan routed PCB width, and Sky130A cell pitch. -/
 def m188j_LowerGraphToIR (F : Type u) [OrderedField F] :
     m177_EFunctor (m188j_HwGraphSpecECat F) (m188j_MonoidalCellIRECat F) where
   obj := fun A => A
   map := fun s =>
-    { sMat := ⟨0, s.gain, s.gain, 0⟩
+    { sMat := m188j_lowerScatter2Port s.gain
       cellCount := s.cellCount
-      pcbWidthMm := s.pcbWidthMm
-      gdsWidthNm := s.gdsWidthNm
+      pcbWidthMm := m188j_lowerRoutedManhattanMm s.pcbWidthMm s.extraPcbGuardMm
+      gdsWidthNm := m188j_lowerSky130PitchNm s.gdsWidthNm s.extraGdsGuardNm
       extraPcbGuardMm := s.extraPcbGuardMm
       extraGdsGuardNm := s.extraGdsGuardNm
       hPcbGuard := s.hPcbGuard
@@ -18605,49 +18921,74 @@ def m188j_LowerGraphToIR (F : Type u) [OrderedField F] :
       hs22 := rfl }
   map_congr := fun {_ _} {_ _} h => by
     unfold m188j_MonoidalCellIRECat m188j_cellIREquiv
+    unfold m188j_lowerScatter2Port m188j_lowerRoutedManhattanMm m188j_lowerSky130PitchNm
     dsimp only
     rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2]
     exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  map_id := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  map_id := fun _ =>
+    ⟨rfl, rfl,
+     by show (0 : F) + 0 = 0; exact add_zero 0,
+     by show (0 : F) + 0 = 0; exact add_zero 0,
+     rfl, rfl⟩
   map_comp := fun {_ _ _} f g => by
     unfold m188j_MonoidalCellIRECat m188j_HwGraphSpecECat m188j_cellIREquiv
     unfold m188j_cellIRComp m188j_hwGraphSpecComp
+    unfold m188j_lowerScatter2Port m188j_lowerRoutedManhattanMm m188j_lowerSky130PitchNm
     dsimp only
-    refine ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
+    refine ⟨?_, rfl,
+            p188j_add_interchange f.pcbWidthMm g.pcbWidthMm f.extraPcbGuardMm g.extraPcbGuardMm,
+            p188j_add_interchange f.gdsWidthNm g.gdsWidthNm f.extraGdsGuardNm g.extraGdsGuardNm,
+            rfl, rfl⟩
     rw [p188j_redheffer_matched ⟨0, f.gain, f.gain, 0⟩ ⟨0, g.gain, g.gain, 0⟩ rfl rfl rfl rfl]
     exact p188j_scatter_ext rfl (mul_comm g.gain f.gain) rfl rfl
 
-/-- Backend 1 Emission E-Functor `m188j_PcbEmitF : MonoidalCellIRECat F ⥤ PcbGerberFabECat F`. -/
+/-- Backend 1 Emission E-Functor `m188j_PcbEmitF : MonoidalCellIRECat F ⥤ PcbGerberFabECat F`
+    applying additive RS-274X tile copper-halo width emission. -/
 def m188j_PcbEmitF (F : Type u) [OrderedField F] :
     m177_EFunctor (m188j_MonoidalCellIRECat F) (m188j_PcbGerberFabECat F) where
   obj := fun A => A
   map := fun ir =>
     { sMat := ir.sMat
       bomCount := ir.cellCount
-      tileWidthMm := ir.pcbWidthMm
+      tileWidthMm := m188j_emitPcbTileWidthMm ir.pcbWidthMm ir.extraPcbGuardMm
       extraGuardMm := ir.extraPcbGuardMm
       hGuardMm := ir.hPcbGuard
       hs11 := ir.hs11
       hs22 := ir.hs22 }
-  map_congr := fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.1⟩
-  map_id := fun _ => ⟨rfl, rfl, rfl, rfl⟩
-  map_comp := fun _ _ => ⟨rfl, rfl, rfl, rfl⟩
+  map_congr := fun {_ _} {f g} h => by
+    refine ⟨h.1, h.2.1, ?_, h.2.2.2.2.1⟩
+    show f.pcbWidthMm + f.extraPcbGuardMm = g.pcbWidthMm + g.extraPcbGuardMm
+    rw [h.2.2.1, h.2.2.2.2.1]
+  map_id := fun _ =>
+    ⟨rfl, rfl, by show (0 : F) + 0 = 0; exact add_zero 0, rfl⟩
+  map_comp := fun f g =>
+    ⟨rfl, rfl,
+     p188j_add_interchange f.pcbWidthMm g.pcbWidthMm f.extraPcbGuardMm g.extraPcbGuardMm,
+     rfl⟩
 
-/-- Backend 2 Emission E-Functor `m188j_GdsiiEmitF : MonoidalCellIRECat F ⥤ CmosGdsiiFabECat F`. -/
+/-- Backend 2 Emission E-Functor `m188j_GdsiiEmitF : MonoidalCellIRECat F ⥤ CmosGdsiiFabECat F`
+    applying additive `Sky130A` well/enclosure halo width emission. -/
 def m188j_GdsiiEmitF (F : Type u) [OrderedField F] :
     m177_EFunctor (m188j_MonoidalCellIRECat F) (m188j_CmosGdsiiFabECat F) where
   obj := fun A => A
   map := fun ir =>
     { sMat := ir.sMat
       pcellCount := ir.cellCount
-      cellWidthNm := ir.gdsWidthNm
+      cellWidthNm := m188j_emitGdsiiCellWidthNm ir.gdsWidthNm ir.extraGdsGuardNm
       extraGuardNm := ir.extraGdsGuardNm
       hGuardNm := ir.hGdsGuard
       hs11 := ir.hs11
       hs22 := ir.hs22 }
-  map_congr := fun h => ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.2⟩
-  map_id := fun _ => ⟨rfl, rfl, rfl, rfl⟩
-  map_comp := fun _ _ => ⟨rfl, rfl, rfl, rfl⟩
+  map_congr := fun {_ _} {f g} h => by
+    refine ⟨h.1, h.2.1, ?_, h.2.2.2.2.2⟩
+    show f.gdsWidthNm + f.extraGdsGuardNm = g.gdsWidthNm + g.extraGdsGuardNm
+    rw [h.2.2.2.1, h.2.2.2.2.2]
+  map_id := fun _ =>
+    ⟨rfl, rfl, by show (0 : F) + 0 = 0; exact add_zero 0, rfl⟩
+  map_comp := fun f g =>
+    ⟨rfl, rfl,
+     p188j_add_interchange f.gdsWidthNm g.gdsWidthNm f.extraGdsGuardNm g.extraGdsGuardNm,
+     rfl⟩
 
 /-- Master Universal Dual-Foundry Hardware Compiler Product E-Functor:
     `UniversalCompile = PairEFunctor PcbEmitF GdsiiEmitF ∘ LowerGraphToIR`. -/
@@ -18742,8 +19083,24 @@ theorem m188_universal_compositional_hardware_compiler_product_efunctor
   refine ⟨fun _ => ⟨rfl, rfl⟩,
           fun A => (m188j_UniversalCompile F).map_id A,
           fun s1 s2 => (m188j_UniversalCompile F).map_comp s1 s2,
-          fun f1 g1 f2 g2 =>
-            ⟨rfl, rfl, (m188j_HwGraphSpecSymMonoidal F).tensor_comp f1 g1 f2 g2⟩,
+          fun f1 g1 f2 g2 => by
+            refine ⟨?_, ?_, (m188j_HwGraphSpecSymMonoidal F).tensor_comp f1 g1 f2 g2⟩
+            · unfold m188j_UniversalCompile m177_compEFunctor m188j_PairEFunctor
+              unfold m188j_LowerGraphToIR m188j_PcbEmitF m188j_HwGraphSpecSymMonoidal
+              unfold m188j_hwGraphSpecTensor m188j_pcbGerberTensor
+              unfold m188j_lowerScatter2Port m188j_lowerRoutedManhattanMm m188j_emitPcbTileWidthMm
+              dsimp only
+              congr 1
+              rw [p188j_add_interchange f1.pcbWidthMm f2.pcbWidthMm f1.extraPcbGuardMm f2.extraPcbGuardMm]
+              exact p188j_add_interchange (f1.pcbWidthMm + f1.extraPcbGuardMm) (f2.pcbWidthMm + f2.extraPcbGuardMm) f1.extraPcbGuardMm f2.extraPcbGuardMm
+            · unfold m188j_UniversalCompile m177_compEFunctor m188j_PairEFunctor
+              unfold m188j_LowerGraphToIR m188j_GdsiiEmitF m188j_HwGraphSpecSymMonoidal
+              unfold m188j_hwGraphSpecTensor m188j_cmosGdsiiTensor
+              unfold m188j_lowerScatter2Port m188j_lowerSky130PitchNm m188j_emitGdsiiCellWidthNm
+              dsimp only
+              congr 1
+              rw [p188j_add_interchange f1.gdsWidthNm f2.gdsWidthNm f1.extraGdsGuardNm f2.extraGdsGuardNm]
+              exact p188j_add_interchange (f1.gdsWidthNm + f1.extraGdsGuardNm) (f2.gdsWidthNm + f2.extraGdsGuardNm) f1.extraGdsGuardNm f2.extraGdsGuardNm,
           fun e => m177_efunctor_preserves_eiso (m188j_UniversalCompile F) e,
           ?_⟩
   intro A B C s1 s2

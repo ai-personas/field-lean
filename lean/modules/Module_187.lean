@@ -2827,7 +2827,7 @@ theorem m187_microstrip_return_plane_loop_inductance_flux_cancellation
     {F : Type u} [OrderedField F]
     (μ_eff h_4layer h_2layer h_diel w ℓ di_dt V_bus V_max : F)
     (hμ : (0 : F) < μ_eff) (hh4 : (0 : F) < h_4layer) (hh2 : (0 : F) < h_2layer)
-    (hh_diel : (0 : F) < h_diel) (hw : (0 : F) < w) (hℓ : (0 : F) < ℓ)
+    (_hh_diel : (0 : F) < h_diel) (hw : (0 : F) < w) (hℓ : (0 : F) < ℓ)
     (hdi : (0 : F) < di_dt) (hh_lt : h_4layer < h_2layer) (hV_lt : V_bus < V_max) :
     (let L4 := m187b_microstripLoopInductance μ_eff h_4layer w ℓ
      let L2 := m187b_microstripLoopInductance μ_eff h_2layer w ℓ
@@ -2845,7 +2845,6 @@ theorem m187_microstrip_return_plane_loop_inductance_flux_cancellation
     (m187b_minSafeBusWidth μ_eff h_diel ℓ di_dt V_max V_bus ≤ w ↔
       V_bus + m187b_switchingVoltageSpike
                 (m187b_microstripLoopInductance μ_eff h_diel w ℓ) di_dt ≤ V_max) := by
-  have _ := hh_diel
   have hw_ne : w ≠ 0 := ne_of_gt hw
   have hh2_ne : h_2layer ≠ 0 := ne_of_gt hh2
   have hL_form :
@@ -11703,8 +11702,6 @@ theorem m187_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing
       apply (p187g_lt_iff_sub_pos a0 (a0 + a2 * sq ω)).mpr
       rw [p187g_add_sub_cancel_left (K := F) a0 (a2 * sq ω)]
       exact OrderedField.mul_pos ha2_pos (sq_pos_of_ne_zero hω_ne)
-    have _ := ha2_ne
-    have _ := hW_ne
     exact ⟨h_denom_ne, h_norm_eq, h_no_peak, h_strict_rolloff⟩
   exact ⟨h_wp_pos, h_double_pole, h_freq⟩
 
@@ -11928,7 +11925,6 @@ theorem m187_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation
       rw [← mul_assoc (A_ol - R_f_target * G_tot) R_f_pre A_ol, h_clear_pre,
           mul_assoc R_f_target (A_ol + 1) A_ol, mul_comm R_f_target ((A_ol + 1) * A_ol)]
     rw [h_lhs, h_rhs]
-  have _ := hA1_ne
   refine ⟨hRf_pre_pos, h_exact_match, ?_⟩
   intro v_sum v_out hkcl hop
   have hv := (h_part1 hRf_pre_pos hkcl hop).1
@@ -12130,8 +12126,6 @@ theorem m187_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantizat
   · -- Part 1: Deterministic Worst-Case Error Bound
     intro W x dW dx v_off e_adc W_max X_max ε_w ε_x ε_off Δ_lsb
           hWmax hXmax hεw hεx hεoff hΔ hW hx hdW hdx hvoff headc y_exact y_meas
-    have _ := hεoff
-    have _ := hΔ
     have h_term_diff : ∀ j : Fin N,
         (W j + dW j) * (x j + dx j) - W j * x j =
         W j * dx j + dW j * x j + dW j * dx j := by
@@ -12273,7 +12267,6 @@ theorem m187_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantizat
     intro σ_mac σ_off Δ_lsb V_fs B_enob hVfs enob_ceil
     have h_ceil_pos : (0 : F) < enob_ceil :=
       p187g_div_pos hVfs (p187g_pow2_pos (B_enob + 1))
-    have _ := p187g_twelve_pos (F := F)
     have h_iff :
         m187g_natCast N * sq σ_mac + sq σ_off ≤ sq enob_ceil - sq Δ_lsb / m187g_twelve ↔
         m187g_totalMacVariance N σ_mac σ_off Δ_lsb ≤ sq enob_ceil := by
@@ -13311,7 +13304,6 @@ theorem m187_lossless_and_heaviside_balanced_transmission_line_matched_terminati
         have h_d1_k : MT.C * m187h_abcdZin (m187h_abcdPow MT k) Z0_c + MT.D ≠ ComplexExt.zero := by
           rw [ih]
           exact h_den_T
-        have _ := h2_c_ne
         rw [m187h_abcdPow, p187h_abcdComp_zin MT (m187h_abcdPow MT k) Z0_c h_dk_ne h_d1_k,
             ih, h_one_T]
     have h_zn := h_pow n
@@ -13737,7 +13729,7 @@ theorem m187_serpentine_length_matching_skew_elimination_for_parallel_buses
     (w s_prop l_max : F)
     (l_base m_meander L_corridor : Fin N → F)
     (hw : (0 : F) < w)
-    (hs : (0 : F) < s_prop)
+    (_hs : (0 : F) < s_prop)
     (h_base : ∀ k : Fin N, l_base k ≤ l_max)
     (h_meander : ∀ k : Fin N, (0 : F) < m_meander k) :
     (∀ k : Fin N, (0 : F) ≤ m187h_serpentineAmp l_max l_base m_meander k) ∧
@@ -13751,7 +13743,6 @@ theorem m187_serpentine_length_matching_skew_elimination_for_parallel_buses
       ((2 : F) * m_meander k) * ((4 : F) * w) ≤ L_corridor k →
       let p_pitch := L_corridor k / ((2 : F) * m_meander k)
       (3 : F) * w ≤ p_pitch - w ∧ (0 : F) < p_pitch - w) := by
-  have _ := hs
   have h2m_pos : ∀ k : Fin N, (0 : F) < (2 : F) * m_meander k :=
     fun k => OrderedField.mul_pos p187h_two_pos (h_meander k)
   have h_tot_eq : ∀ k : Fin N, m187h_serpentineTotalLen l_max l_base m_meander k = l_max := by
@@ -14454,6 +14445,446 @@ private theorem p187i_finSum_telescope {F : Type u} [OrderedField F] :
 def m187i_gerberGridCoord {F : Type u} [OrderedField F] (q : F) (i_grid : Int) : F :=
   m187i_intCast i_grid * q
 
+/-- ASCII decimal digit encoding `0..9 → '0'..'9'`. -/
+def m187i_digitChar (d : Nat) : Char :=
+  match d with
+  | 0 => '0' | 1 => '1' | 2 => '2' | 3 => '3' | 4 => '4'
+  | 5 => '5' | 6 => '6' | 7 => '7' | 8 => '8' | _ => '9'
+
+/-- ASCII decimal digit decoding `'0'..'9' → some (0..9)`. -/
+def m187i_charToDigit (c : Char) : Option Nat :=
+  match c with
+  | '0' => some 0 | '1' => some 1 | '2' => some 2 | '3' => some 3 | '4' => some 4
+  | '5' => some 5 | '6' => some 6 | '7' => some 7 | '8' => some 8 | '9' => some 9
+  | _ => none
+
+/-- Boolean predicate matching ASCII minus sign `'-'`. -/
+def m187i_isMinus : Char → Bool
+  | '-' => true
+  | _ => false
+
+def m187i_divMod10 : Nat → Nat × Nat
+  | 0 => (0, 0)
+  | n + 1 =>
+    let (q, r) := m187i_divMod10 n
+    match r with
+    | 9 => (q + 1, 0)
+    | r' => (q, r' + 1)
+
+private theorem p187i_divMod10_spec (n : Nat) :
+    (m187i_divMod10 n).1 * 10 + (m187i_divMod10 n).2 = n ∧ (m187i_divMod10 n).2 < 10 := by
+  induction n with
+  | zero => exact ⟨rfl, Nat.succ_pos 9⟩
+  | succ k ih =>
+    unfold m187i_divMod10
+    rcases hm : m187i_divMod10 k with ⟨q, r⟩
+    rw [hm] at ih
+    dsimp only at ih ⊢
+    rcases ih with ⟨heq, hlt⟩
+    cases r with
+    | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_pos 8)⟩
+    | succ r1 => cases r1 with
+      | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 7))⟩
+      | succ r2 => cases r2 with
+        | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 6)))⟩
+        | succ r3 => cases r3 with
+          | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 5))))⟩
+          | succ r4 => cases r4 with
+            | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 4)))))⟩
+            | succ r5 => cases r5 with
+              | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 3))))))⟩
+              | succ r6 => cases r6 with
+                | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 2)))))))⟩
+                | succ r7 => cases r7 with
+                  | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 1))))))))⟩
+                  | succ r8 => cases r8 with
+                    | zero => exact ⟨congrArg Nat.succ heq, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 0)))))))))⟩
+                    | succ r9 => cases r9 with
+                      | zero =>
+                        dsimp only
+                        refine ⟨?_, Nat.succ_pos 9⟩
+                        rw [Nat.add_zero]
+                        calc
+                          (q + 1) * 10 = q * 10 + 10 := Nat.succ_mul q 10
+                          _ = (q * 10 + 9) + 1 := rfl
+                          _ = k + 1 := congrArg Nat.succ heq
+                      | succ r10 =>
+                        exact False.elim (Nat.not_lt_zero r10
+                          (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                            (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                              (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                                (Nat.lt_of_succ_lt_succ hlt)))))))))))
+
+private theorem p187i_succ_lt_mul10 (k : Nat) : k + 1 < (k + 1) * 10 := by
+  induction k with
+  | zero => exact Nat.succ_lt_succ (Nat.succ_pos 8)
+  | succ k' ih =>
+    have hstep : (k' + 1) * 10 + 1 < ((k' + 1) * 10) + 10 :=
+      Nat.add_lt_add_left (Nat.succ_lt_succ (Nat.succ_pos 8)) _
+    rw [Nat.succ_mul]
+    exact Nat.lt_trans (Nat.succ_lt_succ ih) hstep
+
+private theorem p187i_divMod10_q_lt (q r n : Nat) (heq : q * 10 + r = n) (hq : q ≠ 0) :
+    q < n := by
+  cases q with
+  | zero => exact False.elim (hq rfl)
+  | succ q' =>
+    exact heq ▸ Nat.lt_of_lt_of_le (p187i_succ_lt_mul10 q') (Nat.le_add_right _ _)
+
+private theorem p187i_charToDigit_digitChar (d : Nat) (hd : d < 10) :
+    m187i_charToDigit (m187i_digitChar d) = some d := by
+  cases d with
+  | zero => rfl
+  | succ d1 => cases d1 with
+    | zero => rfl
+    | succ d2 => cases d2 with
+      | zero => rfl
+      | succ d3 => cases d3 with
+        | zero => rfl
+        | succ d4 => cases d4 with
+          | zero => rfl
+          | succ d5 => cases d5 with
+            | zero => rfl
+            | succ d6 => cases d6 with
+              | zero => rfl
+              | succ d7 => cases d7 with
+                | zero => rfl
+                | succ d8 => cases d8 with
+                  | zero => rfl
+                  | succ d9 => cases d9 with
+                    | zero => rfl
+                    | succ d10 =>
+                      exact False.elim (Nat.not_lt_zero d10
+                        (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                          (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                            (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                              (Nat.lt_of_succ_lt_succ hd)))))))))))
+
+private theorem p187i_isMinus_digitChar (d : Nat) (hd : d < 10) :
+    m187i_isMinus (m187i_digitChar d) = false := by
+  cases d with
+  | zero => rfl
+  | succ d1 => cases d1 with
+    | zero => rfl
+    | succ d2 => cases d2 with
+      | zero => rfl
+      | succ d3 => cases d3 with
+        | zero => rfl
+        | succ d4 => cases d4 with
+          | zero => rfl
+          | succ d5 => cases d5 with
+            | zero => rfl
+            | succ d6 => cases d6 with
+              | zero => rfl
+              | succ d7 => cases d7 with
+                | zero => rfl
+                | succ d8 => cases d8 with
+                  | zero => rfl
+                  | succ d9 => cases d9 with
+                    | zero => rfl
+                    | succ d10 =>
+                      exact False.elim (Nat.not_lt_zero d10
+                        (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                          (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                            (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                              (Nat.lt_of_succ_lt_succ hd)))))))))))
+
+def m187i_natToDigits (fuel : Nat) (n : Nat) : List Nat :=
+  match fuel with
+  | 0 => []
+  | f + 1 =>
+    match m187i_divMod10 n with
+    | (0, r) => [r]
+    | (q' + 1, r) => m187i_natToDigits f (q' + 1) ++ [r]
+
+def m187i_natToChars (n : Nat) : List Char :=
+  List.map m187i_digitChar (m187i_natToDigits (n + 1) n)
+
+def m187i_intToChars (z : Int) : List Char :=
+  match z with
+  | Int.ofNat n => m187i_natToChars n
+  | Int.negSucc n => '-' :: m187i_natToChars (n + 1)
+
+def m187i_readNatChars (acc : Nat) : List Char → Nat × List Char
+  | [] => (acc, [])
+  | c :: cs =>
+    match m187i_charToDigit c with
+    | some d => m187i_readNatChars (acc * 10 + d) cs
+    | none => (acc, c :: cs)
+
+private def p187i_allLt10 : List Nat → Prop
+  | [] => True
+  | d :: ds => d < 10 ∧ p187i_allLt10 ds
+
+private theorem p187i_allLt10_append (as bs : List Nat)
+    (ha : p187i_allLt10 as) (hb : p187i_allLt10 bs) :
+    p187i_allLt10 (as ++ bs) := by
+  induction as with
+  | nil => exact hb
+  | cons _ _ ih => exact ⟨ha.1, ih ha.2⟩
+
+private theorem p187i_readNatChars_digits_aux (ds : List Nat) (rest : List Char)
+    (hds : p187i_allLt10 ds)
+    (hstop : ∀ c rs, rest = c :: rs → m187i_charToDigit c = none) :
+    ∀ acc, m187i_readNatChars acc (List.map m187i_digitChar ds ++ rest) =
+      (List.foldl (fun a d => a * 10 + d) acc ds, rest) := by
+  induction ds with
+  | nil =>
+    intro acc
+    cases rest with
+    | nil => rfl
+    | cons c rs =>
+      change (match m187i_charToDigit c with
+        | some d => m187i_readNatChars (acc * 10 + d) rs
+        | none => (acc, c :: rs)) = (acc, c :: rs)
+      rw [hstop c rs rfl]
+  | cons d ds ih =>
+    intro acc
+    have hd : d < 10 := hds.1
+    have htail : p187i_allLt10 ds := hds.2
+    change (match m187i_charToDigit (m187i_digitChar d) with
+      | some d' => m187i_readNatChars (acc * 10 + d') (List.map m187i_digitChar ds ++ rest)
+      | none => (acc, m187i_digitChar d :: (List.map m187i_digitChar ds ++ rest))) =
+      (List.foldl (fun a x => a * 10 + x) (acc * 10 + d) ds, rest)
+    rw [p187i_charToDigit_digitChar d hd]
+    exact ih htail (acc * 10 + d)
+
+private theorem p187i_natToDigits_lt10 (fuel n : Nat) :
+    p187i_allLt10 (m187i_natToDigits fuel n) := by
+  induction fuel generalizing n with
+  | zero => exact True.intro
+  | succ f ih =>
+    have hspec := p187i_divMod10_spec n
+    revert hspec
+    unfold m187i_natToDigits
+    cases m187i_divMod10 n with
+    | mk q r =>
+      intro hspec
+      cases q with
+      | zero => exact ⟨hspec.2, True.intro⟩
+      | succ q' =>
+        exact p187i_allLt10_append (m187i_natToDigits f (q' + 1)) [r]
+          (ih (q' + 1)) ⟨hspec.2, True.intro⟩
+
+private theorem p187i_foldl_natToDigits (fuel n : Nat) (h : n < fuel) :
+    List.foldl (fun a d => a * 10 + d) 0 (m187i_natToDigits fuel n) = n := by
+  induction fuel generalizing n with
+  | zero => exact False.elim (Nat.not_lt_zero n h)
+  | succ f ih =>
+    have hspec := p187i_divMod10_spec n
+    revert hspec
+    unfold m187i_natToDigits
+    cases m187i_divMod10 n with
+    | mk q r =>
+      intro hspec
+      dsimp only at hspec
+      cases q with
+    | zero =>
+      dsimp only [List.foldl]
+      rw [Nat.zero_mul, Nat.zero_add] at hspec ⊢
+      exact hspec.1
+    | succ q' =>
+      dsimp only
+      have hfa : ∀ (as bs : List Nat) (a : Nat),
+          List.foldl (fun x d => x * 10 + d) a (as ++ bs) =
+          List.foldl (fun x d => x * 10 + d) (List.foldl (fun x d => x * 10 + d) a as) bs := by
+        intro as bs
+        induction as with
+        | nil => intro _; rfl
+        | cons x xs ihx => intro a; exact ihx (a * 10 + x)
+      rw [hfa]
+      dsimp only [List.foldl]
+      have hq_lt_n : q' + 1 < n := p187i_divMod10_q_lt (q' + 1) r n hspec.1 (fun h => nomatch h)
+      have hq_lt_f : q' + 1 < f := Nat.lt_of_lt_of_le hq_lt_n (Nat.le_of_lt_succ h)
+      rw [ih (q' + 1) hq_lt_f]
+      exact hspec.1
+
+private theorem p187i_readNatChars_natToChars (n : Nat) (rest : List Char)
+    (hstop : ∀ c rs, rest = c :: rs → m187i_charToDigit c = none) :
+    m187i_readNatChars 0 (m187i_natToChars n ++ rest) = (n, rest) := by
+  unfold m187i_natToChars
+  rw [p187i_readNatChars_digits_aux _ rest (p187i_natToDigits_lt10 (n + 1) n) hstop 0]
+  rw [p187i_foldl_natToDigits (n + 1) n (Nat.lt_succ_self n)]
+
+private def p187i_natToDigitsCons (fuel : Nat) : Nat → Nat × List Nat :=
+  match fuel with
+  | 0 => fun n => ((m187i_divMod10 n).2, [])
+  | f + 1 => fun n =>
+    match m187i_divMod10 n with
+    | (0, r) => (r, [])
+    | (q' + 1, r) =>
+      let p := p187i_natToDigitsCons f (q' + 1)
+      (p.1, p.2 ++ [r])
+
+private theorem p187i_natToDigits_eq_cons (fuel n : Nat) :
+    m187i_natToDigits (fuel + 1) n =
+      (p187i_natToDigitsCons fuel n).1 :: (p187i_natToDigitsCons fuel n).2 := by
+  induction fuel generalizing n with
+  | zero =>
+    unfold m187i_natToDigits p187i_natToDigitsCons
+    cases m187i_divMod10 n with
+    | mk q r =>
+      cases q with
+      | zero => rfl
+      | succ q' => rfl
+  | succ f ih =>
+    change (match m187i_divMod10 n with
+      | (0, r) => [r]
+      | (q' + 1, r) => m187i_natToDigits (f + 1) (q' + 1) ++ [r]) =
+      (match m187i_divMod10 n with
+      | (0, r) => (r, ([] : List Nat))
+      | (q' + 1, r) =>
+        let p := p187i_natToDigitsCons f (q' + 1)
+        (p.1, p.2 ++ [r])).1 ::
+      (match m187i_divMod10 n with
+      | (0, r) => (r, ([] : List Nat))
+      | (q' + 1, r) =>
+        let p := p187i_natToDigitsCons f (q' + 1)
+        (p.1, p.2 ++ [r])).2
+    cases m187i_divMod10 n with
+    | mk q r =>
+      cases q with
+      | zero => rfl
+      | succ q' =>
+        dsimp only
+        rw [ih (q' + 1)]
+        rfl
+
+private theorem p187i_natToDigitsCons_head_lt10 (fuel n : Nat) :
+    (p187i_natToDigitsCons fuel n).1 < 10 := by
+  have h := p187i_natToDigits_lt10 (fuel + 1) n
+  rw [p187i_natToDigits_eq_cons fuel n] at h
+  exact h.1
+
+private theorem p187i_natToDigits_nonempty (fuel n : Nat) (_h : 0 < fuel) :
+    ∃ d ds, m187i_natToDigits fuel n = d :: ds ∧ d < 10 := by
+  cases fuel with
+  | zero => exact False.elim (Nat.lt_irrefl 0 _h)
+  | succ f =>
+    exact ⟨(p187i_natToDigitsCons f n).1, (p187i_natToDigitsCons f n).2,
+      p187i_natToDigits_eq_cons f n, p187i_natToDigitsCons_head_lt10 f n⟩
+
+def m187i_readIntChars (cs : List Char) : Option (Int × List Char) :=
+  match cs with
+  | [] => none
+  | c :: tail =>
+    if m187i_isMinus c then
+      match tail with
+      | [] => none
+      | c2 :: tail2 =>
+        match m187i_charToDigit c2 with
+        | some d =>
+          let (n, rest) := m187i_readNatChars d tail2
+          some (-(Int.ofNat n), rest)
+        | none => none
+    else
+      match m187i_charToDigit c with
+      | some d =>
+        let (n, rest) := m187i_readNatChars d tail
+        some (Int.ofNat n, rest)
+      | none => none
+
+private theorem p187i_readIntChars_intToChars (z : Int) (rest : List Char)
+    (hstop : ∀ c rs, rest = c :: rs → m187i_charToDigit c = none) :
+    m187i_readIntChars (m187i_intToChars z ++ rest) = some (z, rest) := by
+  cases z with
+  | ofNat n =>
+    have ⟨d, ds, hds, hd⟩ := p187i_natToDigits_nonempty (n + 1) n (Nat.succ_pos n)
+    have hread : m187i_readNatChars d (List.map m187i_digitChar ds ++ rest) = (n, rest) := by
+      have h := p187i_readNatChars_natToChars n rest hstop
+      unfold m187i_natToChars at h
+      rw [hds] at h
+      dsimp only [List.map, List.cons_append, m187i_readNatChars] at h
+      rw [p187i_charToDigit_digitChar d hd] at h
+      dsimp only at h
+      rw [Nat.zero_mul, Nat.zero_add] at h
+      exact h
+    unfold m187i_intToChars m187i_natToChars
+    dsimp only
+    rw [hds]
+    dsimp only [List.map, List.cons_append]
+    unfold m187i_readIntChars
+    dsimp only
+    rw [p187i_isMinus_digitChar d hd, p187i_charToDigit_digitChar d hd]
+    dsimp only
+    rw [hread]
+    rfl
+  | negSucc n =>
+    have ⟨d, ds, hds, hd⟩ := p187i_natToDigits_nonempty (n + 2) (n + 1) (Nat.succ_pos (n + 1))
+    have hread : m187i_readNatChars d (List.map m187i_digitChar ds ++ rest) = (n + 1, rest) := by
+      have h := p187i_readNatChars_natToChars (n + 1) rest hstop
+      unfold m187i_natToChars at h
+      rw [hds] at h
+      dsimp only [List.map, List.cons_append, m187i_readNatChars] at h
+      rw [p187i_charToDigit_digitChar d hd] at h
+      dsimp only at h
+      rw [Nat.zero_mul, Nat.zero_add] at h
+      exact h
+    unfold m187i_intToChars m187i_natToChars
+    dsimp only
+    rw [hds]
+    dsimp only [List.map, List.cons_append]
+    unfold m187i_readIntChars
+    dsimp only [m187i_isMinus]
+    rw [p187i_charToDigit_digitChar d hd]
+    dsimp only
+    rw [hread]
+    rfl
+
+def m187i_emitGerberXYCmd (ix iy : Int) (op : Nat) : List Char :=
+  'X' :: (m187i_intToChars ix ++ ('Y' :: (m187i_intToChars iy ++ ['D', '0', m187i_digitChar op, '*'])))
+
+def m187i_parseGerberXYCmd (cs : List Char) : Option (Int × Int × Nat) :=
+  match cs with
+  | 'X' :: rest1 =>
+    match m187i_readIntChars rest1 with
+    | some (ix, 'Y' :: rest2) =>
+      match m187i_readIntChars rest2 with
+      | some (iy, ['D', '0', cOp, '*']) =>
+        match m187i_charToDigit cOp with
+        | some op => some (ix, iy, op)
+        | none => none
+      | _ => none
+    | _ => none
+  | _ => none
+
+theorem m187_gerber_rs274x_xy_cmd_roundtrip
+    (ix iy : Int) (op : Nat) (hop : op < 10) :
+    m187i_parseGerberXYCmd (m187i_emitGerberXYCmd ix iy op) = some (ix, iy, op) := by
+  unfold m187i_emitGerberXYCmd m187i_parseGerberXYCmd
+  have hstopY : ∀ c rs,
+      'Y' :: (m187i_intToChars iy ++ ['D', '0', m187i_digitChar op, '*']) = c :: rs →
+      m187i_charToDigit c = none := by
+    intro c rs h
+    cases h
+    rfl
+  have hstopD : ∀ c rs, ['D', '0', m187i_digitChar op, '*'] = c :: rs →
+      m187i_charToDigit c = none := by
+    intro c rs h
+    cases h
+    rfl
+  change (match m187i_readIntChars (m187i_intToChars ix ++ ('Y' :: (m187i_intToChars iy ++ ['D', '0', m187i_digitChar op, '*']))) with
+    | some (ix', 'Y' :: rest2) =>
+      match m187i_readIntChars rest2 with
+      | some (iy', ['D', '0', cOp, '*']) =>
+        match m187i_charToDigit cOp with
+        | some op' => some (ix', iy', op')
+        | none => none
+      | _ => none
+    | _ => none) = some (ix, iy, op)
+  rw [p187i_readIntChars_intToChars ix _ hstopY]
+  change (match m187i_readIntChars (m187i_intToChars iy ++ ['D', '0', m187i_digitChar op, '*']) with
+    | some (iy', ['D', '0', cOp, '*']) =>
+      match m187i_charToDigit cOp with
+      | some op' => some (ix, iy', op')
+      | none => none
+    | _ => none) = some (ix, iy, op)
+  rw [p187i_readIntChars_intToChars iy _ hstopD]
+  change (match m187i_charToDigit (m187i_digitChar op) with
+    | some op' => some (ix, iy, op')
+    | none => none) = some (ix, iy, op)
+  rw [p187i_charToDigit_digitChar op hop]
+
 /-- Step displacement `Δp(k) = p(k + 1) - p(k)` along segment `k : Fin N` of a
     Gerber `G36/G37` copper-pour or `Edge.Cuts` polygon contour `p : Fin (N + 1) → F`. -/
 def m187i_gerberContourStep {F : Type u} [OrderedField F] {N : Nat}
@@ -14505,7 +14936,7 @@ theorem m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_r
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
     (x_pad1_right d_cu e_mask w_web_min : F)
-    (_he_mask : (0 : F) ≤ e_mask) :
+    (he_mask : (0 : F) ≤ e_mask) :
     let px : Fin (N + 1) → F := fun v => m187i_gerberGridCoord q (ix v)
     let py : Fin (N + 1) → F := fun v => m187i_gerberGridCoord q (iy v)
     (finSum N (m187i_gerberContourStep p) = p (lastFin N) - p (m187i_zeroFin N)) ∧
@@ -14518,7 +14949,9 @@ theorem m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_r
     (w_web_min + 2 * e_mask ≤ d_cu ↔ w_web_min ≤ d_cu - 2 * e_mask) ∧
     ((0 : F) < w_web_min → w_web_min + 2 * e_mask ≤ d_cu →
       m187i_solderMaskOpening1Right x_pad1_right e_mask <
-      m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask) ∧
+      m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask ∧
+      x_pad1_right ≤ m187i_solderMaskOpening1Right x_pad1_right e_mask ∧
+      m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask ≤ x_pad1_right + d_cu) ∧
     (∀ (n_cu n_exp : Nat),
       m187i_solderMaskDamWidth x_pad1_right
         (m187i_natCast n_cu * q) (m187i_natCast n_exp * q) =
@@ -14599,7 +15032,36 @@ theorem m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_r
       rw [h_dam]
       exact p187i_lt_of_lt_of_le hw_pos h_ge
     unfold m187i_solderMaskDamWidth at h_pos
-    exact (p187i_sub_pos_iff_lt _ _).mp h_pos
+    have h_gap : m187i_solderMaskOpening1Right x_pad1_right e_mask <
+        m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask :=
+      (p187i_sub_pos_iff_lt _ _).mp h_pos
+    have h_pad1 : x_pad1_right ≤ m187i_solderMaskOpening1Right x_pad1_right e_mask := by
+      unfold m187i_solderMaskOpening1Right
+      cases (le_iff_lt_or_eq 0 e_mask).mp he_mask with
+      | inl hlt =>
+        have h := OrderedField.add_lt_add_left hlt x_pad1_right
+        rw [add_zero] at h
+        exact le_of_lt h
+      | inr heq =>
+        rw [← heq, add_zero]
+        exact le_refl x_pad1_right
+    have h_pad2 : m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask ≤
+        x_pad1_right + d_cu := by
+      unfold m187i_solderMaskOpening2Left
+      rw [sub_eq_add_neg]
+      cases (le_iff_lt_or_eq 0 e_mask).mp he_mask with
+      | inl hlt =>
+        have hneg : -e_mask < 0 := by
+          have h := OrderedField.add_lt_add_left hlt (-e_mask)
+          rw [neg_add_cancel, add_zero] at h
+          exact h
+        have h := OrderedField.add_lt_add_left hneg (x_pad1_right + d_cu)
+        rw [add_zero] at h
+        exact le_of_lt h
+      | inr heq =>
+        rw [← heq, neg_zero, add_zero]
+        exact le_refl (x_pad1_right + d_cu)
+    exact ⟨h_gap, h_pad1, h_pad2⟩
   · intro n_cu n_exp
     rw [h_dam_gen]
     calc m187i_natCast n_cu * q - 2 * (m187i_natCast n_exp * q)
@@ -16017,11 +16479,13 @@ structure m187j_FabPortObj (F : Type u) where
   dMin : F
   tileHeight : F
 
-/-- Synthesized COTS stock component entry carrying part coordinates `(xCoord, yCoord)` and via/lead diameter. -/
+/-- Synthesized COTS stock component entry carrying 2D part coordinates `(xCoord, yCoord)`,
+    via/lead diameter `leadDia`, and placement orientation `rotationDeg` in degrees. -/
 structure m187j_CotsPartEntry (F : Type u) where
   xCoord : F
   yCoord : F
   leadDia : F
+  rotationDeg : F
 
 /-- Emitted Pick-and-Place (`CPL` / `.pos`) centroid record for SMT assembly. -/
 structure m187j_PnpCentroid (F : Type u) where
@@ -16035,10 +16499,92 @@ structure m187j_ExcellonDrill (F : Type u) where
   drillY : F
   holeDia : F
 
+/-- Horizontal stage translation of a 2D COTS component entry by `dx`. -/
+def m187j_shiftPartX {F : Type u} [OrderedField F] (dx : F) (p : m187j_CotsPartEntry F) :
+    m187j_CotsPartEntry F :=
+  { p with xCoord := p.xCoord + dx }
+
+/-- Horizontal stage translation of a Pick-and-Place centroid by `dx`. -/
+def m187j_shiftCentroidX {F : Type u} [OrderedField F] (dx : F) (c : m187j_PnpCentroid F) :
+    m187j_PnpCentroid F :=
+  { c with cx := c.cx + dx }
+
+/-- Horizontal stage translation of an Excellon drill hit by `dx`. -/
+def m187j_shiftDrillX {F : Type u} [OrderedField F] (dx : F) (d : m187j_ExcellonDrill F) :
+    m187j_ExcellonDrill F :=
+  { d with drillX := d.drillX + dx }
+
+private theorem p187j_list_map_id {α : Type u} (f : α → α) (hf : ∀ x, f x = x) :
+    ∀ xs : List α, List.map f xs = xs
+  | [] => rfl
+  | x :: xs => by
+    dsimp only [List.map]
+    rw [hf x, p187j_list_map_id f hf xs]
+
+private theorem p187j_list_map_map {α β γ : Type u} (g : β → γ) (f : α → β) :
+    ∀ xs : List α, List.map g (List.map f xs) = List.map (fun x => g (f x)) xs
+  | [] => rfl
+  | x :: xs => by
+    dsimp only [List.map]
+    rw [p187j_list_map_map g f xs]
+
+private theorem p187j_list_map_ext {α β : Type u} {f g : α → β} (h : ∀ x, f x = g x) :
+    ∀ xs : List α, List.map f xs = List.map g xs
+  | [] => rfl
+  | x :: xs => by
+    dsimp only [List.map]
+    rw [h x, p187j_list_map_ext h xs]
+
+private theorem p187j_shiftPartX_zero {F : Type u} [OrderedField F] (p : m187j_CotsPartEntry F) :
+    m187j_shiftPartX 0 p = p := by
+  cases p
+  unfold m187j_shiftPartX
+  dsimp only
+  rw [add_zero]
+
+private theorem p187j_shiftPartX_comp {F : Type u} [OrderedField F]
+    (dx1 dx2 : F) (p : m187j_CotsPartEntry F) :
+    m187j_shiftPartX dx1 (m187j_shiftPartX dx2 p) = m187j_shiftPartX (dx1 + dx2) p := by
+  cases p
+  unfold m187j_shiftPartX
+  dsimp only
+  rw [add_assoc, add_comm dx2 dx1]
+
+private theorem p187j_shiftCentroidX_zero {F : Type u} [OrderedField F] (c : m187j_PnpCentroid F) :
+    m187j_shiftCentroidX 0 c = c := by
+  cases c
+  unfold m187j_shiftCentroidX
+  dsimp only
+  rw [add_zero]
+
+private theorem p187j_shiftCentroidX_comp {F : Type u} [OrderedField F]
+    (dx1 dx2 : F) (c : m187j_PnpCentroid F) :
+    m187j_shiftCentroidX dx1 (m187j_shiftCentroidX dx2 c) = m187j_shiftCentroidX (dx1 + dx2) c := by
+  cases c
+  unfold m187j_shiftCentroidX
+  dsimp only
+  rw [add_assoc, add_comm dx2 dx1]
+
+private theorem p187j_shiftDrillX_zero {F : Type u} [OrderedField F] (d : m187j_ExcellonDrill F) :
+    m187j_shiftDrillX 0 d = d := by
+  cases d
+  unfold m187j_shiftDrillX
+  dsimp only
+  rw [add_zero]
+
+private theorem p187j_shiftDrillX_comp {F : Type u} [OrderedField F]
+    (dx1 dx2 : F) (d : m187j_ExcellonDrill F) :
+    m187j_shiftDrillX dx1 (m187j_shiftDrillX dx2 d) = m187j_shiftDrillX (dx1 + dx2) d := by
+  cases d
+  unfold m187j_shiftDrillX
+  dsimp only
+  rw [add_assoc, add_comm dx2 dx1]
+
 /-- Stage 1 morphism (`m187j_LeanSpecECat F`): Formal Lean I/O & Physical Requirement specification
     carrying linear stage `gain`, copper + ESR pre-absorption `cuMargin`, tile width `stageWidth`,
     component BOM budget `bomBudget`, nonnegative excess DRC guard margin `extraGuard ≥ 0` above
-    `dMin / 2`, and placement offsets `partAnchors`. -/
+    `dMin / 2`, horizontal anchors `partAnchors`, and full 2D stock cell records `partCells`
+    (carrying `(xCoord, yCoord, leadDia, rotationDeg)`). -/
 structure m187j_LeanSpecHom (F : Type u) [OrderedField F] where
   gain : F
   cuMargin : F
@@ -16047,6 +16593,8 @@ structure m187j_LeanSpecHom (F : Type u) [OrderedField F] where
   extraGuard : F
   hExtraGuard : (0 : F) ≤ extraGuard
   partAnchors : List F
+  partCells : List (m187j_CotsPartEntry F)
+  hPartLen : partCells.length = partAnchors.length
 
 /-- Setoid equivalence on `m187j_LeanSpecHom F`. -/
 def m187j_leanSpecEquiv {F : Type u} [OrderedField F]
@@ -16056,7 +16604,8 @@ def m187j_leanSpecEquiv {F : Type u} [OrderedField F]
   s1.stageWidth = s2.stageWidth ∧
   s1.bomBudget = s2.bomBudget ∧
   s1.extraGuard = s2.extraGuard ∧
-  s1.partAnchors = s2.partAnchors
+  s1.partAnchors = s2.partAnchors ∧
+  s1.partCells = s2.partCells
 
 /-- Identity formal Lean I/O specification morphism. -/
 def m187j_leanSpecId (F : Type u) [OrderedField F] : m187j_LeanSpecHom F where
@@ -16067,8 +16616,10 @@ def m187j_leanSpecId (F : Type u) [OrderedField F] : m187j_LeanSpecHom F where
   extraGuard := 0
   hExtraGuard := le_refl 0
   partAnchors := []
+  partCells := []
+  hPartLen := rfl
 
-/-- Sequential cascade composition of formal Lean I/O specifications. -/
+/-- Sequential cascade composition of formal Lean I/O specifications with horizontal stage translation. -/
 def m187j_leanSpecComp {F : Type u} [OrderedField F]
     (s1 s2 : m187j_LeanSpecHom F) : m187j_LeanSpecHom F where
   gain := s2.gain * s1.gain
@@ -16077,7 +16628,12 @@ def m187j_leanSpecComp {F : Type u} [OrderedField F]
   bomBudget := s1.bomBudget + s2.bomBudget
   extraGuard := s1.extraGuard + s2.extraGuard
   hExtraGuard := add_nonneg s1.hExtraGuard s2.hExtraGuard
-  partAnchors := s1.partAnchors ++ s2.partAnchors
+  partAnchors := s1.partAnchors ++ List.map (fun x => x + s1.stageWidth) s2.partAnchors
+  partCells := s1.partCells ++ List.map (m187j_shiftPartX s1.stageWidth) s2.partCells
+  hPartLen := by
+    rw [p187j_list_length_append, p187j_list_length_map,
+        p187j_list_length_append, p187j_list_length_map,
+        s1.hPartLen, s2.hPartLen]
 
 /-- Stage 1 Setoid-enriched Category `m187j_LeanSpecECat F`. -/
 def m187j_LeanSpecECat (F : Type u) [OrderedField F] :
@@ -16086,40 +16642,55 @@ def m187j_LeanSpecECat (F : Type u) [OrderedField F] :
   equiv := m187j_leanSpecEquiv
   id := fun _ => m187j_leanSpecId F
   comp := m187j_leanSpecComp
-  equiv_refl := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  equiv_refl := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   equiv_symm := fun h =>
-    ⟨h.1.symm, h.2.1.symm, h.2.2.1.symm, h.2.2.2.1.symm, h.2.2.2.2.1.symm, h.2.2.2.2.2.symm⟩
+    ⟨h.1.symm, h.2.1.symm, h.2.2.1.symm, h.2.2.2.1.symm, h.2.2.2.2.1.symm,
+     h.2.2.2.2.2.1.symm, h.2.2.2.2.2.2.symm⟩
   equiv_trans := fun h1 h2 =>
     ⟨Eq.trans h1.1 h2.1, Eq.trans h1.2.1 h2.2.1, Eq.trans h1.2.2.1 h2.2.2.1,
      Eq.trans h1.2.2.2.1 h2.2.2.2.1, Eq.trans h1.2.2.2.2.1 h2.2.2.2.2.1,
-     Eq.trans h1.2.2.2.2.2 h2.2.2.2.2.2⟩
+     Eq.trans h1.2.2.2.2.2.1 h2.2.2.2.2.2.1, Eq.trans h1.2.2.2.2.2.2 h2.2.2.2.2.2.2⟩
   comp_congr := fun {_ _ _} {_ _ _ _} hf hg => by
     unfold m187j_leanSpecEquiv m187j_leanSpecComp
     dsimp only
     rw [hf.1, hg.1, hf.2.1, hg.2.1, hf.2.2.1, hg.2.2.1,
         hf.2.2.2.1, hg.2.2.2.1, hf.2.2.2.2.1, hg.2.2.2.2.1,
-        hf.2.2.2.2.2, hg.2.2.2.2.2]
-    exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+        hf.2.2.2.2.2.1, hg.2.2.2.2.2.1, hf.2.2.2.2.2.2, hg.2.2.2.2.2.2]
+    exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   id_comp := fun f => by
     unfold m187j_leanSpecEquiv m187j_leanSpecComp m187j_leanSpecId
     dsimp only
-    exact ⟨mul_one f.gain, zero_add f.cuMargin, zero_add f.stageWidth,
-           zero_add f.bomBudget, zero_add f.extraGuard, rfl⟩
+    refine ⟨mul_one f.gain, zero_add f.cuMargin, zero_add f.stageWidth,
+            zero_add f.bomBudget, zero_add f.extraGuard, ?_, ?_⟩
+    · exact p187j_list_map_id (fun x => x + 0) add_zero f.partAnchors
+    · exact p187j_list_map_id (m187j_shiftPartX 0) p187j_shiftPartX_zero f.partCells
   comp_id := fun f => by
     unfold m187j_leanSpecEquiv m187j_leanSpecComp m187j_leanSpecId
     dsimp only
     exact ⟨one_mul f.gain, add_zero f.cuMargin, add_zero f.stageWidth,
            add_zero f.bomBudget, add_zero f.extraGuard,
-           p187j_list_append_nil f.partAnchors⟩
+           p187j_list_append_nil f.partAnchors,
+           p187j_list_append_nil f.partCells⟩
   assoc := fun f g h => by
     unfold m187j_leanSpecEquiv m187j_leanSpecComp
     dsimp only
-    exact ⟨(mul_assoc h.gain g.gain f.gain).symm,
-           add_assoc f.cuMargin g.cuMargin h.cuMargin,
-           add_assoc f.stageWidth g.stageWidth h.stageWidth,
-           add_assoc f.bomBudget g.bomBudget h.bomBudget,
-           add_assoc f.extraGuard g.extraGuard h.extraGuard,
-           p187j_list_append_assoc f.partAnchors g.partAnchors h.partAnchors⟩
+    refine ⟨(mul_assoc h.gain g.gain f.gain).symm,
+            add_assoc f.cuMargin g.cuMargin h.cuMargin,
+            add_assoc f.stageWidth g.stageWidth h.stageWidth,
+            add_assoc f.bomBudget g.bomBudget h.bomBudget,
+            add_assoc f.extraGuard g.extraGuard h.extraGuard, ?_, ?_⟩
+    · rw [p187j_list_append_assoc, p187j_list_map_append, p187j_list_map_map]
+      apply congrArg (f.partAnchors ++ ·)
+      apply congrArg (List.map (fun x => x + f.stageWidth) g.partAnchors ++ ·)
+      apply p187j_list_map_ext
+      intro x
+      rw [add_assoc, add_comm g.stageWidth f.stageWidth]
+    · rw [p187j_list_append_assoc, p187j_list_map_append, p187j_list_map_map]
+      apply congrArg (f.partCells ++ ·)
+      apply congrArg (List.map (m187j_shiftPartX f.stageWidth) g.partCells ++ ·)
+      apply p187j_list_map_ext
+      intro p
+      exact (p187j_shiftPartX_comp f.stageWidth g.stageWidth p).symm
 
 /-- Stage 2 morphism (`m187j_CotsNetECat F`): Synthesized COTS Stock Netlist & BOM morphism carrying
     matched `2×2` scattering matrix (`s11 = 0, s22 = 0`), Zobel bridge target `z1Spec`, copper+ESR
@@ -16176,7 +16747,7 @@ def m187j_cotsNetComp {F : Type u} [OrderedField F]
   bomCost := n1.bomCost + n2.bomCost
   extraGuard := n1.extraGuard + n2.extraGuard
   hExtraGuard := add_nonneg n1.hExtraGuard n2.hExtraGuard
-  bomParts := n1.bomParts ++ n2.bomParts
+  bomParts := n1.bomParts ++ List.map (m187j_shiftPartX n1.layoutWidth) n2.bomParts
   hs11 := by
     rw [p187j_redheffer_matched n1.sMat n2.sMat n1.hs11 n1.hs22 n2.hs11 n2.hs22]
   hs22 := by
@@ -16207,7 +16778,8 @@ def m187j_CotsNetECat (F : Type u) [OrderedField F] :
     unfold m187j_cotsNetEquiv m187j_cotsNetComp m187j_cotsNetId
     dsimp only
     refine ⟨?_, zero_add n.cuPreabsorbed, zero_add n.layoutWidth,
-            zero_add n.bomCost, zero_add n.extraGuard, rfl⟩
+            zero_add n.bomCost, zero_add n.extraGuard,
+            p187j_list_map_id (m187j_shiftPartX 0) p187j_shiftPartX_zero n.bomParts⟩
     rw [p187j_redheffer_matched m187j_scatterId n.sMat rfl rfl n.hs11 n.hs22]
     unfold m187j_scatterId
     apply p187j_scatter_ext
@@ -16239,20 +16811,24 @@ def m187j_CotsNetECat (F : Type u) [OrderedField F] :
     refine ⟨?_, add_assoc a.cuPreabsorbed b.cuPreabsorbed c.cuPreabsorbed,
             add_assoc a.layoutWidth b.layoutWidth c.layoutWidth,
             add_assoc a.bomCost b.bomCost c.bomCost,
-            add_assoc a.extraGuard b.extraGuard c.extraGuard,
-            p187j_list_append_assoc a.bomParts b.bomParts c.bomParts⟩
-    rw [hab, hbc,
-        p187j_redheffer_matched ⟨0, a.sMat.s12 * b.sMat.s12, b.sMat.s21 * a.sMat.s21, 0⟩
-          c.sMat rfl rfl c.hs11 c.hs22,
-        p187j_redheffer_matched a.sMat
-          ⟨0, b.sMat.s12 * c.sMat.s12, c.sMat.s21 * b.sMat.s21, 0⟩
-          a.hs11 a.hs22 rfl rfl]
-    apply p187j_scatter_ext
-    · rfl
-    · exact mul_assoc a.sMat.s12 b.sMat.s12 c.sMat.s12
-    · exact (mul_assoc c.sMat.s21 b.sMat.s21 a.sMat.s21).symm
-    · rfl
-
+            add_assoc a.extraGuard b.extraGuard c.extraGuard, ?_⟩
+    · rw [hab, hbc,
+          p187j_redheffer_matched ⟨0, a.sMat.s12 * b.sMat.s12, b.sMat.s21 * a.sMat.s21, 0⟩
+            c.sMat rfl rfl c.hs11 c.hs22,
+          p187j_redheffer_matched a.sMat
+            ⟨0, b.sMat.s12 * c.sMat.s12, c.sMat.s21 * b.sMat.s21, 0⟩
+            a.hs11 a.hs22 rfl rfl]
+      apply p187j_scatter_ext
+      · rfl
+      · exact mul_assoc a.sMat.s12 b.sMat.s12 c.sMat.s12
+      · exact (mul_assoc c.sMat.s21 b.sMat.s21 a.sMat.s21).symm
+      · rfl
+    · rw [p187j_list_append_assoc, p187j_list_map_append, p187j_list_map_map]
+      apply congrArg (a.bomParts ++ ·)
+      apply congrArg (List.map (m187j_shiftPartX a.layoutWidth) b.bomParts ++ ·)
+      apply p187j_list_map_ext
+      intro p
+      exact (p187j_shiftPartX_comp a.layoutWidth b.layoutWidth p).symm
 /-- Stage 3 morphism (`m187j_FabBundleECat F`): Turnkey Foundry Manufacturing Bundle carrying
     `RS-274X` Gerber copper tile bounding box `(boxWidth, tileHeight)`, matched 2-port response `sMat`,
     DRC perimeter guard margin `extraGuard ≥ 0` (inducing perimeter guard band `dMin / 2 + extraGuard ≥ dMin / 2`),
@@ -16312,8 +16888,8 @@ def m187j_fabBundleComp {F : Type u} [OrderedField F]
   cuPreabsorbed := b1.cuPreabsorbed + b2.cuPreabsorbed
   extraGuard := b1.extraGuard + b2.extraGuard
   hExtraGuard := add_nonneg b1.hExtraGuard b2.hExtraGuard
-  pnpCentroids := b1.pnpCentroids ++ b2.pnpCentroids
-  excellonDrills := b1.excellonDrills ++ b2.excellonDrills
+  pnpCentroids := b1.pnpCentroids ++ List.map (m187j_shiftCentroidX b1.boxWidth) b2.pnpCentroids
+  excellonDrills := b1.excellonDrills ++ List.map (m187j_shiftDrillX b1.boxWidth) b2.excellonDrills
   turnkeyCost := b1.turnkeyCost + b2.turnkeyCost
   hs11 := by
     rw [p187j_redheffer_matched b1.sMat b2.sMat b1.hs11 b1.hs22 b2.hs11 b2.hs22]
@@ -16346,7 +16922,9 @@ def m187j_FabBundleECat (F : Type u) [OrderedField F] :
     unfold m187j_fabBundleEquiv m187j_fabBundleComp m187j_fabBundleId
     dsimp only
     refine ⟨?_, zero_add b.boxWidth, zero_add b.cuPreabsorbed, zero_add b.extraGuard,
-            rfl, rfl, zero_add b.turnkeyCost⟩
+            p187j_list_map_id (m187j_shiftCentroidX 0) p187j_shiftCentroidX_zero b.pnpCentroids,
+            p187j_list_map_id (m187j_shiftDrillX 0) p187j_shiftDrillX_zero b.excellonDrills,
+            zero_add b.turnkeyCost⟩
     rw [p187j_redheffer_matched m187j_scatterId b.sMat rfl rfl b.hs11 b.hs22]
     unfold m187j_scatterId
     apply p187j_scatter_ext
@@ -16380,26 +16958,43 @@ def m187j_FabBundleECat (F : Type u) [OrderedField F] :
     refine ⟨?_, add_assoc a.boxWidth b.boxWidth c.boxWidth,
             add_assoc a.cuPreabsorbed b.cuPreabsorbed c.cuPreabsorbed,
             add_assoc a.extraGuard b.extraGuard c.extraGuard,
-            p187j_list_append_assoc a.pnpCentroids b.pnpCentroids c.pnpCentroids,
-            p187j_list_append_assoc a.excellonDrills b.excellonDrills c.excellonDrills,
+            ?_, ?_,
             add_assoc a.turnkeyCost b.turnkeyCost c.turnkeyCost⟩
-    rw [hab, hbc,
-        p187j_redheffer_matched ⟨0, a.sMat.s12 * b.sMat.s12, b.sMat.s21 * a.sMat.s21, 0⟩
-          c.sMat rfl rfl c.hs11 c.hs22,
-        p187j_redheffer_matched a.sMat
-          ⟨0, b.sMat.s12 * c.sMat.s12, c.sMat.s21 * b.sMat.s21, 0⟩
-          a.hs11 a.hs22 rfl rfl]
-    apply p187j_scatter_ext
-    · rfl
-    · exact mul_assoc a.sMat.s12 b.sMat.s12 c.sMat.s12
-    · exact (mul_assoc c.sMat.s21 b.sMat.s21 a.sMat.s21).symm
-    · rfl
+    · rw [hab, hbc,
+          p187j_redheffer_matched ⟨0, a.sMat.s12 * b.sMat.s12, b.sMat.s21 * a.sMat.s21, 0⟩
+            c.sMat rfl rfl c.hs11 c.hs22,
+          p187j_redheffer_matched a.sMat
+            ⟨0, b.sMat.s12 * c.sMat.s12, c.sMat.s21 * b.sMat.s21, 0⟩
+            a.hs11 a.hs22 rfl rfl]
+      apply p187j_scatter_ext
+      · rfl
+      · exact mul_assoc a.sMat.s12 b.sMat.s12 c.sMat.s12
+      · exact (mul_assoc c.sMat.s21 b.sMat.s21 a.sMat.s21).symm
+      · rfl
+    · rw [p187j_list_append_assoc, p187j_list_map_append, p187j_list_map_map]
+      apply congrArg (a.pnpCentroids ++ ·)
+      apply congrArg (List.map (m187j_shiftCentroidX a.boxWidth) b.pnpCentroids ++ ·)
+      apply p187j_list_map_ext
+      intro c_pt
+      exact (p187j_shiftCentroidX_comp a.boxWidth b.boxWidth c_pt).symm
+    · rw [p187j_list_append_assoc, p187j_list_map_append, p187j_list_map_map]
+      apply congrArg (a.excellonDrills ++ ·)
+      apply congrArg (List.map (m187j_shiftDrillX a.boxWidth) b.excellonDrills ++ ·)
+      apply p187j_list_map_ext
+      intro d_pt
+      exact (p187j_shiftDrillX_comp a.boxWidth b.boxWidth d_pt).symm
 
 /-- Deterministic `O(1)` Stock Netlist Synthesis map (`LeanSpec → CotsNet`). -/
-def m187j_compileStockMap {F : Type u} [OrderedField F]
+def m187j_compileStockMap {F : Type u} [OrderedField F] [DecidableEq F]
     (A : m187j_FabPortObj F) (s : m187j_LeanSpecHom F) : m187j_CotsNetHom F :=
-  let z1 : F := (A.r0 * (1 - s.gain)) / s.gain
-  let z2 : F := sq A.r0 / z1
+  let z1 : F :=
+    if s.gain = 0 then A.r0
+    else if s.gain = 1 then 0
+    else (A.r0 * (1 - s.gain)) / s.gain
+  let z2 : F :=
+    if s.gain = 0 then A.r0
+    else if s.gain = 1 then 0
+    else sq A.r0 / z1
   { sMat := ⟨0, s.gain, s.gain, 0⟩
     z1Spec := z1
     z1Padded := z1 - s.cuMargin
@@ -16409,28 +17004,26 @@ def m187j_compileStockMap {F : Type u} [OrderedField F]
     bomCost := s.bomBudget
     extraGuard := s.extraGuard
     hExtraGuard := s.hExtraGuard
-    bomParts := List.map (fun xOff => ⟨xOff, 0, 1⟩) s.partAnchors
+    bomParts := s.partCells
     hs11 := rfl
     hs22 := rfl }
 
 /-- Stage 1→2 E-Functor `m187j_CompileStockF : LeanSpecECat F ⥤ CotsNetECat F`. -/
-def m187j_CompileStockF (F : Type u) [OrderedField F] :
+def m187j_CompileStockF (F : Type u) [OrderedField F] [DecidableEq F] :
     m177_EFunctor (m187j_LeanSpecECat F) (m187j_CotsNetECat F) where
   obj := fun A => A
   map := fun {A _} s => m187j_compileStockMap A s
   map_congr := fun {_ _} {_ _} h => by
     unfold m187j_CotsNetECat m187j_cotsNetEquiv m187j_compileStockMap
     dsimp only
-    rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2]
+    rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.2]
     exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   map_id := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   map_comp := fun {_ _ _} f g => by
     unfold m187j_CotsNetECat m187j_LeanSpecECat m187j_cotsNetEquiv
     unfold m187j_cotsNetComp m187j_compileStockMap m187j_leanSpecComp
     dsimp only
-    refine ⟨?_, rfl, rfl, rfl, rfl,
-            p187j_list_map_append (fun xOff => (⟨xOff, 0, 1⟩ : m187j_CotsPartEntry F))
-              f.partAnchors g.partAnchors⟩
+    refine ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
     rw [p187j_redheffer_matched ⟨0, f.gain, f.gain, 0⟩ ⟨0, g.gain, g.gain, 0⟩ rfl rfl rfl rfl]
     apply p187j_scatter_ext
     · rfl
@@ -16438,7 +17031,9 @@ def m187j_CompileStockF (F : Type u) [OrderedField F] :
     · rfl
     · rfl
 
-/-- Deterministic Physical Layout & Gerber/CPL/Excellon Generator map (`CotsNet → FabBundle`). -/
+/-- Deterministic Physical Layout & Gerber/CPL/Excellon Generator map (`CotsNet → FabBundle`),
+    preserving full 2D `(xCoord, yCoord)` placement coordinates, genuine lead diameters, and
+    genuine component orientation angles `rotationDeg`. -/
 def m187j_layoutFabMap {F : Type u} [OrderedField F]
     (n : m187j_CotsNetHom F) : m187j_FabBundleHom F where
   sMat := n.sMat
@@ -16446,7 +17041,7 @@ def m187j_layoutFabMap {F : Type u} [OrderedField F]
   cuPreabsorbed := n.cuPreabsorbed
   extraGuard := n.extraGuard
   hExtraGuard := n.hExtraGuard
-  pnpCentroids := List.map (fun p => ⟨p.xCoord, p.yCoord, 0⟩) n.bomParts
+  pnpCentroids := List.map (fun p => ⟨p.xCoord, p.yCoord, p.rotationDeg⟩) n.bomParts
   excellonDrills := List.map (fun p => ⟨p.xCoord, p.yCoord, p.leadDia⟩) n.bomParts
   turnkeyCost := n.bomCost + n.layoutWidth
   hs11 := n.hs11
@@ -16467,16 +17062,16 @@ def m187j_LayoutFabF (F : Type u) [OrderedField F] :
     unfold m187j_FabBundleECat m187j_CotsNetECat m187j_fabBundleEquiv
     unfold m187j_fabBundleComp m187j_layoutFabMap m187j_cotsNetComp
     dsimp only
-    exact ⟨rfl, rfl, rfl, rfl,
-           p187j_list_map_append (fun p => (⟨p.xCoord, p.yCoord, 0⟩ : m187j_PnpCentroid F))
-             n1.bomParts n2.bomParts,
-           p187j_list_map_append (fun p => (⟨p.xCoord, p.yCoord, p.leadDia⟩ : m187j_ExcellonDrill F))
-             n1.bomParts n2.bomParts,
-           add_add_add_comm n1.bomCost n2.bomCost n1.layoutWidth n2.layoutWidth⟩
+    refine ⟨rfl, rfl, rfl, rfl, ?_, ?_,
+            add_add_add_comm n1.bomCost n2.bomCost n1.layoutWidth n2.layoutWidth⟩
+    · rw [p187j_list_map_append, p187j_list_map_map, p187j_list_map_map]
+      rfl
+    · rw [p187j_list_map_append, p187j_list_map_map, p187j_list_map_map]
+      rfl
 
 /-- Master Composite End-to-End Foundry Compiler E-Functor
     `m187j_CompileToFab F : m187j_LeanSpecECat F ⥤ m187j_FabBundleECat F`. -/
-def m187j_CompileToFab (F : Type u) [OrderedField F] :
+def m187j_CompileToFab (F : Type u) [OrderedField F] [DecidableEq F] :
     m177_EFunctor (m187j_LeanSpecECat F) (m187j_FabBundleECat F) :=
   m177_compEFunctor (m187j_CompileStockF F) (m187j_LayoutFabF F)
 
@@ -16495,7 +17090,7 @@ def m187j_CompileToFab (F : Type u) [OrderedField F] :
     (5) Preserved DRC perimeter guard-band invariant `A.dMin / 2 ≤ m187j_fabGuardBand A (CompileToFab.map s)`
         and abutted inter-tile clearance `A.dMin ≤ guardBand(b1) + guardBand(b2)` whenever `0 < A.dMin`! -/
 theorem m187_master_lean_spec_to_fab_bundle_compiler_efunctor
-    {F : Type u} [OrderedField F] :
+    {F : Type u} [OrderedField F] [DecidableEq F] :
     (∀ A : m187j_FabPortObj F,
       (m187j_CotsNetECat F).equiv
         ((m187j_CompileStockF F).map ((m187j_LeanSpecECat F).id A))
@@ -16554,16 +17149,19 @@ theorem m187_master_lean_spec_to_fab_bundle_compiler_efunctor
     · unfold m187j_CompileToFab m177_compEFunctor m187j_LayoutFabF m187j_CompileStockF
       unfold m187j_layoutFabMap m187j_compileStockMap m187j_LeanSpecECat m187j_leanSpecComp
       dsimp only
-      rw [p187j_list_length_map, p187j_list_length_map, p187j_list_length_append]
+      rw [p187j_list_length_map, p187j_list_length_append, p187j_list_length_map,
+          s1.hPartLen, s2.hPartLen]
     · unfold m187j_CompileToFab m177_compEFunctor m187j_LayoutFabF m187j_CompileStockF
       unfold m187j_layoutFabMap m187j_compileStockMap m187j_LeanSpecECat m187j_leanSpecComp
       dsimp only
-      rw [p187j_list_length_map, p187j_list_length_map, p187j_list_length_append]
+      rw [p187j_list_length_map, p187j_list_length_append, p187j_list_length_map,
+          s1.hPartLen, s2.hPartLen]
   · intro A B e
     exact m177_efunctor_preserves_eiso (m187j_CompileToFab F) e
   · intro A s hr0 hgain hne1
     unfold m187j_compileStockMap
     dsimp only
+    rw [if_neg hgain, if_neg hne1, if_neg hgain, if_neg hne1]
     have h1mg : (1 : F) - s.gain ≠ 0 := by
       intro h0
       exact hne1 (NonOrderedField.sub_eq_zero_iff.mp h0).symm
@@ -17852,7 +18450,7 @@ private theorem p187j_gerber_contour_telescope {F : Type u} [OrderedField F] :
         single-SKU PCBA turnkey feeder setup cost dominance (`C_parts + F_feeder < C_parts + K_sku * F_feeder`),
     (10) `GF5` 4-phase / NTT quadrature extinction (`1 + 2 + 4 + 3 = 0 ∧ 2^4 = 1`)! -/
 theorem m187_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone
-    {F : Type u} [OrderedField F] :
+    {F : Type u} [OrderedField F] [DecidableEq F] :
     let five : F := 4 + 1
     let six : F := 4 + 2
     let ten : F := 2 * five
@@ -18088,6 +18686,38 @@ theorem m187_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone
           _ = (kSku - 1) * fFeeder := (sub_mul kSku 1 fFeeder).symm
       rw [hdiff]
       exact hprod_pos
+
+
+/-- **Companion Certificate (`m187_compile_to_fab_preserves_2d_placement_and_rotation`)**:
+    Certifies that `m187j_CompileToFab` preserves genuine 2D `(xCoord, yCoord)` coordinates,
+    lead diameters `leadDia`, and component rotation angles `rotationDeg`, and translates stage 2
+    centroids and drill hits horizontally by `+ s1.stageWidth` under sequential composition. -/
+theorem m187_compile_to_fab_preserves_2d_placement_and_rotation
+    {F : Type u} [OrderedField F] [DecidableEq F]
+    {A B C : m187j_FabPortObj F}
+    (s1 : (m187j_LeanSpecECat F).Hom A B)
+    (s2 : (m187j_LeanSpecECat F).Hom B C) :
+    ((m187j_CompileToFab F).map s1).pnpCentroids =
+      List.map (fun p => ⟨p.xCoord, p.yCoord, p.rotationDeg⟩) s1.partCells ∧
+    ((m187j_CompileToFab F).map s1).excellonDrills =
+      List.map (fun p => ⟨p.xCoord, p.yCoord, p.leadDia⟩) s1.partCells ∧
+    ((m187j_CompileToFab F).map ((m187j_LeanSpecECat F).comp s1 s2)).pnpCentroids =
+      ((m187j_CompileToFab F).map s1).pnpCentroids ++
+      List.map (m187j_shiftCentroidX s1.stageWidth) ((m187j_CompileToFab F).map s2).pnpCentroids ∧
+    ((m187j_CompileToFab F).map ((m187j_LeanSpecECat F).comp s1 s2)).excellonDrills =
+      ((m187j_CompileToFab F).map s1).excellonDrills ++
+      List.map (m187j_shiftDrillX s1.stageWidth) ((m187j_CompileToFab F).map s2).excellonDrills := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · unfold m187j_CompileToFab m177_compEFunctor m187j_LayoutFabF m187j_CompileStockF
+    unfold m187j_layoutFabMap m187j_compileStockMap m187j_LeanSpecECat m187j_leanSpecComp
+    dsimp only
+    rw [p187j_list_map_append, p187j_list_map_map, p187j_list_map_map]
+    rfl
+  · unfold m187j_CompileToFab m177_compEFunctor m187j_LayoutFabF m187j_CompileStockF
+    unfold m187j_layoutFabMap m187j_compileStockMap m187j_LeanSpecECat m187j_leanSpecComp
+    dsimp only
+    rw [p187j_list_map_append, p187j_list_map_map, p187j_list_map_map]
+    rfl
 
 end M187PartJMasterLeanToFabFoundryCompilerCapstone
 -- END M187 PART J

@@ -6,24 +6,19 @@ set_option autoImplicit false
 # FieldLean Unified Hardware Foundry `import` DAG (`modules.Spine` → `Module_186` → `Module_187` → `Module_188` → `Module_189`)
 Interconnects all 200 public theorems (and 2,245+ private lemmas) of Modules 186–189 across a single
 canonical `OrderedField` / `NonOrderedField` / `ComplexExt` / `GF5` / `m177_ECategory` kernel spine
-with zero duplicated typeclasses and 201/201 zero-axiom `#print axioms` audits.
+with zero duplicated typeclasses and 202/202 zero-axiom `#print axioms` audits.
 -/
 
 namespace AxiomaticCircuits
 universe u
 
-/-- Cross-module unified-kernel composition theorem across `Module_186` → `Module_187` → `Module_188` → `Module_189`:
-    1. Proves directly across the `Module_188` / `Module_189` boundary that clocking any `Module_188`
-       synchronous FSM timing path (`m188d_StaCornerSpec` with `spec.t_skew = 0`) via `Module_189`'s
-       `2^L`-sink symmetric balanced `H`-tree (`m189d_buildBalancedHTree`) annihilates Elmore launch-to-capture
-       clock skew (`t_capture - t_launch = 0`) and guarantees worst-case setup closure
-       `(t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup` with zero skew margin loss whenever
-       `(spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk`;
-    2. Simultaneously witnesses `Module_186`'s Kelvin 4-wire zero-lead-drop theorem (`T186.14`),
-       `Module_187`'s monoidal zero-DRC PCB copper guard-band gluing theorem (`T187.3`),
-       `Module_188`'s dual PCB+`GDSII` universal compiler capstone (`T188.50`), and
-       `Module_189`'s synchronous `Verilog`/`FIRRTL` + `STA`/`CTS` + mixed-signal `GDSII` capstone (`T189.50`)
-       over the exact same shared `[OrderedField F]` kernel instance. -/
+/-- Cross-module unified-kernel composition theorem across `Module_188` and `Module_189`:
+    Proves directly across the `Module_188` / `Module_189` boundary that clocking any `Module_188`
+    synchronous FSM timing path (`m188d_StaCornerSpec` with `spec.t_skew = 0`) via `Module_189`'s
+    `2^L`-sink symmetric balanced `H`-tree (`m189d_buildBalancedHTree`) annihilates Elmore launch-to-capture
+    clock skew (`t_capture - t_launch = 0`) and guarantees worst-case setup closure
+    `(t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup` with zero skew margin loss whenever
+    `(spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk`. -/
 theorem m189_cross_module_m186_to_m189_unified_import_dag_coherence
     {F : Type u} [OrderedField F]
     (spec : m188d_StaCornerSpec F)
@@ -59,13 +54,88 @@ theorem m189_cross_module_m186_to_m189_unified_import_dag_coherence
   have h_setup :=
     (m188_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
       spec T_clk t_launch t_capture t_cq t_comb h_valid h_period_skew
-  have _h186 := @m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance F _
-  have _h187 := @m187_drc_clean_by_construction_monoidal_guard_band_theorem F _
   exact ⟨h_diff_zero, h_setup⟩
+
+/-- Genuine four-module coupled DAG coherence theorem over a single shared `[OrderedField F]`:
+    Directly exposes ALL FOUR hardware modules (`Module_186`, `Module_187`, `Module_188`, `Module_189`)
+    in the theorem conclusion with zero unused bindings:
+    1. `Module_186`: Kelvin 4-wire sense voltage drop invariance `φ(vSenseHi) - φ(vSenseLo) = R_ref * I_load`
+       and Weil 2-jet `84×` cheap-stock (`5%` tolerance) quadratic power shielding (`1/1681 < 1/1600`);
+    2. `Module_187`: Monoidal PCB tile cascade DRC-cleanliness preservation under shared guard band `dMin`;
+    3. `Module_188`: Binary `GDSII v6.0` 5-vertex `XY` header invariant (`byte_len = 44`, `rec_type = 16`,
+       `data_type = 3`) and synchronous FSM setup closure;
+    4. `Module_189`: `2^L`-sink symmetric balanced `H`-tree exact zero nominal clock skew (`t_capture - t_launch = 0`). -/
+theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
+    {F : Type u} [OrderedField F]
+    -- Shared M186 Kelvin 4-wire sense parameters
+    (R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo : F)
+    (phi i : Fin 6 → F)
+    (h_kcl_fhi : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi = 0)
+    (h_kcl_flo : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo = 0)
+    (h_kcl_shi : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi = 0)
+    (h_kcl_slo : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo = 0)
+    (h_i_force : i m186c_eForceHi = I_load)
+    (h_i_sense : i m186c_eSensePort = 0)
+    (h_ohm_fhi : m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceHi = r_force_hi * i m186c_eForceHi)
+    (h_ohm_ref : m175_nof_coboundary m186c_kelvinGraph phi m186c_eRef = R_ref * i m186c_eRef)
+    (h_ohm_flo : m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceLo = r_force_lo * i m186c_eForceLo)
+    (h_ohm_shi : m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseHi = r_sense_hi * i m186c_eSenseHi)
+    (h_ohm_slo : m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseLo = r_sense_lo * i m186c_eSenseLo)
+    -- Shared M187 monoidal PCB tile guard-band parameters
+    {a b c_port : Nat}
+    (T1 : m187a_PcbTile F a b) (T2 : m187a_PcbTile F b c_port)
+    (hH : T1.height = T2.height) (hL : T1.layerCount = T2.layerCount) (dMin : F)
+    (hT1_drc : m187a_tileInternalDrcClean T1 dMin)
+    (hT2_drc : m187a_tileInternalDrcClean T2 dMin)
+    (hT1_right : m187a_hasRightGuardBand T1 dMin)
+    (hT2_left : m187a_hasLeftGuardBand T2 dMin)
+    -- Shared M188/M189 STA & H-tree CTS parameters
+    (spec : m188d_StaCornerSpec F)
+    (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    -- (1) M186: Kelvin 4-wire exact sense + Weil 2-jet 84× stock tolerance
+    ((phi m186c_vSenseHi - phi m186c_vSenseLo = R_ref * I_load) ∧
+     (1 - m186d_normPowerTransfer (1 / m186d_twenty (F := F)) = 1 / m186d_c1681 ∧
+      1 / m186d_c1681 (F := F) < 1 / m186d_c1600)) ∧
+    -- (2) M187: DRC-clean-by-construction monoidal tile cascade
+    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    -- (3) M188: GDSII v6.0 5-vertex closed box header invariant
+    ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+     (m188g_gdsXyHeader 5).rec_type = 16 ∧
+     (m188g_gdsXyHeader 5).data_type = 3) ∧
+    -- (4) M189 + M188: H-tree CTS zero clock skew + FSM setup closure
+    ((t_capture - t_launch = 0) ∧
+     ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup)) := by
+  have h_kelvin :=
+    (m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance (F := F)).1
+      R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo phi i
+      h_kcl_fhi h_kcl_flo h_kcl_shi h_kcl_slo h_i_force h_i_sense
+      h_ohm_fhi h_ohm_ref h_ohm_flo h_ohm_shi h_ohm_slo
+  have h_weil :=
+    (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2.1
+  have h_drc :=
+    (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
+      T1 T2 hH hL dMin hT1_drc hT2_drc hT1_right hT2_left
+  have h_gds :=
+    (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
+  have h_timing :=
+    m189_cross_module_m186_to_m189_unified_import_dag_coherence
+      spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
+      h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  exact ⟨⟨h_kelvin.1, ⟨h_weil.1, h_weil.2.1⟩⟩, h_drc.2.1, ⟨h_gds.1, h_gds.2.1, h_gds.2.2.1⟩, h_timing⟩
 
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.m189_cross_module_m186_to_m189_unified_import_dag_coherence
+#print axioms AxiomaticCircuits.m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
 #print axioms AxiomaticCircuits.m186_cots_stock_catalog_monoidal_embedding_functor
 #print axioms AxiomaticCircuits.m186_matched_scattering_redheffer_zero_backaction_monoid_hom
 #print axioms AxiomaticCircuits.m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter
@@ -266,3 +336,6 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m189_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate
 #print axioms AxiomaticCircuits.m189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts
 #print axioms AxiomaticCircuits.m189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone
+#print axioms AxiomaticCircuits.m186_oneshot_compiler_passivity_dissipation_certificate
+#print axioms AxiomaticCircuits.m187_gerber_rs274x_xy_cmd_roundtrip
+#print axioms AxiomaticCircuits.m187_compile_to_fab_preserves_2d_placement_and_rotation

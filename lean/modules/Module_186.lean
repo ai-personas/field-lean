@@ -2568,7 +2568,7 @@ private theorem p186b_vernier_perturbation_diff {F : Type u} [OrderedField F]
 theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding
     {F : Type u} [OrderedField F]
     (Ra Rb Rc δ : F)
-    (hRa : (0 : F) < Ra) (hRb : (0 : F) < Rb) (hRc : (0 : F) < Rc)
+    (_hRa : (0 : F) < Ra) (hRb : (0 : F) < Rb) (hRc : (0 : F) < Rc)
     (h1d : (0 : F) < 1 + δ) :
     (m186b_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) ∧
      Ra < m186b_vernierImpedance Ra Rb Rc ∧
@@ -2589,7 +2589,6 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
      n9 / n9900 = 1 / n1100 ∧
      (zPert - zNom) / zNom < 1 / n1100 ∧
      (zPert - zNom) / zNom < 1 / n1000) := by
-  have _ := hRa
   have hRbc_pos : (0 : F) < Rb + Rc := add_pos hRb hRc
   have hRbc_ne : Rb + Rc ≠ 0 := ne_of_gt hRbc_pos
   have hRc_pert_pos : (0 : F) < Rc * (1 + δ) := OrderedField.mul_pos hRc h1d
@@ -10895,7 +10894,7 @@ private theorem p186g_step_energy_conservation_law {F : Type u} [OrderedField F]
         dissipates `E_Nstep = E_1step / N` and compresses peak step inrush current to `(V_dd / R) / N`! -/
 theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
     {F : Type u} [OrderedField F] {C V_dd R : F}
-    (_hC : (0 : F) < C) (_hV : (0 : F) < V_dd) (hR : (0 : F) < R) :
+    (_hC : (0 : F) < C) (_hV : (0 : F) < V_dd) (_hR : (0 : F) < R) :
     let E_1step := ((1 : F) / 2) * C * sq V_dd
     (∀ V_prev V_next : F,
       m186g_stepSupplyEnergy C V_prev V_next - m186g_stepCapEnergyDelta C V_prev V_next =
@@ -10911,7 +10910,6 @@ theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
         (m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
          m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N)) := by
   intro E_1step
-  have _ := hR
   have h_gen : ∀ n : Nat,
       let N := m186g_natCast (n + 1)
       m186g_nStepPrechargeDiss C V_dd n = E_1step / N ∧
@@ -11448,7 +11446,6 @@ private theorem p186h_parRes_self {F : Type u} [OrderedField F] {R_s : F} (hR : 
     _ = (R_s * 2) * (R_s / 2) := by rw [mul_comm 2 R_s]
     _ = R_s * (2 * (R_s / 2)) := mul_assoc R_s 2 (R_s / 2)
     _ = R_s * R_s := by
-      have _ := hRs_ne
       rw [NonOrderedField.mul_div_cancel_left R_s p186h_two_ne_zero]
 
 private theorem p186h_parRes_zero_left {F : Type u} [OrderedField F] (R_s : F) :
@@ -11709,7 +11706,6 @@ theorem m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_sho
       unfold m186h_quadCondStageRes
       rw [add_zero, p186h_one_div_double_cond hR, p186h_one_div_one_div hRs_ne,
           add_comm (R_s / 2) R_s, p186h_one_plus_half_mul]
-    have _ := h_op4
     have h_3half_pos : (0 : F) < ((3 : F) / 2) * R_s :=
       OrderedField.mul_pos (p186h_div_pos p186h_three_pos p186h_two_pos) hR
     exact ⟨h_sh1, h_sh2, h_sh3, h_sh4, h_half_pos, h_op1, h_op2, h_op3, h_op4_clean, h_3half_pos⟩
@@ -14673,42 +14669,95 @@ def m186j_StockNetECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F w
       · rfl
     · exact add_assoc a.bomCost b.bomCost c.bomCost
 
-/-- Closed-form `O(1)` zero-iteration Bridged-T stock compiler action on specifications. -/
-def m186j_compileStockMap {F : Type u} [OrderedField F]
+/-- Safe total closed-form `O(1)` zero-iteration Bridged-T stock compiler action on specifications.
+    Uses `[DecidableEq F]` to guard against both `s.gain = 0`
+    (matched termination: `zBridge = R0`, `zShunt = R0`) and `s.gain = 1` (zero-loss feedthrough:
+    `zBridge = 0`, `zShunt = 0`), ensuring zero division by zero across all specifications. -/
+def m186j_compileStockMap {F : Type u} [OrderedField F] [DecidableEq F]
     (R0 : F) (s : m186j_SpecHom F) : m186j_StockNetHom F :=
-  let z1 : F := (R0 * (1 - s.gain)) / s.gain
-  let z2 : F := sq R0 / z1
-  { sMat := ⟨0, s.gain, s.gain, 0⟩
-    zBridge := z1
-    zShunt := z2
-    bomCost := s.bomBudget
-    hs11 := rfl
-    hs22 := rfl }
+  if s.gain = 0 then
+    { sMat := ⟨0, s.gain, s.gain, 0⟩
+      zBridge := R0
+      zShunt := R0
+      bomCost := s.bomBudget
+      hs11 := rfl
+      hs22 := rfl }
+  else if s.gain = 1 then
+    { sMat := ⟨0, s.gain, s.gain, 0⟩
+      zBridge := 0
+      zShunt := 0
+      bomCost := s.bomBudget
+      hs11 := rfl
+      hs22 := rfl }
+  else
+    let z1 : F := (R0 * (1 - s.gain)) / s.gain
+    let z2 : F := sq R0 / z1
+    { sMat := ⟨0, s.gain, s.gain, 0⟩
+      zBridge := z1
+      zShunt := z2
+      bomCost := s.bomBudget
+      hs11 := rfl
+      hs22 := rfl }
+
+private theorem p186j_compileStockMap_sMat {F : Type u} [OrderedField F] [DecidableEq F]
+    (R0 : F) (s : m186j_SpecHom F) :
+    (m186j_compileStockMap R0 s).sMat = ⟨0, s.gain, s.gain, 0⟩ := by
+  unfold m186j_compileStockMap
+  split
+  · rfl
+  · split <;> rfl
+
+private theorem p186j_compileStockMap_bomCost {F : Type u} [OrderedField F] [DecidableEq F]
+    (R0 : F) (s : m186j_SpecHom F) :
+    (m186j_compileStockMap R0 s).bomCost = s.bomBudget := by
+  unfold m186j_compileStockMap
+  split
+  · rfl
+  · split <;> rfl
+
+private theorem p186j_compileStockMap_zBridge_ne {F : Type u} [OrderedField F] [DecidableEq F]
+    (R0 : F) (s : m186j_SpecHom F) (hg0 : s.gain ≠ 0) (hg1 : s.gain ≠ 1) :
+    (m186j_compileStockMap R0 s).zBridge = (R0 * (1 - s.gain)) / s.gain ∧
+    (m186j_compileStockMap R0 s).zShunt = sq R0 / ((R0 * (1 - s.gain)) / s.gain) := by
+  unfold m186j_compileStockMap
+  rw [if_neg hg0, if_neg hg1]
+  exact ⟨rfl, rfl⟩
 
 /-- Deterministic One-Go Categorical Stock Circuit Compiler E-Functor
     `m186j_compileStockFunctor : m177_EFunctor (m186j_SpecECat F) (m186j_StockNetECat F)`. -/
-def m186j_compileStockFunctor (F : Type u) [OrderedField F] :
+def m186j_compileStockFunctor (F : Type u) [OrderedField F] [DecidableEq F] :
     m177_EFunctor (m186j_SpecECat F) (m186j_StockNetECat F) where
   obj := fun R0 => R0
   map := fun {R0 _} s => m186j_compileStockMap R0 s
-  map_congr := fun {_ _} {_ _} hfg => by
-    unfold m186j_StockNetECat m186j_stockNetEquiv m186j_compileStockMap
+  map_congr := fun {R0 _} {f g} hfg => by
+    unfold m186j_StockNetECat m186j_stockNetEquiv
     dsimp only
-    rw [hfg.1, hfg.2]
+    rw [p186j_compileStockMap_sMat, p186j_compileStockMap_sMat,
+        p186j_compileStockMap_bomCost, p186j_compileStockMap_bomCost, hfg.1, hfg.2]
     exact ⟨rfl, rfl⟩
-  map_id := fun _ => ⟨rfl, rfl⟩
-  map_comp := fun {_ _ _} f g => by
+  map_id := fun R0 => by
     unfold m186j_StockNetECat m186j_SpecECat m186j_stockNetEquiv
-    unfold m186j_stockNetComp m186j_compileStockMap m186j_specComp
     dsimp only
+    rw [p186j_compileStockMap_sMat, p186j_compileStockMap_bomCost]
+    exact ⟨rfl, rfl⟩
+  map_comp := fun {R0 R1 _} f g => by
+    unfold m186j_StockNetECat m186j_SpecECat m186j_stockNetEquiv
+    unfold m186j_stockNetComp m186j_specComp
+    dsimp only
+    have hf_s : (m186j_compileStockMap R0 f).sMat = ⟨0, f.gain, f.gain, 0⟩ :=
+      p186j_compileStockMap_sMat R0 f
+    have hg_s : (m186j_compileStockMap R1 g).sMat = ⟨0, g.gain, g.gain, 0⟩ :=
+      p186j_compileStockMap_sMat R1 g
     constructor
-    · rw [p186j_redheffer_matched ⟨0, f.gain, f.gain, 0⟩ ⟨0, g.gain, g.gain, 0⟩ rfl rfl rfl rfl]
+    · rw [p186j_compileStockMap_sMat, hf_s, hg_s,
+          p186j_redheffer_matched ⟨0, f.gain, f.gain, 0⟩ ⟨0, g.gain, g.gain, 0⟩ rfl rfl rfl rfl]
       apply p186j_scatter_ext
       · rfl
       · exact mul_comm g.gain f.gain
       · rfl
       · rfl
-    · rfl
+    · rw [p186j_compileStockMap_bomCost, p186j_compileStockMap_bomCost,
+          p186j_compileStockMap_bomCost]
 
 /-- Closed-form single-SKU bridge stock impedance `Z1 = (pF / qF) * R_stock`. -/
 def m186j_compileBridgeZ {F : Type u} [OrderedField F] (pF qF R_stock : F) : F :=
@@ -14911,7 +14960,7 @@ private theorem p186j_solveBridgedT_is_solution {K : Type u} [NonOrderedField K]
         non-degenerate stage (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`), and
     (5) Functorial preservation of `m177_EIso` across the one-go compiler! -/
 theorem m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor
-    {F : Type u} [OrderedField F] :
+    {F : Type u} [OrderedField F] [DecidableEq F] :
     (∀ R0 : F,
       (m186j_StockNetECat F).equiv
         ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).id R0))
@@ -14951,17 +15000,27 @@ theorem m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunc
         ((m186j_StockNetECat F).id ((m186j_compileStockFunctor F).obj R1))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro R0
-    refine ⟨(m186j_compileStockFunctor F).map_id R0, ?_, rfl⟩
-    unfold m186j_compileStockMap m186j_specId
-    dsimp only
-    rw [sub_self, mul_zero, p186j_nof_zero_div]
+    have h10 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
+    refine ⟨(m186j_compileStockFunctor F).map_id R0, ?_, ?_⟩
+    · unfold m186j_compileStockMap m186j_specId
+      dsimp only
+      rw [if_neg h10, if_pos rfl]
+    · exact p186j_compileStockMap_bomCost R0 (m186j_specId F)
   · intro R0 R1 R2 s1 s2
-    exact ⟨(m186j_compileStockFunctor F).map_comp s1 s2, rfl, rfl, rfl, rfl⟩
+    refine ⟨(m186j_compileStockFunctor F).map_comp s1 s2, ?_, ?_, ?_, ?_⟩
+    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s11 = 0
+      rw [p186j_compileStockMap_sMat]
+    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s22 = 0
+      rw [p186j_compileStockMap_sMat]
+    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
+      rw [p186j_compileStockMap_sMat]; rfl
+    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
+      rw [p186j_compileStockMap_bomCost]; rfl
   · intro R0 R1 f g hfg
     exact (m186j_compileStockFunctor F).map_congr hfg
   · intro R0 s hR0 hgain hne1
-    unfold m186j_compileStockMap
-    dsimp only
+    have ⟨hzb, hzs⟩ := p186j_compileStockMap_zBridge_ne R0 s hgain hne1
+    rw [hzb, hzs]
     have h1mg : (1 : F) - s.gain ≠ 0 := by
       intro h0
       have heq : (1 : F) = s.gain := NonOrderedField.sub_eq_zero_iff.mp h0
@@ -15001,7 +15060,7 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     (R0 g_spec R_stock pF qF : F)
     (hR0 : (0 : F) < R0)
     (hg_pos : (0 : F) < g_spec)
-    (_hg_lt1 : g_spec < 1)
+    (hg_lt1 : g_spec < 1)
     (hR_stock : (0 : F) < R_stock)
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
@@ -15024,8 +15083,11 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
   have hRs_ne : R_stock ≠ 0 := ne_of_gt hR_stock
   have hp_ne : pF ≠ 0 := ne_of_gt hp
   have hq_ne : qF ≠ 0 := ne_of_gt hq
-  have hZ1_pos : (0 : F) < m186j_compileBridgeZ pF qF R_stock :=
-    OrderedField.mul_pos (p186j_div_pos hp hq) hR_stock
+  have h1mg_pos : (0 : F) < 1 - g_spec := p186j_sub_pos_of_lt hg_lt1
+  have hZ1_pos : (0 : F) < m186j_compileBridgeZ pF qF R_stock := by
+    unfold m186j_compileBridgeZ
+    rw [← hrat]
+    exact p186j_div_pos (OrderedField.mul_pos hR0 h1mg_pos) hg_pos
   have hsqR0_pos : (0 : F) < sq R0 := sq_pos_of_ne_zero hR0_ne
   have hZ2_pos : (0 : F) < m186j_compileShuntZ pF qF R0 R_stock :=
     OrderedField.mul_pos (p186j_div_pos hq hp) (p186j_div_pos hsqR0_pos hR_stock)
@@ -16177,6 +16239,58 @@ theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
           _ = (⟨0, X0⟩ : ComplexExt F) *
               ((-ComplexExt.I) * (vSrc / ComplexExt.ofReal X0)) := by rw [← hjX_fac]
       exact ⟨hiIn_zero, hiLoad_eq⟩
+
+
+/-- **Companion Certificate (`m186_oneshot_compiler_passivity_dissipation_certificate`)**:
+    Certifies safe total compilation and strict passivity dissipation of
+    `m186j_compileStockMap` across all three regimes:
+    (1) Zero-gain open/matched termination (`s.gain = 0`) avoids division by zero and satisfies
+        exact Boucherot duality `zBridge * zShunt = sq R0`;
+    (2) Unity-gain feedthrough (`s.gain = 1`) avoids division by zero with `zBridge = 0, zShunt = 0`;
+    (3) Strictly passive attenuator (`0 < s.gain < 1, 0 < R0`) yields strictly positive bridge/shunt
+        impedances, exact duality `zBridge * zShunt = sq R0`, and strictly positive power dissipation
+        `0 < 1 - s.gain * s.gain`. -/
+theorem m186_oneshot_compiler_passivity_dissipation_certificate
+    {F : Type u} [OrderedField F] [DecidableEq F] (R0 : F) (s : m186j_SpecHom F) :
+    (s.gain = 0 →
+      (m186j_compileStockMap R0 s).zBridge = R0 ∧
+      (m186j_compileStockMap R0 s).zShunt = R0 ∧
+      (m186j_compileStockMap R0 s).zBridge * (m186j_compileStockMap R0 s).zShunt = sq R0) ∧
+    (s.gain = 1 →
+      (m186j_compileStockMap R0 s).zBridge = 0 ∧
+      (m186j_compileStockMap R0 s).zShunt = 0) ∧
+    ((0 : F) < R0 → (0 : F) < s.gain → s.gain < 1 →
+      (0 : F) < (m186j_compileStockMap R0 s).zBridge ∧
+      (0 : F) < (m186j_compileStockMap R0 s).zShunt ∧
+      (m186j_compileStockMap R0 s).zBridge * (m186j_compileStockMap R0 s).zShunt = sq R0 ∧
+      (0 : F) < 1 - s.gain * s.gain) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hg0
+    unfold m186j_compileStockMap
+    rw [if_pos hg0]
+    exact ⟨rfl, rfl, rfl⟩
+  · intro hg1
+    have hnot0 : s.gain ≠ 0 := by rw [hg1]; exact ne_of_gt OrderedField.zero_lt_one
+    unfold m186j_compileStockMap
+    rw [if_neg hnot0, if_pos hg1]
+    exact ⟨rfl, rfl⟩
+  · intro hR0 hg_pos hg_lt1
+    have hg0_ne : s.gain ≠ 0 := ne_of_gt hg_pos
+    have hg1_ne : s.gain ≠ 1 := fun h => OrderedField.lt_irrefl s.gain (h ▸ hg_lt1)
+    have ⟨hzb, hzs⟩ := p186j_compileStockMap_zBridge_ne R0 s hg0_ne hg1_ne
+    have h1mg : (0 : F) < 1 - s.gain := p186j_sub_pos_of_lt hg_lt1
+    have hz1_pos : (0 : F) < (R0 * (1 - s.gain)) / s.gain :=
+      p186j_div_pos (OrderedField.mul_pos hR0 h1mg) hg_pos
+    have hsq_pos : (0 : F) < sq R0 := sq_pos_of_ne_zero (ne_of_gt hR0)
+    have hgg_lt_g : s.gain * s.gain < s.gain := by
+      have h := p186d_mul_lt_mul_of_pos_left hg_lt1 hg_pos
+      rw [mul_one] at h
+      exact h
+    have hgg_lt_1 : s.gain * s.gain < 1 := OrderedField.lt_trans hgg_lt_g hg_lt1
+    rw [hzb, hzs]
+    exact ⟨hz1_pos, p186j_div_pos hsq_pos hz1_pos,
+           NonOrderedField.mul_div_cancel_left (sq R0) (ne_of_gt hz1_pos),
+           p186j_sub_pos_of_lt hgg_lt_1⟩
 
 end M186PartJMasterOneGoCategoricalStockCompiler
 -- END M186 PART J
