@@ -1,32 +1,9 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
-import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -52,11 +29,11 @@ Covers all 31 assigned order-free theorems/projections across four families:
 
 private theorem lift04_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  (univCommRingToSemiring C).mul_zero a
+  lift_ring_mul_zero C a
 
 private theorem lift04_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  (univCommRingToSemiring C).zero_mul a
+  lift_ring_zero_mul C a
 
 private theorem lift04_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.add a (C.neg b) :=
@@ -87,18 +64,12 @@ private theorem lift04_ring_sub_eq_zero_iff {R : Type u} (C : m177_CommRingCore 
     rw [h, C.sub_def, C.add_neg_cancel]
 
 private theorem lift04_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  have h0 : C.add (C.mul a b) (C.mul (C.neg a) b) = C.zero := by
-    rw [← C.right_distrib, C.add_neg_cancel]
-    exact lift04_ring_zero_mul C b
-  have h1 := congrArg (fun t => C.add (C.neg (C.mul a b)) t) h0
-  dsimp at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1
+    C.mul (C.neg a) b = C.neg (C.mul a b) :=
+  lift_ring_neg_mul C a b
 
 private theorem lift04_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  rw [C.mul_comm a (C.neg b), lift04_ring_neg_mul C b a, C.mul_comm b a]
+    C.mul a (C.neg b) = C.neg (C.mul a b) :=
+  lift_ring_mul_neg C a b
 
 private theorem lift04_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
@@ -579,7 +550,6 @@ theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : m177_CommR
     {invC1 invC2 : m186d_Jet2 R} {s : lift04_RingLoopState (m186d_Jet2 R)}
     (h_laws : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore C)
       invC1 invC2 (disc_ringJet2Zero C) (disc_ringJet2Zero C) s)
-    (_h_nom_zero : s.dPhi.val = C.zero)
     (h_d1_nz : s.dPhi.d1 ≠ C.zero) :
     False := by
   have h_dphi0 : s.dPhi = disc_ringJet2Zero C := by
@@ -1017,5 +987,30 @@ theorem lift04_slice_synthesis {K : Type u} [NonOrderedField K]
 #print axioms AxiomaticCircuits.lift04_gf5_jet2_two_cap_power_witness
 #print axioms AxiomaticCircuits.lift04_gf5_jet2_network_balance_witness
 #print axioms AxiomaticCircuits.lift04_slice_synthesis
+
+
+/-- **Lift04 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates two-capacitor charge conservation (`dq1 + dq2 = 0`) and reactive-power
+    duality over `[OrderedField F]` via `lift_orderedFieldToCommRingCore F`, `GF5`,
+    and `ComplexExt F`. -/
+theorem lift04_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    {invC1 invC2 L R_wire : F} {sF : lift04_RingLoopState F}
+    (hF : lift04_RingTwoCapLaws (lift_orderedFieldToCommRingCore F) invC1 invC2 L R_wire sF)
+    {invC1_5 invC2_5 L_5 R_5 : GF5} {s5 : lift04_RingLoopState GF5}
+    (h5 : lift04_RingTwoCapLaws univGF5CommRingCore invC1_5 invC2_5 L_5 R_5 s5)
+    {invC1_C invC2_C L_C R_C : ComplexExt F} {sC : lift04_RingLoopState (ComplexExt F)}
+    (hC : lift04_RingTwoCapLaws (univNoFToCommRingCore (ComplexExt F)) invC1_C invC2_C L_C R_C sC) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.add sF.dq1 sF.dq2 = CF.zero) ∧
+    (C5.add s5.dq1 s5.dq2 = C5.zero) ∧
+    (CC.add sC.dq1 sC.dq2 = CC.zero) :=
+  ⟨lift04_two_cap_charge_conservation (lift_orderedFieldToCommRingCore F) hF,
+   lift04_two_cap_charge_conservation univGF5CommRingCore h5,
+   lift04_two_cap_charge_conservation (univNoFToCommRingCore (ComplexExt F)) hC⟩
+
+#print axioms AxiomaticCircuits.lift04_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

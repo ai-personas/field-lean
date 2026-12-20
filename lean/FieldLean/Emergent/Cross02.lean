@@ -1,4 +1,5 @@
-import FieldLean.Emergent.LiftAll
+import FieldLean.Emergent.Lift02
+import FieldLean.Emergent.Lift04
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
 
@@ -57,13 +58,13 @@ private theorem cross02_dot1 {R : Type u} (C : m177_CommRingCore R)
   exact C.zero_add _
 
 /-- Concrete `lift04_RingOpenTorsionComplex C 1 1 1` realizing the `RP²` Möbius antipodal
-    cross-strap torsion operator `t11_rpND C 1 x = x + x = 2·x` over any `m177_CommRingCore R`. -/
+    cross-strap torsion operator `t11_rpCellAttachDeg C 1 x = x + x = 2·x` over any `m177_CommRingCore R`. -/
 def cross02_rp2TorsionComplex {R : Type u} (C : m177_CommRingCore R) :
     lift04_RingOpenTorsionComplex C 1 1 1 where
   divOp x _ := x ⟨0, Nat.zero_lt_one⟩
   curlOp E _ := E ⟨0, Nat.zero_lt_one⟩
-  curlStar H _ := t11_rpND C 1 (H ⟨0, Nat.zero_lt_one⟩)
-  torsionOp H _ := t11_rpND C 1 (H ⟨0, Nat.zero_lt_one⟩)
+  curlStar H _ := t11_rpCellAttachDeg C 1 (H ⟨0, Nat.zero_lt_one⟩)
+  torsionOp H _ := t11_rpCellAttachDeg C 1 (H ⟨0, Nat.zero_lt_one⟩)
   boundaryFlux H E := C.mul (H ⟨0, Nat.zero_lt_one⟩) (E ⟨0, Nat.zero_lt_one⟩)
   div_congr := fun _ _ h _ => h ⟨0, Nat.zero_lt_one⟩
   curlStar_congr := fun H1 H2 h _ => by
@@ -112,7 +113,7 @@ theorem cross02_rp2_jet2_open_torsion_continuity_and_poynting_anomaly
     let Y := cross02_rp2TorsionComplex JR
     let i0 : Fin 1 := ⟨0, Nat.zero_lt_one⟩
     -- (a) Continuity anomaly = RP² Möbius torsion 2 • H 0 across (val, d1, d2)
-    (JR.add (drho i0) (Y.divOp J i0) = t11_rpND JR 1 (H i0)) ∧
+    (JR.add (drho i0) (Y.divOp J i0) = t11_rpCellAttachDeg JR 1 (H i0)) ∧
     -- (b) Poynting balance = exact inward aperture flux H 0 * E 0
     (JR.add
       (JR.add
@@ -167,9 +168,9 @@ theorem cross02_char2_vs_jet2_gf5_and_nof_torsion_dichotomy
     (m186d_sqJet2 w_nil = m186d_zeroJet2 ∧
      (cross02_rp2TorsionComplex JG).torsionOp (fun _ => w_nil) i0 = ⟨GF5.z0, GF5.z0, GF5.z2⟩ ∧
      (cross02_rp2TorsionComplex JG).torsionOp (fun _ => w_nil) i0 ≠ JG.zero) ∧
-    -- (4) RP^{n+1} even-dimensional torsion lift to Jet2 K
-    (∀ (n : Nat) (x : m186d_Jet2 K),
-      t11_isEven (n + 1) = true → t11_rpND JK n x = JK.add x x) := by
+    -- (4) Constructive RP^N CW chain-complex nilpotency ∂ ∘ ∂ = 0 lifted to Jet2 K
+    (∀ (N : Nat) (c : t11_RPnChain (m186d_Jet2 K) N) (idx : Fin (N + 1)),
+      t11_rpBoundary JK N (t11_rpBoundary JK N c) idx = JK.zero) := by
   let JB := disc_ringJet2CommRingCore t01_f2Ring
   let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
   let JG := disc_ringJet2CommRingCore univGF5CommRingCore
@@ -214,7 +215,7 @@ theorem cross02_char2_vs_jet2_gf5_and_nof_torsion_dichotomy
           hJB_tor⟩,
          hJK_nz,
          ⟨h_nil, h_jg_eq, h_jg_nz⟩,
-         fun n x hev => t11_rpN_orientability_dichotomy JK n x hev⟩
+         fun N c idx => t11_rpBoundary_sq_zero JK N c idx⟩
 
 /-! ### 4. 5-Phase `m186d_Jet2 GF5` Electrodynamic Dust-Shield Homopolar Cancellation -/
 

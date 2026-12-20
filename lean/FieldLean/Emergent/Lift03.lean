@@ -3,30 +3,10 @@ import FieldLean.Categorical
 import FieldLean.UniversalMath
 import FieldLean.Waves.W01
 import FieldLean.Waves.W02
-import FieldLean.Waves.W03
 import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -59,11 +39,11 @@ universe u
 
 private theorem lift03_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  (univCommRingToSemiring C).mul_zero a
+  lift_ring_mul_zero C a
 
 private theorem lift03_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  (univCommRingToSemiring C).zero_mul a
+  lift_ring_zero_mul C a
 
 private theorem lift03_cr_neg_zero {R : Type u} (C : m177_CommRingCore R) :
     C.neg C.zero = C.zero := by
@@ -88,13 +68,8 @@ private theorem lift03_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : 
   exact h2.symm
 
 private theorem lift03_cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  have h0 : C.add (C.mul a b) (C.mul (C.neg a) b) = C.zero := by
-    rw [← C.right_distrib, C.add_neg_cancel, lift03_cr_zero_mul]
-  have h1 := congrArg (fun t => C.add (C.neg (C.mul a b)) t) h0
-  dsimp only at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1
+    C.mul (C.neg a) b = C.neg (C.mul a b) :=
+  lift_ring_neg_mul C a b
 
 private theorem lift03_cr_add_add_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
@@ -733,4 +708,29 @@ theorem lift03_slice_grand_synthesis
 #print axioms AxiomaticCircuits.lift03_finSumC_re_im
 #print axioms AxiomaticCircuits.lift03_finSumC_comm
 #print axioms AxiomaticCircuits.lift03_coboundary_const_zero
+
+/-- **Lift03 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Recovers Tellegen 2-branch inner-product orthogonality on `[OrderedField F]` via
+    `lift_orderedFieldToCommRingCore F`, and simultaneously instantiates on `GF5`
+    (char 5) and `ComplexExt F` (`i² = -1`). -/
+theorem lift03_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (v1 v2 i1 i2 : F) (h_kclF : i1 + i2 = OrderedField.zero) (h_kvlF : v1 = v2)
+    (zv1 zv2 zi1 zi2 : ComplexExt F)
+    (h_kclC : (univNoFToCommRingCore (ComplexExt F)).add zi1 zi2 =
+      (univNoFToCommRingCore (ComplexExt F)).zero) (h_kvlC : zv1 = zv2)
+    (g1 g2 j1 j2 : GF5)
+    (h_kcl5 : univGF5CommRingCore.add j1 j2 = univGF5CommRingCore.zero) (h_kvl5 : g1 = g2) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.add (CF.mul v1 i1) (CF.mul v2 i2) = CF.zero) ∧
+    (C5.add (C5.mul g1 j1) (C5.mul g2 j2) = C5.zero) ∧
+    (CC.add (CC.mul zv1 zi1) (CC.mul zv2 zi2) = CC.zero) :=
+  ⟨lift01_tellegen_inner_product_orthogonality (lift_orderedFieldToCommRingCore F) v1 v2 i1 i2 h_kclF h_kvlF,
+   lift01_tellegen_inner_product_orthogonality univGF5CommRingCore g1 g2 j1 j2 h_kcl5 h_kvl5,
+   lift01_tellegen_inner_product_orthogonality (univNoFToCommRingCore (ComplexExt F)) zv1 zv2 zi1 zi2 h_kclC h_kvlC⟩
+
+#print axioms AxiomaticCircuits.lift03_orderedField_bridge_and_duality_transfer
+
 end AxiomaticCircuits

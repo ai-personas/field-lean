@@ -1,32 +1,11 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
-import FieldLean.Waves.W02
 import FieldLean.Waves.W03
 import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -77,11 +56,11 @@ def lift09_matVec {R : Type u} (C : m177_CommRingCore R) {m n : Nat}
 
 private theorem lift09_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  (univCommRingToSemiring C).zero_mul a
+  lift_ring_zero_mul C a
 
 private theorem lift09_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  rw [C.mul_comm]; exact lift09_zero_mul C a
+    C.mul a C.zero = C.zero :=
+  lift_ring_mul_zero C a
 
 private theorem lift09_neg_zero {R : Type u} (C : m177_CommRingCore R) :
     C.neg C.zero = C.zero := by
@@ -133,8 +112,8 @@ private theorem lift09_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a 
   C.sub_def a b
 
 private theorem lift09_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [lift09_sub_eq_add_neg, C.add_neg_cancel]
+    C.sub a a = C.zero :=
+  lift_ring_sub_self C a
 
 private theorem lift09_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
     {a b : R} (h : C.add a b = C.zero) : a = C.neg b := by
@@ -1067,6 +1046,33 @@ theorem lift09_slice_master_synthesis
   have h11 := lift09_m117_zero_dynamical_phase_topological_braid_ring CK K_b
   have h12 := lift09_gf5_and_jet2_gf5_concrete_witnesses.1
   exact ⟨⟨h1.2.1, h1.2.2⟩, h2_p, h3, h4, h5, h6, h7, h8, h9, ⟨h10.1, h10.2.1⟩, h11, h12⟩
+
+
+/-- **Lift09 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates Boucherot reactive-power duality and ensemble cancellation across
+    `[OrderedField F]` (via `lift_orderedFieldToCommRingCore F`), `GF5`, and `ComplexExt F`. -/
+theorem lift09_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (p qL qC v iL iC : F) (hF : qL + qC = OrderedField.zero)
+    (zp zqL zqC zv ziL ziC : ComplexExt F)
+    (hC : (univNoFToCommRingCore (ComplexExt F)).add zqL zqC =
+      (univNoFToCommRingCore (ComplexExt F)).zero)
+    (gp gqL gqC gv giL giC : GF5)
+    (h5 : univGF5CommRingCore.add gqL gqC = univGF5CommRingCore.zero) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.add (CF.mul p p) (CF.mul (CF.add qL qC) (CF.add qL qC)) = CF.mul p p ∧
+     CF.mul v (CF.add iL iC) = CF.add (CF.mul v iL) (CF.mul v iC)) ∧
+    (C5.add (C5.mul gp gp) (C5.mul (C5.add gqL gqC) (C5.add gqL gqC)) = C5.mul gp gp ∧
+     C5.mul gv (C5.add giL giC) = C5.add (C5.mul gv giL) (C5.mul gv giC)) ∧
+    (CC.add (CC.mul zp zp) (CC.mul (CC.add zqL zqC) (CC.add zqL zqC)) = CC.mul zp zp ∧
+     CC.mul zv (CC.add ziL ziC) = CC.add (CC.mul zv ziL) (CC.mul zv ziC)) :=
+  ⟨lift01_boucherot_reactive_power_duality (lift_orderedFieldToCommRingCore F) p qL qC v iL iC hF,
+   lift01_boucherot_reactive_power_duality univGF5CommRingCore gp gqL gqC gv giL giC h5,
+   lift01_boucherot_reactive_power_duality (univNoFToCommRingCore (ComplexExt F)) zp zqL zqC zv ziL ziC hC⟩
+
+#print axioms AxiomaticCircuits.lift09_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits
 

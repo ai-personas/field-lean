@@ -1,4 +1,6 @@
-import FieldLean.Emergent.LiftAll
+import FieldLean.Emergent.Lift01
+import FieldLean.Emergent.Lift04
+import FieldLean.Emergent.Lift06
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
 

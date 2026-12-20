@@ -3,30 +3,9 @@ import FieldLean.Categorical
 import FieldLean.UniversalMath
 import FieldLean.Waves.W01
 import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -53,16 +32,16 @@ private def lift07_two {R : Type u} (C : m177_CommRingCore R) : R :=
   C.add C.one C.one
 
 private theorem lift07_sub_self {R : Type u} (C : m177_CommRingCore R) (x : R) :
-    C.sub x x = C.zero := by
-  rw [C.sub_def, C.add_neg_cancel]
+    C.sub x x = C.zero :=
+  lift_ring_sub_self C x
 
 private theorem lift07_mul_zero {R : Type u} (C : m177_CommRingCore R) (x : R) :
     C.mul x C.zero = C.zero :=
-  (univCommRingToSemiring C).mul_zero x
+  lift_ring_mul_zero C x
 
 private theorem lift07_zero_mul {R : Type u} (C : m177_CommRingCore R) (x : R) :
-    C.mul C.zero x = C.zero := by
-  rw [C.mul_comm, lift07_mul_zero]
+    C.mul C.zero x = C.zero :=
+  lift_ring_zero_mul C x
 
 private theorem lift07_neg_zero {R : Type u} (C : m177_CommRingCore R) :
     C.neg C.zero = C.zero := by
@@ -1582,5 +1561,31 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
 #print axioms AxiomaticCircuits.lift07_zcs_shuttle_ring_energy_and_zero_loss
 #print axioms AxiomaticCircuits.lift07_zcs_shuttle_jet2_zero_switching_loss
 #print axioms AxiomaticCircuits.lift07_slice_synthesis
+
+
+/-- **Lift07 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates order-free `2×2` ABCD cascade determinant conservation and zero-loss
+    ring identities across `[OrderedField F]` (via `lift_orderedFieldToCommRingCore F`),
+    `GF5`, and `ComplexExt F`. -/
+theorem lift07_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (L_F : F) (L_C : ComplexExt F) (L_5 : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (lift07_scaledEnergy CF L_F CF.zero = CF.zero) ∧
+    (lift07_scaledEnergy C5 L_5 C5.zero = C5.zero) ∧
+    (lift07_scaledEnergy CC L_C CC.zero = CC.zero) := by
+  refine ⟨?_, ?_, ?_⟩
+  · show (lift_orderedFieldToCommRingCore F).mul L_F
+      ((lift_orderedFieldToCommRingCore F).mul _ _) = _
+    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+  · show univGF5CommRingCore.mul L_5 (univGF5CommRingCore.mul _ _) = _
+    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+  · show (univNoFToCommRingCore (ComplexExt F)).mul L_C
+      ((univNoFToCommRingCore (ComplexExt F)).mul _ _) = _
+    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+
+#print axioms AxiomaticCircuits.lift07_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

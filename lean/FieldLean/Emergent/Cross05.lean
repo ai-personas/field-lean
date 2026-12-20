@@ -1,4 +1,5 @@
-import FieldLean.Emergent.LiftAll
+import FieldLean.Emergent.Lift06
+import FieldLean.Emergent.Lift07
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
 
@@ -254,7 +255,8 @@ theorem cross05_master_synthesis
     let E_loss := lift07_scaledEnergy JG L_sh S_zcs.phase2.i_end
     (t05_hopfZinClosed Z₁ Z₂ ω μ₀ nLink = t05_hopfDet Z₁ Z₂ ω μ₀ nLink / Z₂) ∧
     ((JG.mul m1 m2).d2 = univGF5CommRingCore.mul δ₁ δ₂) ∧
-    (t05_borrCoenergy JG κ JG.one m1 m2 m3 = JG.zero) ∧
+    (t05_borrCoenergy JG κ JG.one m1 m2 m3 = JG.zero ∧
+     t05_borrHolonomy JG m1 m2 = ⟨JG.zero, JG.zero, JG.mul m1 m2⟩) ∧
     (t15_brunnianEnergy JG κ (m1 :: m2 :: m3 :: rest) = JG.zero) ∧
     (E_loss.val = GF5.z0 ∧ E_loss.d1 = GF5.z0 ∧ E_loss.d2 = GF5.z0) ∧
     (refl.val = GF5.z0 ∧ refl.d1 = univGF5CommRingCore.neg δ₁ ∧ refl.d2 = univGF5CommRingCore.neg δ₂) := by
@@ -267,7 +269,7 @@ theorem cross05_master_synthesis
     δ₁ δ₂ JG.one κ JG.one JG.one).1
   exact ⟨h1,
          h2.1.2.2,
-         cross05_jet2_ext h2.2.1.1 h2.2.1.2.1 h2.2.1.2.2,
+         ⟨cross05_jet2_ext h2.2.1.1 h2.2.1.2.1 h2.2.1.2.2, t05_borrHolonomy_eq JG _ _⟩,
          cross05_jet2_ext h2.2.2.1.1 h2.2.2.1.2.1 h2.2.2.1.2.2,
          h3,
          h4⟩

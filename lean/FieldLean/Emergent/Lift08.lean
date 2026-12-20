@@ -3,30 +3,9 @@ import FieldLean.Categorical
 import FieldLean.UniversalMath
 import FieldLean.Waves.W01
 import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -54,11 +33,11 @@ private theorem lift08_sub_def {R : Type u} (C : m177_CommRingCore R) (a b : R) 
 
 private theorem lift08_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  (univCommRingToSemiring C).mul_zero a
+  lift_ring_mul_zero C a
 
 private theorem lift08_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  (univCommRingToSemiring C).zero_mul a
+  lift_ring_zero_mul C a
 
 private theorem lift08_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add (C.sub a b) b = a := by
@@ -69,14 +48,8 @@ private theorem lift08_add_right_comm {R : Type u} (C : m177_CommRingCore R) (a 
   rw [C.add_assoc, C.add_comm b c, ← C.add_assoc]
 
 private theorem lift08_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  have h : C.add (C.mul a b) (C.mul a (C.neg b)) = C.zero := by
-    rw [← C.left_distrib, C.add_neg_cancel, lift08_mul_zero]
-  have h2 := congrArg (fun x => C.add (C.neg (C.mul a b)) x) h
-  dsimp only at h2
-  rw [← C.add_assoc, C.add_comm (C.neg (C.mul a b)) (C.mul a b),
-      C.add_neg_cancel, C.zero_add, C.add_zero] at h2
-  exact h2
+    C.mul a (C.neg b) = C.neg (C.mul a b) :=
+  lift_ring_mul_neg C a b
 
 private theorem lift08_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
@@ -1019,5 +992,25 @@ theorem lift08_slice08_master_multicarrier_synthesis
 #print axioms AxiomaticCircuits.lift08_weil_2jet_mosfet_and_qetm_sensitivity
 #print axioms AxiomaticCircuits.lift08_gf5_and_jet2_gf5_multiphysics_witnesses
 #print axioms AxiomaticCircuits.lift08_slice08_master_multicarrier_synthesis
+
+
+/-- **Lift08 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Recovers the 3-terminal MOSFET gate-pin power decomposition on `[OrderedField F]`
+    via `lift_orderedFieldToCommRingCore F`, and simultaneously instantiates on `GF5`
+    and `ComplexExt F`. -/
+theorem lift08_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (vG vD vS iDS : F) (zvG zvD zvS ziDS : ComplexExt F) (gvG gvD gvS giDS : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.mul (CF.sub vD vS) iDS = CF.mul (CF.add (CF.sub vD vG) (CF.sub vG vS)) iDS) ∧
+    (C5.mul (C5.sub gvD gvS) giDS = C5.mul (C5.add (C5.sub gvD gvG) (C5.sub gvG gvS)) giDS) ∧
+    (CC.mul (CC.sub zvD zvS) ziDS = CC.mul (CC.add (CC.sub zvD zvG) (CC.sub zvG zvS)) ziDS) :=
+  ⟨lift08_mosfet_gate_pin_power_decomp (lift_orderedFieldToCommRingCore F) vG vD vS iDS,
+   lift08_mosfet_gate_pin_power_decomp univGF5CommRingCore gvG gvD gvS giDS,
+   lift08_mosfet_gate_pin_power_decomp (univNoFToCommRingCore (ComplexExt F)) zvG zvD zvS ziDS⟩
+
+#print axioms AxiomaticCircuits.lift08_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

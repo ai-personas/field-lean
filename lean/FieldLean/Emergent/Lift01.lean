@@ -1,31 +1,6 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
-import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
 
 set_option autoImplicit false
@@ -682,5 +657,344 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
 #print axioms AxiomaticCircuits.lift01_gf5_jet2_counts
 #print axioms AxiomaticCircuits.lift01_gf5_jet2_unit_witness
 #print axioms AxiomaticCircuits.lift01_slice_synthesis
+
+
+-- ============================================================================
+-- Order-Forgetting Bridges & Shared Canonical Ring Helpers (Used by Lift02-10)
+-- ============================================================================
+
+/-- Explicit order-forgetting bridge from `[OrderedField F]` to `m177_CommRingCore F`.
+    Defined as an explicit adapter `def` (not a global orphan instance) to avoid
+    typeclass coherence diamonds. -/
+def lift_orderedFieldToCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+  zero := OrderedField.zero
+  one := OrderedField.one
+  add := (· + ·)
+  neg := (- ·)
+  sub := (· - ·)
+  mul := (· * ·)
+  sub_def := OrderedField.sub_def
+  add_assoc := OrderedField.add_assoc
+  add_comm := OrderedField.add_comm
+  zero_add := OrderedField.zero_add
+  add_zero := OrderedField.add_zero
+  neg_add_cancel := OrderedField.neg_add_cancel
+  add_neg_cancel := OrderedField.add_neg_cancel
+  mul_assoc := OrderedField.mul_assoc
+  mul_comm := OrderedField.mul_comm
+  one_mul := OrderedField.one_mul
+  mul_one := OrderedField.mul_one
+  left_distrib := OrderedField.left_distrib
+  right_distrib := OrderedField.right_distrib
+
+/-- Explicit order-forgetting bridge from `[OrderedField F]` to `NonOrderedField F`.
+    Defined as an explicit adapter `def` (not a global orphan instance) to avoid
+    typeclass coherence diamonds. -/
+def lift_orderedFieldToNonOrderedField (F : Type u) [OrderedField F] : NonOrderedField F where
+  zero := OrderedField.zero
+  one := OrderedField.one
+  inv := OrderedField.inv
+  zero_ne_one := fun h => OrderedField.lt_irrefl OrderedField.zero (Eq.ndrec (motive := fun x => OrderedField.zero < x) OrderedField.zero_lt_one h.symm)
+  sub_def := OrderedField.sub_def
+  div_def := OrderedField.div_def
+  add_assoc := OrderedField.add_assoc
+  add_comm := OrderedField.add_comm
+  zero_add := OrderedField.zero_add
+  add_zero := OrderedField.add_zero
+  neg_add_cancel := OrderedField.neg_add_cancel
+  add_neg_cancel := OrderedField.add_neg_cancel
+  mul_assoc := OrderedField.mul_assoc
+  mul_comm := OrderedField.mul_comm
+  one_mul := OrderedField.one_mul
+  mul_one := OrderedField.mul_one
+  mul_inv_cancel := OrderedField.mul_inv_cancel
+  inv_mul_cancel := OrderedField.inv_mul_cancel
+  left_distrib := OrderedField.left_distrib
+  right_distrib := OrderedField.right_distrib
+
+theorem lift_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul a C.zero = C.zero := by
+  have h : C.add (C.mul a C.zero) C.zero = C.add (C.mul a C.zero) (C.mul a C.zero) := by
+    calc C.add (C.mul a C.zero) C.zero
+        = C.mul a C.zero := C.add_zero _
+      _ = C.mul a (C.add C.zero C.zero) := by rw [C.add_zero]
+      _ = C.add (C.mul a C.zero) (C.mul a C.zero) := C.left_distrib a C.zero C.zero
+  exact (lift01_ring_add_left_cancel C h).symm
+
+theorem lift_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul C.zero a = C.zero := by
+  rw [C.mul_comm, lift_ring_mul_zero]
+
+theorem lift_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.sub a a = C.zero :=
+  lift01_ring_sub_self C a
+
+theorem lift_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul (C.neg a) b = C.neg (C.mul a b) := by
+  apply lift01_ring_eq_neg_of_add_eq_zero C
+  rw [← C.right_distrib, C.neg_add_cancel, lift_ring_zero_mul]
+
+theorem lift_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul a (C.neg b) = C.neg (C.mul a b) := by
+  rw [C.mul_comm, lift_ring_neg_mul, C.mul_comm]
+
+theorem lift_ring_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul (C.neg a) (C.neg b) = C.mul a b := by
+  rw [lift_ring_neg_mul, lift_ring_mul_neg, lift01_ring_neg_neg]
+
+-- ============================================================================
+-- Genuine Order-Free Polynomial & Circuit Algebraic Lifts
+-- ============================================================================
+
+/-- Wheatstone bridge determinant balance over any commutative ring `C`:
+    `R1 * R4 - R2 * R3 = 0 ↔ R1 * R4 = R2 * R3`. -/
+theorem lift01_wheatstone_det_balance {R : Type u} (C : m177_CommRingCore R)
+    (R1 R2 R3 R4 : R) :
+    C.sub (C.mul R1 R4) (C.mul R2 R3) = C.zero ↔ C.mul R1 R4 = C.mul R2 R3 :=
+  lift01_ring_sub_eq_zero_iff C (C.mul R1 R4) (C.mul R2 R3)
+
+/-- 2-branch Tellegen inner-product orthogonality over any commutative ring `C`:
+    if `i1 + i2 = 0` (KCL) and `v1 = v2` (KVL), then `v1 * i1 + v2 * i2 = 0`. -/
+theorem lift01_tellegen_inner_product_orthogonality {R : Type u} (C : m177_CommRingCore R)
+    (v1 v2 i1 i2 : R)
+    (h_kcl : C.add i1 i2 = C.zero)
+    (h_kvl : v1 = v2) :
+    C.add (C.mul v1 i1) (C.mul v2 i2) = C.zero := by
+  rw [h_kvl, ← C.left_distrib, h_kcl, lift_ring_mul_zero]
+
+/-- Boucherot reactive power duality over any commutative ring `C`:
+    if `qL + qC = 0`, then total apparent-power squared `(p^2 + (qL + qC)^2)` collapses
+    to `p^2` and dual branch power splits linearly `v * (iL + iC) = v * iL + v * iC`. -/
+theorem lift01_boucherot_reactive_power_duality {R : Type u} (C : m177_CommRingCore R)
+    (p qL qC v iL iC : R) (h_res : C.add qL qC = C.zero) :
+    C.add (C.mul p p) (C.mul (C.add qL qC) (C.add qL qC)) = C.mul p p ∧
+    C.mul v (C.add iL iC) = C.add (C.mul v iL) (C.mul v iC) := by
+  refine ⟨?_, C.left_distrib v iL iC⟩
+  rw [h_res, lift_ring_mul_zero, C.add_zero]
+
+/-- Cayley `S ↔ Z` bilinear transform involution over any `NonOrderedField K`:
+    given `S = (Z - Z0) / (Z + Z0)` with `Z + Z0 ≠ 0`, `1 - S ≠ 0`, and
+    `Z0 * (1 + S) / (1 - S) = Z`. -/
+theorem lift01_cayley_bilinear_transform_involution {K : Type u} [NonOrderedField K]
+    (Z Z0 : K)
+    (h_den : Z + Z0 ≠ NonOrderedField.zero)
+    (h_two : (NonOrderedField.one + NonOrderedField.one : K) ≠ NonOrderedField.zero)
+    (h_z0 : Z0 ≠ NonOrderedField.zero) :
+    let S := (Z - Z0) / (Z + Z0)
+    Z0 * (NonOrderedField.one + S) = Z * (NonOrderedField.one - S) ∧
+    (NonOrderedField.one - S) ≠ NonOrderedField.zero := by
+  have hS_mul : ((Z - Z0) / (Z + Z0)) * (Z + Z0) = Z - Z0 := by
+    rw [NonOrderedField.div_def, NonOrderedField.mul_assoc,
+        NonOrderedField.inv_mul_cancel h_den, NonOrderedField.mul_one]
+  let CK := univNoFToCommRingCore K
+  have h1pS : (NonOrderedField.one + (Z - Z0) / (Z + Z0)) * (Z + Z0) =
+      (NonOrderedField.one + NonOrderedField.one) * Z := by
+    calc (NonOrderedField.one + (Z - Z0) / (Z + Z0)) * (Z + Z0)
+        = NonOrderedField.one * (Z + Z0) + ((Z - Z0) / (Z + Z0)) * (Z + Z0) :=
+          NonOrderedField.right_distrib _ _ _
+      _ = (Z + Z0) + (Z - Z0) := by rw [NonOrderedField.one_mul, hS_mul]
+      _ = (Z + Z) + (Z0 + (-Z0)) := by
+          rw [NonOrderedField.sub_def]
+          exact lift01_ring_add_add_add_comm CK Z Z0 Z (-Z0)
+      _ = Z + Z := by rw [NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+      _ = (NonOrderedField.one + NonOrderedField.one) * Z := by
+          rw [NonOrderedField.right_distrib, NonOrderedField.one_mul]
+  have h1mS : (NonOrderedField.one - (Z - Z0) / (Z + Z0)) * (Z + Z0) =
+      (NonOrderedField.one + NonOrderedField.one) * Z0 := by
+    calc (NonOrderedField.one - (Z - Z0) / (Z + Z0)) * (Z + Z0)
+        = (NonOrderedField.one + -((Z - Z0) / (Z + Z0))) * (Z + Z0) := by
+          rw [NonOrderedField.sub_def]
+      _ = NonOrderedField.one * (Z + Z0) + (-((Z - Z0) / (Z + Z0))) * (Z + Z0) :=
+          NonOrderedField.right_distrib _ _ _
+      _ = (Z + Z0) + -(Z - Z0) := by
+          have hnm : (-((Z - Z0) / (Z + Z0))) * (Z + Z0) = -(((Z - Z0) / (Z + Z0)) * (Z + Z0)) :=
+            lift_ring_neg_mul CK _ _
+          rw [NonOrderedField.one_mul, hnm, hS_mul]
+      _ = (Z + Z0) + (-Z + Z0) := by
+          congr 1
+          have hnn : -(-Z0) = Z0 := lift01_ring_neg_neg CK Z0
+          calc -(Z - Z0) = -Z + -(-Z0) := by
+                rw [NonOrderedField.sub_def]
+                exact lift01_ring_neg_add CK Z (-Z0)
+            _ = -Z + Z0 := by rw [hnn]
+      _ = (Z + (-Z)) + (Z0 + Z0) := lift01_ring_add_add_add_comm CK Z Z0 (-Z) Z0
+      _ = Z0 + Z0 := by rw [NonOrderedField.add_neg_cancel, NonOrderedField.zero_add]
+      _ = (NonOrderedField.one + NonOrderedField.one) * Z0 := by
+          rw [NonOrderedField.right_distrib, NonOrderedField.one_mul]
+  refine ⟨?_, ?_⟩
+  · have hmul_eq :
+        (Z0 * (NonOrderedField.one + (Z - Z0) / (Z + Z0))) * (Z + Z0) =
+        (Z * (NonOrderedField.one - (Z - Z0) / (Z + Z0))) * (Z + Z0) := by
+      rw [NonOrderedField.mul_assoc, h1pS, NonOrderedField.mul_assoc, h1mS,
+          ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm Z0,
+          NonOrderedField.mul_assoc, ← NonOrderedField.mul_assoc Z,
+          NonOrderedField.mul_comm Z, NonOrderedField.mul_assoc,
+          NonOrderedField.mul_comm Z0 Z]
+    calc Z0 * (NonOrderedField.one + (Z - Z0) / (Z + Z0))
+        = (Z0 * (NonOrderedField.one + (Z - Z0) / (Z + Z0))) * NonOrderedField.one :=
+          (NonOrderedField.mul_one _).symm
+      _ = (Z0 * (NonOrderedField.one + (Z - Z0) / (Z + Z0))) *
+            ((Z + Z0) * NonOrderedField.inv (Z + Z0)) := by
+          rw [NonOrderedField.mul_inv_cancel h_den]
+      _ = ((Z0 * (NonOrderedField.one + (Z - Z0) / (Z + Z0))) * (Z + Z0)) *
+            NonOrderedField.inv (Z + Z0) := (NonOrderedField.mul_assoc _ _ _).symm
+      _ = ((Z * (NonOrderedField.one - (Z - Z0) / (Z + Z0))) * (Z + Z0)) *
+            NonOrderedField.inv (Z + Z0) := by rw [hmul_eq]
+      _ = (Z * (NonOrderedField.one - (Z - Z0) / (Z + Z0))) *
+            ((Z + Z0) * NonOrderedField.inv (Z + Z0)) := NonOrderedField.mul_assoc _ _ _
+      _ = (Z * (NonOrderedField.one - (Z - Z0) / (Z + Z0))) * NonOrderedField.one := by
+          rw [NonOrderedField.mul_inv_cancel h_den]
+      _ = Z * (NonOrderedField.one - (Z - Z0) / (Z + Z0)) := NonOrderedField.mul_one _
+  · intro h_zero
+    have hprod0 : (NonOrderedField.one + NonOrderedField.one) * Z0 = NonOrderedField.zero := by
+      have hzmul : NonOrderedField.zero * (Z + Z0) = NonOrderedField.zero :=
+        lift_ring_zero_mul CK (Z + Z0)
+      rw [← h1mS, h_zero, hzmul]
+    have hZ0_zero : Z0 = NonOrderedField.zero := by
+      calc Z0 = NonOrderedField.one * Z0 := (NonOrderedField.one_mul _).symm
+        _ = (NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) *
+              (NonOrderedField.one + NonOrderedField.one)) * Z0 := by
+            rw [NonOrderedField.inv_mul_cancel h_two]
+        _ = NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) *
+              ((NonOrderedField.one + NonOrderedField.one) * Z0) :=
+            NonOrderedField.mul_assoc _ _ _
+        _ = NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) *
+              NonOrderedField.zero := by rw [hprod0]
+        _ = NonOrderedField.zero := lift_ring_mul_zero CK _
+    exact h_z0 hZ0_zero
+
+/-- `2×2` ABCD cascade determinant conservation over any commutative ring `C`:
+    `det(T1 * T2) = det(T1) * det(T2)`. -/
+theorem lift01_abcd_cascade_det_conservation {R : Type u} (C : m177_CommRingCore R)
+    (a1 b1 c1 d1 a2 b2 c2 d2 : R) :
+    let m11 := C.add (C.mul a1 a2) (C.mul b1 c2)
+    let m12 := C.add (C.mul a1 b2) (C.mul b1 d2)
+    let m21 := C.add (C.mul c1 a2) (C.mul d1 c2)
+    let m22 := C.add (C.mul c1 b2) (C.mul d1 d2)
+    C.sub (C.mul m11 m22) (C.mul m12 m21) =
+      C.mul (C.sub (C.mul a1 d1) (C.mul b1 c1))
+            (C.sub (C.mul a2 d2) (C.mul b2 c2)) := by
+  have expand_lhs :
+      C.mul (C.add (C.mul a1 a2) (C.mul b1 c2)) (C.add (C.mul c1 b2) (C.mul d1 d2)) =
+      C.add (C.add (C.mul (C.mul a1 a2) (C.mul c1 b2)) (C.mul (C.mul a1 a2) (C.mul d1 d2)))
+            (C.add (C.mul (C.mul b1 c2) (C.mul c1 b2)) (C.mul (C.mul b1 c2) (C.mul d1 d2))) := by
+    rw [C.right_distrib, C.left_distrib, C.left_distrib]
+  have expand_mid :
+      C.mul (C.add (C.mul a1 b2) (C.mul b1 d2)) (C.add (C.mul c1 a2) (C.mul d1 c2)) =
+      C.add (C.add (C.mul (C.mul a1 b2) (C.mul c1 a2)) (C.mul (C.mul a1 b2) (C.mul d1 c2)))
+            (C.add (C.mul (C.mul b1 d2) (C.mul c1 a2)) (C.mul (C.mul b1 d2) (C.mul d1 c2))) := by
+    rw [C.right_distrib, C.left_distrib, C.left_distrib]
+  have c_x1 : C.mul (C.mul a1 a2) (C.mul c1 b2) = C.mul (C.mul a1 b2) (C.mul c1 a2) := by
+    calc C.mul (C.mul a1 a2) (C.mul c1 b2)
+        = C.mul a1 (C.mul a2 (C.mul c1 b2)) := C.mul_assoc _ _ _
+      _ = C.mul a1 (C.mul c1 (C.mul a2 b2)) := by
+          congr 1; rw [← C.mul_assoc a2 c1 b2, C.mul_comm a2 c1, C.mul_assoc]
+      _ = C.mul a1 (C.mul c1 (C.mul b2 a2)) := by rw [C.mul_comm a2 b2]
+      _ = C.mul a1 (C.mul b2 (C.mul c1 a2)) := by
+          congr 1; rw [← C.mul_assoc c1 b2 a2, C.mul_comm c1 b2, C.mul_assoc]
+      _ = C.mul (C.mul a1 b2) (C.mul c1 a2) := (C.mul_assoc _ _ _).symm
+  have c_x2 : C.mul (C.mul b1 c2) (C.mul d1 d2) = C.mul (C.mul b1 d2) (C.mul d1 c2) := by
+    calc C.mul (C.mul b1 c2) (C.mul d1 d2)
+        = C.mul b1 (C.mul c2 (C.mul d1 d2)) := C.mul_assoc _ _ _
+      _ = C.mul b1 (C.mul d1 (C.mul c2 d2)) := by
+          congr 1; rw [← C.mul_assoc c2 d1 d2, C.mul_comm c2 d1, C.mul_assoc]
+      _ = C.mul b1 (C.mul d1 (C.mul d2 c2)) := by rw [C.mul_comm c2 d2]
+      _ = C.mul b1 (C.mul d2 (C.mul d1 c2)) := by
+          congr 1; rw [← C.mul_assoc d1 d2 c2, C.mul_comm d1 d2, C.mul_assoc]
+      _ = C.mul (C.mul b1 d2) (C.mul d1 c2) := (C.mul_assoc _ _ _).symm
+  have t1 : C.mul (C.mul a1 a2) (C.mul d1 d2) = C.mul (C.mul a1 d1) (C.mul a2 d2) := by
+    calc C.mul (C.mul a1 a2) (C.mul d1 d2)
+        = C.mul a1 (C.mul a2 (C.mul d1 d2)) := C.mul_assoc _ _ _
+      _ = C.mul a1 (C.mul d1 (C.mul a2 d2)) := by
+          congr 1; rw [← C.mul_assoc a2 d1 d2, C.mul_comm a2 d1, C.mul_assoc]
+      _ = C.mul (C.mul a1 d1) (C.mul a2 d2) := (C.mul_assoc _ _ _).symm
+  have t2 : C.mul (C.mul b1 c2) (C.mul c1 b2) = C.mul (C.mul b1 c1) (C.mul b2 c2) := by
+    calc C.mul (C.mul b1 c2) (C.mul c1 b2)
+        = C.mul b1 (C.mul c2 (C.mul c1 b2)) := C.mul_assoc _ _ _
+      _ = C.mul b1 (C.mul c1 (C.mul c2 b2)) := by
+          congr 1; rw [← C.mul_assoc c2 c1 b2, C.mul_comm c2 c1, C.mul_assoc]
+      _ = C.mul b1 (C.mul c1 (C.mul b2 c2)) := by rw [C.mul_comm c2 b2]
+      _ = C.mul (C.mul b1 c1) (C.mul b2 c2) := (C.mul_assoc _ _ _).symm
+  have t3 : C.mul (C.mul a1 b2) (C.mul d1 c2) = C.mul (C.mul a1 d1) (C.mul b2 c2) := by
+    calc C.mul (C.mul a1 b2) (C.mul d1 c2)
+        = C.mul a1 (C.mul b2 (C.mul d1 c2)) := C.mul_assoc _ _ _
+      _ = C.mul a1 (C.mul d1 (C.mul b2 c2)) := by
+          congr 1; rw [← C.mul_assoc b2 d1 c2, C.mul_comm b2 d1, C.mul_assoc]
+      _ = C.mul (C.mul a1 d1) (C.mul b2 c2) := (C.mul_assoc _ _ _).symm
+  have t4 : C.mul (C.mul b1 d2) (C.mul c1 a2) = C.mul (C.mul b1 c1) (C.mul a2 d2) := by
+    calc C.mul (C.mul b1 d2) (C.mul c1 a2)
+        = C.mul b1 (C.mul d2 (C.mul c1 a2)) := C.mul_assoc _ _ _
+      _ = C.mul b1 (C.mul c1 (C.mul d2 a2)) := by
+          congr 1; rw [← C.mul_assoc d2 c1 a2, C.mul_comm d2 c1, C.mul_assoc]
+      _ = C.mul b1 (C.mul c1 (C.mul a2 d2)) := by rw [C.mul_comm d2 a2]
+      _ = C.mul (C.mul b1 c1) (C.mul a2 d2) := (C.mul_assoc _ _ _).symm
+  have expand_rhs :
+      C.mul (C.sub (C.mul a1 d1) (C.mul b1 c1)) (C.sub (C.mul a2 d2) (C.mul b2 c2)) =
+      C.sub (C.add (C.mul (C.mul a1 d1) (C.mul a2 d2)) (C.mul (C.mul b1 c1) (C.mul b2 c2)))
+            (C.add (C.mul (C.mul a1 d1) (C.mul b2 c2)) (C.mul (C.mul b1 c1) (C.mul a2 d2))) := by
+    rw [C.sub_def (C.mul a1 d1), C.sub_def (C.mul a2 d2),
+        C.right_distrib, C.left_distrib, C.left_distrib,
+        lift_ring_neg_mul, lift_ring_mul_neg, lift_ring_neg_mul_neg,
+        C.sub_def, lift01_ring_neg_add,
+        C.add_comm (C.neg (C.mul (C.mul b1 c1) (C.mul a2 d2))) (C.mul (C.mul b1 c1) (C.mul b2 c2))]
+    exact lift01_ring_add_add_add_comm C _ _ _ _
+  dsimp only
+  rw [expand_lhs, expand_mid, expand_rhs, c_x1, c_x2, t1, t2, t3, t4]
+  let x1 := C.mul (C.mul a1 b2) (C.mul c1 a2)
+  let x2 := C.mul (C.mul b1 d2) (C.mul d1 c2)
+  let p1 := C.mul (C.mul a1 d1) (C.mul a2 d2)
+  let p2 := C.mul (C.mul b1 c1) (C.mul b2 c2)
+  let q1 := C.mul (C.mul a1 d1) (C.mul b2 c2)
+  let q2 := C.mul (C.mul b1 c1) (C.mul a2 d2)
+  calc C.sub (C.add (C.add x1 p1) (C.add p2 x2)) (C.add (C.add x1 q1) (C.add q2 x2))
+      = C.sub (C.add (C.add x1 x2) (C.add p1 p2)) (C.add (C.add x1 x2) (C.add q1 q2)) := by
+        congr 1
+        · rw [lift01_ring_add_add_add_comm C x1 p1 p2 x2, C.add_comm p1 x2,
+              lift01_ring_add_add_add_comm C x1 p2 x2 p1, C.add_comm p2 p1]
+        · rw [lift01_ring_add_add_add_comm C x1 q1 q2 x2, C.add_comm q1 x2,
+              lift01_ring_add_add_add_comm C x1 q2 x2 q1, C.add_comm q2 q1]
+    _ = C.add (C.sub (C.add x1 x2) (C.add x1 x2)) (C.sub (C.add p1 p2) (C.add q1 q2)) :=
+        (lift01_ring_sub_add_sub_comm C (C.add x1 x2) (C.add x1 x2) (C.add p1 p2) (C.add q1 q2)).symm
+    _ = C.sub (C.add p1 p2) (C.add q1 q2) := by
+        rw [lift_ring_sub_self C, C.zero_add]
+
+/-- **Lift01 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates that the order-free `2×2` ABCD cascade determinant conservation
+    and Wheatstone balance:
+    1. Recover `[OrderedField F]` via `lift_orderedFieldToCommRingCore F`,
+    2. Instantiate on `GF5` (characteristic 5, no compatible `OrderedField`), and
+    3. Instantiate on `ComplexExt F` (`i² = -1`, no compatible `OrderedField`). -/
+theorem lift01_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (a1 b1 c1 d1 a2 b2 c2 d2 : F)
+    (za1 zb1 zc1 zd1 za2 zb2 zc2 zd2 : ComplexExt F)
+    (g1 g2 g3 g4 : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.sub (CF.mul (CF.add (CF.mul a1 a2) (CF.mul b1 c2)) (CF.add (CF.mul c1 b2) (CF.mul d1 d2)))
+            (CF.mul (CF.add (CF.mul a1 b2) (CF.mul b1 d2)) (CF.add (CF.mul c1 a2) (CF.mul d1 c2))) =
+      CF.mul (CF.sub (CF.mul a1 d1) (CF.mul b1 c1)) (CF.sub (CF.mul a2 d2) (CF.mul b2 c2))) ∧
+    (C5.sub (C5.mul g1 g4) (C5.mul g2 g3) = C5.zero ↔ C5.mul g1 g4 = C5.mul g2 g3) ∧
+    (CC.sub (CC.mul (CC.add (CC.mul za1 za2) (CC.mul zb1 zc2)) (CC.add (CC.mul zc1 zb2) (CC.mul zd1 zd2)))
+            (CC.mul (CC.add (CC.mul za1 zb2) (CC.mul zb1 zd2)) (CC.add (CC.mul zc1 za2) (CC.mul zd1 zc2))) =
+      CC.mul (CC.sub (CC.mul za1 zd1) (CC.mul zb1 zc1)) (CC.sub (CC.mul za2 zd2) (CC.mul zb2 zc2))) :=
+  ⟨lift01_abcd_cascade_det_conservation (lift_orderedFieldToCommRingCore F) a1 b1 c1 d1 a2 b2 c2 d2,
+   lift01_wheatstone_det_balance univGF5CommRingCore g1 g2 g3 g4,
+   lift01_abcd_cascade_det_conservation (univNoFToCommRingCore (ComplexExt F))
+     za1 zb1 zc1 zd1 za2 zb2 zc2 zd2⟩
+
+#print axioms AxiomaticCircuits.lift_ring_mul_zero
+#print axioms AxiomaticCircuits.lift_ring_zero_mul
+#print axioms AxiomaticCircuits.lift_ring_sub_self
+#print axioms AxiomaticCircuits.lift_ring_neg_mul
+#print axioms AxiomaticCircuits.lift_ring_mul_neg
+#print axioms AxiomaticCircuits.lift_ring_neg_mul_neg
+#print axioms AxiomaticCircuits.lift01_wheatstone_det_balance
+#print axioms AxiomaticCircuits.lift01_tellegen_inner_product_orthogonality
+#print axioms AxiomaticCircuits.lift01_boucherot_reactive_power_duality
+#print axioms AxiomaticCircuits.lift01_cayley_bilinear_transform_involution
+#print axioms AxiomaticCircuits.lift01_abcd_cascade_det_conservation
+#print axioms AxiomaticCircuits.lift01_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

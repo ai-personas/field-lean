@@ -1,4 +1,5 @@
-import FieldLean.Emergent.LiftAll
+import FieldLean.Emergent.Lift01
+import FieldLean.Emergent.Lift09
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
 
@@ -52,11 +53,15 @@ theorem cross01_jet2_chiral_cayley_circulator_and_leakage {R : Type u}
     (∀ u1 u2 u3 : m186d_Jet2 R,
       JR.add (JR.add (JR.mul u3 u3) (JR.mul u1 u1)) (JR.mul u2 u2) =
         JR.add (JR.add (JR.mul u1 u1) (JR.mul u2 u2)) (JR.mul u3 u3)) ∧
-    ((a1, a2, C.zero).2.2 = C.zero ∧ (a1, a2, C.zero).1 = a1) ∧
+    ((JR.mul Γ_sky Γ_sky).val = C.zero ∧
+     (JR.mul Γ_sky Γ_sky).d1 = C.zero ∧
+     (JR.mul Γ_sky Γ_sky).d2 = C.mul δ1 δ1 ∧
+     JR.mul (JR.mul Γ_sky Γ_sky) Γ_sky = JR.zero) ∧
     b1_leak.val = C.zero ∧
     b1_leak.d1 = C.mul δ1 a2_j.val ∧
     b1_leak.d2 = C.add (C.mul δ1 a2_j.d1) (C.mul δ2 a2_j.val) := by
   let JR := disc_ringJet2CommRingCore C
+  let Γ_sky : m186d_Jet2 R := m186d_Jet2.mk C.zero δ1 δ2
   have hS := m190_s01_cayley_chiral_circulator_exact_ring JR
   have hL := lift09_m116_circulator_isolator_and_jet2_mismatch_leakage C a1 a2 δ1 δ2 a2_j
   have hne : m190_s01_chiralCirculatorS JR m190_s01_Port3.p2 m190_s01_Port3.p1 ≠
@@ -66,6 +71,25 @@ theorem cross01_jet2_chiral_cayley_circulator_and_leakage {R : Type u}
         (m190_s01_chiralCirculatorS JR m190_s01_Port3.p1 m190_s01_Port3.p2).val :=
       congrArg m186d_Jet2.val h
     exact h10 hv
+  have hmz : ∀ x : R, C.mul x C.zero = C.zero := (univCommRingToSemiring C).mul_zero
+  have hzm : ∀ x : R, C.mul C.zero x = C.zero := (univCommRingToSemiring C).zero_mul
+  have hΓ2_val : (JR.mul Γ_sky Γ_sky).val = C.zero := by
+    change C.mul C.zero C.zero = C.zero
+    exact hzm C.zero
+  have hΓ2_d1 : (JR.mul Γ_sky Γ_sky).d1 = C.zero := by
+    change C.add (C.mul C.zero δ1) (C.mul δ1 C.zero) = C.zero
+    rw [hzm δ1, hmz δ1, C.add_zero]
+  have hΓ2_d2 : (JR.mul Γ_sky Γ_sky).d2 = C.mul δ1 δ1 := by
+    change C.add (C.add (C.mul C.zero δ2) (C.mul δ1 δ1)) (C.mul δ2 C.zero) = C.mul δ1 δ1
+    rw [hzm δ2, hmz δ2, C.zero_add, C.add_zero]
+  have hΓ3_zero : JR.mul (JR.mul Γ_sky Γ_sky) Γ_sky = JR.zero := by
+    change m186d_Jet2.mk
+      (C.mul (JR.mul Γ_sky Γ_sky).val C.zero)
+      (C.add (C.mul (JR.mul Γ_sky Γ_sky).val δ1) (C.mul (JR.mul Γ_sky Γ_sky).d1 C.zero))
+      (C.add (C.add (C.mul (JR.mul Γ_sky Γ_sky).val δ2) (C.mul (JR.mul Γ_sky Γ_sky).d1 δ1))
+             (C.mul (JR.mul Γ_sky Γ_sky).d2 C.zero)) =
+      m186d_Jet2.mk C.zero C.zero C.zero
+    rw [hΓ2_val, hΓ2_d1, hΓ2_d2, hzm C.zero, hzm δ1, hzm δ2, hmz (C.mul δ1 δ1), C.add_zero, C.add_zero]
   have hleak_eq :
       JR.mul (m190_s01_chiralCirculatorS JR m190_s01_Port3.p1 m190_s01_Port3.p3)
         (JR.mul (m186d_Jet2.mk C.zero δ1 δ2) a2_j) =
@@ -73,7 +97,8 @@ theorem cross01_jet2_chiral_cayley_circulator_and_leakage {R : Type u}
     change JR.mul JR.one (JR.mul (m186d_Jet2.mk C.zero δ1 δ2) a2_j) =
       JR.mul (m186d_Jet2.mk C.zero δ1 δ2) a2_j
     exact JR.one_mul _
-  refine ⟨hS.1, hS.2.1, hS.2.2.1, hne, hS.2.2.2.2.2, ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
+  refine ⟨hS.1, hS.2.1, hS.2.2.1, hne, hS.2.2.2.2.2,
+          ⟨hΓ2_val, hΓ2_d1, hΓ2_d2, hΓ3_zero⟩, ?_, ?_, ?_⟩
   · rw [hleak_eq]; exact hL.2.1
   · rw [hleak_eq]; exact hL.2.2.1
   · rw [hleak_eq]; exact hL.2.2.2
@@ -82,7 +107,7 @@ theorem cross01_jet2_chiral_cayley_circulator_and_leakage {R : Type u}
     `lift01_gf5_jet2_isUnit_iff`, and `cross01_jet2_chiral_cayley_circulator_and_leakage`:
     forward transmission `S p2 p1` is an invertible 2-jet unit, reverse isolation `S p1 p2` is
     non-invertible, and cold-sky mismatch `Γ_sky = ⟨0, 2, 3⟩` into `a2_j = ⟨4, 1, 2⟩` leaks
-    `⟨0, 3, 1⟩` onto port 1. -/
+    `⟨0, 3, 4⟩` onto port 1. -/
 theorem cross01_gf5_jet2_chiral_cayley_nonreciprocal_leakage :
     let JR := disc_ringJet2CommRingCore univGF5CommRingCore
     let S := m190_s01_chiralCirculatorS JR

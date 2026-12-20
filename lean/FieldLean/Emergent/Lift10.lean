@@ -1,32 +1,9 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
-import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -37,29 +14,16 @@ universe u v
 /-! ## Helpers for `m177_CommRingCore` and `NonOrderedField` -/
 
 private theorem lift10_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  have h1 : C.add (C.mul C.zero a) (C.mul C.zero a) = C.add (C.mul C.zero a) C.zero := by
-    calc C.add (C.mul C.zero a) (C.mul C.zero a)
-      _ = C.mul (C.add C.zero C.zero) a := (C.right_distrib C.zero C.zero a).symm
-      _ = C.mul C.zero a := by rw [C.add_zero]
-      _ = C.add (C.mul C.zero a) C.zero := (C.add_zero _).symm
-  calc C.mul C.zero a
-    _ = C.add C.zero (C.mul C.zero a) := (C.zero_add _).symm
-    _ = C.add (C.add (C.neg (C.mul C.zero a)) (C.mul C.zero a)) (C.mul C.zero a) := by
-        rw [C.add_comm (C.neg (C.mul C.zero a)) (C.mul C.zero a), C.add_neg_cancel]
-    _ = C.add (C.neg (C.mul C.zero a)) (C.add (C.mul C.zero a) (C.mul C.zero a)) :=
-        C.add_assoc _ _ _
-    _ = C.add (C.neg (C.mul C.zero a)) (C.add (C.mul C.zero a) C.zero) := by rw [h1]
-    _ = C.add (C.neg (C.mul C.zero a)) (C.mul C.zero a) := by rw [C.add_zero]
-    _ = C.zero := by rw [C.add_comm, C.add_neg_cancel]
+    C.mul C.zero a = C.zero :=
+  lift_ring_zero_mul C a
 
 private theorem lift10_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  rw [C.mul_comm]; exact lift10_cr_zero_mul C a
+    C.mul a C.zero = C.zero :=
+  lift_ring_mul_zero C a
 
 private theorem lift10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [C.sub_def, C.add_neg_cancel]
+    C.sub a a = C.zero :=
+  lift_ring_sub_self C a
 
 private theorem lift10_cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add a (C.sub b a) = b := by
@@ -245,12 +209,6 @@ theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrdered
       rw [lift10_nof_zero_mul, lift10_nof_add_zero, ← NonOrderedField.left_distrib,
           ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm (r2 / (r1 + r2)) α,
           NonOrderedField.mul_assoc, hv]
-    have hd2 : (r2 / (r1 + r2)) * (NonOrderedField.zero + NonOrderedField.zero) +
-               (NonOrderedField.zero * (α * r1 + α * r2) + NonOrderedField.zero * (α * r1 + α * r2)) +
-               NonOrderedField.zero * (r1 + r2) = NonOrderedField.zero := by
-      rw [NonOrderedField.zero_add, lift10_nof_mul_zero, lift10_nof_zero_mul,
-          lift10_nof_zero_mul, NonOrderedField.zero_add, NonOrderedField.zero_add,
-          NonOrderedField.zero_add]
     change m186d_Jet2.mk ((r2 / (r1 + r2)) * (r1 + r2))
            ((r2 / (r1 + r2)) * (α * r1 + α * r2) + NonOrderedField.zero * (r1 + r2))
            (((r2 / (r1 + r2)) * (NonOrderedField.zero + NonOrderedField.zero) +
@@ -915,5 +873,24 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
 #print axioms AxiomaticCircuits.lift10_walkRegWeight_retimed_telescope
 #print axioms AxiomaticCircuits.lift10_valid_retiming_io_latency_invariant
 #print axioms AxiomaticCircuits.lift10_foundry_expectation_retiming_master_synthesis
+
+
+/-- **Lift10 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates Wheatstone/ratio-tracking balance and ring-cancellation duality across
+    `[OrderedField F]` (via `lift_orderedFieldToCommRingCore F`), `GF5`, and `ComplexExt F`. -/
+theorem lift10_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (R1 R2 R3 R4 : F) (z1 z2 z3 z4 : ComplexExt F) (g1 g2 g3 g4 : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.sub (CF.mul R1 R4) (CF.mul R2 R3) = CF.zero ↔ CF.mul R1 R4 = CF.mul R2 R3) ∧
+    (C5.sub (C5.mul g1 g4) (C5.mul g2 g3) = C5.zero ↔ C5.mul g1 g4 = C5.mul g2 g3) ∧
+    (CC.sub (CC.mul z1 z4) (CC.mul z2 z3) = CC.zero ↔ CC.mul z1 z4 = CC.mul z2 z3) :=
+  ⟨lift01_wheatstone_det_balance (lift_orderedFieldToCommRingCore F) R1 R2 R3 R4,
+   lift01_wheatstone_det_balance univGF5CommRingCore g1 g2 g3 g4,
+   lift01_wheatstone_det_balance (univNoFToCommRingCore (ComplexExt F)) z1 z2 z3 z4⟩
+
+#print axioms AxiomaticCircuits.lift10_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

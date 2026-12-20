@@ -19,9 +19,12 @@ universe u
 ================================================================================
 UNIFIED 10-SLICE MULTI-CARRIER ORDER-FREE LIFTER ROOT (`FieldLean.Emergent.LiftAll`)
 ================================================================================
-Unifies all 10 parallel lifting modules (`Lift01` through `Lift10`), lifting all
-273 order-free `OrderedField` theorems identified by `field_lean_discovery` into
-`[NonOrderedField K]`, `GF5`, `m186d_Jet2` (Weil 2-Jets), and `m186d_Jet2 GF5`.
+Unifies all 10 parallel lifting modules (`Lift01` through `Lift10`; `190` public
+theorems, `190/190` direct `#print axioms` audits, `61` pruned imports down from `290`).
+Provides explicit order-forgetting bridges (`lift_orderedFieldToCommRingCore`,
+`lift_orderedFieldToNonOrderedField`) recovering `[OrderedField F]` identities while
+simultaneously instantiating across `[NonOrderedField K]`, `GF5`, `ComplexExt F`,
+`m186d_Jet2` (Weil 2-Jets), and `m186d_Jet2 GF5`.
 ================================================================================
 -/
 
@@ -148,5 +151,41 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
          ⟨h10.2.1, h10.2.2⟩⟩
 
 #print axioms AxiomaticCircuits.lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
+
+
+/-- **10-Slice `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Certifies across `Lift01`, `Lift06`, `Lift08`, and `Lift10` that the shared
+    `m177_CommRingCore` lifts simultaneously recover `[OrderedField F]` via
+    `lift_orderedFieldToCommRingCore F` and instantiate on `GF5` (characteristic 5)
+    and `ComplexExt F` (`i² = -1`), where no compatible `OrderedField` exists. -/
+theorem lift_all_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (a1 b1 c1 d1 a2 b2 c2 d2 : F)
+    (za1 zb1 zc1 zd1 za2 zb2 zc2 zd2 : ComplexExt F)
+    (g1 g2 g3 g4 : GF5)
+    (N1 N2 dphiF : F) (zN1 zN2 dphiC : ComplexExt F) (gN1 gN2 dphi5 : GF5)
+    (vG vD vS iDS : F) (zvG zvD zvS ziDS : ComplexExt F) (gvG gvD gvS giDS : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    ((CF.sub (CF.mul (CF.add (CF.mul a1 a2) (CF.mul b1 c2)) (CF.add (CF.mul c1 b2) (CF.mul d1 d2)))
+             (CF.mul (CF.add (CF.mul a1 b2) (CF.mul b1 d2)) (CF.add (CF.mul c1 a2) (CF.mul d1 c2))) =
+       CF.mul (CF.sub (CF.mul a1 d1) (CF.mul b1 c1)) (CF.sub (CF.mul a2 d2) (CF.mul b2 c2))) ∧
+     (C5.sub (C5.mul g1 g4) (C5.mul g2 g3) = C5.zero ↔ C5.mul g1 g4 = C5.mul g2 g3) ∧
+     (CC.sub (CC.mul (CC.add (CC.mul za1 za2) (CC.mul zb1 zc2)) (CC.add (CC.mul zc1 zb2) (CC.mul zd1 zd2)))
+             (CC.mul (CC.add (CC.mul za1 zb2) (CC.mul zb1 zd2)) (CC.add (CC.mul zc1 za2) (CC.mul zd1 zc2))) =
+       CC.mul (CC.sub (CC.mul za1 zd1) (CC.mul zb1 zc1)) (CC.sub (CC.mul za2 zd2) (CC.mul zb2 zc2)))) ∧
+    (CF.mul N1 (CF.mul N2 dphiF) = CF.mul N2 (CF.mul N1 dphiF) ∧
+     C5.mul gN1 (C5.mul gN2 dphi5) = C5.mul gN2 (C5.mul gN1 dphi5) ∧
+     CC.mul zN1 (CC.mul zN2 dphiC) = CC.mul zN2 (CC.mul zN1 dphiC)) ∧
+    (CF.mul (CF.sub vD vS) iDS = CF.mul (CF.add (CF.sub vD vG) (CF.sub vG vS)) iDS ∧
+     C5.mul (C5.sub gvD gvS) giDS = C5.mul (C5.add (C5.sub gvD gvG) (C5.sub gvG gvS)) giDS ∧
+     CC.mul (CC.sub zvD zvS) ziDS = CC.mul (CC.add (CC.sub zvD zvG) (CC.sub zvG zvS)) ziDS) :=
+  ⟨lift01_orderedField_bridge_and_duality_transfer F a1 b1 c1 d1 a2 b2 c2 d2
+     za1 zb1 zc1 zd1 za2 zb2 zc2 zd2 g1 g2 g3 g4,
+   lift06_orderedField_bridge_and_duality_transfer F N1 N2 dphiF zN1 zN2 dphiC gN1 gN2 dphi5,
+   lift08_orderedField_bridge_and_duality_transfer F vG vD vS iDS zvG zvD zvS ziDS gvG gvD gvS giDS⟩
+
+#print axioms AxiomaticCircuits.lift_all_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

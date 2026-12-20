@@ -80,12 +80,17 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
     -- (3) Cross03: Fracton monopole/dipole/quadrupole + Fermat-Boltzmann diurnal closure in Jet2 GF5
     (cross03_cumFractonMonopole J5 (fun _ => cross03_gf5Jet2Flux) 4 = J5.zero ∧
      cross03_gf5Jet2BoltzmannExp 4 = disc_ringJet2One univGF5CommRingCore) ∧
-    -- (4) Cross04: Quaternion-to-4D-Clifford square & chiral anticommutation over m186d_Jet2 K
+    -- (4) Cross04: Quaternion-to-4D-Clifford square, p_q*q_q norm scaling, chiral anticommutation & 3D octupole reduction on v8 over m186d_Jet2 K
     (t12_H4D JK q_q.w q_q.x q_q.y q_q.z (t12_H4D JK q_q.w q_q.x q_q.y q_q.z v16) =
       t12_v16_smul JK (m190_s10_quatNormSq JK q_q) v16 ∧
+     (let pq := m190_s10_quatMul JK p_q q_q
+      t12_H4D JK pq.w pq.x pq.y pq.z (t12_H4D JK pq.w pq.x pq.y pq.z v16) =
+        t12_v16_smul JK (JK.mul (m190_s10_quatNormSq JK p_q) (m190_s10_quatNormSq JK q_q)) v16) ∧
      t12_v16_add JK (t12_Gch4 JK (t12_H4D JK q_q.w q_q.x q_q.y q_q.z v16))
                     (t12_H4D JK q_q.w q_q.x q_q.y q_q.z (t12_Gch4 JK v16)) =
-      t12_v16_zero JK) ∧
+      t12_v16_zero JK ∧
+     t02_oct_H JK q_q.x q_q.y q_q.z (t02_oct_H JK q_q.x q_q.y q_q.z v8) =
+      t02_v8_smul JK (m190_s10_quatNormSq JK ⟨JK.zero, q_q.x, q_q.y, q_q.z⟩) v8) ∧
     -- (5) Cross05: eps^3 = 0 infinitesimal link filtration (Hopf .d2 vs Borromean/Brunnian zero)
     (let m1 : m186d_Jet2 K := ⟨CK.zero, δ1_br, CK.zero⟩
      let m2 : m186d_Jet2 K := ⟨CK.zero, δ2_br, CK.zero⟩
@@ -139,7 +144,7 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
   exact ⟨⟨h1a.2.2.2.1, fun m => (h1b.2.2.1 m).2⟩,
          ⟨h2.1, h2.2.2.2.1⟩,
          ⟨h3.1, h3.2.2.2.2.2.2.2.1⟩,
-         ⟨h4.1, h4.2.2.1⟩,
+         ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2⟩,
          ⟨h5.1.2.2, h5.2.1.2.2, h5.2.2.1.2.2⟩,
          h6.2.2.2.1,
          ⟨h7.1, h7.2.1⟩,

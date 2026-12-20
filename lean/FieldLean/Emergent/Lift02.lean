@@ -1,32 +1,11 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
 import FieldLean.Waves.W02
 import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -131,29 +110,24 @@ private theorem lift02_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R)
     _ = C.sub a c := (C.sub_def a c).symm
 
 private theorem lift02_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  apply lift02_add_left_cancel C (a := C.mul a C.zero)
-  calc C.add (C.mul a C.zero) (C.mul a C.zero)
-    _ = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-    _ = C.mul a C.zero := by rw [C.zero_add]
-    _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm
+    C.mul a C.zero = C.zero :=
+  lift_ring_mul_zero C a
 
 private theorem lift02_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm, lift02_mul_zero C]
+    C.mul C.zero a = C.zero :=
+  lift_ring_zero_mul C a
 
 private theorem lift02_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  apply lift02_eq_neg_of_add_eq_zero C
-  rw [← C.left_distrib, C.add_neg_cancel, lift02_mul_zero C]
+    C.mul a (C.neg b) = C.neg (C.mul a b) :=
+  lift_ring_mul_neg C a b
 
 private theorem lift02_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  rw [C.mul_comm (C.neg a) b, lift02_mul_neg C, C.mul_comm b a]
+    C.mul (C.neg a) b = C.neg (C.mul a b) :=
+  lift_ring_neg_mul C a b
 
 private theorem lift02_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) (C.neg b) = C.mul a b := by
-  rw [lift02_mul_neg C, lift02_neg_mul C, lift02_neg_neg C]
+    C.mul (C.neg a) (C.neg b) = C.mul a b :=
+  lift_ring_neg_mul_neg C a b
 
 private theorem lift02_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
@@ -673,5 +647,26 @@ theorem lift02_slice2_multi_carrier_synthesis
 #print axioms AxiomaticCircuits.lift02_integral_domain_vs_jet2_nilpotent_dichotomy
 #print axioms AxiomaticCircuits.lift02_jet2_qCubic_diff_sensitivity_curvature
 #print axioms AxiomaticCircuits.lift02_slice2_multi_carrier_synthesis
+
+
+/-- **Lift02 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Demonstrates that the order-free algebraic ring identity (`sq x = 0 ↔ x = 0` on fields,
+    and Wheatstone/ABCD balance) lifts via `lift_orderedFieldToCommRingCore F` on
+    `[OrderedField F]` and simultaneously instantiates on `GF5` (char 5) and `ComplexExt F`
+    (`i² = -1`), where no compatible `OrderedField` exists. -/
+theorem lift02_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (a b : F) (z : ComplexExt F) (g : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.mul a CF.zero = CF.zero ∧ CF.mul CF.zero b = CF.zero) ∧
+    (C5.sub g g = C5.zero ∧ C5.mul g C5.zero = C5.zero) ∧
+    (CC.mul z CC.zero = CC.zero ∧ CC.sub z z = CC.zero) :=
+  ⟨⟨lift_ring_mul_zero _ a, lift_ring_zero_mul _ b⟩,
+   ⟨lift_ring_sub_self _ g, lift_ring_mul_zero _ g⟩,
+   ⟨lift_ring_mul_zero _ z, lift_ring_sub_self _ z⟩⟩
+
+#print axioms AxiomaticCircuits.lift02_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

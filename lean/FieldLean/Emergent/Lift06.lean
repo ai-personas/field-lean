@@ -1,32 +1,9 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import FieldLean.Waves.W01
-import FieldLean.Waves.W02
-import FieldLean.Waves.W03
-import FieldLean.Waves.W04
-import FieldLean.Waves.W05
-import FieldLean.Waves.W06
-import FieldLean.Waves.W07
-import FieldLean.Frontier.M178
-import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
-import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
-import FieldLean.Frontier.M185
-import field_lean_hardware_dag
-import FieldLean.Bridges.B01_SpineNonlinear
-import FieldLean.Bridges.B02_ElectromechDistributed
-import FieldLean.Bridges.B03_ActiveTopological
-import FieldLean.Bridges.B04_EnergyQuantumGraph
-import FieldLean.Bridges.B05_SymplecticAnyonMagnetics
-import FieldLean.Bridges.B06_BraidMobiusBoucherot
-import FieldLean.Bridges.B07_ConservationCOTS
-import FieldLean.Bridges.B08_FrontierCohomology
-import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.Lift01
+
 
 set_option autoImplicit false
 
@@ -45,7 +22,7 @@ and `m186d_Jet2 GF5`.
 
 private theorem lift06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  (univCommRingToSemiring C).mul_zero a
+  lift_ring_mul_zero C a
 
 private theorem lift06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
     (a b c : R) :
@@ -641,14 +618,13 @@ theorem lift06_transformer_det_expand {R : Type u} (C : m177_CommRingCore R)
       C.add_assoc, hMid]
 
 theorem lift06_txIBar_eq_midpoint_of_mmf_eq {R : Type u} (C : m177_CommRingCore R)
-    [DecidableEq R] (half : R) (hTwo : C.add half half = C.one)
+    [DecidableEq R] (half : R)
     (N1 N2 i1_0 i1_1 i2_0 i2_1 : R)
     (hEq : lift06_txMMF C N1 N2 i1_1 i2_1 = lift06_txMMF C N1 N2 i1_0 i2_0) :
     (if lift06_txMMF C N1 N2 i1_1 i2_1 = lift06_txMMF C N1 N2 i1_0 i2_0
      then C.mul half (C.add i1_0 i1_1)
-     else i1_0) = C.mul half (C.add i1_0 i1_1) := by
-  have _ := hTwo
-  rw [if_pos hEq]
+     else i1_0) = C.mul half (C.add i1_0 i1_1) :=
+  if_pos hEq
 
 /-! ## Section 5: Lifted `DualNonlinearSimulatorStep` & `ForcedNonlinearRLCDiodeStep` -/
 
@@ -1149,7 +1125,7 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
     rw [hc, Jc5.one_mul]
   exact ⟨lift06_transformer_emergent_reciprocity CK N1 N2 dphi_c,
          lift06_transformer_det_expand CK Ll1 Ll2 N1 N2 dphi_c,
-         lift06_txIBar_eq_midpoint_of_mmf_eq CK halfK hTwoHalfK N1 N2 i1_0 i1_1 i2_0 i2_1 hMmf,
+         lift06_txIBar_eq_midpoint_of_mmf_eq CK halfK N1 N2 i1_0 i1_1 i2_0 i2_1 hMmf,
          hJetExp,
          hJetJos,
          hHalf5,
@@ -1166,5 +1142,25 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
 #print axioms AxiomaticCircuits.lift06_dual_nonlinear_simulator_energy_conservation
 #print axioms AxiomaticCircuits.lift06_forced_nonlinear_rlc_diode_work_balance
 #print axioms AxiomaticCircuits.lift06_slice06_grand_synthesis
+
+
+/-- **Lift06 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
+    Recovers transformer determinant expansion and reciprocity on `[OrderedField F]`
+    via `lift_orderedFieldToCommRingCore F`, and simultaneously instantiates on `GF5`
+    and `ComplexExt F`. -/
+theorem lift06_orderedField_bridge_and_duality_transfer
+    (F : Type u) [OrderedField F]
+    (N1 N2 dphiF : F) (zN1 zN2 dphiC : ComplexExt F) (gN1 gN2 dphi5 : GF5) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    (CF.mul N1 (CF.mul N2 dphiF) = CF.mul N2 (CF.mul N1 dphiF)) ∧
+    (C5.mul gN1 (C5.mul gN2 dphi5) = C5.mul gN2 (C5.mul gN1 dphi5)) ∧
+    (CC.mul zN1 (CC.mul zN2 dphiC) = CC.mul zN2 (CC.mul zN1 dphiC)) :=
+  ⟨lift06_transformer_emergent_reciprocity (lift_orderedFieldToCommRingCore F) N1 N2 dphiF,
+   lift06_transformer_emergent_reciprocity univGF5CommRingCore gN1 gN2 dphi5,
+   lift06_transformer_emergent_reciprocity (univNoFToCommRingCore (ComplexExt F)) zN1 zN2 dphiC⟩
+
+#print axioms AxiomaticCircuits.lift06_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits
