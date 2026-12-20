@@ -322,9 +322,9 @@ let ben_gain_x      = ben_v8_V / ben_v0_V
 let ben_margin_cmos = ben_v8_V - 1.80
 let ben_e8_pJ       = ben_e8_J * 1e12
 print cp_out_V ben_v0_V ben_v4_V ben_v7_V ben_v8_V ben_gain_x ben_margin_cmos ben_e8_pJ
-ac dec 100 90k 160k
-meas ac lcc_icc_1ohm  FIND vm(n_lcc_cc1) AT=141.421k
-meas ac lcc_icc_50ohm FIND vm(n_lcc_cc50) AT=141.421k
+ac dec 1000 90k 160k
+meas ac lcc_icc_1ohm  FIND vm(n_lcc_cc1) AT=141.421356k
+meas ac lcc_icc_50ohm FIND vm(n_lcc_cc50) AT=141.421356k
 meas ac lcc_vcv_5ohm  FIND vm(n_lcc_cv5) AT=100k
 meas ac lcc_vcv_500   FIND vm(n_lcc_cv500) AT=100k
 let lcc_i_cc_1  = lcc_icc_1ohm / 1.0

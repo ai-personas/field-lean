@@ -586,5 +586,9 @@ def main() -> int:
     return 0
 
 
+def test_m191_all_20_topology_tracks_and_pack84() -> None:
+    assert main() == 0
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

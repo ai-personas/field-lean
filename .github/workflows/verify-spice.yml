@@ -1,4 +1,4 @@
-name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–82)
+name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–85)
 
 on:
   push:
@@ -19,6 +19,9 @@ on:
       - "simulator/checks/check_m187_*.py"
       - "simulator/checks/check_m188_*.py"
       - "simulator/checks/check_m189_*.py"
+      - "simulator/checks/check_m190_*.py"
+      - "simulator/checks/check_m191_*.py"
+      - "simulator/checks/check_m192_*.py"
       - ".github/workflows/verify-spice.yml"
   pull_request:
     paths:
@@ -37,6 +40,9 @@ on:
       - "simulator/checks/check_m187_*.py"
       - "simulator/checks/check_m188_*.py"
       - "simulator/checks/check_m189_*.py"
+      - "simulator/checks/check_m190_*.py"
+      - "simulator/checks/check_m191_*.py"
+      - "simulator/checks/check_m192_*.py"
       - ".github/workflows/verify-spice.yml"
   workflow_dispatch:
 
@@ -91,7 +97,7 @@ jobs:
           python3 spice/03_runners_and_results/pack_81_m188_universal_ir_pcb_and_gdsii_spice.py
           python3 spice/03_runners_and_results/pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii_spice.py
 
-      - name: Run ngspice-coupled & categorical M177–M189 verification oracles
+      - name: Run ngspice-coupled & categorical M177–M192 verification oracles (incl. Packs 83–85 = 47 decks)
         run: |
           pytest -v \
             simulator/checks/check_m177_categorical_open_port_foundation.py \
@@ -106,4 +112,7 @@ jobs:
             simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py \
             simulator/checks/check_m187_lean_to_fab_foundry_compiler.py \
             simulator/checks/check_m188_universal_monoidal_ir_pcb_and_gdsii.py \
-            simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py
+            simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py \
+            simulator/checks/check_m190_photovoltaic_multisystem_theorems.py \
+            simulator/checks/check_m191_topology_2d_3d_4d_nd.py \
+            simulator/checks/check_m192_b10_3dic_topological_foundry.py

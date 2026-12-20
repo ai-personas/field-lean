@@ -1,4 +1,4 @@
-name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M189 + FieldLean.All)
+name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M192 + FieldLean.All + Emergent)
 
 on:
   push:
@@ -210,7 +210,7 @@ jobs:
           bash lean/verify_zero_axioms.sh
 
   unified-categorical-dag:
-    name: "Unified 189-Module Multi-System Categorical DAG & Kernel Discovery (0 Axioms)"
+    name: "Unified 192-Module + Emergent Categorical DAG & Kernel Discovery (0 Axioms)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -226,7 +226,7 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Build unified FieldLean.All (M01-M189) & enforce 0 axioms via field_lean_discovery
+      - name: Build unified FieldLean.All (M01-M192 + B10 + Spec 15 + 22 Emergent) & enforce 0 axioms via field_lean_discovery
         run: |
           ulimit -s unlimited
           bash lean/verify_zero_axioms.sh --unified

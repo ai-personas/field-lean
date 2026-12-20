@@ -17,7 +17,10 @@ import functools
 import math
 import pathlib
 import re
+import shutil
 import subprocess
+
+import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 M190_LEAN = REPO_ROOT / "lean" / "FieldLean" / "Frontier" / "M190.lean"
@@ -55,8 +58,11 @@ def _m190_axiom_audits() -> list[str]:
 def _run_spice(deck_name: str) -> dict[str, float]:
     deck_path = PACK83_DIR / deck_name
     assert deck_path.is_file(), f"Missing SPICE deck: {deck_path}"
+    ngspice_bin = shutil.which("ngspice")
+    if not ngspice_bin:
+        pytest.skip("ngspice binary not found in PATH")
     proc = subprocess.run(
-        ["/usr/bin/ngspice", "-b", str(deck_path)],
+        [ngspice_bin, "-b", str(deck_path)],
         capture_output=True,
         text=True,
         timeout=30,

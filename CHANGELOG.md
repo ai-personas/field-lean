@@ -4,6 +4,21 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.0] - 2026-12-19
+
+### Added
+- **Module 190 — Multi-System Photovoltaic Physics, Topological Metamaterials & Power Conversion (`220/220` `#print axioms` PASS)**:
+  - Added `lean/FieldLean/Frontier/M190.lean` (`19,622` lines, 70 suites `S01–S10`, `220/220` zero-axiom theorems), SPICE **Pack 83** (`17/17` COTS decks `b190_01`–`b190_17`), `simulator/checks/check_m190_photovoltaic_multisystem_theorems.py` (`72` checks), and `docs/theorems/Module_190.md`.
+- **Module 191 — 2D/3D/4D/`N`-D Circuit Topology (`531/531` `#print axioms` PASS)**:
+  - Added `lean/FieldLean/Frontier/M191.lean` (`15,988` lines, 20 suites `T01–T20`), SPICE **Pack 84** (`10/10` COTS decks `B191_01`–`B191_10`), `simulator/checks/check_m191_topology_2d_3d_4d_nd.py` (`20` tracks), and `docs/theorems/Module_191.md`.
+- **Module 192 + Bridge `B10` + `Spec 15` — 4D/8D/`N`-D Topological Circuit Theory & 8-Tier 3D-IC Foundry SoC (`502/502` `#print axioms` PASS)**:
+  - Added `lean/FieldLean/Frontier/M192.lean` (`22,862` lines, `314/314`), `lean/FieldLean/Bridges/B10_Topology3DIcFoundry.lean` (`7,435` lines, `109/109`), `lean/specs/spec_3dic_topological_cloaked_thue_morse_foundry_soc.lean` (`Spec 15`, `5,198` lines, `78/78`), SPICE **Pack 85** (`20/20` decks `B192_01`–`B192_20`), `simulator/checks/check_m192_b10_3dic_topological_foundry.py` (`50` checks), and `docs/theorems/Module_192.md`.
+- **`FieldLean.Emergent` 22-Module Series (`Lift01–10`, `LiftAll`, `Cross01–10`, `CrossAll`; `222/222` `#print axioms`, `+519` public theorems)**:
+  - Added 22 zero-axiom Lean modules under `lean/FieldLean/Emergent/` lifting all 273 `OrderFreeLifter` theorems to `NonOrderedField K`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`, and composing `LiftAll × M190 × M191`, wired into `FieldLeanEmergent` and `FieldLean.All`.
+
+### Changed
+- Expanded CI-verified totals to **192 modules (`M01–M192`)**, **10 categorical bridges (`B01–B10`)**, **15 formal `.lean` hardware specs**, **22 `FieldLean.Emergent` modules**, **85 SPICE packs (`465/465 PASS`)**, **27 Python verification oracles**, and **12 live HTML5 Web Labs**.
+
 ## [1.89.0] - 2026-12-19
 
 ### Added
