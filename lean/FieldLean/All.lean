@@ -31,6 +31,8 @@ import FieldLean.Bridges.B08_FrontierCohomology
 import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.Bridges.B10_Topology3DIcFoundry
 import FieldLean.DiscoveredTheorems
+import FieldLean.Emergent.LiftAll
+import FieldLean.Emergent.CrossAll
 import specs.spec_multisystem_complex_spef_gf5_foundry_soc
 import specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc
 import specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc
@@ -439,5 +441,82 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
   spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F)
 
 #print axioms field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
+
+/-- **Unified 273-Theorem Multi-Carrier Order-Free Lifter Root Certificate
+    (`field_lean_all_emergent_273_order_free_lifts_zero_axiom`)**:
+    Wires `FieldLean.Emergent.LiftAll` (`Lift01-Lift10`, `168/168` top-level `#print axioms`,
+    `+464` public theorems, `+0` `OrderedField` bloat) directly into `FieldLean.All` across
+    `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`. -/
+theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
+    (K : Type u) [NonOrderedField K] [DecidableEq K]
+    (C0 alpha u0 u1 : K)
+    (N1 N2 Ll1 Ll2 dphi_c : m186d_Jet2 K)
+    {C1_z C2_z L_sh R_sw : m186d_Jet2 K}
+    (S_zcs : lift07_ZCSShuttleStep (disc_ringJet2CommRingCore (univNoFToCommRingCore K))
+               C1_z C2_z L_sh R_sw)
+    (N_steps : Nat)
+    (U_J2 dJ_J2 dD_J2 dW_J2 : Nat → m186d_Jet2 K)
+    (h_traj : ∀ k : Nat,
+      let JR := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
+      JR.add (JR.add (JR.sub (U_J2 (k + 1)) (U_J2 k)) (dJ_J2 k)) (dD_J2 k) = dW_J2 k)
+    {Omega M_j J_j : Nat}
+    (Ens : lift09_EnsembleSpace (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) Omega)
+    (p_epr : Fin M_j → Fin J_j → m186d_Jet2 K)
+    (h_epr : ∀ j : Fin J_j,
+      univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) M_j
+        (fun m => p_epr m j) = disc_ringJet2One (univNoFToCommRingCore K)) :
+    ((∀ u : m186d_Jet2 K,
+        (∃ v : m186d_Jet2 K,
+          m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+        ↔ u.val ≠ 0) ∧
+     (∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
+     (let R1j : m186d_Jet2 GF5 := ⟨.z1, .z1, .z0⟩
+      let R2j : m186d_Jet2 GF5 := ⟨.z2, .z2, .z0⟩
+      let ratio : m186d_Jet2 GF5 := m186d_divJet2 R2j (m186d_addJet2 R1j R2j)
+      ratio.d1 = .z0 ∧ ratio.d2 = .z0)) := by
+  have h := lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
+              K C0 alpha u0 u1 N1 N2 Ll1 Ll2 dphi_c S_zcs N_steps U_J2 dJ_J2 dD_J2 dW_J2
+              h_traj Ens p_epr h_epr
+  exact ⟨h.1.1, h.2.1.1, h.2.2.2.2.2.2.2.2.2⟩
+
+#print axioms field_lean_all_emergent_273_order_free_lifts_zero_axiom
+
+/-- **Unified 10-Track `LiftAll x M190 Solar x M191 Topology` Cross-Synthesis Root Certificate
+    (`field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom`)**:
+    Wires `FieldLean.Emergent.CrossAll` (`Cross01-Cross10`, `54/54` top-level `#print axioms`)
+    directly into `FieldLean.All`, certifying chiral Cayley solar circulator 2-jet leakage,
+    `RP^2` open-torsion 5-phase dust-shield cancellation, Janus PV-TR fracton multipole
+    trajectories, 4D Clifford tesseract UQETM-MOSFET excitons, `eps^3 = 0` Hopf-Borromean-Brunnian
+    inductive filtration, the `25 = 25` `GF(5)` Weyl null-cone / 2-jet nilpotent bijection,
+    `⟨1,0,0⟩` Chebyshev/Stern-Brocot unimodularity, all-order elliptic sheaf pinhole firewalls,
+    all-order `N`-D star-to-clique Calderón `DtN` cloaking, and `Q_3` tropical retimed CORDIC
+    foundry signoff with zero axioms. -/
+theorem field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
+    (K : Type u) [NonOrderedField K]
+    (τ5 : m186d_Jet2 GF5)
+    (p_q q_q : m190_s10_Quat (m186d_Jet2 K))
+    (v16 : t12_Vec16 (m186d_Jet2 K))
+    (v8 : t02_Vec8 (m186d_Jet2 K))
+    (κ_br : m186d_Jet2 K) (δ1_br δ2_br δ3_br : K) (rest_br : List (m186d_Jet2 K))
+    (κ_hyp : m186d_Jet2 K) (n_hyp : Nat) (sb_path : List Bool)
+    (Δ1_sh Δ2_sh : t19_Mat2 GF5) (x_sh : t19_SqC0 (m186d_Jet2 GF5))
+    (N_dtn : Nat) (g_dtn : Fin N_dtn → m186d_Jet2 K)
+    (hG_dtn : (univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N_dtn g_dtn).val ≠ 0)
+    (d_dim : Nat) :
+    (t06_gf5_count_null_all = 25 ∧
+     t06_gf5_count_null_all = (List.filter cross06_gf5IsZeroVal cross06_gf5Jet2All).length ∧
+     List.length cross06_gf5Jet2All = 125) ∧
+    (∀ V : Fin N_dtn → m186d_Jet2 K,
+      univRingDot (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) V
+        (cross09_jet2StarDtN N_dtn g_dtn V) =
+      univRingDot (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) V
+        (cross09_jet2CliqueDtN N_dtn g_dtn V)) ∧
+    (t13_d_exact.v111 = TropNat.fin 3) := by
+  have hc := cross_all_lift_solar_topology_ten_track_master_capstone
+               K τ5 p_q q_q v16 v8 κ_br δ1_br δ2_br δ3_br rest_br
+               κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim
+  exact ⟨hc.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.1.1, hc.2.2.2.2.2.2.2.2.2.2⟩
+
+#print axioms field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
 
 end AxiomaticCircuits

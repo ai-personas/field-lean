@@ -201,6 +201,33 @@ roots = [
 ]
 
 [[lean_lib]]
+name = "FieldLeanEmergent"
+roots = [
+  "FieldLean.Emergent.Lift01",
+  "FieldLean.Emergent.Lift02",
+  "FieldLean.Emergent.Lift03",
+  "FieldLean.Emergent.Lift04",
+  "FieldLean.Emergent.Lift05",
+  "FieldLean.Emergent.Lift06",
+  "FieldLean.Emergent.Lift07",
+  "FieldLean.Emergent.Lift08",
+  "FieldLean.Emergent.Lift09",
+  "FieldLean.Emergent.Lift10",
+  "FieldLean.Emergent.LiftAll",
+  "FieldLean.Emergent.Cross01",
+  "FieldLean.Emergent.Cross02",
+  "FieldLean.Emergent.Cross03",
+  "FieldLean.Emergent.Cross04",
+  "FieldLean.Emergent.Cross05",
+  "FieldLean.Emergent.Cross06",
+  "FieldLean.Emergent.Cross07",
+  "FieldLean.Emergent.Cross08",
+  "FieldLean.Emergent.Cross09",
+  "FieldLean.Emergent.Cross10",
+  "FieldLean.Emergent.CrossAll"
+]
+
+[[lean_lib]]
 name = "FieldLean"
 roots = ["FieldLean.All"]
 
