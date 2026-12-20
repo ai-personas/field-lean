@@ -18424,9 +18424,6 @@ THERMAL-VS-QUANTUM MATSUBARA CROSSOVER, HARDWARE PARASITIC QUADRATIC NULL FLOOR
 private def p185h_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185h_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185h_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185h_b1 ((1 : F))
-
 local instance (priority := 2000) p185h_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185h_b1 (p185h_b0 ((1 : F)))
 

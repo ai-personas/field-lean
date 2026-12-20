@@ -9404,10 +9404,6 @@ CASIMIR POLE-FREE EQUIVALENCE
 private def p185l_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p185l_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185l_instOfNat3 {F : Type u} [OrderedField F] :
-    OfNat F (nat_lit 3) where
-  ofNat := p185l_b1 ((1 : F))
-
 local instance (priority := 2000) p185l_instOfNat5 {F : Type u} [OrderedField F] :
     OfNat F (nat_lit 5) where
   ofNat := p185l_b1 (p185l_b0 ((1 : F)))
@@ -17502,9 +17498,6 @@ PLASMA TRANSPARENCY
 private def p185o_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185o_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185o_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185o_b1 ((1 : F))
-
 local instance (priority := 2000) p185o_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185o_b1 (p185o_b0 ((1 : F)))
 
@@ -19111,9 +19104,6 @@ CATEGORICAL CASIMIR GRAND SYNTHESIS
 
 private def p185p_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185p_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
-
-local instance (priority := 2000) p185p_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185p_b1 ((1 : F))
 
 local instance (priority := 2000) p185p_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185p_b1 (p185p_b0 ((1 : F)))

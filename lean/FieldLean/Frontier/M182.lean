@@ -63,9 +63,6 @@ section M182ZeroLithoBlochSheetAndSeawaterIntercalationCarousel
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/
 
-local instance m182_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := (2 : F) + 1
-
 local instance m182_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := (4 : F) + 1
 

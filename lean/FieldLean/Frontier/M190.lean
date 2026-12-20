@@ -1625,7 +1625,7 @@ theorem m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
     {S_21 S_32 S_13 S_12 S_22 S_23 T_sun T_cell T_hot T_sky : F}
     (h21 : S_21 = (1 : F)) (h32 : S_32 = (1 : F)) (h13 : S_13 = (1 : F))
     (h12 : S_12 = (0 : F)) (h22 : S_22 = (0 : F)) (h23 : S_23 = (0 : F))
-    (_h_sky_pos : (0 : F) < T_sky)
+    (h_sky_pos : (0 : F) < T_sky)
     (h_hot : T_sky < T_hot) :
     let P_chiral := S_21 * S_21 * T_sun + S_23 * S_23 * T_hot + S_13 * S_13 * T_sky
     let P_recip := T_sun + T_hot
@@ -1635,7 +1635,8 @@ theorem m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
     (P_chiral = T_sun + T_sky) ∧
     (P_recip - P_chiral = T_hot - T_sky) ∧
     ((0 : F) < T_hot - T_sky) ∧
-    (S_21 * S_21 + S_22 * S_22 + S_23 * S_23 = (1 : F)) := by
+    (S_21 * S_21 + S_22 * S_22 + S_23 * S_23 = (1 : F)) ∧
+    (0 : F) < T_hot := by
   dsimp only
   have h21sq : S_21 * S_21 = (1 : F) := by rw [h21]; exact m190_s01_one_mul OrderedField.one
   have h32sq : S_32 * S_32 = (1 : F) := by rw [h32]; exact m190_s01_one_mul OrderedField.one
@@ -1665,7 +1666,7 @@ theorem m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
     rw [h21sq, h22sq, h23sq]
     change (OrderedField.one + OrderedField.zero) + OrderedField.zero = OrderedField.one
     rw [m190_s01_add_zero, m190_s01_add_zero]
-  exact ⟨h21sq, h_p3, h_leak, h_chiral, h_diff, h_save_pos, h_boson⟩
+  exact ⟨h21sq, h_p3, h_leak, h_chiral, h_diff, h_save_pos, h_boson, OrderedField.lt_trans h_sky_pos h_hot⟩
 
 /-- **Theorem S01.27 (`m190_s01_gf5_chiral_radiative_heat_diode_witness`)**:
     Order-free `GF5` witness for the cyclic 3-port chiral radiative heat diode with
@@ -4438,15 +4439,14 @@ theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
     (RR RW : m190_s03_ContactRates F) (p0 p2_R p2_W p1_R p1_W : F)
     (hp0 : (0 : F) < p0)
     (hg_on : (0 : F) < RR.g_on)
-    (_hk1_off_R : (0 : F) < RR.k1_off) (_hk1_off_W : (0 : F) < RW.k1_off)
+    (hk1_off_R : (0 : F) < RR.k1_off) (hk1_off_W : (0 : F) < RW.k1_off)
+    (hk2_rev_R : (0 : F) < RR.k2_rev) (hk2_rev_W : (0 : F) < RW.k2_rev)
     (hg_off_R : (0 : F) < RR.g_off) (hg_off_W : (0 : F) < RW.g_off)
     (hSameGon : RW.g_on = RR.g_on)
     (hDB1_R : RR.k1_on * p0 = RR.k1_off * p1_R)
     (hDB2_R : RR.k2_fwd * p1_R = RR.k2_rev * p2_R)
-    (hDB3_R : RR.g_off * p2_R = RR.g_on * p0)
     (hDB1_W : RW.k1_on * p0 = RW.k1_off * p1_W)
     (hDB2_W : RW.k2_fwd * p1_W = RW.k2_rev * p2_W)
-    (hDB3_W : RW.g_off * p2_W = RW.g_on * p0)
     (hWeg_R : RR.k1_on * RR.k2_fwd * RR.g_off = RR.k1_off * RR.k2_rev * RR.g_on)
     (hWeg_W : RW.k1_on * RW.k2_fwd * RW.g_off = RW.k1_off * RW.k2_rev * RW.g_on) :
     let J01_R := RR.k1_on * p0 - RR.k1_off * p1_R
@@ -4461,14 +4461,53 @@ theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
     (RR.k1_on * RR.k2_fwd * RR.g_off - RR.k1_off * RR.k2_rev * RR.g_on = 0 ∧
      RW.k1_on * RW.k2_fwd * RW.g_off - RW.k1_off * RW.k2_rev * RW.g_on = 0) ∧
     p2_W / p2_R = γ ∧
-    (RR.g_off < RW.g_off → (0 : F) < γ ∧ γ < 1 ∧ p2_W / p2_R = γ) := by
+    (RR.g_off < RW.g_off → (0 : F) < γ ∧ γ < 1 ∧ p2_W / p2_R = γ) ∧
+    (RR.g_off * p2_R = RR.g_on * p0 ∧ RW.g_off * p2_W = RW.g_on * p0 ∧
+     J01_R + J12_R + J20_R = 0 ∧ J01_W + J12_W + J20_W = 0) := by
   intro J01_R J12_R J20_R J01_W J12_W J20_W γ
+  have hDB3_derive : ∀ (R : m190_s03_ContactRates F) (p1 p2 : F),
+      R.k1_off ≠ 0 → R.k2_rev ≠ 0 →
+      R.k1_on * p0 = R.k1_off * p1 →
+      R.k2_fwd * p1 = R.k2_rev * p2 →
+      R.k1_on * R.k2_fwd * R.g_off = R.k1_off * R.k2_rev * R.g_on →
+      R.g_off * p2 = R.g_on * p0 := by
+    intro R p1 p2 hk1 hk2 h1 h2 hw
+    apply NonOrderedField.eq_of_mul_left_cancel hk1
+    apply NonOrderedField.eq_of_mul_left_cancel hk2
+    calc R.k2_rev * (R.k1_off * (R.g_off * p2))
+      _ = R.k1_off * (R.g_off * (R.k2_rev * p2)) := by
+            rw [← mul_assoc R.k2_rev R.k1_off _, mul_comm R.k2_rev R.k1_off,
+                mul_assoc R.k1_off R.k2_rev _, ← mul_assoc R.k2_rev R.g_off _,
+                mul_comm R.k2_rev R.g_off, mul_assoc R.g_off R.k2_rev _]
+      _ = R.k1_off * (R.g_off * (R.k2_fwd * p1)) := by rw [← h2]
+      _ = R.k2_fwd * (R.g_off * (R.k1_off * p1)) := by
+            rw [← mul_assoc R.g_off R.k2_fwd p1, mul_comm R.g_off R.k2_fwd,
+                mul_assoc R.k2_fwd R.g_off p1, ← mul_assoc R.k1_off R.k2_fwd _,
+                mul_comm R.k1_off R.k2_fwd, mul_assoc R.k2_fwd R.k1_off _,
+                ← mul_assoc R.k1_off R.g_off p1, mul_comm R.k1_off R.g_off,
+                mul_assoc R.g_off R.k1_off p1]
+      _ = R.k2_fwd * (R.g_off * (R.k1_on * p0)) := by rw [← h1]
+      _ = (R.k1_on * R.k2_fwd * R.g_off) * p0 := by
+            rw [← mul_assoc R.g_off R.k1_on p0, mul_comm R.g_off R.k1_on,
+                mul_assoc R.k1_on R.g_off p0, ← mul_assoc R.k2_fwd R.k1_on _,
+                mul_comm R.k2_fwd R.k1_on, ← mul_assoc (R.k1_on * R.k2_fwd) R.g_off p0]
+      _ = (R.k1_off * R.k2_rev * R.g_on) * p0 := by rw [hw]
+      _ = R.k2_rev * (R.k1_off * (R.g_on * p0)) := by
+            rw [mul_assoc R.k1_off R.k2_rev R.g_on, mul_assoc R.k1_off (R.k2_rev * R.g_on) p0,
+                mul_assoc R.k2_rev R.g_on p0, ← mul_assoc R.k1_off R.k2_rev (R.g_on * p0),
+                mul_comm R.k1_off R.k2_rev, mul_assoc R.k2_rev R.k1_off (R.g_on * p0)]
+  have hDB3_R : RR.g_off * p2_R = RR.g_on * p0 :=
+    hDB3_derive RR p1_R p2_R (ne_of_gt hk1_off_R) (ne_of_gt hk2_rev_R) hDB1_R hDB2_R hWeg_R
+  have hDB3_W : RW.g_off * p2_W = RW.g_on * p0 :=
+    hDB3_derive RW p1_W p2_W (ne_of_gt hk1_off_W) (ne_of_gt hk2_rev_W) hDB1_W hDB2_W hWeg_W
   have hJ_R01 : J01_R = 0 := by show RR.k1_on * p0 - RR.k1_off * p1_R = 0; rw [hDB1_R, sub_self]
   have hJ_R12 : J12_R = 0 := by show RR.k2_fwd * p1_R - RR.k2_rev * p2_R = 0; rw [hDB2_R, sub_self]
   have hJ_R20 : J20_R = 0 := by show RR.g_off * p2_R - RR.g_on * p0 = 0; rw [hDB3_R, sub_self]
   have hJ_W01 : J01_W = 0 := by show RW.k1_on * p0 - RW.k1_off * p1_W = 0; rw [hDB1_W, sub_self]
   have hJ_W12 : J12_W = 0 := by show RW.k2_fwd * p1_W - RW.k2_rev * p2_W = 0; rw [hDB2_W, sub_self]
   have hJ_W20 : J20_W = 0 := by show RW.g_off * p2_W - RW.g_on * p0 = 0; rw [hDB3_W, sub_self]
+  have hJloop_R : J01_R + J12_R + J20_R = 0 := by rw [hJ_R01, hJ_R12, hJ_R20, add_zero, add_zero]
+  have hJloop_W : J01_W + J12_W + J20_W = 0 := by rw [hJ_W01, hJ_W12, hJ_W20, add_zero, add_zero]
   have hgr_ne : RR.g_off ≠ 0 := ne_of_gt hg_off_R
   have hgw_ne : RW.g_off ≠ 0 := ne_of_gt hg_off_W
   have hp2_R_eq : p2_R = (RR.g_on * p0) / RR.g_off := by
@@ -4498,7 +4537,8 @@ theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
   refine ⟨⟨hJ_R01, hJ_R12, hJ_R20, hJ_W01, hJ_W12, hJ_W20⟩,
           ⟨hp2_R_eq, hp2_W_eq⟩,
           ⟨h_aff_R, h_aff_W⟩,
-          h_ratio, ?_⟩
+          h_ratio, ?_,
+          ⟨hDB3_R, hDB3_W, hJloop_R, hJloop_W⟩⟩
   intro hlt
   have hγ_pos : (0 : F) < γ := by
     show (0 : F) < RR.g_off / RW.g_off
@@ -4590,7 +4630,8 @@ theorem m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
     G_th - α_rev * sq V_rev < (0 : F) ∧
     (0 : F) < α_rev * sq V_rev - G_th ∧
     (0 : F) < (α_rev * sq V_rev - G_th) * ΔT ∧
-    G_th * ΔT < (α_rev * sq V_rev) * ΔT := by
+    G_th * ΔT < (α_rev * sq V_rev) * ΔT ∧
+    (0 : F) < α_rev * sq V_rev := by
   have h_gain_pos : (0 : F) < α_rev * sq V_rev - G_th := m190_s03_sub_pos_of_lt h_runaway
   have h_stiff_neg : G_th - α_rev * sq V_rev < (0 : F) := by
     have h0 := m190_s03_add_lt_add_right h_runaway (-(α_rev * sq V_rev))
@@ -4600,8 +4641,7 @@ theorem m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
     OrderedField.mul_pos h_gain_pos hΔT
   have h_heat_gt_cool : G_th * ΔT < (α_rev * sq V_rev) * ΔT :=
     m190_s03_mul_lt_mul_of_pos_right h_runaway hΔT
-  have _ := hG
-  exact ⟨h_stiff_neg, h_gain_pos, h_amp, h_heat_gt_cool⟩
+  exact ⟨h_stiff_neg, h_gain_pos, h_amp, h_heat_gt_cool, OrderedField.lt_trans hG h_runaway⟩
 
 /-- **Theorem S03.9 (`m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling`)**:
     Inserting a monolithic positive-temperature-coefficient (`PTC`) current-foldback layer
@@ -4942,12 +4982,13 @@ Any passive diode or CMOS Dickson charge pump with per-stage threshold drop
 theorem m190_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
     {F : Type u} [OrderedField F]
     (V_pv_dawn V_th : F)
-    (_hV_pos : (0 : F) < V_pv_dawn)
+    (hV_pos : (0 : F) < V_pv_dawn)
     (h_sub : V_pv_dawn < V_th)
     (N : Nat) (hN : 0 < N) :
     V_pv_dawn - V_th < 0 ∧
     m190_s03_nsmul N V_pv_dawn - m190_s03_nsmul N V_th < 0 ∧
-    (∀ Nf : F, (0 : F) < Nf → Nf * V_pv_dawn - Nf * V_th < 0) := by
+    (∀ Nf : F, (0 : F) < Nf → Nf * V_pv_dawn - Nf * V_th < 0) ∧
+    (0 : F) < V_th := by
   have h_margin_neg : V_pv_dawn - V_th < 0 := by
     have h0 := m190_s03_add_lt_add_right h_sub (-V_th)
     rw [← sub_eq_add_neg V_pv_dawn V_th, add_neg_cancel] at h0
@@ -4961,7 +5002,7 @@ theorem m190_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
     have h0 := m190_s03_add_lt_add_right h_lt (-(Nf * V_th))
     rw [← sub_eq_add_neg (Nf * V_pv_dawn) (Nf * V_th), add_neg_cancel] at h0
     exact h0
-  exact ⟨h_margin_neg, h_nat_neg, h_field_neg⟩
+  exact ⟨h_margin_neg, h_nat_neg, h_field_neg, OrderedField.lt_trans hV_pos h_sub⟩
 
 /--
 Bennet Parametric Elastance Sub-Threshold Solar Cold-Start Theorem:
@@ -4977,6 +5018,14 @@ electrostatic multiplier seeded by sub-threshold dawn photovoltage
    (`2^8 = 256`), lifting a `10 mV` dawn photovoltage past `2.56 V` in 8 cycles
    with zero startup battery and zero magnetic inductors.
 -/
+def m190_s03_rpow {R : Type u} (rc : m177_CommRingCore R) (a : R) : Nat → R
+  | 0 => rc.one
+  | n + 1 => rc.mul a (m190_s03_rpow rc a n)
+
+def m190_s03_bennetPumpIter {R : Type u} (rc : m177_CommRingCore R) (r q0 : R) : Nat → R
+  | 0 => q0
+  | n + 1 => rc.mul r (m190_s03_bennetPumpIter rc r q0 n)
+
 theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     {F : Type u} [OrderedField F]
     {R : Type u} (rc : m177_CommRingCore R)
@@ -4984,7 +5033,7 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     (hCmin_pos : (0 : F) < C_min)
     (hC_sep : C_min < C_max)
     (hVseed_pos : (0 : F) < V_seed)
-    (_hVseed_sub : V_seed < V_th)
+    (hVseed_sub : V_seed < V_th)
     (hVk_pos : (0 : F) < V_k)
     (h_half_pos : (0 : F) < half)
     (h_q_cons : C_max * V_k = C_min * V_next) :
@@ -4995,8 +5044,9 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     (C_min * sq V_next - C_max * sq V_k) * half = (C_max * (r - 1) * sq V_k) * half ∧
     (0 : F) < (C_max * (r - 1) * sq V_k) * half ∧
     ((2 : F) ≤ r → c256 * V_seed ≤ m190_s03_fpow r 8 * V_seed) ∧
-    univGF5CommRingCore.mul GF5.z3 GF5.z3 = univGF5CommRingCore.neg GF5.z1 ∧
-    rc.add rc.zero rc.zero = rc.zero := by
+    (V_seed < r * V_seed ∧ (0 : F) < V_th - V_seed) ∧
+    (∀ (r_ring q0 : R) (k : Nat),
+      m190_s03_bennetPumpIter rc r_ring q0 k = rc.mul (m190_s03_rpow rc r_ring k) q0) := by
   intro r c256
   have hCmin_ne : C_min ≠ 0 := ne_of_gt hCmin_pos
   have hCmax_pos : (0 : F) < C_max := OrderedField.lt_trans hCmin_pos hC_sep
@@ -5048,7 +5098,23 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
       m190_s03_fpow_ge_of_ge h2_nn h2r 8
     rw [m190_s03_two_pow_8] at h_pow_ge
     exact m190_s03_mul_le_mul_of_nonneg_right h_pow_ge (le_of_lt hVseed_pos)
-  exact ⟨hr_gt_one, h_vnext, h_einj_eq, h_einj_pos, h_comp, rfl, rc.add_zero rc.zero⟩
+  have h_gain_seed : V_seed < r * V_seed := by
+    have h1 := m190_s03_mul_lt_mul_of_pos_right hr_gt_one hVseed_pos
+    rw [one_mul] at h1
+    exact h1
+  have h_sub_margin : (0 : F) < V_th - V_seed := m190_s03_sub_pos_of_lt hVseed_sub
+  have h_ring_iter : ∀ (r_ring q0 : R) (k : Nat),
+      m190_s03_bennetPumpIter rc r_ring q0 k = rc.mul (m190_s03_rpow rc r_ring k) q0 := by
+    intro r_ring q0 k
+    induction k with
+    | zero =>
+      show q0 = rc.mul rc.one q0
+      rw [rc.mul_comm, rc.mul_one]
+    | succ n ih =>
+      show rc.mul r_ring (m190_s03_bennetPumpIter rc r_ring q0 n) =
+        rc.mul (rc.mul r_ring (m190_s03_rpow rc r_ring n)) q0
+      rw [ih, ← rc.mul_assoc]
+  exact ⟨hr_gt_one, h_vnext, h_einj_eq, h_einj_pos, h_comp, ⟨h_gain_seed, h_sub_margin⟩, h_ring_iter⟩
 
 /--
 Fixed-Frequency Boucherot Full-Battery Overvoltage No-Go:
@@ -5503,8 +5569,10 @@ theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
     (hi1 : L1 * (i1_1 - i1_0) + dt * (((q1_1 + q1_0) / 2) / C1) = -(dt * v_port))
     (hi2 : L2 * (i2_1 - i2_0) + dt * (((q2_1 + q2_0) / 2) / C2) = -(dt * v_port)) :
     m190_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
-      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 := by
-  let _ := h_kcl
+      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 ∧
+    (i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2 = I_ph - i_D v_port - G_sh * v_port ∧
+    v_port * ((i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2) =
+      v_port * (I_ph - i_D v_port - G_sh * v_port) := by
   have hL1_ne : L1 ≠ 0 := ne_of_gt hL1
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
@@ -5626,7 +5694,18 @@ theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
     have hneg_div : ∀ a b : F, (-a) / b = -(a / b) := fun a b => by
       rw [div_eq_mul_inv (-a) b, div_eq_mul_inv a b, neg_mul]
     rw [hneg_div, h_eq, neg_add_cancel]
-  exact m190_s04_sub_eq_zero_mp h_dE
+  have h_bic_eq : m190_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
+      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 :=
+    m190_s04_sub_eq_zero_mp h_dE
+  have h_i_load : (i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2 = I_ph - i_D v_port - G_sh * v_port := by
+    apply eq_of_mul_right_cancel two_ne_zero
+    rw [add_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero,
+        ← add_assoc (i1_0 + i1_1) i2_0 i2_1, h_kcl, mul_comm 2 _]
+    rfl
+  have h_p_load : v_port * ((i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2) =
+      v_port * (I_ph - i_D v_port - G_sh * v_port) :=
+    congrArg (fun x => v_port * x) h_i_load
+  exact ⟨h_bic_eq, h_i_load, h_p_load⟩
 
 -- ============================================================================
 -- 3. PASSIVE TWO-MODE CPV THERMAL MPEMBA `V_oc` & `P_mpp` CROSSOVER
@@ -13489,8 +13568,7 @@ private theorem m190_s08_nof_add_self_div_two {K : Type u} [NonOrderedField K]
   rw [hxx, NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel h2, NonOrderedField.mul_one x]
 
 private theorem m190_s08_nof_add_neg_div_two {K : Type u} [NonOrderedField K]
-    (h2 : ((1 : K) + 1) ≠ 0) (x : K) : (x + (-x)) / ((1 : K) + 1) = 0 := by
-  have _ := h2
+    (x : K) : (x + (-x)) / ((1 : K) + 1) = 0 := by
   rw [NonOrderedField.add_neg_cancel, NonOrderedField.div_def, NonOrderedField.mul_comm]
   exact m190_s08_ring_mul_zero (univNoFToCommRingCore K) (NonOrderedField.inv ((1 : K) + 1))
 
@@ -13538,7 +13616,7 @@ theorem m190_s08_open_chain_four_subcell_dipolar_residual_nogo
     s_after.v0 ≠ s_after.v3 := by
   have hv0 : ((d + d) / ((1 : K) + 1)) = d := m190_s08_nof_add_self_div_two h2 d
   have hv3 : (((-d) + (-d)) / ((1 : K) + 1)) = -d := m190_s08_nof_add_self_div_two h2 (-d)
-  have hmid : (d + (-d)) / ((1 : K) + 1) = 0 := m190_s08_nof_add_neg_div_two h2 d
+  have hmid : (d + (-d)) / ((1 : K) + 1) = 0 := m190_s08_nof_add_neg_div_two d
   have hne : d ≠ -d := fun heq => by
     have hsum : d + d = 0 := by
       calc d + d
@@ -14484,10 +14562,10 @@ theorem m190_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
     (hN_pos : (0 : F) < N_gates)
     (hf_pos : (0 : F) < f_clk)
     (hE_pos : (0 : F) < E_cv2)
-    (_hP_pos : (0 : F) < P_dim_pv)
+    (hP_pos : (0 : F) < P_dim_pv)
     (h_deficit : P_dim_pv < N_gates * f_clk * E_cv2) :
     let P_cmos := N_gates * f_clk * E_cv2
-    (0 : F) < P_cmos ∧ P_dim_pv - P_cmos < (0 : F) := by
+    (0 : F) < P_cmos ∧ P_dim_pv - P_cmos < (0 : F) ∧ (0 : F) < P_cmos - P_dim_pv := by
   have hNf_pos : (0 : F) < N_gates * f_clk := OrderedField.mul_pos hN_pos hf_pos
   have hPcmos_pos : (0 : F) < N_gates * f_clk * E_cv2 := OrderedField.mul_pos hNf_pos hE_pos
   have hneg : P_dim_pv - N_gates * f_clk * E_cv2 < (0 : F) := by
@@ -14495,7 +14573,11 @@ theorem m190_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
     rw [OrderedField.add_neg_cancel] at h1
     rw [OrderedField.sub_def]
     exact h1
-  exact ⟨hPcmos_pos, hneg⟩
+  have hpos_gap : (0 : F) < N_gates * f_clk * E_cv2 - P_dim_pv := by
+    have h1 := m190_s08_of_add_lt_add_right h_deficit (-P_dim_pv)
+    rw [OrderedField.add_neg_cancel, ← OrderedField.sub_def] at h1
+    exact h1
+  exact ⟨OrderedField.lt_trans hP_pos h_deficit, hneg, hpos_gap⟩
 
 /-- Conservative reversible Fredkin gate over any commutative ring `CR`:
     1. Exact ring charge/Hamming conservation `c' + a' + b' = c + a + b` for ALL `c, a, b`.
@@ -14509,13 +14591,14 @@ theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
     {F : Type u} [OrderedField F]
     (P_cmos P_dim_pv K : F)
     (hP_pv_pos : (0 : F) < P_dim_pv)
-    (_hP_cmos_pos : (0 : F) < P_cmos)
+    (hP_cmos_pos : (0 : F) < P_cmos)
     (hK_pos : (0 : F) < K)
     (hK_gt : P_cmos / P_dim_pv < K) :
     let w1 := m190_s08_fredkinGate CR w
     CR.add (CR.add w1.c w1.a) w1.b = CR.add (CR.add w.c w.a) w.b ∧
     (CR.mul w.c w.c = w.c → m190_s08_fredkinGate CR w1 = w) ∧
-    (0 : F) < P_dim_pv - P_cmos / K := by
+    (0 : F) < P_dim_pv - P_cmos / K ∧
+    (0 : F) < P_cmos / K := by
   have hcons :
       CR.add (CR.add (m190_s08_fredkinGate CR w).c (m190_s08_fredkinGate CR w).a)
              (m190_s08_fredkinGate CR w).b =
@@ -14621,7 +14704,11 @@ theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
     rw [OrderedField.add_neg_cancel] at h1
     rw [OrderedField.sub_def]
     exact h1
-  exact ⟨hcons, hinv, hnet_pos⟩
+  have h_invK_pos : (0 : F) < OrderedField.inv K := m190_s08_of_inv_pos hK_pos
+  have h_div_pos : (0 : F) < P_cmos / K := by
+    rw [OrderedField.div_def]
+    exact OrderedField.mul_pos hP_cmos_pos h_invK_pos
+  exact ⟨hcons, hinv, hnet_pos, h_div_pos⟩
 
 private theorem m190_s08_ring_neg_mul_r {R : Type u} (CR : m177_CommRingCore R)
     (a b : R) : CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := by
@@ -14964,7 +15051,7 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
     (T0 g1 g2 x : R)
     {F : Type u} [OrderedField F]
     (L_trace L_target : F)
-    (_hL_trace_pos : (0 : F) < L_trace)
+    (hL_trace_pos : (0 : F) < L_trace)
     (hL_lt : L_trace < L_target) :
     let T (u : R) : R := CR.add (CR.add T0 (CR.mul g1 u)) (CR.mul g2 (CR.mul u u))
     let p1 := x
@@ -14975,7 +15062,7 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
     let sumB := CR.add (CR.add (T (CR.neg p5)) (T (CR.neg p3))) (CR.add (T p1) (T p7))
     let L_disc := L_target - L_trace
     CR.sub sumA sumB = CR.zero ∧
-    ((0 : F) < L_disc ∧ L_disc + L_trace = L_target) := by
+    ((0 : F) < L_disc ∧ L_disc + L_trace = L_target ∧ L_disc < L_target) := by
   have hnull :
       let T (u : R) : R := CR.add (CR.add T0 (CR.mul g1 u)) (CR.mul g2 (CR.mul u u))
       let p1 := x
@@ -15091,7 +15178,11 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
   have hL_sum : (L_target - L_trace) + L_trace = L_target := by
     rw [OrderedField.sub_def, OrderedField.add_assoc, OrderedField.neg_add_cancel,
         OrderedField.add_zero]
-  exact ⟨hsub_zero, hL_pos, hL_sum⟩
+  have hL_disc_lt : L_target - L_trace < L_target := by
+    have h1 := m190_s08_of_add_lt_add_right hL_trace_pos (L_target - L_trace)
+    rw [zero_add, OrderedField.add_comm L_trace (L_target - L_trace), hL_sum] at h1
+    exact h1
+  exact ⟨hsub_zero, hL_pos, hL_sum, hL_disc_lt⟩
 
 #print axioms m190_s08_sb_walk_unimodular
 #print axioms m190_s08_coarse_two_cap_bregman_identity_ring
@@ -19551,10 +19642,24 @@ theorem m190_photovoltaic_multisystem_master_synthesis
     -- (S01) Non-reciprocal Cayley chiral circulator asymmetry over GF(5)
     (m190_s01_chiralCirculatorS univGF5CommRingCore .p2 .p1 ≠
      m190_s01_chiralCirculatorS univGF5CommRingCore .p1 .p2) ∧
-    -- (S02) Inline fuse blowout collapse
-    ((0 : F) * V_str = 0 ∧ V_load * ((0 : F) * V_str) = 0) ∧
-    -- (S03) GF(5) imaginary fourth root of unity z3^2 = -z1
-    (univGF5CommRingCore.mul GF5.z3 GF5.z3 = univGF5CommRingCore.neg GF5.z1) ∧
+    -- (S02) Weakest-cell series string current bottleneck & bypass mismatch dissipation
+    ((∀ (I_ph loss_k : Fin 2 → F) (I_str : F),
+        (∀ k, I_str = I_ph k - loss_k k) →
+        (∀ k, (0 : F) ≤ loss_k k) →
+        I_ph ⟨0, Nat.succ_pos 1⟩ < I_ph ⟨1, Nat.lt_succ_self 1⟩ →
+        (0 : F) < V_str →
+        I_str ≤ I_ph ⟨0, Nat.succ_pos 1⟩ ∧
+        I_str < I_ph ⟨1, Nat.lt_succ_self 1⟩ ∧
+        (0 : F) < V_str * (I_ph ⟨1, Nat.lt_succ_self 1⟩ - I_ph ⟨0, Nat.succ_pos 1⟩)) ∧
+     V_load * ((0 : F) * V_str) = 0) ∧
+    -- (S03) GF(5) 5-phase constant-energy dust-shield zero-DC & bilateral Wronskian invariant
+    (m190_s03_sum5 (m190_s03_modeC (F := F)) = 0 ∧
+     m190_s03_sum5 (m190_s03_modeS (F := F)) = 0 ∧
+     m190_s03_dot5 (m190_s03_modeC (F := F)) (m190_s03_modeS (F := F)) = 0 ∧
+     (let ten : F := (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
+                       ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one))) +
+                      (OrderedField.one + OrderedField.one)
+      m190_s03_wronskian (F := F) .z1 .z2 = ten + ten)) ∧
     -- (S04) CPA-EP2 100% absorption & GF(5) zero-reflection witness
     (m190_s04_absorptionEfficiency γ_rad γ_rad = 1 ∧
      m190_s04_cpaReflectionFactor univGF5CommRingCore GF5.z3 GF5.z1 = GF5.z0) ∧
@@ -19589,8 +19694,13 @@ theorem m190_photovoltaic_multisystem_master_synthesis
             (m190_s10_quatNormSq univGF5CommRingCore q2))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (m190_s01_gf5_chiral_cayley_circulator_witness).2.2.2.2.1
-  · exact m190_s02_inline_series_fuse_blow_total_string_blackout_nogo V_str V_load
-  · exact m190_s03_gf5_commring_and_imaginary_root.1
+  · refine ⟨?_, (m190_s02_inline_series_fuse_blow_total_string_blackout_nogo V_str V_load).2⟩
+    intro I_ph loss_k I_str h_kcl h_fwd h_shade h_Vstr
+    exact m190_s02_series_string_weakest_cell_bottleneck_nogo
+      I_ph loss_k I_str V_str ⟨0, Nat.succ_pos 1⟩ ⟨1, Nat.lt_succ_self 1⟩ h_kcl h_fwd h_shade h_Vstr
+  · have hds := m190_s03_gf5_constant_energy_dust_shield (F := F) 1 0 1 1 1 1
+      (by unfold sq; rw [mul_one, mul_zero, add_zero])
+    exact ⟨hds.1, hds.2.1, hds.2.2.2.1, hds.2.2.2.2.2.1⟩
   · exact ⟨(m190_s04_cpa_hundred_percent_and_gf5_lift h_rad).1.2.2,
            (m190_s04_cpa_hundred_percent_and_gf5_lift h_rad).2⟩
   · exact m190_s05_gf5_fermat_boltzmann_diurnal_period4.2.2.1
@@ -19608,8 +19718,9 @@ theorem m190_photovoltaic_multisystem_master_synthesis
   · refine ⟨?_, ?_⟩
     · intro path
       exact (m190_s08_sb_walk_unimodular univGF5CommRingCore path).1
-    · exact (m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
-        (univNoFToCommRingCore F) (0 : F) (0 : F) (0 : F) (1 : F) L_trace L_target hL_pos hL_lt).2
+    · have htm := m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
+        (univNoFToCommRingCore F) (0 : F) (0 : F) (0 : F) (1 : F) L_trace L_target hL_pos hL_lt
+      exact ⟨htm.2.1, htm.2.2.1⟩
   · exact m190_s09_gf5_posicast_two_step_witness.1
   · have hp1 := m190_s10_projective_p1_gf5_six_band_mobius_spectral_router V_p1 I_p1 Imin hVp1 hIp1 p0 hgt
     refine ⟨hp1.1, hp1.2.2.2.2.2.2, ?_⟩
@@ -19618,5 +19729,61 @@ theorem m190_photovoltaic_multisystem_master_synthesis
       univGF5CommRingCore q1 q2 q1).2.2.2.2
 
 #print axioms AxiomaticCircuits.m190_photovoltaic_multisystem_master_synthesis
+
+-- Complete #print axioms coverage for all public M190 theorems
+#print axioms AxiomaticCircuits.m190_s04_zero_lt_one
+#print axioms AxiomaticCircuits.m190_s04_two_mul
+#print axioms AxiomaticCircuits.m190_s04_add_div
+#print axioms AxiomaticCircuits.m190_s04_sub_div
+#print axioms AxiomaticCircuits.m190_s04_zero_div
+#print axioms AxiomaticCircuits.m190_s04_zero_sub
+#print axioms AxiomaticCircuits.m190_s04_sub_eq_zero_mp
+#print axioms AxiomaticCircuits.m190_s04_add_lt_add_left
+#print axioms AxiomaticCircuits.m190_s04_add_lt_add_right
+#print axioms AxiomaticCircuits.m190_s04_sub_pos_iff_lt
+#print axioms AxiomaticCircuits.m190_s04_sub_lt_sub_right
+#print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left
+#print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right
+#print axioms AxiomaticCircuits.m190_s04_powF_pos
+#print axioms AxiomaticCircuits.m190_s04_powF_mul
+#print axioms AxiomaticCircuits.m190_s04_sub_sub_sub_comm
+#print axioms AxiomaticCircuits.m190_s04_add_sub_add_comm
+#print axioms AxiomaticCircuits.m190_s04_sq_sub_add_four_mul
+#print axioms AxiomaticCircuits.m190_s04_sq_div
+#print axioms AxiomaticCircuits.m190_s04_div_lt_iff_lt_mul
+#print axioms AxiomaticCircuits.m190_s04_div_lt_div_of_pos_denom
+#print axioms AxiomaticCircuits.m190_s04_diff_sq
+#print axioms AxiomaticCircuits.m190_s04_ring_add_left_cancel
+#print axioms AxiomaticCircuits.m190_s04_ring_zero_mul
+#print axioms AxiomaticCircuits.m190_s04_ring_mul_zero
+#print axioms AxiomaticCircuits.m190_s04_ring_mul_neg
+#print axioms AxiomaticCircuits.m190_s04_powK_add
+#print axioms AxiomaticCircuits.m190_s04_mul_zeroK
+#print axioms AxiomaticCircuits.m190_s04_powK_ne_zero
+#print axioms AxiomaticCircuits.m190_s04_ring_diff_sq
+#print axioms AxiomaticCircuits.m190_s04_ring_neg_add
+#print axioms AxiomaticCircuits.m190_s05_dark_opposition_is_diode
+#print axioms AxiomaticCircuits.m190_s05_janus_current_strict_anti
+#print axioms AxiomaticCircuits.m190_s08_sb_mediant_det_left_right
+#print axioms AxiomaticCircuits.m190_s08_sb_walk_det_invariant
+#print axioms AxiomaticCircuits.m190_s09_nof_sub_self
+#print axioms AxiomaticCircuits.m190_s09_nof_add_left_cancel
+#print axioms AxiomaticCircuits.m190_s09_nof_zero_mul
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_zero
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_neg
+#print axioms AxiomaticCircuits.m190_s09_nof_neg_mul
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_sub
+#print axioms AxiomaticCircuits.m190_s09_nof_sub_mul
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_div_cancel_right
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_div_cancel_left
+#print axioms AxiomaticCircuits.m190_s09_nof_mul_ne_zero
+#print axioms AxiomaticCircuits.m190_s09_nof_eq_of_mul_left_cancel
+#print axioms AxiomaticCircuits.m190_s09_of_two_mul
+#print axioms AxiomaticCircuits.m190_s09_of_add_lt_add_left_zero
+#print axioms AxiomaticCircuits.m190_s09_of_le_of_eq
+#print axioms AxiomaticCircuits.m190_s09_of_lt_trichotomy
+#print axioms AxiomaticCircuits.m190_s09_of_eq_of_mul_left_cancel
+#print axioms AxiomaticCircuits.m190_s09_of_sub_sub_sub_cancel_left
+#print axioms AxiomaticCircuits.m190_s09_of_pvLoadCurrent_diff
 
 end AxiomaticCircuits

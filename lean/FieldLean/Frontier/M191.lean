@@ -4484,6 +4484,315 @@ theorem t05_borr_gf5_certificate :
     t05_borrEMF3 C .z1 μ .z2 .z3 ≠ .z0 := by
   refine ⟨rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩ <;> (intro h; cases h)
 
+/-! ## Section 3B: Explicit 2-Component Crossing Tags & Non-Abelian 3×3 Heisenberg / Magnus Representation -/
+
+/-- Oriented crossing with explicit 2-component strand tags `overComp, underComp : Fin 2`.
+    Self-crossings (`overComp = underComp`) are filtered out of inter-component linking. -/
+structure t05_BicomponentCrossing where
+  overComp  : Fin 2
+  underComp : Fin 2
+  sign      : t05_CrossingSign
+
+/-- Inter-component predicate returning `true` iff the two crossing strands belong to distinct components. -/
+def t05_isInterComponent (c : t05_BicomponentCrossing) : Bool :=
+  match c.overComp.val, c.underComp.val with
+  | 0, 1 => true
+  | 1, 0 => true
+  | _, _ => false
+
+/-- Contribution of a single tagged crossing to the inter-component Gauss linking number. -/
+def t05_evalBicomponentCrossing {R : Type u} (C : m177_CommRingCore R)
+    (c : t05_BicomponentCrossing) : R :=
+  if t05_isInterComponent c then t05_evalSign C c.sign else C.zero
+
+/-- Discrete Gauss linking form filtering strictly to inter-component crossings (`overComp ≠ underComp`). -/
+def t05_bicompGaussLink {R : Type u} (C : m177_CommRingCore R) :
+    List t05_BicomponentCrossing → R
+  | [] => C.zero
+  | c :: cs => C.add (t05_evalBicomponentCrossing C c) (t05_bicompGaussLink C cs)
+
+theorem t05_bicompGaussLink_append {R : Type u} (C : m177_CommRingCore R)
+    (l₁ l₂ : List t05_BicomponentCrossing) :
+    t05_bicompGaussLink C (l₁ ++ l₂) =
+      C.add (t05_bicompGaussLink C l₁) (t05_bicompGaussLink C l₂) := by
+  induction l₁ with
+  | nil =>
+    exact (C.zero_add (t05_bicompGaussLink C l₂)).symm
+  | cons c cs ih =>
+    change C.add (t05_evalBicomponentCrossing C c) (t05_bicompGaussLink C (cs ++ l₂)) =
+           C.add (C.add (t05_evalBicomponentCrossing C c) (t05_bicompGaussLink C cs))
+                 (t05_bicompGaussLink C l₂)
+    rw [ih, C.add_assoc]
+
+/-- **Theorem 3E (Reidemeister I Self-Crossing Vanishing)**: a self-crossing
+    (`overComp = underComp`) contributes `0` anywhere in a 2-component link diagram. -/
+theorem t05_bicomp_r1_self_zero {R : Type u} (C : m177_CommRingCore R)
+    (comp : Fin 2) (s : t05_CrossingSign)
+    (pre post : List t05_BicomponentCrossing) :
+    t05_bicompGaussLink C (pre ++ ⟨comp, comp, s⟩ :: post) =
+      t05_bicompGaussLink C (pre ++ post) := by
+  have hself : t05_evalBicomponentCrossing C ⟨comp, comp, s⟩ = C.zero := by
+    unfold t05_evalBicomponentCrossing t05_isInterComponent
+    cases comp with
+    | mk v hv =>
+      cases v with
+      | zero => rfl
+      | succ v' =>
+        cases v' with
+        | zero => rfl
+        | succ v'' =>
+          exact False.elim (Nat.not_lt_zero _ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hv)))
+  rw [t05_bicompGaussLink_append C pre (⟨comp, comp, s⟩ :: post)]
+  rw [t05_bicompGaussLink_append C pre post]
+  change C.add (t05_bicompGaussLink C pre)
+               (C.add (t05_evalBicomponentCrossing C ⟨comp, comp, s⟩)
+                      (t05_bicompGaussLink C post)) =
+         C.add (t05_bicompGaussLink C pre) (t05_bicompGaussLink C post)
+  rw [hself, C.zero_add]
+
+/-- Opposite-sign inter-component bigon pair (Reidemeister II move). -/
+def t05_bicompR2Pair (a b : Fin 2) (s : t05_CrossingSign) : List t05_BicomponentCrossing :=
+  [⟨a, b, s⟩, ⟨a, b, t05_flipSign s⟩]
+
+/-- **Theorem 3F (Reidemeister II Bicomponent Bigon Cancellation)**. -/
+theorem t05_bicomp_r2_invariant {R : Type u} (C : m177_CommRingCore R)
+    (a b : Fin 2) (s : t05_CrossingSign)
+    (pre post : List t05_BicomponentCrossing) :
+    t05_bicompGaussLink C (pre ++ t05_bicompR2Pair a b s ++ post) =
+      t05_bicompGaussLink C (pre ++ post) := by
+  have hpair : t05_bicompGaussLink C (t05_bicompR2Pair a b s) = C.zero := by
+    unfold t05_bicompR2Pair
+    change C.add (t05_evalBicomponentCrossing C ⟨a, b, s⟩)
+                 (C.add (t05_evalBicomponentCrossing C ⟨a, b, t05_flipSign s⟩) C.zero) = C.zero
+    rw [C.add_zero]
+    unfold t05_evalBicomponentCrossing
+    cases h : t05_isInterComponent ⟨a, b, s⟩ with
+    | false =>
+      have h' : t05_isInterComponent ⟨a, b, t05_flipSign s⟩ = false := h
+      rw [h']
+      exact C.zero_add C.zero
+    | true =>
+      have h' : t05_isInterComponent ⟨a, b, t05_flipSign s⟩ = true := h
+      rw [h']
+      cases s
+      · exact C.add_neg_cancel C.one
+      · exact C.neg_add_cancel C.one
+  rw [t05_bicompGaussLink_append C (pre ++ t05_bicompR2Pair a b s) post]
+  rw [t05_bicompGaussLink_append C pre (t05_bicompR2Pair a b s)]
+  rw [hpair, C.add_zero]
+  rw [t05_bicompGaussLink_append C pre post]
+
+/-- **Theorem 3G (Reidemeister III 3-Strand Slide Commutation on Bicomponent Crossings)**. -/
+theorem t05_bicomp_r3_invariant {R : Type u} (C : m177_CommRingCore R)
+    (c₁ c₂ c₃ : t05_BicomponentCrossing)
+    (pre post : List t05_BicomponentCrossing) :
+    t05_bicompGaussLink C (pre ++ c₁ :: c₂ :: c₃ :: post) =
+      t05_bicompGaussLink C (pre ++ c₂ :: c₃ :: c₁ :: post) := by
+  have hswap : ∀ (x y : t05_BicomponentCrossing) (p q : List t05_BicomponentCrossing),
+      t05_bicompGaussLink C (p ++ x :: y :: q) = t05_bicompGaussLink C (p ++ y :: x :: q) := by
+    intro x y p q
+    rw [t05_bicompGaussLink_append C p (x :: y :: q)]
+    rw [t05_bicompGaussLink_append C p (y :: x :: q)]
+    change C.add (t05_bicompGaussLink C p)
+                 (C.add (t05_evalBicomponentCrossing C x)
+                        (C.add (t05_evalBicomponentCrossing C y) (t05_bicompGaussLink C q))) =
+           C.add (t05_bicompGaussLink C p)
+                 (C.add (t05_evalBicomponentCrossing C y)
+                        (C.add (t05_evalBicomponentCrossing C x) (t05_bicompGaussLink C q)))
+    rw [t05_ring_add_left_comm C (t05_evalBicomponentCrossing C x)
+          (t05_evalBicomponentCrossing C y) (t05_bicompGaussLink C q)]
+  calc
+    t05_bicompGaussLink C (pre ++ c₁ :: c₂ :: c₃ :: post)
+        = t05_bicompGaussLink C (pre ++ c₂ :: c₁ :: c₃ :: post) :=
+          hswap c₁ c₂ pre (c₃ :: post)
+    _ = t05_bicompGaussLink C ((pre ++ [c₂]) ++ c₁ :: c₃ :: post) := by
+          rw [t05_list_append_assoc]; rfl
+    _ = t05_bicompGaussLink C ((pre ++ [c₂]) ++ c₃ :: c₁ :: post) :=
+          hswap c₁ c₃ (pre ++ [c₂]) post
+    _ = t05_bicompGaussLink C (pre ++ c₂ :: c₃ :: c₁ :: post) := by
+          rw [t05_list_append_assoc]; rfl
+
+/-- Non-abelian `3 × 3` upper-unitriangular Heisenberg / Magnus matrix group `Heis₃(R)`
+    representing `[[1, e12, e13], [0, 1, e23], [0, 0, 1]]`. -/
+structure t05_Heisenberg3 (R : Type u) where
+  e12 : R
+  e23 : R
+  e13 : R
+
+/-- Identity matrix `I₃` in `Heis₃(R)`. -/
+def t05_heisId {R : Type u} (C : m177_CommRingCore R) : t05_Heisenberg3 R :=
+  ⟨C.zero, C.zero, C.zero⟩
+
+/-- Non-commutative upper-unitriangular matrix multiplication in `Heis₃(R)`. -/
+def t05_heisMul {R : Type u} (C : m177_CommRingCore R)
+    (A B : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
+  ⟨C.add A.e12 B.e12,
+   C.add A.e23 B.e23,
+   C.add (C.add A.e13 B.e13) (C.mul A.e12 B.e23)⟩
+
+/-- Exact matrix inverse in `Heis₃(R)`: `[[1, -a, -c + ab], [0, 1, -b], [0, 0, 1]]`. -/
+def t05_heisInv {R : Type u} (C : m177_CommRingCore R)
+    (A : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
+  ⟨C.neg A.e12,
+   C.neg A.e23,
+   C.add (C.neg A.e13) (C.mul A.e12 A.e23)⟩
+
+/-- Group commutator `[A, B] = A · B · A⁻¹ · B⁻¹` in `Heis₃(R)`. -/
+def t05_heisComm {R : Type u} (C : m177_CommRingCore R)
+    (A B : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
+  t05_heisMul C (t05_heisMul C (t05_heisMul C A B) (t05_heisInv C A)) (t05_heisInv C B)
+
+theorem t05_heis_mul_assoc {R : Type u} (C : m177_CommRingCore R)
+    (A B D : t05_Heisenberg3 R) :
+    t05_heisMul C (t05_heisMul C A B) D = t05_heisMul C A (t05_heisMul C B D) := by
+  cases A with
+  | mk a12 a23 a13 =>
+    cases B with
+    | mk b12 b23 b13 =>
+      cases D with
+      | mk d12 d23 d13 =>
+        unfold t05_heisMul
+        have h12 : C.add (C.add a12 b12) d12 = C.add a12 (C.add b12 d12) :=
+          C.add_assoc a12 b12 d12
+        have h23 : C.add (C.add a23 b23) d23 = C.add a23 (C.add b23 d23) :=
+          C.add_assoc a23 b23 d23
+        have h13 :
+            C.add (C.add (C.add (C.add a13 b13) (C.mul a12 b23)) d13)
+                  (C.mul (C.add a12 b12) d23) =
+            C.add (C.add a13 (C.add (C.add b13 d13) (C.mul b12 d23)))
+                  (C.mul a12 (C.add b23 d23)) := by
+          rw [C.right_distrib a12 b12 d23, C.left_distrib a12 b23 d23]
+          calc
+            C.add (C.add (C.add (C.add a13 b13) (C.mul a12 b23)) d13)
+                  (C.add (C.mul a12 d23) (C.mul b12 d23))
+                = C.add (C.add (C.add a13 b13) d13)
+                        (C.add (C.mul a12 b23) (C.add (C.mul a12 d23) (C.mul b12 d23))) := by
+                  rw [C.add_assoc (C.add a13 b13) (C.mul a12 b23) d13,
+                      C.add_comm (C.mul a12 b23) d13,
+                      ← C.add_assoc (C.add a13 b13) d13 (C.mul a12 b23),
+                      C.add_assoc]
+            _ = C.add (C.add a13 (C.add b13 d13))
+                      (C.add (C.mul b12 d23) (C.add (C.mul a12 b23) (C.mul a12 d23))) := by
+                  rw [C.add_assoc a13 b13 d13,
+                      C.add_comm (C.mul a12 d23) (C.mul b12 d23),
+                      t05_ring_add_left_comm C (C.mul a12 b23) (C.mul b12 d23) (C.mul a12 d23)]
+            _ = C.add (C.add a13 (C.add (C.add b13 d13) (C.mul b12 d23)))
+                      (C.add (C.mul a12 b23) (C.mul a12 d23)) := by
+                  rw [← C.add_assoc (C.add a13 (C.add b13 d13)) (C.mul b12 d23),
+                      C.add_assoc a13 (C.add b13 d13) (C.mul b12 d23)]
+        rw [h12, h23, h13]
+
+theorem t05_heis_mul_left_inv {R : Type u} (C : m177_CommRingCore R)
+    (A : t05_Heisenberg3 R) :
+    t05_heisMul C (t05_heisInv C A) A = t05_heisId C := by
+  cases A with
+  | mk a12 a23 a13 =>
+    unfold t05_heisMul t05_heisInv t05_heisId
+    have h12 : C.add (C.neg a12) a12 = C.zero := C.neg_add_cancel a12
+    have h23 : C.add (C.neg a23) a23 = C.zero := C.neg_add_cancel a23
+    have h13 : C.add (C.add (C.add (C.neg a13) (C.mul a12 a23)) a13) (C.mul (C.neg a12) a23) = C.zero := by
+      rw [t05_ring_neg_mul C a12 a23]
+      calc
+        C.add (C.add (C.add (C.neg a13) (C.mul a12 a23)) a13) (C.neg (C.mul a12 a23))
+            = C.add (C.add (C.neg a13) a13) (C.add (C.mul a12 a23) (C.neg (C.mul a12 a23))) := by
+              rw [C.add_assoc (C.neg a13) (C.mul a12 a23) a13,
+                  C.add_comm (C.mul a12 a23) a13,
+                  ← C.add_assoc (C.neg a13) a13 (C.mul a12 a23),
+                  C.add_assoc]
+        _ = C.add C.zero C.zero := by
+              rw [C.neg_add_cancel a13, C.add_neg_cancel (C.mul a12 a23)]
+        _ = C.zero := C.zero_add C.zero
+    rw [h12, h23, h13]
+
+theorem t05_heis_mul_right_inv {R : Type u} (C : m177_CommRingCore R)
+    (A : t05_Heisenberg3 R) :
+    t05_heisMul C A (t05_heisInv C A) = t05_heisId C := by
+  cases A with
+  | mk a12 a23 a13 =>
+    unfold t05_heisMul t05_heisInv t05_heisId
+    have h12 : C.add a12 (C.neg a12) = C.zero := C.add_neg_cancel a12
+    have h23 : C.add a23 (C.neg a23) = C.zero := C.add_neg_cancel a23
+    have h13 : C.add (C.add a13 (C.add (C.neg a13) (C.mul a12 a23))) (C.mul a12 (C.neg a23)) = C.zero := by
+      rw [t05_ring_mul_neg C a12 a23,
+          ← C.add_assoc a13 (C.neg a13) (C.mul a12 a23),
+          C.add_neg_cancel a13, C.zero_add,
+          C.add_neg_cancel (C.mul a12 a23)]
+    rw [h12, h23, h13]
+
+/-- Loop-1 meridian holonomy generator `g₁(I₁) = [[1, I₁, 0], [0, 1, 0], [0, 0, 1]]`. -/
+def t05_loopGen1 {R : Type u} (C : m177_CommRingCore R) (I₁ : R) : t05_Heisenberg3 R :=
+  ⟨I₁, C.zero, C.zero⟩
+
+/-- Loop-2 meridian holonomy generator `g₂(I₂) = [[1, 0, 0], [0, 1, I₂], [0, 0, 1]]`. -/
+def t05_loopGen2 {R : Type u} (C : m177_CommRingCore R) (I₂ : R) : t05_Heisenberg3 R :=
+  ⟨C.zero, I₂, C.zero⟩
+
+/-- Borromean commutator holonomy `[g₁(I₁), g₂(I₂)] ∈ Heis₃(R)`. -/
+def t05_borrHolonomy {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) : t05_Heisenberg3 R :=
+  t05_heisComm C (t05_loopGen1 C I₁) (t05_loopGen2 C I₂)
+
+/-- **Theorem 3H (Exact Non-Abelian Magnus Commutator Identity for the Borromean Rings)**:
+    `[g₁(I₁), g₂(I₂)] = [[1, 0, I₁·I₂], [0, 1, 0], [0, 0, 1]]`.
+    Both pairwise abelian linking entries vanish identically (`e12 = 0`, `e23 = 0`), while
+    the `(1, 3)` Magnus slot carries the exact Milnor triple-linking invariant `I₁ · I₂`. -/
+theorem t05_borrHolonomy_eq {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+    t05_borrHolonomy C I₁ I₂ = ⟨C.zero, C.zero, C.mul I₁ I₂⟩ := by
+  have hneg0 : C.neg C.zero = C.zero := (t05_ring_neg_unique C (C.add_zero C.zero)).symm
+  unfold t05_borrHolonomy t05_heisComm t05_heisMul t05_heisInv t05_loopGen1 t05_loopGen2
+  dsimp only
+  have h12 : C.add (C.add (C.add I₁ C.zero) (C.neg I₁)) (C.neg C.zero) = C.zero := by
+    rw [hneg0, C.add_zero, C.add_zero, C.add_neg_cancel]
+  have h23 : C.add (C.add (C.add C.zero I₂) (C.neg C.zero)) (C.neg I₂) = C.zero := by
+    rw [hneg0, C.zero_add, C.add_zero, C.add_neg_cancel]
+  have h13 :
+      C.add
+        (C.add
+          (C.add (C.add (C.add (C.add C.zero C.zero) (C.mul I₁ I₂))
+                        (C.add (C.neg C.zero) (C.mul I₁ C.zero)))
+                 (C.mul (C.add I₁ C.zero) (C.neg C.zero)))
+          (C.add (C.neg C.zero) (C.mul C.zero I₂)))
+        (C.mul (C.add (C.add I₁ C.zero) (C.neg I₁)) (C.neg I₂)) = C.mul I₁ I₂ := by
+    rw [hneg0, C.zero_add, C.zero_add, C.add_zero, t05_ring_mul_zero C I₁,
+        t05_ring_zero_mul C I₂, C.add_zero, C.add_zero, C.add_zero, C.add_zero,
+        C.add_neg_cancel I₁, t05_ring_zero_mul C (C.neg I₂), C.add_zero]
+  rw [h12, h23, h13]
+
+theorem t05_borrHolonomy_pairwise_zero {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+    (t05_borrHolonomy C I₁ I₂).e12 = C.zero ∧
+    (t05_borrHolonomy C I₁ I₂).e23 = C.zero := by
+  rw [t05_borrHolonomy_eq C I₁ I₂]
+  exact ⟨rfl, rfl⟩
+
+theorem t05_borrHolonomy_milnor_e13 {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+    (t05_borrHolonomy C I₁ I₂).e13 = C.mul I₁ I₂ := by
+  rw [t05_borrHolonomy_eq C I₁ I₂]
+
+/-- **Theorem 3I (Brunnian Unlinking Collapse)**: cutting loop 1 (`I₁ = 0`) or loop 2 (`I₂ = 0`)
+    collapses the entire `3 × 3` Magnus commutator matrix to the identity `I₃`. -/
+theorem t05_borrHolonomy_brunnian_unlink {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+    t05_borrHolonomy C C.zero I₂ = t05_heisId C ∧
+    t05_borrHolonomy C I₁ C.zero = t05_heisId C := by
+  constructor
+  · rw [t05_borrHolonomy_eq C C.zero I₂, t05_ring_zero_mul C I₂]; rfl
+  · rw [t05_borrHolonomy_eq C I₁ C.zero, t05_ring_mul_zero C I₁]; rfl
+
+/-- Pairing the `(1, 3)` Magnus commutator entry with loop-3 flux `I₃` recovers `t05_borrCoenergy`. -/
+theorem t05_borrCoenergy_from_holonomy {R : Type u} (C : m177_CommRingCore R)
+    (κB μ123 I₁ I₂ I₃ : R) :
+    C.mul (C.mul κB μ123) (C.mul (t05_borrHolonomy C I₁ I₂).e13 I₃) =
+      t05_borrCoenergy C κB μ123 I₁ I₂ I₃ := by
+  rw [t05_borrHolonomy_milnor_e13 C I₁ I₂]
+  unfold t05_borrCoenergy
+  rw [C.mul_assoc I₁ I₂ I₃]
+
+/-- The `(1, 3)` Magnus commutator entry directly induces `t05_borrEMF3`. -/
+theorem t05_borrEMF3_from_holonomy {R : Type u} (C : m177_CommRingCore R)
+    (κB μ123 I₁ I₂ : R) :
+    C.mul (C.mul κB μ123) (t05_borrHolonomy C I₁ I₂).e13 =
+      t05_borrEMF3 C κB μ123 I₁ I₂ := by
+  rw [t05_borrHolonomy_milnor_e13 C I₁ I₂]
+  rfl
+
 /-! ## Section 4: Kauffman Bracket / Skein State-Sum Determinant Identity on Trefoil vs Unknot -/
 
 /-- Kauffman loop value `d = -(A² + B²)` with `B = A⁻¹` (`A · B = 1`). -/
@@ -9105,66 +9414,163 @@ theorem t11_rp2_euler_one  : t11_rpNEuler 2 = 1 := rfl
 theorem t11_rp4_euler_one  : t11_rpNEuler 4 = 1 := rfl
 theorem t11_rp5_euler_zero : t11_rpNEuler 5 = 0 := rfl
 
--- Parity-driven coboundary operator d_k : C^k(RPⁿ) → C^{k+1}(RPⁿ)
--- For even k: d_k(x) = 0; for odd k: d_k(x) = x + x = 2x
-def t11_rpND {R : Type u} (C : m177_CommRingCore R) (k : Nat) (x : R) : R :=
-  if t11_isEven k then C.zero else C.add x x
-
 theorem t11_isEven_succ (k : Nat) : t11_isEven (k + 1) = !(t11_isEven k) := rfl
 
--- THEOREM 1a: Exact cochain complex nilpotency d_{k+1}(d_k x) = 0 for ALL k : Nat
--- over ANY commutative ring core m177_CommRingCore R!
-theorem t11_rpN_d_comp_zero {R : Type u} (C : m177_CommRingCore R)
-    (k : Nat) (x : R) :
-    t11_rpND C (k + 1) (t11_rpND C k x) = C.zero := by
-  dsimp [t11_rpND]
-  rw [t11_isEven_succ]
-  cases t11_isEven k with
-  | true =>
-      change C.add C.zero C.zero = C.zero
-      exact C.zero_add C.zero
-  | false =>
+/-- Closed-form Euler characteristic of real projective space `ℝP^N`:
+    `χ(ℝP^N) = ∑_{m=0}^N (-1)^m = 1` for even `N` and `0` for odd `N`. -/
+theorem t11_rpEulerChar (N : Nat) :
+    t11_rpNEuler N = if t11_isEven N then 1 else 0 := by
+  induction N with
+  | zero => rfl
+  | succ n ih =>
+    unfold t11_rpNEuler
+    rw [ih, t11_isEven_succ]
+    cases t11_isEven n with
+    | true => rfl
+    | false => rfl
+
+/-- Constructive `N`-dimensional cellular chain space of `ℝP^N` with one cell `e_m`
+    in each dimension `0 ≤ m ≤ N`: `c m` is the coefficient on `e_m`. -/
+abbrev t11_RPnChain (R : Type u) (N : Nat) := Fin (N + 1) → R
+
+/-- Alternating antipodal sign `(-1)^(m+1)` over any commutative ring core `C`:
+    `-1` for even `m`, `+1` for odd `m`. -/
+def t11_antipodalPow {R : Type u} (C : m177_CommRingCore R) : Nat → R
+  | 0 => C.neg C.one
+  | m + 1 => C.neg (t11_antipodalPow C m)
+
+private theorem t11_antipodalPow_eq_parity {R : Type u} (C : m177_CommRingCore R) (m : Nat) :
+    t11_antipodalPow C m = if t11_isEven m then C.neg C.one else C.one := by
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+    unfold t11_antipodalPow
+    rw [ih, t11_isEven_succ]
+    cases t11_isEven k with
+    | true =>
+      change C.neg (C.neg C.one) = C.one
+      exact t11_ring_add_left_cancel C (a := C.neg C.one) (b := C.neg (C.neg C.one)) (c := C.one)
+        (by rw [C.add_neg_cancel, C.neg_add_cancel])
+    | false =>
       rfl
 
--- THEOREM 1b: Explicit RP³ ≅ SO(3) 4-term CW complex C⁰ → C¹ → C² → C³
--- Top cell boundary d₂ is 0 (globally orientable 3-manifold),
--- while internal spinor torsion d₁(e) = e + e ≠ 0 (when 2e ≠ 0) traps ℤ₂ flux!
-theorem t11_rp3_orientable_with_spinor_torsion {R : Type u} (C : m177_CommRingCore R)
-    (x : R) :
-    t11_rpND C 0 x = C.zero ∧
-    t11_rpND C 1 x = C.add x x ∧
-    t11_rpND C 2 x = C.zero ∧
-    t11_rpND C 1 (t11_rpND C 0 x) = C.zero ∧
-    t11_rpND C 2 (t11_rpND C 1 x) = C.zero ∧
-    t11_rpND C 3 (t11_rpND C 2 x) = C.zero :=
-  ⟨rfl, rfl, rfl,
-   t11_rpN_d_comp_zero C 0 x,
-   t11_rpN_d_comp_zero C 1 x,
-   t11_rpN_d_comp_zero C 2 x⟩
+/-- Cellular attaching degree `1 + (-1)^(m+1)` on the `m`-cell of `ℝP^N`:
+    vanishes for even `m` (`0`) and equals `x + x` (`2x`) for odd `m`. -/
+def t11_rpCellAttachDeg {R : Type u} (C : m177_CommRingCore R) (m : Nat) (x : R) : R :=
+  if m = 0 then C.zero else if t11_isEven m then C.zero else C.add x x
 
--- THEOREM 1c: Even/Odd-Dimensional Projective Orientability Dichotomy
--- For top boundary d_{n} of RP^{n+1} (n ≥ 0):
---   - If n+1 is even (e.g. RP², RP⁴): top boundary is 2·x = x + x (non-orientable ℤ₂ torsion!)
---   - If n+1 is odd  (e.g. RP³, RP⁵): top boundary is 0 (globally orientable!)
-theorem t11_rpN_orientability_dichotomy {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (x : R) :
-    t11_isEven (n + 1) = true → t11_rpND C n x = C.add x x := by
-  intro h
-  dsimp [t11_rpND]
-  rw [t11_isEven_succ] at h
-  cases hk : t11_isEven n with
-  | true => rw [hk] at h; cases h
+theorem t11_antipodal_deg_eq_attach {R : Type u} (C : m177_CommRingCore R) (m : Nat) :
+    C.add C.one (t11_antipodalPow C m) =
+      if t11_isEven m then C.zero else C.add C.one C.one := by
+  rw [t11_antipodalPow_eq_parity C m]
+  cases t11_isEven m with
+  | true => exact C.add_neg_cancel C.one
   | false => rfl
 
-theorem t11_rpN_odd_orientable {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (x : R) :
-    t11_isEven (n + 1) = false → t11_rpND C n x = C.zero := by
-  intro h
-  dsimp [t11_rpND]
-  rw [t11_isEven_succ] at h
-  cases hk : t11_isEven n with
-  | true => rfl
-  | false => rw [hk] at h; cases h
+/-- Constructive cellular boundary operator `∂ : C_*(ℝP^N; R) → C_*(ℝP^N; R)` mapping
+    each `(m+1)`-cell (`m + 1 ≤ N`) onto the `m`-cell with degree `1 + (-1)^(m+2)`
+    (and `0` at the top index `m = N` where no `(N+1)`-cell exists). -/
+def t11_rpBoundary {R : Type u} (C : m177_CommRingCore R) (N : Nat)
+    (c : t11_RPnChain R N) : t11_RPnChain R N :=
+  fun idx =>
+    if h : idx.val + 1 < N + 1 then
+      C.mul (C.add C.one (t11_antipodalPow C (idx.val + 1))) (c ⟨idx.val + 1, h⟩)
+    else
+      C.zero
+
+/-- Basis `k`-cell chain `e_k ∈ C_*(ℝP^N; R)` with coefficient `1` at `k` and `0` elsewhere. -/
+def t11_rpUnitCell {R : Type u} (C : m177_CommRingCore R) (N : Nat)
+    (k : Fin (N + 1)) : t11_RPnChain R N :=
+  fun i => if i.val = k.val then C.one else C.zero
+
+/-- **Theorem 1a (Arbitrary-Dimension CW Chain Complex Nilpotency `∂ ∘ ∂ = 0`)**:
+    for ALL dimensions `N : Nat`, ALL chains `c : t11_RPnChain R N`, and ALL cell indices
+    `idx : Fin (N + 1)` over any commutative ring core `m177_CommRingCore R`,
+    `∂(∂(c)) = 0`. -/
+theorem t11_rpBoundary_sq_zero {R : Type u} (C : m177_CommRingCore R)
+    (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
+    t11_rpBoundary C N (t11_rpBoundary C N c) idx = C.zero := by
+  unfold t11_rpBoundary
+  split
+  · rename_i h1
+    split
+    · rename_i h2
+      rw [t11_antipodal_deg_eq_attach C (idx.val + 1),
+          t11_antipodal_deg_eq_attach C (idx.val + 1 + 1),
+          t11_isEven_succ (idx.val + 1)]
+      cases t11_isEven (idx.val + 1) with
+      | true =>
+        exact t11_ring_zero_mul C _
+      | false =>
+        change C.mul (C.add C.one C.one) (C.mul C.zero (c ⟨idx.val + 1 + 1, h2⟩)) = C.zero
+        rw [t11_ring_zero_mul C _, t11_ring_mul_zero C _]
+    · exact t11_ring_mul_zero C _
+  · rfl
+
+private theorem t11_isEven_double (m : Nat) : t11_isEven (2 * m) = true := by
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+    have hstep : 2 * (k + 1) = (2 * k + 1) + 1 := by
+      rw [Nat.mul_succ]
+    rw [hstep, t11_isEven_succ, t11_isEven_succ, ih]
+    rfl
+
+/-- **Theorem 1b (Odd-Cell 2-Torsion Boundary)**: for every odd cell `e_{2m+1}` (`2m+1 ≤ N`),
+    `∂(e_{2m+1}) = (1 + 1) • e_{2m}`, generating `2`-torsion in `H_{2m}(ℝP^N; R)`. -/
+theorem t11_rpBoundary_odd_cell_torsion {R : Type u} (C : m177_CommRingCore R)
+    (N m : Nat) (hm : 2 * m + 1 < N + 1) :
+    let e := t11_rpUnitCell C N ⟨2 * m + 1, hm⟩
+    t11_rpBoundary C N e ⟨2 * m, Nat.lt_of_succ_lt hm⟩ = C.add C.one C.one ∧
+    ∀ idx : Fin (N + 1), idx.val ≠ 2 * m → t11_rpBoundary C N e idx = C.zero := by
+  intro e
+  constructor
+  · unfold t11_rpBoundary
+    rw [dif_pos hm]
+    dsimp only [e, t11_rpUnitCell]
+    rw [if_pos rfl, C.mul_one, t11_antipodal_deg_eq_attach C (2 * m + 1),
+        t11_isEven_succ (2 * m), t11_isEven_double m]
+    rfl
+  · intro idx hne
+    unfold t11_rpBoundary
+    split
+    · rename_i hlt
+      dsimp only [e, t11_rpUnitCell]
+      have hne' : idx.val + 1 ≠ 2 * m + 1 := fun heq => hne (congrArg Nat.pred heq)
+      rw [if_neg hne', t11_ring_mul_zero C _]
+    · rfl
+
+/-- **Theorem 1c (Even-Cell Cycle Property)**: for every even cell `e_{2m}` (`2m ≤ N`),
+    `∂(e_{2m}) = 0` identically in every dimension `N`. -/
+theorem t11_rpBoundary_even_cell_cycle {R : Type u} (C : m177_CommRingCore R)
+    (N m : Nat) (hm : 2 * m < N + 1) (idx : Fin (N + 1)) :
+    t11_rpBoundary C N (t11_rpUnitCell C N ⟨2 * m, hm⟩) idx = C.zero := by
+  unfold t11_rpBoundary
+  split
+  · rename_i hlt
+    dsimp only [t11_rpUnitCell]
+    cases Nat.decEq (idx.val + 1) (2 * m) with
+    | isTrue heq =>
+      rw [if_pos heq, C.mul_one, t11_antipodal_deg_eq_attach C (idx.val + 1),
+          heq, t11_isEven_double m]
+      rfl
+    | isFalse heq =>
+      rw [if_neg heq, t11_ring_mul_zero C _]
+  · rfl
+
+/-- **Theorem 1d (Characteristic-2 Differential Collapse)**: whenever `1 + 1 = 0` in `R`,
+    the entire `ℝP^N` cellular boundary operator vanishes identically. -/
+theorem t11_rpBoundary_char2_vanish {R : Type u} (C : m177_CommRingCore R)
+    (hchar2 : C.add C.one C.one = C.zero) (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
+    t11_rpBoundary C N c idx = C.zero := by
+  unfold t11_rpBoundary
+  split
+  · rename_i hlt
+    rw [t11_antipodal_deg_eq_attach C (idx.val + 1)]
+    cases t11_isEven (idx.val + 1) with
+    | true => exact t11_ring_zero_mul C _
+    | false => rw [hchar2]; exact t11_ring_zero_mul C _
+  · rfl
 
 -- ----------------------------------------------------------------------------
 -- Section 3: ComplexExt Broadband AC All-Pass X-Lattice Unitarity Theorem
@@ -9219,14 +9625,29 @@ theorem t11_xlattice_allpass_unitarity {F : Type u} [OrderedField F] (Z0 x : F) 
   dsimp [t11_cxNormSq, t11_xlatticeNum, t11_xlatticeDen]
   rw [neg_mul_neg x x]
 
--- THEOREM 2c: Strictly nonnegative denominator norm squared when Z₀ > 0 (never singular at any x!)
+-- THEOREM 2c: Strictly positive (and non-zero) denominator norm squared when Z₀ > 0!
 theorem t11_xlattice_den_pos {F : Type u} [OrderedField F]
-    (Z0 x : F) (_hZ0 : (0 : F) < Z0) :
-    (0 : F) ≤ t11_cxNormSq (t11_xlatticeDen Z0 x) := by
+    (Z0 x : F) (hZ0 : (0 : F) < Z0) :
+    (0 : F) < t11_cxNormSq (t11_xlatticeDen Z0 x) ∧
+    t11_cxNormSq (t11_xlatticeDen Z0 x) ≠ (0 : F) := by
   dsimp [t11_cxNormSq, t11_xlatticeDen]
-  have hZ0sq : (0 : F) ≤ Z0 * Z0 := sq_nonneg Z0
+  have hZ0sq : (0 : F) < Z0 * Z0 := OrderedField.mul_pos hZ0 hZ0
   have hxsq : (0 : F) ≤ x * x := sq_nonneg x
-  exact add_nonneg hZ0sq hxsq
+  have hlt : (0 : F) < Z0 * Z0 + x * x := by
+    cases (OrderedField.le_def (0 : F) (x * x)).mp hxsq with
+    | inl hxpos =>
+      have hstep : Z0 * Z0 + (0 : F) < Z0 * Z0 + x * x :=
+        OrderedField.add_lt_add_left hxpos (Z0 * Z0)
+      rw [add_zero] at hstep
+      exact OrderedField.lt_trans hZ0sq hstep
+    | inr hxeq =>
+      rw [← hxeq, add_zero]
+      exact hZ0sq
+  have hne : Z0 * Z0 + x * x ≠ (0 : F) := by
+    intro h
+    rw [h] at hlt
+    exact OrderedField.lt_irrefl (0 : F) hlt
+  exact ⟨hlt, hne⟩
 
 -- THEOREM 2d: Exact corner-frequency phase-quadrature identity (at x = Z₀, N / D = -j, 90° phase shift!)
 -- Equivalently: N = ⟨0, -1⟩ * D  (i.e. ⟨Z₀, -Z₀⟩ = ⟨0, -1⟩ * ⟨Z₀, Z₀⟩)
@@ -15117,17 +15538,306 @@ private theorem t20_of_inv_mul_eq (a b : F) (ha : a ≠ OrderedField.zero) (hb :
         rw [OrderedField.inv_mul_cancel hab]
     _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
 
+/-- Complex addition on `ComplexExt F`. -/
+def t20_c_add (a b : ComplexExt F) : ComplexExt F :=
+  ⟨a.re + b.re, a.im + b.im⟩
+
+/-- Complex subtraction on `ComplexExt F`. -/
+def t20_c_sub (a b : ComplexExt F) : ComplexExt F :=
+  ⟨a.re - b.re, a.im - b.im⟩
+
+/-- Complex multiplication on `ComplexExt F`. -/
+def t20_c_mul (a b : ComplexExt F) : ComplexExt F :=
+  ⟨a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re⟩
+
+/-- Complex squared modulus `|z|² = Re(z)² + Im(z)²`. -/
+def t20_c_normSq (z : ComplexExt F) : F :=
+  z.re * z.re + z.im * z.im
+
+/-- Complex multiplicative inverse `z⁻¹ = (Re(z) - j Im(z)) / |z|²`. -/
+def t20_c_inv (z : ComplexExt F) : ComplexExt F :=
+  ⟨z.re / t20_c_normSq z, -(z.im / t20_c_normSq z)⟩
+
+/-- `2 × 2` block complex nodal admittance Schur complement (Dirichlet-to-Neumann map):
+    `Y_DtN = Y_bb - Y_bi · Y_ii⁻¹ · Y_ib`. -/
+def t20_schur_dtn_2x2 (Ybb Ybi Yii Yib : ComplexExt F) : ComplexExt F :=
+  t20_c_sub Ybb (t20_c_mul (t20_c_mul Ybi (t20_c_inv Yii)) Yib)
+
+private theorem t20_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
+  rw [OrderedField.mul_comm (-a) b, t20_of_mul_neg b a, OrderedField.mul_comm b a]
+
+private theorem t20_of_neg_neg (a : F) : -(-a) = a :=
+  t20_of_add_left_cancel (a := -a) (by rw [OrderedField.add_neg_cancel, OrderedField.neg_add_cancel])
+
+private theorem t20_of_neg_zero : -(OrderedField.zero : F) = OrderedField.zero :=
+  t20_of_add_left_cancel (a := OrderedField.zero)
+    (by rw [OrderedField.add_neg_cancel, OrderedField.add_zero])
+
+private theorem t20_of_neg_mul_neg (a b : F) : (-a) * (-b) = a * b := by
+  rw [t20_of_mul_neg (-a) b, t20_of_neg_mul a b, t20_of_neg_neg]
+
+private theorem t20_of_sq_nonneg (a : F) : OrderedField.zero < a * a ∨ OrderedField.zero = a * a := by
+  cases OrderedField.lt_trichotomy a OrderedField.zero with
+  | inl hlt =>
+    have hna : OrderedField.zero < -a := by
+      have h := OrderedField.add_lt_add_left hlt (-a)
+      rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at h
+      exact h
+    have hp : OrderedField.zero < (-a) * (-a) := OrderedField.mul_pos hna hna
+    rw [t20_of_neg_mul_neg] at hp
+    exact Or.inl hp
+  | inr hor =>
+    cases hor with
+    | inl heq =>
+      rw [heq, t20_of_mul_zero]
+      exact Or.inr rfl
+    | inr hgt =>
+      exact Or.inl (OrderedField.mul_pos hgt hgt)
+
+private theorem t20_of_add_four_swap (a b c d : F) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [OrderedField.add_assoc a b (c + d), ← OrderedField.add_assoc b c d,
+      OrderedField.add_comm b c, OrderedField.add_assoc c b d,
+      ← OrderedField.add_assoc a c (b + d)]
+
+private theorem t20_of_neg_add (a b : F) : -(a + b) = (-a) + (-b) :=
+  t20_of_add_left_cancel (a := a + b) (by
+    rw [OrderedField.add_neg_cancel, t20_of_add_four_swap,
+        OrderedField.add_neg_cancel, OrderedField.add_neg_cancel, OrderedField.zero_add])
+
+private theorem t20_c_zero_mul_r (w : ComplexExt F) :
+    t20_c_mul w ⟨OrderedField.zero, OrderedField.zero⟩ =
+      ⟨OrderedField.zero, OrderedField.zero⟩ := by
+  cases w with
+  | mk wr wi =>
+    unfold t20_c_mul
+    dsimp only
+    rw [t20_of_mul_zero wr, t20_of_mul_zero wi,
+        OrderedField.add_zero, OrderedField.sub_def, t20_of_neg_zero, OrderedField.add_zero]
+
+private theorem t20_c_normSq_ne_zero {z : ComplexExt F}
+    (hz : z ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
+    t20_c_normSq z ≠ OrderedField.zero := by
+  intro hsum
+  cases z with
+  | mk a b =>
+    unfold t20_c_normSq at hsum
+    have ha2 : OrderedField.zero < a * a ∨ OrderedField.zero = a * a := t20_of_sq_nonneg a
+    have hb2 : OrderedField.zero < b * b ∨ OrderedField.zero = b * b := t20_of_sq_nonneg b
+    have hmul_eq0 : ∀ {x : F}, x * x = OrderedField.zero → x = OrderedField.zero := by
+      intro x hx
+      cases OrderedField.lt_trichotomy x OrderedField.zero with
+      | inl hlt =>
+        have hnx : OrderedField.zero < -x := by
+          have h := OrderedField.add_lt_add_left hlt (-x)
+          rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at h
+          exact h
+        have hp : OrderedField.zero < (-x) * (-x) := OrderedField.mul_pos hnx hnx
+        rw [t20_of_neg_mul_neg, hx] at hp
+        exact False.elim (OrderedField.lt_irrefl OrderedField.zero hp)
+      | inr hor =>
+        cases hor with
+        | inl heq => exact heq
+        | inr hgt =>
+          have hp : OrderedField.zero < x * x := OrderedField.mul_pos hgt hgt
+          rw [hx] at hp
+          exact False.elim (OrderedField.lt_irrefl OrderedField.zero hp)
+    have hboth : a * a = OrderedField.zero ∧ b * b = OrderedField.zero := by
+      cases ha2 with
+      | inl hpa =>
+        cases hb2 with
+        | inl hpb =>
+          have hstep := OrderedField.add_lt_add_left hpb (a * a)
+          rw [OrderedField.add_zero] at hstep
+          have hpos := OrderedField.lt_trans hpa hstep
+          rw [hsum] at hpos
+          exact False.elim (OrderedField.lt_irrefl OrderedField.zero hpos)
+        | inr h0b =>
+          rw [← h0b, OrderedField.add_zero] at hsum
+          rw [hsum] at hpa
+          exact False.elim (OrderedField.lt_irrefl OrderedField.zero hpa)
+      | inr h0a =>
+        rw [← h0a, OrderedField.zero_add] at hsum
+        exact ⟨h0a.symm, hsum⟩
+    have ha0 : a = OrderedField.zero := hmul_eq0 hboth.1
+    have hb0 : b = OrderedField.zero := hmul_eq0 hboth.2
+    exact hz (by rw [ha0, hb0])
+
+private theorem t20_c_mul_comm (a b : ComplexExt F) :
+    t20_c_mul a b = t20_c_mul b a := by
+  cases a with
+  | mk ar ai =>
+    cases b with
+    | mk br bi =>
+      unfold t20_c_mul
+      have hre : ar * br - ai * bi = br * ar - bi * ai := by
+        rw [OrderedField.mul_comm ar br, OrderedField.mul_comm ai bi]
+      have him : ar * bi + ai * br = br * ai + bi * ar := by
+        rw [OrderedField.mul_comm ar bi, OrderedField.mul_comm ai br,
+            OrderedField.add_comm (bi * ar) (br * ai)]
+      rw [hre, him]
+
+private theorem t20_c_one_mul (a : ComplexExt F) :
+    t20_c_mul ⟨OrderedField.one, OrderedField.zero⟩ a = a := by
+  cases a with
+  | mk ar ai =>
+    unfold t20_c_mul
+    have hre : OrderedField.one * ar - OrderedField.zero * ai = ar := by
+      rw [OrderedField.one_mul, OrderedField.mul_comm OrderedField.zero ai,
+          t20_of_mul_zero, OrderedField.sub_def, t20_of_neg_zero, OrderedField.add_zero]
+    have him : OrderedField.one * ai + OrderedField.zero * ar = ai := by
+      rw [OrderedField.one_mul, OrderedField.mul_comm OrderedField.zero ar,
+          t20_of_mul_zero, OrderedField.add_zero]
+    rw [hre, him]
+
+private theorem t20_c_mul_assoc (a b c : ComplexExt F) :
+    t20_c_mul (t20_c_mul a b) c = t20_c_mul a (t20_c_mul b c) := by
+  cases a with
+  | mk ar ai =>
+    cases b with
+    | mk br bi =>
+      cases c with
+      | mk cr ci =>
+        unfold t20_c_mul
+        have hre :
+            (ar * br - ai * bi) * cr - (ar * bi + ai * br) * ci =
+            ar * (br * cr - bi * ci) - ai * (br * ci + bi * cr) := by
+          simp only [OrderedField.sub_def, OrderedField.left_distrib, OrderedField.right_distrib,
+                     t20_of_neg_mul, t20_of_mul_neg, t20_of_neg_add, t20_of_neg_neg,
+                     OrderedField.mul_assoc]
+          rw [t20_of_add_four_swap (ar * (br * cr)) (-(ai * (bi * cr))) (-(ar * (bi * ci))) (-(ai * (br * ci)))]
+          exact congrArg (fun y => (ar * (br * cr) + -(ar * (bi * ci))) + y) (OrderedField.add_comm _ _)
+        have him :
+            (ar * br - ai * bi) * ci + (ar * bi + ai * br) * cr =
+            ar * (br * ci + bi * cr) + ai * (br * cr - bi * ci) := by
+          simp only [OrderedField.sub_def, OrderedField.left_distrib, OrderedField.right_distrib,
+                     t20_of_neg_mul, t20_of_mul_neg, OrderedField.mul_assoc]
+          rw [t20_of_add_four_swap (ar * (br * ci)) (-(ai * (bi * ci))) (ar * (bi * cr)) (ai * (br * cr))]
+          exact congrArg (fun y => (ar * (br * ci) + ar * (bi * cr)) + y) (OrderedField.add_comm _ _)
+        rw [hre, him]
+
+private theorem t20_c_mul_inv_cancel {z : ComplexExt F}
+    (hz : z ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
+    t20_c_mul z (t20_c_inv z) = ⟨OrderedField.one, OrderedField.zero⟩ := by
+  have hn : t20_c_normSq z ≠ OrderedField.zero := t20_c_normSq_ne_zero hz
+  cases z with
+  | mk a b =>
+    unfold t20_c_mul t20_c_inv t20_c_normSq
+    let n : F := a * a + b * b
+    have hre : a * (a / n) - b * (-(b / n)) = OrderedField.one := by
+      rw [OrderedField.sub_def, t20_of_mul_neg b (b / n), t20_of_neg_neg,
+          OrderedField.div_def, OrderedField.div_def,
+          ← OrderedField.mul_assoc a a (OrderedField.inv n),
+          ← OrderedField.mul_assoc b b (OrderedField.inv n),
+          ← OrderedField.right_distrib,
+          show n * OrderedField.inv n = OrderedField.one from OrderedField.mul_inv_cancel hn]
+    have him : a * (-(b / n)) + b * (a / n) = OrderedField.zero := by
+      rw [t20_of_mul_neg, OrderedField.div_def, OrderedField.div_def,
+          ← OrderedField.mul_assoc a b (OrderedField.inv n),
+          ← OrderedField.mul_assoc b a (OrderedField.inv n),
+          OrderedField.mul_comm b a, OrderedField.neg_add_cancel]
+    rw [hre, him]
+
+private theorem t20_c_inv_mul_eq {a b : ComplexExt F}
+    (ha : a ≠ ⟨OrderedField.zero, OrderedField.zero⟩)
+    (hb : b ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
+    t20_c_inv (t20_c_mul a b) = t20_c_mul (t20_c_inv a) (t20_c_inv b) := by
+  have hab : t20_c_mul a b ≠ ⟨OrderedField.zero, OrderedField.zero⟩ := by
+    intro h
+    have hinv_a : t20_c_mul (t20_c_inv a) a = ⟨OrderedField.one, OrderedField.zero⟩ := by
+      rw [t20_c_mul_comm]; exact t20_c_mul_inv_cancel ha
+    have h1 := congrArg (fun x => t20_c_mul (t20_c_inv a) x) h
+    dsimp only at h1
+    rw [← t20_c_mul_assoc, hinv_a, t20_c_one_mul, t20_c_zero_mul_r] at h1
+    exact hb h1
+  have hprod :
+      t20_c_mul (t20_c_mul a b) (t20_c_mul (t20_c_inv a) (t20_c_inv b)) =
+      ⟨OrderedField.one, OrderedField.zero⟩ := by
+    calc t20_c_mul (t20_c_mul a b) (t20_c_mul (t20_c_inv a) (t20_c_inv b))
+        = t20_c_mul (t20_c_mul a (t20_c_inv a)) (t20_c_mul b (t20_c_inv b)) := by
+          rw [t20_c_mul_assoc a b, ← t20_c_mul_assoc b (t20_c_inv a),
+              t20_c_mul_comm b (t20_c_inv a),
+              t20_c_mul_assoc (t20_c_inv a) b,
+              ← t20_c_mul_assoc a (t20_c_inv a)]
+      _ = t20_c_mul ⟨OrderedField.one, OrderedField.zero⟩ ⟨OrderedField.one, OrderedField.zero⟩ := by
+          rw [t20_c_mul_inv_cancel ha, t20_c_mul_inv_cancel hb]
+      _ = ⟨OrderedField.one, OrderedField.zero⟩ := t20_c_one_mul _
+  have hinv_ab : t20_c_mul (t20_c_inv (t20_c_mul a b)) (t20_c_mul a b) =
+      ⟨OrderedField.one, OrderedField.zero⟩ := by
+    rw [t20_c_mul_comm]; exact t20_c_mul_inv_cancel hab
+  calc t20_c_inv (t20_c_mul a b)
+      = t20_c_mul ⟨OrderedField.one, OrderedField.zero⟩ (t20_c_inv (t20_c_mul a b)) :=
+        (t20_c_one_mul _).symm
+    _ = t20_c_mul (t20_c_inv (t20_c_mul a b)) ⟨OrderedField.one, OrderedField.zero⟩ :=
+        t20_c_mul_comm _ _
+    _ = t20_c_mul (t20_c_inv (t20_c_mul a b))
+          (t20_c_mul (t20_c_mul a b) (t20_c_mul (t20_c_inv a) (t20_c_inv b))) := by
+        rw [hprod]
+    _ = t20_c_mul (t20_c_mul (t20_c_inv (t20_c_mul a b)) (t20_c_mul a b))
+          (t20_c_mul (t20_c_inv a) (t20_c_inv b)) := by
+        rw [← t20_c_mul_assoc]
+    _ = t20_c_mul ⟨OrderedField.one, OrderedField.zero⟩ (t20_c_mul (t20_c_inv a) (t20_c_inv b)) := by
+        rw [hinv_ab]
+    _ = t20_c_mul (t20_c_inv a) (t20_c_inv b) := t20_c_one_mul _
+
 /-- **Theorem 4 (`t20_complex_broadband_cloak_scaling`)**:
-Over `ComplexExt F`, for any non-zero port count `m_ports = 2d` and arbitrary complex
-admittance `Y₀ = ⟨G₀, B₀⟩`, the scaled clique admittance `Y_cloak = ⟨G₀ / m_ports, B₀ / m_ports⟩`
-satisfies `m_ports • Y_cloak = Y₀` in BOTH real and imaginary parts simultaneously. -/
-theorem t20_complex_broadband_cloak_scaling (Y₀ : ComplexExt F) (m_ports : F)
-    (hm : m_ports ≠ OrderedField.zero) :
-    t20_c_smul m_ports (t20_c_div_scalar Y₀ m_ports) = Y₀ := by
-  cases Y₀ with
-  | mk re im =>
-    unfold t20_c_smul t20_c_div_scalar
-    rw [t20_of_mul_div_cancel_left hm, t20_of_mul_div_cancel_left hm]
+Over `ComplexExt F`, for ANY non-zero complex coordinate-transformation scaling `m ≠ 0`
+and arbitrary non-singular `2 × 2` complex nodal admittance block `(Y_bb, Y_bi, Y_ii, Y_ib)`
+(`Y_ii ≠ 0`), the Schur-complement Dirichlet-to-Neumann (DtN) admittance map
+`Y_DtN = Y_bb - Y_bi · Y_ii⁻¹ · Y_ib` is **strictly invariant** under internal-node gauge
+scaling `(Y_bb, m·Y_bi, m²·Y_ii, m·Y_ib)`. -/
+theorem t20_complex_broadband_cloak_scaling
+    (Ybb Ybi Yii Yib m : ComplexExt F)
+    (hm : m ≠ ⟨OrderedField.zero, OrderedField.zero⟩)
+    (hii : Yii ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
+    t20_schur_dtn_2x2 Ybb (t20_c_mul m Ybi) (t20_c_mul (t20_c_mul m m) Yii) (t20_c_mul m Yib) =
+      t20_schur_dtn_2x2 Ybb Ybi Yii Yib := by
+  have hmm_ne : t20_c_mul m m ≠ ⟨OrderedField.zero, OrderedField.zero⟩ := by
+    intro h
+    have hinv_m : t20_c_mul (t20_c_inv m) m = ⟨OrderedField.one, OrderedField.zero⟩ := by
+      rw [t20_c_mul_comm]; exact t20_c_mul_inv_cancel hm
+    have h1 := congrArg (fun x => t20_c_mul (t20_c_inv m) x) h
+    dsimp only at h1
+    rw [← t20_c_mul_assoc, hinv_m, t20_c_one_mul, t20_c_zero_mul_r] at h1
+    exact hm h1
+  unfold t20_schur_dtn_2x2
+  have hcancel :
+      t20_c_mul (t20_c_mul (t20_c_mul m Ybi) (t20_c_inv (t20_c_mul (t20_c_mul m m) Yii)))
+                (t20_c_mul m Yib) =
+      t20_c_mul (t20_c_mul Ybi (t20_c_inv Yii)) Yib := by
+    rw [t20_c_inv_mul_eq hmm_ne hii, t20_c_inv_mul_eq hm hm]
+    have hstep1 :
+        t20_c_mul (t20_c_mul m Ybi) (t20_c_mul (t20_c_mul (t20_c_inv m) (t20_c_inv m)) (t20_c_inv Yii)) =
+        t20_c_mul Ybi (t20_c_mul (t20_c_inv m) (t20_c_inv Yii)) := by
+      calc t20_c_mul (t20_c_mul m Ybi)
+              (t20_c_mul (t20_c_mul (t20_c_inv m) (t20_c_inv m)) (t20_c_inv Yii))
+          = t20_c_mul Ybi (t20_c_mul (t20_c_mul m (t20_c_inv m))
+              (t20_c_mul (t20_c_inv m) (t20_c_inv Yii))) := by
+            rw [t20_c_mul_comm m Ybi,
+                t20_c_mul_assoc Ybi m,
+                ← t20_c_mul_assoc m (t20_c_mul (t20_c_inv m) (t20_c_inv m)),
+                ← t20_c_mul_assoc m (t20_c_inv m),
+                t20_c_mul_assoc (t20_c_mul m (t20_c_inv m)) (t20_c_inv m)]
+        _ = t20_c_mul Ybi (t20_c_mul (t20_c_inv m) (t20_c_inv Yii)) := by
+            rw [t20_c_mul_inv_cancel hm, t20_c_one_mul]
+    rw [hstep1]
+    calc t20_c_mul (t20_c_mul Ybi (t20_c_mul (t20_c_inv m) (t20_c_inv Yii))) (t20_c_mul m Yib)
+        = t20_c_mul (t20_c_mul Ybi (t20_c_inv Yii))
+            (t20_c_mul (t20_c_mul m (t20_c_inv m)) Yib) := by
+          rw [t20_c_mul_assoc Ybi,
+              t20_c_mul_assoc (t20_c_inv m) (t20_c_inv Yii),
+              ← t20_c_mul_assoc (t20_c_inv Yii) m Yib,
+              t20_c_mul_comm (t20_c_inv Yii) m,
+              t20_c_mul_assoc m (t20_c_inv Yii) Yib,
+              ← t20_c_mul_assoc (t20_c_inv m) m,
+              t20_c_mul_comm (t20_c_inv m) m,
+              ← t20_c_mul_assoc (t20_c_mul m (t20_c_inv m)) (t20_c_inv Yii) Yib,
+              t20_c_mul_comm (t20_c_mul m (t20_c_inv m)) (t20_c_inv Yii),
+              t20_c_mul_assoc (t20_c_inv Yii) (t20_c_mul m (t20_c_inv m)) Yib,
+              ← t20_c_mul_assoc Ybi (t20_c_inv Yii)]
+      _ = t20_c_mul (t20_c_mul Ybi (t20_c_inv Yii)) Yib := by
+          rw [t20_c_mul_inv_cancel hm, t20_c_one_mul]
+  rw [hcancel]
 
 /-- **Corollary 4b (`t20_rlc_all_freq_cloak_equiv`)**:
 Broadband all-frequency isotropic `d`-dimensional `RLC` cloak scaling law:
@@ -15388,11 +16098,15 @@ end M191_Track_20_t20_ndim_cloaking_ac_thue_morse_tsv
 theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
     {R : Type u} (CR : m177_CommRingCore R)
     {F : Type u} [OrderedField F] :
-    -- (1) T01 & T11: RP² K₆ d₁∘d₀ = 0 and general RP^n d_{k+1}∘d_k = 0
+    -- (1) T01 & T11: RP² K₆ d₁∘d₀ = 0, arbitrary-dim RP^N ∂∘∂ = 0, and odd-cell 2-torsion
     ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
         t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
-     (∀ (k : Nat) (x : R),
-        t11_rpND CR (k + 1) (t11_rpND CR k x) = CR.zero)) ∧
+     (∀ (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)),
+        t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero) ∧
+     (∀ (N m : Nat) (hm : 2 * m + 1 < N + 1),
+        let e := t11_rpUnitCell CR N ⟨2 * m + 1, hm⟩
+        t11_rpBoundary CR N e ⟨2 * m, Nat.lt_of_succ_lt hm⟩ = CR.add CR.one CR.one ∧
+        ∀ idx : Fin (N + 1), idx.val ≠ 2 * m → t11_rpBoundary CR N e idx = CR.zero)) ∧
     -- (2) T02 & T12: 3D Octupole and 4D Tesseract Clifford square bulk-gap collapse
     ((∀ (tx ty tz : R) (v : t02_Vec8 R),
         t02_oct_H CR tx ty tz (t02_oct_H CR tx ty tz v) =
@@ -15435,7 +16149,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
         t09_inner1 CR (t09_delta0 CR S x) J = t09_inner0 CR x (t09_delta0_adj CR S J)) ∧
      (∀ (c0 c1 : R),
         t20_thue_morse_4tier_grad_sum CR c0 c1 = CR.zero)) := by
-  refine ⟨⟨t01_rp2_d1_d0_zero CR, t11_rpN_d_comp_zero CR⟩,
+  refine ⟨⟨t01_rp2_d1_d0_zero CR, t11_rpBoundary_sq_zero CR, t11_rpBoundary_odd_cell_torsion CR⟩,
           ⟨t02_oct_clifford_sq CR, t12_H4D_clifford_sq CR⟩,
           ⟨t03_Cube_d2_d1_zero CR, fun d => ⟨t13_hypercube_euler_char_eq_one CR d, t13_torus_euler_char_eq_zero CR d⟩⟩,
           ⟨fun p => ⟨t04_fracton_monopole_conservation CR p, (t04_fracton_dipole_conservation CR p).1⟩,
@@ -15614,6 +16328,19 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t05_hopfPos_gaussLink
 #print axioms t05_hopfNeg_gaussLink
 #print axioms t05_splitUnlink_gaussLink
+#print axioms t05_bicompGaussLink_append
+#print axioms t05_bicomp_r1_self_zero
+#print axioms t05_bicomp_r2_invariant
+#print axioms t05_bicomp_r3_invariant
+#print axioms t05_heis_mul_assoc
+#print axioms t05_heis_mul_left_inv
+#print axioms t05_heis_mul_right_inv
+#print axioms t05_borrHolonomy_eq
+#print axioms t05_borrHolonomy_pairwise_zero
+#print axioms t05_borrHolonomy_milnor_e13
+#print axioms t05_borrHolonomy_brunnian_unlink
+#print axioms t05_borrCoenergy_from_holonomy
+#print axioms t05_borrEMF3_from_holonomy
 #print axioms t06_pauli_trace_zero
 #print axioms t06_pauli_det
 #print axioms t06_weyl_det_full
@@ -15766,10 +16493,12 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t11_rp2_euler_one
 #print axioms t11_rp4_euler_one
 #print axioms t11_rp5_euler_zero
-#print axioms t11_rpN_d_comp_zero
-#print axioms t11_rp3_orientable_with_spinor_torsion
-#print axioms t11_rpN_orientability_dichotomy
-#print axioms t11_rpN_odd_orientable
+#print axioms t11_rpEulerChar
+#print axioms t11_antipodal_deg_eq_attach
+#print axioms t11_rpBoundary_sq_zero
+#print axioms t11_rpBoundary_odd_cell_torsion
+#print axioms t11_rpBoundary_even_cell_cycle
+#print axioms t11_rpBoundary_char2_vanish
 #print axioms t11_xlattice_complex_duality
 #print axioms t11_xlattice_allpass_unitarity
 #print axioms t11_xlattice_den_pos

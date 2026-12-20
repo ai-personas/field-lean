@@ -6,6 +6,9 @@ MODULE 180: THE 100% SOLID-STATE TOTAL WATER PURIFICATION SYSTEM
 ================================================================================
 -/
 
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 section M180TotalSolidStateWaterPurificationSystem
 
 /-! ### Part 1: Extended `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/

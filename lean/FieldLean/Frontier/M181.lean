@@ -61,9 +61,6 @@ section M181OptimalGaloisProjectiveQuaternionWaterSystem
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Order/Field Helpers (`Init`-only) -/
 
-local instance m181_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := (2 : F) + 1
-
 local instance m181_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := (4 : F) + 1
 

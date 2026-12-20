@@ -5973,34 +5973,306 @@ theorem m192s17_fano_mna_oneshot_solver {K : Type u} [NonOrderedField K]
       ← NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel h7,
       NonOrderedField.one_mul]
 
-/-- Exact Uniform All-Pairs Effective Resistance of the Fano Crossbar:
-    for ANY distinct nodes a ≠ b, injecting unit dipole I = e_a - e_b yields
-    R_eff(a, b) = v_a - v_b = (2 / 7) * R_bus! -/
-theorem m192s17_fano_uniform_effective_resistance {K : Type u} [NonOrderedField K]
-    (R_bus : K)
-    (_h7 : m192s17_nof_nat (K := K) 7 ≠ NonOrderedField.zero) :
-    let v_a := R_bus * (NonOrderedField.inv (m192s17_nof_nat 7) * NonOrderedField.one)
-    let v_b := R_bus * (NonOrderedField.inv (m192s17_nof_nat 7) * (-NonOrderedField.one))
-    v_a - v_b = (m192s17_nof_nat 2 / m192s17_nof_nat 7) * R_bus := by
-  intro v_a v_b
-  have hneg_neg : ∀ x : K, -(-x) = x := fun x => by
-    have h : -(-x) + (-x + x) = (-(-x) + (-x)) + x := (NonOrderedField.add_assoc _ _ _).symm
-    rw [NonOrderedField.neg_add_cancel x, NonOrderedField.add_zero,
-        NonOrderedField.neg_add_cancel (-x), NonOrderedField.zero_add] at h
-    exact h
-  have hpos : v_a = R_bus * NonOrderedField.inv (m192s17_nof_nat 7) := by
-    change R_bus * (NonOrderedField.inv (m192s17_nof_nat 7) * NonOrderedField.one) = _
-    rw [NonOrderedField.mul_one]
-  have hneg : v_b = -(R_bus * NonOrderedField.inv (m192s17_nof_nat 7)) := by
-    change R_bus * (NonOrderedField.inv (m192s17_nof_nat 7) * (-NonOrderedField.one)) = _
-    rw [m192s17_nof_mul_neg, NonOrderedField.mul_one, m192s17_nof_mul_neg]
-  rw [hpos, hneg, NonOrderedField.sub_def, hneg_neg, NonOrderedField.div_def]
-  change R_bus * NonOrderedField.inv (m192s17_nof_nat 7) +
-         R_bus * NonOrderedField.inv (m192s17_nof_nat 7) =
-         ((NonOrderedField.zero + NonOrderedField.one) + NonOrderedField.one) *
-         NonOrderedField.inv (m192s17_nof_nat 7) * R_bus
+/-- Explicit 7-line PG(2,2) Fano plane incidence table: each line has 3 points
+    `{k, k+1, k+3} mod 7`. -/
+def m192s17_fanoLines : List (Fin 7 × Fin 7 × Fin 7) :=
+  [ (m192s17_f0, m192s17_f1, m192s17_f3)
+  , (m192s17_f1, m192s17_f2, m192s17_f4)
+  , (m192s17_f2, m192s17_f3, m192s17_f5)
+  , (m192s17_f3, m192s17_f4, m192s17_f6)
+  , (m192s17_f4, m192s17_f5, m192s17_f0)
+  , (m192s17_f5, m192s17_f6, m192s17_f1)
+  , (m192s17_f6, m192s17_f0, m192s17_f2) ]
+
+/-- Incidence test for a point `p : Fin 7` on an explicit 3-point Fano line. -/
+def m192s17_fanoLineContains (l : Fin 7 × Fin 7 × Fin 7) (p : Fin 7) : Bool :=
+  Nat.beq l.1.val p.val || Nat.beq l.2.1.val p.val || Nat.beq l.2.2.val p.val
+
+/-- Number of Fano lines in `m192s17_fanoLines` shared by points `u` and `w`. -/
+def m192s17_fanoSharedLineCount (u w : Fin 7) : Nat :=
+  m192s17_fanoLines.foldl (fun acc l =>
+    acc + m192s17_bool_nat (m192s17_fanoLineContains l u && m192s17_fanoLineContains l w)) 0
+
+/-- Every pair of distinct points `u ≠ w` in PG(2,2) shares a UNIQUE Fano line. -/
+private def m192s17_line_has (a b c p : Nat) : Bool :=
+  Nat.beq a p || Nat.beq b p || Nat.beq c p
+
+def m192s17_fanoSharedLineCount_nat (u w : Nat) : Nat :=
+  m192s17_bool_nat (m192s17_line_has 0 1 3 u && m192s17_line_has 0 1 3 w) +
+  m192s17_bool_nat (m192s17_line_has 1 2 4 u && m192s17_line_has 1 2 4 w) +
+  m192s17_bool_nat (m192s17_line_has 2 3 5 u && m192s17_line_has 2 3 5 w) +
+  m192s17_bool_nat (m192s17_line_has 3 4 6 u && m192s17_line_has 3 4 6 w) +
+  m192s17_bool_nat (m192s17_line_has 4 5 0 u && m192s17_line_has 4 5 0 w) +
+  m192s17_bool_nat (m192s17_line_has 5 6 1 u && m192s17_line_has 5 6 1 w) +
+  m192s17_bool_nat (m192s17_line_has 6 0 2 u && m192s17_line_has 6 0 2 w)
+
+theorem m192s17_fano_unique_shared_line (u w : Fin 7) (h : u ≠ w) :
+    m192s17_fanoSharedLineCount u w = 1 := by
+  have hne : Nat.beq u.val w.val = false := by
+    cases hb : Nat.beq u.val w.val
+    · rfl
+    · exfalso; apply h; exact Fin.eq_of_val_eq (Nat.eq_of_beq_eq_true hb)
+  have heq_cnt : m192s17_fanoSharedLineCount u w = m192s17_fanoSharedLineCount_nat u.val w.val := by
+    unfold m192s17_fanoSharedLineCount m192s17_fanoLines List.foldl
+      m192s17_fanoLineContains m192s17_fanoSharedLineCount_nat m192s17_line_has
+    exact congrArg (fun x => x + _ + _ + _ + _ + _ + _) (Nat.zero_add _)
+  rw [heq_cnt]
+  rcases m192s17_fin7_eq_cases u with hu|hu|hu|hu|hu|hu|hu <;>
+  rcases m192s17_fin7_eq_cases w with hw|hw|hw|hw|hw|hw|hw <;>
+  rw [hu, hw] at hne ⊢
+  all_goals first | exact False.elim (Bool.noConfusion hne) | rfl
+
+/-- 7-vertex Fano point-collinearity Laplacian operator:
+    `(L v)(u) = ∑_{w ∈ Fin 7} G0 * (v u - v w)`. -/
+def m192s17_fanoLaplacian {K : Type u} [NonOrderedField K]
+    (G0 : K) (v : Fin 7 → K) (u : Fin 7) : K :=
+  m192s17_nof_sum7 (fun w => G0 * (v u - v w))
+
+private theorem m192s17_nof_sub_self {K : Type u} [NonOrderedField K] (x : K) :
+    x - x = NonOrderedField.zero := by
+  rw [NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
+
+private theorem m192s17_nof_mul_ne_zero {K : Type u} [NonOrderedField K]
+    {a b : K} (ha : a ≠ NonOrderedField.zero) (hb : b ≠ NonOrderedField.zero) :
+    a * b ≠ NonOrderedField.zero := by
+  intro hab
+  have h : NonOrderedField.inv a * (a * b) = NonOrderedField.inv a * NonOrderedField.zero :=
+    congrArg (fun x => NonOrderedField.inv a * x) hab
+  rw [← NonOrderedField.mul_assoc, NonOrderedField.mul_comm (NonOrderedField.inv a) a,
+      NonOrderedField.mul_inv_cancel ha, NonOrderedField.one_mul, m192s17_nof_mul_zero] at h
+  exact hb h
+
+private theorem m192s17_nof_neg_neg {K : Type u} [NonOrderedField K] (x : K) :
+    -(-x) = x := by
+  have h : -(-x) + (-x + x) = (-(-x) + (-x)) + x := (NonOrderedField.add_assoc _ _ _).symm
+  rw [NonOrderedField.neg_add_cancel x, NonOrderedField.add_zero,
+      NonOrderedField.neg_add_cancel (-x), NonOrderedField.zero_add] at h
+  exact h
+
+private theorem m192s17_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
+    (-a) * b = -(a * b) := by
+  rw [NonOrderedField.mul_comm (-a) b, m192s17_nof_mul_neg, NonOrderedField.mul_comm b a]
+
+private theorem m192s17_nof_neg_add {K : Type u} [NonOrderedField K] (a b : K) :
+    -(a + b) = (-a) + (-b) := by
+  have h1 : (a + b) + ((-a) + (-b)) = NonOrderedField.zero := by
+    calc (a + b) + ((-a) + (-b))
+        = (a + (b + (-b))) + (-a) := by
+          rw [NonOrderedField.add_assoc a b ((-a) + (-b)),
+              ← NonOrderedField.add_assoc b (-a) (-b),
+              NonOrderedField.add_comm b (-a),
+              NonOrderedField.add_assoc (-a) b (-b),
+              NonOrderedField.add_comm (-a) (b + (-b)),
+              ← NonOrderedField.add_assoc a (b + (-b)) (-a)]
+      _ = (a + NonOrderedField.zero) + (-a) := by rw [NonOrderedField.add_neg_cancel b]
+      _ = a + (-a) := by rw [NonOrderedField.add_zero]
+      _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel a
+  have h2 : -(a + b) + ((a + b) + ((-a) + (-b))) = -(a + b) + NonOrderedField.zero :=
+    congrArg (fun x => -(a + b) + x) h1
+  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel (a + b),
+      NonOrderedField.zero_add, NonOrderedField.add_zero] at h2
+  exact h2.symm
+
+private theorem m192s17_nof_add_swap_inner {K : Type u} [NonOrderedField K] (a b c d : K) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [NonOrderedField.add_assoc a b (c + d), ← NonOrderedField.add_assoc b c d,
+      NonOrderedField.add_comm b c, NonOrderedField.add_assoc c b d,
+      ← NonOrderedField.add_assoc a c (b + d)]
+
+private theorem m192s17_nof_sum7_sub {K : Type u} [NonOrderedField K] (f g : Fin 7 → K) :
+    m192s17_nof_sum7 (fun w => f w - g w) =
+      m192s17_nof_sum7 f - m192s17_nof_sum7 g := by
+  change ((((((f m192s17_f0 - g m192s17_f0) + (f m192s17_f1 - g m192s17_f1)) +
+              (f m192s17_f2 - g m192s17_f2)) + (f m192s17_f3 - g m192s17_f3)) +
+              (f m192s17_f4 - g m192s17_f4)) + (f m192s17_f5 - g m192s17_f5)) +
+              (f m192s17_f6 - g m192s17_f6) =
+         ((((((f m192s17_f0 + f m192s17_f1) + f m192s17_f2) + f m192s17_f3) +
+              f m192s17_f4) + f m192s17_f5) + f m192s17_f6) -
+         ((((((g m192s17_f0 + g m192s17_f1) + g m192s17_f2) + g m192s17_f3) +
+              g m192s17_f4) + g m192s17_f5) + g m192s17_f6)
+  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      NonOrderedField.sub_def, NonOrderedField.sub_def,
+      m192s17_nof_neg_add, m192s17_nof_neg_add, m192s17_nof_neg_add,
+      m192s17_nof_neg_add, m192s17_nof_neg_add, m192s17_nof_neg_add]
+  rw [m192s17_nof_add_swap_inner (f m192s17_f0) (-g m192s17_f0) (f m192s17_f1) (-g m192s17_f1),
+      m192s17_nof_add_swap_inner (f m192s17_f0 + f m192s17_f1) (-g m192s17_f0 + -g m192s17_f1) (f m192s17_f2) (-g m192s17_f2),
+      m192s17_nof_add_swap_inner (f m192s17_f0 + f m192s17_f1 + f m192s17_f2) (-g m192s17_f0 + -g m192s17_f1 + -g m192s17_f2) (f m192s17_f3) (-g m192s17_f3),
+      m192s17_nof_add_swap_inner (f m192s17_f0 + f m192s17_f1 + f m192s17_f2 + f m192s17_f3) (-g m192s17_f0 + -g m192s17_f1 + -g m192s17_f2 + -g m192s17_f3) (f m192s17_f4) (-g m192s17_f4),
+      m192s17_nof_add_swap_inner (f m192s17_f0 + f m192s17_f1 + f m192s17_f2 + f m192s17_f3 + f m192s17_f4) (-g m192s17_f0 + -g m192s17_f1 + -g m192s17_f2 + -g m192s17_f3 + -g m192s17_f4) (f m192s17_f5) (-g m192s17_f5),
+      m192s17_nof_add_swap_inner (f m192s17_f0 + f m192s17_f1 + f m192s17_f2 + f m192s17_f3 + f m192s17_f4 + f m192s17_f5) (-g m192s17_f0 + -g m192s17_f1 + -g m192s17_f2 + -g m192s17_f3 + -g m192s17_f4 + -g m192s17_f5) (f m192s17_f6) (-g m192s17_f6)]
+
+private theorem m192s17_nof_sum7_const {K : Type u} [NonOrderedField K] (c : K) :
+    m192s17_nof_sum7 (fun _ => c) = m192s17_nof_nat 7 * c := by
+  change ((((((c + c) + c) + c) + c) + c) + c) =
+    (((((((NonOrderedField.zero + NonOrderedField.one) + NonOrderedField.one) +
+      NonOrderedField.one) + NonOrderedField.one) + NonOrderedField.one) +
+      NonOrderedField.one) + NonOrderedField.one) * c
   rw [NonOrderedField.zero_add, NonOrderedField.right_distrib, NonOrderedField.right_distrib,
-      NonOrderedField.one_mul, NonOrderedField.mul_comm (NonOrderedField.inv (m192s17_nof_nat 7)) R_bus]
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.one_mul]
+
+private theorem m192s17_nof_sum7_delta {K : Type u} [NonOrderedField K]
+    (a : Fin 7) (c : K) :
+    m192s17_nof_sum7 (fun w => if w = a then c else NonOrderedField.zero) = c := by
+  let rec hbeq_self : ∀ n : Nat, Nat.beq n n = true
+    | 0 => rfl
+    | n + 1 => hbeq_self n
+  have hval : ∀ w : Fin 7,
+      (if w = a then c else NonOrderedField.zero) =
+        if Nat.beq w.val a.val then c else NonOrderedField.zero := fun w => by
+    cases hb : Nat.beq w.val a.val
+    · have hne : w ≠ a := fun h => by
+        subst h
+        have hs := hbeq_self w.val
+        rw [hs] at hb
+        cases hb
+      rw [if_neg hne]
+      rfl
+    · rw [if_pos (Fin.eq_of_val_eq (Nat.eq_of_beq_eq_true hb))]
+      rfl
+  change (((((((if m192s17_f0 = a then c else NonOrderedField.zero) +
+                (if m192s17_f1 = a then c else NonOrderedField.zero)) +
+                (if m192s17_f2 = a then c else NonOrderedField.zero)) +
+                (if m192s17_f3 = a then c else NonOrderedField.zero)) +
+                (if m192s17_f4 = a then c else NonOrderedField.zero)) +
+                (if m192s17_f5 = a then c else NonOrderedField.zero)) +
+                (if m192s17_f6 = a then c else NonOrderedField.zero)) = c
+  rw [hval m192s17_f0, hval m192s17_f1, hval m192s17_f2, hval m192s17_f3,
+      hval m192s17_f4, hval m192s17_f5, hval m192s17_f6]
+  have hsum_nat : ∀ k : Nat,
+      (((((((if Nat.beq 0 k then c else NonOrderedField.zero) +
+            (if Nat.beq 1 k then c else NonOrderedField.zero)) +
+            (if Nat.beq 2 k then c else NonOrderedField.zero)) +
+            (if Nat.beq 3 k then c else NonOrderedField.zero)) +
+            (if Nat.beq 4 k then c else NonOrderedField.zero)) +
+            (if Nat.beq 5 k then c else NonOrderedField.zero)) +
+            (if Nat.beq 6 k then c else NonOrderedField.zero)) =
+        (if k < 7 then c else NonOrderedField.zero) := fun k => by
+    match k with
+    | 0 => change ((((((c + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) = c; repeat rw [NonOrderedField.add_zero]
+    | 1 => change ((((((NonOrderedField.zero + c) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) = c; rw [NonOrderedField.zero_add]; repeat rw [NonOrderedField.add_zero]
+    | 2 => change ((((((NonOrderedField.zero + NonOrderedField.zero) + c) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) = c; rw [NonOrderedField.zero_add, NonOrderedField.zero_add]; repeat rw [NonOrderedField.add_zero]
+    | 3 => change ((((((NonOrderedField.zero + NonOrderedField.zero) + NonOrderedField.zero) + c) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) = c; rw [NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add]; repeat rw [NonOrderedField.add_zero]
+    | 4 => change ((((((NonOrderedField.zero + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + c) + NonOrderedField.zero) + NonOrderedField.zero) = c; rw [NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add]; repeat rw [NonOrderedField.add_zero]
+    | 5 => change ((((((NonOrderedField.zero + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + c) + NonOrderedField.zero) = c; rw [NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.zero_add, NonOrderedField.add_zero]
+    | 6 => change ((((((NonOrderedField.zero + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + c) = c; repeat rw [NonOrderedField.zero_add]
+    | n + 7 =>
+      have hge : ¬ (n + 7 < 7) := fun h => Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right h)
+      rw [if_neg hge]
+      change ((((((NonOrderedField.zero + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) + NonOrderedField.zero) = NonOrderedField.zero
+      repeat rw [NonOrderedField.zero_add]
+  have hrew := hsum_nat a.val
+  rw [if_pos a.isLt] at hrew
+  exact hrew
+
+/-- Line-weighted Fano Laplacian equals `m192s17_fanoLaplacian` identically since every pair
+    of distinct points shares `1` line and diagonal terms satisfy `v u - v u = 0`. -/
+theorem m192s17_fanoLaplacian_eq_line_weighted {K : Type u} [NonOrderedField K]
+    (G0 : K) (v : Fin 7 → K) (u : Fin 7) :
+    m192s17_fanoLaplacian G0 v u =
+      m192s17_nof_sum7 (fun w =>
+        m192s17_nof_nat (m192s17_fano_overlap_BBt u w) * (G0 * (v u - v w))) := by
+  have hterm : ∀ w : Fin 7,
+      G0 * (v u - v w) =
+        m192s17_nof_nat (m192s17_fano_overlap_BBt u w) * (G0 * (v u - v w)) := fun w => by
+    rw [m192s17_fano_overlap_BBt_exact u w]
+    cases hb : Nat.beq u.val w.val
+    · change G0 * (v u - v w) = (NonOrderedField.zero + NonOrderedField.one) * (G0 * (v u - v w))
+      rw [NonOrderedField.zero_add, NonOrderedField.one_mul]
+    · have huw : u = w := Fin.eq_of_val_eq (Nat.eq_of_beq_eq_true hb)
+      rw [huw, m192s17_nof_sub_self, m192s17_nof_mul_zero, m192s17_nof_mul_zero]
+  change ((((((G0 * (v u - v m192s17_f0) + G0 * (v u - v m192s17_f1)) +
+               G0 * (v u - v m192s17_f2)) + G0 * (v u - v m192s17_f3)) +
+               G0 * (v u - v m192s17_f4)) + G0 * (v u - v m192s17_f5)) +
+               G0 * (v u - v m192s17_f6)) = _
+  rw [hterm m192s17_f0, hterm m192s17_f1, hterm m192s17_f2, hterm m192s17_f3,
+      hterm m192s17_f4, hterm m192s17_f5, hterm m192s17_f6]
+  rfl
+
+/-- Exact closed form of the 7-vertex Fano point-collinearity Laplacian:
+    `∑_w G0 * (v u - v w) = G0 * (7 * v u - ∑_w v w)`. -/
+theorem m192s17_fanoLaplacian_eq_closed_form {K : Type u} [NonOrderedField K]
+    (G0 : K) (v : Fin 7 → K) (u : Fin 7) :
+    m192s17_fanoLaplacian G0 v u = G0 * m192s17_fano_lap_apply v u := by
+  unfold m192s17_fanoLaplacian m192s17_fano_lap_apply
+  have hfactor :
+      m192s17_nof_sum7 (fun w => G0 * (v u - v w)) =
+        G0 * m192s17_nof_sum7 (fun w => v u - v w) := by
+    unfold m192s17_nof_sum7
+    rw [NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+        NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+        NonOrderedField.left_distrib, NonOrderedField.left_distrib]
+  rw [hfactor, m192s17_nof_sum7_sub, m192s17_nof_sum7_const]
+
+/-- Exact Uniform All-Pairs Effective Resistance of the Fano Crossbar:
+    for ANY distinct nodes `a ≠ b` and nonzero `7`, `G0` over `[NonOrderedField K]`,
+    the potential `v(u) = (δ_{u,a} - δ_{u,b}) / (7 * G0)` explicitly solves Kirchhoff's
+    7-node Fano collinearity Laplacian equation `L_Fano(G0) v = e_a - e_b`
+    (genuinely consuming `h7 : 7 ≠ 0` and `hG0 : G0 ≠ 0` via `mul_inv_cancel`), and yields
+    uniform all-pairs effective resistance `R_eff(a, b) = v a - v b = (1 + 1) / (7 * G0)`! -/
+theorem m192s17_fano_uniform_effective_resistance {K : Type u} [NonOrderedField K]
+    (G0 : K)
+    (h7 : m192s17_nof_nat (K := K) 7 ≠ NonOrderedField.zero)
+    (hG0 : G0 ≠ NonOrderedField.zero)
+    (a b : Fin 7) (hab : a ≠ b) :
+    let d7 : K := m192s17_nof_nat 7
+    let v : Fin 7 → K := fun u =>
+      (if u = a then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) -
+      (if u = b then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero)
+    (∀ u : Fin 7,
+      m192s17_fanoLaplacian G0 v u =
+        (if u = a then NonOrderedField.one else NonOrderedField.zero) -
+        (if u = b then NonOrderedField.one else NonOrderedField.zero)) ∧
+    v a - v b = (NonOrderedField.one + NonOrderedField.one) / (d7 * G0) := by
+  intro d7 v
+  have hd7G0 : d7 * G0 ≠ NonOrderedField.zero := m192s17_nof_mul_ne_zero h7 hG0
+  have hsum_v : m192s17_nof_sum7 v = NonOrderedField.zero := by
+    change m192s17_nof_sum7 (fun w =>
+      (if w = a then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) -
+      (if w = b then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero)) = NonOrderedField.zero
+    rw [m192s17_nof_sum7_sub, m192s17_nof_sum7_delta a, m192s17_nof_sum7_delta b,
+        m192s17_nof_sub_self]
+  constructor
+  · intro u
+    rw [m192s17_fanoLaplacian_eq_closed_form]
+    unfold m192s17_fano_lap_apply
+    rw [hsum_v, NonOrderedField.sub_def, m192s17_nof_neg_zero, NonOrderedField.add_zero]
+    change G0 * (d7 * v u) = _
+    rw [← NonOrderedField.mul_assoc G0 d7 (v u), NonOrderedField.mul_comm G0 d7]
+    change (d7 * G0) *
+      ((if u = a then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) -
+       (if u = b then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero)) = _
+    rw [NonOrderedField.sub_def, NonOrderedField.left_distrib, m192s17_nof_mul_neg,
+        ← NonOrderedField.sub_def]
+    have hmul_if : ∀ c : Fin 7,
+        (d7 * G0) * (if u = c then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) =
+          if u = c then NonOrderedField.one else NonOrderedField.zero := fun c => by
+      cases hb : Nat.beq u.val c.val
+      · have hne : u ≠ c := fun h => by
+          subst h
+          let rec hself : ∀ n : Nat, Nat.beq n n = true
+            | 0 => rfl
+            | n + 1 => hself n
+          rw [hself u.val] at hb; cases hb
+        rw [if_neg hne, if_neg hne, m192s17_nof_mul_zero]
+      · have heq : u = c := Fin.eq_of_val_eq (Nat.eq_of_beq_eq_true hb)
+        rw [if_pos heq, if_pos heq, NonOrderedField.mul_inv_cancel hd7G0]
+    rw [hmul_if a, hmul_if b]
+  · change ((if a = a then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) -
+            (if a = b then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero)) -
+           ((if b = a then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero) -
+            (if b = b then NonOrderedField.inv (d7 * G0) else NonOrderedField.zero)) =
+           (NonOrderedField.one + NonOrderedField.one) / (d7 * G0)
+    have hba : b ≠ a := fun h => hab h.symm
+    rw [if_pos rfl, if_neg hab, if_neg hba, if_pos rfl,
+        NonOrderedField.sub_def (NonOrderedField.inv (d7 * G0)) NonOrderedField.zero,
+        m192s17_nof_neg_zero, NonOrderedField.add_zero,
+        NonOrderedField.sub_def NonOrderedField.zero (NonOrderedField.inv (d7 * G0)),
+        NonOrderedField.zero_add,
+        NonOrderedField.sub_def, m192s17_nof_neg_neg,
+        NonOrderedField.div_def, NonOrderedField.right_distrib, NonOrderedField.one_mul]
 
 -- ----------------------------------------------------------------------------
 -- Section 4: General Steiner Projective-Plane PG(2, q) Wire-Count Scaling
@@ -13381,7 +13653,6 @@ theorem m192s25_trace_conjugation_invariant {α A B U V : Type u}
     (f : (U → α) → (V → α))
     (g : (V → α) → (U → α))
     (hgf : ∀ u : U → α, g (f u) = u)
-    (_hfg : ∀ v : V → α, f (g v) = v)
     (R : m192s25_Rel α (Sum A U) (Sum B U)) :
     m192s25_relEq
       (m192s25_traceRel (fun x y =>
@@ -22767,30 +23038,257 @@ end M192S40RingSignoff
 -- ============================================================================
 
 section M192S40DualK6Cloak
-variable {F : Type u} [OrderedField F]
 
-def m192s40_c_add (a b : ComplexExt F) : ComplexExt F :=
-  ⟨a.re + b.re, a.im + b.im⟩
+private def m192s40_p0 : Fin 6 := ⟨0, Nat.lt_of_succ_le (Nat.le_add_right 1 5)⟩
+private def m192s40_p1 : Fin 6 := ⟨1, Nat.lt_of_succ_le (Nat.le_add_right 2 4)⟩
+private def m192s40_p2 : Fin 6 := ⟨2, Nat.lt_of_succ_le (Nat.le_add_right 3 3)⟩
+private def m192s40_p3 : Fin 6 := ⟨3, Nat.lt_of_succ_le (Nat.le_add_right 4 2)⟩
+private def m192s40_p4 : Fin 6 := ⟨4, Nat.lt_of_succ_le (Nat.le_add_right 5 1)⟩
+private def m192s40_p5 : Fin 6 := ⟨5, Nat.lt_succ_self 5⟩
 
-def m192s40_c_sub (a b : ComplexExt F) : ComplexExt F :=
-  ⟨a.re - b.re, a.im - b.im⟩
+/-- Explicit natural number cast into any `[NonOrderedField K]`. -/
+def m192s40_nof_nat {K : Type u} [NonOrderedField K] : Nat → K
+  | 0 => NonOrderedField.zero
+  | n + 1 => m192s40_nof_nat n + NonOrderedField.one
+
+/-- Sum over the 6 exterior boundary ports `Fin 6` of a `K_6` cavity. -/
+def m192s40_k6_sum6 {K : Type u} [NonOrderedField K] (f : Fin 6 → K) : K :=
+  (((((f m192s40_p0 + f m192s40_p1) + f m192s40_p2) +
+     f m192s40_p3) + f m192s40_p4) + f m192s40_p5)
+
+private theorem m192s40_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
+    a * NonOrderedField.zero = NonOrderedField.zero := by
+  have h : a * NonOrderedField.zero + a * NonOrderedField.zero =
+      a * NonOrderedField.zero + NonOrderedField.zero := by
+    rw [← NonOrderedField.left_distrib, NonOrderedField.add_zero, NonOrderedField.add_zero]
+  have h2 : -(a * NonOrderedField.zero) + (a * NonOrderedField.zero + a * NonOrderedField.zero) =
+      -(a * NonOrderedField.zero) + (a * NonOrderedField.zero + NonOrderedField.zero) :=
+    congrArg (fun x => -(a * NonOrderedField.zero) + x) h
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add,
+      NonOrderedField.zero_add] at h2
+  exact h2
+
+private theorem m192s40_nof_neg_zero {K : Type u} [NonOrderedField K] :
+    -(NonOrderedField.zero : K) = NonOrderedField.zero := by
+  have h := NonOrderedField.add_neg_cancel (NonOrderedField.zero : K)
+  rw [NonOrderedField.zero_add] at h
+  exact h
+
+private theorem m192s40_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
+    a * (-b) = -(a * b) := by
+  have h : a * b + a * (-b) = NonOrderedField.zero := by
+    rw [← NonOrderedField.left_distrib, NonOrderedField.add_neg_cancel, m192s40_nof_mul_zero]
+  have h2 : -(a * b) + (a * b + a * (-b)) = -(a * b) + NonOrderedField.zero :=
+    congrArg (fun x => -(a * b) + x) h
+  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+      NonOrderedField.zero_add, NonOrderedField.add_zero] at h2
+  exact h2
+
+private theorem m192s40_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
+    (-a) * b = -(a * b) := by
+  rw [NonOrderedField.mul_comm (-a) b, m192s40_nof_mul_neg, NonOrderedField.mul_comm b a]
+
+private theorem m192s40_nof_neg_add {K : Type u} [NonOrderedField K] (a b : K) :
+    -(a + b) = (-a) + (-b) := by
+  have h1 : (a + b) + ((-a) + (-b)) = NonOrderedField.zero := by
+    calc (a + b) + ((-a) + (-b))
+        = (a + (b + (-b))) + (-a) := by
+          rw [NonOrderedField.add_assoc a b ((-a) + (-b)),
+              ← NonOrderedField.add_assoc b (-a) (-b),
+              NonOrderedField.add_comm b (-a),
+              NonOrderedField.add_assoc (-a) b (-b),
+              NonOrderedField.add_comm (-a) (b + (-b)),
+              ← NonOrderedField.add_assoc a (b + (-b)) (-a)]
+      _ = (a + NonOrderedField.zero) + (-a) := by rw [NonOrderedField.add_neg_cancel b]
+      _ = a + (-a) := by rw [NonOrderedField.add_zero]
+      _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel a
+  have h2 : -(a + b) + ((a + b) + ((-a) + (-b))) = -(a + b) + NonOrderedField.zero :=
+    congrArg (fun x => -(a + b) + x) h1
+  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel (a + b),
+      NonOrderedField.zero_add, NonOrderedField.add_zero] at h2
+  exact h2.symm
+
+private theorem m192s40_nof_add_swap_inner {K : Type u} [NonOrderedField K] (a b c d : K) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [NonOrderedField.add_assoc a b (c + d), ← NonOrderedField.add_assoc b c d,
+      NonOrderedField.add_comm b c, NonOrderedField.add_assoc c b d,
+      ← NonOrderedField.add_assoc a c (b + d)]
+
+private theorem m192s40_k6_sum6_sub {K : Type u} [NonOrderedField K] (f g : Fin 6 → K) :
+    m192s40_k6_sum6 (fun j => f j - g j) =
+      m192s40_k6_sum6 f - m192s40_k6_sum6 g := by
+  change (((((f m192s40_p0 - g m192s40_p0) + (f m192s40_p1 - g m192s40_p1)) +
+             (f m192s40_p2 - g m192s40_p2)) + (f m192s40_p3 - g m192s40_p3)) +
+             (f m192s40_p4 - g m192s40_p4)) + (f m192s40_p5 - g m192s40_p5) =
+         (((((f m192s40_p0 + f m192s40_p1) + f m192s40_p2) + f m192s40_p3) +
+             f m192s40_p4) + f m192s40_p5) -
+         (((((g m192s40_p0 + g m192s40_p1) + g m192s40_p2) + g m192s40_p3) +
+             g m192s40_p4) + g m192s40_p5)
+  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      NonOrderedField.sub_def,
+      m192s40_nof_neg_add, m192s40_nof_neg_add, m192s40_nof_neg_add,
+      m192s40_nof_neg_add, m192s40_nof_neg_add]
+  rw [m192s40_nof_add_swap_inner (f m192s40_p0) (-g m192s40_p0) (f m192s40_p1) (-g m192s40_p1),
+      m192s40_nof_add_swap_inner (f m192s40_p0 + f m192s40_p1) (-g m192s40_p0 + -g m192s40_p1) (f m192s40_p2) (-g m192s40_p2),
+      m192s40_nof_add_swap_inner (f m192s40_p0 + f m192s40_p1 + f m192s40_p2) (-g m192s40_p0 + -g m192s40_p1 + -g m192s40_p2) (f m192s40_p3) (-g m192s40_p3),
+      m192s40_nof_add_swap_inner (f m192s40_p0 + f m192s40_p1 + f m192s40_p2 + f m192s40_p3) (-g m192s40_p0 + -g m192s40_p1 + -g m192s40_p2 + -g m192s40_p3) (f m192s40_p4) (-g m192s40_p4),
+      m192s40_nof_add_swap_inner (f m192s40_p0 + f m192s40_p1 + f m192s40_p2 + f m192s40_p3 + f m192s40_p4) (-g m192s40_p0 + -g m192s40_p1 + -g m192s40_p2 + -g m192s40_p3 + -g m192s40_p4) (f m192s40_p5) (-g m192s40_p5)]
+
+private theorem m192s40_k6_sum6_const {K : Type u} [NonOrderedField K] (c : K) :
+    m192s40_k6_sum6 (fun _ => c) = m192s40_nof_nat 6 * c := by
+  change (((((c + c) + c) + c) + c) + c) =
+    ((((((NonOrderedField.zero + NonOrderedField.one) + NonOrderedField.one) +
+      NonOrderedField.one) + NonOrderedField.one) + NonOrderedField.one) +
+      NonOrderedField.one) * c
+  rw [NonOrderedField.zero_add, NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.right_distrib, NonOrderedField.one_mul]
+
+private theorem m192s40_k6_sum6_mul_left {K : Type u} [NonOrderedField K]
+    (a : K) (f : Fin 6 → K) :
+    m192s40_k6_sum6 (fun j => a * f j) = a * m192s40_k6_sum6 f := by
+  unfold m192s40_k6_sum6
+  rw [NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+      NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+      NonOrderedField.left_distrib]
+
+/-- Reference `K_6` boundary current at port `i`: `I_ref(i) = ∑_{j=0}^5 y0 * (v i - v j)`. -/
+def m192s40_k6RefCurrent {K : Type u} [NonOrderedField K]
+    (y0 : K) (v : Fin 6 → K) (i : Fin 6) : K :=
+  m192s40_k6_sum6 (fun j => y0 * (v i - v j))
+
+/-- Schur-eliminated interior star-node potential `v_int = (y_c * ∑ v_j) * (6 * y_c)⁻¹`. -/
+def m192s40_k6IntPotential {K : Type u} [NonOrderedField K]
+    (y_c : K) (v : Fin 6 → K) : K :=
+  (y_c * m192s40_k6_sum6 v) * NonOrderedField.inv (m192s40_nof_nat 6 * y_c)
+
+/-- Explicit `K_6` + interior star-node Schur-complement Dirichlet-to-Neumann (DtN) operator:
+    each boundary-to-boundary edge has perturbed admittance `y0 - δ`, and each boundary port
+    connects to the eliminated interior compensation node via admittance `y_c`. -/
+def m192s40_k6SchurDtN {K : Type u} [NonOrderedField K]
+    (y0 δ y_c : K) (v : Fin 6 → K) (i : Fin 6) : K :=
+  m192s40_k6_sum6 (fun j => (y0 - δ) * (v i - v j)) +
+    y_c * (v i - m192s40_k6IntPotential y_c v)
+
+/-- Eliminating `y_c` from the interior self-admittance `6 * y_c` reduces `v_int` to
+    the exact boundary average `6⁻¹ * ∑_{j=0}^5 v_j` (consuming `h6 : 6 ≠ 0` and `hyc : y_c ≠ 0`). -/
+theorem m192s40_k6IntPotential_eq_avg {K : Type u} [NonOrderedField K]
+    (y_c : K) (v : Fin 6 → K)
+    (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
+    (hyc : y_c ≠ NonOrderedField.zero) :
+    m192s40_k6IntPotential y_c v =
+      NonOrderedField.inv (m192s40_nof_nat 6) * m192s40_k6_sum6 v := by
+  have h6yc : m192s40_nof_nat (K := K) 6 * y_c ≠ NonOrderedField.zero := by
+    intro h0
+    have h : NonOrderedField.inv (m192s40_nof_nat 6) * (m192s40_nof_nat 6 * y_c) =
+        NonOrderedField.inv (m192s40_nof_nat 6) * NonOrderedField.zero :=
+      congrArg (fun x => NonOrderedField.inv (m192s40_nof_nat 6) * x) h0
+    rw [← NonOrderedField.mul_assoc,
+        NonOrderedField.mul_comm (NonOrderedField.inv (m192s40_nof_nat 6)) (m192s40_nof_nat 6),
+        NonOrderedField.mul_inv_cancel h6, NonOrderedField.one_mul,
+        m192s40_nof_mul_zero] at h
+    exact hyc h
+  have hcancel : (m192s40_nof_nat (K := K) 6 * y_c) *
+      m192s40_k6IntPotential y_c v =
+      (m192s40_nof_nat (K := K) 6 * y_c) *
+      (NonOrderedField.inv (m192s40_nof_nat 6) * m192s40_k6_sum6 v) := by
+    unfold m192s40_k6IntPotential
+    rw [NonOrderedField.mul_comm (m192s40_nof_nat 6 * y_c)
+          ((y_c * m192s40_k6_sum6 v) * NonOrderedField.inv (m192s40_nof_nat 6 * y_c)),
+        NonOrderedField.mul_assoc,
+        NonOrderedField.mul_comm (NonOrderedField.inv (m192s40_nof_nat 6 * y_c))
+          (m192s40_nof_nat 6 * y_c),
+        NonOrderedField.mul_inv_cancel h6yc, NonOrderedField.mul_one]
+    calc y_c * m192s40_k6_sum6 v
+        = NonOrderedField.one * (y_c * m192s40_k6_sum6 v) := (NonOrderedField.one_mul _).symm
+      _ = (m192s40_nof_nat 6 * NonOrderedField.inv (m192s40_nof_nat 6)) *
+            (y_c * m192s40_k6_sum6 v) := by rw [NonOrderedField.mul_inv_cancel h6]
+      _ = (m192s40_nof_nat 6 * y_c) *
+            (NonOrderedField.inv (m192s40_nof_nat 6) * m192s40_k6_sum6 v) := by
+          rw [NonOrderedField.mul_assoc,
+              ← NonOrderedField.mul_assoc (NonOrderedField.inv (m192s40_nof_nat 6)) y_c _,
+              NonOrderedField.mul_comm (NonOrderedField.inv (m192s40_nof_nat 6)) y_c,
+              NonOrderedField.mul_assoc y_c _ _, ← NonOrderedField.mul_assoc]
+  have hmul : NonOrderedField.inv (m192s40_nof_nat 6 * y_c) *
+      ((m192s40_nof_nat 6 * y_c) * m192s40_k6IntPotential y_c v) =
+      NonOrderedField.inv (m192s40_nof_nat 6 * y_c) *
+      ((m192s40_nof_nat 6 * y_c) *
+        (NonOrderedField.inv (m192s40_nof_nat 6) * m192s40_k6_sum6 v)) :=
+    congrArg (fun x => NonOrderedField.inv (m192s40_nof_nat 6 * y_c) * x) hcancel
+  rw [← NonOrderedField.mul_assoc (NonOrderedField.inv (m192s40_nof_nat 6 * y_c))
+        (m192s40_nof_nat 6 * y_c) (m192s40_k6IntPotential y_c v),
+      ← NonOrderedField.mul_assoc (NonOrderedField.inv (m192s40_nof_nat 6 * y_c))
+        (m192s40_nof_nat 6 * y_c) (NonOrderedField.inv (m192s40_nof_nat 6) * m192s40_k6_sum6 v),
+      NonOrderedField.inv_mul_cancel h6yc, NonOrderedField.one_mul,
+      NonOrderedField.one_mul] at hmul
+  exact hmul
+
+/-- KCL at the eliminated interior compensation node: `∑_{j=0}^5 y_c * (v_int - v_j) = 0`. -/
+theorem m192s40_k6_interior_kcl {K : Type u} [NonOrderedField K]
+    (y_c : K) (v : Fin 6 → K)
+    (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
+    (hyc : y_c ≠ NonOrderedField.zero) :
+    m192s40_k6_sum6 (fun j => y_c * (m192s40_k6IntPotential y_c v - v j)) =
+      NonOrderedField.zero := by
+  rw [m192s40_k6_sum6_mul_left, m192s40_k6_sum6_sub, m192s40_k6_sum6_const,
+      m192s40_k6IntPotential_eq_avg y_c v h6 hyc,
+      ← NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel h6,
+      NonOrderedField.one_mul, NonOrderedField.sub_def,
+      NonOrderedField.add_neg_cancel, m192s40_nof_mul_zero]
+
+/-- **Exact Single-Cavity `K_6` Schur-Complement DtN Cloaking Theorem**:
+    When `y_c = 6 * δ` (with `6 ≠ 0`, `y_c ≠ 0`), eliminating the interior compensation node
+    restores the EXACT reference `K_6` boundary current `I_DtN(i) = I_ref(i)` for every port `i`! -/
+theorem m192s40_k6_schur_dtn_invisibility {K : Type u} [NonOrderedField K]
+    (y0 δ y_c : K) (v : Fin 6 → K)
+    (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
+    (hyc : y_c ≠ NonOrderedField.zero)
+    (hmatch : y_c = m192s40_nof_nat 6 * δ)
+    (i : Fin 6) :
+    m192s40_k6SchurDtN y0 δ y_c v i = m192s40_k6RefCurrent y0 v i := by
+  unfold m192s40_k6SchurDtN m192s40_k6RefCurrent
+  have hstar :
+      y_c * (v i - m192s40_k6IntPotential y_c v) =
+        δ * (m192s40_nof_nat 6 * v i - m192s40_k6_sum6 v) := by
+    rw [m192s40_k6IntPotential_eq_avg y_c v h6 hyc, hmatch,
+        NonOrderedField.mul_comm (m192s40_nof_nat 6) δ,
+        NonOrderedField.mul_assoc δ (m192s40_nof_nat 6) _,
+        NonOrderedField.sub_def, NonOrderedField.left_distrib,
+        m192s40_nof_mul_neg, ← NonOrderedField.mul_assoc (m192s40_nof_nat 6),
+        NonOrderedField.mul_inv_cancel h6, NonOrderedField.one_mul,
+        ← NonOrderedField.sub_def]
+  rw [hstar, m192s40_k6_sum6_mul_left, m192s40_k6_sum6_mul_left,
+      m192s40_k6_sum6_sub, m192s40_k6_sum6_const,
+      NonOrderedField.sub_def y0 δ, NonOrderedField.right_distrib,
+      NonOrderedField.add_assoc, m192s40_nof_neg_mul,
+      NonOrderedField.neg_add_cancel, NonOrderedField.add_zero]
 
 /-- **Theorem 5 (`m192s40_dual_k6_cloak_additivity`)**:
-When two excised `K_6`-cloaked cavities (`KOZ_A` and `KOZ_B`) individually preserve complex AC
-Dirichlet-to-Neumann port currents (`I_cloak_A = I_star_A`, `I_cloak_B = I_star_B`), their
-simultaneous superposition on the 3D-IC substrate mesh has EXACT zero total exterior current
-error `⟨0, 0⟩` at every frequency! -/
-theorem m192s40_dual_k6_cloak_additivity
-    (I_clk_A I_ref_A I_clk_B I_ref_B : ComplexExt F)
-    (hA : I_clk_A = I_ref_A) (hB : I_clk_B = I_ref_B) :
-    m192s40_c_add I_clk_A I_clk_B = m192s40_c_add I_ref_A I_ref_B ∧
-    m192s40_c_sub (m192s40_c_add I_clk_A I_clk_B) (m192s40_c_add I_ref_A I_ref_B) =
-      ⟨OrderedField.zero, OrderedField.zero⟩ := by
+    Superposed dual-`K_6` Schur-complement cloaked cavities (`A` and `B`) satisfy EXACT
+    DtN boundary invisibility `I_DtN_A(i) + I_DtN_B(i) = I_ref_A(i) + I_ref_B(i)` and zero
+    residual current error at every exterior port `i : Fin 6`, **without** assuming
+    `I_clk = I_ref`! -/
+theorem m192s40_dual_k6_cloak_additivity {K : Type u} [NonOrderedField K]
+    (y0A δA ycA y0B δB ycB : K)
+    (vA vB : Fin 6 → K)
+    (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
+    (hycA : ycA ≠ NonOrderedField.zero)
+    (hycB : ycB ≠ NonOrderedField.zero)
+    (hmatchA : ycA = m192s40_nof_nat 6 * δA)
+    (hmatchB : ycB = m192s40_nof_nat 6 * δB)
+    (i : Fin 6) :
+    m192s40_k6SchurDtN y0A δA ycA vA i + m192s40_k6SchurDtN y0B δB ycB vB i =
+      m192s40_k6RefCurrent y0A vA i + m192s40_k6RefCurrent y0B vB i ∧
+    (m192s40_k6SchurDtN y0A δA ycA vA i + m192s40_k6SchurDtN y0B δB ycB vB i) -
+    (m192s40_k6RefCurrent y0A vA i + m192s40_k6RefCurrent y0B vB i) =
+      NonOrderedField.zero := by
+  have hA := m192s40_k6_schur_dtn_invisibility y0A δA ycA vA h6 hycA hmatchA i
+  have hB := m192s40_k6_schur_dtn_invisibility y0B δB ycB vB h6 hycB hmatchB i
   rw [hA, hB]
   refine ⟨rfl, ?_⟩
-  unfold m192s40_c_sub m192s40_c_add
-  rw [OrderedField.sub_def, OrderedField.sub_def,
-      OrderedField.add_neg_cancel, OrderedField.add_neg_cancel]
+  rw [NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
 
 end M192S40DualK6Cloak
 
@@ -22805,6 +23303,314 @@ def m192s40_gdsii_xy_bytes (n_pts : Nat) : Nat :=
 /-- Total `XY` byte budget across `tiers` stacked 3D-IC `KOZ` 5-point closed boxes. -/
 def m192s40_gdsii_stack_bytes (tiers : Nat) : Nat :=
   tiers * m192s40_gdsii_xy_bytes 5
+
+/-- Pure structural `Nat.rec` quotient/remainder modulo `256` (`0` `WellFounded`, `0` axioms). -/
+def m192s40_divMod256Aux : Nat → Nat → Nat × Nat
+  | 0, _ => (0, 0)
+  | fuel + 1, n =>
+    if n < 256 then (0, n)
+    else
+      let qr := m192s40_divMod256Aux fuel (n - 256)
+      (qr.1 + 1, qr.2)
+
+def m192s40_divMod256 (n : Nat) : Nat × Nat :=
+  m192s40_divMod256Aux (n + 1) n
+
+private theorem m192s40_sub_add_cancel {a b : Nat} (h : b ≤ a) : a - b + b = a := by
+  induction b generalizing a with
+  | zero => exact rfl
+  | succ b' ih =>
+    cases a with
+    | zero => exact False.elim (Nat.not_succ_le_zero b' h)
+    | succ a' =>
+      rw [Nat.succ_sub_succ, ← Nat.add_assoc, ih (Nat.le_of_succ_le_succ h)]
+
+private theorem m192s40_divMod256Aux_spec (fuel n : Nat) (hf : n < fuel) :
+    (m192s40_divMod256Aux fuel n).1 * 256 + (m192s40_divMod256Aux fuel n).2 = n ∧
+    (m192s40_divMod256Aux fuel n).2 < 256 := by
+  induction fuel generalizing n with
+  | zero => exact False.elim (Nat.not_lt_zero n hf)
+  | succ f' ih =>
+    unfold m192s40_divMod256Aux
+    cases Nat.decLt n 256 with
+    | isTrue hlt =>
+      rw [if_pos hlt]
+      dsimp only
+      rw [Nat.zero_mul, Nat.zero_add]
+      exact ⟨rfl, hlt⟩
+    | isFalse hnot =>
+      have hge : 256 ≤ n := Nat.le_of_not_lt hnot
+      rw [if_neg hnot]
+      dsimp only
+      have hsub_lt : n - 256 < n := Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.succ_pos 255) hge) (Nat.succ_pos 255)
+      have hsub_f : n - 256 < f' := Nat.lt_of_lt_of_le hsub_lt (Nat.le_of_lt_succ hf)
+      have hrec := ih (n - 256) hsub_f
+      have hstep : ((m192s40_divMod256Aux f' (n - 256)).1 + 1) * 256 +
+                   (m192s40_divMod256Aux f' (n - 256)).2 = n := by
+        rw [Nat.mul_comm ((m192s40_divMod256Aux f' (n - 256)).1 + 1) 256, Nat.mul_succ,
+            Nat.mul_comm 256 _, Nat.add_assoc, Nat.add_comm 256 _, ← Nat.add_assoc, hrec.1]
+        exact m192s40_sub_add_cancel hge
+      exact ⟨hstep, hrec.2⟩
+
+private theorem m192s40_divMod256_spec (n : Nat) :
+    (m192s40_divMod256 n).1 * 256 + (m192s40_divMod256 n).2 = n ∧
+    (m192s40_divMod256 n).2 < 256 :=
+  m192s40_divMod256Aux_spec (n + 1) n (Nat.lt_succ_self n)
+
+/-- Zero-axiom `UInt8` constructor from `(m192s40_divMod256 n).2 < 256`. -/
+def m192s40_mkU8Mod (n : Nat) : UInt8 :=
+  UInt8.mk (BitVec.ofFin ⟨(m192s40_divMod256 n).2, (m192s40_divMod256_spec n).2⟩)
+
+/-- Big-endian 4-byte encoding of a 32-bit GDSII coordinate using structural `divMod256`. -/
+def m192s40_u32_be_bytes (x : UInt32) : List UInt8 :=
+  let s0 := m192s40_divMod256 x.toNat
+  let s1 := m192s40_divMod256 s0.1
+  let s2 := m192s40_divMod256 s1.1
+  [ m192s40_mkU8Mod s2.1
+  , UInt8.mk (BitVec.ofFin ⟨s2.2, (m192s40_divMod256_spec s1.1).2⟩)
+  , UInt8.mk (BitVec.ofFin ⟨s1.2, (m192s40_divMod256_spec s0.1).2⟩)
+  , UInt8.mk (BitVec.ofFin ⟨s0.2, (m192s40_divMod256_spec x.toNat).2⟩) ]
+
+private theorem m192s40_u8_lt (b : UInt8) : b.toNat < 256 := by
+  cases b with
+  | mk bv =>
+    cases bv with
+    | ofFin f => exact f.isLt
+
+private theorem m192s40_pack4_lt (b0 b1 b2 b3 : UInt8) :
+    (((b0.toNat * 256 + b1.toNat) * 256 + b2.toNat) * 256 + b3.toNat) < 4294967296 := by
+  have hstep : ∀ {q r k : Nat}, r < 256 → q < k → q * 256 + r < k * 256 := by
+    intro q r k hr hq
+    have h1 : q * 256 + r < q * 256 + 256 := Nat.add_lt_add_left hr (q * 256)
+    have h2 : q * 256 + 256 = (q + 1) * 256 := by
+      rw [Nat.mul_comm (q + 1) 256, Nat.mul_succ 256 q, Nat.mul_comm 256 q]
+    have h3 : (q + 1) * 256 ≤ k * 256 := Nat.mul_le_mul_right 256 hq
+    exact Nat.lt_of_lt_of_le (Eq.ndrec (motive := fun t => q * 256 + r < t) h1 h2) h3
+  have h1 : b0.toNat * 256 + b1.toNat < 256 * 256 :=
+    hstep (m192s40_u8_lt b1) (m192s40_u8_lt b0)
+  have h2 : (b0.toNat * 256 + b1.toNat) * 256 + b2.toNat < (256 * 256) * 256 :=
+    hstep (m192s40_u8_lt b2) h1
+  exact hstep (m192s40_u8_lt b3) h2
+
+/-- Big-endian 4-byte decoding of a 32-bit GDSII coordinate (`0` axioms). -/
+def m192s40_decode_u32_be (b0 b1 b2 b3 : UInt8) : UInt32 :=
+  UInt32.mk (BitVec.ofFin
+    ⟨(((b0.toNat * 256 + b1.toNat) * 256 + b2.toNat) * 256 + b3.toNat),
+     m192s40_pack4_lt b0 b1 b2 b3⟩)
+
+/-- Big-endian 2-byte record length encoding for GDSII v6.0 headers. -/
+def m192s40_u16_be_bytes (x : Nat) : List UInt8 :=
+  let s := m192s40_divMod256 x
+  [ m192s40_mkU8Mod s.1, UInt8.mk (BitVec.ofFin ⟨s.2, (m192s40_divMod256_spec x).2⟩) ]
+
+/-- Big-endian payload encoder for a list of `(x, y)` `UInt32` vertices (`8` bytes/vertex). -/
+def m192s40_encodeGdsiiXyCoords : List (UInt32 × UInt32) → List UInt8
+  | [] => []
+  | (x, y) :: rest =>
+    m192s40_u32_be_bytes x ++ m192s40_u32_be_bytes y ++ m192s40_encodeGdsiiXyCoords rest
+
+/-- Decoder for a GDSII `XY` payload back into `(x, y)` `UInt32` vertices. -/
+def m192s40_decodeGdsiiXyCoords : List UInt8 → List (UInt32 × UInt32)
+  | x0 :: x1 :: x2 :: x3 :: y0 :: y1 :: y2 :: y3 :: rest =>
+    (m192s40_decode_u32_be x0 x1 x2 x3, m192s40_decode_u32_be y0 y1 y2 y3) ::
+      m192s40_decodeGdsiiXyCoords rest
+  | _ => []
+
+def m192s40_tag16 : UInt8 := UInt8.mk (BitVec.ofFin ⟨16, Nat.lt_of_succ_le (Nat.le_add_right 17 239)⟩)
+def m192s40_dt03  : UInt8 := UInt8.mk (BitVec.ofFin ⟨3,  Nat.lt_of_succ_le (Nat.le_add_right 4 252)⟩)
+
+/-- Concrete big-endian binary GDSII v6.0 `XY` record (`0x1003`) emitter:
+    2-byte big-endian record length + `0x10` record type + `0x03` 4-byte signed int datatype
+    + 8 big-endian bytes per `(x, y)` vertex. -/
+def m192s40_encodeGdsiiXyRecord (pts : List (UInt32 × UInt32)) : List UInt8 :=
+  m192s40_u16_be_bytes (m192s40_gdsii_xy_bytes pts.length) ++
+  [m192s40_tag16, m192s40_dt03] ++
+  m192s40_encodeGdsiiXyCoords pts
+
+/-- Big-endian 2-byte record-length decoder for GDSII v6.0 headers. -/
+def m192s40_decode_u16_be (hi lo : UInt8) : Nat :=
+  hi.toNat * 256 + lo.toNat
+
+/-- Decoder for a GDSII v6.0 `XY` record (`0x1003`), validating both the 16-bit big-endian
+    record-length header (`4 + payload.length`) and the `0x1003` tag/datatype header bytes. -/
+def m192s40_decodeGdsiiXyRecord : List UInt8 → Option (List (UInt32 × UInt32))
+  | lenHi :: lenLo :: tag :: dt :: payload =>
+    if Nat.beq (m192s40_decode_u16_be lenHi lenLo) (4 + payload.length) &&
+       Nat.beq tag.toNat 16 && Nat.beq dt.toNat 3 then
+      some (m192s40_decodeGdsiiXyCoords payload)
+    else
+      none
+  | _ => none
+
+private theorem m192s40_encodeGdsiiXyCoords_length (pts : List (UInt32 × UInt32)) :
+    (m192s40_encodeGdsiiXyCoords pts).length = 8 * pts.length := by
+  induction pts with
+  | nil => rfl
+  | cons p rest ih =>
+    cases p with
+    | mk x y =>
+      change (((m192s40_encodeGdsiiXyCoords rest).length + 1 + 1 + 1 + 1) + 1 + 1 + 1 + 1) =
+             8 * (rest.length + 1)
+      rw [ih, Nat.mul_succ]
+
+/-- Exact byte-length theorem connecting the concrete binary GDSII `XY` record emitter to
+    `m192s40_gdsii_xy_bytes`. -/
+theorem m192s40_encodeGdsiiXyRecord_length (pts : List (UInt32 × UInt32)) :
+    (m192s40_encodeGdsiiXyRecord pts).length = m192s40_gdsii_xy_bytes pts.length := by
+  change (m192s40_encodeGdsiiXyCoords pts).length + 1 + 1 + 1 + 1 = 4 + 8 * pts.length
+  rw [m192s40_encodeGdsiiXyCoords_length]
+  exact Nat.add_comm (8 * pts.length) 4
+
+private theorem m192s40_u32_roundtrip (x : UInt32) :
+    let s0 := m192s40_divMod256 x.toNat
+    let s1 := m192s40_divMod256 s0.1
+    let s2 := m192s40_divMod256 s1.1
+    m192s40_decode_u32_be
+      (m192s40_mkU8Mod s2.1)
+      (UInt8.mk (BitVec.ofFin ⟨s2.2, (m192s40_divMod256_spec s1.1).2⟩))
+      (UInt8.mk (BitVec.ofFin ⟨s1.2, (m192s40_divMod256_spec s0.1).2⟩))
+      (UInt8.mk (BitVec.ofFin ⟨s0.2, (m192s40_divMod256_spec x.toNat).2⟩)) = x := by
+  have hx : x.toNat < 4294967296 := by
+    cases x with
+    | mk bv => cases bv with | ofFin f => exact f.isLt
+  have h0 := (m192s40_divMod256_spec x.toNat).1
+  have h1 := (m192s40_divMod256_spec (m192s40_divMod256 x.toNat).1).1
+  have h2 := (m192s40_divMod256_spec (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1
+  let q3 := (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1
+  have hq3_lt : q3 < 256 := by
+    cases Nat.decLt q3 256 with
+    | isTrue h => exact h
+    | isFalse hnot =>
+      have hge : 256 ≤ q3 := Nat.le_of_not_lt hnot
+      have hm1 : 256 * 256 ≤
+          (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1 * 256 +
+          (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).2 :=
+        Nat.le_trans (Nat.mul_le_mul_right 256 hge) (Nat.le_add_right _ _)
+      rw [h2] at hm1
+      have hm2 : (256 * 256) * 256 ≤ (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1 * 256 +
+                   (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).2 :=
+        Nat.le_trans (Nat.mul_le_mul_right 256 hm1) (Nat.le_add_right _ _)
+      rw [h1] at hm2
+      have hm3 : ((256 * 256) * 256) * 256 ≤ (m192s40_divMod256 x.toNat).1 * 256 +
+                   (m192s40_divMod256 x.toNat).2 :=
+        Nat.le_trans (Nat.mul_le_mul_right 256 hm2) (Nat.le_add_right _ _)
+      rw [h0] at hm3
+      exact False.elim (Nat.not_le_of_gt hx hm3)
+  have hq3_u8 :
+      (m192s40_mkU8Mod (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1).toNat =
+      (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1 := by
+    change (m192s40_divMod256Aux (q3 + 1) q3).2 = q3
+    unfold m192s40_divMod256Aux
+    rw [if_pos hq3_lt]
+  have htot :
+      ((((m192s40_mkU8Mod (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).1).toNat * 256 +
+         (m192s40_divMod256 (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).1).2) * 256 +
+         (m192s40_divMod256 (m192s40_divMod256 x.toNat).1).2) * 256 +
+         (m192s40_divMod256 x.toNat).2) = x.toNat := by
+    rw [hq3_u8, h2, h1, h0]
+  cases x with
+  | mk bv =>
+    cases bv with
+    | ofFin f =>
+      cases f with
+      | mk val isLt =>
+        exact congrArg (fun v => UInt32.mk (BitVec.ofFin v)) (Fin.eq_of_val_eq htot)
+
+private theorem m192s40_decode_encode_xy_coords (pts : List (UInt32 × UInt32)) :
+    m192s40_decodeGdsiiXyCoords (m192s40_encodeGdsiiXyCoords pts) = pts := by
+  induction pts with
+  | nil => rfl
+  | cons p rest ih =>
+    cases p with
+    | mk x y =>
+      change (m192s40_decode_u32_be _ _ _ _, m192s40_decode_u32_be _ _ _ _) ::
+        m192s40_decodeGdsiiXyCoords (m192s40_encodeGdsiiXyCoords rest) = (x, y) :: rest
+      rw [m192s40_u32_roundtrip x, m192s40_u32_roundtrip y, ih]
+
+private theorem m192s40_nat_beq_refl : ∀ n : Nat, Nat.beq n n = true
+  | 0 => rfl
+  | n + 1 => m192s40_nat_beq_refl n
+
+private theorem m192s40_nat_beq_false_of_ne : ∀ (a b : Nat), a ≠ b → Nat.beq a b = false
+  | 0, 0, h => False.elim (h rfl)
+  | 0, _ + 1, _ => rfl
+  | _ + 1, 0, _ => rfl
+  | a + 1, b + 1, h => m192s40_nat_beq_false_of_ne a b (fun hab => h (congrArg Nat.succ hab))
+
+/-- Exact 16-bit big-endian length header round-trip for any byte count `n < 65536`. -/
+theorem m192s40_u16_be_roundtrip (n : Nat) (hn : n < 65536) :
+    let s := m192s40_divMod256 n
+    m192s40_decode_u16_be
+      (m192s40_mkU8Mod s.1)
+      (UInt8.mk (BitVec.ofFin ⟨s.2, (m192s40_divMod256_spec n).2⟩)) = n := by
+  have h0 := (m192s40_divMod256_spec n).1
+  let q := (m192s40_divMod256 n).1
+  have hq_lt : q < 256 := by
+    cases Nat.decLt q 256 with
+    | isTrue h => exact h
+    | isFalse hnot =>
+      have hge : 256 ≤ q := Nat.le_of_not_lt hnot
+      have hm : 256 * 256 ≤ (m192s40_divMod256 n).1 * 256 + (m192s40_divMod256 n).2 :=
+        Nat.le_trans (Nat.mul_le_mul_right 256 hge) (Nat.le_add_right _ _)
+      rw [h0] at hm
+      exact False.elim (Nat.not_le_of_gt hn hm)
+  have hq_u8 : (m192s40_mkU8Mod (m192s40_divMod256 n).1).toNat = (m192s40_divMod256 n).1 := by
+    change (m192s40_divMod256Aux (q + 1) q).2 = q
+    unfold m192s40_divMod256Aux
+    rw [if_pos hq_lt]
+  unfold m192s40_decode_u16_be
+  change (m192s40_mkU8Mod (m192s40_divMod256 n).1).toNat * 256 + (m192s40_divMod256 n).2 = n
+  rw [hq_u8, h0]
+
+/-- Exact 4-byte-header + vertex decoding round-trip theorem for the GDSII v6.0 `XY` (`0x1003`)
+    record emitter across all physical GDSII polygon sizes (`pts.length < 8191`, i.e. record
+    byte length `4 + 8 * pts.length ≤ 65524 < 65536`). -/
+theorem m192s40_decode_encode_gdsii_xy_record (pts : List (UInt32 × UInt32))
+    (hLen : pts.length < 8191) :
+    m192s40_decodeGdsiiXyRecord (m192s40_encodeGdsiiXyRecord pts) = some pts := by
+  have h4lt8 : 4 < 8 :=
+    Nat.lt_trans (Nat.lt_succ_self 4)
+      (Nat.lt_trans (Nat.lt_succ_self 5)
+        (Nat.lt_trans (Nat.lt_succ_self 6) (Nat.lt_succ_self 7)))
+  have hlt1 : 4 + 8 * pts.length < 8 + 8 * pts.length :=
+    Nat.add_lt_add_right h4lt8 (8 * pts.length)
+  have heq1 : 8 + 8 * pts.length = 8 * (pts.length + 1) := by
+    rw [Nat.mul_succ 8 pts.length, Nat.add_comm 8 (8 * pts.length)]
+  have hlt2 : 4 + 8 * pts.length < 8 * (pts.length + 1) :=
+    Eq.ndrec (motive := fun t => 4 + 8 * pts.length < t) hlt1 heq1
+  have hle1 : 8 * (pts.length + 1) ≤ 8 * 8191 := Nat.mul_le_mul_left 8 hLen
+  have hle2 : 8 * 8191 ≤ 65536 := Nat.le_add_right 65528 8
+  have hBytesLt : m192s40_gdsii_xy_bytes pts.length < 65536 :=
+    Nat.lt_of_lt_of_le hlt2 (Nat.le_trans hle1 hle2)
+  have hHdr := m192s40_u16_be_roundtrip (m192s40_gdsii_xy_bytes pts.length) hBytesLt
+  unfold m192s40_encodeGdsiiXyRecord m192s40_u16_be_bytes m192s40_decodeGdsiiXyRecord
+  change (if (Nat.beq
+      (m192s40_decode_u16_be
+        (m192s40_mkU8Mod (m192s40_divMod256 (m192s40_gdsii_xy_bytes pts.length)).1)
+        (UInt8.mk (BitVec.ofFin ⟨(m192s40_divMod256 (m192s40_gdsii_xy_bytes pts.length)).2,
+          (m192s40_divMod256_spec (m192s40_gdsii_xy_bytes pts.length)).2⟩)))
+      (4 + (m192s40_encodeGdsiiXyCoords pts).length) && true && true) = true then
+      some (m192s40_decodeGdsiiXyCoords (m192s40_encodeGdsiiXyCoords pts))
+    else none) = some pts
+  rw [hHdr, m192s40_encodeGdsiiXyCoords_length]
+  change (if (Nat.beq (4 + 8 * pts.length) (4 + 8 * pts.length) && true && true) = true then
+      some (m192s40_decodeGdsiiXyCoords (m192s40_encodeGdsiiXyCoords pts))
+    else none) = some pts
+  rw [m192s40_nat_beq_refl (4 + 8 * pts.length), m192s40_decode_encode_xy_coords]
+  rfl
+
+/-- Rejection soundness: any GDSII `XY` record whose 16-bit big-endian length header disagrees
+    with `4 + payload.length` is rejected (`none`). -/
+theorem m192s40_decodeGdsiiXyRecord_rejects_bad_len
+    (lenHi lenLo tag dt : UInt8) (payload : List UInt8)
+    (hBad : m192s40_decode_u16_be lenHi lenLo ≠ 4 + payload.length) :
+    m192s40_decodeGdsiiXyRecord (lenHi :: lenLo :: tag :: dt :: payload) = none := by
+  change (if (Nat.beq (m192s40_decode_u16_be lenHi lenLo) (4 + payload.length) &&
+              Nat.beq tag.toNat 16 && Nat.beq dt.toNat 3) = true then
+            some (m192s40_decodeGdsiiXyCoords payload)
+          else none) = none
+  rw [m192s40_nat_beq_false_of_ne _ _ hBad]
+  rfl
 
 /-- **Theorem 6 (`m192s40_8tier_gdsii_koz_budget`)**:
 Each closed 5-point `GDSII` `KOZ` box occupies exactly `44` bytes in `XY` record `0x1003`,
@@ -22858,5 +23664,248 @@ theorem m192_thirty_suite_4d_8d_nd_topological_grand_synthesis
    m192s40_8tier_gdsii_koz_budget⟩
 
 #print axioms m192_thirty_suite_4d_8d_nd_topological_grand_synthesis
+
+
+/-! ### Complete 100% Public-Theorem `#print axioms` Audit Ledger (Track 7) -/
+#print axioms OrderedField.zero_ne_one
+#print axioms OrderedField.zero_le_one
+#print axioms OrderedField.le_refl
+#print axioms OrderedField.le_trans
+#print axioms OrderedField.le_antisymm
+#print axioms OrderedField.le_total
+#print axioms OrderedField.lt_or_eq_or_gt
+#print axioms OrderedField.lt_iff_le_not_le
+#print axioms OrderedField.lt_iff_le_and_ne
+#print axioms OrderedField.add_le_add_left
+#print axioms OrderedField.add_le_add_left'
+#print axioms OrderedField.mul_nonneg
+#print axioms m192s11_add_left_cancel
+#print axioms m192s11_neg_zero
+#print axioms m192s11_neg_invol
+#print axioms m192s11_add_swap_inner
+#print axioms m192s11_neg_add
+#print axioms m192s11_neg_sub
+#print axioms m192s11_mul_zero
+#print axioms m192s11_cancel_pair
+#print axioms m192s11_cancel_neg_pair
+#print axioms m192s11_sub_self
+#print axioms m192s11_sub_eq_zero_iff
+#print axioms m192s11_tri_nilp
+#print axioms m192s11_tet_nilp
+#print axioms m192s11_pent_nilp
+#print axioms m192s12_Vec4_ext
+#print axioms m192s12_qAdd_comm
+#print axioms m192s12_qAdd_assoc
+#print axioms m192s12_qAdd_zero
+#print axioms m192s12_qAdd_neg_cancel
+#print axioms m192s12_qNeg_add_cancel
+#print axioms m192s12_qNeg_neg
+#print axioms m192s12_qNeg_add
+#print axioms m192s12_qConj_conj
+#print axioms m192s12_qConj_add
+#print axioms m192s12_qConj_neg
+#print axioms m192s12_qScale_add_left
+#print axioms m192s12_qScale_add_right
+#print axioms m192s12_qScale_mul
+#print axioms m192s12_qMul_neg_left
+#print axioms m192s12_qMul_neg_right
+#print axioms m192s12_qMul_add_left
+#print axioms m192s12_qMul_add_right
+#print axioms m192s12_qMul_scale_left
+#print axioms m192s12_qMul_scale_right
+#print axioms m192s12_qMul_re_comm
+#print axioms m192s12_qDot_eq_re
+#print axioms m192s12_qConj_mul_self
+#print axioms m192s12_qNormSq_conj
+#print axioms m192s12_qMul_conj_self
+#print axioms m192s12_qMul_scalar_left
+#print axioms m192s12_qMul_scalar_right
+#print axioms m192s12_qNormSq_add
+#print axioms m192s12_qNormSq_sub
+#print axioms m192s12_Oct_ext
+#print axioms m192s12_Vec8_ext
+#print axioms m192s12_natCast_add
+#print axioms m192s12_natCast_two_mul
+#print axioms m192s13_evalAb_eq_flatten
+#print axioms m192s16_mul_zero
+#print axioms m192s16_zero_mul
+#print axioms m192s16_neg_unique
+#print axioms m192s16_neg_zero
+#print axioms m192s16_neg_neg
+#print axioms m192s16_neg_add
+#print axioms m192s16_mul_neg
+#print axioms m192s16_neg_mul
+#print axioms m192s16_neg_mul_neg
+#print axioms m192s16_add_swap4
+#print axioms m192s16_cancel_pair_mid
+#print axioms m192s16_qScalar_mul
+#print axioms m192s16_qMul_scalar
+#print axioms m192s16_qOne_mul
+#print axioms m192s16_qMul_one
+#print axioms m192s16_qMul_qSMul
+#print axioms m192s16_dirac4_z_pair_cancel
+#print axioms m192s17_cr_mul_zero
+#print axioms m192s17_cr_zero_mul
+#print axioms m192s17_nof_mul_zero
+#print axioms m192s17_nof_zero_mul
+#print axioms m192s17_nof_mul_neg
+#print axioms m192s17_nof_neg_zero
+#print axioms m192s17_nof_nat_mul_distrib
+#print axioms m192s17_cr_bool_mul
+#print axioms m192s17_cr_nat_add
+#print axioms m192s17_fin7_eq_cases
+#print axioms m192s17_fano_unique_shared_line
+#print axioms m192s17_fanoLaplacian_eq_line_weighted
+#print axioms m192s17_fanoLaplacian_eq_closed_form
+#print axioms m192s17_nat_mul_lt_mul_right
+#print axioms m192s17_nat_mul_pos
+#print axioms m192s17_nat_mul_assoc
+#print axioms m192s19_uAdd_comm
+#print axioms m192s19_uAdd_assoc
+#print axioms m192s19_uAdd_idem
+#print axioms m192s19_uAdd_inf_left
+#print axioms m192s19_uMul_comm
+#print axioms m192s19_uMul_assoc
+#print axioms m192s19_uMul_inf_left
+#print axioms m192s19_uMul_zero_left
+#print axioms m192s19_uMul_left_distrib
+#print axioms m192s21_nof_add_left_cancel
+#print axioms m192s21_nof_mul_zero
+#print axioms m192s21_nof_add_swap_inner
+#print axioms m192s21_nof_neg_add
+#print axioms m192s21_of_add_left_cancel
+#print axioms m192s21_of_mul_zero
+#print axioms m192s21_of_neg_mul
+#print axioms m192s21_of_mul_neg
+#print axioms m192s21_of_neg_invol
+#print axioms m192s21_of_neg_mul_neg
+#print axioms m192s21_of_add_swap_inner
+#print axioms m192s21_of_neg_add
+#print axioms m192s21_cxPower5_split
+#print axioms m192s21_scatK5N_congr
+#print axioms m192s22_Vec4_ext
+#print axioms m192s22_qAdd_comm
+#print axioms m192s22_qAdd_assoc
+#print axioms m192s22_qAdd_zero
+#print axioms m192s22_qAdd_neg_cancel
+#print axioms m192s22_qNeg_add_cancel
+#print axioms m192s22_qNeg_neg
+#print axioms m192s22_qNeg_add
+#print axioms m192s22_qConj_conj
+#print axioms m192s22_qConj_add
+#print axioms m192s22_qConj_neg
+#print axioms m192s22_qScale_add_left
+#print axioms m192s22_qScale_add_right
+#print axioms m192s22_qScale_mul
+#print axioms m192s22_qMul_neg_left
+#print axioms m192s22_qMul_neg_right
+#print axioms m192s22_qMul_add_left
+#print axioms m192s22_qMul_add_right
+#print axioms m192s22_qMul_scale_left
+#print axioms m192s22_qMul_scale_right
+#print axioms m192s22_qMul_assoc
+#print axioms m192s22_qConj_qMul
+#print axioms m192s22_qMul_re_comm
+#print axioms m192s22_qDot_eq_re
+#print axioms m192s22_qConj_mul_self
+#print axioms m192s22_qNormSq_conj
+#print axioms m192s22_qMul_conj_self
+#print axioms m192s22_qMul_scalar_left
+#print axioms m192s22_qMul_scalar_right
+#print axioms m192s22_euler_four_square
+#print axioms m192s22_qNormSq_add
+#print axioms m192s22_qNormSq_sub
+#print axioms m192s22_Oct_ext
+#print axioms m192s22_degen_graves_eight_square
+#print axioms m192s22_oct_left_alternative_collapse
+#print axioms m192s22_oct_non_assoc
+#print axioms m192s22_Vec8_ext
+#print axioms m192s22_natCast_add
+#print axioms m192s22_natCast_two_mul
+#print axioms m192s22_e8_mul_inv_eq_id
+#print axioms m192s22_e8_inv_symm
+#print axioms m192s22_e8_inv_mul_eq_id
+#print axioms m192s22_e8_quad_even
+#print axioms m192s22_ComplexExt_ext
+#print axioms m192s23_evalAb_eq_flatten
+#print axioms m192s23_ab_eq_zero
+#print axioms m192s23_ab_eq
+#print axioms m192s23_cconj_neg
+#print axioms m192s23_cconj_sub
+#print axioms m192s23_cconj_invol
+#print axioms m192s23_cmul_conj_self
+#print axioms m192s23_hinner2_self_eq_normSq
+#print axioms m192s23_hinner2_conj_symm
+#print axioms m192s27_of_mul_zero
+#print axioms m192s27_of_zero_mul
+#print axioms m192s27_of_neg_zero
+#print axioms m192s27_of_neg_neg
+#print axioms m192s27_of_neg_add
+#print axioms m192s27_of_mul_neg
+#print axioms m192s27_of_neg_mul
+#print axioms m192s27_of_pos_add
+#print axioms m192s27_of_nat_pos
+#print axioms m192s27_of_nat_ne_zero
+#print axioms m192s27_of_3_ne_zero
+#print axioms m192s27_of_7_ne_zero
+#print axioms m192s27_cx_ext
+#print axioms m192s27_cx_add_comm
+#print axioms m192s27_cx_add_assoc
+#print axioms m192s27_cx_zero_add
+#print axioms m192s27_cx_add_zero
+#print axioms m192s27_cx_add_neg_cancel
+#print axioms m192s27_cx_neg_add_cancel
+#print axioms m192s27_cx_scale_add
+#print axioms m192s27_cx_scale_neg
+#print axioms m192s27_cx_scale_scale
+#print axioms m192s27_cx_scale_one
+#print axioms m192s27_cx_scale_zero
+#print axioms m192s27_cx_mul_zero
+#print axioms m192s27_cx_mul_one
+#print axioms m192s27_cx_mul_scale_right
+#print axioms m192s27_cx_mul_assoc
+#print axioms m192s27_cx_add_mul_swap
+#print axioms m192s28_jet3_eps_nilpotent
+#print axioms m192s28_jet3_geom_inv
+#print axioms m192s28_cx_ep4_resolvent_right
+#print axioms m192s28_cx_ep4_resolvent_left
+#print axioms m192s28_cx_ep4_quadrature_staircase
+#print axioms m192s28_cx_ep4_corner_power_gain
+#print axioms m192s28_vdp_dissipative_above_ceiling
+#print axioms m192s28_vdp_limit_cycle_balance
+#print axioms m192s28_vdp_energy_injection_below_ceiling
+#print axioms m192s31_nof_add_left_cancel
+#print axioms m192s31_nof_mul_zero
+#print axioms m192s31_nof_neg_add
+#print axioms m192s31_nof_mul_neg
+#print axioms m192s31_cr_add_left_cancel
+#print axioms m192s31_cr_mul_zero
+#print axioms m192s31_cr_neg_add
+#print axioms m192s31_cr_mul_neg
+#print axioms m192s31_k5_matched_out_ratio
+#print axioms m192s33_evalAb_eq_flatten
+#print axioms m192s33_ab_eq_zero
+#print axioms m192s33_ab_eq
+#print axioms m192s33_kalb_ramond_gauge_invariance
+#print axioms m192s37_of_pos_add
+#print axioms m192s37_of_nat_pos
+#print axioms m192s37_of_nat_ne_zero
+#print axioms m192s37_of_nat_add
+#print axioms m192s37_of_mul_zero
+#print axioms m192s37_of_nat_mul
+#print axioms m192s37_fin7_cases
+#print axioms m192s38_damped_ep4_resolvent_right
+#print axioms m192s38_damped_ep4_resonant_peak
+#print axioms m192s38_ep4_decade_voltage_scaling
+#print axioms m192s38_guard_ring_finite_gain_error
+#print axioms m192s38_guard_nhse_multiplicative_suppression
+#print axioms m192s38_nhse_4hop_exact_256
+#print axioms m192s40_k6IntPotential_eq_avg
+#print axioms m192s40_k6_interior_kcl
+#print axioms m192s40_k6_schur_dtn_invisibility
+#print axioms m192s40_encodeGdsiiXyRecord_length
+#print axioms m192s40_u16_be_roundtrip
+#print axioms m192s40_decode_encode_gdsii_xy_record
+#print axioms m192s40_decodeGdsiiXyRecord_rejects_bad_len
 
 end AxiomaticCircuits

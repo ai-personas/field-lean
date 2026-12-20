@@ -29,6 +29,9 @@ grounded directly on the `Module 177` categorical root kernel (`m177_OpenPortECa
   - `T183.12` `m183_cosmic_space_portal_environmental_cooling_master_synthesis`
 -/
 
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 section M183CosmicSpacePortalEnvironmentalCoolingModule
 -- BEGIN PART A
 

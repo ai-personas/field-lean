@@ -5,6 +5,9 @@ CAPACITIVE DEIONIZATION (SBCG-CDI) WATER FILTER
 ================================================================================
 -/
 
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 section M178SelfPoweredScaleInvariantWaterFilterModule
 
 /-! ### Part 1: Constructive `OrderedField` Algebraic & Order Helpers (`Init`-only) -/

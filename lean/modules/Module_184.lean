@@ -31,6 +31,9 @@ and three-wave Manley–Rowe cooling breakthroughs grounded on `Module 177`:
   - `T184.14` `m184_emergent_impossible_cooling_six_paradox_master_synthesis`
 -/
 
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 section M184EmergentImpossibleCoolingTheoremsModule
 -- BEGIN M184 PART A
 
@@ -3705,7 +3708,6 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
     (1 : F) / 2 < 3 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
-  have h3 : (0 : F) < 3 := add_pos h2 h1
   have h4 : (0 : F) < 4 := add_pos h2 h2
   have h5 : (0 : F) < 5 := add_pos h4 h1
   have h10 : (0 : F) < (5 : F) + 5 := add_pos h5 h5
@@ -3775,7 +3777,6 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
     exact hm
   have h1_lt_3 : (1 : F) < 3 := OrderedField.lt_trans h1_lt_2 h2_lt_3
   have h_half_lt_3 : (1 : F) / 2 < 3 := OrderedField.lt_trans h_half_lt_1 h1_lt_3
-  have _ := h3
   exact ⟨h270, h270_lt_300, h300_lt_450, h_carnot_eq3, h_half_lt_3⟩
 
 /-- **Theorem 184.11 (`m184_two_reservoir_zero_work_sealed_room_cooling_nogo`)**:
