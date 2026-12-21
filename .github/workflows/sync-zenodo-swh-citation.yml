@@ -1,0 +1,92 @@
+name: Sync Zenodo DOI & Software Heritage Citation
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to sync (e.g. v1.92.1); leave blank for latest release"
+        required: false
+        default: ""
+      trigger_swh:
+        description: "Submit a new Software Heritage Save Code Now request"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-zenodo-swh-citation
+  cancel-in-progress: false
+
+jobs:
+  sync-citation:
+    name: "Record Zenodo DOI & SWHID in README, CITATION.cff & Release"
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Resolve target release tag
+        id: target
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+            TRIGGER_SWH="true"
+          else
+            TAG="${{ inputs.tag }}"
+            if [ -z "$TAG" ]; then
+              TAG="$(gh release view --json tagName --jq .tagName)"
+            fi
+            TRIGGER_SWH="${{ inputs.trigger_swh }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "trigger_swh=${TRIGGER_SWH}" >> "$GITHUB_OUTPUT"
+          echo "Target release tag: ${TAG} (trigger_swh=${TRIGGER_SWH})"
+
+      - name: Poll Zenodo/DataCite & Software Heritage and update files + Release notes
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXTRA_ARGS=()
+          if [ "${{ steps.target.outputs.trigger_swh }}" = "true" ]; then
+            EXTRA_ARGS+=(--trigger-swh)
+          fi
+          python3 scripts/sync_zenodo_swh_citation.py \
+            --tag "${{ steps.target.outputs.tag }}" \
+            --repo-slug "${{ github.repository }}" \
+            --repo-url "https://github.com/${{ github.repository }}" \
+            --timeout 600 \
+            --interval 20 \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Commit and push citation updates to main (if changed)
+        run: |
+          if git diff --quiet README.md CITATION.cff; then
+            echo "README.md and CITATION.cff already up to date; no commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md CITATION.cff
+          git commit -m "docs(citation): record minted ${{ steps.target.outputs.tag }} Zenodo DOI (${{ steps.sync.outputs.zenodo_doi }}) and SWH snapshot"
+          git pull --rebase origin main
+          git push origin main
