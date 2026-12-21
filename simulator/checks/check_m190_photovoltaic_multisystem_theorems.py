@@ -113,7 +113,10 @@ def test_m190_lean_220_zero_axiom_inventory_and_all_dag() -> None:
     assert len(txt.splitlines()) >= 19500
     assert len(_m190_theorems()) >= 220
     audits = _m190_axiom_audits()
-    assert len(audits) == 220
+    assert len(audits) >= 220
+    # Every public m190_ theorem carries exactly one #print axioms audit (1:1 coverage)
+    assert len(audits) == len(set(audits))
+    assert set(audits) == _m190_theorems()
     assert "m190_photovoltaic_multisystem_master_synthesis" in audits
     # Zero banned tactics or axiom keywords in code lines
     code_lines = [

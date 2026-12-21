@@ -4,6 +4,30 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.1] - 2026-12-21
+
+### Added
+- **`FieldLeanVerification` Suite (`5` new zero-axiom modules, `FieldLean.All` unified)**:
+  - `lean/FieldLean/RationalModel.lean` (`2,398` lines): concrete constructive zero-axiom `FieldLeanRat` (`instOrderedFieldRat`, `instFormOrderedFieldRat` via `m177_formOrderedField`) witnessing non-vacuous satisfiability of `[OrderedField F]` without `propext`, `Quot.sound`, or `Classical.choice`.
+  - `lean/FieldLean/BottomUpDerivations.lean` (`1,391` lines): 7-law bottom-up algebraic synthesis from incidence matrices and constitutive laws.
+  - `lean/FieldLean/HardwareSerialization.lean` (`1,432` lines): zero-axiom `RS-274X` Gerber & binary `GDSII` Real8 / 4-byte XY codecs (eliminating `Quot.sound` from `Module_187` and `M187Monograph`).
+  - `lean/FieldLean/FrontierAxiomAudit.lean` (`178` lines) & `lean/FieldLean/CanonicalEquivalence.lean` (`568` lines): complete frontier `#print axioms` coverage and canonical equivalence proofs.
+- **Shared Hardware Spec IR Bases (`lean/specs/spec_m187_ir_base.lean`, `spec_m188_ir_base.lean`, `spec_m189_ir_base.lean`)**:
+  - Unified all 15 formal hardware specs (`Specs 01–15`) onto shared IR bases with per-port `combDep` combinational-loop matrices, structural `Specs 13–14` lowering, and `Spec 15` DtN/MISR signoff (`FieldLeanSpecs`: `14,851` kernel-audited constants, `0` axioms).
+- **189-Module Extract Sync Validator (`scripts/sync_and_verify_extracts.py`) & `lean/modules/README.md`**:
+  - Enforces byte-exact `0 drift` parity between all 189 modular extracts and their authoritative compiled sources in CI.
+
+### Changed
+- **Frontier & Topology Hardening (`M190–M192`)**:
+  - Expanded `M190.lean` from `220/220` to `274/274` zero-axiom audited theorems (updated `check_m190_photovoltaic_multisystem_theorems.py` to enforce exact 1:1 `#print axioms` coverage).
+  - Upgraded `M191.lean` & `M192.lean` with constructive `RPⁿ` CW complexes, `Heis₃` Borromean holonomy, Fano/`K₆` Schur DtN, Wegscheider `DB3`, and 4-byte `GDSII` XY codecs (`1,432` public zero-axiom theorems across `M191`, `M192`, `B10`, `Spec 15`).
+- **Compiler Functors, Bridges & Emergent Series (`M186–M189`, `B01–B10`, `Emergent`)**:
+  - Replaced stub lowerings in `M186–M189` with real AST/placement/STA/H-tree/algebraic-LVS functor lowering (`FieldLeanHardwareDag`: `205/205` audits).
+  - Coupled cross-domain payloads in `B01–B09`, deduplicated `B10`, fixed path-dependent Elmore skew, expanded `DiscoveredTheorems` to `74/74`, pruned 79% dead imports across `FieldLean.Emergent`, and added `OrderedField`/`GF5`/`ComplexExt` transfer bridges.
+- **Full-Environment Kernel Auditor & 16-Rule Stateful CI Lexer**:
+  - Upgraded `FieldLean.Discovery` (`trustLevel := 0`) to audit **100% of public + private constants** across all namespaces (`31,948` constants, `240,049` dependency edges, `0` axioms in `FieldLean.All`; `14,851` constants, `76,503` edges, `0` axioms via `verify_zero_axioms.sh --specs`).
+  - Replaced regex static checks in `.github/workflows/verify-lean.yml` with a 16-rule stateful Lean 4 comment/string lexer and wired `scripts/sync_and_verify_extracts.py` + `verify_zero_axioms.sh --specs` into CI.
+
 ## [1.92.0] - 2026-12-19
 
 ### Added

@@ -7,12 +7,14 @@ on:
       - "lean/**"
       - "lakefile.toml"
       - "lean-toolchain"
+      - "scripts/sync_and_verify_extracts.py"
       - ".github/workflows/verify-lean.yml"
   pull_request:
     paths:
       - "lean/**"
       - "lakefile.toml"
       - "lean-toolchain"
+      - "scripts/sync_and_verify_extracts.py"
       - ".github/workflows/verify-lean.yml"
   workflow_dispatch:
 

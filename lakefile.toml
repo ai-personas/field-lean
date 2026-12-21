@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.92.0"
+version = "1.92.1"
 srcDir = "lean"
 defaultTargets = ["AxiomaticCircuits", "FieldLeanHardwareDag", "FieldLeanSpecs", "FieldLeanEmergent", "FieldLean", "field_lean_discovery"]
 

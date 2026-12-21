@@ -20,12 +20,12 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 | Path | Description |
 | :--- | :--- |
 | `../lean-toolchain` | Root toolchain file auto-detected by `elan` (`leanprover/lean4:v4.15.0`) |
-| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits`, `M175Monograph`–`M189Monograph`, `FieldLeanHardwareDag`, `FieldLean` (`FieldLean.All`), `FieldLeanSpecs`, and `field_lean_discovery` with `-DwarningAsError=true --tstack=131072`) |
+| `../lakefile.toml` | Root Lake package config (`srcDir = "lean"`: targets `AxiomaticCircuits`, `M175Monograph`–`M189Monograph`, `FieldLeanHardwareDag`, `FieldLean` (`FieldLean.All`), `FieldLeanSpecs`, `FieldLeanVerification`, `FieldLeanEmergent`, and `field_lean_discovery` with `-DwarningAsError=true --tstack=131072`) |
 | `axiomatic_circuits.lean` | Canonical unpacked `v1.76.0` monolith (`262,355` lines, `14.50` MB, `6,769` theorems, `5,050` `#print axioms` audits) — SHA-256 parity checked against the zip bundle in CI |
-| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` audit script (`--m175`..`--m189`, `--hardware-dag`, `--unified`, `--lake`, or custom target) |
-| `FieldLean/` | Unified 192-module multi-system categorical proof graph (`FieldLean.All`, `UniversalMath`, `Categorical`, `Waves`, `Frontier/M178–M192`, `Bridges/B01–B10`, `DiscoveredTheorems` 69/69, `Emergent/Lift01–10,Cross01–10` 22 modules, `Discovery` CLI) |
-| `field_lean_hardware_dag.lean` | Single-spine unified `import` DAG (`modules.Spine → M186..M189`, `201/201` `#print axioms` audits) |
-| `specs/` | **15** formal zero-axiom Lean 4 hardware specifications (including `FieldLeanSpecs` Specs 13–15) |
+| `verify_zero_axioms.sh` | End-to-end zero-axiom `#print axioms` & full-environment `CollectAxioms` audit script (`--m175`..`--m189`, `--hardware-dag`, `--unified`, `--specs`, `--kernel-module`, `--lake`, or custom target) |
+| `FieldLean/` | Unified 192-module multi-system categorical proof graph (`FieldLean.All`, `UniversalMath`, `Categorical`, `Waves`, `Frontier/M178–M192`, `Bridges/B01–B10`, `DiscoveredTheorems` 74/74, `Emergent/Lift01–10,Cross01–10` 22 modules, `FieldLeanVerification` [`RationalModel`, `BottomUpDerivations`, `HardwareSerialization`, `FrontierAxiomAudit`, `CanonicalEquivalence`], `Discovery` full-environment kernel CLI) |
+| `field_lean_hardware_dag.lean` | Single-spine unified `import` DAG (`modules.Spine → M186..M189`, `205/205` `#print axioms` audits) |
+| `specs/` | 3 shared IR bases (`spec_m187/188/189_ir_base`) + **15** formal zero-axiom Lean 4 hardware specifications (`FieldLeanSpecs`, `14,851` constants, `0` axioms) |
 | `m177_zero_axiom_categorical_root_foundation_monograph.lean` | Self-contained `M177` categorical root foundation, emergent calculus & Casimir/fluctuation monograph (`25,666` lines, `85/85` `#print axioms` audits) |
 | `m178_sbcg_cdi_water_filter_monograph.lean` .. `m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean` | Self-contained `M178–M182` solid-state brackish & seawater purification monographs (`46/46` `#print axioms` audits) |
 | `m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean` · `m184_emergent_impossible_cooling_monograph.lean` | Self-contained `M183–M184` cosmic space-portal & emergent cooling monographs (`26/26` `#print axioms` audits) |
@@ -45,9 +45,10 @@ See `v176_zero_axiom_audit_summary.json` for the complete machine-generated `v1.
 
 ## Quick Start: Build & Audit
 
-1. **Verify the unified 189-module proof graph (`FieldLean.All`) & standalone monographs (`M175–M189`) directly from the repo root**:
+1. **Verify the unified 192-module proof graph (`FieldLean.All`), all 15 hardware specs (`FieldLeanSpecs`) & standalone monographs (`M175–M189`) directly from the repo root**:
    ```bash
    ./lean/verify_zero_axioms.sh --unified
+   ./lean/verify_zero_axioms.sh --specs
    ./lean/verify_zero_axioms.sh --hardware-dag
    for m in m175 m176 m177 m178 m179 m180 m181 m182 m183 m184 m185 m186 m187 m188 m189; do
      ./lean/verify_zero_axioms.sh "--$m"
