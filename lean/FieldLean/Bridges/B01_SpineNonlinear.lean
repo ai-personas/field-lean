@@ -332,35 +332,11 @@ private theorem b01_nof_add_assoc {K : Type u} [NonOrderedField K] (a b c : K) :
     (a + b) + c = a + (b + c) :=
   NonOrderedField.add_assoc a b c
 
-private theorem b01_nof_neg_add {K : Type u} [NonOrderedField K] (a b : K) :
-    -(a + b) = (-a) + (-b) := by
-  have h : (a + b) + ((-a) + (-b)) = NonOrderedField.zero := by
-    calc (a + b) + ((-a) + (-b))
-      _ = ((a + b) + (-a)) + (-b) := (b01_nof_add_assoc (a + b) (-a) (-b)).symm
-      _ = ((b + a) + (-a)) + (-b) := by rw [b01_nof_add_comm a b]
-      _ = (b + (a + (-a))) + (-b) := by rw [b01_nof_add_assoc b a (-a)]
-      _ = (b + NonOrderedField.zero) + (-b) := by rw [NonOrderedField.add_neg_cancel a]
-      _ = b + (-b) := by rw [NonOrderedField.add_zero b]
-      _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel b
-  calc -(a + b)
-    _ = -(a + b) + NonOrderedField.zero := (NonOrderedField.add_zero (-(a + b))).symm
-    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [← h]
-    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (b01_nof_add_assoc _ _ _).symm
-    _ = NonOrderedField.zero + ((-a) + (-b)) := by rw [NonOrderedField.neg_add_cancel (a + b)]
-    _ = (-a) + (-b) := NonOrderedField.zero_add _
 
-private theorem b01_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) :
-    -(-a) = a := by
-  calc -(-a)
-    _ = -(-a) + NonOrderedField.zero := (NonOrderedField.add_zero _).symm
-    _ = -(-a) + ((-a) + a) := by rw [← NonOrderedField.neg_add_cancel a]
-    _ = (-(-a) + (-a)) + a := (b01_nof_add_assoc _ _ _).symm
-    _ = NonOrderedField.zero + a := by rw [NonOrderedField.neg_add_cancel (-a)]
-    _ = a := NonOrderedField.zero_add a
 
 private theorem b01_nof_neg_sub {K : Type u} [NonOrderedField K] (a b : K) :
     -(a - b) = b - a := by
-  rw [b01_nof_sub_def a b, b01_nof_neg_add a (-b), b01_nof_neg_neg b,
+  rw [b01_nof_sub_def a b, NonOrderedField.neg_add a (-b), NonOrderedField.neg_neg b,
       b01_nof_add_comm (-a) b, ← b01_nof_sub_def b a]
 
 private theorem b01_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
@@ -380,7 +356,7 @@ private theorem b01_nof_add_add_add_comm {K : Type u} [NonOrderedField K] (a b c
 private theorem b01_nof_sub_add_sub_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
     (a - b) + (c - d) = (a + c) - (b + d) := by
   rw [b01_nof_sub_def a b, b01_nof_sub_def c d, b01_nof_sub_def (a + c) (b + d),
-      b01_nof_neg_add b d, b01_nof_add_add_add_comm a (-b) c (-d)]
+      NonOrderedField.neg_add b d, b01_nof_add_add_add_comm a (-b) c (-d)]
 
 private theorem b01_nof_sub_sub_sub_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
@@ -450,7 +426,7 @@ private theorem b01_nof_diff_sq {K : Type u} [NonOrderedField K] (a b : K) :
       NonOrderedField.left_distrib b a b,
       NonOrderedField.mul_comm b a,
       b01_nof_sub_def (a * a + a * b) (a * b + b * b),
-      b01_nof_neg_add (a * b) (b * b)]
+      NonOrderedField.neg_add (a * b) (b * b)]
   calc (a * a + a * b) + (-(a * b) + -(b * b))
     _ = a * a + (a * b + (-(a * b) + -(b * b))) := b01_nof_add_assoc _ _ _
     _ = a * a + ((a * b + -(a * b)) + -(b * b)) := by rw [← b01_nof_add_assoc (a * b) _ _]
