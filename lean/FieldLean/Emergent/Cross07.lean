@@ -21,68 +21,44 @@ universe u
 /-! ## Section 1: Minimal Order-Free `m177_CommRingCore` Helpers -/
 
 private theorem cross07_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  have h1 : C.add (C.mul a C.zero) (C.mul a C.zero) = C.mul a C.zero := by
-    rw [← C.left_distrib a C.zero C.zero, C.zero_add]
-  have h2 := congrArg (fun x => C.add x (C.neg (C.mul a C.zero))) h1
-  dsimp only at h2
-  rw [C.add_assoc, C.add_neg_cancel, C.add_zero] at h2
-  exact h2
+    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
 
 private theorem cross07_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
-    (hv : x.val = y.val) (hd1 : x.d1 = y.d1) (hd2 : x.d2 = y.d2) : x = y := by
-  cases x; cases y; cases hv; cases hd1; cases hd2; rfl
+    (hv : x.val = y.val) (hd1 : x.d1 = y.d1) (hd2 : x.d2 = y.d2) : x = y := lift_jet2_ext hv hd1 hd2
 
 private theorem cross07_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm, cross07_mul_zero]
+    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
 
 private theorem cross07_right_distrib {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
   rw [C.mul_comm (C.add a b) c, C.left_distrib c a b, C.mul_comm c a, C.mul_comm c b]
 
 private theorem cross07_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := by
-  have h := C.add_neg_cancel C.zero
-  rw [C.zero_add] at h
-  exact h
+    C.neg C.zero = C.zero := lift01_ring_neg_zero C
 
 private theorem cross07_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  have h : C.add (C.mul a b) (C.mul (C.neg a) b) = C.zero := by
-    rw [← cross07_right_distrib, C.add_neg_cancel, cross07_zero_mul]
-  have h2 := congrArg (fun x => C.add (C.neg (C.mul a b)) x) h
-  dsimp only at h2
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
-  exact h2
+    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
 
 private theorem cross07_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  rw [C.mul_comm a (C.neg b), cross07_neg_mul_left, C.mul_comm b a]
+    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
 
 private theorem cross07_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def b c, C.left_distrib, cross07_mul_neg_right, ← C.sub_def]
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
 
 private theorem cross07_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [C.mul_comm (C.sub a b) c, cross07_mul_sub, C.mul_comm c a, C.mul_comm c b]
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := lift_ring_sub_mul C a b c
 
 private theorem cross07_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [C.sub_def, C.add_neg_cancel]
+    C.sub a a = C.zero := lift_ring_sub_self C a
 
 private theorem cross07_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a C.zero = a := by
-  rw [C.sub_def, cross07_neg_zero, C.add_zero]
+    C.sub a C.zero = a := lift01_ring_sub_zero C a
 
 private theorem cross07_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add (C.sub a b) b = a := by
-  rw [C.sub_def, C.add_assoc, C.neg_add_cancel, C.add_zero]
+    C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
 
 private theorem cross07_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.sub (C.add a b) b = a := by
-  rw [C.sub_def, C.add_assoc, C.add_neg_cancel, C.add_zero]
+    C.sub (C.add a b) b = a := lift01_ring_add_sub_cancel C a b
 
 private theorem cross07_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.neg (C.sub a b) = C.sub b a := by
@@ -96,24 +72,14 @@ private theorem cross07_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R)
   exact h2.symm
 
 private theorem cross07_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.add (C.sub a b) (C.sub b c) = C.sub a c := by
-  rw [C.sub_def a b, C.sub_def b c, C.sub_def a c, C.add_assoc,
-      ← C.add_assoc (C.neg b) b (C.neg c), C.neg_add_cancel, C.zero_add]
+    C.add (C.sub a b) (C.sub b c) = C.sub a c := lift01_ring_sub_add_sub_cancel C a b c
 
 private theorem cross07_add_add_add_comm {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
-  rw [C.add_assoc a b (C.add c d), ← C.add_assoc b c d, C.add_comm b c,
-      C.add_assoc c b d, ← C.add_assoc a c (C.add b d)]
+    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := lift01_ring_add_add_add_comm C a b c d
 
 private theorem cross07_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  have h : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-    rw [cross07_add_add_add_comm, C.add_neg_cancel, C.add_neg_cancel, C.zero_add]
-  have h2 := congrArg (fun x => C.add (C.neg (C.add a b)) x) h
-  dsimp only at h2
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
-  exact h2.symm
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
 
 private theorem cross07_mul_comm_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.mul a b) c = C.mul (C.mul a c) b := by

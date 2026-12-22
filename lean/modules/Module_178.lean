@@ -1,12 +1,23 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
+local instance (priority := 90) m178_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+  ofNat := (4 : F) + 1
+
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 /-!
 ================================================================================
 MODULE 178: SELF-POWERED, SCALE-INVARIANT SYMPLECTIC BOUCHEROT–CAYLEY GYRATOR
 CAPACITIVE DEIONIZATION (SBCG-CDI) WATER FILTER
 ================================================================================
 -/
-
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
 
 section M178SelfPoweredScaleInvariantWaterFilterModule
 
@@ -1039,6 +1050,8 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
   | intro vMid hrest =>
     cases hrest with
     | intro iMid hprops =>
-      exact hprops.2.2.2.1 p hZ0
+      exact hprops.2.2.1 p hZ0
 
 end M178SelfPoweredScaleInvariantWaterFilterModule
+
+end AxiomaticCircuits

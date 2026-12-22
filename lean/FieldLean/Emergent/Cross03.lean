@@ -37,19 +37,10 @@ Zero-axiom formalization unifying:
 -- ============================================================================
 
 private theorem cross03_mul_zero {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul a CR.zero = CR.zero := by
-  have h : CR.add (CR.mul a CR.zero) (CR.mul a CR.zero) =
-      CR.add (CR.mul a CR.zero) CR.zero := by
-    rw [← CR.left_distrib, CR.add_zero, CR.add_zero]
-  have h1 := congrArg (fun x => CR.add (CR.neg (CR.mul a CR.zero)) x) h
-  dsimp at h1
-  rw [← CR.add_assoc, CR.neg_add_cancel, CR.zero_add,
-      ← CR.add_assoc, CR.neg_add_cancel, CR.zero_add] at h1
-  exact h1
+    CR.mul a CR.zero = CR.zero := lift_ring_mul_zero CR a
 
 private theorem cross03_zero_mul {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul CR.zero a = CR.zero := by
-  rw [CR.mul_comm]; exact cross03_mul_zero CR a
+    CR.mul CR.zero a = CR.zero := lift_ring_zero_mul CR a
 
 private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCore R)
     {a b : R} (h : CR.add a b = CR.zero) : CR.neg a = b := by
@@ -59,31 +50,16 @@ private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCo
   exact h1.symm
 
 private theorem cross03_neg_neg {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.neg (CR.neg a) = a :=
-  cross03_neg_eq_of_add_eq_zero CR (CR.neg_add_cancel a)
+    CR.neg (CR.neg a) = a := lift01_ring_neg_neg CR a
 
 private theorem cross03_neg_add {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := by
-  apply cross03_neg_eq_of_add_eq_zero CR
-  calc CR.add (CR.add a b) (CR.add (CR.neg a) (CR.neg b))
-    _ = CR.add a (CR.add b (CR.add (CR.neg a) (CR.neg b))) := CR.add_assoc a b _
-    _ = CR.add a (CR.add (CR.add (CR.neg a) (CR.neg b)) b) := by
-          rw [CR.add_comm b (CR.add (CR.neg a) (CR.neg b))]
-    _ = CR.add a (CR.add (CR.neg a) (CR.add (CR.neg b) b)) := by
-          rw [CR.add_assoc (CR.neg a) (CR.neg b) b]
-    _ = CR.add a (CR.add (CR.neg a) CR.zero) := by rw [CR.neg_add_cancel b]
-    _ = CR.add a (CR.neg a) := by rw [CR.add_zero]
-    _ = CR.zero := CR.add_neg_cancel a
+    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := lift01_ring_neg_add CR a b
 
 private theorem cross03_mul_neg {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := by
-  symm
-  apply cross03_neg_eq_of_add_eq_zero CR
-  rw [← CR.left_distrib, CR.add_neg_cancel, cross03_mul_zero CR a]
+    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := lift_ring_mul_neg CR a b
 
 private theorem cross03_mul_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
-    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := by
-  rw [CR.sub_def, CR.left_distrib, cross03_mul_neg CR a c, ← CR.sub_def]
+    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := lift_ring_mul_sub CR a b c
 
 private theorem cross03_cumSum_zero_const {R : Type u} (CR : m177_CommRingCore R) (N : Nat) :
     lift05_cumTrajectorySum CR (fun _ => CR.zero) N = CR.zero := by

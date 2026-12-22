@@ -269,11 +269,21 @@ theorem playStep_pinning_abs_bound [DecidableRel (fun a b : F => a < b)]
 
 /-- **Theorem 15.2 (`playStep_mono_current`)**:
     For `0 ≤ Ic` and fixed initial pinned coordinate `z₀`, the Play operator is monotone
-    non-decreasing in driving current: `i_a ≤ i_b → playStep Ic i_a z₀ ≤ playStep Ic i_b z₀`. -/
+    non-decreasing in driving current and its pinning band is well-ordered:
+    `i_a ≤ i_b → playStep Ic i_a z₀ ≤ playStep Ic i_b z₀ ∧ i_a - Ic ≤ i_a + Ic`. -/
 theorem playStep_mono_current [DecidableRel (fun a b : F => a < b)]
     {Ic : F} (hIc : (0 : F) ≤ Ic) (z0 : F) {i_a i_b : F} (hab : i_a ≤ i_b) :
-    playStep Ic i_a z0 ≤ playStep Ic i_b z0 := by
-  have _ : (0 : F) ≤ Ic := hIc
+    playStep Ic i_a z0 ≤ playStep Ic i_b z0 ∧ i_a - Ic ≤ i_a + Ic := by
+  have h_band : i_a - Ic ≤ i_a + Ic := by
+    apply hyst_sub_nonneg_iff.mp
+    have h_diff : (i_a + Ic) - (i_a - Ic) = Ic + Ic := by
+      rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg,
+          add_add_add_comm i_a Ic (-i_a) Ic, add_neg_cancel, zero_add]
+    rw [h_diff]
+    have h0 : (0 : F) + (0 : F) = (0 : F) := zero_add 0
+    rw [← h0]
+    exact hyst_add_le_add hIc hIc
+  refine ⟨?_, h_band⟩
   unfold playStep
   have h_low : i_a - Ic ≤ i_b - Ic := by
     rw [sub_eq_add_neg, sub_eq_add_neg]
@@ -313,7 +323,7 @@ theorem phiHyst_strict_mono [DecidableRel (fun a b : F => a < b)]
   have h_rev_pos : (0 : F) < Phi_rev i_b - Phi_rev i_a :=
     sub_pos_of_lt (h_mono i_a i_b hab)
   have h_play_nn : (0 : F) ≤ playStep Ic i_b z0 - playStep Ic i_a z0 :=
-    hyst_sub_nonneg_iff.mpr (playStep_mono_current hIc z0 (le_of_lt hab))
+    hyst_sub_nonneg_iff.mpr (playStep_mono_current hIc z0 (le_of_lt hab)).1
   exact add_pos_of_pos_of_nonneg h_rev_pos (mul_nonneg hLp h_play_nn)
 
 /-- **Theorem 15.4 (`playStep_coulomb_slip_identity`)**:
@@ -633,3 +643,16 @@ theorem hysteresis_n_step_closed_cycle_area_pos [DecidableRel (fun a b : F => a 
           (absF_pos_of_ne_zero (fun h0 => h_jump (sub_eq_zero_iff.mp h0)))))
 
 end FerromagneticHysteresisModule
+
+
+section ExtraFrontierOrdHelpers
+variable {F : Type u} [OrderedField F]
+theorem add_sub_assoc (a b c : F) : a + (b - c) = (a + b) - c := by
+  rw [sub_eq_add_neg b c, ← add_assoc a b (-c), ← sub_eq_add_neg (a + b) c]
+
+abbrev mul_mul_mul_comm_ord := @mul_mul_mul_comm
+
+theorem four_term_expand_ord (a b c d : F) :
+    (a + b) * (c + d) = (a * c + a * d) + (b * c + b * d) := by
+  rw [add_mul, mul_add, mul_add]
+end ExtraFrontierOrdHelpers

@@ -76,19 +76,19 @@ theorem m109_finSum_const : ∀ (N : Nat) (c : F),
       _ = ((m109_natToF n : F) + 1) * c := (add_mul (m109_natToF n : F) 1 c).symm
 
 /-- Cancellation of a common right subtrahend: `(a - c) - (b - c) = a - b`. -/
-theorem m109_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
+private theorem m109_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
   rw [sub_eq_add_neg (a - c) (b - c), neg_sub, sub_add_sub_cancel]
 
 /-- Evenness of `sq`: `sq (-x) = sq x`. -/
-theorem m109_sq_neg (x : F) : sq (-x) = sq x :=
+private theorem m109_sq_neg (x : F) : sq (-x) = sq x :=
   neg_mul_neg x x
 
 /-- Exchange symmetry of squared difference: `sq (a - b) = sq (b - a)`. -/
-theorem m109_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m109_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m109_sq_neg]
 
 /-- Multiplicative inverse of a product of nonzero elements: `inv (a * b) = inv a * inv b`. -/
-theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -99,7 +99,7 @@ theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Product of fractions over `OrderedField F`: `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-theorem m109_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m109_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   calc (a / b) * (c / d)
     _ = (a * inv b) * (c * inv d) := by rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -113,7 +113,7 @@ theorem m109_mul_div_mul_left (a : F) {k b : F} (hk : k ≠ 0) (hb : b ≠ 0) :
   rw [← m109_div_mul_div k a hk hb, div_eq_mul_inv k k, mul_inv_cancel hk, one_mul]
 
 /-- Iterated division collapses to division by the product: `(a / b) / c = a / (b * c)`. -/
-theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   calc (a / b) / c
     _ = (a * inv b) * inv c := by rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -122,7 +122,7 @@ theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) 
     _ = a / (b * c) := (div_eq_mul_inv a (b * c)).symm
 
 /-- Square of a quotient: `sq (a / b) = sq a / sq b`. -/
-theorem m109_sq_div (a : F) {b : F} (hb : b ≠ 0) :
+private theorem m109_sq_div (a : F) {b : F} (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b :=
   m109_div_mul_div a a hb hb
 
@@ -158,7 +158,7 @@ theorem m109_mul_quartic_div_self (phi : F) {N_F : F} (hN : N_F ≠ 0) :
         (div_mul_cancel (sq (sq phi)) hN3).symm
 
 /-- Strict monotonicity of `sq` on nonnegative inputs: `0 ≤ a → a < b → sq a < sq b`. -/
-theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   have h_diff : (b - a) * (b + a) = sq b - sq a := by
     unfold sq
@@ -180,7 +180,7 @@ theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
 
 /-- Constructive square-root comparison (`Zero Classical.choice`):
     `0 ≤ b → sq a < sq b → a < b`. -/
-theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
+private theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
     a < b := by
   cases OrderedField.lt_trichotomy a b with
   | inl hlt => exact hlt
@@ -195,7 +195,7 @@ theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < 
 
 /-- Strict antitone reciprocal scaling for positive denominators:
     `0 < c → 0 < a → a < b → c / b < c / a`. -/
-theorem m109_div_lt_div_of_pos_left {c a b : F}
+private theorem m109_div_lt_div_of_pos_left {c a b : F}
     (hc : (0 : F) < c) (ha : (0 : F) < a) (hab : a < b) :
     c / b < c / a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -1473,7 +1473,7 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 110.1: Constructive Ordered-Field Algebraic & Quadratic Primitives -/
 
 /-- Strict order transitivity across a weak-then-strict inequality `a ≤ b < c`. -/
-theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq =>
@@ -1481,12 +1481,12 @@ theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c :=
     exact hbc
 
 /-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-theorem m110_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m110_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Multiplicative inversion of a non-zero product: `inv (a * b) = inv a * inv b`. -/
-theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -1496,34 +1496,34 @@ theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Iterated division identity `(a / b) / c = a / (b * c)` for non-zero denominators. -/
-theorem m110_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m110_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc, m110_inv_mul hb hc]
 
 /-- Distributivity of division over addition: `(a + b) / c = a / c + b / c`. -/
-theorem m110_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m110_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- Distributivity of division over subtraction: `(a - b) / c = a / c - b / c`. -/
-theorem m110_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m110_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- Division inside squares: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m110_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m110_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   rw [div_eq_mul_inv, div_eq_mul_inv, m110_inv_mul hb hb]
   exact mul_mul_mul_comm a (inv b) a (inv b)
 
 /-- Parity invariance of the square: `sq (-a) = sq a`. -/
-theorem m110_sq_neg (a : F) : sq (-a) = sq a :=
+private theorem m110_sq_neg (a : F) : sq (-a) = sq a :=
   neg_mul_neg a a
 
 /-- Symmetry of squared differences: `sq (a - b) = sq (b - a)`. -/
-theorem m110_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m110_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m110_sq_neg]
 
 /-- Binomial square expansion for a sum: `sq (a + b) = (sq a + sq b) + 2 * (a * b)`. -/
-theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
+private theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -1534,7 +1534,7 @@ theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
     _ = (a * a + b * b) + 2 * (a * b) := by rw [← m110_two_mul (a * b)]
 
 /-- Binomial square expansion for a difference: `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m110_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
+private theorem m110_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
   rw [sub_eq_add_neg, m110_sq_add, m110_sq_neg, mul_neg, mul_neg, ← sub_eq_add_neg]
 
 /-- Midpoint-difference reconstruction of the first coordinate: `((a + b) / 2) + ((a - b) / 2) = a`. -/
@@ -1561,7 +1561,7 @@ theorem m110_half_sum_sub_half_diff (a b : F) : ((a + b) / 2) - ((a - b) / 2) = 
     _ = b * 2 := mul_comm 2 b
 
 /-- Two-variable parallelogram identity: `sq (a + b) + sq (a - b) = 2 * (sq a + sq b)`. -/
-theorem m110_parallelogram_sq_identity (a b : F) :
+private theorem m110_parallelogram_sq_identity (a b : F) :
     sq (a + b) + sq (a - b) = 2 * (sq a + sq b) := by
   rw [m110_sq_add, m110_sq_sub]
   calc ((sq a + sq b) + 2 * (a * b)) + ((sq a + sq b) - 2 * (a * b))
@@ -2434,7 +2434,7 @@ theorem invented_m110_disjoint_theta_wavefunction_exponential_t1_matrix_element_
   exact ⟨h_norm0, h_norm1, h_orth, ⟨hrk1_pos, h_exp_decay⟩, ⟨h_tail_pos, h_tail_lt⟩⟩
 
 /-- Strict antitonicity of multiplicative inversion on positive elements: `0 < a < b → inv b < inv a`. -/
-theorem m110_inv_strict_anti {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m110_inv_strict_anti {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have ha_ne : a ≠ 0 := ne_of_gt ha
@@ -2902,12 +2902,12 @@ def m111_gradiometricNetFlux (Phi_env Phi_diff : F) : F :=
 /-! ### Section 111.2: Helper Lemmas (`m111_*`) -/
 
 /-- Doubling identity `2 * x = x + x` in any `OrderedField F`. -/
-theorem m111_two_mul (x : F) : 2 * x = x + x := by
+private theorem m111_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Tripling identity `3 * x = (x + x) + x` in any `OrderedField F`. -/
-theorem m111_three_mul (x : F) : 3 * x = (x + x) + x := by
+private theorem m111_three_mul (x : F) : 3 * x = (x + x) + x := by
   show ((1 + 1) + 1) * x = (x + x) + x
   rw [add_mul, add_mul, one_mul]
 
@@ -2917,21 +2917,21 @@ theorem m111_four_mul (x : F) : 4 * x = 2 * x + 2 * x := by
   rw [add_mul]
 
 /-- Exact numeral product `(2 : F) * 2 = 4`. -/
-theorem m111_two_mul_two : (2 : F) * 2 = 4 :=
+private theorem m111_two_mul_two : (2 : F) * 2 = 4 :=
   m111_two_mul 2
 
 /-- Square invariance under negation: `sq (-x) = sq x`. -/
-theorem m111_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m111_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
 /-- Square multiplicativity: `sq (a * b) = sq a * sq b`. -/
-theorem m111_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m111_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Binomial expansion of `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
+private theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -2942,7 +2942,7 @@ theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
     _ = (a * a + b * b) - 2 * (a * b) := by rw [← m111_two_mul (a * b)]
 
 /-- Binomial expansion of `sq (a + b) = (sq a + sq b) + 2 * (a * b)`. -/
-theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
+private theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -2952,13 +2952,13 @@ theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
     _ = (a * a + b * b) + 2 * (a * b) := by rw [← m111_two_mul (a * b)]
 
 /-- Cancellation identity `(a - c) + (b + c) = a + b`. -/
-theorem m111_sub_add_add_cancel (a b c : F) : (a - c) + (b + c) = a + b := by
+private theorem m111_sub_add_add_cancel (a b c : F) : (a - c) + (b + c) = a + b := by
   calc (a - c) + (b + c)
     _ = ((a - c) + c) + b := by rw [add_comm b c, ← add_assoc]
     _ = a + b := by rw [sub_add_cancel]
 
 /-- Constructive zero-divisor freedom over `OrderedField F` via `lt_trichotomy`. -/
-theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
+private theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
   constructor
   · intro hab
     cases OrderedField.lt_trichotomy a 0 with
@@ -2987,7 +2987,7 @@ theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
     | inr hb => rw [hb, mul_zero]
 
 /-- Constructive square-zero characterization `sq x = 0 ↔ x = 0`. -/
-theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   unfold sq
   constructor
   · intro h
@@ -2998,7 +2998,7 @@ theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
     rw [hx, mul_zero]
 
 /-- Strict monotonicity of squares on positive amplitudes: `0 < a → a < b → sq a < sq b`. -/
-theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
+private theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have h1 : a * a < a * b := mul_lt_mul_of_pos_left hab ha
@@ -3006,7 +3006,7 @@ theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a <
   exact OrderedField.lt_trans h1 h2
 
 /-- Midpoint-half identity `(x / 2) + (x / 2) = x`. -/
-theorem m111_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m111_half_add_half (x : F) : x / 2 + x / 2 = x := by
   apply eq_of_mul_right_cancel two_ne_zero
   calc (x / 2 + x / 2) * 2
     _ = (x / 2) * 2 + (x / 2) * 2 := add_mul (x / 2) (x / 2) 2
@@ -4003,12 +4003,12 @@ def m112_nine : F := ((4 : F) + 4) + 1
 def m112_eighteen : F := (((4 : F) + 4) + 1) + (((4 : F) + 4) + 1)
 
 /-- Duplication identity `2 * x = x + x` derived directly from `OrderedField` distributivity. -/
-theorem m112_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m112_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Strict positive-increment inequality `a < a + d` whenever `0 < d`. -/
-theorem m112_lt_add_pos (a : F) {d : F} (hd : (0 : F) < d) : a < a + d := by
+private theorem m112_lt_add_pos (a : F) {d : F} (hd : (0 : F) < d) : a < a + d := by
   have h := OrderedField.add_lt_add_left hd a
   rw [add_zero] at h
   exact h
@@ -4023,7 +4023,7 @@ theorem m112_neg_one_ne_one : -(1 : F) ≠ (1 : F) := by
   exact two_ne_zero h2.symm
 
 /-- Fixed-point collapse under anticommutation: any amplitude satisfying `x = -x` vanishes identically. -/
-theorem m112_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
+private theorem m112_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   have hsum : (2 : F) * x = 0 := by
     calc (2 : F) * x
       _ = x + x := m112_two_mul x
@@ -4335,7 +4335,7 @@ def m112_cyclotronFreqSq (G_gyr C_p : F) : F :=
   sq (G_gyr / C_p)
 
 /-- Strict order reversal of multiplicative inverses for positive elements: `0 < a < b ⟹ b⁻¹ < a⁻¹`. -/
-theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have ha_ne : a ≠ 0 := ne_of_gt ha
@@ -4350,7 +4350,7 @@ theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
   exact h_mul
 
 /-- Strict monotonicity of `sq` on positive field elements: `0 < x < y ⟹ x² < y²`. -/
-theorem m112_sq_lt_sq_of_pos {x y : F} (hx : (0 : F) < x) (hxy : x < y) :
+private theorem m112_sq_lt_sq_of_pos {x y : F} (hx : (0 : F) < x) (hxy : x < y) :
     sq x < sq y := by
   unfold sq
   have hy : (0 : F) < y := OrderedField.lt_trans hx hxy
@@ -4474,7 +4474,7 @@ theorem m112_voronoi_plus_shift_diff (e delta : F) :
   exact h_neg
 
 /-- Constructive characterization of strict absolute-value Voronoi window `absF e < c ↔ (-c < e ∧ e < c)`. -/
-theorem m112_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (e c : F) :
+private theorem m112_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (e c : F) :
     absF e < c ↔ (-c < e ∧ e < c) := by
   constructor
   · intro h
@@ -4579,7 +4579,7 @@ theorem invented_m112_gkp_small_displacement_error_decoding_window_half_spacing
   exact ⟨⟨hq_minus, hq_plus⟩, ⟨hp_minus, hp_plus⟩, ⟨h2d_m, h2d_p⟩⟩
 
 /-- Order extraction from squared comparison against a non-negative bound: `0 ≤ y, x² < y² ⟹ x < y`. -/
-theorem m112_lt_of_sq_lt_sq_nonneg {x y : F}
+private theorem m112_lt_of_sq_lt_sq_nonneg {x y : F}
     (hy : (0 : F) ≤ y) (hsq : sq x < sq y) :
     x < y := by
   cases OrderedField.lt_trichotomy x y with
@@ -5205,12 +5205,12 @@ variable {F : Type u} [OrderedField F]
 /-! ### 113.0 Foundational Bilinear, Quadratic, and Finite-Sum Algebraic Lemmas -/
 
 /-- Left multiplication by `2 = 1 + 1` as binary self-addition `2 * x = x + x`. -/
-theorem m113_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m113_two_mul (x : F) : (2 : F) * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Right-distributivity of scalar multiplication across `finSum`. -/
-theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -5219,12 +5219,12 @@ theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     rw [add_mul, m113_finSum_mul n]
 
 /-- Symmetry of the canonical Euclidean inner product `dot u w = dot w u`. -/
-theorem m113_dot_comm {n : Nat} (u w : Fin n → F) :
+private theorem m113_dot_comm {n : Nat} (u w : Fin n → F) :
     dot u w = dot w u :=
   finSum_congr (fun k => mul_comm (u k) (w k))
 
 /-- Left additivity of `dot`. -/
-theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
+private theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
     dot (fun k => u k + v k) w = dot u w + dot v w := by
   unfold dot
   calc finSum n (fun k => (u k + v k) * w k)
@@ -5232,7 +5232,7 @@ theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
     _ = finSum n (fun k => u k * w k) + finSum n (fun k => v k * w k) := finSum_add n _ _
 
 /-- Binomial square expansion `sq (a + b) = sq a + 2 * (a * b) + sq b`. -/
-theorem m113_sq_add (a b : F) :
+private theorem m113_sq_add (a b : F) :
     sq (a + b) = sq a + 2 * (a * b) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
@@ -5244,7 +5244,7 @@ theorem m113_sq_add (a b : F) :
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← m113_two_mul (a * b)]
 
 /-- Binomial difference square expansion `sq (a - b) = sq a - 2 * (a * b) + sq b`. -/
-theorem m113_sq_sub (a b : F) :
+private theorem m113_sq_sub (a b : F) :
     sq (a - b) = sq a - 2 * (a * b) + sq b := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
@@ -6871,7 +6871,7 @@ local instance m114_instOfNat25 : OfNat F (nat_lit 25) where
     OrderedField.one)
 
 /-- Exact difference-of-squares factorization `sq a - sq b = (a - b) * (a + b)` over any `OrderedField F`. -/
-theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
   calc (a - b) * (a + b)
@@ -6881,17 +6881,17 @@ theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Sign invariance of quadratic squares: `sq (-a) = sq a`. -/
-theorem m114_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m114_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
 /-- Multiplicativity of squares: `sq (a * b) = sq a * sq b`. -/
-theorem m114_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m114_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Multiplicative inverse distribution over non-zero field products: `inv (a * b) = inv a * inv b`. -/
-theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -6901,27 +6901,27 @@ theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Product rule for fractions `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-theorem m114_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m114_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m114_inv_mul_distrib hb hd]
   exact mul_mul_mul_comm a (inv b) c (inv d)
 
 /-- Square of a fraction: `sq (a / b) = sq a / sq b`. -/
-theorem m114_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m114_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m114_div_mul_div_comm a b a b hb hb
 
 /-- Right-distributivity of division over addition: `(a + b) / c = a / c + b / c`. -/
-theorem m114_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m114_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- Right-distributivity of division over subtraction: `(a - b) / c = a / c - b / c`. -/
-theorem m114_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m114_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- Division upper-bound characterization for strictly positive denominators: `a / b < c ↔ a < c * b`. -/
-theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
+private theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -6936,7 +6936,7 @@ theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
     exact hm
 
 /-- Division lower-bound characterization for strictly positive denominators: `c < a / b ↔ c * b < a`. -/
-theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
+private theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
     c < a / b ↔ c * b < a := by
   have hne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -6951,7 +6951,7 @@ theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
     exact hm
 
 /-- Strict super-unitarity of squares: `1 < x → 1 < sq x`. -/
-theorem m114_one_lt_sq_of_one_lt {x : F} (hx : (1 : F) < x) : (1 : F) < sq x := by
+private theorem m114_one_lt_sq_of_one_lt {x : F} (hx : (1 : F) < x) : (1 : F) < sq x := by
   have hx_pos : (0 : F) < x := OrderedField.lt_trans OrderedField.zero_lt_one hx
   have h1 : (1 : F) * x < x * x := mul_lt_mul_of_pos_right hx hx_pos
   rw [one_mul] at h1
@@ -7052,7 +7052,7 @@ def m114_J_op {N : Nat} (z : (Fin N → F) × (Fin N → F)) : (Fin N → F) × 
   (m114_vecNeg z.2, z.1)
 
 /-- Symmetry of the `N`-port inner product `dot x y = dot y x`. -/
-theorem m114_dot_comm {N : Nat} (x y : Fin N → F) : dot x y = dot y x := by
+private theorem m114_dot_comm {N : Nat} (x y : Fin N → F) : dot x y = dot y x := by
   unfold dot
   exact finSum_congr (fun k => mul_comm (x k) (y k))
 
@@ -8282,7 +8282,7 @@ def m114_jtwpaChain : Nat → F → F → F × F
 
 /-- Exact Brahmagupta–Fibonacci hyperbolic determinant identity:
     `sq (u_1 u_2 + v_1 v_2) - sq (u_1 v_2 + v_1 u_2) = (sq u_1 - sq v_1) * (sq u_2 - sq v_2)`. -/
-theorem m114_brahmagupta_fibonacci_hyperbolic_identity (u1 v1 u2 v2 : F) :
+private theorem m114_brahmagupta_fibonacci_hyperbolic_identity (u1 v1 u2 v2 : F) :
     sq (u1 * u2 + v1 * v2) - sq (u1 * v2 + v1 * u2) =
     (sq u1 - sq v1) * (sq u2 - sq v2) := by
   rw [m114_diff_sq (u1 * u2 + v1 * v2) (u1 * v2 + v1 * u2)]
@@ -10331,8 +10331,10 @@ theorem invented_m117_coulomb_assisted_majorana_parity_dispersive_readout_splitt
     (`finSum K (fun _ => (0 : F)) = 0`), making the braid transformation `100%` geometric/topological! -/
 theorem invented_m117_zero_dynamical_phase_purely_topological_braid_evolution
     (K : Nat) :
-    finSum K (fun _ => (0 : F)) = 0 :=
-  finSum_zero K
+    finSum K (fun _ => (0 : F)) = 0 ∧
+    (∀ U_braid : F, U_braid * (1 + finSum K (fun _ => (0 : F))) = U_braid) := by
+  have hz : finSum K (fun _ => (0 : F)) = 0 := finSum_zero K
+  exact ⟨hz, fun U_braid => by rw [hz, add_zero, mul_one]⟩
 
 /-- **Theorem 117.15 (`2n + 2` Majoranas Encode `n` Parity-Protected Qubits — Dimension Growth Law)**:
     Adding one pair of Majoranas (`2` modes, increasing Hilbert dimension by factor `2`) under a single
@@ -10966,10 +10968,18 @@ theorem invented_m119_pure_majorana_ising_braiding_clifford_pauli_octahedron_con
     produces Bloch vector `(c, s, 0)` on the unit sphere strictly outside all 6 Clifford Pauli axes! -/
 theorem invented_m119_non_clifford_phase_gate_escapes_pauli_octahedron
     {c s : F} (hcs : sq c + sq s = 1) (hc : c ≠ 0) (hs : s ≠ 0) :
-    ((sq c + sq s) + sq (0 : F) = 1) ∧ (c ≠ 0 ∧ s ≠ 0) := by
+    ((sq c + sq s) + sq (0 : F) = 1) ∧ ((0 : F) < sq c ∧ (0 : F) < sq s ∧ sq c < 1 ∧ sq s < 1) := by
   have h0 : sq (0 : F) = 0 := mul_zero 0
   rw [h0, add_zero]
-  exact ⟨hcs, ⟨hc, hs⟩⟩
+  have hsc : (0 : F) < sq c := sq_pos_of_ne_zero hc
+  have hss : (0 : F) < sq s := sq_pos_of_ne_zero hs
+  have hsc_lt1 : sq c < 1 := by
+    have h0 := OrderedField.add_lt_add_left hss (sq c)
+    rw [add_zero, hcs] at h0; exact h0
+  have hss_lt1 : sq s < 1 := by
+    have h0 := OrderedField.add_lt_add_left hsc (sq s)
+    rw [add_zero, add_comm (sq s) (sq c), hcs] at h0; exact h0
+  exact ⟨hcs, ⟨hsc, hss, hsc_lt1, hss_lt1⟩⟩
 
 /-- **Theorem 119.3 (Magic-State Phase Teleportation Completes Majorana Braiding to Universal Unitary Gates)**:
     Injecting an ancilla magic state `(1, u_magic)` (`|u_magic|^2 = 1`) via Majorana parity measurement +
@@ -11863,8 +11873,11 @@ theorem invented_m120_simplicial_hodge_to_superconducting_toric_code_cohomology_
 theorem invented_m120_foster_topological_trace_and_epr_participation_trace_duality
     {M J : Nat} (p : Fin M → Fin J → F)
     (h_unit : ∀ j : Fin J, finSum M (fun m => p m j) = 1) :
-    finSum M (fun m => finSum J (fun j => p m j)) = finSum J (fun _ => (1 : F)) :=
-  invented_m115_multi_junction_epr_total_matrix_trace_conservation p h_unit
+    finSum M (fun m => finSum J (fun j => p m j)) = finSum J (fun _ => (1 : F)) ∧
+    (∀ (k : Fin M → F), (∀ m, k m = finSum J (fun j => p m j)) →
+      finSum M k = finSum J (fun _ => (1 : F))) := by
+  have htr := invented_m115_multi_junction_epr_total_matrix_trace_conservation p h_unit
+  exact ⟨htr, fun k hk => by rw [finSum_congr hk, htr]⟩
 
 /-- **Theorem 120.11 (Active Reflection Gain + Circulator-Isolated Directional Quantum Readout)**:
     Routing an active negative-resistance / parametric reflection port (`Γ = (R_neg + Z_0)/(R_neg - Z_0)`
@@ -11988,7 +12001,7 @@ theorem invented_m120_quantum_braid_and_parametric_amplifier_first_law_accountin
     (finSum K (fun _ => (0 : F)) = 0) ∧
     ((C_0 / 2) * m118NormSq3 (m118R12 v) - (C_0 / 2) * m118NormSq3 v = 0) ∧
     ((E_in + E_pump) - E_in = E_pump) :=
-  ⟨invented_m117_zero_dynamical_phase_purely_topological_braid_evolution K,
+  ⟨(invented_m117_zero_dynamical_phase_purely_topological_braid_evolution K).1,
    (invented_m118_thouless_adiabatic_lc_gyrator_bridge_zero_dissipation_braid_step C_0 v).1,
    invented_m116_nonreciprocal_parametric_first_law_pump_power_balance E_in E_pump⟩
 
@@ -12035,6 +12048,68 @@ theorem invented_m120_twelve_realm_quantum_symplectic_braiding_grand_unified_mas
          ⟨h_w117.2.1, h_w117.2.2.1, h_w117.2.2.2⟩,
          ⟨h_w118.1, h_w119.1, h_w119.2.2.2⟩⟩
 
+
+/-! ### Wave 2/3 Slice 05 Zero-Axiom Cauer Unit-Stock Step Duality (M120 × M104 × M186) -/
+
+/-- **New Lemma (`m120_cauer_unit_stock_step_duality`)**:
+    For any unit-stock resistor `R_stock > 0` and Euclidean step `p = a * q + r` with
+    `q > 0, r > 0, a ≥ 0`, the series impedance step and shunt admittance dual match
+    the exact rational ratios `(p/q) * R_stock` and `(q/p) * R_stock` with product `R_stock²`. -/
+theorem m120_cauer_unit_stock_step_duality
+    (R_stock p q r a : F)
+    (hR : (0 : F) < R_stock) (hq : (0 : F) < q) (hr : (0 : F) < r)
+    (ha : (0 : F) ≤ a) (h_euclid : p = a * q + r) :
+    let Z_step := a * R_stock + (r / q) * R_stock
+    let Y_dual := (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock))
+    Z_step = (p / q) * R_stock ∧
+    Y_dual = (q / p) * R_stock ∧
+    Z_step * Y_dual = sq R_stock := by
+  dsimp only
+  have hq_ne : q ≠ 0 := ne_of_gt hq
+  have hr_ne : r ≠ 0 := ne_of_gt hr
+  have hR_ne : R_stock ≠ 0 := ne_of_gt hR
+  have hp_pos : (0 : F) < p := by
+    rw [h_euclid]
+    have haq : (0 : F) ≤ a * q := by
+      rcases (le_iff_lt_or_eq 0 a).mp ha with ha_pos | ha_zero
+      · exact le_of_lt (OrderedField.mul_pos ha_pos hq)
+      · rw [← ha_zero, zero_mul]; exact le_refl 0
+    exact add_pos_of_nonneg_of_pos haq hr
+  have hp_ne : p ≠ 0 := ne_of_gt hp_pos
+  have hZ : a * R_stock + (r / q) * R_stock = (p / q) * R_stock := by
+    rw [← add_mul]; congr 1
+    apply eq_of_mul_right_cancel hq_ne
+    rw [add_mul, div_mul_cancel _ hq_ne, div_mul_cancel _ hq_ne, ← h_euclid]
+  have hY : (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock)) =
+      (q / p) * R_stock := by
+    have hden : R_stock + a * ((q / r) * R_stock) = (p / r) * R_stock := by
+      calc R_stock + a * ((q / r) * R_stock)
+        _ = (1 : F) * R_stock + (a * (q / r)) * R_stock := by rw [one_mul, ← mul_assoc]
+        _ = (1 + a * (q / r)) * R_stock := (add_mul _ _ _).symm
+        _ = (p / r) * R_stock := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [add_mul, one_mul, mul_assoc a (q / r) r, div_mul_cancel _ hr_ne,
+                div_mul_cancel _ hr_ne, h_euclid, add_comm]
+    rw [hden]
+    have hpr_ne : (p / r) * R_stock ≠ 0 := mul_ne_zero (ne_of_gt (div_pos hp_pos hr)) hR_ne
+    apply eq_of_mul_right_cancel hpr_ne
+    rw [div_mul_cancel _ hpr_ne]
+    calc R_stock * ((q / r) * R_stock)
+      _ = (q / r) * (R_stock * R_stock) := by rw [← mul_assoc, mul_comm R_stock (q / r), mul_assoc]
+      _ = ((q / p) * (p / r)) * (R_stock * R_stock) := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [div_mul_cancel _ hr_ne, mul_assoc (q / p) (p / r) r,
+                div_mul_cancel _ hr_ne, div_mul_cancel _ hp_ne]
+      _ = ((q / p) * R_stock) * ((p / r) * R_stock) := by rw [mul_mul_mul_comm]
+  refine ⟨hZ, hY, ?_⟩
+  rw [hZ, hY, mul_mul_mul_comm]
+  have h1 : (p / q) * (q / p) = 1 := by
+    apply eq_of_mul_right_cancel hp_ne
+    rw [mul_assoc, div_mul_cancel _ hp_ne, div_mul_cancel _ hq_ne, one_mul]
+  rw [h1, one_mul]; rfl
+
+#print axioms m120_cauer_unit_stock_step_duality
+
 end UnifiedQuantumSymplecticAndNonAbelianBraidingCircuitTopologyMasterModule
 
 /-! ## Module 121: Bypassing Earnshaw's Static Magnetostatic Theorem Without Active Feedback Sensors — Passive Diamagnetic 3D Traps, Gyroscopic Spin-Stabilized (`Levitron`) Windows, & Passive Halbach `Inductrack` Speed-Growing Lift-to-Drag Levitation -/
@@ -12046,7 +12121,7 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Constructive Algebraic & Rational Comparison Foundations -/
 
 /-- Negating a strictly positive field element yields a strictly negative element. -/
-theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
+private theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
     -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [neg_add_cancel, add_zero] at h
@@ -12060,13 +12135,13 @@ theorem m121_add_neg_of_neg_of_neg {a b : F} (ha : a < 0) (hb : b < 0) :
   exact OrderedField.lt_trans h1 ha
 
 /-- Multiplicativity of `sq`: `(a * b)^2 = a^2 * b^2`. -/
-theorem m121_sq_mul (a b : F) :
+private theorem m121_sq_mul (a b : F) :
     sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Difference of squares identity: `a^2 - b^2 = (a - b) * (a + b)`. -/
-theorem m121_sq_sub_sq (a b : F) :
+private theorem m121_sq_sub_sq (a b : F) :
     sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
@@ -12077,7 +12152,7 @@ theorem m121_sq_sub_sq (a b : F) :
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Cross-multiplication characterization of strict inequality between quotients with positive denominators. -/
-theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
+private theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
     (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   constructor
@@ -12114,7 +12189,7 @@ theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
 
 /-- Cancellation of a common non-zero denominator in a ratio of two quotients:
     `(num1 / den) / (num2 / den) = num1 / num2`. -/
-theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
+private theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
     (hnum2 : num2 ≠ 0) (hden : den ≠ 0) :
     (num1 / den) / (num2 / den) = num1 / num2 := by
   have h_nd_ne : num2 / den ≠ 0 := by
@@ -12654,7 +12729,7 @@ theorem m121_midpoint_strict_bounds {a b : F} (hab : a < b) :
     exact h_half_pos
 
 /-- Strict monotonicity of `sq` on `[0, ∞)`: `0 ≤ a → a < b → sq a < sq b`. -/
-theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   apply lt_of_sub_pos
   rw [m121_sq_sub_sq b a]
@@ -13377,7 +13452,7 @@ def m122_clampHoldingImpulse (F_hold T_hold : F) : F :=
 def m122_clampHoldElectricalEnergy (T_hold : F) : F :=
   (0 : F) * T_hold
 
-theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 theorem m122_five_pos : (0 : F) < m122_five :=
@@ -13386,17 +13461,17 @@ theorem m122_five_pos : (0 : F) < m122_five :=
 theorem m122_five_ne_zero : (m122_five : F) ≠ 0 :=
   ne_of_gt m122_five_pos
 
-theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hb)).mpr
   calc sq b * sq (a / b)
     _ = (b * (a / b)) * (b * (a / b)) := mul_mul_mul_comm b b (a / b) (a / b)
     _ = a * a := by rw [mul_div_cancel_left a hb]
     _ = sq a := rfl
 
-theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
+private theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
   neg_mul_neg a a
 
 theorem m122_sq_two_mul (a : F) : sq (2 * a) = 4 * sq a := by
@@ -13592,7 +13667,7 @@ theorem m122_maxwell_pull_force_flux_area_identity
     _ = sq Phi_gap := div_mul_cancel (sq Phi_gap) (mul_ne_zero hA_ne hA_ne)
 
 /-- Strict order reversal of multiplicative inverses on `(0, ∞)`: `0 < a < b → b⁻¹ < a⁻¹`. -/
-theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have hiab : (0 : F) < inv a * inv b := OrderedField.mul_pos (inv_pos ha) (inv_pos hb)
@@ -13784,7 +13859,7 @@ theorem invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided
     3. Working-face Maxwell magnetic traction force density `|B_top|^2 / (2 μ_0)` is multiplied by an
        exact factor of `4` (`(2 b_0)^2 = 4 b_0^2`) relative to a uniaxial sheet while back-face traction is `0`. -/
 theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) (h_mu : (0 : F) < mu_0) :
+    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) :
     m122_fieldNormSq (m122_halbachTopField b_0 b_0 c s) = 4 * sq b_0 ∧
     m122_fieldNormSq (m122_halbachBotField b_0 b_0 c s) = 0 ∧
     m122_twoSidedFieldNormSqSum
@@ -13794,7 +13869,6 @@ theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirect
     m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 b_0 c s) =
       4 * m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 0 c s) ∧
     m122_maxwellTractionDensity mu_0 (m122_halbachBotField b_0 b_0 c s) = 0 := by
-  have _ := h_mu
   have h_sup :=
     invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided_flux_cancellation b_0 c s
   have h_uni :=
@@ -14130,8 +14204,7 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     (h_mu : (0 : F) < mu_0)
     (h_A : (0 : F) < A_gap)
     (h_shunt : (0 : F) < R_shunt)
-    (h_rel_sum : (0 : F) < R_shunt + R_gap) :
-    let clamp_ON : M122SwitchableMagneticClamp F :=
+ :    let clamp_ON : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
     let clamp_OFF : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := -Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
@@ -14148,7 +14221,6 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     m122_maxwellGapPullForce
       (m122_clampNetSourceFlux clamp_OFF.Phi_1 clamp_OFF.Phi_2) mu_0 A_gap = 0 ∧
     clamp_OFF.P_elec = 0 := by
-  have _ := h_rel_sum
   have h_net_on : m122_clampNetSourceFlux Phi_m Phi_m = 2 * Phi_m := by
     unfold m122_clampNetSourceFlux
     show Phi_m + Phi_m = ((1 : F) + 1) * Phi_m
@@ -14307,7 +14379,7 @@ theorem invented_m122_concrete_halbach_fourfold_force_and_switchable_clamp_ratio
   have h_one_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h_four :=
     invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-      (b_0 := (1 : F)) h_unit h_one_pos
+      (b_0 := (1 : F)) (mu_0 := 1) h_unit
   have h22 : (2 : F) * 2 = 4 := by
     show ((1 : F) + 1) * 2 = 2 + 2
     rw [add_mul, one_mul]

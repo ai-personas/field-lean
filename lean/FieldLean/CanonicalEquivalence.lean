@@ -2,6 +2,8 @@ import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
 import FieldLean.Bridges.B09_HardwareFoundryRTL
+import FieldLean.DiscoveredTheorems
+import FieldLean.RationalModel
 
 set_option autoImplicit false
 
@@ -564,5 +566,154 @@ theorem orderedFieldHom_preserves_m186e_tropMin {F₁ F₂ : Type u} [OrderedFie
 #print axioms NonOrderedFieldHom.id
 #print axioms NonOrderedFieldHom.comp
 #print axioms orderedFieldHom_tropMap
+
+
+/-! ### 4. Ground-Model `FieldLeanRat` & `OrderedFieldHom` Invariance of `M186` COTS-Stock Synthesis -/
+
+/-- Concrete `FieldLeanRat` ground-model witness of `disc_m186_compileStockFunctor FieldLeanRat`
+    at `R0 = 3`, `gain = 1/2`, `bomBudget = 1`: verifies zero-reflection (`s11 = 0`, `s22 = 0`),
+    forward gain `s21 = 1/2`, Zobel–Boucherot constant-resistance duality
+    `zBridge * zShunt = R0 * R0`, and functorial identity preservation. -/
+theorem fieldLeanRat_m186_compileStockFunctor_ground :
+    let R0 : FieldLeanRat := (3 : FieldLeanRat)
+    let g_half : FieldLeanRat := (1 : FieldLeanRat) / (2 : FieldLeanRat)
+    let spec : m186j_SpecHom FieldLeanRat := ⟨g_half, (1 : FieldLeanRat)⟩
+    let net := disc_m186_compileStockMap R0 spec
+    net.sMat.s11 = 0 ∧
+    net.sMat.s22 = 0 ∧
+    net.sMat.s21 = g_half ∧
+    net.zBridge * net.zShunt = R0 * R0 ∧
+    (disc_m186_StockNetECat FieldLeanRat).equiv
+      ((disc_m186_compileStockFunctor FieldLeanRat).map ((disc_m186_SpecECat FieldLeanRat).id R0))
+      ((disc_m186_StockNetECat FieldLeanRat).id ((disc_m186_compileStockFunctor FieldLeanRat).obj R0)) := by
+  have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
+  have h12 : (1 : FieldLeanRat) < 2 := by
+    have h := OrderedField.add_lt_add_left h01 (1 : FieldLeanRat)
+    rw [add_zero] at h
+    exact h
+  have h02 : (0 : FieldLeanRat) < 2 := OrderedField.lt_trans h01 h12
+  have h2_ne : (2 : FieldLeanRat) ≠ 0 := ne_of_gt h02
+  have h3_ne : (3 : FieldLeanRat) ≠ 0 := orderedField_three_ne_zero
+  have hhalf_ne : ((1 : FieldLeanRat) / (2 : FieldLeanRat)) ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun x => x * (2 : FieldLeanRat)) h0
+    dsimp only at h1
+    rw [div_mul_cancel 1 h2_ne, zero_mul] at h1
+    exact ne_of_gt h01 h1
+  have hhalf_ne1 : ((1 : FieldLeanRat) / (2 : FieldLeanRat)) ≠ 1 := by
+    intro h1
+    have h2 := congrArg (fun x => x * (2 : FieldLeanRat)) h1
+    dsimp only at h2
+    rw [div_mul_cancel 1 h2_ne, one_mul] at h2
+    exact OrderedField.lt_irrefl (1 : FieldLeanRat)
+      (Eq.subst (motive := fun t => (1 : FieldLeanRat) < t) h2.symm h12)
+  have hlift := @disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality FieldLeanRat inferInstance
+  exact ⟨rfl, rfl, rfl,
+    hlift.2.2.1 (3 : FieldLeanRat) ⟨(1 : FieldLeanRat) / 2, 1⟩ h3_ne hhalf_ne hhalf_ne1,
+    hlift.1 (3 : FieldLeanRat)⟩
+
+/-- Concrete `FieldLeanRat` witness of `m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`
+    for `[1, 2]` (`3/2`) and `[2, 1, 2]` (`8/3`) at unit stock resistance `R_stock = 1`,
+    plus the `[1, 1, 1, 1, 1]` (`8/5`) Fibonacci certificate. -/
+theorem fieldLeanRat_cauer_three_halves_synthesis :
+    m186b_cauerEval (1 : FieldLeanRat) [1, 2] = (m186b_natCast 3 : FieldLeanRat) / m186b_natCast 2 ∧
+    m186b_cauerUnitCount [1, 2] = 3 ∧
+    m186b_cauerEval (1 : FieldLeanRat) [2, 1, 2] = (m186b_natCast 8 : FieldLeanRat) / m186b_natCast 3 ∧
+    m186b_cauerUnitCount [2, 1, 2] = 5 ∧
+    m186b_cauerEval (1 : FieldLeanRat) [1, 1, 1, 1, 1] = (m186b_natCast 8 : FieldLeanRat) / m186b_natCast 5 := by
+  have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
+  have h_euclid : (3 : FieldLeanRat) = 1 * 2 + 1 := by
+    change (1 + 1 + 1 : FieldLeanRat) = 1 * (1 + 1) + 1
+    rw [one_mul]
+  have h02 : (0 : FieldLeanRat) < 2 := by
+    have h := OrderedField.add_lt_add_left h01 (1 : FieldLeanRat)
+    rw [add_zero] at h
+    exact OrderedField.lt_trans h01 h
+  have hcau := m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis
+    (F := FieldLeanRat) (1 : FieldLeanRat) 3 2 1 1 h01 h02 h01 (le_of_lt h01) h_euclid
+  have h_all1 : m186b_allPos [1, 2] := And.intro (Nat.le_refl 1) (Nat.le_succ 1)
+  have h_all2 : m186b_allPos [2, 1, 2] := And.intro (Nat.le_succ 1) (And.intro (Nat.le_refl 1) (Nat.le_succ 1))
+  have he1 := (hcau.2.2.2.1 [1, 2] h_all1).2
+  have he2 := (hcau.2.2.2.1 [2, 1, 2] h_all2).2
+  have he3 := hcau.2.2.2.2.1
+  rw [mul_one] at he1 he2 he3
+  exact ⟨he1, rfl, he2, rfl, he3⟩
+
+/-- Concrete `FieldLeanRat` witness of `m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`
+    for `1/2` and `2/3` yielding mediant `3/5` strictly between `1/2` and `2/3` with unimodular determinants. -/
+theorem fieldLeanRat_stern_brocot_mediant_witness :
+    let a : FieldLeanRat := 1
+    let b : FieldLeanRat := 2
+    let c : FieldLeanRat := 2
+    let d : FieldLeanRat := 3
+    a / b < m186b_sternBrocotMediant a b c d ∧
+    m186b_sternBrocotMediant a b c d < c / d ∧
+    c * (a + c) - a * (b + d) = c * b - a * d ∧
+    (b + d) * c - (a + c) * d = c * b - a * d := by
+  have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
+  have h02 : (0 : FieldLeanRat) < 2 := by
+    have h := OrderedField.add_lt_add_left h01 (1 : FieldLeanRat)
+    rw [add_zero] at h
+    exact OrderedField.lt_trans h01 h
+  have h03 : (0 : FieldLeanRat) < 3 := orderedField_three_pos
+  have hdet_lt : (1 : FieldLeanRat) * 3 < 2 * 2 := by
+    rw [one_mul]
+    have h4 : (2 : FieldLeanRat) * 2 = 3 + 1 := by
+      change (1 + 1 : FieldLeanRat) * (1 + 1) = (1 + 1 + 1) + 1
+      rw [mul_add, mul_one, ← add_assoc]
+    rw [h4]
+    have h := OrderedField.add_lt_add_left h01 (3 : FieldLeanRat)
+    rw [add_zero] at h
+    exact h
+  have h := m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
+    (F := FieldLeanRat) (1 : FieldLeanRat) 2 2 3 h02 h03 hdet_lt
+  exact ⟨h.2.1.1, h.2.1.2, h.2.2.1.1, h.2.2.1.2⟩
+
+/-- Every `OrderedFieldHom F₁ F₂` strictly preserves `m186b_sternBrocotMediant` whenever `b + d ≠ 0`. -/
+theorem orderedFieldHom_sternBrocotMediant_eq
+    {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHom F₁ F₂) (a b c d : F₁) (hbd : b + d ≠ 0) :
+    f.toFun (m186b_sternBrocotMediant a b c d) =
+      m186b_sternBrocotMediant (f.toFun a) (f.toFun b) (f.toFun c) (f.toFun d) := by
+  unfold m186b_sternBrocotMediant
+  rw [orderedFieldHom_map_div f (a + c) hbd, f.map_add, f.map_add]
+
+/-- Every `OrderedFieldHom F₁ F₂` commutes with `disc_m186_compileStockMap`
+    for any non-degenerate specification (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`). -/
+theorem orderedFieldHom_m186_compileStockMap_eq
+    {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHom F₁ F₂) (R0 : F₁) (s : m186j_SpecHom F₁)
+    (hR0 : R0 ≠ 0) (hg : s.gain ≠ 0) (hg1 : s.gain ≠ 1) :
+    let n1 := disc_m186_compileStockMap R0 s
+    let n2 := disc_m186_compileStockMap (f.toFun R0) ⟨f.toFun s.gain, f.toFun s.bomBudget⟩
+    f.toFun n1.zBridge = n2.zBridge ∧
+    f.toFun n1.zShunt = n2.zShunt ∧
+    f.toFun n1.sMat.s21 = n2.sMat.s21 ∧
+    f.toFun n1.bomCost = n2.bomCost := by
+  have hz1_ne : (R0 * ((1 : F₁) - s.gain)) / s.gain ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun x => x * s.gain) h0
+    dsimp only at h1
+    rw [div_mul_cancel _ hg, zero_mul] at h1
+    have h1mg : (1 : F₁) - s.gain ≠ 0 := by
+      intro hs
+      have h2 := congrArg (fun x => x + s.gain) hs
+      dsimp only at h2
+      rw [sub_add_cancel, zero_add] at h2
+      exact hg1 h2.symm
+    exact mul_ne_zero hR0 h1mg h1
+  unfold disc_m186_compileStockMap
+  dsimp only
+  refine ⟨?_, ?_, rfl, rfl⟩
+  · rw [orderedFieldHom_map_div f (R0 * (1 - s.gain)) hg, f.map_mul, orderedFieldHom_map_sub, f.map_one]
+  · rw [orderedFieldHom_map_div f (R0 * R0) hz1_ne,
+        f.map_mul, orderedFieldHom_map_div f (R0 * (1 - s.gain)) hg,
+        f.map_mul, orderedFieldHom_map_sub, f.map_one]
+
+#print axioms fieldLeanRat_m186_compileStockFunctor_ground
+#print axioms fieldLeanRat_cauer_three_halves_synthesis
+#print axioms fieldLeanRat_stern_brocot_mediant_witness
+#print axioms orderedFieldHom_sternBrocotMediant_eq
+#print axioms orderedFieldHom_m186_compileStockMap_eq
 
 end AxiomaticCircuits

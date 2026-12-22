@@ -132,6 +132,158 @@ theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
       h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨⟨h_kelvin.1, ⟨h_weil.1, h_weil.2.1⟩⟩, h_drc.2.1, ⟨h_gds.1, h_gds.2.1, h_gds.2.2.1⟩, h_timing⟩
 
+/-! ## Wave 2 Data-Coupled `M186 ⥤ M187 ⥤ M188 ⥤ M189` Pipeline & Bridge Functor -/
+private theorem p186_187_redheffer_eq {F : Type u} [OrderedField F]
+    (A B : m186j_Scatter2Port F) :
+    let mA : m187j_Scatter2Port F := ⟨A.s11, A.s12, A.s21, A.s22⟩
+    let mB : m187j_Scatter2Port F := ⟨B.s11, B.s12, B.s21, B.s22⟩
+    (⟨(m186j_redhefferStar A B).s11, (m186j_redhefferStar A B).s12,
+      (m186j_redhefferStar A B).s21, (m186j_redhefferStar A B).s22⟩ : m187j_Scatter2Port F) =
+    m187j_redhefferStar mA mB := by
+  intro mA mB; unfold m186j_redhefferStar m187j_redhefferStar; dsimp only [mA, mB]
+
+private theorem p_dag_half_nonneg {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) ≤ x) :
+    (0 : F) ≤ x / 2 := by
+  have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
+  have h_inv_pos : (0 : F) < NonOrderedField.inv (2 : F) := by
+    have hmul : (2 : F) * NonOrderedField.inv (2 : F) = 1 := NonOrderedField.mul_inv_cancel h2_ne
+    rcases OrderedField.lt_trichotomy 0 (NonOrderedField.inv (2 : F)) with hpos | heq | hneg
+    · exact hpos
+    · rw [← heq, mul_zero] at hmul; exact False.elim ((ne_of_gt OrderedField.zero_lt_one) hmul.symm)
+    · have hneg_inv : (0 : F) < -(NonOrderedField.inv (2 : F)) := by
+        have h0 := OrderedField.add_lt_add_left hneg (-(NonOrderedField.inv (2 : F)))
+        rw [add_comm _ (NonOrderedField.inv (2 : F)), add_neg_cancel, add_zero] at h0; exact h0
+      have hm := OrderedField.mul_pos h2_pos hneg_inv
+      rw [mul_neg, hmul] at hm
+      have h0 := OrderedField.add_lt_add_left hm (1 : F)
+      rw [show OrderedField.zero = (0 : F) from rfl, add_zero, add_neg_cancel] at h0
+      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one h0))
+  rw [NonOrderedField.div_eq_mul_inv x 2]
+  rcases (OrderedField.le_def (0 : F) x).mp hx with hpos | heq
+  · exact le_of_lt (OrderedField.mul_pos hpos h_inv_pos)
+  · rw [← heq, zero_mul]; exact (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
+
+/-- Bridge E-functor `m186j_StockNetECat F ⥤ m187j_CotsNetECat F`. -/
+def m186StockToM187CotsFunctor (F : Type u) [OrderedField F] (dMin tileHeight : F) :
+    m177_EFunctor (m186j_StockNetECat F) (m187j_CotsNetECat F) where
+  obj := fun R0 => ⟨R0, dMin, tileHeight⟩
+  map := fun {_ _} n =>
+    { sMat := ⟨n.sMat.s11, n.sMat.s12, n.sMat.s21, n.sMat.s22⟩
+      z1Spec := n.zBridge, z1Padded := n.zBridge, z2Shunt := n.zShunt
+      cuPreabsorbed := 0, layoutWidth := 0, bomCost := n.bomCost
+      extraGuard := 0, hExtraGuard := (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
+      bomParts := [], hs11 := n.hs11, hs22 := n.hs22 }
+  map_congr := fun {_ _} {_ _} h => by
+    unfold m187j_CotsNetECat m187j_cotsNetEquiv; dsimp only; rw [h.1, h.2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  map_id := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  map_comp := fun {_ _ _} n1 n2 => by
+    unfold m187j_CotsNetECat m186j_StockNetECat m187j_cotsNetEquiv m187j_cotsNetComp m186j_stockNetComp
+    dsimp only
+    exact ⟨p186_187_redheffer_eq n1.sMat n2.sMat, (add_zero (0 : F)).symm, (add_zero (0 : F)).symm, rfl, (add_zero (0 : F)).symm, rfl⟩
+
+/-- End-to-end composite functor `Spec ⥤ StockNetlist ⥤ CotsLayout ⥤ GerberFab`. -/
+def m186SpecToM187FabFunctor (F : Type u) [OrderedField F] [DecidableEq F] (dMin tileHeight : F) :
+    m177_EFunctor (m186j_SpecECat F) (m187j_FabBundleECat F) :=
+  m177_compEFunctor (m177_compEFunctor (m186j_compileStockFunctor F) (m186StockToM187CotsFunctor F dMin tileHeight)) (m187j_LayoutFabF F)
+
+theorem m186_to_m188_to_m189_matched_gain_coherence
+    {F : Type u} [OrderedField F] {R0 R1 R2 : F} (dMin tileHeight : F)
+    (n1 : (m186j_StockNetECat F).Hom R0 R1) (n2 : (m186j_StockNetECat F).Hom R1 R2)
+    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
+    let fab := (m177_compEFunctor (m186StockToM187CotsFunctor F dMin tileHeight) (m187j_LayoutFabF F)).map ((m186j_StockNetECat F).comp n1 n2)
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    (fab.sMat.s11 = 0 ∧ fab.sMat.s22 = 0 ∧ fab.sMat.s21 = n2.sMat.s21 * n1.sMat.s21 ∧ fab.turnkeyCost = n1.bomCost + n2.bomCost) ∧
+    (t_capture - t_launch = 0 ∧ (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
+  intro fab tree t_launch t_capture
+  have hden : (1 : F) - n1.sMat.s22 * n2.sMat.s11 = 1 := by rw [n1.hs22, zero_mul, sub_zero]
+  have hs21 : fab.sMat.s21 = n2.sMat.s21 * n1.sMat.s21 := by
+    show ((n2.sMat.s21 * n1.sMat.s21) / (1 - n1.sMat.s22 * n2.sMat.s11)) = n2.sMat.s21 * n1.sMat.s21
+    rw [hden, NonOrderedField.div_eq_mul_inv, NonOrderedField.inv_one, mul_one]
+  have hcost : fab.turnkeyCost = n1.bomCost + n2.bomCost := add_zero (n1.bomCost + n2.bomCost)
+  exact ⟨⟨fab.hs11, fab.hs22, hs21, hcost⟩, m189_cross_module_m186_to_m189_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period⟩
+
+theorem m187_to_m188_guard_band_width_lowering_eq
+    {F : Type u} [OrderedField F] (A : m187j_FabPortObj F) (b : m187j_FabBundleHom F) (hDmin : (0 : F) ≤ A.dMin)
+    {a p b_port : Nat} (T1 : m187a_PcbTile F a p) (T2 : m187a_PcbTile F p b_port)
+    (hH : T1.height = T2.height) (hL : T1.layerCount = T2.layerCount)
+    (hT1_drc : m187a_tileInternalDrcClean T1 (m187j_fabGuardBand A b))
+    (hT2_drc : m187a_tileInternalDrcClean T2 (m187j_fabGuardBand A b))
+    (hT1_right : m187a_hasRightGuardBand T1 (m187j_fabGuardBand A b))
+    (hT2_left : m187a_hasLeftGuardBand T2 (m187j_fabGuardBand A b))
+    (cell : m188h_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim) :
+    let dGB := m187j_fabGuardBand A b
+    let S := m188h_schematicEmit cell
+    let L := m188h_gdsiiLayoutEmit cell
+    let iso := m188h_constructMonoidalLvsIso cell
+    (dGB = A.dMin / 2 + b.extraGuard) ∧ m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dGB ∧
+    ((0 : F) < m188h_gdsiiLayoutSpan w_prim dGB cell) ∧
+    (∀ (d : S.Dev) (pin : S.Pin), L.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) := by
+  intro dGB S L iso
+  have h_drc := (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1 T1 T2 hH hL dGB hT1_drc hT2_drc hT1_right hT2_left
+  have h_lvs := m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw (add_nonneg (p_dag_half_nonneg hDmin) b.hExtraGuard)
+  exact ⟨rfl, h_drc.2.1, h_lvs.1, h_lvs.2.2.2.2.2.2.1⟩
+
+theorem m188_to_m189_htree_skew_and_lvs_closure
+    {F : Type u} [OrderedField F] (cell : m188h_MonoidalCellIR F) {w_prim d_min : F}
+    (hw : (0 : F) < w_prim) (hd : (0 : F) ≤ d_min)
+    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
+    let S := m188h_schematicEmit cell
+    let Lay := m188h_gdsiiLayoutEmit cell
+    let iso := m188h_constructMonoidalLvsIso cell
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    ((0 : F) < m188h_gdsiiLayoutSpan w_prim d_min cell) ∧
+    (∀ (d : S.Dev) (pin : S.Pin), Lay.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) ∧
+    (t_capture - t_launch = 0) ∧ ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
+  intro S Lay iso tree t_launch t_capture
+  have h_lvs := m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw hd
+  have h_timing := m189_cross_module_m186_to_m189_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  exact ⟨h_lvs.1, h_lvs.2.2.2.2.2.2.1, h_timing.1, h_timing.2⟩
+
+theorem m186_m187_m188_m189_coupled_stock_to_foundry_certificate
+    {F : Type u} [OrderedField F] [DecidableEq F] {R0 R1 : F} (dMin tileHeight : F) (hDmin : (0 : F) ≤ dMin)
+    (s : (m186j_SpecECat F).Hom R0 R1) (cell : m188h_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim)
+    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
+    let Fend := m186SpecToM187FabFunctor F dMin tileHeight
+    let objA := Fend.obj R0
+    let fab := Fend.map s
+    let dGB := m187j_fabGuardBand objA fab
+    let S := m188h_schematicEmit cell
+    let Lay := m188h_gdsiiLayoutEmit cell
+    let iso := m188h_constructMonoidalLvsIso cell
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    (fab.sMat.s11 = 0 ∧ fab.sMat.s22 = 0 ∧ dGB = dMin / 2) ∧ ((0 : F) < m188h_gdsiiLayoutSpan w_prim dGB cell) ∧
+    (∀ (d : S.Dev) (pin : S.Pin), Lay.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) ∧
+    (t_capture - t_launch = 0 ∧ (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
+  intro Fend objA fab dGB S Lay iso tree t_launch t_capture
+  have hdGB_eq : dGB = dMin / 2 := by
+    unfold dGB objA fab Fend m187j_fabGuardBand m186SpecToM187FabFunctor m177_compEFunctor
+    dsimp only [m186j_compileStockFunctor, m186StockToM187CotsFunctor, m187j_LayoutFabF, m187j_layoutFabMap]
+    exact add_zero (dMin / 2)
+  have h_lt := m188_to_m189_htree_skew_and_lvs_closure cell hw (by show (0 : F) ≤ dGB; rw [hdGB_eq]; exact p_dag_half_nonneg hDmin) spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  exact ⟨⟨fab.hs11, fab.hs22, hdGB_eq⟩, h_lt.1, h_lt.2.1, ⟨h_lt.2.2.1, h_lt.2.2.2⟩⟩
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.m189_cross_module_m186_to_m189_unified_import_dag_coherence
@@ -339,3 +491,9 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m186_oneshot_compiler_passivity_dissipation_certificate
 #print axioms AxiomaticCircuits.m187_gerber_rs274x_xy_cmd_roundtrip
 #print axioms AxiomaticCircuits.m187_compile_to_fab_preserves_2d_placement_and_rotation
+#print axioms AxiomaticCircuits.m186StockToM187CotsFunctor
+#print axioms AxiomaticCircuits.m186SpecToM187FabFunctor
+#print axioms AxiomaticCircuits.m186_to_m188_to_m189_matched_gain_coherence
+#print axioms AxiomaticCircuits.m187_to_m188_guard_band_width_lowering_eq
+#print axioms AxiomaticCircuits.m188_to_m189_htree_skew_and_lvs_closure
+#print axioms AxiomaticCircuits.m186_m187_m188_m189_coupled_stock_to_foundry_certificate

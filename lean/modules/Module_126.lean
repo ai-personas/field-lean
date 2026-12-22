@@ -663,7 +663,6 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_relock)
   have h_relock_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_relock_sq
   rw [h_relock_eq] at h_relock_bds
-  have _ := h_sin.1
   exact ⟨h_sq_tau, h_bds.1, h_bds.2, h_slip, ⟨h_relock_eq, h_relock_bds.1, h_relock_bds.2⟩⟩
 
 /-- **Helper 126.10 (`m126_overload_slip_absF_bound`)**:
