@@ -79,11 +79,11 @@ theorem m69_zero_lt_add_two : ∀ (n : Nat), 0 < n + 2
   | 0 => Nat.le.step Nat.le.refl
   | m + 1 => Nat.le.step (m69_zero_lt_add_two m)
 
-theorem m69_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m69_two_mul (x : F) : (2 : F) * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m69_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m69_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m69_two_mul]
 
 theorem m69_natToF_nonneg : ∀ (n : Nat), (0 : F) ≤ m69_natToF n
@@ -122,23 +122,23 @@ theorem m69_finSum_mul_right (N : Nat) (f : Fin N → F) (c : F) :
     _ = c * finSum N f := (mul_finSum N c f).symm
     _ = finSum N f * c := mul_comm c (finSum N f)
 
-theorem m69_finSum_div_right (N : Nat) (f : Fin N → F) (d : F) :
+private theorem m69_finSum_div_right (N : Nat) (f : Fin N → F) (d : F) :
     finSum N (fun i => f i / d) = (finSum N f) / d := by
   calc finSum N (fun i => f i / d)
     _ = finSum N (fun i => f i * inv d) := finSum_congr (fun i => div_eq_mul_inv (f i) d)
     _ = (finSum N f) * inv d := m69_finSum_mul_right N f (inv d)
     _ = (finSum N f) / d := (div_eq_mul_inv (finSum N f) d).symm
 
-theorem m69_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m69_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
 
-theorem m69_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m69_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m69_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m69_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m69_mul_div_mul_right (a b k : F) (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m69_mul_div_mul_right (a b k : F) (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hk)).mpr
@@ -146,7 +146,7 @@ theorem m69_mul_div_mul_right (a b k : F) (hb : b ≠ 0) (hk : k ≠ 0) :
     _ = (b * (a / b)) * k := by rw [mul_comm b k, mul_assoc k b (a / b), mul_comm k _]
     _ = a * k := by rw [mul_div_cancel_left a hb]
 
-theorem m69_div_lt_iff {a b c : F} (hb : (0 : F) < b) :
+private theorem m69_div_lt_iff {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   constructor
   · intro h
@@ -159,7 +159,7 @@ theorem m69_div_lt_iff {a b c : F} (hb : (0 : F) < b) :
         mul_div_cancel_right c (ne_of_gt hb)] at hm
     exact hm
 
-theorem m69_lt_div_iff {a b c : F} (hc : (0 : F) < c) :
+private theorem m69_lt_div_iff {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   constructor
   · intro h
@@ -172,15 +172,19 @@ theorem m69_lt_div_iff {a b c : F} (hc : (0 : F) < c) :
         ← div_eq_mul_inv b c] at hm
     exact hm
 
-theorem m69_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m69_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
-  rw [m69_div_lt_iff hb, m69_div_mul_eq_mul_div c d b, m69_lt_div_iff hd]
+  have h1 : a / b < c / d ↔ a < (c * b) / d := by
+    have h := m69_div_lt_iff (a := a) (c := c / d) hb
+    rw [m69_div_mul_eq_mul_div c d b] at h
+    exact h
+  exact Iff.trans h1 (m69_lt_div_iff hd)
 
-theorem m69_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m69_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m69_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m69_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := by
     unfold sq
     exact mul_ne_zero hb hb
@@ -189,7 +193,7 @@ theorem m69_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
     _ = sq (b * (a / b)) := (m69_sq_mul b (a / b)).symm
     _ = sq a := by rw [mul_div_cancel_left a hb]
 
-theorem m69_sq_sub (a b : F) : sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
+private theorem m69_sq_sub (a b : F) : sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -310,7 +314,10 @@ theorem invented_n_chip_passive_correlator_subthreshold_voltage_boost
           finSum_congr (fun k => by rw [hc k, mul_one])
       _ = m69_natToF N * V_chip := m69_finSum_const N V_chip
   refine ⟨h_eval, ?_⟩
-  rw [h_eval, m69_div_lt_iff (m69_natToF_pos hN), mul_comm V_chip (m69_natToF N)]
+  rw [h_eval]
+  have h_iff := (m69_div_lt_iff (a := V_th) (c := V_chip) (m69_natToF_pos hN)).symm
+  rw [mul_comm V_chip (m69_natToF N)] at h_iff
+  exact h_iff
 
 /-- **Flagship Theorem 69.3 (`invented_passive_correlator_subthreshold_feasibility_window`)**:
     For every multi-chip length `N = n + 2 ≥ 2` and positive CMOS threshold `V_th > 0`,
@@ -366,7 +373,7 @@ theorem invented_walsh_hadamard_four_chip_orthogonality_and_jammer_null
     m69_correlatorOpenCircuitVoltage (F := F) m69_walsh4_w3
       (fun k => V_jam0 * m69_walsh4_w0 k +
                 (V_jam1 * m69_walsh4_w1 k + V_jam2 * m69_walsh4_w2 k)) = (0 : F) ∧
-    V_th < V_jam0 := by
+    (0 : F) < V_jam0 - V_th := by
   have h_bip : ∀ k : Fin 4, sq (m69_walsh4_w3 (F := F) k) = (1 : F) := by
     intro k
     unfold m69_walsh4_w3
@@ -418,7 +425,7 @@ theorem invented_walsh_hadamard_four_chip_orthogonality_and_jammer_null
     rw [m69_correlator_linear_add, m69_correlator_linear_add,
         m69_correlator_scale, m69_correlator_scale, m69_correlator_scale,
         hw30, hw31, hw32, mul_zero, mul_zero, mul_zero, add_zero, add_zero]
-  exact ⟨h_bip, h_self, h_jam, h_false_env⟩
+  exact ⟨h_bip, h_self, h_jam, sub_pos_of_lt h_false_env⟩
 
 /-- **Flagship Theorem 69.5 (`invented_passive_hadamard_correlator_orthogonal_jammer_zero_response`)**:
     For general `N`-chip orthogonal codes (`finSum N (fun k => c k * j_code k) = 0`), an
@@ -623,8 +630,12 @@ theorem invented_passive_correlator_first_law_cauchy_schwarz_bound
     cases h_ex with
     | intro alpha h_match =>
       have h_corr : m69_correlatorOpenCircuitVoltage c v = m69_natToF N * alpha := by
-        have hv_eq : v = (fun k => alpha * c k) := funext h_match
-        rw [hv_eq]
+        have h_congr :
+            m69_correlatorOpenCircuitVoltage c v =
+              m69_correlatorOpenCircuitVoltage c (fun k => alpha * c k) := by
+          unfold m69_correlatorOpenCircuitVoltage
+          exact finSum_congr (fun k => by rw [h_match k])
+        rw [h_congr]
         exact (invented_n_chip_passive_correlator_subthreshold_voltage_boost
           hN c hc alpha 0).1
       have h_a0 : alpha0 = alpha := by
@@ -748,47 +759,50 @@ theorem invented_passive_correlator_loaded_gate_charge_sharing_monotonicity
     let nF : F := m69_natToF N
     have h_diff_pos : (0 : F) < C_tap * V_chip - C_gate * V_th :=
       sub_pos_of_lt h_margin
-    rw [m69_div_mul_eq_mul_div (nF * C_tap) (C_tap + nF * C_gate) V_chip,
-        m69_lt_div_iff (h_denom_pos N),
-        m69_div_lt_iff h_diff_pos]
-    constructor
-    · intro hlt
-      apply lt_of_sub_pos
-      have h_sub := sub_pos_of_lt hlt
-      have h_id :
-          (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) =
-            (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th := by
-        calc (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate)
-          _ = nF * (C_tap * V_chip) - (C_tap * V_th + nF * (C_gate * V_th)) := by
-              rw [mul_assoc nF C_tap V_chip, mul_add V_th C_tap (nF * C_gate),
-                  mul_comm V_th C_tap, ← mul_assoc V_th nF C_gate,
-                  mul_comm V_th nF, mul_assoc nF V_th C_gate, mul_comm V_th C_gate]
-          _ = (nF * (C_tap * V_chip) - nF * (C_gate * V_th)) - C_tap * V_th := by
-              rw [sub_eq_add_neg, neg_add, add_comm (-(C_tap * V_th)) _,
-                  ← add_assoc, ← sub_eq_add_neg, ← sub_eq_add_neg]
-          _ = (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th := by
-              rw [← mul_sub nF (C_tap * V_chip) (C_gate * V_th)]
-      rw [← h_id]
-      exact h_sub
-    · intro hlt
-      apply lt_of_sub_pos
-      have h_sub := sub_pos_of_lt hlt
-      have h_id :
-          (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th =
-            (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) := by
-        calc (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th
-          _ = (nF * (C_tap * V_chip) - nF * (C_gate * V_th)) - C_tap * V_th := by
-              rw [mul_sub nF (C_tap * V_chip) (C_gate * V_th)]
-          _ = nF * (C_tap * V_chip) - (C_tap * V_th + nF * (C_gate * V_th)) := by
-              rw [sub_eq_add_neg, sub_eq_add_neg (nF * (C_tap * V_chip)) _,
-                  add_assoc, ← neg_add, add_comm (nF * (C_gate * V_th)) (C_tap * V_th),
-                  ← sub_eq_add_neg]
-          _ = (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) := by
-              rw [← mul_assoc nF C_tap V_chip, mul_add V_th C_tap (nF * C_gate),
-                  mul_comm C_tap V_th, ← mul_assoc nF C_gate V_th,
-                  mul_comm (nF * C_gate) V_th]
-      rw [← h_id]
-      exact h_sub
+    rw [m69_div_mul_eq_mul_div (nF * C_tap) (C_tap + nF * C_gate) V_chip]
+    have h_mid_iff :
+        V_th * (C_tap + nF * C_gate) < (nF * C_tap) * V_chip ↔
+          C_tap * V_th < nF * (C_tap * V_chip - C_gate * V_th) := by
+      constructor
+      · intro hlt
+        apply lt_of_sub_pos
+        have h_sub := sub_pos_of_lt hlt
+        have h_id :
+            (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) =
+              (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th := by
+          calc (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate)
+            _ = nF * (C_tap * V_chip) - (C_tap * V_th + nF * (C_gate * V_th)) := by
+                rw [mul_assoc nF C_tap V_chip, mul_add V_th C_tap (nF * C_gate),
+                    mul_comm V_th C_tap, ← mul_assoc V_th nF C_gate,
+                    mul_comm V_th nF, mul_assoc nF V_th C_gate, mul_comm V_th C_gate]
+            _ = (nF * (C_tap * V_chip) - nF * (C_gate * V_th)) - C_tap * V_th := by
+                rw [sub_eq_add_neg, neg_add, add_comm (-(C_tap * V_th)) _,
+                    ← add_assoc, ← sub_eq_add_neg, ← sub_eq_add_neg]
+            _ = (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th := by
+                rw [← mul_sub nF (C_tap * V_chip) (C_gate * V_th)]
+        rw [← h_id]
+        exact h_sub
+      · intro hlt
+        apply lt_of_sub_pos
+        have h_sub := sub_pos_of_lt hlt
+        have h_id :
+            (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th =
+              (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) := by
+          calc (nF * (C_tap * V_chip - C_gate * V_th)) - C_tap * V_th
+            _ = (nF * (C_tap * V_chip) - nF * (C_gate * V_th)) - C_tap * V_th := by
+                rw [mul_sub nF (C_tap * V_chip) (C_gate * V_th)]
+            _ = nF * (C_tap * V_chip) - (C_tap * V_th + nF * (C_gate * V_th)) := by
+                rw [sub_eq_add_neg, sub_eq_add_neg (nF * (C_tap * V_chip)) _,
+                    add_assoc, ← neg_add, add_comm (nF * (C_gate * V_th)) (C_tap * V_th),
+                    ← sub_eq_add_neg]
+            _ = (nF * C_tap) * V_chip - V_th * (C_tap + nF * C_gate) := by
+                rw [← mul_assoc nF C_tap V_chip, mul_add V_th C_tap (nF * C_gate),
+                    mul_comm C_tap V_th, ← mul_assoc nF C_gate V_th,
+                    mul_comm (nF * C_gate) V_th]
+        rw [← h_id]
+        exact h_sub
+    exact Iff.trans (m69_lt_div_iff (h_denom_pos N))
+      (Iff.trans h_mid_iff (m69_div_lt_iff h_diff_pos).symm)
 
 /-- **Flagship Theorem 69.10 (`invented_passive_correlator_loaded_gate_optimal_stage_count`)**:
     Optimal Series-Stage Count (`N^\star / s_opt`) & Capacitive Impedance Matching for a Two-Tier
@@ -1009,13 +1023,13 @@ theorem invented_zero_quiescent_wakeup_receiver_master_synthesis
       E_bat < m69_standbyEnergy V_dd I_q_act T_mission) ∧
     (∀ V_jam : F, m69_correlatorOpenCircuitVoltage c (fun k => V_jam * j_code k) = 0) ∧
     (∀ w : Fin N → F, m69_seriesStackOutputEnergy C_tap c w ≤ m69_sampledInputEnergy C_tap w) ∧
-    (V_chip < V_th ∧ V_th < m69_loadedGateVoltage C_tap C_gate V_chip N) := by
+    (V_chip < m69_loadedGateVoltage C_tap C_gate V_chip N ∧ V_th < m69_loadedGateVoltage C_tap C_gate V_chip N) := by
   have h_bat :=
     invented_active_standby_battery_exhaustion_vs_zero_quiescent_correlator hVdd hIq hEbat
   have h_gate :=
     (invented_passive_correlator_loaded_gate_charge_sharing_monotonicity
       hCtap hCgate hVchip_pos).2.2.2 N V_th h_cap_margin
-  refine ⟨fun T => (h_bat.2.2.2 T).1, h_bat.2.2.1, ?_, ?_, ⟨hVchip_sub, h_gate.mpr h_tap_count⟩⟩
+  refine ⟨fun T => (h_bat.2.2.2 T).1, h_bat.2.2.1, ?_, ?_, ⟨OrderedField.lt_trans hVchip_sub (h_gate.mpr h_tap_count), h_gate.mpr h_tap_count⟩⟩
   · intro V_jam
     rw [m69_correlator_scale]
     unfold m69_correlatorOpenCircuitVoltage

@@ -6,24 +6,24 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 40.1 Algebraic, Quadratic, & Finite-Sum Foundation Helpers (`m40_*`) -/
 
-theorem m40_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m40_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m40_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m40_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m40_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m40_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m40_two_mul]
 
-theorem m40_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m40_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m40_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m40_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m40_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m40_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -35,7 +35,7 @@ theorem m40_sq_neg_sub (x y : F) : sq (y - x) = sq (x - y) := by
   unfold sq
   rw [← neg_sub x y, neg_mul_neg]
 
-theorem m40_sq_add_expand (a b : F) :
+private theorem m40_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
   unfold sq
   calc (a + b) * (a + b)
@@ -45,7 +45,7 @@ theorem m40_sq_add_expand (a b : F) :
     _ = (a * a + b * b) + (a * b + a * b) := by
         rw [add_comm (a * b) (b * b), add_add_add_comm]
 
-theorem m40_sq_diff_expand (a b : F) :
+private theorem m40_sq_diff_expand (a b : F) :
     sq b - sq a = sq (b - a) + (a * (b - a) + a * (b - a)) := by
   have h_exp : sq b = (sq (b - a) + (a * (b - a) + a * (b - a))) + sq a := by
     calc sq b
@@ -58,7 +58,7 @@ theorem m40_sq_diff_expand (a b : F) :
               ← add_assoc (sq (b - a)) (a * (b - a) + a * (b - a)) (sq a)]
   rw [h_exp, add_sub_cancel]
 
-theorem m40_weighted_sq_diff (w a b : F) :
+private theorem m40_weighted_sq_diff (w a b : F) :
     w * sq b - w * sq a =
       w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
   calc w * sq b - w * sq a
@@ -69,7 +69,7 @@ theorem m40_weighted_sq_diff (w a b : F) :
     _ = w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
         rw [← mul_assoc w a (b - a)]
 
-theorem m40_sub_sub_sub_comm (a b c d : F) :
+private theorem m40_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b, sub_eq_add_neg c d,
       neg_add c (-d), neg_neg d,
@@ -77,17 +77,17 @@ theorem m40_sub_sub_sub_comm (a b c d : F) :
       neg_add b (-d), neg_neg d]
   exact add_add_add_comm a (-b) (-c) d
 
-theorem m40_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
+private theorem m40_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
   rw [sub_eq_add_neg (-a) (-b), ← neg_add a (-b), ← sub_eq_add_neg a b]
 
-theorem m40_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m40_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
     rw [← heq]
     exact hab
 
-theorem m40_add_eq_zero_of_nonneg {a b : F}
+private theorem m40_add_eq_zero_of_nonneg {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   have ha0 : a = 0 := by
@@ -102,7 +102,7 @@ theorem m40_add_eq_zero_of_nonneg {a b : F}
     exact hab
   exact ⟨ha0, hb0⟩
 
-theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
+private theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
     (hf : ∀ i : Fin n, (0 : F) ≤ f i) (hsum : finSum n f = 0) :
     ∀ i : Fin n, f i = 0 := by
   intro i
@@ -113,7 +113,7 @@ theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
     rw [hsum] at h_gt
     exact False.elim (OrderedField.lt_irrefl 0 h_gt)
 
-theorem m40_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m40_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun hx => OrderedField.lt_irrefl 0 (hx ▸ hlt)
@@ -265,9 +265,13 @@ theorem emergent_wye_delta_exact_equivalence
   have h_kcl_iff :
       ((G1 * (phi1 - phi0) + G2 * (phi2 - phi0)) + G3 * (phi3 - phi0) = 0) ↔
         phi0 = ((G1 * phi1 + G2 * phi2) + G3 * phi3) / G_sum := by
-    rw [m40_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3, sub_eq_zero_iff,
-        eq_div_iff_mul_eq hG_sum_ne]
-    exact ⟨fun h => h.symm, fun h => h.symm⟩
+    constructor
+    · intro h
+      rw [m40_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3] at h
+      exact (eq_div_iff_mul_eq hG_sum_ne).mpr (sub_eq_zero_iff.mp h).symm
+    · intro h
+      rw [m40_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3]
+      exact sub_eq_zero_iff.mpr ((eq_div_iff_mul_eq hG_sum_ne).mp h).symm
   refine ⟨⟨hG_sum_pos, hG12_pos, hG23_pos, hG31_pos⟩, h_kcl_iff, ?_⟩
   intro h_kcl
   have h_phi0_mul : G_sum * phi0 = (G1 * phi1 + G2 * phi2) + G3 * phi3 :=
@@ -463,7 +467,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
       _ = R_loop * R_loop := by rw [m40_three_sum_cycle1 R12 R23 R31]
   have h_rec12 : (G1 * G2) / ((G1 + G2) + G3) = inv R12 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hG_sum_ne]
+    apply (eq_div_iff_mul_eq hG_sum_ne).mpr
     apply eq_of_mul_right_cancel hP_ne
     apply eq_of_mul_right_cancel hP_ne
     have h_inv12_P : inv R12 * P = R23 * R31 := by
@@ -481,7 +485,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
           rw [mul_mul_mul_comm G1 P G2 P, ← mul_assoc (G1 * G2) P P]
   have h_rec23 : (G2 * G3) / ((G1 + G2) + G3) = inv R23 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hG_sum_ne]
+    apply (eq_div_iff_mul_eq hG_sum_ne).mpr
     apply eq_of_mul_right_cancel hP_ne
     apply eq_of_mul_right_cancel hP_ne
     have h_inv23_P : inv R23 * P = R31 * R12 := by
@@ -500,7 +504,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
           rw [mul_mul_mul_comm G2 P G3 P, ← mul_assoc (G2 * G3) P P]
   have h_rec31 : (G3 * G1) / ((G1 + G2) + G3) = inv R31 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hG_sum_ne]
+    apply (eq_div_iff_mul_eq hG_sum_ne).mpr
     apply eq_of_mul_right_cancel hP_ne
     apply eq_of_mul_right_cancel hP_ne
     have h_inv31_P : inv R31 * P = R12 * R23 := by
@@ -552,7 +556,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
     eq_of_mul_right_cancel hR_loop_ne h_prod_sum_loop
   have h_dual12 : ((R1 * R2 + R2 * R3) + R3 * R1) / R3 = R12 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hR3_ne]
+    apply (eq_div_iff_mul_eq hR3_ne).mpr
     apply eq_of_mul_right_cancel hR_loop_ne
     calc (R3 * R12) * R_loop
       _ = (R3 * R_loop) * R12 := by
@@ -562,7 +566,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
       _ = ((R1 * R2 + R2 * R3) + R3 * R1) * R_loop := h_prod_sum.symm
   have h_dual23 : ((R1 * R2 + R2 * R3) + R3 * R1) / R1 = R23 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hR1_ne]
+    apply (eq_div_iff_mul_eq hR1_ne).mpr
     apply eq_of_mul_right_cancel hR_loop_ne
     calc (R1 * R23) * R_loop
       _ = (R1 * R_loop) * R23 := by
@@ -574,7 +578,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
       _ = ((R1 * R2 + R2 * R3) + R3 * R1) * R_loop := h_prod_sum.symm
   have h_dual31 : ((R1 * R2 + R2 * R3) + R3 * R1) / R2 = R31 := by
     apply Eq.symm
-    rw [eq_div_iff_mul_eq hR2_ne]
+    apply (eq_div_iff_mul_eq hR2_ne).mpr
     apply eq_of_mul_right_cancel hR_loop_ne
     calc (R2 * R31) * R_loop
       _ = (R2 * R_loop) * R31 := by
@@ -652,8 +656,13 @@ theorem emergent_n_port_kron_star_mesh_invariance
   have h_kcl_iff :
       (finSum N (fun k => g k * (phi k - phi0)) = 0) ↔
         phi0 = finSum N (fun k => g k * phi k) / G_sum := by
-    rw [m40_n_star_kcl_expand N g phi phi0, sub_eq_zero_iff, eq_div_iff_mul_eq hG_sum]
-    exact ⟨fun h => h.symm, fun h => h.symm⟩
+    constructor
+    · intro h
+      rw [m40_n_star_kcl_expand N g phi phi0] at h
+      exact (eq_div_iff_mul_eq hG_sum).mpr (sub_eq_zero_iff.mp h).symm
+    · intro h
+      rw [m40_n_star_kcl_expand N g phi phi0]
+      exact sub_eq_zero_iff.mpr ((eq_div_iff_mul_eq hG_sum).mp h).symm
   refine ⟨h_kcl_iff, ?_⟩
   intro h_kcl
   have h_phi0_mul : G_sum * phi0 = finSum N (fun k => g k * phi k) :=
@@ -723,7 +732,8 @@ theorem emergent_n_port_kron_star_mesh_invariance
             apply finSum_congr
             intro i
             rw [h_curr i, m40_finSum_mul N _ (phi i)]
-    rw [eq_div_iff_mul_eq two_ne_zero, mul_comm (2 : F), m40_mul_two, h_port_power]
+    apply (eq_div_iff_mul_eq two_ne_zero).mpr
+    rw [mul_comm (2 : F), m40_mul_two, h_port_power]
     calc finSum N (fun i =>
            finSum N (fun j => (((g i * g j) / G_sum) * (phi i - phi j)) * phi i)) +
          finSum N (fun j =>
@@ -1071,7 +1081,7 @@ theorem m40_ite_add (p : Prop) [inst : Decidable p] (a b : F) :
   | isFalse _ => exact (add_zero (0 : F)).symm
   | isTrue _  => rfl
 
-theorem m40_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m40_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero (0 : F)).symm
@@ -1089,7 +1099,7 @@ theorem m40_ite_zero (p : Prop) [inst : Decidable p] :
   | isFalse _ => rfl
   | isTrue _  => rfl
 
-theorem m40_divergence_add {V E : Nat}
+private theorem m40_divergence_add {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e + i2 e) v = divergence G i1 v + divergence G i2 v := by
   unfold divergence
@@ -1106,7 +1116,7 @@ theorem m40_divergence_add {V E : Nat}
         exact (sub_add_sub_comm _ _ _ _).symm
     _ = divergence G i1 v + divergence G i2 v := finSum_add E _ _
 
-theorem m40_divergence_sub {V E : Nat}
+private theorem m40_divergence_sub {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e - i2 e) v = divergence G i1 v - divergence G i2 v := by
   unfold divergence
@@ -1149,7 +1159,7 @@ theorem m40_divergence_zero {V E : Nat} (G : CircuitGraph V E) (v : Fin V) :
         rw [m40_ite_zero (G.src e = v), m40_ite_zero (G.dst e = v), sub_self]
     _ = 0 := finSum_zero E
 
-theorem m40_coboundary_sub {V E : Nat}
+private theorem m40_coboundary_sub {V E : Nat}
     (G : CircuitGraph V E) (phi1 phi2 : Fin V → F) (e : Fin E) :
     coboundary G (fun v => phi1 v - phi2 v) e =
       coboundary G phi1 e - coboundary G phi2 e := by
@@ -1163,7 +1173,7 @@ theorem m40_coboundary_neg {V E : Nat}
   unfold coboundary
   exact m40_neg_sub_neg (phi (G.src e)) (phi (G.dst e))
 
-theorem m40_thomson_pythagorean {V E : Nat}
+private theorem m40_thomson_pythagorean {V E : Nat}
     (G : CircuitGraph V E) (R i_true i_trial : Fin E → F) (phi : Fin V → F)
     (h_ohm : ∀ e : Fin E, R e * i_true e = coboundary G phi e)
     (h_div_eq : ∀ w : Fin V, divergence G i_trial w = divergence G i_true w) :

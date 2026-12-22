@@ -6,32 +6,32 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Section 53.1: Constructive Algebraic & Finite-Sum Helpers (`Init`-Only, Zero `Classical.choice`) -/
 
-theorem m53_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m53_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m53_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m53_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
-theorem m53_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m53_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h0
   have h1 : (1 : F) = 0 := by
     rw [← mul_inv_cancel ha, h0, mul_zero]
   exact m53_one_ne_zero h1
 
-theorem m53_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m53_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   rw [div_eq_mul_inv]
   exact mul_ne_zero ha (m53_inv_ne_zero hb)
 
-theorem m53_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m53_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m53_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m53_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m53_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m53_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m53_div_div_cancel_denom {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m53_div_div_cancel_denom {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / c) / (b / c) = a / b := by
   have hbc : b / c ≠ 0 := m53_div_ne_zero hb hc
   apply Eq.symm
@@ -44,7 +44,7 @@ theorem m53_div_div_cancel_denom {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     _ = a := mul_div_cancel_left a hb
     _ = (a / c) * c := (div_mul_cancel a hc).symm
 
-theorem m53_sub_sub_sub_comm (a1 a2 b1 b2 : F) :
+private theorem m53_sub_sub_sub_comm (a1 a2 b1 b2 : F) :
     (a1 - a2) - (b1 - b2) = (a1 - b1) - (a2 - b2) := by
   rw [sub_eq_add_neg (a1 - a2) (b1 - b2), neg_sub b1 b2,
       sub_add_sub_comm a1 a2 b2 b1,
@@ -67,14 +67,14 @@ theorem m53_finSum_ite_eq_right {n : Nat} (e0 : Fin n) (f : Fin n → F) :
       rw [if_neg hne, if_neg h]
   rw [hcongr, finSum_ite_eq]
 
-theorem m53_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m53_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
     (phi1 phi2 : Fin V → F) (e : Fin E) :
     coboundary G (fun n => phi1 n - phi2 n) e =
       coboundary G phi1 e - coboundary G phi2 e := by
   unfold coboundary
   exact m53_sub_sub_sub_comm _ _ _ _
 
-theorem m53_divergence_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m53_divergence_sub {V E : Nat} (G : CircuitGraph V E)
     (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e - i2 e) v =
       divergence G i1 v - divergence G i2 v := by
@@ -1312,7 +1312,7 @@ theorem m53_quarter_add_quarter : ((1 : F) / 4) + ((1 : F) / 4) = (1 : F) / 2 :=
 theorem m53_half_sub_quarter : ((1 : F) / 2) - ((1 : F) / 4) = (1 : F) / 4 := by
   rw [← m53_quarter_add_quarter, add_sub_cancel]
 
-theorem m53_half_add_half : ((1 : F) / 2) + ((1 : F) / 2) = 1 := by
+private theorem m53_half_add_half : ((1 : F) / 2) + ((1 : F) / 2) = 1 := by
   apply eq_of_mul_right_cancel two_ne_zero
   rw [add_mul, div_mul_cancel 1 two_ne_zero, one_mul]
   rfl

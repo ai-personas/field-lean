@@ -7,7 +7,7 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 110.1: Constructive Ordered-Field Algebraic & Quadratic Primitives -/
 
 /-- Strict order transitivity across a weak-then-strict inequality `a ≤ b < c`. -/
-theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq =>
@@ -15,12 +15,12 @@ theorem m110_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c :=
     exact hbc
 
 /-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-theorem m110_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m110_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Multiplicative inversion of a non-zero product: `inv (a * b) = inv a * inv b`. -/
-theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -30,34 +30,34 @@ theorem m110_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Iterated division identity `(a / b) / c = a / (b * c)` for non-zero denominators. -/
-theorem m110_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m110_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc, m110_inv_mul hb hc]
 
 /-- Distributivity of division over addition: `(a + b) / c = a / c + b / c`. -/
-theorem m110_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m110_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- Distributivity of division over subtraction: `(a - b) / c = a / c - b / c`. -/
-theorem m110_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m110_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- Division inside squares: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m110_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m110_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   rw [div_eq_mul_inv, div_eq_mul_inv, m110_inv_mul hb hb]
   exact mul_mul_mul_comm a (inv b) a (inv b)
 
 /-- Parity invariance of the square: `sq (-a) = sq a`. -/
-theorem m110_sq_neg (a : F) : sq (-a) = sq a :=
+private theorem m110_sq_neg (a : F) : sq (-a) = sq a :=
   neg_mul_neg a a
 
 /-- Symmetry of squared differences: `sq (a - b) = sq (b - a)`. -/
-theorem m110_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m110_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m110_sq_neg]
 
 /-- Binomial square expansion for a sum: `sq (a + b) = (sq a + sq b) + 2 * (a * b)`. -/
-theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
+private theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -68,7 +68,7 @@ theorem m110_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
     _ = (a * a + b * b) + 2 * (a * b) := by rw [← m110_two_mul (a * b)]
 
 /-- Binomial square expansion for a difference: `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m110_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
+private theorem m110_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
   rw [sub_eq_add_neg, m110_sq_add, m110_sq_neg, mul_neg, mul_neg, ← sub_eq_add_neg]
 
 /-- Midpoint-difference reconstruction of the first coordinate: `((a + b) / 2) + ((a - b) / 2) = a`. -/
@@ -95,7 +95,7 @@ theorem m110_half_sum_sub_half_diff (a b : F) : ((a + b) / 2) - ((a - b) / 2) = 
     _ = b * 2 := mul_comm 2 b
 
 /-- Two-variable parallelogram identity: `sq (a + b) + sq (a - b) = 2 * (sq a + sq b)`. -/
-theorem m110_parallelogram_sq_identity (a b : F) :
+private theorem m110_parallelogram_sq_identity (a b : F) :
     sq (a + b) + sq (a - b) = 2 * (sq a + sq b) := by
   rw [m110_sq_add, m110_sq_sub]
   calc ((sq a + sq b) + 2 * (a * b)) + ((sq a + sq b) - 2 * (a * b))
@@ -968,7 +968,7 @@ theorem invented_m110_disjoint_theta_wavefunction_exponential_t1_matrix_element_
   exact ⟨h_norm0, h_norm1, h_orth, ⟨hrk1_pos, h_exp_decay⟩, ⟨h_tail_pos, h_tail_lt⟩⟩
 
 /-- Strict antitonicity of multiplicative inversion on positive elements: `0 < a < b → inv b < inv a`. -/
-theorem m110_inv_strict_anti {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m110_inv_strict_anti {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have ha_ne : a ≠ 0 := ne_of_gt ha

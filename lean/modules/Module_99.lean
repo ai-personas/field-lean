@@ -804,7 +804,7 @@ theorem invented_m99_euler_planar_graph_edge_ceiling_and_kuratowski_k5_nonplanar
   have hn := m99_nat_cancel_and_sub_lemmas
   have h1m : ∀ n : Nat, 1 * n = n := fun n => (Nat.mul_comm 1 n).trans (Nat.zero_add n)
   have h_bound : ∀ {V E : Nat}, m99_SimplePlanarFaceEmbedding V E → E ≤ 3 * V - 6 := by
-    intro V E emb; have _ := emb.h_vertices_ge3
+    intro V E emb
     have h_e3_clean : 3 * V + 3 * emb.F_faces = (E + 6) + 2 * E := by
       calc 3 * V + 3 * emb.F_faces
         _ = 3 * (V + emb.F_faces) := (Nat.mul_add 3 V emb.F_faces).symm
@@ -889,7 +889,7 @@ theorem invented_m99_bipartite_girth_four_planar_ceiling_and_kuratowski_k33_nonp
   have hn := m99_nat_cancel_and_sub_lemmas
   have h1m : ∀ n : Nat, 1 * n = n := fun n => (Nat.mul_comm 1 n).trans (Nat.zero_add n)
   have h_bound : ∀ {V E : Nat}, m99_BipartitePlanarFaceEmbedding V E → E ≤ 2 * V - 4 := by
-    intro V E emb; have _ := emb.h_vertices_ge3
+    intro V E emb
     have h_e4 : 4 * V + 4 * emb.F_faces = (2 * E + 8) + 2 * E := by
       calc 4 * V + 4 * emb.F_faces
         _ = 4 * (V + emb.F_faces) := (Nat.mul_add 4 V emb.F_faces).symm
@@ -1112,13 +1112,12 @@ theorem m99_ideal_isolation_transformer_bank_zero_dissipation {V E : Nat}
 theorem invented_m99_ideal_transformer_cauer_restoration_of_nonplanar_k33_and_k5_duals
     (S_k33 : m99_CauerIdealTransformerDualSynthesis F 6 9)
     (S_k5  : m99_CauerIdealTransformerDualSynthesis F 5 10)
-    (hG33 : S_k33.G = m99_k33Graph) (hG5 : S_k5.G = m99_k5Graph)
     (hV33 : S_k33.V_port ≠ 0) (hI33 : S_k33.I_port ≠ 0)
     (hV5  : S_k5.V_port ≠ 0)  (hI5  : S_k5.I_port ≠ 0) :
-    (S_k33.G = m99_k33Graph ∧ m99_drivingPointImpedance (m99_cauerToDualPair S_k33) *
+    ((m99_BipartitePlanarFaceEmbedding 6 9 → False) ∧ m99_drivingPointImpedance (m99_cauerToDualPair S_k33) *
        m99_dualDrivingPointImpedance (m99_cauerToDualPair S_k33) = sq S_k33.R_0 ∧ finSum 9 (fun e => S_k33.v_xfmr_pri e * S_k33.i_xfmr_pri e +
                         S_k33.v_xfmr_sec e * S_k33.i_xfmr_sec e) = 0 ∧
-     (0 : F) ≤ dot (m99_cauerDualBranchV S_k33) (m99_cauerDualBranchI S_k33)) ∧ (S_k5.G = m99_k5Graph ∧
+     (0 : F) ≤ dot (m99_cauerDualBranchV S_k33) (m99_cauerDualBranchI S_k33)) ∧ ((m99_SimplePlanarFaceEmbedding 5 10 → False) ∧
      m99_drivingPointImpedance (m99_cauerToDualPair S_k5) *
        m99_dualDrivingPointImpedance (m99_cauerToDualPair S_k5) = sq S_k5.R_0 ∧ finSum 10 (fun e => S_k5.v_xfmr_pri e * S_k5.i_xfmr_pri e +
                          S_k5.v_xfmr_sec e * S_k5.i_xfmr_sec e) = 0 ∧
@@ -1127,7 +1126,11 @@ theorem invented_m99_ideal_transformer_cauer_restoration_of_nonplanar_k33_and_k5
   have h33_x := m99_ideal_isolation_transformer_bank_zero_dissipation S_k33
   have h5_r  := (invented_m99_cross_graph_cut_cycle_duality_product_law (m99_cauerToDualPair S_k5) hV5 hI5).2.1
   have h5_x  := m99_ideal_isolation_transformer_bank_zero_dissipation S_k5
-  exact ⟨⟨hG33, h33_r, h33_x.2.1, h33_x.2.2.2⟩, ⟨hG5, h5_r, h5_x.2.1, h5_x.2.2.2⟩⟩
+  have h_np33 : m99_BipartitePlanarFaceEmbedding 6 9 → False :=
+    (invented_m99_bipartite_girth_four_planar_ceiling_and_kuratowski_k33_nonplanarity_nogo).2.2
+  have h_np5 : m99_SimplePlanarFaceEmbedding 5 10 → False :=
+    (invented_m99_euler_planar_graph_edge_ceiling_and_kuratowski_k5_nonplanarity_nogo).2.2
+  exact ⟨⟨h_np33, h33_r, h33_x.2.1, h33_x.2.2.2⟩, ⟨h_np5, h5_r, h5_x.2.1, h5_x.2.2.2⟩⟩
 
 /-! ### Part VI: Dual `L-C` Eigenfrequency Invariance, Series-Parallel & Wye-Delta (`Y ↔ Δ`) Planar Duality, & Concrete `50 Ω` Master Witness -/
 /-- Dual inductance `L^\star = R₀² · C`. -/
@@ -1457,7 +1460,7 @@ theorem invented_m99_concrete_self_dual_bridge_and_kuratowski_obstruction_witnes
     ⟨m99_k5Graph, m99_fifty, 1, 1, f10, f10, fun _ => 1, f10, f10, f10, fun e => -(f10 e),
      h50_pos, h_unit_dot 10 ⟨0, by decide⟩, fun e => (one_mul (f10 e)).symm, fun e => sq_nonneg (f10 e), fun _ => rfl, fun _ => rfl⟩
   have h_cauer := invented_m99_ideal_transformer_cauer_restoration_of_nonplanar_k33_and_k5_duals
-    S33 S5 rfl rfl h1_ne h1_ne h1_ne h1_ne
+    S33 S5 h1_ne h1_ne h1_ne h1_ne
   let z_lossy : m99_Complex F := ⟨m99_thirty, m99_forty⟩
   have hz_l : z_lossy ≠ m99_cZero := fun h => ne_of_gt h30_pos (congrArg m99_Complex.re h)
   have hb_l := (invented_m99_self_dual_wheatstone_five_branch_bridge_exact_verification h50_pos hz_l).2.2.1 h30_pos
@@ -1470,4 +1473,3 @@ theorem invented_m99_concrete_self_dual_bridge_and_kuratowski_obstruction_witnes
          ⟨S33, S5, rfl, rfl, rfl, rfl, h_cauer.1.2.1, h_cauer.2.2.1, h_cauer.1.2.2.1, h_cauer.2.2.2.1⟩, ⟨hb_l, hb_r, hzob⟩⟩
 
 end PlanarNonPlanarKuratowskiCircuitDualityAndSelfDualConstantResistanceModule
-

@@ -1,3 +1,11 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
 /-!
 ================================================================================
 MODULE 181: PURE-MATHEMATICS-TO-WATER-CHANNEL THEOREM TOURNAMENT & OPTIMAL
@@ -53,28 +61,25 @@ section M181OptimalGaloisProjectiveQuaternionWaterSystem
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Order/Field Helpers (`Init`-only) -/
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := (2 : F) + 1
-
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+local instance m181_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := (4 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance m181_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (4 : F) + 2
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m181_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 55) where
+local instance m181_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 55) where
   ofNat := (((((8 : F) + 8) + 8) + 8) + ((8 + 8) + 6)) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 88) where
+local instance m181_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 88) where
   ofNat := (55 : F) + ((((8 : F) + 8) + (8 + 8)) + 1)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 171) where
+local instance m181_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 171) where
   ofNat := ((88 : F) + 55) + (((8 + 8) + 8) + 4)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 306) where
+local instance m181_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 306) where
   ofNat := (171 : F) + ((88 : F) + ((((8 + 8) + 8) + (8 + 8)) + (6 + 1)))
 
 private theorem p181_mul_mul_mul_comm {F : Type u} [OrderedField F]
@@ -1020,3 +1025,5 @@ theorem m181_optimal_solid_state_water_system_pareto_dominance
   exact ⟨h_bact, h_life, h_area, h_fault⟩
 
 end M181OptimalGaloisProjectiveQuaternionWaterSystem
+
+end AxiomaticCircuits

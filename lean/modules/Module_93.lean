@@ -7,39 +7,39 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Ordered-Field Algebraic, Fractional-Inequality, Natural-Embedding & Carnot Toolkit -/
 
 /-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-theorem m93_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m93_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
 /-- Strict right-addition by a positive quantity: `0 < b → a < a + b`. -/
-theorem m93_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m93_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h0 : a + 0 < a + b := OrderedField.add_lt_add_left hb a
   rw [add_zero] at h0
   exact h0
 
 /-- Mixed `<` and `≤` transitivity: `a < b → b ≤ c → a < c`. -/
-theorem m93_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m93_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq => rw [← heq]; exact hab
 
 /-- Mixed `≤` and `<` transitivity: `a ≤ b → b < c → a < c`. -/
-theorem m93_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m93_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq => rw [heq]; exact hbc
 
 /-- Pairwise strict addition monotonicity `a < b → c < d → a + c < b + d`. -/
-theorem m93_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
+private theorem m93_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
     exact OrderedField.add_lt_add_left hab c
   exact OrderedField.lt_trans h1 (OrderedField.add_lt_add_left hcd b)
 
 /-- Strict-left, weak-right addition monotonicity `a < b → c ≤ d → a + c < b + d`. -/
-theorem m93_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
+private theorem m93_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     a + c < b + d := by
   cases (le_iff_lt_or_eq c d).mp hcd with
   | inl hlt => exact m93_add_lt_add hab hlt
@@ -48,29 +48,29 @@ theorem m93_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     exact OrderedField.add_lt_add_left hab d
 
 /-- Non-negative left multiplication monotonicity `a ≤ b → 0 ≤ c → c * a ≤ c * b`. -/
-theorem m93_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m93_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
 /-- Non-negative right multiplication monotonicity `a ≤ b → 0 ≤ c → a * c ≤ b * c`. -/
-theorem m93_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m93_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m93_mul_le_mul_of_nonneg_left hab hc
 
 /-- Non-negativity of division `0 ≤ a → 0 < b → 0 ≤ a / b`. -/
-theorem m93_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m93_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Distributivity of division over addition: `(a + b) / c = a / c + b / c`. -/
-theorem m93_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m93_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Distributivity of division over subtraction: `(a - b) / c = a / c - b / c`. -/
-theorem m93_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m93_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Exact common-denominator subtraction `a - b / c = (a * c - b) / c` for `c ≠ 0`. -/
@@ -78,7 +78,7 @@ theorem m93_sub_div_self (a b : F) {c : F} (hc : c ≠ 0) : a - b / c = (a * c -
   rw [m93_sub_div, mul_div_cancel_right a hc]
 
 /-- Strict upper bound on quotient with positive denominator: `a / c < b ↔ a < b * c`. -/
-theorem m93_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
+private theorem m93_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h
@@ -89,7 +89,7 @@ theorem m93_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a <
     rw [← div_eq_mul_inv, mul_assoc b c (inv c), mul_inv_cancel hc_ne, mul_one] at hm; exact hm
 
 /-- Strict lower bound on quotient with positive denominator: `a < b / c ↔ a * c < b`. -/
-theorem m93_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
+private theorem m93_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h
@@ -111,7 +111,7 @@ theorem m93_div_le_iff_of_pos {a b c : F} (hc : (0 : F) < c) : a / c ≤ b ↔ a
     rw [← div_eq_mul_inv, mul_assoc b c (inv c), mul_inv_cancel hc_ne, mul_one] at hm; exact hm
 
 /-- Common-factor cancellation `(c * a) / (c * b) = a / b` for `c ≠ 0` and `b ≠ 0`. -/
-theorem m93_mul_div_mul_left (a b : F) {c : F} (hc : c ≠ 0) (hb : b ≠ 0) :
+private theorem m93_mul_div_mul_left (a b : F) {c : F} (hc : c ≠ 0) (hb : b ≠ 0) :
     (c * a) / (c * b) = a / b := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (mul_ne_zero hc hb)).mpr
@@ -129,7 +129,8 @@ theorem m93_carnot_factor_properties {T_h T_c : F}
   have h_eq : (1 : F) - T_c / T_h = (T_h - T_c) / T_h := by
     rw [m93_sub_div, div_eq_mul_inv T_h T_h, mul_inv_cancel (ne_of_gt hTh)]
   have h_lt1 : (T_h - T_c) / T_h < 1 := by
-    rw [m93_div_lt_iff_of_pos hTh, one_mul]
+    apply (m93_div_lt_iff_of_pos hTh).mpr
+    rw [one_mul]
     have h_neg : -T_c < 0 := by
       have h0 : -T_c + 0 < -T_c + T_c := OrderedField.add_lt_add_left hTc (-T_c)
       rw [add_zero, neg_add_cancel] at h0; exact h0
@@ -281,7 +282,8 @@ theorem invented_m93_single_junction_subbandgap_zero_output_and_thermalization_l
     exact m93_mul_le_mul_of_nonneg_right
       (m93_mul_le_mul_of_nonneg_left hqV_le (le_of_lt hPhi_hi)) (le_of_lt (inv_pos hP_inc_pos))
   have h_cap_lt_one : (Phi_hi * E_g) / m93_single_junction_incident_power Phi_low E_low Phi_hi E_hi < 1 := by
-    rw [m93_div_lt_iff_of_pos hP_inc_pos, one_mul]
+    apply (m93_div_lt_iff_of_pos hP_inc_pos).mpr
+    rw [one_mul]
     unfold m93_single_junction_incident_power
     have h2 : Phi_hi * E_hi < Phi_low * E_low + Phi_hi * E_hi := by
       rw [add_comm (Phi_low * E_low) (Phi_hi * E_hi)]
@@ -423,7 +425,7 @@ theorem invented_m93_back_surface_mirror_photon_recycled_tpv_subbandgap_recovery
     unfold m93_tpv_efficiency
     have hQ0_pos : (0 : F) < m93_tpv_net_emitter_heat Phi_hi E_hi Phi_low E_low 0 :=
       OrderedField.lt_trans hQ_R_pos hQ_lt
-    rw [m93_div_lt_iff_of_pos hQ0_pos]
+    apply (m93_div_lt_iff_of_pos hQ0_pos).mpr
     have h_div := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hQ_lt hP_elec) (inv_pos hQ_R_pos)
     rw [mul_assoc P_elec _ (inv _), mul_inv_cancel (ne_of_gt hQ_R_pos), mul_one,
         mul_comm P_elec _, mul_assoc _ P_elec (inv _), ← div_eq_mul_inv P_elec _,
@@ -467,7 +469,7 @@ theorem invented_m93_back_surface_mirror_photon_recycled_tpv_subbandgap_recovery
       ((m93_carnot_efficiency T_h T_c * (Phi_hi * (E_hi - E_g)) +
         m93_carnot_efficiency T_h T_c * ((1 - R_mir) * (Phi_low * E_low))) +
         Phi_hi * (E_g * m93_carnot_efficiency T_h T_c - q_V)) / (Phi_hi * E_g) := by
-    rw [m93_div_le_iff_of_pos hQ_R_pos]
+    apply (m93_div_le_iff_of_pos hQ_R_pos).mpr
     have h_div := m93_mul_le_mul_of_nonneg_right
       (m93_mul_le_mul_of_nonneg_left hPhi_Eg_le_Q h_num_nn) (le_of_lt (inv_pos hPhi_Eg_pos))
     rw [mul_assoc _ (Phi_hi * E_g) (inv (Phi_hi * E_g)),
@@ -496,13 +498,13 @@ theorem invented_m93_back_surface_mirror_photon_recycled_tpv_subbandgap_recovery
   have hPhi_ne : Phi_hi ≠ 0 := ne_of_gt hPhi_hi
   have hEg_ne : E_g ≠ 0 := ne_of_gt hEg
   have hb1 : (Phi_hi * (E_hi - E_g)) / (Phi_hi * E_g) < eps / 3 := by
-    rw [m93_mul_div_mul_left (E_hi - E_g) E_g hPhi_ne hEg_ne, m93_div_lt_iff_of_pos hEg]
-    exact h_dE
+    rw [m93_mul_div_mul_left (E_hi - E_g) E_g hPhi_ne hEg_ne]
+    exact (m93_div_lt_iff_of_pos hEg).mpr h_dE
   have hb2 : ((1 - R_mir) * (Phi_low * E_low)) / (Phi_hi * E_g) < eps / 3 :=
     (m93_div_lt_iff_of_pos hPhi_Eg_pos).mpr h_dR
   have hb3 : (Phi_hi * (E_g * m93_carnot_efficiency T_h T_c - q_V)) / (Phi_hi * E_g) < eps / 3 := by
-    rw [m93_mul_div_mul_left _ E_g hPhi_ne hEg_ne, m93_div_lt_iff_of_pos hEg]
-    exact h_dqV
+    rw [m93_mul_div_mul_left _ E_g hPhi_ne hEg_ne]
+    exact (m93_div_lt_iff_of_pos hEg).mpr h_dqV
   have h_thirds : (eps / (3 : F) + eps / (3 : F)) + eps / (3 : F) = eps := by
     have h3 : (eps / (3 : F) + eps / (3 : F)) + eps / (3 : F) = (3 : F) * (eps / (3 : F)) := by
       calc (eps / (3 : F) + eps / (3 : F)) + eps / (3 : F)
@@ -532,7 +534,7 @@ def m93_ibsc_two_photon_input_power (Phi_12 E_1 E_2 : F) : F := Phi_12 * E_1 + P
     while summing identically to the main host bandgap `E_1 + E_2 = E_g`. -/
 theorem m93_ibsc_subbandgap_energy_split {E_g E_1 E_2 : F}
     (hE1_pos : (0 : F) < E_1) (hE1_lt : E_1 < E_g) (hE2_def : E_2 = E_g - E_1) :
-    (0 : F) < E_2 ∧ E_1 < E_g ∧ E_2 < E_g ∧ E_1 + E_2 = E_g := by
+    (0 : F) < E_2 ∧ (0 : F) < E_g ∧ E_2 < E_g ∧ E_1 + E_2 = E_g := by
   have hE2_pos : (0 : F) < E_2 := by rw [hE2_def]; exact sub_pos_of_lt hE1_lt
   have hE2_lt : E_2 < E_g := by
     rw [hE2_def]
@@ -541,7 +543,7 @@ theorem m93_ibsc_subbandgap_energy_split {E_g E_1 E_2 : F}
       rw [add_zero, neg_add_cancel] at h0; exact h0
     have h1 : E_g + (-E_1) < E_g + 0 := OrderedField.add_lt_add_left h_neg E_g
     rw [add_zero, ← sub_eq_add_neg] at h1; exact h1
-  exact ⟨hE2_pos, hE1_lt, hE2_lt, by rw [hE2_def, add_comm E_1 (E_g - E_1), sub_add_cancel]⟩
+  exact ⟨hE2_pos, OrderedField.lt_trans hE1_pos hE1_lt, hE2_lt, by rw [hE2_def, add_comm E_1 (E_g - E_1), sub_add_cancel]⟩
 
 /-- **Flagship Theorem 93.3 (`invented_m93_two_step_intermediate_band_pure_subbandgap_electricity_generation`)**:
     Electricity from `100%` sub-bandgap light via an isolated mid-gap Intermediate Band
@@ -851,8 +853,8 @@ theorem invented_m93_hot_carrier_energy_selective_contact_isentropic_extraction
       m93_hot_carrier_isentropic_voltage E_extract mu_hot T_hot_e T_lattice / E_extract ≤
         (T_hot_e - T_lattice) / T_hot_e := by
     intro hmu_le
-    rw [m93_div_le_iff_of_pos (OrderedField.lt_trans hEg hE_ext),
-        mul_comm ((T_hot_e - T_lattice) / T_hot_e) E_extract]
+    apply (m93_div_le_iff_of_pos (OrderedField.lt_trans hEg hE_ext)).mpr
+    rw [mul_comm ((T_hot_e - T_lattice) / T_hot_e) E_extract]
     unfold m93_hot_carrier_isentropic_voltage
     have h_term_np : mu_hot * (T_lattice / T_hot_e) ≤ 0 := by
       have hm := m93_mul_le_mul_of_nonneg_right hmu_le (le_of_lt (div_pos hTL hTe))
@@ -878,7 +880,7 @@ def m93_near_field_evanescent_tpv_power [DecidableRel (fun a b : F => a < b)]
   m93_near_field_evanescent_heat_flux d lambda_th n_eff G_rad_0 delta_planck * alpha_eff
 
 /-- Dielectric refractive-index squaring lemma: `1 < n_eff → 1 < sq n_eff`. -/
-theorem m93_sq_gt_one_of_gt_one {n_eff : F} (hn : (1 : F) < n_eff) : (1 : F) < sq n_eff := by
+private theorem m93_sq_gt_one_of_gt_one {n_eff : F} (hn : (1 : F) < n_eff) : (1 : F) < sq n_eff := by
   unfold sq
   have hn_pos : (0 : F) < n_eff := OrderedField.lt_trans OrderedField.zero_lt_one hn
   have h1 : (1 : F) < n_eff * 1 := by rw [mul_one]; exact hn
@@ -1347,14 +1349,20 @@ theorem invented_m93_concrete_95pct_mirror_tpv_60pct_efficiency_rational_witness
   have h_gt_55pct : (m93_ofNat 11 : F) / m93_ofNat 20 <
       m93_tpv_efficiency (m93_ofNat 15 : F) (m93_ofNat 20) 1 (m93_ofNat 80) 1
         (m93_ofNat 19 / m93_ofNat 20) := by
-    rw [h_eta_rec, m93_div_lt_iff_of_pos h20_pos, h_frac_rearr,
-        m93_lt_div_iff_of_pos h8_pos, ← m93_ofNat_mul 11 8, ← m93_ofNat_mul 5 20]
+    rw [h_eta_rec]
+    apply (m93_div_lt_iff_of_pos h20_pos).mpr
+    rw [h_frac_rearr]
+    apply (m93_lt_div_iff_of_pos h8_pos).mpr
+    rw [← m93_ofNat_mul 11 8, ← m93_ofNat_mul 5 20]
     exact h_nat_lt 88 11
   have h_gt_60pct : (m93_ofNat 3 : F) / m93_ofNat 5 <
       m93_tpv_efficiency (m93_ofNat 15 : F) (m93_ofNat 20) 1 (m93_ofNat 80) 1
         (m93_ofNat 19 / m93_ofNat 20) := by
-    rw [h_eta_rec, m93_div_lt_iff_of_pos h5_pos, h_frac_rearr,
-        m93_lt_div_iff_of_pos h8_pos, ← m93_ofNat_mul 3 8, ← m93_ofNat_mul 5 5]
+    rw [h_eta_rec]
+    apply (m93_div_lt_iff_of_pos h5_pos).mpr
+    rw [h_frac_rearr]
+    apply (m93_lt_div_iff_of_pos h8_pos).mpr
+    rw [← m93_ofNat_mul 3 8, ← m93_ofNat_mul 5 5]
     exact h_nat_lt 24 0
   have h_mult_ratio : m93_tpv_efficiency (m93_ofNat 15 : F) (m93_ofNat 20) 1 (m93_ofNat 80) 1
         (m93_ofNat 19 / m93_ofNat 20) =
@@ -1388,16 +1396,19 @@ theorem invented_m93_concrete_95pct_mirror_tpv_60pct_efficiency_rational_witness
     have h_bare_pos : (0 : F) < m93_tpv_efficiency (m93_ofNat 15 : F) (m93_ofNat 20) 1 (m93_ofNat 80) 1 0 := by
       rw [h_eta_bare]; exact div_pos h3_pos h20_pos
     apply mul_lt_mul_of_pos_right _ h_bare_pos
-    rw [m93_lt_div_iff_of_pos h6_pos, ← m93_ofNat_mul 4 6]
+    apply (m93_lt_div_iff_of_pos h6_pos).mpr
+    rw [← m93_ofNat_mul 4 6]
     exact h_nat_lt 24 0
   have h_lt_carnot : m93_tpv_efficiency (m93_ofNat 15 : F) (m93_ofNat 20) 1 (m93_ofNat 80) 1
         (m93_ofNat 19 / m93_ofNat 20) <
       m93_ofNat 17 / m93_ofNat 20 := by
-    rw [h_eta_rec, m93_div_lt_iff_of_pos h8_pos, h_frac_rearr,
-        m93_lt_div_iff_of_pos h20_pos, ← m93_ofNat_mul 5 20, ← m93_ofNat_mul 17 8]
+    rw [h_eta_rec]
+    apply (m93_div_lt_iff_of_pos h8_pos).mpr
+    rw [h_frac_rearr]
+    apply (m93_lt_div_iff_of_pos h20_pos).mpr
+    rw [← m93_ofNat_mul 5 20, ← m93_ofNat_mul 17 8]
     exact h_nat_lt 100 35
   exact ⟨h_tail_80pct, h_eta_bare, h_QR, h_eta_rec,
          ⟨h_gt_55pct, h_gt_60pct⟩, ⟨h_mult_ratio, h_gt_4x⟩, h_lt_carnot⟩
 
 end ShockleyQueisserSubBandgapAndHotCarrierThermophotovoltaicBreakthroughModule
-

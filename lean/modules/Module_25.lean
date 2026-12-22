@@ -13,22 +13,22 @@ theorem em_two_mul (a : F) : (1 + 1) * a = a + a := by
   rw [add_mul, one_mul]
 
 /-- Elementary ring helper: `(a + b) - (a + c) = b - c`. -/
-theorem em_add_sub_add_left (a b c : F) : (a + b) - (a + c) = b - c := by
+private theorem em_add_sub_add_left (a b c : F) : (a + b) - (a + c) = b - c := by
   apply add_right_cancel (c := a + c)
   rw [sub_add_cancel, add_comm a c, ← add_assoc (b - c) c a, sub_add_cancel, add_comm b a]
 
 /-- Elementary ring helper: `(a + c) - (b + c) = a - b`. -/
-theorem em_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
+private theorem em_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
   rw [add_comm a c, add_comm b c]
   exact em_add_sub_add_left c a b
 
 /-- Elementary ring helper: `(a - b) - (a - c) = c - b`. -/
-theorem em_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
+private theorem em_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
   apply add_right_cancel (c := a - c)
   rw [sub_add_cancel, add_comm (c - b) (a - c), sub_add_sub_cancel a c b]
 
 /-- Elementary ring helper: `(a - b) * (a + b) = sq a - sq b`. -/
-theorem em_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem em_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b

@@ -1,3 +1,11 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
 /-!
 ================================================================================
 MODULE 185 (`Module_185.lean`):
@@ -18416,9 +18424,6 @@ THERMAL-VS-QUANTUM MATSUBARA CROSSOVER, HARDWARE PARASITIC QUADRATIC NULL FLOOR
 private def p185h_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185h_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185h_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185h_b1 ((1 : F))
-
 local instance (priority := 2000) p185h_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185h_b1 (p185h_b0 ((1 : F)))
 
@@ -20898,6 +20903,20 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
 
 end M185PartHEmergentHardwareFirewallsAndMasterSynthesis
 -- END M185 PART H
+
+
+end M185CategoricalCasimirCohomologyModule
+
+end AxiomaticCircuits
+import FieldLean.Frontier.M185Part1
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
+section M185CategoricalCasimirCohomologyModule
 
 -- BEGIN M185 PART I
 section M185PartIWeinsteinTraceAndSecondJets
@@ -30295,10 +30314,6 @@ CASIMIR POLE-FREE EQUIVALENCE
 private def p185l_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p185l_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185l_instOfNat3 {F : Type u} [OrderedField F] :
-    OfNat F (nat_lit 3) where
-  ofNat := p185l_b1 ((1 : F))
-
 local instance (priority := 2000) p185l_instOfNat5 {F : Type u} [OrderedField F] :
     OfNat F (nat_lit 5) where
   ofNat := p185l_b1 (p185l_b0 ((1 : F)))
@@ -38393,9 +38408,6 @@ PLASMA TRANSPARENCY
 private def p185o_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185o_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance (priority := 2000) p185o_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185o_b1 ((1 : F))
-
 local instance (priority := 2000) p185o_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185o_b1 (p185o_b0 ((1 : F)))
 
@@ -40002,9 +40014,6 @@ CATEGORICAL CASIMIR GRAND SYNTHESIS
 
 private def p185p_b0 {F : Type _} [OrderedField F] (x : F) : F := x + x
 private def p185p_b1 {F : Type _} [OrderedField F] (x : F) : F := (x + x) + 1
-
-local instance (priority := 2000) p185p_instOfNat3 {F : Type _} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := p185p_b1 ((1 : F))
 
 local instance (priority := 2000) p185p_instOfNat5 {F : Type _} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := p185p_b1 (p185p_b0 ((1 : F)))
@@ -42731,3 +42740,5 @@ end M185PartPBorromeanStabilizerAndWave2Synthesis
 -- END M185 PART P
 
 end M185CategoricalCasimirCohomologyModule
+
+end AxiomaticCircuits
