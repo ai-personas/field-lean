@@ -9364,59 +9364,59 @@ def m192s22_qMul (a b : m192s22_Vec4 R) : m192s22_Vec4 R :=
    cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1),
    cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0)⟩
 
-theorem m192s22_qAdd_comm (a b : m192s22_Vec4 R) :
+private theorem m192s22_qAdd_comm (a b : m192s22_Vec4 R) :
     m192s22_qAdd cr a b = m192s22_qAdd cr b a :=
   m192s22_Vec4_ext (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _)
 
-theorem m192s22_qAdd_assoc (a b c : m192s22_Vec4 R) :
+private theorem m192s22_qAdd_assoc (a b c : m192s22_Vec4 R) :
     m192s22_qAdd cr (m192s22_qAdd cr a b) c = m192s22_qAdd cr a (m192s22_qAdd cr b c) :=
   m192s22_Vec4_ext (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _)
 
-theorem m192s22_qAdd_zero (a : m192s22_Vec4 R) :
+private theorem m192s22_qAdd_zero (a : m192s22_Vec4 R) :
     m192s22_qAdd cr a (m192s22_qZero cr) = a :=
   m192s22_Vec4_ext (cr.add_zero _) (cr.add_zero _) (cr.add_zero _) (cr.add_zero _)
 
-theorem m192s22_qAdd_neg_cancel (a : m192s22_Vec4 R) :
+private theorem m192s22_qAdd_neg_cancel (a : m192s22_Vec4 R) :
     m192s22_qAdd cr a (m192s22_qNeg cr a) = m192s22_qZero cr :=
   m192s22_Vec4_ext (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _)
 
-theorem m192s22_qNeg_add_cancel (a : m192s22_Vec4 R) :
+private theorem m192s22_qNeg_add_cancel (a : m192s22_Vec4 R) :
     m192s22_qAdd cr (m192s22_qNeg cr a) a = m192s22_qZero cr :=
   m192s22_Vec4_ext (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _)
 
-theorem m192s22_qNeg_neg (a : m192s22_Vec4 R) :
+private theorem m192s22_qNeg_neg (a : m192s22_Vec4 R) :
     m192s22_qNeg cr (m192s22_qNeg cr a) = a :=
   m192s22_Vec4_ext (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _)
 
-theorem m192s22_qNeg_add (a b : m192s22_Vec4 R) :
+private theorem m192s22_qNeg_add (a b : m192s22_Vec4 R) :
     m192s22_qNeg cr (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qNeg cr a) (m192s22_qNeg cr b) :=
   m192s22_Vec4_ext (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _)
 
-theorem m192s22_qConj_conj (a : m192s22_Vec4 R) :
+private theorem m192s22_qConj_conj (a : m192s22_Vec4 R) :
     m192s22_qConj cr (m192s22_qConj cr a) = a :=
   m192s22_Vec4_ext rfl (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _)
 
-theorem m192s22_qConj_add (a b : m192s22_Vec4 R) :
+private theorem m192s22_qConj_add (a b : m192s22_Vec4 R) :
     m192s22_qConj cr (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qConj cr a) (m192s22_qConj cr b) :=
   m192s22_Vec4_ext rfl (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _)
 
-theorem m192s22_qConj_neg (a : m192s22_Vec4 R) :
+private theorem m192s22_qConj_neg (a : m192s22_Vec4 R) :
     m192s22_qConj cr (m192s22_qNeg cr a) = m192s22_qNeg cr (m192s22_qConj cr a) :=
   m192s22_Vec4_ext rfl rfl rfl rfl
 
-theorem m192s22_qScale_add_left (s t : R) (a : m192s22_Vec4 R) :
+private theorem m192s22_qScale_add_left (s t : R) (a : m192s22_Vec4 R) :
     m192s22_qScale cr (cr.add s t) a = m192s22_qAdd cr (m192s22_qScale cr s a) (m192s22_qScale cr t a) :=
   m192s22_Vec4_ext (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _)
 
-theorem m192s22_qScale_add_right (s : R) (a b : m192s22_Vec4 R) :
+private theorem m192s22_qScale_add_right (s : R) (a b : m192s22_Vec4 R) :
     m192s22_qScale cr s (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qScale cr s a) (m192s22_qScale cr s b) :=
   m192s22_Vec4_ext (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _)
 
-theorem m192s22_qScale_mul (s t : R) (a : m192s22_Vec4 R) :
+private theorem m192s22_qScale_mul (s t : R) (a : m192s22_Vec4 R) :
     m192s22_qScale cr s (m192s22_qScale cr t a) = m192s22_qScale cr (cr.mul s t) a :=
   m192s22_Vec4_ext (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm
 
-theorem m192s22_qMul_neg_left (a b : m192s22_Vec4 R) :
+private theorem m192s22_qMul_neg_left (a b : m192s22_Vec4 R) :
     m192s22_qMul cr (m192s22_qNeg cr a) b = m192s22_qNeg cr (m192s22_qMul cr a b) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.neg a.r0) b.r0) (cr.mul (cr.neg a.r1) b.r1)) (cr.mul (cr.neg a.r2) b.r2)) (cr.mul (cr.neg a.r3) b.r3) =
@@ -9441,7 +9441,7 @@ theorem m192s22_qMul_neg_left (a b : m192s22_Vec4 R) :
         m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
         m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
 
-theorem m192s22_qMul_neg_right (a b : m192s22_Vec4 R) :
+private theorem m192s22_qMul_neg_right (a b : m192s22_Vec4 R) :
     m192s22_qMul cr a (m192s22_qNeg cr b) = m192s22_qNeg cr (m192s22_qMul cr a b) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.neg b.r0)) (cr.mul a.r1 (cr.neg b.r1))) (cr.mul a.r2 (cr.neg b.r2))) (cr.mul a.r3 (cr.neg b.r3)) =
@@ -9466,7 +9466,7 @@ theorem m192s22_qMul_neg_right (a b : m192s22_Vec4 R) :
         m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
         m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
 
-theorem m192s22_qMul_add_left (a b c : m192s22_Vec4 R) :
+private theorem m192s22_qMul_add_left (a b c : m192s22_Vec4 R) :
     m192s22_qMul cr (m192s22_qAdd cr a b) c = m192s22_qAdd cr (m192s22_qMul cr a c) (m192s22_qMul cr b c) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.add a.r0 b.r0) c.r0) (cr.mul (cr.add a.r1 b.r1) c.r1)) (cr.mul (cr.add a.r2 b.r2) c.r2)) (cr.mul (cr.add a.r3 b.r3) c.r3) =
@@ -9499,7 +9499,7 @@ theorem m192s22_qMul_add_left (a b c : m192s22_Vec4 R) :
         m192s22_neg_add cr,
         m192s22_add4_zip cr]
 
-theorem m192s22_qMul_add_right (a b c : m192s22_Vec4 R) :
+private theorem m192s22_qMul_add_right (a b c : m192s22_Vec4 R) :
     m192s22_qMul cr a (m192s22_qAdd cr b c) = m192s22_qAdd cr (m192s22_qMul cr a b) (m192s22_qMul cr a c) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.add b.r0 c.r0)) (cr.mul a.r1 (cr.add b.r1 c.r1))) (cr.mul a.r2 (cr.add b.r2 c.r2))) (cr.mul a.r3 (cr.add b.r3 c.r3)) =
@@ -9532,7 +9532,7 @@ theorem m192s22_qMul_add_right (a b c : m192s22_Vec4 R) :
         m192s22_neg_add cr,
         m192s22_add4_zip cr]
 
-theorem m192s22_qMul_scale_left (s : R) (a b : m192s22_Vec4 R) :
+private theorem m192s22_qMul_scale_left (s : R) (a b : m192s22_Vec4 R) :
     m192s22_qMul cr (m192s22_qScale cr s a) b = m192s22_qScale cr s (m192s22_qMul cr a b) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.mul s a.r0) b.r0) (cr.mul (cr.mul s a.r1) b.r1))
@@ -9564,7 +9564,7 @@ theorem m192s22_qMul_scale_left (s : R) (a b : m192s22_Vec4 R) :
         m192s22_mul_neg cr,
         cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc]
 
-theorem m192s22_qMul_scale_right (s : R) (a b : m192s22_Vec4 R) :
+private theorem m192s22_qMul_scale_right (s : R) (a b : m192s22_Vec4 R) :
     m192s22_qMul cr a (m192s22_qScale cr s b) = m192s22_qScale cr s (m192s22_qMul cr a b) := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.mul s b.r0)) (cr.mul a.r1 (cr.mul s b.r1)))
@@ -9779,7 +9779,7 @@ private theorem m192s22_qAssoc_left_basis (u : m192s22_Vec4 R) (b c : m192s22_Ve
       m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr,
       h.1, h.2.1, h.2.2.1, h.2.2.2]
 
-theorem m192s22_qMul_assoc (a b c : m192s22_Vec4 R) :
+private theorem m192s22_qMul_assoc (a b c : m192s22_Vec4 R) :
     m192s22_qMul cr (m192s22_qMul cr a b) c = m192s22_qMul cr a (m192s22_qMul cr b c) := by
   have h1 : m192s22_qMul cr (m192s22_qMul cr (m192s22_qOne cr) b) c = m192s22_qMul cr (m192s22_qOne cr) (m192s22_qMul cr b c) := by
     rw [m192s22_qMul_one_left cr, m192s22_qMul_one_left cr]
@@ -9820,7 +9820,7 @@ theorem m192s22_qMul_assoc (a b c : m192s22_Vec4 R) :
       m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
       h1, hi, hj, hk]
 
-theorem m192s22_qConj_qMul (a b : m192s22_Vec4 R) :
+private theorem m192s22_qConj_qMul (a b : m192s22_Vec4 R) :
     m192s22_qConj cr (m192s22_qMul cr a b) =
     m192s22_qMul cr (m192s22_qConj cr b) (m192s22_qConj cr a) := by
   have hb := m192s22_qDecomp cr b
@@ -9863,13 +9863,13 @@ theorem m192s22_qConj_qMul (a b : m192s22_Vec4 R) :
       m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
       h1, hi, hj, hk]
 
-theorem m192s22_qMul_re_comm (a b : m192s22_Vec4 R) :
+private theorem m192s22_qMul_re_comm (a b : m192s22_Vec4 R) :
     (m192s22_qMul cr a b).r0 = (m192s22_qMul cr b a).r0 := by
   change cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3) =
          cr.sub (cr.sub (cr.sub (cr.mul b.r0 a.r0) (cr.mul b.r1 a.r1)) (cr.mul b.r2 a.r2)) (cr.mul b.r3 a.r3)
   rw [cr.mul_comm a.r0 b.r0, cr.mul_comm a.r1 b.r1, cr.mul_comm a.r2 b.r2, cr.mul_comm a.r3 b.r3]
 
-theorem m192s22_qDot_eq_re (a b : m192s22_Vec4 R) :
+private theorem m192s22_qDot_eq_re (a b : m192s22_Vec4 R) :
     m192s22_qDot cr a b = (m192s22_qMul cr a (m192s22_qConj cr b)).r0 := by
   change cr.add (cr.add (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1))
                 (cr.add (cr.mul a.r2 b.r2) (cr.mul a.r3 b.r3)) =
@@ -9880,7 +9880,7 @@ theorem m192s22_qDot_eq_re (a b : m192s22_Vec4 R) :
       m192s22_neg_neg cr, m192s22_neg_neg cr, m192s22_neg_neg cr,
       ← cr.add_assoc]
 
-theorem m192s22_qConj_mul_self (a : m192s22_Vec4 R) :
+private theorem m192s22_qConj_mul_self (a : m192s22_Vec4 R) :
     m192s22_qMul cr (m192s22_qConj cr a) a = ⟨m192s22_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
   apply m192s22_Vec4_ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 a.r0) (cr.mul (cr.neg a.r1) a.r1))
@@ -9907,7 +9907,7 @@ theorem m192s22_qConj_mul_self (a : m192s22_Vec4 R) :
         cr.mul_comm a.r2 a.r1, cr.mul_comm a.r3 a.r0,
         cr.add_assoc (cr.mul a.r0 a.r3), cr.neg_add_cancel, cr.add_zero, cr.add_neg_cancel]
 
-theorem m192s22_qNormSq_conj (a : m192s22_Vec4 R) :
+private theorem m192s22_qNormSq_conj (a : m192s22_Vec4 R) :
     m192s22_qNormSq cr (m192s22_qConj cr a) = m192s22_qNormSq cr a := by
   change cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul (cr.neg a.r1) (cr.neg a.r1)))
                 (cr.add (cr.mul (cr.neg a.r2) (cr.neg a.r2)) (cr.mul (cr.neg a.r3) (cr.neg a.r3))) =
@@ -9915,19 +9915,19 @@ theorem m192s22_qNormSq_conj (a : m192s22_Vec4 R) :
                 (cr.add (cr.mul a.r2 a.r2) (cr.mul a.r3 a.r3))
   rw [m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr]
 
-theorem m192s22_qMul_conj_self (a : m192s22_Vec4 R) :
+private theorem m192s22_qMul_conj_self (a : m192s22_Vec4 R) :
     m192s22_qMul cr a (m192s22_qConj cr a) = ⟨m192s22_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
   have h := m192s22_qConj_mul_self cr (m192s22_qConj cr a)
   rw [m192s22_qConj_conj cr, m192s22_qNormSq_conj cr] at h
   exact h
 
-theorem m192s22_qMul_scalar_left (s : R) (a : m192s22_Vec4 R) :
+private theorem m192s22_qMul_scalar_left (s : R) (a : m192s22_Vec4 R) :
     m192s22_qMul cr ⟨s, cr.zero, cr.zero, cr.zero⟩ a = m192s22_qScale cr s a := by
   have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : m192s22_Vec4 R) = m192s22_qScale cr s (m192s22_qOne cr) :=
     m192s22_Vec4_ext (cr.mul_one s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm
   rw [h, m192s22_qMul_scale_left cr, m192s22_qMul_one_left cr]
 
-theorem m192s22_qMul_scalar_right (s : R) (a : m192s22_Vec4 R) :
+private theorem m192s22_qMul_scalar_right (s : R) (a : m192s22_Vec4 R) :
     m192s22_qMul cr a ⟨s, cr.zero, cr.zero, cr.zero⟩ = m192s22_qScale cr s a := by
   have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : m192s22_Vec4 R) = m192s22_qScale cr s (m192s22_qOne cr) :=
     m192s22_Vec4_ext (cr.mul_one s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm
@@ -9935,7 +9935,7 @@ theorem m192s22_qMul_scalar_right (s : R) (a : m192s22_Vec4 R) :
 
 /-- **Euler Four-Square Theorem** over any commutative ring `CR`:
     `‖a * b‖² = ‖a‖² * ‖b‖²` (proved conceptually via quaternion associativity). -/
-theorem m192s22_euler_four_square (a b : m192s22_Vec4 R) :
+private theorem m192s22_euler_four_square (a b : m192s22_Vec4 R) :
     m192s22_qNormSq cr (m192s22_qMul cr a b) =
     cr.mul (m192s22_qNormSq cr a) (m192s22_qNormSq cr b) := by
   have h1 : m192s22_qMul cr (m192s22_qMul cr a b) (m192s22_qConj cr (m192s22_qMul cr a b)) =
@@ -9959,7 +9959,7 @@ theorem m192s22_euler_four_square (a b : m192s22_Vec4 R) :
   rw [m192s22_qMul_conj_self cr] at h1
   exact congrArg m192s22_Vec4.r0 h1
 
-theorem m192s22_qNormSq_add (u v : m192s22_Vec4 R) :
+private theorem m192s22_qNormSq_add (u v : m192s22_Vec4 R) :
     m192s22_qNormSq cr (m192s22_qAdd cr u v) =
     cr.add (cr.add (m192s22_qNormSq cr u) (m192s22_qNormSq cr v))
            (cr.add (m192s22_qDot cr u v) (m192s22_qDot cr u v)) := by
@@ -9988,7 +9988,7 @@ theorem m192s22_qNormSq_add (u v : m192s22_Vec4 R) :
   rw [hd] at hr
   exact hr
 
-theorem m192s22_qNormSq_sub (u v : m192s22_Vec4 R) :
+private theorem m192s22_qNormSq_sub (u v : m192s22_Vec4 R) :
     m192s22_qNormSq cr (m192s22_qSub cr u v) =
     cr.add (cr.add (m192s22_qNormSq cr u) (m192s22_qNormSq cr v))
            (cr.neg (cr.add (m192s22_qDot cr u v) (m192s22_qDot cr u v))) := by
@@ -10016,7 +10016,7 @@ structure m192s22_Oct (R : Type u) where
   lo : m192s22_Vec4 R
   hi : m192s22_Vec4 R
 
-theorem m192s22_Oct_ext {R : Type u} {x y : m192s22_Oct R}
+private theorem m192s22_Oct_ext {R : Type u} {x y : m192s22_Oct R}
     (hlo : x.lo = y.lo) (hhi : x.hi = y.hi) : x = y := by
   cases x; cases y; cases hlo; cases hhi; rfl
 
@@ -10040,7 +10040,7 @@ def m192s22_octScale (s : R) (x : m192s22_Oct R) : m192s22_Oct R :=
 
 /-- **8D Degen-Graves-Cayley Eight-Square Norm Identity** over ANY commutative ring `CR`:
     `‖x * y‖² = ‖x‖² * ‖y‖²`. -/
-theorem m192s22_degen_graves_eight_square (x y : m192s22_Oct R) :
+private theorem m192s22_degen_graves_eight_square (x y : m192s22_Oct R) :
     m192s22_octNormSq cr (m192s22_octMul cr x y) =
     cr.mul (m192s22_octNormSq cr x) (m192s22_octNormSq cr y) := by
   let a := x.lo; let b := x.hi; let c := y.lo; let d := y.hi
@@ -10083,7 +10083,7 @@ theorem m192s22_degen_graves_eight_square (x y : m192s22_Oct R) :
 
 /-- **8-Channel Bott-Periodicity Clifford Admittance Collapse** (`L_{x*} ∘ L_x = ‖x‖² • I₈`):
     Realizes an 8-parameter gapped 8D Dirac/Bott resonator cell on just 8 nodes. -/
-theorem m192s22_oct_left_alternative_collapse (x y : m192s22_Oct R) :
+private theorem m192s22_oct_left_alternative_collapse (x y : m192s22_Oct R) :
     m192s22_octMul cr (m192s22_octConj cr x) (m192s22_octMul cr x y) =
     m192s22_octScale cr (m192s22_octNormSq cr x) y := by
   let a := x.lo; let b := x.hi; let c := y.lo; let d := y.hi
@@ -10145,7 +10145,7 @@ def m192s22_e4 : m192s22_Oct R := ⟨m192s22_qZero cr, m192s22_qOne cr⟩
 
 /-- **Explicit Non-Associativity of Octonionic Bott Algebra**:
     When `1 + 1 ≠ 0`, `(e₁ * e₂) * e₄ ≠ e₁ * (e₂ * e₄)`. -/
-theorem m192s22_oct_non_assoc (hchar : cr.add cr.one cr.one ≠ cr.zero) :
+private theorem m192s22_oct_non_assoc (hchar : cr.add cr.one cr.one ≠ cr.zero) :
     m192s22_octMul cr (m192s22_octMul cr (m192s22_e1 cr) (m192s22_e2 cr)) (m192s22_e4 cr) ≠
     m192s22_octMul cr (m192s22_e1 cr) (m192s22_octMul cr (m192s22_e2 cr) (m192s22_e4 cr)) := by
   intro heq
@@ -10232,7 +10232,7 @@ structure m192s22_Vec8 (R : Type u) where
   x6 : R
   x7 : R
 
-theorem m192s22_Vec8_ext {R : Type u} {a b : m192s22_Vec8 R}
+private theorem m192s22_Vec8_ext {R : Type u} {a b : m192s22_Vec8 R}
     (h0 : a.x0 = b.x0) (h1 : a.x1 = b.x1) (h2 : a.x2 = b.x2) (h3 : a.x3 = b.x3)
     (h4 : a.x4 = b.x4) (h5 : a.x5 = b.x5) (h6 : a.x6 = b.x6) (h7 : a.x7 = b.x7) : a = b := by
   cases a; cases b; cases h0; cases h1; cases h2; cases h3; cases h4; cases h5; cases h6; cases h7; rfl
@@ -10244,7 +10244,7 @@ def m192s22_natCast : Nat → R
   | 0 => cr.zero
   | n + 1 => cr.add (m192s22_natCast n) cr.one
 
-theorem m192s22_natCast_add (m n : Nat) :
+private theorem m192s22_natCast_add (m n : Nat) :
     m192s22_natCast cr (m + n) = cr.add (m192s22_natCast cr m) (m192s22_natCast cr n) := by
   induction n with
   | zero => exact (cr.add_zero _).symm
@@ -10253,7 +10253,7 @@ theorem m192s22_natCast_add (m n : Nat) :
              cr.add (m192s22_natCast cr m) (cr.add (m192s22_natCast cr k) cr.one)
       rw [ih, cr.add_assoc]
 
-theorem m192s22_natCast_two_mul (n : Nat) :
+private theorem m192s22_natCast_two_mul (n : Nat) :
     cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr n) = m192s22_natCast cr (2 * n) := by
   have h2 : m192s22_natCast cr 2 = cr.add cr.one cr.one := by
     change cr.add (cr.add cr.zero cr.one) cr.one = cr.add cr.one cr.one
@@ -10528,7 +10528,7 @@ private theorem m192s22_e8_row7_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8
 
 /-- **E₈ Even-Unimodular Right Inverse (`G_E8 * G_E8⁻¹ = I₈`)** over ANY commutative ring `CR`
     (zero division required because `det(G_E8) = 1`). -/
-theorem m192s22_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
+private theorem m192s22_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
     m192s22_e8_row_dot cr r c = m192s22_delta cr r c := by
   cases r
   · exact m192s22_e8_row0_inv cr c
@@ -10541,13 +10541,13 @@ theorem m192s22_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
   · exact m192s22_e8_row7_inv cr c
 
 /-- Symmetry of the `E₈` fundamental-weight Gram matrix (`G_E8⁻¹ᵀ = G_E8⁻¹`). -/
-theorem m192s22_e8_inv_symm (r c : m192s22_Idx8) :
+private theorem m192s22_e8_inv_symm (r c : m192s22_Idx8) :
     m192s22_e8_inv_nat r c = m192s22_e8_inv_nat c r := by
   cases r <;> cases c <;> rfl
 
 /-- **E₈ Even-Unimodular Left Inverse (`G_E8⁻¹ * G_E8 = I₈`)** over ANY commutative ring `CR`,
     obtained immediately from `G_E8 * G_E8⁻¹ = I₈` and symmetry of both matrices. -/
-theorem m192s22_e8_inv_mul_eq_id (r c : m192s22_Idx8) :
+private theorem m192s22_e8_inv_mul_eq_id (r c : m192s22_Idx8) :
     let two := m192s22_natCast cr 2
     (match c with
      | .i0 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i1)
@@ -10604,7 +10604,7 @@ def m192s22_e8_half_quad (v : m192s22_Vec8 R) : R :=
 def m192s22_e8_quad (v : m192s22_Vec8 R) : R :=
   cr.mul (m192s22_natCast cr 2) (m192s22_e8_half_quad cr v)
 
-theorem m192s22_e8_quad_even (v : m192s22_Vec8 R) :
+private theorem m192s22_e8_quad_even (v : m192s22_Vec8 R) :
     m192s22_e8_quad cr v = cr.add (m192s22_e8_half_quad cr v) (m192s22_e8_half_quad cr v) := by
   unfold m192s22_e8_quad
   have h2 : m192s22_natCast cr 2 = cr.add cr.one cr.one := by
@@ -10616,7 +10616,7 @@ end E8Cartan
 
 
 /-! ### Section 5: `ComplexExt F` AC `E₈` Unimodular Resonator Array -/
-theorem m192s22_ComplexExt_ext {F : Type u} {a b : ComplexExt F}
+private theorem m192s22_ComplexExt_ext {F : Type u} {a b : ComplexExt F}
     (hr : a.re = b.re) (hi : a.im = b.im) : a = b := by
   cases a; cases b; cases hr; cases hi; rfl
 
@@ -11459,7 +11459,7 @@ private theorem m192s23_evalAtoms_flip (env : Nat → R) (xs : List (Bool × Nat
                     (m192s23_evalAtoms cr env (xs.map (fun p => (m192s23_flipSign p.1, p.2))))
       rw [m192s23_neg_add cr, m192s23_neg_neg cr, ih]
 
-theorem m192s23_evalAb_eq_flatten (env : Nat → R) (e : m192s23_AbExpr) :
+private theorem m192s23_evalAb_eq_flatten (env : Nat → R) (e : m192s23_AbExpr) :
     m192s23_evalAb cr env e = m192s23_evalAtoms cr env (m192s23_flatten e) := by
   induction e with
   | zero => rfl
@@ -11569,7 +11569,7 @@ private theorem m192s23_evalAtoms_cancelAll (env : Nat → R) (xs : List (Bool �
     rw [m192s23_evalAtoms_insertCancel cr, ih]
 
 /-- Master zero-axiom reflection theorem: if `cancelAll (flatten e) = []`, then `evalAb env e = 0`! -/
-theorem m192s23_ab_eq_zero (env : Nat → R) (e : m192s23_AbExpr)
+private theorem m192s23_ab_eq_zero (env : Nat → R) (e : m192s23_AbExpr)
     (h : m192s23_cancelAll (m192s23_flatten e) = []) :
     m192s23_evalAb cr env e = cr.zero := by
   rw [m192s23_evalAb_eq_flatten cr, ← m192s23_evalAtoms_cancelAll cr, h]
@@ -11577,7 +11577,7 @@ theorem m192s23_ab_eq_zero (env : Nat → R) (e : m192s23_AbExpr)
 
 /-- Master zero-axiom equality reflection theorem: if `cancelAll (flatten (add a (neg b))) = []`,
     then `evalAb env a = evalAb env b`! -/
-theorem m192s23_ab_eq (env : Nat → R) (a b : m192s23_AbExpr)
+private theorem m192s23_ab_eq (env : Nat → R) (a b : m192s23_AbExpr)
     (h : m192s23_cancelAll (m192s23_flatten (.add a (.neg b))) = []) :
     m192s23_evalAb cr env a = m192s23_evalAb cr env b := by
   have hz := m192s23_ab_eq_zero cr env (.add a (.neg b)) h
@@ -12032,7 +12032,7 @@ theorem m192s23_conj_b3 {F : Type u} [OrderedField F] (V : m192s23_C3 (ComplexEx
 
 /-! #### Nilpotency (`d₂ ∘ d₁ = 0` and `∂₂ ∘ ∂₃ = 0`) over ANY `m177_CommRingCore R` -/
 
-theorem m192s23_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : m192s23_C1 R) :
+private theorem m192s23_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : m192s23_C1 R) :
     m192s23_d2 cr (m192s23_d1 cr A) = m192s23_C3_zero cr := by
   let env : Nat → R := fun
     | 0 => A.ex00
@@ -12052,7 +12052,7 @@ theorem m192s23_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : m192s23_
   apply congrArg m192s23_C3.mk
   exact m192s23_ab_eq_zero cr env (.add (.add (.var 11) (.add (.neg (.var 10)) (.add (.neg (.var 7)) (.var 6)))) (.add (.neg (.add (.var 9) (.add (.neg (.var 8)) (.add (.neg (.var 5)) (.var 4))))) (.add (.add (.var 3) (.add (.neg (.var 2)) (.add (.neg (.var 11)) (.var 9)))) (.add (.neg (.add (.var 1) (.add (.neg (.var 0)) (.add (.neg (.var 10)) (.var 8))))) (.add (.add (.var 7) (.add (.neg (.var 5)) (.add (.neg (.var 3)) (.var 1)))) (.neg (.add (.var 6) (.add (.neg (.var 4)) (.add (.neg (.var 2)) (.var 0)))))))))) rfl
 
-theorem m192s23_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (V : m192s23_C3 R) :
+private theorem m192s23_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (V : m192s23_C3 R) :
     m192s23_b2 cr (m192s23_b3 cr V) = m192s23_C1_zero cr := by
   have hnn : ∀ x : R, cr.neg (cr.neg x) = x := fun x => m192s23_neg_neg cr x
   unfold m192s23_b2 m192s23_b3 m192s23_C1_zero
@@ -12500,8 +12500,6 @@ theorem m192s23_trop_diam2_fixed_point (f : m192s23_Face) :
 #print axioms m192s23_conj_d2
 #print axioms m192s23_conj_b2
 #print axioms m192s23_conj_b3
-#print axioms m192s23_d2_d1_zero
-#print axioms m192s23_b2_b3_zero
 #print axioms m192s23_herm_adj_d1_b2
 #print axioms m192s23_herm_adj_d2_b3
 #print axioms m192s23_complex_2form_orth_3way
@@ -14663,7 +14661,7 @@ theorem m192s26_gf5_quat_idempotent_split :
   · intro h; cases h
 
 /-- `q * q* = ⟨qNormSq q, 0, 0, 0⟩` over ANY `m177_CommRingCore R` (and hence over `GF5`). -/
-theorem m192s26_qMul_conj_self {R : Type u} (r : m177_CommRingCore R) (q : m192s26_Quat R) :
+private theorem m192s26_qMul_conj_self {R : Type u} (r : m177_CommRingCore R) (q : m192s26_Quat R) :
     m192s26_qMul r q (m192s26_qConj r q) = ⟨m192s26_qNormSq r q, r.zero, r.zero, r.zero⟩ := by
   unfold m192s26_qMul m192s26_qConj m192s26_qNormSq
   repeat rw [r.sub_def]
@@ -14708,7 +14706,6 @@ theorem m192s26_qMul_conj_self {R : Type u} (r : m177_CommRingCore R) (q : m192s
 #print axioms m192s26_gf5_quat_unit_inv
 #print axioms m192s26_gf5_quat_zero_divisor_split
 #print axioms m192s26_gf5_quat_idempotent_split
-#print axioms m192s26_qMul_conj_self
 
 end Suite_M192_S26
 
@@ -14827,7 +14824,7 @@ theorem m192s27_heawood_wire_balance :
 -- Section 2: Internal OrderedField & ComplexExt F Algebra Helpers
 -- ----------------------------------------------------------------------------
 
-theorem m192s27_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
+private theorem m192s27_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
     a * OrderedField.zero = OrderedField.zero := by
   have h1 : a * OrderedField.zero + a * OrderedField.zero = a * OrderedField.zero := by
     rw [← OrderedField.left_distrib a OrderedField.zero OrderedField.zero, OrderedField.zero_add]
@@ -14836,24 +14833,24 @@ theorem m192s27_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
   rw [OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero] at h2
   exact h2
 
-theorem m192s27_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
+private theorem m192s27_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
     OrderedField.zero * a = OrderedField.zero := by
   rw [OrderedField.mul_comm, m192s27_of_mul_zero a]
 
-theorem m192s27_of_neg_zero {F : Type u} [OrderedField F] :
+private theorem m192s27_of_neg_zero {F : Type u} [OrderedField F] :
     -(OrderedField.zero : F) = OrderedField.zero := by
   have h := OrderedField.add_neg_cancel (OrderedField.zero : F)
   rw [OrderedField.zero_add] at h
   exact h
 
-theorem m192s27_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
+private theorem m192s27_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
     -(-a) = a := by
   have h : -(-a) + (-a + a) = (-(-a) + (-a)) + a := (OrderedField.add_assoc _ _ _).symm
   rw [OrderedField.neg_add_cancel a, OrderedField.add_zero,
       OrderedField.neg_add_cancel (-a), OrderedField.zero_add] at h
   exact h
 
-theorem m192s27_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
+private theorem m192s27_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
     -(a + b) = (-a) + (-b) := by
   have hsum : (a + b) + ((-a) + (-b)) = OrderedField.zero := by
     rw [OrderedField.add_assoc a b ((-a) + (-b)),
@@ -14868,7 +14865,7 @@ theorem m192s27_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
       OrderedField.zero_add, OrderedField.add_zero] at h
   exact h.symm
 
-theorem m192s27_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
+private theorem m192s27_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
     a * (-b) = -(a * b) := by
   have hsum : a * b + a * (-b) = OrderedField.zero := by
     rw [← OrderedField.left_distrib a b (-b), OrderedField.add_neg_cancel, m192s27_of_mul_zero]
@@ -14877,7 +14874,7 @@ theorem m192s27_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
       OrderedField.zero_add, OrderedField.add_zero] at h
   exact h
 
-theorem m192s27_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
+private theorem m192s27_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
     (-a) * b = -(a * b) := by
   rw [OrderedField.mul_comm (-a) b, m192s27_of_mul_neg b a, OrderedField.mul_comm b a]
 
