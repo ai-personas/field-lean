@@ -18,22 +18,22 @@ def m70_cube (x : F) : F := x * sq x
 
 def m70_pow6 (x : F) : F := sq (m70_cube x)
 
-theorem m70_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m70_two_mul (x : F) : (2 : F) * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m70_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m70_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m70_two_mul]
 
-theorem m70_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m70_two_mul_two : (2 : F) * 2 = 4 := by
   show (1 + 1) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
 
-theorem m70_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m70_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m70_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m70_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy 0 x with
   | inl hpos =>
     have hsq : (0 : F) < sq x := sq_pos_of_ne_zero (ne_of_gt hpos)
@@ -48,30 +48,30 @@ theorem m70_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
       rw [h] at hsq
       exact False.elim (OrderedField.lt_irrefl 0 hsq)
 
-theorem m70_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m70_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   constructor
   · exact m70_eq_zero_of_sq_eq_zero
   · intro hx
     unfold sq
     rw [hx, mul_zero]
 
-theorem m70_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m70_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m70_zero_div (b : F) : (0 : F) / b = 0 := by
+private theorem m70_zero_div (b : F) : (0 : F) / b = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m70_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m70_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   intro h
   have h1 : (a / b) * b = 0 * b := congrArg (fun x => x * b) h
   rw [div_mul_cancel a hb, zero_mul] at h1
   exact ha h1
 
-theorem m70_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m70_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m70_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m70_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -80,7 +80,7 @@ theorem m70_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
     _ = ((a * c) / (b * d)) * (b * d) := (div_mul_cancel (a * c) hbd).symm
 
-theorem m70_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b :=
+private theorem m70_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b :=
   m70_div_mul_div a b a b hb hb
 
 theorem m70_cube_div (a b : F) (hb : b ≠ 0) :
@@ -88,7 +88,7 @@ theorem m70_cube_div (a b : F) (hb : b ≠ 0) :
   unfold m70_cube
   rw [m70_sq_div a b hb, m70_div_mul_div a b (sq a) (sq b) hb (mul_ne_zero hb hb)]
 
-theorem m70_sub_div_sub (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m70_sub_div_sub (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b - c / d = (a * d - c * b) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -108,7 +108,7 @@ theorem m70_add_div_same (a c b : F) (hb : b ≠ 0) :
   apply eq_of_mul_right_cancel hb
   rw [add_mul, div_mul_cancel a hb, div_mul_cancel c hb, div_mul_cancel (a + c) hb]
 
-theorem m70_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m70_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
 theorem m70_mul_div_mul_left (k a b : F) (hk : k ≠ 0) (hb : b ≠ 0) :
@@ -118,12 +118,12 @@ theorem m70_mul_div_mul_left (k a b : F) (hk : k ≠ 0) (hb : b ≠ 0) :
   apply (eq_div_iff_mul_eq hkb).mpr
   rw [mul_assoc k b (a / b), mul_div_cancel_left a hb]
 
-theorem m70_mul_div_mul_right (a b k : F) (hk : k ≠ 0) (hb : b ≠ 0) :
+private theorem m70_mul_div_mul_right (a b k : F) (hk : k ≠ 0) (hb : b ≠ 0) :
     (a * k) / (b * k) = a / b := by
   rw [mul_comm a k, mul_comm b k]
   exact m70_mul_div_mul_left k a b hk hb
 
-theorem m70_div_div_eq (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
+private theorem m70_div_div_eq (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
     (a / b) / (c / d) = (a * d) / (b * c) := by
   have hcd : c / d ≠ 0 := m70_div_ne_zero hc hd
   have hbc : b * c ≠ 0 := mul_ne_zero hb hc
@@ -142,15 +142,15 @@ theorem m70_div_div_eq (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0
   rw [h_num, h_den]
   exact m70_mul_div_mul_left (c * d) a b (mul_ne_zero hc hd) hb
 
-theorem m70_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m70_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m70_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m70_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m70_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
+private theorem m70_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
   unfold sq
   calc (a + b) * (a - b)
     _ = a * (a - b) + b * (a - b) := add_mul a b (a - b)
@@ -158,7 +158,7 @@ theorem m70_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m70_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
+private theorem m70_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
     _ = a * (a + b) + b * (a + b) := add_mul a b (a + b)
@@ -168,7 +168,7 @@ theorem m70_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
     _ = (a * a + (a * b + a * b)) + b * b := by rw [add_assoc (a * a) (a * b) (a * b)]
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← m70_two_mul (a * b)]
 
-theorem m70_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
+private theorem m70_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
     _ = sq a + 2 * (a * (-b)) + sq (-b) := m70_sq_add a (-b)
@@ -176,7 +176,7 @@ theorem m70_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
         rw [mul_neg a b, mul_neg 2 (a * b), ← sub_eq_add_neg (sq a) (2 * (a * b)), m70_sq_neg b]
 
 /-- Fundamental wave-matching deficit identity: `(a + b)² - 4ab = (a - b)²`. -/
-theorem m70_sq_add_sub_four_mul (a b : F) :
+private theorem m70_sq_add_sub_four_mul (a b : F) :
     sq (a + b) - 4 * (a * b) = sq (a - b) := by
   have h4 : (4 : F) * (a * b) = 2 * (a * b) + 2 * (a * b) := by
     rw [← m70_two_mul_two, mul_assoc 2 2 (a * b), m70_two_mul (2 * (a * b))]
@@ -197,18 +197,18 @@ theorem m70_sq_add_sub_four_mul (a b : F) :
             ← sub_eq_add_neg (sq a) (2 * (a * b))]
     _ = sq (a - b) := (m70_sq_sub a b).symm
 
-theorem m70_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m70_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub c b a]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m70_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m70_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m70_mul_le_mul_of_nonneg_left hab hc
 
-theorem m70_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m70_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   unfold sq
@@ -216,7 +216,7 @@ theorem m70_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
   have h2 : a * b < b * b := mul_lt_mul_of_pos_right hab hb
   exact OrderedField.lt_trans h1 h2
 
-theorem m70_sq_le_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
+private theorem m70_sq_le_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
     sq a ≤ sq b := by
   have hb : (0 : F) ≤ b := hyst_le_trans ha hab
   unfold sq
@@ -224,7 +224,7 @@ theorem m70_sq_le_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
   have h2 : a * b ≤ b * b := m70_mul_le_mul_of_nonneg_right hab hb
   exact hyst_le_trans h1 h2
 
-theorem m70_lt_of_sq_lt_sq {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
+private theorem m70_lt_of_sq_lt_sq {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
     a < b := by
   cases OrderedField.lt_trichotomy a b with
   | inl hlt => exact hlt
@@ -1653,6 +1653,37 @@ theorem invented_cpa_bolometer_calorimetric_first_and_second_law
   exact ⟨h_first, h_second, fun K U dJ dW h_step =>
     simulator_trajectory_conservation K U dJ dW h_step⟩
 
+
+omit [OrderedField F] in
+private theorem m70_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
+    a - a = NonOrderedField.zero := by
+  rw [NonOrderedField.sub_def]
+  exact NonOrderedField.add_neg_cancel a
+
+omit [OrderedField F] in
+private theorem m70_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.zero * a = NonOrderedField.zero := by
+  have h : NonOrderedField.zero * a + NonOrderedField.zero * a =
+      NonOrderedField.zero * a + NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add, NonOrderedField.add_zero]
+  have h2 := congrArg (fun x => (-(NonOrderedField.zero * a)) + x) h
+  dsimp only at h2
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h2
+  exact h2
+
+omit [OrderedField F] in
+/-- CPA zero-reflection condition lifted to arbitrary `NonOrderedField K` with a `GF5` witness. -/
+theorem m70_cpa_zero_reflection_nof_and_gf5
+    {K : Type u} [NonOrderedField K] (Z0 : K) (hZ : Z0 ≠ NonOrderedField.zero) :
+    (Z0 - Z0) * NonOrderedField.inv (Z0 + Z0) = NonOrderedField.zero ∧
+    (GF5.mul (GF5.sub GF5.z2 GF5.z2) (GF5.inv (GF5.add GF5.z2 GF5.z2)) = GF5.z0) ∧
+    (Z0 * NonOrderedField.inv Z0 = NonOrderedField.one) := by
+  refine ⟨?_, rfl, NonOrderedField.mul_inv_cancel hZ⟩
+  rw [m70_nof_sub_self, m70_nof_zero_mul]
+
+#print axioms m70_cpa_zero_reflection_nof_and_gf5
+
 end LossInducedGainAntiLaserCoherentPerfectAbsorberAndEPAmplifierModule
 
 /-! ## Module 71: Shattering the Acoustic/MEMS Mass-Density Shielding Law via Featherweight Piezo-Shunt Negative Dynamic Effective Mass & Anti-Resonance Force Cloaking (`Init`-Only, Zero `Classical.choice`) -/
@@ -2586,18 +2617,18 @@ section ZeroLatencyAnalogIsingCombinatorialGroundStateSolverModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m72_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m72_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m72_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+private theorem m72_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
   cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
   | inr heq => rw [heq]; exact le_refl _
 
-theorem m72_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m72_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>
@@ -3517,26 +3548,26 @@ structure m73_DualSegmentTether (F : Type u) where
   I_lower : F
 
 /-- **Theorem 73.1 (`m73_two_mul`)**: `2 * a = a + a` in any `OrderedField F`. -/
-theorem m73_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m73_two_mul (a : F) : (2 : F) * a = a + a := by
   show ((1 : F) + 1) * a = a + a
   rw [add_mul, one_mul]
 
 /-- **Theorem 73.2 (`m73_mul_two`)**: `a * 2 = a + a` in any `OrderedField F`. -/
-theorem m73_mul_two (a : F) : a * (2 : F) = a + a := by
+private theorem m73_mul_two (a : F) : a * (2 : F) = a + a := by
   rw [mul_comm, m73_two_mul]
 
 /-- **Theorem 73.3 (`m73_two_mul_two`)**: `(2 : F) * 2 = 4` in any `OrderedField F`. -/
-theorem m73_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m73_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m73_two_mul 2]
   rfl
 
 /-- **Theorem 73.4 (`m73_sq_mul`)**: Multiplicativity of `sq`: `sq (a * b) = sq a * sq b`. -/
-theorem m73_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m73_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- **Theorem 73.5 (`m73_sq_div`)**: Quotient rule for `sq`: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hb2 : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hb2
   have h_lhs : sq (a / b) * sq b = sq a := by
@@ -3547,27 +3578,27 @@ theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := 
   rw [h_lhs, div_mul_cancel (sq a) hb2]
 
 /-- **Theorem 73.6 (`m73_div_add_div_same`)**: `(a + b) / c = a / c + b / c`. -/
-theorem m73_div_add_div_same (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m73_div_add_div_same (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- **Theorem 73.7 (`m73_div_sub_div_same`)**: `(a - b) / c = a / c - b / c`. -/
-theorem m73_div_sub_div_same (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m73_div_sub_div_same (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- **Theorem 73.8 (`m73_mul_div_assoc`)**: `a * (b / c) = (a * b) / c`. -/
-theorem m73_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m73_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
 /-- **Theorem 73.9 (`m73_div_mul_div_cancel_right`)**:
     Common non-zero factor cancellation `(a * k) / (b * k) = a / b`. -/
-theorem m73_div_mul_div_cancel_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m73_div_mul_div_cancel_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   have hbk : b * k ≠ 0 := mul_ne_zero hb hk
   apply eq_of_mul_right_cancel hbk
   rw [div_mul_cancel (a * k) hbk, ← mul_assoc (a / b) b k, div_mul_cancel a hb]
 
 /-- **Theorem 73.10 (`m73_lt_div_iff_mul_lt`)**: For `0 < c`, `a < b / c ↔ a * c < b`. -/
-theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
+private theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -3581,7 +3612,7 @@ theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
     exact h1
 
 /-- **Theorem 73.11 (`m73_div_lt_iff_lt_mul`)**: For `0 < c`, `a / c < b ↔ a < b * c`. -/
-theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
+private theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -3597,7 +3628,7 @@ theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
 /-- **Theorem 73.12 (`m73_completion_of_square_sum_diff`)**:
     Fundamental algebraic identity underlying impedance matching (zero calculus):
     `sq (a + b) - 4 * (a * b) = sq (b - a)`. -/
-theorem m73_completion_of_square_sum_diff (a b : F) :
+private theorem m73_completion_of_square_sum_diff (a b : F) :
     sq (a + b) - 4 * (a * b) = sq (b - a) := by
   have h_sum : ∀ x y : F, sq (x + y) = (sq x + sq y) + 2 * (x * y) := by
     intro x y
@@ -5407,48 +5438,48 @@ def m74_powF (x : F) : Nat → F
   | 0 => 1
   | k + 1 => m74_powF x k * x
 
-theorem m74_zero_lt_one : (0 : F) < 1 := OrderedField.zero_lt_one
+private theorem m74_zero_lt_one : (0 : F) < 1 := OrderedField.zero_lt_one
 
-theorem m74_one_ne_zero : (1 : F) ≠ 0 := ne_of_gt m74_zero_lt_one
+private theorem m74_one_ne_zero : (1 : F) ≠ 0 := ne_of_gt m74_zero_lt_one
 
-theorem m74_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m74_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m74_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m74_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m74_two_mul]
 
-theorem m74_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m74_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m74_mul_div_assoc (x y z : F) : x * (y / z) = (x * y) / z := by
+private theorem m74_mul_div_assoc (x y z : F) : x * (y / z) = (x * y) / z := by
   rw [div_eq_mul_inv y z, ← mul_assoc x y (inv z), ← div_eq_mul_inv (x * y) z]
 
-theorem m74_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m74_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   apply Eq.symm
   exact (eq_div_iff_mul_eq ha).mpr (mul_one a)
 
-theorem m74_div_one (a : F) : a / (1 : F) = a := by
+private theorem m74_div_one (a : F) : a / (1 : F) = a := by
   apply Eq.symm
   exact (eq_div_iff_mul_eq m74_one_ne_zero).mpr (one_mul a)
 
-theorem m74_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m74_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   intro h
   have h1 : (a / b) * b = 0 * b := congrArg (fun z => z * b) h
   rw [div_mul_cancel a hb, zero_mul] at h1
   exact ha h1
 
-theorem m74_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m74_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a / b) = b / a := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (m74_div_ne_zero ha hb)).mpr
   rw [m74_mul_div_assoc, div_mul_cancel a hb]
   exact m74_div_self ha
 
-theorem m74_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m74_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
   calc (b * d) * ((a / b) * (c / d))
@@ -5459,19 +5490,19 @@ theorem m74_one_div_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a * b) = ((1 : F) / a) * ((1 : F) / b) := by
   rw [m74_div_mul_div 1 a 1 b ha hb, one_mul]
 
-theorem m74_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m74_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m74_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m74_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m74_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m74_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m74_div_mul_div a b a b hb hb
 
-theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>
@@ -5482,12 +5513,12 @@ theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) 
     rw [← hc_zero, zero_mul, zero_mul]
     exact le_refl 0
 
-theorem m74_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m74_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m74_mul_le_mul_of_nonneg_left hab hc
 
-theorem m74_div_lt_one_of_pos_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
+private theorem m74_div_lt_one_of_pos_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
     a / b < 1 := by
   have h1 : a * inv b < b * inv b := mul_lt_mul_of_pos_right hab (inv_pos hb)
   rw [← div_eq_mul_inv a b, mul_inv_cancel (ne_of_gt hb)] at h1
@@ -5513,7 +5544,7 @@ theorem m74_sq_lt_one_of_pos_lt_one {r : F} (hr0 : (0 : F) < r) (hr1 : r < 1) :
   rw [mul_one] at h1
   exact OrderedField.lt_trans h1 hr1
 
-theorem m74_one_lt_sq_of_one_lt {g : F} (hg1 : (1 : F) < g) :
+private theorem m74_one_lt_sq_of_one_lt {g : F} (hg1 : (1 : F) < g) :
     (1 : F) < sq g := by
   unfold sq
   have hg0 : (0 : F) < g := OrderedField.lt_trans m74_zero_lt_one hg1
@@ -6977,6 +7008,35 @@ theorem invented_m74_concrete_4_cell_256x_topological_impedance_amplification_wi
         m74_mul_div_assoc (sq v0) 1 m74_num256, mul_one]
   exact ⟨⟨m74_zero_lt_one, h1_lt_2⟩, h_pow8, hZ, hGin, h_prof⟩
 
+
+omit [OrderedField F] in
+private theorem m74_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+/-- SSH chiral involution and anticommutation over arbitrary `NonOrderedField K` (pointwise, zero `funext`). -/
+theorem m74_ssh_chiral_involution_anticomm_nof
+    {K : Type u} [NonOrderedField K] (N : Nat) (s : m74_BipartiteState K N) :
+    let gamma (x : m74_BipartiteState K N) : m74_BipartiteState K N :=
+      ⟨x.vA, fun i => -(x.vB i)⟩
+    let H (x : m74_BipartiteState K N) : m74_BipartiteState K N :=
+      ⟨x.vB, x.vA⟩
+    (∀ i : Fin N, (gamma (gamma s)).vA i = s.vA i ∧ (gamma (gamma s)).vB i = s.vB i) ∧
+    (∀ i : Fin N,
+      (gamma (H s)).vA i + (H (gamma s)).vA i = NonOrderedField.zero ∧
+      (gamma (H s)).vB i + (H (gamma s)).vB i = NonOrderedField.zero) := by
+  dsimp only
+  refine ⟨fun i => ⟨rfl, m74_nof_neg_neg (s.vB i)⟩, fun i => ⟨?_, ?_⟩⟩
+  · exact NonOrderedField.add_neg_cancel (s.vB i)
+  · exact NonOrderedField.neg_add_cancel (s.vA i)
+
+#print axioms m74_ssh_chiral_involution_anticomm_nof
+
 end TopolectricChernSSHProtectedEdgeStateDefectImmunityModule
 
 /-! ## Module 75: Shattering Discrete Time-Translation Symmetry (`T → 2T`) & Linear Parametric Runaway via Rigid Period-Doubled Discrete Time-Crystal (`DTC`) Nonlinear Varactor-`LC` Circuits (`Init`-Only, Zero `Classical.choice`) -/
@@ -7278,22 +7338,22 @@ def m75_coupled_dtc_cell2 (eps_pump alpha g_sync x_1 x_2 : F) : F :=
 
 /-! ### Section 75.1: Foundational `OrderedField` Algebraic & Polynomial Helpers -/
 
-theorem m75_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m75_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m75_one_lt_two : (1 : F) < 2 := by
+private theorem m75_one_lt_two : (1 : F) < 2 := by
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h := OrderedField.add_lt_add_left h01 (1 : F)
   rw [add_zero] at h
   exact h
 
-theorem m75_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
+private theorem m75_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
   fun heq => OrderedField.lt_irrefl a (heq ▸ h)
 
-theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
+private theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
     a = 0 ∨ b = 0 := by
   cases OrderedField.lt_trichotomy a 0 with
   | inl hlt =>
@@ -7314,7 +7374,7 @@ theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
         _ = inv a * (a * b) := mul_assoc (inv a) a b
         _ = 0 := by rw [h, mul_zero]
 
-theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
+private theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
   intro heq
   have h2x : (2 : F) * x = 0 := by
     rw [m75_two_mul]
@@ -7323,15 +7383,15 @@ theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
   | inl h2 => exact two_ne_zero h2
   | inr hx0 => exact hx hx0
 
-theorem m75_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m75_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m75_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m75_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m75_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m75_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   calc a * a - b * b
     _ = (a * a - a * b) + (a * b - b * b) :=
@@ -7368,7 +7428,7 @@ theorem m75_sq_one_sub (u : F) : sq ((1 : F) - u) = (1 : F) + u * (u - 2) := by
         rw [← m75_two_mul u, mul_comm 2 u]
     _ = (1 : F) + u * (u - 2) := by rw [← mul_sub u u 2]
 
-theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + ((-c) + d) := by
         rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b,
@@ -7378,7 +7438,7 @@ theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - 
     _ = (a - c) - (b - d) := by
         rw [← sub_eq_add_neg d b, ← neg_sub b d, ← sub_eq_add_neg a c, ← sub_eq_add_neg]
 
-theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>
@@ -7391,7 +7451,7 @@ theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) 
     rw [← hc_zero, zero_mul, zero_mul]
     exact le_refl 0
 
-theorem m75_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m75_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m75_mul_le_mul_of_nonneg_left hab hc
@@ -8716,14 +8776,15 @@ theorem m75_zn_ring_step_energy_conservation {M : Nat} (hM : 0 < M)
     3. **Exact Stroboscopic Energy Conservation Across Every `T`-Step**:
        `∀ (C_ring : F) (v : Fin M → F) (k : Nat), m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v`! -/
 theorem invented_m75_period_tripling_and_n_tupling_zn_clock_time_crystal
-    {M : Nat} (hM : 0 < M) (_hM2 : 2 ≤ M) :
+    {M : Nat} (hM : 0 < M) (hM2 : 2 ≤ M) :
     (∀ k : Nat, 1 ≤ k → k < M →
       (∃ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM k v i ≠ v i) ∧
       (fun v : Fin M → F => m75_zn_clock_iter hM k v) ≠ (fun v : Fin M → F => v)) ∧
     (∀ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM M v i = v i) ∧
     (∀ (C_ring : F) (v : Fin M → F) (k : Nat),
       m75_zn_ring_energy C_ring (m75_zn_clock_step hM v) = m75_zn_ring_energy C_ring v ∧
-      m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v) := by
+      m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v) ∧
+    (∃ k : Nat, 1 ≤ k ∧ k < M) := by
   have h_sub_broken : ∀ k : Nat, 1 ≤ k → k < M →
       (∃ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM k v i ≠ v i) ∧
       (fun v : Fin M → F => m75_zn_clock_iter hM k v) ≠ (fun v : Fin M → F => v) := by
