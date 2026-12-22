@@ -4,9 +4,6 @@ section ShockleyDiodeModule
 
 variable {F : Type u} [OrderedField F]
 
-instance : OfNat F (nat_lit 3) where
-  ofNat := (OrderedField.one + OrderedField.one) + OrderedField.one
-
 theorem three_pos : (0 : F) < 3 :=
   add_pos two_pos OrderedField.zero_lt_one
 
