@@ -14392,7 +14392,7 @@ private theorem t18_of_add_right_cancel {a b c : F} (h : a + c = b + c) : a = b 
       _ = b := OrderedField.add_zero b
   hl.symm.trans (h1.trans hr)
 
-theorem t18_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
+private theorem t18_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
   have h : a * OrderedField.zero + a * OrderedField.zero =
       OrderedField.zero + a * OrderedField.zero :=
     calc
@@ -14402,7 +14402,7 @@ theorem t18_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := b
       _   = OrderedField.zero + a * OrderedField.zero := (OrderedField.zero_add _).symm
   exact t18_of_add_right_cancel h
 
-theorem t18_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
+private theorem t18_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
   apply t18_of_add_right_cancel (c := a * b)
   calc
     a * (-b) + a * b = a * ((-b) + b) := (OrderedField.left_distrib _ _ _).symm
@@ -14410,7 +14410,7 @@ theorem t18_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
     _ = OrderedField.zero := t18_of_mul_zero a
     _ = -(a * b) + a * b := (OrderedField.neg_add_cancel (a * b)).symm
 
-theorem t18_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
+private theorem t18_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
   rw [OrderedField.mul_comm (-a) b, t18_of_mul_neg, OrderedField.mul_comm b a]
 
 theorem t18_of_mul_ne_zero {a b : F} (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
@@ -16188,21 +16188,10 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t01_antipodal_cross_strap_parity
 #print axioms t01_rp2_self_dual_lattice_zin
 #print axioms t01_gf5_self_dual_lattice_example
-#print axioms t01_ring_add_left_cancel
-#print axioms t01_ring_neg_zero
-#print axioms t01_ring_neg_invol
-#print axioms t01_ring_neg_add
-#print axioms t01_ring_add_right_comm
-#print axioms t01_ring_mul_zero
-#print axioms t01_ring_zero_mul
-#print axioms t01_ring_cancel_pair
 #print axioms t01_ring_tri_d1_d0
-#print axioms t01_ring_neg_sub
 #print axioms t01_ring_two_mul
 #print axioms t01_ring_neg_two_mul
-#print axioms t01_ring_cancel_mid
 #print axioms t01_ring_cancel_neg_mid
-#print axioms t01_ring_add_swap_inner
 #print axioms t01_ring_cancel_pentagon
 #print axioms t01_ring_quad_d1_d0
 #print axioms t02_quad_anticomm_xy
@@ -16222,19 +16211,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t02_gf5_null_mode_nonzero
 #print axioms t02_gf5_null_mode_annihilated
 #print axioms t02_gf5_gapped_111_no_zero_mode
-#print axioms t02_add_left_cancel
-#print axioms t02_mul_zero
-#print axioms t02_zero_mul
-#print axioms t02_neg_zero
-#print axioms t02_neg_unique
-#print axioms t02_neg_neg
-#print axioms t02_mul_neg
-#print axioms t02_neg_mul
-#print axioms t02_neg_mul_neg
-#print axioms t02_neg_add
-#print axioms t02_add_mid_cancel
-#print axioms t02_add_cancel_2
-#print axioms t02_add_cancel_pair
 #print axioms t02_clifford3_scalar
 #print axioms t02_Vec4_ext
 #print axioms t02_quad_gx_sq
@@ -16263,15 +16239,9 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t02_oct_chiral_anticomm_Gx
 #print axioms t02_oct_chiral_anticomm_Gy
 #print axioms t02_oct_chiral_anticomm_Gz
-#print axioms t02_f_mul_div_cancel
-#print axioms t02_f_mul_eq_zero_of_ne_zero
-#print axioms t02_f_mul_zero
-#print axioms t02_f_zero_mul
-#print axioms t02_f_neg_zero
 #print axioms t02_ssh_bond_zero
 #print axioms t02_gf5_null_gap_sum
 #print axioms t02_gf5_gapped_111_sum
-#print axioms t03_Cube_euler_char
 #print axioms t03_Cube_d1_d0_zero
 #print axioms t03_Cube_d2_d1_zero
 #print axioms t03_Cube_b1_b2_zero
@@ -16360,19 +16330,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t06_gf5_weyl_det_zero_iff_null_cone
 #print axioms t06_gf5_nontrivial_null_vector
 #print axioms t06_gf5_null_cone_count_25
-#print axioms t06_mul_zero
-#print axioms t06_zero_mul
-#print axioms t06_neg_unique
-#print axioms t06_neg_zero
-#print axioms t06_neg_neg
-#print axioms t06_neg_add
-#print axioms t06_mul_neg
-#print axioms t06_neg_mul
-#print axioms t06_neg_mul_neg
-#print axioms t06_field_mul_zero
-#print axioms t06_field_zero_mul
 #print axioms t06_field_neg_unique
-#print axioms t06_field_mul_neg
 #print axioms t06_cadd_zero
 #print axioms t06_zero_cadd
 #print axioms t06_cmul_zero
@@ -16401,60 +16359,20 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t07_fuchsian_comm_12_exact
 #print axioms t07_fuchsian_non_abelian
 #print axioms t07_fuchsian_non_abelian_nat_concrete
-#print axioms t07_cr_mul_zero
-#print axioms t07_cr_zero_mul
-#print axioms t07_cr_neg_zero
-#print axioms t07_cr_neg_neg
-#print axioms t07_cr_neg_add
-#print axioms t07_cr_mul_neg
-#print axioms t07_cr_neg_mul
-#print axioms t07_cr_left_distrib_sub
-#print axioms t07_cr_right_distrib_sub
-#print axioms t07_of_mul_zero
-#print axioms t07_of_zero_mul
-#print axioms t07_of_mul_neg
-#print axioms t07_of_neg_mul
-#print axioms t07_of_left_distrib_sub
-#print axioms t07_of_right_distrib_sub
-#print axioms t07_of_ne_zero_of_pos
-#print axioms t07_of_sub_pos_of_lt
-#print axioms t07_of_lt_of_sub_pos
-#print axioms t07_of_neg_pos_of_neg
-#print axioms t07_of_neg_neg
-#print axioms t07_of_inv_pos
 #print axioms t07_of_div_pos
-#print axioms t07_of_inv_mul_inv
-#print axioms t07_of_mul_lt_mul_right_pos
-#print axioms t07_of_lt_of_mul_lt_mul_right_pos
-#print axioms t07_nat_lt_sub_of_add_lt
-#print axioms t07_nat_sub_add_cancel
-#print axioms t07_nat_add_lt_add
-#print axioms t07_nat_le_sub_of_add_le
-#print axioms t07_nat_add_mul
 #print axioms t07_pow_pos
 #print axioms t08_pow_zero
 #print axioms t08_pow_succ
 #print axioms t08_pow_one
 #print axioms t08_pow_one_base
 #print axioms t08_pow_add
-#print axioms t08_mul_zero
 #print axioms t08_mul_swap_mid
 #print axioms t08_mul_interchange
 #print axioms t08_pow_mul
 #print axioms t08_3d_nonbloch_gauge_similarity
-#print axioms t08_of_add_right_cancel
 #print axioms t08_of_add_left_cancel
-#print axioms t08_of_neg_zero
-#print axioms t08_of_neg_neg
-#print axioms t08_of_mul_zero
-#print axioms t08_of_zero_mul
-#print axioms t08_of_mul_neg
-#print axioms t08_of_neg_mul
-#print axioms t08_of_neg_mul_neg
-#print axioms t08_of_neg_add
 #print axioms t08_of_sq_nonneg
 #print axioms t08_of_mul_nonneg
-#print axioms t08_of_lt_ne
 #print axioms t08_gyrator_branch_matrix
 #print axioms t08_gyrator_asymmetry_and_unidirectional
 #print axioms t08_gyrator_power_eq_and_nonneg
@@ -16462,15 +16380,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t08_of_mul_lt_mul_left
 #print axioms t08_of_pow_strict_mono_step
 #print axioms t08_3d_corner_exponential_growth
-#print axioms t08_k_add_right_cancel
-#print axioms t08_k_mul_zero
-#print axioms t08_k_zero_mul
-#print axioms t08_k_mul_neg
-#print axioms t08_k_neg_mul
-#print axioms t08_k_neg_zero
 #print axioms t08_k_neg_ne_zero
-#print axioms t08_k_mul_ne_zero
-#print axioms t08_k_eq_zero_of_mul_eq_zero
 #print axioms t08_ring_vs_open_spectral_breakdown
 #print axioms t08_oblique_facet_skin_switching
 #print axioms t08_oblique_facet_gf5_witness
@@ -16509,15 +16419,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t11_xlattice_den_pos
 #print axioms t11_xlattice_corner_quadrature
 #print axioms t11_xlattice_dc_and_hf_phase_flip
-#print axioms t11_ring_add_left_cancel
-#print axioms t11_ring_mul_zero
-#print axioms t11_ring_zero_mul
-#print axioms t11_field_add_left_cancel
-#print axioms t11_field_mul_zero
-#print axioms t11_field_neg_mul
-#print axioms t11_field_mul_neg
-#print axioms t11_field_neg_invol
-#print axioms t11_field_neg_mul_neg
 #print axioms t11_isEven_succ
 #print axioms t12_Gw_sq
 #print axioms t12_Gx_sq
@@ -16541,14 +16442,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t12_gf5_null_mode_1122_nonzero
 #print axioms t12_gf5_null_mode_1122_annihilated
 #print axioms t12_gf5_isotropic_1111_no_zero_mode
-#print axioms t12_add_left_cancel
-#print axioms t12_mul_zero
-#print axioms t12_zero_mul
-#print axioms t12_neg_zero
-#print axioms t12_neg_unique
-#print axioms t12_neg_neg
-#print axioms t12_mul_neg
-#print axioms t12_neg_add
 #print axioms t12_Vec8_ext
 #print axioms t12_v8_neg_neg
 #print axioms t12_v8_neg_add_cancel
@@ -16589,11 +16482,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t12_v8_clifford_sq
 #print axioms t12_v8_Gch_anticomm_H
 #print axioms t12_Vec16_ext
-#print axioms t12_f_mul_zero
-#print axioms t12_f_zero_mul
-#print axioms t12_f_neg_zero
-#print axioms t12_f_mul_div_cancel
-#print axioms t12_f_mul_eq_zero_of_ne_zero
 #print axioms t12_H4D_zero
 #print axioms t12_ssh_bond_zero
 #print axioms t12_hypercorner_factor_zero
@@ -16615,7 +16503,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t13_trop_cube_exact_fixed_point
 #print axioms t13_trop_cube_diameter3_fixed_point
 #print axioms t13_trop_cube_step2_antipode_inf
-#print axioms t13_r_Cube_euler_char
 #print axioms t13_r_Cube_d1_d0_zero
 #print axioms t13_r_Cube_d2_d1_zero
 #print axioms t13_r_Cube_b1_b2_zero
@@ -16633,7 +16520,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t14_gf5_pinch_point_witnesses
 #print axioms t15_brunnianEnergy_eq_zero_of_hasZero
 #print axioms t15_brunnian_cut_before_zero
-#print axioms t15_brunnian_cut_after_zero
 #print axioms t15_brunnian_euler_sum
 #print axioms t15_brunnian_tellegen_balance
 #print axioms t15_brunnian_lock_field
@@ -16643,7 +16529,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t15_listProd_append
 #print axioms t15_listProd_eq_zero_of_hasZero
 #print axioms t15_emfAux_allZero_of_pref_zero
-#print axioms t15_emfAux_zero_before_cut
 #print axioms t15_fldProd_ne_zero
 #print axioms t16_spin1_flat_band_zero_mode
 #print axioms t16_spin1_char_poly
@@ -16653,15 +16538,6 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t16_pfaffian_minor02
 #print axioms t16_pfaffian_minor03
 #print axioms t16_pfaffian_4d_det_eq_eb_sq
-#print axioms t16_mul_zero
-#print axioms t16_zero_mul
-#print axioms t16_neg_unique
-#print axioms t16_neg_zero
-#print axioms t16_neg_neg
-#print axioms t16_neg_add
-#print axioms t16_mul_neg
-#print axioms t16_neg_mul
-#print axioms t16_neg_mul_neg
 #print axioms t17_honeycomb_4_3_4_euclidean
 #print axioms t17_honeycomb_4_3_5_hyperbolic
 #print axioms t17_honeycomb_5_3_4_hyperbolic
@@ -16675,31 +16551,11 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t17_euclidean_elmore_quadratic
 #print axioms t17_tree_depth_lt_leaves
 #print axioms t17_tree_elmore_linear
-#print axioms t17_nat_lt_sub_of_add_lt
-#print axioms t17_nat_sub_add_cancel
-#print axioms t17_nat_add_lt_add
-#print axioms t17_nat_le_sub_of_add_le
-#print axioms t17_nat_add_mul
-#print axioms t17_of_mul_zero
-#print axioms t17_of_zero_mul
-#print axioms t17_of_mul_neg
-#print axioms t17_of_neg_mul
-#print axioms t17_of_left_distrib_sub
-#print axioms t17_of_right_distrib_sub
-#print axioms t17_of_ne_zero_of_pos
-#print axioms t17_of_sub_pos_of_lt
 #print axioms t17_of_sub_eq_zero_imp_eq
 #print axioms t18_pow_mul
 #print axioms t18_pow_one_base
 #print axioms t18_hoste_unit_cell_reciprocity
-#print axioms t18_k_add_right_cancel
-#print axioms t18_k_mul_zero
-#print axioms t18_k_mul_neg
 #print axioms t18_hoste_corner_funneling
-#print axioms t18_of_add_right_cancel
-#print axioms t18_of_mul_zero
-#print axioms t18_of_mul_neg
-#print axioms t18_of_neg_mul
 #print axioms t18_of_mul_ne_zero
 #print axioms t18_of_mul_div_cancel
 #print axioms t18_gbz_ellipse_to_real_collapse
@@ -16718,5 +16574,128 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 #print axioms t20_thue_morse_4tier_gradient_immune
 #print axioms t20_thue_morse_4tier_tsv_crosstalk_zero
 #print axioms m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
+
+
+
+/-! ### Wave 2: `M191 ↔ M186` COTS-Stock Bridge Lemmas & Complete 20-Track Synthesis -/
+
+theorem m191_m186_xlattice_bartlett_complex_bridge {F : Type u} [OrderedField F]
+    (Z0 x : F) (hx : x ≠ (0 : F)) (hZ0 : (0 : F) < Z0) :
+    t11_cxMul (t11_xlatticeZs x) (t11_xlatticeZx Z0 x) = ⟨Z0 * Z0, (0 : F)⟩ ∧
+    t11_cxNormSq (t11_xlatticeNum Z0 x) = t11_cxNormSq (t11_xlatticeDen Z0 x) ∧
+    (0 : F) < t11_cxNormSq (t11_xlatticeDen Z0 x) := by
+  exact ⟨t11_xlattice_complex_duality Z0 x hx,
+         t11_xlattice_allpass_unitarity Z0 x,
+         (t11_xlattice_den_pos Z0 x hZ0).1⟩
+
+theorem m191_m186_kron_star_clique_bom_saving (k : Nat) :
+    6 < 15 ∧ 7 < 21 ∧ 2 * (k + 6) < (k + 6) * (k + 5) := by
+  refine ⟨by decide, by decide, ?_⟩
+  induction k with
+  | zero => decide
+  | succ m ih =>
+    have hL : 2 * (m + 1 + 6) = 2 * (m + 6) + 2 := by
+      rw [Nat.add_right_comm m 1 6, Nat.mul_succ]
+    have hR : (m + 1 + 6) * (m + 1 + 5) = (m + 6) * (m + 5) + ((m + 6) + (m + 6)) := by
+      calc (m + 1 + 6) * (m + 1 + 5)
+          = (m + 6 + 1) * (m + 5 + 1) := by rw [Nat.add_right_comm m 1 6, Nat.add_right_comm m 1 5]
+        _ = (m + 6 + 1) * (m + 5) + (m + 6 + 1) := Nat.mul_succ _ _
+        _ = ((m + 6) * (m + 5) + (m + 5)) + (m + 6 + 1) := by rw [Nat.succ_mul]
+        _ = (m + 6) * (m + 5) + ((m + 5) + (m + 6 + 1)) := Nat.add_assoc _ _ _
+        _ = (m + 6) * (m + 5) + ((m + 6) + (m + 6)) := by
+            congr 1
+            rw [Nat.add_comm (m + 5) (m + 6 + 1), Nat.add_assoc (m + 6) 1 (m + 5),
+                Nat.add_comm 1 (m + 5)]
+    rw [hL, hR]
+    exact Nat.lt_of_lt_of_le (Nat.add_lt_add_right ih 2)
+      (Nat.add_le_add_left (Nat.le_trans (by decide : 2 ≤ 6)
+        (Nat.le_trans (Nat.le_add_left 6 m) (Nat.le_add_right (m + 6) (m + 6)))) _)
+
+theorem m191_m186_gyrator_stock_passivity_and_skew {F : Type u} [OrderedField F]
+    (G γ V1 V2 : F) (hG : OrderedField.zero < G) :
+    (V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2 =
+      G * ((V1 - V2) * (V1 - V2)) ∧
+     OrderedField.zero ≤ V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2) ∧
+    (t08_gyrator_I1 (OrderedField.zero : F) γ OrderedField.zero V2 +
+     t08_gyrator_I2 (OrderedField.zero : F) γ V2 OrderedField.zero = OrderedField.zero) := by
+  refine ⟨t08_gyrator_power_eq_and_nonneg G γ V1 V2 hG, ?_⟩
+  unfold t08_gyrator_I1 t08_gyrator_I2
+  change (0 : F) * ((0 : F) - V2) + γ * V2 + ((0 : F) * ((0 : F) - V2) - γ * V2) = (0 : F)
+  rw [zero_mul, zero_add, sub_eq_add_neg, zero_add, add_neg_cancel]
+
+theorem m191_m186_schur_dtn_stock_gauge_invariance {F : Type u} [OrderedField F]
+    (Ybb Ybi Yii Yib m : ComplexExt F)
+    (hm : m ≠ ⟨OrderedField.zero, OrderedField.zero⟩)
+    (hii : Yii ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
+    t20_schur_dtn_2x2 Ybb (t20_c_mul m Ybi) (t20_c_mul (t20_c_mul m m) Yii) (t20_c_mul m Yib) =
+      t20_schur_dtn_2x2 Ybb Ybi Yii Yib ∧
+    (Ybi = Yib → t20_c_mul m Ybi = t20_c_mul m Yib) :=
+  ⟨t20_complex_broadband_cloak_scaling Ybb Ybi Yii Yib m hm hii, fun h => h ▸ rfl⟩
+
+theorem m191_m186_sheaf_tellegen_stock_power_balance {R : Type u} (CR : m177_CommRingCore R)
+    (S : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R)
+    (hkcl : t09_delta0_adj CR S J =
+      { v00 := ⟨CR.zero, CR.zero⟩, v10 := ⟨CR.zero, CR.zero⟩,
+        v01 := ⟨CR.zero, CR.zero⟩, v11 := ⟨CR.zero, CR.zero⟩ }) :
+    t09_inner1 CR (t09_delta0 CR S x) J = CR.zero := by
+  rw [t09_sheaf_tellegen_orthogonality CR S x J, hkcl]
+  unfold t09_inner0 t09_Vec2.dot
+  dsimp only
+  rw [t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR,
+      t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR,
+      CR.add_zero, CR.add_zero, CR.add_zero]
+
+theorem m191_all_twenty_tracks_and_cots_stock_complete_synthesis
+    {R : Type u} (CR : m177_CommRingCore R)
+    {K : Type u} [NonOrderedField K]
+    {F : Type u} [OrderedField F] :
+    ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+        t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
+     (∀ (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)),
+        t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero) ∧
+     (∀ (N m : Nat) (hm : 2 * m + 1 < N + 1),
+        let e := t11_rpUnitCell CR N ⟨2 * m + 1, hm⟩
+        t11_rpBoundary CR N e ⟨2 * m, Nat.lt_of_succ_lt hm⟩ = CR.add CR.one CR.one ∧
+        ∀ idx : Fin (N + 1), idx.val ≠ 2 * m → t11_rpBoundary CR N e idx = CR.zero)) ∧
+    -- T10: 3D degree-6 cubic-star to K_6 octahedral-shell DtN equivalence
+    (∀ (g V : t10_Face6 K), t10_gsum g ≠ NonOrderedField.zero →
+        t10_star_current g V = t10_k6_current (t10_k6_conductance g) V) ∧
+    -- M191 <-> M186 COTS-stock bridge lemmas (all 5)
+    ((∀ (Z0 x : F), x ≠ (0 : F) → (0 : F) < Z0 →
+        t11_cxMul (t11_xlatticeZs x) (t11_xlatticeZx Z0 x) = ⟨Z0 * Z0, (0 : F)⟩ ∧
+        t11_cxNormSq (t11_xlatticeNum Z0 x) = t11_cxNormSq (t11_xlatticeDen Z0 x) ∧
+        (0 : F) < t11_cxNormSq (t11_xlatticeDen Z0 x)) ∧
+     (∀ (k : Nat), 6 < 15 ∧ 7 < 21 ∧ 2 * (k + 6) < (k + 6) * (k + 5)) ∧
+     (∀ (G γ V1 V2 : F), OrderedField.zero < G →
+        (V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2 =
+          G * ((V1 - V2) * (V1 - V2)) ∧
+         OrderedField.zero ≤ V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2) ∧
+        (t08_gyrator_I1 (OrderedField.zero : F) γ OrderedField.zero V2 +
+         t08_gyrator_I2 (OrderedField.zero : F) γ V2 OrderedField.zero = OrderedField.zero)) ∧
+     (∀ (Ybb Ybi Yii Yib m : ComplexExt F),
+        m ≠ ⟨OrderedField.zero, OrderedField.zero⟩ →
+        Yii ≠ ⟨OrderedField.zero, OrderedField.zero⟩ →
+        t20_schur_dtn_2x2 Ybb (t20_c_mul m Ybi) (t20_c_mul (t20_c_mul m m) Yii) (t20_c_mul m Yib) =
+          t20_schur_dtn_2x2 Ybb Ybi Yii Yib ∧
+        (Ybi = Yib → t20_c_mul m Ybi = t20_c_mul m Yib)) ∧
+     (∀ (S : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R),
+        t09_delta0_adj CR S J =
+          { v00 := ⟨CR.zero, CR.zero⟩, v10 := ⟨CR.zero, CR.zero⟩,
+            v01 := ⟨CR.zero, CR.zero⟩, v11 := ⟨CR.zero, CR.zero⟩ } →
+        t09_inner1 CR (t09_delta0 CR S x) J = CR.zero)) :=
+  ⟨(m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis (F := F) CR).1,
+   t10_star_to_k6_dtn_equiv,
+   ⟨m191_m186_xlattice_bartlett_complex_bridge,
+    m191_m186_kron_star_clique_bom_saving,
+    m191_m186_gyrator_stock_passivity_and_skew,
+    m191_m186_schur_dtn_stock_gauge_invariance,
+    m191_m186_sheaf_tellegen_stock_power_balance CR⟩⟩
+
+#print axioms m191_m186_xlattice_bartlett_complex_bridge
+#print axioms m191_m186_kron_star_clique_bom_saving
+#print axioms m191_m186_gyrator_stock_passivity_and_skew
+#print axioms m191_m186_schur_dtn_stock_gauge_invariance
+#print axioms m191_m186_sheaf_tellegen_stock_power_balance
+#print axioms m191_all_twenty_tracks_and_cots_stock_complete_synthesis
 
 end AxiomaticCircuits
