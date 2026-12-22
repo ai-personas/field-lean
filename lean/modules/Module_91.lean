@@ -12,16 +12,16 @@ def m91_nine : F := ((4 : F) + 4) + 1
 /-- Constructive rational constant `10 = (4 + 4) + 2` over any `OrderedField F`. -/
 def m91_ten : F := ((4 : F) + 4) + 2
 /-- Typed unit positivity `(0 : F) < (1 : F)` over `OrderedField F`. -/
-theorem m91_one_pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
+private theorem m91_one_pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
 /-- Adding a strictly positive quantity strictly increases any element (`0 < b → a < a + b`). -/
-theorem m91_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m91_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h := OrderedField.add_lt_add_left hb a; rw [add_zero] at h; exact h
 /-- Doubling identity `2 * x = x + x` over `OrderedField F`. -/
-theorem m91_two_mul (x : F) : (2 : F) * x = x + x := by show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
+private theorem m91_two_mul (x : F) : (2 : F) * x = x + x := by show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
 /-- Right-doubling identity `x * 2 = x + x` over `OrderedField F`. -/
-theorem m91_mul_two (x : F) : x * (2 : F) = x + x := by rw [mul_comm, m91_two_mul]
+private theorem m91_mul_two (x : F) : x * (2 : F) = x + x := by rw [mul_comm, m91_two_mul]
 /-- Arithmetic identity `2 * 2 = 4` over `OrderedField F`. -/
-theorem m91_two_mul_two : (2 : F) * 2 = 4 := by rw [m91_two_mul]; rfl
+private theorem m91_two_mul_two : (2 : F) * 2 = 4 := by rw [m91_two_mul]; rfl
 /-- Difference-of-squares factorization `1 - sq g = (1 - g) * (1 + g)`. -/
 theorem m91_one_sub_sq_factor (g : F) : (1 : F) - sq g = ((1 : F) - g) * ((1 : F) + g) := by
   unfold sq; apply Eq.symm
@@ -30,7 +30,7 @@ theorem m91_one_sub_sq_factor (g : F) : (1 : F) - sq g = ((1 : F) - g) * ((1 : F
     _ = ((1 : F) - g) + (g - g * g) := by rw [mul_one, sub_mul, one_mul]
     _ = (1 : F) - g * g := sub_add_sub_cancel (1 : F) g (g * g)
 /-- Square-of-difference expansion `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
+private theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -40,21 +40,21 @@ theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) :=
     _ = (a * a + b * b) - (a * b + a * b) := sub_add_sub_comm (a * a) (a * b) (b * b) (a * b)
     _ = (a * a + b * b) - (2 : F) * (a * b) := by rw [m91_two_mul]
 /-- Constructive division upper-bound equivalence `a < b / c ↔ a * c < b` for `0 < c`. -/
-theorem m91_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
+private theorem m91_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h; have hm := mul_lt_mul_of_pos_right h hc; rw [div_mul_cancel b hc_ne] at hm; exact hm
   · intro h
     have hm := mul_lt_mul_of_pos_right h (inv_pos hc); rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm; exact hm
 /-- Constructive division lower-bound equivalence `a / c < b ↔ a < b * c` for `0 < c`. -/
-theorem m91_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
+private theorem m91_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h; have hm := mul_lt_mul_of_pos_right h hc; rw [div_mul_cancel a hc_ne] at hm; exact hm
   · intro h
     have hm := mul_lt_mul_of_pos_right h (inv_pos hc); rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm; exact hm
 /-- Strict anti-monotonicity of positive-numerator division in the denominator: `0 < a → 0 < b → b < c → a / c < a / b`. -/
-theorem m91_div_lt_div_of_pos_denom_lt {a b c : F} (ha : (0 : F) < a) (hb : (0 : F) < b) (hbc : b < c) : a / c < a / b := by
+private theorem m91_div_lt_div_of_pos_denom_lt {a b c : F} (ha : (0 : F) < a) (hb : (0 : F) < b) (hbc : b < c) : a / c < a / b := by
   have hc : (0 : F) < c := OrderedField.lt_trans hb hbc; have hb_ne : b ≠ 0 := ne_of_gt hb
   have h1 : a < (a / b) * c := by
     calc a
@@ -401,11 +401,11 @@ theorem m91_psshi_threshold_interval_nonempty {M : F} (hM : (2 : F) < M) : (0 : 
     `P-SSHI` harvested half-cycle energy at `E_psshi_max = (C_p * sq V_oc) / (1 - gamma)`; 2. `E_psshi_max = (2 / (1 - gamma)) * E_std_max` (and `E_psshi_max / E_std_max
     = 2 / (1 - gamma)`); 3. For **ANY arbitrarily large power-multiplication factor `M > 2`**, whenever `1 - 2 / M < gamma < 1`, we have `M < E_psshi_max / E_std_max`! -/
 theorem invented_m91_parallel_sshi_unbounded_power_gain_over_standard_rectifier {C_p V_oc gamma : F} (hCp : (0 : F) < C_p) (hVoc : (0 : F) <
-    V_oc) (_hg0 : (0 : F) < gamma) (hg1 : gamma < 1) : (∀ V_dc : F, m91_e_psshi C_p V_oc gamma V_dc ≤ m91_e_psshi_max C_p V_oc gamma) ∧
+    V_oc) (hg0 : (0 : F) < gamma) (hg1 : gamma < 1) : (∀ V_dc : F, m91_e_psshi C_p V_oc gamma V_dc ≤ m91_e_psshi_max C_p V_oc gamma) ∧
     m91_e_psshi C_p V_oc gamma (m91_v_dc_psshi_opt V_oc gamma) = m91_e_psshi_max C_p V_oc gamma ∧ (∀ V_dc : F, V_dc ≠ m91_v_dc_psshi_opt
     V_oc gamma → m91_e_psshi C_p V_oc gamma V_dc < m91_e_psshi_max C_p V_oc gamma) ∧ m91_e_psshi_max C_p V_oc gamma = ((2 : F) / ((1 : F) -
     gamma)) * m91_e_std_max C_p V_oc ∧ m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc = (2 : F) / ((1 : F) - gamma) ∧ (∀ M : F, (2
-    : F) < M → (1 : F) - (2 : F) / M < gamma → M < m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc) := by
+    : F) < M → (1 : F) - (2 : F) / M < gamma → M < m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc) ∧ (2 : F) < (2 : F) / ((1 : F) - gamma) := by
   have hCp_ne : C_p ≠ 0 := ne_of_gt hCp; have h1mg_pos : (0 : F) < (1 : F) - gamma := sub_pos_of_lt hg1
   have h1mg_ne : ((1 : F) - gamma) ≠ 0 := ne_of_gt h1mg_pos
   have hA_pos : (0 : F) < ((1 : F) - gamma) * C_p := OrderedField.mul_pos h1mg_pos hCp
@@ -420,7 +420,17 @@ theorem invented_m91_parallel_sshi_unbounded_power_gain_over_standard_rectifier 
       _ = C_p * sq V_oc := mul_div_cancel_left _ two_ne_zero
   have h_ratio_eq : m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc = (2 : F) / ((1 : F) - gamma) := by
     rw [h_gain_eq, mul_div_cancel_right _ (ne_of_gt h_std_pos)]
-  refine ⟨?_, ?_, ?_, h_gain_eq, h_ratio_eq, ?_⟩
+  have h_gt2 : (2 : F) < (2 : F) / ((1 : F) - gamma) := by
+    apply (m91_lt_div_iff_mul_lt h1mg_pos).mpr
+    have h1mg_lt1 : (1 : F) - gamma < 1 := by
+      have hneg : -gamma < 0 := by
+        have h0 := OrderedField.add_lt_add_left hg0 (-gamma)
+        rw [add_zero, neg_add_cancel] at h0; exact h0
+      have h1 := OrderedField.add_lt_add_left hneg (1 : F)
+      rw [add_zero, ← sub_eq_add_neg] at h1; exact h1
+    have hm := mul_lt_mul_of_pos_left h1mg_lt1 two_pos
+    rw [mul_one] at hm; exact hm
+  refine ⟨?_, ?_, ?_, h_gain_eq, h_ratio_eq, ?_, h_gt2⟩
   · intro V_dc
     apply hyst_sub_nonneg_iff.mp; rw [m91_psshi_completion_of_square hCp_ne h1mg_ne V_dc]; exact mul_nonneg (le_of_lt hA_pos) (sq_nonneg _)
   · apply Eq.symm
@@ -1106,13 +1116,14 @@ theorem m91_coupled_shaker_damped_amplitude_pos {F_drive K_damp alpha_piezo C_p 
     is strictly bounded above by the `gamma`-independent finite-shaker available-power ceiling: `E_coupled(V_dc) ≤ E_coupled_max(gamma) < (sq F_drive) / (2 * K_damp)`,
     completely preventing infinite-power divergence! -/
 theorem invented_m91_strong_electromechanical_coupling_damping_feedback_saturation {F_drive K_damp alpha_piezo C_p gamma : F} (hF : (0 : F)
-    < F_drive) (hK : (0 : F) < K_damp) (hAlpha : (0 : F) < alpha_piezo) (hCp : (0 : F) < C_p) (_hg0 : (0 : F) < gamma) (hg1 : gamma < 1) :
+    < F_drive) (hK : (0 : F) < K_damp) (hAlpha : (0 : F) < alpha_piezo) (hCp : (0 : F) < C_p) (hg0 : (0 : F) < gamma) (hg1 : gamma < 1) :
     (0 : F) < m91_u_max_coupled F_drive K_damp alpha_piezo (m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p gamma) ∧ (∀ V_dc : F,
     m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma V_dc ≤ m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma) ∧
     m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma (m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p gamma) =
     m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma ∧ (∀ V_dc : F, V_dc ≠ m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p
     gamma → m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma V_dc < m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma) ∧
-    m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma < m91_e_shaker_avail_ceiling F_drive K_damp := by
+    m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma < m91_e_shaker_avail_ceiling F_drive K_damp ∧
+    ((1 : F) - gamma) * C_p * K_damp < C_p * K_damp := by
   have hK_ne : K_damp ≠ 0 := ne_of_gt hK; have h1mg : (0 : F) < (1 : F) - gamma := sub_pos_of_lt hg1
   have hSqA : (0 : F) < sq alpha_piezo := sq_pos_of_ne_zero (ne_of_gt hAlpha)
   have hSqF : (0 : F) < sq F_drive := sq_pos_of_ne_zero (ne_of_gt hF)
@@ -1194,8 +1205,17 @@ theorem invented_m91_strong_electromechanical_coupling_damping_feedback_saturati
               mul_comm (K_damp * (A_c * K_damp))]
       _ = (4 : F) * (sq alpha_piezo * sq F_drive) := by rw [h_ak, div_mul_cancel _ (mul_ne_zero hK_ne hDen_ne)]
   have h_qmax := m91_quadratic_unique_global_max hAc_pos B_c
+  have h_cap_red : ((1 : F) - gamma) * C_p * K_damp < C_p * K_damp := by
+    have h1mg_lt1 : (1 : F) - gamma < 1 := by
+      have hneg : -gamma < 0 := by
+        have h0 := OrderedField.add_lt_add_left hg0 (-gamma)
+        rw [add_zero, neg_add_cancel] at h0; exact h0
+      have h1 := OrderedField.add_lt_add_left hneg (1 : F)
+      rw [add_zero, ← sub_eq_add_neg] at h1; exact h1
+    have hm := mul_lt_mul_of_pos_right h1mg_lt1 (OrderedField.mul_pos hCp hK)
+    rw [one_mul, ← mul_assoc] at hm; exact hm
   refine ⟨(m91_coupled_shaker_damped_amplitude_pos hF hK hAlpha hCp hg1).2.2,
-          ?_, ?_, ?_, ?_⟩
+          ?_, ?_, ?_, ?_, h_cap_red⟩
   · intro V_dc; rw [h_quad_form V_dc, ← h_max_eq]; exact h_qmax.1 V_dc
   · rw [h_quad_form, ← h_opt_eq, ← h_max_eq]; exact h_qmax.2.1
   · intro V_dc hne; rw [h_quad_form V_dc, ← h_max_eq]; apply h_qmax.2.2 V_dc; rw [h_opt_eq]; exact hne
@@ -1390,4 +1410,3 @@ theorem invented_m91_concrete_gamma_0p8_tenfold_1000_percent_piezo_power_witness
         h_id.2.2.2.2.2.2.1, h_std2]
 
 end SynchronizedSwitchHarvestingOnInductorSSHIOver900PercentPiezoBoostModule
-

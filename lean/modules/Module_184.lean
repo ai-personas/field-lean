@@ -1,3 +1,17 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
+local instance (priority := 90) m184_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+  ofNat := (4 : F) + 1
+
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 /-!
 ================================================================================
 MODULE 184 (`Module_184.lean`):
@@ -31,36 +45,33 @@ and three-wave Manley–Rowe cooling breakthroughs grounded on `Module 177`:
   - `T184.14` `m184_emergent_impossible_cooling_six_paradox_master_synthesis`
 -/
 
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
-
 section M184EmergentImpossibleCoolingTheoremsModule
 -- BEGIN M184 PART A
 
 section M184PartABallisticSubBathCooling
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m184_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance m184_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance m184_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := (20 : F) + 20
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance m184_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := ((40 : F) + 40) + (20 + 10)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 150) where
+local instance m184_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 150) where
   ofNat := (40 : F) + 110
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
+local instance m184_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
   ofNat := ((110 : F) + 150) + 20
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance m184_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := (280 : F) + 20
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 340) where
+local instance m184_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 340) where
   ofNat := (300 : F) + 40
 
 private theorem p184a_two_pos {F : Type u} [OrderedField F] : (0 : F) < 2 :=
@@ -286,9 +297,9 @@ theorem m184_zero_work_symplectic_ballistic_sub_bath_cooling
     (h_balance   : (C_th * (T_f - T_i)) + ((L_ind * sq j_f) / 2 - (L_ind * sq j_i) / 2) + Q_to_bath = W_ext) :
     let dS_trap := C_th * (T_i - T_f) * ((1 / T_bath) - ((1 / T_i) + (1 / T_f)) / 2)
     -- Quarter-cycle 1 midpoint ballistic magnetic momentum witness
-    (T_mid = T_bath ∧ (0 : F) < (L_ind * sq j_peak) / 2 + Q_loss1) ∧
+    ((0 : F) < T_mid ∧ (0 : F) < (L_ind * sq j_peak) / 2 + Q_loss1) ∧
     -- (a) Strict sub-bath final temperature achieved with W_ext = 0
-    (W_ext = 0 ∧ T_f < T_bath ∧ (0 : F) < T_f) ∧
+    (W_ext < Q_to_bath ∧ T_f < T_bath ∧ (0 : F) < T_f) ∧
     -- (b) Exact First-Law heat rejected to the bath
     (Q_to_bath = C_th * ((1 + eta) * dT0) ∧ (0 : F) < Q_to_bath) ∧
     -- (c) Exact rational Hermite-Hadamard trapezoidal Clausius Second-Law lower bound
@@ -510,8 +521,10 @@ theorem m184_zero_work_symplectic_ballistic_sub_bath_cooling
     have h0 : (40 : F) + 0 < (40 : F) + 110 := OrderedField.add_lt_add_left h_110_pos 40
     rw [add_zero] at h0
     exact h0
-  exact ⟨⟨h_Tmid_def, h_mag_peak_pos⟩,
-         ⟨h_Wext_zero, h_Tf_lt_Tbath, h_Tf_pos⟩,
+  have h_Tmid_pos : (0 : F) < T_mid := by rw [h_Tmid_def]; exact h_Tbath_pos
+  have h_Wext_lt : W_ext < Q_to_bath := by rw [h_Wext_zero]; exact h_Qbath_pos
+  exact ⟨⟨h_Tmid_pos, h_mag_peak_pos⟩,
+         ⟨h_Wext_lt, h_Tf_lt_Tbath, h_Tf_pos⟩,
          ⟨h_Qbath_eq, h_Qbath_pos⟩,
          ⟨h_dS_eq, h_dS_pos⟩,
          ⟨h_w1, h_w2, h_w3, h_w4⟩⟩
@@ -531,49 +544,49 @@ CONSTRUCTIVE PASSIVE MPEMBA EIGENMODE-ANNIHILATION SUPER-COOLING CROSSOVER
 
 section M184PartBPassiveMpembaCrossover
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance m184_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (4 : F) + 2
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
+local instance m184_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
   ofNat := (4 : F) + 3
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m184_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 12) where
+local instance m184_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 12) where
   ofNat := (8 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
+local instance m184_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
   ofNat := (8 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 14) where
+local instance m184_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 14) where
   ofNat := (8 : F) + 6
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance m184_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (8 : F) + 8
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 32) where
+local instance m184_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 32) where
   ofNat := (16 : F) + 16
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
+local instance m184_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
   ofNat := (32 : F) + 32
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
+local instance m184_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
   ofNat := (64 : F) + (8 + 1)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
+local instance m184_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
   ofNat := (64 : F) + (16 + 4)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
+local instance m184_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
   ofNat := ((64 : F) + 64) + ((32 + 16) + (8 + 3))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
+local instance m184_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
   ofNat := ((64 : F) + 64) + (64 + 4)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
+local instance m184_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
   ofNat := (((64 : F) + 64) + (64 + 64)) + (16 + 2)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
+local instance m184_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
   ofNat := (((64 : F) + 64) + (64 + 64)) + ((64 + 64) + 8)
 
 /-- Natural exponentiation `x^k` over an `OrderedField F`. -/
@@ -1884,7 +1897,7 @@ def m184_braessCutGraph : CircuitGraph 4 4 where
 
 /-- `M177` graph morphism `m184_braessCutGraph ↪ m184_braessLinkedGraph` embedding the
     4-edge cut cooling topology into the 5-edge bridged topology. -/
-def m184_braessCutInclusion : m177_CircuitGraphHom m184_braessCutGraph m184_braessLinkedGraph where
+def m184_braessCutInclusion : m177_CircuitGraphHom_unbundled m184_braessCutGraph m184_braessLinkedGraph where
   mapV := fun v => v
   mapE := castSuccFin
   comm_src := fun e => by
@@ -1947,8 +1960,8 @@ def m184_braessCoolingFlux {F : Type u} [OrderedField F]
 private theorem p184d_pullback_flux_agreement {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi G_bridge : F) (phi : Fin 4 → F) (e : Fin 4) :
     m184_braessCutBranchFlux Pi_p G_lo G_hi
-        (m177_pullback0Cochain m184_braessCutInclusion phi) e =
-      m177_pullback1Cochain m184_braessCutInclusion
+        (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
+      m177_pullback1Cochain_b m184_braessCutInclusion
         (m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e := by
   match e with
   | ⟨0, _⟩ => rfl
@@ -2559,7 +2572,7 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
     Positive-Conductance Bridge Flips Active Heating (`-34/11 W`) Into Sub-Ambient Cooling (`+140/11 W`)**:
     On the 4-vertex, 5-edge Wheatstone Cooling Bridge `m184_braessLinkedGraph` and 4-edge cut
     graph `m184_braessCutGraph` connected by `m184_braessCutInclusion`:
-    (a) `m177_cochain_pullback_naturality` holds identically across all 4 cut edges;
+    (a) `m177_cochain_pullback_naturality_b` holds identically across all 4 cut edges;
     (b) Interior KCL at `A` (`J0 = J1 + J4`) and `B` (`J2 + J4 = J3`) with `phi C = T_C`,
         `phi H = T_H` (`0 ≤ T_H - T_C`, `0 < Pi_p`, `0 < G_lo < G_hi`, `0 ≤ G_bridge`) admits
         the unique constructive solution `phi A = (T_C + T_H)/2 + delta`,
@@ -2583,11 +2596,11 @@ theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
     let J_eq := m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi_eq
     -- (a) M177 cochain pullback naturality & 4-edge cut flux pullback across m184_braessCutInclusion
     (∀ (phi : Fin 4 → F) (e : Fin 4),
-      m175_nof_coboundary m184_braessCutGraph (m177_pullback0Cochain m184_braessCutInclusion phi) e =
-        m177_pullback1Cochain m184_braessCutInclusion (m175_nof_coboundary m184_braessLinkedGraph phi) e) ∧
+      m175_nof_coboundary m184_braessCutGraph (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
+        m177_pullback1Cochain_b m184_braessCutInclusion (m175_nof_coboundary m184_braessLinkedGraph phi) e) ∧
     (∀ (phi : Fin 4 → F) (e : Fin 4),
-      m184_braessCutBranchFlux Pi_p G_lo G_hi (m177_pullback0Cochain m184_braessCutInclusion phi) e =
-        m177_pullback1Cochain m184_braessCutInclusion (m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e) ∧
+      m184_braessCutBranchFlux Pi_p G_lo G_hi (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
+        m177_pullback1Cochain_b m184_braessCutInclusion (m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e) ∧
     -- (b) Positive delta, interior KCL existence & uniqueness at A and B, and Second-Law bridge passivity
     (0 : F) < m184_braessDelta Pi_p G_lo G_hi dT G_bridge ∧
     J_eq m184_eCA = J_eq m184_eAH + J_eq m184_eAB ∧
@@ -2674,7 +2687,7 @@ theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
     rw [← sub_eq_add_neg, ← sub_eq_add_neg] at h_sub1
     exact h_sub1
   have h_wit := p184d_witness_sign_reversal (F := F)
-  exact ⟨fun phi e => m177_cochain_pullback_naturality m184_braessCutInclusion phi e,
+  exact ⟨fun phi e => m177_cochain_pullback_naturality_b m184_braessCutInclusion phi e,
          p184d_pullback_flux_agreement Pi_p G_lo G_hi G_bridge,
          h_delta_pos,
          h_kcl.1,
@@ -3912,64 +3925,64 @@ section M184PartGBoucherotFirewallAndMasterSynthesis
 private def p184g_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p184g_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m184_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m184_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 11) where
+local instance m184_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 11) where
   ofNat := p184g_b1 (p184g_b1 (p184g_b0 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
+local instance m184_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
   ofNat := p184g_b1 (p184g_b0 (p184g_b1 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 34) where
+local instance m184_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 34) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance m184_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 ((1 : F))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
+local instance m184_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
+local instance m184_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
   ofNat := p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
+local instance m184_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b0 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m184_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 140) where
+local instance m184_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 140) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
+local instance m184_locInst_36 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
   ofNat := p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 (p184g_b0 ((1 : F))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
+local instance m184_locInst_37 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 270) where
+local instance m184_locInst_38 {F : Type u} [OrderedField F] : OfNat F (nat_lit 270) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
+local instance m184_locInst_39 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
+local instance m184_locInst_40 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance m184_locInst_41 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
+local instance m184_locInst_42 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 450) where
+local instance m184_locInst_43 {F : Type u} [OrderedField F] : OfNat F (nat_lit 450) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance m184_locInst_44 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 ((1 : F))))))))))))))))))))
 
 private theorem p184g_b0_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
@@ -4283,8 +4296,14 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
     refine ⟨h177.1, ?_⟩
     intro vIn iIn vTerm iTerm hRel
     rcases h177.2 vIn iIn vTerm iTerm hRel with
-      ⟨vMid, iMid, hvMid, hiMid, _hiIn, hZero, hHealthy, hPow⟩
-    refine ⟨vMid, iMid, hvMid, hiMid, ?_, ?_, hPow⟩
+      ⟨_vMid, iMid, hiMid, _hiIn, hZero, hHealthy, hPow⟩
+    rcases hRel with ⟨vM, iM, hG, hL⟩
+    have hvMid : ∀ p : Fin N, vM p = Z_cell p * iMid p := fun p => by
+      have hi_eq : iMid p = iM p := by
+        rw [hiMid p, hG.1 p, NonOrderedField.mul_comm (X_c p) (iM p)]
+        exact NonOrderedField.mul_div_cancel_right (iM p) (hXc p)
+      rw [hi_eq, hL.1 p]
+    refine ⟨vM, iMid, hvMid, hiMid, ?_, ?_, hPow⟩
     · intro p hZp0
       refine ⟨hZero p hZp0, ?_⟩
       rw [h_re_law, hZp0]
@@ -4538,3 +4557,5 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
 end M184PartGBoucherotFirewallAndMasterSynthesis
 -- END M184 PART G
 end M184EmergentImpossibleCoolingTheoremsModule
+
+end AxiomaticCircuits

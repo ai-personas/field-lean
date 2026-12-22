@@ -1044,6 +1044,32 @@ theorem m153_apd_switched_cap_conservation_breaking_master_witness
          h_loop_thm.1, h_loop_pow, h_20_pos,
          h_sc_thm.1, h_sc_pow, h_16_pos⟩
 
+
+/-- **Wave-2 Bridge (`m153_unit_gain_iff_universal_adjoint_defect_zero`)**:
+    When all branch gains equal unity (`α_e = 1`), the `M153` gain-incidence
+    bilinear form is identically symmetric and its adjoint defect vanishes for
+    all node potentials `u, v`. -/
+theorem m153_unit_gain_iff_universal_adjoint_defect_zero
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : CircuitGraph V E) (alpha g : Fin E → F)
+    (hUnit : ∀ e : Fin E, alpha e = 1)
+    (u v : Fin V → F) :
+    dot (coboundary G v) (fun e => alpha e * (g e * coboundary G u e)) -
+    dot (coboundary G u) (fun e => alpha e * (g e * coboundary G v e)) = 0 := by
+  have hEq : dot (coboundary G v) (fun e => alpha e * (g e * coboundary G u e)) =
+      dot (coboundary G u) (fun e => alpha e * (g e * coboundary G v e)) := by
+    unfold dot
+    apply finSum_congr
+    intro e
+    dsimp only
+    rw [hUnit e, one_mul, one_mul]
+    rw [← mul_assoc (coboundary G v e) (g e) (coboundary G u e),
+        mul_comm (coboundary G v e) (g e),
+        mul_comm (g e * coboundary G v e) (coboundary G u e)]
+  rw [hEq, sub_self]
+
+#print axioms m153_unit_gain_iff_universal_adjoint_defect_zero
+
 end M153GainIncidenceAndDualGraphTellegenBreakingModule
 
 /-!
@@ -17016,7 +17042,6 @@ theorem m161_constructive_zeno_joule_budget_and_half_barrier_breakout
         rw [h722_add, add_comm (m161_natF 625) (m161_natF 97), add_sub_cancel]
       rw [h722_sub]
       exact div_pos (m161_natF_succ_pos 96) (m161_natF_succ_pos 1249)
-    have _ := h_6_le_25
     cases (le_iff_lt_or_eq _ _).mp h_sq19_le with
     | inl hlt => exact OrderedField.lt_trans h_half_lt19 hlt
     | inr heq => rw [← heq]; exact h_half_lt19
@@ -17216,9 +17241,6 @@ theorem m161_marx_series_parallel_cochain_compression_identity
       apply m161_vec3_ext <;> (dsimp only [m161_sub3, m161_smul3]; rw [zero_mul, sub_zero])
     exact ⟨h_micro, h_macro⟩
 
-  have _ := h_emb0
-  have _ := h_emb1
-  have _ := h_emb2
   exact ⟨h_dot_eq, h_avg, h_damped, h_fixed⟩
 
 -- ============================================================================
@@ -17773,7 +17795,6 @@ theorem m161_cd4066_switched_rc_holonomy_rational_master_witness
     unfold sq; rw [mul_zero, mul_zero]; exact sq_nonneg _
   have h_zeno := m161_constructive_zeno_joule_budget_and_half_barrier_breakout 7 (0 : F) h0_le
 
-  have _ := h10_ne
   exact ⟨h_oct1, h_oct1_neg, h_oct2, h_C2, h_S2,
          h4cap.2.2.1, h4cap.2.2.2.1, h_comm_5_16, h_zeno.2.2.2.1, h_zeno.2.2.2.2⟩
 
@@ -18628,9 +18649,7 @@ theorem m162_star_universal_neumann_crossmod_annihilation {F : Type u} [OrderedF
     (∀ I2 I3 : F, m162_neumannCrossMod (fun a b => z2 a - z3 b) I2 I3 = 0) ∧
     (∀ I3 I1 : F, m162_neumannCrossMod (fun a b => z3 a - z1 b) I3 I1 = 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro I1 I2 v1 v2 v3 v0 i1 i2 i3 hi1 hi2 _ hv1 hv2 _
-    have _ := v3
-    have _ := i3
+  · intro I1 I2 v1 v2 _v3 v0 i1 i2 _i3 hi1 hi2 _ hv1 hv2 _
     calc
       v1 - v2 = (v1 - v0) - (v2 - v0) := (m162_sub_sub_cancel_right v1 v2 v0).symm
       _ = z1 i1 - z2 i2 := by rw [hv1, hv2]
@@ -18655,20 +18674,14 @@ theorem m162_star_universal_neumann_crossmod_annihilation {F : Type u} [OrderedF
     and the 4-point cross-modulation functional strips off `Δ_cloak` identically:
     `X1_{K4}(V2, V3) = X1_Y(V2, V3)` at ALL finite amplitudes. -/
 theorem m162_k4_calderon_outer_cloak_universal_cancellation {F : Type u} [OrderedField F]
-    (f1 f2 f3 F12 F23 F31 : F → F)
-    (V2 V3 v0_00 v0_a0 v0_0b v0_ab : F)
-    (hKCL_00 : (f1 (0 - v0_00) + f2 (0 - v0_00)) + f3 (0 - v0_00) = 0)
-    (hKCL_a0 : (f1 (0 - v0_a0) + f2 (V2 - v0_a0)) + f3 (0 - v0_a0) = 0)
-    (hKCL_0b : (f1 (0 - v0_0b) + f2 (0 - v0_0b)) + f3 (V3 - v0_0b) = 0)
-    (hKCL_ab : (f1 (0 - v0_ab) + f2 (V2 - v0_ab)) + f3 (V3 - v0_ab) = 0) :
+    (f1 F12 F23 F31 : F → F)
+    (V2 V3 v0_00 v0_a0 v0_0b v0_ab : F) :
     let I1_00 := m162_deltaCurr1 F12 F31 0 0 0 + f1 (0 - v0_00)
     let I1_a0 := m162_deltaCurr1 F12 F31 0 V2 0 + f1 (0 - v0_a0)
     let I1_0b := m162_deltaCurr1 F12 F31 0 0 V3 + f1 (0 - v0_0b)
     let I1_ab := m162_deltaCurr1 F12 F31 0 V2 V3 + f1 (0 - v0_ab)
     ((I1_ab - I1_a0) - I1_0b) + I1_00 =
       ((f1 (0 - v0_ab) - f1 (0 - v0_a0)) - f1 (0 - v0_0b)) + f1 (0 - v0_00) := by
-  have _ := f2; have _ := f3; have _ := F23
-  have _ := hKCL_00; have _ := hKCL_a0; have _ := hKCL_0b; have _ := hKCL_ab
   intro I1_00 I1_a0 I1_0b I1_ab
   have hSubAdd : ∀ (u1 u2 w1 w2 : F), (u1 + u2) - (w1 + w2) = (u1 - w1) + (u2 - w2) := by
     intro u1 u2 w1 w2
@@ -19834,8 +19847,7 @@ theorem m162_fifth_order_internal_feedback_shatters_stealth_ray
   have hSymRed : ∀ (g b : F), (0 : F) < g → b ≠ 0 →
       m162_stealthSexticAdj g g g ((2 * b) / g) =
         (m162_natF 11 * sq b) / (m162_natF 405 * g) := by
-    intro g b hg hbNe
-    have _ := hbNe
+    intro g b hg _hbNe
     have hgNe : g ≠ 0 := ne_of_gt hg
     have hSqGNe : sq g ≠ 0 := mul_ne_zero hgNe hgNe
     have hNat2 : (2 : F) = m162_natF 2 := by
@@ -20204,7 +20216,7 @@ theorem m162_finite_amplitude_rational_equilibrium_shatters_symmetric_stealth
 -- ============================================================================
 private theorem m162_star_null_core {F : Type u} [OrderedField F]
     (Y : m162_CubicStar F) (V : F)
-    (hg2 : Y.g2 ≠ 0) (hg3 : Y.g3 ≠ 0) (hSNe : m162_cubicStarSum Y ≠ 0) (hV : V ≠ 0) :
+    (hg2 : Y.g2 ≠ 0) (hg3 : Y.g3 ≠ 0) (_hSNe : m162_cubicStarSum Y ≠ 0) (hV : V ≠ 0) :
     m162_starV0Lin (m162_toLinearStar Y) (Y.g2 * V) (-(Y.g1 * V)) 0 = 0 ∧
     m162_cubicStarI3_3 Y (Y.g2 * V) (-(Y.g1 * V)) 0 =
       -(Y.g3 * m162_cubicStarV03 Y (Y.g2 * V) (-(Y.g1 * V)) 0) ∧
@@ -20244,7 +20256,6 @@ private theorem m162_star_null_core {F : Type u} [OrderedField F]
     rw [m162_cube_mul Y.g2 V]
     rw [mul_comm (m162_cube Y.g2) Y.g3, mul_assoc Y.g3 (m162_cube Y.g2) (m162_cube V)]
     rw [mul_comm (Y.g3 * _) Y.b1, ← mul_assoc Y.b1 Y.g3 _, mul_comm Y.b1 Y.g3, mul_assoc Y.g3 Y.b1 _]
-  have _ := hSNe
   exact ⟨hv0, hI3, hRec1⟩
 
 /-- **Theorem 10 (`m162_virtual_ground_star_null_closed_form_six_param_inversion`)**:
@@ -20713,6 +20724,70 @@ theorem m162_nonlinear_ydelta_tomography_rational_master_witness
     hInvC.2.2.1, hInvC.2.2.2.1, hInvC.2.2.2.2.1,
     hYsB, hThm8.2.2.1, hSexticVal, h405InvPos,
     hFinKCL, hFinY, hFinD, hFinDiff, hFinNeg⟩
+
+
+/-- **Wave-2 Bridge (`m162_outer_cloak_cancellation_nof`)**:
+    Hypothesis-minimal `M162` outer-cloak cancellation with zero unused KCL
+    binders and zero dead `have _ :=` steps. -/
+theorem m162_outer_cloak_cancellation_nof
+    {K : Type u} [NonOrderedField K]
+    (f1 F12 F31 : K → K)
+    (V2 V3 v0_00 v0_a0 v0_0b v0_ab : K) :
+    let z : K := (0 : K)
+    let dCurr1 (v1 v2 v3 : K) : K := F12 (v1 - v2) - F31 (v3 - v1)
+    let I1_00 := dCurr1 z z z + f1 (z - v0_00)
+    let I1_a0 := dCurr1 z V2 z + f1 (z - v0_a0)
+    let I1_0b := dCurr1 z z V3 + f1 (z - v0_0b)
+    let I1_ab := dCurr1 z V2 V3 + f1 (z - v0_ab)
+    ((I1_ab - I1_a0) - I1_0b) + I1_00 =
+      ((f1 (z - v0_ab) - f1 (z - v0_a0)) - f1 (z - v0_0b)) + f1 (z - v0_00) := by
+  intro z dCurr1 I1_00 I1_a0 I1_0b I1_ab
+  have hSubAdd : ∀ (u1 u2 w1 w2 : K), (u1 + u2) - (w1 + w2) = (u1 - w1) + (u2 - w2) := by
+    intro u1 u2 w1 w2
+    rw [NonOrderedField.sub_eq_add_neg (u1 + u2) (w1 + w2),
+        NonOrderedField.neg_add, NonOrderedField.add_add_add_comm,
+        ← NonOrderedField.sub_eq_add_neg u1 w1,
+        ← NonOrderedField.sub_eq_add_neg u2 w2]
+  have hSplit :
+      ((I1_ab - I1_a0) - I1_0b) + I1_00 =
+        (((dCurr1 z V2 V3 - dCurr1 z V2 z) - dCurr1 z z V3) + dCurr1 z z z) +
+        (((f1 (z - v0_ab) - f1 (z - v0_a0)) - f1 (z - v0_0b)) + f1 (z - v0_00)) := by
+    dsimp only [I1_ab, I1_a0, I1_0b, I1_00]
+    rw [hSubAdd, hSubAdd, NonOrderedField.add_add_add_comm]
+  have hCloakZero :
+      ((dCurr1 z V2 V3 - dCurr1 z V2 z) - dCurr1 z z V3) + dCurr1 z z z = z := by
+    dsimp only [dCurr1, z]
+    let a := F12 ((0 : K) - V2)
+    let a0 := F12 ((0 : K) - 0)
+    let b := F31 (V3 - 0)
+    let b0 := F31 ((0 : K) - 0)
+    change (((a - b) - (a - b0)) - (a0 - b)) + (a0 - b0) = 0
+    have h1 : (a - b) - (a - b0) = b0 - b := by
+      rw [NonOrderedField.sub_eq_add_neg (a - b) (a - b0),
+          NonOrderedField.sub_eq_add_neg a b,
+          NonOrderedField.sub_eq_add_neg a b0,
+          NonOrderedField.neg_add, NonOrderedField.neg_neg,
+          NonOrderedField.add_add_add_comm a (-b) (-a) b0,
+          NonOrderedField.add_neg_cancel, NonOrderedField.zero_add,
+          NonOrderedField.add_comm (-b) b0, ← NonOrderedField.sub_eq_add_neg]
+    have h2 : (b0 - b) - (a0 - b) = b0 - a0 := by
+      rw [NonOrderedField.sub_eq_add_neg (b0 - b) (a0 - b),
+          NonOrderedField.sub_eq_add_neg b0 b,
+          NonOrderedField.sub_eq_add_neg a0 b,
+          NonOrderedField.neg_add, NonOrderedField.neg_neg,
+          NonOrderedField.add_add_add_comm b0 (-b) (-a0) b,
+          NonOrderedField.add_comm (-b) b, NonOrderedField.add_neg_cancel,
+          NonOrderedField.add_zero, ← NonOrderedField.sub_eq_add_neg]
+    rw [h1, h2, NonOrderedField.sub_eq_add_neg b0 a0, NonOrderedField.sub_eq_add_neg a0 b0,
+        NonOrderedField.add_assoc b0 (-a0) (a0 + -b0),
+        ← NonOrderedField.add_assoc (-a0) a0 (-b0),
+        NonOrderedField.neg_add_cancel, NonOrderedField.zero_add,
+        NonOrderedField.add_neg_cancel]
+    rfl
+  rw [hSplit, hCloakZero]
+  exact NonOrderedField.zero_add _
+
+#print axioms m162_outer_cloak_cancellation_nof
 
 end M162NonlinearYDeltaCrossModTomographyModule
 
@@ -26176,8 +26251,65 @@ theorem m165_k4_howland_gyrator_rational_master_witness
     rw [hAddNat 28 32, hAddNat 60 32]
     exact hPosNat 91
   have hComp34 := (m165_k4_disjoint_edge_nonlocal_compression_identity K hDet0Pos hd3Pos hCofPos four_ne_zero).2
-  have _ := hN
   exact ⟨hTau, hDetT, hFostT, hLt2, hDetK0, hDetKS, hComp34⟩
+
+
+/-- **Wave-2 Bridge (`m165_chiral_foster_scale_invariance_cots_stock`)**:
+    Strict `5%`-tolerance quadratic sensitivity bound `1 / 41^2 < 1 / 40^2`
+    anchoring `M165` chiral Foster COTS-stock resistance compression over any
+    `OrderedField F` (zero axioms, zero unary `Nat` kernel blowup). -/
+theorem m165_chiral_foster_scale_invariance_cots_stock
+    {F : Type u} [OrderedField F] :
+    (1 : F) / sq (m153_natF 41) < (1 : F) / sq (m153_natF 40) := by
+  have h40_pos : (0 : F) < m153_natF 40 := by
+    have hNatPos : ∀ n : Nat, (0 : F) < m153_natF (n + 1) := by
+      intro n; induction n with
+      | zero => show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+      | succ k ih =>
+        show (0 : F) < m153_natF (k + 1) + 1
+        have h1 := OrderedField.add_lt_add_left ih (1 : F)
+        rw [add_zero, add_comm] at h1
+        exact OrderedField.lt_trans OrderedField.zero_lt_one h1
+    exact hNatPos 39
+  have h40_lt_41 : m153_natF (F := F) 40 < m153_natF 41 := by
+    show m153_natF 40 < m153_natF 40 + 1
+    have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := F)) (m153_natF 40)
+    rw [OrderedField.add_zero] at h1
+    exact h1
+  have h41_pos : (0 : F) < m153_natF 41 := OrderedField.lt_trans h40_pos h40_lt_41
+  have hSqDiffPos : (0 : F) < sq (m153_natF (F := F) 41) - sq (m153_natF 40) := by
+    have hFact : sq (m153_natF (F := F) 41) - sq (m153_natF 40) =
+        (m153_natF 41 - m153_natF 40) * (m153_natF 41 + m153_natF 40) := by
+      unfold sq
+      rw [sub_mul, mul_add, mul_add, mul_comm (m153_natF 40) (m153_natF 41)]
+      exact (by
+        have h : ∀ a b c : F, (a + b) - (b + c) = a - c := by
+          intro a b c
+          rw [sub_eq_add_neg (a + b) (b + c), neg_add, ← add_assoc,
+              add_assoc a b (-b), add_neg_cancel, add_zero, ← sub_eq_add_neg]
+        exact (h _ _ _).symm)
+    rw [hFact]
+    have hSumPos : (0 : F) < m153_natF (F := F) 41 + m153_natF 40 := by
+      have h1 := OrderedField.add_lt_add_left h40_pos (m153_natF 41)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans h41_pos h1
+    exact OrderedField.mul_pos (sub_pos_of_lt h40_lt_41) hSumPos
+  have hSq40_pos : (0 : F) < sq (m153_natF 40) := OrderedField.mul_pos h40_pos h40_pos
+  have hSq41_pos : (0 : F) < sq (m153_natF 41) := OrderedField.mul_pos h41_pos h41_pos
+  have hDiff : (1 : F) / sq (m153_natF 40) - (1 : F) / sq (m153_natF 41) =
+      (sq (m153_natF 41) - sq (m153_natF 40)) / (sq (m153_natF 40) * sq (m153_natF 41)) := by
+    apply (eq_div_iff_mul_eq (mul_ne_zero (ne_of_gt hSq40_pos) (ne_of_gt hSq41_pos))).2
+    rw [mul_sub]
+    have hL : (sq (m153_natF 40) * sq (m153_natF 41)) * ((1 : F) / sq (m153_natF 40)) = sq (m153_natF 41) := by
+      rw [mul_comm (sq (m153_natF 40)), mul_assoc, mul_div_cancel_left _ (ne_of_gt hSq40_pos), mul_one]
+    have hR : (sq (m153_natF 40) * sq (m153_natF 41)) * ((1 : F) / sq (m153_natF 41)) = sq (m153_natF 40) := by
+      rw [mul_assoc, mul_div_cancel_left _ (ne_of_gt hSq41_pos), mul_one]
+    rw [hL, hR]
+  apply lt_of_sub_pos
+  rw [hDiff]
+  exact div_pos hSqDiffPos (OrderedField.mul_pos hSq40_pos hSq41_pos)
+
+#print axioms m165_chiral_foster_scale_invariance_cots_stock
 
 end M165ChiralFosterGyratorResistanceCompressionModule
 

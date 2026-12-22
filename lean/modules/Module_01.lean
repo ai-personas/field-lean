@@ -38,6 +38,9 @@ instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1) where
 instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 2) where
   ofNat := OrderedField.one + OrderedField.one
 
+instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
+  ofNat := (OrderedField.one + OrderedField.one) + OrderedField.one
+
 instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 4) where
   ofNat := (OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)
 

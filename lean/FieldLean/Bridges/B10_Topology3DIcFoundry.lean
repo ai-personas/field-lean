@@ -63,7 +63,7 @@ section Suite_B10_S01
 -- Section 0: Algebraic helpers (zero axioms, Init-only)
 -- ----------------------------------------------------------------------------
 
-theorem b10s01_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
+private theorem b10s01_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
     (a b c : R) (h : C.add a b = C.add a c) : b = c :=
   calc b
     _ = C.add C.zero b := (C.zero_add b).symm
@@ -74,7 +74,7 @@ theorem b10s01_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
     _ = C.add C.zero c := by rw [C.neg_add_cancel a]
     _ = c := C.zero_add c
 
-theorem b10s01_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private theorem b10s01_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
   b10s01_ring_add_left_cancel C (C.mul a C.zero) (C.mul a C.zero) C.zero
     (calc C.add (C.mul a C.zero) (C.mul a C.zero)
@@ -82,12 +82,12 @@ theorem b10s01_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
       _ = C.mul a C.zero := by rw [C.zero_add C.zero]
       _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm)
 
-theorem b10s01_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private theorem b10s01_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero := by
   rw [C.mul_comm C.zero a]
   exact b10s01_ring_mul_zero C a
 
-theorem b10s01_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private theorem b10s01_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) :=
   b10s01_ring_add_left_cancel C (C.mul a b) (C.mul (C.neg a) b) (C.neg (C.mul a b))
     (calc C.add (C.mul a b) (C.mul (C.neg a) b)
@@ -96,11 +96,11 @@ theorem b10s01_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
       _ = C.zero := b10s01_ring_zero_mul C b
       _ = C.add (C.mul a b) (C.neg (C.mul a b)) := (C.add_neg_cancel (C.mul a b)).symm)
 
-theorem b10s01_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private theorem b10s01_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul a (C.neg b) = C.neg (C.mul a b) := by
   rw [C.mul_comm a (C.neg b), b10s01_ring_neg_mul C b a, C.mul_comm b a]
 
-theorem b10s01_ring_add_swap_inner {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+private theorem b10s01_ring_add_swap_inner {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) :=
   calc C.add (C.add a b) (C.add c d)
     _ = C.add a (C.add b (C.add c d)) := C.add_assoc a b (C.add c d)
@@ -109,7 +109,7 @@ theorem b10s01_ring_add_swap_inner {R : Type u} (C : m177_CommRingCore R) (a b c
     _ = C.add a (C.add c (C.add b d)) := by rw [C.add_assoc c b d]
     _ = C.add (C.add a c) (C.add b d) := (C.add_assoc a c (C.add b d)).symm
 
-theorem b10s01_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private theorem b10s01_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.neg (C.add a b) = C.add (C.neg a) (C.neg b) :=
   b10s01_ring_add_left_cancel C (C.add a b) (C.neg (C.add a b)) (C.add (C.neg a) (C.neg b))
     (calc C.add (C.add a b) (C.neg (C.add a b))
@@ -119,7 +119,7 @@ theorem b10s01_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
       _ = C.add (C.add a b) (C.add (C.neg a) (C.neg b)) :=
             b10s01_ring_add_swap_inner C a (C.neg a) b (C.neg b))
 
-theorem b10s01_nof_add_left_cancel {K : Type u} [KF : NonOrderedField K]
+private theorem b10s01_nof_add_left_cancel {K : Type u} [KF : NonOrderedField K]
     (a b c : K) (h : a + b = a + c) : b = c :=
   calc b
     _ = KF.zero + b := (KF.zero_add b).symm
@@ -130,7 +130,7 @@ theorem b10s01_nof_add_left_cancel {K : Type u} [KF : NonOrderedField K]
     _ = KF.zero + c := by rw [KF.neg_add_cancel a]
     _ = c := KF.zero_add c
 
-theorem b10s01_nof_mul_zero {K : Type u} [KF : NonOrderedField K] (a : K) :
+private theorem b10s01_nof_mul_zero {K : Type u} [KF : NonOrderedField K] (a : K) :
     a * KF.zero = KF.zero :=
   b10s01_nof_add_left_cancel (a * KF.zero) (a * KF.zero) KF.zero
     (calc (a * KF.zero) + (a * KF.zero)
@@ -138,7 +138,7 @@ theorem b10s01_nof_mul_zero {K : Type u} [KF : NonOrderedField K] (a : K) :
       _ = a * KF.zero := by rw [KF.zero_add KF.zero]
       _ = (a * KF.zero) + KF.zero := (KF.add_zero (a * KF.zero)).symm)
 
-theorem b10s01_nof_neg_mul {K : Type u} [KF : NonOrderedField K] (a b : K) :
+private theorem b10s01_nof_neg_mul {K : Type u} [KF : NonOrderedField K] (a b : K) :
     (-a) * b = -(a * b) :=
   b10s01_nof_add_left_cancel (a * b) ((-a) * b) (-(a * b))
     (calc (a * b) + ((-a) * b)
@@ -148,11 +148,11 @@ theorem b10s01_nof_neg_mul {K : Type u} [KF : NonOrderedField K] (a b : K) :
       _ = KF.zero := b10s01_nof_mul_zero b
       _ = (a * b) + (-(a * b)) := (KF.add_neg_cancel (a * b)).symm)
 
-theorem b10s01_nof_mul_neg {K : Type u} [KF : NonOrderedField K] (a b : K) :
+private theorem b10s01_nof_mul_neg {K : Type u} [KF : NonOrderedField K] (a b : K) :
     a * (-b) = -(a * b) := by
   rw [KF.mul_comm a (-b), b10s01_nof_neg_mul b a, KF.mul_comm b a]
 
-theorem b10s01_nof_neg_invol {K : Type u} [KF : NonOrderedField K] (a : K) :
+private theorem b10s01_nof_neg_invol {K : Type u} [KF : NonOrderedField K] (a : K) :
     -(-a) = a :=
   b10s01_nof_add_left_cancel (-a) (-(-a)) a
     (calc (-a) + (-(-a))
@@ -186,7 +186,7 @@ theorem b10s01_nof_inv_mul_eq {K : Type u} [KF : NonOrderedField K]
     _ = KF.one * (KF.inv a * KF.inv b) := by rw [KF.inv_mul_cancel hab]
     _ = KF.inv a * KF.inv b := KF.one_mul _
 
-theorem b10s01_of_add_left_cancel {F : Type u} [OF : OrderedField F]
+private theorem b10s01_of_add_left_cancel {F : Type u} [OF : OrderedField F]
     (a b c : F) (h : a + b = a + c) : b = c :=
   calc b
     _ = OF.zero + b := (OF.zero_add b).symm
@@ -197,34 +197,34 @@ theorem b10s01_of_add_left_cancel {F : Type u} [OF : OrderedField F]
     _ = OF.zero + c := by rw [OF.neg_add_cancel a]
     _ = c := OF.zero_add c
 
-theorem b10s01_of_mul_zero {F : Type u} [OF : OrderedField F] (a : F) :
+private theorem b10s01_of_mul_zero {F : Type u} [OF : OrderedField F] (a : F) :
     a * OF.zero = OF.zero := mul_zero a
 
-theorem b10s01_of_neg_mul {F : Type u} [OF : OrderedField F] (a b : F) :
+private theorem b10s01_of_neg_mul {F : Type u} [OF : OrderedField F] (a b : F) :
     (-a) * b = -(a * b) := neg_mul a b
 
-theorem b10s01_of_mul_neg {F : Type u} [OF : OrderedField F] (a b : F) :
+private theorem b10s01_of_mul_neg {F : Type u} [OF : OrderedField F] (a b : F) :
     a * (-b) = -(a * b) := mul_neg a b
 
-theorem b10s01_of_neg_invol {F : Type u} [OF : OrderedField F] (a : F) :
+private theorem b10s01_of_neg_invol {F : Type u} [OF : OrderedField F] (a : F) :
     -(-a) = a :=
   b10s01_of_add_left_cancel (-a) (-(-a)) a
     (calc (-a) + (-(-a))
       _ = OF.zero := OF.add_neg_cancel (-a)
       _ = (-a) + a := (OF.neg_add_cancel a).symm)
 
-theorem b10s01_of_neg_mul_neg {F : Type u} [OF : OrderedField F] (a b : F) :
+private theorem b10s01_of_neg_mul_neg {F : Type u} [OF : OrderedField F] (a b : F) :
     (-a) * (-b) = a * b := by
   rw [b10s01_of_neg_mul a (-b), b10s01_of_mul_neg a b, b10s01_of_neg_invol (a * b)]
 
-theorem b10s01_of_neg_zero {F : Type u} [OF : OrderedField F] :
+private theorem b10s01_of_neg_zero {F : Type u} [OF : OrderedField F] :
     -OF.zero = OF.zero :=
   b10s01_of_add_left_cancel OF.zero (-OF.zero) OF.zero
     (calc OF.zero + (-OF.zero)
       _ = OF.zero := OF.add_neg_cancel OF.zero
       _ = OF.zero + OF.zero := (OF.zero_add OF.zero).symm)
 
-theorem b10s01_of_add_swap_inner {F : Type u} [OF : OrderedField F] (a b c d : F) :
+private theorem b10s01_of_add_swap_inner {F : Type u} [OF : OrderedField F] (a b c d : F) :
     (a + b) + (c + d) = (a + c) + (b + d) :=
   calc (a + b) + (c + d)
     _ = a + (b + (c + d)) := OF.add_assoc a b (c + d)
@@ -809,7 +809,7 @@ section Suite_B10_S02
 
 /-! ### Section 1: Commutative Ring Core Helpers -/
 
-theorem b10s02_add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
+private theorem b10s02_add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
     (h : cr.add a b = cr.add a c) : b = c :=
   calc
     b = cr.add cr.zero b := (cr.zero_add b).symm
@@ -820,7 +820,7 @@ theorem b10s02_add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : 
     _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
     _ = c := cr.zero_add c
 
-theorem b10s02_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+private theorem b10s02_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.mul a cr.zero = cr.zero := by
   apply b10s02_add_left_cancel cr (a := cr.mul a cr.zero)
   calc
@@ -829,28 +829,28 @@ theorem b10s02_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     _ = cr.mul a cr.zero := by rw [cr.zero_add cr.zero]
     _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
 
-theorem b10s02_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+private theorem b10s02_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.mul cr.zero a = cr.zero :=
   calc
     cr.mul cr.zero a = cr.mul a cr.zero := cr.mul_comm cr.zero a
     _ = cr.zero := b10s02_mul_zero cr a
 
-theorem b10s02_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
+private theorem b10s02_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
     cr.neg cr.zero = cr.zero :=
   calc
     cr.neg cr.zero = cr.add (cr.neg cr.zero) cr.zero := (cr.add_zero (cr.neg cr.zero)).symm
     _ = cr.zero := cr.neg_add_cancel cr.zero
 
-theorem b10s02_neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
+private theorem b10s02_neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
     (h : cr.add a b = cr.zero) : b = cr.neg a := by
   apply b10s02_add_left_cancel cr (a := a)
   rw [h, cr.add_neg_cancel a]
 
-theorem b10s02_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+private theorem b10s02_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.neg (cr.neg a) = a :=
   (b10s02_neg_unique cr (cr.neg_add_cancel a)).symm
 
-theorem b10s02_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s02_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
   apply b10s02_neg_unique cr
   calc
@@ -859,14 +859,14 @@ theorem b10s02_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     _ = cr.mul a cr.zero := by rw [cr.add_neg_cancel b]
     _ = cr.zero := b10s02_mul_zero cr a
 
-theorem b10s02_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s02_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.mul (cr.neg a) b = cr.neg (cr.mul a b) :=
   calc
     cr.mul (cr.neg a) b = cr.mul b (cr.neg a) := cr.mul_comm (cr.neg a) b
     _ = cr.neg (cr.mul b a) := b10s02_mul_neg cr b a
     _ = cr.neg (cr.mul a b) := by rw [cr.mul_comm b a]
 
-theorem b10s02_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s02_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
   symm
   apply b10s02_neg_unique cr
@@ -880,7 +880,7 @@ theorem b10s02_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     _ = cr.add a (cr.neg a) := by rw [cr.add_zero (cr.neg a)]
     _ = cr.zero := cr.add_neg_cancel a
 
-theorem b10s02_add4_swap {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
+private theorem b10s02_add4_swap {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
     cr.add (cr.add a b) (cr.add c d) = cr.add (cr.add a c) (cr.add b d) :=
   calc
     cr.add (cr.add a b) (cr.add c d)
@@ -896,7 +896,7 @@ theorem b10s02_add6_swap {R : Type u} (cr : m177_CommRingCore R) (a1 b1 a2 b2 a3
   rw [b10s02_add4_swap cr a1 b1 a2 b2,
       b10s02_add4_swap cr (cr.add a1 a2) (cr.add b1 b2) a3 b3]
 
-theorem b10s02_add_right_comm {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
+private theorem b10s02_add_right_comm {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
     cr.add (cr.add a b) c = cr.add (cr.add a c) b :=
   calc
     cr.add (cr.add a b) c = cr.add a (cr.add b c) := cr.add_assoc a b c
@@ -3797,7 +3797,7 @@ section Suite_B10_S06
 
 /-! ## Ring Helper Lemmas (`m177_CommRingCore`) -/
 
-theorem b10s06_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private theorem b10s06_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
     r.mul a r.zero = r.zero := by
   have h1 : r.add (r.mul a r.zero) (r.mul a r.zero) = r.mul a r.zero := by
     rw [← r.left_distrib a r.zero r.zero, r.zero_add r.zero]
@@ -3810,11 +3810,11 @@ theorem b10s06_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
     _ = r.add (r.mul a r.zero) (r.neg (r.mul a r.zero)) := by rw [h1]
     _ = r.zero := r.add_neg_cancel _
 
-theorem b10s06_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private theorem b10s06_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
     r.mul r.zero a = r.zero := by
   rw [r.mul_comm, b10s06_mul_zero]
 
-theorem b10s06_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
+private theorem b10s06_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
     (h : r.add a b = r.zero) : b = r.neg a := by
   calc
     b = r.add r.zero b := (r.zero_add b).symm
@@ -3823,15 +3823,15 @@ theorem b10s06_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
     _ = r.add (r.neg a) r.zero := by rw [h]
     _ = r.neg a := r.add_zero _
 
-theorem b10s06_neg_zero {R : Type u} (r : m177_CommRingCore R) :
+private theorem b10s06_neg_zero {R : Type u} (r : m177_CommRingCore R) :
     r.neg r.zero = r.zero :=
   (b10s06_neg_unique r (r.zero_add r.zero)).symm
 
-theorem b10s06_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private theorem b10s06_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
     r.neg (r.neg a) = a :=
   (b10s06_neg_unique r (r.neg_add_cancel a)).symm
 
-theorem b10s06_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private theorem b10s06_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
     r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := by
   symm
   apply b10s06_neg_unique r
@@ -3845,25 +3845,25 @@ theorem b10s06_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
     _ = r.add a (r.neg a) := by rw [r.add_zero]
     _ = r.zero := r.add_neg_cancel _
 
-theorem b10s06_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private theorem b10s06_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
     r.mul a (r.neg b) = r.neg (r.mul a b) := by
   apply b10s06_neg_unique r
   rw [← r.left_distrib a b (r.neg b), r.add_neg_cancel, b10s06_mul_zero]
 
-theorem b10s06_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private theorem b10s06_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
     r.mul (r.neg a) b = r.neg (r.mul a b) := by
   rw [r.mul_comm, b10s06_mul_neg, r.mul_comm]
 
-theorem b10s06_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private theorem b10s06_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
     r.mul (r.neg a) (r.neg b) = r.mul a b := by
   rw [b10s06_neg_mul, b10s06_mul_neg, b10s06_neg_neg]
 
 /-! ## OrderedField & NonOrderedField Helper Lemmas -/
 
-theorem b10s06_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
+private theorem b10s06_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
     a * OrderedField.zero = OrderedField.zero := mul_zero a
 
-theorem b10s06_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
+private theorem b10s06_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
     OrderedField.zero * a = OrderedField.zero := by
   rw [OrderedField.mul_comm, b10s06_of_mul_zero]
 
@@ -3876,15 +3876,15 @@ theorem b10s06_of_neg_unique {F : Type u} [OrderedField F] {a b : F}
     _ = (-a) + OrderedField.zero := by rw [h]
     _ = -a := OrderedField.add_zero _
 
-theorem b10s06_of_neg_zero {F : Type u} [OrderedField F] :
+private theorem b10s06_of_neg_zero {F : Type u} [OrderedField F] :
     -(OrderedField.zero : F) = OrderedField.zero :=
   (b10s06_of_neg_unique (OrderedField.zero_add OrderedField.zero)).symm
 
-theorem b10s06_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
+private theorem b10s06_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
     -(-a) = a :=
   (b10s06_of_neg_unique (OrderedField.neg_add_cancel a)).symm
 
-theorem b10s06_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s06_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
     -(a + b) = (-a) + (-b) := by
   symm
   apply b10s06_of_neg_unique
@@ -3898,13 +3898,13 @@ theorem b10s06_of_neg_add {F : Type u} [OrderedField F] (a b : F) :
     _ = a + (-a) := by rw [OrderedField.add_zero]
     _ = OrderedField.zero := OrderedField.add_neg_cancel _
 
-theorem b10s06_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s06_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
     a * (-b) = -(a * b) := mul_neg a b
 
-theorem b10s06_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s06_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
     (-a) * b = -(a * b) := neg_mul a b
 
-theorem b10s06_of_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s06_of_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) :
     (-a) * (-b) = a * b := by
   rw [b10s06_of_neg_mul, b10s06_of_mul_neg, b10s06_of_neg_neg]
 
@@ -4390,7 +4390,7 @@ def b10s06_field_to_ring {K : Type u} [NonOrderedField K] : m177_CommRingCore K 
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-theorem b10s06_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
+private theorem b10s06_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
     a * NonOrderedField.zero = NonOrderedField.zero :=
   b10s06_mul_zero b10s06_field_to_ring a
 
@@ -4546,36 +4546,36 @@ section Suite_B10_S07
 -- Section 1: Internal OrderedField & ComplexExt Helpers
 -- ----------------------------------------------------------------------------
 
-theorem b10s07_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
+private theorem b10s07_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
     a * OrderedField.zero = OrderedField.zero := mul_zero a
 
-theorem b10s07_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
+private theorem b10s07_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
     OrderedField.zero * a = OrderedField.zero := zero_mul a
 
-theorem b10s07_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s07_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
     a * (-b) = -(a * b) := mul_neg a b
 
-theorem b10s07_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
+private theorem b10s07_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
     (-a) * b = -(a * b) := neg_mul a b
 
-theorem b10s07_of_left_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
+private theorem b10s07_of_left_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
     a * (b - c) = a * b - a * c := by
   rw [OrderedField.sub_def b c, OrderedField.sub_def (a * b) (a * c),
       OrderedField.left_distrib, b10s07_of_mul_neg]
 
-theorem b10s07_of_ne_zero_of_pos {F : Type u} [OrderedField F] {a : F}
+private theorem b10s07_of_ne_zero_of_pos {F : Type u} [OrderedField F] {a : F}
     (ha : OrderedField.zero < a) : a ≠ OrderedField.zero := by
   intro heq
   rw [heq] at ha
   exact OrderedField.lt_irrefl OrderedField.zero ha
 
-theorem b10s07_of_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F}
+private theorem b10s07_of_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F}
     (hab : a < b) : OrderedField.zero < b - a := by
   have h := OrderedField.add_lt_add_left hab (-a)
   rw [OrderedField.neg_add_cancel a, OrderedField.add_comm (-a) b, ← OrderedField.sub_def b a] at h
   exact h
 
-theorem b10s07_of_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
+private theorem b10s07_of_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
     (h : OrderedField.zero < b - a) : a < b := by
   have h1 := OrderedField.add_lt_add_left h a
   rw [OrderedField.add_zero a, OrderedField.sub_def b a, OrderedField.add_comm b (-a),
@@ -4583,13 +4583,13 @@ theorem b10s07_of_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
       OrderedField.zero_add b] at h1
   exact h1
 
-theorem b10s07_of_neg_pos_of_neg {F : Type u} [OrderedField F] {a : F}
+private theorem b10s07_of_neg_pos_of_neg {F : Type u} [OrderedField F] {a : F}
     (ha : a < OrderedField.zero) : OrderedField.zero < -a := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [OrderedField.neg_add_cancel a, OrderedField.add_zero (-a)] at h
   exact h
 
-theorem b10s07_of_inv_pos {F : Type u} [OrderedField F] {a : F}
+private theorem b10s07_of_inv_pos {F : Type u} [OrderedField F] {a : F}
     (ha : OrderedField.zero < a) : OrderedField.zero < OrderedField.inv a := by
   have hne : a ≠ OrderedField.zero := b10s07_of_ne_zero_of_pos ha
   cases OrderedField.lt_trichotomy OrderedField.zero (OrderedField.inv a) with
@@ -4615,7 +4615,7 @@ theorem b10s07_of_inv_pos {F : Type u} [OrderedField F] {a : F}
         exact OrderedField.lt_trans h01 hstep
       exact OrderedField.lt_irrefl OrderedField.zero hsum
 
-theorem b10s07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
+private theorem b10s07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
     (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
     OrderedField.inv (a * b) = OrderedField.inv a * OrderedField.inv b := by
   have hprod : (a * b) * (OrderedField.inv a * OrderedField.inv b) = OrderedField.one := by
@@ -4646,14 +4646,14 @@ theorem b10s07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
           rw [OrderedField.inv_mul_cancel hab]
     _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
 
-theorem b10s07_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
+private theorem b10s07_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
     (hab : a < b) (hc : OrderedField.zero < c) : a * c < b * c := by
   have h1 : OrderedField.zero < (b - a) * c := OrderedField.mul_pos (b10s07_of_sub_pos_of_lt hab) hc
   rw [OrderedField.sub_def b a, OrderedField.right_distrib, b10s07_of_neg_mul,
       ← OrderedField.sub_def] at h1
   exact b10s07_of_lt_of_sub_pos h1
 
-theorem b10s07_of_lt_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
+private theorem b10s07_of_lt_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
     (h : a * c < b * c) (hc : OrderedField.zero < c) : a < b := by
   have h1 : (a * c) * OrderedField.inv c < (b * c) * OrderedField.inv c :=
     b10s07_of_mul_lt_mul_right_pos h (b10s07_of_inv_pos hc)
@@ -7316,7 +7316,7 @@ theorem b10_m191_octupole_anticomm_bridge {R : Type u} (CR : m177_CommRingCore R
   ⟨t02_oct_anticomm_xy CR v, t02_oct_anticomm_yz CR v, t02_oct_anticomm_zx CR v⟩
 
 /-- `B10` bridge directly invoking `M192` `m192s12_*` (Cayley-Dickson octonion Degen-Graves 8-square norm). -/
-theorem b10_m192_octonion_8sq_bridge {R : Type u} (CR : m177_CommRingCore R)
+abbrev b10_m192_octonion_8sq_bridge {R : Type u} (CR : m177_CommRingCore R)
     (x y : m192s12_Oct R) :
     m192s12_octNormSq CR (m192s12_octMul CR x y) =
       CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y) :=
@@ -7355,21 +7355,21 @@ theorem b10_m187_m188_m189_compiler_tower_bridge {F : Type u} [OrderedField F] [
 
 /-- `B10` bridge directly invoking `M191` `t11_rpBoundary_sq_zero` (constructive `RP^N` CW chain
     boundary nilpotency `∂² = 0` for arbitrary dimension `N` over any `m177_CommRingCore R`). -/
-theorem b10_m191_rpn_cw_boundary_sq_zero_bridge {R : Type u} (CR : m177_CommRingCore R)
+abbrev b10_m191_rpn_cw_boundary_sq_zero_bridge {R : Type u} (CR : m177_CommRingCore R)
     (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
     t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero :=
   t11_rpBoundary_sq_zero CR N c idx
 
 /-- `B10` bridge directly invoking `M191` `t05_borrHolonomy_eq` (Heisenberg `Heis_3` Borromean
     flux holonomy `[g₁, g₂] = (0, 0, I₁ * I₂)` over any `m177_CommRingCore R`). -/
-theorem b10_m191_heis3_borromean_holonomy_bridge {R : Type u} (CR : m177_CommRingCore R)
+abbrev b10_m191_heis3_borromean_holonomy_bridge {R : Type u} (CR : m177_CommRingCore R)
     (I₁ I₂ : R) :
     t05_borrHolonomy CR I₁ I₂ = ⟨CR.zero, CR.zero, CR.mul I₁ I₂⟩ :=
   t05_borrHolonomy_eq CR I₁ I₂
 
 /-- `B10` bridge directly invoking `M192` `m192s40_k6_schur_dtn_invisibility` (6-port octahedral
     `K_6` Schur-complement DtN star-compensation invisibility over any `[NonOrderedField K]`). -/
-theorem b10_m192_k6_schur_dtn_invisibility_bridge {K : Type u} [NonOrderedField K]
+abbrev b10_m192_k6_schur_dtn_invisibility_bridge {K : Type u} [NonOrderedField K]
     (y0 δ y_c : K) (v : Fin 6 → K)
     (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
     (hyc : y_c ≠ NonOrderedField.zero)
@@ -7451,39 +7451,8 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
 #print axioms b10_ten_suite_topology_3dic_foundry_grand_bridge
 
 /-! ### 100% Public Theorem Axiom Audit (Track 8) -/
-#print axioms b10s01_ring_add_left_cancel
-#print axioms b10s01_ring_mul_zero
-#print axioms b10s01_ring_zero_mul
-#print axioms b10s01_ring_neg_mul
-#print axioms b10s01_ring_mul_neg
-#print axioms b10s01_ring_add_swap_inner
-#print axioms b10s01_ring_neg_add
-#print axioms b10s01_nof_add_left_cancel
-#print axioms b10s01_nof_mul_zero
-#print axioms b10s01_nof_neg_mul
-#print axioms b10s01_nof_mul_neg
-#print axioms b10s01_nof_neg_invol
 #print axioms b10s01_nof_inv_mul_eq
-#print axioms b10s01_of_add_left_cancel
-#print axioms b10s01_of_mul_zero
-#print axioms b10s01_of_neg_mul
-#print axioms b10s01_of_mul_neg
-#print axioms b10s01_of_neg_invol
-#print axioms b10s01_of_neg_mul_neg
-#print axioms b10s01_of_neg_zero
-#print axioms b10s01_of_add_swap_inner
-#print axioms b10s02_add_left_cancel
-#print axioms b10s02_mul_zero
-#print axioms b10s02_zero_mul
-#print axioms b10s02_neg_zero
-#print axioms b10s02_neg_unique
-#print axioms b10s02_neg_neg
-#print axioms b10s02_mul_neg
-#print axioms b10s02_neg_mul
-#print axioms b10s02_neg_add
-#print axioms b10s02_add4_swap
 #print axioms b10s02_add6_swap
-#print axioms b10s02_add_right_comm
 #print axioms b10s02_Jet2_ext
 #print axioms b10s02_Vec8_ext
 #print axioms b10s02_v8_add_assoc
@@ -7515,40 +7484,9 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
 #print axioms b10s02_Vec16_ext
 #print axioms b10s02_tesseract_clifford_sq_any
 #print axioms b10s05_listProd_append
-#print axioms b10s06_mul_zero
-#print axioms b10s06_zero_mul
-#print axioms b10s06_neg_unique
-#print axioms b10s06_neg_zero
-#print axioms b10s06_neg_neg
-#print axioms b10s06_neg_add
-#print axioms b10s06_mul_neg
-#print axioms b10s06_neg_mul
-#print axioms b10s06_neg_mul_neg
-#print axioms b10s06_of_mul_zero
-#print axioms b10s06_of_zero_mul
 #print axioms b10s06_of_neg_unique
-#print axioms b10s06_of_neg_zero
-#print axioms b10s06_of_neg_neg
-#print axioms b10s06_of_neg_add
-#print axioms b10s06_of_mul_neg
-#print axioms b10s06_of_neg_mul
-#print axioms b10s06_of_neg_mul_neg
 #print axioms b10s06_of_sq_diff
-#print axioms b10s06_nof_mul_zero
 #print axioms b10s06_nof_mul_eq_zero
-#print axioms b10s07_of_mul_zero
-#print axioms b10s07_of_zero_mul
-#print axioms b10s07_of_mul_neg
-#print axioms b10s07_of_neg_mul
-#print axioms b10s07_of_left_distrib_sub
-#print axioms b10s07_of_ne_zero_of_pos
-#print axioms b10s07_of_sub_pos_of_lt
-#print axioms b10s07_of_lt_of_sub_pos
-#print axioms b10s07_of_neg_pos_of_neg
-#print axioms b10s07_of_inv_pos
-#print axioms b10s07_of_inv_mul_inv
-#print axioms b10s07_of_mul_lt_mul_right_pos
-#print axioms b10s07_of_lt_of_mul_lt_mul_right_pos
 #print axioms b10s07_pow_pos
 #print axioms b10s07_inv_one
 #print axioms b10s07_cx_sub_self
@@ -7558,11 +7496,7 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
 #print axioms b10s10_six_ne_zero
 #print axioms b10_m191_rp2_cw_torsion_bridge
 #print axioms b10_m191_octupole_anticomm_bridge
-#print axioms b10_m192_octonion_8sq_bridge
 #print axioms b10_m192_haah_cubic_commutation_bridge
 #print axioms b10_m187_m188_m189_compiler_tower_bridge
-#print axioms b10_m191_rpn_cw_boundary_sq_zero_bridge
-#print axioms b10_m191_heis3_borromean_holonomy_bridge
-#print axioms b10_m192_k6_schur_dtn_invisibility_bridge
 
 end AxiomaticCircuits

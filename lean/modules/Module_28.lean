@@ -6,20 +6,20 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Local Algebraic & Order Helpers (`m25_*`, `Init`-Only, Zero `Classical.choice`) -/
 
-theorem m25_two_mul (x : F) : 2 * x = x + x := by
+private theorem m25_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m25_mul_two (x : F) : x * 2 = x + x := by
+private theorem m25_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m25_two_mul]
 
-theorem m25_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m25_half_add_half (x : F) : x / 2 + x / 2 = x := by
   rw [← m25_mul_two (x / 2), div_mul_cancel x two_ne_zero]
 
-theorem m25_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m25_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m25_neg_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ 0 := by
+private theorem m25_neg_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ 0 := by
   intro h0
   exact hx (eq_zero_of_neg_eq_zero h0)
 
@@ -27,20 +27,20 @@ theorem m25_sub_ne_zero_of_ne {a b : F} (h : a ≠ b) : a - b ≠ 0 := by
   intro h0
   exact h (sub_eq_zero_iff.mp h0)
 
-theorem m25_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
+private theorem m25_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
     exact OrderedField.add_lt_add_left hab c
   have h2 : b + c < b + d := OrderedField.add_lt_add_left hcd b
   exact OrderedField.lt_trans h1 h2
 
-theorem m25_lt_of_mul_pos_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) : a < b := by
+private theorem m25_lt_of_mul_pos_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) : a < b := by
   have h1 := mul_lt_mul_of_pos_right h (inv_pos hc)
   rw [← div_eq_mul_inv (a * c) c, ← div_eq_mul_inv (b * c) c,
       mul_div_cancel_right a (ne_of_gt hc), mul_div_cancel_right b (ne_of_gt hc)] at h1
   exact h1
 
-theorem m25_lt_of_mul_pos_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) : a < b := by
+private theorem m25_lt_of_mul_pos_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) : a < b := by
   rw [mul_comm c a, mul_comm c b] at h
   exact m25_lt_of_mul_pos_right h hc
 
@@ -56,7 +56,7 @@ theorem m25_div_lt_zero_iff_of_pos {a b : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv, zero_mul] at hm
     exact hm
 
-theorem m25_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m25_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   constructor
   · intro h
@@ -82,13 +82,13 @@ theorem m25_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
         mul_div_cancel_right a (ne_of_gt hc)] at hm
     exact hm
 
-theorem m25_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m25_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m25_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m25_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m25_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m25_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 theorem m25_neg_div_neg {a b : F} (hb : b ≠ 0) : (-a) / (-b) = a / b := by
@@ -102,7 +102,7 @@ theorem m25_sub_div_sub_swap {a b c d : F} (hcd : c ≠ d) :
   rw [← neg_sub b a, ← neg_sub d c]
   exact m25_neg_div_neg hdc
 
-theorem m25_finSum_forward_telescope (N : Nat) (f : Nat → F) :
+private theorem m25_finSum_forward_telescope (N : Nat) (f : Nat → F) :
     finSum N (fun k => f (k.val + 1) - f k.val) = f N - f 0 := by
   calc finSum N (fun k => f (k.val + 1) - f k.val)
     _ = finSum N (fun k => -(f k.val - f (k.val + 1))) :=
@@ -187,7 +187,8 @@ theorem arithmetic_midpoint_fourier_closed_form
       T1 = (2 * C_th * T0 - dt * G_th * (T0 - 2 * T_amb)) / (2 * C_th + dt * G_th) :=
     (eq_div_iff_mul_eq h_denom_ne).mpr h_lin
   have h_lt_iff : T1 < 0 ↔ 2 * C_th * T0 < dt * G_th * (T0 - 2 * T_amb) := by
-    rw [h_T1, m25_div_lt_zero_iff_of_pos h_denom_pos]
+    rw [h_T1]
+    refine Iff.trans (m25_div_lt_zero_iff_of_pos h_denom_pos) ?_
     constructor
     · intro hneg
       have hpos : (0 : F) < dt * G_th * (T0 - 2 * T_amb) - 2 * C_th * T0 := by
@@ -597,7 +598,8 @@ theorem emergent_logMean_strict_sandwich [DecidableEq F]
     unfold logMeanBoltzmann
     rw [if_neg hne]
   have h_low : tempBoltzmann T_ref exp u0 < logMeanBoltzmann T_ref exp u0 u1 := by
-    rw [h_unfold, m25_lt_div_iff_of_pos hdu_pos]
+    rw [h_unfold]
+    apply (m25_lt_div_iff_of_pos hdu_pos).mpr
     have h_tan_pos : 1 + (u1 - u0) < exp (u1 - u0) := hexp.tangent_ineq (u1 - u0) hdu_ne
     have hm := mul_lt_mul_of_pos_left h_tan_pos hT0_pos
     have h_prod : tempBoltzmann T_ref exp u0 * exp (u1 - u0) = tempBoltzmann T_ref exp u1 := by
@@ -610,7 +612,8 @@ theorem emergent_logMean_strict_sandwich [DecidableEq F]
         ← sub_eq_add_neg] at h1
     exact h1
   have h_high : logMeanBoltzmann T_ref exp u0 u1 < tempBoltzmann T_ref exp u1 := by
-    rw [h_unfold, m25_div_lt_iff_of_pos hdu_pos]
+    rw [h_unfold]
+    apply (m25_div_lt_iff_of_pos hdu_pos).mpr
     have hndu_ne : u0 - u1 ≠ 0 := by
       rw [← neg_sub u1 u0]
       exact m25_neg_ne_zero hdu_ne
@@ -903,7 +906,8 @@ theorem emergent_geometric_logarithmic_mean_inequality [DecidableEq F]
     have h_unfold : logMeanBoltzmann T_ref exp a b = (G * (exp d - exp (-d))) / (2 * d) := by
       unfold logMeanBoltzmann
       rw [if_neg (ne_of_gt hab), hTb, hTa, ← mul_sub G (exp d) (exp (-d)), h2d_eq]
-    rw [h_unfold, m25_lt_div_iff_of_pos h2d_pos]
+    rw [h_unfold]
+    apply (m25_lt_div_iff_of_pos h2d_pos).mpr
     exact mul_lt_mul_of_pos_left h_sinh hG_pos
   have hGL : tempBoltzmann T_ref exp ((u0 + u1) / 2) < logMeanBoltzmann T_ref exp u0 u1 := by
     cases OrderedField.lt_trichotomy u0 u1 with
@@ -1000,7 +1004,8 @@ theorem emergent_full_geom_log_arith_mean_hierarchy [DecidableEq F]
       rw [← add_assoc (-1) 1 _, neg_add_cancel, zero_add,
           add_comm (-1) (exp (2 * d)), ← sub_eq_add_neg] at h2
       exact h2
-    rw [hL_eq, hA_eq, m25_div_lt_iff_of_pos h2d_pos]
+    rw [hL_eq, hA_eq]
+    apply (m25_div_lt_iff_of_pos h2d_pos).mpr
     have h_rhs_cancel :
         ((Ta * (1 + exp (2 * d))) / 2) * (2 * d) = Ta * ((1 + exp (2 * d)) * d) := by
       rw [← mul_assoc ((Ta * (1 + exp (2 * d))) / 2) 2 d,

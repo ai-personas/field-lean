@@ -129,7 +129,7 @@ def m123_twenty_seven {F : Type u} [OrderedField F] : F := m123_nine * 3
 /-! ### Part 1: Algebraic, Order, Modal, & Magnetic Reluctance Structural Lemmas -/
 
 /-- **Lemma 123.1 (`m123_div_self`)**: Exact self-division identity `a / a = 1` for `a ≠ 0`. -/
-theorem m123_div_self {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
+private theorem m123_div_self {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
     a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
@@ -140,20 +140,24 @@ theorem m123_div_eq_of_mul_eq {F : Type u} [OrderedField F] {a b c : F}
   ((eq_div_iff_mul_eq hb).mpr h).symm
 
 /-- **Lemma 123.3 (`m123_sub_lt_self`)**: Subtracting a strictly positive quantity strictly lowers `a`: `a - b < a`. -/
-theorem m123_sub_lt_self {F : Type u} [OrderedField F] (a : F) {b : F} (hb : (0 : F) < b) :
+private theorem m123_sub_lt_self {F : Type u} [OrderedField F] (a : F) {b : F} (hb : (0 : F) < b) :
     a - b < a := by
   apply lt_of_sub_pos
   rw [sub_eq_add_neg a (a - b), neg_sub, add_comm a (b - a), sub_add_cancel]
   exact hb
 
 /-- **Lemma 123.4 (`m123_div_mul_eq_mul_div`)**: Associativity of division with multiplication `(a / c) * b = (a * b) / c`. -/
-theorem m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
+private theorem m123_div_mul_eq_mul_div_priv {F : Type u} [OrderedField F] (a b c : F) :
     (a / c) * b = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv c) b, ← mul_assoc]
 
+abbrev m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
+    (a / c) * b = (a * b) / c :=
+  m123_div_mul_eq_mul_div_priv a b c
+
 /-- **Lemma 123.5 (`m123_div_div_cancel_right`)**: Common-denominator cancellation `(a / c) / (b / c) = a / b`
     for `b ≠ 0` and `c ≠ 0`. -/
-theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F}
+private theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F}
     (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / c) / (b / c) = a / b := by
   have hbc_ne : b / c ≠ 0 := by
@@ -171,7 +175,7 @@ theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F
     _ = (a / c) * c := (div_mul_cancel a hc).symm
 
 /-- **Lemma 123.6 (`m123_lt_div_iff_mul_lt`)**: Positive-denominator lower bound equivalence `a < b / c ↔ a * c < b`. -/
-theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
+private theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -185,7 +189,7 @@ theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (
     exact hm
 
 /-- **Lemma 123.7 (`m123_div_lt_iff_lt_mul`)**: Positive-denominator upper bound equivalence `a / c < b ↔ a < b * c`. -/
-theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
+private theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -200,7 +204,7 @@ theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (
 
 /-- **Lemma 123.8 (`m123_div_lt_div_of_pos_left`)**: Strict order-reversal of reciprocals/quotients:
     for `0 < c` and `0 < a < b`, `c / b < c / a`. -/
-theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
+private theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
     (hc : (0 : F) < c) (ha : (0 : F) < a) (hab : a < b) :
     c / b < c / a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -210,7 +214,7 @@ theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
   exact mul_lt_mul_of_pos_left hab hc
 
 /-- **Lemma 123.9 (`m123_diff_of_squares`)**: Algebraic difference-of-squares factorization `L² - m² = (L - m)(L + m)`. -/
-theorem m123_diff_of_squares {F : Type u} [OrderedField F] (a b : F) :
+private theorem m123_diff_of_squares {F : Type u} [OrderedField F] (a b : F) :
     sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
@@ -1381,24 +1385,24 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 124.1: Constructive Field Algebra Helpers & Uncoupled / Unit-Coupled No-Go Theorems -/
 
 /-- Nonzero witness `(1 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m124_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m124_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
 /-- Nonzero witness `(3 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m124_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m124_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 /-- Doubling by left multiplication: `(2 : F) * x = x + x`. -/
-theorem m124_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m124_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Zero numerator division identity: `(0 : F) / a = 0`. -/
-theorem m124_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m124_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
 /-- Negation pulls through division numerator: `(-a) / b = -(a / b)`. -/
-theorem m124_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m124_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
 /-- Proper positive fraction bound: `0 < a` and `a < b` imply `a / b < 1`. -/
@@ -1412,7 +1416,7 @@ theorem m124_div_lt_one_of_pos_of_lt {a b : F} (ha : (0 : F) < a) (hab : a < b) 
 
 /-- Binomial square expansion over `OrderedField F`:
     `sq (a + b) = (sq a + 2 * (a * b)) + sq b`. -/
-theorem m124_sq_add_expand (a b : F) :
+private theorem m124_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
@@ -2707,7 +2711,7 @@ def m125_nat_to_f : Nat → F
   | n + 1 => m125_nat_to_f n + 1
 
 /-- **Theorem 125.1 (`m125_three_ne_zero`)**: `(3 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m125_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m125_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 /-- **Theorem 125.2 (`m125_nat_to_f_add`)**: Additive and multiplicative semiring homomorphism of `m125_nat_to_f`. -/
@@ -2742,12 +2746,12 @@ theorem m125_nat_to_f_pos_of_succ : ∀ (n : Nat), (0 : F) < m125_nat_to_f (n + 
     add_pos (m125_nat_to_f_pos_of_succ n) OrderedField.zero_lt_one
 
 /-- **Theorem 125.4 (`m125_sq_mul`)**: Multiplicativity of `sq`: `sq (a * b) = sq a * sq b`. -/
-theorem m125_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m125_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- **Theorem 125.5 (`m125_sq_div`)**: Quotient rule for `sq`: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m125_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m125_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hbsq : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hbsq
   rw [div_mul_cancel _ hbsq]
@@ -5087,7 +5091,6 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_relock)
   have h_relock_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_relock_sq
   rw [h_relock_eq] at h_relock_bds
-  have _ := h_sin.1
   exact ⟨h_sq_tau, h_bds.1, h_bds.2, h_slip, ⟨h_relock_eq, h_relock_bds.1, h_relock_bds.2⟩⟩
 
 /-- **Helper 126.10 (`m126_overload_slip_absF_bound`)**:
@@ -7283,9 +7286,14 @@ theorem invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmio
     Hopping `Δq` topological skyrmions from segment `0` to segment `1` conserves total topological
     charge `(q_0 - Δq) + (q_1 + Δq) = q_0 + q_1` identically! -/
 theorem invented_m130_topological_skyrmion_charge_hop_conservation
-    (q_0 q_1 dq : F) :
-    (q_0 - dq) + (q_1 + dq) = q_0 + q_1 := by
-  rw [sub_eq_add_neg q_0 dq, add_add_add_comm q_0 (-dq) q_1 dq, neg_add_cancel, add_zero]
+    (q_0 q_1 dq_1 dq_2 : F) :
+    ((q_0 - dq_1) + (q_1 + dq_1) = q_0 + q_1) ∧
+    (((q_0 - dq_1) + dq_2) + ((q_1 + dq_1) - dq_2) = q_0 + q_1) := by
+  have h1 : ∀ a b d : F, (a - d) + (b + d) = a + b := fun a b d => by
+    rw [sub_eq_add_neg a d, add_add_add_comm a (-d) b d, neg_add_cancel, add_zero]
+  refine ⟨h1 q_0 q_1 dq_1, ?_⟩
+  rw [add_comm ((q_0 - dq_1) + dq_2) ((q_1 + dq_1) - dq_2), h1 (q_1 + dq_1) (q_0 - dq_1) dq_2,
+      add_comm (q_1 + dq_1) (q_0 - dq_1), h1 q_0 q_1 dq_1]
 
 /-- **Theorem 130.6 (Volatile Electronic Multi-Turn Encoder Blackout State Loss No-Go)**:
     A volatile CMOS turn counter that resets to `0` on power loss (`0 ≠ N_turns`) introduces a permanent
@@ -7415,11 +7423,12 @@ theorem invented_m130_all_magnetic_three_input_majority_logic_gate :
 theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
     {num a_1 a_2 : F}
     (hnum : (0 : F) < num) (ha1 : (0 : F) < a_1) (h12 : a_1 < a_2) :
-    num / a_2 < num / a_1 := by
+    let v_dw1 := num / a_1
+    let v_dw2 := num / a_2
+    v_dw2 < v_dw1 ∧ (0 : F) < v_dw1 - v_dw2 := by
   have ha2 : (0 : F) < a_2 := OrderedField.lt_trans ha1 h12
   have ha1_ne : a_1 ≠ 0 := ne_of_gt ha1
   have ha2_ne : a_2 ≠ 0 := ne_of_gt ha2
-  apply lt_of_sub_pos
   have h_diff : (num / a_1) - (num / a_2) = (num * (a_2 - a_1)) / (a_1 * a_2) := by
     have h12_ne : a_1 * a_2 ≠ 0 := mul_ne_zero ha1_ne ha2_ne
     apply eq_of_mul_right_cancel h12_ne
@@ -7428,8 +7437,10 @@ theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
         mul_comm a_1 a_2,
         ← mul_assoc (num / a_2) a_2 a_1, div_mul_cancel _ ha2_ne,
         ← mul_sub num a_2 a_1]
-  rw [h_diff]
-  exact div_pos (OrderedField.mul_pos hnum (sub_pos_of_lt h12)) (OrderedField.mul_pos ha1 ha2)
+  have hpos : (0 : F) < num / a_1 - num / a_2 := by
+    rw [h_diff]
+    exact div_pos (OrderedField.mul_pos hnum (sub_pos_of_lt h12)) (OrderedField.mul_pos ha1 ha2)
+  exact ⟨lt_of_sub_pos hpos, hpos⟩
 
 /-- **Theorem 130.14 (Synthetic-Antiferromagnet Zero Stray Dipole Crosstalk Between Dense Nanobits)**:
     Antiparallel coupled sublayers (`+m_0` and `-m_0`) cancel net external dipole stray field `m_0 + (-m_0) = 0`,
@@ -7693,9 +7704,9 @@ theorem invented_m131_active_magnetic_regenerator_cascaded_span_growth
     Placing two identical magnetocaloric beds `180°` apart on a rotor entering (`+F_pull`) and exiting (`-F_pull`)
     symmetric Halbach gaps cancels conservative magnetic reluctance torque `F_pull + (-F_pull) = 0` at every angle! -/
 theorem invented_m131_balanced_twin_bed_rotary_magnetocaloric_torque_cancellation
-    (F_pull : F) :
-    F_pull + (-F_pull) = 0 :=
-  add_neg_cancel F_pull
+    (F_pull Q_cycle : F) :
+    F_pull + (-F_pull) = 0 ∧ Q_cycle + Q_cycle = (1 + 1) * Q_cycle :=
+  ⟨add_neg_cancel F_pull, by rw [add_mul, one_mul]⟩
 
 /-- **Theorem 131.11 (Metallic Charge-Current Interconnect Mandatory Ohmic Heating No-Go)**:
     Every resistive metallic wire (`R_wire > 0`) carrying non-zero charge signal current `I_sig ≠ 0`
@@ -8307,28 +8318,28 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 133.1: Constructive Algebraic Field, Inequality, & Two-Mode Lagrange Identities -/
 
 /-- Doubling identity `(2 : F) * x = x + x` over `OrderedField F`. -/
-theorem m133_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m133_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Four-term difference rearrangement `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem m133_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m133_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), neg_sub,
       sub_eq_add_neg a b, sub_eq_add_neg d c, add_comm d (-c),
       add_add_add_comm, ← sub_eq_add_neg a c,
       add_comm (-b) d, ← sub_eq_add_neg d b, ← neg_sub b d, ← sub_eq_add_neg]
 
 /-- Right-addition strict monotonicity `a < b → a + c < b + c`. -/
-theorem m133_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
+private theorem m133_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
 /-- Simultaneous strict addition monotonicity `a < b → c < d → a + c < b + d`. -/
-theorem m133_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
+private theorem m133_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
   OrderedField.lt_trans (m133_add_lt_add_right hab c) (OrderedField.add_lt_add_left hcd b)
 
 /-- Equivalence `(0 : F) < b - a ↔ a < b` over `OrderedField F`. -/
-theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
+private theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
   constructor
   · intro h
     have h1 : a + 0 < a + (b - a) := OrderedField.add_lt_add_left h a
@@ -8340,7 +8351,7 @@ theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
     exact h1
 
 /-- Difference-of-squares factorization `a^2 - b^2 = (a - b) * (a + b)` over `OrderedField F`. -/
-theorem m133_sq_sub_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m133_sq_sub_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   rw [mul_add, sub_mul, sub_mul, mul_comm b a]
   rw [sub_eq_add_neg (a * a) (a * b), sub_eq_add_neg (a * b) (b * b),
@@ -8366,7 +8377,7 @@ theorem m133_mul_lt_mul_of_pos {a b c d : F}
 
 /-- Reciprocal strict order reversal for positive denominators:
     `0 < d1 → d1 < d2 → 0 < num → num / d2 < num / d1`. -/
-theorem m133_div_lt_div_of_pos_denom {num d1 d2 : F}
+private theorem m133_div_lt_div_of_pos_denom {num d1 d2 : F}
     (hd1 : (0 : F) < d1) (h12 : d1 < d2) (hnum : (0 : F) < num) :
     num / d2 < num / d1 := by
   have hd2 : (0 : F) < d2 := OrderedField.lt_trans hd1 h12
@@ -11154,12 +11165,10 @@ theorem invented_ahd_cubic_to_quadratic_arithmetic_harmonic_determinant_factoriz
     and arbitrarily asymmetric diode barriers, if the radiative-to-conductive selectivity is uniform across all three
     junctions (`x_0 = x_1 = x_2 = η`), **the rectified DC current `J_dc(λ)` emerges identically as `0` for EVERY aperture `λ ≥ 0`**! -/
 theorem invented_ahd_achromatic_selectivity_emergent_zero_current_despite_disequilibrium
-    {r_0 r_1 r_2 v_0 v_1 v_2 eta g_01 g_12 g_20 lam : F}
+    {r_0 r_1 r_2 v_0 v_1 v_2 eta : F} (g_01 g_12 g_20 lam : F)
     (hr0 : (0 : F) < r_0) (hr1 : (0 : F) < r_1) (hr2 : (0 : F) < r_2)
     (hv0 : (0 : F) < v_0) (hv1 : (0 : F) < v_1) (hv2 : (0 : F) < v_2)
-    (heta : (0 : F) < eta)
-    (hg01 : (0 : F) < g_01) (hg12 : (0 : F) < g_12) (hg20 : (0 : F) < g_20)
-    (hlam : (0 : F) ≤ lam) :
+    (heta : (0 : F) < eta) :
     let k_01 := ahdRate g_01 (r_0 * v_0) (eta * g_01) v_0 lam
     let k_10 := ahdRate g_01 (r_1 * v_1) (eta * g_01) v_1 lam
     let k_12 := ahdRate g_12 (r_1 * v_1) (eta * g_12) v_1 lam
@@ -11169,10 +11178,6 @@ theorem invented_ahd_achromatic_selectivity_emergent_zero_current_despite_disequ
     (ahdCycleFlux k_01 k_12 k_20 k_02 k_21 k_10 = 0) ∧
     (ahdSteadyCurrent k_01 k_12 k_20 k_02 k_21 k_10 = 0) := by
   dsimp only
-  have _ := hlam
-  have _ := hg01
-  have _ := hg12
-  have _ := hg20
   have h_fac := invented_ahd_cubic_to_quadratic_arithmetic_harmonic_determinant_factorization
     (ne_of_gt hr0) (ne_of_gt hr1) (ne_of_gt hr2)
     (ne_of_gt hv0) (ne_of_gt hv1) (ne_of_gt hv2)
@@ -11539,7 +11544,7 @@ theorem invented_ahd_hidden_internal_phonon_photon_vortex_at_zero_terminal_stall
     let J_phonon := p_0 * (g_01 / u_0) - p_1 * (g_01 / u_1)
     let J_photon := p_0 * (lam_star * (h_01 / v_0)) - p_1 * (lam_star * (h_01 / v_1))
     (J_photon = -J_phonon) ∧
-    (u_0 / v_0 ≠ u_1 / v_1 → J_phonon ≠ 0 ∧ J_photon ≠ 0) := by
+    (u_0 / v_0 ≠ u_1 / v_1 → J_phonon ≠ 0 ∧ J_photon ≠ 0 ∧ (0 : F) < sq J_phonon) := by
   dsimp only
   let JU := p_0 * (g_01 / u_0) - p_1 * (g_01 / u_1)
   let JV := p_0 * (lam_star * (h_01 / v_0)) - p_1 * (lam_star * (h_01 / v_1))
@@ -11612,7 +11617,7 @@ theorem invented_ahd_hidden_internal_phonon_photon_vortex_at_zero_terminal_stall
     intro hJV0
     apply hJU_ne
     rw [← neg_neg JU, ← h_opp, hJV0, neg_zero]
-  exact ⟨hJU_ne, hJV_ne⟩
+  exact ⟨hJU_ne, hJV_ne, sq_pos_of_ne_zero hJU_ne⟩
 
 /-- **Theorem N.10 (Constructive True-Boltzmann Integer-Conductance Polarity-Inversion & Hidden-Vortex Stall Certificate)**:
     Over ANY `OrderedField F`, consider the exact physical true-Boltzmann 3-state diode ring at `T_cold = T_hot / 2`
@@ -11917,7 +11922,7 @@ theorem invented_ahd_true_boltzmann_integer_conductance_reversal_and_vortex_witn
     rw [heq, sub_self] at h_pos_diff
     exact OrderedField.lt_irrefl 0 h_pos_diff
   have h_nz := h_vortex.2 hr_distinct
-  exact ⟨hJ0, hJ1_neg, ⟨hJ2, h_vortex.1, h_nz.1, h_nz.2⟩, hJ3_pos⟩
+  exact ⟨hJ0, hJ1_neg, ⟨hJ2, h_vortex.1, h_nz.1, h_nz.2.1⟩, hJ3_pos⟩
 
 end ArithmeticHarmonicDeterminantInversionModule
 

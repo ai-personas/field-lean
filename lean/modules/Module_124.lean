@@ -7,24 +7,24 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 124.1: Constructive Field Algebra Helpers & Uncoupled / Unit-Coupled No-Go Theorems -/
 
 /-- Nonzero witness `(1 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m124_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m124_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
 /-- Nonzero witness `(3 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m124_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m124_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 /-- Doubling by left multiplication: `(2 : F) * x = x + x`. -/
-theorem m124_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m124_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Zero numerator division identity: `(0 : F) / a = 0`. -/
-theorem m124_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m124_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
 /-- Negation pulls through division numerator: `(-a) / b = -(a / b)`. -/
-theorem m124_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m124_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
 /-- Proper positive fraction bound: `0 < a` and `a < b` imply `a / b < 1`. -/
@@ -38,7 +38,7 @@ theorem m124_div_lt_one_of_pos_of_lt {a b : F} (ha : (0 : F) < a) (hab : a < b) 
 
 /-- Binomial square expansion over `OrderedField F`:
     `sq (a + b) = (sq a + 2 * (a * b)) + sq b`. -/
-theorem m124_sq_add_expand (a b : F) :
+private theorem m124_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)

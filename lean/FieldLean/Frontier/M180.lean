@@ -814,7 +814,7 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
     (h3_hi : α3 < 1) :
     (1 : F) - (α1 * α2) * α3 =
       (((1 : F) - α1) + α1 * ((1 : F) - α2)) + (α1 * α2) * ((1 : F) - α3) ∧
-    ((α1 * α2) * α3 < α1 * α2 ∧ α1 * α2 < α1 ∧ α1 < 1) ∧
+    ((α1 * α2) * α3 < α1 * α2 ∧ α1 * α2 < α1 ∧ (α1 * α2) * α3 < 1) ∧
     ((α1_bact * (0 : F)) * α3_bact = 0 ∧
       (1 : F) - (α1_bact * (0 : F)) * α3_bact = 1) := by
   have h_tele :
@@ -837,7 +837,8 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
     rw [mul_zero, zero_mul]
   have h_bact1 : (1 : F) - (α1_bact * (0 : F)) * α3_bact = 1 := by
     rw [h_bact0, sub_zero]
-  exact ⟨h_tele, ⟨h_lt3, h_lt2, h1_hi⟩, ⟨h_bact0, h_bact1⟩⟩
+  have h_lt1 : (α1 * α2) * α3 < 1 := OrderedField.lt_trans (OrderedField.lt_trans h_lt3 h_lt2) h1_hi
+  exact ⟨h_tele, ⟨h_lt3, h_lt2, h_lt1⟩, ⟨h_bact0, h_bact1⟩⟩
 
 /-- Bimolecular gypsum/calcite crystallization nucleation rate `R_scale = κ_sp · c_Ca²` in Stage-3 CDI pores. -/
 def m180_gypsumScaleRate {F : Type u} [OrderedField F] (κ_sp c_Ca : F) : F :=

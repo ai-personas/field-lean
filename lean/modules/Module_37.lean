@@ -34,18 +34,18 @@ def bruneQuadratureAvgElecEnergy {E : Nat} (C_e v_c v_s : Fin E → F) : F :=
   finSum E (fun e => (C_e e * (sq (v_c e) + sq (v_s e))) / 4)
 
 /-- Helper (`m37_two_mul`): `(2 : F) * a = a + a`. -/
-theorem m37_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m37_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
 /-- Helper (`m37_two_mul_two`): `(2 : F) * 2 = 4`. -/
-theorem m37_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m37_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
 /-- Helper (`m37_inv_mul`): `inv (a * b) = inv a * inv b` for `a ≠ 0`, `b ≠ 0`. -/
-theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -56,11 +56,11 @@ theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Helper (`m37_add_div`): `a / c + b / c = (a + b) / c`. -/
-theorem m37_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m37_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m37_sub_div`): `a / c - b / c = (a - b) / c`. -/
-theorem m37_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m37_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m37_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. -/
@@ -75,17 +75,17 @@ theorem m37_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
     rw [← m37_add_div, m37_finSum_div n]
 
 /-- Helper (`m37_div_mul_div`): `(a / b) * (c / d) = (a * c) / (b * d)` for `b ≠ 0`, `d ≠ 0`. -/
-theorem m37_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m37_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d,
       mul_mul_mul_comm a (inv b) c (inv d), ← m37_inv_mul hb hd, ← div_eq_mul_inv]
 
 /-- Helper (`m37_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m37_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m37_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Helper (`m37_div_nonneg`): `0 ≤ a / b` for `0 ≤ a` and `0 < b`. -/
-theorem m37_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m37_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
@@ -101,7 +101,7 @@ theorem m37_ne_zero_of_mul_pos {a b : F} (h : (0 : F) < a * b) : a ≠ 0 ∧ b �
     exact OrderedField.lt_irrefl 0 h
 
 /-- Helper (`m37_sub_sub_eq_sub_add_sub`): `(a - d) - (b - c) = (a - b) + (c - d)`. -/
-theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
+private theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
     (a - d) - (b - c) = (a - b) + (c - d) := by
   calc (a - d) - (b - c)
     _ = (a + (-d)) + (-(b + (-c))) := by
@@ -112,7 +112,7 @@ theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
         rw [add_comm (-d) c, ← sub_eq_add_neg a b, ← sub_eq_add_neg c d]
 
 /-- Helper (`m37_sum_add_diff`): `(a + b) + (a - b) = 2 * a`. -/
-theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = (a + b) + (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (a + a) + (b + (-b)) := add_add_add_comm a b a (-b)
@@ -121,7 +121,7 @@ theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
     _ = 2 * a := (m37_two_mul a).symm
 
 /-- Helper (`m37_sum_sub_diff`): `(a + b) - (a - b) = 2 * b`. -/
-theorem m37_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m37_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = (a + b) + (-(a + (-b))) := by rw [sub_eq_add_neg, sub_eq_add_neg]
     _ = (a + b) + ((-a) + b) := by rw [neg_add, neg_neg]
@@ -335,7 +335,7 @@ theorem emergent_foster_reactance_strict_increasing
           (finSum_pos_of_pos_at N tankTerm h_tank_nn k0 hk0_pos)
 
 /-- Helper (`m37_sq_lt_sq`): `0 < a` and `a < b` imply `sq a < sq b`. -/
-theorem m37_sq_lt_sq {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
+private theorem m37_sq_lt_sq {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   exact OrderedField.lt_trans
@@ -683,7 +683,7 @@ theorem emergent_foster_slope_exceeds_abs_secant
   exact ⟨h_diff_pos, h_sum_pos, h_low_lt, h_up_lt⟩
 
 /-- Helper (`m37_absF_lt_iff`): `absF x < c ↔ (-c < x ∧ x < c)` constructively via `[DecidableRel]`. -/
-theorem m37_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
+private theorem m37_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
     absF x < c ↔ (-c < x ∧ x < c) := by
   constructor
   · intro h

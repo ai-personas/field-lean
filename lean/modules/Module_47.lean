@@ -17,13 +17,13 @@ def plasmaFreqSq (eps0 m_e n_e e_chg : F) : F :=
 def londonDepthSq (mu0 m_e n_s e_chg : F) : F :=
   m_e / (mu0 * (n_s * sq e_chg))
 
-theorem m47_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
+private theorem m47_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
   intro h0
   have h1 : b * inv b = 1 := mul_inv_cancel hb
   rw [h0, mul_zero] at h1
   exact (ne_of_gt OrderedField.zero_lt_one) h1.symm
 
-theorem m47_inv_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m47_inv_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a / b) = b / a := by
   have h_ab_ne : a / b ≠ 0 := by
     rw [div_eq_mul_inv]
@@ -37,7 +37,7 @@ theorem m47_inv_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (b / a) * ((a / b) * b) := by rw [div_mul_cancel a hb]
     _ = ((b / a) * (a / b)) * b := (mul_assoc (b / a) (a / b) b).symm
 
-theorem m47_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m47_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -46,12 +46,12 @@ theorem m47_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a / b) * b) * ((c / d) * d) := mul_mul_mul_comm (a / b) (c / d) b d
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m47_sq_div {a b : F} (hb : b ≠ 0) :
+private theorem m47_sq_div {a b : F} (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b := by
   unfold sq
   exact m47_div_mul_div hb hb
 
-theorem m47_diff_of_squares (a b : F) :
+private theorem m47_diff_of_squares (a b : F) :
     (a + b) * (a - b) = sq a - sq b := by
   unfold sq
   calc (a + b) * (a - b)
@@ -60,7 +60,7 @@ theorem m47_diff_of_squares (a b : F) :
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m47_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) :
+private theorem m47_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) :
     a < b := by
   have h_sub : (0 : F) < (b - a) * c := by
     rw [sub_mul]

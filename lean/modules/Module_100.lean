@@ -6,32 +6,32 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Section 100.1: Foundational Finite-Sum, Inner-Product, & Quotient Algebra Helpers -/
 /-- Right-distributivity of scalar multiplication over `finSum`. -/
-theorem m100_finSum_mul (n : Nat) (f : Fin n → F) (c : F) :
+private theorem m100_finSum_mul (n : Nat) (f : Fin n → F) (c : F) :
     finSum n f * c = finSum n (fun i => f i * c) := by
   rw [mul_comm, mul_finSum]; exact finSum_congr (fun i => mul_comm c (f i))
 /-- Symmetry of the discrete Euclidean inner product `dot`. -/
-theorem m100_dot_comm {n : Nat} (x y : Fin n → F) : dot x y = dot y x :=
+private theorem m100_dot_comm {n : Nat} (x y : Fin n → F) : dot x y = dot y x :=
   finSum_congr (fun k => mul_comm (x k) (y k))
 /-- Left-linearity (addition) of `dot`. -/
-theorem m100_dot_add_left {n : Nat} (x y z : Fin n → F) :
+private theorem m100_dot_add_left {n : Nat} (x y z : Fin n → F) :
     dot (fun k => x k + y k) z = dot x z + dot y z := by
   unfold dot; rw [← finSum_add]; exact finSum_congr (fun k => add_mul (x k) (y k) (z k))
 /-- Right-linearity (addition) of `dot`. -/
-theorem m100_dot_add_right {n : Nat} (x y z : Fin n → F) :
+private theorem m100_dot_add_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k + z k) = dot x y + dot x z := by
   unfold dot; rw [← finSum_add]; exact finSum_congr (fun k => mul_add (x k) (y k) (z k))
 /-- Right-linearity (subtraction) of `dot`. -/
-theorem m100_dot_sub_right {n : Nat} (x y z : Fin n → F) :
+private theorem m100_dot_sub_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k - z k) = dot x y - dot x z := by
   unfold dot; rw [← finSum_sub]; exact finSum_congr (fun k => mul_sub (x k) (y k) (z k))
 /-- Addition of fractions over a common denominator in `OrderedField F`. -/
-theorem m100_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m100_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
 /-- Subtraction of fractions over a common denominator in `OrderedField F`. -/
-theorem m100_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m100_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
 /-- Associativity of multiplication with division `a * (b / c) = (a * b) / c`. -/
-theorem m100_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m100_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv]
 
 /-! ### Section 100.2: Calderón Boundary Tomography on 3-Port Boundary Triangles vs. Hidden-Interior Y-Stars -/
@@ -1427,5 +1427,29 @@ theorem invented_m100_concrete_four_port_calderon_cloak_and_wheatstone_cage_witn
   refine ⟨hcage.2.2.2.1.1, ?_⟩
   rw [hcage.2.2.2.2.1, hcage_cond]
 
-end ElectricalCloakingCalderonDirichletToNeumannInvisibilityTopologyModule
 
+/-! ### Wave 2/3 Slice 05 Zero-Axiom Kron Clique-to-Star Compression (Pure Nat Induction, Zero `omega`) -/
+
+private theorem w2s05_nat_mul_lt_mul_of_pos_left : ∀ (a b c : Nat), 0 < a → b < c → a * b < a * c
+  | 0, _, _, h, _ => nomatch h
+  | 1, b, c, _, hbc => by
+      rw [Nat.one_mul, Nat.one_mul]; exact hbc
+  | a + 2, b, c, _, hbc => by
+      have ih := w2s05_nat_mul_lt_mul_of_pos_left (a + 1) b c (Nat.succ_pos a) hbc
+      rw [Nat.succ_mul (a + 1) b, Nat.succ_mul (a + 1) c]
+      exact Nat.add_lt_add ih hbc
+
+/-- **New Lemma (`m100_kron_clique_to_star_bom_compression_ratio`)**:
+    For every `k : Nat`, `2 * (k + 4) < (k + 4) * (k + 3)`.
+    Proved by pure `Nat` structural induction (**zero `omega`**, **zero axioms**). -/
+theorem m100_kron_clique_to_star_bom_compression_ratio :
+    ∀ k : Nat, 2 * (k + 4) < (k + 4) * (k + 3) := by
+  intro k
+  have h2 : 2 < k + 3 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ k))
+  have h4 : 0 < k + 4 := Nat.succ_pos (k + 3)
+  rw [Nat.mul_comm 2 (k + 4)]
+  exact w2s05_nat_mul_lt_mul_of_pos_left (k + 4) 2 (k + 3) h4 h2
+
+#print axioms m100_kron_clique_to_star_bom_compression_ratio
+
+end ElectricalCloakingCalderonDirichletToNeumannInvisibilityTopologyModule

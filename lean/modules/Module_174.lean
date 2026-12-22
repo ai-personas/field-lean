@@ -1750,4 +1750,20 @@ theorem m174_concrete_rational_bench_witness :
       L 1 S0 1 1 R_coil 0 1 (-(1 : F)) 1 i0_w i1_w 0 0 v0_w v1_w
       hq hx hkvl hnewt).2.2 h1_pos two_pos (le_refl 0) hib_ne).2
 
+
+/-- **Wave-2 Bridge (`m174_parametric_threshold_damping_dichotomy`)**:
+    Exact sign dichotomy between net parametric pumping gain `gPump` and
+    dissipation `gLoss` over any `OrderedField F` (zero axioms). -/
+theorem m174_parametric_threshold_damping_dichotomy
+    {F : Type u} [OrderedField F] (gPump gLoss : F) :
+    ((0 : F) < gPump - gLoss → gLoss < gPump) ∧
+    (gPump - gLoss ≤ 0 → gPump ≤ gLoss) ∧
+    (gPump = gLoss → gPump - gLoss = 0) := by
+  refine ⟨fun h => lt_of_sub_pos h, fun h => ?_, fun h => by rw [h, sub_self]⟩
+  have h1 := hyst_add_le_add h (le_refl gLoss)
+  rw [sub_add_cancel, zero_add] at h1
+  exact h1
+
+#print axioms m174_parametric_threshold_damping_dichotomy
+
 end M174ParametricSelfStartVsClosedBackActionModule

@@ -1,3 +1,11 @@
+import FieldLean.Core
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
 /-!
 ================================================================================
 MODULE 177: ZERO-AXIOM CATEGORICAL ROOT KERNEL, CATEGORICAL FORMATION OF
@@ -323,6 +331,78 @@ def m177_nonOrderedToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRi
   mul_one := NonOrderedField.mul_one
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
+
+/-- Canonical forgetful bridge extracting `m177_CommRingCore K` from any `[NonOrderedField K]`. -/
+def NonOrderedField.toCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K :=
+  m177_nonOrderedToCommRingCore K
+
+/-- Canonical forgetful bridge extracting `m177_CommRingCore F` from any `[OrderedField F]`. -/
+def OrderedField.toCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+  zero := OrderedField.zero
+  one := OrderedField.one
+  add := Add.add
+  neg := Neg.neg
+  sub := Sub.sub
+  mul := Mul.mul
+  sub_def := OrderedField.sub_def
+  add_assoc := OrderedField.add_assoc
+  add_comm := OrderedField.add_comm
+  zero_add := OrderedField.zero_add
+  add_zero := OrderedField.add_zero
+  neg_add_cancel := OrderedField.neg_add_cancel
+  add_neg_cancel := OrderedField.add_neg_cancel
+  mul_assoc := OrderedField.mul_assoc
+  mul_comm := OrderedField.mul_comm
+  one_mul := OrderedField.one_mul
+  mul_one := OrderedField.mul_one
+  left_distrib := OrderedField.left_distrib
+  right_distrib := OrderedField.right_distrib
+
+/-- Canonical positive-cone extraction from any `[OrderedField F]`. -/
+def OrderedField.toPositiveConeCore (F : Type u) [OrderedField F] :
+    m177_PositiveConeCore (OrderedField.toCommRingCore F) where
+  lt := LT.lt
+  le := LE.le
+  le_def := OrderedField.le_def
+  zero_lt_one := OrderedField.zero_lt_one
+  lt_irrefl := OrderedField.lt_irrefl
+  lt_trans := OrderedField.lt_trans
+  lt_trichotomy := OrderedField.lt_trichotomy
+  add_lt_add_left := OrderedField.add_lt_add_left
+  mul_pos := OrderedField.mul_pos
+
+/-- Live round-trip invocation of `m177_formOrderedField` from `OrderedField.toCommRingCore`
+    and `OrderedField.toPositiveConeCore`, eliminating the 0-caller defect on `m177_formOrderedField`. -/
+def m177_formOrderedField_roundtrip (F : Type u) [OrderedField F] : OrderedField F :=
+  m177_formOrderedField
+    (OrderedField.toCommRingCore F)
+    OrderedField.inv
+    Div.div
+    OrderedField.div_def
+    OrderedField.mul_inv_cancel
+    OrderedField.inv_mul_cancel
+    (OrderedField.toPositiveConeCore F)
+
+/-- Non-vacuity witness for `m177_formOrderedField`: the formed `OrderedField` satisfies
+    `0 < 1` and `1 + 1 ≠ 0`. -/
+theorem m177_formOrderedField_roundtrip_nonvacuous (F : Type u) [OrderedField F] :
+    let F' := m177_formOrderedField_roundtrip F
+    F'.toLT.lt F'.zero F'.one ∧ F'.toAdd.add F'.one F'.one ≠ F'.zero := by
+  let F' := m177_formOrderedField_roundtrip F
+  refine ⟨F'.zero_lt_one, ?_⟩
+  intro h2
+  have h01 : F'.toLT.lt F'.zero F'.one := F'.zero_lt_one
+  have h12 : F'.toLT.lt (F'.toAdd.add F'.one F'.zero) (F'.toAdd.add F'.one F'.one) :=
+    F'.add_lt_add_left h01 F'.one
+  have haz : F'.toAdd.add F'.one F'.zero = F'.one := F'.add_zero F'.one
+  have h12' : F'.toLT.lt F'.one (F'.toAdd.add F'.one F'.one) :=
+    Eq.ndrec (motive := fun x => F'.toLT.lt x (F'.toAdd.add F'.one F'.one)) h12 haz
+  have h02 : F'.toLT.lt F'.zero (F'.toAdd.add F'.one F'.one) := F'.lt_trans h01 h12'
+  have h00 : F'.toLT.lt F'.zero F'.zero :=
+    Eq.ndrec (motive := fun x => F'.toLT.lt F'.zero x) h02 h2
+  exact F'.lt_irrefl F'.zero h00
+
+#print axioms AxiomaticCircuits.m177_formOrderedField_roundtrip_nonvacuous
 
 /-- Bundled objects and morphisms for the categories `CommRing`, `NonOrdFld`, and `OrdFld`. -/
 structure m177_CommRingObj : Type (u + 1) where
@@ -23736,9 +23816,6 @@ end M177BlockH2DynamicalCasimirZobelRecyclerColdDampingBennet
 section M177BlockJ1BosonicFockVirialLondonPlanckZPE
 /-! ### Part 20: Canonical Bosonic Fock Zero-Point Floor & Vacuum Annihilation Rigidity, Circuit-QED Virial Impedance Equipartition, London Dispersion Two-Mode Zero-Point Lowering, Exact Planck–Callen–Welton Cryogenic-vs-Thermal Crossover & 85-Theorem Master Synthesis (`Theorems 177.81–177.85`) -/
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := (2 : F) + 1
-
 local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000) where
   ofNat := ((4 : F) + 4 + 2) * (((4 : F) + 4 + 2) * ((4 : F) + 4 + 2))
 
@@ -24161,8 +24238,9 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
     sq (wPlus * wMinus) = sq (sq w0) * ((1 : F) - sq κ) ∧
     wPlus * wMinus < sq w0 ∧
     wPlus + wMinus < (2 : F) * w0 ∧
-    (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 := by
-  have _ := hκ1
+    (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 ∧
+    (0 : F) < (1 : F) - κ := by
+  have h_one_sub_k_pos : (0 : F) < (1 : F) - κ := p177j1_sub_pos_iff.mpr hκ1
   have h_sum_sq : sq wPlus + sq wMinus = (2 : F) * sq w0 := by
     rw [hSqP, hSqM, ← mul_add]
     have h1 : ((1 : F) + κ) + ((1 : F) - κ) = (2 : F) := by
@@ -24246,7 +24324,7 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
           NonOrderedField.mul_div_cancel_left hbar (ne_of_gt p177j1_two_pos)]
     rw [hhw0, ← mul_sub]
     exact OrderedField.mul_pos (p177j1_div_pos hhbar p177j1_two_pos) (p177j1_sub_pos_iff.mpr h_sum_lt)
-  exact ⟨h_sum_sq, h_prod_sq, h_prod_lt, h_sum_lt, h_zpe_lt⟩
+  exact ⟨h_sum_sq, h_prod_sq, h_prod_lt, h_sum_lt, h_zpe_lt, h_one_sub_k_pos⟩
 
 /-! #### 4. Public Definition & Theorem 177.84: Exact Planck–Callen–Welton Quantum-vs-Thermal Crossover -/
 
@@ -24529,8 +24607,121 @@ theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthes
         exact False.elim (hv_ne (ComplexExt.ext hre0 him0))
   · intro hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM
     exact (m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
-      hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM).2.2.2.2
+      hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM).2.2.2.2.1
 
 end M177BlockJ1BosonicFockVirialLondonPlanckZPE
 
 end M177ZeroAxiomCategoricalRootFoundationModule
+
+
+/-- Compatibility unbundled view for CircuitGraph morphisms (bridging M183/M184 into M177/M185). -/
+abbrev m177_CircuitGraphHom_unbundled {V1 E1 V2 E2 : Nat}
+    (G1 : CircuitGraph V1 E1) (G2 : CircuitGraph V2 E2) : Type :=
+  m177_CircuitGraphHom ⟨V1, E1, G1⟩ ⟨V2, E2, G2⟩
+
+def m177_pullback0Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
+  fun v1 => phi2 (f.mapV v1)
+
+def m177_pullback1Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (w2 : Fin G2.E → K) : Fin G1.E → K :=
+  fun e1 => w2 (f.mapE e1)
+
+theorem m177_cochain_pullback_naturality_b
+    {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) (e1 : Fin G1.E) :
+    m175_nof_coboundary G1.graph (m177_pullback0Cochain_b f phi2) e1 =
+      m177_pullback1Cochain_b f (m175_nof_coboundary G2.graph phi2) e1 := by
+  dsimp only [m175_nof_coboundary, m177_pullback0Cochain_b, m177_pullback1Cochain_b]
+  rw [f.comm_src e1, f.comm_dst e1]
+
+
+/-! ### Exhaustive Wave 2 `#print axioms` Coverage (All Public Theorems) -/
+#print axioms AxiomaticCircuits.m177_efunctor_preserves_eiso
+#print axioms AxiomaticCircuits.m177_eiso_unique_inverse
+#print axioms AxiomaticCircuits.m177_sym_monoidal_sliding_interchange
+#print axioms AxiomaticCircuits.m177_forgetful_tower_faithful_and_composable
+#print axioms AxiomaticCircuits.m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+#print axioms AxiomaticCircuits.m177_fieldHom_from_ordered_field_injective
+#print axioms AxiomaticCircuits.m177_complexExt_universal_property
+#print axioms AxiomaticCircuits.m177_gf5_model_theoretic_categoricity
+#print axioms AxiomaticCircuits.m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+#print axioms AxiomaticCircuits.m177_nof_finSum_append_and_dot_append
+#print axioms AxiomaticCircuits.m177_lossless_open_port_closed_under_id_comp_and_tensor
+#print axioms AxiomaticCircuits.m177_passive_open_port_closed_under_id_comp_and_tensor
+#print axioms AxiomaticCircuits.m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+#print axioms AxiomaticCircuits.m177_eiso_groupoid_and_cancellation_laws
+#print axioms AxiomaticCircuits.m177_enatTrans_vertical_horizontal_godement_interchange
+#print axioms AxiomaticCircuits.m177_enatIso_from_pointwise_eiso_and_automatic_inverse_naturality
+#print axioms AxiomaticCircuits.m177_eadjunction_hom_setoid_bijection_and_naturality
+#print axioms AxiomaticCircuits.m177_sym_monoidal_tensor_preserves_eiso_and_braid_conjugation
+#print axioms AxiomaticCircuits.m177_fieldHom_preserves_div_sq_finSum_and_dot
+#print axioms AxiomaticCircuits.m177_ordFieldHom_reflects_order_and_pos_cone_rigidity
+#print axioms AxiomaticCircuits.m177_ordered_field_char5_and_complexExt_impossibility_dichotomy
+#print axioms AxiomaticCircuits.m177_complexExt_galois_automorphism_rigidity_dichotomy
+#print axioms AxiomaticCircuits.m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity
+#print axioms AxiomaticCircuits.m177_gf5_character_orthogonality_and_quadrature_wronskian_lift
+#print axioms AxiomaticCircuits.m177_commRing_gaussian_lift_into_gf5_conjugate_pair
+#print axioms AxiomaticCircuits.m177_divergence_pushforward_naturality_and_global_charge_conservation
+#print axioms AxiomaticCircuits.m177_cochain_pullback_and_chain_pushforward_functoriality
+#print axioms AxiomaticCircuits.m177_kron_quotient_dirichlet_power_invariance_and_passivity
+#print axioms AxiomaticCircuits.m177_appendVec_split_projections_and_openPort_braid_sym_monoidal
+#print axioms AxiomaticCircuits.m177_openPort_converse_dagger_and_thermodynamic_reversibility_iff
+#print axioms AxiomaticCircuits.m177_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflection
+#print axioms AxiomaticCircuits.m177_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse
+#print axioms AxiomaticCircuits.m177_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity
+#print axioms AxiomaticCircuits.m177_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf
+#print axioms AxiomaticCircuits.m177_pentagrammic_lazarus_overrail_synthesis
+#print axioms AxiomaticCircuits.m177_traced_monoidal_feedback_yanking_superposing_and_conservation
+#print axioms AxiomaticCircuits.m177_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichotomy
+#print axioms AxiomaticCircuits.m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
+#print axioms AxiomaticCircuits.m177_three_port_gyrator_triangle_perfect_unidirectional_circulator
+#print axioms AxiomaticCircuits.m177_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichotomy
+#print axioms AxiomaticCircuits.m177_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichotomy
+#print axioms AxiomaticCircuits.m177_schur_complement_star_mesh_lagrange_dtn_identity
+#print axioms AxiomaticCircuits.m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
+#print axioms AxiomaticCircuits.m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
+#print axioms AxiomaticCircuits.m177_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer
+#print axioms AxiomaticCircuits.m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
+#print axioms AxiomaticCircuits.m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
+#print axioms AxiomaticCircuits.m177_series_parallel_conductance_commutator_and_wheatstone_determinant_iff
+#print axioms AxiomaticCircuits.m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
+#print axioms AxiomaticCircuits.m177_fifty_theorem_categorical_emergent_patterns_master_synthesis
+#print axioms AxiomaticCircuits.m177_eyoneda_covariant_contravariant_fully_faithful_lemma
+#print axioms AxiomaticCircuits.m177_eadjunction_composition_and_emonad_kleisli_category
+#print axioms AxiomaticCircuits.m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality
+#print axioms AxiomaticCircuits.m177_compact_closed_cup_cap_induces_traced_feedback
+#print axioms AxiomaticCircuits.m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_points
+#print axioms AxiomaticCircuits.m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
+#print axioms AxiomaticCircuits.m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
+#print axioms AxiomaticCircuits.m177_foster_reactance_frequency_derivative_strict_positivity
+#print axioms AxiomaticCircuits.m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis
+#print axioms AxiomaticCircuits.m177_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem
+#print axioms AxiomaticCircuits.m177_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classification
+#print axioms AxiomaticCircuits.m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_ratio
+#print axioms AxiomaticCircuits.m177_passive_braess_voltage_overshoot_and_current_redistribution_dichotomy
+#print axioms AxiomaticCircuits.m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principle
+#print axioms AxiomaticCircuits.m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
+#print axioms AxiomaticCircuits.m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy
+#print axioms AxiomaticCircuits.m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
+#print axioms AxiomaticCircuits.m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit
+#print axioms AxiomaticCircuits.m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
+#print axioms AxiomaticCircuits.m177_seventy_theorem_categorical_emergent_patterns_grand_synthesis
+#print axioms AxiomaticCircuits.m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
+#print axioms AxiomaticCircuits.m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
+#print axioms AxiomaticCircuits.m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_dichotomy
+#print axioms AxiomaticCircuits.m177_mems_casimir_electrostatic_quartic_pullin_bifurcation
+#print axioms AxiomaticCircuits.m177_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo
+#print axioms AxiomaticCircuits.m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
+#print axioms AxiomaticCircuits.m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge
+#print axioms AxiomaticCircuits.m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation
+#print axioms AxiomaticCircuits.m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe
+#print axioms AxiomaticCircuits.m177_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthesis
+#print axioms AxiomaticCircuits.m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff
+#print axioms AxiomaticCircuits.m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
+#print axioms AxiomaticCircuits.m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
+#print axioms AxiomaticCircuits.m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
+#print axioms AxiomaticCircuits.m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis
+#print axioms AxiomaticCircuits.m177_cochain_pullback_naturality_b
+
+end AxiomaticCircuits

@@ -14,29 +14,53 @@ theorem fin_eq_of_val_eq {n : Nat} {i j : Fin n} (h : i.val = j.val) : i = j := 
       cases h
       rfl
 
-theorem le_of_succ_le {a b : Nat} (h : Nat.le (Nat.succ a) b) : Nat.le a b := by
-  induction h with
-  | refl => exact Nat.le.step Nat.le.refl
-  | step _ ih => exact Nat.le.step ih
+def isZeroNat : Nat → Prop
+  | 0 => True
+  | _ + 1 => False
 
-theorem pred_le_pred {a b : Nat} (h : Nat.le (Nat.succ a) (Nat.succ b)) : Nat.le a b := by
-  cases h with
-  | refl => exact Nat.le.refl
-  | step hm => exact le_of_succ_le hm
+def predNat : Nat → Nat
+  | 0 => 0
+  | n + 1 => n
+
+theorem not_succ_le_zero {a : Nat} (h : Nat.le (Nat.succ a) 0) : False :=
+  @Nat.le.rec (Nat.succ a) (fun m _ => isZeroNat m → False)
+    (fun hf => hf)
+    (fun {_} _ _ hf => hf)
+    0 h True.intro
+
+theorem not_lt_zero {k : Nat} (h : k < 0) : False :=
+  not_succ_le_zero h
+
+theorem le_of_succ_le {a b : Nat} (h : Nat.le (Nat.succ a) b) : Nat.le a b :=
+  @Nat.le.rec (Nat.succ a) (fun m _ => Nat.le a m)
+    (Nat.le.step Nat.le.refl)
+    (fun {_} _ ih => Nat.le.step ih)
+    b h
+
+theorem pred_le_pred {a b : Nat} (h : Nat.le (Nat.succ a) (Nat.succ b)) : Nat.le a b :=
+  @Nat.le.rec (Nat.succ a) (fun m _ => Nat.le a (predNat m))
+    Nat.le.refl
+    (fun {m} hm _ =>
+      match m with
+      | 0 => False.elim (not_succ_le_zero hm)
+      | _ + 1 => le_of_succ_le hm)
+    (Nat.succ b) h
 
 theorem not_lt_self : ∀ (n : Nat), ¬(n < n)
-  | 0 => fun h => by cases h
+  | 0 => fun h => not_lt_zero h
   | n + 1 => fun h => not_lt_self n (pred_le_pred h)
 
-theorem nat_ne_of_lt {a b : Nat} (h : a < b) : a ≠ b := by
-  intro heq
-  subst heq
-  exact not_lt_self a h
+theorem nat_ne_of_lt {a b : Nat} (h : a < b) : a ≠ b :=
+  fun heq => not_lt_self a (Eq.subst (motive := fun x => a < x) heq.symm h)
 
-theorem lt_or_eq_of_lt_succ {k n : Nat} (h : k < n + 1) : k < n ∨ k = n := by
-  cases h with
-  | refl => exact Or.inr rfl
-  | step h' => exact Or.inl h'
+theorem lt_or_eq_of_lt_succ {k n : Nat} (h : k < n + 1) : k < n ∨ k = n :=
+  @Nat.le.rec (Nat.succ k) (fun m _ => k < predNat m ∨ k = predNat m)
+    (Or.inr rfl)
+    (fun {m} hm _ =>
+      match m with
+      | 0 => False.elim (not_succ_le_zero hm)
+      | _ + 1 => Or.inl hm)
+    (Nat.succ n) h
 
 def finSum {F : Type u} [OrderedField F] : (n : Nat) → (Fin n → F) → F
   | 0, _ => 0
@@ -111,7 +135,7 @@ theorem finSum_nonneg (n : Nat) : ∀ (f : Fin n → F),
 theorem finSum_pos_of_pos_at :
     ∀ (n : Nat) (f : Fin n → F),
       (∀ i, (0 : F) ≤ f i) → ∀ (i0 : Fin n), (0 : F) < f i0 → (0 : F) < finSum n f
-  | 0, _, _, i0, _ => False.elim (by cases i0.isLt)
+  | 0, _, _, i0, _ => False.elim (not_lt_zero i0.isLt)
   | n + 1, f, hf, i0, hi0 => by
     show (0 : F) < finSum n (fun i => f (castSuccFin i)) + f (lastFin n)
     cases lt_or_eq_of_lt_succ i0.isLt with
@@ -142,7 +166,7 @@ theorem finSum_comm : ∀ (n m : Nat) (f : Fin n → Fin m → F),
 
 theorem finSum_ite_eq : ∀ (n : Nat) (v0 : Fin n) (g : Fin n → F),
     finSum n (fun v => if v0 = v then g v else 0) = g v0
-  | 0, v0, _ => False.elim (by cases v0.isLt)
+  | 0, v0, _ => False.elim (not_lt_zero v0.isLt)
   | n + 1, v0, g => by
     show finSum n (fun i => if v0 = castSuccFin i then g (castSuccFin i) else 0) +
            (if v0 = lastFin n then g (lastFin n) else 0) = g v0
