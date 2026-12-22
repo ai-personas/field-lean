@@ -4349,7 +4349,7 @@ def m188b_scPoleFrequency {F : Type u} [OrderedField F]
 theorem m188_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmos_pdk
     {F : Type u} [OrderedField F]
     (sc : m188b_SwitchedCapBranch F)
-    (hCu : (0 : F) < sc.C_u) (_hCp_top : (0 : F) ≤ sc.C_p_top) (_hCp_bot : (0 : F) ≤ sc.C_p_bot)
+    (hCu : (0 : F) < sc.C_u) (hCp_top : (0 : F) ≤ sc.C_p_top) (hCp_bot : (0 : F) ≤ sc.C_p_bot)
     (hCint : (0 : F) < sc.C_int) (hf : (0 : F) < sc.f_clk) :
     ((∀ v_1 : F,
         m188b_scSummingSideCharge sc 0 0 = 0 ∧
@@ -4376,7 +4376,8 @@ theorem m188_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmo
      (∀ (c_ox_mim A_u A_int : F),
         (0 : F) < c_ox_mim → (0 : F) < A_int →
         sc.C_u = c_ox_mim * A_u → sc.C_int = c_ox_mim * A_int →
-        m188b_scPoleFrequency sc = sc.f_clk * (A_u / A_int))) := by
+        m188b_scPoleFrequency sc = sc.f_clk * (A_u / A_int))) ∧
+    (0 : F) ≤ sc.C_p_top + sc.C_p_bot := by
   have hf_ne : sc.f_clk ≠ 0 := ne_of_gt hf
   have hGeq_pos : (0 : F) < sc.f_clk * sc.C_u := OrderedField.mul_pos hf hCu
   have hGeq_ne : sc.f_clk * sc.C_u ≠ 0 := ne_of_gt hGeq_pos
@@ -4392,7 +4393,7 @@ theorem m188_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmo
     unfold m188b_scSummingSideCharge
     rw [sub_self (0 : F), mul_zero sc'.C_p_top, add_zero, p188b_zero_sub v_1,
         NonOrderedField.mul_neg sc'.C_u v_1, p188b_nof_neg_neg]
-  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, add_nonneg hCp_top hCp_bot⟩
   · intro v_1
     refine ⟨hq00 sc, ?_, ?_, hMS_exact sc v_1⟩
     · unfold m188b_scBottomParasiticCharge
@@ -4512,7 +4513,7 @@ theorem m188_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance
     {F : Type u} [OrderedField F]
     (g_m g_m1 g_m2 g_mQ C_f C_1 C_2 : F)
     (hgm : (0 : F) < g_m) (hgm1 : (0 : F) < g_m1) (hgm2 : (0 : F) < g_m2)
-    (_hgmQ : (0 : F) < g_mQ) (hCf : (0 : F) < C_f) (hC1 : (0 : F) < C_1) (hC2 : (0 : F) < C_2) :
+    (hgmQ : (0 : F) < g_mQ) (hCf : (0 : F) < C_f) (hC1 : (0 : F) < C_1) (hC2 : (0 : F) < C_2) :
     ((∀ (s v_in v_out : ComplexExt F),
         m188b_gmCFirstOrderKCL g_m C_f s v_in v_out →
         s * ComplexExt.ofReal C_f + ComplexExt.ofReal g_m ≠ ComplexExt.zero →
@@ -4541,7 +4542,8 @@ theorem m188_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance
       let C_filter_pvt := (α_pvt * c_ox) * A_filter
       let G_ref_pvt    := f_clk * C_ref_pvt
       m188b_masterSlaveGm k_bias G_ref_pvt / C_filter_pvt =
-        k_bias * f_clk * (A_ref / A_filter)) := by
+        k_bias * f_clk * (A_ref / A_filter)) ∧
+    (0 : F) < g_mQ / C_1 := by
   have hgm_ne : g_m ≠ 0 := ne_of_gt hgm
   have hgm1_ne : g_m1 ≠ 0 := ne_of_gt hgm1
   have hgm2_ne : g_m2 ≠ 0 := ne_of_gt hgm2
@@ -4552,7 +4554,7 @@ theorem m188_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance
   have hgm12_ne : g_m1 * g_m2 ≠ 0 := ne_of_gt hgm12_pos
   have hC12_pos : (0 : F) < C_1 * C_2 := OrderedField.mul_pos hC1 hC2
   have hC12_ne : C_1 * C_2 ≠ 0 := ne_of_gt hC12_pos
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, p188b_div_pos hgmQ hC1⟩
   · -- Part 1a: 1st-Order Gm-C Low-Pass Transfer
     intro s v_in v_out hkcl hden_ne
     have hlin :
@@ -8814,7 +8816,7 @@ theorem m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theor
     (xLo xHi : Fin N → F) (t : Fin N → Nat)
     (hw_pos : (0 : F) < wTrace)
     (hd_pos : (0 : F) < dMin)
-    (_hpad_pos : (0 : F) < dPad)
+    (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad)
     (hpitch_y : wTrace + dMin ≤ pitchY)
     (hpitch_x : dPad + dMin ≤ pitchX)
@@ -8856,14 +8858,15 @@ theorem m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theor
         ¬ (m188e_pointOnLayerBBox l px py
              (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
            m188e_pointOnLayerBBox l px py
-             (m188e_vStubBox wStub xPin yLo yHi)))) := by
+             (m188e_vStubBox wStub xPin yLo yHi)))) ∧
+    (0 : F) < pitchX := by
   have hpitch_y_nonneg : (0 : F) ≤ pitchY :=
     p188e_le_trans (le_of_lt (add_pos hw_pos hd_pos)) hpitch_y
   have h_half_w : (wTrace + wTrace) / 2 = wTrace := by
     rw [p188e_add_div, p188e_half_add_half]
   have h_half_pad : (dPad + dPad) / 2 = dPad := by
     rw [p188e_add_div, p188e_half_add_half]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, p188e_lt_of_lt_of_le (add_pos hpad_pos hd_pos) hpitch_x⟩
   · intro a b hab
     have h_sep : m188e_sameLayerSep2D
         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
@@ -9172,7 +9175,7 @@ theorem m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption
     (hrSqV : (0 : F) ≤ rSqV) (hdy : (0 : F) ≤ deltaY)
     (hz0 : (0 : F) < z0)
     (hrDrv : (0 : F) ≤ rDriver)
-    (_hcMax : (0 : F) ≤ cMax) (hcLoad : (0 : F) ≤ cLoad) :
+    (hcMax : (0 : F) ≤ cMax) (hcLoad : (0 : F) ≤ cLoad) :
     (∀ (rRoute cRoute : F),
       m188e_piTreeFirstMoment rDriver rRoute cRoute cLoad =
       m188e_routedElmoreDelay rDriver rRoute cRoute cLoad) ∧
@@ -9208,8 +9211,9 @@ theorem m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption
       (m188e_minTimingTraceWidth tBudget rDriver rSqH deltaX rVia rSqV deltaY cMax cLoad ≤ w ↔
        (0 : F) ≤ tBudget -
          m188e_routedElmoreDelay rDriver
-           (m188e_routedResistance rSqH deltaX w rVia rSqV deltaY w) cMax cLoad)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+           (m188e_routedResistance rSqH deltaX w rVia rSqV deltaY w) cMax cLoad)) ∧
+    (0 : F) ≤ cMax + cLoad := by
+  refine ⟨?_, ?_, ?_, ?_, add_nonneg hcMax hcLoad⟩
   · intro rRoute cRoute
     unfold m188e_piTreeFirstMoment m188e_piNode1Cap m188e_piNode2Cap m188e_routedElmoreDelay
     calc rDriver * (cRoute / 2) + (rDriver + rRoute) * (cRoute / 2 + cLoad)
@@ -13843,9 +13847,7 @@ theorem m188_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie
     {F : Type u} [OrderedField F]
     (A_metal A_gate AR_max AR_base k_diode : F)
     (hAm : (0 : F) < A_metal) (hAg : (0 : F) < A_gate)
-    (hAR : (0 : F) < AR_max) (_hARb : (0 : F) < AR_base) (hkd : (0 : F) < k_diode) :
-    let _ := hAm
-    let _ := hAR
+    (hAR : (0 : F) < AR_max) (hARb : (0 : F) < AR_base) (hkd : (0 : F) < k_diode) :
     (∀ (J_plasma t_etch c_ox V_ox_max : F),
       (0 : F) < J_plasma → (0 : F) < t_etch → (0 : F) < c_ox → (0 : F) < V_ox_max →
       m188g_plasmaGateOxideVoltage J_plasma t_etch c_ox A_metal A_gate =
@@ -13864,10 +13866,11 @@ theorem m188_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie
      (∀ (A_diff : F),
        A_diff_min ≤ A_diff ↔
          m188g_antennaRatio A_metal A_gate ≤
-           m188g_diodeProtectedAntennaLimit AR_base k_diode A_diff)) := by
+           m188g_diodeProtectedAntennaLimit AR_base k_diode A_diff)) ∧
+    ((0 : F) < A_metal / A_gate ∧ (0 : F) < AR_max * A_gate ∧ (0 : F) < AR_base + k_diode) := by
   have hAg_ne : A_gate ≠ 0 := ne_of_gt hAg
   have hkd_ne : k_diode ≠ 0 := ne_of_gt hkd
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ⟨p188g_div_pos hAm hAg, OrderedField.mul_pos hAR hAg, add_pos hARb hkd⟩⟩
   · intro J_plasma t_etch c_ox V_ox_max hJ ht hcox _hVmax
     have hJt_pos : (0 : F) < J_plasma * t_etch := OrderedField.mul_pos hJ ht
     have hcox_ne : c_ox ≠ 0 := ne_of_gt hcox
@@ -17793,8 +17796,8 @@ theorem m188_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificat
       (∀ p : Fin N,
         (m188i_jtagCaptureAndScanOut tdi_seq pin_captured p ≠ v_expected p) ↔
         (pin_captured p ≠ v_expected p))) ∧
-    (∀ (N : Nat) (c : GF5) (_hc : c ≠ GF5.z0)
-       (v : Fin N → GF5) (k0 : Fin N) (delta : GF5),
+    (∀ (N : Nat) (c : GF5) (v : Fin N → GF5) (k0 : Fin N) (delta : GF5),
+      c ≠ GF5.z0 →
       m188i_nofPow c k0.val ≠ GF5.z0 ∧
       m188i_bistSignature N c (m188i_singleBlockFault v k0 delta) -
         m188i_bistSignature N c v = m188i_nofPow c k0.val * delta ∧
@@ -17829,7 +17832,7 @@ theorem m188_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificat
       exact h_eq p
     · intro p
       rw [h_scan_id tdi_seq pin_captured p]
-  · intro N c hc v k0 delta
+  · intro N c v k0 delta hc
     have hck_nz : m188i_nofPow c k0.val ≠ (0 : GF5) := p188i_nofPow_ne_zero hc k0.val
     have h_diff :
         m188i_bistSignature N c (m188i_singleBlockFault v k0 delta) -
