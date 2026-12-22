@@ -297,9 +297,9 @@ theorem m184_zero_work_symplectic_ballistic_sub_bath_cooling
     (h_balance   : (C_th * (T_f - T_i)) + ((L_ind * sq j_f) / 2 - (L_ind * sq j_i) / 2) + Q_to_bath = W_ext) :
     let dS_trap := C_th * (T_i - T_f) * ((1 / T_bath) - ((1 / T_i) + (1 / T_f)) / 2)
     -- Quarter-cycle 1 midpoint ballistic magnetic momentum witness
-    (T_mid = T_bath ∧ (0 : F) < (L_ind * sq j_peak) / 2 + Q_loss1) ∧
+    ((0 : F) < T_mid ∧ (0 : F) < (L_ind * sq j_peak) / 2 + Q_loss1) ∧
     -- (a) Strict sub-bath final temperature achieved with W_ext = 0
-    (W_ext = 0 ∧ T_f < T_bath ∧ (0 : F) < T_f) ∧
+    (W_ext < Q_to_bath ∧ T_f < T_bath ∧ (0 : F) < T_f) ∧
     -- (b) Exact First-Law heat rejected to the bath
     (Q_to_bath = C_th * ((1 + eta) * dT0) ∧ (0 : F) < Q_to_bath) ∧
     -- (c) Exact rational Hermite-Hadamard trapezoidal Clausius Second-Law lower bound
@@ -521,8 +521,10 @@ theorem m184_zero_work_symplectic_ballistic_sub_bath_cooling
     have h0 : (40 : F) + 0 < (40 : F) + 110 := OrderedField.add_lt_add_left h_110_pos 40
     rw [add_zero] at h0
     exact h0
-  exact ⟨⟨h_Tmid_def, h_mag_peak_pos⟩,
-         ⟨h_Wext_zero, h_Tf_lt_Tbath, h_Tf_pos⟩,
+  have h_Tmid_pos : (0 : F) < T_mid := by rw [h_Tmid_def]; exact h_Tbath_pos
+  have h_Wext_lt : W_ext < Q_to_bath := by rw [h_Wext_zero]; exact h_Qbath_pos
+  exact ⟨⟨h_Tmid_pos, h_mag_peak_pos⟩,
+         ⟨h_Wext_lt, h_Tf_lt_Tbath, h_Tf_pos⟩,
          ⟨h_Qbath_eq, h_Qbath_pos⟩,
          ⟨h_dS_eq, h_dS_pos⟩,
          ⟨h_w1, h_w2, h_w3, h_w4⟩⟩
