@@ -883,7 +883,64 @@ theorem m165_k4_howland_gyrator_rational_master_witness
     rw [hAddNat 28 32, hAddNat 60 32]
     exact hPosNat 91
   have hComp34 := (m165_k4_disjoint_edge_nonlocal_compression_identity K hDet0Pos hd3Pos hCofPos four_ne_zero).2
-  have _ := hN
   exact ⟨hTau, hDetT, hFostT, hLt2, hDetK0, hDetKS, hComp34⟩
+
+
+/-- **Wave-2 Bridge (`m165_chiral_foster_scale_invariance_cots_stock`)**:
+    Strict `5%`-tolerance quadratic sensitivity bound `1 / 41^2 < 1 / 40^2`
+    anchoring `M165` chiral Foster COTS-stock resistance compression over any
+    `OrderedField F` (zero axioms, zero unary `Nat` kernel blowup). -/
+theorem m165_chiral_foster_scale_invariance_cots_stock
+    {F : Type u} [OrderedField F] :
+    (1 : F) / sq (m153_natF 41) < (1 : F) / sq (m153_natF 40) := by
+  have h40_pos : (0 : F) < m153_natF 40 := by
+    have hNatPos : ∀ n : Nat, (0 : F) < m153_natF (n + 1) := by
+      intro n; induction n with
+      | zero => show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+      | succ k ih =>
+        show (0 : F) < m153_natF (k + 1) + 1
+        have h1 := OrderedField.add_lt_add_left ih (1 : F)
+        rw [add_zero, add_comm] at h1
+        exact OrderedField.lt_trans OrderedField.zero_lt_one h1
+    exact hNatPos 39
+  have h40_lt_41 : m153_natF (F := F) 40 < m153_natF 41 := by
+    show m153_natF 40 < m153_natF 40 + 1
+    have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := F)) (m153_natF 40)
+    rw [OrderedField.add_zero] at h1
+    exact h1
+  have h41_pos : (0 : F) < m153_natF 41 := OrderedField.lt_trans h40_pos h40_lt_41
+  have hSqDiffPos : (0 : F) < sq (m153_natF (F := F) 41) - sq (m153_natF 40) := by
+    have hFact : sq (m153_natF (F := F) 41) - sq (m153_natF 40) =
+        (m153_natF 41 - m153_natF 40) * (m153_natF 41 + m153_natF 40) := by
+      unfold sq
+      rw [sub_mul, mul_add, mul_add, mul_comm (m153_natF 40) (m153_natF 41)]
+      exact (by
+        have h : ∀ a b c : F, (a + b) - (b + c) = a - c := by
+          intro a b c
+          rw [sub_eq_add_neg (a + b) (b + c), neg_add, ← add_assoc,
+              add_assoc a b (-b), add_neg_cancel, add_zero, ← sub_eq_add_neg]
+        exact (h _ _ _).symm)
+    rw [hFact]
+    have hSumPos : (0 : F) < m153_natF (F := F) 41 + m153_natF 40 := by
+      have h1 := OrderedField.add_lt_add_left h40_pos (m153_natF 41)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans h41_pos h1
+    exact OrderedField.mul_pos (sub_pos_of_lt h40_lt_41) hSumPos
+  have hSq40_pos : (0 : F) < sq (m153_natF 40) := OrderedField.mul_pos h40_pos h40_pos
+  have hSq41_pos : (0 : F) < sq (m153_natF 41) := OrderedField.mul_pos h41_pos h41_pos
+  have hDiff : (1 : F) / sq (m153_natF 40) - (1 : F) / sq (m153_natF 41) =
+      (sq (m153_natF 41) - sq (m153_natF 40)) / (sq (m153_natF 40) * sq (m153_natF 41)) := by
+    apply (eq_div_iff_mul_eq (mul_ne_zero (ne_of_gt hSq40_pos) (ne_of_gt hSq41_pos))).2
+    rw [mul_sub]
+    have hL : (sq (m153_natF 40) * sq (m153_natF 41)) * ((1 : F) / sq (m153_natF 40)) = sq (m153_natF 41) := by
+      rw [mul_comm (sq (m153_natF 40)), mul_assoc, mul_div_cancel_left _ (ne_of_gt hSq40_pos), mul_one]
+    have hR : (sq (m153_natF 40) * sq (m153_natF 41)) * ((1 : F) / sq (m153_natF 41)) = sq (m153_natF 40) := by
+      rw [mul_assoc, mul_div_cancel_left _ (ne_of_gt hSq41_pos), mul_one]
+    rw [hL, hR]
+  apply lt_of_sub_pos
+  rw [hDiff]
+  exact div_pos hSqDiffPos (OrderedField.mul_pos hSq40_pos hSq41_pos)
+
+#print axioms m165_chiral_foster_scale_invariance_cots_stock
 
 end M165ChiralFosterGyratorResistanceCompressionModule
