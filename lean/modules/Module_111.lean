@@ -175,12 +175,12 @@ def m111_gradiometricNetFlux (Phi_env Phi_diff : F) : F :=
 /-! ### Section 111.2: Helper Lemmas (`m111_*`) -/
 
 /-- Doubling identity `2 * x = x + x` in any `OrderedField F`. -/
-theorem m111_two_mul (x : F) : 2 * x = x + x := by
+private theorem m111_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Tripling identity `3 * x = (x + x) + x` in any `OrderedField F`. -/
-theorem m111_three_mul (x : F) : 3 * x = (x + x) + x := by
+private theorem m111_three_mul (x : F) : 3 * x = (x + x) + x := by
   show ((1 + 1) + 1) * x = (x + x) + x
   rw [add_mul, add_mul, one_mul]
 
@@ -190,21 +190,21 @@ theorem m111_four_mul (x : F) : 4 * x = 2 * x + 2 * x := by
   rw [add_mul]
 
 /-- Exact numeral product `(2 : F) * 2 = 4`. -/
-theorem m111_two_mul_two : (2 : F) * 2 = 4 :=
+private theorem m111_two_mul_two : (2 : F) * 2 = 4 :=
   m111_two_mul 2
 
 /-- Square invariance under negation: `sq (-x) = sq x`. -/
-theorem m111_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m111_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
 /-- Square multiplicativity: `sq (a * b) = sq a * sq b`. -/
-theorem m111_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m111_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Binomial expansion of `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
+private theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -215,7 +215,7 @@ theorem m111_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
     _ = (a * a + b * b) - 2 * (a * b) := by rw [← m111_two_mul (a * b)]
 
 /-- Binomial expansion of `sq (a + b) = (sq a + sq b) + 2 * (a * b)`. -/
-theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
+private theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -225,13 +225,13 @@ theorem m111_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
     _ = (a * a + b * b) + 2 * (a * b) := by rw [← m111_two_mul (a * b)]
 
 /-- Cancellation identity `(a - c) + (b + c) = a + b`. -/
-theorem m111_sub_add_add_cancel (a b c : F) : (a - c) + (b + c) = a + b := by
+private theorem m111_sub_add_add_cancel (a b c : F) : (a - c) + (b + c) = a + b := by
   calc (a - c) + (b + c)
     _ = ((a - c) + c) + b := by rw [add_comm b c, ← add_assoc]
     _ = a + b := by rw [sub_add_cancel]
 
 /-- Constructive zero-divisor freedom over `OrderedField F` via `lt_trichotomy`. -/
-theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
+private theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
   constructor
   · intro hab
     cases OrderedField.lt_trichotomy a 0 with
@@ -260,7 +260,7 @@ theorem m111_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
     | inr hb => rw [hb, mul_zero]
 
 /-- Constructive square-zero characterization `sq x = 0 ↔ x = 0`. -/
-theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   unfold sq
   constructor
   · intro h
@@ -271,7 +271,7 @@ theorem m111_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
     rw [hx, mul_zero]
 
 /-- Strict monotonicity of squares on positive amplitudes: `0 < a → a < b → sq a < sq b`. -/
-theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
+private theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have h1 : a * a < a * b := mul_lt_mul_of_pos_left hab ha
@@ -279,7 +279,7 @@ theorem m111_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a <
   exact OrderedField.lt_trans h1 h2
 
 /-- Midpoint-half identity `(x / 2) + (x / 2) = x`. -/
-theorem m111_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m111_half_add_half (x : F) : x / 2 + x / 2 = x := by
   apply eq_of_mul_right_cancel two_ne_zero
   calc (x / 2 + x / 2) * 2
     _ = (x / 2) * 2 + (x / 2) * 2 := add_mul (x / 2) (x / 2) 2
