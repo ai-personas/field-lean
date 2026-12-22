@@ -53,37 +53,37 @@ def m39_powF (a : F) : Nat → F
 
 /-! ### Local Field & Finite-Sum Algebraic Helpers (`m39_` prefixed) -/
 
-theorem m39_two_mul (a : F) : 2 * a = a + a := by
+private theorem m39_two_mul (a : F) : 2 * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m39_mul_two (a : F) : a * 2 = a + a := by
+private theorem m39_mul_two (a : F) : a * 2 = a + a := by
   rw [mul_comm, m39_two_mul]
 
-theorem m39_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
+private theorem m39_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
   show (1 + 1) + (1 + 1) = (1 + 1) * 2
   rw [add_mul, one_mul]
   rfl
 
-theorem m39_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m39_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m39_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m39_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m39_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m39_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m39_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m39_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m39_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m39_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m39_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m39_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   calc inv (a * b) * (a * b)
@@ -92,28 +92,28 @@ theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m39_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m39_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m39_inv_mul hb hd, mul_mul_mul_comm]
 
-theorem m39_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m39_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m39_div_mul_div hb hb
 
-theorem m39_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m39_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m39_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m39_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m39_sq_zero : sq (0 : F) = 0 := by
+private theorem m39_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m39_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m39_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, mul_comm b k]
   exact h
@@ -126,17 +126,17 @@ theorem m39_mul_eq_zero_iff_right {k x : F} (hk : k ≠ 0) : k * x = 0 ↔ x = 0
   · intro h
     rw [h, mul_zero]
 
-theorem m39_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m39_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m39_nonneg_of_mul_pos_left {k x : F} (hk : (0 : F) < k) (h : (0 : F) ≤ k * x) :
+private theorem m39_nonneg_of_mul_pos_left {k x : F} (hk : (0 : F) < k) (h : (0 : F) ≤ k * x) :
     (0 : F) ≤ x := by
   have h1 : (0 : F) ≤ inv k * (k * x) := mul_nonneg (le_of_lt (inv_pos hk)) h
   rw [← mul_assoc, inv_mul_cancel (ne_of_gt hk), one_mul] at h1
   exact h1
 
-theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
+private theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -146,14 +146,14 @@ theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
     _ = (a * a + (a * b + a * b)) + b * b := by rw [add_assoc (a * a) (a * b) (a * b)]
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← m39_two_mul (a * b)]
 
-theorem m39_sq_sub (a b : F) : sq (a - b) = (sq a - 2 * (a * b)) + sq b := by
+private theorem m39_sq_sub (a b : F) : sq (a - b) = (sq a - 2 * (a * b)) + sq b := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (sq a + 2 * (a * (-b))) + sq (-b) := m39_sq_add a (-b)
     _ = (sq a - 2 * (a * b)) + sq b := by
         rw [mul_neg a b, mul_neg 2 (a * b), ← sub_eq_add_neg (sq a) (2 * (a * b)), m39_sq_neg]
 
-theorem m39_sq_add_sub_sq_sub (a b : F) : sq (a + b) - sq (a - b) = 4 * (a * b) := by
+private theorem m39_sq_add_sub_sq_sub (a b : F) : sq (a + b) - sq (a - b) = 4 * (a * b) := by
   have h1 : ((sq a + 2 * (a * b)) + sq b) - ((sq a - 2 * (a * b)) + sq b) =
       (sq a + 2 * (a * b)) - (sq a - 2 * (a * b)) := by
     calc ((sq a + 2 * (a * b)) + sq b) - ((sq a - 2 * (a * b)) + sq b)
@@ -179,7 +179,7 @@ theorem m39_sq_sub_add_four_mul (a b : F) : sq (a - b) + 4 * (a * b) = sq (a + b
 theorem m39_sq_sub_sub_sq_add (a b : F) : sq (a - b) - sq (a + b) = -(4 * (a * b)) := by
   rw [← neg_sub (sq (a + b)) (sq (a - b)), m39_sq_add_sub_sq_sub]
 
-theorem m39_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m39_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -436,7 +436,7 @@ theorem m39_finSum_two (f : Fin 2 → F) :
   show (0 + f ⟨0, _⟩) + f ⟨1, _⟩ = f ⟨0, m39_fin2_lt0⟩ + f ⟨1, m39_fin2_lt1⟩
   rw [zero_add]
 
-theorem m39_half_add_half : (1 : F) / 2 + (1 : F) / 2 = 1 := by
+private theorem m39_half_add_half : (1 : F) / 2 + (1 : F) / 2 = 1 := by
   rw [← m39_add_div 1 1 2]
   exact m39_div_self two_ne_zero
 
