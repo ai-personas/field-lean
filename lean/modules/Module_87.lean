@@ -7,32 +7,32 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part I: Constructive Ordered-Field Algebraic, Polynomial, & Telescoping Foundations -/
 
 /-- Doubling left-multiplication identity `2 * x = x + x` over any `OrderedField F`. -/
-theorem m87_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m87_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = 1 * x + 1 * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
 /-- Exact structural factorization `4 = 2 * 2` over any `OrderedField F`. -/
-theorem m87_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
+private theorem m87_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
   rw [m87_two_mul 2]; rfl
 /-- Series resistance quadratic Joule power split `((R_a + R_b) * I) * I = R_a * sq I + R_b * sq I`. -/
 theorem m87_series_ohmic_power_split (R_a R_b I : F) :
     ((R_a + R_b) * I) * I = R_a * sq I + R_b * sq I := by
   unfold sq; rw [mul_assoc (R_a + R_b) I I, add_mul R_a R_b (I * I)]
 /-- Common-minuend difference cancellation `(c - a) - (c - b) = b - a`. -/
-theorem m87_sub_left_cancel_diff (c a b : F) : (c - a) - (c - b) = b - a := by
+private theorem m87_sub_left_cancel_diff (c a b : F) : (c - a) - (c - b) = b - a := by
   rw [sub_eq_add_neg (c - a) (c - b), neg_sub c b, sub_eq_add_neg c a, sub_eq_add_neg b c,
       add_comm b (-c), add_add_add_comm c (-a) (-c) b, add_neg_cancel, zero_add,
       add_comm (-a) b, ← sub_eq_add_neg]
 
 /-- Common-summand difference cancellation `(c + a) - (c + b) = a - b`. -/
-theorem m87_add_left_cancel_sub (c a b : F) : (c + a) - (c + b) = a - b := by
+private theorem m87_add_left_cancel_sub (c a b : F) : (c + a) - (c + b) = a - b := by
   rw [sub_eq_add_neg (c + a) (c + b), neg_add c b, add_add_add_comm c a (-c) (-b),
       add_neg_cancel, zero_add, ← sub_eq_add_neg]
 
 /-- Difference-of-squares factorization `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m87_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m87_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -41,7 +41,7 @@ theorem m87_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Square-of-sum binomial expansion `sq (a + b) = (sq a + sq b) + 2 * (a * b)`. -/
-theorem m87_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a * b) := by
+private theorem m87_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -51,7 +51,7 @@ theorem m87_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a * b) :=
     _ = (a * a + b * b) + (2 : F) * (a * b) := by rw [← m87_two_mul (a * b)]
 
 /-- Square-of-difference binomial expansion `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m87_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
+private theorem m87_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -67,7 +67,7 @@ theorem m87_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) :=
 
 /-- Exact quadratic completion identity `sq (a + b) - 4 * (a * b) = sq (b - a)` governing
     Jacobi matched-load peak power shortfall. -/
-theorem m87_sq_add_sub_four_mul (a b : F) :
+private theorem m87_sq_add_sub_four_mul (a b : F) :
     sq (a + b) - (4 : F) * (a * b) = sq (b - a) := by
   have h_sum : sq (b - a) + (4 : F) * (a * b) = sq (a + b) := by
     have h4 : (4 : F) * (a * b) = (2 : F) * (a * b) + (2 : F) * (a * b) :=
@@ -89,10 +89,10 @@ theorem m87_sq_sub_sq_pos {r_in r_out : F}
   exact OrderedField.mul_pos (sub_pos_of_lt h_lt) (add_pos_of_pos_of_nonneg h_out_pos h_in)
 
 /-- Common-denominator fraction subtraction `a / c - b / c = (a - b) / c`. -/
-theorem m87_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m87_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
 /-- Product-of-quotients identity `(a / b) * (c / d) = (a * c) / (b * d)` for `b ≠ 0, d ≠ 0`. -/
-theorem m87_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m87_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -101,7 +101,7 @@ theorem m87_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
 
 /-- Forward finite-difference telescoping sum `∑_{k < N} (f(k+1) - f(k)) = f(N) - f(0)`
     derived directly from `yee2d_finSum_telescope`. -/
-theorem m87_finSum_telescope_forward (N : Nat) (f : Nat → F) :
+private theorem m87_finSum_telescope_forward (N : Nat) (f : Nat → F) :
     finSum N (fun k => f (k.val + 1) - f k.val) = f N - f 0 := by
   calc finSum N (fun k => f (k.val + 1) - f k.val)
     _ = finSum N (fun k => -(f k.val - f (k.val + 1))) :=
@@ -1415,4 +1415,3 @@ theorem invented_m87_concrete_1tesla_faraday_disk_kiloampere_dc_witness :
     ⟨h_Iload, h_Pload, h_Pload_pos, h_Ploss, h_Pshaft, h_Pcons, h_eta, h_dS, h_dS_pos⟩⟩
 
 end FaradayHomopolarUnipolarConstantFluxDiskGeneratorModule
-
