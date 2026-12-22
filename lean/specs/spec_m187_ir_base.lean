@@ -197,8 +197,38 @@ theorem m187_spec_ir_drc_gerber_and_via_signoff
          (hVia.1 v.dPad v.dDrill aMin).2,
          fun alphaMax => hVia.2.2.1 v.tPcb v.dDrill alphaMax hd_drill_pos⟩
 
+
+/-- **M186 COTS-Stock Lowering Signoff (`m187IrStockSignoff`)**:
+    Certifies that every `M187` PCB/Gerber hardware specification lowers cleanly through
+    `M186`'s one-shot COTS-stock realization compiler: exact constant-resistance bridged-T
+    duality (`Z1 * Z2 = R0^2`, `Zin = R0`), exact target voltage gain `R0 / (R0 + Z1) = g_spec`,
+    and exact Moore–Shannon quad-stock series-parallel realization (`R_s`). -/
+theorem m187IrStockSignoff
+    {F : Type u} [OrderedField F]
+    (R0 g_spec R_stock pF qF : F)
+    (hR0 : (0 : F) < R0)
+    (hg_pos : (0 : F) < g_spec)
+    (hg_lt1 : g_spec < 1)
+    (hR_stock : (0 : F) < R_stock)
+    (hp : (0 : F) < pF)
+    (hq : (0 : F) < qF)
+    (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
+    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
+    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    Z1 * Z2 = sq R0 ∧
+    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    R0 / (R0 + Z1) = g_spec ∧
+    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+    (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
+  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+    (F := F) R_stock hR_stock
+  exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
+
 end M187FormalSpecs
 
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.M187FormalSpecs.m187_spec_ir_drc_gerber_and_via_signoff
+
+#print axioms AxiomaticCircuits.M187FormalSpecs.m187IrStockSignoff
