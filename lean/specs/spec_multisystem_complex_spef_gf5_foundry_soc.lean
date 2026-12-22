@@ -1,4 +1,5 @@
 import FieldLean.DiscoveredTheorems
+import specs.spec_m189_ir_base
 
 set_option autoImplicit false
 
@@ -646,29 +647,16 @@ private def pspec13NatCastAux {K : Type u} [NonOrderedField K] : Nat → Nat →
 def spec13NatCast {K : Type u} [NonOrderedField K] (n : Nat) : K :=
   pspec13NatCastAux 32 n
 
-/-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams. -/
-def spec13RegDelay : Nat → (Nat → Bool) → Nat → Bool
-  | 0, s, n => s n
-  | _ + 1, _, 0 => false
-  | d + 1, s, n + 1 => spec13RegDelay d s n
+/-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams (hoisted in `spec_m189_ir_base`). -/
+abbrev spec13RegDelay : Nat → (Nat → Bool) → Nat → Bool :=
+  M189SyncMixedSocSpecs.m189SharedRegDelay
 
-theorem spec13RegDelay_ext (d : Nat) : m189j_StreamExt (spec13RegDelay d) := by
-  induction d with
-  | zero => intro _ _ h n; exact h n
-  | succ _ ih =>
-    intro s1 s2 h n
-    cases n with
-    | zero => rfl
-    | succ n => exact ih s1 s2 h n
+abbrev spec13RegDelay_ext (d : Nat) : m189j_StreamExt (spec13RegDelay d) :=
+  M189SyncMixedSocSpecs.m189SharedRegDelay_ext d
 
-theorem spec13RegDelay_comp (d1 d2 : Nat) (s : Nat → Bool) (n : Nat) :
-    spec13RegDelay d2 (spec13RegDelay d1 s) n = spec13RegDelay (d1 + d2) s n := by
-  induction d2 generalizing n with
-  | zero => rfl
-  | succ _ ih =>
-    cases n with
-    | zero => rfl
-    | succ n => exact ih n
+abbrev spec13RegDelay_comp (d1 d2 : Nat) (s : Nat → Bool) (n : Nat) :
+    spec13RegDelay d2 (spec13RegDelay d1 s) n = spec13RegDelay (d1 + d2) s n :=
+  M189SyncMixedSocSpecs.m189SharedRegDelay_comp d1 d2 s n
 
 /-- Primitive register-stage count extracted from `Spec13PrimIr`. -/
 def spec13PrimRegStages : Spec13PrimIr → Nat
@@ -971,7 +959,8 @@ theorem spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate
     (((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).1.sMat.s11 = (0 : ComplexExt F) ∧
      ((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).2.sMat.s22 = (0 : ComplexExt F) ∧
      ((disc_m188_UniversalCompile GF5).map hSpec5).1.sMat.s11 = GF5.z0 ∧
-     ((disc_m188_UniversalCompile GF5).map hSpec5).2.sMat.s22 = GF5.z0) := by
+     ((disc_m188_UniversalCompile GF5).map hSpec5).2.sMat.s22 = GF5.z0) ∧
+    (spec13IsCombLoopFree spec13_full_soc_graph = true) := by
   have h189C := disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)
   have h189G := disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := GF5)
   have hfgC := h189C.1 ((disc_m189_SyncIrECat (ComplexExt F)).comp fC gC)
@@ -981,7 +970,8 @@ theorem spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate
          ⟨((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).1.hs11,
           ((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).2.hs22,
           ((disc_m188_UniversalCompile GF5).map hSpec5).1.hs11,
-          ((disc_m188_UniversalCompile GF5).map hSpec5).2.hs22⟩⟩
+          ((disc_m188_UniversalCompile GF5).map hSpec5).2.hs22⟩,
+         by decide⟩
 
 /-- **Certificate 5b (`spec13_graph_lowered_foundry_compilation_certificate`)**:
     Instantiates `disc_m189_CompileSyncSoCFunctor` and `disc_m188_UniversalCompile` directly on the
@@ -1044,7 +1034,7 @@ theorem spec13_graph_lowered_foundry_compilation_certificate
     (spec13LowerGraphToDualIr (D1 := dual5) (D2 := dual5) spec13_full_soc_graph)
   exact ⟨⟨h189.1.2.1, h189.1.2.2.1, h189.1.2.2.2.1, h189.1.2.2.2.2⟩,
          ⟨h189.2.1.2.1, h189.2.1.2.2.1, h189.2.1.2.2.2.1, h189.2.1.2.2.2.2⟩,
-         ⟨rfl, rfl, h189.2.2.2.2.1, h189.2.2.2.2.2, rfl⟩⟩
+         ⟨rfl, rfl, h189.2.2.1.2.2.1, h189.2.2.1.2.2.2, rfl⟩⟩
 
 
 /-! ## Part V. Master Multi-System Hardware Spec Capstone (`Spec 13`) -/
