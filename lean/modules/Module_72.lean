@@ -4,18 +4,18 @@ section ZeroLatencyAnalogIsingCombinatorialGroundStateSolverModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m72_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m72_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m72_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+private theorem m72_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
   cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
   | inr heq => rw [heq]; exact le_refl _
 
-theorem m72_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m72_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>

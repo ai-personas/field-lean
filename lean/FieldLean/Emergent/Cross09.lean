@@ -28,17 +28,10 @@ universe u
 /-! ## Section 1: Zero-Axiom `m177_CommRingCore` & `m186d_Jet2` Algebraic Helpers -/
 
 private theorem cross09_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  have h1 : C.add (C.mul C.zero a) (C.mul C.zero a) = C.mul C.zero a := by
-    rw [← C.right_distrib, C.add_zero]
-  have h2 := congrArg (fun t => C.add t (C.neg (C.mul C.zero a))) h1
-  dsimp at h2
-  rw [C.add_assoc, C.add_neg_cancel, C.add_zero] at h2
-  exact h2
+    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
 
 private theorem cross09_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  rw [C.mul_comm]; exact cross09_cr_zero_mul C a
+    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
 
 private theorem cross09_cr_neg_unique {R : Type u} (C : m177_CommRingCore R) {a b : R}
     (h : C.add a b = C.zero) : b = C.neg a := by
@@ -50,17 +43,14 @@ private theorem cross09_cr_neg_unique {R : Type u} (C : m177_CommRingCore R) {a 
     _ = C.neg a := C.add_zero _
 
 private theorem cross09_cr_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  apply cross09_cr_neg_unique C
-  rw [← C.left_distrib, C.add_neg_cancel, cross09_cr_mul_zero]
+    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
 
 private theorem cross09_cr_left_distrib_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
   rw [C.sub_def, C.sub_def, C.left_distrib, cross09_cr_mul_neg_right]
 
 private theorem cross09_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [C.sub_def, C.add_neg_cancel]
+    C.sub a a = C.zero := lift_ring_sub_self C a
 
 private theorem cross09_cr_mul_right_comm {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.mul a b) c = C.mul (C.mul a c) b := by
@@ -71,16 +61,7 @@ private theorem cross09_cr_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R)
   C.sub_def a b
 
 private theorem cross09_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  symm
-  apply cross09_cr_neg_unique C
-  calc C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-    _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-    _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by
-        rw [← C.add_assoc b, C.add_comm b (C.neg a), C.add_assoc]
-    _ = C.add (C.add a (C.neg a)) (C.add b (C.neg b)) := (C.add_assoc _ _ _).symm
-    _ = C.add C.zero C.zero := by rw [C.add_neg_cancel, C.add_neg_cancel]
-    _ = C.zero := C.add_zero _
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
 
 private theorem cross09_finSum_congr {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) {f g : Fin n → R} (h : ∀ j : Fin n, f j = g j) :
@@ -157,10 +138,7 @@ private theorem cross09_jet2_mul_inv_cancel {K : Type u} [NonOrderedField K]
   exact h
 
 private theorem cross09_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
-    (hv : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := by
-  cases x; cases y
-  dsimp at hv h1 h2
-  rw [hv, h1, h2]
+    (hv : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := lift_jet2_ext hv h1 h2
 
 /-! ## Section 2: All-Order Weil 2-Jet N-D Star-to-Clique Calderón `DtN` Cloaking & Power Indistinguishability -/
 
@@ -444,7 +422,7 @@ theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
     rw [hs.2.1.1, hs.2.2.1, hs.2.2.2, JR.add_zero, JR.add_zero]
   have h_qp := lift09_zero_pi_qubit_protection_ring JR Q
   have h_epr := lift09_m115_epr_jet2_zero_drift_trace C p_epr h_unit
-  have h_foster := lift09_m120_foster_epr_participation_trace_duality_ring JR p_epr h_unit
+  have h_foster := (lift09_m120_foster_epr_participation_trace_duality_ring JR p_epr h_unit).1
   exact ⟨h_shield, h_qp.1, h_qp.2, h_epr, h_foster⟩
 
 /-! ## Section 4: Concrete `GF5` & `m186d_Jet2 GF5` Witnesses + Master Synthesis -/

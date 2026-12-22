@@ -4,7 +4,7 @@ section TimeReversalFreeReciprocalFullDuplexHybridDuplexerModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m58_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m58_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
@@ -317,7 +317,7 @@ theorem invented_skewed_ebd_full_duplex_star_and_universal_pareto_law
         neg_mul V_echo (2 * (m + 1))]
     have h_2m1_split : V_echo * (2 * (m + 1)) = V_echo + (m + (m + 1)) * V_echo := by
       rw [m58_two_mul (m + 1), mul_comm V_echo _,
-          ← add_assoc (m + 1) m 1, add_comm (m + 1) m, 
+          ← add_assoc (m + 1) m 1, add_comm (m + 1) m,
           add_mul (m + (m + 1)) 1 V_echo, one_mul, add_comm]
     rw [h_2m1_split, neg_add, ← add_assoc V_echo (-V_echo) _, add_neg_cancel, zero_add]
   have h_vrx_clean :

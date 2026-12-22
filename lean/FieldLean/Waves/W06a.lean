@@ -7947,6 +7947,175 @@ theorem m139_pt100_industrial_rtd_rational_master_witness {F : Type u} [OrderedF
 
   exact ⟨hLead45, hAsym, hDroop18, hDetPos, hBlindFin, hBlindOpen, h3TapFail⟩
 
+
+/-- Generic 2×2 matrix over any `[NonOrderedField K]` for Möbius / Stern–Brocot / Artin braids. -/
+structure m139_NoFMat2 (K : Type u) where
+  a11 : K
+  a12 : K
+  a21 : K
+  a22 : K
+
+def m139_nofDet2 {K : Type u} [NonOrderedField K] (M : m139_NoFMat2 K) : K :=
+  M.a11 * M.a22 - M.a12 * M.a21
+
+def m139_nofMul2 {K : Type u} [NonOrderedField K] (M N : m139_NoFMat2 K) : m139_NoFMat2 K where
+  a11 := M.a11 * N.a11 + M.a12 * N.a21
+  a12 := M.a11 * N.a12 + M.a12 * N.a22
+  a21 := M.a21 * N.a11 + M.a22 * N.a21
+  a22 := M.a21 * N.a12 + M.a22 * N.a22
+
+private theorem m139_nof_add_zero {K : Type u} [NonOrderedField K] (a : K) : a + 0 = a :=
+  NonOrderedField.add_zero a
+
+private theorem m139_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) : 0 * a = 0 :=
+  NonOrderedField.zero_mul a
+
+private theorem m139_nof_one_mul {K : Type u} [NonOrderedField K] (a : K) : 1 * a = a :=
+  NonOrderedField.one_mul a
+
+private theorem m139_nof_neg_mul {K : Type u} [NonOrderedField K] (p q : K) :
+    (-p) * q = -(p * q) := by
+  have hs : p * q + (-p) * q = 0 := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel]
+    exact m139_nof_zero_mul q
+  have h2 := congrArg (fun t => -(p * q) + t) hs
+  dsimp at h2
+  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+      NonOrderedField.zero_add, m139_nof_add_zero] at h2
+  exact h2
+
+private theorem m139_nof_mul_neg {K : Type u} [NonOrderedField K] (p q : K) :
+    p * (-q) = -(p * q) := by
+  rw [NonOrderedField.mul_comm p (-q), m139_nof_neg_mul q p, NonOrderedField.mul_comm q p]
+
+private theorem m139_nof_neg_add {K : Type u} [NonOrderedField K] (p q : K) :
+    -(p + q) = -p + -q := by
+  have hs : (p + q) + (-p + -q) = 0 := by
+    calc (p + q) + (-p + -q)
+      _ = p + (q + (-p + -q)) := NonOrderedField.add_assoc p q _
+      _ = p + ((q + -p) + -q) := by rw [← NonOrderedField.add_assoc q (-p) (-q)]
+      _ = p + ((-p + q) + -q) := by rw [NonOrderedField.add_comm q (-p)]
+      _ = p + (-p + (q + -q)) := by rw [NonOrderedField.add_assoc (-p) q (-q)]
+      _ = p + (-p + 0) := by
+          have hq : q + -q = 0 := NonOrderedField.add_neg_cancel q
+          rw [hq]
+      _ = p + -p := by rw [m139_nof_add_zero]
+      _ = 0 := NonOrderedField.add_neg_cancel p
+  have h2 := congrArg (fun t => -(p + q) + t) hs
+  dsimp at h2
+  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+      NonOrderedField.zero_add, m139_nof_add_zero] at h2
+  exact h2.symm
+
+/-- **Lemma W2-S06.1 (`m139_nof_det2_mul_multiplicative`)**:
+    Over ANY `[NonOrderedField K]`, `det(M * N) = det(M) * det(N)` for 2×2 Möbius/braid matrices. -/
+theorem m139_nof_det2_mul_multiplicative {K : Type u} [NonOrderedField K]
+    (M N : m139_NoFMat2 K) :
+    m139_nofDet2 (m139_nofMul2 M N) = m139_nofDet2 M * m139_nofDet2 N := by
+  unfold m139_nofDet2 m139_nofMul2
+  dsimp only
+  let a := M.a11; let b := M.a12; let c := M.a21; let d := M.a22
+  let e := N.a11; let f := N.a12; let g := N.a21; let h := N.a22
+  let t_adeh := (a * d) * (e * h)
+  let t_adfg := (a * d) * (f * g)
+  let t_bceh := (b * c) * (e * h)
+  let t_bcfg := (b * c) * (f * g)
+  have h4 : ∀ p q r s : K, (p * q) * (r * s) = (p * r) * (q * s) := fun p q r s => by
+    rw [NonOrderedField.mul_assoc p q _, ← NonOrderedField.mul_assoc q r s,
+        NonOrderedField.mul_comm q r, NonOrderedField.mul_assoc r q s,
+        ← NonOrderedField.mul_assoc p r _]
+  have hL1 : (a * e + b * g) * (c * f + d * h) =
+      ((a * e) * (c * f) + t_adeh) + (t_bcfg + (b * g) * (d * h)) := by
+    rw [NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib]
+    have h_ae_dh : (a * e) * (d * h) = t_adeh := h4 a e d h
+    have h_bg_cf : (b * g) * (c * f) = t_bcfg := by
+      calc (b * g) * (c * f)
+        _ = (b * c) * (g * f) := h4 b g c f
+        _ = (b * c) * (f * g) := by rw [NonOrderedField.mul_comm g f]
+    rw [h_ae_dh, h_bg_cf]
+  have hL2 : (a * f + b * h) * (c * e + d * g) =
+      ((a * e) * (c * f) + t_adfg) + (t_bceh + (b * g) * (d * h)) := by
+    rw [NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib]
+    have h1 : (a * f) * (c * e) = (a * e) * (c * f) := by
+      calc (a * f) * (c * e)
+        _ = (a * c) * (f * e) := h4 a f c e
+        _ = (a * c) * (e * f) := by rw [NonOrderedField.mul_comm f e]
+        _ = (a * e) * (c * f) := h4 a c e f
+    have h2 : (a * f) * (d * g) = t_adfg := h4 a f d g
+    have h3 : (b * h) * (c * e) = t_bceh := by
+      calc (b * h) * (c * e)
+        _ = (b * c) * (h * e) := h4 b h c e
+        _ = (b * c) * (e * h) := by rw [NonOrderedField.mul_comm h e]
+    have h4' : (b * h) * (d * g) = (b * g) * (d * h) := by
+      calc (b * h) * (d * g)
+        _ = (b * d) * (h * g) := h4 b h d g
+        _ = (b * d) * (g * h) := by rw [NonOrderedField.mul_comm h g]
+        _ = (b * g) * (d * h) := h4 b d g h
+    rw [h1, h2, h3, h4']
+  have hRHS : (a * d - b * c) * (e * h - f * g) =
+      (t_adeh + -t_adfg) + (-t_bceh + t_bcfg) := by
+    rw [NonOrderedField.sub_def, NonOrderedField.sub_def,
+        NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+        m139_nof_mul_neg (a * d) (f * g),
+        m139_nof_neg_mul (b * c) (e * h),
+        m139_nof_mul_neg (-(b * c)) (f * g),
+        m139_nof_neg_mul (b * c) (f * g)]
+    have hnn : -(-t_bcfg) = t_bcfg := by
+      have hs : -t_bcfg + t_bcfg = 0 := NonOrderedField.neg_add_cancel t_bcfg
+      have h2 := congrArg (fun t => -(-t_bcfg) + t) hs
+      dsimp at h2
+      rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+          NonOrderedField.zero_add, m139_nof_add_zero] at h2
+      exact h2.symm
+    rw [hnn]
+  let X := (a * e) * (c * f)
+  let Y := (b * g) * (d * h)
+  have h_mid : ∀ p q r s : K, (p + q) + (r + s) = (p + r) + (q + s) := fun p q r s => by
+    rw [NonOrderedField.add_assoc p q _, ← NonOrderedField.add_assoc q r s,
+        NonOrderedField.add_comm q r, NonOrderedField.add_assoc r q s,
+        ← NonOrderedField.add_assoc p r _]
+  rw [hL1, hL2, NonOrderedField.sub_def, m139_nof_neg_add, m139_nof_neg_add, m139_nof_neg_add, hRHS]
+  have h_swap_cancel : ∀ p q : K, (p + q) + -p = q := fun p q => by
+    rw [NonOrderedField.add_comm p q, NonOrderedField.add_assoc q p (-p),
+        NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+  rw [h_mid (X + t_adeh) (t_bcfg + Y) (-X + -t_adfg) (-t_bceh + -Y)]
+  have hA : (X + t_adeh) + (-X + -t_adfg) = t_adeh + -t_adfg := by
+    rw [← NonOrderedField.add_assoc (X + t_adeh) (-X) (-t_adfg), h_swap_cancel X t_adeh]
+  have hB : (t_bcfg + Y) + (-t_bceh + -Y) = -t_bceh + t_bcfg := by
+    rw [NonOrderedField.add_comm (-t_bceh) (-Y),
+        ← NonOrderedField.add_assoc (t_bcfg + Y) (-Y) (-t_bceh),
+        NonOrderedField.add_assoc t_bcfg Y (-Y), NonOrderedField.add_neg_cancel,
+        NonOrderedField.add_zero, NonOrderedField.add_comm t_bcfg (-t_bceh)]
+  rw [hA, hB]
+
+/-- **Lemma W2-S06.2 (`m139_stern_brocot_unimodular_nof`)**:
+    Over ANY `[NonOrderedField K]`, the Stern–Brocot left/right generators
+    `M_L = [[1,0],[1,1]]` and `M_R = [[1,1],[0,1]]` have determinant `1` and
+    preserve `det` under right multiplication (matching `M186` unimodularity). -/
+theorem m139_stern_brocot_unimodular_nof {K : Type u} [NonOrderedField K] (M : m139_NoFMat2 K) :
+    let ML : m139_NoFMat2 K := ⟨1, 0, 1, 1⟩
+    let MR : m139_NoFMat2 K := ⟨1, 1, 0, 1⟩
+    m139_nofDet2 ML = 1 ∧
+    m139_nofDet2 MR = 1 ∧
+    m139_nofDet2 (m139_nofMul2 M ML) = m139_nofDet2 M ∧
+    m139_nofDet2 (m139_nofMul2 M MR) = m139_nofDet2 M := by
+  have hmul_one : ∀ x : K, x * 1 = x := fun x => by
+    rw [NonOrderedField.mul_comm x 1, m139_nof_one_mul x]
+  have hneg_zero : -(0 : K) = 0 :=
+    (NonOrderedField.zero_add (-(0 : K))).symm.trans (NonOrderedField.add_neg_cancel (0 : K))
+  have hML : m139_nofDet2 (⟨1, 0, 1, 1⟩ : m139_NoFMat2 K) = 1 := by
+    unfold m139_nofDet2; dsimp only
+    rw [hmul_one 1, hmul_one 0, NonOrderedField.sub_def, hneg_zero, m139_nof_add_zero]
+  have hMR : m139_nofDet2 (⟨1, 1, 0, 1⟩ : m139_NoFMat2 K) = 1 := by
+    unfold m139_nofDet2; dsimp only
+    rw [hmul_one 1, m139_nof_one_mul 0, NonOrderedField.sub_def, hneg_zero, m139_nof_add_zero]
+  refine ⟨hML, hMR, ?_, ?_⟩
+  · rw [m139_nof_det2_mul_multiplicative M _, hML, hmul_one]
+  · rw [m139_nof_det2_mul_multiplicative M _, hMR, hmul_one]
+
+#print axioms m139_nof_det2_mul_multiplicative
+#print axioms m139_stern_brocot_unimodular_nof
+
 end M139ProjectiveMobiusCrossRatioMetrologyModule
 
 
@@ -15784,7 +15953,6 @@ theorem m143_boucherot_lcl_load_independent_constant_current
     {X0 R_L Vs : F}
     {I_in I_shunt I_L V_C V_L : m143_Phasor F}
     (hX0 : X0 ≠ 0)
-    (_hRL : (0 : F) ≤ R_L)
     (hB1 : m143_pSub (m143_vSrc Vs) V_C = m143_pMul (m143_zInd X0) I_in)
     (hBsh : V_C = m143_pMul (m143_zCap X0) I_shunt)
     (hB2 : m143_pSub V_C V_L = m143_pMul (m143_zInd X0) I_L)
@@ -15848,7 +16016,6 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
     {X0 R_L Vs : F}
     {I_in I_shunt I_L V_C V_L : m143_Phasor F}
     (hX0 : X0 ≠ 0)
-    (hRL : (0 : F) ≤ R_L)
     (hB1 : m143_pSub (m143_vSrc Vs) V_C = m143_pMul (m143_zInd X0) I_in)
     (hBsh : V_C = m143_pMul (m143_zCap X0) I_shunt)
     (hB2 : m143_pSub V_C V_L = m143_pMul (m143_zInd X0) I_L)
@@ -15860,7 +16027,7 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
     (R_L ≠ 0 → m143_pMul (m143_zRes (sq X0 / R_L)) I_in = m143_vSrc Vs ∧
                (sq X0 / R_L) * R_L = sq X0) := by
   have hCC := m143_boucherot_lcl_load_independent_constant_current
-    hX0 hRL hB1 hBsh hB2 hBL hKCL
+    hX0 hB1 hBsh hB2 hBL hKCL
   have hB1' := hB1
   rw [m143_pMul_zInd, hCC.2.2.2] at hB1'
   have h1_re := congrArg m143_Phasor.re hB1'
@@ -15945,9 +16112,9 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
   refine ⟨?_, ?_⟩
   · intro I_in I_shunt I_L V_C V_L hB1 hBsh hB2 hBL hKCL
     have hCC := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne (le_refl 0) hB1 hBsh hB2 hBL hKCL
+      hX0_ne hB1 hBsh hB2 hBL hKCL
     have hUPF := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne (le_refl 0) hB1 hBsh hB2 hBL hKCL
+      hX0_ne hB1 hBsh hB2 hBL hKCL
     have hZeroDiv : (0 : F) / sq X0 = 0 := by
       rw [div_eq_mul_inv, zero_mul]
     have hIin0 : I_in = m143_pZero := by
@@ -16362,13 +16529,13 @@ theorem m143_lcc_four_element_dual_frequency_cc_and_cv_hopping
         I_in = m143_pAdd I_Cf I_L →
         V_out = { re := Vs / (1 - m143_lccXf T w_CV / m143_lccXCf T w_CV), im := 0 })) := by
   refine ⟨?_, ?_⟩
-  · intro R_L I_in I_Cf I_L V_C V_out hRL hB1 hBsh hB2 hBL hKCL
+  · intro R_L I_in I_Cf I_L V_C V_out _hRL hB1 hBsh hB2 hBL hKCL
     rw [← hCC_res1] at hBsh
     rw [hCC_res2] at hB2
     have hCC := m143_boucherot_lcl_load_independent_constant_current
-      hXf_cc_ne hRL hB1 hBsh hB2 hBL hKCL
+      hXf_cc_ne hB1 hBsh hB2 hBL hKCL
     have hUPF := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hXf_cc_ne hRL hB1 hBsh hB2 hBL hKCL
+      hXf_cc_ne hB1 hBsh hB2 hBL hKCL
     exact ⟨hCC.1, hUPF.1, hUPF.2.1⟩
   · intro R_L hRL_pos
     have hRL_ne : R_L ≠ 0 := ne_of_gt hRL_pos
@@ -17378,7 +17545,6 @@ theorem m143_ev_wireless_charger_rational_master_witness
   let w_CC : F := 1
   let w_CV : F := m143_natF 4 / m143_natF 3
   let Vs_ev : F := m143_natF 35 * n10
-  have h2_pos : (0 : F) < m143_natF 2 := m143_natF_succ_pos 1
   have h3_pos : (0 : F) < m143_natF 3 := m143_natF_succ_pos 2
   have h4_pos : (0 : F) < m143_natF 4 := m143_natF_succ_pos 3
   have h5_pos : (0 : F) < m143_natF 5 := m143_natF_succ_pos 4
@@ -17430,17 +17596,14 @@ theorem m143_ev_wireless_charger_rational_master_witness
         I_in2 = { re := m143_natF 4 / m143_natF 5, im := 0 } := by
     intro I_in1 I_sh1 I_L1 V_C1 V_L1 I_in2 I_sh2 I_L2 V_C2 V_L2
       h1a h1b h1c h1d h1e h2a h2b h2c h2d h2e
-    have hRL1_nn : (0 : F) ≤ n100 := le_of_lt h100_pos
-    have hRL2_nn : (0 : F) ≤ m143_natF 2 * X0 :=
-      le_of_lt (OrderedField.mul_pos h2_pos hX0_pos)
     have c1 := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne hRL1_nn h1a h1b h1c h1d h1e
+      hX0_ne h1a h1b h1c h1d h1e
     have u1 := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne hRL1_nn h1a h1b h1c h1d h1e
+      hX0_ne h1a h1b h1c h1d h1e
     have c2 := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne hRL2_nn h2a h2b h2c h2d h2e
+      hX0_ne h2a h2b h2c h2d h2e
     have u2 := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne hRL2_nn h2a h2b h2c h2d h2e
+      hX0_ne h2a h2b h2c h2d h2e
     have hIL1_eq : I_L1 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } := by
       rw [c1.1, hVsDivX0]
     have hIL2_eq : I_L2 = I_L1 := by
@@ -17734,6 +17897,42 @@ theorem m143_ev_wireless_charger_rational_master_witness
     rw [hPeakEta] at hLt
     exact hLt
   exact ⟨hPart1, hPart2, ⟨hPart3a, hPart3b⟩, ⟨hPyth, hPeakEta, hStrictAll⟩⟩
+
+
+/-- **Lemma W2-S06.4 (`m143_boucherot_lc_short_firewall_nof`)**:
+    Generalizes `M143`/`M186` Boucherot L-C gyrator short-circuit current firewall
+    to ANY `[NonOrderedField K]` (`GF5`, `ComplexExt F`, and `OrderedField F`). -/
+theorem m143_boucherot_lc_short_firewall_nof {K : Type u} [NonOrderedField K]
+    (X0 : K) (hX0 : X0 ≠ 0) (vRe vIm : K) :
+    let iLRe := vIm / X0
+    let iLIm := -(vRe / X0)
+    let iCRe := -(vIm / X0)
+    let iCIm := vRe / X0
+    (iLRe + iCRe = 0) ∧
+    (iLIm + iCIm = 0) ∧
+    (X0 * (-iLIm) = vRe) ∧
+    (X0 * iLRe = vIm) := by
+  have hLRe : vIm / X0 + -(vIm / X0) = 0 := NonOrderedField.add_neg_cancel (vIm / X0)
+  have hLIm : -(vRe / X0) + vRe / X0 = 0 := NonOrderedField.neg_add_cancel (vRe / X0)
+  have h_nn : -(-(vRe / X0)) = vRe / X0 := by
+    have hs : -(vRe / X0) + vRe / X0 = 0 := NonOrderedField.neg_add_cancel (vRe / X0)
+    have h2 := congrArg (fun t => -(-(vRe / X0)) + t) hs
+    dsimp at h2
+    rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+        NonOrderedField.zero_add, m139_nof_add_zero] at h2
+    exact h2.symm
+  have h_cancel : ∀ x : K, X0 * (x / X0) = x := fun x => by
+    rw [NonOrderedField.div_eq_mul_inv,
+        NonOrderedField.mul_comm x (NonOrderedField.inv X0),
+        ← NonOrderedField.mul_assoc X0 (NonOrderedField.inv X0) x,
+        NonOrderedField.mul_inv_cancel hX0,
+        NonOrderedField.one_mul]
+  refine ⟨hLRe, hLIm, ?_, h_cancel vIm⟩
+  dsimp only
+  rw [h_nn]
+  exact h_cancel vRe
+
+#print axioms m143_boucherot_lc_short_firewall_nof
 
 end M143BoucherotLCCWirelessImmittanceModule
 

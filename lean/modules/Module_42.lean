@@ -7,26 +7,26 @@ variable {F : Type u} [OrderedField F]
 /-! ### 42.0 Local Algebraic & Finite-Trajectory Helpers (`m42_*`) -/
 
 /-- Local helper (`m42_two_mul`): `2 * x = x + x` over any `OrderedField F`. -/
-theorem m42_two_mul (x : F) : 2 * x = x + x := by
+private theorem m42_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Local helper (`m42_mul_two`): `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m42_mul_two (x : F) : x * 2 = x + x := by
+private theorem m42_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m42_two_mul]
 
 /-- Local helper (`m42_two_mul_two`): `(2 : F) * 2 = 4`. -/
-theorem m42_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m42_two_mul_two : (2 : F) * 2 = 4 := by
   show (1 + 1) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, add_mul, one_mul]
 
 /-- Local helper (`m42_three_add_one`): `(3 : F) + 1 = 4`. -/
-theorem m42_three_add_one : (3 : F) + 1 = 4 := by
+private theorem m42_three_add_one : (3 : F) + 1 = 4 := by
   show ((1 + 1) + 1) + 1 = (1 + 1) + (1 + 1)
   exact add_assoc (1 + 1) 1 1
 
 /-- Local helper (`m42_one_add_three`): `(1 : F) + 3 = 4`. -/
-theorem m42_one_add_three : (1 : F) + 3 = 4 := by
+private theorem m42_one_add_three : (1 : F) + 3 = 4 := by
   rw [add_comm, m42_three_add_one]
 
 /-- Local helper (`m42_four_sub_one`): `(4 : F) - 1 = 3`. -/
@@ -34,7 +34,7 @@ theorem m42_four_sub_one : (4 : F) - 1 = 3 := by
   rw [← m42_three_add_one, add_sub_cancel]
 
 /-- Local helper (`m42_diff_sq`): `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -43,38 +43,38 @@ theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Local helper (`m42_sum_mul_diff`): `(a + b) * (a - b) = sq a - sq b`. -/
-theorem m42_sum_mul_diff (a b : F) : (a + b) * (a - b) = sq a - sq b := by
+private theorem m42_sum_mul_diff (a b : F) : (a + b) * (a - b) = sq a - sq b := by
   rw [mul_comm, m42_diff_sq]
 
 /-- Local helper (`m42_add_div`): `(a + b) / c = a / c + b / c`. -/
-theorem m42_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m42_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_sub_div`): `(a - b) / c = a / c - b / c`. -/
-theorem m42_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m42_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_neg_div`): `(-a) / b = -(a / b)`. -/
-theorem m42_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m42_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m42_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m42_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Local helper (`m42_div_nonneg`): `0 ≤ a / b` whenever `0 ≤ a` and `0 < b`. -/
-theorem m42_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m42_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Local helper (`m42_neg_lt_zero_of_pos`): `0 < x → -x < 0`. -/
-theorem m42_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
+private theorem m42_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
   have h := OrderedField.add_lt_add_left hx (-x)
   rw [neg_add_cancel, add_zero] at h
   exact h
 
 /-- Local helper (`m42_half_div_two`): `(a / 2) / 2 = a / 4`. -/
-theorem m42_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
+private theorem m42_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
   apply eq_of_mul_right_cancel four_ne_zero
   rw [div_mul_cancel a four_ne_zero, ← m42_two_mul_two,
       ← mul_assoc ((a / 2) / 2) 2 2,
@@ -101,7 +101,7 @@ theorem m42_half_diff_sq (x0 x1 : F) :
 
 /-- Local helper (`m42_finSum_telescope_fwd`): forward finite-difference telescoping
     `∑_{k < K} (f (k + 1) - f k) = f K - f 0`. -/
-theorem m42_finSum_telescope_fwd : ∀ (K : Nat) (f : Nat → F),
+private theorem m42_finSum_telescope_fwd : ∀ (K : Nat) (f : Nat → F),
     finSum K (fun k => f (k.val + 1) - f k.val) = f K - f 0
   | 0, f => (sub_self (f 0)).symm
   | n + 1, f => by

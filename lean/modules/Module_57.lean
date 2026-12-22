@@ -12,7 +12,7 @@ theorem m57_three_pos : (0 : F) < m57_three :=
 theorem m57_three_ne_zero : (m57_three : F) ≠ 0 :=
   ne_of_gt m57_three_pos
 
-theorem m57_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m57_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x

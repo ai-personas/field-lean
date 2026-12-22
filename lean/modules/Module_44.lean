@@ -6,36 +6,36 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 44.1 `√3`-Free Field Arithmetic & Eisenstein-Clarke Bilinear Factorization Helpers -/
 
-theorem m44_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m44_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m44_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m44_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
-theorem m44_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m44_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m44_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m44_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m44_mul_two (a : F) : a * (2 : F) = a + a := by
+private theorem m44_mul_two (a : F) : a * (2 : F) = a + a := by
   rw [mul_comm, m44_two_mul]
 
-theorem m44_three_mul (a : F) : (3 : F) * a = (a + a) + a := by
+private theorem m44_three_mul (a : F) : (3 : F) * a = (a + a) + a := by
   show ((1 + 1) + 1) * a = (a + a) + a
   rw [add_mul, add_mul, one_mul]
 
 theorem m44_mul_three (a : F) : a * (3 : F) = (a + a) + a := by
   rw [mul_comm, m44_three_mul]
 
-theorem m44_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m44_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
-theorem m44_one_add_three : (1 : F) + 3 = 4 := by
+private theorem m44_one_add_three : (1 : F) + 3 = 4 := by
   show (1 : F) + ((1 + 1) + 1) = (1 + 1) + (1 + 1)
   rw [← add_assoc (1 : F) (1 + 1) 1, add_comm (1 : F) (1 + 1), add_assoc (1 + 1 : F) 1 1]
 
@@ -45,26 +45,26 @@ theorem m44_three_halves_mul_three : ((3 : F) / 2) * 3 = (3 * 3) / 2 := by
       mul_assoc ((3 : F) / 2) 3 2, mul_comm (3 : F) 2,
       ← mul_assoc ((3 : F) / 2) 2 3, div_mul_cancel (3 : F) two_ne_zero]
 
-theorem m44_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m44_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
-theorem m44_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m44_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
-theorem m44_neg_div (a c : F) : -(a / c) = (-a) / c := by
+private theorem m44_neg_div (a c : F) : -(a / c) = (-a) / c := by
   rw [div_eq_mul_inv, ← neg_mul, ← div_eq_mul_inv]
 
-theorem m44_div_self {c : F} (hc : c ≠ 0) : c / c = 1 := by
+private theorem m44_div_self {c : F} (hc : c ≠ 0) : c / c = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel hc]
 
-theorem m44_zero_div (c : F) : (0 : F) / c = 0 := by
+private theorem m44_zero_div (c : F) : (0 : F) / c = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m44_div_one (a : F) : a / (1 : F) = a := by
+private theorem m44_div_one (a : F) : a / (1 : F) = a := by
   apply eq_of_mul_right_cancel m44_one_ne_zero
   rw [div_mul_cancel a m44_one_ne_zero, mul_one]
 
-theorem m44_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m44_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply m44_eq_of_mul_left_cancel (mul_ne_zero ha hb)
   rw [mul_inv_cancel (mul_ne_zero ha hb)]
@@ -74,41 +74,41 @@ theorem m44_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = 1 * 1 := by rw [mul_inv_cancel ha, mul_inv_cancel hb]
     _ = 1 := one_mul 1
 
-theorem m44_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m44_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, mul_mul_mul_comm a (inv b) c (inv d),
       ← m44_inv_mul hb hd, ← div_eq_mul_inv]
 
-theorem m44_sq_div {a b : F} (hb : b ≠ 0) :
+private theorem m44_sq_div {a b : F} (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b := by
   unfold sq
   exact m44_div_mul_div hb hb
 
-theorem m44_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m44_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m44_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m44_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m44_sq_one : sq (1 : F) = 1 := by
+private theorem m44_sq_one : sq (1 : F) = 1 := by
   unfold sq
   exact one_mul 1
 
-theorem m44_sq_zero : sq (0 : F) = 0 := by
+private theorem m44_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact zero_mul 0
 
-theorem m44_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m44_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m44_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m44_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc, add_comm b c, ← add_assoc]
 
-theorem m44_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
+private theorem m44_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
   rw [← add_assoc, add_comm a b, add_assoc]
 
 theorem m44_sub_sub_eq_sub_add (a b c : F) : (a - b) - c = a - (b + c) := by
@@ -126,14 +126,14 @@ theorem m44_sub_sub_neg (a b c : F) : a - (b - c) = (a - b) + c := by
     _ = (a + c) - b := m44_add_sub_assoc a c b
     _ = (a - b) + c := (m44_sub_add_eq_add_sub a b c).symm
 
-theorem m44_add_add_sub_cancel (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m44_add_add_sub_cancel (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = a + (b + (a - b)) := add_assoc a b (a - b)
     _ = a + ((a - b) + b) := by rw [add_comm b (a - b)]
     _ = a + a := by rw [sub_add_cancel]
     _ = 2 * a := (m44_two_mul a).symm
 
-theorem m44_add_sub_sub_cancel (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m44_add_sub_sub_cancel (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = ((b + a) - a) + b := by rw [m44_sub_sub_neg, add_comm a b]
     _ = b + b := by rw [add_sub_cancel]
@@ -144,7 +144,7 @@ theorem m44_three_diff_decomp (a1 a0 b1 b0 c1 c0 : F) :
   rw [← sub_add_sub_comm (a1 + b1) (a0 + b0) c1 c0,
       ← sub_add_sub_comm a1 a0 b1 b0]
 
-theorem m44_binom_add_mul_add (u1 v1 u2 v2 : F) :
+private theorem m44_binom_add_mul_add (u1 v1 u2 v2 : F) :
     (u1 + v1) * (u2 + v2) = (u1 * u2 + v1 * v2) + (u1 * v2 + v1 * u2) := by
   calc (u1 + v1) * (u2 + v2)
     _ = (u1 * u2 + v1 * u2) + (u1 * v2 + v1 * v2) := by
@@ -156,7 +156,7 @@ theorem m44_binom_add_mul_add (u1 v1 u2 v2 : F) :
     _ = (u1 * u2 + v1 * v2) + (u1 * v2 + v1 * u2) := by
         rw [add_comm (v1 * u2) (u1 * v2)]
 
-theorem m44_binom_sub_mul_sub (u1 v1 u2 v2 : F) :
+private theorem m44_binom_sub_mul_sub (u1 v1 u2 v2 : F) :
     (u1 - v1) * (u2 - v2) = (u1 * u2 + v1 * v2) - (u1 * v2 + v1 * u2) := by
   calc (u1 - v1) * (u2 - v2)
     _ = (u1 * u2 - v1 * u2) - (u1 * v2 - v1 * v2) := by

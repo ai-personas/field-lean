@@ -5,17 +5,17 @@ section UniversalQuantumElectroThermoMechanicalNetworkModule
 variable {F : Type u} [OrderedField F]
 
 /-- Right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem uqetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem uqetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Non-negative quotient `0 ≤ a / b` for `0 ≤ a` and `0 < b` over `OrderedField F`. -/
-theorem uqetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem uqetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Algebraic difference-of-squares factorization `(a + b) * (a - b) = sq a - sq b`. -/
-theorem uqetm_mul_sum_sub_eq_sq_sub (a b : F) :
+private theorem uqetm_mul_sum_sub_eq_sq_sub (a b : F) :
     (a + b) * (a - b) = sq a - sq b := by
   unfold sq
   calc (a + b) * (a - b)
@@ -270,8 +270,13 @@ theorem uqetm_mosfet_three_pin_fubini_projection {V M : Nat}
          (if v = drainPin m then iDS_bar m else 0)) +
         (if v = srcPin m then -(iDS_bar m) else 0))) :
     finSum V (fun v => phi_mid v * iMos_pin v) =
-      finSum M (fun m => (phi_mid (drainPin m) - phi_mid (srcPin m)) * iDS_bar m) :=
-  cetm_mosfet_three_pin_fubini_projection phi_mid gatePin drainPin srcPin iDS_bar iMos_pin h_pin
+      finSum M (fun m => (phi_mid (drainPin m) - phi_mid (srcPin m)) * iDS_bar m) ∧
+    finSum M (fun m => phi_mid (gatePin m) * mosfetIG) = 0 := by
+  refine ⟨cetm_mosfet_three_pin_fubini_projection phi_mid gatePin drainPin srcPin iDS_bar iMos_pin h_pin, ?_⟩
+  have hz : ∀ m : Fin M, phi_mid (gatePin m) * mosfetIG = 0 := fun m => by
+    unfold mosfetIG
+    exact mul_zero _
+  exact (finSum_congr hz).trans (finSum_zero M)
 
 /-- Universal discrete Quantum-Electro-Thermo-Mechanical & 2D Radiative network step over
     `G : CircuitGraph V E`, unifying ALL 12 physical domains on an arbitrary graph from purely

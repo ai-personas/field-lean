@@ -211,7 +211,7 @@ private theorem disc_nof_finSum_zero (n : Nat) :
 /-! ### Batch 1 — Pass 1 Lifted Theorems (`[NonOrderedField K]`, `M01–M185`) -/
 
 /-- Discovered Lift 1 (from `finSum_add`): linearity of finite sums over any `NonOrderedField K`. -/
-theorem disc_nof_finSum_add (n : Nat) (f g : Fin n → K) :
+private theorem disc_nof_finSum_add (n : Nat) (f g : Fin n → K) :
     m175_nof_finSum n (fun i => f i + g i) = m175_nof_finSum n f + m175_nof_finSum n g := by
   induction n with
   | zero => exact (disc_nof_add_zero (0 : K)).symm
@@ -220,7 +220,7 @@ theorem disc_nof_finSum_add (n : Nat) (f g : Fin n → K) :
     rw [ih (fun i => f (castSuccFin i)) (fun i => g (castSuccFin i)), disc_nof_add_add_add_comm]
 
 /-- Discovered Lift 2 (from `finSum_neg`): negation commutes with finite sums over any `NonOrderedField K`. -/
-theorem disc_nof_finSum_neg (n : Nat) (f : Fin n → K) :
+private theorem disc_nof_finSum_neg (n : Nat) (f : Fin n → K) :
     m175_nof_finSum n (fun i => -f i) = -m175_nof_finSum n f := by
   induction n with
   | zero => exact disc_nof_neg_zero.symm
@@ -229,7 +229,7 @@ theorem disc_nof_finSum_neg (n : Nat) (f : Fin n → K) :
     rw [ih (fun i => f (castSuccFin i)), disc_nof_neg_add]
 
 /-- Discovered Lift 3 (from `finSum_sub`): subtraction commutes with finite sums over any `NonOrderedField K`. -/
-theorem disc_nof_finSum_sub (n : Nat) (f g : Fin n → K) :
+private theorem disc_nof_finSum_sub (n : Nat) (f g : Fin n → K) :
     m175_nof_finSum n (fun i => f i - g i) = m175_nof_finSum n f - m175_nof_finSum n g := by
   calc
     m175_nof_finSum n (fun i => f i - g i)
@@ -250,7 +250,7 @@ theorem disc_nof_mul_finSum (c : K) (n : Nat) (f : Fin n → K) :
     rw [disc_nof_left_distrib, ih (fun i => f (castSuccFin i))]
 
 /-- Discovered Lift 5 (from `finSum_comm`): Fubini double-sum exchange over any `NonOrderedField K`. -/
-theorem disc_nof_finSum_comm (n m : Nat) (f : Fin n → Fin m → K) :
+private theorem disc_nof_finSum_comm (n m : Nat) (f : Fin n → Fin m → K) :
     m175_nof_finSum n (fun i => m175_nof_finSum m (fun j => f i j)) =
       m175_nof_finSum m (fun j => m175_nof_finSum n (fun i => f i j)) := by
   induction n with
@@ -269,7 +269,7 @@ theorem disc_nof_mul_ite_zero (a b : K) (p : Prop) [Decidable p] :
   · rw [if_neg hp, if_neg hp, disc_nof_mul_zero]
 
 /-- Discovered Lift 7 (from `dot_sub_left`): inner-product subtraction linearity over any `NonOrderedField K`. -/
-theorem disc_nof_dot_sub_left {n : Nat} (u v w : Fin n → K) :
+private theorem disc_nof_dot_sub_left {n : Nat} (u v w : Fin n → K) :
     m175_nof_dot (fun i => u i - v i) w = m175_nof_dot u w - m175_nof_dot v w := by
   dsimp only [m175_nof_dot]
   calc
@@ -281,13 +281,13 @@ theorem disc_nof_dot_sub_left {n : Nat} (u v w : Fin n → K) :
           disc_nof_finSum_sub n _ _
 
 /-- Discovered Lift 8 (from `sub_add_sub_comm`): abelian four-term difference rearrangement over `NonOrderedField K`. -/
-theorem disc_nof_sub_add_sub_comm (a b c d : K) :
+private theorem disc_nof_sub_add_sub_comm (a b c d : K) :
     (a - b) + (c - d) = (a + c) - (b + d) := by
   rw [disc_nof_sub_def a b, disc_nof_sub_def c d, disc_nof_sub_def (a + c) (b + d),
       disc_nof_add_add_add_comm, ← disc_nof_neg_add]
 
 /-- Discovered Lift 9 (from `four_term_expand_ord`): four-term bilinear expansion over `NonOrderedField K`. -/
-theorem disc_nof_four_term_expand (a b c d : K) :
+private theorem disc_nof_four_term_expand (a b c d : K) :
     (a + b) * (c + d) = a * c + a * d + b * c + b * d := by
   calc
     (a + b) * (c + d) = a * (c + d) + b * (c + d) := disc_nof_right_distrib a b (c + d)
@@ -408,35 +408,21 @@ theorem disc_nof_transformer_emergent_reciprocity (n v1 v2 i1 i2 : K)
       disc_nof_mul_comm i2 v1, disc_nof_neg_add_cancel]
 
 /-- Discovered Lift 14 (from `qCubic_diff_factor`):
-    cubic difference factorization `a^3 - b^3 = (a - b)(a^2 + a*b + b^2)` over `NonOrderedField K`. -/
+    simultaneous cubic difference AND sum factorizations
+    `a^3 - b^3 = (a - b)(a^2 + a*b + b^2)` and `a^3 + b^3 = (a + b)(a^2 - a*b + b^2)`
+    over any `NonOrderedField K`. -/
 theorem disc_nof_qCubic_diff_factor (a b : K) :
-    a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b) := by
-  apply Eq.symm
-  calc
-    (a - b) * (a * a + a * b + b * b)
-        = a * (a * a + a * b + b * b) - b * (a * a + a * b + b * b) :=
-            disc_nof_sub_mul a b _
-    _ = (a * (a * a) + a * (a * b) + a * (b * b)) -
-        (b * (a * a) + b * (a * b) + b * (b * b)) := by
-          repeat rw [disc_nof_left_distrib]
-    _ = (a * a * a + a * a * b + a * b * b) -
-        (a * a * b + a * b * b + b * b * b) := by
-          have h1 : a * (a * a) = a * a * a := (disc_nof_mul_assoc a a a).symm
-          have h2 : a * (a * b) = a * a * b := (disc_nof_mul_assoc a a b).symm
-          have h3 : a * (b * b) = a * b * b := (disc_nof_mul_assoc a b b).symm
-          have h4 : b * (a * a) = a * a * b := disc_nof_mul_comm b (a * a)
-          have h5 : b * (a * b) = a * b * b := by
-            rw [disc_nof_mul_comm a b, ← disc_nof_mul_assoc b b a, disc_nof_mul_comm (b * b) a,
-                ← disc_nof_mul_assoc a b b, disc_nof_mul_comm a b]
-          have h6 : b * (b * b) = b * b * b := (disc_nof_mul_assoc b b b).symm
-          rw [h1, h2, h3, h4, h5, h6]
-    _ = a * a * a - b * b * b := by
-          rw [disc_nof_sub_def, disc_nof_neg_add, disc_nof_neg_add]
-          rw [disc_nof_add_assoc (a * a * a) (a * a * b) (a * b * b)]
-          rw [disc_nof_add_assoc (a * a * a) _ _]
-          rw [← disc_nof_add_assoc (a * a * b + a * b * b) (-(a * a * b) + -(a * b * b)) (-(b * b * b))]
-          rw [← disc_nof_neg_add (a * a * b) (a * b * b), disc_nof_add_neg_cancel, disc_nof_zero_add]
-          rw [← disc_nof_sub_def]
+    (a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b)) ∧
+    (a * a * a + b * b * b = (a + b) * (a * a - a * b + b * b)) := by
+  have hdiff : ∀ x y : K, x * x * x - y * y * y = (x - y) * (x * x + x * y + y * y) :=
+    m175_nonordered_sub_cubes
+  refine ⟨hdiff a b, ?_⟩
+  have hsum := hdiff a (-b)
+  rw [disc_nof_neg_mul_neg b b, disc_nof_mul_neg (b * b) b,
+      disc_nof_sub_def (a * a * a) (-(b * b * b)), disc_nof_neg_neg,
+      disc_nof_sub_def a (-b), disc_nof_neg_neg,
+      disc_nof_mul_neg a b, ← disc_nof_sub_def (a * a) (a * b)] at hsum
+  exact hsum
 
 end NoFHelpers
 
@@ -526,7 +512,7 @@ theorem disc_simultaneous_qCubic_diff_factor {F : Type u} [OrderedField F] :
     (∀ a b : F, a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b)) ∧
     (∀ a b : ComplexExt F, a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b)) ∧
     (∀ a b : GF5, a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b)) :=
-  ⟨disc_nof_qCubic_diff_factor, disc_nof_qCubic_diff_factor, disc_nof_qCubic_diff_factor⟩
+  ⟨fun a b => (disc_nof_qCubic_diff_factor a b).1, fun a b => (disc_nof_qCubic_diff_factor a b).1, fun a b => (disc_nof_qCubic_diff_factor a b).1⟩
 
 /-- Simultaneous categorical cochain pullback composition across `OrderedField F`, `ComplexExt F`, and `GF5`. -/
 theorem disc_simultaneous_cochain_pullback_comp
@@ -2654,7 +2640,7 @@ theorem disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino
             disc_nof_mul_one, ← disc_nof_sub_def (P.C_far * s) ((P.C_far * s) * u)]
       have h_geom : d * (((1 : K) - u) + u * u) = (1 : K) + u * (u * u) := by
         dsimp only [d]
-        have h_cube := disc_nof_qCubic_diff_factor (1 : K) (-u)
+        have h_cube := (disc_nof_qCubic_diff_factor (1 : K) (-u)).1
         rw [disc_nof_mul_one, disc_nof_mul_one,
             disc_nof_neg_mul_neg u u, disc_nof_mul_neg (u * u) u,
             disc_nof_sub_def (1 : K) (-(u * u * u)), disc_nof_neg_neg,
@@ -7231,7 +7217,7 @@ theorem disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant
     have hcub : v1 * (v1 * v1) - v0 * (v0 * v0) =
                 (v1 - v0) * ((v1 * v1 + v1 * v0) + v0 * v0) := by
       rw [← disc_nof_mul_assoc v1 v1 v1, ← disc_nof_mul_assoc v0 v0 v0]
-      exact disc_nof_qCubic_diff_factor v1 v0
+      exact (disc_nof_qCubic_diff_factor v1 v0).1
     have hs2 : ∀ a b c d : K, (a + c) - (b + d) = (a - b) + (c - d) := by
       intro a b c d
       rw [disc_nof_sub_def (a + c) (b + d), disc_nof_neg_add,
@@ -8723,15 +8709,8 @@ end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 /-! ### Kernel Zero-Axiom Audits (`#print axioms`, `69/69` Zero Axioms) -/
 
 -- Batch 1 (`Lifts 1–21`)
-#print axioms disc_nof_finSum_add
-#print axioms disc_nof_finSum_neg
-#print axioms disc_nof_finSum_sub
 #print axioms disc_nof_mul_finSum
-#print axioms disc_nof_finSum_comm
 #print axioms disc_nof_mul_ite_zero
-#print axioms disc_nof_dot_sub_left
-#print axioms disc_nof_sub_add_sub_comm
-#print axioms disc_nof_four_term_expand
 #print axioms disc_nof_two_cap_charge_conservation
 #print axioms disc_nof_two_cap_power_identity
 #print axioms disc_nof_transformer_det_expand
@@ -8800,3 +8779,8 @@ end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 #print axioms disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis
 
 end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.disc_m186_SpecECat
+#print axioms AxiomaticCircuits.disc_m186_StockNetECat
+#print axioms AxiomaticCircuits.disc_m186_compileStockMap
+#print axioms AxiomaticCircuits.disc_m186_compileStockFunctor

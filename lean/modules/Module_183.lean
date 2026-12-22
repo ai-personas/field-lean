@@ -1,3 +1,17 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
+local instance (priority := 90) m183_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+  ofNat := (4 : F) + 1
+
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 /-!
 ================================================================================
 MODULE 183 (`Module_183.lean`):
@@ -13,7 +27,7 @@ Axioms:  ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `
 
 Constructively formalizes 12 zero-axiom public theorems (`Theorems 183.1–183.12`)
 grounded directly on the `Module 177` categorical root kernel (`m177_OpenPortECat`,
-`ComplexExt F`, `GF5`, `m177_CircuitGraphHom` cochain pullback, and
+`ComplexExt F`, `GF5`, `m177_CircuitGraphHom_unbundled` cochain pullback, and
 `m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
   - `T183.1`  `m183_local_exhaust_ac_urban_heating_nogo`
   - `T183.2`  `m183_passive_subambient_sky_radiator_flux_ceiling_nogo`
@@ -28,9 +42,6 @@ grounded directly on the `Module 177` categorical root kernel (`m177_OpenPortECa
   - `T183.11` `m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`
   - `T183.12` `m183_cosmic_space_portal_environmental_cooling_master_synthesis`
 -/
-
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
 
 section M183CosmicSpacePortalEnvironmentalCoolingModule
 -- BEGIN PART A
@@ -610,28 +621,28 @@ MODULE 183 (PART B — THEOREMS 183.4 & 183.5):
 
 section M183PartBGaloisZeroDCEHDBoundaryLayerStripper
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m183_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m183_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance m183_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
+local instance m183_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
   ofNat := (20 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 22) where
+local instance m183_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 22) where
   ofNat := (21 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 50) where
+local instance m183_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 50) where
   ofNat := ((20 : F) + 20) + 10
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m183_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (50 : F) + 50
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance m183_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := (100 : F) + 10
 
 /-- Explicit 5x5 multiplication table on `GF5 = {0, 1, 2, 3, 4}`. -/
@@ -2125,7 +2136,7 @@ private def p183d1_divergence {K : Type u} [NonOrderedField K] {V E : Nat}
 
 private def p183d1_pushforward1Chain {K : Type u} [NonOrderedField K] {V1 E1 V2 E2 : Nat}
     {G1 : CircuitGraph V1 E1} {G2 : CircuitGraph V2 E2}
-    (f : m177_CircuitGraphHom G1 G2) (i1 : Fin E1 → K) : Fin E2 → K :=
+    (f : m177_CircuitGraphHom_unbundled G1 G2) (i1 : Fin E1 → K) : Fin E2 → K :=
   fun e2 => m175_nof_finSum E1 (fun e1 => if f.mapE e1 = e2 then i1 e1 else 0)
 
 /-- 4-vertex, 4-edge directed square Solid-State Thermal Graetz Bridge `G_square`:
@@ -2163,7 +2174,7 @@ def m183_thermalDipoleGraph : CircuitGraph 2 3 where
     | ⟨_ + 2, _⟩ => p183d1_f2_1
 
 /-- Symmetric diagonal Graetz morphism `f_diag : G_square → G_dipole` (`{C, A} ↦ 0`, `{B, H} ↦ 1`). -/
-def m183_graetzDiagHom : m177_CircuitGraphHom m183_graetzSquareGraph m183_thermalDipoleGraph where
+def m183_graetzDiagHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -2186,7 +2197,7 @@ def m183_graetzDiagHom : m177_CircuitGraphHom m183_graetzSquareGraph m183_therma
     | ⟨_ + 4, h⟩ => exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
 
 /-- Cold-intake boundary cut morphism `f_in : G_square → G_dipole` (`{C} ↦ 0`, `{A, B, H} ↦ 1`). -/
-def m183_graetzIntakeHom : m177_CircuitGraphHom m183_graetzSquareGraph m183_thermalDipoleGraph where
+def m183_graetzIntakeHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -2207,7 +2218,7 @@ def m183_graetzIntakeHom : m177_CircuitGraphHom m183_graetzSquareGraph m183_ther
     | ⟨_ + 4, h⟩ => exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
 
 /-- Hot-emitter boundary cut morphism `f_out : G_square → G_dipole` (`{C, A, B} ↦ 0`, `{H} ↦ 1`). -/
-def m183_graetzEmitterHom : m177_CircuitGraphHom m183_graetzSquareGraph m183_thermalDipoleGraph where
+def m183_graetzEmitterHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -2520,7 +2531,7 @@ private theorem p183d1_kcl_arm_solve {F : Type u} [OrderedField F]
        Whenever `0 ≤ G_off < G_on` and `0 < dT_ec`,
        `0 < J_cool ↔ dT_lift / (2 * dT_ec) < (G_on - G_off) / (G_on + G_off)`.
     4. **M177 Cochain Pullback Naturality & Cut-Invariant Pushforward Conservation**:
-       For macro dipole potential `phi_dip = [T_C, T_H]` and every `m177_CircuitGraphHom` cut
+       For macro dipole potential `phi_dip = [T_C, T_H]` and every `m177_CircuitGraphHom_unbundled` cut
        morphism `f ∈ {m183_graetzIntakeHom, m183_graetzDiagHom, m183_graetzEmitterHom}`,
        coboundary pullback naturality `d(f⁰* phi_dip) = f¹*(d phi_dip)` holds, the pushed-forward
        macro dipole flux `(f₁_* i_avg)(0) = J_cool` is cut-invariant, and pullback–pushforward
@@ -2559,16 +2570,16 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
       ((0 : F) < J_cool ↔ dT_lift / ((2 : F) * dT_ec) < m183_graetzSelectivity G_on G_off)) ∧
     -- (4) M177 cochain pullback naturality & cut-invariant dipole pushforward conservation
     ((∀ e : Fin 4,
-        m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain m183_graetzDiagHom phi_dip) e =
-        m177_pullback1Cochain m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e) ∧
+        m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip) e =
+        m177_pullback1Cochain_b m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e) ∧
      p183d1_pushforward1Chain m183_graetzIntakeHom i_avg p183d1_f3_0 = J_cool ∧
      p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_0 = J_cool ∧
      p183d1_pushforward1Chain m183_graetzEmitterHom i_avg p183d1_f3_0 = J_cool ∧
-     m175_nof_dot (m177_pullback1Cochain m183_graetzDiagHom
+     m175_nof_dot (m177_pullback1Cochain_b m183_graetzDiagHom
        (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) ∧
      m175_nof_dot (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)
        (p183d1_pushforward1Chain m183_graetzDiagHom i_avg) = -(dT_lift * J_cool) ∧
-     m175_nof_dot (m177_pullback0Cochain m183_graetzDiagHom phi_dip)
+     m175_nof_dot (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip)
        (p183d1_divergence m183_graetzSquareGraph i_avg) = -(dT_lift * J_cool)) ∧
     -- (5) Rational witness (G_on = 50, G_off = 1 => selectivity = 49/51, J_cool = 143 > 0)
     (m183_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) =
@@ -2731,9 +2742,9 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
       rw [sub_mul, h_lhs, h_rhs] at hm
       exact p183d1_sub_pos_iff.mp hm
   have h_nat_diag : ∀ e : Fin 4,
-      m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain m183_graetzDiagHom phi_dip) e =
-      m177_pullback1Cochain m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e :=
-    m177_cochain_pullback_naturality m183_graetzDiagHom phi_dip
+      m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip) e =
+      m177_pullback1Cochain_b m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e :=
+    m177_cochain_pullback_naturality_b m183_graetzDiagHom phi_dip
   have h_pf_in : p183d1_pushforward1Chain m183_graetzIntakeHom i_avg p183d1_f3_0 = J_cool := by
     show ((((0 + i_avg p183d1_f4_0) + 0) + i_avg p183d1_f4_2) + 0) = J_cool
     rw [he0, he2, zero_add, add_zero, add_zero, p183d1_half_add_half]
@@ -2758,7 +2769,7 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
             m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_2 *
               p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_2) = -(dT_lift * J_cool)
     rw [hd0, hd1, hd2, h_pf_diag, zero_mul, zero_mul, zero_add, add_zero, add_zero, neg_mul]
-  have h_dot_sq : m175_nof_dot (m177_pullback1Cochain m183_graetzDiagHom
+  have h_dot_sq : m175_nof_dot (m177_pullback1Cochain_b m183_graetzDiagHom
       (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) := by
     show ((((0 + m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_1 * i_avg p183d1_f4_0) +
              m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_0 * i_avg p183d1_f4_1) +
@@ -2767,7 +2778,7 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
          -(dT_lift * J_cool)
     rw [hd0, hd1, hd2, he1, he2, zero_mul, zero_mul, add_zero (0 : F), zero_add, add_zero,
         ← mul_add, p183d1_half_add_half, neg_mul]
-  have h_dot_pot_div : m175_nof_dot (m177_pullback0Cochain m183_graetzDiagHom phi_dip)
+  have h_dot_pot_div : m175_nof_dot (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip)
       (p183d1_divergence m183_graetzSquareGraph i_avg) = -(dT_lift * J_cool) := by
     show ((((0 + T_C * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_0) +
              T_C * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_1) +
@@ -3134,67 +3145,67 @@ section M183PartE1
 private def p183e1_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p183e1_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
+local instance m183_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
   ofNat := p183e1_b1 (p183e1_b1 ((1 : F)))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m183_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m183_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance m183_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b1 ((1 : F))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
+local instance m183_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F)))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
+local instance m183_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 49) where
+local instance m183_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 49) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 51) where
+local instance m183_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 51) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m183_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance m183_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 ((1 : F)))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 181) where
+local instance m183_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 181) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 ((1 : F))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 264) where
+local instance m183_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 264) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance m183_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 303) where
+local instance m183_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 303) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 360) where
+local instance m183_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 360) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 420) where
+local instance m183_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 420) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 460) where
+local instance m183_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 460) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F)))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 557) where
+local instance m183_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 557) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 625) where
+local instance m183_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 625) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 2401) where
+local instance m183_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 2401) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance m183_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 ((1 : F))))))))))))))))))))
 
 private theorem p183e1_b0_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
@@ -3472,7 +3483,6 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     (hQ_space_def : Q_space = (T_emit * dS_dip + Q_irrh) - Q_atm)
     (hQ_space_nn : (0 : F) ≤ Q_space)
     (hQ_atm_nn : (0 : F) ≤ Q_atm)
-    (hQ_cool_nn : (0 : F) ≤ Q_cool)
     (hQ_irrc_nn : (0 : F) ≤ Q_irrc)
     (hQ_irrh_nn : (0 : F) ≤ Q_irrh) :
     v1 * i1 + v2 * i2 + v3 * i3 = 0 ∧
@@ -3487,7 +3497,6 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     Q_space + Q_atm = Q_cool + W_elec ∧
     (W_elec < Q_space → Q_atm - Q_cool < 0) ∧
     (0 : F) ≤ Q_space / T_space + Q_atm / T_amb - Q_cool / T_amb := by
-  let _ := hQ_cool_nn
   -- 1. Chiral 3-port circulator power orthogonality
   have h_factor : ∀ (x a b : F), x * (gc * (a - b)) = gc * (x * a - x * b) := by
     intro x a b
@@ -3898,19 +3907,19 @@ end M183PartE1
 -- BEGIN PART E2
 section M183PartE2BoucherotPinholeFirewall
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m183_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m183_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := ((5 : F) + 5) * ((5 : F) + 5)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000) where
+local instance m183_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000) where
   ofNat := ((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
+local instance m183_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
   ofNat := (((5 : F) + 5) * ((5 : F) + 5)) * (((5 : F) + 5) * ((5 : F) + 5))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance m183_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat :=
     (((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5))) *
     (((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5)))
@@ -4087,8 +4096,14 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
     refine ⟨h177.1, ?_⟩
     intro vIn iIn vTerm iTerm hRel
     rcases h177.2 vIn iIn vTerm iTerm hRel with
-      ⟨vMid, iMid, hvMid, hiMid, _hiIn, hZero, hHealthy, hPow⟩
-    refine ⟨vMid, iMid, hvMid, hiMid, ?_, ?_, hPow⟩
+      ⟨_vMid, iMid, hiMid, _hiIn, hZero, hHealthy, hPow⟩
+    rcases hRel with ⟨vM, iM, hG, hL⟩
+    have hvMid : ∀ p : Fin N, vM p = Z_pixel p * iMid p := fun p => by
+      have hi_eq : iMid p = iM p := by
+        rw [hiMid p, hG.1 p, NonOrderedField.mul_comm (X_c p) (iM p)]
+        exact NonOrderedField.mul_div_cancel_right (iM p) (hXc p)
+      rw [hi_eq, hL.1 p]
+    refine ⟨vM, iMid, hvMid, hiMid, ?_, ?_, hPow⟩
     · intro p hZp0
       refine ⟨hZero p hZp0, ?_⟩
       rw [h_re_law, hZp0]
@@ -4178,3 +4193,5 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
 end M183PartE2BoucherotPinholeFirewall
 -- END PART E2
 end M183CosmicSpacePortalEnvironmentalCoolingModule
+
+end AxiomaticCircuits

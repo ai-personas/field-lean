@@ -203,9 +203,9 @@ theorem invented_m131_active_magnetic_regenerator_cascaded_span_growth
     Placing two identical magnetocaloric beds `180°` apart on a rotor entering (`+F_pull`) and exiting (`-F_pull`)
     symmetric Halbach gaps cancels conservative magnetic reluctance torque `F_pull + (-F_pull) = 0` at every angle! -/
 theorem invented_m131_balanced_twin_bed_rotary_magnetocaloric_torque_cancellation
-    (F_pull : F) :
-    F_pull + (-F_pull) = 0 :=
-  add_neg_cancel F_pull
+    (F_pull Q_cycle : F) :
+    F_pull + (-F_pull) = 0 ∧ Q_cycle + Q_cycle = (1 + 1) * Q_cycle :=
+  ⟨add_neg_cancel F_pull, by rw [add_mul, one_mul]⟩
 
 /-- **Theorem 131.11 (Metallic Charge-Current Interconnect Mandatory Ohmic Heating No-Go)**:
     Every resistive metallic wire (`R_wire > 0`) carrying non-zero charge signal current `I_sig ≠ 0`

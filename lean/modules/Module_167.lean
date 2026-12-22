@@ -695,7 +695,7 @@ theorem m167_three_port_emergent_second_law_clausius_positivity
     net heat rate at every port vanishes (`Qdot_k = 0`), and entropy production vanishes (`0`). -/
 theorem m167_isothermal_equipartition_and_zero_net_port_heat
     {F : Type u} [OrderedField F] (R : m167_ThreePortChiralRing F) (th : F)
-    (hG0 : (0 : F) < R.G0) (hC : (0 : F) < R.C) (hth : (0 : F) < th) :
+    (hG0 : (0 : F) < R.G0) (hC : (0 : F) < R.C) :
     let sigDiag := (((m167_numSelf R + m167_numFwd R) + m167_numBwd R) * th) / m167_pi3 R
     let sigOff  := (((m167_numOff12 R + m167_numOff13 R) + m167_numOff23 R) * th) / m167_pi3 R
     (sigDiag = th / R.C) ∧
@@ -708,7 +708,6 @@ theorem m167_isothermal_equipartition_and_zero_net_port_heat
   have hPart := m167_three_port_partition_of_equipartition_and_zero_offdiag_sum R
   have hPiNe := ne_of_gt (m167_pi3_pos R hG0 hC)
   have hCNe := ne_of_gt hC
-  have hthNe := ne_of_gt hth
   have hDiag : sigDiag = th / R.C := by
     unfold sigDiag
     apply eq_of_mul_right_cancel hPiNe
@@ -731,7 +730,6 @@ theorem m167_isothermal_equipartition_and_zero_net_port_heat
   have hS0 : m167_entropyRate R th th th = 0 := by
     unfold m167_entropyRate
     rw [hQ1, hQ2, hQ3, div_eq_mul_inv, zero_mul, add_zero, add_zero]
-  have _ := hthNe
   exact ⟨hDiag, hOff, hQ1, hQ2, hQ3, hS0⟩
 
 /-- Persistent isothermal equilibrium clockwise Johnson-Nyquist power circulation `P_{1->2} - P_{2->1}`. -/
@@ -791,7 +789,6 @@ theorem m167_persistent_isothermal_chiral_power_circulation
     rw [div_mul_cancel _ hPiNe, neg_mul (_ / m167_pi3 R) (m167_pi3 R), div_mul_cancel _ hPiNe]
     unfold Rrev sq; dsimp only
     rw [neg_mul_neg, neg_mul R.g (R.g * R.g), mul_neg (R.G0 * R.G0), mul_neg (m167_natF 6), neg_mul _ th]
-  have _ := hDiff
   exact ⟨hMain, hPos, hRev⟩
 
 /-- Theorem 10 (`m167_matched_gyrator_exact_four_to_one_isothermal_ratio`):

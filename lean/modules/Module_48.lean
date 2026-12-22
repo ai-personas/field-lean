@@ -4,10 +4,10 @@ section OmniPhysicalMasterNetworkModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m48_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m48_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
-theorem m48_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m48_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))

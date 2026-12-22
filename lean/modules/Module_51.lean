@@ -10,22 +10,22 @@ theorem m51_ite_true {α : Sort u} (x y : α) : (if true = true then x else y) =
 
 theorem m51_ite_false {α : Sort u} (x y : α) : (if false = true then x else y) = y := rfl
 
-theorem m51_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m51_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m51_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m51_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m51_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m51_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m51_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m51_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m51_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m51_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m51_div_div_eq_div_mul (x a b : F) {ha : a ≠ 0} {hb : b ≠ 0} :
+private theorem m51_div_div_eq_div_mul (x a b : F) {ha : a ≠ 0} {hb : b ≠ 0} :
     (x / a) / b = x / (a * b) := by
   apply (eq_div_iff_mul_eq (mul_ne_zero ha hb)).mpr
   calc (a * b) * ((x / a) / b)
@@ -33,46 +33,46 @@ theorem m51_div_div_eq_div_mul (x a b : F) {ha : a ≠ 0} {hb : b ≠ 0} :
     _ = a * (x / a) := by rw [mul_div_cancel_left (x / a) hb]
     _ = x := mul_div_cancel_left x ha
 
-theorem m51_neg_of_neg_pos {x : F} (h : (0 : F) < -x) : x < 0 := by
+private theorem m51_neg_of_neg_pos {x : F} (h : (0 : F) < -x) : x < 0 := by
   have h1 := OrderedField.add_lt_add_left h x
   rw [add_zero, add_neg_cancel] at h1
   exact h1
 
-theorem m51_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m51_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m51_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
+private theorem m51_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
     a * b < 0 := by
   apply m51_neg_of_neg_pos
   rw [← mul_neg]
   exact OrderedField.mul_pos ha (neg_pos_of_neg hb)
 
-theorem m51_div_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
+private theorem m51_div_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
     a / b < 0 := by
   rw [div_eq_mul_inv, mul_comm]
   exact m51_mul_neg_of_pos_of_neg (inv_pos hb) ha
 
-theorem m51_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m51_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
     rw [← heq]
     exact hab
 
-theorem m51_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m51_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq =>
     rw [heq]
     exact hbc
 
-theorem m51_add_lt_add_right {a b : F} (hab : a < b) (c : F) : a + c < b + c := by
+private theorem m51_add_lt_add_right {a b : F} (hab : a < b) (c : F) : a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left hab c
 
-theorem m51_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
+private theorem m51_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
   rw [sub_eq_add_neg, sub_eq_add_neg]
   exact m51_add_lt_add_right hab (-c)
 
@@ -81,28 +81,28 @@ theorem m51_le_add_of_nonneg_right (a : F) {b : F} (hb : (0 : F) ≤ b) : a ≤ 
   rw [add_zero] at h
   exact h
 
-theorem m51_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m51_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h := OrderedField.add_lt_add_left hb a
   rw [add_zero] at h
   exact h
 
-theorem m51_sub_lt_self (a : F) {b : F} (hb : (0 : F) < b) : a - b < a := by
+private theorem m51_sub_lt_self (a : F) {b : F} (hb : (0 : F) < b) : a - b < a := by
   apply lt_of_sub_pos
   have hid : a - (a - b) = b := by
     rw [sub_eq_add_neg a (a - b), neg_sub, add_comm a (b - a), sub_add_cancel]
   rw [hid]
   exact hb
 
-theorem m51_two_mul (x : F) : 2 * x = x + x := by
+private theorem m51_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m51_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m51_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
-theorem m51_half_add_half (x : F) : x / 2 + x / 2 = x :=
+private theorem m51_half_add_half (x : F) : x / 2 + x / 2 = x :=
   calc x / 2 + x / 2
     _ = 2 * (x / 2) := (m51_two_mul (x / 2)).symm
     _ = x := mul_div_cancel_left x two_ne_zero
@@ -120,15 +120,15 @@ theorem m51_half_lt_self {x : F} (hx : (0 : F) < x) : x / 2 < x := by
   rw [m51_sub_half]
   exact m51_half_pos hx
 
-theorem m51_sq_zero : sq (0 : F) = 0 := by
+private theorem m51_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m51_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m51_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m51_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m51_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -136,7 +136,7 @@ theorem m51_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m51_sq_lt_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m51_sq_lt_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   apply lt_of_sub_pos
   rw [← m51_diff_of_squares b a]
@@ -381,7 +381,8 @@ theorem invented_passive_graetz_bridge_subthreshold_deadzone_loss
     (2 * G.V_th + V_out < m51_rectMag pol v_src →
       (0 : F) < m51_graetzCurrent G pol cmp v_src V_out ∧
       G.V_th ≤ m51_graetzForwardDiodeDrop G (m51_graetzCurrent G pol cmp v_src V_out) ∧
-      V_out / m51_rectMag pol v_src < 1 - (2 * G.V_th) / m51_rectMag pol v_src) := by
+      V_out / m51_rectMag pol v_src < 1 - (2 * G.V_th) / m51_rectMag pol v_src) ∧
+    (0 : F) ≤ m51_rectMag pol v_src := by
   have h_dead :
       m51_rectMag pol v_src ≤ 2 * G.V_th + V_out →
         m51_graetzCurrent G pol cmp v_src V_out = 0 ∧
@@ -395,7 +396,7 @@ theorem invented_passive_graetz_bridge_subthreshold_deadzone_loss
     refine ⟨hi0, ?_⟩
     unfold m51_graetzDcPower
     rw [hi0, mul_zero]
-  refine ⟨h_dead, ?_, ?_⟩
+  refine ⟨h_dead, ?_, ?_, m51_rectMag_nonneg _hpol⟩
   · intro h_sub2
     apply h_dead
     exact hyst_le_trans h_sub2 (m51_le_add_of_nonneg_right (2 * G.V_th) hVout)
@@ -486,7 +487,8 @@ theorem invented_naive_crosscoupled_bridge_reverse_backfeed_leakage
     m51_naiveBridgeCurrent N pol cmp_gate v_src V_out < 0 ∧
     m51_naiveBridgeDcPower N pol cmp_gate v_src V_out < 0 ∧
     m51_naiveUnloadedCapStep C_store dt V_out
-        (m51_naiveBridgeCurrent N pol cmp_gate v_src V_out) < V_out := by
+        (m51_naiveBridgeCurrent N pol cmp_gate v_src V_out) < V_out ∧
+    (0 : F) ≤ m51_rectMag pol v_src := by
   have hgt_true : cmp_gate = true := m51_thresholdLatch_true_of_lt hgate h_above_gate
   have h_diff_neg : m51_rectMag pol v_src - V_out < 0 := by
     apply m51_neg_of_neg_pos
@@ -513,7 +515,7 @@ theorem invented_naive_crosscoupled_bridge_reverse_backfeed_leakage
     have h1 := OrderedField.add_lt_add_left h_dv_neg V_out
     rw [add_zero] at h1
     exact h1
-  exact ⟨hi_neg, hP_neg, h_droop⟩
+  exact ⟨hi_neg, hP_neg, h_droop, m51_rectMag_nonneg _hpol⟩
 
 /-! ### Part V: Invented Self-Powered Drain-Polarity-Gated Active Synchronous Bridge -/
 
@@ -595,36 +597,40 @@ def m51_edgeAcSrc : Fin 6 :=
     - `4`: rectified DC bus load/storage branch (`V_out → GND`)
     - `5`: AC harvester supply branch (`AC- → AC+`). -/
 def m51_bridgeGraph : CircuitGraph 4 6 where
-  src
-    | ⟨0, _⟩ => m51_nodeAcPos
-    | ⟨1, _⟩ => m51_nodeAcNeg
-    | ⟨2, _⟩ => m51_nodeDcGnd
-    | ⟨3, _⟩ => m51_nodeDcGnd
-    | ⟨4, _⟩ => m51_nodeDcPos
-    | ⟨5, _⟩ => m51_nodeAcNeg
-  dst
-    | ⟨0, _⟩ => m51_nodeDcPos
-    | ⟨1, _⟩ => m51_nodeDcPos
-    | ⟨2, _⟩ => m51_nodeAcNeg
-    | ⟨3, _⟩ => m51_nodeAcPos
-    | ⟨4, _⟩ => m51_nodeDcGnd
-    | ⟨5, _⟩ => m51_nodeAcPos
+  src e :=
+    match e.val with
+    | 0 => m51_nodeAcPos
+    | 1 => m51_nodeAcNeg
+    | 2 => m51_nodeDcGnd
+    | 3 => m51_nodeDcGnd
+    | 4 => m51_nodeDcPos
+    | _ => m51_nodeAcNeg
+  dst e :=
+    match e.val with
+    | 0 => m51_nodeDcPos
+    | 1 => m51_nodeDcPos
+    | 2 => m51_nodeAcNeg
+    | 3 => m51_nodeAcPos
+    | 4 => m51_nodeDcGnd
+    | _ => m51_nodeAcPos
 
 /-- 6-branch current assignment of the cross-coupled 4-switch bridge for polarity `pol : Bool`. -/
-def m51_bridgeBranchCurrents (pol : Bool) (i_dc : F) : Fin 6 → F
-  | ⟨0, _⟩ => if pol then i_dc else 0
-  | ⟨1, _⟩ => if pol then 0 else i_dc
-  | ⟨2, _⟩ => if pol then i_dc else 0
-  | ⟨3, _⟩ => if pol then 0 else i_dc
-  | ⟨4, _⟩ => i_dc
-  | ⟨5, _⟩ => if pol then i_dc else -i_dc
+def m51_bridgeBranchCurrents (pol : Bool) (i_dc : F) (e : Fin 6) : F :=
+  match e.val with
+  | 0 => if pol then i_dc else 0
+  | 1 => if pol then 0 else i_dc
+  | 2 => if pol then i_dc else 0
+  | 3 => if pol then 0 else i_dc
+  | 4 => i_dc
+  | _ => if pol then i_dc else -i_dc
 
 /-- 4-node electrostatic potential assignment `phi : Fin 4 → F` (`phi(GND) = 0`, `phi(V_out) = V_out`). -/
-def m51_bridgeNodePotentials (pol : Bool) (V_out R_on i_dc : F) : Fin 4 → F
-  | ⟨0, _⟩ => if pol then V_out + R_on * i_dc else -(R_on * i_dc)
-  | ⟨1, _⟩ => if pol then -(R_on * i_dc) else V_out + R_on * i_dc
-  | ⟨2, _⟩ => V_out
-  | ⟨3, _⟩ => 0
+def m51_bridgeNodePotentials (pol : Bool) (V_out R_on i_dc : F) (v : Fin 4) : F :=
+  match v.val with
+  | 0 => if pol then V_out + R_on * i_dc else -(R_on * i_dc)
+  | 1 => if pol then -(R_on * i_dc) else V_out + R_on * i_dc
+  | 2 => V_out
+  | _ => 0
 
 theorem m51_finSum6_expand (f : Fin 6 → F) :
     finSum 6 f =
@@ -632,7 +638,7 @@ theorem m51_finSum6_expand (f : Fin 6 → F) :
         f m51_edgeSpLo) + f m51_edgeDcBus) + f m51_edgeAcSrc :=
   rfl
 
-theorem m51_zero_sub (a : F) : (0 : F) - a = -a := by
+private theorem m51_zero_sub (a : F) : (0 : F) - a = -a := by
   rw [sub_eq_add_neg, zero_add]
 
 theorem m51_bridge_divergence_zero (pol : Bool) (i_dc : F) :
@@ -690,7 +696,7 @@ theorem m51_bridge_divergence_zero (pol : Bool) (i_dc : F) :
   | ⟨n + 4, hlt⟩ =>
     have h0 : Nat.le (Nat.succ n) 0 :=
       pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred hlt)))
-    cases h0
+    exact False.elim (not_succ_le_zero h0)
 
 /-- **Flagship Theorem 3 (`invented_active_sync_bridge_four_switch_kcl_tellegen_synthesis`)**:
     On the 4-node, 6-branch full-bridge circuit graph `m51_bridgeGraph : CircuitGraph 4 6`,
@@ -1090,7 +1096,7 @@ theorem invented_active_sync_bridge_first_law_power_balance
     exact m51_le_add_of_nonneg_right dE_store (add_nonneg hP_load_nn hQ_sw_nn)
   exact ⟨h_bridge, h_source, hQ_sw_nn, hP_load_nn, hdE_le⟩
 
-theorem m51_cumTrajectorySum_nonneg (d : Nat → F) (hd : ∀ k : Nat, (0 : F) ≤ d k) :
+private theorem m51_cumTrajectorySum_nonneg (d : Nat → F) (hd : ∀ k : Nat, (0 : F) ≤ d k) :
     ∀ K : Nat, (0 : F) ≤ cumTrajectorySum d K
   | 0 => le_refl 0
   | k + 1 => add_nonneg (m51_cumTrajectorySum_nonneg d hd k) (hd k)

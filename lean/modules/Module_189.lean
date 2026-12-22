@@ -7695,7 +7695,7 @@ theorem m189_surgical_short_path_hold_buffer_insertion_fixes_hold_preserving_set
     (hCritDisjoint : incCrit eFix = 0)
     (tLaunchCrit rtMaxCrit : F) :
     ((0 : F) < m189c_holdDeficit atMin rtMin) ∧
-    ((0 : F) < dMin ∧ dMin ≤ dMax ∧
+    ((0 : F) < dMax ∧ (0 : F) ≤ dMax - dMin ∧
      m189c_postBufHoldSlack atMin rtMin dMin = dMin - m189c_holdDeficit atMin rtMin ∧
      m189c_postBufSetupSlack atMax rtMax dMax = (rtMax - atMax) - dMax ∧
      (0 : F) ≤ m189c_postBufHoldSlack atMin rtMin dMin ∧
@@ -7810,8 +7810,15 @@ theorem m189_surgical_short_path_hold_buffer_insertion_fixes_hold_preserving_set
           m189c_networkPathDelay incCrit (m189c_spliceArcDelay dEdgeMax eFix dMax)) =
         rtMaxCrit - (tLaunchCrit + m189c_networkPathDelay incCrit dEdgeMax) := by
     rw [hCritMax]
+  have hdMaxPos : (0 : F) < dMax := p189c_lt_of_lt_of_le hdMinPos hdMinMax
+  have hdSpanNonneg : (0 : F) ≤ dMax - dMin := by
+    have h0 : dMin - dMin ≤ dMax - dMin := by
+      rw [sub_eq_add_neg dMin dMin, sub_eq_add_neg dMax dMin]
+      exact p189c_add_le_add_right hdMinMax (-dMin)
+    rw [sub_self] at h0
+    exact h0
   exact ⟨hDefPos,
-         ⟨hdMinPos, hdMinMax, hHoldPost_eq, hSetupPost_eq,
+         ⟨hdMaxPos, hdSpanNonneg, hHoldPost_eq, hSetupPost_eq,
           hHoldPost_ge0, hSetupPost_ge0, hSlackBudget⟩,
          ⟨dMinOpt, dMaxOpt, hDefPos, hdMinLeMaxOpt, hSetupPos,
           hHoldOpt_ge0, hSetupOpt_ge0⟩,
@@ -10002,7 +10009,7 @@ private theorem p189e_accumFingerActiveWidth_eq {F : Type u} [OrderedField F]
 theorem m189_sky130_hd_standard_cell_library_euler_trail_diffusion_sharing_and_site_grid
     {F : Type u} [OrderedField F]
     (pContact deltaBreak cJunc : F)
-    (_hp : (0 : F) < pContact)
+    (hp : (0 : F) < pContact)
     (hbreak : (0 : F) < deltaBreak)
     (hcj : (0 : F) < cJunc) :
     ((∀ c : m189e_Sky130HdCell,
@@ -10026,9 +10033,10 @@ theorem m189_sky130_hd_standard_cell_library_euler_trail_diffusion_sharing_and_s
       m189e_totalJunctionCap N m cJunc - m189e_totalJunctionCap N 0 cJunc =
         m189e_natCast m * cJunc ∧
       (Nat.le 1 m →
-        m189e_totalJunctionCap N 0 cJunc < m189e_totalJunctionCap N m cJunc)) := by
+        m189e_totalJunctionCap N 0 cJunc < m189e_totalJunctionCap N m cJunc)) ∧
+    (0 : F) < pContact + deltaBreak := by
   refine ⟨⟨?_, fun _ => p189e_rowCellsWidth_eq⟩,
-          p189e_accumFingerActiveWidth_eq pContact deltaBreak, ?_, ?_⟩
+          p189e_accumFingerActiveWidth_eq pContact deltaBreak, ?_, ?_, add_pos hp hbreak⟩
   · intro c
     refine ⟨?_, rfl, rfl⟩
     cases c with
@@ -14564,7 +14572,7 @@ def m189g_piEffectiveCap {F : Type u} [OrderedField F] (pi : m189g_SpefPiModel F
 theorem m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction
     {F : Type u} [OrderedField F]
     (y1 y2 y3 : F)
-    (_hy1 : (0 : F) < y1) (hy2 : y2 < 0) (hy3 : (0 : F) < y3) :
+    (hy1 : (0 : F) < y1) (hy2 : y2 < 0) (hy3 : (0 : F) < y3) :
     let pi := m189g_obrienSavarinoPi y1 y2 y3
     ((0 : F) < pi.C_far ∧
      (0 : F) < pi.R_pi ∧
@@ -14583,7 +14591,8 @@ theorem m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction
     (∀ (t_r : F), (0 : F) < t_r →
       pi.C_near < m189g_piEffectiveCap pi t_r ∧
       m189g_piEffectiveCap pi t_r < y1 ∧
-      m189g_piEffectiveCap pi t_r ≤ y1) := by
+      m189g_piEffectiveCap pi t_r ≤ y1) ∧
+    (0 : F) < y1 * y3 := by
   let pi := m189g_obrienSavarinoPi y1 y2 y3
   have hy2_neg_pos : (0 : F) < -y2 := neg_pos_of_neg hy2
   have hy2_ne : y2 ≠ 0 := fun h => OrderedField.lt_irrefl 0 (h ▸ hy2)
@@ -14666,7 +14675,7 @@ theorem m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction
     rw [h_rearr, hRpiCfar, h_rc2, mul_neg, mul_comm ((-y3) / y2) y2,
         NonOrderedField.mul_div_cancel_left (K := F) (-y3) hy2_ne, neg_neg]
 
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, OrderedField.mul_pos hy1 hy3⟩
   · refine ⟨hCfar_pos, hRpi_pos, ?_⟩
     show (0 : F) ≤ y1 - sq y2 / y3 ↔ sq y2 ≤ y1 * y3
     constructor
@@ -14953,7 +14962,7 @@ theorem m189_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_
     (hR0 : (0 : F) < st.R_0) (hCint : (0 : F) ≤ st.C_int) (hCin0 : (0 : F) ≤ st.C_in0)
     (hCload : (0 : F) < st.C_wire + st.C_sink) (htau : (0 : F) ≤ st.tau_wire) :
     ((0 : F) ≤ st.R_0 * st.C_int + st.tau_wire ∧
-     (0 : F) ≤ st.C_in0 ∧
+     (0 : F) ≤ st.C_int + st.C_in0 ∧
      m189g_sdfStageDelay st 1 = st.R_0 * (st.C_int + (st.C_wire + st.C_sink)) + st.tau_wire ∧
      (∀ (m : F), m ≠ 0 →
        (st.R_0 / m) * (m * st.C_int) = st.R_0 * st.C_int ∧
@@ -15025,7 +15034,7 @@ theorem m189_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_
       _ = (st.R_0 * CL) * 1 - (st.R_0 * CL) * ((1 : F) / m) := by rw [mul_one (st.R_0 * CL)]
       _ = (st.R_0 * CL) * ((1 : F) - (1 : F) / m) := (mul_sub (st.R_0 * CL) 1 ((1 : F) / m)).symm
 
-  refine ⟨⟨add_nonneg (p189g_mul_nonneg (le_of_lt hR0) hCint) htau, hCin0, h_d1, fun m hm => ⟨h_self_inv m hm, h_decomp m hm⟩⟩, ?_, ?_, ?_⟩
+  refine ⟨⟨add_nonneg (p189g_mul_nonneg (le_of_lt hR0) hCint) htau, add_nonneg hCint hCin0, h_d1, fun m hm => ⟨h_self_inv m hm, h_decomp m hm⟩⟩, ?_, ?_, ?_⟩
   · intro m hm1
     have hm_pos : (0 : F) < m := OrderedField.lt_trans OrderedField.zero_lt_one hm1
     have hm_ne : m ≠ 0 := ne_of_gt hm_pos
@@ -15769,7 +15778,7 @@ def m189g_postFillActiveIncidence {ActiveNet ActiveDev : Type}
 theorem m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_safety
     {F : Type u} [OrderedField F]
     (L_win A_act rho_min rho_max w_fill : F)
-    (hL : (0 : F) < L_win) (_hAact : (0 : F) ≤ A_act)
+    (hL : (0 : F) < L_win) (hAact : (0 : F) ≤ A_act)
     (h_under : A_act / sq L_win < rho_min)
     (hrho_lt : rho_min < rho_max)
     (hw : (0 : F) < w_fill) :
@@ -15799,7 +15808,8 @@ theorem m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_
      (∀ {ActiveNet ActiveDev : Type} (inc_pre : ActiveNet → ActiveDev → Prop)
         (net : ActiveNet) (dev : ActiveDev),
        (m189g_postFillActiveIncidence inc_pre (some net) dev ↔ inc_pre net dev) ∧
-       ¬ m189g_postFillActiveIncidence inc_pre none dev)) := by
+       ¬ m189g_postFillActiveIncidence inc_pre none dev)) ∧
+    (0 : F) ≤ A_act / sq L_win := by
   have hAwin_pos : (0 : F) < sq L_win := sq_pos_of_ne_zero (ne_of_gt hL)
   have hAtile_pos : (0 : F) < sq w_fill := sq_pos_of_ne_zero (ne_of_gt hw)
   have hAtile_ne : sq w_fill ≠ 0 := ne_of_gt hAtile_pos
@@ -15898,7 +15908,7 @@ theorem m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_
         exact (p189g_le_iff_sub_nonneg _ _).mp h1
       exact ⟨hlo, hhi⟩
 
-  refine ⟨⟨hk_min_pos, hk_min_lt_max, hk_span, h_window_iff, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨hk_min_pos, hk_min_lt_max, hk_span, h_window_iff, ?_⟩, ?_, ?_, ?_⟩
   · intro A_free k_F hle
     have h1 : sq w_fill * k_F ≤ A_free := (p189g_le_div_iff_mul_le hAtile_pos).mp hle
     rw [mul_comm (sq w_fill) k_F] at h1
@@ -15939,6 +15949,7 @@ theorem m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_
       exact ⟨h_act_fill, hs⟩
     · intro ActiveNet ActiveDev inc_pre net dev
       exact ⟨Iff.intro (fun h => h) (fun h => h), fun h => h⟩
+  · exact p189g_div_nonneg hAact hAwin_pos
 
 end M189PartGSpefSdfCrosstalkGdsiiMergeAndCmpFill
 -- END M189 PART G
@@ -17144,7 +17155,7 @@ def m189h_xtalPullFraction {F : Type u} [OrderedField F] (Cm C0 CL : F) : F :=
 theorem m189_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_pll_jitter
     {F : Type u} [OrderedField F]
     {gm omega C1 C2 Rm Cm C0 : F}
-    (_hgm : (0 : F) < gm) (homega : (0 : F) < omega)
+    (hgm : (0 : F) < gm) (homega : (0 : F) < omega)
     (hC1 : (0 : F) < C1) (hC2 : (0 : F) < C2)
     (hRm : (0 : F) < Rm) (hCm : (0 : F) < Cm) (hC0 : (0 : F) ≤ C0) :
     let CL := m189h_pierceLoadCap C1 C2
@@ -17165,7 +17176,8 @@ theorem m189_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_p
       R_drv + R_series = Z0 ∧
       ((R_drv + R_series) - Z0) / ((R_drv + R_series) + Z0) = 0) ∧
     (∀ {omega_bw omega_j : F}, (0 : F) < omega_bw → omega_j ≠ 0 →
-      sq omega_bw / (sq omega_bw + sq omega_j) < 1) := by
+      sq omega_bw / (sq omega_bw + sq omega_j) < 1) ∧
+    (0 : F) < Rneg := by
   intro CL Rneg gm_crit dPull
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
@@ -17201,7 +17213,7 @@ theorem m189_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_p
             NonOrderedField.mul_div_cancel_left 1 hC2_ne, mul_one]
       rw [ht1, ht2, add_comm C2 C1]
     rw [h_lhs, h_rhs]
-  refine ⟨⟨hCL_pos, h_inv_CL⟩, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨hCL_pos, h_inv_CL⟩, ?_, ?_, ?_, ?_, ?_, p189h_div_pos hgm hden_pierce_pos⟩
   · intro v1 v2 I_xtal hkcl1 hkcl2
     have hw1_ne : omega * C1 ≠ 0 := ne_of_gt (OrderedField.mul_pos homega hC1)
     have hw2_ne : omega * C2 ≠ 0 := ne_of_gt (OrderedField.mul_pos homega hC2)
@@ -19161,7 +19173,7 @@ private theorem p189i_dieJunctionTemp_decomp {F : Type u} [OrderedField F]
 theorem m189_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperature_bound
     {F : Type u} [OrderedField F]
     (T_amb P_die P_pcb theta_JC G_fr4 g_via theta_BA : F)
-    (_hPdie : (0 : F) ≤ P_die) (hPpcb : (0 : F) ≤ P_pcb)
+    (hPdie : (0 : F) ≤ P_die) (hPpcb : (0 : F) ≤ P_pcb)
     (hJC : (0 : F) < theta_JC) (hGfr4 : (0 : F) < G_fr4)
     (hgvia : (0 : F) < g_via) (hBA : (0 : F) < theta_BA) :
     -- (1) Bottom-up 3-node thermal KCL derivation & positive-determinant 2x2 symmetric matrix
@@ -19189,8 +19201,9 @@ theorem m189_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperat
       T_amb + theta_JC * P_die + theta_BA * (P_die + P_pcb) < T_sta_max →
       (m189i_minThermalViaBound T_amb T_sta_max P_die P_pcb theta_JC G_fr4 g_via theta_BA ≤
          m189i_natCast N ↔
-       m189i_dieJunctionTemp T_amb P_die P_pcb theta_JC G_fr4 g_via theta_BA N ≤ T_sta_max)) := by
-  refine ⟨?_, ?_, ?_⟩
+       m189i_dieJunctionTemp T_amb P_die P_pcb theta_JC G_fr4 g_via theta_BA N ≤ T_sta_max)) ∧
+    (0 : F) ≤ P_die + P_pcb := by
+  refine ⟨?_, ?_, ?_, add_nonneg hPdie hPpcb⟩
   -- Clause (1)
   · intro N
     have hGV_pos : (0 : F) < m189i_thermalViaConductance G_fr4 g_via N :=

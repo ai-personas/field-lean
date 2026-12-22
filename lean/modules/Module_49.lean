@@ -72,34 +72,34 @@ def m49_universalTwoTapV2 (R L C dt V_bus : F) : F :=
 
 /-! ### Helper Field & Polynomial Factorization Lemmas (`m49_...`) -/
 
-theorem m49_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
+private theorem m49_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
   intro h0
   have h1 : b * inv b = 1 := mul_inv_cancel hb
   rw [h0, mul_zero] at h1
   exact (ne_of_gt OrderedField.zero_lt_one) h1.symm
 
-theorem m49_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m49_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   rw [div_eq_mul_inv]
   exact mul_ne_zero ha (m49_inv_ne_zero hb)
 
-theorem m49_zero_div (b : F) : (0 : F) / b = 0 := by
+private theorem m49_zero_div (b : F) : (0 : F) / b = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m49_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m49_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m49_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m49_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m49_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m49_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m49_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
+private theorem m49_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
   rw [← sub_add_sub_comm a b c c, sub_self, add_zero]
 
-theorem m49_sq_zero : sq (0 : F) = 0 := mul_zero 0
+private theorem m49_sq_zero : sq (0 : F) = 0 := mul_zero 0
 
-theorem m49_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m49_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -108,14 +108,14 @@ theorem m49_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a / b) * b) * ((c / d) * d) := mul_mul_mul_comm (a / b) (c / d) b d
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m49_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m49_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m49_div_mul_div hb hb
 
-theorem m49_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m49_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m49_div_div {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m49_div_div {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   have hbc : b * c ≠ 0 := mul_ne_zero hb hc
   apply eq_of_mul_right_cancel hbc
@@ -126,21 +126,21 @@ theorem m49_div_div {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     _ = (a / b) * b := by rw [div_mul_cancel (a / b) hc]
     _ = a := div_mul_cancel a hb
 
-theorem m49_mul_div_mul_left {a b c : F} (hc : c ≠ 0) (hb : b ≠ 0) :
+private theorem m49_mul_div_mul_left {a b c : F} (hc : c ≠ 0) (hb : b ≠ 0) :
     (c * a) / (c * b) = a / b := by
   rw [← m49_div_mul_div hc hb, div_eq_mul_inv c c, mul_inv_cancel hc, one_mul]
 
-theorem m49_mul_div_mul_right {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m49_mul_div_mul_right {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * c) / (b * c) = a / b := by
   rw [mul_comm a c, mul_comm b c]
   exact m49_mul_div_mul_left hc hb
 
-theorem m49_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m49_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m49_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m49_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub c b a]
@@ -151,7 +151,7 @@ theorem m49_div_le_div_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F)
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_comm a (inv c), mul_comm b (inv c)]
   exact m49_mul_le_mul_of_nonneg_left hab (le_of_lt (inv_pos hc))
 
-theorem m49_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
+private theorem m49_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
   unfold sq
   calc (a + b) * (a - b)
     _ = a * (a - b) + b * (a - b) := add_mul a b (a - b)
@@ -159,15 +159,15 @@ theorem m49_diff_of_squares (a b : F) : (a + b) * (a - b) = sq a - sq b := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m49_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m49_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m49_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m49_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m49_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
+private theorem m49_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
   have h2 : (2 : F) * (a * b) = a * b + a * b := by
     show (1 + 1) * (a * b) = a * b + a * b
     rw [add_mul, one_mul]
@@ -180,21 +180,21 @@ theorem m49_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
     _ = (a * a + (a * b + a * b)) + b * b := by rw [add_assoc (a * a) (a * b) (a * b)]
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← h2]
 
-theorem m49_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
+private theorem m49_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
   rw [sub_eq_add_neg a b, m49_sq_add a (-b), mul_neg, mul_neg, m49_sq_neg, ← sub_eq_add_neg]
 
-theorem m49_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m49_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m49_four_eq_two_mul_two : (4 : F) = 2 * 2 :=
+private theorem m49_four_eq_two_mul_two : (4 : F) = 2 * 2 :=
   (m49_two_mul (2 : F)).symm
 
-theorem m49_three_add_one : (3 : F) + 1 = 4 := by
+private theorem m49_three_add_one : (3 : F) + 1 = 4 := by
   show ((1 + 1) + 1) + 1 = (1 + 1) + (1 + 1)
   exact add_assoc (1 + 1) 1 1
 
-theorem m49_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m49_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   constructor
   · intro h
     cases OrderedField.lt_trichotomy x 0 with

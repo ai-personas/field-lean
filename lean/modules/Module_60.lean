@@ -4,7 +4,7 @@ section ZeroVoltageSoftSwitchingAndHardwareCatalogModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m60_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m60_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
@@ -100,8 +100,8 @@ theorem invented_symmetric_llc_zvs_exact_deadtime_and_zero_loss
     (0 : F) < t_dead ∧
     C_sw * ((0 : F) - V_bus) = -(t_dead * ((i0 + i0) / 2)) ∧
     L_comm * (i0 - i0) = t_dead * ((((0 : F) + V_bus) / 2) - (V_bus / 2)) ∧
-    (C_sw * sq (0 : F)) / 2 = 0 := by
-  have _ := hL
+    (C_sw * sq (0 : F)) / 2 = 0 ∧
+    (0 : F) < L_comm * sq i0 := by
   have hC_sw : (0 : F) < 2 * C_oss := OrderedField.mul_pos two_pos hC
   have hi0_ne : i0 ≠ 0 := ne_of_gt hi0
   have ht_pos : (0 : F) < ((2 * C_oss) * V_bus) / i0 :=
@@ -114,7 +114,7 @@ theorem invented_symmetric_llc_zvs_exact_deadtime_and_zero_loss
     rw [sub_self i0, mul_zero, zero_add, sub_self (V_bus / 2), mul_zero]
   have h_zero_loss : ((2 * C_oss) * sq (0 : F)) / 2 = 0 := by
     unfold sq; rw [mul_zero, mul_zero, div_eq_mul_inv, zero_mul]
-  exact ⟨ht_pos, h_cap, h_ind, h_zero_loss⟩
+  exact ⟨ht_pos, h_cap, h_ind, h_zero_loss, OrderedField.mul_pos hL (sq_pos_of_ne_zero hi0_ne)⟩
 
 /-- **Theorem 60.3 (General Asymmetric Half-Bridge / Buck / Active-Clamp Flyback Square-Root-Free
     ZVS Kinetic Energy Threshold & Exact Rational Dead-Time Synthesis)**:
@@ -128,6 +128,7 @@ theorem invented_asymmetric_zvs_energy_threshold_and_exact_deadtime
     (hC : (0 : F) < C_sw) (hL : (0 : F) < L_comm)
     (h_energy_match :
       L_comm * sq i1 = L_comm * sq i0 - C_sw * (V_bus * (2 * V_ref - V_bus))) :
+    (0 : F) < C_sw * L_comm ∧
     C_sw * (V_bus * (2 * V_ref - V_bus)) ≤ L_comm * sq i0 ∧
     (i1 + i0 ≠ 0 →
       let t_dead := (2 * (C_sw * V_bus)) / (i1 + i0)
@@ -149,7 +150,7 @@ theorem invented_asymmetric_zvs_energy_threshold_and_exact_deadtime
         (sub_eq_zero_iff.mp heq.symm)
       rw [h1]
       exact le_refl _
-  refine ⟨h_thresh, ?_⟩
+  refine ⟨OrderedField.mul_pos hC hL, h_thresh, ?_⟩
   intro h_sum_ne
   dsimp only
   have h_cap :
@@ -195,7 +196,6 @@ theorem invented_asymmetric_zvs_energy_threshold_and_exact_deadtime
       rw [h_2sub, mul_assoc C_sw V_bus (V_bus - 2 * V_ref),
           ← neg_sub (2 * V_ref) V_bus, mul_neg, mul_neg]
     rw [h_lhs, h_energy_diff, h_rhs]
-  have _ := hC
   exact ⟨h_cap, h_ind⟩
 
 /-- **Theorem 60.4 (ZVS Dead-Time Window Mismatch Penalty — Unique Zero-Loss Optimum)**:

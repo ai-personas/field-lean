@@ -465,7 +465,6 @@ theorem m143_boucherot_lcl_load_independent_constant_current
     {X0 R_L Vs : F}
     {I_in I_shunt I_L V_C V_L : m143_Phasor F}
     (hX0 : X0 ≠ 0)
-    (_hRL : (0 : F) ≤ R_L)
     (hB1 : m143_pSub (m143_vSrc Vs) V_C = m143_pMul (m143_zInd X0) I_in)
     (hBsh : V_C = m143_pMul (m143_zCap X0) I_shunt)
     (hB2 : m143_pSub V_C V_L = m143_pMul (m143_zInd X0) I_L)
@@ -529,7 +528,6 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
     {X0 R_L Vs : F}
     {I_in I_shunt I_L V_C V_L : m143_Phasor F}
     (hX0 : X0 ≠ 0)
-    (hRL : (0 : F) ≤ R_L)
     (hB1 : m143_pSub (m143_vSrc Vs) V_C = m143_pMul (m143_zInd X0) I_in)
     (hBsh : V_C = m143_pMul (m143_zCap X0) I_shunt)
     (hB2 : m143_pSub V_C V_L = m143_pMul (m143_zInd X0) I_L)
@@ -541,7 +539,7 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
     (R_L ≠ 0 → m143_pMul (m143_zRes (sq X0 / R_L)) I_in = m143_vSrc Vs ∧
                (sq X0 / R_L) * R_L = sq X0) := by
   have hCC := m143_boucherot_lcl_load_independent_constant_current
-    hX0 hRL hB1 hBsh hB2 hBL hKCL
+    hX0 hB1 hBsh hB2 hBL hKCL
   have hB1' := hB1
   rw [m143_pMul_zInd, hCC.2.2.2] at hB1'
   have h1_re := congrArg m143_Phasor.re hB1'
@@ -626,9 +624,9 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
   refine ⟨?_, ?_⟩
   · intro I_in I_shunt I_L V_C V_L hB1 hBsh hB2 hBL hKCL
     have hCC := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne (le_refl 0) hB1 hBsh hB2 hBL hKCL
+      hX0_ne hB1 hBsh hB2 hBL hKCL
     have hUPF := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne (le_refl 0) hB1 hBsh hB2 hBL hKCL
+      hX0_ne hB1 hBsh hB2 hBL hKCL
     have hZeroDiv : (0 : F) / sq X0 = 0 := by
       rw [div_eq_mul_inv, zero_mul]
     have hIin0 : I_in = m143_pZero := by
@@ -1043,13 +1041,13 @@ theorem m143_lcc_four_element_dual_frequency_cc_and_cv_hopping
         I_in = m143_pAdd I_Cf I_L →
         V_out = { re := Vs / (1 - m143_lccXf T w_CV / m143_lccXCf T w_CV), im := 0 })) := by
   refine ⟨?_, ?_⟩
-  · intro R_L I_in I_Cf I_L V_C V_out hRL hB1 hBsh hB2 hBL hKCL
+  · intro R_L I_in I_Cf I_L V_C V_out _hRL hB1 hBsh hB2 hBL hKCL
     rw [← hCC_res1] at hBsh
     rw [hCC_res2] at hB2
     have hCC := m143_boucherot_lcl_load_independent_constant_current
-      hXf_cc_ne hRL hB1 hBsh hB2 hBL hKCL
+      hXf_cc_ne hB1 hBsh hB2 hBL hKCL
     have hUPF := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hXf_cc_ne hRL hB1 hBsh hB2 hBL hKCL
+      hXf_cc_ne hB1 hBsh hB2 hBL hKCL
     exact ⟨hCC.1, hUPF.1, hUPF.2.1⟩
   · intro R_L hRL_pos
     have hRL_ne : R_L ≠ 0 := ne_of_gt hRL_pos
@@ -2059,7 +2057,6 @@ theorem m143_ev_wireless_charger_rational_master_witness
   let w_CC : F := 1
   let w_CV : F := m143_natF 4 / m143_natF 3
   let Vs_ev : F := m143_natF 35 * n10
-  have h2_pos : (0 : F) < m143_natF 2 := m143_natF_succ_pos 1
   have h3_pos : (0 : F) < m143_natF 3 := m143_natF_succ_pos 2
   have h4_pos : (0 : F) < m143_natF 4 := m143_natF_succ_pos 3
   have h5_pos : (0 : F) < m143_natF 5 := m143_natF_succ_pos 4
@@ -2111,17 +2108,14 @@ theorem m143_ev_wireless_charger_rational_master_witness
         I_in2 = { re := m143_natF 4 / m143_natF 5, im := 0 } := by
     intro I_in1 I_sh1 I_L1 V_C1 V_L1 I_in2 I_sh2 I_L2 V_C2 V_L2
       h1a h1b h1c h1d h1e h2a h2b h2c h2d h2e
-    have hRL1_nn : (0 : F) ≤ n100 := le_of_lt h100_pos
-    have hRL2_nn : (0 : F) ≤ m143_natF 2 * X0 :=
-      le_of_lt (OrderedField.mul_pos h2_pos hX0_pos)
     have c1 := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne hRL1_nn h1a h1b h1c h1d h1e
+      hX0_ne h1a h1b h1c h1d h1e
     have u1 := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne hRL1_nn h1a h1b h1c h1d h1e
+      hX0_ne h1a h1b h1c h1d h1e
     have c2 := m143_boucherot_lcl_load_independent_constant_current
-      hX0_ne hRL2_nn h2a h2b h2c h2d h2e
+      hX0_ne h2a h2b h2c h2d h2e
     have u2 := m143_boucherot_lcl_all_load_unity_power_factor_gyration
-      hX0_ne hRL2_nn h2a h2b h2c h2d h2e
+      hX0_ne h2a h2b h2c h2d h2e
     have hIL1_eq : I_L1 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } := by
       rw [c1.1, hVsDivX0]
     have hIL2_eq : I_L2 = I_L1 := by
@@ -2415,5 +2409,41 @@ theorem m143_ev_wireless_charger_rational_master_witness
     rw [hPeakEta] at hLt
     exact hLt
   exact ⟨hPart1, hPart2, ⟨hPart3a, hPart3b⟩, ⟨hPyth, hPeakEta, hStrictAll⟩⟩
+
+
+/-- **Lemma W2-S06.4 (`m143_boucherot_lc_short_firewall_nof`)**:
+    Generalizes `M143`/`M186` Boucherot L-C gyrator short-circuit current firewall
+    to ANY `[NonOrderedField K]` (`GF5`, `ComplexExt F`, and `OrderedField F`). -/
+theorem m143_boucherot_lc_short_firewall_nof {K : Type u} [NonOrderedField K]
+    (X0 : K) (hX0 : X0 ≠ 0) (vRe vIm : K) :
+    let iLRe := vIm / X0
+    let iLIm := -(vRe / X0)
+    let iCRe := -(vIm / X0)
+    let iCIm := vRe / X0
+    (iLRe + iCRe = 0) ∧
+    (iLIm + iCIm = 0) ∧
+    (X0 * (-iLIm) = vRe) ∧
+    (X0 * iLRe = vIm) := by
+  have hLRe : vIm / X0 + -(vIm / X0) = 0 := NonOrderedField.add_neg_cancel (vIm / X0)
+  have hLIm : -(vRe / X0) + vRe / X0 = 0 := NonOrderedField.neg_add_cancel (vRe / X0)
+  have h_nn : -(-(vRe / X0)) = vRe / X0 := by
+    have hs : -(vRe / X0) + vRe / X0 = 0 := NonOrderedField.neg_add_cancel (vRe / X0)
+    have h2 := congrArg (fun t => -(-(vRe / X0)) + t) hs
+    dsimp at h2
+    rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+        NonOrderedField.zero_add, m139_nof_add_zero] at h2
+    exact h2.symm
+  have h_cancel : ∀ x : K, X0 * (x / X0) = x := fun x => by
+    rw [NonOrderedField.div_eq_mul_inv,
+        NonOrderedField.mul_comm x (NonOrderedField.inv X0),
+        ← NonOrderedField.mul_assoc X0 (NonOrderedField.inv X0) x,
+        NonOrderedField.mul_inv_cancel hX0,
+        NonOrderedField.one_mul]
+  refine ⟨hLRe, hLIm, ?_, h_cancel vIm⟩
+  dsimp only
+  rw [h_nn]
+  exact h_cancel vRe
+
+#print axioms m143_boucherot_lc_short_firewall_nof
 
 end M143BoucherotLCCWirelessImmittanceModule

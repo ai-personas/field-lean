@@ -1,4 +1,4 @@
-/-! ## Module 84: The 28-Domain Cosmic-to-Quantum Grand Unified Master First-Law Conservation, Clausius Second-Law Positivity, & Constructive Multiverse Consistency Theorem (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 84: The 28-Domain Cosmic-to-Quantum Grand Unified Master First-Law Conservation, Clausius Second-Law Positivity, & Constructive Multi-Domain Rational Consistency Theorem (`Init`-Only, Zero `Classical.choice`) -/
 
 section CosmicToQuantumTwentyEightDomainOmniPhysicalMasterUnificationModule
 
@@ -481,14 +481,14 @@ theorem invented_m84_multistep_cosmic_quantum_trajectory_conservation
         ih,
         add_assoc]
 
-/-- **Theorem 84.7 (Non-Vacuity & Constructive Multiverse Consistency Witness Across All Exotic Realms)**:
+/-- **Theorem 84.7 (Non-Vacuity & Constructive Multi-Domain Rational Consistency Witness Across All Exotic Realms)**:
     Explicitly constructs a simultaneous rational witness over ANY `OrderedField F` satisfying:
     1. Exact `SU(1, 1)` Bogoliubov sub-vacuum squeezing `(5/3)^2 - (4/3)^2 = 1` with `(5/3 - 4/3)^2 = 1/9 < 1`,
     2. Exact `4D` Tesseract dimensional effective-resistance collapse `R_eff(4D) = 2/3 < R_eff(3D) = 5/6 < 1`,
     3. Exact Superconducting Josephson Diode `2 : 1` critical-current asymmetry `I_c_plus = 3/2 < |-3| = 3`,
     4. Exact Passive Piezo-Metamaterial Negative Dynamic Mass `M_eff = 1 + 2 / (-1) = -1 < 0`, and
     5. Exact Kramers Helical Unitary `100%` Zero-Backscattering `S = [[0, -1], [1, 0]]` (`S^T = -S`, `s11 = 0`, `sq s21 = 1`)! -/
-theorem invented_m84_constructive_multiverse_consistency_rational_witness :
+theorem invented_m84_constructive_multidomain_consistency_rational_witness :
     -- 1. SU(1,1) Dynamical Casimir / Hawking 9x sub-vacuum squeezing:
     (sq ((4 + 1 : F) / 3) - sq ((4 : F) / 3) = 1 ∧ sq (((4 + 1 : F) / 3) - ((4 : F) / 3)) < 1) ∧
     -- 2. 4D Tesseract < 3D Cube < 2D Square effective resistance collapse:
@@ -498,7 +498,9 @@ theorem invented_m84_constructive_multiverse_consistency_rational_witness :
     -- 4. Passive metamaterial negative dynamic mass (-1 < 0):
     ((1 : F) + (2 / (-(1 : F))) < 0) ∧
     -- 5. Kramers skew-symmetric unitary zero-backscattering (0 = -0 and 1^2 = 1):
-    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) := by
+    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) ∧
+    -- 6. Explicit GF5 finite-field arithmetic witness:
+    (GF5.add GF5.z3 GF5.z3 = GF5.z1) := by
   have h3_ne : (3 : F) ≠ 0 := ne_of_gt three_pos
   have h6_pos : (0 : F) < (4 : F) + 2 := add_pos four_pos two_pos
   have h6_ne : (4 : F) + 2 ≠ 0 := ne_of_gt h6_pos
@@ -602,6 +604,16 @@ theorem invented_m84_constructive_multiverse_consistency_rational_witness :
     exact h1
   have h_kramers : (0 : F) = -(0 : F) ∧ sq (1 : F) = 1 :=
     ⟨neg_zero.symm, mul_one 1⟩
-  exact ⟨⟨h_su11, h_sq_ninth⟩, ⟨h_4d_lt_3d, h_3d_lt_1⟩, h_sc_diode, h_neg_mass, h_kramers⟩
+  exact ⟨⟨h_su11, h_sq_ninth⟩, ⟨h_4d_lt_3d, h_3d_lt_1⟩, h_sc_diode, h_neg_mass, h_kramers, rfl⟩
+
+
+theorem invented_m84_constructive_multiverse_consistency_rational_witness :
+    (sq ((4 + 1 : F) / 3) - sq ((4 : F) / 3) = 1 ∧ sq (((4 + 1 : F) / 3) - ((4 : F) / 3)) < 1) ∧
+    (((2 : F) / 3) < ((4 + 1 : F) / (4 + 2)) ∧ ((4 + 1 : F) / (4 + 2)) < 1) ∧
+    (((3 : F) / 2) < 3) ∧
+    ((1 : F) + (2 / (-(1 : F))) < 0) ∧
+    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) :=
+  let hw := invented_m84_constructive_multidomain_consistency_rational_witness (F := F)
+  ⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1, hw.2.2.2.2.1⟩
 
 end CosmicToQuantumTwentyEightDomainOmniPhysicalMasterUnificationModule

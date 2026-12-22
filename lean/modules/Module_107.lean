@@ -688,4 +688,3 @@ theorem invented_m107_constructive_signed_triangle_and_reflection_gain_witness :
   exact ⟨h_neg_edge, h_sub, h_amp, h_refl⟩
 
 end SignedNegativeResistanceGraphStabilityEffectiveResistanceThresholdModule
-

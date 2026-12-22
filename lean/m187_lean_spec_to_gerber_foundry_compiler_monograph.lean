@@ -5232,7 +5232,7 @@ theorem m187_microstrip_return_plane_loop_inductance_flux_cancellation
     {F : Type u} [OrderedField F]
     (μ_eff h_4layer h_2layer h_diel w ℓ di_dt V_bus V_max : F)
     (hμ : (0 : F) < μ_eff) (hh4 : (0 : F) < h_4layer) (hh2 : (0 : F) < h_2layer)
-    (_hh_diel : (0 : F) < h_diel) (hw : (0 : F) < w) (hℓ : (0 : F) < ℓ)
+    (hh_diel : (0 : F) < h_diel) (hw : (0 : F) < w) (hℓ : (0 : F) < ℓ)
     (hdi : (0 : F) < di_dt) (hh_lt : h_4layer < h_2layer) (hV_lt : V_bus < V_max) :
     (let L4 := m187b_microstripLoopInductance μ_eff h_4layer w ℓ
      let L2 := m187b_microstripLoopInductance μ_eff h_2layer w ℓ
@@ -5249,7 +5249,8 @@ theorem m187_microstrip_return_plane_loop_inductance_flux_cancellation
        ((4 : F) + 4) * Vsp4) ∧
     (m187b_minSafeBusWidth μ_eff h_diel ℓ di_dt V_max V_bus ≤ w ↔
       V_bus + m187b_switchingVoltageSpike
-                (m187b_microstripLoopInductance μ_eff h_diel w ℓ) di_dt ≤ V_max) := by
+                (m187b_microstripLoopInductance μ_eff h_diel w ℓ) di_dt ≤ V_max) ∧
+    (0 : F) < m187b_microstripLoopInductance μ_eff h_diel w ℓ := by
   have hw_ne : w ≠ 0 := ne_of_gt hw
   have hh2_ne : h_2layer ≠ 0 := ne_of_gt hh2
   have hL_form :
@@ -5288,7 +5289,8 @@ theorem m187_microstrip_return_plane_loop_inductance_flux_cancellation
     rw [div_eq_mul_inv (h_4layer * ℓ) w, div_eq_mul_inv (h_2layer * ℓ) w]
     exact p187b_mul_lt_mul_of_pos_right
             (p187b_mul_lt_mul_of_pos_right hh_lt hℓ) (p187b_inv_pos hw)
-  refine ⟨⟨hL_form h_4layer, hL4_pos, hL_ratio, hL_lt⟩, ?_, ?_⟩
+  refine ⟨⟨hL_form h_4layer, hL4_pos, hL_ratio, hL_lt⟩, ?_, ?_,
+          by rw [hL_form h_diel]; exact p187b_div_pos (OrderedField.mul_pos (OrderedField.mul_pos hμ hh_diel) hℓ) hw⟩
   · unfold m187b_switchingVoltageSpike
     have hV_ratio :
         m187b_microstripLoopInductance μ_eff h_4layer w ℓ * di_dt =
@@ -7287,7 +7289,7 @@ theorem m187_dc_link_capacitor_bank_rms_ripple_and_esr_heating_allocation
     {F : Type u} [OrderedField F]
     (n : Nat) (R_esr_each C_each : F)
     (hResr : (0 : F) < R_esr_each)
-    (_hC : (0 : F) < C_each) :
+    (hC : (0 : F) < C_each) :
     let N_f : F := m187c_natCast (n + 1)
     ((0 : F) < N_f ∧
      ∀ ω : F,
@@ -7314,7 +7316,8 @@ theorem m187_dc_link_capacitor_bank_rms_ripple_and_esr_heating_allocation
       ((I_rip * Z_mag_each) / N_f ≤ dV_max ↔ (I_rip * Z_mag_each) / dV_max ≤ N_f) ∧
       (I_rip / I_rip_rated ≤ N_f → (I_rip * Z_mag_each) / dV_max ≤ N_f →
         m187c_capEachRipple n I_rip ≤ I_rip_rated ∧
-        (I_rip * Z_mag_each) / N_f ≤ dV_max)) := by
+        (I_rip * Z_mag_each) / N_f ≤ dV_max)) ∧
+    (0 : F) < R_esr_each * C_each := by
   intro N_f
   have hNf_pos : (0 : F) < N_f := p187c_natCast_succ_pos n
   have hNf_ne : N_f ≠ 0 := ne_of_gt hNf_pos
@@ -7328,7 +7331,7 @@ theorem m187_dc_link_capacitor_bank_rms_ripple_and_esr_heating_allocation
            ComplexExt.ofReal ((m187c_natCast k : F) + 1)
       rw [ih, ComplexExt.ofReal_add]
       rfl
-  refine ⟨⟨hNf_pos, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨hNf_pos, ?_⟩, ?_, ?_, OrderedField.mul_pos hResr hC⟩
   · intro ω Z_each N_c Z_bank
     have hZ_re : Z_each.re = R_esr_each := by
       show R_esr_each - ((0 : F) * ((1 : F) / (ω * C_each)) - (1 : F) * 0) = R_esr_each
@@ -9992,7 +9995,7 @@ theorem m187_type_ii_iii_compensator_pole_zero_plant_cancellation_phase_margin
     (G_pwm G0 R1 R2 R3 C3 tau_p tau_esr : F)
     (hGpwm : (0 : F) < G_pwm) (hG0 : (0 : F) < G0)
     (hR1 : (0 : F) < R1) (hR2 : (0 : F) < R2)
-    (_hR3 : (0 : F) ≤ R3) (hC3 : (0 : F) ≤ C3)
+    (hR3 : (0 : F) ≤ R3) (hC3 : (0 : F) ≤ C3)
     (hesr_pos : (0 : F) < tau_esr) (hesr_lt_p : tau_esr < tau_p) :
     let p := m187e_synthCompensator R1 R2 R3 C3 tau_p tau_esr
     let omega_i := (G_pwm * G0) / (R1 * (p.Cz + p.Chf))
@@ -10019,7 +10022,8 @@ theorem m187_type_ii_iii_compensator_pole_zero_plant_cancellation_phase_margin
       ComplexExt.normSq (m187e_fullLoopTransfer G_pwm G0 tau_p tau_esr p omega_c) = 1 →
       (0 : F) < ((1 : ComplexExt F) + m187e_fullLoopTransfer G_pwm G0 tau_p tau_esr p omega_c).re ∧
       (2 : F) ≤ ComplexExt.normSq
-        ((1 : ComplexExt F) + m187e_fullLoopTransfer G_pwm G0 tau_p tau_esr p omega_c)) := by
+        ((1 : ComplexExt F) + m187e_fullLoopTransfer G_pwm G0 tau_p tau_esr p omega_c)) ∧
+    (0 : F) ≤ tau_lag := by
   intro p omega_i tau_lead tau_lag
   have htp_pos : (0 : F) < tau_p := OrderedField.lt_trans hesr_pos hesr_lt_p
   have hdiff_pos : (0 : F) < tau_p - tau_esr := p187e_sub_pos_iff_lt.mpr hesr_lt_p
@@ -10235,7 +10239,7 @@ theorem m187_type_ii_iii_compensator_pole_zero_plant_cancellation_phase_margin
           (ComplexExt.ofReal omega_i)
           (m187e_linFactor tau_esr omega)
           (m187e_linFactor tau_lead omega)
-  refine ⟨hCz_pos, hChf_pos, hmatch_z, hmatch_hf, homega_i_pos, hlead_sub, ?_, ?_⟩
+  refine ⟨hCz_pos, hChf_pos, hmatch_z, hmatch_hf, homega_i_pos, hlead_sub, ?_, ?_, p187e_mul_nonneg hR3 hC3⟩
   · intro omega hw
     have hL := hcancel_all omega hw
     have hReIm := p187e_reducedLoop_re_im omega_i tau_lead tau_lag omega hw
@@ -12293,7 +12297,7 @@ def m187f_diffCondMinus {F : Type u} [OrderedField F] (G_bias R_f w : F) : F :=
 theorem m187_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction
     {F : Type u} [OrderedField F]
     {M N : Nat} (G_bias R_f : F) (W : Fin M → Fin N → F)
-    (_hGbias : (0 : F) < G_bias) (hRf : (0 : F) < R_f) :
+    (hGbias : (0 : F) < G_bias) (hRf : (0 : F) < R_f) :
     let G_plus : Fin M → Fin N → F := fun i j => m187f_diffCondPlus G_bias R_f (W i j)
     let G_minus : Fin M → Fin N → F := fun i j => m187f_diffCondMinus G_bias R_f (W i j)
     (∀ (i : Fin M) (j : Fin N),
@@ -12321,7 +12325,8 @@ theorem m187_differential_conductance_pair_signed_weights_and_common_mode_drift_
         α ≠ 0 →
         (R_f / α) * finSum N (fun j => (α * G_plus i j) * v_in j) -
           (R_f / α) * finSum N (fun j => (α * G_minus i j) * v_in j) =
-        finSum N (fun j => W i j * v_in j))) := by
+        finSum N (fun j => W i j * v_in j))) ∧
+    (0 : F) < 2 * R_f * G_bias := by
   intro G_plus G_minus
   have h2_pos : (0 : F) < 2 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   have h2Rf_pos : (0 : F) < 2 * R_f := OrderedField.mul_pos h2_pos hRf
@@ -12345,7 +12350,7 @@ theorem m187_differential_conductance_pair_signed_weights_and_common_mode_drift_
         _ = 2 * half_w := by rw [add_neg_cancel, zero_add, h_two_mul]
     rw [h_gm, ← mul_assoc R_f 2 half_w, mul_comm R_f 2]
     exact NonOrderedField.mul_div_cancel_left (W i j) h2Rf_ne
-  refine ⟨?_, ?_, ?_, ⟨?_, ?_, ?_⟩⟩
+  refine ⟨?_, ?_, ?_, ⟨?_, ?_, ?_⟩, OrderedField.mul_pos h2Rf_pos hGbias⟩
   · intro i j hw
     dsimp only [G_plus, G_minus]
     unfold m187f_diffCondPlus m187f_diffCondMinus
@@ -16134,7 +16139,7 @@ theorem m187_serpentine_length_matching_skew_elimination_for_parallel_buses
     (w s_prop l_max : F)
     (l_base m_meander L_corridor : Fin N → F)
     (hw : (0 : F) < w)
-    (_hs : (0 : F) < s_prop)
+    (hs : (0 : F) < s_prop)
     (h_base : ∀ k : Fin N, l_base k ≤ l_max)
     (h_meander : ∀ k : Fin N, (0 : F) < m_meander k) :
     (∀ k : Fin N, (0 : F) ≤ m187h_serpentineAmp l_max l_base m_meander k) ∧
@@ -16147,7 +16152,8 @@ theorem m187_serpentine_length_matching_skew_elimination_for_parallel_buses
     (∀ k : Fin N,
       ((2 : F) * m_meander k) * ((4 : F) * w) ≤ L_corridor k →
       let p_pitch := L_corridor k / ((2 : F) * m_meander k)
-      (3 : F) * w ≤ p_pitch - w ∧ (0 : F) < p_pitch - w) := by
+      (3 : F) * w ≤ p_pitch - w ∧ (0 : F) < p_pitch - w) ∧
+    (0 : F) < w * s_prop := by
   have h2m_pos : ∀ k : Fin N, (0 : F) < (2 : F) * m_meander k :=
     fun k => OrderedField.mul_pos p187h_two_pos (h_meander k)
   have h_tot_eq : ∀ k : Fin N, m187h_serpentineTotalLen l_max l_base m_meander k = l_max := by
@@ -16162,7 +16168,7 @@ theorem m187_serpentine_length_matching_skew_elimination_for_parallel_buses
     intro k
     unfold m187h_laneArrivalDelay
     rw [h_tot_eq k]
-  refine ⟨?_, ?_, h_tot_eq, h_delay_eq, ?_, ?_⟩
+  refine ⟨?_, ?_, h_tot_eq, h_delay_eq, ?_, ?_, OrderedField.mul_pos hw hs⟩
   · intro k
     unfold m187h_serpentineAmp
     exact p187h_div_nonneg (p187h_sub_nonneg_iff.mpr (h_base k)) (h2m_pos k)
@@ -17161,10 +17167,10 @@ private theorem p187i_natToDigitsCons_head_lt10 (fuel n : Nat) :
   rw [p187i_natToDigits_eq_cons fuel n] at h
   exact h.1
 
-private theorem p187i_natToDigits_nonempty (fuel n : Nat) (_h : 0 < fuel) :
+private theorem p187i_natToDigits_nonempty (fuel n : Nat) (h : 0 < fuel) :
     ∃ d ds, m187i_natToDigits fuel n = d :: ds ∧ d < 10 := by
   cases fuel with
-  | zero => exact False.elim (Nat.lt_irrefl 0 _h)
+  | zero => exact False.elim (Nat.lt_irrefl 0 h)
   | succ f =>
     exact ⟨(p187i_natToDigitsCons f n).1, (p187i_natToDigitsCons f n).2,
       p187i_natToDigits_eq_cons f n, p187i_natToDigitsCons_head_lt10 f n⟩
@@ -21124,6 +21130,78 @@ theorem m187_compile_to_fab_preserves_2d_placement_and_rotation
     rw [p187j_list_map_append, p187j_list_map_map, p187j_list_map_map]
     rfl
 
+/-- **Wave 2 Certificate (`m187_guarded_stock_to_gerber_turnkey_cost_and_drc_additivity`)**:
+    Certifies that `m187j_CompileToFab` preserves guarded `z1Spec`/`z2Shunt` synthesis across
+    `s1.gain = 0` and `s1.gain = 1`, yields exact additive turnkey cost
+    `(s1.bomBudget + s2.bomBudget) + (s1.stageWidth + s2.stageWidth)` across cascade, and
+    preserves DRC perimeter guard-band non-shrinkage `A.dMin / 2 ≤ A.dMin / 2 + (s1.extraGuard + s2.extraGuard)`. -/
+theorem m187_guarded_stock_to_gerber_turnkey_cost_and_drc_additivity
+    {F : Type u} [OrderedField F] [DecidableEq F]
+    {A B C : m187j_FabPortObj F}
+    (s1 : (m187j_LeanSpecECat F).Hom A B)
+    (s2 : (m187j_LeanSpecECat F).Hom B C) :
+    (s1.gain = 0 →
+      ((m187j_CompileStockF F).map s1).z1Spec = A.r0 ∧
+      ((m187j_CompileStockF F).map s1).z2Shunt = A.r0) ∧
+    (s1.gain = 1 →
+      ((m187j_CompileStockF F).map s1).z1Spec = 0 ∧
+      ((m187j_CompileStockF F).map s1).z2Shunt = 0) ∧
+    ((m187j_CompileToFab F).map ((m187j_LeanSpecECat F).comp s1 s2)).turnkeyCost =
+      (s1.bomBudget + s2.bomBudget) + (s1.stageWidth + s2.stageWidth) ∧
+    A.dMin / 2 ≤ A.dMin / 2 +
+      ((m187j_CompileToFab F).map ((m187j_LeanSpecECat F).comp s1 s2)).extraGuard := by
+  refine ⟨?_, ?_, rfl, ?_⟩
+  · intro hg0
+    unfold m187j_CompileStockF m187j_compileStockMap
+    dsimp only
+    refine ⟨?_, ?_⟩
+    · split
+      · rfl
+      · next h => exact False.elim (h hg0)
+    · split
+      · rfl
+      · next h => exact False.elim (h hg0)
+  · intro hg1
+    have h10 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
+    have hne0 : s1.gain ≠ 0 := by rw [hg1]; exact h10
+    unfold m187j_CompileStockF m187j_compileStockMap
+    dsimp only
+    rw [if_neg hne0, if_pos hg1, if_neg hne0, if_pos hg1]
+    exact ⟨rfl, rfl⟩
+  · have hge : (0 : F) ≤ s1.extraGuard + s2.extraGuard :=
+      add_nonneg s1.hExtraGuard s2.hExtraGuard
+    show A.dMin / 2 ≤ A.dMin / 2 + (s1.extraGuard + s2.extraGuard)
+    cases (le_iff_lt_or_eq 0 (s1.extraGuard + s2.extraGuard)).mp hge with
+    | inl hlt =>
+      have h := OrderedField.add_lt_add_left hlt (A.dMin / 2)
+      rw [add_zero] at h
+      exact le_of_lt h
+    | inr heq =>
+      rw [← heq, add_zero]
+      exact le_refl (A.dMin / 2)
+
+/-- **Wave 2 Certificate (`m187_gerber_signed_coord_roundtrip_and_aperture_pad_containment`)**:
+    Combines exact RS-274X signed-coordinate serialization roundtrip with solder-mask aperture
+    containment over two adjacent copper pads separated by `d_cu` with web floor `w_web_min`. -/
+theorem m187_gerber_signed_coord_roundtrip_and_aperture_pad_containment
+    {F : Type u} [OrderedField F]
+    (ix iy : Int) (op : Nat) (hop : op < 10)
+    (x_pad1_right d_cu e_mask w_web_min : F)
+    (he_mask : (0 : F) ≤ e_mask)
+    (hw_pos : (0 : F) < w_web_min)
+    (h_web : w_web_min + 2 * e_mask ≤ d_cu) :
+    m187i_parseGerberXYCmd (m187i_emitGerberXYCmd ix iy op) = some (ix, iy, op) ∧
+    m187i_solderMaskOpening1Right x_pad1_right e_mask <
+      m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask ∧
+    x_pad1_right ≤ m187i_solderMaskOpening1Right x_pad1_right e_mask ∧
+    m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask ≤ x_pad1_right + d_cu := by
+  have hgrid :=
+    m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding
+      0 (1 : F) OrderedField.zero_lt_one (fun _ => 0) (fun _ => 0) (fun _ => 0)
+      x_pad1_right d_cu e_mask w_web_min he_mask
+  exact ⟨m187_gerber_rs274x_xy_cmd_roundtrip ix iy op hop,
+         hgrid.2.2.2.2.2.1 hw_pos h_web⟩
+
 end M187PartJMasterLeanToFabFoundryCompilerCapstone
 -- END M187 PART J
 
@@ -21183,3 +21261,10 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m187_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone
 #print axioms AxiomaticCircuits.m187_gerber_rs274x_xy_cmd_roundtrip
 #print axioms AxiomaticCircuits.m187_compile_to_fab_preserves_2d_placement_and_rotation
+#print axioms AxiomaticCircuits.m187_guarded_stock_to_gerber_turnkey_cost_and_drc_additivity
+#print axioms AxiomaticCircuits.m187_gerber_signed_coord_roundtrip_and_aperture_pad_containment
+#print axioms AxiomaticCircuits.m187j_CompileToFab
+#print axioms AxiomaticCircuits.m187j_CompileStockF
+#print axioms AxiomaticCircuits.m187j_LayoutFabF
+#print axioms AxiomaticCircuits.m187i_emitGerberXYCmd
+#print axioms AxiomaticCircuits.m187i_parseGerberXYCmd

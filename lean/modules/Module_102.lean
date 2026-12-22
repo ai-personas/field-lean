@@ -7,18 +7,18 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Algebraic, Order, & Finite-Sum Primitives for Non-Reciprocal & Non-Hermitian Lattices -/
 
 /-- Left and right doubling identities `2 * x = x + x` and `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m102_two_mul_laws (x : F) : (2 : F) * x = x + x ∧ x * (2 : F) = x + x := by
+private theorem m102_two_mul_laws (x : F) : (2 : F) * x = x + x ∧ x * (2 : F) = x + x := by
   have hL : (2 : F) * x = x + x := by
     show (1 + 1) * x = x + x; rw [add_mul, one_mul]
   refine ⟨hL, ?_⟩
   rw [mul_comm, hL]
 /-- Characteristic-zero skew cancellation: `x = -x → x = 0` over any `OrderedField F`. -/
-theorem m102_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
+private theorem m102_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   apply eq_of_mul_right_cancel two_ne_zero
   have h_sum : x + x = 0 := (congrArg (fun z => x + z) h).trans (add_neg_cancel x)
   rw [(m102_two_mul_laws x).2, h_sum, zero_mul]
 /-- Right-distributivity of scalar multiplication across `finSum`. -/
-theorem m102_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m102_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -1434,4 +1434,3 @@ theorem invented_m102_concrete_l_shaped_corner_bypass_and_16x_funnel_rational_wi
            h_gain.2.2.1.2.1, h_gain.2.2.2.1⟩⟩
 
 end NonHermitianTopologicalChernHofstadterAndSkinFunnelCircuitLatticesModule
-

@@ -586,7 +586,6 @@ theorem m171_sn_symmetric_vpd_idle_slew_and_runaway_iff {F : Type u} [OrderedFie
     {n : Nat} (k0 : Fin n) (N L_CM L_DM rho V_eff V_out : F) (v di : Fin n → F)
     (hNeq   : N = m171_natF n)
     (hNpos  : (0 : F) < N)
-    (hLCM   : (0 : F) < L_CM)
     (hLDM   : (0 : F) < L_DM)
     (hRhoEq : rho = L_DM / L_CM)
     (hModal : ∀ k : Fin n,
@@ -603,7 +602,6 @@ theorem m171_sn_symmetric_vpd_idle_slew_and_runaway_iff {F : Type u} [OrderedFie
         m171_vpdRhoMax N V_eff V_out < rho)) := by
   have hNne   : N ≠ 0 := ne_of_gt hNpos
   have hLDMne : L_DM ≠ 0 := ne_of_gt hLDM
-  have _      : (0 : F) < L_CM := hLCM
   have hNLDMpos : (0 : F) < N * L_DM := OrderedField.mul_pos hNpos hLDM
   have hNLDMne  : N * L_DM ≠ 0 := ne_of_gt hNLDMpos
 
@@ -2308,7 +2306,6 @@ theorem m171_hybrid_buck_magnetic_energy_and_volume_compression {F : Type u} [Or
       exact div_pos (sub_pos_of_lt hRhoLt) (OrderedField.mul_pos hRhoL hRhoC)
     exact OrderedField.mul_pos hECpos hInvPos
 
-  have _ := hPTne
   exact ⟨hRatioSub1, hRatioGt1, hVolDiff, hVolPos⟩
 
 -- ============================================================================

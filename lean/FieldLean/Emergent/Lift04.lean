@@ -40,17 +40,10 @@ private theorem lift04_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R
   C.sub_def a b
 
 private theorem lift04_ring_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a C.zero = a := by
-  rw [C.sub_def]
-  have hneg0 : C.neg C.zero = C.zero := by
-    have h := C.add_neg_cancel C.zero
-    rw [C.zero_add] at h
-    exact h
-  rw [hneg0, C.add_zero]
+    C.sub a C.zero = a := lift01_ring_sub_zero C a
 
 private theorem lift04_ring_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add (C.sub a b) b = a := by
-  rw [C.sub_def, C.add_assoc, C.neg_add_cancel, C.add_zero]
+    C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
 
 private theorem lift04_ring_sub_eq_zero_iff {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.zero ↔ a = b := by
@@ -72,34 +65,16 @@ private theorem lift04_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b 
   lift_ring_mul_neg C a b
 
 private theorem lift04_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  have h0 : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-    calc C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-      _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-      _ = C.add a (C.add (C.add b (C.neg a)) (C.neg b)) := by rw [← C.add_assoc b _ _]
-      _ = C.add a (C.add (C.add (C.neg a) b) (C.neg b)) := by rw [C.add_comm b (C.neg a)]
-      _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by rw [C.add_assoc (C.neg a) b _]
-      _ = C.add a (C.add (C.neg a) C.zero) := by rw [C.add_neg_cancel]
-      _ = C.add a (C.neg a) := by rw [C.add_zero]
-      _ = C.zero := C.add_neg_cancel a
-  have h1 := congrArg (fun t => C.add (C.neg (C.add a b)) t) h0
-  dsimp at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1.symm
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
 
 private theorem lift04_ring_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := by
-  have h := C.add_neg_cancel C.zero
-  rw [C.zero_add] at h
-  exact h
+    C.neg C.zero = C.zero := lift01_ring_neg_zero C
 
 private theorem lift04_ring_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def, C.left_distrib, lift04_ring_mul_neg C a c, ← C.sub_def]
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
 
 private theorem lift04_ring_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [C.mul_comm (C.sub a b) c, lift04_ring_mul_sub C c a b, C.mul_comm c a, C.mul_comm c b]
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := lift_ring_sub_mul C a b c
 
 private theorem lift04_ring_finSum_congr {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) {f g : Fin n → R} (h : ∀ i : Fin n, f i = g i) :

@@ -1244,4 +1244,210 @@ theorem univ_six_math_systems_unified_cohomology_and_functors
 #print axioms univ_zpair_initial_ring_eval_well_defined_and_additive
 #print axioms univ_six_math_systems_unified_cohomology_and_functors
 
+
+/-! ### Part 7: Wave 2 Canonical `m177_CommRingCore` & Open-Relation Stock Coherence API -/
+
+/-- Private left-cancellation helper in any `m177_CommRingCore R` (kept `private` to avoid
+    duplicating existing public `add_left_cancel` theorems in `proj_dup_groups.txt` `G34`). -/
+private theorem univ_cr_add_left_cancel {R : Type u} (C : m177_CommRingCore R) {a b c : R}
+    (h : C.add a b = C.add a c) : b = c := by
+  have h1 : C.add (C.neg a) (C.add a b) = C.add (C.neg a) (C.add a c) :=
+    congrArg (C.add (C.neg a)) h
+  rw [← C.add_assoc, ← C.add_assoc, C.neg_add_cancel, C.zero_add, C.zero_add] at h1
+  exact h1
+
+/-- Canonical `mul_zero` / `zero_mul` / `neg_zero` / `neg_neg` / `neg_add` / `neg_mul`
+    bundle over ANY `m177_CommRingCore R`. -/
+theorem univ_cr_ring_core_bundle {R : Type u} (C : m177_CommRingCore R) :
+    (∀ a : R, C.mul a C.zero = C.zero) ∧
+    (∀ a : R, C.mul C.zero a = C.zero) ∧
+    (C.neg C.zero = C.zero) ∧
+    (∀ a : R, C.neg (C.neg a) = a) ∧
+    (∀ a b : R, C.neg (C.add a b) = C.add (C.neg a) (C.neg b)) ∧
+    (∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b)) := by
+  have h_mz : ∀ a : R, C.mul a C.zero = C.zero := fun a =>
+    univ_cr_add_left_cancel C (a := C.mul a C.zero) (by
+      rw [← C.left_distrib, C.add_zero, C.add_zero])
+  have h_zm : ∀ a : R, C.mul C.zero a = C.zero := fun a => by
+    rw [C.mul_comm]; exact h_mz a
+  have h_nz : C.neg C.zero = C.zero := by
+    have h := C.neg_add_cancel C.zero; rw [C.add_zero] at h; exact h
+  have h_nn : ∀ a : R, C.neg (C.neg a) = a := fun a =>
+    univ_cr_add_left_cancel C (a := C.neg a) (by
+      rw [C.add_neg_cancel, C.neg_add_cancel])
+  have h_na : ∀ a b : R, C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := fun a b =>
+    univ_cr_add_left_cancel C (a := C.add a b) (by
+      rw [C.add_neg_cancel]
+      have h1 : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) =
+                C.add (C.add a (C.neg a)) (C.add b (C.neg b)) := by
+        rw [C.add_assoc a b _, ← C.add_assoc b (C.neg a) (C.neg b),
+            C.add_comm b (C.neg a), C.add_assoc (C.neg a) b (C.neg b),
+            ← C.add_assoc a (C.neg a) _]
+      rw [h1, C.add_neg_cancel, C.add_neg_cancel, C.add_zero])
+  have h_nm : ∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b) := fun a b =>
+    univ_cr_add_left_cancel C (a := C.mul a b) (by
+      rw [← C.right_distrib, C.add_neg_cancel, h_zm, C.add_neg_cancel])
+  exact ⟨h_mz, h_zm, h_nz, h_nn, h_na, h_nm⟩
+
+private theorem univ_cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul a (C.neg b) = C.neg (C.mul a b) := by
+  have ⟨_, _, _, _, _, hnm⟩ := univ_cr_ring_core_bundle C
+  rw [C.mul_comm a (C.neg b), hnm b a, C.mul_comm b a]
+
+private theorem univ_cr_left_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
+  rw [C.sub_def, C.left_distrib, univ_cr_mul_neg, ← C.sub_def]
+
+private theorem univ_cr_right_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
+  have ⟨_, _, _, _, _, hnm⟩ := univ_cr_ring_core_bundle C
+  rw [C.sub_def, C.right_distrib, hnm, ← C.sub_def]
+
+private theorem univ_cr_add4_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
+  rw [C.add_assoc a b (C.add c d), ← C.add_assoc b c d, C.add_comm b c,
+      C.add_assoc c b d, ← C.add_assoc a c (C.add b d)]
+
+private theorem univ_cr_mul4_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+    C.mul (C.mul a b) (C.mul c d) = C.mul (C.mul a c) (C.mul b d) := by
+  rw [C.mul_assoc a b (C.mul c d), ← C.mul_assoc b c d, C.mul_comm b c,
+      C.mul_assoc c b d, ← C.mul_assoc a c (C.mul b d)]
+
+/-- Canonical Brahmagupta-Fibonacci 2-square identity over ANY `m177_CommRingCore R`. -/
+theorem univ_cr_brahmagupta_two_square {R : Type u} (C : m177_CommRingCore R)
+    (a b c d : R) :
+    C.mul (C.add (C.mul a a) (C.mul b b)) (C.add (C.mul c c) (C.mul d d)) =
+    C.add
+      (C.mul (C.sub (C.mul a c) (C.mul b d)) (C.sub (C.mul a c) (C.mul b d)))
+      (C.mul (C.add (C.mul a d) (C.mul b c)) (C.add (C.mul a d) (C.mul b c))) := by
+  have ⟨_, _, _, hnn, hna, _⟩ := univ_cr_ring_core_bundle C
+  have h1 : C.mul (C.sub (C.mul a c) (C.mul b d)) (C.sub (C.mul a c) (C.mul b d)) =
+      C.add (C.add (C.mul (C.mul a c) (C.mul a c)) (C.mul (C.mul b d) (C.mul b d)))
+            (C.neg (C.add (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul a c) (C.mul b d)))) := by
+    rw [univ_cr_right_sub, univ_cr_left_sub, univ_cr_left_sub, C.sub_def, C.sub_def, C.sub_def,
+        hna, hnn, C.mul_comm (C.mul b d) (C.mul a c), univ_cr_add4_swap,
+        C.add_comm (C.neg (C.mul (C.mul a c) (C.mul b d))) (C.mul (C.mul b d) (C.mul b d)),
+        univ_cr_add4_swap, ← hna]
+  have h2 : C.mul (C.add (C.mul a d) (C.mul b c)) (C.add (C.mul a d) (C.mul b c)) =
+      C.add (C.add (C.mul (C.mul a d) (C.mul a d)) (C.mul (C.mul b c) (C.mul b c)))
+            (C.add (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul a c) (C.mul b d))) := by
+    have hcross : C.mul (C.mul a d) (C.mul b c) = C.mul (C.mul a c) (C.mul b d) := by
+      rw [univ_cr_mul4_swap C a d b c, C.mul_comm d c, univ_cr_mul4_swap C a b c d]
+    rw [C.right_distrib, C.left_distrib, C.left_distrib,
+        C.mul_comm (C.mul b c) (C.mul a d), hcross,
+        univ_cr_add4_swap,
+        C.add_comm (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul b c) (C.mul b c)),
+        univ_cr_add4_swap]
+  rw [h1, h2]
+  have hcancel : ∀ x y z : R,
+      C.add (C.add x (C.neg z)) (C.add y z) = C.add x y := fun x y z => by
+    rw [C.add_assoc x (C.neg z) _, C.add_comm y z, ← C.add_assoc (C.neg z) z y,
+        C.neg_add_cancel, C.zero_add]
+  rw [hcancel]
+  rw [C.right_distrib, C.left_distrib, C.left_distrib,
+      univ_cr_mul4_swap C a a c c, univ_cr_mul4_swap C a a d d,
+      univ_cr_mul4_swap C b b c c, univ_cr_mul4_swap C b b d d]
+  rw [univ_cr_add4_swap,
+      C.add_comm (C.mul (C.mul a d) (C.mul a d)) (C.mul (C.mul b d) (C.mul b d)),
+      univ_cr_add4_swap,
+      C.add_comm (C.mul (C.mul b c) (C.mul b c)) (C.mul (C.mul a d) (C.mul a d))]
+
+/-- Traced-monoidal-to-open-port categorical stock coherence under `UnivOpenRelDagger`. -/
+theorem univ_traced_open_port_stock_coherence {K : Type u} {m n k U : Nat}
+    (R : m177_ExtOpenPortRel K (m + U) (n + U))
+    (S : m177_ExtOpenPortRel K (n + U) (k + U)) :
+    (UnivOpenRelECat (K × K)).equiv
+      ((UnivOpenRelDagger (K × K)).dagger
+        ((UnivOpenRelECat (K × K)).comp
+          (univEmbedExtOpenPort R) (univEmbedExtOpenPort S)))
+      ((UnivOpenRelECat (K × K)).comp
+        ((UnivOpenRelDagger (K × K)).dagger (univEmbedExtOpenPort S))
+        ((UnivOpenRelDagger (K × K)).dagger (univEmbedExtOpenPort R))) :=
+  (UnivOpenRelDagger (K × K)).dagger_comp
+    (univEmbedExtOpenPort R) (univEmbedExtOpenPort S)
+
+/-- Feedback-loop stock substitution congruence in `UnivOpenRelTraced`. -/
+theorem univ_open_rel_stock_trace_substitution {S : Type u} {A B U : Type}
+    (R1 R2 : UnivOpenRel S (Sum A U) (Sum B U))
+    (h_eq : (UnivOpenRelECat S).equiv R1 R2) :
+    (UnivOpenRelECat S).equiv
+      ((UnivOpenRelTraced S).trace R1)
+      ((UnivOpenRelTraced S).trace R2) :=
+  (UnivOpenRelTraced S).trace_congr h_eq
+
+/-- Feedback-loop yanking elimination for direct cross-wired COTS buses. -/
+theorem univ_open_rel_stock_yanking {S : Type u} (A : Type) :
+    (UnivOpenRelECat S).equiv
+      ((UnivOpenRelTraced S).trace ((UnivOpenRelSymMonoidal S).braid A A))
+      ((UnivOpenRelECat S).id A) :=
+  (UnivOpenRelTraced S).trace_yanking A
+
+/-- **Wave 2 Coherence 1 (`univ_open_rel_boucherot_self_adjoint_dagger`)**:
+    In `UnivOpenRelDagger S`, any symmetric relation `Q : UnivOpenRel S A A`
+    (`Q.rel a b ↔ Q.rel b a`) is self-adjoint (`Q† ≈ Q`), and dagger is involutive
+    on every morphism `R : UnivOpenRel S A B` (`R†† ≈ R`). -/
+theorem univ_open_rel_boucherot_self_adjoint_dagger {S : Type u} {A B : Type}
+    (R : UnivOpenRel S A B) (Q : UnivOpenRel S A A)
+    (h_sym : ∀ (a b : A → S), Q.rel a b ↔ Q.rel b a) :
+    (UnivOpenRelECat S).equiv
+      ((UnivOpenRelDagger S).dagger ((UnivOpenRelDagger S).dagger R)) R ∧
+    (UnivOpenRelECat S).equiv
+      ((UnivOpenRelDagger S).dagger Q) Q := by
+  refine ⟨(UnivOpenRelDagger S).dagger_involutive R, ?_⟩
+  intro x y
+  exact h_sym y x
+
+/-- **Wave 2 Coherence 2 (`univ_open_rel_trace_postcomp_natural`)**:
+    Post-composition naturality (tightening) for `(UnivOpenRelTraced S).trace`
+    across a lifted stateless port adapter `id_B ⊗ T` on the external output port. -/
+theorem univ_open_rel_trace_postcomp_natural {S : Type u} {A B C U : Type}
+    (F : UnivOpenRel S (Sum A U) (Sum B U))
+    (H : UnivOpenRel S B C) :
+    (UnivOpenRelECat S).equiv
+      ((UnivOpenRelTraced S).trace
+        ((UnivOpenRelECat S).comp F ((UnivOpenRelSymMonoidal S).tensorHom H ((UnivOpenRelECat S).id U))))
+      ((UnivOpenRelECat S).comp ((UnivOpenRelTraced S).trace F) H) := by
+  have ht := (UnivOpenRelTraced S).trace_tightening ((UnivOpenRelECat S).id A) F H
+  have hidL : (UnivOpenRelECat S).equiv
+      ((UnivOpenRelSymMonoidal S).tensorHom ((UnivOpenRelECat S).id A) ((UnivOpenRelECat S).id U))
+      ((UnivOpenRelECat S).id (Sum A U)) :=
+    (UnivOpenRelSymMonoidal S).tensor_id A U
+  have hL : (UnivOpenRelECat S).equiv
+      ((UnivOpenRelTraced S).trace
+        ((UnivOpenRelECat S).comp
+          ((UnivOpenRelSymMonoidal S).tensorHom ((UnivOpenRelECat S).id A) ((UnivOpenRelECat S).id U))
+          ((UnivOpenRelECat S).comp F
+            ((UnivOpenRelSymMonoidal S).tensorHom H ((UnivOpenRelECat S).id U)))))
+      ((UnivOpenRelTraced S).trace
+        ((UnivOpenRelECat S).comp F
+          ((UnivOpenRelSymMonoidal S).tensorHom H ((UnivOpenRelECat S).id U)))) :=
+    (UnivOpenRelTraced S).trace_congr
+      ((UnivOpenRelECat S).equiv_trans
+        ((UnivOpenRelECat S).comp_congr hidL
+          ((UnivOpenRelECat S).equiv_refl _))
+        ((UnivOpenRelECat S).id_comp _))
+  have hR : (UnivOpenRelECat S).equiv
+      ((UnivOpenRelECat S).comp ((UnivOpenRelECat S).id A)
+        ((UnivOpenRelECat S).comp ((UnivOpenRelTraced S).trace F) H))
+      ((UnivOpenRelECat S).comp ((UnivOpenRelTraced S).trace F) H) :=
+    (UnivOpenRelECat S).id_comp _
+  exact (UnivOpenRelECat S).equiv_trans
+    ((UnivOpenRelECat S).equiv_symm hL)
+    ((UnivOpenRelECat S).equiv_trans ht hR)
+
+#print axioms univ_fn_eq_refl
+#print axioms univ_fn_eq_symm
+#print axioms univ_fn_eq_trans
+#print axioms univ_semiring_fin_sum_congr
+#print axioms univ_semiring_fin_sum_const_zero
+#print axioms univ_semiring_fin_sum_mul_left
+#print axioms univ_semiring_fin_sum_mul_right
+#print axioms univ_cr_ring_core_bundle
+#print axioms univ_cr_brahmagupta_two_square
+#print axioms univ_traced_open_port_stock_coherence
+#print axioms univ_open_rel_stock_trace_substitution
+#print axioms univ_open_rel_stock_yanking
+#print axioms univ_open_rel_boucherot_self_adjoint_dagger
+#print axioms univ_open_rel_trace_postcomp_natural
+
 end AxiomaticCircuits

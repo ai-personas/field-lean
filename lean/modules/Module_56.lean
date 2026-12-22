@@ -6,15 +6,15 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Algebraic & Order Helpers over `OrderedField F` (Constructive, Zero `Classical.choice`) -/
 
-theorem m56_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m56_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m56_two_mul (x : F) : 2 * x = x + x := by
+private theorem m56_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m56_mul_two (x : F) : x * 2 = x + x := by
+private theorem m56_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m56_two_mul]
 
 theorem m56_eq_sub_of_eq_add_right {v a b : F} (h : v = a + b) : a = v - b := by
@@ -26,17 +26,17 @@ theorem m56_eq_sub_of_eq_add_left {v a b : F} (h : v = a + b) : b = v - a := by
 theorem m56_add_eq_mul_two_of_mid_eq {a b c : F} (h : (a + b) / 2 = c) : a + b = c * 2 := by
   rw [← h, div_mul_cancel _ two_ne_zero]
 
-theorem m56_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
+private theorem m56_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
   have h := OrderedField.add_lt_add_left hx (-x)
   rw [add_zero, neg_add_cancel] at h
   exact h
 
-theorem m56_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
+private theorem m56_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
   calc (a - c) - (b - c)
     _ = (a - c) + (c - b) := by rw [sub_eq_add_neg (a - c) (b - c), neg_sub]
     _ = a - b := sub_add_sub_cancel a c b
 
-theorem m56_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m56_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a - b) + (d - c) := by rw [sub_eq_add_neg (a - b) (c - d), neg_sub]
     _ = (a + d) - (b + c) := sub_add_sub_comm a b d c
@@ -44,7 +44,7 @@ theorem m56_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) :
     _ = (a - c) + (d - b) := (sub_add_sub_comm a c d b).symm
     _ = (a - c) - (b - d) := by rw [← neg_sub b d, ← sub_eq_add_neg (a - c) (b - d)]
 
-theorem m56_add_sub_add_cancel_right (a b c : F) : (a + c) - (b + c) = a - b := by
+private theorem m56_add_sub_add_cancel_right (a b c : F) : (a + c) - (b + c) = a - b := by
   calc (a + c) - (b + c)
     _ = (a + c) + ((-b) + (-c)) := by rw [sub_eq_add_neg, neg_add]
     _ = (a + (-b)) + (c + (-c)) := add_add_add_comm a c (-b) (-c)
@@ -73,13 +73,13 @@ theorem m56_half_sq_nonneg {M : F} (hM : (0 : F) ≤ M) (x : F) : (0 : F) ≤ (M
   rw [div_eq_mul_inv]
   exact mul_nonneg (mul_nonneg hM (sq_nonneg x)) (le_of_lt (inv_pos two_pos))
 
-theorem m56_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m56_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m56_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m56_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m56_mul_le_mul_of_nonneg_left hab hc
@@ -109,13 +109,13 @@ theorem m56_inv_le_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) :
   rw [hid] at hdiff_nn
   exact hyst_sub_nonneg_iff.mp hdiff_nn
 
-theorem m56_div_le_div_of_pos_left {p a b : F}
+private theorem m56_div_le_div_of_pos_left {p a b : F}
     (hp : (0 : F) ≤ p) (ha : (0 : F) < a) (hab : a ≤ b) :
     p / b ≤ p / a := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact m56_mul_le_mul_of_nonneg_left (m56_inv_le_inv_of_pos ha hab) hp
 
-theorem m56_sq_le_sq_of_nonneg_le {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
+private theorem m56_sq_le_sq_of_nonneg_le {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
     sq a ≤ sq b := by
   unfold sq
   have hb : (0 : F) ≤ b := hyst_le_trans ha hab
@@ -123,7 +123,7 @@ theorem m56_sq_le_sq_of_nonneg_le {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b)
   have h2 : a * b ≤ b * b := m56_mul_le_mul_of_nonneg_right hab hb
   exact hyst_le_trans h1 h2
 
-theorem m56_eq_zero_of_add_nonneg_eq_zero {a b : F}
+private theorem m56_eq_zero_of_add_nonneg_eq_zero {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
@@ -138,7 +138,7 @@ theorem m56_eq_zero_of_add_nonneg_eq_zero {a b : F}
       exact hab
     exact ⟨ha_eq, hb_eq⟩
 
-theorem m56_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m56_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun hx => OrderedField.lt_irrefl 0 (hx ▸ hlt)
@@ -153,7 +153,7 @@ theorem m56_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
       rw [h] at hpos
       exact False.elim (OrderedField.lt_irrefl 0 hpos)
 
-theorem m56_eq_zero_of_mul_pos_left {c x : F} (hc : (0 : F) < c) (h : c * x = 0) : x = 0 := by
+private theorem m56_eq_zero_of_mul_pos_left {c x : F} (hc : (0 : F) < c) (h : c * x = 0) : x = 0 := by
   apply m56_eq_of_mul_left_cancel (ne_of_gt hc)
   rw [h, mul_zero]
 

@@ -7,19 +7,19 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part I: Constructive Ordered-Field Rational & Quadratic Transport Helpers -/
 
 /-- Doubling over any `OrderedField F`: `2 * a = a + a`. -/
-theorem m85_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m85_two_mul (a : F) : (2 : F) * a = a + a := by
   calc (2 : F) * a = ((1 : F) + 1) * a := rfl
     _ = 1 * a + 1 * a := add_mul 1 1 a
     _ = a + a := by rw [one_mul]
 
 /-- Parity invariance of `sq`: `sq (-a) = sq a`. -/
-theorem m85_sq_neg (a : F) : sq (-a) = sq a := neg_mul_neg a a
+private theorem m85_sq_neg (a : F) : sq (-a) = sq a := neg_mul_neg a a
 
 /-- Multiplicativity of `sq`: `sq (a * b) = sq a * sq b`. -/
-theorem m85_sq_mul (a b : F) : sq (a * b) = sq a * sq b := mul_mul_mul_comm a b a b
+private theorem m85_sq_mul (a b : F) : sq (a * b) = sq a * sq b := mul_mul_mul_comm a b a b
 
 /-- Quotient rule for `sq`: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m85_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m85_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hb2 : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hb2
   rw [div_mul_cancel _ hb2]
@@ -27,32 +27,32 @@ theorem m85_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   rw [mul_mul_mul_comm (a / b) (a / b) b b, div_mul_cancel a hb]
 
 /-- Associativity of multiplication with division: `a * (b / c) = (a * b) / c`. -/
-theorem m85_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m85_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv]
 
 /-- Common-denominator subtraction: `a / c - b / c = (a - b) / c`. -/
-theorem m85_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m85_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
 
 /-- Non-negative quotient over a strictly positive denominator. -/
-theorem m85_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m85_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Strict division monotonicity for a positive denominator: `a < b → 0 < c → a / c < b / c`. -/
-theorem m85_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
+private theorem m85_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
     a / c < b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact mul_lt_mul_of_pos_right hab (inv_pos hc)
 
 /-- Binomial square expansion of a sum: `sq (a + b) = (sq a + sq b) + (a * b + a * b)`. -/
-theorem m85_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
+private theorem m85_sq_add (a b : F) : sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
   unfold sq
   rw [add_mul, mul_add, mul_add, mul_comm b a,
       add_comm (a * b) (b * b), add_add_add_comm]
 
 /-- Binomial square expansion of a difference: `sq (a - b) = (sq a + sq b) - (a * b + a * b)`. -/
-theorem m85_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (a * b + a * b) := by
+private theorem m85_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (a * b + a * b) := by
   unfold sq
   rw [sub_mul, mul_sub, mul_sub, mul_comm b a,
       sub_eq_add_neg (a * a - a * b) (a * b - b * b), neg_sub (a * b) (b * b),
@@ -62,7 +62,7 @@ theorem m85_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (a * b + a * b) := b
 
 /-- Exact algebraic completion-of-the-square kernel (zero calculus!):
     `sq (a + b) - (4 * a) * b = sq (b - a)`. -/
-theorem m85_add_sq_sub_four_mul (a b : F) : sq (a + b) - (4 * a) * b = sq (b - a) := by
+private theorem m85_add_sq_sub_four_mul (a b : F) : sq (a + b) - (4 * a) * b = sq (b - a) := by
   have h4 : (4 * a) * b = (a * b + a * b) + (a * b + a * b) := by
     show (((2 : F) + 2) * a) * b = (a * b + a * b) + (a * b + a * b)
     rw [add_mul 2 2 a, m85_two_mul a, add_mul (a + a) (a + a) b, add_mul a a b]
@@ -1420,5 +1420,96 @@ theorem invented_m85_concrete_carbon_nanopore_water_evaporation_1v_dc_witness :
     ⟨h_eta, by rw [h_eta]; exact div_pos h1_pos h6_pos, h_eta_lt1⟩,
     ⟨h_ds, by rw [h_ds]; exact div_pos h5_pos h6_pos⟩⟩
 
-end HydrovoltaicStreamingPotentialEvaporationElectricityModule
 
+/-! ### Wave 2/3 Slice 05 Zero-Axiom Cross-Domain Lemmas (M85 × M97 × M186) -/
+
+private theorem w2s05_two_mul_eq (x : F) : (2 : F) * x = x + x := by
+  show ((1 : F) + 1) * x = x + x
+  rw [add_mul, one_mul]
+
+private theorem w2s05_two_mul_two_eq : (2 : F) * 2 = (4 : F) := by
+  rw [w2s05_two_mul_eq]; rfl
+
+/-- **New Lemma (`m85_onsager_reciprocity_implies_positive_schur_conductance`)**:
+    Links `M85` symmetric Onsager nanopore reciprocity (`L_pe = L_ep`, `L_pp > 0`, `det L > 0`)
+    to a strictly positive Schur-complement effective conductance `L_ee - L_pe² / L_pp > 0`. -/
+theorem m85_onsager_reciprocity_implies_positive_schur_conductance
+    (cell : m85_OnsagerNanopore F)
+    (h_rec : cell.L_pe = cell.L_ep)
+    (h_pp  : (0 : F) < cell.L_pp)
+    (h_det : (0 : F) < cell.L_pp * cell.L_ee - cell.L_pe * cell.L_ep) :
+    (0 : F) < cell.L_ee - sq cell.L_pe / cell.L_pp := by
+  have hpp_ne : cell.L_pp ≠ 0 := ne_of_gt h_pp
+  have h_eq : cell.L_ee - sq cell.L_pe / cell.L_pp =
+      (cell.L_pp * cell.L_ee - cell.L_pe * cell.L_ep) / cell.L_pp := by
+    apply eq_of_mul_right_cancel hpp_ne
+    rw [sub_mul, div_mul_cancel _ hpp_ne, div_mul_cancel _ hpp_ne, mul_comm cell.L_ee cell.L_pp]
+    unfold sq; rw [h_rec]
+  rw [h_eq]; exact div_pos h_det h_pp
+
+/-- **New Lemma (`m85_wheatstone_symmetric_drift_quadratic_null`)**:
+    Self-dual Wheatstone Weil 2-jet quadratic null stability: under symmetric differential
+    conductance drift `(1+δ, 1-δ, 1-δ, 1+δ)`, the normalized null power equals `δ²` identically. -/
+theorem m85_wheatstone_symmetric_drift_quadratic_null
+    (R δ : F) (hR : (0 : F) < R) :
+    let G1 := R * (1 + δ); let G2 := R * (1 - δ)
+    let G3 := R * (1 - δ); let G4 := R * (1 + δ)
+    (G1 * G4 - G2 * G3 = (4 : F) * sq R * δ) ∧
+    (sq (G1 * G4 - G2 * G3) / sq ((G1 + G2) * (G3 + G4)) = sq δ) := by
+  dsimp only
+  have hR_ne : R ≠ 0 := ne_of_gt hR
+  have h1p_add : (1 + δ) + (1 - δ) = (2 : F) := by
+    calc (1 + δ) + (1 - δ)
+      _ = (1 + 1) + (δ - δ) := by
+            rw [add_assoc 1 δ (1 - δ), sub_eq_add_neg 1 δ, ← add_assoc δ 1 (-δ),
+                add_comm δ 1, add_assoc 1 δ (-δ), ← sub_eq_add_neg, ← add_assoc]
+      _ = (2 : F) := by rw [sub_self, add_zero]; rfl
+  have h_num : (R * (1 + δ)) * (R * (1 + δ)) - (R * (1 - δ)) * (R * (1 - δ)) =
+      (4 : F) * sq R * δ := by
+    have h1 : (R * (1 + δ)) * (R * (1 + δ)) = sq R * sq (1 + δ) := by unfold sq; rw [mul_mul_mul_comm]
+    have h2 : (R * (1 - δ)) * (R * (1 - δ)) = sq R * sq (1 - δ) := by unfold sq; rw [mul_mul_mul_comm]
+    rw [h1, h2, ← mul_sub]
+    have hdiff : sq (1 + δ) - sq (1 - δ) = (4 : F) * δ := by
+      have ha : sq (1 + δ) = (1 + sq δ) + (2 : F) * δ := by
+        unfold sq; rw [add_mul, mul_add, mul_add, one_mul, mul_one, one_mul, w2s05_two_mul_eq]
+        calc (1 + δ) + (δ + δ * δ)
+          _ = 1 + (δ + (δ + δ * δ)) := add_assoc 1 δ (δ + δ * δ)
+          _ = 1 + ((δ + δ) + δ * δ) := by rw [add_assoc δ δ (δ * δ)]
+          _ = 1 + (δ * δ + (δ + δ)) := by rw [add_comm (δ + δ) (δ * δ)]
+          _ = (1 + δ * δ) + (δ + δ) := (add_assoc 1 (δ * δ) (δ + δ)).symm
+      have hb : sq (1 - δ) = (1 + sq δ) - (2 : F) * δ := by
+        unfold sq; rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, w2s05_two_mul_eq]
+        rw [sub_eq_add_neg (1 - δ) (δ - δ * δ), neg_sub, sub_eq_add_neg 1 δ,
+            sub_eq_add_neg (1 + δ * δ) (δ + δ), neg_add, sub_eq_add_neg (δ * δ) δ]
+        calc (1 + -δ) + (δ * δ + -δ)
+          _ = 1 + (-δ + (δ * δ + -δ)) := add_assoc 1 (-δ) (δ * δ + -δ)
+          _ = 1 + (-δ + (-δ + δ * δ)) := by rw [add_comm (δ * δ) (-δ)]
+          _ = 1 + ((-δ + -δ) + δ * δ) := by rw [← add_assoc (-δ) (-δ) (δ * δ)]
+          _ = 1 + (δ * δ + (-δ + -δ)) := by rw [add_comm (-δ + -δ) (δ * δ)]
+          _ = (1 + δ * δ) + (-δ + -δ) := (add_assoc 1 (δ * δ) (-δ + -δ)).symm
+      rw [ha, hb, sub_eq_add_neg, neg_sub, sub_eq_add_neg ((2 : F) * δ) (1 + sq δ)]
+      calc ((1 + sq δ) + (2 : F) * δ) + ((2 : F) * δ + -(1 + sq δ))
+        _ = ((1 + sq δ) + -(1 + sq δ)) + ((2 : F) * δ + (2 : F) * δ) := by
+              rw [add_assoc (1 + sq δ) ((2 : F) * δ), ← add_assoc ((2 : F) * δ) ((2 : F) * δ),
+                  add_comm ((2 : F) * δ + (2 : F) * δ) (-(1 + sq δ)),
+                  ← add_assoc (1 + sq δ) (-(1 + sq δ))]
+        _ = (4 : F) * δ := by rw [add_neg_cancel, zero_add, ← add_mul]; rfl
+    rw [hdiff, ← mul_assoc, mul_comm (sq R) (4 : F)]
+  have h_den : (R * (1 + δ) + R * (1 - δ)) * (R * (1 - δ) + R * (1 + δ)) =
+      (4 : F) * sq R := by
+    have hsum1 : R * (1 + δ) + R * (1 - δ) = (2 : F) * R := by rw [← mul_add, h1p_add, mul_comm]
+    have hsum2 : R * (1 - δ) + R * (1 + δ) = (2 : F) * R := by rw [add_comm, hsum1]
+    rw [hsum1, hsum2, mul_mul_mul_comm]; unfold sq; rw [w2s05_two_mul_two_eq]
+  refine ⟨h_num, ?_⟩
+  rw [h_num, h_den]
+  have h4R_ne : (4 : F) * sq R ≠ 0 := mul_ne_zero four_ne_zero (mul_ne_zero hR_ne hR_ne)
+  have hsq4R_ne : sq ((4 : F) * sq R) ≠ 0 := mul_ne_zero h4R_ne h4R_ne
+  have h_sq_num : sq ((4 : F) * sq R * δ) = sq ((4 : F) * sq R) * sq δ := by unfold sq; rw [mul_mul_mul_comm]
+  rw [h_sq_num]
+  apply eq_of_mul_right_cancel hsq4R_ne
+  rw [div_mul_cancel _ hsq4R_ne, mul_comm]
+
+#print axioms m85_onsager_reciprocity_implies_positive_schur_conductance
+#print axioms m85_wheatstone_symmetric_drift_quadratic_null
+
+end HydrovoltaicStreamingPotentialEvaporationElectricityModule

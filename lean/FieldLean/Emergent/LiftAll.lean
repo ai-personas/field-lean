@@ -188,4 +188,45 @@ theorem lift_all_orderedField_bridge_and_duality_transfer
 
 #print axioms AxiomaticCircuits.lift_all_orderedField_bridge_and_duality_transfer
 
+
+/-- **Unified `OrderedField F` / `GF5` / `ComplexExt F` / `m186d_Jet2 GF5` COTS-Stock Bridge**:
+    Wires `Lift10`'s order-free COTS-stock synthesis lifts (`kelvin`, `stern_brocot`,
+    `ratio_stock_jet2`) across `[OrderedField F]` (via `lift_orderedFieldToCommRingCore`),
+    `ComplexExt F`, `GF5`, and `m186d_Jet2 GF5`. -/
+theorem lift_all_cots_stock_multi_carrier_bridge
+    (F : Type u) [OrderedField F]
+    (vF r1F r2F : F)
+    (z1 z2 : ComplexExt F)
+    (a1 b1 c1 d1 a2 b2 c2 d2 : GF5)
+    (h1 : univGF5CommRingCore.sub (univGF5CommRingCore.mul a1 d1)
+            (univGF5CommRingCore.mul b1 c1) = univGF5CommRingCore.one)
+    (h2 : univGF5CommRingCore.sub (univGF5CommRingCore.mul a2 d2)
+            (univGF5CommRingCore.mul b2 c2) = univGF5CommRingCore.one) :
+    let CF := lift_orderedFieldToCommRingCore F
+    let CC := univNoFToCommRingCore (ComplexExt F)
+    let C5 := univGF5CommRingCore
+    let J5 := disc_ringJet2CommRingCore C5
+    (CF.add vF (CF.mul CF.zero (CF.add r1F r2F)) = vF) ∧
+    (CC.add z1 (CC.mul CC.zero z2) = z1) ∧
+    (C5.sub (C5.mul (C5.add (C5.mul a1 a2) (C5.mul b1 c2))
+                    (C5.add (C5.mul c1 b2) (C5.mul d1 d2)))
+            (C5.mul (C5.add (C5.mul a1 b2) (C5.mul b1 d2))
+                    (C5.add (C5.mul c1 a2) (C5.mul d1 c2))) = C5.one) ∧
+    (J5.mul ⟨GF5.z4, GF5.z0, GF5.z0⟩
+            (J5.add ⟨GF5.z1, GF5.mul GF5.z1 GF5.z3, GF5.z0⟩
+                    ⟨GF5.z2, GF5.mul GF5.z2 GF5.z3, GF5.z0⟩) =
+       ⟨GF5.z2, GF5.mul GF5.z2 GF5.z3, GF5.z0⟩) := by
+  refine ⟨lift10_kelvin_4wire_zero_lead_error_ring (lift_orderedFieldToCommRingCore F) vF
+            OrderedField.zero r1F r2F rfl,
+          ?_,
+          lift10_stern_brocot_unimodular_stock_det_lift univGF5CommRingCore
+            a1 b1 c1 d1 a2 b2 c2 d2 h1 h2,
+          lift10_cots_ratio_stock_jet2_invariant univGF5CommRingCore
+            GF5.z4 GF5.z1 GF5.z2 GF5.z3 rfl⟩
+  change (univNoFToCommRingCore (ComplexExt F)).add z1
+    ((univNoFToCommRingCore (ComplexExt F)).mul (univNoFToCommRingCore (ComplexExt F)).zero z2) = z1
+  rw [lift_ring_zero_mul, (univNoFToCommRingCore (ComplexExt F)).add_zero]
+
+#print axioms AxiomaticCircuits.lift_all_cots_stock_multi_carrier_bridge
+
 end AxiomaticCircuits

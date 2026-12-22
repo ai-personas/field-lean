@@ -40,26 +40,26 @@ structure m73_DualSegmentTether (F : Type u) where
   I_lower : F
 
 /-- **Theorem 73.1 (`m73_two_mul`)**: `2 * a = a + a` in any `OrderedField F`. -/
-theorem m73_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m73_two_mul (a : F) : (2 : F) * a = a + a := by
   show ((1 : F) + 1) * a = a + a
   rw [add_mul, one_mul]
 
 /-- **Theorem 73.2 (`m73_mul_two`)**: `a * 2 = a + a` in any `OrderedField F`. -/
-theorem m73_mul_two (a : F) : a * (2 : F) = a + a := by
+private theorem m73_mul_two (a : F) : a * (2 : F) = a + a := by
   rw [mul_comm, m73_two_mul]
 
 /-- **Theorem 73.3 (`m73_two_mul_two`)**: `(2 : F) * 2 = 4` in any `OrderedField F`. -/
-theorem m73_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m73_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m73_two_mul 2]
   rfl
 
 /-- **Theorem 73.4 (`m73_sq_mul`)**: Multiplicativity of `sq`: `sq (a * b) = sq a * sq b`. -/
-theorem m73_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m73_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- **Theorem 73.5 (`m73_sq_div`)**: Quotient rule for `sq`: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hb2 : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hb2
   have h_lhs : sq (a / b) * sq b = sq a := by
@@ -70,27 +70,27 @@ theorem m73_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := 
   rw [h_lhs, div_mul_cancel (sq a) hb2]
 
 /-- **Theorem 73.6 (`m73_div_add_div_same`)**: `(a + b) / c = a / c + b / c`. -/
-theorem m73_div_add_div_same (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m73_div_add_div_same (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- **Theorem 73.7 (`m73_div_sub_div_same`)**: `(a - b) / c = a / c - b / c`. -/
-theorem m73_div_sub_div_same (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m73_div_sub_div_same (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- **Theorem 73.8 (`m73_mul_div_assoc`)**: `a * (b / c) = (a * b) / c`. -/
-theorem m73_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m73_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
 /-- **Theorem 73.9 (`m73_div_mul_div_cancel_right`)**:
     Common non-zero factor cancellation `(a * k) / (b * k) = a / b`. -/
-theorem m73_div_mul_div_cancel_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m73_div_mul_div_cancel_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   have hbk : b * k ≠ 0 := mul_ne_zero hb hk
   apply eq_of_mul_right_cancel hbk
   rw [div_mul_cancel (a * k) hbk, ← mul_assoc (a / b) b k, div_mul_cancel a hb]
 
 /-- **Theorem 73.10 (`m73_lt_div_iff_mul_lt`)**: For `0 < c`, `a < b / c ↔ a * c < b`. -/
-theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
+private theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -104,7 +104,7 @@ theorem m73_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) :
     exact h1
 
 /-- **Theorem 73.11 (`m73_div_lt_iff_lt_mul`)**: For `0 < c`, `a / c < b ↔ a < b * c`. -/
-theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
+private theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -120,7 +120,7 @@ theorem m73_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
 /-- **Theorem 73.12 (`m73_completion_of_square_sum_diff`)**:
     Fundamental algebraic identity underlying impedance matching (zero calculus):
     `sq (a + b) - 4 * (a * b) = sq (b - a)`. -/
-theorem m73_completion_of_square_sum_diff (a b : F) :
+private theorem m73_completion_of_square_sum_diff (a b : F) :
     sq (a + b) - 4 * (a * b) = sq (b - a) := by
   have h_sum : ∀ x y : F, sq (x + y) = (sq x + sq y) + 2 * (x * y) := by
     intro x y

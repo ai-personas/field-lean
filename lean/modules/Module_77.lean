@@ -6,40 +6,40 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part A: Foundational Ordered-Field & Binary-Rail Algebraic Helpers -/
 
-theorem m77_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m77_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m77_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m77_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m77_two_mul]
 
-theorem m77_four_eq_two_mul_two : (4 : F) = (2 : F) * (2 : F) := by
+private theorem m77_four_eq_two_mul_two : (4 : F) = (2 : F) * (2 : F) := by
   calc (4 : F)
     _ = (2 : F) + (2 : F) := rfl
     _ = (2 : F) * (2 : F) := (m77_two_mul 2).symm
 
-theorem m77_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m77_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m77_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m77_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m77_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m77_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m77_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m77_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m77_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m77_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m77_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
+private theorem m77_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
   rw [div_eq_mul_inv, mul_assoc, ← div_eq_mul_inv]
 
-theorem m77_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m77_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + (d + (-c)) := by
         rw [sub_eq_add_neg (a - b) (c - d), neg_sub c d, sub_eq_add_neg a b, sub_eq_add_neg d c]
@@ -55,23 +55,23 @@ theorem m77_sub_two_sub_one (a u : F) : (a - (u + u)) - (a - u) = -u := by
     _ = 0 - u := by rw [sub_self, add_sub_cancel]
     _ = -u := by rw [sub_eq_add_neg, zero_add]
 
-theorem m77_sq_zero : sq (0 : F) = 0 := by
+private theorem m77_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m77_sq_one : sq (1 : F) = 1 := by
+private theorem m77_sq_one : sq (1 : F) = 1 := by
   unfold sq
   exact mul_one 1
 
-theorem m77_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m77_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m77_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m77_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m77_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m77_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := by
     unfold sq
     exact mul_ne_zero hb hb
@@ -110,7 +110,7 @@ theorem m77_parallelogram_quarter_identity (a b : F) :
       ← add_assoc (a * a + b * b) (-(a * a + b * b)) (-(a * b + a * b)),
       add_neg_cancel, zero_add, ← sub_eq_add_neg]
 
-theorem m77_four_xy_sub_sq_sum (x y : F) :
+private theorem m77_four_xy_sub_sq_sum (x y : F) :
     sq (x + y) - (4 : F) * (x * y) = sq (x - y) := by
   unfold sq
   have hp : (x + y) * (x + y) = (x * x + y * y) + ((2 : F) * (x * y)) := by
@@ -1312,7 +1312,7 @@ def m77_ballistic_esr_loss (C_bit L_swap R_esr dt v_a v_b : F) : F :=
   ((C_bit * sq (v_a - v_b)) / 4) *
     (((4 : F) * (((4 : F) * L_swap) * (dt * R_esr))) / sq ((4 : F) * L_swap + dt * R_esr))
 
-theorem m77_lt_of_sq_lt_sq_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
+private theorem m77_lt_of_sq_lt_sq_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
     (hsq : sq a < sq b) : a < b := by
   cases OrderedField.lt_trichotomy a b with
   | inl hlt => exact hlt

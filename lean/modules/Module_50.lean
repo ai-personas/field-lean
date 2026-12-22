@@ -6,26 +6,26 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part 1: `m50_` Algebraic, Rational, & Order Helpers (`Init`-Only, Zero Global `axiom`) -/
 
-theorem m50_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m50_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m50_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
+private theorem m50_inv_ne_zero {b : F} (hb : b ≠ 0) : inv b ≠ 0 := by
   intro h0
   have h1 : b * inv b = 1 := mul_inv_cancel hb
   rw [h0, mul_zero] at h1
   exact (ne_of_gt OrderedField.zero_lt_one) h1.symm
 
-theorem m50_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m50_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m50_div_add_div_same (a b : F) {c : F} : a / c + b / c = (a + b) / c := by
+private theorem m50_div_add_div_same (a b : F) {c : F} : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
 
-theorem m50_div_sub_div_same (a b : F) {c : F} : a / c - b / c = (a - b) / c := by
+private theorem m50_div_sub_div_same (a b : F) {c : F} : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
 
-theorem m50_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m50_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -34,32 +34,32 @@ theorem m50_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a / b) * b) * ((c / d) * d) := mul_mul_mul_comm (a / b) (c / d) b d
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m50_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m50_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m50_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m50_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m50_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m50_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m50_sq_zero : sq (0 : F) = 0 := by
+private theorem m50_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m50_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m50_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m50_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m50_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m50_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m50_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m50_div_mul_div hb hb
 
-theorem m50_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m50_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -67,18 +67,18 @@ theorem m50_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m50_two_mul (x : F) : 2 * x = x + x := by
+private theorem m50_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m50_mul_two (x : F) : x * 2 = x + x := by
+private theorem m50_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m50_two_mul]
 
-theorem m50_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
+private theorem m50_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
   show (1 + 1) + (1 + 1) = 2 * 2
   exact (m50_two_mul 2).symm
 
-theorem m50_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) :
+private theorem m50_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) :
     a < b := by
   have h_sub : (0 : F) < (b - a) * c := by
     rw [sub_mul]
@@ -93,7 +93,7 @@ theorem m50_lt_of_mul_pos_left {a b c : F} (hc : (0 : F) < c) (h : c * a < c * b
   rw [mul_comm a c, mul_comm b c]
   exact h
 
-theorem m50_div_lt_iff {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b := by
+private theorem m50_div_lt_iff {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b := by
   have hbnz : b ≠ 0 := ne_of_gt hb
   constructor
   · intro h
@@ -105,7 +105,7 @@ theorem m50_div_lt_iff {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b 
     rw [div_mul_cancel a hbnz]
     exact h
 
-theorem m50_lt_div_iff {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
+private theorem m50_lt_div_iff {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
   have hcnz : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h
@@ -117,7 +117,7 @@ theorem m50_lt_div_iff {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b 
     rw [div_mul_cancel b hcnz]
     exact h
 
-theorem m50_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m50_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   constructor
   · intro h
@@ -129,7 +129,7 @@ theorem m50_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     rw [mul_comm (c / d) b, m50_mul_div_assoc, mul_comm b c]
     exact (m50_lt_div_iff hd).mpr h
 
-theorem m50_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m50_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
@@ -144,12 +144,12 @@ theorem m50_lt_of_sq_lt_sq {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) (h 
     exact hdiff
   exact lt_of_sub_pos (m50_lt_of_mul_pos_right hsum h_prod)
 
-theorem m50_add_sub_add_left_cancel (D A B : F) : (D + A) - (D + B) = A - B := by
+private theorem m50_add_sub_add_left_cancel (D A B : F) : (D + A) - (D + B) = A - B := by
   calc (D + A) - (D + B)
     _ = (D - D) + (A - B) := (sub_add_sub_comm D D A B).symm
     _ = A - B := by rw [sub_self D, zero_add]
 
-theorem m50_zero_sum : ∀ (n : Nat), cumTrajectorySum (fun _ => (0 : F)) n = 0
+private theorem m50_zero_sum : ∀ (n : Nat), cumTrajectorySum (fun _ => (0 : F)) n = 0
   | 0 => rfl
   | k + 1 => by
     show cumTrajectorySum (fun _ => (0 : F)) k + 0 = 0
@@ -786,7 +786,7 @@ theorem invented_zcs_inductive_shuttle_bregman_kinetic_capture
 theorem m50_zero_mul_factor {r a b : F} (hr : r = 0) : (r * a) * b = 0 := by
   rw [hr, zero_mul, zero_mul]
 
-theorem m50_lt_add_of_pos (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m50_lt_add_of_pos (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h := OrderedField.add_lt_add_left hb a
   rw [add_zero] at h
   exact h

@@ -35,20 +35,13 @@ private theorem cross02_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore
     _ = c := C.zero_add c
 
 private theorem cross02_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  apply cross02_ring_add_left_cancel C (a := C.mul a C.zero)
-  calc C.add (C.mul a C.zero) (C.mul a C.zero)
-    _ = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-    _ = C.mul a C.zero := by rw [C.zero_add]
-    _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm
+    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
 
 private theorem cross02_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm, cross02_ring_mul_zero C]
+    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
 
 private theorem cross02_ring_add_sub_cancel {R : Type u} (C : m177_CommRingCore R)
-    (a b : R) : C.sub (C.add a b) b = a := by
-  rw [C.sub_def, C.add_assoc, C.add_neg_cancel, C.add_zero]
+    (a b : R) : C.sub (C.add a b) b = a := lift01_ring_add_sub_cancel C a b
 
 private theorem cross02_dot1 {R : Type u} (C : m177_CommRingCore R)
     (x y : Fin 1 → R) :

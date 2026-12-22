@@ -750,8 +750,6 @@ theorem bertotti_triad_step_work_identity
     (hIc : (0 : F) ≤ Ic)
     (h_pin0 : -Ic ≤ i0 - z0 ∧ i0 - z0 ≤ Ic)
     (hz1 : z1 = playStep Ic i1 z0)
-    (hG_eddy : (0 : F) ≤ G_eddy)
-    (h_exc : IsBertottiExcessLaw i_exc)
     (h_faraday : (Phi_rev i1 + Lp * z1) - (Phi_rev i0 + Lp * z0) = dt * v_bar)
     (h_core : i_core_bar =
       (iBarHyst Phi_rev U_rev Lp Ic z0 i0 i1 + G_eddy * v_bar) + i_exc v_bar) :
@@ -759,8 +757,6 @@ theorem bertotti_triad_step_work_identity
       (((uHyst U_rev Lp i1 z1 - uHyst U_rev Lp i0 z0) + qBarkhausen Lp Ic z0 z1) +
         dt * (G_eddy * sq v_bar)) +
       dt * (v_bar * i_exc v_bar) := by
-  have _ : (0 : F) ≤ G_eddy := hG_eddy
-  have _ : IsBertottiExcessLaw i_exc := h_exc
   let i_hyst := iBarHyst Phi_rev U_rev Lp Ic z0 i0 i1
   have h_hyst_work :
       dt * (v_bar * i_hyst) =
@@ -1382,7 +1378,7 @@ variable {F : Type u} [OrderedField F]
 /-- Exact gate-referenced potential difference identity `(vG - vS) - (vG - vD) = vD - vS`
     linking gate-to-source overdrive `vGS = vG - vS` and gate-to-drain overdrive `vGD = vG - vD`
     to the drain-to-source channel voltage `vDS = vD - vS`. -/
-theorem mosfet_gate_potential_diff (vG vD vS : F) :
+private theorem mosfet_gate_potential_diff (vG vD vS : F) :
     (vG - vS) - (vG - vD) = vD - vS := by
   calc (vG - vS) - (vG - vD)
     _ = (vG - vS) + (vD - vG) := by rw [sub_eq_add_neg (vG - vS), neg_sub]
@@ -2608,18 +2604,35 @@ theorem parallel_plate_weber_kohlrausch_invariance {mu0 eps d : F}
     (0 : F) < l_sq ∧
     (0 : F) < c_sq ∧
     l_sq * c_sq = mu0 * eps ∧
-    (0 : F) < l_sq / c_sq := by
+    (0 : F) < l_sq / c_sq ∧
+    l_sq / c_sq = (mu0 / eps) * sq d := by
   intro l_sq c_sq
   have hl : (0 : F) < l_sq := OrderedField.mul_pos h_mu0 h_d
   have hc : (0 : F) < c_sq := div_pos h_eps h_d
   have hd_ne : d ≠ 0 := ne_of_gt h_d
+  have h_eps_ne : eps ≠ 0 := ne_of_gt h_eps
   have h_wk : l_sq * c_sq = mu0 * eps := by
     show (mu0 * d) * (eps / d) = mu0 * eps
     calc (mu0 * d) * (eps / d)
       _ = mu0 * (d * (eps / d)) := mul_assoc mu0 d (eps / d)
       _ = mu0 * eps := by rw [mul_div_cancel_left eps hd_ne]
   have h_z_sq : (0 : F) < l_sq / c_sq := div_pos hl hc
-  exact ⟨hl, hc, h_wk, h_z_sq⟩
+  have h_z_formula : l_sq / c_sq = (mu0 / eps) * sq d := by
+    apply eq_of_mul_right_cancel (ne_of_gt hc)
+    show (l_sq / c_sq) * c_sq = ((mu0 / eps) * sq d) * (eps / d)
+    rw [div_mul_cancel l_sq (ne_of_gt hc)]
+    unfold sq
+    calc mu0 * d
+      _ = (mu0 * d) * (d / d) := by
+          have hdd : d / d = (1 : F) := by
+            rw [div_eq_mul_inv, mul_inv_cancel hd_ne]
+          rw [hdd, mul_one]
+      _ = ((mu0 / eps) * eps) * (d * (d / d)) := by
+          rw [div_mul_cancel mu0 h_eps_ne, mul_assoc]
+      _ = ((mu0 / eps) * (d * d)) * (eps / d) := by
+          rw [div_eq_mul_inv d d, ← mul_assoc d d (inv d), div_eq_mul_inv eps d]
+          exact (mul_mul_mul_comm (mu0 / eps) (d * d) eps (inv d)).symm
+  exact ⟨hl, hc, h_wk, h_z_sq, h_z_formula⟩
 
 /-- **Theorem 22.1b (`yee2d_cell_lc_transit_scaling`)**:
     For a rectangular `dx × dy` parallel-plate Yee cell with plate separation `0 < d` and side lengths
@@ -2629,8 +2642,9 @@ theorem parallel_plate_weber_kohlrausch_invariance {mu0 eps d : F}
       `(mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx`. -/
 theorem yee2d_cell_lc_transit_scaling (mu0 eps : F) {d dx dy : F}
     (h_d : (0 : F) < d) (h_dx : (0 : F) < dx) (h_dy : (0 : F) < dy) :
-    (mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx := by
-  have _hdx_ne : dx ≠ 0 := ne_of_gt h_dx
+    (mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx ∧
+    (0 : F) < dx * dy := by
+  refine ⟨?_, OrderedField.mul_pos h_dx h_dy⟩
   have hd_ne : d ≠ 0 := ne_of_gt h_d
   have hdy_ne : dy ≠ 0 := ne_of_gt h_dy
   have h_d_cancel : d * (eps * ((dx * dy) / d)) = eps * (dx * dy) := by
@@ -3429,11 +3443,11 @@ section CompleteElectroThermoMagneticNetworkModule
 variable {F : Type u} [OrderedField F]
 
 /-- Right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem cetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem cetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Non-negative quotient `0 ≤ a / b` for `0 ≤ a` and `0 < b` over `OrderedField F`. -/
-theorem cetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem cetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
@@ -3469,7 +3483,7 @@ theorem cetm_thermo_res_ntc_pos {R_0 beta_ntc dT_pos : F}
     `((i1 + i0) / 2) * (L1 * i1 - L0 * i0) = ((L1 * i1^2) / 2 - (L0 * i0^2) / 2) + ((L1 - L0) * (i0 * i1)) / 2`,
     isolating the exact reversible magnetocaloric exchange work `q_mc = ((L(T1) - L(T0)) * (i0 * i1)) / 2`
     exchanged between the ferromagnetic spin lattice and local thermal node `e`! -/
-theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
+private theorem cetm_curie_inductor_work_identity_core (L0 L1 i0 i1 : F) :
     ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
       ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 := by
   apply eq_of_mul_right_cancel two_ne_zero
@@ -3515,6 +3529,14 @@ theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
       _ = (L1 * sq i1 + L1 * (i0 * i1)) - (L0 * (i0 * i1) + L0 * sq i0) := by
           rw [add_comm (L0 * sq i0) (L0 * (i0 * i1))]
   exact h_lhs.trans h_rhs.symm
+
+theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
+    ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
+      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 ∧
+    (L1 = L0 → (L1 * sq i1) / 2 - (L0 * sq i0) / 2 = (L0 * (sq i1 - sq i0)) / 2) := by
+  refine ⟨cetm_curie_inductor_work_identity_core L0 L1 i0 i1, ?_⟩
+  intro hL
+  rw [hL, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← mul_sub]
 
 /-- Discrete 2D Maxwell-Yee Silver-Müller absorbing perimeter radiated wave energy
     `Q_rad2d = dt * ∑_p G_rad(p) * v_perim(p)^2` across `N_perim` boundary facets. -/
@@ -4861,7 +4883,7 @@ theorem josephson_rcsj_unforced_passive_decay (J : JosephsonTrigLaw F)
   exact h_diss_nn
 
 /-- Four-term difference rearrangement `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem jj_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem jj_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a - b) + (d - c) := by rw [sub_eq_add_neg (a - b) (c - d), neg_sub c d]
     _ = (a + d) - (b + c) := sub_add_sub_comm a b d c
@@ -4993,7 +5015,7 @@ theorem jj_sq_div_mul_sq (a : F) {d : F} (hd : d ≠ 0) :
     _ = a * a := by rw [div_mul_cancel a hd]
 
 /-- Difference of squares `(a - b) * (a + b) = sq a - sq b` in any `OrderedField F`. -/
-theorem jj_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem jj_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -5173,22 +5195,22 @@ theorem em_two_mul (a : F) : (1 + 1) * a = a + a := by
   rw [add_mul, one_mul]
 
 /-- Elementary ring helper: `(a + b) - (a + c) = b - c`. -/
-theorem em_add_sub_add_left (a b c : F) : (a + b) - (a + c) = b - c := by
+private theorem em_add_sub_add_left (a b c : F) : (a + b) - (a + c) = b - c := by
   apply add_right_cancel (c := a + c)
   rw [sub_add_cancel, add_comm a c, ← add_assoc (b - c) c a, sub_add_cancel, add_comm b a]
 
 /-- Elementary ring helper: `(a + c) - (b + c) = a - b`. -/
-theorem em_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
+private theorem em_add_sub_add_right (a b c : F) : (a + c) - (b + c) = a - b := by
   rw [add_comm a c, add_comm b c]
   exact em_add_sub_add_left c a b
 
 /-- Elementary ring helper: `(a - b) - (a - c) = c - b`. -/
-theorem em_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
+private theorem em_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
   apply add_right_cancel (c := a - c)
   rw [sub_add_cancel, add_comm (c - b) (a - c), sub_add_sub_cancel a c b]
 
 /-- Elementary ring helper: `(a - b) * (a + b) = sq a - sq b`. -/
-theorem em_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem em_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -6017,17 +6039,17 @@ section UniversalQuantumElectroThermoMechanicalNetworkModule
 variable {F : Type u} [OrderedField F]
 
 /-- Right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem uqetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem uqetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Non-negative quotient `0 ≤ a / b` for `0 ≤ a` and `0 < b` over `OrderedField F`. -/
-theorem uqetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem uqetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Algebraic difference-of-squares factorization `(a + b) * (a - b) = sq a - sq b`. -/
-theorem uqetm_mul_sum_sub_eq_sq_sub (a b : F) :
+private theorem uqetm_mul_sum_sub_eq_sq_sub (a b : F) :
     (a + b) * (a - b) = sq a - sq b := by
   unfold sq
   calc (a + b) * (a - b)
@@ -6282,8 +6304,13 @@ theorem uqetm_mosfet_three_pin_fubini_projection {V M : Nat}
          (if v = drainPin m then iDS_bar m else 0)) +
         (if v = srcPin m then -(iDS_bar m) else 0))) :
     finSum V (fun v => phi_mid v * iMos_pin v) =
-      finSum M (fun m => (phi_mid (drainPin m) - phi_mid (srcPin m)) * iDS_bar m) :=
-  cetm_mosfet_three_pin_fubini_projection phi_mid gatePin drainPin srcPin iDS_bar iMos_pin h_pin
+      finSum M (fun m => (phi_mid (drainPin m) - phi_mid (srcPin m)) * iDS_bar m) ∧
+    finSum M (fun m => phi_mid (gatePin m) * mosfetIG) = 0 := by
+  refine ⟨cetm_mosfet_three_pin_fubini_projection phi_mid gatePin drainPin srcPin iDS_bar iMos_pin h_pin, ?_⟩
+  have hz : ∀ m : Fin M, phi_mid (gatePin m) * mosfetIG = 0 := fun m => by
+    unfold mosfetIG
+    exact mul_zero _
+  exact (finSum_congr hz).trans (finSum_zero M)
 
 /-- Universal discrete Quantum-Electro-Thermo-Mechanical & 2D Radiative network step over
     `G : CircuitGraph V E`, unifying ALL 12 physical domains on an arbitrary graph from purely
@@ -7539,7 +7566,7 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 27.1 Bilinear Inner-Product Algebra & Discrete Coboundary / Divergence Linearity -/
 
-theorem m24_sub_sub_sub_comm (a b c d : F) :
+private theorem m24_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b, sub_eq_add_neg c d,
       neg_add c (-d), neg_neg d,
@@ -7547,19 +7574,19 @@ theorem m24_sub_sub_sub_comm (a b c d : F) :
       neg_add b (-d), neg_neg d]
   exact add_add_add_comm a (-b) (-c) d
 
-theorem m24_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m24_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero (0 : F)).symm
   | isTrue _  => rfl
 
 /-- Symmetry of the finite-dimensional `OrderedField` inner product `dot`. -/
-theorem m24_dot_comm {n : Nat} (x y : Fin n → F) :
+private theorem m24_dot_comm {n : Nat} (x y : Fin n → F) :
     dot x y = dot y x :=
   finSum_congr (fun k => mul_comm (x k) (y k))
 
 /-- Left additivity of `dot`. -/
-theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
     dot (fun k => x k + y k) z = dot x z + dot y z := by
   unfold dot
   calc finSum n (fun k => (x k + y k) * z k)
@@ -7567,7 +7594,7 @@ theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
     _ = finSum n (fun k => x k * z k) + finSum n (fun k => y k * z k) := finSum_add n _ _
 
 /-- Right additivity of `dot`. -/
-theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k + z k) = dot x y + dot x z := by
   unfold dot
   calc finSum n (fun k => x k * (y k + z k))
@@ -7575,7 +7602,7 @@ theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
     _ = finSum n (fun k => x k * y k) + finSum n (fun k => x k * z k) := finSum_add n _ _
 
 /-- Right subtraction linearity of `dot`. -/
-theorem m24_dot_sub_right {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_sub_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k - z k) = dot x y - dot x z := by
   unfold dot
   calc finSum n (fun k => x k * (y k - z k))
@@ -7588,7 +7615,7 @@ theorem m24_dot_zero_left {n : Nat} (x y : Fin n → F) (hx : ∀ k, x k = 0) :
   exact dot_zero_right y x hx
 
 /-- Exact linearity of discrete graph `divergence` under edge-current subtraction. -/
-theorem divergence_sub {V E : Nat}
+private theorem divergence_sub {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e - i2 e) v = divergence G i1 v - divergence G i2 v := by
   unfold divergence
@@ -7610,7 +7637,7 @@ theorem divergence_sub {V E : Nat}
         finSum_sub E _ _
 
 /-- Exact linearity of discrete graph `coboundary` under node-potential subtraction. -/
-theorem coboundary_sub {V E : Nat}
+private theorem coboundary_sub {V E : Nat}
     (G : CircuitGraph V E) (phi1 phi2 : Fin V → F) (e : Fin E) :
     coboundary G (fun v => phi1 v - phi2 v) e =
       coboundary G phi1 e - coboundary G phi2 e := by
@@ -7753,7 +7780,7 @@ theorem emergent_nodal_greens_reciprocity {V E : Nat}
 
 /-! ### 27.4 Emergent Thomson (Lord Kelvin) Minimum Joule Dissipation & Rayleigh Monotonicity -/
 
-theorem m24_sq_diff_expand (a b : F) :
+private theorem m24_sq_diff_expand (a b : F) :
     sq b - sq a = sq (b - a) + (a * (b - a) + a * (b - a)) := by
   have h_exp : sq b = (sq (b - a) + (a * (b - a) + a * (b - a))) + sq a := by
     calc sq b
@@ -7772,7 +7799,7 @@ theorem m24_sq_diff_expand (a b : F) :
           rw [add_assoc ((b - a) * (b - a)) (a * (b - a)) (a * (b - a))]
   rw [h_exp, add_sub_cancel]
 
-theorem m24_weighted_sq_diff (w a b : F) :
+private theorem m24_weighted_sq_diff (w a b : F) :
     w * sq b - w * sq a =
       w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
   calc w * sq b - w * sq a
@@ -8041,7 +8068,7 @@ theorem emergent_dirichlet_conductance_monotonicity {V E : Nat}
       mul_nonneg (hyst_sub_nonneg_iff.mpr (hG_mono e)) (sq_nonneg _))
   exact hyst_le_trans h_dir h_pointwise
 
-theorem m24_sq_add_expand (a b : F) :
+private theorem m24_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
   unfold sq
   calc (a + b) * (a + b)
@@ -8051,7 +8078,7 @@ theorem m24_sq_add_expand (a b : F) :
     _ = (a * a + b * b) + (a * b + a * b) := by
         rw [add_comm (a * b) (b * b), add_add_add_comm]
 
-theorem m24_sq_sub_expand (x y : F) :
+private theorem m24_sq_sub_expand (x y : F) :
     sq (x - y) = (sq x + sq y) - (x * y + x * y) := by
   unfold sq
   calc (x - y) * (x - y)
@@ -8165,7 +8192,7 @@ theorem m24_four_mul_mul (a b : F) :
   rw [add_mul (1 + 1) (1 + 1) a, add_mul 1 1 a, one_mul,
       add_mul (a + a) (a + a) b, add_mul a a b]
 
-theorem m24_four_ab_identity (a b : F) :
+private theorem m24_four_ab_identity (a b : F) :
     sq (a + b) - (4 * a) * b = sq (b - a) := by
   have h_sum : sq (b - a) + (4 * a) * b = sq (a + b) := by
     calc sq (b - a) + (4 * a) * b
@@ -8350,20 +8377,20 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Local Algebraic & Order Helpers (`m25_*`, `Init`-Only, Zero `Classical.choice`) -/
 
-theorem m25_two_mul (x : F) : 2 * x = x + x := by
+private theorem m25_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m25_mul_two (x : F) : x * 2 = x + x := by
+private theorem m25_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m25_two_mul]
 
-theorem m25_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m25_half_add_half (x : F) : x / 2 + x / 2 = x := by
   rw [← m25_mul_two (x / 2), div_mul_cancel x two_ne_zero]
 
-theorem m25_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m25_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m25_neg_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ 0 := by
+private theorem m25_neg_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ 0 := by
   intro h0
   exact hx (eq_zero_of_neg_eq_zero h0)
 
@@ -8371,20 +8398,20 @@ theorem m25_sub_ne_zero_of_ne {a b : F} (h : a ≠ b) : a - b ≠ 0 := by
   intro h0
   exact h (sub_eq_zero_iff.mp h0)
 
-theorem m25_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
+private theorem m25_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
     exact OrderedField.add_lt_add_left hab c
   have h2 : b + c < b + d := OrderedField.add_lt_add_left hcd b
   exact OrderedField.lt_trans h1 h2
 
-theorem m25_lt_of_mul_pos_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) : a < b := by
+private theorem m25_lt_of_mul_pos_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) : a < b := by
   have h1 := mul_lt_mul_of_pos_right h (inv_pos hc)
   rw [← div_eq_mul_inv (a * c) c, ← div_eq_mul_inv (b * c) c,
       mul_div_cancel_right a (ne_of_gt hc), mul_div_cancel_right b (ne_of_gt hc)] at h1
   exact h1
 
-theorem m25_lt_of_mul_pos_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) : a < b := by
+private theorem m25_lt_of_mul_pos_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) : a < b := by
   rw [mul_comm c a, mul_comm c b] at h
   exact m25_lt_of_mul_pos_right h hc
 
@@ -8400,7 +8427,7 @@ theorem m25_div_lt_zero_iff_of_pos {a b : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv, zero_mul] at hm
     exact hm
 
-theorem m25_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m25_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   constructor
   · intro h
@@ -8426,13 +8453,13 @@ theorem m25_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
         mul_div_cancel_right a (ne_of_gt hc)] at hm
     exact hm
 
-theorem m25_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m25_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m25_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m25_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m25_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m25_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 theorem m25_neg_div_neg {a b : F} (hb : b ≠ 0) : (-a) / (-b) = a / b := by
@@ -8446,7 +8473,7 @@ theorem m25_sub_div_sub_swap {a b c d : F} (hcd : c ≠ d) :
   rw [← neg_sub b a, ← neg_sub d c]
   exact m25_neg_div_neg hdc
 
-theorem m25_finSum_forward_telescope (N : Nat) (f : Nat → F) :
+private theorem m25_finSum_forward_telescope (N : Nat) (f : Nat → F) :
     finSum N (fun k => f (k.val + 1) - f k.val) = f N - f 0 := by
   calc finSum N (fun k => f (k.val + 1) - f k.val)
     _ = finSum N (fun k => -(f k.val - f (k.val + 1))) :=
@@ -9982,7 +10009,7 @@ def teWorkIn (dt R alpha_S T_H T_C i : F) : F :=
 def teHeatColdAbsorbed (dt Pi_C G_th R T_H T_C i : F) : F :=
   -(teHeatCold dt Pi_C G_th R T_H T_C i)
 
-theorem m26_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m26_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -9995,31 +10022,31 @@ theorem m26_eq_neg_iff_add_eq_zero {a b : F} : a = -b ↔ a + b = 0 := by
     rw [add_comm] at h
     exact eq_neg_of_add_eq_zero h
 
-theorem m26_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
+private theorem m26_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
   have h := OrderedField.add_lt_add_left hx (-x)
   rw [add_zero, neg_add_cancel] at h
   exact h
 
-theorem m26_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m26_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m26_mul_two (x : F) : x * 2 = x + x := by
+private theorem m26_mul_two (x : F) : x * 2 = x + x := by
   show x * (1 + 1) = x + x
   rw [mul_add, mul_one]
 
-theorem m26_two_mul (x : F) : 2 * x = x + x := by
+private theorem m26_two_mul (x : F) : 2 * x = x + x := by
   rw [mul_comm, m26_mul_two]
 
-theorem m26_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m26_two_mul_two : (2 : F) * 2 = 4 := by
   show (1 + 1 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add (1 + 1 : F) 1 1, mul_one]
 
-theorem m26_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m26_half_add_half (x : F) : x / 2 + x / 2 = x := by
   apply eq_of_mul_right_cancel two_ne_zero
   rw [add_mul, div_mul_cancel x two_ne_zero, m26_mul_two]
 
-theorem m26_sq_sub_sq (x y : F) : sq x - sq y = (x - y) * (x + y) := by
+private theorem m26_sq_sub_sq (x y : F) : sq x - sq y = (x - y) * (x + y) := by
   unfold sq
   apply Eq.symm
   calc (x - y) * (x + y)
@@ -10973,15 +11000,15 @@ section ThreeDimMaxwellYeeSpaceModule
 variable {F : Type u} [OrderedField F]
 
 /-- Local helper: left-commutativity of addition `a + (b + c) = b + (a + c)` over `OrderedField F`. -/
-theorem m27_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
+private theorem m27_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
   rw [← add_assoc a b c, add_comm a b, add_assoc b a c]
 
 /-- Local helper: right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem m27_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m27_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Local helper: discrete Schwarz mixed-difference commutation `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem m27_sub_sub_sub_comm (a b c d : F) :
+private theorem m27_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + (-(c - d)) := by rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b]
@@ -10998,7 +11025,7 @@ theorem m27_cyclic_three_sub_zero (A B C : F) :
   rw [add_comm (A - B) (C - A), sub_add_sub_cancel C A B, sub_add_sub_cancel C B C, sub_self]
 
 /-- Local helper: `(-a) - (-b) = -(a - b)` over `OrderedField F`. -/
-theorem m27_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
+private theorem m27_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
   rw [sub_eq_add_neg (-a) (-b), neg_neg b, add_comm (-a) b, ← sub_eq_add_neg b a, neg_sub a b]
 
 /-- Local helper: 3-component vector difference `((a1 + b1) + c1) - ((a0 + b0) + c0)`. -/

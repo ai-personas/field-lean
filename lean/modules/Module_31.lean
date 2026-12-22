@@ -45,7 +45,7 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Local Algebraic & Mechanical Midpoint Helpers (`m28_`-prefixed) -/
 
-theorem m28_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m28_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 theorem m28_sub_swap (a b c d : F) : (a - b) + (c - d) = (a - d) + (c - b) := by
@@ -73,7 +73,7 @@ theorem m28_three_energy_diff (e1 m1 k1 e0 m0 k0 : F) :
     _ = (e1 - e0) + ((m1 - m0) + (k1 - k0)) :=
         add_assoc (e1 - e0) (m1 - m0) (k1 - k0)
 
-theorem m28_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m28_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -359,9 +359,11 @@ theorem emergent_parallel_plate_voltage_secant_force
     coil currents `i0, i1`:
     `((i1 + i0) / 2) * (L1 * i1 - L0 * i0) = ((L1 * i1²) / 2 - (L0 * i0²) / 2) + ((L1 - L0) * (i0 * i1)) / 2`. -/
 theorem emergent_moving_ind_coenergy_work_split (L0 L1 i0 i1 : F) :
-    ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
-      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 :=
-  emergent_moving_cap_coenergy_work_split L0 L1 i0 i1
+    (((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
+      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2) ∧
+    (L1 * i1 - L0 * i0 = (L1 - L0) * i1 + L0 * (i1 - i0)) := by
+  refine ⟨emergent_moving_cap_coenergy_work_split L0 L1 i0 i1, ?_⟩
+  rw [sub_mul L1 L0 i1, mul_sub L0 i1 i0, sub_add_sub_cancel]
 
 /-- **Theorem 31.6 (`emergent_constant_current_fifty_fifty_law`)**:
     Constant-Current Solenoid 50% / 50% Magnetic Co-Energy Pull-In Law:
@@ -370,16 +372,20 @@ theorem emergent_moving_ind_coenergy_work_split (L0 L1 i0 i1 : F) :
     **identically 50% into stored magnetic field energy `((L1 - L0) * I²) / 2` and 50% into mechanical
     plunger work `((L1 - L0) * I²) / 2`** (strictly positive whenever `L0 < L1` and `I ≠ 0`). -/
 theorem emergent_constant_current_fifty_fifty_law (L0 L1 I : F) :
-    let dW_flux := I * (L1 * I - L0 * I)
+    let dPhi    := L1 * I - L0 * I
+    let dW_flux := I * dPhi
     let dU_mag  := (L1 * sq I) / 2 - (L0 * sq I) / 2
     let dW_mech := ((L1 - L0) * (I * I)) / 2
+    dPhi = (L1 - L0) * I ∧
     dW_flux = (L1 - L0) * sq I ∧
     dU_mag = ((L1 - L0) * sq I) / 2 ∧
     dW_mech = ((L1 - L0) * sq I) / 2 ∧
     dU_mag = dW_mech ∧
     dW_flux = dU_mag + dW_mech ∧
-    (L0 < L1 → I ≠ 0 → (0 : F) < dW_mech) :=
-  emergent_constant_voltage_fifty_fifty_law L0 L1 I
+    (L0 < L1 → I ≠ 0 → (0 : F) < dW_mech) := by
+  intro dPhi dW_flux dU_mag dW_mech
+  refine ⟨(sub_mul L1 L0 I).symm, ?_⟩
+  exact emergent_constant_voltage_fifty_fifty_law L0 L1 I
 
 /-- **Theorem 31.7 (`emergent_solenoid_reluctance_actuator_conservation`)**:
     Exact Coupled Electromechanical Conservation for a Variable-Inductance `L(x)` Resistive Solenoid
@@ -405,7 +411,7 @@ theorem emergent_solenoid_reluctance_actuator_conservation
   let dU_L := (L1 * sq i1) / 2 - (L0 * sq i0) / 2
   let dU_M := (M * sq u1) / 2 - (M * sq u0) / 2
   let dU_K := (K * sq x1) / 2 - (K * sq x0) / 2
-  have h_mag_split := emergent_moving_ind_coenergy_work_split L0 L1 i0 i1
+  have h_mag_split := (emergent_moving_ind_coenergy_work_split L0 L1 i0 i1).1
   rw [← h_ibar, h_coil, ← h_force, h_kin] at h_mag_split
   have h_coil_pow :
       i_bar * (dt * (v_bar - R * i_bar)) = dt * (v_bar * i_bar) - dt * (R * sq i_bar) := by

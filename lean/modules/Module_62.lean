@@ -6,76 +6,76 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### `m62_` Constructive OrderedField & Discrete Commutation Helpers -/
 
-theorem m62_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m62_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m62_one_lt_two : (1 : F) < 2 := by
+private theorem m62_one_lt_two : (1 : F) < 2 := by
   apply lt_of_sub_pos
   have h : (2 : F) - 1 = 1 := add_sub_cancel (1 : F) (1 : F)
   rw [h]
   exact OrderedField.zero_lt_one
 
-theorem m62_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m62_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m62_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m62_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m62_two_mul]
 
-theorem m62_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m62_two_mul_two : (2 : F) * 2 = 4 := by
   calc (2 : F) * 2
     _ = (2 : F) + 2 := m62_two_mul 2
     _ = 4 := rfl
 
-theorem m62_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m62_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, mul_comm b k]
   exact h
 
-theorem m62_eq_zero_of_two_mul_eq_zero {x : F} (h : (2 : F) * x = 0) : x = 0 := by
+private theorem m62_eq_zero_of_two_mul_eq_zero {x : F} (h : (2 : F) * x = 0) : x = 0 := by
   apply m62_eq_of_mul_left_cancel two_ne_zero
   rw [h, mul_zero]
 
-theorem m62_sq_zero : sq (0 : F) = 0 := by
+private theorem m62_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero (0 : F)
 
-theorem m62_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m62_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m62_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m62_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m62_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m62_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h
   apply m62_one_ne_zero (F := F)
   rw [← mul_inv_cancel ha, h, mul_zero]
 
-theorem m62_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m62_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   rw [div_eq_mul_inv]
   exact mul_ne_zero ha (m62_inv_ne_zero hb)
 
-theorem m62_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m62_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m62_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m62_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m62_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m62_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m62_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m62_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 theorem m62_mul_div_left (k a b : F) : k * (a / b) = (a * k) / b := by
   rw [mul_comm k (a / b), div_eq_mul_inv, div_eq_mul_inv,
       mul_assoc a (inv b) k, mul_comm (inv b) k, ← mul_assoc]
 
-theorem m62_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m62_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply m62_eq_of_mul_left_cancel (mul_ne_zero ha hb)
   calc (a * b) * inv (a * b)
@@ -84,16 +84,16 @@ theorem m62_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (a * inv a) * (b * inv b) := by rw [mul_inv_cancel ha, mul_inv_cancel hb]
     _ = (a * b) * (inv a * inv b) := mul_mul_mul_comm a (inv a) b (inv b)
 
-theorem m62_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m62_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m62_inv_mul hb hd, mul_mul_mul_comm]
 
-theorem m62_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m62_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m62_div_mul_div a b a b hb hb
 
-theorem m62_mul_div_mul_right (a c : F) {b : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m62_mul_div_mul_right (a c : F) {b : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * b) / (c * b) = a / c := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (mul_ne_zero hc hb)).mpr
@@ -112,7 +112,7 @@ theorem m62_div_one_div (x : F) {g : F} (hg : g ≠ 0) :
     _ = (1 : F) * x := by rw [div_mul_cancel 1 hg]
     _ = x := one_mul x
 
-theorem m62_sq_add (a b : F) :
+private theorem m62_sq_add (a b : F) :
     sq (a + b) = sq a + (2 : F) * (a * b) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
@@ -125,7 +125,7 @@ theorem m62_sq_add (a b : F) :
             ← add_assoc (a * a) (a * b + a * b) (b * b)]
     _ = a * a + (2 : F) * (a * b) + b * b := by rw [← m62_two_mul (a * b)]
 
-theorem m62_sq_sub_add_four_mul (a b : F) :
+private theorem m62_sq_sub_add_four_mul (a b : F) :
     (4 : F) * (a * b) + sq (a - b) = sq (a + b) := by
   have h_sub : sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
     calc sq (a - b)
@@ -153,14 +153,14 @@ theorem m62_cyclic4_add (a b c d : F) :
     _ = (b + a) + (c + d) := add_add_add_comm b c a d
     _ = (a + b) + (c + d) := by rw [add_comm b a]
 
-theorem m62_finSum_mul (n : Nat) (f : Fin n → F) (c : F) :
+private theorem m62_finSum_mul (n : Nat) (f : Fin n → F) (c : F) :
     finSum n f * c = finSum n (fun i => f i * c) := by
   calc finSum n f * c
     _ = c * finSum n f := mul_comm _ c
     _ = finSum n (fun i => c * f i) := mul_finSum n c f
     _ = finSum n (fun i => f i * c) := finSum_congr (fun i => mul_comm c (f i))
 
-theorem m62_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m62_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -1289,11 +1289,14 @@ theorem invented_commutated_circulator_switch_loss_and_exact_isolation_tuning
               rw [sub_eq_add_neg, zero_add, add_mul, neg_add, add_assoc,
                   neg_add_cancel, add_zero]
           _ = g_loss * x + rhs := by rw [h, add_comm]
-    rw [h_shift1, h_shift0 v2 (m62_circI2 (g_0 + g_loss) v3 v1),
-        h_shift0 v3 (m62_circI3 (g_0 + g_loss) v1 v2)]
+    have h_shift2 := h_shift0 v2 (m62_circI2 (g_0 + g_loss) v3 v1)
+    have h_shift3 := h_shift0 v3 (m62_circI3 (g_0 + g_loss) v1 v2)
     have hm := m62_circulator_three_source_kcl_iff hgc_ne I_s 0 0 v1 v2 v3
     rw [add_zero I_s, add_zero (0 : F), m62_zero_div] at hm
-    exact hm
+    exact ⟨fun ⟨h1, h2, h3⟩ => hm.mp ⟨h_shift1.mp h1, h_shift2.mp h2, h_shift3.mp h3⟩,
+           fun hr =>
+             let ⟨hb1, hb2, hb3⟩ := hm.mpr hr
+             ⟨h_shift1.mpr hb1, h_shift2.mpr hb2, h_shift3.mpr hb3⟩⟩
   have h_p_ratio : ∀ g_x : F,
       (g_x * sq (I_s / ((2 : F) * (g_0 + g_loss)))) / m62_availablePower I_s g_0 =
         (g_0 * g_x) / sq (g_0 + g_loss) := by
@@ -1393,5 +1396,55 @@ theorem invented_commutated_circulator_switch_loss_and_exact_isolation_tuning
   exact ⟨h_untuned, h_tuned_iff,
          ⟨by rw [m62_sq_zero, mul_zero], h_eta_eval, h_eta_pos, h_eta_lt_one,
           h_sw_eval, h_refl_eval, h_part_sum⟩⟩
+
+
+omit [OrderedField F] in
+private theorem m62_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m62_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.zero * a = NonOrderedField.zero := by
+  have h : NonOrderedField.zero * a + NonOrderedField.zero * a =
+      NonOrderedField.zero * a + NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add, NonOrderedField.add_zero]
+  have h2 := congrArg (fun x => (-(NonOrderedField.zero * a)) + x) h
+  dsimp only at h2
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h2
+  exact h2
+
+omit [OrderedField F] in
+private theorem m62_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
+    (-a) * b = -(a * b) := by
+  have h : a * b + (-a) * b = NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel, m62_nof_zero_mul]
+  have h2 : a * b + (-(a * b)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel _
+  have h3 := congrArg (fun x => (-(a * b)) + x) (h.trans h2.symm)
+  dsimp only at h3
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m62_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
+    a * (-b) = -(a * b) := by
+  rw [NonOrderedField.mul_comm, m62_nof_neg_mul, NonOrderedField.mul_comm]
+
+omit [OrderedField F] in
+/-- Lossless 3-port circulator & gyrator bridge lifted to arbitrary `NonOrderedField K` with a `GF5` witness. -/
+theorem m62_circulator_lossless_and_gyrator_bridge_nof
+    {K : Type u} [NonOrderedField K] (g : K) :
+    (g * (-g) + g * g = NonOrderedField.zero) ∧
+    (GF5.add (GF5.mul GF5.z2 (GF5.neg GF5.z2)) (GF5.mul GF5.z2 GF5.z2) = GF5.z0) := by
+  refine ⟨?_, rfl⟩
+  rw [m62_nof_mul_neg, NonOrderedField.neg_add_cancel]
+
+#print axioms m62_circulator_lossless_and_gyrator_bridge_nof
 
 end MagnetFreeCommutatedNPathNonReciprocalCirculatorModule

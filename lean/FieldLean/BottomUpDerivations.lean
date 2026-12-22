@@ -548,7 +548,7 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
 /-! ### Part 2: Bottom-Up Constructive Single-Bath Detailed-Balance Perpetual-Motion No-Go -/
 
 /-- Non-negativity of `sq x` in any `OrderedField F` (`Init`-only). -/
-theorem sq_nonneg_of_ordered {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
+private theorem sq_nonneg_of_ordered {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
   cases OrderedField.lt_trichotomy 0 x with
   | inl hp => exact le_of_lt (sq_pos_of_ne_zero (ne_of_gt hp))
   | inr hrest =>
@@ -711,7 +711,7 @@ theorem bottom_up_multi_cycle_rectenna_carnot_trajectory {F : Type u} [OrderedFi
 /-! ### Part 4: Bottom-Up Constructive Foster Effective-Resistance Trace from Graph KCL/KVL -/
 
 /-- Exact `finSum` of a constant function over `Fin n`. -/
-theorem finSum_const_eq {F : Type u} [OrderedField F] : ∀ (n : Nat) (c : F),
+private theorem finSum_const_eq {F : Type u} [OrderedField F] : ∀ (n : Nat) (c : F),
     finSum n (fun _ => c) = m88_natCast n * c
   | 0, c => (zero_mul c).symm
   | n + 1, c => by
@@ -1377,11 +1377,9 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.landauer_kbit_microstate_expansion
 #print axioms AxiomaticCircuits.m88_natCast_le_of_le
 #print axioms AxiomaticCircuits.bottom_up_landauer_szilard_erasure_ledger
-#print axioms AxiomaticCircuits.sq_nonneg_of_ordered
 #print axioms AxiomaticCircuits.bottom_up_single_bath_clausius_perpetual_motion_nogo
 #print axioms AxiomaticCircuits.derive_stepwise_carnot_from_irreversibility
 #print axioms AxiomaticCircuits.bottom_up_multi_cycle_rectenna_carnot_trajectory
-#print axioms AxiomaticCircuits.finSum_const_eq
 #print axioms AxiomaticCircuits.finSum_dipole_zero
 #print axioms AxiomaticCircuits.bottom_up_foster_complete_graph_kcl
 #print axioms AxiomaticCircuits.bottom_up_foster_cycle_graph_kcl

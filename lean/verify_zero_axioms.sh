@@ -32,6 +32,7 @@ M189_MONOGRAPH="${SCRIPT_DIR}/m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monog
 HARDWARE_DAG="${SCRIPT_DIR}/field_lean_hardware_dag.lean"
 USE_LAKE=0
 UNIFIED_MODE=0
+STRICT_AUDIT=0
 SPECS_MODE=0
 KERNEL_MODULE=""
 EXPECT_KERNEL_MODULE=0
@@ -69,6 +70,9 @@ for arg in "$@"; do
       ;;
     --unified)
       UNIFIED_MODE=1
+      ;;
+    --strict-audit|--audit-all)
+      STRICT_AUDIT=1
       ;;
     --specs)
       SPECS_MODE=1
@@ -236,7 +240,11 @@ if [[ "${UNIFIED_MODE}" -eq 1 ]]; then
   echo "=== [2/4] Building unified 192-module FieldLean DAG & Discovery executable via Lake ==="
   (cd "${REPO_ROOT}" && lake build FieldLean field_lean_discovery)
   echo "=== [3/4] Running kernel CollectAxioms (trustLevel := 0) & theorem discovery across FieldLean.All ==="
-  (cd "${REPO_ROOT}" && lake exe field_lean_discovery --module FieldLean.All)
+  DISCOVERY_FLAGS=()
+  if [[ "${STRICT_AUDIT}" -eq 1 ]]; then
+    DISCOVERY_FLAGS+=("--strict-audit")
+  fi
+  (cd "${REPO_ROOT}" && lake exe field_lean_discovery "${DISCOVERY_FLAGS[@]}" --module FieldLean.All)
   echo "=== [4/4] Unified 192-module multi-system categorical zero-axiom gate PASSED ==="
   exit 0
 fi
@@ -309,3 +317,19 @@ fi
 
 echo "PASS: ${ZERO_COUNT}/${ZERO_COUNT} '#print axioms' audits passed (expected >= ${MIN_AUDITS})."
 echo "      propext=0, Quot.sound=0, Classical.choice=0, sorryAx=0, ofReduceBool=0, trustCompiler=0, warnings=0."
+
+ROOT_MOD="$(basename "${TARGET_FILE}" .lean)"
+case "${LAKE_TARGET}" in
+  M*Monograph|FieldLeanHardwareDag)
+    echo "=== [5/5] Running kernel CollectAxioms via field_lean_discovery --module ${ROOT_MOD} ==="
+    if [[ "${USE_LAKE}" -eq 1 || -x "${REPO_ROOT}/.lake/build/bin/field_lean_discovery" ]]; then
+      DISCOVERY_FLAGS=()
+      if [[ "${STRICT_AUDIT}" -eq 1 ]]; then
+        DISCOVERY_FLAGS+=("--strict-audit")
+      fi
+      (cd "${REPO_ROOT}" && lake exe field_lean_discovery "${DISCOVERY_FLAGS[@]}" --module "${ROOT_MOD}")
+    else
+      echo "  (skipping discovery: field_lean_discovery binary not built; pass --lake to build)"
+    fi
+    ;;
+esac

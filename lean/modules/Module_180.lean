@@ -1,3 +1,17 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
+local instance (priority := 90) m180_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+  ofNat := (4 : F) + 1
+
+private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
+  NonOrderedField.zero_sub a
+
 /-!
 ================================================================================
 MODULE 180: THE 100% SOLID-STATE TOTAL WATER PURIFICATION SYSTEM
@@ -6,41 +20,38 @@ MODULE 180: THE 100% SOLID-STATE TOTAL WATER PURIFICATION SYSTEM
 ================================================================================
 -/
 
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
-
 section M180TotalSolidStateWaterPurificationSystem
 
 /-! ### Part 1: Extended `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance m180_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (5 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 9) where
+local instance m180_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 9) where
   ofNat := (5 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m180_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance m180_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := (10 : F) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance m180_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (15 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance m180_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m180_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (((20 : F) + 20) + (20 + 20)) + 20
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
+local instance m180_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
   ofNat := ((100 : F) + 20) + 3
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 125) where
+local instance m180_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 125) where
   ofNat := ((100 : F) + 20) + 5
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 200) where
+local instance m180_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 200) where
   ofNat := (100 : F) + 100
 
 private theorem p01_m180_two_mul {F : Type u} [OrderedField F] (x : F) :
@@ -803,7 +814,7 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
     (h3_hi : α3 < 1) :
     (1 : F) - (α1 * α2) * α3 =
       (((1 : F) - α1) + α1 * ((1 : F) - α2)) + (α1 * α2) * ((1 : F) - α3) ∧
-    ((α1 * α2) * α3 < α1 * α2 ∧ α1 * α2 < α1 ∧ α1 < 1) ∧
+    ((α1 * α2) * α3 < α1 * α2 ∧ α1 * α2 < α1 ∧ (α1 * α2) * α3 < 1) ∧
     ((α1_bact * (0 : F)) * α3_bact = 0 ∧
       (1 : F) - (α1_bact * (0 : F)) * α3_bact = 1) := by
   have h_tele :
@@ -826,7 +837,8 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
     rw [mul_zero, zero_mul]
   have h_bact1 : (1 : F) - (α1_bact * (0 : F)) * α3_bact = 1 := by
     rw [h_bact0, sub_zero]
-  exact ⟨h_tele, ⟨h_lt3, h_lt2, h1_hi⟩, ⟨h_bact0, h_bact1⟩⟩
+  have h_lt1 : (α1 * α2) * α3 < 1 := OrderedField.lt_trans (OrderedField.lt_trans h_lt3 h_lt2) h1_hi
+  exact ⟨h_tele, ⟨h_lt3, h_lt2, h_lt1⟩, ⟨h_bact0, h_bact1⟩⟩
 
 /-- Bimolecular gypsum/calcite crystallization nucleation rate `R_scale = κ_sp · c_Ca²` in Stage-3 CDI pores. -/
 def m180_gypsumScaleRate {F : Type u} [OrderedField F] (κ_sp c_Ca : F) : F :=
@@ -1260,3 +1272,5 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
   exact ⟨⟨h_iso_en, h_w12, h_w43⟩, h_check, ⟨h_bact, h_tds⟩, h_safe, h_sec⟩
 
 end M180TotalSolidStateWaterPurificationSystem
+
+end AxiomaticCircuits

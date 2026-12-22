@@ -22,35 +22,35 @@ universe u
 --            + 13 OrderedField Ring Projections)
 -- ============================================================================
 
-theorem lift01_ring_add_assoc {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+abbrev lift01_ring_add_assoc {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.add (C.add a b) c = C.add a (C.add b c) :=
   C.add_assoc a b c
 
-theorem lift01_ring_add_comm {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+abbrev lift01_ring_add_comm {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add a b = C.add b a :=
   C.add_comm a b
 
-theorem lift01_ring_zero_add {R : Type u} (C : m177_CommRingCore R) (a : R) :
+abbrev lift01_ring_zero_add {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.add C.zero a = a :=
   C.zero_add a
 
-theorem lift01_ring_add_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+abbrev lift01_ring_add_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.add a C.zero = a :=
   C.add_zero a
 
-theorem lift01_ring_neg_add_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
+abbrev lift01_ring_neg_add_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.add (C.neg a) a = C.zero :=
   C.neg_add_cancel a
 
-theorem lift01_ring_add_neg_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
+abbrev lift01_ring_add_neg_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.add a (C.neg a) = C.zero :=
   C.add_neg_cancel a
 
-theorem lift01_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+abbrev lift01_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.add a (C.neg b) :=
   C.sub_def a b
 
-theorem lift01_ring_add_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+abbrev lift01_ring_add_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) :=
   C.right_distrib a b c
 
@@ -95,7 +95,7 @@ theorem lift01_ring_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a C.zero = a := by
   rw [C.sub_def, lift01_ring_neg_zero C, C.add_zero]
 
-theorem lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+abbrev lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
   rw [C.sub_def, C.add_neg_cancel]
 
@@ -180,11 +180,9 @@ structure lift01_RingLawBundle {R : Type u} (C : m177_CommRingCore R) : Prop whe
   neg_sub : ∀ a b : R, C.neg (C.sub a b) = C.sub b a
   neg_zero : C.neg C.zero = C.zero
   one_mul : ∀ a : R, C.mul C.one a = a
-  right_distrib : ∀ a b c : R, C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c)
   sub_add_cancel : ∀ a b : R, C.add (C.sub a b) b = a
   sub_add_sub_cancel : ∀ a b c : R, C.add (C.sub a b) (C.sub b c) = C.sub a c
   sub_add_sub_comm : ∀ a b c d : R, C.add (C.sub a b) (C.sub c d) = C.sub (C.add a c) (C.add b d)
-  sub_def : ∀ a b : R, C.sub a b = C.add a (C.neg b)
   sub_eq_add_neg : ∀ a b : R, C.sub a b = C.add a (C.neg b)
   sub_eq_zero_iff : ∀ a b : R, C.sub a b = C.zero ↔ a = b
   sub_self : ∀ a : R, C.sub a a = C.zero
@@ -215,11 +213,9 @@ theorem lift01_ring_law_bundle {R : Type u} (C : m177_CommRingCore R) :
   neg_sub := lift01_ring_neg_sub C
   neg_zero := lift01_ring_neg_zero C
   one_mul := C.one_mul
-  right_distrib := C.right_distrib
   sub_add_cancel := lift01_ring_sub_add_cancel C
   sub_add_sub_cancel := lift01_ring_sub_add_sub_cancel C
   sub_add_sub_comm := lift01_ring_sub_add_sub_comm C
-  sub_def := C.sub_def
   sub_eq_add_neg := lift01_ring_sub_eq_add_neg C
   sub_eq_zero_iff := lift01_ring_sub_eq_zero_iff C
   sub_self := lift01_ring_sub_self C
@@ -615,14 +611,6 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
 -- Zero-Axiom Audit on Every Public Theorem
 -- ============================================================================
 
-#print axioms AxiomaticCircuits.lift01_ring_add_assoc
-#print axioms AxiomaticCircuits.lift01_ring_add_comm
-#print axioms AxiomaticCircuits.lift01_ring_zero_add
-#print axioms AxiomaticCircuits.lift01_ring_add_zero
-#print axioms AxiomaticCircuits.lift01_ring_neg_add_cancel
-#print axioms AxiomaticCircuits.lift01_ring_add_neg_cancel
-#print axioms AxiomaticCircuits.lift01_ring_sub_eq_add_neg
-#print axioms AxiomaticCircuits.lift01_ring_add_mul
 #print axioms AxiomaticCircuits.lift01_ring_add_left_cancel
 #print axioms AxiomaticCircuits.lift01_ring_add_right_cancel
 #print axioms AxiomaticCircuits.lift01_ring_eq_neg_of_add_eq_zero
@@ -630,7 +618,6 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
 #print axioms AxiomaticCircuits.lift01_ring_neg_neg
 #print axioms AxiomaticCircuits.lift01_ring_eq_zero_of_neg_eq_zero
 #print axioms AxiomaticCircuits.lift01_ring_sub_zero
-#print axioms AxiomaticCircuits.lift01_ring_sub_self
 #print axioms AxiomaticCircuits.lift01_ring_sub_eq_zero_iff
 #print axioms AxiomaticCircuits.lift01_ring_add_add_add_comm
 #print axioms AxiomaticCircuits.lift01_ring_neg_add
@@ -726,8 +713,8 @@ theorem lift_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
   rw [C.mul_comm, lift_ring_mul_zero]
 
 theorem lift_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero :=
-  lift01_ring_sub_self C a
+    C.sub a a = C.zero := by
+  rw [C.sub_def, C.add_neg_cancel]
 
 theorem lift_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) := by
@@ -996,5 +983,106 @@ theorem lift01_orderedField_bridge_and_duality_transfer
 #print axioms AxiomaticCircuits.lift01_cayley_bilinear_transform_involution
 #print axioms AxiomaticCircuits.lift01_abcd_cascade_det_conservation
 #print axioms AxiomaticCircuits.lift01_orderedField_bridge_and_duality_transfer
+
+
+-- ============================================================================
+-- Canonical Shared Weil 2-Jet, Ring & FinSum Helpers (Used by Lift02-10, Cross01-10)
+-- ============================================================================
+
+/-- Canonical Weil 2-jet extensionality lemma (shared across `Lift02-10` and `Cross01-10`). -/
+theorem lift_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
+    (hv : x.val = y.val) (hd1 : x.d1 = y.d1) (hd2 : x.d2 = y.d2) : x = y := by
+  cases x; cases y
+  simp only at hv hd1 hd2
+  rw [hv, hd1, hd2]
+
+theorem lift_ring_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
+  rw [C.sub_def, C.left_distrib, lift_ring_mul_neg, ← C.sub_def]
+
+theorem lift_ring_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
+  rw [C.sub_def, C.right_distrib, lift_ring_neg_mul, ← C.sub_def]
+
+private theorem lift_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) (h : ∀ i, f i = g i) :
+    univRingFinSum C n f = univRingFinSum C n g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)) =
+         C.add (univRingFinSum C k (fun i => g i.castSucc)) (g (Fin.last k))
+    rw [ih (fun i => f i.castSucc) (fun i => g i.castSucc) (fun i => h i.castSucc),
+        h (Fin.last k)]
+
+theorem lift_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+    univRingFinSum C n (fun _ => C.zero) = C.zero := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun _ => C.zero)) C.zero = C.zero
+    rw [ih, C.add_zero]
+
+private theorem lift_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) :
+    univRingFinSum C n (fun i => C.add (f i) (g i)) =
+      C.add (univRingFinSum C n f) (univRingFinSum C n g) := by
+  induction n with
+  | zero =>
+    show C.zero = C.add C.zero C.zero
+    exact (C.add_zero C.zero).symm
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun i => C.add (f i.castSucc) (g i.castSucc)))
+               (C.add (f (Fin.last k)) (g (Fin.last k))) =
+         C.add (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
+               (C.add (univRingFinSum C k (fun i => g i.castSucc)) (g (Fin.last k)))
+    rw [ih]
+    exact lift01_ring_add_add_add_comm C _ _ _ _
+
+private theorem lift_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f : Fin n → R) :
+    univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
+  induction n with
+  | zero =>
+    show C.zero = C.neg C.zero
+    exact (lift01_ring_neg_zero C).symm
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun i => C.neg (f i.castSucc))) (C.neg (f (Fin.last k))) =
+         C.neg (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
+    rw [ih, lift01_ring_neg_add]
+
+private theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) :
+    univRingFinSum C n (fun i => C.sub (f i) (g i)) =
+      C.sub (univRingFinSum C n f) (univRingFinSum C n g) := by
+  have h := lift_finSum_congr C n (fun i => C.sub (f i) (g i))
+              (fun i => C.add (f i) (C.neg (g i))) (fun i => C.sub_def (f i) (g i))
+  rw [h, lift_finSum_add, lift_finSum_neg, ← C.sub_def]
+
+theorem lift_finSum_mul_left {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (c : R) (f : Fin n → R) :
+    univRingFinSum C n (fun i => C.mul c (f i)) = C.mul c (univRingFinSum C n f) := by
+  induction n with
+  | zero =>
+    show C.zero = C.mul c C.zero
+    exact (lift_ring_mul_zero C c).symm
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun i => C.mul c (f i.castSucc))) (C.mul c (f (Fin.last k))) =
+         C.mul c (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
+    rw [ih, C.left_distrib]
+
+theorem lift_finSum_mul_right {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f : Fin n → R) (c : R) :
+    univRingFinSum C n (fun i => C.mul (f i) c) = C.mul (univRingFinSum C n f) c := by
+  have h := lift_finSum_congr C n (fun i => C.mul (f i) c) (fun i => C.mul c (f i))
+              (fun i => C.mul_comm (f i) c)
+  rw [h, lift_finSum_mul_left, C.mul_comm]
+
+#print axioms AxiomaticCircuits.lift_jet2_ext
+#print axioms AxiomaticCircuits.lift_ring_mul_sub
+#print axioms AxiomaticCircuits.lift_ring_sub_mul
+#print axioms AxiomaticCircuits.lift_finSum_zero
+#print axioms AxiomaticCircuits.lift_finSum_mul_left
+#print axioms AxiomaticCircuits.lift_finSum_mul_right
 
 end AxiomaticCircuits

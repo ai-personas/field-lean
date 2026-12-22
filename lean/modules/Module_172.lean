@@ -1535,7 +1535,7 @@ theorem m172_four_junction_two_arm_double_harmonic_nogo
 theorem m172_five_junction_quadrature_shunt_cancels_m1_m2_forces_m4
     {F : Type u} [OrderedField F]
     {g0 h a3a a3b ua va : F}
-    (hg0 : (0 : F) < g0) (ha3a : a3a < 0) (ha3b : a3b < 0)
+    (ha3a : a3a < 0)
     (hua : sq ua + sq va = 1) :
     let ush := ((-(3 : F) * ua) + 4 * va) / m172_natF 5
     let vsh := ((-(3 : F) * va) - 4 * ua) / m172_natF 5
@@ -1623,8 +1623,6 @@ theorem m172_five_junction_quadrature_shunt_cancels_m1_m2_forces_m4
       rw [hc3q, hs3q, mul_neg a3b (m172_cos3 ua va), ← sub_eq_add_neg,
           m172_brahmagupta_orth, (m172_triple_angle_unit hua).2, mul_one]
     · have ha3Ne : a3a ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ ha3a)
-      have _ := hg0
-      have _ := ha3b
       exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero ha3Ne) (sq_nonneg a3b)
   · intro a2a a2b a4a a4b ub vb ha2a ha2b ha4a ha4b hub hm2x hm2y
     have hc2aUnit := (m172_double_angle_unit hua).2
@@ -2029,7 +2027,7 @@ theorem m172_z3_rational_cosine_variety_emergent_bounds_and_triality
 theorem m172_internal_island_kcl_rational_circle_elimination
     {F : Type u} [OrderedField F]
     {E1 E2 c s R : F}
-    (hE2 : (0 : F) < E2) (hGt : E2 < E1)
+    (hGt : E2 < E1)
     (hcs : sq c + sq s = 1)
     (hRpos : (0 : F) < R)
     (hRsq : sq R = (sq E1 + sq E2) + 2 * ((E1 * E2) * c)) :
@@ -2053,7 +2051,6 @@ theorem m172_internal_island_kcl_rational_circle_elimination
         ← mul_assoc E1 E2 c,
         add_assoc (sq E1) (2 * ((E1 * E2) * c)) (sq E2),
         add_comm (2 * ((E1 * E2) * c)) (sq E2), ← add_assoc, hRsq]
-  have _ := hE2
   refine ⟨?_, ?_, ?_, ?_⟩
   · show ((E1 + E2 * c) / R) * ((E1 + E2 * c) / R) + ((E2 * s) / R) * ((E2 * s) / R) = 1
     rw [m172_div_mul_div _ _ hRNe hRNe, m172_div_mul_div _ _ hRNe hRNe, ← m172_add_div]

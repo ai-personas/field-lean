@@ -509,4 +509,3 @@ theorem invented_m105_concrete_punctured_pcb_annulus_and_torus_homological_witne
   exact ⟨h_chi, h_hole, h_tor⟩
 
 end SimplicialHigherOrderCellComplexHodgeLaplacianAndTransformerMatroidModule
-

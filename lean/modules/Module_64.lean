@@ -34,45 +34,45 @@ def m64_rademacherNoiseWarm (sigma1 : F) (s : Fin 4) : F :=
 def m64_rademacherNoiseCold (sigma2 : F) (s : Fin 4) : F :=
   if s.val = 0 then sigma2 else if s.val = 2 then sigma2 else -sigma2
 
-theorem m64_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m64_two_mul (a : F) : (2 : F) * a = a + a := by
   show ((1 : F) + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m64_mul_two (a : F) : a * (2 : F) = a + a := by
+private theorem m64_mul_two (a : F) : a * (2 : F) = a + a := by
   rw [mul_comm, m64_two_mul]
 
-theorem m64_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
+private theorem m64_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
   show ((1 : F) + 1) + ((1 : F) + 1) = ((1 : F) + 1) * 2
   rw [add_mul, one_mul]
   rfl
 
-theorem m64_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m64_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, mul_comm b k]
   exact h
 
-theorem m64_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m64_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m64_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m64_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
 theorem m64_one_div (a : F) : (1 : F) / a = inv a := by
   rw [div_eq_mul_inv, one_mul]
 
-theorem m64_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m64_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m64_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m64_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m64_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m64_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m64_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m64_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
 
-theorem m64_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m64_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   calc inv (a * b) * (a * b)
@@ -81,41 +81,41 @@ theorem m64_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m64_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m64_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m64_inv_mul hb hd, mul_mul_mul_comm]
 
-theorem m64_div_div {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m64_div_div {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   rw [div_eq_mul_inv (a / b) c, div_eq_mul_inv a b, mul_assoc,
       ← m64_inv_mul hb hc, ← div_eq_mul_inv]
 
-theorem m64_mul_div_mul_left (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m64_mul_div_mul_left (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (c * a) / (c * b) = a / b := by
   rw [← m64_div_mul_div hc hb, m64_div_self hc, one_mul]
 
-theorem m64_mul_div_mul_right (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m64_mul_div_mul_right (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * c) / (b * c) = a / b := by
   rw [← m64_div_mul_div hb hc, m64_div_self hc, mul_one]
 
-theorem m64_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m64_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m64_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m64_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m64_div_mul_div hb hb
 
-theorem m64_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m64_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m64_sq_zero : sq (0 : F) = 0 := by
+private theorem m64_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m64_sq_one : sq (1 : F) = 1 := by
+private theorem m64_sq_one : sq (1 : F) = 1 := by
   unfold sq
   exact mul_one 1
 
@@ -123,7 +123,7 @@ theorem m64_sq_two : sq (2 : F) = 4 := by
   unfold sq
   exact m64_four_eq_two_mul_two.symm
 
-theorem m64_sq_add (a b : F) : sq (a + b) = sq a + (2 * (a * b) + sq b) := by
+private theorem m64_sq_add (a b : F) : sq (a + b) = sq a + (2 * (a * b) + sq b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = a * (a + b) + b * (a + b) := add_mul a b (a + b)
@@ -133,7 +133,7 @@ theorem m64_sq_add (a b : F) : sq (a + b) = sq a + (2 * (a * b) + sq b) := by
     _ = a * a + ((a * b + a * b) + b * b) := by rw [← add_assoc (a * b) (a * b) (b * b)]
     _ = a * a + (2 * (a * b) + b * b) := by rw [← m64_two_mul (a * b)]
 
-theorem m64_sq_add_sub_sq_sub (a b : F) :
+private theorem m64_sq_add_sub_sq_sub (a b : F) :
     sq (a + b) - sq (a - b) = 4 * (a * b) := by
   have h1 : sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
     rw [m64_sq_add, add_comm (2 * (a * b)) (sq b), ← add_assoc]
@@ -153,16 +153,16 @@ theorem m64_sq_add_sub_sq_sub (a b : F) :
     _ = 2 * (2 * (a * b)) := (m64_two_mul (2 * (a * b))).symm
     _ = 4 * (a * b) := by rw [← mul_assoc 2 2 (a * b), ← m64_four_eq_two_mul_two]
 
-theorem m64_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
+private theorem m64_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
-theorem m64_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m64_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m64_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
+private theorem m64_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
     a / c < b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact mul_lt_mul_of_pos_right hab (inv_pos hc)
@@ -183,13 +183,13 @@ theorem m64_div_lt_div_of_pos_left {a b c : F}
   rw [hdiff]
   exact div_pos (OrderedField.mul_pos ha (sub_pos_of_lt hbc)) hbc_pos
 
-theorem m64_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m64_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m64_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m64_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m64_mul_le_mul_of_nonneg_left hab hc

@@ -200,9 +200,14 @@ theorem invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmio
     Hopping `Δq` topological skyrmions from segment `0` to segment `1` conserves total topological
     charge `(q_0 - Δq) + (q_1 + Δq) = q_0 + q_1` identically! -/
 theorem invented_m130_topological_skyrmion_charge_hop_conservation
-    (q_0 q_1 dq : F) :
-    (q_0 - dq) + (q_1 + dq) = q_0 + q_1 := by
-  rw [sub_eq_add_neg q_0 dq, add_add_add_comm q_0 (-dq) q_1 dq, neg_add_cancel, add_zero]
+    (q_0 q_1 dq_1 dq_2 : F) :
+    ((q_0 - dq_1) + (q_1 + dq_1) = q_0 + q_1) ∧
+    (((q_0 - dq_1) + dq_2) + ((q_1 + dq_1) - dq_2) = q_0 + q_1) := by
+  have h1 : ∀ a b d : F, (a - d) + (b + d) = a + b := fun a b d => by
+    rw [sub_eq_add_neg a d, add_add_add_comm a (-d) b d, neg_add_cancel, add_zero]
+  refine ⟨h1 q_0 q_1 dq_1, ?_⟩
+  rw [add_comm ((q_0 - dq_1) + dq_2) ((q_1 + dq_1) - dq_2), h1 (q_1 + dq_1) (q_0 - dq_1) dq_2,
+      add_comm (q_1 + dq_1) (q_0 - dq_1), h1 q_0 q_1 dq_1]
 
 /-- **Theorem 130.6 (Volatile Electronic Multi-Turn Encoder Blackout State Loss No-Go)**:
     A volatile CMOS turn counter that resets to `0` on power loss (`0 ≠ N_turns`) introduces a permanent
@@ -332,11 +337,12 @@ theorem invented_m130_all_magnetic_three_input_majority_logic_gate :
 theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
     {num a_1 a_2 : F}
     (hnum : (0 : F) < num) (ha1 : (0 : F) < a_1) (h12 : a_1 < a_2) :
-    num / a_2 < num / a_1 := by
+    let v_dw1 := num / a_1
+    let v_dw2 := num / a_2
+    v_dw2 < v_dw1 ∧ (0 : F) < v_dw1 - v_dw2 := by
   have ha2 : (0 : F) < a_2 := OrderedField.lt_trans ha1 h12
   have ha1_ne : a_1 ≠ 0 := ne_of_gt ha1
   have ha2_ne : a_2 ≠ 0 := ne_of_gt ha2
-  apply lt_of_sub_pos
   have h_diff : (num / a_1) - (num / a_2) = (num * (a_2 - a_1)) / (a_1 * a_2) := by
     have h12_ne : a_1 * a_2 ≠ 0 := mul_ne_zero ha1_ne ha2_ne
     apply eq_of_mul_right_cancel h12_ne
@@ -345,8 +351,10 @@ theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
         mul_comm a_1 a_2,
         ← mul_assoc (num / a_2) a_2 a_1, div_mul_cancel _ ha2_ne,
         ← mul_sub num a_2 a_1]
-  rw [h_diff]
-  exact div_pos (OrderedField.mul_pos hnum (sub_pos_of_lt h12)) (OrderedField.mul_pos ha1 ha2)
+  have hpos : (0 : F) < num / a_1 - num / a_2 := by
+    rw [h_diff]
+    exact div_pos (OrderedField.mul_pos hnum (sub_pos_of_lt h12)) (OrderedField.mul_pos ha1 ha2)
+  exact ⟨lt_of_sub_pos hpos, hpos⟩
 
 /-- **Theorem 130.14 (Synthetic-Antiferromagnet Zero Stray Dipole Crosstalk Between Dense Nanobits)**:
     Antiparallel coupled sublayers (`+m_0` and `-m_0`) cancel net external dipole stray field `m_0 + (-m_0) = 0`,

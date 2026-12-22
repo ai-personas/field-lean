@@ -1372,7 +1372,6 @@ theorem m151_exact_midpoint_trace_transposition_zero_circulating_current {F : Ty
   have hReHalf2 : m151_i2PhasorRe B_tr Itot w = Itot / 2 := by
     rw [← hReSym, hReHalf]
 
-  have _ := hL2Pos
   exact ⟨hi1DC, hi2DC, hi1HF, hi2HF, hReHalf, hReHalf2, hTC.1, hTC.2.1, hTC.2.2.1⟩
 
 -- ============================================================================
@@ -1499,7 +1498,6 @@ theorem m151_gan_vrm_parallel_busbar_rational_master_witness {F : Type u} [Order
     fun w => (m151_exact_midpoint_trace_transposition_zero_circulating_current
       B Itot w hR1Pos hR2Pos hL1Pos hDetPos).2.2.2.2.2.2.2.2
 
-  have _ := hNat1
   exact ⟨hDet11, hDetPos, hLoop3, hL2LtM, hi1_val, hi2_val, hi1_neg, hi2_gt,
     hExcessPos, hTr0.2.2.1, hTr0.2.2.2.1, hTrAllW⟩
 

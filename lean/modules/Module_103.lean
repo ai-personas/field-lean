@@ -289,11 +289,10 @@ theorem invented_m103_migdal_kadanoff_hierarchical_diamond_exact_rg_flow
     and `m103LadderStep R_1 R_2 Z = Z` iff `sq Z - R_1 * Z - R_1 * R_2 = 0`! -/
 theorem invented_m103_infinite_ladder_continued_fraction_golden_ratio_rg_fixed_point
     {R_1 R_2 Z : F}
-    (hR1 : (0 : F) < R_1) (hR2 : (0 : F) < R_2) (hZ : (0 : F) < Z) :
+    (hR2 : (0 : F) < R_2) (hZ : (0 : F) < Z) :
     (R_1 < m103LadderStep R_1 R_2 Z ∧ m103LadderStep R_1 R_2 Z < R_1 + R_2) ∧
     (m103LadderStep R_1 R_2 Z = Z ↔ (sq Z - R_1 * Z) - R_1 * R_2 = 0) := by
   unfold m103LadderStep
-  have _ := hR1
   have hSum_pos : (0 : F) < R_2 + Z := add_pos hR2 hZ
   have hSum_ne : R_2 + Z ≠ 0 := ne_of_gt hSum_pos
   have h_gt_r1 : R_1 < R_1 + (R_2 * Z) / (R_2 + Z) := by
@@ -619,4 +618,3 @@ theorem invented_m103_concrete_sierpinski_gen2_fibonacci_and_binary_tree_witness
   exact ⟨h_sier, h_fib, h_tree⟩
 
 end FractalSierpinskiSelfSimilarRenormalizationCircuitTopologyModule
-

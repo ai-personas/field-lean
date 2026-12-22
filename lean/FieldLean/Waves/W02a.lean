@@ -54,7 +54,7 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Local Algebraic & Mechanical Midpoint Helpers (`m28_`-prefixed) -/
 
-theorem m28_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m28_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 theorem m28_sub_swap (a b c d : F) : (a - b) + (c - d) = (a - d) + (c - b) := by
@@ -82,7 +82,7 @@ theorem m28_three_energy_diff (e1 m1 k1 e0 m0 k0 : F) :
     _ = (e1 - e0) + ((m1 - m0) + (k1 - k0)) :=
         add_assoc (e1 - e0) (m1 - m0) (k1 - k0)
 
-theorem m28_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m28_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -368,9 +368,11 @@ theorem emergent_parallel_plate_voltage_secant_force
     coil currents `i0, i1`:
     `((i1 + i0) / 2) * (L1 * i1 - L0 * i0) = ((L1 * i1²) / 2 - (L0 * i0²) / 2) + ((L1 - L0) * (i0 * i1)) / 2`. -/
 theorem emergent_moving_ind_coenergy_work_split (L0 L1 i0 i1 : F) :
-    ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
-      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 :=
-  emergent_moving_cap_coenergy_work_split L0 L1 i0 i1
+    (((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
+      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2) ∧
+    (L1 * i1 - L0 * i0 = (L1 - L0) * i1 + L0 * (i1 - i0)) := by
+  refine ⟨emergent_moving_cap_coenergy_work_split L0 L1 i0 i1, ?_⟩
+  rw [sub_mul L1 L0 i1, mul_sub L0 i1 i0, sub_add_sub_cancel]
 
 /-- **Theorem 31.6 (`emergent_constant_current_fifty_fifty_law`)**:
     Constant-Current Solenoid 50% / 50% Magnetic Co-Energy Pull-In Law:
@@ -379,16 +381,20 @@ theorem emergent_moving_ind_coenergy_work_split (L0 L1 i0 i1 : F) :
     **identically 50% into stored magnetic field energy `((L1 - L0) * I²) / 2` and 50% into mechanical
     plunger work `((L1 - L0) * I²) / 2`** (strictly positive whenever `L0 < L1` and `I ≠ 0`). -/
 theorem emergent_constant_current_fifty_fifty_law (L0 L1 I : F) :
-    let dW_flux := I * (L1 * I - L0 * I)
+    let dPhi    := L1 * I - L0 * I
+    let dW_flux := I * dPhi
     let dU_mag  := (L1 * sq I) / 2 - (L0 * sq I) / 2
     let dW_mech := ((L1 - L0) * (I * I)) / 2
+    dPhi = (L1 - L0) * I ∧
     dW_flux = (L1 - L0) * sq I ∧
     dU_mag = ((L1 - L0) * sq I) / 2 ∧
     dW_mech = ((L1 - L0) * sq I) / 2 ∧
     dU_mag = dW_mech ∧
     dW_flux = dU_mag + dW_mech ∧
-    (L0 < L1 → I ≠ 0 → (0 : F) < dW_mech) :=
-  emergent_constant_voltage_fifty_fifty_law L0 L1 I
+    (L0 < L1 → I ≠ 0 → (0 : F) < dW_mech) := by
+  intro dPhi dW_flux dU_mag dW_mech
+  refine ⟨(sub_mul L1 L0 I).symm, ?_⟩
+  exact emergent_constant_voltage_fifty_fifty_law L0 L1 I
 
 /-- **Theorem 31.7 (`emergent_solenoid_reluctance_actuator_conservation`)**:
     Exact Coupled Electromechanical Conservation for a Variable-Inductance `L(x)` Resistive Solenoid
@@ -414,7 +420,7 @@ theorem emergent_solenoid_reluctance_actuator_conservation
   let dU_L := (L1 * sq i1) / 2 - (L0 * sq i0) / 2
   let dU_M := (M * sq u1) / 2 - (M * sq u0) / 2
   let dU_K := (K * sq x1) / 2 - (K * sq x0) / 2
-  have h_mag_split := emergent_moving_ind_coenergy_work_split L0 L1 i0 i1
+  have h_mag_split := (emergent_moving_ind_coenergy_work_split L0 L1 i0 i1).1
   rw [← h_ibar, h_coil, ← h_force, h_kin] at h_mag_split
   have h_coil_pow :
       i_bar * (dt * (v_bar - R * i_bar)) = dt * (v_bar * i_bar) - dt * (R * sq i_bar) := by
@@ -1954,7 +1960,7 @@ section NonReciprocalHallGyratorCirculatorModule
 variable {F : Type u} [OrderedField F]
 
 /-- Local algebraic helper: `2 * x = x + x` over any `OrderedField F`. -/
-theorem m30_two_mul (x : F) : 2 * x = x + x := by
+private theorem m30_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
@@ -1964,11 +1970,11 @@ theorem m30_eq_of_two_mul_eq {a b : F} (h : 2 * a = 2 * b) : a = b := by
   rw [mul_comm a 2, h, mul_comm 2 b]
 
 /-- Local algebraic helper: `sq (a * b) = sq a * sq b`. -/
-theorem m30_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m30_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
 /-- Local algebraic helper: `(s + d) - (s - d) = 2 * d`. -/
-theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
+private theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
   calc (s + d) - (s - d)
     _ = (s + d) + (-(s + (-d))) := by rw [sub_eq_add_neg (s + d) (s - d), sub_eq_add_neg s d]
     _ = (s + d) + ((-s) + d) := by rw [neg_add, neg_neg]
@@ -1978,7 +1984,7 @@ theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
     _ = 2 * d := (m30_two_mul d).symm
 
 /-- Local algebraic helper: `(g * x) / g = x` for `g ≠ 0`. -/
-theorem m30_mul_div_cancel_left_ne (x : F) {g : F} (hg : g ≠ 0) : (g * x) / g = x := by
+private theorem m30_mul_div_cancel_left_ne (x : F) {g : F} (hg : g ≠ 0) : (g * x) / g = x := by
   rw [mul_comm g x, mul_div_cancel_right x hg]
 
 /-- Local algebraic helper: cyclic 3-port wave numerator identity `y - (z - x) = x + (y - z)`. -/
@@ -2637,7 +2643,7 @@ theorem diode_incremental_nonneg_power {i_D : F → F}
     (0 : F) ≤ (vA - vB) * (i_D vA - i_D vB) :=
   m31_strict_mono_incremental_nonneg hd.strict_mono vA vB
 
-theorem m31_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
+private theorem m31_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
   rw [sub_eq_add_neg, sub_eq_add_neg, add_comm a (-c), add_comm b (-c)]
   exact OrderedField.add_lt_add_left hab (-c)
 
@@ -2692,7 +2698,7 @@ theorem m31_open_channel_incrementally_passive :
   rw [sub_self, mul_zero]
   exact le_refl 0
 
-theorem m31_sub_sub_sub_comm (a b c d : F) :
+private theorem m31_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + ((-c) + d) := by
@@ -2711,13 +2717,13 @@ theorem m31_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
   m31_sub_sub_sub_comm (phi_A (G.src e)) (phi_A (G.dst e))
                        (phi_B (G.src e)) (phi_B (G.dst e))
 
-theorem m31_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m31_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero 0).symm
   | isTrue _  => rfl
 
-theorem m31_divergence_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m31_divergence_sub {V E : Nat} (G : CircuitGraph V E)
     (i_A i_B : Fin E → F) (w : Fin V) :
     divergence G (fun e => i_A e - i_B e) w =
       divergence G i_A w - divergence G i_B w := by
@@ -2806,10 +2812,10 @@ def incrementalStepDiodeDiss {V E : Nat} {G : CircuitGraph V E}
     (coboundary G S_A.phi_mid e - coboundary G S_B.phi_mid e) *
       (S_A.i_D e (coboundary G S_A.phi_mid e) - S_A.i_D e (coboundary G S_B.phi_mid e)))
 
-theorem m31_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m31_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m31_sub_right_cancel_diff (x y s : F) : (x - s) - (y - s) = x - y := by
+private theorem m31_sub_right_cancel_diff (x y s : F) : (x - s) - (y - s) = x - y := by
   rw [sub_eq_add_neg (x - s) (y - s), neg_sub, sub_add_sub_cancel]
 
 theorem m31_five_term_rearrange (a b c d e : F) :
@@ -3095,14 +3101,14 @@ theorem emergent_two_trajectory_strict_l2_contraction {V E : Nat} {G : CircuitGr
       OrderedField.mul_pos hdt_pos (finSum_pos_of_pos_at E _ h_ohm_term_nn e0 h_o0_pos)
     exact add_pos_of_pos_of_nonneg h_ohm_pos h_diode_nn
 
-theorem m31_cumTrajectorySum_zero :
+private theorem m31_cumTrajectorySum_zero :
     ∀ (K : Nat), cumTrajectorySum (fun _ => (0 : F)) K = 0
   | 0 => rfl
   | k + 1 => by
     show cumTrajectorySum (fun _ => (0 : F)) k + 0 = 0
     rw [m31_cumTrajectorySum_zero k, add_zero]
 
-theorem m31_cumTrajectorySum_nonneg (Q : Nat → F) (hQ : ∀ k : Nat, (0 : F) ≤ Q k) :
+private theorem m31_cumTrajectorySum_nonneg (Q : Nat → F) (hQ : ∀ k : Nat, (0 : F) ≤ Q k) :
     ∀ (K : Nat), (0 : F) ≤ cumTrajectorySum Q K
   | 0 => le_refl 0
   | k + 1 => add_nonneg (m31_cumTrajectorySum_nonneg Q hQ k) (hQ k)
@@ -3127,7 +3133,7 @@ theorem emergent_multi_step_trajectory_l2_contraction
     exact m31_cumTrajectorySum_nonneg Q_diff h_diss_nn K
   exact ⟨h_cons, h_le⟩
 
-theorem m31_add_eq_zero_of_nonneg {a b : F}
+private theorem m31_add_eq_zero_of_nonneg {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
@@ -3143,7 +3149,7 @@ theorem m31_add_eq_zero_of_nonneg {a b : F}
 /-- **Helper (`m31_finSum_eq_zero_of_nonneg`)**:
     Constructive zero-sum collapse over `OrderedField F`: if `∀ k, 0 ≤ f k` and `finSum n f = 0`,
     then every summand vanishes identically (`∀ k, f k = 0`). -/
-theorem m31_finSum_eq_zero_of_nonneg :
+private theorem m31_finSum_eq_zero_of_nonneg :
     ∀ (n : Nat) (f : Fin n → F),
       (∀ k : Fin n, (0 : F) ≤ f k) → finSum n f = 0 → ∀ k : Fin n, f k = 0
   | 0, _, _, _, k => False.elim (by cases k.isLt)
@@ -3326,26 +3332,26 @@ def waveFwd (Z0 v i : F) : F :=
 def waveBwd (Z0 v i : F) : F :=
   v - Z0 * i
 
-theorem m32_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m32_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m32_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m32_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
-theorem m32_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m32_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m32_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m32_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
-theorem m32_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m32_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
-theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
   calc (a - b) * (a + b)
@@ -3354,7 +3360,7 @@ theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = (a + b) + (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (a + a) + (b + (-b)) := add_add_add_comm a b a (-b)
@@ -3362,7 +3368,7 @@ theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
     _ = a + a := add_zero (a + a)
     _ = 2 * a := (m32_two_mul a).symm
 
-theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = (a + b) + (-(a + (-b))) := by rw [sub_eq_add_neg, sub_eq_add_neg]
     _ = (a + b) + ((-a) + b) := by rw [neg_add, neg_neg]
@@ -3371,7 +3377,7 @@ theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
     _ = b + b := zero_add (b + b)
     _ = 2 * b := (m32_two_mul b).symm
 
-theorem m32_polarization_identity (a b : F) :
+private theorem m32_polarization_identity (a b : F) :
     sq (a + b) - sq (a - b) = 4 * (a * b) := by
   calc sq (a + b) - sq (a - b)
     _ = ((a + b) - (a - b)) * ((a + b) + (a - b)) := m32_diff_sq (a + b) (a - b)
@@ -3379,7 +3385,7 @@ theorem m32_polarization_identity (a b : F) :
     _ = (2 * 2) * (b * a) := mul_mul_mul_comm 2 b 2 a
     _ = 4 * (a * b) := by rw [m32_two_mul_two, mul_comm b a]
 
-theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -3389,16 +3395,16 @@ theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m32_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m32_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d,
       mul_mul_mul_comm a (inv b) c (inv d), ← m32_inv_mul hb hd, ← div_eq_mul_inv]
 
-theorem m32_sq_div (a b : F) (hb : b ≠ 0) :
+private theorem m32_sq_div (a b : F) (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b :=
   m32_div_mul_div a b a b hb hb
 
-theorem m32_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m32_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- **Theorem 35.1 (`emergent_riemann_wave_reconstruction`)**:
@@ -4344,6 +4350,11 @@ theorem cetm_maximum_harvested_work_exergy_bound
     | inr h_rad_pos =>
       exact add_pos_of_nonneg_of_pos h_tsig_nn h_rad_pos
 
+private theorem w02a_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+    (0 : F) ≤ a / b := by
+  rw [div_eq_mul_inv]
+  exact mul_nonneg ha (le_of_lt (inv_pos hb))
+
 /-- **General Magnetocaloric Strict Clausius Positivity (`cetm_magnetocaloric_clausius_strict_pos`)**:
     Extends `cetm_network_clausius_strict_pos` to arbitrary non-zero Curie magnetocaloric coupling
     `S.q_mc`: whenever any node `e0` has `0 < S.Q_elec_diss e0` or finite thermal-gradient Fourier
@@ -4373,8 +4384,8 @@ theorem cetm_magnetocaloric_clausius_strict_pos
     have hQ_nn : (0 : F) ≤ S.Q_elec_diss e :=
       cetm_elec_diss_node_nonneg S hdt hD hB hGeddy hExc hMos hMem e
     exact add_nonneg
-      (cetm_div_nonneg hQ_nn (hT_ln e))
-      (cetm_div_nonneg
+      (w02a_div_nonneg hQ_nn (hT_ln e))
+      (w02a_div_nonneg
         (mul_nonneg (mul_nonneg hdt (hG_th e)) (sq_nonneg (S.T_ln e - S.T_amb)))
         (OrderedField.mul_pos (hT_ln e) hT_amb))
   · rw [cetm_node_clausius_fourier_identity
@@ -4383,7 +4394,7 @@ theorem cetm_magnetocaloric_clausius_strict_pos
     | inl hQ_pos =>
       exact add_pos_of_pos_of_nonneg
         (div_pos hQ_pos (hT_ln e0))
-        (cetm_div_nonneg
+        (w02a_div_nonneg
           (mul_nonneg (mul_nonneg hdt (hG_th e0)) (sq_nonneg (S.T_ln e0 - S.T_amb)))
           (OrderedField.mul_pos (hT_ln e0) hT_amb))
     | inr hF =>
@@ -4396,7 +4407,7 @@ theorem cetm_magnetocaloric_clausius_strict_pos
         div_pos
           (OrderedField.mul_pos (OrderedField.mul_pos hF.1 hF.2.1) (sq_pos_of_ne_zero h_neq_diff))
           (OrderedField.mul_pos (hT_ln e0) hT_amb)
-      exact add_pos_of_nonneg_of_pos (cetm_div_nonneg hQ_nn0 (hT_ln e0)) h_four_pos
+      exact add_pos_of_nonneg_of_pos (w02a_div_nonneg hQ_nn0 (hT_ln e0)) h_four_pos
 
 /-- **Corollary 33.2b (`cetm_harvested_work_strict_deficit_of_active_node`)**:
     Any active resistive/diode/Barkhausen/Bertotti/MOSFET/memristor electrical dissipation or
@@ -4461,7 +4472,7 @@ theorem m33_cumTrajectorySum_congr {f g : Nat → F} (N : Nat)
     rw [ih, h n]
 
 /-- Helper (`m33_cumTrajectorySum_zero`): Zero sequence sums to `0` over `N` trajectory steps. -/
-theorem m33_cumTrajectorySum_zero (N : Nat) :
+private theorem m33_cumTrajectorySum_zero (N : Nat) :
     cumTrajectorySum (fun _ => (0 : F)) N = 0 := by
   induction N with
   | zero => rfl
@@ -4470,7 +4481,7 @@ theorem m33_cumTrajectorySum_zero (N : Nat) :
     rw [ih, add_zero]
 
 /-- Helper (`m33_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
-theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
+private theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => f k + g k) N =
       cumTrajectorySum f N + cumTrajectorySum g N := by
   induction N with
@@ -4482,7 +4493,7 @@ theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     exact add_add_add_comm _ _ _ _
 
 /-- Helper (`m33_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
-theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
+private theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => -(f k)) N = -(cumTrajectorySum f N) := by
   induction N with
   | zero => exact (neg_zero (F := F)).symm
@@ -4491,7 +4502,7 @@ theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     rw [ih, neg_add]
 
 /-- Helper (`m33_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
-theorem m33_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
+private theorem m33_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
     c * cumTrajectorySum f N = cumTrajectorySum (fun k => c * f k) N := by
   induction N with
   | zero => exact mul_zero c
@@ -4860,7 +4871,7 @@ theorem cetm_infinite_horizon_lost_work_monotone_and_partition_bounds
         (0 : F) ≤
           ((cetmTotalEnergy_0 (traj 0) - E_min) -
            T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N) / T_amb :=
-      cetm_div_nonneg (hyst_sub_nonneg_iff.mpr h_tsig_le) hT_amb
+      w02a_div_nonneg (hyst_sub_nonneg_iff.mpr h_tsig_le) hT_amb
     have h_div_sub :
         ((cetmTotalEnergy_0 (traj 0) - E_min) -
          T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N) / T_amb =
@@ -4974,18 +4985,18 @@ def bruneQuadratureAvgElecEnergy {E : Nat} (C_e v_c v_s : Fin E → F) : F :=
   finSum E (fun e => (C_e e * (sq (v_c e) + sq (v_s e))) / 4)
 
 /-- Helper (`m37_two_mul`): `(2 : F) * a = a + a`. -/
-theorem m37_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m37_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
 /-- Helper (`m37_two_mul_two`): `(2 : F) * 2 = 4`. -/
-theorem m37_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m37_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
 /-- Helper (`m37_inv_mul`): `inv (a * b) = inv a * inv b` for `a ≠ 0`, `b ≠ 0`. -/
-theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -4996,11 +5007,11 @@ theorem m37_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Helper (`m37_add_div`): `a / c + b / c = (a + b) / c`. -/
-theorem m37_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m37_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m37_sub_div`): `a / c - b / c = (a - b) / c`. -/
-theorem m37_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m37_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m37_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. -/
@@ -5015,17 +5026,17 @@ theorem m37_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
     rw [← m37_add_div, m37_finSum_div n]
 
 /-- Helper (`m37_div_mul_div`): `(a / b) * (c / d) = (a * c) / (b * d)` for `b ≠ 0`, `d ≠ 0`. -/
-theorem m37_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m37_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d,
       mul_mul_mul_comm a (inv b) c (inv d), ← m37_inv_mul hb hd, ← div_eq_mul_inv]
 
 /-- Helper (`m37_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m37_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m37_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Helper (`m37_div_nonneg`): `0 ≤ a / b` for `0 ≤ a` and `0 < b`. -/
-theorem m37_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m37_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
@@ -5041,7 +5052,7 @@ theorem m37_ne_zero_of_mul_pos {a b : F} (h : (0 : F) < a * b) : a ≠ 0 ∧ b �
     exact OrderedField.lt_irrefl 0 h
 
 /-- Helper (`m37_sub_sub_eq_sub_add_sub`): `(a - d) - (b - c) = (a - b) + (c - d)`. -/
-theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
+private theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
     (a - d) - (b - c) = (a - b) + (c - d) := by
   calc (a - d) - (b - c)
     _ = (a + (-d)) + (-(b + (-c))) := by
@@ -5052,7 +5063,7 @@ theorem m37_sub_sub_eq_sub_add_sub (a d b c : F) :
         rw [add_comm (-d) c, ← sub_eq_add_neg a b, ← sub_eq_add_neg c d]
 
 /-- Helper (`m37_sum_add_diff`): `(a + b) + (a - b) = 2 * a`. -/
-theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = (a + b) + (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (a + a) + (b + (-b)) := add_add_add_comm a b a (-b)
@@ -5061,7 +5072,7 @@ theorem m37_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
     _ = 2 * a := (m37_two_mul a).symm
 
 /-- Helper (`m37_sum_sub_diff`): `(a + b) - (a - b) = 2 * b`. -/
-theorem m37_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m37_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = (a + b) + (-(a + (-b))) := by rw [sub_eq_add_neg, sub_eq_add_neg]
     _ = (a + b) + ((-a) + b) := by rw [neg_add, neg_neg]
@@ -5275,7 +5286,7 @@ theorem emergent_foster_reactance_strict_increasing
           (finSum_pos_of_pos_at N tankTerm h_tank_nn k0 hk0_pos)
 
 /-- Helper (`m37_sq_lt_sq`): `0 < a` and `a < b` imply `sq a < sq b`. -/
-theorem m37_sq_lt_sq {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
+private theorem m37_sq_lt_sq {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   exact OrderedField.lt_trans
@@ -5623,7 +5634,7 @@ theorem emergent_foster_slope_exceeds_abs_secant
   exact ⟨h_diff_pos, h_sum_pos, h_low_lt, h_up_lt⟩
 
 /-- Helper (`m37_absF_lt_iff`): `absF x < c ↔ (-c < x ∧ x < c)` constructively via `[DecidableRel]`. -/
-theorem m37_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
+private theorem m37_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
     absF x < c ↔ (-c < x ∧ x < c) := by
   constructor
   · intro h
@@ -6209,11 +6220,11 @@ variable {F : Type u} [OrderedField F]
 /-! ### Local Algebraic, Division, Complex-Quadrature, & Natural-Harmonic Helpers (`m38_`) -/
 
 /-- Helper (`m38_one_ne_zero`): `1 ≠ 0` in any `OrderedField F`. -/
-theorem m38_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m38_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
 /-- Helper (`m38_eq_of_mul_left_cancel`): Left multiplicative cancellation for `k ≠ 0`. -/
-theorem m38_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m38_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -6222,42 +6233,42 @@ theorem m38_eq_zero_of_mul_right {a k : F} (hk : k ≠ 0) (h : a * k = 0) : a = 
   eq_of_mul_right_cancel hk (h.trans (zero_mul k).symm)
 
 /-- Helper (`m38_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m38_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m38_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Helper (`m38_neg_div`): `(-a) / b = -(a / b)`. -/
-theorem m38_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m38_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m38_add_div`): `(a + b) / c = a / c + b / c`. -/
-theorem m38_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m38_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m38_sub_div`): `(a - b) / c = a / c - b / c`. -/
-theorem m38_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m38_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m38_mul_div_assoc`): `(a * b) / c = a * (b / c)`. -/
-theorem m38_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
+private theorem m38_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
   rw [div_eq_mul_inv, mul_assoc, ← div_eq_mul_inv]
 
 /-- Helper (`m38_mul_div_cancel_left`): `(b * a) / b = a` for `b ≠ 0`. -/
-theorem m38_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) : (b * a) / b = a := by
+private theorem m38_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) : (b * a) / b = a := by
   rw [mul_comm b a, mul_div_cancel_right a hb]
 
 /-- Helper (`m38_div_nonneg`): `0 ≤ a / b` when `0 ≤ a` and `0 < b`. -/
-theorem m38_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m38_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Helper (`m38_neg_lt_zero_of_pos`): `0 < a → -a < 0`. -/
-theorem m38_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
+private theorem m38_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [add_zero, neg_add_cancel] at h
   exact h
 
 /-- Helper (`m38_finSum_div`): Division distributes over arbitrary finite sums `finSum n`. -/
-theorem m38_finSum_div (n : Nat) (f : Fin n → F) (c : F) :
+private theorem m38_finSum_div (n : Nat) (f : Fin n → F) (c : F) :
     finSum n (fun i => f i / c) = (finSum n f) / c := by
   rw [div_eq_mul_inv, mul_comm _ (inv c), mul_finSum]
   apply finSum_congr
@@ -6277,7 +6288,7 @@ theorem m38_cumTrajectorySum_telescope (E d : Nat → F)
         sub_add_sub_cancel (E (k + 1)) (E k) (E 0)]
 
 /-- Helper (`m38_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
-theorem m38_cumTrajectorySum_add (f g : Nat → F) :
+private theorem m38_cumTrajectorySum_add (f g : Nat → F) :
     ∀ K : Nat, cumTrajectorySum (fun k => f k + g k) K =
       cumTrajectorySum f K + cumTrajectorySum g K
   | 0 => (add_zero (0 : F)).symm
@@ -6288,7 +6299,7 @@ theorem m38_cumTrajectorySum_add (f g : Nat → F) :
     exact add_add_add_comm _ _ _ _
 
 /-- Helper (`m38_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
-theorem m38_cumTrajectorySum_neg (f : Nat → F) :
+private theorem m38_cumTrajectorySum_neg (f : Nat → F) :
     ∀ K : Nat, cumTrajectorySum (fun k => -(f k)) K = -(cumTrajectorySum f K)
   | 0 => (neg_zero (F := F)).symm
   | k + 1 => by
@@ -6298,7 +6309,7 @@ theorem m38_cumTrajectorySum_neg (f : Nat → F) :
     exact (neg_add _ _).symm
 
 /-- Helper (`m38_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
-theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
+private theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
     ∀ K : Nat, c * cumTrajectorySum f K = cumTrajectorySum (fun k => c * f k) K
   | 0 => mul_zero c
   | k + 1 => by
@@ -6307,7 +6318,7 @@ theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
     rw [mul_add, m38_mul_cumTrajectorySum c f k]
 
 /-- Helper (`m38_diff_sq`): `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -6316,7 +6327,7 @@ theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Helper (`m38_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. -/
-theorem m38_sub_mul_sub (a b c d : F) :
+private theorem m38_sub_mul_sub (a b c d : F) :
     (a - b) * (c - d) = (a * c + b * d) - (a * d + b * c) := by
   calc (a - b) * (c - d)
     _ = (a - b) * c - (a - b) * d := mul_sub (a - b) c d
@@ -6328,7 +6339,7 @@ theorem m38_sub_mul_sub (a b c d : F) :
     _ = (a * c + b * d) - (a * d + b * c) := by rw [add_comm (b * c) (a * d)]
 
 /-- Helper (`m38_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. -/
-theorem m38_add_mul_add (a b c d : F) :
+private theorem m38_add_mul_add (a b c d : F) :
     (a + b) * (c + d) = (a * c + b * d) + (a * d + b * c) := by
   calc (a + b) * (c + d)
     _ = (a * c + b * c) + (a * d + b * d) := by rw [mul_add, add_mul, add_mul]
@@ -6496,7 +6507,7 @@ theorem m38_cwedge_rot_scale (c s uX uY vX vY : F) :
 
 /-- Helper (`m38_brahmagupta_fibonacci`):
     Norm-squared multiplicativity `sq (c1 * c2 - s1 * s2) + sq (s1 * c2 + c1 * s2) = (sq c1 + sq s1) * (sq c2 + sq s2)`. -/
-theorem m38_brahmagupta_fibonacci (c1 s1 c2 s2 : F) :
+private theorem m38_brahmagupta_fibonacci (c1 s1 c2 s2 : F) :
     sq (c1 * c2 - s1 * s2) + sq (s1 * c2 + c1 * s2) =
       (sq c1 + sq s1) * (sq c2 + sq s2) :=
   m38_cdot_rot_scale c1 s1 c2 s2 c2 s2
@@ -7636,37 +7647,37 @@ def m39_powF (a : F) : Nat → F
 
 /-! ### Local Field & Finite-Sum Algebraic Helpers (`m39_` prefixed) -/
 
-theorem m39_two_mul (a : F) : 2 * a = a + a := by
+private theorem m39_two_mul (a : F) : 2 * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m39_mul_two (a : F) : a * 2 = a + a := by
+private theorem m39_mul_two (a : F) : a * 2 = a + a := by
   rw [mul_comm, m39_two_mul]
 
-theorem m39_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
+private theorem m39_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
   show (1 + 1) + (1 + 1) = (1 + 1) * 2
   rw [add_mul, one_mul]
   rfl
 
-theorem m39_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m39_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m39_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m39_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m39_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m39_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m39_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m39_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m39_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m39_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m39_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m39_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   calc inv (a * b) * (a * b)
@@ -7675,28 +7686,28 @@ theorem m39_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m39_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m39_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m39_inv_mul hb hd, mul_mul_mul_comm]
 
-theorem m39_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m39_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m39_div_mul_div hb hb
 
-theorem m39_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m39_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m39_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m39_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m39_sq_zero : sq (0 : F) = 0 := by
+private theorem m39_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m39_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m39_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, mul_comm b k]
   exact h
@@ -7709,17 +7720,17 @@ theorem m39_mul_eq_zero_iff_right {k x : F} (hk : k ≠ 0) : k * x = 0 ↔ x = 0
   · intro h
     rw [h, mul_zero]
 
-theorem m39_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m39_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m39_nonneg_of_mul_pos_left {k x : F} (hk : (0 : F) < k) (h : (0 : F) ≤ k * x) :
+private theorem m39_nonneg_of_mul_pos_left {k x : F} (hk : (0 : F) < k) (h : (0 : F) ≤ k * x) :
     (0 : F) ≤ x := by
   have h1 : (0 : F) ≤ inv k * (k * x) := mul_nonneg (le_of_lt (inv_pos hk)) h
   rw [← mul_assoc, inv_mul_cancel (ne_of_gt hk), one_mul] at h1
   exact h1
 
-theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
+private theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -7729,14 +7740,14 @@ theorem m39_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
     _ = (a * a + (a * b + a * b)) + b * b := by rw [add_assoc (a * a) (a * b) (a * b)]
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← m39_two_mul (a * b)]
 
-theorem m39_sq_sub (a b : F) : sq (a - b) = (sq a - 2 * (a * b)) + sq b := by
+private theorem m39_sq_sub (a b : F) : sq (a - b) = (sq a - 2 * (a * b)) + sq b := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (sq a + 2 * (a * (-b))) + sq (-b) := m39_sq_add a (-b)
     _ = (sq a - 2 * (a * b)) + sq b := by
         rw [mul_neg a b, mul_neg 2 (a * b), ← sub_eq_add_neg (sq a) (2 * (a * b)), m39_sq_neg]
 
-theorem m39_sq_add_sub_sq_sub (a b : F) : sq (a + b) - sq (a - b) = 4 * (a * b) := by
+private theorem m39_sq_add_sub_sq_sub (a b : F) : sq (a + b) - sq (a - b) = 4 * (a * b) := by
   have h1 : ((sq a + 2 * (a * b)) + sq b) - ((sq a - 2 * (a * b)) + sq b) =
       (sq a + 2 * (a * b)) - (sq a - 2 * (a * b)) := by
     calc ((sq a + 2 * (a * b)) + sq b) - ((sq a - 2 * (a * b)) + sq b)
@@ -7762,7 +7773,7 @@ theorem m39_sq_sub_add_four_mul (a b : F) : sq (a - b) + 4 * (a * b) = sq (a + b
 theorem m39_sq_sub_sub_sq_add (a b : F) : sq (a - b) - sq (a + b) = -(4 * (a * b)) := by
   rw [← neg_sub (sq (a + b)) (sq (a - b)), m39_sq_add_sub_sq_sub]
 
-theorem m39_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m39_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -8019,7 +8030,7 @@ theorem m39_finSum_two (f : Fin 2 → F) :
   show (0 + f ⟨0, _⟩) + f ⟨1, _⟩ = f ⟨0, m39_fin2_lt0⟩ + f ⟨1, m39_fin2_lt1⟩
   rw [zero_add]
 
-theorem m39_half_add_half : (1 : F) / 2 + (1 : F) / 2 = 1 := by
+private theorem m39_half_add_half : (1 : F) / 2 + (1 : F) / 2 = 1 := by
   rw [← m39_add_div 1 1 2]
   exact m39_div_self two_ne_zero
 
@@ -9639,24 +9650,24 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 40.1 Algebraic, Quadratic, & Finite-Sum Foundation Helpers (`m40_*`) -/
 
-theorem m40_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m40_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m40_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m40_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m40_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m40_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m40_two_mul]
 
-theorem m40_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m40_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m40_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m40_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m40_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m40_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -9668,7 +9679,7 @@ theorem m40_sq_neg_sub (x y : F) : sq (y - x) = sq (x - y) := by
   unfold sq
   rw [← neg_sub x y, neg_mul_neg]
 
-theorem m40_sq_add_expand (a b : F) :
+private theorem m40_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
   unfold sq
   calc (a + b) * (a + b)
@@ -9678,7 +9689,7 @@ theorem m40_sq_add_expand (a b : F) :
     _ = (a * a + b * b) + (a * b + a * b) := by
         rw [add_comm (a * b) (b * b), add_add_add_comm]
 
-theorem m40_sq_diff_expand (a b : F) :
+private theorem m40_sq_diff_expand (a b : F) :
     sq b - sq a = sq (b - a) + (a * (b - a) + a * (b - a)) := by
   have h_exp : sq b = (sq (b - a) + (a * (b - a) + a * (b - a))) + sq a := by
     calc sq b
@@ -9691,7 +9702,7 @@ theorem m40_sq_diff_expand (a b : F) :
               ← add_assoc (sq (b - a)) (a * (b - a) + a * (b - a)) (sq a)]
   rw [h_exp, add_sub_cancel]
 
-theorem m40_weighted_sq_diff (w a b : F) :
+private theorem m40_weighted_sq_diff (w a b : F) :
     w * sq b - w * sq a =
       w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
   calc w * sq b - w * sq a
@@ -9702,7 +9713,7 @@ theorem m40_weighted_sq_diff (w a b : F) :
     _ = w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
         rw [← mul_assoc w a (b - a)]
 
-theorem m40_sub_sub_sub_comm (a b c d : F) :
+private theorem m40_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b, sub_eq_add_neg c d,
       neg_add c (-d), neg_neg d,
@@ -9710,17 +9721,17 @@ theorem m40_sub_sub_sub_comm (a b c d : F) :
       neg_add b (-d), neg_neg d]
   exact add_add_add_comm a (-b) (-c) d
 
-theorem m40_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
+private theorem m40_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
   rw [sub_eq_add_neg (-a) (-b), ← neg_add a (-b), ← sub_eq_add_neg a b]
 
-theorem m40_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m40_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
     rw [← heq]
     exact hab
 
-theorem m40_add_eq_zero_of_nonneg {a b : F}
+private theorem m40_add_eq_zero_of_nonneg {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   have ha0 : a = 0 := by
@@ -9735,7 +9746,7 @@ theorem m40_add_eq_zero_of_nonneg {a b : F}
     exact hab
   exact ⟨ha0, hb0⟩
 
-theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
+private theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
     (hf : ∀ i : Fin n, (0 : F) ≤ f i) (hsum : finSum n f = 0) :
     ∀ i : Fin n, f i = 0 := by
   intro i
@@ -9746,7 +9757,7 @@ theorem m40_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
     rw [hsum] at h_gt
     exact False.elim (OrderedField.lt_irrefl 0 h_gt)
 
-theorem m40_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m40_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun hx => OrderedField.lt_irrefl 0 (hx ▸ hlt)
@@ -10714,7 +10725,7 @@ theorem m40_ite_add (p : Prop) [inst : Decidable p] (a b : F) :
   | isFalse _ => exact (add_zero (0 : F)).symm
   | isTrue _  => rfl
 
-theorem m40_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m40_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero (0 : F)).symm
@@ -10732,7 +10743,7 @@ theorem m40_ite_zero (p : Prop) [inst : Decidable p] :
   | isFalse _ => rfl
   | isTrue _  => rfl
 
-theorem m40_divergence_add {V E : Nat}
+private theorem m40_divergence_add {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e + i2 e) v = divergence G i1 v + divergence G i2 v := by
   unfold divergence
@@ -10749,7 +10760,7 @@ theorem m40_divergence_add {V E : Nat}
         exact (sub_add_sub_comm _ _ _ _).symm
     _ = divergence G i1 v + divergence G i2 v := finSum_add E _ _
 
-theorem m40_divergence_sub {V E : Nat}
+private theorem m40_divergence_sub {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e - i2 e) v = divergence G i1 v - divergence G i2 v := by
   unfold divergence
@@ -10792,7 +10803,7 @@ theorem m40_divergence_zero {V E : Nat} (G : CircuitGraph V E) (v : Fin V) :
         rw [m40_ite_zero (G.src e = v), m40_ite_zero (G.dst e = v), sub_self]
     _ = 0 := finSum_zero E
 
-theorem m40_coboundary_sub {V E : Nat}
+private theorem m40_coboundary_sub {V E : Nat}
     (G : CircuitGraph V E) (phi1 phi2 : Fin V → F) (e : Fin E) :
     coboundary G (fun v => phi1 v - phi2 v) e =
       coboundary G phi1 e - coboundary G phi2 e := by
@@ -10806,7 +10817,7 @@ theorem m40_coboundary_neg {V E : Nat}
   unfold coboundary
   exact m40_neg_sub_neg (phi (G.src e)) (phi (G.dst e))
 
-theorem m40_thomson_pythagorean {V E : Nat}
+private theorem m40_thomson_pythagorean {V E : Nat}
     (G : CircuitGraph V E) (R i_true i_trial : Fin E → F) (phi : Fin V → F)
     (h_ohm : ∀ e : Fin E, R e * i_true e = coboundary G phi e)
     (h_div_eq : ∀ w : Fin V, divergence G i_trial w = divergence G i_true w) :
@@ -11409,13 +11420,13 @@ def pvOptoCellHeat (E_ph q_e v dN Q_nonrad : F) : F :=
 def pvOptoEntropyProd (E_ph q_e v dN Q_nonrad T_cell T_sun : F) : F :=
   pvOptoCellHeat E_ph q_e v dN Q_nonrad / T_cell - (E_ph * dN) / T_sun
 
-theorem m41_zero_sub (a : F) : (0 : F) - a = -a := by
+private theorem m41_zero_sub (a : F) : (0 : F) - a = -a := by
   rw [sub_eq_add_neg, zero_add]
 
 theorem m41_sub_sub_eq_add_sub (a b c : F) : a - (b - c) = (a + c) - b := by
   rw [sub_eq_add_neg a (b - c), neg_sub, sub_eq_add_neg c b, ← add_assoc, ← sub_eq_add_neg]
 
-theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
+private theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
   calc (a - b) - (a - c)
     _ = (a + (-b)) + (-(a + (-c))) := by
         rw [sub_eq_add_neg a b, sub_eq_add_neg a c, sub_eq_add_neg]
@@ -11424,7 +11435,7 @@ theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := b
     _ = 0 + (c + (-b)) := by rw [add_neg_cancel a, add_comm (-b) c]
     _ = c - b := by rw [zero_add, ← sub_eq_add_neg]
 
-theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
+private theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
@@ -11436,12 +11447,12 @@ theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     rw [← heq]
     exact h1
 
-theorem m41_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) :
+private theorem m41_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) :
     a + c < b + d := by
   rw [add_comm a c, add_comm b d]
   exact m41_add_lt_add_of_lt_of_le hcd hab
 
-theorem m41_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
+private theorem m41_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [add_zero, neg_add_cancel] at h
   exact h
@@ -11451,7 +11462,7 @@ theorem m41_neg_nonpos_of_nonneg {a : F} (ha : (0 : F) ≤ a) : -a ≤ 0 := by
   rw [neg_zero] at h
   exact h
 
-theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
+private theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
     a * b < 0 := by
   have hpos : (0 : F) < (-a) * b := OrderedField.mul_pos (neg_pos_of_neg ha) hb
   rw [neg_mul] at hpos
@@ -11459,23 +11470,23 @@ theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
   rw [neg_neg] at hlt
   exact hlt
 
-theorem m41_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
+private theorem m41_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
     a * b < 0 := by
   rw [mul_comm]
   exact m41_mul_neg_of_neg_of_pos hb ha
 
-theorem m41_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m41_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m41_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m41_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m41_mul_le_mul_of_nonneg_left hab hc
 
-theorem m41_pos_of_mul_pos_left {a b : F} (hab : (0 : F) < a * b) (ha : (0 : F) < a) :
+private theorem m41_pos_of_mul_pos_left {a b : F} (hab : (0 : F) < a * b) (ha : (0 : F) < a) :
     (0 : F) < b := by
   have hinv : (0 : F) < inv a := inv_pos ha
   have hm : (0 : F) < inv a * (a * b) := OrderedField.mul_pos hinv hab
@@ -11489,7 +11500,7 @@ theorem m41_nonneg_of_mul_nonneg_right {a b : F} (hab : (0 : F) ≤ a * b) (hb :
   rw [mul_assoc, mul_inv_cancel (ne_of_gt hb), mul_one] at hm
   exact hm
 
-theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
+private theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
     a ≤ b / c ↔ a * c ≤ b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -11502,7 +11513,7 @@ theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
     rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm
     exact hm
 
-theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
+private theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -11515,13 +11526,13 @@ theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm
     exact hm
 
-theorem m41_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m41_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m41_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m41_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m41_half_add_half (u : F) : u / 2 + u / 2 = u := by
+private theorem m41_half_add_half (u : F) : u / 2 + u / 2 = u := by
   apply eq_of_mul_right_cancel two_ne_zero
   calc (u / 2 + u / 2) * 2
     _ = (u / 2) * 2 + (u / 2) * 2 := add_mul _ _ 2
@@ -12464,26 +12475,26 @@ variable {F : Type u} [OrderedField F]
 /-! ### 42.0 Local Algebraic & Finite-Trajectory Helpers (`m42_*`) -/
 
 /-- Local helper (`m42_two_mul`): `2 * x = x + x` over any `OrderedField F`. -/
-theorem m42_two_mul (x : F) : 2 * x = x + x := by
+private theorem m42_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Local helper (`m42_mul_two`): `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m42_mul_two (x : F) : x * 2 = x + x := by
+private theorem m42_mul_two (x : F) : x * 2 = x + x := by
   rw [mul_comm, m42_two_mul]
 
 /-- Local helper (`m42_two_mul_two`): `(2 : F) * 2 = 4`. -/
-theorem m42_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m42_two_mul_two : (2 : F) * 2 = 4 := by
   show (1 + 1) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, add_mul, one_mul]
 
 /-- Local helper (`m42_three_add_one`): `(3 : F) + 1 = 4`. -/
-theorem m42_three_add_one : (3 : F) + 1 = 4 := by
+private theorem m42_three_add_one : (3 : F) + 1 = 4 := by
   show ((1 + 1) + 1) + 1 = (1 + 1) + (1 + 1)
   exact add_assoc (1 + 1) 1 1
 
 /-- Local helper (`m42_one_add_three`): `(1 : F) + 3 = 4`. -/
-theorem m42_one_add_three : (1 : F) + 3 = 4 := by
+private theorem m42_one_add_three : (1 : F) + 3 = 4 := by
   rw [add_comm, m42_three_add_one]
 
 /-- Local helper (`m42_four_sub_one`): `(4 : F) - 1 = 3`. -/
@@ -12491,7 +12502,7 @@ theorem m42_four_sub_one : (4 : F) - 1 = 3 := by
   rw [← m42_three_add_one, add_sub_cancel]
 
 /-- Local helper (`m42_diff_sq`): `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -12500,38 +12511,38 @@ theorem m42_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Local helper (`m42_sum_mul_diff`): `(a + b) * (a - b) = sq a - sq b`. -/
-theorem m42_sum_mul_diff (a b : F) : (a + b) * (a - b) = sq a - sq b := by
+private theorem m42_sum_mul_diff (a b : F) : (a + b) * (a - b) = sq a - sq b := by
   rw [mul_comm, m42_diff_sq]
 
 /-- Local helper (`m42_add_div`): `(a + b) / c = a / c + b / c`. -/
-theorem m42_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m42_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_sub_div`): `(a - b) / c = a / c - b / c`. -/
-theorem m42_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m42_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_neg_div`): `(-a) / b = -(a / b)`. -/
-theorem m42_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m42_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
 /-- Local helper (`m42_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m42_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m42_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Local helper (`m42_div_nonneg`): `0 ≤ a / b` whenever `0 ≤ a` and `0 < b`. -/
-theorem m42_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m42_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Local helper (`m42_neg_lt_zero_of_pos`): `0 < x → -x < 0`. -/
-theorem m42_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
+private theorem m42_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
   have h := OrderedField.add_lt_add_left hx (-x)
   rw [neg_add_cancel, add_zero] at h
   exact h
 
 /-- Local helper (`m42_half_div_two`): `(a / 2) / 2 = a / 4`. -/
-theorem m42_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
+private theorem m42_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
   apply eq_of_mul_right_cancel four_ne_zero
   rw [div_mul_cancel a four_ne_zero, ← m42_two_mul_two,
       ← mul_assoc ((a / 2) / 2) 2 2,
@@ -12558,7 +12569,7 @@ theorem m42_half_diff_sq (x0 x1 : F) :
 
 /-- Local helper (`m42_finSum_telescope_fwd`): forward finite-difference telescoping
     `∑_{k < K} (f (k + 1) - f k) = f K - f 0`. -/
-theorem m42_finSum_telescope_fwd : ∀ (K : Nat) (f : Nat → F),
+private theorem m42_finSum_telescope_fwd : ∀ (K : Nat) (f : Nat → F),
     finSum K (fun k => f (k.val + 1) - f k.val) = f K - f 0
   | 0, f => (sub_self (f 0)).symm
   | n + 1, f => by
@@ -13960,39 +13971,39 @@ def spatialWaveAtten (dR dG Z0 : F) : F :=
 def pupinLoadingInductance (dR dG dL dC : F) : F :=
   (dR * dC - dL * dG) / dG
 
-theorem m43_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m43_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m43_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m43_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
-theorem m43_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m43_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m43_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m43_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
-theorem m43_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m43_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
-theorem m43_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m43_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv]
 
-theorem m43_div_mul_assoc (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m43_div_mul_assoc (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv a b, mul_assoc a (inv b) c, mul_comm (inv b) c,
       ← mul_assoc a c (inv b), ← div_eq_mul_inv]
 
-theorem m43_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m43_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m43_zero_div (a : F) : (0 : F) / a = 0 := by
+private theorem m43_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m43_four_sub (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m43_four_sub (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   have h_neg_sub : b - d = -((-b) + d) := by
     rw [neg_add, neg_neg, ← sub_eq_add_neg]
   calc (a - b) - (c - d)
@@ -14003,7 +14014,7 @@ theorem m43_four_sub (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
     _ = (a - c) - (b - d) := by
         rw [h_neg_sub, sub_eq_add_neg (a - c) _, neg_neg, ← sub_eq_add_neg a c]
 
-theorem m43_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m43_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -14013,19 +14024,19 @@ theorem m43_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m43_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m43_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d,
       mul_mul_mul_comm a (inv b) c (inv d), ← m43_inv_mul hb hd, ← div_eq_mul_inv]
 
-theorem m43_sq_div (a b : F) (hb : b ≠ 0) :
+private theorem m43_sq_div (a b : F) (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b :=
   m43_div_mul_div a b a b hb hb
 
-theorem m43_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m43_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m43_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m43_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
   calc (a - b) * (a + b)
@@ -14034,7 +14045,7 @@ theorem m43_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m43_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m43_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = (a + b) + (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (a + a) + (b + (-b)) := add_add_add_comm a b a (-b)
@@ -14042,7 +14053,7 @@ theorem m43_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
     _ = a + a := add_zero (a + a)
     _ = 2 * a := (m43_two_mul a).symm
 
-theorem m43_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m43_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = (a + b) + (-(a + (-b))) := by rw [sub_eq_add_neg, sub_eq_add_neg]
     _ = (a + b) + ((-a) + b) := by rw [neg_add, neg_neg]
@@ -14051,7 +14062,7 @@ theorem m43_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
     _ = b + b := zero_add (b + b)
     _ = 2 * b := (m43_two_mul b).symm
 
-theorem m43_polarization_identity (a b : F) :
+private theorem m43_polarization_identity (a b : F) :
     sq (a + b) - sq (a - b) = 4 * (a * b) := by
   calc sq (a + b) - sq (a - b)
     _ = ((a + b) - (a - b)) * ((a + b) + (a - b)) := m43_diff_sq (a + b) (a - b)
@@ -14059,7 +14070,7 @@ theorem m43_polarization_identity (a b : F) :
     _ = (2 * 2) * (b * a) := mul_mul_mul_comm 2 b 2 a
     _ = 4 * (a * b) := by rw [m43_two_mul_two, mul_comm b a]
 
-theorem m43_parallelogram_sq (a b : F) :
+private theorem m43_parallelogram_sq (a b : F) :
     sq (a + b) + sq (a - b) = 2 * (sq a + sq b) := by
   unfold sq
   calc (a + b) * (a + b) + (a - b) * (a - b)
@@ -14097,7 +14108,7 @@ theorem m43_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
       _ = (c / d) * (d * b) := mul_assoc (c / d) d b
       _ = (c / d) * (b * d) := by rw [mul_comm d b]
 
-theorem m43_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m43_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   constructor
   · intro h
     cases OrderedField.lt_trichotomy x 0 with
@@ -14117,19 +14128,19 @@ theorem m43_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
     unfold sq
     rw [h, mul_zero]
 
-theorem m43_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m43_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m43_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m43_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq =>
     rw [heq]
     exact hbc
 
-theorem m43_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m43_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
@@ -14146,7 +14157,7 @@ theorem m43_pos_le_of_sq_le {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
   rw [hid]
   exact m43_div_nonneg (hyst_sub_nonneg_iff.mpr hsq) hsum_pos
 
-theorem m43_pos_lt_of_sq_lt {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
+private theorem m43_pos_lt_of_sq_lt {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
     (hsq : sq a < sq b) : a < b := by
   apply lt_of_sub_pos
   have hsum_pos : (0 : F) < b + a := add_pos hb ha

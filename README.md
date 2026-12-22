@@ -17,10 +17,10 @@ Every theorem is built bottom-up from `[OrderedField F]` (constructively witness
 ```bash
 ulimit -s unlimited
 
-# Unified 192-module proof graph (31,948 constants, 240,049 edges, 0 axioms)
-bash lean/verify_zero_axioms.sh --unified
+# Unified 192-module proof graph (32,161 constants, 227,585 edges, 0 axioms, 0 duplicates)
+bash lean/verify_zero_axioms.sh --unified --strict-audit
 
-# All 15 formal Lean hardware specs (14,851 constants, 0 axioms)
+# All 15 formal Lean hardware specs (14,902 constants, 0 axioms)
 bash lean/verify_zero_axioms.sh --specs
 
 # Core v1.76.0 monolith (5,050/5,050 #print axioms audits)
@@ -33,9 +33,9 @@ See [`lean/README.md`](lean/README.md) for standalone monograph targets (`--m175
 
 | Layer | Path | Scope |
 | :--- | :--- | :--- |
-| **Unified Proof Graph** | [`lean/FieldLean/All.lean`](lean/FieldLean/All.lean) | Single-spine unification of **192 modules** (`M01–M192`), `31,948` kernel-audited constants (`0` axioms, `-DwarningAsError=true`) |
+| **Unified Proof Graph** | [`lean/FieldLean/All.lean`](lean/FieldLean/All.lean) | Single-spine unification of **192 modules** (`M01–M192`), `32,161` kernel-audited constants (`0` axioms, `0` unused/echoed hyps, `0` duplicates, `-DwarningAsError=true`) |
 | **Core & Verification** | [`lean/FieldLean/`](lean/FieldLean/) · [`RationalModel.lean`](lean/FieldLean/RationalModel.lean) | `FieldLeanRat` ground model, `UniversalMath`, `Categorical` root kernel, `BottomUpDerivations`, `HardwareSerialization`, `Discovery` auditor |
-| **Bridges & Emergent Lifts** | [`Bridges/`](lean/FieldLean/Bridges/) · [`Emergent/`](lean/FieldLean/Emergent/) | `B01–B10` cross-domain bridges, `74` `DiscoveredTheorems`, and `22` `Emergent` modules lifting order-free laws to `GF5` & Weil 2-jets |
+| **Bridges & Emergent Lifts** | [`Bridges/`](lean/FieldLean/Bridges/) · [`Emergent/`](lean/FieldLean/Emergent/) | `B01–B11` cross-domain bridges (incl. `B11_CategoricalStockHub`), `67` `DiscoveredTheorems`, and `22` `Emergent` modules lifting order-free laws to `GF5` & Weil 2-jets |
 | **Formal Hardware Specs** | [`lean/specs/`](lean/specs/) | **15** formal `.lean` hardware specs (`Specs 01–15`) lowered over shared `M187–M189` IR bases |
 | **Monolith & Extracts** | [`lean/axiomatic_circuits.lean`](lean/axiomatic_circuits.lean) · [`lean/modules/`](lean/modules/) | Unpacked `v1.76.0` monolith (`M01–M176`, `6,769` theorems), `M175–M189` monographs, and `189` CI-synced module extracts |
 | **Catalogs & Preprints** | [`docs/THEOREM_ENCYCLOPEDIA_INDEX.md`](docs/THEOREM_ENCYCLOPEDIA_INDEX.md) · [`papers/`](papers/) | `192` per-module theorem catalogs ([`docs/theorems/`](docs/theorems/)), flagship & frontier preprints, and LaTeX sources |

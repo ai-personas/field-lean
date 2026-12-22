@@ -11,7 +11,7 @@ theorem m97_add_sub_add_cancel (x y z : F) : (x + y) - (y + z) = x - z := by
   rw [add_comm y z, ← sub_add_sub_comm x z y y, sub_self, add_zero]
 
 /-- Non-negativity of a quotient `a / b` when `0 ≤ a` and `0 < b`. -/
-theorem m97_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m97_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]; exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Common-denominator subtraction of fractions: `a / b - c / d = (a * d - c * b) / (b * d)`. -/
@@ -26,11 +26,11 @@ theorem m97_div_sub_div {a c b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a * d - c * b) / (b * d)) * (b * d) := (div_mul_cancel _ hbd).symm
 
 /-- Strict division monotonicity in the numerator for positive denominator `0 < c`. -/
-theorem m97_div_lt_div_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a / c < b / c := by
+private theorem m97_div_lt_div_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a / c < b / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c]; exact mul_lt_mul_of_pos_right hab (inv_pos hc)
 
 /-- Equivalence `a < b / c ↔ a * c < b` for positive denominator `0 < c`. -/
-theorem m97_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
+private theorem m97_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hm := mul_lt_mul_of_pos_right h hc
@@ -41,7 +41,7 @@ theorem m97_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a *
     exact hd
 
 /-- Equivalence `a / b < c ↔ a < c * b` for positive denominator `0 < b`. -/
-theorem m97_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b := by
+private theorem m97_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hm := mul_lt_mul_of_pos_right h hb
@@ -52,7 +52,7 @@ theorem m97_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a <
     exact hd
 
 /-- Strict reciprocal-denominator reversal: for `0 < a` and `0 < b1 < b2`, `a / b2 < a / b1`. -/
-theorem m97_div_lt_div_of_pos_of_lt_denom {a b1 b2 : F}
+private theorem m97_div_lt_div_of_pos_of_lt_denom {a b1 b2 : F}
     (ha : (0 : F) < a) (hb1 : (0 : F) < b1) (h12 : b1 < b2) : a / b2 < a / b1 := by
   have hb2 : (0 : F) < b2 := OrderedField.lt_trans hb1 h12
   apply lt_of_sub_pos
@@ -60,7 +60,7 @@ theorem m97_div_lt_div_of_pos_of_lt_denom {a b1 b2 : F}
   exact div_pos (OrderedField.mul_pos ha (sub_pos_of_lt h12)) (OrderedField.mul_pos hb1 hb2)
 
 /-- Weak reciprocal-denominator reversal: for `0 ≤ a` and `0 < b1 ≤ b2`, `a / b2 ≤ a / b1`. -/
-theorem m97_div_le_div_of_nonneg_of_le_denom {a b1 b2 : F}
+private theorem m97_div_le_div_of_nonneg_of_le_denom {a b1 b2 : F}
     (ha : (0 : F) ≤ a) (hb1 : (0 : F) < b1) (h12 : b1 ≤ b2) : a / b2 ≤ a / b1 := by
   have hb2 : (0 : F) < b2 := by
     cases (le_iff_lt_or_eq b1 b2).mp h12 with
@@ -1217,12 +1217,11 @@ def m97_maxwellStandardRCAdmittance (R_s C_s omega : F) : m97_ComplexPhasor F :=
     Swapping `R_x ↔ R_s` cancels ratio arms `R_1, R_2` and wire length `L_wire`, giving `R_x - R_s = ρ(x_2 - x_1)`. -/
 theorem m97_carey_foster_swap_eliminates_ratio_arms_and_wire_length
     {R_1 R_2 R_x R_s rho L_wire x_1 x_2 : F}
-    (hR2 : R_2 ≠ 0) (hD1 : R_s + rho * (L_wire - x_1) ≠ 0)
+    (hD1 : R_s + rho * (L_wire - x_1) ≠ 0)
     (hD2 : R_x + rho * (L_wire - x_2) ≠ 0) (hSum : R_x + R_s + rho * L_wire ≠ 0)
     (h_bal1 : R_1 / R_2 = (R_x + rho * x_1) / (R_s + rho * (L_wire - x_1)))
     (h_bal2 : R_1 / R_2 = (R_s + rho * x_2) / (R_x + rho * (L_wire - x_2))) :
     R_x - R_s = rho * (x_2 - x_1) := by
-  let _ := hR2
   let D1 := R_s + rho * (L_wire - x_1); let D2 := R_x + rho * (L_wire - x_2)
   let S := R_x + R_s + rho * L_wire
   have h_s1 : (R_1 / R_2) + 1 = S / D1 := by
@@ -1265,7 +1264,7 @@ theorem m97_carey_foster_swap_eliminates_ratio_arms_and_wire_length
     `R_x = (R_1 * R_4) / R_s` across ALL frequencies `ω`, paired with Carey Foster DC swap duality! -/
 theorem invented_m97_carey_foster_and_maxwell_wien_ac_dc_topological_bridge_duality
     {R_1 R_4 R_x L_x R_s C_s omega : F}
-    (hCs : (0 : F) < C_s) (hRs : (0 : F) < R_s) (homega : omega ≠ 0) :
+    (hCs : (0 : F) < C_s) (homega : omega ≠ 0) :
     let lhs := m97_maxwellUnknownCoilZ R_x L_x omega
     let rhs := m97_cMul (m97_cMul (m97_cReal R_1) (m97_cReal R_4))
                  (m97_maxwellStandardRCAdmittance R_s C_s omega)
@@ -1282,7 +1281,7 @@ theorem invented_m97_carey_foster_and_maxwell_wien_ac_dc_topological_bridge_dual
       R_1 / R_2 = (R_s + rho * x_2) / (R_x + rho * (L_wire - x_2)) →
       R_x - R_s = rho * (x_2 - x_1)) := by
   dsimp only
-  let _ := hRs; have hCs_ne : C_s ≠ 0 := ne_of_gt hCs
+  have hCs_ne : C_s ≠ 0 := ne_of_gt hCs
   have h_rhs_eval : ∀ w : F,
       m97_cMul (m97_cMul (m97_cReal R_1) (m97_cReal R_4))
         (m97_maxwellStandardRCAdmittance R_s C_s w) =
@@ -1327,7 +1326,7 @@ theorem invented_m97_carey_foster_and_maxwell_wien_ac_dc_topological_bridge_dual
         _ = (R_1 * R_4) * C_s := by rw [← hbal.2]
     rw [hbal.1, hL, ← mul_assoc w_any (R_1 * R_4) C_s, mul_comm w_any (R_1 * R_4), mul_assoc]
   exact ⟨h_iff, h_all_w, fun _ _ _ _ _ hR2 hD1 hD2 hS hb1 hb2 =>
-    m97_carey_foster_swap_eliminates_ratio_arms_and_wire_length hR2 hD1 hD2 hS hb1 hb2⟩
+    m97_carey_foster_swap_eliminates_ratio_arms_and_wire_length hD1 hD2 hS hb1 hb2⟩
 
 /-- Shunt arm resistance `R_sh = R_0 / (K - 1)` of a matched Bridged-T attenuator (`K > 1`). -/
 def m97_bridgedTShunt (R_0 K : F) : F := R_0 / (K - 1)
@@ -1501,4 +1500,3 @@ theorem invented_m97_concrete_braess_paradox_and_wheatstone_rational_witness :
          ⟨hw.2.2.2.1.mpr h_14_22, (hw.2.2.2.2 h_14_22).1⟩, h_mw, ⟨h_bt_sh, h_bt_br⟩⟩
 
 end CohenBraessElectricalTopologicalParadoxAndWheatstoneNullityModule
-

@@ -10,7 +10,7 @@ Self-contained `OrderedField` algebra helpers for 2-winding and 3-winding shared
 magnetic cores, Cramer inversion, positive-definite quadratic forms, and implicit-midpoint work.
 -/
 
-theorem m54_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m54_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun hx => OrderedField.lt_irrefl 0 (hx ▸ hlt)
@@ -39,7 +39,7 @@ theorem m54_nonneg_add_eq_zero_right {a b : F}
   rw [add_comm] at hab
   exact m54_nonneg_add_eq_zero_left hb ha hab
 
-theorem m54_eq_zero_of_mul_pos_left {c x : F}
+private theorem m54_eq_zero_of_mul_pos_left {c x : F}
     (hc : (0 : F) < c) (hx : c * x = 0) : x = 0 := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   apply eq_of_mul_right_cancel hc_ne
@@ -53,24 +53,24 @@ theorem m54_div_pos_eq_zero {a b : F}
     _ = 0 * b := by rw [h]
     _ = 0 := zero_mul b
 
-theorem m54_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m54_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m54_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m54_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m54_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m54_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m54_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
+private theorem m54_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m54_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m54_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
 
-theorem m54_sq_add (a b : F) :
+private theorem m54_sq_add (a b : F) :
     sq (a + b) = sq a + (2 * (a * b) + sq b) := by
   unfold sq
   have h2 : (2 : F) * (a * b) = a * b + a * b := by
@@ -84,7 +84,7 @@ theorem m54_sq_add (a b : F) :
     _ = a * a + ((a * b + a * b) + b * b) := by rw [← add_assoc (a * b) (a * b) (b * b)]
     _ = a * a + (2 * (a * b) + b * b) := by rw [← h2]
 
-theorem m54_sq_zero : sq (0 : F) = 0 := by
+private theorem m54_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
@@ -226,7 +226,9 @@ theorem invented_coupled_core_positive_definite_from_reluctance
     (0 : F) < m54_L2 c ∧
     (0 : F) < m54_det2 (m54_L1 c) (m54_L2 c) (m54_M c) ∧
     (∀ i1 i2 : F, (0 : F) ≤ m54_coupledEnergy2 c i1 i2) ∧
-    (∀ i1 i2 : F, m54_coupledEnergy2 c i1 i2 = 0 ↔ (i1 = 0 ∧ i2 = 0)) := by
+    (∀ i1 i2 : F, m54_coupledEnergy2 c i1 i2 = 0 ↔ (i1 = 0 ∧ i2 = 0)) ∧
+    (0 : F) < sq c.N1 / c.R_mag ∧
+    (0 : F) < sq c.N2 / c.R_mag := by
   have hR_ne : c.R_mag ≠ 0 := ne_of_gt hR
   have hL1_pos : (0 : F) < m54_L1 c := by
     unfold m54_L1
@@ -280,7 +282,7 @@ theorem invented_coupled_core_positive_definite_from_reluctance
       rw [hpair.1, hpair.2, mul_zero, mul_zero, add_zero, m54_sq_zero,
           mul_zero, mul_zero, add_zero, div_eq_mul_inv 0 c.R_mag, zero_mul,
           add_zero, div_eq_mul_inv 0 2, zero_mul]
-  exact ⟨hL1_pos, hL2_pos, hdet_pos, hE_nn, hE_zero_iff⟩
+  exact ⟨hL1_pos, hL2_pos, hdet_pos, hE_nn, hE_zero_iff, div_pos (sq_pos_of_ne_zero _hN1) hR, div_pos (sq_pos_of_ne_zero (ne_of_gt _hN2)) hR⟩
 
 /-!
 ### 54.3 Exact Waveform- and Duty-Cycle-Invariant Coupled-Inductor Zero-Ripple Steering
@@ -1246,7 +1248,8 @@ theorem invented_isolated_arbitrary_ratio_three_winding_zero_ripple
       m54_ThreeWindingFluxEqs c
         (dt * v_sw) (dt * ((c.N2 / c.N1) * v_sw)) (dt * v_sw)
         di1 di2 di3 ↔
-      (di1 = 0 ∧ di2 = 0 ∧ di3 = (dt / m54_L13 c) * v_sw)) := by
+      (di1 = 0 ∧ di2 = 0 ∧ di3 = (dt / m54_L13 c) * v_sw)) ∧
+    (0 : F) < c.N2 / c.N1 := by
   have hN1_pos : (0 : F) < c.N1 := OrderedField.lt_trans hN3_pos hN31
   have hN1_ne : c.N1 ≠ 0 := ne_of_gt hN1_pos
   have hlk3_pos : (0 : F) < c.L_lk3 := by
@@ -1266,7 +1269,7 @@ theorem invented_isolated_arbitrary_ratio_three_winding_zero_ripple
     have h_num : (c.N2 / c.N1) * (c.N1 * c.N3) = c.N2 * c.N3 := by
       rw [← mul_assoc (c.N2 / c.N1) c.N1 c.N3, div_mul_cancel c.N2 hN1_ne]
     rw [← m54_mul_div_assoc (c.N2 / c.N1) (c.N1 * c.N3) c.R_mag, h_num]
-  refine ⟨hlk3_pos, h_pd.2.2.1, ?_⟩
+  refine ⟨hlk3_pos, h_pd.2.2.1, ?_, div_pos _hN2_pos (OrderedField.lt_trans hN3_pos hN31)⟩
   intro dt v_sw di1 di2 di3
   have h_witness :
       m54_ThreeWindingFluxEqs c

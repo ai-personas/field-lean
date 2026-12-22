@@ -3731,4 +3731,104 @@ theorem m166_cots_gyrator_rlc_clock_sub_unity_tur_master_witness
     hS00, hLoc, hChiralGen theta1 theta2, hChiral4,
     hWorkVal, hHeatVal, hDiffVal, hEnv15, hTur79, hEnvLt, hLt1, hLt2⟩
 
+
+/-- **Wave-2 Bridge (`m166_gyrator_zero_power_tellegen_stock_bridge`)**:
+    Simultaneously certifies `M166` lossless gyrator-RLC clock zero power,
+    positive-semidefinite stored energy, and exact 5%-tolerance quadratic
+    power-transfer shielding `1 - (4 * r) / (1 + r)^2 = 1 / 1681` at
+    `r = 1 + 1/20`. Proved with zero axioms (`0 propext`). -/
+theorem m166_gyrator_zero_power_tellegen_stock_bridge
+    {F : Type u} [OrderedField F]
+    (P : m166_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C)
+    (q1 q2 i1 i2 : F) :
+    (m166_gyratorV1 P i2 * i1 + m166_gyratorV2 P i1 * i2 = 0) ∧
+    ((0 : F) ≤ m166_twoStoredEnergy P q1 q2 i1 i2) ∧
+    (let x : F := m153_natF 20
+     let r : F := 1 + (1 : F) / x
+     1 - ((m153_natF 4 * r) / ((1 + r) * (1 + r))) = (1 : F) / sq ((x + x) + 1)) := by
+  have h166 := m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC
+  refine ⟨h166.1 i1 i2, h166.2.2.2 q1 q2 i1 i2, ?_⟩
+  intro x r
+  have hx_pos : (0 : F) < x := by
+    have hNatPos : ∀ n : Nat, (0 : F) < m153_natF (n + 1) := by
+      intro n; induction n with
+      | zero => show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+      | succ k ih =>
+        show (0 : F) < m153_natF (k + 1) + 1
+        have h1 := OrderedField.add_lt_add_left ih (1 : F)
+        rw [add_zero, add_comm] at h1
+        exact OrderedField.lt_trans OrderedField.zero_lt_one h1
+    exact hNatPos 19
+  have hx_ne : x ≠ 0 := ne_of_gt hx_pos
+  have h41_pos : (0 : F) < (x + x) + 1 := by
+    have h1 := OrderedField.add_lt_add_left hx_pos x
+    rw [add_zero] at h1
+    have hxx := OrderedField.lt_trans hx_pos h1
+    have h2 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := F)) (x + x)
+    rw [OrderedField.add_zero] at h2
+    exact OrderedField.lt_trans hxx h2
+  have h41_ne : (x + x) + 1 ≠ 0 := ne_of_gt h41_pos
+  have h1r : (1 : F) + r = ((x + x) + 1) / x := by
+    show (1 : F) + (1 + 1 / x) = ((x + x) + 1) / x
+    apply (eq_div_iff_mul_eq hx_ne).2
+    rw [mul_add, mul_add, mul_one, mul_div_cancel_left _ hx_ne, add_assoc]
+  have hr : r = (x + 1) / x := by
+    show (1 : F) + 1 / x = (x + 1) / x
+    apply (eq_div_iff_mul_eq hx_ne).2
+    rw [mul_add, mul_one, mul_div_cancel_left _ hx_ne]
+  have h1r_ne : (1 : F) + r ≠ 0 := by
+    have hdiv_pos : (0 : F) < (1 : F) / x := div_pos OrderedField.zero_lt_one hx_pos
+    have h2_pos : (0 : F) < (1 : F) + 1 / x := by
+      have h1 := OrderedField.add_lt_add_left hdiv_pos (1 : F)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h1
+    have h3_pos : (0 : F) < (1 : F) + (1 + 1 / x) := by
+      have h1 := OrderedField.add_lt_add_left h2_pos (1 : F)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h1
+    exact ne_of_gt h3_pos
+  have hDenNe : ((1 : F) + r) * ((1 : F) + r) ≠ 0 := mul_ne_zero h1r_ne h1r_ne
+  have h41sq_ne : sq ((x + x) + 1) ≠ 0 := mul_ne_zero h41_ne h41_ne
+  have hSqx_ne : x * x ≠ 0 := mul_ne_zero hx_ne hx_ne
+  apply eq_of_mul_right_cancel hDenNe
+  rw [sub_mul, one_mul, div_mul_cancel _ hDenNe, h1r, hr]
+  apply eq_of_mul_right_cancel hSqx_ne
+  have hT1 : (((x + x) + 1) / x) * (((x + x) + 1) / x) * (x * x) =
+      ((x + x) + 1) * ((x + x) + 1) := by
+    rw [mul_mul_mul_comm, div_mul_cancel _ hx_ne]
+  have hT2 : (m153_natF 4 * ((x + 1) / x)) * (x * x) =
+      (m153_natF 4 * (x + 1)) * x := by
+    rw [← mul_assoc, mul_assoc (m153_natF 4), div_mul_cancel _ hx_ne]
+  have hT3 : ((1 : F) / sq ((x + x) + 1)) *
+      ((((x + x) + 1) / x) * (((x + x) + 1) / x)) * (x * x) = (1 : F) := by
+    rw [mul_assoc, hT1]; unfold sq; exact div_mul_cancel (1 : F) h41sq_ne
+  rw [sub_mul, hT3]
+  have hLHS_eq : ((((x + x) + 1) / x) * (((x + x) + 1) / x)) * (x * x) -
+      (m153_natF 4 * ((x + 1) / x)) * (x * x) =
+      ((x + x) + 1) * ((x + x) + 1) - (m153_natF 4 * (x + 1)) * x := by rw [hT1, hT2]
+  rw [hLHS_eq]
+  have h4_as : (m153_natF (F := F) 4) = (((1 : F) + 1) + 1) + 1 := by
+    show ((((0 : F) + 1) + 1) + 1) + 1 = (((1 : F) + 1) + 1) + 1; rw [zero_add]
+  rw [h4_as]
+  have h4x : ((((1 : F) + 1) + 1) + 1) * (x + 1) * x = (((x + x) + x) + x) * x + (((x + x) + x) + x) := by
+    have h4d : ∀ a : F, (((1 : F) + 1) + 1 + 1) * a = ((a + a) + a) + a := by
+      intro a; rw [add_mul, add_mul, add_mul, one_mul]
+    have hx1 : (x + 1) * x = x * x + x := by rw [add_mul, one_mul]
+    rw [h4d (x + 1), add_mul, add_mul, add_mul, hx1, add_mul, add_mul, add_mul]
+    rw [add_add_add_comm (x * x) x (x * x) x,
+        add_add_add_comm (x * x + x * x) (x + x) (x * x) x,
+        add_add_add_comm (x * x + x * x + x * x) (x + x + x) (x * x) x]
+  have hsq : ((x + x) + 1) * ((x + x) + 1) = ((((x + x) + x) + x) * x + (((x + x) + x) + x)) + 1 := by
+    have h4d : (((x + x) + x) + x) * x = ((x * x + x * x) + x * x) + x * x := by
+      rw [add_mul, add_mul, add_mul]
+    rw [h4d, add_mul, mul_add, mul_add, one_mul, mul_one]
+    rw [add_mul x x x, ← add_assoc (x * x + x * x) (x * x) (x * x),
+        add_assoc (x * x + x * x + x * x + x * x) (x + x) (x + x + 1),
+        ← add_assoc (x + x) (x + x) 1,
+        ← add_assoc (x + x) x x,
+        ← add_assoc]
+  rw [hsq, h4x, add_comm, add_sub_cancel]
+
+#print axioms m166_gyrator_zero_power_tellegen_stock_bridge
+
 end M166DualLyapunovGyratorRLCTURBreachModule

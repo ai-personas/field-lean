@@ -94,7 +94,7 @@ def m92_clausius_entropy_rate (P_heat T_amb : F) : F := P_heat / T_amb
 /-! ### Section 92.2: Exact OrderedField Rational, Quadratic, & Fraction Helpers -/
 
 /-- Doubling identity `2 * x = x + x` and `x * 2 = x + x`. -/
-theorem m92_two_mul (x : F) : (2 : F) * x = x + x ∧ x * 2 = x + x := by
+private theorem m92_two_mul (x : F) : (2 : F) * x = x + x ∧ x * 2 = x + x := by
   have h1 : (2 : F) * x = x + x := by
     show ((1 : F) + 1) * x = x + x
     rw [add_mul 1 1 x, one_mul]
@@ -107,13 +107,13 @@ theorem m92_four_eq_two_mul_two (x : F) : (2 : F) * 2 = 4 ∧ (4 : F) * x = 2 * 
   rw [← h22, mul_assoc]
 
 /-- Square of a quotient: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m92_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m92_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hsqb
   rw [div_mul_cancel _ hsqb]; unfold sq; rw [mul_mul_mul_comm (a / b) (a / b) b b, div_mul_cancel a hb]
 
 /-- Cross-multiplication characterization of fraction equality `a / b = c / d ↔ a * d = c * b`. -/
-theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   constructor
   · intro h
@@ -126,7 +126,7 @@ theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     rw [← mul_assoc (a / b) b d, div_mul_cancel a hb, h, mul_comm b d, ← mul_assoc (c / d) d b, div_mul_cancel c hd]
 
 /-- Exact difference of two fractions `(a / b) - (c / d) = (a * d - c * b) / (b * d)`. -/
-theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) - (c / d) = (a * d - c * b) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -134,7 +134,7 @@ theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
       mul_comm b d, ← mul_assoc (c / d) d b, div_mul_cancel c hd]
 
 /-- Cross-multiplication characterization of strict fraction inequality `a / b < c / d ↔ a * d < c * b`. -/
-theorem m92_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m92_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -184,7 +184,7 @@ theorem m92_binomial_sq_identities (a b : F) :
   exact ⟨h_add, h_sub, h_diff⟩
 
 /-- Exact Jacobi quadratic completion identity `sq (R_s + R_L) - 4 * (R_s * R_L) = sq (R_L - R_s)`. -/
-theorem m92_sq_add_sub_four_mul (R_s R_L : F) :
+private theorem m92_sq_add_sub_four_mul (R_s R_L : F) :
     sq (R_s + R_L) - 4 * (R_s * R_L) = sq (R_L - R_s) := by
   rw [(m92_binomial_sq_identities R_s R_L).1, (m92_binomial_sq_identities R_L R_s).2.1,
       mul_comm R_L R_s, (m92_four_eq_two_mul_two (R_s * R_L)).2, (m92_two_mul (2 * (R_s * R_L))).1]
@@ -962,7 +962,7 @@ theorem invented_m92_constant_flux_prime_mover_speed_torque_boost_breaks_fixed_v
     instantaneous burst power `P_burst = P_harv / D > M_mult * P_max` whenever `D * M_mult < 19 / 100`! -/
 theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_peak_burst
     {V_oc R_s T_cycle D M_mult : F}
-    (hVoc : V_oc ≠ 0) (hRs : (0 : F) < R_s) (hT : (0 : F) < T_cycle) (hD_pos : (0 : F) < D) (hM_pos : (0 : F) < M_mult) :
+    (hVoc : V_oc ≠ 0) (hRs : (0 : F) < R_s) (hT : (0 : F) < T_cycle) (hD_pos : (0 : F) < D) :
     let R_in := m92_nineteen * R_s
     let P_harv := m92_resistive_load_power V_oc R_s R_in
     let P_src := m92_resistive_source_power V_oc R_s R_in
@@ -982,7 +982,6 @@ theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_pe
   have h20_ne : (m92_twenty : F) ≠ 0 := ne_of_gt h20_pos
   have h100_ne : (m92_hundred : F) ≠ 0 := ne_of_gt h100_pos
   have h19_1_ne : (m92_nineteen : F) + 1 ≠ 0 := by rw [h19_1_20]; exact h20_ne
-  have _ := hM_pos
   have h_eff : m92_resistive_efficiency R_s (m92_nineteen * R_s) = m92_nineteen / m92_twenty := by
     rw [m92_efficiency_overmatched_formula hRs_ne h19_1_ne, h19_1_20]
   have h_pharv :
@@ -1029,7 +1028,7 @@ theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_pe
     sub-generators `(v_0 ≠ 0, r_0 > 0)`, total Jacobi power `N * sq v_0 / (4 * r_0)` is strictly
     invariant while reconfiguring `R_arr < R_load` lifts efficiency above `50%` (`η > 1 / 2` and `> 1 - eps`)! -/
 theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_matching
-    {v_0 r_0 R_load : F} (n_ser n_par : Nat) (hv0 : v_0 ≠ 0) (hr0 : (0 : F) < r_0) (hRL : (0 : F) < R_load) :
+    {v_0 r_0 R_load : F} (n_ser n_par : Nat) (hr0 : (0 : F) < r_0) (hRL : (0 : F) < R_load) :
     let N_ser := n_ser + 1
     let N_par := n_par + 1
     let V_arr := finSum N_ser (fun _ => v_0)
@@ -1043,7 +1042,6 @@ theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_mat
   have hNs_pos : (0 : F) < m92_nat (n_ser + 1) := (hnat.1 n_ser).2
   have hNp_pos : (0 : F) < m92_nat (n_par + 1) := (hnat.1 n_par).2
   have hNp_ne : (m92_nat (n_par + 1) : F) ≠ 0 := ne_of_gt hNp_pos
-  have _ := hv0
   rw [m92_finSum_const (n_ser + 1) v_0, m92_finSum_const (n_ser + 1) r_0]
   have hRarr_pos : (0 : F) < (m92_nat (n_ser + 1) * r_0) / m92_nat (n_par + 1) := div_pos (OrderedField.mul_pos hNs_pos hr0) hNp_pos
   have hRarr_ne : (m92_nat (n_ser + 1) * r_0) / m92_nat (n_par + 1) ≠ 0 := ne_of_gt hRarr_pos
@@ -1117,7 +1115,7 @@ theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_mat
     and achieves `η_sync = k / (k + 1) > 1 / 2` even inside `0 < V_gen ≤ 2 * V_d`! -/
 theorem invented_m92_active_regenerative_synchronous_rectifier_vs_diode_drop_efficiency
     {V_gen R_s V_d R_mos k : F}
-    (hVg : (0 : F) < V_gen) (hRs : (0 : F) < R_s) (hVd : (0 : F) < V_d) (hRmos : (0 : F) ≤ R_mos) (hk : (1 : F) < k) :
+    (hVg : (0 : F) < V_gen) (hRs : (0 : F) < R_s) (hRmos : (0 : F) ≤ R_mos) (hk : (1 : F) < k) :
     (V_gen ≤ 2 * V_d → ∀ I : F, (0 : F) < I → m92_diode_bridge_load_power V_gen R_s V_d I < 0) ∧
     (∀ I : F, (0 : F) < I → R_mos * I < V_d → m92_sync_bridge_load_power V_gen R_s R_mos I -
         m92_diode_bridge_load_power V_gen R_s V_d I = (2 * (V_d - R_mos * I)) * I ∧
@@ -1130,7 +1128,6 @@ theorem invented_m92_active_regenerative_synchronous_rectifier_vs_diode_drop_eff
      (0 : F) < m92_sync_bridge_load_power V_gen R_s R_mos I_opt ∧
      m92_sync_bridge_efficiency V_gen R_s R_mos I_opt = k / (k + 1) ∧
      (1 : F) / 2 < m92_sync_bridge_efficiency V_gen R_s R_mos I_opt) := by
-  have _ := hVd
   refine ⟨?_, ?_, ?_⟩
   · intro h_dead I hI
     unfold m92_diode_bridge_load_power
@@ -1469,4 +1466,3 @@ theorem invented_m92_concrete_90pct_efficiency_2p34x_power_dominance_rational_wi
   rw [← h_234_ratio, ← hPcomp_90] at hm; exact hm
 
 end ShatteringFiftyPercentMaximumPowerTransferEfficiencyDogmaModule
-

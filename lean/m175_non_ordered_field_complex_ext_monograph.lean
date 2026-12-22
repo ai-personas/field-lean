@@ -7762,6 +7762,163 @@ end M175GaussianRationalBenchWitness
 
 end M175NonOrderedFieldAndComplexExtModule
 
+
+section M175Wave2StockAndBruneLemmas
+
+private theorem w2_m175_real_parallelogram {F : Type u} [OrderedField F] (a b : F) :
+    sq (a + b) + sq (a - b) = 2 * (sq a + sq b) := by
+  have hplus : sq (a + b) = sq a + 2 * a * b + sq b := by
+    unfold sq
+    rw [mul_add, add_mul, add_mul, mul_comm b a]
+    have ht : (2 : F) = 1 + 1 := rfl
+    rw [ht, add_mul, one_mul, add_mul]
+    rw [add_assoc (a * a), ← add_assoc (a * b) (a * b) (b * b), ← add_assoc (a * a)]
+  have hminus : sq (a - b) = sq a - 2 * a * b + sq b := by
+    unfold sq
+    rw [mul_sub, sub_mul, sub_mul, mul_comm b a, sub_eq_add_neg, sub_eq_add_neg,
+        sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
+    have ht : (2 : F) = 1 + 1 := rfl
+    rw [ht, add_mul, one_mul, add_mul, neg_add]
+    rw [add_assoc (a * a), ← add_assoc (-(a * b)) (-(a * b)) (b * b), ← add_assoc (a * a)]
+  rw [hplus, hminus]
+  calc (sq a + 2 * a * b + sq b) + (sq a - 2 * a * b + sq b)
+    _ = ((sq a + 2 * a * b) + (sq a + -(2 * a * b))) + (sq b + sq b) := by
+        rw [sub_eq_add_neg, add_add_add_comm]
+    _ = ((sq a + sq a) + (2 * a * b + -(2 * a * b))) + (sq b + sq b) := by
+        rw [add_add_add_comm (sq a) (2 * a * b) (sq a) (-(2 * a * b))]
+    _ = (sq a + sq a) + (sq b + sq b) := by
+        rw [add_neg_cancel, add_zero]
+    _ = (sq a + sq b) + (sq a + sq b) := by
+        rw [add_add_add_comm]
+    _ = 2 * (sq a + sq b) := by
+        have ht : (2 : F) = 1 + 1 := rfl
+        rw [ht, add_mul, one_mul]
+
+/-- Parallelogram identity on `ComplexExt F` (Brune power-wave energy orthogonality). -/
+theorem m175_complex_parallelogram_identity {F : Type u} [OrderedField F]
+    (z w : ComplexExt F) :
+    ComplexExt.normSq (z + w) + ComplexExt.normSq (z - w) =
+      2 * (ComplexExt.normSq z + ComplexExt.normSq w) := by
+  change (sq (z.re + w.re) + sq (z.im + w.im)) + (sq (z.re - w.re) + sq (z.im - w.im)) =
+    2 * ((sq z.re + sq z.im) + (sq w.re + sq w.im))
+  rw [add_add_add_comm, w2_m175_real_parallelogram z.re w.re,
+      w2_m175_real_parallelogram z.im w.im, ← mul_add, add_add_add_comm]
+
+/-- Zero-division exact numerator identity for the real part of a parallel
+    combination `Z1 || Z2 = (Z1 * Z2) / (Z1 + Z2)` of complex impedances. -/
+theorem m175_brune_parallel_re_numerator_identity {F : Type u} [OrderedField F]
+    (Z1 Z2 : ComplexExt F) :
+    ((Z1 * Z2) * ComplexExt.conj (Z1 + Z2)).re =
+      Z1.re * ComplexExt.normSq Z2 + Z2.re * ComplexExt.normSq Z1 := by
+  change (Z1.re * Z2.re - Z1.im * Z2.im) * (Z1.re + Z2.re) -
+         (Z1.re * Z2.im + Z1.im * Z2.re) * (-(Z1.im + Z2.im)) =
+         Z1.re * (sq Z2.re + sq Z2.im) + Z2.re * (sq Z1.re + sq Z1.im)
+  unfold sq
+  rw [sub_eq_add_neg, mul_neg, neg_neg, sub_mul, mul_add, mul_add, mul_add,
+      add_mul, add_mul, mul_add, mul_add]
+  have h1 : Z1.re * Z2.re * Z1.re = Z2.re * (Z1.re * Z1.re) := by
+    rw [mul_comm Z1.re Z2.re, mul_assoc]
+  have h2 : Z1.re * Z2.re * Z2.re = Z1.re * (Z2.re * Z2.re) := by
+    rw [mul_assoc]
+  have h3 : Z1.im * Z2.im * Z1.re = Z1.re * (Z1.im * Z2.im) := by
+    rw [mul_comm]
+  have h4 : Z1.im * Z2.im * Z2.re = Z2.re * (Z1.im * Z2.im) := by
+    rw [mul_comm]
+  have h5 : Z1.re * Z2.im * Z1.im = Z1.re * (Z1.im * Z2.im) := by
+    rw [mul_assoc, mul_comm Z2.im Z1.im]
+  have h6 : Z1.re * Z2.im * Z2.im = Z1.re * (Z2.im * Z2.im) := by
+    rw [mul_assoc]
+  have h7 : Z1.im * Z2.re * Z1.im = Z2.re * (Z1.im * Z1.im) := by
+    rw [mul_comm Z1.im Z2.re, mul_assoc]
+  have h8 : Z1.im * Z2.re * Z2.im = Z2.re * (Z1.im * Z2.im) := by
+    rw [mul_comm Z1.im Z2.re, mul_assoc]
+  rw [h1, h2, h3, h4, h5, h6, h7, h8, sub_eq_add_neg, neg_add]
+  let A := Z2.re * (Z1.re * Z1.re)
+  let B := Z1.re * (Z2.re * Z2.re)
+  let C := Z1.re * (Z1.im * Z2.im)
+  let D := Z2.re * (Z1.im * Z2.im)
+  let E := Z1.re * (Z2.im * Z2.im)
+  let G := Z2.re * (Z1.im * Z1.im)
+  calc (A + B) + (-C + -D) + ((C + G) + (E + D))
+    _ = ((A + B) + (-C + -D)) + ((C + D) + (E + G)) := by
+        congr 1
+        rw [add_add_add_comm C G E D, add_comm G D, add_add_add_comm C E D G]
+    _ = ((A + B) + (E + G)) + ((-C + -D) + (C + D)) := by
+        rw [add_assoc (A + B), add_comm (-C + -D) (C + D + (E + G)),
+            add_assoc (C + D) (E + G) (-C + -D),
+            add_comm (C + D) ((E + G) + (-C + -D)),
+            add_assoc (E + G) (-C + -D) (C + D),
+            ← add_assoc (A + B) (E + G)]
+    _ = (A + B) + (E + G) := by
+        rw [add_add_add_comm (-C) (-D) C D, neg_add_cancel, neg_add_cancel, add_zero, add_zero]
+    _ = (B + E) + (A + G) := by
+        rw [add_comm A B, add_add_add_comm B A E G]
+    _ = Z1.re * (Z2.re * Z2.re + Z2.im * Z2.im) +
+        Z2.re * (Z1.re * Z1.re + Z1.im * Z1.im) := by
+        rw [← mul_add, ← mul_add]
+    _ = _ := by
+        rw [mul_add, mul_add]
+
+/-- Parallel combination of two passive complex stock impedances preserves
+    passivity in the exact Cayley/Brune numerator. -/
+theorem m175_brune_parallel_passive_numerator_nonneg {F : Type u} [OrderedField F]
+    (Z1 Z2 : ComplexExt F) (h1 : (0 : F) ≤ Z1.re) (h2 : (0 : F) ≤ Z2.re) :
+    (0 : F) ≤ ((Z1 * Z2) * ComplexExt.conj (Z1 + Z2)).re := by
+  rw [m175_brune_parallel_re_numerator_identity]
+  exact add_nonneg (mul_nonneg h1 (add_nonneg (sq_nonneg Z2.re) (sq_nonneg Z2.im)))
+                   (mul_nonneg h2 (add_nonneg (sq_nonneg Z1.re) (sq_nonneg Z1.im)))
+
+/-- Difference of cubes factorization in any `NonOrderedField K`. -/
+theorem m175_nonordered_sub_cubes {K : Type u} [NonOrderedField K] (a b : K) :
+    a * a * a - b * b * b = (a - b) * (a * a + a * b + b * b) := by
+  rw [NonOrderedField.sub_mul, NonOrderedField.mul_add, NonOrderedField.mul_add,
+      NonOrderedField.mul_add, NonOrderedField.mul_add]
+  have h1 : b * (a * a) = a * (a * b) := by
+    rw [NonOrderedField.mul_comm b (a * a), NonOrderedField.mul_assoc]
+  have h2 : b * (a * b) = a * (b * b) := by
+    rw [NonOrderedField.mul_comm b (a * b), NonOrderedField.mul_assoc,
+        NonOrderedField.mul_comm b b]
+  rw [h1, h2]
+  have ha1 : a * (a * a) = a * a * a := (NonOrderedField.mul_assoc a a a).symm
+  have hb1 : b * (b * b) = b * b * b := (NonOrderedField.mul_assoc b b b).symm
+  rw [ha1, hb1, NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg,
+      NonOrderedField.neg_add, NonOrderedField.neg_add]
+  let A := a * a * a
+  let B := a * (a * b)
+  let C := a * (b * b)
+  let D := b * b * b
+  calc A + -D
+    _ = (A + -D) + ((B + -B) + (C + -C)) := by
+        rw [NonOrderedField.add_neg_cancel, NonOrderedField.add_neg_cancel,
+            NonOrderedField.add_zero, NonOrderedField.add_zero]
+    _ = (A + (B + C)) + ((-B + -C) + -D) := by
+        have hBC : (B + -B) + (C + -C) = (B + C) + (-B + -C) := by
+          rw [NonOrderedField.add_assoc B (-B), NonOrderedField.add_comm (-B) (C + -C),
+              NonOrderedField.add_assoc C (-C) (-B), ← NonOrderedField.add_assoc B C,
+              NonOrderedField.add_comm (-C) (-B)]
+        rw [hBC, NonOrderedField.add_assoc A (-D),
+            NonOrderedField.add_comm (-D) ((B + C) + (-B + -C)),
+            NonOrderedField.add_assoc (B + C) (-B + -C) (-D),
+            ← NonOrderedField.add_assoc A (B + C)]
+    _ = (A + B + C) + (-B + -C + -D) := by
+        rw [← NonOrderedField.add_assoc A B C]
+
+/-- Direct series-RL stock component scattering identity bridging `OrderedField`
+    component values `(R, X = ωL)` to the Smith chart power-loss factor `1 - |Γ|²`. -/
+theorem m175_series_rl_smith_loss_factor {F : Type u} [OrderedField F]
+    (R X Z0 : F) (hZ0 : (0 : F) < Z0) (hR : (0 : F) ≤ R) :
+    1 - ComplexExt.normSq (m175_smith_gamma ⟨R, X⟩ Z0) =
+      (4 * Z0 * R) / (sq (R + Z0) + sq X) := by
+  have hd : (⟨R, X⟩ : ComplexExt F) + ComplexExt.ofReal Z0 ≠ ComplexExt.zero :=
+    (m175_smith_denom_pos_and_ne_zero_of_passive ⟨R, X⟩ Z0 hZ0 hR).2.2
+  have hm := m175_smith_one_sub_normSq_gamma_master_identity ⟨R, X⟩ Z0 hd
+  have hden : ComplexExt.normSq (⟨R, X⟩ + ComplexExt.ofReal Z0) = sq (R + Z0) + sq X := by
+    change sq (R + Z0) + sq (X + 0) = sq (R + Z0) + sq X
+    rw [add_zero]
+  rw [hm, hden]
+
+end M175Wave2StockAndBruneLemmas
+
 end AxiomaticCircuits
 
 -- ============================================================================
@@ -8009,3 +8166,8 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m175_bench_zobel_and_boucherot_ac_witness
 #print axioms AxiomaticCircuits.m175_bench_three_branch_complex_phasor_tellegen_poynting_master_witness
 #print axioms AxiomaticCircuits.m175_bench_conjugate_impedance_max_power_transfer_witness
+#print axioms AxiomaticCircuits.m175_complex_parallelogram_identity
+#print axioms AxiomaticCircuits.m175_brune_parallel_re_numerator_identity
+#print axioms AxiomaticCircuits.m175_brune_parallel_passive_numerator_nonneg
+#print axioms AxiomaticCircuits.m175_nonordered_sub_cubes
+#print axioms AxiomaticCircuits.m175_series_rl_smith_loss_factor

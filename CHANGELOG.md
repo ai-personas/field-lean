@@ -41,7 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added 22 zero-axiom Lean modules under `lean/FieldLean/Emergent/` lifting all 273 `OrderFreeLifter` theorems to `NonOrderedField K`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`, and composing `LiftAll × M190 × M191`, wired into `FieldLeanEmergent` and `FieldLean.All`.
 
 ### Changed
-- Expanded CI-verified totals to **192 modules (`M01–M192`)**, **10 categorical bridges (`B01–B10`)**, **15 formal `.lean` hardware specs**, **22 `FieldLean.Emergent` modules**, **85 SPICE packs (`465/465 PASS`)**, **27 Python verification oracles**, and **12 live HTML5 Web Labs**.
+- Expanded CI-verified totals to **192 modules (`M01–M192`)**, **11 categorical bridges (`B01–B11`, adding `B11_CategoricalStockHub`)**, **5 `FieldLeanVerification` modules** (`RationalModel`, `BottomUpDerivations`, `HardwareSerialization`, `FrontierAxiomAudit`, `CanonicalEquivalence`), **15 formal `.lean` hardware specs (`Specs 01–15` + 3 shared IR bases)**, **22 `FieldLean.Emergent` modules**, **32,161 strict-audited kernel constants** (`21,511` public user: `7,625` theorems + `12,395` definitions; `10,650` private; `227,585` edges; `0` axioms, `0` unused/echoed `Prop` hypotheses, `0` duplicate theorem types, `0` disconnected module prefixes, `0` extract drift across `Module_01..189`), **85 SPICE packs (`465/465 PASS`)**, **27 Python verification oracles**, and **12 live HTML5 Web Labs**.
 
 ## [1.89.0] - 2026-12-19
 
