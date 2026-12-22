@@ -2246,7 +2246,6 @@ theorem m161_constructive_zeno_joule_budget_and_half_barrier_breakout
         rw [h722_add, add_comm (m161_natF 625) (m161_natF 97), add_sub_cancel]
       rw [h722_sub]
       exact div_pos (m161_natF_succ_pos 96) (m161_natF_succ_pos 1249)
-    have _ := h_6_le_25
     cases (le_iff_lt_or_eq _ _).mp h_sq19_le with
     | inl hlt => exact OrderedField.lt_trans h_half_lt19 hlt
     | inr heq => rw [← heq]; exact h_half_lt19
@@ -2446,9 +2445,6 @@ theorem m161_marx_series_parallel_cochain_compression_identity
       apply m161_vec3_ext <;> (dsimp only [m161_sub3, m161_smul3]; rw [zero_mul, sub_zero])
     exact ⟨h_micro, h_macro⟩
 
-  have _ := h_emb0
-  have _ := h_emb1
-  have _ := h_emb2
   exact ⟨h_dot_eq, h_avg, h_damped, h_fixed⟩
 
 -- ============================================================================
@@ -3003,7 +2999,6 @@ theorem m161_cd4066_switched_rc_holonomy_rational_master_witness
     unfold sq; rw [mul_zero, mul_zero]; exact sq_nonneg _
   have h_zeno := m161_constructive_zeno_joule_budget_and_half_barrier_breakout 7 (0 : F) h0_le
 
-  have _ := h10_ne
   exact ⟨h_oct1, h_oct1_neg, h_oct2, h_C2, h_S2,
          h4cap.2.2.1, h4cap.2.2.2.1, h_comm_5_16, h_zeno.2.2.2.1, h_zeno.2.2.2.2⟩
 
