@@ -14,26 +14,26 @@ def waveFwd (Z0 v i : F) : F :=
 def waveBwd (Z0 v i : F) : F :=
   v - Z0 * i
 
-theorem m32_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m32_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [add_mul, one_mul]
 
-theorem m32_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m32_two_mul_two : (2 : F) * 2 = 4 := by
   show (2 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add, mul_one]
   rfl
 
-theorem m32_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m32_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m32_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m32_add_div (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← add_mul, ← div_eq_mul_inv]
 
-theorem m32_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m32_sub_div (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, ← sub_mul, ← div_eq_mul_inv]
 
-theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
   calc (a - b) * (a + b)
@@ -42,7 +42,7 @@ theorem m32_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
+private theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
   calc (a + b) + (a - b)
     _ = (a + b) + (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (a + a) + (b + (-b)) := add_add_add_comm a b a (-b)
@@ -50,7 +50,7 @@ theorem m32_sum_add_diff (a b : F) : (a + b) + (a - b) = 2 * a := by
     _ = a + a := add_zero (a + a)
     _ = 2 * a := (m32_two_mul a).symm
 
-theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
+private theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
   calc (a + b) - (a - b)
     _ = (a + b) + (-(a + (-b))) := by rw [sub_eq_add_neg, sub_eq_add_neg]
     _ = (a + b) + ((-a) + b) := by rw [neg_add, neg_neg]
@@ -59,7 +59,7 @@ theorem m32_sum_sub_diff (a b : F) : (a + b) - (a - b) = 2 * b := by
     _ = b + b := zero_add (b + b)
     _ = 2 * b := (m32_two_mul b).symm
 
-theorem m32_polarization_identity (a b : F) :
+private theorem m32_polarization_identity (a b : F) :
     sq (a + b) - sq (a - b) = 4 * (a * b) := by
   calc sq (a + b) - sq (a - b)
     _ = ((a + b) - (a - b)) * ((a + b) + (a - b)) := m32_diff_sq (a + b) (a - b)
@@ -67,7 +67,7 @@ theorem m32_polarization_identity (a b : F) :
     _ = (2 * 2) * (b * a) := mul_mul_mul_comm 2 b 2 a
     _ = 4 * (a * b) := by rw [m32_two_mul_two, mul_comm b a]
 
-theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -77,16 +77,16 @@ theorem m32_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m32_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m32_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d,
       mul_mul_mul_comm a (inv b) c (inv d), ← m32_inv_mul hb hd, ← div_eq_mul_inv]
 
-theorem m32_sq_div (a b : F) (hb : b ≠ 0) :
+private theorem m32_sq_div (a b : F) (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b :=
   m32_div_mul_div a b a b hb hb
 
-theorem m32_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m32_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- **Theorem 35.1 (`emergent_riemann_wave_reconstruction`)**:
