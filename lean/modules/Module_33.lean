@@ -5,7 +5,7 @@ section NonReciprocalHallGyratorCirculatorModule
 variable {F : Type u} [OrderedField F]
 
 /-- Local algebraic helper: `2 * x = x + x` over any `OrderedField F`. -/
-theorem m30_two_mul (x : F) : 2 * x = x + x := by
+private theorem m30_two_mul (x : F) : 2 * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
@@ -15,11 +15,11 @@ theorem m30_eq_of_two_mul_eq {a b : F} (h : 2 * a = 2 * b) : a = b := by
   rw [mul_comm a 2, h, mul_comm 2 b]
 
 /-- Local algebraic helper: `sq (a * b) = sq a * sq b`. -/
-theorem m30_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m30_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
 /-- Local algebraic helper: `(s + d) - (s - d) = 2 * d`. -/
-theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
+private theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
   calc (s + d) - (s - d)
     _ = (s + d) + (-(s + (-d))) := by rw [sub_eq_add_neg (s + d) (s - d), sub_eq_add_neg s d]
     _ = (s + d) + ((-s) + d) := by rw [neg_add, neg_neg]
@@ -29,7 +29,7 @@ theorem m30_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := by
     _ = 2 * d := (m30_two_mul d).symm
 
 /-- Local algebraic helper: `(g * x) / g = x` for `g ≠ 0`. -/
-theorem m30_mul_div_cancel_left_ne (x : F) {g : F} (hg : g ≠ 0) : (g * x) / g = x := by
+private theorem m30_mul_div_cancel_left_ne (x : F) {g : F} (hg : g ≠ 0) : (g * x) / g = x := by
   rw [mul_comm g x, mul_div_cancel_right x hg]
 
 /-- Local algebraic helper: cyclic 3-port wave numerator identity `y - (z - x) = x + (y - z)`. -/
