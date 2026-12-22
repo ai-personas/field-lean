@@ -1,7 +1,7 @@
 name = "field_lean"
 version = "1.92.1"
 srcDir = "lean"
-defaultTargets = ["AxiomaticCircuits", "FieldLeanHardwareDag", "FieldLeanSpecs", "FieldLeanEmergent", "FieldLean", "field_lean_discovery"]
+defaultTargets = ["AxiomaticCircuits", "FieldLeanHardwareDag", "FieldLeanSpecs", "FieldLeanVerification", "FieldLeanEmergent", "FieldLean", "field_lean_discovery"]
 
 # Enforce zero warnings and 128 MB worker thread stack for the 262k-line monolith
 moreLeanArgs = ["-DwarningAsError=true", "--tstack=131072"]
@@ -18,8 +18,8 @@ roots = ["axiomatic_circuits"]
 [[lean_lib]]
 name = "M175Monograph"
 # Standalone Module 175 monograph: NonOrderedField K & ComplexExt F
-# (8,011 lines, 631 total zero-axiom theorems = 538 M175 module [242 pub + 296 priv]
-#  + 93 inlined spine prelude [93 pub + 0 priv]; 242 #print axioms audits)
+# (8,173 lines, 637 total zero-axiom theorems = 544 M175 module [247 pub + 297 priv]
+#  + 93 inlined spine prelude [93 pub + 0 priv]; 247 #print axioms audits)
 # (lean/v176_zero_axiom_audit_summary.json records the 538 M175 module theorems)
 roots = ["m175_non_ordered_field_complex_ext_monograph"]
 
@@ -35,15 +35,15 @@ roots = ["m176_non_ordered_field_self_sustaining_generation_monograph"]
 [[lean_lib]]
 name = "M177Monograph"
 # Standalone Module 177 monograph: Zero-Axiom Categorical Root Foundation
-# (25,666 lines, 787 total zero-axiom theorems = 688 M177 module [85 pub + 603 priv]
-#  + 99 inlined spine prelude [92 pub + 7 priv]; 85 #print axioms audits)
+# (25,761 lines, 789 total zero-axiom theorems = 690 M177 module [87 pub + 603 priv]
+#  + 99 inlined spine prelude [92 pub + 7 priv]; 87 #print axioms audits)
 roots = ["m177_zero_axiom_categorical_root_foundation_monograph"]
 
 [[lean_lib]]
 name = "M178Monograph"
 # Standalone Module 178 monograph: Self-Powered, Scale-Invariant SBCG-CDI Water Filter
-# (2,129 lines, 131 total zero-axiom theorems = 31 M178 module [16 pub + 15 priv]
-#  + 100 inlined spine prelude [88 pub + 12 priv]; 16 #print axioms audits)
+# (2,129 lines, 131 total zero-axiom theorems = 32 M178 module [16 pub + 16 priv]
+#  + 99 inlined spine prelude [88 pub + 11 priv]; 16 #print axioms audits)
 roots = ["m178_sbcg_cdi_water_filter_monograph"]
 
 [[lean_lib]]
@@ -56,8 +56,8 @@ roots = ["m179_out_of_the_blue_gf5_vortex_water_filter"]
 [[lean_lib]]
 name = "M180Monograph"
 # Standalone Module 180 monograph: 3-Stage 100% Solid-State Water Purification System
-# (2,038 lines, 116 total zero-axiom theorems = 28 M180 module [10 pub + 18 priv]
-#  + 88 inlined spine prelude [86 pub + 2 priv]; 10 #print axioms audits)
+# (2,039 lines, 116 total zero-axiom theorems = 29 M180 module [10 pub + 19 priv]
+#  + 87 inlined spine prelude [86 pub + 1 priv]; 10 #print axioms audits)
 roots = ["m180_total_solid_state_water_purification_monograph"]
 
 [[lean_lib]]
@@ -77,15 +77,15 @@ roots = ["m182_zero_litho_bloch_sheet_seawater_intercalation_monograph"]
 [[lean_lib]]
 name = "M183Monograph"
 # Standalone Module 183 monograph: GF5-Boucherot 420 K Cosmic Space-Portal Environmental Cooling Skin
-# (5,308 lines, 265 total zero-axiom theorems = 164 M183 module [12 pub + 152 priv]
-#  + 101 inlined spine prelude [89 pub + 12 priv]; 12 #print axioms audits)
+# (5,306 lines, 265 total zero-axiom theorems = 165 M183 module [12 pub + 153 priv]
+#  + 100 inlined spine prelude [89 pub + 11 priv]; 12 #print axioms audits)
 roots = ["m183_gf5_boucherot_cosmic_space_portal_cooling_monograph"]
 
 [[lean_lib]]
 name = "M184Monograph"
 # Standalone Module 184 monograph: Six Emergent Cooling Paradoxes & Zero-Electricity Manley-Rowe Cooler
-# (5,672 lines, 287 total zero-axiom theorems = 186 M184 module [14 pub + 172 priv]
-#  + 101 inlined spine prelude [89 pub + 12 priv]; 14 #print axioms audits)
+# (5,672 lines, 287 total zero-axiom theorems = 187 M184 module [14 pub + 173 priv]
+#  + 100 inlined spine prelude [89 pub + 11 priv]; 14 #print axioms audits)
 roots = ["m184_emergent_impossible_cooling_monograph"]
 
 [[lean_lib]]
@@ -101,8 +101,8 @@ name = "M186Monograph"
 # Standalone Module 186 monograph: Categorical COTS-Stock One-Shot Circuit Synthesis,
 # Zero-Iteration Correct-by-Construction Compiler Functor, Single-SKU Euclidean Cauer Ladders,
 # Lossy-LC ESR Pre-Absorption, Weil 2-Jet 84x Cheap-Stock Tolerance Shielding & Fault-Immune Hardware
-# (18,759 lines, 666 total zero-axiom theorems = 552 M186 module [52 pub + 500 priv]
-#  + 114 inlined spine prelude [96 pub + 18 priv]; 52 #print axioms audits)
+# (18,838 lines, 676 total zero-axiom theorems = 554 M186 module [53 pub + 501 priv]
+#  + 122 inlined spine prelude [105 pub + 17 priv]; 55 #print axioms audits)
 roots = ["m186_categorical_stock_oneshot_synthesis_monograph"]
 
 [[lean_lib]]
@@ -110,8 +110,8 @@ name = "M187Monograph"
 # Standalone Module 187 monograph: Formalized Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler,
 # Monoidal Zero-DRC Multi-Layer PCB Copper Tiles, Trace R/L/C Pre-Absorption, HV Creepage Trenches,
 # 2 oz Heavy-Copper Ampacity, 1 kW ZVS LLC + Interleaved PFC SMPS & 1,048,576-Parameter Analog AI Crossbar
-# (21,155 lines, 661 total zero-axiom theorems = 547 M187 module [53 pub + 494 priv]
-#  + 114 inlined spine prelude [96 pub + 18 priv]; 53 #print axioms audits)
+# (21,270 lines, 674 total zero-axiom theorems = 552 M187 module [54 pub + 498 priv]
+#  + 122 inlined spine prelude [105 pub + 17 priv]; 59 #print axioms audits)
 roots = ["m187_lean_spec_to_gerber_foundry_compiler_monograph"]
 
 [[lean_lib]]
@@ -122,8 +122,8 @@ name = "M188Monograph"
 # Rational Biquad/State-Space/Switched-Cap, PWM/3-Phase/DAB Power Trees, Static CMOS + SAR/ΔΣ,
 # Left-Edge Manhattan Routing & Slicing Floorplans, CMOS gm/Id + A-B-B-A + Bandgap,
 # Sky130 PDK + 8-Byte Binary GDSII P-Cells, LVS/PEX & Chip-Package-Board Co-Design
-# (22,878 lines, 686 total zero-axiom theorems = 572 M188 module [52 pub + 520 priv]
-#  + 114 inlined spine prelude [96 pub + 18 priv]; 52 #print axioms audits)
+# (22,908 lines, 697 total zero-axiom theorems = 575 M188 module [51 pub + 524 priv]
+#  + 122 inlined spine prelude [105 pub + 17 priv]; 51 #print axioms audits)
 roots = ["m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph"]
 
 [[lean_lib]]
@@ -132,16 +132,16 @@ name = "M189Monograph"
 # NLDM + Logical Effort + OCV Static Timing Analysis (STA), Zero-Skew H-Tree + DME
 # Clock-Tree Synthesis (CTS), Sky130A Standard-Cell Placement/Routing + Analog Macro
 # Binary GDSII v6.0 Signoff, SPEF/SDF PEX, Scan DFT/ATPG & Companion COTS Power PCB
-# (24,794 lines, 814 total zero-axiom theorems = 700 M189 module [56 pub + 644 priv]
-#  + 114 inlined spine prelude [96 pub + 18 priv]; 56 #print axioms audits)
+# (24,823 lines, 822 total zero-axiom theorems = 700 M189 module [55 pub + 645 priv]
+#  + 122 inlined spine prelude [105 pub + 17 priv]; 55 #print axioms audits)
 roots = ["m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph"]
 
 [[lean_lib]]
 name = "FieldLeanHardwareDag"
 # Unified-kernel single-spine Lean 4 import DAG:
 # modules.Spine → modules.Module_186 → modules.Module_187 → modules.Module_188 → modules.Module_189
-# Interconnecting all 200 public theorems of M186-M189 + cross-module coherence witness
-# across a single shared OrderedField/NonOrderedField/m177_ECategory spine (201 #print axioms audits)
+# Interconnecting all 210 public theorems of M186-M189 + cross-module coherence witness
+# across a single shared OrderedField/NonOrderedField/m177_ECategory spine (211 #print axioms audits)
 roots = ["modules.Spine", "modules.Module_186", "modules.Module_187", "modules.Module_188", "modules.Module_189", "field_lean_hardware_dag"]
 
 [[lean_lib]]
@@ -243,7 +243,8 @@ roots = [
   "FieldLean.Bridges.B07_ConservationCOTS",
   "FieldLean.Bridges.B08_FrontierCohomology",
   "FieldLean.Bridges.B09_HardwareFoundryRTL",
-  "FieldLean.Bridges.B10_Topology3DIcFoundry"
+  "FieldLean.Bridges.B10_Topology3DIcFoundry",
+  "FieldLean.Bridges.B11_CategoricalStockHub"
 ]
 
 [[lean_lib]]
