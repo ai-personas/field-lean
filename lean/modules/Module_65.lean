@@ -6,58 +6,58 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part 0: Constructive `OrderedField` Arithmetic, Order & Signed-Integer Homomorphism Helpers -/
 
-theorem m65_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m65_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m65_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m65_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m65_two_mul]
 
-theorem m65_three_mul (x : F) : (3 : F) * x = x + x + x := by
+private theorem m65_three_mul (x : F) : (3 : F) * x = x + x + x := by
   calc (3 : F) * x
     _ = ((2 : F) + 1) * x := rfl
     _ = (2 : F) * x + (1 : F) * x := add_mul 2 1 x
     _ = x + x + x := by rw [m65_two_mul, one_mul]
 
-theorem m65_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
+private theorem m65_four_eq_two_mul_two : (4 : F) = 2 * 2 := by
   calc (4 : F)
     _ = (2 : F) + 2 := rfl
     _ = 2 * 2 := (m65_two_mul 2).symm
 
-theorem m65_three_add_one : (3 : F) + 1 = 4 := by
+private theorem m65_three_add_one : (3 : F) + 1 = 4 := by
   show ((1 : F) + 1 + 1) + 1 = (1 + 1) + (1 + 1)
   rw [add_assoc (1 + 1) 1 1]
 
 theorem m65_two_add_one : (2 : F) + 1 = 3 := rfl
 
-theorem m65_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m65_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
-theorem m65_sq_zero : sq (0 : F) = 0 := by
+private theorem m65_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
-theorem m65_zero_div (d : F) : (0 : F) / d = 0 := by
+private theorem m65_zero_div (d : F) : (0 : F) / d = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m65_div_self {d : F} (hd : d ≠ 0) : d / d = 1 := by
+private theorem m65_div_self {d : F} (hd : d ≠ 0) : d / d = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel hd]
 
-theorem m65_neg_div (a d : F) : -(a / d) = (-a) / d := by
+private theorem m65_neg_div (a d : F) : -(a / d) = (-a) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m65_div_add_div_same (a b d : F) : a / d + b / d = (a + b) / d := by
+private theorem m65_div_add_div_same (a b d : F) : a / d + b / d = (a + b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
 
-theorem m65_div_sub_div_same (a b d : F) : a / d - b / d = (a - b) / d := by
+private theorem m65_div_sub_div_same (a b d : F) : a / d - b / d = (a - b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
 
-theorem m65_mul_div_assoc (a b d : F) : a * (b / d) = (a * b) / d := by
+private theorem m65_mul_div_assoc (a b d : F) : a * (b / d) = (a * b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m65_div_mul_assoc (a d b : F) : (a / d) * b = (a * b) / d := by
+private theorem m65_div_mul_assoc (a d b : F) : (a / d) * b = (a * b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv d) b, ← mul_assoc]
 
 theorem m65_div_scale_left (a k d : F) (hk : k ≠ 0) (hd : d ≠ 0) :
@@ -90,11 +90,11 @@ theorem m65_sq_div_two_mul (a x : F) :
       _ = (a * a) * (x * x) := mul_mul_mul_comm a x a x
   rw [hL, hR]
 
-theorem m65_sub_add_sub_comm' (a b c d : F) :
+private theorem m65_sub_add_sub_comm (a b c d : F) :
     (a + c) - (b + d) = (a - b) + (c - d) :=
   (sub_add_sub_comm a b c d).symm
 
-theorem m65_nonneg_of_mul_pos_left {c x : F} (hc : (0 : F) < c) (h : (0 : F) ≤ c * x) :
+private theorem m65_nonneg_of_mul_pos_left {c x : F} (hc : (0 : F) < c) (h : (0 : F) ≤ c * x) :
     (0 : F) ≤ x := by
   have hm : (0 : F) ≤ inv c * (c * x) := mul_nonneg (le_of_lt (inv_pos hc)) h
   rw [← mul_assoc (inv c) c x, inv_mul_cancel (ne_of_gt hc), one_mul] at hm
@@ -106,26 +106,26 @@ theorem m65_pos_of_mul_pos_left {c x : F} (hc : (0 : F) < c) (h : (0 : F) < c * 
   rw [← mul_assoc (inv c) c x, inv_mul_cancel (ne_of_gt hc), one_mul] at hm
   exact hm
 
-theorem m65_div_lt_div_of_lt {a b d : F} (hd : (0 : F) < d) (h : a < b) :
+private theorem m65_div_lt_div_of_lt {a b d : F} (hd : (0 : F) < d) (h : a < b) :
     a / d < b / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact mul_lt_mul_of_pos_right h (inv_pos hd)
 
-theorem m65_neg_lt_neg {a b : F} (h : a < b) : -b < -a := by
+private theorem m65_neg_lt_neg {a b : F} (h : a < b) : -b < -a := by
   apply lt_of_sub_pos
   have hid : (-a) - (-b) = b - a := by
     rw [sub_eq_add_neg (-a) (-b), neg_neg, add_comm (-a) b, ← sub_eq_add_neg]
   rw [hid]
   exact sub_pos_of_lt h
 
-theorem m65_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m65_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
     rw [← heq]
     exact hab
 
-theorem m65_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m65_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   apply hyst_sub_nonneg_iff.mp
   rw [← sub_mul]
@@ -442,9 +442,9 @@ theorem invented_two_stage_grounded_rc_ladder_maximum_principle_nogo
         rw [add_mul ((C1 + a1) * (C2 + a2)) (a2 * C2) V_in,
             mul_comm (C1 + a1) (C2 + a2), mul_assoc (C2 + a2) (C1 + a1) V_in,
             add_mul C1 a1 V_in, mul_assoc a2 C2 V_in]
-      rw [mul_sub, hV_expand, h_elim_pos, m65_sub_add_sub_comm',
+      rw [mul_sub, hV_expand, h_elim_pos, m65_sub_add_sub_comm,
           ← mul_sub (C2 + a2), ← mul_sub a2, ← mul_sub C2,
-          m65_sub_add_sub_comm' (C1 * V_in) (C1 * v1 k) (a1 * V_in) (a1 * V_in),
+          m65_sub_add_sub_comm (C1 * V_in) (C1 * v1 k) (a1 * V_in) (a1 * V_in),
           sub_self, add_zero, ← mul_sub C1]
     have hv1_up : v1 (k + 1) ≤ V_in := by
       apply hyst_sub_nonneg_iff.mp
@@ -456,7 +456,7 @@ theorem invented_two_stage_grounded_rc_ladder_maximum_principle_nogo
         (mul_nonneg h2_nn (mul_nonneg (le_of_lt hC2) (hyst_sub_nonneg_iff.mpr ih.2.2)))
     have hn2_up :
         (C2 + a2) * (V_in - v2 (k + 1)) = C2 * (V_in - v2 k) + a2 * (V_in - v1 (k + 1)) := by
-      rw [mul_sub, add_mul C2 a2 V_in, hn2, m65_sub_add_sub_comm', ← mul_sub C2, ← mul_sub a2]
+      rw [mul_sub, add_mul C2 a2 V_in, hn2, m65_sub_add_sub_comm, ← mul_sub C2, ← mul_sub a2]
     have hv2_up : v2 (k + 1) ≤ V_in := by
       apply hyst_sub_nonneg_iff.mp
       apply m65_nonneg_of_mul_pos_left hD2_pos
@@ -538,7 +538,7 @@ theorem invented_single_stage_passive_lc_shifted_circle_invariant
               ((L * sq (i (k + 1))) / 2 - (L * sq (i k)) / 2) := by
           rw [← m65_div_add_div_same (C * sq (v (k + 1))) (L * sq (i (k + 1))) 2,
               ← m65_div_add_div_same (C * sq (v k)) (L * sq (i k)) 2,
-              m65_sub_add_sub_comm']
+              m65_sub_add_sub_comm]
         rw [h_lhs,
             midpoint_quadratic_diff C (v (k + 1)) (v k),
             midpoint_quadratic_diff L (i (k + 1)) (i k),
@@ -701,9 +701,9 @@ theorem m65_two_stage_lc_step_energy_conservation (S : m65_TwoStageGroundedLCLad
       m65_twoStageEnergy S.L1 S.C1 S.L2 S.C2 S.i1_0 S.v1_0 S.i2_0 S.v2_0 =
     S.V_in * (S.C1 * (S.v1_1 - S.v1_0) + S.C2 * (S.v2_1 - S.v2_0)) := by
   unfold m65_twoStageEnergy
-  rw [m65_sub_add_sub_comm',
-      m65_sub_add_sub_comm' ((S.L1 * sq S.i1_1) / 2) ((S.L1 * sq S.i1_0) / 2),
-      m65_sub_add_sub_comm' ((S.L2 * sq S.i2_1) / 2) ((S.L2 * sq S.i2_0) / 2),
+  rw [m65_sub_add_sub_comm,
+      m65_sub_add_sub_comm ((S.L1 * sq S.i1_1) / 2) ((S.L1 * sq S.i1_0) / 2),
+      m65_sub_add_sub_comm ((S.L2 * sq S.i2_1) / 2) ((S.L2 * sq S.i2_0) / 2),
       midpoint_quadratic_diff S.L1 S.i1_1 S.i1_0,
       midpoint_quadratic_diff S.C1 S.v1_1 S.v1_0,
       midpoint_quadratic_diff S.L2 S.i2_1 S.i2_0,
@@ -931,12 +931,13 @@ theorem m65_qVin_diff_over_two
       (m65_z ((m0 + 1) * p0) ((m0 + 1) * n0) : F) / m65_nat (d1 + 1) := by
     rw [m65_div_scale_left _ (m65_nat (m0 + 1)) _ hM_ne hD0_ne, hD1_eq, m65_nat_mul_z]
   have h_num_two :
-      (2 : F) * m65_z (c * (p1 + (m0 + 1) * n0)) (c * (n1 + (m0 + 1) * p0)) =
+      (2 : F) * ((m65_nat c : F) *
+        m65_z (p1 + (m0 + 1) * n0) (n1 + (m0 + 1) * p0)) =
       m65_z ((2 * c) * (p1 + (m0 + 1) * n0)) ((2 * c) * (n1 + (m0 + 1) * p0)) := by
-    rw [← m65_nat_two, m65_nat_mul_z,
-        ← Nat.mul_assoc 2 c _, ← Nat.mul_assoc 2 c _]
+    rw [← m65_nat_two, ← mul_assoc (m65_nat 2 : F) (m65_nat c : F),
+        ← m65_nat_mul 2 c, m65_nat_mul_z]
   rw [← sub_mul, h_scale0, m65_div_sub_div_same, m65_z_sub,
-      ← mul_assoc (m65_nat c), m65_mul_div_assoc, m65_nat_mul_z,
+      ← mul_assoc (m65_nat c), m65_mul_div_assoc,
       m65_div_scale_left _ (2 : F) (m65_nat (d1 + 1)) two_ne_zero hD1_ne,
       h_num_two]
 
@@ -1216,7 +1217,7 @@ structure m65_TwoCapLCWhipStep (F : Type u) [OrderedField F] where
 theorem m65_whip_step_charge_conservation (S : m65_TwoCapLCWhipStep F) :
     S.C1 * S.v1_1 + S.C2 * S.v2_1 = S.C1 * S.v1_0 + S.C2 * S.v2_0 := by
   apply sub_eq_zero_iff.mp
-  rw [m65_sub_add_sub_comm', ← mul_sub S.C1, ← mul_sub S.C2, S.h_C1, S.h_C2, neg_add_cancel]
+  rw [m65_sub_add_sub_comm, ← mul_sub S.C1, ← mul_sub S.C2, S.h_C1, S.h_C2, neg_add_cancel]
 
 /-- Exact First-Law electromagnetic energy invariance across any `m65_TwoCapLCWhipStep`
     (resolving the Two-Capacitor Paradox with ZERO dissipative loss!). -/
@@ -1224,8 +1225,8 @@ theorem m65_whip_step_energy_conservation (S : m65_TwoCapLCWhipStep F) :
     ((S.C1 * sq S.v1_1) / 2 + (S.C2 * sq S.v2_1) / 2) + (S.L2 * sq S.i_1) / 2 =
     ((S.C1 * sq S.v1_0) / 2 + (S.C2 * sq S.v2_0) / 2) + (S.L2 * sq S.i_0) / 2 := by
   apply sub_eq_zero_iff.mp
-  rw [m65_sub_add_sub_comm',
-      m65_sub_add_sub_comm' ((S.C1 * sq S.v1_1) / 2) ((S.C1 * sq S.v1_0) / 2),
+  rw [m65_sub_add_sub_comm,
+      m65_sub_add_sub_comm ((S.C1 * sq S.v1_1) / 2) ((S.C1 * sq S.v1_0) / 2),
       midpoint_quadratic_diff S.C1 S.v1_1 S.v1_0,
       midpoint_quadratic_diff S.C2 S.v2_1 S.v2_0,
       midpoint_quadratic_diff S.L2 S.i_1 S.i_0,
@@ -1376,7 +1377,7 @@ theorem invented_passive_tapered_lc_tsunami_whip_voltage_multiplication
     have h_vdiff : (v1_2 + v1_1) / 2 - (v2_2 + v2_1) / 2 = -(V0 / 2) := by
       show (v1_2 + v1_1) / 2 - (v2_2 + v1_1) / 2 = -(V0 / 2)
       have hd12 : (v1_2 + v1_1) - (v2_2 + v1_1) = -V0 := by
-        rw [m65_sub_add_sub_comm', sub_self, add_zero]
+        rw [m65_sub_add_sub_comm, sub_self, add_zero]
         unfold v1_2 v2_2
         rw [← sub_mul, m65_div_sub_div_same]
         have hnum : (C1 - C2) - 2 * C1 = -S := by
@@ -1552,7 +1553,7 @@ theorem m65_bernoulli_three_halves : ∀ K : Nat,
             _ = 2 * 3 + x * 2 := by
                 rw [add_mul 3 x 2, mul_comm (3 : F) 2]
         rw [sub_mul, hA, hB, div_mul_cancel x four_ne_zero,
-            m65_sub_add_sub_comm', sub_self, zero_add, ← mul_sub x 3 2]
+            m65_sub_add_sub_comm, sub_self, zero_add, ← mul_sub x 3 2]
         have h32_one : (3 : F) - 2 = 1 := by
           rw [← m65_two_add_one, add_comm (2 : F) 1, add_sub_cancel]
         rw [h32_one, mul_one]
@@ -1838,5 +1839,10 @@ theorem invented_guillemin_passive_transformerless_boost_trilogy_synthesis
   · exact invented_unswitched_two_stage_grounded_lc_exceeds_two_vin_and_inverts_polarity hVin
   · intro K
     exact m65_mul_le_mul_of_nonneg_right (m65_bernoulli_three_halves K) (le_of_lt hVin)
+
+
+private theorem m65_sub_add_sub_comm' (a b c d : F) :
+    (a + c) - (b + d) = (a - b) + (c - d) :=
+  (sub_add_sub_comm a b c d).symm
 
 end OverUnityVoltageGainPassiveTransformerlessResonantBoostModule
