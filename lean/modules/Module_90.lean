@@ -7,20 +7,20 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part I: Constructive Ordered-Field & Cross-Multiplication Helpers (`m90_...`) -/
 
 /-- Constructive doubling identity `2 * x = x + x`. -/
-theorem m90_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m90_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
 
 /-- Right-multiplication numerator grouping `(a / b) * c = (a * c) / b`. -/
-theorem m90_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m90_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc a (inv b) c, mul_comm (inv b) c, ← mul_assoc a c (inv b)]
 
 /-- Nonnegative numerator divided by strictly positive denominator is nonnegative. -/
-theorem m90_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m90_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]; exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Nonnegative left-multiplication preserves weak inequality `a ≤ b → c * a ≤ c * b`. -/
-theorem m90_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m90_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp; rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
@@ -63,7 +63,7 @@ theorem m90_cross_mul_le_div {a b c d : F}
   rw [hid]; exact m90_div_nonneg (hyst_sub_nonneg_iff.mpr h) hbd_pos
 
 /-- Zero-divisor-free square vanishing equivalence `sq x = 0 ↔ x = 0`. -/
-theorem m90_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
+private theorem m90_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
   constructor
   · intro hsq
     cases OrderedField.lt_trichotomy x 0 with
@@ -456,7 +456,7 @@ theorem m90_thermal_lag_factor_strict_mono {C1 C2 dt K_shell : F}
     (mul_lt_mul_of_pos_right hC12 (OrderedField.mul_pos hdt hK)) (C2 * (2 * C1))
 
 /-- Strict monotonicity of squares on the positive ray: `0 < a → a < b → sq a < sq b`. -/
-theorem m90_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m90_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -1390,4 +1390,3 @@ theorem invented_m90_concrete_desert_20k_diurnal_pcm_sensor_beacon_witness :
   · rw [hP_day_eq, hP_night_eq, hW_eq, hdT_pcm_eq, hK_eq, h_carnot_eff]; exact h_carnot_lt
 
 end ThermalBreathingPhaseChangeDiurnalAmbientTemperatureSwingGeneratorModule
-
