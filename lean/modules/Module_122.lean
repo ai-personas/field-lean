@@ -143,7 +143,7 @@ def m122_clampHoldingImpulse (F_hold T_hold : F) : F :=
 def m122_clampHoldElectricalEnergy (T_hold : F) : F :=
   (0 : F) * T_hold
 
-theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 theorem m122_five_pos : (0 : F) < m122_five :=
@@ -152,17 +152,17 @@ theorem m122_five_pos : (0 : F) < m122_five :=
 theorem m122_five_ne_zero : (m122_five : F) ≠ 0 :=
   ne_of_gt m122_five_pos
 
-theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hb)).mpr
   calc sq b * sq (a / b)
     _ = (b * (a / b)) * (b * (a / b)) := mul_mul_mul_comm b b (a / b) (a / b)
     _ = a * a := by rw [mul_div_cancel_left a hb]
     _ = sq a := rfl
 
-theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
+private theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
   neg_mul_neg a a
 
 theorem m122_sq_two_mul (a : F) : sq (2 * a) = 4 * sq a := by
@@ -358,7 +358,7 @@ theorem m122_maxwell_pull_force_flux_area_identity
     _ = sq Phi_gap := div_mul_cancel (sq Phi_gap) (mul_ne_zero hA_ne hA_ne)
 
 /-- Strict order reversal of multiplicative inverses on `(0, ∞)`: `0 < a < b → b⁻¹ < a⁻¹`. -/
-theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have hiab : (0 : F) < inv a * inv b := OrderedField.mul_pos (inv_pos ha) (inv_pos hb)
@@ -550,7 +550,7 @@ theorem invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided
     3. Working-face Maxwell magnetic traction force density `|B_top|^2 / (2 μ_0)` is multiplied by an
        exact factor of `4` (`(2 b_0)^2 = 4 b_0^2`) relative to a uniaxial sheet while back-face traction is `0`. -/
 theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) (h_mu : (0 : F) < mu_0) :
+    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) :
     m122_fieldNormSq (m122_halbachTopField b_0 b_0 c s) = 4 * sq b_0 ∧
     m122_fieldNormSq (m122_halbachBotField b_0 b_0 c s) = 0 ∧
     m122_twoSidedFieldNormSqSum
@@ -560,7 +560,6 @@ theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirect
     m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 b_0 c s) =
       4 * m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 0 c s) ∧
     m122_maxwellTractionDensity mu_0 (m122_halbachBotField b_0 b_0 c s) = 0 := by
-  have _ := h_mu
   have h_sup :=
     invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided_flux_cancellation b_0 c s
   have h_uni :=
@@ -896,8 +895,7 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     (h_mu : (0 : F) < mu_0)
     (h_A : (0 : F) < A_gap)
     (h_shunt : (0 : F) < R_shunt)
-    (h_rel_sum : (0 : F) < R_shunt + R_gap) :
-    let clamp_ON : M122SwitchableMagneticClamp F :=
+ :    let clamp_ON : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
     let clamp_OFF : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := -Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
@@ -914,7 +912,6 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     m122_maxwellGapPullForce
       (m122_clampNetSourceFlux clamp_OFF.Phi_1 clamp_OFF.Phi_2) mu_0 A_gap = 0 ∧
     clamp_OFF.P_elec = 0 := by
-  have _ := h_rel_sum
   have h_net_on : m122_clampNetSourceFlux Phi_m Phi_m = 2 * Phi_m := by
     unfold m122_clampNetSourceFlux
     show Phi_m + Phi_m = ((1 : F) + 1) * Phi_m
@@ -1073,7 +1070,7 @@ theorem invented_m122_concrete_halbach_fourfold_force_and_switchable_clamp_ratio
   have h_one_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h_four :=
     invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-      (b_0 := (1 : F)) h_unit h_one_pos
+      (b_0 := (1 : F)) (mu_0 := 1) h_unit
   have h22 : (2 : F) * 2 = 4 := by
     show ((1 : F) + 1) * 2 = 2 + 2
     rw [add_mul, one_mul]
