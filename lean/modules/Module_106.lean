@@ -320,4 +320,3 @@ theorem invented_m106_concrete_kagome_lieb_and_aharonov_bohm_cage_rational_witne
   exact ⟨h1, h2, h3.2.1, h3.2.2⟩
 
 end KagomeLiebFlatBandCompactLocalizedZeroGroupVelocityCagingTopologyModule
-
