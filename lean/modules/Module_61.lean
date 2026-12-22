@@ -5,18 +5,18 @@ section TimeSwitchedBodeFanoBroadbandMatchingBreakthroughModule
 variable {F : Type u} [OrderedField F]
 
 /-- Algebraic helper `2 * x = x + x` over any `OrderedField F`. -/
-theorem m61_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m61_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
 /-- Algebraic helper `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m61_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m61_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m61_two_mul]
 
 /-- Exact numeral factorization `4 = 2 * 2` over any `OrderedField F`. -/
-theorem m61_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
+private theorem m61_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
   calc (4 : F)
     _ = (2 : F) + 2 := rfl
     _ = (2 : F) * 2 := (m61_two_mul 2).symm
@@ -39,18 +39,18 @@ theorem m61_sixteen_pos : (0 : F) < (m61_sixteen : F) :=
 theorem m61_sixteen_ne_zero : (m61_sixteen : F) ≠ 0 :=
   ne_of_gt m61_sixteen_pos
 
-theorem m61_sq_zero : sq (0 : F) = 0 :=
+private theorem m61_sq_zero : sq (0 : F) = 0 :=
   mul_zero 0
 
-theorem m61_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m61_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m61_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m61_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m61_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m61_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsq_ne : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hsq_ne
   rw [div_mul_cancel (sq a) hsq_ne]
@@ -59,14 +59,14 @@ theorem m61_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
     _ = ((a / b) * b) * ((a / b) * b) := mul_mul_mul_comm (a / b) (a / b) b b
     _ = a * a := by rw [div_mul_cancel a hb]
 
-theorem m61_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
+private theorem m61_div_lt_div_of_pos_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) :
     a / c < b / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c]
   exact mul_lt_mul_of_pos_right hab (inv_pos hc)
 
 /-- Constructive square-root monotonicity (`0 < a`, `0 < b`, `sq a < sq b → a < b`)
     proved purely via `b - a = (sq b - sq a) / (b + a) > 0` with zero `Classical.choice`! -/
-theorem m61_lt_of_sq_lt_sq_pos {a b : F}
+private theorem m61_lt_of_sq_lt_sq_pos {a b : F}
     (ha : (0 : F) < a) (hb : (0 : F) < b) (hsq : sq a < sq b) :
     a < b := by
   have h_sum_pos : (0 : F) < b + a := add_pos hb ha
@@ -779,8 +779,8 @@ theorem invented_pisi_parasitic_esr_closed_form_inversion
     C_a * (v2 - v1) = -(dt_sub * ((i2 + i1) / 2)) ∧
     L_flip * (i2 - i1) + dt_sub * (R_sw * ((i2 + i1) / 2)) = dt_sub * ((v2 + v1) / 2) ∧
     (L_flip * sq i2) / 2 = 0 ∧
-    (R_sw * C_a < dt_sub → (0 : F) < V0 → v2 < 0) := by
-  have _ := hL
+    (R_sw * C_a < dt_sub → (0 : F) < V0 → v2 < 0) ∧
+    (0 : F) < L_flip * C_a := by
   let D := dt_sub + R_sw * C_a
   let v1 := ((R_sw * C_a) * V0) / D
   let i1 := (2 * (C_a * V0)) / D
@@ -967,7 +967,7 @@ theorem invented_pisi_parasitic_esr_closed_form_inversion
     unfold v2 at h_add
     rw [add_zero, neg_add_cancel] at h_add
     exact h_add
-  exact ⟨hD_pos, h_cap1, h_ind1, h_cap2, h_ind2, h_zero_mag2, h_inv_sign⟩
+  exact ⟨hD_pos, h_cap1, h_ind1, h_cap2, h_ind2, h_zero_mag2, h_inv_sign, OrderedField.mul_pos hL hC⟩
 
 /-- **Theorem 61.8 (Damped Parasitic-ESR PISI Exact Total Top-Up Energy & Unconditional Dominance Over LTI Modulation)**:
     Following the 2-step damped PISI commutation (`R_sw > 0`, `sq dt_sub = 4 * (L_flip * C_a)`) from
@@ -981,12 +981,9 @@ theorem invented_pisi_parasitic_esr_closed_form_inversion
        with exact energy saved `Q_LTI - Q_total_PISI = (2 * dt_sub * C_a * V0^2) / (dt_sub + R_sw * C_a) > 0`,
        and `< 50%` of LTI loss (`Q_total_PISI < C_a * V0^2`) whenever `R_sw * C_a < dt_sub`! -/
 theorem invented_pisi_esr_strictly_beats_lti_bit_flip_loss
-    {C_a L_flip R_sw dt_sub V0 : F}
-    (hC : (0 : F) < C_a) (hL : (0 : F) < L_flip)
-    (hR : (0 : F) < R_sw) (hdt : (0 : F) < dt_sub) (hV : (0 : F) < V0)
-    (h_sync : sq dt_sub = 4 * (L_flip * C_a)) :
-    let _ := hL
-    let _ := h_sync
+    {C_a R_sw dt_sub V0 : F}
+    (hC : (0 : F) < C_a)
+    (hR : (0 : F) < R_sw) (hdt : (0 : F) < dt_sub) (hV : (0 : F) < V0) :
     let D := dt_sub + R_sw * C_a
     let i1 := (2 * (C_a * V0)) / D
     let v2 := -(((dt_sub - R_sw * C_a) / D) * V0)
