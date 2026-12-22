@@ -1,3 +1,11 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
 /-!
 ================================================================================
 MODULE 182: ZERO-LITHOGRAPHY UNROLLED PLANAR BLOCH–GALOIS LOUVER SHEET &
@@ -55,46 +63,43 @@ section M182ZeroLithoBlochSheetAndSeawaterIntercalationCarousel
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 3) where
-  ofNat := (2 : F) + 1
-
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
+local instance m182_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
   ofNat := (4 : F) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance m182_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance m182_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := ((4 : F) + 4) + (4 + 3)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance m182_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (8 : F) + 8
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
+local instance m182_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
   ofNat := ((16 : F) + 8) + 1
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance m182_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := ((16 : F) + 16) + 8
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 82) where
+local instance m182_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 82) where
   ofNat := ((40 : F) + 40) + 2
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance m182_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (82 : F) + ((16 : F) + 2)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
+local instance m182_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
   ofNat := (100 : F) + ((16 : F) + (4 + 3))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 305) where
+local instance m182_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 305) where
   ofNat := ((100 : F) + 100) + (100 + 5)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 3120) where
+local instance m182_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3120) where
   ofNat := (305 : F) + (((((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100))) +
                          (((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100)))) +
                         ((((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100))) +
                          (((100 + 100) + (100 + 100)) + 15)))
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 6500) where
+local instance m182_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6500) where
   ofNat := (40 : F) + ((3120 : F) + ((3120 : F) + ((100 + 100) + (16 + 4))))
 
 private theorem p182_mul_inv_r {F : Type u} [OrderedField F]
@@ -926,3 +931,5 @@ theorem m182_complete_zero_litho_seawater_purifier_master_synthesis
          h_fault⟩
 
 end M182ZeroLithoBlochSheetAndSeawaterIntercalationCarousel
+
+end AxiomaticCircuits
