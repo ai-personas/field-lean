@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.1"
-date-released: "2026-12-21"
-doi: "10.5281/zenodo.25472085"
+version: "1.92.2"
+date-released: "2026-12-22"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25472085"
@@ -52,24 +52,22 @@ authors:
   - family-names: "Ganesan"
     given-names: "Ramesh"
 abstract: >-
-  An exploratory, constructive, dependency-free formalization of multiphysics circuit
-  theory, higher-dimensional circuit topology, photovoltaics, and verified hardware
-  synthesis in stock Lean 4.15.0 (Init-only, zero axioms), unifying all 192 modules
-  (M01-M192), coupled Bridges B01-B11, 3 shared IR bases + 15 formal lean/specs/
-  hardware specs (14,902 constants, 0 axioms), 74 cross-system DiscoveredTheorems,
-  the 22-module FieldLean.Emergent series (Lift01-10 + LiftAll + Cross01-10 + CrossAll),
-  and the 5-module FieldLeanVerification suite (concrete FieldLeanRat OrderedField
-  ground model, 7-law BottomUpDerivations, zero-axiom RS-274X/GDSII
-  HardwareSerialization, FrontierAxiomAudit, CanonicalEquivalence) inside the
-  single-spine categorical proof graph FieldLean.All (32,161 kernel-audited constants
-  across public + private declarations, 227,585 dependency edges, 0 propext,
-  0 Quot.sound, 0 Classical.choice, 0 sorryAx), paired with a 465-netlist ngspice
-  hardware suite (85 packs, 465/465 PASS), a 22-axiom Python 3 discrete-gradient
-  MNA simulator & deterministic PCB Gerber / Sky130A CMOS GDSII / Verilog-2005
-  RTL-to-GDSII foundry compilers with 27 verification oracles, and 12 interactive HTML5
-  Canvas browser labs. Directed and curated by Ramesh Ganesan with substantial code,
-  proof-engineering, and manuscript drafting assistance from Google Gemini; shared
-  openly for independent scrutiny, replication, and community refinement.
+  An exploratory, constructive, dependency-free formalization of algebraic circuit
+  theory, discrete cellular cochains, bottom-up constructive real/transcendental
+  analysis, higher-dimensional network topology, photovoltaics, and compositional
+  hardware layout specifications in stock Lean 4.15.0 (Init-only, zero Mathlib,
+  zero axioms, zero postulated physical or transcendental laws). Organized as a
+  single deduplicated canonical 96-file Lean DAG (FieldLean.All: 33,109 kernel-audited
+  constants across public + private declarations, 235,868 dependency edges, 0 propext,
+  0 Quot.sound, 0 Classical.choice, 0 sorryAx) unifying all 192 modules (M01-M192),
+  the constructive continuum tower (FieldLeanRat, AlgebraicReal, ConstructiveReal,
+  ConstructiveAnalysisExp, ConstructiveTrig), coupled Bridges B01-B11, 3 shared IR
+  bases + 15 formal hardware specs (FieldLeanSpecs: 14,927 constants, 0 axioms),
+  74 DiscoveredTheorems, and 22 FieldLean.Emergent modules in a text-only zero-binary
+  repository, complemented by ngspice COTS benchmark suites, a 22-axiom Python 3
+  discrete-gradient MNA simulator & layout prototype emitters (516 pytest checks),
+  and 12 interactive HTML5 Canvas labs. Directed and curated by Ramesh Ganesan with
+  proof-engineering, code, and drafting assistance from Google Gemini.
 keywords:
   - lean4
   - formal-verification

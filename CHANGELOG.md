@@ -4,6 +4,25 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.2] - 2026-12-22
+
+### Added
+- **Constructive Bottom-Up Continuum & Transcendental Tower (`10,873` zero-axiom Lean 4.15.0 lines, `Init`-only, wired into `FieldLeanVerification` & `FieldLean.All`)**:
+  - `lean/FieldLean/AlgebraicReal.lean`: quadratic extensions $\mathbb{Q}(\sqrt{d})$ ($d = 2, 3, 5$) over `FieldLeanRat`, golden ratio $\varphi^2 = \varphi + 1$, exact algebraic angles, Wilkinson $\sqrt{2}R_0$, and PT-dimer thresholds.
+  - `lean/FieldLean/ConstructiveReal.lean` (`2,110` lines): Bishop–Bridges `CauchyReal` with computable `Nat -> Nat` modulus, Setoid `RealEquiv` (`0 Quot.sound`), Type-valued `RealPos`/`RealApartZero`, Cauchy completeness `realLim`, bisection `realSqrt`, and `realPyth_sq`.
+  - `lean/FieldLean/ConstructiveAnalysisExp.lean` (`2,768` lines): `expTaylor` + `expModulus`, Cauchy-product addition `ratExpLim_add_cauchy`, strict convex tangent `1 + q < exp(q)`, `cosh`/`sinh`/`tanh`, `constructiveBrillouinTanh_law`, `constructivePiecewiseExp_law`, `constructiveShockleyDiode_is_diode`, and `Jet2.jet2ExpHom_add`.
+  - `lean/FieldLean/ConstructiveTrig.lean` (`4,042` lines): `cexpImagTaylor`, `cosTaylor`, `sinTaylor`, `sincTaylor`, Euler split, addition/Pythagoras/Josephson secant laws, pure-Nat Leibniz brackets on $[0, 2]$, computable bisection `piSeq` with `[314/100, 315/100]` enclosure, $2\pi$-periodicity, and `TrigJet2`.
+  - Root continuum synthesis theorem `field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis` in `FieldLean.All`.
+- **Zero-Postulation Enforcer (`scripts/verify_bottom_up_zero_postulation.py --strict`)**:
+  - Enforces zero prohibited tokens, zero duplicate module trees, 100% transitive reachability, zero smuggled physical/topological/trigonometric law hypotheses, and concrete zero-axiom witnesses across all 9 law structures.
+- **Bridge `B11_CategoricalStockHub` (`lean/FieldLean/Bridges/B11_CategoricalStockHub.lean`)** & **Archival Contract Verification (`scripts/sync_zenodo_swh_citation.py --check-contract`)**.
+
+### Changed
+- **Zero-Postulation Bottom-Up Refactor**: Eliminated smuggled thermodynamic, Landauer, Foster, Casimir-switch, Euler-characteristic, Pythagorean, and trigonometric hypotheses across `Core`, `BottomUpDerivations`, `Waves`, `Emergent`, `Bridges`, `Frontier`, `DiscoveredTheorems`, and `Specs`; fixed unused variable `r_r` in `FieldLean/Emergent/Lift10.lean`.
+- **Single Canonical 96-File Lean DAG (`33,109` constants, `235,868` edges, `0` axioms)**: Promoted `Module_186..189` to `lean/FieldLean/Frontier/M186..M189.lean` and `field_lean_hardware_dag.lean` to `lean/FieldLean/HardwareDag.lean`; removed `198` duplicate `.lean` files (`lean/modules/`, root monoliths); `FieldLeanSpecs` verified at `14,927` constants (`0` axioms).
+- **Text-Only Zero-Binary Repository & Technical Renaming**: Purged `959` tracked binaries (`~1.49 GB`: `731` images, `220` PDFs, `8` zips) while retaining `.tex` sources and manifests; blocked binaries in `.gitignore` and CI; standardized engineering terminology and `_technical_report.tex` filenames across docs, papers, simulator, SPICE, and web labs.
+- **Fast Cached CI**: Added `~/.elan`, `.lake`, and `pip` caching + `concurrency` cancellation + deduplicated `ngspice` execution across `.github/workflows/*.yml`.
+
 ## [1.92.1] - 2026-12-21
 
 ### Added
