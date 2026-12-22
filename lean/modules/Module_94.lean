@@ -6,12 +6,12 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part 1: Constructive Ordered-Field & Fraction Algebra Helpers -/
 
-theorem m94_one_pos : (0 : F) < 1 := OrderedField.zero_lt_one
-theorem m94_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m94_one_pos : (0 : F) < 1 := OrderedField.zero_lt_one
+private theorem m94_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h0
   have h1 : (1 : F) = 0 := by rw [← mul_inv_cancel ha, h0, mul_zero]
   exact (ne_of_gt m94_one_pos) h1
-theorem m94_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m94_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   calc inv (a * b) * (a * b)
@@ -20,15 +20,15 @@ theorem m94_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m94_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
-theorem m94_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m94_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
+private theorem m94_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
-theorem m94_div_add_div_same (a b c : F) : (a / c) + (b / c) = (a + b) / c := by
+private theorem m94_div_add_div_same (a b c : F) : (a / c) + (b / c) = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
-theorem m94_div_sub_div_same (a b c : F) : (a / c) - (b / c) = (a - b) / c := by
+private theorem m94_div_sub_div_same (a b c : F) : (a / c) - (b / c) = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
-theorem m94_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by rw [div_eq_mul_inv, mul_inv_cancel ha]
-theorem m94_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m94_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by rw [div_eq_mul_inv, mul_inv_cancel ha]
+private theorem m94_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, m94_inv_mul hb hd]; exact mul_mul_mul_comm a (inv b) c (inv d)
 theorem m94_div_div_eq_mul_div (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
@@ -40,19 +40,19 @@ theorem m94_div_div_eq_mul_div (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     _ = (((b / c) * c) * a) / b := by rw [m94_mul_div_assoc, mul_comm a c, ← mul_assoc (b / c) c a]
     _ = a := by rw [div_mul_cancel b hc, mul_comm b a, mul_div_cancel_right a hb]
 
-theorem m94_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m94_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   rw [div_eq_mul_inv (a / b) c, div_eq_mul_inv a b, div_eq_mul_inv a (b * c), m94_inv_mul hb hc, mul_assoc]
-theorem m94_mul_div_mul_left (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m94_mul_div_mul_left (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (c * a) / (c * b) = a / b := by
   rw [← m94_div_mul_div_comm c c a b hc hb, m94_div_self hc, one_mul]
-theorem m94_mul_div_mul_right (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m94_mul_div_mul_right (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * c) / (b * c) = a / b := by
   rw [mul_comm a c, mul_comm b c]; exact m94_mul_div_mul_left a hb hc
-theorem m94_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m94_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]; exact mul_nonneg ha (le_of_lt (inv_pos hb))
-theorem m94_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m94_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hbd : (0 : F) < b * d := OrderedField.mul_pos hb hd
   have hLHS : (a / b) * (b * d) = a * d := by rw [← mul_assoc, div_mul_cancel a (ne_of_gt hb)]
@@ -67,10 +67,10 @@ theorem m94_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
         mul_div_cancel_right (c / d) (ne_of_gt hbd)] at hm
     exact hm
 
-theorem m94_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m94_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m94_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b :=
+private theorem m94_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b :=
   m94_div_mul_div_comm a b a b hb hb
 
 /-! ### Part 2: 3-Layer Contact-Separation TENG Electrostatics & `V-Q-x` Governing Definitions -/
@@ -1396,4 +1396,3 @@ theorem invented_m94_concrete_1hz_footstep_100x_vq_boost_and_ocean_wave_witness 
   exact ⟨h_xf_d0, h_voc_foot, h_voc_gt, h_gain_eq, h_gain_gt, hpi, h_wcross_gt, h_p_wave_lt, h_drop_ratio, h_vsurge_gt100⟩
 
 end TriboelectricContactElectrificationDisplacementCurrentGeneratorModule
-
