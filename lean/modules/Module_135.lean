@@ -584,12 +584,10 @@ theorem invented_ahd_cubic_to_quadratic_arithmetic_harmonic_determinant_factoriz
     and arbitrarily asymmetric diode barriers, if the radiative-to-conductive selectivity is uniform across all three
     junctions (`x_0 = x_1 = x_2 = η`), **the rectified DC current `J_dc(λ)` emerges identically as `0` for EVERY aperture `λ ≥ 0`**! -/
 theorem invented_ahd_achromatic_selectivity_emergent_zero_current_despite_disequilibrium
-    {r_0 r_1 r_2 v_0 v_1 v_2 eta g_01 g_12 g_20 lam : F}
+    {r_0 r_1 r_2 v_0 v_1 v_2 eta : F} (g_01 g_12 g_20 lam : F)
     (hr0 : (0 : F) < r_0) (hr1 : (0 : F) < r_1) (hr2 : (0 : F) < r_2)
     (hv0 : (0 : F) < v_0) (hv1 : (0 : F) < v_1) (hv2 : (0 : F) < v_2)
-    (heta : (0 : F) < eta)
-    (hg01 : (0 : F) < g_01) (hg12 : (0 : F) < g_12) (hg20 : (0 : F) < g_20)
-    (hlam : (0 : F) ≤ lam) :
+    (heta : (0 : F) < eta) :
     let k_01 := ahdRate g_01 (r_0 * v_0) (eta * g_01) v_0 lam
     let k_10 := ahdRate g_01 (r_1 * v_1) (eta * g_01) v_1 lam
     let k_12 := ahdRate g_12 (r_1 * v_1) (eta * g_12) v_1 lam
@@ -599,10 +597,6 @@ theorem invented_ahd_achromatic_selectivity_emergent_zero_current_despite_disequ
     (ahdCycleFlux k_01 k_12 k_20 k_02 k_21 k_10 = 0) ∧
     (ahdSteadyCurrent k_01 k_12 k_20 k_02 k_21 k_10 = 0) := by
   dsimp only
-  have _ := hlam
-  have _ := hg01
-  have _ := hg12
-  have _ := hg20
   have h_fac := invented_ahd_cubic_to_quadratic_arithmetic_harmonic_determinant_factorization
     (ne_of_gt hr0) (ne_of_gt hr1) (ne_of_gt hr2)
     (ne_of_gt hv0) (ne_of_gt hv1) (ne_of_gt hv2)
@@ -969,7 +963,7 @@ theorem invented_ahd_hidden_internal_phonon_photon_vortex_at_zero_terminal_stall
     let J_phonon := p_0 * (g_01 / u_0) - p_1 * (g_01 / u_1)
     let J_photon := p_0 * (lam_star * (h_01 / v_0)) - p_1 * (lam_star * (h_01 / v_1))
     (J_photon = -J_phonon) ∧
-    (u_0 / v_0 ≠ u_1 / v_1 → J_phonon ≠ 0 ∧ J_photon ≠ 0) := by
+    (u_0 / v_0 ≠ u_1 / v_1 → J_phonon ≠ 0 ∧ J_photon ≠ 0 ∧ (0 : F) < sq J_phonon) := by
   dsimp only
   let JU := p_0 * (g_01 / u_0) - p_1 * (g_01 / u_1)
   let JV := p_0 * (lam_star * (h_01 / v_0)) - p_1 * (lam_star * (h_01 / v_1))
@@ -1042,7 +1036,7 @@ theorem invented_ahd_hidden_internal_phonon_photon_vortex_at_zero_terminal_stall
     intro hJV0
     apply hJU_ne
     rw [← neg_neg JU, ← h_opp, hJV0, neg_zero]
-  exact ⟨hJU_ne, hJV_ne⟩
+  exact ⟨hJU_ne, hJV_ne, sq_pos_of_ne_zero hJU_ne⟩
 
 /-- **Theorem N.10 (Constructive True-Boltzmann Integer-Conductance Polarity-Inversion & Hidden-Vortex Stall Certificate)**:
     Over ANY `OrderedField F`, consider the exact physical true-Boltzmann 3-state diode ring at `T_cold = T_hot / 2`
@@ -1347,6 +1341,6 @@ theorem invented_ahd_true_boltzmann_integer_conductance_reversal_and_vortex_witn
     rw [heq, sub_self] at h_pos_diff
     exact OrderedField.lt_irrefl 0 h_pos_diff
   have h_nz := h_vortex.2 hr_distinct
-  exact ⟨hJ0, hJ1_neg, ⟨hJ2, h_vortex.1, h_nz.1, h_nz.2⟩, hJ3_pos⟩
+  exact ⟨hJ0, hJ1_neg, ⟨hJ2, h_vortex.1, h_nz.1, h_nz.2.1⟩, hJ3_pos⟩
 
 end ArithmeticHarmonicDeterminantInversionModule
