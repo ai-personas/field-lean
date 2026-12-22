@@ -18470,6 +18470,290 @@ theorem invented_m55_complete_emc_front_end_zero_dm_corruption_and_trajectory_co
   exact ⟨h_nt.2.2.1 v_cm0 v_cm1, h_mmf_dc, h_vdm_dc, h_slew,
          ⟨simulator_trajectory_conservation K U dQ dW h_step, h_cum_nn K⟩⟩
 
+
+
+/-! ### 55.x Multi-Carrier Zobel Gamma-Section, `SL(2, K)` ABCD & Clarke Drift-Invariance Lemmas -/
+
+structure M55NoFAbcd (K : Type u) where
+  A : K
+  B : K
+  C : K
+  D : K
+
+def m55_nof_abcdMul {K : Type u} [NonOrderedField K]
+    (m1 m2 : M55NoFAbcd K) : M55NoFAbcd K :=
+  ⟨m1.A * m2.A + m1.B * m2.C, m1.A * m2.B + m1.B * m2.D,
+   m1.C * m2.A + m1.D * m2.C, m1.C * m2.B + m1.D * m2.D⟩
+
+def m55_nof_abcdDet {K : Type u} [NonOrderedField K]
+    (m : M55NoFAbcd K) : K :=
+  m.A * m.D - m.B * m.C
+
+def m55_nof_abcdSeries {K : Type u} [NonOrderedField K] (Z : K) : M55NoFAbcd K :=
+  ⟨NonOrderedField.one, Z, NonOrderedField.zero, NonOrderedField.one⟩
+
+def m55_nof_abcdShunt {K : Type u} [NonOrderedField K] (Y : K) : M55NoFAbcd K :=
+  ⟨NonOrderedField.one, NonOrderedField.zero, Y, NonOrderedField.one⟩
+
+private theorem m55_nof_neg_add {K : Type u} [NonOrderedField K]
+    (x z : K) : -(x + z) = (-x) + (-z) := by
+  symm
+  apply NonOrderedField.eq_neg_of_add_eq_zero
+  calc (x + z) + ((-x) + (-z))
+    _ = (x + (z + (-z))) + (-x) := by
+      rw [NonOrderedField.add_comm (-x) (-z), ← NonOrderedField.add_assoc,
+          NonOrderedField.add_assoc x z (-z)]
+    _ = (x + NonOrderedField.zero) + (-x) := by rw [NonOrderedField.add_neg_cancel]
+    _ = x + (-x) := by rw [NonOrderedField.add_zero]
+    _ = 0 := NonOrderedField.add_neg_cancel x
+
+private theorem m55_nof_add_sub_add_left {K : Type u} [NonOrderedField K]
+    (x y z : K) : ((x + y) - (x + z)) = y - z := by
+  rw [NonOrderedField.sub_eq_add_neg, m55_nof_neg_add x z,
+      NonOrderedField.add_comm x y,
+      NonOrderedField.add_assoc y x ((-x) + (-z)),
+      ← NonOrderedField.add_assoc x (-x) (-z),
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add,
+      ← NonOrderedField.sub_eq_add_neg]
+
+private theorem m55_nof_mul_sub {K : Type u} [NonOrderedField K]
+    (a b c : K) : a * (b - c) = a * b - a * c := by
+  rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.left_distrib,
+      NonOrderedField.mul_neg, ← NonOrderedField.sub_eq_add_neg]
+
+private theorem m55_nof_sub_mul {K : Type u} [NonOrderedField K]
+    (a b c : K) : (a - b) * c = a * c - b * c := by
+  rw [NonOrderedField.mul_comm (a - b) c, m55_nof_mul_sub,
+      NonOrderedField.mul_comm c a, NonOrderedField.mul_comm c b]
+
+private theorem m55_nof_det_pair_rearrange {K : Type u} [NonOrderedField K]
+    (p q r s : K) : (p + q) - (r + s) = (p - r) - (s - q) := by
+  rw [NonOrderedField.sub_eq_add_neg (p + q) (r + s), m55_nof_neg_add r s,
+      NonOrderedField.sub_eq_add_neg p r,
+      NonOrderedField.sub_eq_add_neg (p + -r) (s - q),
+      NonOrderedField.sub_eq_add_neg s q,
+      m55_nof_neg_add s (-q),
+      NonOrderedField.neg_neg q]
+  calc (p + q) + (-r + -s)
+    _ = p + (q + (-r + -s)) := NonOrderedField.add_assoc p q (-r + -s)
+    _ = p + ((-r + -s) + q) := by rw [NonOrderedField.add_comm q (-r + -s)]
+    _ = p + (-r + (-s + q)) := by rw [NonOrderedField.add_assoc (-r) (-s) q]
+    _ = (p + -r) + (-s + q) := (NonOrderedField.add_assoc p (-r) (-s + q)).symm
+
+/-- 1. **Series/Shunt `SL(2, K)` ABCD 2-Port Cascade Determinant Law (`NonOrderedField K`)**. -/
+theorem m55_nof_abcd_series_shunt_sl2_det {K : Type u} [NonOrderedField K]
+    (m1 m2 : M55NoFAbcd K) (Z Y : K) :
+    m55_nof_abcdDet (m55_nof_abcdSeries Z) = NonOrderedField.one ∧
+    m55_nof_abcdDet (m55_nof_abcdShunt Y) = NonOrderedField.one ∧
+    m55_nof_abcdDet (m55_nof_abcdMul m1 m2) = m55_nof_abcdDet m1 * m55_nof_abcdDet m2 := by
+  have hS : m55_nof_abcdDet (m55_nof_abcdSeries Z) = NonOrderedField.one := by
+    show NonOrderedField.one * NonOrderedField.one - Z * 0 = NonOrderedField.one
+    rw [NonOrderedField.one_mul, NonOrderedField.mul_zero,
+        NonOrderedField.sub_eq_add_neg, NonOrderedField.neg_zero]
+    exact NonOrderedField.add_zero _
+  have hP : m55_nof_abcdDet (m55_nof_abcdShunt Y) = NonOrderedField.one := by
+    show NonOrderedField.one * NonOrderedField.one - 0 * Y = NonOrderedField.one
+    rw [NonOrderedField.one_mul, NonOrderedField.zero_mul,
+        NonOrderedField.sub_eq_add_neg, NonOrderedField.neg_zero]
+    exact NonOrderedField.add_zero _
+  have hM : m55_nof_abcdDet (m55_nof_abcdMul m1 m2) = m55_nof_abcdDet m1 * m55_nof_abcdDet m2 := by
+    unfold m55_nof_abcdDet m55_nof_abcdMul
+    have hL1 : (m1.A * m2.A + m1.B * m2.C) * (m1.C * m2.B + m1.D * m2.D) =
+        ((m1.A * m1.C) * (m2.A * m2.B) + (m1.B * m1.D) * (m2.C * m2.D)) +
+        ((m1.A * m1.D) * (m2.A * m2.D) + (m1.B * m1.C) * (m2.B * m2.C)) := by
+      rw [NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+          NonOrderedField.mul_mul_mul_comm m1.A m2.A m1.C m2.B,
+          NonOrderedField.mul_mul_mul_comm m1.A m2.A m1.D m2.D,
+          NonOrderedField.mul_mul_mul_comm m1.B m2.C m1.C m2.B,
+          NonOrderedField.mul_mul_mul_comm m1.B m2.C m1.D m2.D,
+          NonOrderedField.mul_comm m2.C m2.B]
+      calc ((m1.A * m1.C) * (m2.A * m2.B) + (m1.A * m1.D) * (m2.A * m2.D)) +
+           ((m1.B * m1.C) * (m2.B * m2.C) + (m1.B * m1.D) * (m2.C * m2.D))
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + ((m1.A * m1.D) * (m2.A * m2.D) +
+            ((m1.B * m1.C) * (m2.B * m2.C) + (m1.B * m1.D) * (m2.C * m2.D))) :=
+            NonOrderedField.add_assoc _ _ _
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + (((m1.B * m1.D) * (m2.C * m2.D) +
+            (m1.B * m1.C) * (m2.B * m2.C)) + (m1.A * m1.D) * (m2.A * m2.D)) := by
+            rw [NonOrderedField.add_comm ((m1.A * m1.D) * (m2.A * m2.D)) _,
+                NonOrderedField.add_comm ((m1.B * m1.C) * (m2.B * m2.C)) _]
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + ((m1.B * m1.D) * (m2.C * m2.D) +
+            ((m1.A * m1.D) * (m2.A * m2.D) + (m1.B * m1.C) * (m2.B * m2.C))) := by
+            rw [NonOrderedField.add_assoc,
+                NonOrderedField.add_comm ((m1.B * m1.C) * (m2.B * m2.C)) _]
+        _ = ((m1.A * m1.C) * (m2.A * m2.B) + (m1.B * m1.D) * (m2.C * m2.D)) +
+            ((m1.A * m1.D) * (m2.A * m2.D) + (m1.B * m1.C) * (m2.B * m2.C)) :=
+            (NonOrderedField.add_assoc _ _ _).symm
+    have hL2 : (m1.A * m2.B + m1.B * m2.D) * (m1.C * m2.A + m1.D * m2.C) =
+        ((m1.A * m1.C) * (m2.A * m2.B) + (m1.B * m1.D) * (m2.C * m2.D)) +
+        ((m1.A * m1.D) * (m2.B * m2.C) + (m1.B * m1.C) * (m2.A * m2.D)) := by
+      rw [NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+          NonOrderedField.mul_mul_mul_comm m1.A m2.B m1.C m2.A,
+          NonOrderedField.mul_mul_mul_comm m1.A m2.B m1.D m2.C,
+          NonOrderedField.mul_mul_mul_comm m1.B m2.D m1.C m2.A,
+          NonOrderedField.mul_mul_mul_comm m1.B m2.D m1.D m2.C,
+          NonOrderedField.mul_comm m2.B m2.A, NonOrderedField.mul_comm m2.D m2.A,
+          NonOrderedField.mul_comm m2.D m2.C]
+      calc ((m1.A * m1.C) * (m2.A * m2.B) + (m1.A * m1.D) * (m2.B * m2.C)) +
+           ((m1.B * m1.C) * (m2.A * m2.D) + (m1.B * m1.D) * (m2.C * m2.D))
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + ((m1.A * m1.D) * (m2.B * m2.C) +
+            ((m1.B * m1.C) * (m2.A * m2.D) + (m1.B * m1.D) * (m2.C * m2.D))) :=
+            NonOrderedField.add_assoc _ _ _
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + (((m1.B * m1.D) * (m2.C * m2.D) +
+            (m1.B * m1.C) * (m2.A * m2.D)) + (m1.A * m1.D) * (m2.B * m2.C)) := by
+            rw [NonOrderedField.add_comm ((m1.A * m1.D) * (m2.B * m2.C)) _,
+                NonOrderedField.add_comm ((m1.B * m1.C) * (m2.A * m2.D)) _]
+        _ = (m1.A * m1.C) * (m2.A * m2.B) + ((m1.B * m1.D) * (m2.C * m2.D) +
+            ((m1.A * m1.D) * (m2.B * m2.C) + (m1.B * m1.C) * (m2.A * m2.D))) := by
+            rw [NonOrderedField.add_assoc,
+                NonOrderedField.add_comm ((m1.B * m1.C) * (m2.A * m2.D)) _]
+        _ = ((m1.A * m1.C) * (m2.A * m2.B) + (m1.B * m1.D) * (m2.C * m2.D)) +
+            ((m1.A * m1.D) * (m2.B * m2.C) + (m1.B * m1.C) * (m2.A * m2.D)) :=
+            (NonOrderedField.add_assoc _ _ _).symm
+    rw [hL1, hL2, m55_nof_add_sub_add_left,
+        m55_nof_sub_mul, m55_nof_mul_sub, m55_nof_mul_sub]
+    exact m55_nof_det_pair_rearrange _ _ _ _
+  exact ⟨hS, hP, hM⟩
+
+/-- 2. **Zobel Gamma-Section Unit Determinant & Reflection Zero (`NonOrderedField K`)**. -/
+theorem m55_nof_zobel_gamma_section_unit_det {K : Type u} [NonOrderedField K]
+    (Z Y R : K) (hZ : Z * Y = NonOrderedField.one) (hmatch : Z = R) :
+    let gamma := m55_nof_abcdMul (m55_nof_abcdSeries Z) (m55_nof_abcdShunt Y)
+    m55_nof_abcdDet gamma = NonOrderedField.one ∧
+    gamma.A = NonOrderedField.one + NonOrderedField.one ∧
+    gamma.B = R ∧
+    gamma.C = Y ∧
+    gamma.D = NonOrderedField.one := by
+  intro gamma
+  have hS := m55_nof_abcd_series_shunt_sl2_det (m55_nof_abcdSeries Z) (m55_nof_abcdShunt Y) Z Y
+  have hdet : m55_nof_abcdDet gamma = NonOrderedField.one := by
+    rw [hS.2.2, hS.1, hS.2.1, NonOrderedField.one_mul]
+  have hA : gamma.A = NonOrderedField.one + NonOrderedField.one := by
+    show NonOrderedField.one * NonOrderedField.one + Z * Y =
+         NonOrderedField.one + NonOrderedField.one
+    rw [NonOrderedField.one_mul, hZ]
+  have hB : gamma.B = R := by
+    show NonOrderedField.one * (0 : K) + Z * NonOrderedField.one = R
+    rw [NonOrderedField.mul_zero, NonOrderedField.mul_one, hmatch]
+    exact NonOrderedField.zero_add _
+  have hC : gamma.C = Y := by
+    show (0 : K) * NonOrderedField.one + NonOrderedField.one * Y = Y
+    rw [NonOrderedField.zero_mul, NonOrderedField.one_mul]
+    exact NonOrderedField.zero_add _
+  have hD : gamma.D = NonOrderedField.one := by
+    show (0 : K) * (0 : K) + NonOrderedField.one * NonOrderedField.one =
+         NonOrderedField.one
+    rw [NonOrderedField.zero_mul, NonOrderedField.one_mul]
+    exact NonOrderedField.zero_add _
+  exact ⟨hdet, hA, hB, hC, hD⟩
+
+def m55_nof_clarkeZero {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
+  ((xa + xb) + xc) * inv3
+
+def m55_nof_clarkeAlpha {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
+  (((NonOrderedField.one + NonOrderedField.one) * xa - xb) - xc) * inv3
+
+/-- 3. **Clarke Common-Mode Stock-Ratio Drift Invariance (`NonOrderedField K`)**. -/
+theorem m55_nof_clarke_common_mode_drift_invariance {K : Type u} [NonOrderedField K]
+    (inv3 α xa xb xc : K)
+    (h3 : ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) * inv3 =
+          NonOrderedField.one)
+    (hα : α ≠ 0) :
+    (m55_nof_clarkeZero inv3 (α * xa) (α * xb) (α * xc)) / α = m55_nof_clarkeZero inv3 xa xb xc ∧
+    (m55_nof_clarkeAlpha inv3 (α * xa) (α * xb) (α * xc)) / α = m55_nof_clarkeAlpha inv3 xa xb xc ∧
+    m55_nof_clarkeZero inv3 xa xb xc + m55_nof_clarkeAlpha inv3 xa xb xc = xa := by
+  have h_zero : m55_nof_clarkeZero inv3 (α * xa) (α * xb) (α * xc) =
+      α * m55_nof_clarkeZero inv3 xa xb xc := by
+    unfold m55_nof_clarkeZero
+    rw [← NonOrderedField.left_distrib α xa xb,
+        ← NonOrderedField.left_distrib α (xa + xb) xc,
+        NonOrderedField.mul_assoc α ((xa + xb) + xc) inv3]
+  have h_alpha : m55_nof_clarkeAlpha inv3 (α * xa) (α * xb) (α * xc) =
+      α * m55_nof_clarkeAlpha inv3 xa xb xc := by
+    unfold m55_nof_clarkeAlpha
+    have h2 : (NonOrderedField.one + NonOrderedField.one) * (α * xa) =
+        α * ((NonOrderedField.one + NonOrderedField.one) * xa) := by
+      rw [← NonOrderedField.mul_assoc (NonOrderedField.one + NonOrderedField.one) α xa,
+          NonOrderedField.mul_comm (NonOrderedField.one + NonOrderedField.one) α,
+          NonOrderedField.mul_assoc α (NonOrderedField.one + NonOrderedField.one) xa]
+    rw [h2, ← m55_nof_mul_sub α ((NonOrderedField.one + NonOrderedField.one) * xa) xb,
+        ← m55_nof_mul_sub α (((NonOrderedField.one + NonOrderedField.one) * xa) - xb) xc,
+        NonOrderedField.mul_assoc α _ inv3]
+  have h_div_cancel : ∀ x : K, (α * x) / α = x := fun x => by
+    apply NonOrderedField.eq_of_mul_left_cancel hα
+    rw [NonOrderedField.mul_div_cancel_left (α * x) hα]
+  have h_rec : m55_nof_clarkeZero inv3 xa xb xc + m55_nof_clarkeAlpha inv3 xa xb xc = xa := by
+    unfold m55_nof_clarkeZero m55_nof_clarkeAlpha
+    rw [← NonOrderedField.right_distrib]
+    have hsub1 : ∀ p q r : K, p + (q - r) = (p + q) - r := fun p q r => by
+      rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg,
+          ← NonOrderedField.add_assoc]
+    have hcancel : ∀ p q : K, (p + q) - q = p := fun p q => by
+      rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.add_assoc,
+          NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+    have hsum : ((xa + xb) + xc) + (((NonOrderedField.one + NonOrderedField.one) * xa - xb) - xc) =
+        ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) * xa := by
+      rw [hsub1, hsub1,
+          NonOrderedField.add_assoc (xa + xb) xc ((NonOrderedField.one + NonOrderedField.one) * xa),
+          NonOrderedField.add_comm xc ((NonOrderedField.one + NonOrderedField.one) * xa),
+          ← NonOrderedField.add_assoc (xa + xb) ((NonOrderedField.one + NonOrderedField.one) * xa) xc]
+      calc (xa + xb + (NonOrderedField.one + NonOrderedField.one) * xa) + xc - xb - xc
+        _ = xa + xb + (NonOrderedField.one + NonOrderedField.one) * xa - xb := by
+          rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg,
+              NonOrderedField.add_assoc, NonOrderedField.add_comm (-xb) (-xc),
+              ← NonOrderedField.add_assoc,
+              NonOrderedField.add_assoc (xa + xb + (NonOrderedField.one + NonOrderedField.one) * xa) xc (-xc),
+              NonOrderedField.add_neg_cancel, NonOrderedField.add_zero,
+              ← NonOrderedField.sub_eq_add_neg]
+        _ = (xa + (NonOrderedField.one + NonOrderedField.one) * xa) + xb - xb := by
+          rw [NonOrderedField.add_assoc xa xb ((NonOrderedField.one + NonOrderedField.one) * xa),
+              NonOrderedField.add_comm xb ((NonOrderedField.one + NonOrderedField.one) * xa),
+              ← NonOrderedField.add_assoc xa ((NonOrderedField.one + NonOrderedField.one) * xa) xb]
+        _ = xa + (NonOrderedField.one + NonOrderedField.one) * xa := hcancel _ _
+        _ = (NonOrderedField.one + NonOrderedField.one) * xa + NonOrderedField.one * xa := by
+          rw [NonOrderedField.add_comm, NonOrderedField.one_mul]
+        _ = ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) * xa :=
+          (NonOrderedField.right_distrib _ _ _).symm
+    rw [hsum,
+        NonOrderedField.mul_comm ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) xa,
+        NonOrderedField.mul_assoc xa ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) inv3,
+        h3, NonOrderedField.mul_one]
+  exact ⟨by rw [h_zero]; exact h_div_cancel _, by rw [h_alpha]; exact h_div_cancel _, h_rec⟩
+
+/-- 4. **Concrete `GF5` Witness for Zobel Gamma-Section Unit Determinant & Cascade**. -/
+theorem m55_gf5_zobel_gamma_cascade_witness :
+    let g := m55_nof_abcdMul (m55_nof_abcdSeries (2 : GF5)) (m55_nof_abcdShunt (3 : GF5))
+    m55_nof_abcdDet g = NonOrderedField.one ∧
+    m55_nof_abcdDet (m55_nof_abcdMul g g) = NonOrderedField.one ∧
+    g.A = (2 : GF5) := by
+  have hZ : (2 : GF5) * (3 : GF5) = NonOrderedField.one := rfl
+  have hg := m55_nof_zobel_gamma_section_unit_det (2 : GF5) (3 : GF5) (2 : GF5) hZ rfl
+  have hmul := (m55_nof_abcd_series_shunt_sl2_det
+      (m55_nof_abcdMul (m55_nof_abcdSeries (2 : GF5)) (m55_nof_abcdShunt (3 : GF5)))
+      (m55_nof_abcdMul (m55_nof_abcdSeries (2 : GF5)) (m55_nof_abcdShunt (3 : GF5)))
+      (2 : GF5) (3 : GF5)).2.2
+  have h11 : (NonOrderedField.one : GF5) + NonOrderedField.one = (2 : GF5) := rfl
+  exact ⟨hg.1, by rw [hmul, hg.1, NonOrderedField.one_mul], hg.2.1.trans h11⟩
+
+/-- 5. **`ComplexExt F` Zobel Gamma `SL(2)` & Clarke Drift-Invariance Carrier Lifting**. -/
+theorem m55_complex_zobel_gamma_sl2_and_clarke_drift {F : Type u} [OrderedField F]
+    (Z Y α xa xb xc : ComplexExt F) (hZ : Z * Y = NonOrderedField.one) (hα : α ≠ 0)
+    (inv3 : ComplexExt F)
+    (h3 : ((NonOrderedField.one + NonOrderedField.one) + NonOrderedField.one) * inv3 =
+          NonOrderedField.one) :
+    let g := m55_nof_abcdMul (m55_nof_abcdSeries Z) (m55_nof_abcdShunt Y)
+    m55_nof_abcdDet g = NonOrderedField.one ∧
+    (m55_nof_clarkeZero inv3 (α * xa) (α * xb) (α * xc)) / α = m55_nof_clarkeZero inv3 xa xb xc ∧
+    (m55_nof_clarkeAlpha inv3 (α * xa) (α * xb) (α * xc)) / α = m55_nof_clarkeAlpha inv3 xa xb xc := by
+  have hz := m55_nof_zobel_gamma_section_unit_det Z Y Z hZ rfl
+  have hc := m55_nof_clarke_common_mode_drift_invariance inv3 α xa xb xc h3 hα
+  exact ⟨hz.1, hc.1, hc.2.1⟩
+
+#print axioms m55_nof_abcd_series_shunt_sl2_det
+#print axioms m55_nof_zobel_gamma_section_unit_det
+#print axioms m55_nof_clarke_common_mode_drift_invariance
+#print axioms m55_gf5_zobel_gamma_cascade_witness
+#print axioms m55_complex_zobel_gamma_sl2_and_clarke_drift
+
 end CommonModeDifferentialModeExactBalunAndEMICancellerModule
 
 
