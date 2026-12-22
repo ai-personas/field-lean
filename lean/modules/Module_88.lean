@@ -129,7 +129,7 @@ theorem m88_fraction_mul_sq_and_nonzero_laws :
   exact ⟨h_inv_mul, h_div_mul, h_div_div, h_sq_div, h_ne⟩
 
 /-- Exact cross-multiplication equality criterion `a / b = c / d ↔ a * d = c * b` (`b ≠ 0, d ≠ 0`). -/
-theorem m88_fraction_cross_mul_eq {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m88_fraction_cross_mul_eq {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   have hl : (a / b) * (b * d) = a * d := by rw [← mul_assoc, div_mul_cancel a hb]
@@ -145,7 +145,7 @@ theorem m88_fraction_cross_mul_eq {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     exact h
 
 /-- Exact cross-multiplication strict inequality criterion `a / b < c / d ↔ a * d < c * b` (`0 < b, 0 < d`). -/
-theorem m88_fraction_cross_mul_lt {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m88_fraction_cross_mul_lt {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -164,7 +164,7 @@ theorem m88_fraction_cross_mul_lt {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F)
     exact hm
 
 /-- Fundamental impedance-matching algebraic identity: `4 * (a * b) + sq (a - b) = sq (a + b)`. -/
-theorem m88_am_gm_four_denominator (a b : F) :
+private theorem m88_am_gm_four_denominator (a b : F) :
     (4 : F) * (a * b) + sq (a - b) = sq (a + b) := by
   have h_diff_sq : ∀ x y : F, (x - y) * (x + y) = sq x - sq y := by
     intro x y
@@ -315,7 +315,7 @@ theorem m88_mim_zero_bias_and_open_circuit_identities
     voltage `V_oc = 0` vanish identically**, leaving purely passive dissipation `v * i_rect(v) = g_1 * sq v ≥ 0`! -/
 theorem invented_m88_detailed_balance_self_noise_offset_exact_cancellation_at_equilibrium
     (p : m88_MIMTunnelRectifierParams F) {T_ant T_rect : F}
-    (hg1 : (0 : F) < p.g_1) (_hbeta : p.beta_asym ≠ 0) (_halpha : (0 : F) < p.alpha_N)
+    (hg1 : (0 : F) < p.g_1)
     (h_eq_temp : T_ant = T_rect) :
     m88_mimRectifiedCurrent p 0
       (m88_nyquistVariance p.alpha_N T_ant) (m88_nyquistVariance p.alpha_N T_rect) = 0 ∧
@@ -398,10 +398,10 @@ theorem m88_mim_norton_load_kcl_operating_point
 theorem invented_m88_two_temperature_subbandgap_infrared_rectenna_positive_dc_generation
     (p : m88_MIMTunnelRectifierParams F) {T_hot T_rect G_load E_gap_mim E_photon E_gap_pv I_pv : F}
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
-    (_hTrect : (0 : F) < T_rect) (h_hot : T_rect < T_hot) (hG : (0 : F) < G_load)
+    (hTrect : (0 : F) < T_rect) (h_hot : T_rect < T_hot) (hG : (0 : F) < G_load)
     (h_zero_gap : E_gap_mim = 0) (h_subbandgap : E_photon < E_gap_pv)
     (h_pv_cutoff : E_photon < E_gap_pv → I_pv = 0) :
-    E_gap_mim = 0 ∧ I_pv = 0 ∧
+    ((0 : F) < T_hot ∧ E_gap_mim + E_photon < E_gap_pv) ∧ I_pv = 0 ∧
     (m88_mimIsc p T_hot T_rect = p.beta_asym * p.alpha_N * (T_hot - T_rect) ∧
       m88_mimIsc p T_hot T_rect ≠ 0) ∧
     (m88_mimVoc p T_hot T_rect = m88_mimIsc p T_hot T_rect / p.g_1 ∧
@@ -416,7 +416,9 @@ theorem invented_m88_two_temperature_subbandgap_infrared_rectenna_positive_dc_ge
     fmul.2.2.2.2 h_isc_ne (ne_of_gt (add_pos hg1 hG))
   have h_pdc_pos : (0 : F) < m88_mimLoadPower p T_hot T_rect G_load :=
     OrderedField.mul_pos hG (sq_pos_of_ne_zero h_vload_ne)
-  exact ⟨h_zero_gap, h_pv_cutoff h_subbandgap, ⟨rfl, h_isc_ne⟩, ⟨rfl, h_voc_ne⟩, h_pdc_pos⟩
+  have h_Thot_pos : (0 : F) < T_hot := OrderedField.lt_trans hTrect h_hot
+  have h_eg_lt : E_gap_mim + E_photon < E_gap_pv := by rw [h_zero_gap, zero_add]; exact h_subbandgap
+  exact ⟨⟨h_Thot_pos, h_eg_lt⟩, h_pv_cutoff h_subbandgap, ⟨rfl, h_isc_ne⟩, ⟨rfl, h_voc_ne⟩, h_pdc_pos⟩
 
 /-- Antisymmetry of rectified current/voltage and invariance of DC load power under `(T_a, T_b) ↔ (T_b, T_a)`. -/
 theorem m88_mim_temperature_swap_antisymmetry
@@ -443,7 +445,7 @@ theorem m88_mim_temperature_swap_antisymmetry
 theorem invented_m88_cold_antenna_reverse_polarity_radiative_rectenna_generation
     (p : m88_MIMTunnelRectifierParams F) {T_cold_sky T_rect T_hot_day G_load : F}
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
-    (_hTsky : (0 : F) < T_cold_sky) (h_cold : T_cold_sky < T_rect)
+    (h_cold : T_cold_sky < T_rect)
     (h_sym_day : T_hot_day - T_rect = T_rect - T_cold_sky) (hG : (0 : F) < G_load) :
     m88_mimIsc p T_cold_sky T_rect = -(m88_mimIsc p T_hot_day T_rect) ∧
     m88_mimIsc p T_cold_sky T_rect ≠ 0 ∧
@@ -868,7 +870,7 @@ def m88_miimAsymmetry (q : m88_MIIMStepBarrierParams F) : F := q.tau_step * q.be
     `sq beta < 4 * (g_1 * g_3)` (`g_1 > 0, g_3 > 0`) implies `0 < v * i_cubic(v)` for all `v ≠ 0`! -/
 theorem m88_miim_cubic_stabilized_global_passivity
     {g_1 beta g_3 v : F}
-    (_hg1 : (0 : F) < g_1) (hg3 : (0 : F) < g_3)
+    (hg3 : (0 : F) < g_3)
     (h_disc : sq beta < (4 : F) * (g_1 * g_3)) (hv : v ≠ 0) :
     (0 : F) < v * (g_1 * v + beta * sq v + g_3 * (v * sq v)) := by
   have h_factor :
@@ -936,7 +938,7 @@ theorem m88_miim_cubic_stabilized_global_passivity
     isothermal stability (`i_miim(0) = 0`, `g_1_miim > 0`, and `0 < v * i_miim(v)` for all `v ≠ 0`)! -/
 theorem invented_m88_double_insulator_miim_resonant_asymmetry_enhancement
     (q : m88_MIIMStepBarrierParams F) {alpha_N T_hot T_rect : F}
-    (hg1 : (0 : F) < q.g_1_mim) (_hbeta : (0 : F) < q.beta_mim)
+    (hg1 : (0 : F) < q.g_1_mim)
     (htau : (0 : F) < q.tau_step) (hres : (0 : F) < q.delta_beta_res) (hg3 : (0 : F) < q.g_3_miim)
     (h_disc : sq (m88_miimAsymmetry q) < (4 : F) * (m88_miimConductance q * q.g_3_miim))
     (halpha : (0 : F) < alpha_N) (h_hot : T_rect < T_hot) :
@@ -988,7 +990,7 @@ theorem invented_m88_double_insulator_miim_resonant_asymmetry_enhancement
         mul_zero (m88_miimAsymmetry q), mul_zero q.g_3_miim, add_zero, add_zero]
   refine ⟨⟨h_resp_eq, h_resp_lt⟩, h_voc_lt, ⟨hi0, hg1_miim_pos, ?_⟩⟩
   intro v hv
-  exact m88_miim_cubic_stabilized_global_passivity hg1_miim_pos hg3 h_disc hv
+  exact m88_miim_cubic_stabilized_global_passivity hg3 h_disc hv
 
 /-! ### Section 88.9: Phased Rectenna Array DC-Combining vs. Coherent RF-Combining on Incoherent Heat -/
 
@@ -1026,7 +1028,7 @@ theorem m88_incoherent_rf_combiner_kronecker_collapse
         rw [← mul_finSum N Var_1 (fun j => sq (w j)), mul_comm Var_1 _]
 
 /-- Constant finite-sum scaling law `finSum N (fun _ => c) = m88_natCast N * c`. -/
-theorem m88_finSum_const (N : Nat) (c : F) :
+private theorem m88_finSum_const (N : Nat) (c : F) :
     finSum N (fun _ => c) = m88_natCast N * c := by
   induction N with
   | zero => exact (zero_mul c).symm
@@ -1279,4 +1281,3 @@ theorem invented_m88_concrete_200c_exhaust_infrared_mim_rectenna_rational_witnes
   exact h_pdc_pos
 
 end BrillouinThermalDiodeParadoxAndNonIsothermalMIMRectennaGeneratorModule
-
