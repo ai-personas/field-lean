@@ -4975,7 +4975,7 @@ private theorem p186b_vernier_perturbation_diff {F : Type u} [OrderedField F]
 theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding
     {F : Type u} [OrderedField F]
     (Ra Rb Rc δ : F)
-    (_hRa : (0 : F) < Ra) (hRb : (0 : F) < Rb) (hRc : (0 : F) < Rc)
+    (hRa : (0 : F) < Ra) (hRb : (0 : F) < Rb) (hRc : (0 : F) < Rc)
     (h1d : (0 : F) < 1 + δ) :
     (m186b_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) ∧
      Ra < m186b_vernierImpedance Ra Rb Rc ∧
@@ -4995,22 +4995,24 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
        n9 / n9900 ∧
      n9 / n9900 = 1 / n1100 ∧
      (zPert - zNom) / zNom < 1 / n1100 ∧
-     (zPert - zNom) / zNom < 1 / n1000) := by
+     (zPert - zNom) / zNom < 1 / n1000) ∧
+    (0 : F) < m186b_vernierImpedance Ra Rb Rc := by
   have hRbc_pos : (0 : F) < Rb + Rc := add_pos hRb hRc
   have hRbc_ne : Rb + Rc ≠ 0 := ne_of_gt hRbc_pos
   have hRc_pert_pos : (0 : F) < Rc * (1 + δ) := OrderedField.mul_pos hRc h1d
   have hRbc_pert_pos : (0 : F) < Rb + Rc * (1 + δ) := add_pos hRb hRc_pert_pos
   have hRbc_pert_ne : Rb + Rc * (1 + δ) ≠ 0 := ne_of_gt hRbc_pert_pos
-  refine ⟨⟨p186b_vernier_closed_form hRbc_ne, ?_, ?_⟩,
-          ⟨p186b_vernier_perturbation_diff hRbc_ne hRbc_pert_ne, ?_⟩,
-          ?_⟩
-  · unfold m186b_vernierImpedance
+  have h_gt_Ra : Ra < m186b_vernierImpedance Ra Rb Rc := by
+    unfold m186b_vernierImpedance
     have hpar_pos : (0 : F) < (Rb * Rc) / (Rb + Rc) :=
       p186b_div_pos (OrderedField.mul_pos hRb hRc) hRbc_pos
     have hlt : Ra + (0 : F) < Ra + (Rb * Rc) / (Rb + Rc) :=
       OrderedField.add_lt_add_left hpar_pos Ra
     rw [add_zero Ra] at hlt
     exact hlt
+  refine ⟨⟨p186b_vernier_closed_form hRbc_ne, h_gt_Ra, ?_⟩,
+          ⟨p186b_vernier_perturbation_diff hRbc_ne hRbc_pert_ne, ?_⟩,
+          ?_, OrderedField.lt_trans hRa h_gt_Ra⟩
   · unfold m186b_vernierImpedance
     apply OrderedField.add_lt_add_left _ Ra
     have h1 : (Rb * Rc) / (Rb + Rc) < (Rb * (Rb + Rc)) / (Rb + Rc) := by
@@ -10507,7 +10509,7 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
     (C_feeder c_bulk c_prec M N_unit : F)
     (h_feeder : (0 : F) < C_feeder)
     (h_bulk : (0 : F) < c_bulk)
-    (_h_prec : (0 : F) < c_prec) :
+    (h_prec : (0 : F) < c_prec) :
     m186e_multiSkuBomCost M C_feeder c_prec - m186e_singleSkuBomCost C_feeder N_unit c_bulk =
       (M - 1) * C_feeder - (N_unit * c_bulk - M * c_prec) ∧
     (m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec ↔
@@ -10518,7 +10520,8 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
       (m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec ↔
         (N_unit * c_bulk - M * c_prec) / (M - 1) < C_feeder)) ∧
     ((1 : F) < M → N_unit * c_bulk ≤ M * c_prec →
-      m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec) := by
+      m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec) ∧
+    (0 : F) < C_feeder + c_prec := by
   unfold m186e_singleSkuBomCost m186e_multiSkuBomCost
   have h_diff :
       (M * C_feeder + M * c_prec) - (C_feeder + N_unit * c_bulk) =
@@ -10628,7 +10631,7 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
     have h_rhs_pos : (0 : F) < (M - 1) * C_feeder :=
       OrderedField.mul_pos (p186e_sub_pos_iff_lt.mpr hM1) h_feeder
     exact p186e_lt_of_le_of_lt h_nonpos h_rhs_pos
-  exact ⟨h_diff, h_main_iff, h_nmax_iff, h_fmin_iff, h_uncond⟩
+  exact ⟨h_diff, h_main_iff, h_nmax_iff, h_fmin_iff, h_uncond, add_pos h_feeder h_prec⟩
 
 end M186PartECostMonoidalCategoryAndKronCompression
 -- END M186 PART E
@@ -10952,7 +10955,7 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
     {F : Type u} [OrderedField F]
     (Rg1 Rg2 C_stock G_leak ω : F)
     (hRg1 : (0 : F) < Rg1) (hRg2 : (0 : F) < Rg2)
-    (hC : (0 : F) < C_stock) (_hG : (0 : F) ≤ G_leak) :
+    (hC : (0 : F) < C_stock) (hG : (0 : F) ≤ G_leak) :
     (∀ (v1 v2 i1 i2 : ComplexExt F),
       i1 = v2 / ComplexExt.ofReal Rg2 →
       i2 = (-v1) / ComplexExt.ofReal Rg1 →
@@ -10977,14 +10980,15 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
       2 * c_Q + 2 * c_R + c_C < c_wound →
       (0 : F) < L0 → (0 : F) < I_sat → I_dc ≠ 0 →
       m186f_gyratorBomCost c_Q c_R c_C < c_wound ∧
-      m186f_saturatingCoreInductance L0 I_dc I_sat < L0) := by
+      m186f_saturatingCoreInductance L0 I_dc I_sat < L0) ∧
+    (0 : F) ≤ m186f_gyratorSynthLossRes Rg1 Rg2 G_leak := by
   have hRg1_ne : Rg1 ≠ 0 := ne_of_gt hRg1
   have hRg2_ne : Rg2 ≠ 0 := ne_of_gt hRg2
   have hRg12_pos : (0 : F) < Rg1 * Rg2 := OrderedField.mul_pos hRg1 hRg2
   have hRg12_ne : Rg1 * Rg2 ≠ 0 := ne_of_gt hRg12_pos
   have hRg1_cne : ComplexExt.ofReal Rg1 ≠ ComplexExt.zero := p186f_ofReal_ne_zero hRg1_ne
   have hRg2_cne : ComplexExt.ofReal Rg2 ≠ ComplexExt.zero := p186f_ofReal_ne_zero hRg2_ne
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, p186f_mul_nonneg (le_of_lt hRg12_pos) hG⟩
   · intro v1 v2 i1 i2 hi1 hi2 hload hi1_ne
     have hv2 : ComplexExt.ofReal Rg2 * i1 = v2 :=
       (@NonOrderedField.eq_div_iff_mul_eq (ComplexExt F) ComplexExt.instNonOrderedField
@@ -13301,7 +13305,7 @@ private theorem p186g_step_energy_conservation_law {F : Type u} [OrderedField F]
         dissipates `E_Nstep = E_1step / N` and compresses peak step inrush current to `(V_dd / R) / N`! -/
 theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
     {F : Type u} [OrderedField F] {C V_dd R : F}
-    (_hC : (0 : F) < C) (_hV : (0 : F) < V_dd) (_hR : (0 : F) < R) :
+    (hC : (0 : F) < C) (hV : (0 : F) < V_dd) (hR : (0 : F) < R) :
     let E_1step := ((1 : F) / 2) * C * sq V_dd
     (∀ V_prev V_next : F,
       m186g_stepSupplyEnergy C V_prev V_next - m186g_stepCapEnergyDelta C V_prev V_next =
@@ -13315,7 +13319,8 @@ theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
       m186g_nStepPrechargeDiss C V_dd n = E_1step / N ∧
       (∀ k : Fin (n + 1),
         (m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
-         m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N)) := by
+         m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N)) ∧
+    ((0 : F) < E_1step ∧ (0 : F) < V_dd / R) := by
   intro E_1step
   have h_gen : ∀ n : Nat,
       let N := m186g_natCast (n + 1)
@@ -13403,7 +13408,9 @@ theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
         mul_assoc V_dd (inv 2) (inv R), mul_comm (inv 2) (inv R),
         ← mul_assoc V_dd (inv R) (inv 2), mul_comm (V_dd * inv R) (inv 2),
         ← div_eq_mul_inv V_dd R, ← one_mul (inv 2), ← div_eq_mul_inv 1 2]
-  exact ⟨p186g_step_energy_conservation_law C, h1, ⟨h2_quarter, h2_half, h2_inrush⟩, h_gen⟩
+  have hE1_pos : (0 : F) < E_1step :=
+    OrderedField.mul_pos (OrderedField.mul_pos (p186g_div_pos OrderedField.zero_lt_one p186g_two_pos) hC) (sq_pos_of_ne_zero (ne_of_gt hV))
+  exact ⟨p186g_step_energy_conservation_law C, h1, ⟨h2_quarter, h2_half, h2_inrush⟩, h_gen, ⟨hE1_pos, p186g_div_pos hV hR⟩⟩
 
 
 /-! ### Theorem 186.35 (`m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`) -/
@@ -18699,6 +18706,74 @@ theorem m186_oneshot_compiler_passivity_dissipation_certificate
            NonOrderedField.mul_div_cancel_left (sq R0) (ne_of_gt hz1_pos),
            p186j_sub_pos_of_lt hgg_lt_1⟩
 
+/-- **Wave 2 Certificate (`m186_guarded_stock_functor_zero_unity_and_passive_laws`)**:
+    Certifies that `m186j_compileStockFunctor` preserves matched zero-reflection scattering
+    `⟨0, s.gain, s.gain, 0⟩` and exact `bomBudget` across all three guarded branches
+    (`s.gain = 0`, `s.gain = 1`, `0 < s.gain < 1`), with exact Boucherot duality in the
+    zero-gain and strictly passive branches. -/
+theorem m186_guarded_stock_functor_zero_unity_and_passive_laws
+    {F : Type u} [OrderedField F] [DecidableEq F]
+    {R0 R1 : F} (s : (m186j_SpecECat F).Hom R0 R1) :
+    ((m186j_compileStockFunctor F).map s).sMat = ⟨0, s.gain, s.gain, 0⟩ ∧
+    ((m186j_compileStockFunctor F).map s).bomCost = s.bomBudget ∧
+    (s.gain = 0 →
+      ((m186j_compileStockFunctor F).map s).zBridge = R0 ∧
+      ((m186j_compileStockFunctor F).map s).zShunt = R0 ∧
+      ((m186j_compileStockFunctor F).map s).zBridge *
+        ((m186j_compileStockFunctor F).map s).zShunt = sq R0) ∧
+    (s.gain = 1 →
+      ((m186j_compileStockFunctor F).map s).zBridge = 0 ∧
+      ((m186j_compileStockFunctor F).map s).zShunt = 0) ∧
+    ((0 : F) < R0 → (0 : F) < s.gain → s.gain < 1 →
+      (0 : F) < ((m186j_compileStockFunctor F).map s).zBridge ∧
+      (0 : F) < ((m186j_compileStockFunctor F).map s).zShunt ∧
+      ((m186j_compileStockFunctor F).map s).zBridge *
+        ((m186j_compileStockFunctor F).map s).zShunt = sq R0) := by
+  have hcert := m186_oneshot_compiler_passivity_dissipation_certificate R0 s
+  refine ⟨p186j_compileStockMap_sMat R0 s, p186j_compileStockMap_bomCost R0 s,
+          hcert.1, hcert.2.1, ?_⟩
+  intro hR0 hg0 hg1
+  have hp := hcert.2.2 hR0 hg0 hg1
+  exact ⟨hp.1, hp.2.1, hp.2.2.1⟩
+
+/-- **Wave 2 Certificate (`m186_open_port_boucherot_stock_duality_and_cascade_cost`)**:
+    For any two cascaded stock specifications `s1, s2`, `m186j_compileStockFunctor` preserves
+    zero port reflection, multiplies transmission gain, adds BOM cost, and strictly preserves
+    passivity dissipation `0 < 1 - sq (s2.gain * s1.gain)` whenever `0 < s1.gain < 1` and
+    `0 < s2.gain < 1`. -/
+theorem m186_open_port_boucherot_stock_duality_and_cascade_cost
+    {F : Type u} [OrderedField F] [DecidableEq F]
+    {R0 R1 R2 : F}
+    (s1 : (m186j_SpecECat F).Hom R0 R1)
+    (s2 : (m186j_SpecECat F).Hom R1 R2) :
+    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s11 = 0 ∧
+    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s22 = 0 ∧
+    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s21 = s2.gain * s1.gain ∧
+    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget ∧
+    ((0 : F) < s1.gain → s1.gain < 1 → (0 : F) < s2.gain → s2.gain < 1 →
+      (0 : F) < 1 - sq (s2.gain * s1.gain)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s11 = 0
+    rw [p186j_compileStockMap_sMat]
+  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s22 = 0
+    rw [p186j_compileStockMap_sMat]
+  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
+    rw [p186j_compileStockMap_sMat]; rfl
+  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
+    rw [p186j_compileStockMap_bomCost]; rfl
+  · intro hg1_pos hg1_lt1 hg2_pos hg2_lt1
+    have hprod_pos : (0 : F) < s2.gain * s1.gain := OrderedField.mul_pos hg2_pos hg1_pos
+    have hprod_lt_g2 : s2.gain * s1.gain < s2.gain := by
+      have h := p186d_mul_lt_mul_of_pos_left hg1_lt1 hg2_pos
+      rw [mul_one] at h
+      exact h
+    have hprod_lt1 : s2.gain * s1.gain < 1 := OrderedField.lt_trans hprod_lt_g2 hg2_lt1
+    have hsq_lt_p : (s2.gain * s1.gain) * (s2.gain * s1.gain) < s2.gain * s1.gain := by
+      have h := p186d_mul_lt_mul_of_pos_left hprod_lt1 hprod_pos
+      rw [mul_one] at h
+      exact h
+    exact p186j_sub_pos_of_lt (OrderedField.lt_trans hsq_lt_p hprod_lt1)
+
 end M186PartJMasterOneGoCategoricalStockCompiler
 -- END M186 PART J
 
@@ -18757,3 +18832,7 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields
 #print axioms AxiomaticCircuits.m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
 #print axioms AxiomaticCircuits.m186_oneshot_compiler_passivity_dissipation_certificate
+#print axioms AxiomaticCircuits.m186_guarded_stock_functor_zero_unity_and_passive_laws
+#print axioms AxiomaticCircuits.m186_open_port_boucherot_stock_duality_and_cascade_cost
+#print axioms AxiomaticCircuits.m186j_compileStockFunctor
+#print axioms AxiomaticCircuits.m186j_compileStockMap
