@@ -31,6 +31,9 @@ identifiers:
     value: "10.5281/zenodo.25278541"
     description: "Zenodo archival DOI for FieldLean v1.76.0"
   - type: swh
+    value: "swh:1:snp:b09189868119cbe94aa9d0aaf4da8b9d20e6e052"
+    description: "Software Heritage permanent archival snapshot of v1.92.2"
+  - type: swh
     value: "swh:1:snp:1900ab44bb35cdd6313dd7e4d6f2d63d641328d3"
     description: "Software Heritage permanent archival snapshot of v1.92.1"
   - type: swh
