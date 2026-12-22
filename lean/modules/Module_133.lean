@@ -7,28 +7,28 @@ variable {F : Type u} [OrderedField F]
 /-! ### Section 133.1: Constructive Algebraic Field, Inequality, & Two-Mode Lagrange Identities -/
 
 /-- Doubling identity `(2 : F) * x = x + x` over `OrderedField F`. -/
-theorem m133_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m133_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Four-term difference rearrangement `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem m133_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m133_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), neg_sub,
       sub_eq_add_neg a b, sub_eq_add_neg d c, add_comm d (-c),
       add_add_add_comm, ← sub_eq_add_neg a c,
       add_comm (-b) d, ← sub_eq_add_neg d b, ← neg_sub b d, ← sub_eq_add_neg]
 
 /-- Right-addition strict monotonicity `a < b → a + c < b + c`. -/
-theorem m133_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
+private theorem m133_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
 /-- Simultaneous strict addition monotonicity `a < b → c < d → a + c < b + d`. -/
-theorem m133_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
+private theorem m133_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
   OrderedField.lt_trans (m133_add_lt_add_right hab c) (OrderedField.add_lt_add_left hcd b)
 
 /-- Equivalence `(0 : F) < b - a ↔ a < b` over `OrderedField F`. -/
-theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
+private theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
   constructor
   · intro h
     have h1 : a + 0 < a + (b - a) := OrderedField.add_lt_add_left h a
@@ -40,7 +40,7 @@ theorem m133_sub_pos_iff_lt {a b : F} : (0 : F) < b - a ↔ a < b := by
     exact h1
 
 /-- Difference-of-squares factorization `a^2 - b^2 = (a - b) * (a + b)` over `OrderedField F`. -/
-theorem m133_sq_sub_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m133_sq_sub_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   rw [mul_add, sub_mul, sub_mul, mul_comm b a]
   rw [sub_eq_add_neg (a * a) (a * b), sub_eq_add_neg (a * b) (b * b),
@@ -66,7 +66,7 @@ theorem m133_mul_lt_mul_of_pos {a b c d : F}
 
 /-- Reciprocal strict order reversal for positive denominators:
     `0 < d1 → d1 < d2 → 0 < num → num / d2 < num / d1`. -/
-theorem m133_div_lt_div_of_pos_denom {num d1 d2 : F}
+private theorem m133_div_lt_div_of_pos_denom {num d1 d2 : F}
     (hd1 : (0 : F) < d1) (h12 : d1 < d2) (hnum : (0 : F) < num) :
     num / d2 < num / d1 := by
   have hd2 : (0 : F) < d2 := OrderedField.lt_trans hd1 h12
