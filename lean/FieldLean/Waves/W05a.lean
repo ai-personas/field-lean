@@ -12048,6 +12048,68 @@ theorem invented_m120_twelve_realm_quantum_symplectic_braiding_grand_unified_mas
          ⟨h_w117.2.1, h_w117.2.2.1, h_w117.2.2.2⟩,
          ⟨h_w118.1, h_w119.1, h_w119.2.2.2⟩⟩
 
+
+/-! ### Wave 2/3 Slice 05 Zero-Axiom Cauer Unit-Stock Step Duality (M120 × M104 × M186) -/
+
+/-- **New Lemma (`m120_cauer_unit_stock_step_duality`)**:
+    For any unit-stock resistor `R_stock > 0` and Euclidean step `p = a * q + r` with
+    `q > 0, r > 0, a ≥ 0`, the series impedance step and shunt admittance dual match
+    the exact rational ratios `(p/q) * R_stock` and `(q/p) * R_stock` with product `R_stock²`. -/
+theorem m120_cauer_unit_stock_step_duality
+    (R_stock p q r a : F)
+    (hR : (0 : F) < R_stock) (hq : (0 : F) < q) (hr : (0 : F) < r)
+    (ha : (0 : F) ≤ a) (h_euclid : p = a * q + r) :
+    let Z_step := a * R_stock + (r / q) * R_stock
+    let Y_dual := (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock))
+    Z_step = (p / q) * R_stock ∧
+    Y_dual = (q / p) * R_stock ∧
+    Z_step * Y_dual = sq R_stock := by
+  dsimp only
+  have hq_ne : q ≠ 0 := ne_of_gt hq
+  have hr_ne : r ≠ 0 := ne_of_gt hr
+  have hR_ne : R_stock ≠ 0 := ne_of_gt hR
+  have hp_pos : (0 : F) < p := by
+    rw [h_euclid]
+    have haq : (0 : F) ≤ a * q := by
+      rcases (le_iff_lt_or_eq 0 a).mp ha with ha_pos | ha_zero
+      · exact le_of_lt (OrderedField.mul_pos ha_pos hq)
+      · rw [← ha_zero, zero_mul]; exact le_refl 0
+    exact add_pos_of_nonneg_of_pos haq hr
+  have hp_ne : p ≠ 0 := ne_of_gt hp_pos
+  have hZ : a * R_stock + (r / q) * R_stock = (p / q) * R_stock := by
+    rw [← add_mul]; congr 1
+    apply eq_of_mul_right_cancel hq_ne
+    rw [add_mul, div_mul_cancel _ hq_ne, div_mul_cancel _ hq_ne, ← h_euclid]
+  have hY : (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock)) =
+      (q / p) * R_stock := by
+    have hden : R_stock + a * ((q / r) * R_stock) = (p / r) * R_stock := by
+      calc R_stock + a * ((q / r) * R_stock)
+        _ = (1 : F) * R_stock + (a * (q / r)) * R_stock := by rw [one_mul, ← mul_assoc]
+        _ = (1 + a * (q / r)) * R_stock := (add_mul _ _ _).symm
+        _ = (p / r) * R_stock := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [add_mul, one_mul, mul_assoc a (q / r) r, div_mul_cancel _ hr_ne,
+                div_mul_cancel _ hr_ne, h_euclid, add_comm]
+    rw [hden]
+    have hpr_ne : (p / r) * R_stock ≠ 0 := mul_ne_zero (ne_of_gt (div_pos hp_pos hr)) hR_ne
+    apply eq_of_mul_right_cancel hpr_ne
+    rw [div_mul_cancel _ hpr_ne]
+    calc R_stock * ((q / r) * R_stock)
+      _ = (q / r) * (R_stock * R_stock) := by rw [← mul_assoc, mul_comm R_stock (q / r), mul_assoc]
+      _ = ((q / p) * (p / r)) * (R_stock * R_stock) := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [div_mul_cancel _ hr_ne, mul_assoc (q / p) (p / r) r,
+                div_mul_cancel _ hr_ne, div_mul_cancel _ hp_ne]
+      _ = ((q / p) * R_stock) * ((p / r) * R_stock) := by rw [mul_mul_mul_comm]
+  refine ⟨hZ, hY, ?_⟩
+  rw [hZ, hY, mul_mul_mul_comm]
+  have h1 : (p / q) * (q / p) = 1 := by
+    apply eq_of_mul_right_cancel hp_ne
+    rw [mul_assoc, div_mul_cancel _ hp_ne, div_mul_cancel _ hq_ne, one_mul]
+  rw [h1, one_mul]; rfl
+
+#print axioms m120_cauer_unit_stock_step_duality
+
 end UnifiedQuantumSymplecticAndNonAbelianBraidingCircuitTopologyMasterModule
 
 /-! ## Module 121: Bypassing Earnshaw's Static Magnetostatic Theorem Without Active Feedback Sensors — Passive Diamagnetic 3D Traps, Gyroscopic Spin-Stabilized (`Levitron`) Windows, & Passive Halbach `Inductrack` Speed-Growing Lift-to-Drag Levitation -/
@@ -12059,7 +12121,7 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Constructive Algebraic & Rational Comparison Foundations -/
 
 /-- Negating a strictly positive field element yields a strictly negative element. -/
-theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
+private theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
     -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [neg_add_cancel, add_zero] at h
@@ -12073,13 +12135,13 @@ theorem m121_add_neg_of_neg_of_neg {a b : F} (ha : a < 0) (hb : b < 0) :
   exact OrderedField.lt_trans h1 ha
 
 /-- Multiplicativity of `sq`: `(a * b)^2 = a^2 * b^2`. -/
-theorem m121_sq_mul (a b : F) :
+private theorem m121_sq_mul (a b : F) :
     sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Difference of squares identity: `a^2 - b^2 = (a - b) * (a + b)`. -/
-theorem m121_sq_sub_sq (a b : F) :
+private theorem m121_sq_sub_sq (a b : F) :
     sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
@@ -12090,7 +12152,7 @@ theorem m121_sq_sub_sq (a b : F) :
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Cross-multiplication characterization of strict inequality between quotients with positive denominators. -/
-theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
+private theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
     (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   constructor
@@ -12127,7 +12189,7 @@ theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
 
 /-- Cancellation of a common non-zero denominator in a ratio of two quotients:
     `(num1 / den) / (num2 / den) = num1 / num2`. -/
-theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
+private theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
     (hnum2 : num2 ≠ 0) (hden : den ≠ 0) :
     (num1 / den) / (num2 / den) = num1 / num2 := by
   have h_nd_ne : num2 / den ≠ 0 := by
@@ -12667,7 +12729,7 @@ theorem m121_midpoint_strict_bounds {a b : F} (hab : a < b) :
     exact h_half_pos
 
 /-- Strict monotonicity of `sq` on `[0, ∞)`: `0 ≤ a → a < b → sq a < sq b`. -/
-theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   apply lt_of_sub_pos
   rw [m121_sq_sub_sq b a]
@@ -13390,7 +13452,7 @@ def m122_clampHoldingImpulse (F_hold T_hold : F) : F :=
 def m122_clampHoldElectricalEnergy (T_hold : F) : F :=
   (0 : F) * T_hold
 
-theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m122_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 theorem m122_five_pos : (0 : F) < m122_five :=
@@ -13399,17 +13461,17 @@ theorem m122_five_pos : (0 : F) < m122_five :=
 theorem m122_five_ne_zero : (m122_five : F) ≠ 0 :=
   ne_of_gt m122_five_pos
 
-theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m122_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m122_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hb)).mpr
   calc sq b * sq (a / b)
     _ = (b * (a / b)) * (b * (a / b)) := mul_mul_mul_comm b b (a / b) (a / b)
     _ = a * a := by rw [mul_div_cancel_left a hb]
     _ = sq a := rfl
 
-theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
+private theorem m122_sq_neg (a : F) : sq (-a) = sq a :=
   neg_mul_neg a a
 
 theorem m122_sq_two_mul (a : F) : sq (2 * a) = 4 * sq a := by
@@ -13605,7 +13667,7 @@ theorem m122_maxwell_pull_force_flux_area_identity
     _ = sq Phi_gap := div_mul_cancel (sq Phi_gap) (mul_ne_zero hA_ne hA_ne)
 
 /-- Strict order reversal of multiplicative inverses on `(0, ∞)`: `0 < a < b → b⁻¹ < a⁻¹`. -/
-theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m122_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have hiab : (0 : F) < inv a * inv b := OrderedField.mul_pos (inv_pos ha) (inv_pos hb)
@@ -13797,7 +13859,7 @@ theorem invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided
     3. Working-face Maxwell magnetic traction force density `|B_top|^2 / (2 μ_0)` is multiplied by an
        exact factor of `4` (`(2 b_0)^2 = 4 b_0^2`) relative to a uniaxial sheet while back-face traction is `0`. -/
 theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) (h_mu : (0 : F) < mu_0) :
+    {b_0 c s mu_0 : F} (h_unit : sq c + sq s = 1) :
     m122_fieldNormSq (m122_halbachTopField b_0 b_0 c s) = 4 * sq b_0 ∧
     m122_fieldNormSq (m122_halbachBotField b_0 b_0 c s) = 0 ∧
     m122_twoSidedFieldNormSqSum
@@ -13807,7 +13869,6 @@ theorem invented_m122_halbach_fourfold_working_force_density_and_energy_redirect
     m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 b_0 c s) =
       4 * m122_maxwellTractionDensity mu_0 (m122_halbachTopField b_0 0 c s) ∧
     m122_maxwellTractionDensity mu_0 (m122_halbachBotField b_0 b_0 c s) = 0 := by
-  have _ := h_mu
   have h_sup :=
     invented_m122_mallinson_halbach_quadrature_superposition_exact_one_sided_flux_cancellation b_0 c s
   have h_uni :=
@@ -14143,8 +14204,7 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     (h_mu : (0 : F) < mu_0)
     (h_A : (0 : F) < A_gap)
     (h_shunt : (0 : F) < R_shunt)
-    (h_rel_sum : (0 : F) < R_shunt + R_gap) :
-    let clamp_ON : M122SwitchableMagneticClamp F :=
+ :    let clamp_ON : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
     let clamp_OFF : M122SwitchableMagneticClamp F :=
       { Phi_1 := Phi_m, Phi_2 := -Phi_m, mu_0 := mu_0, A_gap := A_gap, P_elec := 0 }
@@ -14161,7 +14221,6 @@ theorem invented_m122_switchable_permanent_magnet_workholding_clamp_on_off_reluc
     m122_maxwellGapPullForce
       (m122_clampNetSourceFlux clamp_OFF.Phi_1 clamp_OFF.Phi_2) mu_0 A_gap = 0 ∧
     clamp_OFF.P_elec = 0 := by
-  have _ := h_rel_sum
   have h_net_on : m122_clampNetSourceFlux Phi_m Phi_m = 2 * Phi_m := by
     unfold m122_clampNetSourceFlux
     show Phi_m + Phi_m = ((1 : F) + 1) * Phi_m
@@ -14320,7 +14379,7 @@ theorem invented_m122_concrete_halbach_fourfold_force_and_switchable_clamp_ratio
   have h_one_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h_four :=
     invented_m122_halbach_fourfold_working_force_density_and_energy_redirection
-      (b_0 := (1 : F)) h_unit h_one_pos
+      (b_0 := (1 : F)) (mu_0 := 1) h_unit
   have h22 : (2 : F) * 2 = 4 := by
     show ((1 : F) + 1) * 2 = 2 + 2
     rw [add_mul, one_mul]
