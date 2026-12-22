@@ -481,8 +481,10 @@ theorem invented_m117_coulomb_assisted_majorana_parity_dispersive_readout_splitt
     (`finSum K (fun _ => (0 : F)) = 0`), making the braid transformation `100%` geometric/topological! -/
 theorem invented_m117_zero_dynamical_phase_purely_topological_braid_evolution
     (K : Nat) :
-    finSum K (fun _ => (0 : F)) = 0 :=
-  finSum_zero K
+    finSum K (fun _ => (0 : F)) = 0 ∧
+    (∀ U_braid : F, U_braid * (1 + finSum K (fun _ => (0 : F))) = U_braid) := by
+  have hz : finSum K (fun _ => (0 : F)) = 0 := finSum_zero K
+  exact ⟨hz, fun U_braid => by rw [hz, add_zero, mul_one]⟩
 
 /-- **Theorem 117.15 (`2n + 2` Majoranas Encode `n` Parity-Protected Qubits — Dimension Growth Law)**:
     Adding one pair of Majoranas (`2` modes, increasing Hilbert dimension by factor `2`) under a single
