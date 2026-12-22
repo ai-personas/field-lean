@@ -58,7 +58,7 @@ theorem diode_incremental_nonneg_power {i_D : F → F}
     (0 : F) ≤ (vA - vB) * (i_D vA - i_D vB) :=
   m31_strict_mono_incremental_nonneg hd.strict_mono vA vB
 
-theorem m31_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
+private theorem m31_sub_lt_sub_right {a b : F} (hab : a < b) (c : F) : a - c < b - c := by
   rw [sub_eq_add_neg, sub_eq_add_neg, add_comm a (-c), add_comm b (-c)]
   exact OrderedField.add_lt_add_left hab (-c)
 
@@ -113,7 +113,7 @@ theorem m31_open_channel_incrementally_passive :
   rw [sub_self, mul_zero]
   exact le_refl 0
 
-theorem m31_sub_sub_sub_comm (a b c d : F) :
+private theorem m31_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + ((-c) + d) := by
@@ -132,13 +132,13 @@ theorem m31_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
   m31_sub_sub_sub_comm (phi_A (G.src e)) (phi_A (G.dst e))
                        (phi_B (G.src e)) (phi_B (G.dst e))
 
-theorem m31_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m31_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero 0).symm
   | isTrue _  => rfl
 
-theorem m31_divergence_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m31_divergence_sub {V E : Nat} (G : CircuitGraph V E)
     (i_A i_B : Fin E → F) (w : Fin V) :
     divergence G (fun e => i_A e - i_B e) w =
       divergence G i_A w - divergence G i_B w := by
@@ -227,10 +227,10 @@ def incrementalStepDiodeDiss {V E : Nat} {G : CircuitGraph V E}
     (coboundary G S_A.phi_mid e - coboundary G S_B.phi_mid e) *
       (S_A.i_D e (coboundary G S_A.phi_mid e) - S_A.i_D e (coboundary G S_B.phi_mid e)))
 
-theorem m31_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m31_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m31_sub_right_cancel_diff (x y s : F) : (x - s) - (y - s) = x - y := by
+private theorem m31_sub_right_cancel_diff (x y s : F) : (x - s) - (y - s) = x - y := by
   rw [sub_eq_add_neg (x - s) (y - s), neg_sub, sub_add_sub_cancel]
 
 theorem m31_five_term_rearrange (a b c d e : F) :
@@ -516,14 +516,14 @@ theorem emergent_two_trajectory_strict_l2_contraction {V E : Nat} {G : CircuitGr
       OrderedField.mul_pos hdt_pos (finSum_pos_of_pos_at E _ h_ohm_term_nn e0 h_o0_pos)
     exact add_pos_of_pos_of_nonneg h_ohm_pos h_diode_nn
 
-theorem m31_cumTrajectorySum_zero :
+private theorem m31_cumTrajectorySum_zero :
     ∀ (K : Nat), cumTrajectorySum (fun _ => (0 : F)) K = 0
   | 0 => rfl
   | k + 1 => by
     show cumTrajectorySum (fun _ => (0 : F)) k + 0 = 0
     rw [m31_cumTrajectorySum_zero k, add_zero]
 
-theorem m31_cumTrajectorySum_nonneg (Q : Nat → F) (hQ : ∀ k : Nat, (0 : F) ≤ Q k) :
+private theorem m31_cumTrajectorySum_nonneg (Q : Nat → F) (hQ : ∀ k : Nat, (0 : F) ≤ Q k) :
     ∀ (K : Nat), (0 : F) ≤ cumTrajectorySum Q K
   | 0 => le_refl 0
   | k + 1 => add_nonneg (m31_cumTrajectorySum_nonneg Q hQ k) (hQ k)
@@ -548,7 +548,7 @@ theorem emergent_multi_step_trajectory_l2_contraction
     exact m31_cumTrajectorySum_nonneg Q_diff h_diss_nn K
   exact ⟨h_cons, h_le⟩
 
-theorem m31_add_eq_zero_of_nonneg {a b : F}
+private theorem m31_add_eq_zero_of_nonneg {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
@@ -564,7 +564,7 @@ theorem m31_add_eq_zero_of_nonneg {a b : F}
 /-- **Helper (`m31_finSum_eq_zero_of_nonneg`)**:
     Constructive zero-sum collapse over `OrderedField F`: if `∀ k, 0 ≤ f k` and `finSum n f = 0`,
     then every summand vanishes identically (`∀ k, f k = 0`). -/
-theorem m31_finSum_eq_zero_of_nonneg :
+private theorem m31_finSum_eq_zero_of_nonneg :
     ∀ (n : Nat) (f : Fin n → F),
       (∀ k : Fin n, (0 : F) ≤ f k) → finSum n f = 0 → ∀ k : Fin n, f k = 0
   | 0, _, _, _, k => False.elim (by cases k.isLt)
