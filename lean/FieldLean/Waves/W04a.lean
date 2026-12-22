@@ -5628,22 +5628,22 @@ private theorem m89_two_mul (x : F) : (2 : F) * x = x + x := by
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 /-- Exact field numeral identity `2 * 2 = 4`. -/
-theorem m89_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m89_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m89_two_mul 2]; rfl
 /-- Associative numeral bridge `3 + 1 = 4` over arbitrary `OrderedField F`. -/
-theorem m89_three_add_one : (3 : F) + 1 = 4 :=
+private theorem m89_three_add_one : (3 : F) + 1 = 4 :=
   add_assoc ((1 : F) + 1) 1 1
 /-- Common-denominator fraction addition `a / c + b / c = (a + b) / c`. -/
-theorem m89_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m89_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a + b) c, ← add_mul]
 /-- Common-denominator fraction subtraction `a / c - b / c = (a - b) / c`. -/
-theorem m89_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m89_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a - b) c, ← sub_mul]
 /-- Associativity of multiplication with division `a * (b / c) = (a * b) / c`. -/
-theorem m89_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m89_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv b c, div_eq_mul_inv (a * b) c, mul_assoc]
 /-- Cross-multiplication equivalence `a / b = c / d ↔ a * d = c * b` for `b ≠ 0, d ≠ 0`. -/
-theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   have h_lhs : (a / b) * (b * d) = a * d := by rw [← mul_assoc (a / b) b d, div_mul_cancel a hb]
@@ -5653,7 +5653,7 @@ theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
   · intro h; rw [← h_lhs, h, h_rhs]
   · intro h; apply eq_of_mul_right_cancel hbd; rw [h_lhs, h_rhs, h]
 /-- Cross-multiplication strict inequality `a / b < c / d ↔ a * d < c * b` for `b > 0, d > 0`. -/
-theorem m89_div_lt_div_iff_of_pos {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m89_div_lt_div_iff_of_pos {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -5685,7 +5685,7 @@ theorem m89_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
   apply (m89_div_lt_div_iff_of_pos (OrderedField.lt_trans ha hab) ha).mpr
   rw [one_mul, one_mul]; exact hab
 /-- Upper division bound `a / b < c ↔ a < c * b` for `b > 0`. -/
-theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
+private theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -5697,7 +5697,7 @@ theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, mul_assoc c b (inv b), mul_inv_cancel hb_ne, mul_one] at hm
     exact hm
 /-- Lower division bound `a < b / c ↔ a * c < b` for `c > 0`. -/
-theorem m89_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m89_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -5721,17 +5721,17 @@ theorem m89_div_lt_one_iff_of_pos {a b : F} (hb : (0 : F) < b) :
   · intro h; have hm := (m89_div_lt_iff_of_pos hb).mp h; rw [one_mul] at hm; exact hm
   · intro h; apply (m89_div_lt_iff_of_pos hb).mpr; rw [one_mul]; exact h
 /-- Parity invariance of squaring `sq (-x) = sq x`. -/
-theorem m89_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m89_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq; exact neg_mul_neg x x
 /-- Difference of squares factorization `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m89_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m89_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
     _ = (a * a - a * b) + (a * b - b * b) := by rw [sub_mul, sub_mul, mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 /-- Strict monotonicity of `sq` on positive field elements: `0 < a → a < b → sq a < sq b`. -/
-theorem m89_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m89_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   have hdiff : (0 : F) < (b - a) * (b + a) :=
     OrderedField.mul_pos (sub_pos_of_lt hab) (add_pos (OrderedField.lt_trans ha hab) ha)
@@ -7022,20 +7022,20 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part I: Constructive Ordered-Field & Cross-Multiplication Helpers (`m90_...`) -/
 
 /-- Constructive doubling identity `2 * x = x + x`. -/
-theorem m90_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m90_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
 
 /-- Right-multiplication numerator grouping `(a / b) * c = (a * c) / b`. -/
-theorem m90_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m90_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc a (inv b) c, mul_comm (inv b) c, ← mul_assoc a c (inv b)]
 
 /-- Nonnegative numerator divided by strictly positive denominator is nonnegative. -/
-theorem m90_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m90_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]; exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Nonnegative left-multiplication preserves weak inequality `a ≤ b → c * a ≤ c * b`. -/
-theorem m90_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m90_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp; rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
@@ -7078,7 +7078,7 @@ theorem m90_cross_mul_le_div {a b c d : F}
   rw [hid]; exact m90_div_nonneg (hyst_sub_nonneg_iff.mpr h) hbd_pos
 
 /-- Zero-divisor-free square vanishing equivalence `sq x = 0 ↔ x = 0`. -/
-theorem m90_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
+private theorem m90_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
   constructor
   · intro hsq
     cases OrderedField.lt_trichotomy x 0 with
@@ -7471,7 +7471,7 @@ theorem m90_thermal_lag_factor_strict_mono {C1 C2 dt K_shell : F}
     (mul_lt_mul_of_pos_right hC12 (OrderedField.mul_pos hdt hK)) (C2 * (2 * C1))
 
 /-- Strict monotonicity of squares on the positive ray: `0 < a → a < b → sq a < sq b`. -/
-theorem m90_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m90_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -8420,16 +8420,16 @@ def m91_nine : F := ((4 : F) + 4) + 1
 /-- Constructive rational constant `10 = (4 + 4) + 2` over any `OrderedField F`. -/
 def m91_ten : F := ((4 : F) + 4) + 2
 /-- Typed unit positivity `(0 : F) < (1 : F)` over `OrderedField F`. -/
-theorem m91_one_pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
+private theorem m91_one_pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
 /-- Adding a strictly positive quantity strictly increases any element (`0 < b → a < a + b`). -/
-theorem m91_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m91_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h := OrderedField.add_lt_add_left hb a; rw [add_zero] at h; exact h
 /-- Doubling identity `2 * x = x + x` over `OrderedField F`. -/
-theorem m91_two_mul (x : F) : (2 : F) * x = x + x := by show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
+private theorem m91_two_mul (x : F) : (2 : F) * x = x + x := by show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
 /-- Right-doubling identity `x * 2 = x + x` over `OrderedField F`. -/
-theorem m91_mul_two (x : F) : x * (2 : F) = x + x := by rw [mul_comm, m91_two_mul]
+private theorem m91_mul_two (x : F) : x * (2 : F) = x + x := by rw [mul_comm, m91_two_mul]
 /-- Arithmetic identity `2 * 2 = 4` over `OrderedField F`. -/
-theorem m91_two_mul_two : (2 : F) * 2 = 4 := by rw [m91_two_mul]; rfl
+private theorem m91_two_mul_two : (2 : F) * 2 = 4 := by rw [m91_two_mul]; rfl
 /-- Difference-of-squares factorization `1 - sq g = (1 - g) * (1 + g)`. -/
 theorem m91_one_sub_sq_factor (g : F) : (1 : F) - sq g = ((1 : F) - g) * ((1 : F) + g) := by
   unfold sq; apply Eq.symm
@@ -8438,7 +8438,7 @@ theorem m91_one_sub_sq_factor (g : F) : (1 : F) - sq g = ((1 : F) - g) * ((1 : F
     _ = ((1 : F) - g) + (g - g * g) := by rw [mul_one, sub_mul, one_mul]
     _ = (1 : F) - g * g := sub_add_sub_cancel (1 : F) g (g * g)
 /-- Square-of-difference expansion `sq (a - b) = (sq a + sq b) - 2 * (a * b)`. -/
-theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
+private theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
   unfold sq
   calc (a - b) * (a - b)
     _ = (a - b) * a - (a - b) * b := mul_sub (a - b) a b
@@ -8448,21 +8448,21 @@ theorem m91_sq_sub (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) :=
     _ = (a * a + b * b) - (a * b + a * b) := sub_add_sub_comm (a * a) (a * b) (b * b) (a * b)
     _ = (a * a + b * b) - (2 : F) * (a * b) := by rw [m91_two_mul]
 /-- Constructive division upper-bound equivalence `a < b / c ↔ a * c < b` for `0 < c`. -/
-theorem m91_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
+private theorem m91_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h; have hm := mul_lt_mul_of_pos_right h hc; rw [div_mul_cancel b hc_ne] at hm; exact hm
   · intro h
     have hm := mul_lt_mul_of_pos_right h (inv_pos hc); rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm; exact hm
 /-- Constructive division lower-bound equivalence `a / c < b ↔ a < b * c` for `0 < c`. -/
-theorem m91_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
+private theorem m91_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) : a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
   · intro h; have hm := mul_lt_mul_of_pos_right h hc; rw [div_mul_cancel a hc_ne] at hm; exact hm
   · intro h
     have hm := mul_lt_mul_of_pos_right h (inv_pos hc); rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm; exact hm
 /-- Strict anti-monotonicity of positive-numerator division in the denominator: `0 < a → 0 < b → b < c → a / c < a / b`. -/
-theorem m91_div_lt_div_of_pos_denom_lt {a b c : F} (ha : (0 : F) < a) (hb : (0 : F) < b) (hbc : b < c) : a / c < a / b := by
+private theorem m91_div_lt_div_of_pos_denom_lt {a b c : F} (ha : (0 : F) < a) (hb : (0 : F) < b) (hbc : b < c) : a / c < a / b := by
   have hc : (0 : F) < c := OrderedField.lt_trans hb hbc; have hb_ne : b ≠ 0 := ne_of_gt hb
   have h1 : a < (a / b) * c := by
     calc a
@@ -8809,11 +8809,11 @@ theorem m91_psshi_threshold_interval_nonempty {M : F} (hM : (2 : F) < M) : (0 : 
     `P-SSHI` harvested half-cycle energy at `E_psshi_max = (C_p * sq V_oc) / (1 - gamma)`; 2. `E_psshi_max = (2 / (1 - gamma)) * E_std_max` (and `E_psshi_max / E_std_max
     = 2 / (1 - gamma)`); 3. For **ANY arbitrarily large power-multiplication factor `M > 2`**, whenever `1 - 2 / M < gamma < 1`, we have `M < E_psshi_max / E_std_max`! -/
 theorem invented_m91_parallel_sshi_unbounded_power_gain_over_standard_rectifier {C_p V_oc gamma : F} (hCp : (0 : F) < C_p) (hVoc : (0 : F) <
-    V_oc) (_hg0 : (0 : F) < gamma) (hg1 : gamma < 1) : (∀ V_dc : F, m91_e_psshi C_p V_oc gamma V_dc ≤ m91_e_psshi_max C_p V_oc gamma) ∧
+    V_oc) (hg0 : (0 : F) < gamma) (hg1 : gamma < 1) : (∀ V_dc : F, m91_e_psshi C_p V_oc gamma V_dc ≤ m91_e_psshi_max C_p V_oc gamma) ∧
     m91_e_psshi C_p V_oc gamma (m91_v_dc_psshi_opt V_oc gamma) = m91_e_psshi_max C_p V_oc gamma ∧ (∀ V_dc : F, V_dc ≠ m91_v_dc_psshi_opt
     V_oc gamma → m91_e_psshi C_p V_oc gamma V_dc < m91_e_psshi_max C_p V_oc gamma) ∧ m91_e_psshi_max C_p V_oc gamma = ((2 : F) / ((1 : F) -
     gamma)) * m91_e_std_max C_p V_oc ∧ m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc = (2 : F) / ((1 : F) - gamma) ∧ (∀ M : F, (2
-    : F) < M → (1 : F) - (2 : F) / M < gamma → M < m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc) := by
+    : F) < M → (1 : F) - (2 : F) / M < gamma → M < m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc) ∧ (2 : F) < (2 : F) / ((1 : F) - gamma) := by
   have hCp_ne : C_p ≠ 0 := ne_of_gt hCp; have h1mg_pos : (0 : F) < (1 : F) - gamma := sub_pos_of_lt hg1
   have h1mg_ne : ((1 : F) - gamma) ≠ 0 := ne_of_gt h1mg_pos
   have hA_pos : (0 : F) < ((1 : F) - gamma) * C_p := OrderedField.mul_pos h1mg_pos hCp
@@ -8828,7 +8828,17 @@ theorem invented_m91_parallel_sshi_unbounded_power_gain_over_standard_rectifier 
       _ = C_p * sq V_oc := mul_div_cancel_left _ two_ne_zero
   have h_ratio_eq : m91_e_psshi_max C_p V_oc gamma / m91_e_std_max C_p V_oc = (2 : F) / ((1 : F) - gamma) := by
     rw [h_gain_eq, mul_div_cancel_right _ (ne_of_gt h_std_pos)]
-  refine ⟨?_, ?_, ?_, h_gain_eq, h_ratio_eq, ?_⟩
+  have h_gt2 : (2 : F) < (2 : F) / ((1 : F) - gamma) := by
+    apply (m91_lt_div_iff_mul_lt h1mg_pos).mpr
+    have h1mg_lt1 : (1 : F) - gamma < 1 := by
+      have hneg : -gamma < 0 := by
+        have h0 := OrderedField.add_lt_add_left hg0 (-gamma)
+        rw [add_zero, neg_add_cancel] at h0; exact h0
+      have h1 := OrderedField.add_lt_add_left hneg (1 : F)
+      rw [add_zero, ← sub_eq_add_neg] at h1; exact h1
+    have hm := mul_lt_mul_of_pos_left h1mg_lt1 two_pos
+    rw [mul_one] at hm; exact hm
+  refine ⟨?_, ?_, ?_, h_gain_eq, h_ratio_eq, ?_, h_gt2⟩
   · intro V_dc
     apply hyst_sub_nonneg_iff.mp; rw [m91_psshi_completion_of_square hCp_ne h1mg_ne V_dc]; exact mul_nonneg (le_of_lt hA_pos) (sq_nonneg _)
   · apply Eq.symm
@@ -9514,13 +9524,14 @@ theorem m91_coupled_shaker_damped_amplitude_pos {F_drive K_damp alpha_piezo C_p 
     is strictly bounded above by the `gamma`-independent finite-shaker available-power ceiling: `E_coupled(V_dc) ≤ E_coupled_max(gamma) < (sq F_drive) / (2 * K_damp)`,
     completely preventing infinite-power divergence! -/
 theorem invented_m91_strong_electromechanical_coupling_damping_feedback_saturation {F_drive K_damp alpha_piezo C_p gamma : F} (hF : (0 : F)
-    < F_drive) (hK : (0 : F) < K_damp) (hAlpha : (0 : F) < alpha_piezo) (hCp : (0 : F) < C_p) (_hg0 : (0 : F) < gamma) (hg1 : gamma < 1) :
+    < F_drive) (hK : (0 : F) < K_damp) (hAlpha : (0 : F) < alpha_piezo) (hCp : (0 : F) < C_p) (hg0 : (0 : F) < gamma) (hg1 : gamma < 1) :
     (0 : F) < m91_u_max_coupled F_drive K_damp alpha_piezo (m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p gamma) ∧ (∀ V_dc : F,
     m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma V_dc ≤ m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma) ∧
     m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma (m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p gamma) =
     m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma ∧ (∀ V_dc : F, V_dc ≠ m91_v_dc_coupled_opt F_drive K_damp alpha_piezo C_p
     gamma → m91_e_psshi_coupled F_drive K_damp alpha_piezo C_p gamma V_dc < m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma) ∧
-    m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma < m91_e_shaker_avail_ceiling F_drive K_damp := by
+    m91_e_psshi_coupled_max F_drive K_damp alpha_piezo C_p gamma < m91_e_shaker_avail_ceiling F_drive K_damp ∧
+    ((1 : F) - gamma) * C_p * K_damp < C_p * K_damp := by
   have hK_ne : K_damp ≠ 0 := ne_of_gt hK; have h1mg : (0 : F) < (1 : F) - gamma := sub_pos_of_lt hg1
   have hSqA : (0 : F) < sq alpha_piezo := sq_pos_of_ne_zero (ne_of_gt hAlpha)
   have hSqF : (0 : F) < sq F_drive := sq_pos_of_ne_zero (ne_of_gt hF)
@@ -9602,8 +9613,17 @@ theorem invented_m91_strong_electromechanical_coupling_damping_feedback_saturati
               mul_comm (K_damp * (A_c * K_damp))]
       _ = (4 : F) * (sq alpha_piezo * sq F_drive) := by rw [h_ak, div_mul_cancel _ (mul_ne_zero hK_ne hDen_ne)]
   have h_qmax := m91_quadratic_unique_global_max hAc_pos B_c
+  have h_cap_red : ((1 : F) - gamma) * C_p * K_damp < C_p * K_damp := by
+    have h1mg_lt1 : (1 : F) - gamma < 1 := by
+      have hneg : -gamma < 0 := by
+        have h0 := OrderedField.add_lt_add_left hg0 (-gamma)
+        rw [add_zero, neg_add_cancel] at h0; exact h0
+      have h1 := OrderedField.add_lt_add_left hneg (1 : F)
+      rw [add_zero, ← sub_eq_add_neg] at h1; exact h1
+    have hm := mul_lt_mul_of_pos_right h1mg_lt1 (OrderedField.mul_pos hCp hK)
+    rw [one_mul, ← mul_assoc] at hm; exact hm
   refine ⟨(m91_coupled_shaker_damped_amplitude_pos hF hK hAlpha hCp hg1).2.2,
-          ?_, ?_, ?_, ?_⟩
+          ?_, ?_, ?_, ?_, h_cap_red⟩
   · intro V_dc; rw [h_quad_form V_dc, ← h_max_eq]; exact h_qmax.1 V_dc
   · rw [h_quad_form, ← h_opt_eq, ← h_max_eq]; exact h_qmax.2.1
   · intro V_dc hne; rw [h_quad_form V_dc, ← h_max_eq]; apply h_qmax.2.2 V_dc; rw [h_opt_eq]; exact hne
@@ -9895,7 +9915,7 @@ def m92_clausius_entropy_rate (P_heat T_amb : F) : F := P_heat / T_amb
 /-! ### Section 92.2: Exact OrderedField Rational, Quadratic, & Fraction Helpers -/
 
 /-- Doubling identity `2 * x = x + x` and `x * 2 = x + x`. -/
-theorem m92_two_mul (x : F) : (2 : F) * x = x + x ∧ x * 2 = x + x := by
+private theorem m92_two_mul (x : F) : (2 : F) * x = x + x ∧ x * 2 = x + x := by
   have h1 : (2 : F) * x = x + x := by
     show ((1 : F) + 1) * x = x + x
     rw [add_mul 1 1 x, one_mul]
@@ -9908,13 +9928,13 @@ theorem m92_four_eq_two_mul_two (x : F) : (2 : F) * 2 = 4 ∧ (4 : F) * x = 2 * 
   rw [← h22, mul_assoc]
 
 /-- Square of a quotient: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m92_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m92_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hsqb
   rw [div_mul_cancel _ hsqb]; unfold sq; rw [mul_mul_mul_comm (a / b) (a / b) b b, div_mul_cancel a hb]
 
 /-- Cross-multiplication characterization of fraction equality `a / b = c / d ↔ a * d = c * b`. -/
-theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   constructor
   · intro h
@@ -9927,7 +9947,7 @@ theorem m92_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     rw [← mul_assoc (a / b) b d, div_mul_cancel a hb, h, mul_comm b d, ← mul_assoc (c / d) d b, div_mul_cancel c hd]
 
 /-- Exact difference of two fractions `(a / b) - (c / d) = (a * d - c * b) / (b * d)`. -/
-theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) - (c / d) = (a * d - c * b) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -9935,7 +9955,7 @@ theorem m92_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
       mul_comm b d, ← mul_assoc (c / d) d b, div_mul_cancel c hd]
 
 /-- Cross-multiplication characterization of strict fraction inequality `a / b < c / d ↔ a * d < c * b`. -/
-theorem m92_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m92_div_lt_div_iff {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -9985,7 +10005,7 @@ theorem m92_binomial_sq_identities (a b : F) :
   exact ⟨h_add, h_sub, h_diff⟩
 
 /-- Exact Jacobi quadratic completion identity `sq (R_s + R_L) - 4 * (R_s * R_L) = sq (R_L - R_s)`. -/
-theorem m92_sq_add_sub_four_mul (R_s R_L : F) :
+private theorem m92_sq_add_sub_four_mul (R_s R_L : F) :
     sq (R_s + R_L) - 4 * (R_s * R_L) = sq (R_L - R_s) := by
   rw [(m92_binomial_sq_identities R_s R_L).1, (m92_binomial_sq_identities R_L R_s).2.1,
       mul_comm R_L R_s, (m92_four_eq_two_mul_two (R_s * R_L)).2, (m92_two_mul (2 * (R_s * R_L))).1]
@@ -10763,7 +10783,7 @@ theorem invented_m92_constant_flux_prime_mover_speed_torque_boost_breaks_fixed_v
     instantaneous burst power `P_burst = P_harv / D > M_mult * P_max` whenever `D * M_mult < 19 / 100`! -/
 theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_peak_burst
     {V_oc R_s T_cycle D M_mult : F}
-    (hVoc : V_oc ≠ 0) (hRs : (0 : F) < R_s) (hT : (0 : F) < T_cycle) (hD_pos : (0 : F) < D) (hM_pos : (0 : F) < M_mult) :
+    (hVoc : V_oc ≠ 0) (hRs : (0 : F) < R_s) (hT : (0 : F) < T_cycle) (hD_pos : (0 : F) < D) :
     let R_in := m92_nineteen * R_s
     let P_harv := m92_resistive_load_power V_oc R_s R_in
     let P_src := m92_resistive_source_power V_oc R_s R_in
@@ -10783,7 +10803,6 @@ theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_pe
   have h20_ne : (m92_twenty : F) ≠ 0 := ne_of_gt h20_pos
   have h100_ne : (m92_hundred : F) ≠ 0 := ne_of_gt h100_pos
   have h19_1_ne : (m92_nineteen : F) + 1 ≠ 0 := by rw [h19_1_20]; exact h20_ne
-  have _ := hM_pos
   have h_eff : m92_resistive_efficiency R_s (m92_nineteen * R_s) = m92_nineteen / m92_twenty := by
     rw [m92_efficiency_overmatched_formula hRs_ne h19_1_ne, h19_1_20]
   have h_pharv :
@@ -10830,7 +10849,7 @@ theorem invented_m92_pulsed_duty_cycled_supercapacitor_source_high_efficiency_pe
     sub-generators `(v_0 ≠ 0, r_0 > 0)`, total Jacobi power `N * sq v_0 / (4 * r_0)` is strictly
     invariant while reconfiguring `R_arr < R_load` lifts efficiency above `50%` (`η > 1 / 2` and `> 1 - eps`)! -/
 theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_matching
-    {v_0 r_0 R_load : F} (n_ser n_par : Nat) (hv0 : v_0 ≠ 0) (hr0 : (0 : F) < r_0) (hRL : (0 : F) < R_load) :
+    {v_0 r_0 R_load : F} (n_ser n_par : Nat) (hr0 : (0 : F) < r_0) (hRL : (0 : F) < R_load) :
     let N_ser := n_ser + 1
     let N_par := n_par + 1
     let V_arr := finSum N_ser (fun _ => v_0)
@@ -10844,7 +10863,6 @@ theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_mat
   have hNs_pos : (0 : F) < m92_nat (n_ser + 1) := (hnat.1 n_ser).2
   have hNp_pos : (0 : F) < m92_nat (n_par + 1) := (hnat.1 n_par).2
   have hNp_ne : (m92_nat (n_par + 1) : F) ≠ 0 := ne_of_gt hNp_pos
-  have _ := hv0
   rw [m92_finSum_const (n_ser + 1) v_0, m92_finSum_const (n_ser + 1) r_0]
   have hRarr_pos : (0 : F) < (m92_nat (n_ser + 1) * r_0) / m92_nat (n_par + 1) := div_pos (OrderedField.mul_pos hNs_pos hr0) hNp_pos
   have hRarr_ne : (m92_nat (n_ser + 1) * r_0) / m92_nat (n_par + 1) ≠ 0 := ne_of_gt hRarr_pos
@@ -10918,7 +10936,7 @@ theorem invented_m92_n_source_series_parallel_reconfiguration_invariance_and_mat
     and achieves `η_sync = k / (k + 1) > 1 / 2` even inside `0 < V_gen ≤ 2 * V_d`! -/
 theorem invented_m92_active_regenerative_synchronous_rectifier_vs_diode_drop_efficiency
     {V_gen R_s V_d R_mos k : F}
-    (hVg : (0 : F) < V_gen) (hRs : (0 : F) < R_s) (hVd : (0 : F) < V_d) (hRmos : (0 : F) ≤ R_mos) (hk : (1 : F) < k) :
+    (hVg : (0 : F) < V_gen) (hRs : (0 : F) < R_s) (hRmos : (0 : F) ≤ R_mos) (hk : (1 : F) < k) :
     (V_gen ≤ 2 * V_d → ∀ I : F, (0 : F) < I → m92_diode_bridge_load_power V_gen R_s V_d I < 0) ∧
     (∀ I : F, (0 : F) < I → R_mos * I < V_d → m92_sync_bridge_load_power V_gen R_s R_mos I -
         m92_diode_bridge_load_power V_gen R_s V_d I = (2 * (V_d - R_mos * I)) * I ∧
@@ -10931,7 +10949,6 @@ theorem invented_m92_active_regenerative_synchronous_rectifier_vs_diode_drop_eff
      (0 : F) < m92_sync_bridge_load_power V_gen R_s R_mos I_opt ∧
      m92_sync_bridge_efficiency V_gen R_s R_mos I_opt = k / (k + 1) ∧
      (1 : F) / 2 < m92_sync_bridge_efficiency V_gen R_s R_mos I_opt) := by
-  have _ := hVd
   refine ⟨?_, ?_, ?_⟩
   · intro h_dead I hI
     unfold m92_diode_bridge_load_power
@@ -11280,32 +11297,32 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Ordered-Field Algebraic, Fractional-Inequality, Natural-Embedding & Carnot Toolkit -/
 
 /-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-theorem m93_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m93_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
 /-- Strict right-addition by a positive quantity: `0 < b → a < a + b`. -/
-theorem m93_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
+private theorem m93_lt_add_of_pos_right (a : F) {b : F} (hb : (0 : F) < b) : a < a + b := by
   have h0 : a + 0 < a + b := OrderedField.add_lt_add_left hb a
   rw [add_zero] at h0
   exact h0
 
 /-- Mixed `<` and `≤` transitivity: `a < b → b ≤ c → a < c`. -/
-theorem m93_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m93_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq => rw [← heq]; exact hab
 
 /-- Mixed `≤` and `<` transitivity: `a ≤ b → b < c → a < c`. -/
-theorem m93_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m93_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq => rw [heq]; exact hbc
 
 /-- Pairwise strict addition monotonicity `a < b → c < d → a + c < b + d`. -/
-theorem m93_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
+private theorem m93_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
     exact OrderedField.add_lt_add_left hab c
