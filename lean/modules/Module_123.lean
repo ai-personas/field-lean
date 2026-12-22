@@ -121,7 +121,7 @@ def m123_twenty_seven {F : Type u} [OrderedField F] : F := m123_nine * 3
 /-! ### Part 1: Algebraic, Order, Modal, & Magnetic Reluctance Structural Lemmas -/
 
 /-- **Lemma 123.1 (`m123_div_self`)**: Exact self-division identity `a / a = 1` for `a ≠ 0`. -/
-theorem m123_div_self {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
+private theorem m123_div_self {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
     a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
@@ -132,20 +132,24 @@ theorem m123_div_eq_of_mul_eq {F : Type u} [OrderedField F] {a b c : F}
   ((eq_div_iff_mul_eq hb).mpr h).symm
 
 /-- **Lemma 123.3 (`m123_sub_lt_self`)**: Subtracting a strictly positive quantity strictly lowers `a`: `a - b < a`. -/
-theorem m123_sub_lt_self {F : Type u} [OrderedField F] (a : F) {b : F} (hb : (0 : F) < b) :
+private theorem m123_sub_lt_self {F : Type u} [OrderedField F] (a : F) {b : F} (hb : (0 : F) < b) :
     a - b < a := by
   apply lt_of_sub_pos
   rw [sub_eq_add_neg a (a - b), neg_sub, add_comm a (b - a), sub_add_cancel]
   exact hb
 
 /-- **Lemma 123.4 (`m123_div_mul_eq_mul_div`)**: Associativity of division with multiplication `(a / c) * b = (a * b) / c`. -/
-theorem m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
+private theorem m123_div_mul_eq_mul_div_priv {F : Type u} [OrderedField F] (a b c : F) :
     (a / c) * b = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv c) b, ← mul_assoc]
 
+abbrev m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
+    (a / c) * b = (a * b) / c :=
+  m123_div_mul_eq_mul_div_priv a b c
+
 /-- **Lemma 123.5 (`m123_div_div_cancel_right`)**: Common-denominator cancellation `(a / c) / (b / c) = a / b`
     for `b ≠ 0` and `c ≠ 0`. -/
-theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F}
+private theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F}
     (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / c) / (b / c) = a / b := by
   have hbc_ne : b / c ≠ 0 := by
@@ -163,7 +167,7 @@ theorem m123_div_div_cancel_right {F : Type u} [OrderedField F] (a : F) {b c : F
     _ = (a / c) * c := (div_mul_cancel a hc).symm
 
 /-- **Lemma 123.6 (`m123_lt_div_iff_mul_lt`)**: Positive-denominator lower bound equivalence `a < b / c ↔ a * c < b`. -/
-theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
+private theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -177,7 +181,7 @@ theorem m123_lt_div_iff_mul_lt {F : Type u} [OrderedField F] {a b c : F} (hc : (
     exact hm
 
 /-- **Lemma 123.7 (`m123_div_lt_iff_lt_mul`)**: Positive-denominator upper bound equivalence `a / c < b ↔ a < b * c`. -/
-theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
+private theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -192,7 +196,7 @@ theorem m123_div_lt_iff_lt_mul {F : Type u} [OrderedField F] {a b c : F} (hc : (
 
 /-- **Lemma 123.8 (`m123_div_lt_div_of_pos_left`)**: Strict order-reversal of reciprocals/quotients:
     for `0 < c` and `0 < a < b`, `c / b < c / a`. -/
-theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
+private theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
     (hc : (0 : F) < c) (ha : (0 : F) < a) (hab : a < b) :
     c / b < c / a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
@@ -202,7 +206,7 @@ theorem m123_div_lt_div_of_pos_left {F : Type u} [OrderedField F] {c a b : F}
   exact mul_lt_mul_of_pos_left hab hc
 
 /-- **Lemma 123.9 (`m123_diff_of_squares`)**: Algebraic difference-of-squares factorization `L² - m² = (L - m)(L + m)`. -/
-theorem m123_diff_of_squares {F : Type u} [OrderedField F] (a b : F) :
+private theorem m123_diff_of_squares {F : Type u} [OrderedField F] (a b : F) :
     sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
