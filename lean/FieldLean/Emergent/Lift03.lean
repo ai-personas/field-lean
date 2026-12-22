@@ -46,26 +46,10 @@ private theorem lift03_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R
   lift_ring_zero_mul C a
 
 private theorem lift03_cr_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := by
-  have h := C.neg_add_cancel C.zero
-  rw [C.add_zero] at h
-  exact h
+    C.neg C.zero = C.zero := lift01_ring_neg_zero C
 
 private theorem lift03_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  have hsum : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-    calc C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-      _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-      _ = C.add a (C.add (C.add b (C.neg a)) (C.neg b)) := by rw [← C.add_assoc b _ _]
-      _ = C.add a (C.add (C.add (C.neg a) b) (C.neg b)) := by rw [C.add_comm b (C.neg a)]
-      _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by rw [C.add_assoc (C.neg a) b _]
-      _ = C.add a (C.add (C.neg a) C.zero) := by rw [C.add_neg_cancel]
-      _ = C.add a (C.neg a) := by rw [C.add_zero]
-      _ = C.zero := C.add_neg_cancel a
-  have h2 := congrArg (fun t => C.add (C.neg (C.add a b)) t) hsum
-  dsimp only at h2
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
-  exact h2.symm
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
 
 private theorem lift03_cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) :=
@@ -105,12 +89,9 @@ theorem lift03_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     univRingFinSum C n f = univRingFinSum C n g :=
   univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
 
-theorem lift03_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
-    univRingFinSum C n (fun _ => C.zero) = C.zero := by
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    rw [lift03_finSum_eq_def_succ, ih, C.add_zero]
+abbrev lift03_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+    univRingFinSum C n (fun _ => C.zero) = C.zero :=
+  lift_finSum_zero C n
 
 theorem lift03_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
@@ -692,7 +673,6 @@ theorem lift03_slice_grand_synthesis
 #print axioms AxiomaticCircuits.lift03_finSum_eq_def_zero
 #print axioms AxiomaticCircuits.lift03_finSum_eq_def_succ
 #print axioms AxiomaticCircuits.lift03_finSum_congr
-#print axioms AxiomaticCircuits.lift03_finSum_zero
 #print axioms AxiomaticCircuits.lift03_finSum_add
 #print axioms AxiomaticCircuits.lift03_finSum_neg
 #print axioms AxiomaticCircuits.lift03_finSum_sub

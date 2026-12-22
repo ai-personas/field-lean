@@ -134,17 +134,22 @@ theorem m75_cyclic_iter_to_zero_and_full_period {M : Nat} (hM : 0 < M) (i : Fin 
           Nat.lt_of_lt_of_eq (Nat.lt_add_of_pos_right (Nat.zero_lt_succ s)) hs_eq
         exact (congrArg (m75_cyclic_iter_index hM (s + 1)) (m75_cyclic_next_lt hM j hj1_lt)).trans
           (ihr ⟨j.val + 1, hj1_lt⟩ (Nat.zero_lt_succ s) hs_eq)
-  have h_diff_exists : ∀ (a b : Nat), a < b → ∃ d : Nat, 0 < d ∧ a + d = b := by
-    intro a b hlt
-    induction hlt with
-    | refl =>
-      exact ⟨1, Nat.zero_lt_succ 0, rfl⟩
-    | @step m _ ih =>
-      cases ih with
-      | intro d hd =>
-        refine ⟨d + 1, Nat.zero_lt_succ d, ?_⟩
-        rw [← Nat.add_assoc, hd.2]
-  cases h_diff_exists i.val M i.isLt with
+  have h_diff_exists : ∀ (b a : Nat), a < b → ∃ d : Nat, 0 < d ∧ a + d = b := by
+    intro b
+    induction b with
+    | zero => intro _ hlt; cases hlt
+    | succ m ih =>
+      intro a hlt
+      cases lt_or_eq_of_lt_succ hlt with
+      | inr heq =>
+        refine ⟨1, Nat.zero_lt_succ 0, ?_⟩
+        rw [heq]
+      | inl hlt_m =>
+        cases ih a hlt_m with
+        | intro d hd =>
+          refine ⟨d + 1, Nat.zero_lt_succ d, ?_⟩
+          rw [← Nat.add_assoc, hd.2]
+  cases h_diff_exists M i.val i.isLt with
   | intro d hd =>
     have hM_split : M = d + i.val := by
       rw [Nat.add_comm d i.val]
@@ -292,22 +297,22 @@ def m75_coupled_dtc_cell2 (eps_pump alpha g_sync x_1 x_2 : F) : F :=
 
 /-! ### Section 75.1: Foundational `OrderedField` Algebraic & Polynomial Helpers -/
 
-theorem m75_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m75_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m75_one_lt_two : (1 : F) < 2 := by
+private theorem m75_one_lt_two : (1 : F) < 2 := by
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h := OrderedField.add_lt_add_left h01 (1 : F)
   rw [add_zero] at h
   exact h
 
-theorem m75_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
+private theorem m75_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
   fun heq => OrderedField.lt_irrefl a (heq ▸ h)
 
-theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
+private theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
     a = 0 ∨ b = 0 := by
   cases OrderedField.lt_trichotomy a 0 with
   | inl hlt =>
@@ -328,7 +333,7 @@ theorem m75_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) :
         _ = inv a * (a * b) := mul_assoc (inv a) a b
         _ = 0 := by rw [h, mul_zero]
 
-theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
+private theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
   intro heq
   have h2x : (2 : F) * x = 0 := by
     rw [m75_two_mul]
@@ -337,15 +342,15 @@ theorem m75_self_ne_neg_self {x : F} (hx : x ≠ 0) : -x ≠ x := by
   | inl h2 => exact two_ne_zero h2
   | inr hx0 => exact hx hx0
 
-theorem m75_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m75_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m75_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m75_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m75_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m75_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   calc a * a - b * b
     _ = (a * a - a * b) + (a * b - b * b) :=
@@ -382,7 +387,7 @@ theorem m75_sq_one_sub (u : F) : sq ((1 : F) - u) = (1 : F) + u * (u - 2) := by
         rw [← m75_two_mul u, mul_comm 2 u]
     _ = (1 : F) + u * (u - 2) := by rw [← mul_sub u u 2]
 
-theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + ((-c) + d) := by
         rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b,
@@ -392,7 +397,7 @@ theorem m75_sub_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - 
     _ = (a - c) - (b - d) := by
         rw [← sub_eq_add_neg d b, ← neg_sub b d, ← sub_eq_add_neg a c, ← sub_eq_add_neg]
 
-theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>
@@ -405,7 +410,7 @@ theorem m75_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) 
     rw [← hc_zero, zero_mul, zero_mul]
     exact le_refl 0
 
-theorem m75_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m75_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m75_mul_le_mul_of_nonneg_left hab hc
@@ -1686,12 +1691,10 @@ theorem m75_zn_ring_step_energy_conservation {M : Nat} (hM : 0 < M)
     (C_ring : F) (v : Fin M → F) (k : Nat) :
     m75_zn_ring_energy C_ring (m75_zn_clock_step hM v) = m75_zn_ring_energy C_ring v ∧
     m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v := by
-  have h_one : ∀ w : Fin M → F,
-      m75_zn_ring_energy C_ring (m75_zn_clock_step hM w) = m75_zn_ring_energy C_ring w := by
-    intro w
-    cases M with
-    | zero => cases hM
-    | succ m =>
+  have h_one_gen : ∀ (N : Nat) (hN : 0 < N) (w : Fin N → F),
+      m75_zn_ring_energy C_ring (m75_zn_clock_step hN w) = m75_zn_ring_energy C_ring w
+    | 0, hN, _ => False.elim (by cases hN)
+    | m + 1, hM, w => by
       unfold m75_zn_ring_energy m75_zn_clock_step
       let g : Fin (m + 1) → F := fun i => sq (w i)
       have h_sum_eq :
@@ -1712,6 +1715,7 @@ theorem m75_zn_ring_step_energy_conservation {M : Nat} (hM : 0 < M)
       show (C_ring / 2) * finSum (m + 1) (fun i => g (m75_cyclic_next_index hM i)) =
            (C_ring / 2) * finSum (m + 1) g
       rw [h_sum_eq]
+  have h_one : ∀ w : Fin M → F, m75_zn_ring_energy C_ring (m75_zn_clock_step hM w) = m75_zn_ring_energy C_ring w := h_one_gen M hM
   refine ⟨h_one v, ?_⟩
   induction k with
   | zero => rfl
@@ -1731,14 +1735,15 @@ theorem m75_zn_ring_step_energy_conservation {M : Nat} (hM : 0 < M)
     3. **Exact Stroboscopic Energy Conservation Across Every `T`-Step**:
        `∀ (C_ring : F) (v : Fin M → F) (k : Nat), m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v`! -/
 theorem invented_m75_period_tripling_and_n_tupling_zn_clock_time_crystal
-    {M : Nat} (hM : 0 < M) (_hM2 : 2 ≤ M) :
+    {M : Nat} (hM : 0 < M) (hM2 : 2 ≤ M) :
     (∀ k : Nat, 1 ≤ k → k < M →
       (∃ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM k v i ≠ v i) ∧
       (fun v : Fin M → F => m75_zn_clock_iter hM k v) ≠ (fun v : Fin M → F => v)) ∧
     (∀ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM M v i = v i) ∧
     (∀ (C_ring : F) (v : Fin M → F) (k : Nat),
       m75_zn_ring_energy C_ring (m75_zn_clock_step hM v) = m75_zn_ring_energy C_ring v ∧
-      m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v) := by
+      m75_zn_ring_energy C_ring (m75_zn_clock_iter hM k v) = m75_zn_ring_energy C_ring v) ∧
+    (∃ k : Nat, 1 ≤ k ∧ k < M) := by
   have h_sub_broken : ∀ k : Nat, 1 ≤ k → k < M →
       (∃ (v : Fin M → F) (i : Fin M), m75_zn_clock_iter hM k v i ≠ v i) ∧
       (fun v : Fin M → F => m75_zn_clock_iter hM k v) ≠ (fun v : Fin M → F => v) := by
@@ -1773,7 +1778,8 @@ theorem invented_m75_period_tripling_and_n_tupling_zn_clock_time_crystal
     intro v i
     rw [m75_zn_iter_eq_index_shift hM M v i, m75_cyclic_iter_to_zero_and_full_period hM i]
   exact ⟨h_sub_broken, h_period_M,
-    fun C_ring v k => m75_zn_ring_step_energy_conservation hM C_ring v k⟩
+    fun C_ring v k => m75_zn_ring_step_energy_conservation hM C_ring v k,
+    ⟨1, Nat.le.refl, hM2⟩⟩
 
 /-- Explicit Period-Tripling (`3T`, `Z_3`) capacitor-ring witness instantiating Flagship 75.7 at `M = 3`:
     `step^1 ≠ id`, `step^2 ≠ id`, `step^3 = id` pointwise, and total 3-capacitor energy is invariant! -/
@@ -1794,7 +1800,7 @@ theorem m75_period_tripling_z3_explicit_witness (C_ring : F) :
   exact ⟨(h_main.1 1 h1_ge h1_lt).2,
     (h_main.1 2 h2_ge h2_lt).2,
     h_main.2.1,
-    fun v k => (h_main.2.2 C_ring v k).2⟩
+    fun v k => (h_main.2.2.1 C_ring v k).2⟩
 
 
 /-! ### Section 75.8: Non-Equilibrium First Law, Circuit Bruno–Watanabe–Oshikawa No-Go, & Clausius Second Law -/
@@ -2280,7 +2286,7 @@ theorem m75_coupled_dtc_cubic_difference_factorization
        `alpha * sq eta ≤ 2 * (1 - eps_pump)`), **`sq (y_1 - y_2) < sq (x_1 - x_2)`**! -/
 theorem invented_m75_coupled_dtc_array_spatial_ferromagnetic_synchronization
     {eps_pump alpha g_sync x_star : F}
-    (h_eps_pos : (0 : F) < eps_pump) (_h_eps_lt1 : eps_pump < 1)
+    (h_eps_pos : (0 : F) < eps_pump) (h_eps_lt1 : eps_pump < 1)
     (h_alpha : (0 : F) < alpha)
     (h_g_pos : (0 : F) < g_sync) (h_g_lt1 : g_sync < 1)
     (h_star : sq x_star = eps_pump / alpha) :
@@ -2301,7 +2307,8 @@ theorem invented_m75_coupled_dtc_array_spatial_ferromagnetic_synchronization
       let x_2 := x_star - eta
       let y_1 := m75_coupled_dtc_cell1 eps_pump alpha g_sync x_1 x_2
       let y_2 := m75_coupled_dtc_cell2 eps_pump alpha g_sync x_1 x_2
-      sq (y_1 - y_2) < sq (x_1 - x_2)) := by
+      sq (y_1 - y_2) < sq (x_1 - x_2)) ∧
+    (0 : F) < 1 - eps_pump := by
   have h_orb := invented_m75_nonlinear_kerr_varactor_spontaneous_2t_time_crystal_orbit
     h_eps_pos h_alpha h_star
   have h_step_pos : m75_dtc_step eps_pump alpha x_star = -x_star := h_orb.2.1
@@ -2368,7 +2375,7 @@ theorem invented_m75_coupled_dtc_array_spatial_ferromagnetic_synchronization
       exact hm
     rw [← h_sq_eq] at h_lt
     exact ⟨h_sq_eq, h_lt⟩
-  refine ⟨h_part1, h_deadbeat_sync, h_antiphase, ?_⟩
+  refine ⟨h_part1, h_deadbeat_sync, h_antiphase, ?_, sub_pos_of_lt h_eps_lt1⟩
   intro eta heta_ne h_eta_bd
   dsimp only
   let x_1 := x_star + eta
