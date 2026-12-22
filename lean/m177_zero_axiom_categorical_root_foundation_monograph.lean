@@ -1365,6 +1365,77 @@ def m177_nonOrderedToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRi
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
+def NonOrderedField.toCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K :=
+  m177_nonOrderedToCommRingCore K
+
+/-- Canonical forgetful bridge extracting `m177_CommRingCore F` from any `[OrderedField F]`. -/
+def OrderedField.toCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+  zero := OrderedField.zero
+  one := OrderedField.one
+  add := Add.add
+  neg := Neg.neg
+  sub := Sub.sub
+  mul := Mul.mul
+  sub_def := OrderedField.sub_def
+  add_assoc := OrderedField.add_assoc
+  add_comm := OrderedField.add_comm
+  zero_add := OrderedField.zero_add
+  add_zero := OrderedField.add_zero
+  neg_add_cancel := OrderedField.neg_add_cancel
+  add_neg_cancel := OrderedField.add_neg_cancel
+  mul_assoc := OrderedField.mul_assoc
+  mul_comm := OrderedField.mul_comm
+  one_mul := OrderedField.one_mul
+  mul_one := OrderedField.mul_one
+  left_distrib := OrderedField.left_distrib
+  right_distrib := OrderedField.right_distrib
+
+/-- Canonical positive-cone extraction from any `[OrderedField F]`. -/
+def OrderedField.toPositiveConeCore (F : Type u) [OrderedField F] :
+    m177_PositiveConeCore (OrderedField.toCommRingCore F) where
+  lt := LT.lt
+  le := LE.le
+  le_def := OrderedField.le_def
+  zero_lt_one := OrderedField.zero_lt_one
+  lt_irrefl := OrderedField.lt_irrefl
+  lt_trans := OrderedField.lt_trans
+  lt_trichotomy := OrderedField.lt_trichotomy
+  add_lt_add_left := OrderedField.add_lt_add_left
+  mul_pos := OrderedField.mul_pos
+
+/-- Live round-trip invocation of `m177_formOrderedField` from `OrderedField.toCommRingCore`
+    and `OrderedField.toPositiveConeCore`, eliminating the 0-caller defect on `m177_formOrderedField`. -/
+def m177_formOrderedField_roundtrip (F : Type u) [OrderedField F] : OrderedField F :=
+  m177_formOrderedField
+    (OrderedField.toCommRingCore F)
+    OrderedField.inv
+    Div.div
+    OrderedField.div_def
+    OrderedField.mul_inv_cancel
+    OrderedField.inv_mul_cancel
+    (OrderedField.toPositiveConeCore F)
+
+/-- Non-vacuity witness for `m177_formOrderedField`: the formed `OrderedField` satisfies
+    `0 < 1` and `1 + 1 ≠ 0`. -/
+theorem m177_formOrderedField_roundtrip_nonvacuous (F : Type u) [OrderedField F] :
+    let F' := m177_formOrderedField_roundtrip F
+    F'.toLT.lt F'.zero F'.one ∧ F'.toAdd.add F'.one F'.one ≠ F'.zero := by
+  let F' := m177_formOrderedField_roundtrip F
+  refine ⟨F'.zero_lt_one, ?_⟩
+  intro h2
+  have h01 : F'.toLT.lt F'.zero F'.one := F'.zero_lt_one
+  have h12 : F'.toLT.lt (F'.toAdd.add F'.one F'.zero) (F'.toAdd.add F'.one F'.one) :=
+    F'.add_lt_add_left h01 F'.one
+  have haz : F'.toAdd.add F'.one F'.zero = F'.one := F'.add_zero F'.one
+  have h12' : F'.toLT.lt F'.one (F'.toAdd.add F'.one F'.one) :=
+    Eq.ndrec (motive := fun x => F'.toLT.lt x (F'.toAdd.add F'.one F'.one)) h12 haz
+  have h02 : F'.toLT.lt F'.zero (F'.toAdd.add F'.one F'.one) := F'.lt_trans h01 h12'
+  have h00 : F'.toLT.lt F'.zero F'.zero :=
+    Eq.ndrec (motive := fun x => F'.toLT.lt F'.zero x) h02 h2
+  exact F'.lt_irrefl F'.zero h00
+
+#print axioms AxiomaticCircuits.m177_formOrderedField_roundtrip_nonvacuous
+
 /-- Bundled objects and morphisms for the categories `CommRing`, `NonOrdFld`, and `OrdFld`. -/
 structure m177_CommRingObj : Type (u + 1) where
   Carrier : Type u
@@ -25201,8 +25272,9 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
     sq (wPlus * wMinus) = sq (sq w0) * ((1 : F) - sq κ) ∧
     wPlus * wMinus < sq w0 ∧
     wPlus + wMinus < (2 : F) * w0 ∧
-    (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 := by
-  have _ := hκ1
+    (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 ∧
+    (0 : F) < (1 : F) - κ := by
+  have h_one_sub_k_pos : (0 : F) < (1 : F) - κ := p177j1_sub_pos_iff.mpr hκ1
   have h_sum_sq : sq wPlus + sq wMinus = (2 : F) * sq w0 := by
     rw [hSqP, hSqM, ← mul_add]
     have h1 : ((1 : F) + κ) + ((1 : F) - κ) = (2 : F) := by
@@ -25286,7 +25358,7 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
           NonOrderedField.mul_div_cancel_left hbar (ne_of_gt p177j1_two_pos)]
     rw [hhw0, ← mul_sub]
     exact OrderedField.mul_pos (p177j1_div_pos hhbar p177j1_two_pos) (p177j1_sub_pos_iff.mpr h_sum_lt)
-  exact ⟨h_sum_sq, h_prod_sq, h_prod_lt, h_sum_lt, h_zpe_lt⟩
+  exact ⟨h_sum_sq, h_prod_sq, h_prod_lt, h_sum_lt, h_zpe_lt, h_one_sub_k_pos⟩
 
 /-! #### 4. Public Definition & Theorem 177.84: Exact Planck–Callen–Welton Quantum-vs-Thermal Crossover -/
 
@@ -25569,11 +25641,33 @@ theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthes
         exact False.elim (hv_ne (ComplexExt.ext hre0 him0))
   · intro hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM
     exact (m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
-      hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM).2.2.2.2
+      hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM).2.2.2.2.1
 
 end M177BlockJ1BosonicFockVirialLondonPlanckZPE
 
 end M177ZeroAxiomCategoricalRootFoundationModule
+
+abbrev m177_CircuitGraphHom_unbundled {V1 E1 V2 E2 : Nat}
+    (G1 : CircuitGraph V1 E1) (G2 : CircuitGraph V2 E2) : Type :=
+  m177_CircuitGraphHom ⟨V1, E1, G1⟩ ⟨V2, E2, G2⟩
+
+def m177_pullback0Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
+  fun v1 => phi2 (f.mapV v1)
+
+def m177_pullback1Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (w2 : Fin G2.E → K) : Fin G1.E → K :=
+  fun e1 => w2 (f.mapE e1)
+
+theorem m177_cochain_pullback_naturality_b
+    {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
+    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) (e1 : Fin G1.E) :
+    m175_nof_coboundary G1.graph (m177_pullback0Cochain_b f phi2) e1 =
+      m177_pullback1Cochain_b f (m175_nof_coboundary G2.graph phi2) e1 := by
+  dsimp only [m175_nof_coboundary, m177_pullback0Cochain_b, m177_pullback1Cochain_b]
+  rw [f.comm_src e1, f.comm_dst e1]
+#print axioms AxiomaticCircuits.m177_cochain_pullback_naturality_b
+
 
 end AxiomaticCircuits
 

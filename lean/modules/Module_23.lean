@@ -5,11 +5,11 @@ section CompleteElectroThermoMagneticNetworkModule
 variable {F : Type u} [OrderedField F]
 
 /-- Right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem cetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem cetm_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Non-negative quotient `0 ≤ a / b` for `0 ≤ a` and `0 < b` over `OrderedField F`. -/
-theorem cetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem cetm_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
@@ -45,7 +45,7 @@ theorem cetm_thermo_res_ntc_pos {R_0 beta_ntc dT_pos : F}
     `((i1 + i0) / 2) * (L1 * i1 - L0 * i0) = ((L1 * i1^2) / 2 - (L0 * i0^2) / 2) + ((L1 - L0) * (i0 * i1)) / 2`,
     isolating the exact reversible magnetocaloric exchange work `q_mc = ((L(T1) - L(T0)) * (i0 * i1)) / 2`
     exchanged between the ferromagnetic spin lattice and local thermal node `e`! -/
-theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
+private theorem cetm_curie_inductor_work_identity_core (L0 L1 i0 i1 : F) :
     ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
       ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 := by
   apply eq_of_mul_right_cancel two_ne_zero
@@ -91,6 +91,14 @@ theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
       _ = (L1 * sq i1 + L1 * (i0 * i1)) - (L0 * (i0 * i1) + L0 * sq i0) := by
           rw [add_comm (L0 * sq i0) (L0 * (i0 * i1))]
   exact h_lhs.trans h_rhs.symm
+
+theorem cetm_curie_inductor_work_identity (L0 L1 i0 i1 : F) :
+    ((i1 + i0) / 2) * (L1 * i1 - L0 * i0) =
+      ((L1 * sq i1) / 2 - (L0 * sq i0) / 2) + ((L1 - L0) * (i0 * i1)) / 2 ∧
+    (L1 = L0 → (L1 * sq i1) / 2 - (L0 * sq i0) / 2 = (L0 * (sq i1 - sq i0)) / 2) := by
+  refine ⟨cetm_curie_inductor_work_identity_core L0 L1 i0 i1, ?_⟩
+  intro hL
+  rw [hL, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← mul_sub]
 
 /-- Discrete 2D Maxwell-Yee Silver-Müller absorbing perimeter radiated wave energy
     `Q_rad2d = dt * ∑_p G_rad(p) * v_perim(p)^2` across `N_perim` boundary facets. -/
