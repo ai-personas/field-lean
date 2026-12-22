@@ -265,5 +265,44 @@ theorem m188_ir_base_universal_compiler_signoff
 
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.m188_ir_base_universal_compiler_signoff
 
+
+/-- **M186 COTS-Stock Lowering Signoff (`m188IrStockSignoff`)**:
+    Certifies that every `M188` universal PCB+CMOS hardware specification lowers cleanly through
+    `M186`'s one-shot COTS-stock realization compiler and Moore–Shannon quad-stock cell. -/
+theorem m188IrStockSignoff
+    {F : Type u} [OrderedField F]
+    (s : UniversalHardwareSpec)
+    (r0Pcb r0Asic gain : F)
+    (R0 g_spec R_stock pF qF : F)
+    (hR0 : (0 : F) < R0)
+    (hg_pos : (0 : F) < g_spec)
+    (hg_lt1 : g_spec < 1)
+    (hR_stock : (0 : F) < R_stock)
+    (hp : (0 : F) < pF)
+    (hq : (0 : F) < qF)
+    (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
+    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
+    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    let out := (m188j_UniversalCompile F).map
+      (A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
+      (B := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
+      (lowerSpecToGraphHom (F := F) s gain)
+    (out.1.sMat.s11 = 0 ∧ out.2.sMat.s22 = 0) ∧
+    Z1 * Z2 = sq R0 ∧
+    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    R0 / (R0 + Z1) = g_spec ∧
+    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+    (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
+  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+    (F := F) R_stock hR_stock
+  let out := (m188j_UniversalCompile F).map
+    (A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
+    (B := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
+    (lowerSpecToGraphHom (F := F) s gain)
+  exact ⟨⟨out.1.hs11, out.2.hs22⟩, h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
+
+#print axioms AxiomaticCircuits.M188UniversalIrSpecs.m188IrStockSignoff
+
 end M188UniversalIrSpecs
 end AxiomaticCircuits

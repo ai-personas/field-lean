@@ -3483,7 +3483,6 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     (hQ_space_def : Q_space = (T_emit * dS_dip + Q_irrh) - Q_atm)
     (hQ_space_nn : (0 : F) ≤ Q_space)
     (hQ_atm_nn : (0 : F) ≤ Q_atm)
-    (hQ_cool_nn : (0 : F) ≤ Q_cool)
     (hQ_irrc_nn : (0 : F) ≤ Q_irrc)
     (hQ_irrh_nn : (0 : F) ≤ Q_irrh) :
     v1 * i1 + v2 * i2 + v3 * i3 = 0 ∧
@@ -3498,7 +3497,6 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     Q_space + Q_atm = Q_cool + W_elec ∧
     (W_elec < Q_space → Q_atm - Q_cool < 0) ∧
     (0 : F) ≤ Q_space / T_space + Q_atm / T_amb - Q_cool / T_amb := by
-  let _ := hQ_cool_nn
   -- 1. Chiral 3-port circulator power orthogonality
   have h_factor : ∀ (x a b : F), x * (gc * (a - b)) = gc * (x * a - x * b) := by
     intro x a b

@@ -6,7 +6,7 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Section 66.1: Constructive `OrderedField` Algebraic & Complex-Quadrature Helpers -/
 
-theorem m66_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m66_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -42,11 +42,11 @@ theorem m66_sub_div_eq_div_of_mul_eq {a b c d num den : F}
         rw [mul_assoc (num / den) den (b * d), mul_comm den (b * d),
             ← mul_assoc (num / den) (b * d) den]
 
-theorem m66_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m66_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m66_div_lt_one_of_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) : a / b < 1 := by
+private theorem m66_div_lt_one_of_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) : a / b < 1 := by
   have h1 : a * inv b < b * inv b := mul_lt_mul_of_pos_right hab (inv_pos hb)
   rw [← div_eq_mul_inv, mul_inv_cancel (ne_of_gt hb)] at h1
   exact h1
@@ -56,28 +56,28 @@ theorem m66_lt_div_of_mul_lt {a b c : F} (hc : (0 : F) < c) (h : a * c < b) : a 
   rw [mul_assoc a c (inv c), mul_inv_cancel (ne_of_gt hc), mul_one, ← div_eq_mul_inv] at h1
   exact h1
 
-theorem m66_two_mul (z : F) : (2 : F) * z = z + z := by
+private theorem m66_two_mul (z : F) : (2 : F) * z = z + z := by
   show ((1 : F) + 1) * z = z + z
   rw [add_mul, one_mul]
 
 theorem m66_four_eq_two_add_two : (4 : F) = 2 + 2 := rfl
 
-theorem m66_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m66_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m66_two_mul 2]
   rfl
 
 theorem m66_four_mul (z : F) : (4 : F) * z = (z + z) + (z + z) := by
   rw [m66_four_eq_two_add_two, add_mul, m66_two_mul]
 
-theorem m66_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m66_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m66_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m66_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m66_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m66_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsb : sq b ≠ 0 := by
     unfold sq
     exact mul_ne_zero hb hb
@@ -86,12 +86,12 @@ theorem m66_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
     _ = sq (b * (a / b)) := (m66_sq_mul b (a / b)).symm
     _ = sq a := by rw [mul_div_cancel_left a hb]
 
-theorem m66_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
+private theorem m66_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
   unfold sq
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   exact OrderedField.lt_trans (mul_lt_mul_of_pos_right hab ha) (mul_lt_mul_of_pos_left hab hb)
 
-theorem m66_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m66_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun hx0 => OrderedField.lt_irrefl 0 (hx0 ▸ hlt)
@@ -121,7 +121,7 @@ theorem m66_sq_sub_add_two_mul (x y : F) : sq (x - y) + (x * y + x * y) = sq x +
         add_add_add_comm (sq x - x * y) (sq y - x * y) (x * y) (x * y)
     _ = sq x + sq y := by rw [sub_add_cancel (sq x) (x * y), sub_add_cancel (sq y) (x * y)]
 
-theorem m66_sq_add_expand (x y : F) : sq (x + y) = (sq x + sq y) + (x * y + x * y) := by
+private theorem m66_sq_add_expand (x y : F) : sq (x + y) = (sq x + sq y) + (x * y + x * y) := by
   unfold sq
   calc (x + y) * (x + y)
     _ = (x + y) * x + (x + y) * y := mul_add (x + y) x y
@@ -132,7 +132,7 @@ theorem m66_sq_add_expand (x y : F) : sq (x + y) = (sq x + sq y) + (x * y + x * 
 
 /-- Fundamental distance-detuning algebraic identity:
     `(x + y)² - 4 x y = (x - y)²`. -/
-theorem m66_sq_add_sub_four_mul (x y : F) : sq (x + y) - 4 * (x * y) = sq (x - y) := by
+private theorem m66_sq_add_sub_four_mul (x y : F) : sq (x + y) - 4 * (x * y) = sq (x - y) := by
   have hsum : sq (x - y) + 4 * (x * y) = sq (x + y) := by
     calc sq (x - y) + 4 * (x * y)
       _ = sq (x - y) + ((x * y + x * y) + (x * y + x * y)) := by rw [m66_four_mul (x * y)]
@@ -144,7 +144,7 @@ theorem m66_sq_add_sub_four_mul (x y : F) : sq (x + y) - 4 * (x * y) = sq (x - y
 
 /-- Brahmagupta-Fibonacci complex-modulus identity:
     `(a c - b d)² + (b c + a d)² = (a² + b²) (c² + d²)`. -/
-theorem m66_brahmagupta_two_sq (a b c d : F) :
+private theorem m66_brahmagupta_two_sq (a b c d : F) :
     sq (a * c - b * d) + sq (b * c + a * d) = (sq a + sq b) * (sq c + sq d) := by
   have habcd : (a * c) * (b * d) = (b * c) * (a * d) := by
     calc (a * c) * (b * d)

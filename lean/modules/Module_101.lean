@@ -19,23 +19,23 @@ theorem m101_complex_ext {F : Type u} {z w : m101_Complex F}
 variable {F : Type u} [OrderedField F]
 
 /-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-theorem m101_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m101_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 /-- Division by unity `a / 1 = a` over any `OrderedField F`. -/
-theorem m101_div_one (a : F) : a / 1 = a := by
+private theorem m101_div_one (a : F) : a / 1 = a := by
   have h1 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
   calc a / 1
     _ = (a * 1) / 1 := by rw [mul_one]
     _ = a := mul_div_cancel_right a h1
 /-- Zero numerator division `(0 : F) / a = 0`. -/
-theorem m101_zero_div (a : F) : (0 : F) / a = 0 := by rw [div_eq_mul_inv, zero_mul]
+private theorem m101_zero_div (a : F) : (0 : F) / a = 0 := by rw [div_eq_mul_inv, zero_mul]
 /-- Negation pulls out of numerator `(-a) / b = -(a / b)`. -/
-theorem m101_neg_div (a b : F) : (-a) / b = -(a / b) := by rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
+private theorem m101_neg_div (a b : F) : (-a) / b = -(a / b) := by rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 /-- Non-zero element has non-zero multiplicative inverse `inv a ≠ 0`. -/
-theorem m101_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m101_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h0
   have h1 : (1 : F) = 0 := by rw [← mul_inv_cancel ha, h0, mul_zero]
   exact ne_of_gt OrderedField.zero_lt_one h1
@@ -44,33 +44,33 @@ theorem m101_inv_inv {a : F} (ha : a ≠ 0) : inv (inv a) = a := by
   have h_inv_ne : inv a ≠ 0 := m101_inv_ne_zero ha; apply eq_of_mul_right_cancel h_inv_ne
   rw [inv_mul_cancel h_inv_ne, mul_inv_cancel ha]
 /-- Negation pulls out of non-zero denominator `a / (-b) = -(a / b)`. -/
-theorem m101_div_neg {a b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
+private theorem m101_div_neg {a b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
   have hnb : -b ≠ 0 := fun h0 => hb (eq_zero_of_neg_eq_zero h0)
   have h_inv_neg : inv (-b) = -(inv b) := by
     apply eq_of_mul_right_cancel hnb; rw [inv_mul_cancel hnb, neg_mul_neg, inv_mul_cancel hb]
   rw [div_eq_mul_inv, h_inv_neg, mul_neg, ← div_eq_mul_inv]
 /-- Right distribution of division over addition `(a + b) / c = a / c + b / c`. -/
-theorem m101_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m101_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 /-- Right distribution of division over subtraction `(a - b) / c = a / c - b / c`. -/
-theorem m101_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m101_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 /-- Multiplicative inverse of a non-zero product `inv (a * b) = inv a * inv b`. -/
-theorem m101_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : inv (a * b) = inv a * inv b := by
+private theorem m101_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb; apply eq_of_mul_right_cancel hab
   rw [inv_mul_cancel hab, mul_mul_mul_comm (inv a) (inv b) a b, inv_mul_cancel ha, inv_mul_cancel hb, one_mul]
 /-- Product of two quotients `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-theorem m101_div_mul_div_comm {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m101_div_mul_div_comm {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d), m101_inv_mul_distrib hb hd, mul_mul_mul_comm]
 /-- Quotient of two quotients `(a / b) / (c / d) = (a * d) / (b * c)`. -/
-theorem m101_div_div_eq_mul_div {a b c d : F} (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
+private theorem m101_div_div_eq_mul_div {a b c d : F} (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
     (a / b) / (c / d) = (a * d) / (b * c) := by
   have h_inv_cd : inv (c / d) = d / c := by
     rw [div_eq_mul_inv c d, m101_inv_mul_distrib hc (m101_inv_ne_zero hd), m101_inv_inv hd, mul_comm (inv c) d, ← div_eq_mul_inv d c]
   rw [div_eq_mul_inv (a / b) (c / d), h_inv_cd, m101_div_mul_div_comm hb hc]
 /-- Cancellation of a common non-zero factor `(k * a) / (k * b) = a / b`. -/
-theorem m101_div_cancel_factor {a b k : F} (hb : b ≠ 0) (hk : k ≠ 0) : (k * a) / (k * b) = a / b := by
+private theorem m101_div_cancel_factor {a b k : F} (hb : b ≠ 0) (hk : k ≠ 0) : (k * a) / (k * b) = a / b := by
   rw [← m101_div_mul_div_comm hk hb, div_eq_mul_inv k k, mul_inv_cancel hk, one_mul]
 /-- Complex constants `(0, 0)`, `(1, 0)`, `j = (0, 1)` and quadrature arithmetic over `OrderedField F`. -/
 def m101_czero {F : Type u} [OrderedField F] : m101_Complex F := ⟨0, 0⟩
@@ -1211,8 +1211,8 @@ theorem invented_m101_floating_inductor_dual_gic_kcl_symmetry_preservation
 /-- **Darlington / Nullor Series-Pass Precision Current-Sink Helper**: `I_sink = V_in / R_sense`
     independent of collector/drain load voltage `V_load`. -/
 theorem m101_darlington_nullor_series_pass_current_sink
-    {R_sense : F} (hRs : (0 : F) < R_sense) (V_in V_load v_sense i_null i_nor I_sink : F)
-    (h_null : m101_IsNullator (V_in - v_sense) i_null) (_h_nor : m101_IsNorator (V_load - v_sense) i_nor)
+    {R_sense : F} (hRs : (0 : F) < R_sense) (V_in v_sense i_null i_nor I_sink : F)
+    (h_null : m101_IsNullator (V_in - v_sense) i_null)
     (h_kcl_sense : i_nor + i_null = v_sense / R_sense) (h_kcl_load : I_sink = i_nor) :
     R_sense ≠ 0 ∧ v_sense = V_in ∧ I_sink = V_in / R_sense := by
   have hvs : v_sense = V_in := (sub_eq_zero_iff.mp h_null.1).symm
@@ -1310,7 +1310,7 @@ theorem m101_tellegen_nullor_graph_orthogonality {V E : Nat}
     `± V_dd` (`P_DC_rails = V_dd * i_pos + V_dd * i_neg = P_MOS_heat + P_norator`, `0 ≤ P_MOS_heat`)
     accounts for `100%` of external delivered load power + internal `R` Joule losses (`zero free-energy`)! -/
 theorem invented_m101_active_nullor_power_supply_first_law_accounting
-    {R_1 R_2 V_dd : F} (hR1 : (0 : F) < R_1) (hR2 : (0 : F) < R_2) (_hVdd : (0 : F) < V_dd) :
+    {R_1 R_2 V_dd : F} (hR1 : (0 : F) < R_1) (hR2 : (0 : F) < R_2) (hVdd : (0 : F) < V_dd) :
     (∀ v_null i_null v_nor i_nor P_Joule P_ext_load : F,
       m101_IsNullator v_null i_null → (v_null * i_null) + (v_nor * i_nor) + P_Joule + P_ext_load = 0 →
       -(v_nor * i_nor) = P_Joule + P_ext_load) ∧ (∀ V_1 v_X i_nor : F,
@@ -1324,7 +1324,7 @@ theorem invented_m101_active_nullor_power_supply_first_law_accounting
       let P_DC_rails := V_dd * i_pos + V_dd * i_neg; let P_MOS_heat := (V_dd - v_nor) * i_pos + (v_nor + V_dd) * i_neg
       let P_norator := -(v_nor * i_nor)
       (0 : F) ≤ P_MOS_heat ∧ P_DC_rails = P_MOS_heat + P_norator ∧
-      P_DC_rails = P_MOS_heat + P_Joule + P_ext_load ∧ P_ext_load ≤ P_DC_rails) := by
+      P_DC_rails = P_MOS_heat + P_Joule + P_ext_load ∧ P_ext_load ≤ P_DC_rails ∧ -V_dd < V_dd) := by
   refine ⟨?_, ?_, ?_⟩
   · intro v_null i_null v_nor i_nor P_Joule P_ext_load hnull h_tell
     rw [m101_nullator_zero_power hnull, zero_add, add_assoc (v_nor * i_nor) P_Joule P_ext_load] at h_tell
@@ -1365,7 +1365,11 @@ theorem invented_m101_active_nullor_power_supply_first_law_accounting
       apply hyst_sub_nonneg_iff.mp; have h_diff : (V_dd * i_pos + V_dd * i_neg) - P_ext_load =
                     ((V_dd - v_nor) * i_pos + (v_nor + V_dd) * i_neg) + P_Joule := by rw [h_full_eq, add_sub_cancel]
       rw [h_diff]; exact add_nonneg h_mos_nn hPJ
-    exact ⟨h_mos_nn, h_rail_eq, h_full_eq, h_bound⟩
+    have hneg_lt : -V_dd < V_dd := by
+      have h0 := OrderedField.add_lt_add_left hVdd (-V_dd)
+      rw [add_zero, neg_add_cancel] at h0
+      exact OrderedField.lt_trans h0 hVdd
+    exact ⟨h_mos_nn, h_rail_eq, h_full_eq, h_bound, hneg_lt⟩
 /-- **Flagship Theorem 12 (`invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_witness`)**:
     **Concrete SI Rational Engineering Witnesses Over Any `OrderedField F`**:
     `1 H` CMOS Antoniou inductor (`100 nF` + `10 kΩ / 1 kΩ`), `-1 kΩ` Bruton `FDNR` at `ω = 1000 rad/s`,
@@ -1446,4 +1450,3 @@ theorem invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_w
          ⟨hR50_pos, hb1, hb2, hb3, h_0db⟩⟩
 
 end TellegenNullorNoratorNullatorUniversalTopologicalSynthesisModule
-

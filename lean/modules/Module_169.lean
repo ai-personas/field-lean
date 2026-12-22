@@ -1206,7 +1206,7 @@ theorem m169_universal_local_rayleigh_tellegen_sensitivity_cap
     (N : m169_LearningNetwork V E_lin E_nl)
     (hDisjoint : ∀ k : Fin V, N.isInput k = true → N.isOutput k = false)
     (g : Fin E_lin → F) (hgNonneg : ∀ e : Fin E_lin, (0 : F) ≤ g e)
-    (gDiffNl : Fin E_nl → F) (hgNlNonneg : ∀ d : Fin E_nl, (0 : F) ≤ gDiffNl d)
+    (gDiffNl : Fin E_nl → F)
     (u0 du : Fin V → F) (p : Fin E_lin) (hgpPos : (0 : F) < g p)
     (hFixedIn_du : ∀ k : Fin V, N.isInput k = true → du k = 0)
     (hTangentKCL : ∀ k : Fin V, N.isInput k = false →
@@ -1346,7 +1346,6 @@ theorem m169_universal_local_rayleigh_tellegen_sensitivity_cap
         inv_mul_cancel (ne_of_gt h4gpPos), one_mul, ← div_eq_mul_inv] at hMul
     exact hMul
 
-  have _ := hgNlNonneg
   exact ⟨hSquareComplete, hFracFreeCap, hQuotCap⟩
 
 -- ============================================================================
@@ -1412,7 +1411,7 @@ theorem m169_squared_bregman_tellegen_one_sided_nonlinear_bound
 
   have hCS := m169_weighted_cauchy_schwarz gDiffNl xVec rVec hgNlPos
   have hCap := (m169_universal_local_rayleigh_tellegen_sensitivity_cap N hDisjoint
-    g hgNonneg gDiffNl (fun d => le_of_lt (hgNlPos d)) u0 du p hgpPos
+    g hgNonneg gDiffNl u0 du p hgpPos
     hFixedIn_du hTangentKCL).2.1
 
   have h4gpNN : (0 : F) ≤ 4 * g p :=
@@ -1572,7 +1571,7 @@ theorem m169_squared_bregman_tellegen_two_sided_symmetric_bound
 
   have hCS := m169_weighted_cauchy_schwarz gDiffNl xVec rDiff hgNlPos
   have hCap := (m169_universal_local_rayleigh_tellegen_sensitivity_cap N hDisjoint
-    g hgNonneg gDiffNl (fun d => le_of_lt (hgNlPos d)) u0 du p hgpPos
+    g hgNonneg gDiffNl u0 du p hgpPos
     hFixedIn_du hTangentKCL).2.1
   have h4gpNN : (0 : F) ≤ 4 * g p :=
     le_of_lt (OrderedField.mul_pos four_pos hgpPos)
@@ -1760,7 +1759,8 @@ theorem m169_passive_diode_suboptimal_chord_extinction
     (uPhys (pathNode 0) - uPhys (pathNode K) ≤
       finSum K (fun s => c (pathEdge s) + vKnee (pathEdge s))) ∧
     (m169_diodeDrop G uPhys c eChord < 0) ∧
-    (-(iSat eChord) ≤ iPhys eChord ∧ iPhys eChord ≤ 0) := by
+    ((0 : F) < c eChord - coboundary G uPhys eChord ∧
+     (0 : F) ≤ iSat eChord ∧ iPhys eChord ≤ 0) := by
   have hTelescope :
       uPhys (pathNode 0) - uPhys (pathNode K) =
       finSum K (fun s => coboundary G uPhys (pathEdge s)) := by
@@ -1803,7 +1803,13 @@ theorem m169_passive_diode_suboptimal_chord_extinction
     rw [add_zero, ← neg_sub (coboundary G uPhys eChord) (c eChord), add_neg_cancel] at hNeg
     exact hNeg
 
-  exact ⟨hPathCap, hRevBias, ⟨hLeakFloor, hReversePol hRevBias⟩⟩
+  have hIRev : iPhys eChord ≤ 0 := hReversePol hRevBias
+  have hSatNN : (0 : F) ≤ iSat eChord := by
+    have hNegLe : -(iSat eChord) ≤ 0 := hyst_le_trans hLeakFloor hIRev
+    have h1 := hyst_add_le_add hNegLe (le_refl (iSat eChord))
+    rw [neg_add_cancel, zero_add] at h1
+    exact h1
+  exact ⟨hPathCap, hRevBias, ⟨sub_pos_of_lt hChordLtCost, hSatNN, hIRev⟩⟩
 
 -- ============================================================================
 -- THEOREM 13: ALL-IN-ONE RATIONAL HARDWARE MASTER WITNESS OVER OrderedField F
@@ -2218,9 +2224,8 @@ theorem m169_finite_nudge_and_diode_lp_rational_master_witness
     hPathSrc hPathDst hPathKnee m169_idx3_2 rfl rfl
     hRevPolChord (hLeak m169_idx3_2) hSubopt
 
-  have _ := hNat4
   exact ⟨hCBVal, hEPBiasVal, hEPBiasPos, ⟨hG1, hG2⟩, hCLDetVal, hCLDetNe,
     ⟨hSandwich.2.1, hSandwich.2.2.1, hSandwich.2.2.2⟩,
-    ⟨hVD2, hExtinct.2.1, hExtinct.2.2.1, hExtinct.2.2.2⟩⟩
+    ⟨hVD2, hExtinct.2.1, hLeak m169_idx3_2, hExtinct.2.2.2.2⟩⟩
 
 end M169FiniteNudgeTellegenKronBregmanLearningModule
