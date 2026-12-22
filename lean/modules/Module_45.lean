@@ -48,41 +48,41 @@ theorem m45_one_lt_natToField_succ_of_one_le {N : Nat} (hN : 1 ≤ N) :
     exact h1
 
 /-- Helper (`m45_two_mul`): `2 * x = x + x`. -/
-theorem m45_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m45_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Helper (`m45_mul_two`): `x * 2 = x + x`. -/
-theorem m45_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m45_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m45_two_mul]
 
 /-- Helper (`m45_eq_of_mul_left_cancel`): Left multiplicative cancellation for `k ≠ 0`. -/
-theorem m45_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m45_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
 /-- Helper (`m45_lt_of_mul_pos_right`): `a * c < b * c → a < b` for `0 < c`. -/
-theorem m45_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) : a < b := by
+private theorem m45_lt_of_mul_pos_right {a b c : F} (hc : (0 : F) < c) (h : a * c < b * c) : a < b := by
   have h1 := mul_lt_mul_of_pos_right h (inv_pos hc)
   rw [mul_assoc a c (inv c), mul_assoc b c (inv c),
       mul_inv_cancel (ne_of_gt hc), mul_one, mul_one] at h1
   exact h1
 
 /-- Helper (`m45_div_nonneg`): `0 ≤ a / b` for `0 ≤ a` and `0 < b`. -/
-theorem m45_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m45_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Helper (`m45_add_div`): `(a + b) / c = a / c + b / c`. -/
-theorem m45_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m45_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m45_sub_div`): `(a - b) / c = a / c - b / c`. -/
-theorem m45_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m45_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m45_div_div`): `(a / b) / c = a / (b * c)` for `b ≠ 0` and `c ≠ 0`. -/
-theorem m45_div_div (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m45_div_div (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   have hbc : b * c ≠ 0 := mul_ne_zero hb hc
   apply eq_of_mul_right_cancel hbc
@@ -94,22 +94,22 @@ theorem m45_div_div (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     _ = (a / (b * c)) * (b * c) := (div_mul_cancel a hbc).symm
 
 /-- Helper (`m45_sq_zero`): `sq 0 = 0`. -/
-theorem m45_sq_zero : sq (0 : F) = 0 := by
+private theorem m45_sq_zero : sq (0 : F) = 0 := by
   unfold sq
   exact mul_zero 0
 
 /-- Helper (`m45_sq_neg`): `sq (-x) = sq x`. -/
-theorem m45_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m45_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
 /-- Helper (`m45_sq_sub_comm`): `sq (a - b) = sq (b - a)`. -/
-theorem m45_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m45_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m45_sq_neg]
 
 /-- Helper (`m45_eq_zero_of_sq_eq_zero`): Constructive trichotomy proof that `sq x = 0 → x = 0`
     (zero `Classical.choice`). -/
-theorem m45_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
+private theorem m45_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
   cases OrderedField.lt_trichotomy x 0 with
   | inl hlt =>
     have hne : x ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ hlt)
@@ -133,7 +133,7 @@ theorem m45_finSum_const : ∀ (n : Nat) (c : F),
     rw [m45_finSum_const n c, add_mul, one_mul]
 
 /-- Helper (`m45_finSum_div`): `finSum n (fun k => f k / c) = (finSum n f) / c`. -/
-theorem m45_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m45_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n (fun k => f k / c) = (finSum n f) / c
   | 0, _, c => by
     show (0 : F) = (0 : F) / c
@@ -145,7 +145,7 @@ theorem m45_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
 
 /-- Helper (`m45_finSum_forward_telescope`):
     `∑_{k < K} (v (k + 1) - v k) = v K - v 0`. -/
-theorem m45_finSum_forward_telescope : ∀ (K : Nat) (v : Nat → F),
+private theorem m45_finSum_forward_telescope : ∀ (K : Nat) (v : Nat → F),
     finSum K (fun k => v (k.val + 1) - v k.val) = v K - v 0
   | 0, v => (sub_self (v 0)).symm
   | n + 1, v => by
@@ -160,7 +160,7 @@ theorem m45_finSum_forward_telescope : ∀ (K : Nat) (v : Nat → F),
     exact sub_add_sub_cancel (v (n + 1)) (v n) (v 0)
 
 /-- Helper (`m45_add_eq_zero_of_nonneg`): If `0 ≤ a`, `0 ≤ b`, and `a + b = 0`, then `a = 0 ∧ b = 0`. -/
-theorem m45_add_eq_zero_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b)
+private theorem m45_add_eq_zero_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b)
     (hab : a + b = 0) : a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
   | inl ha_pos =>
@@ -178,7 +178,7 @@ theorem m45_add_eq_zero_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) �
 
 /-- Helper (`m45_finSum_eq_zero_of_nonneg`): Purely axiom-free constructive proof that
     if `0 ≤ f k` for all `k : Fin n` and `finSum n f = 0`, then `f k = 0` for every `k : Fin n`. -/
-theorem m45_finSum_eq_zero_of_nonneg (n : Nat) :
+private theorem m45_finSum_eq_zero_of_nonneg (n : Nat) :
     ∀ (f : Fin n → F),
       (∀ k : Fin n, (0 : F) ≤ f k) → finSum n f = 0 → ∀ k : Fin n, f k = 0 := by
   induction n with
@@ -322,7 +322,8 @@ theorem emergent_single_rail_step_charging_dissipation
       i_0 = 0 → i_f = 0 →
       (((C * sq V_rail) / 2 + (L * sq i_f) / 2) -
        ((C * sq v_prev) / 2 + (L * sq i_0) / 2)) + Q_joule = W_rail →
-      Q_joule = Q_step) := by
+      Q_joule = Q_step) ∧
+    (∀ i : F, (0 : F) ≤ (L * sq i) / 2) := by
   intro W_rail dU_cap Q_step
   have h_gap : W_rail - dU_cap = Q_step := by
     unfold W_rail dU_cap Q_step
@@ -362,7 +363,7 @@ theorem emergent_single_rail_step_charging_dissipation
     rw [hi0, hif, hL0, add_zero, add_zero] at hbal
     show Q_joule = Q_step
     rw [← h_gap, ← hbal, add_comm dU_cap Q_joule, add_sub_cancel]
-  exact ⟨h_gap, h_nn, h_pos_iff, h_rlc⟩
+  exact ⟨h_gap, h_nn, h_pos_iff, h_rlc, fun i => m45_div_nonneg (mul_nonneg _hL (sq_nonneg i)) two_pos⟩
 
 /-- Constructive uniform `(N + 1)`-step adiabatic voltage-rail staircase schedule:
     `v_sched(k) = k * (V / (N + 1))`. -/
