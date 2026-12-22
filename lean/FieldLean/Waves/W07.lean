@@ -3739,6 +3739,106 @@ theorem m166_cots_gyrator_rlc_clock_sub_unity_tur_master_witness
     hS00, hLoc, hChiralGen theta1 theta2, hChiral4,
     hWorkVal, hHeatVal, hDiffVal, hEnv15, hTur79, hEnvLt, hLt1, hLt2⟩
 
+
+/-- **Wave-2 Bridge (`m166_gyrator_zero_power_tellegen_stock_bridge`)**:
+    Simultaneously certifies `M166` lossless gyrator-RLC clock zero power,
+    positive-semidefinite stored energy, and exact 5%-tolerance quadratic
+    power-transfer shielding `1 - (4 * r) / (1 + r)^2 = 1 / 1681` at
+    `r = 1 + 1/20`. Proved with zero axioms (`0 propext`). -/
+theorem m166_gyrator_zero_power_tellegen_stock_bridge
+    {F : Type u} [OrderedField F]
+    (P : m166_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C)
+    (q1 q2 i1 i2 : F) :
+    (m166_gyratorV1 P i2 * i1 + m166_gyratorV2 P i1 * i2 = 0) ∧
+    ((0 : F) ≤ m166_twoStoredEnergy P q1 q2 i1 i2) ∧
+    (let x : F := m153_natF 20
+     let r : F := 1 + (1 : F) / x
+     1 - ((m153_natF 4 * r) / ((1 + r) * (1 + r))) = (1 : F) / sq ((x + x) + 1)) := by
+  have h166 := m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC
+  refine ⟨h166.1 i1 i2, h166.2.2.2 q1 q2 i1 i2, ?_⟩
+  intro x r
+  have hx_pos : (0 : F) < x := by
+    have hNatPos : ∀ n : Nat, (0 : F) < m153_natF (n + 1) := by
+      intro n; induction n with
+      | zero => show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+      | succ k ih =>
+        show (0 : F) < m153_natF (k + 1) + 1
+        have h1 := OrderedField.add_lt_add_left ih (1 : F)
+        rw [add_zero, add_comm] at h1
+        exact OrderedField.lt_trans OrderedField.zero_lt_one h1
+    exact hNatPos 19
+  have hx_ne : x ≠ 0 := ne_of_gt hx_pos
+  have h41_pos : (0 : F) < (x + x) + 1 := by
+    have h1 := OrderedField.add_lt_add_left hx_pos x
+    rw [add_zero] at h1
+    have hxx := OrderedField.lt_trans hx_pos h1
+    have h2 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := F)) (x + x)
+    rw [OrderedField.add_zero] at h2
+    exact OrderedField.lt_trans hxx h2
+  have h41_ne : (x + x) + 1 ≠ 0 := ne_of_gt h41_pos
+  have h1r : (1 : F) + r = ((x + x) + 1) / x := by
+    show (1 : F) + (1 + 1 / x) = ((x + x) + 1) / x
+    apply (eq_div_iff_mul_eq hx_ne).2
+    rw [mul_add, mul_add, mul_one, mul_div_cancel_left _ hx_ne, add_assoc]
+  have hr : r = (x + 1) / x := by
+    show (1 : F) + 1 / x = (x + 1) / x
+    apply (eq_div_iff_mul_eq hx_ne).2
+    rw [mul_add, mul_one, mul_div_cancel_left _ hx_ne]
+  have h1r_ne : (1 : F) + r ≠ 0 := by
+    have hdiv_pos : (0 : F) < (1 : F) / x := div_pos OrderedField.zero_lt_one hx_pos
+    have h2_pos : (0 : F) < (1 : F) + 1 / x := by
+      have h1 := OrderedField.add_lt_add_left hdiv_pos (1 : F)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h1
+    have h3_pos : (0 : F) < (1 : F) + (1 + 1 / x) := by
+      have h1 := OrderedField.add_lt_add_left h2_pos (1 : F)
+      rw [add_zero] at h1
+      exact OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h1
+    exact ne_of_gt h3_pos
+  have hDenNe : ((1 : F) + r) * ((1 : F) + r) ≠ 0 := mul_ne_zero h1r_ne h1r_ne
+  have h41sq_ne : sq ((x + x) + 1) ≠ 0 := mul_ne_zero h41_ne h41_ne
+  have hSqx_ne : x * x ≠ 0 := mul_ne_zero hx_ne hx_ne
+  apply eq_of_mul_right_cancel hDenNe
+  rw [sub_mul, one_mul, div_mul_cancel _ hDenNe, h1r, hr]
+  apply eq_of_mul_right_cancel hSqx_ne
+  have hT1 : (((x + x) + 1) / x) * (((x + x) + 1) / x) * (x * x) =
+      ((x + x) + 1) * ((x + x) + 1) := by
+    rw [mul_mul_mul_comm, div_mul_cancel _ hx_ne]
+  have hT2 : (m153_natF 4 * ((x + 1) / x)) * (x * x) =
+      (m153_natF 4 * (x + 1)) * x := by
+    rw [← mul_assoc, mul_assoc (m153_natF 4), div_mul_cancel _ hx_ne]
+  have hT3 : ((1 : F) / sq ((x + x) + 1)) *
+      ((((x + x) + 1) / x) * (((x + x) + 1) / x)) * (x * x) = (1 : F) := by
+    rw [mul_assoc, hT1]; unfold sq; exact div_mul_cancel (1 : F) h41sq_ne
+  rw [sub_mul, hT3]
+  have hLHS_eq : ((((x + x) + 1) / x) * (((x + x) + 1) / x)) * (x * x) -
+      (m153_natF 4 * ((x + 1) / x)) * (x * x) =
+      ((x + x) + 1) * ((x + x) + 1) - (m153_natF 4 * (x + 1)) * x := by rw [hT1, hT2]
+  rw [hLHS_eq]
+  have h4_as : (m153_natF (F := F) 4) = (((1 : F) + 1) + 1) + 1 := by
+    show ((((0 : F) + 1) + 1) + 1) + 1 = (((1 : F) + 1) + 1) + 1; rw [zero_add]
+  rw [h4_as]
+  have h4x : ((((1 : F) + 1) + 1) + 1) * (x + 1) * x = (((x + x) + x) + x) * x + (((x + x) + x) + x) := by
+    have h4d : ∀ a : F, (((1 : F) + 1) + 1 + 1) * a = ((a + a) + a) + a := by
+      intro a; rw [add_mul, add_mul, add_mul, one_mul]
+    have hx1 : (x + 1) * x = x * x + x := by rw [add_mul, one_mul]
+    rw [h4d (x + 1), add_mul, add_mul, add_mul, hx1, add_mul, add_mul, add_mul]
+    rw [add_add_add_comm (x * x) x (x * x) x,
+        add_add_add_comm (x * x + x * x) (x + x) (x * x) x,
+        add_add_add_comm (x * x + x * x + x * x) (x + x + x) (x * x) x]
+  have hsq : ((x + x) + 1) * ((x + x) + 1) = ((((x + x) + x) + x) * x + (((x + x) + x) + x)) + 1 := by
+    have h4d : (((x + x) + x) + x) * x = ((x * x + x * x) + x * x) + x * x := by
+      rw [add_mul, add_mul, add_mul]
+    rw [h4d, add_mul, mul_add, mul_add, one_mul, mul_one]
+    rw [add_mul x x x, ← add_assoc (x * x + x * x) (x * x) (x * x),
+        add_assoc (x * x + x * x + x * x + x * x) (x + x) (x + x + 1),
+        ← add_assoc (x + x) (x + x) 1,
+        ← add_assoc (x + x) x x,
+        ← add_assoc]
+  rw [hsq, h4x, add_comm, add_sub_cancel]
+
+#print axioms m166_gyrator_zero_power_tellegen_stock_bridge
+
 end M166DualLyapunovGyratorRLCTURBreachModule
 
 
@@ -4439,7 +4539,7 @@ theorem m167_three_port_emergent_second_law_clausius_positivity
     net heat rate at every port vanishes (`Qdot_k = 0`), and entropy production vanishes (`0`). -/
 theorem m167_isothermal_equipartition_and_zero_net_port_heat
     {F : Type u} [OrderedField F] (R : m167_ThreePortChiralRing F) (th : F)
-    (hG0 : (0 : F) < R.G0) (hC : (0 : F) < R.C) (hth : (0 : F) < th) :
+    (hG0 : (0 : F) < R.G0) (hC : (0 : F) < R.C) :
     let sigDiag := (((m167_numSelf R + m167_numFwd R) + m167_numBwd R) * th) / m167_pi3 R
     let sigOff  := (((m167_numOff12 R + m167_numOff13 R) + m167_numOff23 R) * th) / m167_pi3 R
     (sigDiag = th / R.C) ∧
@@ -4452,7 +4552,6 @@ theorem m167_isothermal_equipartition_and_zero_net_port_heat
   have hPart := m167_three_port_partition_of_equipartition_and_zero_offdiag_sum R
   have hPiNe := ne_of_gt (m167_pi3_pos R hG0 hC)
   have hCNe := ne_of_gt hC
-  have hthNe := ne_of_gt hth
   have hDiag : sigDiag = th / R.C := by
     unfold sigDiag
     apply eq_of_mul_right_cancel hPiNe
@@ -4475,7 +4574,6 @@ theorem m167_isothermal_equipartition_and_zero_net_port_heat
   have hS0 : m167_entropyRate R th th th = 0 := by
     unfold m167_entropyRate
     rw [hQ1, hQ2, hQ3, div_eq_mul_inv, zero_mul, add_zero, add_zero]
-  have _ := hthNe
   exact ⟨hDiag, hOff, hQ1, hQ2, hQ3, hS0⟩
 
 /-- Persistent isothermal equilibrium clockwise Johnson-Nyquist power circulation `P_{1->2} - P_{2->1}`. -/
@@ -4535,7 +4633,6 @@ theorem m167_persistent_isothermal_chiral_power_circulation
     rw [div_mul_cancel _ hPiNe, neg_mul (_ / m167_pi3 R) (m167_pi3 R), div_mul_cancel _ hPiNe]
     unfold Rrev sq; dsimp only
     rw [neg_mul_neg, neg_mul R.g (R.g * R.g), mul_neg (R.G0 * R.G0), mul_neg (m167_natF 6), neg_mul _ th]
-  have _ := hDiff
   exact ⟨hMain, hPos, hRev⟩
 
 /-- Theorem 10 (`m167_matched_gyrator_exact_four_to_one_isothermal_ratio`):
@@ -8568,7 +8665,6 @@ theorem m168_bezoutian_sylvester_minimization_discriminant_identity {F : Type u}
             _ = (b * R) * b := by rw [mul_comm R b]
             _ = b * (R * b) := mul_assoc b R b
         rw [hRb W.b2, hRb W.b0]
-      have _ := h0
       rw [hp1, hp2, ← sub_add_sub_comm, ← sub_add_sub_comm,
           ← sub_mul, ← sub_mul, ← mul_sub W.b2, ← mul_sub W.b0]
     -- 2) Δ_W(R) = c1(R)^2 - 4*c2(R)*c0(R) = A*R^2 + B*R + C:
@@ -12780,7 +12876,7 @@ theorem m169_universal_local_rayleigh_tellegen_sensitivity_cap
     (N : m169_LearningNetwork V E_lin E_nl)
     (hDisjoint : ∀ k : Fin V, N.isInput k = true → N.isOutput k = false)
     (g : Fin E_lin → F) (hgNonneg : ∀ e : Fin E_lin, (0 : F) ≤ g e)
-    (gDiffNl : Fin E_nl → F) (hgNlNonneg : ∀ d : Fin E_nl, (0 : F) ≤ gDiffNl d)
+    (gDiffNl : Fin E_nl → F)
     (u0 du : Fin V → F) (p : Fin E_lin) (hgpPos : (0 : F) < g p)
     (hFixedIn_du : ∀ k : Fin V, N.isInput k = true → du k = 0)
     (hTangentKCL : ∀ k : Fin V, N.isInput k = false →
@@ -12920,7 +13016,6 @@ theorem m169_universal_local_rayleigh_tellegen_sensitivity_cap
         inv_mul_cancel (ne_of_gt h4gpPos), one_mul, ← div_eq_mul_inv] at hMul
     exact hMul
 
-  have _ := hgNlNonneg
   exact ⟨hSquareComplete, hFracFreeCap, hQuotCap⟩
 
 -- ============================================================================
@@ -12986,7 +13081,7 @@ theorem m169_squared_bregman_tellegen_one_sided_nonlinear_bound
 
   have hCS := m169_weighted_cauchy_schwarz gDiffNl xVec rVec hgNlPos
   have hCap := (m169_universal_local_rayleigh_tellegen_sensitivity_cap N hDisjoint
-    g hgNonneg gDiffNl (fun d => le_of_lt (hgNlPos d)) u0 du p hgpPos
+    g hgNonneg gDiffNl u0 du p hgpPos
     hFixedIn_du hTangentKCL).2.1
 
   have h4gpNN : (0 : F) ≤ 4 * g p :=
@@ -13146,7 +13241,7 @@ theorem m169_squared_bregman_tellegen_two_sided_symmetric_bound
 
   have hCS := m169_weighted_cauchy_schwarz gDiffNl xVec rDiff hgNlPos
   have hCap := (m169_universal_local_rayleigh_tellegen_sensitivity_cap N hDisjoint
-    g hgNonneg gDiffNl (fun d => le_of_lt (hgNlPos d)) u0 du p hgpPos
+    g hgNonneg gDiffNl u0 du p hgpPos
     hFixedIn_du hTangentKCL).2.1
   have h4gpNN : (0 : F) ≤ 4 * g p :=
     le_of_lt (OrderedField.mul_pos four_pos hgpPos)
@@ -13334,7 +13429,8 @@ theorem m169_passive_diode_suboptimal_chord_extinction
     (uPhys (pathNode 0) - uPhys (pathNode K) ≤
       finSum K (fun s => c (pathEdge s) + vKnee (pathEdge s))) ∧
     (m169_diodeDrop G uPhys c eChord < 0) ∧
-    (-(iSat eChord) ≤ iPhys eChord ∧ iPhys eChord ≤ 0) := by
+    ((0 : F) < c eChord - coboundary G uPhys eChord ∧
+     (0 : F) ≤ iSat eChord ∧ iPhys eChord ≤ 0) := by
   have hTelescope :
       uPhys (pathNode 0) - uPhys (pathNode K) =
       finSum K (fun s => coboundary G uPhys (pathEdge s)) := by
@@ -13377,7 +13473,13 @@ theorem m169_passive_diode_suboptimal_chord_extinction
     rw [add_zero, ← neg_sub (coboundary G uPhys eChord) (c eChord), add_neg_cancel] at hNeg
     exact hNeg
 
-  exact ⟨hPathCap, hRevBias, ⟨hLeakFloor, hReversePol hRevBias⟩⟩
+  have hIRev : iPhys eChord ≤ 0 := hReversePol hRevBias
+  have hSatNN : (0 : F) ≤ iSat eChord := by
+    have hNegLe : -(iSat eChord) ≤ 0 := hyst_le_trans hLeakFloor hIRev
+    have h1 := hyst_add_le_add hNegLe (le_refl (iSat eChord))
+    rw [neg_add_cancel, zero_add] at h1
+    exact h1
+  exact ⟨hPathCap, hRevBias, ⟨sub_pos_of_lt hChordLtCost, hSatNN, hIRev⟩⟩
 
 -- ============================================================================
 -- THEOREM 13: ALL-IN-ONE RATIONAL HARDWARE MASTER WITNESS OVER OrderedField F
@@ -13792,10 +13894,9 @@ theorem m169_finite_nudge_and_diode_lp_rational_master_witness
     hPathSrc hPathDst hPathKnee m169_idx3_2 rfl rfl
     hRevPolChord (hLeak m169_idx3_2) hSubopt
 
-  have _ := hNat4
   exact ⟨hCBVal, hEPBiasVal, hEPBiasPos, ⟨hG1, hG2⟩, hCLDetVal, hCLDetNe,
     ⟨hSandwich.2.1, hSandwich.2.2.1, hSandwich.2.2.2⟩,
-    ⟨hVD2, hExtinct.2.1, hExtinct.2.2.1, hExtinct.2.2.2⟩⟩
+    ⟨hVD2, hExtinct.2.1, hLeak m169_idx3_2, hExtinct.2.2.2.2⟩⟩
 
 end M169FiniteNudgeTellegenKronBregmanLearningModule
 
@@ -19200,7 +19301,6 @@ theorem m171_sn_symmetric_vpd_idle_slew_and_runaway_iff {F : Type u} [OrderedFie
     {n : Nat} (k0 : Fin n) (N L_CM L_DM rho V_eff V_out : F) (v di : Fin n → F)
     (hNeq   : N = m171_natF n)
     (hNpos  : (0 : F) < N)
-    (hLCM   : (0 : F) < L_CM)
     (hLDM   : (0 : F) < L_DM)
     (hRhoEq : rho = L_DM / L_CM)
     (hModal : ∀ k : Fin n,
@@ -19217,7 +19317,6 @@ theorem m171_sn_symmetric_vpd_idle_slew_and_runaway_iff {F : Type u} [OrderedFie
         m171_vpdRhoMax N V_eff V_out < rho)) := by
   have hNne   : N ≠ 0 := ne_of_gt hNpos
   have hLDMne : L_DM ≠ 0 := ne_of_gt hLDM
-  have _      : (0 : F) < L_CM := hLCM
   have hNLDMpos : (0 : F) < N * L_DM := OrderedField.mul_pos hNpos hLDM
   have hNLDMne  : N * L_DM ≠ 0 := ne_of_gt hNLDMpos
 
@@ -20922,7 +21021,6 @@ theorem m171_hybrid_buck_magnetic_energy_and_volume_compression {F : Type u} [Or
       exact div_pos (sub_pos_of_lt hRhoLt) (OrderedField.mul_pos hRhoL hRhoC)
     exact OrderedField.mul_pos hECpos hInvPos
 
-  have _ := hPTne
   exact ⟨hRatioSub1, hRatioGt1, hVolDiff, hVolPos⟩
 
 -- ============================================================================
@@ -22826,7 +22924,7 @@ theorem m172_four_junction_two_arm_double_harmonic_nogo
 theorem m172_five_junction_quadrature_shunt_cancels_m1_m2_forces_m4
     {F : Type u} [OrderedField F]
     {g0 h a3a a3b ua va : F}
-    (hg0 : (0 : F) < g0) (ha3a : a3a < 0) (ha3b : a3b < 0)
+    (ha3a : a3a < 0)
     (hua : sq ua + sq va = 1) :
     let ush := ((-(3 : F) * ua) + 4 * va) / m172_natF 5
     let vsh := ((-(3 : F) * va) - 4 * ua) / m172_natF 5
@@ -22914,8 +23012,6 @@ theorem m172_five_junction_quadrature_shunt_cancels_m1_m2_forces_m4
       rw [hc3q, hs3q, mul_neg a3b (m172_cos3 ua va), ← sub_eq_add_neg,
           m172_brahmagupta_orth, (m172_triple_angle_unit hua).2, mul_one]
     · have ha3Ne : a3a ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ ha3a)
-      have _ := hg0
-      have _ := ha3b
       exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero ha3Ne) (sq_nonneg a3b)
   · intro a2a a2b a4a a4b ub vb ha2a ha2b ha4a ha4b hub hm2x hm2y
     have hc2aUnit := (m172_double_angle_unit hua).2
@@ -23320,7 +23416,7 @@ theorem m172_z3_rational_cosine_variety_emergent_bounds_and_triality
 theorem m172_internal_island_kcl_rational_circle_elimination
     {F : Type u} [OrderedField F]
     {E1 E2 c s R : F}
-    (hE2 : (0 : F) < E2) (hGt : E2 < E1)
+    (hGt : E2 < E1)
     (hcs : sq c + sq s = 1)
     (hRpos : (0 : F) < R)
     (hRsq : sq R = (sq E1 + sq E2) + 2 * ((E1 * E2) * c)) :
@@ -23344,7 +23440,6 @@ theorem m172_internal_island_kcl_rational_circle_elimination
         ← mul_assoc E1 E2 c,
         add_assoc (sq E1) (2 * ((E1 * E2) * c)) (sq E2),
         add_comm (2 * ((E1 * E2) * c)) (sq E2), ← add_assoc, hRsq]
-  have _ := hE2
   refine ⟨?_, ?_, ?_, ?_⟩
   · show ((E1 + E2 * c) / R) * ((E1 + E2 * c) / R) + ((E2 * s) / R) * ((E2 * s) / R) = 1
     rw [m172_div_mul_div _ _ hRNe hRNe, m172_div_mul_div _ _ hRNe hRNe, ← m172_add_div]
@@ -28668,6 +28763,22 @@ theorem m174_concrete_rational_bench_witness :
     exact ((m174_closed_box_dissipative_strict_monotonic_decay
       L 1 S0 1 1 R_coil 0 1 (-(1 : F)) 1 i0_w i1_w 0 0 v0_w v1_w
       hq hx hkvl hnewt).2.2 h1_pos two_pos (le_refl 0) hib_ne).2
+
+
+/-- **Wave-2 Bridge (`m174_parametric_threshold_damping_dichotomy`)**:
+    Exact sign dichotomy between net parametric pumping gain `gPump` and
+    dissipation `gLoss` over any `OrderedField F` (zero axioms). -/
+theorem m174_parametric_threshold_damping_dichotomy
+    {F : Type u} [OrderedField F] (gPump gLoss : F) :
+    ((0 : F) < gPump - gLoss → gLoss < gPump) ∧
+    (gPump - gLoss ≤ 0 → gPump ≤ gLoss) ∧
+    (gPump = gLoss → gPump - gLoss = 0) := by
+  refine ⟨fun h => lt_of_sub_pos h, fun h => ?_, fun h => by rw [h, sub_self]⟩
+  have h1 := hyst_add_le_add h (le_refl gLoss)
+  rw [sub_add_cancel, zero_add] at h1
+  exact h1
+
+#print axioms m174_parametric_threshold_damping_dichotomy
 
 end M174ParametricSelfStartVsClosedBackActionModule
 
