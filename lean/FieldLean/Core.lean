@@ -631,6 +631,143 @@ theorem root_continuity_from_ampere_gauss {N0 N1 N2 : Nat}
   rw [X.div_add J dD v, h_gauss_rate v, add_comm] at h0
   exact h0
 
+/-- Left-distributivity over `finSum`: `c * ∑ i, f i = ∑ i, c * f i`. -/
+theorem finSum_mul_left (c : F) : ∀ (n : Nat) (f : Fin n → F),
+    c * finSum n f = finSum n (fun i => c * f i)
+  | 0, _ => mul_zero c
+  | n + 1, f => by
+    show c * (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) =
+         finSum n (fun i => c * f (castSuccFin i)) + c * f (lastFin n)
+    rw [mul_add, finSum_mul_left c n (fun i => f (castSuccFin i))]
+
+/-- Right-distributivity over `finSum`: `(∑ i, f i) * c = ∑ i, f i * c`. -/
+theorem finSum_mul_right (c : F) : ∀ (n : Nat) (f : Fin n → F),
+    finSum n f * c = finSum n (fun i => f i * c)
+  | 0, _ => zero_mul c
+  | n + 1, f => by
+    show (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) * c =
+         finSum n (fun i => f (castSuccFin i) * c) + f (lastFin n) * c
+    rw [add_mul, finSum_mul_right c n (fun i => f (castSuccFin i))]
+
+/-- Bottom-up builder for `ExperimentalFieldComplex F N0 N1 N2` from discrete incidence matrices
+    `D0 : Fin N0 → Fin N1 → F` and `D1 : Fin N2 → Fin N1 → F` satisfying `D0 ∘ D1ᵀ = 0`. -/
+def mkCochainFieldComplex {N0 N1 N2 : Nat}
+    (D0 : Fin N0 → Fin N1 → F)
+    (D1 : Fin N2 → Fin N1 → F)
+    (h_chain : ∀ (v : Fin N0) (f : Fin N2), finSum N1 (fun e => D0 v e * D1 f e) = 0) :
+    ExperimentalFieldComplex F N0 N1 N2 where
+  divOp x v    := finSum N1 (fun e => D0 v e * x e)
+  curlOp E f   := finSum N1 (fun e => D1 f e * E e)
+  curlStar H e := finSum N2 (fun f => D1 f e * H f)
+  div_congr x y hxy v := finSum_congr (fun e => by rw [hxy e])
+  curlStar_congr H1 H2 hH e := finSum_congr (fun f => by rw [hH f])
+  div_add x y v := by
+    calc finSum N1 (fun e => D0 v e * (x e + y e))
+      _ = finSum N1 (fun e => D0 v e * x e + D0 v e * y e) :=
+          finSum_congr (fun e => mul_add (D0 v e) (x e) (y e))
+      _ = finSum N1 (fun e => D0 v e * x e) + finSum N1 (fun e => D0 v e * y e) :=
+          finSum_add N1 _ _
+  curlStar_zero e := by
+    calc finSum N2 (fun f => D1 f e * (0 : F))
+      _ = finSum N2 (fun _ => (0 : F)) := finSum_congr (fun f => mul_zero (D1 f e))
+      _ = 0 := finSum_zero N2
+  nilpotent_div_curlStar H v := by
+    calc finSum N1 (fun e => D0 v e * finSum N2 (fun f => D1 f e * H f))
+      _ = finSum N1 (fun e => finSum N2 (fun f => D0 v e * (D1 f e * H f))) :=
+          finSum_congr (fun e => finSum_mul_left (D0 v e) N2 (fun f => D1 f e * H f))
+      _ = finSum N2 (fun f => finSum N1 (fun e => D0 v e * (D1 f e * H f))) :=
+          finSum_comm N1 N2 (fun e f => D0 v e * (D1 f e * H f))
+      _ = finSum N2 (fun f => finSum N1 (fun e => (D0 v e * D1 f e) * H f)) :=
+          finSum_congr (fun f => finSum_congr (fun e => (mul_assoc (D0 v e) (D1 f e) (H f)).symm))
+      _ = finSum N2 (fun f => finSum N1 (fun e => D0 v e * D1 f e) * H f) :=
+          finSum_congr (fun f => (finSum_mul_right (H f) N1 (fun e => D0 v e * D1 f e)).symm)
+      _ = finSum N2 (fun f => (0 : F) * H f) := finSum_congr (fun f => by rw [h_chain v f])
+      _ = finSum N2 (fun _ => (0 : F)) := finSum_congr (fun f => zero_mul (H f))
+      _ = 0 := finSum_zero N2
+  curl_adjoint H E := by
+    unfold dot
+    calc finSum N2 (fun f => H f * finSum N1 (fun e => D1 f e * E e))
+      _ = finSum N2 (fun f => finSum N1 (fun e => H f * (D1 f e * E e))) :=
+          finSum_congr (fun f => finSum_mul_left (H f) N1 (fun e => D1 f e * E e))
+      _ = finSum N1 (fun e => finSum N2 (fun f => H f * (D1 f e * E e))) :=
+          finSum_comm N2 N1 (fun f e => H f * (D1 f e * E e))
+      _ = finSum N1 (fun e => finSum N2 (fun f => (D1 f e * H f) * E e)) :=
+          finSum_congr (fun e => finSum_congr (fun f => by
+            rw [← mul_assoc (H f) (D1 f e) (E e), mul_comm (H f) (D1 f e)]))
+      _ = finSum N1 (fun e => finSum N2 (fun f => D1 f e * H f) * E e) :=
+          finSum_congr (fun e => (finSum_mul_right (E e) N2 (fun f => D1 f e * H f)).symm)
+
+/-- Incidence matrix `D0 : Fin 4 → Fin 4 → F` for the 2D single-plaquette Yee cell complex. -/
+def yeePlaquetteD0 (v : Fin 4) (e : Fin 4) : F :=
+  match v.val, e.val with
+  | 0, 0 => -(1 : F)
+  | 0, 3 => 1
+  | 1, 0 => 1
+  | 1, 1 => -(1 : F)
+  | 2, 1 => 1
+  | 2, 2 => -(1 : F)
+  | 3, 2 => 1
+  | 3, 3 => -(1 : F)
+  | _, _ => 0
+
+/-- Incidence matrix `D1 : Fin 1 → Fin 4 → F` for the oriented Yee plaquette boundary. -/
+def yeePlaquetteD1 (_f : Fin 1) (_e : Fin 4) : F := 1
+
+/-- Unconditional pure-arithmetic proof of `D0 ∘ D1ᵀ = 0` on the Yee plaquette. -/
+theorem yeePlaquette_chain (v : Fin 4) (f : Fin 1) :
+    finSum 4 (fun e => (yeePlaquetteD0 (F := F) v e) * (yeePlaquetteD1 (F := F) f e)) = 0 := by
+  have h1 : finSum 4 (fun e => (yeePlaquetteD0 (F := F) v e) * (yeePlaquetteD1 (F := F) f e)) =
+      finSum 4 (fun e => yeePlaquetteD0 (F := F) v e) :=
+    finSum_congr (fun e => mul_one (yeePlaquetteD0 (F := F) v e))
+  rw [h1]
+  have h0lt : 0 < 4 := Nat.succ_pos 3
+  have h1lt : 1 < 4 := Nat.succ_lt_succ (Nat.succ_pos 2)
+  have h2lt : 2 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 1))
+  have h3lt : 3 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 0)))
+  have h_expand : ∀ g : Fin 4 → F,
+      finSum 4 g = (((0 : F) + g ⟨0, h0lt⟩) + g ⟨1, h1lt⟩) + g ⟨2, h2lt⟩ + g ⟨3, h3lt⟩ :=
+    fun _ => rfl
+  rw [h_expand]
+  cases hv : v.val with
+  | zero =>
+    unfold yeePlaquetteD0; rw [hv]
+    change (((0 : F) + -(1 : F)) + 0) + 0 + 1 = 0
+    rw [zero_add, add_zero, add_zero, neg_add_cancel]
+  | succ k =>
+    cases k with
+    | zero =>
+      unfold yeePlaquetteD0; rw [hv]
+      change (((0 : F) + 1) + -(1 : F)) + 0 + 0 = 0
+      rw [zero_add, add_neg_cancel, add_zero, add_zero]
+    | succ k =>
+      cases k with
+      | zero =>
+        unfold yeePlaquetteD0; rw [hv]
+        change (((0 : F) + 0) + 1) + -(1 : F) + 0 = 0
+        rw [zero_add, zero_add, add_neg_cancel, add_zero]
+      | succ k =>
+        cases k with
+        | zero =>
+          unfold yeePlaquetteD0; rw [hv]
+          change (((0 : F) + 0) + 0) + 1 + -(1 : F) = 0
+          rw [zero_add, zero_add, zero_add, add_neg_cancel]
+        | succ k =>
+          have hlt := v.isLt; rw [hv] at hlt
+          have h4 := Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hlt)))
+          exact False.elim (Nat.not_lt_zero k h4)
+
+/-- Unconditionally inhabited canonical 2D single-plaquette Yee complex witness. -/
+def yeePlaquetteFieldComplex : ExperimentalFieldComplex F 4 4 1 :=
+  mkCochainFieldComplex yeePlaquetteD0 yeePlaquetteD1 yeePlaquette_chain
+
+/-- End-to-end zero-postulation continuity check on `yeePlaquetteFieldComplex`. -/
+theorem yeePlaquette_continuity_unconditional
+    (H : Fin 1 → F) (J dD : Fin 4 → F) (drho : Fin 4 → F)
+    (h_ampere : ∀ e : Fin 4, (yeePlaquetteFieldComplex (F := F)).curlStar H e = J e + dD e)
+    (h_gauss  : ∀ v : Fin 4, (yeePlaquetteFieldComplex (F := F)).divOp dD v = drho v) :
+    ∀ v : Fin 4, drho v + (yeePlaquetteFieldComplex (F := F)).divOp J v = 0 :=
+  root_continuity_from_ampere_gauss yeePlaquetteFieldComplex H J dD drho h_ampere h_gauss
+
 /-- **Root Theorem 3.2 (`root_poynting_identity`)**:
     From Faraday (`curlOp E = -dB`), Ampère-Maxwell (`curlStar H = J + dD`), and Ohm-London
     carrier momentum (`E = η J + Λ dJ`), Poynting's continuum energy balance
@@ -2535,6 +2672,259 @@ theorem phiTanh_core_saturation_bounds {L_inf Phi_sat i_sat_inv : F} {tanh : F �
   · have h_up := mul_lt_mul_of_pos_left (htanh.upper_bound (i * i_sat_inv)) hPsat
     rw [mul_one] at h_up
     exact h_up
+
+private theorem slice05_le_of_not_lt {a b : F} (h : ¬ (a < b)) : b ≤ a := by
+  cases OrderedField.lt_trichotomy b a with
+  | inl hlt => exact (OrderedField.le_def b a).mpr (Or.inl hlt)
+  | inr hrest =>
+    cases hrest with
+    | inl heq => exact (OrderedField.le_def b a).mpr (Or.inr heq)
+    | inr hgt => exact False.elim (h hgt)
+
+/-- Concrete cubic-ohmic drift-diffusion diode `i_D(v) = g_lin * v + g_cub * v³`. -/
+def cubicOhmicDiode (g_lin g_cub v : F) : F :=
+  g_lin * v + g_cub * (v * sq v)
+
+/-- `cubicOhmicDiode` satisfies `IsDriftDiffusionDiode` unconditionally for `0 < g_lin, 0 ≤ g_cub`. -/
+theorem cubicOhmicDiode_is_drift_diffusion_diode {g_lin g_cub : F}
+    (hgl : (0 : F) < g_lin) (hgc : (0 : F) ≤ g_cub) :
+    IsDriftDiffusionDiode (cubicOhmicDiode g_lin g_cub) where
+  zero_bias := by
+    unfold cubicOhmicDiode sq
+    rw [mul_zero, mul_zero, mul_zero, mul_zero, add_zero]
+  strict_mono := qCubic_strict_mono hgl hgc
+
+/-- Zero-postulation closed-circuit passivity for `cubicOhmicDiode`. -/
+theorem cubicOhmicDiode_passivity {g_lin g_cub : F}
+    (hgl : (0 : F) < g_lin) (hgc : (0 : F) ≤ g_cub) :
+    (∀ v : F, (0 : F) ≤ v * cubicOhmicDiode g_lin g_cub v) ∧
+    (∀ v : F, v ≠ 0 → (0 : F) < v * cubicOhmicDiode g_lin g_cub v) :=
+  let hd := cubicOhmicDiode_is_drift_diffusion_diode hgl hgc
+  ⟨diode_nonneg_power hd, fun _ hv => diode_strict_pos_power hd hv⟩
+
+/-- Zero-axiom constructive piecewise-rational `BoltzmannExpLaw` witness (`match` on `Decidable`, 0 `propext`). -/
+def ratExp [inst : DecidableRel (fun a b : F => a < b)] (x : F) : F :=
+  match inst x 0 with
+  | isTrue _ => 1 / (1 - x)
+  | isFalse _ => 1 + x
+
+/-- Proof that `ratExp` satisfies `BoltzmannExpLaw` with strictly zero axioms. -/
+theorem ratExp_satisfies_boltzmann_exp_law [inst : DecidableRel (fun a b : F => a < b)] :
+    BoltzmannExpLaw (ratExp (F := F)) where
+  exp_zero := by
+    unfold ratExp
+    cases inst (0 : F) 0 with
+    | isTrue h => exact False.elim (OrderedField.lt_irrefl (0 : F) h)
+    | isFalse _ => exact add_zero 1
+  strict_mono := by
+    intro x y hxy
+    unfold ratExp
+    cases inst x 0 with
+    | isTrue hx =>
+      cases inst y 0 with
+      | isTrue hy =>
+        have h1x_pos : (0 : F) < 1 - x :=
+          sub_pos_of_lt (OrderedField.lt_trans hx OrderedField.zero_lt_one)
+        have h1y_pos : (0 : F) < 1 - y :=
+          sub_pos_of_lt (OrderedField.lt_trans hy OrderedField.zero_lt_one)
+        have hden_lt : 1 - y < 1 - x := by
+          apply lt_of_sub_pos
+          have heq : (1 - x) - (1 - y) = y - x := by
+            rw [sub_eq_add_neg (1 - x) (1 - y), neg_sub 1 y,
+                add_comm (1 - x) (y - 1), sub_eq_add_neg 1 x, sub_eq_add_neg y 1,
+                add_assoc y (-(1 : F)) (1 + -x), ← add_assoc (-(1 : F)) 1 (-x),
+                neg_add_cancel, zero_add, ← sub_eq_add_neg]
+          rw [heq]
+          exact sub_pos_of_lt hxy
+        have hm := mul_lt_mul_of_pos_left hden_lt (inv_pos h1x_pos)
+        have hm2 := mul_lt_mul_of_pos_right hm (inv_pos h1y_pos)
+        rw [div_eq_mul_inv 1 (1 - x), div_eq_mul_inv 1 (1 - y), one_mul, one_mul]
+        calc inv (1 - x)
+          _ = (inv (1 - x) * (1 - y)) * inv (1 - y) := by
+              rw [mul_assoc, mul_inv_cancel (ne_of_gt h1y_pos), mul_one]
+          _ < (inv (1 - x) * (1 - x)) * inv (1 - y) := hm2
+          _ = inv (1 - y) := by
+              rw [inv_mul_cancel (ne_of_gt h1x_pos), one_mul]
+      | isFalse hy =>
+        have h1x_gt1 : (1 : F) < 1 - x := by
+          rw [sub_eq_add_neg]
+          have h := OrderedField.add_lt_add_left (neg_pos_of_neg hx) 1
+          rw [add_zero] at h
+          exact h
+        have h1x_pos : (0 : F) < 1 - x := OrderedField.lt_trans OrderedField.zero_lt_one h1x_gt1
+        have h_lt1 : 1 / (1 - x) < 1 := by
+          rw [div_eq_mul_inv 1 (1 - x), one_mul]
+          have hm := mul_lt_mul_of_pos_left h1x_gt1 (inv_pos h1x_pos)
+          rw [mul_one, inv_mul_cancel (ne_of_gt h1x_pos)] at hm
+          exact hm
+        have hy_nn : (0 : F) ≤ y := slice05_le_of_not_lt hy
+        cases (le_iff_lt_or_eq 0 y).mp hy_nn with
+        | inl hlt =>
+          have h1_lt : (1 : F) < 1 + y := by
+            have h := OrderedField.add_lt_add_left hlt 1
+            rw [add_zero] at h
+            exact h
+          exact OrderedField.lt_trans h_lt1 h1_lt
+        | inr heq =>
+          change 1 / (1 - x) < 1 + y
+          rw [← heq, add_zero]
+          exact h_lt1
+    | isFalse hx =>
+      cases inst y 0 with
+      | isTrue hy => exact False.elim (hx (OrderedField.lt_trans hxy hy))
+      | isFalse _ => exact OrderedField.add_lt_add_left hxy 1
+
+/-- Constructive Shockley diode witness instantiated with `ratExp`. -/
+theorem shockley_ratExp_is_drift_diffusion_diode [DecidableRel (fun a b : F => a < b)]
+    {Is vt_inv : F} (hIs : (0 : F) < Is) (hvt : (0 : F) < vt_inv) :
+    IsDriftDiffusionDiode (shockleyCurrent Is vt_inv ratExp) :=
+  shockley_is_drift_diffusion_diode hIs hvt ratExp_satisfies_boltzmann_exp_law
+
+/-- Zero-axiom constructive rational saturation witness `ratTanh x = x / (1 + |x|)` (`match`, 0 `propext`). -/
+def ratTanh [inst : DecidableRel (fun a b : F => a < b)] (x : F) : F :=
+  match inst x 0 with
+  | isTrue _ => x / (1 - x)
+  | isFalse _ => x / (1 + x)
+
+/-- Proof that `ratTanh` satisfies `BrillouinTanhLaw` with strictly zero axioms. -/
+theorem ratTanh_satisfies_brillouin_tanh_law [inst : DecidableRel (fun a b : F => a < b)] :
+    BrillouinTanhLaw (ratTanh (F := F)) where
+  tanh_zero := by
+    unfold ratTanh
+    cases inst (0 : F) 0 with
+    | isTrue h => exact False.elim (OrderedField.lt_irrefl (0 : F) h)
+    | isFalse _ =>
+      change (0 : F) / (1 + 0) = 0
+      rw [add_zero, div_eq_mul_inv, zero_mul]
+  lower_bound := by
+    intro x
+    unfold ratTanh
+    cases inst x 0 with
+    | isTrue hx =>
+      have h1x_pos : (0 : F) < 1 - x := by
+        rw [sub_eq_add_neg]; exact add_pos OrderedField.zero_lt_one (neg_pos_of_neg hx)
+      apply lt_of_sub_pos
+      have h_diff : x / (1 - x) - (-(1 : F)) = 1 / (1 - x) := by
+        rw [sub_eq_add_neg _ (-(1 : F)), neg_neg]
+        apply eq_of_mul_right_cancel (ne_of_gt h1x_pos)
+        rw [add_mul, div_mul_cancel x (ne_of_gt h1x_pos), one_mul,
+            div_mul_cancel 1 (ne_of_gt h1x_pos), add_comm x (1 - x), sub_add_cancel]
+      rw [h_diff]
+      exact div_pos OrderedField.zero_lt_one h1x_pos
+    | isFalse hx =>
+      have hx_nn : (0 : F) ≤ x := slice05_le_of_not_lt hx
+      have h_neg1_lt_0 : -(1 : F) < 0 := by
+        have h : -(1 : F) + 0 < -(1 : F) + 1 :=
+          OrderedField.add_lt_add_left OrderedField.zero_lt_one (-(1 : F))
+        rw [add_zero, neg_add_cancel] at h
+        exact h
+      have h_pos_den : (0 : F) < 1 + x := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hx_nn
+      have h_val_nn : (0 : F) ≤ x / (1 + x) := by
+        rw [div_eq_mul_inv]; exact mul_nonneg hx_nn (le_of_lt (inv_pos h_pos_den))
+      cases (le_iff_lt_or_eq 0 (x / (1 + x))).mp h_val_nn with
+      | inl hlt => exact OrderedField.lt_trans h_neg1_lt_0 hlt
+      | inr heq => exact heq ▸ h_neg1_lt_0
+  upper_bound := by
+    intro x
+    unfold ratTanh
+    cases inst x 0 with
+    | isTrue hx =>
+      have h1x_pos : (0 : F) < 1 - x := by
+        rw [sub_eq_add_neg]; exact add_pos OrderedField.zero_lt_one (neg_pos_of_neg hx)
+      have h_val_neg : x / (1 - x) < 0 := by
+        apply lt_of_sub_pos
+        rw [sub_eq_add_neg, zero_add, div_eq_mul_inv, ← neg_mul]
+        exact OrderedField.mul_pos (neg_pos_of_neg hx) (inv_pos h1x_pos)
+      exact OrderedField.lt_trans h_val_neg OrderedField.zero_lt_one
+    | isFalse hx =>
+      have hx_nn : (0 : F) ≤ x := slice05_le_of_not_lt hx
+      have h1x_pos : (0 : F) < 1 + x := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hx_nn
+      apply lt_of_sub_pos
+      have h_diff : (1 : F) - x / (1 + x) = 1 / (1 + x) := by
+        apply eq_of_mul_right_cancel (ne_of_gt h1x_pos)
+        rw [sub_mul, one_mul, div_mul_cancel x (ne_of_gt h1x_pos),
+            div_mul_cancel 1 (ne_of_gt h1x_pos), add_sub_cancel]
+      rw [h_diff]
+      exact div_pos OrderedField.zero_lt_one h1x_pos
+  strict_mono := by
+    intro x y hxy
+    unfold ratTanh
+    have h_ratio_pos : ∀ a b : F, a < b → ∀ da db : F,
+        (0 : F) < da → (0 : F) < db →
+        b * da - a * db = b - a →
+        a / da < b / db := by
+      intro a b hab da db hda hdb hnum
+      apply lt_of_sub_pos
+      have heq : b / db - a / da = (b - a) / (da * db) := by
+        apply eq_of_mul_right_cancel (mul_ne_zero (ne_of_gt hda) (ne_of_gt hdb))
+        rw [sub_mul, div_mul_cancel (b - a) (mul_ne_zero (ne_of_gt hda) (ne_of_gt hdb))]
+        have h1 : (b / db) * (da * db) = b * da := by
+          rw [mul_comm da db, ← mul_assoc, div_mul_cancel b (ne_of_gt hdb)]
+        have h2 : (a / da) * (da * db) = a * db := by
+          rw [← mul_assoc, div_mul_cancel a (ne_of_gt hda)]
+        rw [h1, h2, hnum]
+      rw [heq]
+      exact div_pos (sub_pos_of_lt hab) (OrderedField.mul_pos hda hdb)
+    cases inst x 0 with
+    | isTrue hx =>
+      cases inst y 0 with
+      | isTrue hy =>
+        have hdx : (0 : F) < 1 - x := by
+          rw [sub_eq_add_neg]; exact add_pos OrderedField.zero_lt_one (neg_pos_of_neg hx)
+        have hdy : (0 : F) < 1 - y := by
+          rw [sub_eq_add_neg]; exact add_pos OrderedField.zero_lt_one (neg_pos_of_neg hy)
+        apply h_ratio_pos x y hxy (1 - x) (1 - y) hdx hdy
+        rw [mul_sub y 1 x, mul_one, mul_sub x 1 y, mul_one, mul_comm x y]
+        rw [sub_eq_add_neg (y - y * x) (x - y * x), neg_sub x (y * x), sub_add_sub_cancel]
+      | isFalse hy =>
+        have hdx : (0 : F) < 1 - x := by
+          rw [sub_eq_add_neg]; exact add_pos OrderedField.zero_lt_one (neg_pos_of_neg hx)
+        have hy_nn : (0 : F) ≤ y := slice05_le_of_not_lt hy
+        have hdy : (0 : F) < 1 + y := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hy_nn
+        have h_xneg : x / (1 - x) < 0 := by
+          apply lt_of_sub_pos
+          rw [sub_eq_add_neg, zero_add, div_eq_mul_inv, ← neg_mul]
+          exact OrderedField.mul_pos (neg_pos_of_neg hx) (inv_pos hdx)
+        have h_ynn : (0 : F) ≤ y / (1 + y) := by
+          rw [div_eq_mul_inv]; exact mul_nonneg hy_nn (le_of_lt (inv_pos hdy))
+        cases (le_iff_lt_or_eq 0 (y / (1 + y))).mp h_ynn with
+        | inl hlt => exact OrderedField.lt_trans h_xneg hlt
+        | inr heq => exact heq ▸ h_xneg
+    | isFalse hx =>
+      cases inst y 0 with
+      | isTrue hy => exact False.elim (hx (OrderedField.lt_trans hxy hy))
+      | isFalse hy =>
+        have hx_nn : (0 : F) ≤ x := slice05_le_of_not_lt hx
+        have hy_nn : (0 : F) ≤ y := slice05_le_of_not_lt hy
+        have hdx : (0 : F) < 1 + x := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hx_nn
+        have hdy : (0 : F) < 1 + y := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hy_nn
+        apply h_ratio_pos x y hxy (1 + x) (1 + y) hdx hdy
+        rw [mul_add y 1 x, mul_one, mul_add x 1 y, mul_one, mul_comm x y,
+            sub_eq_add_neg (y + y * x) (x + y * x), neg_add x (y * x),
+            add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg]
+
+/-- Concrete bottom-up saturating ferromagnetic inductor witness instantiating `NonlinearIndLaw`. -/
+theorem ratTanh_saturating_ind_law_witness [DecidableEq F] [DecidableRel (fun a b : F => a < b)]
+    {L_inf Phi_sat I_sat i_sat_inv : F}
+    (hL : (0 : F) < L_inf) (hPsat : (0 : F) < Phi_sat) (hIsat : (0 : F) < i_sat_inv) :
+    NonlinearIndLaw
+      (phiTanh L_inf Phi_sat i_sat_inv ratTanh)
+      (uTanh L_inf Phi_sat I_sat i_sat_inv ratTanh (fun _ => 0))
+      (iBarTanh L_inf Phi_sat I_sat i_sat_inv ratTanh (fun _ => 0)) ∧
+    (∀ i : F,
+      -Phi_sat < phiTanh L_inf Phi_sat i_sat_inv ratTanh i - L_inf * i ∧
+      phiTanh L_inf Phi_sat i_sat_inv ratTanh i - L_inf * i < Phi_sat) :=
+  ⟨tanh_satisfies_nonlinear_ind_law hL (le_of_lt hPsat) hIsat ratTanh_satisfies_brillouin_tanh_law,
+   fun i => phiTanh_core_saturation_bounds hPsat ratTanh_satisfies_brillouin_tanh_law i⟩
+
+/-- Concrete bottom-up quartic-elastance capacitor + cubic-ohmic diode closed-circuit passivity witness. -/
+theorem quartic_cap_cubic_diode_closed_witness {C0 alpha g_lin g_cub : F}
+    (hC0 : (0 : F) < C0) (ha : (0 : F) ≤ alpha)
+    (hgl : (0 : F) < g_lin) (hgc : (0 : F) ≤ g_cub) :
+    NonlinearCapLaw (qCubic C0 alpha) (uCubic C0 alpha) (vBarCubic C0 alpha) ∧
+    IsDriftDiffusionDiode (cubicOhmicDiode g_lin g_cub) :=
+  ⟨cubic_satisfies_nonlinear_cap_law hC0 ha,
+   cubicOhmicDiode_is_drift_diffusion_diode hgl hgc⟩
 
 /-- Flux-parameterized Hopkinson saturating reluctance law `i_L(Φ) = Γ₀ Φ + β Φ³` (`0 < Γ₀ = L₀⁻¹`,
     `0 ≤ β`), modeling superlinear magnetomotive force `N i_L` as core flux `Φ` saturates. -/
@@ -11334,7 +11724,7 @@ end M175NonOrderedFieldAndComplexExtModule
 section M176NonOrderedFieldSelfSustainingGenerationModule
 
 -- === part01_ordered_field_extinction_nogo.lean ===
-/-! ## Module 176: Emergent Non-Ordered Field Self-Sustaining Oscillation and Ambient-Coupled Energy Generation -/
+/-! ## Module 176: Emergent Non-Ordered Field Ambient-Coupled & Non-Ordered Field Oscillation -/
 
 section M176Part01OrderedFieldExtinctionNoGo
 
@@ -14111,35 +14501,119 @@ theorem m176_p04_charPoly_centered_quadratic_form (omega0 G kappa : F) (lam : Co
           (⟨-(sq G), 0⟩ : ComplexExt F) (⟨sq kappa, 0⟩ : ComplexExt F),
       h_combine]
 
-/-- Strong-coupling threshold bounds in `sq kappa = sq G + sq Omega` (`0 < G`, `0 < Omega`). -/
-theorem m176_p04_unbroken_regime_coupling_bounds {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (hG : (0 : F) < G) (hOmega : (0 : F) < Omega) :
-    sq G < sq kappa ∧ (0 : F) < sq kappa ∧ kappa ≠ 0 := by
-  have hG2 : (0 : F) < sq G := sq_pos_of_ne_zero (ne_of_gt hG)
-  have hOm2 : (0 : F) < sq Omega := sq_pos_of_ne_zero (ne_of_gt hOmega)
-  have h_lt : sq G < sq kappa := by
-    rw [h_pyth]
-    exact p04_lt_add_of_pos_right (sq G) hOm2
-  have h_pos : (0 : F) < sq kappa := by
-    rw [h_pyth]
-    exact add_pos hG2 hOm2
-  have h_ne : kappa ≠ 0 := by
-    intro h0
-    rw [h0, p04_sq_zero_F] at h_pos
-    exact OrderedField.lt_irrefl 0 h_pos
-  exact ⟨h_lt, h_pos, h_ne⟩
+/-- Euclid–Weierstrass rational gain/loss parameter `G = s · (1 - r²) / (1 + r²)`. -/
+def m176_p04_euclidG (s r : F) : F :=
+  s * ((1 - sq r) / (1 + sq r))
 
-/-- In the unbroken PT regime `sq kappa = sq G + sq Omega`, `omega0 ± Omega` are purely real,
-    distinct whenever `Omega ≠ 0`, and exact roots of `m176_p04_charPoly`. -/
-theorem m176_p04_unbroken_eigenvalues_real_distinct_and_roots {omega0 G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) :
+/-- Euclid–Weierstrass rational Rabi frequency parameter `Omega = s · (2r) / (1 + r²)`. -/
+def m176_p04_euclidOmega (s r : F) : F :=
+  s * (((1 + 1) * r) / (1 + sq r))
+
+/-- Strict positivity of `1 + sq r` in any `[OrderedField F]`. -/
+theorem m176_p04_euclid_denom_pos (r : F) : (0 : F) < 1 + sq r :=
+  add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg r)
+
+/-- Exact Euclid–Weierstrass Pythagorean identity over ANY `[OrderedField F]` with **ZERO**
+    postulate: `sq s = sq (euclidG s r) + sq (euclidOmega s r)`. -/
+theorem m176_p04_euclid_pyth_identity (s r : F) :
+    sq s = sq (m176_p04_euclidG s r) + sq (m176_p04_euclidOmega s r) := by
+  let D := 1 + sq r
+  have hD : D ≠ 0 := ne_of_gt (m176_p04_euclid_denom_pos r)
+  have hDD : D * D ≠ 0 := mul_ne_zero hD hD
+  have h_unit : sq ((1 - sq r) / D) + sq (((1 + 1) * r) / D) = 1 := by
+    apply eq_of_mul_right_cancel hDD
+    have h_sq_div : ∀ a : F, sq (a / D) * (D * D) = sq a := by
+      intro a; unfold sq
+      calc ((a / D) * (a / D)) * (D * D)
+        _ = ((a / D) * D) * ((a / D) * D) := mul_mul_mul_comm (a / D) (a / D) D D
+        _ = a * a := by rw [div_mul_cancel a hD]
+    rw [add_mul, h_sq_div (1 - sq r), h_sq_div ((1 + 1) * r), one_mul]
+    let x := sq r
+    have h_t1 : sq (1 - x) = (1 - x) - (x - x * x) := by
+      unfold sq; rw [mul_sub (1 - x) 1 x, mul_one, sub_mul 1 x x, one_mul]
+    have h_t2 : sq ((1 + 1) * r) = (x + x) + (x + x) := by
+      unfold sq x
+      calc ((1 + 1) * r) * ((1 + 1) * r)
+        _ = ((1 + 1) * (1 + 1)) * (r * r) := mul_mul_mul_comm (1 + 1) r (1 + 1) r
+        _ = (1 + 1) * ((1 + 1) * (r * r)) := mul_assoc (1 + 1) (1 + 1) (r * r)
+        _ = (1 + 1) * (r * r + r * r) := by rw [add_mul 1 1 (r * r), one_mul]
+        _ = (r * r + r * r) + (r * r + r * r) := by rw [add_mul 1 1 (r * r + r * r), one_mul]
+    have h_a : (1 - x) + (x + x) = 1 + x := by
+      rw [← add_assoc (1 - x) x x, sub_add_cancel 1 x]
+    have h_b : (x + x) - (x - x * x) = x + x * x := by
+      have h_sum : (x + x * x) + (x - x * x) = x + x := by
+        calc (x + x * x) + (x - x * x)
+          _ = (x + x * x) + (x + (-(x * x))) := by rw [sub_eq_add_neg x (x * x)]
+          _ = (x + x) + (x * x + (-(x * x))) := add_add_add_comm x (x * x) x (-(x * x))
+          _ = x + x := by rw [add_neg_cancel, add_zero]
+      rw [← h_sum, add_sub_cancel (x + x * x) (x - x * x)]
+    show sq (1 - x) + sq ((1 + 1) * r) = (1 + x) * (1 + x)
+    calc sq (1 - x) + sq ((1 + 1) * r)
+      _ = ((1 - x) + (-(x - x * x))) + ((x + x) + (x + x)) := by
+          rw [h_t1, h_t2, sub_eq_add_neg (1 - x) (x - x * x)]
+      _ = ((1 - x) + (x + x)) + ((x + x) + (-(x - x * x))) := by
+          rw [add_add_add_comm (1 - x) (-(x - x * x)) (x + x) (x + x),
+              add_comm (-(x - x * x)) (x + x)]
+      _ = (1 + x) + (x + x * x) := by
+          rw [h_a, ← sub_eq_add_neg (x + x) (x - x * x), h_b]
+      _ = (1 + x) * 1 + (1 + x) * x := by rw [mul_one, add_mul 1 x x, one_mul]
+      _ = (1 + x) * (1 + x) := (mul_add (1 + x) 1 x).symm
+  unfold m176_p04_euclidG m176_p04_euclidOmega
+  have h_sq_mul : ∀ a b : F, sq (a * b) = sq a * sq b := by
+    intro a b; unfold sq; exact mul_mul_mul_comm a b a b
+  rw [h_sq_mul s _, h_sq_mul s _, ← mul_add (sq s) _ _, h_unit, mul_one]
+
+/-- Strict positivity of Euclid–Weierstrass `(euclidG s r, euclidOmega s r)` for `0 < s, 0 < r < 1`. -/
+theorem m176_p04_euclid_pos_bounds {s r : F}
+    (hs : (0 : F) < s) (hr0 : (0 : F) < r) (hr1 : r < 1) :
+    (0 : F) < m176_p04_euclidG s r ∧ (0 : F) < m176_p04_euclidOmega s r := by
+  have hD_pos : (0 : F) < 1 + sq r := m176_p04_euclid_denom_pos r
+  have hsq_lt_1 : sq r < 1 := by
+    unfold sq
+    have hm1 := mul_lt_mul_of_pos_left hr1 hr0
+    rw [mul_one] at hm1
+    exact OrderedField.lt_trans hm1 hr1
+  have hG_pos : (0 : F) < m176_p04_euclidG s r :=
+    OrderedField.mul_pos hs (div_pos (sub_pos_of_lt hsq_lt_1) hD_pos)
+  have h2r_pos : (0 : F) < (1 + 1) * r :=
+    OrderedField.mul_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) hr0
+  have hO_pos : (0 : F) < m176_p04_euclidOmega s r :=
+    OrderedField.mul_pos hs (div_pos h2r_pos hD_pos)
+  exact ⟨hG_pos, hO_pos⟩
+
+/-- Strong-coupling threshold bounds derived bottom-up from Euclid–Weierstrass `(kappa, r)` (`0 < kappa`, `0 < r < 1`). -/
+theorem m176_p04_unbroken_regime_coupling_bounds {kappa r : F}
+    (hkap_pos : (0 : F) < kappa) (hr0 : (0 : F) < r) (hr1 : r < 1) :
+    let G := m176_p04_euclidG kappa r
+    sq G < sq kappa ∧ (0 : F) < sq kappa ∧ kappa ≠ 0 := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
+  have hb := m176_p04_euclid_pos_bounds hkap_pos hr0 hr1
+  have hG2 : (0 : F) < sq G := sq_pos_of_ne_zero (ne_of_gt hb.1)
+  have hOm2 : (0 : F) < sq Omega := sq_pos_of_ne_zero (ne_of_gt hb.2)
+  have h_lt : sq G < sq kappa := by
+    rw [h_eq]; exact p04_lt_add_of_pos_right (sq G) hOm2
+  have h_pos : (0 : F) < sq kappa := by
+    rw [h_eq]; exact add_pos hG2 hOm2
+  exact ⟨h_lt, h_pos, ne_of_gt hkap_pos⟩
+
+/-- Unbroken PT eigenvalues `omega0 ± Omega` derived bottom-up for ALL `(omega0, kappa, r)` (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_eigenvalues_real_distinct_and_roots (omega0 kappa r : F) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     (m176_p04_eigValPlus omega0 Omega).im = 0 ∧
     (m176_p04_eigValMinus omega0 Omega).im = 0 ∧
     (Omega ≠ 0 → m176_p04_eigValPlus omega0 Omega ≠ m176_p04_eigValMinus omega0 Omega) ∧
     m176_p04_charPoly omega0 G kappa (m176_p04_eigValPlus omega0 Omega) = ComplexExt.zero ∧
     m176_p04_charPoly omega0 G kappa (m176_p04_eigValMinus omega0 Omega) = ComplexExt.zero := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   have h_diff : sq kappa - sq G = sq Omega := by
-    rw [h_pyth, add_comm (sq G) (sq Omega), add_sub_cancel]
+    rw [h_eq, add_comm (sq G) (sq Omega), add_sub_cancel]
   refine ⟨rfl, rfl, ?_, ?_, ?_⟩
   · intro hOm heq
     have hre : omega0 + Omega = omega0 - Omega := congrArg ComplexExt.re heq
@@ -14154,14 +14628,12 @@ theorem m176_p04_unbroken_eigenvalues_real_distinct_and_roots {omega0 G kappa Om
   · rw [m176_p04_charPoly_centered_quadratic_form, h_diff]
     have hsub : m176_p04_eigValPlus omega0 Omega - ⟨omega0, 0⟩ = ⟨Omega, 0⟩ := by
       apply ComplexExt.ext
-      · show (omega0 + Omega) - omega0 = Omega
-        rw [add_comm omega0 Omega, add_sub_cancel]
+      · show (omega0 + Omega) - omega0 = Omega; rw [add_comm omega0 Omega, add_sub_cancel]
       · exact sub_self (0 : F)
     rw [hsub]
     apply ComplexExt.ext
     · show (Omega * Omega - (0 : F) * 0) - sq Omega = 0
-      unfold sq
-      rw [mul_zero (0 : F), sub_zero, sub_self]
+      unfold sq; rw [mul_zero (0 : F), sub_zero, sub_self]
     · show (Omega * (0 : F) + 0 * Omega) - 0 = 0
       rw [mul_zero Omega, zero_mul Omega, add_zero, sub_zero]
   · rw [m176_p04_charPoly_centered_quadratic_form, h_diff]
@@ -14173,17 +14645,21 @@ theorem m176_p04_unbroken_eigenvalues_real_distinct_and_roots {omega0 G kappa Om
     rw [hsub]
     apply ComplexExt.ext
     · show ((-Omega) * (-Omega) - (0 : F) * 0) - sq Omega = 0
-      unfold sq
-      rw [neg_mul_neg Omega Omega, mul_zero (0 : F), sub_zero, sub_self]
+      unfold sq; rw [neg_mul_neg Omega Omega, mul_zero (0 : F), sub_zero, sub_self]
     · show ((-Omega) * (0 : F) + 0 * (-Omega)) - 0 = 0
       rw [mul_zero (-Omega), zero_mul (-Omega), add_zero, sub_zero]
 
-/-- Exact upper unbroken-mode eigenvalue equation `H(v_+) = lam_+ • v_+` under `sq kappa = sq G + sq Omega`. -/
-theorem m176_p04_unbroken_eigVecPlus_equation {omega0 G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) :
+/-- Exact upper unbroken-mode eigenvalue equation `H(v_+) = lam_+ • v_+` derived bottom-up (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_eigVecPlus_equation (omega0 kappa r : F) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     m176_p04_dimerOp omega0 G kappa (m176_p04_eigVecPlus G kappa Omega) =
     m176_p04_dimerScale (m176_p04_eigValPlus omega0 Omega)
       (m176_p04_eigVecPlus G kappa Omega) := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   apply m176_p04_dimerState_ext
   · apply ComplexExt.ext
     · show (omega0 * kappa - G * (0 : F)) - (kappa * (-Omega) - 0 * G) =
@@ -14199,13 +14675,11 @@ theorem m176_p04_unbroken_eigVecPlus_equation {omega0 G kappa Omega : F}
            (omega0 + Omega) * (-Omega) - 0 * G
       rw [neg_zero, mul_zero (0 : F), sub_zero, zero_mul G, sub_zero,
           neg_mul kappa kappa, neg_mul G G, sub_eq_add_neg (omega0 * (-Omega)), neg_neg]
-      have h_k : -(kappa * kappa) = -(sq G + sq Omega) := congrArg Neg.neg h_pyth
-      rw [h_k, neg_add]
-      unfold sq
+      have h_k : -(kappa * kappa) = -(sq G + sq Omega) := congrArg Neg.neg h_eq
+      rw [h_k, neg_add]; unfold sq
       calc (-(G * G) + (-(Omega * Omega))) + (omega0 * (-Omega) + G * G)
         _ = (-(G * G) + G * G) + (-(Omega * Omega) + omega0 * (-Omega)) := by
-            rw [add_comm (omega0 * (-Omega)) (G * G)]
-            exact add_add_add_comm _ _ _ _
+            rw [add_comm (omega0 * (-Omega)) (G * G)]; exact add_add_add_comm _ _ _ _
         _ = (omega0 + Omega) * (-Omega) := by
             rw [neg_add_cancel, zero_add, add_comm (-(Omega * Omega)), add_mul, mul_neg Omega Omega]
     · show ((-kappa) * (0 : F) + (-(0 : F)) * kappa) + (omega0 * G + (-G) * (-Omega)) =
@@ -14213,12 +14687,17 @@ theorem m176_p04_unbroken_eigVecPlus_equation {omega0 G kappa Omega : F}
       rw [mul_zero (-kappa), neg_zero, zero_mul kappa, add_zero, zero_add,
           zero_mul (-Omega), add_zero, neg_mul_neg G Omega, mul_comm G Omega, add_mul]
 
-/-- Exact lower unbroken-mode eigenvalue equation `H(v_-) = lam_- • v_-` under `sq kappa = sq G + sq Omega`. -/
-theorem m176_p04_unbroken_eigVecMinus_equation {omega0 G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) :
+/-- Exact lower unbroken-mode eigenvalue equation `H(v_-) = lam_- • v_-` derived bottom-up (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_eigVecMinus_equation (omega0 kappa r : F) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     m176_p04_dimerOp omega0 G kappa (m176_p04_eigVecMinus G kappa Omega) =
     m176_p04_dimerScale (m176_p04_eigValMinus omega0 Omega)
       (m176_p04_eigVecMinus G kappa Omega) := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   apply m176_p04_dimerState_ext
   · apply ComplexExt.ext
     · show (omega0 * kappa - G * (0 : F)) - (kappa * Omega - 0 * G) =
@@ -14234,13 +14713,11 @@ theorem m176_p04_unbroken_eigVecMinus_equation {omega0 G kappa Omega : F}
            (omega0 - Omega) * Omega - 0 * G
       rw [neg_zero, mul_zero (0 : F), sub_zero, zero_mul G, sub_zero,
           neg_mul kappa kappa, neg_mul G G, sub_eq_add_neg (omega0 * Omega), neg_neg]
-      have h_k : -(kappa * kappa) = -(sq G + sq Omega) := congrArg Neg.neg h_pyth
-      rw [h_k, neg_add]
-      unfold sq
+      have h_k : -(kappa * kappa) = -(sq G + sq Omega) := congrArg Neg.neg h_eq
+      rw [h_k, neg_add]; unfold sq
       calc (-(G * G) + (-(Omega * Omega))) + (omega0 * Omega + G * G)
         _ = (-(G * G) + G * G) + (-(Omega * Omega) + omega0 * Omega) := by
-            rw [add_comm (omega0 * Omega) (G * G)]
-            exact add_add_add_comm _ _ _ _
+            rw [add_comm (omega0 * Omega) (G * G)]; exact add_add_add_comm _ _ _ _
         _ = (omega0 - Omega) * Omega := by
             rw [neg_add_cancel, zero_add, add_comm (-(Omega * Omega)), ← sub_eq_add_neg, sub_mul]
     · show ((-kappa) * (0 : F) + (-(0 : F)) * kappa) + (omega0 * G + (-G) * Omega) =
@@ -14248,20 +14725,24 @@ theorem m176_p04_unbroken_eigVecMinus_equation {omega0 G kappa Omega : F}
       rw [mul_zero (-kappa), neg_zero, zero_mul kappa, add_zero, zero_add,
           zero_mul Omega, add_zero, neg_mul G Omega, mul_comm G Omega, ← sub_eq_add_neg, sub_mul]
 
-/-- **Unbroken PT-Symmetry of Upper Eigenvector `v_+`**:
-    `normSq(u_+) = 1` and `PT(v_+) = u_+ • v_+` with `u_+ = ⟨-Omega/kappa, -G/kappa⟩`. -/
-theorem m176_p04_unbroken_pt_unit_phase_symmetry_plus {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (hkap : kappa ≠ 0) :
+/-- Unbroken PT-Symmetry of Upper Eigenvector `v_+` derived bottom-up (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_pt_unit_phase_symmetry_plus {kappa : F} (r : F) (hkap : kappa ≠ 0) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     ComplexExt.normSq (m176_p04_ptPhasePlus G kappa Omega) = 1 ∧
     m176_p04_ptOp (m176_p04_eigVecPlus G kappa Omega) =
       m176_p04_dimerScale (m176_p04_ptPhasePlus G kappa Omega)
         (m176_p04_eigVecPlus G kappa Omega) := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   have hkap2 : sq kappa ≠ 0 := mul_ne_zero hkap hkap
   constructor
   · show sq ((-Omega) / kappa) + sq ((-G) / kappa) = 1
     rw [p04_sq_div_F (-Omega) kappa hkap, p04_sq_div_F (-G) kappa hkap,
         p04_sq_neg_F, p04_sq_neg_F, NonOrderedField.div_add_div_same,
-        add_comm (sq Omega) (sq G), ← h_pyth]
+        add_comm (sq Omega) (sq G), ← h_eq]
     exact NonOrderedField.div_self hkap2
   · apply m176_p04_dimerState_ext
     · apply ComplexExt.ext
@@ -14273,7 +14754,7 @@ theorem m176_p04_unbroken_pt_unit_phase_symmetry_plus {G kappa Omega : F}
       · show kappa = ((-Omega) / kappa) * (-Omega) - ((-G) / kappa) * G
         rw [p04_neg_div_mul_neg_self_F, p04_neg_div_mul_self_F,
             sub_eq_add_neg, neg_neg, NonOrderedField.div_add_div_same,
-            add_comm (sq Omega) (sq G), ← h_pyth]
+            add_comm (sq Omega) (sq G), ← h_eq]
         exact (mul_div_cancel_right kappa hkap).symm
       · show -(0 : F) = ((-Omega) / kappa) * G + ((-G) / kappa) * (-Omega)
         rw [neg_zero, div_eq_mul_inv (-Omega), div_eq_mul_inv (-G),
@@ -14284,20 +14765,24 @@ theorem m176_p04_unbroken_pt_unit_phase_symmetry_plus {G kappa Omega : F}
             mul_assoc Omega (inv kappa) G, mul_comm (inv kappa) G,
             ← mul_assoc Omega G (inv kappa), neg_add_cancel]
 
-/-- **Unbroken PT-Symmetry of Lower Eigenvector `v_-`**:
-    `normSq(u_-) = 1` and `PT(v_-) = u_- • v_-` with `u_- = ⟨Omega/kappa, -G/kappa⟩`. -/
-theorem m176_p04_unbroken_pt_unit_phase_symmetry_minus {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (hkap : kappa ≠ 0) :
+/-- Unbroken PT-Symmetry of Lower Eigenvector `v_-` derived bottom-up (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_pt_unit_phase_symmetry_minus {kappa : F} (r : F) (hkap : kappa ≠ 0) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     ComplexExt.normSq (m176_p04_ptPhaseMinus G kappa Omega) = 1 ∧
     m176_p04_ptOp (m176_p04_eigVecMinus G kappa Omega) =
       m176_p04_dimerScale (m176_p04_ptPhaseMinus G kappa Omega)
         (m176_p04_eigVecMinus G kappa Omega) := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   have hkap2 : sq kappa ≠ 0 := mul_ne_zero hkap hkap
   constructor
   · show sq (Omega / kappa) + sq ((-G) / kappa) = 1
     rw [p04_sq_div_F Omega kappa hkap, p04_sq_div_F (-G) kappa hkap,
         p04_sq_neg_F, NonOrderedField.div_add_div_same,
-        add_comm (sq Omega) (sq G), ← h_pyth]
+        add_comm (sq Omega) (sq G), ← h_eq]
     exact NonOrderedField.div_self hkap2
   · apply m176_p04_dimerState_ext
     · apply ComplexExt.ext
@@ -14309,7 +14794,7 @@ theorem m176_p04_unbroken_pt_unit_phase_symmetry_minus {G kappa Omega : F}
       · show kappa = (Omega / kappa) * Omega - ((-G) / kappa) * G
         rw [p04_div_mul_self_F, p04_neg_div_mul_self_F,
             sub_eq_add_neg, neg_neg, NonOrderedField.div_add_div_same,
-            add_comm (sq Omega) (sq G), ← h_pyth]
+            add_comm (sq Omega) (sq G), ← h_eq]
         exact (mul_div_cancel_right kappa hkap).symm
       · show -(0 : F) = (Omega / kappa) * G + ((-G) / kappa) * Omega
         rw [neg_zero, div_eq_mul_inv Omega, div_eq_mul_inv (-G),
@@ -14318,8 +14803,6 @@ theorem m176_p04_unbroken_pt_unit_phase_symmetry_minus {G kappa Omega : F}
             ← mul_assoc G Omega (inv kappa), mul_comm G Omega,
             mul_assoc Omega (inv kappa) G, mul_comm (inv kappa) G,
             ← mul_assoc Omega G (inv kappa), add_neg_cancel]
-
-/-! ### 3. Emergent Poynting Power Balance & Distance-Independent Equal Tank Energy -/
 
 /-- Harvested passive load power `G * |z2|²`, active supply power `G * |z1|²`, and reactive Poynting flux. -/
 def m176_p04_loadPower (G : F) (s : m176_p04_DimerState F) : F := G * ComplexExt.normSq s.z2
@@ -14422,29 +14905,30 @@ theorem m176_p04_power_observables_amplitude_scaling
     dsimp
     rw [him, ← mul_assoc, mul_comm kappa (ComplexExt.normSq A), mul_assoc]
 
-/-- **Distance-Independent Equal Modal Tank Energy**:
-    On both unbroken PT modes `A • v_+` and `A • v_-` (`sq kappa = sq G + sq Omega`),
-    `normSq z2 = normSq z1 = normSq A * sq kappa` with unit energy ratio `normSq z2 / normSq z1 = 1`. -/
-theorem m176_p04_unbroken_equal_modal_tank_energy {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (A : ComplexExt F) :
+/-- **Distance-Independent Equal Modal Tank Energy** derived bottom-up (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_equal_modal_tank_energy (kappa r : F) (A : ComplexExt F) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z1 =
       ComplexExt.normSq A * sq kappa ∧
     ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z2 =
       ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z1 ∧
     ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecMinus G kappa Omega)).z2 =
       ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecMinus G kappa Omega)).z1 ∧
-    ((0 : F) < G → (0 : F) < Omega → A ≠ ComplexExt.zero →
+    ((0 : F) < kappa → (0 : F) < r → r < 1 → A ≠ ComplexExt.zero →
       (0 : F) < ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z2 ∧
       ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z2 /
         ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z1 = 1) := by
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
   have hz1_base : ComplexExt.normSq (⟨kappa, 0⟩ : ComplexExt F) = sq kappa :=
     ComplexExt.normSq_ofReal kappa
   have hz2_plus : ComplexExt.normSq (⟨-Omega, G⟩ : ComplexExt F) = sq kappa := by
-    show sq (-Omega) + sq G = sq kappa
-    rw [p04_sq_neg_F, add_comm, h_pyth]
+    show sq (-Omega) + sq G = sq kappa; rw [p04_sq_neg_F, add_comm, ← h_eq]
   have hz2_minus : ComplexExt.normSq (⟨Omega, G⟩ : ComplexExt F) = sq kappa := by
-    show sq Omega + sq G = sq kappa
-    rw [add_comm, h_pyth]
+    show sq Omega + sq G = sq kappa; rw [add_comm, ← h_eq]
   have hs1 : ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z1 =
       ComplexExt.normSq A * sq kappa := by
     show ComplexExt.normSq (A * ⟨kappa, 0⟩) = ComplexExt.normSq A * sq kappa
@@ -14458,24 +14942,24 @@ theorem m176_p04_unbroken_equal_modal_tank_energy {G kappa Omega : F}
     show ComplexExt.normSq (A * ⟨Omega, G⟩) = ComplexExt.normSq (A * ⟨kappa, 0⟩)
     rw [ComplexExt.normSq_mul, ComplexExt.normSq_mul, hz2_minus, hz1_base]
   refine ⟨hs1, hs2p, hs2m, ?_⟩
-  intro hG hOmega hA
-  have hb := m176_p04_unbroken_regime_coupling_bounds h_pyth hG hOmega
+  intro hkap hr0 hr1 hA
+  have hb := m176_p04_unbroken_regime_coupling_bounds hkap hr0 hr1
   have hE_pos : (0 : F) < ComplexExt.normSq A * sq kappa :=
     OrderedField.mul_pos (ComplexExt.normSq_pos_of_ne_zero hA) hb.2.1
   have hz2_pos : (0 : F) <
       ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z2 := by
-    rw [hs2p, hs1]
-    exact hE_pos
+    rw [hs2p, hs1]; exact hE_pos
   have h_ratio :
       ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z2 /
         ComplexExt.normSq (m176_p04_dimerScale A (m176_p04_eigVecPlus G kappa Omega)).z1 = 1 := by
-    rw [hs2p, hs1]
-    exact NonOrderedField.div_self (ne_of_gt hE_pos)
+    rw [hs2p, hs1]; exact NonOrderedField.div_self (ne_of_gt hE_pos)
   exact ⟨hz2_pos, h_ratio⟩
 
-/-- **Continuous Positive Load Power Delivery & Exact Balance on Upper Mode `v_+`**. -/
-theorem m176_p04_unbroken_positive_power_delivery_plus {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (hG : (0 : F) < G) (hOmega : (0 : F) < Omega) :
+/-- **Continuous Positive Load Power Delivery & Exact Balance on Upper Mode `v_+`** (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_positive_power_delivery_plus {kappa r : F}
+    (hkap : (0 : F) < kappa) (hr0 : (0 : F) < r) (hr1 : r < 1) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     m176_p04_loadPower G (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa ∧
     m176_p04_supplyPower G (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa ∧
     m176_p04_couplingFlux kappa (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa ∧
@@ -14484,25 +14968,28 @@ theorem m176_p04_unbroken_positive_power_delivery_plus {G kappa Omega : F}
       m176_p04_couplingFlux kappa (m176_p04_eigVecPlus G kappa Omega) ∧
     m176_p04_couplingFlux kappa (m176_p04_eigVecPlus G kappa Omega) =
       m176_p04_loadPower G (m176_p04_eigVecPlus G kappa Omega) := by
-  have hb := m176_p04_unbroken_regime_coupling_bounds h_pyth hG hOmega
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
+  have hb_pos := m176_p04_euclid_pos_bounds hkap hr0 hr1
+  have hb := m176_p04_unbroken_regime_coupling_bounds hkap hr0 hr1
   have h_load : m176_p04_loadPower G (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa := by
-    show G * (sq (-Omega) + sq G) = G * sq kappa
-    rw [p04_sq_neg_F, add_comm, h_pyth]
+    show G * (sq (-Omega) + sq G) = G * sq kappa; rw [p04_sq_neg_F, add_comm, ← h_eq]
   have h_sup : m176_p04_supplyPower G (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa := by
-    show G * (sq kappa + sq (0 : F)) = G * sq kappa
-    rw [p04_sq_zero_F, add_zero]
+    show G * (sq kappa + sq (0 : F)) = G * sq kappa; rw [p04_sq_zero_F, add_zero]
   have h_flux : m176_p04_couplingFlux kappa (m176_p04_eigVecPlus G kappa Omega) = G * sq kappa := by
     show kappa * (kappa * G - (0 : F) * (-Omega)) = G * sq kappa
-    unfold sq
-    rw [zero_mul, sub_zero, ← mul_assoc, mul_comm (kappa * kappa) G]
+    unfold sq; rw [zero_mul, sub_zero, ← mul_assoc, mul_comm (kappa * kappa) G]
   have h_pos : (0 : F) < m176_p04_loadPower G (m176_p04_eigVecPlus G kappa Omega) := by
-    rw [h_load]
-    exact OrderedField.mul_pos hG hb.2.1
+    rw [h_load]; exact OrderedField.mul_pos hb_pos.1 hb.2.1
   exact ⟨h_load, h_sup, h_flux, h_pos, h_sup.trans h_flux.symm, h_flux.trans h_load.symm⟩
 
-/-- **Continuous Positive Load Power Delivery & Exact Balance on Lower Mode `v_-`**. -/
-theorem m176_p04_unbroken_positive_power_delivery_minus {G kappa Omega : F}
-    (h_pyth : sq kappa = sq G + sq Omega) (hG : (0 : F) < G) (hOmega : (0 : F) < Omega) :
+/-- **Continuous Positive Load Power Delivery & Exact Balance on Lower Mode `v_-`** (ZERO `h_pyth`!). -/
+theorem m176_p04_unbroken_positive_power_delivery_minus {kappa r : F}
+    (hkap : (0 : F) < kappa) (hr0 : (0 : F) < r) (hr1 : r < 1) :
+    let G := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     m176_p04_loadPower G (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa ∧
     m176_p04_supplyPower G (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa ∧
     m176_p04_couplingFlux kappa (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa ∧
@@ -14511,20 +14998,21 @@ theorem m176_p04_unbroken_positive_power_delivery_minus {G kappa Omega : F}
       m176_p04_couplingFlux kappa (m176_p04_eigVecMinus G kappa Omega) ∧
     m176_p04_couplingFlux kappa (m176_p04_eigVecMinus G kappa Omega) =
       m176_p04_loadPower G (m176_p04_eigVecMinus G kappa Omega) := by
-  have hb := m176_p04_unbroken_regime_coupling_bounds h_pyth hG hOmega
+  dsimp only
+  let G := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have h_eq : sq kappa = sq G + sq Omega := m176_p04_euclid_pyth_identity kappa r
+  have hb_pos := m176_p04_euclid_pos_bounds hkap hr0 hr1
+  have hb := m176_p04_unbroken_regime_coupling_bounds hkap hr0 hr1
   have h_load : m176_p04_loadPower G (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa := by
-    show G * (sq Omega + sq G) = G * sq kappa
-    rw [add_comm, h_pyth]
+    show G * (sq Omega + sq G) = G * sq kappa; rw [add_comm, ← h_eq]
   have h_sup : m176_p04_supplyPower G (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa := by
-    show G * (sq kappa + sq (0 : F)) = G * sq kappa
-    rw [p04_sq_zero_F, add_zero]
+    show G * (sq kappa + sq (0 : F)) = G * sq kappa; rw [p04_sq_zero_F, add_zero]
   have h_flux : m176_p04_couplingFlux kappa (m176_p04_eigVecMinus G kappa Omega) = G * sq kappa := by
     show kappa * (kappa * G - (0 : F) * Omega) = G * sq kappa
-    unfold sq
-    rw [zero_mul, sub_zero, ← mul_assoc, mul_comm (kappa * kappa) G]
+    unfold sq; rw [zero_mul, sub_zero, ← mul_assoc, mul_comm (kappa * kappa) G]
   have h_pos : (0 : F) < m176_p04_loadPower G (m176_p04_eigVecMinus G kappa Omega) := by
-    rw [h_load]
-    exact OrderedField.mul_pos hG hb.2.1
+    rw [h_load]; exact OrderedField.mul_pos hb_pos.1 hb.2.1
   exact ⟨h_load, h_sup, h_flux, h_pos, h_sup.trans h_flux.symm, h_flux.trans h_load.symm⟩
 
 /-! ### 4. Exceptional Point (`kappa = G`) Null-Cone Coalescence, Broken-PT Self-Start & Saturation Lock -/
@@ -14938,11 +15426,13 @@ theorem m176_p04_broken_pt_active_dominance_and_self_start {G kappa gamma : F}
     exact OrderedField.mul_pos (add_pos hgam hgam) h_sum_pos
   exact ⟨p04_lt_of_sub_pos h_sub_pos, h_id_grow, p04_lt_of_sub_pos h_diff_pos, h_pow_lt, h_decay_lt⟩
 
-/-- **Autonomous Nonlinear Gain-Saturation Transition to Unbroken PT Lock**. -/
+/-- **Autonomous Nonlinear Gain-Saturation Transition to Unbroken PT Lock** (ZERO `h_pyth`!). -/
 theorem m176_p04_saturating_gain_autonomous_pt_lock
-    {G0 Gload Esat kappa Omega : F}
-    (hGload : (0 : F) < Gload) (hG0_gt : Gload < G0) (hEsat : (0 : F) < Esat)
-    (h_pyth : sq kappa = sq Gload + sq Omega) :
+    {G0 Esat kappa r : F}
+    (hkap : (0 : F) < kappa) (hr0 : (0 : F) < r) (hr1 : r < 1)
+    (hG0_gt : m176_p04_euclidG kappa r < G0) (hEsat : (0 : F) < Esat) :
+    let Gload := m176_p04_euclidG kappa r
+    let Omega := m176_p04_euclidOmega kappa r
     (0 : F) < m176_p04_lockEnergy G0 Gload Esat ∧
     m176_p04_satGain G0 Esat (m176_p04_lockEnergy G0 Gload Esat) = Gload ∧
     (∀ A : ComplexExt F,
@@ -14953,6 +15443,10 @@ theorem m176_p04_saturating_gain_autonomous_pt_lock
       (0 : F) <
         m176_p04_loadPower Gload
           (m176_p04_dimerScale A (m176_p04_eigVecPlus Gload kappa Omega))) := by
+  dsimp only
+  let Gload := m176_p04_euclidG kappa r
+  let Omega := m176_p04_euclidOmega kappa r
+  have hGload : (0 : F) < Gload := (m176_p04_euclid_pos_bounds hkap hr0 hr1).1
   have h_diff_pos : (0 : F) < G0 - Gload := p04_sub_pos_of_lt hG0_gt
   have hG0_pos : (0 : F) < G0 := OrderedField.lt_trans hGload hG0_gt
   have hGload_ne : Gload ≠ 0 := ne_of_gt hGload
@@ -14974,7 +15468,7 @@ theorem m176_p04_saturating_gain_autonomous_pt_lock
         mul_comm G0 (Gload / G0), div_mul_cancel Gload hG0_ne]
   refine ⟨h_lock_pos, h_sat, ?_⟩
   intro A hE1
-  have h_eq_E := (m176_p04_unbroken_equal_modal_tank_energy h_pyth A).2.1
+  have h_eq_E := (m176_p04_unbroken_equal_modal_tank_energy kappa r A).2.1
   have h_Pload :
       m176_p04_loadPower Gload (m176_p04_dimerScale A (m176_p04_eigVecPlus Gload kappa Omega)) =
       Esat * (G0 - Gload) := by
@@ -14985,12 +15479,52 @@ theorem m176_p04_saturating_gain_autonomous_pt_lock
   have h_Ppos :
       (0 : F) <
       m176_p04_loadPower Gload (m176_p04_dimerScale A (m176_p04_eigVecPlus Gload kappa Omega)) := by
-    rw [h_Pload]
-    exact OrderedField.mul_pos hEsat h_diff_pos
+    rw [h_Pload]; exact OrderedField.mul_pos hEsat h_diff_pos
   exact ⟨h_Pload, h_Ppos⟩
 
+/-- Complete bottom-up unbroken PT-dimer autonomous lock theorem over ANY `[OrderedField F]`
+    with **ZERO** `h_pyth` assumption! -/
+theorem m176_p04_bottom_up_unbroken_pt_lock_without_pyth_postulate
+    {omega0 s r G0 Esat : F}
+    (hs : (0 : F) < s) (hr0 : (0 : F) < r) (hr1 : r < 1)
+    (hG0_gt : m176_p04_euclidG s r < G0) (hEsat : (0 : F) < Esat) :
+    let Gload := m176_p04_euclidG s r
+    let Omega := m176_p04_euclidOmega s r
+    sq s = sq Gload + sq Omega ∧
+    (0 : F) < Gload ∧ (0 : F) < Omega ∧
+    Gload < s ∧ Omega < s ∧
+    m176_p04_dimerOp omega0 Gload s (m176_p04_eigVecPlus Gload s Omega) =
+      m176_p04_dimerScale (m176_p04_eigValPlus omega0 Omega) (m176_p04_eigVecPlus Gload s Omega) ∧
+    ComplexExt.normSq (m176_p04_ptPhasePlus Gload s Omega) = 1 ∧
+    (0 : F) < m176_p04_loadPower Gload (m176_p04_eigVecPlus Gload s Omega) ∧
+    m176_p04_satGain G0 Esat (m176_p04_lockEnergy G0 Gload Esat) = Gload := by
+  have h_split : sq s = sq (m176_p04_euclidG s r) + sq (m176_p04_euclidOmega s r) :=
+    m176_p04_euclid_pyth_identity s r
+  have hb_pos := m176_p04_euclid_pos_bounds hs hr0 hr1
+  have h_bounds := m176_p04_unbroken_regime_coupling_bounds hs hr0 hr1
+  have h_lt_of_sq : ∀ {a b : F}, (0 : F) < a → (0 : F) < b → sq a < sq b → a < b := by
+    intro a b ha hb hsq
+    cases OrderedField.lt_trichotomy a b with
+    | inl hlt => exact hlt
+    | inr hrest =>
+      cases hrest with
+      | inl heq => rw [heq] at hsq; exact False.elim (OrderedField.lt_irrefl _ hsq)
+      | inr hgt =>
+        have h1 : sq b < a * b := mul_lt_mul_of_pos_right hgt hb
+        have h2 : a * b < sq a := mul_lt_mul_of_pos_left hgt ha
+        exact False.elim (OrderedField.lt_irrefl _ (OrderedField.lt_trans hsq (OrderedField.lt_trans h1 h2)))
+  have hG_lt_s : m176_p04_euclidG s r < s := h_lt_of_sq hb_pos.1 hs h_bounds.1
+  have hO_sq_lt : sq (m176_p04_euclidOmega s r) < sq s := by
+    apply lt_of_sub_pos; rw [h_split, add_sub_cancel]; exact sq_pos_of_ne_zero (ne_of_gt hb_pos.1)
+  have hO_lt_s : m176_p04_euclidOmega s r < s := h_lt_of_sq hb_pos.2 hs hO_sq_lt
+  have h_eig := m176_p04_unbroken_eigVecPlus_equation omega0 s r
+  have h_pt := (m176_p04_unbroken_pt_unit_phase_symmetry_plus r (ne_of_gt hs)).1
+  have h_pow := (m176_p04_unbroken_positive_power_delivery_plus hs hr0 hr1).2.2.2.1
+  have h_lock := (m176_p04_saturating_gain_autonomous_pt_lock hs hr0 hr1 hG0_gt hEsat).2.1
+  exact ⟨h_split, hb_pos.1, hb_pos.2, hG_lt_s, hO_lt_s, h_eig, h_pt, h_pow, h_lock⟩
+
 /-- **Dual Pythagorean `(5, 12, 13) → (3, 4, 5)` Wireless Power Harvester Bench Witness**
-    at fixed coil coupling `kappa = 5` in EVERY `[OrderedField F]`. -/
+    at fixed coil coupling `kappa = 5` in EVERY `[OrderedField F]` (derived bottom-up via `r = 1/2`). -/
 theorem m176_p04_dual_pythagorean_harvester_bench_witness :
     let omega0 : F := m175_bench_natF 10
     let kappa  : F := m175_bench_natF 5
@@ -15013,23 +15547,73 @@ theorem m176_p04_dual_pythagorean_harvester_bench_witness :
     (0 : F) < m176_p04_loadPower Gload (m176_p04_eigVecPlus Gload kappa Omega) ∧
     m176_p04_bilinearSq (m176_p04_eigVecPlus kappa kappa 0) = ComplexExt.zero := by
   dsimp only
-  have h_pyth_broken :
+  have h_broken_eq :
       sq (m175_bench_natF 13 : F) = sq (m175_bench_natF 5) + sq (m175_bench_natF 12) := by
     rw [p04_natF_sq (F := F) 13, p04_natF_sq (F := F) 5, p04_natF_sq (F := F) 12,
         ← p04_natF_add (F := F) 25 144]
-  have h_pyth_unbroken :
-      sq (m175_bench_natF 5 : F) = sq (m175_bench_natF 3) + sq (m175_bench_natF 4) := by
-    rw [p04_natF_sq (F := F) 5, p04_natF_sq (F := F) 3, p04_natF_sq (F := F) 4,
-        ← p04_natF_add (F := F) 9 16]
+  have h1_pos : (0 : F) < m175_bench_natF 1 := p04_natF_pos_succ 0
+  have h2_pos : (0 : F) < m175_bench_natF 2 := p04_natF_pos_succ 1
   have h3_pos : (0 : F) < m175_bench_natF 3 := p04_natF_pos_succ 2
   have h4_pos : (0 : F) < m175_bench_natF 4 := p04_natF_pos_succ 3
   have h5_pos : (0 : F) < m175_bench_natF 5 := p04_natF_pos_succ 4
   have h10_pos : (0 : F) < m175_bench_natF 10 := p04_natF_pos_succ 9
   have h12_pos : (0 : F) < m175_bench_natF 12 := p04_natF_pos_succ 11
   have h13_pos : (0 : F) < m175_bench_natF 13 := p04_natF_pos_succ 12
+  let r_half : F := (1 : F) / m175_bench_natF 2
+  have hr0 : (0 : F) < r_half := div_pos OrderedField.zero_lt_one h2_pos
+  have hn1_eq : (m175_bench_natF 1 : F) = 1 := zero_add 1
+  have hn2_eq : (m175_bench_natF 2 : F) = 1 + 1 := by
+    show ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  have hr1 : r_half < 1 := by
+    have h1_lt_2 : (1 : F) < m175_bench_natF 2 := by
+      rw [hn2_eq]; exact p04_lt_add_of_pos_right 1 OrderedField.zero_lt_one
+    have hm := mul_lt_mul_of_pos_right h1_lt_2 (inv_pos h2_pos)
+    rw [mul_inv_cancel (ne_of_gt h2_pos), ← div_eq_mul_inv] at hm
+    exact hm
+  have h_sq_rhalf : sq r_half = (1 : F) / m175_bench_natF 4 := by
+    dsimp [r_half]
+    rw [p04_sq_div_F 1 (m175_bench_natF 2) (ne_of_gt h2_pos), p04_natF_sq (F := F) 2]
+    unfold sq; rw [one_mul]
+  have h_den_rhalf : (1 : F) + sq r_half = m175_bench_natF 5 / m175_bench_natF 4 := by
+    rw [h_sq_rhalf]
+    calc (1 : F) + (1 : F) / m175_bench_natF 4
+      _ = m175_bench_natF 4 / m175_bench_natF 4 + m175_bench_natF 1 / m175_bench_natF 4 := by
+          rw [NonOrderedField.div_self (ne_of_gt h4_pos), hn1_eq]
+      _ = (m175_bench_natF 4 + m175_bench_natF 1) / m175_bench_natF 4 :=
+          NonOrderedField.div_add_div_same _ _ _
+      _ = m175_bench_natF 5 / m175_bench_natF 4 := by rw [← p04_natF_add (F := F) 4 1]
+  have h_numG_rhalf : (1 : F) - sq r_half = m175_bench_natF 3 / m175_bench_natF 4 := by
+    rw [h_sq_rhalf]
+    apply eq_of_mul_right_cancel (ne_of_gt h4_pos)
+    rw [sub_mul, one_mul, div_mul_cancel _ (ne_of_gt h4_pos), div_mul_cancel _ (ne_of_gt h4_pos)]
+    rw [show (4 : Nat) = 3 + 1 from rfl, p04_natF_add (F := F) 3 1, hn1_eq, add_sub_cancel]
+  have h_euclidG_5 : m176_p04_euclidG (m175_bench_natF 5 : F) r_half = m175_bench_natF 3 := by
+    unfold m176_p04_euclidG
+    rw [h_numG_rhalf, h_den_rhalf]
+    have hq : (m175_bench_natF 3 / m175_bench_natF 4 : F) / (m175_bench_natF 5 / m175_bench_natF 4) =
+        m175_bench_natF 3 / m175_bench_natF 5 := by
+      apply eq_of_mul_right_cancel (ne_of_gt (div_pos h5_pos h4_pos))
+      rw [div_mul_cancel _ (ne_of_gt (div_pos h5_pos h4_pos))]
+      symm
+      calc ((m175_bench_natF 3 : F) / m175_bench_natF 5) * (m175_bench_natF 5 / m175_bench_natF 4)
+        _ = (((m175_bench_natF 3 : F) / m175_bench_natF 5) * m175_bench_natF 5) / m175_bench_natF 4 := by
+            rw [div_eq_mul_inv (m175_bench_natF 5) (m175_bench_natF 4),
+                ← mul_assoc, ← div_eq_mul_inv]
+        _ = m175_bench_natF 3 / m175_bench_natF 4 := by rw [div_mul_cancel _ (ne_of_gt h5_pos)]
+    rw [hq, mul_comm, div_mul_cancel _ (ne_of_gt h5_pos)]
+  have h_euclidO_5 : m176_p04_euclidOmega (m175_bench_natF 5 : F) r_half = m175_bench_natF 4 := by
+    unfold m176_p04_euclidOmega
+    have h2r : ((1 : F) + 1) * r_half = 1 := by
+      dsimp [r_half]; rw [← hn2_eq, mul_comm, div_mul_cancel _ (ne_of_gt h2_pos)]
+    rw [h2r, h_den_rhalf, div_eq_mul_inv 1 _, one_mul]
+    have hinv : inv (m175_bench_natF 5 / m175_bench_natF 4) = m175_bench_natF 4 / m175_bench_natF 5 :=
+      NonOrderedField.inv_div (ne_of_gt h5_pos) (ne_of_gt h4_pos)
+    rw [hinv, mul_comm, div_mul_cancel _ (ne_of_gt h5_pos)]
   have h3_lt_13 : (m175_bench_natF 3 : F) < m175_bench_natF 13 := by
     rw [show (13 : Nat) = 3 + 10 from rfl, p04_natF_add (F := F) 3 10]
     exact p04_lt_add_of_pos_right _ h10_pos
+  have hG_lt_13 : m176_p04_euclidG (m175_bench_natF 5 : F) r_half < m175_bench_natF 13 := by
+    rw [h_euclidG_5]; exact h3_lt_13
   have h_lock_val :
       m176_p04_lockEnergy (m175_bench_natF 13 : F) (m175_bench_natF 3) (m175_bench_natF 3) =
       m175_bench_natF 10 := by
@@ -15040,28 +15624,36 @@ theorem m176_p04_dual_pythagorean_harvester_bench_witness :
   have h_sat_val :
       m176_p04_satGain (m175_bench_natF 13 : F) (m175_bench_natF 3) (m175_bench_natF 10) =
       m175_bench_natF 3 := by
-    rw [← h_lock_val]
-    exact (m176_p04_saturating_gain_autonomous_pt_lock h3_pos h3_lt_13 h3_pos h_pyth_unbroken).2.1
+    have hsat := (m176_p04_saturating_gain_autonomous_pt_lock h5_pos hr0 hr1 hG_lt_13 h3_pos).2.1
+    rw [h_euclidG_5, h_lock_val] at hsat
+    exact hsat
   have h_eig_unb :
       m176_p04_dimerOp (m175_bench_natF 10 : F) (m175_bench_natF 3) (m175_bench_natF 5)
         (m176_p04_eigVecPlus (m175_bench_natF 3) (m175_bench_natF 5) (m175_bench_natF 4)) =
       m176_p04_dimerScale (⟨m175_bench_natF 14, (0 : F)⟩ : ComplexExt F)
         (m176_p04_eigVecPlus (m175_bench_natF 3) (m175_bench_natF 5) (m175_bench_natF 4)) := by
+    have heig := m176_p04_unbroken_eigVecPlus_equation (m175_bench_natF 10 : F) (m175_bench_natF 5) r_half
+    dsimp only at heig
+    rw [h_euclidG_5, h_euclidO_5] at heig
     have heq14 : m176_p04_eigValPlus (m175_bench_natF 10 : F) (m175_bench_natF 4) =
         (⟨m175_bench_natF 14, (0 : F)⟩ : ComplexExt F) :=
       ComplexExt.ext (p04_natF_add (F := F) 10 4).symm rfl
-    rw [← heq14]
-    exact m176_p04_unbroken_eigVecPlus_equation h_pyth_unbroken
-  have h_pow_unb := m176_p04_unbroken_positive_power_delivery_plus h_pyth_unbroken h3_pos h4_pos
+    rw [heq14] at heig
+    exact heig
+  have h_pow_unb := m176_p04_unbroken_positive_power_delivery_plus h5_pos hr0 hr1
+  dsimp only at h_pow_unb
+  rw [h_euclidG_5, h_euclidO_5] at h_pow_unb
+  have h_pt_unb := (m176_p04_unbroken_pt_unit_phase_symmetry_plus r_half (ne_of_gt h5_pos)).1
+  rw [h_euclidG_5, h_euclidO_5] at h_pt_unb
   have h75 : (m175_bench_natF 3 : F) * sq (m175_bench_natF 5) = m175_bench_natF 75 := by
     rw [p04_natF_sq (F := F) 5, ← p04_natF_mul (F := F) 3 25]
-  exact ⟨(m176_p04_broken_pt_eigenequations h_pyth_broken).2.2.2.2.1,
+  exact ⟨(m176_p04_broken_pt_eigenequations h_broken_eq).2.2.2.2.1,
          (m176_p04_broken_pt_active_dominance_and_self_start
-           h_pyth_broken h13_pos h5_pos h12_pos).2.2.1,
+           h_broken_eq h13_pos h5_pos h12_pos).2.2.1,
          h_lock_val,
          h_sat_val,
          h_eig_unb,
-         (m176_p04_unbroken_pt_unit_phase_symmetry_plus h_pyth_unbroken (ne_of_gt h5_pos)).1,
+         h_pt_unb,
          h_pow_unb.1.trans h75,
          h_pow_unb.2.2.1.trans h75,
          h_pow_unb.2.2.2.1,
@@ -19622,7 +20214,7 @@ theorem m176_p08_closed_box_onboard_energy_monotone_nonincreasing
         (ComplexExt.normSq_pos_of_ne_zero hzne))
 
 /-- **Theorem 8.12 (`m176_p08_closed_box_harvested_energy_ceiling`)**:
-    **Closed-Box Harvested Energy Ceiling (Zero Perpetual Motion of the First Kind)**:
+    **Closed-Box Harvested Energy Ceiling (Zero Closed-Box Energy Gain)**:
     When `∀ k, PambSched k = 0`, `0 < kT`, `0 < dt`, `0 ≤ Gload`, `0 ≤ Gcoil`, and physical
     reservoir non-depletion `0 ≤ E_res,N` holds at horizon `N`:
     `0 ≤ W_coil,N`, `0 ≤ E_tank(z_N)`, and `W_load,N ≤ E_tank(z_0) + E_res,0` for ALL `N : Nat`. -/
@@ -23038,14 +23630,14 @@ theorem m176_p10_b06_parametric_phase_conjugate_generator_master :
 /-! #### Flagship Module 176 Grand Synthesis (`m176_grand_nonordered_self_sustaining_synthesis`) -/
 
 /-- **Theorem 10.30 (`m176_grand_nonordered_self_sustaining_synthesis`)**:
-    **Module 176 Grand Non-Ordered Field Self-Sustaining Oscillation & Ambient-Coupled Energy
-    Generation Synthesis** (valid in EVERY `[OrderedField F]` with zero axioms):
+    **Module 176 Grand Non-Ordered Field Ambient-Coupled & Non-Ordered Field
+    Oscillation Synthesis** (valid in EVERY `[OrderedField F]` with zero axioms):
     Unifies the complete `[OrderedField F]` extinction/rigidity No-Go contrast (`x² + 1 ≠ 0`,
     trivial real null cone `x² + y² = 0 → x = y = 0`, 1D energy-preserving multiplier rigidity
     `r² = 1 → r = ±1`, real RC midpoint decay `1/81 < 1/9 < 1`, sealed-box `≤ 10 mJ` energy
     ceiling, and real-resistor `≤ 5 W` harvest ceiling) alongside all 6 constructive
-    `ComplexExt F` (`NonOrderedField`) self-sustaining oscillation and ambient-coupled energy
-    generation hardware witnesses (`B176_01`–`B176_06`). -/
+    `ComplexExt F` (`NonOrderedField`) ambient-coupled non-ordered field
+    oscillation hardware witnesses (`B176_01`–`B176_06`). -/
 theorem m176_grand_nonordered_self_sustaining_synthesis :
     -- (I) OrderedField F Extinction, Algebraic Rigidity & Thermodynamic Ceilings
     (∀ x : F, sq x + 1 ≠ 0) ∧

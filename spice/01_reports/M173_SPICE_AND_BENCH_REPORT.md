@@ -1,8 +1,8 @@
 # Module M173: 100% PHYSICAL_COTS ngspice-39 & Bench-Reality Verification Report
 
-**Module**: M173 — *Self-Dual Zero-Casimir Persistent DC Circulation & Potential Conservation Breaking in Closed Dihedral-Symmetric Lossless Rings ($N=3$ Newton $SO(2)$ No-Go vs. $N=4$ & $N=6$ $2:1$ Phase-Locked Conservation Breaking)*  
-**Date**: 2026-12-14  
-**Simulator & Solvers**: ngspice-39 (Berkeley SPICE3f5 Trapezoidal maxord=2), Python `scipy.integrate.solve_ivp(..., method="DOP853")`, and Symmetrized Itoh–Abe (1988) Exact Energy-Conserving Discrete-Gradient Integrator (both Electrostatic Varactor Dual and Magnetic Saturating-Inductor Primal)  
+**Module**: M173 — *Self-Dual Zero-Casimir Persistent DC Circulation & Potential-Balance Asymmetry in Closed Dihedral-Symmetric Lossless Rings ($N=3$ Newton $SO(2)$ No-Go vs. $N=4$ & $N=6$ $2:1$ Phase-Locked Potential-Balance Asymmetry)*
+**Date**: 2026-12-14
+**Simulator & Solvers**: ngspice-39 (Berkeley SPICE3f5 Trapezoidal maxord=2), Python `scipy.integrate.solve_ivp(..., method="DOP853")`, and Symmetrized Itoh–Abe (1988) Exact Energy-Conserving Discrete-Gradient Integrator (both Electrostatic Varactor Dual and Magnetic Saturating-Inductor Primal)
 **Suite Status**: **6/6 PASS** (**100% PHYSICAL_COTS** — ZERO B, E, G, H, F, V, I, S/W cards; **20/20** Monte Carlo Chiral Opposite-Sign Survival)
 
 ---
@@ -123,4 +123,4 @@ Scaling impedance by $10\times$ and frequency by $1000\times$ ($L = 100\,\mu\tex
 
 1. **Zero-Casimir Quarter-Period Pre-Charge**: At $t = 0^-$, nodes `(n0, n2)` are pre-charged to $+205.73\text{ mV}$ and `(n1, n3)` to $-205.73\text{ mV}$ (satisfying $V_{\text{cm}}(0) = 0$ and $Q_{\text{tot}}(0) = 0$ identically), while differential current $\pm 0.3996\text{ mA}$ (`±3.996 mA` on the $10\text{ mH}$ audio bench) is established symmetrically across `(L0, L1)` vs. `(L2, L3)` (satisfying $I_{\text{loop}}(0) = \sum_{k=0}^3 i_{L,k}(0) = 0$) via matched optical MOSFET solid-state relays (Toshiba TLP3123 / Vishay VO14642AT, $C_{\text{off}} < 1.5\text{ pF}$) that open simultaneously within $< 5\text{ ns}$ jitter at $t = 0$.
 2. **Passive Common-Mode Averaging & Readout**: Sum `n0..n3` through a matched four-resistor star (`4 x 10 MΩ ± 0.05%` thin-film array on the $705\text{ Hz}$ audio bench, or `4 x 100 kΩ ± 0.05%` buffered by a `< 1 pF` FET probe Keysight N2795A on the $705\text{ kHz}$ RF bench) into a 16-bit oscilloscope (Rohde & Schwarz RTB2004 / Keysight HD3).
-3. **Chiral Twin Verification (Zero-Offset Calibration Proof)**: Repeat the single-shot capture with inverted pre-charge polarity $(-v(0), -i(0))$. Any instrument amplifier DC offset remains invariant, whereas the genuine $2:1$ conservation-breaking signal flips sign cleanly from $+0.451\text{ mV}$ ($+0.716\text{ mV}$ over 20 cycles) to $-0.451\text{ mV}$ ($-0.716\text{ mV}$ over 20 cycles), yielding a **$1.43\text{ mV}$ differential chiral discriminator** on $100\%$ passive COTS hardware.
+3. **Chiral Twin Verification (Zero-Offset Calibration Proof)**: Repeat the single-shot capture with inverted pre-charge polarity $(-v(0), -i(0))$. Any instrument amplifier DC offset remains invariant, whereas the genuine $2:1$ nonconservative open-system signal flips sign cleanly from $+0.451\text{ mV}$ ($+0.716\text{ mV}$ over 20 cycles) to $-0.451\text{ mV}$ ($-0.716\text{ mV}$ over 20 cycles), yielding a **$1.43\text{ mV}$ differential chiral discriminator** on $100\%$ passive COTS hardware.

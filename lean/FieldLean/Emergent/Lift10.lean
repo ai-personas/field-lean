@@ -808,7 +808,7 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
     (f5 g5 : lift10_StockNetHom (disc_ringJet2CommRingCore univGF5CommRingCore))
     -- Retiming over m186d_Jet2 GF5
     {V E_g : Nat} (G_r : m189a_CombNetGraph V E_g)
-    (w_r r_r : Fin E_g → m186d_Jet2 GF5) (rn : Fin V → m186d_Jet2 GF5)
+    (w_r : Fin E_g → m186d_Jet2 GF5) (rn : Fin V → m186d_Jet2 GF5)
     {srcIo sinkIo : Fin V}
     (hret : lift10_ValidRetiming (disc_ringJet2CommRingCore univGF5CommRingCore)
               G_r w_r rn srcIo sinkIo)

@@ -1,9 +1,9 @@
 # Module 153: BREAKING CLASSICAL GLOBAL CHARGE CONSERVATION (KCL) & TELLEGEN'S VIRTUAL-POWER CONSERVATION VIA GAIN-WEIGHTED DIRECTED INCIDENCE & DUAL-SWITCHED GRAPH TOPOLOGIES
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 183,618–184,656 of 241,193; `1,039` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 18 private = 34 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_43_m153_gain_kcl_dual_tellegen`, `pack_50_m160_wave12_master_synthesis` (`PHYSICAL_COTS`: 3, `HYBRID_ANALOG`: 2)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 183,618–184,656 of 241,193; `1,039` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 18 private = 34 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_43_m153_gain_kcl_dual_tellegen`, `pack_50_m160_wave12_master_synthesis` (`PHYSICAL_COTS`: 3, `HYBRID_ANALOG`: 2)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough
@@ -33,7 +33,7 @@ Physical & Mathematical Discoveries Formalized:
    Tellegen Anomaly (`finSum E ((alpha e - 1) * phi (G.dst e) * i e)`), proving
    that classical Tellegen virtual power `dot (coboundary G phi) i` is strictly
    NON-ZERO even when exact generalized node continuity holds at every node!
-5. Dual-Topology Switched-Graph Tellegen Conservation Breaking (`G_V ≠ G_I`):
+5. Dual-Topology Switched-Graph Tellegen Nonconservative Open-System (`G_V ≠ G_I`):
    even on 100% passive unit-weight graphs (`alpha_e = 1`), evaluating KVL
    potentials on Phase-1 topology `G_V` and exact all-node KCL currents on
    Phase-2 topology `G_I` yields exact virtual-power mismatch
@@ -69,7 +69,7 @@ Physical & Mathematical Discoveries Formalized:
 | `M153_T008` | `m153_broken_standard_tellegen_gain_anomaly` | 184,203–184,210 | **Theorem 8 (`m153_broken_standard_tellegen_gain_anomaly`)**: **Exact Broken Standard Tellegen Anomaly**: The discrepancy between classical unweighted Tellegen virtual power `dot (cobound... |
 | `M153_T009` | `m153_gain_continuity_breaks_classical_tellegen_orthogonality` | 184,241–184,250 | **Theorem 9 (`m153_gain_continuity_breaks_classical_tellegen_orthogonality`)**: **Explicit Refutation of Classical Tellegen Orthogonality under All-Node Gain Continuity**: On the 2-node, ... |
 | `M153_T010` | `m153_dual_graph_tellegen_mismatch_identity` | 184,302–184,308 | **Theorem 10 (`m153_dual_graph_tellegen_mismatch_identity`)**: **Dual-Topology Switched-Graph Tellegen Mismatch Identity (`G_V ≠ G_I`)**: Even with 100% passive unit-weight edges (`alpha_... |
-| `M153_T011` | `m153_unified_dual_gain_faraday_tellegen_decomposition` | 184,331–184,337 | **Theorem 11 (`m153_unified_dual_gain_faraday_tellegen_decomposition`)**: **Unified 3-Mechanism Conservation-Breaking Decomposition**: Combining (a) Faraday magnetic induction `v e = cobo... |
+| `M153_T011` | `m153_unified_dual_gain_faraday_tellegen_decomposition` | 184,331–184,337 | **Theorem 11 (`m153_unified_dual_gain_faraday_tellegen_decomposition`)**: **Unified 3-Mechanism Nonconservative Open-System Decomposition**: Combining (a) Faraday magnetic induction `v e = cobo... |
 | `M153_T012` | `m153_switched_capacitor_dual_graph_tellegen_breaking` | 184,362–184,370 | **Theorem 12 (`m153_switched_capacitor_dual_graph_tellegen_breaking`)**: **3-Node, 2-Edge Switched-Capacitor Charge-Pump Commutator Breaking Tellegen's Theorem**: With 100% passive unit-w... |
 | `M153_T013` | `m153_two_node_h_bridge_commutator_tellegen_breaking` | 184,413–184,419 | **Theorem 13 (`m153_two_node_h_bridge_commutator_tellegen_breaking`)**: **2-Node, 2-Edge H-Bridge Polarity-Inverting Commutator Breaking Tellegen's Theorem**: In a 2-node H-bridge commuta... |
 | `M153_T014` | `m153_cascaded_avalanche_dynode_chain_multiplication` | 184,451–184,459 | **Theorem 14 (`m153_cascaded_avalanche_dynode_chain_multiplication`)**: **Cascaded `K`-Stage Avalanche / PMT Dynode Geometric Current Non-Conservation**: Across `K` cascaded multiplicatio... |
@@ -225,7 +225,7 @@ theorem m153_dual_graph_tellegen_mismatch_identity {F : Type u} [OrderedField F]
 
 ### `m153_unified_dual_gain_faraday_tellegen_decomposition` (`M153_T011`, Monolith Lines 184,331–184,337)
 
-**Summary**: **Theorem 11 (`m153_unified_dual_gain_faraday_tellegen_decomposition`)**: **Unified 3-Mechanism Conservation-Breaking Decomposition**: Combining (a) Faraday magnetic induction `v e = coboundary G_V phi e - dPhi e` on `G_V`, (b) Phase-2 switched topology `G_I`, and (c) Phase-2 carrier multiplication `alpha_I` satisfying generalized node continuity `∀ u, m153_gainDivergence G_I alpha_I i u = 0`, total virtual electrical + inductive work decomposes as: `dot v i + dot dPhi i = dot phi (fun u => divergence G_V i u - m153_gainDivergence G_I alpha_I i u)`.
+**Summary**: **Theorem 11 (`m153_unified_dual_gain_faraday_tellegen_decomposition`)**: **Unified 3-Mechanism Nonconservative Open-System Decomposition**: Combining (a) Faraday magnetic induction `v e = coboundary G_V phi e - dPhi e` on `G_V`, (b) Phase-2 switched topology `G_I`, and (c) Phase-2 carrier multiplication `alpha_I` satisfying generalized node continuity `∀ u, m153_gainDivergence G_I alpha_I i u = 0`, total virtual electrical + inductive work decomposes as: `dot v i + dot dPhi i = dot phi (fun u => divergence G_V i u - m153_gainDivergence G_I alpha_I i u)`.
 
 ```lean
 theorem m153_unified_dual_gain_faraday_tellegen_decomposition {F : Type u} [OrderedField F]

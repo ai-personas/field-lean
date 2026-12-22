@@ -443,7 +443,7 @@ theorem m44_weighted_ind_axis_step
         (dt * (k * (R * sq i_bar))),
       sub_add_cancel]
 
-/-! ### 44.2 Out-of-the-Blue `√3`-Free Rational Clarke (`αβ0`) Transformation, Exact Reconstruction, Bilinear Power Invariance, & Neutral-Wire Elimination -/
+/-! ### 44.2 Membraneless GF5 Vortex `√3`-Free Rational Clarke (`αβ0`) Transformation, Exact Reconstruction, Bilinear Power Invariance, & Neutral-Wire Elimination -/
 
 /-- Homopolar zero-sequence rational Clarke coordinate:
     `x₀ = ((x_a + x_b) + x_c) / 3`. -/
@@ -606,7 +606,7 @@ theorem emergent_rational_clarke_inverse_bijection (x0 x_alpha x_beta_scaled : F
   exact ⟨h_z, h_a, h_b⟩
 
 /-- **Theorem 44.3 (`emergent_rational_clarke_power_invariance`)**:
-    **Out-of-the-Blue `√3`-Free Bilinear Instantaneous Three-Phase Power Invariance**:
+    **Membraneless GF5 Vortex `√3`-Free Bilinear Instantaneous Three-Phase Power Invariance**:
     For ANY arbitrary unbalanced or harmonically distorted 3-phase voltages `(va, vb, vc : F)`
     and currents `(ia, ib, ic : F)` over ANY `OrderedField F`:
       `(va * ia + vb * ib) + vc * ic =
@@ -1327,7 +1327,7 @@ theorem emergent_full_clarke_park_abc_to_dq0_power_invariance
   · rw [emergent_rational_clarke_norm_invariance ia ib ic, ← h_pk_i.2.2.2.1]
 
 /-- **Theorem 44.12 (`emergent_park_120deg_rational_cyclic_phase_shift`)**:
-    **Out-of-the-Blue Rational $120^\circ$ ($C_3$) Cyclic Stator Phase-Permutation Theorem**:
+    **Membraneless GF5 Vortex Rational $120^\circ$ ($C_3$) Cyclic Stator Phase-Permutation Theorem**:
     In standard `(cos θ, sin θ)` coordinates, a $120^\circ$ rotation requires irrational `√3 / 2 ∉ ℚ`.
     In `√3`-free Clarke-Park coordinates, the exact rational parameter `t = 1`
     (`cr = parkCosR 1 = -(1 / 2)`, `sr = parkSinRScaled 1 = 1 / 2`) acts on ANY 3-phase vector
@@ -2390,7 +2390,7 @@ theorem emergent_adiabatic_uniform_staircase_one_over_N_loss
     exact h_mul1
   exact ⟨⟨hvN, hU_final⟩, ⟨hQ_eq1, hQ_eq2, hW_eq⟩, h_strict, h_eps⟩
 
-/-! ### Part 2: Out-of-the-Blue Variational Optimal Staircase Schedule Theorem -/
+/-! ### Part 2: Membraneless GF5 Vortex Variational Optimal Staircase Schedule Theorem -/
 
 /-- Helper (`m45_pointwise_variance_decomp`):
     Exact pointwise quadratic completion around mean step increment `mu`:
@@ -3777,7 +3777,7 @@ theorem emergent_abcd_primitives_symplectic_and_gyrator_antisymplectic
   exact h_pb
 
 /-- **Theorem 46.9 (`emergent_two_gyrators_cascade_to_ideal_transformer`)**:
-    **Out-of-the-Blue Double-Gyrator Synthesis of an Ideal Transformer**:
+    **Membraneless GF5 Vortex Double-Gyrator Synthesis of an Ideal Transformer**:
     Cascading **two anti-symplectic gyrators** of gyration resistances `r1 ≠ 0` and `r2 ≠ 0`
     annihilates their individual anti-reciprocity (`(-1) * (-1) = +1`) and synthesizes an exact,
     DC-capable **ideal transformer** of turns ratio `n = r1 / r2`:

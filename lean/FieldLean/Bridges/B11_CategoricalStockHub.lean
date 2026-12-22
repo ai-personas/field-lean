@@ -29,10 +29,10 @@ import FieldLean.Waves.W06
 import FieldLean.Waves.W06a
 import FieldLean.Waves.W07
 import FieldLean.Waves.W07a
-import modules.Module_186
-import modules.Module_187
-import modules.Module_188
-import modules.Module_189
+import FieldLean.Frontier.M186
+import FieldLean.Frontier.M187
+import FieldLean.Frontier.M188
+import FieldLean.Frontier.M189
 
 /-! # B11 Categorical Stock Hub
 

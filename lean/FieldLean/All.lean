@@ -19,7 +19,7 @@ import FieldLean.Frontier.M185
 import FieldLean.Frontier.M190
 import FieldLean.Frontier.M191
 import FieldLean.Frontier.M192
-import field_lean_hardware_dag
+import FieldLean.HardwareDag
 import FieldLean.Bridges.B01_SpineNonlinear
 import FieldLean.Bridges.B02_ElectromechDistributed
 import FieldLean.Bridges.B03_ActiveTopological
@@ -35,6 +35,10 @@ import FieldLean.DiscoveredTheorems
 import FieldLean.Emergent.LiftAll
 import FieldLean.Emergent.CrossAll
 import FieldLean.RationalModel
+import FieldLean.AlgebraicReal
+import FieldLean.ConstructiveReal
+import FieldLean.ConstructiveAnalysisExp
+import FieldLean.ConstructiveTrig
 import FieldLean.BottomUpDerivations
 import FieldLean.HardwareSerialization
 import FieldLean.FrontierAxiomAudit
@@ -836,5 +840,61 @@ theorem field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
   exact ⟨h9.2, h10.2, h11.2, h12.2⟩
 
 #print axioms field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
+
+
+/-- **Eight-System Bottom-Up Continuum, Algebraic & Transcendental Synthesis Root Certificate
+    (`field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis`)**:
+    Unites the entire bottom-up constructive number and transcendental tower
+    (`Nat → Int → FieldLeanRat → QuadExt (ℚ(√2), ℚ(√3), ℚ(√5)) → CauchyReal → exp / sinh / cosh / tanh / sin / cos / sinc / π`)
+    with the discrete/Galois/tropical/cochain carriers (`Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt FieldLeanRat`,
+    `m186d_Jet2`) and the zero-postulation microscopic derivations (`BottomUpDerivations`) at the single
+    `FieldLean.All` root with **strictly zero axioms** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`). -/
+theorem field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
+    (xR G_r Omega_r : CauchyReal) (hxR : realZero ≤ᵣ xR)
+    (p_exp q_exp : FieldLeanRat) (k_exp N_exp : Nat)
+    (hN_exp : expModulus (ratBound p_exp + ratBound q_exp) k_exp ≤ N_exp) :
+    -- (1) Quadratic algebraic real fields Q(sqrt 2), Q(sqrt 3), Q(sqrt 5), golden ratio & exact unit-circle trig
+    (sq sqrt2 = 2 ∧ sq sqrt3 = 3 ∧ sq sqrt5 = 5 ∧
+     sq goldenPhi = goldenPhi + 1 ∧
+     sq cos45 + sq sin45 = 1 ∧ sq cos30 + sq sin30 = 1) ∧
+    -- (2) Bishop-Bridges CauchyReal completeness, constructive square root & Pythagorean hypotenuse law
+    (realMul (realSqrt xR hxR) (realSqrt xR hxR) ≈ᵣ xR ∧
+     (let sumSq := realAdd (realMul G_r G_r) (realMul Omega_r Omega_r)
+      let hnn : realZero ≤ᵣ sumSq :=
+        realLe_congr (realAdd_zero realZero) (realEquiv_refl sumSq)
+          (realAdd_le_add (realSq_nonneg G_r) (realSq_nonneg Omega_r))
+      let kappa := realSqrt sumSq hnn
+      realMul kappa kappa ≈ᵣ sumSq)) ∧
+    -- (3) Constructive exponential homomorphism Cauchy bound, Brillouin tanh, PiecewiseExp, Shockley diode & Jet2 homomorphic exp
+    (absF (ratExpLim (p_exp + q_exp) N_exp - ratExpLim p_exp N_exp * ratExpLim q_exp N_exp) ≤
+       1 / fieldNatCast (k_exp + 1) ∧
+     BrillouinTanhLaw (constructiveBrillouinTanh (F := FieldLeanRat)) ∧
+     BoltzmannExpLaw (constructivePiecewiseExp (F := FieldLeanRat)) ∧
+     IsDriftDiffusionDiode (constructiveShockleyDiode (1 : FieldLeanRat) 1) ∧
+     lift06_HomomorphicBoltzmannExpLaw
+       (disc_ringJet2CommRingCore univGF5CommRingCore)
+       (lift06_jet2NilExp univGF5CommRingCore GF5.z3)) ∧
+    -- (4) Constructive trigonometry: Euler's formula, computable pi bisection Cauchy sequence & [314/100, 315/100] certified sign enclosure
+    ((∀ (θ : FieldLeanRat) (M : Nat),
+        cexpImagTaylor θ (2 * M + 1) = ⟨cosTaylor θ M, sinTaylor θ M⟩) ∧
+     IsCauchyF halfPiSeq ∧
+     IsCauchyF piSeq ∧
+     (0 < cosTaylor piHalfLo 5 ∧
+      cosTaylor piHalfHi 4 < 0 ∧
+      natFrac 314 100 = 2 * piHalfLo ∧
+      natFrac 315 100 = 2 * piHalfHi)) := by
+  exact ⟨⟨sqrt2_sq, sqrt3_sq, sqrt5_sq, goldenPhi_sq, unit_circle_45, unit_circle_30⟩,
+         ⟨realSqrt_mul_self xR hxR, realPyth_sq G_r Omega_r⟩,
+         ⟨ratExpLim_add_cauchy p_exp q_exp k_exp N_exp hN_exp,
+          constructiveBrillouinTanh_law (F := FieldLeanRat),
+          constructivePiecewiseExp_law (F := FieldLeanRat),
+          constructiveShockleyDiode_is_diode OrderedField.zero_lt_one OrderedField.zero_lt_one,
+          lift06_jet2_nil_exp_hom univGF5CommRingCore GF5.z3 rfl⟩,
+         ⟨cexpImagTaylor_split (F := FieldLeanRat),
+          halfPiSeq_cauchy,
+          piSeq_cauchy,
+          pi_enclosure_endpoints⟩⟩
+
+#print axioms field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
 
 end AxiomaticCircuits

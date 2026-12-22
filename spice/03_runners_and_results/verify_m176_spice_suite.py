@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pack 66 (B176_01 - B176_06) Reproducible 100% PHYSICAL_COTS SPICE + SciPy Verification Suite
-Module_176: Emergent Non-Ordered Field Self-Sustaining Oscillation & Ambient-Coupled Energy Generation
+Module_176: Non-Ordered Field Harmonic Oscillation & Ambient-Coupled Power Harvesting
 Simulators: ngspice-39 (-b batch transient) + scipy (DOP853 ODE & exact complex MNA cross-verification)
 """
 
@@ -723,7 +723,7 @@ def main() -> None:
                 "pack": PACK_NAME,
                 "modules": "M176",
                 "domain": (
-                    "Emergent Non-Ordered Field Self-Sustaining Oscillation, PT-Symmetric Wireless Dimer, "
+                    "Non-Ordered Field Harmonic Oscillation, PT-Symmetric Wireless Dimer, "
                     "Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate "
                     "Rectenna & Dual-Varactor 2*f0 Parametric Harvester"
                 ),

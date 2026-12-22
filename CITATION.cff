@@ -55,14 +55,14 @@ abstract: >-
   An exploratory, constructive, dependency-free formalization of multiphysics circuit
   theory, higher-dimensional circuit topology, photovoltaics, and verified hardware
   synthesis in stock Lean 4.15.0 (Init-only, zero axioms), unifying all 192 modules
-  (M01-M192), coupled Bridges B01-B10, 3 shared IR bases + 15 formal lean/specs/
-  hardware specs (14,851 constants, 0 axioms), 74 cross-system DiscoveredTheorems,
+  (M01-M192), coupled Bridges B01-B11, 3 shared IR bases + 15 formal lean/specs/
+  hardware specs (14,902 constants, 0 axioms), 74 cross-system DiscoveredTheorems,
   the 22-module FieldLean.Emergent series (Lift01-10 + LiftAll + Cross01-10 + CrossAll),
   and the 5-module FieldLeanVerification suite (concrete FieldLeanRat OrderedField
   ground model, 7-law BottomUpDerivations, zero-axiom RS-274X/GDSII
   HardwareSerialization, FrontierAxiomAudit, CanonicalEquivalence) inside the
-  single-spine categorical proof graph FieldLean.All (31,948 kernel-audited constants
-  across public + private declarations, 240,049 dependency edges, 0 propext,
+  single-spine categorical proof graph FieldLean.All (32,161 kernel-audited constants
+  across public + private declarations, 227,585 dependency edges, 0 propext,
   0 Quot.sound, 0 Classical.choice, 0 sorryAx), paired with a 465-netlist ngspice
   hardware suite (85 packs, 465/465 PASS), a 22-axiom Python 3 discrete-gradient
   MNA simulator & deterministic PCB Gerber / Sky130A CMOS GDSII / Verilog-2005

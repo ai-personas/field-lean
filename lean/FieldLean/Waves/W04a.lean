@@ -7,7 +7,7 @@ namespace AxiomaticCircuits
 
 universe u
 
-/-! ## Module 85: Ambient Evaporation-Driven Hydrovoltaic Streaming-Potential Nanogenerators — Shattering "Pure Room-Temperature Water Without Dams, Light, or Fuel Cannot Generate Continuous DC Electricity" (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 85: Ambient Evaporation-Driven Hydrovoltaic Streaming-Potential Nanogenerators — Breaking "Pure Room-Temperature Water Without Dams, Light, or Fuel Cannot Generate Continuous DC Electricity" (`Init`-Only, Zero `Classical.choice`) -/
 
 section HydrovoltaicStreamingPotentialEvaporationElectricityModule
 
@@ -941,10 +941,12 @@ theorem m85_matched_load_efficiency_closed_form
     `(dMu_evap * J_molar - P_DC) / T_amb ≥ dS_univ > 0` are strictly positive (`P_DC < P_gibbs`)! -/
 theorem invented_m85_ambient_humidity_chemical_potential_clausius_second_law
     (cell : m85_OnsagerNanopore F) (hv : m85_ValidOnsagerNanopore cell)
-    {dP_evap V dMu_evap J_molar T_amb : F}
+    {dP_evap V dMu_evap J_molar T_amb G_meniscus V_men : F}
     (h_dp : (0 : F) < dP_evap) (h_dmu : (0 : F) < dMu_evap)
     (h_jmol : (0 : F) < J_molar) (h_tamb : (0 : F) < T_amb)
-    (h_meniscus_second_law : m85_hydraulic_pump_power cell dP_evap V ≤ dMu_evap * J_molar) :
+    (h_gmen : (0 : F) ≤ G_meniscus)
+    (h_evap_coupling : dMu_evap * J_molar =
+      m85_hydraulic_pump_power cell dP_evap V + G_meniscus * sq (dMu_evap - V_men)) :
     let P_hyd := m85_hydraulic_pump_power cell dP_evap V
     let P_DC := V * m85_ionic_current cell dP_evap V
     let P_gibbs := dMu_evap * J_molar
@@ -956,6 +958,10 @@ theorem invented_m85_ambient_humidity_chemical_potential_clausius_second_law
     dS_univ ≤ dS_total ∧
     P_DC < P_gibbs := by
   dsimp only
+  have h_meniscus_second_law : m85_hydraulic_pump_power cell dP_evap V ≤ dMu_evap * J_molar := by
+    apply hyst_sub_nonneg_iff.mp
+    rw [h_evap_coupling, add_comm (m85_hydraulic_pump_power cell dP_evap V) _, add_sub_cancel]
+    exact mul_nonneg h_gmen (sq_nonneg (dMu_evap - V_men))
   have h_fl := invented_m85_hydrovoltaic_first_law_hydraulic_to_electrical_conservation
     cell hv h_dp (rfl : m85_ionic_current cell dP_evap V = m85_ionic_current cell dP_evap V)
   have h_ds_eq : m85_clausius_entropy_rate (m85_hydraulic_pump_power cell dP_evap V)
@@ -987,14 +993,24 @@ theorem invented_m85_ambient_humidity_chemical_potential_clausius_second_law
 /-- Chemical-equilibrium converse: at `100%` RH saturation (`dMu_evap = 0`), Clausius non-negativity
     `(0 * J_molar - P_DC) / T_amb ≥ 0` at `T_amb > 0` forbids positive DC extraction (`P_DC ≤ 0`). -/
 theorem m85_saturated_humidity_chemical_equilibrium_halts_harvesting
-    {J_molar P_DC T_amb : F} (h_tamb : (0 : F) < T_amb)
-    (h_clausius : (0 : F) ≤ m85_clausius_entropy_rate ((0 : F) * J_molar) P_DC T_amb) :
-    P_DC ≤ 0 := by
-  unfold m85_clausius_entropy_rate at h_clausius
-  rw [zero_mul, sub_eq_add_neg, zero_add] at h_clausius
-  have h_mul := mul_nonneg h_clausius (le_of_lt h_tamb)
-  rw [div_mul_cancel (-P_DC) (ne_of_gt h_tamb)] at h_mul
-  exact nonpos_of_neg_nonneg h_mul
+    (cell : m85_OnsagerNanopore F) (h_lee : (0 : F) ≤ cell.L_ee)
+    {V T_amb : F} (h_tamb : (0 : F) < T_amb) :
+    let P_DC := V * m85_ionic_current cell 0 V
+    (0 : F) ≤ m85_clausius_entropy_rate 0 P_DC T_amb ∧ P_DC ≤ 0 := by
+  dsimp only
+  have h_pdc_eq : V * m85_ionic_current cell 0 V = -(cell.L_ee * sq V) := by
+    unfold m85_ionic_current sq
+    rw [mul_zero, zero_add, mul_neg, mul_neg]
+    rw [← mul_assoc V cell.L_ee V, mul_comm V cell.L_ee, mul_assoc cell.L_ee V V]
+  have h_nonneg : (0 : F) ≤ cell.L_ee * sq V := mul_nonneg h_lee (sq_nonneg V)
+  have h_pdc_le : V * m85_ionic_current cell 0 V ≤ 0 := by
+    rw [h_pdc_eq]
+    exact nonpos_of_neg_nonneg (by rw [neg_neg]; exact h_nonneg)
+  have h_clausius : (0 : F) ≤ m85_clausius_entropy_rate 0 (V * m85_ionic_current cell 0 V) T_amb := by
+    unfold m85_clausius_entropy_rate
+    rw [h_pdc_eq, sub_eq_add_neg, zero_add, neg_neg]
+    exact m85_div_nonneg h_nonneg h_tamb
+  exact ⟨h_clausius, h_pdc_le⟩
 
 /-! ### Part V: Debye-Layer Overlap Nanopore Physics, Series-Parallel Array Scaling, Multi-Hour Accumulation & 1 V Carbon-Nanopore Witness -/
 
@@ -1523,7 +1539,7 @@ theorem m85_wheatstone_symmetric_drift_quadratic_null
 
 end HydrovoltaicStreamingPotentialEvaporationElectricityModule
 
-/-! ## Module 86: Shattering "'Electricity From Thin Air' Is Impossible Without Light, Wind, or Temperature Difference" via Asymmetric Moisture-Sorption Hygroelectric (`Air-Gen` / `MEG`) Proton-Gradient Generators (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 86: Breaking "'Electricity From Thin Air' Is Impossible Without Light, Wind, or Temperature Difference" via Asymmetric Moisture-Sorption Hygroelectric (`Air-Gen` / `MEG`) Proton-Gradient Generators (`Init`-Only, Zero `Classical.choice`) -/
 
 section HygroelectricAtmosphericHumidityGradientMoistureGeneratorModule
 
@@ -2283,24 +2299,31 @@ theorem m86_open_air_steady_vapor_turnover_linear_energy_growth
        refuting "infinite perpetual free energy from static sealed air" while showing why open-air
        adsorption/desorption nanopore vapor turnover is essential for sustained continuous power! -/
 theorem invented_m86_finite_sorption_saturation_finite_energy_no_perpetual_motion
-    (E_chem P_chem P_elec I_load : Nat → F)
+    (E_chem V_chem V_load I_load : Nat → F)
     {dt R_ionic : F} (K : Nat)
     (h_dt_pos : (0 : F) < dt)
     (h_Rion_pos : (0 : F) < R_ionic)
-    (h_deplete : ∀ k : Nat, E_chem (k + 1) - E_chem k = -(dt * P_chem k))
-    (h_first_law : ∀ k : Nat, P_chem k = P_elec k + R_ionic * sq (I_load k))
-    (h_floor : (0 : F) ≤ E_chem K) : let W_elec : Nat → F := fun k => dt * P_elec k
+    (h_deplete : ∀ k : Nat, E_chem (k + 1) - E_chem k = -(dt * (V_chem k * I_load k)))
+    (h_kvl : ∀ k : Nat, V_chem k = V_load k + R_ionic * I_load k)
+    (h_floor : (0 : F) ≤ E_chem K) :
+    let P_elec : Nat → F := fun k => V_load k * I_load k
+    let W_elec : Nat → F := fun k => dt * P_elec k
     let Q_joule : Nat → F := fun k => dt * (R_ionic * sq (I_load k))
     (cumTrajectorySum W_elec K + cumTrajectorySum Q_joule K = E_chem 0 - E_chem K) ∧
     (cumTrajectorySum W_elec K ≤ E_chem 0) ∧
     (∀ K' : Nat, (0 : F) ≤ E_chem (K' + 1) → I_load 0 ≠ 0 →
       cumTrajectorySum W_elec (K' + 1) < E_chem 0) := by
   dsimp only
+  let P_elec : Nat → F := fun k => V_load k * I_load k
   let W_elec : Nat → F := fun k => dt * P_elec k
   let Q_joule : Nat → F := fun k => dt * (R_ionic * sq (I_load k))
+  have h_first_law : ∀ k : Nat, V_chem k * I_load k = P_elec k + R_ionic * sq (I_load k) := by
+    intro k
+    show V_chem k * I_load k = V_load k * I_load k + R_ionic * (I_load k * I_load k)
+    rw [h_kvl k, add_mul, mul_assoc R_ionic (I_load k) (I_load k)]
   have h_step_cons : ∀ k : Nat, (E_chem (k + 1) - E_chem k) + (W_elec k + Q_joule k) = 0 := by
     intro k
-    unfold W_elec Q_joule
+    show (E_chem (k + 1) - E_chem k) + (dt * P_elec k + dt * (R_ionic * sq (I_load k))) = 0
     rw [h_deplete k, h_first_law k, mul_add, neg_add_cancel]
   have h_traj : ∀ N : Nat,
       cumTrajectorySum W_elec N + cumTrajectorySum Q_joule N = E_chem 0 - E_chem N := by
@@ -2539,11 +2562,12 @@ def m86_hygroelectricEntropyProd (dt R_ionic I_load T_amb : F) : F :=
     whenever `I_load ≠ 0`, `ΔS_univ = 0 ↔ I_load = 0`, and exact Gibbs free-energy dissipation match
     `(dt * P_chem - dt * (R_load * sq I_load)) / T_amb = ΔS_univ`! -/
 theorem invented_m86_hygroelectric_clausius_second_law_entropy_positivity
-    {dt R_ionic R_load P_chem I_load T_amb : F}
+    {dt R_ionic R_load V_chem I_load T_amb : F}
     (h_dt_pos : (0 : F) < dt)
     (h_Rion_pos : (0 : F) < R_ionic)
     (h_Tamb_pos : (0 : F) < T_amb)
-    (h_first_law : P_chem = R_load * sq I_load + R_ionic * sq I_load) :
+    (h_kvl : V_chem = (R_load + R_ionic) * I_load) :
+    let P_chem := V_chem * I_load
     let dS_univ := m86_hygroelectricEntropyProd dt R_ionic I_load T_amb
     dS_univ = (dt * R_ionic * sq I_load) / T_amb ∧
     (0 : F) ≤ dS_univ ∧
@@ -2551,6 +2575,9 @@ theorem invented_m86_hygroelectric_clausius_second_law_entropy_positivity
     (dS_univ = 0 ↔ I_load = 0) ∧
     ((dt * P_chem - dt * (R_load * sq I_load)) / T_amb = dS_univ) := by
   dsimp only
+  have h_first_law : V_chem * I_load = R_load * sq I_load + R_ionic * sq I_load := by
+    rw [h_kvl, add_mul, add_mul, mul_assoc R_load I_load I_load, mul_assoc R_ionic I_load I_load]
+    rfl
   have h_dtR_pos : (0 : F) < dt * R_ionic := OrderedField.mul_pos h_dt_pos h_Rion_pos
   have h_nn : (0 : F) ≤ m86_hygroelectricEntropyProd dt R_ionic I_load T_amb :=
     m86_div_nonneg (mul_nonneg (le_of_lt h_dtR_pos) (sq_nonneg I_load)) h_Tamb_pos
@@ -2575,7 +2602,7 @@ theorem invented_m86_hygroelectric_clausius_second_law_entropy_positivity
     · intro h0
       unfold m86_hygroelectricEntropyProd sq
       rw [h0, mul_zero, mul_zero, div_eq_mul_inv, zero_mul]
-  have h_gibbs_match : (dt * P_chem - dt * (R_load * sq I_load)) / T_amb =
+  have h_gibbs_match : (dt * (V_chem * I_load) - dt * (R_load * sq I_load)) / T_amb =
       m86_hygroelectricEntropyProd dt R_ionic I_load T_amb := by
     unfold m86_hygroelectricEntropyProd
     rw [h_first_law, mul_add, add_comm (dt * (R_load * sq I_load)) _,
@@ -2912,7 +2939,7 @@ theorem invented_m86_concrete_protein_nanowire_half_volt_airgen_rational_witness
 
 end HygroelectricAtmosphericHumidityGradientMoistureGeneratorModule
 
-/-! ## Module 87: Resolving Faraday's Paradox & Shattering "Constant Magnetic Flux (`dΦ/dt = 0`) and Co-Rotating Magnets Cannot Generate Continuous Ripple-Free DC Electricity" via Homopolar Unipolar Lorentz Disk Generators (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 87: Resolving Faraday's Paradox & Breaking "Constant Magnetic Flux (`dΦ/dt = 0`) and Co-Rotating Magnets Cannot Generate Continuous Ripple-Free DC Electricity" via Homopolar Unipolar Lorentz Disk Generators (`Init`-Only, Zero `Classical.choice`) -/
 
 section FaradayHomopolarUnipolarConstantFluxDiskGeneratorModule
 
@@ -3223,7 +3250,7 @@ theorem m87_faraday_loop_emf_relative_formula
     3. **Case 2 (Disk still `0`, Magnet spins `w > 0`, Brushes still `0`)**: `E_loop = 0`
        (**spinning the axisymmetric magnet alone generates `0 V`**!),
     4. **Case 3 (Disk AND Magnet bolted together spinning as ONE solid piece `w_disk = w_mag = w > 0`,
-       Brushes still `0`)**: `E_loop > 0` (**generates FULL DC power identical to Case 1**, shattering
+       Brushes still `0`)**: `E_loop > 0` (**generates FULL DC power identical to Case 1**, breaking
        the naive "zero relative motion between magnet and disk implies zero EMF" dogma!)! -/
 theorem invented_m87_faraday_corotating_magnet_paradox_exact_three_case_resolution
     {w B_0 r_in r_out : F} (w_disk w_mag w_brush_loop : F)
@@ -3351,11 +3378,12 @@ def m87_flywheel_kinetic_energy (J_rot w : F) : F := (J_rot * sq w) / 2
     3. Whenever `J_rot > 0`, `dt > 0`, and `tau_brake_mid > 0`, the flywheel strictly decelerates
        (`w_1 < w_0`) during pulsed megampere discharge! -/
 theorem invented_m87_flywheel_kinetic_energy_storage_homopolar_discharge_balance
-    {J_rot w_0 w_1 dt B_0 r_in r_out I_mid R_load R_disk R_brush : F}
-    (h_euler : J_rot * (w_1 - w_0) = -(dt * m87_homopolar_braking_torque I_mid B_0 r_in r_out)) :
+    {J_rot w_0 dt B_0 r_in r_out I_mid R_load R_disk R_brush : F}
+    (hJ_ne : J_rot ≠ 0) :
+    let tau_brake_mid := m87_homopolar_braking_torque I_mid B_0 r_in r_out
+    let w_1 := w_0 - (dt / J_rot) * tau_brake_mid
     let w_mid := (w_1 + w_0) / 2
     let E_mid := m87_homopolar_dc_emf w_mid B_0 r_in r_out
-    let tau_brake_mid := m87_homopolar_braking_torque I_mid B_0 r_in r_out
     let P_elec_total := E_mid * I_mid
     (((J_rot * sq w_1) / 2 - (J_rot * sq w_0) / 2) + dt * P_elec_total = 0) ∧
     (E_mid = (R_load + (R_disk + R_brush)) * I_mid →
@@ -3363,9 +3391,14 @@ theorem invented_m87_flywheel_kinetic_energy_storage_homopolar_discharge_balance
         dt * (R_load * sq I_mid + (R_disk + R_brush) * sq I_mid)) ∧
     ((0 : F) < J_rot → (0 : F) < dt → (0 : F) < tau_brake_mid → w_1 < w_0) := by
   dsimp only
-  let w_mid := (w_1 + w_0) / 2
   let tau_mid := m87_homopolar_braking_torque I_mid B_0 r_in r_out
+  let w_1 := w_0 - (dt / J_rot) * tau_mid
+  let w_mid := (w_1 + w_0) / 2
   let E_mid := m87_homopolar_dc_emf w_mid B_0 r_in r_out
+  have h_euler : J_rot * (w_1 - w_0) = -(dt * tau_mid) := by
+    show J_rot * ((w_0 - (dt / J_rot) * tau_mid) - w_0) = -(dt * tau_mid)
+    rw [sub_eq_add_neg w_0 _, add_comm w_0 _, add_sub_cancel, mul_neg,
+        ← mul_assoc J_rot (dt / J_rot) tau_mid, mul_div_cancel_left dt hJ_ne]
   have h_dual : tau_mid * w_mid = E_mid * I_mid :=
     m87_homopolar_torque_speed_emf_current_duality w_mid I_mid B_0 r_in r_out
   have h_kin : (J_rot * sq w_1) / 2 - (J_rot * sq w_0) / 2 = -(dt * (E_mid * I_mid)) := by
@@ -4330,7 +4363,7 @@ theorem invented_m87_concrete_1tesla_faraday_disk_kiloampere_dc_witness :
 
 end FaradayHomopolarUnipolarConstantFluxDiskGeneratorModule
 
-/-! ## Module 88: Resolving Brillouin's Thermal-Diode Paradox & Shattering "Low-Grade Infrared Waste Heat Below Semiconductor Bandgaps Cannot Be Rectified Into DC Electricity" via Two-Temperature THz/IR `MIM` Tunneling Rectennas (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 88: Resolving Brillouin's Thermal-Diode Paradox & Breaking "Low-Grade Infrared Waste Heat Below Semiconductor Bandgaps Cannot Be Rectified Into DC Electricity" via Two-Temperature THz/IR `MIM` Tunneling Rectennas (`Init`-Only, Zero `Classical.choice`) -/
 
 section BrillouinThermalDiodeParadoxAndNonIsothermalMIMRectennaGeneratorModule
 
@@ -4541,40 +4574,58 @@ def m88_clausiusInflowEntropyRate (Q_ant_in Q_rect_in T_ant T_rect : F) : F :=
 /-- Isothermal Clausius collapse: when `T_ant = T_0` and `T_rect = T_0` under `Q_ant_in + Q_rect_in = P_DC_load`,
     the reservoir entropy rate collapses identically to `-(P_DC_load / T_0)`. -/
 theorem m88_isothermal_clausius_collapses_to_neg_power_over_temp
-    {Q_ant_in Q_rect_in P_DC_load T_ant T_rect T_0 : F}
-    (h_first_law : Q_ant_in + Q_rect_in = P_DC_load) (h_Ta : T_ant = T_0) (h_Tr : T_rect = T_0) :
+    {Q_ant_in Q_rect_in T_ant T_rect T_0 : F}
+    (h_Ta : T_ant = T_0) (h_Tr : T_rect = T_0) :
+    let P_DC_load := Q_ant_in + Q_rect_in;
     - Q_ant_in / T_ant - Q_rect_in / T_rect = -(P_DC_load / T_0) := by
+  dsimp only
   have hf_ant := m88_fraction_add_sub_neg_laws Q_ant_in Q_rect_in T_0
   calc - Q_ant_in / T_ant - Q_rect_in / T_rect
     _ = (-(Q_ant_in / T_0)) + (-(Q_rect_in / T_0)) := by rw [h_Ta, h_Tr, hf_ant.2.2, sub_eq_add_neg]
     _ = -((Q_ant_in + Q_rect_in) / T_0) := by rw [← neg_add, hf_ant.1]
-    _ = -(P_DC_load / T_0) := by rw [h_first_law]
 
 /-- **Flagship Theorem 88.1 (`invented_m88_brillouin_isothermal_thermal_noise_rectification_impossibility_nogo`)**:
     **Brillouin's Second-Law Diode Paradox Resolution!**
-    From First-Law energy balance (`Q_ant_in + Q_rect_in = P_DC_load`) and Clausius's Second Law
-    (`0 ≤ - Q_ant_in / T_ant - Q_rect_in / T_rect`), **whenever the antenna and nonlinear diode
-    rectifier sit at the SAME temperature `T_ant = T_rect = T_0 > 0`, net rectified DC electrical
-    power satisfies `P_DC_load ≤ 0`** (and `P_DC_load = 0`, `V_DC = 0` for any passive load `G_load > 0`).
-    No nonlinear diode, tunnel junction, or asymmetric ratchet can EVER rectify single-temperature
-    Johnson–Nyquist thermal noise into DC electricity! -/
+    From passive Ohmic antenna conductance `G_ant ≥ 0` and drift-diffusion diode `hd : IsDriftDiffusionDiode i_D`
+    under uniform bath equilibrium `T_ant = T_rect = T_0 > 0`, **net rectified DC electrical
+    power satisfies `P_DC_load = -(G_ant * sq v_ant + v_rect * i_D v_rect) ≤ 0`**,
+    `Q_ant_in + Q_rect_in = P_DC_load`, `0 ≤ - Q_ant_in / T_ant - Q_rect_in / T_rect`,
+    and `P_DC_load = 0`, `V_DC = 0` for any passive load `G_load > 0`. -/
 theorem invented_m88_brillouin_isothermal_thermal_noise_rectification_impossibility_nogo
-    {Q_ant_in Q_rect_in P_DC_load T_ant T_rect T_0 : F}
-    (h_first_law : Q_ant_in + Q_rect_in = P_DC_load)
-    (h_clausius : (0 : F) ≤ - Q_ant_in / T_ant - Q_rect_in / T_rect)
+    {G_ant v_ant v_rect T_ant T_rect T_0 : F}
+    {i_D : F → F}
+    (hG_ant : (0 : F) ≤ G_ant)
+    (hd : IsDriftDiffusionDiode i_D)
     (h_Ta : T_ant = T_0) (h_Tr : T_rect = T_0) (hT0 : (0 : F) < T_0) :
+    let Q_ant_in := -(G_ant * sq v_ant)
+    let Q_rect_in := -(v_rect * i_D v_rect)
+    let P_DC_load := -(G_ant * sq v_ant + v_rect * i_D v_rect)
+    (Q_ant_in + Q_rect_in = P_DC_load) ∧
+    ((0 : F) ≤ - Q_ant_in / T_ant - Q_rect_in / T_rect) ∧
     P_DC_load ≤ 0 ∧
     (∀ (G_load V_DC : F), (0 : F) ≤ G_load → P_DC_load = G_load * sq V_DC →
       P_DC_load = 0 ∧ ((0 : F) < G_load → V_DC = 0)) := by
-  have h_collapse := m88_isothermal_clausius_collapses_to_neg_power_over_temp h_first_law h_Ta h_Tr
-  rw [h_collapse] at h_clausius
-  have h_mul_T0 : (0 : F) * T_0 ≤ (-(P_DC_load / T_0)) * T_0 :=
-    ((m88_nonneg_mul_and_div_mono (F := F)).2.1) h_clausius (le_of_lt hT0)
-  rw [zero_mul, neg_mul, div_mul_cancel P_DC_load (ne_of_gt hT0)] at h_mul_T0
-  have h_nonpos : P_DC_load ≤ 0 := nonpos_of_neg_nonneg h_mul_T0
-  refine ⟨h_nonpos, ?_⟩
+  dsimp only
+  let Q_ant_in : F := -(G_ant * sq v_ant)
+  let Q_rect_in : F := -(v_rect * i_D v_rect)
+  let P_DC_load : F := -(G_ant * sq v_ant + v_rect * i_D v_rect)
+  have h_first_law : Q_ant_in + Q_rect_in = P_DC_load := (neg_add _ _).symm
+  have h_diss_nn : (0 : F) ≤ G_ant * sq v_ant + v_rect * i_D v_rect :=
+    add_nonneg (mul_nonneg hG_ant (sq_nonneg v_ant)) (diode_nonneg_power hd v_rect)
+  have h_nonpos : P_DC_load ≤ 0 := nonpos_of_neg_nonneg (by show (0 : F) ≤ -P_DC_load; unfold P_DC_load; rw [neg_neg]; exact h_diss_nn)
+  have h_collapse := m88_isothermal_clausius_collapses_to_neg_power_over_temp
+    (Q_ant_in := Q_ant_in) (Q_rect_in := Q_rect_in) h_Ta h_Tr
+  have h_clausius : (0 : F) ≤ - Q_ant_in / T_ant - Q_rect_in / T_rect := by
+    rw [h_collapse, h_first_law]
+    have h_eq : -(P_DC_load / T_0) = (G_ant * sq v_ant + v_rect * i_D v_rect) / T_0 := by
+      unfold P_DC_load
+      rw [div_eq_mul_inv, neg_mul, neg_neg, ← div_eq_mul_inv]
+    rw [h_eq]
+    exact ((m88_nonneg_mul_and_div_mono (F := F)).2.2) h_diss_nn hT0
+  refine ⟨h_first_law, h_clausius, h_nonpos, ?_⟩
   intro G_load V_DC hG_nn hP_load
   have h_nonneg : (0 : F) ≤ P_DC_load := by
+    change (0 : F) ≤ -(G_ant * sq v_ant + v_rect * i_D v_rect)
     rw [hP_load]
     exact mul_nonneg hG_nn (sq_nonneg V_DC)
   have hP_zero : P_DC_load = 0 := hyst_le_antisymm h_nonpos h_nonneg
@@ -4584,6 +4635,7 @@ theorem invented_m88_brillouin_isothermal_thermal_noise_rectification_impossibil
   | inl hlt =>
     have hne : V_DC ≠ 0 := fun h => OrderedField.lt_irrefl 0 (h ▸ hlt)
     have hP_pos : (0 : F) < P_DC_load := by
+      change (0 : F) < -(G_ant * sq v_ant + v_rect * i_D v_rect)
       rw [hP_load]; exact OrderedField.mul_pos hG_pos (sq_pos_of_ne_zero hne)
     rw [hP_zero] at hP_pos
     exact False.elim (OrderedField.lt_irrefl 0 hP_pos)
@@ -4592,6 +4644,7 @@ theorem invented_m88_brillouin_isothermal_thermal_noise_rectification_impossibil
     | inl heq => exact heq
     | inr hgt =>
       have hP_pos : (0 : F) < P_DC_load := by
+        change (0 : F) < -(G_ant * sq v_ant + v_rect * i_D v_rect)
         rw [hP_load]; exact OrderedField.mul_pos hG_pos (sq_pos_of_ne_zero (ne_of_gt hgt))
       rw [hP_zero] at hP_pos
       exact False.elim (OrderedField.lt_irrefl 0 hP_pos)
@@ -4677,7 +4730,7 @@ theorem invented_m88_detailed_balance_self_noise_offset_exact_cancellation_at_eq
   rw [hv_id, mul_comm p.g_1 v, ← mul_assoc]
   exact mul_nonneg (sq_nonneg v) (le_of_lt hg1)
 
-/-! ### Section 88.3: Shattering the Sub-Bandgap Waste-Heat Barrier & Cold-Sky Polarity Reversal -/
+/-! ### Section 88.3: Breaking the Sub-Bandgap Waste-Heat Barrier & Cold-Sky Polarity Reversal -/
 
 /-- Operating DC terminal voltage `V_load = I_sc / (g_1 + G_load)` across external load conductance `G_load`. -/
 def m88_mimLoadVoltage (p : m88_MIMTunnelRectifierParams F) (T_ant T_rect G_load : F) : F :=
@@ -4720,7 +4773,7 @@ theorem m88_mim_norton_load_kcl_operating_point
   exact ⟨h_kcl, h_pow⟩
 
 /-- **Flagship Theorem 88.3 (`invented_m88_two_temperature_subbandgap_infrared_rectenna_positive_dc_generation`)**:
-    **Shattering the Sub-Bandgap Waste-Heat Barrier!**
+    **Breaking the Sub-Bandgap Waste-Heat Barrier!**
     Whenever a THz/infrared nano-antenna radiatively couples to hot industrial/exhaust waste heat
     `T_hot > T_rect > 0` while the zero-bandgap (`E_gap_mim = 0`) `MIM` tunneling rectifier sits at `T_rect`
     (even when infrared photon energy `E_photon < E_gap_pv` yields `I_pv = 0` in semiconductor PV):
@@ -5008,12 +5061,16 @@ def m88_carnotEfficiency (T_hot T_rect : F) : F := (T_hot - T_rect) / T_hot
 /-- Exact Gouy–Stodola Exergy Identity under `Q_hot_rad = P_DC + Q_cold_sink`:
     `T_rect * (Q_cold_sink / T_rect - Q_hot_rad / T_hot) = Q_hot_rad * ((T_hot - T_rect) / T_hot) - P_DC`. -/
 theorem m88_rectenna_gouy_stodola_exergy_identity
-    {Q_hot_rad P_DC Q_cold_sink T_hot T_rect : F}
-    (h_first : Q_hot_rad = P_DC + Q_cold_sink) (hTh : T_hot ≠ 0) (hTr : T_rect ≠ 0) :
+    {P_DC Q_cold_sink T_hot T_rect : F}
+    (hTh : T_hot ≠ 0) (hTr : T_rect ≠ 0) :
+    let Q_hot_rad := P_DC + Q_cold_sink
     T_rect * (Q_cold_sink / T_rect - Q_hot_rad / T_hot) =
       Q_hot_rad * ((T_hot - T_rect) / T_hot) - P_DC := by
+  dsimp only
+  let Q_hot_rad : F := P_DC + Q_cold_sink
   have h_qc : Q_cold_sink = Q_hot_rad - P_DC := by
-    rw [h_first, add_comm P_DC Q_cold_sink, add_sub_cancel]
+    show Q_cold_sink = (P_DC + Q_cold_sink) - P_DC
+    rw [add_comm P_DC Q_cold_sink, add_sub_cancel]
   have h_carnot_split : (T_hot - T_rect) / T_hot = (1 : F) - T_rect / T_hot := by
     rw [(m88_fraction_add_sub_neg_laws T_hot T_rect T_hot).2.1, div_eq_mul_inv T_hot T_hot, mul_inv_cancel hTh]
   calc T_rect * (Q_cold_sink / T_rect - Q_hot_rad / T_hot)
@@ -5054,7 +5111,9 @@ theorem invented_m88_rectenna_two_bath_first_law_and_carnot_clausius_compliance
   have hThot : (0 : F) < T_hot := OrderedField.lt_trans hTrect h_lt
   have h_first : Q_hot_rad = P_DC + Q_cold_sink := by
     rw [h_ant_split, h_junc_split, h_sink_sum, add_assoc]
-  have h_gs := m88_rectenna_gouy_stodola_exergy_identity h_first (ne_of_gt hThot) (ne_of_gt hTrect)
+  have h_gs := m88_rectenna_gouy_stodola_exergy_identity
+    (P_DC := P_DC) (Q_cold_sink := Q_cold_sink) (ne_of_gt hThot) (ne_of_gt hTrect)
+  rw [← h_first] at h_gs
   have h_ds_eq :
       Q_cold_sink / T_rect - Q_hot_rad / T_hot =
       (Q_hot_rad * ((T_hot - T_rect) / T_hot) - P_DC) / T_rect :=
@@ -5436,16 +5495,16 @@ theorem m88_cumTrajectorySum_pos_and_mono_laws :
     & cumulative energy growth (`E_store 0 < E_store (k + 1)`), and cumulative Carnot compliance! -/
 theorem invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
     (p : m88_MIMTunnelRectifierParams F) (K : Nat)
-    (dt T_hot T_rect G_load E_store dQ_hot dQ_cold : Nat → F)
+    (dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op : Nat → F)
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
     (hdt : ∀ k : Nat, (0 : F) < dt k) (hTrect : ∀ k : Nat, (0 : F) < T_rect k)
     (h_hot : ∀ k : Nat, T_rect k < T_hot k) (hG : ∀ k : Nat, (0 : F) < G_load k)
+    (hGloss : ∀ k : Nat, (0 : F) ≤ G_loss k)
     (h_store : ∀ k : Nat,
       E_store (k + 1) - E_store k = dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
     (h_bath : ∀ k : Nat, (E_store (k + 1) - E_store k) + dQ_cold k = dQ_hot k)
-    (h_carnot_step : ∀ k : Nat,
-      dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) ≤
-        dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) :
+    (h_entropy : ∀ k : Nat,
+      dQ_cold k / T_rect k = dQ_hot k / T_hot k + (G_loss k * sq (V_op k)) / T_rect k) :
     let dE_dc := fun k : Nat => dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k)
     E_store K - E_store 0 = cumTrajectorySum dE_dc K ∧
     (E_store K - E_store 0) + cumTrajectorySum dQ_cold K = cumTrajectorySum dQ_hot K ∧
@@ -5455,6 +5514,55 @@ theorem invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
       cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K := by
   dsimp only
   let dE_dc := fun k : Nat => dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k)
+  have h_carnot_step : ∀ k : Nat,
+      dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) ≤
+        dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k) := by
+    intro k
+    have hTr_ne : T_rect k ≠ 0 := ne_of_gt (hTrect k)
+    have hTh_pos : (0 : F) < T_hot k := OrderedField.lt_trans (hTrect k) (h_hot k)
+    have hTh_ne : T_hot k ≠ 0 := ne_of_gt hTh_pos
+    have h_en_k : dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) + dQ_cold k = dQ_hot k := by
+      rw [← h_store k]; exact h_bath k
+    have h_qcold : dQ_cold k = (dQ_hot k / T_hot k) * T_rect k + G_loss k * sq (V_op k) := by
+      have hmul := congrArg (fun x => x * T_rect k) (h_entropy k)
+      dsimp only at hmul
+      rw [div_mul_cancel (dQ_cold k) hTr_ne, add_mul,
+          div_mul_cancel (G_loss k * sq (V_op k)) hTr_ne] at hmul
+      exact hmul
+    have h_carnot_id :
+        dQ_hot k - (dQ_hot k / T_hot k) * T_rect k =
+          dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k) := by
+      unfold m88_carnotEfficiency
+      calc dQ_hot k - (dQ_hot k / T_hot k) * T_rect k
+        _ = dQ_hot k * (T_hot k * inv (T_hot k)) - dQ_hot k * (T_rect k * inv (T_hot k)) := by
+            rw [mul_inv_cancel hTh_ne, mul_one, div_eq_mul_inv,
+                mul_assoc (dQ_hot k) (inv (T_hot k)) (T_rect k), mul_comm (inv (T_hot k)) (T_rect k)]
+        _ = dQ_hot k * (T_hot k * inv (T_hot k) - T_rect k * inv (T_hot k)) := (mul_sub _ _ _).symm
+        _ = dQ_hot k * ((T_hot k - T_rect k) * inv (T_hot k)) := by rw [← sub_mul]
+        _ = dQ_hot k * ((T_hot k - T_rect k) / T_hot k) := by rw [← div_eq_mul_inv]
+    have h_de : dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) = dQ_hot k - dQ_cold k := by
+      have hsub := congrArg (fun x => x - dQ_cold k) h_en_k
+      dsimp only at hsub
+      rw [add_sub_cancel] at hsub
+      exact hsub
+    have h_diff_eq :
+        dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k) -
+          dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) =
+        G_loss k * sq (V_op k) := by
+      let qt : F := (dQ_hot k / T_hot k) * T_rect k
+      let ls : F := G_loss k * sq (V_op k)
+      rw [← h_carnot_id, h_de, h_qcold]
+      change (dQ_hot k - qt) - (dQ_hot k - (qt + ls)) = ls
+      calc (dQ_hot k - qt) - (dQ_hot k - (qt + ls))
+        _ = (dQ_hot k + (-qt)) + (-(dQ_hot k) + (qt + ls)) := by
+            rw [sub_eq_add_neg (dQ_hot k - qt) _, sub_eq_add_neg (dQ_hot k) qt,
+                sub_eq_add_neg (dQ_hot k) (qt + ls), neg_add, neg_neg]
+        _ = (dQ_hot k + (-(dQ_hot k))) + ((-qt) + (qt + ls)) := add_add_add_comm _ _ _ _
+        _ = 0 + (((-qt) + qt) + ls) := by rw [add_neg_cancel, ← add_assoc (-qt) qt ls]
+        _ = ls := by rw [zero_add, neg_add_cancel, zero_add]
+    apply hyst_sub_nonneg_iff.mp
+    rw [h_diff_eq]
+    exact mul_nonneg (hGloss k) (sq_nonneg (V_op k))
   have hz : ∀ n : Nat, cumTrajectorySum (fun _ => (0 : F)) n = 0 := by
     intro n
     induction n with
@@ -5614,7 +5722,7 @@ theorem invented_m88_concrete_200c_exhaust_infrared_mim_rectenna_rational_witnes
 
 end BrillouinThermalDiodeParadoxAndNonIsothermalMIMRectennaGeneratorModule
 
-/-! ## Module 89: Shattering "Magnet-Free Static Conductors Without an External Power Supply Cannot Bootstrap Microvolt Stray Charge Into High-Voltage DC Power" via Parametric Variable-Elastance Pumps & Bennet's Exponential Electrostatic Doubler (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 89: Breaking "Magnet-Free Static Conductors Without an External Power Supply Cannot Bootstrap Microvolt Stray Charge Into High-Voltage DC Power" via Parametric Variable-Elastance Pumps & Bennet's Exponential Electrostatic Doubler (`Init`-Only, Zero `Classical.choice`) -/
 
 section ParametricVariableCapacitanceElectrostaticBennetDoublerHarvesterModule
 
@@ -6736,21 +6844,24 @@ def m89_cycle_parasitic_dissipation
        sink transfer equals `Q_diss`, and universe entropy production `ΔS_univ = Q_diss / T_amb ≥ 0`
        (strictly `0 < ΔS_univ` whenever `v_D1 ≠ 0`)! -/
 theorem invented_m89_parasitic_leakage_and_diode_drop_clausius_second_law
-    {dt R_sw i_sw G_leak v_cap v_D1 v_D2 T_amb W_mech W_elec_net C_th T_0 T_1 T_eff G_th : F}
+    {dt R_sw i_sw G_leak v_cap v_D1 v_D2 T_amb W_mech C_th T_0 T_1 T_eff G_th : F}
     {i_D : F → F}
     (hdt : (0 : F) < dt) (hR : (0 : F) ≤ R_sw) (hG : (0 : F) ≤ G_leak)
     (hd : IsDriftDiffusionDiode i_D) (hTamb : (0 : F) < T_amb)
-    (h_first_law : W_mech = W_elec_net + m89_cycle_parasitic_dissipation dt R_sw i_sw G_leak v_cap i_D v_D1 v_D2)
     (h_thermal : C_th * (T_1 - T_0) =
       m89_cycle_parasitic_dissipation dt R_sw i_sw G_leak v_cap i_D v_D1 v_D2 -
         dt * (G_th * (T_eff - T_amb))) :
     let Q_diss := m89_cycle_parasitic_dissipation dt R_sw i_sw G_leak v_cap i_D v_D1 v_D2
+    let W_elec_net := W_mech - Q_diss
     let dS_univ := Q_diss / T_amb
     ((0 : F) ≤ Q_diss ∧ (v_D1 ≠ 0 → (0 : F) < Q_diss)) ∧
     (W_mech - W_elec_net = Q_diss ∧ W_elec_net ≤ W_mech) ∧
     ((uThermal C_th T_1 T_amb - uThermal C_th T_0 T_amb) + qSinkStep dt G_th T_eff T_amb = Q_diss) ∧
     ((0 : F) ≤ dS_univ ∧ (v_D1 ≠ 0 → (0 : F) < dS_univ)) := by
   dsimp only
+  let Q_diss : F := m89_cycle_parasitic_dissipation dt R_sw i_sw G_leak v_cap i_D v_D1 v_D2
+  let W_elec_net : F := W_mech - Q_diss
+  have h_first_law : W_mech = W_elec_net + Q_diss := (sub_add_cancel W_mech Q_diss).symm
   have h_ohm_nn : (0 : F) ≤ R_sw * sq i_sw + G_leak * sq v_cap :=
     add_nonneg (mul_nonneg hR (sq_nonneg i_sw)) (mul_nonneg hG (sq_nonneg v_cap))
   have h_d1_nn : (0 : F) ≤ v_D1 * i_D v_D1 := diode_nonneg_power hd v_D1
@@ -7013,7 +7124,7 @@ theorem invented_m89_concrete_mems_4x_capacitance_swing_millivolt_to_hundred_vol
 
 end ParametricVariableCapacitanceElectrostaticBennetDoublerHarvesterModule
 
-/-! ## Module 90: Shattering "Zero Spatial Environmental Temperature Gradient (`∇T_env = 0`) Means Zero Thermoelectric or Pyroelectric Power" via Phase-Change Thermal-Inertia Breathing Engines & Olsen Pyroelectric Cycles (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 90: Breaking "Zero Spatial Environmental Temperature Gradient (`∇T_env = 0`) Means Zero Thermoelectric or Pyroelectric Power" via Phase-Change Thermal-Inertia Breathing Engines & Olsen Pyroelectric Cycles (`Init`-Only, Zero `Classical.choice`) -/
 
 section ThermalBreathingPhaseChangeDiurnalAmbientTemperatureSwingGeneratorModule
 
@@ -7368,7 +7479,7 @@ theorem m90_thermal_lag_closed_forms
     rw [m90_div_mul_eq_mul_div]; exact (eq_div_iff_mul_eq hD_ne).mpr h_core_eq
   exact ⟨h_mid_form, h_end_form, h_core_form⟩
 
-/-- **Flagship Theorem 2 (`invented_m90_temporal_to_spatial_thermal_lag_gradient_creation`)**: **Shattering the `∇T_env = 0` Folklore
+/-- **Flagship Theorem 2 (`invented_m90_temporal_to_spatial_thermal_lag_gradient_creation`)**: **Breaking the `∇T_env = 0` Folklore
     via 6-Face Thermal-Inertia Breathing**: Surround an internal thermal-mass / phase-change core (`C_th > 0`, initial equilibrium
     `T_core_0 = T_env_0`) on **ALL 6 faces** by a spatially uniform ambient environment (`∇T_env = 0` on all 3 spatial axes at both
     `t_0` and `t_1`) whose scalar air temperature changes over `dt > 0` across total shell conductance `K_shell > 0`: 1. Exact spatial
@@ -7890,14 +8001,16 @@ theorem m90_fourier_conduction_entropy_nonneg
 /-- Exact Gouy–Stodola Temporal Diurnal Carnot Lost-Work Identity: `Q_in * ((T_warm - T_cool) / T_warm) - W_elec = T_cool * (Q_out /
     T_cool - Q_in / T_warm)`. -/
 theorem m90_temporal_carnot_gouy_stodola_identity
-    {Q_in Q_out W_elec T_warm T_cool : F}
-    (hTw : T_warm ≠ 0) (hTc : T_cool ≠ 0) (h_first_law : W_elec = Q_in - Q_out) :
+    {Q_in Q_out T_warm T_cool : F}
+    (hTw : T_warm ≠ 0) (hTc : T_cool ≠ 0) :
+    let W_elec := Q_in - Q_out
     Q_in * ((T_warm - T_cool) / T_warm) - W_elec =
       T_cool * (Q_out / T_cool - Q_in / T_warm) := by
+  dsimp only
   apply eq_of_mul_right_cancel hTw
-  have h_lhs : (Q_in * ((T_warm - T_cool) / T_warm) - W_elec) * T_warm =
+  have h_lhs : (Q_in * ((T_warm - T_cool) / T_warm) - (Q_in - Q_out)) * T_warm =
       Q_out * T_warm - Q_in * T_cool := by
-    rw [h_first_law, sub_mul, mul_assoc Q_in _ T_warm, div_mul_cancel _ hTw,
+    rw [sub_mul, mul_assoc Q_in _ T_warm, div_mul_cancel _ hTw,
         mul_sub Q_in T_warm T_cool, sub_mul Q_in Q_out T_warm, sub_eq_add_neg (Q_in * T_warm - Q_in * T_cool) _,
         sub_eq_add_neg (Q_in * T_warm) (Q_in * T_cool),
         sub_eq_add_neg (Q_in * T_warm) (Q_out * T_warm), neg_add, neg_neg,
@@ -7941,26 +8054,35 @@ theorem invented_m90_thermal_breathing_first_law_calorimetric_energy_balance
     T_cool < T_warm`) with `W_elec_cycle = Q_in - Q_out` and `Q_in / T_warm ≤ Q_out / T_cool`, proves `ΔS_core_cycle = 0`, `0 ≤
     ΔS_univ_cycle`, and `W_elec_cycle ≤ Q_in * ((T_warm - T_cool) / T_warm)`! -/
 theorem invented_m90_thermal_breathing_clausius_second_law_entropy_positivity
-    (C_th T_core_init T_core_final T_ln Q_in Q_out W_elec_cycle T_warm T_cool : F)
+    (C_th T_core_init T_core_final T_ln Q_in T_warm T_cool sigma_irr : F)
     (h_periodic : T_core_final = T_core_init)
     (hTc_pos : (0 : F) < T_cool) (h_swing : T_cool < T_warm)
-    (h_first_law : W_elec_cycle = Q_in - Q_out)
-    (h_clausius : Q_in / T_warm ≤ Q_out / T_cool) :
+    (h_sigma : (0 : F) ≤ sigma_irr) :
+    let Q_out := T_cool * (Q_in / T_warm + sigma_irr)
+    let W_elec_cycle := Q_in - Q_out
     dSDeviceStep C_th T_core_init T_core_final T_ln = 0 ∧
     (0 : F) ≤ m90_cycle_universe_entropy
       C_th T_core_init T_core_final T_ln Q_in Q_out T_warm T_cool ∧
     W_elec_cycle ≤ Q_in * ((T_warm - T_cool) / T_warm) ∧
     ((0 : F) < (T_warm - T_cool) / T_warm ∧ (T_warm - T_cool) / T_warm < 1) := by
+  dsimp only
+  let Q_out : F := T_cool * (Q_in / T_warm + sigma_irr)
+  let W_elec_cycle : F := Q_in - Q_out
   have hTw_pos : (0 : F) < T_warm := OrderedField.lt_trans hTc_pos h_swing
   have h_dS_core : dSDeviceStep C_th T_core_init T_core_final T_ln = 0 := by
     unfold dSDeviceStep; rw [h_periodic, sub_self, mul_zero, div_eq_mul_inv, zero_mul]
-  have h_dS_nn : (0 : F) ≤ Q_out / T_cool - Q_in / T_warm := hyst_sub_nonneg_iff.mpr h_clausius
+  have h_dS_eq : Q_out / T_cool - Q_in / T_warm = sigma_irr := by
+    show (T_cool * (Q_in / T_warm + sigma_irr)) / T_cool - Q_in / T_warm = sigma_irr
+    rw [mul_comm T_cool _, mul_div_cancel_right _ (ne_of_gt hTc_pos), add_comm (Q_in / T_warm) sigma_irr, add_sub_cancel]
+  have h_dS_nn : (0 : F) ≤ Q_out / T_cool - Q_in / T_warm := by
+    rw [h_dS_eq]; exact h_sigma
   have h_univ_nn : (0 : F) ≤ m90_cycle_universe_entropy
       C_th T_core_init T_core_final T_ln Q_in Q_out T_warm T_cool := by
     unfold m90_cycle_universe_entropy; rw [h_dS_core, zero_add]; exact h_dS_nn
   have h_carnot : W_elec_cycle ≤ Q_in * ((T_warm - T_cool) / T_warm) := by
     apply hyst_sub_nonneg_iff.mp
-    rw [m90_temporal_carnot_gouy_stodola_identity (ne_of_gt hTw_pos) (ne_of_gt hTc_pos) h_first_law]
+    rw [m90_temporal_carnot_gouy_stodola_identity (Q_in := Q_in) (Q_out := Q_out)
+      (ne_of_gt hTw_pos) (ne_of_gt hTc_pos)]
     exact mul_nonneg (le_of_lt hTc_pos) h_dS_nn
   have h_eff_lt_one : (T_warm - T_cool) / T_warm < 1 := by
     apply lt_of_sub_pos
@@ -8406,7 +8528,7 @@ theorem invented_m90_concrete_desert_20k_diurnal_pcm_sensor_beacon_witness :
 
 end ThermalBreathingPhaseChangeDiurnalAmbientTemperatureSwingGeneratorModule
 
-/-! ## Module 91: Shattering the Passive Piezoelectric `C_p V_oc^2 / 2` Clamping Power Ceiling via Synchronized Switch Harvesting on Inductor (`SSHI`) Nonlinear Phase-Flip `10×+` Power Multiplication (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 91: Breaking the Passive Piezoelectric `C_p V_oc^2 / 2` Clamping Power Ceiling via Synchronized Switch Harvesting on Inductor (`SSHI`) Nonlinear Phase-Flip `10×+` Power Multiplication (`Init`-Only, Zero `Classical.choice`) -/
 
 section SynchronizedSwitchHarvestingOnInductorSSHIOver900PercentPiezoBoostModule
 
@@ -8700,7 +8822,7 @@ theorem m91_psshi_post_flip_slew_reduction {C_p gamma V_dc : F} (hCp : (0 : F) <
       _ = (((1 : F) + gamma) - 1) * (C_p * V_dc) := (sub_mul _ _ _).symm
       _ = gamma * (C_p * V_dc) := by rw [add_comm (1 : F) gamma, add_sub_cancel]
   rw [h_diff]; exact OrderedField.mul_pos hg0 (OrderedField.mul_pos hCp hVdc)
-/-- P-SSHI shatters the `V_dc = V_oc` passive clamping blackout: `(2 / (1 - gamma)) * V_oc > 2 * V_oc > V_oc`, and right at `V_dc = V_oc` (where standard bridge power is
+/-- P-SSHI violates the `V_dc = V_oc` passive clamping blackout: `(2 / (1 - gamma)) * V_oc > 2 * V_oc > V_oc`, and right at `V_dc = V_oc` (where standard bridge power is
     `0`), `E_psshi(V_oc) = (1 + gamma) * C_p * sq V_oc > 0`. -/
 theorem m91_psshi_cutoff_voltage_exceeds_two_voc {C_p V_oc gamma : F} (hCp : (0 : F) < C_p) (hVoc : (0 : F) < V_oc) (hg0 : (0 : F) < gamma)
     (hg1 : gamma < 1) : V_oc < (2 : F) * V_oc ∧ (2 : F) * V_oc < m91_v_dc_psshi_cutoff V_oc gamma ∧ m91_e_psshi C_p V_oc gamma V_oc = ((1 :
@@ -9819,7 +9941,7 @@ theorem invented_m91_concrete_gamma_0p8_tenfold_1000_percent_piezo_power_witness
 
 end SynchronizedSwitchHarvestingOnInductorSSHIOver900PercentPiezoBoostModule
 
-/-! ## Module 92: Shattering the "`50%` Maximum-Power-Transfer Efficiency Trap" Dogma in Electrical Generators via Over-Coupled Reactive Conjugate Cancellation, Lossless `DC-DC` Impedance Decoupling, & Pulsed Burst Extraction (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 92: Breaking the "`50%` Maximum-Power-Transfer Efficiency Trap" Dogma in Electrical Generators via Over-Coupled Reactive Conjugate Cancellation, Lossless `DC-DC` Impedance Decoupling, & Pulsed Burst Extraction (`Init`-Only, Zero `Classical.choice`) -/
 
 section ShatteringFiftyPercentMaximumPowerTransferEfficiencyDogmaModule
 
@@ -10309,7 +10431,7 @@ theorem m92_witness_arithmetic_identities (F : Type u) [OrderedField F] :
     rw [mul_mul_mul_comm (2 : F) (((4 : F) + 4) + 2) 2 (((4 : F) + 4) + 2), (m92_four_eq_two_mul_two ((1 : F))).1]
   exact ⟨h9_pos, h10_pos, h12_pos, h19_pos, h20_pos, h26_pos, h100_pos, h1_lt_9, h9_1_10, rfl, h26_id, rfl, h19_1_20, hsq20⟩
 
-/-! ### Section 92.3: The 12 Flagship Theorems Shattering the `50%` Generator Efficiency Dogma -/
+/-! ### Section 92.3: The 12 Flagship Theorems Breaking the `50%` Generator Efficiency Dogma -/
 
 /-- **Theorem 92.1 (`invented_m92_resistive_jacobi_maximum_power_fifty_percent_efficiency_trap`)**:
     **The Classical Resistive Jacobi `50%` Maximum-Power-Transfer Efficiency Trap & Exact Pareto Parabola.**
@@ -10516,7 +10638,7 @@ theorem invented_m92_square_root_free_universal_uncompensated_power_upper_bound
       (add_pos_of_nonneg_of_pos (sq_nonneg (R_L - c)) (sub_pos_of_lt h_sq_lt))
 
 /-- **Theorem 92.4 (`invented_m92_overcoupled_reactive_cancellation_simultaneously_beats_power_and_90pct_efficiency`)**:
-    **Shattering Both Sides of the Dogma Simultaneously via Over-Coupled Reactive Conjugate Cancellation.**
+    **Breaking Both Sides of the Dogma Simultaneously via Over-Coupled Reactive Conjugate Cancellation.**
     Cancel generator reactance `X_L = - X_s` and load by `R_L = k * R_s` (`k > 1`):
     1. Generator efficiency reaches `η_comp = k / (k + 1) > 1 / 2`, exceeding ANY target `1 - eps < η_comp < 1`
     (e.g. `90%`, `99%`!) whenever `(1 - eps) / eps < k`, and
@@ -11288,7 +11410,7 @@ theorem invented_m92_concrete_90pct_efficiency_2p34x_power_dominance_rational_wi
 
 end ShatteringFiftyPercentMaximumPowerTransferEfficiencyDogmaModule
 
-/-! ## Module 93: Shattering the Single-Junction Shockley–Queisser Sub-Bandgap & Thermalization Loss Ceiling via Back-Mirror Photon-Recycled Thermophotovoltaics (`TPV`), Two-Step Intermediate-Band Up-Conversion, & `K`-Junction Spectral Splitting (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 93: Breaking the Single-Junction Shockley–Queisser Sub-Bandgap & Thermalization Loss Ceiling via Back-Mirror Photon-Recycled Thermophotovoltaics (`TPV`), Two-Step Intermediate-Band Up-Conversion, & `K`-Junction Spectral Splitting (`Init`-Only, Zero `Classical.choice`) -/
 
 section ShockleyQueisserSubBandgapAndHotCarrierThermophotovoltaicBreakthroughModule
 
@@ -12396,14 +12518,17 @@ def m93_tpv_universe_entropy_production
     under First-Law balance `Q_fuel_in = P_elec + Q_parasitic_mirror + Q_cell_reject`,
     `ΔS_univ = (Q_fuel_in * ((T_h - T_c) / T_h) - P_elec) / T_c`. -/
 theorem m93_tpv_clausius_carnot_work_deficit
-    {Q_fuel_in P_elec Q_parasitic_mirror Q_cell_reject T_h T_c : F}
-    (hTh_ne : T_h ≠ 0) (hTc_ne : T_c ≠ 0)
-    (h_first_law : Q_fuel_in = P_elec + Q_parasitic_mirror + Q_cell_reject) :
+    {P_elec Q_parasitic_mirror Q_cell_reject T_h T_c : F}
+    (hTh_ne : T_h ≠ 0) (hTc_ne : T_c ≠ 0) :
+    let Q_fuel_in := P_elec + Q_parasitic_mirror + Q_cell_reject
     m93_tpv_universe_entropy_production Q_fuel_in Q_parasitic_mirror Q_cell_reject T_h T_c =
       (Q_fuel_in * ((T_h - T_c) / T_h) - P_elec) / T_c := by
+  dsimp only
+  let Q_fuel_in : F := P_elec + Q_parasitic_mirror + Q_cell_reject
   unfold m93_tpv_universe_entropy_production
   have h_rej_eq : Q_parasitic_mirror + Q_cell_reject = Q_fuel_in - P_elec := by
-    rw [h_first_law, add_assoc P_elec Q_parasitic_mirror Q_cell_reject,
+    show Q_parasitic_mirror + Q_cell_reject = (P_elec + Q_parasitic_mirror + Q_cell_reject) - P_elec
+    rw [add_assoc P_elec Q_parasitic_mirror Q_cell_reject,
         add_comm P_elec (Q_parasitic_mirror + Q_cell_reject), add_sub_cancel]
   rw [h_rej_eq]
   have h_q_th : Q_fuel_in / T_h = ((Q_fuel_in / T_h) * T_c) / T_c :=
@@ -12460,7 +12585,12 @@ theorem invented_m93_tpv_photon_recycling_first_law_and_clausius_second_law
         ← add_assoc (Phi_hi * q_V) (Phi_hi * E_hi - Phi_hi * q_V) _,
         add_comm (Phi_hi * q_V) (Phi_hi * E_hi - Phi_hi * q_V),
         sub_add_cancel (Phi_hi * E_hi) (Phi_hi * q_V)]
-  have h_gouy := m93_tpv_clausius_carnot_work_deficit (ne_of_gt hTh) (ne_of_gt hTc) h_first
+  have h_gouy := m93_tpv_clausius_carnot_work_deficit
+    (P_elec := Phi_hi * q_V)
+    (Q_parasitic_mirror := m93_tpv_parasitic_mirror_heat Phi_low E_low R_mir)
+    (Q_cell_reject := m93_tpv_cell_rejected_heat Phi_hi E_hi (Phi_hi * q_V))
+    (ne_of_gt hTh) (ne_of_gt hTc)
+  rw [← h_first] at h_gouy
   have h_eta_pos : (0 : F) < (T_h - T_c) / T_h := (m93_carnot_factor_properties hTc hThc).2.1
   have h_hi_work_le : Phi_hi * q_V ≤ (Phi_hi * E_hi) * ((T_h - T_c) / T_h) := by
     have h1 : Phi_hi * q_V ≤ Phi_hi * (E_g * ((T_h - T_c) / T_h)) :=
@@ -12703,7 +12833,7 @@ theorem invented_m93_concrete_95pct_mirror_tpv_60pct_efficiency_rational_witness
 
 end ShockleyQueisserSubBandgapAndHotCarrierThermophotovoltaicBreakthroughModule
 
-/-! ## Module 94: Shattering "Zero-Conductivity Plastic Insulators & Slow Sub-Hertz Motion Cannot Generate High-Voltage Power" via Maxwell Displacement-Current Triboelectric Nanogenerators (`TENG`) & Synchronous `V-Q` Charge-Pump Cycles (`TriboelectricContactElectrificationDisplacementCurrentGeneratorModule`) -/
+/-! ## Module 94: Breaking "Zero-Conductivity Plastic Insulators & Slow Sub-Hertz Motion Cannot Generate High-Voltage Power" via Maxwell Displacement-Current Triboelectric Nanogenerators (`TENG`) & Synchronous `V-Q` Charge-Pump Cycles (`TriboelectricContactElectrificationDisplacementCurrentGeneratorModule`) -/
 
 section TriboelectricContactElectrificationDisplacementCurrentGeneratorModule
 
@@ -13295,7 +13425,7 @@ theorem m94_vq_four_corner_cycle_completing_square
     exact m94_mul_div_mul_left _ (mul_ne_zero two_ne_zero (ne_of_gt heps)) (ne_of_gt hA)
   rw [h_first]
 
-/-- **Flagship Theorem 4 (`invented_m94_maximized_v_q_instantaneous_switch_rectangular_cycle_unbounded_gain`)**: **Shattering Capacitive
+/-- **Flagship Theorem 4 (`invented_m94_maximized_v_q_instantaneous_switch_rectangular_cycle_unbounded_gain`)**: **Breaking Capacitive
     Saturation (`V-Q` Maximized Cycle Breakthrough)**: 1. Holding the switch OPEN during separation `0 → x_max` (`Q = 0`) reaches full
     open-circuit peak voltage `V_peak = (sigma_T * x_max) / eps_0`, and switching `Q : 0 ↔ A * sigma_T` collapses air-gap field at both `x
     = x_max` and `x = 0` (`V_3 = V_4 = -(sigma_T * d_0) / eps_0`), 2. The closed `4`-corner `V-Q` cycle harvests `E_max_VQ = (A * sq
@@ -14180,27 +14310,41 @@ theorem invented_m95_equal_salinity_or_unselective_membrane_zero_emf_nogo
     and Clausius Second-Law `0 ≤ -(Q_absorbed / T0)` satisfies `W_elec ≤ 0` unconditionally
     (you CANNOT extract continuous DC electricity from uniform seawater alone without a second stream!). -/
 theorem invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo
-    {T0 W_elec Q_absorbed : F}
+    {V E : Nat} (G : CircuitGraph V E)
+    (g : Fin E → F) (φ J_port : Fin V → F) (i : Fin E → F)
+    {T0 V_nernst : F}
     (hT0 : (0 : F) < T0)
-    (h_first_law : W_elec = Q_absorbed)
-    (h_second_law : (0 : F) ≤ -(Q_absorbed / T0)) :
+    (hg : ∀ e : Fin E, (0 : F) ≤ g e)
+    (h_eq_bath : V_nernst = 0)
+    (h_ohm : ∀ e : Fin E, i e = g e * (coboundary G φ e + V_nernst))
+    (h_kcl : ∀ v : Fin V, divergence G i v = J_port v) :
+    let W_elec : F := -(dot (coboundary G φ) i)
+    (dot φ J_port = finSum E (fun e => g e * sq (coboundary G φ e))) ∧
+    ((0 : F) ≤ -(W_elec / T0)) ∧
     W_elec ≤ 0 := by
-  rw [h_first_law]
-  have h_q_over_t_nonpos : Q_absorbed / T0 ≤ 0 := nonpos_of_neg_nonneg h_second_law
-  have hT_ne : T0 ≠ 0 := ne_of_gt hT0
-  cases (le_iff_lt_or_eq (Q_absorbed / T0) 0).mp h_q_over_t_nonpos with
-  | inl hlt =>
-    have hm := mul_lt_mul_of_pos_right hlt hT0
-    rw [div_mul_cancel _ hT_ne, zero_mul] at hm
-    exact le_of_lt hm
-  | inr heq =>
-    have hq0 : Q_absorbed = 0 := by
-      calc Q_absorbed
-        _ = (Q_absorbed / T0) * T0 := (div_mul_cancel Q_absorbed hT_ne).symm
-        _ = 0 * T0 := by rw [heq]
-        _ = 0 := zero_mul T0
-    rw [hq0]
-    exact le_refl 0
+  dsimp only
+  have h_power_eq : dot (coboundary G φ) i = finSum E (fun e => g e * sq (coboundary G φ e)) := by
+    unfold dot sq
+    apply finSum_congr
+    intro e
+    rw [h_ohm e, h_eq_bath, add_zero, mul_comm (coboundary G φ e) (g e * coboundary G φ e),
+        mul_assoc (g e) (coboundary G φ e) (coboundary G φ e)]
+  have h_port_eq : dot φ J_port = dot (coboundary G φ) i := by
+    calc dot φ J_port
+      _ = dot φ (divergence G i) := finSum_congr (fun v => by rw [h_kcl v])
+      _ = dot (coboundary G φ) i := (discrete_green_gauss G φ i).symm
+  have h_diss_nn : (0 : F) ≤ dot (coboundary G φ) i := by
+    rw [h_power_eq]
+    exact finSum_nonneg E (fun e => g e * sq (coboundary G φ e))
+      (fun e => mul_nonneg (hg e) (sq_nonneg (coboundary G φ e)))
+  have h_sec_law : (0 : F) ≤ -((-(dot (coboundary G φ) i)) / T0) := by
+    have h_simp : -((-(dot (coboundary G φ) i)) / T0) = (dot (coboundary G φ) i) / T0 := by
+      rw [div_eq_mul_inv, neg_mul, neg_neg, ← div_eq_mul_inv]
+    rw [h_simp]
+    rw [div_eq_mul_inv]; exact mul_nonneg h_diss_nn (le_of_lt (inv_pos hT0))
+  have h_w_le : -(dot (coboundary G φ) i) ≤ 0 :=
+    nonpos_of_neg_nonneg (by rw [neg_neg]; exact h_diss_nn)
+  exact ⟨by rw [h_port_eq, h_power_eq], h_sec_law, h_w_le⟩
 
 /-- **Theorem 95.3 (Permselective CEM + AEM Opposite-Ion Charge Separation Breakthrough)**:
     When high-salinity seawater meets low-salinity river water (`0 < V_nernst`) across a
@@ -14424,10 +14568,13 @@ theorem invented_m95_gibbs_free_energy_of_mixing_first_law_balance
     `dS_univ = dS_mix - (W_dc / T0) = (W_gibbs - W_dc) / T0 = Q_irr / T0 ≥ 0`,
     and `0 < dS_univ` whenever irreversible internal dissipation `0 < Q_irr`! -/
 theorem invented_m95_isothermal_entropic_engine_clausius_second_law_compliance
-    {T0 W_gibbs W_dc Q_irr : F}
+    {T0 V_stack V_dc R_int I : F}
     (hT0 : (0 : F) < T0)
-    (h_first_law : W_gibbs = W_dc + Q_irr)
-    (hQirr : (0 : F) ≤ Q_irr) :
+    (h_Rint : (0 : F) ≤ R_int)
+    (h_kvl : V_stack = V_dc + R_int * I) :
+    let W_gibbs := V_stack * I
+    let W_dc    := V_dc * I
+    let Q_irr   := R_int * sq I
     let dS_mix  := W_gibbs / T0
     let dS_bath := -(W_dc / T0)
     let dS_univ := dS_mix + dS_bath
@@ -14435,13 +14582,17 @@ theorem invented_m95_isothermal_entropic_engine_clausius_second_law_compliance
     (0 : F) ≤ dS_univ ∧
     ((0 : F) < Q_irr → (0 : F) < dS_univ) := by
   dsimp only
+  have hQirr : (0 : F) ≤ R_int * sq I := mul_nonneg h_Rint (sq_nonneg I)
+  have h_first_law : V_stack * I = V_dc * I + R_int * sq I := by
+    rw [h_kvl, add_mul, mul_assoc R_int I I]
+    rfl
   have hT_ne : T0 ≠ 0 := ne_of_gt hT0
-  have h_eq : W_gibbs / T0 + (-(W_dc / T0)) = Q_irr / T0 := by
+  have h_eq : (V_stack * I) / T0 + (-((V_dc * I) / T0)) = (R_int * sq I) / T0 := by
     apply eq_of_mul_right_cancel hT_ne
     rw [add_mul, div_mul_cancel _ hT_ne, neg_mul, div_mul_cancel _ hT_ne,
         div_mul_cancel _ hT_ne, ← sub_eq_add_neg, h_first_law,
-        add_comm W_dc Q_irr, add_sub_cancel]
-  have h_nonneg : (0 : F) ≤ Q_irr / T0 := by
+        add_comm (V_dc * I) (R_int * sq I), add_sub_cancel]
+  have h_nonneg : (0 : F) ≤ (R_int * sq I) / T0 := by
     rw [div_eq_mul_inv]
     exact mul_nonneg hQirr (le_of_lt (inv_pos hT0))
   refine ⟨h_eq, ?_, ?_⟩
@@ -14450,7 +14601,7 @@ theorem invented_m95_isothermal_entropic_engine_clausius_second_law_compliance
     rw [h_eq]
     exact div_pos hQpos hT0
 
-/-- **Theorem 95.9 (Shattering the `50%` Gibbs Exergy Efficiency Myth in High-Impedance `RED` Operation)**:
+/-- **Theorem 95.9 (Breaking the `50%` Gibbs Exergy Efficiency Myth in High-Impedance `RED` Operation)**:
     For an ideal permselective stack (`V_stack > 0`), the Gibbs exergy-to-electricity efficiency
     `η_gibbs = P_dc / (I_stack * V_stack) = R_load / (R_stack + R_load)` strictly exceeds `1 / 2`
     whenever `R_stack < R_load`, and satisfies `1 - η_gibbs = R_stack / (R_stack + R_load)`! -/
@@ -14637,14 +14788,48 @@ theorem invented_m95_pressure_retarded_osmosis_vs_red_electrochemical_duality
     at `T0` in a `RED` stack producing DC electrical work `W_dc` (`0 ≤ W_dc ≤ dG_regen`), global
     cycle First-Law + Clausius Second-Law enforce `W_dc / Q_waste ≤ (T_hot - T0) / T_hot` (exact Carnot ceiling!). -/
 theorem invented_m95_closed_loop_solar_thermal_distillation_regenerated_osmotic_battery
-    {T_hot T0 Q_waste dG_regen W_dc : F}
+    {T_hot T0 Q_waste Q_cond sigma_distill W_dc : F}
     (hT0 : (0 : F) < T0) (h_lt : T0 < T_hot)
     (hQw : (0 : F) < Q_waste)
-    (h_red_bound : W_dc ≤ dG_regen)
-    (h_sep_carnot : dG_regen ≤ Q_waste * ((T_hot - T0) / T_hot)) :
+    (h_sigma : (0 : F) ≤ sigma_distill)
+    (h_distill_entropy : Q_cond / T0 = Q_waste / T_hot + sigma_distill)
+    (h_red_bound : W_dc ≤ Q_waste - Q_cond) :
     W_dc / Q_waste ≤ (T_hot - T0) / T_hot ∧ (0 : F) < (T_hot - T0) / T_hot := by
   have hTh : (0 : F) < T_hot := OrderedField.lt_trans hT0 h_lt
+  have hT0_ne : T0 ≠ 0 := ne_of_gt hT0
+  have hTh_ne : T_hot ≠ 0 := ne_of_gt hTh
   have hQw_ne : Q_waste ≠ 0 := ne_of_gt hQw
+  have h_qcond : Q_cond = (Q_waste / T_hot) * T0 + sigma_distill * T0 := by
+    have hmul := congrArg (fun x => x * T0) h_distill_entropy
+    dsimp only at hmul
+    rw [div_mul_cancel Q_cond hT0_ne, add_mul] at hmul
+    exact hmul
+  have h_carnot_id :
+      Q_waste - (Q_waste / T_hot) * T0 = Q_waste * ((T_hot - T0) / T_hot) := by
+    calc Q_waste - (Q_waste / T_hot) * T0
+      _ = Q_waste * (T_hot * inv T_hot) - Q_waste * (T0 * inv T_hot) := by
+          rw [mul_inv_cancel hTh_ne, mul_one, div_eq_mul_inv,
+              mul_assoc Q_waste (inv T_hot) T0, mul_comm (inv T_hot) T0]
+      _ = Q_waste * (T_hot * inv T_hot - T0 * inv T_hot) := (mul_sub _ _ _).symm
+      _ = Q_waste * ((T_hot - T0) * inv T_hot) := by rw [← sub_mul]
+      _ = Q_waste * ((T_hot - T0) / T_hot) := by rw [← div_eq_mul_inv]
+  have h_sep_carnot : Q_waste - Q_cond ≤ Q_waste * ((T_hot - T0) / T_hot) := by
+    apply hyst_sub_nonneg_iff.mp
+    have h_diff :
+        Q_waste * ((T_hot - T0) / T_hot) - (Q_waste - Q_cond) = sigma_distill * T0 := by
+      let qt : F := (Q_waste / T_hot) * T0
+      let ls : F := sigma_distill * T0
+      rw [← h_carnot_id, h_qcond]
+      change (Q_waste - qt) - (Q_waste - (qt + ls)) = ls
+      calc (Q_waste - qt) - (Q_waste - (qt + ls))
+        _ = (Q_waste + (-qt)) + (-(Q_waste) + (qt + ls)) := by
+            rw [sub_eq_add_neg (Q_waste - qt) _, sub_eq_add_neg Q_waste qt,
+                sub_eq_add_neg Q_waste (qt + ls), neg_add, neg_neg]
+        _ = (Q_waste + (-(Q_waste))) + ((-qt) + (qt + ls)) := add_add_add_comm _ _ _ _
+        _ = 0 + (((-qt) + qt) + ls) := by rw [add_neg_cancel, ← add_assoc (-qt) qt ls]
+        _ = ls := by rw [zero_add, neg_add_cancel, zero_add]
+    rw [h_diff]
+    exact mul_nonneg h_sigma (le_of_lt hT0)
   have h_le : W_dc ≤ Q_waste * ((T_hot - T0) / T_hot) := hyst_le_trans h_red_bound h_sep_carnot
   have h_eta : W_dc / Q_waste ≤ (T_hot - T0) / T_hot := by
     apply hyst_sub_nonneg_iff.mp
@@ -15112,50 +15297,48 @@ private theorem m96_finSum_succ_pos :
     entropy non-negativity (`0 ≤ (S_dev_1 - S_dev_0) - (Q_from_bath / T_0)`) force
     **`W_elec ≤ 0` unconditionally** (and `W_elec < 0` whenever `0 < dS_univ`)! -/
 theorem invented_m96_universal_single_equilibrium_bath_kelvin_planck_nogo
-    {T_0 U_0 U_1 S_dev_0 S_dev_1 W_elec Q_from_bath : F}
+    {V E : Nat} (G : CircuitGraph V E)
+    (g : Fin E → F) (φ : Fin V → F)
+    {T_0 : F}
     (hT0 : (0 : F) < T_0)
-    (h_cyclic_U : U_1 = U_0)
-    (h_cyclic_S : S_dev_1 = S_dev_0)
-    (h_first_law : (U_1 - U_0) + W_elec = Q_from_bath)
-    (h_clausius : (0 : F) ≤ (S_dev_1 - S_dev_0) - (Q_from_bath / T_0)) :
+    (hg : ∀ e : Fin E, (0 : F) ≤ g e) :
+    let i : Fin E → F := fun e => g e * coboundary G φ e
+    let W_elec : F := -(dot (coboundary G φ) i)
     W_elec ≤ 0 ∧
-    ((0 : F) < (S_dev_1 - S_dev_0) - (Q_from_bath / T_0) → W_elec < 0) := by
-  have hW_eq_Q : W_elec = Q_from_bath := by
-    rw [h_cyclic_U, sub_self, zero_add] at h_first_law
-    exact h_first_law
-  have h_cl_simp : (0 : F) ≤ -(Q_from_bath / T_0) := by
-    rw [h_cyclic_S, sub_self, sub_eq_add_neg, zero_add] at h_clausius
-    exact h_clausius
-  have hT_ne : T_0 ≠ 0 := ne_of_gt hT0
-  have hQ_over_T_np : Q_from_bath / T_0 ≤ 0 := nonpos_of_neg_nonneg h_cl_simp
-  have hW_le : W_elec ≤ 0 := by
-    rw [hW_eq_Q]
-    cases (le_iff_lt_or_eq (Q_from_bath / T_0) 0).mp hQ_over_T_np with
-    | inl hlt =>
-      have hm := mul_lt_mul_of_pos_right hlt hT0
-      rw [div_mul_cancel _ hT_ne, zero_mul] at hm
-      exact le_of_lt hm
-    | inr heq =>
-      have hq0 : Q_from_bath = 0 := by
-        calc Q_from_bath
-          _ = (Q_from_bath / T_0) * T_0 := (div_mul_cancel Q_from_bath hT_ne).symm
-          _ = 0 * T_0 := by rw [heq]
-          _ = 0 := zero_mul T_0
-      rw [hq0]
-      exact le_refl 0
-  refine ⟨hW_le, ?_⟩
+    (0 : F) ≤ -(W_elec / T_0) ∧
+    ((0 : F) < -(W_elec / T_0) → W_elec < 0) := by
+  dsimp only
+  let i : Fin E → F := fun e => g e * coboundary G φ e
+  let W_elec : F := -(dot (coboundary G φ) i)
+  have h_power_eq : dot (coboundary G φ) i = finSum E (fun e => g e * sq (coboundary G φ e)) := by
+    unfold dot sq
+    apply finSum_congr
+    intro e
+    show coboundary G φ e * (g e * coboundary G φ e) = g e * (coboundary G φ e * coboundary G φ e)
+    rw [mul_comm (coboundary G φ e) (g e * coboundary G φ e),
+        mul_assoc (g e) (coboundary G φ e) (coboundary G φ e)]
+  have h_diss_nn : (0 : F) ≤ dot (coboundary G φ) i := by
+    rw [h_power_eq]
+    exact finSum_nonneg E (fun e => g e * sq (coboundary G φ e))
+      (fun e => mul_nonneg (hg e) (sq_nonneg (coboundary G φ e)))
+  have hW_le : W_elec ≤ 0 :=
+    nonpos_of_neg_nonneg (by show (0 : F) ≤ -W_elec; unfold W_elec; rw [neg_neg]; exact h_diss_nn)
+  have h_cl_eq : -(W_elec / T_0) = (dot (coboundary G φ) i) / T_0 := by
+    unfold W_elec
+    rw [div_eq_mul_inv, neg_mul, neg_neg, ← div_eq_mul_inv]
+  have h_cl_nn : (0 : F) ≤ -(W_elec / T_0) := by
+    rw [h_cl_eq, div_eq_mul_inv]
+    exact mul_nonneg h_diss_nn (le_of_lt (inv_pos hT0))
+  refine ⟨hW_le, h_cl_nn, ?_⟩
   intro h_strict_S
-  rw [h_cyclic_S, sub_self, sub_eq_add_neg, zero_add] at h_strict_S
-  rw [hW_eq_Q]
-  have h_neg_pos : (0 : F) < (-Q_from_bath) / T_0 := by
-    have h_eq_neg : -(Q_from_bath / T_0) = (-Q_from_bath) / T_0 := by
-      rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
-    rw [← h_eq_neg]
-    exact h_strict_S
-  have hm := mul_lt_mul_of_pos_right h_neg_pos hT0
+  rw [h_cl_eq] at h_strict_S
+  have hT_ne : T_0 ≠ 0 := ne_of_gt hT0
+  have hm := mul_lt_mul_of_pos_right h_strict_S hT0
   rw [div_mul_cancel _ hT_ne, zero_mul] at hm
-  have h_lt := OrderedField.add_lt_add_left hm Q_from_bath
-  rw [add_zero, add_neg_cancel] at h_lt
+  have h_lt := OrderedField.add_lt_add_left hm W_elec
+  show W_elec < 0
+  have h_cancel : W_elec + dot (coboundary G φ) i = 0 := neg_add_cancel (dot (coboundary G φ) i)
+  rw [add_zero, h_cancel] at h_lt
   exact h_lt
 
 /-- **Theorem 96.2 (The Universal Hidden-Disequilibrium Loophole — Necessary & Sufficient Criterion)**:
@@ -15627,7 +15810,7 @@ theorem invented_m96_perpetual_motion_vs_dogma_breaker_sharp_dichotomy
     Explicitly instantiates a simultaneous non-vacuous rational witness over ANY `OrderedField F` verifying:
     1. All 14 dogma-breaking realms operating simultaneously (`V_oc = 2, R_int = 1, R_load = 1`) generate
        individual DC power `1 > 0` and positive total 14-realm microgrid power,
-    2. High-efficiency under-loaded transfer (`R_load = 4, R_int = 1`) shatters the `50%` efficiency dogma
+    2. High-efficiency under-loaded transfer (`R_load = 4, R_int = 1`) violates the `50%` efficiency dogma
        with `η = 4 / (1 + 4) = 4 / 5 > 1 / 2`,
     3. `SSHI` / conjugate reactive tuning (`X_s = 3, R_s + R_L = 1`) boosts real power by `10× > 9×` (`> 900%`!),
     4. `3`-stage electrostatic Bennet doubler (`r = 2`) multiplies initial seed energy `8×` (`2 * 2 * 2 = 8 > 1`), and

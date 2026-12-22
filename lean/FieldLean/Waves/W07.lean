@@ -22911,7 +22911,7 @@ theorem m172_four_junction_two_arm_double_harmonic_nogo
   exact sq_pos_of_ne_zero (ne_of_gt (add_pos ha2a ha2b))
 
 /-- **Theorem 8 (`m172_five_junction_quadrature_shunt_cancels_m1_m2_forces_m4`)**:
-    5-Element Quarter-Flux Quadrature + Shunt Breakthrough & Universal `m = 4` Obstruction:
+    5-Element Quarter-Flux Quadrature + Shunt Topology & Universal `m = 4` Obstruction:
     1. Placing two passive 2-element arms in `π/2` quadrature `(ub, vb) = (-va, ua)` with
        `(a1a, a1b) = (-3 g0, -4 g0)`, `a2a = a2b = h`, and adding ONE 5th single-harmonic
        shunt of amplitude `5 g0` at rational Pythagorean angle `((-3 ua + 4 va)/5, (-3 va - 4 ua)/5)`
@@ -24177,7 +24177,7 @@ end M172MultiLoopHodgeFluxGaugeChebyshevZ3Module
 
 
 
-/-! ## Module 173: Self-Dual Zero-Casimir Persistent DC Circulation & Potential Conservation Breaking in Closed Dihedral-Symmetric Lossless Rings -/
+/-! ## Module 173: Self-Dual Zero-Casimir Persistent DC Circulation & Potential Weighted Holonomy Balance Defect in Closed Dihedral-Symmetric Lossless Rings -/
 
 section M173SelfDualZeroCasimirPersistentDCModule
 
@@ -25428,14 +25428,14 @@ def m173_c4_mode_F2 (a b x1 y1 x2 : F) : F :=
    (m173_odd_cubic a b (m173_c4_x2 x1 x2) - m173_odd_cubic a b (m173_c4_x3 y1 x2))) / 4
 
 /-- **Public Theorem 11 (`m173_c4_quartic_anisotropy_and_angular_momentum_breaking_iff`)**:
-    **`N = 4` Quartic Anisotropy & Exact `iff` Shattering of Hidden `SO(2)` Angular Momentum**:
+    **`N = 4` Quartic Anisotropy & Exact `iff` Breaking of Hidden `SO(2)` Angular Momentum**:
     1. Unlike `N = 3` (`2 ∑ x_k^4 - (∑ x_k^2)^2 = 0`), on `C_4` the quartic isotropy defect equals
        `4 ∑ z_k^4 - (∑ z_k^2)^2 = 4 * ((x1^2 - y1^2)^2 + 8 * (x2^2 * (x1^2 + y1^2))) ≥ 0`
        (failing to factor through `(∑ z_k^2)^2`),
     2. On `y_1 = 0`, the `(x_1, x_2)` restoring-force cross-bivector torque obeys the exact factorization
        `2 * (x1 * F_2(x1, 0, x2) - x2 * F_1(x1, 0, x2)) = b * ((x1 * x2) * ((x1 - 2 * x2) * (x1 + 2 * x2)))`,
        and for non-degenerate modes (`x1 ≠ 0`, `x2 ≠ 0`, `x1 - 2 * x2 ≠ 0`, `x1 + 2 * x2 ≠ 0`) is
-       strictly non-zero **if and only if `b ≠ 0`**, shattering `SO(2)` angular-momentum conservation. -/
+       strictly non-zero **if and only if `b ≠ 0`**, breaking `SO(2)` angular-momentum conservation. -/
 theorem m173_c4_quartic_anisotropy_and_angular_momentum_breaking_iff
     (a b x1 y1 x2 : F) :
     let z0 := m173_c4_x0 x1 x2
@@ -26614,7 +26614,7 @@ private theorem m173_c4_itoh_abe_chiral_twin_step
          vanishing initial observable `I^(0)(A) = 0`, `I^(0)(B) = 0`,
       2. Exact multi-step Itoh-Abe energy balance `H_4(A, 0) = H_4(A, 1) = H_4(A, 2) = H_4(B, 0) = H_4(B, 1) = H_4(B, 2)`
          and full 4-node KCL / 4-edge Faraday KVL on `m173_c4_ring_graph`,
-      3. Simultaneous shattering of `N = 4` angular momentum (`L_4(A, 1) - L_4(A, 0) ≠ 0` and
+      3. Simultaneous breaking of `N = 4` angular momentum (`L_4(A, 1) - L_4(A, 0) ≠ 0` and
          `L_4(A, 2) - L_4(A, 0) ≠ 0`),
       4. Strictly positive net DC observable for Witness A (`0 < I_step_cum(A)` and `0 < I_node_cum(A)`)
          and exact opposite strictly negative net DC observable for iso-energetic Twin B
@@ -26696,7 +26696,7 @@ theorem m173_self_dual_primal_magnetic_and_dual_varactor_master_witness :
        m173_c4_hamiltonian_2mode C4 a4 g2 b4 x1_A0 x2_A0 p1_A0 p2_A0 ∧
      m173_c4_hamiltonian_2mode C4 a4 g2 b4 x1_A0 (-x2_A0) p1_A0 (-p2_A0) =
        m173_c4_hamiltonian_2mode C4 a4 g2 b4 x1_A0 x2_A0 p1_A0 p2_A0) ∧
-    -- Clause 4: Angular-momentum shattering on N = 4 + strict positive/negative self-dual DC observables
+    -- Clause 4: Angular-momentum breaking on N = 4 + strict positive/negative self-dual DC observables
     (m173_c4_ang_mom x1_A1 x2_A1 p1_A1 p2_A1 - m173_c4_ang_mom x1_A0 x2_A0 p1_A0 p2_A0 ≠ 0 ∧
      m173_c4_ang_mom x1_A2 x2_A2 p1_A2 p2_A2 - m173_c4_ang_mom x1_A0 x2_A0 p1_A0 p2_A0 ≠ 0 ∧
      (0 : F) < I_step_cum_A ∧ I_step_cum_B = -I_step_cum_A ∧ I_step_cum_B < 0 ∧

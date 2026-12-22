@@ -24,8 +24,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout web directory (sparse)
         uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: web
 
       - name: Prepare Pages artifact
         run: |

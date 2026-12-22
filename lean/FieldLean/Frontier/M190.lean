@@ -19793,7 +19793,7 @@ theorem m190_photovoltaic_multisystem_master_synthesis
 #print axioms AxiomaticCircuits.m190_s09_of_pvLoadCurrent_diff
 
 
-/-! ### Wave 2 PV Single-SKU COTS-Stock Synthesis Theorems -/
+/-! ### PV Single-SKU COTS-Stock Synthesis Theorems -/
 
 def m190_s06_fib : Nat → Nat
   | 0 => 0

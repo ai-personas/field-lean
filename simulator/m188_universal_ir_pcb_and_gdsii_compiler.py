@@ -648,9 +648,7 @@ def verify_lean_spec_zero_axiom(spec_path: Path) -> Dict[str, Any]:
         for t in public_thms
     )
     if has_prints:
-        proc = subprocess.run(
-            [lean_bin, "-DwarningAsError=true", str(spec_path)],
-            capture_output=True,
+        proc = subprocess.run(([shutil.which("lake"), "env", "lean", "-DwarningAsError=true", str(spec_path)] if (shutil.which("lake") and (Path(__file__).resolve().parents[1] / ".lake" / "build").exists()) else [lean_bin, "-DwarningAsError=true", str(spec_path)]), cwd=str(Path(__file__).resolve().parents[1]), capture_output=True,
             text=True,
             check=False,
         )
@@ -659,9 +657,7 @@ def verify_lean_spec_zero_axiom(spec_path: Path) -> Dict[str, Any]:
             harness = Path(tmpd) / f"_verify_{spec_path.name}"
             extra = "\n".join(f"#print axioms {ns_prefix}{t}" for t in public_thms)
             harness.write_text(f"{raw}\n{extra}\n", encoding="utf-8")
-            proc = subprocess.run(
-                [lean_bin, "-DwarningAsError=true", str(harness)],
-                capture_output=True,
+            proc = subprocess.run(([shutil.which("lake"), "env", "lean", "-DwarningAsError=true", str(harness)] if (shutil.which("lake") and (Path(__file__).resolve().parents[1] / ".lake" / "build").exists()) else [lean_bin, "-DwarningAsError=true", str(harness)]), cwd=str(Path(__file__).resolve().parents[1]), capture_output=True,
                 text=True,
                 check=False,
             )

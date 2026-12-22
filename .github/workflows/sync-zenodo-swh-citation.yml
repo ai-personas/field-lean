@@ -1,6 +1,9 @@
 name: Sync Zenodo DOI & Software Heritage Citation
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   release:
     types: [published]
   workflow_dispatch:
@@ -15,24 +18,59 @@ on:
         required: false
         default: false
 
-permissions:
-  contents: write
-
 concurrency:
-  group: sync-zenodo-swh-citation
+  group: sync-zenodo-swh-citation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  verify-citation-contract:
+    name: "Verify Zenodo DOI, SWHID & CITATION.cff Contract"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Sparse checkout citation metadata files
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            CITATION.cff
+            lakefile.toml
+            scripts/sync_zenodo_swh_citation.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Run fast citation contract verification
+        run: python3 scripts/sync_zenodo_swh_citation.py --check-contract
+
   sync-citation:
     name: "Record Zenodo DOI & SWHID in README, CITATION.cff & Release"
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
-      - name: Checkout main branch
+      - name: Sparse checkout main branch (fast fetch-depth 1)
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            CITATION.cff
+            lakefile.toml
+            scripts/sync_zenodo_swh_citation.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -59,7 +97,6 @@ jobs:
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "trigger_swh=${TRIGGER_SWH}" >> "$GITHUB_OUTPUT"
-          echo "Target release tag: ${TAG} (trigger_swh=${TRIGGER_SWH})"
 
       - name: Poll Zenodo/DataCite & Software Heritage and update files + Release notes
         id: sync
@@ -77,6 +114,9 @@ jobs:
             --timeout 600 \
             --interval 20 \
             "${EXTRA_ARGS[@]}"
+
+      - name: Re-verify citation contract before committing
+        run: python3 scripts/sync_zenodo_swh_citation.py --check-contract
 
       - name: Commit and push citation updates to main (if changed)
         run: |

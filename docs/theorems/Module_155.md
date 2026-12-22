@@ -1,9 +1,9 @@
 # Module 155: BREAKING DISCRETE NOETHER ENERGY CONSERVATION IN TIME-MODULATED `C(t), L(t)` REACTANCES & BREAKING MANLEY-ROWE PHOTON-NUMBER CONSERVATION IN NON-HERMITIAN PARAMETRIC MIXERS
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 186,281–187,847 of 241,193; `1,567` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **15 public + 24 private = 39 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_45_m155_parametric_noether_manley_rowe`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 5)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 186,281–187,847 of 241,193; `1,567` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **15 public + 24 private = 39 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_45_m155_parametric_noether_manley_rowe`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 5)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough

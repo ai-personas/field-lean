@@ -1,9 +1,9 @@
 # Module 154: DE RHAM COCHAIN TORSION (`∂₁ ∘ ∂₂* ≠ 0`) & OPEN-BOUNDARY STOKES APERTURE DEFECTS — BREAKING LOCAL CHARGE CONTINUITY & POYNTING ENERGY BALANCE
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 184,657–186,280 of 241,193; `1,624` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 13 private = 29 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_44_m154_torsion_stokes_poynting`, `pack_50_m160_wave12_master_synthesis` (`PHYSICAL_COTS`: 4, `HYBRID_ANALOG`: 1)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 184,657–186,280 of 241,193; `1,624` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 13 private = 29 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `5/5 PASS` across `pack_44_m154_torsion_stokes_poynting`, `pack_50_m160_wave12_master_synthesis` (`PHYSICAL_COTS`: 4, `HYBRID_ANALOG`: 1)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough
@@ -327,7 +327,7 @@ theorem m154_multistep_open_trajectory_energy_nonconservation {F : Type u} [Orde
 
 ### `m154_orthogonality_of_torsion_and_stokes_breaking` (`M154_T015`, Monolith Lines 185,801–185,808)
 
-**Summary**: On the explicit 2-cell digon cavity matrix family `m154_cavity2CellMatrix tau alpha_ap` (`N0=2, N1=2, N2=1, Nb=1`), cochain torsion and Stokes boundary flux evaluate in closed form to: - `torsionOp H 0 = tau * H 0` and `torsionOp H 1 = (-tau) * H 0`, - `inwardBoundaryFlux H E = -(alpha_ap * H 0 * E 1)`, proving that charge-continuity breaking (`tau ≠ 0`) and Poynting energy-conservation breaking (`alpha_ap ≠ 0`) are completely independent cohomological channels realizing all four quadrants `(0, 0)`, `(≠ 0, 0)`, `(0, ≠ 0)`, and `(≠ 0, ≠ 0)`.
+**Summary**: On the explicit 2-cell digon cavity matrix family `m154_cavity2CellMatrix tau alpha_ap` (`N0=2, N1=2, N2=1, Nb=1`), cochain torsion and Stokes boundary flux evaluate in closed form to: - `torsionOp H 0 = tau * H 0` and `torsionOp H 1 = (-tau) * H 0`, - `inwardBoundaryFlux H E = -(alpha_ap * H 0 * E 1)`, proving that charge-continuity breaking (`tau ≠ 0`) and Poynting energy-nonconservative open-system (`alpha_ap ≠ 0`) are completely independent cohomological channels realizing all four quadrants `(0, 0)`, `(≠ 0, 0)`, `(0, ≠ 0)`, and `(≠ 0, ≠ 0)`.
 
 ```lean
 theorem m154_orthogonality_of_torsion_and_stokes_breaking {F : Type u} [OrderedField F]

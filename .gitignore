@@ -15,6 +15,7 @@ dist/
 .ruff_cache/
 
 # Lean 4 / Lake
+.lake
 .lake/
 *.olean
 *.ilean
@@ -22,8 +23,9 @@ dist/
 *.hash
 lake-packages/
 
-# SPICE / ngspice
+# SPICE / ngspice & raw simulation dumps
 *.raw
+*.dat
 *.log
 *.out
 *.tmp
@@ -51,5 +53,20 @@ Thumbs.db
 *.swp
 *~
 
-# Large per-theorem PDF corpus (distributed as GitHub Release v1.76.0 assets & Zenodo)
+# Zero-binary Git tree (binaries distributed via GitHub Releases & Zenodo)
+**/*.zip
+graphics/*.jpg
+graphics/**/*.jpg
+graphics/*.jpeg
+graphics/**/*.jpeg
+graphics/*.png
+graphics/**/*.png
+papers/**/*.pdf
 papers/05_individual_theorem_pdfs/
+
+# Keep text manifests and LaTeX sources tracked
+!graphics/README.md
+!papers/MANIFEST.md
+!papers/06_latex_sources_and_directories/
+!papers/06_latex_sources_and_directories/*.tex
+!papers/06_latex_sources_and_directories/**/*.tex

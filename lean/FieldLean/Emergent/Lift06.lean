@@ -1123,4 +1123,161 @@ theorem lift06_orderedField_bridge_and_duality_transfer
 
 #print axioms AxiomaticCircuits.lift06_orderedField_bridge_and_duality_transfer
 
+/-! ## Section 7: Concrete Unconditional Nilpotent `Jet2` Instantiations (Wave 2 Slice 09) -/
+
+private theorem lift06_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
+    (hv : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := by
+  cases x with
+  | mk xv x1 x2 =>
+    cases y with
+    | mk yv y1 y2 =>
+      cases hv; cases h1; cases h2; rfl
+
+/-- Nilpotent Boltzmann exponential on `m186d_Jet2 R`:
+    `exp_nil(a + bε + cε²) := 1 + bε + (half · b²)ε²`. -/
+def lift06_jet2NilExp {R : Type u} (C : m177_CommRingCore R) (half : R)
+    (x : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.one, x.d1, C.mul half (C.mul x.d1 x.d1)⟩
+
+/-- Unconditional concrete habitation of `lift06_HomomorphicBoltzmannExpLaw`
+    on `disc_ringJet2CommRingCore C` (`C.add half half = C.one`). -/
+theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
+    (half : R) (hTwo : C.add half half = C.one) :
+    lift06_HomomorphicBoltzmannExpLaw (disc_ringJet2CommRingCore C) (lift06_jet2NilExp C half) := by
+  have hZero : lift06_jet2NilExp C half (disc_ringJet2Zero C) = disc_ringJet2One C := by
+    apply lift06_jet2_ext
+    · rfl
+    · rfl
+    · change C.mul half (C.mul C.zero C.zero) = C.zero
+      rw [lift06_ring_mul_zero C, lift06_ring_mul_zero C]
+  have hAdd : ∀ x y : m186d_Jet2 R,
+      lift06_jet2NilExp C half (disc_ringJet2Add C x y) =
+        disc_ringJet2Mul C (lift06_jet2NilExp C half x) (lift06_jet2NilExp C half y) := by
+    intro ⟨x0, x1, x2⟩ ⟨y0, y1, y2⟩
+    have hHalfTwo : ∀ a : R, C.mul half (C.add a a) = a := by
+      intro a
+      rw [C.left_distrib, ← lift06_ring_mul_add_right C, hTwo, C.one_mul]
+    apply lift06_jet2_ext
+    · change C.one = C.mul C.one C.one
+      exact (C.one_mul C.one).symm
+    · change C.add x1 y1 = C.add (C.mul C.one y1) (C.mul x1 C.one)
+      rw [C.one_mul, C.mul_one, C.add_comm]
+    · change C.mul half (C.mul (C.add x1 y1) (C.add x1 y1)) =
+             C.add (C.add (C.mul C.one (C.mul half (C.mul y1 y1))) (C.mul x1 y1))
+                   (C.mul (C.mul half (C.mul x1 x1)) C.one)
+      rw [C.one_mul, C.mul_one]
+      have hSq : C.mul (C.add x1 y1) (C.add x1 y1) =
+          C.add (C.add (C.mul x1 x1) (C.mul y1 y1))
+                (C.add (C.mul x1 y1) (C.mul x1 y1)) := by
+        rw [lift06_ring_mul_add_right C, C.left_distrib, C.left_distrib, C.mul_comm y1 x1,
+            C.add_comm (C.mul x1 y1) (C.mul y1 y1),
+            lift06_ring_add_swap_mid C (C.mul x1 x1) (C.mul x1 y1) (C.mul y1 y1) (C.mul x1 y1)]
+      rw [hSq, C.left_distrib, C.left_distrib, hHalfTwo]
+      let pX := C.mul half (C.mul x1 x1)
+      let pY := C.mul half (C.mul y1 y1)
+      let pXY := C.mul x1 y1
+      change C.add (C.add pX pY) pXY = C.add (C.add pY pXY) pX
+      rw [C.add_assoc, C.add_comm pX (C.add pY pXY)]
+  exact { exp_zero := hZero, exp_add := hAdd }
+
+/-- Nilpotent trigonometric sine on `m186d_Jet2 R`: `sin_nil(a + bε + cε²) := bε`. -/
+def lift06_jet2NilSin {R : Type u} (C : m177_CommRingCore R) (x : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.zero, x.d1, C.zero⟩
+
+/-- Nilpotent trigonometric cosine on `m186d_Jet2 R`:
+    `cos_nil(a + bε + cε²) := 1 - (half · b²)ε²`. -/
+def lift06_jet2NilCos {R : Type u} (C : m177_CommRingCore R) (half : R)
+    (x : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.one, C.zero, C.neg (C.mul half (C.mul x.d1 x.d1))⟩
+
+/-- Nilpotent hyperbolic tangent on `m186d_Jet2 R`: `tanh_nil(a + bε + cε²) := bε`. -/
+def lift06_jet2NilTanh {R : Type u} (C : m177_CommRingCore R) (x : m186d_Jet2 R) : m186d_Jet2 R :=
+  ⟨C.zero, x.d1, C.zero⟩
+
+/-- Concrete nilpotent Josephson trigonometric & Brillouin tanh laws on `m186d_Jet2 R`. -/
+theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R)
+    (half : R) (hTwo : C.add half half = C.one) :
+    let J := disc_ringJet2CommRingCore C
+    let sinJ := lift06_jet2NilSin C
+    let cosJ := lift06_jet2NilCos C half
+    let tanhJ := lift06_jet2NilTanh C
+    lift06_BrillouinTanhLaw J tanhJ ∧
+    (sinJ J.zero = J.zero ∧ cosJ J.zero = J.one) ∧
+    (∀ φ : m186d_Jet2 R, J.add (J.mul (sinJ φ) (sinJ φ)) (J.mul (cosJ φ) (cosJ φ)) = J.one) ∧
+    (∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
+      J.sub (J.sub J.one (cosJ φ1)) (J.sub J.one (cosJ φ0)) =
+        J.mul (J.mul (sinJ (J.mul (disc_ringJet2Const C half) (J.add φ0 φ1))) J.one)
+              (J.sub φ1 φ0)) := by
+  have hTanh : lift06_BrillouinTanhLaw (disc_ringJet2CommRingCore C) (lift06_jet2NilTanh C) :=
+    ⟨rfl⟩
+  have hSin0 : lift06_jet2NilSin C (disc_ringJet2Zero C) = disc_ringJet2Zero C := rfl
+  have hCos0 : lift06_jet2NilCos C half (disc_ringJet2Zero C) = disc_ringJet2One C := by
+    apply lift06_jet2_ext
+    · rfl
+    · rfl
+    · change C.neg (C.mul half (C.mul C.zero C.zero)) = C.zero
+      rw [lift06_ring_mul_zero C, lift06_ring_mul_zero C, lift06_ring_neg_zero C]
+  have hPyth : ∀ φ : m186d_Jet2 R,
+      disc_ringJet2Add C
+        (disc_ringJet2Mul C (lift06_jet2NilSin C φ) (lift06_jet2NilSin C φ))
+        (disc_ringJet2Mul C (lift06_jet2NilCos C half φ) (lift06_jet2NilCos C half φ)) =
+      disc_ringJet2One C := by
+    intro ⟨a, b, c⟩
+    apply lift06_jet2_ext
+    · change C.add (C.mul C.zero C.zero) (C.mul C.one C.one) = C.one
+      rw [lift_ring_zero_mul C, C.one_mul, C.zero_add]
+    · change C.add (C.add (C.mul C.zero b) (C.mul b C.zero))
+                   (C.add (C.mul C.one C.zero) (C.mul C.zero C.one)) = C.zero
+      rw [lift_ring_zero_mul C, lift06_ring_mul_zero C, lift06_ring_mul_zero C,
+          lift_ring_zero_mul C, C.add_zero, C.add_zero]
+    · change C.add (C.add (C.add (C.mul C.zero C.zero) (C.mul b b)) (C.mul C.zero C.zero))
+                   (C.add (C.add (C.mul C.one (C.neg (C.mul half (C.mul b b))))
+                                 (C.mul C.zero C.zero))
+                          (C.mul (C.neg (C.mul half (C.mul b b))) C.one)) = C.zero
+      rw [lift_ring_zero_mul C, C.zero_add, C.add_zero, C.one_mul, C.add_zero, C.mul_one]
+      rw [← lift06_ring_neg_add C, ← lift06_ring_mul_add_right C, hTwo, C.one_mul, C.add_neg_cancel]
+  have hSecant : ∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
+      disc_ringJet2Sub C (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ1))
+                         (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ0)) =
+        disc_ringJet2Mul C
+          (disc_ringJet2Mul C
+            (lift06_jet2NilSin C (disc_ringJet2Mul C (disc_ringJet2Const C half) (disc_ringJet2Add C φ0 φ1)))
+            (disc_ringJet2One C))
+          (disc_ringJet2Sub C φ1 φ0) := by
+    intro ⟨a0, b0, c0⟩ ⟨a1, b1, c1⟩ hval
+    have hValSub : C.sub a1 a0 = C.zero := by
+      dsimp at hval
+      rw [hval, C.sub_def, C.add_neg_cancel]
+    have hMulOne :
+        disc_ringJet2Mul C
+          (lift06_jet2NilSin C
+            (disc_ringJet2Mul C (disc_ringJet2Const C half) (disc_ringJet2Add C ⟨a0, b0, c0⟩ ⟨a1, b1, c1⟩)))
+          (disc_ringJet2One C) =
+        lift06_jet2NilSin C
+          (disc_ringJet2Mul C (disc_ringJet2Const C half) (disc_ringJet2Add C ⟨a0, b0, c0⟩ ⟨a1, b1, c1⟩)) :=
+      (disc_ringJet2CommRingCore C).mul_one _
+    rw [hMulOne]
+    apply lift06_jet2_ext
+    · change C.sub (C.sub C.one C.one) (C.sub C.one C.one) = C.mul C.zero (C.sub a1 a0)
+      rw [C.sub_def, C.add_neg_cancel, lift_ring_zero_mul C]
+    · change C.sub (C.sub C.zero C.zero) (C.sub C.zero C.zero) =
+             C.add (C.mul C.zero (C.sub b1 b0))
+                   (C.mul (C.add (C.mul half (C.add b0 b1)) (C.mul C.zero (C.add a0 a1))) (C.sub a1 a0))
+      rw [hValSub, lift_ring_zero_mul C, lift06_ring_mul_zero C, C.add_zero, C.sub_def, C.add_neg_cancel]
+    · change C.sub (C.sub C.zero (C.neg (C.mul half (C.mul b1 b1))))
+                   (C.sub C.zero (C.neg (C.mul half (C.mul b0 b0)))) =
+             C.add (C.add (C.mul C.zero (C.sub c1 c0))
+                          (C.mul (C.add (C.mul half (C.add b0 b1)) (C.mul C.zero (C.add a0 a1)))
+                                 (C.sub b1 b0)))
+                   (C.mul C.zero (C.sub a1 a0))
+      rw [C.sub_def (C.zero) _, C.zero_add, lift06_ring_neg_neg C,
+          C.sub_def (C.zero) _, C.zero_add, lift06_ring_neg_neg C,
+          lift_ring_zero_mul C, C.zero_add, lift_ring_zero_mul C, C.add_zero,
+          lift_ring_zero_mul C, C.add_zero,
+          C.mul_assoc, lift06_ring_diff_of_sq C b0 b1, lift06_ring_mul_sub C]
+  exact ⟨hTanh, ⟨hSin0, hCos0⟩, hPyth, hSecant⟩
+
+#print axioms AxiomaticCircuits.lift06_jet2_nil_exp_hom
+#print axioms AxiomaticCircuits.lift06_jet2_nil_trig_and_tanh_laws
+
 end AxiomaticCircuits

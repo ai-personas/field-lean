@@ -5589,17 +5589,17 @@ def test_t189_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
 
 def test_t189_50_fifty_theorem_sync_rtl_sta_cts_mixed_signal_gdsii_capstone() -> None:
     """T189.50 (`m189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone`):
-    10-pillar end-to-end Grand Capstone certificate AND repository `lean/modules/Module_189.lean`
+    10-pillar end-to-end Grand Capstone certificate AND repository `lean/FieldLean/Frontier/M189.lean`
     50-theorem declaration audit when run inside the FieldLean repository.
     """
-    # 0. Verify all 50 `theorem m189_*` declarations in `lean/modules/Module_189.lean` when in repo
+    # 0. Verify all 50 `theorem m189_*` declarations in `lean/FieldLean/Frontier/M189.lean` when in repo
     assert len(_p2_M189_ALL_50_THEOREMS) == 50
     assert len(set(_p2_M189_ALL_50_THEOREMS)) == 50
 
     here = Path(__file__).resolve()
     candidate_paths = [
-        here.parents[2] / "lean" / "modules" / "Module_189.lean",
-        Path.cwd() / "lean" / "modules" / "Module_189.lean",
+        here.parents[2] / "lean" / "FieldLean" / "Frontier" / "M189.lean",
+        Path.cwd() / "lean" / "FieldLean" / "Frontier" / "M189.lean",
     ]
     lean_mod_path = next((p for p in candidate_paths if p.is_file()), None)
     if lean_mod_path is not None:

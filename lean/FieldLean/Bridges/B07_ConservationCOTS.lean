@@ -10,7 +10,7 @@ universe u
 /-!
 ================================================================================
 BRIDGE B07 (`FieldLean.Bridges.B07_ConservationCOTS`):
-WAVE-12 CONSERVATION-BREAKING DICHOTOMY (`M153–M160`) ↔ UNIVERSAL RING ADJOINT
+WAVE-12 NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH DICHOTOMY (`M153–M160`) ↔ UNIVERSAL RING ADJOINT
 DEFECT & TELLEGEN COHOMOLOGY, PLUS WAVE-13 COTS GYRATOR CLOCKS (`M161–M174`)
 (`Modules M153–M174` ↔ `FieldLean.UniversalMath` & `FieldLean.Categorical`)
 ================================================================================

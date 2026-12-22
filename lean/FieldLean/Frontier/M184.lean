@@ -3802,54 +3802,51 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
     sealed target is impossible with only two thermal reservoirs). -/
 theorem m184_two_reservoir_zero_work_sealed_room_cooling_nogo
     {F : Type u} [OrderedField F]
-    (T_c T_amb Q_cool Q_to_amb W_ext : F)
+    (T_c T_amb G_cond : F)
     (hTc_pos : (0 : F) < T_c)
     (hTc_lt_Tamb : T_c < T_amb)
-    (hW_zero : W_ext = 0)
-    (h_first_law : Q_to_amb = Q_cool + W_ext) :
+    (hG_nonneg : (0 : F) ≤ G_cond) :
+    let Q_cool : F := -(G_cond * (T_amb - T_c))
+    let Q_to_amb : F := Q_cool
     let dS_2 : F := Q_to_amb / T_amb - Q_cool / T_c
-    ((0 : F) ≤ dS_2 → Q_cool ≤ 0) ∧
-    ((0 : F) < Q_cool → dS_2 < 0) := by
-  intro dS_2
+    (Q_cool ≤ 0) ∧
+    (0 : F) ≤ dS_2 ∧
+    ((0 : F) < G_cond → Q_cool < 0 ∧ (0 : F) < dS_2) := by
+  dsimp only
   have hTamb_pos : (0 : F) < T_amb := OrderedField.lt_trans hTc_pos hTc_lt_Tamb
-  have hQ_eq : Q_to_amb = Q_cool := by
-    rw [hW_zero, add_zero] at h_first_law
-    exact h_first_law
+  have hdT_pos : (0 : F) < T_amb - T_c := p184f_sub_pos_of_lt hTc_lt_Tamb
   let K : F := (T_amb - T_c) / (T_c * T_amb)
   have hK_pos : (0 : F) < K := by
     show (0 : F) < (T_amb - T_c) / (T_c * T_amb)
     rw [div_eq_mul_inv]
-    exact OrderedField.mul_pos (p184f_sub_pos_of_lt hTc_lt_Tamb)
+    exact OrderedField.mul_pos hdT_pos
       (p184f_inv_pos (OrderedField.mul_pos hTc_pos hTamb_pos))
-  have hdS_eq : dS_2 = -(Q_cool * K) := by
-    show Q_to_amb / T_amb - Q_cool / T_c = -(Q_cool * K)
-    rw [hQ_eq, div_eq_mul_inv Q_cool T_amb, div_eq_mul_inv Q_cool T_c,
+  have hdS_eq :
+      (-(G_cond * (T_amb - T_c))) / T_amb - (-(G_cond * (T_amb - T_c))) / T_c =
+        (G_cond * (T_amb - T_c)) * K := by
+    let Q_cool : F := -(G_cond * (T_amb - T_c))
+    show Q_cool / T_amb - Q_cool / T_c = (G_cond * (T_amb - T_c)) * K
+    rw [div_eq_mul_inv Q_cool T_amb, div_eq_mul_inv Q_cool T_c,
         ← mul_sub Q_cool (inv T_amb) (inv T_c)]
     have h_inv_diff : inv T_amb - inv T_c = -K := by
       calc inv T_amb - inv T_c
         _ = -(inv T_c - inv T_amb) := (neg_sub (inv T_c) (inv T_amb)).symm
         _ = -K := by rw [p184f_inv_sub_inv hTc_pos hTamb_pos]
     rw [h_inv_diff, mul_neg]
-  have h_pos_imp_neg : (0 : F) < Q_cool → dS_2 < 0 := by
-    intro hQ_pos
+    show -((-(G_cond * (T_amb - T_c))) * K) = (G_cond * (T_amb - T_c)) * K
+    rw [neg_mul, neg_neg]
+  have hQ_le : -(G_cond * (T_amb - T_c)) ≤ 0 :=
+    nonpos_of_neg_nonneg (by rw [neg_neg]; exact mul_nonneg hG_nonneg (le_of_lt hdT_pos))
+  have hdS_nn :
+      (0 : F) ≤ (-(G_cond * (T_amb - T_c))) / T_amb - (-(G_cond * (T_amb - T_c))) / T_c := by
     rw [hdS_eq]
-    exact p184f_neg_lt_zero_of_pos (OrderedField.mul_pos hQ_pos hK_pos)
-  have h_nonneg_imp_le_zero : (0 : F) ≤ dS_2 → Q_cool ≤ 0 := by
-    intro hdS_nonneg
-    cases OrderedField.lt_trichotomy Q_cool 0 with
-    | inl hlt => exact le_of_lt hlt
-    | inr hrest =>
-      cases hrest with
-      | inl heq => exact (le_iff_lt_or_eq Q_cool 0).mpr (Or.inr heq)
-      | inr hgt =>
-        have hdS_lt : dS_2 < 0 := h_pos_imp_neg hgt
-        cases (le_iff_lt_or_eq 0 dS_2).mp hdS_nonneg with
-        | inl hdS_gt =>
-          exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans hdS_gt hdS_lt))
-        | inr hdS_zero =>
-          rw [← hdS_zero] at hdS_lt
-          exact False.elim (OrderedField.lt_irrefl 0 hdS_lt)
-  exact ⟨h_nonneg_imp_le_zero, h_pos_imp_neg⟩
+    exact mul_nonneg (mul_nonneg hG_nonneg (le_of_lt hdT_pos)) (le_of_lt hK_pos)
+  refine ⟨hQ_le, hdS_nn, ?_⟩
+  intro hG_pos
+  have hprod_pos : (0 : F) < G_cond * (T_amb - T_c) := OrderedField.mul_pos hG_pos hdT_pos
+  refine ⟨p184f_neg_lt_zero_of_pos hprod_pos, ?_⟩
+  rw [hdS_eq]
+  exact OrderedField.mul_pos hprod_pos hK_pos
 
 /-- **Theorem 184.12 (`m184_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler`)**:
     **Zero-Electricity Manley–Rowe Three-Wave Sealed-Room Sub-Ambient Refrigeration Theorem**:

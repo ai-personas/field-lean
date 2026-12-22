@@ -4045,17 +4045,17 @@ def test_t188_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
 
 def test_t188_50_fifty_theorem_universal_monoidal_ir_pcb_and_gdsii_capstone() -> None:
     """T188.50 (`m188_fifty_theorem_universal_monoidal_ir_pcb_and_cmos_gdsii_grand_capstone`):
-    10-pillar end-to-end Grand Capstone verification AND repository `lean/modules/Module_188.lean`
+    10-pillar end-to-end Grand Capstone verification AND repository `lean/FieldLean/Frontier/M188.lean`
     50-theorem declaration audit (skipped gracefully only when executed outside the repository).
     """
-    # 0. Inspect `lean/modules/Module_188.lean` relative to repo root when present
+    # 0. Inspect `lean/FieldLean/Frontier/M188.lean` relative to repo root when present
     assert len(_p2_M188_ALL_50_THEOREMS) == 50
     assert len(set(_p2_M188_ALL_50_THEOREMS)) == 50
 
     here = Path(__file__).resolve()
     candidate_paths = [
-        here.parents[2] / "lean" / "modules" / "Module_188.lean",
-        Path.cwd() / "lean" / "modules" / "Module_188.lean",
+        here.parents[2] / "lean" / "FieldLean" / "Frontier" / "M188.lean",
+        Path.cwd() / "lean" / "FieldLean" / "Frontier" / "M188.lean",
     ]
     lean_mod_path = next((p for p in candidate_paths if p.is_file()), None)
     if lean_mod_path is not None:

@@ -1,9 +1,9 @@
 # Module 156: BREAKING SYMPLECTIC LIOUVILLE DETERMINANT CONSERVATION (`det(ABCD) = 1`), PASSIVE SCATTERING POWER UNITARITY (`|S11|^2 + |S21|^2 = 1`), LORENTZ RECIPROCITY, & ELECTROMAGNETIC ACTION-REACTION MOMENTUM CONSERVATION
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 187,848–189,642 of 241,193; `1,795` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 34 private = 50 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_46_m156_symplectic_unitarity_momentum`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 187,848–189,642 of 241,193; `1,795` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 34 private = 50 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_46_m156_symplectic_unitarity_momentum`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough
@@ -23,7 +23,7 @@ Physical & Mathematical Discoveries Formalized:
    with `Y_21 ≠ 0`, proves constructively that `(V_1, I_1) = (A V_2 - B I_2, C V_2 - D I_2)`
    and `m156_abcdDet A B C D = A * D - B * C = Y_12 / Y_21`, scaling the symplectic
    phase-space 2-form by `det(ABCD) = Y_12 / Y_21`.
-2. Exact Symplectic Liouville Phase-Space Conservation-Breaking Dichotomy (`iff`):
+2. Exact Symplectic Liouville Phase-Space Nonconservative Open-System Dichotomy (`iff`):
    `det(ABCD) = 1 ↔ Y_12 = Y_21`. A Tellegen Gyrator (`Y_11 = Y_22 = 0`, `Y_12 = g`,
    `Y_21 = -g`, `g ≠ 0`) is 100% instantaneously lossless (`V_1 I_1 + V_2 I_2 = 0`)
    yet strictly anti-symplectic (`det(ABCD) = -1 ≠ 1`, orientation-reversing!), while
@@ -67,7 +67,7 @@ Physical & Mathematical Discoveries Formalized:
 | :---: | :--- | :---: | :--- |
 | `M156_T001` | `m156_admittance_to_abcd_kcl_and_det_identity` | 188,376–188,387 | **Theorem 1 (`m156_admittance_to_abcd_kcl_and_det_identity`)**: **Universal Admittance-to-ABCD Transfer & Determinant Identity**: From raw 2-port nodal KCL (`I_1 = Y_11 V_1 + Y_12 V_2`, `... |
 | `M156_T002` | `m156_abcd_symplectic_form_scaling` | 188,461–188,466 | **Theorem 2 (`m156_abcd_symplectic_form_scaling`)**: **Symplectic Liouville Phase-Space 2-Form Scaling Identity**: For any two 2-port trajectories `(V1_a, I1_a, V2_a, I2_a)` and `(V1_b, I... |
-| `M156_T003` | `m156_symplectic_liouville_reciprocity_iff` | 188,524–188,528 | **Theorem 3 (`m156_symplectic_liouville_reciprocity_iff`)**: **Exact Symplectic Liouville Phase-Space Conservation-Breaking Dichotomy (`iff`)**: For any 2-port with `Y_21 ≠ 0`, Liouville ... |
+| `M156_T003` | `m156_symplectic_liouville_reciprocity_iff` | 188,524–188,528 | **Theorem 3 (`m156_symplectic_liouville_reciprocity_iff`)**: **Exact Symplectic Liouville Phase-Space Nonconservative Open-System Dichotomy (`iff`)**: For any 2-port with `Y_21 ≠ 0`, Liouville ... |
 | `M156_T004` | `m156_tellegen_gyrator_antisymplectic_lossless` | 188,555–188,572 | **Theorem 4 (`m156_tellegen_gyrator_antisymplectic_lossless`)**: **Tellegen Gyrator Exact Anti-Symplectic Orientation Reversal & 100% Losslessness**: For a Tellegen Gyrator (`Y_11 = 0, Y_... |
 | `M156_T005` | `m156_hybrid_bridge_abcd_det_formula` | 188,629–188,635 | **Theorem 5 (`m156_hybrid_bridge_abcd_det_formula`)**: **Hybrid Resistor-Transconductance / Gyrator-Bridge Transfer Determinant Formula**: For a resistive bridge `G` asymmetrically shunte... |
 | `M156_T006` | `m156_hybrid_bridge_four_phase_space_regimes` | 188,666–188,684 | **Theorem 6 (`m156_hybrid_bridge_four_phase_space_regimes`)**: **Complete Four-Regime Non-Symplectic Liouville Phase-Space Classification**: For the Hybrid Resistor-Transconductance 2-Por... |
@@ -118,7 +118,7 @@ theorem m156_abcd_symplectic_form_scaling {F : Type u} [OrderedField F]
 
 ### `m156_symplectic_liouville_reciprocity_iff` (`M156_T003`, Monolith Lines 188,524–188,528)
 
-**Summary**: **Theorem 3 (`m156_symplectic_liouville_reciprocity_iff`)**: **Exact Symplectic Liouville Phase-Space Conservation-Breaking Dichotomy (`iff`)**: For any 2-port with `Y_21 ≠ 0`, Liouville symplectic determinant conservation `det(ABCD) = 1` holds **if and only if** Rayleigh-Lorentz reciprocity `Y_12 = Y_21` holds!
+**Summary**: **Theorem 3 (`m156_symplectic_liouville_reciprocity_iff`)**: **Exact Symplectic Liouville Phase-Space Nonconservative Open-System Dichotomy (`iff`)**: For any 2-port with `Y_21 ≠ 0`, Liouville symplectic determinant conservation `det(ABCD) = 1` holds **if and only if** Rayleigh-Lorentz reciprocity `Y_12 = Y_21` holds!
 
 ```lean
 theorem m156_symplectic_liouville_reciprocity_iff {F : Type u} [OrderedField F]

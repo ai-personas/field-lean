@@ -1,4 +1,4 @@
-# Module 179 — Out-of-the-Blue `GF5` Galois-Imaginary Membraneless, Valveless, Constant-Energy Bilateral Vortex Water Filter
+# Module 179 — Membraneless GF5 Vortex `GF5` Galois-Imaginary Membraneless, Valveless, Constant-Energy Bilateral Vortex Water Filter
 
 - **Standalone Zero-Axiom Monograph**: `m179_out_of_the_blue_gf5_vortex_water_filter.lean` (4 public zero-axiom theorems; stock `leanprover/lean4:v4.15.0`, `Init`-only, `-DwarningAsError=true`)
 - **Zero-Axiom Kernel Audit**: `4/4` `#print axioms` checks passing (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom `axiom`, `0 simp`, `0 funext`)

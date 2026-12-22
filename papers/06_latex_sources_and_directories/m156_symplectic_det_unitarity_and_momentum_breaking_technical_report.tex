@@ -1,0 +1,265 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{violetacc}{RGB}{109,40,217}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{mintbg}{RGB}{240,250,248}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Two-Port Symplectic Determinant Breaking, Active Unilateral Scattering Unitarity Violation, and Self-Propelling Non-Reciprocal Electromechanical Dimers (Module M156)},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 156, v160)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{1.00}
+\renewcommand{\dbltopfraction}{0.91}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.84}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.75ex plus -0.35ex minus -0.2ex}{0.68ex plus 0.14ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.25ex plus -0.25ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{2.4pt plus 0.5pt minus 0.2pt}
+\emergencystretch=2.4em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.4pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.4pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.6pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.6pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{3.5pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.5pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{2.5pt}%
+    }%
+  }\vspace{3.5pt}%
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Two-Port Symplectic Determinant Breaking (\texorpdfstring{$\det\mathbf{T}\neq 1$}{det T != 1}), Active Scattering Unitarity Violation, and Self-Propelling Non-Reciprocal Dimers\par}
+  \vspace{5pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module \texttt{M156} (\texttt{v160}, SPICE Pack 46)\par}
+  {\small\color{black!70} 100\%-Zero-Axiom Constructive Stock Lean 4.15.0 Formalization (16 Public / 50 Total Theorems) \& \texttt{ngspice-39} Verification\par}
+  \vspace{5pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\small
+    \textbf{\color{primary}Abstract---}Two-port transmission Liouville area conservation ($\det\mathbf{T}_{\mathrm{ABCD}} = AD - BC = 1$), passive scattering unitarity ($\mathbf{S}^\top\mathbf{S} \preceq \mathbf{I}$), and Newton-3 canonical momentum conservation ($p_1 + p_2 = \text{const}$) are often treated as structural invariants of coupled linear systems. Constructed strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Module\_156.lean}, 1,794 body / 3,165 monograph lines, \texttt{Init}-only, 16 public and 34 private theorems, zero global axioms), we derive all three nonconservative open-system laws directly from two-port KCL $I_1 = Y_{11}V_1 + Y_{12}V_2$, $I_2 = Y_{21}V_1 + Y_{22}V_2$ ($Y_{21}\neq 0$) and asymmetric coupled dynamics. First, solving KCL for the ABCD matrix proves $\det\mathbf{T} = Y_{12}/Y_{21}$ and exact symplectic 2-form scaling $\omega(\mathbf{T}u,\mathbf{T}w) = (\det\mathbf{T})\omega(u,\tilde{w})$, establishing constructively that symplectic phase-space area is conserved ($\det\mathbf{T}=1$) \emph{if and only if} $Y_{12} = Y_{21}$: an ideal Tellegen gyrator is strictly lossless ($V_1 I_1 + V_2 I_2 \equiv 0$) yet anti-symplectic ($\det\mathbf{T} = -1$, restored to $+1$ across even cascades $\mathbf{T}^{2k}$), while a hybrid conductance-transconductance bridge ($Y_{12}=-G+g_m, Y_{21}=-G-g_m$) spans all four phase-space determinant regimes ($\det < 0$, $\det = 0$, $0 < \det < 1$, and $\det > 1$ diverging as $\lambda^K$). Second, solving KCL in wave coordinates proves $S_{12} = S_{21} \iff Y_{12} = Y_{21}$ and demonstrates simultaneous active column-1 unitarity breaking ($S_{11}^2 + S_{21}^2 = [g_m/(2G_0)]^2 > 1$) and column-2 total absorption ($S_{22}^2 + S_{12}^2 = 0 < 1$) in matched unilateral FET stages. Third, an electromechanical/op-amp dimer obeys $\Delta(p_1+p_2) = \Delta t(k_{12}-k_{21})(x_2-x_1)$ ($\iff k_{12}=k_{21}$), exhibiting an exact rigid-spacing self-propelling soliton ($x_2(K)-x_1(K)\equiv \Delta x_0$, $p_1(K)+p_2(K) = 2K\Delta t\,k\,\Delta x_0$) at $k_{21} = -k_{12}$. Four \texttt{HYBRID\_ANALOG} \texttt{ngspice-39} netlists (\texttt{Pack 46}, $4/4$ \textbf{PASS} in 0.26\,s, $0.00\times 10^0$ relative error) confirm every theorem to machine precision.
+    \vspace{3pt}%
+  }%
+}
+\vspace{7pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction: Non-Reciprocity Across Ports and Mechanics}
+\label{sec:intro}
+
+In reciprocal RLC ladders and lossless transmission lines, the ABCD cascade determinant equals $+1$, scattering matrices are symmetric and sub-unitary, and coupled oscillators conserve total momentum. However, Tellegen gyrators~\cite{tellegen1948}, active CMOS transconductance stages, Hall/ferrite isolators, and active op-amp/piezoelectric non-reciprocal metamaterials~\cite{brandenbourger2019,fruchart2021} deliberately break $Y_{12} = Y_{21}$ and $k_{12} = k_{21}$.
+
+Module~\texttt{M156} derives all 16 public theorems (Table~\ref{tab:m156_theorems}) strictly bottom-up over \texttt{OrderedField F} without complex numbers, matrix determinants external to \texttt{Init}, or postulated Liouville/Newton-3 axioms.
+
+\section{Admittance-to-ABCD Symplectic Scaling and the Four Regimes}
+\label{sec:abcd}
+
+\begin{theorem}[Exact Admittance-to-ABCD Inversion, Symplectic 2-Form Scaling \& Reciprocity \texttt{iff}, \code{m156\ub admittance\ub to\ub abcd\ub kcl\ub and\ub det\ub identity}, \code{m156\ub abcd\ub symplectic\ub form\ub scaling}, \code{m156\ub symplectic\ub liouville\ub reciprocity\ub iff}, \code{m156\ub abcd\ub cascade\ub composition\ub and\ub mul\ub det}, \code{m156\ub k\ub stage\ub cascade\ub exponential\ub det\ub divergence}]
+\label{thm:abcd}
+Given two-port admittance equations $I_1 = Y_{11}V_1 + Y_{12}V_2$ and $I_2 = Y_{21}V_1 + Y_{22}V_2$ with $Y_{21} \neq 0$, solving for $(V_1, I_1)$ in terms of $(V_2, I_{\mathrm{out}} := -I_2)$ yields $\mathbf{T} = \bigl(\begin{smallmatrix}A & B\\ C & D\end{smallmatrix}\bigr)$ with $A = -Y_{22}/Y_{21}$, $B = -1/Y_{21}$, $C = -(Y_{11}Y_{22}-Y_{12}Y_{21})/Y_{21}$, $D = -Y_{11}/Y_{21}$, satisfying:
+\begin{equation}
+  \det\mathbf{T} = AD - BC = \frac{Y_{12}}{Y_{21}}, \qquad \det\mathbf{T} = 1 \iff Y_{12} = Y_{21}.
+\end{equation}
+For the canonical symplectic bilinear form $\omega((V_a,I_a),(V_b,I_b)) := V_a I_b - I_a V_b$ (with output sign flip $\tilde{w} = (V_b, -I_b)$),
+\begin{equation}
+  \omega(\mathbf{T}u, \mathbf{T}w) = (\det\mathbf{T})\,\omega(u, \tilde{w}),
+\end{equation}
+and across $K$-stage cascades, $\det(\mathbf{T}_1\mathbf{T}_2) = (\det\mathbf{T}_1)(\det\mathbf{T}_2)$ and $\det(\mathbf{T}^K) = (\det\mathbf{T})^K$ (growing exponentially as $\lambda^K > 1$ whenever $\lambda = \det\mathbf{T} > 1$).
+\end{theorem}
+
+\begin{theorem}[Anti-Symplectic Lossless Gyrator Parity \& Hybrid Bridge Four Phase-Space Regimes, \code{m156\ub tellegen\ub gyrator\ub antisymplectic\ub lossless}, \code{m156\ub gyrator\ub cascade\ub parity\ub restoration}, \code{m156\ub hybrid\ub bridge\ub abcd\ub det\ub formula}, \code{m156\ub hybrid\ub bridge\ub four\ub phase\ub space\ub regimes}]
+\label{thm:gyr_bridge}
+(i) \textbf{Tellegen Gyrator ($I_1 = g V_2, I_2 = -g V_1, g\neq 0$):} Net absorbed power vanishes for every state ($V_1 I_1 + V_2 I_2 = g V_1 V_2 - g V_2 V_1 \equiv 0$), yet $\mathbf{T}_{\mathrm{gyr}} = \bigl(\begin{smallmatrix}0 & 1/g\\ g & 0\end{smallmatrix}\bigr)$ has $\det\mathbf{T}_{\mathrm{gyr}} = -1 \neq 1$, reversing phase-space orientation on odd cascades $\det(\mathbf{T}_{\mathrm{gyr}}^{2k+1}) = -1$ and restoring exact symplecticity on even cascades $\det(\mathbf{T}_{\mathrm{gyr}}^{2k}) = +1$.\\
+(ii) \textbf{Hybrid Conductance-Transconductance Bridge:} Wiring bridge conductance $G > 0$ in parallel with VCCS $g_m V_1$ ($Y_{11}=G, Y_{12}=-G+g_m, Y_{21}=-G-g_m, Y_{22}=G$, $G+g_m > 0$) yields
+\begin{equation}
+  \det\mathbf{T}_{\mathrm{hyb}} = \frac{G - g_m}{G + g_m},
+\end{equation}
+realizing four distinct phase-space regimes: (1) $\det < 0$ for $g_m > G$ (orientation reversal); (2) $\det = 0$ at $g_m = G$ (singular unilateral isolator collapse); (3) $0 < \det < 1$ for $0 < g_m < G$ (strict Liouville contraction); and (4) $\det > 1$ for $-G < g_m < 0$ (strict Liouville expansion).
+\end{theorem}
+
+\section{Scattering Unitarity Breaking and Self-Propelling Dimers}
+\label{sec:dimer}
+
+\begin{theorem}[Wave-Port Scattering Reciprocity, Active Unitarity Violation \& Self-Propelling Non-Reciprocal Soliton, \code{m156\ub port\ub wave\ub power\ub and\ub passive\ub unitarity\ub law}, \code{m156\ub kcl\ub to\ub scattering\ub matrix\ub and\ub reciprocity\ub iff}, \code{m156\ub unilateral\ub transconductance\ub unitarity\ub and\ub reciprocity\ub breaking}, \code{m156\ub dimer\ub momentum\ub step\ub anomaly\ub and\ub newton3\ub iff}, \code{m156\ub dimer\ub multistep\ub momentum\ub generation}, \code{m156\ub antireciprocal\ub dimer\ub exact\ub self\ub propelling\ub soliton}]
+\label{thm:scat_dimer}
+(i) Under wave decomposition $V_k = a_k + b_k, I_k = G_0(a_k - b_k)$ ($G_0 > 0$), net absorbed power equals $V_1 I_1 + V_2 I_2 = G_0[(a_1^2+a_2^2) - (b_1^2+b_2^2)]$, and KCL determines $\mathbf{S}$ with $S_{12} = S_{21} \iff Y_{12} = Y_{21}$ (denominator $\Delta_Y = (G_0+Y_{11})(G_0+Y_{22}) - Y_{12}Y_{21} \neq 0$). For the matched unilateral FET stage ($Y_{11}=Y_{22}=G_0, Y_{12}=0, Y_{21}=-g_m$), $S_{11}=S_{12}=S_{22}=0$ and $S_{21} = g_m/(2G_0)$: for $g_m > 2G_0$, column~1 breaks passive unitarity ($S_{11}^2+S_{21}^2 = [g_m/(2G_0)]^2 > 1$, emitting net power $V_1 I_1 + V_2 I_2 < 0$) while column~2 totally absorbs ($S_{22}^2+S_{12}^2 = 0 < 1$).\\
+(ii) For an asymmetrically coupled dimer ($p_1' - p_1 = \Delta t\,k_{12}(x_2-x_1)$, $p_2' - p_2 = \Delta t\,k_{21}(x_1-x_2)$), single-step and $K$-step canonical momentum obey
+\begin{equation}
+  P_{\mathrm{tot}}(K) - P_{\mathrm{tot}}(0) = \Delta t\,(k_{12} - k_{21})\sum_{n=0}^{K-1}\bigl(x_2(n) - x_1(n)\bigr),
+\end{equation}
+vanishing for $x_2 \neq x_1$ \textbf{if and only if} $k_{12} = k_{21}$ (Newton's 3rd Law). When $k_{12} = +k > 0$ and $k_{21} = -k$ from rest ($p_1(0)=p_2(0)=0$) at $x_2(0)-x_1(0) = \Delta x_0 > 0$ (equal mass $M > 0$), $x_2(K)-x_1(K) \equiv \Delta x_0$ remains rigidly constant while total momentum and center-of-mass velocity grow linearly without bound:
+\begin{equation}
+  P_{\mathrm{tot}}(K) = 2 K\,\Delta t\,k\,\Delta x_0 > 0, \qquad v_{\mathrm{cm}}(K) = \frac{K\,\Delta t\,k\,\Delta x_0}{M}.
+\end{equation}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=primary, thick, fill=panelbg, rounded corners=2.5pt, inner sep=3pt, align=center}
+]
+  % (a) Four phase-space regimes plot
+  \begin{axis}[
+    at={(0cm,-0.85cm)},
+    width=7.8cm, height=3.35cm,
+    xlabel={\scriptsize Transconductance Ratio $g_m / G$ (\code{m156\_hybridBridgeY})},
+    ylabel={\scriptsize $\det\mathbf{T} = (G-g_m)/(G+g_m)$},
+    xmin=-0.6, xmax=2.0, ymin=-0.6, ymax=3.4,
+    xtick={-0.5,0,0.5,1,1.5,2},
+    ytick={0,1,2,3},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(a) Four ABCD Phase-Space Regimes (\texttt{B156\_02})},
+    legend style={font=\tiny, at={(0.97,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[very thick, primary, domain=-0.55:1.95, samples=50] {(1-x)/(1+x)};
+    \addlegendentry{$\det\mathbf{T} = (1 - g_m/G)/(1 + g_m/G)$}
+    \addplot[only marks, mark=*, crimson, mark size=2.1pt] coordinates {(-0.5,3) (0,1) (1,0) (1.5,-0.2)};
+    \addlegendentry{Witnesses: $\det{=}3, 1, 0, -1/5$}
+  \end{axis}
+
+  % (b) Self-propelling non-reciprocal dimer trajectory plot
+  \begin{axis}[
+    at={(8.95cm,-0.85cm)},
+    width=8.0cm, height=3.35cm,
+    xlabel={\scriptsize Time $t$ (ms) (\texttt{B156\_04} Analog Op-Amp Dimer)},
+    ylabel={\scriptsize Momentum / Velocity / $\Delta x$},
+    xmin=0, xmax=3.1, ymin=-0.5, ymax=13,
+    xtick={0,1,2,3},
+    ytick={0,1,6,12},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(b) Self-Propelling Soliton ($k_{12}{=}{+}2, k_{21}{=}{-}2$)},
+    legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, draw=bordergray}
+  ]
+    \addplot[very thick, crimson, mark=*, mark size=1.7pt] coordinates {(0,0) (1,4) (2,8) (3,12)};
+    \addlegendentry{Total Momentum $P_{\mathrm{tot}}(t) = 4t$ ($+12.00$ at $3\,\mathrm{ms}$)}
+    \addplot[very thick, primary, dashed, mark=square*, mark size=1.6pt] coordinates {(0,0) (1,2) (2,4) (3,6)};
+    \addlegendentry{Center-of-Mass Velocity $v_{\mathrm{cm}}(t) = 2t$ ($+6.00$)}
+    \addplot[very thick, tealacc, mark=triangle*, mark size=1.7pt] coordinates {(0,1) (1,1) (2,1) (3,1)};
+    \addlegendentry{Internal Spacing $x_2 - x_1 \equiv 1.0000$}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M156} phase-space and momentum nonconservative open-system: (a) continuous transition across Liouville expansion ($\det>1$), reciprocal preservation ($\det=1$), contraction ($0<\det<1$), isolator collapse ($\det=0$), and orientation reversal ($\det<0$); (b) self-propelling anti-reciprocal dimer soliton measured in \texttt{B156\_04}.}
+\label{fig:m156_schem}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Complete Roster of All 16 Public Zero-Axiom Theorems in \texttt{Module\_156.lean}.}
+\label{tab:m156_theorems}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}cY@{}}
+\toprule
+\textbf{\#} & \textbf{Stock Lean 4.15.0 Public Theorem \& Certified Result} \\
+\midrule
+1 & \code{m156\ub admittance\ub to\ub abcd\ub kcl\ub and\ub det\ub identity}: KCL $\implies \mathbf{T}$ with $\det\mathbf{T} = Y_{12}/Y_{21}$. \\
+2 & \code{m156\ub abcd\ub symplectic\ub form\ub scaling}: $\omega(\mathbf{T}u,\mathbf{T}w) = (\det\mathbf{T})\omega(u,\tilde{w})$. \\
+3 & \code{m156\ub symplectic\ub liouville\ub reciprocity\ub iff}: $\det\mathbf{T} = 1 \iff Y_{12} = Y_{21}$. \\
+4 & \code{m156\ub tellegen\ub gyrator\ub antisymplectic\ub lossless}: $V_1I_1+V_2I_2=0$ yet $\det\mathbf{T}_{\mathrm{gyr}}=-1\neq 1$. \\
+5 & \code{m156\ub hybrid\ub bridge\ub abcd\ub det\ub formula}: $\det\mathbf{T}_{\mathrm{hyb}} = (G-g_m)/(G+g_m)$. \\
+6 & \code{m156\ub hybrid\ub bridge\ub four\ub phase\ub space\ub regimes}: $\det < 0$, $=0$, $\in(0,1)$, and $>1$. \\
+7 & \code{m156\ub abcd\ub cascade\ub composition\ub and\ub mul\ub det}: $\det(\mathbf{T}_1\mathbf{T}_2) = (\det\mathbf{T}_1)(\det\mathbf{T}_2)$. \\
+8 & \code{m156\ub k\ub stage\ub cascade\ub exponential\ub det\ub divergence}: $\det(\mathbf{T}^K) = \lambda^K > 1$ for $\lambda > 1$. \\
+9 & \code{m156\ub gyrator\ub cascade\ub parity\ub restoration}: $\det(\mathbf{T}_{\mathrm{gyr}}^{2k})=+1$, $\det(\mathbf{T}_{\mathrm{gyr}}^{2k+1})=-1$. \\
+10 & \code{m156\ub port\ub wave\ub power\ub and\ub passive\ub unitarity\ub law}: $V_1I_1+V_2I_2 = G_0(\|a\|^2 - \|b\|^2)$. \\
+11 & \code{m156\ub kcl\ub to\ub scattering\ub matrix\ub and\ub reciprocity\ub iff}: $S_{12} = S_{21} \iff Y_{12} = Y_{21}$. \\
+12 & \code{m156\ub unilateral\ub transconductance\ub unitarity\ub and\ub reciprocity\ub breaking}: $S_{11}^2+S_{21}^2 > 1$, col~2 $=0$. \\
+13 & \code{m156\ub dimer\ub momentum\ub step\ub anomaly\ub and\ub newton3\ub iff}: $\Delta P = \Delta t(k_{12}-k_{21})\Delta x = 0 \iff k_{12}=k_{21}$. \\
+14 & \code{m156\ub dimer\ub multistep\ub momentum\ub generation}: $K$-step cumulative momentum sum. \\
+15 & \code{m156\ub antireciprocal\ub dimer\ub exact\ub self\ub propelling\ub soliton}: $\Delta x_K\equiv \Delta x_0$, $P_K = 2K\Delta t\,k\,\Delta x_0$. \\
+16 & \code{m156\ub nonreciprocal\ub symplectic\ub momentum\ub breaking\ub master\ub witness}: Certifies $-1,0,4,27,12,6$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{SPICE Pack 46 Verification and Engineering Design Rules}
+\label{sec:spice}
+
+All four \texttt{HYBRID\_ANALOG} netlists of \texttt{Pack 46} pass \texttt{ngspice-39}~\cite{ngspice39} in 0.26\,s with $0.00\times 10^0$ relative error (Table~\ref{tab:pack46}).
+
+\begin{table}[!t]
+\centering
+\caption{\texttt{Pack 46} (\texttt{M156}) \texttt{HYBRID\_ANALOG} \texttt{ngspice-39} Ledger ($4/4$ \textbf{PASS}).}
+\label{tab:pack46}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}llYcc@{}}
+\toprule
+\textbf{Bench} & \textbf{Tier} & \textbf{Measured \texttt{ngspice-39} vs.\ Lean 4 Output} & \textbf{Rel.\ Err.} & \textbf{Pass} \\
+\midrule
+\texttt{B156\_01} & \texttt{HYB} & Gyrator ($g{=}2\,\mathrm{mS}$): $\det\mathbf{T}{=}-1.000000$, $\det(\mathbf{T}^2){=}+1.000000$, $P_1+P_2{=}0.00\,\mathrm{pW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_02} & \texttt{HYB} & Bridge isolator ($g_m{=}G$): $\det{=}0, S_{12}{=}0$; 3-stage ($\det{=}3$): $\mathbf{T}^3{=}(14,13\text{k},13\text{mS},14), \det{=}27.000000$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_03} & \texttt{HYB} & Unilateral FET ($g_m{=}4\,\mathrm{mS}, G_0{=}1\,\mathrm{mS}$): $S_{21}{=}2.000, |S_{11}|^2{+}|S_{21}|^2{=}4.000000, P_1{+}P_2{=}-3.000\,\mathrm{mW}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B156\_04} & \texttt{HYB} & Soliton ($t{=}3\,\mathrm{ms}$): $\Delta x{=}1.0000, P_{\mathrm{tot}}{=}+12.0000, v_{\mathrm{cm}}{=}+6.0000, x_{\mathrm{cm}}{=}+9.5000$; Recip $P_{\mathrm{tot}}{=}0$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Engineering Deployment Rule (\texttt{M156})}{Never assume $AD - BC = 1$ when cascading gyrators or active transconductors: pair odd gyrators in even counts ($\mathbf{T}^{2k}$) when symplectic determinant $+1$ is required, and tune $g_m = G$ across a passive bridge resistor to synthesize an exact $\det\mathbf{T} = 0$ unilateral isolator.}
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.4pt}
+\bibitem{tellegen1948} B.~D.~H.~Tellegen, ``The gyrator, a new electric network element,'' \emph{Philips Res.\ Rep.}, vol.~3, pp.~81--101, 1948.
+\bibitem{brandenbourger2019} M.~Brandenbourger, X.~Locsin, E.~Lerner, and C.~Coulais, ``Non-reciprocal robotic metamaterials,'' \emph{Nat.\ Commun.}, vol.~10, art.~4608, 2019.
+\bibitem{fruchart2021} M.~Fruchart, R.~Hanai, P.~B.~Littlewood, and V.~Vitelli, ``Non-reciprocal phase transitions,'' \emph{Nature}, vol.~592, pp.~363--369, 2021.
+\bibitem{ngspice39} P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+\end{thebibliography}
+
+\end{document}

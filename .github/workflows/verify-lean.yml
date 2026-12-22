@@ -1,130 +1,74 @@
-name: Verify Lean 4.15.0 Zero-Axiom Proofs (v1.76.0 + M177–M192 + FieldLean.All + Emergent)
+name: Verify Lean 4.15.0 Canonical DAG & Zero-Axiom Proofs
 
 on:
   push:
     branches: [main]
-    paths:
-      - "lean/**"
-      - "lakefile.toml"
-      - "lean-toolchain"
-      - "scripts/sync_and_verify_extracts.py"
-      - ".github/workflows/verify-lean.yml"
   pull_request:
-    paths:
-      - "lean/**"
-      - "lakefile.toml"
-      - "lean-toolchain"
-      - "scripts/sync_and_verify_extracts.py"
-      - ".github/workflows/verify-lean.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  static-and-monographs:
-    name: "Static Guard, Sync & Monographs (M175–M185)"
+  fast-static-guard:
+    name: "Fast Static Guard (16-Rule Lexer, Zero Binaries, Zero-Postulation & Archival Contract)"
     runs-on: ubuntu-latest
+    outputs:
+      lean_changed: ${{ steps.changes.outputs.lean_changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Static zero-axiom, anti-cheat, and 189-module sync guard
+      - name: Detect whether Lean build inputs changed
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "lean_changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
+          fi
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "lean_changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'lean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'scripts/**' '.github/workflows/verify-lean.yml')"
+          if [ -n "$CHANGED" ]; then
+            echo "lean_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "lean_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PyYAML for citation contract check
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Static 16-rule anti-cheat, zero-binary, zero-postulation, and citation contract guard
         run: |
           python3 - << 'EOF'
-          import hashlib, pathlib, re, sys, zipfile
+          import pathlib, re, subprocess, sys
+          from scripts.sync_and_verify_extracts import strip_comments_and_strings
 
-          def strip_lean_comments_and_strings(src: str) -> str:
-              """Character-by-character stateful Lean 4 lexer.
-              Properly handles:
-                - Arbitrary nested block comments: /- ... /- ... -/ ... -/
-                - Line comments: -- ... \n (only outside block comments and strings)
-                - Double-quoted strings: "..." with \\ and \" escapes (interior -> spaces)
-                - Character literals: 'c' / '\'' / '\\' (interior -> spaces)
-              Preserves newlines so line numbers remain exact.
-              """
-              out = []
-              n = len(src)
-              i = 0
-              block_depth = 0
-              in_line_comment = False
-              in_string = False
-
-              while i < n:
-                  ch = src[i]
-                  nxt = src[i + 1] if i + 1 < n else ""
-
-                  if in_line_comment:
-                      if ch == "\n":
-                          in_line_comment = False
-                          out.append("\n")
-                      else:
-                          out.append(" ")
-                      i += 1
-                      continue
-
-                  if block_depth > 0:
-                      if ch == "/" and nxt == "-":
-                          block_depth += 1
-                          out.append("  ")
-                          i += 2
-                      elif ch == "-" and nxt == "/":
-                          block_depth -= 1
-                          out.append("  ")
-                          i += 2
-                      elif ch == "\n":
-                          out.append("\n")
-                          i += 1
-                      else:
-                          out.append(" ")
-                          i += 1
-                      continue
-
-                  if in_string:
-                      if ch == "\\" and i + 1 < n:
-                          if nxt == "\n":
-                              out.append(" \n")
-                          else:
-                              out.append("  ")
-                          i += 2
-                      elif ch == '"':
-                          in_string = False
-                          out.append('"')
-                          i += 1
-                      elif ch == "\n":
-                          out.append("\n")
-                          i += 1
-                      else:
-                          out.append(" ")
-                          i += 1
-                      continue
-
-                  if ch == "/" and nxt == "-":
-                      block_depth = 1
-                      out.append("  ")
-                      i += 2
-                  elif ch == "-" and nxt == "-":
-                      in_line_comment = True
-                      out.append("  ")
-                      i += 2
-                  elif ch == '"':
-                      in_string = True
-                      out.append('"')
-                      i += 1
-                  elif ch == "'":
-                      prev = src[i - 1] if i > 0 else ""
-                      is_ident_prime = prev.isalnum() or prev in "_'"
-                      if not is_ident_prime and i + 2 < n and src[i + 1] == "\\" and i + 3 < n and src[i + 3] == "'":
-                          out.append("'  '")
-                          i += 4
-                      elif not is_ident_prime and i + 2 < n and src[i + 1] != "\\" and src[i + 1] != "\n" and src[i + 2] == "'":
-                          out.append("' '")
-                          i += 3
-                      else:
-                          out.append(ch)
-                          i += 1
-                  else:
-                      out.append(ch)
-                      i += 1
-
-              return "".join(out)
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          bad_bin = [
+              f for f in tracked
+              if f.lower().endswith((".pdf", ".zip"))
+              or (f.lower().startswith("graphics/") and f.lower().endswith((".jpg", ".jpeg", ".png")))
+          ]
+          if bad_bin:
+              for f in bad_bin[:30]:
+                  print(f"FAIL: forbidden tracked binary: {f}")
+              sys.exit(1)
 
           lean_dir = pathlib.Path("lean")
           forbidden = {
@@ -145,142 +89,49 @@ jobs:
               "linter suppression": r"\bset_option\s+linter\.[A-Za-z0-9_.]+\s+false\b",
               "partial def": r"\bpartial\s+def\b",
           }
-
-          PARTIAL_DEF_ALLOWLIST = {"lean/FieldLean/Discovery.lean"}
-
+          allow_partial = {"lean/FieldLean/Discovery.lean"}
           bad = []
           lean_files = sorted(lean_dir.rglob("*.lean"))
           assert lean_files, "No .lean files found under lean/"
           for p in lean_files:
               rel = p.as_posix()
-              txt = p.read_text(encoding="utf-8", errors="replace")
-              stripped = strip_lean_comments_and_strings(txt)
+              stripped = strip_comments_and_strings(p.read_text(encoding="utf-8", errors="replace"))
               for label, pat in forbidden.items():
-                  if label == "partial def" and rel in PARTIAL_DEF_ALLOWLIST:
+                  if label == "partial def" and rel in allow_partial:
                       continue
                   for m in re.finditer(pat, stripped, re.M):
-                      lineno = stripped.count("\n", 0, m.start()) + 1
-                      bad.append((rel, lineno, label))
-
+                      bad.append((rel, stripped.count("\n", 0, m.start()) + 1, label))
           if bad:
               for f, ln, r in bad:
                   print(f"FAIL: {f}:{ln}: {r}")
               sys.exit(1)
-
-          # Verify every top-level .lean file, FieldLean/**/*.lean, specs/*.lean,
-          # and core DAG module extracts are explicitly registered in lakefile.toml
-          lakefile = pathlib.Path("lakefile.toml").read_text(encoding="utf-8")
-          unwired = []
-
-          for p in sorted(lean_dir.glob("*.lean")):
-              mod = p.stem
-              if f'"{mod}"' not in lakefile:
-                  unwired.append((p.as_posix(), mod))
-
-          for p in sorted((lean_dir / "FieldLean").rglob("*.lean")):
-              rel_parts = p.relative_to(lean_dir).with_suffix("").parts
-              mod = ".".join(rel_parts)
-              if f'"{mod}"' not in lakefile:
-                  unwired.append((p.as_posix(), mod))
-
-          for p in sorted((lean_dir / "specs").glob("*.lean")):
-              mod = f"specs.{p.stem}"
-              if f'"{mod}"' not in lakefile:
-                  unwired.append((p.as_posix(), mod))
-
-          for name in ["Spine", "Module_186", "Module_187", "Module_188", "Module_189"]:
-              p = lean_dir / "modules" / f"{name}.lean"
-              mod = f"modules.{name}"
-              if not p.exists() or f'"{mod}"' not in lakefile:
-                  unwired.append((p.as_posix(), mod))
-
-          assert not unwired, f"Unwired .lean files missing from lakefile.toml: {unwired}"
-
-          # Verify unpacked lean/axiomatic_circuits.lean matches the zip bundle byte-for-byte
-          mono = lean_dir / "axiomatic_circuits.lean"
-          zbundle = lean_dir / "field_lean_v176_176modules_6769theorems_zero_axiom.zip"
-          assert mono.exists(), "lean/axiomatic_circuits.lean must exist unpacked in repo"
-          assert zbundle.exists(), "lean/field_lean_v176_176modules_6769theorems_zero_axiom.zip missing"
-          mono_bytes = mono.read_bytes()
-          with zipfile.ZipFile(zbundle) as zf:
-              zip_mono_bytes = zf.read("axiomatic_circuits.lean")
-          if hashlib.sha256(mono_bytes).hexdigest() != hashlib.sha256(zip_mono_bytes).hexdigest():
-              print("FAIL: lean/axiomatic_circuits.lean SHA-256 diverges from zip bundle!")
-              sys.exit(1)
-
-          # Verify all 189 module extracts exist and M177-M189 theorem sets match their monographs
-          mods = sorted((lean_dir / "modules").glob("Module_*.lean"))
-          assert len(mods) == 189, f"Expected 189 module files, found {len(mods)}"
-          pairs = [
-              ("m177_zero_axiom_categorical_root_foundation_monograph.lean", "Module_177.lean"),
-              ("m178_sbcg_cdi_water_filter_monograph.lean", "Module_178.lean"),
-              ("m179_out_of_the_blue_gf5_vortex_water_filter.lean", "Module_179.lean"),
-              ("m180_total_solid_state_water_purification_monograph.lean", "Module_180.lean"),
-              ("m181_optimal_galois_projective_quaternion_water_system_monograph.lean", "Module_181.lean"),
-              ("m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean", "Module_182.lean"),
-              ("m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean", "Module_183.lean"),
-              ("m184_emergent_impossible_cooling_monograph.lean", "Module_184.lean"),
-              ("m185_categorical_casimir_cohomology_monograph.lean", "Module_185.lean"),
-              ("m186_categorical_stock_oneshot_synthesis_monograph.lean", "Module_186.lean"),
-              ("m187_lean_spec_to_gerber_foundry_compiler_monograph.lean", "Module_187.lean"),
-              ("m188_universal_monoidal_ir_pcb_and_cmos_gdsii_monograph.lean", "Module_188.lean"),
-              ("m189_sync_rtl_sta_cts_and_mixed_signal_gdsii_monograph.lean", "Module_189.lean"),
-          ]
-          for mono_fn, mod_fn in pairs:
-              mt = strip_lean_comments_and_strings((lean_dir / mono_fn).read_text(encoding="utf-8"))
-              st = strip_lean_comments_and_strings((lean_dir / "modules" / mod_fn).read_text(encoding="utf-8"))
-              mt_thms = set(re.findall(r"^(?:private\s+|protected\s+)?theorem\s+([A-Za-z0-9_']+)", mt, re.M))
-              st_thms = set(re.findall(r"^(?:private\s+|protected\s+)?theorem\s+([A-Za-z0-9_']+)", st, re.M))
-              missing = sorted(st_thms - mt_thms)
-              assert not missing, f"{mod_fn} theorems missing from {mono_fn}: {missing}"
-
-          txt = strip_lean_comments_and_strings(mono_bytes.decode("utf-8", errors="replace"))
-          thm_count = len(re.findall(r"^(?:private\s+|protected\s+)?theorem\b", txt, re.M))
-          print_axioms = len(re.findall(r"^#print\s+axioms\b", txt, re.M))
-          print(f"Static guard passed across {len(lean_files)} .lean files (16 rules, 0 forbidden tokens, 0 unwired files).")
-          print(f"Monolith SHA-256 parity OK ({thm_count} theorems, {print_axioms} #print axioms); M177-M189 parity OK.")
+          print(f"Static guard passed: 0 forbidden binaries, {len(lean_files)} canonical .lean files clean (16 rules).")
           EOF
           python3 scripts/sync_and_verify_extracts.py
+          python3 scripts/verify_bottom_up_zero_postulation.py --strict
+          python3 scripts/sync_zenodo_swh_citation.py --check-contract
 
-      - name: Install elan (auto-detects root lean-toolchain)
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Verify elan auto-detected Lean 4.15.0 from root lean-toolchain
-        run: |
-          lean --version | grep -F "4.15.0"
-          lake --version
-
-      - name: Lake build standalone monographs (M175–M185)
-        run: |
-          ulimit -s unlimited
-          lake build M175Monograph M176Monograph M177Monograph M178Monograph M179Monograph M180Monograph M181Monograph M182Monograph M183Monograph M184Monograph M185Monograph
-
-      - name: "Enforce #print axioms zero-axiom audits on M175–M185"
-        run: |
-          bash lean/verify_zero_axioms.sh --m175
-          bash lean/verify_zero_axioms.sh --m176
-          bash lean/verify_zero_axioms.sh --m177
-          bash lean/verify_zero_axioms.sh --m178
-          bash lean/verify_zero_axioms.sh --m179
-          bash lean/verify_zero_axioms.sh --m180
-          bash lean/verify_zero_axioms.sh --m181
-          bash lean/verify_zero_axioms.sh --m182
-          bash lean/verify_zero_axioms.sh --m183
-          bash lean/verify_zero_axioms.sh --m184
-          bash lean/verify_zero_axioms.sh --m185
-
-  hardware-foundry-monographs:
-    name: "Hardware Foundry Monographs (M186–M189) & FieldLeanHardwareDag"
+  canonical-dag-build-and-kernel-audit:
+    name: "Canonical 192-Module DAG Build & Zero-Axiom Kernel Audit"
+    needs: fast-static-guard
+    if: needs.fast-static-guard.outputs.lean_changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install elan (auto-detects root lean-toolchain)
+      - name: Cache elan toolchain
+        id: cache-elan
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Install elan (if cache miss)
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          if [ "${{ steps.cache-elan.outputs.cache-hit }}" != "true" ] || [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Verify Lean 4.15.0 toolchain
@@ -288,81 +139,17 @@ jobs:
           lean --version | grep -F "4.15.0"
           lake --version
 
-      - name: Lake build M186–M189 monographs & FieldLeanHardwareDag
+      - name: Cache .lake build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.toml', 'lake-manifest.json', 'lean/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
+
+      - name: Build canonical DAG and run zero-axiom kernel audits
         run: |
           ulimit -s unlimited
-          lake build M186Monograph M187Monograph M188Monograph M189Monograph FieldLeanHardwareDag
-
-      - name: "Enforce #print axioms zero-axiom audits on M186–M189 & FieldLeanHardwareDag"
-        run: |
-          bash lean/verify_zero_axioms.sh --m186
-          bash lean/verify_zero_axioms.sh --m187
-          bash lean/verify_zero_axioms.sh --m188
-          bash lean/verify_zero_axioms.sh --m189
-          bash lean/verify_zero_axioms.sh --hardware-dag
-
-  monolith-lake-build:
-    name: "Lake Build AxiomaticCircuits Monolith (176 modules)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install elan (auto-detects root lean-toolchain)
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Verify Lean 4.15.0 toolchain
-        run: |
-          lean --version | grep -F "4.15.0"
-          lake --version
-
-      - name: Build AxiomaticCircuits via root lakefile.toml
-        run: |
-          ulimit -s unlimited
-          lake build AxiomaticCircuits
-
-  monolith-zero-axiom-audit:
-    name: "Kernel #print axioms Audit (5,050/5,050 Zero Axioms)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install elan (auto-detects root lean-toolchain)
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Verify Lean 4.15.0 toolchain
-        run: |
-          lean --version | grep -F "4.15.0"
-
-      - name: "Enforce 5,050/5,050 #print axioms zero-axiom audit on axiomatic_circuits.lean"
-        run: |
-          bash lean/verify_zero_axioms.sh
-
-  unified-categorical-dag:
-    name: "Unified 192-Module + Emergent Categorical DAG, Specs & Kernel Discovery (0 Axioms)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install elan (auto-detects root lean-toolchain)
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Verify Lean 4.15.0 toolchain
-        run: |
-          lean --version | grep -F "4.15.0"
-          lake --version
-
-      - name: Build FieldLean, FieldLeanSpecs, FieldLeanVerification & field_lean_discovery and enforce 0 axioms
-        run: |
-          ulimit -s unlimited
-          lake build FieldLean FieldLeanSpecs FieldLeanVerification field_lean_discovery
+          lake build
           bash lean/verify_zero_axioms.sh --unified
           bash lean/verify_zero_axioms.sh --specs

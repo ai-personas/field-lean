@@ -1,9 +1,9 @@
 # Module 157: THE FRUSTRATED NON-UNIT GAUGE-HOLONOMY (`r_12 * r_23 * r_31 ≠ 1`) THEOREM — BREAKING SCALAR CHARGE/FLUX CONSERVATION VIA `1 : r` TRANSFORMER/MARX COUPLERS & COMPLETE DESTRUCTION OF ALL LINEAR CONSERVATION LAWS ON A 3-NODE HOLONOMY RING
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 189,643–192,575 of 241,193; `2,933` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **15 public + 26 private = 41 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_47_m157_frustrated_gauge_holonomy`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 189,643–192,575 of 241,193; `2,933` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **15 public + 26 private = 41 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_47_m157_frustrated_gauge_holonomy`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough

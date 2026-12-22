@@ -3772,9 +3772,72 @@ theorem invented_m99_euler_planar_graph_edge_ceiling_and_kuratowski_k5_nonplanar
     exact hn.2.2.2 E (3 * V) 6 (hn.2.1 (E + 6) (3 * V) (2 * E) h_in)
   have h_no : ¬ (10 ≤ 3 * 5 - 6) := fun h => nomatch h
   exact ⟨h_bound, h_no, fun emb5 => h_no (h_bound emb5)⟩
-/-- **Helper Theorem 99.21 (`m99_euler_field_planar_bounds`)**: `OrderedField F` formulation of Euler's polyhedral bounds from `(V_f - E_f) + F_f = 2`. -/
-theorem m99_euler_field_planar_bounds {V_f E_f F_f : F} (h_euler : (V_f - E_f) + F_f = 2) :
-    ((3 : F) * F_f ≤ 2 * E_f → E_f ≤ 3 * V_f - (3 + 3)) ∧ ((4 : F) * F_f ≤ 2 * E_f → E_f ≤ 2 * V_f - 4) := by
+/-- Constructive inductive planar CW-complex builder (single vertex, attach pendant edge, split face by edge). -/
+inductive m99_PlanarCellComplex : Type
+  | singleVertex
+  | attachPendant (G : m99_PlanarCellComplex)
+  | splitFaceByEdge (G : m99_PlanarCellComplex)
+
+/-- Vertex count embedded in `OrderedField F`. -/
+def m99_PlanarCellComplex.V_f {F : Type u} [OrderedField F] : m99_PlanarCellComplex → F
+  | .singleVertex => 1
+  | .attachPendant G => G.V_f + 1
+  | .splitFaceByEdge G => G.V_f
+
+/-- Edge count embedded in `OrderedField F`. -/
+def m99_PlanarCellComplex.E_f {F : Type u} [OrderedField F] : m99_PlanarCellComplex → F
+  | .singleVertex => 0
+  | .attachPendant G => G.E_f + 1
+  | .splitFaceByEdge G => G.E_f + 1
+
+/-- Face count embedded in `OrderedField F`. -/
+def m99_PlanarCellComplex.F_f {F : Type u} [OrderedField F] : m99_PlanarCellComplex → F
+  | .singleVertex => 1
+  | .attachPendant G => G.F_f
+  | .splitFaceByEdge G => G.F_f + 1
+
+/-- **Bottom-Up Euler Formula**: Every inductively constructed planar CW-complex satisfies `(V_f - E_f) + F_f = 2`. -/
+theorem m99_planarCellComplex_euler (G : m99_PlanarCellComplex) :
+    (G.V_f (F := F) - G.E_f (F := F)) + G.F_f (F := F) = 2 := by
+  induction G with
+  | singleVertex =>
+    show ((1 : F) - 0) + 1 = 2
+    rw [sub_zero]
+    rfl
+  | attachPendant G ih =>
+    show ((G.V_f (F := F) + 1) - (G.E_f (F := F) + 1)) + G.F_f (F := F) = 2
+    have hsub : (G.V_f (F := F) + 1) - (G.E_f (F := F) + 1) = G.V_f (F := F) - G.E_f (F := F) := by
+      rw [sub_eq_add_neg (G.V_f (F := F) + 1), neg_add,
+          add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg]
+    rw [hsub]
+    exact ih
+  | splitFaceByEdge G ih =>
+    show (G.V_f (F := F) - (G.E_f (F := F) + 1)) + (G.F_f (F := F) + 1) = 2
+    have hstep : (G.V_f (F := F) - (G.E_f (F := F) + 1)) + (G.F_f (F := F) + 1) =
+        (G.V_f (F := F) - G.E_f (F := F)) + G.F_f (F := F) := by
+      rw [sub_eq_add_neg (G.V_f (F := F)), neg_add,
+          ← add_assoc (G.V_f (F := F)) (-(G.E_f (F := F))) (-1),
+          ← sub_eq_add_neg (G.V_f (F := F)) (G.E_f (F := F)),
+          add_assoc (G.V_f (F := F) - G.E_f (F := F)) (-1) (G.F_f (F := F) + 1),
+          add_comm (G.F_f (F := F)) 1,
+          ← add_assoc (-1) 1 (G.F_f (F := F)),
+          neg_add_cancel, zero_add]
+    rw [hstep]
+    exact ih
+
+/-- **Helper Theorem 99.21 (`m99_euler_field_planar_bounds`)**: `OrderedField F` formulation of Euler's polyhedral bounds derived bottom-up from `m99_PlanarCellComplex` (ZERO assumed `h_euler`!). -/
+theorem m99_euler_field_planar_bounds (G : m99_PlanarCellComplex) :
+    let V_f : F := G.V_f
+    let E_f : F := G.E_f
+    let F_f : F := G.F_f
+    ((V_f - E_f) + F_f = 2) ∧
+    ((3 : F) * F_f ≤ 2 * E_f → E_f ≤ 3 * V_f - (3 + 3)) ∧
+    ((4 : F) * F_f ≤ 2 * E_f → E_f ≤ 2 * V_f - 4) := by
+  dsimp only
+  let V_f : F := G.V_f
+  let E_f : F := G.E_f
+  let F_f : F := G.F_f
+  have h_euler : (V_f - E_f) + F_f = 2 := m99_planarCellComplex_euler G
   have hVF : V_f + F_f = E_f + 2 := by
     calc V_f + F_f
       _ = ((V_f - E_f) + E_f) + F_f := by rw [sub_add_cancel]
@@ -3833,7 +3896,7 @@ theorem m99_euler_field_planar_bounds {V_f E_f F_f : F} (h_euler : (V_f - E_f) +
       cases (le_iff_lt_or_eq 0 _).mp h_diff with
       | inl hp => exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans hp hm))
       | inr he => rw [← he] at hm; exact False.elim (OrderedField.lt_irrefl 0 hm)
-  exact ⟨hp1, hp2⟩
+  exact ⟨h_euler, hp1, hp2⟩
 /-- **Flagship Theorem 99.6 (`invented_m99_bipartite_girth_four_planar_ceiling_and_kuratowski_k33_nonplanarity_nogo`)**:
     **Triangle-Free / Bipartite Planar Edge Ceiling (`E ≤ 2 V - 4`) & Kuratowski `K₃,₃` Non-Planarity No-Go**:
     1. Every triangle-free or bipartite planar circuit graph (`V + F_faces = E + 2`, `4 * F_faces ≤ 2 * E`, `V ≥ 3`) obeys **`E ≤ 2 * V - 4`**, and
@@ -11551,23 +11614,52 @@ theorem invented_m108_grand_hodge_simplicial_three_subspace_pythagorean_master
       add_zero, zero_add, add_zero, add_zero, zero_add]
 
 /-- **Theorem 108.2 (Universal Foster Topological Invariant & Edge-Transitive Effective-Resistance Closed Form)**:
-    On ANY edge-transitive circuit topology with `1 < V_num` vertices and `0 < E_num` identical branches of
-    conductance `0 < G_0` satisfying Foster's topological trace identity `E_num * (G_0 * R_eff) = V_num - 1`,
-    every branch has exact closed-form effective resistance `R_eff = (V_num - 1) / (E_num * G_0) > 0`! -/
+    On ANY edge-transitive connected circuit topology of `V = n + 1` vertices (`0 < n`) and
+    `E = m + 1` identical branches of conductance `0 < G_0` with grounded-Laplacian Green's operator
+    `(B, R_green, h_green_inv)` and uniform branch effective resistance `R_eff`, **both**
+    Foster's trace identity `E_num * (G_0 * R_eff) = V_num - 1` **and** closed-form resistance
+    `R_eff = (V_num - 1) / (E_num * G_0) > 0` are derived bottom-up from `m98_foster_sum_eq_vertex_minus_one`! -/
 theorem invented_m108_universal_foster_edge_transitive_closed_form_resistance
-    {V_num E_num G_0 R_eff : F}
-    (hV : (1 : F) < V_num) (hE : (0 : F) < E_num) (hG : (0 : F) < G_0)
-    (h_foster : E_num * (G_0 * R_eff) = V_num - 1) :
-    R_eff = (V_num - 1) / (E_num * G_0) ∧ (0 : F) < R_eff := by
-  have hEG_pos : (0 : F) < E_num * G_0 := OrderedField.mul_pos hE hG
-  have hEG_ne : E_num * G_0 ≠ 0 := ne_of_gt hEG_pos
-  have h_eq : R_eff = (V_num - 1) / (E_num * G_0) := by
+    {n m : Nat} (B : Fin (m + 1) → Fin n → F) (g : Fin (m + 1) → F)
+    (R_green : Fin n → Fin n → F) {G_0 R_eff : F}
+    (hn : 0 < n) (hG : (0 : F) < G_0)
+    (hg_unif : ∀ e : Fin (m + 1), g e = G_0)
+    (h_green_inv : ∀ i k : Fin n,
+      finSum n (fun j => m98_groundedLaplacian B g i j * R_green j k) =
+        (if i = k then (1 : F) else 0))
+    (h_edge_trans : ∀ e : Fin (m + 1), m98_effectiveResistance B R_green e = R_eff) :
+    let V_num : F := m98_natToF (n + 1)
+    let E_num : F := m98_natToF (m + 1)
+    (E_num * (G_0 * R_eff) = V_num - 1) ∧
+    (R_eff = (V_num - 1) / (E_num * G_0)) ∧
+    ((0 : F) < R_eff) := by
+  dsimp only
+  have h_foster_raw := m98_foster_sum_eq_vertex_minus_one B g R_green h_green_inv
+  have h_unif_sum :
+      finSum (m + 1) (fun e => g e * m98_effectiveResistance B R_green e) =
+      m98_natToF (m + 1) * (G_0 * R_eff) := by
+    calc finSum (m + 1) (fun e => g e * m98_effectiveResistance B R_green e)
+      _ = finSum (m + 1) (fun _ => G_0 * R_eff) :=
+          finSum_congr (fun e => by rw [hg_unif e, h_edge_trans e])
+      _ = m98_natToF (m + 1) * (G_0 * R_eff) := m98_finSum_const (m + 1) _
+  have h_foster : m98_natToF (m + 1) * (G_0 * R_eff) = m98_natToF (n + 1) - 1 := by
+    rw [← h_unif_sum]; exact h_foster_raw
+  have hE_pos : (0 : F) < m98_natToF (m + 1) := m98_natToF_pos_of_succ m
+  have hEG_pos : (0 : F) < m98_natToF (m + 1) * G_0 := OrderedField.mul_pos hE_pos hG
+  have hEG_ne : m98_natToF (m + 1) * G_0 ≠ 0 := ne_of_gt hEG_pos
+  have h_eq : R_eff = (m98_natToF (n + 1) - 1) / (m98_natToF (m + 1) * G_0) := by
     apply eq_of_mul_right_cancel hEG_ne
-    rw [div_mul_cancel _ hEG_ne, mul_comm R_eff (E_num * G_0), mul_assoc E_num G_0 R_eff]
+    rw [div_mul_cancel _ hEG_ne, mul_comm R_eff (m98_natToF (m + 1) * G_0),
+        mul_assoc (m98_natToF (m + 1)) G_0 R_eff]
     exact h_foster
-  refine ⟨h_eq, ?_⟩
+  have hV_sub_pos : (0 : F) < m98_natToF (n + 1) - 1 := by
+    rw [m98_natToF_succ_sub_one]
+    cases n with
+    | zero => nomatch hn
+    | succ k => exact m98_natToF_pos_of_succ k
+  refine ⟨h_foster, h_eq, ?_⟩
   rw [h_eq]
-  exact div_pos (sub_pos_of_lt hV) hEG_pos
+  exact div_pos hV_sub_pos hEG_pos
 
 /-- **Theorem 108.3 (Sharp Topological Dichotomy — Rayleigh Monotonicity vs. Nonlinear Braess & Signed Anti-Monotonicity)**:
     Unifies all three edge-modification laws in circuit topology:

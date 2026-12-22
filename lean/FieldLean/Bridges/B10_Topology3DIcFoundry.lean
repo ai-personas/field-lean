@@ -1,7 +1,7 @@
 import FieldLean.UniversalMath
 import FieldLean.Frontier.M191
 import FieldLean.Frontier.M192
-import field_lean_hardware_dag
+import FieldLean.HardwareDag
 
 set_option autoImplicit false
 

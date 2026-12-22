@@ -9738,7 +9738,7 @@ theorem m150_driven_irreversible_reset_quadratic_error_collapse {F : Type u} [Or
   exact ⟨hGtSq, hSubBoltIff, hLim⟩
 
 -- ============================================================================
--- THEOREM 6: SINGLE-EDGE RESET IRREVERSIBILITY SHATTERS γ EVEN WITH k2_rev >= 0
+-- THEOREM 6: SINGLE-EDGE RESET IRREVERSIBILITY VIOLATES γ EVEN WITH k2_rev >= 0
 -- ============================================================================
 theorem m150_reversible_internal_step_reset_only_sub_boltzmann {F : Type u} [OrderedField F]
     {gamma k1_on Kw Gw k2_fwd k2_rev p0 : F}

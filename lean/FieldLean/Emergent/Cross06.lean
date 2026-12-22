@@ -333,4 +333,33 @@ theorem cross06_master_synthesis {K : Type u} [NonOrderedField K]
 #print axioms AxiomaticCircuits.cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
 #print axioms AxiomaticCircuits.cross06_master_synthesis
 
+/-- Unconditional concrete habitation of Boltzmann exponential homomorphism,
+    Brillouin tanh zero-anchoring, and nilpotent Josephson trig/secant laws
+    on `m186d_Jet2 K` (`2 ≠ 0`) and `m186d_Jet2 GF5` (`2⁻¹ = 3 mod 5`) with
+    zero external `{expK}` hypothesis. -/
+theorem cross06_unconditional_jet2_nil_boltzmann_and_trig {K : Type u} [NonOrderedField K]
+    (h2 : (1 : K) + (1 : K) ≠ 0) :
+    let CK := univNoFToCommRingCore K
+    let halfK := NonOrderedField.inv ((1 : K) + (1 : K))
+    let JR := disc_ringJet2CommRingCore CK
+    let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
+    lift06_HomomorphicBoltzmannExpLaw JR (lift06_jet2NilExp CK halfK) ∧
+    lift06_BrillouinTanhLaw JR (lift06_jet2NilTanh CK) ∧
+    lift06_HomomorphicBoltzmannExpLaw J5 (lift06_jet2NilExp univGF5CommRingCore GF5.z3) ∧
+    lift06_BrillouinTanhLaw J5 (lift06_jet2NilTanh univGF5CommRingCore) := by
+  let CK := univNoFToCommRingCore K
+  let halfK := NonOrderedField.inv ((1 : K) + (1 : K))
+  have hTwoHalfK : CK.add halfK halfK = CK.one := by
+    calc CK.add halfK halfK
+        = CK.mul (CK.add CK.one CK.one) halfK := by
+            rw [cross06_ring_mul_add_right CK, CK.one_mul]
+      _ = CK.one := NonOrderedField.mul_inv_cancel h2
+  have hTwoHalf5 : univGF5CommRingCore.add GF5.z3 GF5.z3 = univGF5CommRingCore.one := rfl
+  exact ⟨lift06_jet2_nil_exp_hom CK halfK hTwoHalfK,
+         (lift06_jet2_nil_trig_and_tanh_laws CK halfK hTwoHalfK).1,
+         lift06_jet2_nil_exp_hom univGF5CommRingCore GF5.z3 hTwoHalf5,
+         (lift06_jet2_nil_trig_and_tanh_laws univGF5CommRingCore GF5.z3 hTwoHalf5).1⟩
+
+#print axioms AxiomaticCircuits.cross06_unconditional_jet2_nil_boltzmann_and_trig
+
 end AxiomaticCircuits

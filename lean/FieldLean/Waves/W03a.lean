@@ -3718,7 +3718,7 @@ theorem invented_unified_everyday_hardware_system_conservation_and_safety
 
 end ZeroVoltageSoftSwitchingAndHardwareCatalogModule
 
-/-! ## Module 61: Shattering the LTI Bode–Fano / Chu Broadband Small-Antenna & Piezo Matching Limit via Synchronous Zero-Loss Polarity-Inverting Switched-Inductor (`PISI`) Direct Antenna Modulation (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 61: Breaking the LTI Bode–Fano / Chu Broadband Small-Antenna & Piezo Matching Limit via Synchronous Zero-Loss Polarity-Inverting Switched-Inductor (`PISI`) Direct Antenna Modulation (`Init`-Only, Zero `Classical.choice`) -/
 
 section TimeSwitchedBodeFanoBroadbandMatchingBreakthroughModule
 
@@ -4373,7 +4373,7 @@ def m61_losslessPISIStep2
     3. Terminates at **identically zero inductor current (`i2 = 0`)** so opening the commutation switch
        causes **zero turn-off arc and zero trapped flux**,
     4. Achieves **zero RF PA transition energy (`W_PA = 0`) and zero resistive loss (`Q_PISI = 0`)**,
-       shattering the LTI `2 * C_a * V0^2` bit-flip dissipation barrier! -/
+       breaking the LTI `2 * C_a * V0^2` bit-flip dissipation barrier! -/
 theorem invented_time_switched_pisi_zero_loss_instantaneous_phase_flip
     {C_a L_flip dt_sub : F} (V0 : F)
     (hC : (0 : F) < C_a) (hL : (0 : F) < L_flip) (hdt : (0 : F) < dt_sub)
@@ -4414,7 +4414,7 @@ theorem invented_time_switched_pisi_zero_loss_instantaneous_phase_flip
     rw [zero_mul, mul_zero, zero_mul, mul_zero, add_zero]
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, h_mid_mag, h_zero_ind0, h_em_tot, h_Q_zero⟩
 
-/-- **Theorem 61.6 (Unbounded Bandwidth-`Q` Multiplication Shattering the LTI Bode–Fano / Chu Ceiling)**:
+/-- **Theorem 61.6 (Unbounded Bandwidth-`Q` Multiplication Breaking the LTI Bode–Fano / Chu Ceiling)**:
     Let `tau_ant := R_a * C_a` be the passive LTI antenna/piezo settling time constant and
     `dt_flip := 2 * dt_sub` be the total 2-sub-step PISI `180°` phase-flip duration (`sq dt_sub = 4 * (L_flip * C_a)`):
     1. `sq dt_flip = 16 * (L_flip * C_a)` depends **exclusively** on `(L_flip, C_a)` and is completely
@@ -4422,7 +4422,7 @@ theorem invented_time_switched_pisi_zero_loss_instantaneous_phase_flip
     2. Exact squared speed-up ratio: `sq (tau_ant / dt_flip) = (sq R_a * C_a) / (16 * L_flip)`.
     3. For **ANY** arbitrarily large target bandwidth-`Q` gain factor `M > 0`, choosing commutation
        inductance `L_flip` such that `(16 * sq M) * L_flip < sq R_a * C_a` guarantees
-       `M < tau_ant / dt_flip` (`M * dt_flip < R_a * C_a`), shattering the LTI Bode–Fano limit without bound! -/
+       `M < tau_ant / dt_flip` (`M * dt_flip < R_a * C_a`), breaking the LTI Bode–Fano limit without bound! -/
 theorem invented_pisi_unbounded_bode_fano_bandwidth_q_gain
     {R_a C_a L_flip dt_sub M : F}
     (hR : (0 : F) < R_a) (hC : (0 : F) < C_a) (hL : (0 : F) < L_flip)
@@ -5144,7 +5144,7 @@ theorem invented_pisi_radiating_symbol_hold_and_efficiency_breakthrough
 
 end TimeSwitchedBodeFanoBroadbandMatchingBreakthroughModule
 
-/-! ## Module 62: Shattering Magnet-Required Non-Reciprocity & the Reciprocal `3-dB` Duplexer Loss Barrier via Spatiotemporally Commutated `N`-Path Switched-Capacitor CMOS Gyrators, Isolators, & `0-dB` Circulators (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 62: Breaking Magnet-Required Non-Reciprocity & the Reciprocal `3-dB` Duplexer Loss Barrier via Spatiotemporally Commutated `N`-Path Switched-Capacitor CMOS Gyrators, Isolators, & `0-dB` Circulators (`Init`-Only, Zero `Classical.choice`) -/
 
 section MagnetFreeCommutatedNPathNonReciprocalCirculatorModule
 
@@ -5927,13 +5927,13 @@ theorem m62_matched_port_power {g_c : F} (hg : g_c ≠ 0) (I_s : F) :
         m62_mul_div_mul_right (sq I_s) ((4 : F) * g_c) hg (mul_ne_zero four_ne_zero hg)
 
 /-- **Theorem 62.8 (`invented_magnet_free_zero_db_three_port_cmos_circulator`)**:
-    **Shattering the `η_TX + η_RX = 1` Reciprocal `3-dB` Duplexer Limit — Magnet-Free `0-dB` 3-Port CMOS Circulator**:
+    **Breaking the `η_TX + η_RX = 1` Reciprocal `3-dB` Duplexer Limit — Magnet-Free `0-dB` 3-Port CMOS Circulator**:
     Driving Port 1 of the 3-gyrator CMOS circulator (`g_c > 0`) with a matched Norton source `(I_s, g_0 = g_c)`
     (`I_s ≠ 0`) while terminating Ports 2 and 3 in matched loads `g_0 = g_c` uniquely yields:
     1. **Exact Port-1 impedance match (`0` reflection)**: `v₁ = I_s / (2 g_c)`, `i₁ = g_c v₁`, `P_in,1 = P_avail > 0`;
     2. **`100%` `0-dB` unitary wave transmission `1 → 2`**: `v₂ = v₁`, `P_load,2 = P_avail`, `η_TX = P_load,2 / P_avail = 1`;
     3. **`100%` infinite reverse isolation `1 → 3`**: `v₃ = 0`, `P_load,3 = 0`, `η_leak,13 = 0`;
-    4. **Shattering the Universal Reciprocal Duplexer Barrier**: combining TX (`1 → 2`, `η_TX = 1`) and
+    4. **Breaking the Universal Reciprocal Duplexer Barrier**: combining TX (`1 → 2`, `η_TX = 1`) and
        RX (`2 → 3`, `η_RX = 1`) achieves `η_TX + η_RX = 2 > 1` (`4×` / `+6 dB` round-trip efficiency gain
        over the `1 / 4` reciprocal ceiling of Theorem 62.2!). -/
 theorem invented_magnet_free_zero_db_three_port_cmos_circulator
@@ -6595,7 +6595,7 @@ theorem m62_circulator_lossless_and_gyrator_bridge_nof
 
 end MagnetFreeCommutatedNPathNonReciprocalCirculatorModule
 
-/-! ## Module 63: Shattering "No Fuel-Free Electricity in Complete Nighttime Darkness" via `8–13 μm` Atmospheric-Window Radiative Cold-Sky (`3 K`) Sub-Ambient Thermoelectric & Thermoradiative Power Engines (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 63: Breaking "No Fuel-Free Electricity in Complete Nighttime Darkness" via `8–13 μm` Atmospheric-Window Radiative Cold-Sky (`3 K`) Sub-Ambient Thermoelectric & Thermoradiative Power Engines (`Init`-Only, Zero `Classical.choice`) -/
 
 section FuelFreeRadiativeColdSkyNighttimePowerEngineModule
 
@@ -6793,48 +6793,162 @@ theorem m63_strict_mono_lt_iff {f : F → F}
 /-! ### Section 63.2: Kelvin–Planck Single-Bath Darkness No-Go vs. `8–13 μm` Cold-Sky Escape -/
 
 /-- **Theorem 63.1 (`invented_kelvin_planck_isothermal_darkness_zero_power_nogo`)**:
-    **Kelvin–Planck Isothermal Single-Bath Darkness No-Go Theorem**.
-    In complete nighttime darkness with **zero radiative cold-sky access**, any steady-state
-    harvester coupled solely to ambient air at `T_amb > 0` and an isothermal local sink
-    `T_sink = T_amb` obeying First-Law energy conservation (`Q_air_in = P_load + Q_sink_out`)
-    and Clausius's Second Law (`0 ≤ Q_sink_out / T_sink - Q_air_in / T_amb`) satisfies:
-    1. Exact entropy-power duality `ΔS_univ = -(P_load / T_amb)`,
-    2. **Strict Kelvin–Planck no-go**: `P_load ≤ 0` (zero positive DC electrical output!),
-    3. For any passive resistive load `P_load = R_load * I_load^2` with `R_load > 0`,
+    **Kelvin–Planck Isothermal Single-Bath Darkness No-Go Theorem** (bottom-up electrothermal
+    node derivation, zero postulated `h_first_law` or `h_clausius`).
+    In complete nighttime darkness with **zero radiative cold-sky access**, consider a passive
+    steady-state harvester node at temperature `T_node > 0` coupled to ambient air at `T_amb > 0`
+    via thermal conductance `G_air ≥ 0`, to an isothermal local sink `T_sink = T_amb` via
+    conductive/radiative coupling `G_rad ≥ 0` (`G_air + G_rad > 0`), and with passive Ohmic loss
+    `Q_joule = G_ohm * V_loss^2` (`G_ohm ≥ 0`):
+    - `Q_air_in = G_air * (T_amb - T_node)`, `Q_rad_out = G_rad * (T_node - T_sink)`,
+    - `Q_sink_out = Q_rad_out + Q_joule`, `P_load = Q_air_in - Q_sink_out`.
+    From passive conductance non-negativity alone (ZERO postulated thermodynamic laws), we derive:
+    1. Exact First-Law energy conservation `Q_air_in = P_load + Q_sink_out`,
+    2. Exact microscopic Clausius entropy production across the node-bath interface:
+       `dS_node_bath = ((G_air + G_rad) * (T_node - T_amb)^2) / (T_node * T_amb) + (G_ohm * V_loss^2) / T_amb ≥ 0`,
+    3. Passive isothermal equilibrium forces `T_node = T_amb`,
+    4. Exact macroscopic Clausius Second Law `0 ≤ dS_univ` (`dS_univ = Q_sink_out / T_sink - Q_air_in / T_amb`),
+    5. Exact entropy-power duality `dS_univ = -(P_load / T_amb)`,
+    6. **Strict Kelvin–Planck no-go**: `P_load ≤ 0` (zero positive DC electrical output!),
+    7. For any passive resistive load `P_load = R_load * I_load^2` with `R_load > 0`,
        both `P_load = 0` and `I_load = 0` vanish identically. -/
 theorem invented_kelvin_planck_isothermal_darkness_zero_power_nogo
-    {T_amb T_sink Q_air_in Q_sink_out P_load : F}
-    (hT_amb : (0 : F) < T_amb)
+    {G_air G_rad G_ohm V_loss T_amb T_sink T_node : F}
+    (hG_air : (0 : F) ≤ G_air) (hG_rad : (0 : F) ≤ G_rad) (hG_ohm : (0 : F) ≤ G_ohm)
+    (hG_sum_pos : (0 : F) < G_air + G_rad)
+    (hT_amb : (0 : F) < T_amb) (hT_node : (0 : F) < T_node)
     (h_isothermal : T_sink = T_amb)
-    (h_first_law : Q_air_in = P_load + Q_sink_out)
-    (h_clausius : (0 : F) ≤ Q_sink_out / T_sink - Q_air_in / T_amb) :
+    (h_node_eq : G_air * (T_amb - T_node) = G_rad * (T_node - T_sink)) :
+    let Q_air_in := G_air * (T_amb - T_node)
+    let Q_rad_out := G_rad * (T_node - T_sink)
+    let Q_joule := G_ohm * sq V_loss
+    let Q_sink_out := Q_rad_out + Q_joule
+    let P_load := Q_air_in - Q_sink_out
     let dS_univ := Q_sink_out / T_sink - Q_air_in / T_amb
+    let dS_node_bath :=
+      Q_air_in * (inv T_node - inv T_amb) +
+      Q_rad_out * (inv T_sink - inv T_node) +
+      Q_joule / T_sink
+    Q_air_in = P_load + Q_sink_out ∧
+    dS_node_bath =
+      ((G_air + G_rad) * sq (T_node - T_amb)) / (T_node * T_amb) +
+      (G_ohm * sq V_loss) / T_amb ∧
+    (0 : F) ≤ dS_node_bath ∧
+    T_node = T_amb ∧
+    (0 : F) ≤ dS_univ ∧
     dS_univ = -(P_load / T_amb) ∧
     P_load ≤ 0 ∧
     (∀ R_load I_load : F, (0 : F) < R_load → P_load = R_load * sq I_load →
       P_load = 0 ∧ I_load = 0) := by
   have hT_ne : T_amb ≠ 0 := ne_of_gt hT_amb
-  have h_sub : Q_sink_out - (P_load + Q_sink_out) = -P_load := by
-    rw [add_comm P_load Q_sink_out, sub_eq_add_neg, neg_add, ← add_assoc,
-        add_neg_cancel, zero_add]
-  have h_dS : Q_sink_out / T_sink - Q_air_in / T_amb = -(P_load / T_amb) := by
-    rw [h_isothermal, ← m63_sub_div, h_first_law, h_sub, m63_neg_div]
-  have h_div_nonpos : P_load / T_amb ≤ 0 := by
-    have hnn : (0 : F) ≤ -(P_load / T_amb) := by
-      rw [← h_dS]
-      exact h_clausius
-    exact nonpos_of_neg_nonneg hnn
-  have h_P_nonpos : P_load ≤ 0 := by
-    have h1 : (P_load / T_amb) * T_amb ≤ (0 : F) * T_amb :=
-      m63_mul_le_mul_of_nonneg_right (le_of_lt hT_amb) h_div_nonpos
-    rw [div_mul_cancel P_load hT_ne, zero_mul] at h1
-    exact h1
-  refine ⟨h_dS, h_P_nonpos, ?_⟩
+  have hTn_ne : T_node ≠ 0 := ne_of_gt hT_node
+  have h_prod_pos : (0 : F) < T_node * T_amb := OrderedField.mul_pos hT_node hT_amb
+  have h_prod_ne : T_node * T_amb ≠ 0 := ne_of_gt h_prod_pos
+  have h_first_law :
+      G_air * (T_amb - T_node) =
+        (G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss)) +
+        (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) := by
+    rw [sub_add_cancel]
+  have h_inv_diff : inv T_node - inv T_amb = (T_amb - T_node) / (T_node * T_amb) := by
+    apply eq_of_mul_right_cancel h_prod_ne
+    rw [div_mul_cancel _ h_prod_ne, sub_mul,
+        ← mul_assoc (inv T_node) T_node T_amb, inv_mul_cancel hTn_ne, one_mul,
+        mul_comm T_node T_amb, ← mul_assoc (inv T_amb) T_amb T_node, inv_mul_cancel hT_ne, one_mul]
+  have h_inv_diff_rev : inv T_amb - inv T_node = (T_node - T_amb) / (T_node * T_amb) := by
+    apply eq_of_mul_right_cancel h_prod_ne
+    rw [div_mul_cancel _ h_prod_ne, sub_mul,
+        mul_comm T_node T_amb, ← mul_assoc (inv T_amb) T_amb T_node, inv_mul_cancel hT_ne, one_mul,
+        mul_comm T_amb T_node, ← mul_assoc (inv T_node) T_node T_amb, inv_mul_cancel hTn_ne, one_mul]
+  have h_sq_swap : sq (T_amb - T_node) = sq (T_node - T_amb) := by
+    have hneg : T_amb - T_node = -(T_node - T_amb) := by rw [neg_sub]
+    rw [hneg]
+    unfold sq
+    rw [neg_mul_neg]
+  have h_dS_node_eq :
+      G_air * (T_amb - T_node) * (inv T_node - inv T_amb) +
+      G_rad * (T_node - T_sink) * (inv T_sink - inv T_node) +
+      (G_ohm * sq V_loss) / T_sink =
+      ((G_air + G_rad) * sq (T_node - T_amb)) / (T_node * T_amb) +
+      (G_ohm * sq V_loss) / T_amb := by
+    rw [h_isothermal, h_inv_diff, h_inv_diff_rev]
+    have h1 :
+        G_air * (T_amb - T_node) * ((T_amb - T_node) / (T_node * T_amb)) =
+        (G_air * sq (T_node - T_amb)) / (T_node * T_amb) := by
+      rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc, mul_assoc G_air,
+          show (T_amb - T_node) * (T_amb - T_node) = sq (T_amb - T_node) from rfl, h_sq_swap]
+    have h2 :
+        G_rad * (T_node - T_amb) * ((T_node - T_amb) / (T_node * T_amb)) =
+        (G_rad * sq (T_node - T_amb)) / (T_node * T_amb) := by
+      rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc, mul_assoc G_rad,
+          show (T_node - T_amb) * (T_node - T_amb) = sq (T_node - T_amb) from rfl]
+    rw [h1, h2, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← add_mul]
+  have h_dS_node_nn :
+      (0 : F) ≤
+        G_air * (T_amb - T_node) * (inv T_node - inv T_amb) +
+        G_rad * (T_node - T_sink) * (inv T_sink - inv T_node) +
+        (G_ohm * sq V_loss) / T_sink := by
+    rw [h_dS_node_eq]
+    have hterm1 : (0 : F) ≤ ((G_air + G_rad) * sq (T_node - T_amb)) / (T_node * T_amb) := by
+      rw [div_eq_mul_inv]
+      exact mul_nonneg (mul_nonneg (add_nonneg hG_air hG_rad) (sq_nonneg _))
+        (le_of_lt (inv_pos h_prod_pos))
+    have hterm2 : (0 : F) ≤ (G_ohm * sq V_loss) / T_amb := by
+      rw [div_eq_mul_inv]
+      exact mul_nonneg (mul_nonneg hG_ohm (sq_nonneg V_loss))
+        (le_of_lt (inv_pos hT_amb))
+    exact add_nonneg hterm1 hterm2
+  have h_T_node_eq : T_node = T_amb := by
+    have hsum0 : (G_air + G_rad) * (T_amb - T_node) = 0 := by
+      have hneg_eq : G_rad * (T_node - T_amb) = -(G_rad * (T_amb - T_node)) := by
+        rw [show T_node - T_amb = -(T_amb - T_node) from by rw [neg_sub], mul_neg]
+      rw [h_isothermal, hneg_eq] at h_node_eq
+      rw [add_mul, h_node_eq, neg_add_cancel]
+    have hdiff0 : T_amb - T_node = 0 := by
+      have hG_ne : G_air + G_rad ≠ 0 := ne_of_gt hG_sum_pos
+      calc T_amb - T_node
+        _ = (inv (G_air + G_rad) * (G_air + G_rad)) * (T_amb - T_node) := by
+              rw [inv_mul_cancel hG_ne, one_mul]
+        _ = inv (G_air + G_rad) * ((G_air + G_rad) * (T_amb - T_node)) := mul_assoc _ _ _
+        _ = inv (G_air + G_rad) * 0 := by rw [hsum0]
+        _ = 0 := mul_zero _
+    exact (sub_eq_zero_iff.mp hdiff0).symm
+  have hQair0 : G_air * (T_amb - T_node) = 0 := by
+    rw [h_T_node_eq, sub_self, mul_zero]
+  have hQrad0 : G_rad * (T_node - T_sink) = 0 := by
+    rw [h_isothermal, h_T_node_eq, sub_self, mul_zero]
+  have hP_eq_negJ :
+      G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) =
+      -(G_ohm * sq V_loss) := by
+    rw [hQair0, hQrad0, zero_add, sub_eq_add_neg, zero_add]
+  have h_dS_eq_J :
+      (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) / T_sink -
+        (G_air * (T_amb - T_node)) / T_amb =
+      (G_ohm * sq V_loss) / T_amb := by
+    rw [hQrad0, h_isothermal, hQair0, zero_add, div_eq_mul_inv (0 : F) T_amb, zero_mul, sub_zero]
+  have h_clausius :
+      (0 : F) ≤
+        (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) / T_sink -
+        (G_air * (T_amb - T_node)) / T_amb := by
+    rw [h_dS_eq_J, div_eq_mul_inv]
+    exact mul_nonneg (mul_nonneg hG_ohm (sq_nonneg V_loss)) (le_of_lt (inv_pos hT_amb))
+  have h_dS_duality :
+      (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) / T_sink -
+        (G_air * (T_amb - T_node)) / T_amb =
+      -((G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss)) / T_amb) := by
+    rw [h_dS_eq_J, hP_eq_negJ, m63_neg_div, neg_neg]
+  have h_P_nonpos :
+      G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) ≤ 0 := by
+    rw [hP_eq_negJ]
+    exact nonpos_of_neg_nonneg (by rw [neg_neg]; exact mul_nonneg hG_ohm (sq_nonneg V_loss))
+  refine ⟨h_first_law, h_dS_node_eq, h_dS_node_nn, h_T_node_eq, h_clausius, h_dS_duality,
+    h_P_nonpos, ?_⟩
   intro R_load I_load hR hP_eq
-  have h_P_nonneg : (0 : F) ≤ P_load := by
+  have h_P_nonneg :
+      (0 : F) ≤ G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) := by
     rw [hP_eq]
     exact mul_nonneg (le_of_lt hR) (sq_nonneg I_load)
-  have hP0 : P_load = 0 := hyst_le_antisymm h_P_nonpos h_P_nonneg
+  have hP0 : G_air * (T_amb - T_node) - (G_rad * (T_node - T_sink) + G_ohm * sq V_loss) = 0 :=
+    hyst_le_antisymm h_P_nonpos h_P_nonneg
   have h_sq0 : sq I_load = 0 := by
     have hmul0 : R_load * sq I_load = R_load * 0 := by
       rw [← hP_eq, hP0, mul_zero]
@@ -8500,7 +8614,7 @@ theorem invented_nighttime_cold_sky_supercapacitor_dark_charging_conservation
 
 end FuelFreeRadiativeColdSkyNighttimePowerEngineModule
 
-/-! ## Module 64: Shattering the `300 K` Room-Temperature `k_B T_amb` Thermal Noise Floor on a Warm Workbench via Lossless Wave-Port / Capacitive-Feedback Cold Damping (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 64: Breaking the `300 K` Room-Temperature `k_B T_amb` Thermal Noise Floor on a Warm Workbench via Lossless Wave-Port / Capacitive-Feedback Cold Damping (`Init`-Only, Zero `Classical.choice`) -/
 
 section SubThermalNoiseParametricColdDampingCoolingModule
 
@@ -8937,7 +9051,7 @@ theorem m64_zero_dt_error_fdt_cancellation {C dt G_tot W : F}
     rw [h_num, m64_mul_div_mul_right (4 * ((C * dt) * W)) hD_sq_ne h2G_ne]
   exact h_lhs.trans h_rhs.symm
 
-/-! ### Flagship Cold-Damping & Sub-`k_B T_amb` Noise-Floor Shattering Theorems (`invented_...`) -/
+/-! ### Flagship Cold-Damping & Sub-`k_B T_amb` Noise-Floor Breaking Theorems (`invented_...`) -/
 
 /-- **Theorem 64.1 (`invented_passive_warm_damping_equipartition_trap`)**:
     **The Passive Warm-Resistor Damping Noise Trap (`E_steady = k_B T_amb / 2`)**:
@@ -9325,7 +9439,7 @@ theorem invented_constructive_four_point_rademacher_nyquist_realization
     1. **Strict Bandwidth Widening** (`G_warm < G_tot = G_warm + G_cold`, faster transient settling!),
     2. **Exact Cooling Reduction Formula**:
        `kB_T_amb / 2 - E_cold_eq = (G_cold * (kB_T_amb - kB_T_cold)) / (2 * G_tot) > 0`,
-    3. **Strict Sub-Thermal Noise Floor Shattering**:
+    3. **Strict Sub-Thermal Noise Floor Breaking**:
        `E_cold_eq < kB_T_amb / 2` (mode energy strictly below room-temperature equipartition!),
     4. **Exact Residual Above Cold-Bath Floor**:
        `E_cold_eq - kB_T_cold / 2 = (G_warm * (kB_T_amb - kB_T_cold)) / (2 * G_tot) > 0`
@@ -9482,7 +9596,7 @@ theorem invented_zero_kelvin_noiseless_port_arbitrary_cryogenic_floor_approach
     2. Uniform contraction rate `(0 : F) ≤ sq rho ∧ sq rho < 1`,
     3. Starting from room-temperature thermal equilibrium `E 0 = kB_T_amb / 2 > E_cold_eq`,
        every step `K + 1` (`K ≥ 0`) sits monotonically inside the cryogenic window
-       `E_cold_eq ≤ E (K + 1) ∧ E (K + 1) ≤ E K` AND strictly shatters the `300 K` thermal floor
+       `E_cold_eq ≤ E (K + 1) ∧ E (K + 1) ≤ E K` AND strictly violates the `300 K` thermal floor
        from the very first step onward (`E (K + 1) < kB_T_amb / 2`)! -/
 theorem invented_cold_damping_multi_step_geometric_cooling
     {C dt G_tot E_cold_eq kB_T_amb : F}
@@ -9566,7 +9680,7 @@ theorem invented_cold_damping_multi_step_geometric_cooling
     2. Maps incoming wave variance `E[v_rev²] = kB_T_rad / ((2 * Y_0) * dt)` identically to Nyquist
        current variance `E[(2 * Y_0 * v_rev)²] = ((2 * Y_0) * kB_T_rad) / dt`,
     3. Cools steady-state capacitor energy strictly below `kB_T_amb / 2`, AND when over-coupled
-       (`G_warm < Y_0`) into a noiseless wave sink (`kB_T_rad = 0`), shatters **half** the room-temperature
+       (`G_warm < Y_0`) into a noiseless wave sink (`kB_T_rad = 0`), violates **half** the room-temperature
        floor (`E_wave_eq < kB_T_amb / 4`) while more than doubling bandwidth (`2 * G_warm < G_warm + Y_0`)! -/
 theorem invented_lossless_transmission_line_wave_port_radiative_cold_damper {Omega : Nat}
     {Y_0 G_warm kB_T_amb kB_T_rad dt v_fwd_det v_rev_det : F}
@@ -10216,7 +10330,7 @@ theorem invented_active_benchtop_cold_damper_dc_bias_second_law_closure {Omega :
 
 end SubThermalNoiseParametricColdDampingCoolingModule
 
-/-! ## Module 65: Shattering "Switch-Free, Transformer-Free, Common-Ground Passive Networks Cannot Multiply DC Step Voltage Above `2 V_in`" via Tapered Guillemin `LC` Electromagnetic Tsunami-Whip Cascades (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 65: Breaking "Switch-Free, Transformer-Free, Common-Ground Passive Networks Cannot Multiply DC Step Voltage Above `2 V_in`" via Tapered Guillemin `LC` Electromagnetic Tsunami-Whip Cascades (`Init`-Only, Zero `Classical.choice`) -/
 
 section OverUnityVoltageGainPassiveTransformerlessResonantBoostModule
 
@@ -12065,7 +12179,7 @@ private theorem m65_sub_add_sub_comm' (a b c d : F) :
 
 end OverUnityVoltageGainPassiveTransformerlessResonantBoostModule
 
-/-! ## Module 66: Shattering Distance-Dependent Wireless Power Collapse via Unbroken Parity-Time (`PT`) Symmetric Self-Tuning Coupled Resonators -/
+/-! ## Module 66: Breaking Distance-Dependent Wireless Power Collapse via Unbroken Parity-Time (`PT`) Symmetric Self-Tuning Coupled Resonators -/
 
 section ParityTimeSymmetricWirelessPowerConstantEfficiencyModule
 
@@ -13106,7 +13220,7 @@ theorem invented_pt_symmetric_wireless_power_distance_invariant_transfer
        unbroken `PT` eigenmode (`|I_rx|² = |I_tx|² > 0`).
     2. Link efficiency `P_load / P_amp = R_load / (R_tx_coil + R_rx_coil + R_load)` is strictly
        constant across all unbroken air-gap couplings `X_m`, reduces to `R_load / (2 * R_0)` when
-       `R_tx_coil = R_0`, shatters the `50%` linear-amplifier limit (`1 / 2 < η_asym`) whenever
+       `R_tx_coil = R_0`, violates the `50%` linear-amplifier limit (`1 / 2 < η_asym`) whenever
        `R_tx_coil + R_rx_coil < R_load`, and approaches `100%` (`1 - ε < η_asym ≤ 1`) as
        `R_load ≫ R_tx_coil + R_rx_coil`! -/
 theorem invented_generalized_asymmetric_pt_distance_invariant_efficiency
@@ -13133,7 +13247,7 @@ theorem invented_generalized_asymmetric_pt_distance_invariant_efficiency
       1 - eta_asym = (R_tx_coil + R_rx_coil) / (R_tx_coil + R_rx_coil + R_load)) ∧
     -- 4. Unification with symmetric linear-PA limit (R_tx_coil = R_0 => R_load / (2 * R_0))
     (R_tx_coil = R_0 → eta_asym = R_load / (2 * R_0)) ∧
-    -- 5. Shattering the 50% efficiency ceiling & asymptotic approach to 100% (η → 1)
+    -- 5. Breaking the 50% efficiency ceiling & asymptotic approach to 100% (η → 1)
     ((R_tx_coil + R_rx_coil < R_load → (1 : F) / 2 < eta_asym) ∧
       eta_asym ≤ 1 ∧
       ∀ eps : F, (0 : F) < eps →
@@ -13663,7 +13777,7 @@ theorem invented_pt_instantaneous_reactive_energy_exchange_and_kvl_synthesis
 
 end ParityTimeSymmetricWirelessPowerConstantEfficiencyModule
 
-/-! ## Module 67: Shattering Foster's 1924 Reactance Slope Limit (`dX/dω > 0`) via Lyapunov-Stable Cross-Coupled Linvill-NIC Non-Foster Negative Capacitance & Negative Inductance (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 67: Breaking Foster's 1924 Reactance Slope Limit (`dX/dω > 0`) via Lyapunov-Stable Cross-Coupled Linvill-NIC Non-Foster Negative Capacitance & Negative Inductance (`Init`-Only, Zero `Classical.choice`) -/
 
 section ActiveNonFosterNegativeCapacitanceBroadbandErasureModule
 
@@ -14801,7 +14915,7 @@ theorem invented_nonfoster_broadband_negative_reactance_slope_violation
     exact lt_of_sub_pos h_pos
 
 /-- **Theorem 67.10 (`invented_nonfoster_broadband_antenna_reactance_exact_all_frequency_cancellation`)**:
-    **Shattering the Chu-Wheeler / Foster Single-Frequency Antenna Matching Barrier**:
+    **Breaking the Chu-Wheeler / Foster Single-Frequency Antenna Matching Barrier**:
     Whereas ANY passive series tuner cancels an electrically small antenna's reactive impedance
     `X_ant(w) = w * L_ant - 1 / (w * C_ant)` (`L_ant > 0`, `C_ant > 0`) at **at most one positive
     frequency** (Theorem 67.2), placing an active Non-Foster series network `X_NF(w)` in series:
@@ -15160,7 +15274,7 @@ theorem invented_nonfoster_multi_step_dc_rail_trajectory_conservation
 
 end ActiveNonFosterNegativeCapacitanceBroadbandErasureModule
 
-/-! ## Module 68: Shattering Wave Phase-Lag, Stopband Cutoffs, & Evanescent Sub-Wavelength Decay via Gapless `CRLH` Negative-Index Metamaterials & Pendry's Discrete `SL(2, F)` Flat Superlens -/
+/-! ## Module 68: Breaking Wave Phase-Lag, Stopband Cutoffs, & Evanescent Sub-Wavelength Decay via Gapless `CRLH` Negative-Index Metamaterials & Pendry's Discrete `SL(2, F)` Flat Superlens -/
 
 section SubWavelengthMetamaterialNegativeIndexSuperlensModule
 
@@ -16996,7 +17110,7 @@ theorem m68_pendry_rh_lh_inverse_sl2_nof
 
 end SubWavelengthMetamaterialNegativeIndexSuperlensModule
 
-/-! ## Module 69: Shattering the Always-On Wake-Up Receiver Standby-Power Barrier via Zero-Quiescent-Current Passive Walsh–Hadamard Charge-Domain Code Correlators -/
+/-! ## Module 69: Breaking the Always-On Wake-Up Receiver Standby-Power Barrier via Zero-Quiescent-Current Passive Walsh–Hadamard Charge-Domain Code Correlators -/
 
 section ZeroQuiescentPowerSubMicrowattWakeUpCorrelatorModule
 
@@ -17813,7 +17927,7 @@ theorem invented_passive_correlator_loaded_gate_charge_sharing_monotonicity
     3. `v_gate_2tier(s) ≤ (s_opt / 2) · V_chip` globally for all `s > 0`, with strict maximum
        (`v_gate_2tier(s) < v_gate_2tier(s_opt)`) for every `s ≠ s_opt`;
     4. Whenever `2 · (V_th / V_chip) < s_opt`, the impedance-matched two-tier correlator exceeds
-       `V_th < v_gate_2tier(s_opt)` — shattering the single-tier `(C_tap / C_gate) · V_chip`
+       `V_th < v_gate_2tier(s_opt)` — breaking the single-tier `(C_tap / C_gate) · V_chip`
        parasitic ceiling even when `C_tap ≪ C_gate`! -/
 theorem invented_passive_correlator_loaded_gate_optimal_stage_count
     {C_total C_gate V_chip s_opt : F}

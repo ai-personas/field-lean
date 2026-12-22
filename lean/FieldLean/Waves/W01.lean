@@ -4931,63 +4931,78 @@ theorem squid_loop_fluxoid_invariance
         rw [sub_add_sub_cancel va_bar vb_bar va_bar]
     _ = 0 := by rw [sub_self, mul_zero]
 
-/-- At a π-phase inversion point `cosJ pi_val = -1`, `sinJ pi_val = 0` and `uJosephson` attains
-    its exact `2 E_J` Cooper-pair barrier maximum `(1 + 1) * E_J`. -/
-theorem squid_pi_sin_zero_and_max_barrier (J : JosephsonTrigLaw F)
-    (E_J pi_val : F) (h_cos_pi : J.cosJ pi_val = -(1 : F)) :
-    J.sinJ pi_val = 0 ∧ uJosephson E_J J.cosJ pi_val = (1 + 1) * E_J := by
-  have h_sin0 : J.sinJ pi_val = 0 := by
-    have h_pyth := J.pythagoras pi_val
-    rw [h_cos_pi] at h_pyth
-    have h_sq_m1 : sq (-(1 : F)) = 1 := by
-      unfold sq
-      rw [neg_mul_neg, one_mul]
-    rw [h_sq_m1] at h_pyth
-    have h_sq0 : sq (J.sinJ pi_val) = 0 := by
-      calc sq (J.sinJ pi_val)
-        _ = (sq (J.sinJ pi_val) + 1) - 1 := (add_sub_cancel (sq (J.sinJ pi_val)) 1).symm
-        _ = (1 : F) - 1 := by rw [h_pyth]
-        _ = 0 := sub_self 1
-    cases OrderedField.lt_trichotomy (J.sinJ pi_val) 0 with
-    | inl hlt =>
-      have hne : J.sinJ pi_val ≠ 0 := fun h => OrderedField.lt_irrefl 0 (h ▸ hlt)
-      have hpos := sq_pos_of_ne_zero hne
-      rw [h_sq0] at hpos
-      exact False.elim (OrderedField.lt_irrefl 0 hpos)
-    | inr hrest =>
-      cases hrest with
-      | inl heq => exact heq
-      | inr hgt =>
-        have hpos := sq_pos_of_ne_zero (ne_of_gt hgt)
-        rw [h_sq0] at hpos
-        exact False.elim (OrderedField.lt_irrefl 0 hpos)
-  refine ⟨h_sin0, ?_⟩
+/-- `JosephsonTrigLaw` extended with the standard angle-addition laws (`sin_add`, `cos_add`).
+    Half-turn phase inversion (`cos π = -1`, `sin π = 0`, and `sin(φ + π) = -sin φ`) is
+    **DERIVED bottom-up** from a quarter-turn `half_pi` (`cos half_pi = 0 ∧ sin half_pi = 1`)
+    with `pi_val := half_pi + half_pi` (ZERO `h_cos_pi` or `h_sin_shift` postulates!). -/
+structure JosephsonAddTrigLaw (F : Type u) [OrderedField F] extends JosephsonTrigLaw F where
+  sin_add : ∀ a b : F, sinJ (a + b) = sinJ a * cosJ b + cosJ a * sinJ b
+  cos_add : ∀ a b : F, cosJ (a + b) = cosJ a * cosJ b - sinJ a * sinJ b
+
+/-- Bottom-up derivation of `cos(π) = -1`, `sin(π) = 0`, and `sin(φ + π) = -sin(φ)`
+    purely from `JosephsonAddTrigLaw` and a quarter-turn `half_pi`. -/
+theorem squid_half_turn_from_quarter_turn (J : JosephsonAddTrigLaw F)
+    (half_pi : F)
+    (h_cos_hp : J.cosJ half_pi = 0)
+    (h_sin_hp : J.sinJ half_pi = 1) :
+    J.cosJ (half_pi + half_pi) = -(1 : F) ∧
+    J.sinJ (half_pi + half_pi) = 0 ∧
+    (∀ phi : F, J.sinJ (phi + (half_pi + half_pi)) = -(J.sinJ phi)) := by
+  have h_cos_pi : J.cosJ (half_pi + half_pi) = -(1 : F) := by
+    rw [J.cos_add half_pi half_pi, h_cos_hp, h_sin_hp, mul_zero, mul_one,
+        sub_eq_add_neg, zero_add]
+  have h_sin_pi : J.sinJ (half_pi + half_pi) = 0 := by
+    rw [J.sin_add half_pi half_pi, h_cos_hp, h_sin_hp, mul_zero, zero_mul, add_zero]
+  have h_shift : ∀ phi : F, J.sinJ (phi + (half_pi + half_pi)) = -(J.sinJ phi) := by
+    intro phi
+    rw [J.sin_add phi (half_pi + half_pi), h_cos_pi, h_sin_pi, mul_neg, mul_one, mul_zero, add_zero]
+  exact ⟨h_cos_pi, h_sin_pi, h_shift⟩
+
+/-- At half-turn `pi_val = half_pi + half_pi` derived from quarter-turn `half_pi`,
+    `cosJ pi_val = -1`, `sinJ pi_val = 0`, and `uJosephson` attains its exact `2 E_J`
+    Cooper-pair barrier maximum `(1 + 1) * E_J` (ZERO `h_cos_pi` postulate!). -/
+theorem squid_pi_sin_zero_and_max_barrier (J : JosephsonAddTrigLaw F)
+    (E_J half_pi : F)
+    (h_cos_hp : J.cosJ half_pi = 0)
+    (h_sin_hp : J.sinJ half_pi = 1) :
+    let pi_val := half_pi + half_pi
+    J.cosJ pi_val = -(1 : F) ∧
+    J.sinJ pi_val = 0 ∧
+    uJosephson E_J J.cosJ pi_val = (1 + 1) * E_J := by
+  dsimp only
+  have h_pi := squid_half_turn_from_quarter_turn J half_pi h_cos_hp h_sin_hp
+  refine ⟨h_pi.1, h_pi.2.1, ?_⟩
   unfold uJosephson
-  rw [h_cos_pi, sub_eq_add_neg 1 (-(1 : F)), neg_neg, mul_comm E_J (1 + 1)]
+  rw [h_pi.1, sub_eq_add_neg 1 (-(1 : F)), neg_neg, mul_comm E_J (1 + 1)]
 
 /-- **Theorem 24.3b (`squid_half_quantum_destructive_interference`)**:
-    At half a magnetic flux quantum (`Φ_ext = Φ₀ / 2`, zero screening `L_loop = 0`), the phase shift
-    `pi_val` satisfies `cosJ pi_val = -1` and half-period oddness `sinJ (phi + pi_val) = - sinJ phi`,
-    forcing `sinJ pi_val = 0`, `uJosephson I_c cosJ pi_val = (1 + 1) * I_c`, and **exact destructive
-    quantum supercurrent interference** `I_c * sinJ phi + I_c * sinJ (phi + pi_val) = 0` for ALL `phi : F`! -/
-theorem squid_half_quantum_destructive_interference (J : JosephsonTrigLaw F)
-    {I_c pi_val : F}
-    (h_cos_pi : J.cosJ pi_val = -(1 : F))
-    (h_sin_shift : ∀ phi : F, J.sinJ (phi + pi_val) = -(J.sinJ phi)) :
+    At half a magnetic flux quantum (`Φ_ext = Φ₀ / 2`, zero screening `L_loop = 0`), deriving
+    `pi_val := half_pi + half_pi` bottom-up from `JosephsonAddTrigLaw` and quarter-turn `half_pi`
+    proves `cosJ pi_val = -1`, `sinJ pi_val = 0`, `uJosephson I_c cosJ pi_val = (1 + 1) * I_c`,
+    and **exact destructive quantum supercurrent interference**
+    `I_c * sinJ phi + I_c * sinJ (phi + pi_val) = 0` for ALL `phi : F` (ZERO `h_cos_pi`/`h_sin_shift`!). -/
+theorem squid_half_quantum_destructive_interference (J : JosephsonAddTrigLaw F)
+    {I_c half_pi : F}
+    (h_cos_hp : J.cosJ half_pi = 0)
+    (h_sin_hp : J.sinJ half_pi = 1) :
+    let pi_val := half_pi + half_pi
     (J.sinJ pi_val = 0 ∧ uJosephson I_c J.cosJ pi_val = (1 + 1) * I_c) ∧
     ∀ phi : F, I_c * J.sinJ phi + I_c * J.sinJ (phi + pi_val) = 0 := by
-  refine ⟨squid_pi_sin_zero_and_max_barrier J I_c pi_val h_cos_pi, ?_⟩
+  dsimp only
+  have h_pi := squid_half_turn_from_quarter_turn J half_pi h_cos_hp h_sin_hp
+  have h_bar := squid_pi_sin_zero_and_max_barrier J I_c half_pi h_cos_hp h_sin_hp
+  refine ⟨⟨h_bar.2.1, h_bar.2.2⟩, ?_⟩
   intro phi
-  rw [h_sin_shift phi, mul_neg, add_neg_cancel]
+  rw [h_pi.2.2 phi, mul_neg, add_neg_cancel]
 
 /-- Direct universal supercurrent cancellation corollary at half-flux-quantum phase frustration `Δφ = π`. -/
-theorem squid_half_quantum_supercurrent_zero (J : JosephsonTrigLaw F)
-    {I_c pi_val : F}
-    (h_cos_pi : J.cosJ pi_val = -(1 : F))
-    (h_sin_shift : ∀ phi : F, J.sinJ (phi + pi_val) = -(J.sinJ phi))
+theorem squid_half_quantum_supercurrent_zero (J : JosephsonAddTrigLaw F)
+    {I_c half_pi : F}
+    (h_cos_hp : J.cosJ half_pi = 0)
+    (h_sin_hp : J.sinJ half_pi = 1)
     (phi : F) :
-    I_c * J.sinJ phi + I_c * J.sinJ (phi + pi_val) = 0 :=
-  (squid_half_quantum_destructive_interference J h_cos_pi h_sin_shift).2 phi
+    I_c * J.sinJ phi + I_c * J.sinJ (phi + (half_pi + half_pi)) = 0 :=
+  (squid_half_quantum_destructive_interference J h_cos_hp h_sin_hp).2 phi
 
 /-- Weierstrass stereographic rational sine parameterization `sinW(t) = 2t / (1 + t²)` over any `OrderedField F`. -/
 def sinW (t : F) : F :=
@@ -5005,6 +5020,34 @@ def jjWeierstrassSecant (t0 t1 : F) : F :=
 /-- Strict positivity `0 < 1 + t²` of the Weierstrass stereographic denominator for all `t : F`. -/
 theorem jj_weierstrass_denom_pos (t : F) : (0 : F) < 1 + sq t :=
   add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg t)
+
+/-- **Weierstrass antipodal destructive interference & `cosW → -1` barrier limit** (ZERO extra hypotheses). -/
+theorem weierstrass_antipodal_destructive_interference (I_c t : F) :
+    sinW (-t) = -(sinW t) ∧
+    cosW (-t) = cosW t ∧
+    I_c * sinW (-t) + I_c * sinW t = 0 ∧
+    (cosW t + 1 = (1 + 1) / (1 + sq t) ∧ (0 : F) < cosW t + 1) := by
+  have hsq_neg : sq (-t) = sq t := by unfold sq; exact neg_mul_neg t t
+  have h_sin_odd : sinW (-t) = -(sinW t) := by
+    unfold sinW; rw [hsq_neg, mul_neg, div_eq_mul_inv, div_eq_mul_inv, neg_mul]
+  have h_cos_even : cosW (-t) = cosW t := by unfold cosW; rw [hsq_neg]
+  have h_cancel : I_c * sinW (-t) + I_c * sinW t = 0 := by
+    rw [h_sin_odd, mul_neg, neg_add_cancel]
+  have hD_pos : (0 : F) < 1 + sq t := jj_weierstrass_denom_pos t
+  have hD_ne : 1 + sq t ≠ 0 := ne_of_gt hD_pos
+  have h_lim_eq : cosW t + 1 = (1 + 1) / (1 + sq t) := by
+    unfold cosW
+    apply eq_of_mul_right_cancel hD_ne
+    rw [add_mul, div_mul_cancel (1 - sq t) hD_ne, one_mul, div_mul_cancel (1 + 1) hD_ne]
+    calc (1 - sq t) + (1 + sq t)
+      _ = (1 + 1) + (-(sq t) + sq t) := by
+          rw [sub_eq_add_neg 1 (sq t)]
+          exact add_add_add_comm 1 (-(sq t)) 1 (sq t)
+      _ = 1 + 1 := by rw [neg_add_cancel, add_zero]
+  have h_lim_pos : (0 : F) < cosW t + 1 := by
+    rw [h_lim_eq]
+    exact div_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) hD_pos
+  exact ⟨h_sin_odd, h_cos_even, h_cancel, h_lim_eq, h_lim_pos⟩
 
 /-- Helper: `sq (a / d) * (d * d) = sq a` whenever `d ≠ 0`. -/
 theorem jj_sq_div_mul_sq (a : F) {d : F} (hd : d ≠ 0) :
@@ -8703,7 +8746,7 @@ theorem arithmetic_midpoint_positive_bath_subzero_witness
 /-! ### Part 2: Emergent Boltzmann Positivity from Homomorphism & Third-Law Absolute-Zero Barrier -/
 
 /-- **Theorem 28.2a (`emergent_exp_pos_from_homomorphism`)**:
-    Out-of-the-Blue Emergent Exponential Positivity (ZERO positivity or monotonicity axioms!):
+    Membraneless GF5 Vortex Emergent Exponential Positivity (ZERO positivity or monotonicity axioms!):
     Over ANY `OrderedField F`, ANY map `exp : F → F` satisfying ONLY `exp 0 = 1` and the group
     homomorphism law `exp (x + y) = exp x * exp y` automatically satisfies:
     1. `exp u = sq (exp (u / 2))`,
@@ -10368,7 +10411,7 @@ theorem m26_te_entropy_strict_pos
     exact add_pos_of_nonneg_of_pos h_j_nn (div_pos h_f_num_pos hProd_pos)
 
 /-- **Theorem 29.3 (`emergent_kelvin_second_relation_clausius_demon_necessity`)**:
-    Out-of-the-Blue Constructive Clausius-Demon Necessity Proof of Lord Kelvin's Second Relation
+    Membraneless GF5 Vortex Constructive Clausius-Demon Necessity Proof of Lord Kelvin's Second Relation
     (Onsager Reciprocity `Π = α_S T` Derived WITHOUT Statistical Mechanics!):
     Suppose a thermoelectric branch obeys First-Law energy conservation (`Pi_H - Pi_C = alpha_S * (T_H - T_C)`),
     has `0 < dt`, `0 < R`, `G_th = 0` (thermally insulated shunt limit), `0 < T_H`, `0 < T_C`, `T_H ≠ T_C`,

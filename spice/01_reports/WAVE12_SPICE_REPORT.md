@@ -1,4 +1,4 @@
-# Wave 12 (M153–M160, Packs 43–50) Conservation-Breaking ngspice-39 Verification Report (v160: 256/256 PASS)
+# Wave 12 (M153–M160, Packs 43–50) Nonconservative Open-System ngspice-39 Verification Report (v160: 256/256 PASS)
 
 - **Simulator:** `ngspice-39` : Circuit level simulation program
 - **Full v160 Suite Result:** **256 / 256 PASS (100.0%)** across **50 parallel packs** covering **160 / 160 M-modules** (M01–M160 + S27)

@@ -129,7 +129,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added and expanded `lean/m177_zero_axiom_categorical_root_foundation_monograph.lean` (25,666 lines, `T177.1–T177.85`), `lean/modules/Module_177.lean`, `simulator/checks/check_m177_categorical_open_port_foundation.py` (`76/76` pytest), `docs/theorems/Module_177.md`, and 100% `PHYSICAL_COTS` SPICE Packs 74–77 (`16/16` netlists `B177_01–B177_16`, portable across `ngspice-36..45+`).
 - **Modules 178–182 — Solid-State Brackish & Seawater Purification Stack (`46/46` `#print axioms` PASS)**:
   - Added standalone monographs `M178–M182`, modular extracts `Module_178.lean`–`Module_182.lean`, `docs/theorems/Module_178.md`–`Module_182.md`, SPICE Packs 67–71 (`20/20` netlists), 5 verification oracles, and 3 interactive HTML5 Web Labs (`M180–M182`).
-- **Modules 183–184 — Cosmic Space-Portal & Emergent Cooling Laws (`26/26` `#print axioms` PASS)**:
+- **Modules 183–184 — Radiative Sky-Window & Emergent Cooling Laws (`26/26` `#print axioms` PASS)**:
   - Added standalone monographs `M183–M184`, modular extracts `Module_183.lean`–`Module_184.lean`, `docs/theorems/Module_183.md`–`Module_184.md`, SPICE Packs 72–73 (`8/8` netlists), 2 verification oracles, and 2 interactive HTML5 Web Labs (`M183–M184`), all indexed in `web/index.html` and deployed to GitHub Pages.
 
 ### Changed
@@ -138,14 +138,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [1.76.0] - 2026-12-15
 
 ### Added
-- **Module 176 (Wave 17) — Emergent Non-Ordered Field Self-Sustaining Oscillation & Ambient-Coupled Energy Generation**:
+- **Module 176 (Wave 17) — Emergent Non-Ordered Field Ambient-Coupled Oscillation & Ambient-Coupled Energy Generation**:
   - Added `lean/modules/Module_176.lean` (11,808 lines) and standalone monograph `lean/m176_non_ordered_field_self_sustaining_generation_monograph.lean` (19,886 lines) with **556 zero-axiom theorems** (308 public + 248 private, `308/308` `#print axioms` audits passing, `-DwarningAsError=true`).
-  - Formalizes `OrderedField F` passive extinction and rigidity No-Go theorems contrasted against emergent `NonOrderedField K` (`GF5` and `ComplexExt F`) self-sustaining dynamics: $\mathbb{F}_5$ period-4 Galois oscillators, isotropic Cayley rotors, $\mathcal{PT}$-symmetric gain-loss dimers, saturating COTS cross-coupled transconductance limit cycles ($P_{\max} = (G_0 - G_{\mathrm{coil}})^2 / (4\beta)$ and discrete Riccati Lyapunov contraction), $2\omega_0$ Galois-conjugate parametric reflection gain, inductorless chiral gyrator-$C$ constant-power quadrature rings, open-ambient vs. closed-reservoir First-Law telescoping dichotomy, and $(1 + Q_s^2/4)\times$ conjugate impedance-matched rectennas.
+  - Formalizes `OrderedField F` passive extinction and rigidity No-Go theorems contrasted against emergent `NonOrderedField K` (`GF5` and `ComplexExt F`) ambient-coupled dynamics: $\mathbb{F}_5$ period-4 Galois oscillators, isotropic Cayley rotors, $\mathcal{PT}$-symmetric gain-loss dimers, saturating COTS cross-coupled transconductance limit cycles ($P_{\max} = (G_0 - G_{\mathrm{coil}})^2 / (4\beta)$ and discrete Riccati Lyapunov contraction), $2\omega_0$ Galois-conjugate parametric reflection gain, inductorless chiral gyrator-$C$ constant-power quadrature rings, open-ambient vs. closed-reservoir First-Law telescoping dichotomy, and $(1 + Q_s^2/4)\times$ conjugate impedance-matched rectennas.
 - **Hardware SPICE Pack 66 (`M176`, `6/6 PASS`, 100% `PHYSICAL_COTS`)**:
   - Added `B176_01`–`B176_06` COTS netlists (`spice/02_cots_netlists/`), `m176_pack66_cots_netlists.zip`, standalone runner `verify_m176_spice_suite.py`, `m176_spice_results.json`, and `M176_SPICE_AND_BENCH_REPORT.md`.
   - Updated unified SPICE runner (`spice/03_runners_and_results/run_all_spice_benchmarks_v176.py`) and aggregate ledger (`spice/03_runners_and_results/spice_results_v176_324netlists.json`) covering **66 packs / 324/324 PASS**.
 - **Python Simulator Oracle (`M176`)**:
-  - Added `simulator/checks/check_m176_nonordered_self_sustaining_generation.py` (`24/24 PASS` across exact `ComplexExt(Fraction)`, `GF5`, and `SciPy DOP853`).
+  - Added `simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py` (`24/24 PASS` across exact `ComplexExt(Fraction)`, `GF5`, and `SciPy DOP853`).
 - **Preprints & Documentation (`v1.76.0`)**:
   - Published flagship preprint `axiomatic_circuit_theory_v176_arxiv_preprint.pdf`, Wave 14–15 synthesis preprint `m174_m176_wave14_15_parametric_and_non_ordered_field_synthesis_arxiv_preprint.pdf`, per-module preprints `Module_174..176_*_arXiv_Preprint.pdf`, and `docs/theorems/Module_176.md`.
 - **Open-Source Research Governance**:
@@ -163,7 +163,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Decouples field algebra, $2\times 2$ Cramer solvability, and discrete Fubini graph cohomology into `NonOrderedField K`; constructs `ComplexExt F` with total `Classical.choice`-free multiplicative inverse $\mathrm{inv}\langle a,b\rangle = \langle a/(a^2+b^2), -b/(a^2+b^2)\rangle$; proves ordering impossibility for `ComplexExt F`, underdamped $RLC$ complex conjugate pole factorization, Sesquilinear Complex Tellegen $\sum V_e \overline{I_e} = 0$, Complex Poynting active/reactive splitting, Brune passivity preservation, and the 3-way Smith-chart passivity/unitarity/amplification trichotomy.
 - **Hardware SPICE Pack 65 (`M175`, `4/4 PASS`)**:
   - Verified complex phasor Tellegen–Poynting, Brune passivity, and Smith-chart reflection unitarity in `ngspice-39`.
-- **Documentation**: Added `docs/theorems/Module_175.md` and per-module arXiv preprint.
+- **Documentation**: Added `docs/theorems/Module_175.md` and per-module technical report.
 
 ## [1.74.0] - 2026-12-15
 
@@ -183,7 +183,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - **Waves 1–13 Foundation (`M01–M173` + `S27`, Packs 1–63)**:
   - Completed constructive `[OrderedField F]` bottom-up formalization spanning graph cohomology, Tellegen's theorem, Foster/Brune synthesis, discrete-gradient MNA, thermal/electromechanical/fluid multiphysics, and non-reciprocal networks.
-  - **Wave 12 (`M153–M160`, Packs 43–50)**: Conservation-Breaking Taxonomy (**312 zero-axiom theorems**, `32/32 PASS` `ngspice-39`).
+  - **Wave 12 (`M153–M160`, Packs 43–50)**: Nonconservative Open-System Taxonomy (**312 zero-axiom theorems**, `32/32 PASS` `ngspice-39`).
   - **Wave 13 (`M161–M172`, Packs 51–62)**: Twelve Standout `PHYSICAL_COTS` Breakthroughs (**529 zero-axiom theorems**, `48/48 PASS` Tier-1 `PHYSICAL_COTS` `ngspice-39`).
   - **Module 173 (Pack 63)**: Self-Dual Zero-Casimir Persistent DC Circulation & Hidden $SO(2)$ Angular-Momentum Breaking (**64 zero-axiom theorems**, `6/6 PASS` `PHYSICAL_COTS` `ngspice-39`, 20/20 Monte Carlo chiral survival).
   - Released the 22-axiom Python 3 discrete-gradient MNA simulator (`simulator/axiomatic_circuit_simulator.py`) and interactive HTML5 Canvas web laboratories (`web/`).

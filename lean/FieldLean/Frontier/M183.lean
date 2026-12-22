@@ -15,7 +15,7 @@ private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :
 /-!
 ================================================================================
 MODULE 183 (`Module_183.lean`):
-CATEGORICALLY SYNTHESIZED `GF5`–BOUCHEROT PHOTONIC-CALORIC COSMIC SPACE-PORTAL
+CATEGORICALLY SYNTHESIZED `GF5`–BOUCHEROT PHOTONIC-CALORIC RADIATIVE SKY-WINDOW
 SKIN FOR FAST NET-NEGATIVE-ENTHALPY ENVIRONMENTAL COOLING
 ================================================================================
 
@@ -3454,10 +3454,10 @@ private theorem p183e1_pow4_sub_pow4 {F : Type u} [OrderedField F] (a b : F) :
     1. **3-Port Chiral Non-Reciprocal Circulator**: `i₁ = g_c(v₂ - v₃)`, `i₂ = g_c(v₃ - v₁)`,
        `i₃ = g_c(v₁ - v₂)` satisfies lossless non-reciprocal orthogonality `v₁ i₁ + v₂ i₂ + v₃ i₃ = 0`
        and exact impedance-matched (`G₀ = g_c > 0`) scattering `S₁₁ = 0`, `S₁₂ = 0`, `S₂₁ = 1`.
-    2. **Super-Ambient Cosmic-Portal Quartic Amplification**: for `0 ≤ T_sky < T_amb < T_emit`,
+    2. **Super-Ambient Radiative-Window Quartic Amplification**: for `0 ≤ T_sky < T_amb < T_emit`,
        `0 < T_amb⁴ - T_sky⁴ < T_emit⁴ - T_sky⁴`, with rational `420 K / 300 K` witness
        `(420 / 300)⁴ = (7 / 5)⁴ = 2401 / 625 > 1`.
-    3. **Constructive Two-Sink Cosmic-Portal First & Second Law**: from dipole caloric branches
+    3. **Constructive Two-Sink Radiative-Window First & Second Law**: from dipole caloric branches
        `Q_cool = T_c dS_dip - Q_irrc`, `W_elec = (T_emit - T_c) dS_dip + (Q_irrc + Q_irrh)`, and
        `Q_space = (T_emit dS_dip + Q_irrh) - Q_atm` (`T_c = T_amb`, `0 < T_space < T_amb < T_emit`),
        derives `Q_space + Q_atm = Q_cool + W_elec`, net negative local environmental enthalpy
@@ -3539,7 +3539,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
   have h_s21 : (2 * gc * (G0 + gc)) / (sq G0 + 3 * sq gc) = 1 := by
     rw [hG0, h_num_eq, h_den_eq]
     exact p183e1_div_self (ne_of_gt h_4sq_pos)
-  -- 2. Super-ambient cosmic-portal quartic amplification
+  -- 2. Super-ambient radiative-window quartic amplification
   have hTamb_pos : (0 : F) < T_amb := p183e1_lt_of_le_of_lt hT_sky hT_sky_amb
   have hTemit_pos : (0 : F) < T_emit := OrderedField.lt_trans hTamb_pos hT_amb_emit
   have h_q_amb_pos : (0 : F) < sq (sq T_amb) - sq (sq T_sky) := by
@@ -3619,7 +3619,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
       | rw [p183e1_one_add_one]
   have h_pow4_gt1 : (1 : F) < (2401 : F) / 625 :=
     p183e1_one_lt_div_of_lt h625_pos (p183e1_lt_of_add_pos hd1776_pos h_625_add_1776)
-  -- 3. Constructive Two-Sink Cosmic-Portal First & Second Law
+  -- 3. Constructive Two-Sink Radiative-Window First & Second Law
   have h_lhs_1st : Q_space + Q_atm = T_emit * dS_dip + Q_irrh := by
     rw [hQ_space_def, sub_add_cancel]
   have h_rhs_1st : Q_cool + W_elec = T_emit * dS_dip + Q_irrh := by
@@ -4019,7 +4019,7 @@ private theorem p183e2_rearrange_four {F : Type u} [OrderedField F]
     _ = (a * c) * (d * (b * b)) := (mul_assoc a c _).symm
 
 /-- **Theorem 183.11 (`m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`)**:
-    **Arbitrary-`N`-Pixel Space-Portal Cooling Metasheet Boucherot Pinhole Zero-Hotspot Firewall**:
+    **Arbitrary-`N`-Pixel Sky-Window Cooling Metasheet Boucherot Pinhole Zero-Hotspot Firewall**:
     1. **Categorical `ComplexExt F` `N`-Pixel Zero-Hotspot Firewall** (invoking Theorem 177.13):
        Driving an `N`-pixel metasheet via `m177_nPortGyratorBank N X_c` (`∀ p, X_c p ≠ 0`) into
        complex pixel immittances `Z_pixel : Fin N → ComplexExt F` is strictly lossless, clamps

@@ -444,7 +444,7 @@
     <header class="glass-card header-bar">
       <div>
         <div class="pill-row">
-          <span class="pill pill-emerald">FieldLean v1.89.0 &bull; Module 189</span>
+          <span class="pill pill-emerald">FieldLean v1.92.1 &bull; Module 189</span>
           <span class="pill pill-sky">50/50 Zero-Axiom Theorems (22,070L)</span>
           <span class="pill pill-violet">IEEE 1364 Verilog + FIRRTL + STA/CTS</span>
           <span class="pill pill-amber">Sky130A / GF180MCU GDSII v6.0 + Gerber X2</span>
@@ -1122,7 +1122,7 @@
           <div>
             <h2 class="chart-title">Module 189 Zero-Axiom 50-Theorem Explorer (<code>T189.1&ndash;T189.50</code> &bull; 22,070L <code>Module_189.lean</code> &bull; 24,526L <code>M189Monograph</code>)</h2>
             <div class="c-muted" style="font-size:11.3px;margin-top:2px">
-              <code>50</code> public + <code>645</code> private = <code>695</code> theorems verified in stock Lean 4.15.0 (<code>189</code> modules &bull; <code>5,467</code> <code>#print axioms</code> audits &bull; <code>82</code> SPICE packs <code>418/418 PASS</code>).
+              <code>50</code> public + <code>645</code> private = <code>695</code> theorems verified in stock Lean 4.15.0 (<code>189</code> modules &bull; <code>5,467</code> <code>#print axioms</code> audits &bull; <code>82</code> SPICE packs <code>465/465 PASS</code>).
             </div>
           </div>
           <span id="thmCountBadge" class="pill pill-sky mono">Showing 50 / 50</span>
@@ -1148,7 +1148,7 @@
     </section>
 
     <footer class="glass-card footer-bar">
-      FieldLean <code>v1.89.0</code> &bull; Module 189 Synchronous <code>Verilog/FIRRTL</code>, Multi-Corner <code>OCV STA</code>, Balanced <code>H</code>-Tree/<code>DME CTS</code> &amp; Mixed-Signal <code>Sky130A</code>/<code>GF180MCU GDSII</code> + Gerber Studio &bull; 100% Zero-CDN Offline Synthesis
+      FieldLean <code>v1.92.1</code> &bull; Module 189 Synchronous <code>Verilog/FIRRTL</code>, Multi-Corner <code>OCV STA</code>, Balanced <code>H</code>-Tree/<code>DME CTS</code> &amp; Mixed-Signal <code>Sky130A</code>/<code>GF180MCU GDSII</code> + Gerber Studio &bull; 100% Zero-CDN Offline Synthesis
     </footer>
   </div>
 
@@ -1261,7 +1261,7 @@
           hvVolts: 12.0,
           macros: ['SAR_CDAC_12B', 'MVM_16X16_XBAR', 'CASCODE_LNA', 'BANDGAP_1V2'],
           leanCode:
-`-- FieldLean v1.89.0 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
+`-- FieldLean v1.92.1 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
 -- Preset 1: 50 MHz RV32I + FIR/CIC + 16x16 Analog AI + 12b SAR Biomedical SoC
 namespace AxiomaticCircuits.M189SyncMixedSoC
 
@@ -1289,7 +1289,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
           hvVolts: 48.0,
           macros: ['SAR_CDAC_12B', 'KELVIN_CSA_OTA', 'BANDGAP_1V2'],
           leanCode:
-`-- FieldLean v1.89.0 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
+`-- FieldLean v1.92.1 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
 -- Preset 2: 100 MHz 8-Stage CORDIC + Kogge-Stone/Booth PI + SVPWM + 48V 3-Phase FOC Drive
 namespace AxiomaticCircuits.M189SyncMixedSoC
 
@@ -1317,7 +1317,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
           hvVolts: 24.0,
           macros: ['SAR_CDAC_12B', 'CASCODE_LNA', 'ZOBEL_RF_MATCH', 'BANDGAP_1V2'],
           leanCode:
-`-- FieldLean v1.89.0 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
+`-- FieldLean v1.92.1 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
 -- Preset 3: 125 MHz Quadrature DDC Radar/SDR + Zobel/Gyrator + Gray CDC SPI
 namespace AxiomaticCircuits.M189SyncMixedSoC
 
@@ -1344,7 +1344,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
           hvVolts: 96.0,
           macros: ['MVM_8X8_XBAR', 'SAR_CDAC_12B', 'ISO_DAB_SENSE', 'BANDGAP_1V2'],
           leanCode:
-`-- FieldLean v1.89.0 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
+`-- FieldLean v1.92.1 • Synchronous Stream & Mixed-Signal Monoidal Hardware IR
 -- Preset 4: 80 MHz Retimed PID + Dual-Vt/ICG 8x8 Neural + 96V/48V DAB Microgrid
 namespace AxiomaticCircuits.M189SyncMixedSoC
 
@@ -1418,7 +1418,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
         ['T189.47', 'Part J', 21000, 'm189_cycle_accurate_rtl_vs_post_cts_pex_transistor_spice_bit_exact_equivalence', 'Whenever post-PEX SDF/SPEF setup & hold slacks are non-negative under bounded CTS skew, transistor-level CMOS state samples equal golden RTL bit-for-bit.'],
         ['T189.48', 'Part J', 21383, 'm189_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate', 'Simultaneous system certificate uniting RV32I/CORDIC/FIR RTL, multi-corner STA, 0-ps H-tree, DRC/LVS/CMP GDSII, 100% scan ATPG, Pierce clock, and T_J <= 125 C.'],
         ['T189.49', 'Part J', 21599, 'm189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts', 'Algebraic base-change covariance of Elmore/SPEF RC moments, NLDM bilinear surfaces, Pierce complex admittance, and 4-phase clock balance across R, C, and GF5.'],
-        ['T189.50', 'Part J', 21844, 'm189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone', 'Grand capstone synthesis certifying all 50 constructive zero-axiom theorems of FieldLean v1.89.0 across synchronous RTL, STA/CTS, Sky130/GF180 GDSII, and PCB fab.']
+        ['T189.50', 'Part J', 21844, 'm189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone', 'Grand capstone synthesis certifying all 50 constructive zero-axiom theorems of FieldLean v1.92.1 across synchronous RTL, STA/CTS, Sky130/GF180 GDSII, and PCB fab.']
       ];
 
       // =======================================================================
@@ -1914,7 +1914,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
         const adcHi = c.ir.adcBits - 1;
         const lines = [
           '// ============================================================================',
-          '// FieldLean v1.89.0 • Module 189 Synthesizable IEEE 1364-2005 Verilog Netlist',
+          '// FieldLean v1.92.1 • Module 189 Synthesizable IEEE 1364-2005 Verilog Netlist',
           '// Spec: ' + c.ir.preset.fileName + ' | PDK: ' + c.pdk.short,
           '// Zero-Axiom Guarantees: T189.3 (AST Bijection), T189.4 (0 Comb Loops),',
           '//                        T189.19 (Glitch-Free ICG), T189.36 (Full Scan Chain)',
@@ -1994,7 +1994,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
       function generateFirrtl(c) {
         const wAdc = c.ir.adcBits;
         const lines = [
-          '; FieldLean v1.89.0 • Typed FIRRTL Lowering (T189.3 Semantic Bijection)',
+          '; FieldLean v1.92.1 • Typed FIRRTL Lowering (T189.3 Semantic Bijection)',
           '; Target Clock: ' + state.targetMhz + ' MHz | Retimed DAG Depth: ' + c.retimedDepth + ' | Scan DFFs: ' + c.totalDffs,
           'circuit soc_digital_core :',
           '  module soc_digital_core :',
@@ -2410,7 +2410,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
           const wAdc = c.ir.adcBits;
           const lines = [
             '$date Dec 18 2026 $end',
-            '$version FieldLean v1.89.0 Cycle-Accurate RTL + Mixed-Signal Co-Sim $end',
+            '$version FieldLean v1.92.1 Cycle-Accurate RTL + Mixed-Signal Co-Sim $end',
             '$timescale 100ps $end',
             '$scope module soc_digital_core_tb $end',
             '$var wire 1 ! clk $end',
@@ -2453,7 +2453,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
             '*SPEF "IEEE 1481-2009"',
             '*DESIGN "soc_digital_core"',
             '*DATE "2026-12-18"',
-            '*VENDOR "FieldLean v1.89.0 Module 189 Zero-Axiom PEX"',
+            '*VENDOR "FieldLean v1.92.1 Module 189 Zero-Axiom PEX"',
             '*PROGRAM "m189_spef_pi_extractor"',
             '*VERSION "1.89.0"',
             '*DESIGN_FLOW "PIN_CAP NONE" "NAME_SCOPE LOCAL"',
@@ -2501,7 +2501,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
             '(DELAYFILE',
             '  (SDFVERSION "IEEE 1497 3.0")',
             '  (DESIGN "soc_digital_core")',
-            '  (VENDOR "FieldLean v1.89.0")',
+            '  (VENDOR "FieldLean v1.92.1")',
             '  (PROCESS "' + c.pdk.short + ' ' + state.pvtCorner + ' OCV+/-' + state.ocvPct + '%")',
             '  (TIMESCALE 1ps)',
             '  (CELL',
@@ -2527,7 +2527,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
         }
         if (kind === 'signoff_json') {
           const report = {
-            version: 'FieldLean v1.89.0 (Module 189)',
+            version: 'FieldLean v1.92.1 (Module 189)',
             spec_file: c.ir.preset.fileName,
             pdk: c.pdk.name,
             clock_target_mhz: state.targetMhz,
@@ -2666,7 +2666,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
           const clkNs = (1000.0 / state.targetMhz).toFixed(3);
           const halfNs = (500.0 / state.targetMhz).toFixed(3);
           const lines = [
-            '* FieldLean v1.89.0 Post-CTS + SPEF RC-PEX Transistor/Gate SPICE Deck (' + c.pdk.short + ')',
+            '* FieldLean v1.92.1 Post-CTS + SPEF RC-PEX Transistor/Gate SPICE Deck (' + c.pdk.short + ')',
             '* Verified Theorem T189.47: RTL vs Post-CTS PEX Bit-Exact Cycle Sampling',
             '.param vdd=' + c.vddActive.toFixed(2),
             'VVDD vpwr 0 {vdd}',
@@ -2702,7 +2702,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
         if (kind === 'f_cu') {
           const gInt = function (mm) { return Math.round(mm * 1e6); };
           const lines = [
-            'G04 FieldLean v1.89.0 Companion 4-Layer COTS PCB Top Copper (F_Cu.gbr)*',
+            'G04 FieldLean v1.92.1 Companion 4-Layer COTS PCB Top Copper (F_Cu.gbr)*',
             '%FSLAX46Y46*%',
             '%MOMM*%',
             '%TF.FileFunction,Copper,L1,Top*%',
@@ -2767,7 +2767,7 @@ end AxiomaticCircuits.M189SyncMixedSoC`
         }
         // pcb_cir
         const lines = [
-          '* FieldLean v1.89.0 Companion PCB Extracted SPICE Deck (pcb_extracted.cir)',
+          '* FieldLean v1.92.1 Companion PCB Extracted SPICE Deck (pcb_extracted.cir)',
           '* Theorems T189.39 (Pierce Crystal + Z0 Clock Match) & T189.40 (QSPI Flight Budget)',
           'VDRV clk_drv 0 PULSE(0 1.8 0.5n 0.12n 0.12n 12.5n 25.0n)',
           'RDRV clk_drv n_pad 17.0',

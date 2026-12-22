@@ -3565,7 +3565,7 @@ private theorem t04_neg_plaq_eq_zero (cr : m177_CommRingCore R) (a u v : R) :
     _ = cr.zero := cr.add_neg_cancel u
 
 /-- 4D Affine Gauge Kernel Theorem: every affine linear potential `φ(x,y,z) = c₀ + c_x x + c_y y + c_z z`
-    lies strictly in `ker(D_fracton)` over ANY `m177_CommRingCore R`, shattering classical
+    lies strictly in `ker(D_fracton)` over ANY `m177_CommRingCore R`, breaking classical
     constant-ground uniqueness into a 4D gauge space! -/
 theorem t04_affine_gauge_kernel (cr : m177_CommRingCore R) (c0 cx cy cz : R) :
     t04_D_fracton cr (t04_affine_potential cr c0 cx cy cz) = t04_zero_flux cr := by

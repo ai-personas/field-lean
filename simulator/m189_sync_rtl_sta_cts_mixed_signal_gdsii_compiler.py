@@ -611,7 +611,7 @@ def verify_lean_spec_zero_axiom(spec_path: Path) -> Dict[str, Any]:
     thms = [m.group(1) for m in re.finditer(r"(?m)^\s*theorem\s+([A-Za-z_][A-Za-z0-9_']*)", cleaned)]
     if not thms:
         raise ValueError(f"No public theorem in {spec_path}")
-    proc = subprocess.run([lean_bin, "-DwarningAsError=true", str(spec_path)], capture_output=True, text=True, check=False)
+    proc = subprocess.run(([shutil.which("lake"), "env", "lean", "-DwarningAsError=true", str(spec_path)] if (shutil.which("lake") and (Path(__file__).resolve().parents[1] / ".lake" / "build").exists()) else [lean_bin, "-DwarningAsError=true", str(spec_path)]), cwd=str(Path(__file__).resolve().parents[1]), capture_output=True, text=True, check=False)
     out = (proc.stdout + "\n" + proc.stderr).strip()
     if proc.returncode != 0:
         raise RuntimeError(f"Lean check failed on {spec_path.name}:\n{out}")

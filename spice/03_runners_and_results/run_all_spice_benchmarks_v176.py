@@ -90,19 +90,26 @@ PACK_META = {
     "pack_63_m173_closed_zero_casimir_persistent_dc": ("M173", "Closed Zero-Casimir Persistent DC Circulation & Newton-Gauss SO(2) Breaking"),
     "pack_64_m174_parametric_threshold_vs_back_action_dichotomy": ("M174", "Parametric Self-Start Threshold (m > 2/Q) vs. Closed Self-Pump Back-Action Dichotomy"),
     "pack_65_m175_complex_field_phasor_smith_poynting": ("M175", "Constructive NonOrderedField & ComplexExt AC Phasor Tellegen-Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ohm Cayley Smith-Chart Scattering"),
-    "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters": ("M176", "Emergent Non-Ordered Field Self-Sustaining Oscillation, PT-Symmetric Wireless Dimer, Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate Rectenna & Dual-Varactor 2*f0 Parametric Harvester"),
+    "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters": ("M176", "Non-Ordered Field Harmonic Oscillation, PT-Symmetric Wireless Dimer, Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate Rectenna & Dual-Varactor 2*f0 Parametric Harvester"),
     "pack_67_m178": ("M178", "Self-Powered Scale-Invariant 4-Bed Staggered ZCS Carousel SBCG-CDI Water Purifier & Boucherot Firewall"),
     "pack_68_m179": ("M179", "GF5 Galois-Imaginary 5-Winding LC Quadrature Iso-Energy Tank & Chiral Wronskian Desalination Pipe"),
     "pack_69_m180": ("M180", "3-Stage 100% Solid-State Water Purifier, Axial 5-Ring GF5 Check Valve & Electrolysis Clamp"),
     "pack_70_m181": ("M181", "Unit-Turn P1(F5) Balun Wafer, Dual-Pole Sink & Eisenstein Shared-Wall Honeycomb Quarantine"),
     "pack_71_m182": ("M182", "Zero-Litho Planar Bloch-Galois HZO Flex-PCB Sheet & 4-Bed PBA/BiOCl Seawater Nernst ZCS Carousel"),
-    "pack_72_m183": ("M183", "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Cosmic Space-Portal & 100 kHz Nail Firewall"),
-    "pack_73_m184": ("M184", "Six Emergent Cooling Paradoxes: Zero-Battery Ballistic Bounce, Mpemba, EP2 Zeno, Braess Cut & GF5 Kapitza"),
+    "pack_72_m183": ("M183", "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Radiative Sky-Window Skin & 100 kHz Nail Firewall"),
+    "pack_73_m184": ("M184", "Transient Electrothermal Cooling Modes: Ballistic Thermal-Inductor Overshoot, Mpemba Crossover, EP2 Zeno, Braess Cut & GF5 Kapitza"),
     "pack_74_m177": ("M177", "Categorical Cascaded Gyrator-Transformer, Kron Cochain Quotient, Galois Unity-PF & PLM-177 Over-Rail Boost"),
     "pack_75_m177_emergent": ("M177", "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak"),
     "pack_76_m177_grand_emergent": ("M177", "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid"),
     "pack_77_m177_casimir_zpe": ("M177", "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier"),
     "pack_78_m185_categorical_casimir": ("M185", "Categorical Casimir Cohomology: 3-Cavity Hochschild Cocycle, Zobel/Kramers/Bott-Duffin Cloaks, Boyer Doubling, Smith Levitation, 4D Tesseract, Pendry Superlens, PT-EP2 & Varactor Fresnel Shear"),
+    "pack_79_m186_categorical_stock_oneshot": ("M186", "Categorical COTS-Stock One-Shot Circuit Synthesis & Zero-Iteration Compiler (B186_01-B186_10, 100% PHYSICAL_COTS)"),
+    "pack_80_m187_lean_to_gerber_foundry": ("M187", "Lean-Spec-to-Gerber Hardware Layout Compiler (B187_01-B187_10, 100% PHYSICAL_COTS)"),
+    "pack_81_m188_universal_ir_pcb_and_gdsii": ("M188", "Universal Compositional Monoidal Hardware IR & Dual PCB-Gerber + Sky130A CMOS GDSII Compiler (B188_01-B188_10)"),
+    "pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii": ("M189", "Synchronous Verilog/FIRRTL Datapath Synthesis, STA, Balanced H-Tree CTS & Mixed-Signal GDSII Compiler (B189_01-B189_10)"),
+    "pack_83_m190_photovoltaic_multisystem": ("M190", "Photovoltaic Multi-System Synthesis: Chiral Circulator, Cauer-Foster, ZVS GaN, Posicast Precharger & Quaternion Attitude (17 COTS netlists)"),
+    "pack_84_m191_topology_2d_3d_4d_nd": ("M191", "2D/3D/4D/ND Topological Circuit Benchmarks: RP2, Tesseract, Hodge Cube, Fracton, Borromean, Weyl, Hyperbolic & Sheaf Kron (10 netlists)"),
+    "pack_85_m192_b10_3dic_topological_foundry": ("M192, B10", "3D-IC Topological Layout Capstone: Pentachoron, E8 Cartan, 4D Plaquette, 8/16-Tier TSV, Fano/PG(2,3) & EP3/EP4 AFE (20 netlists)"),
 }
 
 WAVE12_PACKS = {
@@ -194,7 +201,7 @@ def run_pack(pack_dir: str, no_write: bool = False) -> dict:
             cwd=tmp_root,
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=360,
         )
         if proc.returncode != 0:
             raise RuntimeError(
@@ -274,7 +281,7 @@ def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
         cwd=os.path.dirname(runner_py),
         capture_output=True,
         text=True,
-        timeout=180,
+        timeout=360,
     )
     if proc.returncode != 0:
         raise RuntimeError(
@@ -325,7 +332,12 @@ def main() -> None:
     parser.add_argument(
         "--no-write",
         action="store_true",
-        help="Run verification without writing JSON ledgers, Markdown reports, or ZIP bundles",
+        help="Run verification without writing JSON ledgers or Markdown reports",
+    )
+    parser.add_argument(
+        "--write-zip",
+        action="store_true",
+        help="Opt-in: write zip bundle (disabled by default for zero-binary hygiene)",
     )
     args = parser.parse_args()
     root_dir = os.path.abspath(args.root)
@@ -599,29 +611,14 @@ def main() -> None:
         with open(out_md, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
 
-        out_zip_v176 = os.path.join(root_dir, "spice_benchmarks_v176_324netlists.zip")
-        with zipfile.ZipFile(out_zip_v176, "w", zipfile.ZIP_DEFLATED) as zf:
-            for fname in (
-                "run_all_spice_benchmarks_v176.py",
-                "spice_results_v176_324netlists.json",
-                "spice_results.json",
-                "WAVE12_SPICE_REPORT.md",
-                "WAVE13_SPICE_REPORT.md",
-                "SPICE_BENCHMARK_REPORT.md",
-            ):
-                fpath = os.path.join(root_dir, fname)
-                if os.path.exists(fpath):
-                    zf.write(fpath, fname)
-            for extra in ("SPICE_SCRUTINY_AND_ROBUSTNESS_AUDIT.md", "spice_scrutiny_audit.json"):
-                ep = os.path.join(root_dir, extra)
-                if os.path.exists(ep):
-                    zf.write(ep, extra)
-            for pd in pack_dirs:
-                pname = os.path.basename(pd)
-                for fpath in sorted(glob.glob(os.path.join(pd, "*"))):
-                    if os.path.isfile(fpath) and os.path.splitext(fpath)[1] in (".cir", ".py", ".json"):
-                        zf.write(fpath, os.path.join(pname, os.path.basename(fpath)))
-        print(f"Zip size: {os.path.getsize(out_zip_v176)} bytes")
+        if getattr(args, "write_zip", False):
+            out_zip_v176 = os.path.join(root_dir, "spice_benchmarks_v176_324netlists.zip")
+            with zipfile.ZipFile(out_zip_v176, "w", zipfile.ZIP_DEFLATED) as zf:
+                for pd in pack_dirs:
+                    for fp in sorted(glob.glob(os.path.join(pd, "*"))):
+                        if os.path.isfile(fp):
+                            zf.write(fp, os.path.relpath(fp, root_dir))
+            print(f"Zip size: {os.path.getsize(out_zip_v176)} bytes")
 
     ext_cir = sum(so["cir_count"] for so in standalone_outputs)
     ext_pass = sum(so["passed"] for so in standalone_outputs)

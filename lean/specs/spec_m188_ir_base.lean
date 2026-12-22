@@ -1,4 +1,4 @@
-import modules.Module_188
+import FieldLean.Frontier.M188
 
 set_option autoImplicit false
 

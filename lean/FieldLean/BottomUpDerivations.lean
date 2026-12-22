@@ -541,9 +541,13 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
     | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt hE)
     | inr heq => rw [heq]; exact le_refl _
   have hN_pos : (0 : F) < m88_natCast n := (m88_natCast_ring_and_order_laws (F := F)).2.2.2 n hn
-  have h_ledger := invented_ee_szilard_landauer_information_fuel_work_and_erasure_ledger
-    hN_pos hE h_landauer_derived
-  exact ⟨h_expand, h_nd, h_landauer_derived, h_ledger.1, h_ledger.2⟩
+  have h_net : (m88_natCast n : F) * E_bit - m88_natCast d_bath * E_bit ≤ 0 := by
+    have h_nn : (0 : F) ≤ m88_natCast d_bath * E_bit - m88_natCast n * E_bit :=
+      hyst_sub_nonneg_iff.mpr h_landauer_derived
+    apply hyst_sub_nonneg_iff.mp
+    rw [sub_eq_add_neg 0 _, zero_add, neg_sub]
+    exact h_nn
+  exact ⟨h_expand, h_nd, h_landauer_derived, OrderedField.mul_pos hN_pos hE, h_net⟩
 
 /-! ### Part 2: Bottom-Up Constructive Single-Bath Detailed-Balance Perpetual-Motion No-Go -/
 
@@ -606,9 +610,8 @@ theorem bottom_up_single_bath_clausius_perpetual_motion_nogo {F : Type u} [Order
       rw [← h0, div_eq_mul_inv, zero_mul]
       exact le_refl 0
   have h_w_le : -(dot (coboundary G φ) i) ≤ 0 :=
-    invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo
-      (T0 := T0) (W_elec := -(dot (coboundary G φ) i)) (Q_absorbed := -(dot (coboundary G φ) i))
-      hT0 rfl h_sec_law
+    (invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo
+      G g φ J_port i hT0 hg h_eq_bath h_ohm h_kcl).2.2
   refine ⟨by rw [h_port_eq, h_power_eq], h_sec_law, h_w_le, ?_⟩
   rw [h_port_eq]
   exact h_w_le
@@ -694,19 +697,9 @@ theorem bottom_up_multi_cycle_rectenna_carnot_trajectory {F : Type u} [OrderedFi
     (∀ k : Nat, E_store 0 < E_store (k + 1)) ∧
     E_store K - E_store 0 ≤
       cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K := by
-  have h_carnot_derived : ∀ k : Nat,
-      dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) ≤
-        dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k) := by
-    intro k
-    have h_en_k :
-        dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k) + dQ_cold k = dQ_hot k := by
-      rw [← h_store k]
-      exact h_bath k
-    exact derive_stepwise_carnot_from_irreversibility
-      (hTrect k) (h_hot k) (hGloss k) h_en_k (h_entropy k)
   exact invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
-    p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold
-    hg1 hbeta halpha hdt hTrect h_hot hG h_store h_bath h_carnot_derived
+    p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
+    hg1 hbeta halpha hdt hTrect h_hot hG hGloss h_store h_bath h_entropy
 
 /-! ### Part 4: Bottom-Up Constructive Foster Effective-Resistance Trace from Graph KCL/KVL -/
 
@@ -877,9 +870,20 @@ theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
     exact hN1_pos
   have hE_pos : (0 : F) < (m88_natCast (N + 2) * m88_natCast (N + 1)) / 2 :=
     div_pos (OrderedField.mul_pos hV_pos hN1_pos) h2_pos
-  have h_m108 := invented_m108_universal_foster_edge_transitive_closed_form_resistance
-    hV_gt1 hE_pos hG h_foster
-  exact ⟨h_kcl_all, h_kcl_int, h_foster, h_m108⟩
+  have hEG_pos : (0 : F) < ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0 :=
+    OrderedField.mul_pos hE_pos hG
+  have hEG_ne : ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
+  have h_m108_eq :
+      Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) =
+      (m88_natCast (N + 2) - 1) / (((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0) := by
+    apply eq_of_mul_right_cancel hEG_ne
+    rw [div_mul_cancel _ hEG_ne, mul_comm _ (((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0),
+        mul_assoc]
+    exact h_foster
+  have h_m108_pos : (0 : F) < Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) := by
+    rw [h_m108_eq]
+    exact div_pos (sub_pos_of_lt hV_gt1) hEG_pos
+  exact ⟨h_kcl_all, h_kcl_int, h_foster, ⟨h_m108_eq, h_m108_pos⟩⟩
 
 /-- **Explicit Cycle Graph `C_{N+2}`** (`CircuitGraph (N + 2) (N + 2)`). -/
 def cycleCircuitGraph (N : Nat) : CircuitGraph (N + 2) (N + 2) where
@@ -1035,9 +1039,21 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
     apply lt_of_sub_pos
     rw [natCast_succ_sub_one (N + 1)]
     exact hN1_pos
-  have h_m108 := invented_m108_universal_foster_edge_transitive_closed_form_resistance
-    hV_gt1 hV_pos hG h_foster
-  exact ⟨h_ret, h_edge0, h_foster, h_m108⟩
+  have hEG_pos : (0 : F) < m88_natCast (N + 2) * G_0 := OrderedField.mul_pos hV_pos hG
+  have hEG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
+  have h_m108_eq :
+      Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
+            G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩) =
+      (m88_natCast (N + 2) - 1) / (m88_natCast (N + 2) * G_0) := by
+    apply eq_of_mul_right_cancel hEG_ne
+    rw [div_mul_cancel _ hEG_ne, mul_comm _ (m88_natCast (N + 2) * G_0), mul_assoc]
+    exact h_foster
+  have h_m108_pos :
+      (0 : F) < Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
+                      G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩) := by
+    rw [h_m108_eq]
+    exact div_pos (sub_pos_of_lt hV_gt1) hEG_pos
+  exact ⟨h_ret, h_edge0, h_foster, ⟨h_m108_eq, h_m108_pos⟩⟩
 
 /-! ### Part 5: Unified Capstone Synthesis — All Four Physical Laws Derived Bottom-Up -/
 
@@ -1283,7 +1299,7 @@ theorem bottom_up_m184_parametric_manley_rowe_from_quantum_action
     Simultaneously couples ALL 7 bottom-up derivations in `FieldLean.BottomUpDerivations`
     with zero smuggled physical-law hypotheses and zero axioms:
     1. Landauer–Szilard microscopic phase-space erasure (`bottom_up_landauer_szilard_erasure_ledger`)
-    2. Single-bath Clausius perpetual-motion no-go (`bottom_up_single_bath_clausius_perpetual_motion_nogo`)
+    2. Single-bath Clausius closed-cycle numerical-drift no-go (`bottom_up_single_bath_clausius_perpetual_motion_nogo`)
     3. Two-bath MIM rectenna stepwise & multi-cycle Carnot (`bottom_up_multi_cycle_rectenna_carnot_trajectory`)
     4. Foster edge-transitive trace on `K_{N+2}` and `C_{N+2}` (`bottom_up_foster_complete_graph_kcl`, `bottom_up_foster_cycle_graph_kcl`)
     5. M178 convex mixing separation work (`bottom_up_m178_convex_mixing_separation_work`)

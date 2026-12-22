@@ -1,14 +1,14 @@
-# Module 183: Categorically Synthesized `GF5`–Boucherot Photonic-Caloric Cosmic Space-Portal Skin for Fast Net-Negative-Enthalpy Environmental Cooling
+# Module 183: Categorically Synthesized `GF5`–Boucherot Photonic-Caloric Radiative Sky-Window Skin for Fast Net-Negative-Enthalpy Environmental Cooling
 
 - **Lean 4.15.0 Module File**: `lean/modules/Module_183.lean` (`4,177` lines)
 - **Standalone Zero-Axiom Monograph**: `lean/m183_gf5_boucherot_cosmic_space_portal_cooling_monograph.lean` (`5,308` lines)
-- **Python Multiphysics & CODATA Verification Oracle**: `simulator/checks/check_m183_cosmic_space_portal_cooler.py` (`12/12 PASS`)
+- **Python Multiphysics & CODATA Verification Oracle**: `simulator/checks/check_m183_radiative_sky_window_cooler.py` (`12/12 PASS`)
 - **COTS Hardware `ngspice-39` Suite (`Pack 72`)**: `spice/02_cots_netlists/pack_72_m183/B183_01..B183_04` (`4/4 PASS`)
-- **Interactive HTML5 Canvas Laboratory**: `web/m183_cosmic_space_portal_cooling_lab.html`
+- **Interactive HTML5 Canvas Laboratory**: `web/m183_radiative_sky_window_cooling_lab.html`
 - **Kernel Verification Target**: Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
 - **Zero-Axiom Guarantee**: `12/12` `#print axioms` checks passing (`58/58` cumulative across `M178–M183`; `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom `axiom`, `0 simp/funext`)
 
-## Overview & Out-of-the-Blue Physical Discovery
+## Overview & Membraneless GF5 Vortex Physical Discovery
 
 Every conventional cooling technology fails to rapidly and efficiently cool the environment itself because of three coupled mathematical barriers proved constructively from elementary branch balances in `Theorems 183.1–183.3`:
 
@@ -59,5 +59,5 @@ flowchart BT
 
 - **`B183_01` (`GF5` Zero-DC EHD Louvers & 5-Phase Quartic Landau Zero-Ripple Ring)**: Two `1:1:1` `47 µH` Würth `WE-HCF` trifilar baluns (`k = 0.997`, `6 mΩ` primary DCR, `8 mΩ` secondary trace) with intentional `+25 mV / -20 mV` primary bridge asymmetry clamp secondary EHD louver DC offset to **`0.2389 mV`** (`< 1 mV`, zero DC ozone) with uniform **`7.964`** Wronskian cross-power across all four `GF5*` steps, while `5-phase GF5` (`0°, 72°, 144°, 216°, 288°`) unipolar quartic Landau MLCC phasing (`28 mΩ` ESR, `±0.1%` COTS tolerance) crushes stored reactive energy ripple from **`87.7427%`** (`2-phase`) down to **`0.0705%`** (**`1,244.42×` suppression**).
 - **`B183_02` (Symplectic Boucherot Electrocaloric MLCC Tank vs Hard-Switched RC Rail)**: Coupled electro-thermal `BZT` MLCC banks (`1.2 µm` Ni-electrode layers, `28 mΩ` ESR, gapped N87 litz inductor + `8 mΩ` GaN ZCS bridge) achieve **`98.693%`** capacitive swing energy recovery (**`76.58×`** input electrical power cut), lifting cold-side electrocaloric `COP` from **`0.0154`** (resistive RC rail) to **`7.6709`** and pulling the cold plate down to **`297.112 K`** from `300.0 K`.
-- **`B183_03` (`420 K` Cosmic Space-Portal Daytime High-Noon Electro-Thermal Cascade)**: `1 m²` coupled electro-thermal network under `1,000 W/m²` noon sun (`98.5%` $\text{BaSO}_4$/hBN mirror + **`-20.01 dB`** `G_0 = g_c` chiral horizon isolator + `GF5` `110 W/(m²·K)` EHD stripper + `N = 4` micro-lamina Graetz tsunami cascade into **`420.463 K`** selective `8–13 µm` SiC/hBN emitter) achieves **`2.0095 K/s`** boundary-air drawdown (**`35.07×` faster** than `0.0573 K/s` passive sky paint), **`369.33 W/m²`** active air cooling (**`4.30×`** passive `85.89 W/m²`), **`462.04 W/m²`** exported to `3 K` space, and **`ΔP_env = -182.84 W/m²`** net negative planetary enthalpy.
+- **`B183_03` (`420 K` Radiative Sky-Window Daytime High-Noon Electro-Thermal Cascade)**: `1 m²` coupled electro-thermal network under `1,000 W/m²` noon sun (`98.5%` $\text{BaSO}_4$/hBN mirror + **`-20.01 dB`** `G_0 = g_c` chiral horizon isolator + `GF5` `110 W/(m²·K)` EHD stripper + `N = 4` micro-lamina Graetz tsunami cascade into **`420.463 K`** selective `8–13 µm` SiC/hBN emitter) achieves **`2.0095 K/s`** boundary-air drawdown (**`35.07×` faster** than `0.0573 K/s` passive sky paint), **`369.33 W/m²`** active air cooling (**`4.30×`** passive `85.89 W/m²`), **`462.04 W/m²`** exported to `3 K` space, and **`ΔP_env = -182.84 W/m²`** net negative planetary enthalpy.
 - **`B183_04` (`100 kHz` COTS E24 8-Pixel Boucherot Metasheet Nail-Puncture Firewall)**: `23.9854 V_rms` `100 kHz` 8-pixel architectural metasheet (`L_1 = L_2 = 15.91 µH` `16 mΩ` Coilcraft `MSS1278T` + `C_0 = 159.1 nF` `4 mΩ` Murata `100 V` C0G MLCCs, `5 mΩ` shared busbar) under simultaneous Pixel 1 `1 µΩ` nail dead-short (**`5.753 µW`**) and Pixel 2 `10 mΩ` dielectric pinhole (**`57.527 mW`** vs **`57,600.1 W`** direct voltage rail — **`1,001,270×` hotspot suppression**) while Pixels 3–8 preserve **`99.897%`** nominal cooling current.

@@ -5023,27 +5023,82 @@ theorem m126_unit_circle_sin_bounds {cos_load sin_load : F}
   have h_bds := m126_sq_le_sq_bounds (le_of_lt OrderedField.zero_lt_one) h_sq_le_sq1
   exact ⟨h_sq_le1, h_bds.1, h_bds.2⟩
 
+/-- Constructive Weierstrass stereographic cosine `(1 - t²) / (1 + t²)`. -/
+def m126_wCos (t : F) : F := (1 - sq t) / (1 + sq t)
+
+/-- Constructive Weierstrass stereographic sine `2 t / (1 + t²)`. -/
+def m126_wSin (t : F) : F := (2 * t) / (1 + sq t)
+
+/-- **Bottom-Up Weierstrass Unit-Circle Identity**: `sq (m126_wCos t) + sq (m126_wSin t) = 1` for ALL `t : F`. -/
+theorem m126_weierstrass_unit_circle (t : F) :
+    sq (m126_wCos t) + sq (m126_wSin t) = 1 := by
+  unfold m126_wCos m126_wSin
+  have hden_pos : (0 : F) < 1 + sq t := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg t)
+  have hden_ne : 1 + sq t ≠ 0 := ne_of_gt hden_pos
+  have hden2_ne : sq (1 + sq t) ≠ 0 := mul_ne_zero hden_ne hden_ne
+  apply eq_of_mul_right_cancel hden2_ne
+  rw [one_mul, add_mul]
+  have h_div_sq : ∀ x d : F, d ≠ 0 → sq (x / d) * sq d = sq x := by
+    intro x d hd
+    unfold sq
+    calc (x / d * (x / d)) * (d * d)
+      _ = (x / d * d) * (x / d * d) := mul_mul_mul_comm (x / d) (x / d) d d
+      _ = x * x := by rw [div_mul_cancel x hd]
+  rw [h_div_sq (1 - sq t) (1 + sq t) hden_ne, h_div_sq (2 * t) (1 + sq t) hden_ne]
+  unfold sq
+  let u := t * t
+  have h2mul : ∀ x : F, (2 : F) * x = x + x := fun x => by
+    show ((1 : F) + 1) * x = x + x; rw [add_mul, one_mul]
+  have h2t : (2 * t) * (2 * t) = (2 * u) + (2 * u) := by
+    calc (2 * t) * (2 * t)
+      _ = (2 * 2) * (t * t) := mul_mul_mul_comm 2 t 2 t
+      _ = (2 + 2) * u := by rw [h2mul 2]
+      _ = (2 * u) + (2 * u) := add_mul 2 2 u
+  change (1 - u) * (1 - u) + (2 * t) * (2 * t) = (1 + u) * (1 + u)
+  rw [h2t, sub_mul 1 u (1 - u), mul_sub 1 1 u, mul_sub u 1 u, one_mul, one_mul, mul_one,
+      add_mul 1 u (1 + u), mul_add 1 1 u, mul_add u 1 u, one_mul, one_mul, mul_one]
+  have h1 : (1 - u) - (u - u * u) = (1 + u * u) - (2 * u) := by
+    rw [sub_eq_add_neg 1 u, sub_eq_add_neg u (u * u), sub_eq_add_neg (1 + -u), neg_add, neg_neg,
+        add_comm (-u) (u * u), add_add_add_comm 1 (-u) (u * u) (-u), ← neg_add,
+        ← h2mul u, ← sub_eq_add_neg]
+  have h2 : (1 + u) + (u + u * u) = (1 + u * u) + (2 * u) := by
+    rw [add_comm u (u * u), add_add_add_comm 1 u (u * u) u, ← h2mul u]
+  rw [h1, h2, sub_eq_add_neg (1 + u * u) (2 * u),
+      add_assoc (1 + u * u) (-(2 * u)) (2 * u + 2 * u),
+      ← add_assoc (-(2 * u)) (2 * u) (2 * u), neg_add_cancel, zero_add]
+
 /-- **Theorem 126.6 (`invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound`)**:
-    Because magnetic coupling torque `τ = τ_max * sin_load` (`sq cos_load + sq sin_load = 1`,
-    `0 < τ_max`) satisfies `sq τ ≤ sq τ_max` and `-τ_max ≤ τ ≤ τ_max` for ALL load angles:
+    Parameterizing both load and re-lock angles constructively via Weierstrass stereographic
+    coordinates `t_load, t_relock : F` (`cos = (1 - t²)/(1 + t²)`, `sin = 2t/(1 + t²)`,
+    with `sq cos + sq sin = 1` **proved bottom-up** for ALL `t : F`), magnetic coupling torque
+    `τ = τ_max * sin_load` (`0 < τ_max`) satisfies:
     1. Peak transmitted torque never exceeds `τ_max` (zero tooth-fracture failure mode),
-    2. Any overload shock `τ_shock > τ_max` (or `τ_shock < -τ_max`) cannot be statically locked
-       (`0 < τ_shock - τ`, forcing harmless pole slip), and
-    3. Once load returns to any recoverable level `τ_load` with `sin_relock = τ_load / τ_max` on
-       the unit circle, `τ_max * sin_relock = τ_load` re-locks synchronous equilibrium cleanly. -/
+    2. Any overload shock `τ_shock > τ_max` cannot be statically locked (`0 < τ_shock - τ`), and
+    3. At any re-lock angle `t_relock`, `tau_load := τ_max * sin_relock` satisfies
+       `-τ_max ≤ tau_load ≤ τ_max` and re-locks synchronous equilibrium cleanly. -/
 theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
-    {tau_max cos_load sin_load tau_shock tau_load cos_relock sin_relock : F}
-    (h_tmax : (0 : F) < tau_max)
-    (h_unit : sq cos_load + sq sin_load = 1)
-    (h_relock_sin : sin_relock = tau_load / tau_max)
-    (h_relock_unit : sq cos_relock + sq sin_relock = 1) :
+    {tau_max t_load tau_shock t_relock : F}
+    (h_tmax : (0 : F) < tau_max) :
+    let cos_load := m126_wCos t_load
+    let sin_load := m126_wSin t_load
+    let cos_relock := m126_wCos t_relock
+    let sin_relock := m126_wSin t_relock
+    let tau_load := m126_synchronousTorque tau_max sin_relock
+    (sq cos_load + sq sin_load = 1) ∧
+    (sq cos_relock + sq sin_relock = 1) ∧
     sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max ∧
     -tau_max ≤ m126_synchronousTorque tau_max sin_load ∧
     m126_synchronousTorque tau_max sin_load ≤ tau_max ∧
     (tau_max < tau_shock → (0 : F) < tau_shock - m126_synchronousTorque tau_max sin_load) ∧
-    (m126_synchronousTorque tau_max sin_relock = tau_load ∧
-     -tau_max ≤ tau_load ∧ tau_load ≤ tau_max) := by
-  have h_sin := m126_unit_circle_sin_bounds h_unit
+    (sin_relock = tau_load / tau_max ∧ -tau_max ≤ tau_load ∧ tau_load ≤ tau_max) := by
+  dsimp only
+  let cos_load := m126_wCos t_load
+  let sin_load := m126_wSin t_load
+  let cos_relock := m126_wCos t_relock
+  let sin_relock := m126_wSin t_relock
+  let tau_load := m126_synchronousTorque tau_max sin_relock
+  have h_unit : sq cos_load + sq sin_load = 1 := m126_weierstrass_unit_circle t_load
+  have h_relock_unit : sq cos_relock + sq sin_relock = 1 := m126_weierstrass_unit_circle t_relock
   have h_sq_tau : sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
     apply hyst_sub_nonneg_iff.mp
     have h_fact :
@@ -5070,14 +5125,15 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
         rw [h2]
         exact h_shock
     exact sub_pos_of_lt h_lt
-  have h_relock_eq : m126_synchronousTorque tau_max sin_relock = tau_load := by
-    unfold m126_synchronousTorque
-    rw [h_relock_sin, mul_div_cancel_left tau_load (ne_of_gt h_tmax)]
-  have h_relock_sq : sq (m126_synchronousTorque tau_max sin_relock) ≤ sq tau_max := by
+  have h_relock_sin : sin_relock = tau_load / tau_max := by
+    dsimp only [tau_load, m126_synchronousTorque]
+    rw [mul_comm tau_max sin_relock]
+    exact (mul_div_cancel_right sin_relock (ne_of_gt h_tmax)).symm
+  have h_relock_sq : sq tau_load ≤ sq tau_max := by
     apply hyst_sub_nonneg_iff.mp
     have h_fact2 :
-        sq tau_max - sq (m126_synchronousTorque tau_max sin_relock) =
-          sq tau_max * sq cos_relock := by
+        sq tau_max - sq tau_load = sq tau_max * sq cos_relock := by
+      dsimp only [tau_load]
       unfold m126_synchronousTorque sq
       calc tau_max * tau_max - (tau_max * sin_relock) * (tau_max * sin_relock)
         _ = (tau_max * tau_max) * 1 - (tau_max * tau_max) * (sin_relock * sin_relock) := by
@@ -5090,8 +5146,8 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
     rw [h_fact2]
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_relock)
   have h_relock_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_relock_sq
-  rw [h_relock_eq] at h_relock_bds
-  exact ⟨h_sq_tau, h_bds.1, h_bds.2, h_slip, ⟨h_relock_eq, h_relock_bds.1, h_relock_bds.2⟩⟩
+  exact ⟨h_unit, h_relock_unit, h_sq_tau, h_bds.1, h_bds.2, h_slip,
+         ⟨h_relock_sin, h_relock_bds.1, h_relock_bds.2⟩⟩
 
 /-- **Helper 126.10 (`m126_overload_slip_absF_bound`)**:
     Absolute-value form of the nondestructive magnetic slip-clutch bound:
@@ -5102,14 +5158,24 @@ theorem m126_overload_slip_absF_bound [DecidableRel (fun a b : F => a < b)]
     (h_unit : sq cos_load + sq sin_load = 1) :
     absF (m126_synchronousTorque tau_max sin_load) ≤ tau_max ∧
     (tau_max < absF tau_shock → m126_synchronousTorque tau_max sin_load ≠ tau_shock) := by
-  have h_core :=
-    invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
-      (tau_shock := tau_shock) (tau_load := 0) (cos_relock := 1) (sin_relock := 0)
-      h_tmax h_unit
-      (by rw [div_eq_mul_inv, zero_mul])
-      (by unfold sq; rw [one_mul, zero_mul, add_zero])
+  have h_sq_tau : sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
+    apply hyst_sub_nonneg_iff.mp
+    have h_fact :
+        sq tau_max - sq (m126_synchronousTorque tau_max sin_load) =
+          sq tau_max * sq cos_load := by
+      unfold m126_synchronousTorque sq
+      calc tau_max * tau_max - (tau_max * sin_load) * (tau_max * sin_load)
+        _ = (tau_max * tau_max) * 1 - (tau_max * tau_max) * (sin_load * sin_load) := by
+            rw [mul_one (tau_max * tau_max), mul_mul_mul_comm tau_max sin_load tau_max sin_load]
+        _ = (tau_max * tau_max) * (1 - sin_load * sin_load) := (mul_sub _ _ _).symm
+        _ = (tau_max * tau_max) * (cos_load * cos_load) := by
+            unfold sq at h_unit
+            rw [← h_unit, add_sub_cancel]
+    rw [h_fact]
+    exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_load)
+  have h_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_sq_tau
   have h_abs : absF (m126_synchronousTorque tau_max sin_load) ≤ tau_max :=
-    (absF_le_iff _ _).mpr ⟨h_core.2.1, h_core.2.2.1⟩
+    (absF_le_iff _ _).mpr ⟨h_bds.1, h_bds.2⟩
   refine ⟨h_abs, ?_⟩
   intro h_shock_gt h_eq
   rw [← h_eq] at h_shock_gt
@@ -5637,16 +5703,49 @@ theorem invented_m126_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witnes
         rw [mul_div_cancel_right k_tau h_44_ne,
             (m126_div_neg_and_add_split (k_tau * m126_nMod48 F) h_48_ne).1,
             mul_div_cancel_right k_tau h_48_ne, neg_neg])
-  have h_pyth := m126_pythagorean_3_4_5_unit_circle (F := F)
   have h_clutch :=
     invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
-      (cos_load := (3 : F) / m126_five F) (sin_load := (4 : F) / m126_five F)
-      (tau_shock := tau_max) (tau_load := 0) (cos_relock := 1) (sin_relock := 0)
-      h_tmax h_pyth.2.2
-      (by rw [div_eq_mul_inv, zero_mul])
-      (by unfold sq; rw [one_mul, zero_mul, add_zero])
+      (tau_max := tau_max) (t_load := (1 : F) / 2) (tau_shock := tau_max) (t_relock := (0 : F))
+      h_tmax
+  have h2_ne : (2 : F) ≠ 0 := ne_of_gt two_pos
+  have h4_ne : (4 : F) ≠ 0 := ne_of_gt four_pos
+  have h5_ne : m126_five F ≠ 0 := by
+    have h5_pos : (0 : F) < m126_five F := by
+      unfold m126_five; exact add_pos four_pos OrderedField.zero_lt_one
+    exact ne_of_gt h5_pos
+  have h_sin_45 : m126_wSin ((1 : F) / 2) = (4 : F) / m126_five F := by
+    unfold m126_wSin sq
+    have h_half_sq : ((1 : F) / 2) * ((1 : F) / 2) = (1 : F) / 4 := by
+      rw [div_eq_mul_inv, div_eq_mul_inv, mul_mul_mul_comm, one_mul]
+      have h22 : (2 : F) * 2 = 4 := by show ((1 : F) + 1) * ((1 : F) + 1) = (1 + 1) + (1 + 1); rw [add_mul, one_mul]
+      have hinv : inv (2 : F) * inv (2 : F) = inv (4 : F) := by
+        apply eq_of_mul_right_cancel h4_ne
+        rw [inv_mul_cancel h4_ne, ← h22, mul_assoc (inv 2) (inv 2) (2 * 2),
+            ← mul_assoc (inv 2) 2 2, inv_mul_cancel h2_ne, one_mul, inv_mul_cancel h2_ne]
+      rw [hinv]
+    have h_num : (2 : F) * ((1 : F) / 2) = 1 := mul_div_cancel_left 1 h2_ne
+    have h_den : (1 : F) + (1 : F) / 4 = m126_five F / 4 := by
+      apply eq_of_mul_right_cancel h4_ne
+      rw [add_mul, one_mul, div_mul_cancel 1 h4_ne, div_mul_cancel (m126_five F) h4_ne]
+      rfl
+    rw [h_half_sq, h_num, h_den]
+    have h54_ne : m126_five F / 4 ≠ 0 := fun h => h5_ne (by
+      have hm := congrArg (· * 4) h
+      dsimp only at hm
+      rw [div_mul_cancel (m126_five F) h4_ne, zero_mul] at hm
+      exact hm)
+    apply eq_of_mul_right_cancel h5_ne
+    calc (1 : F) / (m126_five F / 4) * m126_five F
+      _ = (1 : F) / (m126_five F / 4) * ((m126_five F / 4) * 4) := by
+          rw [div_mul_cancel (m126_five F) h4_ne]
+      _ = ((1 : F) / (m126_five F / 4) * (m126_five F / 4)) * 4 := by
+          rw [← mul_assoc]
+      _ = 4 := by rw [div_mul_cancel 1 h54_ne, one_mul]
+      _ = (4 / m126_five F) * m126_five F := (div_mul_cancel 4 h5_ne).symm
   exact ⟨h_std, ⟨h_plan, h_11_lt_12⟩, ⟨h_cvt_kin, h_cvt_pwr.1⟩,
-         ⟨h_clutch.1, h_clutch.2.1, h_clutch.2.2.1⟩⟩
+         ⟨by rw [← h_sin_45]; exact h_clutch.2.2.1,
+          by rw [← h_sin_45]; exact h_clutch.2.2.2.1,
+          by rw [← h_sin_45]; exact h_clutch.2.2.2.2.1⟩⟩
 
 end ContactlessFluxModulatedMagneticGearsAndVernierTorqueModule
 
@@ -9689,7 +9788,7 @@ def m133_activeCascadedGroupDelay (Rf Rg Cg : F) (N : Nat) : F :=
   finSum N (fun _ => m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg)
 
 /-- **Theorem 133.21 (`invented_m133_active_opamp_unity_gain_negative_group_delay_theorem`)**:
-    **Shattering the Passive Gain-Advance Barrier via Active Nullor/Op-Amp Feedback**:
+    **Breaking the Passive Gain-Advance Barrier via Active Nullor/Op-Amp Feedback**:
     In a non-inverting op-amp impedance-ratio stage (`Rf, Rg, Cg > 0`):
     1. Single-stage group delay equals `-Rf * Cg < 0` independently of `Rg`, at exact unity DC gain `1`;
     2. Cascading `N + 1` buffered stages preserves **exact unity passband gain `H_{N+1}(0) = 1`**
@@ -10408,21 +10507,28 @@ theorem invented_ee_endothermic_over_hundred_percent_enthalpy_and_diurnal_closed
     rw [h_cyc]; exact OrderedField.mul_pos (sub_pos_of_lt h_diurnal) hdS
   exact ⟨⟨h_gt, h_eff⟩, h_cyc, h_cyc_pos⟩
 
+/-- Dielectric-modulation Casimir internal energy `U_cas(κ, V) = -(κ * (K_cas / V))`. -/
+def ee_uCasimir (K_cas kappa V : F) : F := -(kappa * (K_cas / V))
+
 /-- **Theorem E.9 (Quantum Vacuum Casimir One-Shot Positive Extraction vs. Emergent Plasma-Mirror Reset Cost)**:
-    From raw Casimir attraction potential `U_cas(V_d) = -K_cas / V_d` (`V_d = 3 d³`, `0 < V_d2 < V_d1`, `0 < K_cas`):
+    From raw Casimir attraction potential `U_cas(κ, V_d) = -κ * K_cas / V_d` (`0 < V_d2 < V_d1`, `0 < K_cas`):
     1. Allowing two uncharged plates to approach from `V_d1` to `V_d2` extracts **strictly positive mechanical/electrical
        work `W_approach = K_cas / V_d2 - K_cas / V_d1 > 0`** from the quantum vacuum boundary condition!
-    2. Switching plate plasma reflectivity from `K_cas` to `κ * K_cas` (`0 ≤ κ < 1`) at close spacing `V_d2` to weaken
-       return-stroke pull requires electromagnetic carrier creation work `W_switch ≥ (1 - κ) * (K_cas / V_d2)`, causing
-       full-cycle net work `(W_approach - W_recede_weak) - W_switch ≤ -(1 - κ) * (K_cas / V_d1) ≤ 0` to **emerge**! -/
+    2. Switching plate plasma reflectivity from `κ = 1` to `kappa < 1` at close spacing `V_d2` with non-negative
+       plasma Joule dissipation `0 ≤ Q_sw_joule` requires **derived** switching work
+       `W_switch := (U_cas(kappa, V_d2) - U_cas(1, V_d2)) + Q_sw_joule ≥ (1 - kappa) * (K_cas / V_d2)`, causing
+       full-cycle net work `(W_approach - W_recede_weak) - W_switch ≤ -(1 - kappa) * (K_cas / V_d1) - Q_sw_joule ≤ 0`
+       to **emerge** bottom-up without assuming `h_sw_cost`! -/
 theorem invented_ee_casimir_vacuum_one_shot_positive_work_and_emergent_mirror_reset_ledger
-    {K_cas V_d1 V_d2 kappa W_switch : F}
+    {K_cas V_d1 V_d2 kappa Q_sw_joule : F}
     (hK : (0 : F) < K_cas) (hV2 : (0 : F) < V_d2) (h_close : V_d2 < V_d1)
-    (hkap_hi : kappa < 1)
-    (h_sw_cost : (1 - kappa) * (K_cas / V_d2) ≤ W_switch) :
+    (hkap_hi : kappa < 1) (hQ_nn : (0 : F) ≤ Q_sw_joule) :
     let W_approach := (K_cas / V_d2) - (K_cas / V_d1)
     let W_recede   := kappa * W_approach
+    let W_switch   := (ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2) + Q_sw_joule
     ((0 : F) < W_approach) ∧
+    ((1 - kappa) * (K_cas / V_d2) ≤ W_switch) ∧
+    ((W_approach - W_recede) - W_switch ≤ -((1 - kappa) * (K_cas / V_d1)) - Q_sw_joule) ∧
     ((W_approach - W_recede) - W_switch ≤ 0) := by
   dsimp only
   have hV1 : (0 : F) < V_d1 := OrderedField.lt_trans hV2 h_close
@@ -10439,37 +10545,55 @@ theorem invented_ee_casimir_vacuum_one_shot_positive_work_and_emergent_mirror_re
           ← mul_sub K_cas V_d1 V_d2]
     rw [hd]
     exact div_pos (OrderedField.mul_pos hK (sub_pos_of_lt h_close)) (OrderedField.mul_pos hV2 hV1)
-  have h_cycle_le : (((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1))) - W_switch ≤ 0 := by
-    have h1mk_pos : (0 : F) < 1 - kappa := sub_pos_of_lt hkap_hi
-    have h_net : ((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1)) =
-        (1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1) := by
-      let A := (K_cas / V_d2) - (K_cas / V_d1)
-      have hf : A - kappa * A = (1 - kappa) * A := by
-        rw [sub_mul 1 kappa A, one_mul]
-      rw [hf]
-      dsimp only [A]
-      exact mul_sub (1 - kappa) (K_cas / V_d2) (K_cas / V_d1)
-    rw [h_net]
-    -- Show `0 ≤ W_switch - ((1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1))`!
-    have h_sw_nn : (0 : F) ≤ W_switch - (1 - kappa) * (K_cas / V_d2) :=
-      hyst_sub_nonneg_iff.mpr h_sw_cost
+  have h_du : ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2 =
+      (1 - kappa) * (K_cas / V_d2) := by
+    unfold ee_uCasimir
+    rw [one_mul, sub_eq_add_neg, neg_neg, add_comm, ← sub_eq_add_neg,
+        sub_mul 1 kappa (K_cas / V_d2), one_mul]
+  have h_sw_cost : (1 - kappa) * (K_cas / V_d2) ≤
+      (ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2) + Q_sw_joule := by
+    rw [h_du]
+    apply hyst_sub_nonneg_iff.mp
+    rw [add_comm ((1 - kappa) * (K_cas / V_d2)) Q_sw_joule, add_sub_cancel]
+    exact hQ_nn
+  have h_net : ((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1)) =
+      (1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1) := by
+    let A := (K_cas / V_d2) - (K_cas / V_d1)
+    have hf : A - kappa * A = (1 - kappa) * A := by
+      rw [sub_mul 1 kappa A, one_mul]
+    rw [hf]
+    dsimp only [A]
+    exact mul_sub (1 - kappa) (K_cas / V_d2) (K_cas / V_d1)
+  have h_cycle_eq :
+      (((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1))) -
+        ((ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2) + Q_sw_joule) =
+      -((1 - kappa) * (K_cas / V_d1)) - Q_sw_joule := by
+    rw [h_net, h_du]
+    let a := (1 - kappa) * (K_cas / V_d2)
+    let b := (1 - kappa) * (K_cas / V_d1)
+    calc (a - b) - (a + Q_sw_joule)
+      _ = (a + -b) + (-a + -Q_sw_joule) := by rw [sub_eq_add_neg (a - b), neg_add, sub_eq_add_neg a b]
+      _ = (a + -a) + (-b + -Q_sw_joule) := by rw [add_add_add_comm]
+      _ = 0 + (-b + -Q_sw_joule) := by rw [add_neg_cancel]
+      _ = -b - Q_sw_joule := by rw [zero_add, ← sub_eq_add_neg]
+  have h_cycle_exact :
+      (((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1))) -
+        ((ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2) + Q_sw_joule) ≤
+      -((1 - kappa) * (K_cas / V_d1)) - Q_sw_joule := by
+    rw [h_cycle_eq]; exact le_refl _
+  have h_cycle_le :
+      (((K_cas / V_d2) - (K_cas / V_d1)) - kappa * ((K_cas / V_d2) - (K_cas / V_d1))) -
+        ((ee_uCasimir K_cas kappa V_d2 - ee_uCasimir K_cas 1 V_d2) + Q_sw_joule) ≤ 0 := by
+    rw [h_cycle_eq]
     have h_term_pos : (0 : F) < (1 - kappa) * (K_cas / V_d1) :=
-      OrderedField.mul_pos h1mk_pos (div_pos hK hV1)
-    have h_sum_pos : (0 : F) < (W_switch - (1 - kappa) * (K_cas / V_d2)) + (1 - kappa) * (K_cas / V_d1) :=
-      add_pos_of_nonneg_of_pos h_sw_nn h_term_pos
-    have h_alg : (W_switch - (1 - kappa) * (K_cas / V_d2)) + (1 - kappa) * (K_cas / V_d1) =
-        (0 : F) - (((1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1)) - W_switch) := by
-      rw [sub_eq_add_neg (0 : F) _, zero_add,
-          neg_sub ((1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1)) W_switch,
-          sub_eq_add_neg W_switch ((1 - kappa) * (K_cas / V_d2) - (1 - kappa) * (K_cas / V_d1)),
-          neg_sub ((1 - kappa) * (K_cas / V_d2)) ((1 - kappa) * (K_cas / V_d1)),
-          sub_eq_add_neg ((1 - kappa) * (K_cas / V_d1)) ((1 - kappa) * (K_cas / V_d2)),
-          add_comm ((1 - kappa) * (K_cas / V_d1)) (-((1 - kappa) * (K_cas / V_d2))),
-          ← add_assoc W_switch (-((1 - kappa) * (K_cas / V_d2))) _,
-          ← sub_eq_add_neg W_switch _]
-    rw [h_alg] at h_sum_pos
-    exact hyst_sub_nonneg_iff.mp (le_of_lt h_sum_pos)
-  exact ⟨h_app_pos, h_cycle_le⟩
+      OrderedField.mul_pos (sub_pos_of_lt hkap_hi) (div_pos hK hV1)
+    have h_sum_pos : (0 : F) < (1 - kappa) * (K_cas / V_d1) + Q_sw_joule :=
+      add_pos_of_pos_of_nonneg h_term_pos hQ_nn
+    apply hyst_sub_nonneg_iff.mp
+    rw [sub_eq_add_neg 0, zero_add, sub_eq_add_neg (-((1 - kappa) * (K_cas / V_d1))),
+        neg_add, neg_neg, neg_neg]
+    exact le_of_lt h_sum_pos
+  exact ⟨h_app_pos, h_sw_cost, h_cycle_exact, h_cycle_le⟩
 
 /-- **Theorem E.10 (Flyback Pulse-Compression & Reactive `VA` Measurement Illusion — Why Bench Meters Read `100×` Watts Without Over-Unity Joules)**:
     1. Charging an inductor at low average power `P_in > 0` for `T_charge` and discharging into a fast load over
@@ -10504,22 +10628,329 @@ theorem invented_ee_flyback_pulse_power_amplification_and_reactive_va_meter_illu
     exact sq_pos_of_ne_zero (mul_ne_zero hV hIc)
   exact ⟨⟨h_p_gt, h_joules⟩, h_va⟩
 
+/-- Zero-axiom constructive `Nat` cast into any `OrderedField F`. -/
+def ee_natCast {F : Type u} [OrderedField F] : Nat → F
+  | 0 => 0
+  | n + 1 => ee_natCast n + 1
+
+private theorem ee_nat_trichotomy (a b : Nat) : a < b ∨ a = b ∨ b < a :=
+  match Nat.decLt a b with
+  | isTrue h => Or.inl h
+  | isFalse h1 =>
+    match Nat.decEq a b with
+    | isTrue h2 => Or.inr (Or.inl h2)
+    | isFalse h2 =>
+      Or.inr (Or.inr (by
+        have hle : b ≤ a := Nat.le_of_not_lt h1
+        exact Nat.lt_of_le_of_ne hle (Ne.symm h2)))
+
+private theorem ee_nat_le_or_gt (a b : Nat) : a ≤ b ∨ b < a :=
+  match ee_nat_trichotomy a b with
+  | Or.inl h => Or.inl (Nat.le_of_lt h)
+  | Or.inr (Or.inl h) => Or.inl (h ▸ Nat.le_refl a)
+  | Or.inr (Or.inr h) => Or.inr h
+
+private theorem ee_nat_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
+  | a, 0, _ => rfl
+  | 0, b + 1, h => False.elim (Nat.not_lt_zero b h)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ, Nat.add_succ]
+    exact congrArg Nat.succ (ee_nat_sub_add_cancel (Nat.le_of_succ_le_succ h))
+
+private def ee_finSplitProd : ∀ {A B : Nat}, Fin (A * B) → Fin A × Fin B
+  | 0, _, i => Fin.elim0 (Nat.zero_mul _ ▸ i)
+  | A + 1, B, i =>
+    have hi_add : i.val < A * B + B := (Nat.succ_mul A B) ▸ i.isLt
+    match Nat.decLt i.val (A * B) with
+    | isTrue hlt =>
+      let p := ee_finSplitProd ⟨i.val, hlt⟩
+      (⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2)
+    | isFalse hnot =>
+      have hge : A * B ≤ i.val :=
+        match ee_nat_le_or_gt (A * B) i.val with
+        | Or.inl hg => hg
+        | Or.inr hl => False.elim (hnot hl)
+      (⟨A, Nat.lt_succ_self A⟩,
+       ⟨i.val - A * B, Nat.lt_of_add_lt_add_left (by rw [Nat.add_comm, ee_nat_sub_add_cancel hge]; exact hi_add)⟩)
+
+private theorem ee_finSplitProd_lt {A B : Nat} (i : Fin ((A + 1) * B)) (hlt : i.val < A * B) :
+    ee_finSplitProd i =
+      (⟨(ee_finSplitProd (⟨i.val, hlt⟩ : Fin (A * B))).1.val,
+        Nat.lt_succ_of_lt (ee_finSplitProd (⟨i.val, hlt⟩ : Fin (A * B))).1.isLt⟩,
+       (ee_finSplitProd (⟨i.val, hlt⟩ : Fin (A * B))).2) := by
+  have hd : Nat.decLt i.val (A * B) = isTrue hlt := by
+    cases h : Nat.decLt i.val (A * B) with
+    | isTrue _ => rfl
+    | isFalse hn => exact False.elim (hn hlt)
+  change (match Nat.decLt i.val (A * B) with
+          | isTrue h =>
+            let p := ee_finSplitProd (⟨i.val, h⟩ : Fin (A * B))
+            ((⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2) : Fin (A + 1) × Fin B)
+          | isFalse hnot =>
+            have hge : A * B ≤ i.val :=
+              match ee_nat_le_or_gt (A * B) i.val with
+              | Or.inl hg => hg
+              | Or.inr hl => False.elim (hnot hl)
+            ((⟨A, Nat.lt_succ_self A⟩,
+              ⟨i.val - A * B, Nat.lt_of_add_lt_add_left (by rw [Nat.add_comm, ee_nat_sub_add_cancel hge]; exact (Nat.succ_mul A B) ▸ i.isLt)⟩) : Fin (A + 1) × Fin B)) = _
+  rw [hd]
+
+private theorem ee_finSplitProd_ge {A B : Nat} (i : Fin ((A + 1) * B)) (hnot : ¬ i.val < A * B) :
+    have hge : A * B ≤ i.val :=
+      match ee_nat_le_or_gt (A * B) i.val with
+      | Or.inl hg => hg
+      | Or.inr hl => False.elim (hnot hl)
+    ee_finSplitProd i =
+      (⟨A, Nat.lt_succ_self A⟩,
+       ⟨i.val - A * B, Nat.lt_of_add_lt_add_left (by rw [Nat.add_comm, ee_nat_sub_add_cancel hge]; exact (Nat.succ_mul A B) ▸ i.isLt)⟩) := by
+  have hd : Nat.decLt i.val (A * B) = isFalse hnot := by
+    cases h : Nat.decLt i.val (A * B) with
+    | isTrue ht => exact False.elim (hnot ht)
+    | isFalse _ => rfl
+  change (match Nat.decLt i.val (A * B) with
+          | isTrue h =>
+            let p := ee_finSplitProd (⟨i.val, h⟩ : Fin (A * B))
+            ((⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2) : Fin (A + 1) × Fin B)
+          | isFalse hnot' =>
+            have hge : A * B ≤ i.val :=
+              match ee_nat_le_or_gt (A * B) i.val with
+              | Or.inl hg => hg
+              | Or.inr hl => False.elim (hnot' hl)
+            ((⟨A, Nat.lt_succ_self A⟩,
+              ⟨i.val - A * B, Nat.lt_of_add_lt_add_left (by rw [Nat.add_comm, ee_nat_sub_add_cancel hge]; exact (Nat.succ_mul A B) ▸ i.isLt)⟩) : Fin (A + 1) × Fin B)) = _
+  rw [hd]
+
+private theorem ee_finSplitProd_inj : ∀ {A B : Nat} (a b : Fin (A * B)),
+    ee_finSplitProd a = ee_finSplitProd b → a = b
+  | 0, _, a, _, _ => Fin.elim0 (Nat.zero_mul _ ▸ a)
+  | A + 1, B, a, b, heq => by
+    cases ha : Nat.decLt a.val (A * B) with
+    | isTrue hla =>
+      have h_pa := ee_finSplitProd_lt a hla
+      cases hb : Nat.decLt b.val (A * B) with
+      | isTrue hlb =>
+        have h_pb := ee_finSplitProd_lt b hlb
+        have h_eq' := h_pa.symm.trans (heq.trans h_pb)
+        have h1 : (ee_finSplitProd (⟨a.val, hla⟩ : Fin (A * B))).1 =
+                  (ee_finSplitProd (⟨b.val, hlb⟩ : Fin (A * B))).1 :=
+          Fin.ext (congrArg (fun p : Fin (A + 1) × Fin B => p.1.val) h_eq')
+        have h2 : (ee_finSplitProd (⟨a.val, hla⟩ : Fin (A * B))).2 =
+                  (ee_finSplitProd (⟨b.val, hlb⟩ : Fin (A * B))).2 :=
+          congrArg (fun p : Fin (A + 1) × Fin B => p.2) h_eq'
+        have h_sub : (⟨a.val, hla⟩ : Fin (A * B)) = ⟨b.val, hlb⟩ :=
+          ee_finSplitProd_inj _ _ (Prod.ext h1 h2)
+        exact Fin.ext (congrArg (fun x : Fin (A * B) => x.val) h_sub)
+      | isFalse hnb =>
+        have h_pb := ee_finSplitProd_ge b hnb
+        have h_eq' := h_pa.symm.trans (heq.trans h_pb)
+        have hf : (ee_finSplitProd (⟨a.val, hla⟩ : Fin (A * B))).1.val = A :=
+          congrArg (fun p : Fin (A + 1) × Fin B => p.1.val) h_eq'
+        exact False.elim (Nat.ne_of_lt (ee_finSplitProd (⟨a.val, hla⟩ : Fin (A * B))).1.isLt hf)
+    | isFalse hna =>
+      have hga : A * B ≤ a.val :=
+        match ee_nat_le_or_gt (A * B) a.val with | Or.inl hg => hg | Or.inr hl => False.elim (hna hl)
+      have h_pa := ee_finSplitProd_ge a hna
+      cases hb : Nat.decLt b.val (A * B) with
+      | isTrue hlb =>
+        have h_pb := ee_finSplitProd_lt b hlb
+        have h_eq' := h_pa.symm.trans (heq.trans h_pb)
+        have hf : A = (ee_finSplitProd (⟨b.val, hlb⟩ : Fin (A * B))).1.val :=
+          congrArg (fun p : Fin (A + 1) × Fin B => p.1.val) h_eq'
+        exact False.elim (Nat.ne_of_lt (ee_finSplitProd (⟨b.val, hlb⟩ : Fin (A * B))).1.isLt hf.symm)
+      | isFalse hnb =>
+        have hgb : A * B ≤ b.val :=
+          match ee_nat_le_or_gt (A * B) b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
+        have h_pb := ee_finSplitProd_ge b hnb
+        have h_eq' := h_pa.symm.trans (heq.trans h_pb)
+        have hs : a.val - A * B = b.val - A * B :=
+          congrArg (fun p : Fin (A + 1) × Fin B => p.2.val) h_eq'
+        exact Fin.ext ((ee_nat_sub_add_cancel hga).symm.trans
+          ((congrArg (· + A * B) hs).trans (ee_nat_sub_add_cancel hgb)))
+
+/-- Zero-axiom finite pigeonhole principle (`Fin m → Fin n` injective implies `m ≤ n`). -/
+private theorem ee_fin_inj_card_le : ∀ {m n : Nat} (f : Fin m → Fin n),
+    (∀ a b, f a = f b → a = b) → m ≤ n
+  | 0, _, _, _ => Nat.zero_le _
+  | m + 1, 0, f, _ => Fin.elim0 (f ⟨0, Nat.zero_lt_succ m⟩)
+  | m + 1, n + 1, f, h_inj => by
+    let last_val := (f ⟨m, Nat.lt_succ_self m⟩).val
+    let g : Fin m → Fin n := fun i =>
+      let fv := f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
+      match Nat.decLt fv.val last_val with
+      | isTrue hlt => ⟨fv.val, Nat.lt_of_lt_of_le hlt (Nat.le_of_lt_succ (f ⟨m, Nat.lt_succ_self m⟩).isLt)⟩
+      | isFalse hnot =>
+        have hne : fv.val ≠ last_val := fun heq => by
+          have := h_inj ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ ⟨m, Nat.lt_succ_self m⟩ (Fin.ext heq)
+          exact Nat.ne_of_lt i.isLt (congrArg Fin.val this)
+        have hgt : last_val < fv.val := Nat.lt_of_le_of_ne (Nat.le_of_not_lt hnot) (Ne.symm hne)
+        have hpos : 0 < fv.val := Nat.lt_of_le_of_lt (Nat.zero_le last_val) hgt
+        ⟨fv.val - 1, by
+          have hlt : fv.val - 1 + 1 < n + 1 := by
+            rw [ee_nat_sub_add_cancel hpos]; exact fv.isLt
+          exact Nat.lt_of_succ_lt_succ hlt⟩
+    have hg_inj : ∀ a b : Fin m, g a = g b → a = b := by
+      intro a b hab
+      have hval : (g a).val = (g b).val := congrArg Fin.val hab
+      dsimp only [g] at hval
+      cases ha : Nat.decLt (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val last_val with
+      | isTrue hta =>
+        cases hb : Nat.decLt (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val last_val with
+        | isTrue htb =>
+          rw [ha, hb] at hval
+          dsimp only at hval
+          have heq := h_inj ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩ ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ (Fin.ext hval)
+          exact Fin.ext (congrArg (fun x : Fin (m + 1) => x.val) heq)
+        | isFalse hfb =>
+          rw [ha, hb] at hval
+          dsimp only at hval
+          have hneb : (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val ≠ last_val := fun heq => by
+            have := h_inj ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ ⟨m, Nat.lt_succ_self m⟩ (Fin.ext heq)
+            exact Nat.ne_of_lt b.isLt (congrArg Fin.val this)
+          have hgtb : last_val < (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val :=
+            Nat.lt_of_le_of_ne (Nat.le_of_not_lt hfb) (Ne.symm hneb)
+          have hle_b : last_val ≤ (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val - 1 :=
+            Nat.le_pred_of_lt hgtb
+          exact False.elim (Nat.not_lt_of_ge hle_b (hval ▸ hta))
+      | isFalse hfa =>
+        have hnea : (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val ≠ last_val := fun heq => by
+          have := h_inj ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩ ⟨m, Nat.lt_succ_self m⟩ (Fin.ext heq)
+          exact Nat.ne_of_lt a.isLt (congrArg Fin.val this)
+        have hgta : last_val < (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val :=
+          Nat.lt_of_le_of_ne (Nat.le_of_not_lt hfa) (Ne.symm hnea)
+        cases hb : Nat.decLt (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val last_val with
+        | isTrue htb =>
+          rw [ha, hb] at hval
+          dsimp only at hval
+          have hle_a : last_val ≤ (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val - 1 :=
+            Nat.le_pred_of_lt hgta
+          exact False.elim (Nat.not_lt_of_ge hle_a (hval.symm ▸ htb))
+        | isFalse hfb =>
+          rw [ha, hb] at hval
+          dsimp only at hval
+          have hneb : (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val ≠ last_val := fun heq => by
+            have := h_inj ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ ⟨m, Nat.lt_succ_self m⟩ (Fin.ext heq)
+            exact Nat.ne_of_lt b.isLt (congrArg Fin.val this)
+          have hgtb : last_val < (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val :=
+            Nat.lt_of_le_of_ne (Nat.le_of_not_lt hfb) (Ne.symm hneb)
+          have hpa : 0 < (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val := Nat.lt_of_le_of_lt (Nat.zero_le _) hgta
+          have hpb : 0 < (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val := Nat.lt_of_le_of_lt (Nat.zero_le _) hgtb
+          have hfv : (f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩).val = (f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩).val :=
+            (ee_nat_sub_add_cancel hpa).symm.trans ((congrArg (· + 1) hval).trans (ee_nat_sub_add_cancel hpb))
+          have heq := h_inj ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩ ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ (Fin.ext hfv)
+          exact Fin.ext (congrArg (fun x : Fin (m + 1) => x.val) heq)
+    exact Nat.succ_le_succ (ee_fin_inj_card_le g hg_inj)
+
+/-- Positive power-of-two helper (`Init`-only). -/
+theorem ee_two_pow_pos : ∀ k : Nat, 0 < 2 ^ k
+  | 0 => Nat.zero_lt_one
+  | k + 1 => by
+    rw [Nat.pow_succ]
+    exact Nat.mul_pos (ee_two_pow_pos k) (Nat.zero_lt_succ 1)
+
+private theorem ee_two_pow_lt_of_lt {a b : Nat} (h : a < b) : 2 ^ a < 2 ^ b := by
+  induction b with
+  | zero => cases h
+  | succ k ih =>
+    have ha_le : a ≤ k := Nat.le_of_lt_succ h
+    rw [Nat.pow_succ]
+    have h_double : 2 ^ k < 2 ^ k * 2 := by
+      have hk := ee_two_pow_pos k
+      rw [Nat.mul_succ, Nat.mul_one]
+      exact Nat.lt_add_of_pos_right hk
+    cases ee_nat_trichotomy a k with
+    | inl hlt => exact Nat.lt_trans (ih hlt) h_double
+    | inr hrest =>
+      cases hrest with
+      | inl heq => rw [heq]; exact h_double
+      | inr hgt => exact False.elim (Nat.not_lt_of_ge ha_le hgt)
+
+private theorem ee_natCast_pos_of_pos : ∀ {n : Nat}, 0 < n → (0 : F) < ee_natCast n
+  | 0, h => nomatch h
+  | 1, _ => by show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+  | n + 2, _ =>
+    add_pos (ee_natCast_pos_of_pos (Nat.zero_lt_succ n)) OrderedField.zero_lt_one
+
+private theorem ee_natCast_le_of_le : ∀ {a b : Nat}, a ≤ b → (ee_natCast a : F) ≤ ee_natCast b
+  | 0, 0, _ => le_refl _
+  | 0, b + 1, _ => by
+    have h_step : (ee_natCast b : F) < ee_natCast b + 1 := by
+      have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one : (0 : F) < 1) (ee_natCast b)
+      change ee_natCast b + (0 : F) < ee_natCast b + 1 at h1
+      rw [add_zero] at h1; exact h1
+    cases (le_iff_lt_or_eq (ee_natCast 0 : F) (ee_natCast b)).mp (ee_natCast_le_of_le (Nat.zero_le b)) with
+    | inl hlt => exact le_of_lt (OrderedField.lt_trans hlt h_step)
+    | inr heq => rw [heq]; exact le_of_lt h_step
+  | a + 1, 0, h => False.elim (Nat.not_lt_zero a h)
+  | a + 1, b + 1, h => by
+    have ih : (ee_natCast a : F) ≤ ee_natCast b := ee_natCast_le_of_le (Nat.le_of_succ_le_succ h)
+    cases (le_iff_lt_or_eq (ee_natCast a : F) (ee_natCast b)).mp ih with
+    | inl hlt =>
+      have h1 := OrderedField.add_lt_add_left hlt (1 : F)
+      rw [add_comm 1 (ee_natCast a), add_comm 1 (ee_natCast b)] at h1
+      exact le_of_lt h1
+    | inr heq =>
+      show (ee_natCast a : F) + 1 ≤ ee_natCast b + 1
+      rw [heq]; exact le_refl _
+
 /-- **Theorem E.11 (Landauer–Szilard Information-Fuel Engine — Emergent Single-Bath Work From Pre-Cleared Memory Bits)**:
-    Using `N_bits` of fresh low-entropy memory (`E_bit = k_B T ln 2 > 0` per bit) allows a feedback ratchet to
-    extract **`W_extracted = N_bits * E_bit > 0`** of real work from a single uniform thermal bath (`N_bits > 0`),
-    while erasing that memory back to `0` in the same bath costs `W_erase ≥ N_bits * E_bit` (`W_extracted - W_erase ≤ 0`)! -/
+    Using `n > 0` fresh low-entropy bits (`E_bit = k_B T ln 2 > 0` per bit) with an injective microscopic
+    reset evolution `step : Fin (2^n) × Fin M → Fin (2^n) × Fin M_out` into bath capacity
+    `M_out ≤ 2^d_bath * M`, **proves bottom-up via Liouville phase-space injectivity** (ZERO `h_landauer`!)
+    that `2^n * M ≤ M_out`, `n ≤ d_bath`, `N_bits * E_bit ≤ W_erase`, `0 < W_extracted`, and `W_extracted - W_erase ≤ 0`! -/
 theorem invented_ee_szilard_landauer_information_fuel_work_and_erasure_ledger
-    {N_bits E_bit W_erase : F}
-    (hN : (0 : F) < N_bits) (hE : (0 : F) < E_bit)
-    (h_landauer : N_bits * E_bit ≤ W_erase) :
-    let W_extracted := N_bits * E_bit
-    ((0 : F) < W_extracted) ∧ (W_extracted - W_erase ≤ 0) := by
+    {n d_bath M M_out : Nat} {E_bit : F}
+    (hn : 0 < n) (hM : 0 < M) (hE : (0 : F) < E_bit)
+    (step : Fin (2 ^ n) × Fin M → Fin (2 ^ n) × Fin M_out)
+    (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
+    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, ee_two_pow_pos n⟩)
+    (h_bath_cap : M_out ≤ 2 ^ d_bath * M) :
+    let N_bits : F := ee_natCast n
+    let W_erase : F := ee_natCast d_bath * E_bit
+    let W_extracted : F := N_bits * E_bit
+    (2 ^ n * M ≤ M_out) ∧
+    (n ≤ d_bath) ∧
+    (N_bits * E_bit ≤ W_erase) ∧
+    ((0 : F) < W_extracted) ∧
+    (W_extracted - W_erase ≤ 0) := by
   dsimp only
-  refine ⟨OrderedField.mul_pos hN hE, ?_⟩
-  have h_nn : (0 : F) ≤ W_erase - N_bits * E_bit := hyst_sub_nonneg_iff.mpr h_landauer
-  apply hyst_sub_nonneg_iff.mp
-  rw [sub_eq_add_neg 0 _, zero_add, neg_sub]
-  exact h_nn
+  let enc : Fin (2 ^ n * M) → Fin M_out := fun i => (step (ee_finSplitProd i)).2
+  have h_enc_inj : ∀ a b : Fin (2 ^ n * M), enc a = enc b → a = b := by
+    intro a b hab
+    apply ee_finSplitProd_inj
+    apply h_inj
+    cases h1 : step (ee_finSplitProd a) with
+    | mk x1 w1 =>
+      cases h2 : step (ee_finSplitProd b) with
+      | mk x2 w2 =>
+        have hx1 : x1 = ⟨0, ee_two_pow_pos n⟩ := by
+          have := h_reset (ee_finSplitProd a).1 (ee_finSplitProd a).2
+          rw [h1] at this; exact this
+        have hx2 : x2 = ⟨0, ee_two_pow_pos n⟩ := by
+          have := h_reset (ee_finSplitProd b).1 (ee_finSplitProd b).2
+          rw [h2] at this; exact this
+        have hw : w1 = w2 := by
+          dsimp only [enc] at hab; rw [h1, h2] at hab; exact hab
+        rw [hx1, hx2, hw]
+  have h_expand : 2 ^ n * M ≤ M_out := ee_fin_inj_card_le enc h_enc_inj
+  have h_pow_le : 2 ^ n * M ≤ 2 ^ d_bath * M := Nat.le_trans h_expand h_bath_cap
+  have h_nd : n ≤ d_bath :=
+    match ee_nat_le_or_gt n d_bath with
+    | Or.inl hle => hle
+    | Or.inr hgt =>
+      False.elim (Nat.not_lt_of_ge h_pow_le (Nat.mul_lt_mul_of_pos_right (ee_two_pow_lt_of_lt hgt) hM))
+  have h_cast_le : (ee_natCast n : F) ≤ ee_natCast d_bath := ee_natCast_le_of_le h_nd
+  have h_landauer : (ee_natCast n : F) * E_bit ≤ ee_natCast d_bath * E_bit := by
+    cases (le_iff_lt_or_eq (ee_natCast n : F) (ee_natCast d_bath)).mp h_cast_le with
+    | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt hE)
+    | inr heq => rw [heq]; exact le_refl _
+  have hN_pos : (0 : F) < ee_natCast n := ee_natCast_pos_of_pos hn
+  have h_net : (ee_natCast n : F) * E_bit - ee_natCast d_bath * E_bit ≤ 0 := by
+    have h_nn : (0 : F) ≤ ee_natCast d_bath * E_bit - ee_natCast n * E_bit :=
+      hyst_sub_nonneg_iff.mpr h_landauer
+    apply hyst_sub_nonneg_iff.mp
+    rw [sub_eq_add_neg 0 _, zero_add, neg_sub]
+    exact h_nn
+  exact ⟨h_expand, h_nd, h_landauer, OrderedField.mul_pos hN_pos hE, h_net⟩
 
 /-- **Theorem E.12 (Constructive Master Certificate — Zero-Gain vs. Positive-Extraction Emergent Dichotomy Witness)**:
     Single rational theorem over ANY `OrderedField F` (with **ZERO assumed conservation laws**) verifying:

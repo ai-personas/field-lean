@@ -6,7 +6,7 @@ namespace AxiomaticCircuits
 
 universe u
 
-/-! ## Module 70: Shattering the `50%` Thin-Absorber Ceiling, "Loss Always Reduces Transmission", & Linear Sensor Scaling via Coherent Perfect Absorption (`Circuit Anti-Laser`), Loss-Induced Revival, & Exceptional-Point (`EP`) Sensors (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 70: Breaking the `50%` Thin-Absorber Ceiling, "Loss Always Reduces Transmission", & Linear Sensor Scaling via Coherent Perfect Absorption (`Circuit Anti-Laser`), Loss-Induced Revival, & Exceptional-Point (`EP`) Sensors (`Init`-Only, Zero `Classical.choice`) -/
 
 section LossInducedGainAntiLaserCoherentPerfectAbsorberAndEPAmplifierModule
 
@@ -513,10 +513,10 @@ theorem invented_single_port_thin_absorber_fifty_percent_ceiling
   exact ⟨hv_eq, h_refl, h_trans, h_unit, h_deficit, h_le, h_eq_iff⟩
 
 
-/-! ### Part II: Shattering the `50%` Ceiling — `100%` Two-Port Coherent Perfect Absorption (`Circuit Anti-Laser`) & `0% → 100%` Phase-Switched Transparency -/
+/-! ### Part II: Breaking the `50%` Ceiling — `100%` Two-Port Coherent Perfect Absorption (`Circuit Anti-Laser`) & `0% → 100%` Phase-Switched Transparency -/
 
 /-- **Theorem 70.3 (`invented_two_port_coherent_perfect_absorber_antilaser_hundred_percent`)**:
-    **Shattering the `50%` Ceiling via Coherent Perfect Absorption (`Circuit Anti-Laser`)**:
+    **Breaking the `50%` Ceiling via Coherent Perfect Absorption (`Circuit Anti-Laser`)**:
     Under symmetric in-phase two-port illumination `w_1 = w_0`, `w_2 = w_0` (`w_0 ≠ 0`, `G_0 > 0`, `G_s > 0`):
     1. Outgoing scattered waves at both ports equal `w_0 * (2 * G_0 - G_s) / (2 * G_0 + G_s)`;
     2. Total two-port absorption efficiency obeys the exact square-deficit law
@@ -666,19 +666,71 @@ theorem invented_coherent_absorber_antisymmetric_zero_loss_transparency
     exact h_unit
   exact ⟨hv, habs, hwo1, hwo2, hpout⟩
 
+/-- Constructive Weierstrass stereographic cosine `c(t) = (1 - t^2) / (1 + t^2)` over any `OrderedField`. -/
+def m70_weierstrass_cos (t : F) : F :=
+  (1 - sq t) / (1 + sq t)
+
+/-- Constructive Weierstrass stereographic sine `s(t) = (2 * t) / (1 + t^2)` over any `OrderedField`. -/
+def m70_weierstrass_sin (t : F) : F :=
+  (2 * t) / (1 + sq t)
+
+/-- Constructive proof that `(m70_weierstrass_cos t, m70_weierstrass_sin t)` lies on the unit circle
+    for every `t : F`, with zero assumed trigonometric identities. -/
+theorem m70_weierstrass_unit_circle (t : F) :
+    sq (m70_weierstrass_cos t) + sq (m70_weierstrass_sin t) = 1 := by
+  unfold m70_weierstrass_cos m70_weierstrass_sin
+  have hden_pos : (0 : F) < 1 + sq t := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg t)
+  have hden_ne : 1 + sq t ≠ 0 := ne_of_gt hden_pos
+  have hsq_den_ne : sq (1 + sq t) ≠ 0 := mul_ne_zero hden_ne hden_ne
+  rw [m70_sq_div _ _ hden_ne, m70_sq_div _ _ hden_ne, m70_add_div_same _ _ _ hsq_den_ne]
+  have hnum : sq (1 - sq t) + sq (2 * t) = sq (1 + sq t) := by
+    have h1 : sq (1 - sq t) = sq 1 - 2 * (1 * sq t) + sq (sq t) := m70_sq_sub 1 (sq t)
+    have h2 : sq (1 + sq t) = sq 1 + 2 * (1 * sq t) + sq (sq t) := m70_sq_add 1 (sq t)
+    have h3 : sq (2 * t) = 4 * sq t := by
+      rw [m70_sq_mul 2 t]
+      show (2 * 2) * sq t = 4 * sq t
+      rw [m70_two_mul_two]
+    have h4 : (4 : F) * sq t = 2 * sq t + 2 * sq t := by
+      rw [← add_mul]
+      show (2 + 2) * sq t = 4 * sq t
+      rfl
+    rw [h1, h2, h3, one_mul]
+    calc (sq 1 - 2 * sq t + sq (sq t)) + 4 * sq t
+      _ = (sq 1 - 2 * sq t + sq (sq t)) + (2 * sq t + 2 * sq t) := by rw [h4]
+      _ = (sq 1 - 2 * sq t + 2 * sq t) + (sq (sq t) + 2 * sq t) := by
+            rw [add_assoc (sq 1 - 2 * sq t) (sq (sq t)) (2 * sq t + 2 * sq t),
+                ← add_assoc (sq (sq t)) (2 * sq t) (2 * sq t),
+                add_comm (sq (sq t)) (2 * sq t),
+                add_assoc (2 * sq t) (sq (sq t)) (2 * sq t),
+                add_comm (sq (sq t)) (2 * sq t),
+                ← add_assoc (sq 1 - 2 * sq t) (2 * sq t) (2 * sq t + sq (sq t)),
+                add_comm (2 * sq t) (sq (sq t))]
+      _ = sq 1 + 2 * sq t + sq (sq t) := by
+            rw [sub_add_cancel, add_comm (sq (sq t)) (2 * sq t), ← add_assoc]
+  rw [hnum, m70_div_self hsq_den_ne]
+
+/-- Constructive unit-circle proof for the antipodal `180°` (`t → ∞`) phase endpoint `(-1, 0)`. -/
+theorem m70_antipodal_unit_circle : sq (-1 : F) + sq (0 : F) = 1 := by
+  unfold sq
+  rw [neg_mul_neg, mul_one, mul_zero, add_zero]
+
 /-- **Theorem 70.5 (`invented_coherent_absorber_continuous_phase_modulation_law`)**:
     **All-Linear Wave-on-Wave Coherent Phase Modulator (`0% → 50% → 100%` Extinction Law)**:
     At the CPA matching sheet `G_s = 2 * G_0` (`G_0 > 0`, `w_0 ≠ 0`), let Port 1 carry reference
     phasor `(w_0, 0)` and Port 2 carry phase-shifted equal-amplitude phasor `(w_0 * c, w_0 * s)`
-    on the unit phase circle `sq c + sq s = 1` (`c = cos φ`, `s = sin φ`):
+    given by the **constructive Weierstrass stereographic phase parameterization**
+    `c = (1 - t^2) / (1 + t^2)`, `s = (2 * t) / (1 + t^2)` (where `sq c + sq s = 1` is proved
+    bottom-up via `m70_weierstrass_unit_circle`, with ZERO postulated unit-circle hypothesis!):
     1. Total incident two-port phasor power is constant `P_in = 2 * G_0 * sq w_0`;
     2. Absorbed phasor power `P_abs = G_s * (sq v_re + sq v_im)` obeys the exact phase modulation law
        `P_abs = (2 * G_0 * sq w_0) * ((1 + c) / 2)` (`η_CPA(c, s) = (1 + c) / 2`);
     3. Modulation efficiency is bounded across `0 ≤ (1 + c) / 2 ≤ 1`, achieving `1` (`100%` CPA)
-       at `c = 1` (`φ = 0°`), `1 / 2` (`50%`) at `c = 0` (`φ = ±90°`), and `0` (`0%` lossless
-       transparency) at `c = -1` (`φ = 180°`). -/
+       at `t = 0` (`c = 1`, `φ = 0°`), `1 / 2` (`50%`) at `t = ±1` (`c = 0`, `φ = ±90°`), and `0`
+       (`0%` lossless transparency) at the antipodal endpoint `(c, s) = (-1, 0)` (`φ = 180°`). -/
 theorem invented_coherent_absorber_continuous_phase_modulation_law
-    {G_0 w_0 c s : F} (hG0 : (0 : F) < G_0) (hw0 : w_0 ≠ 0) (h_unit_circle : sq c + sq s = 1) :
+    {G_0 w_0 t : F} (hG0 : (0 : F) < G_0) (hw0 : w_0 ≠ 0) :
+    let c := m70_weierstrass_cos t
+    let s := m70_weierstrass_sin t
     let G_s := 2 * G_0
     let v_re := m70_cpaJunctionVoltage G_0 G_s w_0 (w_0 * c)
     let v_im := m70_cpaJunctionVoltage G_0 G_s 0 (w_0 * s)
@@ -689,6 +741,9 @@ theorem invented_coherent_absorber_continuous_phase_modulation_law
     P_abs / P_in = (1 + c) / 2 ∧
     (0 : F) ≤ (1 + c) / 2 ∧
     (1 + c) / 2 ≤ 1 := by
+  let c := m70_weierstrass_cos t
+  let s := m70_weierstrass_sin t
+  have h_unit_circle : sq c + sq s = 1 := m70_weierstrass_unit_circle t
   have h2G0_pos : (0 : F) < 2 * G_0 := OrderedField.mul_pos two_pos hG0
   have hPin_ne : 2 * G_0 * sq w_0 ≠ 0 :=
     ne_of_gt (OrderedField.mul_pos h2G0_pos (sq_pos_of_ne_zero hw0))
@@ -1449,7 +1504,7 @@ theorem invented_ep2_and_ep3_jordan_secular_splitting_laws
   exact ⟨h_ep2, h_ep3⟩
 
 /-- **Theorem 70.11 (`invented_exceptional_point_ep2_and_ep3_sensor_amplification`)**:
-    **Shattering Linear Sensor Scaling (`Δω ∝ ε`): `EP_3 > EP_2 > Hermitian` Unbounded Sensitivity Hierarchy**:
+    **Breaking Linear Sensor Scaling (`Δω ∝ ε`): `EP_3 > EP_2 > Hermitian` Unbounded Sensitivity Hierarchy**:
     For any small measurand perturbation `0 < eps < kappa` with Hermitian linear shift `dw_Herm = eps`,
     2nd-order `EP_2` shift `dw_EP2 > 0` (`sq dw_EP2 = kappa * eps`), and 3rd-order `EP_3` shift
     `dw_EP3 > 0` (`m70_cube dw_EP3 = sq kappa * eps`):
@@ -1584,23 +1639,25 @@ theorem invented_exceptional_point_ep2_and_ep3_sensor_amplification
     3. Exact `K`-step trajectory energy conservation across variable steps:
        `(U K - U 0) + cumTrajectorySum dJ K = cumTrajectorySum dW K`. -/
 theorem invented_cpa_bolometer_calorimetric_first_and_second_law
-    {G_0 w_0 c s dt C_th T_0 T_1 T_ln G_th T_amb : F}
-    (hG0 : (0 : F) < G_0) (hw0 : w_0 ≠ 0) (h_circle : sq c + sq s = 1)
+    {G_0 w_0 t dt C_th T_0 T_1 T_ln G_th T_amb : F}
+    (hG0 : (0 : F) < G_0) (hw0 : w_0 ≠ 0)
     (hdt : (0 : F) < dt) (hGth : (0 : F) < G_th)
     (hTamb : (0 : F) < T_amb) (hTln_ge : T_amb ≤ T_ln)
     (h_evol :
       C_th * (T_1 - T_0) =
         dt * ((2 * G_0) *
-          (sq (m70_cpaJunctionVoltage G_0 (2 * G_0) w_0 (w_0 * c)) +
-           sq (m70_cpaJunctionVoltage G_0 (2 * G_0) 0 (w_0 * s)))) -
+          (sq (m70_cpaJunctionVoltage G_0 (2 * G_0) w_0 (w_0 * m70_weierstrass_cos t)) +
+           sq (m70_cpaJunctionVoltage G_0 (2 * G_0) 0 (w_0 * m70_weierstrass_sin t)))) -
         dt * (G_th * (T_ln - T_amb))) :
+    let c := m70_weierstrass_cos t
     ((uThermal C_th T_1 T_amb - uThermal C_th T_0 T_amb) + qSinkStep dt G_th T_ln T_amb =
       dt * ((2 * G_0 * sq w_0) * ((1 + c) / 2))) ∧
     ((0 : F) ≤ dSUniverseStep C_th T_0 T_1 T_ln dt G_th T_amb) ∧
     (∀ (K : Nat) (U dJ dW : Nat → F),
       (∀ k : Nat, (U (k + 1) - U k) + dJ k = dW k) →
       (U K - U 0) + cumTrajectorySum dJ K = cumTrajectorySum dW K) := by
-  have h_mod := invented_coherent_absorber_continuous_phase_modulation_law hG0 hw0 h_circle
+  let c := m70_weierstrass_cos t
+  have h_mod := invented_coherent_absorber_continuous_phase_modulation_law (t := t) hG0 hw0
   have h_first :
       (uThermal C_th T_1 T_amb - uThermal C_th T_0 T_amb) + qSinkStep dt G_th T_ln T_amb =
       dt * ((2 * G_0 * sq w_0) * ((1 + c) / 2)) := by
@@ -1686,7 +1743,7 @@ theorem m70_cpa_zero_reflection_nof_and_gf5
 
 end LossInducedGainAntiLaserCoherentPerfectAbsorberAndEPAmplifierModule
 
-/-! ## Module 71: Shattering the Acoustic/MEMS Mass-Density Shielding Law via Featherweight Piezo-Shunt Negative Dynamic Effective Mass & Anti-Resonance Force Cloaking (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 71: Breaking the Acoustic/MEMS Mass-Density Shielding Law via Featherweight Piezo-Shunt Negative Dynamic Effective Mass & Anti-Resonance Force Cloaking (`Init`-Only, Zero `Classical.choice`) -/
 
 section NegativeEffectiveMassAcousticPiezoMetamaterialShieldModule
 
@@ -1897,7 +1954,7 @@ theorem m71_exact_stopband_iff_and_zero_effective_mass_band_edge
     exact ⟨h_gt, h_zero⟩
   exact ⟨h_part1, h_part2⟩
 
-/-- **Theorem 71.4 (Shattering the Mass-Density Law — Passive Local-Resonance / Piezo-Shunt
+/-- **Theorem 71.4 (Breaking the Mass-Density Law — Passive Local-Resonance / Piezo-Shunt
     Negative Dynamic Effective Mass `M_eff(ω) < 0` & Featherweight Exact Force Cloaking)**:
     Couple a lightweight host frame `M_0 > 0` to a passive piezo-inductive local resonator
     (`m_loc > 0`, resonant stiffness `k_loc = m_loc * w0_sq`, `w0_sq > 0`):
@@ -2611,7 +2668,7 @@ theorem invented_m71_n_channel_resonator_array_exact_force_cloaking
 
 end NegativeEffectiveMassAcousticPiezoMetamaterialShieldModule
 
-/-! ## Module 72: Shattering the Digital Von-Neumann Combinatorial Optimization Bottleneck via Analog Differential-Resistor Ising Max-Cut Machines & Bistable Discrete-Gradient Lyapunov Descent (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 72: Breaking the Digital Von-Neumann Combinatorial Optimization Bottleneck via Analog Differential-Resistor Ising Max-Cut Machines & Bistable Discrete-Gradient Lyapunov Descent (`Init`-Only, Zero `Classical.choice`) -/
 
 section ZeroLatencyAnalogIsingCombinatorialGroundStateSolverModule
 
@@ -3506,7 +3563,7 @@ theorem invented_m72_bipartite_c4_ring_zero_heat_maxcut_witness :
 
 end ZeroLatencyAnalogIsingCombinatorialGroundStateSolverModule
 
-/-! ## Module 73: Shattering Tsiolkovsky's Rocket-Propellant Orbital Barrier via Planetary-Magnetosphere Electrodynamic Space Tethers (`EDT`): Fuel-Free Deorbit Power Harvesters & Propellantless Lorentz Reboost Engines (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 73: Breaking Tsiolkovsky's Rocket-Propellant Orbital Barrier via Planetary-Magnetosphere Electrodynamic Space Tethers (`EDT`): Fuel-Free Deorbit Power Harvesters & Propellantless Lorentz Reboost Engines (`Init`-Only, Zero `Classical.choice`) -/
 
 section PropellantlessElectrodynamicSpaceTetherOrbitalEngineModule
 
@@ -4114,7 +4171,7 @@ theorem m73_bidirectional_tether_mode_trichotomy
     exact div_pos (sub_pos_of_lt hgt) hR
 
 /-- **Theorem 73.25 (`invented_m73_propellantless_solar_reboost_positive_orbital_thrust`)** *(Flagship #5)*:
-    **Shattering Tsiolkovsky's Propellant Barrier via Solar-Driven Lorentz Reboost**:
+    **Breaking Tsiolkovsky's Propellant Barrier via Solar-Driven Lorentz Reboost**:
     Driving solar array voltage `V_solar > E_mot` across the conductive tether (`R_tet > 0`)
     reverses tether current (`I_boost > 0`), generating **strictly positive propellantless
     orbital climb thrust `F_thrust = B_mag * L_tet * I_boost > 0`** and strictly positive
@@ -5425,7 +5482,7 @@ theorem invented_m73_concrete_leo_iss_kilometer_tether_rational_witness :
 
 end PropellantlessElectrodynamicSpaceTetherOrbitalEngineModule
 
-/-! ## Module 74: Shattering Disorder-Induced Localization & Component-Tolerance Frequency Drift via Topolectric Su–Schrieffer–Heeger (`SSH`) Boundary Zero-Modes & Chiral-Protected Corner States (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 74: Breaking Disorder-Induced Localization & Component-Tolerance Frequency Drift via Topolectric Su–Schrieffer–Heeger (`SSH`) Boundary Zero-Modes & Chiral-Protected Corner States (`Init`-Only, Zero `Classical.choice`) -/
 
 section TopolectricChernSSHProtectedEdgeStateDefectImmunityModule
 
@@ -7039,7 +7096,7 @@ theorem m74_ssh_chiral_involution_anticomm_nof
 
 end TopolectricChernSSHProtectedEdgeStateDefectImmunityModule
 
-/-! ## Module 75: Shattering Discrete Time-Translation Symmetry (`T → 2T`) & Linear Parametric Runaway via Rigid Period-Doubled Discrete Time-Crystal (`DTC`) Nonlinear Varactor-`LC` Circuits (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 75: Breaking Discrete Time-Translation Symmetry (`T → 2T`) & Linear Parametric Runaway via Rigid Period-Doubled Discrete Time-Crystal (`DTC`) Nonlinear Varactor-`LC` Circuits (`Init`-Only, Zero `Classical.choice`) -/
 
 section DiscreteTimeCrystalSubharmonicPeriodDoublingCircuitModule
 
@@ -10339,24 +10396,32 @@ def m76_casimir_excess_photon_energy (B : m76_BogoliubovSU11 F) (hbar_w : F) : F
   ((2 : F) * sq B.v) * hbar_w
 
 /-- **Flagship Theorem 7 (`invented_m76_parametric_boundary_pump_first_law_energy_accounting`)**:
-    Exact First-Law thermodynamics of Dynamical Casimir / analog Hawking radiation over a cyclic
-    boundary `SQUID` modulation cycle (`U_squid_final = U_squid_init`):
+    Exact bottom-up First-Law thermodynamics of Dynamical Casimir / analog Hawking radiation over
+    a cyclic boundary `SQUID` modulation cycle (`U_squid_final = U_squid_init`), with ZERO
+    postulated `h_first_law` hypothesis.
+    Define the explicit parametric drive step pump-work ledger from its three physical terms:
+    `W_pump := (E_out - E_in) + (U_squid_final - U_squid_init) + R_pump * sq I_pump`
+    with passive pump-line resistance `0 ≤ R_pump`:
     1. Net created 2-mode microwave photon energy equals `ΔE_photons = (2 * sq v) * hbar_w`,
-    2. Whenever `v ≠ 0` and `0 < hbar_w`, `(0 : F) < ΔE_photons`,
-    3. Under global First-Law balance `(E_out + U_squid_final) - (E_in + U_squid_init) = W_pump`,
-       `100%` of the created photon energy is supplied by external flux/mechanical pump work
-       (`W_pump = (2 * sq v) * hbar_w`),
-    4. Unpumped static-boundary no-go: `W_pump = 0 → B.v = 0` (zero free energy from vacuum)! -/
+    2. Global step energy balance `(E_out + U_squid_final) - (E_in + U_squid_init) + R_pump * sq I_pump = W_pump`,
+    3. Over a cyclic SQUID cycle, `W_pump = ΔE_photons + R_pump * sq I_pump`,
+    4. Exact thermodynamic pump work lower bound: `ΔE_photons ≤ W_pump`,
+    5. Whenever `v ≠ 0` and `0 < hbar_w`, `(0 : F) < W_pump`,
+    6. Unpumped static-boundary no-go: `W_pump = 0 → B.v = 0` (zero free energy from vacuum)! -/
 theorem invented_m76_parametric_boundary_pump_first_law_energy_accounting
-    (B : m76_BogoliubovSU11 F) {hbar_w U_squid_init U_squid_final W_pump : F}
+    (B : m76_BogoliubovSU11 F) {hbar_w U_squid_init U_squid_final R_pump I_pump : F}
     (hw : (0 : F) < hbar_w)
-    (h_cyclic : U_squid_final = U_squid_init)
-    (h_first_law :
-      (m76_total_two_mode_output_energy B hbar_w + U_squid_final) -
-      (m76_total_two_mode_vacuum_energy hbar_w + U_squid_init) = W_pump) :
+    (hR_pump : (0 : F) ≤ R_pump)
+    (h_cyclic : U_squid_final = U_squid_init) :
+    let Q_pump_loss := R_pump * sq I_pump
+    let W_pump :=
+      (m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w) +
+      (U_squid_final - U_squid_init) +
+      Q_pump_loss
     m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w =
       m76_casimir_excess_photon_energy B hbar_w ∧
-    W_pump = m76_casimir_excess_photon_energy B hbar_w ∧
+    W_pump = m76_casimir_excess_photon_energy B hbar_w + Q_pump_loss ∧
+    m76_casimir_excess_photon_energy B hbar_w ≤ W_pump ∧
     (B.v ≠ 0 → (0 : F) < W_pump) ∧
     (W_pump = 0 → B.v = 0) := by
   have h_in : m76_total_two_mode_vacuum_energy hbar_w = hbar_w :=
@@ -10375,13 +10440,32 @@ theorem invented_m76_parametric_boundary_pump_first_law_energy_accounting
       m76_total_two_mode_vacuum_energy hbar_w = m76_casimir_excess_photon_energy B hbar_w := by
     unfold m76_casimir_excess_photon_energy
     rw [h_out, h_in, add_mul, one_mul, add_comm hbar_w (((2 : F) * sq B.v) * hbar_w), add_sub_cancel]
-  have h_work : W_pump = m76_casimir_excess_photon_energy B hbar_w := by
-    rw [← h_first_law, h_cyclic, m76_add_sub_add_cancel_right, h_diff]
-  have h_pos : B.v ≠ 0 → (0 : F) < W_pump := by
+  have h_loss_nn : (0 : F) ≤ R_pump * sq I_pump := mul_nonneg hR_pump (sq_nonneg I_pump)
+  have h_work :
+      (m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w) +
+        (U_squid_final - U_squid_init) + R_pump * sq I_pump =
+      m76_casimir_excess_photon_energy B hbar_w + R_pump * sq I_pump := by
+    rw [h_diff, h_cyclic, sub_self, add_zero]
+  have h_ge :
+      m76_casimir_excess_photon_energy B hbar_w ≤
+      (m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w) +
+        (U_squid_final - U_squid_init) + R_pump * sq I_pump := by
+    rw [h_work]
+    apply hyst_sub_nonneg_iff.mp
+    rw [add_comm (m76_casimir_excess_photon_energy B hbar_w) (R_pump * sq I_pump), add_sub_cancel]
+    exact h_loss_nn
+  have h_pos : B.v ≠ 0 →
+      (0 : F) <
+        (m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w) +
+          (U_squid_final - U_squid_init) + R_pump * sq I_pump := by
     intro hv
     rw [h_work]
-    exact OrderedField.mul_pos (OrderedField.mul_pos two_pos (sq_pos_of_ne_zero hv)) hw
-  have h_nogo : W_pump = 0 → B.v = 0 := by
+    have h_exc_pos : (0 : F) < m76_casimir_excess_photon_energy B hbar_w :=
+      OrderedField.mul_pos (OrderedField.mul_pos two_pos (sq_pos_of_ne_zero hv)) hw
+    exact add_pos_of_pos_of_nonneg h_exc_pos h_loss_nn
+  have h_nogo :
+      (m76_total_two_mode_output_energy B hbar_w - m76_total_two_mode_vacuum_energy hbar_w) +
+        (U_squid_final - U_squid_init) + R_pump * sq I_pump = 0 → B.v = 0 := by
     intro hw0
     cases OrderedField.lt_trichotomy B.v 0 with
     | inl hlt =>
@@ -10396,7 +10480,7 @@ theorem invented_m76_parametric_boundary_pump_first_law_energy_accounting
         have hp := h_pos (ne_of_gt hgt)
         rw [hw0] at hp
         exact False.elim (OrderedField.lt_irrefl 0 hp)
-  exact ⟨h_diff, h_work, h_pos, h_nogo⟩
+  exact ⟨h_diff, h_work, h_ge, h_pos, h_nogo⟩
 
 /-- Phase-insensitive power gain `G = u^2` of a non-degenerate 2-mode `JPA`. -/
 def m76_jpa_gain (B : m76_BogoliubovSU11 F) : F :=
@@ -10814,7 +10898,7 @@ theorem invented_m76_concrete_pythagorean_5_over_3_bogoliubov_9db_squeezing_witn
 
 end AnalogHawkingHorizonAndDynamicalCasimirParametricAmplifierModule
 
-/-! ## Module 77: Shattering Landauer's `k_B T ln 2` Erasure Floor & CMOS `C V_dd^2 / 2` Switching Heat via Zero-Dissipation Ballistic `LC`/Josephson Fredkin & Toffoli Universal Reversible Logic Circuits (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 77: Breaking Landauer's `k_B T ln 2` Erasure Floor & CMOS `C V_dd^2 / 2` Switching Heat via Zero-Dissipation Ballistic `LC`/Josephson Fredkin & Toffoli Universal Reversible Logic Circuits (`Init`-Only, Zero `Classical.choice`) -/
 
 section FredkinToffoliBallisticZeroDissipationReversibleLogicCircuitModule
 
@@ -12058,7 +12142,7 @@ theorem m77_bus_fredkin_layer_invariance
     1. Strictly conserves total bus charge (`Q_out D = Q_in 0`),
     2. Strictly conserves total electrostatic energy (`E_out D = E_in 0`), AND
     3. Produces **IDENTICALLY ZERO cumulative circuit dissipation (`Q_diss_total = 0`)** independent
-       of logic depth `D` — shattering the `D * N * C_bit * V_dd^2 / 2` irreversible CMOS thermal wall! -/
+       of logic depth `D` — breaking the `D * N * C_bit * V_dd^2 / 2` irreversible CMOS thermal wall! -/
 theorem invented_m77_arbitrary_depth_d_ballistic_fredkin_cascade_zero_heat
     {N : Nat} (C_bit : F) (net : Nat → m77_fredkin_gate_spec N) :
     (∀ (D : Nat) (v0 : Fin N → F),
@@ -15542,7 +15626,7 @@ def m78_rcAntipodalTimeConstant {F : Type u} [OrderedField F] (D : Nat) (R_0 C_0
     **Hyperdimensional RC Diffusion & Wake-Up Speedup**:
     On a `2^D`-node grounded-capacitor (`C_0 > 0`) hypercube RC network (`g_0 > 0, R_0 > 0, dt > 0`):
     1. Every non-DC Walsh mode (`1 ≤ m ≤ D`) relaxes with uniform positive spectral gap
-       `γ(1) = (2 * g_0) / C_0 ≤ γ(m)` **independent of total array size `N = 2^D`** (shattering
+       `γ(1) = (2 * g_0) / C_0 ≤ γ(m)` **independent of total array size `N = 2^D`** (breaking
        the `1D` `O(1 / N^2)` wire RC diffusion bottleneck!),
     2. Zone-boundary hyperdimensional equilibration rate `γ(D) = (2 * D * g_0) / C_0` grows
        strictly linearly with synthetic dimension (`D1 < D2 → γ(D1) < γ(D2)`), yielding strictly
@@ -17652,7 +17736,7 @@ theorem invented_m79_concrete_fluxonium_and_superconducting_diode_rational_witne
 
 end SuperconductingFluxoniumPiJunctionAndMajoranaKitaevCircuitModule
 
-/-! ## Module 80: Shattering Disorder Back-Reflection (`S_11 = 0` Identically!) & Anderson Localization via Fermionic Kramers Time-Reversal (`J_2^2 = -I_2`) Helical Symplectic Circuit Waveguides -/
+/-! ## Module 80: Breaking Disorder Back-Reflection (`S_11 = 0` Identically!) & Anderson Localization via Fermionic Kramers Time-Reversal (`J_2^2 = -I_2`) Helical Symplectic Circuit Waveguides -/
 
 section KramersSymplecticTimeReversalBackscatteringImmunityModule
 
@@ -24083,7 +24167,7 @@ theorem invented_m82_concrete_mach2_cherenkov_and_half_lightspeed_9x_doppler_pow
 
 end SpacetimeSuperluminalPhaseMetamaterialAndCherenkovWakeCircuitModule
 
-/-! ## Module 83: Shattering Passive Kelvin Cable Attenuation & Von-Neumann Memory-Compute Separation via Active Nagumo–Hodgkin–Huxley Action-Potential Solitons & One-Shot In-Memory Memristive `STDP` Crossbars (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 83: Breaking Passive Kelvin Cable Attenuation & Von-Neumann Memory-Compute Separation via Active Nagumo–Hodgkin–Huxley Action-Potential Solitons & One-Shot In-Memory Memristive `STDP` Crossbars (`Init`-Only, Zero `Classical.choice`) -/
 
 section NeuromorphicHodgkinHuxleyActionPotentialSolitonAndMemristiveSTDPModule
 

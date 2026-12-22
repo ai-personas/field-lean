@@ -283,21 +283,39 @@ def strip_lean_comments(text: str) -> str:
 
 
 def test_m182_01_lean_zero_axiom_audit():
-    """Verify stock Lean 4.15.0 compiles Module 182 & monograph with zero axioms and zero warnings."""
-    mono = _REPO_ROOT / "lean" / "m182_zero_litho_bloch_sheet_seawater_intercalation_monograph.lean"
-    mod = _REPO_ROOT / "lean" / "modules" / "Module_182.lean"
-    assert mono.exists() and mod.exists()
+    """Verify stock Lean 4.15.0 compiles canonical FieldLean.Frontier.M182 & FrontierAxiomAudit with zero axioms."""
+    mod = _REPO_ROOT / "lean" / "FieldLean" / "Frontier" / "M182.lean"
+    audit = _REPO_ROOT / "lean" / "FieldLean" / "FrontierAxiomAudit.lean"
+    assert mod.exists() and audit.exists()
 
-    for src in (mono, mod):
+    for src in (mod, audit):
         clean_code = strip_lean_comments(src.read_text())
         for banned in ("axiom ", "sorry", "admit", "Classical.choice", "propext", "Quot.sound", "funext"):
             assert banned not in clean_code, f"Banned token '{banned}' found in {src.name}"
 
-    if LEAN_BIN is None:
+    expected_theorems = [
+        "m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
+        "m182_shallow_slit_lubrication_ohmic_suppression_law",
+        "m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall",
+        "m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance",
+        "m182_high_kappa_hzo_divalent_seawater_preshield_ratio",
+        "m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery",
+        "m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence",
+        "m182_complete_zero_litho_seawater_purifier_master_synthesis",
+    ]
+    mod_txt = mod.read_text()
+    audit_txt = audit.read_text()
+    for thm in expected_theorems:
+        assert thm in mod_txt, f"Missing theorem {thm} in M182.lean"
+        assert (f"#print axioms {thm}" in audit_txt or f"#print axioms AxiomaticCircuits.{thm}" in audit_txt), f"Missing #print axioms {thm} in FrontierAxiomAudit.lean"
+
+    lake_bin = shutil.which("lake")
+    if LEAN_BIN is None or lake_bin is None or not (_REPO_ROOT / ".lake" / "build" / "lib" / "FieldLean" / "FrontierAxiomAudit.olean").exists():
         return
 
     proc = subprocess.run(
-        [LEAN_BIN, "-DwarningAsError=true", "--tstack=131072", str(mono)],
+        [lake_bin, "env", "lean", "-DwarningAsError=true", "--tstack=131072", str(audit)],
+        cwd=str(_REPO_ROOT),
         capture_output=True,
         text=True,
         check=True,

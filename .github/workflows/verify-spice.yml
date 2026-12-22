@@ -1,4 +1,4 @@
-name: Verify ngspice-39 Hardware Suite (v1.76.0 + Packs 67–85)
+name: Verify ngspice-39 Hardware Suite (Packs 67–85)
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - "spice/**"
       - "simulator/m18*.py"
+      - "simulator/checks/check_m176_*.py"
       - "simulator/checks/check_m177_*.py"
       - "simulator/checks/check_m178_*.py"
       - "simulator/checks/check_m179_*.py"
@@ -22,11 +23,13 @@ on:
       - "simulator/checks/check_m190_*.py"
       - "simulator/checks/check_m191_*.py"
       - "simulator/checks/check_m192_*.py"
+      - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   pull_request:
     paths:
       - "spice/**"
       - "simulator/m18*.py"
+      - "simulator/checks/check_m176_*.py"
       - "simulator/checks/check_m177_*.py"
       - "simulator/checks/check_m178_*.py"
       - "simulator/checks/check_m179_*.py"
@@ -43,11 +46,20 @@ on:
       - "simulator/checks/check_m190_*.py"
       - "simulator/checks/check_m191_*.py"
       - "simulator/checks/check_m192_*.py"
+      - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   spice-suite:
+    name: "ngspice-39 Benchmarks & M175–M192 Check Suites"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -63,51 +75,35 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run full SPICE benchmark suite (v1.76.0 66 packs + auto-discovered COTS Packs 67–82 = 418 netlists)
+      - name: Run SPICE benchmark suite (deduplicated, zero-zip)
         run: |
-          python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py
+          python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py --no-write
 
       - name: Run M175 and M176 standalone SPICE verification suites
         run: |
           python3 spice/03_runners_and_results/verify_m175_spice_suite.py
           python3 spice/03_runners_and_results/verify_m176_spice_suite.py
 
-      - name: Run M177–M189 COTS SPICE Packs 67–82 (94 netlists)
-        run: |
-          python3 spice/03_runners_and_results/pack_67_m178_sbcg_cdi_water_filter_spice.py
-          python3 spice/03_runners_and_results/pack_68_m179_gf5_vortex_water_filter_spice.py
-          python3 spice/03_runners_and_results/pack_69_m180_total_water_purifier_spice.py
-          python3 spice/03_runners_and_results/pack_70_m181_optimal_math_water_system_spice.py
-          python3 spice/03_runners_and_results/pack_71_m182_seawater_bloch_intercalation_spice.py
-          python3 spice/03_runners_and_results/pack_72_m183_cosmic_space_portal_spice.py
-          python3 spice/03_runners_and_results/pack_73_m184_emergent_impossible_cooling_spice.py
-          python3 spice/03_runners_and_results/pack_74_m177_categorical_lemma_expansion_spice.py
-          python3 spice/03_runners_and_results/pack_75_m177_emergent_pattern_lemmas_spice.py
-          python3 spice/03_runners_and_results/pack_76_m177_grand_emergent_spice.py
-          python3 spice/03_runners_and_results/pack_77_m177_casimir_zpe_spice.py
-          python3 spice/03_runners_and_results/pack_78_m185_categorical_casimir_spice.py
-          python3 spice/03_runners_and_results/pack_79_m186_categorical_stock_oneshot_spice.py
-          python3 spice/03_runners_and_results/pack_80_m187_lean_to_gerber_foundry_spice.py
-          python3 spice/03_runners_and_results/pack_81_m188_universal_ir_pcb_and_gdsii_spice.py
-          python3 spice/03_runners_and_results/pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii_spice.py
-
-      - name: Run ngspice-coupled & categorical M177–M192 verification oracles (incl. Packs 83–85 = 47 decks)
+      - name: Run ngspice-coupled & categorical M176–M192 verification oracles (incl. Packs 83–85)
         run: |
           pytest -v \
+            simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py \
             simulator/checks/check_m177_categorical_open_port_foundation.py \
             simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
             simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
             simulator/checks/check_m180_total_solid_state_water_purifier.py \
             simulator/checks/check_m181_pure_math_theorem_tournament.py \
             simulator/checks/check_m182_zero_litho_seawater_purifier.py \
-            simulator/checks/check_m183_cosmic_space_portal_cooler.py \
-            simulator/checks/check_m184_emergent_impossible_cooling.py \
+            simulator/checks/check_m183_radiative_sky_window_cooler.py \
+            simulator/checks/check_m184_transient_electrothermal_cooling.py \
             simulator/checks/check_m185_categorical_casimir_cocycles.py \
             simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py \
             simulator/checks/check_m187_lean_to_fab_foundry_compiler.py \

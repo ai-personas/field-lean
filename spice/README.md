@@ -13,7 +13,7 @@ This directory contains the complete SPICE verification reports, physical COTS n
 - **Bench Measurability Tiers:** **253** Tier-1 Direct COTS Benchtop | **55** Tier-2 RF / Active / Precision Bench | **16** Tier-3 Cryogenic / Idealized or Behavioral Emulation.
 - **Latest Additions (`v1.75`–`v1.76.0`):**
   - **Pack 65 (`M175` — `4/4 PASS`, 100% `PHYSICAL_COTS`):** Constructive `NonOrderedField` & `ComplexExt` AC phasor Tellegen-Poynting cohomology, Zobel/Boucherot immittance, and 50-Ohm Cayley Smith-chart scattering (`B175_01`–`B175_04`), cross-verified against exact `scipy.linalg.solve` complex MNA.
-  - **Pack 66 (`M176` — `6/6 PASS`, 100% `PHYSICAL_COTS`):** Emergent non-ordered field self-sustaining oscillation, PT-symmetric wireless dimer, open-vs-closed self-starting BJT harvester, inductorless chiral BJT gyrator-C quadrature ring, high-Q conjugate rectenna (`26x` boost), and balanced dual-varactor `2*f0` parametric harvester (`B176_01`–`B176_06`), cross-verified against `scipy` DOP853 & exact complex MNA.
+  - **Pack 66 (`M176` — `6/6 PASS`, 100% `PHYSICAL_COTS`):** Non-ordered field harmonic oscillation, PT-symmetric wireless dimer, open-vs-closed self-starting BJT harvester, inductorless chiral BJT gyrator-C quadrature ring, high-Q conjugate rectenna (`26x` boost), and balanced dual-varactor `2*f0` parametric harvester (`B176_01`–`B176_06`), cross-verified against `scipy` DOP853 & exact complex MNA.
 
 ## Directory Layout
 

@@ -1,6 +1,6 @@
 import FieldLean.Categorical
 import FieldLean.UniversalMath
-import field_lean_hardware_dag
+import FieldLean.HardwareDag
 
 set_option autoImplicit false
 

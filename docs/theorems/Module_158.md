@@ -1,9 +1,9 @@
 # Module 158: BREAKING ONSAGER DETAILED-BALANCE CONSERVATION, ZERO-VORTEX EQUILIBRIUM CONSERVATION, & GROUNDED-RC OVERDAMPED MONOTONICITY VIA SKEW-SYMMETRIC HALL / RIGHI-LEDUC GYRATOR COUPLING
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 192,576–194,673 of 241,193; `2,098` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 24 private = 40 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_48_m158_hall_onsager_grounded_rc`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 192,576–194,673 of 241,193; `2,098` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 24 private = 40 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `6/6 PASS` across `pack_48_m158_hall_onsager_grounded_rc`, `pack_50_m160_wave12_master_synthesis` (`HYBRID_ANALOG`: 6)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough

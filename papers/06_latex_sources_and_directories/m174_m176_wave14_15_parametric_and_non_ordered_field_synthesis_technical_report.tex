@@ -1,0 +1,503 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=0.66in,bottom=0.68in,left=0.58in,right=0.58in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary,pdfauthor={Ramesh Ganesan}]{hyperref}
+
+\definecolor{primary}{RGB}{18,68,132}
+\definecolor{accentgreen}{RGB}{22,112,68}
+\definecolor{accentred}{RGB}{162,38,38}
+\definecolor{accentamber}{RGB}{168,98,12}
+\definecolor{panelbg}{RGB}{244,247,252}
+
+\setlength{\parskip}{3.2pt plus 1pt minus 0.5pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ld}{\_\allowbreak}
+\newcommand{\leanid}[1]{\texttt{\small #1}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\normSq}{\operatorname{normSq}}
+\newcommand{\ComplexExt}{\mathsf{ComplexExt}}
+\newcommand{\OrderedField}{\mathsf{OrderedField}}
+\newcommand{\NonOrderedField}{\mathsf{NonOrderedField}}
+\newcommand{\GFfive}{\mathsf{GF5}}
+\newcommand{\PT}{\mathcal{PT}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.5pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{2.5pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-1.0em}\textbf{From Ordered-Field Parametric Pumping to Non-Ordered Field\\
+Ambient-Coupled Oscillation and Ambient-Coupled Energy Generation:\\
+A FieldLean Wave~14--15 Frontier Synthesis (\texttt{Modules~174--176}) in Zero-Axiom Lean~4}}
+
+\author{\textbf{Ramesh Ganesan} --- FieldLean (\texttt{v1.76.0} / Wave~14--15 Synthesis: \texttt{M174--M176})\\
+\small Stock Lean~4.15.0 (\texttt{Init}-only, \texttt{-DwarningAsError=true}, Zero Kernel Axioms) $\cdot$ \texttt{ngspice-39} Packs~64--66 (\texttt{14/14 PASS})}
+
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We present a unified mathematical, algorithmic, and hardware synthesis of Wave~14--15 (\texttt{Modules~174--176}) of the \textsc{AxiomaticCircuits} formalization (\texttt{v1.76.0}), spanning \texttt{20,588} modular lines of stock \texttt{Init}-only Lean~4.15.0 and \texttt{1,135} machine-verified zero-axiom theorems (\texttt{566} public + \texttt{569} private; \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx}) cross-verified across \texttt{14/14 PASS} SPICE hardware benchmarks (Packs~64--66 in \texttt{ngspice-39}, \texttt{DOP853}, and \texttt{scipy} complex MNA). The synthesis traces a complete theoretical arc across the boundary separating ordered scalar fields ($\OrderedField\,F$) from constructive non-ordered fields ($\NonOrderedField\,K$). First, \texttt{Module\ld 174} (\texttt{41} theorems, Pack~64) resolves the exact time-domain boundary over $\OrderedField\,F$ between open-reservoir $2\omega_0$ parametric self-start ($P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > 2/Q$, stabilized by cubic varactor detuning) and closed self-pumped electromechanical decay (where variational back-action $F_x = -\frac{1}{2}S_0\alpha q^2$ cancels port work identically and enforces $\sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0)$). Second, \texttt{Module\ld 175} (\texttt{538} theorems, Pack~65) decouples field algebra, $2\times 2$ Cramer/M\"obius inversion, and discrete graph cohomology from total ordering into $\NonOrderedField\,K$, constructs the choice-free quadratic extension $\ComplexExt\,F$ with total inverse $\mathrm{inv}\langle a,b\rangle = \langle a/(a^2+b^2), -b/(a^2+b^2)\rangle$, proves non-orderability of $\ComplexExt\,F$, and derives sesquilinear Hermitian Tellegen--Poynting splitting, Brune positive-real inversion, Zobel/Boucherot immittance identities, and the 3-way Smith-chart Cayley trichotomy ($1 - |\Gamma|^2 = 4Z_0\RePart(Z)/|Z+Z_0|^2$). Third, \texttt{Module\ld 176} (\texttt{556} theorems, Pack~66) proves that $\OrderedField\,F$ forces ohmic extinction, trivial null cones, and $\{+1,-1\}$ scalar multiplier rigidity, whereas $\NonOrderedField\,K$---instantiated over both $\GFfive \cong \mathbb{F}_5$ and $\ComplexExt\,F$---unlocks period-4 Galois clocks, unitary Cayley rotors, $\PT$-symmetric wireless dimers with Exceptional-Point null-cone coalescence, Van der Pol limit-cycle harvesters, Galois-conjugate $2\omega_0$ reflection amplifiers ($|\Gamma|^2 > 1$), inductorless chiral gyrator-$C$ zero-ripple polyphase rings, and $(1 + Q_s^2/4)\times$ conjugate rectennas, all reconciled with exact bottom-up First-Law open/closed reservoir thermodynamics.
+\end{abstract}
+
+\section{Introduction: The Wave~14--15 Frontier Arc}
+\label{sec:intro}
+
+Across \texttt{Modules~01--174} of \textsc{AxiomaticCircuits}, lumped-element multiphysics---Kirchhoff laws, Tellegen virtual power, discrete-gradient Hamiltonian integration, passivity, and parametric dynamics---is constructed bottom-up over an abstract constructive ordered scalar field $\OrderedField\,F$, with zero assumed conservation laws and zero kernel axioms. Yet electrical engineering and physical wave mechanics rely fundamentally on algebraic structures that \emph{cannot} be ordered: complex AC phasors ($i^2 = -1$), negative-discriminant underdamped $RLC$ poles, Hermitian sesquilinear Poynting power, non-Hermitian $\PT$-symmetric eigenmodes, phase-conjugate $2\omega_0$ admittance operators, and finite-field discrete clocks.
+
+Wave~14--15 (\texttt{Modules~174--176}) bridges this divide in three tightly coupled steps (Figure~\ref{fig:arc} and Table~\ref{tab:inventory}):
+\begin{enumerate}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Pushing $\OrderedField\,F$ to Its Boundary (\texttt{Module\ld 174}, Pack~64):} Establishes how an externally pumped $2\omega_0$ elastance/reluctance tank self-starts from an arbitrarily small seed if and only if $m > 2/Q$, while proving constructively that closing the modulator inside the mechanical box triggers variational back-action $F_x = -\frac{1}{2}S_0\alpha q^2$, exact port-work cancellation, and universal decay bounded by initial stored energy $H_{\mathrm{tot}}(0)$.
+  \item \textbf{Constructing Order-Free Field \& Phasor Cohomology (\texttt{Module\ld 175}, Pack~65):} Decouples field algebra and discrete graph cohomology from $<$ and $\le$ into $\NonOrderedField\,K$, builds $\ComplexExt\,F \cong F[i]/(i^2+1)$ with a choice-free total multiplicative inverse, proves no compatible $\OrderedField$ structure can exist on $\ComplexExt\,F$, and derives sesquilinear Tellegen--Poynting balance, Brune passivity, Zobel/Boucherot networks, and exact Smith-chart scattering unitarity.
+  \item \textbf{Unlocking Emergent Oscillation \& Ambient Harvesting (\texttt{Module\ld 176}, Pack~66):} Contrasts $\OrderedField\,F$ ohmic extinction and $\{+1,-1\}$ rigidity against $\NonOrderedField\,K$ realizations ($\GFfive$ and $\ComplexExt\,F$), deriving six physical ambient-coupled oscillation and ambient-coupled harvesting architectures while closing the thermodynamic loop via a bottom-up 4-channel First-Law reservoir dichotomy.
+\end{enumerate}
+
+Together, \texttt{M174--M176} contribute \texttt{1,135} zero-axiom theorems (\texttt{566} public + \texttt{569} private) and \texttt{14/14 PASS} SPICE hardware benchmarks, advancing the complete \texttt{v1.76.0} repository to \texttt{176} modules, \texttt{262,355} monolith lines, \texttt{6,769} zero-axiom theorems (\texttt{5,049} public + \texttt{1,720} private, \texttt{5,050/5,050} \texttt{\#print axioms} audits), and \texttt{324/324 PASS} across \texttt{66} SPICE packs.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >=Latex, thick]
+  % Stage 1: M174
+  \draw[rounded corners=4pt, fill=panelbg, draw=primary!55, line width=0.9pt] (0.0,0.0) rectangle (6.10,3.25);
+  \node[anchor=north west, font=\footnotesize\bfseries, text=primary] at (0.15,3.14) {Wave~14: \texttt{Module\ld 174} ($\OrderedField\,F$)};
+  \node[anchor=north west, font=\scriptsize, text=black!80] at (0.15,2.76) {\texttt{41} theorems (\texttt{16} pub + \texttt{25} priv) $\cdot$ Pack~64 (\texttt{4/4})};
+  \draw[primary!30] (0.15,2.40) -- (5.95,2.40);
+  \node[anchor=north west, align=left, font=\scriptsize, text width=5.75cm] at (0.15,2.32) {%
+    $\bullet$ Discrete KVL $\Rightarrow \Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}}$\\
+    $\bullet$ Open $2\omega_0$ threshold: $m > 2/Q \iff R < R_{\mathrm{neg}}$\\
+    $\bullet$ Cubic varactor limit cycle $A_*^2 = (m - 2/Q_{\mathrm{tot}})/\kappa$\\
+    $\bullet$ Closed box back-action $F_x = -\tfrac{1}{2}S_0\alpha q^2$\\
+    $\bullet$ Ceiling: $\sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0)$
+  };
+
+  % Arrow 1 -> 2
+  \draw[->, line width=1.2pt, color=primary] (6.20,1.62) -- node[above, font=\scriptsize\bfseries, text=primary] {Drop $<,\le$} node[below, font=\scriptsize, text=black!75] {Adjoin $i^2=-1$} (7.75,1.62);
+
+  % Stage 2: M175
+  \draw[rounded corners=4pt, fill=panelbg, draw=accentamber!75, line width=0.9pt] (7.85,0.0) rectangle (14.15,3.25);
+  \node[anchor=north west, font=\footnotesize\bfseries, text=accentamber] at (8.00,3.14) {Wave~15a: \texttt{Module\ld 175} ($\NonOrderedField\,K$)};
+  \node[anchor=north west, font=\scriptsize, text=black!80] at (8.00,2.76) {\texttt{538} theorems (\texttt{242} pub + \texttt{296} priv) $\cdot$ Pack~65 (\texttt{4/4})};
+  \draw[accentamber!35] (8.00,2.40) -- (14.00,2.40);
+  \node[anchor=north west, align=left, font=\scriptsize, text width=5.95cm] at (8.00,2.32) {%
+    $\bullet$ Choice-free $\ComplexExt\,F$ total inverse $\mathrm{inv}(z)$\\
+    $\bullet$ Impossibility of $\OrderedField(\ComplexExt\,F)$\\
+    $\bullet$ Underdamped $RLC$ poles $-\alpha \pm i\omega_d$\\
+    $\bullet$ Sesquilinear Tellegen $\sum V_e\overline{I_e}=0$ \& Poynting\\
+    $\bullet$ Brune, Zobel, Boucherot \& Smith $1-|\Gamma|^2$
+  };
+
+  % Arrow 2 -> 3
+  \draw[->, line width=1.2pt, color=accentgreen] (14.25,1.62) -- node[above, font=\scriptsize\bfseries, text=accentgreen] {Dynamics \&} node[below, font=\scriptsize, text=black!75] {Harvesters} (15.80,1.62);
+
+  % Stage 3: M176
+  \draw[rounded corners=4pt, fill=panelbg, draw=accentgreen!75, line width=0.9pt] (15.90,0.0) rectangle (22.45,3.25);
+  \node[anchor=north west, font=\footnotesize\bfseries, text=accentgreen] at (16.05,3.14) {Wave~15b: \texttt{Module\ld 176} ($\GFfive$ \& $\ComplexExt\,F$)};
+  \node[anchor=north west, font=\scriptsize, text=black!80] at (16.05,2.76) {\texttt{556} theorems (\texttt{308} pub + \texttt{248} priv) $\cdot$ Pack~66 (\texttt{6/6})};
+  \draw[accentgreen!35] (16.05,2.40) -- (22.30,2.40);
+  \node[anchor=north west, align=left, font=\scriptsize, text width=6.20cm] at (16.05,2.32) {%
+    $\bullet$ $\OrderedField$ No-Go vs.\ $\GFfive$ period-4 \& Cayley rotor\\
+    $\bullet$ $\PT$-symmetric dimer \& EP null-cone $z_1^2+z_2^2=0$\\
+    $\bullet$ BJT Van der Pol limit cycle ($P_{\max} = \Delta G^2/4\beta$)\\
+    $\bullet$ $2\omega_0$ phase-conjugate $|\Gamma|^2 > 1$ \& $0$-$L$ gyrator ring\\
+    $\bullet$ First-Law reservoir dichotomy \& $(1+Q_s^2/4)\times$ rectenna
+  };
+
+  % Bottom unifying bar
+  \draw[rounded corners=3pt, fill=white, draw=accentred!65, line width=0.8pt] (0.0,-0.92) rectangle (22.45,-0.22);
+  \node[font=\scriptsize\bfseries, text=accentred] at (11.225,-0.57) {Unifying Invariant across \texttt{M174--M176}: Zero Assumed Conservation Laws $\cdot$ Zero Kernel Axioms (\texttt{1,135} Theorems) $\cdot$ Open vs.\ Closed First-Law Honesty $\cdot$ \texttt{14/14} SPICE PASS};
+\end{tikzpicture}%
+}
+\caption{The Wave~14--15 frontier synthesis arc across \texttt{Modules~174--176} of \textsc{AxiomaticCircuits} (\texttt{v1.76.0}), progressing from ordered-field parametric self-start and closed back-action (\texttt{M174}) through non-ordered field cohomology and Smith-chart unitarity (\texttt{M175}) to emergent non-ordered ambient-coupled oscillation, ambient-coupled harvesting, and bottom-up reservoir thermodynamics (\texttt{M176}).}
+\label{fig:arc}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Wave~14--15 formalization and hardware verification inventory (\texttt{Modules~174--176}, stock Lean~4.15.0 \texttt{Init}-only, \texttt{-DwarningAsError=true}, zero kernel axioms, \texttt{ngspice-39} Packs~64--66).}
+\label{tab:inventory}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.18\textwidth}rrrr>{\raggedright\arraybackslash}p{0.16\textwidth}Y@{}}
+\toprule
+\textbf{Module} & \textbf{Algebraic Base} & \textbf{Lines} & \textbf{Public} & \textbf{Private} & \textbf{Total Thms} & \textbf{SPICE Pack} & \textbf{Scrutiny / Status} \\
+\midrule
+\texttt{Module\ld 174} & $\OrderedField\,F$ & 1,753 & 16 & 25 & 41 & Pack~64 (\texttt{B174\ld 01--04}) & \texttt{HYBRID\ld ANALOG} + \texttt{DOP853} (\texttt{4/4 PASS}) \\
+\texttt{Module\ld 175} & $\NonOrderedField\,K$, $\ComplexExt\,F$ & 7,027 & 242 & 296 & 538 & Pack~65 (\texttt{B175\ld 01--04}) & \texttt{100\% PHYSICAL\ld COTS} + MNA (\texttt{4/4 PASS}) \\
+\texttt{Module\ld 176} & $\OrderedField\,F$, $\GFfive$, $\ComplexExt\,F$ & 11,808 & 308 & 248 & 556 & Pack~66 (\texttt{B176\ld 01--06}) & \texttt{100\% PHYSICAL\ld COTS} + ODE/MNA (\texttt{6/6 PASS}) \\
+\midrule
+\textbf{Wave~14--15 Total} & \textbf{Ordered $\to$ Non-Ordered} & \textbf{20,588} & \textbf{566} & \textbf{569} & \textbf{1,135} & \textbf{Packs~64--66} & \textbf{\texttt{14/14 PASS} (Repo: \texttt{324/324})} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Module~174: Ordered-Field Parametric Self-Start vs.\ Closed Back-Action}
+\label{sec:m174}
+
+\texttt{Module\ld 174.lean} (\texttt{1,753} lines, \texttt{16} public + \texttt{25} private = \texttt{41} theorems) answers a foundational question within $\OrderedField\,F$: how can a battery-free resonant $RLC$ tank whose elastance $S(t) = 1/C(t)$ is modulated at $2\omega_0$ amplify a millivolt seed into multi-volt steady DC output across a diode bridge and load, and why does closing the mechanical pump inside the system destroy self-sustained generation?
+
+\subsection{Discrete Open-Boundary Pumping and the $m > 2/Q$ Threshold}
+From raw discrete midpoint charge--current kinematics $q_1 - q_0 = \Delta t\,\bar{i}$ and Kirchhoff's voltage law $L(i_1 - i_0) + \Delta t\,R\,\bar{i} + \Delta t\,\bar{S}\,\bar{q} = 0$ (where $\bar{x} = (x_0 + x_1)/2$), \leanid{m174\ld time\ld varying\ld elastance\ld discrete\ld energy\ld identity} (\texttt{T001}) derives the exact step-level energy balance without postulating conservation:
+\begin{equation}
+  \Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}},
+  \label{eq:m174_step}
+\end{equation}
+where $H_{\mathrm{elec}} = \frac{1}{2}L i^2 + \frac{1}{2}S q^2$, $W_{\mathrm{pump}} = \frac{1}{2}(S_1 - S_0)\,q_0 q_1$ (or midpoint elastance work), and $Q_{\mathrm{Joule}} = \Delta t\,R\,\bar{i}^2 \ge 0$. An exact magnetic reluctance dual (\texttt{T002}) follows symmetrically from Faraday's law and KCL. Pulling capacitor plates apart ($S_0 < S_1$) at nonzero charge injects strictly positive mechanical work (\texttt{T003}), and executing a 4-phase $2\omega_0$ pumping cycle yields exact cycle work $W_{\mathrm{cycle}} = 2 m S_0 Q_m^2$ and fractional gain $W_{\mathrm{cycle}}/E_0 = 4m > 0$ (\texttt{T004}).
+
+\begin{theorem}[Bidirectional $2\omega_0$ Mathieu Threshold and Varactor Limit Cycle, \texttt{M174 T005--T009}]
+\label{thm:m174_open}
+Over any $\OrderedField\,F$ under exact resonance $\omega_0^2 L = S_0$ with quality factor $Q = \omega_0 L / R > 0$, modulation depth $m > 0$, and effective negative resistance $R_{\mathrm{neg}} = m S_0 / (2\omega_0)$:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Exact power factorization} (\leanid{m174\ld 2w0\ld parametric\ld power\ld balance\ld factorization}):
+  \begin{equation}
+    P_{\mathrm{pump}} - P_{\mathrm{diss}} = \frac{\omega_0 S_0 A^2}{4}\!\left(m - \frac{2}{Q}\right) = -\frac{(R - R_{\mathrm{neg}})\omega_0^2 A^2}{2}.
+    \label{eq:m174_factor}
+  \end{equation}
+  \item \emph{Sharp trichotomy} (\leanid{m174\ld parametric\ld self\ld start\ld threshold\ld iff}): $P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > 2/Q \iff R - R_{\mathrm{neg}} < 0$. Below threshold ($m < 2/Q$), tank energy decays strictly monotonically (\texttt{T007}).
+  \item \emph{Varactor limit cycle \& work accounting} (\texttt{T008--T009}): Above loaded threshold ($m > 2/Q_{\mathrm{tot}}$), cubic varactor detuning $\kappa > 0$ stabilizes a globally attracting limit cycle at $A_*^2 = (m - 2/Q_{\mathrm{tot}})/\kappa > 0$, with exact mechanical-to-electrical split $P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$ and strictly sub-unity load efficiency $\eta = R_{\mathrm{load}} / R_{\mathrm{tot}} < 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Closed Electromechanical Box and Back-Action Cancellation}
+Promoting the plate modulator to an internal coordinate $x$ with coupled potential $U(q,x) = \frac{1}{2}S_0(1+\alpha x)q^2 + \frac{1}{2}k x^2$ (\texttt{T010}) produces the exact discrete variational back-action force $F_x = -\frac{1}{2}S_0 \alpha q^2 < 0$ pulling the plates together against the modulator.
+
+\begin{theorem}[Closed-Box Back-Action Cancellation and Master Dichotomy, \texttt{M174 T011--T015}]
+\label{thm:m174_closed}
+In the coupled electromechanical system over $\OrderedField\,F$:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Port-work cancellation} (\leanid{m174\ld closed\ld box\ld back\ld action\ld work\ld cancellation}): Electrical pump injection and mechanical back-action work cancel identically: $\Delta W_{\mathrm{elec}} + \Delta W_{\mathrm{mod}} = 0$.
+  \item \emph{Closed-box conservation and strict decay} (\texttt{T012--T013}): With zero external force ($F_{\mathrm{ext}} = 0$), lossless dynamics conserve $H_{\mathrm{tot}}$ identically ($H_{\mathrm{tot},1} = H_{\mathrm{tot},0}$), while dissipative steps ($R > 0$ or $c_m > 0$) obey $\Delta H_{\mathrm{tot}} = -\Delta t(R\bar{i}^2 + c_m\bar{v}^2) < 0$.
+  \item \emph{Universal $N$-step load ceiling} (\texttt{T014}): Along every $N$-step closed trajectory, cumulative load dissipation is bounded universally by initial stored energy: $\sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0)$.
+\end{enumerate}
+\end{theorem}
+
+\texttt{M174 T016} (\leanid{m174\ld concrete\ld rational\ld bench\ld witness}) instantiates the exact rational benchmark ($L = 10\,\mathrm{mH}$, $C_0 = 1\,\mu\mathrm{F}$, $R = 2\,\Omega$, $Q = 50$, threshold $2/Q = 0.04$), verified in Pack~64 (\texttt{B174\ld 01}--\texttt{B174\ld 04}, Section~\ref{sec:verification}).
+
+\section{Module~175: Non-Ordered Fields, Choice-Free \texorpdfstring{$\ComplexExt\,F$}{ComplexExt F}, and Phasor Cohomology}
+\label{sec:m175}
+
+While \texttt{Module\ld 174} operates entirely in the time domain over $\OrderedField\,F$, AC steady-state impedance $Z = R + iX$, underdamped $RLC$ poles $-\alpha \pm i\omega_d$, complex Poynting power $S = V\overline{I}$, and Smith-chart reflection coefficients $\Gamma = (Z - Z_0)/(Z + Z_0)$ cannot be formulated inside an ordered field. \texttt{Module\ld 175.lean} (\texttt{7,027} lines, \texttt{242} public + \texttt{296} private = \texttt{538} zero-axiom theorems) constructs the complete order-free algebraic and cohomological foundation.
+
+\subsection{\texorpdfstring{$\NonOrderedField\,K$}{NonOrderedField K} and Choice-Free Total Complex Inversion}
+\texttt{Module\ld 175} introduces the constructive typeclass $\NonOrderedField\,K$ (\texttt{T001--T094}), decoupling commutative field arithmetic, fraction calculus, $2\times 2$ Cramer linear-system solvability (\texttt{T065--T066}), $\mathrm{GL}(2,K)$ M\"obius composition (\texttt{T067}), finite Fubini double-sum swaps (\texttt{T075}), and discrete graph cohomology (divergence, coboundary, emergent KCL, Green--Gauss adjointness $\langle d^0\phi, i\rangle_E = \langle \phi, \partial_1 i\rangle_V$, and Faraday--Tellegen orthogonality, \texttt{T084--T090}) from any order relation. A canonical forgetful instance \leanid{OrderedField.toNonOrderedField} preserves exact conservativity (\texttt{T091--T094}) for every $\OrderedField\,F$.
+
+Over any $\OrderedField\,F$, the quadratic extension $\ComplexExt\,F = \{\langle a, b\rangle : a, b \in F\}$ (\texttt{T095--T181}) is endowed with imaginary unit $i = \langle 0, 1\rangle$ ($i^2 = -1$), conjugation $\overline{\langle a, b\rangle} = \langle a, -b\rangle$, squared norm $\normSq\langle a,b\rangle = a^2 + b^2$ obeying Brahmagupta--Fibonacci multiplicativity $\normSq(zw) = \normSq(z)\normSq(w)$ (\texttt{T161}), and the \emph{total choice-free multiplicative inverse}:
+\begin{equation}
+  \mathrm{inv}\langle a, b\rangle \coloneqq \left\langle \frac{a}{a^2+b^2},\, \frac{-b}{a^2+b^2}\right\rangle, \qquad \mathrm{inv}\langle 0,0\rangle = \langle 0,0\rangle.
+  \label{eq:m175_inv}
+\end{equation}
+By eliminating \leanid{OrderedField.lt\ld trichotomy} strictly into \texttt{Prop} to show $z \neq 0 \Rightarrow \normSq(z) > 0$ (\texttt{T156}), \texttt{Module\ld 175} proves $z\cdot\mathrm{inv}(z) = 1$ and $\mathrm{inv}(z)\cdot z = 1$ (\texttt{T164--T165}) and constructs \leanid{instance : NonOrderedField (ComplexExt F)} with zero \texttt{if}-branching, zero \leanid{DecidableEq\,F}, and zero \leanid{Classical.choice}.
+
+\begin{theorem}[Non-Orderability and Underdamped $RLC$ Poles, \texttt{M175 T182--T194}]
+\label{thm:m175_order_poles}
+For every $\OrderedField\,F$:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{No compatible field order} (\leanid{m175\ld order\ld complex\ld ext\ld no\ld compatible\ld ordered\ld field}): No $\OrderedField(\ComplexExt\,F)$ structure compatible with its ring operations exists, since $i^2 = -1$ contradicts $x^2 \ge 0$ and $0 < 1$.
+  \item \emph{Underdamped $RLC$ conjugate factorization} (\texttt{T186--T193}): For $\omega_d \neq 0$, the real quadratic $(s+\alpha)^2 + \omega_d^2 > 0$ has negative discriminant and no root in $F$, yet factors identically over $\ComplexExt\,F$ into $(s - s_+)(s - s_-)$ with conjugate poles $s_\pm = \langle -\alpha, \pm\omega_d\rangle$ and exact partial-fraction resolvent $(s-s_+)^{-1}(s-s_-)^{-1} = \frac{1}{2i\omega_d}\bigl((s-s_+)^{-1} - (s-s_-)^{-1}\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Sesquilinear Tellegen--Poynting Cohomology, Immittance, and Smith-Chart Trichotomy}
+Lifting graph cohomology to $\ComplexExt\,F$ (\texttt{T195--T213}) establishes that conjugation commutes with graph divergence ($\partial_1 \overline{I} = \overline{\partial_1 I}$), rendering KCL conjugate-invariant (\texttt{T202}). Pairing branch voltages with conjugate currents via the Hermitian inner product $\langle V, I\rangle_H = \sum_e V_e \overline{I_e}$ yields the Sesquilinear Hermitian Green--Gauss and Tellegen theorems (\texttt{T204--T205}): whenever $\partial_1 I = 0$ and $V = d^0 \Phi$, $\sum_e V_e \overline{I_e} = 0$. Substituting linear admittance or series-impedance branch laws splits network complex power into active Joule dissipation $\sum G_e |V_e|^2 \ge 0$ and reactive magnetic-minus-electric storage (\texttt{T210--T211}), forcing undriven passive conductive extinction (\texttt{T212}).
+
+On the immittance and scattering layers (\texttt{T214--T236}), total inversion $Y = Z^{-1} = G + iB$ preserves Brune strict positive-real passivity ($\RePart(Z) > 0 \iff \RePart(Z^{-1}) > 0$, \texttt{T216}), reverses reactance-to-susceptance sign (\texttt{T218}), and yields closed-form proofs of the all-frequency Zobel $RL \parallel RC$ constant-resistance twin ($L = R^2 C \Rightarrow Z_{\mathrm{in}}(\omega) = R$ for all $\omega > 0$, \texttt{T223--T224}) and the resonant Boucherot $LCL$ constant-current gyrator ($Z_{\mathrm{in}} = X^2/Z_L$, \texttt{T225--T226}). Finally, defining the Cayley reflection map $\Gamma(Z) = (Z - Z_0)/(Z + Z_0)$ for $Z_0 > 0$ yields the master Smith-chart energy identity:
+
+\begin{theorem}[Master Smith-Chart Trichotomy and Inverse Cayley Bijection, \texttt{M175 T227--T236}]
+\label{thm:m175_smith}
+For $Z_0 > 0$ and $Z + Z_0 \neq 0$ in $\ComplexExt\,F$:
+\begin{equation}
+  1 - \normSq(\Gamma(Z)) = \frac{4 Z_0\,\RePart(Z)}{\normSq(Z + Z_0)}.
+  \label{eq:m175_smith}
+\end{equation}
+Consequently, $|\Gamma|^2 < 1 \iff \RePart(Z) > 0$ (strictly passive), $|\Gamma|^2 = 1 \iff \RePart(Z) = 0$ (lossless unitary boundary), and $|\Gamma|^2 > 1 \iff \RePart(Z) < 0$ (active reflection amplification). Moreover, $Z = Z_0 (1 + \Gamma)/(1 - \Gamma)$ is an exact bijective inverse (\texttt{T234--T235}), and travelling-wave power obeys $P_{\mathrm{abs}} = \frac{1}{2}(|a|^2 - |b|^2)$ (\texttt{T236}).
+\end{theorem}
+
+\section{Module~176 (Parts~1--3): Ordered-Field Extinction vs.\ \texorpdfstring{$\GFfive$}{GF5} and Cayley Rotors}
+\label{sec:m176_p13}
+
+Building directly upon \texttt{M175}'s $\NonOrderedField\,K$ and $\ComplexExt\,F$, \texttt{Module\ld 176.lean} (\texttt{11,808} lines, \texttt{308} public + \texttt{248} private = \texttt{556} zero-axiom theorems across \texttt{10} parts) demonstrates why breaking field orderability is the exact algebraic mechanism separating passive scalar extinction from autonomous multi-phase oscillation.
+
+\begin{table*}[!t]
+\centering
+\caption{Algebraic and dynamical dichotomy across ordered fields $\OrderedField\,F$ (\texttt{M176} Part~1), the prime Galois field $\GFfive \cong \mathbb{F}_5$ (Part~2), and the choice-free complex extension $\ComplexExt\,F$ (\texttt{M175} \& \texttt{M176} Part~3).}
+\label{tab:dichotomy}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+\textbf{Structural Property} & \textbf{Ordered Field $\OrderedField\,F$ (Part~1)} & \textbf{Galois Field $\GFfive \cong \mathbb{F}_5$ (Part~2)} & \textbf{Complex Extension $\ComplexExt\,F$ (Part~3)} \\
+\midrule
+Compatible field order & Yes: $\forall x,\, x^2 \ge 0$ & Impossible: $1+1+1+1+1=0$ (\texttt{T054}) & Impossible: $i^2+1^2=0$ (\texttt{M175 T185}) \\
+Roots of $u^2 + 1 = 0$ & Empty: $\forall x,\, x^2+1 > 0$ (\texttt{T013}) & Two scalar roots: $2^2 = 3^2 = -1$ (\texttt{T055--056}) & Canonical units $\pm i = \langle 0, \pm 1\rangle$ \\
+Isotropic cone $z_1^2 + z_2^2 = 0$ & Trivial: $z_1 = z_2 = 0$ (\texttt{T010}) & Non-trivial: $(1,2),(1,3)$ \& 5-ring (\texttt{T057--058}) & Quadrature rays $(z, \pm iz)$ (\texttt{T069}) \\
+Unit-norm multipliers & Rigid $\{+1, -1\}$ (\texttt{T012}, \texttt{T017}) & Order-4 cyclic $\mathbb{F}_5^\times = \{1,2,4,3\}$ (\texttt{T051}) & Infinite circle $\lambda_\alpha = \frac{1+i\alpha}{1-i\alpha}$ (\texttt{T079--083}) \\
+Autonomous step dynamics & Strict $RC$ decay $E_{n+1} < E_n$; no cycle (\texttt{T023--026}) & Period-4 zero-DC clock $x_{n+1}=2x_n$ (\texttt{T060--062}) & Perpetual rotation $z_{n+1}=\lambda_\alpha z_n$, $E_n=E_0$ (\texttt{T091--094}) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Part~1: Four Ordered-Field No-Go Barriers (\texttt{T001--T032})}
+Over any $\OrderedField\,F$, Part~1 proves four interlocking obstructions: (i) \emph{multi-branch ohmic extinction}: for $G_k > 0$, $\sum_{k=1}^m G_k v_k^2 = 0 \iff \forall k,\, v_k = 0$ (\texttt{T003}, \texttt{T006}, \texttt{T009}); (ii) \emph{trivial isotropic cone}: $x^2 + y^2 = 0 \iff x = y = 0$ (\texttt{T010}) and $x^2 \neq -1$ (\texttt{T013}); (iii) \emph{1-DOF unit-norm rigidity}: $r^2 = 1 \iff r \in \{+1,-1\}$, restricting every norm-preserving real orbit $x_{n+1} = r x_n$ to period $\le 2$ (\texttt{T012--T017}); and (iv) \emph{passive $RC$ midpoint contraction \& symmetric discriminant non-negativity}: the implicit midpoint $RC$ step $x_{n+1} = \frac{1-\alpha}{1+\alpha}x_n$ satisfies $1 - ((1-\alpha)/(1+\alpha))^2 = 4\alpha/(1+\alpha)^2 > 0$, forcing $E(x_{n+1}) < E(x_n)$ and ruling out any nonzero periodic orbit (\texttt{T019--T026}), while every $2\times 2$ real-symmetric matrix has discriminant $\Delta = (a-d)^2 + 4c^2 \ge 0$, excluding complex oscillatory poles (\texttt{T027--T028}).
+
+\subsection{Parts~2--3: Finite Galois \texorpdfstring{$\GFfive$}{GF5} and Unitary Cayley Rotors (\texttt{T033--T096})}
+To prove that $\NonOrderedField\,K$ encompasses finite characteristic as well as continuous complex phasors, Part~2 constructs the 5-element prime field $\GFfive \cong \mathbb{F}_5$ directly as an inductive type (\texttt{T033--T049}), verifies Fermat's Little Theorem $a^5 = a$, $a^4 = 1$ ($a \neq 0$, \texttt{T051}), and proves unconditionally \leanid{OrderedField GF5 -> False} (\texttt{T054}). Because $2^2 = 3^2 = 4 = -1$ inside $\GFfive$, non-zero isotropic zero-loss branch states $(1,2)$ and a 5-branch equal-current zero-loss ring emerge natively (\texttt{T057--T058}), alongside a drift-free period-4 autonomous clock $x_{n+1} = 2x_n$ with zero 4-quarter DC average $\sum_{m=0}^3 x_{n+m} = 0$ (\texttt{T060--T062}) and a $2\times 2$ symplectic $\GFfive$ $LC$ rotor (\texttt{T064}).
+
+Part~3 lifts isotropic quadrature null-cone modes $(x, jx)$ ($x^2 + (jx)^2 = 0$, \texttt{T069}) and universal Cayley rotors to $\ComplexExt\,F$. For any $\alpha \in F$, the implicit-midpoint reactive multiplier
+\begin{equation}
+  \lambda_\alpha = \frac{1+i\alpha}{1-i\alpha} = \left\langle \frac{1-\alpha^2}{1+\alpha^2},\, \frac{2\alpha}{1+\alpha^2}\right\rangle
+  \label{eq:m176_cayley}
+\end{equation}
+satisfies exact unitarity $\normSq(\lambda_\alpha) = 1$ (\texttt{T079}), breaks $\{+1,-1\}$ rigidity for every $\alpha \neq 0$ (\texttt{T081}), obeys exact tangent-addition group composition (\texttt{T086}), performs zero midpoint active work $\RePart(\overline{z_{n+1}+z_n}(z_{n+1}-z_n)) = 0$ (\texttt{T090}), and conserves stored tank energy $E_{\mathrm{tank}}(\lambda_\alpha^n z_0) = E_{\mathrm{tank}}(z_0)$ across all $n \in \mathbb{N}$ (\texttt{T091--T094}, Table~\ref{tab:dichotomy}).
+
+\section{Module~176 (Parts~4--7): Emergent Active, Parametric, and Chiral Oscillators}
+\label{sec:m176_p47}
+
+Parts~4--7 of \texttt{Module\ld 176.lean} (\texttt{122} public + \texttt{99} private = \texttt{221} theorems) realize four distinct ambient-coupled physical energy-transfer and harvesting architectures natively in $\ComplexExt\,F$.
+
+\subsection{Part~4: $\PT$-Symmetric Wireless Harvester Dimer (\texttt{T097--T126})}
+Coupling an active negative-conductance tank ($-G$) and a galvanically isolated passive load tank ($+G$) via mutual inductance $\kappa$ yields the non-Hermitian dimer operator $H(\omega_0, G, \kappa) = \bigl(\begin{smallmatrix}\omega_0 - iG & \kappa \\ \kappa & \omega_0 + iG\end{smallmatrix}\bigr)$ over $\ComplexExt\,F$. Part~4 proves exact antilinear $\PT$-covariance $\PT(Hs) = H(\PT s)$ (\texttt{T104}) and centered characteristic polynomial $(\lambda - \omega_0)^2 - (\kappa^2 - G^2)$ (\texttt{T106}):
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Unbroken $\PT$ Regime ($\kappa^2 = G^2 + \Omega^2$):} Both eigenfrequencies $\omega_\pm = \omega_0 \pm \Omega$ are purely real (\texttt{T108}), eigenvectors satisfy unit-norm $\PT$ symmetry (\texttt{T111--T112}), modal tank energies are identically equal ($|z_2|^2/|z_1|^2 = 1$, distance-independent across the air gap, \texttt{T116}), and emergent Poynting power forwarding satisfies $P_{\mathrm{supply}} = P_{\mathrm{flux}} = P_{\mathrm{load}} = G\kappa^2 > 0$ (\texttt{T113--T118}).
+  \item \textbf{Exceptional Point ($\kappa = G$):} Eigenmodes coalesce onto $(1, i)$, which lies directly on the $\ComplexExt\,F$ isotropic null cone $z_1^2 + z_2^2 = 0$ with positive energy $|z_1|^2 + |z_2|^2 > 0$ (\texttt{T120}) and exhibits index-2 Jordan nilpotency $N^2 = 0$ (\texttt{T121}).
+  \item \textbf{Broken $\PT$ ($G^2 = \kappa^2 + \gamma^2$) \& Saturation Lock:} $\PT$ swaps growing and decaying modes (\texttt{T123}), driving autonomous self-start ($|z_1|^2 > |z_2|^2$, \texttt{T124}) until nonlinear gain saturation locks the dimer onto steady positive load power $P_{\mathrm{load}}^* = E_{\mathrm{sat}}(G_0 - G_{\mathrm{load}}) > 0$ (\texttt{T125}).
+\end{itemize}
+
+\subsection{Part~5: Saturating Transconductance Limit-Cycle Harvester (\texttt{T127--T158})}
+Modeling a cross-coupled BJT/CMOS negative-transconductance oscillator with cubic saturation conductance $G_{\mathrm{net}}(|z|^2) = G_{\mathrm{coil}} + G_L - G_0 + \beta |z|^2$ over $\ComplexExt\,F$ (\texttt{T127--T136}), Part~5 proves: (i) sub-threshold extinction ($G_0 \le G_{\mathrm{coil}} + G_L \Rightarrow$ unique zero equilibrium, \texttt{T131--T132}); (ii) super-threshold autonomous micro-seed self-start for every $0 < |z|^2 < R_* = (G_0 - G_{\mathrm{coil}} - G_L)/\beta$ (\texttt{T134}); (iii) high-amplitude dissipative bounding for $|z|^2 > R_*$ (\texttt{T135}); (iv) global completion-of-squares optimal load matching $P_{L,\max} = (G_0 - G_{\mathrm{coil}})^2 / (4\beta)$ achieved uniquely at $G_L^* = (G_0 - G_{\mathrm{coil}})/2$; and (v) monotone discrete Riccati / Beverton--Holt radial Lyapunov contraction onto $|z|^2 = R_*$.
+
+\subsection{Part~6: Galois-Conjugate $2\omega_0$ Parametric Phase-Conjugate Harvester (\texttt{T159--T188})}
+Part~6 directly bridges \texttt{Module\ld 174}'s time-domain $2\omega_0$ parametric pumping with \texttt{Module\ld 175}'s complex Smith-chart scattering by introducing the antilinear Galois-conjugation admittance operator on $\ComplexExt\,F$:
+\begin{equation}
+  I(V) = G\,V - i\eta\,\overline{V}, \qquad G > 0,\; \eta > 0.
+  \label{eq:m176_param}
+\end{equation}
+Because $\overline{V}$ breaks continuous $U(1)$ phase invariance to discrete $\mathbb{Z}_2$, active power diagonalizes along the $\pm 45^\circ$ squeezed quadratures $V_+ = (1+i)v$ and $V_- = (1-i)v$:
+\begin{equation}
+  P_+(V_+) = (G - \eta)|V_+|^2, \qquad P_-(V_-) = (G + \eta)|V_-|^2.
+  \label{eq:m176_squeeze}
+\end{equation}
+Net active power generation ($P < 0$) exists if and only if $\eta > G$, matching \texttt{M174}'s $m > 2/Q$ threshold in phasor form; detuning $\Delta$ yields the exact Arnold-tongue instability criterion $\eta^2 > G^2 + \Delta^2$; and terminating a characteristic conductance $G_0$ line produces over-unity phase-conjugate reflection power gain $|\Gamma_+|^2 > 1$ whenever $\eta > G$ (directly instantiating the active branch of \texttt{M175}'s Smith-chart trichotomy, Eq.~\eqref{eq:m175_smith}).
+
+\subsection{Part~7: Inductorless Chiral Gyrator-$C$ Ring and Zero-Ripple Polyphase Power (\texttt{T189--T218})}
+Part~7 establishes the exact algebraic isomorphism between Tellegen's non-reciprocal 2-port gyrator ($i_1 = g_m v_2$, $i_2 = -g_m v_1$, instantaneous self-power $v_1 i_1 + v_2 i_2 = 0$) and multiplication by $-i g_m$ on $\ComplexExt\,F$. Terminating port~2 in a capacitor $C_2$ synthesizes a purely inductorless effective inductance $L_{\mathrm{eff}} = C_2/g_m^2 > 0$ with resonant frequency $\omega_0 = g_m / C$. Driving a balanced two-phase load $G_L$ from the quadrature orbit $(v_1, v_2)$ delivers strictly constant, zero-ripple instantaneous power $P_{2\phi}(t) = G_L(v_1^2 + v_2^2) = G_L \normSq(z_0) > 0$, contrasting sharply with single-phase power $G_L v_1^2$ which suffers complete zero-crossing dropouts twice per cycle.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >=Latex, thick]
+  % Left Panel: Unified Open vs Closed First-Law Dichotomy (M174 + M176 P8)
+  \begin{scope}[xshift=0cm]
+    \draw[rounded corners=4pt, fill=panelbg, draw=primary!45] (0.0,-1.55) rectangle (10.30,2.25);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=primary] at (0.16,2.12) {(a) Bottom-Up First-Law Dichotomy (\texttt{M174} Back-Action \& \texttt{M176} Part~8)};
+
+    % Closed box sub-panel
+    \draw[fill=white, draw=accentred, line width=0.9pt, rounded corners=3pt] (0.20,-1.30) rectangle (5.05,1.56);
+    \node[font=\scriptsize\bfseries, text=accentred] at (2.625,1.30) {Sealed Box ($F_{\mathrm{ext}}=0$ / $P_{\mathrm{amb}}=0$)};
+    \node[font=\scriptsize, align=left, text width=4.55cm] at (2.625,0.08) {%
+      $\bullet$ \texttt{M174}: $\Delta W_{\mathrm{elec}} + \Delta W_{\mathrm{mod}} = 0$\\
+      \phantom{$\bullet$ }Strict decay $\Delta H_{\mathrm{tot}} < 0$\\
+      $\bullet$ \texttt{M176 P8}: $R_N \ge 0$, $E_N \ge 0$\\
+      $\bullet$ Hard $N$-step ceiling:\\
+      \quad $W_{\mathrm{load}}(N) \le E_0 + R_0$\\
+      $\bullet$ \texttt{B174\ld 04}: $99.996\%$ drained\\
+      $\bullet$ \texttt{B176\ld 03b}: $90.65 < 1197.9\,\mathrm{nJ}$
+    };
+
+    % Open ambient sub-panel
+    \draw[fill=white, draw=accentgreen, line width=0.9pt, rounded corners=3pt] (5.25,-1.30) rectangle (10.10,1.56);
+    \node[font=\scriptsize\bfseries, text=accentgreen] at (7.675,1.30) {Open Ambient ($m>2/Q$ / $P_{\mathrm{amb}}>0$)};
+    \node[font=\scriptsize, align=left, text width=4.55cm] at (7.675,0.08) {%
+      $\bullet$ \texttt{M174}: $m > 2/Q_{\mathrm{tot}} \Rightarrow A_*^2 > 0$\\
+      \phantom{$\bullet$ }$P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$\\
+      $\bullet$ \texttt{M176 P8}: $P_{\mathrm{amb}} \ge P_{\mathrm{lock}} > 0$\\
+      $\bullet$ Unbounded linear harvest:\\
+      \quad $W_{\mathrm{load}}(N) = N\Delta t\,P_{\mathrm{load}}^* \gg E_{\mathrm{init}}$\\
+      $\bullet$ Sub-unity efficiency $\eta_{\mathrm{amb}} \le 1$\\
+      $\bullet$ \texttt{B176\ld 03a}: $1.59\times 10^8\,E_{\mathrm{seed}}$
+    };
+  \end{scope}
+
+  % Right Panel: Complex-Conjugate High-Q Ambient Rectenna (M175 + M176 P9)
+  \begin{scope}[xshift=10.65cm]
+    \draw[rounded corners=4pt, fill=panelbg, draw=primary!45] (0.0,-1.55) rectangle (10.95,2.25);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=primary] at (0.16,2.12) {(b) Kurokawa Complex-Conjugate Ambient Rectenna (\texttt{M175} \& \texttt{M176} Part~9)};
+
+    % Source box
+    \draw[fill=white, draw=accentamber, line width=0.9pt, rounded corners=3pt] (0.20,-0.55) rectangle (3.55,1.52);
+    \node[font=\scriptsize\bfseries, text=accentamber] at (1.875,1.24) {Reactive Ambient Source};
+    \node[font=\scriptsize] at (1.875,0.78) {$V_s \in \ComplexExt\,F$};
+    \node[font=\scriptsize] at (1.875,0.34) {$Z_s = R_s + i X_s$};
+    \node[font=\scriptsize, text=accentamber] at (1.875,-0.12) {$Q_s = |X_s|/R_s = 10$};
+
+    % Matching comparison arrow
+    \draw[->, line width=1.1pt, color=primary] (3.62,0.92) -- node[above, font=\scriptsize\bfseries] {$\Gamma_{\mathrm{pw}} = 0$} (4.95,0.92);
+    \draw[->, line width=1.0pt, dashed, color=accentred] (3.62,-0.08) -- node[below, font=\scriptsize] {$X_L = 0$} (4.95,-0.08);
+
+    % Conjugate match box
+    \draw[fill=white, draw=accentgreen, line width=0.9pt, rounded corners=3pt] (5.02,0.44) rectangle (10.75,1.52);
+    \node[font=\scriptsize\bfseries, text=accentgreen] at (7.885,1.24) {$\ComplexExt\,F$ Conjugate Load ($Z_L = \overline{Z_s} = R_s - iX_s$)};
+    \node[font=\scriptsize] at (7.885,0.78) {$P_L = P_{\mathrm{avail}} = |V_s|^2/(4R_s)$ (\texttt{B176\ld 05}: $24.70\,\mathrm{mW}$, $25.69\times$)};
+
+    % Real resistor box
+    \draw[fill=white, draw=accentred, line width=0.9pt, rounded corners=3pt] (5.02,-0.55) rectangle (10.75,0.34);
+    \node[font=\scriptsize\bfseries, text=accentred] at (7.885,0.10) {$\OrderedField\,F$ Pure-Real Load ($Z_L = R_L + i0$)};
+    \node[font=\scriptsize] at (7.885,-0.28) {Capped: $P_{\mathrm{real}} \le |V_s|^2 / (2(R_s+|Z_s|))$ (\texttt{B176\ld 05}: $4.52\,\mathrm{mW}$)};
+
+    % Bottom formula bar
+    \node[font=\scriptsize\bfseries, text=primary] at (5.475,-1.08) {Exact Multipliers: $\dfrac{P_{\mathrm{conj}}}{P(R_s)} = 1 + \dfrac{Q_s^2}{4}$ ($26\times$ at $Q_s=10$) \quad $\Big|$ \quad $\dfrac{P_{\mathrm{conj}}}{P_{\mathrm{real},\max}} = \dfrac{R_s + |Z_s|}{2R_s} > 1$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Cross-module thermodynamic and power-harvesting unification: (a) Exact bottom-up First-Law dichotomy uniting \texttt{Module\ld 174}'s closed-box electromechanical back-action ceiling with \texttt{Module\ld 176} Part~8's 4-channel open-vs-closed reservoir telescoping identity; (b) Kurokawa power-wave complex-conjugate ambient rectenna optimization (\texttt{M175} \& \texttt{M176} Part~9), proving $(1 + Q_s^2/4)\times$ and $(R_s+|Z_s|)/(2R_s)\times$ dominance over every purely real $\OrderedField$ resistor.}
+\label{fig:thermo_rectenna}
+\end{figure*}
+
+\section{Module~176 (Parts~8--9): Bottom-Up First-Law Integrity and Conjugate Rectennas}
+\label{sec:m176_p89}
+
+A central philosophical and engineering contribution of Wave~14--15 is resolving apparent ``over-unity'' seed-energy ratios in self-starting harvesters without postulating energy conservation as a top-down axiom (Figure~\ref{fig:thermo_rectenna}).
+
+\subsection{Part~8: Four-Channel First-Law Reservoir Dichotomy (\texttt{T219--T247})}
+Coupling a $\ComplexExt\,F$ active oscillator tank $z_n$ and passive load $G_L$ explicitly to a finite internal bias reservoir $R_n$ replenished by ambient inflow $P_{\mathrm{amb}}$, Part~8 derives the exact $N$-step telescoping First-Law identity directly from single-step state updates:
+\begin{equation}
+  (E_N + R_N) - (E_0 + R_0) + W_{\mathrm{load}}(N) + W_{\mathrm{loss}}(N) = N\,\Delta t\,P_{\mathrm{amb}}.
+  \label{eq:m176_first_law}
+\end{equation}
+Just as \texttt{Module\ld 174}'s back-action cancellation eliminates internal port work in a closed electromechanical box, internal negative-conductance pumping cancels identically between tank and reservoir here:
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Sealed Closed Box ($P_{\mathrm{amb}} = 0$, $R_N \ge 0$, $E_N \ge 0$):} Cumulative harvested load energy is bounded universally by initial stored energy, $W_{\mathrm{load}}(N) \le E_0 + R_0$, forbidding perpetual positive-power extraction without reservoir depletion.
+  \item \textbf{Open Ambient-Replenished Limit Cycle ($P_{\mathrm{amb}} \ge P_{\mathrm{lock}} > 0$):} Cumulative load energy grows linearly without bound, $W_{\mathrm{load}}(N) = N\Delta t\,P_{\mathrm{load}}^*$, overtaking any finite initial seed ceiling $(E_0 + R_0)$ in finite steps while respecting strictly sub-unity ambient efficiency $\eta_{\mathrm{amb}} = G_L/(G_L + G_{\mathrm{coil}}) \le 1$.
+\end{itemize}
+
+\subsection{Part~9: High-$Q$ Complex-Conjugate Ambient Rectennas (\texttt{T248--T278})}
+For an ambient reactive Th\'evenin transducer $Z_s = R_s + i X_s$ ($R_s > 0$) driving a passive load $Z_L = R_L + i X_L$ ($R_L \ge 0$) in $\ComplexExt\,F$, Part~9 proves the exact algebraic deficit sum-of-squares identity (\texttt{T260}):
+\begin{equation}
+  P_{\mathrm{avail}} - P_L(Z_L) = \frac{|V_s|^2\bigl((R_L - R_s)^2 + (X_s + X_L)^2\bigr)}{4 R_s\bigl((R_s + R_L)^2 + (X_s + X_L)^2\bigr)} \ge 0,
+  \label{eq:m176_rectenna_sos}
+\end{equation}
+where $P_{\mathrm{avail}} = |V_s|^2/(4 R_s)$ is attained uniquely at the Galois complex-conjugate match $Z_L = \overline{Z_s} = R_s - iX_s$ (\texttt{T262}), where Kurokawa's power-wave reflection coefficient $\Gamma_{\mathrm{pw}} = (Z_L - \overline{Z_s})/(Z_L + Z_s)$ vanishes ($1 - |\Gamma_{\mathrm{pw}}|^2 = P_L/P_{\mathrm{avail}}$, \texttt{T265--T267}). Restricting loads to purely real $\OrderedField\,F$ resistors ($X_L = 0$) leaves a strictly positive deficit whenever $X_s \neq 0$ (\texttt{T270}), capping real-load harvest at $P_{\mathrm{real},\max} = |V_s|^2 / (2(R_s + |Z_s|))$ (attained uniquely at $R_L^* = |Z_s|$, \texttt{T276}). Consequently, complex-conjugate matching multiplies harvested ambient power by
+\begin{equation}
+  \frac{P_L(\overline{Z_s})}{P_L(R_s + i0)} = 1 + \frac{Q_s^2}{4}, \qquad \frac{P_L(\overline{Z_s})}{P_{\mathrm{real},\max}} = \frac{R_s + |Z_s|}{2 R_s} > 1,
+  \label{eq:m176_boost}
+\end{equation}
+delivering a $26\times$ boost at $Q_s = 10$ ($2501\times$ at $Q_s = 100$, \texttt{T272--T273}) and beating \emph{every} real resistor by $9/5\times$ on the $(5,12,13)$ Pythagorean benchmark (\texttt{T300--T301}).
+
+\section{Zero-Axiom Verification and 14/14 SPICE Hardware Ledger}
+\label{sec:verification}
+
+\subsection{Constructive Zero-Axiom Kernel Audit}
+All \texttt{1,135} theorems across \texttt{Module\ld 174.lean} (\texttt{41}), \texttt{Module\ld 175.lean} (\texttt{538}), and \texttt{Module\ld 176.lean} (\texttt{556}) compile cleanly in stock \texttt{leanprover/lean4:v4.15.0} (\texttt{Init}-only, \texttt{-DwarningAsError=true}) with zero external dependencies and zero kernel axioms (\texttt{propext = 0}, \texttt{Quot.sound = 0}, \texttt{Classical.choice = 0}, \texttt{sorryAx = 0}). Every public theorem (\texttt{16 + 242 + 308 = 566} Wave~14--15 public symbols; \texttt{5,050/5,050} across \texttt{v1.76.0}) passes automated \texttt{\#print axioms} verification. Three constructive techniques eliminate classical axioms throughout: (i) total choice-free field division combined with proposition-valued trichotomy elimination (\leanid{OrderedField.lt\ld trichotomy}); (ii) explicit algebraic sum-of-squares optimality certificates (Eqs.~\eqref{eq:m174_factor}, \eqref{eq:m175_smith}, \eqref{eq:m176_rectenna_sos}) replacing calculus and compactness; and (iii) polymorphic natural-number embeddings so every rational hardware witness (\texttt{M174 T016}, \texttt{M175 T237--T242}, \texttt{M176 T279--T308}, culminating in \leanid{m176\ld grand\ld nonordered\ld self\ld sustaining\ld synthesis}) holds universally over \emph{every} $\OrderedField\,F$.
+
+\subsection{Complete Pack~64--66 SPICE Hardware Cross-Verification (\texttt{14/14 PASS})}
+Table~\ref{tab:spice_ledger} compiles the complete \texttt{14/14 PASS} hardware simulation ledger across Packs~64--66 in \texttt{ngspice-39}, cross-checked against \texttt{scipy.integrate.solve\ld ivp} (\texttt{DOP853}) and \texttt{scipy.linalg.solve} (\texttt{numpy.complex128} exact MNA). Notably, all \texttt{10} benchmarks in Packs~65 and~66 (\texttt{B175\ld 01--04} and \texttt{B176\ld 01--06}) achieve \texttt{100\% PHYSICAL\ld COTS} scrutiny---containing zero behavioral \texttt{B}-sources and zero ideal \texttt{E/G/H/F} controlled sources, built exclusively from physical passives, Gummel--Poon \texttt{2N3904}/\texttt{2N3906} BJTs, \texttt{1N4148} diodes, and \texttt{1SV149}/\texttt{BB135} hyperabrupt varactors (with \texttt{0} inductors or \texttt{K}-cards in \texttt{B176\ld 04}).
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Wave~14--15 SPICE hardware verification ledger across Packs~64--66 (\texttt{14/14 PASS} in \texttt{ngspice-39}, cross-verified with \texttt{DOP853} and exact complex MNA; \texttt{10/10} \texttt{PHYSICAL\ld COTS} in Packs~65--66).}
+\label{tab:spice_ledger}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}p{0.23\textwidth}Y>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Bench ID} & \textbf{Pack / Tier} & \textbf{Hardware Circuit Topology} & \textbf{Measured \texttt{ngspice-39} / ODE / MNA Outputs} & \textbf{Parity / Status} \\
+\midrule
+\texttt{B174\ld 01} & P64 / \texttt{HYB} & Sub-threshold $2\omega_0$ tank ($m=0.02 < 0.04$) & $V_{C0,\mathrm{pk}}: 1.00\,\mathrm{mV} \to 1.474\,\mu\mathrm{V}$; $V_{\mathrm{load}} = 0.0005\,\mathrm{nV}$ & Decay \texttt{1.474e-3} (\textbf{PASS}) \\
+\texttt{B174\ld 02} & P64 / \texttt{HYB} & Super-threshold varactor harvester ($m=0.15$) & $V_{\mathrm{load}} = 2.0121\,\mathrm{V}$ ($28.3\,\mathrm{mV}$ ripple), $P_{\mathrm{mech}} = 4.1206\,\mathrm{mW}$ vs.\ $\sum P_{\mathrm{diss}} = 4.1200\,\mathrm{mW}$ & Closure \texttt{0.015\%} (\textbf{PASS}) \\
+\texttt{B174\ld 03} & P64 / \texttt{HYB} & Threshold sweep ($m=0.03$ vs.\ $0.08$) & $m=0.03$: $4.028\,\mu\mathrm{V}$ vs.\ $m=0.08$: $1.4757\,\mathrm{V}$ ($0.3317\,\mathrm{V}$ DC, $0.0500\,\mathrm{mW}$) & \texttt{3.66e5x} sep. (\textbf{PASS}) \\
+\texttt{B174\ld 04} & P64 / \texttt{HYB} & Closed electromechanical box ($E_0=20\,\mu\mathrm{J}$) & $H_{\mathrm{tot}}: 20.00 \to 0.000763\,\mu\mathrm{J}$ ($99.9962\%$ drained); \texttt{DOP853} $\max\Delta H/H_0 = 1.69\times 10^{-16}$ & Peak \texttt{0.182\%} (\textbf{PASS}) \\
+\midrule
+\texttt{B175\ld 01} & P65 / \texttt{COTS} & $50\,\Omega$ RF Smith bridge + 2-BJT INIC ($-25\,\Omega$) & $|\Gamma|^2_{\mathrm{AC}} = [0, 1, 0.25, 0.5, 9.0]$; INIC $|\Gamma_5|^2_{\mathrm{tran}} = 8.9987$; inverse Cayley exact & \texttt{4.41e-12} AC (\textbf{PASS}) \\
+\texttt{B175\ld 02} & P65 / \texttt{COTS} & All-frequency Zobel $RL\parallel RC$ ($100\,\mathrm{Hz}$--$100\,\mathrm{MHz}$) & \texttt{301} pts: $|Z_{\mathrm{in}}| = 50.000000 \pm 8.33\times 10^{-15}\,\Omega$, $|S_{11}| \le 1.39\times 10^{-16}$; step $50.000\,\Omega$ & \texttt{1.67e-16} $\epsilon$ (\textbf{PASS}) \\
+\texttt{B175\ld 03} & P65 / \texttt{COTS} & Resonant Boucherot $LCL$ gyrator ($X=50\,\Omega$) & $|I_{\mathrm{load}}| = 0.200000\,\mathrm{A}\angle -90^\circ$ across $1\,\mathrm{m}\Omega$, $50\,\Omega$, $50+j100\,\Omega$; $Z_{\mathrm{in}}=X^2/Z_L$ & \texttt{1.78e-16} (\textbf{PASS}) \\
+\texttt{B175\ld 04} & P65 / \texttt{COTS} & 3-node, 4-branch AC Tellegen--Poynting net & $|\sum V_e I_e^*| = 0.00\,\mathrm{VA}$; $S_{\mathrm{in}} = 20\,\mathrm{W}+j10\,\mathrm{VAR}$; \texttt{.tran} $\langle P_{\mathrm{in}}\rangle = 20.0004\,\mathrm{W}$ & \texttt{0.00e+00} (\textbf{PASS}) \\
+\midrule
+\texttt{B176\ld 01} & P66 / \texttt{COTS} & 1D $RC$ decay vs.\ 2D high-$Q$ $LC$ rotor & $RC \to 8.49\times 10^{-24}\,\mathrm{J}$ (monotone); $LC$ retains $99.01\%$ ($1.9802\,\mu\mathrm{J}$), $89.982^\circ$ phase & \texttt{4.77e-07} ODE (\textbf{PASS}) \\
+\texttt{B176\ld 02} & P66 / \texttt{COTS} & $\PT$-symmetric \texttt{2N3904} wireless dimer ($K=0.25$) & $V_{1,\mathrm{pk}}=2.087\,\mathrm{V}$, $V_{2,\mathrm{pk}}=2.152\,\mathrm{V}$ ($|V_2|/|V_1|=1.031$), $f=146.59\,\mathrm{kHz}$, $P_{\mathrm{load}}=3.289\,\mathrm{mW}$ & \texttt{3.08\%} sym. (\textbf{PASS}) \\
+\texttt{B176\ld 03} & P66 / \texttt{COTS} & Self-starting \texttt{2N3904}: Open vs.\ Closed box & Open ($5\,\mathrm{fJ}$ seed): $1.048\,\mathrm{V}_{\mathrm{DC}}$, $W_{\mathrm{load}}=0.796\,\mu\mathrm{J} = 1.59\times 10^8 E_{\mathrm{seed}}$; Closed: $90.65 < 1197.9\,\mathrm{nJ}$ & First-Law \texttt{100\%} (\textbf{PASS}) \\
+\texttt{B176\ld 04} & P66 / \texttt{COTS} & Inductorless (\texttt{0-L}) BJT gyrator-$C$ ring & \texttt{0} \texttt{L/K} cards; $f=83.03\,\mathrm{kHz}$, $89.993^\circ$ quad.; $P_{1\phi,\min}=4.67\,\mathrm{nW}$ vs.\ $P_{2\phi} \in [0.583, 0.697]\,\mathrm{mW}$ & \texttt{0.008\%} angle (\textbf{PASS}) \\
+\texttt{B176\ld 05} & P66 / \texttt{COTS} & $1\,\mathrm{MHz}$ $Q_s=10$ conjugate rectenna & $P_{\mathrm{conj}}=24.70\,\mathrm{mW}$ vs.\ $0.962\,\mathrm{mW}$ unmatched (\texttt{25.6916x} AC, $4.524\,\mathrm{mW}$ best real); \texttt{27.8x} DC & \texttt{4.47e-05} MNA (\textbf{PASS}) \\
+\texttt{B176\ld 06} & P66 / \texttt{COTS} & Dual-varactor $2f_0$ parametric subharmonic & Super ($1.85\,\mathrm{V}$): $4.654\,\mathrm{V}$ at $1.709999\,\mathrm{MHz}$, $P_{\mathrm{load}}=582.8\,\mu\mathrm{W}$; Sub ($0.25\,\mathrm{V}$): $0.0003\,\mu\mathrm{V}$ & \texttt{0.56 ppm} $f_p/2$ (\textbf{PASS}) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\takeaway{Key Wave~14--15 Synthesis Result}{Crossing from $\OrderedField\,F$ (\texttt{M174}) into $\NonOrderedField\,K$ (\texttt{M175}--\texttt{M176}) is both \emph{necessary} and \emph{sufficient} to unlock autonomous multi-phase oscillation, isotropic null-cone coalescence, non-Hermitian $\PT$ wireless power transfer, $2\omega_0$ phase-conjugate amplification, and $Q_s^2$-boosted reactive harvesting---while every apparent seed-energy amplification factor ($3.66\times 10^5\times$ in \texttt{B174\ld 03}, $1.59\times 10^8\times$ in \texttt{B176\ld 03}) obeys exact, bottom-up First-Law energy accounting with zero assumed conservation axioms.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Wave~14--15 (\texttt{Modules~174--176}) completes the formal bridge between constructive ordered-field time-domain multiphysics and non-ordered complex/finite-field wave, phasor, and active-harvester electrodynamics. Across \texttt{1,135} zero-axiom Lean~4.15.0 theorems and \texttt{14/14 PASS} SPICE hardware benchmarks, we have shown that the same constructive algebraic discipline that proves closed-box electromechanical back-action decay in $\OrderedField\,F$ also derives choice-free complex inversion, sesquilinear Tellegen--Poynting cohomology, Smith-chart unitarity, and six physically realized ambient-coupled harvesting topologies in $\NonOrderedField\,K$---unifying algebraic rigor, thermodynamic honesty, and COTS circuit fidelity within a single axiom-free kernel.
+
+
+\section*{Acknowledgments \& AI Assistance Disclosure}
+This work was directed, scoped, and curated by Ramesh Ganesan with substantial formalization, SPICE test-harness engineering, and manuscript drafting assistance from Google Gemini. While every formal theorem is independently machine-checked by the stock Lean~4.15.0 kernel with zero external axioms and every circuit benchmark is reproduced in \texttt{ngspice-39}, this preprint is shared as an exploratory open-source research release: physical modeling assumptions, prose interpretations, citations, and bench extrapolations may still contain errors or oversights, and constructive corrections or independent replications from the community are warmly welcomed. This manuscript and all accompanying repository artifacts are released under the Apache License 2.0.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+
+\bibitem{AxiomaticCircuitsM174}
+Axiomatic Circuits Formalization Collective, ``Parametric Self-Start Threshold $m > 2/Q$ vs.\ Closed Self-Pump Back-Action Dichotomy (\texttt{Module\ld 174}, Pack~64),'' \emph{AxiomaticCircuits \texttt{v1.74.0}}, Dec.\ 2026.
+
+\bibitem{AxiomaticCircuitsM175}
+Axiomatic Circuits Formalization Collective, ``Constructive Non-Ordered Field Foundation (\texttt{NonOrderedField K}), Complex Quadratic Extension (\texttt{ComplexExt F}) with Total Multiplicative Inverse, Complex Phasor Tellegen--Poynting Cohomology \& Cayley Scattering Unitarity (\texttt{Module\ld 175}, Pack~65),'' \emph{AxiomaticCircuits \texttt{v1.75.0}}, Dec.\ 2026.
+
+\bibitem{AxiomaticCircuitsM176}
+Axiomatic Circuits Formalization Collective, ``Emergent Non-Ordered Field Ambient-Coupled Oscillation and Ambient-Coupled Energy Generation in Constructive Zero-Axiom Lean~4 (\texttt{Module\ld 176}, Pack~66),'' \emph{AxiomaticCircuits \texttt{v1.76.0}}, Dec.\ 2026.
+
+\bibitem{Tellegen1948}
+B.~D.~H. Tellegen, ``The gyrator, a new electric network element,'' \emph{Philips Res.\ Rep.}, vol.~3, pp.~81--101, Apr.\ 1948.
+
+\bibitem{Tellegen1952}
+B.~D.~H. Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, Aug.\ 1952.
+
+\bibitem{Brune1931}
+O.~Brune, ``Synthesis of a finite two-terminal network whose driving-point impedance is a prescribed function of frequency,'' \emph{J.\ Math.\ Phys.}, vol.~10, no.~1--4, pp.~191--236, 1931.
+
+\bibitem{VanDerPol1926}
+B.~van der Pol, ``On `relaxation-oscillations','' \emph{Lond.\ Edinb.\ Dubl.\ Phil.\ Mag.}, vol.~2, no.~11, pp.~978--992, Nov.\ 1926.
+
+\bibitem{ManleyRowe1956}
+J.~M. Manley and H.~E. Rowe, ``Some general properties of nonlinear elements---Part~I: General energy relations,'' \emph{Proc.\ IRE}, vol.~44, no.~7, pp.~904--913, Jul.\ 1956.
+
+\bibitem{Kurokawa1965}
+K.~Kurokawa, ``Power waves and the scattering matrix,'' \emph{IEEE Trans.\ Microw.\ Theory Tech.}, vol.~13, no.~2, pp.~194--202, Mar.\ 1965.
+
+\bibitem{BenderBoettcher1998}
+C.~M. Bender and S.~Boettcher, ``Real spectra in non-Hermitian Hamiltonians having $\mathcal{PT}$ symmetry,'' \emph{Phys.\ Rev.\ Lett.}, vol.~80, no.~24, pp.~5243--5246, Jun.\ 1998.
+
+\bibitem{Assawaworrarit2017}
+S.~Assawaworrarit, X.~Yu, and S.~Fan, ``Robust wireless power transfer using a nonlinear parity--time-symmetric circuit,'' \emph{Nature}, vol.~546, no.~7658, pp.~387--390, Jun.\ 2017.
+
+\end{thebibliography}
+
+\end{document}

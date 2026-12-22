@@ -1,9 +1,9 @@
 # Module 159: UNIVERSAL ENERGY & SYMPLECTIC AREA CONSERVATION-BREAKING THEOREMS OF FORWARD EULER, BACKWARD EULER, & SPICE TRAPEZOIDAL (`method=trap`) INTEGRATORS ON LINEAR & CUBIC/QUARTIC NONLINEAR CIRCUITS VS. EXACT ITOH-ABE DISCRETE-GRADIENT RESTORATION
 
-> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 194,674–196,672 of 241,193; `1,999` lines)  
-> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 24 private = 40 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)  
-> **Discovery Wave**: Wave 12 (`M153–M160`) — Open-System Conservation-Breaking Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)  
-> **Hardware SPICE Verification (`ngspice-39`)**: `4/4 PASS` across `pack_49_m159_integrator_drift_vs_dg` (`PHYSICAL_COTS`: 2, `BEHAVIORAL_EMULATION`: 2)  
+> **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 194,674–196,672 of 241,193; `1,999` lines)
+> **Lean 4.15.0 Zero-Axiom Verification**: **16 public + 24 private = 40 machine-verified theorems** (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
+> **Discovery Wave**: Wave 12 (`M153–M160`) — Nonconservative Open-System Hardware Theorems (APD KCL, Poynting, JPA, Itoh-Abe)
+> **Hardware SPICE Verification (`ngspice-39`)**: `4/4 PASS` across `pack_49_m159_integrator_drift_vs_dg` (`PHYSICAL_COTS`: 2, `BEHAVIORAL_EMULATION`: 2)
 > **Release**: `v173` • **Date**: `2026-12-14`
 
 ## Module Overview & Constructive Physical Walkthrough

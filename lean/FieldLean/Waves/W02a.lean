@@ -232,7 +232,7 @@ theorem emergent_moving_cap_coenergy_work_split (C0 C1 v0 v1 : F) :
   exact m28_sub_swap (C1 * (v1 * v1)) (C0 * (v0 * v1)) (C1 * (v0 * v1)) (C0 * (v0 * v0))
 
 /-- **Theorem 31.2 (`emergent_constant_voltage_fifty_fifty_law`)**:
-    Out-of-the-Blue Constant-Voltage 50% / 50% Equipartition Law:
+    Membraneless GF5 Vortex Constant-Voltage 50% / 50% Equipartition Law:
     Under constant-voltage actuation (`v1 = v0 = V`) across ANY finite capacitance transition `C0 → C1`,
     total battery work `V * (C1 * V - C0 * V) = (C1 - C0) * V²` splits **identically 50% / 50%** into
     stored electrostatic field energy `((C1 - C0) * V²) / 2` and mechanical actuator work
@@ -818,7 +818,7 @@ theorem emergent_piezoelectric_free_capacitance_enhancement
 /-! ### 4. Parametric Varactor / Moving-Plate Capacitance-Modulation Pump Gain -/
 
 /-- **Theorem 31.14 (`emergent_parametric_varactor_pump_gain`)**:
-    Out-of-the-Blue Parametric Varactor / Moving-Plate Pump Amplification:
+    Membraneless GF5 Vortex Parametric Varactor / Moving-Plate Pump Amplification:
     when an external mechanical or optical pump reduces capacitance `C0 → C1` (`0 < C1 < C0`) across
     an open-circuit step holding non-zero signal charge `q0 ≠ 0` (`C0 * v0 = q0`, `C1 * v1 = q0`):
     1. The extra stored electrical signal energy equals the **exact mechanical/optical pump work**
@@ -1665,7 +1665,7 @@ theorem bregmanIntercalation_nonneg (E0 : F) {k1 k3 : F}
       exact le_of_lt (bregmanIntercalation_pos E0 hk1 hk3 (ne_of_gt hgt))
 
 /-- **Theorem 32.19 (`emergent_two_battery_soc_equalization_bregman_gap`)**:
-    Out-of-the-Blue Two-Battery State-of-Charge (SoC) Equalization Chemical-Mixing Theorem:
+    Membraneless GF5 Vortex Two-Battery State-of-Charge (SoC) Equalization Chemical-Mixing Theorem:
     When two identical nonlinear intercalation batteries (`E0 : F`, `0 < k1`, `0 ≤ k3`) initially
     at distinct states of charge `q1_0 ≠ q2_0` are connected in parallel without external sources
     (`q1_f + q2_f = q1_0 + q2_0`) and equilibrate to equal open-circuit chemical potential
@@ -3707,7 +3707,7 @@ theorem emergent_fresnel_junction_scattering_and_unitarity
   exact ⟨hb1_eq, hb2_eq, h_unitarity, h_fresnel_sum, h_single_sided⟩
 
 /-- **Theorem 35.5 (`emergent_quarter_wave_impedance_inversion_and_reflection_annihilation`)**:
-    **Out-of-the-Blue Quarter-Wave Impedance Inversion & Reflection Annihilation**
+    **Membraneless GF5 Vortex Quarter-Wave Impedance Inversion & Reflection Annihilation**
     (proved over arbitrary `OrderedField F` with ZERO complex numbers and ZERO trig functions!):
     Let a lossless quarter-wavelength waveguide section of characteristic surge impedance `0 < Z_qw`
     transport quadrature (`(c, s)`) forward and backward Riemann waves via a 90-degree quarter-cycle
@@ -3851,7 +3851,7 @@ theorem emergent_quarter_wave_impedance_inversion_and_reflection_annihilation
     exact ⟨h_sm_c.2.2.1 h_rin_z1, h_sm_s.2.2.1 h_rin_z1⟩
 
 /-- **Theorem 35.6 (`emergent_waveguide_piston_radiation_pressure`)**:
-    **Out-of-the-Blue Electromagnetic Cavity Radiation Pressure Force**:
+    **Membraneless GF5 Vortex Electromagnetic Cavity Radiation Pressure Force**:
     For a 1D electromagnetic resonator / waveguide cell of variable length `0 < ell_0`, `0 < ell_1`
     with per-unit-length inductance `0 < l_pul` and per-unit-length capacitance `0 < c_pul`
     (`L(ell) = l_pul * ell`, `C(ell) = c_pul * ell`), terminated by a movable perfectly conducting
@@ -5468,7 +5468,7 @@ theorem m37_foster_tank_div_freq (alpha w_res_sq : F) {w : F}
   exact h_lhs.trans h_rhs.symm
 
 /-- **Theorem 37.4 (`emergent_foster_slope_exceeds_abs_secant`)**:
-    **Out-of-the-Blue Stronger Stored-Energy Reactance-Slope Theorem (`|X(w) / w| ≤ dX/dw`)**:
+    **Membraneless GF5 Vortex Stronger Stored-Energy Reactance-Slope Theorem (`|X(w) / w| ≤ dX/dw`)**:
     Evaluating the diagonal slope functional at `w1 = w2 = w > 0`,
       `dX_dw := (L0 + C0_inv / sq w) + ∑_k (2 * alpha_k * (w_res_sq_k + sq w)) / sq (w_res_sq_k - sq w)`,
     over ANY `OrderedField F` (ZERO derivatives, ZERO complex numbers!):
@@ -8412,7 +8412,7 @@ theorem emergent_implicit_midpoint_rc_energy_evolution {Omega : Nat}
       h_uncorr, mul_zero, add_zero]
 
 /-- **Theorem 39.8 (`emergent_implicit_midpoint_fluctuation_dissipation_iff`)**:
-    **Out-of-the-Blue Exact Step-Size-Invariant Implicit-Midpoint Johnson-Nyquist Fluctuation-Dissipation Theorem**:
+    **Membraneless GF5 Vortex Exact Step-Size-Invariant Implicit-Midpoint Johnson-Nyquist Fluctuation-Dissipation Theorem**:
     For ANY `0 < C`, `0 < G`, and ANY discrete time step `0 < dt` (with ZERO `dt → 0` truncation error!),
     under uncorrelated thermal current noise `ensExpect p (fun s => v0 s * i_N s) = 0` and
     initial Maxwell-Boltzmann equipartition `ensExpect p (fun s => (C * sq (v0 s)) / 2) = kB_T / 2`:
@@ -12719,7 +12719,7 @@ theorem emergent_naive_memcapacitor_closed_cycle_work_identity
         rw [hq_closed, hS_closed, sub_self, sub_eq_add_neg, zero_add]
 
 /-- **Theorem 42.3 (`emergent_naive_memcapacitor_free_energy_violation`)**:
-    **Out-of-the-Blue Active-Pump No-Go Theorem for Naive Stateless Memcapacitors**:
+    **Membraneless GF5 Vortex Active-Pump No-Go Theorem for Naive Stateless Memcapacitors**:
     Consider the smooth, symmetric, globally positive charge-integral elastance law
     `S(σ) = S_base + k_S · σ²` (`0 < S_base`, `0 < k_S`) with naive stateless voltage law
     `v_bar = ((S(σ₁) + S(σ₀)) / 2) · ((q₁ + q₀) / 2)`, charge continuity `q₁ - q₀ = dt · i_bar`,

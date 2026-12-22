@@ -1013,7 +1013,7 @@ $$(v_a\,i_a + v_b\,i_b) + v_c\,i_c \;=\; 3\,(v_0\,i_0) + \frac{3}{2}\Bigl(v_\alp
 
 **How It Is Proved**: Substitutes Theorem 44.1 (`emergent_rational_clarke_reconstruction`) for both `(va, vb, vc)` and `(ia, ib, ic)`, multiplies the entire identity on the left by `4 ≠ 0` (`m44_eq_of_mul_left_cancel four_ne_zero`) to clear all halves, applies `m44_bilinear_symm_pair` to `4 * (vb * ib + vc * ic)`, and applies `m44_clarke_zero_alpha_bilinear` to eliminate all `(0, α)` cross-terms.
 
-**Physical & Engineering Implications**: **Out-of-the-Blue $\sqrt{3}$-Free Instantaneous 3-Phase Power Invariance**: Resolves the classic textbook dilemma between amplitude-invariant Clarke transforms (which distort power by $3/2$) and power-invariant Clarke transforms (which introduce irrational $\sqrt{2/3}$ and $1/\sqrt{2}$ everywhere): the rational metric $\mathrm{diag}(3,\; 3/2,\; 9/2)$ keeps *both* phase-amplitude alignment ($v_a = v_\alpha$ when $v_0 = 0$) *and* exact rational instantaneous power invariance!
+**Physical & Engineering Implications**: **Membraneless GF5 Vortex $\sqrt{3}$-Free Instantaneous 3-Phase Power Invariance**: Resolves the classic textbook dilemma between amplitude-invariant Clarke transforms (which distort power by $3/2$) and power-invariant Clarke transforms (which introduce irrational $\sqrt{2/3}$ and $1/\sqrt{2}$ everywhere): the rational metric $\mathrm{diag}(3,\; 3/2,\; 9/2)$ keeps *both* phase-amplitude alignment ($v_a = v_\alpha$ when $v_0 = 0$) *and* exact rational instantaneous power invariance!
 
 ### 44.46 `emergent_rational_clarke_norm_invariance` (`Lines 33093–33097`) — *Emergent Polyphase Clarke-Park & Synchronous Machine Theorem*
 

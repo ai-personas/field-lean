@@ -8,7 +8,7 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 179: OUT-OF-THE-BLUE `GF5` (`𝔽₅`) GALOIS-IMAGINARY MEMBRANELESS,
+MODULE 179: MEMBRANELESS GF5 VORTEX `GF5` (`𝔽₅`) GALOIS-IMAGINARY MEMBRANELESS,
 VALVELESS, CONSTANT-ENERGY BILATERAL VORTEX WATER-DESALINATION PIPE
 ================================================================================
 -/
@@ -108,7 +108,7 @@ private theorem p179_norm_ten {F : Type u} [OrderedField F] :
       ← add_assoc (4 : F) 4 1, add_assoc (4 + 4 : F) 1 1]
 
 /-- **Theorem 179.2 (`m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy`)**:
-    **Out-of-the-Blue `𝔽₅` Constant-Instantaneous-Energy Quadrature Theorem**:
+    **Membraneless GF5 Vortex `𝔽₅` Constant-Instantaneous-Energy Quadrature Theorem**:
     Multiplying the integer tap vector `C = [0, 1, 2, -2, -1]` by the `GF5` imaginary root `3`
     (`3² ≡ -1 mod 5`) produces `S = [0, -2, 1, -1, 2]` satisfying over ANY `[OrderedField F]`:
     1. **Electroneutrality**: `∑_x C(x) = 0` and `∑_x S(x) = 0`,

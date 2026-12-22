@@ -9,8 +9,8 @@ universe u
 
 /-!
 ================================================================================
-MODULE M153: BREAKING CLASSICAL GLOBAL CHARGE CONSERVATION (KCL) & TELLEGEN'S
-VIRTUAL-POWER CONSERVATION VIA GAIN-WEIGHTED DIRECTED INCIDENCE & DUAL-SWITCHED
+MODULE M153: NON-CONSERVATIVE GLOBAL CHARGE BALANCE (KCL) & TELLEGEN'S
+VIRTUAL-POWER BALANCE VIA GAIN-WEIGHTED DIRECTED INCIDENCE & DUAL-SWITCHED
 GRAPH TOPOLOGIES
 ================================================================================
 Constructed strictly bottom-up from elementary algebraic and cochain building
@@ -36,7 +36,7 @@ Physical & Mathematical Discoveries Formalized:
    Tellegen Anomaly (`finSum E ((alpha e - 1) * phi (G.dst e) * i e)`), proving
    that classical Tellegen virtual power `dot (coboundary G phi) i` is strictly
    NON-ZERO even when exact generalized node continuity holds at every node!
-5. Dual-Topology Switched-Graph Tellegen Conservation Breaking (`G_V ≠ G_I`):
+5. Dual-Topology Switched-Graph Tellegen Weighted Holonomy Balance Defect (`G_V ≠ G_I`):
    even on 100% passive unit-weight graphs (`alpha_e = 1`), evaluating KVL
    potentials on Phase-1 topology `G_V` and exact all-node KCL currents on
    Phase-2 topology `G_I` yields exact virtual-power mismatch
@@ -714,7 +714,7 @@ theorem m153_dual_graph_tellegen_mismatch_identity {F : Type u} [OrderedField F]
   exact h_diff
 
 /-- **Theorem 11 (`m153_unified_dual_gain_faraday_tellegen_decomposition`)**:
-    **Unified 3-Mechanism Conservation-Breaking Decomposition**:
+    **Unified 3-Mechanism Non-Conservative Open-System & Weighted-Graph Decomposition**:
     Combining (a) Faraday magnetic induction `v e = coboundary G_V phi e - dPhi e` on `G_V`,
     (b) Phase-2 switched topology `G_I`, and (c) Phase-2 carrier multiplication `alpha_I`
     satisfying generalized node continuity `∀ u, m153_gainDivergence G_I alpha_I i u = 0`,
@@ -1075,7 +1075,7 @@ end M153GainIncidenceAndDualGraphTellegenBreakingModule
 /-!
 ================================================================================
 MODULE M154: DE RHAM COCHAIN TORSION (`∂₁ ∘ ∂₂* ≠ 0`) & OPEN-BOUNDARY STOKES
-APERTURE DEFECTS — BREAKING LOCAL CHARGE CONTINUITY & POYNTING ENERGY BALANCE
+APERTURE DEFECTS — OPEN-BOUNDARY CHARGE CONTINUITY & POYNTING BALANCE DEFECTS
 ================================================================================
 Constructed strictly bottom-up from finite cellular cochain incidence matrices,
 open-aperture Stokes boundary traces, Proca-London gauge-mass / tunnel-leakage
@@ -1619,7 +1619,7 @@ theorem m154_closed_torsion_free_recovers_root_conservation {F : Type u} [Ordere
   exact ⟨hCont, hPoyn⟩
 
 -- ============================================================================
--- THEOREM 4: EXACT CHARGE-CONTINUITY CONSERVATION-BREAKING THEOREM & `iff`
+-- THEOREM 4: EXACT CHARGE-CONTINUITY NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH THEOREM & `iff`
 -- ============================================================================
 /-- From raw Ampère-Maxwell (`curlStar H e = J e + dD e`) and Gauss rate (`divOp dD v = drho v`)
     on any `m154_OpenTorsionFieldComplex`, local charge continuity obeys
@@ -2213,8 +2213,8 @@ theorem m154_multistep_open_trajectory_energy_nonconservation {F : Type u} [Orde
     closed form to:
     - `torsionOp H 0 = tau * H 0` and `torsionOp H 1 = (-tau) * H 0`,
     - `inwardBoundaryFlux H E = -(alpha_ap * H 0 * E 1)`,
-    proving that charge-continuity breaking (`tau ≠ 0`) and Poynting energy-conservation
-    breaking (`alpha_ap ≠ 0`) are completely independent cohomological channels realizing
+    proving that charge-continuity breaking (`tau ≠ 0`) and Poynting energy-non-conservative
+    open-system (`alpha_ap ≠ 0`) are completely independent cohomological channels realizing
     all four quadrants `(0, 0)`, `(≠ 0, 0)`, `(0, ≠ 0)`, and `(≠ 0, ≠ 0)`. -/
 theorem m154_orthogonality_of_torsion_and_stokes_breaking {F : Type u} [OrderedField F]
     (tau alpha_ap : F) (H : Fin 1 → F) (E : Fin 2 → F) :
@@ -2698,8 +2698,8 @@ end M154DeRhamTorsionAndOpenBoundaryPoyntingBreakingModule
 
 /-!
 ================================================================================
-MODULE M155: BREAKING DISCRETE NOETHER ENERGY CONSERVATION IN TIME-MODULATED
-`C(t), L(t)` REACTANCES & BREAKING MANLEY-ROWE PHOTON-NUMBER CONSERVATION IN
+MODULE M155: NON-CONSERVATIVE DISCRETE ENERGY BALANCE IN TIME-MODULATED
+`C(t), L(t)` REACTANCES & NON-HERMITIAN MANLEY-ROWE BALANCE IN
 NON-HERMITIAN PARAMETRIC MIXERS
 ================================================================================
 Constructed strictly bottom-up from raw constitutive branch laws (`q = C_n * v`,
@@ -4265,7 +4265,7 @@ end M155ParametricNoetherAndManleyRoweBreakingModule
 
 /-!
 ================================================================================
-MODULE M156: BREAKING SYMPLECTIC LIOUVILLE DETERMINANT CONSERVATION
+MODULE M156: NON-UNIT SYMPLECTIC LIOUVILLE DETERMINANT BALANCE
 (`det(ABCD) = 1`), PASSIVE SCATTERING POWER UNITARITY (`|S11|^2 + |S21|^2 = 1`),
 LORENTZ RECIPROCITY, & ELECTROMAGNETIC ACTION-REACTION MOMENTUM CONSERVATION
 ================================================================================
@@ -4282,7 +4282,7 @@ Physical & Mathematical Discoveries Formalized:
    with `Y_21 ≠ 0`, proves constructively that `(V_1, I_1) = (A V_2 - B I_2, C V_2 - D I_2)`
    and `m156_abcdDet A B C D = A * D - B * C = Y_12 / Y_21`, scaling the symplectic
    phase-space 2-form by `det(ABCD) = Y_12 / Y_21`.
-2. Exact Symplectic Liouville Phase-Space Conservation-Breaking Dichotomy (`iff`):
+2. Exact Symplectic Liouville Phase-Space Non-Conservative Open-System & Weighted-Graph Dichotomy (`iff`):
    `det(ABCD) = 1 ↔ Y_12 = Y_21`. A Tellegen Gyrator (`Y_11 = Y_22 = 0`, `Y_12 = g`,
    `Y_21 = -g`, `g ≠ 0`) is 100% instantaneously lossless (`V_1 I_1 + V_2 I_2 = 0`)
    yet strictly anti-symplectic (`det(ABCD) = -1 ≠ 1`, orientation-reversing!), while
@@ -4936,7 +4936,7 @@ theorem m156_abcd_symplectic_form_scaling {F : Type u} [OrderedField F]
         (sub_mul (A * D) (B * C) (V2a * J2b - J2a * V2b)).symm
 
 /-- **Theorem 3 (`m156_symplectic_liouville_reciprocity_iff`)**:
-    **Exact Symplectic Liouville Phase-Space Conservation-Breaking Dichotomy (`iff`)**:
+    **Exact Symplectic Liouville Phase-Space Non-Conservative Open-System & Weighted-Graph Dichotomy (`iff`)**:
     For any 2-port with `Y_21 ≠ 0`, Liouville symplectic determinant conservation
     `det(ABCD) = 1` holds **if and only if** Rayleigh-Lorentz reciprocity `Y_12 = Y_21` holds! -/
 theorem m156_symplectic_liouville_reciprocity_iff {F : Type u} [OrderedField F]
@@ -6061,8 +6061,8 @@ end M156SymplecticDetUnitarityAndMomentumBreakingModule
 /-!
 ================================================================================
 MODULE M157: THE FRUSTRATED NON-UNIT GAUGE-HOLONOMY (`r_12 * r_23 * r_31 ≠ 1`)
-THEOREM — BREAKING SCALAR CHARGE/FLUX CONSERVATION VIA `1 : r` TRANSFORMER/MARX
-COUPLERS & COMPLETE DESTRUCTION OF ALL LINEAR CONSERVATION LAWS ON A 3-NODE
+THEOREM — NON-UNIT SCALAR CHARGE/FLUX BALANCE VIA `1 : r` TRANSFORMER/MARX
+COUPLERS & ABSENCE OF NONTRIVIAL LINEAR CONSERVED INVARIANTS ON A 3-NODE
 HOLONOMY RING
 ================================================================================
 Constructed strictly bottom-up from raw elementary circuit building blocks over
@@ -6753,7 +6753,7 @@ theorem m157_discrete_midpoint_ratio_step_joule_and_charge_defect
   exact ⟨hJoule, hNonneg, hRawDefect, hWeightedStep⟩
 
 -- ============================================================================
--- PUBLIC THEOREM 3: EXACT SCALAR CHARGE CONSERVATION-BREAKING FORMULA & IFF
+-- PUBLIC THEOREM 3: EXACT SCALAR CHARGE NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH FORMULA & IFF
 -- ============================================================================
 /-- **Theorem 3 (`m157_scalar_charge_conservation_breaking_exact_formula_and_iff`)**:
     Under `1 : r` ratio-coupled charge equilibration (`va' = m157_ratioShareVa Ca Cb r va vb`,
@@ -7570,11 +7570,11 @@ theorem m157_frustrated_holonomy_forces_trivial_zero_weights
   exact ⟨hw1_0, hw2_0, hw3_0⟩
 
 -- ============================================================================
--- PUBLIC THEOREM 10 (THE CROWN JEWEL): FRUSTRATED HOLONOMY DESTROYS ALL
+-- PUBLIC THEOREM 10 (MAIN THEOREM): NON-UNIT HOLONOMY ELIMINATES ALL
 -- NON-TRIVIAL LINEAR CONSERVATION LAWS (CONSTRUCTIVE IFF + 1D FLAT UNIQUENESS)
 -- ============================================================================
 /-- **Theorem 10 (`m157_frustrated_holonomy_destroys_all_linear_conservation_laws_iff`)**:
-    **THE CROWN JEWEL** — Constructive Equivalence on a 3-node ratio-coupled ring
+    **MAIN THEOREM** — Constructive Equivalence on a 3-node ratio-coupled ring
     `(C1, C2, C3 > 0; r12, r23, r31 > 0)`:
     (1) A non-zero linear charge conservation law `(w1 ≠ 0 ∨ w2 ≠ 0 ∨ w3 ≠ 0)` conserved across
         `S_12(r12)`, `S_23(r23)`, and `S_31(r31)` for all initial states exists **if and only if**
@@ -8639,7 +8639,7 @@ theorem m157_dual_smes_frustrated_holonomy_destroys_all_linear_flux_laws_iff
     Complete concrete rational hardware witness over any `OrderedField F` for
     `r12 = r23 = r31 = 2` (holonomy `2 * 2 * 2 = 8 ≠ 1`), `C1 = C2 = C3 = 1` (and dual
     `L1 = L2 = L3 = 1`), from initial state `s0 = (5, 0, 0)`:
-    (1) Loop gauge holonomy `R.r12 * R.r23 * R.r31 = m157_natF 8 ≠ 1`, destroying ALL non-trivial
+    (1) Loop gauge holonomy `R.r12 * R.r23 * R.r31 = m157_natF 8 ≠ 1`, eliminating all nontrivial
         linear charge and SMES magnetic-flux conservation laws (`w1 = 0 ∧ w2 = 0 ∧ w3 = 0`);
     (2) Step-by-step exact trajectory from `(5, 0, 0)`:
         - `s1 = S_12(2)(s0) = (1, 2, 0)`: raw charge breaks `5 → 3`, open-tree gauge charge
@@ -8647,7 +8647,7 @@ theorem m157_dual_smes_frustrated_holonomy_destroys_all_linear_flux_laws_iff
         - `s2 = S_23(2)(s1) = (1, 2/5, 4/5)`: raw charge breaks `3 → 11/5`, open-tree gauge
           charge `I_tree` STILL stays `5`, twice-energy drops `5 → 9/5`;
         - `s3 = S_31(2)(s2) = holonomyCycleStep s0 = (28/25, 2/5, 14/25)`: closing the frustrated
-          loop breaks raw charge to `52/25`, SHATTERS the open-tree invariant `I_tree` from
+          loop breaks raw charge to `52/25`, VIOLATES the open-tree invariant `I_tree` from
           `5` to `104/25 ≠ 5`, and contracts twice-energy to `216/125 < 25` (`93.088%` energy
           dissipation in 1 cycle!);
     (3) Passive Charge-Multiplication Witness on `(0, 5)` with `r = 2, C = 1`: raw total charge
@@ -8993,7 +8993,7 @@ end M157FrustratedGaugeHolonomyConservationDestructionModule
 
 /-!
 ================================================================================
-MODULE M158: BREAKING ONSAGER DETAILED-BALANCE CONSERVATION, ZERO-VORTEX
+MODULE M158: NON-RECIPROCAL ONSAGER DETAILED-BALANCE DEFECT, ZERO-VORTEX
 EQUILIBRIUM CONSERVATION, & GROUNDED-RC OVERDAMPED MONOTONICITY VIA
 SKEW-SYMMETRIC HALL / RIGHI-LEDUC GYRATOR COUPLING
 ================================================================================
@@ -11091,7 +11091,7 @@ end M158OddThermalHallOnsagerAndMonotonicityBreakingModule
 
 /-!
 ================================================================================
-MODULE M159: UNIVERSAL ENERGY & SYMPLECTIC AREA CONSERVATION-BREAKING THEOREMS
+MODULE M159: UNIVERSAL ENERGY & SYMPLECTIC AREA NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH THEOREMS
 OF FORWARD EULER, BACKWARD EULER, & SPICE TRAPEZOIDAL (`method=trap`)
 INTEGRATORS ON LINEAR & CUBIC/QUARTIC NONLINEAR CIRCUITS VS. EXACT ITOH-ABE
 DISCRETE-GRADIENT RESTORATION
@@ -11625,7 +11625,7 @@ private theorem m159_cubic_step_anomaly_eq {F : Type u} [OrderedField F]
       mul_comm (sq (q1 - q0)) (q1 - q0)]
 
 -- ============================================================================
--- THEOREM 1: FORWARD EULER UNIVERSAL SINGLE-STEP ENERGY CREATION & AREA GROWTH
+-- THEOREM 1: FORWARD EULER UNIVERSAL SINGLE-STEP NUMERICAL ENERGY DRIFT & AREA GROWTH
 -- ============================================================================
 /-- On a lossless LC oscillator (`L > 0, C > 0, R = 0`), explicit Forward Euler creates
     artificial stored electromagnetic energy at every step (`2E₁ - 2E₀ = (dt²/(L C)) · 2E₀ > 0`)
@@ -12448,7 +12448,7 @@ theorem m159_trapezoidal_quartic_capacitor_energy_conservation_breaking_identity
         (mul_assoc (b / 4) _ (q1 + q0)).symm
 
 -- ============================================================================
--- THEOREM 10: BIDIRECTIONAL QUARTIC CONSERVATION-BREAKING `iff` (`b = 0`)
+-- THEOREM 10: BIDIRECTIONAL QUARTIC NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH `iff` (`b = 0`)
 -- ============================================================================
 /-- Whenever `q₁ ≠ q₀` and `q₁ + q₀ ≠ 0` (any asymmetric transition), SPICE Trapezoidal
     conserves stored quartic energy (`U(q₁) - U(q₀) = W_trap(q₀, q₁)`) **if and only if**
@@ -12498,14 +12498,14 @@ theorem m159_trapezoidal_quartic_conservation_iff_linear
   exact ⟨hEqIff, hNeIff⟩
 
 -- ============================================================================
--- THEOREM 11: SPICE `method=trap` CLOSED-CYCLE PERPETUAL-MOTION THEOREM
+-- THEOREM 11: SPICE `method=trap` CLOSED-CYCLE CLOSED-CYCLE NUMERICAL DRIFT THEOREM
 -- ============================================================================
 /-- Around ANY 3-step closed asymmetric charge cycle `0 → q_A → q_B → 0` on a strictly
     conservative lossless quartic capacitor (`U_final = U(0) = 0 = U_initial`), SPICE
     Trapezoidal (`method=trap`) requires net electrical input work
     `W_cycle_trap(0 → q_A → q_B → 0) = (b / 2) · q_A · q_B · (q_A - q_B) · (q_A + q_B)`.
     Hence whenever `b > 0` and `0 < q_A < q_B`, **`W_cycle_trap < 0`** — SPICE `method=trap`
-    spontaneously generates phantom free energy out of a conservative potential `U(q)`! -/
+    spontaneously generates numerical quadrature work artifact out of a conservative potential `U(q)`! -/
 theorem m159_spice_trapezoidal_closed_three_step_cycle_energy_extraction
     {F : Type u} [OrderedField F] (a b qA qB : F) :
     m159_quarticEnergy a b 0 = 0 ∧
@@ -12621,7 +12621,7 @@ theorem m159_spice_trapezoidal_closed_three_step_cycle_energy_extraction
   exact ⟨hU0, hCycle, hNegWork⟩
 
 -- ============================================================================
--- THEOREM 12: UNBOUNDED `K`-CYCLE SPICE `method=trap` PERPETUAL MOTION
+-- THEOREM 12: UNBOUNDED `K`-CYCLE SPICE `method=trap` UNBOUNDED NUMERICAL DRIFT
 -- ============================================================================
 /-- Repeating the closed 3-step cycle `0 → q_A → q_B → 0` for `K` periods accumulates
     total SPICE Trapezoidal work `K · W_cycle_trap`, strictly decreasing without bound
@@ -12845,7 +12845,7 @@ theorem m159_damped_nonlinear_rlc_itoh_abe_strict_passivity
     2. **Backward Euler (`R = 0`)**: `s₁ = (1/2, -1/2)`, `2E₁ = 1/2 < 1 = 2E₀`, `det(J_BE) = 1/2 < 1`,
     3. **Linear Trapezoidal (`R = 0`)**: `s₁ = (3/5, -4/5)`, `2E₁ = 1 = 2E₀`, `det(J_trap) = 1`,
     4. **Quartic SPICE `method=trap` (`0 → 1 → 2 → 0`)**: `W(0→1) = 1`, `W(1→2) = 6`,
-       `W(2→0) = -10`, closed-cycle perpetual-motion work **`W_cycle = -3 < 0`**, 4-cycle
+       `W(2→0) = -10`, closed-cycle closed-cycle numerical-drift work **`W_cycle = -3 < 0`**, 4-cycle
        cumulative work `W_cum(4) = -12 < 0` while `U(0) = 0`,
     5. **Cubic SPICE `method=trap` (`0 → 1 → 2 → 0`)**: `W_cycle,3 = -1 < 0`,
     6. **Itoh-Abe Discrete Gradient (`0 → 1 → 2 → 0`)**: `W_DG(0→1) = 3/4`,
@@ -12872,7 +12872,7 @@ theorem m159_spice_integrator_conservation_breaking_master_witness
       s1_tr.psi = -((4 : F) / m159_natF 5) ∧
       m159_twiceLCEnergy (1 : F) 1 s1_tr = 1 ∧
       m159_trapezoidalLinearDet (1 : F) 1 1 = 1) ∧
-    -- (4) Nonlinear Quartic SPICE `method=trap` `-3 J` closed-cycle perpetual-motion anomaly
+    -- (4) Nonlinear Quartic SPICE `method=trap` `-3 J` closed-cycle closed-cycle numerical-drift anomaly
     (m159_quarticTrapWork (1 : F) 1 0 1 = 1 ∧
       m159_quarticTrapWork (1 : F) 1 1 2 = m159_natF 6 ∧
       m159_quarticTrapWork (1 : F) 1 2 0 = -(m159_natF 10) ∧
@@ -13090,7 +13090,7 @@ end M159NumericalIntegratorConservationBreakingAndDGCureModule
 
 /-!
 ================================================================================
-MODULE M160: THE UNIVERSAL WAVE 12 EIGHT-REALM CONSERVATION-BREAKING
+MODULE M160: THE UNIVERSAL WAVE 12 EIGHT-REALM NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH
 ADJOINT-DEFECT META-THEOREM, ARBITRARY `N`-CYCLE GAUGE-HOLONOMY OBSTRUCTION,
 EXACT ANOMALY-RESTORATION LEDGER, & UNIFIED `v160` RATIONAL MASTER WITNESS
 ================================================================================
@@ -13786,7 +13786,7 @@ theorem m160_parallel_transport_chain_product_formula
     For ANY cycle length `N : Nat` and link multipliers `r : Nat → F`:
     1. Every closed-cycle parallel-transported weight `w : Nat → F` (`∀ k, w (k + 1) = r k * w k`,
        `w N = w 0`) satisfies `(m160_holonomyProd r N - 1) * w 0 = 0`,
-    2. **Total Conservation Destruction under Frustrated Holonomy (`Π_{k<N} r_k ≠ 1`)**:
+    2. **Weighted Holonomy Balance Obstruction under Frustrated Holonomy (`Π_{k<N} r_k ≠ 1`)**:
        whenever `m160_holonomyProd r N ≠ 1`, EVERY closed-cycle parallel-transported weight
        vanishes identically at ALL nodes (`∀ k : Nat, w k = 0`, so `(∃ k, k < N ∧ w k ≠ 0) → False`)!
     3. **Exact Constructive Existence Iff**: a non-trivial conserved linear invariant (`w 0 ≠ 0`)
@@ -14248,7 +14248,7 @@ theorem m160_hall_grounded_capacitor_norm_rotation_monotonicity_breaking
   exact ⟨hNormGen v1 v2, hSignFlip⟩
 
 -- ============================================================================
--- PUBLIC THEOREM 13: SPICE `method=trap` QUARTIC ENERGY-CONSERVATION BREAKING
+-- PUBLIC THEOREM 13: SPICE `method=trap` QUARTIC ENERGY-WEIGHTED HOLONOMY BALANCE DEFECT
 -- VS. EXACT ITOH-ABE DISCRETE-GRADIENT RESTORATION
 -- ============================================================================
 
@@ -14259,7 +14259,7 @@ theorem m160_hall_grounded_capacitor_norm_rotation_monotonicity_breaking
        `(U(q_1) - U(q_0)) - W_DG(q_0, q_1) = 0` holds identically for ALL `(a, b, q_0, q_1)`!
     2. **Exact SPICE `method=trap` Quartic Energy-Drift Anomaly**:
        `(U(q_1) - U(q_0)) - W_trap(q_0, q_1) = -((b / 4) * (((q_1 - q_0) * sq (q_1 - q_0)) * (q_1 + q_0)))`,
-    3. **Strict Numerical Conservation Breaking**: whenever `b ≠ 0`, `q_1 ≠ q_0`, and
+    3. **Strict Numerical Weighted Holonomy Balance Defect**: whenever `b ≠ 0`, `q_1 ≠ q_0`, and
        `q_1 + q_0 ≠ 0`, SPICE Trapezoidal integration strictly violates energy conservation (`≠ 0`)! -/
 theorem m160_spice_trapezoidal_quartic_drift_vs_itoh_abe_discrete_gradient
     {F : Type u} [OrderedField F]
@@ -14537,7 +14537,7 @@ theorem m160_master_taxonomy_conservation_iff_vanishing_obstructions
 
 /-- **Theorem M160.16 (`m160_wave12_eight_realm_conservation_breaking_grand_master_witness`)**:
     Unified constructive rational witness over arbitrary `OrderedField F` simultaneously
-    certifying nonzero conservation-breaking anomalies across ALL EIGHT Wave 12 realms:
+    certifying nonzero non-conservative open-system / weighted-graph anomalies across ALL EIGHT Wave 12 realms:
     1. **Realm 1 (`M153`)**: Avalanche Photodiode (`M = 3`, `i = 2`, `V = 5`) global charge
        creation `-4 ≠ 0` & Tellegen defect `+20 ≠ 0`; Dual-Graph Switched-Capacitor (`G_V ≠ G_I`
        with exact `divergence G_I i = 0` at every node!) cross-phase Tellegen power `+16` (`+16 W ≠ 0`),
@@ -16561,7 +16561,7 @@ private theorem m161_overlap_prod_bernoulli
        `0 ≤ 1 - lam^2 ≤ (8 + 4 * tau^2) / J`.
     3. **Constructive Breakout Past Both Classical Passive RC Ceilings**:
        At `J = 9` (`n = 7`), `(α_9)^2 > 1 / 2` (retaining `> 50%` energy on `90°` polarity-inverting
-       rotation, strictly shattering both the `25%` 2-step ceiling of Theorem 4 and the `50%`
+       rotation, strictly breaking both the `25%` 2-step ceiling of Theorem 4 and the `50%`
        1-step charge-sharing ceiling); and at `J = 25, tau = 1`, `(lam_{25,1})^2 > 1 / 2`
        for ALL 2D input vectors simultaneously! -/
 theorem m161_constructive_zeno_joule_budget_and_half_barrier_breakout
@@ -17655,7 +17655,7 @@ theorem m161_four_cap_zeno_refined_nonabelian_so3_asymptotic_separation
        `Γ_{12} → Γ_{23}` to `(-1/2, 0, 0, 0)` and under `Γ_{23} → Γ_{12}` to `(0, 0, +1/4, 0)`,
        with squared commutator distance `5 / 16 > 0`.
     5. **B153_04 (>50% Zeno Energy Breakout)**: `1 / 2 < (α_9)^2` and `1 / 2 < (lam_{25,1})^2`,
-       strictly shattering both the `25%` 2-step transfer ceiling and the `50%` 1-step RC floor! -/
+       strictly breaking both the `25%` 2-step transfer ceiling and the `50%` 1-step RC floor! -/
 theorem m161_cd4066_switched_rc_holonomy_rational_master_witness
     {F : Type u} [OrderedField F] :
     let v_in : m161_Vec3 F := ⟨1, (3 : F) / m161_natF 5, 0⟩
@@ -19520,7 +19520,7 @@ theorem m162_euler_kennelly_cubic_stealth_ray_iff_and_scaling_collapse
 
 
 -- ============================================================================
--- THEOREM 8: 5TH-ORDER INTERNAL STAR FEEDBACK SHATTERS THE 3RD-ORDER STEALTH RAY
+-- THEOREM 8: 5TH-ORDER INTERNAL STAR FEEDBACK VIOLATES THE 3RD-ORDER STEALTH RAY
 -- ============================================================================
 /-- Cubic Star network situated on the 1D 3rd-order Euler-Kennelly stealth ray. -/
 def m162_stealthStar {F : Type u} [OrderedField F] (g1 g2 g3 lam : F) : m162_CubicStar F :=
@@ -19570,7 +19570,7 @@ def m162_stealthSexticAdj {F : Type u} [OrderedField F] (g1 g2 g3 lam : F) : F :
     ((m162_natF 5 * ((g1 + g2) * (g1 + g3))) * m162_pow5 ((g1 + g2) + g3))
 
 /-- **Theorem 8 (`m162_fifth_order_internal_feedback_shatters_stealth_ray`)**:
-    Unconditional 5th-order shattering of the 1D 3rd-order Euler-Kennelly stealth ray:
+    Unconditional 5th-order breaking of the 1D 3rd-order Euler-Kennelly stealth ray:
     1. From raw 5th-order interior star KCL, pin-1's 5th-order current factors identically as
        `I1^(5) = -(S * (v0^(3) * W1))`, driven purely by internal star-node voltage feedback `v0^(3)`.
     2. While EVERY `Δ`-network—even with arbitrary 5th-order branch terms `(D12, D23, D31)`—has
@@ -19913,7 +19913,7 @@ theorem m162_fifth_order_internal_feedback_shatters_stealth_ray
   exact ⟨hKCL5, neg_add_cancel D12, ⟨hK12_31.1, hK23, hK12_31.2⟩, hC41_eq, hC41Neg, hSexticPos, hSymRed⟩
 
 -- ============================================================================
--- THEOREM 9: FINITE-AMPLITUDE RATIONAL EQUILIBRIUM SHATTERS SYMMETRIC STEALTH
+-- THEOREM 9: FINITE-AMPLITUDE RATIONAL EQUILIBRIUM VIOLATES SYMMETRIC STEALTH
 -- ============================================================================
 /-- Symmetric odd cubic branch law `f(u) = g * u + b * u^3`. -/
 def m162_symCubicBranch {F : Type u} [OrderedField F] (g b u : F) : F :=
@@ -19954,7 +19954,7 @@ private theorem m162_odd_cubic_unique_from_t_2t {F : Type u} [OrderedField F]
   exact ⟨hp, hq⟩
 
 /-- **Theorem 9 (`m162_finite_amplitude_rational_equilibrium_shatters_symmetric_stealth`)**:
-    100% Non-Perturbative Finite-Amplitude Shattering of the Symmetric Stealth Star
+    100% Non-Perturbative Finite-Amplitude Breaking of the Symmetric Stealth Star
     (zero Taylor approximation!): For `f(u) = g * u + b * u^3` with `g = 11 * b * t^2`
     (`b > 0`, `t > 0`):
     1. Every antisymmetric excitation `(0, z, -z)`, `(-z, 0, z)`, `(z, -z, 0)` has exact
@@ -20480,7 +20480,7 @@ def m162_symStealthDeltaWitness {F : Type u} [OrderedField F] : m162_CubicDelta 
        uncloakable DC-bias cross-modulation numerator `N12 = -(50 * 571) = -28550` (`K12 < 0`,
        whereas EVERY cubic Delta has `X1_Δ = 0`), and exact Virtual-Ground Star-Null recovery
        of `(b1, b2, b3) = (1, 2, 3)` at `V = 1`.
-    2. *(Symmetric 3rd-Order Stealth Star Shattered at 5th Order & Finite Rational Bias)*:
+    2. *(Symmetric 3rd-Order Stealth Star Violated at 5th Order & Finite Rational Bias)*:
        `Y_stealth = m162_stealthStar 11 11 11 (2/11)` has unit cubic branches `(1, 1, 1)` and
        100% vanishing 3rd-order DC-bias invariants `K12 = K23 = K31 = 0`, YET its 5th-order
        sextic adjacent invariant is `1 / 405 > 0`, and at finite rational boundary voltage
@@ -20620,7 +20620,7 @@ theorem m162_nonlinear_ydelta_tomography_rational_master_witness
   have hInvC := m162_virtual_ground_star_null_closed_form_six_param_inversion
     Yc 0 0 0 1 hg10Pos hg5Pos hg4Pos h1Ne
 
-  -- 5. Symmetric Stealth Star (g = 11, b = 1) & 5th-order shattering
+  -- 5. Symmetric Stealth Star (g = 11, b = 1) & 5th-order breaking
   have hbSym : (lam11 * sq g11) / (g11 + g11) = 1 := by
     have hNum : lam11 * sq g11 = g11 + g11 := by
       unfold lam11 sq
@@ -20652,7 +20652,7 @@ theorem m162_nonlinear_ydelta_tomography_rational_master_witness
   have h405InvPos : (0 : F) < 1 / m162_natF 405 :=
     div_pos OrderedField.zero_lt_one (m162_natF_succ_pos 404)
 
-  -- 6. Finite-amplitude rational equilibrium (3, -2, -2) shattering on Ds
+  -- 6. Finite-amplitude rational equilibrium (3, -2, -2) breaking on Ds
   have hg11Def : g11 = m162_natF 11 * (1 * sq (1 : F)) := by
     unfold sq
     rw [mul_one, mul_one, mul_one]
@@ -20804,12 +20804,12 @@ over an arbitrary `OrderedField F` (`Init`-only, zero external imports, zero
 custom axioms, zero `propext`, zero `Quot.sound`, zero `Classical.choice`,
 zero `sorryAx`).
 
-Physical & Mathematical Breakthroughs Formalized:
+Physical & Mathematical Results Formalized:
 1. While DC secant resistance (`R_sec = V / I`) obeys Rayleigh monotonicity on
    every Series-Parallel network for ALL strictly increasing passive
    nonlinearities (requiring a `K_4` Wheatstone minor for Braess/Rayleigh
    reversal, Calvert & Keady 1993 / M97), small-signal AC incremental
-   driving-point resistance (`r_diff = dV / dI`) shatters the Series-Parallel
+   driving-point resistance (`r_diff = dV / dI`) violates the Series-Parallel
    topological shield even on a 2-branch parallel digon (at fixed DC current
    `I0`) and a 3-branch Series-Parallel divider (at fixed DC voltage `V0`).
 2. Increasing a physical shunt resistance `Rp` (or opening a switch) strictly
@@ -21905,7 +21905,7 @@ theorem m163_parallel_digon_fixed_current_splitting_rational_witness
 /-- **Theorem 9 (`m163_sp3_fixed_voltage_splitting_rational_witness`)**:
     Over ANY `OrderedField F`, the 3-branch Series-Parallel divider (`Rs = 1` in
     series with `Rp || B`, `B = ⟨1, 8⟩`) driven at FIXED terminal voltage
-    `V0 = 21/2` shatters the Series-Parallel topological shield for small-signal
+    `V0 = 21/2` violates the Series-Parallel topological shield for small-signal
     AC impedance when `Rp` increases from `Rp1 = 1/17` (`VA1 = 1/2`) to
     `Rp2 = 2` (`VA2 = 1`):
     - Exact nodal KCL holds at both states;
