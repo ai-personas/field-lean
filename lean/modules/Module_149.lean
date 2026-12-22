@@ -1152,7 +1152,6 @@ theorem m149_tristate_discrete_midpoint_energy_conservation
     {F : Type u} [OrderedField F]
     {Vin L C Rload Rsw Rd Rfw dtOn dtOff dtFree
      i0 v0 iA vA iB vB iC vC : F}
-    (hRload : Rload ≠ 0)
     -- Sub-interval 1 (ON / Energize):
     (hLon : L * (iA - i0) = dtOn * (Vin - Rsw * ((iA + i0) / 2)))
     (hCon : C * (vA - v0) = dtOn * (-(((vA + v0) / 2) / Rload)))
@@ -1300,7 +1299,6 @@ theorem m149_tristate_discrete_midpoint_energy_conservation
           (dtOff * _)]
     rw [hStepOn, hStepOff, hStepFree, add_zero]
 
-  have _ := hRload
   exact ⟨hStepFree, hFlywheel, hWholeCycle⟩
 
 -- ============================================================================
@@ -1545,7 +1543,6 @@ theorem m149_boost_12v_to_24v_rational_master_witness {F : Type u} [OrderedField
     hVinPos hLPos hCPos hRPos hDtPos hdDPos hD1lt1 hRHPZ
     hDoffPos hdDPos hFreeAvail hPart0 hMatchInit
 
-  have _ := hNat1
   exact ⟨hV0_24, hI0_2, hV1ss_30, hDich.1, hStiff.2.2.2, hBuck.2.2.2.2, hPart0, hTri24, hDich.2.1, hDich.2.2⟩
 
 end M149BoostRHPZUndershootTriStateEliminationModule

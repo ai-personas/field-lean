@@ -1405,6 +1405,322 @@ theorem active_guard_rc_interconnect_strict_delay_growth
     hs_lt_add_of_pos_right (R_drv * C_pin) (R_drv * C_int) h_int_delay_pos
   exact ⟨h_pin_delay_pos, Eq.subst (motive := fun t => R_drv * C_pin < t) h_sum.symm h_lt⟩
 
+
+/-! ### Part E: Signed GDSII Two's-Complement `Int32` & Signed Gerber RS-274X Codecs (Zero-Axiom) -/
+
+/-- Pack a `Nat` (`u < 2^32`) into a 4-byte `GdsU32` big-endian structure via `euclidDivMod`. -/
+def natToGdsU32 (u : Nat) : Option GdsU32 :=
+  let qr0 := euclidDivMod u 256
+  let qr1 := euclidDivMod qr0.1 256
+  let qr2 := euclidDivMod qr1.1 256
+  if h3 : qr2.1 < 256 then
+    some ⟨⟨qr2.1, h3⟩, ⟨qr2.2, (euclidDivMod_spec qr1.1 256 (by decide)).2⟩,
+          ⟨qr1.2, (euclidDivMod_spec qr0.1 256 (by decide)).2⟩,
+          ⟨qr0.2, (euclidDivMod_spec u 256 (by decide)).2⟩⟩
+  else none
+
+/-- Numeric value of a 4-byte big-endian `GdsU32`. -/
+def GdsU32.toNat (x : GdsU32) : Nat :=
+  ((x.b3.val * 256 + x.b2.val) * 256 + x.b1.val) * 256 + x.b0.val
+
+private theorem hs_natToGdsU32_toNat (u : Nat) (x : GdsU32) (h : natToGdsU32 u = some x) :
+    x.toNat = u := by
+  unfold natToGdsU32 at h
+  dsimp only at h
+  split at h
+  · cases h
+    unfold GdsU32.toNat
+    dsimp only
+    have h0 := (euclidDivMod_spec u 256 (by decide)).1
+    have h1 := (euclidDivMod_spec (euclidDivMod u 256).1 256 (by decide)).1
+    have h2 := (euclidDivMod_spec (euclidDivMod (euclidDivMod u 256).1 256).1 256 (by decide)).1
+    rw [Nat.mul_comm (euclidDivMod (euclidDivMod (euclidDivMod u 256).1 256).1 256).1 256, h2,
+        Nat.mul_comm (euclidDivMod (euclidDivMod u 256).1 256).1 256, h1,
+        Nat.mul_comm (euclidDivMod u 256).1 256, h0]
+  · cases h
+
+/-- Signed two's-complement 32-bit big-endian GDSII coordinate encoder (`z ∈ [-2^31, 2^31 - 1]`). -/
+def encodeInt32BE (z : Int) : Option (List UInt8) :=
+  match z with
+  | Int.ofNat n =>
+    if decide (n < 2147483648) then
+      match natToGdsU32 n with
+      | some x => some (encodeBE32 x)
+      | none => none
+    else none
+  | Int.negSucc k =>
+    if decide (k < 2147483648) then
+      match natToGdsU32 (4294967295 - k) with
+      | some x => some (encodeBE32 x)
+      | none => none
+    else none
+
+/-- Signed two's-complement 32-bit big-endian GDSII coordinate decoder returning remaining suffix. -/
+def decodeInt32BE (bytes : List UInt8) : Option (Int × List UInt8) :=
+  match decodeBE32 bytes with
+  | some (x, rest) =>
+    let u := x.toNat
+    if decide (u < 2147483648) then
+      some (Int.ofNat u, rest)
+    else
+      some (Int.negSucc (4294967295 - u), rest)
+  | none => none
+
+private theorem hs_add_left_cancel_nat : ∀ (a b c : Nat), a + b = a + c → b = c
+  | 0, b, c, h => by rw [Nat.zero_add, Nat.zero_add] at h; exact h
+  | a + 1, b, c, h => by
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact hs_add_left_cancel_nat a b c (Nat.succ.inj h)
+
+private theorem hs_sub_add_cancel_nat : ∀ (n m : Nat), m ≤ n → (n - m) + m = n
+  | n, 0, _ => by rw [Nat.sub_zero, Nat.add_zero]
+  | 0, m + 1, h => False.elim (Nat.not_succ_le_zero m h)
+  | n + 1, m + 1, h => by
+    rw [Nat.succ_sub_succ, Nat.add_succ]
+    exact congrArg Nat.succ (hs_sub_add_cancel_nat n m (Nat.le_of_succ_le_succ h))
+
+private theorem hs_sub_sub_4294967295 (k : Nat) (hk : k < 2147483648) :
+    4294967295 - (4294967295 - k) = k := by
+  have hle : k ≤ 4294967295 := Nat.le_trans (Nat.le_of_lt hk) (by decide)
+  have h_add : (4294967295 - k) + k = 4294967295 := hs_sub_add_cancel_nat 4294967295 k hle
+  have h_eq : (4294967295 - k) + (4294967295 - (4294967295 - k)) = (4294967295 - k) + k := by
+    rw [Nat.add_comm (4294967295 - k) (4294967295 - (4294967295 - k)),
+        hs_sub_add_cancel_nat 4294967295 (4294967295 - k) (Nat.sub_le 4294967295 k), h_add]
+  exact hs_add_left_cancel_nat (4294967295 - k) (4294967295 - (4294967295 - k)) k h_eq
+
+private theorem hs_not_lt_4294967295_sub (k : Nat) (hk : k < 2147483648) :
+    ¬ (4294967295 - k < 2147483648) := by
+  intro hlt
+  have hle : k ≤ 4294967295 := Nat.le_trans (Nat.le_of_lt hk) (by decide)
+  have h1 : (4294967295 - k) + k = 4294967295 := hs_sub_add_cancel_nat 4294967295 k hle
+  have h2 : (4294967295 - k) + k ≤ 2147483647 + 2147483647 :=
+    Nat.add_le_add (Nat.le_of_lt_succ hlt) (Nat.le_of_lt_succ hk)
+  rw [h1] at h2
+  exact Nat.lt_irrefl 4294967295 (Nat.lt_of_le_of_lt h2 (by decide))
+
+/-- **Theorem E.1 (`gds_signed_xy_coord_roundtrip`)**:
+    Exact zero-axiom two's-complement 32-bit big-endian GDSII signed coordinate round-trip
+    for every `z ∈ [-2^31, 2^31 - 1]` with arbitrary trailing byte suffix. -/
+theorem gds_signed_xy_coord_roundtrip
+    (z : Int) (bytes rest : List UInt8)
+    (h_enc : encodeInt32BE z = some bytes) :
+    decodeInt32BE (bytes ++ rest) = some (z, rest) ∧ bytes.length = 4 := by
+  cases z with
+  | ofNat n =>
+    change (if decide (n < 2147483648) = true then
+              match natToGdsU32 n with
+              | some x => some (encodeBE32 x)
+              | none => none
+            else none) = some bytes at h_enc
+    cases hn : decide (n < 2147483648) with
+    | false =>
+      rw [hn] at h_enc
+      cases h_enc
+    | true =>
+      rw [hn] at h_enc
+      cases hx : natToGdsU32 n with
+      | none =>
+        rw [hx] at h_enc
+        cases h_enc
+      | some x =>
+        rw [hx] at h_enc
+        cases h_enc
+        have h_val : x.toNat = n := hs_natToGdsU32_toNat n x hx
+        refine ⟨?_, encodeBE32_length x⟩
+        unfold decodeInt32BE
+        rw [decodeBE32_encodeBE32_append x rest]
+        dsimp only
+        rw [h_val, hn]
+        rfl
+  | negSucc k =>
+    change (if decide (k < 2147483648) = true then
+              match natToGdsU32 (4294967295 - k) with
+              | some x => some (encodeBE32 x)
+              | none => none
+            else none) = some bytes at h_enc
+    cases hk : decide (k < 2147483648) with
+    | false =>
+      rw [hk] at h_enc
+      cases h_enc
+    | true =>
+      rw [hk] at h_enc
+      cases hx : natToGdsU32 (4294967295 - k) with
+      | none =>
+        rw [hx] at h_enc
+        cases h_enc
+      | some x =>
+        rw [hx] at h_enc
+        cases h_enc
+        have h_val : x.toNat = 4294967295 - k := hs_natToGdsU32_toNat (4294967295 - k) x hx
+        have h_klt : k < 2147483648 := of_decide_eq_true hk
+        have h_notlt : decide (4294967295 - k < 2147483648) = false :=
+          decide_eq_false (hs_not_lt_4294967295_sub k h_klt)
+        refine ⟨?_, encodeBE32_length x⟩
+        unfold decodeInt32BE
+        rw [decodeBE32_encodeBE32_append x rest]
+        dsimp only
+        rw [h_val, h_notlt]
+        rw [hs_sub_sub_4294967295 k h_klt]
+        rfl
+
+/-- Signed Gerber RS-274X operation code: `D01` (draw), `D02` (move), `D03` (flash). -/
+inductive GerberSignedOp where
+  | draw
+  | move
+  | flash
+  deriving DecidableEq
+
+/-- Signed Gerber RS-274X coordinate command `X<±int>Y<±int>D0<1|2|3>*\n`. -/
+structure GerberSignedCmd where
+  x  : Int
+  y  : Int
+  op : GerberSignedOp
+  deriving DecidableEq
+
+/-- Emit a signed integer as explicit-sign ASCII characters (`+n` or `-(k+1)`). -/
+def emitIntAscii : Int → List Char
+  | Int.ofNat n   => '+' :: emitNatAscii n
+  | Int.negSucc k => '-' :: emitNatAscii (k + 1)
+
+/-- Parse an explicit-sign ASCII integer (`+n` or `-m`, strictly rejecting `"-0"`). -/
+def parseIntAscii : List Char → Option (Int × List Char)
+  | '+' :: r =>
+    match decodeNatDigits r with
+    | some (n, t) => some (Int.ofNat n, t)
+    | none => none
+  | '-' :: r =>
+    match decodeNatDigits r with
+    | some (0, _) => none
+    | some (k + 1, t) => some (Int.negSucc k, t)
+    | none => none
+  | _ => none
+
+/-- **Wave-3 Fix B**: `parseIntAscii` strictly rejects negative zero `"-0"`. -/
+theorem parseIntAscii_rejects_neg_zero : parseIntAscii "-0".toList = none := rfl
+
+theorem parseIntAscii_emitIntAscii (z : Int) (tail : List Char)
+    (htail : ∀ c : Char, tail.head? = some c → charToDigit? c = none) :
+    parseIntAscii (emitIntAscii z ++ tail) = some (z, tail) := by
+  cases z with
+  | ofNat n =>
+    unfold emitIntAscii parseIntAscii
+    dsimp only
+    change (match decodeNatDigits (emitNatAscii n ++ tail) with
+            | some (n, t) => some (Int.ofNat n, t)
+            | none => none) = some (Int.ofNat n, tail)
+    rw [decodeNatDigits_emitNatAscii n tail htail]
+  | negSucc k =>
+    unfold emitIntAscii parseIntAscii
+    dsimp only
+    change (match decodeNatDigits (emitNatAscii (k + 1) ++ tail) with
+            | some (0, _) => none
+            | some (k + 1, t) => some (Int.negSucc k, t)
+            | none => none) = some (Int.negSucc k, tail)
+    rw [decodeNatDigits_emitNatAscii (k + 1) tail htail]
+
+/-- Emit a single signed Gerber RS-274X command `X<±x>Y<±y>D0<1|2|3>*\n`. -/
+def emitSignedGerberCmd (c : GerberSignedCmd) : List Char :=
+  let opCh : Char :=
+    match c.op with
+    | GerberSignedOp.draw  => '1'
+    | GerberSignedOp.move  => '2'
+    | GerberSignedOp.flash => '3'
+  'X' :: (emitIntAscii c.x ++ 'Y' :: (emitIntAscii c.y ++ ['D', '0', opCh, '*', '\n']))
+
+/-- Parse a single signed Gerber RS-274X command `X<±x>Y<±y>D0<1|2|3>*\n`. -/
+def parseSignedGerberCmd : List Char → Option (GerberSignedCmd × List Char)
+  | 'X' :: r0 =>
+    match parseIntAscii r0 with
+    | some (x, 'Y' :: r1) =>
+      match parseIntAscii r1 with
+      | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (⟨x, y, GerberSignedOp.draw⟩, r2)
+      | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (⟨x, y, GerberSignedOp.move⟩, r2)
+      | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (⟨x, y, GerberSignedOp.flash⟩, r2)
+      | _ => none
+    | _ => none
+  | _ => none
+
+/-- **Theorem E.2 (`gerber_signed_rs274x_cmd_roundtrip`)**:
+    Exact zero-axiom signed Gerber RS-274X `X<±int>Y<±int>D0<1|2|3>*\n` command round-trip
+    with arbitrary trailing character suffix. -/
+theorem gerber_signed_rs274x_cmd_roundtrip (c : GerberSignedCmd) (rest : List Char) :
+    parseSignedGerberCmd (emitSignedGerberCmd c ++ rest) = some (c, rest) := by
+  cases c with
+  | mk x y op =>
+    cases op with
+    | draw =>
+      unfold emitSignedGerberCmd
+      change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '1', '*', '\n'])) ++ rest)) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
+      rw [hs_list_append_assoc]
+      change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '1', '*', '\n']) ++ rest)))) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
+      rw [hs_list_append_assoc]
+      change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '1' :: '*' :: '\n' :: rest)))) with
+              | some (x, 'Y' :: r1) =>
+                match parseIntAscii r1 with
+                | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+                | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+                | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+                | _ => none
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
+      rw [parseIntAscii_emitIntAscii x ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '1' :: '*' :: '\n' :: rest))) (fun ch hc => by cases hc; rfl)]
+      change (match parseIntAscii (emitIntAscii y ++ ('D' :: '0' :: '1' :: '*' :: '\n' :: rest)) with
+              | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+              | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+              | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
+      rw [parseIntAscii_emitIntAscii y ('D' :: '0' :: '1' :: '*' :: '\n' :: rest) (fun ch hc => by cases hc; rfl)]
+      rfl
+    | move =>
+      unfold emitSignedGerberCmd
+      change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '2', '*', '\n'])) ++ rest)) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
+      rw [hs_list_append_assoc]
+      change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '2', '*', '\n']) ++ rest)))) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
+      rw [hs_list_append_assoc]
+      change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '2' :: '*' :: '\n' :: rest)))) with
+              | some (x, 'Y' :: r1) =>
+                match parseIntAscii r1 with
+                | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+                | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+                | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+                | _ => none
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
+      rw [parseIntAscii_emitIntAscii x ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '2' :: '*' :: '\n' :: rest))) (fun ch hc => by cases hc; rfl)]
+      change (match parseIntAscii (emitIntAscii y ++ ('D' :: '0' :: '2' :: '*' :: '\n' :: rest)) with
+              | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+              | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+              | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
+      rw [parseIntAscii_emitIntAscii y ('D' :: '0' :: '2' :: '*' :: '\n' :: rest) (fun ch hc => by cases hc; rfl)]
+      rfl
+    | flash =>
+      unfold emitSignedGerberCmd
+      change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '3', '*', '\n'])) ++ rest)) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
+      rw [hs_list_append_assoc]
+      change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '3', '*', '\n']) ++ rest)))) =
+        some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
+      rw [hs_list_append_assoc]
+      change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '3' :: '*' :: '\n' :: rest)))) with
+              | some (x, 'Y' :: r1) =>
+                match parseIntAscii r1 with
+                | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+                | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+                | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+                | _ => none
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
+      rw [parseIntAscii_emitIntAscii x ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '3' :: '*' :: '\n' :: rest))) (fun ch hc => by cases hc; rfl)]
+      change (match parseIntAscii (emitIntAscii y ++ ('D' :: '0' :: '3' :: '*' :: '\n' :: rest)) with
+              | some (y, 'D' :: '0' :: '1' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.draw, r2)
+              | some (y, 'D' :: '0' :: '2' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.move, r2)
+              | some (y, 'D' :: '0' :: '3' :: '*' :: '\n' :: r2) => some (GerberSignedCmd.mk x y GerberSignedOp.flash, r2)
+              | _ => none) = some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
+      rw [parseIntAscii_emitIntAscii y ('D' :: '0' :: '3' :: '*' :: '\n' :: rest) (fun ch hc => by cases hc; rfl)]
+      rfl
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.GdsU16.toNat_lt
@@ -1430,3 +1746,30 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.parseVerilogTokenStream_emitVerilogTokenStream
 #print axioms AxiomaticCircuits.active_guard_solder_mask_dam_width_bounds
 #print axioms AxiomaticCircuits.active_guard_rc_interconnect_strict_delay_growth
+
+#print axioms AxiomaticCircuits.mkU8
+#print axioms AxiomaticCircuits.mkU32
+#print axioms AxiomaticCircuits.euclidDivMod
+#print axioms AxiomaticCircuits.encodeBE16
+#print axioms AxiomaticCircuits.decodeBE16
+#print axioms AxiomaticCircuits.encodeBE32
+#print axioms AxiomaticCircuits.decodeBE32
+#print axioms AxiomaticCircuits.encodeGdsXyRecord
+#print axioms AxiomaticCircuits.decodeGdsXyRecord
+#print axioms AxiomaticCircuits.encodeGdsReal8Bytes
+#print axioms AxiomaticCircuits.decodeGdsReal8Bytes
+#print axioms AxiomaticCircuits.emitGerberCmd
+#print axioms AxiomaticCircuits.parseGerberCmd
+#print axioms AxiomaticCircuits.emitVerilogTokenStream
+#print axioms AxiomaticCircuits.parseVerilogTokenStream
+#print axioms AxiomaticCircuits.natToGdsU32
+#print axioms AxiomaticCircuits.encodeInt32BE
+#print axioms AxiomaticCircuits.decodeInt32BE
+#print axioms AxiomaticCircuits.gds_signed_xy_coord_roundtrip
+#print axioms AxiomaticCircuits.emitIntAscii
+#print axioms AxiomaticCircuits.parseIntAscii
+#print axioms AxiomaticCircuits.parseIntAscii_rejects_neg_zero
+#print axioms AxiomaticCircuits.parseIntAscii_emitIntAscii
+#print axioms AxiomaticCircuits.emitSignedGerberCmd
+#print axioms AxiomaticCircuits.parseSignedGerberCmd
+#print axioms AxiomaticCircuits.gerber_signed_rs274x_cmd_roundtrip

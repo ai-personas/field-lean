@@ -67,19 +67,19 @@ theorem m109_finSum_const : ∀ (N : Nat) (c : F),
       _ = ((m109_natToF n : F) + 1) * c := (add_mul (m109_natToF n : F) 1 c).symm
 
 /-- Cancellation of a common right subtrahend: `(a - c) - (b - c) = a - b`. -/
-theorem m109_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
+private theorem m109_sub_sub_sub_cancel_right (a b c : F) : (a - c) - (b - c) = a - b := by
   rw [sub_eq_add_neg (a - c) (b - c), neg_sub, sub_add_sub_cancel]
 
 /-- Evenness of `sq`: `sq (-x) = sq x`. -/
-theorem m109_sq_neg (x : F) : sq (-x) = sq x :=
+private theorem m109_sq_neg (x : F) : sq (-x) = sq x :=
   neg_mul_neg x x
 
 /-- Exchange symmetry of squared difference: `sq (a - b) = sq (b - a)`. -/
-theorem m109_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m109_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m109_sq_neg]
 
 /-- Multiplicative inverse of a product of nonzero elements: `inv (a * b) = inv a * inv b`. -/
-theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -90,7 +90,7 @@ theorem m109_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Product of fractions over `OrderedField F`: `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-theorem m109_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m109_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   calc (a / b) * (c / d)
     _ = (a * inv b) * (c * inv d) := by rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -104,7 +104,7 @@ theorem m109_mul_div_mul_left (a : F) {k b : F} (hk : k ≠ 0) (hb : b ≠ 0) :
   rw [← m109_div_mul_div k a hk hb, div_eq_mul_inv k k, mul_inv_cancel hk, one_mul]
 
 /-- Iterated division collapses to division by the product: `(a / b) / c = a / (b * c)`. -/
-theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   calc (a / b) / c
     _ = (a * inv b) * inv c := by rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -113,7 +113,7 @@ theorem m109_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) 
     _ = a / (b * c) := (div_eq_mul_inv a (b * c)).symm
 
 /-- Square of a quotient: `sq (a / b) = sq a / sq b`. -/
-theorem m109_sq_div (a : F) {b : F} (hb : b ≠ 0) :
+private theorem m109_sq_div (a : F) {b : F} (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b :=
   m109_div_mul_div a a hb hb
 
@@ -149,7 +149,7 @@ theorem m109_mul_quartic_div_self (phi : F) {N_F : F} (hN : N_F ≠ 0) :
         (div_mul_cancel (sq (sq phi)) hN3).symm
 
 /-- Strict monotonicity of `sq` on nonnegative inputs: `0 ≤ a → a < b → sq a < sq b`. -/
-theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   have h_diff : (b - a) * (b + a) = sq b - sq a := by
     unfold sq
@@ -171,7 +171,7 @@ theorem m109_sq_strict_mono_pos {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
 
 /-- Constructive square-root comparison (`Zero Classical.choice`):
     `0 ≤ b → sq a < sq b → a < b`. -/
-theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
+private theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < sq b) :
     a < b := by
   cases OrderedField.lt_trichotomy a b with
   | inl hlt => exact hlt
@@ -186,7 +186,7 @@ theorem m109_lt_of_sq_lt_sq_nonneg {a b : F} (hb : (0 : F) ≤ b) (hsq : sq a < 
 
 /-- Strict antitone reciprocal scaling for positive denominators:
     `0 < c → 0 < a → a < b → c / b < c / a`. -/
-theorem m109_div_lt_div_of_pos_left {c a b : F}
+private theorem m109_div_lt_div_of_pos_left {c a b : F}
     (hc : (0 : F) < c) (ha : (0 : F) < a) (hab : a < b) :
     c / b < c / a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab

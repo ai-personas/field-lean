@@ -281,7 +281,7 @@ theorem josephson_rcsj_unforced_passive_decay (J : JosephsonTrigLaw F)
   exact h_diss_nn
 
 /-- Four-term difference rearrangement `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem jj_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
+private theorem jj_sub_sub_comm (a b c d : F) : (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a - b) + (d - c) := by rw [sub_eq_add_neg (a - b) (c - d), neg_sub c d]
     _ = (a + d) - (b + c) := sub_add_sub_comm a b d c
@@ -413,7 +413,7 @@ theorem jj_sq_div_mul_sq (a : F) {d : F} (hd : d ≠ 0) :
     _ = a * a := by rw [div_mul_cancel a hd]
 
 /-- Difference of squares `(a - b) * (a + b) = sq a - sq b` in any `OrderedField F`. -/
-theorem jj_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem jj_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b

@@ -20,18 +20,35 @@ theorem parallel_plate_weber_kohlrausch_invariance {mu0 eps d : F}
     (0 : F) < l_sq ∧
     (0 : F) < c_sq ∧
     l_sq * c_sq = mu0 * eps ∧
-    (0 : F) < l_sq / c_sq := by
+    (0 : F) < l_sq / c_sq ∧
+    l_sq / c_sq = (mu0 / eps) * sq d := by
   intro l_sq c_sq
   have hl : (0 : F) < l_sq := OrderedField.mul_pos h_mu0 h_d
   have hc : (0 : F) < c_sq := div_pos h_eps h_d
   have hd_ne : d ≠ 0 := ne_of_gt h_d
+  have h_eps_ne : eps ≠ 0 := ne_of_gt h_eps
   have h_wk : l_sq * c_sq = mu0 * eps := by
     show (mu0 * d) * (eps / d) = mu0 * eps
     calc (mu0 * d) * (eps / d)
       _ = mu0 * (d * (eps / d)) := mul_assoc mu0 d (eps / d)
       _ = mu0 * eps := by rw [mul_div_cancel_left eps hd_ne]
   have h_z_sq : (0 : F) < l_sq / c_sq := div_pos hl hc
-  exact ⟨hl, hc, h_wk, h_z_sq⟩
+  have h_z_formula : l_sq / c_sq = (mu0 / eps) * sq d := by
+    apply eq_of_mul_right_cancel (ne_of_gt hc)
+    show (l_sq / c_sq) * c_sq = ((mu0 / eps) * sq d) * (eps / d)
+    rw [div_mul_cancel l_sq (ne_of_gt hc)]
+    unfold sq
+    calc mu0 * d
+      _ = (mu0 * d) * (d / d) := by
+          have hdd : d / d = (1 : F) := by
+            rw [div_eq_mul_inv, mul_inv_cancel hd_ne]
+          rw [hdd, mul_one]
+      _ = ((mu0 / eps) * eps) * (d * (d / d)) := by
+          rw [div_mul_cancel mu0 h_eps_ne, mul_assoc]
+      _ = ((mu0 / eps) * (d * d)) * (eps / d) := by
+          rw [div_eq_mul_inv d d, ← mul_assoc d d (inv d), div_eq_mul_inv eps d]
+          exact (mul_mul_mul_comm (mu0 / eps) (d * d) eps (inv d)).symm
+  exact ⟨hl, hc, h_wk, h_z_sq, h_z_formula⟩
 
 /-- **Theorem 22.1b (`yee2d_cell_lc_transit_scaling`)**:
     For a rectangular `dx × dy` parallel-plate Yee cell with plate separation `0 < d` and side lengths
@@ -41,8 +58,9 @@ theorem parallel_plate_weber_kohlrausch_invariance {mu0 eps d : F}
       `(mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx`. -/
 theorem yee2d_cell_lc_transit_scaling (mu0 eps : F) {d dx dy : F}
     (h_d : (0 : F) < d) (h_dx : (0 : F) < dx) (h_dy : (0 : F) < dy) :
-    (mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx := by
-  have _hdx_ne : dx ≠ 0 := ne_of_gt h_dx
+    (mu0 * d * (dx / dy)) * (eps * ((dx * dy) / d)) = (mu0 * eps) * sq dx ∧
+    (0 : F) < dx * dy := by
+  refine ⟨?_, OrderedField.mul_pos h_dx h_dy⟩
   have hd_ne : d ≠ 0 := ne_of_gt h_d
   have hdy_ne : dy ≠ 0 := ne_of_gt h_dy
   have h_d_cancel : d * (eps * ((dx * dy) / d)) = eps * (dx * dy) := by

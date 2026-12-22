@@ -63,49 +63,19 @@ private theorem lift09_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
   lift_ring_mul_zero C a
 
 private theorem lift09_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := by
-  have h := C.add_neg_cancel C.zero
-  rw [C.zero_add] at h
-  exact h
+    C.neg C.zero = C.zero := lift01_ring_neg_zero C
 
 private theorem lift09_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := by
-  have h1 := C.add_neg_cancel (C.neg a)
-  have h2 := C.neg_add_cancel a
-  have h3 := congrArg (fun t => C.add a t) h1
-  dsimp at h3
-  rw [← C.add_assoc, C.add_comm a (C.neg a), h2, C.zero_add, C.add_zero] at h3
-  exact h3
+    C.neg (C.neg a) = a := lift01_ring_neg_neg C a
 
 private theorem lift09_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  have h0 : C.add (C.mul a b) (C.mul (C.neg a) b) = C.zero := by
-    rw [← C.right_distrib, C.add_neg_cancel]
-    exact lift09_zero_mul C b
-  have h1 := congrArg (fun t => C.add (C.neg (C.mul a b)) t) h0
-  dsimp at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1
+    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
 
 private theorem lift09_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  rw [C.mul_comm, lift09_neg_mul_left, C.mul_comm]
+    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
 
 private theorem lift09_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  have h_sum : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-    calc C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-      _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-      _ = C.add a (C.add (C.add b (C.neg a)) (C.neg b)) := by rw [← C.add_assoc b _ _]
-      _ = C.add a (C.add (C.add (C.neg a) b) (C.neg b)) := by rw [C.add_comm b (C.neg a)]
-      _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by rw [C.add_assoc (C.neg a) b _]
-      _ = C.add a (C.add (C.neg a) C.zero) := by rw [C.add_neg_cancel]
-      _ = C.add a (C.neg a) := by rw [C.add_zero]
-      _ = C.zero := C.add_neg_cancel a
-  have h1 := congrArg (fun t => C.add (C.neg (C.add a b)) t) h_sum
-  dsimp at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1.symm
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
 
 private theorem lift09_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.add a (C.neg b) :=
@@ -123,21 +93,14 @@ private theorem lift09_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore
   exact h1
 
 private theorem lift09_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [lift09_sub_eq_add_neg, lift09_sub_eq_add_neg, C.right_distrib, lift09_neg_mul_left]
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := lift_ring_sub_mul C a b c
 
 private theorem lift09_mul_left_cancel_eq {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.mul b c) = C.mul b (C.mul a c) := by
   rw [← C.mul_assoc, C.mul_comm a b, C.mul_assoc]
 
 private theorem lift09_add_add_add_comm {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
-  calc C.add (C.add a b) (C.add c d)
-    _ = C.add a (C.add b (C.add c d)) := C.add_assoc a b _
-    _ = C.add a (C.add (C.add b c) d) := by rw [← C.add_assoc b c d]
-    _ = C.add a (C.add (C.add c b) d) := by rw [C.add_comm b c]
-    _ = C.add a (C.add c (C.add b d)) := by rw [C.add_assoc c b d]
-    _ = C.add (C.add a c) (C.add b d) := (C.add_assoc a c _).symm
+    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := lift01_ring_add_add_add_comm C a b c d
 
 private theorem lift09_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
     univRingFinSum C n (fun _ => C.zero) = C.zero := by
@@ -951,8 +914,11 @@ theorem lift09_m116_circulator_isolator_and_jet2_mismatch_leakage
     a `K`-step adiabatic zero-mode braid (`E_0(t) = 0`) accumulates identically zero dynamical phase. -/
 theorem lift09_m117_zero_dynamical_phase_topological_braid_ring
     {R : Type u} (C : m177_CommRingCore R) (K : Nat) :
-    univRingFinSum C K (fun _ => C.zero) = C.zero :=
-  lift09_finSum_zero C K
+    univRingFinSum C K (fun _ => C.zero) = C.zero ∧
+    (∀ u : R, C.mul u (C.add C.one (univRingFinSum C K (fun _ => C.zero))) = u) := by
+  have hz := lift_finSum_zero C K
+  refine ⟨hz, fun u => ?_⟩
+  rw [hz, C.add_zero, C.mul_one]
 
 /-- **Theorem 12 (`invented_m120_foster_topological_trace_and_epr_participation_trace_duality`)**:
     Exact Ronald Foster / `BBQ`–`EPR` participation trace duality over ANY `m177_CommRingCore R`
@@ -962,8 +928,12 @@ theorem lift09_m120_foster_epr_participation_trace_duality_ring
     (p : Fin M → Fin J → R)
     (h_unit : ∀ j : Fin J, univRingFinSum C M (fun m => p m j) = C.one) :
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => p m j)) =
-      univRingFinSum C J (fun _ => C.one) :=
-  lift09_m115_multi_junction_epr_trace_conservation_ring C p h_unit
+      univRingFinSum C J (fun _ => C.one) ∧
+    (∀ c : R, univRingFinSum C M (fun m => C.mul c (univRingFinSum C J (fun j => p m j))) =
+      C.mul c (univRingFinSum C J (fun _ => C.one))) := by
+  have htr := lift09_m115_multi_junction_epr_trace_conservation_ring C p h_unit
+  refine ⟨htr, fun c => ?_⟩
+  rw [lift_finSum_mul_left, htr]
 
 /-! ## Section 5: Concrete `GF5` & `m186d_Jet2 GF5` Witnesses + Master Synthesis -/
 
@@ -1043,7 +1013,7 @@ theorem lift09_slice_master_synthesis
   have h8 := lift09_m108_dtn_equivalence_multiport_power_ring CK L1 L2 h_dtn_eq v_port
   have h9 := (lift09_m115_epr_jet2_zero_drift_trace CK p_epr h_epr).2.1
   have h10 := (lift09_m116_circulator_isolator_and_jet2_mismatch_leakage CK a1 a2 δ1 δ2 a2_j).2
-  have h11 := lift09_m117_zero_dynamical_phase_topological_braid_ring CK K_b
+  have h11 := (lift09_m117_zero_dynamical_phase_topological_braid_ring CK K_b).1
   have h12 := lift09_gf5_and_jet2_gf5_concrete_witnesses.1
   exact ⟨⟨h1.2.1, h1.2.2⟩, h2_p, h3, h4, h5, h6, h7, h8, h9, ⟨h10.1, h10.2.1⟩, h11, h12⟩
 

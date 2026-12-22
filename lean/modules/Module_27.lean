@@ -6,7 +6,7 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 27.1 Bilinear Inner-Product Algebra & Discrete Coboundary / Divergence Linearity -/
 
-theorem m24_sub_sub_sub_comm (a b c d : F) :
+private theorem m24_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b, sub_eq_add_neg c d,
       neg_add c (-d), neg_neg d,
@@ -14,19 +14,19 @@ theorem m24_sub_sub_sub_comm (a b c d : F) :
       neg_add b (-d), neg_neg d]
   exact add_add_add_comm a (-b) (-c) d
 
-theorem m24_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
+private theorem m24_ite_sub (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a - b else (0 : F)) = (if p then a else 0) - (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (sub_zero (0 : F)).symm
   | isTrue _  => rfl
 
 /-- Symmetry of the finite-dimensional `OrderedField` inner product `dot`. -/
-theorem m24_dot_comm {n : Nat} (x y : Fin n → F) :
+private theorem m24_dot_comm {n : Nat} (x y : Fin n → F) :
     dot x y = dot y x :=
   finSum_congr (fun k => mul_comm (x k) (y k))
 
 /-- Left additivity of `dot`. -/
-theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
     dot (fun k => x k + y k) z = dot x z + dot y z := by
   unfold dot
   calc finSum n (fun k => (x k + y k) * z k)
@@ -34,7 +34,7 @@ theorem m24_dot_add_left {n : Nat} (x y z : Fin n → F) :
     _ = finSum n (fun k => x k * z k) + finSum n (fun k => y k * z k) := finSum_add n _ _
 
 /-- Right additivity of `dot`. -/
-theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k + z k) = dot x y + dot x z := by
   unfold dot
   calc finSum n (fun k => x k * (y k + z k))
@@ -42,7 +42,7 @@ theorem m24_dot_add_right {n : Nat} (x y z : Fin n → F) :
     _ = finSum n (fun k => x k * y k) + finSum n (fun k => x k * z k) := finSum_add n _ _
 
 /-- Right subtraction linearity of `dot`. -/
-theorem m24_dot_sub_right {n : Nat} (x y z : Fin n → F) :
+private theorem m24_dot_sub_right {n : Nat} (x y z : Fin n → F) :
     dot x (fun k => y k - z k) = dot x y - dot x z := by
   unfold dot
   calc finSum n (fun k => x k * (y k - z k))
@@ -55,7 +55,7 @@ theorem m24_dot_zero_left {n : Nat} (x y : Fin n → F) (hx : ∀ k, x k = 0) :
   exact dot_zero_right y x hx
 
 /-- Exact linearity of discrete graph `divergence` under edge-current subtraction. -/
-theorem divergence_sub {V E : Nat}
+private theorem divergence_sub {V E : Nat}
     (G : CircuitGraph V E) (i1 i2 : Fin E → F) (v : Fin V) :
     divergence G (fun e => i1 e - i2 e) v = divergence G i1 v - divergence G i2 v := by
   unfold divergence
@@ -77,7 +77,7 @@ theorem divergence_sub {V E : Nat}
         finSum_sub E _ _
 
 /-- Exact linearity of discrete graph `coboundary` under node-potential subtraction. -/
-theorem coboundary_sub {V E : Nat}
+private theorem coboundary_sub {V E : Nat}
     (G : CircuitGraph V E) (phi1 phi2 : Fin V → F) (e : Fin E) :
     coboundary G (fun v => phi1 v - phi2 v) e =
       coboundary G phi1 e - coboundary G phi2 e := by
@@ -220,7 +220,7 @@ theorem emergent_nodal_greens_reciprocity {V E : Nat}
 
 /-! ### 27.4 Emergent Thomson (Lord Kelvin) Minimum Joule Dissipation & Rayleigh Monotonicity -/
 
-theorem m24_sq_diff_expand (a b : F) :
+private theorem m24_sq_diff_expand (a b : F) :
     sq b - sq a = sq (b - a) + (a * (b - a) + a * (b - a)) := by
   have h_exp : sq b = (sq (b - a) + (a * (b - a) + a * (b - a))) + sq a := by
     calc sq b
@@ -239,7 +239,7 @@ theorem m24_sq_diff_expand (a b : F) :
           rw [add_assoc ((b - a) * (b - a)) (a * (b - a)) (a * (b - a))]
   rw [h_exp, add_sub_cancel]
 
-theorem m24_weighted_sq_diff (w a b : F) :
+private theorem m24_weighted_sq_diff (w a b : F) :
     w * sq b - w * sq a =
       w * sq (b - a) + ((w * a) * (b - a) + (w * a) * (b - a)) := by
   calc w * sq b - w * sq a
@@ -508,7 +508,7 @@ theorem emergent_dirichlet_conductance_monotonicity {V E : Nat}
       mul_nonneg (hyst_sub_nonneg_iff.mpr (hG_mono e)) (sq_nonneg _))
   exact hyst_le_trans h_dir h_pointwise
 
-theorem m24_sq_add_expand (a b : F) :
+private theorem m24_sq_add_expand (a b : F) :
     sq (a + b) = (sq a + sq b) + (a * b + a * b) := by
   unfold sq
   calc (a + b) * (a + b)
@@ -518,7 +518,7 @@ theorem m24_sq_add_expand (a b : F) :
     _ = (a * a + b * b) + (a * b + a * b) := by
         rw [add_comm (a * b) (b * b), add_add_add_comm]
 
-theorem m24_sq_sub_expand (x y : F) :
+private theorem m24_sq_sub_expand (x y : F) :
     sq (x - y) = (sq x + sq y) - (x * y + x * y) := by
   unfold sq
   calc (x - y) * (x - y)
@@ -632,7 +632,7 @@ theorem m24_four_mul_mul (a b : F) :
   rw [add_mul (1 + 1) (1 + 1) a, add_mul 1 1 a, one_mul,
       add_mul (a + a) (a + a) b, add_mul a a b]
 
-theorem m24_four_ab_identity (a b : F) :
+private theorem m24_four_ab_identity (a b : F) :
     sq (a + b) - (4 * a) * b = sq (b - a) := by
   have h_sum : sq (b - a) + (4 * a) * b = sq (a + b) := by
     calc sq (b - a) + (4 * a) * b

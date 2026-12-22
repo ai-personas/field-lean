@@ -138,12 +138,11 @@ theorem invented_m104_bott_duffin_universal_transformerless_bridge_master_identi
     `R_0 * ((r + w) / (1 + r * w)) = Z_target` identically! -/
 theorem invented_m104_richards_remainder_positivity_and_exact_reconstruction
     {R_0 r Z_target : F}
-    (hR0 : (0 : F) < R_0) (hr : (0 : F) < r)
+    (hr : (0 : F) < r)
     (h_num : r * R_0 < Z_target) (h_den : r * Z_target < R_0) :
     let w := (Z_target - r * R_0) / (R_0 - r * Z_target)
     (0 : F) < w ∧ R_0 * ((r + w) / (1 + r * w)) = Z_target := by
   dsimp only
-  have _ := hR0
   have hN_pos : (0 : F) < Z_target - r * R_0 := sub_pos_of_lt h_num
   have hD_pos : (0 : F) < R_0 - r * Z_target := sub_pos_of_lt h_den
   have hD_ne : R_0 - r * Z_target ≠ 0 := ne_of_gt hD_pos
@@ -241,7 +240,7 @@ theorem invented_m104_foster_and_cauer_three_element_canonical_lc_bijection
     IDENTICALLY at every admissible `s ≠ 0`**! -/
 theorem invented_m104_foster_cauer_exact_frequency_impedance_admittance_product_unity
     {C_0 C_p L_p s : F}
-    (hC0 : (0 : F) < C_0) (hCp : (0 : F) < C_p) (hLp : (0 : F) < L_p)
+    (hC0 : (0 : F) < C_0) (hCp : (0 : F) < C_p)
     (hs : s ≠ 0)
     (h_p1 : (1 : F) + (sq s * L_p) * C_p ≠ 0)
     (h_p2 : (1 : F) + (sq s * L_p) * (C_0 + C_p) ≠ 0) :
@@ -256,7 +255,6 @@ theorem invented_m104_foster_cauer_exact_frequency_impedance_admittance_product_
   have hSum_pos : (0 : F) < C_0 + C_p := add_pos hC0 hCp
   have hSum_ne : C_0 + C_p ≠ 0 := ne_of_gt hSum_pos
   have hsC0_ne : s * C_0 ≠ 0 := mul_ne_zero hs hC0_ne
-  have _ := hLp
   -- Step 1: Simplify `L_b * C_b = L_p * (C_0 + C_p)`:
   have h_LbCb : (L_p * sq ((C_0 + C_p) / C_0)) * (sq C_0 / (C_0 + C_p)) = L_p * (C_0 + C_p) := by
     unfold sq
@@ -573,9 +571,8 @@ theorem invented_m104_concrete_bott_duffin_and_four_canonical_forms_rational_wit
       rw [h4_31, add_comm (3 : F) 1, add_assoc (1 : F) 3 (-3), add_neg_cancel, add_zero]
     rw [hd]; exact div_pos (add_pos four_pos h01) four_pos
   have h_rich := invented_m104_richards_remainder_positivity_and_exact_reconstruction
-    two_pos hr_pos h_num h_den
+    hr_pos h_num h_den
   have h_fc := (invented_m104_foster_and_cauer_three_element_canonical_lc_bijection h01 h01 h01).2.2.2
   exact ⟨h_brune_lt, h_rich, h_fc⟩
 
 end CauerFosterCanonicalSynthesisAndBottDuffinTransformerlessBridgeTopologyModule
-

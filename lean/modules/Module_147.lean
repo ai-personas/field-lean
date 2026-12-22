@@ -752,7 +752,7 @@ theorem m147_finite_gbw_follower_peak_reactance_at_crossover {F : Type u} [Order
 -- ============================================================================
 theorem m147_finite_gbw_parasitic_negative_resistance_trap {F : Type u} [OrderedField F]
     {Ro wt tau_in w : F} {Vout Vminus Vint Itest : m147_Phasor F}
-    (hRo : (0 : F) < Ro) (hwt : (0 : F) < wt) (htau : (0 : F) < tau_in) (hw : (0 : F) < w)
+    (hRo : (0 : F) < Ro) (hw : (0 : F) < w)
     (hFbLag : Vout = m147_pMul { re := 1, im := w * tau_in } Vminus)
     (hIntegrator : Vint = m147_pMul { re := 0, im := -(wt / w) } (m147_pScale (-1) Vminus))
     (hOutKCL : m147_pSub Vout Vint = m147_pScale Ro Itest) :
@@ -760,8 +760,6 @@ theorem m147_finite_gbw_parasitic_negative_resistance_trap {F : Type u} [Ordered
     Vout = m147_pMul (m147_followerLagZout Ro wt tau_in w) Itest ∧
     (m147_followerLagZout Ro wt tau_in w).re = m147_followerLagZoutRe Ro wt tau_in w ∧
     ((m147_followerLagZout Ro wt tau_in w).re < 0 ↔ sq (w * tau_in) < wt * tau_in - 1) := by
-  have _ := hwt
-  have _ := htau
   have hwNe : w ≠ 0 := ne_of_gt hw
   have hRoWPos : (0 : F) < Ro * w := m147_pos_mul_pos hRo hw
   have hRoWNe : Ro * w ≠ 0 := ne_of_gt hRoWPos

@@ -91,8 +91,8 @@ structure m152_GL2 (F : Type u) where
   c : F
   d : F
 
-def m152_det2 {F : Type u} [OrderedField F] (M : m152_GL2 F) : F :=
-  M.a * M.d - M.b * M.c
+abbrev m152_det2 {F : Type u} [OrderedField F] (M : m152_GL2 F) : F :=
+  m139_mobiusDet M.a M.b M.c M.d
 
 def m152_id2 {F : Type u} [OrderedField F] : m152_GL2 F :=
   { a := 1, b := 0, c := 0, d := 1 }
@@ -103,8 +103,8 @@ def m152_mul2 {F : Type u} [OrderedField F] (M1 M2 : m152_GL2 F) : m152_GL2 F :=
     c := M1.c * M2.a + M1.d * M2.c
     d := M1.c * M2.b + M1.d * M2.d }
 
-def m152_mobius {F : Type u} [OrderedField F] (M : m152_GL2 F) (x : F) : F :=
-  (M.a * x + M.b) / (M.c * x + M.d)
+abbrev m152_mobius {F : Type u} [OrderedField F] (M : m152_GL2 F) (x : F) : F :=
+  m139_mobiusEval M.a M.b M.c M.d x
 
 /-- Exact GL(2, F) input-resistance matrix of a resistive T-stage (series `Ra`, shunt `Rp`, series `Rb`). -/
 def m152_tStageMatrix {F : Type u} [OrderedField F] (Ra Rp Rb : F) : m152_GL2 F :=
@@ -335,7 +335,7 @@ private theorem m152_swap_inner_outer {F : Type u} [OrderedField F] (A B C D : F
 
 private theorem m152_det2_tStage {F : Type u} [OrderedField F] (Ra Rp Rb : F) :
     m152_det2 (m152_tStageMatrix Ra Rp Rb) = sq Rp := by
-  dsimp only [m152_det2, m152_tStageMatrix, sq]
+  dsimp only [m152_det2, m139_mobiusDet, m152_tStageMatrix, sq]
   rw [mul_one, add_mul Ra Rp (Rp + Rb), mul_add Ra Rp Rb, mul_add Rp Rp Rb]
   rw [add_comm (Rp * Rp) (Rp * Rb), ← add_assoc (Ra * Rp + Ra * Rb) (Rp * Rb) (Rp * Rp)]
   rw [add_comm ((Ra * Rp + Ra * Rb) + Rp * Rb) (Rp * Rp)]
@@ -721,7 +721,7 @@ theorem m152_gl2_mobius_composition_and_determinant_multiplicativity
       (V_in / I_in = m152_mobius (m152_tStageMatrix Ra Rp Rb) RL ∧
        m152_det2 (m152_tStageMatrix Ra Rp Rb) = sq Rp)) := by
   have hDetMul : m152_det2 (m152_mul2 M1 M2) = m152_det2 M1 * m152_det2 M2 := by
-    dsimp only [m152_det2, m152_mul2]
+    dsimp only [m152_det2, m139_mobiusDet, m152_mul2]
     have hP1 : (M1.a * M2.a + M1.b * M2.c) * (M1.c * M2.b + M1.d * M2.d) =
         ((M1.a * M2.a) * (M1.c * M2.b) + (M1.b * M2.c) * (M1.d * M2.d)) +
         ((M1.a * M2.a) * (M1.d * M2.d) + (M1.b * M2.c) * (M1.c * M2.b)) := by
@@ -767,7 +767,7 @@ theorem m152_gl2_mobius_composition_and_determinant_multiplicativity
         (p * m152_mobius M2 x + q) * (M2.c * x + M2.d) =
         (p * M2.a + q * M2.c) * x + (p * M2.b + q * M2.d) := by
       intro p q
-      dsimp only [m152_mobius]
+      dsimp only [m152_mobius, m139_mobiusEval]
       rw [add_mul, mul_assoc p _ (M2.c * x + M2.d), div_mul_cancel _ hD2]
       rw [mul_add p (M2.a * x) M2.b, mul_add q (M2.c * x) M2.d]
       rw [← mul_assoc p M2.a x, ← mul_assoc q M2.c x]
@@ -782,7 +782,7 @@ theorem m152_gl2_mobius_composition_and_determinant_multiplicativity
       dsimp only [m152_mul2]
       exact (hLin M1.a M1.b).symm
     have hMobEq : m152_mobius M1 (m152_mobius M2 x) = m152_mobius (m152_mul2 M1 M2) x := by
-      dsimp only [m152_mobius]
+      dsimp only [m152_mobius, m139_mobiusEval]
       change (M1.a * m152_mobius M2 x + M1.b) / (M1.c * m152_mobius M2 x + M1.d) =
         ((m152_mul2 M1 M2).a * x + (m152_mul2 M1 M2).b) /
         ((m152_mul2 M1 M2).c * x + (m152_mul2 M1 M2).d)
@@ -826,7 +826,7 @@ theorem m152_gl2_mobius_composition_and_determinant_multiplicativity
         rw [add_add_add_comm (Ra * RL) (Ra * Rp + Ra * Rb) (Rp * RL) (Rp * Rb), ← add_mul Ra Rp RL]
       rw [hCoeff]
     have hZin : V_in / I_in = m152_mobius (m152_tStageMatrix Ra Rp Rb) RL := by
-      dsimp only [m152_mobius, m152_tStageMatrix]
+      dsimp only [m152_mobius, m139_mobiusEval, m152_tStageMatrix]
       apply (eq_div_iff_mul_eq hDen).mpr
       apply eq_of_mul_right_cancel hIin
       rw [mul_assoc (1 * RL + (Rp + Rb)) (V_in / I_in) I_in, div_mul_cancel V_in hIin]
@@ -853,7 +853,7 @@ theorem m152_arbitrary_k_stage_cascade_nondegenerate_induction
       have hDet0 : (∀ (k : Nat), m152_det2 (stages k) ≠ 0) →
           m152_det2 (m152_cascadeGL2 stages 0) ≠ 0 := by
         intro _
-        dsimp only [m152_cascadeGL2, m152_det2, m152_id2]
+        dsimp only [m152_cascadeGL2, m152_det2, m139_mobiusDet, m152_id2]
         rw [mul_one, mul_zero, sub_zero]
         exact ne_of_gt OrderedField.zero_lt_one
       have hEval0 : ∀ (x : F),
@@ -861,7 +861,7 @@ theorem m152_arbitrary_k_stage_cascade_nondegenerate_induction
           ((m152_cascadeGL2 stages 0).c * x + (m152_cascadeGL2 stages 0).d ≠ 0 ∧
            m152_cascadeEval stages 0 x = m152_mobius (m152_cascadeGL2 stages 0) x) := by
         intro x _
-        dsimp only [m152_cascadeGL2, m152_cascadeEval, m152_mobius, m152_id2]
+        dsimp only [m152_cascadeGL2, m152_cascadeEval, m152_mobius, m139_mobiusEval, m152_id2]
         rw [zero_mul, zero_add, one_mul, add_zero]
         have h1Ne : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
         have hxDiv1 : x = x / 1 :=
@@ -914,7 +914,7 @@ theorem m152_mobius_difference_identity
   have hDenNe : (M.c * x + M.d) * (M.c * y + M.d) ≠ 0 := mul_ne_zero hx hy
   have hDiff : m152_mobius M x - m152_mobius M y =
       (m152_det2 M * (x - y)) / ((M.c * x + M.d) * (M.c * y + M.d)) := by
-    dsimp only [m152_mobius, m152_det2]
+    dsimp only [m152_mobius, m139_mobiusEval, m152_det2, m139_mobiusDet]
     apply (eq_div_iff_mul_eq hDenNe).mpr
     rw [mul_sub]
     have hL1 : ((M.c * x + M.d) * (M.c * y + M.d)) * ((M.a * x + M.b) / (M.c * x + M.d)) =
@@ -1301,7 +1301,6 @@ theorem m152_universal_four_node_ring_one_cycle_deadbeat
       rw [h11, hm11, hAvgPair 1 (-1), hAvgPair (-1) 1]
       dsimp only
       rw [add_neg_cancel, neg_add_cancel, m152_zero_div]
-    have _ := hE
     rw [hEqDip]
     dsimp only [m152_fourEnergy2]
     rw [m152_sq_zero, mul_zero, add_zero, add_zero]
@@ -1996,7 +1995,7 @@ theorem m152_wave11_sixteen_realm_grand_rational_master_witness
         rw [m152_det2_tStage]
         exact ne_of_gt (sq_pos_of_ne_zero (ne_of_gt hn1000Pos))
     | succ _ =>
-        dsimp only [stages, m152_det2]
+        dsimp only [stages, m152_det2, m139_mobiusDet]
         rw [mul_one, mul_zero, sub_zero]
         exact two_ne_zero
   have hValid2 : ∀ (x : F), (0 : F) < x → m152_AllStagesValid stages 2 x := by
@@ -2142,5 +2141,42 @@ theorem m152_wave11_sixteen_realm_grand_rational_master_witness
   have hDip := (m152_cascaded_boucherot_gyrator_and_absorptive_notch_fault_firewall
     h1Ne0 hn1000Pos).2 1 h1Ne0
   exact ⟨hBlind, hOutDAC, hL2ltM, hBusDetPos, hMltSym, hRing4000, hOpen4000, hDip⟩
+
+
+/-- **Lemma W2-S06.3 (`m152_gf5_walsh_hadamard_parseval_and_ntt_ripple_null`)**:
+    Lifts `M145`'s 4-node Walsh–Hadamard Parseval energy identity to `GF5` and fuses it
+    with `M186`'s primitive 4th-root-of-unity (`GF5.z2`) ripple extinction `1 + 2 + 4 + 3 = 0`. -/
+theorem m152_gf5_walsh_hadamard_parseval_and_ntt_ripple_null (v1 v2 v3 v4 : GF5) :
+    let s0 := (v1 + v2) + (v3 + v4)
+    let s1 := (v1 - v2) + (v3 - v4)
+    let s2 := (v1 + v2) - (v3 + v4)
+    let s3 := (v1 - v2) - (v3 - v4)
+    (GF5.z4 * ((v1 * v1 + v2 * v2) + (v3 * v3 + v4 * v4)) =
+      (s0 * s0 + s1 * s1) + (s2 * s2 + s3 * s3)) ∧
+    (GF5.z1 + GF5.z2 + GF5.z2 * GF5.z2 + (GF5.z2 * GF5.z2) * GF5.z2 = GF5.z0) := by
+  refine ⟨?_, rfl⟩
+  cases v1 <;> cases v2 <;> cases v3 <;> cases v4 <;> rfl
+
+/-- **Lemma W2-S06.5 (`m152_m136_m145_unified_braid_deadbeat_bridge`)**:
+    Unites `W06a`'s `M136` charge conservation, `W06`'s `M145` Walsh–Hadamard ring
+    deadbeat collapse, and `W06`'s `M152` `GL(2, F)` Möbius determinant multiplicativity
+    (via `M139`'s deduplicated `m139_mobiusDet`). -/
+theorem m152_m136_m145_unified_braid_deadbeat_bridge
+    {F : Type u} [OrderedField F]
+    (C4 : F) (hC4 : (0 : F) < C4) (s4 : m145_Cap4State F)
+    (M1 M2 : m152_GL2 F) :
+    (cap3TotalQ ⟨C4, C4, C4⟩ (share12 ⟨C4, C4, C4⟩ ⟨s4.v1, s4.v2, s4.v3⟩) =
+      cap3TotalQ ⟨C4, C4, C4⟩ ⟨s4.v1, s4.v2, s4.v3⟩) ∧
+    ((m145_ringCycle s4).v1 = m145_equilMean s4 ∧
+      m145_quadrupoleMode (m145_ringCycle s4) = 0) ∧
+    (m152_det2 (m152_mul2 M1 M2) = m152_det2 M1 * m152_det2 M2) := by
+  have h136 := (m136_emergent_pairwise_global_charge_and_joule_heat
+    ⟨C4, C4, C4⟩ ⟨s4.v1, s4.v2, s4.v3⟩ hC4 hC4 hC4).1
+  have h145d := m145_wrap_around_ring_exact_one_cycle_deadbeat_collapse C4 s4
+  have h152 := (m152_gl2_mobius_composition_and_determinant_multiplicativity M1 M2).1
+  exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h152⟩
+
+#print axioms m152_gf5_walsh_hadamard_parseval_and_ntt_ripple_null
+#print axioms m152_m136_m145_unified_braid_deadbeat_bridge
 
 end M152Wave11SixteenRealmMasterSynthesisModule

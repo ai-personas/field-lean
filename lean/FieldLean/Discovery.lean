@@ -8,16 +8,17 @@ structure Config where
   modules : Array Name := #[]
   jsonPath : Option String := none
   maxListPrint : Nat := 30
+  strictAudit : Bool := false
   deriving Repr
 
 partial def parseArgs (args : List String) (cfg : Config := {}) : Except String Config :=
   match args with
   | [] =>
-    let mods := if cfg.modules.isEmpty then #[`FieldLean.Categorical] else cfg.modules
+    let mods := if cfg.modules.isEmpty then #[`FieldLean.All] else cfg.modules
     .ok { cfg with modules := mods }
   | "--module" :: m :: rest =>
     let modName := m.toName
-    let resolved := if modName == `FieldLean then `FieldLean.Categorical else modName
+    let resolved := if modName == `FieldLean then `FieldLean.All else modName
     parseArgs rest { cfg with modules := cfg.modules.push resolved }
   | "--json" :: path :: rest =>
     parseArgs rest { cfg with jsonPath := some path }
@@ -25,10 +26,12 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     match nStr.toNat? with
     | some n => parseArgs rest { cfg with maxListPrint := n }
     | none => .error s!"Invalid integer for --max-print: {nStr}"
+  | "--strict-audit" :: rest =>
+    parseArgs rest { cfg with strictAudit := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit]"
 
 private def isCoreStdModule (modName : Name) : Bool :=
   let root := modName.getRoot
@@ -160,6 +163,17 @@ private def categoricalInterfaces : List (String × Name) :=
   , ("UnivOpenRel",         `AxiomaticCircuits.UnivOpenRel)
   ]
 
+private def stockCategoricalInterfaces : List (String × Name) :=
+  [ ("m186a_StockCatalog",            `AxiomaticCircuits.m186a_StockCatalog)
+  , ("m186j_SpecECat",                `AxiomaticCircuits.m186j_SpecECat)
+  , ("m186j_StockNetECat",            `AxiomaticCircuits.m186j_StockNetECat)
+  , ("m186j_compileStockFunctor",     `AxiomaticCircuits.m186j_compileStockFunctor)
+  , ("m186a_stockRealizationFunctor", `AxiomaticCircuits.m186a_stockRealizationFunctor)
+  , ("disc_m186_SpecECat",            `AxiomaticCircuits.disc_m186_SpecECat)
+  , ("disc_m186_StockNetECat",        `AxiomaticCircuits.disc_m186_StockNetECat)
+  , ("disc_m186_compileStockFunctor", `AxiomaticCircuits.disc_m186_compileStockFunctor)
+  ]
+
 private def collectConclusionHeads (e : Expr) : Array Name :=
   let rec go (x : Expr) : Array Name :=
     match x with
@@ -220,9 +234,76 @@ private def shortName (n : Name) : String :=
 private def sortStrings (arr : Array String) : Array String :=
   arr.qsort (· < ·)
 
-private def isAxiomSuspicious (ax : Name) : Bool :=
-  let _ := ax
+private def isAxiomSuspicious (_ax : Name) : Bool :=
   true
+
+private def stripMeta : Expr → Expr
+  | .mdata _ e => stripMeta e
+  | .app f a => .app (stripMeta f) (stripMeta a)
+  | .lam n d b bi => .lam n (stripMeta d) (stripMeta b) bi
+  | .forallE n d b bi => .forallE n (stripMeta d) (stripMeta b) bi
+  | .letE n t v b nd => .letE n (stripMeta t) (stripMeta v) (stripMeta b) nd
+  | .proj s i e => .proj s i (stripMeta e)
+  | e => e
+
+private def splitAndConjuncts : Expr → List Expr
+  | .mdata _ e => splitAndConjuncts e
+  | .app (.app (.const ``And _) a) b => splitAndConjuncts a ++ splitAndConjuncts b
+  | e => [e]
+
+private def isCompilerDupNoise (n : Name) : Bool :=
+  let s := n.toString
+  (s.splitOn ".proof_").length > 1 ||
+  (s.splitOn ".eq_").length > 1 ||
+  (s.splitOn ".match_").length > 1 ||
+  s.endsWith ".inj" || s.endsWith ".injEq" ||
+  s.endsWith ".casesOn" || s.endsWith ".recOn" || s.endsWith ".rec"
+
+private def isCoreFieldProjDupGroup (env : Environment) (ns : Array Name) : Bool :=
+  (ns.all fun n =>
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      if h : idx.toNat < env.header.moduleNames.size then
+        env.header.moduleNames[idx.toNat] == `FieldLean.Core
+      else false
+    | none => false) &&
+  (ns.any fun n =>
+    let s := shortName n
+    env.isProjectionFn n || s.startsWith "OrderedField." || s.startsWith "NonOrderedField." || isStructProjLike env n)
+
+private def extractTrackPrefix (n : Name) : Option String :=
+  let s := shortName n
+  let parts := s.splitOn "_"
+  match parts with
+  | p :: _ :: _ =>
+    if (p.startsWith "m" || p.startsWith "t") && p.length >= 2 then
+      let digits := p.drop 1
+      if !digits.isEmpty && digits.all Char.isDigit then
+        some s!"{p}_"
+      else none
+    else none
+  | _ => none
+
+private def checkUnusedAndEchoedHyps (ty val : Expr) : Bool × Bool :=
+  let rec go (t v : Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool :=
+    match t, v with
+    | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
+      let domS := stripMeta dom
+      let isPropDom := domS.isProp
+      let isExplicitProp := bi == .default && isPropDom
+      let unusedNow := hasUnused || (isExplicitProp && !vbody.hasLooseBVar 0)
+      let hypsNow := if isExplicitProp then domS :: propHyps else propHyps
+      go tbody vbody hypsNow unusedNow
+    | .forallE _ dom tbody bi, _ =>
+      let domS := stripMeta dom
+      let isExplicitProp := bi == .default && domS.isProp
+      let hypsNow := if isExplicitProp then domS :: propHyps else propHyps
+      go tbody v hypsNow hasUnused
+    | _, _ =>
+      let conjs := splitAndConjuncts t
+      let echoed := propHyps.any fun h => conjs.any fun c => c == h
+      (hasUnused, echoed)
+  go (stripMeta ty) val [] false
 
 private def mkMorphismChains (entries : Array (String × Array String × Array String)) :
     Array (String × String × String) := Id.run do
@@ -245,6 +326,7 @@ private def mkMorphismChains (entries : Array (String × Array String × Array S
 end FieldLeanDiscovery
 
 open FieldLeanDiscovery in
+set_option maxRecDepth 2048 in
 def main (args : List String) : IO UInt32 := do
   let cfg ← match parseArgs args with
     | .ok c => pure c
@@ -363,6 +445,20 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    {src} --[{mid}]--> {dst}"
 
   -- ==========================================================================
+  -- PASS 2b: Categorical COTS-Stock Interface Tracker (M186)
+  -- ==========================================================================
+  let mut stockIfaceCounts : Std.HashMap String Nat := {}
+  for (_, ci) in publicAll do
+    let used := ci.type.getUsedConstants
+    for (lbl, nm) in stockCategoricalInterfaces do
+      if used.contains nm then
+        stockIfaceCounts := stockIfaceCounts.insert lbl (stockIfaceCounts.getD lbl 0 + 1)
+  IO.println ""
+  IO.println s!"[Pass 2b: CategoricalStockTracker]"
+  for (lbl, _) in stockCategoricalInterfaces do
+    IO.println s!"    {lbl}: {stockIfaceCounts.getD lbl 0}"
+
+  -- ==========================================================================
   -- PASS 3: Multi-System Carrier Coverage & Duality Matrix
   -- ==========================================================================
   let mut carrierCounts : Std.HashMap String Nat := {}
@@ -448,12 +544,82 @@ def main (args : List String) : IO UInt32 := do
     for (nm, axs) in axiomViolations.take 20 do
       IO.println s!"    ! {nm}: {String.intercalate ", " axs.toList}"
 
+  -- ==========================================================================
+  -- PASS 5: Kernel Proof-Term & Graph Hygiene Audit
+  --   1) unusedPropHyps: explicit Prop hypothesis ignored by proof term
+  --   2) echoedHyps: conclusion And-conjunct alpha-equal to explicit Prop hyp
+  --   3) duplicateTypeGroups: >= 2 public user theorems with identical stripMeta type
+  --      (excluding compiler aux & OrderedField/NonOrderedField FieldLean.Core pairs)
+  --   4) zeroCrossEdgePrefixes: mXX_/tXX_ prefixes with 0 cross-module incoming edges
+  -- ==========================================================================
+  let mut unusedPropHyps : Array String := #[]
+  let mut echoedHyps : Array String := #[]
+  let mut byType : Std.HashMap Expr (Array Name) := {}
+  let mut prefixCrossIn : Std.HashMap String Nat := {}
+  let mut prefixSeen : Std.HashSet String := {}
+
+  let modIdxOf : Name → Option Nat := fun n =>
+    (env.getModuleIdxFor? n).map (·.toNat)
+
+  for (n, ci) in publicTheorems do
+    let sn := shortName n
+    if !isCompilerDupNoise n then
+      if let some v := ci.value? then
+        let (hasUnused, hasEchoed) := checkUnusedAndEchoedHyps ci.type v
+        if hasUnused then unusedPropHyps := unusedPropHyps.push sn
+        if hasEchoed then echoedHyps := echoedHyps.push sn
+      let tKey := stripMeta ci.type
+      byType := byType.insert tKey ((byType.getD tKey #[]).push n)
+    if let some pfx := extractTrackPrefix n then
+      prefixSeen := prefixSeen.insert pfx
+      if !(prefixCrossIn.contains pfx) then
+        prefixCrossIn := prefixCrossIn.insert pfx 0
+
+  for (n, ci) in publicAll do
+    let srcMod := modIdxOf n
+    let mut seenDeps : Std.HashSet Name := {}
+    for d in collectDirectDeps ci do
+      if d != n && publicSet.contains d && !seenDeps.contains d then
+        seenDeps := seenDeps.insert d
+        let dstMod := modIdxOf d
+        if srcMod != dstMod then
+          if let some pfx := extractTrackPrefix d then
+            prefixCrossIn := prefixCrossIn.insert pfx (prefixCrossIn.getD pfx 0 + 1)
+
+  let mut duplicateTypeGroups : Array (Array String) := #[]
+  for (_, group) in byType.toList do
+    if group.size >= 2 && !isCoreFieldProjDupGroup env group then
+      duplicateTypeGroups := duplicateTypeGroups.push (sortStrings (group.map shortName))
+
+  let mut zeroCrossEdgePrefixes : Array String := #[]
+  for pfx in prefixSeen.toList do
+    if prefixCrossIn.getD pfx 0 == 0 then
+      zeroCrossEdgePrefixes := zeroCrossEdgePrefixes.push pfx
+  zeroCrossEdgePrefixes := sortStrings zeroCrossEdgePrefixes
+
+  IO.println ""
+  IO.println s!"[Pass 5: KernelAuditPass]"
+  IO.println s!"  unusedPropHyps        : {unusedPropHyps.size}"
+  IO.println s!"  echoedHyps            : {echoedHyps.size}"
+  IO.println s!"  duplicateTypeGroups   : {duplicateTypeGroups.size}"
+  IO.println s!"  zeroCrossEdgePrefixes : {zeroCrossEdgePrefixes.size}"
+  for nm in unusedPropHyps.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [unusedPropHyp] {nm}"
+  for nm in echoedHyps.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [echoedHyp] {nm}"
+  for grp in duplicateTypeGroups.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [dupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
+  for pfx in zeroCrossEdgePrefixes.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [zeroCrossEdge] {pfx}"
+
   -- Optional JSON report
   if let some path := cfg.jsonPath then
     let carrierEntries := carrierSpecs.map fun (lbl, _) =>
       s!"    {jsonStr lbl}: {carrierCounts.getD lbl 0}"
     let ifaceEntries := categoricalInterfaces.map fun (lbl, _) =>
       s!"    {jsonStr lbl}: {ifaceCounts.getD lbl 0}"
+    let stockEntries := stockCategoricalInterfaces.map fun (lbl, _) =>
+      s!"    {jsonStr lbl}: {stockIfaceCounts.getD lbl 0}"
     let chainEntries := chains.map fun (s, m, d) =>
       s!"    \{\"from\": {jsonStr s}, \"via\": {jsonStr m}, \"to\": {jsonStr d}}"
     let violationEntries := axiomViolations.map fun (nm, axs) =>
@@ -462,63 +628,77 @@ def main (args : List String) : IO UInt32 := do
       s!"    \{\"name\": {jsonStr (shortName nm)}, \"in_degree\": {deg}}"
     let topOutEntries := topOut.map fun (nm, deg) =>
       s!"    \{\"name\": {jsonStr (shortName nm)}, \"out_degree\": {deg}}"
+    let dupEntries := duplicateTypeGroups.map jsonStrArray
     let elapsedMs := (← IO.monoMsNow) - startMs
-    let json := String.intercalate "\n"
-      [ "{"
-      , s!"  \"modules\": {jsonStrArray (cfg.modules.map toString)},"
-      , s!"  \"elapsed_ms\": {elapsedMs},"
-      , s!"  \"public_constants\": {publicAll.size},"
-      , s!"  \"project_total_constants\": {projectAllConstants.size},"
-      , s!"  \"project_private_constants\": {privateCount},"
-      , s!"  \"public_theorems\": {publicTheorems.size},"
-      , s!"  \"public_definitions\": {publicDefs.size},"
-      , "  \"pass1_order_free_lifter\": {"
-      , s!"    \"ordered_field_theorems\": {orderedFieldThms},"
-      , s!"    \"order_free_count\": {orderFreeThms.size},"
-      , s!"    \"order_dependent_count\": {orderDependentThms.size},"
-      , s!"    \"order_free_theorems\": {jsonStrArray orderFreeThms}"
-      , "  },"
-      , "  \"pass2_categorical_composer\": {"
-      , s!"    \"declarations_count\": {catTotalDecls},"
-      , "    \"interface_counts\": {"
-      , String.intercalate ",\n" ifaceEntries
-      , "    },"
-      , "    \"sample_chains\": ["
-      , String.intercalate ",\n" chainEntries.toList
-      , "    ]"
-      , "  },"
-      , "  \"pass3_multi_system_matrix\": {"
-      , "    \"carrier_counts\": {"
-      , String.intercalate ",\n" carrierEntries
-      , "    },"
-      , s!"    \"multi_carrier_bridge_theorems\": {multiCarrierCount},"
-      , s!"    \"carrier_free_theorems\": {carrierFreeCount},"
-      , s!"    \"duality_gap_liftable_ordered_field\": {dualityGapLiftable}"
-      , "  },"
-      , "  \"pass4_zero_axiom_gate\": {"
-      , s!"    \"audited_constants\": {projectAllConstants.size},"
-      , s!"    \"audited_public_constants\": {publicAll.size},"
-      , s!"    \"audited_private_constants\": {privateCount},"
-      , s!"    \"violation_count\": {axiomViolations.size},"
-      , s!"    \"internal_edges\": {totalEdges},"
-      , "    \"violations\": ["
-      , String.intercalate ",\n" violationEntries.toList
-      , "    ],"
-      , "    \"top_in_degree\": ["
-      , String.intercalate ",\n" topInEntries.toList
-      , "    ],"
-      , "    \"top_out_degree\": ["
-      , String.intercalate ",\n" topOutEntries.toList
-      , "    ]"
-      , "  }"
-      , "}"
-      ]
+    let jsonHeader :=
+      "{\n" ++
+      s!"  \"modules\": {jsonStrArray (cfg.modules.map toString)},\n" ++
+      s!"  \"elapsed_ms\": {elapsedMs},\n" ++
+      s!"  \"public_constants\": {publicAll.size},\n" ++
+      s!"  \"project_total_constants\": {projectAllConstants.size},\n" ++
+      s!"  \"project_private_constants\": {privateCount},\n" ++
+      s!"  \"public_theorems\": {publicTheorems.size},\n" ++
+      s!"  \"public_definitions\": {publicDefs.size},\n"
+    let jsonP1 :=
+      "  \"pass1_order_free_lifter\": {\n" ++
+      s!"    \"ordered_field_theorems\": {orderedFieldThms},\n" ++
+      s!"    \"order_free_count\": {orderFreeThms.size},\n" ++
+      s!"    \"order_dependent_count\": {orderDependentThms.size},\n" ++
+      s!"    \"order_free_theorems\": {jsonStrArray orderFreeThms}\n" ++
+      "  },\n"
+    let jsonP2 :=
+      "  \"pass2_categorical_composer\": {\n" ++
+      s!"    \"declarations_count\": {catTotalDecls},\n" ++
+      "    \"interface_counts\": {\n" ++
+      String.intercalate ",\n" ifaceEntries ++ "\n    },\n" ++
+      "    \"stock_interface_counts\": {\n" ++
+      String.intercalate ",\n" stockEntries ++ "\n    },\n" ++
+      "    \"sample_chains\": [\n" ++
+      String.intercalate ",\n" chainEntries.toList ++ "\n    ]\n" ++
+      "  },\n"
+    let jsonP3 :=
+      "  \"pass3_multi_system_matrix\": {\n" ++
+      "    \"carrier_counts\": {\n" ++
+      String.intercalate ",\n" carrierEntries ++ "\n    },\n" ++
+      s!"    \"multi_carrier_bridge_theorems\": {multiCarrierCount},\n" ++
+      s!"    \"carrier_free_theorems\": {carrierFreeCount},\n" ++
+      s!"    \"duality_gap_liftable_ordered_field\": {dualityGapLiftable}\n" ++
+      "  },\n"
+    let jsonP4 :=
+      "  \"pass4_zero_axiom_gate\": {\n" ++
+      s!"    \"audited_constants\": {projectAllConstants.size},\n" ++
+      s!"    \"audited_public_constants\": {publicAll.size},\n" ++
+      s!"    \"audited_private_constants\": {privateCount},\n" ++
+      s!"    \"violation_count\": {axiomViolations.size},\n" ++
+      s!"    \"internal_edges\": {totalEdges},\n" ++
+      "    \"violations\": [\n" ++
+      String.intercalate ",\n" violationEntries.toList ++ "\n    ],\n" ++
+      "    \"top_in_degree\": [\n" ++
+      String.intercalate ",\n" topInEntries.toList ++ "\n    ],\n" ++
+      "    \"top_out_degree\": [\n" ++
+      String.intercalate ",\n" topOutEntries.toList ++ "\n    ]\n" ++
+      "  },\n"
+    let jsonP5 :=
+      "  \"pass5_kernel_audit\": {\n" ++
+      s!"    \"unused_prop_hyps_count\": {unusedPropHyps.size},\n" ++
+      s!"    \"echoed_hyps_count\": {echoedHyps.size},\n" ++
+      s!"    \"duplicate_type_groups_count\": {duplicateTypeGroups.size},\n" ++
+      s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
+      s!"    \"unused_prop_hyps\": {jsonStrArray unusedPropHyps},\n" ++
+      s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
+      s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
+      s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes}\n" ++
+      "  }\n}\n"
+    let json := jsonHeader ++ jsonP1 ++ jsonP2 ++ jsonP3 ++ jsonP4 ++ jsonP5
     IO.FS.writeFile path json
     IO.println s!"  JSON report written to: {path}"
 
   let endMs ← IO.monoMsNow
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
+    return 1
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty) then
+    IO.println "FAIL (--strict-audit): Kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."
   return 0

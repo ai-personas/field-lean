@@ -3856,7 +3856,6 @@ theorem m168_bezoutian_sylvester_minimization_discriminant_identity {F : Type u}
             _ = (b * R) * b := by rw [mul_comm R b]
             _ = b * (R * b) := mul_assoc b R b
         rw [hRb W.b2, hRb W.b0]
-      have _ := h0
       rw [hp1, hp2, ← sub_add_sub_comm, ← sub_add_sub_comm,
           ← sub_mul, ← sub_mul, ← mul_sub W.b2, ← mul_sub W.b0]
     -- 2) Δ_W(R) = c1(R)^2 - 4*c2(R)*c0(R) = A*R^2 + B*R + C:

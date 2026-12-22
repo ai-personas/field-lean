@@ -23,7 +23,9 @@ structure ExperimentalFieldComplex (F : Type u) [OrderedField F] (N0 N1 N2 : Nat
   divOp    : (Fin N1 → F) → (Fin N0 → F)
   curlOp   : (Fin N1 → F) → (Fin N2 → F)
   curlStar : (Fin N2 → F) → (Fin N1 → F)
-  -- Linear & cohomological properties of spatial integration operators:
+  -- Pointwise extensionality & linear/cohomological properties of spatial integration operators:
+  div_congr     : ∀ x y : Fin N1 → F, (∀ e : Fin N1, x e = y e) → ∀ v : Fin N0, divOp x v = divOp y v
+  curlStar_congr : ∀ H1 H2 : Fin N2 → F, (∀ f : Fin N2, H1 f = H2 f) → ∀ e : Fin N1, curlStar H1 e = curlStar H2 e
   div_add       : ∀ x y : Fin N1 → F, ∀ v : Fin N0, divOp (fun e => x e + y e) v = divOp x v + divOp y v
   curlStar_zero : ∀ e : Fin N1, curlStar (fun _ => 0) e = 0
   nilpotent_div_curlStar : ∀ H : Fin N2 → F, ∀ v : Fin N0, divOp (curlStar H) v = 0
@@ -39,9 +41,8 @@ theorem root_continuity_from_ampere_gauss {N0 N1 N2 : Nat}
     (h_gauss_rate     : ∀ v : Fin N0, X.divOp dD v = drho v) :
     ∀ v : Fin N0, drho v + X.divOp J v = 0 := by
   intro v
-  have h_eq : X.curlStar H = (fun e => J e + dD e) := funext h_ampere_maxwell
   have h0 : X.divOp (fun e => J e + dD e) v = 0 := by
-    rw [← h_eq]
+    rw [← X.div_congr (X.curlStar H) (fun e => J e + dD e) h_ampere_maxwell v]
     exact X.nilpotent_div_curlStar H v
   rw [X.div_add J dD v, h_gauss_rate v, add_comm] at h0
   exact h0
@@ -121,11 +122,11 @@ theorem root_ampere_nonzero_B {N0 N1 N2 : Nat}
     (h_ampere_unit : ∀ e : Fin N1, X.curlStar (fun f => B_u f / mu0) e = u e)
     (h_B_all_zero : ∀ f : Fin N2, B_u f = 0) :
     False := by
-  have hH0 : (fun f => B_u f / mu0) = (fun _ => (0 : F)) := by
-    funext f
+  have hH0 : ∀ f : Fin N2, B_u f / mu0 = (0 : F) := by
+    intro f
     rw [h_B_all_zero f, div_eq_mul_inv, zero_mul]
   have hu0 : u e0 = 0 := by
-    rw [← h_ampere_unit e0, hH0, X.curlStar_zero e0]
+    rw [← h_ampere_unit e0, X.curlStar_congr (fun f => B_u f / mu0) (fun _ => 0) hH0 e0, X.curlStar_zero e0]
   exact h_u_nz hu0
 
 /-- Raw physical & geometric measurements of a closed wire loop:

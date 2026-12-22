@@ -7,6 +7,7 @@ import FieldLean.Frontier.M183
 import FieldLean.Frontier.M184
 import FieldLean.Frontier.M185Part1
 import FieldLean.Frontier.M185
+import FieldLean.BottomUpDerivations
 
 set_option autoImplicit false
 
@@ -170,9 +171,262 @@ Kernel `#print axioms` audit covering 100% of public theorems across:
 
 namespace AxiomaticCircuits
 
-/-- Zero-axiom certificate witness confirming complete M178..M185 public theorem audit. -/
-theorem frontier_m178_to_m185_complete_axiom_audit_witness : True := trivial
+universe u
+
+private theorem s09_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b := by
+  have h1 : (0 : F) < b - a := by
+    rw [sub_eq_add_neg]
+    have hx := OrderedField.add_lt_add_left h (-a)
+    rw [neg_add_cancel, add_comm (-a) b] at hx
+    exact hx
+  have h2 : (0 : F) < c * (b - a) := OrderedField.mul_pos hc h1
+  rw [mul_sub, sub_eq_add_neg] at h2
+  have h3 := OrderedField.add_lt_add_left h2 (c * a)
+  rw [add_zero, add_comm (c * b) (-(c * a)), ← add_assoc, add_neg_cancel, zero_add] at h3
+  exact h3
+
+private theorem s09_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
+  rw [mul_comm a c, mul_comm b c]
+  exact s09_mul_lt_mul_of_pos_left h hc
+
+private theorem s09_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
+    (0 : F) < inv a := by
+  have hne : a ≠ 0 := ne_of_gt ha
+  cases OrderedField.lt_trichotomy 0 (inv a) with
+  | inl hpos => exact hpos
+  | inr hrest =>
+    cases hrest with
+    | inl heq =>
+      have h1 : (1 : F) = 0 := by rw [← mul_inv_cancel hne, ← heq, mul_zero]
+      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1)
+    | inr hneg =>
+      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
+      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
+      rw [mul_neg, mul_inv_cancel hne] at hm
+      have h10 := OrderedField.add_lt_add_left hm 1
+      rw [add_zero, add_neg_cancel] at h10
+      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one h10))
+
+private theorem s09_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    inv (a * b) = inv b * inv a := by
+  have hab : a * b ≠ 0 := by
+    intro h0
+    have h1 : inv b * (inv a * (a * b)) = inv b * (inv a * 0) := by rw [h0]
+    rw [← mul_assoc (inv a) a b, inv_mul_cancel ha, one_mul,
+        inv_mul_cancel hb, mul_zero, mul_zero] at h1
+    exact ne_of_gt OrderedField.zero_lt_one h1
+  have h1 : (a * b) * (inv b * inv a) = 1 := by
+    calc (a * b) * (inv b * inv a)
+        = a * ((b * inv b) * inv a) := by rw [mul_assoc a b _, mul_assoc b (inv b) _]
+      _ = a * (1 * inv a) := by rw [mul_inv_cancel hb]
+      _ = a * inv a := by rw [one_mul]
+      _ = 1 := mul_inv_cancel ha
+  have h2 : inv (a * b) * ((a * b) * (inv b * inv a)) = inv (a * b) * 1 := by rw [h1]
+  rw [← mul_assoc, inv_mul_cancel hab, one_mul, mul_one] at h2
+  exact h2.symm
+
+/-- **COTS-Stock Lemma 1 (`frontier_cots_stock_unified_boucherot_short_firewall_ratio`)**:
+    Unifies the `M183` electrocaloric pinhole, `M184` emergent cooler, and `M185` Casimir
+    tile Boucherot short-circuit firewall with `M186` COTS-stock Boucherot tank realization. -/
+theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
+    {F : Type u} [OrderedField F]
+    (V_bus X R_short : F)
+    (hV : V_bus ≠ 0) (hR : (0 : F) < R_short) (hRX : R_short < X) :
+    (sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short) ∧
+    (1 : F) < sq (X / R_short) ∧
+    R_short * sq (V_bus / X) < sq V_bus / R_short := by
+  have hX : (0 : F) < X := OrderedField.lt_trans hR hRX
+  have hR_ne : R_short ≠ 0 := ne_of_gt hR
+  have hX_ne : X ≠ 0 := ne_of_gt hX
+  have h183 := m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+    (F := F) 0 (fun p => Fin.elim0 p) (fun p => Fin.elim0 p)
+    (fun p => Fin.elim0 p) V_bus X R_short hV hX hR
+  have h_ratio : (sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short) := h183.2.1
+  have h_gt1 : (1 : F) < sq (X / R_short) := by
+    have hq_gt1 : (1 : F) < X / R_short := by
+      have h := s09_mul_lt_mul_of_pos_right hRX (s09_inv_pos hR)
+      rw [mul_inv_cancel hR_ne, ← div_eq_mul_inv] at h
+      exact h
+    have hq_pos : (0 : F) < X / R_short := OrderedField.lt_trans OrderedField.zero_lt_one hq_gt1
+    have h := s09_mul_lt_mul_of_pos_left hq_gt1 hq_pos
+    rw [mul_one] at h
+    exact OrderedField.lt_trans hq_gt1 h
+  have h_bouch_pos : (0 : F) < R_short * sq (V_bus / X) := by
+    have hq_ne : V_bus / X ≠ 0 := by
+      intro h0
+      have h1 : (V_bus / X) * X = 0 * X := by rw [h0]
+      rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel hX_ne, mul_one, zero_mul] at h1
+      exact hV h1
+    have hq2 : (0 : F) < sq (V_bus / X) := by
+      cases OrderedField.lt_trichotomy 0 (V_bus / X) with
+      | inl hp => unfold sq; exact OrderedField.mul_pos hp hp
+      | inr hrest =>
+        cases hrest with
+        | inl heq => exact False.elim (hq_ne heq.symm)
+        | inr hn =>
+          have hnp : (0 : F) < -(V_bus / X) := neg_pos_of_neg hn
+          have hsq : sq (V_bus / X) = (-(V_bus / X)) * (-(V_bus / X)) := by
+            unfold sq; rw [neg_mul_neg]
+          rw [hsq]; exact OrderedField.mul_pos hnp hnp
+    exact OrderedField.mul_pos hR hq2
+  have h_lt : R_short * sq (V_bus / X) < sq V_bus / R_short := by
+    have h1 := s09_mul_lt_mul_of_pos_right h_gt1 h_bouch_pos
+    rw [one_mul, ← h_ratio] at h1
+    have h_cancel : ((sq V_bus / R_short) / (R_short * sq (V_bus / X))) *
+                    (R_short * sq (V_bus / X)) = sq V_bus / R_short := by
+      rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel (ne_of_gt h_bouch_pos), mul_one]
+    rw [h_cancel] at h1
+    exact h1
+  exact ⟨h_ratio, h_gt1, h_lt⟩
+
+/-- **COTS-Stock Lemma 2 (`frontier_cots_stock_weil_2jet_stationary_tolerance_shielding`)**:
+    Connects `M185`'s Weil 2-jet algebra `m185_i_Jet2 K` (`K[ε]/(ε³)`) to `M186`'s
+    quadratic tolerance-shielding law (`c1 = 0`, `c2 = -δ²`). -/
+theorem frontier_cots_stock_weil_2jet_stationary_tolerance_shielding
+    {K : Type u} [NonOrderedField K] (δ : K) :
+    let j_pos : m185_i_Jet2 K := ⟨NonOrderedField.one, δ, NonOrderedField.zero⟩
+    let j_neg : m185_i_Jet2 K := ⟨NonOrderedField.one, -δ, NonOrderedField.zero⟩
+    (j_pos * j_neg).c0 = NonOrderedField.one ∧
+    (j_pos * j_neg).c1 = NonOrderedField.zero ∧
+    (j_pos * j_neg).c2 = -(δ * δ) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_⟩
+  · show (NonOrderedField.one : K) * NonOrderedField.one = NonOrderedField.one
+    exact NonOrderedField.mul_one NonOrderedField.one
+  · show (NonOrderedField.one : K) * (-δ) + δ * NonOrderedField.one = NonOrderedField.zero
+    rw [NonOrderedField.one_mul, NonOrderedField.mul_one,
+        NonOrderedField.add_comm, NonOrderedField.add_neg_cancel]
+  · show (NonOrderedField.one : K) * NonOrderedField.zero + δ * (-δ) +
+         NonOrderedField.zero * NonOrderedField.one = -(δ * δ)
+    rw [NonOrderedField.one_mul, NonOrderedField.zero_add,
+        NonOrderedField.mul_one, NonOrderedField.add_zero]
+    have h : δ * δ + δ * (-δ) = NonOrderedField.zero := by
+      rw [← NonOrderedField.mul_add, NonOrderedField.add_neg_cancel]; exact NonOrderedField.mul_zero δ
+    have h2 : -(δ * δ) + (δ * δ + δ * (-δ)) = -(δ * δ) + NonOrderedField.zero := by rw [h]
+    rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+        NonOrderedField.zero_add, NonOrderedField.add_zero] at h2
+    exact h2
+
+/-- **COTS-Stock Lemma 3 (`frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival`)**:
+    Moore–Shannon 2×2 quad-stock resistor realization: exact nominal invariance,
+    4× per-element power derating, and single-open fault survival. -/
+theorem frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
+    {F : Type u} [OrderedField F] (R I : F) (hR : (0 : F) < R) :
+    let two : F := (1 : F) + 1
+    let R_par : F := (R * R) / (R + R)
+    let R_quad : F := R_par + R_par
+    let R_single_open : F := R + R_par
+    let P_total : F := sq I * R
+    let P_elem : F := sq (I / two) * R
+    R_quad = R ∧
+    P_elem = P_total / (two * two) ∧
+    R_single_open = ((1 : F) + (1 : F) / two) * R ∧
+    R < R_single_open := by
+  dsimp only
+  have h2_pos : (0 : F) < (1 : F) + 1 :=
+    add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h2_ne : (1 : F) + 1 ≠ 0 := ne_of_gt h2_pos
+  have hR_ne : R ≠ 0 := ne_of_gt hR
+  have hRR : R + R = ((1 : F) + 1) * R := by rw [add_mul, one_mul]
+  have h_par : (R * R) / (R + R) = R / ((1 : F) + 1) := by
+    rw [hRR, div_eq_mul_inv, s09_mul_inv_rev ((1 : F) + 1) R h2_ne hR_ne]
+    calc (R * R) * (inv R * inv ((1 : F) + 1))
+        = (R * (R * inv R)) * inv ((1 : F) + 1) := by
+          rw [mul_assoc R R _, ← mul_assoc R (inv R) _, ← mul_assoc]
+      _ = (R * 1) * inv ((1 : F) + 1) := by rw [mul_inv_cancel hR_ne]
+      _ = R / ((1 : F) + 1) := by rw [mul_one, div_eq_mul_inv]
+  have h_quad : (R * R) / (R + R) + (R * R) / (R + R) = R := by
+    rw [h_par, div_eq_mul_inv]
+    calc R * inv ((1 : F) + 1) + R * inv ((1 : F) + 1)
+        = (R + R) * inv ((1 : F) + 1) := by rw [← add_mul]
+      _ = (R * ((1 : F) + 1)) * inv ((1 : F) + 1) := by rw [hRR, mul_comm ((1 : F) + 1) R]
+      _ = R * (((1 : F) + 1) * inv ((1 : F) + 1)) := by rw [mul_assoc]
+      _ = R * 1 := by rw [mul_inv_cancel h2_ne]
+      _ = R := mul_one R
+  have h_pow : sq (I / ((1 : F) + 1)) * R = (sq I * R) / (((1 : F) + 1) * ((1 : F) + 1)) := by
+    unfold sq
+    rw [div_eq_mul_inv, div_eq_mul_inv, s09_mul_inv_rev ((1 : F) + 1) ((1 : F) + 1) h2_ne h2_ne]
+    calc ((I * inv ((1 : F) + 1)) * (I * inv ((1 : F) + 1))) * R
+        = ((I * I) * (inv ((1 : F) + 1) * inv ((1 : F) + 1))) * R := by
+          congr 1
+          rw [mul_assoc I _ _, ← mul_assoc (inv ((1 : F) + 1)) I _,
+              mul_comm (inv ((1 : F) + 1)) I, mul_assoc I _ _, ← mul_assoc]
+      _ = ((I * I) * R) * (inv ((1 : F) + 1) * inv ((1 : F) + 1)) := by
+          rw [mul_assoc (I * I), mul_comm (inv ((1 : F) + 1) * _) R, ← mul_assoc]
+  have h_open : R + (R * R) / (R + R) = ((1 : F) + (1 : F) / ((1 : F) + 1)) * R := by
+    rw [h_par, add_mul, one_mul, div_eq_mul_inv, div_eq_mul_inv, one_mul, mul_comm R]
+  have h_lt : R < R + (R * R) / (R + R) := by
+    have hpar_pos : (0 : F) < R / ((1 : F) + 1) := by
+      rw [div_eq_mul_inv]; exact OrderedField.mul_pos hR (s09_inv_pos h2_pos)
+    rw [h_par]
+    have h := OrderedField.add_lt_add_left hpar_pos R
+    rw [add_zero] at h; exact h
+  exact ⟨h_quad, h_pow, h_open, h_lt⟩
+
+/-- **COTS-Stock Lemma 4 (`frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge`)**:
+    Connects `M183/M184/M185`'s `m177_nPortGyratorBank` to `M186` Antoniou COTS gyrator
+    inductance synthesis (`Z_in * Z_load = X_c²`) and lossless open-port power conservation. -/
+theorem frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
+    {F : Type u} [OrderedField F] (N : Nat)
+    (X_c Z_load : Fin N → ComplexExt F)
+    (hXc : ∀ p : Fin N, X_c p ≠ ComplexExt.zero)
+    (hZl : ∀ p : Fin N, Z_load p ≠ ComplexExt.zero) :
+    m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+    (∀ p : Fin N,
+      (NonOrderedField.sq (X_c p) / Z_load p) * Z_load p = NonOrderedField.sq (X_c p)) := by
+  have h_lossless : m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) :=
+    (m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+      (F := F) N X_c Z_load hXc (1 : F) (1 : F) (1 : F)
+      (ne_of_gt OrderedField.zero_lt_one)
+      OrderedField.zero_lt_one OrderedField.zero_lt_one).1.1
+  have h_inv : ∀ p : Fin N,
+      (NonOrderedField.sq (X_c p) / Z_load p) * Z_load p = NonOrderedField.sq (X_c p) := by
+    intro p
+    rw [NonOrderedField.div_def, NonOrderedField.mul_assoc,
+        NonOrderedField.inv_mul_cancel (hZl p), NonOrderedField.mul_one]
+  exact ⟨h_lossless, h_inv⟩
+
+/-- Non-trivial zero-axiom certificate witness coupling `BottomUpDerivations` (`M178` convex
+    mixing separation work, `M183` two-bath Fourier entropy production, `M184` parametric
+    Manley–Rowe photon-flux conservation) directly with `M178–M185` frontier theorems. -/
+theorem frontier_m178_to_m185_complete_axiom_audit_witness
+    {F : Type u} [OrderedField F]
+    {K_field : Type u} [NonOrderedField K_field]
+    (α_mix c1 c2 : F) (hα_mix : (0 : F) < α_mix)
+    (κ_th T_h T_c : F) (hκ_th : (0 : F) ≤ κ_th) (hT_c : (0 : F) < T_c) (hT_h : (0 : F) < T_h)
+    (ω1 ω2 J_mix P_pump P1 P2 : K_field)
+    (hω1 : ω1 ≠ 0) (hω2 : ω2 ≠ 0)
+    (h_sig : P1 = ω1 * J_mix)
+    (h_energy_cons : P_pump = P1 + P2)
+    (h_pump_action : P_pump = (ω1 + ω2) * J_mix)
+    (V_bus X R_short : F)
+    (hV : V_bus ≠ 0) (hR : (0 : F) < R_short) (hRX : R_short < X) :
+    ((0 : F) ≤ α_mix * (c1 * c1 + c2 * c2) - α_mix * (((c1 + c2) * (c1 + c2)) / (2 : F))) ∧
+    ((0 : F) ≤ (κ_th * (T_h - T_c)) / T_c - (κ_th * (T_h - T_c)) / T_h) ∧
+    (P1 / ω1 = P2 / ω2) ∧
+    (m179_gf5Dot (m179_modeC (F := F)) (m179_modeS (F := F)) = 0) ∧
+    (m181_p1Mul3 (.fin .z0) = .fin .z0 ∧ m181_p1Mul3 .inf = .inf) ∧
+    (R_short * sq (V_bus / X) < sq V_bus / R_short) := by
+  have h178_bu := (bottom_up_m178_convex_mixing_separation_work α_mix c1 c2 hα_mix).2
+  have h183_bu := (bottom_up_m183_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h).2
+  have h184_bu := (bottom_up_m184_parametric_manley_rowe_from_quantum_action
+    ω1 ω2 J_mix P_pump P1 P2 hω1 hω2 h_sig h_energy_cons h_pump_action).2.2.2
+  have h179 := (m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
+    (1 : F) 0 1 (by unfold sq; rw [mul_zero, add_zero])).2.2.1
+  have h181 := m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
+    (1 : F) 0 1 (by unfold sq; rw [mul_zero, add_zero])
+    (by rw [add_zero]; exact ne_of_gt OrderedField.zero_lt_one)
+  have h_bouch := (frontier_cots_stock_unified_boucherot_short_firewall_ratio
+    V_bus X R_short hV hR hRX).2.2
+  exact ⟨h178_bu, h183_bu, h184_bu, h179, ⟨h181.1, h181.2.1⟩, h_bouch⟩
 
 end AxiomaticCircuits
 
+#print axioms AxiomaticCircuits.frontier_cots_stock_unified_boucherot_short_firewall_ratio
+#print axioms AxiomaticCircuits.frontier_cots_stock_weil_2jet_stationary_tolerance_shielding
+#print axioms AxiomaticCircuits.frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
+#print axioms AxiomaticCircuits.frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
 #print axioms AxiomaticCircuits.frontier_m178_to_m185_complete_axiom_audit_witness

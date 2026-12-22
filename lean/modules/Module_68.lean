@@ -6,14 +6,14 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### `m68_` Algebraic Sign, Quotient, & Polynomial Factorization Helpers over `OrderedField F` -/
 
-theorem m68_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
+private theorem m68_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
   fun heq => ne_of_gt h heq.symm
 
-theorem m68_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m68_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m68_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
+private theorem m68_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
   constructor
   · intro hab
     cases OrderedField.lt_trichotomy a 0 with
@@ -41,17 +41,17 @@ theorem m68_mul_eq_zero_iff {a b : F} : a * b = 0 ↔ (a = 0 ∨ b = 0) := by
     | inl ha0 => rw [ha0, zero_mul]
     | inr hb0 => rw [hb0, mul_zero]
 
-theorem m68_neg_of_neg_pos {x : F} (h : (0 : F) < -x) : x < 0 := by
+private theorem m68_neg_of_neg_pos {x : F} (h : (0 : F) < -x) : x < 0 := by
   have h1 := OrderedField.add_lt_add_left h x
   rw [add_zero, add_neg_cancel] at h1
   exact h1
 
-theorem m68_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) : a * b < 0 := by
+private theorem m68_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) : a * b < 0 := by
   apply m68_neg_of_neg_pos
   rw [← mul_neg]
   exact OrderedField.mul_pos ha (neg_pos_of_neg hb)
 
-theorem m68_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) : a * b < 0 := by
+private theorem m68_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) : a * b < 0 := by
   rw [mul_comm]
   exact m68_mul_neg_of_pos_of_neg hb ha
 
@@ -60,7 +60,7 @@ theorem m68_mul_pos_of_neg_of_neg {a b : F} (ha : a < 0) (hb : b < 0) : (0 : F) 
   rw [neg_mul_neg] at h
   exact h
 
-theorem m68_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m68_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h0
   have h1 : (1 : F) = 0 := by
     rw [← mul_inv_cancel ha, h0, mul_zero]
@@ -85,7 +85,7 @@ theorem m68_div_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) : a 
   rw [div_eq_mul_inv]
   exact m68_mul_neg_of_pos_of_neg ha (m68_inv_neg_of_neg hb)
 
-theorem m68_div_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) : a / b < 0 := by
+private theorem m68_div_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) : a / b < 0 := by
   rw [div_eq_mul_inv]
   exact m68_mul_neg_of_neg_of_pos ha (inv_pos hb)
 
@@ -93,11 +93,11 @@ theorem m68_div_pos_of_neg_of_neg {a b : F} (ha : a < 0) (hb : b < 0) : (0 : F) 
   rw [div_eq_mul_inv]
   exact m68_mul_pos_of_neg_of_neg ha (m68_inv_neg_of_neg hb)
 
-theorem m68_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m68_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m68_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m68_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply m68_eq_of_mul_left_cancel (mul_ne_zero ha hb)
   calc (a * b) * inv (a * b)
@@ -106,16 +106,16 @@ theorem m68_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (a * inv a) * (b * inv b) := by rw [mul_inv_cancel ha, mul_inv_cancel hb]
     _ = (a * b) * (inv a * inv b) := mul_mul_mul_comm a (inv a) b (inv b)
 
-theorem m68_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m68_div_mul_div (a c : F) {b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       mul_mul_mul_comm a (inv b) c (inv d), m68_inv_mul hb hd]
 
-theorem m68_div_mul_num (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m68_div_mul_num (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv a b, mul_assoc a (inv b) c, mul_comm (inv b) c,
       ← mul_assoc a c (inv b), ← div_eq_mul_inv (a * c) b]
 
-theorem m68_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m68_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   have hl : (a / b) * (b * d) = a * d := by
@@ -129,20 +129,20 @@ theorem m68_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     apply eq_of_mul_right_cancel hbd
     rw [hl, h, hr]
 
-theorem m68_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m68_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
 
-theorem m68_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m68_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
 
 theorem m68_sub_one_div (x : F) {y : F} (hy : y ≠ 0) :
     x - 1 / y = (x * y - 1) / y := by
   rw [← m68_sub_div_same (x * y) 1 y, mul_div_cancel_right x hy]
 
-theorem m68_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m68_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
-theorem m68_div_neg (a : F) {b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
+private theorem m68_div_neg (a : F) {b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
   have hnb : -b ≠ 0 := by
     intro h0
     exact hb (eq_zero_of_neg_eq_zero h0)
@@ -152,15 +152,15 @@ theorem m68_div_neg (a : F) {b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
     _ = (a / b) * b := (div_mul_cancel a hb).symm
     _ = (-(a / b)) * (-b) := (neg_mul_neg (a / b) b).symm
 
-theorem m68_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m68_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   rw [div_eq_mul_inv]
   exact mul_ne_zero ha (m68_inv_ne_zero hb)
 
-theorem m68_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m68_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m68_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m68_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m68_div_mul_div a a hb hb
 
@@ -1376,7 +1376,8 @@ theorem invented_pendry_evanescent_decay_and_passive_lh_amplification_theorem
     m68_powF mu (K + 1) < 1 ∧
     (1 : F) < 1 / mu ∧
     m68_abcdApply (m68_pendryLHCell X B) s0 = m68_scaleState (1 / mu) s0 ∧
-    m68_abcdApply (m68_abcdPow (m68_pendryLHCell X B) (K + 1)) s_decayed = s0 := by
+    m68_abcdApply (m68_abcdPow (m68_pendryLHCell X B) (K + 1)) s_decayed = s0 ∧
+    (0 : F) < sq v0 := by
   have h1m_pos : (0 : F) < 1 - mu := sub_pos_of_lt hmu_lt1
   have hmu_ne : mu ≠ 0 := ne_of_gt hmu_pos
   have hZ_ne : Z_ev ≠ 0 := ne_of_gt hZ
@@ -1513,8 +1514,8 @@ theorem invented_pendry_evanescent_decay_and_passive_lh_amplification_theorem
       m68_abcdApply (m68_abcdPow (m68_pendryLHCell X B) (K + 1))
         (m68_abcdApply (m68_abcdPow (m68_pendryRHCell X B) (K + 1)) s0) = s0 :=
     ((invented_pendry_multicell_cascade_evanescent_reconstruction X B (K + 1)).2.2.2.2 s0).1
-  have _ : v0 ≠ 0 := hv0
-  exact ⟨h_abs_trace, h_decayed, h_pow_pos, h_pow_mono, h_pow_lt1, h_inv_gt1, h_lh_eig, h_restore⟩
+  exact ⟨h_abs_trace, h_decayed, h_pow_pos, h_pow_mono, h_pow_lt1, h_inv_gt1, h_lh_eig, h_restore,
+    sq_pos_of_ne_zero hv0⟩
 
 /-! ### Flagship Theorem 11: Veselago-Pendry Split-Slab Internal + External Double-Focus Law -/
 
@@ -1699,7 +1700,9 @@ theorem invented_rh_lh_zero_phase_interconnect_exact_power_conservation :
       d_RH * k_RH + d_LH * k_LH = 0 →
       (0 : F) < d_RH + d_LH ∧
       d_RH * k_RH = d_LH * (-k_LH) ∧
-      (0 : F) < d_RH / v_g_RH + d_LH / v_g_LH) := by
+      (0 : F) < d_RH / v_g_RH + d_LH / v_g_LH ∧
+      (0 : F) < d_RH * k_RH ∧
+      d_LH * k_LH < 0) := by
   refine ⟨?_, ?_, ?_⟩
   · intro L_R C_L C_R L_L R_ser G_sh dt
           i_LR0 i_LR1 v_CL0 v_CL1 v_CR0 v_CR1 i_LL0 i_LL1
@@ -1725,14 +1728,108 @@ theorem invented_rh_lh_zero_phase_interconnect_exact_power_conservation :
           rw [yee2d_finSum_telescope N (P_port k)]
   · intro d_RH d_LH k_RH k_LH v_g_RH v_g_LH
           hd_RH hd_LH hk_RH hk_LH hvg_RH hvg_LH h_zero_phase
-    have _ : (0 : F) < k_RH := hk_RH
-    have _ : k_LH < 0 := hk_LH
     have h_len_pos : (0 : F) < d_RH + d_LH := add_pos hd_RH hd_LH
     have h_cancel_mag : d_RH * k_RH = d_LH * (-k_LH) := by
       have hneg := eq_neg_of_add_eq_zero (add_comm (d_RH * k_RH) (d_LH * k_LH) ▸ h_zero_phase)
       rw [hneg, mul_neg]
     have h_delay_pos : (0 : F) < d_RH / v_g_RH + d_LH / v_g_LH :=
       add_pos (div_pos hd_RH hvg_RH) (div_pos hd_LH hvg_LH)
-    exact ⟨h_len_pos, h_cancel_mag, h_delay_pos⟩
+    have h_rh_phase_pos : (0 : F) < d_RH * k_RH := OrderedField.mul_pos hd_RH hk_RH
+    have h_lh_phase_neg : d_LH * k_LH < 0 := by
+      have hneg : (0 : F) < -(d_LH * k_LH) := by
+        have hm := OrderedField.mul_pos hd_LH (neg_pos_of_neg hk_LH)
+        rw [mul_neg] at hm
+        exact hm
+      have h1 : d_LH * k_LH + 0 < d_LH * k_LH + -(d_LH * k_LH) :=
+        OrderedField.add_lt_add_left hneg (d_LH * k_LH)
+      rw [add_zero, add_neg_cancel] at h1
+      exact h1
+    exact ⟨h_len_pos, h_cancel_mag, h_delay_pos, h_rh_phase_pos, h_lh_phase_neg⟩
+
+
+omit [OrderedField F] in
+private theorem m68_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m68_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.zero * a = NonOrderedField.zero := by
+  have h : NonOrderedField.zero * a + NonOrderedField.zero * a =
+      NonOrderedField.zero * a + NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add, NonOrderedField.add_zero]
+  have h2 := congrArg (fun x => (-(NonOrderedField.zero * a)) + x) h
+  dsimp only at h2
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h2
+  exact h2
+
+omit [OrderedField F] in
+private theorem m68_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
+    (-a) * b = -(a * b) := by
+  have h : a * b + (-a) * b = NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel, m68_nof_zero_mul]
+  have h2 : a * b + (-(a * b)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel _
+  have h3 := congrArg (fun x => (-(a * b)) + x) (h.trans h2.symm)
+  dsimp only at h3
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m68_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
+    a * (-b) = -(a * b) := by
+  rw [NonOrderedField.mul_comm, m68_nof_neg_mul, NonOrderedField.mul_comm]
+
+omit [OrderedField F] in
+private theorem m68_nof_neg_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
+    (-a) * (-b) = a * b := by
+  rw [m68_nof_neg_mul, m68_nof_mul_neg, m68_nof_neg_neg]
+
+omit [OrderedField F] in
+/-- Pendry RH * LH = I_2 and SL(2, K) determinant preservation lifted to arbitrary `NonOrderedField K`. -/
+theorem m68_pendry_rh_lh_inverse_sl2_nof
+    {K : Type u} [NonOrderedField K] (X B : K) :
+    let z : K := NonOrderedField.zero
+    let o : K := NonOrderedField.one
+    let rh : m68_ABCDMatrix K := ⟨o + X * B, X, B, o⟩
+    let lh : m68_ABCDMatrix K := ⟨o, -X, -B, o + X * B⟩
+    let det (M : m68_ABCDMatrix K) := M.A * M.D - M.B * M.C
+    det rh = o ∧ det lh = o ∧
+    (⟨rh.A * lh.A + rh.B * lh.C,
+      rh.A * lh.B + rh.B * lh.D,
+      rh.C * lh.A + rh.D * lh.C,
+      rh.C * lh.B + rh.D * lh.D⟩ : m68_ABCDMatrix K) = ⟨o, z, z, o⟩ := by
+  dsimp only
+  have h_det_rh : (NonOrderedField.one + X * B) * NonOrderedField.one - X * B =
+      NonOrderedField.one := by
+    rw [NonOrderedField.mul_one, NonOrderedField.sub_def, NonOrderedField.add_assoc,
+        NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+  have h_det_lh : NonOrderedField.one * (NonOrderedField.one + X * B) - (-X) * (-B) =
+      NonOrderedField.one := by
+    rw [NonOrderedField.one_mul, m68_nof_neg_mul_neg, NonOrderedField.sub_def,
+        NonOrderedField.add_assoc, NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+  have h11 : (NonOrderedField.one + X * B) * NonOrderedField.one + X * (-B) =
+      NonOrderedField.one := by
+    rw [NonOrderedField.mul_one, m68_nof_mul_neg, NonOrderedField.add_assoc,
+        NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+  have h12 : (NonOrderedField.one + X * B) * (-X) + X * (NonOrderedField.one + X * B) =
+      NonOrderedField.zero := by
+    rw [m68_nof_mul_neg, NonOrderedField.mul_comm X (NonOrderedField.one + X * B), NonOrderedField.neg_add_cancel]
+  have h21 : B * NonOrderedField.one + NonOrderedField.one * (-B) =
+      NonOrderedField.zero := by
+    rw [NonOrderedField.mul_one, NonOrderedField.one_mul, NonOrderedField.add_neg_cancel]
+  have h22 : B * (-X) + NonOrderedField.one * (NonOrderedField.one + X * B) =
+      NonOrderedField.one := by
+    rw [NonOrderedField.one_mul, m68_nof_mul_neg, NonOrderedField.mul_comm B X,
+        NonOrderedField.add_comm (-(X * B)) _, NonOrderedField.add_assoc,
+        NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
+  exact ⟨h_det_rh, h_det_lh, by rw [h11, h12, h21, h22]⟩
+
+#print axioms m68_pendry_rh_lh_inverse_sl2_nof
 
 end SubWavelengthMetamaterialNegativeIndexSuperlensModule

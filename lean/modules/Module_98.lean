@@ -58,7 +58,7 @@ theorem m98_finSum_const : ∀ (n : Nat) (c : F),
     rw [m98_finSum_const n c, add_mul, one_mul]
 
 /-- **Theorem 98.7 (`m98_finSum_mul_right`)**: Right-distributivity of scalar multiplication across `finSum n`. -/
-theorem m98_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m98_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -84,7 +84,7 @@ theorem m98_ite_one_mul (p : Prop) [inst : Decidable p] (x : F) :
 /-- **Theorem 98.9 (`m98_finSum_eq_zero_of_nonneg`)**:
     Constructive zero-sum vanishing lemma: if `∀ i, 0 ≤ f i` and `finSum n f = 0`, then `∀ i, f i = 0`
     (zero `Classical.choice`). -/
-theorem m98_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
+private theorem m98_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
     (hf : ∀ i : Fin n, (0 : F) ≤ f i) (hsum : finSum n f = 0) :
     ∀ i : Fin n, f i = 0 := by
   intro i
@@ -96,7 +96,7 @@ theorem m98_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
   | inr heq => exact heq.symm
 
 /-- **Theorem 98.10 (`m98_one_div_div`)**: Reciprocal quotient identity `1 / (a / b) = b / a` for `a ≠ 0, b ≠ 0`. -/
-theorem m98_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m98_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a / b) = b / a := by
   have hinv_b : inv b ≠ 0 := by
     intro h0
@@ -111,7 +111,7 @@ theorem m98_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
   rw [one_mul, mul_assoc (b / a) (a / b) b, div_mul_cancel a hb, div_mul_cancel b ha]
 
 /-- **Theorem 98.11 (`m98_div_cancel_common_right`)**: Common-factor cancellation `(a * k) / (b * k) = a / b`. -/
-theorem m98_div_cancel_common_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m98_div_cancel_common_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   have hbk : b * k ≠ 0 := mul_ne_zero hb hk
   apply eq_of_mul_right_cancel hbk
@@ -136,7 +136,7 @@ theorem m98_coboundary_add {V E : Nat} (G : CircuitGraph V E)
   exact (sub_add_sub_comm (phi (G.src e)) (phi (G.dst e)) (psi (G.src e)) (psi (G.dst e))).symm
 
 /-- **Theorem 98.13 (`m98_coboundary_sub`)**: Difference linearity `d⁰(phi - psi) = d⁰ phi - d⁰ psi`. -/
-theorem m98_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m98_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
     (phi psi : Fin V → F) (e : Fin E) :
     coboundary G (fun w => phi w - psi w) e = coboundary G phi e - coboundary G psi e := by
   unfold coboundary
@@ -157,7 +157,7 @@ theorem m98_coboundary_const_zero {V E : Nat} (G : CircuitGraph V E) (c : F) (e 
   sub_self c
 
 /-- **Theorem 98.15 (`m98_divergence_add`)**: Additivity of discrete divergence `∂₁(i + j) = ∂₁ i + ∂₁ j`. -/
-theorem m98_divergence_add {V E : Nat} (G : CircuitGraph V E)
+private theorem m98_divergence_add {V E : Nat} (G : CircuitGraph V E)
     (i j : Fin E → F) (w : Fin V) :
     divergence G (fun e => i e + j e) w = divergence G i w + divergence G j w := by
   have h_ite_add : ∀ (p : Prop) [inst : Decidable p] (a b : F),
@@ -174,7 +174,7 @@ theorem m98_divergence_add {V E : Nat} (G : CircuitGraph V E)
   exact (sub_add_sub_comm _ _ _ _).symm
 
 /-- **Theorem 98.16 (`m98_divergence_sub`)**: Difference linearity `∂₁(i - j) = ∂₁ i - ∂₁ j`. -/
-theorem m98_divergence_sub {V E : Nat} (G : CircuitGraph V E)
+private theorem m98_divergence_sub {V E : Nat} (G : CircuitGraph V E)
     (i j : Fin E → F) (w : Fin V) :
     divergence G (fun e => i e - j e) w = divergence G i w - divergence G j w := by
   have h_ite_sub : ∀ (p : Prop) [inst : Decidable p] (a b : F),
@@ -296,7 +296,7 @@ theorem m98_weightedInner_eq_dot_flux {E : Nat} (g x y : Fin E → F) :
   rw [← mul_assoc (g e) (x e) (y e), mul_comm (g e) (x e), mul_assoc (x e) (g e) (y e)]
 
 /-- **Theorem 98.21 (`m98_sq_eq_zero_iff`)**: Constructive `sq x = 0 ↔ x = 0` (zero `Classical.choice`). -/
-theorem m98_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
+private theorem m98_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
   constructor
   · intro hsq
     cases OrderedField.lt_trichotomy x 0 with
@@ -1441,4 +1441,3 @@ theorem invented_m98_concrete_platonic_icosahedron_petersen_and_k3_foster_witnes
   exact ⟨hp1, hp2, hp3, hp_sum, hk4, hcube, hpetersen, hicosa⟩
 
 end HodgeHelmholtzGraphCohomologyCutspaceCyclespaceAndFosterTraceIdentityModule
-

@@ -18,7 +18,7 @@ def m81_n25 : F := ((4 : F) + 1) * ((4 : F) + 1)
 def m81_n128 : F := ((4 : F) + 4) * ((4 : F) * 4)
 def m81_n625 : F := (((4 : F) + 1) * ((4 : F) + 1)) * (((4 : F) + 1) * ((4 : F) + 1))
 
-theorem m81_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m81_two_mul (a : F) : (2 : F) * a = a + a := by
   show ((1 : F) + 1) * a = a + a
   rw [add_mul, one_mul]
 
@@ -39,7 +39,7 @@ theorem m81_const_pos_and_ne_zero :
   exact ⟨h5, ne_of_gt h5, h8, h9, ne_of_gt h9, h16, ne_of_gt h16,
          h18, ne_of_gt h18, h25, ne_of_gt h25, h625, ne_of_gt h625⟩
 
-theorem m81_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m81_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   apply eq_of_mul_right_cancel ha
   rw [div_mul_cancel _ ha, one_mul]
 
@@ -56,24 +56,22 @@ theorem m81_div_linear_ops (a b c : F) :
           by rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul],
           by rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc],
           ?_⟩
-  rw [mul_comm (a / c) b, div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc, mul_comm b a, mul_assoc]
+  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc a (inv c) b,
+      mul_comm (inv c) b, ← mul_assoc a b (inv c)]
 
-theorem m81_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m81_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   apply eq_of_mul_right_cancel (mul_ne_zero hb hd)
   rw [div_mul_cancel _ (mul_ne_zero hb hd),
       mul_mul_mul_comm (a / b) (c / d) b d,
       div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m81_sq_neg (a : F) : sq (-a) = sq a := by
+theorem m81_sq_ops (a b : F) :
+    sq (-a) = sq a ∧ sq (a * b) = sq a * sq b := by
   unfold sq
-  exact neg_mul_neg a a
+  exact ⟨neg_mul_neg a a, mul_mul_mul_comm a b a b⟩
 
-theorem m81_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
-  unfold sq
-  exact mul_mul_mul_comm a b a b
-
-theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
+private theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
@@ -86,7 +84,7 @@ theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
     rw [ha_eq, zero_add] at hab
     exact ⟨ha_eq, hab⟩
 
-theorem m81_sq_eq_zero_iff {a : F} : sq a = 0 ↔ a = 0 := by
+private theorem m81_sq_eq_zero_iff {a : F} : sq a = 0 ↔ a = 0 := by
   constructor
   · intro h
     cases OrderedField.lt_trichotomy a 0 with
@@ -298,17 +296,19 @@ theorem m81_dot3_add_right (u v w : m81_Vec3 F) :
       add_add_add_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
         (u.x3 * v.x3) (u.x3 * w.x3)]
 
-theorem m81_dot3_sub_right (u v w : m81_Vec3 F) :
-    m81_dot3 u (m81_sub3 v w) = m81_dot3 u v - m81_dot3 u w := by
-  unfold m81_dot3 m81_sub3; dsimp
-  rw [mul_sub, mul_sub, mul_sub,
-      sub_add_sub_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
-      sub_add_sub_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
-        (u.x3 * v.x3) (u.x3 * w.x3)]
-
-theorem m81_dot3_sub_left (u v w : m81_Vec3 F) :
+theorem m81_dot3_sub_ops (u v w : m81_Vec3 F) :
+    m81_dot3 u (m81_sub3 v w) = m81_dot3 u v - m81_dot3 u w ∧
     m81_dot3 (m81_sub3 u v) w = m81_dot3 u w - m81_dot3 v w := by
-  rw [m81_dot3_comm, m81_dot3_sub_right, m81_dot3_comm w u, m81_dot3_comm w v]
+  have hr : ∀ (a b c : m81_Vec3 F),
+      m81_dot3 a (m81_sub3 b c) = m81_dot3 a b - m81_dot3 a c := by
+    intro a b c
+    unfold m81_dot3 m81_sub3; dsimp
+    rw [mul_sub, mul_sub, mul_sub,
+        sub_add_sub_comm (a.x1 * b.x1) (a.x1 * c.x1) (a.x2 * b.x2) (a.x2 * c.x2),
+        sub_add_sub_comm (a.x1 * b.x1 + a.x2 * b.x2) (a.x1 * c.x1 + a.x2 * c.x2)
+          (a.x3 * b.x3) (a.x3 * c.x3)]
+  refine ⟨hr u v w, ?_⟩
+  rw [m81_dot3_comm, hr w u v, m81_dot3_comm w u, m81_dot3_comm w v]
 
 theorem m81_dot3_smul_and_neg (c : F) (u v : m81_Vec3 F) :
     m81_dot3 u (m81_smul3 c v) = c * m81_dot3 u v ∧
@@ -369,8 +369,8 @@ theorem m81_basis3_dots :
   · unfold m81_dot3 m81_e1_3; dsimp; rw [mul_one, mul_zero, add_zero, add_zero]
   · unfold m81_dot3 m81_e2_3; dsimp; rw [mul_zero, zero_add, mul_one, add_zero]
   · unfold m81_dot3 m81_e3_3; dsimp; rw [mul_zero, add_zero, zero_add, mul_one]
-  · unfold m81_dot3 m81_e1_3 m81_e2_3; dsimp; rw [mul_zero, zero_mul, mul_zero, add_zero, add_zero]
-  · unfold m81_dot3 m81_e3_3 m81_e1_3; dsimp; rw [zero_mul, mul_zero, mul_zero, add_zero, add_zero]
+  · unfold m81_dot3 m81_e1_3 m81_e2_3; dsimp; rw [mul_zero, zero_mul, zero_mul, add_zero, add_zero]
+  · unfold m81_dot3 m81_e3_3 m81_e1_3; dsimp; rw [zero_mul, zero_mul, mul_zero, add_zero, add_zero]
   · unfold m81_dot3 m81_e3_3 m81_e2_3; dsimp; rw [zero_mul, zero_mul, mul_zero, add_zero, add_zero]
 
 /-! ### Part 3: Tripod `LC`/Transformer Circuit Physics, Householder Parallel Transport & `2D` Dark Subspace -/
@@ -460,7 +460,9 @@ theorem invented_m81_householder_parallel_transport_orthogonal_energy_preservati
       let sa := ((2 : F) * m81_dot3 u a) / m81_dot3 u u
       let sb := ((2 : F) * m81_dot3 u b) / m81_dot3 u u
       show m81_dot3 (m81_sub3 a (m81_smul3 sa u)) (m81_sub3 b (m81_smul3 sb u)) = m81_dot3 a b
-      rw [m81_dot3_sub_left, m81_dot3_sub_right, m81_dot3_sub_right,
+      rw [(m81_dot3_sub_ops a (m81_smul3 sa u) (m81_sub3 b (m81_smul3 sb u))).2,
+          (m81_dot3_sub_ops a b (m81_smul3 sb u)).1,
+          (m81_dot3_sub_ops (m81_smul3 sa u) b (m81_smul3 sb u)).1,
           (m81_dot3_smul_and_neg sb a u).1,
           (m81_dot3_smul_and_neg sa u b).2.1,
           (m81_dot3_smul_and_neg sa u (m81_smul3 sb u)).2.1,
@@ -486,7 +488,7 @@ theorem invented_m81_householder_parallel_transport_orthogonal_energy_preservati
     have h_inv : m81_householder3 u (m81_householder3 u v) = v := by
       have h_du : m81_dot3 u (m81_householder3 u v) = -(m81_dot3 u v) := by
         unfold m81_householder3
-        rw [m81_dot3_sub_right,
+        rw [(m81_dot3_sub_ops u v _).1,
             (m81_dot3_smul_and_neg (((2 : F) * m81_dot3 u v) / m81_dot3 u u) u u).1,
             div_mul_cancel _ huu,
             m81_two_mul, sub_eq_add_neg, neg_add, ← add_assoc, add_neg_cancel, zero_add]
@@ -897,7 +899,7 @@ theorem invented_m81_tripod_circuit_exact_zero_energy_dark_mode_subspace
       | inl heq0 =>
         have hgx3 : g.x3 = -(1 : F) := eq_neg_of_add_eq_zero heq0
         have hsq3 : sq g.x3 = 1 := by
-          rw [hgx3, m81_sq_neg]
+          rw [hgx3, (m81_sq_ops 1 1).1]
           unfold sq; exact mul_one 1
         have h12_zero : sq g.x1 + sq g.x2 = 0 := by
           unfold m81_dot3 at hg_unit
@@ -1136,13 +1138,13 @@ theorem m81_step_e3_to_e1 (v1 v2 : F) :
   let u1 : m81_Vec3 F := m81_add3 ⟨0, 0, 1⟩ ⟨1, 0, 0⟩
   have hu1 : m81_dot3 u1 u1 = 2 := by
     dsimp only [u1]; unfold m81_dot3 m81_add3; dsimp
-    rw [zero_add, add_zero, mul_one, zero_mul, add_zero, mul_one]; rfl
+    rw [zero_add, add_zero, add_zero, mul_one, mul_zero, add_zero]; rfl
   have hne1 : m81_dot3 u1 u1 ≠ 0 := by rw [hu1]; exact two_ne_zero
   have hs1 : v1 * m81_dot3 u1 u1 = (2 : F) * m81_dot3 u1 ⟨v1, v2, 0⟩ := by
     rw [hu1, mul_comm v1 2]
     have hd : m81_dot3 u1 ⟨v1, v2, 0⟩ = v1 := by
       dsimp only [u1]; unfold m81_dot3 m81_add3; dsimp
-      rw [zero_add, add_zero, one_mul, zero_mul, mul_zero, add_zero, add_zero]
+      rw [zero_add, add_zero, add_zero, one_mul, zero_mul, mul_zero, add_zero, add_zero]
     rw [hd]
   rw [m81_householder3_of_scale u1 ⟨v1, v2, 0⟩ v1 hne1 hs1]
   apply m81_vec3_ext
@@ -1264,8 +1266,8 @@ theorem invented_m81_wilczek_zee_non_abelian_holonomy_noncommutativity
   have hhubB : m81_hub_voltage m81_g_init (m81_closed_loop_holonomy m81_g_init m81_loop_B ⟨v1, v2, 0⟩) = 0 := by
     rw [hB]; unfold m81_hub_voltage m81_dot3 m81_g_init; dsimp
     rw [zero_mul, zero_mul, mul_zero, add_zero, add_zero]
-  have henA : sq (-v2) + sq v1 = sq v1 + sq v2 := by rw [m81_sq_neg, add_comm]
-  have henB : sq (-v1) + sq v2 = sq v1 + sq v2 := by rw [m81_sq_neg]
+  have henA : sq (-v2) + sq v1 = sq v1 + sq v2 := by rw [(m81_sq_ops v2 1).1, add_comm]
+  have henB : sq (-v1) + sq v2 = sq v1 + sq v2 := by rw [(m81_sq_ops v1 1).1]
   have hdetA : m81_mat2_det (m81_mat_UA : m81_Mat2 F) = 1 := by
     unfold m81_mat2_det m81_mat_UA; dsimp
     rw [zero_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg, zero_add]
@@ -1562,7 +1564,8 @@ theorem m81_eval_loop_pyth_comp (v1 v2 : F) :
           ← mul_assoc (m81_n5 / m81_n9) (((2 : F) * m81_n9) / m81_n5) _,
           m81_div_mul_div h9_ne h5_ne,
           mul_comm (2 : F) m81_n9, ← mul_assoc m81_n5 m81_n9 2,
-          mul_comm m81_n5 m81_n9, mul_comm (m81_n9 * m81_n5) 2,
+          mul_comm m81_n5 m81_n9,
+          mul_comm (m81_n9 * m81_n5) 2,
           mul_div_cancel_right (2 : F) (mul_ne_zero h9_ne h5_ne)]
     have hw1_y : v2 - ((4 : F) / m81_n5) * s1 =
         (m81_n9 / m81_n25) * v2 - (((3 : F) * 4) / m81_n25) * v1 := by
@@ -1817,9 +1820,7 @@ theorem invented_m81_rational_pythagorean_so2_continuous_berry_angle_holonomy
            m81_dot3 m81_e1_3 m81_e1_3 at h_orth
     rw [h_b25_all 1 0, (m81_basis3_dots (F := F)).1] at h_orth
     unfold m81_mat2_vec m81_mat_berry_25 m81_dot3 at h_orth; dsimp at h_orth
-    repeat rw [mul_one] at h_orth
-    repeat rw [mul_zero] at h_orth
-    repeat rw [add_zero] at h_orth
+    rw [mul_one, mul_zero, add_zero, mul_one, mul_zero, add_zero, mul_zero, add_zero] at h_orth
     exact h_orth
   have h_det25 : m81_mat2_det (m81_mat_berry_25 : m81_Mat2 F) = 1 := by
     unfold m81_mat2_det m81_mat_berry_25; dsimp
@@ -2296,7 +2297,7 @@ theorem invented_m81_dark_state_hub_dissipation_decoherence_free_subspace_immuni
     unfold m81_hub_resistor_power m81_hub_voltage
     exact OrderedField.mul_pos hG (sq_pos_of_ne_zero h_leak)
   have h_damp : sq (((1 : F) - r) * m81_hub_voltage g v_leak) < sq (m81_hub_voltage g v_leak) := by
-    rw [m81_sq_mul]
+    rw [(m81_sq_ops ((1 : F) - r) (m81_hub_voltage g v_leak)).2]
     have h_diff_pos : (0 : F) < (1 : F) - sq ((1 : F) - r) := by
       have h_id : (1 : F) - sq ((1 : F) - r) = r * ((2 : F) - r) := by
         unfold sq
@@ -2431,7 +2432,7 @@ theorem invented_m81_non_abelian_commutator_norm_lower_bound :
       ⟨0, -(2 : F), -(2 : F), 0⟩ := by
     apply m81_mat2_ext
     · show ((0 : F) * (-(1 : F)) + (-(1 : F)) * 0) - ((-(1 : F)) * 0 + 0 * 1) = 0
-      rw [zero_mul, mul_zero, add_zero, mul_one, add_zero, sub_self]
+      rw [zero_mul, mul_zero, zero_mul, add_zero, sub_self]
     · show ((0 : F) * 0 + (-(1 : F)) * 1) - ((-(1 : F)) * (-(1 : F)) + 0 * 0) = -(2 : F)
       rw [mul_zero, zero_add, neg_mul, one_mul, neg_mul_neg, mul_one, add_zero,
           sub_eq_add_neg (-(1 : F)) 1, ← neg_add]; rfl
@@ -2439,12 +2440,12 @@ theorem invented_m81_non_abelian_commutator_norm_lower_bound :
       rw [one_mul, mul_zero, add_zero, zero_add, mul_one,
           sub_eq_add_neg (-(1 : F)) 1, ← neg_add]; rfl
     · show ((1 : F) * 0 + 0 * 1) - (0 * (-(1 : F)) + 1 * 0) = 0
-      rw [mul_zero, mul_one, zero_mul, add_zero, sub_self]
+      rw [mul_zero, zero_mul, zero_mul, add_zero, sub_self]
   have h_frob_AB : m81_mat2_frob_sq (⟨0, -(2 : F), -(2 : F), 0⟩ : m81_Mat2 F) = m81_n8 := by
     unfold m81_mat2_frob_sq; dsimp
     have h0 : sq (0 : F) = 0 := by unfold sq; exact mul_zero 0
     have h2 : sq (-(2 : F)) = 4 := by
-      rw [m81_sq_neg]; unfold sq; exact hp.1
+      rw [(m81_sq_ops 2 1).1]; unfold sq; exact hp.1
     rw [h0, h2, zero_add, add_zero]; rfl
   have h_comm_pyth : m81_mat2_commutator (m81_mat_berry_5 : m81_Mat2 F) m81_mat_UB =
       ⟨0, -(m81_n8 / m81_n5), -(m81_n8 / m81_n5), 0⟩ := by
@@ -2468,7 +2469,7 @@ theorem invented_m81_non_abelian_commutator_norm_lower_bound :
       m81_n128 / m81_n25 := by
     unfold m81_mat2_frob_sq; dsimp
     have h0 : sq (0 : F) = 0 := by unfold sq; exact mul_zero 0
-    rw [h0, m81_sq_neg, zero_add, add_zero]
+    rw [h0, (m81_sq_ops (m81_n8 / m81_n5) 1).1, zero_add, add_zero]
     unfold sq
     rw [m81_div_mul_div h5_ne h5_ne]
     change ((m81_n8 : F) * m81_n8) / m81_n25 + ((m81_n8 : F) * m81_n8) / m81_n25 = m81_n128 / m81_n25
@@ -2589,5 +2590,26 @@ theorem invented_m81_concrete_tripod_wilczek_zee_non_abelian_gate_witness :
     exact two_ne_zero (eq_zero_of_neg_eq_zero hy)
   exact ⟨hv0_dark, hp0, hdEA, hdEB, hw0, hberry.2.2.1, hberry.2.2.2.2.1,
          hcomm_vec, fun hc => h_ne_zero (hcomm_vec.symm.trans hc)⟩
+
+
+private theorem m81_sq_neg (a : F) : sq (-a) = sq a := by
+  unfold sq
+  exact neg_mul_neg a a
+
+private theorem m81_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+  unfold sq
+  exact mul_mul_mul_comm a b a b
+
+theorem m81_dot3_sub_right (u v w : m81_Vec3 F) :
+    m81_dot3 u (m81_sub3 v w) = m81_dot3 u v - m81_dot3 u w := by
+  unfold m81_dot3 m81_sub3; dsimp
+  rw [mul_sub, mul_sub, mul_sub,
+      sub_add_sub_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
+      sub_add_sub_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
+        (u.x3 * v.x3) (u.x3 * w.x3)]
+
+theorem m81_dot3_sub_left (u v w : m81_Vec3 F) :
+    m81_dot3 (m81_sub3 u v) w = m81_dot3 u w - m81_dot3 v w := by
+  rw [m81_dot3_comm, m81_dot3_sub_right, m81_dot3_comm w u, m81_dot3_comm w v]
 
 end NonAbelianGaugeHolonomyAndGeometricBerryPhaseCircuitModule

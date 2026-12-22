@@ -29,7 +29,7 @@ theorem m59_twentyfour_pos : (0 : F) < m59_twentyfour :=
 theorem m59_sixtyfour_pos : (0 : F) < m59_sixtyfour :=
   OrderedField.mul_pos m59_eight_pos m59_eight_pos
 
-theorem m59_four_ne_zero : (4 : F) ≠ 0 := ne_of_gt four_pos
+private theorem m59_four_ne_zero : (4 : F) ≠ 0 := ne_of_gt four_pos
 theorem m59_eight_ne_zero : (m59_eight : F) ≠ 0 := ne_of_gt m59_eight_pos
 theorem m59_sixteen_ne_zero : (m59_sixteen : F) ≠ 0 := ne_of_gt m59_sixteen_pos
 theorem m59_twentyfour_ne_zero : (m59_twentyfour : F) ≠ 0 := ne_of_gt m59_twentyfour_pos
@@ -62,13 +62,13 @@ def m59_palindromicThreePhaseEstimate (G_amp y0 y1 y2 : F) : F :=
 def m59_binomialFourPhaseEstimate (G_amp y0 y1 y2 y3 : F) : F :=
   (((y0 - m59_three * y1) + m59_three * y2) - y3) / (m59_eight * G_amp)
 
-theorem m59_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m59_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m59_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
+private theorem m59_sq_add (a b : F) : sq (a + b) = (sq a + 2 * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
