@@ -1,6 +1,3 @@
-section M176NonOrderedFieldSelfSustainingGenerationModule
-
--- === part01_ordered_field_extinction_nogo.lean ===
 /-! ## Module 176: Emergent Non-Ordered Field Self-Sustaining Oscillation and Ambient-Coupled Energy Generation -/
 
 section M176Part01OrderedFieldExtinctionNoGo
