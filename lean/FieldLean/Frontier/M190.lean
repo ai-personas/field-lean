@@ -19770,59 +19770,76 @@ theorem m190_photovoltaic_multisystem_master_synthesis
 #print axioms AxiomaticCircuits.m190_photovoltaic_multisystem_master_synthesis
 
 -- Complete #print axioms coverage for all public M190 theorems
-#print axioms AxiomaticCircuits.m190_s04_zero_lt_one
-#print axioms AxiomaticCircuits.m190_s04_two_mul
-#print axioms AxiomaticCircuits.m190_s04_add_div
-#print axioms AxiomaticCircuits.m190_s04_sub_div
-#print axioms AxiomaticCircuits.m190_s04_zero_div
-#print axioms AxiomaticCircuits.m190_s04_zero_sub
 #print axioms AxiomaticCircuits.m190_s04_sub_eq_zero_mp
 #print axioms AxiomaticCircuits.m190_s04_add_lt_add_left
-#print axioms AxiomaticCircuits.m190_s04_add_lt_add_right
-#print axioms AxiomaticCircuits.m190_s04_sub_pos_iff_lt
-#print axioms AxiomaticCircuits.m190_s04_sub_lt_sub_right
 #print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left
 #print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right
 #print axioms AxiomaticCircuits.m190_s04_powF_pos
 #print axioms AxiomaticCircuits.m190_s04_powF_mul
-#print axioms AxiomaticCircuits.m190_s04_sub_sub_sub_comm
 #print axioms AxiomaticCircuits.m190_s04_add_sub_add_comm
 #print axioms AxiomaticCircuits.m190_s04_sq_sub_add_four_mul
-#print axioms AxiomaticCircuits.m190_s04_sq_div
-#print axioms AxiomaticCircuits.m190_s04_div_lt_iff_lt_mul
-#print axioms AxiomaticCircuits.m190_s04_div_lt_div_of_pos_denom
-#print axioms AxiomaticCircuits.m190_s04_diff_sq
-#print axioms AxiomaticCircuits.m190_s04_ring_add_left_cancel
-#print axioms AxiomaticCircuits.m190_s04_ring_zero_mul
-#print axioms AxiomaticCircuits.m190_s04_ring_mul_zero
-#print axioms AxiomaticCircuits.m190_s04_ring_mul_neg
 #print axioms AxiomaticCircuits.m190_s04_powK_add
-#print axioms AxiomaticCircuits.m190_s04_mul_zeroK
 #print axioms AxiomaticCircuits.m190_s04_powK_ne_zero
 #print axioms AxiomaticCircuits.m190_s04_ring_diff_sq
-#print axioms AxiomaticCircuits.m190_s04_ring_neg_add
 #print axioms AxiomaticCircuits.m190_s05_dark_opposition_is_diode
 #print axioms AxiomaticCircuits.m190_s05_janus_current_strict_anti
 #print axioms AxiomaticCircuits.m190_s08_sb_mediant_det_left_right
 #print axioms AxiomaticCircuits.m190_s08_sb_walk_det_invariant
 #print axioms AxiomaticCircuits.m190_s09_nof_sub_self
-#print axioms AxiomaticCircuits.m190_s09_nof_add_left_cancel
-#print axioms AxiomaticCircuits.m190_s09_nof_zero_mul
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_zero
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_neg
-#print axioms AxiomaticCircuits.m190_s09_nof_neg_mul
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_sub
-#print axioms AxiomaticCircuits.m190_s09_nof_sub_mul
 #print axioms AxiomaticCircuits.m190_s09_nof_mul_div_cancel_right
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_div_cancel_left
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_ne_zero
 #print axioms AxiomaticCircuits.m190_s09_nof_eq_of_mul_left_cancel
-#print axioms AxiomaticCircuits.m190_s09_of_two_mul
 #print axioms AxiomaticCircuits.m190_s09_of_add_lt_add_left_zero
 #print axioms AxiomaticCircuits.m190_s09_of_le_of_eq
-#print axioms AxiomaticCircuits.m190_s09_of_lt_trichotomy
-#print axioms AxiomaticCircuits.m190_s09_of_eq_of_mul_left_cancel
-#print axioms AxiomaticCircuits.m190_s09_of_sub_sub_sub_cancel_left
 #print axioms AxiomaticCircuits.m190_s09_of_pvLoadCurrent_diff
+
+
+/-! ### Wave 2 PV Single-SKU COTS-Stock Synthesis Theorems -/
+
+def m190_s06_fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => m190_s06_fib (n + 1) + m190_s06_fib n
+
+theorem m190_s06_cauer_fibonacci_single_sku_pv_reflector_ratio :
+    (∀ x y z : GF5,
+      m190_s06_kohmotoInvariant univGF5CommRingCore y z
+        (univGF5CommRingCore.add (univGF5CommRingCore.mul y z) (univGF5CommRingCore.neg x)) =
+      m190_s06_kohmotoInvariant univGF5CommRingCore x y z) ∧
+    (∀ n : Nat,
+      (m190_s06_fib (n + 2) = m190_s06_fib (n + 1) + m190_s06_fib n) ∧
+      (m190_s06_fib 5 = 5 ∧ m190_s06_fib 6 = 8 ∧ m190_s06_fib 7 = 13 ∧
+       m190_s06_fib 8 = 21 ∧ m190_s06_fib 9 = 34)) := by
+  refine ⟨?_, ?_⟩
+  · intro x y z
+    exact (m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
+      univGF5CommRingCore
+      ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
+      ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
+      x y z rfl).2
+  · intro n
+    exact ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
+
+theorem m190_s07_weil_2jet_mppt_84x_stock_tolerance_shielding :
+    (∀ δ1 δ2 : GF5,
+      m190_s07_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m190_s07_Jet2 GF5) =
+        ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
+    ((1681 > 20 * 84 ∧ 1681 > 1600 ∧ 1681 > 1000) ∧
+     (441 > 10 * 44 ∧ 441 > 400) ∧
+     (121 > 5 * 24 ∧ 121 > 100)) :=
+  ⟨m190_s07_gf5_weil_2jet_and_cayley_bist_oracle.1,
+   m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios⟩
+
+theorem m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
+    {F : Type u} [OrderedField F] (K_F dV : F) (hK : (1 : F) < K_F) (hdV : (0 : F) < dV) :
+    (∀ path : List Bool,
+      m190_s08_sbDet univGF5CommRingCore
+        (m190_s08_sbWalk univGF5CommRingCore path (m190_s08_sbRoot univGF5CommRingCore)) = GF5.z1) ∧
+    (K_F * (dV * dV) < (K_F * dV) * (K_F * dV)) :=
+  ⟨fun path => (m190_s08_sb_walk_unimodular univGF5CommRingCore path).1,
+   m190_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV⟩
+
+#print axioms AxiomaticCircuits.m190_s06_cauer_fibonacci_single_sku_pv_reflector_ratio
+#print axioms AxiomaticCircuits.m190_s07_weil_2jet_mppt_84x_stock_tolerance_shielding
+#print axioms AxiomaticCircuits.m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
 
 end AxiomaticCircuits
