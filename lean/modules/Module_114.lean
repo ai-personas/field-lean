@@ -6,26 +6,26 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 114.0 Rational Numerals & Constructive Field / Bilinear Helper Identities -/
 
-instance m114_instOfNat5 : OfNat F (nat_lit 5) where
+local instance m114_instOfNat5 : OfNat F (nat_lit 5) where
   ofNat := ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
     OrderedField.one
 
-instance m114_instOfNat9 : OfNat F (nat_lit 9) where
+local instance m114_instOfNat9 : OfNat F (nat_lit 9) where
   ofNat := ((OrderedField.one + OrderedField.one) + OrderedField.one) *
     ((OrderedField.one + OrderedField.one) + OrderedField.one)
 
-instance m114_instOfNat16 : OfNat F (nat_lit 16) where
+local instance m114_instOfNat16 : OfNat F (nat_lit 16) where
   ofNat := ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) *
     ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one))
 
-instance m114_instOfNat25 : OfNat F (nat_lit 25) where
+local instance m114_instOfNat25 : OfNat F (nat_lit 25) where
   ofNat := (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
     OrderedField.one) *
     (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
     OrderedField.one)
 
 /-- Exact difference-of-squares factorization `sq a - sq b = (a - b) * (a + b)` over any `OrderedField F`. -/
-theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
   calc (a - b) * (a + b)
@@ -35,17 +35,17 @@ theorem m114_diff_sq (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Sign invariance of quadratic squares: `sq (-a) = sq a`. -/
-theorem m114_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m114_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
 /-- Multiplicativity of squares: `sq (a * b) = sq a * sq b`. -/
-theorem m114_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m114_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Multiplicative inverse distribution over non-zero field products: `inv (a * b) = inv a * inv b`. -/
-theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -55,27 +55,27 @@ theorem m114_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
 /-- Product rule for fractions `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-theorem m114_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m114_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m114_inv_mul_distrib hb hd]
   exact mul_mul_mul_comm a (inv b) c (inv d)
 
 /-- Square of a fraction: `sq (a / b) = sq a / sq b`. -/
-theorem m114_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m114_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m114_div_mul_div_comm a b a b hb hb
 
 /-- Right-distributivity of division over addition: `(a + b) / c = a / c + b / c`. -/
-theorem m114_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m114_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
 /-- Right-distributivity of division over subtraction: `(a - b) / c = a / c - b / c`. -/
-theorem m114_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m114_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
 /-- Division upper-bound characterization for strictly positive denominators: `a / b < c ↔ a < c * b`. -/
-theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
+private theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -90,7 +90,7 @@ theorem m114_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) :
     exact hm
 
 /-- Division lower-bound characterization for strictly positive denominators: `c < a / b ↔ c * b < a`. -/
-theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
+private theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
     c < a / b ↔ c * b < a := by
   have hne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -105,7 +105,7 @@ theorem m114_lt_div_iff_mul_lt {a b c : F} (hb : (0 : F) < b) :
     exact hm
 
 /-- Strict super-unitarity of squares: `1 < x → 1 < sq x`. -/
-theorem m114_one_lt_sq_of_one_lt {x : F} (hx : (1 : F) < x) : (1 : F) < sq x := by
+private theorem m114_one_lt_sq_of_one_lt {x : F} (hx : (1 : F) < x) : (1 : F) < sq x := by
   have hx_pos : (0 : F) < x := OrderedField.lt_trans OrderedField.zero_lt_one hx
   have h1 : (1 : F) * x < x * x := mul_lt_mul_of_pos_right hx hx_pos
   rw [one_mul] at h1
@@ -206,7 +206,7 @@ def m114_J_op {N : Nat} (z : (Fin N → F) × (Fin N → F)) : (Fin N → F) × 
   (m114_vecNeg z.2, z.1)
 
 /-- Symmetry of the `N`-port inner product `dot x y = dot y x`. -/
-theorem m114_dot_comm {N : Nat} (x y : Fin N → F) : dot x y = dot y x := by
+private theorem m114_dot_comm {N : Nat} (x y : Fin N → F) : dot x y = dot y x := by
   unfold dot
   exact finSum_congr (fun k => mul_comm (x k) (y k))
 
@@ -1436,7 +1436,7 @@ def m114_jtwpaChain : Nat → F → F → F × F
 
 /-- Exact Brahmagupta–Fibonacci hyperbolic determinant identity:
     `sq (u_1 u_2 + v_1 v_2) - sq (u_1 v_2 + v_1 u_2) = (sq u_1 - sq v_1) * (sq u_2 - sq v_2)`. -/
-theorem m114_brahmagupta_fibonacci_hyperbolic_identity (u1 v1 u2 v2 : F) :
+private theorem m114_brahmagupta_fibonacci_hyperbolic_identity (u1 v1 u2 v2 : F) :
     sq (u1 * u2 + v1 * v2) - sq (u1 * v2 + v1 * u2) =
     (sq u1 - sq v1) * (sq u2 - sq v2) := by
   rw [m114_diff_sq (u1 * u2 + v1 * v2) (u1 * v2 + v1 * u2)]

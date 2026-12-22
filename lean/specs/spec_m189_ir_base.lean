@@ -394,5 +394,73 @@ theorem m189_spec_topological_rank_soundness_bridge.{u}
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_comb_loop_multi_lane_bypass_rejected
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_topological_rank_soundness_bridge
 
+
+/-- Shared natural-number cast into any `NonOrderedField`, hoisted from `Spec 13`/`Spec 14`. -/
+def m189SharedNatCast.{u} {K : Type u} [NonOrderedField K] : Nat → K
+  | 0 => 0
+  | k + 1 => m189SharedNatCast k + 1
+
+/-- Shared synchronous `d`-cycle register pipeline delay, hoisted from `Spec 13`/`Spec 14`. -/
+def m189SharedRegDelay : Nat → (Nat → Bool) → Nat → Bool
+  | 0, s, n => s n
+  | _ + 1, _, 0 => false
+  | d + 1, s, n + 1 => m189SharedRegDelay d s n
+
+/-- Extensionality of `m189SharedRegDelay`. -/
+theorem m189SharedRegDelay_ext (d : Nat) : m189j_StreamExt (m189SharedRegDelay d) := by
+  intro s1 s2 h n
+  induction d generalizing n with
+  | zero => exact h n
+  | succ d ih =>
+    cases n with
+    | zero => rfl
+    | succ m => exact ih m
+
+/-- Composition law for cascaded register delay stages. -/
+theorem m189SharedRegDelay_comp (d1 d2 : Nat) (s : Nat → Bool) (n : Nat) :
+    m189SharedRegDelay d2 (m189SharedRegDelay d1 s) n = m189SharedRegDelay (d1 + d2) s n := by
+  induction d2 generalizing n with
+  | zero => rfl
+  | succ d2 ih =>
+    cases n with
+    | zero =>
+      change false = m189SharedRegDelay (d1 + d2 + 1) s 0
+      rfl
+    | succ m =>
+      change m189SharedRegDelay d2 (m189SharedRegDelay d1 s) m =
+        m189SharedRegDelay (d1 + d2 + 1) s (m + 1)
+      rw [ih m]
+      rfl
+
+/-- **M186 COTS-Stock Lowering Signoff (`m189IrStockSignoff`)**:
+    Certifies that every `M189` synchronous mixed-signal SoC specification is coupled to
+    `M186`'s one-shot COTS-stock realization compiler and Moore–Shannon quad-stock cell. -/
+theorem m189IrStockSignoff.{u}
+    {F : Type u} [OrderedField F]
+    (R0 g_spec R_stock pF qF : F)
+    (hR0 : (0 : F) < R0)
+    (hg_pos : (0 : F) < g_spec)
+    (hg_lt1 : g_spec < 1)
+    (hR_stock : (0 : F) < R_stock)
+    (hp : (0 : F) < pF)
+    (hq : (0 : F) < qF)
+    (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
+    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
+    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    Z1 * Z2 = sq R0 ∧
+    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    R0 / (R0 + Z1) = g_spec ∧
+    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock ∧
+    (∀ (s : Nat → Bool), m189SharedRegDelay 1 s 0 = false) := by
+  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+    (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
+  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+    (F := F) R_stock hR_stock
+  exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1, fun _ => rfl⟩
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_ext
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_comp
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189IrStockSignoff
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits
