@@ -179,6 +179,11 @@ theorem cetm_maximum_harvested_work_exergy_bound
     | inr h_rad_pos =>
       exact add_pos_of_nonneg_of_pos h_tsig_nn h_rad_pos
 
+private theorem w02a_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+    (0 : F) ≤ a / b := by
+  rw [div_eq_mul_inv]
+  exact mul_nonneg ha (le_of_lt (inv_pos hb))
+
 /-- **General Magnetocaloric Strict Clausius Positivity (`cetm_magnetocaloric_clausius_strict_pos`)**:
     Extends `cetm_network_clausius_strict_pos` to arbitrary non-zero Curie magnetocaloric coupling
     `S.q_mc`: whenever any node `e0` has `0 < S.Q_elec_diss e0` or finite thermal-gradient Fourier
@@ -208,8 +213,8 @@ theorem cetm_magnetocaloric_clausius_strict_pos
     have hQ_nn : (0 : F) ≤ S.Q_elec_diss e :=
       cetm_elec_diss_node_nonneg S hdt hD hB hGeddy hExc hMos hMem e
     exact add_nonneg
-      (cetm_div_nonneg hQ_nn (hT_ln e))
-      (cetm_div_nonneg
+      (w02a_div_nonneg hQ_nn (hT_ln e))
+      (w02a_div_nonneg
         (mul_nonneg (mul_nonneg hdt (hG_th e)) (sq_nonneg (S.T_ln e - S.T_amb)))
         (OrderedField.mul_pos (hT_ln e) hT_amb))
   · rw [cetm_node_clausius_fourier_identity
@@ -218,7 +223,7 @@ theorem cetm_magnetocaloric_clausius_strict_pos
     | inl hQ_pos =>
       exact add_pos_of_pos_of_nonneg
         (div_pos hQ_pos (hT_ln e0))
-        (cetm_div_nonneg
+        (w02a_div_nonneg
           (mul_nonneg (mul_nonneg hdt (hG_th e0)) (sq_nonneg (S.T_ln e0 - S.T_amb)))
           (OrderedField.mul_pos (hT_ln e0) hT_amb))
     | inr hF =>
@@ -231,7 +236,7 @@ theorem cetm_magnetocaloric_clausius_strict_pos
         div_pos
           (OrderedField.mul_pos (OrderedField.mul_pos hF.1 hF.2.1) (sq_pos_of_ne_zero h_neq_diff))
           (OrderedField.mul_pos (hT_ln e0) hT_amb)
-      exact add_pos_of_nonneg_of_pos (cetm_div_nonneg hQ_nn0 (hT_ln e0)) h_four_pos
+      exact add_pos_of_nonneg_of_pos (w02a_div_nonneg hQ_nn0 (hT_ln e0)) h_four_pos
 
 /-- **Corollary 33.2b (`cetm_harvested_work_strict_deficit_of_active_node`)**:
     Any active resistive/diode/Barkhausen/Bertotti/MOSFET/memristor electrical dissipation or
@@ -296,7 +301,7 @@ theorem m33_cumTrajectorySum_congr {f g : Nat → F} (N : Nat)
     rw [ih, h n]
 
 /-- Helper (`m33_cumTrajectorySum_zero`): Zero sequence sums to `0` over `N` trajectory steps. -/
-theorem m33_cumTrajectorySum_zero (N : Nat) :
+private theorem m33_cumTrajectorySum_zero (N : Nat) :
     cumTrajectorySum (fun _ => (0 : F)) N = 0 := by
   induction N with
   | zero => rfl
@@ -305,7 +310,7 @@ theorem m33_cumTrajectorySum_zero (N : Nat) :
     rw [ih, add_zero]
 
 /-- Helper (`m33_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
-theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
+private theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => f k + g k) N =
       cumTrajectorySum f N + cumTrajectorySum g N := by
   induction N with
@@ -317,7 +322,7 @@ theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     exact add_add_add_comm _ _ _ _
 
 /-- Helper (`m33_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
-theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
+private theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => -(f k)) N = -(cumTrajectorySum f N) := by
   induction N with
   | zero => exact (neg_zero (F := F)).symm
@@ -326,7 +331,7 @@ theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     rw [ih, neg_add]
 
 /-- Helper (`m33_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
-theorem m33_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
+private theorem m33_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
     c * cumTrajectorySum f N = cumTrajectorySum (fun k => c * f k) N := by
   induction N with
   | zero => exact mul_zero c
@@ -695,7 +700,7 @@ theorem cetm_infinite_horizon_lost_work_monotone_and_partition_bounds
         (0 : F) ≤
           ((cetmTotalEnergy_0 (traj 0) - E_min) -
            T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N) / T_amb :=
-      cetm_div_nonneg (hyst_sub_nonneg_iff.mpr h_tsig_le) hT_amb
+      w02a_div_nonneg (hyst_sub_nonneg_iff.mpr h_tsig_le) hT_amb
     have h_div_sub :
         ((cetmTotalEnergy_0 (traj 0) - E_min) -
          T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N) / T_amb =
