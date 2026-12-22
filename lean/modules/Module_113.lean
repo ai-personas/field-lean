@@ -7,12 +7,12 @@ variable {F : Type u} [OrderedField F]
 /-! ### 113.0 Foundational Bilinear, Quadratic, and Finite-Sum Algebraic Lemmas -/
 
 /-- Left multiplication by `2 = 1 + 1` as binary self-addition `2 * x = x + x`. -/
-theorem m113_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m113_two_mul (x : F) : (2 : F) * x = x + x := by
   show (1 + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Right-distributivity of scalar multiplication across `finSum`. -/
-theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -21,12 +21,12 @@ theorem m113_finSum_mul : ∀ (n : Nat) (f : Fin n → F) (c : F),
     rw [add_mul, m113_finSum_mul n]
 
 /-- Symmetry of the canonical Euclidean inner product `dot u w = dot w u`. -/
-theorem m113_dot_comm {n : Nat} (u w : Fin n → F) :
+private theorem m113_dot_comm {n : Nat} (u w : Fin n → F) :
     dot u w = dot w u :=
   finSum_congr (fun k => mul_comm (u k) (w k))
 
 /-- Left additivity of `dot`. -/
-theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
+private theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
     dot (fun k => u k + v k) w = dot u w + dot v w := by
   unfold dot
   calc finSum n (fun k => (u k + v k) * w k)
@@ -34,7 +34,7 @@ theorem m113_dot_add_left {n : Nat} (u v w : Fin n → F) :
     _ = finSum n (fun k => u k * w k) + finSum n (fun k => v k * w k) := finSum_add n _ _
 
 /-- Binomial square expansion `sq (a + b) = sq a + 2 * (a * b) + sq b`. -/
-theorem m113_sq_add (a b : F) :
+private theorem m113_sq_add (a b : F) :
     sq (a + b) = sq a + 2 * (a * b) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
@@ -46,7 +46,7 @@ theorem m113_sq_add (a b : F) :
     _ = (a * a + 2 * (a * b)) + b * b := by rw [← m113_two_mul (a * b)]
 
 /-- Binomial difference square expansion `sq (a - b) = sq a - 2 * (a * b) + sq b`. -/
-theorem m113_sq_sub (a b : F) :
+private theorem m113_sq_sub (a b : F) :
     sq (a - b) = sq a - 2 * (a * b) + sq b := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
