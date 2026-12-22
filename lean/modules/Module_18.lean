@@ -118,8 +118,6 @@ theorem bertotti_triad_step_work_identity
     (hIc : (0 : F) ≤ Ic)
     (h_pin0 : -Ic ≤ i0 - z0 ∧ i0 - z0 ≤ Ic)
     (hz1 : z1 = playStep Ic i1 z0)
-    (hG_eddy : (0 : F) ≤ G_eddy)
-    (h_exc : IsBertottiExcessLaw i_exc)
     (h_faraday : (Phi_rev i1 + Lp * z1) - (Phi_rev i0 + Lp * z0) = dt * v_bar)
     (h_core : i_core_bar =
       (iBarHyst Phi_rev U_rev Lp Ic z0 i0 i1 + G_eddy * v_bar) + i_exc v_bar) :
@@ -127,8 +125,6 @@ theorem bertotti_triad_step_work_identity
       (((uHyst U_rev Lp i1 z1 - uHyst U_rev Lp i0 z0) + qBarkhausen Lp Ic z0 z1) +
         dt * (G_eddy * sq v_bar)) +
       dt * (v_bar * i_exc v_bar) := by
-  have _ : (0 : F) ≤ G_eddy := hG_eddy
-  have _ : IsBertottiExcessLaw i_exc := h_exc
   let i_hyst := iBarHyst Phi_rev U_rev Lp Ic z0 i0 i1
   have h_hyst_work :
       dt * (v_bar * i_hyst) =
