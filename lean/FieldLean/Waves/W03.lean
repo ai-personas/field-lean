@@ -19498,6 +19498,66 @@ theorem invented_m80_concrete_disordered_helical_vs_bosonic_transmission_witness
   exact ⟨hbs11, hbs11_ne, hbs21, hpow4, hhel.2.2.1, hhel.2.2.2.1,
          hhel.2.2.2.2.1, h16_div, hratio, hlt⟩
 
+
+omit [OrderedField F] in
+private theorem m80_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
+    a - a = NonOrderedField.zero := by
+  rw [NonOrderedField.sub_def]
+  exact NonOrderedField.add_neg_cancel a
+
+omit [OrderedField F] in
+private theorem m80_nof_neg_zero {K : Type u} [NonOrderedField K] :
+    -(NonOrderedField.zero : K) = NonOrderedField.zero := by
+  have h := NonOrderedField.add_neg_cancel (NonOrderedField.zero : K)
+  rw [NonOrderedField.zero_add] at h
+  exact h
+
+omit [OrderedField F] in
+private theorem m80_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m80_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.zero * a = NonOrderedField.zero := by
+  have h : NonOrderedField.zero * a + NonOrderedField.zero * a =
+      NonOrderedField.zero * a + NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add, NonOrderedField.add_zero]
+  have h2 := congrArg (fun x => (-(NonOrderedField.zero * a)) + x) h
+  dsimp only at h2
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h2
+  exact h2
+
+omit [OrderedField F] in
+private theorem m80_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
+    a * NonOrderedField.zero = NonOrderedField.zero := by
+  rw [NonOrderedField.mul_comm, m80_nof_zero_mul]
+
+omit [OrderedField F] in
+/-- Redheffer star-product right-identity & gauge equivalence lifted to arbitrary `NonOrderedField K`. -/
+theorem m80_redheffer_gauge_equiv_nof
+    {K : Type u} [NonOrderedField K] (SA : m80_Mat2 K) :
+    let S_id : m80_Mat2 K := ⟨NonOrderedField.zero, NonOrderedField.one, NonOrderedField.one, NonOrderedField.zero⟩
+    (NonOrderedField.one - SA.m22 * S_id.m11 = NonOrderedField.one) ∧
+    (SA.m11 + (SA.m12 * S_id.m11) * SA.m21 = SA.m11) ∧
+    ((SA.m12 * NonOrderedField.one) * S_id.m12 = SA.m12) ∧
+    ((S_id.m21 * NonOrderedField.one) * SA.m21 = SA.m21) ∧
+    ((-(-SA.m11)) - SA.m11 = NonOrderedField.zero) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [m80_nof_mul_zero, NonOrderedField.sub_def, m80_nof_neg_zero, NonOrderedField.add_zero]
+  · rw [m80_nof_mul_zero, m80_nof_zero_mul, NonOrderedField.add_zero]
+  · rw [NonOrderedField.mul_one, NonOrderedField.mul_one]
+  · rw [NonOrderedField.mul_one, NonOrderedField.one_mul]
+  · rw [m80_nof_neg_neg, m80_nof_sub_self]
+
+#print axioms m80_redheffer_gauge_equiv_nof
+
 end KramersSymplecticTimeReversalBackscatteringImmunityModule
 
 /-! ## Module 81: Zero-Dynamical-Phase Non-Abelian Geometric Holonomy (`Wilczek–Zee` Matrix Berry Phase) in Degenerate Dark-State Tripod `LC`/Transformer Circuits (`Init`-Only, Zero `Classical.choice`) -/
@@ -19520,7 +19580,7 @@ def m81_n25 : F := ((4 : F) + 1) * ((4 : F) + 1)
 def m81_n128 : F := ((4 : F) + 4) * ((4 : F) * 4)
 def m81_n625 : F := (((4 : F) + 1) * ((4 : F) + 1)) * (((4 : F) + 1) * ((4 : F) + 1))
 
-theorem m81_two_mul (a : F) : (2 : F) * a = a + a := by
+private theorem m81_two_mul (a : F) : (2 : F) * a = a + a := by
   show ((1 : F) + 1) * a = a + a
   rw [add_mul, one_mul]
 
@@ -19541,7 +19601,7 @@ theorem m81_const_pos_and_ne_zero :
   exact ⟨h5, ne_of_gt h5, h8, h9, ne_of_gt h9, h16, ne_of_gt h16,
          h18, ne_of_gt h18, h25, ne_of_gt h25, h625, ne_of_gt h625⟩
 
-theorem m81_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m81_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   apply eq_of_mul_right_cancel ha
   rw [div_mul_cancel _ ha, one_mul]
 
@@ -19561,7 +19621,7 @@ theorem m81_div_linear_ops (a b c : F) :
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc a (inv c) b,
       mul_comm (inv c) b, ← mul_assoc a b (inv c)]
 
-theorem m81_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m81_div_mul_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   apply eq_of_mul_right_cancel (mul_ne_zero hb hd)
   rw [div_mul_cancel _ (mul_ne_zero hb hd),
@@ -19573,7 +19633,7 @@ theorem m81_sq_ops (a b : F) :
   unfold sq
   exact ⟨neg_mul_neg a a, mul_mul_mul_comm a b a b⟩
 
-theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
+private theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
     (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) (hab : a + b = 0) :
     a = 0 ∧ b = 0 := by
   cases (le_iff_lt_or_eq 0 a).mp ha with
@@ -19586,7 +19646,7 @@ theorem m81_eq_zero_of_add_nonneg_eq_zero {a b : F}
     rw [ha_eq, zero_add] at hab
     exact ⟨ha_eq, hab⟩
 
-theorem m81_sq_eq_zero_iff {a : F} : sq a = 0 ↔ a = 0 := by
+private theorem m81_sq_eq_zero_iff {a : F} : sq a = 0 ↔ a = 0 := by
   constructor
   · intro h
     cases OrderedField.lt_trichotomy a 0 with
@@ -22094,11 +22154,11 @@ theorem invented_m81_concrete_tripod_wilczek_zee_non_abelian_gate_witness :
          hcomm_vec, fun hc => h_ne_zero (hcomm_vec.symm.trans hc)⟩
 
 
-theorem m81_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m81_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m81_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m81_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
@@ -22133,17 +22193,17 @@ def m82_pow {F : Type u} [OrderedField F] (x : F) : Nat → F
   | 0 => 1
   | k + 1 => x * m82_pow x k
 
-theorem m82_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m82_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m82_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m82_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m82_two_mul 2]
   rfl
 
-theorem m82_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m82_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 theorem m82_nine_pos : (0 : F) < m82_nine F :=
@@ -22160,14 +22220,14 @@ theorem m82_three_mul_three : (3 : F) * 3 = m82_nine F := by
     _ = (4 + (2 + 2)) + 1 := by rw [add_assoc 4 2 2]
     _ = 4 + 4 + 1 := rfl
 
-theorem m82_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m82_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m82_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m82_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m82_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) : a = 0 ∨ b = 0 := by
+private theorem m82_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) : a = 0 ∨ b = 0 := by
   cases OrderedField.lt_trichotomy a 0 with
   | inl hlt =>
     have hna : a ≠ 0 := fun ha => OrderedField.lt_irrefl 0 (ha ▸ hlt)
@@ -22183,15 +22243,15 @@ theorem m82_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) : a = 0 
       apply m82_eq_of_mul_left_cancel hna
       rw [h, mul_zero]
 
-theorem m82_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m82_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m82_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m82_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m82_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
+private theorem m82_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
   constructor
   · intro h
     cases m82_eq_zero_or_eq_zero_of_mul_eq_zero h with
@@ -22201,7 +22261,7 @@ theorem m82_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
     unfold sq
     rw [hx, mul_zero]
 
-theorem m82_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+private theorem m82_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   calc a * a - b * b
     _ = (a * a - b * a) + (b * a - b * b) :=
@@ -22210,7 +22270,7 @@ theorem m82_diff_of_squares (a b : F) : sq a - sq b = (a - b) * (a + b) := by
     _ = (a - b) * a + (a - b) * b := by rw [← sub_mul a b a, ← sub_mul a b b]
     _ = (a - b) * (a + b) := (mul_add (a - b) a b).symm
 
-theorem m82_sq_add_sub_sq_sub (a b : F) :
+private theorem m82_sq_add_sub_sq_sub (a b : F) :
     sq (a + b) - sq (a - b) = 4 * (a * b) := by
   rw [m82_diff_of_squares (a + b) (a - b)]
   have h1 : (a + b) - (a - b) = 2 * b := by
@@ -22225,7 +22285,7 @@ theorem m82_sq_add_sub_sq_sub (a b : F) :
       _ = 2 * a := by rw [add_neg_cancel, add_zero, m82_two_mul]
   rw [h1, h2, mul_mul_mul_comm 2 b 2 a, m82_two_mul_two, mul_comm b a]
 
-theorem m82_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m82_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   apply lt_of_sub_pos
   rw [m82_diff_of_squares]
@@ -22239,7 +22299,7 @@ theorem m82_div_eq_iff {a b c : F} (hb : b ≠ 0) : a / b = c ↔ a = c * b := b
   · intro h
     rw [h, mul_div_cancel_right c hb]
 
-theorem m82_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m82_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   constructor
   · intro h
@@ -22254,7 +22314,7 @@ theorem m82_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
         mul_assoc (c / d) b d, mul_comm b d,
         ← mul_assoc (c / d) d b, div_mul_cancel c hd]
 
-theorem m82_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m82_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsb : sq b ≠ 0 := mul_ne_zero hb hb
   apply Eq.symm
   apply (m82_div_eq_iff hsb).mpr
@@ -22263,7 +22323,7 @@ theorem m82_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
     _ = ((a / b) * b) * ((a / b) * b) := mul_mul_mul_comm (a / b) (a / b) b b
     _ = sq a := by rw [div_mul_cancel a hb]; rfl
 
-theorem m82_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m82_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b + c / d = (a * d + c * b) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply Eq.symm
@@ -22275,7 +22335,7 @@ theorem m82_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
         rw [← mul_assoc (a / b) b d, mul_comm b d, ← mul_assoc (c / d) d b]
     _ = a * d + c * b := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m82_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m82_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b - c / d = (a * d - c * b) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply Eq.symm
@@ -22287,7 +22347,7 @@ theorem m82_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
         rw [← mul_assoc (a / b) b d, mul_comm b d, ← mul_assoc (c / d) d b]
     _ = a * d - c * b := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m82_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m82_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply Eq.symm
@@ -22297,7 +22357,7 @@ theorem m82_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a / b) * b) * ((c / d) * d) := mul_mul_mul_comm (a / b) (c / d) b d
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m82_div_div_eq_mul_div (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
+private theorem m82_div_div_eq_mul_div (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
     (a / b) / (c / d) = (a * d) / (b * c) := by
   have hcd : c / d ≠ 0 := by
     intro hz
@@ -22314,7 +22374,7 @@ theorem m82_div_div_eq_mul_div (a b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd :
   rw [mul_assoc (a * d) c b, mul_assoc a d (c * b),
       mul_comm c b, mul_comm d (b * c)]
 
-theorem m82_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
+private theorem m82_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hbn : b ≠ 0 := ne_of_gt hb
   constructor
@@ -22327,7 +22387,7 @@ theorem m82_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, mul_assoc c b (inv b), mul_inv_cancel hbn, mul_one] at h1
     exact h1
 
-theorem m82_lt_div_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
+private theorem m82_lt_div_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     c < a / b ↔ c * b < a := by
   have hbn : b ≠ 0 := ne_of_gt hb
   constructor
@@ -22340,7 +22400,7 @@ theorem m82_lt_div_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, mul_assoc c b (inv b), mul_inv_cancel hbn, mul_one] at h1
     exact h1
 
-theorem m82_div_lt_one_of_pos_of_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
+private theorem m82_div_lt_one_of_pos_of_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
     a / b < 1 := by
   apply (m82_div_lt_iff_of_pos hb).mpr
   rw [one_mul]
@@ -24029,13 +24089,13 @@ section NeuromorphicHodgkinHuxleyActionPotentialSolitonAndMemristiveSTDPModule
 
 variable {F : Type u} [OrderedField F]
 
-theorem m83_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m83_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m83_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+private theorem m83_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
   cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
   | inr heq => rw [heq]; exact le_refl _
@@ -25100,7 +25160,9 @@ theorem invented_m84_constructive_multidomain_consistency_rational_witness :
     -- 4. Passive metamaterial negative dynamic mass (-1 < 0):
     ((1 : F) + (2 / (-(1 : F))) < 0) ∧
     -- 5. Kramers skew-symmetric unitary zero-backscattering (0 = -0 and 1^2 = 1):
-    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) := by
+    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) ∧
+    -- 6. Explicit GF5 finite-field arithmetic witness:
+    (GF5.add GF5.z3 GF5.z3 = GF5.z1) := by
   have h3_ne : (3 : F) ≠ 0 := ne_of_gt three_pos
   have h6_pos : (0 : F) < (4 : F) + 2 := add_pos four_pos two_pos
   have h6_ne : (4 : F) + 2 ≠ 0 := ne_of_gt h6_pos
@@ -25204,7 +25266,7 @@ theorem invented_m84_constructive_multidomain_consistency_rational_witness :
     exact h1
   have h_kramers : (0 : F) = -(0 : F) ∧ sq (1 : F) = 1 :=
     ⟨neg_zero.symm, mul_one 1⟩
-  exact ⟨⟨h_su11, h_sq_ninth⟩, ⟨h_4d_lt_3d, h_3d_lt_1⟩, h_sc_diode, h_neg_mass, h_kramers⟩
+  exact ⟨⟨h_su11, h_sq_ninth⟩, ⟨h_4d_lt_3d, h_3d_lt_1⟩, h_sc_diode, h_neg_mass, h_kramers, rfl⟩
 
 
 theorem invented_m84_constructive_multiverse_consistency_rational_witness :
@@ -25213,7 +25275,8 @@ theorem invented_m84_constructive_multiverse_consistency_rational_witness :
     (((3 : F) / 2) < 3) ∧
     ((1 : F) + (2 / (-(1 : F))) < 0) ∧
     ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) :=
-  invented_m84_constructive_multidomain_consistency_rational_witness
+  let hw := invented_m84_constructive_multidomain_consistency_rational_witness (F := F)
+  ⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1, hw.2.2.2.2.1⟩
 
 end CosmicToQuantumTwentyEightDomainOmniPhysicalMasterUnificationModule
 
