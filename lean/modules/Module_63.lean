@@ -6,61 +6,61 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Section 63.1: `Init`-Only Ordered-Field Algebraic & Order Helpers (`m63_...`) -/
 
-theorem m63_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
+private theorem m63_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
   fun heq => ne_of_gt h heq.symm
 
-theorem m63_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m63_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m63_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m63_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m63_two_mul]
 
-theorem m63_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m63_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m63_two_mul 2]
   rfl
 
-theorem m63_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m63_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m63_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m63_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m63_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m63_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-theorem m63_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m63_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m63_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m63_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-theorem m63_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m63_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
 
-theorem m63_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m63_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   rw [inv_mul_cancel (mul_ne_zero ha hb), mul_mul_mul_comm,
       inv_mul_cancel ha, inv_mul_cancel hb, mul_one]
 
-theorem m63_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m63_div_div_eq_div_mul (a : F) {b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc, m63_inv_mul hb hc]
 
-theorem m63_mul_div_mul_comm (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m63_mul_div_mul_comm (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_mul_mul_comm, m63_inv_mul hb hd]
 
-theorem m63_mul_div_mul_cancel_right (a b : F) {k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m63_mul_div_mul_cancel_right (a b : F) {k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   rw [← m63_mul_div_mul_comm a k hb hk, div_eq_mul_inv k k, mul_inv_cancel hk, mul_one]
 
-theorem m63_div_sub_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m63_div_sub_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b - c / d = (a * d - c * b) / (b * d) := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
   calc (b * d) * (a / b - c / d)
@@ -72,7 +72,7 @@ theorem m63_div_sub_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d �
     _ = a * d - c * b := by
         rw [mul_comm d a, mul_comm b c]
 
-theorem m63_div_add_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m63_div_add_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b + c / d = (a * d + c * b) / (b * d) := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
   calc (b * d) * (a / b + c / d)
@@ -84,22 +84,22 @@ theorem m63_div_add_div (a : F) {b : F} (c : F) {d : F} (hb : b ≠ 0) (hd : d �
     _ = a * d + c * b := by
         rw [mul_comm d a, mul_comm b c]
 
-theorem m63_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m63_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m63_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m63_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m63_mul_div_mul_comm a a hb hb
 
-theorem m63_sq_neg (a : F) : sq (-a) = sq a := by
+private theorem m63_sq_neg (a : F) : sq (-a) = sq a := by
   unfold sq
   exact neg_mul_neg a a
 
-theorem m63_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
+private theorem m63_sq_sub_comm (a b : F) : sq (a - b) = sq (b - a) := by
   rw [← neg_sub b a, m63_sq_neg]
 
-theorem m63_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
+private theorem m63_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
   constructor
   · intro h
     cases OrderedField.lt_trichotomy x 0 with
@@ -118,7 +118,7 @@ theorem m63_sq_eq_zero_iff {x : F} : sq x = 0 ↔ x = 0 := by
     unfold sq
     rw [h, mul_zero]
 
-theorem m63_diff_of_squares (x y : F) : sq x - sq y = (x - y) * (x + y) := by
+private theorem m63_diff_of_squares (x y : F) : sq x - sq y = (x - y) * (x + y) := by
   unfold sq
   calc x * x - y * y
     _ = (x * x - y * x) + (x * y - y * y) := by
@@ -135,7 +135,7 @@ theorem m63_diff_of_fourth_powers (a b : F) :
 /-- Exact zero-calculus completion-of-the-square identity underlying BOTH electrical load
     matching (`R_load = R_int`) and thermal conductance matching (`K_teg = K_sky`):
     `(a + b)^2 - 4 * (a * b) = (a - b)^2`. -/
-theorem m63_completion_of_square_sum_diff (a b : F) :
+private theorem m63_completion_of_square_sum_diff (a b : F) :
     sq (a + b) - 4 * (a * b) = sq (a - b) := by
   have h_sub : (a + b) - (a - b) = 2 * b := by
     calc (a + b) - (a - b)
@@ -172,7 +172,7 @@ theorem m63_mul_le_mul_of_nonneg_right {a b c : F} (hc : (0 : F) ≤ c) (hab : a
   rw [mul_comm a c, mul_comm b c]
   exact m63_mul_le_mul_of_nonneg_left hc hab
 
-theorem m63_div_lt_div_of_pos {a b c : F} (hc : (0 : F) < c) (hab : a < b) :
+private theorem m63_div_lt_div_of_pos {a b c : F} (hc : (0 : F) < c) (hab : a < b) :
     a / c < b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact mul_lt_mul_of_pos_right hab (inv_pos hc)
@@ -325,8 +325,8 @@ theorem invented_cold_sky_passive_subambient_cooling_equilibrium
     T_plate - T_sky = (K_air / (K_air + K_sky)) * (T_amb - T_sky) ∧
     T_sky < T_plate ∧
     T_plate < T_amb ∧
-    (0 : F) < T_amb - T_plate := by
-  have _ := hT_sky
+    (0 : F) < T_amb - T_plate ∧
+    (0 : F) < T_plate := by
   have hK_sum_pos : (0 : F) < K_air + K_sky := add_pos hK_air hK_sky
   have hK_sum_ne : K_air + K_sky ≠ 0 := ne_of_gt hK_sum_pos
   have h_drop :
@@ -375,7 +375,8 @@ theorem invented_cold_sky_passive_subambient_cooling_equilibrium
   have h_elev_pos : (0 : F) < m63_coldPlateEquilibriumTemp K_air K_sky T_amb T_sky - T_sky := by
     rw [h_elev]
     exact OrderedField.mul_pos (div_pos hK_air hK_sum_pos) h_dT_pos
-  exact ⟨h_bal, h_drop, h_elev, lt_of_sub_pos h_elev_pos, lt_of_sub_pos h_drop_pos, h_drop_pos⟩
+  exact ⟨h_bal, h_drop, h_elev, lt_of_sub_pos h_elev_pos, lt_of_sub_pos h_drop_pos, h_drop_pos,
+    OrderedField.lt_trans hT_sky (lt_of_sub_pos h_elev_pos)⟩
 
 /-- **Theorem 63.4 (`invented_vacuum_wind_shield_parasitic_suppression_gain`)**:
     **IR-Transparent Convection Wind-Shield Sub-Ambient Depression Amplification**.
@@ -494,7 +495,7 @@ theorem invented_cold_sky_nighttime_optimal_power_and_load_matching
         (K_sky / (K_teg + K_sky)) * (T_amb - T_sky) := eq_cold.2.1
   have h_drop_pos :
       (0 : F) < T_amb - m63_coldPlateEquilibriumTemp K_teg K_sky T_amb T_sky :=
-    eq_cold.2.2.2.2.2
+    eq_cold.2.2.2.2.2.1
   let T_cold := m63_coldPlateEquilibriumTemp K_teg K_sky T_amb T_sky
   let V_oc_dark := alpha_S * (T_amb - T_cold)
   have hV_eq : V_oc_dark = alpha_S * ((K_sky / (K_teg + K_sky)) * (T_amb - T_sky)) := by
