@@ -812,8 +812,8 @@ theorem invented_m96_zener_overvoltage_clamp_safe_positive_harvest
     {V_zener V_breakdown V_oc R_s : F}
     (hVz : (0 : F) < V_zener) (h_safe : V_zener < V_breakdown)
     (h_surge : V_zener < V_oc) (hRs : (0 : F) < R_s) :
-    V_zener < V_breakdown ∧ (0 : F) < V_zener * ((V_oc - V_zener) / R_s) :=
-  ⟨h_safe, OrderedField.mul_pos hVz (div_pos (sub_pos_of_lt h_surge) hRs)⟩
+    (0 : F) < V_breakdown - V_zener ∧ (0 : F) < V_zener * ((V_oc - V_zener) / R_s) :=
+  ⟨sub_pos_of_lt h_safe, OrderedField.mul_pos hVz (div_pos (sub_pos_of_lt h_surge) hRs)⟩
 
 /-- **Theorem 96.21 (Impedance-Matched 14-Realm Maximum Power Portfolio Sum Identity)**:
     When every channel `k : Fin 14` is matched (`p.R_load k = p.R_int k > 0`), each channel attains
@@ -1013,7 +1013,3 @@ theorem invented_m96_three_thousand_theorem_capstone_grand_electricity_synthesis
   exact ⟨hPdc, h_bal, div_pos hPj hT, h_eta⟩
 
 end UnifiedFourteenRealmDogmaBreakingElectricityGenerationMasterModule
-
-end AxiomaticCircuits
-
--- Machine Audit: Verify zero `sorryAx` and zero custom axioms across the entire root-to-simulator DAG!

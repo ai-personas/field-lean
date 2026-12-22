@@ -1,3 +1,11 @@
+import FieldLean.Categorical
+
+set_option autoImplicit false
+
+namespace AxiomaticCircuits
+
+universe u v w u1 v1 w1 u2 v2 w2
+
 /-!
 ================================================================================
 MODULE 179: OUT-OF-THE-BLUE `GF5` (`𝔽₅`) GALOIS-IMAGINARY MEMBRANELESS,
@@ -7,12 +15,12 @@ VALVELESS, CONSTANT-ENERGY BILATERAL VORTEX WATER-DESALINATION PIPE
 
 section M179OutOfTheBlueGF5VortexWaterFilterModule
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance m179_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
             ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one))) +
            (OrderedField.one + OrderedField.one)
 
-local instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance m179_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
 def m179_gf5Mul : GF5 → GF5 → GF5
@@ -329,3 +337,5 @@ theorem m179_ambipolar_cation_anion_unidirectional_lorentz_ratchet
   rw [add_mul, one_mul]
 
 end M179OutOfTheBlueGF5VortexWaterFilterModule
+
+end AxiomaticCircuits

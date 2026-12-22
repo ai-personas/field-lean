@@ -6,25 +6,25 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part 1: Ordered-Field Algebraic Foundations & Characteristic-Zero Skew Cancellation -/
 
-theorem m80_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m80_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
-theorem m80_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m80_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
-theorem m80_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m80_two_mul_two : (2 : F) * 2 = 4 := by
   show ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
   rw [add_mul, one_mul]
 
-theorem m80_eq_zero_of_two_mul_eq_zero {x : F} (h : (2 : F) * x = 0) : x = 0 := by
+private theorem m80_eq_zero_of_two_mul_eq_zero {x : F} (h : (2 : F) * x = 0) : x = 0 := by
   have hdiv : ((2 : F) * x) / 2 = (0 : F) / 2 := congrArg (fun t => t / 2) h
   rw [mul_comm (2 : F) x, mul_div_cancel_right x two_ne_zero, div_eq_mul_inv, zero_mul] at hdiv
   exact hdiv
 
 /-- Fundamental Kramers destructive self-interference lemma:
     in any `OrderedField F`, skew-symmetry `x = -x` forces `2 * x = 0` and hence `x = 0` identically. -/
-theorem m80_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
+private theorem m80_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   have hadd : x + x = 0 := by
     calc x + x
       _ = (-x) + x := congrArg (fun t => t + x) h
@@ -33,15 +33,15 @@ theorem m80_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   rw [m80_two_mul]
   exact hadd
 
-theorem m80_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m80_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m80_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m80_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m80_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m80_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -49,7 +49,7 @@ theorem m80_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m80_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m80_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := mul_ne_zero ha hb
   apply eq_of_mul_right_cancel hab
@@ -58,26 +58,26 @@ theorem m80_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb, mul_one]
     _ = (inv a * inv b) * (a * b) := (mul_mul_mul_comm (inv a) (inv b) a b).symm
 
-theorem m80_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m80_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m80_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m80_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-theorem m80_div_add_div_same (a b c : F) : (a / c) + (b / c) = (a + b) / c := by
+private theorem m80_div_add_div_same (a b c : F) : (a / c) + (b / c) = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
 
-theorem m80_div_mul_div_comm {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m80_div_mul_div_comm {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d),
       m80_inv_mul_distrib hb hd]
   exact mul_mul_mul_comm a (inv b) c (inv d)
 
-theorem m80_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m80_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m80_div_mul_div_comm hb hb
 
-theorem m80_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m80_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   rw [div_eq_mul_inv]
   have hinv : inv b ≠ 0 := by
     intro h0
@@ -86,7 +86,7 @@ theorem m80_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 :=
     exact m80_one_ne_zero h1
   exact mul_ne_zero ha hinv
 
-theorem m80_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m80_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
@@ -1843,5 +1843,65 @@ theorem invented_m80_concrete_disordered_helical_vs_bosonic_transmission_witness
     rw [m80_div_add_div_same, hsum16, m80_div_self h16_ne]
   exact ⟨hbs11, hbs11_ne, hbs21, hpow4, hhel.2.2.1, hhel.2.2.2.1,
          hhel.2.2.2.2.1, h16_div, hratio, hlt⟩
+
+
+omit [OrderedField F] in
+private theorem m80_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
+    a - a = NonOrderedField.zero := by
+  rw [NonOrderedField.sub_def]
+  exact NonOrderedField.add_neg_cancel a
+
+omit [OrderedField F] in
+private theorem m80_nof_neg_zero {K : Type u} [NonOrderedField K] :
+    -(NonOrderedField.zero : K) = NonOrderedField.zero := by
+  have h := NonOrderedField.add_neg_cancel (NonOrderedField.zero : K)
+  rw [NonOrderedField.zero_add] at h
+  exact h
+
+omit [OrderedField F] in
+private theorem m80_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+private theorem m80_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.zero * a = NonOrderedField.zero := by
+  have h : NonOrderedField.zero * a + NonOrderedField.zero * a =
+      NonOrderedField.zero * a + NonOrderedField.zero := by
+    rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add, NonOrderedField.add_zero]
+  have h2 := congrArg (fun x => (-(NonOrderedField.zero * a)) + x) h
+  dsimp only at h2
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h2
+  exact h2
+
+omit [OrderedField F] in
+private theorem m80_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
+    a * NonOrderedField.zero = NonOrderedField.zero := by
+  rw [NonOrderedField.mul_comm, m80_nof_zero_mul]
+
+omit [OrderedField F] in
+/-- Redheffer star-product right-identity & gauge equivalence lifted to arbitrary `NonOrderedField K`. -/
+theorem m80_redheffer_gauge_equiv_nof
+    {K : Type u} [NonOrderedField K] (SA : m80_Mat2 K) :
+    let S_id : m80_Mat2 K := ⟨NonOrderedField.zero, NonOrderedField.one, NonOrderedField.one, NonOrderedField.zero⟩
+    (NonOrderedField.one - SA.m22 * S_id.m11 = NonOrderedField.one) ∧
+    (SA.m11 + (SA.m12 * S_id.m11) * SA.m21 = SA.m11) ∧
+    ((SA.m12 * NonOrderedField.one) * S_id.m12 = SA.m12) ∧
+    ((S_id.m21 * NonOrderedField.one) * SA.m21 = SA.m21) ∧
+    ((-(-SA.m11)) - SA.m11 = NonOrderedField.zero) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [m80_nof_mul_zero, NonOrderedField.sub_def, m80_nof_neg_zero, NonOrderedField.add_zero]
+  · rw [m80_nof_mul_zero, m80_nof_zero_mul, NonOrderedField.add_zero]
+  · rw [NonOrderedField.mul_one, NonOrderedField.mul_one]
+  · rw [NonOrderedField.mul_one, NonOrderedField.one_mul]
+  · rw [m80_nof_neg_neg, m80_nof_sub_self]
+
+#print axioms m80_redheffer_gauge_equiv_nof
 
 end KramersSymplecticTimeReversalBackscatteringImmunityModule

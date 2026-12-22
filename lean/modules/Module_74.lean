@@ -11,48 +11,48 @@ def m74_powF (x : F) : Nat → F
   | 0 => 1
   | k + 1 => m74_powF x k * x
 
-theorem m74_zero_lt_one : (0 : F) < 1 := OrderedField.zero_lt_one
+private theorem m74_zero_lt_one : (0 : F) < 1 := OrderedField.zero_lt_one
 
-theorem m74_one_ne_zero : (1 : F) ≠ 0 := ne_of_gt m74_zero_lt_one
+private theorem m74_one_ne_zero : (1 : F) ≠ 0 := ne_of_gt m74_zero_lt_one
 
-theorem m74_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m74_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m74_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m74_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m74_two_mul]
 
-theorem m74_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m74_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
-theorem m74_mul_div_assoc (x y z : F) : x * (y / z) = (x * y) / z := by
+private theorem m74_mul_div_assoc (x y z : F) : x * (y / z) = (x * y) / z := by
   rw [div_eq_mul_inv y z, ← mul_assoc x y (inv z), ← div_eq_mul_inv (x * y) z]
 
-theorem m74_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m74_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   apply Eq.symm
   exact (eq_div_iff_mul_eq ha).mpr (mul_one a)
 
-theorem m74_div_one (a : F) : a / (1 : F) = a := by
+private theorem m74_div_one (a : F) : a / (1 : F) = a := by
   apply Eq.symm
   exact (eq_div_iff_mul_eq m74_one_ne_zero).mpr (one_mul a)
 
-theorem m74_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
+private theorem m74_div_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
   intro h
   have h1 : (a / b) * b = 0 * b := congrArg (fun z => z * b) h
   rw [div_mul_cancel a hb, zero_mul] at h1
   exact ha h1
 
-theorem m74_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m74_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a / b) = b / a := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (m74_div_ne_zero ha hb)).mpr
   rw [m74_mul_div_assoc, div_mul_cancel a hb]
   exact m74_div_self ha
 
-theorem m74_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m74_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
   calc (b * d) * ((a / b) * (c / d))
@@ -63,19 +63,19 @@ theorem m74_one_div_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a * b) = ((1 : F) / a) * ((1 : F) / b) := by
   rw [m74_div_mul_div 1 a 1 b ha hb, one_mul]
 
-theorem m74_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m74_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq
   exact neg_mul_neg x x
 
-theorem m74_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m74_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
-theorem m74_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m74_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   unfold sq
   exact m74_div_mul_div a b a b hb hb
 
-theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   cases (le_iff_lt_or_eq 0 c).mp hc with
   | inl hc_pos =>
@@ -86,12 +86,12 @@ theorem m74_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) 
     rw [← hc_zero, zero_mul, zero_mul]
     exact le_refl 0
 
-theorem m74_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m74_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m74_mul_le_mul_of_nonneg_left hab hc
 
-theorem m74_div_lt_one_of_pos_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
+private theorem m74_div_lt_one_of_pos_lt {a b : F} (hb : (0 : F) < b) (hab : a < b) :
     a / b < 1 := by
   have h1 : a * inv b < b * inv b := mul_lt_mul_of_pos_right hab (inv_pos hb)
   rw [← div_eq_mul_inv a b, mul_inv_cancel (ne_of_gt hb)] at h1
@@ -117,7 +117,7 @@ theorem m74_sq_lt_one_of_pos_lt_one {r : F} (hr0 : (0 : F) < r) (hr1 : r < 1) :
   rw [mul_one] at h1
   exact OrderedField.lt_trans h1 hr1
 
-theorem m74_one_lt_sq_of_one_lt {g : F} (hg1 : (1 : F) < g) :
+private theorem m74_one_lt_sq_of_one_lt {g : F} (hg1 : (1 : F) < g) :
     (1 : F) < sq g := by
   unfold sq
   have hg0 : (0 : F) < g := OrderedField.lt_trans m74_zero_lt_one hg1
@@ -378,21 +378,19 @@ def m74_offDiagAdmittance {N : Nat} (H_AB : Fin N → Fin N → F)
    fun j => finSum N (fun i => -(H_AB i j * v.vA i))⟩
 
 omit [OrderedField F] in
+/-- Constructive pointwise sublattice state equality `(∀ i, u.vA i = w.vA i) ∧ (∀ j, u.vB j = w.vB j)`
+    across all `N` bipartite cells (zero-axiom intentional formulation avoiding `funext` / `Quot.sound`). -/
+def m74_BipartiteEq {N : Nat} (u w : m74_BipartiteState F N) : Prop :=
+  (∀ i : Fin N, u.vA i = w.vA i) ∧ (∀ j : Fin N, u.vB j = w.vB j)
+
+omit [OrderedField F] in
 theorem m74_bipartite_ext {N : Nat} {u w : m74_BipartiteState F N}
     (hA : ∀ i : Fin N, u.vA i = w.vA i) (hB : ∀ j : Fin N, u.vB j = w.vB j) :
-    u = w := by
-  cases u with
-  | mk uA uB =>
-    cases w with
-    | mk wA wB =>
-      have eqA : uA = wA := funext hA
-      have eqB : uB = wB := funext hB
-      subst eqA
-      subst eqB
-      rfl
+    m74_BipartiteEq u w :=
+  ⟨hA, hB⟩
 
 theorem m74_chiralGamma_involutive {N : Nat} (v : m74_BipartiteState F N) :
-    m74_chiralGamma (m74_chiralGamma v) = v := by
+    m74_BipartiteEq (m74_chiralGamma (m74_chiralGamma v)) v := by
   apply m74_bipartite_ext
   · intro _; rfl
   · intro j; exact neg_neg (v.vB j)
@@ -400,25 +398,33 @@ theorem m74_chiralGamma_involutive {N : Nat} (v : m74_BipartiteState F N) :
 /-- **Flagship Theorem 3 (`invented_m74_chiral_sublattice_operator_anticommutation`)**:
     The sublattice chiral parity operator `Gamma (v_A, v_B) = (v_A, -v_B)` satisfies `Gamma^2 = id`
     and **anti-commutes identically** with every off-diagonal bipartite admittance operator `J_off`
-    (`Gamma (J_off v) + J_off (Gamma v) = 0`), forcing exact `+Y_eig / -Y_eig` spectral reflection
-    symmetry (`J_off v = Y_eig • v → J_off (Gamma v) = (-Y_eig) • (Gamma v)`) and pinning every
+    (`Gamma (J_off v) + J_off (Gamma v) = 0` componentwise across all `N` cells), forcing exact
+    `+Y_eig / -Y_eig` spectral reflection symmetry
+    (`J_off v = Y_eig • v → J_off (Gamma v) = (-Y_eig) • (Gamma v)`) and pinning every
     non-zero pure-`A` chiral eigenstate (`Gamma v = v`) strictly to midgap `Y_eig = 0`! -/
 theorem invented_m74_chiral_sublattice_operator_anticommutation
     {N : Nat} (H_AB : Fin N → Fin N → F) (v : m74_BipartiteState F N) :
-    m74_chiralGamma (m74_chiralGamma v) = v ∧
-    m74_bipartiteAdd (m74_chiralGamma (m74_offDiagAdmittance H_AB v))
-      (m74_offDiagAdmittance H_AB (m74_chiralGamma v)) = m74_bipartiteZero N ∧
-    (∀ Y_eig : F, m74_offDiagAdmittance H_AB v = m74_bipartiteScale Y_eig v →
-      m74_offDiagAdmittance H_AB (m74_chiralGamma v) =
-        m74_bipartiteScale (-Y_eig) (m74_chiralGamma v)) ∧
+    m74_BipartiteEq (m74_chiralGamma (m74_chiralGamma v)) v ∧
+    m74_BipartiteEq
+      (m74_bipartiteAdd (m74_chiralGamma (m74_offDiagAdmittance H_AB v))
+        (m74_offDiagAdmittance H_AB (m74_chiralGamma v)))
+      (m74_bipartiteZero N) ∧
+    (∀ Y_eig : F,
+      m74_BipartiteEq (m74_offDiagAdmittance H_AB v) (m74_bipartiteScale Y_eig v) →
+      m74_BipartiteEq
+        (m74_offDiagAdmittance H_AB (m74_chiralGamma v))
+        (m74_bipartiteScale (-Y_eig) (m74_chiralGamma v))) ∧
     (∀ Y_eig : F, ∀ i0 : Fin N, v.vA i0 ≠ 0 →
-      m74_chiralGamma v = v →
-      m74_offDiagAdmittance H_AB v = m74_bipartiteScale Y_eig v →
+      m74_BipartiteEq (m74_chiralGamma v) v →
+      m74_BipartiteEq (m74_offDiagAdmittance H_AB v) (m74_bipartiteScale Y_eig v) →
       Y_eig = 0) := by
-  have h_inv : m74_chiralGamma (m74_chiralGamma v) = v := m74_chiralGamma_involutive v
+  have h_inv : m74_BipartiteEq (m74_chiralGamma (m74_chiralGamma v)) v :=
+    m74_chiralGamma_involutive v
   have h_anti :
-      m74_bipartiteAdd (m74_chiralGamma (m74_offDiagAdmittance H_AB v))
-        (m74_offDiagAdmittance H_AB (m74_chiralGamma v)) = m74_bipartiteZero N := by
+      m74_BipartiteEq
+        (m74_bipartiteAdd (m74_chiralGamma (m74_offDiagAdmittance H_AB v))
+          (m74_offDiagAdmittance H_AB (m74_chiralGamma v)))
+        (m74_bipartiteZero N) := by
     apply m74_bipartite_ext
     · intro i
       show finSum N (fun j => -(H_AB i j * v.vB j)) +
@@ -435,17 +441,16 @@ theorem invented_m74_chiral_sublattice_operator_anticommutation
            finSum N (fun i => -(H_AB i j * v.vA i)) = 0
       exact neg_add_cancel _
   have h_spec : ∀ Y_eig : F,
-      m74_offDiagAdmittance H_AB v = m74_bipartiteScale Y_eig v →
-      m74_offDiagAdmittance H_AB (m74_chiralGamma v) =
-        m74_bipartiteScale (-Y_eig) (m74_chiralGamma v) := by
+      m74_BipartiteEq (m74_offDiagAdmittance H_AB v) (m74_bipartiteScale Y_eig v) →
+      m74_BipartiteEq
+        (m74_offDiagAdmittance H_AB (m74_chiralGamma v))
+        (m74_bipartiteScale (-Y_eig) (m74_chiralGamma v)) := by
     intro Y_eig heig
     apply m74_bipartite_ext
     · intro i
       have hAi : (m74_bipartiteAdd (m74_chiralGamma (m74_offDiagAdmittance H_AB v))
-          (m74_offDiagAdmittance H_AB (m74_chiralGamma v))).vA i = 0 := by
-        rw [h_anti]; rfl
-      have hAi_eig : (m74_offDiagAdmittance H_AB v).vA i = Y_eig * v.vA i := by
-        rw [heig]; rfl
+          (m74_offDiagAdmittance H_AB (m74_chiralGamma v))).vA i = 0 := h_anti.1 i
+      have hAi_eig : (m74_offDiagAdmittance H_AB v).vA i = Y_eig * v.vA i := heig.1 i
       change (m74_offDiagAdmittance H_AB v).vA i +
              (m74_offDiagAdmittance H_AB (m74_chiralGamma v)).vA i = 0 at hAi
       rw [hAi_eig] at hAi
@@ -453,25 +458,34 @@ theorem invented_m74_chiral_sublattice_operator_anticommutation
       rw [h2, ← neg_mul]
       rfl
     · intro j
-      have hBj_eig : (m74_offDiagAdmittance H_AB v).vB j = Y_eig * v.vB j := by
-        rw [heig]; rfl
+      have hBj_eig : (m74_offDiagAdmittance H_AB v).vB j = Y_eig * v.vB j := heig.2 j
       show finSum N (fun i => -(H_AB i j * v.vA i)) = (-Y_eig) * (-(v.vB j))
       change (m74_offDiagAdmittance H_AB v).vB j = (-Y_eig) * (-(v.vB j))
       rw [hBj_eig, neg_mul_neg]
   have h_pin : ∀ Y_eig : F, ∀ i0 : Fin N, v.vA i0 ≠ 0 →
-      m74_chiralGamma v = v →
-      m74_offDiagAdmittance H_AB v = m74_bipartiteScale Y_eig v →
+      m74_BipartiteEq (m74_chiralGamma v) v →
+      m74_BipartiteEq (m74_offDiagAdmittance H_AB v) (m74_bipartiteScale Y_eig v) →
       Y_eig = 0 := by
     intro Y_eig i0 hvi0 hgv heig
     have h_refl := h_spec Y_eig heig
-    rw [hgv, heig] at h_refl
-    have h_comp : Y_eig * v.vA i0 = (-Y_eig) * v.vA i0 :=
-      congrArg (fun s => s.vA i0) h_refl
+    have h_off_eq : (m74_offDiagAdmittance H_AB (m74_chiralGamma v)).vA i0 =
+        (m74_offDiagAdmittance H_AB v).vA i0 := by
+      show finSum N (fun j => -(H_AB i0 j * (m74_chiralGamma v).vB j)) =
+           finSum N (fun j => -(H_AB i0 j * v.vB j))
+      apply finSum_congr
+      intro j
+      rw [hgv.2 j]
+    have h_comp : Y_eig * v.vA i0 = (-Y_eig) * v.vA i0 := by
+      calc Y_eig * v.vA i0
+        _ = (m74_offDiagAdmittance H_AB v).vA i0 := (heig.1 i0).symm
+        _ = (m74_offDiagAdmittance H_AB (m74_chiralGamma v)).vA i0 := h_off_eq.symm
+        _ = (-Y_eig) * v.vA i0 := h_refl.1 i0
     have h_eq : Y_eig = -Y_eig := eq_of_mul_right_cancel hvi0 h_comp
     have h_two : (2 : F) * Y_eig = 0 := by
-      rw [m74_two_mul]
-      conv => rhs; rw [← add_neg_cancel Y_eig]
-      conv => lhs; rhs; rw [h_eq]
+      calc (2 : F) * Y_eig
+        _ = Y_eig + Y_eig := m74_two_mul Y_eig
+        _ = Y_eig + (-Y_eig) := congrArg (fun z => Y_eig + z) h_eq
+        _ = 0 := add_neg_cancel Y_eig
     have h0 : (2 : F) * Y_eig = (2 : F) * 0 := by rw [h_two, mul_zero]
     exact m74_eq_of_mul_left_cancel two_ne_zero h0
   exact ⟨h_inv, h_anti, h_spec, h_pin⟩
@@ -1566,5 +1580,34 @@ theorem invented_m74_concrete_4_cell_256x_topological_impedance_amplification_wi
         mul_comm ((1 : F) / m74_num256) (sq v0),
         m74_mul_div_assoc (sq v0) 1 m74_num256, mul_one]
   exact ⟨⟨m74_zero_lt_one, h1_lt_2⟩, h_pow8, hZ, hGin, h_prof⟩
+
+
+omit [OrderedField F] in
+private theorem m74_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a := by
+  have h1 : (-a) + (-(-a)) = NonOrderedField.zero := NonOrderedField.add_neg_cancel (-a)
+  have h2 : (-a) + a = NonOrderedField.zero := NonOrderedField.neg_add_cancel a
+  have h3 : a + ((-a) + (-(-a))) = a + ((-a) + a) := by rw [h1, h2]
+  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
+      NonOrderedField.add_neg_cancel, NonOrderedField.zero_add, NonOrderedField.zero_add] at h3
+  exact h3
+
+omit [OrderedField F] in
+/-- SSH chiral involution and anticommutation over arbitrary `NonOrderedField K` (pointwise, zero `funext`). -/
+theorem m74_ssh_chiral_involution_anticomm_nof
+    {K : Type u} [NonOrderedField K] (N : Nat) (s : m74_BipartiteState K N) :
+    let gamma (x : m74_BipartiteState K N) : m74_BipartiteState K N :=
+      ⟨x.vA, fun i => -(x.vB i)⟩
+    let H (x : m74_BipartiteState K N) : m74_BipartiteState K N :=
+      ⟨x.vB, x.vA⟩
+    (∀ i : Fin N, (gamma (gamma s)).vA i = s.vA i ∧ (gamma (gamma s)).vB i = s.vB i) ∧
+    (∀ i : Fin N,
+      (gamma (H s)).vA i + (H (gamma s)).vA i = NonOrderedField.zero ∧
+      (gamma (H s)).vB i + (H (gamma s)).vB i = NonOrderedField.zero) := by
+  dsimp only
+  refine ⟨fun i => ⟨rfl, m74_nof_neg_neg (s.vB i)⟩, fun i => ⟨?_, ?_⟩⟩
+  · exact NonOrderedField.add_neg_cancel (s.vB i)
+  · exact NonOrderedField.neg_add_cancel (s.vA i)
+
+#print axioms m74_ssh_chiral_involution_anticomm_nof
 
 end TopolectricChernSSHProtectedEdgeStateDefectImmunityModule

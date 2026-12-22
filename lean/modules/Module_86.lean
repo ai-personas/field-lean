@@ -12,13 +12,13 @@ def m86_ofNat : Nat → F
   | n + 1 => m86_ofNat n + 1
 
 /-- Doubling identity `2 * x = x + x` over any `OrderedField F`. -/
-theorem m86_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m86_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = 1 * x + 1 * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 /-- Right-doubling identity `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m86_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m86_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m86_two_mul]
 /-- Non-negativity of `m86_ofNat n` for every `n : Nat`. -/
 theorem m86_ofNat_nonneg : ∀ (n : Nat), (0 : F) ≤ m86_ofNat n
@@ -43,30 +43,30 @@ theorem m86_ofNat_mul (m : Nat) : ∀ (n : Nat),
     change m86_ofNat m * m86_ofNat n + m86_ofNat m = m86_ofNat m * (m86_ofNat n + 1)
     rw [mul_add, mul_one]
 /-- Quotient non-negativity `0 ≤ a / b` whenever `0 ≤ a` and `0 < b`. -/
-theorem m86_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m86_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 /-- Order preservation under left multiplication by a non-negative scalar `0 ≤ c`. -/
-theorem m86_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m86_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 /-- Common-denominator addition `a / c + b / c = (a + b) / c`. -/
-theorem m86_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m86_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a + b) c, ← add_mul]
 /-- Common-denominator subtraction `a / c - b / c = (a - b) / c`. -/
-theorem m86_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m86_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a - b) c, ← sub_mul]
 /-- Exact square of a quotient `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m86_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m86_sq_div {a b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have h_sqb_ne : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel h_sqb_ne
   rw [div_mul_cancel _ h_sqb_ne]
   unfold sq
   rw [mul_mul_mul_comm (a / b) (a / b) b b, div_mul_cancel _ hb]
 /-- Completion-of-the-square algebraic kernel: `sq (a + b) - 4 * (a * b) = sq (b - a)`. -/
-theorem m86_sum_sq_sub_four_mul (a b : F) :
+private theorem m86_sum_sq_sub_four_mul (a b : F) :
     sq (a + b) - (4 : F) * (a * b) = sq (b - a) := by
   have h_4ab : (4 : F) * (a * b) = (a * b + a * b) + (a * b + a * b) := by
     show ((2 : F) + 2) * (a * b) = (a * b + a * b) + (a * b + a * b)
@@ -705,7 +705,7 @@ theorem invented_m86_double_layer_interfacial_capacitance_transient_harvesting
 /-! ### Section 86.5: Critical Thermodynamic Integrity — Finite Sealed Sorption vs. Open-Air Vapor Turnover -/
 
 /-- Non-negativity of `cumTrajectorySum d K` whenever every step increment satisfies `0 ≤ d k`. -/
-theorem m86_cumTrajectorySum_nonneg (d : Nat → F) (hd : ∀ k : Nat, (0 : F) ≤ d k) :
+private theorem m86_cumTrajectorySum_nonneg (d : Nat → F) (hd : ∀ k : Nat, (0 : F) ≤ d k) :
     ∀ (K : Nat), (0 : F) ≤ cumTrajectorySum d K
   | 0 => le_refl 0
   | k + 1 => add_nonneg (m86_cumTrajectorySum_nonneg d hd k) (hd k)
@@ -1386,4 +1386,3 @@ theorem invented_m86_concrete_protein_nanowire_half_volt_airgen_rational_witness
          ⟨h_vusb, h_of5, h_vusb_pos⟩, ⟨h_rusb, h_pusb, h_pusb_pos⟩, h_ds_pos⟩
 
 end HygroelectricAtmosphericHumidityGradientMoistureGeneratorModule
-
