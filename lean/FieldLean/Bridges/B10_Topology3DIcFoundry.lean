@@ -7496,11 +7496,7 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
 #print axioms b10s10_six_ne_zero
 #print axioms b10_m191_rp2_cw_torsion_bridge
 #print axioms b10_m191_octupole_anticomm_bridge
-#print axioms b10_m192_octonion_8sq_bridge
 #print axioms b10_m192_haah_cubic_commutation_bridge
 #print axioms b10_m187_m188_m189_compiler_tower_bridge
-#print axioms b10_m191_rpn_cw_boundary_sq_zero_bridge
-#print axioms b10_m191_heis3_borromean_holonomy_bridge
-#print axioms b10_m192_k6_schur_dtn_invisibility_bridge
 
 end AxiomaticCircuits
