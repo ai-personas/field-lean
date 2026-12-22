@@ -7,11 +7,11 @@ variable {F : Type u} [OrderedField F]
 /-! ### Local Algebraic, Division, Complex-Quadrature, & Natural-Harmonic Helpers (`m38_`) -/
 
 /-- Helper (`m38_one_ne_zero`): `1 ≠ 0` in any `OrderedField F`. -/
-theorem m38_one_ne_zero : (1 : F) ≠ 0 :=
+private theorem m38_one_ne_zero : (1 : F) ≠ 0 :=
   ne_of_gt OrderedField.zero_lt_one
 
 /-- Helper (`m38_eq_of_mul_left_cancel`): Left multiplicative cancellation for `k ≠ 0`. -/
-theorem m38_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m38_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -20,42 +20,42 @@ theorem m38_eq_zero_of_mul_right {a k : F} (hk : k ≠ 0) (h : a * k = 0) : a = 
   eq_of_mul_right_cancel hk (h.trans (zero_mul k).symm)
 
 /-- Helper (`m38_div_self`): `a / a = 1` for `a ≠ 0`. -/
-theorem m38_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m38_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
 /-- Helper (`m38_neg_div`): `(-a) / b = -(a / b)`. -/
-theorem m38_neg_div (a b : F) : (-a) / b = -(a / b) := by
+private theorem m38_neg_div (a b : F) : (-a) / b = -(a / b) := by
   rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
 /-- Helper (`m38_add_div`): `(a + b) / c = a / c + b / c`. -/
-theorem m38_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m38_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m38_sub_div`): `(a - b) / c = a / c - b / c`. -/
-theorem m38_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m38_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
 /-- Helper (`m38_mul_div_assoc`): `(a * b) / c = a * (b / c)`. -/
-theorem m38_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
+private theorem m38_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
   rw [div_eq_mul_inv, mul_assoc, ← div_eq_mul_inv]
 
 /-- Helper (`m38_mul_div_cancel_left`): `(b * a) / b = a` for `b ≠ 0`. -/
-theorem m38_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) : (b * a) / b = a := by
+private theorem m38_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) : (b * a) / b = a := by
   rw [mul_comm b a, mul_div_cancel_right a hb]
 
 /-- Helper (`m38_div_nonneg`): `0 ≤ a / b` when `0 ≤ a` and `0 < b`. -/
-theorem m38_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m38_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
 /-- Helper (`m38_neg_lt_zero_of_pos`): `0 < a → -a < 0`. -/
-theorem m38_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
+private theorem m38_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [add_zero, neg_add_cancel] at h
   exact h
 
 /-- Helper (`m38_finSum_div`): Division distributes over arbitrary finite sums `finSum n`. -/
-theorem m38_finSum_div (n : Nat) (f : Fin n → F) (c : F) :
+private theorem m38_finSum_div (n : Nat) (f : Fin n → F) (c : F) :
     finSum n (fun i => f i / c) = (finSum n f) / c := by
   rw [div_eq_mul_inv, mul_comm _ (inv c), mul_finSum]
   apply finSum_congr
@@ -75,7 +75,7 @@ theorem m38_cumTrajectorySum_telescope (E d : Nat → F)
         sub_add_sub_cancel (E (k + 1)) (E k) (E 0)]
 
 /-- Helper (`m38_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
-theorem m38_cumTrajectorySum_add (f g : Nat → F) :
+private theorem m38_cumTrajectorySum_add (f g : Nat → F) :
     ∀ K : Nat, cumTrajectorySum (fun k => f k + g k) K =
       cumTrajectorySum f K + cumTrajectorySum g K
   | 0 => (add_zero (0 : F)).symm
@@ -86,7 +86,7 @@ theorem m38_cumTrajectorySum_add (f g : Nat → F) :
     exact add_add_add_comm _ _ _ _
 
 /-- Helper (`m38_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
-theorem m38_cumTrajectorySum_neg (f : Nat → F) :
+private theorem m38_cumTrajectorySum_neg (f : Nat → F) :
     ∀ K : Nat, cumTrajectorySum (fun k => -(f k)) K = -(cumTrajectorySum f K)
   | 0 => (neg_zero (F := F)).symm
   | k + 1 => by
@@ -96,7 +96,7 @@ theorem m38_cumTrajectorySum_neg (f : Nat → F) :
     exact (neg_add _ _).symm
 
 /-- Helper (`m38_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
-theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
+private theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
     ∀ K : Nat, c * cumTrajectorySum f K = cumTrajectorySum (fun k => c * f k) K
   | 0 => mul_zero c
   | k + 1 => by
@@ -105,7 +105,7 @@ theorem m38_mul_cumTrajectorySum (c : F) (f : Nat → F) :
     rw [mul_add, m38_mul_cumTrajectorySum c f k]
 
 /-- Helper (`m38_diff_sq`): `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
@@ -114,7 +114,7 @@ theorem m38_diff_sq (a b : F) : (a - b) * (a + b) = sq a - sq b := by
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Helper (`m38_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. -/
-theorem m38_sub_mul_sub (a b c d : F) :
+private theorem m38_sub_mul_sub (a b c d : F) :
     (a - b) * (c - d) = (a * c + b * d) - (a * d + b * c) := by
   calc (a - b) * (c - d)
     _ = (a - b) * c - (a - b) * d := mul_sub (a - b) c d
@@ -126,7 +126,7 @@ theorem m38_sub_mul_sub (a b c d : F) :
     _ = (a * c + b * d) - (a * d + b * c) := by rw [add_comm (b * c) (a * d)]
 
 /-- Helper (`m38_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. -/
-theorem m38_add_mul_add (a b c d : F) :
+private theorem m38_add_mul_add (a b c d : F) :
     (a + b) * (c + d) = (a * c + b * d) + (a * d + b * c) := by
   calc (a + b) * (c + d)
     _ = (a * c + b * c) + (a * d + b * d) := by rw [mul_add, add_mul, add_mul]
@@ -294,7 +294,7 @@ theorem m38_cwedge_rot_scale (c s uX uY vX vY : F) :
 
 /-- Helper (`m38_brahmagupta_fibonacci`):
     Norm-squared multiplicativity `sq (c1 * c2 - s1 * s2) + sq (s1 * c2 + c1 * s2) = (sq c1 + sq s1) * (sq c2 + sq s2)`. -/
-theorem m38_brahmagupta_fibonacci (c1 s1 c2 s2 : F) :
+private theorem m38_brahmagupta_fibonacci (c1 s1 c2 s2 : F) :
     sq (c1 * c2 - s1 * s2) + sq (s1 * c2 + c1 * s2) =
       (sq c1 + sq s1) * (sq c2 + sq s2) :=
   m38_cdot_rot_scale c1 s1 c2 s2 c2 s2

@@ -5,15 +5,15 @@ section ThreeDimMaxwellYeeSpaceModule
 variable {F : Type u} [OrderedField F]
 
 /-- Local helper: left-commutativity of addition `a + (b + c) = b + (a + c)` over `OrderedField F`. -/
-theorem m27_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
+private theorem m27_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
   rw [← add_assoc a b c, add_comm a b, add_assoc b a c]
 
 /-- Local helper: right-commutativity of addition `(a + b) + c = (a + c) + b` over `OrderedField F`. -/
-theorem m27_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
+private theorem m27_add_right_comm (a b c : F) : (a + b) + c = (a + c) + b := by
   rw [add_assoc a b c, add_comm b c, ← add_assoc a c b]
 
 /-- Local helper: discrete Schwarz mixed-difference commutation `(a - b) - (c - d) = (a - c) - (b - d)`. -/
-theorem m27_sub_sub_sub_comm (a b c d : F) :
+private theorem m27_sub_sub_sub_comm (a b c d : F) :
     (a - b) - (c - d) = (a - c) - (b - d) := by
   calc (a - b) - (c - d)
     _ = (a + (-b)) + (-(c - d)) := by rw [sub_eq_add_neg (a - b) (c - d), sub_eq_add_neg a b]
@@ -30,7 +30,7 @@ theorem m27_cyclic_three_sub_zero (A B C : F) :
   rw [add_comm (A - B) (C - A), sub_add_sub_cancel C A B, sub_add_sub_cancel C B C, sub_self]
 
 /-- Local helper: `(-a) - (-b) = -(a - b)` over `OrderedField F`. -/
-theorem m27_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
+private theorem m27_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
   rw [sub_eq_add_neg (-a) (-b), neg_neg b, add_comm (-a) b, ← sub_eq_add_neg b a, neg_sub a b]
 
 /-- Local helper: 3-component vector difference `((a1 + b1) + c1) - ((a0 + b0) + c0)`. -/
@@ -516,7 +516,7 @@ theorem m27_face_poynting_pair (a m b c n d : F) :
 theorem m27_rearrange_twelve (a1 a2 a3 a4 a5 a6 f1 f2 f3 f4 f5 f6 : F) :
     (((a1 + a2) + (a3 + a4)) + (a5 + a6)) + (((f1 + f2) + (f3 + f4)) + (f5 + f6)) =
       (((a4 + f5) + (a5 + f4)) + ((a6 + f1) + (a1 + f6))) + ((a2 + f3) + (a3 + f2)) := by
-  simp only [add_assoc]
+  repeat rw [add_assoc]
   rw [m27_add_left_comm a3 a4,
       m27_add_left_comm a2 a4,
       m27_add_left_comm a1 a4,

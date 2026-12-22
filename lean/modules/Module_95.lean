@@ -922,4 +922,3 @@ theorem invented_m95_estuarine_river_flow_exergy_capacity_bound
   exact ⟨hPpl, hm⟩
 
 end OsmoticSalinityGradientBlueEnergyAndReverseElectrodialysisModule
-

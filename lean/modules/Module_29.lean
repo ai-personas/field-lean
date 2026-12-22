@@ -44,7 +44,7 @@ def teWorkIn (dt R alpha_S T_H T_C i : F) : F :=
 def teHeatColdAbsorbed (dt Pi_C G_th R T_H T_C i : F) : F :=
   -(teHeatCold dt Pi_C G_th R T_H T_C i)
 
-theorem m26_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m26_eq_of_mul_left_cancel {a b k : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, h, mul_comm k b]
 
@@ -57,31 +57,31 @@ theorem m26_eq_neg_iff_add_eq_zero {a b : F} : a = -b ↔ a + b = 0 := by
     rw [add_comm] at h
     exact eq_neg_of_add_eq_zero h
 
-theorem m26_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
+private theorem m26_neg_lt_zero_of_pos {x : F} (hx : (0 : F) < x) : -x < 0 := by
   have h := OrderedField.add_lt_add_left hx (-x)
   rw [add_zero, neg_add_cancel] at h
   exact h
 
-theorem m26_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m26_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m26_mul_two (x : F) : x * 2 = x + x := by
+private theorem m26_mul_two (x : F) : x * 2 = x + x := by
   show x * (1 + 1) = x + x
   rw [mul_add, mul_one]
 
-theorem m26_two_mul (x : F) : 2 * x = x + x := by
+private theorem m26_two_mul (x : F) : 2 * x = x + x := by
   rw [mul_comm, m26_mul_two]
 
-theorem m26_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m26_two_mul_two : (2 : F) * 2 = 4 := by
   show (1 + 1 : F) * (1 + 1) = (1 + 1) + (1 + 1)
   rw [mul_add (1 + 1 : F) 1 1, mul_one]
 
-theorem m26_half_add_half (x : F) : x / 2 + x / 2 = x := by
+private theorem m26_half_add_half (x : F) : x / 2 + x / 2 = x := by
   apply eq_of_mul_right_cancel two_ne_zero
   rw [add_mul, div_mul_cancel x two_ne_zero, m26_mul_two]
 
-theorem m26_sq_sub_sq (x y : F) : sq x - sq y = (x - y) * (x + y) := by
+private theorem m26_sq_sub_sq (x y : F) : sq x - sq y = (x - y) * (x + y) := by
   unfold sq
   apply Eq.symm
   calc (x - y) * (x + y)

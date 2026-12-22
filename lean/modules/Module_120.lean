@@ -251,8 +251,11 @@ theorem invented_m120_simplicial_hodge_to_superconducting_toric_code_cohomology_
 theorem invented_m120_foster_topological_trace_and_epr_participation_trace_duality
     {M J : Nat} (p : Fin M → Fin J → F)
     (h_unit : ∀ j : Fin J, finSum M (fun m => p m j) = 1) :
-    finSum M (fun m => finSum J (fun j => p m j)) = finSum J (fun _ => (1 : F)) :=
-  invented_m115_multi_junction_epr_total_matrix_trace_conservation p h_unit
+    finSum M (fun m => finSum J (fun j => p m j)) = finSum J (fun _ => (1 : F)) ∧
+    (∀ (k : Fin M → F), (∀ m, k m = finSum J (fun j => p m j)) →
+      finSum M k = finSum J (fun _ => (1 : F))) := by
+  have htr := invented_m115_multi_junction_epr_total_matrix_trace_conservation p h_unit
+  exact ⟨htr, fun k hk => by rw [finSum_congr hk, htr]⟩
 
 /-- **Theorem 120.11 (Active Reflection Gain + Circulator-Isolated Directional Quantum Readout)**:
     Routing an active negative-resistance / parametric reflection port (`Γ = (R_neg + Z_0)/(R_neg - Z_0)`
@@ -376,7 +379,7 @@ theorem invented_m120_quantum_braid_and_parametric_amplifier_first_law_accountin
     (finSum K (fun _ => (0 : F)) = 0) ∧
     ((C_0 / 2) * m118NormSq3 (m118R12 v) - (C_0 / 2) * m118NormSq3 v = 0) ∧
     ((E_in + E_pump) - E_in = E_pump) :=
-  ⟨invented_m117_zero_dynamical_phase_purely_topological_braid_evolution K,
+  ⟨(invented_m117_zero_dynamical_phase_purely_topological_braid_evolution K).1,
    (invented_m118_thouless_adiabatic_lc_gyrator_bridge_zero_dissipation_braid_step C_0 v).1,
    invented_m116_nonreciprocal_parametric_first_law_pump_power_balance E_in E_pump⟩
 
@@ -422,5 +425,67 @@ theorem invented_m120_twelve_realm_quantum_symplectic_braiding_grand_unified_mas
          ⟨h_c120.2.1.2, h_c120.2.2⟩,
          ⟨h_w117.2.1, h_w117.2.2.1, h_w117.2.2.2⟩,
          ⟨h_w118.1, h_w119.1, h_w119.2.2.2⟩⟩
+
+
+/-! ### Wave 2/3 Slice 05 Zero-Axiom Cauer Unit-Stock Step Duality (M120 × M104 × M186) -/
+
+/-- **New Lemma (`m120_cauer_unit_stock_step_duality`)**:
+    For any unit-stock resistor `R_stock > 0` and Euclidean step `p = a * q + r` with
+    `q > 0, r > 0, a ≥ 0`, the series impedance step and shunt admittance dual match
+    the exact rational ratios `(p/q) * R_stock` and `(q/p) * R_stock` with product `R_stock²`. -/
+theorem m120_cauer_unit_stock_step_duality
+    (R_stock p q r a : F)
+    (hR : (0 : F) < R_stock) (hq : (0 : F) < q) (hr : (0 : F) < r)
+    (ha : (0 : F) ≤ a) (h_euclid : p = a * q + r) :
+    let Z_step := a * R_stock + (r / q) * R_stock
+    let Y_dual := (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock))
+    Z_step = (p / q) * R_stock ∧
+    Y_dual = (q / p) * R_stock ∧
+    Z_step * Y_dual = sq R_stock := by
+  dsimp only
+  have hq_ne : q ≠ 0 := ne_of_gt hq
+  have hr_ne : r ≠ 0 := ne_of_gt hr
+  have hR_ne : R_stock ≠ 0 := ne_of_gt hR
+  have hp_pos : (0 : F) < p := by
+    rw [h_euclid]
+    have haq : (0 : F) ≤ a * q := by
+      rcases (le_iff_lt_or_eq 0 a).mp ha with ha_pos | ha_zero
+      · exact le_of_lt (OrderedField.mul_pos ha_pos hq)
+      · rw [← ha_zero, zero_mul]; exact le_refl 0
+    exact add_pos_of_nonneg_of_pos haq hr
+  have hp_ne : p ≠ 0 := ne_of_gt hp_pos
+  have hZ : a * R_stock + (r / q) * R_stock = (p / q) * R_stock := by
+    rw [← add_mul]; congr 1
+    apply eq_of_mul_right_cancel hq_ne
+    rw [add_mul, div_mul_cancel _ hq_ne, div_mul_cancel _ hq_ne, ← h_euclid]
+  have hY : (R_stock * ((q / r) * R_stock)) / (R_stock + a * ((q / r) * R_stock)) =
+      (q / p) * R_stock := by
+    have hden : R_stock + a * ((q / r) * R_stock) = (p / r) * R_stock := by
+      calc R_stock + a * ((q / r) * R_stock)
+        _ = (1 : F) * R_stock + (a * (q / r)) * R_stock := by rw [one_mul, ← mul_assoc]
+        _ = (1 + a * (q / r)) * R_stock := (add_mul _ _ _).symm
+        _ = (p / r) * R_stock := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [add_mul, one_mul, mul_assoc a (q / r) r, div_mul_cancel _ hr_ne,
+                div_mul_cancel _ hr_ne, h_euclid, add_comm]
+    rw [hden]
+    have hpr_ne : (p / r) * R_stock ≠ 0 := mul_ne_zero (ne_of_gt (div_pos hp_pos hr)) hR_ne
+    apply eq_of_mul_right_cancel hpr_ne
+    rw [div_mul_cancel _ hpr_ne]
+    calc R_stock * ((q / r) * R_stock)
+      _ = (q / r) * (R_stock * R_stock) := by rw [← mul_assoc, mul_comm R_stock (q / r), mul_assoc]
+      _ = ((q / p) * (p / r)) * (R_stock * R_stock) := by
+            congr 1; apply eq_of_mul_right_cancel hr_ne
+            rw [div_mul_cancel _ hr_ne, mul_assoc (q / p) (p / r) r,
+                div_mul_cancel _ hr_ne, div_mul_cancel _ hp_ne]
+      _ = ((q / p) * R_stock) * ((p / r) * R_stock) := by rw [mul_mul_mul_comm]
+  refine ⟨hZ, hY, ?_⟩
+  rw [hZ, hY, mul_mul_mul_comm]
+  have h1 : (p / q) * (q / p) = 1 := by
+    apply eq_of_mul_right_cancel hp_ne
+    rw [mul_assoc, div_mul_cancel _ hp_ne, div_mul_cancel _ hq_ne, one_mul]
+  rw [h1, one_mul]; rfl
+
+#print axioms m120_cauer_unit_stock_step_duality
 
 end UnifiedQuantumSymplecticAndNonAbelianBraidingCircuitTopologyMasterModule
