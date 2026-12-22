@@ -9,7 +9,7 @@ variable {F : Type u} [OrderedField F]
 /-- Exact gate-referenced potential difference identity `(vG - vS) - (vG - vD) = vD - vS`
     linking gate-to-source overdrive `vGS = vG - vS` and gate-to-drain overdrive `vGD = vG - vD`
     to the drain-to-source channel voltage `vDS = vD - vS`. -/
-theorem mosfet_gate_potential_diff (vG vD vS : F) :
+private theorem mosfet_gate_potential_diff (vG vD vS : F) :
     (vG - vS) - (vG - vD) = vD - vS := by
   calc (vG - vS) - (vG - vD)
     _ = (vG - vS) + (vD - vG) := by rw [sub_eq_add_neg (vG - vS), neg_sub]
