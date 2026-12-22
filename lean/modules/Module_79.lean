@@ -6,16 +6,16 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Section 79.1: Intrinsic `OrderedField` Algebraic & Order Foundations -/
 
-theorem m79_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m79_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m79_mul_two (x : F) : x * (2 : F) = x + x := by
+private theorem m79_mul_two (x : F) : x * (2 : F) = x + x := by
   rw [mul_comm, m79_two_mul]
 
-theorem m79_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
+private theorem m79_four_eq_two_mul_two : (4 : F) = (2 : F) * 2 := by
   rw [m79_two_mul 2]
   rfl
 
@@ -24,13 +24,13 @@ def m79_five (F : Type u) [OrderedField F] : F := (4 : F) + 1
 theorem m79_five_ne_zero : m79_five F ≠ 0 :=
   ne_of_gt (add_pos four_pos OrderedField.zero_lt_one)
 
-theorem m79_sq_neg (x : F) : sq (-x) = sq x :=
+private theorem m79_sq_neg (x : F) : sq (-x) = sq x :=
   neg_mul_neg x x
 
-theorem m79_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m79_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m79_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m79_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (a * b) = inv a * inv b := by
   apply eq_of_mul_right_cancel (mul_ne_zero ha hb)
   calc inv (a * b) * (a * b)
@@ -39,13 +39,13 @@ theorem m79_inv_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     _ = (inv a * a) * (inv b * b) := by rw [inv_mul_cancel ha, inv_mul_cancel hb]
     _ = (inv a * inv b) * (a * b) := mul_mul_mul_comm (inv a) a (inv b) b
 
-theorem m79_sq_div (a : F) {b : F} (hb : b ≠ 0) :
+private theorem m79_sq_div (a : F) {b : F} (hb : b ≠ 0) :
     sq (a / b) = sq a / sq b := by
   rw [div_eq_mul_inv, m79_sq_mul, div_eq_mul_inv]
   unfold sq
   rw [m79_inv_mul hb hb]
 
-theorem m79_sq_add (a b : F) :
+private theorem m79_sq_add (a b : F) :
     sq (a + b) = (sq a + (2 : F) * (a * b)) + sq b := by
   unfold sq
   calc (a + b) * (a + b)
@@ -56,12 +56,12 @@ theorem m79_sq_add (a b : F) :
     _ = (a * a + (a * b + a * b)) + b * b := by rw [add_assoc (a * a) (a * b) (a * b)]
     _ = (a * a + (2 : F) * (a * b)) + b * b := by rw [← m79_two_mul (a * b)]
 
-theorem m79_sq_sub (a b : F) :
+private theorem m79_sq_sub (a b : F) :
     sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
   rw [sub_eq_add_neg a b, m79_sq_add a (-b), mul_neg a b,
       mul_neg (2 : F) (a * b), ← sub_eq_add_neg (sq a) ((2 : F) * (a * b)), m79_sq_neg b]
 
-theorem m79_diff_of_squares (a b : F) :
+private theorem m79_diff_of_squares (a b : F) :
     (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
@@ -70,42 +70,42 @@ theorem m79_diff_of_squares (a b : F) :
     _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-theorem m79_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
+private theorem m79_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
     (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m79_add_lt_add_right {a b : F} (h : a < b) (c : F) :
+private theorem m79_add_lt_add_right {a b : F} (h : a < b) (c : F) :
     a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
-theorem m79_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m79_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq => rw [← heq]; exact hab
 
-theorem m79_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m79_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq => rw [heq]; exact hbc
 
-theorem m79_neg_lt_neg {a b : F} (h : a < b) : -b < -a := by
+private theorem m79_neg_lt_neg {a b : F} (h : a < b) : -b < -a := by
   apply lt_of_sub_pos
   have hid : (-a) - (-b) = b - a := by
     rw [sub_eq_add_neg (-a) (-b), neg_neg, add_comm (-a) b, ← sub_eq_add_neg]
   rw [hid]
   exact sub_pos_of_lt h
 
-theorem m79_div_add_div_same (a b c : F) :
+private theorem m79_div_add_div_same (a b c : F) :
     a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← add_mul]
 
-theorem m79_div_sub_div_same (a b c : F) :
+private theorem m79_div_sub_div_same (a b c : F) :
     a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
 
-theorem m79_neg_ne_self_of_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ x := by
+private theorem m79_neg_ne_self_of_ne_zero {x : F} (hx : x ≠ 0) : -x ≠ x := by
   intro heq
   have h2x : (2 : F) * x = 0 := by
     calc (2 : F) * x
@@ -557,7 +557,7 @@ theorem m79_fluxoid_half_flux_degeneracy (Phi_0 : F) :
        topological barrier `ΔU_barrier = U_pi(0) - U_pi(± phi_star) = sq (E_J - E_L) / (4 * beta) > 0`. -/
 theorem invented_m79_flux_quantization_topological_winding_sector_barrier
     {E_L E_J beta phi_star Phi_ext Phi_0 n_flux : F}
-    (_hEL : (0 : F) < E_L) (h_frust : E_L < E_J) (hbeta : (0 : F) < beta)
+    (hEL : (0 : F) < E_L) (h_frust : E_L < E_J) (hbeta : (0 : F) < beta)
     (h_star : sq phi_star = (E_J - E_L) / beta)
     (hPhi0 : (0 : F) < Phi_0) :
     m79_fluxoid_sector_flux Phi_ext Phi_0 (n_flux + 1) -
@@ -570,7 +570,8 @@ theorem invented_m79_flux_quantization_topological_winding_sector_barrier
       m79_pi_junction_potential E_L E_J beta phi_star = m79_pi_barrier_height E_L E_J beta ∧
     m79_pi_junction_potential E_L E_J beta 0 -
       m79_pi_junction_potential E_L E_J beta (-phi_star) = m79_pi_barrier_height E_L E_J beta ∧
-    (0 : F) < m79_pi_barrier_height E_L E_J beta := by
+    (0 : F) < m79_pi_barrier_height E_L E_J beta ∧
+    (0 : F) < E_J := by
   have h_sector_step :
       m79_fluxoid_sector_flux Phi_ext Phi_0 (n_flux + 1) -
       m79_fluxoid_sector_flux Phi_ext Phi_0 n_flux = Phi_0 := by
@@ -594,7 +595,8 @@ theorem invented_m79_flux_quantization_topological_winding_sector_barrier
   have h_bar_pos : (0 : F) < m79_pi_barrier_height E_L E_J beta := by
     unfold m79_pi_barrier_height
     exact div_pos (sq_pos_of_ne_zero (ne_of_gt hdiff_pos)) (OrderedField.mul_pos four_pos hbeta)
-  refine ⟨h_sector_step, ?_, m79_fluxoid_half_flux_degeneracy Phi_0, h_bar_eq, h_bar_neg, h_bar_pos⟩
+  refine ⟨h_sector_step, ?_, m79_fluxoid_half_flux_degeneracy Phi_0, h_bar_eq, h_bar_neg, h_bar_pos,
+    OrderedField.lt_trans hEL h_frust⟩
   rw [h_sector_step]
   exact hPhi0
 
@@ -1340,7 +1342,7 @@ theorem invented_m79_superconducting_diode_nonreciprocal_critical_current
     (h_minus_pos : (0 : F) < I_c_minus)
     (h_asym : I_c_minus < I_c_plus)
     (h_win_lo : I_c_minus < I_bias)
-    (_h_win_hi : I_bias ≤ I_c_plus)
+    (h_win_hi : I_bias ≤ I_c_plus)
     (hRN : (0 : F) < R_N) :
     (0 : F) < m79_sc_diode_efficiency I_c_plus I_c_minus ∧
     m79_sc_diode_efficiency I_c_plus I_c_minus < 1 ∧
@@ -1349,7 +1351,8 @@ theorem invented_m79_superconducting_diode_nonreciprocal_critical_current
       let I_N := (-I_bias) - I_sc
       let V_rev := R_N * I_N
       I_sc ≠ -I_bias ∧ V_rev < 0 ∧ (0 : F) < V_rev * I_N) ∧
-    (∀ i_D : F → F, IsDriftDiffusionDiode i_D → i_D 0 = 0) := by
+    (∀ i_D : F → F, IsDriftDiffusionDiode i_D → i_D 0 = 0) ∧
+    (0 : F) ≤ I_c_plus - I_bias := by
   have h_plus_pos : (0 : F) < I_c_plus := OrderedField.lt_trans h_minus_pos h_asym
   have h_sum_pos : (0 : F) < I_c_plus + I_c_minus := add_pos h_plus_pos h_minus_pos
   have h_eff_pos : (0 : F) < m79_sc_diode_efficiency I_c_plus I_c_minus := by
@@ -1376,7 +1379,11 @@ theorem invented_m79_superconducting_diode_nonreciprocal_critical_current
       rw [h_num]
     rw [h_diff]
     exact div_pos (OrderedField.mul_pos two_pos h_minus_pos) h_sum_pos
-  refine ⟨h_eff_pos, h_eff_lt_one, zero_mul I_bias, ?_, fun _ hd => hd.zero_bias⟩
+  have h_margin_nn : (0 : F) ≤ I_c_plus - I_bias := by
+    cases (le_iff_lt_or_eq I_bias I_c_plus).mp h_win_hi with
+    | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
+    | inr heq => rw [heq, sub_self]; exact le_refl 0
+  refine ⟨h_eff_pos, h_eff_lt_one, zero_mul I_bias, ?_, fun _ hd => hd.zero_bias, h_margin_nn⟩
   intro I_sc h_lo _
   dsimp only
   have h_neg_lt : -I_bias < -I_c_minus := m79_neg_lt_neg h_win_lo
