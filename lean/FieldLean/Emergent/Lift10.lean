@@ -26,8 +26,7 @@ private theorem lift10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R
   lift_ring_sub_self C a
 
 private theorem lift10_cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add a (C.sub b a) = b := by
-  rw [C.sub_def, C.add_comm b (C.neg a), ← C.add_assoc, C.add_neg_cancel, C.zero_add]
+    C.add a (C.sub b a) = b := by rw [C.add_comm, lift01_ring_sub_add_cancel C b a]
 
 private theorem lift10_cr_telescope_step {R : Type u} (C : m177_CommRingCore R)
     (w s r_src r_mid r_dst : R) :
@@ -814,7 +813,6 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
     (hret : lift10_ValidRetiming (disc_ringJet2CommRingCore univGF5CommRingCore)
               G_r w_r rn srcIo sinkIo)
     (p : m189a_CombWalk G_r srcIo sinkIo) :
-    let _ := r_r
     let CK := univNoFToCommRingCore K
     let CJK := disc_ringJet2CommRingCore CK
     let CJ5 := disc_ringJet2CommRingCore univGF5CommRingCore
@@ -892,5 +890,51 @@ theorem lift10_orderedField_bridge_and_duality_transfer
    lift01_wheatstone_det_balance (univNoFToCommRingCore (ComplexExt F)) z1 z2 z3 z4⟩
 
 #print axioms AxiomaticCircuits.lift10_orderedField_bridge_and_duality_transfer
+
+
+-- ============================================================================
+-- Order-Free COTS-Stock Synthesis Lifts (M186 × Lift01 × m186d_Jet2)
+-- ============================================================================
+
+/-- Order-free ratio-matched COTS-stock divider sensitivity annihilation over `m186d_Jet2 R`. -/
+theorem lift10_cots_ratio_stock_jet2_invariant {R : Type u} (C : m177_CommRingCore R)
+    (q r1 r2 α : R) (hq : C.mul q (C.add r1 r2) = r2) :
+    let JR := disc_ringJet2CommRingCore C
+    let s1 : m186d_Jet2 R := ⟨r1, C.mul r1 α, C.zero⟩
+    let s2 : m186d_Jet2 R := ⟨r2, C.mul r2 α, C.zero⟩
+    JR.mul ⟨q, C.zero, C.zero⟩ (JR.add s1 s2) = s2 := by
+  apply lift_jet2_ext
+  · exact hq
+  · change C.add (C.mul q (C.add (C.mul r1 α) (C.mul r2 α))) (C.mul C.zero (C.add r1 r2)) =
+      C.mul r2 α
+    rw [lift_ring_zero_mul, C.add_zero, ← C.right_distrib, ← C.mul_assoc, hq]
+  · change C.add (C.add (C.mul q (C.add C.zero C.zero))
+                        (C.mul C.zero (C.add (C.mul r1 α) (C.mul r2 α))))
+                 (C.mul C.zero (C.add r1 r2)) = C.zero
+    rw [C.add_zero, lift_ring_mul_zero, lift_ring_zero_mul, lift_ring_zero_mul,
+        C.add_zero, C.add_zero]
+
+/-- Order-free Stern-Brocot unimodular `2×2` stock-matrix determinant conservation. -/
+theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : m177_CommRingCore R)
+    (a1 b1 c1 d1 a2 b2 c2 d2 : R)
+    (h1 : C.sub (C.mul a1 d1) (C.mul b1 c1) = C.one)
+    (h2 : C.sub (C.mul a2 d2) (C.mul b2 c2) = C.one) :
+    let m11 := C.add (C.mul a1 a2) (C.mul b1 c2)
+    let m12 := C.add (C.mul a1 b2) (C.mul b1 d2)
+    let m21 := C.add (C.mul c1 a2) (C.mul d1 c2)
+    let m22 := C.add (C.mul c1 b2) (C.mul d1 d2)
+    C.sub (C.mul m11 m22) (C.mul m12 m21) = C.one := by
+  dsimp only
+  rw [lift01_abcd_cascade_det_conservation C a1 b1 c1 d1 a2 b2 c2 d2, h1, h2, C.one_mul]
+
+/-- Order-free 4-wire Kelvin sense lead-resistance annihilation over `m177_CommRingCore R`. -/
+theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRingCore R)
+    (vDut iSense rL1 rL2 : R) (hi : iSense = C.zero) :
+    C.add vDut (C.mul iSense (C.add rL1 rL2)) = vDut := by
+  rw [hi, lift_ring_zero_mul, C.add_zero]
+
+#print axioms AxiomaticCircuits.lift10_cots_ratio_stock_jet2_invariant
+#print axioms AxiomaticCircuits.lift10_stern_brocot_unimodular_stock_det_lift
+#print axioms AxiomaticCircuits.lift10_kelvin_4wire_zero_lead_error_ring
 
 end AxiomaticCircuits

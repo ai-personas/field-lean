@@ -6,28 +6,28 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 89.1 Constructive Ordered-Field Fraction, Power, & Summation Calculus (`m89_`) -/
 /-- Additive doubling identity `2 * x = x + x` over any `OrderedField F`. -/
-theorem m89_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m89_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 /-- Exact field numeral identity `2 * 2 = 4`. -/
-theorem m89_two_mul_two : (2 : F) * 2 = 4 := by
+private theorem m89_two_mul_two : (2 : F) * 2 = 4 := by
   rw [m89_two_mul 2]; rfl
 /-- Associative numeral bridge `3 + 1 = 4` over arbitrary `OrderedField F`. -/
-theorem m89_three_add_one : (3 : F) + 1 = 4 :=
+private theorem m89_three_add_one : (3 : F) + 1 = 4 :=
   add_assoc ((1 : F) + 1) 1 1
 /-- Common-denominator fraction addition `a / c + b / c = (a + b) / c`. -/
-theorem m89_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
+private theorem m89_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a + b) c, ← add_mul]
 /-- Common-denominator fraction subtraction `a / c - b / c = (a - b) / c`. -/
-theorem m89_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
+private theorem m89_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv a c, div_eq_mul_inv b c, div_eq_mul_inv (a - b) c, ← sub_mul]
 /-- Associativity of multiplication with division `a * (b / c) = (a * b) / c`. -/
-theorem m89_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
+private theorem m89_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
   rw [div_eq_mul_inv b c, div_eq_mul_inv (a * b) c, mul_assoc]
 /-- Cross-multiplication equivalence `a / b = c / d ↔ a * d = c * b` for `b ≠ 0, d ≠ 0`. -/
-theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   have h_lhs : (a / b) * (b * d) = a * d := by rw [← mul_assoc (a / b) b d, div_mul_cancel a hb]
@@ -37,7 +37,7 @@ theorem m89_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
   · intro h; rw [← h_lhs, h, h_rhs]
   · intro h; apply eq_of_mul_right_cancel hbd; rw [h_lhs, h_rhs, h]
 /-- Cross-multiplication strict inequality `a / b < c / d ↔ a * d < c * b` for `b > 0, d > 0`. -/
-theorem m89_div_lt_div_iff_of_pos {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
+private theorem m89_div_lt_div_iff_of_pos {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -69,7 +69,7 @@ theorem m89_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
   apply (m89_div_lt_div_iff_of_pos (OrderedField.lt_trans ha hab) ha).mpr
   rw [one_mul, one_mul]; exact hab
 /-- Upper division bound `a / b < c ↔ a < c * b` for `b > 0`. -/
-theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
+private theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hb_ne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -81,7 +81,7 @@ theorem m89_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, mul_assoc c b (inv b), mul_inv_cancel hb_ne, mul_one] at hm
     exact hm
 /-- Lower division bound `a < b / c ↔ a * c < b` for `c > 0`. -/
-theorem m89_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m89_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -105,17 +105,17 @@ theorem m89_div_lt_one_iff_of_pos {a b : F} (hb : (0 : F) < b) :
   · intro h; have hm := (m89_div_lt_iff_of_pos hb).mp h; rw [one_mul] at hm; exact hm
   · intro h; apply (m89_div_lt_iff_of_pos hb).mpr; rw [one_mul]; exact h
 /-- Parity invariance of squaring `sq (-x) = sq x`. -/
-theorem m89_sq_neg (x : F) : sq (-x) = sq x := by
+private theorem m89_sq_neg (x : F) : sq (-x) = sq x := by
   unfold sq; exact neg_mul_neg x x
 /-- Difference of squares factorization `(a - b) * (a + b) = sq a - sq b`. -/
-theorem m89_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m89_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   unfold sq
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
     _ = (a * a - a * b) + (a * b - b * b) := by rw [sub_mul, sub_mul, mul_comm b a]
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 /-- Strict monotonicity of `sq` on positive field elements: `0 < a → a < b → sq a < sq b`. -/
-theorem m89_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m89_sq_lt_sq_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     sq a < sq b := by
   have hdiff : (0 : F) < (b - a) * (b + a) :=
     OrderedField.mul_pos (sub_pos_of_lt hab) (add_pos (OrderedField.lt_trans ha hab) ha)
@@ -1396,4 +1396,3 @@ theorem invented_m89_concrete_mems_4x_capacitance_swing_millivolt_to_hundred_vol
          ⟨h_vopt_100, h_wmax_100, h_wmax_pos⟩⟩
 
 end ParametricVariableCapacitanceElectrostaticBennetDoublerHarvesterModule
-

@@ -19,12 +19,12 @@ def m112_nine : F := ((4 : F) + 4) + 1
 def m112_eighteen : F := (((4 : F) + 4) + 1) + (((4 : F) + 4) + 1)
 
 /-- Duplication identity `2 * x = x + x` derived directly from `OrderedField` distributivity. -/
-theorem m112_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m112_two_mul (x : F) : (2 : F) * x = x + x := by
   show ((1 : F) + 1) * x = x + x
   rw [add_mul, one_mul]
 
 /-- Strict positive-increment inequality `a < a + d` whenever `0 < d`. -/
-theorem m112_lt_add_pos (a : F) {d : F} (hd : (0 : F) < d) : a < a + d := by
+private theorem m112_lt_add_pos (a : F) {d : F} (hd : (0 : F) < d) : a < a + d := by
   have h := OrderedField.add_lt_add_left hd a
   rw [add_zero] at h
   exact h
@@ -39,7 +39,7 @@ theorem m112_neg_one_ne_one : -(1 : F) ≠ (1 : F) := by
   exact two_ne_zero h2.symm
 
 /-- Fixed-point collapse under anticommutation: any amplitude satisfying `x = -x` vanishes identically. -/
-theorem m112_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
+private theorem m112_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   have hsum : (2 : F) * x = 0 := by
     calc (2 : F) * x
       _ = x + x := m112_two_mul x
@@ -351,7 +351,7 @@ def m112_cyclotronFreqSq (G_gyr C_p : F) : F :=
   sq (G_gyr / C_p)
 
 /-- Strict order reversal of multiplicative inverses for positive elements: `0 < a < b ⟹ b⁻¹ < a⁻¹`. -/
-theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+private theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     inv b < inv a := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have ha_ne : a ≠ 0 := ne_of_gt ha
@@ -366,7 +366,7 @@ theorem m112_inv_lt_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a < b) :
   exact h_mul
 
 /-- Strict monotonicity of `sq` on positive field elements: `0 < x < y ⟹ x² < y²`. -/
-theorem m112_sq_lt_sq_of_pos {x y : F} (hx : (0 : F) < x) (hxy : x < y) :
+private theorem m112_sq_lt_sq_of_pos {x y : F} (hx : (0 : F) < x) (hxy : x < y) :
     sq x < sq y := by
   unfold sq
   have hy : (0 : F) < y := OrderedField.lt_trans hx hxy
@@ -490,7 +490,7 @@ theorem m112_voronoi_plus_shift_diff (e delta : F) :
   exact h_neg
 
 /-- Constructive characterization of strict absolute-value Voronoi window `absF e < c ↔ (-c < e ∧ e < c)`. -/
-theorem m112_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (e c : F) :
+private theorem m112_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (e c : F) :
     absF e < c ↔ (-c < e ∧ e < c) := by
   constructor
   · intro h
@@ -595,7 +595,7 @@ theorem invented_m112_gkp_small_displacement_error_decoding_window_half_spacing
   exact ⟨⟨hq_minus, hq_plus⟩, ⟨hp_minus, hp_plus⟩, ⟨h2d_m, h2d_p⟩⟩
 
 /-- Order extraction from squared comparison against a non-negative bound: `0 ≤ y, x² < y² ⟹ x < y`. -/
-theorem m112_lt_of_sq_lt_sq_nonneg {x y : F}
+private theorem m112_lt_of_sq_lt_sq_nonneg {x y : F}
     (hy : (0 : F) ≤ y) (hsq : sq x < sq y) :
     x < y := by
   cases OrderedField.lt_trichotomy x y with

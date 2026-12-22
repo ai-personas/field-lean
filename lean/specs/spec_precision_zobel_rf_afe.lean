@@ -186,7 +186,32 @@ theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
     T0 gx gy x0 y0 dx dy r0 α_tcr T_ref h2 hR_ne h_tcr_ne
   exact ⟨hBase.1, hBase.2.1, ⟨hCu.2.1.1, hCu.2.1.2.1⟩, ⟨hCc.2.1.1, hCc.2.1.2.1⟩⟩
 
+
+/-- **Spec 04 Zobel RF AFE — M186 COTS-Stock Realization Signoff**:
+    Couples `spec_precision_zobel_rf_afe` directly to `M186`'s one-shot bridged-T compiler and
+    Moore–Shannon quad-stock reliability synthesis (zero-cost catalog identity + exact resistance). -/
+theorem spec_precision_zobel_rf_afe_m186_stock_realization
+    {F : Type u} [OrderedField F]
+    (R0 g_spec R_stock pF qF : F)
+    (hR0 : (0 : F) < R0)
+    (hg_pos : (0 : F) < g_spec)
+    (hg_lt1 : g_spec < 1)
+    (hR_stock : (0 : F) < R_stock)
+    (hp : (0 : F) < pF)
+    (hq : (0 : F) < qF)
+    (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
+    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
+    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    (spec_precision_zobel_rf_afe.input_port.num_terminals = 2) ∧
+    Z1 * Z2 = sq R0 ∧
+    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    R0 / (R0 + Z1) = g_spec ∧
+    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have hs := M187FormalSpecs.m187IrStockSignoff (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
+  exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_consistency_certificate
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m187_foundry_signoff
+#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m186_stock_realization
