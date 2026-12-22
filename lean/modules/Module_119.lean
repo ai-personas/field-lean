@@ -94,10 +94,18 @@ theorem invented_m119_pure_majorana_ising_braiding_clifford_pauli_octahedron_con
     produces Bloch vector `(c, s, 0)` on the unit sphere strictly outside all 6 Clifford Pauli axes! -/
 theorem invented_m119_non_clifford_phase_gate_escapes_pauli_octahedron
     {c s : F} (hcs : sq c + sq s = 1) (hc : c ≠ 0) (hs : s ≠ 0) :
-    ((sq c + sq s) + sq (0 : F) = 1) ∧ (c ≠ 0 ∧ s ≠ 0) := by
+    ((sq c + sq s) + sq (0 : F) = 1) ∧ ((0 : F) < sq c ∧ (0 : F) < sq s ∧ sq c < 1 ∧ sq s < 1) := by
   have h0 : sq (0 : F) = 0 := mul_zero 0
   rw [h0, add_zero]
-  exact ⟨hcs, ⟨hc, hs⟩⟩
+  have hsc : (0 : F) < sq c := sq_pos_of_ne_zero hc
+  have hss : (0 : F) < sq s := sq_pos_of_ne_zero hs
+  have hsc_lt1 : sq c < 1 := by
+    have h0 := OrderedField.add_lt_add_left hss (sq c)
+    rw [add_zero, hcs] at h0; exact h0
+  have hss_lt1 : sq s < 1 := by
+    have h0 := OrderedField.add_lt_add_left hsc (sq s)
+    rw [add_zero, add_comm (sq s) (sq c), hcs] at h0; exact h0
+  exact ⟨hcs, ⟨hsc, hss, hsc_lt1, hss_lt1⟩⟩
 
 /-- **Theorem 119.3 (Magic-State Phase Teleportation Completes Majorana Braiding to Universal Unitary Gates)**:
     Injecting an ancilla magic state `(1, u_magic)` (`|u_magic|^2 = 1`) via Majorana parity measurement +
