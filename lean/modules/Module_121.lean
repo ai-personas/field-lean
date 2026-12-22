@@ -7,7 +7,7 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Constructive Algebraic & Rational Comparison Foundations -/
 
 /-- Negating a strictly positive field element yields a strictly negative element. -/
-theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
+private theorem m121_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) :
     -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [neg_add_cancel, add_zero] at h
@@ -21,13 +21,13 @@ theorem m121_add_neg_of_neg_of_neg {a b : F} (ha : a < 0) (hb : b < 0) :
   exact OrderedField.lt_trans h1 ha
 
 /-- Multiplicativity of `sq`: `(a * b)^2 = a^2 * b^2`. -/
-theorem m121_sq_mul (a b : F) :
+private theorem m121_sq_mul (a b : F) :
     sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- Difference of squares identity: `a^2 - b^2 = (a - b) * (a + b)`. -/
-theorem m121_sq_sub_sq (a b : F) :
+private theorem m121_sq_sub_sq (a b : F) :
     sq a - sq b = (a - b) * (a + b) := by
   unfold sq
   apply Eq.symm
@@ -38,7 +38,7 @@ theorem m121_sq_sub_sq (a b : F) :
     _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
 /-- Cross-multiplication characterization of strict inequality between quotients with positive denominators. -/
-theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
+private theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
     (hb : (0 : F) < b) (hd : (0 : F) < d) :
     a / b < c / d ↔ a * d < c * b := by
   constructor
@@ -75,7 +75,7 @@ theorem m121_div_lt_div_iff_mul_lt_mul {a b c d : F}
 
 /-- Cancellation of a common non-zero denominator in a ratio of two quotients:
     `(num1 / den) / (num2 / den) = num1 / num2`. -/
-theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
+private theorem m121_div_div_cancel_common (num1 : F) {num2 den : F}
     (hnum2 : num2 ≠ 0) (hden : den ≠ 0) :
     (num1 / den) / (num2 / den) = num1 / num2 := by
   have h_nd_ne : num2 / den ≠ 0 := by
@@ -615,7 +615,7 @@ theorem m121_midpoint_strict_bounds {a b : F} (hab : a < b) :
     exact h_half_pos
 
 /-- Strict monotonicity of `sq` on `[0, ∞)`: `0 ≤ a → a < b → sq a < sq b`. -/
-theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
+private theorem m121_sq_strict_mono_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
     sq a < sq b := by
   apply lt_of_sub_pos
   rw [m121_sq_sub_sq b a]
