@@ -38,6 +38,14 @@ def m78_binom : Nat → Nat → Nat
   | _ + 1, 0 => 1
   | n + 1, k + 1 => m78_binom n k + m78_binom n (k + 1)
 
+private theorem m78_nat_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
+  rw [Nat.mul_comm (a + b) c, Nat.mul_add c a b, Nat.mul_comm c a, Nat.mul_comm c b]
+
+private theorem m78_nat_mul_assoc (a b : Nat) : ∀ (c : Nat), (a * b) * c = a * (b * c)
+  | 0 => rfl
+  | c + 1 => by
+    rw [Nat.mul_succ (a * b) c, Nat.mul_succ b c, Nat.mul_add a (b * c) b, m78_nat_mul_assoc a b c]
+
 /-- Normalized unit positivity `(0 : F) < 1`, non-zeroness `(1 : F) ≠ 0`, and unity division `x / 1 = x`. -/
 theorem m78_unit_pos_ne_div :
     (0 : F) < 1 ∧ (1 : F) ≠ 0 ∧ (∀ x : F, x / 1 = x) := by
@@ -62,7 +70,7 @@ theorem m78_div_add_sub_same (a b c : F) :
   · rw [div_eq_mul_inv a c, div_eq_mul_inv 1 c, one_mul, mul_comm]
 
 /-- Common-factor cancellation in fractions: `(a * k) / (b * k) = a / b` for `b ≠ 0, k ≠ 0`. -/
-theorem m78_scale_div_scale (a b k : F) (hb : b ≠ 0) (hk : k ≠ 0) :
+private theorem m78_scale_div_scale (a b k : F) (hb : b ≠ 0) (hk : k ≠ 0) :
     (a * k) / (b * k) = a / b := by
   apply Eq.symm
   apply (eq_div_iff_mul_eq (mul_ne_zero hb hk)).mpr
@@ -108,15 +116,16 @@ theorem m78_natCast_ne_zero {n : Nat} (hn : 0 < n) : (m78_natCast n : F) ≠ 0 :
 /-- Strict order preservation `a < b → m78_natCast a < m78_natCast b`. -/
 theorem m78_natCast_strict_mono {a b : Nat} (hab : a < b) :
     (m78_natCast a : F) < m78_natCast b := by
-  have h_pos_nat : 0 < b - a := Nat.sub_pos_of_lt hab
-  have h_decomp : a + (b - a) = b := Nat.add_sub_of_le (Nat.le_of_lt hab)
-  have h_cast : (m78_natCast (a + (b - a)) : F) = m78_natCast a + m78_natCast (b - a) :=
-    m78_natCast_add a (b - a)
-  rw [h_decomp] at h_cast
-  have h_pos : (0 : F) < m78_natCast (b - a) := m78_natCast_pos h_pos_nat
-  have h_lt := OrderedField.add_lt_add_left h_pos (m78_natCast a)
-  rw [add_zero, ← h_cast] at h_lt
-  exact h_lt
+  have h_succ : ∀ n : Nat, (m78_natCast n : F) < m78_natCast (n + 1) := by
+    intro n
+    show (m78_natCast n : F) < m78_natCast n + 1
+    have h := OrderedField.add_lt_add_left (m78_unit_pos_ne_div (F := F)).1 (m78_natCast (F := F) n)
+    rw [add_zero] at h
+    exact h
+  exact @Nat.le.rec (a + 1) (fun m _ => (m78_natCast a : F) < m78_natCast m)
+    (h_succ a)
+    (fun {m} _ ih => OrderedField.lt_trans ih (h_succ m))
+    b hab
 
 /-- Cross-multiplication equality for embedded natural fractions:
     `a * d = c * b → a / b = c / d`. -/
@@ -211,33 +220,17 @@ theorem m78_pow_inv_mul_cancel {x : F} (hx : x ≠ 0) : ∀ (n : Nat),
 theorem m78_pow_strict_mono_exp {x : F} (hx : (1 : F) < x) :
     ∀ {a b : Nat}, a < b → m78_pow x a < m78_pow x b := by
   have hx_pos : (0 : F) < x := OrderedField.lt_trans m78_unit_pos_ne_div.1 hx
-  have h_gt_one : ∀ k : Nat, (1 : F) < m78_pow x (k + 1) := by
-    intro k
-    induction k with
-    | zero =>
-      show (1 : F) < 1 * x
-      rw [one_mul]
-      exact hx
-    | succ k ih =>
-      show (1 : F) < m78_pow x (k + 1) * x
-      have h2 : m78_pow x (k + 1) * 1 < m78_pow x (k + 1) * x :=
-        mul_lt_mul_of_pos_left hx (m78_pow_pos hx_pos (k + 1))
-      rw [mul_one] at h2
-      exact OrderedField.lt_trans ih h2
+  have h_succ : ∀ n : Nat, m78_pow x n < m78_pow x (n + 1) := by
+    intro n
+    show m78_pow x n < m78_pow x n * x
+    have h := mul_lt_mul_of_pos_left hx (m78_pow_pos hx_pos n)
+    rw [mul_one] at h
+    exact h
   intro a b hab
-  have h_sub_pos : 0 < b - a := Nat.sub_pos_of_lt hab
-  cases h_diff : b - a with
-  | zero =>
-    rw [h_diff] at h_sub_pos
-    exact False.elim (by cases h_sub_pos)
-  | succ k =>
-    have hb_eq : b = a + (k + 1) := by
-      rw [← h_diff]
-      exact (Nat.add_sub_of_le (Nat.le_of_lt hab)).symm
-    rw [hb_eq, m78_pow_add]
-    have h_step := mul_lt_mul_of_pos_left (h_gt_one k) (m78_pow_pos hx_pos a)
-    rw [mul_one] at h_step
-    exact h_step
+  exact @Nat.le.rec (a + 1) (fun m _ => m78_pow x a < m78_pow x m)
+    (h_succ a)
+    (fun {m} _ ih => OrderedField.lt_trans ih (h_succ m))
+    b hab
 
 /-! ### Section 78.2: Breaking 3D Euclidean Nearest-Neighbor Spatial Bounds via `D`-Dimensional Hypercube PCB Lattices -/
 
@@ -279,12 +272,12 @@ theorem m78_hypercube_edges_closed_form : ∀ (D : Nat),
       ((k + 1) + 1) * (2 * m78_natPow2 k)
     calc 2 * ((k + 1) * m78_natPow2 k) + 2 * m78_natPow2 k
       _ = (k + 1) * (2 * m78_natPow2 k) + 1 * (2 * m78_natPow2 k) := by
-          rw [← Nat.mul_assoc 2 (k + 1) (m78_natPow2 k),
+          rw [← m78_nat_mul_assoc 2 (k + 1) (m78_natPow2 k),
               Nat.mul_comm 2 (k + 1),
-              Nat.mul_assoc (k + 1) 2 (m78_natPow2 k),
+              m78_nat_mul_assoc (k + 1) 2 (m78_natPow2 k),
               Nat.one_mul (2 * m78_natPow2 k)]
       _ = ((k + 1) + 1) * (2 * m78_natPow2 k) :=
-          (Nat.add_mul (k + 1) 1 (2 * m78_natPow2 k)).symm
+          (m78_nat_add_mul (k + 1) 1 (2 * m78_natPow2 k)).symm
 
 /-- Exact inductive degree-sum handshaking identity `2 * E(D) = D * V(D)` for `Q_D`. -/
 theorem m78_hypercube_handshaking_identity : ∀ (D : Nat),
@@ -293,9 +286,9 @@ theorem m78_hypercube_handshaking_identity : ∀ (D : Nat),
   | d + 1 => by
     rw [m78_hypercube_edges_closed_form (d + 1)]
     show 2 * ((d + 1) * m78_natPow2 d) = (d + 1) * (2 * m78_natPow2 d)
-    rw [← Nat.mul_assoc 2 (d + 1) (m78_natPow2 d),
+    rw [← m78_nat_mul_assoc 2 (d + 1) (m78_natPow2 d),
         Nat.mul_comm 2 (d + 1),
-        Nat.mul_assoc (d + 1) 2 (m78_natPow2 d)]
+        m78_nat_mul_assoc (d + 1) 2 (m78_natPow2 d)]
 
 /-- **Flagship Theorem 78.1 (`invented_m78_euclidean_3d_nearest_neighbor_coordination_bound_vs_hypercube`)**:
     Whereas any simple cubic nearest-neighbor lattice in `d ≤ 3` Euclidean spatial dimensions
@@ -368,7 +361,7 @@ theorem m78_binom_absorption : ∀ (d k : Nat),
           Nat.mul_add _ _ _
       _ = ((j + 1) * m78_binom (d + 1) (j + 1) + 1 * m78_binom (d + 1) (j + 1)) +
             (j + 2) * m78_binom (d + 1) (j + 2) := by
-          rw [← Nat.add_mul (j + 1) 1 (m78_binom (d + 1) (j + 1))]
+          rw [← m78_nat_add_mul (j + 1) 1 (m78_binom (d + 1) (j + 1))]
       _ = ((d + 1) * m78_binom d j + 1 * (m78_binom d j + m78_binom d (j + 1))) +
             (d + 1) * m78_binom d (j + 1) := by
           rw [ih1, ih2]; rfl
@@ -382,7 +375,7 @@ theorem m78_binom_absorption : ∀ (d k : Nat),
             1 * (m78_binom d j + m78_binom d (j + 1)) := by
           rw [← Nat.mul_add (d + 1)]
       _ = (d + 2) * (m78_binom d j + m78_binom d (j + 1)) :=
-          (Nat.add_mul (d + 1) 1 _).symm
+          (m78_nat_add_mul (d + 1) 1 _).symm
 
 /-- General Hamming-shell KCL balance across arbitrary dimension `D = d + 2`:
     at any interior shell `k + 1` (`1 ≤ k + 1 ≤ d + 1`), each of the `binom(D, k + 1)` nodes has
@@ -1291,7 +1284,7 @@ theorem invented_m78_4d_hexadecapole_0d_corner_localized_zero_mode
       _ = (2 * (K + K) + 2 * K) + 2 * K := by rw [Nat.mul_add 2 (K + K) K]
       _ = ((2 * K + 2 * K) + 2 * K) + 2 * K := by rw [Nat.mul_add 2 K K]
       _ = (((2 + 2) + 2) + 2) * K := by
-          rw [← Nat.add_mul 2 2 K, ← Nat.add_mul 4 2 K, ← Nat.add_mul 6 2 K]
+          rw [← m78_nat_add_mul 2 2 K, ← m78_nat_add_mul 4 2 K, ← m78_nat_add_mul 6 2 K]
       _ = 8 * K := rfl
   have h_gain :
       sq (m78_hexadecapoleMode (C_1 / C_2) v_0 0 0 0 0) /
@@ -1323,11 +1316,11 @@ theorem invented_m78_4d_hexadecapole_0d_corner_localized_zero_mode
     apply (eq_div_iff_mul_eq hr_pow_ne).mpr
     exact h_pow_rg (8 * K)
   have h_sq_2d : m78_pow (C_2 / C_1) (8 * K) = sq (m78_pow (C_2 / C_1) (4 * K)) := by
-    have h44 : 8 * K = 4 * K + 4 * K := Nat.add_mul 4 4 K
+    have h44 : 8 * K = 4 * K + 4 * K := m78_nat_add_mul 4 4 K
     rw [h44, m78_pow_add]
     rfl
   have h_sq_1d : m78_pow (C_2 / C_1) (8 * K) = sq (sq (m78_pow (C_2 / C_1) (2 * K))) := by
-    have h22 : 4 * K = 2 * K + 2 * K := Nat.add_mul 2 2 K
+    have h22 : 4 * K = 2 * K + 2 * K := m78_nat_add_mul 2 2 K
     rw [h_sq_2d, h22, m78_pow_add]
     rfl
   have h_gt1 : 0 < K → (1 : F) < m78_pow (C_2 / C_1) (8 * K) := by

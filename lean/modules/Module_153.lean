@@ -1035,4 +1035,30 @@ theorem m153_apd_switched_cap_conservation_breaking_master_witness
          h_loop_thm.1, h_loop_pow, h_20_pos,
          h_sc_thm.1, h_sc_pow, h_16_pos⟩
 
+
+/-- **Wave-2 Bridge (`m153_unit_gain_iff_universal_adjoint_defect_zero`)**:
+    When all branch gains equal unity (`α_e = 1`), the `M153` gain-incidence
+    bilinear form is identically symmetric and its adjoint defect vanishes for
+    all node potentials `u, v`. -/
+theorem m153_unit_gain_iff_universal_adjoint_defect_zero
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : CircuitGraph V E) (alpha g : Fin E → F)
+    (hUnit : ∀ e : Fin E, alpha e = 1)
+    (u v : Fin V → F) :
+    dot (coboundary G v) (fun e => alpha e * (g e * coboundary G u e)) -
+    dot (coboundary G u) (fun e => alpha e * (g e * coboundary G v e)) = 0 := by
+  have hEq : dot (coboundary G v) (fun e => alpha e * (g e * coboundary G u e)) =
+      dot (coboundary G u) (fun e => alpha e * (g e * coboundary G v e)) := by
+    unfold dot
+    apply finSum_congr
+    intro e
+    dsimp only
+    rw [hUnit e, one_mul, one_mul]
+    rw [← mul_assoc (coboundary G v e) (g e) (coboundary G u e),
+        mul_comm (coboundary G v e) (g e),
+        mul_comm (g e * coboundary G v e) (coboundary G u e)]
+  rw [hEq, sub_self]
+
+#print axioms m153_unit_gain_iff_universal_adjoint_defect_zero
+
 end M153GainIncidenceAndDualGraphTellegenBreakingModule

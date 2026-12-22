@@ -30,6 +30,7 @@ import FieldLean.Bridges.B07_ConservationCOTS
 import FieldLean.Bridges.B08_FrontierCohomology
 import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.Bridges.B10_Topology3DIcFoundry
+import FieldLean.Bridges.B11_CategoricalStockHub
 import FieldLean.DiscoveredTheorems
 import FieldLean.Emergent.LiftAll
 import FieldLean.Emergent.CrossAll
@@ -65,13 +66,13 @@ universe u
 
 /-!
 ================================================================================
-UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 192 MODULES + B01–B10 + EMERGENT + SPECS 01–15)
+UNIFIED SINGLE-GRAPH PROOF SYSTEM ROOT (`FieldLean.All` — ALL 192 MODULES + B01–B11 + EMERGENT + SPECS 01–15)
 ================================================================================
 Imports all 192 FieldLean modules (`M01–M192`, including `FieldLeanHardwareDag`
 `modules.Spine → Module_186 → Module_187 → Module_188 → Module_189` and Frontier
 `M178–M185`, `M190–M192`), the multi-math-system stock categorical engine
 (`FieldLean.UniversalMath` across `Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`,
-and `OrderedField F`), all 10 cross-module categorical bridge suites (`B01–B10`),
+and `OrderedField F`), all 11 cross-module categorical bridge suites (`B01–B11`),
 `FieldLean.DiscoveredTheorems` (`74` multi-system lifted theorems), all 22
 `FieldLean.Emergent` modules (`Lift01–10`, `LiftAll`, `Cross01–10`, `CrossAll`),
 all 5 `FieldLeanVerification` suites (`RationalModel` / `FieldLeanRat`,
@@ -343,7 +344,7 @@ theorem field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom
 theorem field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
     {R : Type u} (CR : m177_CommRingCore R)
     {F : Type u} [OrderedField F] :
-    ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+    (((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
         t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
      (∀ (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)),
         t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero) ∧
@@ -386,8 +387,10 @@ theorem field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
      (∀ (S : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R),
         t09_inner1 CR (t09_delta0 CR S x) J = t09_inner0 CR x (t09_delta0_adj CR S J)) ∧
      (∀ (c0 c1 : R),
-        t20_thue_morse_4tier_grad_sum CR c0 c1 = CR.zero)) :=
-  m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis CR (F := F)
+        t20_thue_morse_4tier_grad_sum CR c0 c1 = CR.zero))) ∧
+    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3) :=
+  ⟨m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis CR (F := F),
+   field_lean_rat_zero_lt_one_third⟩
 
 #print axioms field_lean_all_185_modules_connected_zero_axiom_root
 #print axioms field_lean_all_189_modules_connected_zero_axiom_root
@@ -451,7 +454,7 @@ theorem field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
 theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
     {R : Type u} (CR : m177_CommRingCore R)
     {F : Type u} [OrderedField F] :
-    (spec15s41_blocks.length = 16 ∧
+    ((spec15s41_blocks.length = 16 ∧
      spec15s41_edges.length = 24 ∧
      spec15s41_isCombLoopFree = true ∧
      spec15s41_extPortCounts = (8, 8) ∧
@@ -481,8 +484,10 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
       (∀ {A B : m189j_SoCPortObj (ComplexExt F)}
          (f : (disc_m189_SyncIrECat (ComplexExt F)).Hom A B),
         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).sta.clockSkew = 0 ∧
-        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0))) :=
-  spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F)
+        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0)))) ∧
+    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧ (0 : FieldLeanRat) < (3 : FieldLeanRat)) :=
+  ⟨spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F),
+   ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩⟩
 
 #print axioms field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
 
@@ -737,10 +742,99 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
           h_b10_k6⟩,
          h_lift.2.1.1,
          ⟨h_cross.1.1, h_cross.2.1, h_cross.2.2⟩,
-         ⟨rfl, rfl, h_s15.1.2.2.1, h_s15.2.2.1.1,
+         ⟨rfl, rfl, h_s15.1.1.2.2.1, h_s15.1.2.2.1.1,
           m192s40_decode_encode_gdsii_xy_record pts_gds hPtsLen⟩,
          ⟨h_rat.1.1, h_rat.2.2.1.1, h_rat.2.2.1.2.1, h_rat.2.2.1.2.2⟩⟩
 
 #print axioms field_lean_all_192_complete_unified_capstone_zero_axiom
+
+
+/-- **Unified M186 Categorical Stock Functor × `FieldLeanRat` × `Spec 15` 3D-IC Root Capstone
+    (`field_lean_all_stock_functor_rat_and_spec15_zero_axiom`)**. -/
+theorem field_lean_all_stock_functor_rat_and_spec15_zero_axiom
+    {R : Type} (CR : m177_CommRingCore R)
+    (R0 : FieldLeanRat) :
+    (disc_m186_StockNetECat FieldLeanRat).equiv
+      ((disc_m186_compileStockFunctor FieldLeanRat).map ((disc_m186_SpecECat FieldLeanRat).id R0))
+      ((disc_m186_StockNetECat FieldLeanRat).id ((disc_m186_compileStockFunctor FieldLeanRat).obj R0)) ∧
+    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧ (0 : FieldLeanRat) < (3 : FieldLeanRat)) ∧
+    (spec15s41_blocks.length = 16 ∧
+     spec15s41_edges.length = 24 ∧
+     spec15s41_isCombLoopFree = true ∧
+     m192s40_gdsii_xy_bytes 5 = 44) := by
+  have h1 := field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom CR (K := FieldLeanRat) (F := FieldLeanRat)
+  have h2 := (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat)).1
+  exact ⟨h1.2.2.1 R0,
+         ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩,
+         ⟨h2.1.1, h2.1.2.1, h2.1.2.2.1, h2.2.2.2.2.1.1⟩⟩
+
+#print axioms field_lean_all_stock_functor_rat_and_spec15_zero_axiom
+
+/-- **Unified `Cross06` × `HardwareSerialization` × `FieldLeanRat` × `Specs 13–15` Root Capstone
+    (`field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom`)**. -/
+theorem field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
+    (r8 : GdsReal8) (gcmds : List GerberCmd) (vmod : VerilogModuleAst) (N_cyc : Nat) :
+    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3) ∧
+    (decodeGdsReal8Bytes (encodeGdsReal8Bytes r8) = some r8 ∧
+     parseGerberAsciiStream (emitGerberAsciiStream gcmds) = some gcmds ∧
+     parseVerilogTokenStream (emitVerilogTokenStream vmod) = some (vmod, [])) ∧
+    (spec13InferPorts spec_multisystem_complex_spef_gf5_foundry_soc.graph = some (4, 4) ∧
+     spec14InferPorts spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc.graph = some (4, 4) ∧
+     spec15s41_extPortCounts = (8, 8)) ∧
+    (t06_gf5_count_null_all = 25 ∧
+     t06_gf5_count_null_all = (List.filter cross06_gf5IsZeroVal cross06_gf5Jet2All).length) := by
+  have hs := field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc
+  have h13 := spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
+    (F := FieldLeanRat) 0 0 0 0 0 0 ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero
+    (fun _ => false) (fun _ => false) false false false false false false false false (GF5.z0, GF5.z0)
+  have h14 := spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
+    (F := FieldLeanRat) 0 0 0 0 ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero
+    (fun _ => false) (fun _ => false) ⟨1, 0⟩
+    (fun h => by
+      have h10 : (1 : FieldLeanRat) = 0 := h
+      have hlt : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
+      rw [h10] at hlt
+      exact OrderedField.lt_irrefl 0 hlt)
+    (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero)
+    (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero)
+  have h15 := (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom univGF5CommRingCore (F := FieldLeanRat)).1
+  have hc := cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
+  exact ⟨hs.1.1, hs.2.2.1, ⟨h13.1.1, h14.1.1, h15.1.2.2.2.1⟩, ⟨hc.2.2.2.1.1, hc.2.2.2.1.2.1⟩⟩
+
+#print axioms field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
+
+/-- **Unified `Specs 09–12` Synchronous SoC STA/CTS Signoff Aggregator
+    (`field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom`)**. -/
+theorem field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
+    {F : Type u} [OrderedField F] [DecidableRel ((· ≤ ·) : F → F → Prop)]
+    (r_c c_c : F) (lvl_c : Nat → m189d_HTreeLevelSpec F) (Cs_c : F)
+    {N_c : Nat} (G_c : m189c_StaTimingDag F N_c)
+    (s1_9 s2_9 : Fin M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels → Bool)
+    (s1_10 s2_10 : Fin M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels → Bool)
+    (s1_11 s2_11 : Fin M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels → Bool)
+    (s1_12 s2_12 : Fin M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels → Bool) :
+    (m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels) s1_9 -
+     m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels) s2_9 = 0) ∧
+    (m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s1_10 -
+     m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s2_10 = 0) ∧
+    (m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels) s1_11 -
+     m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels) s2_11 = 0) ∧
+    (m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels) s1_12 -
+     m189d_sinkElmoreDelay r_c c_c M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels
+      (m189d_buildBalancedHTree lvl_c Cs_c M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels) s2_12 = 0) := by
+  have h9 := M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc_sta_cts_signoff G_c r_c c_c lvl_c Cs_c s1_9 s2_9
+  have h10 := M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff G_c r_c c_c lvl_c Cs_c s1_10 s2_10
+  have h11 := M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc_sta_cts_signoff G_c r_c c_c lvl_c Cs_c s1_11 s2_11
+  have h12 := M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff G_c r_c c_c lvl_c Cs_c s1_12 s2_12
+  exact ⟨h9.2, h10.2, h11.2, h12.2⟩
+
+#print axioms field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
 
 end AxiomaticCircuits
