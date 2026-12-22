@@ -6,39 +6,39 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 52.0 Ordered-Field Rational, Polynomial & Inequality Helpers (`m52_...`) -/
 
-theorem m52_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
+private theorem m52_lt_of_le_of_lt {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact OrderedField.lt_trans hlt hbc
   | inr heq =>
     rw [heq]
     exact hbc
 
-theorem m52_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
+private theorem m52_lt_of_lt_of_le {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
   cases (le_iff_lt_or_eq b c).mp hbc with
   | inl hlt => exact OrderedField.lt_trans hab hlt
   | inr heq =>
     rw [← heq]
     exact hab
 
-theorem m52_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
+private theorem m52_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
   rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
-theorem m52_sub_lt_sub_right {a b : F} (h : a < b) (c : F) : a - c < b - c := by
+private theorem m52_sub_lt_sub_right {a b : F} (h : a < b) (c : F) : a - c < b - c := by
   rw [sub_eq_add_neg a c, sub_eq_add_neg b c]
   exact m52_add_lt_add_right h (-c)
 
-theorem m52_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
+private theorem m52_add_lt_add {a b c d : F} (hab : a < b) (hcd : c < d) : a + c < b + d :=
   OrderedField.lt_trans (m52_add_lt_add_right hab c) (OrderedField.add_lt_add_left hcd b)
 
-theorem m52_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) : a + c < b + d := by
+private theorem m52_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) : a + c < b + d := by
   cases (le_iff_lt_or_eq c d).mp hcd with
   | inl hlt => exact m52_add_lt_add hab hlt
   | inr heq =>
     rw [heq]
     exact m52_add_lt_add_right hab d
 
-theorem m52_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) : a + c < b + d := by
+private theorem m52_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) : a + c < b + d := by
   rw [add_comm a c, add_comm b d]
   exact m52_add_lt_add_of_lt_of_le hcd hab
 
@@ -48,25 +48,25 @@ theorem m52_sub_nonneg_of_le {a b : F} (h : a ≤ b) : (0 : F) ≤ b - a :=
 theorem m52_le_of_sub_nonneg {a b : F} (h : (0 : F) ≤ b - a) : a ≤ b :=
   hyst_sub_nonneg_iff.mp h
 
-theorem m52_four_sub_rearrange (a b c d : F) :
+private theorem m52_four_sub_rearrange (a b c d : F) :
     (a - b) - (c - d) = (a - c) + (d - b) := by
   rw [sub_eq_add_neg (a - b) (c - d), neg_sub c d,
       sub_eq_add_neg a b, sub_eq_add_neg d c, add_comm d (-c),
       add_add_add_comm a (-b) (-c) d, add_comm (-b) d,
       ← sub_eq_add_neg a c, ← sub_eq_add_neg d b]
 
-theorem m52_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m52_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply m52_le_of_sub_nonneg
   rw [← mul_sub]
   exact mul_nonneg hc (m52_sub_nonneg_of_le hab)
 
-theorem m52_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m52_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m52_mul_le_mul_of_nonneg_left hab hc
 
-theorem m52_lt_of_mul_lt_mul_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) :
+private theorem m52_lt_of_mul_lt_mul_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) < c) :
     a < b := by
   have hinv : (0 : F) < inv c := inv_pos hc
   have hne : c ≠ 0 := ne_of_gt hc
@@ -74,7 +74,7 @@ theorem m52_lt_of_mul_lt_mul_left {a b c : F} (h : c * a < c * b) (hc : (0 : F) 
   rw [← mul_assoc (inv c) c a, ← mul_assoc (inv c) c b, inv_mul_cancel hne, one_mul, one_mul] at hm
   exact hm
 
-theorem m52_lt_of_mul_lt_mul_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) :
+private theorem m52_lt_of_mul_lt_mul_right {a b c : F} (h : a * c < b * c) (hc : (0 : F) < c) :
     a < b := by
   rw [mul_comm a c, mul_comm b c] at h
   exact m52_lt_of_mul_lt_mul_left h hc
@@ -92,40 +92,40 @@ theorem m52_le_of_mul_le_mul_right {a b c : F} (h : a * c ≤ b * c) (hc : (0 : 
   rw [mul_comm a c, mul_comm b c] at h
   exact m52_le_of_mul_le_mul_left h hc
 
-theorem m52_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
+private theorem m52_eq_of_mul_left_cancel {k a b : F} (hk : k ≠ 0) (h : k * a = k * b) : a = b := by
   apply eq_of_mul_right_cancel hk
   rw [mul_comm a k, mul_comm b k]
   exact h
 
-theorem m52_zero_div (b : F) : (0 : F) / b = 0 := by
+private theorem m52_zero_div (b : F) : (0 : F) / b = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
-theorem m52_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m52_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m52_div_one (a : F) : a / (1 : F) = a := by
+private theorem m52_div_one (a : F) : a / (1 : F) = a := by
   have h1 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
   calc a / (1 : F)
     _ = (a * 1) / 1 := by rw [mul_one]
     _ = a := mul_div_cancel_right a h1
 
-theorem m52_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m52_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-theorem m52_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
+private theorem m52_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
   rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m52_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m52_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-theorem m52_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
+private theorem m52_mul_div_assoc (a b c : F) : (a * b) / c = a * (b / c) := by
   rw [div_eq_mul_inv, mul_assoc, ← div_eq_mul_inv]
 
-theorem m52_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
+private theorem m52_div_mul_eq_mul_div (a b c : F) : (a / b) * c = (a * c) / b := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv b) c, ← mul_assoc]
 
-theorem m52_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
+private theorem m52_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     a / b < c ↔ a < c * b := by
   have hne : b ≠ 0 := ne_of_gt hb
   constructor
@@ -138,7 +138,7 @@ theorem m52_div_lt_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, ← div_eq_mul_inv (c * b) b, mul_div_cancel_right c hne] at hm
     exact hm
 
-theorem m52_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m52_lt_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
   have hne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -164,7 +164,7 @@ theorem m52_div_le_iff_of_pos {a b c : F} (hb : (0 : F) < b) :
     rw [← div_eq_mul_inv a b, ← div_eq_mul_inv (c * b) b, mul_div_cancel_right c hne] at hm
     exact hm
 
-theorem m52_le_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+private theorem m52_le_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     a ≤ b / c ↔ a * c ≤ b := by
   have hne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -177,7 +177,7 @@ theorem m52_le_div_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     rw [← div_eq_mul_inv (a * c) c, mul_div_cancel_right a hne, ← div_eq_mul_inv b c] at hm
     exact hm
 
-theorem m52_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m52_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = c * b := by
   constructor
   · intro h
@@ -201,14 +201,14 @@ theorem m52_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     rw [h1, h2]
     exact h
 
-theorem m52_mul_div_mul_right (a b : F) {c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
+private theorem m52_mul_div_mul_right (a b : F) {c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * c) / (b * c) = a / b := by
   apply (m52_div_eq_div_iff (mul_ne_zero hb hc) hb).mpr
   calc (a * c) * b
     _ = a * (c * b) := mul_assoc a c b
     _ = a * (b * c) := by rw [mul_comm c b]
 
-theorem m52_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m52_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     (a / b) * (c / d) = (a * c) / (b * d) := by
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
   apply eq_of_mul_right_cancel hbd
@@ -217,7 +217,7 @@ theorem m52_div_mul_div_comm (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     _ = ((a / b) * b) * ((c / d) * d) := mul_mul_mul_comm (a / b) (c / d) b d
     _ = a * c := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
 
-theorem m52_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m52_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b + c / d = (a * d + c * b) / (b * d) := by
   have h1 : a / b = (a * d) / (b * d) := (m52_mul_div_mul_right a b hb hd).symm
   have h2 : c / d = (c * b) / (b * d) := by
@@ -225,7 +225,7 @@ theorem m52_div_add_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     exact (m52_mul_div_mul_right c d hd hb).symm
   rw [h1, h2, ← m52_add_div]
 
-theorem m52_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+private theorem m52_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b - c / d = (a * d - c * b) / (b * d) := by
   have h1 : a / b = (a * d) / (b * d) := (m52_mul_div_mul_right a b hb hd).symm
   have h2 : c / d = (c * b) / (b * d) := by
@@ -233,7 +233,7 @@ theorem m52_div_sub_div {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     exact (m52_mul_div_mul_right c d hd hb).symm
   rw [h1, h2, ← m52_sub_div]
 
-theorem m52_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
+private theorem m52_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (1 : F) / (a / b) = b / a := by
   have hab : a / b ≠ 0 := by
     intro h0
@@ -633,7 +633,7 @@ theorem m52_efuseConductance_diff_identity (p : m52_FoldbackEFuseParams F) {T1 T
 theorem invented_monolithic_ptc_ntc_gate_divider_synthesis
     (p : m52_FoldbackEFuseParams F)
     (G_0 g_ntc V_ref : F)
-    (hG0 : (0 : F) < G_0) (hg_ntc : (0 : F) ≤ g_ntc) (hVref : V_ref ≠ 0)
+    (hG0 : (0 : F) < G_0) (hVref : V_ref ≠ 0)
     (h_beta_div : p.beta_fb = (g_ntc * (p.T_cutoff - p.T_amb)) / G_0) :
     (∀ T V_ov : F, p.T_amb ≤ T →
       (G_0 * ((p.T_cutoff - T) / (p.T_cutoff - p.T_amb))) * V_ref =
@@ -648,8 +648,6 @@ theorem invented_monolithic_ptc_ntc_gate_divider_synthesis
     have hG0_ne : G_0 ≠ 0 := ne_of_gt hG0
     have hd_pos : (0 : F) < p.T_cutoff - p.T_amb := sub_pos_of_lt p.h_Tcut
     have hd_ne : p.T_cutoff - p.T_amb ≠ 0 := ne_of_gt hd_pos
-    have _ : (0 : F) < G_0 + g_ntc * (T - p.T_amb) :=
-      add_pos_of_pos_of_nonneg hG0 (mul_nonneg hg_ntc (m52_sub_nonneg_of_le hT))
     have hden_ne : m52_efuseDenom p T ≠ 0 := ne_of_gt (m52_efuseDenom_pos_of_ge_amb p hT)
     unfold m52_efuseConductance
     rw [← m52_mul_div_assoc p.G_nom V_ov V_ref]
@@ -2161,7 +2159,6 @@ theorem invented_efuse_first_second_law_and_autonomous_recovery
       have h_synth := (invented_monolithic_ptc_ntc_gate_divider_synthesis
         p 1 ((p.beta_fb * 1) / (p.T_cutoff - p.T_amb)) 1
         OrderedField.zero_lt_one
-        (m52_div_nonneg (by rw [mul_one]; exact p.h_beta) (sub_pos_of_lt p.h_Tcut))
         (ne_of_gt OrderedField.zero_lt_one)
         (by
           have hd_ne : p.T_cutoff - p.T_amb ≠ 0 := ne_of_gt (sub_pos_of_lt p.h_Tcut)
