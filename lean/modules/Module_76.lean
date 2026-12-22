@@ -26,13 +26,13 @@ def m76_twentyfive : F := m76_five * m76_five
 /-- Prefixed rational numeral `32 = 2 * 16` for `32/9` Dynamical Casimir twin-photon energy units. -/
 def m76_thirtytwo : F := (2 : F) * m76_sixteen
 
-theorem m76_two_mul (x : F) : (2 : F) * x = x + x := by
+private theorem m76_two_mul (x : F) : (2 : F) * x = x + x := by
   calc (2 : F) * x
     _ = ((1 : F) + 1) * x := rfl
     _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
     _ = x + x := by rw [one_mul]
 
-theorem m76_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m76_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 theorem m76_nine_pos : (0 : F) < (m76_nine : F) :=
@@ -41,19 +41,19 @@ theorem m76_nine_pos : (0 : F) < (m76_nine : F) :=
 theorem m76_nine_ne_zero : (m76_nine : F) ≠ 0 :=
   ne_of_gt m76_nine_pos
 
-theorem m76_sq_one : sq (1 : F) = 1 :=
+private theorem m76_sq_one : sq (1 : F) = 1 :=
   one_mul 1
 
-theorem m76_sq_zero : sq (0 : F) = 0 :=
+private theorem m76_sq_zero : sq (0 : F) = 0 :=
   mul_zero 0
 
-theorem m76_sq_neg (x : F) : sq (-x) = sq x :=
+private theorem m76_sq_neg (x : F) : sq (-x) = sq x :=
   neg_mul_neg x x
 
-theorem m76_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
+private theorem m76_sq_mul (a b : F) : sq (a * b) = sq a * sq b :=
   mul_mul_mul_comm a b a b
 
-theorem m76_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m76_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hsqb
   calc sq (a / b) * sq b
@@ -61,20 +61,20 @@ theorem m76_sq_div (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
     _ = sq a := by rw [div_mul_cancel a hb]
     _ = (sq a / sq b) * sq b := (div_mul_cancel (sq a) hsqb).symm
 
-theorem m76_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
+private theorem m76_diff_of_squares (a b : F) : (a - b) * (a + b) = sq a - sq b := by
   calc (a - b) * (a + b)
     _ = (a - b) * a + (a - b) * b := mul_add (a - b) a b
     _ = (a * a - b * a) + (a * b - b * b) := by rw [sub_mul, sub_mul]
     _ = (sq a - a * b) + (a * b - sq b) := by unfold sq; rw [mul_comm b a]
     _ = sq a - sq b := sub_add_sub_cancel (sq a) (a * b) (sq b)
 
-theorem m76_sub_add_add_cancel (x z y : F) : (x - y) + (z + y) = x + z := by
+private theorem m76_sub_add_add_cancel (x z y : F) : (x - y) + (z + y) = x + z := by
   calc (x - y) + (z + y)
     _ = (x - y) + (y + z) := by rw [add_comm z y]
     _ = ((x - y) + y) + z := (add_assoc (x - y) y z).symm
     _ = x + z := by rw [sub_add_cancel]
 
-theorem m76_add_sub_add_cancel_right (x z y : F) : (x + y) - (z + y) = x - z := by
+private theorem m76_add_sub_add_cancel_right (x z y : F) : (x + y) - (z + y) = x - z := by
   calc (x + y) - (z + y)
     _ = (x + y) + ((-z) + (-y)) := by rw [sub_eq_add_neg, neg_add]
     _ = (x + (-z)) + (y + (-y)) := add_add_add_comm x y (-z) (-y)
@@ -87,7 +87,7 @@ theorem m76_sub_sub_sub_swap (x z w y : F) : (x - z) - (w - y) = (x + y) - (z + 
     _ = (x - z) + (y - w) := by rw [neg_sub]
     _ = (x + y) - (z + w) := sub_add_sub_comm x z y w
 
-theorem m76_sq_add_expand (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a * b) := by
+private theorem m76_sq_add_expand (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a * b) := by
   unfold sq
   calc (a + b) * (a + b)
     _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
@@ -96,7 +96,7 @@ theorem m76_sq_add_expand (a b : F) : sq (a + b) = (sq a + sq b) + (2 : F) * (a 
     _ = (a * a + b * b) + (a * b + a * b) := add_add_add_comm (a * a) (a * b) (b * b) (a * b)
     _ = (a * a + b * b) + (2 : F) * (a * b) := by rw [← m76_two_mul (a * b)]
 
-theorem m76_sq_sub_expand (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
+private theorem m76_sq_sub_expand (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a * b) := by
   calc sq (a - b)
     _ = sq (a + (-b)) := by rw [sub_eq_add_neg]
     _ = (sq a + sq (-b)) + (2 : F) * (a * (-b)) := m76_sq_add_expand a (-b)
@@ -105,7 +105,7 @@ theorem m76_sq_sub_expand (a b : F) : sq (a - b) = (sq a + sq b) - (2 : F) * (a 
 
 /-- **Elliptic Rotation / Beam-Splitter Bilinear Identity**:
     `sq (c * a - s * b) + sq (s * a + c * b) = (sq c + sq s) * (sq a + sq b)`. -/
-theorem m76_elliptic_bilinear_sum_sq (c s a b : F) :
+private theorem m76_elliptic_bilinear_sum_sq (c s a b : F) :
     sq (c * a - s * b) + sq (s * a + c * b) = (sq c + sq s) * (sq a + sq b) := by
   have h1 : (c * a) * (s * b) = (c * s) * (a * b) := mul_mul_mul_comm c a s b
   have h2 : (s * a) * (c * b) = (c * s) * (a * b) := by
@@ -127,7 +127,7 @@ theorem m76_elliptic_bilinear_sum_sq (c s a b : F) :
 
 /-- **Hyperbolic Lorentz / Bogoliubov Bilinear Difference-of-Squares Identity**:
     `sq (u * a + v * b) - sq (u * b + v * a) = (sq u - sq v) * (sq a - sq b)`. -/
-theorem m76_hyperbolic_bilinear_diff_sq (u v a b : F) :
+private theorem m76_hyperbolic_bilinear_diff_sq (u v a b : F) :
     sq (u * a + v * b) - sq (u * b + v * a) = (sq u - sq v) * (sq a - sq b) := by
   have h1 : (u * a) * (v * b) = (u * v) * (a * b) := mul_mul_mul_comm u a v b
   have h2 : (u * b) * (v * a) = (u * v) * (a * b) := by
@@ -150,13 +150,13 @@ theorem m76_hyperbolic_bilinear_diff_sq (u v a b : F) :
 
 /-! ### Part II: Order, Positivity & Exponentiation Helpers -/
 
-theorem m76_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m76_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m76_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
+private theorem m76_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
@@ -165,7 +165,7 @@ theorem m76_sub_neg_of_lt {a b : F} (h : a < b) : a - b < 0 := by
   rw [add_comm (-b) a, ← sub_eq_add_neg, neg_add_cancel] at h1
   exact h1
 
-theorem m76_lt_of_sq_lt_sq_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
+private theorem m76_lt_of_sq_lt_sq_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
     (hsq : sq a < sq b) : a < b := by
   have hdiff : (0 : F) < (b - a) * (b + a) := by
     rw [m76_diff_of_squares]
