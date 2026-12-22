@@ -42,13 +42,13 @@ def pvOptoCellHeat (E_ph q_e v dN Q_nonrad : F) : F :=
 def pvOptoEntropyProd (E_ph q_e v dN Q_nonrad T_cell T_sun : F) : F :=
   pvOptoCellHeat E_ph q_e v dN Q_nonrad / T_cell - (E_ph * dN) / T_sun
 
-theorem m41_zero_sub (a : F) : (0 : F) - a = -a := by
+private theorem m41_zero_sub (a : F) : (0 : F) - a = -a := by
   rw [sub_eq_add_neg, zero_add]
 
 theorem m41_sub_sub_eq_add_sub (a b c : F) : a - (b - c) = (a + c) - b := by
   rw [sub_eq_add_neg a (b - c), neg_sub, sub_eq_add_neg c b, ← add_assoc, ← sub_eq_add_neg]
 
-theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
+private theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := by
   calc (a - b) - (a - c)
     _ = (a + (-b)) + (-(a + (-c))) := by
         rw [sub_eq_add_neg a b, sub_eq_add_neg a c, sub_eq_add_neg]
@@ -57,7 +57,7 @@ theorem m41_sub_sub_sub_cancel_left (a b c : F) : (a - b) - (a - c) = c - b := b
     _ = 0 + (c + (-b)) := by rw [add_neg_cancel a, add_comm (-b) c]
     _ = c - b := by rw [zero_add, ← sub_eq_add_neg]
 
-theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
+private theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     a + c < b + d := by
   have h1 : a + c < b + c := by
     rw [add_comm a c, add_comm b c]
@@ -69,12 +69,12 @@ theorem m41_add_lt_add_of_lt_of_le {a b c d : F} (hab : a < b) (hcd : c ≤ d) :
     rw [← heq]
     exact h1
 
-theorem m41_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) :
+private theorem m41_add_lt_add_of_le_of_lt {a b c d : F} (hab : a ≤ b) (hcd : c < d) :
     a + c < b + d := by
   rw [add_comm a c, add_comm b d]
   exact m41_add_lt_add_of_lt_of_le hcd hab
 
-theorem m41_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
+private theorem m41_neg_lt_zero_of_pos {a : F} (ha : (0 : F) < a) : -a < 0 := by
   have h := OrderedField.add_lt_add_left ha (-a)
   rw [add_zero, neg_add_cancel] at h
   exact h
@@ -84,7 +84,7 @@ theorem m41_neg_nonpos_of_nonneg {a : F} (ha : (0 : F) ≤ a) : -a ≤ 0 := by
   rw [neg_zero] at h
   exact h
 
-theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
+private theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
     a * b < 0 := by
   have hpos : (0 : F) < (-a) * b := OrderedField.mul_pos (neg_pos_of_neg ha) hb
   rw [neg_mul] at hpos
@@ -92,23 +92,23 @@ theorem m41_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
   rw [neg_neg] at hlt
   exact hlt
 
-theorem m41_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
+private theorem m41_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
     a * b < 0 := by
   rw [mul_comm]
   exact m41_mul_neg_of_neg_of_pos hb ha
 
-theorem m41_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m41_mul_le_mul_of_nonneg_left {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b := by
   apply hyst_sub_nonneg_iff.mp
   rw [← mul_sub]
   exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-theorem m41_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
+private theorem m41_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     a * c ≤ b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact m41_mul_le_mul_of_nonneg_left hab hc
 
-theorem m41_pos_of_mul_pos_left {a b : F} (hab : (0 : F) < a * b) (ha : (0 : F) < a) :
+private theorem m41_pos_of_mul_pos_left {a b : F} (hab : (0 : F) < a * b) (ha : (0 : F) < a) :
     (0 : F) < b := by
   have hinv : (0 : F) < inv a := inv_pos ha
   have hm : (0 : F) < inv a * (a * b) := OrderedField.mul_pos hinv hab
@@ -122,7 +122,7 @@ theorem m41_nonneg_of_mul_nonneg_right {a b : F} (hab : (0 : F) ≤ a * b) (hb :
   rw [mul_assoc, mul_inv_cancel (ne_of_gt hb), mul_one] at hm
   exact hm
 
-theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
+private theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
     a ≤ b / c ↔ a * c ≤ b := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -135,7 +135,7 @@ theorem m41_le_div_iff_mul_le {a b c : F} (hc : (0 : F) < c) :
     rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm
     exact hm
 
-theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
+private theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     a / c < b ↔ a < b * c := by
   have hc_ne : c ≠ 0 := ne_of_gt hc
   constructor
@@ -148,13 +148,13 @@ theorem m41_div_lt_iff_lt_mul {a b c : F} (hc : (0 : F) < c) :
     rw [mul_assoc, mul_inv_cancel hc_ne, mul_one, ← div_eq_mul_inv] at hm
     exact hm
 
-theorem m41_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
+private theorem m41_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
   rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-theorem m41_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
+private theorem m41_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-theorem m41_half_add_half (u : F) : u / 2 + u / 2 = u := by
+private theorem m41_half_add_half (u : F) : u / 2 + u / 2 = u := by
   apply eq_of_mul_right_cancel two_ne_zero
   calc (u / 2 + u / 2) * 2
     _ = (u / 2) * 2 + (u / 2) * 2 := add_mul _ _ 2
