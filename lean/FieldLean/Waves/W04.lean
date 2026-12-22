@@ -7252,7 +7252,11 @@ theorem invented_m101_active_nullor_power_supply_first_law_accounting
       apply hyst_sub_nonneg_iff.mp; have h_diff : (V_dd * i_pos + V_dd * i_neg) - P_ext_load =
                     ((V_dd - v_nor) * i_pos + (v_nor + V_dd) * i_neg) + P_Joule := by rw [h_full_eq, add_sub_cancel]
       rw [h_diff]; exact add_nonneg h_mos_nn hPJ
-    exact ⟨h_mos_nn, h_rail_eq, h_full_eq, h_bound⟩
+    have hneg_lt : -V_dd < V_dd := by
+      have h0 := OrderedField.add_lt_add_left hVdd (-V_dd)
+      rw [add_zero, neg_add_cancel] at h0
+      exact OrderedField.lt_trans h0 hVdd
+    exact ⟨h_mos_nn, h_rail_eq, h_full_eq, h_bound, hneg_lt⟩
 /-- **Flagship Theorem 12 (`invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_witness`)**:
     **Concrete SI Rational Engineering Witnesses Over Any `OrderedField F`**:
     `1 H` CMOS Antoniou inductor (`100 nF` + `10 kΩ / 1 kΩ`), `-1 kΩ` Bruton `FDNR` at `ω = 1000 rad/s`,
@@ -7343,18 +7347,18 @@ variable {F : Type u} [OrderedField F]
 /-! ### Part 1: Algebraic, Order, & Finite-Sum Primitives for Non-Reciprocal & Non-Hermitian Lattices -/
 
 /-- Left and right doubling identities `2 * x = x + x` and `x * 2 = x + x` over any `OrderedField F`. -/
-theorem m102_two_mul_laws (x : F) : (2 : F) * x = x + x ∧ x * (2 : F) = x + x := by
+private theorem m102_two_mul_laws (x : F) : (2 : F) * x = x + x ∧ x * (2 : F) = x + x := by
   have hL : (2 : F) * x = x + x := by
     show (1 + 1) * x = x + x; rw [add_mul, one_mul]
   refine ⟨hL, ?_⟩
   rw [mul_comm, hL]
 /-- Characteristic-zero skew cancellation: `x = -x → x = 0` over any `OrderedField F`. -/
-theorem m102_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
+private theorem m102_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
   apply eq_of_mul_right_cancel two_ne_zero
   have h_sum : x + x = 0 := (congrArg (fun z => x + z) h).trans (add_neg_cancel x)
   rw [(m102_two_mul_laws x).2, h_sum, zero_mul]
 /-- Right-distributivity of scalar multiplication across `finSum`. -/
-theorem m102_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
+private theorem m102_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f * c = finSum n (fun i => f i * c)
   | 0, _, c => zero_mul c
   | n + 1, f, c => by
@@ -9062,11 +9066,10 @@ theorem invented_m103_migdal_kadanoff_hierarchical_diamond_exact_rg_flow
     and `m103LadderStep R_1 R_2 Z = Z` iff `sq Z - R_1 * Z - R_1 * R_2 = 0`! -/
 theorem invented_m103_infinite_ladder_continued_fraction_golden_ratio_rg_fixed_point
     {R_1 R_2 Z : F}
-    (hR1 : (0 : F) < R_1) (hR2 : (0 : F) < R_2) (hZ : (0 : F) < Z) :
+    (hR2 : (0 : F) < R_2) (hZ : (0 : F) < Z) :
     (R_1 < m103LadderStep R_1 R_2 Z ∧ m103LadderStep R_1 R_2 Z < R_1 + R_2) ∧
     (m103LadderStep R_1 R_2 Z = Z ↔ (sq Z - R_1 * Z) - R_1 * R_2 = 0) := by
   unfold m103LadderStep
-  have _ := hR1
   have hSum_pos : (0 : F) < R_2 + Z := add_pos hR2 hZ
   have hSum_ne : R_2 + Z ≠ 0 := ne_of_gt hSum_pos
   have h_gt_r1 : R_1 < R_1 + (R_2 * Z) / (R_2 + Z) := by
@@ -9533,12 +9536,11 @@ theorem invented_m104_bott_duffin_universal_transformerless_bridge_master_identi
     `R_0 * ((r + w) / (1 + r * w)) = Z_target` identically! -/
 theorem invented_m104_richards_remainder_positivity_and_exact_reconstruction
     {R_0 r Z_target : F}
-    (hR0 : (0 : F) < R_0) (hr : (0 : F) < r)
+    (hr : (0 : F) < r)
     (h_num : r * R_0 < Z_target) (h_den : r * Z_target < R_0) :
     let w := (Z_target - r * R_0) / (R_0 - r * Z_target)
     (0 : F) < w ∧ R_0 * ((r + w) / (1 + r * w)) = Z_target := by
   dsimp only
-  have _ := hR0
   have hN_pos : (0 : F) < Z_target - r * R_0 := sub_pos_of_lt h_num
   have hD_pos : (0 : F) < R_0 - r * Z_target := sub_pos_of_lt h_den
   have hD_ne : R_0 - r * Z_target ≠ 0 := ne_of_gt hD_pos
@@ -9636,7 +9638,7 @@ theorem invented_m104_foster_and_cauer_three_element_canonical_lc_bijection
     IDENTICALLY at every admissible `s ≠ 0`**! -/
 theorem invented_m104_foster_cauer_exact_frequency_impedance_admittance_product_unity
     {C_0 C_p L_p s : F}
-    (hC0 : (0 : F) < C_0) (hCp : (0 : F) < C_p) (hLp : (0 : F) < L_p)
+    (hC0 : (0 : F) < C_0) (hCp : (0 : F) < C_p)
     (hs : s ≠ 0)
     (h_p1 : (1 : F) + (sq s * L_p) * C_p ≠ 0)
     (h_p2 : (1 : F) + (sq s * L_p) * (C_0 + C_p) ≠ 0) :
@@ -9651,7 +9653,6 @@ theorem invented_m104_foster_cauer_exact_frequency_impedance_admittance_product_
   have hSum_pos : (0 : F) < C_0 + C_p := add_pos hC0 hCp
   have hSum_ne : C_0 + C_p ≠ 0 := ne_of_gt hSum_pos
   have hsC0_ne : s * C_0 ≠ 0 := mul_ne_zero hs hC0_ne
-  have _ := hLp
   -- Step 1: Simplify `L_b * C_b = L_p * (C_0 + C_p)`:
   have h_LbCb : (L_p * sq ((C_0 + C_p) / C_0)) * (sq C_0 / (C_0 + C_p)) = L_p * (C_0 + C_p) := by
     unfold sq
@@ -9968,7 +9969,7 @@ theorem invented_m104_concrete_bott_duffin_and_four_canonical_forms_rational_wit
       rw [h4_31, add_comm (3 : F) 1, add_assoc (1 : F) 3 (-3), add_neg_cancel, add_zero]
     rw [hd]; exact div_pos (add_pos four_pos h01) four_pos
   have h_rich := invented_m104_richards_remainder_positivity_and_exact_reconstruction
-    two_pos hr_pos h_num h_den
+    hr_pos h_num h_den
   have h_fc := (invented_m104_foster_and_cauer_three_element_canonical_lc_bijection h01 h01 h01).2.2.2
   exact ⟨h_brune_lt, h_rich, h_fc⟩
 
@@ -11734,7 +11735,7 @@ theorem invented_m108_fivefold_topological_wave_confinement_and_routing_pentad
     (h_orth_noise : dot d_noise h = 0) :
     (sq r * V_apex < r * V_apex ∧ r * V_apex < V_apex) ∧
     (s11 = 0) ∧
-    (g_gyr + (-g_gyr) = 0 ∧ (0 : F) < g_gyr) ∧
+    (g_gyr + (-g_gyr) = 0 ∧ -g_gyr < g_gyr) ∧
     (c_0 * c_0 + c_0 * (-c_0) = 0) ∧
     (dot (fun e => x e + d_noise e) h = dot x h) := by
   have hrV_lt : r * V_apex < V_apex := by
@@ -11766,7 +11767,11 @@ theorem invented_m108_fivefold_topological_wave_confinement_and_routing_pentad
       _ = finSum E (fun e => x e * h e + d_noise e * h e) := finSum_congr (fun e => add_mul _ _ _)
       _ = finSum E (fun e => x e * h e) + finSum E (fun e => d_noise e * h e) := finSum_add E _ _
       _ = finSum E (fun e => x e * h e) := by rw [h_orth_noise, add_zero]
-  exact ⟨⟨hr2V_lt, hrV_lt⟩, hs0, ⟨add_neg_cancel g_gyr, hg⟩, hab, h_sim⟩
+  have hg_span : -g_gyr < g_gyr := by
+    have h0 := OrderedField.add_lt_add_left hg (-g_gyr)
+    rw [add_zero, neg_add_cancel] at h0
+    exact OrderedField.lt_trans h0 hg
+  exact ⟨⟨hr2V_lt, hrV_lt⟩, hs0, ⟨add_neg_cancel g_gyr, hg_span⟩, hab, h_sim⟩
 
 /-- **Theorem 108.7 (Unified Fractal Sierpiński, Euclidean, & Bethe-Tree Resistance Scaling Hierarchy)**:
     Compares 1-step renormalization multipliers across dimensions for base resistance `0 < R_0`:
