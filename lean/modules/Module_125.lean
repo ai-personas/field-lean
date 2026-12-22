@@ -12,7 +12,7 @@ def m125_nat_to_f : Nat → F
   | n + 1 => m125_nat_to_f n + 1
 
 /-- **Theorem 125.1 (`m125_three_ne_zero`)**: `(3 : F) ≠ 0` in any `OrderedField F`. -/
-theorem m125_three_ne_zero : (3 : F) ≠ 0 :=
+private theorem m125_three_ne_zero : (3 : F) ≠ 0 :=
   ne_of_gt three_pos
 
 /-- **Theorem 125.2 (`m125_nat_to_f_add`)**: Additive and multiplicative semiring homomorphism of `m125_nat_to_f`. -/
@@ -47,12 +47,12 @@ theorem m125_nat_to_f_pos_of_succ : ∀ (n : Nat), (0 : F) < m125_nat_to_f (n + 
     add_pos (m125_nat_to_f_pos_of_succ n) OrderedField.zero_lt_one
 
 /-- **Theorem 125.4 (`m125_sq_mul`)**: Multiplicativity of `sq`: `sq (a * b) = sq a * sq b`. -/
-theorem m125_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+private theorem m125_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
   unfold sq
   exact mul_mul_mul_comm a b a b
 
 /-- **Theorem 125.5 (`m125_sq_div`)**: Quotient rule for `sq`: `sq (a / b) = sq a / sq b` for `b ≠ 0`. -/
-theorem m125_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
+private theorem m125_sq_div (a : F) {b : F} (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hbsq : sq b ≠ 0 := mul_ne_zero hb hb
   apply eq_of_mul_right_cancel hbsq
   rw [div_mul_cancel _ hbsq]
