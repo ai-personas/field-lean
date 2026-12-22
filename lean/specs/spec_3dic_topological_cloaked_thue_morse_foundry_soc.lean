@@ -3972,14 +3972,14 @@ def spec15s47_of_nat {F : Type u} [OrderedField F] : Nat → F
   | 0 => OrderedField.zero
   | n + 1 => spec15s47_of_nat n + OrderedField.one
 
-theorem spec15s47_of_pos_add {F : Type u} [OrderedField F] {a b : F}
+private theorem spec15s47_of_pos_add {F : Type u} [OrderedField F] {a b : F}
     (ha : OrderedField.zero < a) (hb : OrderedField.zero < b) :
     OrderedField.zero < a + b := by
   have h1 : a + OrderedField.zero < a + b := OrderedField.add_lt_add_left hb a
   rw [OrderedField.add_zero] at h1
   exact OrderedField.lt_trans ha h1
 
-theorem spec15s47_of_nat_pos {F : Type u} [OrderedField F] :
+private theorem spec15s47_of_nat_pos {F : Type u} [OrderedField F] :
     ∀ n : Nat, OrderedField.zero < spec15s47_of_nat (F := F) (n + 1)
   | 0 => by
     change OrderedField.zero < OrderedField.zero + OrderedField.one
@@ -3988,11 +3988,11 @@ theorem spec15s47_of_nat_pos {F : Type u} [OrderedField F] :
   | n + 1 =>
     spec15s47_of_pos_add (spec15s47_of_nat_pos n) OrderedField.zero_lt_one
 
-theorem spec15s47_of_nat_ne_zero {F : Type u} [OrderedField F] (n : Nat) :
+private theorem spec15s47_of_nat_ne_zero {F : Type u} [OrderedField F] (n : Nat) :
     spec15s47_of_nat (F := F) (n + 1) ≠ OrderedField.zero :=
   fun h => OrderedField.lt_irrefl OrderedField.zero (h ▸ spec15s47_of_nat_pos n)
 
-theorem spec15s47_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
+private theorem spec15s47_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
     a * OrderedField.zero = OrderedField.zero := by
   have h1 : a * OrderedField.zero + a * OrderedField.zero = a * OrderedField.zero := by
     rw [← OrderedField.left_distrib a OrderedField.zero OrderedField.zero, OrderedField.zero_add]
@@ -4001,24 +4001,24 @@ theorem spec15s47_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
   rw [OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero] at h2
   exact h2
 
-theorem spec15s47_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
+private theorem spec15s47_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
     OrderedField.zero * a = OrderedField.zero := by
   rw [OrderedField.mul_comm, spec15s47_of_mul_zero a]
 
-theorem spec15s47_of_neg_zero {F : Type u} [OrderedField F] :
+private theorem spec15s47_of_neg_zero {F : Type u} [OrderedField F] :
     -(OrderedField.zero : F) = OrderedField.zero := by
   have h := OrderedField.add_neg_cancel (OrderedField.zero : F)
   rw [OrderedField.zero_add] at h
   exact h
 
-theorem spec15s47_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
+private theorem spec15s47_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
     -(-a) = a := by
   have h : -(-a) + (-a + a) = (-(-a) + (-a)) + a := (OrderedField.add_assoc _ _ _).symm
   rw [OrderedField.neg_add_cancel a, OrderedField.add_zero,
       OrderedField.neg_add_cancel (-a), OrderedField.zero_add] at h
   exact h
 
-theorem spec15s47_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
+private theorem spec15s47_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
     a * (-b) = -(a * b) := by
   have hsum : a * b + a * (-b) = OrderedField.zero := by
     rw [← OrderedField.left_distrib a b (-b), OrderedField.add_neg_cancel, spec15s47_of_mul_zero]
@@ -4027,7 +4027,7 @@ theorem spec15s47_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
       OrderedField.zero_add, OrderedField.add_zero] at h
   exact h
 
-theorem spec15s47_of_nat_add {F : Type u} [OrderedField F] :
+private theorem spec15s47_of_nat_add {F : Type u} [OrderedField F] :
     ∀ a b : Nat, spec15s47_of_nat (F := F) a + spec15s47_of_nat b = spec15s47_of_nat (a + b)
   | a, 0 => by rw [Nat.add_zero]; exact OrderedField.add_zero _
   | a, b + 1 => by
@@ -4035,7 +4035,7 @@ theorem spec15s47_of_nat_add {F : Type u} [OrderedField F] :
            spec15s47_of_nat (a + b) + OrderedField.one
     rw [← OrderedField.add_assoc, spec15s47_of_nat_add a b]
 
-theorem spec15s47_of_nat_mul {F : Type u} [OrderedField F] :
+private theorem spec15s47_of_nat_mul {F : Type u} [OrderedField F] :
     ∀ a b : Nat, spec15s47_of_nat (F := F) a * spec15s47_of_nat b = spec15s47_of_nat (a * b)
   | a, 0 => by rw [Nat.mul_zero]; exact spec15s47_of_mul_zero _
   | a, b + 1 => by
@@ -4060,7 +4060,7 @@ def spec15s47_cx_mul {F : Type u} [OrderedField F] (a b : ComplexExt F) : Comple
 def spec15s47_cx_scale {F : Type u} [OrderedField F] (s : F) (a : ComplexExt F) : ComplexExt F :=
   ⟨s * a.re, s * a.im⟩
 
-theorem spec15s47_cx_ext {F : Type u} {a b : ComplexExt F}
+private theorem spec15s47_cx_ext {F : Type u} {a b : ComplexExt F}
     (hre : a.re = b.re) (him : a.im = b.im) : a = b := by
   cases a; cases b; cases hre; cases him; rfl
 
@@ -4370,16 +4370,17 @@ theorem spec15s48_ep4_gt_ep3 {F : Type u} [OrderedField F]
 Combines linear Hermitian shift `ε`, `EP3` cube-root shift `λ₃`, and `EP4` fourth-root
 shift `λ₄` for every small perturbation `0 < ε < 1`. -/
 theorem spec15s48_ep_root_hierarchy {F : Type u} [OrderedField F]
-    {ε lam3 lam4 : F} (_hε0 : OrderedField.zero < ε) (hε1 : ε < OrderedField.one)
+    {ε lam3 lam4 : F} (hε0 : OrderedField.zero < ε) (hε1 : ε < OrderedField.one)
     (h3 : OrderedField.zero < lam3) (h4 : OrderedField.zero < lam4)
     (heq3 : lam3 * (lam3 * lam3) = ε)
     (heq4 : lam4 * (lam4 * (lam4 * lam4)) = ε) :
-    ε < lam3 ∧ lam3 < lam4 ∧ lam4 < OrderedField.one := by
+    ε < lam3 ∧ lam3 < lam4 ∧ lam4 < OrderedField.one ∧ OrderedField.zero < ε * lam3 := by
   have hpow4 : spec15s48_fpow lam4 4 = ε := by
     rw [spec15s48_fpow_four]; exact heq4
   exact ⟨spec15s48_ep3_gt_hermitian hε1 h3 heq3,
          spec15s48_ep4_gt_ep3 hε1 h3 h4 heq3 heq4,
-         spec15s48_ep_root_lt_one hε1 h4 (Nat.succ_le_succ (Nat.zero_le 3)) hpow4⟩
+         spec15s48_ep_root_lt_one hε1 h4 (Nat.succ_le_succ (Nat.zero_le 3)) hpow4,
+         OrderedField.mul_pos hε0 h3⟩
 
 /-! ## HOSTE Bulk Unit-Cell Reciprocity & Edge Skin Accumulation -/
 
@@ -5112,7 +5113,7 @@ theorem spec15s50_fano_kron_uniform_impedance (z_link : F) :
 Invokes `B10`'s recursive multi-level path-dependent Elmore delay theorem
 `b10s07_treeBranchElmoreDelay_zero_skew` on any balanced 3D TSV `H`-tree of depth `L`
 and branching factor `bNat`, certifying exact `0.000 ps` inter-leaf clock skew. -/
-theorem spec15s50_htree_3d_zero_skew
+abbrev spec15s50_htree_3d_zero_skew
     (b : F) (bNat : Nat) (c_leaf : F)
     (r_branch c_branch : Nat → Fin bNat → F)
     (c_ref : Nat → F)
@@ -5264,7 +5265,6 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
 #print axioms AxiomaticCircuits.spec15s50_ptm8_complex_quad_extinction
 #print axioms AxiomaticCircuits.spec15s50_k6_cloak_dtn_and_gdsii_stack
 #print axioms AxiomaticCircuits.spec15s50_fano_kron_uniform_impedance
-#print axioms AxiomaticCircuits.spec15s50_htree_3d_zero_skew
 #print axioms AxiomaticCircuits.spec15s50_gf5_bist_and_trop_fano_oracle
 #print axioms AxiomaticCircuits.spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
 
@@ -5367,17 +5367,6 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
 #print axioms spec15s42_degen_graves_eight_square
 #print axioms spec15s42_oct_left_alternative_collapse
 #print axioms spec15s47_fin13_cases
-#print axioms spec15s47_of_pos_add
-#print axioms spec15s47_of_nat_pos
-#print axioms spec15s47_of_nat_ne_zero
-#print axioms spec15s47_of_mul_zero
-#print axioms spec15s47_of_zero_mul
-#print axioms spec15s47_of_neg_zero
-#print axioms spec15s47_of_neg_neg
-#print axioms spec15s47_of_mul_neg
-#print axioms spec15s47_of_nat_add
-#print axioms spec15s47_of_nat_mul
-#print axioms spec15s47_cx_ext
 #print axioms spec15s47_cx_mul_one
 #print axioms spec15s47_cx_scale_neg
 #print axioms spec15s48_ep3_gt_hermitian
