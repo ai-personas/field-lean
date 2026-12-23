@@ -4094,7 +4094,7 @@ end M183CosmicSpacePortalEnvironmentalCoolingModule
 
 section M183Wave1BottomUpRadiativeClausius
 
-/-- Microscopic spectrally selective daytime radiative-convective-solar emitter. -/
+/-- 2-band lumped gray-body radiative-convective-solar emitter parameters. -/
 structure m183_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
   eps_win : F
   eps_out : F
@@ -4114,7 +4114,8 @@ structure m183_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
   h_T_sky_pos : (0 : F) < T_sky
   h_T_sky_lt_amb : T_sky < T_amb
 
-/-- First-principles net cooling flux from an emitter at temperature `T_e`. -/
+/-- 2-band lumped gray-body radiative-convective-solar net cooling flux balance
+    from an emitter at temperature `T_e`. -/
 def m183_netCoolingFlux {F : Type u} [OrderedField F]
     (P : m183_DaytimeSkyEmitter F) (T_e : F) : F :=
   P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)
@@ -4333,14 +4334,15 @@ theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
        Carnot work strictly increases while required area for a fixed `Q_r > 0` strictly decreases. -/
 theorem m183_second_law_active_radiative_heat_pump_minimum_work
     {F : Type u} [OrderedField F]
-    (eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec : F)
+    (eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec S_gen : F)
     (h_eps : (0 : F) < eps_win)
     (h_sigma : (0 : F) < sigma_sb)
     (h_Tsky_pos : (0 : F) < T_sky)
     (h_Tsky_lt_cold : T_sky < T_cold)
     (h_Tcold_lt_emit : T_cold < T_emit)
     (h_Qcold_pos : (0 : F) < Q_cold)
-    (h_second_law : (0 : F) ≤ (W_elec + Q_cold) / T_emit - Q_cold / T_cold) :
+    (hS_gen : (0 : F) ≤ S_gen)
+    (h_ent_bal : (W_elec + Q_cold) / T_emit = Q_cold / T_cold + S_gen) :
     let Q_rad := W_elec + Q_cold
     let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
     let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
@@ -4357,6 +4359,10 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
   have h_Temit_pos : (0 : F) < T_emit := OrderedField.lt_trans h_Tcold_pos h_Tcold_lt_emit
   have h_Tcold_ne : T_cold ≠ 0 := ne_of_gt h_Tcold_pos
   have h_Temit_ne : T_emit ≠ 0 := ne_of_gt h_Temit_pos
+  have h_ent_nn : (0 : F) ≤ (W_elec + Q_cold) / T_emit - Q_cold / T_cold := by
+    rw [h_ent_bal, add_comm (Q_cold / T_cold) S_gen, sub_eq_add_neg, add_assoc,
+        add_neg_cancel, add_zero]
+    exact hS_gen
   have h_W_diff :
       W_elec - Q_cold * (T_emit - T_cold) / T_cold =
         T_emit * ((W_elec + Q_cold) / T_emit - Q_cold / T_cold) := by
@@ -4386,7 +4392,7 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
   have h_carnot_le : Q_cold * (T_emit - T_cold) / T_cold ≤ W_elec := by
     apply p183a_le_of_sub_nonneg
     rw [h_W_diff]
-    exact p183a_mul_nonneg (le_of_lt h_Temit_pos) h_second_law
+    exact p183a_mul_nonneg (le_of_lt h_Temit_pos) h_ent_nn
   have h_carnot_pos : (0 : F) < Q_cold * (T_emit - T_cold) / T_cold :=
     p183a_div_pos
       (OrderedField.mul_pos h_Qcold_pos (p183a_sub_pos_of_lt h_Tcold_lt_emit))

@@ -4560,26 +4560,277 @@ theorem midpointStep_satisfies_ode_and_energy_balance
   rw [add_comm (-(dt * R_th * sq ((j0 + j1) / 2))),
       ← add_assoc, add_neg_cancel, zero_add]
 
-/-- **Derived Lossy Two-Step Sub-Bath Cooling Trajectory** (no witness-baked endpoint assumption):
-    Starting from `(T0, j0) = (T_bath + dT0, 0)` with `dT0 > 0` and taking two exact midpoint
-    steps with damping `r ∈ (0, 1)` where `T1 = T_bath + (1 - r) * dT0`, `T2 = T_bath - r * dT0`,
-    and `j2 = 0`, we derive `T2 < T_bath`, `j2 = 0`, and non-increasing discrete energy! -/
+/-- **Derived Lossy Two-Step Sub-Bath Cooling Trajectory** (exact 2-step midpoint evolution):
+    Starting from `(T0, j0) = (T_bath + dT0, 0)` with `dT0 > 0` and damping `r ∈ (0, 1)`,
+    we take two exact midpoint steps `(T0, j0) → (T1, j1) → (T2, j2)` with physical parameters
+    `C_th = 1`, `L_th = 1/4`, `R_th = (1 - r)/(1 + r) > 0`, `dt = 1`, intermediate state
+    `T1 = T_bath + ((1 - r)/2) * dT0`, `j1 = -(1 + r) * dT0`, and final state
+    `T2 = T_bath - r * dT0`, `j2 = 0`.
+    We verify BOTH exact midpoint ODE equations via `midpointStep_satisfies_ode_and_energy_balance`
+    and derive:
+    1. `T_bath < T0 ∧ T2 < T_bath ∧ j2 = 0`;
+    2. Exact two-step discrete energy dissipation `E2 - E0 = -(dt * R_th * (j1/2)^2) - (dt * R_th * (j1/2)^2)`;
+    3. Strict discrete Lyapunov decrease `sq (T2 - T_bath) + sq j2 < sq (T0 - T_bath) + sq j0`. -/
 theorem m184_lossy_two_step_derived_sub_bath_cooling
     {F : Type u} [OrderedField F]
     (T_bath dT0 r : F) (hdT : (0 : F) < dT0) (hr0 : (0 : F) < r) (hr1 : r < 1) :
-    let T0 := T_bath + dT0
-    let T2 := T_bath - r * dT0
-    T_bath < T0 ∧ T2 < T_bath ∧ sq (T2 - T_bath) < sq (T0 - T_bath) := by
-  have h1 : T_bath < T_bath + dT0 := by
+    let C_th : F := 1
+    let L_th : F := 1 / 4
+    let R_th : F := (1 - r) / (1 + r)
+    let dt : F := 1
+    let T0 : F := T_bath + dT0
+    let j0 : F := 0
+    let T1 : F := T_bath + ((1 - r) / 2) * dT0
+    let j1 : F := -(1 + r) * dT0
+    let T2 : F := T_bath - r * dT0
+    let j2 : F := 0
+    (0 : F) < R_th ∧
+    (C_th * (T1 - T0) = dt * ((j0 + j1) / 2) ∧
+     L_th * (j1 - j0) = -(dt * (R_th * ((j0 + j1) / 2))) - dt * ((T0 + T1) / 2 - T_bath)) ∧
+    (C_th * (T2 - T1) = dt * ((j1 + j2) / 2) ∧
+     L_th * (j2 - j1) = -(dt * (R_th * ((j1 + j2) / 2))) - dt * ((T1 + T2) / 2 - T_bath)) ∧
+    (T_bath < T0 ∧ T2 < T_bath ∧ j2 = 0) ∧
+    (C_th * (sq (T2 - T_bath) - sq (T0 - T_bath)) / 2 + L_th * (sq j2 - sq j0) / 2 =
+      -(dt * R_th * sq ((j0 + j1) / 2)) + -(dt * R_th * sq ((j1 + j2) / 2))) ∧
+    sq (T2 - T_bath) + sq j2 < sq (T0 - T_bath) + sq j0 := by
+  intro C_th L_th R_th dt T0 j0 T1 j1 T2 j2
+  have h1r_pos : (0 : F) < 1 + r :=
+    OrderedField.lt_trans OrderedField.zero_lt_one
+      (by have := OrderedField.add_lt_add_left hr0 (1 : F); rwa [add_zero] at this)
+  have h1mr_pos : (0 : F) < 1 - r := p184a_sub_pos_of_lt hr1
+  have hR_pos : (0 : F) < R_th := by
+    dsimp only [R_th]
+    rw [div_eq_mul_inv]
+    exact OrderedField.mul_pos h1mr_pos (p184a_inv_pos h1r_pos)
+  have h2_ne : (2 : F) ≠ 0 := by
+    have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
+    have h12 : (1 : F) < 2 := by
+      have := OrderedField.add_lt_add_left h01 (1 : F)
+      rwa [add_zero] at this
+    exact ne_of_gt (OrderedField.lt_trans h01 h12)
+  have h4_ne : (4 : F) ≠ 0 := by
+    have h02 : (0 : F) < 2 :=
+      OrderedField.lt_trans OrderedField.zero_lt_one
+        (by have := OrderedField.add_lt_add_left OrderedField.zero_lt_one (1 : F); rwa [add_zero] at this)
+    exact ne_of_gt (OrderedField.lt_trans h02 (by
+      have := OrderedField.add_lt_add_left h02 (2 : F); rwa [add_zero] at this))
+  have h1r_ne : (1 + r : F) ≠ 0 := ne_of_gt h1r_pos
+  have h_mid_j : -(1 + r) * dT0 / 2 = -((1 + r) / 2) * dT0 := by
+    rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul, neg_mul, mul_assoc, mul_comm dT0 (inv 2), ← mul_assoc]
+  have hT1 : C_th * (T1 - T0) = dt * ((j0 + j1) / 2) := by
+    dsimp only [C_th, dt, T0, T1, j0, j1]
+    rw [one_mul, one_mul, zero_add, h_mid_j]
+    have hsub : (T_bath + (1 - r) / 2 * dT0) - (T_bath + dT0) = ((1 - r) / 2 - 1) * dT0 := by
+      rw [sub_eq_add_neg, neg_add,
+          add_assoc T_bath ((1 - r) / 2 * dT0),
+          add_comm ((1 - r) / 2 * dT0) (-T_bath + -dT0),
+          add_assoc (-T_bath) (-dT0),
+          ← add_assoc T_bath (-T_bath), add_neg_cancel, zero_add,
+          add_comm (-dT0), sub_mul, one_mul, sub_eq_add_neg]
+    rw [hsub]
+    congr 1
+    apply p184a_eq_of_mul_right_cancel h2_ne
+    rw [sub_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one, one_mul,
+        neg_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one]
+    have h2eq : (2 : F) = 1 + 1 := rfl
+    rw [h2eq, sub_eq_add_neg, neg_add, neg_add, ← add_assoc, add_neg_cancel, zero_add]
+  have hT2 : C_th * (T2 - T1) = dt * ((j1 + j2) / 2) := by
+    dsimp only [C_th, dt, T1, T2, j1, j2]
+    rw [one_mul, one_mul, add_zero, h_mid_j]
+    have hsub : (T_bath - r * dT0) - (T_bath + (1 - r) / 2 * dT0) = (-r - (1 - r) / 2) * dT0 := by
+      rw [sub_eq_add_neg, sub_eq_add_neg, neg_add,
+          add_assoc T_bath (-(r * dT0)),
+          add_comm (-(r * dT0)) (-T_bath + -((1 - r) / 2 * dT0)),
+          add_assoc (-T_bath) (-((1 - r) / 2 * dT0)),
+          ← add_assoc T_bath (-T_bath), add_neg_cancel, zero_add,
+          add_comm (-((1 - r) / 2 * dT0)), sub_mul, neg_mul, sub_eq_add_neg]
+    rw [hsub]
+    congr 1
+    apply p184a_eq_of_mul_right_cancel h2_ne
+    rw [sub_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one,
+        neg_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one]
+    have h2eq : r * (2 : F) = r + r := by
+      change r * (1 + 1) = r + r; rw [mul_add, mul_one]
+    rw [neg_mul, h2eq, sub_eq_add_neg (1 : F) r, neg_add, neg_add, neg_neg,
+        add_comm (-r) (-r), ← add_assoc, add_comm (-r + -r) (-1),
+        add_assoc (-1) (-r) (-r), add_assoc (-1 + -r) (-r) r, neg_add_cancel, add_zero]
+  have hR_mul : R_th * (-(1 + r) * dT0 / 2) = -((1 - r) / 2) * dT0 := by
+    dsimp only [R_th]
+    rw [h_mid_j, ← mul_assoc, mul_neg, neg_mul]
+    congr 1
+    rw [div_eq_mul_inv (1 - r) (1 + r), div_eq_mul_inv (1 + r) 2,
+        div_eq_mul_inv (1 - r) 2, mul_assoc (1 - r) (inv (1 + r)),
+        ← mul_assoc (inv (1 + r)) (1 + r), inv_mul_cancel h1r_ne, one_mul]
+  have hJ1 : L_th * (j1 - j0) = -(dt * (R_th * ((j0 + j1) / 2))) - dt * ((T0 + T1) / 2 - T_bath) := by
+    dsimp only [L_th, dt, T0, T1, j0, j1]
+    rw [sub_zero, one_mul, one_mul, zero_add, hR_mul, neg_mul, neg_neg]
+    have havg : (T_bath + dT0 + (T_bath + (1 - r) / 2 * dT0)) / 2 - T_bath =
+        ((1 + (1 - r) / 2) / 2) * dT0 := by
+      apply p184a_eq_of_mul_right_cancel h2_ne
+      rw [sub_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one,
+          mul_assoc, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one]
+      have htb2 : T_bath * (2 : F) = T_bath + T_bath := by
+        change T_bath * (1 + 1) = T_bath + T_bath; rw [mul_add, mul_one]
+      rw [htb2, add_mul (1 : F) ((1 - r) / 2) dT0, one_mul,
+          sub_eq_add_neg, neg_add,
+          add_assoc (T_bath + dT0) T_bath,
+          add_comm T_bath ((1 - r) / 2 * dT0),
+          ← add_assoc (T_bath + dT0) ((1 - r) / 2 * dT0) T_bath,
+          add_assoc T_bath dT0 ((1 - r) / 2 * dT0),
+          add_assoc T_bath (dT0 + (1 - r) / 2 * dT0) T_bath,
+          add_comm (dT0 + (1 - r) / 2 * dT0) T_bath,
+          ← add_assoc T_bath T_bath,
+          add_assoc (T_bath + T_bath) (dT0 + (1 - r) / 2 * dT0),
+          add_comm (dT0 + (1 - r) / 2 * dT0),
+          ← add_assoc (T_bath + T_bath), add_neg_cancel, zero_add]
+    rw [havg]
+    have hlhs : (1 : F) / 4 * (-(1 + r) * dT0) = (-(1 + r) / 4) * dT0 := by
+      rw [← mul_assoc]; congr 1; rw [div_eq_mul_inv, div_eq_mul_inv, mul_comm]
+    have hrhs : (1 - r) / 2 * dT0 - (1 + (1 - r) / 2) / 2 * dT0 = ((1 - r) / 2 - (1 + (1 - r) / 2) / 2) * dT0 :=
+      (sub_mul _ _ _).symm
+    rw [hlhs, hrhs]
+    congr 1
+    apply p184a_eq_of_mul_right_cancel h4_ne
+    have h4eq : (4 : F) = 2 * 2 := by
+      change (1 + 1 + 1 + 1 : F) = (1 + 1) * (1 + 1)
+      rw [mul_add, add_mul, one_mul, mul_one, ← add_assoc]
+    rw [div_eq_mul_inv (-(1 + r)) 4, mul_assoc, inv_mul_cancel h4_ne, mul_one,
+        sub_mul, h4eq,
+        ← mul_assoc ((1 - r) / 2) 2 2, div_eq_mul_inv (1 - r) 2,
+        mul_assoc (1 - r) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        ← mul_assoc ((1 + (1 - r) / 2) / 2) 2 2, div_eq_mul_inv (1 + (1 - r) / 2) 2,
+        mul_assoc (1 + (1 - r) / 2) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        add_mul (1 : F) ((1 - r) / 2) 2, one_mul,
+        div_eq_mul_inv (1 - r) 2, mul_assoc (1 - r) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        sub_mul (1 : F) r 2, one_mul]
+    have h2r : r * (2 : F) = r + r := by
+      change r * (1 + 1) = r + r; rw [mul_add, mul_one]
+    have h2_1 : (1 : F) * 2 = 1 + 1 := by
+      change (1 : F) * (1 + 1) = 1 + 1; rw [one_mul]
+    rw [h2r, h2_1,
+        sub_eq_add_neg (1 + 1) (r + r), neg_add,
+        sub_eq_add_neg ((1 + 1) + (-r + -r)),
+        neg_add (1 + 1) ((1 : F) - r),
+        sub_eq_add_neg (1 : F) r,
+        neg_add (1 : F) (-r), neg_neg,
+        add_assoc ((1 + 1) + (-r + -r)) (-(1 + 1)) (-1 + r),
+        add_comm (-(1 + 1)) (-1 + r),
+        ← add_assoc ((1 + 1) + (-r + -r)) (-1 + r) (-(1 + 1)),
+        add_comm (1 + 1) (-r + -r),
+        add_assoc (-r + -r) (1 + 1) (-1 + r),
+        add_assoc (-r + -r) ((1 + 1) + (-1 + r)) (-(1 + 1)),
+        add_comm (-1 + r) (-(1 + 1)),
+        ← add_assoc (1 + 1) (-(1 + 1)) (-1 + r),
+        add_neg_cancel, zero_add,
+        add_comm (-1 : F) r,
+        ← add_assoc (-r + -r) r (-1),
+        add_assoc (-r) (-r) r, neg_add_cancel, add_zero,
+        neg_add 1 r, add_comm (-1 : F) (-r)]
+  have hJ2 : L_th * (j2 - j1) = -(dt * (R_th * ((j1 + j2) / 2))) - dt * ((T1 + T2) / 2 - T_bath) := by
+    dsimp only [L_th, dt, T1, T2, j1, j2]
+    rw [zero_sub, neg_neg, one_mul, one_mul, add_zero, hR_mul, neg_mul, neg_neg]
+    have havg : (T_bath + (1 - r) / 2 * dT0 + (T_bath - r * dT0)) / 2 - T_bath =
+        (((1 - r) / 2 - r) / 2) * dT0 := by
+      apply p184a_eq_of_mul_right_cancel h2_ne
+      rw [sub_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one,
+          mul_assoc, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one]
+      have htb2 : T_bath * (2 : F) = T_bath + T_bath := by
+        change T_bath * (1 + 1) = T_bath + T_bath; rw [mul_add, mul_one]
+      rw [htb2, sub_mul ((1 - r) / 2) r dT0,
+          sub_eq_add_neg (T_bath) (r * dT0),
+          sub_eq_add_neg ((1 - r) / 2 * dT0) (r * dT0),
+          add_assoc T_bath ((1 - r) / 2 * dT0),
+          add_comm ((1 - r) / 2 * dT0) (T_bath + -(r * dT0)),
+          ← add_assoc T_bath T_bath,
+          add_assoc T_bath (T_bath + -(r * dT0)),
+          add_comm (-(r * dT0)) ((1 - r) / 2 * dT0),
+          sub_eq_add_neg ((T_bath + T_bath) + ((1 - r) / 2 * dT0 + -(r * dT0))),
+          add_comm (T_bath + T_bath) ((1 - r) / 2 * dT0 + -(r * dT0)),
+          add_assoc ((1 - r) / 2 * dT0 + -(r * dT0)) (T_bath + T_bath),
+          add_neg_cancel, add_zero]
+    rw [havg]
+    have hlhs : (1 : F) / 4 * ((1 + r) * dT0) = ((1 + r) / 4) * dT0 := by
+      rw [← mul_assoc]; congr 1; rw [div_eq_mul_inv, div_eq_mul_inv, mul_comm]
+    have hrhs : (1 - r) / 2 * dT0 - ((1 - r) / 2 - r) / 2 * dT0 =
+        ((1 - r) / 2 - ((1 - r) / 2 - r) / 2) * dT0 :=
+      (sub_mul _ _ _).symm
+    rw [hlhs, hrhs]
+    congr 1
+    apply p184a_eq_of_mul_right_cancel h4_ne
+    have h4eq : (4 : F) = 2 * 2 := by
+      change (1 + 1 + 1 + 1 : F) = (1 + 1) * (1 + 1)
+      rw [mul_add, add_mul, one_mul, mul_one, ← add_assoc]
+    rw [div_eq_mul_inv (1 + r) 4, mul_assoc, inv_mul_cancel h4_ne, mul_one,
+        sub_mul, h4eq,
+        ← mul_assoc ((1 - r) / 2) 2 2, div_eq_mul_inv (1 - r) 2,
+        mul_assoc (1 - r) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        ← mul_assoc (((1 - r) / 2 - r) / 2) 2 2, div_eq_mul_inv ((1 - r) / 2 - r) 2,
+        mul_assoc ((1 - r) / 2 - r) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        sub_mul ((1 - r) / 2) r 2,
+        div_eq_mul_inv (1 - r) 2, mul_assoc (1 - r) (inv 2) 2, inv_mul_cancel h2_ne, mul_one,
+        sub_mul (1 : F) r 2, one_mul]
+    have h2r : r * (2 : F) = r + r := by
+      change r * (1 + 1) = r + r; rw [mul_add, mul_one]
+    have h2_1 : (1 : F) * 2 = 1 + 1 := by
+      change (1 : F) * (1 + 1) = 1 + 1; rw [one_mul]
+    rw [h2r, h2_1, sub_eq_add_neg (1 + 1) (r + r), neg_add,
+        sub_eq_add_neg ((1 : F) - r) (r + r), neg_add,
+        sub_eq_add_neg (1 : F) r,
+        neg_add ((1 : F) + -r) (-r + -r),
+        neg_add (1 : F) (-r), neg_neg,
+        neg_add (-r) (-r), neg_neg,
+        add_assoc ((1 + 1) + (-r + -r)) (-1 + r) (r + r),
+        add_comm (-1 + r) (r + r),
+        ← add_assoc ((1 + 1) + (-r + -r)) (r + r) (-1 + r),
+        add_assoc (1 + 1) (-r + -r) (r + r),
+        add_comm (-r + -r) (r + r),
+        add_neg_cancel, add_zero,
+        add_assoc (1 : F) 1 (-1 + r),
+        ← add_assoc (1 : F) (-1) r, add_neg_cancel, zero_add]
+  have hE1 := midpointStep_satisfies_ode_and_energy_balance C_th L_th R_th dt T0 T1 j0 j1 T_bath hT1 hJ1
+  have hE2 := midpointStep_satisfies_ode_and_energy_balance C_th L_th R_th dt T1 T2 j1 j2 T_bath hT2 hJ2
+  have hE_tot :
+      C_th * (sq (T2 - T_bath) - sq (T0 - T_bath)) / 2 + L_th * (sq j2 - sq j0) / 2 =
+        -(dt * R_th * sq ((j0 + j1) / 2)) + -(dt * R_th * sq ((j1 + j2) / 2)) := by
+    have htele :
+        (C_th * (sq (T1 - T_bath) - sq (T0 - T_bath)) / 2 + L_th * (sq j1 - sq j0) / 2) +
+        (C_th * (sq (T2 - T_bath) - sq (T1 - T_bath)) / 2 + L_th * (sq j2 - sq j1) / 2) =
+        C_th * (sq (T2 - T_bath) - sq (T0 - T_bath)) / 2 + L_th * (sq j2 - sq j0) / 2 := by
+      have ht :
+          C_th * (sq (T1 - T_bath) - sq (T0 - T_bath)) / 2 +
+            C_th * (sq (T2 - T_bath) - sq (T1 - T_bath)) / 2 =
+          C_th * (sq (T2 - T_bath) - sq (T0 - T_bath)) / 2 := by
+        rw [← add_div, ← mul_add]; congr 2
+        rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
+            add_comm (sq (T1 - T_bath)) (-sq (T0 - T_bath)),
+            add_assoc (-sq (T0 - T_bath)) (sq (T1 - T_bath)),
+            add_comm (sq (T1 - T_bath)) (sq (T2 - T_bath) + -sq (T1 - T_bath)),
+            add_assoc (sq (T2 - T_bath)) (-sq (T1 - T_bath)) (sq (T1 - T_bath)),
+            neg_add_cancel, add_zero, add_comm]
+      have hj :
+          L_th * (sq j1 - sq j0) / 2 + L_th * (sq j2 - sq j1) / 2 =
+          L_th * (sq j2 - sq j0) / 2 := by
+        rw [← add_div, ← mul_add]; congr 2
+        rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
+            add_comm (sq j1) (-sq j0),
+            add_assoc (-sq j0) (sq j1),
+            add_comm (sq j1) (sq j2 + -sq j1),
+            add_assoc (sq j2) (-sq j1) (sq j1),
+            neg_add_cancel, add_zero, add_comm]
+      rw [add_add_add_comm, ht, hj]
+    rw [← htele, hE1, hE2]
+  have h1 : T_bath < T0 := by
     have := OrderedField.add_lt_add_left hdT T_bath
-    rw [add_zero] at this; exact this
+    rwa [add_zero] at this
   have hr_dT_pos : (0 : F) < r * dT0 := OrderedField.mul_pos hr0 hdT
-  have h2 : T_bath - r * dT0 < T_bath := by
+  have h2 : T2 < T_bath := by
     have := OrderedField.add_lt_add_left hr_dT_pos (T_bath - r * dT0)
     rw [add_zero, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero] at this
-    rw [sub_eq_add_neg]
     exact this
-  have h3 : sq ((T_bath - r * dT0) - T_bath) < sq ((T_bath + dT0) - T_bath) := by
+  have h3 : sq (T2 - T_bath) + sq j2 < sq (T0 - T_bath) + sq j0 := by
+    dsimp only [T0, T2, j0, j2]
+    have hsq0 : sq (0 : F) = 0 := by unfold sq; rw [zero_mul]
+    rw [hsq0, add_zero, add_zero]
     have hL : (T_bath - r * dT0) - T_bath = -(r * dT0) := by
       rw [sub_eq_add_neg, sub_eq_add_neg, add_assoc, add_comm (-(r * dT0)) (-T_bath),
           ← add_assoc, add_neg_cancel, zero_add]
@@ -4591,15 +4842,15 @@ theorem m184_lossy_two_step_derived_sub_bath_cooling
     rw [hsq_neg]
     have hlt : r * dT0 < dT0 := by
       have := mul_lt_mul_of_pos_right hr1 hdT
-      rw [one_mul] at this; exact this
+      rwa [one_mul] at this
     have h1' : (r * dT0) * (r * dT0) < (r * dT0) * dT0 :=
       mul_lt_mul_of_pos_left hlt hr_dT_pos
     have h2' : (r * dT0) * dT0 < dT0 * dT0 := by
       have := mul_lt_mul_of_pos_left hlt hdT
-      rw [mul_comm dT0 (r * dT0)] at this; exact this
+      rwa [mul_comm dT0 (r * dT0)] at this
     unfold sq
     exact OrderedField.lt_trans h1' h2'
-  exact ⟨h1, h2, h3⟩
+  exact ⟨hR_pos, ⟨hT1, hJ1⟩, ⟨hT2, hJ2⟩, ⟨h1, h2, rfl⟩, hE_tot, h3⟩
 
 end M184Wave2Symplectic
 

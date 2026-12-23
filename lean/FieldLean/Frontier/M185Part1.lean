@@ -20910,7 +20910,9 @@ end M185PartHEmergentHardwareFirewallsAndMasterSynthesis
 end M185CategoricalCasimirCohomologyModule
 
 
-/-- Single-object `m177_ECategory` of `2×2` ABCD transfer matrices `m185_PendrySL2 K`. -/
+/-- Ambient single-object `m177_ECategory` of `2×2` `GL/Mat(2, K)` 2-port ABCD transfer matrices
+    `m185_PendrySL2 K` on which `m185_pendryDetFunctor` is a monoid/category homomorphism;
+    the `det = 1` unimodular subcategory is `m185_VerifiedSL2` in `M185.lean`. -/
 def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
   Hom := fun _ _ => m185_PendrySL2 K
   equiv := fun M1 M2 => M1 = M2
