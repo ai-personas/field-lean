@@ -895,15 +895,16 @@ theorem compileRationalToSingleSku_sound_and_complete
               exact ne_of_gt (hwNatCast_pos (F := F) q)
             rw [hw_parallel_step_eq hd_ne had_ne (ne_of_gt hR), hcast]
 
-/-- Official IEC 60063 E12 standard series mantissas (decade `10..82`). -/
+/-- Official IEC 60063 E12 standard series mantissas with upper decade wrap (`10..82, 100`). -/
 def iec60063_E12_mantissas : List Nat :=
-  [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82]
+  [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100]
 
 /-- Natural-number absolute difference `|a - b|`. -/
 def natAbsDiff (a b : Nat) : Nat :=
   if a ≥ b then a - b else b - a
 
-/-- Constructive IEC 60063 E12 selector covering every integer target `t ∈ [10, 82]` within `±10%`. -/
+/-- Constructive IEC 60063 E12 selector covering every integer target `t ∈ [10, 100]` within `±10%`,
+    wrapping `t ∈ [91, 100]` to the next-decade boundary `100` (`10 × 10`). -/
 def pickE12Mantissa (t : Nat) : Nat :=
   if t ≤ 11 then 10
   else if t ≤ 13 then 12
@@ -916,7 +917,8 @@ def pickE12Mantissa (t : Nat) : Nat :=
   else if t ≤ 51 then 47
   else if t ≤ 61 then 56
   else if t ≤ 74 then 68
-  else 82
+  else if t ≤ 90 then 82
+  else 100
 
 private theorem natAbsDiff_band (t m d : Nat) (hlo : m ≤ t + d) (hhi : t ≤ m + d) (hd : 10 * d ≤ m) :
     10 * natAbsDiff t m ≤ m := by
@@ -929,9 +931,10 @@ private theorem natAbsDiff_band (t m d : Nat) (hlo : m ≤ t + d) (hhi : t ≤ m
     have h1 : m - t ≤ d := za_nat_sub_le_of_le_add hlo
     exact Nat.le_trans (Nat.mul_le_mul_left 10 h1) hd
 
-/-- Every integer target `t ∈ [10, 82]` has an E12 catalog pick `m ∈ iec60063_E12_mantissas`
-    satisfying the IEC `±10%` tolerance band `10 * |t - m| ≤ m`. -/
-theorem e12_decade_coverage_within_10pct (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤ 82) :
+/-- Every integer target `t ∈ [10, 100]` (full decade including `83..99` wrap-around to `100`)
+    has an E12 catalog pick `m ∈ iec60063_E12_mantissas` satisfying the IEC `±10%` tolerance band
+    `10 * |t - m| ≤ m`. -/
+theorem e12_decade_coverage_within_10pct (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤ 100) :
     pickE12Mantissa t ∈ iec60063_E12_mantissas ∧
     10 * natAbsDiff t (pickE12Mantissa t) ≤ pickE12Mantissa t := by
   unfold pickE12Mantissa iec60063_E12_mantissas
@@ -999,8 +1002,14 @@ theorem e12_decade_coverage_within_10pct (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤
                           natAbsDiff_band t 68 6 (Nat.add_le_add_right g10 6) h11 (by decide)⟩
                       · rw [if_neg h11]
                         have g11 : 75 ≤ t := Nat.lt_of_not_le h11
-                        exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))))),
-                          natAbsDiff_band t 82 8 (Nat.le_trans (show 82 ≤ 75 + 8 by decide) (Nat.add_le_add_right g11 8)) (Nat.le_trans hhi (by decide)) (by decide)⟩
+                        by_cases h12 : t ≤ 90
+                        · rw [if_pos h12]
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))))),
+                            natAbsDiff_band t 82 8 (Nat.le_trans (show 82 ≤ 75 + 8 by decide) (Nat.add_le_add_right g11 8)) h12 (by decide)⟩
+                        · rw [if_neg h12]
+                          have g12 : 91 ≤ t := Nat.lt_of_not_le h12
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))))),
+                            natAbsDiff_band t 100 9 (Nat.le_trans (show 100 ≤ 91 + 9 by decide) (Nat.add_le_add_right g12 9)) (Nat.le_trans hhi (by decide)) (by decide)⟩
 
 /-! ## 2. Arbitrary-Graph Leiserson–Saxe Sequential Retiming Path & Cycle Invariance -/
 
@@ -1089,6 +1098,82 @@ theorem retiming_arbitrary_path_and_cycle_weight_invariance
     rw [heq] at hnn
     exact hnn
 
+/-- Accumulated combinational delay along a directed edge list in a `SeqGraph`. -/
+def pathCombDelay {F : Type u} [OrderedField F] {V E : Nat} (G : SeqGraph F V E) :
+    List (Fin E) → F
+  | [] => 0
+  | e :: rest => G.combDelay e + pathCombDelay G rest
+
+/-- Additivity of combinational delay across concatenated edge lists. -/
+theorem pathCombDelay_append {F : Type u} [OrderedField F] {V E : Nat}
+    (G : SeqGraph F V E) (π₁ π₂ : List (Fin E)) :
+    pathCombDelay G (π₁ ++ π₂) = pathCombDelay G π₁ + pathCombDelay G π₂ := by
+  induction π₁ with
+  | nil =>
+      change pathCombDelay G π₂ = 0 + pathCombDelay G π₂
+      rw [zero_add]
+  | cons e rest ih =>
+      change G.combDelay e + pathCombDelay G (rest ++ π₂) =
+        (G.combDelay e + pathCombDelay G rest) + pathCombDelay G π₂
+      rw [ih, add_assoc]
+
+/-- Non-negativity of combinational path delay when every edge has non-negative `combDelay`. -/
+theorem pathCombDelay_nonneg {F : Type u} [OrderedField F] {V E : Nat}
+    (G : SeqGraph F V E) (hd : ∀ e : Fin E, (0 : F) ≤ G.combDelay e) :
+    ∀ π : List (Fin E), (0 : F) ≤ pathCombDelay G π
+  | [] => by
+      change (0 : F) ≤ 0
+      exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
+  | e :: rest => by
+      change (0 : F) ≤ G.combDelay e + pathCombDelay G rest
+      exact add_nonneg (hd e) (pathCombDelay_nonneg G hd rest)
+
+/-- Register-free (purely combinational) path predicate under retiming `r`:
+    every edge along the path has zero retimed register weight. -/
+def IsZeroRegPath {F : Type u} {V E : Nat} (G : SeqGraph F V E) (r : Fin V → Int)
+    (π : List (Fin E)) : Prop :=
+  ∀ e : Fin E, e ∈ π → retimedWeight G r e = 0
+
+/-- Leiserson–Saxe clock-period feasibility for retiming `r` and period `T_clk`:
+    1. Every edge has non-negative retimed register weight.
+    2. Every register-free directed path has total combinational delay `≤ T_clk`. -/
+def IsClockPeriodFeasible {F : Type u} [OrderedField F] {V E : Nat}
+    (G : SeqGraph F V E) (r : Fin V → Int) (T_clk : F) : Prop :=
+  (∀ e : Fin E, (0 : Int) ≤ retimedWeight G r e) ∧
+  (∀ (u v : Fin V) (π : List (Fin E)),
+    IsDirectedPath G u v π → IsZeroRegPath G r π → pathCombDelay G π ≤ T_clk)
+
+/-- Single-edge clock-period lower bound and pipeline-register cut theorem:
+    1. If retiming `r` is clock-period feasible for `T_clk` and edge `e` has zero retimed
+       registers, then `G.combDelay e ≤ T_clk`.
+    2. Inserting at least one pipeline register (`1 ≤ retimedWeight G r e`) cuts the
+       combinational path so no path containing `e` can be a zero-register path. -/
+theorem retiming_clock_period_single_edge_lower_bound
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : SeqGraph F V E) (r : Fin V → Int) (T_clk : F) (e : Fin E) :
+    (IsClockPeriodFeasible G r T_clk →
+      retimedWeight G r e = 0 →
+      G.combDelay e ≤ T_clk) ∧
+    ((1 : Int) ≤ retimedWeight G r e →
+      ∀ π : List (Fin E), e ∈ π → ¬ IsZeroRegPath G r π) := by
+  refine ⟨?_, ?_⟩
+  · intro hfeas he0
+    have hpath : IsDirectedPath G (G.src e) (G.dst e) [e] :=
+      IsDirectedPath.cons e [] rfl (IsDirectedPath.nil (G.dst e))
+    have hzero : IsZeroRegPath G r [e] := by
+      intro e' he'
+      cases he' with
+      | head => exact he0
+      | tail _ hnil => cases hnil
+    have hle := hfeas.2 (G.src e) (G.dst e) [e] hpath hzero
+    change G.combDelay e + 0 ≤ T_clk at hle
+    rw [add_zero] at hle
+    exact hle
+  · intro hreg π hmem hzero
+    have he0 : retimedWeight G r e = 0 := hzero e hmem
+    rw [he0] at hreg
+    exact absurd hreg (by decide)
+
 /-! ## 3. Full GDSII `STRANS` Dihedral `D_4` Isometric Group & Non-Zero Stock-to-Foundry Pipeline -/
 
 /-- Full 8-element Manhattan GDSII `STRANS` symmetry (`reflectX : Bool`, `rot90 : Fin 4`). -/
@@ -1170,6 +1255,78 @@ theorem gdsStrans_preserves_distSq_and_bboxArea
                   exact ⟨za_int_add_comm _ _, Nat.add_comm _ _, za_nat_max_comm _ _, Nat.mul_comm _ _⟩
               | succ v4 =>
                   exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 4 v4) hlt)
+
+/-- Identity element of the 8-element dihedral group `D_4` of GDSII `STRANS` transforms. -/
+def gdsStransId : GdsStrans :=
+  { reflectX := false, rot90 := ⟨0, by decide⟩ }
+
+/-- Group composition in `D_4` matching `gdsStransApply (gdsStransMul s1 s2) p = gdsStransApply s1 (gdsStransApply s2 p)`. -/
+def gdsStransMul (s1 s2 : GdsStrans) : GdsStrans :=
+  let effR2 : Nat := if s1.reflectX then (4 - s2.rot90.val) % 4 else s2.rot90.val
+  { reflectX := xor s1.reflectX s2.reflectX
+    rot90 := ⟨(s1.rot90.val + effR2) % 4, Nat.mod_lt _ (by decide)⟩ }
+
+/-- Group inverse in `D_4` (every reflection `R^r ∘ M` is an involution; pure rotations invert to `(4 - r) % 4`). -/
+def gdsStransInv (s : GdsStrans) : GdsStrans :=
+  if s.reflectX then s
+  else { reflectX := false, rot90 := ⟨(4 - s.rot90.val) % 4, Nat.mod_lt _ (by decide)⟩ }
+
+private theorem fin4_cases (r : Fin 4) :
+    r = ⟨0, by decide⟩ ∨ r = ⟨1, by decide⟩ ∨ r = ⟨2, by decide⟩ ∨ r = ⟨3, by decide⟩ := by
+  rcases r with ⟨v, h⟩
+  cases v with
+  | zero => exact Or.inl rfl
+  | succ v1 =>
+    cases v1 with
+    | zero => exact Or.inr (Or.inl rfl)
+    | succ v2 =>
+      cases v2 with
+      | zero => exact Or.inr (Or.inr (Or.inl rfl))
+      | succ v3 =>
+        cases v3 with
+        | zero => exact Or.inr (Or.inr (Or.inr rfl))
+        | succ v4 => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 4 v4) h)
+
+private theorem gds_apply_cases (s1 s2 : GdsStrans) (p : Int × Int) :
+    gdsStransApply (gdsStransMul s1 s2) p = gdsStransApply s1 (gdsStransApply s2 p) := by
+  cases s1 with | mk f1 r1 =>
+  cases s2 with | mk f2 r2 =>
+  rcases fin4_cases r1 with rfl | rfl | rfl | rfl <;>
+  rcases fin4_cases r2 with rfl | rfl | rfl | rfl <;>
+  cases f1 <;> cases f2 <;>
+  (unfold gdsStransApply gdsStransMul; dsimp only; repeat rw [za_int_neg_neg])
+
+/-- Full dihedral `D_4` group and action laws for GDSII `STRANS` (order 8):
+    1. Action identity: `gdsStransApply gdsStransId p = p`.
+    2. Action homomorphism: `gdsStransApply (gdsStransMul s1 s2) p = gdsStransApply s1 (gdsStransApply s2 p)`.
+    3. Left & right identity laws.
+    4. Left & right inverse laws.
+    5. Associativity. -/
+theorem gdsStrans_group_laws (s s1 s2 s3 : GdsStrans) (p : Int × Int) :
+    gdsStransApply gdsStransId p = p ∧
+    gdsStransApply (gdsStransMul s1 s2) p = gdsStransApply s1 (gdsStransApply s2 p) ∧
+    (gdsStransMul gdsStransId s = s ∧ gdsStransMul s gdsStransId = s) ∧
+    (gdsStransMul (gdsStransInv s) s = gdsStransId ∧
+     gdsStransMul s (gdsStransInv s) = gdsStransId) ∧
+    gdsStransMul (gdsStransMul s1 s2) s3 = gdsStransMul s1 (gdsStransMul s2 s3) := by
+  refine ⟨rfl, gds_apply_cases s1 s2 p, ?_, ?_, ?_⟩
+  · constructor
+    · cases s with | mk f r =>
+      rcases fin4_cases r with rfl | rfl | rfl | rfl <;> cases f <;> rfl
+    · cases s with | mk f r =>
+      rcases fin4_cases r with rfl | rfl | rfl | rfl <;> cases f <;> rfl
+  · constructor
+    · cases s with | mk f r =>
+      rcases fin4_cases r with rfl | rfl | rfl | rfl <;> cases f <;> rfl
+    · cases s with | mk f r =>
+      rcases fin4_cases r with rfl | rfl | rfl | rfl <;> cases f <;> rfl
+  · cases s1 with | mk f1 r1 =>
+    cases s2 with | mk f2 r2 =>
+    cases s3 with | mk f3 r3 =>
+    rcases fin4_cases r1 with rfl | rfl | rfl | rfl <;>
+    rcases fin4_cases r2 with rfl | rfl | rfl | rfl <;>
+    rcases fin4_cases r3 with rfl | rfl | rfl | rfl <;>
+    cases f1 <;> cases f2 <;> cases f3 <;> rfl
 
 /-- Non-degenerate Stock-to-Foundry Pipeline Theorem:
     Compiles any positive rational `(p + 1) / (q + 1)` into a concrete `SingleSkuNetAST`,

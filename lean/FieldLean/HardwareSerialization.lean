@@ -807,6 +807,57 @@ theorem evalGdsReal8_inv16 :
   apply FieldLeanRat.mkRat_eq_mkRat gds_pow2_56_pos (by decide)
   decide
 
+/-- IBM System/360 excess-64 hexadecimal floating-point normalization invariant:
+    either canonical zero (`sign = false`, `exp7 = 0`, all 7 mantissa bytes `0`),
+    or the top hexadecimal digit is non-zero (`16 ≤ m0.val`). -/
+def GdsReal8.isNormalized (r : GdsReal8) : Prop :=
+  (r.sign = false ∧ r.exp7.val = 0 ∧
+   r.m0.val = 0 ∧ r.m1.val = 0 ∧ r.m2.val = 0 ∧ r.m3.val = 0 ∧
+   r.m4.val = 0 ∧ r.m5.val = 0 ∧ r.m6.val = 0) ∨
+  16 ≤ r.m0.val
+
+/-- Canonical normalized zero `GdsReal8`. -/
+def GdsReal8.zero : GdsReal8 :=
+  ⟨false, ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩,
+   ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩⟩
+
+/-- Uniqueness of normalized zero: any normalized `GdsReal8` with zero mantissa equals
+    `GdsReal8.zero`. -/
+theorem gdsReal8_normalized_zero_unique (r : GdsReal8)
+    (hnorm : GdsReal8.isNormalized r) (hm : gdsReal8Mantissa r = 0) :
+    r = GdsReal8.zero := by
+  cases hnorm with
+  | inl hz =>
+    rcases hz with ⟨hs, he, h0, h1, h2, h3, h4, h5, h6⟩
+    cases r
+    dsimp only at hs he h0 h1 h2 h3 h4 h5 h6
+    subst hs
+    have he' := Fin.eq_of_val_eq he
+    have h0' := Fin.eq_of_val_eq h0
+    have h1' := Fin.eq_of_val_eq h1
+    have h2' := Fin.eq_of_val_eq h2
+    have h3' := Fin.eq_of_val_eq h3
+    have h4' := Fin.eq_of_val_eq h4
+    have h5' := Fin.eq_of_val_eq h5
+    have h6' := Fin.eq_of_val_eq h6
+    subst he' h0' h1' h2' h3' h4' h5' h6'
+    rfl
+  | inr hhi =>
+    exfalso
+    unfold gdsReal8Mantissa at hm
+    have hpos : 0 < r.m0.val * 2 ^ 48 :=
+      Nat.mul_pos (Nat.lt_of_lt_of_le (by decide : 0 < 16) hhi) (by decide : 0 < 2 ^ 48)
+    have hge : r.m0.val * 2 ^ 48 ≤
+        ((((((r.m0.val * 2 ^ 48 + r.m1.val * 2 ^ 40) + r.m2.val * 2 ^ 32) +
+            r.m3.val * 2 ^ 24) + r.m4.val * 2 ^ 16) + r.m5.val * 2 ^ 8) + r.m6.val) := by
+      exact Nat.le_trans (Nat.le_add_right _ _)
+        (Nat.le_trans (Nat.le_add_right _ _)
+          (Nat.le_trans (Nat.le_add_right _ _)
+            (Nat.le_trans (Nat.le_add_right _ _)
+              (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))))
+    rw [hm] at hge
+    exact Nat.not_lt_of_ge hge hpos
+
 /-! ### Part B: Gerber RS-274X ASCII Character Stream (`List Char` / `String`) Emitter & Parser -/
 
 /-- Convert a digit `0..9` to its ASCII character `'0'..'9'`. -/
@@ -4555,76 +4606,96 @@ def exTriggersFlush (s : Rv32iState) (inst : Rv32iFullInst) : Bool :=
   | .bType op rs1 rs2 _ => evalBranchCond op (readReg s rs1) (readReg s rs2)
   | _ => false
 
+/-- Step architectural state using an explicit latched instruction PC so out-of-phase
+    pipeline stages (`WB`, `MEM`, `EX`, `ID`) compute branches, jumps, and `AUIPC` against
+    their own fetched PC rather than the current `IF` PC. -/
+def stepArchAtPc (s : Rv32iState) (instPc : Nat) (inst : Rv32iFullInst) : Rv32iState :=
+  stepArchRv32i { s with pc := instPc } inst
+
 def pipeDrainState (p : PipeState) : Rv32iState :=
-  let s1 := match p.memWb with | some (_, i) => stepArchRv32i p.arch i | none => p.arch
-  let s2 := match p.exMem with | some (_, i) => stepArchRv32i s1 i     | none => s1
-  let s3 := match p.idEx  with | some (_, i) => stepArchRv32i s2 i     | none => s2
+  let s1 := match p.memWb with | some (wbPc, wbI)   => stepArchAtPc p.arch wbPc wbI   | none => p.arch
+  let s2 := match p.exMem with | some (memPc, memI) => stepArchAtPc s1 memPc memI     | none => s1
+  let s3 := match p.idEx  with | some (exPc, exI)   => stepArchAtPc s2 exPc exI       | none => s2
   match p.idEx with
-  | some (_, i) =>
-    if exTriggersFlush s2 i then s3
-    else match p.ifId with | some (_, i4) => stepArchRv32i s3 i4 | none => s3
+  | some (exPc, exI) =>
+    if exTriggersFlush { s2 with pc := exPc } exI then s3
+    else match p.ifId with | some (idPc, idI) => stepArchAtPc s3 idPc idI | none => s3
   | none =>
-    match p.ifId with | some (_, i4) => stepArchRv32i s3 i4 | none => s3
+    match p.ifId with | some (idPc, idI) => stepArchAtPc s3 idPc idI | none => s3
 
 def stepPipe (fetch : Nat → Option Rv32iFullInst) (p : PipeState) : PipeState :=
-  let sAfterWb := match p.memWb with | some (_, i) => stepArchRv32i p.arch i | none => p.arch
-  let flush := match p.idEx with
-    | some (_, exI) =>
-      let sAtEx := match p.exMem with | some (_, mI) => stepArchRv32i sAfterWb mI | none => sAfterWb
-      exTriggersFlush sAtEx exI
-    | none => false
-  if flush then
-    let sAtEx := match p.exMem with | some (_, mI) => stepArchRv32i sAfterWb mI | none => sAfterWb
-    let exInst := match p.idEx with | some (_, i) => i | none => .iArith .addi 0 0 0
-    { arch := { sAfterWb with pc := (stepArchRv32i sAtEx exInst).pc }
-      ifId := none, idEx := none, exMem := p.idEx, memWb := p.exMem
-      flushes := p.flushes + 1, stalls := p.stalls }
-  else if isLoadUseHazard p.idEx p.ifId then
-    { arch := sAfterWb, ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
-      flushes := p.flushes, stalls := p.stalls + 1 }
-  else
-    { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
-      ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
-      idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
-      flushes := p.flushes, stalls := p.stalls }
+  let sAfterWb := match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch
+  let sAtEx := match p.exMem with | some (memPc, memI) => stepArchAtPc sAfterWb memPc memI | none => sAfterWb
+  match p.idEx with
+  | some (exPc, exI) =>
+    let sExPc := { sAtEx with pc := exPc }
+    if exTriggersFlush sExPc exI then
+      { arch := { sAfterWb with pc := (stepArchAtPc sAtEx exPc exI).pc }
+        ifId := none, idEx := none, exMem := p.idEx, memWb := p.exMem
+        flushes := p.flushes + 1, stalls := p.stalls }
+    else if isLoadUseHazard p.idEx p.ifId then
+      { arch := sAfterWb, ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
+        flushes := p.flushes, stalls := p.stalls + 1 }
+    else
+      { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+        ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+        idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
+        flushes := p.flushes, stalls := p.stalls }
+  | none =>
+    if isLoadUseHazard p.idEx p.ifId then
+      { arch := sAfterWb, ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
+        flushes := p.flushes, stalls := p.stalls + 1 }
+    else
+      { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+        ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+        idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
+        flushes := p.flushes, stalls := p.stalls }
 
 /-- **Load-Use Stall Preserves Architectural Drain Semantics** (0 axioms). -/
 theorem pipe_load_use_stall_preserves_drain (fetch : Nat → Option Rv32iFullInst) (p : PipeState)
     (hnoflush : (match p.idEx with
-      | some (_, exI) =>
-        let sAfterWb := match p.memWb with | some (_, i) => stepArchRv32i p.arch i | none => p.arch
-        let sAtEx := match p.exMem with | some (_, mI) => stepArchRv32i sAfterWb mI | none => sAfterWb
-        exTriggersFlush sAtEx exI
+      | some (exPc, exI) =>
+        let sAfterWb := match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch
+        let sAtEx := match p.exMem with | some (memPc, memI) => stepArchAtPc sAfterWb memPc memI | none => sAfterWb
+        exTriggersFlush { sAtEx with pc := exPc } exI
       | none => false) = false)
     (hhaz : isLoadUseHazard p.idEx p.ifId = true) :
     pipeDrainState (stepPipe fetch p) = pipeDrainState p := by
-  have hstep : stepPipe fetch p =
-      { arch := match p.memWb with | some (_, i) => stepArchRv32i p.arch i | none => p.arch
-        ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
-        flushes := p.flushes, stalls := p.stalls + 1 } := by
-    unfold stepPipe; dsimp only; rw [hnoflush]
-    change (if isLoadUseHazard p.idEx p.ifId = true then _ else _) = _
-    rw [hhaz]; rfl
-  rw [hstep]; unfold pipeDrainState
   cases hid : p.idEx with
-  | none => rw [hid] at hhaz
+  | none => rw [hid] at hhaz; cases hhaz
   | some pair =>
     cases pair with
-    | mk _ exI =>
-      rw [hid] at hnoflush; dsimp only at hnoflush ⊢; rw [hnoflush]; rfl
+    | mk exPc exI =>
+      rw [hid] at hnoflush; dsimp only at hnoflush
+      have hstep : stepPipe fetch p =
+          { arch := match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch
+            ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.memWb
+            flushes := p.flushes, stalls := p.stalls + 1 } := by
+        unfold stepPipe; rw [hid]; dsimp only; rw [hnoflush]
+        change (if isLoadUseHazard (some (exPc, exI)) p.ifId = true then _ else _) = _
+        have hhaz' : isLoadUseHazard (some (exPc, exI)) p.ifId = true := by rw [← hid]; exact hhaz
+        rw [hhaz']; rfl
+      rw [hstep]; unfold pipeDrainState; rw [hid]; dsimp only; rw [hnoflush]; rfl
 
-/-- **Taken-Branch / Jump Flush Discards Wrong-Path Instruction** (0 axioms). -/
+/-- **Taken-Branch / Jump Flush Discards Wrong-Path Instruction and Redirects to Latched-PC Target** (0 axioms). -/
 theorem pipe_taken_branch_flushes_wrong_path (fetch : Nat → Option Rv32iFullInst) (p : PipeState)
     (exPc : Nat) (exI : Rv32iFullInst) (hidEx : p.idEx = some (exPc, exI))
     (hflush : exTriggersFlush
-      (match p.exMem with
-       | some (_, mI) => stepArchRv32i (match p.memWb with | some (_, j) => stepArchRv32i p.arch j | none => p.arch) mI
-       | none => match p.memWb with | some (_, j) => stepArchRv32i p.arch j | none => p.arch)
+      { (match p.exMem with
+         | some (memPc, memI) => stepArchAtPc (match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch) memPc memI
+         | none => match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch) with
+        pc := exPc }
       exI = true) :
     (stepPipe fetch p).ifId = none ∧
     (stepPipe fetch p).idEx = none ∧
-    (stepPipe fetch p).flushes = p.flushes + 1 := by
-  unfold stepPipe; rw [hidEx]; dsimp; rw [hflush]; exact ⟨rfl, rfl, rfl⟩
+    (stepPipe fetch p).flushes = p.flushes + 1 ∧
+    (stepPipe fetch p).arch.pc =
+      (stepArchAtPc
+        (match p.exMem with
+         | some (memPc, memI) => stepArchAtPc (match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch) memPc memI
+         | none => match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch)
+        exPc exI).pc := by
+  unfold stepPipe; rw [hidEx]; dsimp only; rw [hflush]; exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### Data-Carrying 5-Stage Pipeline EX/MEM & MEM/WB Forwarding Unit -/
 
@@ -4662,9 +4733,9 @@ def stepAluWithForward (regs : Nat → Nat) (exMem memWb : ForwardLatch)
   evalROp op (resolveForwardedOperand regs exMem memWb rs1)
              (resolveForwardedOperand regs exMem memWb rs2)
 
-private theorem resolveForwardedOperand_exMem_matches_writeRegFn
-    (regs : Nat → Nat) (rd1 v1 rs : Nat) (hrd1 : rd1 ≠ 0) :
-    resolveForwardedOperand regs { rd := some rd1, val := v1 } { rd := none, val := 0 } rs =
+private theorem resolveForwardedOperand_exMem_overrides_memWb_matches_writeRegFn
+    (regs : Nat → Nat) (rd1 v1 staleVal rs : Nat) (hrd1 : rd1 ≠ 0) :
+    resolveForwardedOperand regs { rd := some rd1, val := v1 } { rd := some rd1, val := staleVal } rs =
     if rs == 0 then 0 else writeRegFn regs rd1 v1 rs := by
   unfold resolveForwardedOperand selectForwardSrc writeRegFn
   have hrd_beq : (rd1 == 0) = false := z_nat_ne_beq_false hrd1
@@ -4690,39 +4761,172 @@ private theorem resolveForwardedOperand_exMem_matches_writeRegFn
       have hs : ((some rd1 : Option Nat) == some rs) = false := by
         show (rd1 == rs) = false
         exact z_nat_ne_beq_false hne
-      rw [hs]
-      have hnone : ((none : Option Nat) == some rs) = false := rfl
-      rw [hnone, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true,
+      rw [hs, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true,
           if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
       dsimp only
       rw [hmatch, if_neg Bool.false_ne_true]
 
-/-- **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem** (0 axioms):
-    Forwarding the result of `op1 rd1, rs1, rs2` from the EX/MEM bypass latch directly into
-    the immediately following `op2 rd2, rs1b, rs2b` produces the exact same ALU result and
-    updated register file as sequential architectural execution, with zero stalls. -/
+/-- General operand forwarding lemma for simultaneous active `EX/MEM` (`rd2, v2`) and
+    `MEM/WB` (`rd1, v1`) latches, including `x0` hardwiring and `EX/MEM`-over-`MEM/WB` priority. -/
+private theorem resolveForwardedOperand_dual_matches_sequential
+    (regs : Nat → Nat) (rd1 v1 rd2 v2 rs : Nat) :
+    resolveForwardedOperand regs
+      { rd := if rd2 == 0 then none else some rd2, val := v2 }
+      { rd := if rd1 == 0 then none else some rd1, val := v1 } rs =
+    if rs == 0 then 0 else writeRegFn (writeRegFn regs rd1 v1) rd2 v2 rs := by
+  unfold resolveForwardedOperand selectForwardSrc writeRegFn
+  cases hrs0 : (rs == 0) with
+  | true => rfl
+  | false =>
+    have hrs_ne0 : rs ≠ 0 := fun heq => by
+      rw [heq, z_nat_eq_beq_refl 0] at hrs0
+      cases hrs0
+    rw [if_neg Bool.false_ne_true]
+    cases hrd2_0 : (rd2 == 0) with
+    | true =>
+      have hnone2 : ((none : Option Nat) == some rs) = false := rfl
+      rw [if_neg Bool.false_ne_true, hnone2, if_neg Bool.false_ne_true]
+      cases hrd1_0 : (rd1 == 0) with
+      | true =>
+        have hnone1 : ((none : Option Nat) == some rs) = false := rfl
+        rw [hnone1, if_neg Bool.false_ne_true]
+        dsimp only
+        rw [hrs0, if_neg Bool.false_ne_true]
+      | false =>
+        have hrd1_ne0 : rd1 ≠ 0 := fun heq => by
+          rw [heq, z_nat_eq_beq_refl 0] at hrd1_0; cases hrd1_0
+        cases hmatch1 : (rs == rd1) with
+        | true =>
+          have heq1 : rs = rd1 := z_nat_eq_beq_eq hmatch1
+          have hs1 : ((some rd1 : Option Nat) == some rs) = true := by
+            rw [heq1]; show (rd1 == rd1) = true; exact z_nat_eq_beq_refl rd1
+          rw [hs1, if_pos rfl]
+          dsimp only
+          rw [heq1, z_nat_eq_beq_refl rd1, if_pos rfl]
+        | false =>
+          have hne1 : rd1 ≠ rs := fun heq => by
+            rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
+          have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
+            show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
+          rw [hs1, if_neg Bool.false_ne_true]
+          dsimp only
+          rw [hmatch1, if_neg Bool.false_ne_true]
+    | false =>
+      cases hmatch2 : (rs == rd2) with
+      | true =>
+        have heq2 : rs = rd2 := z_nat_eq_beq_eq hmatch2
+        have hs2 : ((some rd2 : Option Nat) == some rs) = true := by
+          rw [heq2]; show (rd2 == rd2) = true; exact z_nat_eq_beq_refl rd2
+        rw [hs2, if_pos rfl]
+        dsimp only
+        rw [if_neg Bool.false_ne_true, if_pos (by exact heq2 ▸ rfl)]
+        exact rfl
+      | false =>
+        have hne2 : rd2 ≠ rs := fun heq => by
+          rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
+        have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
+          show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
+        rw [hs2, if_neg Bool.false_ne_true]
+        cases hrd1_0 : (rd1 == 0) with
+        | true =>
+          have hnone1 : ((none : Option Nat) == some rs) = false := rfl
+          rw [hnone1, if_neg Bool.false_ne_true]
+          dsimp only
+          rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true, hrs0, if_neg Bool.false_ne_true]
+        | false =>
+          cases hmatch1 : (rs == rd1) with
+          | true =>
+            have heq1 : rs = rd1 := z_nat_eq_beq_eq hmatch1
+            have hs1 : ((some rd1 : Option Nat) == some rs) = true := by
+              rw [heq1]; show (rd1 == rd1) = true; exact z_nat_eq_beq_refl rd1
+            rw [hs1, if_pos rfl]
+            dsimp only
+            rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true,
+                if_neg Bool.false_ne_true, heq1, z_nat_eq_beq_refl rd1, if_pos rfl]
+          | false =>
+            have hne1 : rd1 ≠ rs := fun heq => by
+              rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
+            have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
+              show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
+            rw [hs1, if_neg Bool.false_ne_true]
+            dsimp only
+            rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true,
+                if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
+
+/-- **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem (with live MEM/WB override)** (0 axioms):
+    Forwarding the result of `op1 rd1, rs1, rs2` from the `EX/MEM` bypass latch directly into
+    the immediately following `op2 rd2, rs1b, rs2b` — even when a **live** older `MEM/WB` latch
+    targets the same register `some rd1` with a stale value `readReg s rd1` — overrides `MEM/WB`
+    and produces the exact same ALU result and updated register file as sequential execution. -/
 theorem rv32i_alu_to_alu_forwarding_matches_sequential
     (s : Rv32iState) (op1 op2 : ROp) (rd1 rd2 rs1 rs2 rs1b rs2b : Nat)
     (hrd1 : rd1 ≠ 0) :
     let v1 := evalROp op1 (readReg s rs1) (readReg s rs2)
     let exMem : ForwardLatch := { rd := some rd1, val := v1 }
-    let memWb : ForwardLatch := { rd := none, val := 0 }
+    let memWb : ForwardLatch := { rd := some rd1, val := readReg s rd1 }
     let s1 := stepArchRv32i s (.rType op1 rd1 rs1 rs2)
     stepAluWithForward s.regs exMem memWb op2 rs1b rs2b =
       evalROp op2 (readReg s1 rs1b) (readReg s1 rs2b) ∧
     writeRegFn s1.regs rd2 (stepAluWithForward s.regs exMem memWb op2 rs1b rs2b) =
       (stepArchRv32i s1 (.rType op2 rd2 rs1b rs2b)).regs := by
   dsimp only
-  have h1 := resolveForwardedOperand_exMem_matches_writeRegFn
-    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) rs1b hrd1
-  have h2 := resolveForwardedOperand_exMem_matches_writeRegFn
-    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) rs2b hrd1
+  have h1 := resolveForwardedOperand_exMem_overrides_memWb_matches_writeRegFn
+    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) (readReg s rd1) rs1b hrd1
+  have h2 := resolveForwardedOperand_exMem_overrides_memWb_matches_writeRegFn
+    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) (readReg s rd1) rs2b hrd1
   have halu :
       stepAluWithForward s.regs
         { rd := some rd1, val := evalROp op1 (readReg s rs1) (readReg s rs2) }
-        { rd := none, val := 0 } op2 rs1b rs2b =
+        { rd := some rd1, val := readReg s rd1 } op2 rs1b rs2b =
       evalROp op2 (readReg (stepArchRv32i s (.rType op1 rd1 rs1 rs2)) rs1b)
                   (readReg (stepArchRv32i s (.rType op1 rd1 rs1 rs2)) rs2b) := by
+    unfold stepAluWithForward
+    rw [h1, h2]
+    rfl
+  refine ⟨halu, ?_⟩
+  rw [halu]
+  rfl
+
+/-- **Full 3-Instruction Dual-Hazard Forwarding Equivalence Theorem (`EX/MEM` + `MEM/WB` + `x0`)** (0 axioms):
+    For any three back-to-back R-type instructions `I1; I2; I3` with arbitrary destinations
+    `rd1, rd2, rd3` (including `rd1 = 0`, `rd2 = 0`, and `rd1 = rd2` double-write hazards),
+    simultaneously forwarding `I2` from `EX/MEM` and `I1` from `MEM/WB` into `I3` matches
+    sequential architectural execution exactly. -/
+theorem rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential
+    (s0 : Rv32iState) (op1 op2 op3 : ROp)
+    (rd1 rd2 rd3 rs1_1 rs2_1 rs1_2 rs2_2 rs1_3 rs2_3 : Nat) :
+    let s1 := stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)
+    let v1 := evalROp op1 (readReg s0 rs1_1) (readReg s0 rs2_1)
+    let s2 := stepArchRv32i s1 (.rType op2 rd2 rs1_2 rs2_2)
+    let v2 := evalROp op2 (readReg s1 rs1_2) (readReg s1 rs2_2)
+    let exMem : ForwardLatch := { rd := if rd2 == 0 then none else some rd2, val := v2 }
+    let memWb : ForwardLatch := { rd := if rd1 == 0 then none else some rd1, val := v1 }
+    stepAluWithForward s0.regs exMem memWb op3 rs1_3 rs2_3 =
+      evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) ∧
+    writeRegFn s2.regs rd3 (stepAluWithForward s0.regs exMem memWb op3 rs1_3 rs2_3) =
+      (stepArchRv32i s2 (.rType op3 rd3 rs1_3 rs2_3)).regs := by
+  dsimp only
+  have h1 := resolveForwardedOperand_dual_matches_sequential s0.regs
+    rd1 (evalROp op1 (readReg s0 rs1_1) (readReg s0 rs2_1))
+    rd2 (evalROp op2 (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs1_2)
+                     (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs2_2))
+    rs1_3
+  have h2 := resolveForwardedOperand_dual_matches_sequential s0.regs
+    rd1 (evalROp op1 (readReg s0 rs1_1) (readReg s0 rs2_1))
+    rd2 (evalROp op2 (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs1_2)
+                     (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs2_2))
+    rs2_3
+  have halu :
+      stepAluWithForward s0.regs
+        { rd := if rd2 == 0 then none else some rd2
+          val := evalROp op2 (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs1_2)
+                             (readReg (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) rs2_2) }
+        { rd := if rd1 == 0 then none else some rd1
+          val := evalROp op1 (readReg s0 rs1_1) (readReg s0 rs2_1) }
+        op3 rs1_3 rs2_3 =
+      evalROp op3
+        (readReg (stepArchRv32i (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) (.rType op2 rd2 rs1_2 rs2_2)) rs1_3)
+        (readReg (stepArchRv32i (stepArchRv32i s0 (.rType op1 rd1 rs1_1 rs2_1)) (.rType op2 rd2 rs1_2 rs2_2)) rs2_3) := by
     unfold stepAluWithForward
     rw [h1, h2]
     rfl
