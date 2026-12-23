@@ -362,6 +362,7 @@ def dualRatAssocAlg : AssocAlgOver HochschildH2Witness.ratCommRingCore Hochschil
   add := HochschildH2Witness.dualRatAlg.add
   neg := HochschildH2Witness.dualRatAlg.neg
   mul := HochschildH2Witness.dualRatAlg.mul
+  smul := fun r x => (r * x.1, r * x.2)
   add_assoc := HochschildH2Witness.dualRatAlg.add_assoc
   add_comm := HochschildH2Witness.dualRatAlg.add_comm
   zero_add := HochschildH2Witness.dualRatAlg.zero_add
@@ -370,6 +371,22 @@ def dualRatAssocAlg : AssocAlgOver HochschildH2Witness.ratCommRingCore Hochschil
   mul_assoc := HochschildH2Witness.dualRatAlg.mul_assoc
   left_distrib := HochschildH2Witness.dualRatAlg.left_distrib
   right_distrib := HochschildH2Witness.dualRatAlg.right_distrib
+  one_smul := fun a => Prod.ext (one_mul a.1) (one_mul a.2)
+  mul_smul := fun r s a => Prod.ext (mul_assoc r s a.1) (mul_assoc r s a.2)
+  smul_add := fun r a b => Prod.ext (mul_add r a.1 b.1) (mul_add r a.2 b.2)
+  add_smul := fun r s a => Prod.ext (add_mul r s a.1) (add_mul r s a.2)
+  smul_mul_assoc := fun r a b => by
+    apply Prod.ext
+    · exact (mul_assoc r a.1 b.1).symm
+    · change r * (a.1 * b.2 + a.2 * b.1) = (r * a.1) * b.2 + (r * a.2) * b.1
+      rw [mul_add, ← mul_assoc r a.1 b.2, ← mul_assoc r a.2 b.1]
+  mul_smul_comm := fun r a b => by
+    apply Prod.ext
+    · change a.1 * (r * b.1) = r * (a.1 * b.1)
+      rw [← mul_assoc a.1 r b.1, mul_comm a.1 r, mul_assoc r a.1 b.1]
+    · change a.1 * (r * b.2) + a.2 * (r * b.1) = r * (a.1 * b.2 + a.2 * b.1)
+      rw [mul_add, ← mul_assoc a.1 r b.2, mul_comm a.1 r, mul_assoc r a.1 b.2,
+          ← mul_assoc a.2 r b.1, mul_comm a.2 r, mul_assoc r a.2 b.1]
 
 /-- `Categorical.lean` `AlgBimodule` instance for the augmentation bimodule `ℚ` over `ℚ[ε]/(ε²)`. -/
 def ratAugCatBimodule : AlgBimodule dualRatAssocAlg FieldLeanRat where
@@ -389,6 +406,34 @@ def ratAugCatBimodule : AlgBimodule dualRatAssocAlg FieldLeanRat where
   lAct_assoc := fun a b m => mul_assoc a.1 b.1 m
   rAct_assoc := fun m a b => mul_assoc m a.1 b.1
   lrAct_comm := fun a m b => mul_assoc a.1 m b.1
+
+/-- `FieldLeanRat`-linear structure on `ratAugCatBimodule` compatible with `dualRatAssocAlg.smul`. -/
+def ratAugRLinearBimodule : RLinearAlgBimodule ratAugCatBimodule where
+  rsmul := fun r m => r * m
+  rsmul_add := fun r m1 m2 => mul_add r m1 m2
+  lAct_smul := fun r a m => by
+    change r * (a.1 * m) = a.1 * (r * m)
+    rw [← mul_assoc r a.1 m, mul_comm r a.1, mul_assoc a.1 r m]
+  rAct_smul := fun r m a => by
+    change r * (m * a.1) = (r * m) * a.1
+    exact (mul_assoc r m a.1).symm
+  lAct_smul_arg := fun r a m => by
+    change (r * a.1) * m = r * (a.1 * m)
+    exact mul_assoc r a.1 m
+  rAct_smul_arg := fun r m a => by
+    change m * (r * a.1) = r * (m * a.1)
+    rw [← mul_assoc m r a.1, mul_comm m r, mul_assoc r m a.1]
+
+/-- `truncCubicCochain` is `FieldLeanRat`-bilinear over `dualRatAssocAlg` and `ratAugRLinearBimodule`. -/
+theorem truncCubic_is_rbilinear_2cochain :
+    IsRBilinear2Cochain ratAugRLinearBimodule HochschildH2Witness.truncCubicCochain := by
+  constructor
+  · intro r a b
+    change (r * a.2) * b.2 = r * (a.2 * b.2)
+    exact mul_assoc r a.2 b.2
+  · intro r a b
+    change a.2 * (r * b.2) = r * (a.2 * b.2)
+    rw [← mul_assoc a.2 r b.2, mul_comm a.2 r, mul_assoc r a.2 b.2]
 
 /-- `truncCubicCochain` packaged directly as a `Categorical.lean` `Hochschild2Cocycle`. -/
 def truncCubicCatCocycle : Hochschild2Cocycle ratAugCatBimodule :=
@@ -651,41 +696,66 @@ theorem b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
 /-- Cross-wave 3-inductor ladder, capacitive pair energy, Cauer discrete natural cast, bridged-T power, Gauss sum, Boucherot phasor addition, and 4-phase polyphase sum (`M137`..`M144`). -/
 theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
     {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) (Ca Cb va vb : F)
-    (p q : m143_Phasor F) (u v : m144_Phasor2D F) :
-    (m137_ind3TotalL L = (L.L1 + L.L2) + L.L3) ∧
-    (m138_twoPairE Ca Cb va vb = Ca * sq va + Cb * sq vb) ∧
-    ((m140_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    (m141_powF Ca 1 = Ca * 1) ∧
-    (m142_sumIdNat 3 = 6) ∧
-    ((m143_pAdd p q).re = p.re + q.re) ∧
-    ((m144_pAdd u v).re = u.re + v.re) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (p q : m143_Phasor F) (u v : m144_Phasor2D F) (n : Nat) :
+    (m137_ind3TotalL L = L.L1 + (L.L2 + L.L3)) ∧
+    (m138_twoPairE Ca Cb va vb = Cb * sq vb + Ca * sq va) ∧
+    ((m140_natF 2 : F) = (1 : F) + 1) ∧
+    (m141_powF Ca 1 = Ca) ∧
+    (m142_sumIdNat (n + 1) = (n + 1) + m142_sumIdNat n) ∧
+    ((m143_pAdd p q).re = q.re + p.re) ∧
+    ((m144_pAdd u v).re = v.re + u.re) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold m137_ind3TotalL; exact add_assoc L.L1 L.L2 L.L3
+  · unfold m138_twoPairE; exact add_comm (Ca * sq va) (Cb * sq vb)
+  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · change Ca * 1 = Ca; rw [mul_one]
+  · change m142_sumIdNat n + (n + 1) = (n + 1) + m142_sumIdNat n; exact Nat.add_comm _ _
+  · unfold m143_pAdd; exact add_comm p.re q.re
+  · unfold m144_pAdd; exact add_comm u.re v.re
 
 /-- Cross-wave 3-port scattering cast, Miller phasor scaling, R-2R binary weights, boost steady-state gain, kinetic proofreading power, coupled busbar determinant, and Hadamard projection mean (`M146`..`M152`). -/
 theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridge
     {F : Type u} [OrderedField F] (c Vin D : F)
     (z : m147_Phasor F) (B : m151_CoupledBusbarPair F) :
-    ((m146_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    ((m147_pScale c z).re = c * z.re) ∧
-    ((m148_pow2 2 : F) = 2 * (2 * 1)) ∧
-    (m149_boostSteadyV Vin D = Vin / (1 - D)) ∧
-    (m150_powF c 2 = c * (c * 1)) ∧
-    (m151_detL B = B.L1 * B.L2 - sq B.M) ∧
-    (m152_projMean c Vin D c Vin = (c * c + D * (Vin * Vin)) / (c + Vin)) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    ((m146_natF 2 : F) = (1 : F) + 1) ∧
+    ((m147_pScale c z).re = z.re * c) ∧
+    ((m148_pow2 2 : F) = 2 * 2) ∧
+    (m149_boostSteadyV Vin D = Vin * OrderedField.inv (1 - D)) ∧
+    (m150_powF c 2 = c * c) ∧
+    (m151_detL B = B.L2 * B.L1 - sq B.M) ∧
+    (m152_projMean c Vin 1 c Vin = (c * c + Vin * Vin) / (c + Vin)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m147_pScale; exact mul_comm c z.re
+  · change (2 : F) * (2 * 1) = 2 * 2; rw [mul_one]
+  · unfold m149_boostSteadyV; exact div_eq_mul_inv Vin (1 - D)
+  · change c * (c * 1) = c * c; rw [mul_one]
+  · unfold m151_detL; rw [mul_comm B.L1 B.L2]
+  · unfold m152_projMean; rw [one_mul]
 
 /-- Cross-wave open-torsion cast, capacitor voltage energy, ABCD determinant, SMES-capacitor ratio denominator, Hall skew current, symplectic area form, and holonomy power (`M154`..`M160`). -/
 theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
     {F : Type u} [OrderedField F] (Ca Cb r x : F)
     (u w : m159_PhasePoint F) :
-    ((m154_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    (m155_capEnergyFromVoltage Ca r = (Ca * sq r) / 2) ∧
-    (m156_abcdDet Ca Cb r x = Ca * x - Cb * r) ∧
-    (m157_ratioDenom Ca Cb r = Ca + sq r * Cb) ∧
-    (m158_skewCurrent1 r Ca Cb = r * (Ca - Cb)) ∧
-    (m159_symplecticForm u w = u.q * w.psi - u.psi * w.q) ∧
-    (m160_powF x 2 = x * (x * 1)) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    ((m154_natF 2 : F) = (1 : F) + 1) ∧
+    (m155_capEnergyFromVoltage Ca r = (sq r * Ca) / 2) ∧
+    (m156_abcdDet Ca Cb r x = x * Ca - r * Cb) ∧
+    (m157_ratioDenom Ca Cb r = Cb * sq r + Ca) ∧
+    (m158_skewCurrent1 r Ca Cb = r * Ca - r * Cb) ∧
+    (m159_symplecticForm u w = - m159_symplecticForm w u) ∧
+    (m160_powF x 2 = x * x) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m155_capEnergyFromVoltage; rw [mul_comm Ca (sq r)]
+  · unfold m156_abcdDet; rw [mul_comm Ca x, mul_comm Cb r]
+  · unfold m157_ratioDenom; rw [add_comm, mul_comm (sq r) Cb]
+  · unfold m158_skewCurrent1; exact mul_sub r Ca Cb
+  · unfold m159_symplecticForm
+    rw [sub_eq_add_neg (u.q * w.psi) (u.psi * w.q),
+        sub_eq_add_neg (w.q * u.psi) (w.psi * u.q),
+        neg_add, neg_neg, add_comm (-(w.q * u.psi)) (w.psi * u.q),
+        mul_comm w.psi u.q, mul_comm w.q u.psi]
+  · change x * (x * 1) = x * x; rw [mul_one]
 
 /-- Cross-wave 4-capacitor octant cast, cubic stealth star monomial, passive cubic branch cast, series-parallel effective conductance, and chiral Foster COTS stock bound (`M161`..`M165`). -/
 theorem b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
@@ -701,14 +771,21 @@ theorem b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
 theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
     {F : Type u} [OrderedField F] (c1 c2 : m168_SInt)
     (g dt R i_bar : F) (s : m170_ThreeCapState F) (A : m171_TLVRArray F) (br : m172_Branch4 F) :
-    ((m168_sAdd c1 c2).pos = c1.pos + c2.pos) ∧
-    ((m169_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    (m170_totalCharge3 g s = (s.va + s.vb) + g * s.vc) ∧
-    (m171_tlvrLDM A = A.L_m + A.L_lk) ∧
-    ((m172_cycleB br).u1 = br.x1 - br.x2) ∧
-    (m173_cube g = (g * g) * g) ∧
-    (m174_joule_step dt R i_bar = dt * (R * sq i_bar)) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    ((m168_sAdd c1 c2).pos = (m168_sAdd c2 c1).pos) ∧
+    ((m169_natF 2 : F) = (1 : F) + 1) ∧
+    (m170_totalCharge3 g s = (s.vb + s.va) + s.vc * g) ∧
+    (m171_tlvrLDM A = A.L_lk + A.L_m) ∧
+    ((m172_cycleB br).u1 = br.x1 + (-br.x2)) ∧
+    (m173_cube g = g * (g * g)) ∧
+    (m174_joule_step dt R i_bar = (dt * R) * sq i_bar) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold m168_sAdd; exact Nat.add_comm c1.pos c2.pos
+  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m170_totalCharge3; rw [add_comm s.va s.vb, mul_comm g s.vc]
+  · unfold m171_tlvrLDM; exact add_comm A.L_m A.L_lk
+  · unfold m172_cycleB; exact sub_eq_add_neg br.x1 br.x2
+  · unfold m173_cube; exact mul_assoc g g g
+  · unfold m174_joule_step; exact (mul_assoc dt R (sq i_bar)).symm
 
 /-- Cross-frontier CDI desalination scale, multivalent `z²` electrophoretic flux, `GF(5)` Galois Bloch step, and two-mode Mpemba preheating update (`M178`, `M180`, `M182`, `M184`). -/
 theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
