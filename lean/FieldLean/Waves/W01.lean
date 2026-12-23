@@ -73,8 +73,10 @@ theorem unified_tx_edge_to_port_power {V E T : Nat}
       energy `U_tx t (i1, i2)`,
     - Ohmic conductances `G_cond e`, Shockley drift-diffusion p-n diodes `i_D e`, and external
       current sources `iS_bar e`,
-    - Local node charge continuity `∀ w : Fin V, divergence G i_bar w = 0`,
-    formulated with ZERO assumed global energy or port-conservation postulates! -/
+    - Local node charge continuity `∀ w : Fin V, divergence G i_bar w = 0`.
+    Global port energy conservation is derived (not postulated globally) from the per-branch
+    discrete-gradient energy-balance hypotheses (`h_cap_law`, `h_ind_work`, `h_tx_grad`) combined
+    with KCL/KVL orthogonality (`discrete_green_gauss`). -/
 structure UnifiedElectromagneticStep {V E T : Nat} (G : CircuitGraph V E) where
   dt          : F
   -- Edge nonlinear capacitor laws:
@@ -4642,10 +4644,13 @@ private theorem jj_wrat_four_mul_half (a : F) :
         rw [mul_assoc, mul_comm (1 + 1) (a / (1 + 1))]
     _ = (1 + 1) * a := by rw [div_mul_cancel a h2_ne]
 
-/-- Constructive non-degenerate Weierstrass half-angle rational witness proving `JosephsonTrigLaw F`
-    is inhabited over every `OrderedField F` with `DecidableEq F` (ZERO axioms, replaces the
-    degenerate `(0, 1)` constant witness). Uses `c4 = 4`:
-    `sinJ(φ) = 4φ / (4 + φ²)`, `cosJ(φ) = (4 - φ²) / (4 + φ²)`. -/
+/-- Constructive **non-periodic rational stereographic half-angle parameterization**
+    (`t = tan(φ/2)` algebraic surrogate) proving `JosephsonTrigLaw F` is inhabited over every
+    `OrderedField F` with `DecidableEq F` (zero axioms; replaces the degenerate `(0, 1)` constant
+    witness). Uses `c4 = 4`:
+    `sinJ(φ) = 4φ / (4 + φ²)`, `cosJ(φ) = (4 - φ²) / (4 + φ²)`.
+    Note: this rational stereographic model is **non-periodic** and is distinct from the
+    `2π`-periodic continuum `realSin`/`realCos` `RealJosephsonTrigLaw` in `ConstructiveTrig.lean`. -/
 def jjWeierstrassRationalJosephsonTrigLaw [DecidableEq F] : JosephsonTrigLaw F where
   sinJ := fun phi => (((1 + 1) + (1 + 1)) * phi) / (((1 + 1) + (1 + 1)) + sq phi)
   cosJ := fun phi => (((1 + 1) + (1 + 1)) - sq phi) / (((1 + 1) + (1 + 1)) + sq phi)
@@ -4833,6 +4838,82 @@ theorem jjWeierstrassRationalJosephsonTrigLaw_nondegenerate [DecidableEq F] :
     show ((((1 : F) + 1) + (1 + 1)) * (1 + 1)) / ((((1 : F) + 1) + (1 + 1)) + sq (1 + 1)) = 1
     rw [h_sq2, mul_add (((1 : F) + 1) + (1 + 1)) 1 1, mul_one, div_eq_mul_inv, mul_inv_cancel h8_ne]
   exact ⟨h_val, by rw [h_val]; exact ne_of_gt OrderedField.zero_lt_one⟩
+
+/-- Exact stereographic domain characterization for the non-periodic rational half-angle witness
+    `jjWeierstrassRationalJosephsonTrigLaw`:
+    1. Unit-circle normalization `sinJ(φ)² + cosJ(φ)² = 1` for all `φ : F`,
+    2. Equator/pole hits at `φ = ±2`: `cosJ(2) = 0 ∧ sinJ(2) = 1 ∧ cosJ(-2) = 0 ∧ sinJ(-2) = -1`,
+    3. Strict interior bound: `sinJ(φ)² < 1` whenever `φ ≠ 2` and `φ ≠ -2` (making the
+       non-periodicity explicit: the stereographic map never repeats `±1` for any other `φ : F`). -/
+theorem jjWeierstrass_stereographic_unit_circle_and_poles [DecidableEq F] :
+    let J := jjWeierstrassRationalJosephsonTrigLaw (F := F)
+    (∀ phi : F, sq (J.sinJ phi) + sq (J.cosJ phi) = 1) ∧
+    (J.cosJ (1 + 1) = 0 ∧ J.sinJ (1 + 1) = 1 ∧
+     J.cosJ (-(1 + 1)) = 0 ∧ J.sinJ (-(1 + 1)) = -1) ∧
+    (∀ phi : F, phi ≠ (1 + 1) → phi ≠ -((1 + 1)) → sq (J.sinJ phi) < 1) := by
+  intro J
+  have h2_pos : (0 : F) < 1 + 1 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h4_pos : (0 : F) < (1 + 1) + (1 + 1) := add_pos h2_pos h2_pos
+  have h8_ne : (((1 : F) + 1) + (1 + 1)) + (((1 : F) + 1) + (1 + 1)) ≠ 0 :=
+    ne_of_gt (add_pos h4_pos h4_pos)
+  have h_sq2 : sq ((1 : F) + 1) = ((1 : F) + 1) + (1 + 1) := by
+    unfold sq
+    rw [add_mul 1 1 (1 + 1), one_mul]
+  have h_sq_neg2 : sq (-((1 : F) + 1)) = ((1 : F) + 1) + (1 + 1) := by
+    unfold sq
+    rw [neg_mul_neg]
+    exact h_sq2
+  have h_sin2 : J.sinJ (1 + 1) = 1 := (jjWeierstrassRationalJosephsonTrigLaw_nondegenerate (F := F)).1
+  have h_cos2 : J.cosJ (1 + 1) = 0 := by
+    show ((((1 : F) + 1) + (1 + 1)) - sq (1 + 1)) / ((((1 : F) + 1) + (1 + 1)) + sq (1 + 1)) = 0
+    rw [h_sq2, sub_self, div_eq_mul_inv, zero_mul]
+  have h_cos_neg2 : J.cosJ (-(1 + 1)) = 0 := by
+    show ((((1 : F) + 1) + (1 + 1)) - sq (-(1 + 1))) / ((((1 : F) + 1) + (1 + 1)) + sq (-(1 + 1))) = 0
+    rw [h_sq_neg2, sub_self, div_eq_mul_inv, zero_mul]
+  have h_sin_neg2 : J.sinJ (-(1 + 1)) = -1 := by
+    show ((((1 : F) + 1) + (1 + 1)) * (-(1 + 1))) / ((((1 : F) + 1) + (1 + 1)) + sq (-(1 + 1))) = -1
+    rw [h_sq_neg2, mul_neg, mul_add (((1 : F) + 1) + (1 + 1)) 1 1, mul_one,
+        div_eq_mul_inv, neg_mul, mul_inv_cancel h8_ne]
+  have h_interior : ∀ phi : F, phi ≠ (1 + 1) → phi ≠ -((1 + 1)) → sq (J.sinJ phi) < 1 := by
+    intro phi hne_pos hne_neg
+    have hpyth : sq (J.sinJ phi) + sq (J.cosJ phi) = 1 := J.pythagoras phi
+    have hcos_ne : J.cosJ phi ≠ 0 := by
+      intro hzero
+      have hD_ne : ((1 : F) + 1) + (1 + 1) + sq phi ≠ 0 := ne_of_gt (jj_wrat_denom_pos phi)
+      have hnum_zero : ((1 : F) + 1) + (1 + 1) - sq phi = 0 := by
+        have hm := congrArg (fun x => x * (((1 : F) + 1) + (1 + 1) + sq phi)) hzero
+        dsimp only [] at hm
+        rw [zero_mul] at hm
+        have hshow : J.cosJ phi = (((1 : F) + 1) + (1 + 1) - sq phi) / (((1 : F) + 1) + (1 + 1) + sq phi) := rfl
+        rw [hshow, div_mul_cancel _ hD_ne] at hm
+        exact hm
+      have hsq_eq : sq phi = sq ((1 : F) + 1) := by
+        rw [h_sq2]
+        exact (sub_eq_zero_iff.mp hnum_zero).symm
+      have hdiff : (phi - (1 + 1)) * (phi + (1 + 1)) = 0 := by
+        have heq : (phi - (1 + 1)) * (phi + (1 + 1)) = sq phi - sq ((1 : F) + 1) := by
+          unfold sq
+          let a := phi * phi
+          let b := phi * (1 + 1)
+          let c := (1 + 1) * (1 + 1)
+          have h1 : (phi - (1 + 1)) * (phi + (1 + 1)) = (a - b) + (b - c) := by
+            rw [mul_add, sub_mul, sub_mul, mul_comm (1 + 1) phi]
+          rw [h1, sub_eq_add_neg a b, sub_eq_add_neg b c, add_assoc,
+              ← add_assoc (-b) b (-c), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+        rw [heq, hsq_eq, sub_self]
+      have h_f1 : phi - (1 + 1) ≠ 0 := fun h => hne_pos (sub_eq_zero_iff.mp h)
+      have h_f2 : phi + (1 + 1) ≠ 0 := fun h => hne_neg (by
+        have := congrArg (fun x => x + (-((1 : F) + 1))) h
+        dsimp only [] at this
+        rw [add_assoc, add_neg_cancel, add_zero, zero_add] at this
+        exact this)
+      exact mul_ne_zero h_f1 h_f2 hdiff
+    have hcos_pos : (0 : F) < sq (J.cosJ phi) := sq_pos_of_ne_zero hcos_ne
+    have hlt : sq (J.sinJ phi) + 0 < sq (J.sinJ phi) + sq (J.cosJ phi) :=
+      OrderedField.add_lt_add_left hcos_pos (sq (J.sinJ phi))
+    rw [add_zero, hpyth] at hlt
+    exact hlt
+  exact ⟨J.pythagoras, ⟨h_cos2, h_sin2, h_cos_neg2, h_sin_neg2⟩, h_interior⟩
 
 /-- Emergent Josephson Cooper-pair tunneling barrier energy `U_J(φ) = E_J · (1 - cosJ φ)`
     with Josephson coupling energy `E_J = φ₀_scale · I_c` (`φ₀_scale = ℏ / (2e) = Φ₀ / (2π)`). -/

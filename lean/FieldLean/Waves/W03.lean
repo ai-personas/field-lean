@@ -24741,18 +24741,16 @@ theorem invented_m83_concrete_axon_all_or_none_rational_witness :
 
 end NeuromorphicHodgkinHuxleyActionPotentialSolitonAndMemristiveSTDPModule
 
-/-! ## Module 84: The 28-Domain Cosmic-to-Quantum Grand Unified Master First-Law Conservation, Clausius Second-Law Positivity, & Constructive Multi-Domain Rational Consistency Theorem (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 84: Multi-Port Partitioned Scalar Exergy Balance Ledger, Clausius Non-Negativity, & Graph-Coupled Poynting Extension (`Init`-Only, Zero `Classical.choice`) -/
 
 section CosmicToQuantumTwentyEightDomainOmniPhysicalMasterUnificationModule
 
 variable {F : Type u} [OrderedField F]
 
-/-- Grand unified 28-domain Cosmic-to-Quantum step ledger coupling terrestrial multiphysics circuits,
-    `3 K` cold-sky nighttime engines, benchtop cold dampers, planetary electrodynamic space tethers,
-    `SU(1, 1)` Dynamical Casimir / Hawking pair amplifiers, ballistic zero-heat Fredkin logic,
-    `4D` Tesseract Second-Chern meshes, Kramers `S^T = -S` helical waveguides, non-Abelian Wilczek–Zee
-    holonomy tripods, piezo-shunt negative-effective-mass shields, analog Ising Max-Cut solvers,
-    and Nernst ATP neuromorphic axon/memristor crossbars. -/
+/-- Multi-port partitioned scalar exergy balance ledger organizing stored energy endpoints,
+    exported work/heat sinks, and injected work/pump inputs into 7 additive scalar sub-ledgers
+    (electrical, piezo-mechanical, Ising, lossless Fredkin, lossless holonomy, Casimir-like
+    pump, and axon-like RC/channel dissipation). -/
 structure M84CosmicQuantumOmniStep (F : Type u) where
   E_elec_0 : F
   E_elec_1 : F
@@ -24780,22 +24778,22 @@ structure M84CosmicQuantumOmniStep (F : Type u) where
   W_atp_nernst : F
   W_ext_elec : F
 
-/-- Total stored Cosmic-to-Quantum internal energy at endpoint `0`. -/
+/-- Total stored scalar energy at endpoint `0` across the 7 additive ledger slots. -/
 def m84TotalStored0 (s : M84CosmicQuantumOmniStep F) : F :=
   ((((((s.E_elec_0 + s.E_mech_piezo_0) + s.E_ising_0) + s.E_fredkin_0) +
     s.E_holonomy_0) + s.E_casimir_0) + s.E_axon_0)
 
-/-- Total stored Cosmic-to-Quantum internal energy at endpoint `1`. -/
+/-- Total stored scalar energy at endpoint `1` across the 7 additive ledger slots. -/
 def m84TotalStored1 (s : M84CosmicQuantumOmniStep F) : F :=
   ((((((s.E_elec_1 + s.E_mech_piezo_1) + s.E_ising_1) + s.E_fredkin_1) +
     s.E_holonomy_1) + s.E_casimir_1) + s.E_axon_1)
 
-/-- Total useful exported work + thermal reservoir rejection across the 28-domain step. -/
+/-- Total exported work and thermal heat terms summed across the scalar ledger. -/
 def m84TotalOutputAndHeat (s : M84CosmicQuantumOmniStep F) : F :=
   (((((s.W_orbital_climb + s.W_cold_sky_harv) + s.Q_joule_warm) +
     s.Q_cold_damp_export) + s.Q_tether_space_rad) + s.Q_axon_chan)
 
-/-- Total external exergy & pump work injected across the 28-domain step. -/
+/-- Total injected exergy and pump work terms summed across the scalar ledger. -/
 def m84TotalInputExergy (s : M84CosmicQuantumOmniStep F) : F :=
   ((((s.W_ext_elec + s.W_solar_tether) + s.W_sky_thermal_in) +
     s.W_casimir_pump) + s.W_atp_nernst)
@@ -24873,10 +24871,10 @@ def m84StepFromBranches (b : M84BranchState F) : M84CosmicQuantumOmniStep F :=
     W_atp_nernst := (e_ax1 - e_ax0) + b.Q_axon_chan
     W_ext_elec := ((e_el1 - e_el0) + (e_mp1 - e_mp0)) + (e_is1 - e_is0) + b.Q_joule_warm + b.Q_cold_damp_export }
 
-/-- **Theorem 84.1 (28-Domain Cosmic-to-Quantum Grand Unified First-Law Conservation Theorem)**:
-    Whenever each constituent sub-realm obeys its local operational energy law,
-    **global Cosmic-to-Quantum energy is conserved identically with zero unmodeled leak**:
-    `(m84TotalStored1 s - m84TotalStored0 s) + m84TotalOutputAndHeat s = m84TotalInputExergy s`! -/
+/-- **Theorem 84.1 (Multi-Port Partitioned Scalar Exergy Balance)**:
+    Whenever each of the 7 additive sub-ledgers satisfies its local balance equation,
+    the combined scalar balance holds identically:
+    `(m84TotalStored1 s - m84TotalStored0 s) + m84TotalOutputAndHeat s = m84TotalInputExergy s`. -/
 theorem invented_m84_cosmic_to_quantum_twenty_eight_domain_first_law_master
     (s : M84CosmicQuantumOmniStep F)
     (h_core : ((s.E_elec_1 - s.E_elec_0) + (s.E_mech_piezo_1 - s.E_mech_piezo_0)) +
@@ -24948,6 +24946,34 @@ theorem m84_derived_branch_first_law_step (b : M84BranchState F) :
       m84TotalInputExergy s :=
   invented_m84_cosmic_to_quantum_twenty_eight_domain_first_law_master
     (m84StepFromBranches b) rfl rfl rfl rfl rfl rfl rfl
+
+/-- **Graph-Coupled Exergy-Poynting Balance (`m84_graph_coupled_exergy_poynting_balance`)**:
+    Couples the `M84CosmicQuantumOmniStep` partitioned scalar exergy balance with a
+    KCL-consistent electrical network `(G : CircuitGraph V E, phi, i_net)` via
+    Core graph cohomology (`discrete_green_gauss`), proving that the edge-summed
+    Poynting power `dot (coboundary G phi) i_net` vanishes identically and preserves
+    the exact global exergy balance. -/
+theorem m84_graph_coupled_exergy_poynting_balance
+    {V E : Nat} (G : CircuitGraph V E)
+    (phi : Fin V → F) (i_net : Fin E → F)
+    (s : M84CosmicQuantumOmniStep F)
+    (h_kcl : ∀ v : Fin V, divergence G i_net v = 0)
+    (h_core : ((s.E_elec_1 - s.E_elec_0) + (s.E_mech_piezo_1 - s.E_mech_piezo_0)) +
+      (s.E_ising_1 - s.E_ising_0) + s.Q_joule_warm + s.Q_cold_damp_export = s.W_ext_elec)
+    (h_fredkin : s.E_fredkin_1 = s.E_fredkin_0)
+    (h_holo : s.E_holonomy_1 = s.E_holonomy_0)
+    (h_tether : s.W_orbital_climb + s.Q_tether_space_rad = s.W_solar_tether)
+    (h_sky : s.W_cold_sky_harv = s.W_sky_thermal_in)
+    (h_casimir : s.E_casimir_1 - s.E_casimir_0 = s.W_casimir_pump)
+    (h_axon : (s.E_axon_1 - s.E_axon_0) + s.Q_axon_chan = s.W_atp_nernst) :
+    (m84TotalStored1 s - m84TotalStored0 s) + m84TotalOutputAndHeat s +
+      dot (coboundary G phi) i_net = m84TotalInputExergy s := by
+  have h_tellegen : dot (coboundary G phi) i_net = 0 := by
+    rw [discrete_green_gauss G phi i_net]
+    exact dot_zero_right phi (divergence G i_net) h_kcl
+  rw [h_tellegen, add_zero]
+  exact invented_m84_cosmic_to_quantum_twenty_eight_domain_first_law_master
+    s h_core h_fredkin h_holo h_tether h_sky h_casimir h_axon
 
 /-- **Theorem 84.2 (Global Cosmic-to-Quantum Clausius Second-Law Positivity Across Multi-Bath Realms)**:
     Across ambient workbench `T_amb > 0`, sub-thermal cold-damping termination `0 < T_cold < T_amb`,

@@ -5141,8 +5141,11 @@ theorem omni_node_ambient_fourier_clausius_split
       mul_assoc (dt * G_amb) (T_ln - T_amb) (T_ln - T_amb)]
 
 /-- **Structure 48.1 (`OmniPhysicalMasterStep`)**:
-    Crowning 16-domain discrete Implicit-Midpoint & Discrete-Gradient step on electrical graph
-    `G_elec : CircuitGraph V E` and inter-component thermal graph `G_th : CircuitGraph E E_th`. -/
+    Edge-indexed additive discrete-gradient conservation ledger over an electrical graph
+    `G_elec : CircuitGraph V E` and an inter-component thermal graph `G_th : CircuitGraph E E_th`.
+    Rather than embedding 16 standalone PDE/device solvers, it records per-edge scalar energy
+    increments and dissipation terms coupled by KCL (`divergence`), KVL (`coboundary`), and
+    graph-level thermal conduction balances. -/
 structure OmniPhysicalMasterStep {V E E_th : Nat}
     (G_elec : CircuitGraph V E) (G_th : CircuitGraph E E_th) where
   dt             : F
@@ -5958,6 +5961,30 @@ def mkDerivedOmniPhysicalMasterStep
         _ = (Q_node e + q_mc e) + (-(q_mc e)) := by rw [h_q2]
         _ = Q_node e := by rw [← sub_eq_add_neg, add_sub_cancel]
     h_rad3d_nonneg := le_refl 0 }
+
+/-- **Cross-Module Coupling Lemma (`omni_coupled_w01_unified_em_conservation`)**:
+    Combines the `W01` nonlinear electromagnetic network step (`UnifiedElectromagneticStep`,
+    Theorem 16.1 `unified_electromagnetic_emergent_conservation`) with the `W02` multi-domain
+    additive discrete-gradient conservation ledger (`OmniPhysicalMasterStep`, Theorem 48.1
+    `omniphysical_master_first_law_conservation`) over a shared electrical graph
+    `G_elec : CircuitGraph V E`, proving exact joint energy conservation across both modules. -/
+theorem omni_coupled_w01_unified_em_conservation
+    {V E E_th T : Nat}
+    {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
+    (S_omni : OmniPhysicalMasterStep (F := F) G_elec G_th)
+    (S_em : UnifiedElectromagneticStep (F := F) (T := T) G_elec) :
+    (((omniTotalEnergy_1 S_omni - omniTotalEnergy_0 S_omni) + omniStepAmbientHeat S_omni + S_omni.Q_rad3d) +
+     ((((unifiedElectromagneticStored S_em.U_C S_em.U_L_hyst S_em.U_tx
+          S_em.vC_1 S_em.iL_1 S_em.z_1 S_em.iTx1_1 S_em.iTx2_1 -
+        unifiedElectromagneticStored S_em.U_C S_em.U_L_hyst S_em.U_tx
+          S_em.vC_0 S_em.iL_0 S_em.z_0 S_em.iTx1_0 S_em.iTx2_0) +
+       unifiedStepJoule S_em) +
+      unifiedStepDiodeDiss S_em) +
+     unifiedStepBarkhausen S_em)) =
+    omniStepExternalWork S_omni + unifiedStepSourceWork S_em := by
+  have h_omni := omniphysical_master_first_law_conservation S_omni
+  have h_em := unified_electromagnetic_emergent_conservation S_em
+  rw [h_omni, h_em]
 
 end OmniPhysicalMasterNetworkModule
 

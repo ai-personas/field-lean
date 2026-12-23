@@ -8863,10 +8863,10 @@ def m103BetheTreeRes (R_0 b : F) : Nat → F
   | 0 => 0
   | n + 1 => R_0 + (m103BetheTreeRes R_0 b n) / b
 
-/-- **Theorem 103.1 (Anomalous Fractal Resistance Scaling Between `2D` Sheets and `1D` Wires)**:
-    For any base resistance `0 < R_0`, one renormalization step of `3D` octant subdivision (`(1/2) R_0`),
-    `2D` square subdivision (`R_0`), Sierpiński triangle decimation (`(5/3) R_0`), and `1D` wire doubling
-    (`2 R_0`) obeys the strict hierarchy:
+/-- **Theorem 103.1 (Scalar Decimation-Factor Inequality Between `3D`, `2D`, Sierpiński `5/3`, and `1D` Factors)**:
+    For any positive base resistance `0 < R_0`, the four scalar one-step decimation factors
+    `(1/2) R_0` (`3D` octant reference), `R_0` (`2D` square reference), `(5/3) R_0` (Sierpiński
+    triangle decimation ratio), and `2 R_0` (`1D` wire doubling) obey the strict ordering:
     `((1 / 2) * R_0 < R_0) ∧ (R_0 < ((4 + 1) / 3) * R_0) ∧ (((4 + 1) / 3) * R_0 < 2 * R_0)`. -/
 theorem invented_m103_euclidean_integer_dimension_scaling_vs_fractal_anomalous_exponent
     {R_0 : F} (hR : (0 : F) < R_0) :
@@ -10610,11 +10610,13 @@ theorem invented_m106_diamond_rhombic_chain_two_site_compact_localized_flatband_
     exact OrderedField.mul_pos hc (add_pos hV2 hV2)
   exact ⟨h_hub, ⟨h_wB, h_wC⟩, h_en⟩
 
-/-- **Theorem 106.3 (Momentum-Space Bloch Flat-Band Zero-Group-Velocity Identity Across the Entire Brillouin Zone)**:
-    In Bloch momentum space parameterized by ANY `(cos_k, sin_k) ∈ F × F` (`1 + cos_k`, `sin_k`), the
-    `3 × 3` Diamond-lattice Bloch Laplacian acts on the polarization vector `(0, +1, -1)` as
-    `H_bloch(cos_k, sin_k) (0, 1, -1) = (0, 2 * c_0, -(2 * c_0)) = (2 * c_0) * (0, 1, -1)` —
-    **100% independent of `(cos_k, sin_k)` (`∂λ_flat / ∂k = 0`, exact zero group velocity `v_g = 0`!)**! -/
+/-- **Theorem 106.3 (Compact Localized State `[0, 1, -1]` Kernel Witness for Diamond-Lattice Bloch Matrix)**:
+    Checks the real and imaginary components of the `3 × 3` diamond-lattice Bloch Laplacian
+    acting on the compact localized state (`CLS`) polarization vector `(0, +1, -1)` for any
+    parameters `(cos_k, sin_k) ∈ F × F`. Because the two wing amplitudes destructively interfere
+    (`1 + (-1) = 0`), the eigenvalue `2 * c_0` is independent of `(cos_k, sin_k)`. See
+    `m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase` below for the full complex
+    `ComplexExt F` Bloch matrix formulation across arbitrary phase factors `z`. -/
 theorem invented_m106_bloch_flat_band_zero_group_velocity_dispersionless_identity
     (c_0 cos_k sin_k : F) :
     let vA : F := 0
@@ -10636,6 +10638,52 @@ theorem invented_m106_bloch_flat_band_zero_group_velocity_dispersionless_identit
   have h4 : 2 * c_0 * (-(1 : F)) - c_0 * (1 + cos_k) * 0 = (2 * c_0) * (-(1 : F)) := by
     rw [mul_zero, sub_zero]
   exact ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+
+/-- **Theorem 106.3b (Exact Complex Bloch Flat-Band Eigenvalue Across All Phases `z : ComplexExt F`)**:
+    For any real coupling `c_0 : F` and any complex Bloch phase factor `z : ComplexExt F`
+    (in particular every unit-circle phase `z = ⟨c, s⟩` with `c² + s² = 1` on the Brillouin
+    circle), let `w = ofReal 1 + z` be the complex inter-cell hopping factor `1 + e^{ik}`.
+    Then the `3 × 3` Hermitian diamond-lattice Bloch matrix
+    ```
+      [ 4 c₀          -c₀ w   -c₀ w ]
+      [ -c₀ conj(w)    2 c₀     0   ]
+      [ -c₀ conj(w)     0     2 c₀  ]
+    ```
+    acts on the compact localized state `v = (0, 1, -1)` in `(ComplexExt F)³` with exact
+    eigenvalue `ofReal (2 * c_0)`, completely independent of `z` (`∂λ / ∂k = 0`). -/
+theorem m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase
+    (c_0 : F) (z : ComplexExt F) :
+    let w : ComplexExt F := ComplexExt.add (ComplexExt.ofReal 1) z
+    let vA : ComplexExt F := ComplexExt.zero
+    let vB : ComplexExt F := ComplexExt.one
+    let vC : ComplexExt F := ComplexExt.neg ComplexExt.one
+    let lam : ComplexExt F := ComplexExt.ofReal (2 * c_0)
+    -- Row A:
+    (ComplexExt.sub (ComplexExt.mul (ComplexExt.ofReal (4 * c_0)) vA)
+       (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0) w) (ComplexExt.add vB vC)) =
+     ComplexExt.mul lam vA) ∧
+    -- Row B:
+    (ComplexExt.sub (ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) vB)
+       (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0) (ComplexExt.conj w)) vA) =
+     ComplexExt.mul lam vB) ∧
+    -- Row C:
+    (ComplexExt.sub (ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) vC)
+       (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0) (ComplexExt.conj w)) vA) =
+     ComplexExt.mul lam vC) := by
+  dsimp only []
+  refine ⟨?_, ?_, ?_⟩
+  · apply ComplexExt.ext <;>
+    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.add, ComplexExt.neg,
+          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
+          mul_zero, zero_mul, add_zero, zero_add, sub_zero, add_neg_cancel, neg_zero]
+  · apply ComplexExt.ext <;>
+    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.conj,
+          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
+          mul_zero, zero_mul, add_zero, sub_zero]
+  · apply ComplexExt.ext <;>
+    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.conj, ComplexExt.neg,
+          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
+          mul_zero, zero_mul, add_zero, sub_zero, neg_zero]
 
 /-- **Theorem 106.4 (Disjoint-Cell Compact Localized States Form an Orthogonal Zero-Crosstalk `N`-Cell Register)**:
     Two `CLS` states localized in distinct cells `k_1 ≠ k_2` (`k_1, k_2 : Fin N`) have identically zero
