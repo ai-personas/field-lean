@@ -1130,7 +1130,7 @@ structure lift07_ZCSShuttleStep {R : Type u} (C : m177_CommRingCore R) (C1 C2 L_
   h_commutate : phase2.i_pk = phase1.i_pk
   h_zcs       : phase2.i_end = C.zero
 
-/-- Scaled quadratic energy `2 * (1/2 * K * x^2) = K * x^2` over any `m177_CommRingCore R`. -/
+/-- Doubled quadratic energy `2E = 2 * (1/2 * K * x^2) = K * x^2` over any `m177_CommRingCore R`. -/
 def lift07_scaledEnergy {R : Type u} (C : m177_CommRingCore R) (K x : R) : R :=
   C.mul K (lift07_sq C x)
 
@@ -1516,20 +1516,59 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
 
 
 
+/-- `Lift07`-local `2×2` ABCD transmission-matrix representation over `m177_CommRingCore R`
+    (distinct domain structure from `Lift01` tuple form). -/
+structure lift07_TwoPortABCD {R : Type u} (_C : m177_CommRingCore R) where
+  A : R
+  B : R
+  C_entry : R
+  D : R
+
+/-- Determinant `AD - BC` of a `lift07_TwoPortABCD` network. -/
+def lift07_abcdDet {R : Type u} (C : m177_CommRingCore R) (M : lift07_TwoPortABCD C) : R :=
+  C.sub (C.mul M.A M.D) (C.mul M.B M.C_entry)
+
+/-- Cascade matrix product `M1 · M2` of two `lift07_TwoPortABCD` networks. -/
+def lift07_abcdMul {R : Type u} (C : m177_CommRingCore R)
+    (M1 M2 : lift07_TwoPortABCD C) : lift07_TwoPortABCD C where
+  A := C.add (C.mul M1.A M2.A) (C.mul M1.B M2.C_entry)
+  B := C.add (C.mul M1.A M2.B) (C.mul M1.B M2.D)
+  C_entry := C.add (C.mul M1.C_entry M2.A) (C.mul M1.D M2.C_entry)
+  D := C.add (C.mul M1.C_entry M2.B) (C.mul M1.D M2.D)
+
+/-- Multiplicativity of the `lift07_TwoPortABCD` determinant under cascade composition
+    over any commutative ring `m177_CommRingCore R`. -/
+theorem lift07_abcd_det_mul {R : Type u} (C : m177_CommRingCore R)
+    (M1 M2 : lift07_TwoPortABCD C) :
+    lift07_abcdDet C (lift07_abcdMul C M1 M2) =
+      C.mul (lift07_abcdDet C M1) (lift07_abcdDet C M2) :=
+  lift01_abcd_cascade_det_conservation C M1.A M1.B M1.C_entry M1.D M2.A M2.B M2.C_entry M2.D
+
 /-- **Lift07 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
-    Demonstrates order-free `2×2` ABCD cascade determinant conservation and zero-loss
-    ring identities across `[OrderedField F]` (via `lift_orderedFieldToCommRingCore F`),
-    `GF5`, and `ComplexExt F`. -/
+    Demonstrates order-free `2×2` ABCD cascade determinant conservation
+    (`det(M₁ · M₂) = det(M₁) · det(M₂)`) and zero-loss doubled-energy
+    ring identities (`2E = L · 0² = 0`) across `[OrderedField F]`
+    (via `lift_orderedFieldToCommRingCore F`), `GF5`, and `ComplexExt F`. -/
 theorem lift07_orderedField_bridge_and_duality_transfer
     (F : Type u) [OrderedField F]
-    (L_F : F) (L_C : ComplexExt F) (L_5 : GF5) :
+    (L_F : F) (M1_F M2_F : lift07_TwoPortABCD (lift_orderedFieldToCommRingCore F))
+    (L_C : ComplexExt F) (M1_C M2_C : lift07_TwoPortABCD (univNoFToCommRingCore (ComplexExt F)))
+    (L_5 : GF5) (M1_5 M2_5 : lift07_TwoPortABCD univGF5CommRingCore) :
     let CF := lift_orderedFieldToCommRingCore F
     let CC := univNoFToCommRingCore (ComplexExt F)
     let C5 := univGF5CommRingCore
-    (lift07_scaledEnergy CF L_F CF.zero = CF.zero) ∧
-    (lift07_scaledEnergy C5 L_5 C5.zero = C5.zero) ∧
-    (lift07_scaledEnergy CC L_C CC.zero = CC.zero) := by
-  refine ⟨?_, ?_, ?_⟩
+    (lift07_abcdDet CF (lift07_abcdMul CF M1_F M2_F) =
+       CF.mul (lift07_abcdDet CF M1_F) (lift07_abcdDet CF M2_F) ∧
+     lift07_scaledEnergy CF L_F CF.zero = CF.zero) ∧
+    (lift07_abcdDet C5 (lift07_abcdMul C5 M1_5 M2_5) =
+       C5.mul (lift07_abcdDet C5 M1_5) (lift07_abcdDet C5 M2_5) ∧
+     lift07_scaledEnergy C5 L_5 C5.zero = C5.zero) ∧
+    (lift07_abcdDet CC (lift07_abcdMul CC M1_C M2_C) =
+       CC.mul (lift07_abcdDet CC M1_C) (lift07_abcdDet CC M2_C) ∧
+     lift07_scaledEnergy CC L_C CC.zero = CC.zero) := by
+  refine ⟨⟨lift07_abcd_det_mul _ M1_F M2_F, ?_⟩,
+          ⟨lift07_abcd_det_mul _ M1_5 M2_5, ?_⟩,
+          ⟨lift07_abcd_det_mul _ M1_C M2_C, ?_⟩⟩
   · show (lift_orderedFieldToCommRingCore F).mul L_F
       ((lift_orderedFieldToCommRingCore F).mul _ _) = _
     rw [lift_ring_mul_zero, lift_ring_mul_zero]

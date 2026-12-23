@@ -860,20 +860,33 @@ theorem lift05_multi_carrier_simulator_synthesis
 
 
 /-- **Lift05 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
-    Instantiates the order-free `m177_CommRingCore` conservation identity simultaneously
-    on `[OrderedField F]` via `lift_orderedFieldToCommRingCore F`, `GF5`, and `ComplexExt F`. -/
+    Instantiates the order-free `m177_CommRingCore` multi-step telescoping energy
+    conservation law (`(U N - U 0) + Σ dJ = Σ dW`) simultaneously on `[OrderedField F]`
+    via `lift_orderedFieldToCommRingCore F`, `GF5`, and `ComplexExt F`. -/
 theorem lift05_orderedField_bridge_and_duality_transfer
     (F : Type u) [OrderedField F]
-    (a b : F) (za zb : ComplexExt F) (g1 g2 : GF5) :
+    (N : Nat)
+    (UF dJF dWF : Nat → F)
+    (hF : ∀ k : Nat, (lift_orderedFieldToCommRingCore F).add
+      ((lift_orderedFieldToCommRingCore F).sub (UF (k + 1)) (UF k)) (dJF k) = dWF k)
+    (UC dJC dWC : Nat → ComplexExt F)
+    (hC : ∀ k : Nat, (univNoFToCommRingCore (ComplexExt F)).add
+      ((univNoFToCommRingCore (ComplexExt F)).sub (UC (k + 1)) (UC k)) (dJC k) = dWC k)
+    (U5 dJ5 dW5 : Nat → GF5)
+    (h5 : ∀ k : Nat, univGF5CommRingCore.add
+      (univGF5CommRingCore.sub (U5 (k + 1)) (U5 k)) (dJ5 k) = dW5 k) :
     let CF := lift_orderedFieldToCommRingCore F
     let CC := univNoFToCommRingCore (ComplexExt F)
     let C5 := univGF5CommRingCore
-    (CF.mul (CF.neg a) b = CF.neg (CF.mul a b)) ∧
-    (C5.mul (C5.neg g1) g2 = C5.neg (C5.mul g1 g2)) ∧
-    (CC.mul (CC.neg za) zb = CC.neg (CC.mul za zb)) :=
-  ⟨lift_ring_neg_mul _ a b,
-   lift_ring_neg_mul _ g1 g2,
-   lift_ring_neg_mul _ za zb⟩
+    (CF.add (CF.sub (UF N) (UF 0)) (lift05_cumTrajectorySum CF dJF N) =
+      lift05_cumTrajectorySum CF dWF N) ∧
+    (C5.add (C5.sub (U5 N) (U5 0)) (lift05_cumTrajectorySum C5 dJ5 N) =
+      lift05_cumTrajectorySum C5 dW5 N) ∧
+    (CC.add (CC.sub (UC N) (UC 0)) (lift05_cumTrajectorySum CC dJC N) =
+      lift05_cumTrajectorySum CC dWC N) :=
+  ⟨lift05_simulator_trajectory_conservation (lift_orderedFieldToCommRingCore F) N UF dJF dWF hF,
+   lift05_simulator_trajectory_conservation univGF5CommRingCore N U5 dJ5 dW5 h5,
+   lift05_simulator_trajectory_conservation (univNoFToCommRingCore (ComplexExt F)) N UC dJC dWC hC⟩
 
 
 end AxiomaticCircuits

@@ -1019,8 +1019,8 @@ theorem lift09_slice_master_synthesis
 
 
 /-- **Lift09 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
-    Demonstrates Boucherot reactive-power duality and ensemble cancellation across
-    `[OrderedField F]` (via `lift_orderedFieldToCommRingCore F`), `GF5`, and `ComplexExt F`. -/
+    Demonstrates Boucherot reactive-power duality across `[OrderedField F]`
+    (via `lift_orderedFieldToCommRingCore F`), `GF5`, and `ComplexExt F`. -/
 theorem lift09_orderedField_bridge_and_duality_transfer
     (F : Type u) [OrderedField F]
     (p qL qC v iL iC : F) (hF : qL + qC = OrderedField.zero)

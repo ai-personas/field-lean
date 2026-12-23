@@ -647,7 +647,8 @@ def lift10_SyncMixedSignalIrECat {R : Type u} (C : m177_CommRingCore R) : m177_E
   assoc := fun _ _ _ => ⟨fun _ _ => rfl, C.mul_assoc _ _ _, C.add_assoc _ _ _,
                          C.add_assoc _ _ _, C.add_assoc _ _ _, C.add_assoc _ _ _⟩
 
-/-- `EFunctor`: `StockNet → CotsNet` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `StockNet → CotsNet` over any commutative ring `C`
+    (preserves matched `s12`/`s21` scattering entries and additive BOM/cost tags). -/
 def lift10_stockToCotsF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_StockNetECat C) (lift10_CotsNetECat C) where
   obj := fun x => x
@@ -656,7 +657,8 @@ def lift10_stockToCotsF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨rfl, rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨rfl, (C.add_zero _).symm, (C.add_zero _).symm, rfl⟩
 
-/-- `EFunctor`: `CotsNet → FabBundle` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `CotsNet → FabBundle` over any commutative ring `C`
+    (forwards `sMat`, `layoutWidth`, `cuPreabsorbed`, and `bomCost`). -/
 def lift10_cotsToFabF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_CotsNetECat C) (lift10_FabBundleECat C) where
   obj := fun x => x
@@ -665,7 +667,8 @@ def lift10_cotsToFabF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨rfl, rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨rfl, rfl, rfl, rfl⟩
 
-/-- `EFunctor`: `FabBundle → MonoidalCellIR` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `FabBundle → MonoidalCellIR` over any commutative ring `C`
+    (maps abstract `boxWidth` into `pcbWidthMm`/`gdsWidthNm` metadata fields; not physical DRC). -/
 def lift10_fabToCellIRF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_FabBundleECat C) (lift10_MonoidalCellIRECat C) where
   obj := fun x => x
@@ -674,7 +677,8 @@ def lift10_fabToCellIRF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨rfl, rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨rfl, rfl, rfl, rfl⟩
 
-/-- `EFunctor`: `MonoidalCellIR → PcbGerber` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `MonoidalCellIR → PcbGerber` over any commutative ring `C`
+    (abstract scattering/metadata projection; does not emit Gerber RS-274X geometry). -/
 def lift10_cellIRToPcbF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_PcbGerberECat C) where
   obj := fun x => x
@@ -683,7 +687,8 @@ def lift10_cellIRToPcbF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨rfl, rfl, rfl⟩
 
-/-- `EFunctor`: `MonoidalCellIR → CmosGdsii` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `MonoidalCellIR → CmosGdsii` over any commutative ring `C`
+    (abstract scattering/metadata projection; does not perform physical GDSII DRC/LVS signoff). -/
 def lift10_cellIRToGdsF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_CmosGdsiiECat C) where
   obj := fun x => x
@@ -692,7 +697,8 @@ def lift10_cellIRToGdsF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨rfl, rfl, rfl⟩
 
-/-- `EFunctor`: `MonoidalCellIR → SyncMixedSignalIr` over any commutative ring `C`. -/
+/-- Algebraic `EFunctor`: `MonoidalCellIR → SyncMixedSignalIr` over any commutative ring `C`
+    (carries identity RTL map and `s21` gain/width metadata). -/
 def lift10_cellIRToSyncIrF {R : Type u} (C : m177_CommRingCore R) :
     m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_SyncMixedSignalIrECat C) where
   obj := fun x => x
@@ -701,10 +707,11 @@ def lift10_cellIRToSyncIrF {R : Type u} (C : m177_CommRingCore R) :
   map_id := fun _ => ⟨fun _ _ => rfl, rfl, rfl, rfl, rfl, rfl⟩
   map_comp := fun _ _ => ⟨fun _ _ => rfl, rfl, (C.add_zero _).symm, rfl, rfl, (C.add_zero _).symm⟩
 
-/-- **Weil 2-Jet Tolerance-Carrying Foundry Pipeline `EFunctor` Theorem**:
-    Instantiating the entire `Stock → COTS → FabBundle → MonoidalCellIR → (Gerber, GDSII, SyncMixedSignalIr)`
-    pipeline at `C := disc_ringJet2CommRingCore C_base` preserves composition and identities
-    exactly with zero axioms, carrying first- and second-order manufacturing tolerances! -/
+/-- **Weil 2-Jet `R[ε]/(ε³)` Sensitivity-Matrix Pipeline `EFunctor` Composition Law**:
+    Instantiating the algebraic `Stock → COTS → FabBundle → MonoidalCellIR → (Gerber, GDSII, SyncMixedSignalIr)`
+    metadata/scattering pipeline at `C := disc_ringJet2CommRingCore C_base` preserves
+    2-jet `R[ε]/(ε³)` composition up to `ECat` equivalence (this is an algebraic functor
+    law, not physical GDSII DRC/LVS signoff). -/
 theorem lift10_jet2_foundry_pipeline_functor_law {R : Type u} (C_base : m177_CommRingCore R)
     (f g : lift10_StockNetHom (disc_ringJet2CommRingCore C_base)) :
     let CJ := disc_ringJet2CommRingCore C_base
@@ -917,11 +924,25 @@ theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : m177_Com
   dsimp only
   rw [lift01_abcd_cascade_det_conservation C a1 b1 c1 d1 a2 b2 c2 d2, h1, h2, C.one_mul]
 
-/-- Order-free 4-wire Kelvin sense lead-resistance annihilation over `m177_CommRingCore R`. -/
+/-- Order-free 4-wire Kelvin sense lead-resistance annihilation in the ideal `iSense = 0`
+    limit over `m177_CommRingCore R` (finite-impedance error is modeled by
+    `lift10_kelvin_4wire_finite_isense_error_ring`). -/
 theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRingCore R)
     (vDut iSense rL1 rL2 : R) (hi : iSense = C.zero) :
     C.add vDut (C.mul iSense (C.add rL1 rL2)) = vDut := by
   rw [hi, lift_ring_zero_mul, C.add_zero]
+
+/-- Order-free 4-wire Kelvin finite input-impedance sense-current error law:
+    with `vMeas = vDut + iSense * (rL1 + rL2)`, the measurement offset equals
+    `iSense * (rL1 + rL2)`, reducing to `0` at the ideal `iSense = 0` limit. -/
+theorem lift10_kelvin_4wire_finite_isense_error_ring {R : Type u} (C : m177_CommRingCore R)
+    (vDut iSense rL1 rL2 : R) :
+    let vMeas := C.add vDut (C.mul iSense (C.add rL1 rL2))
+    C.sub vMeas vDut = C.mul iSense (C.add rL1 rL2) ∧
+    (iSense = C.zero → vMeas = vDut) := by
+  refine ⟨?_, fun hi => lift10_kelvin_4wire_zero_lead_error_ring C vDut iSense rL1 rL2 hi⟩
+  dsimp only
+  rw [C.add_comm vDut (C.mul iSense (C.add rL1 rL2)), lift01_ring_add_sub_cancel]
 
 
 end AxiomaticCircuits

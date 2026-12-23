@@ -615,22 +615,54 @@ theorem lift02_slice2_multi_carrier_synthesis
 
 
 /-- **Lift02 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
-    Demonstrates that the order-free algebraic ring identity (`sq x = 0 ↔ x = 0` on fields,
-    and Wheatstone/ABCD balance) lifts via `lift_orderedFieldToCommRingCore F` on
-    `[OrderedField F]` and simultaneously instantiates on `GF5` (char 5) and `ComplexExt F`
-    (`i² = -1`), where no compatible `OrderedField` exists. -/
+    Demonstrates that the order-free integral-domain square-free law (`x² = 0 ↔ x = 0`)
+    and Wheatstone cross-nullity (`R₁R₄ - R₂R₃ = 0 ↔ R₁R₄ = R₂R₃`) recover `[OrderedField F]`
+    via `lift_orderedFieldToCommRingCore F` and simultaneously instantiate on `GF5` (char 5)
+    and `ComplexExt F` (`i² = -1`), where no compatible `OrderedField` exists. -/
 theorem lift02_orderedField_bridge_and_duality_transfer
     (F : Type u) [OrderedField F]
-    (a b : F) (z : ComplexExt F) (g : GF5) :
+    (x : F) (R1 R2 R3 R4 : F)
+    (z1 z2 z3 z4 : ComplexExt F)
+    (g g1 g2 g3 g4 : GF5) :
     let CF := lift_orderedFieldToCommRingCore F
     let CC := univNoFToCommRingCore (ComplexExt F)
     let C5 := univGF5CommRingCore
-    (CF.mul a CF.zero = CF.zero ∧ CF.mul CF.zero b = CF.zero) ∧
-    (C5.sub g g = C5.zero ∧ C5.mul g C5.zero = C5.zero) ∧
-    (CC.mul z CC.zero = CC.zero ∧ CC.sub z z = CC.zero) :=
-  ⟨⟨lift_ring_mul_zero _ a, lift_ring_zero_mul _ b⟩,
-   ⟨lift_ring_sub_self _ g, lift_ring_mul_zero _ g⟩,
-   ⟨lift_ring_mul_zero _ z, lift_ring_sub_self _ z⟩⟩
+    ((CF.mul x x = CF.zero ↔ x = CF.zero) ∧
+     (CF.sub (CF.mul R1 R4) (CF.mul R2 R3) = CF.zero ↔ CF.mul R1 R4 = CF.mul R2 R3)) ∧
+    ((C5.mul g g = C5.zero ↔ g = C5.zero) ∧
+     (C5.sub (C5.mul g1 g4) (C5.mul g2 g3) = C5.zero ↔ C5.mul g1 g4 = C5.mul g2 g3)) ∧
+    (CC.sub (CC.mul z1 z4) (CC.mul z2 z3) = CC.zero ↔ CC.mul z1 z4 = CC.mul z2 z3) := by
+  refine ⟨⟨?_, lift01_wheatstone_det_balance (lift_orderedFieldToCommRingCore F) R1 R2 R3 R4⟩,
+          ⟨?_, lift01_wheatstone_det_balance univGF5CommRingCore g1 g2 g3 g4⟩,
+          lift01_wheatstone_det_balance (univNoFToCommRingCore (ComplexExt F)) z1 z2 z3 z4⟩
+  · constructor
+    · intro h
+      have hx_ne : ∀ hne : x ≠ OrderedField.zero, False := fun hne => by
+        have h1 : OrderedField.one = OrderedField.zero :=
+          calc OrderedField.one
+            _ = x * OrderedField.inv x := (OrderedField.mul_inv_cancel x hne).symm
+            _ = OrderedField.one * (x * OrderedField.inv x) := (OrderedField.one_mul _).symm
+            _ = (OrderedField.inv x * x) * (x * OrderedField.inv x) := by
+                rw [OrderedField.inv_mul_cancel x hne]
+            _ = OrderedField.inv x * ((x * x) * OrderedField.inv x) := by
+                rw [OrderedField.mul_assoc, ← OrderedField.mul_assoc x x (OrderedField.inv x)]
+            _ = OrderedField.inv x * (OrderedField.zero * OrderedField.inv x) := by rw [h]
+            _ = OrderedField.zero := by
+                rw [lift_ring_zero_mul (lift_orderedFieldToCommRingCore F),
+                    lift_ring_mul_zero (lift_orderedFieldToCommRingCore F)]
+        exact OrderedField.lt_irrefl OrderedField.zero
+          (h1 ▸ OrderedField.zero_lt_one)
+      cases OrderedField.lt_trichotomy x OrderedField.zero with
+      | inl hlt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl OrderedField.zero (hz ▸ hlt)))
+      | inr hor =>
+        cases hor with
+        | inl heq => exact heq
+        | inr hgt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl OrderedField.zero (hz ▸ hgt)))
+    · intro hx
+      change x * x = OrderedField.zero
+      rw [hx]
+      exact lift_ring_mul_zero (lift_orderedFieldToCommRingCore F) OrderedField.zero
+  · cases g <;> decide
 
 
 end AxiomaticCircuits
