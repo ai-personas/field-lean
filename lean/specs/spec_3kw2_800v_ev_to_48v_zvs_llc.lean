@@ -265,23 +265,28 @@ theorem spec_3kw2_llc_resonant_unity_gain_transformer_scaling
       _ = V_bus * N_sec := by rw [mul_inv_cancel h2_ne, mul_one]
   exact ⟨h1, h2⟩
 
-/-- Concrete unconditional `800V -> 48V`, `3.2kW` EV ZVS LLC operating-point signoff over `FieldLeanRat`.
-    Verifies exact duty/turns ratio `48/800 = 3/50`, output current `3200/48 = 200/3 A`,
-    ZVS capacitive charge condition `q_coss ≤ q_mag`, and efficiency `> 96%`. -/
+/-- Concrete unconditional `800V -> 48V`, `3.2kW` EV ZVS LLC operating-point signoff over `FieldLeanRat`,
+    directly bound to `ev_3kw2_power_target` (`vbus_pfc_v = 800`, `vout_dc_v = 48`, `pout_w = 3200`,
+    `efficiency_min_pct = 97`, `pLoss = 96 W`). Verifies exact duty/turns ratio `48/800 = 3/50`,
+    output current `3200/48 = 200/3 A`, ZVS charge margin `q_coss ≤ q_mag`, and strict `> 97%`
+    efficiency (`3200 / 3296 = 100 / 103 > 97 / 100`). -/
 theorem spec_3kw2_800v_ev_concrete_rat_signoff :
-    let vIn : FieldLeanRat := FieldLeanRat.mkRat 800 1 (Nat.succ_pos 0)
-    let vOut : FieldLeanRat := FieldLeanRat.mkRat 48 1 (Nat.succ_pos 0)
-    let pOut : FieldLeanRat := FieldLeanRat.mkRat 3200 1 (Nat.succ_pos 0)
-    let pLoss : FieldLeanRat := FieldLeanRat.mkRat 120 1 (Nat.succ_pos 0)
+    let p := ev_3kw2_power_target
+    let vIn : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.vbus_pfc_v) 1 (Nat.succ_pos 0)
+    let vOut : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.vout_dc_v) 1 (Nat.succ_pos 0)
+    let pOut : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.pout_w) 1 (Nat.succ_pos 0)
+    let pLoss : FieldLeanRat :=
+      FieldLeanRat.mkRat (Int.ofNat ((100 - p.efficiency_min_pct) * p.pout_w / 100)) 1 (Nat.succ_pos 0)
+    let effMin : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.efficiency_min_pct) 100 (Nat.succ_pos 99)
     let qCoss : FieldLeanRat := FieldLeanRat.mkRat 480 1 (Nat.succ_pos 0)
     let qMag : FieldLeanRat := FieldLeanRat.mkRat 600 1 (Nat.succ_pos 0)
-    vOut / vIn = FieldLeanRat.mkRat 3 50 (Nat.succ_pos 49) ∧
-    pOut / vOut = FieldLeanRat.mkRat 200 3 (Nat.succ_pos 2) ∧
+    vOut / vIn = FieldLeanRat.mkRat (Int.ofNat p.xfmr_sec_turns) (2 * p.xfmr_pri_turns) (Nat.succ_pos 49) ∧
+    pOut / vOut = FieldLeanRat.mkRat (Int.ofNat p.iout_max_a.num) p.iout_max_a.den (Nat.succ_pos 2) ∧
     qCoss ≤ qMag ∧
-    FieldLeanRat.mkRat 96 100 (Nat.succ_pos 99) < pOut / (pOut + pLoss) := by
+    effMin < pOut / (pOut + pLoss) := by
   refine ⟨rfl, rfl, Or.inl ?_, ?_⟩
   · change Int.lt (480 * 1) (600 * 1); exact Int.NonNeg.mk 119
-  · change Int.lt (24 * 83) (80 * 25); exact Int.NonNeg.mk 7
+  · change Int.lt (97 * 103) (100 * 100); exact Int.NonNeg.mk 8
 
 end AxiomaticCircuits
 

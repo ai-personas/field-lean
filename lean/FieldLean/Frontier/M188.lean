@@ -9138,13 +9138,20 @@ private theorem p188_mem_sortIntervalsByLeft (y : Nat × Nat) :
        | head => exact h1.mpr (Or.inl rfl)
        | tail _ htl => exact h1.mpr (Or.inr (h2.mpr htl))⟩
 
-/-- Constructive greedy Left-Edge track-assignment over a pre-sorted list of intervals. -/
-def m188_assignSortedTracks (dMin : Nat) : List (Nat × Nat) → List (List (Nat × Nat))
-  | [] => []
-  | iv :: rest => m188_insertIntoTracks dMin iv (m188_assignSortedTracks dMin rest)
+/-- Forward-sweeping greedy Left-Edge accumulator over a list sorted by ascending left coordinate:
+    processes intervals strictly left-to-right (`acc ↦ m188_insertIntoTracks dMin iv acc`). -/
+def m188_assignSortedTracksAcc (dMin : Nat) :
+    List (List (Nat × Nat)) → List (Nat × Nat) → List (List (Nat × Nat))
+  | acc, [] => acc
+  | acc, iv :: rest => m188_assignSortedTracksAcc dMin (m188_insertIntoTracks dMin iv acc) rest
+
+/-- Constructive greedy Left-Edge track-assignment over a pre-sorted list of intervals
+    (true ascending left-to-right sweep starting from `[]`). -/
+def m188_assignSortedTracks (dMin : Nat) (ivs : List (Nat × Nat)) : List (List (Nat × Nat)) :=
+  m188_assignSortedTracksAcc dMin [] ivs
 
 /-- Constructive greedy Left-Edge channel track-assignment: sorts intervals by non-decreasing
-    left endpoint before greedy conflict-free track packing. -/
+    left endpoint before forward left-to-right conflict-free track packing. -/
 def m188_assignLeftEdgeTracks (dMin : Nat) (ivs : List (Nat × Nat)) : List (List (Nat × Nat)) :=
   m188_assignSortedTracks dMin (m188_sortIntervalsByLeft ivs)
 
@@ -9176,17 +9183,24 @@ private theorem p188_insertIntoTracks_preserves (dMin : Nat) (iv : Nat × Nat) :
         exact p188_insertIntoTracks_preserves dMin iv rest
           (fun t ht => hok t (List.Mem.tail _ ht)) tr hrest
 
-private theorem p188_assignSortedTracks_pairwise_disjoint (dMin : Nat) :
-    ∀ (ivs : List (Nat × Nat)) (tr : List (Nat × Nat)),
-      tr ∈ m188_assignSortedTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr
-  | [], _, htr => nomatch htr
-  | iv :: rest, tr, htr =>
-    p188_insertIntoTracks_preserves dMin iv (m188_assignSortedTracks dMin rest)
-      (p188_assignSortedTracks_pairwise_disjoint dMin rest) tr htr
+private theorem p188_assignSortedTracksAcc_pairwise_disjoint (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (acc : List (List (Nat × Nat))),
+      (∀ tr, tr ∈ acc → m188_trackPairwiseDisjoint dMin tr) →
+      ∀ (tr : List (Nat × Nat)),
+        tr ∈ m188_assignSortedTracksAcc dMin acc ivs → m188_trackPairwiseDisjoint dMin tr
+  | [], _acc, hacc, tr, htr => hacc tr htr
+  | iv :: rest, acc, hacc, tr, htr =>
+    p188_assignSortedTracksAcc_pairwise_disjoint dMin rest (m188_insertIntoTracks dMin iv acc)
+      (p188_insertIntoTracks_preserves dMin iv acc hacc) tr htr
+
+private theorem p188_assignSortedTracks_pairwise_disjoint (dMin : Nat)
+    (ivs : List (Nat × Nat)) (tr : List (Nat × Nat))
+    (htr : tr ∈ m188_assignSortedTracks dMin ivs) : m188_trackPairwiseDisjoint dMin tr :=
+  p188_assignSortedTracksAcc_pairwise_disjoint dMin ivs [] (fun _ h => nomatch h) tr htr
 
 /-- **Constructive Greedy Left-Edge Soundness**: every track emitted by
-    `m188_assignLeftEdgeTracks` (after left-endpoint sorting) contains strictly pairwise
-    `dMin`-separated disjoint intervals (100% zero-axiom). -/
+    `m188_assignLeftEdgeTracks` (after left-endpoint sorting and left-to-right track sweep)
+    contains strictly pairwise `dMin`-separated disjoint intervals (100% zero-axiom). -/
 theorem m188_assignLeftEdgeTracks_pairwise_disjoint (dMin : Nat) :
     ∀ (ivs : List (Nat × Nat)) (tr : List (Nat × Nat)),
       tr ∈ m188_assignLeftEdgeTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr :=
@@ -9216,15 +9230,24 @@ private theorem p188_insertIntoTracks_total_count (dMin : Nat) (iv : Nat × Nat)
       rw [p188_insertIntoTracks_total_count dMin iv rest]
       exact (Nat.add_assoc _ _ 1).symm
 
-private theorem p188_assignSortedTracks_total_count (dMin : Nat) :
-    ∀ (ivs : List (Nat × Nat)),
-      m188_totalAssignedIntervals (m188_assignSortedTracks dMin ivs) = ivs.length
-  | [] => rfl
-  | iv :: rest => by
-    unfold m188_assignSortedTracks
-    rw [p188_insertIntoTracks_total_count dMin iv (m188_assignSortedTracks dMin rest),
-        p188_assignSortedTracks_total_count dMin rest]
-    rfl
+private theorem p188_assignSortedTracksAcc_total_count (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (acc : List (List (Nat × Nat))),
+      m188_totalAssignedIntervals (m188_assignSortedTracksAcc dMin acc ivs) =
+        m188_totalAssignedIntervals acc + ivs.length
+  | [], acc => (Nat.add_zero _).symm
+  | iv :: rest, acc => by
+    unfold m188_assignSortedTracksAcc
+    rw [p188_assignSortedTracksAcc_total_count dMin rest (m188_insertIntoTracks dMin iv acc),
+        p188_insertIntoTracks_total_count dMin iv acc]
+    show (m188_totalAssignedIntervals acc + 1) + rest.length =
+      m188_totalAssignedIntervals acc + (rest.length + 1)
+    rw [Nat.add_assoc, Nat.add_comm 1 rest.length]
+
+private theorem p188_assignSortedTracks_total_count (dMin : Nat) (ivs : List (Nat × Nat)) :
+    m188_totalAssignedIntervals (m188_assignSortedTracks dMin ivs) = ivs.length := by
+  unfold m188_assignSortedTracks
+  rw [p188_assignSortedTracksAcc_total_count dMin ivs []]
+  exact Nat.zero_add ivs.length
 
 /-- **Constructive Greedy Left-Edge Completeness**: the total number of intervals placed across
     all tracks by `m188_assignLeftEdgeTracks` equals `ivs.length` (zero dropped or duplicated nets). -/
@@ -9267,18 +9290,107 @@ private theorem p188_insertIntoTracks_mem (dMin : Nat) (iv : Nat × Nat) :
           obtain ⟨tr0, htr0, hx0⟩ := hex
           exact Or.inr ⟨tr0, List.Mem.tail _ htr0, hx0⟩
 
-private theorem p188_assignSortedTracks_well_formed (dMin : Nat) :
-    ∀ (ivs : List (Nat × Nat)),
-      (∀ iv ∈ ivs, iv.1 ≤ iv.2) →
-      ∀ tr ∈ m188_assignSortedTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2
-  | [], _, _, htr, _, _ => nomatch htr
-  | hd :: rest, hwf, tr, htr, x, hx => by
-    cases p188_insertIntoTracks_mem dMin hd (m188_assignSortedTracks dMin rest) tr htr x hx with
-    | inl heq => rw [heq]; exact hwf hd (List.Mem.head _)
-    | inr hex =>
-      obtain ⟨tr0, htr0, hx0⟩ := hex
-      exact p188_assignSortedTracks_well_formed dMin rest
-        (fun iv hiv => hwf iv (List.Mem.tail _ hiv)) tr0 htr0 x hx0
+private theorem p188_insertIntoTracks_mem_complete (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      (∃ tr, tr ∈ m188_insertIntoTracks dMin iv tracks ∧ iv ∈ tr) ∧
+      (∀ tr0, tr0 ∈ tracks → ∀ x, x ∈ tr0 →
+        ∃ tr, tr ∈ m188_insertIntoTracks dMin iv tracks ∧ x ∈ tr)
+  | [] =>
+    ⟨⟨[iv], List.Mem.head _, List.Mem.head _⟩, fun _ h => nomatch h⟩
+  | hd :: rest => by
+    unfold m188_insertIntoTracks
+    cases hfit : m188_fitsTrack dMin iv hd with
+    | true =>
+      refine ⟨⟨iv :: hd, List.Mem.head _, List.Mem.head _⟩, ?_⟩
+      intro tr0 htr0 x hx
+      cases htr0 with
+      | head => exact ⟨iv :: hd, List.Mem.head _, List.Mem.tail _ hx⟩
+      | tail _ htl => exact ⟨tr0, List.Mem.tail _ htl, hx⟩
+    | false =>
+      have ih := p188_insertIntoTracks_mem_complete dMin iv rest
+      obtain ⟨⟨trIv, htrIv, hiv⟩, hkeep⟩ := ih
+      refine ⟨⟨trIv, List.Mem.tail _ htrIv, hiv⟩, ?_⟩
+      intro tr0 htr0 x hx
+      cases htr0 with
+      | head => exact ⟨hd, List.Mem.head _, hx⟩
+      | tail _ htl =>
+        obtain ⟨tr', htr', hx'⟩ := hkeep tr0 htl x hx
+        exact ⟨tr', List.Mem.tail _ htr', hx'⟩
+
+private theorem p188_assignSortedTracksAcc_mem_iff (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (acc : List (List (Nat × Nat))) (x : Nat × Nat),
+      (∃ tr, tr ∈ m188_assignSortedTracksAcc dMin acc ivs ∧ x ∈ tr) ↔
+        ((∃ tr0, tr0 ∈ acc ∧ x ∈ tr0) ∨ x ∈ ivs)
+  | [], acc, x =>
+    ⟨fun h => Or.inl h, fun h => match h with | Or.inl ha => ha | Or.inr hnil => nomatch hnil⟩
+  | iv :: rest, acc, x => by
+    unfold m188_assignSortedTracksAcc
+    have ih := p188_assignSortedTracksAcc_mem_iff dMin rest (m188_insertIntoTracks dMin iv acc) x
+    have hcomp := p188_insertIntoTracks_mem_complete dMin iv acc
+    constructor
+    · intro h
+      cases ih.mp h with
+      | inl hins =>
+        obtain ⟨tr1, htr1, hx1⟩ := hins
+        cases p188_insertIntoTracks_mem dMin iv acc tr1 htr1 x hx1 with
+        | inl heq => rw [heq]; exact Or.inr (List.Mem.head _)
+        | inr hacc => exact Or.inl hacc
+      | inr hrest => exact Or.inr (List.Mem.tail _ hrest)
+    · intro h
+      apply ih.mpr
+      cases h with
+      | inl hacc =>
+        obtain ⟨tr0, htr0, hx0⟩ := hacc
+        exact Or.inl (hcomp.2 tr0 htr0 x hx0)
+      | inr hivs =>
+        cases hivs with
+        | head => exact Or.inl hcomp.1
+        | tail _ hrest => exact Or.inr hrest
+
+/-- **Exact Membership Preservation of `m188_assignLeftEdgeTracks`**:
+    an interval appears in an emitted track iff it belongs to the input interval list `ivs`. -/
+theorem m188_assignLeftEdgeTracks_mem_iff (dMin : Nat) (ivs : List (Nat × Nat)) (x : Nat × Nat) :
+    (∃ tr, tr ∈ m188_assignLeftEdgeTracks dMin ivs ∧ x ∈ tr) ↔ x ∈ ivs := by
+  unfold m188_assignLeftEdgeTracks m188_assignSortedTracks
+  have h1 := p188_assignSortedTracksAcc_mem_iff dMin (m188_sortIntervalsByLeft ivs) [] x
+  have h2 := p188_mem_sortIntervalsByLeft x ivs
+  exact ⟨fun h => match h1.mp h with
+          | Or.inl ⟨_, hnil, _⟩ => nomatch hnil
+          | Or.inr hs => h2.mp hs,
+         fun hx => h1.mpr (Or.inr (h2.mpr hx))⟩
+
+private theorem p188_assignSortedTracks_well_formed (dMin : Nat)
+    (ivs : List (Nat × Nat)) (hwf : ∀ iv ∈ ivs, iv.1 ≤ iv.2) :
+    ∀ tr ∈ m188_assignSortedTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2 := by
+  intro tr htr iv hiv
+  unfold m188_assignSortedTracks at htr
+  cases (p188_assignSortedTracksAcc_mem_iff dMin ivs [] iv).mp ⟨tr, htr, hiv⟩ with
+  | inl hnil => obtain ⟨_, hn, _⟩ := hnil; nomatch hn
+  | inr hin => exact hwf iv hin
+
+/-- **Vertical Constraint Graph (VCG) Acyclicity & Track-Ordering Soundness**:
+    Given a topological height assignment `topoRank : Nat → Nat` witnessing acyclicity of the
+    column vertical constraint graph `vcgEdges : List (Nat × Nat)` (where `(u, v)` means net `u`'s
+    top pin shares a column with net `v`'s bottom pin, requiring `track(u) < track(v)`),
+    any track schedule `trackOf : Nat → Nat` aligned with `topoRank` (`u → v ⇒ trackOf u < trackOf v`)
+    has zero vertical-segment collisions across every VCG constraint edge. -/
+def m188_vcgOrderValid (trackOf : Nat → Nat) : List (Nat × Nat) → Prop
+  | [] => True
+  | (u, v) :: rest => trackOf u < trackOf v ∧ m188_vcgOrderValid trackOf rest
+
+theorem m188_vcg_topological_track_order_no_vertical_overlap
+    (topoRank : Nat → Nat) (vcgEdges : List (Nat × Nat))
+    (h_dag : m188_vcgOrderValid topoRank vcgEdges) :
+    ∀ e, e ∈ vcgEdges → topoRank e.1 < topoRank e.2 ∧ topoRank e.1 ≠ topoRank e.2 := by
+  induction vcgEdges with
+  | nil => intro _ h; nomatch h
+  | cons hd tl ih =>
+    obtain ⟨u, v⟩ := hd
+    obtain ⟨huv, htl⟩ := h_dag
+    intro e he
+    cases he with
+    | head => exact ⟨huv, fun heq => Nat.lt_irrefl (topoRank u) (heq ▸ huv)⟩
+    | tail _ hmem => exact ih htl e hmem
 
 /-- **Well-Formed Interval Preservation**: if every input interval satisfies `lo ≤ hi`,
     then every interval assigned to every output track also satisfies `lo ≤ hi`. -/

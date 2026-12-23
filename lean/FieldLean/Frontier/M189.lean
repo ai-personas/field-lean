@@ -15044,17 +15044,39 @@ def m189g_rcTreeY2 {F : Type u} [OrderedField F] (t : m189g_RcTree F) : F :=
   (m189g_rcTreeMoments t).y2
 
 mutual
-  /-- Recursive Elmore delay sum `∑_e r_e * C_down(e)` of an arbitrary-branching RC tree. -/
+  /-- Recursive Elmore delay sum `∑_e r_e * C_down(e)` of an arbitrary-branching RC tree,
+      including each branch's own distributed capacitance `cSeg` in `C_down(e)`. -/
   def m189g_rcTreeElmoreDelay {F : Type u} [OrderedField F] : m189g_RcTree F → F
     | .leaf _ => 0
-    | .branch rSeg _ children =>
-      rSeg * m189g_rcForestTotalCap children + m189g_rcForestElmoreDelay children
+    | .branch rSeg cSeg children =>
+      rSeg * (cSeg + m189g_rcForestTotalCap children) + m189g_rcForestElmoreDelay children
 
   /-- Recursive Elmore delay sum across a forest of RC subtrees. -/
   def m189g_rcForestElmoreDelay {F : Type u} [OrderedField F] : List (m189g_RcTree F) → F
     | [] => 0
     | t :: ts => m189g_rcTreeElmoreDelay t + m189g_rcForestElmoreDelay ts
 end
+
+/-- Safe `0`-based child lookup in a parallel forest of `m189g_RcTree` subtrees. -/
+def m189g_rcForestNth? {F : Type u} : List (m189g_RcTree F) → Nat → Option (m189g_RcTree F)
+  | [], _ => none
+  | t :: _, 0 => some t
+  | _ :: ts, k + 1 => m189g_rcForestNth? ts k
+
+/-- True per-sink path-addressed Elmore delay `τ_Elmore(t, path) = ∑_{e ∈ path} r_e * C_down(e)`
+    along child-index route `path : List Nat` from root to target sink:
+    each traversed upstream branch contributes `rSeg * (cSeg + m189g_rcForestTotalCap children)`
+    (shared downstream capacitive loading) without summing sibling subtrees' internal delays. -/
+def m189g_rcTreeSinkPathDelay {F : Type u} [OrderedField F] :
+    m189g_RcTree F → List Nat → F
+  | .leaf _, _ => 0
+  | .branch rSeg cSeg children, [] =>
+    rSeg * (cSeg + m189g_rcForestTotalCap children)
+  | .branch rSeg cSeg children, idx :: rest =>
+    rSeg * (cSeg + m189g_rcForestTotalCap children) +
+      match m189g_rcForestNth? children idx with
+      | some child => m189g_rcTreeSinkPathDelay child rest
+      | none => 0
 
 mutual
   /-- Physical passivity predicate: all segment resistances and capacitances are non-negative. -/
@@ -15112,9 +15134,9 @@ mutual
   theorem m189g_rcTreeElmoreDelay_nonneg {F : Type u} [OrderedField F] :
       ∀ (t : m189g_RcTree F), m189g_rcTreeNonneg t → (0 : F) ≤ m189g_rcTreeElmoreDelay t
     | .leaf _, _ => le_refl 0
-    | .branch _ _ children, ⟨hr, _, hkids⟩ =>
+    | .branch _ _ children, ⟨hr, hc, hkids⟩ =>
       add_nonneg
-        (mul_nonneg hr (m189g_rcForestTotalCap_nonneg children hkids))
+        (mul_nonneg hr (add_nonneg hc (m189g_rcForestTotalCap_nonneg children hkids)))
         (m189g_rcForestElmoreDelay_nonneg children hkids)
 
   theorem m189g_rcForestElmoreDelay_nonneg {F : Type u} [OrderedField F] :
@@ -15178,6 +15200,104 @@ mutual
       rw [add_zero] at hsum
       exact p189g_rc_le_trans hsum h1
 end
+
+private theorem p189g_rcForestNth_nonneg {F : Type u} [OrderedField F] :
+    ∀ (ts : List (m189g_RcTree F)) (idx : Nat) (child : m189g_RcTree F),
+      m189g_rcForestNonneg ts →
+      m189g_rcForestNth? ts idx = some child →
+      m189g_rcTreeNonneg child
+  | [], _, _, _, h => nomatch h
+  | t :: _, 0, _, ⟨ht, _⟩, h => by
+    injection h with heq
+    exact heq ▸ ht
+  | _ :: ts, k + 1, child, ⟨_, hts⟩, h =>
+    p189g_rcForestNth_nonneg ts k child hts h
+
+private theorem p189g_rcForestNth_elmore_le {F : Type u} [OrderedField F] :
+    ∀ (ts : List (m189g_RcTree F)) (idx : Nat) (child : m189g_RcTree F),
+      m189g_rcForestNonneg ts →
+      m189g_rcForestNth? ts idx = some child →
+      m189g_rcTreeElmoreDelay child ≤ m189g_rcForestElmoreDelay ts
+  | [], _, _, _, h => nomatch h
+  | t :: ts, 0, child, ⟨_, hts⟩, h => by
+    injection h with heq
+    rw [← heq]
+    show m189g_rcTreeElmoreDelay t ≤ m189g_rcTreeElmoreDelay t + m189g_rcForestElmoreDelay ts
+    have hrest : (0 : F) ≤ m189g_rcForestElmoreDelay ts :=
+      m189g_rcForestElmoreDelay_nonneg ts hts
+    have h0 := p189g_rc_add_le_add_left hrest (m189g_rcTreeElmoreDelay t)
+    rw [add_zero] at h0
+    exact h0
+  | t :: ts, k + 1, child, ⟨ht, hts⟩, h => by
+    show m189g_rcTreeElmoreDelay child ≤ m189g_rcTreeElmoreDelay t + m189g_rcForestElmoreDelay ts
+    have ih := p189g_rcForestNth_elmore_le ts k child hts h
+    have ht_nn : (0 : F) ≤ m189g_rcTreeElmoreDelay t := m189g_rcTreeElmoreDelay_nonneg t ht
+    have h1 := p189g_rc_add_le_add_right ht_nn (m189g_rcForestElmoreDelay ts)
+    rw [zero_add] at h1
+    exact p189g_rc_le_trans ih h1
+
+/-- **Per-Sink Path Elmore Delay Non-Negativity** for any passive arbitrary-branching RC tree. -/
+theorem m189g_rcTreeSinkPathDelay_nonneg {F : Type u} [OrderedField F] :
+    ∀ (path : List Nat) (t : m189g_RcTree F),
+      m189g_rcTreeNonneg t → (0 : F) ≤ m189g_rcTreeSinkPathDelay t path
+  | [], .leaf _, _ => le_refl 0
+  | _ :: _, .leaf _, _ => le_refl 0
+  | [], .branch _ _ children, ⟨hr, hc, hkids⟩ =>
+    mul_nonneg hr (add_nonneg hc (m189g_rcForestTotalCap_nonneg children hkids))
+  | idx :: rest, .branch rSeg cSeg children, ⟨hr, hc, hkids⟩ => by
+    unfold m189g_rcTreeSinkPathDelay
+    have hhead : (0 : F) ≤ rSeg * (cSeg + m189g_rcForestTotalCap children) :=
+      mul_nonneg hr (add_nonneg hc (m189g_rcForestTotalCap_nonneg children hkids))
+    cases hnth : m189g_rcForestNth? children idx with
+    | none =>
+      exact add_nonneg hhead (le_refl 0)
+    | some child =>
+      have hchild : m189g_rcTreeNonneg child :=
+        p189g_rcForestNth_nonneg children idx child hkids hnth
+      exact add_nonneg hhead (m189g_rcTreeSinkPathDelay_nonneg rest child hchild)
+
+/-- **Per-Sink Path Elmore Delay Bounded by Full Tree Elmore Sum**:
+    For every passive RC tree `t` and root-to-sink path `path`,
+    `m189g_rcTreeSinkPathDelay t path ≤ m189g_rcTreeElmoreDelay t`, while sibling branch
+    resistances outside `path` do not contribute to `m189g_rcTreeSinkPathDelay t path`. -/
+theorem m189g_rcTreeSinkPathDelay_le_treeElmoreDelay {F : Type u} [OrderedField F] :
+    ∀ (path : List Nat) (t : m189g_RcTree F),
+      m189g_rcTreeNonneg t →
+      m189g_rcTreeSinkPathDelay t path ≤ m189g_rcTreeElmoreDelay t
+  | [], .leaf _, _ => le_refl 0
+  | _ :: _, .leaf _, _ => le_refl 0
+  | [], .branch rSeg cSeg children, ⟨_, _, hkids⟩ => by
+    show rSeg * (cSeg + m189g_rcForestTotalCap children) ≤
+      rSeg * (cSeg + m189g_rcForestTotalCap children) + m189g_rcForestElmoreDelay children
+    have hf : (0 : F) ≤ m189g_rcForestElmoreDelay children :=
+      m189g_rcForestElmoreDelay_nonneg children hkids
+    have h0 := p189g_rc_add_le_add_left hf (rSeg * (cSeg + m189g_rcForestTotalCap children))
+    rw [add_zero] at h0
+    exact h0
+  | idx :: rest, .branch rSeg cSeg children, ⟨_, _, hkids⟩ => by
+    unfold m189g_rcTreeSinkPathDelay m189g_rcTreeElmoreDelay
+    apply p189g_rc_add_le_add_left
+    cases hnth : m189g_rcForestNth? children idx with
+    | none =>
+      exact m189g_rcForestElmoreDelay_nonneg children hkids
+    | some child =>
+      have hchild : m189g_rcTreeNonneg child :=
+        p189g_rcForestNth_nonneg children idx child hkids hnth
+      have ih := m189g_rcTreeSinkPathDelay_le_treeElmoreDelay rest child hchild
+      have hle := p189g_rcForestNth_elmore_le children idx child hkids hnth
+      exact p189g_rc_le_trans ih hle
+
+/-- **Penfield–Rubinstein Shared-Upstream / Sibling-Resistance Independence Certificate**:
+    In a 2-branch Y-tree `branch r0 c0 [branch r1 c1 [leaf cL1], branch r2 c2 [leaf cL2]]`,
+    sink 0's path delay `[0, 0]` loads `r0` with total downstream capacitance (including sibling
+    `c2 + cL2`) while remaining strictly independent of sibling branch resistance `r2`. -/
+theorem m189g_rcTreeSinkPathDelay_y_tree_sibling_res_independent
+    {F : Type u} [OrderedField F] (r0 c0 r1 c1 cL1 r2 r2' c2 cL2 : F) :
+    m189g_rcTreeSinkPathDelay
+      (.branch r0 c0 [.branch r1 c1 [.leaf cL1], .branch r2 c2 [.leaf cL2]]) [0, 0] =
+    m189g_rcTreeSinkPathDelay
+      (.branch r0 c0 [.branch r1 c1 [.leaf cL1], .branch r2' c2 [.leaf cL2]]) [0, 0] :=
+  rfl
 
 
 /-! ### 3. Theorem 189.32 (`T189.32`): IEEE 1497 `SDF` Back-Annotated Post-PEX STA & Automatic Gate-Upsizing Setup Timing Closure -/

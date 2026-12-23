@@ -4292,8 +4292,8 @@ theorem evalBranchCond_blt_eq_not_bge (a b : Nat) :
 def stepArchRv32i (s : Rv32iState) (inst : Rv32iFullInst) : Rv32iState :=
   let nextPc := wrap32 (s.pc + 4)
   match inst with
-  | .uType .lui rd imm20   => { pc := nextPc, regs := writeRegFn s.regs rd (imm20 * POW2_12), mem := s.mem }
-  | .uType .auipc rd imm20 => { pc := nextPc, regs := writeRegFn s.regs rd (s.pc + imm20 * POW2_12), mem := s.mem }
+  | .uType .lui rd imm20   => { pc := nextPc, regs := writeRegFn s.regs rd (wrap32 (imm20 * POW2_12)), mem := s.mem }
+  | .uType .auipc rd imm20 => { pc := nextPc, regs := writeRegFn s.regs rd (wrap32 (s.pc + imm20 * POW2_12)), mem := s.mem }
   | .jType rd imm21        => { pc := wrap32 (s.pc + imm21), regs := writeRegFn s.regs rd nextPc, mem := s.mem }
   | .jalr rd rs1 imm12     =>
     let raw := wrap32 (readReg s rs1 + signExt12To32 imm12)
@@ -4942,6 +4942,251 @@ theorem rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential
   refine ⟨halu, ?_⟩
   rw [halu]
   rfl
+
+/-- Idempotence of 32-bit modular wraparound `wrap32 (wrap32 x) = wrap32 x` (0 axioms). -/
+theorem wrap32_idem (x : Nat) : wrap32 (wrap32 x) = wrap32 x := by
+  unfold wrap32
+  exact emod_eq_of_lt (emod x POW2_32) POW2_32 (emod_lt x POW2_32 (by decide))
+
+/-- **`LUI` / `AUIPC` 32-Bit Modular Overflow Safety Theorem** (0 axioms):
+    Executing `.uType .lui` or `.uType .auipc` explicitly wraps `imm20 * 2^12` and
+    `pc + imm20 * 2^12` modulo `2^32`, preserving `< POW2_32` across all architectural
+    registers even when `pc + imm20 * 2^12 ≥ 2^32` (e.g., `pc = 0xFFFFF000`, `imm20 = 1`). -/
+theorem rv32i_auipc_lui_wrap32_overflow_safe
+    (s : Rv32iState) (op : UOp) (rd imm20 : Nat)
+    (hbounds : ∀ r, s.regs r < POW2_32) :
+    (∀ r, (stepArchRv32i s (.uType op rd imm20)).regs r < POW2_32) ∧
+    (rd ≠ 0 →
+      (stepArchRv32i s (.uType .auipc rd imm20)).regs rd = wrap32 (s.pc + imm20 * POW2_12) ∧
+      (stepArchRv32i s (.uType .lui rd imm20)).regs rd = wrap32 (imm20 * POW2_12)) := by
+  have hp : 0 < POW2_32 := by decide
+  refine ⟨?_, ?_⟩
+  · intro r
+    cases op <;> (
+      unfold stepArchRv32i writeRegFn
+      dsimp only
+      cases hrd : (rd == 0) with
+      | true => exact hbounds r
+      | false =>
+        rw [if_neg Bool.false_ne_true]
+        cases hrr : (r == rd) with
+        | true =>
+          rw [if_pos rfl]
+          exact emod_lt _ POW2_32 hp
+        | false =>
+          rw [if_neg Bool.false_ne_true]
+          exact hbounds r)
+  · intro hrd_ne
+    have hrd_f : (rd == 0) = false := z_nat_ne_beq_false hrd_ne
+    have hrd_r : (rd == rd) = true := z_nat_eq_beq_refl rd
+    constructor
+    · unfold stepArchRv32i writeRegFn
+      dsimp only
+      rw [hrd_f, if_neg Bool.false_ne_true, hrd_r, if_pos rfl, wrap32_idem]
+    · unfold stepArchRv32i writeRegFn
+      dsimp only
+      rw [hrd_f, if_neg Bool.false_ne_true, hrd_r, if_pos rfl, wrap32_idem]
+
+/-- Unified 5-stage RV32I pipeline state coupling stage control latches (`ifId`, `idEx`,
+    `exMem`, `memWb`) with live data-carrying bypass latches (`exMemFwd`, `memWbFwd`). -/
+structure ForwardPipeState where
+  arch     : Rv32iState
+  ifId     : Option (Nat × Rv32iFullInst)
+  idEx     : Option (Nat × Rv32iFullInst)
+  exMem    : Option (Nat × Rv32iFullInst)
+  memWb    : Option (Nat × Rv32iFullInst)
+  exMemFwd : ForwardLatch
+  memWbFwd : ForwardLatch
+  flushes  : Nat
+  stalls   : Nat
+
+/-- Evaluate an EX-stage single-cycle ALU/immediate/jump destination result using
+    forwarded operands from `exMemFwd` and `memWbFwd` (`EX/MEM` priority over `MEM/WB`). -/
+def evalExForwardLatch (regs : Nat → Nat) (exMemFwd memWbFwd : ForwardLatch)
+    (instPc : Nat) (inst : Rv32iFullInst) : ForwardLatch :=
+  let nextPc := wrap32 (instPc + 4)
+  let mkLatch := fun (rd : Nat) (v : Nat) =>
+    ({ rd := if rd == 0 then none else some rd, val := v } : ForwardLatch)
+  match inst with
+  | .uType .lui rd imm20   => mkLatch rd (wrap32 (imm20 * POW2_12))
+  | .uType .auipc rd imm20 => mkLatch rd (wrap32 (instPc + imm20 * POW2_12))
+  | .jType rd _            => mkLatch rd nextPc
+  | .jalr rd _ _           => mkLatch rd nextPc
+  | .iArith op rd rs1 imm12 =>
+    let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
+    let imm := signExt12To32 imm12
+    let v := match op with
+      | .addi  => wrap32 (a + imm)
+      | .slti  => if signedLt32 a imm then 1 else 0
+      | .sltiu => if Nat.blt (wrap32 a) (wrap32 imm) then 1 else 0
+      | .xori  => bitXor32 a imm
+      | .ori   => bitOr32 a imm
+      | .andi  => bitAnd32 a imm
+    mkLatch rd v
+  | .iShift op rd rs1 shamt =>
+    let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
+    let v := match op with
+      | .slli => shl32 a shamt
+      | .srli => srl32 a shamt
+      | .srai => sra32 a shamt
+    mkLatch rd v
+  | .rType op rd rs1 rs2 =>
+    mkLatch rd (stepAluWithForward regs exMemFwd memWbFwd op rs1 rs2)
+  | .load _ _ _ _  => { rd := none, val := 0 }
+  | .bType _ _ _ _ => { rd := none, val := 0 }
+  | .store _ _ _ _ => { rd := none, val := 0 }
+
+/-- Evaluate EX-stage branch/jump flush condition and redirect target PC directly from
+    forwarded operands (`resolveForwardedOperand`), without peeking ahead via `stepArchAtPc` on `exMem`. -/
+def evalExControlWithForward (regs : Nat → Nat) (exMemFwd memWbFwd : ForwardLatch)
+    (instPc : Nat) (inst : Rv32iFullInst) : Bool × Nat :=
+  match inst with
+  | .jType _ imm21 => (true, wrap32 (instPc + imm21))
+  | .jalr _ rs1 imm12 =>
+    let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
+    let raw := wrap32 (a + signExt12To32 imm12)
+    (true, raw - emod raw 2)
+  | .bType op rs1 rs2 imm13 =>
+    let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
+    let b := resolveForwardedOperand regs exMemFwd memWbFwd rs2
+    let taken := evalBranchCond op a b
+    (taken, if taken then wrap32 (instPc + imm13) else wrap32 (instPc + 4))
+  | _ => (false, wrap32 (instPc + 4))
+
+/-- Commit `MEM/WB` stage to architectural register file / memory using its bypass latch
+    when valid (or load/store memory port). -/
+def commitWbStage (s : Rv32iState) (memWb : Option (Nat × Rv32iFullInst))
+    (memWbFwd : ForwardLatch) : Rv32iState :=
+  match memWb with
+  | none => s
+  | some (wbPc, wbI) =>
+    match memWbFwd.rd with
+    | some rd => { s with regs := writeRegFn s.regs rd memWbFwd.val }
+    | none =>
+      match wbI with
+      | .load _ _ _ _  => { (stepArchAtPc s wbPc wbI) with pc := s.pc }
+      | .store _ _ _ _ => { (stepArchAtPc s wbPc wbI) with pc := s.pc }
+      | _              => s
+
+/-- Single-cycle step of the unified data-forwarding 5-stage RV32I pipeline:
+    - EX resolves source operands directly from `(p.arch.regs, p.exMemFwd, p.memWbFwd)`
+      via `resolveForwardedOperand`,
+    - WB commits `p.memWb` / `p.memWbFwd` into `p.arch`,
+    - `exMemFwd` shifts into `memWbFwd` while the newly computed EX result latches into `exMemFwd`,
+    - load-use hazards insert a 1-cycle bubble (`exMemFwd = {none, 0}`), and taken branches/jumps
+      flush `IF/ID` + `ID/EX`. -/
+def stepForwardPipe (fetch : Nat → Option Rv32iFullInst) (p : ForwardPipeState) : ForwardPipeState :=
+  let sAfterWb := commitWbStage p.arch p.memWb p.memWbFwd
+  match p.idEx with
+  | some (exPc, exI) =>
+    let newExLatch := evalExForwardLatch p.arch.regs p.exMemFwd p.memWbFwd exPc exI
+    let (doFlush, redirectPc) := evalExControlWithForward p.arch.regs p.exMemFwd p.memWbFwd exPc exI
+    if doFlush then
+      { arch := { sAfterWb with pc := redirectPc }
+        ifId := none, idEx := none, exMem := p.idEx, memWb := p.exMem
+        exMemFwd := newExLatch, memWbFwd := p.exMemFwd
+        flushes := p.flushes + 1, stalls := p.stalls }
+    else if isLoadUseHazard p.idEx p.ifId then
+      { arch := sAfterWb
+        ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
+        exMemFwd := newExLatch, memWbFwd := p.exMemFwd
+        flushes := p.flushes, stalls := p.stalls + 1 }
+    else
+      { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+        ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+        idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
+        exMemFwd := newExLatch, memWbFwd := p.exMemFwd
+        flushes := p.flushes, stalls := p.stalls }
+  | none =>
+    { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+      ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+      idEx := p.ifId, exMem := none, memWb := p.exMem
+      exMemFwd := { rd := none, val := 0 }, memWbFwd := p.exMemFwd
+      flushes := p.flushes, stalls := p.stalls }
+
+/-- **Unified 5-Stage Data-Forwarding Pipeline Cycle-Step Equivalence Theorem** (0 axioms):
+    For any 3-instruction R-type hazard chain `I1` (in `MEM/WB`), `I2` (in `EX/MEM`), and
+    `I3` (in `ID/EX`) simultaneously active in `ForwardPipeState` (including `rd1 = rd2`,
+    `rd = 0`, and RAW dependencies on both `I1` and `I2`), advancing `stepForwardPipe`
+    computes `I3`'s exact sequential architectural value in `exMemFwd`, shifts `I2`'s bypass
+    latch into `memWbFwd`, and after 2 drain cycles produces the exact sequential architectural
+    register file `(stepArchAtPc (stepArchAtPc (stepArchAtPc s0 pc1 I1) pc2 I2) pc3 I3).regs`. -/
+theorem stepForwardPipe_alu_chain_matches_arch
+    (fetch : Nat → Option Rv32iFullInst)
+    (s0 : Rv32iState) (pc1 pc2 pc3 : Nat)
+    (op1 op2 op3 : ROp)
+    (rd1 rd2 rd3 rs1_1 rs2_1 rs1_2 rs2_2 rs1_3 rs2_3 : Nat) :
+    let i1 := Rv32iFullInst.rType op1 rd1 rs1_1 rs2_1
+    let i2 := Rv32iFullInst.rType op2 rd2 rs1_2 rs2_2
+    let i3 := Rv32iFullInst.rType op3 rd3 rs1_3 rs2_3
+    let s1 := stepArchAtPc s0 pc1 i1
+    let v1 := evalROp op1 (readReg s0 rs1_1) (readReg s0 rs2_1)
+    let s2 := stepArchAtPc s1 pc2 i2
+    let v2 := evalROp op2 (readReg s1 rs1_2) (readReg s1 rs2_2)
+    let s3 := stepArchAtPc s2 pc3 i3
+    let p0 : ForwardPipeState :=
+      { arch := s0
+        ifId := none
+        idEx := some (pc3, i3)
+        exMem := some (pc2, i2)
+        memWb := some (pc1, i1)
+        exMemFwd := { rd := if rd2 == 0 then none else some rd2, val := v2 }
+        memWbFwd := { rd := if rd1 == 0 then none else some rd1, val := v1 }
+        flushes := 0, stalls := 0 }
+    let p1 := stepForwardPipe (fun _ => none) p0
+    let p2 := stepForwardPipe (fun _ => none) p1
+    let p3 := stepForwardPipe fetch p2
+    p1.exMemFwd.val = evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) ∧
+    p3.arch.regs = s3.regs := by
+  intro i1 i2 i3 s1 v1 s2 v2 s3 p0 p1 p2 p3
+  have h1 := resolveForwardedOperand_dual_matches_sequential s0.regs rd1 v1 rd2 v2 rs1_3
+  have h2 := resolveForwardedOperand_dual_matches_sequential s0.regs rd1 v1 rd2 v2 rs2_3
+  have halu :
+      stepAluWithForward s0.regs
+        { rd := if rd2 == 0 then none else some rd2, val := v2 }
+        { rd := if rd1 == 0 then none else some rd1, val := v1 }
+        op3 rs1_3 rs2_3 =
+      evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) := by
+    unfold stepAluWithForward
+    rw [h1, h2]
+    rfl
+  have hwb : ∀ (st : Rv32iState) (pc : Nat) (op : ROp) (rd rsA rsB v : Nat),
+      (commitWbStage st (some (pc, .rType op rd rsA rsB))
+        { rd := if rd == 0 then none else some rd, val := v }).regs =
+      writeRegFn st.regs rd v := by
+    intro st pc op rd rsA rsB v
+    unfold commitWbStage writeRegFn
+    cases hrd : (rd == 0) with
+    | true =>
+      rw [if_pos rfl]
+      rfl
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      dsimp only
+      have hrd_ne : rd ≠ 0 := fun h0 => by rw [h0] at hrd; cases hrd
+      rw [z_nat_ne_beq_false hrd_ne, if_neg Bool.false_ne_true]
+  have hex_val : p1.exMemFwd.val = evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) := by
+    change (evalExForwardLatch s0.regs p0.exMemFwd p0.memWbFwd pc3 i3).val = _
+    unfold evalExForwardLatch
+    exact halu
+  refine ⟨hex_val, ?_⟩
+  have hp1_regs : p1.arch.regs = s1.regs := by
+    change (commitWbStage s0 (some (pc1, i1))
+      { rd := if rd1 == 0 then none else some rd1, val := v1 }).regs = s1.regs
+    rw [hwb s0 pc1 op1 rd1 rs1_1 rs2_1 v1]
+    rfl
+  have hp2_regs : p2.arch.regs = s2.regs := by
+    change (commitWbStage p1.arch (some (pc2, i2))
+      { rd := if rd2 == 0 then none else some rd2, val := v2 }).regs = s2.regs
+    rw [hwb p1.arch pc2 op2 rd2 rs1_2 rs2_2 v2, hp1_regs]
+    rfl
+  have hp3_regs : p3.arch.regs = s3.regs := by
+    change (commitWbStage p2.arch (some (pc3, i3))
+      { rd := if rd3 == 0 then none else some rd3
+        val := stepAluWithForward s0.regs p0.exMemFwd p0.memWbFwd op3 rs1_3 rs2_3 }).regs = s3.regs
+    rw [hwb p2.arch pc3 op3 rd3 rs1_3 rs2_3 _, hp2_regs, halu]
+    rfl
+  exact hp3_regs
 
 end VerifiedFoundry
 end AxiomaticCircuits

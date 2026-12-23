@@ -288,22 +288,27 @@ theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
     exact OrderedField.mul_pos (smps_sub_pos_of_lt hD_lt1) hsum2_pos
   exact ⟨hZero, hLow, hHigh⟩
 
-/-- Concrete unconditional `400V -> 48V`, `1kW` SMPS operating-point signoff over `FieldLeanRat`.
-    Verifies exact turns/duty ratio `48/400 = 3/25`, output current `1000/48 = 125/6 A`,
-    loss budget `P_loss = 40W` (`P_in = 1040W`), and efficiency `η = 1000/1040 > 95%`. -/
+/-- Concrete unconditional `400V -> 48V`, `1kW` SMPS operating-point signoff over `FieldLeanRat`,
+    directly bound to `smps_1kw_power_target` (`vbus_pfc_v = 400`, `vout_dc_v = 48`, `pout_w = 1000`,
+    `efficiency_min_pct = 96`, `pLoss = 40 W`). Verifies exact turns/duty ratio `48/400 = 3/25`,
+    output current `1000/48 = 125/6 A`, `P_in = 1040 W`, and strict `> 96%` efficiency
+    (`1000 / 1040 = 25 / 26 > 24 / 25 = 96 / 100`). -/
 theorem spec_1kw_smps_concrete_rat_signoff :
-    let vIn : FieldLeanRat := FieldLeanRat.mkRat 400 1 (Nat.succ_pos 0)
-    let vOut : FieldLeanRat := FieldLeanRat.mkRat 48 1 (Nat.succ_pos 0)
-    let pOut : FieldLeanRat := FieldLeanRat.mkRat 1000 1 (Nat.succ_pos 0)
-    let pLoss : FieldLeanRat := FieldLeanRat.mkRat 40 1 (Nat.succ_pos 0)
+    let p := smps_1kw_power_target
+    let vIn : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.vbus_pfc_v) 1 (Nat.succ_pos 0)
+    let vOut : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.vout_dc_v) 1 (Nat.succ_pos 0)
+    let pOut : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.pout_w) 1 (Nat.succ_pos 0)
+    let pLoss : FieldLeanRat :=
+      FieldLeanRat.mkRat (Int.ofNat ((100 - p.efficiency_min_pct) * p.pout_w / 100)) 1 (Nat.succ_pos 0)
+    let effMin : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat p.efficiency_min_pct) 100 (Nat.succ_pos 99)
     let pIn : FieldLeanRat := pOut + pLoss
-    vOut / vIn = FieldLeanRat.mkRat 3 25 (Nat.succ_pos 24) ∧
-    pOut / vOut = FieldLeanRat.mkRat 125 6 (Nat.succ_pos 5) ∧
+    vOut / vIn = FieldLeanRat.mkRat (Int.ofNat p.xfmr_sec_turns) (2 * p.xfmr_pri_turns) (Nat.succ_pos 49) ∧
+    pOut / vOut = FieldLeanRat.mkRat (Int.ofNat p.iout_max_a.num) p.iout_max_a.den (Nat.succ_pos 5) ∧
     pIn = FieldLeanRat.mkRat 1040 1 (Nat.succ_pos 0) ∧
-    FieldLeanRat.mkRat 95 100 (Nat.succ_pos 99) < pOut / pIn := by
+    effMin < pOut / pIn := by
   refine ⟨rfl, rfl, rfl, ?_⟩
-  change Int.lt (19 * 26) (25 * 20)
-  exact Int.NonNeg.mk 5
+  change Int.lt (24 * 26) (25 * 25)
+  exact Int.NonNeg.mk 0
 
 end AxiomaticCircuits
 

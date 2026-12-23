@@ -1856,75 +1856,71 @@ section ComplexHTree64
 
 variable {F : Type u} [OrderedField F]
 
-/-- Directional branch impedance selected at level `k ∈ {0..5}` for left (`false`) or right (`true`)
-    child arm. Both arms select from explicit directional branches; symmetry of balanced `p` is
-    discharged by case analysis on `dir : Bool` in `spec15s43_branchZ_symm`. -/
-private def spec15s43_branchZ (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
-    ComplexExt F :=
-  let armPos := match lvl.val with
-    | 0 => p.z_v0
-    | 1 => p.z_v1
-    | 2 => p.z_v2
-    | 3 => p.z_h0
-    | 4 => p.z_h1
-    | _ => p.z_h2
-  let armNeg := match lvl.val with
-    | 0 => p.z_v0
-    | 1 => p.z_v1
-    | 2 => p.z_v2
-    | 3 => p.z_h0
-    | 4 => p.z_h1
-    | _ => p.z_h2
-  match dir with | true => armPos | false => armNeg
+/-- Single-profile per-level impedance lookup at level `k ∈ {0..5}`. -/
+def spec15s43_levelParamZ (p : spec15s43_CTree64Params F) (lvl : Fin 6) : ComplexExt F :=
+  match lvl.val with
+  | 0 => p.z_v0
+  | 1 => p.z_v1
+  | 2 => p.z_v2
+  | 3 => p.z_h0
+  | 4 => p.z_h1
+  | _ => p.z_h2
 
-/-- Directional branch capacitance selected at level `k ∈ {0..5}` for left (`false`) or right
-    (`true`) child arm. -/
-private def spec15s43_branchC (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
+/-- Single-profile per-level capacitance lookup at level `k ∈ {0..5}`. -/
+def spec15s43_levelParamC (p : spec15s43_CTree64Params F) (lvl : Fin 6) : ComplexExt F :=
+  match lvl.val with
+  | 0 => p.c_v0
+  | 1 => p.c_v1
+  | 2 => p.c_v2
+  | 3 => p.c_h0
+  | 4 => p.c_h1
+  | _ => p.c_h2
+
+/-- Genuine two-arm directional 6-level 64-sink 3D H-tree parameter profile:
+    `pos` parameterizes right/up (`dir = true`) arms and `neg` independently parameterizes
+    left/down (`dir = false`) arms across all 6 hierarchy levels (`v0..v2`, `h0..h2`). -/
+structure spec15s43_DirCTree64Params (F : Type u) where
+  z_drv : ComplexExt F
+  pos   : spec15s43_CTree64Params F
+  neg   : spec15s43_CTree64Params F
+
+/-- Genuine two-arm directional branch impedance selector (`true ↦ dp.pos`, `false ↦ dp.neg`). -/
+def spec15s43_trueDirBranchZ (dp : spec15s43_DirCTree64Params F) (lvl : Fin 6) (dir : Bool) :
     ComplexExt F :=
-  let armPos := match lvl.val with
-    | 0 => p.c_v0
-    | 1 => p.c_v1
-    | 2 => p.c_v2
-    | 3 => p.c_h0
-    | 4 => p.c_h1
-    | _ => p.c_h2
-  let armNeg := match lvl.val with
-    | 0 => p.c_v0
-    | 1 => p.c_v1
-    | 2 => p.c_v2
-    | 3 => p.c_h0
-    | 4 => p.c_h1
-    | _ => p.c_h2
-  match dir with | true => armPos | false => armNeg
+  match dir with
+  | true  => spec15s43_levelParamZ dp.pos lvl
+  | false => spec15s43_levelParamZ dp.neg lvl
+
+/-- Genuine two-arm directional branch capacitance selector (`true ↦ dp.pos`, `false ↦ dp.neg`). -/
+def spec15s43_trueDirBranchC (dp : spec15s43_DirCTree64Params F) (lvl : Fin 6) (dir : Bool) :
+    ComplexExt F :=
+  match dir with
+  | true  => spec15s43_levelParamC dp.pos lvl
+  | false => spec15s43_levelParamC dp.neg lvl
+
+/-- Symmetric balanced embedding `p ↦ ⟨p.z_drv, p, p⟩` into `spec15s43_DirCTree64Params`. -/
+def spec15s43_mkSymmetricDirParams (p : spec15s43_CTree64Params F) : spec15s43_DirCTree64Params F :=
+  { z_drv := p.z_drv, pos := p, neg := p }
 
 omit [OrderedField F] in
-/-- Balanced directional arm symmetry lemma proved by case analysis on `dir : Bool`. -/
-private theorem spec15s43_branchZ_balanced (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
-    spec15s43_branchZ p lvl dir =
-      match lvl.val with
-      | 0 => p.z_v0
-      | 1 => p.z_v1
-      | 2 => p.z_v2
-      | 3 => p.z_h0
-      | 4 => p.z_h1
-      | _ => p.z_h2 := by
-  unfold spec15s43_branchZ
-  cases dir <;> rfl
+/-- Non-tautological directional arm balance lemma: under an explicit arm-matching hypothesis
+    `h_bal : spec15s43_levelParamZ dp.pos lvl = spec15s43_levelParamZ dp.neg lvl`,
+    `spec15s43_trueDirBranchZ dp lvl dir` equals `spec15s43_levelParamZ dp.pos lvl` for every `dir`. -/
+theorem spec15s43_trueDirBranchZ_of_arm_balance
+    (dp : spec15s43_DirCTree64Params F) (lvl : Fin 6) (dir : Bool)
+    (h_bal : spec15s43_levelParamZ dp.pos lvl = spec15s43_levelParamZ dp.neg lvl) :
+    spec15s43_trueDirBranchZ dp lvl dir = spec15s43_levelParamZ dp.pos lvl := by
+  cases dir with
+  | true => rfl
+  | false => exact h_bal.symm
 
-/-- Asymmetric (unbalanced) directional impedance selection for skew-sensitivity witnesses. -/
+/-- Asymmetric (unbalanced) directional impedance selection for leaf-perturbation witnesses,
+    built directly on `spec15s43_trueDirBranchZ` with distinct `pos` (`z_h2 + dz_h2`) and `neg` (`p`). -/
 def spec15s43_dirBranchZ (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
     (lvl : Fin 6) (dir : Bool) : ComplexExt F :=
-  match dir with
-  | true =>
-    match lvl.val with
-    | 0 => p.z_v0
-    | 1 => p.z_v1
-    | 2 => p.z_v2
-    | 3 => p.z_h0
-    | 4 => p.z_h1
-    | _ => spec15s43_cadd p.z_h2 dz_h2
-  | false =>
-    spec15s43_branchZ p lvl false
+  spec15s43_trueDirBranchZ
+    { z_drv := p.z_drv, pos := { p with z_h2 := spec15s43_cadd p.z_h2 dz_h2 }, neg := p }
+    lvl dir
 
 /-- Downstream subtree capacitance rooted at depth `depth` (`0..6`), defined directly
     without recursion so reduction is purely definitional and axiom-free. -/
@@ -1965,21 +1961,108 @@ private def spec15s43_f3 : Fin 6 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Na
 private def spec15s43_f4 : Fin 6 := ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))))⟩
 private def spec15s43_f5 : Fin 6 := ⟨5, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0)))))⟩
 
-/-- Exact 6-level AC phasor Elmore delay from root clock driver to 6-bit 3D sink `s : Fin 6 → Bool`. -/
-def spec15s43_delay64 (p : spec15s43_CTree64Params F) (s : Fin 6 → Bool) : ComplexExt F :=
-  let t_drv := spec15s43_cmul p.z_drv (spec15s43_cap0 p)
-  let t0 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f0 (s spec15s43_f0)) (spec15s43_levelLoad p spec15s43_f0)
-  let t1 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f1 (s spec15s43_f1)) (spec15s43_levelLoad p spec15s43_f1)
-  let t2 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f2 (s spec15s43_f2)) (spec15s43_levelLoad p spec15s43_f2)
-  let t3 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f3 (s spec15s43_f3)) (spec15s43_levelLoad p spec15s43_f3)
-  let t4 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f4 (s spec15s43_f4)) (spec15s43_levelLoad p spec15s43_f4)
-  let t5 := spec15s43_cmul (spec15s43_branchZ p spec15s43_f5 (s spec15s43_f5)) (spec15s43_levelLoad p spec15s43_f5)
+/-- Genuine two-arm downstream capacitance rooted at depth `depth` (`0..5`) summing distinct
+    `dp.pos` and `dp.neg` branch capacitances at every level. -/
+private def spec15s43_trueDirCap5 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_h2 dp.pos.c_sink)
+                 (spec15s43_cadd dp.neg.c_h2 dp.neg.c_sink)
+private def spec15s43_trueDirCap4 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_h1 (spec15s43_trueDirCap5 dp))
+                 (spec15s43_cadd dp.neg.c_h1 (spec15s43_trueDirCap5 dp))
+private def spec15s43_trueDirCap3 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_h0 (spec15s43_trueDirCap4 dp))
+                 (spec15s43_cadd dp.neg.c_h0 (spec15s43_trueDirCap4 dp))
+private def spec15s43_trueDirCap2 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_v2 (spec15s43_trueDirCap3 dp))
+                 (spec15s43_cadd dp.neg.c_v2 (spec15s43_trueDirCap3 dp))
+private def spec15s43_trueDirCap1 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_v1 (spec15s43_trueDirCap2 dp))
+                 (spec15s43_cadd dp.neg.c_v1 (spec15s43_trueDirCap2 dp))
+private def spec15s43_trueDirCap0 (dp : spec15s43_DirCTree64Params F) : ComplexExt F :=
+  spec15s43_cadd (spec15s43_cadd dp.pos.c_v0 (spec15s43_trueDirCap1 dp))
+                 (spec15s43_cadd dp.neg.c_v0 (spec15s43_trueDirCap1 dp))
+
+/-- Genuine directional branch load capacitance at `(lvl, dir)` selecting `dp.pos` vs `dp.neg`. -/
+def spec15s43_trueDirLevelLoad (dp : spec15s43_DirCTree64Params F) (lvl : Fin 6) (dir : Bool) :
+    ComplexExt F :=
+  let cBranch := spec15s43_trueDirBranchC dp lvl dir
+  let cSub := match lvl.val with
+    | 0 => spec15s43_trueDirCap1 dp
+    | 1 => spec15s43_trueDirCap2 dp
+    | 2 => spec15s43_trueDirCap3 dp
+    | 3 => spec15s43_trueDirCap4 dp
+    | 4 => spec15s43_trueDirCap5 dp
+    | _ => match dir with | true => dp.pos.c_sink | false => dp.neg.c_sink
+  spec15s43_cadd cBranch cSub
+
+/-- Genuine two-arm 6-level AC phasor Elmore delay over `spec15s43_DirCTree64Params F`:
+    positive (`true`) and negative (`false`) arms independently query `dp.pos` and `dp.neg`
+    for both branch impedance and branch/sink capacitance. -/
+def spec15s43_trueDirDelay64 (dp : spec15s43_DirCTree64Params F) (s : Fin 6 → Bool) : ComplexExt F :=
+  let t_drv := spec15s43_cmul dp.z_drv (spec15s43_trueDirCap0 dp)
+  let t0 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f0 (s spec15s43_f0))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f0 (s spec15s43_f0))
+  let t1 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f1 (s spec15s43_f1))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f1 (s spec15s43_f1))
+  let t2 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f2 (s spec15s43_f2))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f2 (s spec15s43_f2))
+  let t3 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f3 (s spec15s43_f3))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f3 (s spec15s43_f3))
+  let t4 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f4 (s spec15s43_f4))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f4 (s spec15s43_f4))
+  let t5 := spec15s43_cmul (spec15s43_trueDirBranchZ dp spec15s43_f5 (s spec15s43_f5))
+                           (spec15s43_trueDirLevelLoad dp spec15s43_f5 (s spec15s43_f5))
   spec15s43_cadd t_drv
     (spec15s43_cadd t0
       (spec15s43_cadd t1
         (spec15s43_cadd t2
           (spec15s43_cadd t3
             (spec15s43_cadd t4 t5)))))
+
+/-- **Non-Tautological Conditional Zero-Skew Theorem for Two-Arm 3D H-Trees**:
+    Zero nominal skew across arbitrary 6-bit 3D sinks `s1, s2` in `spec15s43_trueDirDelay64`
+    holds **given explicit arm balance `h_bal : dp.pos = dp.neg`**. -/
+theorem spec15s43_trueDirDelay64_balanced_zero_skew
+    (dp : spec15s43_DirCTree64Params F)
+    (h_bal : dp.pos = dp.neg)
+    (s1 s2 : Fin 6 → Bool) :
+    spec15s43_csub (spec15s43_trueDirDelay64 dp s1) (spec15s43_trueDirDelay64 dp s2) =
+      spec15s43_czero := by
+  have h1 : ∀ (lvl : Fin 6) (d : Bool),
+      spec15s43_trueDirBranchZ dp lvl d = spec15s43_levelParamZ dp.pos lvl := fun lvl d => by
+    cases d with
+    | true => rfl
+    | false => show spec15s43_levelParamZ dp.neg lvl = _; rw [← h_bal]
+  have h2 : ∀ (lvl : Fin 6) (d : Bool),
+      spec15s43_trueDirLevelLoad dp lvl d =
+        spec15s43_trueDirLevelLoad dp lvl true := fun lvl d => by
+    cases d with
+    | true => rfl
+    | false =>
+      unfold spec15s43_trueDirLevelLoad spec15s43_trueDirBranchC
+      rw [← h_bal]
+  have heq : ∀ s : Fin 6 → Bool,
+      spec15s43_trueDirDelay64 dp s = spec15s43_trueDirDelay64 dp (fun _ => true) := fun s => by
+    unfold spec15s43_trueDirDelay64
+    rw [h1 spec15s43_f0 (s spec15s43_f0), h1 spec15s43_f0 true,
+        h1 spec15s43_f1 (s spec15s43_f1), h1 spec15s43_f1 true,
+        h1 spec15s43_f2 (s spec15s43_f2), h1 spec15s43_f2 true,
+        h1 spec15s43_f3 (s spec15s43_f3), h1 spec15s43_f3 true,
+        h1 spec15s43_f4 (s spec15s43_f4), h1 spec15s43_f4 true,
+        h1 spec15s43_f5 (s spec15s43_f5), h1 spec15s43_f5 true,
+        h2 spec15s43_f0 (s spec15s43_f0),
+        h2 spec15s43_f1 (s spec15s43_f1),
+        h2 spec15s43_f2 (s spec15s43_f2),
+        h2 spec15s43_f3 (s spec15s43_f3),
+        h2 spec15s43_f4 (s spec15s43_f4),
+        h2 spec15s43_f5 (s spec15s43_f5)]
+  rw [heq s1, heq s2]
+  exact spec15s43_csub_self _
+
+/-- Exact 6-level AC phasor Elmore delay for a symmetric balanced 3D H-tree `p`, defined as the
+    balanced specialization `spec15s43_mkSymmetricDirParams p` of `spec15s43_trueDirDelay64`. -/
+def spec15s43_delay64 (p : spec15s43_CTree64Params F) (s : Fin 6 → Bool) : ComplexExt F :=
+  spec15s43_trueDirDelay64 (spec15s43_mkSymmetricDirParams p) s
 
 /-- Directional asymmetric 6-level Elmore delay when leaf arm `h2` has impedance mismatch `dz_h2`. -/
 def spec15s43_dirDelay64 (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
@@ -2010,7 +2093,7 @@ theorem spec15s43_unbalanced_nonzero_skew :
   intro z0 z1 p h
   have hre : (spec15s43_dirDelay64 p z1 (fun _ => true)).re =
              (spec15s43_dirDelay64 p z1 (fun _ => false)).re := congrArg ComplexExt.re h
-  dsimp only [spec15s43_dirDelay64, spec15s43_dirBranchZ, spec15s43_branchZ, spec15s43_levelLoad,
+  dsimp only [spec15s43_dirDelay64, spec15s43_dirBranchZ, spec15s43_trueDirBranchZ, spec15s43_levelParamZ, spec15s43_levelLoad,
         spec15s43_cap0, spec15s43_cap1, spec15s43_cap2, spec15s43_cap3, spec15s43_cap4,
         spec15s43_cap5, spec15s43_cap6, spec15s43_cadd, spec15s43_cmul, spec15s43_czero,
         spec15s43_f0, spec15s43_f1, spec15s43_f2, spec15s43_f3, spec15s43_f4, spec15s43_f5,
@@ -2038,17 +2121,39 @@ def spec15s43_canonicalDelay64 (p : spec15s43_CTree64Params F) : ComplexExt F :=
           (spec15s43_cadd t3
             (spec15s43_cadd t4 t5)))))
 
-/-- Theorem 1: Every 6-bit 3D sink address achieves the exact canonical complex Elmore delay,
-    discharged from directional arm symmetry (`spec15s43_branchZ_balanced`) across all 6 levels. -/
+/-- Theorem 1: Every 6-bit 3D sink address on a symmetric balanced H-tree `p` achieves the
+    exact canonical complex Elmore delay, discharged from `spec15s43_trueDirBranchZ_of_arm_balance`. -/
 theorem spec15s43_delay64_eq_canonical (p : spec15s43_CTree64Params F) (s : Fin 6 → Bool) :
     spec15s43_delay64 p s = spec15s43_canonicalDelay64 p := by
-  unfold spec15s43_delay64 spec15s43_canonicalDelay64
-  rw [spec15s43_branchZ_balanced p spec15s43_f0 (s spec15s43_f0),
-      spec15s43_branchZ_balanced p spec15s43_f1 (s spec15s43_f1),
-      spec15s43_branchZ_balanced p spec15s43_f2 (s spec15s43_f2),
-      spec15s43_branchZ_balanced p spec15s43_f3 (s spec15s43_f3),
-      spec15s43_branchZ_balanced p spec15s43_f4 (s spec15s43_f4),
-      spec15s43_branchZ_balanced p spec15s43_f5 (s spec15s43_f5)]
+  unfold spec15s43_delay64 spec15s43_trueDirDelay64 spec15s43_canonicalDelay64
+  have hz : ∀ (lvl : Fin 6) (d : Bool),
+      spec15s43_trueDirBranchZ (spec15s43_mkSymmetricDirParams p) lvl d =
+        spec15s43_levelParamZ p lvl :=
+    fun lvl d => spec15s43_trueDirBranchZ_of_arm_balance _ lvl d rfl
+  have hl : ∀ (lvl : Fin 6) (d : Bool),
+      spec15s43_trueDirLevelLoad (spec15s43_mkSymmetricDirParams p) lvl d =
+        spec15s43_levelLoad p lvl := by
+    intro lvl d
+    unfold spec15s43_trueDirLevelLoad spec15s43_trueDirBranchC spec15s43_mkSymmetricDirParams
+      spec15s43_levelParamC spec15s43_levelLoad
+      spec15s43_trueDirCap5 spec15s43_trueDirCap4 spec15s43_trueDirCap3
+      spec15s43_trueDirCap2 spec15s43_trueDirCap1
+      spec15s43_cap6 spec15s43_cap5 spec15s43_cap4 spec15s43_cap3 spec15s43_cap2 spec15s43_cap1
+    cases d <;> (
+      dsimp only
+      match lvl with
+      | ⟨0, _⟩ => rfl
+      | ⟨1, _⟩ => rfl
+      | ⟨2, _⟩ => rfl
+      | ⟨3, _⟩ => rfl
+      | ⟨4, _⟩ => rfl
+      | ⟨5, _⟩ => rfl)
+  rw [hz spec15s43_f0 (s spec15s43_f0), hl spec15s43_f0 (s spec15s43_f0),
+      hz spec15s43_f1 (s spec15s43_f1), hl spec15s43_f1 (s spec15s43_f1),
+      hz spec15s43_f2 (s spec15s43_f2), hl spec15s43_f2 (s spec15s43_f2),
+      hz spec15s43_f3 (s spec15s43_f3), hl spec15s43_f3 (s spec15s43_f3),
+      hz spec15s43_f4 (s spec15s43_f4), hl spec15s43_f4 (s spec15s43_f4),
+      hz spec15s43_f5 (s spec15s43_f5), hl spec15s43_f5 (s spec15s43_f5)]
   rfl
 
 /-- Theorem 2: Exact path-independence of the 64-sink 8-tier 3D-IC complex Elmore delay:

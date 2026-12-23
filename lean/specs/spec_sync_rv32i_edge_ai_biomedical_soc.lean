@@ -258,50 +258,87 @@ def biomedSignedLt32 (a b : Nat) : Bool :=
   | false, true => false
   | _, _ => Nat.blt a32 b32
 
-/-- Single-cycle RV32I step decoding `LW`, `ADDI`, `SLLI`, `SW`, `ADD`, signed `SLT`, and
-    unsigned `SLTU` directly from the 32-bit instruction word (with 32-bit wraparound, exact
-    12-bit two's-complement sign extension, and exact S-type split immediate decode). -/
+/-- Single-cycle RV32I step decoding `LW`, `ADDI`, `SLTI`, `SLTIU`, `XORI`, `ORI`, `ANDI`,
+    `SLLI`, `SRLI`, `SRAI`, `SW`, `ADD`, `SUB` (via `funct7 = 32` vs `0`), `SLL`, `SLT`, `SLTU`,
+    `XOR`, `SRL`, `SRA`, `OR`, `AND`, `LUI`, and `AUIPC` directly from the 32-bit instruction word
+    (with 32-bit modular wraparound, exact 12-bit two's-complement sign extension, and `funct7`
+    discrimination). -/
 def biomedRv32iStep (st : BiomedRv32iState) (word : Nat) : BiomedRv32iState :=
   let opcode := word % 128
   let rd := (word / 128) % 32
   let funct3 := (word / 4096) % 8
   let rs1 := (word / 32768) % 32
   let rs2 := (word / 1048576) % 32
+  let funct7 := (word / 33554432) % 128
   let imm12 := (word / 1048576) % 4096
-  let simm12 := ((word / 128) % 32) + ((word / 33554432) % 128) * 32
+  let imm20 := (word / 4096) % 1048576
+  let simm12 := ((word / 128) % 32) + funct7 * 32
   let v1 := biomedWrap32 (if Nat.beq rs1 0 then 0 else st.regs rs1)
   let v2 := biomedWrap32 (if Nat.beq rs2 0 then 0 else st.regs rs2)
+  let sext := biomedSignExt12 imm12
   let wr := fun r val => if Nat.beq r 0 then st.regs else biomedSetFn st.regs r (biomedWrap32 val)
+  let nextPc := biomedWrap32 (st.pc + 4)
   match opcode, funct3 with
+  | 55, _ => -- LUI
+    { pc := nextPc, regs := wr rd (imm20 * 4096), mem := st.mem }
+  | 23, _ => -- AUIPC
+    { pc := nextPc, regs := wr rd (st.pc + imm20 * 4096), mem := st.mem }
   | 3, 2  => -- LW
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (st.mem (biomedWrap32 (v1 + biomedSignExt12 imm12)))
+    { pc := nextPc
+      regs := wr rd (st.mem (biomedWrap32 (v1 + sext)))
       mem := st.mem }
   | 19, 0 => -- ADDI
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (v1 + biomedSignExt12 imm12)
-      mem := st.mem }
+    { pc := nextPc, regs := wr rd (v1 + sext), mem := st.mem }
   | 19, 1 => -- SLLI
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (v1 * (2 ^ (imm12 % 32)))
-      mem := st.mem }
+    { pc := nextPc, regs := wr rd (v1 * (2 ^ (imm12 % 32))), mem := st.mem }
+  | 19, 2 => -- SLTI
+    { pc := nextPc, regs := wr rd (if biomedSignedLt32 v1 sext then 1 else 0), mem := st.mem }
+  | 19, 3 => -- SLTIU
+    { pc := nextPc, regs := wr rd (if Nat.blt v1 (biomedWrap32 sext) then 1 else 0), mem := st.mem }
+  | 19, 4 => -- XORI
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitXor32 v1 sext), mem := st.mem }
+  | 19, 5 => -- SRLI (funct7 = 0) / SRAI (funct7 = 32)
+    if Nat.beq funct7 32 then
+      { pc := nextPc, regs := wr rd (VerifiedFoundry.sra32 v1 (imm12 % 32)), mem := st.mem }
+    else if Nat.beq funct7 0 then
+      { pc := nextPc, regs := wr rd (v1 / (2 ^ (imm12 % 32))), mem := st.mem }
+    else
+      { pc := nextPc, regs := st.regs, mem := st.mem }
+  | 19, 6 => -- ORI
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitOr32 v1 sext), mem := st.mem }
+  | 19, 7 => -- ANDI
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitAnd32 v1 sext), mem := st.mem }
   | 35, 2 => -- SW
-    { pc := biomedWrap32 (st.pc + 4)
+    { pc := nextPc
       regs := st.regs
       mem := biomedSetFn st.mem (biomedWrap32 (v1 + biomedSignExt12 simm12)) v2 }
-  | 51, 0 => -- ADD
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (v1 + v2)
-      mem := st.mem }
+  | 51, 0 => -- ADD (funct7 = 0) vs SUB (funct7 = 32)
+    if Nat.beq funct7 32 then
+      { pc := nextPc, regs := wr rd (v1 + (4294967296 - v2)), mem := st.mem }
+    else if Nat.beq funct7 0 then
+      { pc := nextPc, regs := wr rd (v1 + v2), mem := st.mem }
+    else
+      { pc := nextPc, regs := st.regs, mem := st.mem }
+  | 51, 1 => -- SLL
+    { pc := nextPc, regs := wr rd (v1 * (2 ^ (v2 % 32))), mem := st.mem }
   | 51, 2 => -- SLT (true 32-bit two's-complement signed comparison)
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (if biomedSignedLt32 v1 v2 then 1 else 0)
-      mem := st.mem }
+    { pc := nextPc, regs := wr rd (if biomedSignedLt32 v1 v2 then 1 else 0), mem := st.mem }
   | 51, 3 => -- SLTU (32-bit unsigned comparison)
-    { pc := biomedWrap32 (st.pc + 4)
-      regs := wr rd (if Nat.blt v1 v2 then 1 else 0)
-      mem := st.mem }
-  | _, _  => { pc := biomedWrap32 (st.pc + 4), regs := st.regs, mem := st.mem }
+    { pc := nextPc, regs := wr rd (if Nat.blt v1 v2 then 1 else 0), mem := st.mem }
+  | 51, 4 => -- XOR
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitXor32 v1 v2), mem := st.mem }
+  | 51, 5 => -- SRL (funct7 = 0) / SRA (funct7 = 32)
+    if Nat.beq funct7 32 then
+      { pc := nextPc, regs := wr rd (VerifiedFoundry.sra32 v1 (v2 % 32)), mem := st.mem }
+    else if Nat.beq funct7 0 then
+      { pc := nextPc, regs := wr rd (v1 / (2 ^ (v2 % 32))), mem := st.mem }
+    else
+      { pc := nextPc, regs := st.regs, mem := st.mem }
+  | 51, 6 => -- OR
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitOr32 v1 v2), mem := st.mem }
+  | 51, 7 => -- AND
+    { pc := nextPc, regs := wr rd (VerifiedFoundry.bitAnd32 v1 v2), mem := st.mem }
+  | _, _  => { pc := nextPc, regs := st.regs, mem := st.mem }
 
 def biomedRv32iRun (st : BiomedRv32iState) : List Nat → BiomedRv32iState
   | [] => st
@@ -354,6 +391,23 @@ theorem biomed_rv32i_signed_slt_vs_unsigned_sltu_negative_sample :
     s2.regs 2 = 120 ∧
     s3.regs 3 = 1 ∧
     s4.regs 4 = 0 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **`funct7` `SUB` vs `ADD` Differential ECG Baseline Subtraction Certificate**:
+    Verifies that `biomedRv32iStep` decodes `funct7 = 32` (`0x20`) on opcode `(51, 0)` as 32-bit
+    two's-complement `SUB` rather than `ADD`: for `x1 = 200`, `x2 = 80`, `ADD x3, x1, x2 = 280`,
+    `SUB x4, x1, x2 = 120`, and `SUB x5, x2, x1 = 4294967176` (`-120` in 32-bit two's complement). -/
+theorem biomed_rv32i_sub_vs_add_funct7_discrimination :
+    let init : BiomedRv32iState := { pc := 0, regs := fun _ => 0, mem := fun _ => 0 }
+    let s1 := biomedRv32iStep init (rv32iEncodeI 19 0 1 0 200)   -- ADDI x1, x0, 200
+    let s2 := biomedRv32iStep s1   (rv32iEncodeI 19 0 2 0 80)    -- ADDI x2, x0, 80
+    let s3 := biomedRv32iStep s2   (rv32iEncodeR 51 0 0  3 1 2)  -- ADD  x3, x1, x2 (funct7 = 0)
+    let s4 := biomedRv32iStep s3   (rv32iEncodeR 51 0 32 4 1 2)  -- SUB  x4, x1, x2 (funct7 = 32)
+    let s5 := biomedRv32iStep s4   (rv32iEncodeR 51 0 32 5 2 1)  -- SUB  x5, x2, x1 (-120 mod 2^32)
+    s3.regs 3 = 280 ∧
+    s4.regs 4 = 120 ∧
+    s5.regs 5 = 4294967176 ∧
+    biomedSignedLt32 (s5.regs 5) 0 = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### Verified 32-Bit RV32I `stepArchRv32i` Parametric ECG R-Peak & EX/MEM Forwarding Certificate -/
