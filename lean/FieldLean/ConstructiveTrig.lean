@@ -5687,11 +5687,178 @@ theorem real_josephson_cos_diff_secant (φ₀ φ₁ : CauchyReal) :
     rw [hrearr] at htot
     exact ct_le_trans htot (ct_invSucc_6_le_8 k)
 
-/-- **Continuum `RealJosephsonTrigLaw` Structure** over `CauchyReal` (up to `≈ᵣ`). -/
+private theorem ct_invSucc_3_le_4 (k : Nat) :
+    let e := invSucc (4 * (k + 1) - 1)
+    (e + e) + e ≤ invSucc k := by
+  intro e
+  have hm2 : 0 < 2 * (k + 1) := Nat.mul_pos (by decide : 0 < 2) (Nat.succ_pos k)
+  have h4_2 : e + e = invSucc (2 * (k + 1) - 1) := by
+    have h := ct_invSucc_double_eq (2 * (k + 1)) hm2
+    have heq : 2 * (2 * (k + 1)) = 4 * (k + 1) := by rw [← ct_nat_mul_assoc]
+    rwa [heq] at h
+  have h2_1 : invSucc (2 * (k + 1) - 1) + invSucc (2 * (k + 1) - 1) = invSucc k :=
+    ct_invSucc_double_eq (k + 1) (Nat.succ_pos k)
+  have h1_le_2 : e ≤ invSucc (2 * (k + 1) - 1) := by
+    have hnn := ct_add_le_add_left (invSucc_nonneg (4 * (k + 1) - 1)) e
+    rw [add_zero, h4_2] at hnn
+    exact hnn
+  rw [h4_2]
+  have hsum := ct_add_le_add (le_refl (invSucc (2 * (k + 1) - 1))) h1_le_2
+  rwa [h2_1] at hsum
+
+/-- **Setoid Congruence of `realCos`**: `x ≈ᵣ y → realCos x ≈ᵣ realCos y`. -/
+theorem realCos_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realCos x ≈ᵣ realCos y := by
+  intro k
+  let m4 := 4 * (k + 1) - 1
+  let B := natMax (realBound x) (realBound y)
+  let L := ct_lipNat B
+  let j_xy := L * (m4 + 1) - 1
+  let D := natMax (ct_deg (realBound x) (2 * m4 + 1)) (ct_deg (realBound y) (2 * m4 + 1))
+  rcases hxy j_xy with ⟨Nxy, hNxy⟩
+  let N0 := natMax (natMax (ct_evalStart x m4) (ct_evalStart y m4))
+                   (natMax Nxy (natMax (x.mod 0) (y.mod 0)))
+  refine ⟨N0, fun n hn => ?_⟩
+  have hn_l := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_r := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_ex : ct_evalStart x m4 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_l
+  have hn_ey : ct_evalStart y m4 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_l
+  have hn_Nxy : Nxy ≤ n := Nat.le_trans (le_natMax_left _ _) hn_r
+  have hn_x0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have hn_y0 : y.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have h1 : ratAbs ((realCos x).seq n - cosTaylor (x.seq n) D) ≤ invSucc m4 :=
+    ct_realCos_approx x m4 n D hn_ex (le_natMax_left _ _)
+  have h3_rev : ratAbs ((realCos y).seq n - cosTaylor (y.seq n) D) ≤ invSucc m4 :=
+    ct_realCos_approx y m4 n D hn_ey (le_natMax_right _ _)
+  have h3 : ratAbs (cosTaylor (y.seq n) D - (realCos y).seq n) ≤ invSucc m4 := by
+    rw [ratAbs_sub_comm]; exact h3_rev
+  have hbx : ratAbs (x.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec x n hn_x0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_left _ _))
+  have hby : ratAbs (y.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec y n hn_y0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_right _ _))
+  have h2 : ratAbs (cosTaylor (x.seq n) D - cosTaylor (y.seq n) D) ≤ invSucc m4 := by
+    have hlip := ct_cosTaylor_lip (natCastF_nonneg B) hbx hby D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) (hNxy n hn_Nxy)
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L m4 (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have h12 := ct_le_trans (ratAbs_sub_le ((realCos x).seq n) (cosTaylor (x.seq n) D) (cosTaylor (y.seq n) D))
+    (ct_add_le_add h1 h2)
+  have h123 := ct_le_trans (ratAbs_sub_le ((realCos x).seq n) (cosTaylor (y.seq n) D) ((realCos y).seq n))
+    (ct_add_le_add h12 h3)
+  exact ct_le_trans h123 (ct_invSucc_3_le_4 k)
+
+/-- **Setoid Congruence of `realSin`**: `x ≈ᵣ y → realSin x ≈ᵣ realSin y`. -/
+theorem realSin_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realSin x ≈ᵣ realSin y := by
+  intro k
+  let m4 := 4 * (k + 1) - 1
+  let B := natMax (realBound x) (realBound y)
+  let L := ct_lipNat B
+  let j_xy := L * (m4 + 1) - 1
+  let D := natMax (ct_deg (realBound x) (2 * m4 + 1)) (ct_deg (realBound y) (2 * m4 + 1))
+  rcases hxy j_xy with ⟨Nxy, hNxy⟩
+  let N0 := natMax (natMax (ct_evalStart x m4) (ct_evalStart y m4))
+                   (natMax Nxy (natMax (x.mod 0) (y.mod 0)))
+  refine ⟨N0, fun n hn => ?_⟩
+  have hn_l := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_r := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_ex : ct_evalStart x m4 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_l
+  have hn_ey : ct_evalStart y m4 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_l
+  have hn_Nxy : Nxy ≤ n := Nat.le_trans (le_natMax_left _ _) hn_r
+  have hn_x0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have hn_y0 : y.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have h1 : ratAbs ((realSin x).seq n - sinTaylor (x.seq n) D) ≤ invSucc m4 :=
+    ct_realSin_approx x m4 n D hn_ex (le_natMax_left _ _)
+  have h3_rev : ratAbs ((realSin y).seq n - sinTaylor (y.seq n) D) ≤ invSucc m4 :=
+    ct_realSin_approx y m4 n D hn_ey (le_natMax_right _ _)
+  have h3 : ratAbs (sinTaylor (y.seq n) D - (realSin y).seq n) ≤ invSucc m4 := by
+    rw [ratAbs_sub_comm]; exact h3_rev
+  have hbx : ratAbs (x.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec x n hn_x0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_left _ _))
+  have hby : ratAbs (y.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec y n hn_y0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_right _ _))
+  have h2 : ratAbs (sinTaylor (x.seq n) D - sinTaylor (y.seq n) D) ≤ invSucc m4 := by
+    have hlip := ct_sinTaylor_lip (natCastF_nonneg B) hbx hby D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) (hNxy n hn_Nxy)
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L m4 (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have h12 := ct_le_trans (ratAbs_sub_le ((realSin x).seq n) (sinTaylor (x.seq n) D) (sinTaylor (y.seq n) D))
+    (ct_add_le_add h1 h2)
+  have h123 := ct_le_trans (ratAbs_sub_le ((realSin x).seq n) (sinTaylor (y.seq n) D) ((realSin y).seq n))
+    (ct_add_le_add h12 h3)
+  exact ct_le_trans h123 (ct_invSucc_3_le_4 k)
+
+/-- **Setoid Congruence of `realSinc`**: `x ≈ᵣ y → realSinc x ≈ᵣ realSinc y`. -/
+theorem realSinc_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realSinc x ≈ᵣ realSinc y := by
+  intro k
+  let m4 := 4 * (k + 1) - 1
+  let B := natMax (realBound x) (realBound y)
+  let L := ct_lipNat B
+  let j_xy := L * (m4 + 1) - 1
+  let D := natMax (ct_deg (realBound x) (2 * m4 + 1)) (ct_deg (realBound y) (2 * m4 + 1))
+  rcases hxy j_xy with ⟨Nxy, hNxy⟩
+  let N0 := natMax (natMax (ct_evalStart x m4) (ct_evalStart y m4))
+                   (natMax Nxy (natMax (x.mod 0) (y.mod 0)))
+  refine ⟨N0, fun n hn => ?_⟩
+  have hn_l := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_r := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_ex : ct_evalStart x m4 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_l
+  have hn_ey : ct_evalStart y m4 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_l
+  have hn_Nxy : Nxy ≤ n := Nat.le_trans (le_natMax_left _ _) hn_r
+  have hn_x0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have hn_y0 : y.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn_r)
+  have h1 : ratAbs ((realSinc x).seq n - sincTaylor (x.seq n) D) ≤ invSucc m4 :=
+    ct_realSinc_approx x m4 n D hn_ex (le_natMax_left _ _)
+  have h3_rev : ratAbs ((realSinc y).seq n - sincTaylor (y.seq n) D) ≤ invSucc m4 :=
+    ct_realSinc_approx y m4 n D hn_ey (le_natMax_right _ _)
+  have h3 : ratAbs (sincTaylor (y.seq n) D - (realSinc y).seq n) ≤ invSucc m4 := by
+    rw [ratAbs_sub_comm]; exact h3_rev
+  have hbx : ratAbs (x.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec x n hn_x0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_left _ _))
+  have hby : ratAbs (y.seq n) ≤ natCastF B := by
+    have hspec := realBound_spec y n hn_y0
+    rw [← ct_natCastF_eq_ratNatCast] at hspec
+    exact ct_le_trans hspec (natCastF_le_mono (le_natMax_right _ _))
+  have h2 : ratAbs (sincTaylor (x.seq n) D - sincTaylor (y.seq n) D) ≤ invSucc m4 := by
+    have hlip := ct_sincTaylor_lip (natCastF_nonneg B) hbx hby D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) (hNxy n hn_Nxy)
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L m4 (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have h12 := ct_le_trans (ratAbs_sub_le ((realSinc x).seq n) (sincTaylor (x.seq n) D) (sincTaylor (y.seq n) D))
+    (ct_add_le_add h1 h2)
+  have h123 := ct_le_trans (ratAbs_sub_le ((realSinc x).seq n) (sincTaylor (y.seq n) D) ((realSinc y).seq n))
+    (ct_add_le_add h12 h3)
+  exact ct_le_trans h123 (ct_invSucc_3_le_4 k)
+
+/-- **Setoid Congruence of `realSincHalfDiff`**:
+    `φ₀ ≈ᵣ φ₀' → φ₁ ≈ᵣ φ₁' → realSincHalfDiff φ₀ φ₁ ≈ᵣ realSincHalfDiff φ₀' φ₁'`. -/
+theorem realSincHalfDiff_congr {φ₀ φ₀' φ₁ φ₁' : CauchyReal}
+    (h0 : φ₀ ≈ᵣ φ₀') (h1 : φ₁ ≈ᵣ φ₁') :
+    realSincHalfDiff φ₀ φ₁ ≈ᵣ realSincHalfDiff φ₀' φ₁' := by
+  unfold realSincHalfDiff
+  exact realSinc_congr (realMul_congr (realEquiv_refl _) (realSub_congr h1 h0))
+
+/-- **Continuum `RealJosephsonTrigLaw` Structure** over `CauchyReal` (up to `≈ᵣ`),
+    including full `RealEquiv` congruence laws for `sinJ`, `cosJ`, and `sincHalfDiff`. -/
 structure RealJosephsonTrigLaw : Type where
   sinJ : CauchyReal → CauchyReal
   cosJ : CauchyReal → CauchyReal
   sincHalfDiff : CauchyReal → CauchyReal → CauchyReal
+  sin_congr : ∀ {x y : CauchyReal}, x ≈ᵣ y → sinJ x ≈ᵣ sinJ y
+  cos_congr : ∀ {x y : CauchyReal}, x ≈ᵣ y → cosJ x ≈ᵣ cosJ y
+  sincHalfDiff_congr : ∀ {x₀ x₀' x₁ x₁' : CauchyReal},
+    x₀ ≈ᵣ x₀' → x₁ ≈ᵣ x₁' → sincHalfDiff x₀ x₁ ≈ᵣ sincHalfDiff x₀' x₁'
   pythagoras : ∀ phi : CauchyReal,
     realAdd (realMul (sinJ phi) (sinJ phi)) (realMul (cosJ phi) (cosJ phi)) ≈ᵣ realOne
   sin_zero : sinJ realZero ≈ᵣ realZero
@@ -5708,6 +5875,9 @@ def realJosephsonTrigLaw_witness : RealJosephsonTrigLaw where
   sinJ := realSin
   cosJ := realCos
   sincHalfDiff := realSincHalfDiff
+  sin_congr := realSin_congr
+  cos_congr := realCos_congr
+  sincHalfDiff_congr := realSincHalfDiff_congr
   pythagoras := real_pythagoras
   sin_zero := realSin_zero
   cos_zero := realCos_zero

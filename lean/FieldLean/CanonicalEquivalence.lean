@@ -1162,4 +1162,34 @@ theorem quadExtSqrt2ToReal_hom :
       (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2)
     exact realEquiv_trans hsum hrearr
 
+
+/-- Setoid-enriched ordered-field homomorphism from any `[OrderedField F]` into a
+    `SetoidOrderedField R` (respecting `S.equiv` and `S.lt` without requiring `Quot.sound`). -/
+structure SetoidOrderedFieldHom (F : Type u) [OrderedField F]
+    {R : Type u} (S : SetoidOrderedField R) : Type (u + 1) where
+  toFun : F → R
+  map_zero : S.equiv (toFun 0) S.zero
+  map_one : S.equiv (toFun 1) S.one
+  map_add : ∀ a b : F, S.equiv (toFun (a + b)) (S.add (toFun a) (toFun b))
+  map_mul : ∀ a b : F, S.equiv (toFun (a * b)) (S.mul (toFun a) (toFun b))
+  map_le : ∀ {a b : F}, a ≤ b → S.le (toFun a) (toFun b)
+  map_lt : ∀ {a b : F}, a < b → S.lt (toFun a) (toFun b)
+
+/-- Concrete zero-axiom `SetoidOrderedFieldHom` embedding `FieldLeanRat` into `CauchyReal`. -/
+def ratToCauchyRealSetoidOrderedFieldHom :
+    SetoidOrderedFieldHom FieldLeanRat instSetoidOrderedFieldCauchyReal where
+  toFun := ratToRealSetoidHom
+  map_zero := ratToRealSetoidHom_zero
+  map_one := ratToRealSetoidHom_one
+  map_add := ratToRealSetoidHom_add
+  map_mul := ratToRealSetoidHom_mul
+  map_le := fun {a b} hab => (realOfRat_le_iff a b).mpr hab
+  map_lt := fun {a b} hab =>
+    let hpos : (0 : FieldLeanRat) < b - a := by
+      have h := OrderedField.add_lt_add_left hab (-a)
+      rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h
+      exact h
+    let hp := realPos_of_rat_pos hpos
+    ⟨hp.idx, hp.start, fun n hn => hp.bound n hn⟩
+
 end AxiomaticCircuits

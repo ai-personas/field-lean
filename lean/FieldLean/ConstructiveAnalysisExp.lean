@@ -4574,6 +4574,104 @@ def realShockleyCurrent_is_diode (Is vt_inv : CauchyReal)
   strict_mono := realShockleyCurrent_strict_mono Is vt_inv hIs hvt
   nonneg_power := realShockleyCurrent_nonneg_power Is vt_inv hIs hvt
 
+
+/-- Setoid congruence of `realInvPos` on strictly positive constructive reals. -/
+theorem realInvPos_congr {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y)
+    (hxy : x ≈ᵣ y) : realInvPos x hx ≈ᵣ realInvPos y hy := by
+  have h1 : realMul (realInvPos x hx) y ≈ᵣ realOne :=
+    realEquiv_trans (realMul_congr (realEquiv_refl _) (realEquiv_symm hxy))
+      (realEquiv_trans (realMul_comm _ _) (realMul_invPos_cancel x hx))
+  have h2 : realMul (realInvPos x hx) (realMul y (realInvPos y hy)) ≈ᵣ realInvPos y hy :=
+    realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _))
+      (realEquiv_trans (realMul_congr h1 (realEquiv_refl _)) (realOne_mul _))
+  exact realEquiv_trans
+    (realEquiv_symm (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_invPos_cancel y hy))
+      (realMul_one _))) h2
+
+/-- **Setoid Congruence of `realCosh`**: `x ≈ᵣ y → realCosh x ≈ᵣ realCosh y`. -/
+theorem realCosh_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realCosh x ≈ᵣ realCosh y := by
+  unfold realCosh
+  exact realMul_congr (realEquiv_refl _)
+    (realAdd_congr (realExp_congr hxy) (realExp_congr (realNeg_congr hxy)))
+
+/-- **Setoid Congruence of `realSinh`**: `x ≈ᵣ y → realSinh x ≈ᵣ realSinh y`. -/
+theorem realSinh_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realSinh x ≈ᵣ realSinh y := by
+  unfold realSinh
+  exact realMul_congr (realEquiv_refl _)
+    (realSub_congr (realExp_congr hxy) (realExp_congr (realNeg_congr hxy)))
+
+/-- **Setoid Congruence of `realTanh`**: `x ≈ᵣ y → realTanh x ≈ᵣ realTanh y`. -/
+theorem realTanh_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realTanh x ≈ᵣ realTanh y := by
+  unfold realTanh
+  exact realMul_congr (realSinh_congr hxy)
+    (realInvPos_congr (realCosh_pos x) (realCosh_pos y) (realCosh_congr hxy))
+
+/-- **Setoid Congruence of `realShockleyCurrent`** in all arguments (`Is`, `vt_inv`, and `v`). -/
+theorem realShockleyCurrent_congr {Is₁ Is₂ vt₁ vt₂ v₁ v₂ : CauchyReal}
+    (hIs : Is₁ ≈ᵣ Is₂) (hvt : vt₁ ≈ᵣ vt₂) (hv : v₁ ≈ᵣ v₂) :
+    realShockleyCurrent Is₁ vt₁ v₁ ≈ᵣ realShockleyCurrent Is₂ vt₂ v₂ := by
+  unfold realShockleyCurrent
+  exact realMul_congr hIs
+    (realSub_congr (realExp_congr (realMul_congr hv hvt)) (realEquiv_refl realOne))
+
+/-- **Constructive Strict Saturation Bounds of `realTanh`** in `Type`:
+    computable `RealPos` witnesses for `-1 <ᵣ realTanh x` and `realTanh x <ᵣ 1`. -/
+def realTanh_bounds (x : CauchyReal) :
+    (realNeg realOne <ᵣ realTanh x) × (realTanh x <ᵣ realOne) :=
+  let c := realCosh x
+  let hc := realCosh_pos x
+  let ic := realInvPos c hc
+  let hic := cae_realInvPos_pos c hc
+  let prodLo := realMul (realExp x) ic
+  let prodHi := realMul (realExp (realNeg x)) ic
+  let hlo_pos : RealPos prodLo := realMul_pos (realExp_pos x) hic
+  let hhi_pos : RealPos prodHi := realMul_pos (realExp_pos (realNeg x)) hic
+  have hhalf_two : ∀ a b : FieldLeanRat,
+      inv (ratNatCast 2) * (a + b) + inv (ratNatCast 2) * (a + -b) = a := fun a b => by
+    have h2ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := ne_of_gt (ratNatCast_pos 1)
+    have hsum : (a + b) + (a + -b) = ratNatCast 2 * a := by
+      change (a + b) + (a + -b) = ((0 : FieldLeanRat) + 1 + 1) * a
+      rw [zero_add, add_mul, one_mul, add_add_add_comm a b a (-b), add_neg_cancel, add_zero]
+    rw [← mul_add, hsum, ← mul_assoc, inv_mul_cancel h2ne, one_mul]
+  have hhalf_diff : ∀ a b : FieldLeanRat,
+      inv (ratNatCast 2) * (a + b) + -(inv (ratNatCast 2) * (a + -b)) = b := fun a b => by
+    have h2ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := ne_of_gt (ratNatCast_pos 1)
+    have hdiff : (a + b) - (a + -b) = ratNatCast 2 * b := by
+      change (a + b) + -(a + -b) = ((0 : FieldLeanRat) + 1 + 1) * b
+      rw [zero_add, add_mul, one_mul, neg_add, neg_neg,
+          add_add_add_comm a b (-a) b, add_neg_cancel, zero_add]
+    rw [← sub_eq_add_neg, ← mul_sub, hdiff, ← mul_assoc, inv_mul_cancel h2ne, one_mul]
+  have hseq_lo : ∀ n : Nat, hc.start ≤ n →
+      prodLo.seq n = (realSub (realTanh x) (realNeg realOne)).seq n := fun n hn => by
+    have hm : natMax hc.start n = n := by
+      unfold natMax
+      cases Nat.decLe hc.start n with
+      | isTrue _ => rfl
+      | isFalse hnot => exact False.elim (hnot hn)
+    have hc_ne : c.seq n ≠ 0 :=
+      ne_of_gt (ord_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hn))
+    change (realExp x).seq n * inv (c.seq (natMax hc.start n)) =
+      (realSinh x).seq n * inv (c.seq (natMax hc.start n)) + -(-(1 : FieldLeanRat))
+    rw [hm, neg_neg, ← mul_inv_cancel hc_ne, add_comm _ (c.seq n * inv (c.seq n)), ← add_mul]
+    exact congrArg (· * inv (c.seq n))
+      (hhalf_two ((realExp x).seq n) ((realExp (realNeg x)).seq n)).symm
+  have hseq_hi : ∀ n : Nat, hc.start ≤ n →
+      prodHi.seq n = (realSub realOne (realTanh x)).seq n := fun n hn => by
+    have hm : natMax hc.start n = n := by
+      unfold natMax
+      cases Nat.decLe hc.start n with
+      | isTrue _ => rfl
+      | isFalse hnot => exact False.elim (hnot hn)
+    have hc_ne : c.seq n ≠ 0 :=
+      ne_of_gt (ord_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hn))
+    change (realExp (realNeg x)).seq n * inv (c.seq (natMax hc.start n)) =
+      (1 : FieldLeanRat) + -((realSinh x).seq n * inv (c.seq (natMax hc.start n)))
+    rw [hm, ← mul_inv_cancel hc_ne, ← neg_mul, ← add_mul]
+    exact congrArg (· * inv (c.seq n))
+      (hhalf_diff ((realExp x).seq n) ((realExp (realNeg x)).seq n)).symm
+  (cae_realPos_of_equivMod (cae_equivMod_of_seq_eq hc.start hseq_lo) hlo_pos,
+   cae_realPos_of_equivMod (cae_equivMod_of_seq_eq hc.start hseq_hi) hhi_pos)
+
 end CauchyRealTranscendentals
 
 end AxiomaticCircuits

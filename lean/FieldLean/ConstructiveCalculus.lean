@@ -3335,4 +3335,78 @@ theorem ftc_constructive_const (c : CauchyReal) {a b : CauchyReal} (hab : a ≤�
       realSub c c :=
   ftc_constructive hab (hasUniformDeriv_const c a b) (const_uniformlyContinuousOn realZero a b)
 
+
+/-- **Setoid Congruence of `realLnPos`** across the entire positive real ray `(0, ∞)`. -/
+theorem realLnPos_congr {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y)
+    (hxy : x ≈ᵣ y) : realLnPos x hx ≈ᵣ realLnPos y hy := by
+  unfold realLnPos
+  have h1 := realLn_congr (cc_le_realMax_left realOne x) (cc_le_realMax_left realOne y)
+    (cc_realMax_congr (realEquiv_refl realOne) hxy)
+  have h2 := realLn_congr
+    (cc_le_realMax_left realOne (realInvPos x hx))
+    (cc_le_realMax_left realOne (realInvPos y hy))
+    (cc_realMax_congr (realEquiv_refl realOne) (cc_realInvPos_congr hx hy hxy))
+  exact realSub_congr h1 h2
+
+/-- Uniform continuity of `x ↦ 2 * x` (`realAdd x x`) on `[a, b]` with explicit modulus `2*k + 1`. -/
+theorem double_uniformlyContinuousOn (a b : CauchyReal) :
+    UniformlyContinuousOn (fun x => realAdd x x) a b (fun k => 2 * k + 1) := by
+  intro k x y _ _ _ _ hxy
+  have hrearr : realSub (realAdd y y) (realAdd x x) ≈ᵣ realAdd (realSub y x) (realSub y x) :=
+    fun j => ⟨0, fun n _ => by
+      change ratAbs (((y.seq n + y.seq n) - (x.seq n + x.seq n)) -
+        ((y.seq n - x.seq n) + (y.seq n - x.seq n))) ≤ invSucc j
+      have heq : (y.seq n + y.seq n) - (x.seq n + x.seq n) =
+          (y.seq n - x.seq n) + (y.seq n - x.seq n) := by
+        rw [sub_eq_add_neg (y.seq n + y.seq n), cc_neg_add_rev,
+            sub_eq_add_neg (y.seq n), add_add_add_comm (y.seq n) (y.seq n) (-(x.seq n)) (-(x.seq n))]
+      rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+  have hsum := realLe_trans (realLe_of_equiv (realAbs_congr hrearr))
+    (realLe_trans (realAbs_add_le _ _) (realAdd_le_add hxy hxy))
+  exact realLe_congr (realEquiv_refl _) (realOfRat_invSucc_half_add k) hsum
+
+/-- Uniform derivative `(x²)' = 2x` (`realAdd x x`) on `[a, b]` with linear modulus `ω(k) = k`. -/
+theorem hasUniformDeriv_sq (a b : CauchyReal) :
+    HasUniformDeriv (fun x => realMul x x) (fun x => realAdd x x) a b (fun k => k) := by
+  intro k x y _ _ _ _ hxy
+  have hident :
+      realSub (realSub (realMul y y) (realMul x x)) (realMul (realAdd x x) (realSub y x)) ≈ᵣ
+      realMul (realSub y x) (realSub y x) :=
+    fun j => ⟨0, fun n _ => by
+      change ratAbs (((y.seq n * y.seq n - x.seq n * x.seq n) -
+        (x.seq n + x.seq n) * (y.seq n - x.seq n)) -
+        (y.seq n - x.seq n) * (y.seq n - x.seq n)) ≤ invSucc j
+      have heq : (y.seq n * y.seq n - x.seq n * x.seq n) -
+          (x.seq n + x.seq n) * (y.seq n - x.seq n) =
+          (y.seq n - x.seq n) * (y.seq n - x.seq n) := by
+        rw [add_mul, cc_mul_sub_expand (x.seq n), cc_sub_mul_expand, cc_mul_sub_expand,
+            cc_mul_sub_expand, mul_comm (x.seq n) (y.seq n)]
+        let yy := y.seq n * y.seq n
+        let yx := y.seq n * x.seq n
+        let xx := x.seq n * x.seq n
+        change (yy - xx) - ((yx - xx) + (yx - xx)) = (yy - yx) - (yx - xx)
+        have h1 : (yy - xx) - ((yx - xx) + (yx - xx)) = ((yy - xx) - (yx - xx)) - (yx - xx) := by
+          rw [sub_eq_add_neg (yy - xx), cc_neg_add_rev, ← add_assoc,
+              ← sub_eq_add_neg, ← sub_eq_add_neg]
+        have h2 : (yy - xx) - (yx - xx) = yy - yx := by
+          rw [sub_eq_add_neg (yy - xx), sub_eq_add_neg yy, sub_eq_add_neg yx,
+              cc_neg_add_rev, neg_neg, add_assoc yy (-xx),
+              add_comm (-yx) xx, ← add_assoc (-xx) xx (-yx),
+              neg_add_cancel, zero_add, ← sub_eq_add_neg]
+        rw [h1, h2]
+      rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+  have habs_mul : realAbs (realMul (realSub y x) (realSub y x)) ≈ᵣ
+      realMul (realAbs (realSub y x)) (realAbs (realSub y x)) :=
+    realAbs_mul (realSub y x) (realSub y x)
+  exact realLe_trans
+    (realLe_of_equiv (realEquiv_trans (realAbs_congr hident) habs_mul))
+    (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hxy (realLe_refl _))
+
+/-- Non-trivial polynomial instantiation of `ftc_constructive`:
+    `∫_a^b (2t) dt ≈ᵣ b² - a²` for all `a ≤ᵣ b` over `CauchyReal`. -/
+theorem ftc_constructive_sq {a b : CauchyReal} (hab : a ≤ᵣ b) :
+    constructiveIntegral (fun x => realAdd x x) a b hab (double_uniformlyContinuousOn a b) ≈ᵣ
+      realSub (realMul b b) (realMul a a) :=
+  ftc_constructive hab (hasUniformDeriv_sq a b) (double_uniformlyContinuousOn a b)
+
 end AxiomaticCircuits
