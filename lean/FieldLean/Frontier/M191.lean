@@ -18080,6 +18080,9 @@ theorem t07_hyp73_boundary_eq_interior_add_prev :
       _ = (t07_hyp73Interior r + t07_hyp73Boundary (r + 1)) + t07_hyp73Boundary (r + 1) :=
           (Nat.add_assoc _ _ _).symm
 
+/-- Bounds the 1D radial shell growth recurrence `b(r + 2) = 3 * b(r + 1) - b(r)`
+    with `b(0) = 7, b(1) = 14`, comparing cumulative interior shell sum
+    `I(r) = ∑_{k ≤ r} b(k)` against the next radial shell `b(r + 1)`. -/
 theorem t07_hyp73_cheeger_linear_bound (r : Nat) :
     t07_hyp73Interior r ≤ t07_hyp73Boundary (r + 1) ∧
     3 * t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary (r + 1) := by
@@ -18127,5 +18130,103 @@ theorem t07_hyperbolic_7_3_gauss_bonnet_and_cheeger_expansion :
    t07_hyp73_double_growth,
    fun r => (t07_hyp73_cheeger_linear_bound r).2,
    t07_euclidean_4_4_cheeger_vanishes⟩
+
+/-! ### Actual Finite-Graph Isoperimetric Boundary & `{7,3}` Heptagonal-Cell Witness -/
+
+/-- Simple finite undirected graph on `V` vertices represented by a symmetric boolean adjacency. -/
+structure t07_FinGraph (V : Nat) where
+  adj : Fin V → Fin V → Bool
+  symm : ∀ u v : Fin V, adj u v = adj v u
+
+/-- Finite sum helper over `Fin n` (zero-axiom, `Init`-only). -/
+def t07_sumFin : ∀ {n : Nat}, (Fin n → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => f ⟨n, Nat.lt_succ_self n⟩ + t07_sumFin (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+
+private theorem t07_sumFin_zero {n : Nat} : t07_sumFin (fun _ : Fin n => 0) = 0 := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    unfold t07_sumFin
+    rw [ih]
+
+private theorem t07_sumFin_congr {n : Nat} {f g : Fin n → Nat} (h : ∀ i : Fin n, f i = g i) :
+    t07_sumFin f = t07_sumFin g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    unfold t07_sumFin
+    rw [h ⟨k, Nat.lt_succ_self k⟩, ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
+
+private theorem t07_sumFin_add {n : Nat} (f g : Fin n → Nat) :
+    t07_sumFin (fun i => f i + g i) = t07_sumFin f + t07_sumFin g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    unfold t07_sumFin
+    rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
+    dsimp only
+    omega
+
+private theorem t07_sumFin_comm {m n : Nat} (f : Fin m → Fin n → Nat) :
+    t07_sumFin (fun i => t07_sumFin (fun j => f i j)) =
+    t07_sumFin (fun j => t07_sumFin (fun i => f i j)) := by
+  induction m with
+  | zero =>
+    change 0 = t07_sumFin (fun _ : Fin n => 0)
+    exact (t07_sumFin_zero (n := n)).symm
+  | succ k ih =>
+    change t07_sumFin (fun j => f ⟨k, Nat.lt_succ_self k⟩ j) +
+      t07_sumFin (fun i : Fin k => t07_sumFin (fun j => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j)) =
+      t07_sumFin (fun j => f ⟨k, Nat.lt_succ_self k⟩ j +
+        t07_sumFin (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))
+    rw [ih (fun i j => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j)]
+    exact (t07_sumFin_add
+      (fun j => f ⟨k, Nat.lt_succ_self k⟩ j)
+      (fun j => t07_sumFin (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))).symm
+
+/-- Number of vertices in the subset `S : Fin V → Bool`. -/
+def t07_subsetSize {V : Nat} (S : Fin V → Bool) : Nat :=
+  t07_sumFin (fun u => if S u then 1 else 0)
+
+/-- Number of directed boundary edges crossing from `S` to its complement `¬S`.
+    By symmetry of `G.adj`, this equals the undirected edge cut `|∂S|`. -/
+def t07_edgeBoundaryCount {V : Nat} (G : t07_FinGraph V) (S : Fin V → Bool) : Nat :=
+  t07_sumFin (fun u => t07_sumFin (fun v => if G.adj u v && S u && !S v then 1 else 0))
+
+/-- General finite-graph cut complement symmetry: `|∂S| = |∂(V \ S)|`. -/
+theorem t07_edgeBoundaryCount_compl {V : Nat} (G : t07_FinGraph V) (S : Fin V → Bool) :
+    t07_edgeBoundaryCount G S = t07_edgeBoundaryCount G (fun v => !S v) := by
+  unfold t07_edgeBoundaryCount
+  rw [t07_sumFin_comm]
+  apply t07_sumFin_congr; intro v
+  apply t07_sumFin_congr; intro u
+  dsimp only
+  rw [G.symm u v]
+  cases G.adj v u <;> cases S u <;> cases S v <;> rfl
+
+/-- Concrete finite `{7,3}` heptagonal-cell patch witness graph (`C₇`, 7 vertices, degree 2),
+    representing the boundary ring of a single heptagonal face of the `{7,3}` tiling. -/
+def t07_hyp73FinitePatchGraph : t07_FinGraph 7 where
+  adj := fun u v => ((u.val + 1) % 7 == v.val) || ((v.val + 1) % 7 == u.val)
+  symm := fun u v => by
+    dsimp only
+    rw [Bool.or_comm]
+
+/-- Concrete 3-vertex subset of the heptagonal cell patch (`{0, 1, 2}`). -/
+def t07_hyp73PatchSubset : Fin 7 → Bool := fun v => v.val < 3
+
+/-- Certified positive Cheeger cut bound on `t07_hyp73FinitePatchGraph`:
+    `|S| = 3`, `|∂S| = 2`, complement symmetry holds, and `3 * |∂S| ≥ 2 * |S|`. -/
+theorem t07_hyp73_finite_patch_cheeger_witness :
+    t07_subsetSize t07_hyp73PatchSubset = 3 ∧
+    t07_edgeBoundaryCount t07_hyp73FinitePatchGraph t07_hyp73PatchSubset = 2 ∧
+    t07_edgeBoundaryCount t07_hyp73FinitePatchGraph t07_hyp73PatchSubset =
+      t07_edgeBoundaryCount t07_hyp73FinitePatchGraph (fun v => !t07_hyp73PatchSubset v) ∧
+    2 * t07_subsetSize t07_hyp73PatchSubset ≤
+      3 * t07_edgeBoundaryCount t07_hyp73FinitePatchGraph t07_hyp73PatchSubset := by
+  refine ⟨rfl, rfl, t07_edgeBoundaryCount_compl _ _, ?_⟩
+  change 6 ≤ 6
+  exact Nat.le_refl 6
 
 end AxiomaticCircuits

@@ -376,7 +376,7 @@ theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
     (hTsky : (0 : F) < T_sky)
     (hTcell : (0 : F) < T_cell)
     (hTsun : (0 : F) < T_sun)
-    (hFirstLaw : Q_sun = W_tot + Q_cell + Q_sky)
+    (hPortBalance : Q_sun = W_tot + Q_cell + Q_sky)
     (hWorkBound :
       W_tot ≤ ((T_sun - T_cell) / T_sun) * Q_sun + ((T_cell - T_sky) / T_sky) * Q_sky) :
     let P_chiral := P1_base + v2 * (((1 : F) - ε_ins) * J_rad1 - iD2)
@@ -465,7 +465,7 @@ theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
                 m190_s01_add_comm W_tot Q_sky, ← m190_s01_add_assoc Q_cell Q_sky W_tot,
                 m190_s01_add_sub_cancel]
       _ = (Q_sun - (T_cell / T_sun) * Q_sun) + ((T_cell / T_sky) * Q_sky - Q_sky) - W_tot := by
-            rw [← hFirstLaw,
+            rw [← hPortBalance,
                 m190_s01_sub_def Q_sun W_tot,
                 m190_s01_sub_def (Q_sun + -W_tot + _) _,
                 m190_s01_sub_def (Q_sun - _ + _) W_tot,
@@ -17370,6 +17370,24 @@ def m190_s10_cpaReflectNum {F : Type u} [OrderedField F] (Z Z0 : ComplexExt F) :
 structure m190_s10_SolarSoCPortObj where
   stageId : Nat
   numBands : Nat
+
+/-- Stage-ordering and spectral-band conservation predicate on `m190_s10_SolarSoCPortObj`. -/
+def m190_s10_portCompatible (A B : m190_s10_SolarSoCPortObj) : Prop :=
+  A.stageId ≤ B.stageId ∧ A.numBands = B.numBands
+
+theorem m190_s10_portCompatible_refl (A : m190_s10_SolarSoCPortObj) :
+    m190_s10_portCompatible A A :=
+  ⟨Nat.le_refl A.stageId, rfl⟩
+
+theorem m190_s10_portCompatible_trans {A B C : m190_s10_SolarSoCPortObj}
+    (hAB : m190_s10_portCompatible A B) (hBC : m190_s10_portCompatible B C) :
+    m190_s10_portCompatible A C :=
+  ⟨Nat.le_trans hAB.1 hBC.1, hAB.2.trans hBC.2⟩
+
+theorem m190_s10_portCompatible_antisymm {A B : m190_s10_SolarSoCPortObj}
+    (hAB : m190_s10_portCompatible A B) (hBA : m190_s10_portCompatible B A) :
+    A.stageId = B.stageId ∧ A.numBands = B.numBands :=
+  ⟨Nat.le_antisymm hAB.1 hBA.1, hAB.2⟩
 
 /-- Morphisms in the Six-System Solar SoC IR Category (using REAL `FieldLean.UniversalMath` types). -/
 structure m190_s10_SolarSoCIrHom (F : Type u) (A B : m190_s10_SolarSoCPortObj) where

@@ -9102,1403 +9102,7 @@ section Suite_M192_S22
   Strict zero-axiom, Init-only formalization.
 -/
 
-/-! ### Canonical Core Structures -/
-/-! ### Section 1: Basic Commutative Ring Helpers -/
-
-section RingHelpers
-variable {R : Type u} (cr : m177_CommRingCore R)
-
-private theorem m192s22_add_left_cancel {a b c : R} (h : cr.add a b = cr.add a c) : b = c := by
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc _ _ _
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc _ _ _).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
-
-private theorem m192s22_add_right_cancel {a b c : R} (h : cr.add a c = cr.add b c) : a = b := by
-  apply m192s22_add_left_cancel cr (a := c)
-  rw [cr.add_comm c a, cr.add_comm c b, h]
-
-private theorem m192s22_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := by
-  apply m192s22_add_left_cancel cr (a := cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)
-        = cr.mul a (cr.add cr.zero cr.zero) := (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero _).symm
-
-private theorem m192s22_zero_mul (a : R) : cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, m192s22_mul_zero]
-
-private theorem m192s22_neg_unique {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a := by
-  apply m192s22_add_left_cancel cr (a := a)
-  rw [h, cr.add_neg_cancel]
-
-private theorem m192s22_neg_zero : cr.neg cr.zero = cr.zero :=
-  (m192s22_neg_unique cr (cr.zero_add cr.zero)).symm
-
-private theorem m192s22_neg_neg (a : R) : cr.neg (cr.neg a) = a :=
-  (m192s22_neg_unique cr (cr.neg_add_cancel a)).symm
-
-private theorem m192s22_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  symm
-  apply m192s22_neg_unique cr
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [← cr.add_assoc b _ _]
-    _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a) _ _]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel b]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-    _ = cr.zero := cr.add_neg_cancel a
-
-private theorem m192s22_mul_neg (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply m192s22_neg_unique cr
-  rw [← cr.left_distrib, cr.add_neg_cancel, m192s22_mul_zero]
-
-private theorem m192s22_neg_mul (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm, m192s22_mul_neg, cr.mul_comm]
-
-private theorem m192s22_neg_mul_neg (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := by
-  rw [m192s22_neg_mul, m192s22_mul_neg, m192s22_neg_neg]
-
-private theorem m192s22_add_right_comm (a b c : R) :
-    cr.add (cr.add a b) c = cr.add (cr.add a c) b := by
-  rw [cr.add_assoc, cr.add_comm b c, ← cr.add_assoc]
-
-private theorem m192s22_add4_swap (a b c d : R) :
-    cr.add (cr.add a b) (cr.add c d) = cr.add (cr.add a c) (cr.add b d) := by
-  calc
-    cr.add (cr.add a b) (cr.add c d)
-        = cr.add a (cr.add b (cr.add c d)) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add b c) d) := by rw [← cr.add_assoc b c d]
-    _ = cr.add a (cr.add (cr.add c b) d) := by rw [cr.add_comm b c]
-    _ = cr.add a (cr.add c (cr.add b d)) := by rw [cr.add_assoc c b d]
-    _ = cr.add (cr.add a c) (cr.add b d) := (cr.add_assoc _ _ _).symm
-
-
-private theorem m192s22_add4_zip (a1 b1 a2 b2 a3 b3 a4 b4 : R) :
-    cr.add (cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add a3 b3)) (cr.add a4 b4) =
-    cr.add (cr.add (cr.add (cr.add a1 a2) a3) a4) (cr.add (cr.add (cr.add b1 b2) b3) b4) := by
-  calc
-    cr.add (cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add a3 b3)) (cr.add a4 b4)
-        = cr.add (cr.add (cr.add (cr.add a1 a2) (cr.add b1 b2)) (cr.add a3 b3)) (cr.add a4 b4) := by
-            rw [m192s22_add4_swap cr a1 b1 a2 b2]
-    _ = cr.add (cr.add (cr.add (cr.add a1 a2) a3) (cr.add (cr.add b1 b2) b3)) (cr.add a4 b4) := by
-            rw [m192s22_add4_swap cr (cr.add a1 a2) (cr.add b1 b2) a3 b3]
-    _ = cr.add (cr.add (cr.add (cr.add a1 a2) a3) a4) (cr.add (cr.add (cr.add b1 b2) b3) b4) := by
-            rw [m192s22_add4_swap cr (cr.add (cr.add a1 a2) a3) (cr.add (cr.add b1 b2) b3) a4 b4]
-
-end RingHelpers
-
-/-! ### Section 2: Quaternions (`m192s22_Vec4`), Associativity & Euler Four-Square Identity -/
-
-structure m192s22_Vec4 (R : Type u) where
-  r0 : R
-  r1 : R
-  r2 : R
-  r3 : R
-
-private theorem m192s22_Vec4_ext {R : Type u} {a b : m192s22_Vec4 R}
-    (h0 : a.r0 = b.r0) (h1 : a.r1 = b.r1) (h2 : a.r2 = b.r2) (h3 : a.r3 = b.r3) : a = b := by
-  cases a; cases b; cases h0; cases h1; cases h2; cases h3; rfl
-
-section Quaternions
-variable {R : Type u} (cr : m177_CommRingCore R)
-
-def m192s22_qZero : m192s22_Vec4 R := ⟨cr.zero, cr.zero, cr.zero, cr.zero⟩
-def m192s22_qOne : m192s22_Vec4 R := ⟨cr.one, cr.zero, cr.zero, cr.zero⟩
-def m192s22_qi : m192s22_Vec4 R := ⟨cr.zero, cr.one, cr.zero, cr.zero⟩
-def m192s22_qj : m192s22_Vec4 R := ⟨cr.zero, cr.zero, cr.one, cr.zero⟩
-def m192s22_qk : m192s22_Vec4 R := ⟨cr.zero, cr.zero, cr.zero, cr.one⟩
-
-def m192s22_qAdd (a b : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  ⟨cr.add a.r0 b.r0, cr.add a.r1 b.r1, cr.add a.r2 b.r2, cr.add a.r3 b.r3⟩
-
-def m192s22_qNeg (a : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  ⟨cr.neg a.r0, cr.neg a.r1, cr.neg a.r2, cr.neg a.r3⟩
-
-def m192s22_qSub (a b : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  m192s22_qAdd cr a (m192s22_qNeg cr b)
-
-def m192s22_qScale (s : R) (a : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  ⟨cr.mul s a.r0, cr.mul s a.r1, cr.mul s a.r2, cr.mul s a.r3⟩
-
-def m192s22_qConj (a : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  ⟨a.r0, cr.neg a.r1, cr.neg a.r2, cr.neg a.r3⟩
-
-def m192s22_qNormSq (a : m192s22_Vec4 R) : R :=
-  cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul a.r1 a.r1))
-         (cr.add (cr.mul a.r2 a.r2) (cr.mul a.r3 a.r3))
-
-def m192s22_qDot (a b : m192s22_Vec4 R) : R :=
-  cr.add (cr.add (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1))
-         (cr.add (cr.mul a.r2 b.r2) (cr.mul a.r3 b.r3))
-
-def m192s22_qMul (a b : m192s22_Vec4 R) : m192s22_Vec4 R :=
-  ⟨cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3),
-   cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2),
-   cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1),
-   cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0)⟩
-
-private theorem m192s22_qAdd_comm (a b : m192s22_Vec4 R) :
-    m192s22_qAdd cr a b = m192s22_qAdd cr b a :=
-  m192s22_Vec4_ext (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _)
-
-private theorem m192s22_qAdd_assoc (a b c : m192s22_Vec4 R) :
-    m192s22_qAdd cr (m192s22_qAdd cr a b) c = m192s22_qAdd cr a (m192s22_qAdd cr b c) :=
-  m192s22_Vec4_ext (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _)
-
-private theorem m192s22_qAdd_zero (a : m192s22_Vec4 R) :
-    m192s22_qAdd cr a (m192s22_qZero cr) = a :=
-  m192s22_Vec4_ext (cr.add_zero _) (cr.add_zero _) (cr.add_zero _) (cr.add_zero _)
-
-private theorem m192s22_qAdd_neg_cancel (a : m192s22_Vec4 R) :
-    m192s22_qAdd cr a (m192s22_qNeg cr a) = m192s22_qZero cr :=
-  m192s22_Vec4_ext (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _)
-
-private theorem m192s22_qNeg_add_cancel (a : m192s22_Vec4 R) :
-    m192s22_qAdd cr (m192s22_qNeg cr a) a = m192s22_qZero cr :=
-  m192s22_Vec4_ext (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _)
-
-private theorem m192s22_qNeg_neg (a : m192s22_Vec4 R) :
-    m192s22_qNeg cr (m192s22_qNeg cr a) = a :=
-  m192s22_Vec4_ext (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _)
-
-private theorem m192s22_qNeg_add (a b : m192s22_Vec4 R) :
-    m192s22_qNeg cr (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qNeg cr a) (m192s22_qNeg cr b) :=
-  m192s22_Vec4_ext (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _)
-
-private theorem m192s22_qConj_conj (a : m192s22_Vec4 R) :
-    m192s22_qConj cr (m192s22_qConj cr a) = a :=
-  m192s22_Vec4_ext rfl (m192s22_neg_neg cr _) (m192s22_neg_neg cr _) (m192s22_neg_neg cr _)
-
-private theorem m192s22_qConj_add (a b : m192s22_Vec4 R) :
-    m192s22_qConj cr (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qConj cr a) (m192s22_qConj cr b) :=
-  m192s22_Vec4_ext rfl (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _) (m192s22_neg_add cr _ _)
-
-private theorem m192s22_qConj_neg (a : m192s22_Vec4 R) :
-    m192s22_qConj cr (m192s22_qNeg cr a) = m192s22_qNeg cr (m192s22_qConj cr a) :=
-  m192s22_Vec4_ext rfl rfl rfl rfl
-
-private theorem m192s22_qScale_add_left (s t : R) (a : m192s22_Vec4 R) :
-    m192s22_qScale cr (cr.add s t) a = m192s22_qAdd cr (m192s22_qScale cr s a) (m192s22_qScale cr t a) :=
-  m192s22_Vec4_ext (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _)
-
-private theorem m192s22_qScale_add_right (s : R) (a b : m192s22_Vec4 R) :
-    m192s22_qScale cr s (m192s22_qAdd cr a b) = m192s22_qAdd cr (m192s22_qScale cr s a) (m192s22_qScale cr s b) :=
-  m192s22_Vec4_ext (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _)
-
-private theorem m192s22_qScale_mul (s t : R) (a : m192s22_Vec4 R) :
-    m192s22_qScale cr s (m192s22_qScale cr t a) = m192s22_qScale cr (cr.mul s t) a :=
-  m192s22_Vec4_ext (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm
-
-private theorem m192s22_qMul_neg_left (a b : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qNeg cr a) b = m192s22_qNeg cr (m192s22_qMul cr a b) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul (cr.neg a.r0) b.r0) (cr.mul (cr.neg a.r1) b.r1)) (cr.mul (cr.neg a.r2) b.r2)) (cr.mul (cr.neg a.r3) b.r3) =
-           cr.neg (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
-    rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr,
-        m192s22_neg_neg cr, m192s22_neg_neg cr, m192s22_neg_neg cr]
-  · change cr.sub (cr.add (cr.add (cr.mul (cr.neg a.r0) b.r1) (cr.mul (cr.neg a.r1) b.r0)) (cr.mul (cr.neg a.r2) b.r3)) (cr.mul (cr.neg a.r3) b.r2) =
-           cr.neg (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-  · change cr.add (cr.add (cr.sub (cr.mul (cr.neg a.r0) b.r2) (cr.mul (cr.neg a.r1) b.r3)) (cr.mul (cr.neg a.r2) b.r0)) (cr.mul (cr.neg a.r3) b.r1) =
-           cr.neg (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-  · change cr.add (cr.sub (cr.add (cr.mul (cr.neg a.r0) b.r3) (cr.mul (cr.neg a.r1) b.r2)) (cr.mul (cr.neg a.r2) b.r1)) (cr.mul (cr.neg a.r3) b.r0) =
-           cr.neg (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-
-private theorem m192s22_qMul_neg_right (a b : m192s22_Vec4 R) :
-    m192s22_qMul cr a (m192s22_qNeg cr b) = m192s22_qNeg cr (m192s22_qMul cr a b) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.neg b.r0)) (cr.mul a.r1 (cr.neg b.r1))) (cr.mul a.r2 (cr.neg b.r2))) (cr.mul a.r3 (cr.neg b.r3)) =
-           cr.neg (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
-    rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr,
-        m192s22_neg_neg cr, m192s22_neg_neg cr, m192s22_neg_neg cr]
-  · change cr.sub (cr.add (cr.add (cr.mul a.r0 (cr.neg b.r1)) (cr.mul a.r1 (cr.neg b.r0))) (cr.mul a.r2 (cr.neg b.r3))) (cr.mul a.r3 (cr.neg b.r2)) =
-           cr.neg (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-  · change cr.add (cr.add (cr.sub (cr.mul a.r0 (cr.neg b.r2)) (cr.mul a.r1 (cr.neg b.r3))) (cr.mul a.r2 (cr.neg b.r0))) (cr.mul a.r3 (cr.neg b.r1)) =
-           cr.neg (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-  · change cr.add (cr.sub (cr.add (cr.mul a.r0 (cr.neg b.r3)) (cr.mul a.r1 (cr.neg b.r2))) (cr.mul a.r2 (cr.neg b.r1))) (cr.mul a.r3 (cr.neg b.r0)) =
-           cr.neg (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
-    rw [cr.sub_def, cr.sub_def,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_neg cr]
-
-private theorem m192s22_qMul_add_left (a b c : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qAdd cr a b) c = m192s22_qAdd cr (m192s22_qMul cr a c) (m192s22_qMul cr b c) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul (cr.add a.r0 b.r0) c.r0) (cr.mul (cr.add a.r1 b.r1) c.r1)) (cr.mul (cr.add a.r2 b.r2) c.r2)) (cr.mul (cr.add a.r3 b.r3) c.r3) =
-           cr.add (cr.sub (cr.sub (cr.sub (cr.mul a.r0 c.r0) (cr.mul a.r1 c.r1)) (cr.mul a.r2 c.r2)) (cr.mul a.r3 c.r3))
-                  (cr.sub (cr.sub (cr.sub (cr.mul b.r0 c.r0) (cr.mul b.r1 c.r1)) (cr.mul b.r2 c.r2)) (cr.mul b.r3 c.r3))
-    rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.sub (cr.add (cr.add (cr.mul (cr.add a.r0 b.r0) c.r1) (cr.mul (cr.add a.r1 b.r1) c.r0)) (cr.mul (cr.add a.r2 b.r2) c.r3)) (cr.mul (cr.add a.r3 b.r3) c.r2) =
-           cr.add (cr.sub (cr.add (cr.add (cr.mul a.r0 c.r1) (cr.mul a.r1 c.r0)) (cr.mul a.r2 c.r3)) (cr.mul a.r3 c.r2))
-                  (cr.sub (cr.add (cr.add (cr.mul b.r0 c.r1) (cr.mul b.r1 c.r0)) (cr.mul b.r2 c.r3)) (cr.mul b.r3 c.r2))
-    rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.add (cr.add (cr.sub (cr.mul (cr.add a.r0 b.r0) c.r2) (cr.mul (cr.add a.r1 b.r1) c.r3)) (cr.mul (cr.add a.r2 b.r2) c.r0)) (cr.mul (cr.add a.r3 b.r3) c.r1) =
-           cr.add (cr.add (cr.add (cr.sub (cr.mul a.r0 c.r2) (cr.mul a.r1 c.r3)) (cr.mul a.r2 c.r0)) (cr.mul a.r3 c.r1))
-                  (cr.add (cr.add (cr.sub (cr.mul b.r0 c.r2) (cr.mul b.r1 c.r3)) (cr.mul b.r2 c.r0)) (cr.mul b.r3 c.r1))
-    rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.add (cr.sub (cr.add (cr.mul (cr.add a.r0 b.r0) c.r3) (cr.mul (cr.add a.r1 b.r1) c.r2)) (cr.mul (cr.add a.r2 b.r2) c.r1)) (cr.mul (cr.add a.r3 b.r3) c.r0) =
-           cr.add (cr.add (cr.sub (cr.add (cr.mul a.r0 c.r3) (cr.mul a.r1 c.r2)) (cr.mul a.r2 c.r1)) (cr.mul a.r3 c.r0))
-                  (cr.add (cr.sub (cr.add (cr.mul b.r0 c.r3) (cr.mul b.r1 c.r2)) (cr.mul b.r2 c.r1)) (cr.mul b.r3 c.r0))
-    rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-
-private theorem m192s22_qMul_add_right (a b c : m192s22_Vec4 R) :
-    m192s22_qMul cr a (m192s22_qAdd cr b c) = m192s22_qAdd cr (m192s22_qMul cr a b) (m192s22_qMul cr a c) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.add b.r0 c.r0)) (cr.mul a.r1 (cr.add b.r1 c.r1))) (cr.mul a.r2 (cr.add b.r2 c.r2))) (cr.mul a.r3 (cr.add b.r3 c.r3)) =
-           cr.add (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
-                  (cr.sub (cr.sub (cr.sub (cr.mul a.r0 c.r0) (cr.mul a.r1 c.r1)) (cr.mul a.r2 c.r2)) (cr.mul a.r3 c.r3))
-    rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.sub (cr.add (cr.add (cr.mul a.r0 (cr.add b.r1 c.r1)) (cr.mul a.r1 (cr.add b.r0 c.r0))) (cr.mul a.r2 (cr.add b.r3 c.r3))) (cr.mul a.r3 (cr.add b.r2 c.r2)) =
-           cr.add (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
-                  (cr.sub (cr.add (cr.add (cr.mul a.r0 c.r1) (cr.mul a.r1 c.r0)) (cr.mul a.r2 c.r3)) (cr.mul a.r3 c.r2))
-    rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.add (cr.add (cr.sub (cr.mul a.r0 (cr.add b.r2 c.r2)) (cr.mul a.r1 (cr.add b.r3 c.r3))) (cr.mul a.r2 (cr.add b.r0 c.r0))) (cr.mul a.r3 (cr.add b.r1 c.r1)) =
-           cr.add (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
-                  (cr.add (cr.add (cr.sub (cr.mul a.r0 c.r2) (cr.mul a.r1 c.r3)) (cr.mul a.r2 c.r0)) (cr.mul a.r3 c.r1))
-    rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-  · change cr.add (cr.sub (cr.add (cr.mul a.r0 (cr.add b.r3 c.r3)) (cr.mul a.r1 (cr.add b.r2 c.r2))) (cr.mul a.r2 (cr.add b.r1 c.r1))) (cr.mul a.r3 (cr.add b.r0 c.r0)) =
-           cr.add (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
-                  (cr.add (cr.sub (cr.add (cr.mul a.r0 c.r3) (cr.mul a.r1 c.r2)) (cr.mul a.r2 c.r1)) (cr.mul a.r3 c.r0))
-    rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_add cr,
-        m192s22_add4_zip cr]
-
-private theorem m192s22_qMul_scale_left (s : R) (a b : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qScale cr s a) b = m192s22_qScale cr s (m192s22_qMul cr a b) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul (cr.mul s a.r0) b.r0) (cr.mul (cr.mul s a.r1) b.r1))
-                          (cr.mul (cr.mul s a.r2) b.r2)) (cr.mul (cr.mul s a.r3) b.r3) =
-           cr.mul s (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
-    rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc]
-  · change cr.sub (cr.add (cr.add (cr.mul (cr.mul s a.r0) b.r1) (cr.mul (cr.mul s a.r1) b.r0))
-                          (cr.mul (cr.mul s a.r2) b.r3)) (cr.mul (cr.mul s a.r3) b.r2) =
-           cr.mul s (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc]
-  · change cr.add (cr.add (cr.sub (cr.mul (cr.mul s a.r0) b.r2) (cr.mul (cr.mul s a.r1) b.r3))
-                          (cr.mul (cr.mul s a.r2) b.r0)) (cr.mul (cr.mul s a.r3) b.r1) =
-           cr.mul s (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc]
-  · change cr.add (cr.sub (cr.add (cr.mul (cr.mul s a.r0) b.r3) (cr.mul (cr.mul s a.r1) b.r2))
-                          (cr.mul (cr.mul s a.r2) b.r1)) (cr.mul (cr.mul s a.r3) b.r0) =
-           cr.mul s (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc]
-
-private theorem m192s22_qMul_scale_right (s : R) (a b : m192s22_Vec4 R) :
-    m192s22_qMul cr a (m192s22_qScale cr s b) = m192s22_qScale cr s (m192s22_qMul cr a b) := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.mul s b.r0)) (cr.mul a.r1 (cr.mul s b.r1)))
-                          (cr.mul a.r2 (cr.mul s b.r2))) (cr.mul a.r3 (cr.mul s b.r3)) =
-           cr.mul s (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
-    rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        ← cr.mul_assoc a.r0 s b.r0, cr.mul_comm a.r0 s, cr.mul_assoc s a.r0 b.r0,
-        ← cr.mul_assoc a.r1 s b.r1, cr.mul_comm a.r1 s, cr.mul_assoc s a.r1 b.r1,
-        ← cr.mul_assoc a.r2 s b.r2, cr.mul_comm a.r2 s, cr.mul_assoc s a.r2 b.r2,
-        ← cr.mul_assoc a.r3 s b.r3, cr.mul_comm a.r3 s, cr.mul_assoc s a.r3 b.r3]
-  · change cr.sub (cr.add (cr.add (cr.mul a.r0 (cr.mul s b.r1)) (cr.mul a.r1 (cr.mul s b.r0)))
-                          (cr.mul a.r2 (cr.mul s b.r3))) (cr.mul a.r3 (cr.mul s b.r2)) =
-           cr.mul s (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        ← cr.mul_assoc a.r0 s b.r1, cr.mul_comm a.r0 s, cr.mul_assoc s a.r0 b.r1,
-        ← cr.mul_assoc a.r1 s b.r0, cr.mul_comm a.r1 s, cr.mul_assoc s a.r1 b.r0,
-        ← cr.mul_assoc a.r2 s b.r3, cr.mul_comm a.r2 s, cr.mul_assoc s a.r2 b.r3,
-        ← cr.mul_assoc a.r3 s b.r2, cr.mul_comm a.r3 s, cr.mul_assoc s a.r3 b.r2]
-  · change cr.add (cr.add (cr.sub (cr.mul a.r0 (cr.mul s b.r2)) (cr.mul a.r1 (cr.mul s b.r3)))
-                          (cr.mul a.r2 (cr.mul s b.r0))) (cr.mul a.r3 (cr.mul s b.r1)) =
-           cr.mul s (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        ← cr.mul_assoc a.r0 s b.r2, cr.mul_comm a.r0 s, cr.mul_assoc s a.r0 b.r2,
-        ← cr.mul_assoc a.r1 s b.r3, cr.mul_comm a.r1 s, cr.mul_assoc s a.r1 b.r3,
-        ← cr.mul_assoc a.r2 s b.r0, cr.mul_comm a.r2 s, cr.mul_assoc s a.r2 b.r0,
-        ← cr.mul_assoc a.r3 s b.r1, cr.mul_comm a.r3 s, cr.mul_assoc s a.r3 b.r1]
-  · change cr.add (cr.sub (cr.add (cr.mul a.r0 (cr.mul s b.r3)) (cr.mul a.r1 (cr.mul s b.r2)))
-                          (cr.mul a.r2 (cr.mul s b.r1))) (cr.mul a.r3 (cr.mul s b.r0)) =
-           cr.mul s (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
-    rw [cr.sub_def, cr.sub_def,
-        cr.left_distrib, cr.left_distrib, cr.left_distrib,
-        m192s22_mul_neg cr,
-        ← cr.mul_assoc a.r0 s b.r3, cr.mul_comm a.r0 s, cr.mul_assoc s a.r0 b.r3,
-        ← cr.mul_assoc a.r1 s b.r2, cr.mul_comm a.r1 s, cr.mul_assoc s a.r1 b.r2,
-        ← cr.mul_assoc a.r2 s b.r1, cr.mul_comm a.r2 s, cr.mul_assoc s a.r2 b.r1,
-        ← cr.mul_assoc a.r3 s b.r0, cr.mul_comm a.r3 s, cr.mul_assoc s a.r3 b.r0]
-
-private theorem m192s22_qMul_one_left (a : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qOne cr) a = a := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul cr.one a.r0) (cr.mul cr.zero a.r1)) (cr.mul cr.zero a.r2)) (cr.mul cr.zero a.r3) = a.r0
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.sub (cr.add (cr.add (cr.mul cr.one a.r1) (cr.mul cr.zero a.r0)) (cr.mul cr.zero a.r3)) (cr.mul cr.zero a.r2) = a.r1
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul cr.one a.r2) (cr.mul cr.zero a.r3)) (cr.mul cr.zero a.r0)) (cr.mul cr.zero a.r1) = a.r2
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul cr.one a.r3) (cr.mul cr.zero a.r2)) (cr.mul cr.zero a.r1)) (cr.mul cr.zero a.r0) = a.r3
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-
-private theorem m192s22_qMul_one_right (a : m192s22_Vec4 R) :
-    m192s22_qMul cr a (m192s22_qOne cr) = a := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 cr.one) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = a.r0
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.sub (cr.add (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.one)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = a.r1
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.one)) (cr.mul a.r3 cr.zero) = a.r2
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.one) = a.r3
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-
-private theorem m192s22_qMul_qi_left (b : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qi cr) b = ⟨cr.neg b.r1, b.r0, cr.neg b.r3, b.r2⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.one b.r1)) (cr.mul cr.zero b.r2)) (cr.mul cr.zero b.r3) = cr.neg b.r1
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.sub (cr.add (cr.add (cr.mul cr.zero b.r1) (cr.mul cr.one b.r0)) (cr.mul cr.zero b.r3)) (cr.mul cr.zero b.r2) = b.r0
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul cr.zero b.r2) (cr.mul cr.one b.r3)) (cr.mul cr.zero b.r0)) (cr.mul cr.zero b.r1) = cr.neg b.r3
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul cr.zero b.r3) (cr.mul cr.one b.r2)) (cr.mul cr.zero b.r1)) (cr.mul cr.zero b.r0) = b.r2
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-
-private theorem m192s22_qMul_qj_left (b : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qj cr) b = ⟨cr.neg b.r2, b.r3, b.r0, cr.neg b.r1⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.zero b.r1)) (cr.mul cr.one b.r2)) (cr.mul cr.zero b.r3) = cr.neg b.r2
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
-  · change cr.sub (cr.add (cr.add (cr.mul cr.zero b.r1) (cr.mul cr.zero b.r0)) (cr.mul cr.one b.r3)) (cr.mul cr.zero b.r2) = b.r3
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul cr.zero b.r2) (cr.mul cr.zero b.r3)) (cr.mul cr.one b.r0)) (cr.mul cr.zero b.r1) = b.r0
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul cr.zero b.r3) (cr.mul cr.zero b.r2)) (cr.mul cr.one b.r1)) (cr.mul cr.zero b.r0) = cr.neg b.r1
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.zero_add, cr.zero_add, cr.add_zero]
-
-private theorem m192s22_qMul_qk_left (b : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qk cr) b = ⟨cr.neg b.r3, cr.neg b.r2, b.r1, b.r0⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.zero b.r1)) (cr.mul cr.zero b.r2)) (cr.mul cr.one b.r3) = cr.neg b.r3
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.sub (cr.add (cr.add (cr.mul cr.zero b.r1) (cr.mul cr.zero b.r0)) (cr.mul cr.zero b.r3)) (cr.mul cr.one b.r2) = cr.neg b.r2
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.add (cr.add (cr.sub (cr.mul cr.zero b.r2) (cr.mul cr.zero b.r3)) (cr.mul cr.zero b.r0)) (cr.mul cr.one b.r1) = b.r1
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.add (cr.sub (cr.add (cr.mul cr.zero b.r3) (cr.mul cr.zero b.r2)) (cr.mul cr.zero b.r1)) (cr.mul cr.one b.r0) = b.r0
-    rw [cr.one_mul, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-
-private theorem m192s22_qMul_qi_right (b : m192s22_Vec4 R) :
-    m192s22_qMul cr b (m192s22_qi cr) = ⟨cr.neg b.r1, b.r0, b.r3, cr.neg b.r2⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.one)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = cr.neg b.r1
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.sub (cr.add (cr.add (cr.mul b.r0 cr.one) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = b.r0
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.one) = b.r3
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.add (cr.sub (cr.add (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.one)) (cr.mul b.r3 cr.zero) = cr.neg b.r2
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.zero_add, cr.zero_add, cr.add_zero]
-
-private theorem m192s22_qMul_qj_right (b : m192s22_Vec4 R) :
-    m192s22_qMul cr b (m192s22_qj cr) = ⟨cr.neg b.r2, cr.neg b.r3, b.r0, b.r1⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.one)) (cr.mul b.r3 cr.zero) = cr.neg b.r2
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.sub (cr.add (cr.add (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.one) = cr.neg b.r3
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.add (cr.add (cr.sub (cr.mul b.r0 cr.one) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = b.r0
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.one)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = b.r1
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
-
-private theorem m192s22_qMul_qk_right (b : m192s22_Vec4 R) :
-    m192s22_qMul cr b (m192s22_qk cr) = ⟨cr.neg b.r3, b.r2, cr.neg b.r1, b.r0⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.one) = cr.neg b.r3
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
-  · change cr.sub (cr.add (cr.add (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.one)) (cr.mul b.r3 cr.zero) = b.r2
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
-  · change cr.add (cr.add (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.one)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = cr.neg b.r1
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, cr.zero_add, cr.add_zero, cr.add_zero]
-  · change cr.add (cr.sub (cr.add (cr.mul b.r0 cr.one) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = b.r0
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
-
-private theorem m192s22_qDecomp (a : m192s22_Vec4 R) :
-    a = m192s22_qAdd cr
-          (m192s22_qAdd cr (m192s22_qScale cr a.r0 (m192s22_qOne cr))
-                           (m192s22_qScale cr a.r1 (m192s22_qi cr)))
-          (m192s22_qAdd cr (m192s22_qScale cr a.r2 (m192s22_qj cr))
-                           (m192s22_qScale cr a.r3 (m192s22_qk cr))) := by
-  apply m192s22_Vec4_ext
-  · change a.r0 = cr.add (cr.add (cr.mul a.r0 cr.one) (cr.mul a.r1 cr.zero))
-                         (cr.add (cr.mul a.r2 cr.zero) (cr.mul a.r3 cr.zero))
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.add_zero, cr.add_zero, cr.add_zero]
-  · change a.r1 = cr.add (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.one))
-                         (cr.add (cr.mul a.r2 cr.zero) (cr.mul a.r3 cr.zero))
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.zero_add, cr.add_zero, cr.add_zero]
-  · change a.r2 = cr.add (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero))
-                         (cr.add (cr.mul a.r2 cr.one) (cr.mul a.r3 cr.zero))
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.add_zero, cr.add_zero, cr.zero_add]
-  · change a.r3 = cr.add (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero))
-                         (cr.add (cr.mul a.r2 cr.zero) (cr.mul a.r3 cr.one))
-    rw [cr.mul_one, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr,
-        cr.add_zero, cr.zero_add, cr.zero_add]
-
-private theorem m192s22_qAssoc_left_basis (u : m192s22_Vec4 R) (b c : m192s22_Vec4 R)
-    (h : m192s22_qMul cr (m192s22_qMul cr u b) (m192s22_qOne cr) = m192s22_qMul cr u (m192s22_qMul cr b (m192s22_qOne cr)) ∧
-         m192s22_qMul cr (m192s22_qMul cr u b) (m192s22_qi cr) = m192s22_qMul cr u (m192s22_qMul cr b (m192s22_qi cr)) ∧
-         m192s22_qMul cr (m192s22_qMul cr u b) (m192s22_qj cr) = m192s22_qMul cr u (m192s22_qMul cr b (m192s22_qj cr)) ∧
-         m192s22_qMul cr (m192s22_qMul cr u b) (m192s22_qk cr) = m192s22_qMul cr u (m192s22_qMul cr b (m192s22_qk cr))) :
-    m192s22_qMul cr (m192s22_qMul cr u b) c = m192s22_qMul cr u (m192s22_qMul cr b c) := by
-  let c' := m192s22_qAdd cr (m192s22_qAdd cr (m192s22_qScale cr c.r0 (m192s22_qOne cr)) (m192s22_qScale cr c.r1 (m192s22_qi cr))) (m192s22_qAdd cr (m192s22_qScale cr c.r2 (m192s22_qj cr)) (m192s22_qScale cr c.r3 (m192s22_qk cr)))
-  have hc : c = c' := m192s22_qDecomp cr c
-  have hl : m192s22_qMul cr (m192s22_qMul cr u b) c = m192s22_qMul cr (m192s22_qMul cr u b) c' := congrArg (m192s22_qMul cr (m192s22_qMul cr u b)) hc
-  have hr : m192s22_qMul cr u (m192s22_qMul cr b c) = m192s22_qMul cr u (m192s22_qMul cr b c') := congrArg (fun z => m192s22_qMul cr u (m192s22_qMul cr b z)) hc
-  rw [hl, hr]; change m192s22_qMul cr (m192s22_qMul cr u b) (m192s22_qAdd cr _ _) = m192s22_qMul cr u (m192s22_qMul cr b (m192s22_qAdd cr _ _))
-  rw [m192s22_qMul_add_right cr, m192s22_qMul_add_right cr, m192s22_qMul_add_right cr,
-      m192s22_qMul_add_right cr, m192s22_qMul_add_right cr, m192s22_qMul_add_right cr,
-      m192s22_qMul_add_right cr, m192s22_qMul_add_right cr, m192s22_qMul_add_right cr,
-      m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr,
-      m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr,
-      m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr,
-      h.1, h.2.1, h.2.2.1, h.2.2.2]
-
-private theorem m192s22_qMul_assoc (a b c : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qMul cr a b) c = m192s22_qMul cr a (m192s22_qMul cr b c) := by
-  have h1 : m192s22_qMul cr (m192s22_qMul cr (m192s22_qOne cr) b) c = m192s22_qMul cr (m192s22_qOne cr) (m192s22_qMul cr b c) := by
-    rw [m192s22_qMul_one_left cr, m192s22_qMul_one_left cr]
-  have hi : m192s22_qMul cr (m192s22_qMul cr (m192s22_qi cr) b) c = m192s22_qMul cr (m192s22_qi cr) (m192s22_qMul cr b c) := by
-    apply m192s22_qAssoc_left_basis cr
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [m192s22_qMul_one_right cr, m192s22_qMul_one_right cr]
-    · rw [m192s22_qMul_qi_left cr, m192s22_qMul_qi_right cr, m192s22_qMul_qi_right cr, m192s22_qMul_qi_left cr]
-      apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-    · rw [m192s22_qMul_qi_left cr, m192s22_qMul_qj_right cr, m192s22_qMul_qj_right cr, m192s22_qMul_qi_left cr]
-    · rw [m192s22_qMul_qi_left cr, m192s22_qMul_qk_right cr, m192s22_qMul_qk_right cr, m192s22_qMul_qi_left cr]
-  have hj : m192s22_qMul cr (m192s22_qMul cr (m192s22_qj cr) b) c = m192s22_qMul cr (m192s22_qj cr) (m192s22_qMul cr b c) := by
-    apply m192s22_qAssoc_left_basis cr
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [m192s22_qMul_one_right cr, m192s22_qMul_one_right cr]
-    · rw [m192s22_qMul_qj_left cr, m192s22_qMul_qi_right cr, m192s22_qMul_qi_right cr, m192s22_qMul_qj_left cr]
-    · rw [m192s22_qMul_qj_left cr, m192s22_qMul_qj_right cr, m192s22_qMul_qj_right cr, m192s22_qMul_qj_left cr]
-      apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-    · rw [m192s22_qMul_qj_left cr, m192s22_qMul_qk_right cr, m192s22_qMul_qk_right cr, m192s22_qMul_qj_left cr]
-  have hk : m192s22_qMul cr (m192s22_qMul cr (m192s22_qk cr) b) c = m192s22_qMul cr (m192s22_qk cr) (m192s22_qMul cr b c) := by
-    apply m192s22_qAssoc_left_basis cr
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [m192s22_qMul_one_right cr, m192s22_qMul_one_right cr]
-    · rw [m192s22_qMul_qk_left cr, m192s22_qMul_qi_right cr, m192s22_qMul_qi_right cr, m192s22_qMul_qk_left cr]
-    · rw [m192s22_qMul_qk_left cr, m192s22_qMul_qj_right cr, m192s22_qMul_qj_right cr, m192s22_qMul_qk_left cr]
-    · rw [m192s22_qMul_qk_left cr, m192s22_qMul_qk_right cr, m192s22_qMul_qk_right cr, m192s22_qMul_qk_left cr]
-      apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-  let a' := m192s22_qAdd cr (m192s22_qAdd cr (m192s22_qScale cr a.r0 (m192s22_qOne cr)) (m192s22_qScale cr a.r1 (m192s22_qi cr))) (m192s22_qAdd cr (m192s22_qScale cr a.r2 (m192s22_qj cr)) (m192s22_qScale cr a.r3 (m192s22_qk cr)))
-  have ha : a = a' := m192s22_qDecomp cr a
-  have hl : m192s22_qMul cr (m192s22_qMul cr a b) c = m192s22_qMul cr (m192s22_qMul cr a' b) c := congrArg (fun z => m192s22_qMul cr (m192s22_qMul cr z b) c) ha
-  have hr : m192s22_qMul cr a (m192s22_qMul cr b c) = m192s22_qMul cr a' (m192s22_qMul cr b c) := congrArg (fun z => m192s22_qMul cr z (m192s22_qMul cr b c)) ha
-  rw [hl, hr]; change m192s22_qMul cr (m192s22_qMul cr (m192s22_qAdd cr _ _) b) c = m192s22_qMul cr (m192s22_qAdd cr _ _) (m192s22_qMul cr b c)
-  rw [m192s22_qMul_add_left cr, m192s22_qMul_add_left cr, m192s22_qMul_add_left cr,
-      m192s22_qMul_add_left cr, m192s22_qMul_add_left cr, m192s22_qMul_add_left cr,
-      m192s22_qMul_add_left cr, m192s22_qMul_add_left cr, m192s22_qMul_add_left cr,
-      m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
-      m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
-      m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
-      h1, hi, hj, hk]
-
-private theorem m192s22_qConj_qMul (a b : m192s22_Vec4 R) :
-    m192s22_qConj cr (m192s22_qMul cr a b) =
-    m192s22_qMul cr (m192s22_qConj cr b) (m192s22_qConj cr a) := by
-  have hb := m192s22_qDecomp cr b
-  have h1 : m192s22_qConj cr (m192s22_qMul cr a (m192s22_qOne cr)) = m192s22_qMul cr (m192s22_qConj cr (m192s22_qOne cr)) (m192s22_qConj cr a) := by
-    rw [m192s22_qMul_one_right cr]
-    change m192s22_qConj cr a = m192s22_qMul cr ⟨cr.one, cr.neg cr.zero, cr.neg cr.zero, cr.neg cr.zero⟩ (m192s22_qConj cr a)
-    rw [m192s22_neg_zero cr]
-    exact (m192s22_qMul_one_left cr _).symm
-  have hi : m192s22_qConj cr (m192s22_qMul cr a (m192s22_qi cr)) = m192s22_qMul cr (m192s22_qConj cr (m192s22_qi cr)) (m192s22_qConj cr a) := by
-    rw [m192s22_qMul_qi_right cr]
-    have hci : m192s22_qConj cr (m192s22_qi cr) = m192s22_qNeg cr (m192s22_qi cr) :=
-      m192s22_Vec4_ext (m192s22_neg_zero cr).symm rfl rfl rfl
-    rw [hci, m192s22_qMul_neg_left cr, m192s22_qMul_qi_left cr]
-    apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-  have hj : m192s22_qConj cr (m192s22_qMul cr a (m192s22_qj cr)) = m192s22_qMul cr (m192s22_qConj cr (m192s22_qj cr)) (m192s22_qConj cr a) := by
-    rw [m192s22_qMul_qj_right cr]
-    have hcj : m192s22_qConj cr (m192s22_qj cr) = m192s22_qNeg cr (m192s22_qj cr) :=
-      m192s22_Vec4_ext (m192s22_neg_zero cr).symm rfl rfl rfl
-    rw [hcj, m192s22_qMul_neg_left cr, m192s22_qMul_qj_left cr]
-    apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-  have hk : m192s22_qConj cr (m192s22_qMul cr a (m192s22_qk cr)) = m192s22_qMul cr (m192s22_qConj cr (m192s22_qk cr)) (m192s22_qConj cr a) := by
-    rw [m192s22_qMul_qk_right cr]
-    have hck : m192s22_qConj cr (m192s22_qk cr) = m192s22_qNeg cr (m192s22_qk cr) :=
-      m192s22_Vec4_ext (m192s22_neg_zero cr).symm rfl rfl rfl
-    rw [hck, m192s22_qMul_neg_left cr, m192s22_qMul_qk_left cr]
-    apply m192s22_Vec4_ext <;> first | rfl | exact m192s22_neg_neg cr _ | exact (m192s22_neg_neg cr _).symm
-  have hcs (s : R) (u : m192s22_Vec4 R) : m192s22_qConj cr (m192s22_qScale cr s u) = m192s22_qScale cr s (m192s22_qConj cr u) :=
-    m192s22_Vec4_ext rfl (m192s22_mul_neg cr s _).symm (m192s22_mul_neg cr s _).symm (m192s22_mul_neg cr s _).symm
-  let b' := m192s22_qAdd cr (m192s22_qAdd cr (m192s22_qScale cr b.r0 (m192s22_qOne cr)) (m192s22_qScale cr b.r1 (m192s22_qi cr))) (m192s22_qAdd cr (m192s22_qScale cr b.r2 (m192s22_qj cr)) (m192s22_qScale cr b.r3 (m192s22_qk cr)))
-  have hb' : b = b' := hb
-  have hl : m192s22_qConj cr (m192s22_qMul cr a b) = m192s22_qConj cr (m192s22_qMul cr a b') := congrArg (fun z => m192s22_qConj cr (m192s22_qMul cr a z)) hb'
-  have hr : m192s22_qMul cr (m192s22_qConj cr b) (m192s22_qConj cr a) = m192s22_qMul cr (m192s22_qConj cr b') (m192s22_qConj cr a) := congrArg (fun z => m192s22_qMul cr (m192s22_qConj cr z) (m192s22_qConj cr a)) hb'
-  rw [hl, hr]; change m192s22_qConj cr (m192s22_qMul cr a (m192s22_qAdd cr _ _)) = m192s22_qMul cr (m192s22_qConj cr (m192s22_qAdd cr _ _)) (m192s22_qConj cr a)
-  rw [m192s22_qMul_add_right cr, m192s22_qMul_add_right cr, m192s22_qMul_add_right cr,
-      m192s22_qConj_add cr, m192s22_qConj_add cr, m192s22_qConj_add cr,
-      m192s22_qConj_add cr, m192s22_qConj_add cr, m192s22_qConj_add cr,
-      m192s22_qMul_add_left cr, m192s22_qMul_add_left cr, m192s22_qMul_add_left cr,
-      m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr, m192s22_qMul_scale_right cr,
-      hcs, hcs, hcs, hcs, hcs, hcs, hcs, hcs,
-      m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr, m192s22_qMul_scale_left cr,
-      h1, hi, hj, hk]
-
-private theorem m192s22_qMul_re_comm (a b : m192s22_Vec4 R) :
-    (m192s22_qMul cr a b).r0 = (m192s22_qMul cr b a).r0 := by
-  change cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3) =
-         cr.sub (cr.sub (cr.sub (cr.mul b.r0 a.r0) (cr.mul b.r1 a.r1)) (cr.mul b.r2 a.r2)) (cr.mul b.r3 a.r3)
-  rw [cr.mul_comm a.r0 b.r0, cr.mul_comm a.r1 b.r1, cr.mul_comm a.r2 b.r2, cr.mul_comm a.r3 b.r3]
-
-private theorem m192s22_qDot_eq_re (a b : m192s22_Vec4 R) :
-    m192s22_qDot cr a b = (m192s22_qMul cr a (m192s22_qConj cr b)).r0 := by
-  change cr.add (cr.add (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1))
-                (cr.add (cr.mul a.r2 b.r2) (cr.mul a.r3 b.r3)) =
-         cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 (cr.neg b.r1)))
-                        (cr.mul a.r2 (cr.neg b.r2))) (cr.mul a.r3 (cr.neg b.r3))
-  rw [cr.sub_def, cr.sub_def, cr.sub_def,
-      m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-      m192s22_neg_neg cr, m192s22_neg_neg cr, m192s22_neg_neg cr,
-      ← cr.add_assoc]
-
-private theorem m192s22_qConj_mul_self (a : m192s22_Vec4 R) :
-    m192s22_qMul cr (m192s22_qConj cr a) a = ⟨m192s22_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
-  apply m192s22_Vec4_ext
-  · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 a.r0) (cr.mul (cr.neg a.r1) a.r1))
-                          (cr.mul (cr.neg a.r2) a.r2)) (cr.mul (cr.neg a.r3) a.r3) =
-           cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul a.r1 a.r1))
-                  (cr.add (cr.mul a.r2 a.r2) (cr.mul a.r3 a.r3))
-    rw [cr.sub_def, cr.sub_def, cr.sub_def,
-        m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr,
-        m192s22_neg_neg cr, m192s22_neg_neg cr, m192s22_neg_neg cr,
-        cr.add_assoc]
-  · change cr.sub (cr.add (cr.add (cr.mul a.r0 a.r1) (cr.mul (cr.neg a.r1) a.r0))
-                          (cr.mul (cr.neg a.r2) a.r3)) (cr.mul (cr.neg a.r3) a.r2) = cr.zero
-    rw [cr.sub_def, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_neg cr,
-        cr.mul_comm a.r1 a.r0, cr.mul_comm a.r3 a.r2,
-        cr.add_neg_cancel, cr.zero_add, cr.neg_add_cancel]
-  · change cr.add (cr.add (cr.sub (cr.mul a.r0 a.r2) (cr.mul (cr.neg a.r1) a.r3))
-                          (cr.mul (cr.neg a.r2) a.r0)) (cr.mul (cr.neg a.r3) a.r1) = cr.zero
-    rw [cr.sub_def, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_neg cr,
-        cr.mul_comm a.r2 a.r0, cr.mul_comm a.r3 a.r1,
-        m192s22_add_right_comm cr (cr.mul a.r0 a.r2), cr.add_neg_cancel, cr.zero_add, cr.add_neg_cancel]
-  · change cr.add (cr.sub (cr.add (cr.mul a.r0 a.r3) (cr.mul (cr.neg a.r1) a.r2))
-                          (cr.mul (cr.neg a.r2) a.r1)) (cr.mul (cr.neg a.r3) a.r0) = cr.zero
-    rw [cr.sub_def, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_mul cr, m192s22_neg_neg cr,
-        cr.mul_comm a.r2 a.r1, cr.mul_comm a.r3 a.r0,
-        cr.add_assoc (cr.mul a.r0 a.r3), cr.neg_add_cancel, cr.add_zero, cr.add_neg_cancel]
-
-private theorem m192s22_qNormSq_conj (a : m192s22_Vec4 R) :
-    m192s22_qNormSq cr (m192s22_qConj cr a) = m192s22_qNormSq cr a := by
-  change cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul (cr.neg a.r1) (cr.neg a.r1)))
-                (cr.add (cr.mul (cr.neg a.r2) (cr.neg a.r2)) (cr.mul (cr.neg a.r3) (cr.neg a.r3))) =
-         cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul a.r1 a.r1))
-                (cr.add (cr.mul a.r2 a.r2) (cr.mul a.r3 a.r3))
-  rw [m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr]
-
-private theorem m192s22_qMul_conj_self (a : m192s22_Vec4 R) :
-    m192s22_qMul cr a (m192s22_qConj cr a) = ⟨m192s22_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
-  have h := m192s22_qConj_mul_self cr (m192s22_qConj cr a)
-  rw [m192s22_qConj_conj cr, m192s22_qNormSq_conj cr] at h
-  exact h
-
-private theorem m192s22_qMul_scalar_left (s : R) (a : m192s22_Vec4 R) :
-    m192s22_qMul cr ⟨s, cr.zero, cr.zero, cr.zero⟩ a = m192s22_qScale cr s a := by
-  have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : m192s22_Vec4 R) = m192s22_qScale cr s (m192s22_qOne cr) :=
-    m192s22_Vec4_ext (cr.mul_one s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm
-  rw [h, m192s22_qMul_scale_left cr, m192s22_qMul_one_left cr]
-
-private theorem m192s22_qMul_scalar_right (s : R) (a : m192s22_Vec4 R) :
-    m192s22_qMul cr a ⟨s, cr.zero, cr.zero, cr.zero⟩ = m192s22_qScale cr s a := by
-  have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : m192s22_Vec4 R) = m192s22_qScale cr s (m192s22_qOne cr) :=
-    m192s22_Vec4_ext (cr.mul_one s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm (m192s22_mul_zero cr s).symm
-  rw [h, m192s22_qMul_scale_right cr, m192s22_qMul_one_right cr]
-
-/-- **Euler Four-Square Theorem** over any commutative ring `CR`:
-    `‖a * b‖² = ‖a‖² * ‖b‖²` (proved conceptually via quaternion associativity). -/
-private theorem m192s22_euler_four_square (a b : m192s22_Vec4 R) :
-    m192s22_qNormSq cr (m192s22_qMul cr a b) =
-    cr.mul (m192s22_qNormSq cr a) (m192s22_qNormSq cr b) := by
-  have h1 : m192s22_qMul cr (m192s22_qMul cr a b) (m192s22_qConj cr (m192s22_qMul cr a b)) =
-            ⟨cr.mul (m192s22_qNormSq cr a) (m192s22_qNormSq cr b), cr.zero, cr.zero, cr.zero⟩ := by
-    calc
-      m192s22_qMul cr (m192s22_qMul cr a b) (m192s22_qConj cr (m192s22_qMul cr a b))
-          = m192s22_qMul cr (m192s22_qMul cr a b) (m192s22_qMul cr (m192s22_qConj cr b) (m192s22_qConj cr a)) := by
-              rw [m192s22_qConj_qMul cr]
-      _ = m192s22_qMul cr a (m192s22_qMul cr b (m192s22_qMul cr (m192s22_qConj cr b) (m192s22_qConj cr a))) :=
-              m192s22_qMul_assoc cr _ _ _
-      _ = m192s22_qMul cr a (m192s22_qMul cr (m192s22_qMul cr b (m192s22_qConj cr b)) (m192s22_qConj cr a)) := by
-              rw [← m192s22_qMul_assoc cr b (m192s22_qConj cr b) (m192s22_qConj cr a)]
-      _ = m192s22_qMul cr a (m192s22_qScale cr (m192s22_qNormSq cr b) (m192s22_qConj cr a)) := by
-              rw [m192s22_qMul_conj_self cr b, m192s22_qMul_scalar_left cr]
-      _ = m192s22_qScale cr (m192s22_qNormSq cr b) (m192s22_qMul cr a (m192s22_qConj cr a)) :=
-              m192s22_qMul_scale_right cr _ _ _
-      _ = m192s22_qScale cr (m192s22_qNormSq cr b) ⟨m192s22_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
-              rw [m192s22_qMul_conj_self cr a]
-      _ = ⟨cr.mul (m192s22_qNormSq cr a) (m192s22_qNormSq cr b), cr.zero, cr.zero, cr.zero⟩ :=
-              m192s22_Vec4_ext (cr.mul_comm _ _) (m192s22_mul_zero cr _) (m192s22_mul_zero cr _) (m192s22_mul_zero cr _)
-  rw [m192s22_qMul_conj_self cr] at h1
-  exact congrArg m192s22_Vec4.r0 h1
-
-private theorem m192s22_qNormSq_add (u v : m192s22_Vec4 R) :
-    m192s22_qNormSq cr (m192s22_qAdd cr u v) =
-    cr.add (cr.add (m192s22_qNormSq cr u) (m192s22_qNormSq cr v))
-           (cr.add (m192s22_qDot cr u v) (m192s22_qDot cr u v)) := by
-  have h1 : m192s22_qMul cr (m192s22_qAdd cr u v) (m192s22_qConj cr (m192s22_qAdd cr u v)) =
-            m192s22_qAdd cr (m192s22_qAdd cr (m192s22_qMul cr u (m192s22_qConj cr u))
-                                             (m192s22_qMul cr v (m192s22_qConj cr v)))
-                            (m192s22_qAdd cr (m192s22_qMul cr u (m192s22_qConj cr v))
-                                             (m192s22_qMul cr v (m192s22_qConj cr u))) := by
-    rw [m192s22_qConj_add cr, m192s22_qMul_add_left cr, m192s22_qMul_add_right cr, m192s22_qMul_add_right cr]
-    have hsw (p q s t : R) : cr.add (cr.add p q) (cr.add s t) = cr.add (cr.add p t) (cr.add q s) := by
-      rw [cr.add_comm s t, m192s22_add4_swap cr p q t s]
-    exact m192s22_Vec4_ext (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _)
-  have hr := congrArg m192s22_Vec4.r0 h1
-  rw [m192s22_qMul_conj_self cr] at hr
-  change m192s22_qNormSq cr (m192s22_qAdd cr u v) =
-         cr.add (cr.add (m192s22_qMul cr u (m192s22_qConj cr u)).r0
-                        (m192s22_qMul cr v (m192s22_qConj cr v)).r0)
-                (cr.add (m192s22_qMul cr u (m192s22_qConj cr v)).r0
-                        (m192s22_qMul cr v (m192s22_qConj cr u)).r0) at hr
-  rw [m192s22_qMul_conj_self cr u, m192s22_qMul_conj_self cr v,
-      ← m192s22_qDot_eq_re cr u v, ← m192s22_qDot_eq_re cr v u] at hr
-  have hd : m192s22_qDot cr v u = m192s22_qDot cr u v := by
-    change cr.add (cr.add (cr.mul v.r0 u.r0) (cr.mul v.r1 u.r1)) (cr.add (cr.mul v.r2 u.r2) (cr.mul v.r3 u.r3)) =
-           cr.add (cr.add (cr.mul u.r0 v.r0) (cr.mul u.r1 v.r1)) (cr.add (cr.mul u.r2 v.r2) (cr.mul u.r3 v.r3))
-    rw [cr.mul_comm v.r0 u.r0, cr.mul_comm v.r1 u.r1, cr.mul_comm v.r2 u.r2, cr.mul_comm v.r3 u.r3]
-  rw [hd] at hr
-  exact hr
-
-private theorem m192s22_qNormSq_sub (u v : m192s22_Vec4 R) :
-    m192s22_qNormSq cr (m192s22_qSub cr u v) =
-    cr.add (cr.add (m192s22_qNormSq cr u) (m192s22_qNormSq cr v))
-           (cr.neg (cr.add (m192s22_qDot cr u v) (m192s22_qDot cr u v))) := by
-  have hn : m192s22_qNormSq cr (m192s22_qNeg cr v) = m192s22_qNormSq cr v := by
-    change cr.add (cr.add (cr.mul (cr.neg v.r0) (cr.neg v.r0)) (cr.mul (cr.neg v.r1) (cr.neg v.r1)))
-                  (cr.add (cr.mul (cr.neg v.r2) (cr.neg v.r2)) (cr.mul (cr.neg v.r3) (cr.neg v.r3))) =
-           cr.add (cr.add (cr.mul v.r0 v.r0) (cr.mul v.r1 v.r1))
-                  (cr.add (cr.mul v.r2 v.r2) (cr.mul v.r3 v.r3))
-    rw [m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr, m192s22_neg_mul_neg cr]
-  have hd : m192s22_qDot cr u (m192s22_qNeg cr v) = cr.neg (m192s22_qDot cr u v) := by
-    change cr.add (cr.add (cr.mul u.r0 (cr.neg v.r0)) (cr.mul u.r1 (cr.neg v.r1)))
-                  (cr.add (cr.mul u.r2 (cr.neg v.r2)) (cr.mul u.r3 (cr.neg v.r3))) =
-           cr.neg (cr.add (cr.add (cr.mul u.r0 v.r0) (cr.mul u.r1 v.r1))
-                          (cr.add (cr.mul u.r2 v.r2) (cr.mul u.r3 v.r3)))
-    rw [m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr, m192s22_mul_neg cr,
-        m192s22_neg_add cr, m192s22_neg_add cr, m192s22_neg_add cr]
-  change m192s22_qNormSq cr (m192s22_qAdd cr u (m192s22_qNeg cr v)) = _
-  rw [m192s22_qNormSq_add cr, hn, hd, ← m192s22_neg_add cr]
-
-end Quaternions
-
-/-! ### Section 3: 8D Octonions (`m192s22_Oct`), Degen-Graves Eight-Square Theorem & Bott Collapse -/
-
-structure m192s22_Oct (R : Type u) where
-  lo : m192s22_Vec4 R
-  hi : m192s22_Vec4 R
-
-private theorem m192s22_Oct_ext {R : Type u} {x y : m192s22_Oct R}
-    (hlo : x.lo = y.lo) (hhi : x.hi = y.hi) : x = y := by
-  cases x; cases y; cases hlo; cases hhi; rfl
-
-section Octonions
-variable {R : Type u} (cr : m177_CommRingCore R)
-
-/-- Cayley-Dickson octonion multiplication:
-    `(a, b) * (c, d) = (a c - d* b, d a + b c*)`. -/
-def m192s22_octMul (x y : m192s22_Oct R) : m192s22_Oct R :=
-  ⟨m192s22_qSub cr (m192s22_qMul cr x.lo y.lo) (m192s22_qMul cr (m192s22_qConj cr y.hi) x.hi),
-   m192s22_qAdd cr (m192s22_qMul cr y.hi x.lo) (m192s22_qMul cr x.hi (m192s22_qConj cr y.lo))⟩
-
-def m192s22_octConj (x : m192s22_Oct R) : m192s22_Oct R :=
-  ⟨m192s22_qConj cr x.lo, m192s22_qNeg cr x.hi⟩
-
-def m192s22_octNormSq (x : m192s22_Oct R) : R :=
-  cr.add (m192s22_qNormSq cr x.lo) (m192s22_qNormSq cr x.hi)
-
-def m192s22_octScale (s : R) (x : m192s22_Oct R) : m192s22_Oct R :=
-  ⟨m192s22_qScale cr s x.lo, m192s22_qScale cr s x.hi⟩
-
-/-- **8D Degen-Graves-Cayley Eight-Square Norm Identity** over ANY commutative ring `CR`:
-    `‖x * y‖² = ‖x‖² * ‖y‖²`. -/
-private theorem m192s22_degen_graves_eight_square (x y : m192s22_Oct R) :
-    m192s22_octNormSq cr (m192s22_octMul cr x y) =
-    cr.mul (m192s22_octNormSq cr x) (m192s22_octNormSq cr y) := by
-  let a := x.lo; let b := x.hi; let c := y.lo; let d := y.hi
-  have hdot : m192s22_qDot cr (m192s22_qMul cr a c) (m192s22_qMul cr (m192s22_qConj cr d) b) =
-              m192s22_qDot cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)) := by
-    rw [m192s22_qDot_eq_re cr, m192s22_qDot_eq_re cr,
-        m192s22_qConj_qMul cr (m192s22_qConj cr d) b, m192s22_qConj_conj cr,
-        m192s22_qConj_qMul cr b (m192s22_qConj cr c), m192s22_qConj_conj cr]
-    rw [← m192s22_qMul_assoc cr (m192s22_qMul cr a c) (m192s22_qConj cr b) d,
-        m192s22_qMul_re_comm cr (m192s22_qMul cr (m192s22_qMul cr a c) (m192s22_qConj cr b)) d,
-        ← m192s22_qMul_assoc cr d (m192s22_qMul cr a c) (m192s22_qConj cr b),
-        ← m192s22_qMul_assoc cr d a c,
-        m192s22_qMul_assoc cr (m192s22_qMul cr d a) c (m192s22_qConj cr b)]
-  have hlo : m192s22_qNormSq cr (m192s22_octMul cr x y).lo =
-             cr.add (cr.add (cr.mul (m192s22_qNormSq cr a) (m192s22_qNormSq cr c))
-                            (cr.mul (m192s22_qNormSq cr d) (m192s22_qNormSq cr b)))
-                    (cr.neg (cr.add (m192s22_qDot cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)))
-                                    (m192s22_qDot cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c))))) := by
-    change m192s22_qNormSq cr (m192s22_qSub cr (m192s22_qMul cr a c) (m192s22_qMul cr (m192s22_qConj cr d) b)) = _
-    rw [m192s22_qNormSq_sub cr, m192s22_euler_four_square cr a c,
-        m192s22_euler_four_square cr (m192s22_qConj cr d) b, m192s22_qNormSq_conj cr, hdot]
-  have hhi : m192s22_qNormSq cr (m192s22_octMul cr x y).hi =
-             cr.add (cr.add (cr.mul (m192s22_qNormSq cr d) (m192s22_qNormSq cr a))
-                            (cr.mul (m192s22_qNormSq cr b) (m192s22_qNormSq cr c)))
-                    (cr.add (m192s22_qDot cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)))
-                            (m192s22_qDot cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)))) := by
-    change m192s22_qNormSq cr (m192s22_qAdd cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c))) = _
-    rw [m192s22_qNormSq_add cr, m192s22_euler_four_square cr d a,
-        m192s22_euler_four_square cr b (m192s22_qConj cr c), m192s22_qNormSq_conj cr]
-  change cr.add (m192s22_qNormSq cr (m192s22_octMul cr x y).lo)
-                (m192s22_qNormSq cr (m192s22_octMul cr x y).hi) =
-         cr.mul (cr.add (m192s22_qNormSq cr a) (m192s22_qNormSq cr b))
-                (cr.add (m192s22_qNormSq cr c) (m192s22_qNormSq cr d))
-  rw [hlo, hhi, m192s22_add4_swap cr, cr.neg_add_cancel, cr.add_zero]
-  rw [cr.right_distrib, cr.left_distrib, cr.left_distrib,
-      cr.mul_comm (m192s22_qNormSq cr d) (m192s22_qNormSq cr b),
-      cr.mul_comm (m192s22_qNormSq cr d) (m192s22_qNormSq cr a),
-      m192s22_add4_swap cr,
-      cr.add_comm (cr.mul (m192s22_qNormSq cr b) (m192s22_qNormSq cr d)) (cr.mul (m192s22_qNormSq cr b) (m192s22_qNormSq cr c))]
-
-/-- **8-Channel Bott-Periodicity Clifford Admittance Collapse** (`L_{x*} ∘ L_x = ‖x‖² • I₈`):
-    Realizes an 8-parameter gapped 8D Dirac/Bott resonator cell on just 8 nodes. -/
-private theorem m192s22_oct_left_alternative_collapse (x y : m192s22_Oct R) :
-    m192s22_octMul cr (m192s22_octConj cr x) (m192s22_octMul cr x y) =
-    m192s22_octScale cr (m192s22_octNormSq cr x) y := by
-  let a := x.lo; let b := x.hi; let c := y.lo; let d := y.hi
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr
-             (m192s22_qMul cr (m192s22_qConj cr a)
-               (m192s22_qSub cr (m192s22_qMul cr a c) (m192s22_qMul cr (m192s22_qConj cr d) b)))
-             (m192s22_qMul cr (m192s22_qConj cr (m192s22_qAdd cr (m192s22_qMul cr d a)
-               (m192s22_qMul cr b (m192s22_qConj cr c)))) (m192s22_qNeg cr b)) =
-           m192s22_qScale cr (cr.add (m192s22_qNormSq cr a) (m192s22_qNormSq cr b)) c
-    unfold m192s22_qSub
-    rw [m192s22_qMul_add_right cr, m192s22_qMul_neg_right cr,
-        ← m192s22_qMul_assoc cr (m192s22_qConj cr a) a c,
-        m192s22_qConj_mul_self cr a, m192s22_qMul_scalar_left cr,
-        ← m192s22_qMul_assoc cr (m192s22_qConj cr a) (m192s22_qConj cr d) b,
-        m192s22_qConj_add cr,
-        m192s22_qConj_qMul cr d a,
-        m192s22_qConj_qMul cr b (m192s22_qConj cr c), m192s22_qConj_conj cr,
-        m192s22_qMul_neg_right cr, m192s22_qNeg_neg cr,
-        m192s22_qMul_add_left cr,
-        m192s22_qMul_assoc cr c (m192s22_qConj cr b) b,
-        m192s22_qConj_mul_self cr b, m192s22_qMul_scalar_right cr,
-        m192s22_qScale_add_left cr,
-        m192s22_qAdd_assoc cr,
-        ← m192s22_qAdd_assoc cr (m192s22_qNeg cr _),
-        m192s22_qNeg_add_cancel cr,
-        m192s22_qAdd_comm cr (m192s22_qZero cr),
-        m192s22_qAdd_zero cr]
-  · change m192s22_qAdd cr
-             (m192s22_qMul cr (m192s22_qAdd cr (m192s22_qMul cr d a)
-               (m192s22_qMul cr b (m192s22_qConj cr c))) (m192s22_qConj cr a))
-             (m192s22_qMul cr (m192s22_qNeg cr b)
-               (m192s22_qConj cr (m192s22_qSub cr (m192s22_qMul cr a c)
-                 (m192s22_qMul cr (m192s22_qConj cr d) b)))) =
-           m192s22_qScale cr (cr.add (m192s22_qNormSq cr a) (m192s22_qNormSq cr b)) d
-    unfold m192s22_qSub
-    rw [m192s22_qMul_add_left cr,
-        m192s22_qMul_assoc cr d a (m192s22_qConj cr a),
-        m192s22_qMul_conj_self cr a, m192s22_qMul_scalar_right cr,
-        m192s22_qMul_assoc cr b (m192s22_qConj cr c) (m192s22_qConj cr a),
-        m192s22_qConj_add cr, m192s22_qConj_neg cr,
-        m192s22_qConj_qMul cr a c,
-        m192s22_qConj_qMul cr (m192s22_qConj cr d) b, m192s22_qConj_conj cr,
-        m192s22_qMul_neg_left cr, m192s22_qMul_add_right cr, m192s22_qMul_neg_right cr,
-        m192s22_qNeg_add cr, m192s22_qNeg_neg cr,
-        ← m192s22_qMul_assoc cr b (m192s22_qConj cr c) (m192s22_qConj cr a),
-        ← m192s22_qMul_assoc cr b (m192s22_qConj cr b) d,
-        m192s22_qMul_conj_self cr b, m192s22_qMul_scalar_left cr,
-        m192s22_qScale_add_left cr,
-        m192s22_qAdd_assoc cr,
-        ← m192s22_qAdd_assoc cr _ (m192s22_qNeg cr _),
-        m192s22_qAdd_neg_cancel cr,
-        m192s22_qAdd_comm cr (m192s22_qZero cr),
-        m192s22_qAdd_zero cr]
-
-def m192s22_e1 : m192s22_Oct R := ⟨m192s22_qi cr, m192s22_qZero cr⟩
-def m192s22_e2 : m192s22_Oct R := ⟨m192s22_qj cr, m192s22_qZero cr⟩
-def m192s22_e4 : m192s22_Oct R := ⟨m192s22_qZero cr, m192s22_qOne cr⟩
-
-/-- **Explicit Non-Associativity of Octonionic Bott Algebra**:
-    When `1 + 1 ≠ 0`, `(e₁ * e₂) * e₄ ≠ e₁ * (e₂ * e₄)`. -/
-private theorem m192s22_oct_non_assoc (hchar : cr.add cr.one cr.one ≠ cr.zero) :
-    m192s22_octMul cr (m192s22_octMul cr (m192s22_e1 cr) (m192s22_e2 cr)) (m192s22_e4 cr) ≠
-    m192s22_octMul cr (m192s22_e1 cr) (m192s22_octMul cr (m192s22_e2 cr) (m192s22_e4 cr)) := by
-  intro heq
-  have hcz : m192s22_qConj cr (m192s22_qZero cr) = m192s22_qZero cr :=
-    m192s22_Vec4_ext rfl (m192s22_neg_zero cr) (m192s22_neg_zero cr) (m192s22_neg_zero cr)
-  have hqzl (a : m192s22_Vec4 R) : m192s22_qMul cr (m192s22_qZero cr) a = m192s22_qZero cr :=
-    m192s22_Vec4_ext
-      (by change cr.sub (cr.sub (cr.sub (cr.mul cr.zero a.r0) (cr.mul cr.zero a.r1)) (cr.mul cr.zero a.r2)) (cr.mul cr.zero a.r3) = cr.zero
-          rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.sub (cr.add (cr.add (cr.mul cr.zero a.r1) (cr.mul cr.zero a.r0)) (cr.mul cr.zero a.r3)) (cr.mul cr.zero a.r2) = cr.zero
-          rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.add (cr.add (cr.sub (cr.mul cr.zero a.r2) (cr.mul cr.zero a.r3)) (cr.mul cr.zero a.r0)) (cr.mul cr.zero a.r1) = cr.zero
-          rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.add (cr.sub (cr.add (cr.mul cr.zero a.r3) (cr.mul cr.zero a.r2)) (cr.mul cr.zero a.r1)) (cr.mul cr.zero a.r0) = cr.zero
-          rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  have hqzr (a : m192s22_Vec4 R) : m192s22_qMul cr a (m192s22_qZero cr) = m192s22_qZero cr :=
-    m192s22_Vec4_ext
-      (by change cr.sub (cr.sub (cr.sub (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = cr.zero
-          rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, cr.sub_def, cr.sub_def, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.sub (cr.add (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = cr.zero
-          rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.add (cr.add (cr.sub (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = cr.zero
-          rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-      (by change cr.add (cr.sub (cr.add (cr.mul a.r0 cr.zero) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = cr.zero
-          rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  have hsubz (a : m192s22_Vec4 R) : m192s22_qSub cr a (m192s22_qZero cr) = a :=
-    m192s22_Vec4_ext
-      (by change cr.add a.r0 (cr.neg cr.zero) = a.r0; rw [m192s22_neg_zero cr, cr.add_zero])
-      (by change cr.add a.r1 (cr.neg cr.zero) = a.r1; rw [m192s22_neg_zero cr, cr.add_zero])
-      (by change cr.add a.r2 (cr.neg cr.zero) = a.r2; rw [m192s22_neg_zero cr, cr.add_zero])
-      (by change cr.add a.r3 (cr.neg cr.zero) = a.r3; rw [m192s22_neg_zero cr, cr.add_zero])
-  have h12 : m192s22_octMul cr (m192s22_e1 cr) (m192s22_e2 cr) = ⟨m192s22_qk cr, m192s22_qZero cr⟩ := by
-    apply m192s22_Oct_ext
-    · change m192s22_qSub cr (m192s22_qMul cr (m192s22_qi cr) (m192s22_qj cr))
-               (m192s22_qMul cr (m192s22_qConj cr (m192s22_qZero cr)) (m192s22_qZero cr)) = m192s22_qk cr
-      rw [hcz, hqzl, hsubz, m192s22_qMul_qi_left cr]
-      exact m192s22_Vec4_ext (m192s22_neg_zero cr) rfl (m192s22_neg_zero cr) rfl
-    · change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qi cr))
-               (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qConj cr (m192s22_qj cr))) = m192s22_qZero cr
-      rw [hqzl, hqzl, m192s22_qAdd_zero cr]
-  have hL : (m192s22_octMul cr (m192s22_octMul cr (m192s22_e1 cr) (m192s22_e2 cr)) (m192s22_e4 cr)).hi = m192s22_qk cr := by
-    rw [h12]
-    change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qOne cr) (m192s22_qk cr))
-             (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qConj cr (m192s22_qZero cr))) = m192s22_qk cr
-    rw [m192s22_qMul_one_left cr, hqzl, m192s22_qAdd_zero cr]
-  have h24 : m192s22_octMul cr (m192s22_e2 cr) (m192s22_e4 cr) = ⟨m192s22_qZero cr, m192s22_qj cr⟩ := by
-    apply m192s22_Oct_ext
-    · change m192s22_qSub cr (m192s22_qMul cr (m192s22_qj cr) (m192s22_qZero cr))
-               (m192s22_qMul cr (m192s22_qConj cr (m192s22_qOne cr)) (m192s22_qZero cr)) = m192s22_qZero cr
-      rw [hqzr, hqzr, hsubz]
-    · change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qOne cr) (m192s22_qj cr))
-               (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qConj cr (m192s22_qZero cr))) = m192s22_qj cr
-      rw [m192s22_qMul_one_left cr, hqzl, m192s22_qAdd_zero cr]
-  have hR : (m192s22_octMul cr (m192s22_e1 cr) (m192s22_octMul cr (m192s22_e2 cr) (m192s22_e4 cr))).hi = m192s22_qNeg cr (m192s22_qk cr) := by
-    rw [h24]
-    change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qj cr) (m192s22_qi cr))
-             (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qConj cr (m192s22_qZero cr))) = m192s22_qNeg cr (m192s22_qk cr)
-    rw [hqzl, m192s22_qAdd_zero cr, m192s22_qMul_qj_left cr]
-    exact m192s22_Vec4_ext (by change cr.neg cr.zero = cr.neg cr.zero; rfl) (by change cr.zero = cr.neg cr.zero; exact (m192s22_neg_zero cr).symm) (by change cr.zero = cr.neg cr.zero; exact (m192s22_neg_zero cr).symm) rfl
-  have hk_eq : m192s22_qk cr = m192s22_qNeg cr (m192s22_qk cr) := by
-    have hhi := congrArg m192s22_Oct.hi heq
-    rw [hL, hR] at hhi
-    exact hhi
-  have hone_eq : cr.one = cr.neg cr.one := congrArg m192s22_Vec4.r3 hk_eq
-  apply hchar
-  calc
-    cr.add cr.one cr.one = cr.add cr.one (cr.neg cr.one) := congrArg (cr.add cr.one) hone_eq
-    _ = cr.zero := cr.add_neg_cancel cr.one
-
-end Octonions
-
-/-! ### Section 4: 8D `E₈` Even-Unimodular (`det = 1`) Cartan Lattice Network -/
-
-inductive m192s22_Idx8 : Type
-  | i0 | i1 | i2 | i3 | i4 | i5 | i6 | i7
-
-structure m192s22_Vec8 (R : Type u) where
-  x0 : R
-  x1 : R
-  x2 : R
-  x3 : R
-  x4 : R
-  x5 : R
-  x6 : R
-  x7 : R
-
-private theorem m192s22_Vec8_ext {R : Type u} {a b : m192s22_Vec8 R}
-    (h0 : a.x0 = b.x0) (h1 : a.x1 = b.x1) (h2 : a.x2 = b.x2) (h3 : a.x3 = b.x3)
-    (h4 : a.x4 = b.x4) (h5 : a.x5 = b.x5) (h6 : a.x6 = b.x6) (h7 : a.x7 = b.x7) : a = b := by
-  cases a; cases b; cases h0; cases h1; cases h2; cases h3; cases h4; cases h5; cases h6; cases h7; rfl
-
-section E8Cartan
-variable {R : Type u} (cr : m177_CommRingCore R)
-
-def m192s22_natCast : Nat → R
-  | 0 => cr.zero
-  | n + 1 => cr.add (m192s22_natCast n) cr.one
-
-private theorem m192s22_natCast_add (m n : Nat) :
-    m192s22_natCast cr (m + n) = cr.add (m192s22_natCast cr m) (m192s22_natCast cr n) := by
-  induction n with
-  | zero => exact (cr.add_zero _).symm
-  | succ k ih =>
-      change cr.add (m192s22_natCast cr (m + k)) cr.one =
-             cr.add (m192s22_natCast cr m) (cr.add (m192s22_natCast cr k) cr.one)
-      rw [ih, cr.add_assoc]
-
-private theorem m192s22_natCast_two_mul (n : Nat) :
-    cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr n) = m192s22_natCast cr (2 * n) := by
-  have h2 : m192s22_natCast cr 2 = cr.add cr.one cr.one := by
-    change cr.add (cr.add cr.zero cr.one) cr.one = cr.add cr.one cr.one
-    rw [cr.zero_add]
-  have hn : 2 * n = n + n := by
-    rw [Nat.two_mul]
-  rw [h2, cr.right_distrib, cr.one_mul, hn, m192s22_natCast_add cr]
-
-private theorem m192s22_deg1_zero {a b : Nat} (h : 2 * a = b) :
-    cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b) = cr.zero := by
-  rw [m192s22_natCast_two_mul cr, h, cr.sub_def, cr.add_neg_cancel]
-
-private theorem m192s22_deg1_one {a b : Nat} (h : 2 * a = b + 1) :
-    cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b) = cr.one := by
-  rw [m192s22_natCast_two_mul cr, h, m192s22_natCast_add cr]
-  change cr.sub (cr.add (m192s22_natCast cr b) (cr.add cr.zero cr.one)) (m192s22_natCast cr b) = cr.one
-  rw [cr.zero_add, cr.sub_def, cr.add_comm (m192s22_natCast cr b) cr.one,
-      cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
-
-private theorem m192s22_deg2_zero {a b c : Nat} (h : 2 * a = b + c) :
-    cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b)) (m192s22_natCast cr c) = cr.zero := by
-  rw [m192s22_natCast_two_mul cr, h, m192s22_natCast_add cr,
-      cr.sub_def, cr.sub_def, cr.add_comm (m192s22_natCast cr b) (m192s22_natCast cr c),
-      cr.add_assoc (m192s22_natCast cr c), cr.add_neg_cancel, cr.add_zero, cr.add_neg_cancel]
-
-private theorem m192s22_deg2_one {a b c : Nat} (h : 2 * a = b + c + 1) :
-    cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b)) (m192s22_natCast cr c) = cr.one := by
-  rw [m192s22_natCast_two_mul cr, h, m192s22_natCast_add cr, m192s22_natCast_add cr]
-  change cr.sub (cr.sub (cr.add (cr.add (m192s22_natCast cr b) (m192s22_natCast cr c)) (cr.add cr.zero cr.one))
-                        (m192s22_natCast cr b)) (m192s22_natCast cr c) = cr.one
-  rw [cr.zero_add, cr.sub_def, cr.sub_def,
-      m192s22_add_right_comm cr _ cr.one _, cr.add_assoc (m192s22_natCast cr b) (m192s22_natCast cr c),
-      cr.add_comm (m192s22_natCast cr b), cr.add_assoc (m192s22_natCast cr c),
-      cr.neg_add_cancel, cr.add_zero,
-      cr.add_comm (m192s22_natCast cr c) cr.one, cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
-
-private theorem m192s22_deg3_zero {a b c d : Nat} (h : 2 * a = b + c + d) :
-    cr.sub (cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b)) (m192s22_natCast cr c)) (m192s22_natCast cr d) = cr.zero := by
-  rw [m192s22_natCast_two_mul cr, h, m192s22_natCast_add cr, m192s22_natCast_add cr,
-      cr.sub_def, cr.sub_def, cr.sub_def,
-      m192s22_add_right_comm cr (m192s22_natCast cr b) (m192s22_natCast cr c) (m192s22_natCast cr d),
-      cr.add_comm (m192s22_natCast cr b) (m192s22_natCast cr d)]
-  calc
-    cr.add (cr.add (cr.add (cr.add (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (m192s22_natCast cr c))
-                           (cr.neg (m192s22_natCast cr b)))
-                   (cr.neg (m192s22_natCast cr c)))
-           (cr.neg (m192s22_natCast cr d))
-        = cr.add (cr.add (cr.add (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (cr.neg (m192s22_natCast cr b)))
-                         (cr.add (m192s22_natCast cr c) (cr.neg (m192s22_natCast cr c))))
-                 (cr.neg (m192s22_natCast cr d)) := by
-            rw [m192s22_add_right_comm cr (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (m192s22_natCast cr c) (cr.neg (m192s22_natCast cr b)),
-                cr.add_assoc (cr.add (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (cr.neg (m192s22_natCast cr b))) (m192s22_natCast cr c) (cr.neg (m192s22_natCast cr c))]
-    _ = cr.zero := by
-            rw [cr.add_assoc (m192s22_natCast cr d), cr.add_neg_cancel, cr.add_zero,
-                cr.add_neg_cancel, cr.add_zero, cr.add_neg_cancel]
-
-private theorem m192s22_deg3_one {a b c d : Nat} (h : 2 * a = b + c + d + 1) :
-    cr.sub (cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_natCast cr a)) (m192s22_natCast cr b)) (m192s22_natCast cr c)) (m192s22_natCast cr d) = cr.one := by
-  rw [m192s22_natCast_two_mul cr, h, m192s22_natCast_add cr, m192s22_natCast_add cr, m192s22_natCast_add cr]
-  change cr.sub (cr.sub (cr.sub (cr.add (cr.add (cr.add (m192s22_natCast cr b) (m192s22_natCast cr c)) (m192s22_natCast cr d)) (cr.add cr.zero cr.one))
-                                (m192s22_natCast cr b)) (m192s22_natCast cr c)) (m192s22_natCast cr d) = cr.one
-  rw [cr.zero_add, cr.sub_def, cr.sub_def, cr.sub_def]
-  calc
-    cr.add (cr.add (cr.add (cr.add (cr.add (cr.add (m192s22_natCast cr b) (m192s22_natCast cr c)) (m192s22_natCast cr d)) cr.one)
-                           (cr.neg (m192s22_natCast cr b)))
-                   (cr.neg (m192s22_natCast cr c)))
-           (cr.neg (m192s22_natCast cr d))
-        = cr.add cr.one
-                 (cr.add (cr.add (cr.add (cr.add (cr.add (m192s22_natCast cr b) (m192s22_natCast cr c)) (m192s22_natCast cr d))
-                                         (cr.neg (m192s22_natCast cr b)))
-                                 (cr.neg (m192s22_natCast cr c)))
-                         (cr.neg (m192s22_natCast cr d))) := by
-            rw [m192s22_add_right_comm cr _ cr.one _,
-                m192s22_add_right_comm cr _ cr.one _,
-                m192s22_add_right_comm cr _ cr.one _,
-                cr.add_comm _ cr.one]
-    _ = cr.add cr.one cr.zero := by
-            apply congrArg (cr.add cr.one)
-            rw [m192s22_add_right_comm cr (m192s22_natCast cr b) (m192s22_natCast cr c) (m192s22_natCast cr d),
-                cr.add_comm (m192s22_natCast cr b) (m192s22_natCast cr d),
-                m192s22_add_right_comm cr (cr.add (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (m192s22_natCast cr c)) (cr.neg (m192s22_natCast cr b)),
-                cr.add_assoc (cr.add (m192s22_natCast cr d) (m192s22_natCast cr b)) (m192s22_natCast cr c) (cr.neg (m192s22_natCast cr c)),
-                cr.add_neg_cancel, cr.add_zero,
-                cr.add_assoc (m192s22_natCast cr d) (m192s22_natCast cr b) (cr.neg (m192s22_natCast cr b)),
-                cr.add_neg_cancel, cr.add_zero, cr.add_neg_cancel]
-    _ = cr.one := cr.add_zero cr.one
-
-/-- Exact integer entries of the `E₈` fundamental-weight Gram matrix `G_E8⁻¹`. -/
-def m192s22_e8_inv_nat : m192s22_Idx8 → m192s22_Idx8 → Nat
-  | .i0, .i0 => 4
-  | .i0, .i1 => 7
-  | .i0, .i2 => 10
-  | .i0, .i3 => 8
-  | .i0, .i4 => 6
-  | .i0, .i5 => 4
-  | .i0, .i6 => 2
-  | .i0, .i7 => 5
-  | .i1, .i0 => 7
-  | .i1, .i1 => 14
-  | .i1, .i2 => 20
-  | .i1, .i3 => 16
-  | .i1, .i4 => 12
-  | .i1, .i5 => 8
-  | .i1, .i6 => 4
-  | .i1, .i7 => 10
-  | .i2, .i0 => 10
-  | .i2, .i1 => 20
-  | .i2, .i2 => 30
-  | .i2, .i3 => 24
-  | .i2, .i4 => 18
-  | .i2, .i5 => 12
-  | .i2, .i6 => 6
-  | .i2, .i7 => 15
-  | .i3, .i0 => 8
-  | .i3, .i1 => 16
-  | .i3, .i2 => 24
-  | .i3, .i3 => 20
-  | .i3, .i4 => 15
-  | .i3, .i5 => 10
-  | .i3, .i6 => 5
-  | .i3, .i7 => 12
-  | .i4, .i0 => 6
-  | .i4, .i1 => 12
-  | .i4, .i2 => 18
-  | .i4, .i3 => 15
-  | .i4, .i4 => 12
-  | .i4, .i5 => 8
-  | .i4, .i6 => 4
-  | .i4, .i7 => 9
-  | .i5, .i0 => 4
-  | .i5, .i1 => 8
-  | .i5, .i2 => 12
-  | .i5, .i3 => 10
-  | .i5, .i4 => 8
-  | .i5, .i5 => 6
-  | .i5, .i6 => 3
-  | .i5, .i7 => 6
-  | .i6, .i0 => 2
-  | .i6, .i1 => 4
-  | .i6, .i2 => 6
-  | .i6, .i3 => 5
-  | .i6, .i4 => 4
-  | .i6, .i5 => 3
-  | .i6, .i6 => 2
-  | .i6, .i7 => 3
-  | .i7, .i0 => 5
-  | .i7, .i1 => 10
-  | .i7, .i2 => 15
-  | .i7, .i3 => 12
-  | .i7, .i4 => 9
-  | .i7, .i5 => 6
-  | .i7, .i6 => 3
-  | .i7, .i7 => 8
-
-def m192s22_e8_inv_entry (r c : m192s22_Idx8) : R :=
-  m192s22_natCast cr (m192s22_e8_inv_nat r c)
-
-def m192s22_delta (r c : m192s22_Idx8) : R :=
-  match r, c with
-  | .i0, .i0 | .i1, .i1 | .i2, .i2 | .i3, .i3
-  | .i4, .i4 | .i5, .i5 | .i6, .i6 | .i7, .i7 => cr.one
-  | _, _ => cr.zero
-
-def m192s22_e8_row_dot (r c : m192s22_Idx8) : R :=
-  let two := m192s22_natCast cr 2
-  match r with
-  | .i0 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i0 c)) (m192s22_e8_inv_entry cr .i1 c)
-  | .i1 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i1 c)) (m192s22_e8_inv_entry cr .i0 c)) (m192s22_e8_inv_entry cr .i2 c)
-  | .i2 => cr.sub (cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i2 c)) (m192s22_e8_inv_entry cr .i1 c)) (m192s22_e8_inv_entry cr .i3 c)) (m192s22_e8_inv_entry cr .i7 c)
-  | .i3 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i3 c)) (m192s22_e8_inv_entry cr .i2 c)) (m192s22_e8_inv_entry cr .i4 c)
-  | .i4 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i4 c)) (m192s22_e8_inv_entry cr .i3 c)) (m192s22_e8_inv_entry cr .i5 c)
-  | .i5 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i5 c)) (m192s22_e8_inv_entry cr .i4 c)) (m192s22_e8_inv_entry cr .i6 c)
-  | .i6 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i6 c)) (m192s22_e8_inv_entry cr .i5 c)
-  | .i7 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr .i7 c)) (m192s22_e8_inv_entry cr .i2 c)
-
-private theorem m192s22_e8_row0_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i0 c = m192s22_delta cr .i0 c := by
-  cases c
-  · exact m192s22_deg1_one cr (a := 4) (b := 7) rfl
-  · exact m192s22_deg1_zero cr (a := 7) (b := 14) rfl
-  · exact m192s22_deg1_zero cr (a := 10) (b := 20) rfl
-  · exact m192s22_deg1_zero cr (a := 8) (b := 16) rfl
-  · exact m192s22_deg1_zero cr (a := 6) (b := 12) rfl
-  · exact m192s22_deg1_zero cr (a := 4) (b := 8) rfl
-  · exact m192s22_deg1_zero cr (a := 2) (b := 4) rfl
-  · exact m192s22_deg1_zero cr (a := 5) (b := 10) rfl
-
-private theorem m192s22_e8_row1_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i1 c = m192s22_delta cr .i1 c := by
-  cases c
-  · exact m192s22_deg2_zero cr (a := 7) (b := 4) (c := 10) rfl
-  · exact m192s22_deg2_one cr (a := 14) (b := 7) (c := 20) rfl
-  · exact m192s22_deg2_zero cr (a := 20) (b := 10) (c := 30) rfl
-  · exact m192s22_deg2_zero cr (a := 16) (b := 8) (c := 24) rfl
-  · exact m192s22_deg2_zero cr (a := 12) (b := 6) (c := 18) rfl
-  · exact m192s22_deg2_zero cr (a := 8) (b := 4) (c := 12) rfl
-  · exact m192s22_deg2_zero cr (a := 4) (b := 2) (c := 6) rfl
-  · exact m192s22_deg2_zero cr (a := 10) (b := 5) (c := 15) rfl
-
-private theorem m192s22_e8_row2_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i2 c = m192s22_delta cr .i2 c := by
-  cases c
-  · exact m192s22_deg3_zero cr (a := 10) (b := 7) (c := 8) (d := 5) rfl
-  · exact m192s22_deg3_zero cr (a := 20) (b := 14) (c := 16) (d := 10) rfl
-  · exact m192s22_deg3_one cr (a := 30) (b := 20) (c := 24) (d := 15) rfl
-  · exact m192s22_deg3_zero cr (a := 24) (b := 16) (c := 20) (d := 12) rfl
-  · exact m192s22_deg3_zero cr (a := 18) (b := 12) (c := 15) (d := 9) rfl
-  · exact m192s22_deg3_zero cr (a := 12) (b := 8) (c := 10) (d := 6) rfl
-  · exact m192s22_deg3_zero cr (a := 6) (b := 4) (c := 5) (d := 3) rfl
-  · exact m192s22_deg3_zero cr (a := 15) (b := 10) (c := 12) (d := 8) rfl
-
-private theorem m192s22_e8_row3_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i3 c = m192s22_delta cr .i3 c := by
-  cases c
-  · exact m192s22_deg2_zero cr (a := 8) (b := 10) (c := 6) rfl
-  · exact m192s22_deg2_zero cr (a := 16) (b := 20) (c := 12) rfl
-  · exact m192s22_deg2_zero cr (a := 24) (b := 30) (c := 18) rfl
-  · exact m192s22_deg2_one cr (a := 20) (b := 24) (c := 15) rfl
-  · exact m192s22_deg2_zero cr (a := 15) (b := 18) (c := 12) rfl
-  · exact m192s22_deg2_zero cr (a := 10) (b := 12) (c := 8) rfl
-  · exact m192s22_deg2_zero cr (a := 5) (b := 6) (c := 4) rfl
-  · exact m192s22_deg2_zero cr (a := 12) (b := 15) (c := 9) rfl
-
-private theorem m192s22_e8_row4_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i4 c = m192s22_delta cr .i4 c := by
-  cases c
-  · exact m192s22_deg2_zero cr (a := 6) (b := 8) (c := 4) rfl
-  · exact m192s22_deg2_zero cr (a := 12) (b := 16) (c := 8) rfl
-  · exact m192s22_deg2_zero cr (a := 18) (b := 24) (c := 12) rfl
-  · exact m192s22_deg2_zero cr (a := 15) (b := 20) (c := 10) rfl
-  · exact m192s22_deg2_one cr (a := 12) (b := 15) (c := 8) rfl
-  · exact m192s22_deg2_zero cr (a := 8) (b := 10) (c := 6) rfl
-  · exact m192s22_deg2_zero cr (a := 4) (b := 5) (c := 3) rfl
-  · exact m192s22_deg2_zero cr (a := 9) (b := 12) (c := 6) rfl
-
-private theorem m192s22_e8_row5_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i5 c = m192s22_delta cr .i5 c := by
-  cases c
-  · exact m192s22_deg2_zero cr (a := 4) (b := 6) (c := 2) rfl
-  · exact m192s22_deg2_zero cr (a := 8) (b := 12) (c := 4) rfl
-  · exact m192s22_deg2_zero cr (a := 12) (b := 18) (c := 6) rfl
-  · exact m192s22_deg2_zero cr (a := 10) (b := 15) (c := 5) rfl
-  · exact m192s22_deg2_zero cr (a := 8) (b := 12) (c := 4) rfl
-  · exact m192s22_deg2_one cr (a := 6) (b := 8) (c := 3) rfl
-  · exact m192s22_deg2_zero cr (a := 3) (b := 4) (c := 2) rfl
-  · exact m192s22_deg2_zero cr (a := 6) (b := 9) (c := 3) rfl
-
-private theorem m192s22_e8_row6_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i6 c = m192s22_delta cr .i6 c := by
-  cases c
-  · exact m192s22_deg1_zero cr (a := 2) (b := 4) rfl
-  · exact m192s22_deg1_zero cr (a := 4) (b := 8) rfl
-  · exact m192s22_deg1_zero cr (a := 6) (b := 12) rfl
-  · exact m192s22_deg1_zero cr (a := 5) (b := 10) rfl
-  · exact m192s22_deg1_zero cr (a := 4) (b := 8) rfl
-  · exact m192s22_deg1_zero cr (a := 3) (b := 6) rfl
-  · exact m192s22_deg1_one cr (a := 2) (b := 3) rfl
-  · exact m192s22_deg1_zero cr (a := 3) (b := 6) rfl
-
-private theorem m192s22_e8_row7_inv (cr : m177_CommRingCore R) (c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr .i7 c = m192s22_delta cr .i7 c := by
-  cases c
-  · exact m192s22_deg1_zero cr (a := 5) (b := 10) rfl
-  · exact m192s22_deg1_zero cr (a := 10) (b := 20) rfl
-  · exact m192s22_deg1_zero cr (a := 15) (b := 30) rfl
-  · exact m192s22_deg1_zero cr (a := 12) (b := 24) rfl
-  · exact m192s22_deg1_zero cr (a := 9) (b := 18) rfl
-  · exact m192s22_deg1_zero cr (a := 6) (b := 12) rfl
-  · exact m192s22_deg1_zero cr (a := 3) (b := 6) rfl
-  · exact m192s22_deg1_one cr (a := 8) (b := 15) rfl
-
-
-/-- **E₈ Even-Unimodular Right Inverse (`G_E8 * G_E8⁻¹ = I₈`)** over ANY commutative ring `CR`
-    (zero division required because `det(G_E8) = 1`). -/
-private theorem m192s22_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
-    m192s22_e8_row_dot cr r c = m192s22_delta cr r c := by
-  cases r
-  · exact m192s22_e8_row0_inv cr c
-  · exact m192s22_e8_row1_inv cr c
-  · exact m192s22_e8_row2_inv cr c
-  · exact m192s22_e8_row3_inv cr c
-  · exact m192s22_e8_row4_inv cr c
-  · exact m192s22_e8_row5_inv cr c
-  · exact m192s22_e8_row6_inv cr c
-  · exact m192s22_e8_row7_inv cr c
-
-/-- Symmetry of the `E₈` fundamental-weight Gram matrix (`G_E8⁻¹ᵀ = G_E8⁻¹`). -/
-private theorem m192s22_e8_inv_symm (r c : m192s22_Idx8) :
-    m192s22_e8_inv_nat r c = m192s22_e8_inv_nat c r := by
-  cases r <;> cases c <;> rfl
-
-/-- **E₈ Even-Unimodular Left Inverse (`G_E8⁻¹ * G_E8 = I₈`)** over ANY commutative ring `CR`,
-    obtained immediately from `G_E8 * G_E8⁻¹ = I₈` and symmetry of both matrices. -/
-private theorem m192s22_e8_inv_mul_eq_id (r c : m192s22_Idx8) :
-    let two := m192s22_natCast cr 2
-    (match c with
-     | .i0 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i1)
-     | .i1 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i2)
-     | .i2 => cr.sub (cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i7)
-     | .i3 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i4)
-     | .i4 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i5)
-     | .i5 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i5)) (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i6)
-     | .i6 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i6)) (m192s22_e8_inv_entry cr r .i5)
-     | .i7 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i7)) (m192s22_e8_inv_entry cr r .i2)) =
-    m192s22_delta cr r c := by
-  have hd : m192s22_delta cr c r = m192s22_delta cr r c := by cases r <;> cases c <;> rfl
-  rw [← hd, ← m192s22_e8_mul_inv_eq_id cr c r]
-  have hsym (i j : m192s22_Idx8) : m192s22_e8_inv_entry cr i j = m192s22_e8_inv_entry cr j i :=
-    congrArg (m192s22_natCast cr) (m192s22_e8_inv_symm i j)
-  cases c
-  · change cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i1) =
-           cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i0 r)) (m192s22_e8_inv_entry cr .i1 r)
-    rw [hsym r .i0, hsym r .i1]
-  · change cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i2) =
-           cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i1 r)) (m192s22_e8_inv_entry cr .i0 r)) (m192s22_e8_inv_entry cr .i2 r)
-    rw [hsym r .i1, hsym r .i0, hsym r .i2]
-  · change cr.sub (cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i7) =
-           cr.sub (cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i2 r)) (m192s22_e8_inv_entry cr .i1 r)) (m192s22_e8_inv_entry cr .i3 r)) (m192s22_e8_inv_entry cr .i7 r)
-    rw [hsym r .i2, hsym r .i1, hsym r .i3, hsym r .i7]
-  · change cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i4) =
-           cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i3 r)) (m192s22_e8_inv_entry cr .i2 r)) (m192s22_e8_inv_entry cr .i4 r)
-    rw [hsym r .i3, hsym r .i2, hsym r .i4]
-  · change cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i5) =
-           cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i4 r)) (m192s22_e8_inv_entry cr .i3 r)) (m192s22_e8_inv_entry cr .i5 r)
-    rw [hsym r .i4, hsym r .i3, hsym r .i5]
-  · change cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i5)) (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i6) =
-           cr.sub (cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i5 r)) (m192s22_e8_inv_entry cr .i4 r)) (m192s22_e8_inv_entry cr .i6 r)
-    rw [hsym r .i5, hsym r .i4, hsym r .i6]
-  · change cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i6)) (m192s22_e8_inv_entry cr r .i5) =
-           cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i6 r)) (m192s22_e8_inv_entry cr .i5 r)
-    rw [hsym r .i6, hsym r .i5]
-  · change cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr r .i7)) (m192s22_e8_inv_entry cr r .i2) =
-           cr.sub (cr.mul (m192s22_natCast cr 2) (m192s22_e8_inv_entry cr .i7 r)) (m192s22_e8_inv_entry cr .i2 r)
-    rw [hsym r .i7, hsym r .i2]
-
-/-- Evenness of the `E₈` quadratic form: `vᵀ G_E8 v = 2 * Q_E8(v)`. -/
-def m192s22_e8_half_quad (v : m192s22_Vec8 R) : R :=
-  let sq := cr.add (cr.add (cr.add (cr.mul v.x0 v.x0) (cr.mul v.x1 v.x1))
-                           (cr.add (cr.mul v.x2 v.x2) (cr.mul v.x3 v.x3)))
-                   (cr.add (cr.add (cr.mul v.x4 v.x4) (cr.mul v.x5 v.x5))
-                           (cr.add (cr.mul v.x6 v.x6) (cr.mul v.x7 v.x7)))
-  let edges := cr.add (cr.add (cr.add (cr.mul v.x0 v.x1) (cr.mul v.x1 v.x2))
-                              (cr.add (cr.mul v.x2 v.x3) (cr.mul v.x3 v.x4)))
-                      (cr.add (cr.add (cr.mul v.x4 v.x5) (cr.mul v.x5 v.x6))
-                              (cr.mul v.x2 v.x7))
-  cr.sub sq edges
-
-def m192s22_e8_quad (v : m192s22_Vec8 R) : R :=
-  cr.mul (m192s22_natCast cr 2) (m192s22_e8_half_quad cr v)
-
-private theorem m192s22_e8_quad_even (v : m192s22_Vec8 R) :
-    m192s22_e8_quad cr v = cr.add (m192s22_e8_half_quad cr v) (m192s22_e8_half_quad cr v) := by
-  unfold m192s22_e8_quad
-  have h2 : m192s22_natCast cr 2 = cr.add cr.one cr.one := by
-    change cr.add (cr.add cr.zero cr.one) cr.one = cr.add cr.one cr.one
-    rw [cr.zero_add]
-  rw [h2, cr.right_distrib, cr.one_mul]
-
-end E8Cartan
-
+/-! Reuses `m192s12_*` ring helpers, `Quaternions`, `Octonions`, and `E8Cartan` from `Suite_M192_S12`. -/
 
 /-! ### Section 5: `ComplexExt F` AC `E₈` Unimodular Resonator Array -/
 private theorem m192s22_ComplexExt_ext {F : Type u} {a b : ComplexExt F}
@@ -10552,7 +9156,7 @@ private theorem m192s22_sq_nonneg (a : F) : OrderedField.zero ≤ a * a := by
   | inr h =>
       have hn : OrderedField.zero ≤ -a := m192s22_neg_nonneg_of_le_zero h
       have hsq : OrderedField.zero ≤ (-a) * (-a) := OrderedField.mul_nonneg hn hn
-      have heq : (-a) * (-a) = a * a := m192s22_neg_mul_neg (m192s22_ord_to_commRing (F := F)) a a
+      have heq : (-a) * (-a) = a * a := m192s12_neg_mul_neg (m192s22_ord_to_commRing (F := F)) a a
       rw [heq] at hsq
       exact hsq
 
@@ -10562,7 +9166,7 @@ private theorem m192s22_zero_le_one : (OrderedField.zero : F) ≤ OrderedField.o
   exact h
 
 private theorem m192s22_zero_le_natCast (n : Nat) :
-    (OrderedField.zero : F) ≤ m192s22_natCast (m192s22_ord_to_commRing (F := F)) n := by
+    (OrderedField.zero : F) ≤ m192s12_natCast (m192s22_ord_to_commRing (F := F)) n := by
   induction n with
   | zero => exact OrderedField.le_refl _
   | succ k ih =>
@@ -10604,8 +9208,8 @@ private theorem m192s22_zero_lt_add_pos {a b : F}
   exact ha'.2 ha_le
 
 private theorem m192s22_zero_lt_natCast_succ (n : Nat) :
-    (OrderedField.zero : F) < m192s22_natCast (m192s22_ord_to_commRing (F := F)) (n + 1) := by
-  change (OrderedField.zero : F) < m192s22_natCast (m192s22_ord_to_commRing (F := F)) n + OrderedField.one
+    (OrderedField.zero : F) < m192s12_natCast (m192s22_ord_to_commRing (F := F)) (n + 1) := by
+  change (OrderedField.zero : F) < m192s12_natCast (m192s22_ord_to_commRing (F := F)) n + OrderedField.one
   rw [OrderedField.add_comm]
   exact m192s22_zero_lt_add_pos (m192s22_zero_lt_one (F := F)) (m192s22_zero_le_natCast (F := F) n)
 
@@ -10626,7 +9230,7 @@ private theorem m192s22_nonneg_of_mul_pos {c x : F}
         have hm : c * (-(OrderedField.inv c)) = -OrderedField.one := by
           have hm1 : (m192s22_ord_to_commRing (F := F)).mul c ((m192s22_ord_to_commRing (F := F)).neg (OrderedField.inv c)) =
                      (m192s22_ord_to_commRing (F := F)).neg ((m192s22_ord_to_commRing (F := F)).mul c (OrderedField.inv c)) :=
-            m192s22_mul_neg (m192s22_ord_to_commRing (F := F)) c (OrderedField.inv c)
+            m192s12_mul_neg (m192s22_ord_to_commRing (F := F)) c (OrderedField.inv c)
           change (m192s22_ord_to_commRing (F := F)).mul c ((m192s22_ord_to_commRing (F := F)).neg (OrderedField.inv c)) =
                  (m192s22_ord_to_commRing (F := F)).neg OrderedField.one
           rw [hm1]
@@ -10673,9 +9277,9 @@ def m192s22_cxCommRing : m177_CommRingCore (ComplexExt F) where
                     (cr.mul a.im (cr.add (cr.mul b.re c.im) (cr.mul b.im c.re)))
       rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
           cr.right_distrib, cr.right_distrib, cr.left_distrib, cr.left_distrib,
-          m192s22_neg_mul cr, m192s22_mul_neg cr, m192s22_neg_add cr, m192s22_neg_add cr,
+          m192s12_neg_mul cr, m192s12_mul_neg cr, m192s12_neg_add cr, m192s12_neg_add cr,
           cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc,
-          m192s22_add4_swap cr,
+          m192s12_add4_swap cr,
           cr.add_comm (cr.neg (cr.mul a.im (cr.mul b.im c.re))) (cr.neg (cr.mul a.im (cr.mul b.re c.im)))]
     · change cr.add (cr.mul (cr.sub (cr.mul a.re b.re) (cr.mul a.im b.im)) c.im)
                     (cr.mul (cr.add (cr.mul a.re b.im) (cr.mul a.im b.re)) c.re) =
@@ -10683,9 +9287,9 @@ def m192s22_cxCommRing : m177_CommRingCore (ComplexExt F) where
                     (cr.mul a.im (cr.sub (cr.mul b.re c.re) (cr.mul b.im c.im)))
       rw [cr.sub_def, cr.sub_def,
           cr.right_distrib, cr.right_distrib, cr.left_distrib, cr.left_distrib,
-          m192s22_neg_mul cr, m192s22_mul_neg cr,
+          m192s12_neg_mul cr, m192s12_mul_neg cr,
           cr.mul_assoc, cr.mul_assoc, cr.mul_assoc, cr.mul_assoc,
-          m192s22_add4_swap cr,
+          m192s12_add4_swap cr,
           cr.add_comm (cr.neg (cr.mul a.im (cr.mul b.im c.im))) (cr.mul a.im (cr.mul b.re c.re))]
   mul_comm := fun a b => by
     let cr := m192s22_ord_to_commRing (F := F)
@@ -10698,16 +9302,16 @@ def m192s22_cxCommRing : m177_CommRingCore (ComplexExt F) where
     let cr := m192s22_ord_to_commRing (F := F)
     apply m192s22_ComplexExt_ext
     · change cr.sub (cr.mul cr.one a.re) (cr.mul cr.zero a.im) = a.re
-      rw [cr.one_mul, m192s22_zero_mul cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero]
+      rw [cr.one_mul, m192s12_zero_mul cr, cr.sub_def, m192s12_neg_zero cr, cr.add_zero]
     · change cr.add (cr.mul cr.one a.im) (cr.mul cr.zero a.re) = a.im
-      rw [cr.one_mul, m192s22_zero_mul cr, cr.add_zero]
+      rw [cr.one_mul, m192s12_zero_mul cr, cr.add_zero]
   mul_one := fun a => by
     let cr := m192s22_ord_to_commRing (F := F)
     apply m192s22_ComplexExt_ext
     · change cr.sub (cr.mul a.re cr.one) (cr.mul a.im cr.zero) = a.re
-      rw [cr.mul_one, m192s22_mul_zero cr, cr.sub_def, m192s22_neg_zero cr, cr.add_zero]
+      rw [cr.mul_one, m192s12_mul_zero cr, cr.sub_def, m192s12_neg_zero cr, cr.add_zero]
     · change cr.add (cr.mul a.re cr.zero) (cr.mul a.im cr.one) = a.im
-      rw [cr.mul_one, m192s22_mul_zero cr, cr.zero_add]
+      rw [cr.mul_one, m192s12_mul_zero cr, cr.zero_add]
   left_distrib := fun a b c => by
     let cr := m192s22_ord_to_commRing (F := F)
     apply m192s22_ComplexExt_ext
@@ -10715,11 +9319,11 @@ def m192s22_cxCommRing : m177_CommRingCore (ComplexExt F) where
              cr.add (cr.sub (cr.mul a.re b.re) (cr.mul a.im b.im))
                     (cr.sub (cr.mul a.re c.re) (cr.mul a.im c.im))
       rw [cr.left_distrib, cr.left_distrib, cr.sub_def, cr.sub_def, cr.sub_def,
-          m192s22_neg_add cr, m192s22_add4_swap cr]
+          m192s12_neg_add cr, m192s12_add4_swap cr]
     · change cr.add (cr.mul a.re (cr.add b.im c.im)) (cr.mul a.im (cr.add b.re c.re)) =
              cr.add (cr.add (cr.mul a.re b.im) (cr.mul a.im b.re))
                     (cr.add (cr.mul a.re c.im) (cr.mul a.im c.re))
-      rw [cr.left_distrib, cr.left_distrib, m192s22_add4_swap cr]
+      rw [cr.left_distrib, cr.left_distrib, m192s12_add4_swap cr]
   right_distrib := fun a b c => by
     let cr := m192s22_ord_to_commRing (F := F)
     apply m192s22_ComplexExt_ext
@@ -10727,50 +9331,50 @@ def m192s22_cxCommRing : m177_CommRingCore (ComplexExt F) where
              cr.add (cr.sub (cr.mul a.re c.re) (cr.mul a.im c.im))
                     (cr.sub (cr.mul b.re c.re) (cr.mul b.im c.im))
       rw [cr.right_distrib, cr.right_distrib, cr.sub_def, cr.sub_def, cr.sub_def,
-          m192s22_neg_add cr, m192s22_add4_swap cr]
+          m192s12_neg_add cr, m192s12_add4_swap cr]
     · change cr.add (cr.mul (cr.add a.re b.re) c.im) (cr.mul (cr.add a.im b.im) c.re) =
              cr.add (cr.add (cr.mul a.re c.im) (cr.mul a.im c.re))
                     (cr.add (cr.mul b.re c.im) (cr.mul b.im c.re))
-      rw [cr.right_distrib, cr.right_distrib, m192s22_add4_swap cr]
+      rw [cr.right_distrib, cr.right_distrib, m192s12_add4_swap cr]
 
 /-- **`ComplexExt F` AC `E₈` Cartan Coupled LC/RC Array Exact Division-Free Admittance Inversion**:
     If `y_u * z_u = ⟨1, 0⟩`, then `(y_u • G_E8) * (z_u • G_E8⁻¹) = I₈` across all 64 complex entries. -/
 theorem m192s22_e8_complex_mul_inv_eq_id (y_u z_u : ComplexExt F)
     (hrec : (m192s22_cxCommRing (F := F)).mul y_u z_u = (m192s22_cxCommRing (F := F)).one)
-    (r c : m192s22_Idx8) :
+    (r c : m192s12_Idx8) :
     let cr := m192s22_cxCommRing (F := F)
-    cr.mul (cr.mul y_u z_u) (m192s22_e8_row_dot cr r c) = m192s22_delta cr r c := by
+    cr.mul (cr.mul y_u z_u) (m192s12_e8_row_dot cr r c) = m192s12_delta cr r c := by
   dsimp only
-  rw [hrec, (m192s22_cxCommRing (F := F)).one_mul, m192s22_e8_mul_inv_eq_id (m192s22_cxCommRing (F := F)) r c]
+  rw [hrec, (m192s22_cxCommRing (F := F)).one_mul, m192s12_e8_mul_inv_eq_id (m192s22_cxCommRing (F := F)) r c]
 
 /-- **`ComplexExt F` AC `E₈` Left Inverse**: `(z_u • G_E8⁻¹) * (y_u • G_E8) = I₈`
     across all 64 complex entries. -/
 theorem m192s22_e8_complex_inv_mul_eq_id (y_u z_u : ComplexExt F)
     (hrec : (m192s22_cxCommRing (F := F)).mul y_u z_u = (m192s22_cxCommRing (F := F)).one)
-    (r c : m192s22_Idx8) :
+    (r c : m192s12_Idx8) :
     let cr := m192s22_cxCommRing (F := F)
-    let two := m192s22_natCast cr 2
+    let two := m192s12_natCast cr 2
     cr.mul (cr.mul z_u y_u)
       (match c with
-       | .i0 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i1)
-       | .i1 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i0)) (m192s22_e8_inv_entry cr r .i2)
-       | .i2 => cr.sub (cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i1)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i7)
-       | .i3 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i2)) (m192s22_e8_inv_entry cr r .i4)
-       | .i4 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i3)) (m192s22_e8_inv_entry cr r .i5)
-       | .i5 => cr.sub (cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i5)) (m192s22_e8_inv_entry cr r .i4)) (m192s22_e8_inv_entry cr r .i6)
-       | .i6 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i6)) (m192s22_e8_inv_entry cr r .i5)
-       | .i7 => cr.sub (cr.mul two (m192s22_e8_inv_entry cr r .i7)) (m192s22_e8_inv_entry cr r .i2)) =
-    m192s22_delta cr r c := by
+       | .i0 => cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i0)) (m192s12_e8_inv_entry cr r .i1)
+       | .i1 => cr.sub (cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i1)) (m192s12_e8_inv_entry cr r .i0)) (m192s12_e8_inv_entry cr r .i2)
+       | .i2 => cr.sub (cr.sub (cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i2)) (m192s12_e8_inv_entry cr r .i1)) (m192s12_e8_inv_entry cr r .i3)) (m192s12_e8_inv_entry cr r .i7)
+       | .i3 => cr.sub (cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i3)) (m192s12_e8_inv_entry cr r .i2)) (m192s12_e8_inv_entry cr r .i4)
+       | .i4 => cr.sub (cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i4)) (m192s12_e8_inv_entry cr r .i3)) (m192s12_e8_inv_entry cr r .i5)
+       | .i5 => cr.sub (cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i5)) (m192s12_e8_inv_entry cr r .i4)) (m192s12_e8_inv_entry cr r .i6)
+       | .i6 => cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i6)) (m192s12_e8_inv_entry cr r .i5)
+       | .i7 => cr.sub (cr.mul two (m192s12_e8_inv_entry cr r .i7)) (m192s12_e8_inv_entry cr r .i2)) =
+    m192s12_delta cr r c := by
   dsimp only
   rw [(m192s22_cxCommRing (F := F)).mul_comm z_u y_u, hrec,
       (m192s22_cxCommRing (F := F)).one_mul,
-      m192s22_e8_inv_mul_eq_id (m192s22_cxCommRing (F := F)) r c]
+      m192s12_e8_inv_mul_eq_id (m192s22_cxCommRing (F := F)) r c]
 
 /-- Explicit 8-square Cholesky sum for `60 * (vᵀ G_E8 v)` over any `[OrderedField F]`:
     `30(2v₀-v₁)² + 10(3v₁-2v₂)² + 30(2v₆-v₅)² + 10(3v₅-2v₄)² + 5(4v₄-3v₃)² + 3(5v₃-4v₂)² + 30(2v₇-v₂)² + 2v₂²`. -/
-def m192s22_e8_sos_60 (v : m192s22_Vec8 F) : F :=
+def m192s22_e8_sos_60 (v : m192s12_Vec8 F) : F :=
   let cr := m192s22_ord_to_commRing (F := F)
-  let nc := m192s22_natCast cr
+  let nc := m192s12_natCast cr
   let sq (x : F) : F := x * x
   let t0 := nc 30 * sq (nc 2 * v.x0 - v.x1)
   let t1 := nc 10 * sq (nc 3 * v.x1 - nc 2 * v.x2)
@@ -10782,11 +9386,11 @@ def m192s22_e8_sos_60 (v : m192s22_Vec8 F) : F :=
   let t7 := nc 2 * sq v.x2
   ((t0 + t1) + (t2 + t3)) + ((t4 + t5) + (t6 + t7))
 
-theorem m192s22_e8_sos_60_nonneg (v : m192s22_Vec8 F) :
+theorem m192s22_e8_sos_60_nonneg (v : m192s12_Vec8 F) :
     (OrderedField.zero : F) ≤ m192s22_e8_sos_60 v := by
   unfold m192s22_e8_sos_60
   let cr := m192s22_ord_to_commRing (F := F)
-  let nc := m192s22_natCast cr
+  let nc := m192s12_natCast cr
   have hterm (k : Nat) (x : F) : (OrderedField.zero : F) ≤ nc k * (x * x) :=
     OrderedField.mul_nonneg (m192s22_zero_le_natCast (F := F) k) (m192s22_sq_nonneg x)
   exact m192s22_add_nonneg
@@ -10799,8 +9403,8 @@ theorem m192s22_e8_sos_60_nonneg (v : m192s22_Vec8 F) :
     For any real conductance `G₀ ≥ 0`, any nodal voltage vector `v`, and any quadratic form
     `q` satisfying `60 * q = m192s22_e8_sos_60 v`, we have `0 ≤ G₀ * q`. -/
 theorem m192s22_e8_power_nonneg (G0 : F) (hG0 : (OrderedField.zero : F) ≤ G0)
-    (v : m192s22_Vec8 F) (q : F)
-    (h60 : m192s22_natCast (m192s22_ord_to_commRing (F := F)) 60 * q = m192s22_e8_sos_60 v) :
+    (v : m192s12_Vec8 F) (q : F)
+    (h60 : m192s12_natCast (m192s22_ord_to_commRing (F := F)) 60 * q = m192s22_e8_sos_60 v) :
     (OrderedField.zero : F) ≤ G0 * q := by
   have hq : (OrderedField.zero : F) ≤ q := by
     apply m192s22_nonneg_of_mul_pos (m192s22_zero_lt_natCast_succ (F := F) 59)
@@ -10810,8 +9414,8 @@ theorem m192s22_e8_power_nonneg (G0 : F) (hG0 : (OrderedField.zero : F) ≤ G0)
 
 /-- **Real 8D Octonion Positive-Definiteness (`‖x‖² = 0 ↔ x = 0`)**:
     Zero non-trivial null-cones in octonionic space over any standalone `[OrderedField F]`. -/
-theorem m192s22_oct_normSq_nonneg (x : m192s22_Oct F) :
-    (OrderedField.zero : F) ≤ m192s22_octNormSq (m192s22_ord_to_commRing (F := F)) x := by
+theorem m192s22_oct_normSq_nonneg (x : m192s12_Oct F) :
+    (OrderedField.zero : F) ≤ m192s12_octNormSq (m192s22_ord_to_commRing (F := F)) x := by
   exact m192s22_add_nonneg
     (m192s22_add_nonneg (m192s22_add_nonneg (m192s22_sq_nonneg x.lo.r0) (m192s22_sq_nonneg x.lo.r1))
                         (m192s22_add_nonneg (m192s22_sq_nonneg x.lo.r2) (m192s22_sq_nonneg x.lo.r3)))
@@ -10825,13 +9429,13 @@ private theorem m192s22_sq_eq_zero_imp [DecidableEq F] {a : F} (h : a * a = Orde
   else
     have h1 : OrderedField.inv a * (a * a) = OrderedField.zero := by
       rw [h]
-      exact m192s22_mul_zero (m192s22_ord_to_commRing (F := F)) (OrderedField.inv a)
+      exact m192s12_mul_zero (m192s22_ord_to_commRing (F := F)) (OrderedField.inv a)
     rw [← OrderedField.mul_assoc, OrderedField.inv_mul_cancel h0, OrderedField.one_mul] at h1
     exact False.elim (h0 h1)
 
-theorem m192s22_oct_normSq_eq_zero_iff [DecidableEq F] (x : m192s22_Oct F) :
-    m192s22_octNormSq (m192s22_ord_to_commRing (F := F)) x = OrderedField.zero ↔
-    x = ⟨m192s22_qZero (m192s22_ord_to_commRing (F := F)), m192s22_qZero (m192s22_ord_to_commRing (F := F))⟩ := by
+theorem m192s22_oct_normSq_eq_zero_iff [DecidableEq F] (x : m192s12_Oct F) :
+    m192s12_octNormSq (m192s22_ord_to_commRing (F := F)) x = OrderedField.zero ↔
+    x = ⟨m192s12_qZero (m192s22_ord_to_commRing (F := F)), m192s12_qZero (m192s22_ord_to_commRing (F := F))⟩ := by
   constructor
   · intro h
     let cr := m192s22_ord_to_commRing (F := F)
@@ -10851,10 +9455,10 @@ theorem m192s22_oct_normSq_eq_zero_iff [DecidableEq F] (x : m192s22_Oct F) :
     have ⟨s2, s3⟩ := m192s22_le_zero_of_add_nonneg_eq_zero (m192s22_sq_nonneg x.lo.r2) (m192s22_sq_nonneg x.lo.r3) hl23
     have ⟨s4, s5⟩ := m192s22_le_zero_of_add_nonneg_eq_zero (m192s22_sq_nonneg x.hi.r0) (m192s22_sq_nonneg x.hi.r1) hh01
     have ⟨s6, s7⟩ := m192s22_le_zero_of_add_nonneg_eq_zero (m192s22_sq_nonneg x.hi.r2) (m192s22_sq_nonneg x.hi.r3) hh23
-    exact m192s22_Oct_ext
-      (m192s22_Vec4_ext (m192s22_sq_eq_zero_imp s0) (m192s22_sq_eq_zero_imp s1)
+    exact m192s12_Oct_ext
+      (m192s12_Vec4_ext (m192s22_sq_eq_zero_imp s0) (m192s22_sq_eq_zero_imp s1)
                         (m192s22_sq_eq_zero_imp s2) (m192s22_sq_eq_zero_imp s3))
-      (m192s22_Vec4_ext (m192s22_sq_eq_zero_imp s4) (m192s22_sq_eq_zero_imp s5)
+      (m192s12_Vec4_ext (m192s22_sq_eq_zero_imp s4) (m192s22_sq_eq_zero_imp s5)
                         (m192s22_sq_eq_zero_imp s6) (m192s22_sq_eq_zero_imp s7))
   · intro hx
     rw [hx]
@@ -10863,7 +9467,7 @@ theorem m192s22_oct_normSq_eq_zero_iff [DecidableEq F] (x : m192s22_Oct F) :
                           (cr.add (cr.mul cr.zero cr.zero) (cr.mul cr.zero cr.zero)))
                   (cr.add (cr.add (cr.mul cr.zero cr.zero) (cr.mul cr.zero cr.zero))
                           (cr.add (cr.mul cr.zero cr.zero) (cr.mul cr.zero cr.zero))) = cr.zero
-    rw [m192s22_mul_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [m192s12_mul_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
 
 end OrderedFieldHelpers
 
@@ -10893,219 +9497,219 @@ def m192s22_field_to_commRing : m177_CommRingCore K where
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-def m192s22_octOne : m192s22_Oct K :=
-  ⟨m192s22_qOne (m192s22_field_to_commRing (K := K)),
-   m192s22_qZero (m192s22_field_to_commRing (K := K))⟩
+def m192s22_octOne : m192s12_Oct K :=
+  ⟨m192s12_qOne (m192s22_field_to_commRing (K := K)),
+   m192s12_qZero (m192s22_field_to_commRing (K := K))⟩
 
-def m192s22_octInv (x : m192s22_Oct K) : m192s22_Oct K :=
+def m192s22_octInv (x : m192s12_Oct K) : m192s12_Oct K :=
   let cr := m192s22_field_to_commRing (K := K)
-  m192s22_octScale cr (NonOrderedField.inv (m192s22_octNormSq cr x)) (m192s22_octConj cr x)
+  m192s12_octScale cr (NonOrderedField.inv (m192s12_octNormSq cr x)) (m192s12_octConj cr x)
 
-private theorem m192s22_octMul_scale_left (s : K) (x y : m192s22_Oct K) :
+private theorem m192s22_octMul_scale_left (s : K) (x y : m192s12_Oct K) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr (m192s22_octScale cr s x) y = m192s22_octScale cr s (m192s22_octMul cr x y) := by
+    m192s12_octMul cr (m192s12_octScale cr s x) y = m192s12_octScale cr s (m192s12_octMul cr x y) := by
   let cr := m192s22_field_to_commRing (K := K)
-  have hs_sub (u v : m192s22_Vec4 K) :
-      m192s22_qSub cr (m192s22_qScale cr s u) (m192s22_qScale cr s v) =
-      m192s22_qScale cr s (m192s22_qSub cr u v) := by
-    apply m192s22_Vec4_ext <;>
+  have hs_sub (u v : m192s12_Vec4 K) :
+      m192s12_qSub cr (m192s12_qScale cr s u) (m192s12_qScale cr s v) =
+      m192s12_qScale cr s (m192s12_qSub cr u v) := by
+    apply m192s12_Vec4_ext <;>
       (change cr.add (cr.mul s _) (cr.neg (cr.mul s _)) = cr.mul s (cr.add _ (cr.neg _));
-       rw [cr.left_distrib, m192s22_mul_neg cr])
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr (m192s22_qMul cr (m192s22_qScale cr s x.lo) y.lo)
-                          (m192s22_qMul cr (m192s22_qConj cr y.hi) (m192s22_qScale cr s x.hi)) =
-           m192s22_qScale cr s (m192s22_qSub cr (m192s22_qMul cr x.lo y.lo)
-                                                (m192s22_qMul cr (m192s22_qConj cr y.hi) x.hi))
-    rw [m192s22_qMul_scale_left cr, m192s22_qMul_scale_right cr, hs_sub]
-  · change m192s22_qAdd cr (m192s22_qMul cr y.hi (m192s22_qScale cr s x.lo))
-                          (m192s22_qMul cr (m192s22_qScale cr s x.hi) (m192s22_qConj cr y.lo)) =
-           m192s22_qScale cr s (m192s22_qAdd cr (m192s22_qMul cr y.hi x.lo)
-                                                (m192s22_qMul cr x.hi (m192s22_qConj cr y.lo)))
-    rw [m192s22_qMul_scale_right cr, m192s22_qMul_scale_left cr, ← m192s22_qScale_add_right cr]
+       rw [cr.left_distrib, m192s12_mul_neg cr])
+  apply m192s12_Oct_ext
+  · change m192s12_qSub cr (m192s12_qMul cr (m192s12_qScale cr s x.lo) y.lo)
+                          (m192s12_qMul cr (m192s12_qConj cr y.hi) (m192s12_qScale cr s x.hi)) =
+           m192s12_qScale cr s (m192s12_qSub cr (m192s12_qMul cr x.lo y.lo)
+                                                (m192s12_qMul cr (m192s12_qConj cr y.hi) x.hi))
+    rw [m192s12_qMul_scale_left cr, m192s12_qMul_scale_right cr, hs_sub]
+  · change m192s12_qAdd cr (m192s12_qMul cr y.hi (m192s12_qScale cr s x.lo))
+                          (m192s12_qMul cr (m192s12_qScale cr s x.hi) (m192s12_qConj cr y.lo)) =
+           m192s12_qScale cr s (m192s12_qAdd cr (m192s12_qMul cr y.hi x.lo)
+                                                (m192s12_qMul cr x.hi (m192s12_qConj cr y.lo)))
+    rw [m192s12_qMul_scale_right cr, m192s12_qMul_scale_left cr, ← m192s12_qScale_add_right cr]
 
 /-- **Right-Alternative Collapse** `(y * x) * x* = ‖x‖² • y` over any `m177_CommRingCore R`. -/
 theorem m192s22_oct_right_alternative_collapse {R : Type u} (cr : m177_CommRingCore R)
-    (x y : m192s22_Oct R) :
-    m192s22_octMul cr (m192s22_octMul cr y x) (m192s22_octConj cr x) =
-    m192s22_octScale cr (m192s22_octNormSq cr x) y := by
+    (x y : m192s12_Oct R) :
+    m192s12_octMul cr (m192s12_octMul cr y x) (m192s12_octConj cr x) =
+    m192s12_octScale cr (m192s12_octNormSq cr x) y := by
   let a := y.lo; let b := y.hi; let c := x.lo; let d := x.hi
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr
-             (m192s22_qMul cr (m192s22_qSub cr (m192s22_qMul cr a c) (m192s22_qMul cr (m192s22_qConj cr d) b))
-                              (m192s22_qConj cr c))
-             (m192s22_qMul cr (m192s22_qConj cr (m192s22_qNeg cr d))
-                              (m192s22_qAdd cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)))) =
-           m192s22_qScale cr (cr.add (m192s22_qNormSq cr c) (m192s22_qNormSq cr d)) a
-    unfold m192s22_qSub
-    rw [m192s22_qMul_add_left cr, m192s22_qMul_neg_left cr,
-        m192s22_qMul_assoc cr a c (m192s22_qConj cr c),
-        m192s22_qMul_conj_self cr c, m192s22_qMul_scalar_right cr,
-        m192s22_qMul_assoc cr (m192s22_qConj cr d) b (m192s22_qConj cr c),
-        m192s22_qConj_neg cr, m192s22_qMul_neg_left cr, m192s22_qNeg_neg cr,
-        m192s22_qMul_add_right cr,
-        ← m192s22_qMul_assoc cr (m192s22_qConj cr d) d a,
-        m192s22_qConj_mul_self cr d, m192s22_qMul_scalar_left cr,
-        m192s22_qScale_add_left cr,
-        m192s22_qAdd_assoc cr,
-        ← m192s22_qAdd_assoc cr (m192s22_qNeg cr _),
-        m192s22_qAdd_comm cr (m192s22_qNeg cr _) (m192s22_qScale cr (m192s22_qNormSq cr d) a),
-        m192s22_qAdd_assoc cr,
-        m192s22_qNeg_add_cancel cr,
-        m192s22_qAdd_zero cr]
-  · change m192s22_qAdd cr
-             (m192s22_qMul cr (m192s22_qNeg cr d)
-                              (m192s22_qSub cr (m192s22_qMul cr a c) (m192s22_qMul cr (m192s22_qConj cr d) b)))
-             (m192s22_qMul cr (m192s22_qAdd cr (m192s22_qMul cr d a) (m192s22_qMul cr b (m192s22_qConj cr c)))
-                              (m192s22_qConj cr (m192s22_qConj cr c))) =
-           m192s22_qScale cr (cr.add (m192s22_qNormSq cr c) (m192s22_qNormSq cr d)) b
-    unfold m192s22_qSub
-    rw [m192s22_qConj_conj cr, m192s22_qMul_neg_left cr,
-        m192s22_qMul_add_right cr, m192s22_qMul_neg_right cr,
-        m192s22_qNeg_add cr, m192s22_qNeg_neg cr,
-        ← m192s22_qMul_assoc cr d (m192s22_qConj cr d) b,
-        m192s22_qMul_conj_self cr d, m192s22_qMul_scalar_left cr,
-        m192s22_qMul_add_left cr,
-        m192s22_qMul_assoc cr b (m192s22_qConj cr c) c,
-        m192s22_qConj_mul_self cr c, m192s22_qMul_scalar_right cr,
-        m192s22_qMul_assoc cr d a c,
-        m192s22_qScale_add_left cr,
-        m192s22_qAdd_assoc cr,
-        m192s22_qAdd_comm cr (m192s22_qScale cr (m192s22_qNormSq cr d) b),
-        m192s22_qAdd_assoc cr,
-        ← m192s22_qAdd_assoc cr (m192s22_qNeg cr _),
-        m192s22_qNeg_add_cancel cr,
-        m192s22_qAdd_comm cr (m192s22_qZero cr),
-        m192s22_qAdd_zero cr,
-        m192s22_qAdd_comm cr]
+  apply m192s12_Oct_ext
+  · change m192s12_qSub cr
+             (m192s12_qMul cr (m192s12_qSub cr (m192s12_qMul cr a c) (m192s12_qMul cr (m192s12_qConj cr d) b))
+                              (m192s12_qConj cr c))
+             (m192s12_qMul cr (m192s12_qConj cr (m192s12_qNeg cr d))
+                              (m192s12_qAdd cr (m192s12_qMul cr d a) (m192s12_qMul cr b (m192s12_qConj cr c)))) =
+           m192s12_qScale cr (cr.add (m192s12_qNormSq cr c) (m192s12_qNormSq cr d)) a
+    unfold m192s12_qSub
+    rw [m192s12_qMul_add_left cr, m192s12_qMul_neg_left cr,
+        m192s12_qMul_assoc cr a c (m192s12_qConj cr c),
+        m192s12_qMul_conj_self cr c, m192s12_qMul_scalar_right cr,
+        m192s12_qMul_assoc cr (m192s12_qConj cr d) b (m192s12_qConj cr c),
+        m192s12_qConj_neg cr, m192s12_qMul_neg_left cr, m192s12_qNeg_neg cr,
+        m192s12_qMul_add_right cr,
+        ← m192s12_qMul_assoc cr (m192s12_qConj cr d) d a,
+        m192s12_qConj_mul_self cr d, m192s12_qMul_scalar_left cr,
+        m192s12_qScale_add_left cr,
+        m192s12_qAdd_assoc cr,
+        ← m192s12_qAdd_assoc cr (m192s12_qNeg cr _),
+        m192s12_qAdd_comm cr (m192s12_qNeg cr _) (m192s12_qScale cr (m192s12_qNormSq cr d) a),
+        m192s12_qAdd_assoc cr,
+        m192s12_qNeg_add_cancel cr,
+        m192s12_qAdd_zero cr]
+  · change m192s12_qAdd cr
+             (m192s12_qMul cr (m192s12_qNeg cr d)
+                              (m192s12_qSub cr (m192s12_qMul cr a c) (m192s12_qMul cr (m192s12_qConj cr d) b)))
+             (m192s12_qMul cr (m192s12_qAdd cr (m192s12_qMul cr d a) (m192s12_qMul cr b (m192s12_qConj cr c)))
+                              (m192s12_qConj cr (m192s12_qConj cr c))) =
+           m192s12_qScale cr (cr.add (m192s12_qNormSq cr c) (m192s12_qNormSq cr d)) b
+    unfold m192s12_qSub
+    rw [m192s12_qConj_conj cr, m192s12_qMul_neg_left cr,
+        m192s12_qMul_add_right cr, m192s12_qMul_neg_right cr,
+        m192s12_qNeg_add cr, m192s12_qNeg_neg cr,
+        ← m192s12_qMul_assoc cr d (m192s12_qConj cr d) b,
+        m192s12_qMul_conj_self cr d, m192s12_qMul_scalar_left cr,
+        m192s12_qMul_add_left cr,
+        m192s12_qMul_assoc cr b (m192s12_qConj cr c) c,
+        m192s12_qConj_mul_self cr c, m192s12_qMul_scalar_right cr,
+        m192s12_qMul_assoc cr d a c,
+        m192s12_qScale_add_left cr,
+        m192s12_qAdd_assoc cr,
+        m192s12_qAdd_comm cr (m192s12_qScale cr (m192s12_qNormSq cr d) b),
+        m192s12_qAdd_assoc cr,
+        ← m192s12_qAdd_assoc cr (m192s12_qNeg cr _),
+        m192s12_qNeg_add_cancel cr,
+        m192s12_qAdd_comm cr (m192s12_qZero cr),
+        m192s12_qAdd_zero cr,
+        m192s12_qAdd_comm cr]
 
-private theorem m192s22_octMul_scale_right (s : K) (x y : m192s22_Oct K) :
+private theorem m192s22_octMul_scale_right (s : K) (x y : m192s12_Oct K) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr x (m192s22_octScale cr s y) = m192s22_octScale cr s (m192s22_octMul cr x y) := by
+    m192s12_octMul cr x (m192s12_octScale cr s y) = m192s12_octScale cr s (m192s12_octMul cr x y) := by
   let cr := m192s22_field_to_commRing (K := K)
-  have hs_sub (u v : m192s22_Vec4 K) :
-      m192s22_qSub cr (m192s22_qScale cr s u) (m192s22_qScale cr s v) =
-      m192s22_qScale cr s (m192s22_qSub cr u v) := by
-    apply m192s22_Vec4_ext <;>
+  have hs_sub (u v : m192s12_Vec4 K) :
+      m192s12_qSub cr (m192s12_qScale cr s u) (m192s12_qScale cr s v) =
+      m192s12_qScale cr s (m192s12_qSub cr u v) := by
+    apply m192s12_Vec4_ext <;>
       (change cr.add (cr.mul s _) (cr.neg (cr.mul s _)) = cr.mul s (cr.add _ (cr.neg _));
-       rw [cr.left_distrib, m192s22_mul_neg cr])
-  have hcs (u : m192s22_Vec4 K) :
-      m192s22_qConj cr (m192s22_qScale cr s u) = m192s22_qScale cr s (m192s22_qConj cr u) :=
-    m192s22_Vec4_ext rfl (m192s22_mul_neg cr s _).symm (m192s22_mul_neg cr s _).symm (m192s22_mul_neg cr s _).symm
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr (m192s22_qMul cr x.lo (m192s22_qScale cr s y.lo))
-                          (m192s22_qMul cr (m192s22_qConj cr (m192s22_qScale cr s y.hi)) x.hi) =
-           m192s22_qScale cr s (m192s22_qSub cr (m192s22_qMul cr x.lo y.lo)
-                                                (m192s22_qMul cr (m192s22_qConj cr y.hi) x.hi))
-    rw [hcs, m192s22_qMul_scale_right cr, m192s22_qMul_scale_left cr, hs_sub]
-  · change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qScale cr s y.hi) x.lo)
-                          (m192s22_qMul cr x.hi (m192s22_qConj cr (m192s22_qScale cr s y.lo))) =
-           m192s22_qScale cr s (m192s22_qAdd cr (m192s22_qMul cr y.hi x.lo)
-                                                (m192s22_qMul cr x.hi (m192s22_qConj cr y.lo)))
-    rw [hcs, m192s22_qMul_scale_left cr, m192s22_qMul_scale_right cr, ← m192s22_qScale_add_right cr]
+       rw [cr.left_distrib, m192s12_mul_neg cr])
+  have hcs (u : m192s12_Vec4 K) :
+      m192s12_qConj cr (m192s12_qScale cr s u) = m192s12_qScale cr s (m192s12_qConj cr u) :=
+    m192s12_Vec4_ext rfl (m192s12_mul_neg cr s _).symm (m192s12_mul_neg cr s _).symm (m192s12_mul_neg cr s _).symm
+  apply m192s12_Oct_ext
+  · change m192s12_qSub cr (m192s12_qMul cr x.lo (m192s12_qScale cr s y.lo))
+                          (m192s12_qMul cr (m192s12_qConj cr (m192s12_qScale cr s y.hi)) x.hi) =
+           m192s12_qScale cr s (m192s12_qSub cr (m192s12_qMul cr x.lo y.lo)
+                                                (m192s12_qMul cr (m192s12_qConj cr y.hi) x.hi))
+    rw [hcs, m192s12_qMul_scale_right cr, m192s12_qMul_scale_left cr, hs_sub]
+  · change m192s12_qAdd cr (m192s12_qMul cr (m192s12_qScale cr s y.hi) x.lo)
+                          (m192s12_qMul cr x.hi (m192s12_qConj cr (m192s12_qScale cr s y.lo))) =
+           m192s12_qScale cr s (m192s12_qAdd cr (m192s12_qMul cr y.hi x.lo)
+                                                (m192s12_qMul cr x.hi (m192s12_qConj cr y.lo)))
+    rw [hcs, m192s12_qMul_scale_left cr, m192s12_qMul_scale_right cr, ← m192s12_qScale_add_right cr]
 
 /-- **Left-Alternative Division-Algebra Port Cancellation**: `(octInv x) * (x * y) = y`. -/
-theorem m192s22_oct_left_cancel (x y : m192s22_Oct K)
-    (hn : m192s22_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
+theorem m192s22_oct_left_cancel (x y : m192s12_Oct K)
+    (hn : m192s12_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr (m192s22_octInv x) (m192s22_octMul cr x y) = y := by
+    m192s12_octMul cr (m192s22_octInv x) (m192s12_octMul cr x y) = y := by
   let cr := m192s22_field_to_commRing (K := K)
   unfold m192s22_octInv
   dsimp only
-  rw [m192s22_octMul_scale_left, m192s22_oct_left_alternative_collapse cr]
-  have hinv1 : cr.mul (NonOrderedField.inv (m192s22_octNormSq cr x)) (m192s22_octNormSq cr x) = cr.one :=
+  rw [m192s22_octMul_scale_left, m192s12_oct_left_alternative_collapse cr]
+  have hinv1 : cr.mul (NonOrderedField.inv (m192s12_octNormSq cr x)) (m192s12_octNormSq cr x) = cr.one :=
     NonOrderedField.inv_mul_cancel hn
-  apply m192s22_Oct_ext <;>
-    (dsimp only [m192s22_octScale];
-     rw [m192s22_qScale_mul cr, hinv1];
-     exact m192s22_Vec4_ext (NonOrderedField.one_mul _) (NonOrderedField.one_mul _)
+  apply m192s12_Oct_ext <;>
+    (dsimp only [m192s12_octScale];
+     rw [m192s12_qScale_mul cr, hinv1];
+     exact m192s12_Vec4_ext (NonOrderedField.one_mul _) (NonOrderedField.one_mul _)
                             (NonOrderedField.one_mul _) (NonOrderedField.one_mul _))
 
 /-- **Right-Alternative Division-Algebra Port Cancellation**: `(y * x) * (octInv x) = y`. -/
-theorem m192s22_oct_right_cancel (x y : m192s22_Oct K)
-    (hn : m192s22_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
+theorem m192s22_oct_right_cancel (x y : m192s12_Oct K)
+    (hn : m192s12_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr (m192s22_octMul cr y x) (m192s22_octInv x) = y := by
+    m192s12_octMul cr (m192s12_octMul cr y x) (m192s22_octInv x) = y := by
   let cr := m192s22_field_to_commRing (K := K)
   unfold m192s22_octInv
   dsimp only
   rw [m192s22_octMul_scale_right, m192s22_oct_right_alternative_collapse cr]
-  have hinv1 : cr.mul (NonOrderedField.inv (m192s22_octNormSq cr x)) (m192s22_octNormSq cr x) = cr.one :=
+  have hinv1 : cr.mul (NonOrderedField.inv (m192s12_octNormSq cr x)) (m192s12_octNormSq cr x) = cr.one :=
     NonOrderedField.inv_mul_cancel hn
-  apply m192s22_Oct_ext <;>
-    (dsimp only [m192s22_octScale];
-     rw [m192s22_qScale_mul cr, hinv1];
-     exact m192s22_Vec4_ext (NonOrderedField.one_mul _) (NonOrderedField.one_mul _)
+  apply m192s12_Oct_ext <;>
+    (dsimp only [m192s12_octScale];
+     rw [m192s12_qScale_mul cr, hinv1];
+     exact m192s12_Vec4_ext (NonOrderedField.one_mul _) (NonOrderedField.one_mul _)
                             (NonOrderedField.one_mul _) (NonOrderedField.one_mul _))
 
-private theorem m192s22_octMul_one_right (x : m192s22_Oct K) :
+private theorem m192s22_octMul_one_right (x : m192s12_Oct K) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr x m192s22_octOne = x := by
+    m192s12_octMul cr x m192s22_octOne = x := by
   let cr := m192s22_field_to_commRing (K := K)
-  have hcz : m192s22_qConj cr (m192s22_qZero cr) = m192s22_qZero cr :=
-    m192s22_Vec4_ext rfl (m192s22_neg_zero cr) (m192s22_neg_zero cr) (m192s22_neg_zero cr)
-  have hco : m192s22_qConj cr (m192s22_qOne cr) = m192s22_qOne cr :=
-    m192s22_Vec4_ext rfl (m192s22_neg_zero cr) (m192s22_neg_zero cr) (m192s22_neg_zero cr)
-  have hmz_l (a : m192s22_Vec4 K) : m192s22_qMul cr (m192s22_qZero cr) a = m192s22_qZero cr := by
-    refine m192s22_Vec4_ext ?_ ?_ ?_ ?_ <;>
-      (dsimp only [m192s22_qMul, m192s22_qZero];
-       rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr];
+  have hcz : m192s12_qConj cr (m192s12_qZero cr) = m192s12_qZero cr :=
+    m192s12_Vec4_ext rfl (m192s12_neg_zero cr) (m192s12_neg_zero cr) (m192s12_neg_zero cr)
+  have hco : m192s12_qConj cr (m192s12_qOne cr) = m192s12_qOne cr :=
+    m192s12_Vec4_ext rfl (m192s12_neg_zero cr) (m192s12_neg_zero cr) (m192s12_neg_zero cr)
+  have hmz_l (a : m192s12_Vec4 K) : m192s12_qMul cr (m192s12_qZero cr) a = m192s12_qZero cr := by
+    refine m192s12_Vec4_ext ?_ ?_ ?_ ?_ <;>
+      (dsimp only [m192s12_qMul, m192s12_qZero];
+       rw [m192s12_zero_mul cr, m192s12_zero_mul cr, m192s12_zero_mul cr, m192s12_zero_mul cr];
        repeat rw [cr.sub_def];
-       rw [m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  have hmz_r (a : m192s22_Vec4 K) : m192s22_qMul cr a (m192s22_qZero cr) = m192s22_qZero cr := by
-    refine m192s22_Vec4_ext ?_ ?_ ?_ ?_ <;>
-      (dsimp only [m192s22_qMul, m192s22_qZero];
-       rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr];
+       rw [m192s12_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
+  have hmz_r (a : m192s12_Vec4 K) : m192s12_qMul cr a (m192s12_qZero cr) = m192s12_qZero cr := by
+    refine m192s12_Vec4_ext ?_ ?_ ?_ ?_ <;>
+      (dsimp only [m192s12_qMul, m192s12_qZero];
+       rw [m192s12_mul_zero cr, m192s12_mul_zero cr, m192s12_mul_zero cr, m192s12_mul_zero cr];
        repeat rw [cr.sub_def];
-       rw [m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr (m192s22_qMul cr x.lo (m192s22_qOne cr))
-                          (m192s22_qMul cr (m192s22_qConj cr (m192s22_qZero cr)) x.hi) = x.lo
-    rw [m192s22_qMul_one_right cr, hcz, hmz_l]
-    apply m192s22_Vec4_ext <;> (change cr.add _ (cr.neg cr.zero) = _; rw [m192s22_neg_zero cr, cr.add_zero])
-  · change m192s22_qAdd cr (m192s22_qMul cr (m192s22_qZero cr) x.lo)
-                          (m192s22_qMul cr x.hi (m192s22_qConj cr (m192s22_qOne cr))) = x.hi
-    rw [hmz_l, hco, m192s22_qMul_one_right cr, m192s22_qAdd_comm cr, m192s22_qAdd_zero cr]
+       rw [m192s12_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
+  apply m192s12_Oct_ext
+  · change m192s12_qSub cr (m192s12_qMul cr x.lo (m192s12_qOne cr))
+                          (m192s12_qMul cr (m192s12_qConj cr (m192s12_qZero cr)) x.hi) = x.lo
+    rw [m192s12_qMul_one_right cr, hcz, hmz_l]
+    apply m192s12_Vec4_ext <;> (change cr.add _ (cr.neg cr.zero) = _; rw [m192s12_neg_zero cr, cr.add_zero])
+  · change m192s12_qAdd cr (m192s12_qMul cr (m192s12_qZero cr) x.lo)
+                          (m192s12_qMul cr x.hi (m192s12_qConj cr (m192s12_qOne cr))) = x.hi
+    rw [hmz_l, hco, m192s12_qMul_one_right cr, m192s12_qAdd_comm cr, m192s12_qAdd_zero cr]
 
-private theorem m192s22_octMul_one_left (x : m192s22_Oct K) :
+private theorem m192s22_octMul_one_left (x : m192s12_Oct K) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr m192s22_octOne x = x := by
+    m192s12_octMul cr m192s22_octOne x = x := by
   let cr := m192s22_field_to_commRing (K := K)
-  have hmz_r (a : m192s22_Vec4 K) : m192s22_qMul cr a (m192s22_qZero cr) = m192s22_qZero cr := by
-    refine m192s22_Vec4_ext ?_ ?_ ?_ ?_ <;>
-      (dsimp only [m192s22_qMul, m192s22_qZero];
-       rw [m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr, m192s22_mul_zero cr];
+  have hmz_r (a : m192s12_Vec4 K) : m192s12_qMul cr a (m192s12_qZero cr) = m192s12_qZero cr := by
+    refine m192s12_Vec4_ext ?_ ?_ ?_ ?_ <;>
+      (dsimp only [m192s12_qMul, m192s12_qZero];
+       rw [m192s12_mul_zero cr, m192s12_mul_zero cr, m192s12_mul_zero cr, m192s12_mul_zero cr];
        repeat rw [cr.sub_def];
-       rw [m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  have hmz_l (a : m192s22_Vec4 K) : m192s22_qMul cr (m192s22_qZero cr) a = m192s22_qZero cr := by
-    refine m192s22_Vec4_ext ?_ ?_ ?_ ?_ <;>
-      (dsimp only [m192s22_qMul, m192s22_qZero];
-       rw [m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr, m192s22_zero_mul cr];
+       rw [m192s12_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
+  have hmz_l (a : m192s12_Vec4 K) : m192s12_qMul cr (m192s12_qZero cr) a = m192s12_qZero cr := by
+    refine m192s12_Vec4_ext ?_ ?_ ?_ ?_ <;>
+      (dsimp only [m192s12_qMul, m192s12_qZero];
+       rw [m192s12_zero_mul cr, m192s12_zero_mul cr, m192s12_zero_mul cr, m192s12_zero_mul cr];
        repeat rw [cr.sub_def];
-       rw [m192s22_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
-  apply m192s22_Oct_ext
-  · change m192s22_qSub cr (m192s22_qMul cr (m192s22_qOne cr) x.lo)
-                          (m192s22_qMul cr (m192s22_qConj cr x.hi) (m192s22_qZero cr)) = x.lo
-    rw [m192s22_qMul_one_left cr, hmz_r]
-    apply m192s22_Vec4_ext <;> (change cr.add _ (cr.neg cr.zero) = _; rw [m192s22_neg_zero cr, cr.add_zero])
-  · change m192s22_qAdd cr (m192s22_qMul cr x.hi (m192s22_qOne cr))
-                          (m192s22_qMul cr (m192s22_qZero cr) (m192s22_qConj cr x.lo)) = x.hi
-    rw [m192s22_qMul_one_right cr, hmz_l, m192s22_qAdd_zero cr]
+       rw [m192s12_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero])
+  apply m192s12_Oct_ext
+  · change m192s12_qSub cr (m192s12_qMul cr (m192s12_qOne cr) x.lo)
+                          (m192s12_qMul cr (m192s12_qConj cr x.hi) (m192s12_qZero cr)) = x.lo
+    rw [m192s12_qMul_one_left cr, hmz_r]
+    apply m192s12_Vec4_ext <;> (change cr.add _ (cr.neg cr.zero) = _; rw [m192s12_neg_zero cr, cr.add_zero])
+  · change m192s12_qAdd cr (m192s12_qMul cr x.hi (m192s12_qOne cr))
+                          (m192s12_qMul cr (m192s12_qZero cr) (m192s12_qConj cr x.lo)) = x.hi
+    rw [m192s12_qMul_one_right cr, hmz_l, m192s12_qAdd_zero cr]
 
 /-- **Octonion Left Inverse**: `(octInv x) * x = octOne`. -/
-theorem m192s22_oct_inv_mul (x : m192s22_Oct K)
-    (hn : m192s22_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
+theorem m192s22_oct_inv_mul (x : m192s12_Oct K)
+    (hn : m192s12_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr (m192s22_octInv x) x = m192s22_octOne := by
+    m192s12_octMul cr (m192s22_octInv x) x = m192s22_octOne := by
   have hc := m192s22_oct_left_cancel x m192s22_octOne hn
   dsimp only at hc ⊢
   rw [m192s22_octMul_one_right x] at hc
   exact hc
 
 /-- **Octonion Right Inverse**: `x * (octInv x) = octOne`. -/
-theorem m192s22_oct_mul_inv (x : m192s22_Oct K)
-    (hn : m192s22_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
+theorem m192s22_oct_mul_inv (x : m192s12_Oct K)
+    (hn : m192s12_octNormSq (m192s22_field_to_commRing (K := K)) x ≠ NonOrderedField.zero) :
     let cr := m192s22_field_to_commRing (K := K)
-    m192s22_octMul cr x (m192s22_octInv x) = m192s22_octOne := by
+    m192s12_octMul cr x (m192s22_octInv x) = m192s22_octOne := by
   have hc := m192s22_oct_right_cancel x m192s22_octOne hn
   dsimp only at hc ⊢
   rw [m192s22_octMul_one_left x] at hc
@@ -11155,20 +9759,20 @@ def m192s22_gf5CommRing : m177_CommRingCore GF5 where
 
 /-- Explicit non-zero 8D isotropic octonion zero-divisor in `GF(5)`:
     `x = (1, 2, 0, 0; 0, 0, 0, 0)` with `‖x‖² = 1² + 2² = 5 ≡ 0 mod 5`. -/
-def m192s22_gf5_null_oct : m192s22_Oct GF5 :=
+def m192s22_gf5_null_oct : m192s12_Oct GF5 :=
   ⟨⟨.z1, .z2, .z0, .z0⟩, ⟨.z0, .z0, .z0, .z0⟩⟩
 
 theorem m192s22_gf5_isotropic_octonion :
-    m192s22_gf5_null_oct ≠ ⟨m192s22_qZero m192s22_gf5CommRing, m192s22_qZero m192s22_gf5CommRing⟩ ∧
-    m192s22_octNormSq m192s22_gf5CommRing m192s22_gf5_null_oct = .z0 := by
+    m192s22_gf5_null_oct ≠ ⟨m192s12_qZero m192s22_gf5CommRing, m192s12_qZero m192s22_gf5CommRing⟩ ∧
+    m192s12_octNormSq m192s22_gf5CommRing m192s22_gf5_null_oct = .z0 := by
   refine ⟨?_, rfl⟩
   intro h
   have hr0 := congrArg (fun o => o.lo.r0) h
   cases hr0
 
-theorem m192s22_gf5_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
-    m192s22_e8_row_dot m192s22_gf5CommRing r c = m192s22_delta m192s22_gf5CommRing r c :=
-  m192s22_e8_mul_inv_eq_id m192s22_gf5CommRing r c
+theorem m192s22_gf5_e8_mul_inv_eq_id (r c : m192s12_Idx8) :
+    m192s12_e8_row_dot m192s22_gf5CommRing r c = m192s12_delta m192s22_gf5CommRing r c :=
+  m192s12_e8_mul_inv_eq_id m192s22_gf5CommRing r c
 
 /-! ### Axiom Audit -/
 
