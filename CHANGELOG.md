@@ -4,6 +4,22 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.5] - 2026-12-23
+
+### Added
+- **Hardened Pass-5 Kernel Auditor, 6-Gate Verifier & 17-Rule CI Guard (`25` commits across `96` files)**:
+  - Upgraded `FieldLean.Discovery` Pass 5 with all-binder unused `Prop` hypothesis detection (including implicit & `_`-prefixed), symmetric `.symm` echo & syntactic tautology rejection (`tautologyConjs = 0`), anti-`abbrev` duplicate detector (`--strict-private-dups`), and type-paired `(ci.type, ci.value)` pointer-ledger detection.
+  - Upgraded `scripts/verify_bottom_up_zero_postulation.py` to a 6-gate verifier (unused struct-field detector, docstring-vs-type fraud check, 21 hardware/EDA/spec/math fidelity invariants, cloned-suite & duplicate carrier-table detection) and `.github/workflows/verify-lean.yml` to a 17-rule banned-token guard (stripping `2,330` stray `#print axioms` directives from library modules and centralizing them in `FrontierAxiomAudit.lean`).
+
+### Changed
+- **Wave 1 Remediation (`10` parallel streams across foundations, waves, frontier, EDA, ISA, lifts & specs)**:
+  - Foundations & Categorical: `SetoidOrderedField.{pos_congr, lt_congr}`, bottom-up Carnot efficiency from $\sigma_{\text{gen}} \ge 0$, `R`-scalar `smul` & `R`-bilinear Hochschild cochains on `AssocAlgOver`.
+  - Waves & Frontier: `ComplexExt` Bloch flat-band eigenvalue `2 c_0`, eliminated `hFirst` binder, periodic torus cellular $d_1 \circ d_2 = 0$, 4-phase Halbach quadrature, removed postulated trig/2nd-law binders in `M182/M183`, 2-step damped midpoint in `M184`, Petermann $K \ge 1$ in `M185`, sorted Left-Edge channel router with interval-count completeness (`M188`), inductive arbitrary-branching `RcTree` Elmore moments (`M189`), finite-graph Cheeger cut (`M191`), deduplicated `M192` S22 clone.
+  - Hardware DAG, ISA, Emergent Lifts & Specs 01–12: combinational clock-period retiming, full-decade `[10, 100]` E12 wrap, `GdsStrans` $D_4$ group law, normalized `GdsReal8` zero uniqueness, latched-PC 5-stage RV32I pipeline flush + EX/MEM-over-MEM/WB priority ALU forwarding; replaced `0 * 0 = 0` stubs in `Lift01–10` with genuine ring ABCD/Wheatstone/conservation proofs; enforced `RationalVal.den_pos`, explicit 24-case `primCutsDigitalCombLoop`, signed 32-bit SLT, and spec-aligned signoff theorems across `Specs 01–12`.
+- **Wave 2 Remediation (`10` parallel streams across Specs 13–15, Bridges B01–B11, Cross01–10 & All)**:
+  - Fixed parallel `.par` `Nat.max` delay & non-collapsed `.tensor`/`.traceDelay` `SyncIr` lowering in `Specs 13–14`, actual 250 MHz (`4000 ps`) `Spec 14` STA budget, directional 64-sink 3D H-tree arms + deduplicated `GF5` tables + directional Haah dipole syndromes + inductive $N \to 2N$ PTM doubling in `Spec 15`.
+  - Proved 3-phase `GF5` Clarke bijection & Green–Gauss graph preservation (`B01`), formal pentagon/triangle/hexagon path commutativity (`B08`), structural `PG(2,3)` (`B10`), `FieldLeanRat` `smul` & `R`-bilinear $H^2$ witness (`B11`), explicit `GF5` Weyl null-cone 9-point bijection (`Cross06`), and eliminated remaining `All.lean` / `CrossAll` / `LiftAll` pointer ledgers (`FieldLean.All`: `35,652` constants, `247,436` edges, `0` axioms, `0` Pass-5 findings; `FieldLeanSpecs`: `20,413` constants, `93,764` edges, `0` axioms).
+
 ## [1.92.4] - 2026-12-23
 
 ### Added
