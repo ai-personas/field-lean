@@ -21840,10 +21840,11 @@ def m185_n_mat4FrobSq {F : Type u} [OrderedField F] (A : m185_n_Mat4 F) : F :=
    ((sq A.a31 + sq A.a32 + sq A.a33 + sq A.a34) +
     (sq A.a41 + sq A.a42 + sq A.a43 + sq A.a44)))
 
-/-- **EP4 Petermann Noise Excess & Fundamental Quantum-Limited SNR Ceiling**:
-    While the 4th-order Jordan block resolvent `R_4(δ, N_4(κ))` amplifies the corner
-    perturbation trace signal power as `(κ^3 / δ^4)^2`, incoherent bath noise injected across
-    all modes scales with `‖R_4‖_F^2 ≥ R_4.a14^2`, bounding quantum-limited SNR by `ε_g^2`. -/
+/-- **EP4 Frobenius/Entrywise Noise Bound**:
+    Bounds the corner entry squared `R_4.a14^2` of the 4th-order Jordan block resolvent
+    `R_4(δ, N_4(κ))` by the full Frobenius norm squared `‖R_4‖_F^2`, and scales both sides by
+    `ε_g^2`. For the genuine Cauchy–Schwarz / Lagrange biorthogonal Petermann excess-noise
+    factor `K(L, R) ≥ 1`, see `m185_biorthogonal_petermann_factor_ge_one_and_nonnormal_strict`. -/
 theorem m185_ep4_petermann_noise_excess_and_snr_ceiling
     {F : Type u} [OrderedField F] (delta kappa eps_g : F) :
     let R4 := m185_n_ep4Resolvent delta (m185_n_ep4Jordan kappa)

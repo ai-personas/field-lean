@@ -118,8 +118,9 @@ theorem field_lean_all_185_modules_connected_zero_axiom_root
     (∀ (EL VL ER VR N : ComplexExt F),
       ((EL + ER) - ((VL + VR) - N)) + 1 =
         (((EL - VL) + 1) + ((ER - VR) + 1)) + (N - 1)) := by
-  have h6 := univ_six_math_systems_unified_cohomology_and_functors G φ5 J5 φC JC φR JR
-  exact ⟨h6.1, h6.2.1, h6.2.2.2.1, h6.2.2.2.2.1, h6.2.2.2.2.2,
+  rcases univ_six_math_systems_unified_cohomology_and_functors G φ5 J5 φC JC φR JR with
+    ⟨h6_1, h6_2, _, h6_4, h6_5, h6_6⟩
+  exact ⟨h6_1, h6_2, h6_4, h6_5, h6_6,
          fun xa xb xc => (b02_gf5_clarke_exact_bijection xa xb xc).1,
          rfl, rfl,
          b05_non_involutive_artin_braid_vs_symmetric_swap_dichotomy.2.1,
@@ -152,14 +153,16 @@ theorem field_lean_all_189_modules_connected_zero_axiom_root
      (m188g_gdsXyHeader 5).byte_len = 44) ∧
     (m189d_sinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 -
      m189d_sinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2 = 0) := by
-  have h185 := field_lean_all_185_modules_connected_zero_axiom_root G φ5 J5 φC JC φR JR
-  have h_trop := (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) xT yT).2.2
-  have h_weil := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2.1.2.1
-  have h_gds := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1.1
-  have h_htree :=
-    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
-      r c lvlSpec C_sink L s1 s2).2
-  exact ⟨⟨h185.1, h185.2.2.1⟩, h_trop, h_weil, ⟨rfl, h_gds⟩, h_htree⟩
+  rcases field_lean_all_185_modules_connected_zero_axiom_root G φ5 J5 φC JC φR JR with
+    ⟨h185_1, _, h185_3, _⟩
+  rcases b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) xT yT with ⟨_, _, h_trop⟩
+  rcases m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F) with
+    ⟨_, ⟨_, h_weil, _⟩, _⟩
+  rcases m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F) with
+    ⟨⟨h_gds, _⟩, _⟩
+  rcases (m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
+      r c lvlSpec C_sink L s1 s2 with ⟨_, h_htree⟩
+  exact ⟨⟨h185_1, h185_3⟩, h_trop, h_weil, ⟨rfl, h_gds⟩, h_htree⟩
 
 /-- **Unified 189-Module Multi-System Hardware Discovery Root
     (`field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom`)**:
@@ -216,11 +219,13 @@ theorem field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
        (disc_ringCordicPipeline univGF5CommRingCore
          (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =
        disc_ringCordicNormSq univGF5CommRingCore xy0) := by
-  have hs :=
-    spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
+  rcases spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
       r_wire ωL_wire g_leak ωC_wire σ ω armBase Z_buf Y_buf t_intr Z_sink
-      s1 s2 b0 b1 b2 b3 b4 b5 b6 b7 xy0
-  exact ⟨⟨hs.1.1, hs.1.2.1⟩, ⟨hs.2.1.2.1, hs.2.1.2.2⟩, ⟨hs.2.2.2.1.1, hs.2.2.2.1.2.2⟩⟩
+      s1 s2 b0 b1 b2 b3 b4 b5 b6 b7 xy0 with
+    ⟨⟨h1a, ⟨h1b, _⟩⟩,
+     ⟨_, ⟨h2a, h2b⟩⟩,
+     ⟨_, ⟨⟨h3a, ⟨_, h3b⟩⟩, _⟩⟩⟩
+  exact ⟨⟨h1a, h1b⟩, ⟨h2a, h2b⟩, ⟨h3a, h3b⟩⟩
 
 /-- **Unified Batch-3 Maxwell–Curl, Cauer Continued-Fraction, Stern–Brocot & Brune–Cayley Root
     (`field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom`)**:
@@ -292,14 +297,17 @@ theorem field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axi
        disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
      (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
        (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3)))) := by
-  have hs14 :=
-    spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
+  rcases spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
       r_wire ωL_wire g_leak ωC_wire armBase Z_buf Y_buf t_intr Z_sink
-      s1 s2 Z0 hZ0_re z_b33 i_b33 v_p33 i_p33 z_b5 i_b5 v_p5 i_p5
-  exact ⟨⟨hs14.1.1, hs14.1.2.1⟩,
-         ⟨hs14.2.1.1, fun Z hden => (hs14.2.1.2.1 Z hden).1⟩,
-         ⟨hs14.2.2.1.1, hs14.2.2.1.2.1, hs14.2.2.1.2.2.1, hs14.2.2.1.2.2.2.1⟩,
-         ⟨hs14.2.2.2.1.2.1, hs14.2.2.2.1.2.2.1, hs14.2.2.2.1.2.2.2⟩⟩
+      s1 s2 Z0 hZ0_re z_b33 i_b33 v_p33 i_p33 z_b5 i_b5 v_p5 i_p5 with
+    ⟨⟨h1a, ⟨h1b, _⟩⟩,
+     ⟨h2a, ⟨h2b, _⟩⟩,
+     ⟨⟨h3a, h3b, h3c, h3d, _⟩,
+      ⟨⟨_, h4a, h4b, h4c⟩, _⟩⟩⟩
+  exact ⟨⟨h1a, h1b⟩,
+         ⟨h2a, fun Z hden => (h2b Z hden).1⟩,
+         ⟨h3a, h3b, h3c, h3d⟩,
+         ⟨h4a, h4b, h4c⟩⟩
 
 /-- **Unified Multi-System Batch-4 Weil 2-Jet, Nonlinear Secant & Onsager–Casimir Root Certificate
     (`field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom`)**:
@@ -436,10 +444,10 @@ theorem field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
           univGF5CommRingCore.mul
             (m190_s10_quatNormSq univGF5CommRingCore q1)
             (m190_s10_quatNormSq univGF5CommRingCore q2))) := by
-  have hm :=
-    m190_photovoltaic_multisystem_master_synthesis
-      h_rad hL_pos hL_lt V_str V_load V_p1 I_p1 Imin hVp1 hIp1 p0 hgt
-  exact ⟨hm.1, hm.2.2.2.1, hm.2.2.2.2.2.1, hm.2.2.2.2.2.2.2.1.1, hm.2.2.2.2.2.2.2.2.2⟩
+  rcases m190_photovoltaic_multisystem_master_synthesis
+      h_rad hL_pos hL_lt V_str V_load V_p1 I_p1 Imin hVp1 hIp1 p0 hgt with
+    ⟨hm1, _, _, hm4, _, hm6, _, ⟨hm8, _⟩, _, hm10⟩
+  exact ⟨hm1, hm4, hm6, hm8, hm10⟩
 
 
 /-- **Root Certificate (`field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom`)**:
@@ -489,8 +497,8 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
 
 /-- **Unified 273-Theorem Multi-Carrier Order-Free Lifter Root Certificate
     (`field_lean_all_emergent_273_order_free_lifts_zero_axiom`)**:
-    Wires `FieldLean.Emergent.LiftAll` (`Lift01-Lift10`, `168/168` top-level `#print axioms`,
-    `+464` public theorems, `+0` `OrderedField` bloat) directly into `FieldLean.All` across
+    Wires `FieldLean.Emergent.LiftAll` (`Lift01-Lift10`; `FrontierAxiomAudit.lean` carries `200`
+    `#print axioms` checks across the repo) directly into `FieldLean.All` across
     `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`. -/
 theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
     (K : Type u) [NonOrderedField K] [DecidableEq K]
@@ -519,10 +527,11 @@ theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
       let R2j : m186d_Jet2 GF5 := ⟨.z2, .z2, .z0⟩
       let ratio : m186d_Jet2 GF5 := m186d_divJet2 R2j (m186d_addJet2 R1j R2j)
       ratio.d1 = .z0 ∧ ratio.d2 = .z0)) := by
-  have h := lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
+  rcases lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
               K C0 alpha u0 u1 N1 N2 Ll1 Ll2 dphi_c S_zcs N_steps U_J2 dJ_J2 dD_J2 dW_J2
-              h_traj Ens p_epr h_epr
-  exact ⟨h.1.1, h.2.1.1, h.2.2.2.2.2.2.2.2.2⟩
+              h_traj Ens p_epr h_epr with
+    ⟨⟨h1, _⟩, ⟨h2, _⟩, _, _, _, _, _, _, _, h10⟩
+  exact ⟨h1, h2, h10⟩
 
 
 /-- **Unified 10-Track `LiftAll x M190 Solar x M191 Topology` Cross-Synthesis Root Certificate
@@ -556,10 +565,11 @@ theorem field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
       univRingDot (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) V
         (cross09_jet2CliqueDtN N_dtn g_dtn V)) ∧
     (t13_d_exact.v111 = TropNat.fin 3) := by
-  have hc := cross_all_lift_solar_topology_ten_track_master_capstone
+  rcases cross_all_lift_solar_topology_ten_track_master_capstone
                K τ5 p_q q_q v16 v8 κ_br δ1_br δ2_br δ3_br rest_br
-               κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim
-  exact ⟨hc.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.1.1, hc.2.2.2.2.2.2.2.2.2.2⟩
+               κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim with
+    ⟨_, _, _, _, _, hc6, _, _, ⟨hc9, _⟩, _, hc11⟩
+  exact ⟨hc6, hc9, hc11⟩
 
 
 
@@ -726,18 +736,18 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
     field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
       FieldLeanRat τ5 p_q q_q v16 v8 κ_br δ1_br δ2_br δ3_br rest_br
       κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim
-  have h_s15 :=
-    field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat)
-  have h_rat :=
-    field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc
+  rcases field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat) with
+    ⟨⟨⟨_, _, h_s15_loop, _⟩, _, ⟨⟨h_s15_misr, _⟩, _⟩, _⟩, _⟩
+  rcases field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc with
+    ⟨⟨h_rat_pos, _⟩, _, ⟨h_gds_rt, h_ger_rt, h_ver_rt⟩, _⟩
   exact ⟨⟨b10_m191_rpn_cw_boundary_sq_zero_bridge CR N_cw c_cw idx_cw,
           b10_m191_heis3_borromean_holonomy_bridge CR I1_b I2_b,
           h_b10_k6⟩,
          h_lift.2.1.1,
          ⟨h_cross.1.1, h_cross.2.1, h_cross.2.2⟩,
-         ⟨rfl, rfl, h_s15.1.1.2.2.1, h_s15.1.2.2.1.1,
+         ⟨rfl, rfl, h_s15_loop, h_s15_misr,
           m192s40_decode_encode_gdsii_xy_record pts_gds hPtsLen⟩,
-         ⟨h_rat.1.1, h_rat.2.2.1.1, h_rat.2.2.1.2.1, h_rat.2.2.1.2.2⟩⟩
+         ⟨h_rat_pos, h_gds_rt, h_ger_rt, h_ver_rt⟩⟩
 
 
 
@@ -755,10 +765,11 @@ theorem field_lean_all_stock_functor_rat_and_spec15_zero_axiom
      spec15s41_isCombLoopFree = true ∧
      m192s40_gdsii_xy_bytes 5 = 44) := by
   have h1 := field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom CR (K := FieldLeanRat) (F := FieldLeanRat)
-  have h2 := (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat)).1
+  rcases (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat)).1 with
+    ⟨⟨h2_len, h2_edges, h2_loop, _⟩, _, _, _, _, ⟨h2_xy, _⟩, _⟩
   exact ⟨h1.2.2.1 R0,
          ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩,
-         ⟨h2.1.1, h2.1.2.1, h2.1.2.2.1, h2.2.2.2.2.1.1⟩⟩
+         ⟨h2_len, h2_edges, h2_loop, h2_xy⟩⟩
 
 
 /-- **Unified `Cross06` × `HardwareSerialization` × `FieldLeanRat` × `Specs 13–15` Root Capstone
@@ -791,9 +802,11 @@ theorem field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
       exact OrderedField.lt_irrefl 0 hlt)
     (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩) (fun _ => ⟨1, 2⟩) (fun _ => ⟨1, -1⟩)
     (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩) (fun _ => ⟨1, 2⟩) (fun _ => ⟨1, -1⟩)
-  have h15 := (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom univGF5CommRingCore (F := FieldLeanRat)).1
-  have hc := cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
-  exact ⟨hs.1.1, hs.2.2.1, ⟨h13.1.1, h14.1.1, h15.1.2.2.2.1⟩, ⟨hc.2.2.2.1.1, hc.2.2.2.1.2.1⟩⟩
+  rcases (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom univGF5CommRingCore (F := FieldLeanRat)).1 with
+    ⟨⟨_, _, _, h15_ext, _⟩, _⟩
+  rcases cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection with
+    ⟨_, _, _, ⟨hc1, hc2, _⟩, _⟩
+  exact ⟨hs.1.1, hs.2.2.1, ⟨h13.1.1, h14.1.1, h15_ext⟩, ⟨hc1, hc2⟩⟩
 
 
 /-- **Unified `Specs 09–12` Synchronous SoC STA/CTS Signoff Aggregator
@@ -906,7 +919,7 @@ theorem field_lean_all_m84_branch_and_continuum_calculus_synthesis
     discrimination), and `ConstructiveCalculus` (full positive-ray `realLnPos` reciprocal &
     unrestricted Clausius entropy cycle law). -/
 theorem field_lean_wave1_bottom_up_remediation_flagships
-    (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤ 82)
+    (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤ 100)
     (s : GdsStrans) (p q : Int × Int)
     (x : CauchyReal) (hx : RealPos x)
     (T1 T2 : CauchyReal) (hT1 : RealPos T1) (hT2 : RealPos T2) :
@@ -969,5 +982,6 @@ theorem field_lean_wave1_bottom_up_remediation_flagships
 #check @AxiomaticCircuits.spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation
 #check @AxiomaticCircuits.spec13_nonzero_physical_operating_certificate
 #check @AxiomaticCircuits.spec14_nonzero_physical_operating_certificate
+#check @AxiomaticCircuits.m185_biorthogonal_petermann_factor_ge_one_and_nonnormal_strict
 
 end AxiomaticCircuits
