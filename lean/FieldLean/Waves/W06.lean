@@ -11975,11 +11975,10 @@ MODULE M152: WAVE 11 (M137–M152) SIXTEEN-REALM CROSS-DOMAIN DUALITY,
 GL(2, F) MÖBIUS CASCADE CLOSURE & END-TO-END SENSOR-TO-POWER PIPELINE
 MASTER SYNTHESIS
 ================================================================================
-Self-contained zero-axiom synthesis module (`Init`-only, zero external imports,
-zero dependency on sibling `m137_`..`m151_` identifiers, zero custom `axiom`,
+Zero-axiom synthesis module (`Init`-only, zero external imports, zero custom `axiom`,
 zero `sorry`, zero `Classical.choice`, zero `propext`, zero `Quot.sound`,
 zero `funext`, zero `instance : OfNat` declarations) over an arbitrary
-`OrderedField F`.
+`OrderedField F`, composing sibling theorems from `M136`, `M139`, and `M145`–`M151`.
 
 Unifies Wave 11 (`M137–M152`) across five cross-domain structural pillars:
 1. Universal Signed-Metric Orthogonal Projection (`M136`, `M137`, `M138`, `M145`):
@@ -14150,6 +14149,74 @@ theorem m152_m136_m145_unified_braid_deadbeat_bridge
   have h145d := m145_wrap_around_ring_exact_one_cycle_deadbeat_collapse C4 s4
   have h152 := (m152_gl2_mobius_composition_and_determinant_multiplicativity M1 M2).1
   exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h152⟩
+
+/-- **Theorem W1-A4 (`m152_sibling_m145_to_m151_composition_bridge`)**:
+    Directly composes verified sibling theorems from every module `M145` through `M151`
+    in a single zero-axiom cross-domain conjunction over any `OrderedField F`:
+    - `M145`: `m145_wrap_around_ring_exact_one_cycle_deadbeat_collapse`
+    - `M146`: `m146_lumped_pi_arm_boucherot_quarter_wave_inverter`
+    - `M147`: `m147_phasor_div_mul_identity`
+    - `M148`: `m148_raw_kcl_ladder_stage_equilibrium`
+    - `M149`: `m149_boost_steady_state_voltage_current_and_emergent_power_balance`
+    - `M150`: `m150_emergent_two_node_kirchhoff_steady_state`
+    - `M151`: `m151_two_branch_magnetic_energy_strict_pos_def`. -/
+theorem m152_sibling_m145_to_m151_composition_bridge
+    {F : Type u} [OrderedField F]
+    -- M145
+    (C4 : F) (s4 : m145_Cap4State F)
+    -- M146
+    {Z_arm R_B : F} {VA VB ICA IL ICB IAB IBA : m146_Phasor F}
+    (hZ : Z_arm ≠ 0) (hRB : R_B ≠ 0)
+    (hICA : ICA = m146_pDiv (m146_pJ VA) Z_arm)
+    (hICB : ICB = m146_pDiv (m146_pJ VB) Z_arm)
+    (hIL : m146_pScale Z_arm (m146_pJ IL) = m146_pSub VA VB)
+    (hKCL_A : IAB = m146_pAdd ICA IL)
+    (hKCL_B : IBA = m146_pSub ICB IL)
+    -- M147
+    (z147 w147 : m147_Phasor F) (hw147 : (0 : F) < m147_pNormSq w147)
+    -- M148
+    {R_left R_leg V_prev V_bit V_node i_left i_leg I_out : F}
+    (hRleft : R_left ≠ 0) (hRleg : R_leg ≠ 0) (hRsum : R_left + R_leg ≠ 0)
+    (hOhmLeft : i_left = (V_node - V_prev) / R_left)
+    (hOhmLeg : i_leg = (V_node - V_bit) / R_leg)
+    (hKCL148 : (i_left + i_leg) + I_out = 0)
+    -- M149
+    {Vin Vout IL149 Rload D dt : F}
+    (hDt : dt ≠ 0) (hOneSubD : 1 - D ≠ 0) (hRload : Rload ≠ 0)
+    (hFluxBal : (D * dt) * Vin + ((1 - D) * dt) * (Vin - Vout) = 0)
+    (hChargeBal : (D * dt) * (-(Vout / Rload)) + ((1 - D) * dt) * (IL149 - Vout / Rload) = 0)
+    -- M150
+    (R150 : m150_TriangleRates F) {p0 p1 p2 J01 J12 J20 Jcat : F}
+    (hk1_off : (0 : F) < R150.k1_off) (hk2_fwd : (0 : F) < R150.k2_fwd)
+    (hg_off : (0 : F) < R150.g_off) (hk2_rev : (0 : F) ≤ R150.k2_rev)
+    (hk_cat : (0 : F) ≤ R150.k_cat)
+    (hJ01 : J01 = R150.k1_on * p0 - R150.k1_off * p1)
+    (hJ12 : J12 = R150.k2_fwd * p1 - R150.k2_rev * p2)
+    (hJ20 : J20 = R150.g_off * p2 - R150.g_on * p0)
+    (hJcat : Jcat = R150.k_cat * p2)
+    (hKCL150_1 : J01 - J12 = 0) (hKCL150_2 : J12 - (J20 + Jcat) = 0)
+    -- M151
+    (B151 : m151_CoupledBusbarPair F)
+    (hL1 : (0 : F) < B151.L1) (hDet : (0 : F) < B151.L1 * B151.L2 - sq B151.M) :
+    ((m145_ringCycle s4).v1 = m145_equilMean s4) ∧
+    (m146_pDot VA IAB + m146_pDot VB IBA = 0) ∧
+    (m147_pMul (m147_pDiv z147 w147) w147 = z147) ∧
+    (I_out = 0 → V_node = m148_stageVth R_left R_leg V_prev V_bit) ∧
+    (Vin * IL149 = sq Vout / Rload) ∧
+    ((0 : F) < m150_triangleDenom R150) ∧
+    (∀ i1 i2 : F, (0 : F) ≤ m151_twoMagEnergy B151 i1 i2) := by
+  have h145 := (m145_wrap_around_ring_exact_one_cycle_deadbeat_collapse C4 s4).1
+  have h146 := (m146_lumped_pi_arm_boucherot_quarter_wave_inverter
+    hZ hRB hICA hICB hIL hKCL_A hKCL_B).2.2.1
+  have h147 := (m147_phasor_div_mul_identity z147 w147 hw147).1
+  have h148 := (m148_raw_kcl_ladder_stage_equilibrium
+    hRleft hRleg hRsum hOhmLeft hOhmLeg hKCL148).2
+  have h149 := (m149_boost_steady_state_voltage_current_and_emergent_power_balance
+    hDt hOneSubD hRload hFluxBal hChargeBal).2.2.1
+  have h150 := (m150_emergent_two_node_kirchhoff_steady_state
+    R150 hk1_off hk2_fwd hg_off hk2_rev hk_cat hJ01 hJ12 hJ20 hJcat hKCL150_1 hKCL150_2).1
+  have h151 := (m151_two_branch_magnetic_energy_strict_pos_def B151 hL1 hDet).2.1
+  exact ⟨h145, h146, h147, h148, h149, h150, h151⟩
 
 
 end M152Wave11SixteenRealmMasterSynthesisModule

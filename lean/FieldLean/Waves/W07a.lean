@@ -13485,14 +13485,16 @@ private theorem m160_energy_step_diff {F : Type u} [OrderedField F]
 -- ============================================================================
 
 /-- **Theorem M160.1 (`m160_universal_adjoint_defect_conservation_dichotomy`)**:
-    For ANY finite operators `L : (Fin N → F) → (Fin M → F)` and
-    `L_adj : (Fin M → F) → (Fin N → F)` with adjoint defect `D(x, y) = ⟨L x, y⟩ - ⟨x, L_adj y⟩`:
-    1. Universal decomposition: `dot (L x) y = dot x (L_adj y) + m160_adjointDefect L L_adj x y`,
-    2. Whenever `y` is divergence-free (`∀ u, L_adj y u = 0`) and `z` is an `L`-coboundary
-       (`∀ e, z e = L x e`), `dot z y = m160_adjointDefect L L_adj x y`,
-    3. **Exact Conservation Dichotomy**: under `L_adj y = 0` and `z = L x`, orthogonality /
-       power conservation `dot z y = 0` holds **if and only if** `m160_adjointDefect L L_adj x y = 0`,
-       and strictly breaks (`dot z y ≠ 0`) whenever `m160_adjointDefect L L_adj x y ≠ 0`! -/
+    Algebraic adjoint defect decomposition for ANY finite operators
+    `L : (Fin N → F) → (Fin M → F)` and `L_adj : (Fin M → F) → (Fin N → F)` with
+    defect `m160_adjointDefect L L_adj x y = ⟨L x, y⟩ - ⟨x, L_adj y⟩`:
+    1. Universal algebraic identity: `dot (L x) y = dot x (L_adj y) + (⟨L x, y⟩ - ⟨x, L_adj y⟩)`,
+    2. Whenever `∀ u, L_adj y u = 0` and `∀ e, z e = L x e`, `dot z y` reduces identically to
+       the adjoint defect `m160_adjointDefect L L_adj x y`,
+    3. Hence under those two conditions, `dot z y = 0 ↔ m160_adjointDefect L L_adj x y = 0`,
+       and `m160_adjointDefect L L_adj x y ≠ 0 → dot z y ≠ 0`.
+    (This is a pure algebraic decomposition; physical boundary-flux terms arise when `L` and
+    `L_adj` are instantiated as discrete difference/curl operators on a finite grid.) -/
 theorem m160_universal_adjoint_defect_conservation_dichotomy {F : Type u} [OrderedField F]
     {N M : Nat}
     (L : (Fin N → F) → (Fin M → F))
@@ -13525,6 +13527,67 @@ theorem m160_universal_adjoint_defect_conservation_dichotomy {F : Type u} [Order
       intro hDne h0
       exact hDne (hIff.mp h0)
     exact ⟨hEqD, hIff, hNe⟩
+
+/-- Discrete `1D` multi-cell Poynting flux divergence telescoping identity over `N` cells
+    (`E, H : Nat → F`), using forward difference `ΔE(k) = E(k+1) - E(k)` and
+    `ΔH(k) = H(k+1) - H(k)` in the discrete product rule:
+    `ΔE(k) * H(k+1) + E(k) * ΔH(k) = E(k+1) * H(k+1) - E(k) * H(k)`. -/
+def m160_discretePoyntingCell {F : Type u} [OrderedField F]
+    (E H : Nat → F) (k : Nat) : F :=
+  (E (k + 1) - E k) * H (k + 1) + E k * (H (k + 1) - H k)
+
+/-- **Theorem M160.1b (`m160_multicell_open_interval_boundary_flux_telescoping`)**:
+    On an open `N`-cell `1D` grid (`E, H : Nat → F`), the sum of interior discrete
+    difference/curl Poynting contributions `∑_{k < N} ((E(k+1)-E(k))H(k+1) + E(k)(H(k+1)-H(k)))`
+    telescopes identically to the boundary endpoint difference `E(N)H(N) - E(0)H(0)`.
+    In particular, whenever `E(N) * H(N) ≠ E(0) * H(0)`, the multi-cell net boundary flux
+    is strictly nonzero. -/
+theorem m160_multicell_open_interval_boundary_flux_telescoping
+    {F : Type u} [OrderedField F] (N : Nat) (E H : Nat → F) :
+    finSum N (fun k : Fin N => m160_discretePoyntingCell E H k.val) =
+      E N * H N - E 0 * H 0 ∧
+    (E N * H N ≠ E 0 * H 0 →
+      finSum N (fun k : Fin N => m160_discretePoyntingCell E H k.val) ≠ 0) := by
+  have hCell : ∀ k : Nat,
+      m160_discretePoyntingCell E H k = E (k + 1) * H (k + 1) - E k * H k := by
+    intro k
+    unfold m160_discretePoyntingCell
+    rw [sub_mul, mul_sub]
+    calc (E (k + 1) * H (k + 1) - E k * H (k + 1)) + (E k * H (k + 1) - E k * H k)
+      _ = (E (k + 1) * H (k + 1) + (-(E k * H (k + 1)))) +
+          (E k * H (k + 1) + (-(E k * H k))) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg]
+      _ = E (k + 1) * H (k + 1) +
+          (((-(E k * H (k + 1))) + E k * H (k + 1)) + (-(E k * H k))) := by
+          rw [add_assoc (E (k + 1) * H (k + 1)), ← add_assoc (-(E k * H (k + 1)))]
+      _ = E (k + 1) * H (k + 1) + (-(E k * H k)) := by
+          rw [neg_add_cancel, zero_add]
+      _ = E (k + 1) * H (k + 1) - E k * H k := (sub_eq_add_neg _ _).symm
+  have hTele : ∀ n : Nat,
+      finSum n (fun k : Fin n => m160_discretePoyntingCell E H k.val) =
+        E n * H n - E 0 * H 0 := by
+    intro n
+    induction n with
+    | zero =>
+      show (0 : F) = E 0 * H 0 - E 0 * H 0
+      exact (sub_self _).symm
+    | succ m ih =>
+      show finSum m (fun k : Fin m => m160_discretePoyntingCell E H k.val) +
+           m160_discretePoyntingCell E H m = E (m + 1) * H (m + 1) - E 0 * H 0
+      rw [ih, hCell m]
+      calc (E m * H m - E 0 * H 0) + (E (m + 1) * H (m + 1) - E m * H m)
+        _ = (E (m + 1) * H (m + 1) - E m * H m) + (E m * H m - E 0 * H 0) := add_comm _ _
+        _ = E (m + 1) * H (m + 1) +
+            (((-(E m * H m)) + E m * H m) + (-(E 0 * H 0))) := by
+            rw [sub_eq_add_neg, sub_eq_add_neg, add_assoc, ← add_assoc (-(E m * H m))]
+        _ = E (m + 1) * H (m + 1) + (-(E 0 * H 0)) := by
+            rw [neg_add_cancel, zero_add]
+        _ = E (m + 1) * H (m + 1) - E 0 * H 0 := (sub_eq_add_neg _ _).symm
+  have hSum := hTele N
+  refine ⟨hSum, ?_⟩
+  intro hNe hZero
+  rw [hSum] at hZero
+  exact hNe (sub_eq_zero_iff.mp hZero)
 
 -- ============================================================================
 -- PUBLIC THEOREM 2: GAIN-INCIDENCE KCL & TELLEGEN BREAKING SPECIALIZATION

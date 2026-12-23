@@ -16162,30 +16162,52 @@ theorem invented_m96_active_power_conditioning_net_gain_criterion
   rw [one_mul] at hm
   exact hm
 
-/-- **Theorem 96.27 (Zero-Leakage Thermodynamic Consistency — Sum of Exported Efficiency & Loss Fraction Equals Unity)**:
-    For every realm `k : Fin 14` with positive exergy input `0 < s.E_exergy_in k` and steady periodic
-    storage `s.U_stored_1 k = s.U_stored_0 k` obeying local First-Law balance, electrical conversion
-    efficiency `eta_k = s.W_dc_out k / s.E_exergy_in k` and dissipation fraction
-    `loss_k = s.Q_heat_out k / s.E_exergy_in k` sum identically to `1` (`eta_k + loss_k = 1`)! -/
+/-- **Theorem 96.27 (Thévenin Branch Power Partition — Efficiency & Loss Fraction Sum to Unity)**:
+    For any Thévenin source-load circuit with open-circuit voltage `0 < V_oc`, source resistance
+    `0 < R_s`, and load resistance `0 < R_L`, defining branch current `I_dc = V_oc / (R_s + R_L)`,
+    delivered load power `P_dc = R_L * I_dc²`, internal Joule loss `P_loss = R_s * I_dc²`, and
+    source input power `P_in = V_oc * I_dc`, the power partition `P_dc + P_loss = P_in` is derived
+    directly from KVL/Ohm's law and yields `(P_dc / P_in) + (P_loss / P_in) = 1`. -/
 theorem invented_m96_steady_periodic_efficiency_plus_loss_fraction_unity
-    (s : FourteenRealmStepLedger F) (k : Fin 14)
-    (hE : (0 : F) < s.E_exergy_in k)
-    (hPeriodic : s.U_stored_1 k = s.U_stored_0 k)
-    (hFirst : (s.U_stored_1 k - s.U_stored_0 k) + (s.W_dc_out k + s.Q_heat_out k) = s.E_exergy_in k) :
-    (s.W_dc_out k / s.E_exergy_in k) + (s.Q_heat_out k / s.E_exergy_in k) = 1 := by
-  have hE_ne : s.E_exergy_in k ≠ 0 := ne_of_gt hE
-  rw [hPeriodic, sub_self, zero_add] at hFirst
-  apply eq_of_mul_right_cancel hE_ne
-  rw [add_mul, div_mul_cancel _ hE_ne, div_mul_cancel _ hE_ne, one_mul]
-  exact hFirst
+    {V_oc R_s R_L : F}
+    (hV : (0 : F) < V_oc) (hRs : (0 : F) < R_s) (hRl : (0 : F) < R_L) :
+    let I_dc := V_oc / (R_s + R_L)
+    let P_dc := R_L * sq I_dc
+    let P_loss := R_s * sq I_dc
+    let P_in := V_oc * I_dc
+    (P_dc + P_loss = P_in) ∧
+    ((P_dc / P_in) + (P_loss / P_in) = 1) := by
+  dsimp only
+  have hRsum : (0 : F) < R_s + R_L := add_pos hRs hRl
+  have hRsum_ne : R_s + R_L ≠ 0 := ne_of_gt hRsum
+  let I := V_oc / (R_s + R_L)
+  have hI_pos : (0 : F) < I := div_pos hV hRsum
+  have hPin_pos : (0 : F) < V_oc * I := OrderedField.mul_pos hV hI_pos
+  have hPin_ne : V_oc * I ≠ 0 := ne_of_gt hPin_pos
+  have h_part : R_L * sq I + R_s * sq I = V_oc * I := by
+    unfold sq
+    calc R_L * (I * I) + R_s * (I * I)
+      _ = (R_L + R_s) * (I * I) := (add_mul R_L R_s (I * I)).symm
+      _ = ((R_s + R_L) * I) * I := by
+          rw [add_comm R_L R_s, ← mul_assoc (R_s + R_L) I I]
+      _ = V_oc * I := by
+          show ((R_s + R_L) * (V_oc / (R_s + R_L))) * I = V_oc * I
+          rw [mul_div_cancel_left V_oc hRsum_ne]
+  have h_unity : (R_L * sq I) / (V_oc * I) + (R_s * sq I) / (V_oc * I) = 1 := by
+    apply eq_of_mul_right_cancel hPin_ne
+    rw [add_mul, div_mul_cancel _ hPin_ne, div_mul_cancel _ hPin_ne, one_mul]
+    exact h_part
+  exact ⟨h_part, h_unity⟩
 
-/-- **Theorem 96.28 (The 3,000-Theorem Capstone — Universal First-Law, Second-Law, & Positive-DC Synthesis)**:
-    In one self-contained zero-axiom theorem over ANY `OrderedField F`:
-    1. Every cyclic single-bath equilibrium device (`E_diseq = 0`) obeys `W_dc ≤ 0` (perpetual motion is impossible), AND
-    2. Every genuine hidden-disequilibrium electricity generator (`0 < V_oc, 0 < R_s, 0 < R_L, 0 < T_amb`)
-       simultaneously delivers strictly positive continuous DC power `0 < P_dc`, exact First-Law exergy
-       conservation `P_dc + P_joule = I_dc * V_oc`, strict Clausius Second-Law universe entropy positivity
-       `0 < P_joule / T_amb`, and `> 50%` electrical efficiency whenever `R_s < R_L`! -/
+/-- **Theorem 96.28 (Thévenin Source-Load Power Partition & >50% Matched-Efficiency Regime)**:
+    Over any `OrderedField F`:
+    1. A cyclic single-bath equilibrium device (`E_diseq = 0`) with `W0 + Q0 = 0` and `0 ≤ Q0 / T_amb`
+       (`0 < T_amb`) satisfies `W0 ≤ 0`;
+    2. For a Thévenin source-load circuit (`0 < T_amb`, `0 < V_oc`, `0 < R_s < R_L`) with
+       `I_dc = V_oc / (R_s + R_L)`, load power `P_dc = R_L * I_dc²` is strictly positive,
+       source-load power balances exactly (`P_dc + P_joule = I_dc * V_oc`), Joule entropy rate
+       `P_joule / T_amb` is strictly positive, and resistive divider efficiency `R_L / (R_s + R_L)`
+       exceeds `1/2` (above the matched-impedance `R_s = R_L` threshold). -/
 theorem invented_m96_three_thousand_theorem_capstone_grand_electricity_synthesis
     {T_amb V_oc R_s R_L : F}
     (hT : (0 : F) < T_amb) (hV : (0 : F) < V_oc)

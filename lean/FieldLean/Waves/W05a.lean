@@ -3679,10 +3679,11 @@ theorem invented_m111_single_sis_junction_first_harmonic_lifts_pi_degeneracy_nog
 
 /-- **Theorem 111.2 (`invented_m111_balanced_rhombus_half_flux_first_harmonic_cancellation_pure_quartet`)**:
     In a balanced `2`-arm Josephson rhombus / `KITE` frustrated at half-flux `Φ_ext = Φ_0 / 2`,
-    single-Cooper-pair (`2e`) first harmonics cancel identically for all `sin φ`, while
-    double-Cooper-pair (`4e` quartet) second harmonics interfere constructively to yield pure
-    `-2 E_{J2} cos(2φ)` with exact degeneracy `U_tot(0) = U_tot(π) = -2 E_{J2}` separated by
-    barrier `+2 E_{J2}` at `φ = ±π/2` (barrier height `4 E_{J2} > 0`). -/
+    single-Cooper-pair (`2e`) first harmonics cancel identically for all evaluated harmonic amplitudes
+    `sin_phi : F` (abstract algebraic values rather than transcendental `sin`/`cos` functions), while
+    double-Cooper-pair (`4e` quartet) second harmonics `cos_2phi : F` interfere constructively to yield
+    pure `-2 E_{J2} cos_2phi` with exact degeneracy `U_tot(0, 1) = U_tot(0, 1) = -2 E_{J2}` separated by
+    barrier `+2 E_{J2}` at `(sin_phi, cos_2phi) = (1, -1)` (barrier height `4 E_{J2} > 0`). -/
 theorem invented_m111_balanced_rhombus_half_flux_first_harmonic_cancellation_pure_quartet
     (E_J1 : F) {E_J2 : F} (hEJ2 : (0 : F) < E_J2) (sin_phi cos_2phi : F) :
     (-E_J1 * (-sin_phi) + (-E_J1 * sin_phi) = 0) ∧
@@ -5201,6 +5202,84 @@ structure m112_TorusGrid : Type where
   Ly : Nat
   hLx : 1 ≤ Lx
   hLy : 1 ≤ Ly
+
+/-- Vertex count `V = Lx * Ly` of a periodic square-grid torus. -/
+def m112_torusVertices (G : m112_TorusGrid) : Nat := G.Lx * G.Ly
+
+/-- Edge count `E = 2 * (Lx * Ly)` of a periodic square-grid torus. -/
+def m112_torusEdges (G : m112_TorusGrid) : Nat := 2 * (G.Lx * G.Ly)
+
+/-- Plaquette count `P = Lx * Ly` of a periodic square-grid torus. -/
+def m112_torusPlaquettes (G : m112_TorusGrid) : Nat := G.Lx * G.Ly
+
+/-- Periodic `+1` step along the `x` cycle on `Fin G.Lx`, using `G.hLx : 1 ≤ G.Lx`. -/
+def m112_torusStepX (G : m112_TorusGrid) (x : Fin G.Lx) : Fin G.Lx :=
+  ⟨(x.val + 1) % G.Lx, Nat.mod_lt _ G.hLx⟩
+
+/-- Periodic `+1` step along the `y` cycle on `Fin G.Ly`, using `G.hLy : 1 ≤ G.Ly`. -/
+def m112_torusStepY (G : m112_TorusGrid) (y : Fin G.Ly) : Fin G.Ly :=
+  ⟨(y.val + 1) % G.Ly, Nat.mod_lt _ G.hLy⟩
+
+/-- Oriented edge boundary `∂₁` paired against a vertex `0`-cochain `φ` on the periodic torus:
+    `dir = false` is horizontal `(x, y) → (x+1 mod Lx, y)`, `dir = true` is vertical `(x, y) → (x, y+1 mod Ly)`. -/
+def m112_torusD1Eval (G : m112_TorusGrid) (φ : Fin G.Lx × Fin G.Ly → F)
+    (e : (Fin G.Lx × Fin G.Ly) × Bool) : F :=
+  if e.2 then
+    φ (e.1.1, m112_torusStepY G e.1.2) - φ e.1
+  else
+    φ (m112_torusStepX G e.1.1, e.1.2) - φ e.1
+
+/-- Cellular composition `∂₁ ∘ ∂₂` evaluated against any vertex `0`-cochain `φ` on plaquette `p = (x, y)`:
+    `+e_bottom + e_right - e_top - e_left`. -/
+def m112_torusD1D2Eval (G : m112_TorusGrid) (φ : Fin G.Lx × Fin G.Ly → F)
+    (p : Fin G.Lx × Fin G.Ly) : F :=
+  m112_torusD1Eval G φ (p, false) +
+  m112_torusD1Eval G φ ((m112_torusStepX G p.1, p.2), true) -
+  m112_torusD1Eval G φ ((p.1, m112_torusStepY G p.2), false) -
+  m112_torusD1Eval G φ (p, true)
+
+/-- **Theorem 112.8b (Periodic Torus Cell Non-Degeneracy & Cellular `∂₁ ∘ ∂₂ = 0`)**:
+    For every `G : m112_TorusGrid`:
+    1. `1 ≤ V`, `2 ≤ E`, and `1 ≤ P` (derived directly from `G.hLx : 1 ≤ G.Lx` and `G.hLy : 1 ≤ G.Ly`);
+    2. For every vertex `0`-cochain `φ : Fin G.Lx × Fin G.Ly → F` and every plaquette
+       `p : Fin G.Lx × Fin G.Ly`, the periodic cellular boundary composition vanishes identically:
+       `m112_torusD1D2Eval G φ p = 0`. -/
+theorem m112_torus_nondegen_and_d1_d2_zero
+    (G : m112_TorusGrid) (φ : Fin G.Lx × Fin G.Ly → F) (p : Fin G.Lx × Fin G.Ly) :
+    (1 ≤ m112_torusVertices G ∧ 2 ≤ m112_torusEdges G ∧ 1 ≤ m112_torusPlaquettes G) ∧
+    (m112_torusD1D2Eval G φ p = 0) := by
+  have hV : 1 ≤ m112_torusVertices G := by
+    unfold m112_torusVertices
+    exact Nat.mul_le_mul G.hLx G.hLy
+  have hE : 2 ≤ m112_torusEdges G := by
+    unfold m112_torusEdges
+    exact Nat.mul_le_mul_left 2 hV
+  have hP : 1 ≤ m112_torusPlaquettes G := hV
+  have h_d1d2 : m112_torusD1D2Eval G φ p = 0 := by
+    unfold m112_torusD1D2Eval m112_torusD1Eval
+    dsimp only
+    set a := φ p
+    set b := φ (m112_torusStepX G p.1, p.2)
+    set c := φ (m112_torusStepX G p.1, m112_torusStepY G p.2)
+    set d := φ (p.1, m112_torusStepY G p.2)
+    have h1 : (b - a) + (c - b) = c - a := by
+      calc (b - a) + (c - b)
+        _ = (c - b) + (b - a) := add_comm _ _
+        _ = c + ((-b) + (b + (-a))) := by
+            rw [sub_eq_add_neg c b, sub_eq_add_neg b a, add_assoc]
+        _ = c + (((-b) + b) + (-a)) := by rw [← add_assoc (-b) b (-a)]
+        _ = c + (-a) := by rw [neg_add_cancel, zero_add]
+        _ = c - a := (sub_eq_add_neg c a).symm
+    have h2 : (c - a) - (c - d) = d - a := by
+      calc (c - a) - (c - d)
+        _ = (c + (-a)) + ((-c) + d) := by
+            rw [sub_eq_add_neg (c - a) (c - d), sub_eq_add_neg c a, neg_sub,
+                sub_eq_add_neg d c, add_comm d (-c)]
+        _ = (c + (-c)) + ((-a) + d) := add_add_add_comm c (-a) (-c) d
+        _ = (-a) + d := by rw [add_neg_cancel, zero_add]
+        _ = d - a := by rw [add_comm (-a) d, ← sub_eq_add_neg]
+    rw [h1, h2, sub_self]
+  exact ⟨⟨hV, hE, hP⟩, h_d1d2⟩
 
 /-- **Flagship Theorem 112.9 (`invented_m112_torus_topological_ground_state_fourfold_betti_degeneracy_dimension`)**:
     For any explicit finite `Lx × Ly` periodic square-grid `2D` superconducting torus
