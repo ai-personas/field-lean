@@ -22,15 +22,16 @@ Unlike standalone `Nat`-only AST specs, `spec_multisystem_complex_spef_gf5_found
    - Concrete damped-Laplace `s = ⟨σ, ω⟩` `IEEE 1481 SPEF` O'Brien–Savarino 3-moment `Π`-model
      exact `(C0, Rw, Cw)` recovery, 3-moment reproduction, and 4th-order rational remainder, plus
      complex lossy `ZVS LLC` resonant tank unity ratio and `N`-port AC Kron package reduction;
-2. **Exact Zero-Roundoff `GF5` (`𝔽_5`) Galois Hardware BIST & Foundry Oracles**:
-   - Finite-field resonant Boucherot constant-current tank (`Z_L = 2`, `Z_C = 3 = -2`, `2² ≡ -1 mod 5`)
-     with load-independent current `I_load = 3 · V_in` and dead-short source-current firewall (`I_src = 0`);
-   - One-shot `M186` Bridged-T impedance synthesis over `GF5` (`R_0 = 2`, `gain = 4` → `Z_b = 1, Z_s = 4`,
+2. **Finite-Field Modular `GF5` (`𝔽_5`) BIST Checksum Oracles** (discrete mod-5 arithmetic BIST
+   checksums; continuous physical AC/Laplace signoff is carried separately by `ComplexExt F`):
+   - Modular mod-5 Boucherot checksum identity (`Z_L = 2`, `Z_C = 3 = -2`, `2² ≡ -1 mod 5`)
+     with load-independent checksum `I_load = 3 · V_in` and dead-short check (`I_src = 0`);
+   - Modular mod-5 `M186` Bridged-T checksum (`R_0 = 2`, `gain = 4` → `Z_b = 1, Z_s = 4`,
      `s_11 = s_22 = 0`, `Z_b · Z_s = R_0² = 4`);
-   - Zero-roundoff `GF5` 3-phase `SVPWM` Clarke–Parseval energy conservation (`3/2 ≡ 4 mod 5`),
-     golden `GF5` `SPEF` `Π`-model oracle (`(C_0, R_w, C_w) = (1, 2, 3)` ↔ `(y_1, y_2, y_3) = (4, 2, 3)`),
-     `GF5` `2nd`-order `ΔΣ` ramp annihilation, and `8`-stage unit-shift `GF5` `CORDIC` exact norm
-     isometry (`2^8 ≡ 1 mod 5`, zero scale-factor compensation across all `256` Boolean sign schedules);
+   - Modular mod-5 3-phase `SVPWM` Clarke–Parseval checksum (`3/2 ≡ 4 mod 5`),
+     golden `GF5` `SPEF` `Π`-model checksum (`(C_0, R_w, C_w) = (1, 2, 3)` ↔ `(y_1, y_2, y_3) = (4, 2, 3)`),
+     `GF5` `2nd`-order `ΔΣ` ramp-annihilation checksum, and `8`-stage unit-shift `GF5` `CORDIC`
+     mod-5 quadratic norm checksum (`2^8 ≡ 1 mod 5` across all `256` Boolean sign schedules);
 3. **Dual-Carrier (`ComplexExt F` × `GF5`) Foundry `EFunctor` Pipeline Compilation**:
    - Functorial composition `Compile(Stage1 ≫ Stage2) ≈ Compile(Stage1) ≫ Compile(Stage2)` through
      `disc_m189_CompileSyncSoCFunctor` (`Verilog-2005 == FIRRTL`, `0` clock skew, `0` LVS residual)
@@ -493,17 +494,17 @@ theorem spec13_complex_laplace_spef_llc_and_ac_kron_signoff_certificate
           fun N g v hG => (hc.1 N g v hG).1⟩
 
 
-/-! ## Part III. Exact Zero-Roundoff `GF5` (`𝔽_5`) Galois Hardware BIST & `8-Stage` `CORDIC` Oracles -/
+/-! ## Part III. Finite-Field Modular `GF5` (`𝔽_5`) BIST Checksums & `8-Stage` `CORDIC` Oracles -/
 
 /-- Concrete `GF5` BIST sign encoder mapping a Boolean `CORDIC` rotation bit to `{+1, -1} = {GF5.z1, GF5.z4}`. -/
 def spec13Gf5CordicSign (b : Bool) : GF5 :=
   if b then GF5.z1 else GF5.z4
 
-/-- Concrete `8-Stage` unit-shift `GF5` `CORDIC` pipeline schedule matching `park_cordic16_s8`
-    (`cordic_rotator 16 8` in `spec13_full_soc_graph`). Because `(1 + 1²)^8 = 2^8 = 256 ≡ 1 (mod 5)`
-    by Fermat's Little Theorem in `𝔽_5`, `disc_ringCordicGainSqProd = GF5.z1`, making the `8`-stage
-    `GF5` `CORDIC` rotator an **exact compensation-free quadratic norm isometry** across all `256`
-    Boolean rotation words! -/
+/-- Concrete `8-Stage` unit-shift `GF5` `CORDIC` modular BIST checksum schedule matching
+    `park_cordic16_s8` (`cordic_rotator 16 8` in `spec13_full_soc_graph`). Because
+    `(1 + 1²)^8 = 2^8 = 256 ≡ 1 (mod 5)` by Fermat's Little Theorem in `𝔽_5`,
+    `disc_ringCordicGainSqProd = GF5.z1`, providing an exact mod-5 quadratic norm BIST checksum
+    across all `256` Boolean rotation words (not a real-valued unscaled `CORDIC` isometry). -/
 def spec13Gf5Cordic8Stages (b0 b1 b2 b3 b4 b5 b6 b7 : Bool) : List (GF5 × GF5) :=
   [(spec13Gf5CordicSign b0, GF5.z1),
    (spec13Gf5CordicSign b1, GF5.z1),
@@ -776,7 +777,7 @@ def spec13GateCount : Spec13GraphIr → Nat
 def spec13CritCombDelayPs : Spec13GraphIr → Nat
   | .prim _ op => spec13PrimCombDelayPs op
   | .seq g1 g2 => spec13CritCombDelayPs g1 + spec13CritCombDelayPs g2
-  | .par g1 g2 => spec13CritCombDelayPs g1 + spec13CritCombDelayPs g2
+  | .par g1 g2 => Nat.max (spec13CritCombDelayPs g1) (spec13CritCombDelayPs g2)
   | .braid _ _ => 0
   | .feedback_comb _ _ _ g => spec13CritCombDelayPs g
   | .feedback_reg _ _ _ g => 120 + spec13CritCombDelayPs g
@@ -817,11 +818,11 @@ def spec13BomCostUsd : Spec13GraphIr → Nat
   | .feedback_comb _ _ _ g => spec13BomCostUsd g
   | .feedback_reg _ _ _ g => spec13BomCostUsd g
 
-/-- Recursive AST fold: cumulative analog transfer gain product. -/
+/-- Recursive AST fold: cumulative analog transfer gain (product in series, sum in parallel). -/
 def spec13AnaGain : Spec13GraphIr → Nat
   | .prim _ op => spec13PrimAnaGain op
   | .seq g1 g2 => spec13AnaGain g2 * spec13AnaGain g1
-  | .par g1 g2 => spec13AnaGain g2 * spec13AnaGain g1
+  | .par g1 g2 => spec13AnaGain g1 + spec13AnaGain g2
   | .braid _ _ => 1
   | .feedback_comb _ _ _ g => spec13AnaGain g
   | .feedback_reg _ _ _ g => spec13AnaGain g
@@ -855,9 +856,9 @@ theorem spec13_full_soc_graph_decomp :
   rfl
 
 /-- Genuine recursive structural lowering from `Spec13GraphIr` to `(disc_m189_SyncIrECat K).Hom A A`.
-    Folds over every constructor (`prim`, `seq`, `par`, `braid`, `feedback_comb`, `feedback_reg`),
-    extracting real register-pipeline delay semantics (`spec13RegDelay`), gate count, critical-path
-    combinational delay, H-tree arm delay, die area, PCB area, BOM cost, and analog transfer gain. -/
+    Folds over every constructor (`prim`, `seq`, `par` as a parallel monoidal tensor product with
+    critical-path `Nat.max` delay and summed parallel analog gain, `braid`, `feedback_comb` with an
+    explicit trace/feedback node accounting for the `k` feedback wires, and `feedback_reg`). -/
 def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
     {A : m189j_SoCPortObj K} :
     Spec13GraphIr → (disc_m189_SyncIrECat K).Hom A A
@@ -874,11 +875,37 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
   | .seq g1 g2 =>
     (disc_m189_SyncIrECat K).comp (spec13LowerGraphToSyncIr g1) (spec13LowerGraphToSyncIr g2)
   | .par g1 g2 =>
-    (disc_m189_SyncIrECat K).comp (spec13LowerGraphToSyncIr g1) (spec13LowerGraphToSyncIr g2)
+    let m1 := spec13LowerGraphToSyncIr (K := K) (A := A) g1
+    let m2 := spec13LowerGraphToSyncIr (K := K) (A := A) g2
+    { rtlEval := fun s n => if n % 2 == 0 then m1.rtlEval s n else m2.rtlEval s n
+      rtl_ext := fun s1 s2 h n => by
+        show (if n % 2 == 0 then m1.rtlEval s1 n else m2.rtlEval s1 n) =
+             (if n % 2 == 0 then m1.rtlEval s2 n else m2.rtlEval s2 n)
+        cases n % 2 == 0 with
+        | true => exact m1.rtl_ext s1 s2 h n
+        | false => exact m2.rtl_ext s1 s2 h n
+      combDelay := spec13NatCast (Nat.max (spec13CritCombDelayPs g1) (spec13CritCombDelayPs g2))
+      hTreeArmDelay := m1.hTreeArmDelay + m2.hTreeArmDelay
+      anaTransfer := m1.anaTransfer + m2.anaTransfer
+      gateCount := m1.gateCount + m2.gateCount
+      dieAreaUm2 := m1.dieAreaUm2 + m2.dieAreaUm2
+      pcbAreaMm2 := m1.pcbAreaMm2 + m2.pcbAreaMm2
+      bomCostUsd := m1.bomCostUsd + m2.bomCostUsd }
   | .braid _ _ =>
     (disc_m189_SyncIrECat K).id A
-  | .feedback_comb _ _ _ g =>
-    spec13LowerGraphToSyncIr g
+  | .feedback_comb k _ _ g =>
+    let m := spec13LowerGraphToSyncIr (K := K) (A := A) g
+    let traceNode : (disc_m189_SyncIrECat K).Hom A A :=
+      { rtlEval := fun s => s
+        rtl_ext := fun _ _ h n => h n
+        combDelay := 0
+        hTreeArmDelay := 0
+        anaTransfer := 1
+        gateCount := spec13NatCast (k * 2)
+        dieAreaUm2 := spec13NatCast (k * 4)
+        pcbAreaMm2 := 0
+        bomCostUsd := 0 }
+    (disc_m189_SyncIrECat K).comp traceNode m
   | .feedback_reg _ w _ g =>
     let reg : (disc_m189_SyncIrECat K).Hom A A :=
       { rtlEval := spec13RegDelay 1
