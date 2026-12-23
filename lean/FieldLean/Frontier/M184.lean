@@ -4603,4 +4603,699 @@ theorem m184_lossy_two_step_derived_sub_bath_cooling
 
 end M184Wave2Symplectic
 
+-- ============================================================================
+-- WAVE 1 · AGENT 4: BOTTOM-UP DAMPED CAYLEY 2-DOF & LAPLACIAN MPEMBA
+-- ============================================================================
+
+section M184Wave1BottomUpDynamicsAndMpemba
+
+/-- Stored electrothermal energy `E(dT, i_L) = (C_th * dT^2 + L_e * i_L^2) / 2`. -/
+def m184_etEnergy {F : Type u} [OrderedField F] (C_th L_e dT i_L : F) : F :=
+  (C_th * sq dT + L_e * sq i_L) / 2
+
+private theorem w1a4_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
+    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : c * a ≤ c * b := by
+  apply p184a_le_of_sub_nonneg
+  rw [← mul_sub c b a]
+  exact p184a_mul_nonneg hc (p184a_sub_nonneg_of_le hab)
+
+private theorem w1a4_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
+    {a b c : F} (hab : a < b) (hc : (0 : F) < c) : c * a < c * b := by
+  apply p184a_lt_of_sub_pos
+  rw [← mul_sub c b a]
+  exact OrderedField.mul_pos hc (p184a_sub_pos_of_lt hab)
+
+private theorem w1a4_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
+    {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a * c < b * c := by
+  rw [mul_comm a c, mul_comm b c]
+  exact w1a4_mul_lt_mul_of_pos_left hab hc
+
+private theorem w1a4_div_lt_div_of_pos_denom {F : Type u} [OrderedField F]
+    {a b d : F} (hab : a < b) (hd : (0 : F) < d) : a / d < b / d := by
+  rw [div_eq_mul_inv, div_eq_mul_inv]
+  exact w1a4_mul_lt_mul_of_pos_right hab (p184a_inv_pos hd)
+
+private theorem w1a4_energy_diff_midpoint {F : Type u} [OrderedField F]
+    (M x0 x1 : F) :
+    (M * sq x1) / 2 - (M * sq x0) / 2 = (M * (x1 - x0)) * ((x1 + x0) / 2) := by
+  apply p184a_eq_of_mul_right_cancel p184a_two_ne_zero
+  have h_lhs : ((M * sq x1) / 2 - (M * sq x0) / 2) * 2 = M * (sq x1 - sq x0) := by
+    rw [sub_mul, p184a_div_mul_cancel _ p184a_two_ne_zero,
+        p184a_div_mul_cancel _ p184a_two_ne_zero, ← mul_sub]
+  have h_sq : (x1 - x0) * (x1 + x0) = sq x1 - sq x0 := by
+    unfold sq
+    rw [mul_add, sub_mul, sub_mul, mul_comm x0 x1, sub_add_sub_cancel]
+  have h_rhs : ((M * (x1 - x0)) * ((x1 + x0) / 2)) * 2 = M * (sq x1 - sq x0) := by
+    rw [mul_assoc (M * (x1 - x0)) ((x1 + x0) / 2) 2,
+        p184a_div_mul_cancel (x1 + x0) p184a_two_ne_zero,
+        mul_assoc M (x1 - x0) (x1 + x0), h_sq]
+  exact h_lhs.trans h_rhs.symm
+
+/-- **Bottom-Up Autonomous Damped 2-DOF Electrocaloric-Inductive Cayley Dynamics**:
+    For the coupled 2-DOF circuit state `(dT, i_L)` (`dT = T - T_bath`) with `C_th > 0`,
+    `L_e > 0`, `G_leak ≥ 0`, `R_p ≥ 0`, `dt > 0` evolving by the unconditionally passive
+    Crank-Nicolson / Cayley midpoint equations:
+    - `C_th * (dT1 - dT0) = -dt * (G_leak * dT_mid + i_mid)`
+    - `L_e  * (i1 - i0)   =  dt * (dT_mid - R_p * i_mid)`
+    proves without assuming any endpoint temperature `T_f = T_bath - eta * dT0`:
+    1. Exact discrete energy dissipation identity
+       `E(dT1, i1) - E(dT0, i0) = -dt * (G_leak * dT_mid^2 + R_p * i_mid^2)` and `E(dT1, i1) ≤ E(dT0, i0)`.
+    2. Exact closed-form Cayley temperature update from `(dT0, i0 = 0)` derived directly from the
+       linear system: `dT1 = ((b * (C_th - h * G_leak) - h^2) / (a * b + h^2)) * dT0`
+       where `h = dt / 2`, `a = C_th + h * G_leak`, `b = L_e + h * R_p`.
+    3. Sub-bath cooling (`dT1 < 0`) whenever `dT0 > 0`, `i0 = 0`, and `b * (C_th - h * G_leak) < h^2`.
+    4. Exact parasitic degradation monotonicity: for any `R_p1 < R_p2`,
+       `dT1(R_p1) < dT1(R_p2)` (series resistance strictly raises the final temperature). -/
+theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
+    {F : Type u} [OrderedField F]
+    (C_th L_e G_leak R_p dt dT0 i0 dT1 i1 : F)
+    (hC : (0 : F) < C_th)
+    (hL : (0 : F) < L_e)
+    (hG : (0 : F) ≤ G_leak)
+    (hR : (0 : F) ≤ R_p)
+    (hdt : (0 : F) < dt)
+    (h_th : C_th * (dT1 - dT0) = -(dt * (G_leak * ((dT1 + dT0) / 2) + (i1 + i0) / 2)))
+    (h_el : L_e * (i1 - i0) = dt * ((dT1 + dT0) / 2 - R_p * ((i1 + i0) / 2))) :
+    let dT_mid := (dT1 + dT0) / 2
+    let i_mid := (i1 + i0) / 2
+    let h := dt / 2
+    let a := C_th + h * G_leak
+    let b := L_e + h * R_p
+    let D := a * b + sq h
+    -- (1) Exact discrete Lyapunov energy dissipation
+    (m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+      -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) ∧
+     m184_etEnergy C_th L_e dT1 i1 ≤ m184_etEnergy C_th L_e dT0 i0) ∧
+    -- (2) Closed-form Cayley temperature & current update from i0 = 0
+    (i0 = 0 →
+      D * dT1 = (b * (C_th - h * G_leak) - sq h) * dT0 ∧
+      D * i1 = ((2 * h) * C_th) * dT0 ∧
+      ((0 : F) < dT0 → b * (C_th - h * G_leak) < sq h → dT1 < 0)) ∧
+    -- (3) Strict parasitic resistance degradation of final temperature
+    (∀ R_p1 R_p2 : F, (0 : F) ≤ R_p1 → R_p1 < R_p2 → (0 : F) < dT0 →
+      let b1 := L_e + h * R_p1
+      let b2 := L_e + h * R_p2
+      let T1_a := ((b1 * (C_th - h * G_leak) - sq h) / (a * b1 + sq h)) * dT0
+      let T1_b := ((b2 * (C_th - h * G_leak) - sq h) / (a * b2 + sq h)) * dT0
+      T1_a < T1_b) := by
+  let dT_mid := (dT1 + dT0) / 2
+  let i_mid := (i1 + i0) / 2
+  let h := dt / 2
+  let a := C_th + h * G_leak
+  let b := L_e + h * R_p
+  let D := a * b + sq h
+  -- (1) Exact discrete Lyapunov energy dissipation identity
+  have h_E_diff :
+      m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+        -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) := by
+    have h_split :
+        m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+          ((C_th * sq dT1) / 2 - (C_th * sq dT0) / 2) +
+          ((L_e * sq i1) / 2 - (L_e * sq i0) / 2) := by
+      unfold m184_etEnergy
+      rw [div_eq_mul_inv (C_th * sq dT1 + L_e * sq i1) 2,
+          div_eq_mul_inv (C_th * sq dT0 + L_e * sq i0) 2,
+          add_mul, add_mul,
+          ← div_eq_mul_inv (C_th * sq dT1) 2, ← div_eq_mul_inv (L_e * sq i1) 2,
+          ← div_eq_mul_inv (C_th * sq dT0) 2, ← div_eq_mul_inv (L_e * sq i0) 2,
+          sub_eq_add_neg ((C_th * sq dT1) / 2 + (L_e * sq i1) / 2),
+          neg_add ((C_th * sq dT0) / 2) ((L_e * sq i0) / 2),
+          add_add_add_comm,
+          ← sub_eq_add_neg, ← sub_eq_add_neg]
+    rw [h_split, w1a4_energy_diff_midpoint C_th dT0 dT1, w1a4_energy_diff_midpoint L_e i0 i1,
+        h_th, h_el]
+    have h_cross1 :
+        (-(dt * (G_leak * dT_mid + i_mid))) * dT_mid =
+          -(dt * (G_leak * sq dT_mid)) - (dt * i_mid) * dT_mid := by
+      rw [neg_mul, mul_add dt (G_leak * dT_mid) i_mid, add_mul,
+          neg_add, mul_assoc dt (G_leak * dT_mid) dT_mid,
+          mul_assoc G_leak dT_mid dT_mid, ← sub_eq_add_neg]
+      rfl
+    have h_cross2 :
+        (dt * (dT_mid - R_p * i_mid)) * i_mid =
+          (dt * i_mid) * dT_mid - dt * (R_p * sq i_mid) := by
+      rw [mul_sub dt dT_mid (R_p * i_mid), sub_mul,
+          mul_assoc dt dT_mid i_mid, mul_comm dT_mid i_mid, ← mul_assoc dt i_mid dT_mid,
+          mul_assoc dt (R_p * i_mid) i_mid, mul_assoc R_p i_mid i_mid]
+      rfl
+    rw [h_cross1, h_cross2]
+    calc (-(dt * (G_leak * sq dT_mid)) - (dt * i_mid) * dT_mid) +
+            ((dt * i_mid) * dT_mid - dt * (R_p * sq i_mid))
+      _ = -(dt * (G_leak * sq dT_mid)) +
+            ((-((dt * i_mid) * dT_mid) + (dt * i_mid) * dT_mid) - dt * (R_p * sq i_mid)) := by
+        rw [sub_eq_add_neg (-(dt * (G_leak * sq dT_mid))),
+            sub_eq_add_neg ((dt * i_mid) * dT_mid),
+            sub_eq_add_neg (-((dt * i_mid) * dT_mid) + (dt * i_mid) * dT_mid),
+            add_assoc, add_assoc]
+      _ = -(dt * (G_leak * sq dT_mid)) + (-(dt * (R_p * sq i_mid))) := by
+        rw [neg_add_cancel, zero_sub]
+      _ = -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) := by
+        rw [← neg_add, ← mul_add]
+  have h_E_le : m184_etEnergy C_th L_e dT1 i1 ≤ m184_etEnergy C_th L_e dT0 i0 := by
+    apply p184a_le_of_sub_nonneg
+    have h_flip :
+        m184_etEnergy C_th L_e dT0 i0 - m184_etEnergy C_th L_e dT1 i1 =
+          dt * (G_leak * sq dT_mid + R_p * sq i_mid) := by
+      have hn :
+          -(m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0) =
+            dt * (G_leak * sq dT_mid + R_p * sq i_mid) := by
+        rw [h_E_diff, neg_neg]
+      rw [neg_sub] at hn
+      exact hn
+    rw [h_flip]
+    exact p184a_mul_nonneg (le_of_lt hdt)
+      (add_nonneg
+        (p184a_mul_nonneg hG (sq_nonneg dT_mid))
+        (p184a_mul_nonneg hR (sq_nonneg i_mid)))
+  -- Common positivity facts for Cayley matrix
+  have h_pos : (0 : F) < h := p184a_div_pos hdt p184a_two_pos
+  have ha_pos : (0 : F) < a :=
+    add_pos_of_pos_of_nonneg hC (p184a_mul_nonneg (le_of_lt h_pos) hG)
+  have hb_pos : (0 : F) < b :=
+    add_pos_of_pos_of_nonneg hL (p184a_mul_nonneg (le_of_lt h_pos) hR)
+  have hD_pos : (0 : F) < D :=
+    add_pos (OrderedField.mul_pos ha_pos hb_pos) (sq_pos_of_ne_zero (ne_of_gt h_pos))
+  -- (2) Closed-form Cayley update from i0 = 0
+  have h_dt_eq_2h : ∀ x : F, dt * (x / 2) = h * x := by
+    intro x
+    show dt * (x / 2) = (dt / 2) * x
+    rw [div_eq_mul_inv x 2, div_eq_mul_inv dt 2,
+        ← mul_assoc dt x (inv 2), mul_assoc dt x (inv 2), mul_comm x (inv 2),
+        ← mul_assoc dt (inv 2) x]
+  have h_closed :
+      i0 = 0 →
+        D * dT1 = (b * (C_th - h * G_leak) - sq h) * dT0 ∧
+        D * i1 = ((2 * h) * C_th) * dT0 ∧
+        ((0 : F) < dT0 → b * (C_th - h * G_leak) < sq h → dT1 < 0) := by
+    intro hi0
+    have h_eq1 : a * dT1 + h * i1 = (C_th - h * G_leak) * dT0 := by
+      have ht := h_th
+      rw [hi0, add_zero] at ht
+      have hr :
+          -(dt * (G_leak * ((dT1 + dT0) / 2) + i1 / 2)) =
+            -((h * G_leak) * (dT1 + dT0) + h * i1) := by
+        rw [mul_add dt (G_leak * ((dT1 + dT0) / 2)) (i1 / 2),
+            h_dt_eq_2h i1,
+            mul_comm G_leak ((dT1 + dT0) / 2),
+            ← mul_assoc dt ((dT1 + dT0) / 2) G_leak,
+            h_dt_eq_2h (dT1 + dT0),
+            mul_comm (h * (dT1 + dT0)) G_leak,
+            ← mul_assoc G_leak h (dT1 + dT0),
+            mul_comm G_leak h]
+      rw [hr] at ht
+      have h_move :
+          C_th * (dT1 - dT0) + ((h * G_leak) * (dT1 + dT0) + h * i1) = 0 := by
+        rw [ht, neg_add_cancel]
+      have h_rearr :
+          (C_th + h * G_leak) * dT1 + h * i1 - (C_th - h * G_leak) * dT0 =
+            C_th * (dT1 - dT0) + ((h * G_leak) * (dT1 + dT0) + h * i1) := by
+        rw [mul_sub C_th dT1 dT0, mul_add (h * G_leak) dT1 dT0,
+            add_mul C_th (h * G_leak) dT1, sub_mul C_th (h * G_leak) dT0,
+            sub_eq_add_neg ((C_th * dT1 + (h * G_leak) * dT1) + h * i1),
+            neg_sub (C_th * dT0) ((h * G_leak) * dT0),
+            sub_eq_add_neg (C_th * dT1) (C_th * dT0),
+            sub_eq_add_neg ((h * G_leak) * dT0) (C_th * dT0),
+            add_comm ((h * G_leak) * dT0) (-(C_th * dT0))]
+        calc ((C_th * dT1 + (h * G_leak) * dT1) + h * i1) +
+                (-(C_th * dT0) + (h * G_leak) * dT0)
+          _ = (C_th * dT1 + (h * G_leak) * dT1) +
+                (h * i1 + (-(C_th * dT0) + (h * G_leak) * dT0)) := add_assoc _ _ _
+          _ = (C_th * dT1 + (-(C_th * dT0))) +
+                (((h * G_leak) * dT1 + (h * G_leak) * dT0) + h * i1) := by
+            rw [add_comm (h * i1),
+                add_assoc (-(C_th * dT0)) ((h * G_leak) * dT0) (h * i1),
+                add_add_add_comm (C_th * dT1) ((h * G_leak) * dT1)
+                  (-(C_th * dT0)) ((h * G_leak) * dT0 + h * i1),
+                add_assoc ((h * G_leak) * dT1) ((h * G_leak) * dT0) (h * i1)]
+      exact sub_eq_zero_iff.mp (h_rearr.trans h_move)
+    have h_eq2 : b * i1 - h * dT1 = h * dT0 := by
+      have he := h_el
+      rw [hi0, sub_zero, add_zero] at he
+      have hr :
+          dt * ((dT1 + dT0) / 2 - R_p * (i1 / 2)) =
+            h * (dT1 + dT0) - (h * R_p) * i1 := by
+        rw [mul_sub dt ((dT1 + dT0) / 2) (R_p * (i1 / 2)),
+            h_dt_eq_2h (dT1 + dT0),
+            mul_comm R_p (i1 / 2),
+            ← mul_assoc dt (i1 / 2) R_p,
+            h_dt_eq_2h i1,
+            mul_comm (h * i1) R_p,
+            ← mul_assoc R_p h i1,
+            mul_comm R_p h]
+      rw [hr] at he
+      have h_move : L_e * i1 - (h * (dT1 + dT0) - (h * R_p) * i1) = 0 := by
+        rw [he, sub_self]
+      have h_rearr :
+          (L_e + h * R_p) * i1 - h * dT1 - h * dT0 =
+            L_e * i1 - (h * (dT1 + dT0) - (h * R_p) * i1) := by
+        rw [add_mul L_e (h * R_p) i1, mul_add h dT1 dT0,
+            sub_eq_add_neg (L_e * i1) (h * dT1 + h * dT0 - (h * R_p) * i1),
+            neg_sub (h * dT1 + h * dT0) ((h * R_p) * i1),
+            sub_eq_add_neg ((h * R_p) * i1) (h * dT1 + h * dT0),
+            neg_add (h * dT1) (h * dT0),
+            sub_eq_add_neg ((L_e * i1 + (h * R_p) * i1) - h * dT1),
+            sub_eq_add_neg (L_e * i1 + (h * R_p) * i1),
+            add_assoc (L_e * i1) ((h * R_p) * i1),
+            add_assoc (L_e * i1) ((h * R_p) * i1 + -(h * dT1)),
+            add_assoc ((h * R_p) * i1) (-(h * dT1)) (-(h * dT0))]
+      exact sub_eq_zero_iff.mp (h_rearr.trans h_move)
+    have h_dT1_eq : D * dT1 = (b * (C_th - h * G_leak) - sq h) * dT0 := by
+      have h_elim :
+          b * (a * dT1 + h * i1) - h * (b * i1 - h * dT1) =
+            b * ((C_th - h * G_leak) * dT0) - h * (h * dT0) := by
+        rw [h_eq1, h_eq2]
+      have h_lhs :
+          b * (a * dT1 + h * i1) - h * (b * i1 - h * dT1) = D * dT1 := by
+        rw [mul_add b (a * dT1) (h * i1), mul_sub h (b * i1) (h * dT1),
+            ← mul_assoc b a dT1, mul_comm b a,
+            ← mul_assoc b h i1, mul_comm b h,
+            ← mul_assoc h b i1, ← mul_assoc h h dT1,
+            sub_eq_add_neg ((a * b) * dT1 + (h * b) * i1),
+            neg_sub ((h * b) * i1) ((h * h) * dT1),
+            sub_eq_add_neg ((h * h) * dT1) ((h * b) * i1),
+            add_assoc ((a * b) * dT1) ((h * b) * i1),
+            add_comm ((h * h) * dT1) (-((h * b) * i1)),
+            ← add_assoc ((h * b) * i1) (-((h * b) * i1)) ((h * h) * dT1),
+            add_neg_cancel, zero_add, ← add_mul]
+        rfl
+      have h_rhs :
+          b * ((C_th - h * G_leak) * dT0) - h * (h * dT0) =
+            (b * (C_th - h * G_leak) - sq h) * dT0 := by
+        rw [← mul_assoc b (C_th - h * G_leak) dT0, ← mul_assoc h h dT0, ← sub_mul]
+        rfl
+      exact h_lhs.symm.trans (h_elim.trans h_rhs)
+    have h_i1_eq : D * i1 = ((2 * h) * C_th) * dT0 := by
+      have h_elim :
+          h * (a * dT1 + h * i1) + a * (b * i1 - h * dT1) =
+            h * ((C_th - h * G_leak) * dT0) + a * (h * dT0) := by
+        rw [h_eq1, h_eq2]
+      have h_lhs :
+          h * (a * dT1 + h * i1) + a * (b * i1 - h * dT1) = D * i1 := by
+        rw [mul_add h (a * dT1) (h * i1), mul_sub a (b * i1) (h * dT1),
+            ← mul_assoc h a dT1, mul_comm h a,
+            ← mul_assoc h h i1, ← mul_assoc a b i1, ← mul_assoc a h dT1,
+            add_comm ((a * h) * dT1) ((h * h) * i1),
+            sub_eq_add_neg ((a * b) * i1) ((a * h) * dT1),
+            add_assoc ((h * h) * i1) ((a * h) * dT1),
+            add_comm ((a * b) * i1) (-((a * h) * dT1)),
+            ← add_assoc ((a * h) * dT1) (-((a * h) * dT1)),
+            add_neg_cancel, zero_add, add_comm ((h * h) * i1) ((a * b) * i1), ← add_mul]
+        rfl
+      have h_ca : (C_th - h * G_leak) + a = 2 * C_th := by
+        show (C_th - h * G_leak) + (C_th + h * G_leak) = (1 + 1) * C_th
+        rw [sub_eq_add_neg C_th (h * G_leak), add_add_add_comm,
+            neg_add_cancel, add_zero, add_mul, one_mul]
+      have h_rhs :
+          h * ((C_th - h * G_leak) * dT0) + a * (h * dT0) =
+            ((2 * h) * C_th) * dT0 := by
+        rw [← mul_assoc h (C_th - h * G_leak) dT0, ← mul_assoc a h dT0,
+            mul_comm a h, ← add_mul, ← mul_add h (C_th - h * G_leak) a, h_ca,
+            ← mul_assoc h 2 C_th, mul_comm h 2]
+      exact h_lhs.symm.trans (h_elim.trans h_rhs)
+    have h_sub_bath : (0 : F) < dT0 → b * (C_th - h * G_leak) < sq h → dT1 < 0 := by
+      intro hdT0 h_under
+      have h_prod_neg : D * dT1 < 0 := by
+        rw [h_dT1_eq]
+        have hn : (0 : F) < -(b * (C_th - h * G_leak) - sq h) := by
+          rw [neg_sub]
+          exact p184a_sub_pos_of_lt h_under
+        have h_p : (0 : F) < -((b * (C_th - h * G_leak) - sq h) * dT0) := by
+          rw [← neg_mul]
+          exact OrderedField.mul_pos hn hdT0
+        have h_lt0 := OrderedField.add_lt_add_left h_p ((b * (C_th - h * G_leak) - sq h) * dT0)
+        rw [add_zero, add_neg_cancel] at h_lt0
+        exact h_lt0
+      have h_mul : inv D * (D * dT1) < inv D * 0 :=
+        w1a4_mul_lt_mul_of_pos_left h_prod_neg (p184a_inv_pos hD_pos)
+      rw [← mul_assoc, inv_mul_cancel (ne_of_gt hD_pos), one_mul, mul_zero] at h_mul
+      exact h_mul
+    exact ⟨h_dT1_eq, h_i1_eq, h_sub_bath⟩
+  -- (3) Exact parasitic degradation monotonicity: R_p1 < R_p2 => T1(R_p1) < T1(R_p2)
+  have h_deg :
+      ∀ R_p1 R_p2 : F, (0 : F) ≤ R_p1 → R_p1 < R_p2 → (0 : F) < dT0 →
+        let b1 := L_e + h * R_p1
+        let b2 := L_e + h * R_p2
+        let T1_a := ((b1 * (C_th - h * G_leak) - sq h) / (a * b1 + sq h)) * dT0
+        let T1_b := ((b2 * (C_th - h * G_leak) - sq h) / (a * b2 + sq h)) * dT0
+        T1_a < T1_b := by
+    intro R_p1 R_p2 hR1 hR12 hdT0
+    let b1 := L_e + h * R_p1
+    let b2 := L_e + h * R_p2
+    let c := C_th - h * G_leak
+    let d1 := a * b1 + sq h
+    let d2 := a * b2 + sq h
+    have hb1_pos : (0 : F) < b1 :=
+      add_pos_of_pos_of_nonneg hL (p184a_mul_nonneg (le_of_lt h_pos) hR1)
+    have hb_lt : b1 < b2 := by
+      apply p184a_lt_of_sub_pos
+      have hd : b2 - b1 = h * (R_p2 - R_p1) := by
+        show (L_e + h * R_p2) - (L_e + h * R_p1) = h * (R_p2 - R_p1)
+        rw [sub_eq_add_neg (L_e + h * R_p2), neg_add,
+            add_add_add_comm L_e (h * R_p2) (-L_e) (-(h * R_p1)),
+            add_neg_cancel, zero_add, ← sub_eq_add_neg, ← mul_sub]
+      rw [hd]
+      exact OrderedField.mul_pos h_pos (p184a_sub_pos_of_lt hR12)
+    have hb2_pos : (0 : F) < b2 := OrderedField.lt_trans hb1_pos hb_lt
+    have hd1_pos : (0 : F) < d1 :=
+      add_pos (OrderedField.mul_pos ha_pos hb1_pos) (sq_pos_of_ne_zero (ne_of_gt h_pos))
+    have hd2_pos : (0 : F) < d2 :=
+      add_pos (OrderedField.mul_pos ha_pos hb2_pos) (sq_pos_of_ne_zero (ne_of_gt h_pos))
+    have h_frac_lt :
+        (b1 * c - sq h) / d1 < (b2 * c - sq h) / d2 := by
+      apply p184a_lt_of_sub_pos
+      have h_num_eq :
+          (b2 * c - sq h) * d1 - (b1 * c - sq h) * d2 =
+            ((b2 - b1) * sq h) * (2 * C_th) := by
+        have h_ca : c + a = 2 * C_th := by
+          show (C_th - h * G_leak) + (C_th + h * G_leak) = (1 + 1) * C_th
+          rw [sub_eq_add_neg C_th (h * G_leak), add_add_add_comm,
+              neg_add_cancel, add_zero, add_mul, one_mul]
+        have h_exp1 :
+            (b2 * c - sq h) * (a * b1 + sq h) =
+              ((a * c) * (b1 * b2) + (c * sq h) * b2) - ((a * sq h) * b1 + sq h * sq h) := by
+          rw [sub_mul, mul_add (b2 * c), mul_add (sq h),
+              mul_comm (b2 * c) (a * b1),
+              mul_assoc a b1 (b2 * c), ← mul_assoc b1 b2 c,
+              mul_comm (b1 * b2) c, ← mul_assoc a c (b1 * b2),
+              mul_comm (b2 * c) (sq h), mul_comm b2 c, ← mul_assoc (sq h) c b2,
+              mul_comm (sq h) c,
+              mul_comm (sq h) (a * b1), mul_assoc a b1 (sq h), mul_comm b1 (sq h),
+              ← mul_assoc a (sq h) b1]
+        have h_exp2 :
+            (b1 * c - sq h) * (a * b2 + sq h) =
+              ((a * c) * (b1 * b2) + (c * sq h) * b1) - ((a * sq h) * b2 + sq h * sq h) := by
+          rw [sub_mul, mul_add (b1 * c), mul_add (sq h),
+              mul_comm (b1 * c) (a * b2),
+              mul_assoc a b2 (b1 * c), ← mul_assoc b2 b1 c,
+              mul_comm b2 b1,
+              mul_comm (b1 * b2) c, ← mul_assoc a c (b1 * b2),
+              mul_comm (b1 * c) (sq h), mul_comm b1 c, ← mul_assoc (sq h) c b1,
+              mul_comm (sq h) c,
+              mul_comm (sq h) (a * b2), mul_assoc a b2 (sq h), mul_comm b2 (sq h),
+              ← mul_assoc a (sq h) b2]
+        rw [h_exp1, h_exp2]
+        have h_simp :
+            (((a * c) * (b1 * b2) + (c * sq h) * b2) - ((a * sq h) * b1 + sq h * sq h)) -
+            (((a * c) * (b1 * b2) + (c * sq h) * b1) - ((a * sq h) * b2 + sq h * sq h)) =
+              ((c * sq h) * (b2 - b1)) + ((a * sq h) * (b2 - b1)) := by
+          rw [sub_eq_add_neg ((a * c) * (b1 * b2) + (c * sq h) * b2)
+                ((a * sq h) * b1 + sq h * sq h),
+              sub_eq_add_neg ((a * c) * (b1 * b2) + (c * sq h) * b2 + _)
+                (((a * c) * (b1 * b2) + (c * sq h) * b1) - ((a * sq h) * b2 + sq h * sq h)),
+              neg_sub ((a * c) * (b1 * b2) + (c * sq h) * b1) ((a * sq h) * b2 + sq h * sq h),
+              sub_eq_add_neg ((a * sq h) * b2 + sq h * sq h),
+              neg_add ((a * sq h) * b1) (sq h * sq h),
+              neg_add ((a * c) * (b1 * b2)) ((c * sq h) * b1)]
+          calc (((a * c) * (b1 * b2) + (c * sq h) * b2) +
+                  (-((a * sq h) * b1) + -(sq h * sq h))) +
+                (((a * sq h) * b2 + sq h * sq h) +
+                  (-((a * c) * (b1 * b2)) + -((c * sq h) * b1)))
+            _ = (((a * c) * (b1 * b2) + (c * sq h) * b2) +
+                  (-((a * c) * (b1 * b2)) + -((c * sq h) * b1))) +
+                (((a * sq h) * b2 + sq h * sq h) +
+                  (-((a * sq h) * b1) + -(sq h * sq h))) := by
+              rw [add_add_add_comm ((a * c) * (b1 * b2) + (c * sq h) * b2),
+                  add_comm (-((a * sq h) * b1) + -(sq h * sq h))]
+            _ = ((a * c) * (b1 * b2) + -((a * c) * (b1 * b2)) +
+                  ((c * sq h) * b2 + -((c * sq h) * b1))) +
+                ((a * sq h) * b2 + -((a * sq h) * b1) +
+                  (sq h * sq h + -(sq h * sq h))) := by
+              rw [add_add_add_comm ((a * c) * (b1 * b2)) ((c * sq h) * b2),
+                  add_add_add_comm ((a * sq h) * b2) (sq h * sq h)]
+            _ = ((c * sq h) * (b2 - b1)) + ((a * sq h) * (b2 - b1)) := by
+              rw [add_neg_cancel, zero_add, add_neg_cancel, add_zero,
+                  ← sub_eq_add_neg, ← sub_eq_add_neg, ← mul_sub, ← mul_sub]
+        rw [h_simp, ← add_mul, ← add_mul c a (sq h), h_ca,
+            mul_comm (2 * C_th) (sq h), mul_comm (sq h * (2 * C_th)) (b2 - b1),
+            ← mul_assoc (b2 - b1) (sq h) (2 * C_th)]
+      have h_diff_eq :
+          (b2 * c - sq h) / d2 - (b1 * c - sq h) / d1 =
+            (((b2 - b1) * sq h) * (2 * C_th)) / (d1 * d2) := by
+        have hd12_ne : d1 * d2 ≠ 0 := ne_of_gt (OrderedField.mul_pos hd1_pos hd2_pos)
+        apply p184a_eq_of_mul_right_cancel hd12_ne
+        rw [sub_mul,
+            mul_comm d1 d2, ← mul_assoc ((b2 * c - sq h) / d2) d2 d1,
+            p184a_div_mul_cancel _ (ne_of_gt hd2_pos),
+            mul_comm d2 d1, ← mul_assoc ((b1 * c - sq h) / d1) d1 d2,
+            p184a_div_mul_cancel _ (ne_of_gt hd1_pos),
+            p184a_div_mul_cancel _ hd12_ne]
+        exact h_num_eq
+      rw [h_diff_eq]
+      exact p184a_div_pos
+        (OrderedField.mul_pos
+          (OrderedField.mul_pos (p184a_sub_pos_of_lt hb_lt) (sq_pos_of_ne_zero (ne_of_gt h_pos)))
+          (OrderedField.mul_pos p184a_two_pos hC))
+        (OrderedField.mul_pos hd1_pos hd2_pos)
+    exact w1a4_mul_lt_mul_of_pos_right h_frac_lt hdT0
+  exact ⟨⟨h_E_diff, h_E_le⟩, h_closed, h_deg⟩
+
+/-- **Conductance-Derived 2-Cell Thermal Laplacian Mpemba Synthesis**:
+    Starting from a physical symmetric 2-node thermal RC network (`C_th > 0`, bath conductance
+    `g_b > 0`, inter-node coupling conductance `g_c > 0`, step `dt > 0` with `dt * λ_fast < 1`):
+    1. Derives the exact thermal Laplacian matrix action `L_th (x1, x2) = ((g_b+g_c)x1 - g_c x2, -g_c x1 + (g_b+g_c)x2)`.
+    2. Proves the orthogonal eigenbasis `v_slow = (1, 1)`, `v_fast = (1, -1)` satisfies exact
+       eigenvalue equations `L_th v_slow = g_b v_slow`, `L_th v_fast = (g_b + 2 g_c) v_fast`,
+       orthogonality `⟨v_slow, v_fast⟩ = 0`, and distinct rates `0 < λ_slow < λ_fast`.
+    3. Proves constructively that a pre-heated state `x_hot(0) = (h_amp, -h_amp)` with `h_amp > w > 0`
+       satisfies `⟨x_hot(0), v_slow⟩ = 0` and starts strictly hotter in total quadratic thermal energy
+       (`E_warm(0) < E_hot(0)`), yet evolves purely by the discrete Laplacian step so that for every
+       `k ≥ k_cross` (once `r_fast^k_cross * h_amp < r_slow^k_cross * w`), `E_hot(k) < E_warm(k)`! -/
+theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
+    {F : Type u} [OrderedField F]
+    (C_th g_b g_c dt w h_amp : F) (k_cross : Nat)
+    (hC : (0 : F) < C_th)
+    (hgb : (0 : F) < g_b)
+    (hgc : (0 : F) < g_c)
+    (hdt : (0 : F) < dt)
+    (h_cfl : dt * ((g_b + 2 * g_c) / C_th) < 1)
+    (hw : (0 : F) < w)
+    (hhw : w < h_amp)
+    (h_cross :
+      m184_powF (1 - dt * ((g_b + 2 * g_c) / C_th)) k_cross * h_amp <
+      m184_powF (1 - dt * (g_b / C_th)) k_cross * w) :
+    let L_th : F × F → F × F := fun s =>
+      ((g_b + g_c) * s.1 - g_c * s.2, -g_c * s.1 + (g_b + g_c) * s.2)
+    let lam_slow := g_b / C_th
+    let lam_fast := (g_b + 2 * g_c) / C_th
+    let r_slow := 1 - dt * lam_slow
+    let r_fast := 1 - dt * lam_fast
+    let step : F × F → F × F := fun s =>
+      (s.1 - (dt / C_th) * (L_th s).1, s.2 - (dt / C_th) * (L_th s).2)
+    let iter : Nat → F × F → F × F := Nat.rec (fun s => s) (fun _ f s => f (step s))
+    let E_th : F × F → F := fun s => (C_th * (sq s.1 + sq s.2)) / 2
+    let x_warm0 : F × F := (w, w)
+    let x_hot0 : F × F := (h_amp, -h_amp)
+    -- (1) Exact orthogonal eigenbasis & spectral gap of the conductance Laplacian
+    (L_th (1, 1) = (g_b * 1, g_b * 1) ∧
+     L_th (1, -1) = ((g_b + 2 * g_c) * 1, (g_b + 2 * g_c) * (-1)) ∧
+     (1 : F) * 1 + (1 : F) * (-1) = 0 ∧
+     (0 : F) < lam_slow ∧ lam_slow < lam_fast) ∧
+    -- (2) Slow-mode annihilation of the pre-heated state & higher initial energy
+    (x_hot0.1 * 1 + x_hot0.2 * 1 = 0 ∧ E_th x_warm0 < E_th x_hot0) ∧
+    -- (3) Exact closed-form discrete Laplacian trajectories & persistent Mpemba crossover
+    (∀ k : Nat,
+      iter k x_warm0 = (m184_powF r_slow k * w, m184_powF r_slow k * w) ∧
+      iter k x_hot0 = (m184_powF r_fast k * h_amp, -(m184_powF r_fast k * h_amp))) ∧
+    (∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0)) := by
+  let L_th : F × F → F × F := fun s =>
+    ((g_b + g_c) * s.1 - g_c * s.2, -g_c * s.1 + (g_b + g_c) * s.2)
+  let lam_slow := g_b / C_th
+  let lam_fast := (g_b + 2 * g_c) / C_th
+  let r_slow := 1 - dt * lam_slow
+  let r_fast := 1 - dt * lam_fast
+  let step : F × F → F × F := fun s =>
+    (s.1 - (dt / C_th) * (L_th s).1, s.2 - (dt / C_th) * (L_th s).2)
+  let iter : Nat → F × F → F × F := Nat.rec (fun s => s) (fun _ f s => f (step s))
+  let E_th : F × F → F := fun s => (C_th * (sq s.1 + sq s.2)) / 2
+  let x_warm0 : F × F := (w, w)
+  let x_hot0 : F × F := (h_amp, -h_amp)
+  -- (1) Laplacian eigenbasis & spectral gap
+  have h_e1 : L_th (1, 1) = (g_b * 1, g_b * 1) := by
+    have h_a : (g_b + g_c) * 1 - g_c * 1 = g_b * 1 := by
+      rw [mul_one, mul_one, mul_one, add_sub_cancel]
+    have h_b : -g_c * 1 + (g_b + g_c) * 1 = g_b * 1 := by
+      rw [mul_one, mul_one, mul_one, add_comm (-g_c), add_assoc, add_neg_cancel, add_zero]
+    exact Prod.ext h_a h_b
+  have h_2gc : g_c + g_c = 2 * g_c := by
+    show g_c + g_c = (1 + 1) * g_c
+    rw [add_mul, one_mul]
+  have h_e2 : L_th (1, -1) = ((g_b + 2 * g_c) * 1, (g_b + 2 * g_c) * (-1)) := by
+    have h_a : (g_b + g_c) * 1 - g_c * (-1) = (g_b + 2 * g_c) * 1 := by
+      rw [mul_one, mul_one, mul_neg, mul_one, sub_eq_add_neg, neg_neg, add_assoc, h_2gc]
+    have h_b : -g_c * 1 + (g_b + g_c) * (-1) = (g_b + 2 * g_c) * (-1) := by
+      rw [mul_one, mul_neg, mul_neg, mul_one, mul_one,
+          neg_add g_b g_c,
+          ← add_assoc (-g_c) (-g_b) (-g_c),
+          add_comm (-g_c) (-g_b),
+          add_assoc (-g_b) (-g_c) (-g_c),
+          ← neg_add g_c g_c, h_2gc,
+          ← neg_add g_b (2 * g_c)]
+    exact Prod.ext h_a h_b
+  have h_orth : (1 : F) * 1 + (1 : F) * (-1) = 0 := by
+    rw [mul_one, mul_neg, mul_one, add_neg_cancel]
+  have h_lam_slow_pos : (0 : F) < lam_slow := p184a_div_pos hgb hC
+  have h_lam_lt : lam_slow < lam_fast := by
+    apply w1a4_div_lt_div_of_pos_denom _ hC
+    have h2 : (0 : F) < 2 * g_c := OrderedField.mul_pos p184a_two_pos hgc
+    have h0 := OrderedField.add_lt_add_left h2 g_b
+    rw [add_zero] at h0
+    exact h0
+  -- (2) Slow-mode annihilation & higher initial energy
+  have h_annih : x_hot0.1 * 1 + x_hot0.2 * 1 = 0 := by
+    show h_amp * 1 + (-h_amp) * 1 = 0
+    rw [mul_one, mul_one, add_neg_cancel]
+  have h_sq_lt : ∀ u v : F, (0 : F) < u → u < v → sq u < sq v := by
+    intro u v hu huv
+    have hv : (0 : F) < v := OrderedField.lt_trans hu huv
+    unfold sq
+    exact OrderedField.lt_trans
+      (w1a4_mul_lt_mul_of_pos_left huv hu)
+      (w1a4_mul_lt_mul_of_pos_right huv hv)
+  have h_sq_neg : ∀ x : F, sq (-x) = sq x := by
+    intro x; unfold sq; rw [neg_mul, mul_neg, neg_neg]
+  have h_E0_lt : E_th x_warm0 < E_th x_hot0 := by
+    show (C_th * (sq w + sq w)) / 2 < (C_th * (sq h_amp + sq (-h_amp))) / 2
+    rw [h_sq_neg h_amp]
+    have hs : sq w < sq h_amp := h_sq_lt w h_amp hw hhw
+    have h2s : sq w + sq w < sq h_amp + sq h_amp := by
+      have h1 : sq w + sq w < sq w + sq h_amp := OrderedField.add_lt_add_left hs (sq w)
+      have h2 : sq w + sq h_amp < sq h_amp + sq h_amp := p184a_add_lt_add_right hs (sq h_amp)
+      exact OrderedField.lt_trans h1 h2
+    exact w1a4_div_lt_div_of_pos_denom (w1a4_mul_lt_mul_of_pos_left h2s hC) p184a_two_pos
+  -- (3) Discrete Laplacian step on eigenmodes
+  have h_step_warm : ∀ u : F, step (u, u) = (r_slow * u, r_slow * u) := by
+    intro u
+    have h_l1 : (g_b + g_c) * u - g_c * u = g_b * u := by
+      rw [add_mul, add_sub_cancel]
+    have h_l2 : -g_c * u + (g_b + g_c) * u = g_b * u := by
+      rw [add_mul, neg_mul, add_comm (-(g_c * u)), add_assoc, add_neg_cancel, add_zero]
+    have h_c : u - (dt / C_th) * (g_b * u) = r_slow * u := by
+      rw [sub_mul 1 (dt * (g_b / C_th)) u, one_mul,
+          div_eq_mul_inv dt C_th, div_eq_mul_inv g_b C_th,
+          mul_assoc dt (inv C_th) (g_b * u),
+          mul_comm (inv C_th) (g_b * u),
+          mul_assoc g_b u (inv C_th),
+          mul_comm u (inv C_th),
+          ← mul_assoc g_b (inv C_th) u,
+          ← mul_assoc dt (g_b * inv C_th) u]
+    exact Prod.ext (by show u - (dt / C_th) * ((g_b + g_c) * u - g_c * u) = r_slow * u; rw [h_l1, h_c])
+                   (by show u - (dt / C_th) * (-g_c * u + (g_b + g_c) * u) = r_slow * u; rw [h_l2, h_c])
+  have h_step_hot : ∀ u : F, step (u, -u) = (r_fast * u, -(r_fast * u)) := by
+    intro u
+    have h_l1 : (g_b + g_c) * u - g_c * (-u) = (g_b + 2 * g_c) * u := by
+      rw [mul_neg, sub_eq_add_neg, neg_neg, ← add_mul, add_assoc, h_2gc]
+    have h_l2 : -g_c * u + (g_b + g_c) * (-u) = -((g_b + 2 * g_c) * u) := by
+      rw [neg_mul, mul_neg, ← neg_add (g_c * u) ((g_b + g_c) * u),
+          ← add_mul, add_comm g_c (g_b + g_c), add_assoc, h_2gc]
+    have h_c1 : u - (dt / C_th) * ((g_b + 2 * g_c) * u) = r_fast * u := by
+      rw [sub_mul 1 (dt * ((g_b + 2 * g_c) / C_th)) u, one_mul,
+          div_eq_mul_inv dt C_th, div_eq_mul_inv (g_b + 2 * g_c) C_th,
+          mul_assoc dt (inv C_th) ((g_b + 2 * g_c) * u),
+          mul_comm (inv C_th) ((g_b + 2 * g_c) * u),
+          mul_assoc (g_b + 2 * g_c) u (inv C_th),
+          mul_comm u (inv C_th),
+          ← mul_assoc (g_b + 2 * g_c) (inv C_th) u,
+          ← mul_assoc dt ((g_b + 2 * g_c) * inv C_th) u]
+    have h_c2 : -u - (dt / C_th) * (-((g_b + 2 * g_c) * u)) = -(r_fast * u) := by
+      rw [mul_neg, sub_eq_add_neg, neg_neg, ← h_c1, neg_sub, sub_eq_add_neg, add_comm]
+    exact Prod.ext
+      (by show u - (dt / C_th) * ((g_b + g_c) * u - g_c * (-u)) = r_fast * u; rw [h_l1, h_c1])
+      (by show -u - (dt / C_th) * (-g_c * u + (g_b + g_c) * (-u)) = -(r_fast * u); rw [h_l2, h_c2])
+  have h_traj_warm : ∀ k : Nat, ∀ u : F, iter k (u, u) = (m184_powF r_slow k * u, m184_powF r_slow k * u) := by
+    intro k
+    induction k with
+    | zero => intro u; show (u, u) = (1 * u, 1 * u); rw [one_mul]
+    | succ n ih =>
+      intro u
+      show iter n (step (u, u)) = (r_slow * m184_powF r_slow n * u, r_slow * m184_powF r_slow n * u)
+      rw [h_step_warm u, ih (r_slow * u)]
+      have h_comm : ∀ x : F, m184_powF r_slow n * (r_slow * x) = r_slow * m184_powF r_slow n * x := by
+        intro x
+        rw [← mul_assoc, mul_comm (m184_powF r_slow n) r_slow]
+      exact Prod.ext (h_comm u) (h_comm u)
+  have h_traj_hot : ∀ k : Nat, ∀ u : F, iter k (u, -u) = (m184_powF r_fast k * u, -(m184_powF r_fast k * u)) := by
+    intro k
+    induction k with
+    | zero => intro u; show (u, -u) = (1 * u, -(1 * u)); rw [one_mul]
+    | succ n ih =>
+      intro u
+      show iter n (step (u, -u)) = (r_fast * m184_powF r_fast n * u, -(r_fast * m184_powF r_fast n * u))
+      rw [h_step_hot u, ih (r_fast * u)]
+      have h_comm : ∀ x : F, m184_powF r_fast n * (r_fast * x) = r_fast * m184_powF r_fast n * x := by
+        intro x
+        rw [← mul_assoc, mul_comm (m184_powF r_fast n) r_fast]
+      exact Prod.ext (h_comm u) (by rw [h_comm u])
+  have h_traj : ∀ k : Nat,
+      iter k x_warm0 = (m184_powF r_slow k * w, m184_powF r_slow k * w) ∧
+      iter k x_hot0 = (m184_powF r_fast k * h_amp, -(m184_powF r_fast k * h_amp)) :=
+    fun k => ⟨h_traj_warm k w, h_traj_hot k h_amp⟩
+  -- Decay rate bounds 0 < r_fast < r_slow
+  have h_rf_pos : (0 : F) < r_fast := p184a_sub_pos_of_lt h_cfl
+  have h_rf_lt_rs : r_fast < r_slow := by
+    apply p184a_lt_of_sub_pos
+    have hd : r_slow - r_fast = dt * (lam_fast - lam_slow) := by
+      show (1 - dt * lam_slow) - (1 - dt * lam_fast) = dt * (lam_fast - lam_slow)
+      rw [sub_eq_add_neg (1 - dt * lam_slow) (1 - dt * lam_fast),
+          neg_sub 1 (dt * lam_fast),
+          sub_eq_add_neg 1 (dt * lam_slow),
+          sub_eq_add_neg (dt * lam_fast) 1,
+          add_add_add_comm 1 (-(dt * lam_slow)) (dt * lam_fast) (-1),
+          add_comm (-(dt * lam_slow)) (dt * lam_fast)]
+      rw [add_comm (1 + dt * lam_fast) (-(dt * lam_slow) + -1),
+          add_assoc (-(dt * lam_slow)) (-1) (1 + dt * lam_fast),
+          ← add_assoc (-1) 1 (dt * lam_fast),
+          neg_add_cancel, zero_add,
+          add_comm (-(dt * lam_slow)) (dt * lam_fast),
+          ← sub_eq_add_neg, ← mul_sub]
+    rw [hd]
+    exact OrderedField.mul_pos hdt (p184a_sub_pos_of_lt h_lam_lt)
+  have h_rs_pos : (0 : F) < r_slow := OrderedField.lt_trans h_rf_pos h_rf_lt_rs
+  have h_persist :
+      ∀ m : Nat,
+        m184_powF r_fast (k_cross + m) * h_amp < m184_powF r_slow (k_cross + m) * w := by
+    intro m
+    induction m with
+    | zero => exact h_cross
+    | succ n ih =>
+      show (r_fast * m184_powF r_fast (k_cross + n)) * h_amp <
+           (r_slow * m184_powF r_slow (k_cross + n)) * w
+      rw [mul_assoc r_fast, mul_assoc r_slow]
+      have h1 :
+          r_fast * (m184_powF r_fast (k_cross + n) * h_amp) <
+          r_fast * (m184_powF r_slow (k_cross + n) * w) :=
+        w1a4_mul_lt_mul_of_pos_left ih h_rf_pos
+      have h2 :
+          r_fast * (m184_powF r_slow (k_cross + n) * w) <
+          r_slow * (m184_powF r_slow (k_cross + n) * w) :=
+        w1a4_mul_lt_mul_of_pos_right h_rf_lt_rs
+          (OrderedField.mul_pos (p184b_pow_pos h_rs_pos (k_cross + n)) hw)
+      exact OrderedField.lt_trans h1 h2
+  have h_energy_cross :
+      ∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0) := by
+    intro k hk
+    have h_amp_lt : m184_powF r_fast k * h_amp < m184_powF r_slow k * w := by
+      have hkeq : k = k_cross + (k - k_cross) := (Nat.add_sub_of_le hk).symm
+      rw [hkeq]
+      exact h_persist (k - k_cross)
+    have h_hot_pos : (0 : F) < m184_powF r_fast k * h_amp :=
+      OrderedField.mul_pos (p184b_pow_pos h_rf_pos k) (OrderedField.lt_trans hw hhw)
+    rw [(h_traj k).1, (h_traj k).2]
+    show (C_th * (sq (m184_powF r_fast k * h_amp) + sq (-(m184_powF r_fast k * h_amp)))) / 2 <
+         (C_th * (sq (m184_powF r_slow k * w) + sq (m184_powF r_slow k * w))) / 2
+    rw [h_sq_neg]
+    have hs := h_sq_lt _ _ h_hot_pos h_amp_lt
+    have h2s :
+        sq (m184_powF r_fast k * h_amp) + sq (m184_powF r_fast k * h_amp) <
+        sq (m184_powF r_slow k * w) + sq (m184_powF r_slow k * w) :=
+      OrderedField.lt_trans
+        (OrderedField.add_lt_add_left hs _)
+        (p184a_add_lt_add_right hs _)
+    exact w1a4_div_lt_div_of_pos_denom (w1a4_mul_lt_mul_of_pos_left h2s hC) p184a_two_pos
+  exact ⟨⟨h_e1, h_e2, h_orth, h_lam_slow_pos, h_lam_lt⟩,
+         ⟨h_annih, h_E0_lt⟩,
+         h_traj,
+         h_energy_cross⟩
+
+end M184Wave1BottomUpDynamicsAndMpemba
+
 end AxiomaticCircuits

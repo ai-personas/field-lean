@@ -3837,7 +3837,6 @@ theorem m166_gyrator_zero_power_tellegen_stock_bridge
         ← add_assoc]
   rw [hsq, h4x, add_comm, add_sub_cancel]
 
-#print axioms m166_gyrator_zero_power_tellegen_stock_bridge
 
 end M166DualLyapunovGyratorRLCTURBreachModule
 
@@ -4689,11 +4688,6 @@ theorem m167_sig2Bath1_is_unique_lyapunov_solution
     rw [hEq]
     exact m167_lyapunov_solution_bath1_exact P th1 hG1 hG2 hC1 hC2
 
-#print axioms m167_lyapunov_solution_equilibrium_equipartition
-#print axioms m167_equilibrium_positive_definite_and_chiral_angular_momentum
-#print axioms m167_lyapunov_solution_bath1_exact
-#print axioms m167_lyapunov_2x2_homogeneous_uniqueness
-#print axioms m167_sig2Bath1_is_unique_lyapunov_solution
 
 
 /-- Theorem 2 (`m167_two_port_universal_isothermal_circulation_nogo`):
@@ -29386,7 +29380,6 @@ theorem m174_parametric_threshold_damping_dichotomy
   rw [sub_add_cancel, zero_add] at h1
   exact h1
 
-#print axioms m174_parametric_threshold_damping_dichotomy
 
 -- Wave-5 Discrete Floquet Monodromy Matrix & Gain Threshold
 
@@ -29489,11 +29482,291 @@ theorem m174_parametric_monodromy_gain_threshold_iff
       exact lt_of_sub_pos hmul
     exact OrderedField.lt_trans hA hB
 
-#print axioms m174_parametric_monodromy_gain_threshold_iff
 
 
 
 end M174ParametricSelfStartVsClosedBackActionModule
 
+section W07BottomUpFinProbSpaceTURAudit
+
+variable {F : Type u} [OrderedField F]
+
+/-- Constructive finite probability space over `Ω` discrete outcomes with nonnegative weights
+    summing exactly to `1`. -/
+structure W07FinProbSpace (F : Type u) [OrderedField F] (Ω : Nat) where
+  prob : Fin Ω → F
+  prob_nonneg : ∀ ω : Fin Ω, (0 : F) ≤ prob ω
+  prob_sum_one : finSum Ω prob = 1
+
+/-- Finite expectation operator `𝔼[X] = ∑_ω p(ω) X(ω)`. -/
+def w07_expect {Ω : Nat} (P : W07FinProbSpace F Ω) (X : Fin Ω → F) : F :=
+  finSum Ω (fun ω => P.prob ω * X ω)
+
+/-- Finite variance operator `Var[X] = 𝔼[(X - 𝔼[X])²]`. -/
+def w07_variance {Ω : Nat} (P : W07FinProbSpace F Ω) (X : Fin Ω → F) : F :=
+  let mu := w07_expect P X
+  w07_expect P (fun ω => sq (X ω - mu))
+
+/-- Finite covariance operator `Cov[X, Y] = 𝔼[(X - 𝔼[X])(Y - 𝔼[Y])]`. -/
+def w07_covar {Ω : Nat} (P : W07FinProbSpace F Ω) (X Y : Fin Ω → F) : F :=
+  let muX := w07_expect P X
+  let muY := w07_expect P Y
+  w07_expect P (fun ω => (X ω - muX) * (Y ω - muY))
+
+private theorem w07_two_mul (x : F) : (2 : F) * x = x + x := by
+  show ((1 : F) + 1) * x = x + x
+  rw [add_mul, one_mul]
+
+private theorem w07_sq_sub (a b : F) :
+    sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
+  unfold sq
+  rw [sub_mul, mul_sub, mul_sub, mul_comm b a, w07_two_mul]
+  calc (a * a - a * b) - (a * b - b * b)
+      = (a * a + -(a * b)) + -(a * b + -(b * b)) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+    _ = (a * a + -(a * b)) + (-(a * b) + b * b) := by
+          rw [neg_add, neg_neg]
+    _ = a * a + (-(a * b) + (-(a * b) + b * b)) := add_assoc _ _ _
+    _ = a * a + ((-(a * b) + -(a * b)) + b * b) := by
+          rw [(add_assoc (-(a * b)) (-(a * b)) (b * b)).symm]
+    _ = (a * a + (-(a * b) + -(a * b))) + b * b := (add_assoc _ _ _).symm
+    _ = (a * a + -(a * b + a * b)) + b * b := by rw [← neg_add]
+    _ = (a * a - (a * b + a * b)) + b * b := by rw [← sub_eq_add_neg]
+
+private theorem w07_expect_const {Ω : Nat} (P : W07FinProbSpace F Ω) (c : F) :
+    w07_expect P (fun _ => c) = c := by
+  unfold w07_expect
+  rw [finSum_mul_right c Ω P.prob, P.prob_sum_one, one_mul]
+
+private theorem w07_expect_add {Ω : Nat} (P : W07FinProbSpace F Ω) (X Y : Fin Ω → F) :
+    w07_expect P (fun ω => X ω + Y ω) = w07_expect P X + w07_expect P Y := by
+  unfold w07_expect
+  rw [finSum_congr (fun ω => mul_add (P.prob ω) (X ω) (Y ω)), finSum_add]
+
+private theorem w07_expect_sub {Ω : Nat} (P : W07FinProbSpace F Ω) (X Y : Fin Ω → F) :
+    w07_expect P (fun ω => X ω - Y ω) = w07_expect P X - w07_expect P Y := by
+  unfold w07_expect
+  rw [finSum_congr (fun ω => mul_sub (P.prob ω) (X ω) (Y ω)), finSum_sub]
+
+private theorem w07_expect_scale {Ω : Nat} (P : W07FinProbSpace F Ω) (c : F) (X : Fin Ω → F) :
+    w07_expect P (fun ω => c * X ω) = c * w07_expect P X := by
+  unfold w07_expect
+  rw [finSum_congr (fun ω => by
+    rw [← mul_assoc, mul_comm (P.prob ω) c, mul_assoc])]
+  exact mul_finSum Ω c (fun ω => P.prob ω * X ω)
+
+private theorem w07_expect_nonneg {Ω : Nat} (P : W07FinProbSpace F Ω) (X : Fin Ω → F)
+    (hX : ∀ ω : Fin Ω, (0 : F) ≤ X ω) :
+    (0 : F) ≤ w07_expect P X :=
+  finSum_nonneg Ω (fun ω => P.prob ω * X ω) (fun ω => mul_nonneg (P.prob_nonneg ω) (hX ω))
+
+private theorem w07_sub_pos_of_lt {a b : F} (h : a < b) : (0 : F) < b - a := by
+  have h1 := OrderedField.add_lt_add_left h (-a)
+  rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h1
+  exact h1
+
+private theorem w07_lt_of_sub_pos {a b : F} (h : (0 : F) < b - a) : a < b := by
+  have h1 := OrderedField.add_lt_add_left h a
+  rw [add_zero, add_comm a (b - a), sub_add_cancel] at h1
+  exact h1
+
+private theorem w07_mul_le_mul_of_nonneg_right {a b c : F} (h : a ≤ b) (hc : (0 : F) ≤ c) :
+    a * c ≤ b * c := by
+  rcases (le_iff_lt_or_eq a b).mp h with hlt | rfl
+  · rcases (le_iff_lt_or_eq 0 c).mp hc with hcp | rfl
+    · have hd : (0 : F) < (b - a) * c := OrderedField.mul_pos (w07_sub_pos_of_lt hlt) hcp
+      rw [sub_mul] at hd
+      exact le_of_lt (w07_lt_of_sub_pos hd)
+    · rw [mul_zero, mul_zero]; exact le_refl 0
+  · exact le_refl _
+
+private theorem w07_le_of_sub_nonneg {a b : F} (h : (0 : F) ≤ b - a) : a ≤ b := by
+  rcases (le_iff_lt_or_eq 0 (b - a)).mp h with hlt | heq
+  · exact le_of_lt (w07_lt_of_sub_pos hlt)
+  · exact (le_iff_lt_or_eq a b).mpr (Or.inr ((sub_eq_zero_iff.mp heq.symm).symm))
+
+private theorem w07_prob_cauchy_schwarz {Ω : Nat} (P : W07FinProbSpace F Ω)
+    (U V : Fin Ω → F) :
+    sq (w07_expect P (fun ω => U ω * V ω)) ≤
+      w07_expect P (fun ω => sq (U ω)) * w07_expect P (fun ω => sq (V ω)) := by
+  let a := w07_expect P (fun ω => sq (U ω))
+  let b := w07_expect P (fun ω => U ω * V ω)
+  let c := w07_expect P (fun ω => sq (V ω))
+  have ha_nonneg : (0 : F) ≤ a := w07_expect_nonneg P _ (fun ω => sq_nonneg (U ω))
+  have h_quad : ∀ t : F, (0 : F) ≤ (a * sq t - (2 : F) * (b * t)) + c := by
+    intro t
+    have h0 : (0 : F) ≤ w07_expect P (fun ω => sq (V ω - t * U ω)) :=
+      w07_expect_nonneg P _ (fun ω => sq_nonneg _)
+    have hexp : w07_expect P (fun ω => sq (V ω - t * U ω)) =
+        (a * sq t - (2 : F) * (b * t)) + c := by
+      have h_pt : ∀ ω : Fin Ω,
+          sq (V ω - t * U ω) =
+            (sq (V ω) - (2 : F) * (t * (U ω * V ω))) + sq t * sq (U ω) := by
+        intro ω
+        rw [w07_sq_sub (V ω) (t * U ω)]
+        congr 1
+        · congr 1
+          congr 1
+          rw [mul_comm (V ω) (t * U ω), mul_assoc, mul_comm (U ω) (V ω)]
+        · unfold sq; exact mul_mul_mul_comm t (U ω) t (U ω)
+      rw [show w07_expect P (fun ω => sq (V ω - t * U ω)) =
+              w07_expect P (fun ω => (sq (V ω) - (2 : F) * (t * (U ω * V ω))) + sq t * sq (U ω))
+            from by unfold w07_expect; exact finSum_congr (fun ω => by rw [h_pt ω])]
+      rw [w07_expect_add, w07_expect_sub,
+          w07_expect_scale P (2 : F), w07_expect_scale P t, w07_expect_scale P (sq t)]
+      show (c - (2 : F) * (t * b)) + sq t * a = (a * sq t - (2 : F) * (b * t)) + c
+      rw [mul_comm t b, mul_comm (sq t) a]
+      calc (c - (2 : F) * (b * t)) + a * sq t
+          = (c + -((2 : F) * (b * t))) + a * sq t := by rw [sub_eq_add_neg]
+        _ = c + (-((2 : F) * (b * t)) + a * sq t) := add_assoc _ _ _
+        _ = c + (a * sq t + -((2 : F) * (b * t))) := by rw [add_comm (-((2 : F) * (b * t)))]
+        _ = (a * sq t + -((2 : F) * (b * t))) + c := add_comm _ _
+        _ = (a * sq t - (2 : F) * (b * t)) + c := by rw [← sub_eq_add_neg]
+    rw [hexp] at h0
+    exact h0
+  rcases (le_iff_lt_or_eq 0 a).mp ha_nonneg with ha_pos | ha_zero
+  · have ha_nz : a ≠ 0 := ne_of_gt ha_pos
+    have hq := h_quad (b / a)
+    have h_eval : (a * sq (b / a) - (2 : F) * (b * (b / a))) + c =
+        c - sq b / a := by
+      have h1 : a * sq (b / a) = sq b / a := by
+        unfold sq
+        rw [div_eq_mul_inv b a, mul_mul_mul_comm b (inv a) b (inv a),
+            ← mul_assoc a (b * b) (inv a * inv a),
+            mul_comm a (b * b), mul_assoc (b * b) a (inv a * inv a),
+            ← mul_assoc a (inv a) (inv a), mul_inv_cancel ha_nz, one_mul,
+            ← div_eq_mul_inv]
+      have h2 : b * (b / a) = sq b / a := by
+        unfold sq; rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
+      rw [h1, h2, w07_two_mul, sub_eq_add_neg (sq b / a),
+          neg_add (sq b / a) (sq b / a), ← add_assoc,
+          add_neg_cancel, zero_add, add_comm, ← sub_eq_add_neg]
+    rw [h_eval] at hq
+    have h_le : sq b / a ≤ c := w07_le_of_sub_nonneg hq
+    have h_mul := w07_mul_le_mul_of_nonneg_right h_le (le_of_lt ha_pos)
+    rw [div_mul_cancel (sq b) ha_nz, mul_comm c a] at h_mul
+    exact h_mul
+  · have h_b_zero : b = 0 := by
+      rcases OrderedField.lt_trichotomy b 0 with hneg | heq | hpos
+      · have h2b_neg : (2 : F) * b < 0 := by
+          have h1 := OrderedField.mul_pos two_pos (neg_pos_of_neg hneg)
+          rw [mul_neg] at h1
+          have h2 := OrderedField.add_lt_add_left h1 ((2 : F) * b)
+          rw [add_neg_cancel] at h2
+          exact (add_zero ((2 : F) * b)) ▸ h2
+        have h2b_nz : (2 : F) * b ≠ 0 := ne_of_lt h2b_neg
+        have hlt1 : (-1 : F) < 0 := by
+          have h := OrderedField.add_lt_add_left OrderedField.zero_lt_one (-1 : F)
+          rw [add_zero, neg_add_cancel] at h
+          exact h
+        have hq' := h_quad ((c + 1) / ((2 : F) * b))
+        rw [← ha_zero, zero_mul, zero_sub] at hq'
+        have h_simp' : -((2 : F) * (b * ((c + 1) / ((2 : F) * b)))) + c = -1 := by
+          rw [← mul_assoc, mul_div_cancel_left (c + 1) h2b_nz,
+              neg_add c 1, add_assoc (-c) (-1) c, add_comm (-1) c,
+              ← add_assoc (-c) c (-1), neg_add_cancel, zero_add]
+        rw [h_simp'] at hq'
+        rcases (le_iff_lt_or_eq 0 (-1 : F)).mp hq' with hl | he
+        · exact absurd (OrderedField.lt_trans hl hlt1) (OrderedField.lt_irrefl 0)
+        · rw [he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (-1 : F))
+      · exact heq
+      · have h2b_pos : (0 : F) < (2 : F) * b := OrderedField.mul_pos two_pos hpos
+        have h2b_nz : (2 : F) * b ≠ 0 := ne_of_gt h2b_pos
+        have hq := h_quad ((c + 1) / ((2 : F) * b))
+        rw [← ha_zero, zero_mul, zero_sub] at hq
+        have h_simp : -((2 : F) * (b * ((c + 1) / ((2 : F) * b)))) + c = -1 := by
+          rw [← mul_assoc, mul_div_cancel_left (c + 1) h2b_nz,
+              neg_add c 1, add_assoc (-c) (-1) c, add_comm (-1) c,
+              ← add_assoc (-c) c (-1), neg_add_cancel, zero_add]
+        rw [h_simp] at hq
+        have hlt1 : (-1 : F) < 0 := by
+          have h := OrderedField.add_lt_add_left OrderedField.zero_lt_one (-1 : F)
+          rw [add_zero, neg_add_cancel] at h
+          exact h
+        rcases (le_iff_lt_or_eq 0 (-1 : F)).mp hq with hl | he
+        · exact absurd (OrderedField.lt_trans hl hlt1) (OrderedField.lt_irrefl 0)
+        · rw [he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (-1 : F))
+    rw [h_b_zero, ← ha_zero, zero_mul]
+    show (0 : F) * 0 ≤ 0
+    rw [zero_mul]
+    exact le_refl 0
+
+/-- **Constructive Finite Probability Space, Variance Decomposition & Cauchy–Schwarz TUR**:
+    On any finite probability space `P : W07FinProbSpace F Ω` with actual measure `p(ω) ≥ 0`,
+    `∑ p(ω) = 1`:
+    1. **Variance Decomposition**: `Var[X] = 𝔼[X²] - (𝔼[X])²` and `0 ≤ Var[X]`,
+    2. **Probabilistic Cauchy–Schwarz**: `(Cov[J, A])² ≤ Var[J] * Var[A]`,
+    3. **Thermodynamic Uncertainty Relation (TUR) Lower Bound**: for any current observable `J`
+       and zero-mean score/entropy-production observable `A` with `𝔼[A] = 0`, `𝔼[A²] = sigma_ep > 0`,
+       and dynamical response `Cov[J, A] = 𝔼[J]`, we derive:
+       `(𝔼[J])² ≤ Var[J] * sigma_ep`, and for `𝔼[J] ≠ 0`, `1 / sigma_ep ≤ Var[J] / (𝔼[J])²`! -/
+theorem w07_finite_prob_space_covariance_and_cauchy_schwarz_tur
+    {Ω : Nat} (P : W07FinProbSpace F Ω)
+    (J A : Fin Ω → F) (sigma_ep : F)
+    (hA_mean : w07_expect P A = 0)
+    (hA_ep : w07_expect P (fun ω => sq (A ω)) = sigma_ep)
+    (h_sig_pos : (0 : F) < sigma_ep)
+    (h_resp : w07_covar P J A = w07_expect P J) :
+    (w07_variance P J = w07_expect P (fun ω => sq (J ω)) - sq (w07_expect P J) ∧
+     (0 : F) ≤ w07_variance P J) ∧
+    (sq (w07_covar P J A) ≤ w07_variance P J * w07_variance P A) ∧
+    (sq (w07_expect P J) ≤ w07_variance P J * sigma_ep ∧
+     (w07_expect P J ≠ 0 →
+       (1 : F) / sigma_ep ≤ w07_variance P J / sq (w07_expect P J))) := by
+  have h_var_decomp : ∀ X : Fin Ω → F,
+      w07_variance P X = w07_expect P (fun ω => sq (X ω)) - sq (w07_expect P X) := by
+    intro X
+    let mu := w07_expect P X
+    unfold w07_variance
+    dsimp only
+    have h_pt : ∀ ω : Fin Ω, sq (X ω - mu) = (sq (X ω) - (2 : F) * (mu * X ω)) + sq mu := by
+      intro ω
+      rw [w07_sq_sub (X ω) mu]
+      congr 1; congr 1; congr 1
+      exact mul_comm (X ω) mu
+    rw [show w07_expect P (fun ω => sq (X ω - mu)) =
+            w07_expect P (fun ω => (sq (X ω) - (2 : F) * (mu * X ω)) + sq mu)
+          from by unfold w07_expect; exact finSum_congr (fun ω => by rw [h_pt ω])]
+    rw [w07_expect_add, w07_expect_sub,
+        w07_expect_scale P (2 : F), w07_expect_scale P mu,
+        w07_expect_const P (sq mu)]
+    change (w07_expect P (fun ω => sq (X ω)) - (2 : F) * (mu * mu)) + sq mu =
+           w07_expect P (fun ω => sq (X ω)) - sq mu
+    change (w07_expect P (fun ω => sq (X ω)) - (2 : F) * sq mu) + sq mu =
+           w07_expect P (fun ω => sq (X ω)) - sq mu
+    rw [w07_two_mul, sub_eq_add_neg (w07_expect P (fun ω => sq (X ω))),
+        neg_add (sq mu) (sq mu), add_assoc, add_assoc, neg_add_cancel, add_zero,
+        ← sub_eq_add_neg]
+  have h_var_nonneg : (0 : F) ≤ w07_variance P J :=
+    w07_expect_nonneg P _ (fun ω => sq_nonneg _)
+  have h_cs : sq (w07_covar P J A) ≤ w07_variance P J * w07_variance P A :=
+    w07_prob_cauchy_schwarz P (fun ω => J ω - w07_expect P J) (fun ω => A ω - w07_expect P A)
+  have h_varA : w07_variance P A = sigma_ep := by
+    rw [h_var_decomp A, hA_ep, hA_mean]
+    show sigma_ep - (0 : F) * 0 = sigma_ep
+    rw [zero_mul, sub_zero]
+  have h_tur_mul : sq (w07_expect P J) ≤ w07_variance P J * sigma_ep := by
+    have h1 := h_cs
+    rw [h_resp, h_varA] at h1
+    exact h1
+  have h_tur_div : w07_expect P J ≠ 0 →
+      (1 : F) / sigma_ep ≤ w07_variance P J / sq (w07_expect P J) := by
+    intro hJ_nz
+    have hJ2_pos : (0 : F) < sq (w07_expect P J) := sq_pos_of_ne_zero hJ_nz
+    have h_inv_prod_pos : (0 : F) < inv (sq (w07_expect P J)) * inv sigma_ep :=
+      OrderedField.mul_pos (inv_pos hJ2_pos) (inv_pos h_sig_pos)
+    have h1 := w07_mul_le_mul_of_nonneg_right h_tur_mul (le_of_lt h_inv_prod_pos)
+    have hl : sq (w07_expect P J) * (inv (sq (w07_expect P J)) * inv sigma_ep) =
+        (1 : F) / sigma_ep := by
+      rw [← mul_assoc, mul_inv_cancel (ne_of_gt hJ2_pos), one_mul, div_eq_mul_inv, one_mul]
+    have hr : (w07_variance P J * sigma_ep) * (inv (sq (w07_expect P J)) * inv sigma_ep) =
+        w07_variance P J / sq (w07_expect P J) := by
+      rw [mul_mul_mul_comm (w07_variance P J) sigma_ep (inv (sq (w07_expect P J))) (inv sigma_ep),
+          mul_inv_cancel (ne_of_gt h_sig_pos), mul_one, ← div_eq_mul_inv]
+    rw [hl, hr] at h1
+    exact h1
+  exact ⟨⟨h_var_decomp J, h_var_nonneg⟩, h_cs, ⟨h_tur_mul, h_tur_div⟩⟩
+
+end W07BottomUpFinProbSpaceTURAudit
 
 end AxiomaticCircuits

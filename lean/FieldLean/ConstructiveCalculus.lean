@@ -2953,4 +2953,373 @@ theorem calcRealExp_equiv_ratExpLim (q : FieldLeanRat) (k : Nat) :
   rw [cc_absF_eq_ratAbs, cc_inv_fieldNatCast_eq_invSucc] at hcb
   exact hcb
 
+/-! ## Section 4a2: Full Positive-Ray Logarithm `realLnPos`, Gibbs Inequality & FTC Instantiation -/
+
+private theorem cc_le_antisymm {a b : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ a) : a = b := by
+  cases (le_iff_lt_or_eq a b).mp h1 with
+  | inl hlt1 =>
+    cases (le_iff_lt_or_eq b a).mp h2 with
+    | inl hlt2 => exact False.elim (lt_irrefl a (lt_trans hlt1 hlt2))
+    | inr heq2 => exact heq2.symm
+  | inr heq1 => exact heq1
+
+private theorem cc_lt_of_not_le {a b : FieldLeanRat} (h : ¬ a ≤ b) : b < a := by
+  cases lt_trichotomy b a with
+  | inl hlt => exact hlt
+  | inr hrest =>
+    cases hrest with
+    | inl heq => exact False.elim (h ((le_iff_lt_or_eq a b).mpr (Or.inr heq.symm)))
+    | inr hgt => exact False.elim (h ((le_iff_lt_or_eq a b).mpr (Or.inl hgt)))
+
+private theorem cc_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a := by
+  have hinv_ne : inv a ≠ 0 := by
+    intro h0
+    have h1 : a * inv a = 1 := mul_inv_cancel ha
+    rw [h0, mul_zero] at h1
+    exact ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)) h1
+  have h2 : inv a * inv (inv a) = 1 := mul_inv_cancel hinv_ne
+  have h3 := congrArg (fun t => a * t) h2
+  dsimp only at h3
+  rw [← mul_assoc, mul_inv_cancel ha, one_mul, mul_one] at h3
+  exact h3
+
+private theorem cc_inv_le_inv {a b : FieldLeanRat} (ha : 0 < a) (hab : a ≤ b) :
+    inv b ≤ inv a := by
+  have hb : 0 < b := cc_lt_of_lt_of_le ha hab
+  have h1 : inv a * (a * inv b) ≤ inv a * (b * inv b) :=
+    cc_mul_le_mul_nonneg_left (cc_mul_le_mul_nonneg_right hab (le_of_lt (inv_pos hb)))
+      (le_of_lt (inv_pos ha))
+  rw [← mul_assoc, inv_mul_cancel (ne_of_gt ha), one_mul,
+      mul_inv_cancel (ne_of_gt hb), mul_one] at h1
+  exact h1
+
+private theorem cc_natMax_eq_right {a b : Nat} (h : a ≤ b) : natMax a b = b := by
+  unfold natMax
+  exact if_pos h
+
+/-- The reciprocal of a strictly positive `CauchyReal` is strictly positive. -/
+def realInvPos_pos (x : CauchyReal) (hx : RealPos x) : RealPos (realInvPos x hx) where
+  idx := realBound x - 1
+  start := natMax hx.start (x.mod 0)
+  bound := fun n hn => by
+    have hsm : hx.start ≤ natMax hx.start n :=
+      Nat.le_trans (le_natMax_left hx.start (x.mod 0))
+        (Nat.le_trans hn (le_natMax_right hx.start n))
+    have hcm : x.mod 0 ≤ natMax hx.start n :=
+      Nat.le_trans (le_natMax_right hx.start (x.mod 0))
+        (Nat.le_trans hn (le_natMax_right hx.start n))
+    have hpos : 0 < x.seq (natMax hx.start n) :=
+      cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound _ hsm)
+    have hub : x.seq (natMax hx.start n) ≤ ratNatCast (realBound x) :=
+      cc_le_trans (le_ratAbs_self _) (realBound_spec x _ hcm)
+    have hBpos : 0 < realBound x := realBound_pos x
+    have hB_eq : (realBound x - 1) + 1 = realBound x := cc_nat_sub_add_cancel hBpos
+    have hinv := cc_inv_le_inv hpos hub
+    change invSucc (realBound x - 1) ≤ inv (x.seq (natMax hx.start n))
+    rw [invSucc_eq_inv, hB_eq]
+    exact hinv
+
+private theorem cc_realMax_congr {x₁ x₂ y₁ y₂ : CauchyReal}
+    (hx : x₁ ≈ᵣ x₂) (hy : y₁ ≈ᵣ y₂) : ccRealMax x₁ y₁ ≈ᵣ ccRealMax x₂ y₂ := by
+  intro k
+  obtain ⟨Nx, hNx⟩ := hx (2 * k + 1)
+  obtain ⟨Ny, hNy⟩ := hy (2 * k + 1)
+  refine ⟨natMax Nx Ny, fun n hn => ?_⟩
+  have h1 := hNx n (Nat.le_trans (le_natMax_left _ _) hn)
+  have h2 := hNy n (Nat.le_trans (le_natMax_right _ _) hn)
+  exact cc_le_trans (cc_ratMax_sub_le (x₁.seq n) (y₁.seq n) (x₂.seq n) (y₂.seq n))
+    (cc_le_trans (cc_add_le_add h1 h2) (by rw [invSucc_add_invSucc_eq]; exact le_refl _))
+
+private theorem cc_realMax_eq_left {x y : CauchyReal} (hyx : y ≤ᵣ x) : ccRealMax x y ≈ᵣ x := by
+  intro k
+  obtain ⟨N, hN⟩ := hyx k
+  refine ⟨N, fun n hn => ?_⟩
+  change ratAbs (ratMax (x.seq n) (y.seq n) - x.seq n) ≤ invSucc k
+  have hnn : (0 : FieldLeanRat) ≤ ratMax (x.seq n) (y.seq n) - x.seq n := by
+    have hh := cc_add_le_add_right (le_ratMax_left (x.seq n) (y.seq n)) (-x.seq n)
+    rwa [add_neg_cancel, ← sub_eq_add_neg] at hh
+  rw [ratAbs_of_nonneg hnn]
+  have hmax : ratMax (x.seq n) (y.seq n) ≤ x.seq n + invSucc k :=
+    ratMax_le_iff.mpr ⟨by
+      have hh := cc_add_le_add_left (invSucc_nonneg k) (x.seq n)
+      rwa [add_zero] at hh, hN n hn⟩
+  have hh := cc_add_le_add_right hmax (-x.seq n)
+  rwa [← sub_eq_add_neg, add_comm (x.seq n), add_assoc, add_neg_cancel, add_zero] at hh
+
+private theorem cc_realInvPos_one_eq_one : realInvPos realOne ccRealPos_one ≈ᵣ realOne :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs (inv (1 : FieldLeanRat) - 1) ≤ invSucc k
+    rw [cc_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+private theorem cc_realInvPos_invPos (x : CauchyReal) (hx : RealPos x) :
+    realInvPos (realInvPos x hx) (realInvPos_pos x hx) ≈ᵣ x := by
+  let px := realInvPos_pos x hx
+  have h1 : realMul (realInvPos (realInvPos x hx) px) (realMul (realInvPos x hx) x) ≈ᵣ x :=
+    realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _))
+      (realEquiv_trans (realMul_congr (realMul_invPos_cancel (realInvPos x hx) px)
+        (realEquiv_refl x)) (realOne_mul x))
+  have h2 : realMul (realInvPos x hx) x ≈ᵣ realOne :=
+    realEquiv_trans (realMul_comm _ _) (realMul_invPos_cancel x hx)
+  have h3 : realMul (realInvPos (realInvPos x hx) px) (realMul (realInvPos x hx) x) ≈ᵣ
+      realInvPos (realInvPos x hx) px :=
+    realEquiv_trans (realMul_congr (realEquiv_refl _) h2) (realMul_one _)
+  exact realEquiv_trans (realEquiv_symm h3) h1
+
+private theorem cc_rat_max_add_inv_max_inv {q : FieldLeanRat} (hq : 0 < q) :
+    ratMax 1 q + inv (ratMax 1 (inv q)) = 1 + q := by
+  unfold ratMax
+  cases h1 : instDecidableLeFieldLeanRat 1 q with
+  | isTrue hone_le_q =>
+    have hinv_le_one : inv q ≤ 1 := by
+      have hh := cc_inv_le_inv (OrderedField.zero_lt_one (F := FieldLeanRat)) hone_le_q
+      rwa [cc_inv_one] at hh
+    cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
+    | isTrue hone_le_inv =>
+      have heq : inv q = 1 := cc_le_antisymm hinv_le_one hone_le_inv
+      have hq1 : q = 1 := by
+        have h3 := congrArg inv heq
+        dsimp only at h3
+        rw [cc_inv_inv (ne_of_gt hq), cc_inv_one] at h3
+        exact h3
+      rw [heq, cc_inv_one, hq1]
+    | isFalse _ =>
+      rw [cc_inv_one, add_comm]
+  | isFalse hnot =>
+    have hq_lt_one : q < 1 := cc_lt_of_not_le hnot
+    have hone_le_inv : 1 ≤ inv q := by
+      have hh := cc_inv_le_inv hq (le_of_lt hq_lt_one)
+      rwa [cc_inv_one] at hh
+    cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
+    | isTrue _ =>
+      rw [cc_inv_inv (ne_of_gt hq)]
+    | isFalse h2n => exact False.elim (h2n hone_le_inv)
+
+private theorem cc_realMax_add_inv_realMax_inv (x : CauchyReal) (hx : RealPos x) :
+    realAdd (ccRealMax realOne x)
+      (realInvPos (ccRealMax realOne (realInvPos x hx))
+        (ccRealMaxPos realOne ccRealPos_one (realInvPos x hx))) ≈ᵣ
+    realAdd realOne x := by
+  intro k
+  refine ⟨hx.start, fun n hn => ?_⟩
+  have hpos : 0 < x.seq n := cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
+  have hmax_n : natMax hx.start n = n := cc_natMax_eq_right hn
+  have hmax0 : natMax 0 n = n := cc_natMax_eq_right (Nat.zero_le n)
+  change ratAbs ((ratMax 1 (x.seq n) + inv (ratMax 1 (inv (x.seq (natMax hx.start (natMax 0 n)))))) -
+    (1 + x.seq n)) ≤ invSucc k
+  rw [hmax0, hmax_n, cc_rat_max_add_inv_max_inv hpos, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+/-- Setoid congruence for `realLn`: `x ≈ᵣ y → realLn x hx ≈ᵣ realLn y hy`. -/
+theorem realLn_congr {x y : CauchyReal} (hx : realOne ≤ᵣ x) (hy : realOne ≤ᵣ y)
+    (hxy : x ≈ᵣ y) : realLn x hx ≈ᵣ realLn y hy := by
+  unfold realLn
+  let f := realInvFrom realOne ccRealPos_one
+  refine realEquiv_of_tendsto (s := riemannSum f realOne x)
+    (fun k => ⟨_, fun N hN => constructiveIntegral_tendsto hx _ k N hN⟩)
+    (fun k => ⟨_, fun N hN => ?_⟩)
+  have hstep : stepSize realOne x N ≈ᵣ stepSize realOne y N :=
+    realMul_congr (realSub_congr hxy (realEquiv_refl _)) (realEquiv_refl _)
+  have hgp : ∀ i, i < N + 1 →
+      f (gridPoint realOne x N i) ≈ᵣ f (gridPoint realOne y N i) :=
+    fun i _ => realInvFrom_congr realOne ccRealPos_one
+      (realAdd_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hstep))
+  have hsum : riemannSum f realOne x N ≈ᵣ riemannSum f realOne y N := by
+    unfold riemannSum
+    exact realMul_congr (cc_realSum_congr_lt (N + 1) hgp) hstep
+  exact realLe_congr (realEquiv_symm (realAbs_congr (realSub_congr hsum (realEquiv_refl _))))
+    (realEquiv_refl _) (constructiveIntegral_tendsto hy _ k N hN)
+
+/-- **Constructive Natural Logarithm on the ENTIRE Positive Real Ray `(0, ∞)`**.
+    Defined via the 100% constructive, case-split-free Bishop–Bridges formula:
+    `realLnPos x hx := ln(max(1, x)) - ln(max(1, 1/x))`.
+    Requires ZERO decidability assumptions and ZERO `Classical.choice`. -/
+def realLnPos (x : CauchyReal) (hx : RealPos x) : CauchyReal :=
+  realSub
+    (realLn (ccRealMax realOne x) (cc_le_realMax_left realOne x))
+    (realLn (ccRealMax realOne (realInvPos x hx)) (cc_le_realMax_left realOne (realInvPos x hx)))
+
+/-- **`realLnPos 1 ≈ᵣ 0`**. -/
+theorem realLnPos_one : realLnPos realOne ccRealPos_one ≈ᵣ realZero := by
+  unfold realLnPos
+  have h1 : realLn (ccRealMax realOne realOne) (cc_le_realMax_left realOne realOne) ≈ᵣ
+      realLn realOne (realLe_refl realOne) :=
+    realLn_congr _ _ (cc_realMax_eq_right (realLe_refl realOne))
+  have h2 : realLn (ccRealMax realOne (realInvPos realOne ccRealPos_one))
+        (cc_le_realMax_left realOne (realInvPos realOne ccRealPos_one)) ≈ᵣ
+      realLn realOne (realLe_refl realOne) :=
+    realLn_congr _ _ (cc_realMax_eq_left (realLe_of_equiv cc_realInvPos_one_eq_one))
+  exact realEquiv_trans (realSub_congr h1 h2) (cc_realSub_self _)
+
+/-- Agreement on `[1, ∞)`: `realLnPos x hx ≈ᵣ realLn x hx1` for `realOne ≤ᵣ x`. -/
+theorem realLnPos_eq_realLn_of_ge_one {x : CauchyReal} (hx : RealPos x)
+    (hx1 : realOne ≤ᵣ x) : realLnPos x hx ≈ᵣ realLn x hx1 := by
+  unfold realLnPos
+  have h1 : realLn (ccRealMax realOne x) (cc_le_realMax_left realOne x) ≈ᵣ realLn x hx1 :=
+    realLn_congr _ _ (cc_realMax_eq_right hx1)
+  have hinv_le : realInvPos x hx ≤ᵣ realOne :=
+    realLe_congr (realEquiv_refl _) cc_realInvPos_one_eq_one
+      (cc_realInvPos_antitone ccRealPos_one hx hx1)
+  have h2 : realLn (ccRealMax realOne (realInvPos x hx))
+        (cc_le_realMax_left realOne (realInvPos x hx)) ≈ᵣ realZero :=
+    realEquiv_trans (realLn_congr _ (realLe_refl realOne) (cc_realMax_eq_left hinv_le)) realLn_one
+  exact realEquiv_trans (realSub_congr h1 h2) (realSub_zero (realLn x hx1))
+
+/-- **Reciprocal law on all `(0, ∞)`**: `realLnPos (1/x) ≈ᵣ -realLnPos x`. -/
+theorem realLnPos_inv (x : CauchyReal) (hx : RealPos x) :
+    realLnPos (realInvPos x hx) (realInvPos_pos x hx) ≈ᵣ realNeg (realLnPos x hx) := by
+  unfold realLnPos
+  have h2 : realLn (ccRealMax realOne (realInvPos (realInvPos x hx) (realInvPos_pos x hx)))
+        (cc_le_realMax_left realOne _) ≈ᵣ
+      realLn (ccRealMax realOne x) (cc_le_realMax_left realOne x) :=
+    realLn_congr _ _ (cc_realMax_congr (realEquiv_refl realOne) (cc_realInvPos_invPos x hx))
+  refine realEquiv_trans (realSub_congr (realEquiv_refl _) h2) (fun k => ⟨0, fun n _ => ?_⟩)
+  change ratAbs ((((realLn (ccRealMax realOne (realInvPos x hx)) _).seq n -
+    (realLn (ccRealMax realOne x) _).seq n)) -
+    (-((realLn (ccRealMax realOne x) _).seq n -
+       (realLn (ccRealMax realOne (realInvPos x hx)) _).seq n))) ≤ invSucc k
+  rw [sub_eq_add_neg ((realLn (ccRealMax realOne x) _).seq n), cc_neg_add_rev, neg_neg,
+      add_comm, ← sub_eq_add_neg, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+/-- Lower bound `1 - 1/b ≤ ln(b)` for all `b ≥ᵣ 1` with positivity witness `pb : RealPos b`,
+    since `1/b ≤ 1/t` on `[1, b]`. -/
+theorem realLn_ge_one_sub_inv (b : CauchyReal) (hb : realOne ≤ᵣ b) (pb : RealPos b) :
+    realSub realOne (realInvPos b pb) ≤ᵣ realLn b hb := by
+  let invB := realInvPos b pb
+  have hmono : constructiveIntegral (fun _ => invB) realOne b hb
+        (const_uniformlyContinuousOn invB realOne b) ≤ᵣ
+      constructiveIntegral (realInvFrom realOne ccRealPos_one) realOne b hb
+        (realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne b (realLe_refl realOne)) :=
+    constructiveIntegral_mono hb _ _ (fun t _ htb => by
+      have hmax_le : ccRealMax realOne t ≤ᵣ b := by
+        intro k
+        obtain ⟨N1, hN1⟩ := hb k
+        obtain ⟨N2, hN2⟩ := htb k
+        refine ⟨natMax N1 N2, fun n hn =>
+          ratMax_le_iff.mpr ⟨hN1 n (Nat.le_trans (le_natMax_left _ _) hn),
+                             hN2 n (Nat.le_trans (le_natMax_right _ _) hn)⟩⟩
+      exact cc_realInvPos_antitone (ccRealMaxPos realOne ccRealPos_one t) pb hmax_le)
+  have hconst : constructiveIntegral (fun _ => invB) realOne b hb
+        (const_uniformlyContinuousOn invB realOne b) ≈ᵣ
+      realSub realOne invB := by
+    have h1 := constructiveIntegral_const invB realOne b hb
+    have h2 : realMul invB (realSub b realOne) ≈ᵣ realSub realOne invB :=
+      realEquiv_trans (fun j => ⟨0, fun n _ => by
+        change ratAbs (invB.seq n * (b.seq n - 1) - (invB.seq n * b.seq n - invB.seq n)) ≤ invSucc j
+        rw [cc_mul_sub_expand, mul_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩)
+        (realSub_congr (realEquiv_trans (realMul_comm invB b) (realMul_invPos_cancel b pb))
+          (realEquiv_refl invB))
+    exact realEquiv_trans h1 h2
+  exact realLe_congr hconst (realEquiv_refl _) hmono
+
+/-- **Fundamental Gibbs Inequality on the ENTIRE Positive Real Ray `(0, ∞)`**:
+    `realLnPos x hx ≤ᵣ x - 1` for EVERY `x > 0`, proved constructively with ZERO case-splitting
+    on `x ≤ 1 ∨ 1 ≤ x` using `ln(a) ≤ a - 1`, `ln(b) ≥ 1 - 1/b`, and `a + 1/b ≈ᵣ 1 + x`. -/
+theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
+    realLnPos x hx ≤ᵣ realSub x realOne := by
+  let a := ccRealMax realOne x
+  let b := ccRealMax realOne (realInvPos x hx)
+  have ha : realOne ≤ᵣ a := cc_le_realMax_left realOne x
+  have hb : realOne ≤ᵣ b := cc_le_realMax_left realOne (realInvPos x hx)
+  let pI : RealPos b := ccRealMaxPos realOne ccRealPos_one (realInvPos x hx)
+  have h1 : realLn a ha ≤ᵣ realSub a realOne := realLn_le_sub_one a ha
+  have h2 : realNeg (realLn b hb) ≤ᵣ realSub (realInvPos b pI) realOne := by
+    have hge := realLn_ge_one_sub_inv b hb pI
+    have hneg : realNeg (realLn b hb) ≤ᵣ realNeg (realSub realOne (realInvPos b pI)) :=
+      fun k => by
+        obtain ⟨N, hN⟩ := hge k
+        refine ⟨N, fun n hn => ?_⟩
+        change -(realLn b hb).seq n ≤ -(1 - (realInvPos b pI).seq n) + invSucc k
+        have hh := cc_add_le_add_right (hN n hn) (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n))
+        have hl : (1 - (realInvPos b pI).seq n) + (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n)) =
+            -(realLn b hb).seq n := by
+          rw [add_comm (-(realLn b hb).seq n), ← add_assoc, add_neg_cancel, zero_add]
+        have hr : ((realLn b hb).seq n + invSucc k) + (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n)) =
+            -(1 - (realInvPos b pI).seq n) + invSucc k := by
+          rw [add_comm ((realLn b hb).seq n), add_assoc (invSucc k), ← add_assoc ((realLn b hb).seq n),
+              add_neg_cancel, zero_add, add_comm]
+        rwa [hl, hr] at hh
+    exact realLe_congr (realEquiv_refl _) (fun q => ⟨0, fun n _ => by
+      change ratAbs (-(1 - (realInvPos b pI).seq n) - ((realInvPos b pI).seq n - 1)) ≤ invSucc q
+      rw [sub_eq_add_neg, cc_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg, sub_self, ratAbs_zero]
+      exact invSucc_nonneg q⟩) hneg
+  have hsum : realLnPos x hx ≤ᵣ realAdd (realSub a realOne) (realSub (realInvPos b pI) realOne) := by
+    unfold realLnPos
+    exact realLe_congr (fun q => ⟨0, fun n _ => by
+      change ratAbs (((realLn a ha).seq n + -(realLn b hb).seq n) -
+        ((realLn a ha).seq n - (realLn b hb).seq n)) ≤ invSucc q
+      rw [← sub_eq_add_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩)
+      (realEquiv_refl _) (realAdd_le_add h1 h2)
+  have hrhs : realAdd (realSub a realOne) (realSub (realInvPos b pI) realOne) ≈ᵣ realSub x realOne := by
+    have hs1 : realAdd (realSub a realOne) (realSub (realInvPos b pI) realOne) ≈ᵣ
+        realSub (realAdd a (realInvPos b pI)) (realAdd realOne realOne) :=
+      fun q => ⟨0, fun n _ => by
+        change ratAbs (((a.seq n - 1) + ((realInvPos b pI).seq n - 1)) -
+          ((a.seq n + (realInvPos b pI).seq n) - (1 + 1))) ≤ invSucc q
+        have heq : (a.seq n - 1) + ((realInvPos b pI).seq n - 1) =
+            (a.seq n + (realInvPos b pI).seq n) - (1 + 1) := by
+          rw [sub_eq_add_neg (a.seq n) 1, sub_eq_add_neg ((realInvPos b pI).seq n) 1,
+              sub_eq_add_neg (a.seq n + (realInvPos b pI).seq n) (1 + 1), cc_neg_add_rev,
+              add_assoc (a.seq n), add_comm (-1 : FieldLeanRat), add_assoc ((realInvPos b pI).seq n),
+              ← add_assoc (a.seq n)]
+        rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
+    have hs2 := realSub_congr (cc_realMax_add_inv_realMax_inv x hx) (realEquiv_refl (realAdd realOne realOne))
+    have hs3 : realSub (realAdd realOne x) (realAdd realOne realOne) ≈ᵣ realSub x realOne :=
+      fun q => ⟨0, fun n _ => by
+        change ratAbs (((1 + x.seq n) - (1 + 1)) - (x.seq n - 1)) ≤ invSucc q
+        have heq : (1 + x.seq n) - (1 + 1) = x.seq n - 1 := by
+          rw [sub_eq_add_neg, cc_neg_add_rev, add_comm (1 : FieldLeanRat) (x.seq n),
+              add_assoc (x.seq n), ← add_assoc (1 : FieldLeanRat), add_neg_cancel, zero_add,
+              ← sub_eq_add_neg]
+        rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
+    exact realEquiv_trans hs1 (realEquiv_trans hs2 hs3)
+  exact realLe_congr (realEquiv_refl _) hrhs hsum
+
+/-- **Unrestricted Positive-Temperature Clausius Entropy Difference**
+    `ΔS(T₁, T₂) = ln(T₂) - ln(T₁)` for ANY strictly positive temperatures `T₁, T₂ > 0`,
+    including cooling (`T₂ < T₁`) and sub-unit temperatures (`T₁, T₂ < 1`). -/
+def clausiusEntropyDiff (T₁ T₂ : CauchyReal) (hT₁ : RealPos T₁) (hT₂ : RealPos T₂) : CauchyReal :=
+  realSub (realLnPos T₂ hT₂) (realLnPos T₁ hT₁)
+
+/-- Exact path additivity of Clausius entropy across ANY three positive temperatures `T₁, T₂, T₃ > 0`. -/
+theorem clausius_entropy_all_pos_temps_add (T₁ T₂ T₃ : CauchyReal)
+    (hT₁ : RealPos T₁) (hT₂ : RealPos T₂) (hT₃ : RealPos T₃) :
+    realAdd (clausiusEntropyDiff T₁ T₂ hT₁ hT₂) (clausiusEntropyDiff T₂ T₃ hT₂ hT₃) ≈ᵣ
+      clausiusEntropyDiff T₁ T₃ hT₁ hT₃ := by
+  unfold clausiusEntropyDiff
+  intro k; refine ⟨0, fun n _ => ?_⟩
+  change ratAbs ((((realLnPos T₂ hT₂).seq n - (realLnPos T₁ hT₁).seq n) +
+    ((realLnPos T₃ hT₃).seq n - (realLnPos T₂ hT₂).seq n)) -
+    ((realLnPos T₃ hT₃).seq n - (realLnPos T₁ hT₁).seq n)) ≤ invSucc k
+  have heq : ((realLnPos T₂ hT₂).seq n - (realLnPos T₁ hT₁).seq n) +
+      ((realLnPos T₃ hT₃).seq n - (realLnPos T₂ hT₂).seq n) =
+      (realLnPos T₃ hT₃).seq n - (realLnPos T₁ hT₁).seq n := by
+    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
+        add_comm ((realLnPos T₂ hT₂).seq n), add_assoc (-(realLnPos T₁ hT₁).seq n),
+        add_comm ((realLnPos T₃ hT₃).seq n), ← add_assoc ((realLnPos T₂ hT₂).seq n),
+        add_neg_cancel, zero_add, add_comm]
+  rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg k
+
+/-- Exact cycle vanishing of Clausius entropy for ANY two positive temperatures `T₁, T₂ > 0`. -/
+theorem clausius_entropy_all_pos_temps_cycle (T₁ T₂ : CauchyReal)
+    (hT₁ : RealPos T₁) (hT₂ : RealPos T₂) :
+    realAdd (clausiusEntropyDiff T₁ T₂ hT₁ hT₂) (clausiusEntropyDiff T₂ T₁ hT₂ hT₁) ≈ᵣ
+      realZero :=
+  realEquiv_trans (clausius_entropy_all_pos_temps_add T₁ T₂ T₁ hT₁ hT₂ hT₁)
+    (cc_realSub_self (realLnPos T₁ hT₁))
+
+/-- Explicit zero-axiom instantiation of `ftc_constructive` on the identity antiderivative:
+    `∫_a^b 1 dt ≈ᵣ b - a`. -/
+theorem ftc_constructive_id {a b : CauchyReal} (hab : a ≤ᵣ b) :
+    constructiveIntegral (fun _ => realOne) a b hab (const_uniformlyContinuousOn realOne a b) ≈ᵣ
+      realSub b a :=
+  ftc_constructive hab (hasUniformDeriv_id a b) (const_uniformlyContinuousOn realOne a b)
+
+/-- Explicit zero-axiom instantiation of `ftc_constructive` on a constant antiderivative:
+    `∫_a^b 0 dt ≈ᵣ c - c`. -/
+theorem ftc_constructive_const (c : CauchyReal) {a b : CauchyReal} (hab : a ≤ᵣ b) :
+    constructiveIntegral (fun _ => realZero) a b hab (const_uniformlyContinuousOn realZero a b) ≈ᵣ
+      realSub c c :=
+  ftc_constructive hab (hasUniformDeriv_const c a b) (const_uniformlyContinuousOn realZero a b)
+
 end AxiomaticCircuits

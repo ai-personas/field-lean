@@ -12357,5 +12357,290 @@ theorem invented_ahd_true_boltzmann_integer_conductance_reversal_and_vortex_witn
 
 end ArithmeticHarmonicDeterminantInversionModule
 
+section W05BottomUpArtinBraidAndDowellAudit
+
+variable {F : Type u} [OrderedField F]
+
+/-- Parametric `n`-strand Burau/braid generator `σ_i(t)` acting by the invertible `2 × 2` block
+    `[[1 - t, t], [1, 0]]` on adjacent strands `(i, i + 1)` and as the identity on all other strands. -/
+def w05_braidGen (n : Nat) (t : F) (i : Fin n) (v : Fin n → F) : Fin n → F :=
+  fun k =>
+    if h : i.val + 1 < n then
+      if k.val = i.val then
+        ((1 : F) - t) * v i + t * v ⟨i.val + 1, h⟩
+      else if k.val = i.val + 1 then
+        v i
+      else
+        v k
+    else
+      v k
+
+/-- **Parametric `n`-Strand Artin Braid Yang–Baxter & Far Commutativity Theorem**:
+    For ANY strand count `n : Nat` and ANY parameter `t : F`:
+    1. **Yang–Baxter Braid Relation**: if `i + 2 < n`, then
+       `σ_i(t) (σ_{i+1}(t) (σ_i(t) v)) k = σ_{i+1}(t) (σ_i(t) (σ_{i+1}(t) v)) k` for all `v, k`.
+    2. **Far Braid Commutativity**: if `i + 1 < j` and `j + 1 < n`, then
+       `σ_i(t) (σ_j(t) v) k = σ_j(t) (σ_i(t) v) k` for all `v, k`. -/
+theorem w05_artin_braid_n_strand_yang_baxter_and_far_commutativity
+    (n : Nat) (t : F) :
+    (∀ (i : Nat) (hi : i + 2 < n) (v : Fin n → F) (k : Fin n),
+      let fi  : Fin n := ⟨i, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hi)⟩
+      let fi1 : Fin n := ⟨i + 1, Nat.lt_of_succ_lt hi⟩
+      w05_braidGen n t fi (w05_braidGen n t fi1 (w05_braidGen n t fi v)) k =
+      w05_braidGen n t fi1 (w05_braidGen n t fi (w05_braidGen n t fi1 v)) k) ∧
+    (∀ (i j : Nat) (hij : i + 1 < j) (hj : j + 1 < n) (v : Fin n → F) (k : Fin n),
+      let fi : Fin n := ⟨i, Nat.lt_trans hij (Nat.lt_of_succ_lt hj)⟩
+      let fj : Fin n := ⟨j, Nat.lt_of_succ_lt hj⟩
+      w05_braidGen n t fi (w05_braidGen n t fj v) k =
+      w05_braidGen n t fj (w05_braidGen n t fi v) k) := by
+  have h_eval_at_eq : ∀ (f : Fin n) (hf : f.val + 1 < n) (w : Fin n → F),
+      w05_braidGen n t f w f = ((1 : F) - t) * w f + t * w ⟨f.val + 1, hf⟩ := by
+    intro f hf w
+    unfold w05_braidGen
+    rw [dif_pos hf, if_pos rfl]
+  have h_eval_at_succ : ∀ (f : Fin n) (hf : f.val + 1 < n) (w : Fin n → F),
+      w05_braidGen n t f w ⟨f.val + 1, hf⟩ = w f := by
+    intro f hf w
+    unfold w05_braidGen
+    rw [dif_pos hf]
+    have hne : f.val + 1 ≠ f.val := Nat.ne_of_gt (Nat.lt_succ_self f.val)
+    rw [if_neg hne, if_pos rfl]
+  have h_eval_other : ∀ (f k : Fin n) (hf : f.val + 1 < n) (w : Fin n → F),
+      k.val ≠ f.val → k.val ≠ f.val + 1 → w05_braidGen n t f w k = w k := by
+    intro f k hf w h1 h2
+    unfold w05_braidGen
+    rw [dif_pos hf, if_neg h1, if_neg h2]
+  constructor
+  · intro i hi v k
+    dsimp only
+    have hi0 : i < n := Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hi)
+    have hi1 : i + 1 < n := Nat.lt_of_succ_lt hi
+    let fi  : Fin n := ⟨i, hi0⟩
+    let fi1 : Fin n := ⟨i + 1, hi1⟩
+    let fi2 : Fin n := ⟨i + 2, hi⟩
+    have hfi_s : fi.val + 1 < n := hi1
+    have hfi1_s : fi1.val + 1 < n := hi
+    have h_i_ne_i1 : i ≠ i + 1 := Nat.ne_of_lt (Nat.lt_succ_self i)
+    have h_i_ne_i2 : i ≠ i + 2 := Nat.ne_of_lt (Nat.lt_trans (Nat.lt_succ_self i) (Nat.lt_succ_self (i + 1)))
+    have h_i2_ne_i : i + 2 ≠ i := Ne.symm h_i_ne_i2
+    have h_i2_ne_i1 : i + 2 ≠ i + 1 := Nat.ne_of_gt (Nat.lt_succ_self (i + 1))
+    by_cases hk0 : k.val = i
+    · have hk_eq : k = fi := fin_eq_of_val_eq hk0
+      rw [hk_eq]
+      have h_lhs :
+          w05_braidGen n t fi (w05_braidGen n t fi1 (w05_braidGen n t fi v)) fi =
+            ((1 : F) - t) * (((1 : F) - t) * v fi + t * v fi1) +
+            t * (((1 : F) - t) * v fi + t * v fi2) := by
+        rw [h_eval_at_eq fi hfi_s,
+            h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2,
+            h_eval_at_eq fi hfi_s,
+            h_eval_at_eq fi1 hfi1_s,
+            h_eval_at_succ fi hfi_s,
+            h_eval_other fi fi2 hfi_s _ h_i2_ne_i h_i2_ne_i1]
+      have h_rhs :
+          w05_braidGen n t fi1 (w05_braidGen n t fi (w05_braidGen n t fi1 v)) fi =
+            ((1 : F) - t) * v fi + t * (((1 : F) - t) * v fi1 + t * v fi2) := by
+        rw [h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2,
+            h_eval_at_eq fi hfi_s,
+            h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2,
+            h_eval_at_eq fi1 hfi1_s]
+      rw [h_lhs, h_rhs]
+      rw [mul_add ((1 : F) - t), mul_add t, mul_add t]
+      calc ((((1 : F) - t) * (((1 : F) - t) * v fi)) + (((1 : F) - t) * (t * v fi1))) +
+              ((t * (((1 : F) - t) * v fi)) + (t * (t * v fi2)))
+          = ((((1 : F) - t) * (((1 : F) - t) * v fi)) + (t * (((1 : F) - t) * v fi))) +
+              ((((1 : F) - t) * (t * v fi1)) + (t * (t * v fi2))) := add_add_add_comm _ _ _ _
+        _ = ((((1 : F) - t) + t) * (((1 : F) - t) * v fi)) +
+              (((t * ((1 : F) - t)) * v fi1) + (t * (t * v fi2))) := by
+              rw [← add_mul ((1 : F) - t) t, ← mul_assoc ((1 : F) - t) t (v fi1),
+                  mul_comm ((1 : F) - t) t]
+        _ = ((1 : F) - t) * v fi + (t * (((1 : F) - t) * v fi1) + t * (t * v fi2)) := by
+              rw [sub_add_cancel, one_mul, mul_assoc t ((1 : F) - t) (v fi1)]
+    · by_cases hk1 : k.val = i + 1
+      · have hk_eq : k = fi1 := fin_eq_of_val_eq hk1
+        rw [hk_eq]
+        have h_lhs :
+            w05_braidGen n t fi (w05_braidGen n t fi1 (w05_braidGen n t fi v)) fi1 =
+              ((1 : F) - t) * v fi + t * v fi1 := by
+          rw [h_eval_at_succ fi hfi_s,
+              h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2,
+              h_eval_at_eq fi hfi_s]
+        have h_rhs :
+            w05_braidGen n t fi1 (w05_braidGen n t fi (w05_braidGen n t fi1 v)) fi1 =
+              ((1 : F) - t) * v fi + t * v fi1 := by
+          rw [h_eval_at_eq fi1 hfi1_s,
+              h_eval_at_succ fi hfi_s,
+              h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2,
+              h_eval_other fi fi2 hfi_s _ h_i2_ne_i h_i2_ne_i1,
+              h_eval_at_succ fi1 hfi1_s]
+        rw [h_lhs, h_rhs]
+      · by_cases hk2 : k.val = i + 2
+        · have hk_eq : k = fi2 := fin_eq_of_val_eq hk2
+          rw [hk_eq]
+          rw [h_eval_other fi fi2 hfi_s _ h_i2_ne_i h_i2_ne_i1,
+              h_eval_at_succ fi1 hfi1_s,
+              h_eval_at_succ fi hfi_s,
+              h_eval_at_succ fi1 hfi1_s,
+              h_eval_at_succ fi hfi_s,
+              h_eval_other fi1 fi hfi1_s _ h_i_ne_i1 h_i_ne_i2]
+        · rw [h_eval_other fi k hfi_s _ hk0 hk1,
+              h_eval_other fi1 k hfi1_s _ hk1 hk2,
+              h_eval_other fi k hfi_s _ hk0 hk1,
+              h_eval_other fi1 k hfi1_s _ hk1 hk2,
+              h_eval_other fi k hfi_s _ hk0 hk1,
+              h_eval_other fi1 k hfi1_s _ hk1 hk2]
+  · intro i j hij hj v k
+    dsimp only
+    let fi : Fin n := ⟨i, Nat.lt_trans hij (Nat.lt_of_succ_lt hj)⟩
+    let fj : Fin n := ⟨j, Nat.lt_of_succ_lt hj⟩
+    have hfi_s : fi.val + 1 < n := Nat.lt_trans hij (Nat.lt_of_succ_lt hj)
+    have hfj_s : fj.val + 1 < n := hj
+    have hfi_ne_j : i ≠ j := Nat.ne_of_lt (Nat.lt_trans (Nat.lt_succ_self i) hij)
+    have hfi_ne_j1 : i ≠ j + 1 := Nat.ne_of_lt (Nat.lt_trans (Nat.lt_trans (Nat.lt_succ_self i) hij) (Nat.lt_succ_self j))
+    have hfi1_ne_j : i + 1 ≠ j := Nat.ne_of_lt hij
+    have hfi1_ne_j1 : i + 1 ≠ j + 1 := Nat.ne_of_lt (Nat.lt_trans hij (Nat.lt_succ_self j))
+    have hfj_ne_i : j ≠ i := Ne.symm hfi_ne_j
+    have hfj_ne_i1 : j ≠ i + 1 := Ne.symm hfi1_ne_j
+    have hfj1_ne_i : j + 1 ≠ i := Ne.symm hfi_ne_j1
+    have hfj1_ne_i1 : j + 1 ≠ i + 1 := Ne.symm hfi1_ne_j1
+    by_cases hk0 : k.val = i
+    · have hk_eq : k = fi := fin_eq_of_val_eq hk0
+      rw [hk_eq, h_eval_at_eq fi hfi_s,
+          h_eval_other fj fi hfj_s _ hfi_ne_j hfi_ne_j1,
+          h_eval_other fj ⟨i + 1, hfi_s⟩ hfj_s _ hfi1_ne_j hfi1_ne_j1,
+          h_eval_other fj fi hfj_s _ hfi_ne_j hfi_ne_j1,
+          h_eval_at_eq fi hfi_s]
+    · by_cases hk1 : k.val = i + 1
+      · have hk_eq : k = ⟨i + 1, hfi_s⟩ := fin_eq_of_val_eq hk1
+        rw [hk_eq, h_eval_at_succ fi hfi_s,
+            h_eval_other fj fi hfj_s _ hfi_ne_j hfi_ne_j1,
+            h_eval_other fj ⟨i + 1, hfi_s⟩ hfj_s _ hfi1_ne_j hfi1_ne_j1,
+            h_eval_at_succ fi hfi_s]
+      · by_cases hkj0 : k.val = j
+        · have hk_eq : k = fj := fin_eq_of_val_eq hkj0
+          rw [hk_eq, h_eval_other fi fj hfi_s _ hfj_ne_i hfj_ne_i1,
+              h_eval_at_eq fj hfj_s, h_eval_at_eq fj hfj_s,
+              h_eval_other fi fj hfi_s _ hfj_ne_i hfj_ne_i1,
+              h_eval_other fi ⟨j + 1, hfj_s⟩ hfi_s _ hfj1_ne_i hfj1_ne_i1]
+        · by_cases hkj1 : k.val = j + 1
+          · have hk_eq : k = ⟨j + 1, hfj_s⟩ := fin_eq_of_val_eq hkj1
+            rw [hk_eq, h_eval_other fi ⟨j + 1, hfj_s⟩ hfi_s _ hfj1_ne_i hfj1_ne_i1,
+                h_eval_at_succ fj hfj_s, h_eval_at_succ fj hfj_s,
+                h_eval_other fi fj hfi_s _ hfj_ne_i hfj_ne_i1]
+          · rw [h_eval_other fi k hfi_s _ hk0 hk1,
+                h_eval_other fj k hfj_s _ hkj0 hkj1,
+                h_eval_other fj k hfj_s _ hkj0 hkj1,
+                h_eval_other fi k hfi_s _ hk0 hk1]
+
+/-- Ampère enclosed-MMF recurrence across winding layers: `mmf(0) = 0`, `mmf(k + 1) = mmf(k) + I_turn`. -/
+def w05_enclosed_mmf (I_turn : F) : Nat → F
+  | 0 => 0
+  | k + 1 => w05_enclosed_mmf I_turn k + I_turn
+
+/-- **Cumulative `M`-Layer Winding MMF & Dowell Proximity Loss Closed Form**:
+    1. By induction on `k`, Ampère's enclosed MMF recurrence yields `mmf(k) = m125_nat_to_f k * I_turn`.
+    2. By induction on total winding layers `M : Nat`, the cumulative multi-layer proximity factor
+       satisfies the exact cubic scaling closed form:
+       `3 * m125_multilayer_proximity_sum M = m125_nat_to_f M * (4 * sq (m125_nat_to_f M) - 1)`. -/
+theorem w05_dowell_m_layer_cumulative_proximity_loss_closed_form
+    (I_turn : F) (M : Nat) :
+    w05_enclosed_mmf I_turn M = m125_nat_to_f M * I_turn ∧
+    (3 : F) * m125_multilayer_proximity_sum M =
+      m125_nat_to_f M * ((4 : F) * sq (m125_nat_to_f M) - 1) := by
+  have h_mmf : ∀ k : Nat, w05_enclosed_mmf I_turn k = m125_nat_to_f k * I_turn := by
+    intro k
+    induction k with
+    | zero =>
+      show (0 : F) = (0 : F) * I_turn
+      exact (zero_mul I_turn).symm
+    | succ k ih =>
+      show w05_enclosed_mmf I_turn k + I_turn = (m125_nat_to_f k + 1) * I_turn
+      rw [ih, add_mul, one_mul]
+  have h_sum : ∀ m : Nat,
+      (3 : F) * m125_multilayer_proximity_sum m =
+        m125_nat_to_f m * ((4 : F) * sq (m125_nat_to_f m) - 1) := by
+    intro m
+    induction m with
+    | zero =>
+      show (3 : F) * (0 : F) = (0 : F) * ((4 : F) * sq (0 : F) - 1)
+      rw [mul_zero, zero_mul]
+    | succ m ih =>
+      let n : F := m125_nat_to_f m
+      have h_step : m125_multilayer_proximity_sum (m + 1) =
+          m125_multilayer_proximity_sum m + m125_dowell_layer_factor (n + 1) := rfl
+      rw [h_step, mul_add, ih]
+      have h_sq_n1 : sq (n + 1) = sq n + (2 : F) * n + 1 := by
+        unfold sq
+        rw [add_mul, mul_add, mul_add, mul_one, one_mul, one_mul, add_assoc (n * n)]
+        congr 1
+        show n + (n + 1) = ((1 : F) + 1) * n + 1
+        rw [add_mul, one_mul, add_assoc]
+      have h_dow : m125_dowell_layer_factor (n + 1) = (4 : F) * sq n + (4 : F) * n + 1 := by
+        unfold m125_dowell_layer_factor
+        rw [h_sq_n1, mul_add, mul_add, mul_one, mul_add, mul_one]
+        have h42 : (4 : F) * 2 = 4 + 4 := by
+          show (4 : F) * (1 + 1) = 4 + 4
+          rw [mul_add, mul_one]
+        rw [← mul_assoc (4 : F) 2 n, h42, add_mul]
+        calc (((4 * sq n + (4 * n + 4 * n)) + 4) - (4 * n + 4)) + 1
+            = ((4 * sq n + 4 * n) + ((4 * n + 4) - (4 * n + 4))) + 1 := by
+                rw [add_assoc (4 * sq n) (4 * n) (4 * n),
+                    ← add_assoc (4 * sq n + 4 * n) (4 * n) 4,
+                    add_comm (4 * sq n + 4 * n) _,
+                    add_sub_cancel]
+          _ = 4 * sq n + 4 * n + 1 := by rw [sub_self, add_zero]
+      show n * (4 * sq n - 1) + 3 * m125_dowell_layer_factor (n + 1) =
+           (n + 1) * (4 * sq (n + 1) - 1)
+      rw [h_dow, h_sq_n1]
+      have h_rhs : (n + 1) * (4 * (sq n + 2 * n + 1) - 1) =
+                   n * (4 * sq n - 1) + 3 * (4 * sq n + 4 * n + 1) := by
+        have h42 : (4 : F) * 2 = 8 := by
+          show (4 : F) * (1 + 1) = 8
+          rw [mul_add, mul_one]; rfl
+        have h34 : (3 : F) * 4 = 12 := by
+          show (2 + 1 : F) * 4 = 12
+          rw [add_mul, one_mul]
+          show ((1 : F) + 1) * 4 + 4 = 12
+          rw [add_mul, one_mul]; rfl
+        have h12 : (8 : F) + 4 = 12 := rfl
+        have h4m1 : (4 : F) - 1 = 3 := by
+          apply add_right_cancel (c := (1 : F))
+          rw [sub_add_cancel]; rfl
+        have h_lhs_simp : (4 : F) * (sq n + 2 * n + 1) - 1 = 4 * sq n + 8 * n + 3 := by
+          rw [mul_add, mul_add, mul_one, ← mul_assoc (4 : F) 2 n, h42,
+              add_assoc (4 * sq n + 8 * n) 4 (-1)]
+          show 4 * sq n + 8 * n + (4 - 1) = 4 * sq n + 8 * n + 3
+          rw [h4m1]
+        rw [h_lhs_simp]
+        rw [mul_add, mul_add, mul_add, mul_add, one_mul, mul_sub, mul_one,
+            mul_add (3 : F), mul_add (3 : F), mul_one,
+            ← mul_assoc (3 : F) 4 (sq n), ← mul_assoc (3 : F) 4 n, h34]
+        unfold sq
+        rw [← mul_assoc n 4 (n * n), mul_comm n 4, mul_assoc 4 n (n * n),
+            ← mul_assoc n 8 n, mul_comm n 8, mul_assoc 8 n n,
+            ← mul_assoc n 4 (n * n), mul_comm n 4, mul_assoc 4 n (n * n)]
+        calc 4 * (n * (n * n)) + 8 * (n * n) + n * 3 + (4 * (n * n) + 8 * n + 3)
+            = 4 * (n * (n * n)) + (8 + 4) * (n * n) + (3 + 8) * n + 3 := by
+                rw [add_mul 8 4, add_mul 3 8, mul_comm n 3]
+                repeat rw [add_assoc]
+                congr 1; congr 1
+                rw [← add_assoc (8 * (n * n)) (3 * n), add_comm (3 * n) (4 * (n * n)),
+                    add_assoc (8 * (n * n)) (4 * (n * n))]
+          _ = 4 * (n * (n * n)) + 12 * (n * n) + (12 + -1) * n + 3 := by
+                rw [h12]
+                congr 1; congr 1
+                congr 1
+                apply add_right_cancel (c := (1 : F))
+                rw [← add_assoc, add_assoc 12 (-1) 1, neg_add_cancel, add_zero]; rfl
+          _ = (4 * (n * (n * n)) + -n) + (12 * (n * n) + 12 * n + 3) := by
+                rw [add_mul 12 (-1) n, neg_mul, one_mul]
+                repeat rw [add_assoc]
+                congr 1
+                rw [add_comm (-n), ← add_assoc (12 * (n * n)) (12 * n),
+                    add_comm (12 * (n * n) + 12 * n) (-n)]
+      exact h_rhs.symm
+  exact ⟨h_mmf M, h_sum M⟩
+
+end W05BottomUpArtinBraidAndDowellAudit
 
 end AxiomaticCircuits

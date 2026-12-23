@@ -1,4 +1,5 @@
 import FieldLean.HardwareDag
+import FieldLean.RationalModel
 
 set_option autoImplicit false
 
@@ -676,6 +677,116 @@ theorem decodeGdsReal8Bytes_encodeGdsReal8Bytes (r : GdsReal8) :
         some (GdsReal8.mk true exp7 m0 m1 m2 m3 m4 m5 m6)
       rw [h_sign, h_exp, hs_fin256_mkU8 m0, hs_fin256_mkU8 m1, hs_fin256_mkU8 m2,
           hs_fin256_mkU8 m3, hs_fin256_mkU8 m4, hs_fin256_mkU8 m5, hs_fin256_mkU8 m6]
+
+/-- Exact power of 16 (`16^k`) for IBM System/360 excess-64 GDSII `Real8` valuation. -/
+def gdsPow16 : Nat → Nat
+  | 0 => 1
+  | k + 1 => 16 * gdsPow16 k
+
+private theorem gdsPow16_pos : ∀ k : Nat, 0 < gdsPow16 k
+  | 0 => Nat.succ_pos 0
+  | k + 1 =>
+    have ih : 0 < gdsPow16 k := gdsPow16_pos k
+    have hmul : 0 < gdsPow16 k + 15 * gdsPow16 k :=
+      Nat.lt_of_lt_of_le ih (Nat.le_add_right _ _)
+    by
+      change 0 < 16 * gdsPow16 k
+      rw [Nat.mul_comm, show (16 : Nat) = 1 + 15 from rfl, Nat.mul_add, Nat.mul_one]
+      exact Nat.lt_of_lt_of_le ih (Nat.le_add_right _ _)
+
+/-- `2^56 = 72057594037927936`, denominator of the 7-byte (56-bit) GDSII `Real8` mantissa. -/
+def GDS_POW2_56 : Nat := 72057594037927936
+
+private theorem gds_pow2_56_pos : 0 < GDS_POW2_56 := by decide
+
+/-- Big-endian 56-bit unsigned integer mantissa of a GDSII `Real8`. -/
+def gdsReal8Mantissa (r : GdsReal8) : Nat :=
+  r.m0.val * 281474976710656 +
+  r.m1.val * 1099511627776 +
+  r.m2.val * 4294967296 +
+  r.m3.val * 16777216 +
+  r.m4.val * 65536 +
+  r.m5.val * 256 +
+  r.m6.val
+
+/-- Exact rational valuation of IBM System/360 excess-64 hexadecimal floating-point `GdsReal8`:
+    `(-1)^sign * mantissa * 16^(exp7 - 64) / 2^56`. -/
+def evalGdsReal8 (r : GdsReal8) : FieldLeanRat :=
+  let m := gdsReal8Mantissa r
+  let sgn : Int := if r.sign then -1 else 1
+  if Nat.ble 64 r.exp7.val then
+    FieldLeanRat.mkRat (sgn * Int.ofNat (m * gdsPow16 (r.exp7.val - 64))) GDS_POW2_56 gds_pow2_56_pos
+  else
+    let den := GDS_POW2_56 * gdsPow16 (64 - r.exp7.val)
+    have hden : 0 < den := by
+      have hp := gdsPow16_pos (64 - r.exp7.val)
+      have h1 : GDS_POW2_56 * 1 ≤ GDS_POW2_56 * gdsPow16 (64 - r.exp7.val) :=
+        Nat.mul_le_mul_left GDS_POW2_56 hp
+      rw [Nat.mul_one] at h1
+      exact Nat.lt_of_lt_of_le gds_pow2_56_pos h1
+    FieldLeanRat.mkRat (sgn * Int.ofNat m) den hden
+
+/-- Any `GdsReal8` with zero mantissa evaluates exactly to `FieldLeanRat.zero`. -/
+theorem evalGdsReal8_zero (r : GdsReal8) (hm : gdsReal8Mantissa r = 0) :
+    evalGdsReal8 r = FieldLeanRat.zero := by
+  unfold evalGdsReal8
+  rw [hm]
+  cases h : Nat.ble 64 r.exp7.val with
+  | true =>
+    dsimp only
+    have hn : (if r.sign then (-1 : Int) else 1) * Int.ofNat (0 * gdsPow16 (r.exp7.val - 64)) = 0 := by
+      rw [Nat.zero_mul]
+      cases r.sign <;> decide
+    rw [if_pos rfl, hn]
+    apply (FieldLeanRat.eq_mkRat_of_cross_mul gds_pow2_56_pos _).symm
+    change (0 : Int) * Int.ofNat GDS_POW2_56 = (0 : Int) * Int.ofNat 1
+    decide
+  | false =>
+    dsimp only
+    have hn : (if r.sign then (-1 : Int) else 1) * Int.ofNat 0 = 0 := by
+      cases r.sign <;> decide
+    rw [if_neg (by decide), hn]
+    apply (FieldLeanRat.eq_mkRat_of_cross_mul _ _).symm
+    change (0 : Int) * Int.ofNat (GDS_POW2_56 * gdsPow16 (64 - r.exp7.val)) = (0 : Int) * Int.ofNat 1
+    rw [Int.zero_mul, Int.zero_mul]
+
+/-- Exact semantic round-trip: encoding a `GdsReal8` to 8 bytes and decoding preserves its
+    exact IBM excess-64 rational value `evalGdsReal8`. -/
+theorem evalGdsReal8_decode_encode_semantic_roundtrip (r : GdsReal8) :
+    match decodeGdsReal8Bytes (encodeGdsReal8Bytes r) with
+    | some r' => evalGdsReal8 r' = evalGdsReal8 r
+    | none => False := by
+  rw [decodeGdsReal8Bytes_encodeGdsReal8Bytes]
+
+/-- Exact rational valuation of canonical `1.0` in GDSII `Real8` (`sign=0, exp=65, m0=0x10`,
+    so `16 * 2^48 * 16^1 / 2^56 = 2^56 / 2^56 = 1`). -/
+theorem evalGdsReal8_one :
+    evalGdsReal8 ⟨false, ⟨65, by decide⟩, ⟨16, by decide⟩,
+                  ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩,
+                  ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩⟩ = FieldLeanRat.one := by
+  unfold evalGdsReal8
+  have hb : Nat.ble 64 65 = true := by decide
+  rw [hb]
+  dsimp only
+  have hone : FieldLeanRat.one = FieldLeanRat.mkRat 1 1 (by decide) := by
+    apply FieldLeanRat.eq_of_cross_mul; decide
+  rw [hone]
+  apply FieldLeanRat.mkRat_eq_mkRat gds_pow2_56_pos (by decide)
+  decide
+
+/-- Exact rational valuation of canonical `1/16` (`0.0625`, `sign=0, exp=64, m0=0x10`,
+    so `16 * 2^48 * 16^0 / 2^56 = 2^52 / 2^56 = 1/16`). -/
+theorem evalGdsReal8_inv16 :
+    evalGdsReal8 ⟨false, ⟨64, by decide⟩, ⟨16, by decide⟩,
+                  ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩,
+                  ⟨0, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩⟩ =
+    FieldLeanRat.mkRat 1 16 (by decide) := by
+  unfold evalGdsReal8
+  have hb : Nat.ble 64 64 = true := by decide
+  rw [hb]
+  dsimp only
+  apply FieldLeanRat.mkRat_eq_mkRat gds_pow2_56_pos (by decide)
+  decide
 
 /-! ### Part B: Gerber RS-274X ASCII Character Stream (`List Char` / `String`) Emitter & Parser -/
 
@@ -3164,6 +3275,131 @@ theorem lvs_tile_separation_sound (dMin : Nat) (hd : 0 < dMin) (a b : PlacedRect
   fun ⟨hl, _, hx1, hx2, hy1, hy2⟩ =>
     lvs_no_overlap_of_manhattan_spacing dMin a b hd hsep ⟨hl, hx1, hx2, hy1, hy2⟩
 
+/-- Inter-layer physical via connecting `layerBot` and `layerTop` at coordinate `(x, y)`. -/
+structure PlacedVia where
+  layerBot : Nat
+  layerTop : Nat
+  x        : Nat
+  y        : Nat
+deriving Repr, DecidableEq
+
+/-- Boolean containment check: point `(x, y)` lies inside closed rectangle `r`. -/
+def pointInRect (r : PlacedRect) (x y : Nat) : Bool :=
+  Nat.ble r.xLo x && Nat.ble x r.xHi && Nat.ble r.yLo y && Nat.ble y r.yHi
+
+/-- Boolean check: via `v` physically contacts rectangle `r` on either `layerBot` or `layerTop`. -/
+def viaConnectsRect (v : PlacedVia) (r : PlacedRect) : Bool :=
+  ((r.layer == v.layerBot) || (r.layer == v.layerTop)) && pointInRect r v.x v.y
+
+/-- Boolean same-layer rectangle overlap check. -/
+def rectsOverlapSameLayerB (a b : PlacedRect) : Bool :=
+  (a.layer == b.layer) &&
+  Nat.ble a.xLo b.xHi && Nat.ble b.xLo a.xHi &&
+  Nat.ble a.yLo b.yHi && Nat.ble b.yLo a.yHi
+
+/-- Boolean check: rectangles `a` and `b` share a physical contact through some via in `vias`. -/
+def rectPairConnectedByVia (vias : List PlacedVia) (a b : PlacedRect) : Bool :=
+  vias.any (fun v => viaConnectsRect v a && viaConnectsRect v b)
+
+/-- Single electrical adjacency step for same-net polygons (same-layer overlap or via contact). -/
+def rectSameNetAdjacent (vias : List PlacedVia) (a b : PlacedRect) : Bool :=
+  (a.netId == b.netId) && (rectsOverlapSameLayerB a b || rectPairConnectedByVia vias a b)
+
+/-- Extract cross-net shorts induced by a single via touching distinct-net rectangles. -/
+def extractViaShortEdgesFor (v : PlacedVia) : List PlacedRect → List LvsShortEdge
+  | [] => []
+  | r :: rs =>
+    let here :=
+      if viaConnectsRect v r then
+        rs.filterMap (fun q =>
+          if viaConnectsRect v q && (r.netId != q.netId) then
+            some { netA := r.netId, netB := q.netId, layer := v.layerBot }
+          else none)
+      else []
+    here ++ extractViaShortEdgesFor v rs
+
+def extractViaShortEdges : List PlacedVia → List PlacedRect → List LvsShortEdge
+  | [], _ => []
+  | v :: vs, rects => extractViaShortEdgesFor v rects ++ extractViaShortEdges vs rects
+
+/-- Bounded-fuel BFS expansion for multi-layer same-net electrical reachability. -/
+def expandNetFrontier (rects : List PlacedRect) (vias : List PlacedVia) :
+    Nat → List PlacedRect → List PlacedRect
+  | 0, frontier => frontier
+  | fuel + 1, frontier =>
+    let next := rects.filter (fun q =>
+      frontier.any (fun f => rectSameNetAdjacent vias f q) || frontier.any (fun f => f == q))
+    expandNetFrontier rects vias fuel next
+
+/-- Multi-layer electrical connectivity check: rectangle `b` is reachable from `a`
+    along same-net same-layer overlaps and inter-layer `PlacedVia` contacts. -/
+def netViaReachable (rects : List PlacedRect) (vias : List PlacedVia) (a b : PlacedRect) : Bool :=
+  (expandNetFrontier rects vias rects.length [a]).any (fun r => r == b)
+
+/-- Check that every pair of same-net rectangles in `rects` is electrically connected
+    (no open-circuit disconnected islands across layers). -/
+def sameNetAllViaConnected (rects : List PlacedRect) (vias : List PlacedVia) : Bool :=
+  rects.all (fun a =>
+    rects.all (fun b =>
+      if a.netId == b.netId then netViaReachable rects vias a b else true))
+
+/-- Complete multi-layer LVS cleanliness check:
+    zero same-layer shorts, zero via-induced cross-net shorts, and full same-net
+    inter-layer via connectivity (zero open circuits). -/
+def lvsMultiLayerClean (rects : List PlacedRect) (vias : List PlacedVia) : Bool :=
+  (extractAllShortEdges rects).isEmpty &&
+  (extractViaShortEdges vias rects).isEmpty &&
+  sameNetAllViaConnected rects vias
+
+private theorem bool_and_eq_true_elim {a b : Bool} (h : (a && b) = true) :
+    a = true ∧ b = true := by
+  cases a with
+  | false => cases h
+  | true => cases b with
+    | false => cases h
+    | true => exact ⟨rfl, rfl⟩
+
+private theorem list_isEmpty_eq_true_eq_nil {α : Type} (l : List α) (h : l.isEmpty = true) :
+    l = [] := by
+  cases l with
+  | nil => rfl
+  | cons _ _ => cases h
+
+private theorem list_all_eq_true_mem {α : Type} {p : α → Bool} {l : List α}
+    (h : l.all p = true) {x : α} (hx : x ∈ l) : p x = true := by
+  induction l with
+  | nil => cases hx
+  | cons a rest ih =>
+    have ⟨ha, hr⟩ := bool_and_eq_true_elim h
+    cases hx with
+    | head _ => exact ha
+    | tail _ hmem => exact ih hr hmem
+
+/-- **Multi-Layer Via-Connected LVS Soundness Theorem** (0 axioms):
+    Whenever `lvsMultiLayerClean rects vias = true`, the layout has:
+    1. Zero same-layer distinct-net polygon shorts,
+    2. Zero inter-layer via-induced distinct-net shorts, and
+    3. Every pair of same-net rectangles is electrically connected across layers
+       via same-layer overlap and `PlacedVia` contacts (zero open-circuit islands). -/
+theorem lvsMultiLayerClean_implies_no_shorts_and_via_connected
+    (rects : List PlacedRect) (vias : List PlacedVia)
+    (hclean : lvsMultiLayerClean rects vias = true) :
+    extractAllShortEdges rects = [] ∧
+    extractViaShortEdges vias rects = [] ∧
+    ∀ a b : PlacedRect, a ∈ rects → b ∈ rects → a.netId = b.netId →
+      netViaReachable rects vias a b = true := by
+  unfold lvsMultiLayerClean at hclean
+  have ⟨h12, hconn⟩ := bool_and_eq_true_elim hclean
+  have ⟨hshort, hvia⟩ := bool_and_eq_true_elim h12
+  refine ⟨list_isEmpty_eq_true_eq_nil _ hshort,
+          list_isEmpty_eq_true_eq_nil _ hvia, ?_⟩
+  intro a b ha hb hnet
+  have hall_a := list_all_eq_true_mem hconn ha
+  have hall_b := list_all_eq_true_mem hall_a hb
+  have hbeq : (a.netId == b.netId) = true := by rw [hnet]; exact z_nat_eq_beq_refl b.netId
+  rw [hbeq] at hall_b
+  exact hall_b
+
 /-- Concrete 2-net GDSII v6.0 demo library (two M1 strips separated by `200 nm` gap). -/
 def demoGdsLib : GdsLibrarySpec where
   libName := "DEMO_FOUNDRY".toList
@@ -3925,15 +4161,122 @@ def writeMemWord (mem : Nat → Nat) (addr val : Nat) : Nat → Nat :=
   writeMemByte (writeMemByte (writeMemByte (writeMemByte mem addr val)
     (addr + 1) (ediv val 256)) (addr + 2) (ediv val 65536)) (addr + 3) (ediv val 16777216)
 
+/-- `2^31 = 2147483648`, sign-bit threshold for 32-bit two's-complement integers. -/
+def POW2_31 : Nat := 2147483648
+
+/-- Sign bit of a 32-bit wrapped value (`true` iff bit 31 = 1, i.e., negative in two's complement). -/
+def isNeg32 (x : Nat) : Bool := Nat.ble POW2_31 (wrap32 x)
+
+/-- Exact two's-complement signed interpretation of a 32-bit word (`[-2^31, 2^31 - 1]`). -/
+def toSigned32 (x : Nat) : Int :=
+  let w := wrap32 x
+  if Nat.ble POW2_31 w then Int.ofNat w - Int.ofNat POW2_32 else Int.ofNat w
+
+/-- True signed 32-bit two's-complement strict less-than comparison (`<s`). -/
+def signedLt32 (a b : Nat) : Bool :=
+  let na := isNeg32 a
+  let nb := isNeg32 b
+  if na == nb then Nat.blt (wrap32 a) (wrap32 b) else na
+
+/-- True signed 32-bit two's-complement greater-than-or-equal comparison (`>=s`). -/
+def signedGe32 (a b : Nat) : Bool := !(signedLt32 a b)
+
+/-- Wrapping 32-bit subtraction `a - b (mod 2^32)`. -/
+def sub32 (a b : Nat) : Nat := wrap32 (wrap32 a + (POW2_32 - wrap32 b))
+
+/-- Constructive `k`-bit bitwise operation via recursion on `ediv`/`emod` by 2 (0 axioms). -/
+def bitOpN (f : Nat → Nat → Nat) : Nat → Nat → Nat → Nat
+  | 0, _, _ => 0
+  | k + 1, a, b =>
+    f (emod a 2) (emod b 2) + 2 * bitOpN f k (ediv a 2) (ediv b 2)
+
+def bitAndStep (a b : Nat) : Nat := if (a == 1) && (b == 1) then 1 else 0
+def bitOrStep  (a b : Nat) : Nat := if (a == 1) || (b == 1) then 1 else 0
+def bitXorStep (a b : Nat) : Nat := if a == b then 0 else 1
+
+def bitAnd32 (a b : Nat) : Nat := bitOpN bitAndStep 32 (wrap32 a) (wrap32 b)
+def bitOr32  (a b : Nat) : Nat := bitOpN bitOrStep  32 (wrap32 a) (wrap32 b)
+def bitXor32 (a b : Nat) : Nat := bitOpN bitXorStep 32 (wrap32 a) (wrap32 b)
+
+/-- Constructive 32-bit logical left shift by `shamt % 32`. -/
+def shl32 (a shamt : Nat) : Nat := wrap32 (wrap32 a * pow2 (emod shamt 32))
+
+/-- Constructive 32-bit logical right shift by `shamt % 32`. -/
+def srl32 (a shamt : Nat) : Nat := ediv (wrap32 a) (pow2 (emod shamt 32))
+
+/-- Single-bit arithmetic (sign-extending) right shift step for 32-bit words. -/
+def sraStep (a : Nat) : Nat :=
+  let w := wrap32 a
+  if Nat.ble POW2_31 w then ediv w 2 + POW2_31 else ediv w 2
+
+def sraIter : Nat → Nat → Nat
+  | 0, a => wrap32 a
+  | k + 1, a => sraIter k (sraStep a)
+
+/-- Constructive 32-bit arithmetic (sign-extending) right shift by `shamt % 32`. -/
+def sra32 (a shamt : Nat) : Nat := sraIter (emod shamt 32) (wrap32 a)
+
+/-- Sign-extend an 8-bit byte to a 32-bit two's-complement word. -/
+def signExt8To32 (b : Nat) : Nat :=
+  let v := emod b 256
+  if Nat.ble 128 v then v + 0xFFFFFF00 else v
+
+/-- Sign-extend a 12-bit immediate to a 32-bit two's-complement word. -/
+def signExt12To32 (imm : Nat) : Nat :=
+  let v := emod imm POW2_12
+  if Nat.ble 2048 v then v + 0xFFFFF000 else v
+
+/-- Sign-extend a 16-bit halfword to a 32-bit two's-complement word. -/
+def signExt16To32 (h : Nat) : Nat :=
+  let v := emod h 65536
+  if Nat.ble 32768 v then v + 0xFFFF0000 else v
+
+/-- Little-endian 16-bit halfword memory read. -/
+def readMemHalf (mem : Nat → Nat) (addr : Nat) : Nat :=
+  readMemByte mem addr + readMemByte mem (addr + 1) * 256
+
+/-- Little-endian 16-bit halfword memory write. -/
+def writeMemHalf (mem : Nat → Nat) (addr val : Nat) : Nat → Nat :=
+  writeMemByte (writeMemByte mem addr val) (addr + 1) (ediv val 256)
+
+/-- Shared RV32I R-type ALU evaluator used by both architectural and forwarded pipeline steps. -/
+def evalROp (op : ROp) (a b : Nat) : Nat :=
+  match op with
+  | .add  => wrap32 (a + b)
+  | .sub  => sub32 a b
+  | .sll  => shl32 a b
+  | .slt  => if signedLt32 a b then 1 else 0
+  | .sltu => if Nat.blt (wrap32 a) (wrap32 b) then 1 else 0
+  | .xor  => bitXor32 a b
+  | .srl  => srl32 a b
+  | .sra  => sra32 a b
+  | .or   => bitOr32 a b
+  | .and  => bitAnd32 a b
+
 def evalBranchCond (op : BOp) (a b : Nat) : Bool :=
   match op with
   | .beq  => wrap32 a == wrap32 b
   | .bne  => !(wrap32 a == wrap32 b)
-  | .blt  => Nat.blt (wrap32 a) (wrap32 b)
-  | .bge  => Nat.ble (wrap32 b) (wrap32 a)
+  | .blt  => signedLt32 a b
+  | .bge  => signedGe32 a b
   | .bltu => Nat.blt (wrap32 a) (wrap32 b)
   | .bgeu => Nat.ble (wrap32 b) (wrap32 a)
 
+/-- Signed vs. unsigned RV32I branch discrimination on `0xFFFFFFFF (-1)` vs. `0` (0 axioms). -/
+theorem rv32i_signed_vs_unsigned_branch_discrimination :
+    evalBranchCond .blt (POW2_32 - 1) 0 = true ∧
+    evalBranchCond .bltu (POW2_32 - 1) 0 = false ∧
+    evalBranchCond .bge (POW2_32 - 1) 0 = false ∧
+    evalBranchCond .bgeu (POW2_32 - 1) 0 = true := by
+  decide
+
+/-- Signed `.blt` is the exact boolean negation of `.bge` for all 32-bit operands (0 axioms). -/
+theorem evalBranchCond_blt_eq_not_bge (a b : Nat) :
+    evalBranchCond .blt a b = !(evalBranchCond .bge a b) := by
+  unfold evalBranchCond signedGe32
+  cases signedLt32 a b <;> rfl
+
+/-- Full 37-instruction RV32I architectural step (all opcodes explicitly dispatched). -/
 def stepArchRv32i (s : Rv32iState) (inst : Rv32iFullInst) : Rv32iState :=
   let nextPc := wrap32 (s.pc + 4)
   match inst with
@@ -3941,23 +4284,183 @@ def stepArchRv32i (s : Rv32iState) (inst : Rv32iFullInst) : Rv32iState :=
   | .uType .auipc rd imm20 => { pc := nextPc, regs := writeRegFn s.regs rd (s.pc + imm20 * POW2_12), mem := s.mem }
   | .jType rd imm21        => { pc := wrap32 (s.pc + imm21), regs := writeRegFn s.regs rd nextPc, mem := s.mem }
   | .jalr rd rs1 imm12     =>
-    let raw := wrap32 (readReg s rs1 + imm12)
+    let raw := wrap32 (readReg s rs1 + signExt12To32 imm12)
     { pc := raw - emod raw 2, regs := writeRegFn s.regs rd nextPc, mem := s.mem }
   | .bType op rs1 rs2 imm13 =>
     let taken := evalBranchCond op (readReg s rs1) (readReg s rs2)
     { pc := if taken then wrap32 (s.pc + imm13) else nextPc, regs := s.regs, mem := s.mem }
-  | .load _ rd rs1 imm12 =>
-    let addr := wrap32 (readReg s rs1 + imm12)
-    { pc := nextPc, regs := writeRegFn s.regs rd (readMemWord s.mem addr), mem := s.mem }
-  | .store _ rs1 rs2 imm12 =>
-    let addr := wrap32 (readReg s rs1 + imm12)
-    { pc := nextPc, regs := s.regs, mem := writeMemWord s.mem addr (readReg s rs2) }
-  | .iArith _ rd rs1 imm12 =>
-    { pc := nextPc, regs := writeRegFn s.regs rd (readReg s rs1 + imm12), mem := s.mem }
-  | .iShift _ rd rs1 shamt =>
-    { pc := nextPc, regs := writeRegFn s.regs rd (readReg s rs1 + shamt), mem := s.mem }
-  | .rType _ rd rs1 rs2 =>
-    { pc := nextPc, regs := writeRegFn s.regs rd (readReg s rs1 + readReg s rs2), mem := s.mem }
+  | .load op rd rs1 imm12 =>
+    let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+    let val := match op with
+      | .lb  => signExt8To32 (readMemByte s.mem addr)
+      | .lh  => signExt16To32 (readMemHalf s.mem addr)
+      | .lw  => readMemWord s.mem addr
+      | .lbu => readMemByte s.mem addr
+      | .lhu => readMemHalf s.mem addr
+    { pc := nextPc, regs := writeRegFn s.regs rd val, mem := s.mem }
+  | .store op rs1 rs2 imm12 =>
+    let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+    let mem' := match op with
+      | .sb => writeMemByte s.mem addr (readReg s rs2)
+      | .sh => writeMemHalf s.mem addr (readReg s rs2)
+      | .sw => writeMemWord s.mem addr (readReg s rs2)
+    { pc := nextPc, regs := s.regs, mem := mem' }
+  | .iArith op rd rs1 imm12 =>
+    let a := readReg s rs1
+    let imm := signExt12To32 imm12
+    let val := match op with
+      | .addi  => wrap32 (a + imm)
+      | .slti  => if signedLt32 a imm then 1 else 0
+      | .sltiu => if Nat.blt (wrap32 a) (wrap32 imm) then 1 else 0
+      | .xori  => bitXor32 a imm
+      | .ori   => bitOr32 a imm
+      | .andi  => bitAnd32 a imm
+    { pc := nextPc, regs := writeRegFn s.regs rd val, mem := s.mem }
+  | .iShift op rd rs1 shamt =>
+    let a := readReg s rs1
+    let val := match op with
+      | .slli => shl32 a shamt
+      | .srli => srl32 a shamt
+      | .srai => sra32 a shamt
+    { pc := nextPc, regs := writeRegFn s.regs rd val, mem := s.mem }
+  | .rType op rd rs1 rs2 =>
+    let val := evalROp op (readReg s rs1) (readReg s rs2)
+    { pc := nextPc, regs := writeRegFn s.regs rd val, mem := s.mem }
+
+private theorem emod_add_right_mod (x y m : Nat) (hm : 0 < m) :
+    emod (x + emod y m) m = emod (x + y) m := by
+  have hy : m * ediv y m + emod y m = y := ediv_mod_spec y m hm
+  have h1 : x + y = (x + emod y m) + ediv y m * m := by
+    calc x + y
+        = x + (m * ediv y m + emod y m) := congrArg (x + ·) hy.symm
+      _ = x + (emod y m + ediv y m * m) := by rw [z_add_comm (m * ediv y m), z_mul_comm m]
+      _ = (x + emod y m) + ediv y m * m := (z_add_assoc _ _ _).symm
+  rw [h1]
+  have hr : emod (x + emod y m) m < m := emod_lt _ m hm
+  have h2 : (x + emod y m) + ediv y m * m = m * (ediv (x + emod y m) m + ediv y m) + emod (x + emod y m) m := by
+    rw [z_mul_add, z_mul_comm m (ediv (x + emod y m) m), z_mul_comm m (ediv y m)]
+    calc (x + emod y m) + ediv y m * m
+        = (m * ediv (x + emod y m) m + emod (x + emod y m) m) + ediv y m * m :=
+            congrArg (· + ediv y m * m) (ediv_mod_spec (x + emod y m) m hm).symm
+      _ = ediv (x + emod y m) m * m + emod (x + emod y m) m + ediv y m * m := by
+            rw [z_mul_comm m (ediv (x + emod y m) m)]
+      _ = ediv (x + emod y m) m * m + ediv y m * m + emod (x + emod y m) m := by
+            rw [z_add_assoc, z_add_comm (emod (x + emod y m) m), ← z_add_assoc]
+  rw [h2, emod_add_mul m _ _ hm hr]
+
+/-- Bottom-up 32-bit add/subtract cancellation: `(a + b) - b ≡ a (mod 2^32)` (0 axioms). -/
+theorem rv32i_sub_add_cancel32 (a b : Nat) :
+    sub32 (wrap32 (a + b)) b = wrap32 a := by
+  unfold sub32 wrap32
+  have hp : 0 < POW2_32 := by decide
+  rw [emod_eq_of_lt (emod (a + b) POW2_32) POW2_32 (emod_lt (a + b) POW2_32 hp)]
+  have hstep1 : emod (emod (a + b) POW2_32 + (POW2_32 - emod b POW2_32)) POW2_32 =
+                emod ((a + b) + (POW2_32 - emod b POW2_32)) POW2_32 := by
+    rw [z_add_comm (emod (a + b) POW2_32), emod_add_right_mod _ (a + b) POW2_32 hp, z_add_comm]
+  rw [hstep1]
+  have hble : emod b POW2_32 ≤ POW2_32 := Nat.le_of_lt (emod_lt b POW2_32 hp)
+  have hbr : POW2_32 * ediv b POW2_32 + emod b POW2_32 = b := ediv_mod_spec b POW2_32 hp
+  have hsum : (a + b) + (POW2_32 - emod b POW2_32) = a + (ediv b POW2_32 + 1) * POW2_32 := by
+    calc (a + b) + (POW2_32 - emod b POW2_32)
+        = (a + (POW2_32 * ediv b POW2_32 + emod b POW2_32)) + (POW2_32 - emod b POW2_32) := by
+            rw [hbr]
+      _ = (a + ediv b POW2_32 * POW2_32) + (emod b POW2_32 + (POW2_32 - emod b POW2_32)) := by
+            rw [z_mul_comm POW2_32 (ediv b POW2_32), ← z_add_assoc a, z_add_assoc]
+      _ = (a + ediv b POW2_32 * POW2_32) + POW2_32 := by
+            rw [z_add_comm (emod b POW2_32), z_sub_add_cancel hble]
+      _ = a + (ediv b POW2_32 * POW2_32 + 1 * POW2_32) := by
+            rw [z_add_assoc, Nat.one_mul]
+      _ = a + (ediv b POW2_32 + 1) * POW2_32 := by rw [← z_add_mul]
+  rw [hsum]
+  have hfinal : a + (ediv b POW2_32 + 1) * POW2_32 =
+                POW2_32 * (ediv a POW2_32 + (ediv b POW2_32 + 1)) + emod a POW2_32 := by
+    calc a + (ediv b POW2_32 + 1) * POW2_32
+        = (POW2_32 * ediv a POW2_32 + emod a POW2_32) + (ediv b POW2_32 + 1) * POW2_32 :=
+            congrArg (· + (ediv b POW2_32 + 1) * POW2_32) (ediv_mod_spec a POW2_32 hp).symm
+      _ = POW2_32 * ediv a POW2_32 + (ediv b POW2_32 + 1) * POW2_32 + emod a POW2_32 := by
+            rw [z_add_assoc, z_add_comm (emod a POW2_32), ← z_add_assoc]
+      _ = POW2_32 * (ediv a POW2_32 + (ediv b POW2_32 + 1)) + emod a POW2_32 := by
+            rw [z_mul_add, z_mul_comm POW2_32 (ediv b POW2_32 + 1)]
+  rw [hfinal, emod_add_mul POW2_32 _ _ hp (emod_lt a POW2_32 hp)]
+
+private theorem bitOpN_xor_self_zero : ∀ k x : Nat, bitOpN bitXorStep k x x = 0
+  | 0, _ => rfl
+  | k + 1, x => by
+    unfold bitOpN
+    have hz : bitXorStep (emod x 2) (emod x 2) = 0 := by
+      unfold bitXorStep
+      rw [z_nat_eq_beq_refl (emod x 2)]
+      rfl
+    rw [hz, bitOpN_xor_self_zero k (ediv x 2)]
+
+/-- Self-XOR cancellation: `a xor a = 0` for all 32-bit operands (0 axioms). -/
+theorem rv32i_xor_self_zero32 (a : Nat) : bitXor32 a a = 0 :=
+  bitOpN_xor_self_zero 32 (wrap32 a)
+
+private theorem isNeg32_wrap32 (x : Nat) : isNeg32 (wrap32 x) = isNeg32 x := by
+  unfold isNeg32 wrap32
+  have hp : 0 < POW2_32 := by decide
+  rw [emod_eq_of_lt (emod x POW2_32) POW2_32 (emod_lt x POW2_32 hp)]
+
+private theorem sraStep_preserves_sign (a : Nat) : isNeg32 (sraStep a) = isNeg32 a := by
+  unfold sraStep isNeg32
+  have hp : 0 < POW2_32 := by decide
+  have hwlt : wrap32 a < POW2_32 := emod_lt a POW2_32 hp
+  have hdlt : ediv (wrap32 a) 2 < POW2_31 :=
+    ediv_lt_of_lt_mul (wrap32 a) 2 POW2_31 (by decide) hwlt
+  dsimp only
+  cases hs : Nat.ble POW2_31 (wrap32 a) with
+  | true =>
+    rw [if_pos rfl]
+    have hlt32 : ediv (wrap32 a) 2 + POW2_31 < POW2_32 := by
+      have hsum : POW2_31 + POW2_31 = POW2_32 := by decide
+      rw [← hsum]
+      exact Nat.add_lt_add_right hdlt POW2_31
+    have hwr : wrap32 (ediv (wrap32 a) 2 + POW2_31) = ediv (wrap32 a) 2 + POW2_31 :=
+      emod_eq_of_lt _ POW2_32 hlt32
+    rw [hwr]
+    exact Nat.ble_eq_true_of_le (Nat.le_add_left POW2_31 (ediv (wrap32 a) 2))
+  | false =>
+    rw [if_neg Bool.false_ne_true]
+    have hlt32 : ediv (wrap32 a) 2 < POW2_32 := Nat.lt_trans hdlt (by decide)
+    have hwr : wrap32 (ediv (wrap32 a) 2) = ediv (wrap32 a) 2 :=
+      emod_eq_of_lt _ POW2_32 hlt32
+    rw [hwr]
+    cases hres : Nat.ble POW2_31 (ediv (wrap32 a) 2) with
+    | false => rfl
+    | true => exact False.elim (Nat.not_le_of_lt hdlt (Nat.le_of_ble_eq_true hres))
+
+private theorem sraIter_preserves_sign : ∀ k a : Nat, isNeg32 (sraIter k a) = isNeg32 a
+  | 0, a => isNeg32_wrap32 a
+  | k + 1, a => by
+    unfold sraIter
+    rw [sraIter_preserves_sign k (sraStep a), sraStep_preserves_sign a]
+
+/-- Arithmetic right shift (`sra32`) preserves the two's-complement sign bit for all shift amounts (0 axioms). -/
+theorem rv32i_sra_preserves_sign_bit (a shamt : Nat) :
+    isNeg32 (sra32 a shamt) = isNeg32 a := by
+  unfold sra32
+  rw [sraIter_preserves_sign, isNeg32_wrap32]
+
+/-- **Store-to-Load Halfword Memory Consistency Theorem** (0 axioms). -/
+theorem mem_half_write_read_exact (mem : Nat → Nat) (addr v : Nat) (hv : v < 65536) :
+    readMemHalf (writeMemHalf mem addr v) addr = v := by
+  unfold readMemHalf readMemByte writeMemHalf writeMemByte
+  have h01 : addr ≠ addr + 1 := fun h =>
+    Nat.lt_irrefl addr (Eq.subst (motive := fun x => addr < x) h.symm (Nat.lt_succ_self addr))
+  rw [z_nat_ne_beq_false h01, z_nat_eq_beq_refl addr, z_nat_eq_beq_refl (addr + 1)]
+  rw [if_neg Bool.false_ne_true, if_pos rfl, if_pos rfl]
+  rw [emod_eq_of_lt (emod v 256) 256 (emod_lt v 256 (by decide))]
+  have hq : ediv v 256 < 256 := ediv_lt_of_lt_mul v 256 256 (by decide) hv
+  rw [emod_eq_of_lt (ediv v 256) 256 hq, emod_eq_of_lt (ediv v 256) 256 hq]
+  rw [z_add_comm, z_mul_comm (ediv v 256) 256]
+  exact ediv_mod_spec v 256 (by decide)
+
+/-- **Signed Byte Store-to-Load (`sb`/`lb`) Round-Trip Theorem** (0 axioms). -/
+theorem mem_byte_signed_lb_roundtrip (mem : Nat → Nat) (addr b : Nat) (hb : b < 256) :
+    signExt8To32 (readMemByte (writeMemByte mem addr b) addr) = signExt8To32 b := by
+  unfold readMemByte writeMemByte
+  rw [z_nat_eq_beq_refl addr, if_pos rfl, emod_eq_of_lt b 256 hb, emod_eq_of_lt b 256 hb]
 
 /-- `x0` hardwired-zero invariant preserved by every RV32I instruction (0 axioms). -/
 theorem stepArchRv32i_x0_zero (s : Rv32iState) (inst : Rv32iFullInst)
@@ -4152,6 +4655,110 @@ theorem pipe_taken_branch_flushes_wrong_path (fetch : Nat → Option Rv32iFullIn
     (stepPipe fetch p).idEx = none ∧
     (stepPipe fetch p).flushes = p.flushes + 1 := by
   unfold stepPipe; rw [hidEx]; dsimp; rw [hflush]; exact ⟨rfl, rfl, rfl⟩
+
+/-! ### Data-Carrying 5-Stage Pipeline EX/MEM & MEM/WB Forwarding Unit -/
+
+/-- Source selector for the EX-stage ALU operand forwarding multiplexer. -/
+inductive ForwardSrc where
+  | regFile
+  | exMemForward
+  | memWbForward
+deriving Repr, DecidableEq
+
+/-- Data-carrying pipeline bypass latch (destination register + ALU result value). -/
+structure ForwardLatch where
+  rd  : Option Nat
+  val : Nat
+deriving Repr, DecidableEq
+
+/-- Priority-encoded forwarding mux control (`EX/MEM` takes precedence over `MEM/WB`;
+    `x0` is never forwarded). -/
+def selectForwardSrc (exMem memWb : ForwardLatch) (rs : Nat) : ForwardSrc :=
+  if rs == 0 then .regFile
+  else if exMem.rd == some rs then .exMemForward
+  else if memWb.rd == some rs then .memWbForward
+  else .regFile
+
+/-- Resolve an EX-stage source operand through the EX/MEM and MEM/WB bypass paths. -/
+def resolveForwardedOperand (regs : Nat → Nat) (exMem memWb : ForwardLatch) (rs : Nat) : Nat :=
+  match selectForwardSrc exMem memWb rs with
+  | .regFile      => if rs == 0 then 0 else regs rs
+  | .exMemForward => wrap32 exMem.val
+  | .memWbForward => wrap32 memWb.val
+
+/-- Execute an R-type ALU operation using forwarded operands from EX/MEM and MEM/WB latches. -/
+def stepAluWithForward (regs : Nat → Nat) (exMem memWb : ForwardLatch)
+    (op : ROp) (rs1 rs2 : Nat) : Nat :=
+  evalROp op (resolveForwardedOperand regs exMem memWb rs1)
+             (resolveForwardedOperand regs exMem memWb rs2)
+
+private theorem resolveForwardedOperand_exMem_matches_writeRegFn
+    (regs : Nat → Nat) (rd1 v1 rs : Nat) (hrd1 : rd1 ≠ 0) :
+    resolveForwardedOperand regs { rd := some rd1, val := v1 } { rd := none, val := 0 } rs =
+    if rs == 0 then 0 else writeRegFn regs rd1 v1 rs := by
+  unfold resolveForwardedOperand selectForwardSrc writeRegFn
+  have hrd_beq : (rd1 == 0) = false := z_nat_ne_beq_false hrd1
+  rw [hrd_beq]
+  cases hrs0 : (rs == 0) with
+  | true => rfl
+  | false =>
+    cases hmatch : (rs == rd1) with
+    | true =>
+      have heq : rs = rd1 := z_nat_eq_beq_eq hmatch
+      rw [heq]
+      have hs : ((some rd1 : Option Nat) == some rd1) = true := by
+        show (rd1 == rd1) = true
+        exact z_nat_eq_beq_refl rd1
+      rw [hs, if_neg Bool.false_ne_true, if_pos rfl, if_neg Bool.false_ne_true,
+          if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+      dsimp only
+      rw [z_nat_eq_beq_refl rd1, if_pos rfl]
+    | false =>
+      have hne : rd1 ≠ rs := fun heq => by
+        rw [← heq, z_nat_eq_beq_refl rd1] at hmatch
+        cases hmatch
+      have hs : ((some rd1 : Option Nat) == some rs) = false := by
+        show (rd1 == rs) = false
+        exact z_nat_ne_beq_false hne
+      rw [hs]
+      have hnone : ((none : Option Nat) == some rs) = false := rfl
+      rw [hnone, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true,
+          if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+      dsimp only
+      rw [hmatch, if_neg Bool.false_ne_true]
+
+/-- **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem** (0 axioms):
+    Forwarding the result of `op1 rd1, rs1, rs2` from the EX/MEM bypass latch directly into
+    the immediately following `op2 rd2, rs1b, rs2b` produces the exact same ALU result and
+    updated register file as sequential architectural execution, with zero stalls. -/
+theorem rv32i_alu_to_alu_forwarding_matches_sequential
+    (s : Rv32iState) (op1 op2 : ROp) (rd1 rd2 rs1 rs2 rs1b rs2b : Nat)
+    (hrd1 : rd1 ≠ 0) :
+    let v1 := evalROp op1 (readReg s rs1) (readReg s rs2)
+    let exMem : ForwardLatch := { rd := some rd1, val := v1 }
+    let memWb : ForwardLatch := { rd := none, val := 0 }
+    let s1 := stepArchRv32i s (.rType op1 rd1 rs1 rs2)
+    stepAluWithForward s.regs exMem memWb op2 rs1b rs2b =
+      evalROp op2 (readReg s1 rs1b) (readReg s1 rs2b) ∧
+    writeRegFn s1.regs rd2 (stepAluWithForward s.regs exMem memWb op2 rs1b rs2b) =
+      (stepArchRv32i s1 (.rType op2 rd2 rs1b rs2b)).regs := by
+  dsimp only
+  have h1 := resolveForwardedOperand_exMem_matches_writeRegFn
+    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) rs1b hrd1
+  have h2 := resolveForwardedOperand_exMem_matches_writeRegFn
+    s.regs rd1 (evalROp op1 (readReg s rs1) (readReg s rs2)) rs2b hrd1
+  have halu :
+      stepAluWithForward s.regs
+        { rd := some rd1, val := evalROp op1 (readReg s rs1) (readReg s rs2) }
+        { rd := none, val := 0 } op2 rs1b rs2b =
+      evalROp op2 (readReg (stepArchRv32i s (.rType op1 rd1 rs1 rs2)) rs1b)
+                  (readReg (stepArchRv32i s (.rType op1 rd1 rs1 rs2)) rs2b) := by
+    unfold stepAluWithForward
+    rw [h1, h2]
+    rfl
+  refine ⟨halu, ?_⟩
+  rw [halu]
+  rfl
 
 end VerifiedFoundry
 end AxiomaticCircuits

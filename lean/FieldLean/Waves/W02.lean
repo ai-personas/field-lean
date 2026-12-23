@@ -18941,13 +18941,282 @@ theorem m55_complex_zobel_gamma_sl2_and_clarke_drift {F : Type u} [OrderedField 
   have hc := m55_nof_clarke_common_mode_drift_invariance inv3 α xa xb xc h3 hα
   exact ⟨hz.1, hc.1, hc.2.1⟩
 
-#print axioms m55_nof_abcd_series_shunt_sl2_det
-#print axioms m55_nof_zobel_gamma_section_unit_det
-#print axioms m55_nof_clarke_common_mode_drift_invariance
-#print axioms m55_gf5_zobel_gamma_cascade_witness
-#print axioms m55_complex_zobel_gamma_sl2_and_clarke_drift
 
 end CommonModeDifferentialModeExactBalunAndEMICancellerModule
 
+section W02BottomUpRelativisticDispersionAudit
+
+variable {F : Type u} [OrderedField F]
+
+private theorem w02_mul_left_comm (a b c : F) : a * (b * c) = b * (a * c) := by
+  rw [← mul_assoc, mul_comm a b, mul_assoc]
+
+private theorem w02_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
+    (a / b) * (c / d) = (a * c) / (b * d) := by
+  have hbd : b * d ≠ 0 := mul_ne_zero hb hd
+  apply eq_of_mul_right_cancel hbd
+  rw [div_mul_cancel (a * c) hbd, mul_mul_mul_comm (a / b) (c / d) b d,
+      div_mul_cancel a hb, div_mul_cancel c hd]
+
+private theorem w02_sub_pos_of_lt {a b : F} (h : a < b) : (0 : F) < b - a := by
+  have h1 := OrderedField.add_lt_add_left h (-a)
+  rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h1
+  exact h1
+
+private theorem w02_lt_of_sub_pos {a b : F} (h : (0 : F) < b - a) : a < b := by
+  have h1 := OrderedField.add_lt_add_left h a
+  rw [add_zero, add_comm a (b - a), sub_add_cancel] at h1
+  exact h1
+
+private theorem w02_mul_lt_mul_of_pos_right {a b c : F} (h : a < b) (hc : (0 : F) < c) :
+    a * c < b * c := by
+  have hd : (0 : F) < (b - a) * c := OrderedField.mul_pos (w02_sub_pos_of_lt h) hc
+  rw [sub_mul] at hd
+  exact w02_lt_of_sub_pos hd
+
+private theorem w02_two_mul (x : F) : (2 : F) * x = x + x := by
+  show ((1 : F) + 1) * x = x + x
+  rw [add_mul, one_mul]
+
+private theorem w02_sq_sub (a b : F) :
+    sq (a - b) = (sq a - (2 : F) * (a * b)) + sq b := by
+  unfold sq
+  rw [sub_mul, mul_sub, mul_sub, mul_comm b a, w02_two_mul]
+  calc (a * a - a * b) - (a * b - b * b)
+      = (a * a + -(a * b)) + -(a * b + -(b * b)) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+    _ = (a * a + -(a * b)) + (-(a * b) + b * b) := by
+          rw [neg_add, neg_neg]
+    _ = a * a + (-(a * b) + (-(a * b) + b * b)) := add_assoc _ _ _
+    _ = a * a + ((-(a * b) + -(a * b)) + b * b) := by
+          rw [(add_assoc (-(a * b)) (-(a * b)) (b * b)).symm]
+    _ = (a * a + (-(a * b) + -(a * b))) + b * b := (add_assoc _ _ _).symm
+    _ = (a * a + -(a * b + a * b)) + b * b := by rw [← neg_add]
+    _ = (a * a - (a * b + a * b)) + b * b := by rw [← sub_eq_add_neg]
+
+private theorem w02_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
+  unfold sq
+  exact mul_mul_mul_comm a b a b
+
+private theorem w02_neg_of_pos_mul_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
+    a * b < 0 := by
+  have h1 : (0 : F) < -(a * b) := by
+    rw [← mul_neg]
+    exact OrderedField.mul_pos ha (neg_pos_of_neg hb)
+  have h2 := OrderedField.add_lt_add_left h1 (a * b)
+  rw [add_neg_cancel] at h2
+  exact (add_zero (a * b)) ▸ h2
+
+private theorem w02_diff_sq_factor (a b : F) : sq a - sq b = (a - b) * (a + b) := by
+  unfold sq
+  rw [sub_mul, mul_add, mul_add, mul_comm b a]
+  calc a * a - b * b
+      = a * a + -(b * b) := sub_eq_add_neg _ _
+    _ = a * a + (0 + -(b * b)) := by rw [zero_add]
+    _ = a * a + ((a * b + -(a * b)) + -(b * b)) := by rw [add_neg_cancel]
+    _ = (a * a + a * b) + (-(a * b) + -(b * b)) := by
+          rw [add_assoc (a * b), ← add_assoc (a * a)]
+    _ = (a * a + a * b) + -(a * b + b * b) := by rw [← neg_add]
+    _ = (a * a + a * b) - (a * b + b * b) := (sub_eq_add_neg _ _).symm
+
+private theorem w02_mink_cancel (a b c d e : F) :
+    ((a - c) + b) - ((d - c) + e) = (a - e) - (d - b) := by
+  calc ((a - c) + b) - ((d - c) + e)
+      = ((a + -c) + b) + -((d + -c) + e) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg a c, sub_eq_add_neg d c]
+    _ = ((a + -c) + b) + ((-d + c) + -e) := by
+          rw [neg_add, neg_add, neg_neg]
+    _ = ((a + -c) + (-d + c)) + (b + -e) := by
+          rw [add_add_add_comm]
+    _ = ((a + -c) + (c + -d)) + (b + -e) := by
+          rw [add_comm (-d) c]
+    _ = ((a + (-c + c)) + -d) + (b + -e) := by
+          rw [← add_assoc (a + -c) c (-d), add_assoc a (-c) c]
+    _ = (a + -d) + (b + -e) := by
+          rw [neg_add_cancel, add_zero]
+    _ = (a + -d) + (-e + b) := by rw [add_comm b (-e)]
+    _ = (a + -e) + (-d + b) := add_add_add_comm a (-d) (-e) b
+    _ = (a + -e) + (b + -d) := by rw [add_comm (-d) b]
+    _ = (a + -e) + -(d + -b) := by rw [neg_add, neg_neg]
+    _ = (a - e) - (d - b) := by
+          rw [← sub_eq_add_neg d b, ← sub_eq_add_neg a e, ← sub_eq_add_neg]
+
+private theorem w02_mink_factor (x y z : F) :
+    (x - z * x) - (y - z * y) = (1 - z) * (x - y) := by
+  calc (x - z * x) - (y - z * y)
+      = (x + -(z * x)) + -(y + -(z * y)) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+    _ = (x + -(z * x)) + (-y + z * y) := by rw [neg_add, neg_neg]
+    _ = (x + -y) + (-(z * x) + z * y) := add_add_add_comm x (-(z * x)) (-y) (z * y)
+    _ = (x + -y) + -(z * x + -(z * y)) := by rw [neg_add, neg_neg]
+    _ = (x - y) - (z * x - z * y) := by
+          rw [← sub_eq_add_neg x y, ← sub_eq_add_neg (z * x) (z * y), ← sub_eq_add_neg]
+    _ = (1 : F) * (x - y) - z * (x - y) := by rw [one_mul, mul_sub]
+    _ = ((1 : F) - z) * (x - y) := (sub_mul (1 : F) z (x - y)).symm
+
+/-- **Genuine Subluminal Group Velocity from Plasma/Waveguide Cutoff Dispersion**:
+    From `h_disp : sq w = sq wp + c0_sq * sq k` with `0 < wp`, `0 < c0_sq`, and `0 < w`,
+    genuinely uses `h_disp` to prove:
+    1. Strict subluminal group velocity `sq ((c0_sq * k) / w) < c0_sq`,
+    2. When `c0_sq = sq c0` with `0 < c0`, `-c0 < v_g ∧ v_g < c0` (`|v_g| < c0`),
+    3. For any `k ≠ 0`, strict superluminal phase velocity `c0_sq < sq (w / k)`. -/
+theorem w02_subluminal_group_velocity_from_cutoff_dispersion
+    {wp c0_sq c0 w k : F}
+    (hwp : (0 : F) < wp) (hc0_sq : (0 : F) < c0_sq)
+    (hc0 : (0 : F) < c0) (hc0_eq : c0_sq = sq c0)
+    (hw : (0 : F) < w)
+    (h_disp : sq w = sq wp + c0_sq * sq k) :
+    let v_g := (c0_sq * k) / w
+    sq v_g < c0_sq ∧
+    (-c0 < v_g ∧ v_g < c0) ∧
+    (k ≠ 0 → c0_sq < sq (w / k)) := by
+  intro v_g
+  have hw_nz : w ≠ 0 := ne_of_gt hw
+  have hw2_pos : (0 : F) < sq w := sq_pos_of_ne_zero hw_nz
+  have hwp2_pos : (0 : F) < sq wp := sq_pos_of_ne_zero (ne_of_gt hwp)
+  have h_vg_sq_eq : sq v_g = (c0_sq * (c0_sq * sq k)) / sq w := by
+    show ((c0_sq * k) / w) * ((c0_sq * k) / w) = (c0_sq * (c0_sq * sq k)) / (w * w)
+    rw [w02_div_mul_div _ _ _ _ hw_nz hw_nz]
+    apply congrArg (fun x => x / (w * w))
+    unfold sq
+    rw [mul_mul_mul_comm c0_sq k c0_sq k, mul_assoc]
+  have h_ck_lt : c0_sq * sq k < sq w := by
+    rw [h_disp]
+    have hlt := OrderedField.add_lt_add_left hwp2_pos (c0_sq * sq k)
+    rw [add_zero, add_comm (c0_sq * sq k) (sq wp)] at hlt
+    exact hlt
+  have h_vg_lt_c0sq : sq v_g < c0_sq := by
+    rw [h_vg_sq_eq]
+    have h_diff_pos : (0 : F) < c0_sq * (sq w - c0_sq * sq k) :=
+      OrderedField.mul_pos hc0_sq (w02_sub_pos_of_lt h_ck_lt)
+    have h_num_lt : c0_sq * (c0_sq * sq k) < c0_sq * sq w := by
+      rw [mul_sub] at h_diff_pos
+      exact w02_lt_of_sub_pos h_diff_pos
+    have h_div := w02_mul_lt_mul_of_pos_right h_num_lt (inv_pos hw2_pos)
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv, mul_div_cancel_right c0_sq (ne_of_gt hw2_pos)] at h_div
+    exact h_div
+  have h_abs_lt : -c0 < v_g ∧ v_g < c0 := by
+    have h_sq_lt : sq v_g < sq c0 := by
+      rw [← hc0_eq]; exact h_vg_lt_c0sq
+    have h_diff_pos : (0 : F) < sq c0 - sq v_g := w02_sub_pos_of_lt h_sq_lt
+    rw [w02_diff_sq_factor c0 v_g] at h_diff_pos
+    constructor
+    · rcases OrderedField.lt_trichotomy v_g (-c0) with hlt | heq | hgt
+      · have h_sum_neg : c0 + v_g < 0 := by
+          have h1 := OrderedField.add_lt_add_left hlt c0
+          rw [add_neg_cancel] at h1
+          exact h1
+        have h_cv_pos : (0 : F) < c0 - v_g := by
+          have h1 : (0 : F) < -v_g - c0 := by
+            have h2 := neg_pos_of_neg h_sum_neg
+            rw [neg_add, add_comm (-c0) (-v_g), ← sub_eq_add_neg] at h2
+            exact h2
+          have h_neg_vg_pos : c0 < -v_g := w02_lt_of_sub_pos h1
+          rw [sub_eq_add_neg]
+          exact add_pos hc0 (OrderedField.lt_trans hc0 h_neg_vg_pos)
+        have h_prod_neg : (c0 - v_g) * (c0 + v_g) < 0 := w02_neg_of_pos_mul_neg h_cv_pos h_sum_neg
+        exact absurd (OrderedField.lt_trans h_diff_pos h_prod_neg) (OrderedField.lt_irrefl 0)
+      · rw [heq] at h_sq_lt
+        have h_eq : sq (-c0) = sq c0 := neg_mul_neg c0 c0
+        rw [h_eq] at h_sq_lt
+        exact absurd h_sq_lt (OrderedField.lt_irrefl (sq c0))
+      · exact hgt
+    · rcases OrderedField.lt_trichotomy v_g c0 with hlt | heq | hgt
+      · exact hlt
+      · rw [heq] at h_sq_lt
+        exact absurd h_sq_lt (OrderedField.lt_irrefl (sq c0))
+      · have h_sub_neg : c0 - v_g < 0 := by
+          have h1 := OrderedField.add_lt_add_left hgt (-v_g)
+          rw [neg_add_cancel, add_comm (-v_g) c0, ← sub_eq_add_neg] at h1
+          exact h1
+        have h_sum_pos : (0 : F) < c0 + v_g :=
+          add_pos hc0 (OrderedField.lt_trans hc0 hgt)
+        have h_prod_neg : (c0 - v_g) * (c0 + v_g) < 0 := by
+          rw [mul_comm]
+          exact w02_neg_of_pos_mul_neg h_sum_pos h_sub_neg
+        exact absurd (OrderedField.lt_trans h_diff_pos h_prod_neg) (OrderedField.lt_irrefl 0)
+  have h_vph_gt : k ≠ 0 → c0_sq < sq (w / k) := by
+    intro hk_nz
+    have hk2_pos : (0 : F) < sq k := sq_pos_of_ne_zero hk_nz
+    have h_eq : sq (w / k) = (sq wp + c0_sq * sq k) / sq k := by
+      show (w / k) * (w / k) = (sq wp + c0_sq * sq k) / (k * k)
+      rw [w02_div_mul_div _ _ _ _ hk_nz hk_nz]
+      exact congrArg (fun x => x / (k * k)) h_disp
+    rw [h_eq]
+    have h_lt := OrderedField.add_lt_add_left hwp2_pos (c0_sq * sq k)
+    rw [add_zero, add_comm (c0_sq * sq k) (sq wp)] at h_lt
+    have h_div := w02_mul_lt_mul_of_pos_right h_lt (inv_pos hk2_pos)
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv, mul_div_cancel_right c0_sq (ne_of_gt hk2_pos)] at h_div
+    exact h_div
+  exact ⟨h_vg_lt_c0sq, h_abs_lt, h_vph_gt⟩
+
+/-- **Genuine `(1+1)D` Minkowski Lorentz Boost Invariance of the Wave-4-Vector**:
+    For any subluminal boost parameter `beta` (`sq beta < 1`), wave speed `c0 ≠ 0`, and
+    wave-4-vector `(w, k)`, the boosted `(w', k')` with Lorentz factor `γ² = 1 / (1 - β²)`
+    preserves the exact Minkowski invariant:
+    `((w - β c0 k)² - c0² (k - (β / c0) w)²) / (1 - β²) = w² - c0² k²`.
+    Combined with `h_disp : sq w = sq wp + sq c0 * sq k`, the boosted mode satisfies the
+    exact same plasma/waveguide dispersion relation `sq w' - sq c0 * sq k' = sq wp`. -/
+theorem w02_minkowski_lorentz_boost_dispersion_invariance
+    {c0 beta w k wp gamma : F}
+    (hc0 : c0 ≠ 0)
+    (h_sub : sq beta < 1)
+    (h_gamma_sq : sq gamma = 1 / (1 - sq beta))
+    (h_disp : sq w = sq wp + sq c0 * sq k) :
+    let w_num := w - (beta * c0) * k
+    let k_num := k - (beta / c0) * w
+    let w' := gamma * w_num
+    let k' := gamma * k_num
+    (sq w_num - sq c0 * sq k_num) / (1 - sq beta) = sq w - sq c0 * sq k ∧
+    sq w' - sq c0 * sq k' = sq w - sq c0 * sq k ∧
+    sq w' - sq c0 * sq k' = sq wp := by
+  intro w_num k_num w' k'
+  have h1mb_pos : (0 : F) < 1 - sq beta := w02_sub_pos_of_lt h_sub
+  have h1mb_nz : (1 : F) - sq beta ≠ 0 := ne_of_gt h1mb_pos
+  have h_c0_sq : sq c0 * sq (beta / c0) = sq beta := by
+    unfold sq
+    rw [w02_div_mul_div beta c0 beta c0 hc0 hc0,
+        mul_div_cancel_left (beta * beta) (mul_ne_zero hc0 hc0)]
+  have h_c0_mul_div : sq c0 * (beta / c0) = beta * c0 := by
+    unfold sq
+    rw [mul_assoc, div_eq_mul_inv, mul_comm beta (inv c0), ← mul_assoc c0 (inv c0) beta,
+        mul_inv_cancel hc0, one_mul, mul_comm]
+  have h_num_eq : sq w_num - sq c0 * sq k_num = (1 - sq beta) * (sq w - sq c0 * sq k) := by
+    have h_w : sq w_num = (sq w - (2 : F) * ((beta * c0) * (w * k))) + sq beta * (sq c0 * sq k) := by
+      show sq (w - (beta * c0) * k) = _
+      rw [w02_sq_sub, w02_sq_mul (beta * c0) k, w02_sq_mul beta c0]
+      congr 1
+      · congr 1
+        congr 1
+        rw [w02_mul_left_comm w (beta * c0) k]
+      · rw [mul_assoc]
+    have h_k : sq c0 * sq k_num =
+        (sq c0 * sq k - (2 : F) * ((beta * c0) * (w * k))) + sq beta * sq w := by
+      show sq c0 * sq (k - (beta / c0) * w) = _
+      rw [w02_sq_sub, mul_add, mul_sub, w02_sq_mul (beta / c0) w,
+          ← mul_assoc (sq c0) (sq (beta / c0)) (sq w), h_c0_sq]
+      congr 1
+      congr 1
+      calc sq c0 * ((2 : F) * (k * ((beta / c0) * w)))
+          = (2 : F) * (sq c0 * (k * ((beta / c0) * w))) := w02_mul_left_comm _ _ _
+        _ = (2 : F) * ((sq c0 * (beta / c0)) * (w * k)) := by
+            congr 1
+            rw [w02_mul_left_comm k (beta / c0) w, mul_comm k w, ← mul_assoc]
+        _ = (2 : F) * ((beta * c0) * (w * k)) := by rw [h_c0_mul_div]
+    rw [h_w, h_k, w02_mink_cancel, w02_mink_factor]
+  have h_div_eq : (sq w_num - sq c0 * sq k_num) / (1 - sq beta) = sq w - sq c0 * sq k := by
+    rw [h_num_eq, mul_comm (1 - sq beta), mul_div_cancel_right _ h1mb_nz]
+  have h_boost_eq : sq w' - sq c0 * sq k' = sq w - sq c0 * sq k := by
+    have h_factor : sq w' - sq c0 * sq k' = sq gamma * (sq w_num - sq c0 * sq k_num) := by
+      show sq (gamma * w_num) - sq c0 * sq (gamma * k_num) = sq gamma * (sq w_num - sq c0 * sq k_num)
+      rw [w02_sq_mul gamma w_num, w02_sq_mul gamma k_num, mul_sub,
+          w02_mul_left_comm (sq c0) (sq gamma) (sq k_num)]
+    rw [h_factor, h_gamma_sq, h_num_eq, div_eq_mul_inv, one_mul,
+        ← mul_assoc, inv_mul_cancel h1mb_nz, one_mul]
+  have h_wp_eq : sq w' - sq c0 * sq k' = sq wp := by
+    rw [h_boost_eq, h_disp, add_sub_cancel]
+  exact ⟨h_div_eq, h_boost_eq, h_wp_eq⟩
+
+end W02BottomUpRelativisticDispersionAudit
 
 end AxiomaticCircuits

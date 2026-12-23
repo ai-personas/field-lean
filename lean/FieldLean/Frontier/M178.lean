@@ -1257,4 +1257,424 @@ theorem m178_donnan_strict_coion_exclusion_and_counterion_enrichment
 
 end M178Wave2Thermo
 
+section M178ContinuumShockleyAndDonnan
+
+/-! ### Local `FieldLeanRat` and `CauchyReal` Helper Lemmas (Zero Axioms) -/
+
+private theorem m178_rat_le_trans {a b c : FieldLeanRat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  cases hab with
+  | inl hlt1 =>
+    cases hbc with
+    | inl hlt2 => exact Or.inl (OrderedField.lt_trans hlt1 hlt2)
+    | inr heq2 => rw [← heq2]; exact Or.inl hlt1
+  | inr heq1 => rw [heq1]; exact hbc
+
+private theorem m178_rat_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
+    c + a ≤ c + b := by
+  cases h with
+  | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt c)
+  | inr heq => rw [heq]; exact Or.inr rfl
+
+private theorem m178_rat_add_le_add {a b c d : FieldLeanRat} (h1 : a ≤ b) (h2 : c ≤ d) :
+    a + c ≤ b + d := by
+  have ha : a + c ≤ a + d := m178_rat_add_le_add_left h2 a
+  have hb : a + d ≤ b + d := by
+    rw [add_comm a d, add_comm b d]
+    exact m178_rat_add_le_add_left h1 d
+  exact m178_rat_le_trans ha hb
+
+private theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b + c) :
+    a ≤ b := by
+  have h1 := m178_rat_add_le_add_left h (-c)
+  rw [add_comm (-c) (a + c), add_assoc, add_neg_cancel, add_zero,
+      add_comm (-c) (b + c), add_assoc, add_neg_cancel, add_zero] at h1
+  exact h1
+
+private theorem m178_rat_mul_le_mul_of_nonneg_left {a b c : FieldLeanRat}
+    (hab : a ≤ b) (hc : 0 ≤ c) : c * a ≤ c * b := by
+  cases hab with
+  | inl hlt =>
+    cases hc with
+    | inl hcp => exact Or.inl (mul_lt_mul_of_pos_left hlt hcp)
+    | inr hcz => rw [← hcz, zero_mul, zero_mul]; exact Or.inr rfl
+  | inr heq => rw [heq]; exact Or.inr rfl
+
+private theorem m178_rat_mul_le_mul_of_nonneg_right {a b c : FieldLeanRat}
+    (hab : a ≤ b) (hc : 0 ≤ c) : a * c ≤ b * c := by
+  rw [mul_comm a c, mul_comm b c]
+  exact m178_rat_mul_le_mul_of_nonneg_left hab hc
+
+private theorem m178_rat_inv_le_inv {a b : FieldLeanRat} (ha : 0 < a) (hab : a ≤ b) :
+    inv b ≤ inv a := by
+  cases hab with
+  | inr heq => rw [heq]; exact Or.inr rfl
+  | inl hlt =>
+    have hb : 0 < b := OrderedField.lt_trans ha hlt
+    have h1 : inv a * a < inv a * b := mul_lt_mul_of_pos_left hlt (inv_pos ha)
+    rw [inv_mul_cancel (ne_of_gt ha)] at h1
+    have h2 : inv b * 1 < inv b * (inv a * b) := mul_lt_mul_of_pos_left h1 (inv_pos hb)
+    rw [mul_one, mul_comm (inv a) b, ← mul_assoc, inv_mul_cancel (ne_of_gt hb), one_mul] at h2
+    exact Or.inl h2
+
+private theorem m178_rat_lt_of_lt_of_le {a b c : FieldLeanRat} (hab : a < b) (hbc : b ≤ c) :
+    a < c := by
+  cases hbc with
+  | inl hlt => exact OrderedField.lt_trans hab hlt
+  | inr heq => rw [← heq]; exact hab
+
+private def m178_realTwo : CauchyReal := realOfRat (ratNatCast 2)
+private def m178_realHalf : CauchyReal := realOfRat (inv (ratNatCast 2))
+
+private def m178_realTwo_pos : RealPos m178_realTwo :=
+  realPos_of_rat_pos (ratNatCast_pos 1)
+
+private def m178_realHalf_pos : RealPos m178_realHalf :=
+  realPos_of_rat_pos (inv_pos (ratNatCast_pos 1))
+
+private def m178_realInvPos_pos (z : CauchyReal) (hz : RealPos z) :
+    RealPos (realInvPos z hz) :=
+  let B := realBound z
+  ⟨B, natMax hz.start (z.mod 0), fun n hn => by
+    let m := natMax hz.start n
+    change invSucc B ≤ inv (z.seq m)
+    have hsm : hz.start ≤ m := le_natMax_left hz.start n
+    have hm0 : z.mod 0 ≤ m :=
+      Nat.le_trans (Nat.le_trans (le_natMax_right _ _) hn) (le_natMax_right _ _)
+    have hz_pos : (0 : FieldLeanRat) < z.seq m :=
+      m178_rat_lt_of_lt_of_le (invSucc_pos hz.idx) (hz.bound m hsm)
+    have hz_ub : z.seq m ≤ ratNatCast (B + 1) := by
+      have hb : z.seq m ≤ ratNatCast B :=
+        m178_rat_le_trans (le_ratAbs_self _) (realBound_spec z m hm0)
+      exact m178_rat_le_trans hb (ratNatCast_le_mono (Nat.le_succ B))
+    rw [invSucc_eq_inv]
+    exact m178_rat_inv_le_inv hz_pos hz_ub⟩
+
+private theorem m178_realPos_of_equiv {x y : CauchyReal} (hxy : x ≈ᵣ y) (hx : RealPos x) :
+    Nonempty (RealPos y) := by
+  let m := 2 * hx.idx + 1
+  obtain ⟨N, hN⟩ := hxy m
+  refine ⟨⟨m, natMax hx.start N, fun n hn => ?_⟩⟩
+  have hxn : invSucc hx.idx ≤ x.seq n :=
+    hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
+  have hd : ratAbs (x.seq n - y.seq n) ≤ invSucc m :=
+    hN n (Nat.le_trans (le_natMax_right _ _) hn)
+  have hle1 : x.seq n - y.seq n ≤ invSucc m := (ratAbs_le_iff.mp hd).2
+  have h2 : invSucc m + invSucc m ≤ x.seq n := by
+    have hsum : invSucc m + invSucc m = invSucc hx.idx := invSucc_add_invSucc_eq hx.idx
+    rwa [hsum]
+  have h3 : x.seq n ≤ y.seq n + invSucc m := by
+    have ht := m178_rat_add_le_add_left hle1 (y.seq n)
+    rwa [add_comm (y.seq n) (x.seq n - y.seq n), sub_add_cancel] at ht
+  exact m178_rat_le_of_add_le_add_right (m178_rat_le_trans h2 h3)
+
+private def m178_realAdd_pos {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
+    RealPos (realAdd x y) :=
+  ⟨hx.idx, natMax hx.start hy.start, fun n hn => by
+    show invSucc hx.idx ≤ x.seq n + y.seq n
+    have h1 := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
+    have h2 := m178_rat_le_trans (invSucc_nonneg hy.idx) (hy.bound n (Nat.le_trans (le_natMax_right _ _) hn))
+    have ht := m178_rat_add_le_add h1 h2
+    rwa [add_zero] at ht⟩
+
+private theorem m178_realMul_zero (x : CauchyReal) : realMul x realZero ≈ᵣ realZero :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs (x.seq n * 0 - 0) ≤ invSucc k
+    rw [mul_zero, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realZero_mul (x : CauchyReal) : realMul realZero x ≈ᵣ realZero :=
+  realEquiv_trans (realMul_comm realZero x) (m178_realMul_zero x)
+
+private theorem m178_realNeg_mul_neg (x y : CauchyReal) :
+    realMul (realNeg x) (realNeg y) ≈ᵣ realMul x y :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs (-(x.seq n) * -(y.seq n) - x.seq n * y.seq n) ≤ invSucc k
+    rw [neg_mul_neg, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realMul_neg (x y : CauchyReal) :
+    realMul x (realNeg y) ≈ᵣ realNeg (realMul x y) :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs (x.seq n * -(y.seq n) - -(x.seq n * y.seq n)) ≤ invSucc k
+    rw [mul_neg, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realNeg_mul (x y : CauchyReal) :
+    realMul (realNeg x) y ≈ᵣ realNeg (realMul x y) :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs (-(x.seq n) * y.seq n - -(x.seq n * y.seq n)) ≤ invSucc k
+    rw [neg_mul, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realSub_eq_neg_sub (x y : CauchyReal) :
+    realSub x y ≈ᵣ realNeg (realSub y x) :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs ((x.seq n + -(y.seq n)) - -(y.seq n + -(x.seq n))) ≤ invSucc k
+    rw [neg_add, neg_neg, add_comm (-(y.seq n)) (x.seq n), sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realSub_self (x : CauchyReal) : realSub x x ≈ᵣ realZero :=
+  realAdd_neg_cancel x
+
+private theorem m178_realLeft_distrib_sub (u v w : CauchyReal) :
+    realMul u (realSub v w) ≈ᵣ realSub (realMul u v) (realMul u w) := by
+  unfold realSub
+  exact realEquiv_trans (realLeft_distrib u v (realNeg w))
+    (realAdd_congr (realEquiv_refl _) (m178_realMul_neg u w))
+
+private theorem m178_realTwo_mul_half :
+    realMul m178_realTwo m178_realHalf ≈ᵣ realOne := by
+  intro k
+  refine ⟨0, fun _ _ => ?_⟩
+  show ratAbs (ratNatCast 2 * inv (ratNatCast 2) - 1) ≤ invSucc k
+  rw [mul_inv_cancel (ratNatCast_ne_zero 1), sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+private theorem m178_realAdd_self_eq_two_mul (x : CauchyReal) :
+    realAdd x x ≈ᵣ realMul m178_realTwo x :=
+  fun k => ⟨0, fun n _ => by
+    show ratAbs ((x.seq n + x.seq n) - ratNatCast 2 * x.seq n) ≤ invSucc k
+    rw [ratNatCast_succ, ratNatCast_one, add_mul, one_mul, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem m178_realSq_sub_eq (a b : CauchyReal) :
+    realSub (realAdd (realMul a a) (realMul b b)) (realMul m178_realTwo (realMul a b)) ≈ᵣ
+      realMul (realSub a b) (realSub a b) :=
+  fun k => ⟨0, fun n _ => by
+    let u := a.seq n
+    let v := b.seq n
+    show ratAbs (((u * u + v * v) + -(ratNatCast 2 * (u * v))) - (u + -v) * (u + -v)) ≤ invSucc k
+    have hr : (u + -v) * (u + -v) = (u * u + v * v) + -(ratNatCast 2 * (u * v)) := by
+      rw [add_mul, mul_add, mul_add, mul_neg, mul_neg, neg_mul, neg_mul, neg_neg,
+          mul_comm v u, ratNatCast_succ, ratNatCast_one, add_mul, one_mul, neg_add]
+      calc (u * u + -(u * v)) + (-(u * v) + v * v)
+          = u * u + (-(u * v) + (-(u * v) + v * v)) := add_assoc _ _ _
+        _ = u * u + ((-(u * v) + -(u * v)) + v * v) := by rw [← add_assoc (-(u * v))]
+        _ = u * u + (v * v + (-(u * v) + -(u * v))) := by rw [add_comm (-(u * v) + -(u * v)) (v * v)]
+        _ = (u * u + v * v) + (-(u * v) + -(u * v)) := (add_assoc _ _ _).symm
+    rw [hr, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+/-! ### Theorem 1: Continuum Shockley Diode Strict Passivity & Zero-Bias Equilibrium -/
+
+/-- **Continuum Shockley Diode Strict Passivity & Zero-Bias Equilibrium** over `CauchyReal`.
+For `Is > 0` and `Vt > 0`, with `I(V) = Is * (exp(V / Vt) - 1)`:
+1. Exact zero-bias equilibrium `I(0) ≈ᵣ 0`;
+2. Strict forward-bias dissipation `V > 0 → V * I(V) > 0`;
+3. Strict reverse-bias dissipation `-V > 0 → V * I(V) > 0`;
+all derived directly from `realExp_zero` and `realExp_lt_of_lt` without assuming the sign of `I(V)`. -/
+theorem m178_continuum_shockley_passivity_and_equilibrium
+    (Is Vt : CauchyReal) (hIs : RealPos Is) (hVt : RealPos Vt) :
+    let vt_inv := realInvPos Vt hVt
+    (realShockleyCurrent Is vt_inv realZero ≈ᵣ realZero) ∧
+    (∀ V : CauchyReal, RealPos V →
+      Nonempty (RealPos (realMul V (realShockleyCurrent Is vt_inv V)))) ∧
+    (∀ V : CauchyReal, RealPos (realNeg V) →
+      Nonempty (RealPos (realMul V (realShockleyCurrent Is vt_inv V)))) := by
+  let vt_inv := realInvPos Vt hVt
+  have hvt_inv : RealPos vt_inv := m178_realInvPos_pos Vt hVt
+  refine ⟨realShockleyCurrent_zero Is vt_inv, ?_, ?_⟩
+  · intro V hV
+    have harg_pos : RealPos (realMul V vt_inv) := realMul_pos hV hvt_inv
+    have hdiff_pos : RealPos (realSub (realExp (realMul V vt_inv)) realOne) :=
+      realExp_gt_one_of_pos harg_pos
+    exact ⟨realMul_pos hV (realMul_pos hIs hdiff_pos)⟩
+  · intro V hnegV
+    have harg_neg : RealPos (realMul (realNeg V) vt_inv) := realMul_pos hnegV hvt_inv
+    have hlt_zero : realMul V vt_inv <ᵣ realZero :=
+      ⟨harg_neg.idx, harg_neg.start, fun n hn => by
+        show invSucc harg_neg.idx ≤ 0 + -(V.seq n * vt_inv.seq n)
+        rw [zero_add, ← neg_mul]
+        exact harg_neg.bound n hn⟩
+    have hexp_diff_pos : RealPos (realSub (realExp realZero) (realExp (realMul V vt_inv))) :=
+      realExp_lt_of_lt hlt_zero
+    have hprod_pos : RealPos
+        (realMul (realNeg V)
+          (realMul Is (realSub (realExp realZero) (realExp (realMul V vt_inv))))) :=
+      realMul_pos hnegV (realMul_pos hIs hexp_diff_pos)
+    have hsub_eq :
+        realSub (realExp realZero) (realExp (realMul V vt_inv)) ≈ᵣ
+          realSub realOne (realExp (realMul V vt_inv)) :=
+      realSub_congr realExp_zero (realEquiv_refl _)
+    have hprod_eq :
+        realMul (realNeg V)
+          (realMul Is (realSub (realExp realZero) (realExp (realMul V vt_inv)))) ≈ᵣ
+          realMul V (realShockleyCurrent Is vt_inv V) := by
+      refine realEquiv_trans
+        (realMul_congr (realEquiv_refl (realNeg V))
+          (realMul_congr (realEquiv_refl Is) hsub_eq)) ?_
+      unfold realShockleyCurrent
+      intro k
+      refine ⟨0, fun n _ => ?_⟩
+      let vn := V.seq n
+      let isn := Is.seq n
+      let en := (realExp (realMul V vt_inv)).seq n
+      show ratAbs ((-vn * (isn * (1 + -en))) - (vn * (isn * (en + -1)))) ≤ invSucc k
+      have heq : -vn * (isn * (1 + -en)) = vn * (isn * (en + -1)) := by
+        rw [neg_mul, ← mul_neg, mul_comm isn (1 + -en), ← mul_neg, neg_add, neg_neg,
+            mul_comm (en + -1) isn, add_comm (-1 : FieldLeanRat) en]
+      rw [heq, sub_self, ratAbs_zero]
+      exact invSucc_nonneg k
+    exact m178_realPos_of_equiv hprod_eq hprod_pos
+
+/-! ### Theorem 2: Continuum Shockley Exponential Rectification Asymmetry -/
+
+/-- **Continuum Shockley Exponential Rectification Asymmetry** over `CauchyReal`.
+For `Is > 0`, `Vt > 0`, and any non-zero AC voltage amplitude `V > 0`:
+1. `I(V) + I(-V) ≈ᵣ Is * (exp(V / Vt) + exp(-V / Vt) - 2)`;
+2. `I(V) + I(-V) > 0` strictly, because
+   `exp(u) + exp(-u) - 2 ≈ᵣ (exp(u/2) - exp(-u/2))^2 > 0` for `u = V / Vt > 0`. -/
+theorem m178_continuum_shockley_rectification_asymmetry
+    (Is Vt V : CauchyReal) (hIs : RealPos Is) (hVt : RealPos Vt) (hV : RealPos V) :
+    let vt_inv := realInvPos Vt hVt
+    let u := realMul V vt_inv
+    let sumI := realAdd (realShockleyCurrent Is vt_inv V)
+                        (realShockleyCurrent Is vt_inv (realNeg V))
+    (sumI ≈ᵣ realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo)) ∧
+    Nonempty (RealPos sumI) := by
+  let vt_inv := realInvPos Vt hVt
+  let u := realMul V vt_inv
+  let sumI := realAdd (realShockleyCurrent Is vt_inv V)
+                      (realShockleyCurrent Is vt_inv (realNeg V))
+  let target := realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo)
+  have heq : sumI ≈ᵣ target := by
+    have hneg_u : realMul (realNeg V) vt_inv ≈ᵣ realNeg u := m178_realNeg_mul V vt_inv
+    have h2 : realAdd (realSub (realExp u) realOne) (realSub (realExp (realNeg u)) realOne) ≈ᵣ
+        realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo := by
+      intro k
+      refine ⟨0, fun n _ => ?_⟩
+      let a := (realExp u).seq n
+      let b := (realExp (realNeg u)).seq n
+      show ratAbs (((a + -1) + (b + -1)) - ((a + b) + -(ratNatCast 2))) ≤ invSucc k
+      have h2eq : (ratNatCast 2 : FieldLeanRat) = 1 + 1 := by
+        rw [ratNatCast_succ, ratNatCast_one]
+      rw [h2eq, neg_add, add_add_add_comm a (-1) b (-1), sub_self, ratAbs_zero]
+      exact invSucc_nonneg k
+    have hdist : sumI ≈ᵣ realMul Is
+        (realAdd (realSub (realExp u) realOne) (realSub (realExp (realNeg u)) realOne)) := by
+      unfold sumI realShockleyCurrent
+      exact realEquiv_trans
+        (realAdd_congr (realEquiv_refl _)
+          (realMul_congr (realEquiv_refl Is)
+            (realSub_congr (realExp_congr hneg_u) (realEquiv_refl realOne))))
+        (realEquiv_symm (realLeft_distrib Is _ _))
+    exact realEquiv_trans hdist (realMul_congr (realEquiv_refl Is) h2)
+  refine ⟨heq, ?_⟩
+  let hvt_inv : RealPos vt_inv := m178_realInvPos_pos Vt hVt
+  let hu : RealPos u := realMul_pos hV hvt_inv
+  let h := realMul m178_realHalf u
+  have hh_pos : RealPos h := realMul_pos m178_realHalf_pos hu
+  have h2h : realAdd h h ≈ᵣ u := by
+    refine realEquiv_trans (m178_realAdd_self_eq_two_mul h) ?_
+    refine realEquiv_trans (realEquiv_symm (realMul_assoc m178_realTwo m178_realHalf u)) ?_
+    exact realEquiv_trans (realMul_congr m178_realTwo_mul_half (realEquiv_refl u)) (realOne_mul u)
+  have hneg2h : realAdd (realNeg h) (realNeg h) ≈ᵣ realNeg u := by
+    have hneg_eq : realAdd (realNeg h) (realNeg h) ≈ᵣ realNeg (realAdd h h) :=
+      fun k => ⟨0, fun n _ => by
+        show ratAbs ((-(h.seq n) + -(h.seq n)) - -(h.seq n + h.seq n)) ≤ invSucc k
+        rw [neg_add, sub_self, ratAbs_zero]
+        exact invSucc_nonneg k⟩
+    exact realEquiv_trans hneg_eq (realNeg_congr h2h)
+  let ep := realExp h
+  let em := realExp (realNeg h)
+  have hep_sq : realMul ep ep ≈ᵣ realExp u :=
+    realEquiv_trans (realEquiv_symm (realExp_add h h)) (realExp_congr h2h)
+  have hem_sq : realMul em em ≈ᵣ realExp (realNeg u) :=
+    realEquiv_trans (realEquiv_symm (realExp_add (realNeg h) (realNeg h))) (realExp_congr hneg2h)
+  have hcross : realMul m178_realTwo (realMul ep em) ≈ᵣ m178_realTwo :=
+    realEquiv_trans (realMul_congr (realEquiv_refl m178_realTwo) (realExp_mul_neg h))
+      (realMul_one m178_realTwo)
+  have hsq_eq : realMul (realSub ep em) (realSub ep em) ≈ᵣ
+      realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo :=
+    realEquiv_trans (realEquiv_symm (m178_realSq_sub_eq ep em))
+      (realSub_congr (realAdd_congr hep_sq hem_sq) hcross)
+  have hneg_lt_h : realNeg h <ᵣ h :=
+    (m178_realAdd_pos hh_pos hh_pos) |> fun hp => hp
+  have hdiff_pos : RealPos (realSub ep em) := by
+    have hlt_eq : realSub h (realNeg h) ≈ᵣ realAdd h h :=
+      fun k => ⟨0, fun n _ => by
+        show ratAbs ((h.seq n + -(-(h.seq n))) - (h.seq n + h.seq n)) ≤ invSucc k
+        rw [neg_neg, sub_self, ratAbs_zero]
+        exact invSucc_nonneg k⟩
+    have hpos_d : RealPos (realSub h (realNeg h)) :=
+      ⟨hneg_lt_h.idx, hneg_lt_h.start, fun n hn => by
+        show invSucc hneg_lt_h.idx ≤ h.seq n + -(-(h.seq n))
+        rw [neg_neg]
+        exact hneg_lt_h.bound n hn⟩
+    exact realExp_lt_of_lt hpos_d
+  have hsq_pos : RealPos (realMul (realSub ep em) (realSub ep em)) :=
+    realMul_pos hdiff_pos hdiff_pos
+  have htarget_eq : realMul Is (realMul (realSub ep em) (realSub ep em)) ≈ᵣ sumI :=
+    realEquiv_trans (realMul_congr (realEquiv_refl Is) hsq_eq) (realEquiv_symm heq)
+  exact m178_realPos_of_equiv htarget_eq (realMul_pos hIs hsq_pos)
+
+/-! ### Theorem 3: Continuum Boltzmann-Donnan Ion-Exclusion Ratio -/
+
+/-- **Continuum Boltzmann-Donnan Ion-Exclusion Ratio & Charge Separation** over `CauchyReal`.
+For `c_bulk > 0` and Donnan potential `phi_D > 0`, with
+`c_in_plus = c_bulk * exp(phi_D)` and `c_in_minus = c_bulk * exp(-phi_D)`:
+1. Exact Donnan product invariant `c_in_plus * c_in_minus ≈ᵣ c_bulk * c_bulk`;
+2. Exact excess formula `c_in_plus - c_in_minus ≈ᵣ 2 * c_bulk * realSinh phi_D`;
+3. Strict charge-separation excess `c_in_plus - c_in_minus > 0`. -/
+theorem m178_continuum_boltzmann_donnan_exclusion
+    (c_bulk phi_D : CauchyReal) (hc : RealPos c_bulk) (hphi : RealPos phi_D) :
+    let c_in_plus := realMul c_bulk (realExp phi_D)
+    let c_in_minus := realMul c_bulk (realExp (realNeg phi_D))
+    (realMul c_in_plus c_in_minus ≈ᵣ realMul c_bulk c_bulk) ∧
+    (realSub c_in_plus c_in_minus ≈ᵣ
+      realMul (realMul m178_realTwo c_bulk) (realSinh phi_D)) ∧
+    Nonempty (RealPos (realSub c_in_plus c_in_minus)) := by
+  let c_in_plus := realMul c_bulk (realExp phi_D)
+  let c_in_minus := realMul c_bulk (realExp (realNeg phi_D))
+  refine ⟨?_, ?_, ?_⟩
+  · have hrearr : realMul c_in_plus c_in_minus ≈ᵣ
+        realMul (realMul c_bulk c_bulk) (realMul (realExp phi_D) (realExp (realNeg phi_D))) :=
+      realEquiv_trans (realMul_assoc c_bulk (realExp phi_D) c_in_minus)
+        (realEquiv_trans
+          (realMul_congr (realEquiv_refl c_bulk)
+            (realEquiv_symm (realMul_assoc (realExp phi_D) c_bulk (realExp (realNeg phi_D)))))
+          (realEquiv_trans
+            (realMul_congr (realEquiv_refl c_bulk)
+              (realMul_congr (realMul_comm (realExp phi_D) c_bulk) (realEquiv_refl _)))
+            (realEquiv_trans
+              (realMul_congr (realEquiv_refl c_bulk)
+                (realMul_assoc c_bulk (realExp phi_D) (realExp (realNeg phi_D))))
+              (realEquiv_symm (realMul_assoc c_bulk c_bulk _)))))
+    exact realEquiv_trans hrearr
+      (realEquiv_trans (realMul_congr (realEquiv_refl _) (realExp_mul_neg phi_D))
+        (realMul_one (realMul c_bulk c_bulk)))
+  · have hdiff : realSub c_in_plus c_in_minus ≈ᵣ
+        realMul c_bulk (realSub (realExp phi_D) (realExp (realNeg phi_D))) :=
+      realEquiv_symm (m178_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
+    have hsinh2 : realMul m178_realTwo (realSinh phi_D) ≈ᵣ
+        realSub (realExp phi_D) (realExp (realNeg phi_D)) := by
+      unfold realSinh
+      exact realEquiv_trans
+        (realEquiv_symm (realMul_assoc m178_realTwo m178_realHalf _))
+        (realEquiv_trans (realMul_congr m178_realTwo_mul_half (realEquiv_refl _))
+          (realOne_mul _))
+    have hcomm : realMul (realMul m178_realTwo c_bulk) (realSinh phi_D) ≈ᵣ
+        realMul c_bulk (realMul m178_realTwo (realSinh phi_D)) :=
+      realEquiv_trans
+        (realMul_congr (realMul_comm m178_realTwo c_bulk) (realEquiv_refl _))
+        (realMul_assoc c_bulk m178_realTwo (realSinh phi_D))
+    exact realEquiv_trans hdiff
+      (realEquiv_trans (realMul_congr (realEquiv_refl c_bulk) (realEquiv_symm hsinh2))
+        (realEquiv_symm hcomm))
+  · have hneg_lt : realNeg phi_D <ᵣ phi_D :=
+      let hp := m178_realAdd_pos hphi hphi
+      ⟨hp.idx, hp.start, fun n hn => by
+        show invSucc hp.idx ≤ phi_D.seq n + -(-(phi_D.seq n))
+        rw [neg_neg]
+        exact hp.bound n hn⟩
+    have hexp_diff : RealPos (realSub (realExp phi_D) (realExp (realNeg phi_D))) :=
+      realExp_lt_of_lt hneg_lt
+    have hprod_pos : RealPos (realMul c_bulk (realSub (realExp phi_D) (realExp (realNeg phi_D)))) :=
+      realMul_pos hc hexp_diff
+    exact m178_realPos_of_equiv
+      (m178_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
+      hprod_pos
+
+end M178ContinuumShockleyAndDonnan
+
 end AxiomaticCircuits

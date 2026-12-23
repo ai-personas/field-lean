@@ -4088,4 +4088,390 @@ end M183PartE2BoucherotPinholeFirewall
 -- END PART E2
 end M183CosmicSpacePortalEnvironmentalCoolingModule
 
+-- ============================================================================
+-- WAVE 1 · AGENT 4: BOTTOM-UP RADIATIVE-CONVECTIVE-SOLAR & CLAUSIUS-CARNOT
+-- ============================================================================
+
+section M183Wave1BottomUpRadiativeClausius
+
+/-- Microscopic spectrally selective daytime radiative-convective-solar emitter. -/
+structure m183_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
+  eps_win : F
+  eps_out : F
+  sigma_sb : F
+  h_conv : F
+  alpha_sol : F
+  I_solar : F
+  T_sky : F
+  T_amb : F
+  h_eps_win_pos : (0 : F) < eps_win
+  h_eps_win_le_one : eps_win ≤ 1
+  h_eps_out_nn : (0 : F) ≤ eps_out
+  h_sigma_pos : (0 : F) < sigma_sb
+  h_conv_nn : (0 : F) ≤ h_conv
+  h_alpha_nn : (0 : F) ≤ alpha_sol
+  h_I_solar_nn : (0 : F) ≤ I_solar
+  h_T_sky_pos : (0 : F) < T_sky
+  h_T_sky_lt_amb : T_sky < T_amb
+
+/-- First-principles net cooling flux from an emitter at temperature `T_e`. -/
+def m183_netCoolingFlux {F : Type u} [OrderedField F]
+    (P : m183_DaytimeSkyEmitter F) (T_e : F) : F :=
+  P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)
+    - P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+    - P.h_conv * (P.T_amb - T_e)
+    - P.alpha_sol * P.I_solar
+
+private theorem w1a4_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
+    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : c * a ≤ c * b := by
+  apply p183a_le_of_sub_nonneg
+  rw [← mul_sub c b a]
+  exact p183a_mul_nonneg hc (p183a_sub_nonneg_of_le hab)
+
+private theorem w1a4_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
+    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : a * c ≤ b * c := by
+  rw [mul_comm a c, mul_comm b c]
+  exact w1a4_mul_le_mul_of_nonneg_left hab hc
+
+private theorem w1a4_pow4_strict_mono {F : Type u} [OrderedField F]
+    {a b : F} (ha : (0 : F) < a) (hab : a < b) : m183_pow4 a < m183_pow4 b := by
+  have hb : (0 : F) < b := OrderedField.lt_trans ha hab
+  apply p183a_lt_of_sub_pos
+  have hfact := p183a_quartic_diff_factorization b a 0
+  have h0 : m183_pow4 (0 : F) = 0 := by unfold m183_pow4 sq; rw [mul_zero, mul_zero]
+  rw [h0, sub_zero, sub_zero] at hfact
+  rw [hfact]
+  exact OrderedField.mul_pos (p183a_sub_pos_of_lt hab)
+    (OrderedField.mul_pos (add_pos hb ha)
+      (add_pos (sq_pos_of_ne_zero (ne_of_gt hb)) (sq_pos_of_ne_zero (ne_of_gt ha))))
+
+private theorem w1a4_pow4_mono {F : Type u} [OrderedField F]
+    {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) : m183_pow4 a ≤ m183_pow4 b := by
+  cases (le_iff_lt_or_eq a b).mp hab with
+  | inl hlt => exact le_of_lt (w1a4_pow4_strict_mono ha hlt)
+  | inr heq => rw [heq]; exact le_refl _
+
+private theorem w1a4_add_le_add {F : Type u} [OrderedField F]
+    {a b c d : F} (hab : a ≤ b) (hcd : c ≤ d) : a + c ≤ b + d := by
+  apply p183a_le_of_sub_nonneg
+  have h_eq : (b + d) - (a + c) = (b - a) + (d - c) := by
+    rw [sub_eq_add_neg (b + d) (a + c), neg_add a c,
+        add_add_add_comm b d (-a) (-c),
+        ← sub_eq_add_neg b a, ← sub_eq_add_neg d c]
+  rw [h_eq]
+  exact add_nonneg (p183a_sub_nonneg_of_le hab) (p183a_sub_nonneg_of_le hcd)
+
+private theorem w1a4_sub_le_sub_of_le_of_le {F : Type u} [OrderedField F]
+    {a b c d : F} (hab : a ≤ b) (hcd : d ≤ c) : a - c ≤ b - d := by
+  apply p183a_le_of_sub_nonneg
+  have h_eq : (b - d) - (a - c) = (b - a) + (c - d) := by
+    rw [sub_eq_add_neg (b - d) (a - c), sub_eq_add_neg b d, neg_sub a c,
+        sub_eq_add_neg c a, sub_eq_add_neg b a, sub_eq_add_neg c d,
+        add_add_add_comm b (-d) c (-a),
+        add_comm (-d) (-a),
+        add_add_add_comm b (-a) c (-d)]
+  rw [h_eq]
+  exact add_nonneg (p183a_sub_nonneg_of_le hab) (p183a_sub_nonneg_of_le hcd)
+
+private theorem w1a4_sub_lt_sub_of_lt_of_le {F : Type u} [OrderedField F]
+    {a b c d : F} (hab : a < b) (hcd : d ≤ c) : a - c < b - d := by
+  apply p183a_lt_of_sub_pos
+  have h_eq : (b - d) - (a - c) = (b - a) + (c - d) := by
+    rw [sub_eq_add_neg (b - d) (a - c), sub_eq_add_neg b d, neg_sub a c,
+        sub_eq_add_neg c a, sub_eq_add_neg b a, sub_eq_add_neg c d,
+        add_add_add_comm b (-d) c (-a),
+        add_comm (-d) (-a),
+        add_add_add_comm b (-a) c (-d)]
+  rw [h_eq]
+  exact add_pos_of_pos_of_nonneg (p183a_sub_pos_of_lt hab) (p183a_sub_nonneg_of_le hcd)
+
+/-- **Bottom-Up Daytime Sub-Ambient Cooling Criterion & Parasitic Ceiling**:
+    From the microscopic radiative-convective-solar emitter `m183_DaytimeSkyEmitter`, proves:
+    1. At `T_e = P.T_amb`, net cooling is strictly positive **iff** solar absorption stays below
+       the atmospheric-window radiative margin `eps_win * sigma_sb * (T_amb^4 - T_sky^4)`.
+    2. `m183_netCoolingFlux P` is strictly monotonically increasing on `T_e > 0` (so any
+       stagnation temperature `m183_netCoolingFlux P T_stag = 0` with `T_stag > 0` is unique).
+    3. For any sub-ambient emitter `0 < T_e ≤ P.T_amb`, parasitic out-of-band radiation,
+       convection, and solar absorption bound cooling below the window flux (and strictly below
+       whenever any parasitic term is positive), and below the ideal blackbody ceiling. -/
+theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
+    {F : Type u} [OrderedField F]
+    (P : m183_DaytimeSkyEmitter F) :
+    ((0 : F) < m183_netCoolingFlux P P.T_amb ↔
+      P.alpha_sol * P.I_solar <
+        P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) ∧
+    (∀ T1 T2 : F, (0 : F) < T1 → T1 < T2 →
+      m183_netCoolingFlux P T1 < m183_netCoolingFlux P T2) ∧
+    (∀ T_e : F, (0 : F) < T_e → T_e ≤ P.T_amb →
+      m183_netCoolingFlux P T_e ≤
+        P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky) ∧
+      ((0 : F) < P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+                + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar →
+        m183_netCoolingFlux P T_e <
+          P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)) ∧
+      m183_netCoolingFlux P T_e ≤
+        P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) := by
+  have h_amb_flux :
+      m183_netCoolingFlux P P.T_amb =
+        P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) -
+          P.alpha_sol * P.I_solar := by
+    unfold m183_netCoolingFlux
+    rw [sub_self, sub_self, mul_zero, mul_zero, sub_zero, sub_zero]
+  have h_iff :
+      (0 : F) < m183_netCoolingFlux P P.T_amb ↔
+        P.alpha_sol * P.I_solar <
+          P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+    rw [h_amb_flux]
+    exact ⟨p183a_lt_of_sub_pos, p183a_sub_pos_of_lt⟩
+  have h_mono :
+      ∀ T1 T2 : F, (0 : F) < T1 → T1 < T2 →
+        m183_netCoolingFlux P T1 < m183_netCoolingFlux P T2 := by
+    intro T1 T2 hT1 h12
+    unfold m183_netCoolingFlux
+    have h_p4 : m183_pow4 T1 < m183_pow4 T2 := w1a4_pow4_strict_mono hT1 h12
+    have h_ew : (0 : F) < P.eps_win * P.sigma_sb :=
+      OrderedField.mul_pos P.h_eps_win_pos P.h_sigma_pos
+    have h_eo : (0 : F) ≤ P.eps_out * P.sigma_sb :=
+      p183a_mul_nonneg P.h_eps_out_nn (le_of_lt P.h_sigma_pos)
+    have h_t1 :
+        P.eps_win * P.sigma_sb * (m183_pow4 T1 - m183_pow4 P.T_sky) <
+        P.eps_win * P.sigma_sb * (m183_pow4 T2 - m183_pow4 P.T_sky) :=
+      p183b_mul_lt_mul_of_pos_left
+        (w1a4_sub_lt_sub_of_lt_of_le h_p4 (le_refl _)) h_ew
+    have h_t2 :
+        P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T2) ≤
+        P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T1) :=
+      w1a4_mul_le_mul_of_nonneg_left
+        (w1a4_sub_le_sub_of_le_of_le (le_refl _) (le_of_lt h_p4)) h_eo
+    have h_t3 :
+        P.h_conv * (P.T_amb - T2) ≤ P.h_conv * (P.T_amb - T1) :=
+      w1a4_mul_le_mul_of_nonneg_left
+        (w1a4_sub_le_sub_of_le_of_le (le_refl _) (le_of_lt h12)) P.h_conv_nn
+    have h_12 := w1a4_sub_lt_sub_of_lt_of_le h_t1 h_t2
+    have h_123 := w1a4_sub_lt_sub_of_lt_of_le h_12 h_t3
+    exact w1a4_sub_lt_sub_of_lt_of_le h_123 (le_refl _)
+  have h_ceil :
+      ∀ T_e : F, (0 : F) < T_e → T_e ≤ P.T_amb →
+        m183_netCoolingFlux P T_e ≤
+          P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky) ∧
+        ((0 : F) < P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+                  + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar →
+          m183_netCoolingFlux P T_e <
+            P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)) ∧
+        m183_netCoolingFlux P T_e ≤
+          P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+    intro T_e hTe_pos hTe_le
+    let W_e := P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)
+    let para := P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+                  + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar
+    have h_eq : m183_netCoolingFlux P T_e = W_e - para := by
+      unfold m183_netCoolingFlux
+      show ((W_e - P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e))
+            - P.h_conv * (P.T_amb - T_e)) - P.alpha_sol * P.I_solar =
+           W_e - ((P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+            + P.h_conv * (P.T_amb - T_e)) + P.alpha_sol * P.I_solar)
+      rw [sub_eq_add_neg W_e para,
+          neg_add, neg_add,
+          sub_eq_add_neg ((W_e - _) - _),
+          sub_eq_add_neg (W_e - _),
+          sub_eq_add_neg W_e,
+          add_assoc, add_assoc, add_assoc]
+    have h_p4_le : m183_pow4 T_e ≤ m183_pow4 P.T_amb := w1a4_pow4_mono hTe_pos hTe_le
+    have h_eo_nn : (0 : F) ≤ P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e) :=
+      p183a_mul_nonneg
+        (p183a_mul_nonneg P.h_eps_out_nn (le_of_lt P.h_sigma_pos))
+        (p183a_sub_nonneg_of_le h_p4_le)
+    have h_hc_nn : (0 : F) ≤ P.h_conv * (P.T_amb - T_e) :=
+      p183a_mul_nonneg P.h_conv_nn (p183a_sub_nonneg_of_le hTe_le)
+    have h_sol_nn : (0 : F) ≤ P.alpha_sol * P.I_solar :=
+      p183a_mul_nonneg P.h_alpha_nn P.h_I_solar_nn
+    have h_para_nn : (0 : F) ≤ para := add_nonneg (add_nonneg h_eo_nn h_hc_nn) h_sol_nn
+    have h_le_win : m183_netCoolingFlux P T_e ≤ W_e := by
+      rw [h_eq]
+      apply p183a_le_of_sub_nonneg
+      have hd : W_e - (W_e - para) = para := by
+        rw [sub_eq_add_neg W_e (W_e - para), neg_sub W_e para,
+            add_comm W_e (para - W_e), sub_add_cancel]
+      rw [hd]
+      exact h_para_nn
+    have h_lt_win : (0 : F) < para → m183_netCoolingFlux P T_e < W_e := by
+      intro hpp
+      rw [h_eq]
+      apply p183a_lt_of_sub_pos
+      have hd : W_e - (W_e - para) = para := by
+        rw [sub_eq_add_neg W_e (W_e - para), neg_sub W_e para,
+            add_comm W_e (para - W_e), sub_add_cancel]
+      rw [hd]
+      exact hpp
+    have h_bb_amb_nn : (0 : F) ≤ m183_pow4 P.T_amb - m183_pow4 P.T_sky :=
+      p183a_sub_nonneg_of_le (le_of_lt (w1a4_pow4_strict_mono P.h_T_sky_pos P.h_T_sky_lt_amb))
+    have h_win_le_bb :
+        W_e ≤ P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+      have h1 :
+          W_e ≤ P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) :=
+        w1a4_mul_le_mul_of_nonneg_left
+          (w1a4_sub_le_sub_of_le_of_le h_p4_le (le_refl _))
+          (le_of_lt (OrderedField.mul_pos P.h_eps_win_pos P.h_sigma_pos))
+      have h2 :
+          P.eps_win * (P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) ≤
+          1 * (P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) :=
+        w1a4_mul_le_mul_of_nonneg_right P.h_eps_win_le_one
+          (p183a_mul_nonneg (le_of_lt P.h_sigma_pos) h_bb_amb_nn)
+      rw [mul_assoc] at h1
+      rw [one_mul] at h2
+      exact p183a_le_trans h1 h2
+    exact ⟨h_le_win, h_lt_win, p183a_le_trans h_le_win h_win_le_bb⟩
+  exact ⟨h_iff, h_mono, h_ceil⟩
+
+/-- **Bottom-Up Clausius-Carnot Active Heat-Pump Radiative Portal Bound**:
+    From First Law `Q_rad = W_elec + Q_cold` and Second Law `S_gen = Q_rad / T_emit - Q_cold / T_cold ≥ 0`
+    for `0 < T_sky < T_cold < T_emit` and `Q_cold > 0`, **derives** (without assuming `W_elec`):
+    1. Exact Carnot electrical work lower bound `Q_cold * (T_emit - T_cold) / T_cold ≤ W_elec` (and `0 < W_elec`).
+    2. Equality iff reversible (`S_gen = 0 ↔ W_elec = Q_cold * (T_emit - T_cold) / T_cold`).
+    3. Required emitter area `A_req = Q_rad / (eps_win * sigma_sb * (T_emit^4 - T_sky^4)) > 0`.
+    4. Strict Carnot-work vs. emitter-area trade-off: for any `T_cold < T1 < T2`,
+       Carnot work strictly increases while required area for a fixed `Q_r > 0` strictly decreases. -/
+theorem m183_second_law_active_radiative_heat_pump_minimum_work
+    {F : Type u} [OrderedField F]
+    (eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec : F)
+    (h_eps : (0 : F) < eps_win)
+    (h_sigma : (0 : F) < sigma_sb)
+    (h_Tsky_pos : (0 : F) < T_sky)
+    (h_Tsky_lt_cold : T_sky < T_cold)
+    (h_Tcold_lt_emit : T_cold < T_emit)
+    (h_Qcold_pos : (0 : F) < Q_cold)
+    (h_second_law : (0 : F) ≤ (W_elec + Q_cold) / T_emit - Q_cold / T_cold) :
+    let Q_rad := W_elec + Q_cold
+    let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
+    let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
+    let A_req := fun Q_r T => Q_r / flux T
+    W_carnot ≤ W_elec ∧
+    (0 : F) < W_elec ∧
+    (Q_rad / T_emit - Q_cold / T_cold = 0 ↔ W_elec = W_carnot) ∧
+    (0 : F) < A_req Q_rad T_emit ∧
+    (∀ T1 T2 : F, T_cold < T1 → T1 < T2 →
+      Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold ∧
+      flux T1 < flux T2 ∧
+      (∀ Q_r : F, (0 : F) < Q_r → A_req Q_r T2 < A_req Q_r T1)) := by
+  have h_Tcold_pos : (0 : F) < T_cold := OrderedField.lt_trans h_Tsky_pos h_Tsky_lt_cold
+  have h_Temit_pos : (0 : F) < T_emit := OrderedField.lt_trans h_Tcold_pos h_Tcold_lt_emit
+  have h_Tcold_ne : T_cold ≠ 0 := ne_of_gt h_Tcold_pos
+  have h_Temit_ne : T_emit ≠ 0 := ne_of_gt h_Temit_pos
+  have h_W_diff :
+      W_elec - Q_cold * (T_emit - T_cold) / T_cold =
+        T_emit * ((W_elec + Q_cold) / T_emit - Q_cold / T_cold) := by
+    apply p183a_eq_of_mul_right_cancel h_Tcold_ne
+    have h_lhs :
+        (W_elec - Q_cold * (T_emit - T_cold) / T_cold) * T_cold =
+          (W_elec + Q_cold) * T_cold - Q_cold * T_emit := by
+      rw [sub_mul, p183a_div_mul_cancel _ h_Tcold_ne, mul_sub Q_cold T_emit T_cold,
+          add_mul W_elec Q_cold T_cold,
+          sub_eq_add_neg (W_elec * T_cold) (Q_cold * T_emit - Q_cold * T_cold),
+          neg_sub (Q_cold * T_emit) (Q_cold * T_cold),
+          sub_eq_add_neg (Q_cold * T_cold) (Q_cold * T_emit),
+          ← add_assoc (W_elec * T_cold) (Q_cold * T_cold) (-(Q_cold * T_emit)),
+          ← sub_eq_add_neg]
+    have h_rhs :
+        (T_emit * ((W_elec + Q_cold) / T_emit - Q_cold / T_cold)) * T_cold =
+          (W_elec + Q_cold) * T_cold - Q_cold * T_emit := by
+      rw [mul_sub T_emit ((W_elec + Q_cold) / T_emit) (Q_cold / T_cold),
+          mul_comm T_emit ((W_elec + Q_cold) / T_emit),
+          p183a_div_mul_cancel (W_elec + Q_cold) h_Temit_ne,
+          sub_mul, mul_comm T_emit (Q_cold / T_cold),
+          mul_assoc (Q_cold / T_cold) T_emit T_cold,
+          mul_comm T_emit T_cold,
+          ← mul_assoc (Q_cold / T_cold) T_cold T_emit,
+          p183a_div_mul_cancel Q_cold h_Tcold_ne]
+    exact h_lhs.trans h_rhs.symm
+  have h_carnot_le : Q_cold * (T_emit - T_cold) / T_cold ≤ W_elec := by
+    apply p183a_le_of_sub_nonneg
+    rw [h_W_diff]
+    exact p183a_mul_nonneg (le_of_lt h_Temit_pos) h_second_law
+  have h_carnot_pos : (0 : F) < Q_cold * (T_emit - T_cold) / T_cold :=
+    p183a_div_pos
+      (OrderedField.mul_pos h_Qcold_pos (p183a_sub_pos_of_lt h_Tcold_lt_emit))
+      h_Tcold_pos
+  have h_Welec_pos : (0 : F) < W_elec := p183a_lt_of_lt_of_le h_carnot_pos h_carnot_le
+  have h_eq_iff :
+      (W_elec + Q_cold) / T_emit - Q_cold / T_cold = 0 ↔
+        W_elec = Q_cold * (T_emit - T_cold) / T_cold := by
+    constructor
+    · intro h0
+      have hd : W_elec - Q_cold * (T_emit - T_cold) / T_cold = 0 := by
+        rw [h_W_diff, h0, mul_zero]
+      exact sub_eq_zero_iff.mp hd
+    · intro heq
+      have hd : T_emit * ((W_elec + Q_cold) / T_emit - Q_cold / T_cold) = 0 := by
+        rw [← h_W_diff, heq, sub_self]
+      have h_mul :
+          inv T_emit * (T_emit * ((W_elec + Q_cold) / T_emit - Q_cold / T_cold)) = 0 := by
+        rw [hd, mul_zero]
+      rw [← mul_assoc, inv_mul_cancel h_Temit_ne, one_mul] at h_mul
+      exact h_mul
+  have h_es_pos : (0 : F) < eps_win * sigma_sb := OrderedField.mul_pos h_eps h_sigma
+  have h_flux_pos :
+      (0 : F) < eps_win * sigma_sb * (m183_pow4 T_emit - m183_pow4 T_sky) :=
+    OrderedField.mul_pos h_es_pos
+      (p183a_sub_pos_of_lt
+        (w1a4_pow4_strict_mono h_Tsky_pos (OrderedField.lt_trans h_Tsky_lt_cold h_Tcold_lt_emit)))
+  have h_area_pos :
+      (0 : F) < (W_elec + Q_cold) / (eps_win * sigma_sb * (m183_pow4 T_emit - m183_pow4 T_sky)) :=
+    p183a_div_pos (add_pos h_Welec_pos h_Qcold_pos) h_flux_pos
+  have h_tradeoff :
+      ∀ T1 T2 : F, T_cold < T1 → T1 < T2 →
+        Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold ∧
+        eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) <
+          eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) ∧
+        (∀ Q_r : F, (0 : F) < Q_r →
+          Q_r / (eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)) <
+          Q_r / (eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky))) := by
+    intro T1 T2 hT1 h12
+    have hT1_pos : (0 : F) < T1 := OrderedField.lt_trans h_Tcold_pos hT1
+    have h_w_lt :
+        Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold := by
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      exact p183b_mul_lt_mul_of_pos_right
+        (p183b_mul_lt_mul_of_pos_left
+          (w1a4_sub_lt_sub_of_lt_of_le h12 (le_refl _)) h_Qcold_pos)
+        (p183a_inv_pos h_Tcold_pos)
+    have h_f1_pos :
+        (0 : F) < eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) :=
+      OrderedField.mul_pos h_es_pos
+        (p183a_sub_pos_of_lt
+          (w1a4_pow4_strict_mono h_Tsky_pos (OrderedField.lt_trans h_Tsky_lt_cold hT1)))
+    have h_f_lt :
+        eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) <
+        eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) :=
+      p183b_mul_lt_mul_of_pos_left
+        (w1a4_sub_lt_sub_of_lt_of_le (w1a4_pow4_strict_mono hT1_pos h12) (le_refl _))
+        h_es_pos
+    have h_f2_pos :
+        (0 : F) < eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) :=
+      OrderedField.lt_trans h_f1_pos h_f_lt
+    have h_a_lt :
+        ∀ Q_r : F, (0 : F) < Q_r →
+          Q_r / (eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)) <
+          Q_r / (eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky)) := by
+      intro Q_r hQr
+      let f1 := eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky)
+      let f2 := eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)
+      apply p183a_lt_of_sub_pos
+      have hd : Q_r / f1 - Q_r / f2 = (Q_r * (f2 - f1)) / (f1 * f2) := by
+        apply p183a_eq_of_mul_right_cancel (ne_of_gt (OrderedField.mul_pos h_f1_pos h_f2_pos))
+        rw [sub_mul,
+            ← mul_assoc (Q_r / f1) f1 f2, p183a_div_mul_cancel Q_r (ne_of_gt h_f1_pos),
+            mul_comm f1 f2,
+            ← mul_assoc (Q_r / f2) f2 f1, p183a_div_mul_cancel Q_r (ne_of_gt h_f2_pos),
+            ← mul_sub Q_r f2 f1,
+            mul_comm f2 f1,
+            p183a_div_mul_cancel _ (ne_of_gt (OrderedField.mul_pos h_f1_pos h_f2_pos))]
+      rw [hd]
+      exact p183a_div_pos
+        (OrderedField.mul_pos hQr (p183a_sub_pos_of_lt h_f_lt))
+        (OrderedField.mul_pos h_f1_pos h_f2_pos)
+    exact ⟨h_w_lt, h_f_lt, h_a_lt⟩
+  exact ⟨h_carnot_le, h_Welec_pos, h_eq_iff, h_area_pos, h_tradeoff⟩
+
+end M183Wave1BottomUpRadiativeClausius
+
 end AxiomaticCircuits

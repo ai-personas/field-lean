@@ -21510,13 +21510,14 @@ theorem m192s37_pdn_ir_drop_strict_ceiling {F : Type u} [OrderedField F]
       ← OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.zero_add] at hadd
   exact hadd
 
-/-- Wire-area efficiency product comparison (scaled by 7 to stay in Nat):
-    For 7 compute tiles with uniform link resistance R_link = 21 Ω:
-    - 21-wire Fano-Heawood crossbar: 21 wires × (6/7) = 18 (wire-resistance factor 18, all-pairs diameter 2).
-    - 7-node ring (worst-case opposite-pair resistance = (3*4)/7 = 12/7 per wire, 7 wires, diameter 3):
-      21-wire Fano crossbar achieves strictly lower wire-count × link-hop product per pair than
-      a 7-node ring's worst-case hop count (21 * 2 < 7 * 7? Wait: compare exact Fano diameter 2 vs ring diameter 3,
-      and Fano 6/7 vs ring worst-case 12/7 = 2× lower resistance!). -/
+/-- Resistance and diameter comparison between the 7-tile Fano-Heawood crossbar and a 7-node ring
+    (effective resistances scaled by 7 to stay in `Nat`):
+    - 21-wire Fano-Heawood crossbar: uniform pairwise resistance `6/7` (scaled numerator `6`),
+      and all-pairs graph diameter `2`.
+    - 7-node ring: worst-case opposite-pair resistance `(3 * 4)/7 = 12/7` (scaled numerator `12`),
+      and graph diameter `3`.
+    Hence the Fano-Heawood topology achieves half the worst-case pairwise resistance
+    (`6 * 2 = 12`, `6 < 12`) and strictly smaller diameter (`2 < 3`). -/
 theorem m192s37_fano_vs_ring_resistance_and_diameter :
     (6 : Nat) * 2 = 12 ∧ (6 : Nat) < 12 ∧ (2 : Nat) < 3 :=
   ⟨rfl, Nat.lt_of_succ_le (Nat.le_add_right 7 5), Nat.lt_succ_self 2⟩
@@ -24289,6 +24290,108 @@ theorem cell24_dualMap_surjective_onto_dualCenters :
 theorem cell24_dualMap_preserves_edges :
     cell24Edges.all (fun e => vec4Dot (cell24DualMap e.1) (cell24DualMap e.2) == 1) = true := rfl
 
+/-! ### Part B2: Full 24-Cell CW Complex (`96` Faces, `24` Octahedra, `∂² = 0`, `χ = 0`, `W(F₄)`) -/
+
+/-- Constructive enumeration of all 96 triangular 2-faces (`(u, v, w)` pairwise at `⟨·,·⟩ = 2`). -/
+def cell24FacesFrom : List Vec4I → List (Vec4I × Vec4I × Vec4I)
+  | [] => []
+  | u :: rest =>
+    let adj := rest.filter (fun v => vec4Dot u v == 2)
+    (cell24EdgesFrom adj).map (fun e => (u, e.1, e.2)) ++ cell24FacesFrom rest
+
+def cell24Faces : List (Vec4I × Vec4I × Vec4I) := cell24FacesFrom cell24Vertices
+
+private def vec4Det3 (a1 a2 a3 b1 b2 b3 c1 c2 c3 : Int) : Int :=
+  a1 * (b2 * c3 - b3 * c2) - a2 * (b1 * c3 - b3 * c1) + a3 * (b1 * c2 - b2 * c1)
+
+private def vec4Det4 (a b c d : Vec4I) : Int :=
+  a.x * vec4Det3 b.y b.z b.w c.y c.z c.w d.y d.z d.w -
+  a.y * vec4Det3 b.x b.z b.w c.x c.z c.w d.x d.z d.w +
+  a.z * vec4Det3 b.x b.y b.w c.x c.y c.w d.x d.y d.w -
+  a.w * vec4Det3 b.x b.y b.z c.x c.y c.z d.x d.y d.z
+
+/-- The 8 triangular 2-faces bounding the octahedral 3-cell centered at dual root `d`. -/
+def cell24CellFaces (d : Vec4I) : List (Vec4I × Vec4I × Vec4I) :=
+  cell24Faces.filter (fun f =>
+    (vec4Dot f.1 d == 2) && (vec4Dot f.2.1 d == 2) && (vec4Dot f.2.2 d == 2))
+
+/-- Geometric outward orientation sign `sgn(det₄(d, u-d, v-d, w-d))` of face `(u, v, w)` in cell `d`. -/
+def cell24OrientSign (d : Vec4I) (f : Vec4I × Vec4I × Vec4I) : Int :=
+  let dt := vec4Det4 d (vec4Sub f.1 d) (vec4Sub f.2.1 d) (vec4Sub f.2.2 d)
+  if dt > 0 then 1 else if dt < 0 then -1 else 0
+
+/-- Simplicial boundary coefficient of `∂₁(e)` at vertex `v`. -/
+def cell24Bdy1EdgeCoeff (e : Vec4I × Vec4I) (v : Vec4I) : Int :=
+  (if e.2 == v then 1 else 0) - (if e.1 == v then 1 else 0)
+
+/-- Simplicial boundary coefficient of `∂₁(∂₂(f))` at vertex `v`. -/
+def cell24Bdy1D2Coeff (f : Vec4I × Vec4I × Vec4I) (v : Vec4I) : Int :=
+  cell24Bdy1EdgeCoeff (f.2.1, f.2.2) v -
+  cell24Bdy1EdgeCoeff (f.1, f.2.2) v +
+  cell24Bdy1EdgeCoeff (f.1, f.2.1) v
+
+/-- Simplicial boundary coefficient of `∂₂(f)` at oriented edge `e`. -/
+def cell24Bdy2EdgeCoeff (f : Vec4I × Vec4I × Vec4I) (e : Vec4I × Vec4I) : Int :=
+  (if f.2.1 == e.1 && f.2.2 == e.2 then 1 else 0) -
+  (if f.1 == e.1 && f.2.2 == e.2 then 1 else 0) +
+  (if f.1 == e.1 && f.2.1 == e.2 then 1 else 0)
+
+/-- Oriented cellular boundary coefficient of `∂₂(∂₃(d))` at edge `e`. -/
+def cell24Bdy2D3Coeff (d : Vec4I) (e : Vec4I × Vec4I) : Int :=
+  (cell24CellFaces d).foldl (fun acc f =>
+    acc + cell24OrientSign d f * cell24Bdy2EdgeCoeff f e) 0
+
+theorem cell24_face_count : cell24Faces.length = 96 := rfl
+
+theorem cell24_all_octahedra_have_8_faces :
+    cell24DualCenters.all (fun d => (cell24CellFaces d).length == 8) = true := rfl
+
+/-- 4D Euler–Poincaré characteristic of the regular 24-cell: `V - E + F - C = 24 - 96 + 96 - 24 = 0`. -/
+theorem cell24_euler_char_zero :
+    (cell24Vertices.length : Int) - cell24Edges.length + cell24Faces.length - cell24DualCenters.length = 0 := rfl
+
+/-- Chain complex nilpotency `∂₁ ∘ ∂₂ = 0` on all 96 triangular 2-faces of the 24-cell. -/
+theorem cell24_d1_d2_zero_all :
+    cell24Faces.all (fun f =>
+      cell24Bdy1D2Coeff f f.1 == 0 &&
+      cell24Bdy1D2Coeff f f.2.1 == 0 &&
+      cell24Bdy1D2Coeff f f.2.2 == 0) = true := rfl
+
+/-- Chain complex nilpotency `∂₂ ∘ ∂₃ = 0` on all 24 octahedral 3-cells of the 24-cell. -/
+theorem cell24_d2_d3_zero_all :
+    cell24DualCenters.all (fun d =>
+      (cell24CellFaces d).all (fun f =>
+        cell24Bdy2D3Coeff d (f.1, f.2.1) == 0 &&
+        cell24Bdy2D3Coeff d (f.1, f.2.2) == 0 &&
+        cell24Bdy2D3Coeff d (f.2.1, f.2.2) == 0)) = true := rfl
+
+/-- Generating reflections of the `W(F₄)` Weyl group: coordinate swaps, sign flips,
+    and the half-integer Hadamard reflection `v ↦ v - (⟨v, α⟩/2) α` for `α = (1,1,1,1)`. -/
+def cell24SwapXY (v : Vec4I) : Vec4I := ⟨v.y, v.x, v.z, v.w⟩
+def cell24SwapYZ (v : Vec4I) : Vec4I := ⟨v.x, v.z, v.y, v.w⟩
+def cell24SwapZW (v : Vec4I) : Vec4I := ⟨v.x, v.y, v.w, v.z⟩
+def cell24FlipX (v : Vec4I) : Vec4I := ⟨-v.x, v.y, v.z, v.w⟩
+def cell24FlipY (v : Vec4I) : Vec4I := ⟨v.x, -v.y, v.z, v.w⟩
+def cell24FlipZ (v : Vec4I) : Vec4I := ⟨v.x, v.y, -v.z, v.w⟩
+def cell24FlipW (v : Vec4I) : Vec4I := ⟨v.x, v.y, v.z, -v.w⟩
+def cell24ReflAll1 (v : Vec4I) : Vec4I :=
+  let s := (v.x + v.y + v.z + v.w) / 2
+  ⟨v.x - s, v.y - s, v.z - s, v.w - s⟩
+
+theorem cell24_WF4_invariance :
+    cell24Vertices.all (fun v =>
+      cell24Vertices.contains (cell24SwapXY v) &&
+      cell24Vertices.contains (cell24SwapYZ v) &&
+      cell24Vertices.contains (cell24SwapZW v) &&
+      cell24Vertices.contains (cell24FlipX v) &&
+      cell24Vertices.contains (cell24FlipY v) &&
+      cell24Vertices.contains (cell24FlipZ v) &&
+      cell24Vertices.contains (cell24FlipW v) &&
+      cell24Vertices.contains (cell24ReflAll1 v)) = true := rfl
+
+theorem cell24_ReflAll1_involution :
+    cell24Vertices.all (fun v => cell24ReflAll1 (cell24ReflAll1 v) == v) = true := rfl
+
 /-! ### Part C: Sparse Laurent-Polynomial `𝔽₂[x±¹, y±¹, z±¹]` Haah Cubic Code -/
 
 abbrev LaurentF2 := List (Int × Int × Int)
@@ -24371,6 +24474,32 @@ private theorem actPoly_mono_poly_comm (a b c : Int) (q : LaurentF2) (s : F2Toru
     dsimp only
     rw [actPoly_mono_comm a' b' c' a b c s i j k]
 
+private theorem actPoly_isPeriodic (p : LaurentF2) (Lx Ly Lz : Nat) (s : F2Torus)
+    (hs : IsPeriodic Lx Ly Lz s) :
+    IsPeriodic Lx Ly Lz (fun pt => actPoly p s pt.1 pt.2.1 pt.2.2) := by
+  intro i j k
+  induction p with
+  | nil => exact ⟨rfl, rfl, rfl⟩
+  | cons hd tl ih =>
+    rcases hd with ⟨a, b, c⟩
+    have hpt := hs (i + (-a)) (j + (-b)) (k + (-c))
+    refine ⟨?_, ?_, ?_⟩
+    · change actPoly ((a, b, c) :: tl) s (i + Int.ofNat Lx) j k = actPoly ((a, b, c) :: tl) s i j k
+      rw [actPoly_cons, actPoly_cons]
+      have hx : (i + Int.ofNat Lx) + (-a) = (i + (-a)) + Int.ofNat Lx := by
+        rw [ib_add_assoc, ib_add_comm (Int.ofNat Lx) (-a), ← ib_add_assoc]
+      rw [hx, hpt.1, show actPoly tl s (i + Int.ofNat Lx) j k = actPoly tl s i j k from ih.1]
+    · change actPoly ((a, b, c) :: tl) s i (j + Int.ofNat Ly) k = actPoly ((a, b, c) :: tl) s i j k
+      rw [actPoly_cons, actPoly_cons]
+      have hy : (j + Int.ofNat Ly) + (-b) = (j + (-b)) + Int.ofNat Ly := by
+        rw [ib_add_assoc, ib_add_comm (Int.ofNat Ly) (-b), ← ib_add_assoc]
+      rw [hy, hpt.2.1, show actPoly tl s i (j + Int.ofNat Ly) k = actPoly tl s i j k from ih.2.1]
+    · change actPoly ((a, b, c) :: tl) s i j (k + Int.ofNat Lz) = actPoly ((a, b, c) :: tl) s i j k
+      rw [actPoly_cons, actPoly_cons]
+      have hz : (k + Int.ofNat Lz) + (-c) = (k + (-c)) + Int.ofNat Lz := by
+        rw [ib_add_assoc, ib_add_comm (Int.ofNat Lz) (-c), ← ib_add_assoc]
+      rw [hz, hpt.2.2, show actPoly tl s i j (k + Int.ofNat Lz) = actPoly tl s i j k from ih.2.2]
+
 /-- **General Commutativity of Sparse `𝔽₂[x±¹, y±¹, z±¹]` Convolution Operators**. -/
 theorem actPoly_comm (p q : LaurentF2) (s : F2Torus) (i j k : Int) :
     actPoly p (fun pt => actPoly q s pt.1 pt.2.1 pt.2.2) i j k =
@@ -24414,6 +24543,53 @@ def syndromeX (e1 e2 : F2Torus) (i j k : Int) : Bool :=
 def syndromeZ (e1 e2 : F2Torus) (i j k : Int) : Bool :=
   xor (actPoly (antipode haahG) e1 i j k) (actPoly (antipode haahF) e2 i j k)
 
+private theorem syndromeX_isPeriodic (Lx Ly Lz : Nat) (e1 e2 : F2Torus)
+    (h1 : IsPeriodic Lx Ly Lz e1) (h2 : IsPeriodic Lx Ly Lz e2) :
+    IsPeriodic Lx Ly Lz (fun pt => syndromeX e1 e2 pt.1 pt.2.1 pt.2.2) := by
+  intro i j k
+  have hf := actPoly_isPeriodic haahF Lx Ly Lz e1 h1 i j k
+  have hg := actPoly_isPeriodic haahG Lx Ly Lz e2 h2 i j k
+  exact ⟨by change xor (actPoly haahF e1 (i + Int.ofNat Lx) j k) (actPoly haahG e2 (i + Int.ofNat Lx) j k) = _
+            rw [show actPoly haahF e1 (i + Int.ofNat Lx) j k = actPoly haahF e1 i j k from hf.1,
+                show actPoly haahG e2 (i + Int.ofNat Lx) j k = actPoly haahG e2 i j k from hg.1]
+            rfl,
+         by change xor (actPoly haahF e1 i (j + Int.ofNat Ly) k) (actPoly haahG e2 i (j + Int.ofNat Ly) k) = _
+            rw [show actPoly haahF e1 i (j + Int.ofNat Ly) k = actPoly haahF e1 i j k from hf.2.1,
+                show actPoly haahG e2 i (j + Int.ofNat Ly) k = actPoly haahG e2 i j k from hg.2.1]
+            rfl,
+         by change xor (actPoly haahF e1 i j (k + Int.ofNat Lz)) (actPoly haahG e2 i j (k + Int.ofNat Lz)) = _
+            rw [show actPoly haahF e1 i j (k + Int.ofNat Lz) = actPoly haahF e1 i j k from hf.2.2,
+                show actPoly haahG e2 i j (k + Int.ofNat Lz) = actPoly haahG e2 i j k from hg.2.2]
+            rfl⟩
+
+private theorem syndromeZ_isPeriodic (Lx Ly Lz : Nat) (e1 e2 : F2Torus)
+    (h1 : IsPeriodic Lx Ly Lz e1) (h2 : IsPeriodic Lx Ly Lz e2) :
+    IsPeriodic Lx Ly Lz (fun pt => syndromeZ e1 e2 pt.1 pt.2.1 pt.2.2) := by
+  intro i j k
+  have hg := actPoly_isPeriodic (antipode haahG) Lx Ly Lz e1 h1 i j k
+  have hf := actPoly_isPeriodic (antipode haahF) Lx Ly Lz e2 h2 i j k
+  exact ⟨by change xor (actPoly (antipode haahG) e1 (i + Int.ofNat Lx) j k)
+                        (actPoly (antipode haahF) e2 (i + Int.ofNat Lx) j k) = _
+            rw [show actPoly (antipode haahG) e1 (i + Int.ofNat Lx) j k =
+                     actPoly (antipode haahG) e1 i j k from hg.1,
+                show actPoly (antipode haahF) e2 (i + Int.ofNat Lx) j k =
+                     actPoly (antipode haahF) e2 i j k from hf.1]
+            rfl,
+         by change xor (actPoly (antipode haahG) e1 i (j + Int.ofNat Ly) k)
+                        (actPoly (antipode haahF) e2 i (j + Int.ofNat Ly) k) = _
+            rw [show actPoly (antipode haahG) e1 i (j + Int.ofNat Ly) k =
+                     actPoly (antipode haahG) e1 i j k from hg.2.1,
+                show actPoly (antipode haahF) e2 i (j + Int.ofNat Ly) k =
+                     actPoly (antipode haahF) e2 i j k from hf.2.1]
+            rfl,
+         by change xor (actPoly (antipode haahG) e1 i j (k + Int.ofNat Lz))
+                        (actPoly (antipode haahF) e2 i j (k + Int.ofNat Lz)) = _
+            rw [show actPoly (antipode haahG) e1 i j (k + Int.ofNat Lz) =
+                     actPoly (antipode haahG) e1 i j k from hg.2.2,
+                show actPoly (antipode haahF) e2 i j (k + Int.ofNat Lz) =
+                     actPoly (antipode haahF) e2 i j k from hf.2.2]
+            rfl⟩
+
 /-- **Haah Cubic Code Exact Symplectic Commutativity** (in `𝔽₂[x±¹, y±¹, z±¹]`):
     For every field `s`, `f(g(s)) ⊕ g(f(s)) = 0` (`S_X ∘ S_Z† = 0`). -/
 theorem haah_symplectic_commutativity_laurent (s : F2Torus) (i j k : Int) :
@@ -24424,24 +24600,36 @@ theorem haah_symplectic_commutativity_laurent (s : F2Torus) (i j k : Int) :
 
 /-- **Arbitrary-Lattice Haah Commutativity (`S_X ∘ S_Z† = 0`)**:
     For every torus size `(Lx, Ly, Lz)` and every `(Lx, Ly, Lz)`-periodic `s`,
-    applying the `Z`-stabilizer generator `(g, f)` produces identically zero `X`-syndrome. -/
+    applying the `Z`-stabilizer generator `(g, f)` preserves `(Lx, Ly, Lz)`-periodicity
+    and produces identically zero `X`-syndrome. -/
 theorem haah_torus_commutativity_all_L (Lx Ly Lz : Nat) (s : F2Torus)
-    (_hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    (hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    IsPeriodic Lx Ly Lz (fun pt =>
+      syndromeX (fun q => actPoly haahG s q.1 q.2.1 q.2.2)
+                (fun q => actPoly haahF s q.1 q.2.1 q.2.2) pt.1 pt.2.1 pt.2.2) ∧
     syndromeX (fun pt => actPoly haahG s pt.1 pt.2.1 pt.2.2)
-              (fun pt => actPoly haahF s pt.1 pt.2.1 pt.2.2) i j k = false := by
-  unfold syndromeX
-  exact haah_symplectic_commutativity_laurent s i j k
+              (fun pt => actPoly haahF s pt.1 pt.2.1 pt.2.2) i j k = false :=
+  ⟨syndromeX_isPeriodic Lx Ly Lz _ _
+     (actPoly_isPeriodic haahG Lx Ly Lz s hs)
+     (actPoly_isPeriodic haahF Lx Ly Lz s hs),
+   haah_symplectic_commutativity_laurent s i j k⟩
 
 /-- **Arbitrary-Lattice Haah Commutativity (`S_Z ∘ S_X† = 0`)**:
-    Applying the `X`-stabilizer generator `(f̄, ḡ)` to any periodic `s`
-    produces identically zero `Z`-syndrome. -/
+    Applying the `X`-stabilizer generator `(f̄, ḡ)` to any `(Lx, Ly, Lz)`-periodic `s`
+    preserves `(Lx, Ly, Lz)`-periodicity and produces identically zero `Z`-syndrome. -/
 theorem haah_syndromeZ_of_SX_zero (Lx Ly Lz : Nat) (s : F2Torus)
-    (_hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    (hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    IsPeriodic Lx Ly Lz (fun pt =>
+      syndromeZ (fun q => actPoly (antipode haahF) s q.1 q.2.1 q.2.2)
+                (fun q => actPoly (antipode haahG) s q.1 q.2.1 q.2.2) pt.1 pt.2.1 pt.2.2) ∧
     syndromeZ (fun pt => actPoly (antipode haahF) s pt.1 pt.2.1 pt.2.2)
-              (fun pt => actPoly (antipode haahG) s pt.1 pt.2.1 pt.2.2) i j k = false := by
-  unfold syndromeZ
-  rw [actPoly_comm (antipode haahG) (antipode haahF) s i j k]
-  exact xor_self_bool _
+              (fun pt => actPoly (antipode haahG) s pt.1 pt.2.1 pt.2.2) i j k = false :=
+  ⟨syndromeZ_isPeriodic Lx Ly Lz _ _
+     (actPoly_isPeriodic (antipode haahF) Lx Ly Lz s hs)
+     (actPoly_isPeriodic (antipode haahG) Lx Ly Lz s hs),
+   by unfold syndromeZ
+      rw [actPoly_comm (antipode haahG) (antipode haahF) s i j k]
+      exact xor_self_bool _⟩
 
 /-- Single-qubit delta excitation at the origin `(0, 0, 0)`. -/
 def deltaOrigin (pt : Int × Int × Int) : Bool := (pt.1 == 0) && (pt.2.1 == 0) && (pt.2.2 == 0)
@@ -24461,7 +24649,612 @@ theorem haah_1local_Z2_weight_4 : boxWeight3 (fun pt => syndromeX zeroField delt
 theorem haah_1local_X1_weight_4 : boxWeight3 (fun pt => syndromeZ deltaOrigin zeroField pt.1 pt.2.1 pt.2.2) = 4 := rfl
 theorem haah_1local_X2_weight_4 : boxWeight3 (fun pt => syndromeZ zeroField deltaOrigin pt.1 pt.2.1 pt.2.2) = 4 := rfl
 
-/-! ### Part D: Genuine 13-Point, 13-Line `PG(2, 3)` Projective Plane (Singer Difference Set) -/
+/-! ### Part C2: Finite Modular 3-Torus Haah Code `(ℤ/Lℤ)³` (Distance ≥ 2 & `L = 2` Logical Qubit) -/
+
+abbrev FinTorus (L : Nat) := Fin L × Fin L × Fin L → Bool
+
+structure FinHaahPauli (L : Nat) where
+  x1 : FinTorus L
+  x2 : FinTorus L
+  z1 : FinTorus L
+  z2 : FinTorus L
+
+def incFin {L : Nat} (hL : 0 < L) (x : Fin L) : Fin L :=
+  ⟨(x.val + 1) % L, Nat.mod_lt _ hL⟩
+
+def decFin {L : Nat} (hL : 0 < L) (x : Fin L) : Fin L :=
+  ⟨(x.val + L - 1) % L, Nat.mod_lt _ hL⟩
+
+def finHaahActF {L : Nat} (hL : 0 < L) (s : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (xor (s p) (s (decFin hL p.1, p.2.1, p.2.2)))
+      (xor (s (p.1, decFin hL p.2.1, p.2.2)) (s (p.1, p.2.1, decFin hL p.2.2)))
+
+def finHaahActG {L : Nat} (hL : 0 < L) (s : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (xor (s p) (s (decFin hL p.1, decFin hL p.2.1, p.2.2)))
+      (xor (s (p.1, decFin hL p.2.1, decFin hL p.2.2)) (s (decFin hL p.1, p.2.1, decFin hL p.2.2)))
+
+def finHaahActFbar {L : Nat} (hL : 0 < L) (s : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (xor (s p) (s (incFin hL p.1, p.2.1, p.2.2)))
+      (xor (s (p.1, incFin hL p.2.1, p.2.2)) (s (p.1, p.2.1, incFin hL p.2.2)))
+
+def finHaahActGbar {L : Nat} (hL : 0 < L) (s : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (xor (s p) (s (incFin hL p.1, incFin hL p.2.1, p.2.2)))
+      (xor (s (p.1, incFin hL p.2.1, incFin hL p.2.2)) (s (incFin hL p.1, p.2.1, incFin hL p.2.2)))
+
+def finSyndromeX {L : Nat} (hL : 0 < L) (e1 e2 : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (finHaahActF hL e1 p) (finHaahActG hL e2 p)
+
+def finSyndromeZ {L : Nat} (hL : 0 < L) (e1 e2 : FinTorus L) (p : Fin L × Fin L × Fin L) : Bool :=
+  xor (finHaahActGbar hL e1 p) (finHaahActFbar hL e2 p)
+
+def finZero {L : Nat} : FinTorus L := fun _ => false
+
+def finSingleDelta {L : Nat} (e : Bool) (p : Fin L × Fin L × Fin L) : Bool :=
+  e && (p.1.val == 0) && (p.2.1.val == 0) && (p.2.2.val == 0)
+
+def finSites (L : Nat) : List (Fin L × Fin L × Fin L) :=
+  let fs := List.finRange L
+  fs.flatMap fun i => fs.flatMap fun j => fs.map fun k => (i, j, k)
+
+def finSymplecticInner {L : Nat} (P Q : FinHaahPauli L) : Bool :=
+  (finSites L).foldl (fun acc p =>
+    xor acc (xor ((P.x1 p && Q.z1 p) || (P.x2 p && Q.z2 p))
+                 ((P.z1 p && Q.x1 p) || (P.z2 p && Q.x2 p)))) false
+
+/-- Every non-identity single-site Pauli `(eX1, eX2, eZ1, eZ2) ≠ (false, false, false, false)`
+    on the finite modular 3-torus `(ℤ/Lℤ)³` (`L ≥ 2`) triggers at least 4 pairwise-distinct
+    violated Haah cubic-code stabilizer checks (proving exact distance `d ≥ 2`). -/
+theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
+    (eX1 eX2 eZ1 eZ2 : Bool)
+    (hnonid : eX1 = true ∨ eX2 = true ∨ eZ1 = true ∨ eZ2 = true) :
+    let hL : 0 < L := Nat.lt_of_lt_of_le (Nat.succ_pos 1) hL2
+    ∃ (p1 p2 p3 p4 : Fin L × Fin L × Fin L),
+      p1 ≠ p2 ∧ p1 ≠ p3 ∧ p1 ≠ p4 ∧ p2 ≠ p3 ∧ p2 ≠ p4 ∧ p3 ≠ p4 ∧
+      ((finSyndromeZ hL (finSingleDelta eX1) (finSingleDelta eX2) p1 = true ∧
+        finSyndromeZ hL (finSingleDelta eX1) (finSingleDelta eX2) p2 = true ∧
+        finSyndromeZ hL (finSingleDelta eX1) (finSingleDelta eX2) p3 = true ∧
+        finSyndromeZ hL (finSingleDelta eX1) (finSingleDelta eX2) p4 = true) ∨
+       (finSyndromeX hL (finSingleDelta eZ1) (finSingleDelta eZ2) p1 = true ∧
+        finSyndromeX hL (finSingleDelta eZ1) (finSingleDelta eZ2) p2 = true ∧
+        finSyndromeX hL (finSingleDelta eZ1) (finSingleDelta eZ2) p3 = true ∧
+        finSyndromeX hL (finSingleDelta eZ1) (finSingleDelta eZ2) p4 = true)) := by
+  intro hL
+  have h1lt : 1 < L := Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hL2
+  have hm1lt : L - 1 < L := Nat.sub_lt hL (Nat.succ_pos 0)
+  have h01 : (0 : Nat) ≠ 1 := by intro h; cases h
+  have h0m : (0 : Nat) ≠ L - 1 := by
+    have hp := Nat.sub_pos_of_lt h1lt
+    intro h; rw [← h] at hp; exact Nat.lt_irrefl 0 hp
+  have hinc0 : incFin hL ⟨0, hL⟩ = ⟨1, h1lt⟩ := by
+    unfold incFin; dsimp only; exact Fin.ext (Nat.mod_eq_of_lt h1lt)
+  have hincm : incFin hL ⟨L - 1, hm1lt⟩ = ⟨0, hL⟩ := by
+    unfold incFin; dsimp only
+    have hadd : L - 1 + 1 = L := Nat.sub_add_cancel hL
+    have hm : (L - 1 + 1) % L = 0 := by rw [hadd, Nat.mod_self]
+    exact Fin.ext hm
+  have hdec0 : decFin hL ⟨0, hL⟩ = ⟨L - 1, hm1lt⟩ := by
+    unfold decFin; dsimp only
+    have hm : (0 + L - 1) % L = L - 1 := by rw [Nat.zero_add, Nat.mod_eq_of_lt hm1lt]
+    exact Fin.ext hm
+  have hdec1 : decFin hL ⟨1, h1lt⟩ = ⟨0, hL⟩ := by
+    unfold decFin; dsimp only
+    have hm : (1 + L - 1) % L = 0 := by
+      have : 1 + L - 1 = L := by rw [Nat.add_comm 1 L]; exact Nat.add_sub_cancel L 1
+      rw [this, Nat.mod_self]
+    exact Fin.ext hm
+  let f0 : Fin L := ⟨0, hL⟩
+  let f1 : Fin L := ⟨1, h1lt⟩
+  let fm : Fin L := ⟨L - 1, hm1lt⟩
+  have hf01 : f0 ≠ f1 := fun h => h01 (congrArg Fin.val h)
+  have hf0m : f0 ≠ fm := fun h => h0m (congrArg Fin.val h)
+  have hbeq00 : ((0 : Nat) == 0) = true := rfl
+  have hbeq10 : ((1 : Nat) == 0) = false := rfl
+  have hbeqm0 : ((L - 1 : Nat) == 0) = false := by
+    have hp := Nat.sub_pos_of_lt h1lt
+    cases hk : L - 1 with
+    | zero => rw [hk] at hp; exact False.elim (Nat.lt_irrefl 0 hp)
+    | succ _ => rfl
+  cases hx1 : eX1 with
+  | true =>
+    cases hx2 : eX2 with
+    | false =>
+      refine ⟨(f0, f0, f0), (fm, fm, f0), (f0, fm, fm), (fm, f0, fm),
+              ?_, ?_, ?_, ?_, ?_, ?_, Or.inl ⟨?_, ?_, ?_, ?_⟩⟩
+      · intro h; exact hf0m (congrArg Prod.fst h)
+      · intro h; exact hf0m (congrArg (fun p => p.2.1) h)
+      · intro h; exact hf0m (congrArg Prod.fst h)
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · intro h; exact hf0m (congrArg (fun p => p.2.1) h).symm
+      · intro h; exact hf0m (congrArg Prod.fst h)
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, hbeq00, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+    | true =>
+      refine ⟨(fm, fm, f0), (f0, fm, fm), (fm, f0, f0), (f0, fm, f0),
+              ?_, ?_, ?_, ?_, ?_, ?_, Or.inl ⟨?_, ?_, ?_, ?_⟩⟩
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · intro h; exact hf0m (congrArg (fun p => p.2.1) h).symm
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · intro h; exact hf0m (congrArg Prod.fst h)
+      · intro h; exact hf0m (congrArg (fun p => p.2.2) h).symm
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+  | false =>
+    cases hx2 : eX2 with
+    | true =>
+      refine ⟨(f0, f0, f0), (fm, f0, f0), (f0, fm, f0), (f0, f0, fm),
+              ?_, ?_, ?_, ?_, ?_, ?_, Or.inl ⟨?_, ?_, ?_, ?_⟩⟩
+      · intro h; exact hf0m (congrArg Prod.fst h)
+      · intro h; exact hf0m (congrArg (fun p => p.2.1) h)
+      · intro h; exact hf0m (congrArg (fun p => p.2.2) h)
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · intro h; exact hf0m (congrArg Prod.fst h).symm
+      · intro h; exact hf0m (congrArg (fun p => p.2.1) h).symm
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, hbeq00, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+      · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
+        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        rfl
+    | false =>
+      cases hz1 : eZ1 with
+      | true =>
+        cases hz2 : eZ2 with
+        | false =>
+          refine ⟨(f0, f0, f0), (f1, f0, f0), (f0, f1, f0), (f0, f0, f1),
+                  ?_, ?_, ?_, ?_, ?_, ?_, Or.inr ⟨?_, ?_, ?_, ?_⟩⟩
+          · intro h; exact hf01 (congrArg Prod.fst h)
+          · intro h; exact hf01 (congrArg (fun p => p.2.1) h)
+          · intro h; exact hf01 (congrArg (fun p => p.2.2) h)
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · intro h; exact hf01 (congrArg (fun p => p.2.1) h).symm
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, hbeq00, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+        | true =>
+          refine ⟨(f1, f0, f0), (f0, f1, f0), (f1, f1, f0), (f0, f1, f1),
+                  ?_, ?_, ?_, ?_, ?_, ?_, Or.inr ⟨?_, ?_, ?_, ?_⟩⟩
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · intro h; exact hf01 (congrArg (fun p => p.2.1) h)
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · intro h; exact hf01 (congrArg Prod.fst h)
+          · intro h; exact hf01 (congrArg (fun p => p.2.2) h)
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+      | false =>
+        cases hz2 : eZ2 with
+        | true =>
+          refine ⟨(f0, f0, f0), (f1, f1, f0), (f0, f1, f1), (f1, f0, f1),
+                  ?_, ?_, ?_, ?_, ?_, ?_, Or.inr ⟨?_, ?_, ?_, ?_⟩⟩
+          · intro h; exact hf01 (congrArg Prod.fst h)
+          · intro h; exact hf01 (congrArg (fun p => p.2.1) h)
+          · intro h; exact hf01 (congrArg Prod.fst h)
+          · intro h; exact hf01 (congrArg Prod.fst h).symm
+          · intro h; exact hf01 (congrArg (fun p => p.2.1) h).symm
+          · intro h; exact hf01 (congrArg Prod.fst h)
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, hbeq00, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+          · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
+            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            rfl
+        | false =>
+          rcases hnonid with h | h | h | h
+          · exact False.elim (Bool.noConfusion (hx1.symm.trans h))
+          · exact False.elim (Bool.noConfusion (hx2.symm.trans h))
+          · exact False.elim (Bool.noConfusion (hz1.symm.trans h))
+          · exact False.elim (Bool.noConfusion (hz2.symm.trans h))
+
+/-- Explicit non-trivial logical operators on the `L = 2` (16-qubit) Haah cubic code `(ℤ/2ℤ)³`:
+    - `haahL2_XL`: `X`-type operator supported on qubit 1 at `{(0,0,0), (0,1,1)}` (`1 + yz`),
+      commuting with every Haah `Z`-stabilizer (`S_Z(X_L) = 0`).
+    - `haahL2_ZL`: `Z`-type operator supported on qubit 1 at `{(0,0,0), (1,0,0), (0,1,0), (0,0,1)}` (`1 + x + y + z`),
+      commuting with every Haah `X`-stabilizer (`S_X(Z_L) = 0`).
+    They overlap at the single site `(0,0,0)`, so `⟨X_L, Z_L⟩ = 1 (mod 2)`, proving `k(2) ≥ 1`. -/
+def haahL2_XL_supp (p : Fin 2 × Fin 2 × Fin 2) : Bool :=
+  ((p.1.val == 0) && (p.2.1.val == 0) && (p.2.2.val == 0)) ||
+  ((p.1.val == 0) && (p.2.1.val == 1) && (p.2.2.val == 1))
+
+def haahL2_ZL_supp (p : Fin 2 × Fin 2 × Fin 2) : Bool :=
+  ((p.1.val == 0) && (p.2.1.val == 0) && (p.2.2.val == 0)) ||
+  ((p.1.val == 1) && (p.2.1.val == 0) && (p.2.2.val == 0)) ||
+  ((p.1.val == 0) && (p.2.1.val == 1) && (p.2.2.val == 0)) ||
+  ((p.1.val == 0) && (p.2.1.val == 0) && (p.2.2.val == 1))
+
+def haahL2_XL : FinHaahPauli 2 := ⟨haahL2_XL_supp, finZero, finZero, finZero⟩
+def haahL2_ZL : FinHaahPauli 2 := ⟨finZero, finZero, haahL2_ZL_supp, finZero⟩
+
+theorem haah_L2_nontrivial_logical_qubit_pair :
+    (finSites 2).all (fun p => !(finSyndromeZ (Nat.succ_pos 1) haahL2_XL.x1 haahL2_XL.x2 p)) = true ∧
+    (finSites 2).all (fun p => !(finSyndromeX (Nat.succ_pos 1) haahL2_ZL.z1 haahL2_ZL.z2 p)) = true ∧
+    finSymplecticInner haahL2_XL haahL2_ZL = true :=
+  ⟨rfl, rfl, rfl⟩
+
+/-! ### Part D: General Parametric Projective Plane `PG(2, K)` Over Any `[NonOrderedField K]` -/
+
+structure PGVec3 (K : Type u) where
+  x : K
+  y : K
+  z : K
+
+def pgDot {K : Type u} [NonOrderedField K] (u v : PGVec3 K) : K :=
+  (u.x * v.x + u.y * v.y) + u.z * v.z
+
+def pgCross {K : Type u} [NonOrderedField K] (u v : PGVec3 K) : PGVec3 K :=
+  ⟨u.y * v.z - u.z * v.y,
+   u.z * v.x - u.x * v.z,
+   u.x * v.y - u.y * v.x⟩
+
+def pgScale {K : Type u} [NonOrderedField K] (s : K) (u : PGVec3 K) : PGVec3 K :=
+  ⟨s * u.x, s * u.y, s * u.z⟩
+
+def pgNonZero {K : Type u} [NonOrderedField K] (u : PGVec3 K) : Prop :=
+  u.x ≠ 0 ∨ u.y ≠ 0 ∨ u.z ≠ 0
+
+def pgEquiv {K : Type u} [NonOrderedField K] (u v : PGVec3 K) : Prop :=
+  ∃ s : K, s ≠ 0 ∧ v = pgScale s u
+
+def pgIncident {K : Type u} [NonOrderedField K] (p l : PGVec3 K) : Prop :=
+  pgDot p l = 0
+
+section PG2FieldAxioms
+variable {K : Type u} [NonOrderedField K]
+
+private theorem nf_add_zero (a : K) : a + (0 : K) = a := NonOrderedField.add_zero a
+private theorem nf_zero_add (a : K) : (0 : K) + a = a := NonOrderedField.zero_add a
+private theorem nf_add_neg_cancel (a : K) : a + (-a) = (0 : K) := NonOrderedField.add_neg_cancel a
+private theorem nf_neg_add_cancel (a : K) : (-a) + a = (0 : K) := NonOrderedField.neg_add_cancel a
+private theorem nf_one_mul (a : K) : (1 : K) * a = a := NonOrderedField.one_mul a
+
+private theorem nf_sub_self (a : K) : a - a = (0 : K) := by
+  rw [NonOrderedField.sub_def, nf_add_neg_cancel]
+
+private theorem nf_eq_of_sub_eq_zero {a b : K} (h : a - b = 0) : a = b := by
+  calc a = a + 0 := (nf_add_zero a).symm
+    _ = a + ((-b) + b) := by rw [nf_neg_add_cancel]
+    _ = (a + (-b)) + b := (NonOrderedField.add_assoc a (-b) b).symm
+    _ = (a - b) + b := by rw [← NonOrderedField.sub_def]
+    _ = 0 + b := by rw [h]
+    _ = b := nf_zero_add b
+
+private theorem nf_mul_zero (a : K) : a * (0 : K) = (0 : K) := by
+  have h : a * (0 : K) + a * (0 : K) = a * (0 : K) + 0 := by
+    rw [← NonOrderedField.left_distrib, nf_add_zero, nf_add_zero]
+  have hsub := congrArg (fun t => (-(a * (0 : K))) + t) h
+  dsimp only at hsub
+  rw [← NonOrderedField.add_assoc, nf_neg_add_cancel, nf_zero_add,
+      ← NonOrderedField.add_assoc, nf_neg_add_cancel, nf_zero_add] at hsub
+  exact hsub
+
+private theorem nf_zero_mul (a : K) : (0 : K) * a = (0 : K) := by
+  rw [NonOrderedField.mul_comm, nf_mul_zero]
+
+private theorem nf_neg_zero : -(0 : K) = 0 := by
+  calc -(0 : K) = -(0 : K) + 0 := (nf_add_zero _).symm
+    _ = 0 := nf_neg_add_cancel 0
+
+private theorem nf_mul_neg (a b : K) : a * (-b) = -(a * b) := by
+  have h : a * b + a * (-b) = 0 := by
+    rw [← NonOrderedField.left_distrib, nf_add_neg_cancel, nf_mul_zero]
+  calc a * (-b) = 0 + a * (-b) := (nf_zero_add _).symm
+    _ = (-(a * b) + a * b) + a * (-b) := by rw [nf_neg_add_cancel]
+    _ = -(a * b) + (a * b + a * (-b)) := NonOrderedField.add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h]
+    _ = -(a * b) := nf_add_zero _
+
+private theorem nf_neg_mul (a b : K) : (-a) * b = -(a * b) := by
+  rw [NonOrderedField.mul_comm (-a) b, nf_mul_neg, NonOrderedField.mul_comm b a]
+
+private theorem nf_mul_sub (a b c : K) : a * (b - c) = a * b - a * c := by
+  rw [NonOrderedField.sub_def, NonOrderedField.left_distrib, nf_mul_neg, ← NonOrderedField.sub_def]
+
+private theorem nf_neg_add (a b : K) : -(a + b) = (-a) + (-b) := by
+  have h : (a + b) + ((-a) + (-b)) = 0 := by
+    calc (a + b) + ((-a) + (-b))
+      _ = ((a + b) + (-a)) + (-b) := (NonOrderedField.add_assoc _ _ _).symm
+      _ = ((b + a) + (-a)) + (-b) := by rw [NonOrderedField.add_comm a b]
+      _ = (b + (a + (-a))) + (-b) := by rw [NonOrderedField.add_assoc b a (-a)]
+      _ = (b + 0) + (-b) := by rw [nf_add_neg_cancel]
+      _ = b + (-b) := by rw [nf_add_zero]
+      _ = 0 := nf_add_neg_cancel b
+  calc -(a + b) = -(a + b) + 0 := (nf_add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [h]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (NonOrderedField.add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [nf_neg_add_cancel]
+    _ = (-a) + (-b) := nf_zero_add _
+
+private theorem nf_neg_neg (a : K) : -(-a) = a := by
+  calc -(-a) = -(-a) + 0 := (nf_add_zero _).symm
+    _ = -(-a) + ((-a) + a) := by rw [nf_neg_add_cancel]
+    _ = (-(-a) + (-a)) + a := (NonOrderedField.add_assoc _ _ _).symm
+    _ = 0 + a := by rw [nf_neg_add_cancel]
+    _ = a := nf_zero_add _
+
+private theorem nf_add_swap_inner (a b c d : K) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [NonOrderedField.add_assoc, ← NonOrderedField.add_assoc b c d,
+      NonOrderedField.add_comm b c, NonOrderedField.add_assoc c b d,
+      ← NonOrderedField.add_assoc]
+
+private theorem nf_mul_swap_left (a b c : K) : a * (b * c) = b * (a * c) := by
+  rw [← NonOrderedField.mul_assoc, NonOrderedField.mul_comm a b, NonOrderedField.mul_assoc]
+
+private theorem nf_eq_of_mul_left_cancel {a b c : K} (ha : a ≠ 0) (h : a * b = a * c) : b = c := by
+  calc b = 1 * b := (nf_one_mul b).symm
+    _ = (NonOrderedField.inv a * a) * b := by
+        change NonOrderedField.one * b = _; rw [NonOrderedField.inv_mul_cancel (a := a) ha]
+    _ = NonOrderedField.inv a * (a * b) := NonOrderedField.mul_assoc _ _ _
+    _ = NonOrderedField.inv a * (a * c) := by rw [h]
+    _ = (NonOrderedField.inv a * a) * c := (NonOrderedField.mul_assoc _ _ _).symm
+    _ = NonOrderedField.one * c := by rw [NonOrderedField.inv_mul_cancel (a := a) ha]
+    _ = c := NonOrderedField.one_mul c
+
+private theorem nf_div_mul_cancel_left (b : K) {a : K} (ha : a ≠ 0) : (b / a) * a = b := by
+  rw [NonOrderedField.div_def, NonOrderedField.mul_assoc,
+      NonOrderedField.inv_mul_cancel (a := a) ha, NonOrderedField.mul_one b]
+
+private theorem nf_triple_cancel (A B C : K) :
+    ((A + -B) + (C + -A)) + (B + -C) = 0 := by
+  have h1 : (A + -B) + (C + -A) = (A + C) + (-B + -A) := nf_add_swap_inner A (-B) C (-A)
+  have h2 : ((A + C) + (-B + -A)) + (B + -C) = ((A + C) + B) + ((-B + -A) + -C) :=
+    nf_add_swap_inner (A + C) (-B + -A) B (-C)
+  have h3 : (-B + -A) + -C = (-A + -C) + -B := by
+    rw [NonOrderedField.add_comm (-B) (-A), NonOrderedField.add_assoc (-A) (-B) (-C),
+        NonOrderedField.add_comm (-B) (-C), ← NonOrderedField.add_assoc (-A) (-C) (-B)]
+  rw [h1, h2, h3, ← nf_neg_add A C, ← nf_neg_add (A + C) B, nf_add_neg_cancel]
+
+private theorem nf_cross_self_dot (px py pz qx qy qz : K) :
+    (px * (py * qz - pz * qy) + py * (pz * qx - px * qz)) + pz * (px * qy - py * qx) = 0 := by
+  rw [nf_mul_sub, nf_mul_sub, nf_mul_sub,
+      NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      nf_mul_swap_left px py qz, nf_mul_swap_left px pz qy, nf_mul_swap_left py pz qx]
+  exact nf_triple_cancel (py * (px * qz)) (pz * (px * qy)) (pz * (py * qx))
+
+private theorem nf_sub_swap (a b : K) : a - b = -(b - a) := by
+  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, nf_neg_add, nf_neg_neg,
+      NonOrderedField.add_comm]
+
+theorem pg2_dot_cross_left (p q : PGVec3 K) : pgIncident p (pgCross p q) :=
+  nf_cross_self_dot p.x p.y p.z q.x q.y q.z
+
+theorem pg2_dot_cross_right (p q : PGVec3 K) : pgIncident q (pgCross p q) := by
+  unfold pgIncident pgDot pgCross
+  dsimp only
+  have h1 : q.x * (p.y * q.z - p.z * q.y) = -(q.x * (q.y * p.z - q.z * p.y)) := by
+    rw [← nf_mul_neg, ← nf_sub_swap, NonOrderedField.mul_comm p.z q.y, NonOrderedField.mul_comm p.y q.z]
+  have h2 : q.y * (p.z * q.x - p.x * q.z) = -(q.y * (q.z * p.x - q.x * p.z)) := by
+    rw [← nf_mul_neg, ← nf_sub_swap, NonOrderedField.mul_comm p.x q.z, NonOrderedField.mul_comm p.z q.x]
+  have h3 : q.z * (p.x * q.y - p.y * q.x) = -(q.z * (q.x * p.y - q.y * p.x)) := by
+    rw [← nf_mul_neg, ← nf_sub_swap, NonOrderedField.mul_comm p.y q.x, NonOrderedField.mul_comm p.x q.y]
+  rw [h1, h2, h3, ← nf_neg_add, ← nf_neg_add, nf_cross_self_dot, nf_neg_zero]
+
+private theorem nf_pg_equiv_of_cross_zero
+    (p q : PGVec3 K) (hp : pgNonZero p) (hq : pgNonZero q)
+    (hx0 : (pgCross p q).x = 0) (hy0 : (pgCross p q).y = 0) (hz0 : (pgCross p q).z = 0) :
+    pgEquiv p q := by
+  have h_yz : p.y * q.z = p.z * q.y := nf_eq_of_sub_eq_zero hx0
+  have h_zx : p.z * q.x = p.x * q.z := nf_eq_of_sub_eq_zero hy0
+  have h_xy : p.x * q.y = p.y * q.x := nf_eq_of_sub_eq_zero hz0
+  rcases hp with hpx | hpy | hpz
+  · refine ⟨q.x / p.x, ?_, ?_⟩
+    · intro hs
+      have hqx : q.x = 0 := by rw [← nf_div_mul_cancel_left q.x hpx, hs, nf_zero_mul]
+      have hqy : q.y = 0 := nf_eq_of_mul_left_cancel hpx (by rw [h_xy, hqx, nf_mul_zero, nf_mul_zero])
+      have hqz : q.z = 0 := nf_eq_of_mul_left_cancel hpx (by rw [← h_zx, hqx, nf_mul_zero, nf_mul_zero])
+      rcases hq with h | h | h
+      · exact h hqx
+      · exact h hqy
+      · exact h hqz
+    · have eq1 : q.x = (q.x / p.x) * p.x := (nf_div_mul_cancel_left q.x hpx).symm
+      have eq2 : q.y = (q.x / p.x) * p.y := nf_eq_of_mul_left_cancel hpx (by
+        rw [h_xy, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.x (q.x / p.x),
+            nf_div_mul_cancel_left q.x hpx, NonOrderedField.mul_comm])
+      have eq3 : q.z = (q.x / p.x) * p.z := nf_eq_of_mul_left_cancel hpx (by
+        rw [← h_zx, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.x (q.x / p.x),
+            nf_div_mul_cancel_left q.x hpx, NonOrderedField.mul_comm])
+      cases q; dsimp only at eq1 eq2 eq3 ⊢; unfold pgScale
+      exact congr (congr (congrArg PGVec3.mk eq1) eq2) eq3
+  · refine ⟨q.y / p.y, ?_, ?_⟩
+    · intro hs
+      have hqy : q.y = 0 := by rw [← nf_div_mul_cancel_left q.y hpy, hs, nf_zero_mul]
+      have hqx : q.x = 0 := nf_eq_of_mul_left_cancel hpy (by rw [← h_xy, hqy, nf_mul_zero, nf_mul_zero])
+      have hqz : q.z = 0 := nf_eq_of_mul_left_cancel hpy (by rw [h_yz, hqy, nf_mul_zero, nf_mul_zero])
+      rcases hq with h | h | h
+      · exact h hqx
+      · exact h hqy
+      · exact h hqz
+    · have eq2 : q.y = (q.y / p.y) * p.y := (nf_div_mul_cancel_left q.y hpy).symm
+      have eq1 : q.x = (q.y / p.y) * p.x := nf_eq_of_mul_left_cancel hpy (by
+        rw [← h_xy, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.y (q.y / p.y),
+            nf_div_mul_cancel_left q.y hpy, NonOrderedField.mul_comm])
+      have eq3 : q.z = (q.y / p.y) * p.z := nf_eq_of_mul_left_cancel hpy (by
+        rw [h_yz, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.y (q.y / p.y),
+            nf_div_mul_cancel_left q.y hpy, NonOrderedField.mul_comm])
+      cases q; dsimp only at eq1 eq2 eq3 ⊢; unfold pgScale
+      exact congr (congr (congrArg PGVec3.mk eq1) eq2) eq3
+  · refine ⟨q.z / p.z, ?_, ?_⟩
+    · intro hs
+      have hqz : q.z = 0 := by rw [← nf_div_mul_cancel_left q.z hpz, hs, nf_zero_mul]
+      have hqx : q.x = 0 := nf_eq_of_mul_left_cancel hpz (by rw [h_zx, hqz, nf_mul_zero, nf_mul_zero])
+      have hqy : q.y = 0 := nf_eq_of_mul_left_cancel hpz (by rw [← h_yz, hqz, nf_mul_zero, nf_mul_zero])
+      rcases hq with h | h | h
+      · exact h hqx
+      · exact h hqy
+      · exact h hqz
+    · have eq3 : q.z = (q.z / p.z) * p.z := (nf_div_mul_cancel_left q.z hpz).symm
+      have eq1 : q.x = (q.z / p.z) * p.x := nf_eq_of_mul_left_cancel hpz (by
+        rw [h_zx, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.z (q.z / p.z),
+            nf_div_mul_cancel_left q.z hpz, NonOrderedField.mul_comm])
+      have eq2 : q.y = (q.z / p.z) * p.y := nf_eq_of_mul_left_cancel hpz (by
+        rw [← h_yz, ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm p.z (q.z / p.z),
+            nf_div_mul_cancel_left q.z hpz, NonOrderedField.mul_comm])
+      cases q; dsimp only at eq1 eq2 eq3 ⊢; unfold pgScale
+      exact congr (congr (congrArg PGVec3.mk eq1) eq2) eq3
+
+/-- **Projective Plane Existence Axiom over ANY `[NonOrderedField K]`**:
+    Two projectively distinct points `P, Q` determine a non-zero line `L = P × Q` incident to both. -/
+theorem pg2_cross_ne_zero_of_indep [DecidableEq K]
+    (p q : PGVec3 K) (hp : pgNonZero p) (hq : pgNonZero q) (hindep : ¬ pgEquiv p q) :
+    pgNonZero (pgCross p q) ∧ pgIncident p (pgCross p q) ∧ pgIncident q (pgCross p q) := by
+  refine ⟨?_, pg2_dot_cross_left p q, pg2_dot_cross_right p q⟩
+  exact if hx : (pgCross p q).x = 0 then
+    if hy : (pgCross p q).y = 0 then
+      if hz : (pgCross p q).z = 0 then
+        False.elim (hindep (nf_pg_equiv_of_cross_zero p q hp hq hx hy hz))
+      else Or.inr (Or.inr hz)
+    else Or.inr (Or.inl hy)
+  else Or.inl hx
+
+private theorem nf_bac_cab_coord (a1 a2 a3 b1 b2 b3 c1 c2 c3 : K) :
+    (a3 * b1 - a1 * b3) * c3 - (a1 * b2 - a2 * b1) * c2 =
+    ((a1 * c1 + a2 * c2) + a3 * c3) * b1 - ((b1 * c1 + b2 * c2) + b3 * c3) * a1 := by
+  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
+      NonOrderedField.sub_def,
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+      nf_neg_mul, nf_neg_mul, nf_neg_add, nf_neg_add, nf_neg_add, nf_neg_neg]
+  have t1 : (a1 * c1) * b1 = (b1 * c1) * a1 := by
+    calc (a1 * c1) * b1 = a1 * (c1 * b1) := NonOrderedField.mul_assoc _ _ _
+      _ = a1 * (b1 * c1) := by rw [NonOrderedField.mul_comm c1 b1]
+      _ = (b1 * c1) * a1 := NonOrderedField.mul_comm _ _
+  have t2 : (a3 * b1) * c3 = (a3 * c3) * b1 := by
+    rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm b1 c3, ← NonOrderedField.mul_assoc]
+  have t3 : (a1 * b3) * c3 = (b3 * c3) * a1 := by
+    rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm a1 (b3 * c3)]
+  have t4 : (a1 * b2) * c2 = (b2 * c2) * a1 := by
+    rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm a1 (b2 * c2)]
+  have t5 : (a2 * b1) * c2 = (a2 * c2) * b1 := by
+    rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm b1 c2, ← NonOrderedField.mul_assoc]
+  rw [t1, t2, t3, t4, t5]
+  generalize (b1 * c1) * a1 = P1
+  generalize (a2 * c2) * b1 = P2
+  generalize (a3 * c3) * b1 = P3
+  generalize (b2 * c2) * a1 = Q2
+  generalize (b3 * c3) * a1 = Q3
+  calc (P3 + -Q3) + (-Q2 + P2)
+    _ = (P3 + P2) + (-Q3 + -Q2) := by rw [NonOrderedField.add_comm (-Q2) P2, nf_add_swap_inner]
+    _ = (P2 + P3) + (-Q2 + -Q3) := by
+        rw [NonOrderedField.add_comm P3 P2, NonOrderedField.add_comm (-Q3) (-Q2)]
+    _ = ((P2 + P3) + (-Q2 + -Q3)) + 0 := (nf_add_zero _).symm
+    _ = ((P2 + P3) + (-Q2 + -Q3)) + (P1 + -P1) := by rw [nf_add_neg_cancel]
+    _ = ((P2 + P3) + P1) + ((-Q2 + -Q3) + -P1) := nf_add_swap_inner _ _ _ _
+    _ = ((P1 + P2) + P3) + ((-P1 + -Q2) + -Q3) := by
+        rw [NonOrderedField.add_comm (P2 + P3) P1, ← NonOrderedField.add_assoc P1 P2 P3,
+            NonOrderedField.add_comm (-Q2 + -Q3) (-P1),
+            ← NonOrderedField.add_assoc (-P1) (-Q2) (-Q3)]
+
+/-- **Projective Plane Uniqueness Axiom over ANY `[NonOrderedField K]`**:
+    Any line `L'` incident to two projectively distinct points `P, Q` satisfies `L' ~ P × Q`. -/
+theorem pg2_unique_line_through_distinct_points [DecidableEq K]
+    (p q l : PGVec3 K) (hp : pgNonZero p) (hq : pgNonZero q) (hl : pgNonZero l)
+    (hindep : ¬ pgEquiv p q) (hpl : pgIncident p l) (hql : pgIncident q l) :
+    pgEquiv (pgCross p q) l := by
+  have hc := (pg2_cross_ne_zero_of_indep p q hp hq hindep).1
+  have hcx : (pgCross (pgCross p q) l).x = 0 := by
+    unfold pgCross; dsimp only
+    rw [nf_bac_cab_coord p.x p.y p.z q.x q.y q.z l.x l.y l.z]
+    change pgDot p l * q.x - pgDot q l * p.x = 0
+    rw [hpl, hql, nf_zero_mul, nf_zero_mul, nf_sub_self]
+  have hcy : (pgCross (pgCross p q) l).y = 0 := by
+    unfold pgCross; dsimp only
+    rw [nf_bac_cab_coord p.y p.z p.x q.y q.z q.x l.y l.z l.x]
+    have hp' : (p.y * l.y + p.z * l.z) + p.x * l.x = 0 := by
+      rw [NonOrderedField.add_comm (p.y * l.y + p.z * l.z), ← NonOrderedField.add_assoc]
+      exact hpl
+    have hq' : (q.y * l.y + q.z * l.z) + q.x * l.x = 0 := by
+      rw [NonOrderedField.add_comm (q.y * l.y + q.z * l.z), ← NonOrderedField.add_assoc]
+      exact hql
+    rw [hp', hq', nf_zero_mul, nf_zero_mul, nf_sub_self]
+  have hcz : (pgCross (pgCross p q) l).z = 0 := by
+    unfold pgCross; dsimp only
+    rw [nf_bac_cab_coord p.z p.x p.y q.z q.x q.y l.z l.x l.y]
+    have hp' : (p.z * l.z + p.x * l.x) + p.y * l.y = 0 := by
+      rw [NonOrderedField.add_comm (p.z * l.z) (p.x * l.x), NonOrderedField.add_assoc,
+          NonOrderedField.add_comm (p.z * l.z) (p.y * l.y), ← NonOrderedField.add_assoc]
+      exact hpl
+    have hq' : (q.z * l.z + q.x * l.x) + q.y * l.y = 0 := by
+      rw [NonOrderedField.add_comm (q.z * l.z) (q.x * l.x), NonOrderedField.add_assoc,
+          NonOrderedField.add_comm (q.z * l.z) (q.y * l.y), ← NonOrderedField.add_assoc]
+      exact hql
+    rw [hp', hq', nf_zero_mul, nf_zero_mul, nf_sub_self]
+  exact nf_pg_equiv_of_cross_zero (pgCross p q) l hc hl hcx hcy hcz
+
+theorem pg2_incident_comm (u v : PGVec3 K) : pgIncident u v ↔ pgIncident v u := by
+  unfold pgIncident pgDot
+  rw [NonOrderedField.mul_comm u.x v.x, NonOrderedField.mul_comm u.y v.y,
+      NonOrderedField.mul_comm u.z v.z]
+
+/-- **Projective Duality Axiom over ANY `[NonOrderedField K]`**:
+    Two distinct lines `L₁, L₂` intersect in a unique projective point `L₁ × L₂`. -/
+theorem pg2_unique_point_of_distinct_lines [DecidableEq K]
+    (l1 l2 : PGVec3 K) (h1 : pgNonZero l1) (h2 : pgNonZero l2) (hindep : ¬ pgEquiv l1 l2) :
+    pgNonZero (pgCross l1 l2) ∧
+    pgIncident (pgCross l1 l2) l1 ∧
+    pgIncident (pgCross l1 l2) l2 ∧
+    (∀ p : PGVec3 K, pgNonZero p → pgIncident p l1 → pgIncident p l2 → pgEquiv (pgCross l1 l2) p) := by
+  have h := pg2_cross_ne_zero_of_indep l1 l2 h1 h2 hindep
+  refine ⟨h.1, (pg2_incident_comm _ _).mp h.2.1, (pg2_incident_comm _ _).mp h.2.2, ?_⟩
+  intro p hp hp1 hp2
+  exact pg2_unique_line_through_distinct_points l1 l2 p h1 h2 hp hindep
+    ((pg2_incident_comm _ _).mp hp1) ((pg2_incident_comm _ _).mp hp2)
+
+end PG2FieldAxioms
+
+/-! ### Part D2: Concrete Singer-Set `PG(2, 3)` Incidence Checks (for `B10` Bridge Compatibility) -/
 
 def isInSinger (d : Nat) : Bool :=
   let r := d % 13
@@ -24470,41 +25263,32 @@ def isInSinger (d : Nat) : Bool :=
 def pg23Incidence (p l : Fin 13) : Bool :=
   isInSinger ((p.val + 13 - l.val) % 13)
 
-private def allFin13 : List (Fin 13) :=
-  [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩,
-   ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩,
-   ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩,
-   ⟨12, by decide⟩]
-
 def pg23PointsOnLine (l : Fin 13) : Nat :=
-  (allFin13.filter (fun p => pg23Incidence p l)).length
+  ((List.finRange 13).filter (fun p => pg23Incidence p l)).length
 
 def pg23LinesThroughPoint (p : Fin 13) : Nat :=
-  (allFin13.filter (fun l => pg23Incidence p l)).length
+  ((List.finRange 13).filter (fun l => pg23Incidence p l)).length
 
 def pg23CommonLines (p1 p2 : Fin 13) : Nat :=
-  (allFin13.filter (fun l => pg23Incidence p1 l && pg23Incidence p2 l)).length
+  ((List.finRange 13).filter (fun l => pg23Incidence p1 l && pg23Incidence p2 l)).length
 
 def pg23CommonPoints (l1 l2 : Fin 13) : Nat :=
-  (allFin13.filter (fun p => pg23Incidence p l1 && pg23Incidence p l2)).length
-
-theorem pg23_num_points : allFin13.length = 13 := rfl
-private theorem pg23_num_lines : allFin13.length = 13 := rfl
+  ((List.finRange 13).filter (fun p => pg23Incidence p l1 && pg23Incidence p l2)).length
 
 theorem pg23_every_line_has_4_points :
-    allFin13.all (fun l => pg23PointsOnLine l == 4) = true := rfl
+    (List.finRange 13).all (fun l => pg23PointsOnLine l == 4) = true := rfl
 
 theorem pg23_every_point_has_4_lines :
-    allFin13.all (fun p => pg23LinesThroughPoint p == 4) = true := rfl
+    (List.finRange 13).all (fun p => pg23LinesThroughPoint p == 4) = true := rfl
 
 theorem pg23_unique_line_through_pair :
-    allFin13.all (fun p1 =>
-      allFin13.all (fun p2 =>
+    (List.finRange 13).all (fun p1 =>
+      (List.finRange 13).all (fun p2 =>
         if p1.val == p2.val then true else pg23CommonLines p1 p2 == 1)) = true := rfl
 
 theorem pg23_unique_point_of_intersection :
-    allFin13.all (fun l1 =>
-      allFin13.all (fun l2 =>
+    (List.finRange 13).all (fun l1 =>
+      (List.finRange 13).all (fun l2 =>
         if l1.val == l2.val then true else pg23CommonPoints l1 l2 == 1)) = true := rfl
 
 end W1A7

@@ -17397,4 +17397,1143 @@ theorem rp2_H1_order2_torsion :
 
 end W1A7
 
+-- ============================================================================
+-- Wave 1 · Agent 5 — Bottom-Up Fixes for M191.lean
+-- Insert directly BEFORE `end AxiomaticCircuits` at the bottom of M191.lean.
+-- ZERO axioms (0 propext, 0 Quot.sound, 0 Classical.choice, 0 sorryAx).
+-- ============================================================================
+
+namespace W1A7
+
+-- ---- Zero-axiom Int & Nat helpers ----
+
+private theorem zi_add_assoc (a b c : Int) : a + b + c = a + (b + c) := intCommRingCore.add_assoc a b c
+private theorem zi_add_comm (a b : Int) : a + b = b + a := intCommRingCore.add_comm a b
+private theorem zi_add_zero (a : Int) : a + 0 = a := intCommRingCore.add_zero a
+private theorem zi_zero_add (a : Int) : 0 + a = a := intCommRingCore.zero_add a
+private theorem zi_add_neg (a : Int) : a + (-a) = 0 := intCommRingCore.add_neg_cancel a
+private theorem zi_neg_add_cancel (a : Int) : (-a) + a = 0 := intCommRingCore.neg_add_cancel a
+private theorem zi_neg_neg (a : Int) : -(-a) = a := Int.neg_neg a
+private theorem zi_sub_eq (a b : Int) : a - b = a + (-b) := Int.sub_eq_add_neg
+
+private theorem zi_neg_add (a b : Int) : -(a + b) = (-a) + (-b) := by
+  have h : (a + b) + ((-a) + (-b)) = 0 := by
+    rw [zi_add_assoc a b ((-a) + (-b)), ← zi_add_assoc b (-a) (-b),
+        zi_add_comm b (-a), zi_add_assoc (-a) b (-b), zi_add_neg, zi_add_zero, zi_add_neg]
+  calc -(a + b)
+    _ = -(a + b) + 0 := (zi_add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [← h]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (zi_add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [zi_neg_add_cancel]
+    _ = (-a) + (-b) := zi_zero_add _
+
+private theorem zi_neg_sub (a b : Int) : -(a - b) = b - a := by
+  rw [zi_sub_eq a b, zi_neg_add, zi_neg_neg, zi_add_comm, ← zi_sub_eq]
+
+private theorem zi_neg_sub_to_add (u v : Int) : -(u - v) = (-u) + v := by
+  rw [zi_sub_eq, zi_neg_add, zi_neg_neg]
+
+private theorem zi_sub_add_cancel (a b : Int) : a - b + b = a := by
+  rw [zi_sub_eq, zi_add_assoc, zi_neg_add_cancel, zi_add_zero]
+
+private theorem zi_cancel_pos_mid (a b : Int) : a + b + (-b) = a := by
+  rw [zi_add_assoc, zi_add_neg, zi_add_zero]
+
+private theorem zi_add_swap_inner (a b c d : Int) : (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [zi_add_assoc a b (c + d), ← zi_add_assoc b c d, zi_add_comm b c,
+      zi_add_assoc c b d, ← zi_add_assoc a c (b + d)]
+
+private theorem zi_add_sub_add (a b c d : Int) : (a + b) - (c + d) = (a - c) + (b - d) := by
+  rw [zi_sub_eq, zi_neg_add, zi_add_swap_inner, ← zi_sub_eq, ← zi_sub_eq]
+
+private theorem zi_add_swap_middle5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
+    (a1 + b1) + (a2 + b2) + (a3 + b3) + (a4 + b4) + (a5 + b5) =
+    (a1 + a2 + a3 + a4 + a5) + (b1 + b2 + b3 + b4 + b5) := by
+  rw [zi_add_swap_inner a1 b1 a2 b2]
+  rw [zi_add_swap_inner (a1 + a2) (b1 + b2) a3 b3]
+  rw [zi_add_swap_inner (a1 + a2 + a3) (b1 + b2 + b3) a4 b4]
+  rw [zi_add_swap_inner (a1 + a2 + a3 + a4) (b1 + b2 + b3 + b4) a5 b5]
+
+private theorem zi_neg_zero : -(0 : Int) = 0 := rfl
+private theorem zi_mul_zero (a : Int) : a * 0 = 0 := Int.mul_zero a
+private theorem zi_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := intCommRingCore.left_distrib a b c
+private theorem zi_mul_assoc (a b c : Int) : a * b * c = a * (b * c) := intCommRingCore.mul_assoc a b c
+private theorem zi_mul_comm (a b : Int) : a * b = b * a := intCommRingCore.mul_comm a b
+private theorem zi_one_mul (a : Int) : 1 * a = a := intCommRingCore.one_mul a
+
+private theorem zi_neg_mul_right (a b : Int) : a * (-b) = -(a * b) := by
+  have h : a * b + a * (-b) = 0 := by rw [← zi_mul_add, zi_add_neg, zi_mul_zero]
+  calc a * (-b)
+    _ = 0 + a * (-b) := (zi_zero_add _).symm
+    _ = (-(a * b) + a * b) + a * (-b) := by rw [zi_neg_add_cancel]
+    _ = -(a * b) + (a * b + a * (-b)) := zi_add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h]
+    _ = -(a * b) := zi_add_zero _
+
+private theorem zi_mul_sub (a b c : Int) : a * (b - c) = a * b - a * c := by
+  rw [zi_sub_eq, zi_mul_add, zi_neg_mul_right, ← zi_sub_eq]
+
+private theorem zi_mul_one (a : Int) : a * 1 = a := by rw [zi_mul_comm, zi_one_mul]
+private theorem zi_mul_neg_one (a : Int) : a * (-1) = -a := by rw [zi_neg_mul_right, zi_mul_one]
+
+private theorem zn_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
+  | _, 0, _ => rfl
+  | 0, b + 1, h => absurd h (Nat.not_succ_le_zero b)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ, show (a - b) + (b + 1) = ((a - b) + b) + 1 from rfl]
+    exact congrArg Nat.succ (zn_sub_add_cancel (Nat.le_of_succ_le_succ h))
+
+private theorem zi_ofNat_sub {a b : Nat} (h : b ≤ a) :
+    Int.ofNat a - Int.ofNat b = Int.ofNat (a - b) := by
+  have ha : (a - b) + b = a := zn_sub_add_cancel h
+  calc Int.ofNat a - Int.ofNat b
+    _ = Int.ofNat ((a - b) + b) - Int.ofNat b := by rw [ha]
+    _ = (Int.ofNat (a - b) + Int.ofNat b) - Int.ofNat b := rfl
+    _ = Int.ofNat (a - b) + (Int.ofNat b + (-Int.ofNat b)) := by rw [zi_sub_eq, zi_add_assoc]
+    _ = Int.ofNat (a - b) + 0 := by rw [zi_add_neg]
+    _ = Int.ofNat (a - b) := zi_add_zero _
+
+-- ---- Zero-axiom parity (ℤ → Bool with false, xor) ----
+
+private def znPar : Nat → Bool
+  | 0 => false
+  | 1 => true
+  | n + 2 => znPar n
+
+private theorem znPar_succ : ∀ n : Nat, znPar (n + 1) = Bool.not (znPar n)
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 => znPar_succ n
+
+private theorem znPar_add : ∀ a b : Nat, znPar (a + b) = xor (znPar a) (znPar b)
+  | a, 0 => by
+    change znPar a = xor (znPar a) false
+    cases znPar a <;> rfl
+  | a, b + 1 => by
+    rw [show a + (b + 1) = (a + b) + 1 from rfl, znPar_succ (a + b), znPar_add a b, znPar_succ b]
+    cases znPar a <;> cases znPar b <;> rfl
+
+private def ziPar : Int → Bool
+  | .ofNat n => znPar n
+  | .negSucc n => Bool.not (znPar n)
+
+private theorem ziPar_neg (a : Int) : ziPar (-a) = ziPar a := by
+  cases a with
+  | ofNat n =>
+    cases n with
+    | zero => rfl
+    | succ m => exact (znPar_succ m).symm
+  | negSucc n => exact znPar_succ n
+
+private theorem ziPar_ofNat_sub (a b : Nat) :
+    ziPar (Int.ofNat a - Int.ofNat b) = xor (znPar a) (znPar b) := by
+  match Nat.decLe b a with
+  | isTrue h =>
+    have hsub : Int.ofNat a - Int.ofNat b = Int.ofNat (a - b) := zi_ofNat_sub h
+    rw [hsub]
+    change znPar (a - b) = xor (znPar a) (znPar b)
+    have ha : (a - b) + b = a := zn_sub_add_cancel h
+    have hp : znPar a = xor (znPar (a - b)) (znPar b) := by
+      have : znPar ((a - b) + b) = xor (znPar (a - b)) (znPar b) := znPar_add (a - b) b
+      rw [ha] at this
+      exact this
+    rw [hp]
+    cases znPar (a - b) <;> cases znPar b <;> rfl
+  | isFalse h =>
+    have hlt : a < b := Nat.lt_of_not_ge h
+    have hneg : Int.ofNat a - Int.ofNat b = -(Int.ofNat (b - a)) := by
+      have hs : Int.ofNat b - Int.ofNat a = Int.ofNat (b - a) := zi_ofNat_sub (Nat.le_of_lt hlt)
+      calc Int.ofNat a - Int.ofNat b
+        _ = -(Int.ofNat b - Int.ofNat a) := (zi_neg_sub (Int.ofNat b) (Int.ofNat a)).symm
+        _ = -(Int.ofNat (b - a)) := by rw [hs]
+    rw [hneg, ziPar_neg]
+    change znPar (b - a) = xor (znPar a) (znPar b)
+    have hb : (b - a) + a = b := zn_sub_add_cancel (Nat.le_of_lt hlt)
+    have hp : znPar b = xor (znPar (b - a)) (znPar a) := by
+      have : znPar ((b - a) + a) = xor (znPar (b - a)) (znPar a) := znPar_add (b - a) a
+      rw [hb] at this
+      exact this
+    rw [hp]
+    cases znPar (b - a) <;> cases znPar a <;> rfl
+
+private theorem ziPar_add (a b : Int) : ziPar (a + b) = xor (ziPar a) (ziPar b) := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact znPar_add m n
+    | negSucc n =>
+      have h : Int.ofNat m + Int.negSucc n = Int.ofNat m - Int.ofNat (n + 1) := rfl
+      rw [h, ziPar_ofNat_sub m (n + 1)]
+      change xor (znPar m) (znPar (n + 1)) = xor (znPar m) (Bool.not (znPar n))
+      rw [znPar_succ n]
+  | negSucc m =>
+    cases b with
+    | ofNat n =>
+      rw [zi_add_comm]
+      have h : Int.ofNat n + Int.negSucc m = Int.ofNat n - Int.ofNat (m + 1) := rfl
+      rw [h, ziPar_ofNat_sub n (m + 1)]
+      change xor (znPar n) (znPar (m + 1)) = xor (Bool.not (znPar m)) (znPar n)
+      rw [znPar_succ m]
+      cases znPar m <;> cases znPar n <;> rfl
+    | negSucc n =>
+      have h : Int.negSucc m + Int.negSucc n = Int.negSucc (m + n + 1) := rfl
+      rw [h]
+      change Bool.not (znPar (m + n + 1)) = xor (Bool.not (znPar m)) (Bool.not (znPar n))
+      rw [znPar_succ (m + n), znPar_add m n]
+      cases znPar m <;> cases znPar n <;> rfl
+
+private theorem ziPar_sub (a b : Int) : ziPar (a - b) = xor (ziPar a) (ziPar b) := by
+  rw [zi_sub_eq, ziPar_add, ziPar_neg]
+
+private theorem ziPar_double (a : Int) : ziPar (a + a) = false := by
+  rw [ziPar_add]
+  cases ziPar a <;> rfl
+
+private theorem nat_even_decomp : ∀ n : Nat, znPar n = false → ∃ k : Nat, n = 2 * k
+  | 0, _ => ⟨0, rfl⟩
+  | 1, h => Bool.noConfusion h
+  | m + 2, h => by
+    let ⟨k, hk⟩ := nat_even_decomp m h
+    refine ⟨k + 1, ?_⟩
+    rw [hk, Nat.mul_succ]
+
+private theorem nat_odd_decomp : ∀ n : Nat, znPar n = true → ∃ k : Nat, n = 2 * k + 1
+  | 0, h => Bool.noConfusion h
+  | 1, _ => ⟨0, rfl⟩
+  | m + 2, h => by
+    let ⟨k, hk⟩ := nat_odd_decomp m h
+    refine ⟨k + 1, ?_⟩
+    rw [hk, Nat.mul_succ]
+
+private theorem zi_even_decomp (a : Int) (h : ziPar a = false) :
+    ∃ m : Int, a = 2 * m := by
+  cases a with
+  | ofNat n =>
+    let ⟨k, hk⟩ := nat_even_decomp n h
+    exact ⟨Int.ofNat k, congrArg Int.ofNat hk⟩
+  | negSucc n =>
+    have htrue : znPar n = true := by
+      cases hp : znPar n with
+      | false =>
+        change Bool.not (znPar n) = false at h
+        rw [hp] at h; exact Bool.noConfusion h
+      | true => rfl
+    let ⟨k, hk⟩ := nat_odd_decomp n htrue
+    refine ⟨Int.negSucc k, ?_⟩
+    change Int.negSucc n = Int.negSucc (2 * k + 1)
+    exact congrArg Int.negSucc hk
+
+-- ============================================================================
+-- PART 1: Full Integer Simplicial Chain Complex of Hemi-Icosahedral RP²
+-- V = 6 (Fin 6), E = 15 (Fin 15), F = 10 (Fin 10)
+-- Complete Constructive Isomorphism H₁(ℝℙ²; ℤ) ≅ ℤ/2ℤ (0 axioms)
+-- ============================================================================
+
+private abbrev f6_0 : Fin 6 := ⟨0, Nat.zero_lt_succ 5⟩
+private abbrev f6_1 : Fin 6 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 4)⟩
+private abbrev f6_2 : Fin 6 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 3))⟩
+private abbrev f6_3 : Fin 6 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 2)))⟩
+private abbrev f6_4 : Fin 6 := ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))))⟩
+private abbrev f6_5 : Fin 6 := ⟨5, Nat.lt_succ_self 5⟩
+
+private abbrev f10_0 : Fin 10 := ⟨0, Nat.zero_lt_succ 9⟩
+private abbrev f10_1 : Fin 10 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 8)⟩
+private abbrev f10_2 : Fin 10 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 7))⟩
+private abbrev f10_3 : Fin 10 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 6)))⟩
+private abbrev f10_4 : Fin 10 := ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 5))))⟩
+private abbrev f10_5 : Fin 10 := ⟨5, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 4)))))⟩
+private abbrev f10_6 : Fin 10 := ⟨6, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 3))))))⟩
+private abbrev f10_7 : Fin 10 := ⟨7, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 2)))))))⟩
+private abbrev f10_8 : Fin 10 := ⟨8, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))))))))⟩
+private abbrev f10_9 : Fin 10 := ⟨9, Nat.lt_succ_self 9⟩
+
+private abbrev f15_0  : Fin 15 := ⟨0,  Nat.zero_lt_succ 14⟩
+private abbrev f15_1  : Fin 15 := ⟨1,  Nat.succ_lt_succ (Nat.zero_lt_succ 13)⟩
+private abbrev f15_2  : Fin 15 := ⟨2,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 12))⟩
+private abbrev f15_3  : Fin 15 := ⟨3,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 11)))⟩
+private abbrev f15_4  : Fin 15 := ⟨4,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 10))))⟩
+private abbrev f15_5  : Fin 15 := ⟨5,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 9)))))⟩
+private abbrev f15_6  : Fin 15 := ⟨6,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 8))))))⟩
+private abbrev f15_7  : Fin 15 := ⟨7,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 7)))))))⟩
+private abbrev f15_8  : Fin 15 := ⟨8,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 6))))))))⟩
+private abbrev f15_9  : Fin 15 := ⟨9,  Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 5)))))))))⟩
+private abbrev f15_10 : Fin 15 := ⟨10, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 4))))))))))⟩
+private abbrev f15_11 : Fin 15 := ⟨11, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 3)))))))))))⟩
+private abbrev f15_12 : Fin 15 := ⟨12, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 2))))))))))))⟩
+private abbrev f15_13 : Fin 15 := ⟨13, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1)))))))))))))⟩
+private abbrev f15_14 : Fin 15 := ⟨14, Nat.lt_succ_self 14⟩
+
+private theorem fin6_cases {P : Fin 6 → Prop}
+    (h0 : P f6_0) (h1 : P f6_1) (h2 : P f6_2)
+    (h3 : P f6_3) (h4 : P f6_4) (h5 : P f6_5) : ∀ v : Fin 6, P v := by
+  intro v; cases v with | mk n hn =>
+  match n with
+  | 0 => exact h0 | 1 => exact h1 | 2 => exact h2
+  | 3 => exact h3 | 4 => exact h4 | 5 => exact h5
+  | m + 6 => exact absurd hn (Nat.not_lt_of_ge (Nat.le_add_left 6 m))
+
+private theorem fin15_cases {P : Fin 15 → Prop}
+    (h0 : P f15_0) (h1 : P f15_1) (h2 : P f15_2) (h3 : P f15_3) (h4 : P f15_4)
+    (h5 : P f15_5) (h6 : P f15_6) (h7 : P f15_7) (h8 : P f15_8) (h9 : P f15_9)
+    (h10 : P f15_10) (h11 : P f15_11) (h12 : P f15_12) (h13 : P f15_13) (h14 : P f15_14) :
+    ∀ e : Fin 15, P e := by
+  intro e; cases e with | mk n hn =>
+  match n with
+  | 0 => exact h0 | 1 => exact h1 | 2 => exact h2 | 3 => exact h3 | 4 => exact h4
+  | 5 => exact h5 | 6 => exact h6 | 7 => exact h7 | 8 => exact h8 | 9 => exact h9
+  | 10 => exact h10 | 11 => exact h11 | 12 => exact h12 | 13 => exact h13 | 14 => exact h14
+  | m + 15 => exact absurd hn (Nat.not_lt_of_ge (Nat.le_add_left 15 m))
+
+/-- Integer simplicial boundary operator ∂₁ : C₁(ℝℙ²; ℤ) → C₀(ℝℙ²; ℤ) on the
+    6-vertex, 15-edge K₆ hemi-icosahedron triangulation of ℝℙ². -/
+def rp2SimplicialD1 (c1 : Fin 15 → Int) (v : Fin 6) : Int :=
+  match v.val with
+  | 0 => -c1 f15_0 - c1 f15_1 - c1 f15_2 - c1 f15_3 - c1 f15_4
+  | 1 =>  c1 f15_0 - c1 f15_5 - c1 f15_6 - c1 f15_7 - c1 f15_8
+  | 2 =>  c1 f15_1 + c1 f15_5 - c1 f15_9 - c1 f15_10 - c1 f15_11
+  | 3 =>  c1 f15_2 + c1 f15_6 + c1 f15_9 - c1 f15_12 - c1 f15_13
+  | 4 =>  c1 f15_3 + c1 f15_7 + c1 f15_10 + c1 f15_12 - c1 f15_14
+  | 5 =>  c1 f15_4 + c1 f15_8 + c1 f15_11 + c1 f15_13 + c1 f15_14
+  | _ =>  0
+
+/-- Integer simplicial boundary operator ∂₂ : C₂(ℝℙ²; ℤ) → C₁(ℝℙ²; ℤ) on the
+    10 oriented triangles of the hemi-icosahedron triangulation of ℝℙ². -/
+def rp2SimplicialD2 (c2 : Fin 10 → Int) (e : Fin 15) : Int :=
+  match e.val with
+  | 0  =>  c2 f10_0 - c2 f10_4
+  | 1  => -c2 f10_0 + c2 f10_1
+  | 2  => -c2 f10_1 + c2 f10_2
+  | 3  => -c2 f10_2 + c2 f10_3
+  | 4  => -c2 f10_3 + c2 f10_4
+  | 5  =>  c2 f10_0 - c2 f10_5
+  | 6  => -c2 f10_7 - c2 f10_9
+  | 7  =>  c2 f10_5 + c2 f10_7
+  | 8  => -c2 f10_4 + c2 f10_9
+  | 9  =>  c2 f10_1 - c2 f10_6
+  | 10 => -c2 f10_5 - c2 f10_8
+  | 11 =>  c2 f10_6 + c2 f10_8
+  | 12 =>  c2 f10_2 - c2 f10_7
+  | 13 => -c2 f10_6 - c2 f10_9
+  | 14 =>  c2 f10_3 - c2 f10_8
+  | _  =>  0
+
+private theorem zi_d1d2_pair (x y z : Int) : (x + (-y)) + (y + z) = x + z := by
+  rw [zi_add_assoc x (-y) (y + z), ← zi_add_assoc (-y) y z, zi_neg_add_cancel, zi_zero_add]
+
+private theorem zi_d1d2_v0 (a b c d e : Int) :
+    -(a - e) - (-a + b) - (-b + c) - (-c + d) - (-d + e) = 0 := by
+  rw [zi_neg_sub, zi_sub_eq, zi_sub_eq, zi_sub_eq, zi_sub_eq,
+      zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
+      zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_sub_eq e a]
+  rw [zi_d1d2_pair e a (-b), zi_d1d2_pair e b (-c), zi_d1d2_pair e c (-d),
+      zi_d1d2_pair e d (-e), zi_add_neg]
+
+private theorem zi_d1d2_v1 (a b c d f : Int) :
+    (a - b) - (a - c) - (-d - f) - (c + d) - (-b + f) = 0 := by
+  have h1 : (a - b) - (a - c) = (-b) + c := by
+    rw [zi_sub_eq a b, zi_sub_eq (a + (-b)) (a - c), zi_neg_sub, zi_sub_eq c a,
+        zi_add_comm a (-b), zi_add_comm c (-a), zi_add_assoc (-b) a ((-a) + c),
+        ← zi_add_assoc a (-a) c, zi_add_neg, zi_zero_add]
+  have h2 : (-b + c) - (-d - f) = ((-b) + d) + (c + f) := by
+    rw [zi_sub_eq (-b + c) (-d - f), zi_sub_eq (-d) f, zi_neg_add, zi_neg_neg, zi_neg_neg,
+        zi_add_swap_inner (-b) c d f]
+  have h3 : (((-b) + d) + (c + f)) - (c + d) = (-b) + f := by
+    rw [zi_sub_eq (((-b) + d) + (c + f)) (c + d), zi_neg_add,
+        zi_add_swap_inner (-b + d) (c + f) (-c) (-d)]
+    rw [zi_add_assoc (-b) d (-c), zi_add_comm d (-c), ← zi_add_assoc (-b) (-c) d]
+    rw [zi_add_assoc ((-b) + (-c)) d ((c + f) + (-d))]
+    rw [zi_add_comm (c + f) (-d), ← zi_add_assoc d (-d) (c + f), zi_add_neg, zi_zero_add]
+    rw [zi_add_swap_inner (-b) (-c) c f, zi_add_assoc (-b) c ((-c) + f)]
+    rw [zi_add_comm c ((-c) + f), zi_add_assoc (-c) f c, zi_add_comm f c,
+        ← zi_add_assoc (-c) c f, zi_neg_add_cancel, zi_zero_add]
+  rw [h1, h2, h3, zi_sub_eq ((-b) + f) ((-b) + f), zi_add_neg]
+
+private theorem zi_d1d2_v2 (a b c d e : Int) :
+    (-a + b) + (a - c) - (b - d) - (-c - e) - (d + e) = 0 := by
+  have h1 : (-a + b) + (a - c) = b + (-c) := by
+    rw [zi_sub_eq a c, zi_add_swap_inner (-a) b a (-c), zi_neg_add_cancel, zi_zero_add]
+  have h2 : (b + (-c)) - (b - d) = (-c) + d := by
+    rw [zi_sub_eq (b + (-c)) (b - d), zi_neg_sub, zi_sub_eq d b,
+        zi_add_comm b (-c), zi_add_comm d (-b),
+        zi_add_assoc (-c) b ((-b) + d), ← zi_add_assoc b (-b) d, zi_add_neg, zi_zero_add]
+  have h3 : ((-c) + d) - (-c - e) = d + e := by
+    rw [zi_sub_eq ((-c) + d) (-c - e), zi_sub_eq (-c) e, zi_neg_add, zi_neg_neg, zi_neg_neg,
+        zi_add_swap_inner (-c) d c e, zi_neg_add_cancel, zi_zero_add]
+  rw [h1, h2, h3, zi_sub_eq (d + e) (d + e), zi_add_neg]
+
+private theorem zi_d1d2_v3 (a b c d e : Int) :
+    (-a + b) + (-d - e) + (a - c) - (b - d) - (-c - e) = 0 := by
+  have h1 : (-a + b) + (-d - e) + (a - c) = ((-d) + (-c)) + (b + (-e)) := by
+    rw [zi_sub_eq (-d) e, zi_sub_eq a c, zi_add_swap_inner (-a) b (-d) (-e),
+        zi_add_swap_inner (-a + (-d)) (b + (-e)) a (-c)]
+    rw [zi_add_comm (-a) (-d), zi_add_assoc (-d) (-a) a, zi_neg_add_cancel, zi_add_zero]
+    rw [zi_add_comm (b + (-e)) (-c), ← zi_add_assoc (-d) (-c) (b + (-e))]
+  have h2 : (((-d) + (-c)) + (b + (-e))) - (b - d) = (-c) + (-e) := by
+    rw [zi_sub_eq (((-d) + (-c)) + (b + (-e))) (b - d), zi_neg_sub, zi_sub_eq d b,
+        zi_add_swap_inner (-d + (-c)) (b + (-e)) d (-b)]
+    rw [zi_add_comm (-d) (-c), zi_add_assoc (-c) (-d) d, zi_neg_add_cancel, zi_add_zero]
+    rw [zi_add_assoc b (-e) (-b), zi_add_comm (-e) (-b), ← zi_add_assoc b (-b) (-e),
+        zi_add_neg, zi_zero_add]
+  rw [h1, h2, zi_sub_eq ((-c) + (-e)) (-c - e), zi_sub_eq (-c) e, zi_add_neg]
+
+private theorem zi_d1d2_v4 (a b c d e : Int) :
+    (-a + b) + (c + d) + (-c - e) + (a - d) - (b - e) = 0 := by
+  have h1 : (c + d) + (-c - e) = d + (-e) := by
+    rw [zi_sub_eq (-c) e, zi_add_swap_inner c d (-c) (-e), zi_add_neg, zi_zero_add]
+  have h2 : (d + (-e)) + (a - d) = a + (-e) := by
+    rw [zi_sub_eq a d, zi_add_swap_inner d (-e) a (-d), zi_add_comm (-e) (-d),
+        ← zi_add_assoc (d + a) (-d) (-e), zi_add_comm d a, zi_add_assoc a d (-d),
+        zi_add_neg, zi_add_zero]
+  have h3 : (-a + b) + (a + (-e)) = b + (-e) := by
+    rw [zi_add_swap_inner (-a) b a (-e), zi_neg_add_cancel, zi_zero_add]
+  rw [zi_add_assoc (-a + b) (c + d) (-c - e), h1,
+      zi_add_assoc (-a + b) (d + (-e)) (a - d), h2, h3,
+      zi_sub_eq (b + (-e)) (b - e), zi_sub_eq b e, zi_add_neg]
+
+private theorem zi_d1d2_v5 (a b c d e : Int) :
+    (-a + b) + (-b + e) + (c + d) + (-c - e) + (a - d) = 0 := by
+  have h1 : (-a + b) + (-b + e) = (-a) + e := by
+    rw [zi_add_assoc (-a) b ((-b) + e), ← zi_add_assoc b (-b) e, zi_add_neg, zi_zero_add]
+  have h2 : (c + d) + (-c - e) = d + (-e) := by
+    rw [zi_sub_eq (-c) e, zi_add_swap_inner c d (-c) (-e), zi_add_neg, zi_zero_add]
+  rw [h1, zi_add_assoc ((-a) + e) (c + d) (-c - e), h2,
+      zi_add_swap_inner (-a) e d (-e), zi_add_neg, zi_add_zero,
+      zi_sub_eq a d, zi_add_swap_inner (-a) d a (-d), zi_neg_add_cancel, zi_add_neg, zi_zero_add]
+
+/-- Simplicial boundary nilpotency ∂₁ ∘ ∂₂ = 0 on the full 6-vertex, 15-edge, 10-triangle ℝℙ². -/
+theorem rp2Simplicial_d1_comp_d2_zero (c2 : Fin 10 → Int) (v : Fin 6) :
+    rp2SimplicialD1 (rp2SimplicialD2 c2) v = 0 :=
+  fin6_cases (P := fun w => rp2SimplicialD1 (rp2SimplicialD2 c2) w = 0)
+    (zi_d1d2_v0 (c2 f10_0) (c2 f10_1) (c2 f10_2) (c2 f10_3) (c2 f10_4))
+    (zi_d1d2_v1 (c2 f10_0) (c2 f10_4) (c2 f10_5) (c2 f10_7) (c2 f10_9))
+    (zi_d1d2_v2 (c2 f10_0) (c2 f10_1) (c2 f10_5) (c2 f10_6) (c2 f10_8))
+    (zi_d1d2_v3 (c2 f10_1) (c2 f10_2) (c2 f10_6) (c2 f10_7) (c2 f10_9))
+    (zi_d1d2_v4 (c2 f10_2) (c2 f10_3) (c2 f10_5) (c2 f10_7) (c2 f10_8))
+    (zi_d1d2_v5 (c2 f10_3) (c2 f10_4) (c2 f10_6) (c2 f10_8) (c2 f10_9)) v
+
+/-- Explicit non-bounding equatorial 5-edge 1-cycle e₁₄ - e₂₄ + e₂₅ - e₃₅ - e₁₃. -/
+def rp2EquatorialCycle (e : Fin 15) : Int :=
+  match e.val with
+  | 6  => -1
+  | 7  =>  1
+  | 10 => -1
+  | 11 =>  1
+  | 13 => -1
+  | _  =>  0
+
+/-- Fundamental class 2-chain summing all 10 oriented triangles of hemi-icosahedral ℝℙ². -/
+def rp2FundamentalSum : Fin 10 → Int := fun _ => 1
+
+theorem rp2EquatorialCycle_is_cycle (v : Fin 6) :
+    rp2SimplicialD1 rp2EquatorialCycle v = 0 :=
+  fin6_cases (P := fun w => rp2SimplicialD1 rp2EquatorialCycle w = 0)
+    rfl rfl rfl rfl rfl rfl v
+
+theorem rp2_double_equatorial_is_boundary (e : Fin 15) :
+    rp2SimplicialD2 rp2FundamentalSum e = 2 * rp2EquatorialCycle e :=
+  fin15_cases (P := fun w => rp2SimplicialD2 rp2FundamentalSum w = 2 * rp2EquatorialCycle w)
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl e
+
+-- Pointwise chain operations (no funext!)
+def c1Add (x y : Fin 15 → Int) : Fin 15 → Int := fun e => x e + y e
+def c1Sub (x y : Fin 15 → Int) : Fin 15 → Int := fun e => x e - y e
+def c1Zero : Fin 15 → Int := fun _ => 0
+def c2Add (x y : Fin 10 → Int) : Fin 10 → Int := fun f => x f + y f
+def c2Neg (x : Fin 10 → Int) : Fin 10 → Int := fun f => -x f
+def c2Smul (k : Int) (x : Fin 10 → Int) : Fin 10 → Int := fun f => k * x f
+
+private theorem zi_d1_add_5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
+    (a1 + b1) + (a2 + b2) + (a3 + b3) + (a4 + b4) + (a5 + b5) =
+    (a1 + a2 + a3 + a4 + a5) + (b1 + b2 + b3 + b4 + b5) :=
+  zi_add_swap_middle5 a1 a2 a3 a4 a5 b1 b2 b3 b4 b5
+
+private theorem zi_d1_sub_5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
+    (a1 - b1) + (a2 - b2) + (a3 - b3) + (a4 - b4) + (a5 - b5) =
+    (a1 + a2 + a3 + a4 + a5) - (b1 + b2 + b3 + b4 + b5) := by
+  rw [zi_add_sub_add, zi_add_sub_add, zi_add_sub_add, zi_add_sub_add]
+
+private theorem zi_d1_add_v0 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_0 = rp2SimplicialD1 x f6_0 + rp2SimplicialD1 y f6_0 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      -(a0 + b0) - (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
+      (-a0 - a1 - a2 - a3 - a4) + (-b0 - b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (-(a0 + b0)), zi_sub_eq (-(a0 + b0) + -(a1 + b1)),
+        zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2)),
+        zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [zi_sub_eq (-a0), zi_sub_eq (-a0 + -a1), zi_sub_eq (-a0 + -a1 + -a2),
+        zi_sub_eq (-a0 + -a1 + -a2 + -a3)]
+    rw [zi_sub_eq (-b0), zi_sub_eq (-b0 + -b1), zi_sub_eq (-b0 + -b1 + -b2),
+        zi_sub_eq (-b0 + -b1 + -b2 + -b3)]
+    rw [zi_neg_add a0 b0, zi_neg_add a1 b1, zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_add_v1 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_1 = rp2SimplicialD1 x f6_1 + rp2SimplicialD1 y f6_1 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 + b0) - (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
+      (a0 - a1 - a2 - a3 - a4) + (b0 - b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (a0 + b0), zi_sub_eq (a0 + b0 + -(a1 + b1)),
+        zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2)),
+        zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [zi_sub_eq a0, zi_sub_eq (a0 + -a1), zi_sub_eq (a0 + -a1 + -a2),
+        zi_sub_eq (a0 + -a1 + -a2 + -a3)]
+    rw [zi_sub_eq b0, zi_sub_eq (b0 + -b1), zi_sub_eq (b0 + -b1 + -b2),
+        zi_sub_eq (b0 + -b1 + -b2 + -b3)]
+    rw [zi_neg_add a1 b1, zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_add_v2 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_2 = rp2SimplicialD1 x f6_2 + rp2SimplicialD1 y f6_2 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 + b0) + (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
+      (a0 + a1 - a2 - a3 - a4) + (b0 + b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq ((a0 + b0) + (a1 + b1)),
+        zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2)),
+        zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [zi_sub_eq (a0 + a1), zi_sub_eq (a0 + a1 + -a2), zi_sub_eq (a0 + a1 + -a2 + -a3)]
+    rw [zi_sub_eq (b0 + b1), zi_sub_eq (b0 + b1 + -b2), zi_sub_eq (b0 + b1 + -b2 + -b3)]
+    rw [zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_add_v3 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_3 = rp2SimplicialD1 x f6_3 + rp2SimplicialD1 y f6_3 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 + b0) + (a1 + b1) + (a2 + b2) - (a3 + b3) - (a4 + b4) =
+      (a0 + a1 + a2 - a3 - a4) + (b0 + b1 + b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2)),
+        zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + -(a3 + b3))]
+    rw [zi_sub_eq (a0 + a1 + a2), zi_sub_eq (a0 + a1 + a2 + -a3)]
+    rw [zi_sub_eq (b0 + b1 + b2), zi_sub_eq (b0 + b1 + b2 + -b3)]
+    rw [zi_neg_add a3 b3, zi_neg_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_add_v4 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_4 = rp2SimplicialD1 x f6_4 + rp2SimplicialD1 y f6_4 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 + b0) + (a1 + b1) + (a2 + b2) + (a3 + b3) - (a4 + b4) =
+      (a0 + a1 + a2 + a3 - a4) + (b0 + b1 + b2 + b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + (a3 + b3)),
+        zi_sub_eq (a0 + a1 + a2 + a3), zi_sub_eq (b0 + b1 + b2 + b3), zi_neg_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_add_v5 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Add x y) f6_5 = rp2SimplicialD1 x f6_5 + rp2SimplicialD1 y f6_5 :=
+  zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+
+theorem rp2SimplicialD1_add (x y : Fin 15 → Int) (v : Fin 6) :
+    rp2SimplicialD1 (c1Add x y) v = rp2SimplicialD1 x v + rp2SimplicialD1 y v :=
+  fin6_cases (P := fun w => rp2SimplicialD1 (c1Add x y) w = rp2SimplicialD1 x w + rp2SimplicialD1 y w)
+    (zi_d1_add_v0 x y) (zi_d1_add_v1 x y) (zi_d1_add_v2 x y)
+    (zi_d1_add_v3 x y) (zi_d1_add_v4 x y) (zi_d1_add_v5 x y) v
+
+private theorem zi_d1_sub_v0 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_0 = rp2SimplicialD1 x f6_0 - rp2SimplicialD1 y f6_0 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      -(a0 - b0) - (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
+      (-a0 - a1 - a2 - a3 - a4) - (-b0 - b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (-a0 - a1 - a2 - a3 - a4), zi_sub_eq (-b0) b1, zi_sub_eq (-b0 + -b1) b2,
+        zi_sub_eq (-b0 + -b1 + -b2) b3, zi_sub_eq (-b0 + -b1 + -b2 + -b3) b4]
+    rw [zi_sub_eq (-a0) a1, zi_sub_eq (-a0 + -a1) a2, zi_sub_eq (-a0 + -a1 + -a2) a3,
+        zi_sub_eq (-a0 + -a1 + -a2 + -a3) a4]
+    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
+        zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg]
+    rw [zi_sub_eq (-(a0 - b0)), zi_sub_eq (-(a0 - b0) + -(a1 - b1)),
+        zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2)),
+        zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2) + -(a3 - b3))]
+    rw [zi_neg_sub_to_add a0 b0, zi_neg_sub_to_add a1 b1, zi_neg_sub_to_add a2 b2,
+        zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_sub_v1 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_1 = rp2SimplicialD1 x f6_1 - rp2SimplicialD1 y f6_1 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 - b0) - (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
+      (a0 - a1 - a2 - a3 - a4) - (b0 - b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (a0 - a1 - a2 - a3 - a4), zi_sub_eq b0 b1, zi_sub_eq (b0 + -b1) b2,
+        zi_sub_eq (b0 + -b1 + -b2) b3, zi_sub_eq (b0 + -b1 + -b2 + -b3) b4]
+    rw [zi_sub_eq a0 a1, zi_sub_eq (a0 + -a1) a2, zi_sub_eq (a0 + -a1 + -a2) a3,
+        zi_sub_eq (a0 + -a1 + -a2 + -a3) a4]
+    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
+        zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg]
+    rw [zi_sub_eq (a0 - b0), zi_sub_eq (a0 - b0 + -(a1 - b1)),
+        zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2)),
+        zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2) + -(a3 - b3)),
+        zi_sub_eq a0 b0, zi_neg_sub_to_add a1 b1, zi_neg_sub_to_add a2 b2,
+        zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_sub_v2 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_2 = rp2SimplicialD1 x f6_2 - rp2SimplicialD1 y f6_2 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 - b0) + (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
+      (a0 + a1 - a2 - a3 - a4) - (b0 + b1 - b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (a0 + a1 - a2 - a3 - a4), zi_sub_eq (b0 + b1) b2,
+        zi_sub_eq (b0 + b1 + -b2) b3, zi_sub_eq (b0 + b1 + -b2 + -b3) b4]
+    rw [zi_sub_eq (a0 + a1) a2, zi_sub_eq (a0 + a1 + -a2) a3,
+        zi_sub_eq (a0 + a1 + -a2 + -a3) a4]
+    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
+        zi_neg_neg, zi_neg_neg, zi_neg_neg]
+    rw [zi_sub_eq ((a0 - b0) + (a1 - b1)), zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2)),
+        zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2) + -(a3 - b3)),
+        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_neg_sub_to_add a2 b2,
+        zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_sub_v3 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_3 = rp2SimplicialD1 x f6_3 - rp2SimplicialD1 y f6_3 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 - b0) + (a1 - b1) + (a2 - b2) - (a3 - b3) - (a4 - b4) =
+      (a0 + a1 + a2 - a3 - a4) - (b0 + b1 + b2 - b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (a0 + a1 + a2 - a3 - a4), zi_sub_eq (b0 + b1 + b2) b3,
+        zi_sub_eq (b0 + b1 + b2 + -b3) b4]
+    rw [zi_sub_eq (a0 + a1 + a2) a3, zi_sub_eq (a0 + a1 + a2 + -a3) a4]
+    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_neg, zi_neg_neg]
+    rw [zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2)),
+        zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + -(a3 - b3)),
+        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_sub_eq a2 b2,
+        zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_sub_v4 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_4 = rp2SimplicialD1 x f6_4 - rp2SimplicialD1 y f6_4 := by
+  have h : ∀ (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Int),
+      (a0 - b0) + (a1 - b1) + (a2 - b2) + (a3 - b3) - (a4 - b4) =
+      (a0 + a1 + a2 + a3 - a4) - (b0 + b1 + b2 + b3 - b4) := by
+    intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
+    rw [zi_sub_eq (a0 + a1 + a2 + a3 - a4), zi_sub_eq (b0 + b1 + b2 + b3) b4,
+        zi_sub_eq (a0 + a1 + a2 + a3) a4]
+    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_neg]
+    rw [zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + (a3 - b3)),
+        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_sub_eq a2 b2, zi_sub_eq a3 b3,
+        zi_neg_sub_to_add a4 b4]
+    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  exact h _ _ _ _ _ _ _ _ _ _
+
+private theorem zi_d1_sub_v5 (x y : Fin 15 → Int) :
+    rp2SimplicialD1 (c1Sub x y) f6_5 = rp2SimplicialD1 x f6_5 - rp2SimplicialD1 y f6_5 :=
+  zi_d1_sub_5 _ _ _ _ _ _ _ _ _ _
+
+theorem rp2SimplicialD1_sub (x y : Fin 15 → Int) (v : Fin 6) :
+    rp2SimplicialD1 (c1Sub x y) v = rp2SimplicialD1 x v - rp2SimplicialD1 y v :=
+  fin6_cases (P := fun w => rp2SimplicialD1 (c1Sub x y) w = rp2SimplicialD1 x w - rp2SimplicialD1 y w)
+    (zi_d1_sub_v0 x y) (zi_d1_sub_v1 x y) (zi_d1_sub_v2 x y)
+    (zi_d1_sub_v3 x y) (zi_d1_sub_v4 x y) (zi_d1_sub_v5 x y) v
+
+theorem rp2SimplicialD2_add (x y : Fin 10 → Int) (e : Fin 15) :
+    rp2SimplicialD2 (c2Add x y) e = rp2SimplicialD2 x e + rp2SimplicialD2 y e := by
+  have hpp : ∀ a b c d : Int, (a + b) + (c + d) = (a + c) + (b + d) := zi_add_swap_inner
+  have hpm : ∀ a b c d : Int, (a + b) - (c + d) = (a - c) + (b - d) := zi_add_sub_add
+  have hmp : ∀ a b c d : Int, -(a + b) + (c + d) = (-a + c) + (-b + d) := by
+    intro a b c d; rw [zi_neg_add, zi_add_swap_inner]
+  have hmm : ∀ a b c d : Int, -(a + b) - (c + d) = (-a - c) + (-b - d) := by
+    intro a b c d; rw [zi_sub_eq, zi_neg_add, zi_neg_add, zi_add_swap_inner, ← zi_sub_eq, ← zi_sub_eq]
+  exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Add x y) w = rp2SimplicialD2 x w + rp2SimplicialD2 y w)
+    (hpm _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _)
+    (hpm _ _ _ _) (hmm _ _ _ _) (hpp _ _ _ _) (hmp _ _ _ _) (hpm _ _ _ _)
+    (hmm _ _ _ _) (hpp _ _ _ _) (hpm _ _ _ _) (hmm _ _ _ _) (hpm _ _ _ _) e
+
+theorem rp2SimplicialD2_smul (k : Int) (x : Fin 10 → Int) (e : Fin 15) :
+    rp2SimplicialD2 (c2Smul k x) e = k * rp2SimplicialD2 x e := by
+  have hpp : ∀ a b : Int, k * a + k * b = k * (a + b) := fun a b => (zi_mul_add k a b).symm
+  have hpm : ∀ a b : Int, k * a - k * b = k * (a - b) := fun a b => (zi_mul_sub k a b).symm
+  have hmp : ∀ a b : Int, -(k * a) + k * b = k * (-a + b) := by
+    intro a b; rw [← zi_neg_mul_right k a, ← zi_mul_add]
+  have hmm : ∀ a b : Int, -(k * a) - k * b = k * (-a - b) := by
+    intro a b; rw [← zi_neg_mul_right k a, zi_sub_eq, ← zi_neg_mul_right k b, ← zi_mul_add, ← zi_sub_eq]
+  exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Smul k x) w = k * rp2SimplicialD2 x w)
+    (hpm _ _) (hmp _ _) (hmp _ _) (hmp _ _) (hmp _ _)
+    (hpm _ _) (hmm _ _) (hpp _ _) (hmp _ _) (hpm _ _)
+    (hmm _ _) (hpp _ _) (hpm _ _) (hmm _ _) (hpm _ _) e
+
+theorem rp2SimplicialD2_neg (x : Fin 10 → Int) (e : Fin 15) :
+    rp2SimplicialD2 (c2Neg x) e = -(rp2SimplicialD2 x e) := by
+  have hpp : ∀ a b : Int, (-a) + (-b) = -(a + b) := fun a b => (zi_neg_add a b).symm
+  have hpm : ∀ a b : Int, (-a) - (-b) = -(a - b) := by
+    intro a b; rw [zi_neg_sub, zi_sub_eq (-a) (-b), zi_neg_neg, zi_sub_eq b a, zi_add_comm]
+  have hmp : ∀ a b : Int, -(-a) + (-b) = -(-a + b) := by
+    intro a b; rw [zi_neg_add, zi_neg_neg]
+  have hmm : ∀ a b : Int, -(-a) - (-b) = -(-a - b) := by
+    intro a b; rw [zi_neg_sub, zi_sub_eq b (-a), zi_sub_eq (-(-a)) (-b), zi_neg_neg, zi_neg_neg, zi_add_comm]
+  exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Neg x) w = -(rp2SimplicialD2 x w))
+    (hpm _ _) (hmp _ _) (hmp _ _) (hmp _ _) (hmp _ _)
+    (hpm _ _) (hmm _ _) (hpp _ _) (hmp _ _) (hpm _ _)
+    (hmm _ _) (hpp _ _) (hpm _ _) (hmm _ _) (hpm _ _) e
+
+/-- Mod-2 intersection 1-cocycle with the equatorial dual projective line. -/
+def rp2H1Mod2Raw (z : Fin 15 → Int) : Int :=
+  z f15_6 + z f15_7 + z f15_10 + z f15_11 + z f15_13
+
+def rp2H1Mod2Class (z : Fin 15 → Int) : Bool := ziPar (rp2H1Mod2Raw z)
+
+theorem rp2H1Mod2Class_add (x y : Fin 15 → Int) :
+    rp2H1Mod2Class (c1Add x y) = xor (rp2H1Mod2Class x) (rp2H1Mod2Class y) := by
+  unfold rp2H1Mod2Class rp2H1Mod2Raw c1Add
+  rw [zi_add_swap_middle5]
+  exact ziPar_add _ _
+
+theorem rp2H1Mod2Class_zero : rp2H1Mod2Class c1Zero = false := rfl
+
+private theorem zi_d2_cocycle_raw (x5 x6 x7 x8 x9 : Int) :
+    (-x7 - x9) + (x5 + x7) + (-x5 - x8) + (x6 + x8) + (-x6 - x9) = (-x9) + (-x9) := by
+  rw [zi_sub_eq (-x7) x9, zi_sub_eq (-x5) x8, zi_sub_eq (-x6) x9]
+  have h1 : ((-x7) + (-x9)) + (x5 + x7) = x5 + (-x9) := by
+    rw [zi_add_comm (-x7) (-x9), zi_add_comm x5 x7,
+        zi_add_swap_inner (-x9) (-x7) x7 x5,
+        zi_add_comm (-x9) x7, zi_add_assoc x7 (-x9) ((-x7) + x5),
+        zi_add_comm (-x9) ((-x7) + x5), ← zi_add_assoc x7 ((-x7) + x5) (-x9),
+        ← zi_add_assoc x7 (-x7) x5, zi_add_neg, zi_zero_add]
+  have h2 : (x5 + (-x9)) + ((-x5) + (-x8)) = (-x9) + (-x8) := by
+    rw [zi_add_swap_inner x5 (-x9) (-x5) (-x8), zi_add_neg, zi_zero_add]
+  have h3 : ((-x9) + (-x8)) + (x6 + x8) = (-x9) + x6 := by
+    rw [zi_add_assoc (-x9) (-x8) (x6 + x8), zi_add_comm x6 x8,
+        ← zi_add_assoc (-x8) x8 x6, zi_neg_add_cancel, zi_zero_add]
+  rw [h1, h2, h3, zi_add_assoc (-x9) x6 ((-x6) + (-x9)),
+      ← zi_add_assoc x6 (-x6) (-x9), zi_add_neg, zi_zero_add]
+
+theorem rp2H1Mod2Class_d2_zero (c2 : Fin 10 → Int) :
+    rp2H1Mod2Class (rp2SimplicialD2 c2) = false := by
+  unfold rp2H1Mod2Class rp2H1Mod2Raw rp2SimplicialD2
+  rw [zi_d2_cocycle_raw]
+  exact ziPar_double (-c2 f10_9)
+
+theorem rp2H1Mod2Class_equatorial :
+    rp2H1Mod2Class rp2EquatorialCycle = true := rfl
+
+/-- Constructive proof that the equatorial 1-cycle is NOT a simplicial boundary. -/
+theorem rp2_equatorial_not_boundary :
+    ¬ ∃ c2 : Fin 10 → Int, ∀ e : Fin 15, rp2SimplicialD2 c2 e = rp2EquatorialCycle e := by
+  rintro ⟨c2, hc2⟩
+  have hraw : rp2H1Mod2Raw (rp2SimplicialD2 c2) = rp2H1Mod2Raw rp2EquatorialCycle := by
+    unfold rp2H1Mod2Raw
+    rw [hc2 f15_6, hc2 f15_7, hc2 f15_10, hc2 f15_11, hc2 f15_13]
+  have hpar : rp2H1Mod2Class (rp2SimplicialD2 c2) = rp2H1Mod2Class rp2EquatorialCycle :=
+    congrArg ziPar hraw
+  rw [rp2H1Mod2Class_d2_zero c2, rp2H1Mod2Class_equatorial] at hpar
+  exact Bool.noConfusion hpar
+
+/-- Canonical 3-edge cycle γ₃ = e₀₃ - e₀₅ + e₃₅ used as basis generator after tree reduction. -/
+def rp2Cycle3 (e : Fin 15) : Int :=
+  match e.val with
+  | 2  =>  1
+  | 4  => -1
+  | 13 =>  1
+  | _  =>  0
+
+def rp2Cycle3PlusEqWitness (f : Fin 10) : Int :=
+  match f.val with
+  | 2 => 1
+  | 3 => 1
+  | 7 => 1
+  | 8 => 1
+  | _ => 0
+
+theorem rp2_cycle3_add_eq_is_boundary (e : Fin 15) :
+    rp2SimplicialD2 rp2Cycle3PlusEqWitness e = rp2Cycle3 e + rp2EquatorialCycle e :=
+  fin15_cases (P := fun w => rp2SimplicialD2 rp2Cycle3PlusEqWitness w = rp2Cycle3 w + rp2EquatorialCycle w)
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl e
+
+def rp2DoubleCycle3Witness : Fin 10 → Int :=
+  c2Add (c2Smul 2 rp2Cycle3PlusEqWitness) (c2Neg rp2FundamentalSum)
+
+theorem rp2_double_cycle3_is_boundary (e : Fin 15) :
+    rp2SimplicialD2 rp2DoubleCycle3Witness e = 2 * rp2Cycle3 e :=
+  fin15_cases (P := fun w => rp2SimplicialD2 rp2DoubleCycle3Witness w = 2 * rp2Cycle3 w)
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl e
+
+/-- Spanning-tree + face reduction witness for any 1-cycle z ∈ ker ∂₁. -/
+def rp2ReduceTo3Cycle (z : Fin 15 → Int) : Fin 10 → Int :=
+  let a9 := (0 : Int)
+  let a7 := z f15_6
+  let a5 := -(z f15_7 + a7)
+  let a8 := z f15_10 - a5
+  let a6 := -(z f15_11 + a8)
+  let a0 := -(z f15_5 - a5)
+  let a1 := -(z f15_9 - a6)
+  let a2 := -(z f15_12 - a7)
+  let a3 := -(z f15_14 - a8)
+  let a4 := z f15_8 + a9
+  fun f => match f.val with
+  | 0 => a0 | 1 => a1 | 2 => a2 | 3 => a3 | 4 => a4
+  | 5 => a5 | 6 => a6 | 7 => a7 | 8 => a8 | 9 => a9 | _ => 0
+
+private theorem zi_kill_pair_neg (x y : Int) : x + (-(x - y) - y) = 0 := by
+  rw [zi_neg_sub, zi_sub_eq y x, zi_sub_eq (y + (-x)) y,
+      zi_add_comm y (-x), zi_add_assoc (-x) y (-y), zi_add_neg, zi_add_zero, zi_add_neg]
+
+private theorem zi_kill_pair_add (x y : Int) : x + (-(x + y) + y) = 0 := by
+  rw [zi_neg_add, zi_add_assoc (-x) (-y) y, zi_neg_add_cancel, zi_add_zero, zi_add_neg]
+
+private theorem zi_kill_pair_e10 (x y : Int) : x + (-y - (x - y)) = 0 := by
+  rw [zi_sub_eq (-y) (x - y), zi_neg_sub, zi_sub_eq y x,
+      ← zi_add_assoc (-y) y (-x), zi_neg_add_cancel, zi_zero_add, zi_add_neg]
+
+private theorem zi_r13_eq_raw (z6 z7 z10 z11 z13 : Int) :
+    z13 + (- -(z11 + (z10 - -(z7 + z6))) - 0) = z6 + z7 + z10 + z11 + z13 := by
+  rw [zi_neg_neg, zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq z10, zi_neg_neg]
+  rw [zi_add_comm z10 (z7 + z6), zi_add_comm z11 (z7 + z6 + z10)]
+  rw [zi_add_comm z13 (z7 + z6 + z10 + z11), zi_add_comm z7 z6]
+
+theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
+    (hz : ∀ v : Fin 6, rp2SimplicialD1 z v = 0) (e : Fin 15) :
+    z e + rp2SimplicialD2 (rp2ReduceTo3Cycle z) e = rp2H1Mod2Raw z * rp2Cycle3 e := by
+  let a := rp2ReduceTo3Cycle z
+  let r := c1Add z (rp2SimplicialD2 a)
+  have hr_cyc : ∀ v : Fin 6, rp2SimplicialD1 r v = 0 := fun v => by
+    rw [rp2SimplicialD1_add z (rp2SimplicialD2 a) v, hz v,
+        rp2Simplicial_d1_comp_d2_zero a v, zi_add_zero]
+  have hr5 : r f15_5 = 0 := zi_kill_pair_neg _ _
+  have hr6 : r f15_6 = 0 := by
+    dsimp [r, c1Add, rp2SimplicialD2, a, rp2ReduceTo3Cycle]
+    rw [zi_sub_eq, zi_neg_zero, zi_add_zero, zi_add_neg]
+  have hr7 : r f15_7 = 0 := zi_kill_pair_add _ _
+  have hr8 : r f15_8 = 0 := by
+    dsimp [r, c1Add, rp2SimplicialD2, a, rp2ReduceTo3Cycle]
+    rw [zi_add_zero, zi_add_zero, zi_add_neg]
+  have hr9 : r f15_9 = 0 := zi_kill_pair_neg _ _
+  have hr10 : r f15_10 = 0 := zi_kill_pair_e10 _ _
+  have hr11 : r f15_11 = 0 := zi_kill_pair_add _ _
+  have hr12 : r f15_12 = 0 := zi_kill_pair_neg _ _
+  have hr13 : r f15_13 = rp2H1Mod2Raw z := zi_r13_eq_raw _ _ _ _ _
+  have hr14 : r f15_14 = 0 := zi_kill_pair_neg _ _
+  have hr0 : r f15_0 = 0 := by
+    have h1 := hr_cyc f6_1
+    dsimp [rp2SimplicialD1] at h1
+    rw [hr5, hr6, hr7, hr8, zi_sub_eq, zi_neg_zero, zi_add_zero,
+        zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
+        zi_sub_eq, zi_neg_zero, zi_add_zero] at h1
+    exact h1
+  have hr1 : r f15_1 = 0 := by
+    have h2 := hr_cyc f6_2
+    dsimp [rp2SimplicialD1] at h2
+    rw [hr5, hr9, hr10, hr11, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
+        zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero] at h2
+    exact h2
+  have hr3 : r f15_3 = 0 := by
+    have h4 := hr_cyc f6_4
+    dsimp [rp2SimplicialD1] at h4
+    rw [hr7, hr10, hr12, hr14, zi_add_zero, zi_add_zero, zi_add_zero,
+        zi_sub_eq, zi_neg_zero, zi_add_zero] at h4
+    exact h4
+  have hr2 : r f15_2 = rp2H1Mod2Raw z := by
+    have h3 := hr_cyc f6_3
+    dsimp [rp2SimplicialD1] at h3
+    rw [hr6, hr9, hr12, hr13, zi_add_zero, zi_add_zero,
+        zi_sub_eq (r f15_2) 0, zi_neg_zero, zi_add_zero] at h3
+    calc r f15_2
+      _ = r f15_2 - rp2H1Mod2Raw z + rp2H1Mod2Raw z := (zi_sub_add_cancel _ _).symm
+      _ = 0 + rp2H1Mod2Raw z := by rw [h3]
+      _ = rp2H1Mod2Raw z := zi_zero_add _
+  have hr4 : r f15_4 = -rp2H1Mod2Raw z := by
+    have h5 := hr_cyc f6_5
+    dsimp [rp2SimplicialD1] at h5
+    rw [hr8, hr11, hr13, hr14, zi_add_zero, zi_add_zero, zi_add_zero] at h5
+    calc r f15_4
+      _ = r f15_4 + rp2H1Mod2Raw z + (-rp2H1Mod2Raw z) := (zi_cancel_pos_mid _ _).symm
+      _ = 0 + (-rp2H1Mod2Raw z) := by rw [h5]
+      _ = -rp2H1Mod2Raw z := zi_zero_add _
+  refine fin15_cases (P := fun w => z w + rp2SimplicialD2 (rp2ReduceTo3Cycle z) w = rp2H1Mod2Raw z * rp2Cycle3 w)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ e
+  · change r f15_0 = _; rw [hr0]; exact (zi_mul_zero _).symm
+  · change r f15_1 = _; rw [hr1]; exact (zi_mul_zero _).symm
+  · change r f15_2 = _; rw [hr2]; exact (zi_mul_one _).symm
+  · change r f15_3 = _; rw [hr3]; exact (zi_mul_zero _).symm
+  · change r f15_4 = _; rw [hr4]; exact (zi_mul_neg_one _).symm
+  · change r f15_5 = _; rw [hr5]; exact (zi_mul_zero _).symm
+  · change r f15_6 = _; rw [hr6]; exact (zi_mul_zero _).symm
+  · change r f15_7 = _; rw [hr7]; exact (zi_mul_zero _).symm
+  · change r f15_8 = _; rw [hr8]; exact (zi_mul_zero _).symm
+  · change r f15_9 = _; rw [hr9]; exact (zi_mul_zero _).symm
+  · change r f15_10 = _; rw [hr10]; exact (zi_mul_zero _).symm
+  · change r f15_11 = _; rw [hr11]; exact (zi_mul_zero _).symm
+  · change r f15_12 = _; rw [hr12]; exact (zi_mul_zero _).symm
+  · change r f15_13 = _; rw [hr13]; exact (zi_mul_one _).symm
+  · change r f15_14 = _; rw [hr14]; exact (zi_mul_zero _).symm
+
+def rp2Homologous (x y : Fin 15 → Int) : Prop :=
+  ∃ c2 : Fin 10 → Int, ∀ e : Fin 15, x e - y e = rp2SimplicialD2 c2 e
+
+theorem rp2Homologous_iff_mod2 (x y : Fin 15 → Int)
+    (hx : ∀ v : Fin 6, rp2SimplicialD1 x v = 0)
+    (hy : ∀ v : Fin 6, rp2SimplicialD1 y v = 0) :
+    rp2Homologous x y ↔ rp2H1Mod2Class x = rp2H1Mod2Class y := by
+  constructor
+  · rintro ⟨c2, hc2⟩
+    have hraw : rp2H1Mod2Raw x - rp2H1Mod2Raw y = rp2H1Mod2Raw (rp2SimplicialD2 c2) := by
+      unfold rp2H1Mod2Raw
+      rw [← hc2 f15_6, ← hc2 f15_7, ← hc2 f15_10, ← hc2 f15_11, ← hc2 f15_13,
+          zi_add_sub_add, zi_add_sub_add, zi_add_sub_add, zi_add_sub_add]
+    have hpar : xor (rp2H1Mod2Class x) (rp2H1Mod2Class y) = false := by
+      rw [← rp2H1Mod2Class_d2_zero c2]
+      unfold rp2H1Mod2Class
+      rw [← hraw, ziPar_sub]
+    cases hpx : rp2H1Mod2Class x <;> cases hpy : rp2H1Mod2Class y
+    · rfl
+    · rw [hpx, hpy] at hpar; exact Bool.noConfusion hpar
+    · rw [hpx, hpy] at hpar; exact Bool.noConfusion hpar
+    · rfl
+  · intro hpar
+    let d := c1Sub x y
+    have hd_cyc : ∀ v : Fin 6, rp2SimplicialD1 d v = 0 := fun v => by
+      rw [rp2SimplicialD1_sub x y v, hx v, hy v]; rfl
+    have hdp : ziPar (rp2H1Mod2Raw d) = false := by
+      have hsub5 : rp2H1Mod2Raw d = rp2H1Mod2Raw x - rp2H1Mod2Raw y := by
+        unfold rp2H1Mod2Raw d c1Sub
+        rw [← zi_add_sub_add, ← zi_add_sub_add, ← zi_add_sub_add, ← zi_add_sub_add]
+      rw [hsub5, ziPar_sub]
+      change xor (rp2H1Mod2Class x) (rp2H1Mod2Class y) = false
+      rw [hpar]
+      cases rp2H1Mod2Class y <;> rfl
+    let ⟨m, hm⟩ := zi_even_decomp (rp2H1Mod2Raw d) hdp
+    let c2 := c2Add (c2Smul m rp2DoubleCycle3Witness) (c2Neg (rp2ReduceTo3Cycle d))
+    refine ⟨c2, fun e => ?_⟩
+    have hred := rp2ReduceTo3Cycle_kills_nonbasis d hd_cyc e
+    have h2 := rp2_double_cycle3_is_boundary e
+    change d e = rp2SimplicialD2 c2 e
+    dsimp [c2]
+    rw [rp2SimplicialD2_add, rp2SimplicialD2_smul, h2, rp2SimplicialD2_neg,
+        ← zi_mul_assoc m 2, zi_mul_comm m 2, ← hm, ← hred, zi_cancel_pos_mid]
+
+structure RP2SimplicialCycle where
+  chain : Fin 15 → Int
+  is_cycle : ∀ v : Fin 6, rp2SimplicialD1 chain v = 0
+
+def rp2SimplicialH1Setoid : Setoid RP2SimplicialCycle where
+  r x y := rp2Homologous x.chain y.chain
+  iseqv := {
+    refl := fun x => ⟨fun _ => 0, fun e => by
+      change x.chain e - x.chain e = rp2SimplicialD2 (fun _ => 0) e
+      rw [zi_sub_eq, zi_add_neg]
+      exact fin15_cases (P := fun w => (0 : Int) = rp2SimplicialD2 (fun _ => 0) w)
+        rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl e⟩
+    symm := fun {x y} h =>
+      (rp2Homologous_iff_mod2 y.chain x.chain y.is_cycle x.is_cycle).2
+        ((rp2Homologous_iff_mod2 x.chain y.chain x.is_cycle y.is_cycle).1 h).symm
+    trans := fun {x y z} hxy hyz =>
+      (rp2Homologous_iff_mod2 x.chain z.chain x.is_cycle z.is_cycle).2
+        (Eq.trans
+          ((rp2Homologous_iff_mod2 x.chain y.chain x.is_cycle y.is_cycle).1 hxy)
+          ((rp2Homologous_iff_mod2 y.chain z.chain y.is_cycle z.is_cycle).1 hyz))
+  }
+
+def rp2ZeroCycle : RP2SimplicialCycle :=
+  ⟨c1Zero, fun v => fin6_cases (P := fun w => rp2SimplicialD1 c1Zero w = 0)
+    rfl rfl rfl rfl rfl rfl v⟩
+
+def rp2EqCycleObj : RP2SimplicialCycle :=
+  ⟨rp2EquatorialCycle, rp2EquatorialCycle_is_cycle⟩
+
+def rp2CycleAdd (x y : RP2SimplicialCycle) : RP2SimplicialCycle :=
+  ⟨c1Add x.chain y.chain, fun v => by
+    rw [rp2SimplicialD1_add, x.is_cycle v, y.is_cycle v]; rfl⟩
+
+def rp2H1ToZMod2 (z : RP2SimplicialCycle) : Bool := rp2H1Mod2Class z.chain
+def zMod2ToRp2H1 : Bool → RP2SimplicialCycle
+  | false => rp2ZeroCycle
+  | true  => rp2EqCycleObj
+
+/-- Complete constructive Setoid quotient group isomorphism
+    `H₁(ℝℙ²; ℤ) = (ker ∂₁ / im ∂₂) ≅ ℤ/2ℤ` (without `Quot.sound` or `propext`). -/
+theorem rp2SimplicialH1_iso_ZMod2 :
+    (∀ x y : RP2SimplicialCycle, rp2SimplicialH1Setoid.r x y ↔ rp2H1ToZMod2 x = rp2H1ToZMod2 y) ∧
+    (∀ x y : RP2SimplicialCycle, rp2H1ToZMod2 (rp2CycleAdd x y) = xor (rp2H1ToZMod2 x) (rp2H1ToZMod2 y)) ∧
+    (∀ b : Bool, rp2H1ToZMod2 (zMod2ToRp2H1 b) = b) ∧
+    (∀ x : RP2SimplicialCycle, rp2SimplicialH1Setoid.r (zMod2ToRp2H1 (rp2H1ToZMod2 x)) x) ∧
+    (rp2SimplicialH1Setoid.r (rp2CycleAdd rp2EqCycleObj rp2EqCycleObj) rp2ZeroCycle) ∧
+    (¬ rp2SimplicialH1Setoid.r rp2EqCycleObj rp2ZeroCycle) := by
+  have h0 : rp2H1ToZMod2 rp2ZeroCycle = false := by
+    change ziPar (0 + 0 + 0 + 0 + 0) = false; rfl
+  have h1 : rp2H1ToZMod2 rp2EqCycleObj = true := by
+    change ziPar (-1 + 1 + (-1) + 1 + (-1)) = true; rfl
+  refine ⟨fun x y => rp2Homologous_iff_mod2 x.chain y.chain x.is_cycle y.is_cycle,
+          fun x y => rp2H1Mod2Class_add x.chain y.chain,
+          fun b => by cases b; exact h0; exact h1,
+          fun x => (rp2Homologous_iff_mod2 _ x.chain (zMod2ToRp2H1 (rp2H1ToZMod2 x)).is_cycle x.is_cycle).2
+            (by
+              cases h : rp2H1ToZMod2 x
+              · change rp2H1ToZMod2 rp2ZeroCycle = rp2H1ToZMod2 x; rw [h0, h]
+              · change rp2H1ToZMod2 rp2EqCycleObj = rp2H1ToZMod2 x; rw [h1, h]),
+          ?_, ?_⟩
+  · apply (rp2Homologous_iff_mod2 _ _ (rp2CycleAdd rp2EqCycleObj rp2EqCycleObj).is_cycle rp2ZeroCycle.is_cycle).2
+    have hadd := rp2H1Mod2Class_add rp2EqCycleObj.chain rp2EqCycleObj.chain
+    change rp2H1Mod2Class (c1Add rp2EqCycleObj.chain rp2EqCycleObj.chain) = rp2H1ToZMod2 rp2ZeroCycle
+    rw [hadd, show rp2H1Mod2Class rp2EqCycleObj.chain = rp2H1ToZMod2 rp2EqCycleObj from rfl, h1, h0]
+    rfl
+  · intro h
+    have hpar := (rp2Homologous_iff_mod2 _ _ rp2EqCycleObj.is_cycle rp2ZeroCycle.is_cycle).1 h
+    change rp2H1ToZMod2 rp2EqCycleObj = rp2H1ToZMod2 rp2ZeroCycle at hpar
+    rw [h1, h0] at hpar
+    exact Bool.noConfusion hpar
+
+end W1A7
+
+-- ============================================================================
+-- PART 2: Hyperbolic {7,3} Concentric Heptagonal Inflation Complex,
+-- Discrete Combinatorial Gauss–Bonnet & Linear Cheeger Expansion (0 axioms)
+-- ============================================================================
+
+private theorem w1a5_zn_add_sub_cancel (a : Nat) : ∀ b : Nat, (a + b) - b = a
+  | 0 => rfl
+  | b + 1 => by
+    rw [show a + (b + 1) = (a + b) + 1 from rfl, Nat.succ_sub_succ]
+    exact w1a5_zn_add_sub_cancel a b
+
+private theorem w1a5_zn_le_sub_of_add_le {a b c : Nat} (h : a + b ≤ c) : a ≤ c - b := by
+  have : ∀ (x y z : Nat), x + y ≤ z → x ≤ z - y := by
+    intro x y
+    induction y generalizing x with
+    | zero => intro z hz; exact hz
+    | succ k ih =>
+      intro z hz
+      cases z with
+      | zero => exact absurd hz (Nat.not_succ_le_zero (x + k))
+      | succ m =>
+        rw [Nat.succ_sub_succ]
+        exact ih x m (Nat.le_of_succ_le_succ hz)
+  exact this a b c h
+
+private theorem w1a5_zn_add_sub_assoc : ∀ (a : Nat) {b c : Nat}, c ≤ b → (a + b) - c = a + (b - c)
+  | _, _, 0, _ => rfl
+  | a, 0, c + 1, h => absurd h (Nat.not_succ_le_zero c)
+  | a, b + 1, c + 1, h => by
+    rw [show a + (b + 1) = (a + b) + 1 from rfl, Nat.succ_sub_succ, Nat.succ_sub_succ]
+    exact w1a5_zn_add_sub_assoc a (Nat.le_of_succ_le_succ h)
+
+private theorem w1a5_zn_add_mul : ∀ (a b c : Nat), (a + b) * c = a * c + b * c
+  | _, _, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.mul_succ, Nat.mul_succ, Nat.mul_succ, w1a5_zn_add_mul a b c]
+    rw [Nat.add_assoc (a * c) (b * c) (a + b),
+        Nat.add_comm (b * c) (a + b),
+        Nat.add_assoc a b (b * c),
+        ← Nat.add_assoc (a * c) a (b + b * c),
+        Nat.add_comm b (b * c)]
+
+private theorem w1a5_zn_mul_assoc : ∀ (a b c : Nat), (a * b) * c = a * (b * c)
+  | _, _, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.mul_succ, Nat.mul_succ, w1a5_zn_mul_assoc a b c, Nat.mul_add]
+
+def t07_gaussBonnetVertexCurv (p q : Nat) : Int :=
+  (2 * p : Int) - (p * q : Int) + (2 * q : Int)
+
+theorem t07_7_3_vertex_curvature_neg :
+    t07_gaussBonnetVertexCurv 7 3 = -1 ∧ t07_gaussBonnetVertexCurv 7 3 < 0 :=
+  ⟨rfl, Int.negSucc_lt_zero 0⟩
+
+def t07_hyp73Boundary : Nat → Nat
+  | 0 => 7
+  | 1 => 14
+  | r + 2 => 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r
+
+def t07_hyp73Interior : Nat → Nat
+  | 0 => 7
+  | r + 1 => t07_hyp73Interior r + t07_hyp73Boundary (r + 1)
+
+theorem t07_hyp73_double_growth :
+    ∀ r : Nat, 2 * t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1)
+  | 0 => Nat.le_refl 14
+  | r + 1 => by
+    have ih : 2 * t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1) :=
+      t07_hyp73_double_growth r
+    have hle : t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1) :=
+      Nat.le_trans (Nat.le_mul_of_pos_left (t07_hyp73Boundary r) (Nat.zero_lt_succ 1)) ih
+    change 2 * t07_hyp73Boundary (r + 1) ≤ 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r
+    apply w1a5_zn_le_sub_of_add_le
+    calc 2 * t07_hyp73Boundary (r + 1) + t07_hyp73Boundary r
+      _ ≤ 2 * t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1) := Nat.add_le_add_left hle _
+      _ = 3 * t07_hyp73Boundary (r + 1) := by
+          rw [show (3 : Nat) = 2 + 1 from rfl, w1a5_zn_add_mul, Nat.one_mul]
+
+theorem t07_hyp73_boundary_eq_interior_add_prev :
+    ∀ r : Nat, t07_hyp73Boundary (r + 1) = t07_hyp73Interior r + t07_hyp73Boundary r
+  | 0 => rfl
+  | r + 1 => by
+    have ih := t07_hyp73_boundary_eq_interior_add_prev r
+    have hle : t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1) :=
+      Nat.le_trans (Nat.le_mul_of_pos_left (t07_hyp73Boundary r) (Nat.zero_lt_succ 1))
+        (t07_hyp73_double_growth r)
+    have hsub : t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r = t07_hyp73Interior r := by
+      rw [ih, w1a5_zn_add_sub_cancel]
+    change 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r =
+      (t07_hyp73Interior r + t07_hyp73Boundary (r + 1)) + t07_hyp73Boundary (r + 1)
+    calc 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r
+      _ = (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1))
+            - t07_hyp73Boundary r := by
+          rw [show (3 : Nat) = 1 + 1 + 1 from rfl, w1a5_zn_add_mul, w1a5_zn_add_mul, Nat.one_mul]
+      _ = (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1))
+            + (t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r) :=
+          w1a5_zn_add_sub_assoc _ hle
+      _ = (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1)) + t07_hyp73Interior r := by
+          rw [hsub]
+      _ = t07_hyp73Interior r + (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1)) :=
+          Nat.add_comm _ _
+      _ = (t07_hyp73Interior r + t07_hyp73Boundary (r + 1)) + t07_hyp73Boundary (r + 1) :=
+          (Nat.add_assoc _ _ _).symm
+
+theorem t07_hyp73_cheeger_linear_bound (r : Nat) :
+    t07_hyp73Interior r ≤ t07_hyp73Boundary (r + 1) ∧
+    3 * t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary (r + 1) := by
+  have heq := t07_hyp73_boundary_eq_interior_add_prev r
+  constructor
+  · rw [heq]; exact Nat.le_add_right _ _
+  · have hstep : t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary r := by
+      cases r with
+      | zero => exact Nat.le_add_right 7 7
+      | succ k =>
+        have hk := t07_hyp73_boundary_eq_interior_add_prev k
+        change t07_hyp73Interior k + t07_hyp73Boundary (k + 1) ≤ 2 * t07_hyp73Boundary (k + 1)
+        rw [Nat.two_mul]
+        apply Nat.add_le_add_right
+        rw [hk]
+        exact Nat.le_add_right _ _
+    rw [heq, Nat.mul_add]
+    have h3 : 3 * t07_hyp73Interior r = 2 * t07_hyp73Interior r + t07_hyp73Interior r := by
+      rw [show (3 : Nat) = 2 + 1 from rfl, w1a5_zn_add_mul, Nat.one_mul]
+    rw [h3]
+    exact Nat.add_le_add_left hstep _
+
+theorem t07_euclidean_4_4_cheeger_vanishes (k : Nat) :
+    let R := 2 * k + 1
+    k * (4 * R) < 2 * (R * R) := by
+  dsimp only
+  have h1 : 4 * k < 2 * (2 * k + 1) := by
+    rw [Nat.mul_add, Nat.mul_one, ← w1a5_zn_mul_assoc]
+    exact Nat.lt_succ_of_lt (Nat.lt_succ_self (4 * k))
+  have hpos : 0 < 2 * k + 1 := Nat.zero_lt_succ (2 * k)
+  calc k * (4 * (2 * k + 1))
+    _ = (4 * k) * (2 * k + 1) := by rw [← w1a5_zn_mul_assoc, Nat.mul_comm k 4]
+    _ < (2 * (2 * k + 1)) * (2 * k + 1) := Nat.mul_lt_mul_of_pos_right h1 hpos
+    _ = 2 * ((2 * k + 1) * (2 * k + 1)) := w1a5_zn_mul_assoc 2 _ _
+
+theorem t07_hyperbolic_7_3_gauss_bonnet_and_cheeger_expansion :
+    t07_gaussBonnetVertexCurv 7 3 = -1 ∧
+    t07_hyp73Boundary 0 = 7 ∧
+    t07_hyp73Boundary 1 = 14 ∧
+    t07_hyp73Boundary 2 = 35 ∧
+    (∀ r : Nat, 2 * t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1)) ∧
+    (∀ r : Nat, 3 * t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary (r + 1)) ∧
+    (∀ k : Nat, k * (4 * (2 * k + 1)) < 2 * ((2 * k + 1) * (2 * k + 1))) :=
+  ⟨rfl, rfl, rfl, rfl,
+   t07_hyp73_double_growth,
+   fun r => (t07_hyp73_cheeger_linear_bound r).2,
+   t07_euclidean_4_4_cheeger_vanishes⟩
+
 end AxiomaticCircuits
