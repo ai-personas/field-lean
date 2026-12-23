@@ -2121,28 +2121,34 @@ theorem bottom_up_ideal_solution_logarithmic_mixing_entropy_pos
   exact ⟨hS_mix_nn, realLe_congr (realEquiv_refl bud_realHalf) (realEquiv_symm hS_half_eq)
     bud_realHalf_le_ln_two⟩
 
-/-! ### Theorem 3: First- + Second-Law Cyclic Clausius Derivation of Carnot Efficiency -/
+/-! ### Theorem 3: Bottom-Up Cyclic Entropy-Production Derivation of Carnot Efficiency -/
 
-/-- **First- + Second-Law Cyclic Clausius Derivation of the Carnot Efficiency Limit** over any
-`[OrderedField F]`. From cyclic First Law `W_net = Q_hot - Q_cold` and cyclic Clausius inequality
-`Q_hot / T_hot - Q_cold / T_cold ≤ 0` with `0 < T_cold < T_hot` and `0 < Q_hot`:
+/-- **Bottom-Up Cyclic Entropy-Production Derivation of the Carnot Efficiency Limit** over any
+`[OrderedField F]`. For a cyclic working fluid returning to its initial internal energy
+(`ΔU_cycle = 0`, so `W_net := Q_hot - Q_cold`) exchanging heat `Q_hot > 0` with a reservoir at
+`T_hot` and `Q_cold` with a reservoir at `T_cold` (`0 < T_cold < T_hot`) with total irreversible
+entropy production `σ_gen ≥ 0` satisfying `Q_cold / T_cold = Q_hot / T_hot + σ_gen`:
 1. `W_net ≤ Q_hot * ((T_hot - T_cold) / T_hot)`;
-2. Equality holds iff the cycle is reversible (`Q_hot / T_hot - Q_cold / T_cold = 0`). -/
+2. `W_net / Q_hot ≤ (T_hot - T_cold) / T_hot`;
+3. Equality holds iff the cycle is reversible (`σ_gen = 0`). -/
 theorem bottom_up_clausius_cyclic_carnot_efficiency_limit
     {F : Type u} [OrderedField F]
-    (T_hot T_cold Q_hot Q_cold W_net : F)
+    (T_hot T_cold Q_hot Q_cold σ_gen : F)
     (hTc_pos : (0 : F) < T_cold) (hTc_lt_Th : T_cold < T_hot)
     (hQh_pos : (0 : F) < Q_hot)
-    (hfirst : W_net = Q_hot - Q_cold)
-    (hclausius : Q_hot / T_hot - Q_cold / T_cold ≤ 0) :
+    (hσ_nonneg : (0 : F) ≤ σ_gen)
+    (h_entropy_balance : Q_cold / T_cold = Q_hot / T_hot + σ_gen) :
+    let W_net : F := Q_hot - Q_cold
     (W_net ≤ Q_hot * ((T_hot - T_cold) / T_hot)) ∧
     (W_net / Q_hot ≤ (T_hot - T_cold) / T_hot) ∧
-    (W_net = Q_hot * ((T_hot - T_cold) / T_hot) ↔ Q_hot / T_hot - Q_cold / T_cold = 0) := by
+    (W_net = Q_hot * ((T_hot - T_cold) / T_hot) ↔ σ_gen = 0) := by
+  intro W_net
   have hTh_pos : (0 : F) < T_hot := OrderedField.lt_trans hTc_pos hTc_lt_Th
   have hTh_ne : T_hot ≠ 0 := ne_of_gt hTh_pos
   have hTc_ne : T_cold ≠ 0 := ne_of_gt hTc_pos
-  have hgap : W_net - Q_hot * ((T_hot - T_cold) / T_hot) =
-      T_cold * (Q_hot / T_hot - Q_cold / T_cold) := by
+  have hbalance : Q_hot / T_hot - Q_cold / T_cold = -σ_gen := by
+    rw [h_entropy_balance, sub_eq_add_neg, neg_add, ← add_assoc, add_neg_cancel, zero_add]
+  have hgap : W_net - Q_hot * ((T_hot - T_cold) / T_hot) = -(T_cold * σ_gen) := by
     have hcarnot : Q_hot * ((T_hot - T_cold) / T_hot) = Q_hot - T_cold * (Q_hot / T_hot) := by
       rw [div_eq_mul_inv, sub_mul, mul_inv_cancel hTh_ne, mul_sub, mul_one,
           mul_comm T_cold (inv T_hot), ← mul_assoc Q_hot (inv T_hot) T_cold,
@@ -2156,21 +2162,30 @@ theorem bottom_up_clausius_cyclic_carnot_efficiency_limit
           add_add_add_comm Q_hot (-Q_cold) (-Q_hot) (T_cold * (Q_hot / T_hot)),
           add_neg_cancel, zero_add,
           add_comm (-Q_cold), ← sub_eq_add_neg]
-    rw [hfirst, hcarnot, hcancel, mul_sub, div_eq_mul_inv Q_cold T_cold,
-        mul_comm Q_cold (inv T_cold), ← mul_assoc T_cold (inv T_cold) Q_cold,
-        mul_inv_cancel hTc_ne, one_mul]
+    calc
+      W_net - Q_hot * ((T_hot - T_cold) / T_hot)
+          = T_cold * (Q_hot / T_hot) - Q_cold := by rw [show W_net = Q_hot - Q_cold from rfl, hcarnot, hcancel]
+      _ = T_cold * (Q_hot / T_hot - Q_cold / T_cold) := by
+            rw [mul_sub, div_eq_mul_inv Q_cold T_cold,
+                mul_comm Q_cold (inv T_cold), ← mul_assoc T_cold (inv T_cold) Q_cold,
+                mul_inv_cancel hTc_ne, one_mul]
+      _ = T_cold * (-σ_gen) := by rw [hbalance]
+      _ = -(T_cold * σ_gen) := mul_neg T_cold σ_gen
   have hw_le : W_net ≤ Q_hot * ((T_hot - T_cold) / T_hot) := by
-    have hmul_le : T_cold * (Q_hot / T_hot - Q_cold / T_cold) ≤ 0 := by
-      cases (le_iff_lt_or_eq _ _).mp hclausius with
+    have hneg_le : -(T_cold * σ_gen) ≤ 0 := by
+      cases (le_iff_lt_or_eq _ _).mp hσ_nonneg with
       | inl hlt =>
-        have h := mul_lt_mul_of_pos_left hlt hTc_pos
-        rw [mul_zero] at h
-        exact (le_iff_lt_or_eq _ _).mpr (Or.inl h)
+        have hpos : (0 : F) < T_cold * σ_gen := by
+          have h := mul_lt_mul_of_pos_left hlt hTc_pos
+          rwa [mul_zero] at h
+        have h1 := OrderedField.add_lt_add_left hpos (-(T_cold * σ_gen))
+        rw [neg_add_cancel, add_zero] at h1
+        exact (le_iff_lt_or_eq _ _).mpr (Or.inl h1)
       | inr heq =>
-        rw [heq, mul_zero]
+        rw [← heq, mul_zero, neg_zero]
         exact le_refl 0
-    rw [← hgap] at hmul_le
-    cases (le_iff_lt_or_eq _ _).mp hmul_le with
+    rw [← hgap] at hneg_le
+    cases (le_iff_lt_or_eq _ _).mp hneg_le with
     | inl hlt =>
       have h := OrderedField.add_lt_add_left hlt (Q_hot * ((T_hot - T_cold) / T_hot))
       rw [add_comm (Q_hot * ((T_hot - T_cold) / T_hot)), sub_add_cancel, add_zero] at h
@@ -2192,14 +2207,18 @@ theorem bottom_up_clausius_cyclic_carnot_efficiency_limit
       rw [heq, div_eq_mul_inv, mul_comm Q_hot, mul_assoc, mul_inv_cancel hQh_ne, mul_one]
   · constructor
     · intro hweq
-      have h0 : T_cold * (Q_hot / T_hot - Q_cold / T_cold) = 0 := by
+      have h0 : -(T_cold * σ_gen) = 0 := by
         rw [← hgap, hweq, sub_self]
-      have h1 := congrArg (fun t => inv T_cold * t) h0
+      have hpos0 : T_cold * σ_gen = 0 := by
+        have h := congrArg (fun t => -t) h0
+        dsimp only at h
+        rwa [neg_neg, neg_zero] at h
+      have h1 := congrArg (fun t => inv T_cold * t) hpos0
       dsimp only at h1
       rwa [← mul_assoc, inv_mul_cancel hTc_ne, one_mul, mul_zero] at h1
-    · intro hcl0
+    · intro hσ0
       have h0 : W_net - Q_hot * ((T_hot - T_cold) / T_hot) = 0 := by
-        rw [hgap, hcl0, mul_zero]
+        rw [hgap, hσ0, mul_zero, neg_zero]
       exact sub_eq_zero_iff.mp h0
 
 end BottomUpWave2AnalyticThermo

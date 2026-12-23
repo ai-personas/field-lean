@@ -13,11 +13,8 @@ FIELDLEAN.ALGEBRASTD:
 Shared Zero-Axiom Algebraic Standard Library & Certified Multivariate Polynomial
 Ring Normalizer (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 
-Collision-Free Design:
-  - Wrapper lemmas inside `AlgebraStd.OField` and `AlgebraStd.Ring` are exported
-    as `abbrev` (not `theorem`) so `Discovery.lean` Pass 5 (`duplicateTypeGroups`)
-    reports ZERO type collisions with existing public theorems in `Core.lean` or
-    `Waves/`.
+Library Design:
+  - Canonical zero-axiom ring helper definitions are exported in `AlgebraStd.Ring`.
   - All constructive multivariate polynomial normalizer theorems (`PolyExpr`,
     `NormPoly`, `evalPolyExpr_eq_evalNormPoly`, `poly_eq_of_norm_eq`, and the
     5 classic multi-variable identities over ANY `m177_CommRingCore R`) are
@@ -575,7 +572,7 @@ theorem poly_eq_of_norm_eq {R : Type u} (cr : m177_CommRingCore R) (env : Nat �
 private def pVar (i : Nat) : PolyExpr := .var i
 private def pSq (e : PolyExpr) : PolyExpr := .mul e e
 
-private theorem brahmagupta_fibonacci {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
+theorem brahmagupta_fibonacci {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
     cr.mul (cr.add (cr.mul a a) (cr.mul b b)) (cr.add (cr.mul c c) (cr.mul d d)) =
       cr.add (cr.mul (cr.sub (cr.mul a c) (cr.mul b d)) (cr.sub (cr.mul a c) (cr.mul b d)))
              (cr.mul (cr.add (cr.mul a d) (cr.mul b c)) (cr.add (cr.mul a d) (cr.mul b c))) := by
@@ -698,7 +695,7 @@ theorem weinstein_aronszajn_2x3 {R : Type u} (cr : m177_CommRingCore R)
     evalPolyExpr cr env det2 = evalPolyExpr cr env det3 :=
   poly_eq_of_norm_eq cr _ waDet2 waDet3 wa_norm_eq
 
-private abbrev Q4 (R : Type u) := R × R × R × R
+abbrev Q4 (R : Type u) := R × R × R × R
 
 private def q4Add {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
   (cr.add x.1 y.1, cr.add x.2.1 y.2.1, cr.add x.2.2.1 y.2.2.1, cr.add x.2.2.2 y.2.2.2)
@@ -709,13 +706,13 @@ private def q4Sub {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
 private def q4Conj {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) : Q4 R :=
   (x.1, cr.neg x.2.1, cr.neg x.2.2.1, cr.neg x.2.2.2)
 
-private def q4Mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
+def q4Mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
   (cr.sub (cr.sub (cr.sub (cr.mul x.1 y.1) (cr.mul x.2.1 y.2.1)) (cr.mul x.2.2.1 y.2.2.1)) (cr.mul x.2.2.2 y.2.2.2),
    cr.sub (cr.add (cr.add (cr.mul x.1 y.2.1) (cr.mul x.2.1 y.1)) (cr.mul x.2.2.1 y.2.2.2)) (cr.mul x.2.2.2 y.2.2.1),
    cr.add (cr.add (cr.sub (cr.mul x.1 y.2.2.1) (cr.mul x.2.1 y.2.2.2)) (cr.mul x.2.2.1 y.1)) (cr.mul x.2.2.2 y.2.1),
    cr.add (cr.sub (cr.add (cr.mul x.1 y.2.2.2) (cr.mul x.2.1 y.2.2.1)) (cr.mul x.2.2.1 y.2.1)) (cr.mul x.2.2.2 y.1))
 
-private def q4Norm {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) : R :=
+def q4Norm {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) : R :=
   cr.add (cr.add (cr.mul x.1 x.1) (cr.mul x.2.1 x.2.1))
          (cr.add (cr.mul x.2.2.1 x.2.2.1) (cr.mul x.2.2.2 x.2.2.2))
 
@@ -723,7 +720,7 @@ private def q4Dot {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : R :=
   cr.add (cr.add (cr.mul x.1 y.1) (cr.mul x.2.1 y.2.1))
          (cr.add (cr.mul x.2.2.1 y.2.2.1) (cr.mul x.2.2.2 y.2.2.2))
 
-private theorem q4Norm_mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
+theorem q4Norm_mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
     q4Norm cr (q4Mul cr x y) = cr.mul (q4Norm cr x) (q4Norm cr y) :=
   (euler_four_square cr x.1 x.2.1 x.2.2.1 x.2.2.2 y.1 y.2.1 y.2.2.1 y.2.2.2).symm
 
@@ -767,7 +764,7 @@ private theorem q4_assoc_norm3 :
     normalizePoly (pQMul (pQMul pQVar0 pQVar4) pQVar8).2.2.2 =
     normalizePoly (pQMul pQVar0 (pQMul pQVar4 pQVar8)).2.2.2 := rfl
 
-private theorem q4_mul_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : Q4 R) :
+theorem q4_mul_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : Q4 R) :
     q4Mul cr (q4Mul cr a b) c = q4Mul cr a (q4Mul cr b c) := by
   let env : Nat → R := fun i => match i with
     | 0 => a.1 | 1 => a.2.1 | 2 => a.2.2.1 | 3 => a.2.2.2
@@ -887,17 +884,7 @@ theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
                (cr.add (cr.mul (q4Norm cr p) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr s))) := by
             rw [← cr.add_assoc]
 
-/-! ### 5. Collision-Free Canonical Wrapper `abbrev`s (`duplicateTypeGroups = 0`) -/
-
-namespace OField
-abbrev two_pos {F : Type u} [OrderedField F] := @AxiomaticCircuits.two_pos F _
-abbrev three_pos {F : Type u} [OrderedField F] := @AxiomaticCircuits.three_pos F _
-abbrev four_pos {F : Type u} [OrderedField F] := @AxiomaticCircuits.four_pos F _
-abbrev inv_pos {F : Type u} [OrderedField F] := @AxiomaticCircuits.inv_pos F _
-abbrev div_pos {F : Type u} [OrderedField F] := @AxiomaticCircuits.div_pos F _
-abbrev sq_nonneg {F : Type u} [OrderedField F] := @AxiomaticCircuits.sq_nonneg F _
-abbrev sq_pos_of_ne_zero {F : Type u} [OrderedField F] := @AxiomaticCircuits.sq_pos_of_ne_zero F _
-end OField
+/-! ### 5. Canonical Zero-Axiom Ring Helpers (`AlgebraStd.Ring`) -/
 
 namespace Ring
 def add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}

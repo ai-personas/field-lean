@@ -2152,12 +2152,48 @@ structure SetoidOrderedField (R : Type u) : Type (u + 1) where
   le_trans : ∀ {x y z : R}, le x y → le y z → le x z
   le_antisymm : ∀ {x y : R}, le x y → le y x → equiv x y
   le_congr : ∀ {x₁ x₂ y₁ y₂ : R}, equiv x₁ x₂ → equiv y₁ y₂ → le x₁ y₁ → le x₂ y₂
+  pos_congr : ∀ {a b : R}, equiv a b → pos a → Nonempty (pos b)
+  lt_congr : ∀ {a b c d : R}, equiv a b → equiv c d → lt a c → Nonempty (lt b d)
   add_le_add : ∀ {x₁ y₁ x₂ y₂ : R}, le x₁ y₁ → le x₂ y₂ → le (add x₁ x₂) (add y₁ y₂)
   zero_lt_one : lt zero one
   lt_irrefl : ∀ {x : R}, lt x x → False
   lt_trans : ∀ {x y z : R}, lt x y → lt y z → lt x z
   mul_pos : ∀ {x y : R}, pos x → pos y → pos (mul x y)
   sq_nonneg : ∀ x : R, le zero (mul x x)
+
+/-- Constructive positivity respects `RealEquiv` (returning `Nonempty (RealPos b)` to avoid
+eliminating `∃` from `Prop` into `Type` without `Classical.choice`). -/
+theorem realPos_congr {a b : CauchyReal} (h : a ≈ᵣ b) (ha : RealPos a) :
+    Nonempty (RealPos b) := by
+  let ⟨N, hN⟩ := h (2 * ha.idx + 1)
+  refine ⟨⟨2 * ha.idx + 1, natMax ha.start N, fun n hn => ?_⟩⟩
+  have h1 : invSucc ha.idx ≤ a.seq n :=
+    ha.bound n (Nat.le_trans (le_natMax_left _ _) hn)
+  have h2 : ratAbs (a.seq n - b.seq n) ≤ invSucc (2 * ha.idx + 1) :=
+    hN n (Nat.le_trans (le_natMax_right _ _) hn)
+  have hdiff : a.seq n - b.seq n ≤ invSucc (2 * ha.idx + 1) :=
+    (ratAbs_le_iff.mp h2).2
+  have hsum : invSucc ha.idx ≤ b.seq n + invSucc (2 * ha.idx + 1) := by
+    have ht := cr_add_le_add_left hdiff (b.seq n)
+    rw [add_comm (b.seq n) (a.seq n - b.seq n), sub_add_cancel] at ht
+    exact cr_le_trans h1 ht
+  have hsub := cr_add_le_add_left hsum (-(invSucc (2 * ha.idx + 1)))
+  rw [add_comm (-(invSucc (2 * ha.idx + 1))) (b.seq n + invSucc (2 * ha.idx + 1)),
+      add_assoc, add_neg_cancel, add_zero] at hsub
+  have hhalf : invSucc (2 * ha.idx + 1) =
+      invSucc ha.idx + -(invSucc (2 * ha.idx + 1)) := by
+    have heq := invSucc_add_invSucc_eq ha.idx
+    have ht := congrArg (fun t => t + -(invSucc (2 * ha.idx + 1))) heq
+    dsimp only at ht
+    rw [add_assoc, add_neg_cancel, add_zero] at ht
+    exact ht
+  rw [add_comm (-(invSucc (2 * ha.idx + 1))) (invSucc ha.idx), ← hhalf] at hsub
+  exact hsub
+
+/-- Constructive strict order `RealLt` respects `RealEquiv`. -/
+theorem realLt_congr {a b c d : CauchyReal} (hab : a ≈ᵣ b) (hcd : c ≈ᵣ d)
+    (hac : a <ᵣ c) : Nonempty (b <ᵣ d) :=
+  realPos_congr (realAdd_congr hcd (realNeg_congr hab)) hac
 
 /-- Genuine constructive `SetoidOrderedField` instance on Bishop–Bridges `CauchyReal`. -/
 def instSetoidOrderedFieldCauchyReal : SetoidOrderedField CauchyReal where
@@ -2199,6 +2235,8 @@ def instSetoidOrderedFieldCauchyReal : SetoidOrderedField CauchyReal where
   le_trans := realLe_trans
   le_antisymm := realLe_antisymm
   le_congr := realLe_congr
+  pos_congr := realPos_congr
+  lt_congr := realLt_congr
   add_le_add := realAdd_le_add
   zero_lt_one := realZero_lt_one
   lt_irrefl := realLt_irrefl
@@ -2227,6 +2265,8 @@ def instSetoidOrderedFieldOfOrderedField (F : Type u) [OrderedField F] :
   add_congr := fun hx hy => by rw [hx, hy]
   neg_congr := fun hx => by rw [hx]
   mul_congr := fun hx hy => by rw [hx, hy]
+  pos_congr := fun hab ha => by subst hab; exact ⟨ha⟩
+  lt_congr := fun hab hcd hac => by subst hab; subst hcd; exact ⟨hac⟩
   sub_def := OrderedField.sub_def
   add_assoc := OrderedField.add_assoc
   add_comm := OrderedField.add_comm
