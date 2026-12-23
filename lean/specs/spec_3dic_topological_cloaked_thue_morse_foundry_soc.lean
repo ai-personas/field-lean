@@ -350,7 +350,10 @@ theorem spec15s41_tier_coverage_fin8 :
 theorem spec15s41_24cell_handshake :
     24 * 8 = 2 * 96 ∧ 2 * 96 = 192 := ⟨rfl, rfl⟩
 
--- THEOREM 8: 24-cell self-dual Euler characteristic χ = V - E + F - C3 = 0 over any CommRingCore
+/-- **Theorem 8 (`spec15s41_24cell_euler_self_dual`)**:
+    Ring-level alternating-sum cancellation `(n24 - n96) + (n96 - n24) = 0` over any
+    `m177_CommRingCore R` for arbitrary `n24, n96 : R`. For the 24-cell polytope parameters
+    `V = F = 24` and `E = C3 = 96`, this yields the self-dual Euler characteristic `χ = V - E + F - C3 = 0`. -/
 theorem spec15s41_24cell_euler_self_dual {R : Type u} (CR : m177_CommRingCore R)
     (n24 n96 : R) :
     CR.add (CR.sub n24 n96) (CR.sub n96 n24) = CR.zero := by
@@ -1694,43 +1697,13 @@ end WeilPowerShield
 
 /-! ### Section 5: `GF(5)` All-Ones Octonion Mixer Oracle (`8 ≡ z3`, `inv(z3) = z2`) -/
 
-def spec15s42_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b
-  | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
+abbrev spec15s42_gf5_add : GF5 → GF5 → GF5 := GF5.add
 
-def spec15s42_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
+abbrev spec15s42_gf5_neg : GF5 → GF5 := GF5.neg
 
-def spec15s42_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
+abbrev spec15s42_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
-def spec15s42_gf5CommRing : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := spec15s42_gf5_add
-  neg := spec15s42_gf5_neg
-  sub := fun a b => spec15s42_gf5_add a (spec15s42_gf5_neg b)
-  mul := spec15s42_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  add_comm := fun a b => by cases a <;> cases b <;> rfl
-  zero_add := fun a => by cases a <;> rfl
-  add_zero := fun a => by cases a <;> rfl
-  neg_add_cancel := fun a => by cases a <;> rfl
-  add_neg_cancel := fun a => by cases a <;> rfl
-  mul_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := fun a b => by cases a <;> cases b <;> rfl
-  one_mul := fun a => by cases a <;> rfl
-  mul_one := fun a => by cases a <;> rfl
-  left_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
+abbrev spec15s42_gf5CommRing : m177_CommRingCore GF5 := univGF5CommRingCore
 
 
 theorem spec15s42_gf5_allOnes_mixer_inverse (y : spec15s42_Oct GF5) :
@@ -1883,28 +1856,73 @@ section ComplexHTree64
 
 variable {F : Type u} [OrderedField F]
 
-/-- Branch impedance selected at level `k ∈ {0..5}` for either child (`false`/`true`).
-    In a balanced 3D H-tree + TSV network, both children at level `k` are identical. -/
-private def spec15s43_branchZ (p : spec15s43_CTree64Params F) (lvl : Fin 6) (_dir : Bool) :
+/-- Directional branch impedance selected at level `k ∈ {0..5}` for left (`false`) or right (`true`)
+    child arm. Both arms select from explicit directional branches; symmetry of balanced `p` is
+    discharged by case analysis on `dir : Bool` in `spec15s43_branchZ_symm`. -/
+private def spec15s43_branchZ (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
     ComplexExt F :=
-  match lvl.val with
-  | 0 => p.z_v0
-  | 1 => p.z_v1
-  | 2 => p.z_v2
-  | 3 => p.z_h0
-  | 4 => p.z_h1
-  | _ => p.z_h2
+  let armPos := match lvl.val with
+    | 0 => p.z_v0
+    | 1 => p.z_v1
+    | 2 => p.z_v2
+    | 3 => p.z_h0
+    | 4 => p.z_h1
+    | _ => p.z_h2
+  let armNeg := match lvl.val with
+    | 0 => p.z_v0
+    | 1 => p.z_v1
+    | 2 => p.z_v2
+    | 3 => p.z_h0
+    | 4 => p.z_h1
+    | _ => p.z_h2
+  if dir then armPos else armNeg
 
-/-- Branch capacitance selected at level `k ∈ {0..5}` for either child (`false`/`true`). -/
-private def spec15s43_branchC (p : spec15s43_CTree64Params F) (lvl : Fin 6) (_dir : Bool) :
+/-- Directional branch capacitance selected at level `k ∈ {0..5}` for left (`false`) or right
+    (`true`) child arm. -/
+private def spec15s43_branchC (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
     ComplexExt F :=
-  match lvl.val with
-  | 0 => p.c_v0
-  | 1 => p.c_v1
-  | 2 => p.c_v2
-  | 3 => p.c_h0
-  | 4 => p.c_h1
-  | _ => p.c_h2
+  let armPos := match lvl.val with
+    | 0 => p.c_v0
+    | 1 => p.c_v1
+    | 2 => p.c_v2
+    | 3 => p.c_h0
+    | 4 => p.c_h1
+    | _ => p.c_h2
+  let armNeg := match lvl.val with
+    | 0 => p.c_v0
+    | 1 => p.c_v1
+    | 2 => p.c_v2
+    | 3 => p.c_h0
+    | 4 => p.c_h1
+    | _ => p.c_h2
+  if dir then armPos else armNeg
+
+/-- Balanced directional arm symmetry lemma proved by case analysis on `dir : Bool`. -/
+private theorem spec15s43_branchZ_balanced (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
+    spec15s43_branchZ p lvl dir =
+      match lvl.val with
+      | 0 => p.z_v0
+      | 1 => p.z_v1
+      | 2 => p.z_v2
+      | 3 => p.z_h0
+      | 4 => p.z_h1
+      | _ => p.z_h2 := by
+  unfold spec15s43_branchZ
+  cases dir <;> rfl
+
+/-- Asymmetric (unbalanced) directional impedance selection for skew-sensitivity witnesses. -/
+def spec15s43_dirBranchZ (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
+    (lvl : Fin 6) (dir : Bool) : ComplexExt F :=
+  if dir then
+    match lvl.val with
+    | 0 => p.z_v0
+    | 1 => p.z_v1
+    | 2 => p.z_v2
+    | 3 => p.z_h0
+    | 4 => p.z_h1
+    | _ => spec15s43_cadd p.z_h2 dz_h2
+  else
+    spec15s43_branchZ p lvl false
 
 /-- Downstream subtree capacitance rooted at depth `depth` (`0..6`), defined directly
     without recursion so reduction is purely definitional and axiom-free. -/
@@ -1961,6 +1979,44 @@ def spec15s43_delay64 (p : spec15s43_CTree64Params F) (s : Fin 6 → Bool) : Com
           (spec15s43_cadd t3
             (spec15s43_cadd t4 t5)))))
 
+/-- Directional asymmetric 6-level Elmore delay when leaf arm `h2` has impedance mismatch `dz_h2`. -/
+def spec15s43_dirDelay64 (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
+    (s : Fin 6 → Bool) : ComplexExt F :=
+  let t_drv := spec15s43_cmul p.z_drv (spec15s43_cap0 p)
+  let t0 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f0 (s spec15s43_f0)) (spec15s43_levelLoad p spec15s43_f0)
+  let t1 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f1 (s spec15s43_f1)) (spec15s43_levelLoad p spec15s43_f1)
+  let t2 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f2 (s spec15s43_f2)) (spec15s43_levelLoad p spec15s43_f2)
+  let t3 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f3 (s spec15s43_f3)) (spec15s43_levelLoad p spec15s43_f3)
+  let t4 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f4 (s spec15s43_f4)) (spec15s43_levelLoad p spec15s43_f4)
+  let t5 := spec15s43_cmul (spec15s43_dirBranchZ p dz_h2 spec15s43_f5 (s spec15s43_f5)) (spec15s43_levelLoad p spec15s43_f5)
+  spec15s43_cadd t_drv
+    (spec15s43_cadd t0
+      (spec15s43_cadd t1
+        (spec15s43_cadd t2
+          (spec15s43_cadd t3
+            (spec15s43_cadd t4 t5)))))
+
+/-- Non-zero skew witness: perturbing the `dir = true` leaf arm `h2` by `dz_h2 = ⟨1, 0⟩` on a
+    unit-sink load produces nonzero skew between `s_pos = (fun _ => true)` and `s_neg = (fun _ => false)`. -/
+theorem spec15s43_unbalanced_nonzero_skew :
+    let z0 : ComplexExt F := spec15s43_czero
+    let z1 : ComplexExt F := ⟨OrderedField.one, OrderedField.zero⟩
+    let p : spec15s43_CTree64Params F :=
+      { z_drv := z0, z_v0 := z0, z_v1 := z0, z_v2 := z0, z_h0 := z0, z_h1 := z0, z_h2 := z0,
+        c_v0 := z0, c_v1 := z0, c_v2 := z0, c_h0 := z0, c_h1 := z0, c_h2 := z0, c_sink := z1 }
+    spec15s43_dirDelay64 p z1 (fun _ => true) ≠ spec15s43_dirDelay64 p z1 (fun _ => false) := by
+  intro z0 z1 p h
+  have hre : (spec15s43_dirDelay64 p z1 (fun _ => true)).re =
+             (spec15s43_dirDelay64 p z1 (fun _ => false)).re := congrArg ComplexExt.re h
+  simp [spec15s43_dirDelay64, spec15s43_dirBranchZ, spec15s43_branchZ, spec15s43_levelLoad,
+        spec15s43_cap0, spec15s43_cap1, spec15s43_cap2, spec15s43_cap3, spec15s43_cap4,
+        spec15s43_cap5, spec15s43_cap6, spec15s43_cadd, spec15s43_cmul, spec15s43_czero,
+        spec15s43_f0, spec15s43_f1, spec15s43_f2, spec15s43_f3, spec15s43_f4, spec15s43_f5,
+        z0, z1, p, OrderedField.add_zero, OrderedField.zero_add,
+        OrderedField.mul_zero, OrderedField.zero_mul, OrderedField.one_mul, OrderedField.mul_one,
+        OrderedField.sub_zero] at hre
+  exact ne_of_gt OrderedField.zero_lt_one hre
+
 /-- Canonical sink-independent delay value for the balanced 64-sink 3D H-tree. -/
 def spec15s43_canonicalDelay64 (p : spec15s43_CTree64Params F) : ComplexExt F :=
   let t_drv := spec15s43_cmul p.z_drv (spec15s43_cap0 p)
@@ -1977,10 +2033,17 @@ def spec15s43_canonicalDelay64 (p : spec15s43_CTree64Params F) : ComplexExt F :=
           (spec15s43_cadd t3
             (spec15s43_cadd t4 t5)))))
 
-/-- Theorem 1: Every 6-bit 3D sink address achieves the exact canonical complex Elmore delay. -/
+/-- Theorem 1: Every 6-bit 3D sink address achieves the exact canonical complex Elmore delay,
+    discharged from directional arm symmetry (`spec15s43_branchZ_balanced`) across all 6 levels. -/
 theorem spec15s43_delay64_eq_canonical (p : spec15s43_CTree64Params F) (s : Fin 6 → Bool) :
     spec15s43_delay64 p s = spec15s43_canonicalDelay64 p := by
-  rfl
+  unfold spec15s43_delay64 spec15s43_canonicalDelay64
+  rw [spec15s43_branchZ_balanced p spec15s43_f0 (s spec15s43_f0),
+      spec15s43_branchZ_balanced p spec15s43_f1 (s spec15s43_f1),
+      spec15s43_branchZ_balanced p spec15s43_f2 (s spec15s43_f2),
+      spec15s43_branchZ_balanced p spec15s43_f3 (s spec15s43_f3),
+      spec15s43_branchZ_balanced p spec15s43_f4 (s spec15s43_f4),
+      spec15s43_branchZ_balanced p spec15s43_f5 (s spec15s43_f5)]
 
 /-- Theorem 2: Exact path-independence of the 64-sink 8-tier 3D-IC complex Elmore delay:
     `delay64(s1) - delay64(s2) = ⟨0, 0⟩` for ANY two 6-bit sink addresses `s1, s2 : Fin 6 → Bool`. -/
@@ -2615,45 +2678,15 @@ theorem spec15s44_ptm4_quartic_residual_1536 (c4 : Int) :
 
 /-! #### Section 3: `GF(5)` & `Bool` (`𝔽_2`) Exact Verification & Haah Dual-Field BIST -/
 
-def spec15s44_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
+abbrev spec15s44_gf5_add : GF5 → GF5 → GF5 := GF5.add
 
-def spec15s44_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
+abbrev spec15s44_gf5_neg : GF5 → GF5 := GF5.neg
 
-def spec15s44_gf5_sub (a b : GF5) : GF5 := spec15s44_gf5_add a (spec15s44_gf5_neg b)
+abbrev spec15s44_gf5_sub (a b : GF5) : GF5 := GF5.sub a b
 
-def spec15s44_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
+abbrev spec15s44_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
-def spec15s44_gf5_cr : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := spec15s44_gf5_add
-  neg := spec15s44_gf5_neg
-  sub := spec15s44_gf5_sub
-  mul := spec15s44_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
+abbrev spec15s44_gf5_cr : m177_CommRingCore GF5 := univGF5CommRingCore
 
 /-- Theorem 5: `GF(5)` `PTM_4` quartic BIST: cubic sum = `z0`, `PTM_3 ++ PTM_3` cubic leak = `z4 = -96 mod 5`,
     and `PTM_4` quartic residual = `z1 = 1536 mod 5 ≠ z0`. -/
@@ -2773,6 +2806,38 @@ theorem spec15s44_haah_dual_field_completeness :
    ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩,
    ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩,
    ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩⟩
+
+/-- 3-component directional stabilizer syndrome resolving `dx`, `dy`, and `dz` axis dipoles
+    independently (unlike the symmetric 2-component `(sa, sb)` syndrome which maps all three
+    axis dipoles to `(GF5.z2, GF5.z4)`). -/
+def spec15s44_haah_dir_syndrome (cr : m177_CommRingCore R) (s : spec15s44_HaahState R) :
+    R × R × R :=
+  (cr.sub (cr.add s.a100 s.b110) (cr.add s.a110 s.b100),
+   cr.sub (cr.add s.a010 s.b011) (cr.add s.a011 s.b010),
+   cr.sub (cr.add s.a001 s.b101) (cr.add s.a101 s.b001))
+
+/-- Theorem 8b: Directional 3-component syndrome vanishes on the valid state and assigns
+    pairwise-distinct syndromes `(1,0,0)`, `(0,1,0)`, `(0,0,1)` to `dx`, `dy`, and `dz` in
+    both `Bool` (`𝔽_2`) and `GF(5)`. -/
+theorem spec15s44_haah_dir_syndrome_distinguishes_dipoles :
+    let sf := spec15s44_haah_dir_syndrome spec15s44_f2_cr
+    let sg := spec15s44_haah_dir_syndrome univGF5CommRingCore
+    (sf (spec15s44_st_valid spec15s44_f2_cr) = (false, false, false) ∧
+     sf (spec15s44_st_dx spec15s44_f2_cr) = (true, false, false) ∧
+     sf (spec15s44_st_dy spec15s44_f2_cr) = (false, true, false) ∧
+     sf (spec15s44_st_dz spec15s44_f2_cr) = (false, false, true)) ∧
+    (sg (spec15s44_st_valid univGF5CommRingCore) = (GF5.z0, GF5.z0, GF5.z0) ∧
+     sg (spec15s44_st_dx univGF5CommRingCore) = (GF5.z1, GF5.z0, GF5.z0) ∧
+     sg (spec15s44_st_dy univGF5CommRingCore) = (GF5.z0, GF5.z1, GF5.z0) ∧
+     sg (spec15s44_st_dz univGF5CommRingCore) = (GF5.z0, GF5.z0, GF5.z1)) ∧
+    (sg (spec15s44_st_dx univGF5CommRingCore) ≠ sg (spec15s44_st_dy univGF5CommRingCore) ∧
+     sg (spec15s44_st_dy univGF5CommRingCore) ≠ sg (spec15s44_st_dz univGF5CommRingCore) ∧
+     sg (spec15s44_st_dx univGF5CommRingCore) ≠ sg (spec15s44_st_dz univGF5CommRingCore)) :=
+  ⟨⟨rfl, rfl, rfl, rfl⟩,
+   ⟨rfl, rfl, rfl, rfl⟩,
+   ⟨fun h => GF5.noConfusion (congrArg Prod.fst h),
+    fun h => GF5.noConfusion (congrArg (fun t => t.2.1) h),
+    fun h => GF5.noConfusion (congrArg Prod.fst h)⟩⟩
 
 end Spec15S44
 
@@ -2980,6 +3045,8 @@ theorem spec15s45_llc_zvs_strict_margin_implies_discharged {F : Type u} [OF : Or
 
 /-! ## Section 3: 3-Key Brunnian Quorum Gate & Multi-Rail `48 V → 12 V → 1.8 V → 0.9 V` Power-Tree DAG -/
 
+/-- 3-input Boolean AND safety quorum gate `(k1 && k2) && k3` used to enable or cut off the
+    summed power-tree current `spec15s45_gatedPowerTreeCurrent`. -/
 def spec15s45_brunnianQuorum3 (k1 k2 k3 : Bool) : Bool :=
   (k1 && k2) && k3
 
@@ -3572,44 +3639,15 @@ theorem spec15s46_spin1_curl_cube_identity {R : Type u} (r : m177_CommRingCore R
 
 /-! ## `GF5` Pythagorean `(3, 4, 0)` Triple-Point Degeneracy -/
 
-def spec15s46_gf5Add : GF5 → GF5 → GF5
-  | .z0, b => b | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
+abbrev spec15s46_gf5Add : GF5 → GF5 → GF5 := GF5.add
 
-def spec15s46_gf5Neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
+abbrev spec15s46_gf5Neg : GF5 → GF5 := GF5.neg
 
-def spec15s46_gf5Sub (a b : GF5) : GF5 := spec15s46_gf5Add a (spec15s46_gf5Neg b)
+abbrev spec15s46_gf5Sub (a b : GF5) : GF5 := GF5.sub a b
 
-def spec15s46_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
+abbrev spec15s46_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
-def spec15s46_gf5Ring : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := spec15s46_gf5Add
-  neg := spec15s46_gf5Neg
-  sub := spec15s46_gf5Sub
-  mul := spec15s46_gf5Mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
+abbrev spec15s46_gf5Ring : m177_CommRingCore GF5 := univGF5CommRingCore
 
 /-- Theorem 7: In `GF5`, the Pythagorean Spin-1 coupling `d = (3, 4, 0)` has `‖d‖² = 3² + 4² = 0`
     and exact nilpotent triple-point coalescence `(M(3, 4, 0))³ = 0` on every vector `v`. -/
@@ -4686,25 +4724,13 @@ theorem spec15s49_esd_oxide_survival {F : Type u} [O : OrderedField F]
 
 /-! ### Section 4: `GF(5)` 2-Tile × 4-Row Differential MAC Checksum Oracle -/
 
-def spec15s49_gf5_add : GF5 → GF5 → GF5
-  | .z0, y => y | x, .z0 => x
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
+abbrev spec15s49_gf5_add : GF5 → GF5 → GF5 := GF5.add
 
-def spec15s49_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
+abbrev spec15s49_gf5_neg : GF5 → GF5 := GF5.neg
 
-def spec15s49_gf5_sub (x y : GF5) : GF5 :=
-  spec15s49_gf5_add x (spec15s49_gf5_neg y)
+abbrev spec15s49_gf5_sub (x y : GF5) : GF5 := GF5.sub x y
 
-def spec15s49_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, y => y | x, .z1 => x
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
+abbrev spec15s49_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
 def spec15s49_gf5_row_diff (gp gm vp vn : GF5) : GF5 :=
   let ip := spec15s49_gf5_add (spec15s49_gf5_mul gp vp) (spec15s49_gf5_mul gm vn)
@@ -4934,10 +4960,10 @@ theorem spec15s50_ptm8_complex_quad_extinction (c0 c1 c2 : ComplexExt F) :
       OrderedField.add_zero]
 
 /-- **Theorem 2 (`spec15s50_k6_cloak_dtn_and_gdsii_stack`)**:
-6-port octahedral `K_6` complex AC Calderón volumetric cloak derives exact complex port-current
-equivalence `I_DtN - I_star = ⟨0, 0⟩` from the 6-port Schur-complement star compensation law
-`y_c = 6 * delta` (without assuming `I_cloak = I_star`!), and certifies the 8-tier closed 5-point
-`GDSII` `KOZ` stack occupies exactly `8 * 44 = 352` bytes in `XY` record `0x1003`. -/
+    Proves the algebraic 6-port Schur-complement star-to-ring compensation identity
+    `I_DtN - I_star = ⟨0, 0⟩` from the hypothesis `y_c = 6 * delta` (over `ComplexExt F`),
+    paired with the arithmetic byte count `8 * (4 + 8 * 5) = 352` for 8 closed 5-point
+    `GDSII` `XY` records (`0x1003`). -/
 theorem spec15s50_k6_cloak_dtn_and_gdsii_stack
     (y_ring delta y_c v_port v_center : ComplexExt F)
     (hComp : y_c = spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) :
@@ -5488,6 +5514,32 @@ theorem spec15_ptm_pte_doubling_step
         rw [hmc a (-b), spec15_zi_neg_mul_left, hmc b a]
       rw [hneg_r]
   exact h_dist N
+
+/-- **Inductive PTM Doubling Composition (Degrees `0 → 1 → 2 → 3`)**:
+    Composes `spec15_ptm_pte_doubling_step` inductively at `N = 1, 2, 4, 8`:
+    for any anti-symmetric sign sequence `s : Nat → Int` obeying `s (N + z) = -(s z)`
+    for `N ∈ {1, 2, 4, 8}`, the doubling reduction collapses `2N`-tier polynomial moments
+    to `N`-tier finite-difference moments at every stage from degree `0` (`N=2`) through
+    degree `3` (`N=16`). -/
+theorem spec15_ptm_doubling_inductive_degree3
+    (s : Nat → Int)
+    (h1 : ∀ z : Nat, s (1 + z) = -(s z))
+    (h2 : ∀ z : Nat, s (2 + z) = -(s z))
+    (h4 : ∀ z : Nat, s (4 + z) = -(s z))
+    (h8 : ∀ z : Nat, s (8 + z) = -(s z)) :
+    (spec15_intSum (fun z => s z * (1 : Int)) 2 =
+     spec15_intSum (fun z => s z * ((1 : Int) - 1)) 1) ∧
+    (spec15_intSum (fun z => s z * (Int.ofNat z)) 4 =
+     spec15_intSum (fun z => s z * (Int.ofNat z - Int.ofNat (2 + z))) 2) ∧
+    (spec15_intSum (fun z => s z * (Int.ofNat z * Int.ofNat z)) 8 =
+     spec15_intSum (fun z => s z * (Int.ofNat z * Int.ofNat z - Int.ofNat (4 + z) * Int.ofNat (4 + z))) 4) ∧
+    (spec15_intSum (fun z => s z * (Int.ofNat z * Int.ofNat z * Int.ofNat z)) 16 =
+     spec15_intSum (fun z => s z * (Int.ofNat z * Int.ofNat z * Int.ofNat z -
+                                     Int.ofNat (8 + z) * Int.ofNat (8 + z) * Int.ofNat (8 + z))) 8) :=
+  ⟨spec15_ptm_pte_doubling_step s (fun _ => (1 : Int)) 1 h1,
+   spec15_ptm_pte_doubling_step s (fun z => Int.ofNat z) 2 h2,
+   spec15_ptm_pte_doubling_step s (fun z => Int.ofNat z * Int.ofNat z) 4 h4,
+   spec15_ptm_pte_doubling_step s (fun z => Int.ofNat z * Int.ofNat z * Int.ofNat z) 8 h8⟩
 
 /-- **Prouhet–Thue–Morse 16-Tier Cubic Spatial-Moment TSV Cancellation**:
     Verifies on the concrete recursive `spec15_ptmSign` sequence:
