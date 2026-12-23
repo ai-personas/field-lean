@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.3"
+version: "1.92.4"
 date-released: "2026-12-23"
-doi: "10.5281/zenodo.25561695"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25561695"
@@ -66,24 +66,27 @@ authors:
 abstract: >-
   An exploratory, constructive, dependency-free formalization of algebraic circuit
   theory, discrete cellular cochains, bottom-up constructive real/calculus analysis,
-  categorical coherence and Hochschild cohomology, higher-dimensional network topology,
-  photovoltaics, and whole-stream verified hardware codecs in stock Lean 4.15.0
-  (Init-only, zero Mathlib, zero axioms, zero postulated physical or transcendental
-  laws). Organized as a single deduplicated canonical 98-file Lean DAG (FieldLean.All:
-  34,691 strict-audited constants across public + private declarations, 243,821
-  dependency edges, 0 propext, 0 Quot.sound, 0 Classical.choice, 0 sorryAx, 0 duplicate
-  type groups, 0 zero-cross-edge prefixes) unifying all 192 modules (M01-M192),
-  FieldLean.AlgebraStd, the complete constructive continuum and calculus tower
-  (FieldLeanRat, AlgebraicReal, ConstructiveReal, ConstructiveAnalysisExp,
-  ConstructiveTrig, ConstructiveCalculus with uniform derivatives, Riemann integration,
-  FTC, and natural logarithm), coupled Bridges B01-B11, 3 shared IR bases + 15 formal
-  hardware specs with unconditional FieldLeanRat signoffs (FieldLeanSpecs: 19,847
-  constants, 0 axioms), DiscoveredTheorems, and 22 FieldLean.Emergent modules in a
-  text-only zero-binary repository, complemented by ngspice COTS benchmark suites, a
-  22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec test suites
-  (29 verification oracles, 524 tests), and 12 interactive HTML5 Canvas labs. Directed
-  and curated by Ramesh Ganesan with proof-engineering, code, and drafting assistance
-  from Google Gemini.
+  categorical coherence and degree-n Hochschild cohomology, higher-dimensional network
+  topology, photovoltaics, executable Euclidean Cauer synthesis, and whole-stream
+  verified hardware codecs in stock Lean 4.15.0 (Init-only, zero Mathlib, zero axioms,
+  zero postulated physical or transcendental laws). Organized as a single deduplicated
+  canonical 98-file Lean DAG (FieldLean.All: 35,671 strict-audited constants across
+  public + private declarations, 246,574 dependency edges, 0 propext, 0 Quot.sound,
+  0 Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 duplicate type groups,
+  0 zero-cross-edge prefixes, 0 pointer-ledger declarations) unifying all 192 modules
+  (M01-M192), FieldLean.AlgebraStd, the complete constructive continuum and calculus
+  tower (FieldLeanRat, AlgebraicReal, ConstructiveReal, ConstructiveAnalysisExp,
+  ConstructiveTrig, ConstructiveCalculus with full positive-ray realLnPos on (0, inf),
+  Gibbs KL-divergence, Landauer ln 2, mixing entropy, FTC, and Tellegen/KCL
+  orthogonality), 37-opcode RV32I ISA + 5-stage EX/MEM forwarding equivalence, signed
+  GDSII REAL8/XY & RS-274X Gerber codecs, simplicial RP^2 homology, 24-cell/PG(2,K)/
+  Haah cubic code, coupled Bridges B01-B11, 3 shared IR bases + 15 physical hardware
+  specs (FieldLeanSpecs: 20,465 constants, 0 axioms), DiscoveredTheorems, and 22
+  FieldLean.Emergent modules in a text-only zero-binary repository, complemented by
+  ngspice COTS benchmark suites, a 22-axiom Python 3 discrete-gradient MNA simulator &
+  GDSII/Gerber codec test suites (29 verification oracles, 524 tests), and 12 interactive
+  HTML5 Canvas labs. Directed and curated by Ramesh Ganesan with proof-engineering,
+  code, and drafting assistance from Google Gemini.
 keywords:
   - lean4
   - formal-verification

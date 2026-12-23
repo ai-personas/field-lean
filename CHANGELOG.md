@@ -4,6 +4,23 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.4] - 2026-12-23
+
+### Added
+- **Wave 1 — Full Positive-Ray Calculus, 37-Opcode RV32I Pipeline, Cauer Synthesis & Topological Upgrades**:
+  - `ConstructiveCalculus.lean`: extended constructive natural logarithm to the full positive ray `(0, ∞)` (`realLnPos`, `realLnPos_inv`, global Gibbs tangent `realLnPos_le_sub_one`, all-positive-temperature Clausius path additivity & cycle integrability).
+  - `HardwareSerialization.lean` & `HardwareDag.lean`: full 37-opcode `stepArchRv32i` with 5-stage EX/MEM ALU forwarding equivalence (`rv32i_alu_to_alu_forwarding_matches_sequential`), signed 32-bit GDSII XY / signed RS-274X Gerber / 8-byte GDSII REAL8 (`evalGdsReal8`) codecs, multi-layer via LVS soundness, executable Euclidean single-SKU Cauer impedance synthesizer (`compileRationalToSingleSku_sound_and_complete`) with IEC 60063 E12 `<10%` decade coverage, arbitrary-DAG Leiserson–Saxe retiming invariance, and GDSII `STRANS` $D_4$ metric/area preservation.
+  - `M178, M182, M183, M184, M185, M190, M191, M192` & `W02, W03, W05, W07`: continuum `CauchyReal` Shockley/Donnan/Josephson/Gouy–Chapman laws, Carnot radiative & 2-DOF damped dynamics, biorthogonal Petermann/Lau–Clerk EP4 bounds & `SL(2,K)` & degree-$n$ Hochschild cochains, exponential Auger & causal `ComplexExt` NGD, full 15-edge simplicial $H_1(\mathbb{R}P^2;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ torsion (`W1A7.rp2_H1_order2_torsion`), `{7,3}` Cheeger expansion, 24-cell 4-polytope CW complex, general $\mathrm{PG}(2,K)$, finite-torus Laurent Haah cubic code, waveguide boost invariance, $n$-strand Yang–Baxter, $M$-layer Dowell, and Cauchy–Schwarz TUR derivations.
+- **Wave 2 — Continuum Tellegen/Landauer, Cross-Wave Bridges, Physical Specs & Hardened Pass-5 Auditing**:
+  - `CanonicalEquivalence.lean` & `BottomUpDerivations.lean`: continuum Tellegen coboundary–divergence orthogonality & KCL vanishing over `CauchyReal`, multiplicative `ℚ(√2) ↪ CauchyReal`, Gibbs KL-divergence + Landauer `ln 2`, `c ln c` mixing entropy, and cyclic Carnot efficiency limit.
+  - `Bridges/B03–B11`: eliminated `B11` `And.intro` pointer ledgers, added 19 domain-spanning cross-wave integration theorems, embedded non-trivial Hochschild $H^2$ 2-cocycle (`b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid`), and wired Mac Lane monoidal normalization coherence in `B08`.
+  - `lean/specs/*` (`18` modules), `DiscoveredTheorems.lean` & `Emergent`: replaced trivial spec checks with physical/architectural theorems (including 16-tier Prouhet–Thue–Morse cubic TSV cancellation in `Spec 15`, non-zero `FieldLeanRat`/`ComplexExt`/`GF5` certificates in `Specs 13–14`, nonlinear $C_{\text{oss}}$ ZVS dead-time, and Left-Edge channel routing disjointness in `M188`).
+
+### Changed
+- **Hardened Pass-5 Kernel & 4-Gate Semantic Verifiers (`0` findings across `35,671` + `20,465` constants)**:
+  - Upgraded `FieldLean.Discovery` with `isPropValuedType`, De Bruijn `_`-prefixed unused `Prop` binder detection, and `pointerLedgerDecls` (`FieldLean.All`: `35,671` constants, `246,574` edges, `0` axioms, `0` unused/echoed `Prop` hyps, `0` duplicate type groups, `0` zero-cross-edge prefixes, `0` pointer ledgers; `FieldLeanSpecs`: `20,465` constants, `93,433` edges, `0` axioms, `0` Pass-5 findings).
+  - Hardened `scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic` (Gate 2b wired into `hard_errors`, dead continuum import check, fake-KCL/`Fin.elim0` audit check; `0` hard errors, `0` semantic findings).
+
 ## [1.92.3] - 2026-12-23
 
 ### Added

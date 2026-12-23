@@ -42,7 +42,7 @@ python3 scripts/sync_zenodo_swh_citation.py --check-contract
 
 See [`lean/README.md`](lean/README.md) for per-module `--kernel-module` auditing and Lake library details.
 
-## Canonical Proof Architecture (`v1.92.3` — 98 `.lean` Files)
+## Canonical Proof Architecture (`v1.92.4` — 98 `.lean` Files)
 
 | Layer | Path | Scope |
 | :--- | :--- | :--- |
@@ -67,5 +67,5 @@ See [`lean/README.md`](lean/README.md) for per-module `--kernel-module` auditing
 
 - **Author:** Ramesh Ganesan, with proof-engineering, code, and drafting assistance from **Google Gemini**.
 - **Scope:** All Lean theorems are kernel-checked in stock Lean 4.15.0 with zero axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) and zero postulated physical or transcendental laws; physical models distinguish finite/algebraic idealizations over `OrderedField F` and `NonOrderedField K`, constructive `CauchyReal` continuum analysis, Lean-verified byte/AST codecs & Cauer synthesizer, and companion Python prototype layout generators (`simulator/m186`–`m189.py`).
-- **Citation & Archives:** See [`CITATION.cff`](CITATION.cff) · Zenodo DOI [`10.5281/zenodo.25561695`](https://doi.org/10.5281/zenodo.25561695) (latest: [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540)) · Software Heritage [`swh:1:snp:950563a03061a92bcf672a60031283ffb67e895a`](https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/ai-personas/field-lean).
+- **Citation & Archives:** See [`CITATION.cff`](CITATION.cff) · Zenodo DOI [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540) (latest: [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540)) · Software Heritage [`swh:1:snp:950563a03061a92bcf672a60031283ffb67e895a`](https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/ai-personas/field-lean).
 - **Project:** [`CHANGELOG.md`](CHANGELOG.md) · [`ROADMAP.md`](ROADMAP.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [Apache-2.0 License](LICENSE).
