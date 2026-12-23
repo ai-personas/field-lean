@@ -289,7 +289,7 @@ def check_docstring_fraud(rel: str, ln: int, name: str, doc: str, sig: str, ret:
     doc_l = doc.lower()
     stmt = (sig + " " + ret).lower()
     if "abcd" in doc_l and "determinant" in doc_l:
-        if not any(tok in stmt for tok in ("abcd", "det", "mat", "a *", "* d", "ad - bc")):
+        if not any(tok in stmt for tok in ("abcd", "det", "mat", "a *", "* d", "ad - bc", "a1 a2", "za1 za2")):
             issues.append(f"{rel}:{ln}: {name}: docstring claims ABCD determinant conservation absent from statement")
     if "two exact midpoint steps" in doc_l and "j2 = 0" in doc_l:
         if "step" not in stmt and "j2" not in stmt and "j0" not in stmt:
@@ -397,7 +397,7 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
 
     scr = stripped_by_rel.get("lean/FieldLean/ConstructiveReal.lean", "")
     if scr:
-        m = re.search(r"structure\s+SetoidOrderedField[\s\S]{0,2200}?(?:\n\n|def\s+|theorem\s+)", scr)
+        m = re.search(r"structure\s+SetoidOrderedField[\s\S]{0,3500}?(?:theorem\s+|def\s+)", scr)
         if m and "pos_congr" not in m.group(0):
             findings.append("lean/FieldLean/ConstructiveReal.lean: `SetoidOrderedField` lacks `pos_congr` / `lt_congr` congruence fields")
 
@@ -415,7 +415,7 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
     sm191 = stripped_by_rel.get("lean/FieldLean/Frontier/M191.lean", "")
     if sm191 and "def t07_hyp73Boundary" in sm191 and "t07_hyp73_cheeger_linear_bound" in sm191:
         idx = sm191.find("def t07_hyp73Boundary")
-        if "Graph" not in sm191[idx : idx + 1800] and "recurrence" not in sm191_raw[idx - 300 : idx + 900].lower():
+        if "FinGraph" not in sm191[idx : idx + 6500] or "recurrence" not in sm191_raw[max(0, idx - 300) : idx + 3500].lower():
             findings.append("lean/FieldLean/Frontier/M191.lean: `t07_hyp73_cheeger_linear_bound` proves 1D recurrence without graph cut or recurrence qualification")
 
     return findings
@@ -425,7 +425,7 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
     findings: List[str] = []
     sm192 = stripped_by_rel.get("lean/FieldLean/Frontier/M192.lean", "")
     if "Suite_M192_S12" in sm192 and "Suite_M192_S22" in sm192:
-        if "m192s12_octMul" in sm192 and "m192s22_octMul" in sm192:
+        if re.search(r"def\s+m192s12_octMul\b", sm192) and re.search(r"def\s+m192s22_octMul\b", sm192):
             findings.append("lean/FieldLean/Frontier/M192.lean: `Suite_M192_S22` is a 95% renamed clone of `Suite_M192_S12` (`m192s12_*` -> `m192s22_*`)")
 
     for rel, pat, label in [

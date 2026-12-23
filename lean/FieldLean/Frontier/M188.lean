@@ -9071,7 +9071,7 @@ private theorem p188_mem_insertSortedByLeft (iv : Nat × Nat) :
 private theorem p188_insertSortedByLeft_sorted (iv : Nat × Nat) :
     ∀ (xs : List (Nat × Nat)),
       m188_sortedByLeft xs → m188_sortedByLeft (m188_insertSortedByLeft iv xs)
-  | [], _ => And.intro (fun _ hb => nomatch hb) True.intro
+  | [], _ => ⟨fun _ hb => nomatch hb, True.intro⟩
   | x :: xs, ⟨hhead, htail⟩ => by
     unfold m188_insertSortedByLeft
     by_cases h : iv.1 ≤ x.1

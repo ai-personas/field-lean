@@ -376,7 +376,7 @@ theorem spec_universal_biomedical_ecg_ai_soc_m188_signoff
       10 v_in V_ref bits hVref h_lo0 h_hi0 htr
    ⟨hsar.1, hsar.2.1, hsar.2.2.2⟩⟩
 
-/-- Concrete unconditional `FieldLeanRat` 12-bit SAR-ADC ECG operating-point signoff witness. -/
+/-- Concrete unconditional `FieldLeanRat` 10-bit SAR-ADC ECG operating-point signoff witness. -/
 theorem spec_universal_biomedical_ecg_ai_soc_concrete_rat_signoff :
     let vRef : FieldLeanRat := FieldLeanRat.mkRat 1200 1 (Nat.succ_pos 0)
     let vIn : FieldLeanRat := FieldLeanRat.mkRat 750 1 (Nat.succ_pos 0)
