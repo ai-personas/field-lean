@@ -74,12 +74,20 @@ theorem b02_universal_clarke_phase_a_reconstruction
   exact C.mul_one xa
 
 /-- **Theorem B02.2 (`b02_gf5_clarke_exact_bijection`)**:
-    In `GF5` (`3⁻¹ = GF5.z2`), the universal Clarke transform reconstructs all 125
-    three-phase states `(xa, xb, xc) ∈ GF5³` with zero `√3` extension! -/
+    In `GF5` (`3⁻¹ = GF5.z2`, `2⁻¹ = GF5.z3`), the universal Clarke transform reconstructs all
+    three phases `(xa, xb, xc) ∈ GF5³` explicitly from `(x₀, x_α, xb - xc)` with zero `√3` extension:
+    1. `x₀ + x_α = xa` (phase `a`, kept as `.1` for `FieldLean.All` compatibility);
+    2. `x₀ - 2⁻¹ * x_α + 2⁻¹ * (xb - xc) = xb` and `x₀ - 2⁻¹ * x_α - 2⁻¹ * (xb - xc) = xc`
+       (phases `b` and `c`, verified exhaustively across all `5³ = 125` triples in `GF5`). -/
 theorem b02_gf5_clarke_exact_bijection (xa xb xc : GF5) :
     b02_clarkeZeroNoF GF5.z2 xa xb xc + b02_clarkeAlphaNoF GF5.z2 xa xb xc = xa ∧
-    (((1 : GF5) + 1) + 1) * GF5.z2 = (1 : GF5) :=
-  ⟨b02_universal_clarke_phase_a_reconstruction GF5.z2 rfl xa xb xc, rfl⟩
+    (let x0 := b02_clarkeZeroNoF GF5.z2 xa xb xc
+     let xA := b02_clarkeAlphaNoF GF5.z2 xa xb xc
+     let d  := xb - xc
+     (x0 - GF5.z3 * xA) + GF5.z3 * d = xb ∧
+     (x0 - GF5.z3 * xA) - GF5.z3 * d = xc) := by
+  refine ⟨b02_universal_clarke_phase_a_reconstruction GF5.z2 rfl xa xb xc, ?_⟩
+  cases xa <;> cases xb <;> cases xc <;> exact ⟨rfl, rfl⟩
 
 def b02_movingCapPortRel {F : Type u} [OrderedField F] (C0 C1 : F) :
     m177_ExtOpenPortRel F 1 1 where

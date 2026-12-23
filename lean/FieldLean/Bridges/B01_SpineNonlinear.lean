@@ -186,21 +186,34 @@ theorem b01_universalQETMStep_coupled_categorical_energy_ledger
   exact ⟨h_ledger, fun vIn iIn vOut iOut hcomp => (h_ledger vIn iIn vOut iOut hcomp).2.2⟩
 
 /-- **Bridge Theorem B01.1 (`b01_circuitGraph_wrapper_roundtrip`)**:
-    All five multiphysics step wrappers preserve the exact underlying `M04` graph inside
-    `m177_CircuitGraphECat` under identity morphisms. -/
+    All five multiphysics step wrappers preserve both the exact underlying `M04` graph inside
+    `m177_CircuitGraphECat` and discrete Green-Gauss coboundary-divergence orthogonality
+    (`⟨d⁰ φ, i⟩_E = ⟨φ, ∂₁ i⟩_V`) across the mapped `m177_CircuitGraphObj`. -/
 theorem b01_circuitGraph_wrapper_roundtrip {F : Type u} [OrderedField F]
     {V E T K_mos M N_yee : Nat} {G : CircuitGraph V E}
     (s07 : MidpointSimulatorStep (F := F) G)
     (s16 : UnifiedElectromagneticStep (F := F) (T := T) G)
     (s20 : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G)
     (s23 : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
-    (s26 : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
-    b01_midpointStep_to_GraphObj s07 = b01_toCircuitGraphObj G ∧
-    b01_unifiedEMStep_to_GraphObj s16 = b01_toCircuitGraphObj G ∧
-    b01_grandUnifiedStep_to_GraphObj s20 = b01_toCircuitGraphObj G ∧
-    b01_completeETMStep_to_GraphObj s23 = b01_toCircuitGraphObj G ∧
-    b01_universalQETMStep_to_GraphObj s26 = b01_toCircuitGraphObj G :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+    (s26 : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
+    (phi : Fin V → F) (i : Fin E → F) :
+    (b01_midpointStep_to_GraphObj s07 = b01_toCircuitGraphObj G ∧
+      dot (coboundary (b01_midpointStep_to_GraphObj s07).graph phi) i =
+        dot phi (divergence (b01_midpointStep_to_GraphObj s07).graph i)) ∧
+    (b01_unifiedEMStep_to_GraphObj s16 = b01_toCircuitGraphObj G ∧
+      dot (coboundary (b01_unifiedEMStep_to_GraphObj s16).graph phi) i =
+        dot phi (divergence (b01_unifiedEMStep_to_GraphObj s16).graph i)) ∧
+    (b01_grandUnifiedStep_to_GraphObj s20 = b01_toCircuitGraphObj G ∧
+      dot (coboundary (b01_grandUnifiedStep_to_GraphObj s20).graph phi) i =
+        dot phi (divergence (b01_grandUnifiedStep_to_GraphObj s20).graph i)) ∧
+    (b01_completeETMStep_to_GraphObj s23 = b01_toCircuitGraphObj G ∧
+      dot (coboundary (b01_completeETMStep_to_GraphObj s23).graph phi) i =
+        dot phi (divergence (b01_completeETMStep_to_GraphObj s23).graph i)) ∧
+    (b01_universalQETMStep_to_GraphObj s26 = b01_toCircuitGraphObj G ∧
+      dot (coboundary (b01_universalQETMStep_to_GraphObj s26).graph phi) i =
+        dot phi (divergence (b01_universalQETMStep_to_GraphObj s26).graph i)) := by
+  have hgg := discrete_green_gauss G phi i
+  exact ⟨⟨rfl, hgg⟩, ⟨rfl, hgg⟩, ⟨rfl, hgg⟩, ⟨rfl, hgg⟩, ⟨rfl, hgg⟩⟩
 
 /-! ### Part 2: Non-Ordered Discrete Green-Gauss, Faraday-Tellegen & KCL Naturality -/
 

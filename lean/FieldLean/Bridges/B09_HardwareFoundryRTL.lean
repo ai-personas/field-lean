@@ -38,7 +38,8 @@ NLDM/OCV STA, balanced `H`-tree/DME CTS & mixed-signal GDSII) directly into
      5-point closed-box translation invariance!
   4. General `m177_FieldHom` STA Slack Preservation & Wave 1 Single-SKU Cauer Compiler (`B09.6`):
      Couples `compileRationalToSingleSku_sound_and_complete` with STA slack invariance under
-     ANY general field homomorphism `φ : m177_FieldHom (ComplexExt F) (ComplexExt F)` and
+     ANY general field homomorphism `φ : m177_FieldHom (ComplexExt F) (ComplexExt F)` (generalizing
+     the identity `m177_FieldHom` instantiation used in `B09.4`) and
      balanced `H`-tree zero-skew closure!
 
 Axioms: ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).

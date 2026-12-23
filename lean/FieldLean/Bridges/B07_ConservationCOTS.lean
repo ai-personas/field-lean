@@ -19,7 +19,8 @@ DEFECT & TELLEGEN COHOMOLOGY, PLUS WAVE-13 COTS GYRATOR CLOCKS (`M161–M174`)
 /-- **Theorem B07.1 (`b07_conservation_breaking_adjoint_defect_unification`)**:
     Unifies Wave-12's non-unit branch-gain KCL anomaly (`M153` `m153_global_gain_kcl_anomaly_identity`
     and `m153_single_branch_kcl_conservation_iff_unit_gain`) directly with `UniversalMath`'s
-    system-agnostic `univ_ring_green_gauss_tellegen` and `univ_ring_adjoint_defect_dichotomy`
+    system-agnostic `univ_ring_green_gauss_tellegen` and bilinear adjoint-defect residual
+    decomposition `univ_ring_adjoint_defect_dichotomy` (`⟨L J, φ⟩ = ⟨J, L* φ⟩ + (⟨L J, φ⟩ - ⟨J, L* φ⟩)`)
     across `GF5`, `ComplexExt F`, and `OrderedField F`, and connects `M166`'s lossless
     gyrator-clock zero-power theorem (`m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear`)
     directly to `m177_nPortGyratorBank`! -/
