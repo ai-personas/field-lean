@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   fast-static-guard:
-    name: "Fast Static Guard (16-Rule Lexer, Zero Binaries, Zero-Postulation & Archival Contract)"
+    name: "Fast Static Guard (17-Rule Lexer, Zero Binaries, Zero-Postulation & Archival Contract)"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -54,7 +54,7 @@ jobs:
       - name: Install PyYAML for citation contract check
         run: python3 -m pip install --quiet pyyaml
 
-      - name: Static 16-rule anti-cheat, zero-binary, zero-postulation, and citation contract guard
+      - name: Static 17-rule anti-cheat, zero-binary, zero-postulation, and citation contract guard
         run: |
           python3 - << 'EOF'
           import importlib.util, pathlib, re, subprocess, sys
@@ -91,8 +91,10 @@ jobs:
               "#exit premature abort": r"^\s*#exit\b",
               "linter suppression": r"\bset_option\s+linter\.[A-Za-z0-9_.]+\s+false\b",
               "partial def": r"\bpartial\s+def\b",
+              "stray #print axioms in library": r"^\s*#print\s+axioms\b",
           }
           allow_partial = {"lean/FieldLean/Discovery.lean"}
+          allow_print_axioms = {"lean/FieldLean/FrontierAxiomAudit.lean"}
           bad = []
           lean_files = sorted(lean_dir.rglob("*.lean"))
           assert lean_files, "No .lean files found under lean/"
@@ -102,13 +104,15 @@ jobs:
               for label, pat in forbidden.items():
                   if label == "partial def" and rel in allow_partial:
                       continue
+                  if label == "stray #print axioms in library" and rel in allow_print_axioms:
+                      continue
                   for m in re.finditer(pat, stripped, re.M):
                       bad.append((rel, stripped.count("\n", 0, m.start()) + 1, label))
           if bad:
               for f, ln, r in bad:
                   print(f"FAIL: {f}:{ln}: {r}")
               sys.exit(1)
-          print(f"Static guard passed: 0 forbidden binaries, {len(lean_files)} canonical .lean files clean (16 rules).")
+          print(f"Static guard passed: 0 forbidden binaries, {len(lean_files)} canonical .lean files clean (17 rules).")
           EOF
           python3 scripts/sync_and_verify_extracts.py
           python3 scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic

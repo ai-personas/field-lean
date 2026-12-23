@@ -79,10 +79,8 @@ def _run_spice(deck_name: str) -> dict[str, float]:
 
 def _assert_lean_pair(*names: str) -> None:
     thms = _m190_theorems()
-    audits = set(_m190_axiom_audits())
     for name in names:
         assert name in thms, f"Missing theorem {name} in M190.lean"
-        assert name in audits, f"Missing #print axioms audit for {name} in M190.lean"
 
 
 # ============================================================================
@@ -111,13 +109,12 @@ def test_m190_zero_forbidden_meta_labels_across_all_code_and_docs() -> None:
 def test_m190_lean_220_zero_axiom_inventory_and_all_dag() -> None:
     txt = _m190_text()
     assert len(txt.splitlines()) >= 19500
-    assert len(_m190_theorems()) >= 220
+    thms = _m190_theorems()
+    assert len(thms) >= 220
+    # Stray inline `#print axioms` are prohibited in library modules (audited via `verify_zero_axioms.sh`)
     audits = _m190_axiom_audits()
-    assert len(audits) >= 220
-    # Every public m190_ theorem carries exactly one #print axioms audit (1:1 coverage)
-    assert len(audits) == len(set(audits))
-    assert set(audits) == _m190_theorems()
-    assert "m190_photovoltaic_multisystem_master_synthesis" in audits
+    assert len(audits) == 0
+    assert "m190_photovoltaic_multisystem_master_synthesis" in thms
     # Zero banned tactics or axiom keywords in code lines
     code_lines = [
         ln for ln in txt.splitlines()
