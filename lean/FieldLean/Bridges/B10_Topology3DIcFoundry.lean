@@ -810,59 +810,8 @@ theorem b10s01_cx_esr_preabsorbed_duality {F : Type u} [OF : OrderedField F]
         OF.neg_add_cancel]
   rw [hre, him]
 
--- GF5 field instance for Galois-imaginary self-dual fixed point
-def b10s01_gf5Add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def b10s01_gf5Neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def b10s01_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def b10s01_gf5Inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-def b10s01_gf5Field : NonOrderedField GF5 where
-  add := b10s01_gf5Add
-  neg := b10s01_gf5Neg
-  sub := fun a b => b10s01_gf5Add a (b10s01_gf5Neg b)
-  mul := b10s01_gf5Mul
-  div := fun a b => b10s01_gf5Mul a (b10s01_gf5Inv b)
-  zero := .z0
-  one := .z1
-  inv := b10s01_gf5Inv
-  zero_ne_one := fun h => by cases h
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  add_comm := fun a b => by cases a <;> cases b <;> rfl
-  zero_add := fun a => by cases a <;> rfl
-  add_zero := fun a => by cases a <;> rfl
-  neg_add_cancel := fun a => by cases a <;> rfl
-  add_neg_cancel := fun a => by cases a <;> rfl
-  mul_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := fun a b => by cases a <;> cases b <;> rfl
-  one_mul := fun a => by cases a <;> rfl
-  mul_one := fun a => by cases a <;> rfl
-  mul_inv_cancel := fun {a} ha => by cases a with
-    | z0 => exact (ha rfl).elim
-    | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  inv_mul_cancel := fun {a} ha => by cases a with
-    | z0 => exact (ha rfl).elim
-    | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  left_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-
 -- THEOREM 11: GF5 Galois-imaginary (z2² = z4 = -z1) self-dual fixed point
+-- Uses canonical GF5 operations from Core.lean's global [NonOrderedField GF5] instance.
 -- At R0 = z1, Za = z2, Zb = z3:
 --   1. z2 * z2 = -z1 (Galois imaginary unit)
 --   2. Za * Zb = z1 = R0 * R0 (reciprocal duality)
@@ -870,9 +819,9 @@ def b10s01_gf5Field : NonOrderedField GF5 where
 --   4. H(z2, z1) = (z1 - z2) / z3 = z4 * z2 = z3
 --   5. Z_in(z2, z3, z1) = z1
 theorem b10s01_gf5_galois_self_dual_fixed_point :
-    b10s01_gf5Field.mul .z2 .z2 = b10s01_gf5Field.neg .z1 ∧
-    b10s01_gf5Field.mul .z2 .z3 = b10s01_gf5Field.mul .z1 .z1 ∧
-    b10s01_gf5Field.add .z1 .z2 = .z3 ∧
+    GF5.mul .z2 .z2 = GF5.neg .z1 ∧
+    GF5.mul .z2 .z3 = GF5.mul .z1 .z1 ∧
+    GF5.add .z1 .z2 = .z3 ∧
     (GF5.z3 ≠ GF5.z0) ∧
     b10s01_bartlettH (K := GF5) .z2 .z1 = .z3 ∧
     b10s01_bartlettZin (K := GF5) .z2 .z3 .z1 = .z1 :=
@@ -1718,38 +1667,6 @@ theorem b10s02_mim_cap_ratio_invariant {K : Type u} [NonOrderedField K]
 
 /-! #### `GF(5)` Foundry BIST Witness for Sky130 MIM P-Cell (`N_gamma=1, N_lambda=3`) -/
 
-abbrev b10s02_gf5_add : GF5 → GF5 → GF5 := GF5.add
-abbrev b10s02_gf5_neg : GF5 → GF5 := GF5.neg
-abbrev b10s02_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
-abbrev b10s02_gf5_inv : GF5 → GF5 := GF5.inv
-
-def b10s02_gf5_field : NonOrderedField GF5 where
-  zero := .z0
-  one := .z1
-  add := b10s02_gf5_add
-  sub := fun a b => b10s02_gf5_add a (b10s02_gf5_neg b)
-  neg := b10s02_gf5_neg
-  mul := b10s02_gf5_mul
-  div := fun a b => b10s02_gf5_mul a (b10s02_gf5_inv b)
-  inv := b10s02_gf5_inv
-  zero_ne_one := by intro h; cases h
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  mul_inv_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  inv_mul_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-
 /-- **Theorem 9 (`GF(5)` Foundry BIST Witness for Sky130 MIM P-Cell):**
     For unit-capacitor counts `N_gamma = 1`, `N_lambda = 3` and ANY nonzero sheet
     capacitance `c_unit ≠ 0` in `GF5`, the corner decay ratio equals `z3` (`-1/3 ≡ 3 mod 5`). -/
@@ -2025,38 +1942,6 @@ theorem b10s03_hypercube_vertex_y1_conservation (edges : List (b10s03_PiModel K)
 end NonOrderedFieldHelpers
 
 /-! #### Instantiation over `GF5` (Finite Field Witness for O'Brien-Savarino Inversion) -/
-
-abbrev b10s03_gf5_add : GF5 → GF5 → GF5 := GF5.add
-abbrev b10s03_gf5_neg : GF5 → GF5 := GF5.neg
-abbrev b10s03_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
-abbrev b10s03_gf5_inv : GF5 → GF5 := GF5.inv
-
-def b10s03_instNonOrderedFieldGF5 : NonOrderedField GF5 where
-  zero := .z0
-  one := .z1
-  inv := b10s03_gf5_inv
-  add := b10s03_gf5_add
-  neg := b10s03_gf5_neg
-  sub := fun a b => b10s03_gf5_add a (b10s03_gf5_neg b)
-  mul := b10s03_gf5_mul
-  div := fun a b => b10s03_gf5_mul a (b10s03_gf5_inv b)
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  add_comm := fun a b => by cases a <;> cases b <;> rfl
-  zero_add := fun a => by cases a <;> rfl
-  add_zero := fun a => by cases a <;> rfl
-  neg_add_cancel := fun a => by cases a <;> rfl
-  add_neg_cancel := fun a => by cases a <;> rfl
-  mul_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := fun a b => by cases a <;> cases b <;> rfl
-  one_mul := fun a => by cases a <;> rfl
-  mul_one := fun a => by cases a <;> rfl
-  mul_inv_cancel := fun {a} ha => by cases a with | z0 => exact False.elim (ha rfl) | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  inv_mul_cancel := fun {a} ha => by cases a with | z0 => exact False.elim (ha rfl) | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  left_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  zero_ne_one := fun h => GF5.noConfusion h
 
 /-- **Theorem 1c**: Concrete `GF5` instance of O'Brien-Savarino Pi-model inversion. -/
 theorem b10s03_obrienSavarino_gf5_witness :
@@ -3200,33 +3085,7 @@ private theorem b10s05_of_sq_nonneg {F : Type u} [OF : OrderedField F] (a : F) :
     rw [b10s05_of_neg_mul_neg a a] at hsq
     exact hsq
 
-/-! ### Explicit `GF5` Arithmetic & Core Ring Instance -/
-
-abbrev b10s05_gf5_add : GF5 → GF5 → GF5 := GF5.add
-abbrev b10s05_gf5_neg : GF5 → GF5 := GF5.neg
-abbrev b10s05_gf5_sub : GF5 → GF5 → GF5 := GF5.sub
-abbrev b10s05_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
-
-def b10s05_GF5_CommRingCore : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := b10s05_gf5_add
-  neg := b10s05_gf5_neg
-  sub := b10s05_gf5_sub
-  mul := b10s05_gf5_mul
-  sub_def _ _ := rfl
-  add_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  add_comm a b := by cases a <;> cases b <;> rfl
-  zero_add a := by cases a <;> rfl
-  add_zero a := by cases a <;> rfl
-  neg_add_cancel a := by cases a <;> rfl
-  add_neg_cancel a := by cases a <;> rfl
-  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm a b := by cases a <;> cases b <;> rfl
-  one_mul a := by cases a <;> rfl
-  mul_one a := by cases a <;> rfl
-  left_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
+/-! ### Explicit `GF5` Arithmetic uses canonical `univGF5CommRingCore` from `UniversalMath.lean` -/
 
 /-! ## Section 1: N-Loop Brunnian Interlock <-> Boolean Quorum Gate (M191.T05/T15 <-> M188) -/
 
@@ -3482,7 +3341,7 @@ def b10s05_gf5_isOn : GF5 → Bool
 
 /-- **Theorem 5 (Concrete 4-Loop `GF5` Boolean Quorum Certificate)**. -/
 theorem b10s05_brunnian_interlock_gf5_cert :
-    let C := b10s05_GF5_CommRingCore
+    let C := univGF5CommRingCore
     let closed : List GF5 := [.z1, .z2, .z3, .z4]
     let opened : List GF5 := [.z1, .z2, .z0, .z4]
     b10s05_brunnianEnergy C .z1 closed = .z4 ∧
@@ -6847,53 +6706,27 @@ theorem b10s10_spef_thue_morse_skew_zero (R_drv c0 c1 dV : R) :
 end B10S10SpefThueMorse
 
 -- ============================================================================
--- SECTION 4: CONCRETE GF5 FOUNDRY BIST INSTANCE (KERNEL-CHECKED)
+-- SECTION 4: CONCRETE GF5 FOUNDRY BIST INSTANCE (USES univGF5CommRingCore)
 -- ============================================================================
-
-abbrev b10s10_gf5_add : GF5 → GF5 → GF5 := GF5.add
-abbrev b10s10_gf5_neg : GF5 → GF5 := GF5.neg
-abbrev b10s10_gf5_sub : GF5 → GF5 → GF5 := GF5.sub
-abbrev b10s10_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
-
-def b10s10_gf5_ring : m177_CommRingCore GF5 where
-  zero := .z0
-  one  := .z1
-  add  := b10s10_gf5_add
-  neg  := b10s10_gf5_neg
-  sub  := b10s10_gf5_sub
-  mul  := b10s10_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm  := by intro a b; cases a <;> cases b <;> rfl
-  zero_add  := by intro a; cases a <;> rfl
-  add_zero  := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm  := by intro a b; cases a <;> cases b <;> rfl
-  one_mul   := by intro a; cases a <;> rfl
-  mul_one   := by intro a; cases a <;> rfl
-  left_distrib  := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
 
 /-- **Theorem 10 (`b10s10_gf5_foundry_bist_spef`)**:
 Concrete `GF5` foundry BIST check for `M189` `SPEF` delay skew:
 (a) Untwisted TSV satisfies `4*c0 + 6*c1 = 4*c0 + c1` in `GF5`;
 (b) 4-tier Thue-Morse TSV achieves exact `GF5.z0` (`0.000 ps`) skew for all `R_drv, c0, c1, dV`. -/
 theorem b10s10_gf5_foundry_bist_spef (R_drv c0 c1 dV : GF5) :
-    b10s10_spef_skew4 b10s10_gf5_ring R_drv c0 c1 dV .z1 .z1 .z1 .z1 =
-      b10s10_gf5_mul (b10s10_gf5_mul R_drv
-        (b10s10_gf5_add (b10s10_gf5_mul .z4 c0) c1)) dV ∧
-    b10s10_spef_skew4 b10s10_gf5_ring R_drv c0 c1 dV
-      .z1 (b10s10_gf5_neg .z1) (b10s10_gf5_neg .z1) .z1 = .z0 := by
+    b10s10_spef_skew4 univGF5CommRingCore R_drv c0 c1 dV .z1 .z1 .z1 .z1 =
+      GF5.mul (GF5.mul R_drv
+        (GF5.add (GF5.mul .z4 c0) c1)) dV ∧
+    b10s10_spef_skew4 univGF5CommRingCore R_drv c0 c1 dV
+      .z1 (GF5.neg .z1) (GF5.neg .z1) .z1 = .z0 := by
   refine ⟨?_, ?_⟩
-  · have h := b10s10_spef_untwisted_skew b10s10_gf5_ring R_drv c0 c1 dV
-    have h4 : b10s10_cr_nat_four b10s10_gf5_ring = .z4 := rfl
-    have h6 : b10s10_cr_nat_six b10s10_gf5_ring = .z1 := rfl
-    have h1 : b10s10_gf5_ring.mul .z1 c1 = c1 := b10s10_gf5_ring.one_mul c1
+  · have h := b10s10_spef_untwisted_skew univGF5CommRingCore R_drv c0 c1 dV
+    have h4 : b10s10_cr_nat_four univGF5CommRingCore = .z4 := rfl
+    have h6 : b10s10_cr_nat_six univGF5CommRingCore = .z1 := rfl
+    have h1 : univGF5CommRingCore.mul .z1 c1 = c1 := univGF5CommRingCore.one_mul c1
     rw [h4, h6, h1] at h
     exact h
-  · exact b10s10_spef_thue_morse_skew_zero b10s10_gf5_ring R_drv c0 c1 dV
+  · exact b10s10_spef_thue_morse_skew_zero univGF5CommRingCore R_drv c0 c1 dV
 
 -- ============================================================================
 -- ZERO-AXIOM VERIFICATION
@@ -7140,23 +6973,39 @@ theorem b10_w3_cell24_self_dual_routing_bridge :
    W1A7.cell24_dualMap_preserves_edges,
    W1A7.cell24_H2_inner_product⟩
 
-private def b10_w3_fin13 : List (Fin 13) :=
-  [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩,
-   ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩,
-   ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩,
-   ⟨12, by decide⟩]
-
-theorem b10_w3_pg23_tsv_incidence_bridge :
-    b10_w3_fin13.length = 13 ∧
-    b10_w3_fin13.all (fun l => W1A7.pg23PointsOnLine l == 4) = true ∧
-    b10_w3_fin13.all (fun p => W1A7.pg23LinesThroughPoint p == 4) = true ∧
-    b10_w3_fin13.all (fun p1 =>
-      b10_w3_fin13.all (fun p2 =>
+/-- **PG(2,3) & Parametric PG(2,K) TSV Incidence Bridge**:
+    1. Finite `PG(2,3)` incidence regularity (`13` points/lines, `4` points per line, `4` lines per
+       point, unique common line/point for every distinct pair) directly via `M192` (`W1A7.pg23_*`);
+    2. Parametric projective-plane line uniqueness `W1A7.pg2_unique_line_through_distinct_points`
+       over any `[NonOrderedField K] [DecidableEq K]`;
+    3. TSV quadrupole capacitive and inductive crosstalk cancellation over any commutative ring `CR`. -/
+theorem b10_w3_pg23_tsv_incidence_bridge
+    {K : Type u} [NonOrderedField K] [DecidableEq K]
+    (p q l : W1A7.PGVec3 K)
+    (hp : W1A7.pgNonZero p) (hq : W1A7.pgNonZero q) (hl : W1A7.pgNonZero l)
+    (hindep : ¬ W1A7.pgEquiv p q)
+    (hpl : W1A7.pgIncident p l) (hql : W1A7.pgIncident q l)
+    {R : Type u} (CR : m177_CommRingCore R)
+    (Cd Co Md Mo vap vam diap diam : R) :
+    (List.finRange 13).length = 13 ∧
+    (List.finRange 13).all (fun l0 => W1A7.pg23PointsOnLine l0 == 4) = true ∧
+    (List.finRange 13).all (fun p0 => W1A7.pg23LinesThroughPoint p0 == 4) = true ∧
+    (List.finRange 13).all (fun p1 =>
+      (List.finRange 13).all (fun p2 =>
         if p1.val == p2.val then true else W1A7.pg23CommonLines p1 p2 == 1)) = true ∧
-    b10_w3_fin13.all (fun l1 =>
-      b10_w3_fin13.all (fun l2 =>
-        if l1.val == l2.val then true else W1A7.pg23CommonPoints l1 l2 == 1)) = true :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+    (List.finRange 13).all (fun l1 =>
+      (List.finRange 13).all (fun l2 =>
+        if l1.val == l2.val then true else W1A7.pg23CommonPoints l1 l2 == 1)) = true ∧
+    W1A7.pgEquiv (W1A7.pgCross p q) l ∧
+    (t10_tsv_cap_xtalk CR Cd Co vap vam = CR.zero ∧
+     t10_tsv_ind_xtalk CR Md Mo diap diam = CR.zero) :=
+  ⟨List.length_finRange 13,
+   W1A7.pg23_every_line_has_4_points,
+   W1A7.pg23_every_point_has_4_lines,
+   W1A7.pg23_unique_line_through_pair,
+   W1A7.pg23_unique_point_of_intersection,
+   W1A7.pg2_unique_line_through_distinct_points p q l hp hq hl hindep hpl hql,
+   t10_tsv_quadrupole_crosstalk_zero CR Cd Co Md Mo vap vam diap diam⟩
 
 theorem b10_w3_haah_torus_tsv_syndrome_bridge :
     (∀ (Lx Ly Lz : Nat) (s : W1A7.F2Torus), W1A7.IsPeriodic Lx Ly Lz s →
