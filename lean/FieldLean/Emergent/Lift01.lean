@@ -1,6 +1,7 @@
 import FieldLean.Core
 import FieldLean.Categorical
 import FieldLean.UniversalMath
+import FieldLean.AlgebraStd
 import FieldLean.DiscoveredTheorems
 
 set_option autoImplicit false
@@ -22,52 +23,11 @@ universe u
 --            + 13 OrderedField Ring Projections)
 -- ============================================================================
 
-abbrev lift01_ring_add_assoc {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.add (C.add a b) c = C.add a (C.add b c) :=
-  C.add_assoc a b c
 
-abbrev lift01_ring_add_comm {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add a b = C.add b a :=
-  C.add_comm a b
-
-abbrev lift01_ring_zero_add {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.add C.zero a = a :=
-  C.zero_add a
-
-abbrev lift01_ring_add_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.add a C.zero = a :=
-  C.add_zero a
-
-abbrev lift01_ring_neg_add_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.add (C.neg a) a = C.zero :=
-  C.neg_add_cancel a
-
-abbrev lift01_ring_add_neg_cancel {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.add a (C.neg a) = C.zero :=
-  C.add_neg_cancel a
-
-abbrev lift01_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.sub a b = C.add a (C.neg b) :=
-  C.sub_def a b
-
-abbrev lift01_ring_add_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) :=
-  C.right_distrib a b c
-
-theorem lift01_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
-    {a b c : R} (h : C.add a b = C.add a c) : b = c := by
-  calc
-    b = C.add C.zero b := (C.zero_add b).symm
-    _ = C.add (C.add (C.neg a) a) b := by rw [C.neg_add_cancel]
-    _ = C.add (C.neg a) (C.add a b) := C.add_assoc (C.neg a) a b
-    _ = C.add (C.neg a) (C.add a c) := by rw [h]
-    _ = C.add (C.add (C.neg a) a) c := (C.add_assoc (C.neg a) a c).symm
-    _ = C.add C.zero c := by rw [C.neg_add_cancel]
-    _ = c := C.zero_add c
 
 theorem lift01_ring_add_right_cancel {R : Type u} (C : m177_CommRingCore R)
     {a b c : R} (h : C.add a c = C.add b c) : a = b := by
-  apply lift01_ring_add_left_cancel C (a := c)
+  apply AlgebraStd.Ring.add_left_cancel C (a := c)
   rw [C.add_comm c a, C.add_comm c b]
   exact h
 
@@ -76,26 +36,20 @@ theorem lift01_ring_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
   apply lift01_ring_add_right_cancel C (c := b)
   rw [h, C.neg_add_cancel]
 
-theorem lift01_ring_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero :=
-  (lift01_ring_eq_neg_of_add_eq_zero C (C.add_zero C.zero)).symm
 
-theorem lift01_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a :=
-  (lift01_ring_eq_neg_of_add_eq_zero C (C.add_neg_cancel a)).symm
 
 theorem lift01_ring_eq_zero_of_neg_eq_zero {R : Type u} (C : m177_CommRingCore R)
     {a : R} (h : C.neg a = C.zero) : a = C.zero := by
   calc
-    a = C.neg (C.neg a) := (lift01_ring_neg_neg C a).symm
+    a = C.neg (C.neg a) := (AlgebraStd.Ring.neg_neg C a).symm
     _ = C.neg C.zero := by rw [h]
-    _ = C.zero := lift01_ring_neg_zero C
+    _ = C.zero := AlgebraStd.Ring.neg_zero C
 
 theorem lift01_ring_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a C.zero = a := by
-  rw [C.sub_def, lift01_ring_neg_zero C, C.add_zero]
+  rw [C.sub_def, AlgebraStd.Ring.neg_zero C, C.add_zero]
 
-abbrev lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private theorem lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
   rw [C.sub_def, C.add_neg_cancel]
 
@@ -119,19 +73,14 @@ theorem lift01_ring_add_add_add_comm {R : Type u} (C : m177_CommRingCore R) (a b
     _ = C.add a (C.add c (C.add b d)) := by rw [C.add_assoc c b d]
     _ = C.add (C.add a c) (C.add b d) := (C.add_assoc a c (C.add b d)).symm
 
-theorem lift01_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  symm
-  apply lift01_ring_eq_neg_of_add_eq_zero C
-  rw [lift01_ring_add_add_add_comm C, C.neg_add_cancel, C.neg_add_cancel, C.add_zero]
 
 theorem lift01_ring_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.neg (C.sub a b) = C.sub b a := by
-  rw [C.sub_def, C.sub_def, lift01_ring_neg_add C, lift01_ring_neg_neg C, C.add_comm]
+  rw [C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add C, AlgebraStd.Ring.neg_neg C, C.add_comm]
 
 theorem lift01_ring_sub_add_sub_comm {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.add (C.sub a b) (C.sub c d) = C.sub (C.add a c) (C.add b d) := by
-  rw [C.sub_def, C.sub_def, C.sub_def, lift01_ring_add_add_add_comm C, lift01_ring_neg_add C]
+  rw [C.sub_def, C.sub_def, C.sub_def, lift01_ring_add_add_add_comm C, AlgebraStd.Ring.neg_add C]
 
 theorem lift01_ring_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add (C.sub a b) b = a := by
@@ -192,35 +141,35 @@ structure lift01_RingLawBundle {R : Type u} (C : m177_CommRingCore R) : Prop whe
 theorem lift01_ring_law_bundle {R : Type u} (C : m177_CommRingCore R) :
     lift01_RingLawBundle C where
   add_add_add_comm := lift01_ring_add_add_add_comm C
-  add_assoc := lift01_ring_add_assoc C
-  add_comm := lift01_ring_add_comm C
-  add_left_cancel := lift01_ring_add_left_cancel C
-  add_mul := lift01_ring_add_mul C
-  add_neg_cancel := lift01_ring_add_neg_cancel C
+  add_assoc := C.add_assoc
+  add_comm := C.add_comm
+  add_left_cancel := AlgebraStd.Ring.add_left_cancel C
+  add_mul := C.right_distrib
+  add_neg_cancel := C.add_neg_cancel
   add_right_cancel := lift01_ring_add_right_cancel C
   add_sub_assoc := lift01_ring_add_sub_assoc C
   add_sub_cancel := lift01_ring_add_sub_cancel C
-  add_zero := lift01_ring_add_zero C
+  add_zero := C.add_zero
   eq_neg_of_add_eq_zero := lift01_ring_eq_neg_of_add_eq_zero C
   eq_zero_of_neg_eq_zero := lift01_ring_eq_zero_of_neg_eq_zero C
   left_distrib := C.left_distrib
   mul_assoc := C.mul_assoc
   mul_comm := C.mul_comm
   mul_one := C.mul_one
-  neg_add := lift01_ring_neg_add C
-  neg_add_cancel := lift01_ring_neg_add_cancel C
-  neg_neg := lift01_ring_neg_neg C
+  neg_add := AlgebraStd.Ring.neg_add C
+  neg_add_cancel := C.neg_add_cancel
+  neg_neg := AlgebraStd.Ring.neg_neg C
   neg_sub := lift01_ring_neg_sub C
-  neg_zero := lift01_ring_neg_zero C
+  neg_zero := AlgebraStd.Ring.neg_zero C
   one_mul := C.one_mul
   sub_add_cancel := lift01_ring_sub_add_cancel C
   sub_add_sub_cancel := lift01_ring_sub_add_sub_cancel C
   sub_add_sub_comm := lift01_ring_sub_add_sub_comm C
-  sub_eq_add_neg := lift01_ring_sub_eq_add_neg C
+  sub_eq_add_neg := C.sub_def
   sub_eq_zero_iff := lift01_ring_sub_eq_zero_iff C
   sub_self := lift01_ring_sub_self C
   sub_zero := lift01_ring_sub_zero C
-  zero_add := lift01_ring_zero_add C
+  zero_add := C.zero_add
 
 -- Explicit instantiations across NonOrderedField K, GF5, m186d_Jet2 R, m186d_Jet2 GF5
 
@@ -267,7 +216,7 @@ private theorem lift01_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
       C.add (C.mul a C.zero) C.zero = C.mul a C.zero := C.add_zero _
       _ = C.mul a (C.add C.zero C.zero) := by rw [C.add_zero]
       _ = C.add (C.mul a C.zero) (C.mul a C.zero) := C.left_distrib a C.zero C.zero
-  exact (lift01_ring_add_left_cancel C h).symm
+  exact (AlgebraStd.Ring.add_left_cancel C h).symm
 
 private theorem lift01_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
     (0 : K) * a = 0 := by
@@ -666,35 +615,9 @@ def lift_orderedFieldToNonOrderedField (F : Type u) [OrderedField F] : NonOrdere
   left_distrib := OrderedField.left_distrib
   right_distrib := OrderedField.right_distrib
 
-theorem lift_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  have h : C.add (C.mul a C.zero) C.zero = C.add (C.mul a C.zero) (C.mul a C.zero) := by
-    calc C.add (C.mul a C.zero) C.zero
-        = C.mul a C.zero := C.add_zero _
-      _ = C.mul a (C.add C.zero C.zero) := by rw [C.add_zero]
-      _ = C.add (C.mul a C.zero) (C.mul a C.zero) := C.left_distrib a C.zero C.zero
-  exact (lift01_ring_add_left_cancel C h).symm
-
-theorem lift_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm, lift_ring_mul_zero]
-
 theorem lift_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
   rw [C.sub_def, C.add_neg_cancel]
-
-theorem lift_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  apply lift01_ring_eq_neg_of_add_eq_zero C
-  rw [← C.right_distrib, C.neg_add_cancel, lift_ring_zero_mul]
-
-theorem lift_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  rw [C.mul_comm, lift_ring_neg_mul, C.mul_comm]
-
-theorem lift_ring_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) (C.neg b) = C.mul a b := by
-  rw [lift_ring_neg_mul, lift_ring_mul_neg, lift01_ring_neg_neg]
 
 -- ============================================================================
 -- Genuine Order-Free Polynomial & Circuit Algebraic Lifts
@@ -714,7 +637,7 @@ theorem lift01_tellegen_inner_product_orthogonality {R : Type u} (C : m177_CommR
     (h_kcl : C.add i1 i2 = C.zero)
     (h_kvl : v1 = v2) :
     C.add (C.mul v1 i1) (C.mul v2 i2) = C.zero := by
-  rw [h_kvl, ← C.left_distrib, h_kcl, lift_ring_mul_zero]
+  rw [h_kvl, ← C.left_distrib, h_kcl, AlgebraStd.Ring.mul_zero]
 
 /-- Boucherot reactive power duality over any commutative ring `C`:
     if `qL + qC = 0`, then total apparent-power squared `(p^2 + (qL + qC)^2)` collapses
@@ -724,7 +647,7 @@ theorem lift01_boucherot_reactive_power_duality {R : Type u} (C : m177_CommRingC
     C.add (C.mul p p) (C.mul (C.add qL qC) (C.add qL qC)) = C.mul p p ∧
     C.mul v (C.add iL iC) = C.add (C.mul v iL) (C.mul v iC) := by
   refine ⟨?_, C.left_distrib v iL iC⟩
-  rw [h_res, lift_ring_mul_zero, C.add_zero]
+  rw [h_res, AlgebraStd.Ring.mul_zero, C.add_zero]
 
 /-- Cayley `S ↔ Z` bilinear transform involution over any `NonOrderedField K`:
     given `S = (Z - Z0) / (Z + Z0)` with `Z + Z0 ≠ 0`, `1 - S ≠ 0`, and
@@ -762,14 +685,14 @@ theorem lift01_cayley_bilinear_transform_involution {K : Type u} [NonOrderedFiel
           NonOrderedField.right_distrib _ _ _
       _ = (Z + Z0) + -(Z - Z0) := by
           have hnm : (-((Z - Z0) / (Z + Z0))) * (Z + Z0) = -(((Z - Z0) / (Z + Z0)) * (Z + Z0)) :=
-            lift_ring_neg_mul CK _ _
+            AlgebraStd.Ring.neg_mul CK _ _
           rw [NonOrderedField.one_mul, hnm, hS_mul]
       _ = (Z + Z0) + (-Z + Z0) := by
           congr 1
-          have hnn : -(-Z0) = Z0 := lift01_ring_neg_neg CK Z0
+          have hnn : -(-Z0) = Z0 := AlgebraStd.Ring.neg_neg CK Z0
           calc -(Z - Z0) = -Z + -(-Z0) := by
                 rw [NonOrderedField.sub_def]
-                exact lift01_ring_neg_add CK Z (-Z0)
+                exact AlgebraStd.Ring.neg_add CK Z (-Z0)
             _ = -Z + Z0 := by rw [hnn]
       _ = (Z + (-Z)) + (Z0 + Z0) := lift01_ring_add_add_add_comm CK Z Z0 (-Z) Z0
       _ = Z0 + Z0 := by rw [NonOrderedField.add_neg_cancel, NonOrderedField.zero_add]
@@ -802,7 +725,7 @@ theorem lift01_cayley_bilinear_transform_involution {K : Type u} [NonOrderedFiel
   · intro h_zero
     have hprod0 : (NonOrderedField.one + NonOrderedField.one) * Z0 = NonOrderedField.zero := by
       have hzmul : NonOrderedField.zero * (Z + Z0) = NonOrderedField.zero :=
-        lift_ring_zero_mul CK (Z + Z0)
+        AlgebraStd.Ring.zero_mul CK (Z + Z0)
       rw [← h1mS, h_zero, hzmul]
     have hZ0_zero : Z0 = NonOrderedField.zero := by
       calc Z0 = NonOrderedField.one * Z0 := (NonOrderedField.one_mul _).symm
@@ -814,7 +737,7 @@ theorem lift01_cayley_bilinear_transform_involution {K : Type u} [NonOrderedFiel
             NonOrderedField.mul_assoc _ _ _
         _ = NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) *
               NonOrderedField.zero := by rw [hprod0]
-        _ = NonOrderedField.zero := lift_ring_mul_zero CK _
+        _ = NonOrderedField.zero := AlgebraStd.Ring.mul_zero CK _
     exact h_z0 hZ0_zero
 
 /-- `2×2` ABCD cascade determinant conservation over any commutative ring `C`:
@@ -888,8 +811,8 @@ theorem lift01_abcd_cascade_det_conservation {R : Type u} (C : m177_CommRingCore
             (C.add (C.mul (C.mul a1 d1) (C.mul b2 c2)) (C.mul (C.mul b1 c1) (C.mul a2 d2))) := by
     rw [C.sub_def (C.mul a1 d1), C.sub_def (C.mul a2 d2),
         C.right_distrib, C.left_distrib, C.left_distrib,
-        lift_ring_neg_mul, lift_ring_mul_neg, lift_ring_neg_mul_neg,
-        C.sub_def, lift01_ring_neg_add,
+        AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg, AlgebraStd.Ring.neg_mul_neg,
+        C.sub_def, AlgebraStd.Ring.neg_add,
         C.add_comm (C.neg (C.mul (C.mul b1 c1) (C.mul a2 d2))) (C.mul (C.mul b1 c1) (C.mul b2 c2))]
     exact lift01_ring_add_add_add_comm C _ _ _ _
   dsimp only
@@ -953,11 +876,11 @@ theorem lift_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
 
 theorem lift_ring_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def, C.left_distrib, lift_ring_mul_neg, ← C.sub_def]
+  rw [C.sub_def, C.left_distrib, AlgebraStd.Ring.mul_neg, ← C.sub_def]
 
 theorem lift_ring_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [C.sub_def, C.right_distrib, lift_ring_neg_mul, ← C.sub_def]
+  rw [C.sub_def, C.right_distrib, AlgebraStd.Ring.neg_mul, ← C.sub_def]
 
 private theorem lift_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) (h : ∀ i, f i = g i) :
@@ -1000,11 +923,11 @@ private theorem lift_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
   induction n with
   | zero =>
     show C.zero = C.neg C.zero
-    exact (lift01_ring_neg_zero C).symm
+    exact (AlgebraStd.Ring.neg_zero C).symm
   | succ k ih =>
     show C.add (univRingFinSum C k (fun i => C.neg (f i.castSucc))) (C.neg (f (Fin.last k))) =
          C.neg (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
-    rw [ih, lift01_ring_neg_add]
+    rw [ih, AlgebraStd.Ring.neg_add]
 
 private theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
@@ -1020,7 +943,7 @@ theorem lift_finSum_mul_left {R : Type u} (C : m177_CommRingCore R) (n : Nat)
   induction n with
   | zero =>
     show C.zero = C.mul c C.zero
-    exact (lift_ring_mul_zero C c).symm
+    exact (AlgebraStd.Ring.mul_zero C c).symm
   | succ k ih =>
     show C.add (univRingFinSum C k (fun i => C.mul c (f i.castSucc))) (C.mul c (f (Fin.last k))) =
          C.mul c (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))

@@ -37,10 +37,10 @@ Zero-axiom formalization unifying:
 -- ============================================================================
 
 private theorem cross03_mul_zero {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul a CR.zero = CR.zero := lift_ring_mul_zero CR a
+    CR.mul a CR.zero = CR.zero := AlgebraStd.Ring.mul_zero CR a
 
 private theorem cross03_zero_mul {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul CR.zero a = CR.zero := lift_ring_zero_mul CR a
+    CR.mul CR.zero a = CR.zero := AlgebraStd.Ring.zero_mul CR a
 
 private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCore R)
     {a b : R} (h : CR.add a b = CR.zero) : CR.neg a = b := by
@@ -50,13 +50,13 @@ private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCo
   exact h1.symm
 
 private theorem cross03_neg_neg {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.neg (CR.neg a) = a := lift01_ring_neg_neg CR a
+    CR.neg (CR.neg a) = a := AlgebraStd.Ring.neg_neg CR a
 
 private theorem cross03_neg_add {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := lift01_ring_neg_add CR a b
+    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := AlgebraStd.Ring.neg_add CR a b
 
 private theorem cross03_mul_neg {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := lift_ring_mul_neg CR a b
+    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := AlgebraStd.Ring.mul_neg CR a b
 
 private theorem cross03_mul_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
     CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := lift_ring_mul_sub CR a b c

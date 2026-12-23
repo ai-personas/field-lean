@@ -1493,7 +1493,7 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
             · exact OrderedField.lt_trans hl h23
             · rwa [← he] at h23
           exact False.elim (m182_rat_not_lt_of_le hcsq hlt_sq)
-    exact m182_rat_le_trans hbound (m182_rat_add_le_add_left (invSucc_le_invSucc (by omega : k ≤ m)) 1)
+    exact m182_rat_le_trans hbound (m182_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) 1)
   have hge : realNeg realOne ≤ᵣ x := by
     intro k
     let m := 2 * k + 1
@@ -1532,12 +1532,11 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
           exact False.elim (m182_rat_not_lt_of_le hcsq hlt_sq)
     have hneg_le : -1 ≤ c + e := by
       have ht := m182_rat_add_le_add_left hbound c
-      rw [neg_add_cancel, add_comm c (1 + e), add_assoc, add_comm e c] at ht
+      rw [add_neg_cancel, ← add_assoc c 1 e, add_comm c 1, add_assoc 1 c e] at ht
       have ht2 := m182_rat_add_le_add_left ht (-1)
-      rwa [add_comm (-1 : FieldLeanRat) 0, add_zero, ← add_assoc,
-           add_comm (-1 : FieldLeanRat) (c + e), add_assoc, add_neg_cancel, add_zero] at ht2
+      rwa [add_zero, ← add_assoc (-1 : FieldLeanRat) 1 (c + e), neg_add_cancel, zero_add] at ht2
     exact m182_rat_le_trans hneg_le
-      (m182_rat_add_le_add_left (invSucc_le_invSucc (by omega : k ≤ m)) c)
+      (m182_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) c)
   exact ⟨hge, hle⟩
 
 private theorem m182_realCos_bounds (φ : CauchyReal) :
@@ -1641,7 +1640,7 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
             realSub (realCos φ) (realNeg realOne) := fun k => ⟨0, fun n _ => by
         show ratAbs ((((1 : FieldLeanRat) + 1) + -(1 + -(realCos φ).seq n)) -
           ((realCos φ).seq n + -(-1))) ≤ invSucc k
-        rw [neg_add, neg_neg, ← add_assoc, add_assoc (1 : FieldLeanRat) 1 (-1),
+        rw [neg_add, neg_neg, neg_neg, ← add_assoc, add_assoc (1 : FieldLeanRat) 1 (-1),
             add_comm (1 : FieldLeanRat) (-1), ← add_assoc, add_neg_cancel, zero_add,
             add_comm (1 : FieldLeanRat) ((realCos φ).seq n), sub_self, ratAbs_zero]
         exact invSucc_nonneg k⟩
@@ -1658,11 +1657,10 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
           ((realSub m182_realTwo (realSub realOne (realCos φ))).seq n -
             (realSub (realCos φ) (realNeg realOne)).seq n) =
           (realSub m182_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1) := by
-        rw [sub_eq_add_neg, add_assoc,
-            add_comm (invSucc (2 * k + 1)) _,
-            ← add_assoc ((realSub (realCos φ) (realNeg realOne)).seq n),
-            add_comm ((realSub (realCos φ) (realNeg realOne)).seq n),
-            add_assoc, add_neg_cancel, add_zero]
+        rw [add_comm ((realSub (realCos φ) (realNeg realOne)).seq n) (invSucc (2 * k + 1)),
+            add_assoc,
+            add_comm ((realSub (realCos φ) (realNeg realOne)).seq n) _,
+            sub_add_cancel, add_comm]
       have hinv : invSucc (2 * k + 1) + invSucc (2 * k + 1) = invSucc k :=
         invSucc_add_invSucc_eq k
       have hs' := m182_rat_add_le_add_left h2 ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1))
@@ -1703,9 +1701,11 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
       have hlb := (ratAbs_le_iff.mp (hN2 n (Nat.le_trans (le_natMax_right _ _) hn))).1
       have ht' := m182_rat_add_le_add_left hlb
         ((realMul Ej (realSub m182_realTwo (realSub realOne (realCos φ)))).seq n)
-      rw [sub_add_cancel] at ht'
+      rw [add_comm ((realMul Ej (realSub m182_realTwo (realSub realOne (realCos φ)))).seq n) (_ - _),
+          sub_add_cancel] at ht'
       have ht'' := m182_rat_add_le_add_left ht' (invSucc (2 * k + 1))
-      rw [← add_assoc, add_neg_cancel, zero_add] at ht''
+      rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
+          add_comm (invSucc (2 * k + 1)) _] at ht''
       exact ht''
     have hgoal := m182_rat_add_le_add_left hdiff_le (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
@@ -1732,9 +1732,11 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
     show 0 ≤ (realSub Ic (m182_realJosephsonCurrent Ic φ)).seq n + invSucc k
     have ht' := m182_rat_add_le_add_left hlb
       ((realMul Ic (realSub realOne (realSin φ))).seq n)
-    rw [sub_add_cancel] at ht'
+    rw [add_comm ((realMul Ic (realSub realOne (realSin φ))).seq n) (_ - _),
+        sub_add_cancel] at ht'
     have ht'' := m182_rat_add_le_add_left ht' (invSucc (2 * k + 1))
-    rw [← add_assoc, add_neg_cancel, zero_add] at ht''
+    rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
+        add_comm (invSucc (2 * k + 1)) _] at ht''
     have hgoal := m182_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
         add_comm (invSucc (2 * k + 1)) _,
@@ -1760,9 +1762,11 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
     show 0 ≤ (realSub (m182_realJosephsonCurrent Ic φ) (realNeg Ic)).seq n + invSucc k
     have ht' := m182_rat_add_le_add_left hlb
       ((realMul Ic (realSub (realSin φ) (realNeg realOne))).seq n)
-    rw [sub_add_cancel] at ht'
+    rw [add_comm ((realMul Ic (realSub (realSin φ) (realNeg realOne))).seq n) (_ - _),
+        sub_add_cancel] at ht'
     have ht'' := m182_rat_add_le_add_left ht' (invSucc (2 * k + 1))
-    rw [← add_assoc, add_neg_cancel, zero_add] at ht''
+    rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
+        add_comm (invSucc (2 * k + 1)) _] at ht''
     have hgoal := m182_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
         add_comm (invSucc (2 * k + 1)) _,

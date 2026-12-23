@@ -1263,7 +1263,7 @@ def gdsStransId : GdsStrans :=
 /-- Group composition in `D_4` matching `gdsStransApply (gdsStransMul s1 s2) p = gdsStransApply s1 (gdsStransApply s2 p)`. -/
 def gdsStransMul (s1 s2 : GdsStrans) : GdsStrans :=
   let effR2 : Nat := if s1.reflectX then (4 - s2.rot90.val) % 4 else s2.rot90.val
-  { reflectX := xor s1.reflectX s2.reflectX
+  { reflectX := match s1.reflectX, s2.reflectX with | false, b => b | true, false => true | true, true => false
     rot90 := ⟨(s1.rot90.val + effR2) % 4, Nat.mod_lt _ (by decide)⟩ }
 
 /-- Group inverse in `D_4` (every reflection `R^r ∘ M` is an involution; pure rotations invert to `(4 - r) % 4`). -/
@@ -1294,7 +1294,7 @@ private theorem gds_apply_cases (s1 s2 : GdsStrans) (p : Int × Int) :
   rcases fin4_cases r1 with rfl | rfl | rfl | rfl <;>
   rcases fin4_cases r2 with rfl | rfl | rfl | rfl <;>
   cases f1 <;> cases f2 <;>
-  (unfold gdsStransApply gdsStransMul; dsimp only; repeat rw [za_int_neg_neg])
+  (dsimp [gdsStransApply, gdsStransMul]; repeat rw [za_int_neg_neg])
 
 /-- Full dihedral `D_4` group and action laws for GDSII `STRANS` (order 8):
     1. Action identity: `gdsStransApply gdsStransId p = p`.

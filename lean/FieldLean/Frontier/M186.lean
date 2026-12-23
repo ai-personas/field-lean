@@ -8777,7 +8777,7 @@ private theorem p186f_absLe_add {F : Type u} [OrderedField F] {x y A B : F}
   exact p186f_add_le_add hx.1 hy.1
 
 private theorem p186f_absLe_mul {F : Type u} [OrderedField F] {a b A B : F}
-    (hA : (0 : F) ≤ A) (_hB : (0 : F) ≤ B)
+    (hA : (0 : F) ≤ A)
     (ha : m186f_absLe a A) (hb : m186f_absLe b B) :
     m186f_absLe (a * b) (A * B) := by
   cases OrderedField.lt_trichotomy b 0 with
@@ -8906,7 +8906,7 @@ theorem m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancella
   · intro T ε_V ε_α ΔT_max _hεV hεα hΔT hV_b hα_b hT_b
     rw [h_res T, sub_eq_add_neg (V_D0 - V_BE0)]
     have h_prod : m186f_absLe ((α_D - α_Q) * (T - T0)) (ε_α * ΔT_max) :=
-      p186f_absLe_mul hεα hΔT hα_b hT_b
+      p186f_absLe_mul hεα hα_b hT_b
     exact p186f_absLe_add hV_b (p186f_absLe_neg h_prod)
 
 

@@ -24,16 +24,16 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 /-! ## 1. Ring & Weil 2-Jet Helpers -/
 
 private theorem cross08_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross08_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross08_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
+    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
 
 private theorem cross08_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
@@ -41,10 +41,10 @@ private theorem cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b 
       C.add_assoc (C.neg a) b, C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
 
 private theorem cross08_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem cross08_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := lift01_ring_neg_neg C a
+    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
 
 private theorem cross08_t19_vec_ext {R : Type u} {u v : t19_Vec2 R}
     (h0 : u.x0 = v.x0) (h1 : u.x1 = v.x1) : u = v := by

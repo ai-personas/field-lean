@@ -4895,7 +4895,7 @@ theorem jjWeierstrass_stereographic_unit_circle_and_poles [DecidableEq F] :
           unfold sq
           let a := phi * phi
           let b := phi * (1 + 1)
-          let c := (1 + 1) * (1 + 1)
+          let c : F := ((1 : F) + 1) * (1 + 1)
           have h1 : (phi - (1 + 1)) * (phi + (1 + 1)) = (a - b) + (b - c) := by
             rw [mul_add, sub_mul, sub_mul, mul_comm (1 + 1) phi]
           rw [h1, sub_eq_add_neg a b, sub_eq_add_neg b c, add_assoc,

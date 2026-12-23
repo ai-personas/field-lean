@@ -23,10 +23,10 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 /-! ## Section 1: Ring-Level Helper Lemmas -/
 
 private theorem cross06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross06_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
     (a b c : R) :

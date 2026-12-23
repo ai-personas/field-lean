@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
@@ -321,7 +322,7 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
                 findings.append(f"{spec_rel}: `.par g1 g2` lowered identically to sequential `comp`")
             if re.search(rf"def\s+{pfx}CritCombDelayPs[\s\S]{{0,350}}?\|\s*\.par\s+g1\s+g2\s*=>\s*{pfx}CritCombDelayPs\s+g1\s*\+\s*{pfx}CritCombDelayPs\s+g2", s):
                 findings.append(f"{spec_rel}: `{pfx}CritCombDelayPs` adds parallel `.par` delays instead of `Nat.max`")
-            if re.search(rf"\|\s*\.feedback_comb\s+g\s*=>\s*{pfx}LowerGraphToSyncIr\s+g\b", s):
+            if re.search(rf"\|\s*\.feedback_comb\b[^=\n]*=>\s*{pfx}LowerGraphToSyncIr\s+g\b", s):
                 findings.append(f"{spec_rel}: `.feedback_comb` silently drops feedback loop during lowering")
 
     s189 = stripped_by_rel.get("lean/specs/spec_m189_ir_base.lean", "")
@@ -397,7 +398,7 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
 
     scr = stripped_by_rel.get("lean/FieldLean/ConstructiveReal.lean", "")
     if scr:
-        m = re.search(r"structure\s+SetoidOrderedField[\s\S]{0,3500}?(?:theorem\s+|def\s+)", scr)
+        m = re.search(r"structure\s+SetoidOrderedField[\s\S]{0,4500}?\b(?:theorem|def)\s+", scr)
         if m and "pos_congr" not in m.group(0):
             findings.append("lean/FieldLean/ConstructiveReal.lean: `SetoidOrderedField` lacks `pos_congr` / `lt_congr` congruence fields")
 
@@ -441,7 +442,10 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
 
 def check_unused_struct_fields(stripped_by_rel: Dict[str, str]) -> List[str]:
     findings: List[str] = []
-    all_code = "\n".join(stripped_by_rel.values())
+    ident_counts: Counter[str] = Counter()
+    ident_re = re.compile(r"\b[A-Za-z_][A-Za-z0-9_']*")
+    for s in stripped_by_rel.values():
+        ident_counts.update(ident_re.findall(s))
     struct_re = re.compile(
         r"structure\s+([A-Za-z_][A-Za-z0-9_']*)\b[^:=\n]*?\bwhere\b([\s\S]{0,2500}?)(?=\n(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance|inductive|section|namespace|end\b)|$)"
     )
@@ -454,8 +458,7 @@ def check_unused_struct_fields(stripped_by_rel: Dict[str, str]) -> List[str]:
                 fname = fm.group(1)
                 if fname in ("toFun", "invFun", "hom", "inv", "obj", "map"):
                     continue
-                occ = len(re.findall(rf"\b{re.escape(fname)}\b", all_code))
-                if occ <= 1:
+                if ident_counts[fname] <= 1:
                     ln = s.count("\n", 0, sm.start()) + 1
                     findings.append(f"{rel}:{ln}: structure `{sname}` has completely unused field `{fname}`")
     return findings

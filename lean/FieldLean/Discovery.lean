@@ -68,21 +68,22 @@ private def isCompilerAux (n : Name) : Bool :=
   s.endsWith ".binductionOn" || s.endsWith ".mk"
 
 private def isStructProjLike (env : Environment) (n : Name) : Bool :=
-  match env.find? n with
-  | some (.defnInfo d) =>
-    match d.value with
-    | .lam _ _ (.proj ..) _ => true
-    | _ =>
+  if env.isProjectionFn n then
+    true
+  else
+    match env.find? n with
+    | some (.defnInfo d) =>
       let rec isLamProj : Expr → Bool
+        | .mdata _ b => isLamProj b
         | .lam _ _ b _ => isLamProj b
         | .proj .. => true
         | _ => false
       isLamProj d.value
-  | some (.thmInfo _) =>
-    let s := n.toString
-    let parts := s.splitOn "."
-    parts.length >= 3 && (parts.getLast?.map (fun p => p.startsWith "h_") |>.getD false)
-  | _ => false
+    | some (.thmInfo _) =>
+      let s := n.toString
+      let parts := s.splitOn "."
+      parts.length >= 3 && (parts.getLast?.map (fun p => p.startsWith "h_") |>.getD false)
+    | _ => false
 
 private def orderPrimitives : List Name :=
   [ `AxiomaticCircuits.OrderedField.lt
@@ -282,66 +283,53 @@ private def extractTrackPrefix (n : Name) : Option String :=
     else none
   | _ => none
 
-private def isPropValuedType (env : Environment) (e : Expr) : Bool :=
-  let rec bodyOf : Expr → Expr
-    | .mdata _ x => bodyOf x
-    | .forallE _ _ b _ => bodyOf b
-    | .letE _ _ _ b _ => bodyOf b
-    | x => x
-  match bodyOf (stripMeta e) with
-  | .sort .zero => true
-  | body =>
-    if body.isProp then
-      true
+private def endsInSort : Expr → Bool
+  | .mdata _ x => endsInSort x
+  | .forallE _ _ b _ => endsInSort b
+  | .letE _ _ _ b _ => endsInSort b
+  | .sort _ => true
+  | _ => false
+
+private partial def returnsPropAfterArgs (env : Environment) (fuel : Nat) : Nat → Expr → Bool
+  | k, .mdata _ x => returnsPropAfterArgs env fuel k x
+  | k + 1, .forallE _ _ b _ => returnsPropAfterArgs env fuel k b
+  | k, .letE _ _ _ b _ => returnsPropAfterArgs env fuel k b
+  | 0, .sort .zero => true
+  | k, x =>
+    if fuel == 0 then
+      false
     else
-      match body.getAppFn with
+      match x.getAppFn with
       | .const fn _ =>
         match env.find? fn with
-        | some ci =>
-          match bodyOf (stripMeta ci.type) with
-          | .sort .zero => true
-          | _ => false
-        | none => false
+        | some (.defnInfo d) =>
+          if endsInSort d.type then
+            returnsPropAfterArgs env (fuel - 1) k (stripMeta d.value)
+          else
+            false
+        | _ => false
       | _ => false
 
-private def isTrivialLedgerLeaf (e : Expr) : Bool :=
+/-- Exact CIC sort check for whether `e` itself has sort `Prop` (`e : Prop`).
+    Distinguishes propositions (`∀ x, P x : Prop`) from predicate signatures
+    (`X → Prop : Type`), which end in `.sort .zero`. -/
+private partial def isPropositionExpr (env : Environment) (lctx : List Expr) (e : Expr) : Bool :=
   match stripMeta e with
-  | .lam .. => true
-  | .proj ``And _ _ => true
-  | x =>
-    match x.getAppFn with
+  | .forallE _ dom b _ => isPropositionExpr env (dom :: lctx) b
+  | .letE _ ty _ b _ => isPropositionExpr env (ty :: lctx) b
+  | .sort _ => false
+  | body =>
+    let nArgs := body.getAppNumArgs
+    match body.getAppFn with
+    | .bvar idx =>
+      match lctx[idx]? with
+      | some bty => returnsPropAfterArgs env 4 nArgs bty
+      | none => false
     | .const fn _ =>
-      fn == ``Eq.refl || fn == ``rfl || fn == ``And.left || fn == ``And.right
-    | _ => false
-
-private def analyzeAndIntroTree : Expr → Nat × Nat
-  | .mdata _ x => analyzeAndIntroTree x
-  | .app (.app (.app (.app (.const ``And.intro _) _) _) a) b =>
-    let (ta, triva) := match analyzeAndIntroTree a with
-      | (0, _) => (1, if isTrivialLedgerLeaf a then 1 else 0)
-      | r => r
-    let (tb, trivb) := match analyzeAndIntroTree b with
-      | (0, _) => (1, if isTrivialLedgerLeaf b then 1 else 0)
-      | r => r
-    (ta + tb, triva + trivb)
-  | .app (.app (.const ``And.intro _) a) b =>
-    let (ta, triva) := match analyzeAndIntroTree a with
-      | (0, _) => (1, if isTrivialLedgerLeaf a then 1 else 0)
-      | r => r
-    let (tb, trivb) := match analyzeAndIntroTree b with
-      | (0, _) => (1, if isTrivialLedgerLeaf b then 1 else 0)
-      | r => r
-    (ta + tb, triva + trivb)
-  | _ => (0, 0)
-
-private def isPointerLedgerBody : Expr → Bool
-  | .mdata _ e => isPointerLedgerBody e
-  | .lam _ _ b _ => isPointerLedgerBody b
-  | .letE _ _ _ b _ => isPointerLedgerBody b
-  | e =>
-    let (totalLeaves, trivLeaves) := analyzeAndIntroTree e
-    (totalLeaves >= 4 && trivLeaves == totalLeaves) ||
-    (totalLeaves >= 7 && trivLeaves * 10 >= totalLeaves * 8)
+      match env.find? fn with
+      | some ci => returnsPropAfterArgs env 4 nArgs (stripMeta ci.type)
+      | none => false
+    | _ => body.isProp
 
 private def isSyntacticTautConjunct (c : Expr) : Bool :=
   match stripMeta c with
@@ -349,6 +337,83 @@ private def isSyntacticTautConjunct (c : Expr) : Bool :=
   | .app (.app (.app (.const ``Eq _) _) lhs) rhs => lhs == rhs
   | .app (.app (.const ``Iff _) lhs) rhs => lhs == rhs
   | _ => false
+
+private def countNonPropDefAndIntroLambdas : Expr → Nat
+  | .mdata _ x => countNonPropDefAndIntroLambdas x
+  | .app (.app (.app (.app (.const ``And.intro _) _) _) a) b =>
+    let la := match stripMeta a with | .lam .. => 1 | _ => countNonPropDefAndIntroLambdas a
+    let lb := match stripMeta b with | .lam .. => 1 | _ => countNonPropDefAndIntroLambdas b
+    la + lb
+  | .app (.app (.const ``And.intro _) a) b =>
+    let la := match stripMeta a with | .lam .. => 1 | _ => countNonPropDefAndIntroLambdas a
+    let lb := match stripMeta b with | .lam .. => 1 | _ => countNonPropDefAndIntroLambdas b
+    la + lb
+  | _ => 0
+
+private def isNonPropDefPointerLedger : Expr → Bool
+  | .mdata _ e => isNonPropDefPointerLedger e
+  | .lam _ _ b _ => isNonPropDefPointerLedger b
+  | .letE _ _ _ b _ => isNonPropDefPointerLedger b
+  | e => countNonPropDefAndIntroLambdas e >= 4
+
+private partial def isTrivialPropLedgerLeaf (leafTy leafVal : Expr) : Bool :=
+  match stripMeta leafTy, stripMeta leafVal with
+  | .forallE _ _ tb _, .lam _ _ vb _ => isTrivialPropLedgerLeaf tb vb
+  | tb, .lam _ _ vb _ => isTrivialPropLedgerLeaf tb vb
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf tb vb
+  | .letE _ _ _ tb _, vb => isTrivialPropLedgerLeaf tb vb
+  | tb, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf tb vb
+  | t, v =>
+    match v with
+    | .bvar _ => true
+    | .proj ``And _ _ => true
+    | _ =>
+      match v.getAppFn with
+      | .proj ``And _ _ => true
+      | .const fn _ =>
+        if fn == ``True.intro || fn == ``And.left || fn == ``And.right then
+          true
+        else if fn == ``Eq.refl || fn == ``rfl then
+          isSyntacticTautConjunct t
+        else
+          false
+      | _ => false
+
+private partial def analyzePropAndIntroTree (ty val : Expr) : Nat × Nat :=
+  match stripMeta ty, stripMeta val with
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => analyzePropAndIntroTree tb vb
+  | .letE _ _ _ tb _, vb => analyzePropAndIntroTree tb vb
+  | tb, .letE _ _ _ vb _ => analyzePropAndIntroTree tb vb
+  | .app (.app (.const ``And _) ta) tb,
+    .app (.app (.app (.app (.const ``And.intro _) _) _) va) vb =>
+    let (ca, triva) := match analyzePropAndIntroTree ta va with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf ta va then 1 else 0)
+      | r => r
+    let (cb, trivb) := match analyzePropAndIntroTree tb vb with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf tb vb then 1 else 0)
+      | r => r
+    (ca + cb, triva + trivb)
+  | .app (.app (.const ``And _) ta) tb,
+    .app (.app (.const ``And.intro _) va) vb =>
+    let (ca, triva) := match analyzePropAndIntroTree ta va with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf ta va then 1 else 0)
+      | r => r
+    let (cb, trivb) := match analyzePropAndIntroTree tb vb with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf tb vb then 1 else 0)
+      | r => r
+    (ca + cb, triva + trivb)
+  | _, _ => (0, 0)
+
+private partial def isPropPointerLedger (ty val : Expr) : Bool :=
+  match stripMeta ty, stripMeta val with
+  | .forallE _ _ tb _, .lam _ _ vb _ => isPropPointerLedger tb vb
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isPropPointerLedger tb vb
+  | .letE _ _ _ tb _, vb => isPropPointerLedger tb vb
+  | tb, .letE _ _ _ vb _ => isPropPointerLedger tb vb
+  | t, v =>
+    let (totalLeaves, trivLeaves) := analyzePropAndIntroTree t v
+    (totalLeaves >= 4 && trivLeaves == totalLeaves) ||
+    (totalLeaves >= 7 && trivLeaves * 10 >= totalLeaves * 8)
 
 private def isEchoedOrSymm (h c : Expr) : Bool :=
   if c == h then
@@ -362,27 +427,27 @@ private def isEchoedOrSymm (h c : Expr) : Bool :=
     | _, _ => false
 
 private def checkUnusedEchoedAndTaut (env : Environment) (ty val : Expr) : Bool × Bool × Bool :=
-  let rec go (t v : Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool × Bool :=
+  let rec go (t v : Expr) (lctx : List Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool × Bool :=
     match t, v with
     | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
       let domS := stripMeta dom
-      let isPropDom := bi != .instImplicit && isPropValuedType env domS
+      let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
       let unusedNow := hasUnused || (isPropDom && !vbody.hasLooseBVar 0)
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody vbody hypsNow unusedNow
+      go tbody vbody (domS :: lctx) hypsNow unusedNow
     | .forallE _ dom tbody bi, _ =>
       let domS := stripMeta dom
-      let isPropDom := bi != .instImplicit && isPropValuedType env domS
+      let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody v hypsNow hasUnused
+      go tbody v (domS :: lctx) hypsNow hasUnused
     | _, _ =>
       let conjs := splitAndConjuncts t
       let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
       let taut := conjs.any isSyntacticTautConjunct
       (hasUnused, echoed, taut)
-  go (stripMeta ty) val [] false
+  go (stripMeta ty) val [] [] false
 
 private def mkMorphismChains (entries : Array (String × Array String × Array String)) :
     Array (String × String × String) := Id.run do
@@ -635,7 +700,7 @@ def main (args : List String) : IO UInt32 := do
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
-        if isPointerLedgerBody v then
+        if isPropPointerLedger ci.type v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
       let tKey := stripMeta ci.type
       byType := byType.insert tKey ((byType.getD tKey #[]).push n)
@@ -649,16 +714,21 @@ def main (args : List String) : IO UInt32 := do
     let sn := shortName n
     if !isCompilerDupNoise n then
       if let some v := ci.value? then
-        if isPointerLedgerBody v then
-          pointerLedgerDecls := pointerLedgerDecls.push sn
-        if isPropValuedType env ci.type && !isStructProjLike env n then
-          let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
-          if hasUnused then unusedPropHyps := unusedPropHyps.push sn
-          if hasEchoed then echoedHyps := echoedHyps.push sn
-          if hasTaut then tautologyConjs := tautologyConjs.push sn
-          let tKey := stripMeta ci.type
-          byType := byType.insert tKey ((byType.getD tKey #[]).push n)
-          byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+        let isPropDef := isPropositionExpr env [] ci.type
+        if isPropDef then
+          if !isStructProjLike env n then
+            if isPropPointerLedger ci.type v then
+              pointerLedgerDecls := pointerLedgerDecls.push sn
+            let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
+            if hasUnused then unusedPropHyps := unusedPropHyps.push sn
+            if hasEchoed then echoedHyps := echoedHyps.push sn
+            if hasTaut then tautologyConjs := tautologyConjs.push sn
+            let tKey := stripMeta ci.type
+            byType := byType.insert tKey ((byType.getD tKey #[]).push n)
+            byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+        else
+          if isNonPropDefPointerLedger v then
+            pointerLedgerDecls := pointerLedgerDecls.push sn
 
   for (n, ci) in privateTheorems do
     let sn := s!"[priv]{shortName n}"

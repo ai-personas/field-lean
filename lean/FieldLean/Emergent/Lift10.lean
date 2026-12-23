@@ -15,11 +15,11 @@ universe u v
 
 private theorem lift10_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  lift_ring_zero_mul C a
+  AlgebraStd.Ring.zero_mul C a
 
 private theorem lift10_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero :=
@@ -860,10 +860,10 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
      lift10_walkRegWeight CJ5 w_r p) :=
   ⟨⟨(lift10_divider_nof_transfer hsum st).2,
     (lift10_divider_jet2_ratio_tracking_cancellation r1 r2 α hsum).2.2.2.2.1,
-    lift10_divider_gf5_and_jet2_witness.2.2⟩,
-   let hs := lift10_spec_ioRel_and_jet2_expectation_commutation
-     (univNoFToCommRingCore K) sp hv1 hi1 hv2 hi2 hrel E X Y hXY
-   ⟨hs.1, hs.2.2.1, hs.2.2.2.1⟩,
+    rfl⟩,
+   ⟨sp.ioRel_ext hv1 hi1 hv2 hi2 hrel,
+    (lift10_jet2LinearExpectation (univNoFToCommRingCore K) E).congr hXY,
+    (lift10_jet2LinearExpectation (univNoFToCommRingCore K) E).map_zero⟩,
    ⟨(lift10_jet2_foundry_pipeline_functor_law (univNoFToCommRingCore K) f g).1,
     (lift10_jet2_foundry_pipeline_functor_law univGF5CommRingCore f5 g5).2.2⟩,
    (lift10_valid_retiming_io_latency_invariant
@@ -904,11 +904,11 @@ theorem lift10_cots_ratio_stock_jet2_invariant {R : Type u} (C : m177_CommRingCo
   · exact hq
   · change C.add (C.mul q (C.add (C.mul r1 α) (C.mul r2 α))) (C.mul C.zero (C.add r1 r2)) =
       C.mul r2 α
-    rw [lift_ring_zero_mul, C.add_zero, ← C.right_distrib, ← C.mul_assoc, hq]
+    rw [AlgebraStd.Ring.zero_mul, C.add_zero, ← C.right_distrib, ← C.mul_assoc, hq]
   · change C.add (C.add (C.mul q (C.add C.zero C.zero))
                         (C.mul C.zero (C.add (C.mul r1 α) (C.mul r2 α))))
                  (C.mul C.zero (C.add r1 r2)) = C.zero
-    rw [C.add_zero, lift_ring_mul_zero, lift_ring_zero_mul, lift_ring_zero_mul,
+    rw [C.add_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.zero_mul,
         C.add_zero, C.add_zero]
 
 /-- Order-free Stern-Brocot unimodular `2×2` stock-matrix determinant conservation. -/
@@ -930,7 +930,7 @@ theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : m177_Com
 theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRingCore R)
     (vDut iSense rL1 rL2 : R) (hi : iSense = C.zero) :
     C.add vDut (C.mul iSense (C.add rL1 rL2)) = vDut := by
-  rw [hi, lift_ring_zero_mul, C.add_zero]
+  rw [hi, AlgebraStd.Ring.zero_mul, C.add_zero]
 
 /-- Order-free 4-wire Kelvin finite input-impedance sense-current error law:
     with `vMeas = vDut + iSense * (rL1 + rL2)`, the measurement offset equals

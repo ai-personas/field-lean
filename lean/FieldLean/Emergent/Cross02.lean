@@ -35,10 +35,10 @@ private theorem cross02_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore
     _ = c := C.zero_add c
 
 private theorem cross02_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross02_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross02_ring_add_sub_cancel {R : Type u} (C : m177_CommRingCore R)
     (a b : R) : C.sub (C.add a b) b = a := lift01_ring_add_sub_cancel C a b

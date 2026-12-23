@@ -5224,10 +5224,9 @@ def m112_torusStepY (G : m112_TorusGrid) (y : Fin G.Ly) : Fin G.Ly :=
     `dir = false` is horizontal `(x, y) → (x+1 mod Lx, y)`, `dir = true` is vertical `(x, y) → (x, y+1 mod Ly)`. -/
 def m112_torusD1Eval (G : m112_TorusGrid) (φ : Fin G.Lx × Fin G.Ly → F)
     (e : (Fin G.Lx × Fin G.Ly) × Bool) : F :=
-  if e.2 then
-    φ (e.1.1, m112_torusStepY G e.1.2) - φ e.1
-  else
-    φ (m112_torusStepX G e.1.1, e.1.2) - φ e.1
+  match e.2 with
+  | true => φ (e.1.1, m112_torusStepY G e.1.2) - φ e.1
+  | false => φ (m112_torusStepX G e.1.1, e.1.2) - φ e.1
 
 /-- Cellular composition `∂₁ ∘ ∂₂` evaluated against any vertex `0`-cochain `φ` on plaquette `p = (x, y)`:
     `+e_bottom + e_right - e_top - e_left`. -/
@@ -5256,12 +5255,11 @@ theorem m112_torus_nondegen_and_d1_d2_zero
     exact Nat.mul_le_mul_left 2 hV
   have hP : 1 ≤ m112_torusPlaquettes G := hV
   have h_d1d2 : m112_torusD1D2Eval G φ p = 0 := by
-    unfold m112_torusD1D2Eval m112_torusD1Eval
-    dsimp only
-    set a := φ p
-    set b := φ (m112_torusStepX G p.1, p.2)
-    set c := φ (m112_torusStepX G p.1, m112_torusStepY G p.2)
-    set d := φ (p.1, m112_torusStepY G p.2)
+    let a := φ p
+    let b := φ (m112_torusStepX G p.1, p.2)
+    let c := φ (m112_torusStepX G p.1, m112_torusStepY G p.2)
+    let d := φ (p.1, m112_torusStepY G p.2)
+    change ((b - a) + (c - b) - (c - d) - (d - a)) = 0
     have h1 : (b - a) + (c - b) = c - a := by
       calc (b - a) + (c - b)
         _ = (c - b) + (b - a) := add_comm _ _
@@ -12386,15 +12384,21 @@ theorem invented_m120_reciprocal_nogo_vs_nonreciprocal_cayley_circulator_dichoto
 theorem invented_m120_three_tier_so3_quaternion_and_majorana_artin_braid_unification
     (v3 : M118Vec3 F) (v4 : M118Vec4 F) :
     (m118R12 (m118R23 (m118R12 v3)) = m118R23 (m118R12 (m118R23 v3))) ∧
+    (m118NormSq3 (m118R12 (m118R23 (m118R12 v3))) =
+     m118NormSq3 (m118R23 (m118R12 (m118R23 v3)))) ∧
     (m118SpinBraid12 (m118SpinBraid23 (m118SpinBraid12 v4)) =
      m118SpinBraid23 (m118SpinBraid12 (m118SpinBraid23 v4))) ∧
     (m117MatMul (m117MatMul (m117Braid12Scaled (F := F)) m117Braid23Scaled) m117Braid12Scaled =
      m117MatMul (m117MatMul m117Braid23Scaled m117Braid12Scaled) m117Braid23Scaled) ∧
+    (m117MatAdj (m117MatMul (m117MatMul (m117Braid12Scaled (F := F)) m117Braid23Scaled) m117Braid12Scaled) =
+     m117MatAdj (m117MatMul (m117MatMul m117Braid23Scaled m117Braid12Scaled) m117Braid23Scaled)) ∧
     (m117MatMul (m117Braid12Scaled (F := F)) m117Braid23Scaled ≠
      m117MatMul m117Braid23Scaled m117Braid12Scaled) :=
   ⟨(invented_m118_topolectrical_so3_artin_yang_baxter_braid_identity v3).2.2,
+   congrArg m118NormSq3 (invented_m118_topolectrical_so3_artin_yang_baxter_braid_identity v3).2.2,
    (invented_m118_spinor_double_cover_half_angle_braid_generators_artin_relation v4).2.2,
    (invented_m117_majorana_artin_yang_baxter_braid_group_identity (F := F)).2.2,
+   congrArg m117MatAdj (invented_m117_majorana_artin_yang_baxter_braid_group_identity (F := F)).2.2,
    (invented_m117_majorana_braiding_strict_non_abelian_noncommutativity (F := F)).2⟩
 
 /-- **Theorem 120.7 (Topological Spin-Statistics Periodicity Hierarchy: `SO(3)` Period `4` vs. Majorana/Spinor Period `8` vs. Parafermion `6π`)**:
@@ -12610,9 +12614,10 @@ theorem invented_m120_parallel_disjoint_braid_gate_register_commutativity
     (∀ k : Fin N,
       m118ArtinSwitch i j (m118ArtinSwitch p q v) k =
       m118ArtinSwitch p q (m118ArtinSwitch i j v) k) ∧
-    (m117MatMul (m117Braid12Scaled (F := F)) m117Braid12Scaled =
-     m117MatMul m117Braid12Scaled m117Braid12Scaled) :=
-  ⟨invented_m118_general_n_rail_artin_braid_switchboard_far_commutativity i j p q v hip hiq hjp hjq, rfl⟩
+    (m117MatMul (m117MatAdj (m117Braid12Scaled (F := F))) m117Braid12Scaled =
+     m117MatScale 2 m117MatId) :=
+  ⟨invented_m118_general_n_rail_artin_braid_switchboard_far_commutativity i j p q v hip hiq hjp hjq,
+   (invented_m117_ivanov_braid_generators_exact_unitarity (F := F)).1⟩
 
 /-- **Theorem 120.15 (First-Law Energy Accounting Across Adiabatic Zero-Mode Braids & Parametric Amplifiers)**:
     Adiabatic Majorana / `SO(3)` / `Q_8` zero-mode braids require `0` net dynamical work (`M117.14`, `M118.11`),

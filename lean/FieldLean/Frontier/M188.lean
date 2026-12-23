@@ -9043,12 +9043,17 @@ private theorem p188_mem_insertSortedByLeft (iv : Nat × Nat) :
     ∀ (xs : List (Nat × Nat)) (y : Nat × Nat),
       y ∈ m188_insertSortedByLeft iv xs ↔ y = iv ∨ y ∈ xs
   | [], y => by
-    simp [m188_insertSortedByLeft]
+    unfold m188_insertSortedByLeft
+    constructor
+    · intro hy; cases hy with | head => exact Or.inl rfl | tail _ h => nomatch h
+    · intro hy; cases hy with | inl h => rw [h]; exact List.Mem.head _ | inr h => nomatch h
   | x :: xs, y => by
     unfold m188_insertSortedByLeft
     by_cases h : iv.1 ≤ x.1
     · rw [if_pos h]
-      simp [List.mem_cons]
+      constructor
+      · intro hy; cases hy with | head => exact Or.inl rfl | tail _ htl => exact Or.inr htl
+      · intro hy; cases hy with | inl heq => rw [heq]; exact List.Mem.head _ | inr htl => exact List.Mem.tail _ htl
     · rw [if_neg h]
       constructor
       · intro hy
@@ -9071,7 +9076,7 @@ private theorem p188_mem_insertSortedByLeft (iv : Nat × Nat) :
 private theorem p188_insertSortedByLeft_sorted (iv : Nat × Nat) :
     ∀ (xs : List (Nat × Nat)),
       m188_sortedByLeft xs → m188_sortedByLeft (m188_insertSortedByLeft iv xs)
-  | [], _ => ⟨fun _ hb => nomatch hb, True.intro⟩
+  | [], _ => ⟨(fun _ hb => nomatch hb), True.intro⟩
   | x :: xs, ⟨hhead, htail⟩ => by
     unfold m188_insertSortedByLeft
     by_cases h : iv.1 ≤ x.1
@@ -9120,11 +9125,18 @@ theorem m188_sortIntervalsByLeft_length :
 private theorem p188_mem_sortIntervalsByLeft (y : Nat × Nat) :
     ∀ (ivs : List (Nat × Nat)), y ∈ m188_sortIntervalsByLeft ivs ↔ y ∈ ivs
   | [] => Iff.rfl
-  | iv :: rest => by
-    unfold m188_sortIntervalsByLeft
-    rw [p188_mem_insertSortedByLeft iv (m188_sortIntervalsByLeft rest) y,
-        p188_mem_sortIntervalsByLeft y rest]
-    simp [List.mem_cons]
+  | iv :: rest =>
+    let h1 := p188_mem_insertSortedByLeft iv (m188_sortIntervalsByLeft rest) y
+    let h2 := p188_mem_sortIntervalsByLeft y rest
+    ⟨fun h =>
+       match h1.mp h with
+       | Or.inl heq => heq ▸ List.Mem.head rest
+       | Or.inr htl => List.Mem.tail iv (h2.mp htl),
+     by
+       intro h
+       cases h with
+       | head => exact h1.mpr (Or.inl rfl)
+       | tail _ htl => exact h1.mpr (Or.inr (h2.mpr htl))⟩
 
 /-- Constructive greedy Left-Edge track-assignment over a pre-sorted list of intervals. -/
 def m188_assignSortedTracks (dMin : Nat) : List (Nat × Nat) → List (List (Nat × Nat))
@@ -9197,12 +9209,12 @@ private theorem p188_insertIntoTracks_total_count (dMin : Nat) (iv : Nat × Nat)
     | true =>
       show (hd.length + 1) + m188_totalAssignedIntervals rest =
         (hd.length + m188_totalAssignedIntervals rest) + 1
-      omega
+      rw [Nat.add_assoc, Nat.add_comm 1 (m188_totalAssignedIntervals rest), ← Nat.add_assoc]
     | false =>
       show hd.length + m188_totalAssignedIntervals (m188_insertIntoTracks dMin iv rest) =
         (hd.length + m188_totalAssignedIntervals rest) + 1
       rw [p188_insertIntoTracks_total_count dMin iv rest]
-      omega
+      exact (Nat.add_assoc _ _ 1).symm
 
 private theorem p188_assignSortedTracks_total_count (dMin : Nat) :
     ∀ (ivs : List (Nat × Nat)),
@@ -16016,7 +16028,7 @@ private theorem p188h_cell_width_ge_one :
     p188h_cell_width_ge_one cs k hcs (Nat.lt_of_succ_lt_succ hk)
 
 private theorem p188h_row_point_cover {F : Type u} [OrderedField F]
-    (arch : m188h_StdCellRowArch F) (hw : (0 : F) < arch.wSite) :
+    (arch : m188h_StdCellRowArch F) :
     ∀ (row : List m188h_StdCellInst),
       Nat.le 1 row.length →
       ∀ x : F, (0 : F) ≤ x → x ≤ m188h_natCast (m188h_rowTotalSites row) * arch.wSite →
@@ -16073,7 +16085,7 @@ private theorem p188h_row_point_cover {F : Type u} [OrderedField F]
               ← sub_eq_add_neg]
         rw [h_eq]
         exact p188h_sub_nonneg_iff.mpr hxHi
-      have ih := p188h_row_point_cover arch hw (c2 :: cs) (Nat.succ_le_succ (Nat.zero_le _))
+      have ih := p188h_row_point_cover arch (c2 :: cs) (Nat.succ_le_succ (Nat.zero_le _))
                    (x - xSeam) hsub0 hsubHi
       cases ih with
       | intro k hk_bundle =>
@@ -16149,7 +16161,7 @@ theorem m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_co
   intro S_tot S_logic S_fill W_row A_allocated
   refine ⟨⟨p188h_sites_partition row, p188h_row_width_sum_eq arch row⟩,
           ?_, ?_, ?_,
-          p188h_row_point_cover arch hw row,
+          p188h_row_point_cover arch row,
           ?_⟩
   · intro k hk
     unfold m188h_cellXStart m188h_cellXEnd

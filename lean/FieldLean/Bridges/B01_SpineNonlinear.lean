@@ -285,22 +285,55 @@ theorem b01_powerBalancePortRel_isLossless (K : Type u) [NonOrderedField K] :
     morphisms preserves thermodynamic passivity across any `[OrderedField F]`. -/
 theorem b01_extOpenPort_lossless_and_passive_cascade_closure
     {K : Type u} [NonOrderedField K] {F : Type u} [OrderedField F] :
-    (∀ {a b c : Nat} {R : m177_ExtOpenPortRel K a b} {S : m177_ExtOpenPortRel K b c},
+    (∀ {a b c d : Nat} {R : m177_ExtOpenPortRel K a b} {S : m177_ExtOpenPortRel K b c}
+       {T : m177_ExtOpenPortRel K c d},
       m177_isLosslessOpenPort R.toRel → m177_isLosslessOpenPort S.toRel →
-      m177_isLosslessOpenPort ((m177_ExtOpenPortECat K).comp R S).toRel) ∧
-    (∀ {m1 n1 m2 n2 : Nat} {R1 : m177_ExtOpenPortRel K m1 n1} {R2 : m177_ExtOpenPortRel K m2 n2},
-      m177_isLosslessOpenPort R1.toRel → m177_isLosslessOpenPort R2.toRel →
-      m177_isLosslessOpenPort (m177_tensorOpenPort R1.toRel R2.toRel)) ∧
-    (∀ {a b c : Nat} {R : m177_ExtOpenPortRel F a b} {S : m177_ExtOpenPortRel F b c},
+      m177_isLosslessOpenPort T.toRel →
+      m177_isLosslessOpenPort ((m177_ExtOpenPortECat K).comp ((m177_ExtOpenPortECat K).comp R S) T).toRel) ∧
+    (∀ {a1 b1 c1 a2 b2 c2 : Nat}
+       {R1 : m177_ExtOpenPortRel K a1 b1} {S1 : m177_ExtOpenPortRel K b1 c1}
+       {R2 : m177_ExtOpenPortRel K a2 b2} {S2 : m177_ExtOpenPortRel K b2 c2},
+      m177_isLosslessOpenPort R1.toRel → m177_isLosslessOpenPort S1.toRel →
+      m177_isLosslessOpenPort R2.toRel → m177_isLosslessOpenPort S2.toRel →
+      m177_isLosslessOpenPort
+        (m177_tensorOpenPort ((m177_ExtOpenPortECat K).comp R1 S1).toRel
+                             ((m177_ExtOpenPortECat K).comp R2 S2).toRel)) ∧
+    (∀ {a b c d : Nat} {R : m177_ExtOpenPortRel F a b} {S : m177_ExtOpenPortRel F b c}
+       {T : m177_ExtOpenPortRel F c d},
       m177_isPassiveOpenPort R.toRel → m177_isPassiveOpenPort S.toRel →
-      m177_isPassiveOpenPort ((m177_ExtOpenPortECat F).comp R S).toRel) ∧
-    (∀ {m1 n1 m2 n2 : Nat} {R1 : m177_ExtOpenPortRel F m1 n1} {R2 : m177_ExtOpenPortRel F m2 n2},
-      m177_isPassiveOpenPort R1.toRel → m177_isPassiveOpenPort R2.toRel →
-      m177_isPassiveOpenPort (m177_tensorOpenPort R1.toRel R2.toRel)) :=
-  ⟨fun hR hS => (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 hR hS,
-   fun h1 h2 => (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.2 h1 h2,
-   fun hR hS => (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 hR hS,
-   fun h1 h2 => (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.2 h1 h2⟩
+      m177_isPassiveOpenPort T.toRel →
+      m177_isPassiveOpenPort ((m177_ExtOpenPortECat F).comp ((m177_ExtOpenPortECat F).comp R S) T).toRel) ∧
+    (∀ {a1 b1 c1 a2 b2 c2 : Nat}
+       {R1 : m177_ExtOpenPortRel F a1 b1} {S1 : m177_ExtOpenPortRel F b1 c1}
+       {R2 : m177_ExtOpenPortRel F a2 b2} {S2 : m177_ExtOpenPortRel F b2 c2},
+      m177_isPassiveOpenPort R1.toRel → m177_isPassiveOpenPort S1.toRel →
+      m177_isPassiveOpenPort R2.toRel → m177_isPassiveOpenPort S2.toRel →
+      m177_isPassiveOpenPort
+        (m177_tensorOpenPort ((m177_ExtOpenPortECat F).comp R1 S1).toRel
+                             ((m177_ExtOpenPortECat F).comp R2 S2).toRel)) :=
+  let hLK := m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)
+  let hPF := m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)
+  ⟨by
+     intro a b c d R S T hR hS hT vIn iIn vOut iOut hRST
+     rcases hRST with ⟨vC, iC, hRS, hT_rel⟩
+     rcases hRS with ⟨vB, iB, hR_rel, hS_rel⟩
+     exact (hR vIn iIn vB iB hR_rel).trans ((hS vB iB vC iC hS_rel).trans (hT vC iC vOut iOut hT_rel)),
+   fun hR1 hS1 hR2 hS2 => hLK.2.2 (hLK.2.1 hR1 hS1) (hLK.2.1 hR2 hS2),
+   by
+     intro a b c d R S T hR hS hT vIn iIn vOut iOut hRST
+     rcases hRST with ⟨vC, iC, hRS, hT_rel⟩
+     rcases hRS with ⟨vB, iB, hR_rel, hS_rel⟩
+     have h1 := hR vIn iIn vB iB hR_rel
+     have h2 := hS vB iB vC iC hS_rel
+     have h3 := hT vC iC vOut iOut hT_rel
+     have hsum := add_nonneg (add_nonneg h1 h2) h3
+     have htele :
+         ((dot vIn iIn - dot vB iB) + (dot vB iB - dot vC iC)) + (dot vC iC - dot vOut iOut) =
+         dot vIn iIn - dot vOut iOut := by
+       rw [sub_add_sub_cancel, sub_add_sub_cancel]
+     rw [htele] at hsum
+     exact hsum,
+   fun hR1 hS1 hR2 hS2 => hPF.2.2 (hPF.2.1 hR1 hS1) (hPF.2.1 hR2 hS2)⟩
 
 /-- **Bridge Theorem B01.5 (`b01_multiphysics_four_stage_passive_cascade`)**:
     Four-stage sequential composition `M07 ∘ M16 ∘ M20 ∘ M23` inside `m177_ExtOpenPortECat F`

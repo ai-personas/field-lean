@@ -56,26 +56,26 @@ def lift09_matVec {R : Type u} (C : m177_CommRingCore R) {m n : Nat}
 
 private theorem lift09_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  lift_ring_zero_mul C a
+  AlgebraStd.Ring.zero_mul C a
 
 private theorem lift09_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift09_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := lift01_ring_neg_zero C
+    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
 
 private theorem lift09_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := lift01_ring_neg_neg C a
+    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
 
 private theorem lift09_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
+    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
 
 private theorem lift09_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem lift09_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift09_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.add a (C.neg b) :=

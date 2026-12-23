@@ -3070,7 +3070,7 @@ private theorem b10s05_of_add_le_add {F : Type u} [OF : OrderedField F] {a b c d
   have h2 : a + d ≤ b + d := by
     rw [OF.add_comm a d, OF.add_comm b d]
     exact OF.add_le_add_left hab d
-  exact OF.le_trans h1 h2
+  exact _root_.AxiomaticCircuits.hyst_le_trans h1 h2
 
 private theorem b10s05_of_sq_nonneg {F : Type u} [OF : OrderedField F] (a : F) :
     OF.zero ≤ a * a := by
@@ -3375,7 +3375,7 @@ theorem b10s05_trench_cascade_linear_scaling {F : Type u} [OF : OrderedField F]
     | nil =>
       change dMinPerKv * OF.zero ≤ OF.zero
       rw [b10s05_of_mul_zero dMinPerKv]
-      exact OF.le_refl OF.zero
+      exact _root_.AxiomaticCircuits.le_refl OF.zero
     | cons v vs =>
       exact False.elim hcomp
   | cons d ds ih =>
@@ -3713,7 +3713,7 @@ theorem b10s06_kurokawa_power_pos_on_drumhead {F : Type u} [OrderedField F]
   have h2le  : OrderedField.zero ≤ (OrderedField.one + OrderedField.one : F) := by
     have h := OrderedField.add_le_add_left h1le (OrderedField.one : F)
     rw [OrderedField.add_zero] at h
-    exact OrderedField.le_trans h1le h
+    exact _root_.AxiomaticCircuits.hyst_le_trans h1le h
   have h4le : OrderedField.zero ≤
       ((OrderedField.one + OrderedField.one) * (OrderedField.one + OrderedField.one) : F) :=
     OrderedField.mul_nonneg h2le h2le
@@ -6758,12 +6758,7 @@ theorem b10_m191_octupole_anticomm_bridge {R : Type u} (CR : m177_CommRingCore R
     t02_v8_add CR (t02_oct_Gz CR (t02_oct_Gx v)) (t02_oct_Gx (t02_oct_Gz CR v)) = t02_v8_zero CR :=
   ⟨t02_oct_anticomm_xy CR v, t02_oct_anticomm_yz CR v, t02_oct_anticomm_zx CR v⟩
 
-/-- `B10` bridge directly invoking `M192` `m192s12_*` (Cayley-Dickson octonion Degen-Graves 8-square norm). -/
-abbrev b10_m192_octonion_8sq_bridge {R : Type u} (CR : m177_CommRingCore R)
-    (x y : m192s12_Oct R) :
-    m192s12_octNormSq CR (m192s12_octMul CR x y) =
-      CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y) :=
-  m192s12_degen_graves_eight_square CR x y
+
 
 /-- `B10` bridge directly invoking `M192` `m192s14_*` (`2×2×2` Haah cubic fracton code stabilizer commutation). -/
 theorem b10_m192_haah_cubic_commutation_bridge {R : Type u} (CR : m177_CommRingCore R) :
@@ -6796,30 +6791,16 @@ theorem b10_m187_m188_m189_compiler_tower_bridge {F : Type u} [OrderedField F] [
    fun _ => ⟨rfl, rfl⟩,
    (m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1⟩
 
-/-- `B10` bridge directly invoking `M191` `t11_rpBoundary_sq_zero` (constructive `RP^N` CW chain
-    boundary nilpotency `∂² = 0` for arbitrary dimension `N` over any `m177_CommRingCore R`). -/
-abbrev b10_m191_rpn_cw_boundary_sq_zero_bridge {R : Type u} (CR : m177_CommRingCore R)
-    (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
-    t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero :=
-  t11_rpBoundary_sq_zero CR N c idx
 
-/-- `B10` bridge directly invoking `M191` `t05_borrHolonomy_eq` (Heisenberg `Heis_3` Borromean
-    flux holonomy `[g₁, g₂] = (0, 0, I₁ * I₂)` over any `m177_CommRingCore R`). -/
-abbrev b10_m191_heis3_borromean_holonomy_bridge {R : Type u} (CR : m177_CommRingCore R)
-    (I₁ I₂ : R) :
+
+/-- Coupled `B10` ↔ `M191` projective `RP^N` CW chain nilpotency (`t11_rpBoundary_sq_zero`) and
+    non-abelian `Heis_3` Borromean flux holonomy (`t05_borrHolonomy_eq`) bridge over any commutative ring `CR`. -/
+theorem b10_m191_rpn_cw_and_heis3_borromean_holonomy_bridge
+    {R : Type u} (CR : m177_CommRingCore R)
+    (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) (I₁ I₂ : R) :
+    t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero ∧
     t05_borrHolonomy CR I₁ I₂ = ⟨CR.zero, CR.zero, CR.mul I₁ I₂⟩ :=
-  t05_borrHolonomy_eq CR I₁ I₂
-
-/-- `B10` bridge directly invoking `M192` `m192s40_k6_schur_dtn_invisibility` (6-port octahedral
-    `K_6` Schur-complement DtN star-compensation invisibility over any `[NonOrderedField K]`). -/
-abbrev b10_m192_k6_schur_dtn_invisibility_bridge {K : Type u} [NonOrderedField K]
-    (y0 δ y_c : K) (v : Fin 6 → K)
-    (h6 : m192s40_nof_nat (K := K) 6 ≠ NonOrderedField.zero)
-    (hyc : y_c ≠ NonOrderedField.zero)
-    (hmatch : y_c = m192s40_nof_nat 6 * δ)
-    (i : Fin 6) :
-    m192s40_k6SchurDtN y0 δ y_c v i = m192s40_k6RefCurrent y0 v i :=
-  m192s40_k6_schur_dtn_invisibility y0 δ y_c v h6 hyc hmatch i
+  ⟨t11_rpBoundary_sq_zero CR N c idx, t05_borrHolonomy_eq CR I₁ I₂⟩
 
 /-! ### Cross-Module Bridge Certificate (`M191` + `M192` ↔ `M186`–`M189` Foundry Tower) -/
 
@@ -6886,7 +6867,7 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
          ⟨fun omega L_pkg C_d R_d h => b10s06_zobel_decap_all_freq_constant_real omega L_pkg C_d R_d h,
           b10s10_spef_thue_morse_skew_zero CR⟩,
          ⟨h_m191.1,
-          fun x y => b10_m192_octonion_8sq_bridge CR x y,
+          fun x y => m192s12_degen_graves_eight_square CR x y,
           h_m192_haah.1,
           fun f => ⟨((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.1,
                     ((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.2⟩⟩⟩
@@ -6999,7 +6980,7 @@ theorem b10_w3_pg23_tsv_incidence_bridge
     W1A7.pgEquiv (W1A7.pgCross p q) l ∧
     (t10_tsv_cap_xtalk CR Cd Co vap vam = CR.zero ∧
      t10_tsv_ind_xtalk CR Md Mo diap diam = CR.zero) :=
-  ⟨List.length_finRange 13,
+  ⟨(rfl : (List.finRange 13).length = 13),
    W1A7.pg23_every_line_has_4_points,
    W1A7.pg23_every_point_has_4_lines,
    W1A7.pg23_unique_line_through_pair,

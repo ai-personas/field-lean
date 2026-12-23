@@ -146,14 +146,11 @@ private theorem m123_sub_lt_self {F : Type u} [OrderedField F] (a : F) {b : F} (
   rw [sub_eq_add_neg a (a - b), neg_sub, add_comm a (b - a), sub_add_cancel]
   exact hb
 
+
 /-- **Lemma 123.4 (`m123_div_mul_eq_mul_div`)**: Associativity of division with multiplication `(a / c) * b = (a * b) / c`. -/
-private theorem m123_div_mul_eq_mul_div_priv {F : Type u} [OrderedField F] (a b c : F) :
+theorem m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
     (a / c) * b = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv c) b, ← mul_assoc]
-
-abbrev m123_div_mul_eq_mul_div {F : Type u} [OrderedField F] (a b c : F) :
-    (a / c) * b = (a * b) / c :=
-  m123_div_mul_eq_mul_div_priv a b c
 
 /-- **Lemma 123.5 (`m123_div_div_cancel_right`)**: Common-denominator cancellation `(a / c) / (b / c) = a / b`
     for `b ≠ 0` and `c ≠ 0`. -/
@@ -7966,7 +7963,7 @@ theorem m132_halbach_four_phase_quadrature_superposition (b_0 : F) :
   have h_half : ∀ x : F, x / 2 + x / 2 = x := by
     intro x
     apply eq_of_mul_right_cancel two_ne_zero
-    rw [add_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero, mul_comm x 2]
+    rw [add_mul, div_mul_cancel _ two_ne_zero, mul_comm x 2]
     show x + x = ((1 : F) + 1) * x
     rw [add_mul, one_mul]
   have h_term_sum : ∀ sgn : F,
@@ -7976,12 +7973,10 @@ theorem m132_halbach_four_phase_quadrature_superposition (b_0 : F) :
     unfold m132_halbachFluxPair m132_halbachMag m132_halbachMode
     dsimp only
     apply Prod.ext
-    · rw [mul_one, mul_zero, mul_zero, mul_one, neg_mul_neg, mul_one,
-          add_zero, zero_add, mul_one, mul_zero, add_zero, zero_add,
-          mul_one, mul_one]
-    · rw [mul_one, mul_zero, mul_zero, mul_one, neg_mul_neg, mul_one,
-          mul_zero, zero_mul, sub_zero, add_zero, zero_add,
-          neg_zero, sub_self, mul_zero, add_zero, add_zero, add_zero]
+    · dsimp only
+      repeat (first | rw [neg_mul_neg] | rw [mul_one] | rw [one_mul] | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add] | rw [sub_zero] | rw [sub_self])
+    · dsimp only
+      repeat (first | rw [neg_mul_neg] | rw [mul_one] | rw [one_mul] | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add] | rw [sub_zero] | rw [sub_self])
   constructor
   · rw [h_term_sum 1, mul_one]
     apply Prod.ext

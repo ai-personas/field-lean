@@ -329,7 +329,6 @@ private theorem ar_quad_cs_lt_le_lt {d x1 x2 y1 y2 : F}
     `x1^2 < d * y1^2` and `x2^2 < d * y2^2` imply `(x1 + x2)^2 < d * (y1 + y2)^2`. -/
 private theorem ar_quad_cs_lt_rev {d x1 x2 y1 y2 : F}
     (hd : (0 : F) < d)
-    (_hx1 : (0 : F) ≤ x1) (_hx2 : (0 : F) ≤ x2)
     (hy1 : (0 : F) < y1) (hy2 : (0 : F) < y2)
     (h1 : sq x1 < d * sq y1) (h2 : sq x2 < d * sq y2) :
     sq (x1 + x2) < d * sq (y1 + y2) := by
@@ -360,12 +359,11 @@ private theorem ar_quad_cs_lt_rev {d x1 x2 y1 y2 : F}
 
 private theorem ar_quad_cs_lt_rev_le_lt {d x1 x2 y1 y2 : F}
     (hd : (0 : F) < d)
-    (hx1 : (0 : F) ≤ x1) (hx2 : (0 : F) ≤ x2)
     (hy1 : (0 : F) < y1) (hy2 : (0 : F) < y2)
     (h1 : sq x1 ≤ d * sq y1) (h2 : sq x2 < d * sq y2) :
     sq (x1 + x2) < d * sq (y1 + y2) := by
   cases (le_iff_lt_or_eq (sq x1) (d * sq y1)).mp h1 with
-  | inl h1lt => exact ar_quad_cs_lt_rev hd hx1 hx2 hy1 hy2 h1lt h2
+  | inl h1lt => exact ar_quad_cs_lt_rev hd hy1 hy2 h1lt h2
   | inr h1eq =>
     have h_prod : sq (x1 * x2) < sq (d * (y1 * y2)) := by
       rw [ar_sq_mul x1 x2, ar_sq_mul d (y1 * y2), ar_sq_mul y1 y2]
@@ -786,8 +784,7 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
         apply ar_lt_of_not_le
         intro hle
         exact False.elim (by
-          have h_cs := ar_quad_cs_lt_rev_le_lt hd
-            (le_of_lt hre_pos) (ar_neg_nonneg_of_nonpos ha2)
+          have h_cs := ar_quad_cs_lt_rev_le_lt (x1 := a1 + a2) (x2 := -a2) hd
             (neg_pos_of_neg him_neg) hb2
             (by rw [ar_sq_neg (b1 + b2)]; exact hle)
             (by rw [ar_sq_neg a2]; exact h3)
@@ -906,8 +903,7 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
               | inr heq' => exact le_of_lt (heq' ▸ hlt)
             | inr heq => exact by rw [heq]; exact hu3.1
           refine Or.inr (Or.inr ⟨hre_le, add_pos hu3.2.1 hv3.2.1, ?_⟩)
-          have h := ar_quad_cs_lt_rev hd
-            (ar_neg_nonneg_of_nonpos hu3.1) (ar_neg_nonneg_of_nonpos hv3.1)
+          have h := ar_quad_cs_lt_rev (x1 := -u.re) (x2 := -v.re) hd
             hu3.2.1 hv3.2.1
             (by rw [ar_sq_neg u.re]; exact hu3.2.2)
             (by rw [ar_sq_neg v.re]; exact hv3.2.2)

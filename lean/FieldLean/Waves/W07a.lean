@@ -20405,7 +20405,7 @@ theorem m162_finite_amplitude_rational_equilibrium_shatters_symmetric_stealth
 -- ============================================================================
 private theorem m162_star_null_core {F : Type u} [OrderedField F]
     (Y : m162_CubicStar F) (V : F)
-    (hg2 : Y.g2 ≠ 0) (hg3 : Y.g3 ≠ 0) (_hSNe : m162_cubicStarSum Y ≠ 0) (hV : V ≠ 0) :
+    (hg2 : Y.g2 ≠ 0) (hg3 : Y.g3 ≠ 0) (hV : V ≠ 0) :
     m162_starV0Lin (m162_toLinearStar Y) (Y.g2 * V) (-(Y.g1 * V)) 0 = 0 ∧
     m162_cubicStarI3_3 Y (Y.g2 * V) (-(Y.g1 * V)) 0 =
       -(Y.g3 * m162_cubicStarV03 Y (Y.g2 * V) (-(Y.g1 * V)) 0) ∧
@@ -20477,7 +20477,7 @@ theorem m162_virtual_ground_star_null_closed_form_six_param_inversion {F : Type 
   have hg3Ne : Y.g3 ≠ 0 := ne_of_gt hg3
   have hSNe  : m162_cubicStarSum Y ≠ 0 := ne_of_gt (add_pos (add_pos hg1 hg2) hg3)
 
-  have c1 := m162_star_null_core Y V hg2Ne hg3Ne hSNe hV
+  have c1 := m162_star_null_core Y V hg2Ne hg3Ne hV
 
   -- Permuted stars Y231 = (g2, g3, g1; b2, b3, b1) and Y312 = (g3, g1, g2; b3, b1, b2)
   let Y231 : m162_CubicStar F :=
@@ -20498,8 +20498,8 @@ theorem m162_virtual_ground_star_null_closed_form_six_param_inversion {F : Type 
   have hS231Ne : m162_cubicStarSum Y231 ≠ 0 := by rw [hS231]; exact hSNe
   have hS312Ne : m162_cubicStarSum Y312 ≠ 0 := by rw [hS312]; exact hSNe
 
-  have c2 := m162_star_null_core Y231 V hg3Ne hg1Ne hS231Ne hV
-  have c3 := m162_star_null_core Y312 V hg1Ne hg2Ne hS312Ne hV
+  have c2 := m162_star_null_core Y231 V hg3Ne hg1Ne hV
+  have c3 := m162_star_null_core Y312 V hg1Ne hg2Ne hV
 
   -- Relate Y231 currents at (g3*V, -g2*V, 0) to Y currents at (0, g3*V, -g2*V):
   have hv0_231 : m162_starV0Lin (m162_toLinearStar Y) 0 (Y.g3 * V) (-(Y.g2 * V)) = 0 := by

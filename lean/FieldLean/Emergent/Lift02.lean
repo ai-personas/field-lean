@@ -72,14 +72,14 @@ private theorem lift02_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore
   rw [h, C.add_neg_cancel a]
 
 private theorem lift02_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := lift01_ring_neg_neg C a
+    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
 
 private theorem lift02_add_add_add_comm {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := lift01_ring_add_add_add_comm C a b c d
 
 private theorem lift02_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift02_sub_add_sub_comm {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
@@ -92,23 +92,23 @@ private theorem lift02_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R)
 
 private theorem lift02_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift02_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  lift_ring_zero_mul C a
+  AlgebraStd.Ring.zero_mul C a
 
 private theorem lift02_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul a (C.neg b) = C.neg (C.mul a b) :=
-  lift_ring_mul_neg C a b
+  AlgebraStd.Ring.mul_neg C a b
 
 private theorem lift02_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) :=
-  lift_ring_neg_mul C a b
+  AlgebraStd.Ring.neg_mul C a b
 
 private theorem lift02_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) (C.neg b) = C.mul a b :=
-  lift_ring_neg_mul_neg C a b
+  AlgebraStd.Ring.neg_mul_neg C a b
 
 private theorem lift02_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
@@ -637,32 +637,24 @@ theorem lift02_orderedField_bridge_and_duality_transfer
           lift01_wheatstone_det_balance (univNoFToCommRingCore (ComplexExt F)) z1 z2 z3 z4⟩
   · constructor
     · intro h
-      have hx_ne : ∀ hne : x ≠ OrderedField.zero, False := fun hne => by
-        have h1 : OrderedField.one = OrderedField.zero :=
-          calc OrderedField.one
-            _ = x * OrderedField.inv x := (OrderedField.mul_inv_cancel x hne).symm
-            _ = OrderedField.one * (x * OrderedField.inv x) := (OrderedField.one_mul _).symm
-            _ = (OrderedField.inv x * x) * (x * OrderedField.inv x) := by
-                rw [OrderedField.inv_mul_cancel x hne]
-            _ = OrderedField.inv x * ((x * x) * OrderedField.inv x) := by
-                rw [OrderedField.mul_assoc, ← OrderedField.mul_assoc x x (OrderedField.inv x)]
-            _ = OrderedField.inv x * (OrderedField.zero * OrderedField.inv x) := by rw [h]
-            _ = OrderedField.zero := by
-                rw [lift_ring_zero_mul (lift_orderedFieldToCommRingCore F),
-                    lift_ring_mul_zero (lift_orderedFieldToCommRingCore F)]
-        exact OrderedField.lt_irrefl OrderedField.zero
-          (h1 ▸ OrderedField.zero_lt_one)
-      cases OrderedField.lt_trichotomy x OrderedField.zero with
-      | inl hlt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl OrderedField.zero (hz ▸ hlt)))
+      change x * x = (0 : F) at h
+      have hx_ne : ∀ hne : x ≠ (0 : F), False := fun hne => mul_ne_zero hne hne h
+      cases OrderedField.lt_trichotomy x (0 : F) with
+      | inl hlt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl (0 : F) (hz ▸ hlt)))
       | inr hor =>
         cases hor with
         | inl heq => exact heq
-        | inr hgt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl OrderedField.zero (hz ▸ hgt)))
+        | inr hgt => exact False.elim (hx_ne (fun hz => OrderedField.lt_irrefl (0 : F) (hz ▸ hgt)))
     · intro hx
-      change x * x = OrderedField.zero
-      rw [hx]
-      exact lift_ring_mul_zero (lift_orderedFieldToCommRingCore F) OrderedField.zero
-  · cases g <;> decide
+      change x * x = (0 : F)
+      change x = (0 : F) at hx
+      rw [hx, zero_mul]
+  · cases g with
+    | z0 => exact ⟨fun _ => rfl, fun _ => rfl⟩
+    | z1 => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+    | z2 => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+    | z3 => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+    | z4 => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
 
 
 end AxiomaticCircuits

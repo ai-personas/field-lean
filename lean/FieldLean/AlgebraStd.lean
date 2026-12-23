@@ -572,7 +572,7 @@ theorem poly_eq_of_norm_eq {R : Type u} (cr : m177_CommRingCore R) (env : Nat â†
 private def pVar (i : Nat) : PolyExpr := .var i
 private def pSq (e : PolyExpr) : PolyExpr := .mul e e
 
-theorem brahmagupta_fibonacci {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
+private theorem brahmagupta_fibonacci {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
     cr.mul (cr.add (cr.mul a a) (cr.mul b b)) (cr.add (cr.mul c c) (cr.mul d d)) =
       cr.add (cr.mul (cr.sub (cr.mul a c) (cr.mul b d)) (cr.sub (cr.mul a c) (cr.mul b d)))
              (cr.mul (cr.add (cr.mul a d) (cr.mul b c)) (cr.add (cr.mul a d) (cr.mul b c))) := by
@@ -887,25 +887,25 @@ theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
 /-! ### 5. Canonical Zero-Axiom Ring Helpers (`AlgebraStd.Ring`) -/
 
 namespace Ring
-def add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
+theorem add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
     (h : cr.add a b = cr.add a c) : b = c := SInt.cr_add_left_cancel cr h
-def neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
+theorem neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
     (h : cr.add a b = cr.zero) : b = cr.neg a := SInt.cr_neg_unique cr h
-def neg_zero {R : Type u} (cr : m177_CommRingCore R) :
+theorem neg_zero {R : Type u} (cr : m177_CommRingCore R) :
     cr.neg cr.zero = cr.zero := SInt.cr_neg_zero cr
-def neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+theorem neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.neg (cr.neg a) = a := SInt.cr_neg_neg cr a
-def mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+theorem mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.mul a cr.zero = cr.zero := SInt.cr_mul_zero cr a
-def zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
+theorem zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
     cr.mul cr.zero a = cr.zero := SInt.cr_zero_mul cr a
-def mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := SInt.cr_mul_neg cr a b
-def neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := SInt.cr_neg_mul cr a b
-def neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := SInt.cr_neg_mul_neg cr a b
-def neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := SInt.cr_neg_add cr a b
 end Ring
 

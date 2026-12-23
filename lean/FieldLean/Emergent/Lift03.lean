@@ -39,21 +39,21 @@ universe u
 
 private theorem lift03_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift03_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  lift_ring_zero_mul C a
+  AlgebraStd.Ring.zero_mul C a
 
 private theorem lift03_cr_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := lift01_ring_neg_zero C
+    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
 
 private theorem lift03_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift03_cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) :=
-  lift_ring_neg_mul C a b
+  AlgebraStd.Ring.neg_mul C a b
 
 private theorem lift03_cr_add_add_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
@@ -89,9 +89,7 @@ theorem lift03_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     univRingFinSum C n f = univRingFinSum C n g :=
   univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
 
-abbrev lift03_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
-    univRingFinSum C n (fun _ => C.zero) = C.zero :=
-  lift_finSum_zero C n
+
 
 theorem lift03_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
@@ -130,7 +128,7 @@ theorem lift03_finSum_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
     symm
     have hpt : ∀ j : Fin m, univRingFinSum C 0 (fun i => f i j) = C.zero :=
       fun _ => lift03_finSum_eq_def_zero C _
-    rw [lift03_finSum_congr C m hpt, lift03_finSum_zero]
+    rw [lift03_finSum_congr C m hpt, lift_finSum_zero]
   | succ k ih =>
     rw [lift03_finSum_eq_def_succ, ih]
     have hpt : ∀ j : Fin m,
@@ -152,10 +150,10 @@ theorem lift03_finSum3_zero {R : Type u} (C : m177_CommRingCore R) (nx ny nz : N
     lift03_finSum3 C nx ny nz (fun _ _ _ => C.zero) = C.zero := by
   unfold lift03_finSum3
   have h1 : ∀ i : Fin nx, ∀ j : Fin ny,
-      univRingFinSum C nz (fun _ => C.zero) = C.zero := fun _ _ => lift03_finSum_zero C nz
+      univRingFinSum C nz (fun _ => C.zero) = C.zero := fun _ _ => lift_finSum_zero C nz
   rw [lift03_finSum_congr C nx (fun i => lift03_finSum_congr C ny (fun j => h1 i j))]
-  rw [lift03_finSum_congr C nx (fun _ => lift03_finSum_zero C ny)]
-  exact lift03_finSum_zero C nx
+  rw [lift03_finSum_congr C nx (fun _ => lift_finSum_zero C ny)]
+  exact lift_finSum_zero C nx
 
 theorem lift03_dot_comm {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x y : Fin n → R) :
@@ -166,7 +164,7 @@ theorem lift03_dot_zero_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
     univRingDot C (fun _ => C.zero) x = C.zero := by
   unfold univRingDot
-  rw [lift03_finSum_congr C n (fun i => lift03_cr_zero_mul C (x i)), lift03_finSum_zero]
+  rw [lift03_finSum_congr C n (fun i => lift03_cr_zero_mul C (x i)), lift_finSum_zero]
 
 theorem lift03_dot_zero_right {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
@@ -207,7 +205,7 @@ theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : m177_CommRingCore R
     (univRingDot C u (fun _ => C.zero) = C.zero) ∧
     (univRingDot C (fun i => C.sub (u i) (v i)) w =
       C.sub (univRingDot C u w) (univRingDot C v w)) :=
-  ⟨lift03_finSum_zero C n,
+  ⟨lift_finSum_zero C n,
    lift03_finSum_add C n f g,
    lift03_finSum_neg C n f,
    lift03_finSum_sub C n f g,
@@ -425,7 +423,7 @@ theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_Co
     have h_div_zero : univRingDot C phi (univRingDivergence C G i) = C.zero := by
       unfold univRingDot
       rw [lift03_finSum_congr C V (fun v => by rw [h_kcl v, lift03_cr_mul_zero]),
-          lift03_finSum_zero]
+          lift_finSum_zero]
     rw [h_div_zero, C.add_zero] at ht
     exact ht
 
@@ -542,7 +540,7 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
     have hz : univRingDot CS p (univRingDivergence CS G j) = CS.zero := by
       unfold univRingDot
       rw [lift03_finSum_congr CS V (fun v => by rw [hj v, lift03_cr_mul_zero]),
-          lift03_finSum_zero]
+          lift_finSum_zero]
     rw [hz, CS.add_zero] at ht
     exact ht
   exact ⟨h_orth JR i h_kcl phi,

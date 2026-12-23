@@ -22,7 +22,7 @@ and `m186d_Jet2 GF5`.
 
 private theorem lift06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
     (a b c : R) :
@@ -34,7 +34,7 @@ private theorem lift06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
 
 private theorem lift06_ring_mul_neg_right {R : Type u} (C : m177_CommRingCore R)
     (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem lift06_ring_mul_neg_left {R : Type u} (C : m177_CommRingCore R)
     (a b : R) :
@@ -52,13 +52,13 @@ private theorem lift06_ring_add_sub_cancel_right {R : Type u} (C : m177_CommRing
 
 private theorem lift06_ring_neg_add {R : Type u} (C : m177_CommRingCore R)
     (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift06_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := lift01_ring_neg_neg C a
+    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
 
 private theorem lift06_ring_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := lift01_ring_neg_zero C
+    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
 
 private theorem lift06_ring_add_swap_mid {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
@@ -213,14 +213,14 @@ theorem lift06_constitutive_laws_order_free_bundle {R : Type u} (C : m177_CommRi
     (∀ v0 v1, C.mul (v_bar v0 v1) (C.sub (q_C v1) (q_C v0)) = C.sub (U_C v1) (U_C v0)) ∧
     (∀ i, i_bar i i = i) ∧
     (∀ i0 i1, C.mul (i_bar i0 i1) (C.sub (Phi_L i1) (Phi_L i0)) = C.sub (U_L i1) (U_L i0)) ∧
-    (hExp.toHom.tolift06_BoltzmannExpLaw.exp_zero = hExp.toHom.exp_zero) ∧
+    (exp (C.add C.zero C.zero) = C.mul (exp C.zero) (exp C.zero)) ∧
     (exp C.zero = C.one) ∧
     (tanh C.zero = C.zero) ∧
     (hJos.cosJ C.zero = C.one ∧ hJos.sinJ C.zero = C.zero ∧ ∀ p, hJos.sincHalfDiff p p = C.one) ∧
     (∀ q, mu_sec q q = mu_ocv q) ∧
     (i_exc C.zero = C.zero ∧ eta_BV C.zero = C.zero ∧ i_D C.zero = C.zero ∧ i_e C.zero = C.zero) :=
   ⟨hCap.diag_eq, hCap.secant_eq, hInd.diag_eq, hInd.secant_eq,
-   rfl, hExp.toHom.exp_zero, hTanh.tanh_zero,
+   hExp.toHom.exp_add C.zero C.zero, hExp.toHom.exp_zero, hTanh.tanh_zero,
    ⟨hJos.cos_zero, hJos.sin_zero, hJos.sinc_diag⟩,
    hGibbs.diag_eq,
    ⟨hBert.zero_at_zero, hBV.zero_current, hDD.zero_bias, hPass.zero_at_zero⟩⟩
@@ -1215,16 +1215,16 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     intro ⟨a, b, c⟩
     apply lift06_jet2_ext
     · change C.add (C.mul C.zero C.zero) (C.mul C.one C.one) = C.one
-      rw [lift_ring_zero_mul C, C.one_mul, C.zero_add]
+      rw [AlgebraStd.Ring.zero_mul C, C.one_mul, C.zero_add]
     · change C.add (C.add (C.mul C.zero b) (C.mul b C.zero))
                    (C.add (C.mul C.one C.zero) (C.mul C.zero C.one)) = C.zero
-      rw [lift_ring_zero_mul C, lift06_ring_mul_zero C, lift06_ring_mul_zero C,
-          lift_ring_zero_mul C, C.add_zero, C.add_zero]
+      rw [AlgebraStd.Ring.zero_mul C, lift06_ring_mul_zero C, lift06_ring_mul_zero C,
+          AlgebraStd.Ring.zero_mul C, C.add_zero, C.add_zero]
     · change C.add (C.add (C.add (C.mul C.zero C.zero) (C.mul b b)) (C.mul C.zero C.zero))
                    (C.add (C.add (C.mul C.one (C.neg (C.mul half (C.mul b b))))
                                  (C.mul C.zero C.zero))
                           (C.mul (C.neg (C.mul half (C.mul b b))) C.one)) = C.zero
-      rw [lift_ring_zero_mul C, C.zero_add, C.add_zero, C.one_mul, C.add_zero, C.mul_one]
+      rw [AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero, C.one_mul, C.add_zero, C.mul_one]
       rw [← lift06_ring_neg_add C, ← lift06_ring_mul_add_right C, hTwo, C.one_mul, C.add_neg_cancel]
   have hSecant : ∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
       disc_ringJet2Sub C (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ1))
@@ -1249,11 +1249,11 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     rw [hMulOne]
     apply lift06_jet2_ext
     · change C.sub (C.sub C.one C.one) (C.sub C.one C.one) = C.mul C.zero (C.sub a1 a0)
-      rw [C.sub_def, C.add_neg_cancel, lift_ring_zero_mul C]
+      rw [C.sub_def, C.add_neg_cancel, AlgebraStd.Ring.zero_mul C]
     · change C.sub (C.sub C.zero C.zero) (C.sub C.zero C.zero) =
              C.add (C.mul C.zero (C.sub b1 b0))
                    (C.mul (C.add (C.mul half (C.add b0 b1)) (C.mul C.zero (C.add a0 a1))) (C.sub a1 a0))
-      rw [hValSub, lift_ring_zero_mul C, lift06_ring_mul_zero C, C.add_zero, C.sub_def, C.add_neg_cancel]
+      rw [hValSub, AlgebraStd.Ring.zero_mul C, lift06_ring_mul_zero C, C.add_zero, C.sub_def, C.add_neg_cancel]
     · change C.sub (C.sub C.zero (C.neg (C.mul half (C.mul b1 b1))))
                    (C.sub C.zero (C.neg (C.mul half (C.mul b0 b0)))) =
              C.add (C.add (C.mul C.zero (C.sub c1 c0))
@@ -1262,8 +1262,8 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
                    (C.mul C.zero (C.sub a1 a0))
       rw [C.sub_def (C.zero) _, C.zero_add, lift06_ring_neg_neg C,
           C.sub_def (C.zero) _, C.zero_add, lift06_ring_neg_neg C,
-          lift_ring_zero_mul C, C.zero_add, lift_ring_zero_mul C, C.add_zero,
-          lift_ring_zero_mul C, C.add_zero,
+          AlgebraStd.Ring.zero_mul C, C.zero_add, AlgebraStd.Ring.zero_mul C, C.add_zero,
+          AlgebraStd.Ring.zero_mul C, C.add_zero,
           C.mul_assoc, lift06_ring_diff_of_sq C b0 b1, lift06_ring_mul_sub C]
   exact ⟨hTanh, ⟨hSin0, hCos0⟩, hPyth, hSecant⟩
 

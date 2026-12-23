@@ -10670,20 +10670,15 @@ theorem m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase
     (ComplexExt.sub (ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) vC)
        (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0) (ComplexExt.conj w)) vA) =
      ComplexExt.mul lam vC) := by
-  dsimp only []
+  dsimp only [ComplexExt.sub, ComplexExt.mul, ComplexExt.add, ComplexExt.neg,
+              ComplexExt.conj, ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one]
   refine ⟨?_, ?_, ?_⟩
   · apply ComplexExt.ext <;>
-    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.add, ComplexExt.neg,
-          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
-          mul_zero, zero_mul, add_zero, zero_add, sub_zero, add_neg_cancel, neg_zero]
+    (dsimp only; repeat (first | rw [add_neg_cancel] | rw [neg_zero] | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add] | rw [sub_zero]))
   · apply ComplexExt.ext <;>
-    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.conj,
-          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
-          mul_zero, zero_mul, add_zero, sub_zero]
+    (dsimp only; repeat (first | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add] | rw [sub_zero]))
   · apply ComplexExt.ext <;>
-    simp [ComplexExt.sub, ComplexExt.mul, ComplexExt.conj, ComplexExt.neg,
-          ComplexExt.ofReal, ComplexExt.zero, ComplexExt.one,
-          mul_zero, zero_mul, add_zero, sub_zero, neg_zero]
+    (dsimp only; repeat (first | rw [neg_zero] | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add] | rw [sub_zero]))
 
 /-- **Theorem 106.4 (Disjoint-Cell Compact Localized States Form an Orthogonal Zero-Crosstalk `N`-Cell Register)**:
     Two `CLS` states localized in distinct cells `k_1 ≠ k_2` (`k_1, k_2 : Fin N`) have identically zero

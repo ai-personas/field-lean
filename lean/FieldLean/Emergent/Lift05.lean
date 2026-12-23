@@ -26,17 +26,17 @@ private def lift05_sq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
 
 private theorem lift05_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero :=
-  lift_ring_zero_mul C a
+  AlgebraStd.Ring.zero_mul C a
 
 private theorem lift05_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero :=
-  lift_ring_mul_zero C a
+  AlgebraStd.Ring.mul_zero C a
 
 private theorem lift05_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
+    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
 
 private theorem lift05_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem lift05_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
@@ -60,7 +60,7 @@ private theorem lift05_add_add_add_comm {R : Type u} (C : m177_CommRingCore R) (
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := lift01_ring_add_add_add_comm C a b c d
 
 private theorem lift05_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift05_sub_pair {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := by

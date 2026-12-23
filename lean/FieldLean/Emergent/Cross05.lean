@@ -17,10 +17,10 @@ universe u
 -/
 
 private theorem cross05_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross05_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross05_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
     (h0 : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := lift_jet2_ext h0 h1 h2

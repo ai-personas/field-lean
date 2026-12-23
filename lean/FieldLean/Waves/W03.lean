@@ -25459,14 +25459,7 @@ theorem invented_m84_constructive_multidomain_consistency_rational_witness :
   exact ⟨⟨h_su11, h_sq_ninth⟩, ⟨h_4d_lt_3d, h_3d_lt_1⟩, h_sc_diode, h_neg_mass, h_kramers, rfl⟩
 
 
-theorem invented_m84_constructive_multiverse_consistency_rational_witness :
-    (sq ((4 + 1 : F) / 3) - sq ((4 : F) / 3) = 1 ∧ sq (((4 + 1 : F) / 3) - ((4 : F) / 3)) < 1) ∧
-    (((2 : F) / 3) < ((4 + 1 : F) / (4 + 2)) ∧ ((4 + 1 : F) / (4 + 2)) < 1) ∧
-    (((3 : F) / 2) < 3) ∧
-    ((1 : F) + (2 / (-(1 : F))) < 0) ∧
-    ((0 : F) = -(0 : F) ∧ sq (1 : F) = 1) :=
-  let hw := invented_m84_constructive_multidomain_consistency_rational_witness (F := F)
-  ⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1, hw.2.2.2.2.1⟩
+
 
 end CosmicToQuantumTwentyEightDomainOmniPhysicalMasterUnificationModule
 

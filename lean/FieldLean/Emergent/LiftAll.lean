@@ -227,7 +227,7 @@ theorem lift_all_cots_stock_multi_carrier_bridge
             GF5.z4 GF5.z1 GF5.z2 GF5.z3 rfl⟩
   change (univNoFToCommRingCore (ComplexExt F)).add z1
     ((univNoFToCommRingCore (ComplexExt F)).mul (univNoFToCommRingCore (ComplexExt F)).zero z2) = z1
-  rw [lift_ring_zero_mul, (univNoFToCommRingCore (ComplexExt F)).add_zero]
+  rw [AlgebraStd.Ring.zero_mul, (univNoFToCommRingCore (ComplexExt F)).add_zero]
 
 
 

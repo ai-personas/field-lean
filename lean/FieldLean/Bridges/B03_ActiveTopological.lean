@@ -65,7 +65,7 @@ theorem b03_w03_zobel_cpa_and_holonomy_categorical_bridge
    (invented_two_port_coherent_perfect_absorber_antilaser_hundred_percent hG0 hGs hw0).2.2.2.1,
    rfl,
    m81_dot3_sub_left u v w,
-   (invented_m84_constructive_multiverse_consistency_rational_witness (F := F)).1.1⟩
+   (invented_m84_constructive_multidomain_consistency_rational_witness (F := F)).1.1⟩
 
 /-- **Theorem B03.2 (`b03_coupled_zobel_cpa_scattering_cascade`)**:
     Shared-variable cross-domain cascade between `M56` Zobel constant-resistance diplexer

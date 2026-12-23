@@ -69,30 +69,24 @@ abbrev zero_le_one {F : Type u} [self : OrderedField F] :
     (OrderedField.zero : F) ≤ OrderedField.one :=
   (self.le_def OrderedField.zero OrderedField.one).2 (Or.inl self.zero_lt_one)
 
-abbrev le_refl {F : Type u} [self : OrderedField F] (a : F) : a ≤ a :=
-  (self.le_def a a).2 (Or.inr rfl)
+private theorem le_refl {F : Type u} [self : OrderedField F] (a : F) : a ≤ a :=
+  _root_.AxiomaticCircuits.le_refl a
 
-abbrev le_trans {F : Type u} [self : OrderedField F] {a b c : F}
-    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  cases (self.le_def a b).1 hab with
-  | inl hlt1 =>
-    cases (self.le_def b c).1 hbc with
-    | inl hlt2 => exact (self.le_def a c).2 (Or.inl (self.lt_trans hlt1 hlt2))
-    | inr heq2 =>
-      rw [← heq2]
-      exact (self.le_def a b).2 (Or.inl hlt1)
-  | inr heq1 =>
-    rw [heq1]
-    exact hbc
+private theorem le_trans {F : Type u} [self : OrderedField F] {a b c : F}
+    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
+  _root_.AxiomaticCircuits.hyst_le_trans hab hbc
 
-abbrev le_antisymm {F : Type u} [self : OrderedField F] {a b : F}
-    (hab : a ≤ b) (hba : b ≤ a) : a = b := by
+private theorem le_antisymm {F : Type u} [self : OrderedField F] {a b : F}
+    (hab : a ≤ b) (hba : b ≤ a) : a = b :=
+  _root_.AxiomaticCircuits.hyst_le_antisymm hab hba
+
+theorem add_le_add_left {F : Type u} [self : OrderedField F] {a b : F}
+    (hab : a ≤ b) (c : F) : c + a ≤ c + b := by
   cases (self.le_def a b).1 hab with
-  | inr heq => exact heq
-  | inl hlt1 =>
-    cases (self.le_def b a).1 hba with
-    | inr heq2 => exact heq2.symm
-    | inl hlt2 => exact False.elim (self.lt_irrefl a (self.lt_trans hlt1 hlt2))
+  | inl hlt => exact (self.le_def (c + a) (c + b)).2 (Or.inl (self.add_lt_add_left hlt c))
+  | inr heq =>
+    rw [heq]
+    exact _root_.AxiomaticCircuits.le_refl (c + b)
 
 abbrev le_total {F : Type u} [self : OrderedField F] (a b : F) : a ≤ b ∨ b ≤ a := by
   cases self.lt_trichotomy a b with
@@ -101,12 +95,8 @@ abbrev le_total {F : Type u} [self : OrderedField F] (a b : F) : a ≤ b ∨ b �
     cases hrest with
     | inl heq =>
       rw [heq]
-      exact Or.inl (le_refl b)
+      exact Or.inl (_root_.AxiomaticCircuits.le_refl b)
     | inr hgt => exact Or.inr ((self.le_def b a).2 (Or.inl hgt))
-
-abbrev lt_or_eq_or_gt {F : Type u} [self : OrderedField F] (a b : F) :
-    a < b ∨ a = b ∨ b < a :=
-  self.lt_trichotomy a b
 
 abbrev lt_iff_le_not_le {F : Type u} [self : OrderedField F] (a b : F) :
     a < b ↔ a ≤ b ∧ ¬ (b ≤ a) := by
@@ -124,7 +114,7 @@ abbrev lt_iff_le_not_le {F : Type u} [self : OrderedField F] (a b : F) :
     | inl hlt => exact hlt
     | inr heq =>
       rw [heq] at hnba
-      exact False.elim (hnba (le_refl b))
+      exact False.elim (hnba (_root_.AxiomaticCircuits.le_refl b))
 
 abbrev lt_iff_le_and_ne {F : Type u} [self : OrderedField F] (a b : F) :
     a < b ↔ a ≤ b ∧ a ≠ b := by
@@ -139,17 +129,9 @@ abbrev lt_iff_le_and_ne {F : Type u} [self : OrderedField F] (a b : F) :
     | inl hlt => exact hlt
     | inr heq => exact False.elim (hne heq)
 
-abbrev add_le_add_left {F : Type u} [self : OrderedField F] {a b : F}
-    (hab : a ≤ b) (c : F) : c + a ≤ c + b := by
-  cases (self.le_def a b).1 hab with
-  | inl hlt => exact (self.le_def (c + a) (c + b)).2 (Or.inl (self.add_lt_add_left hlt c))
-  | inr heq =>
-    rw [heq]
-    exact le_refl (c + b)
-
 abbrev add_le_add_left' {F : Type u} [self : OrderedField F] {a b : F}
     (c : F) (hab : a ≤ b) : c + a ≤ c + b :=
-  add_le_add_left hab c
+  OrderedField.add_le_add_left hab c
 
 abbrev mul_nonneg {F : Type u} [self : OrderedField F] {a b : F}
     (ha : OrderedField.zero ≤ a) (hb : OrderedField.zero ≤ b) :
@@ -9142,7 +9124,7 @@ private theorem m192s22_add_nonneg {a b : F} (ha : OrderedField.zero ≤ a) (hb 
     OrderedField.zero ≤ a + b := by
   have h1 : OrderedField.zero + b ≤ a + b := m192s22_add_le_add_right ha b
   rw [OrderedField.zero_add] at h1
-  exact OrderedField.le_trans hb h1
+  exact _root_.AxiomaticCircuits.hyst_le_trans hb h1
 
 private theorem m192s22_neg_nonneg_of_le_zero {a : F} (h : a ≤ OrderedField.zero) :
     OrderedField.zero ≤ -a := by
@@ -9168,7 +9150,7 @@ private theorem m192s22_zero_le_one : (OrderedField.zero : F) ≤ OrderedField.o
 private theorem m192s22_zero_le_natCast (n : Nat) :
     (OrderedField.zero : F) ≤ m192s12_natCast (m192s22_ord_to_commRing (F := F)) n := by
   induction n with
-  | zero => exact OrderedField.le_refl _
+  | zero => exact _root_.AxiomaticCircuits.le_refl _
   | succ k ih =>
       exact m192s22_add_nonneg ih (m192s22_zero_le_one (F := F))
 
@@ -9180,7 +9162,7 @@ private theorem m192s22_le_zero_of_add_nonneg_eq_zero {a b : F}
       a = a + OrderedField.zero := (OrderedField.add_zero a).symm
       _ ≤ a + b := OrderedField.add_le_add_left hb a
       _ = OrderedField.zero := h
-  have ha0 : a = OrderedField.zero := OrderedField.le_antisymm ha_le ha
+  have ha0 : a = OrderedField.zero := _root_.AxiomaticCircuits.hyst_le_antisymm ha_le ha
   have hb0 : b = OrderedField.zero := by
     rw [ha0, OrderedField.zero_add] at h
     exact h
@@ -9190,7 +9172,7 @@ private theorem m192s22_zero_lt_one : (OrderedField.zero : F) < OrderedField.one
   apply (OrderedField.lt_iff_le_not_le _ _).mpr
   refine ⟨m192s22_zero_le_one (F := F), ?_⟩
   intro h10
-  exact OrderedField.zero_ne_one (OrderedField.le_antisymm (m192s22_zero_le_one (F := F)) h10)
+  exact OrderedField.zero_ne_one (_root_.AxiomaticCircuits.hyst_le_antisymm (m192s22_zero_le_one (F := F)) h10)
 
 private theorem m192s22_zero_lt_add_pos {a b : F}
     (ha : OrderedField.zero < a) (hb : OrderedField.zero ≤ b) :
@@ -9204,7 +9186,7 @@ private theorem m192s22_zero_lt_add_pos {a b : F}
       have := OrderedField.add_le_add_left hb a
       rw [OrderedField.add_zero] at this
       exact this
-    exact OrderedField.le_trans h1 hle
+    exact _root_.AxiomaticCircuits.hyst_le_trans h1 hle
   exact ha'.2 ha_le
 
 private theorem m192s22_zero_lt_natCast_succ (n : Nat) :
@@ -9219,7 +9201,7 @@ private theorem m192s22_nonneg_of_mul_pos {c x : F}
   have hlt := (OrderedField.lt_iff_le_not_le _ _).mp hc
   have hc_ne : c ≠ OrderedField.zero := by
     intro heq
-    have h00 : c ≤ OrderedField.zero := heq ▸ OrderedField.le_refl c
+    have h00 : c ≤ OrderedField.zero := heq ▸ _root_.AxiomaticCircuits.le_refl c
     exact hlt.2 h00
   have hinv_nn : OrderedField.zero ≤ OrderedField.inv c := by
     cases OrderedField.le_total (OrderedField.zero : F) (OrderedField.inv c) with
@@ -11307,7 +11289,7 @@ private theorem m192s24_ord_add_nonneg [OrderedField F] {a b : F}
     OrderedField.zero ≤ a + b := by
   have h1 : a + OrderedField.zero ≤ a + b := OrderedField.add_le_add_left' a hb
   rw [OrderedField.add_zero] at h1
-  exact OrderedField.le_trans ha h1
+  exact _root_.AxiomaticCircuits.hyst_le_trans ha h1
 
 private theorem m192s24_ord_sq_nonneg [OrderedField F]
     (htotal : ∀ a b : F, a ≤ b ∨ b ≤ a) (x : F) :
@@ -11360,7 +11342,7 @@ private theorem m192s24_ord_zero_lt_add_nonneg [OrderedField F] {a b : F}
     have h1 := OrderedField.add_le_add_left' a hb
     rw [OrderedField.add_zero] at h1
     exact h1
-  exact OrderedField.le_trans hsub hle
+  exact _root_.AxiomaticCircuits.hyst_le_trans hsub hle
 
 private theorem m192s24_ord_mul_ne_zero [OrderedField F] {a b : F}
     (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
@@ -11398,7 +11380,7 @@ theorem m192s24_bregman_quartic_unique_equilibrium [OrderedField F]
     have hfac_ne : (C0 + C0) + C2 * ((u + u0) * (u + u0) + (u0 * u0 + u0 * u0)) ≠ OrderedField.zero := by
       intro h0
       rw [h0] at hfac_pos
-      exact ((OrderedField.lt_iff_le_not_le _ _).mp hfac_pos).2 (OrderedField.le_refl _)
+      exact ((OrderedField.lt_iff_le_not_le _ _).mp hfac_pos).2 (_root_.AxiomaticCircuits.le_refl _)
     have hsq_eq : (u - u0) * (u - u0) = OrderedField.zero := by
       have h1 :
           ((u - u0) * (u - u0)) * ((C0 + C0) + C2 * ((u + u0) * (u + u0) + (u0 * u0 + u0 * u0))) *

@@ -829,18 +829,9 @@ theorem gdsReal8_normalized_zero_unique (r : GdsReal8)
   cases hnorm with
   | inl hz =>
     rcases hz with ⟨hs, he, h0, h1, h2, h3, h4, h5, h6⟩
-    cases r
+    rcases r with ⟨sign, ⟨ev, _⟩, ⟨v0, _⟩, ⟨v1, _⟩, ⟨v2, _⟩, ⟨v3, _⟩, ⟨v4, _⟩, ⟨v5, _⟩, ⟨v6, _⟩⟩
     dsimp only at hs he h0 h1 h2 h3 h4 h5 h6
-    subst hs
-    have he' := Fin.eq_of_val_eq he
-    have h0' := Fin.eq_of_val_eq h0
-    have h1' := Fin.eq_of_val_eq h1
-    have h2' := Fin.eq_of_val_eq h2
-    have h3' := Fin.eq_of_val_eq h3
-    have h4' := Fin.eq_of_val_eq h4
-    have h5' := Fin.eq_of_val_eq h5
-    have h6' := Fin.eq_of_val_eq h6
-    subst he' h0' h1' h2' h3' h4' h5' h6'
+    subst hs he h0 h1 h2 h3 h4 h5 h6
     rfl
   | inr hhi =>
     exfalso
@@ -4669,13 +4660,12 @@ theorem pipe_load_use_stall_preserves_drain (fetch : Nat → Option Rv32iFullIns
       rw [hid] at hnoflush; dsimp only at hnoflush
       have hstep : stepPipe fetch p =
           { arch := match p.memWb with | some (wbPc, wbI) => stepArchAtPc p.arch wbPc wbI | none => p.arch
-            ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.memWb
+            ifId := p.ifId, idEx := none, exMem := some (exPc, exI), memWb := p.exMem
             flushes := p.flushes, stalls := p.stalls + 1 } := by
-        unfold stepPipe; rw [hid]; dsimp only; rw [hnoflush]
-        change (if isLoadUseHazard (some (exPc, exI)) p.ifId = true then _ else _) = _
+        unfold stepPipe; rw [hid]; dsimp only; rw [hnoflush, if_neg Bool.false_ne_true]
         have hhaz' : isLoadUseHazard (some (exPc, exI)) p.ifId = true := by rw [← hid]; exact hhaz
-        rw [hhaz']; rfl
-      rw [hstep]; unfold pipeDrainState; rw [hid]; dsimp only; rw [hnoflush]; rfl
+        rw [hhaz', if_pos rfl]
+      rw [hstep]; unfold pipeDrainState; rw [hid]; dsimp only; rw [hnoflush, if_neg Bool.false_ne_true]
 
 /-- **Taken-Branch / Jump Flush Discards Wrong-Path Instruction and Redirects to Latched-PC Target** (0 axioms). -/
 theorem pipe_taken_branch_flushes_wrong_path (fetch : Nat → Option Rv32iFullInst) (p : PipeState)
@@ -4774,84 +4764,103 @@ private theorem resolveForwardedOperand_dual_matches_sequential
       { rd := if rd2 == 0 then none else some rd2, val := v2 }
       { rd := if rd1 == 0 then none else some rd1, val := v1 } rs =
     if rs == 0 then 0 else writeRegFn (writeRegFn regs rd1 v1) rd2 v2 rs := by
-  unfold resolveForwardedOperand selectForwardSrc writeRegFn
   cases hrs0 : (rs == 0) with
-  | true => rfl
+  | true =>
+    unfold resolveForwardedOperand selectForwardSrc
+    rw [hrs0, if_pos rfl, if_pos rfl]; rfl
   | false =>
-    have hrs_ne0 : rs ≠ 0 := fun heq => by
-      rw [heq, z_nat_eq_beq_refl 0] at hrs0
-      cases hrs0
     rw [if_neg Bool.false_ne_true]
     cases hrd2_0 : (rd2 == 0) with
     | true =>
-      have hnone2 : ((none : Option Nat) == some rs) = false := rfl
-      rw [if_neg Bool.false_ne_true, hnone2, if_neg Bool.false_ne_true]
+      rw [if_pos rfl]
       cases hrd1_0 : (rd1 == 0) with
       | true =>
-        have hnone1 : ((none : Option Nat) == some rs) = false := rfl
-        rw [hnone1, if_neg Bool.false_ne_true]
+        rw [if_pos rfl]
+        unfold resolveForwardedOperand selectForwardSrc writeRegFn
         dsimp only
-        rw [hrs0, if_neg Bool.false_ne_true]
+        have hn : ((none : Option Nat) == some rs) = false := rfl
+        rw [hrs0, hrd2_0, hrd1_0, hn,
+            if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+        dsimp only
+        rw [if_neg Bool.false_ne_true, if_pos rfl, if_pos rfl]
       | false =>
-        have hrd1_ne0 : rd1 ≠ 0 := fun heq => by
-          rw [heq, z_nat_eq_beq_refl 0] at hrd1_0; cases hrd1_0
+        rw [if_neg Bool.false_ne_true]
+        unfold resolveForwardedOperand selectForwardSrc writeRegFn
+        dsimp only
+        have hn : ((none : Option Nat) == some rs) = false := rfl
+        rw [hrs0, hrd2_0, hrd1_0, hn,
+            if_neg Bool.false_ne_true, if_neg Bool.false_ne_true,
+            if_pos rfl, if_neg Bool.false_ne_true]
         cases hmatch1 : (rs == rd1) with
         | true =>
           have heq1 : rs = rd1 := z_nat_eq_beq_eq hmatch1
           have hs1 : ((some rd1 : Option Nat) == some rs) = true := by
             rw [heq1]; show (rd1 == rd1) = true; exact z_nat_eq_beq_refl rd1
-          rw [hs1, if_pos rfl]
-          dsimp only
-          rw [heq1, z_nat_eq_beq_refl rd1, if_pos rfl]
+          rw [hs1, if_pos rfl]; dsimp only
+          rw [if_neg Bool.false_ne_true, hmatch1, if_pos rfl]
         | false =>
           have hne1 : rd1 ≠ rs := fun heq => by
             rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
           have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
             show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
-          rw [hs1, if_neg Bool.false_ne_true]
-          dsimp only
-          rw [hmatch1, if_neg Bool.false_ne_true]
+          rw [hs1, if_neg Bool.false_ne_true]; dsimp only
+          rw [if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
     | false =>
-      cases hmatch2 : (rs == rd2) with
+      rw [if_neg Bool.false_ne_true]
+      cases hrd1_0 : (rd1 == 0) with
       | true =>
-        have heq2 : rs = rd2 := z_nat_eq_beq_eq hmatch2
-        have hs2 : ((some rd2 : Option Nat) == some rs) = true := by
-          rw [heq2]; show (rd2 == rd2) = true; exact z_nat_eq_beq_refl rd2
-        rw [hs2, if_pos rfl]
+        rw [if_pos rfl]
+        unfold resolveForwardedOperand selectForwardSrc writeRegFn
         dsimp only
-        rw [if_neg Bool.false_ne_true, if_pos (by exact heq2 ▸ rfl)]
-        exact rfl
-      | false =>
-        have hne2 : rd2 ≠ rs := fun heq => by
-          rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
-        have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
-          show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
-        rw [hs2, if_neg Bool.false_ne_true]
-        cases hrd1_0 : (rd1 == 0) with
+        have hn : ((none : Option Nat) == some rs) = false := rfl
+        rw [hrs0, hrd2_0, hrd1_0, hn,
+            if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_pos rfl]
+        cases hmatch2 : (rs == rd2) with
         | true =>
-          have hnone1 : ((none : Option Nat) == some rs) = false := rfl
-          rw [hnone1, if_neg Bool.false_ne_true]
-          dsimp only
-          rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true, hrs0, if_neg Bool.false_ne_true]
+          have heq2 : rs = rd2 := z_nat_eq_beq_eq hmatch2
+          have hs2 : ((some rd2 : Option Nat) == some rs) = true := by
+            rw [heq2]; show (rd2 == rd2) = true; exact z_nat_eq_beq_refl rd2
+          rw [hs2, if_pos rfl]; dsimp only
+          rw [if_neg Bool.false_ne_true, hmatch2, if_pos rfl]
         | false =>
+          have hne2 : rd2 ≠ rs := fun heq => by
+            rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
+          have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
+            show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
+          rw [hs2, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]; dsimp only
+          rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true]
+      | false =>
+        rw [if_neg Bool.false_ne_true]
+        unfold resolveForwardedOperand selectForwardSrc writeRegFn
+        dsimp only
+        rw [hrs0, hrd2_0, hrd1_0,
+            if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+        cases hmatch2 : (rs == rd2) with
+        | true =>
+          have heq2 : rs = rd2 := z_nat_eq_beq_eq hmatch2
+          have hs2 : ((some rd2 : Option Nat) == some rs) = true := by
+            rw [heq2]; show (rd2 == rd2) = true; exact z_nat_eq_beq_refl rd2
+          rw [hs2, if_pos rfl]; dsimp only; rw [if_pos rfl]
+        | false =>
+          have hne2 : rd2 ≠ rs := fun heq => by
+            rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
+          have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
+            show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
+          rw [hs2, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
           cases hmatch1 : (rs == rd1) with
           | true =>
             have heq1 : rs = rd1 := z_nat_eq_beq_eq hmatch1
             have hs1 : ((some rd1 : Option Nat) == some rs) = true := by
               rw [heq1]; show (rd1 == rd1) = true; exact z_nat_eq_beq_refl rd1
-            rw [hs1, if_pos rfl]
-            dsimp only
-            rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true,
-                if_neg Bool.false_ne_true, heq1, z_nat_eq_beq_refl rd1, if_pos rfl]
+            rw [hs1, if_pos rfl]; dsimp only
+            rw [if_neg Bool.false_ne_true, hmatch1, if_pos rfl]
           | false =>
             have hne1 : rd1 ≠ rs := fun heq => by
               rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
             have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
               show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
-            rw [hs1, if_neg Bool.false_ne_true]
-            dsimp only
-            rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true,
-                if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
+            rw [hs1, if_neg Bool.false_ne_true]; dsimp only
+            rw [if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
 
 /-- **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem (with live MEM/WB override)** (0 axioms):
     Forwarding the result of `op1 rd1, rs1, rs2` from the `EX/MEM` bypass latch directly into

@@ -800,4 +800,16 @@ theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
    rfl⟩
 
 
+/-- Cross-module Wave 4/5 flat-band Bloch CLS eigenvalue (`M106`) and 4-phase Halbach front/back flux contrast (`M132`) bridge. -/
+theorem b11_w04_w05_bloch_cls_and_halbach_flux_contrast_bridge
+    {F : Type u} [OrderedField F] (c_0 b_0 : F) (z : ComplexExt F) :
+    (ComplexExt.sub (ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) ComplexExt.one)
+       (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0)
+         (ComplexExt.conj (ComplexExt.add (ComplexExt.ofReal 1) z))) ComplexExt.zero) =
+     ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) ComplexExt.one) ∧
+    ((m132_halbachFluxPair 1 b_0).1 + (m132_halbachFluxPair (-1) b_0).1 = b_0 + b_0) := by
+  refine ⟨(m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase c_0 z).2.1, ?_⟩
+  have h132 := m132_halbach_four_phase_quadrature_superposition b_0
+  rw [congrArg Prod.fst h132.1, congrArg Prod.fst h132.2, add_zero]
+
 end AxiomaticCircuits

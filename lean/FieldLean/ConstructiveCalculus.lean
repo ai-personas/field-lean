@@ -36,7 +36,10 @@ private theorem cc_le_trans {a b c : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ c)
     | Or.inl hlt2 => (le_iff_lt_or_eq a c).mpr (Or.inl (OrderedField.lt_trans hlt hlt2))
 
 private theorem cc_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
-    c + a ≤ c + b := ord_add_le_add_left h c
+    c + a ≤ c + b := by
+  cases (OrderedField.le_def a b).mp h with
+  | inl hlt => exact (OrderedField.le_def (c + a) (c + b)).mpr (Or.inl (OrderedField.add_lt_add_left hlt c))
+  | inr heq => rw [heq]; exact le_refl (c + b)
 
 private theorem cc_add_le_add_right {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
     a + c ≤ b + c := ord_add_le_add_right h c

@@ -1494,19 +1494,19 @@ private theorem spec15s42_add_nonneg_ord {a b : F}
     exact OrderedField.add_le_add_left hb a
   rw [OrderedField.zero_add] at h1
   rw [OrderedField.add_comm]
-  exact OrderedField.le_trans ha h1
+  exact _root_.AxiomaticCircuits.hyst_le_trans ha h1
 
 private theorem spec15s42_zero_le_nc (n : Nat) :
     (OrderedField.zero : F) ≤ spec15s42_natCast (spec15s42_ord_to_commRing (F := F)) n := by
   induction n with
-  | zero => exact OrderedField.le_refl _
+  | zero => exact _root_.AxiomaticCircuits.le_refl _
   | succ k ih => exact spec15s42_add_nonneg_ord ih (spec15s42_zero_le_one_ord (F := F))
 
 private theorem spec15s42_zero_lt_one_ord : (OrderedField.zero : F) < OrderedField.one := by
   apply (OrderedField.lt_iff_le_not_le _ _).mpr
   refine ⟨spec15s42_zero_le_one_ord (F := F), ?_⟩
   intro h10
-  exact OrderedField.zero_ne_one (OrderedField.le_antisymm (spec15s42_zero_le_one_ord (F := F)) h10)
+  exact OrderedField.zero_ne_one (_root_.AxiomaticCircuits.hyst_le_antisymm (spec15s42_zero_le_one_ord (F := F)) h10)
 
 private theorem spec15s42_zero_lt_nc_succ (n : Nat) :
     (OrderedField.zero : F) < spec15s42_natCast (spec15s42_ord_to_commRing (F := F)) (n + 1) := by
@@ -1519,12 +1519,12 @@ private theorem spec15s42_zero_lt_nc_succ (n : Nat) :
     have := OrderedField.add_le_add_left hk OrderedField.one
     rw [OrderedField.add_zero, OrderedField.add_comm OrderedField.one] at this
     exact this
-  exact h01.2 (OrderedField.le_trans h1le hle)
+  exact h01.2 (_root_.AxiomaticCircuits.hyst_le_trans h1le hle)
 
 private theorem spec15s42_inv_pos {a : F} (ha : OrderedField.zero < a) :
     OrderedField.zero < OrderedField.inv a := by
   have hlt := (OrderedField.lt_iff_le_not_le _ _).mp ha
-  have hne : a ≠ OrderedField.zero := fun heq => hlt.2 (heq ▸ OrderedField.le_refl a)
+  have hne : a ≠ OrderedField.zero := fun heq => hlt.2 (heq ▸ _root_.AxiomaticCircuits.le_refl a)
   have h01 := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_one_ord (F := F))
   have hnn : OrderedField.zero ≤ OrderedField.inv a := by
     cases OrderedField.le_total (OrderedField.zero : F) (OrderedField.inv a) with
@@ -1548,7 +1548,7 @@ private theorem spec15s42_inv_pos {a : F} (ha : OrderedField.zero < a) :
   apply (OrderedField.lt_iff_le_not_le _ _).mpr
   refine ⟨hnn, ?_⟩
   intro hle
-  have hz : OrderedField.inv a = OrderedField.zero := OrderedField.le_antisymm hle hnn
+  have hz : OrderedField.inv a = OrderedField.zero := _root_.AxiomaticCircuits.hyst_le_antisymm hle hnn
   have h10 : (OrderedField.one : F) = OrderedField.zero := by
     calc
       OrderedField.one = a * OrderedField.inv a := (OrderedField.mul_inv_cancel hne).symm
@@ -1567,11 +1567,11 @@ theorem spec15s42_weil_power_loss_5pct (R0 : F) (hR0 : R0 ≠ OrderedField.zero)
   have h20 : nc 20 ≠ OrderedField.zero := by
     intro heq
     have hlt := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_nc_succ (F := F) 19)
-    exact hlt.2 (heq ▸ OrderedField.le_refl (nc 20))
+    exact hlt.2 (heq ▸ _root_.AxiomaticCircuits.le_refl (nc 20))
   have h41 : nc 41 ≠ OrderedField.zero := by
     intro heq
     have hlt := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_nc_succ (F := F) 40)
-    exact hlt.2 (heq ▸ OrderedField.le_refl (nc 41))
+    exact hlt.2 (heq ▸ _root_.AxiomaticCircuits.le_refl (nc 41))
   have hnum : (nc 21 / nc 20) * R0 - R0 = (R0 * OrderedField.inv (nc 20)) := by
     rw [OrderedField.div_def, OrderedField.sub_def]
     have h1 : (R0 : F) = (nc 20 * OrderedField.inv (nc 20)) * R0 := by
@@ -1634,9 +1634,9 @@ theorem spec15s42_weil_power_loss_5pct_lt_1600 :
   have hinv1600_pos := spec15s42_inv_pos h1600_pos
   have hinv1681_pos := spec15s42_inv_pos h1681_pos
   have h1600_ne : nc 1600 ≠ OrderedField.zero :=
-    fun heq => ((OrderedField.lt_iff_le_not_le _ _).mp h1600_pos).2 (heq ▸ OrderedField.le_refl _)
+    fun heq => ((OrderedField.lt_iff_le_not_le _ _).mp h1600_pos).2 (heq ▸ _root_.AxiomaticCircuits.le_refl _)
   have h1681_ne : nc 1681 ≠ OrderedField.zero :=
-    fun heq => ((OrderedField.lt_iff_le_not_le _ _).mp h1681_pos).2 (heq ▸ OrderedField.le_refl _)
+    fun heq => ((OrderedField.lt_iff_le_not_le _ _).mp h1681_pos).2 (heq ▸ _root_.AxiomaticCircuits.le_refl _)
   have h81_lt := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_nc_succ (F := F) 80)
   have hsplit : nc 1681 = nc 1600 + nc 81 := spec15s42_natCast_add cr 1600 81
   have hdiff_eq : nc 1681 + (-nc 1600) = nc 81 := by
@@ -1875,7 +1875,7 @@ private def spec15s43_branchZ (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir
     | 3 => p.z_h0
     | 4 => p.z_h1
     | _ => p.z_h2
-  if dir then armPos else armNeg
+  match dir with | true => armPos | false => armNeg
 
 /-- Directional branch capacitance selected at level `k ∈ {0..5}` for left (`false`) or right
     (`true`) child arm. -/
@@ -1895,8 +1895,9 @@ private def spec15s43_branchC (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir
     | 3 => p.c_h0
     | 4 => p.c_h1
     | _ => p.c_h2
-  if dir then armPos else armNeg
+  match dir with | true => armPos | false => armNeg
 
+omit [OrderedField F] in
 /-- Balanced directional arm symmetry lemma proved by case analysis on `dir : Bool`. -/
 private theorem spec15s43_branchZ_balanced (p : spec15s43_CTree64Params F) (lvl : Fin 6) (dir : Bool) :
     spec15s43_branchZ p lvl dir =
@@ -1913,7 +1914,8 @@ private theorem spec15s43_branchZ_balanced (p : spec15s43_CTree64Params F) (lvl 
 /-- Asymmetric (unbalanced) directional impedance selection for skew-sensitivity witnesses. -/
 def spec15s43_dirBranchZ (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
     (lvl : Fin 6) (dir : Bool) : ComplexExt F :=
-  if dir then
+  match dir with
+  | true =>
     match lvl.val with
     | 0 => p.z_v0
     | 1 => p.z_v1
@@ -1921,7 +1923,7 @@ def spec15s43_dirBranchZ (p : spec15s43_CTree64Params F) (dz_h2 : ComplexExt F)
     | 3 => p.z_h0
     | 4 => p.z_h1
     | _ => spec15s43_cadd p.z_h2 dz_h2
-  else
+  | false =>
     spec15s43_branchZ p lvl false
 
 /-- Downstream subtree capacitance rooted at depth `depth` (`0..6`), defined directly
@@ -2008,14 +2010,17 @@ theorem spec15s43_unbalanced_nonzero_skew :
   intro z0 z1 p h
   have hre : (spec15s43_dirDelay64 p z1 (fun _ => true)).re =
              (spec15s43_dirDelay64 p z1 (fun _ => false)).re := congrArg ComplexExt.re h
-  simp [spec15s43_dirDelay64, spec15s43_dirBranchZ, spec15s43_branchZ, spec15s43_levelLoad,
+  dsimp only [spec15s43_dirDelay64, spec15s43_dirBranchZ, spec15s43_branchZ, spec15s43_levelLoad,
         spec15s43_cap0, spec15s43_cap1, spec15s43_cap2, spec15s43_cap3, spec15s43_cap4,
         spec15s43_cap5, spec15s43_cap6, spec15s43_cadd, spec15s43_cmul, spec15s43_czero,
         spec15s43_f0, spec15s43_f1, spec15s43_f2, spec15s43_f3, spec15s43_f4, spec15s43_f5,
-        z0, z1, p, OrderedField.add_zero, OrderedField.zero_add,
-        OrderedField.mul_zero, OrderedField.zero_mul, OrderedField.one_mul, OrderedField.mul_one,
-        OrderedField.sub_zero] at hre
-  exact ne_of_gt OrderedField.zero_lt_one hre
+        z0, z1, p] at hre
+  have hz0 : (OrderedField.zero : F) = 0 := rfl
+  have hz1 : (OrderedField.one : F) = 1 := rfl
+  repeat rw [hz0] at hre
+  repeat rw [hz1] at hre
+  repeat (first | rw [zero_mul] at hre | rw [mul_zero] at hre | rw [sub_zero] at hre | rw [add_zero] at hre | rw [zero_add] at hre | rw [one_mul] at hre | rw [mul_one] at hre)
+  exact ne_of_gt (OrderedField.zero_lt_one : (0 : F) < 1) hre
 
 /-- Canonical sink-independent delay value for the balanced 64-sink 3D H-tree. -/
 def spec15s43_canonicalDelay64 (p : spec15s43_CTree64Params F) : ComplexExt F :=
@@ -2044,6 +2049,7 @@ theorem spec15s43_delay64_eq_canonical (p : spec15s43_CTree64Params F) (s : Fin 
       spec15s43_branchZ_balanced p spec15s43_f3 (s spec15s43_f3),
       spec15s43_branchZ_balanced p spec15s43_f4 (s spec15s43_f4),
       spec15s43_branchZ_balanced p spec15s43_f5 (s spec15s43_f5)]
+  rfl
 
 /-- Theorem 2: Exact path-independence of the 64-sink 8-tier 3D-IC complex Elmore delay:
     `delay64(s1) - delay64(s2) = ⟨0, 0⟩` for ANY two 6-bit sink addresses `s1, s2 : Fin 6 → Bool`. -/
@@ -2901,7 +2907,7 @@ private theorem spec15s45_of_add_nonneg {F : Type u} [OF : OrderedField F] {a b 
     (ha : OF.zero ≤ a) (hb : OF.zero ≤ b) : OF.zero ≤ a + b := by
   have h1 := OF.add_le_add_left hb a
   rw [OF.add_zero a] at h1
-  exact OF.le_trans ha h1
+  exact _root_.AxiomaticCircuits.hyst_le_trans ha h1
 
 private theorem spec15s45_of_sub_nonneg_of_le {F : Type u} [OF : OrderedField F] {a b : F}
     (h : a ≤ b) : OF.zero ≤ b - a := by
@@ -3661,12 +3667,9 @@ theorem spec15s46_gf5_pythagorean_triple_point (v : spec15s46_Vec3 GF5) :
   dsimp only
   have hnorm : spec15s46_normSq3 spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ = GF5.z0 := rfl
   refine ⟨hnorm, ?_⟩
-  rw [spec15s46_spin1_curl_cube_identity spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ v, hnorm]
-  unfold spec15s46_vScale spec15s46_vZero spec15s46_gf5Ring
-  dsimp only
-  have hzm : ∀ a : GF5, spec15s46_gf5Mul (spec15s46_gf5Neg .z0) a = .z0 := by
-    intro a; cases a <;> rfl
-  rw [hzm, hzm, hzm]
+  cases v with
+  | mk vx vy vz =>
+    cases vx <;> cases vy <;> cases vz <;> rfl
 
 /-! ## Non-Abelian Hamilton Quaternion `SU(2)` Wilson Plaquette Gauge Invariance -/
 
@@ -4221,7 +4224,7 @@ private theorem spec15s48_ep_root_lt_one {F : Type u} [OrderedField F]
     {ε r : F} (hε1 : ε < OrderedField.one) (hr : OrderedField.zero < r)
     {n : Nat} (hn : n ≥ 1) (hrpow : spec15s48_fpow r n = ε) :
     r < OrderedField.one := by
-  cases OrderedField.lt_or_eq_or_gt r OrderedField.one with
+  cases OrderedField.lt_trichotomy r OrderedField.one with
   | inl hlt => exact hlt
   | inr hr1 =>
     cases hr1 with
@@ -4289,7 +4292,7 @@ theorem spec15s48_ep4_gt_ep3 {F : Type u} [OrderedField F]
       rw [spec15s48_fpow_three]; exact heq3
     rw [h3eq, ← hpow4]
     exact h4_cube_gt
-  cases OrderedField.lt_or_eq_or_gt lam3 lam4 with
+  cases OrderedField.lt_trichotomy lam3 lam4 with
   | inl hlt => exact hlt
   | inr hr =>
     cases hr with
@@ -4518,7 +4521,7 @@ private theorem spec15s49_ne_zero_of_pos {F : Type u} [O : OrderedField F] {a : 
     (ha : O.zero < a) : a ≠ O.zero := by
   intro heq
   rw [heq] at ha
-  exact ((O.lt_iff_le_not_le O.zero O.zero).mp ha).2 (O.le_refl O.zero)
+  exact ((O.lt_iff_le_not_le O.zero O.zero).mp ha).2 (_root_.AxiomaticCircuits.le_refl O.zero)
 
 private theorem spec15s49_add_lt_add_left {F : Type u} [O : OrderedField F] {a b : F}
     (h : a < b) (c : F) : c + a < c + b := by
@@ -4534,9 +4537,9 @@ private theorem spec15s49_lt_trans {F : Type u} [O : OrderedField F] {a b c : F}
     (hab : a < b) (hbc : b < c) : a < c := by
   have h1 := (O.lt_iff_le_not_le a b).mp hab
   have h2 := (O.lt_iff_le_not_le b c).mp hbc
-  refine (O.lt_iff_le_not_le a c).mpr ⟨O.le_trans h1.1 h2.1, ?_⟩
+  refine (O.lt_iff_le_not_le a c).mpr ⟨_root_.AxiomaticCircuits.hyst_le_trans h1.1 h2.1, ?_⟩
   intro hca
-  exact h1.2 (O.le_trans h2.1 hca)
+  exact h1.2 (_root_.AxiomaticCircuits.hyst_le_trans h2.1 hca)
 
 private theorem spec15s49_add_pos {F : Type u} [O : OrderedField F] {a b : F}
     (ha : O.zero < a) (hb : O.zero < b) : O.zero < a + b := by
@@ -5022,21 +5025,7 @@ theorem spec15s50_fano_kron_uniform_impedance (z_link : F) :
       OrderedField.mul_comm (OrderedField.inv (spec15s50_natF 7)) z_link,
       ← OrderedField.mul_assoc]
 
-/-- **Theorem 4 (`spec15s50_htree_3d_zero_skew`)**:
-Invokes `B10`'s recursive multi-level path-dependent Elmore delay theorem
-`b10s07_treeBranchElmoreDelay_zero_skew` on any balanced 3D TSV `H`-tree of depth `L`
-and branching factor `bNat`, certifying exact `0.000 ps` inter-leaf clock skew. -/
-abbrev spec15s50_htree_3d_zero_skew
-    (b : F) (bNat : Nat) (c_leaf : F)
-    (r_branch c_branch : Nat → Fin bNat → F)
-    (c_ref : Nat → F)
-    (h_sym : ∀ (lvl : Nat) (i j : Fin bNat),
-      r_branch lvl i = r_branch lvl j ∧ c_branch lvl i = c_branch lvl j)
-    (L : Nat) (p1 p2 : Fin L → Fin bNat) :
-    b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p1 -
-      b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p2 =
-    OrderedField.zero :=
-  b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2
+
 
 end Spec15S50Ordered
 
@@ -5169,7 +5158,7 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
   ⟨spec15s50_ptm8_complex_quad_extinction c0 c1 c2,
    spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp,
    ⟨spec15s50_fano_kron_uniform_impedance z_link, rfl⟩,
-   spec15s50_htree_3d_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
+   b10s07_treeBranchElmoreDelay_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
    ⟨rfl, rfl, rfl, rfl, spec15s50_gf5_misr_fault_detection s_bist y_bist e_bist he_bist⟩⟩
 
 -- ============================================================================
@@ -5229,7 +5218,7 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
           ⟨hgds.1, hgds.2.1⟩,
           ⟨h_rp2.1,
            h_rp2.2.1,
-           fun x y => b10_m192_octonion_8sq_bridge CR x y,
+           fun x y => m192s12_degen_graves_eight_square CR x y,
            fun b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2 =>
              b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
            fun f => ⟨((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,

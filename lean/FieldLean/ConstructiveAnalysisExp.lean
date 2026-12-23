@@ -303,7 +303,7 @@ theorem ord_lt_of_le_of_lt {a b c : F} (h1 : a ≤ b) (h2 : b < c) : a < c := by
   | inl hlt => exact OrderedField.lt_trans hlt h2
   | inr heq => rw [heq]; exact h2
 
-theorem ord_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+private theorem ord_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
   cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
   | inr heq => rw [heq]; exact le_refl (c + b)
@@ -432,7 +432,7 @@ theorem ord_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
 theorem ord_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_eq_add_neg, sub_eq_add_neg, add_mul, neg_mul]
 
-theorem ord_div_mul_right (a b c : F) : (a / c) * b = (a * b) / c := by
+private theorem ord_div_mul_right (a b c : F) : (a / c) * b = (a * b) / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, mul_comm (inv c) b, ← mul_assoc]
 
 theorem ord_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by

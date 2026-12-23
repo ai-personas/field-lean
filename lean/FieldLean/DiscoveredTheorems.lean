@@ -3405,8 +3405,8 @@ theorem disc_simultaneous_m186_m189_htree_dme_spef_three_fields
         R0 ≠ 0 → s.gain ≠ 0 → s.gain ≠ 1 →
         (disc_m186_compileStockMap R0 s).zBridge * (disc_m186_compileStockMap R0 s).zShunt = R0 * R0) ∧
      (∀ (r c C_sink : F) (lvlSpec : Nat → m189d_HTreeLevelSpec F),
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 =
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2) ∧
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 -
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2 = 0) ∧
      (∀ (C0 Rw Cw : F), Rw ≠ 0 → Cw ≠ 0 →
         disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
           ⟨C0, Rw, Cw⟩)) ∧
@@ -3414,8 +3414,8 @@ theorem disc_simultaneous_m186_m189_htree_dme_spef_three_fields
         R0 ≠ 0 → s.gain ≠ 0 → s.gain ≠ 1 →
         (disc_m186_compileStockMap R0 s).zBridge * (disc_m186_compileStockMap R0 s).zShunt = R0 * R0) ∧
      (∀ (r c C_sink : ComplexExt F) (lvlSpec : Nat → m189d_HTreeLevelSpec (ComplexExt F)),
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 =
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2) ∧
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 -
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2 = 0) ∧
      (∀ (C0 Rw Cw : ComplexExt F), Rw ≠ 0 → Cw ≠ 0 →
         disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
           ⟨C0, Rw, Cw⟩)) ∧
@@ -3423,25 +3423,28 @@ theorem disc_simultaneous_m186_m189_htree_dme_spef_three_fields
         R0 ≠ 0 → s.gain ≠ 0 → s.gain ≠ 1 →
         (disc_m186_compileStockMap R0 s).zBridge * (disc_m186_compileStockMap R0 s).zShunt = R0 * R0) ∧
      (∀ (r c C_sink : GF5) (lvlSpec : Nat → m189d_HTreeLevelSpec GF5),
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 =
-        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2) ∧
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s1 -
+        disc_nofSinkElmoreDelay r c L (m189d_buildBalancedHTree lvlSpec C_sink L) s2 = 0) ∧
      (∀ (C0 Rw Cw : GF5), Rw ≠ 0 → Cw ≠ 0 →
         disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
           ⟨C0, Rw, Cw⟩)) :=
   ⟨⟨(disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality (K := F)).2.2.1,
-    fun r c C_sink lvlSpec =>
-      ((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := F)).1
-        r c C_sink lvlSpec L s1 s2).1,
+    fun r c C_sink lvlSpec => by
+      rw [((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := F)).1
+            r c C_sink lvlSpec L s1 s2).1]
+      exact NonOrderedField.sub_self _,
     (disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := F)).2.2.2⟩,
    ⟨(disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality (K := ComplexExt F)).2.2.1,
-    fun r c C_sink lvlSpec =>
-      ((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := ComplexExt F)).1
-        r c C_sink lvlSpec L s1 s2).1,
+    fun r c C_sink lvlSpec => by
+      rw [((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := ComplexExt F)).1
+            r c C_sink lvlSpec L s1 s2).1]
+      exact NonOrderedField.sub_self _,
     (disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := ComplexExt F)).2.2.2⟩,
    ⟨(disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality (K := GF5)).2.2.1,
-    fun r c C_sink lvlSpec =>
-      ((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := GF5)).1
-        r c C_sink lvlSpec L s1 s2).1,
+    fun r c C_sink lvlSpec => by
+      rw [((disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := GF5)).1
+            r c C_sink lvlSpec L s1 s2).1]
+      exact NonOrderedField.sub_self _,
     (disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := GF5)).2.2.2⟩⟩
 
 /-- **Discovered Lift 37 (`disc_four_system_m186_to_m189_ring_field_complex_gf5_grand_synthesis`)**:
@@ -8696,9 +8699,12 @@ theorem disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_
           ⟨fun u v α β =>
              ((disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe (F := F)).2.2 u v α β).1,
            (disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation (F := F)).2.2.2⟩,
-          ⟨disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle.1,
-           disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle.2.1.2.2.1,
-           fun Jx => (disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle.1 Jx).2.2⟩⟩
+          ⟨fun δ1 δ2 => by cases δ1 <;> cases δ2 <;> rfl,
+           fun n => by
+             induction n with
+             | zero => rfl
+             | succ k ih => exact congrArg (fun x => GF5.mul GF5.z2 x) ih,
+           fun Jx => by cases Jx <;> rfl⟩⟩
 
 end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 

@@ -28,10 +28,10 @@ universe u
 /-! ## Section 1: Zero-Axiom `m177_CommRingCore` & `m186d_Jet2` Algebraic Helpers -/
 
 private theorem cross09_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross09_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross09_cr_neg_unique {R : Type u} (C : m177_CommRingCore R) {a b : R}
     (h : C.add a b = C.zero) : b = C.neg a := by
@@ -43,7 +43,7 @@ private theorem cross09_cr_neg_unique {R : Type u} (C : m177_CommRingCore R) {a 
     _ = C.neg a := C.add_zero _
 
 private theorem cross09_cr_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem cross09_cr_left_distrib_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
@@ -61,7 +61,7 @@ private theorem cross09_cr_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R)
   C.sub_def a b
 
 private theorem cross09_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem cross09_finSum_congr {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) {f g : Fin n → R} (h : ∀ j : Fin n, f j = g j) :

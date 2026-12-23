@@ -17645,7 +17645,7 @@ def m187j_thermallyDriftedRes {F : Type u} [OrderedField F]
 private theorem p187j_llc_resonant_unity_gain
     {F : Type u} [OrderedField F]
     (ω lR cR lM rAc : F)
-    (hω : ω ≠ 0) (_hlR : lR ≠ 0) (hcR : cR ≠ 0) (_hlM : lM ≠ 0) (hrAc : (0 : F) < rAc)
+    (hω : ω ≠ 0) (hcR : cR ≠ 0) (hrAc : (0 : F) < rAc)
     (hres : sq ω * lR * cR = 1) :
     let zSeries : ComplexExt F := ⟨0, ω * lR⟩ + ⟨0, -(1 / (ω * cR))⟩
     let zLm : ComplexExt F := ⟨0, ω * lM⟩
@@ -18118,7 +18118,7 @@ theorem m187_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_real
             add_neg_cancel]
       rw [hnum0, p187j_nof_zero_div]
     · intro ω lR cR lM rAc hω hlR hcR hlM hrAc hres
-      have hllc := p187j_llc_resonant_unity_gain ω lR cR lM rAc hω hlR hcR hlM hrAc hres hlM
+      have hllc := p187j_llc_resonant_unity_gain ω lR cR lM rAc hω hcR hrAc hres hlM
       exact ⟨hllc.2.1, hllc.2.2.1, hllc.2.2.2⟩
     · intro rTh iRms rBus dTmax hrTh hiRms hbus
       have hden_pos : (0 : F) < rTh * sq iRms :=

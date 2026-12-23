@@ -723,7 +723,7 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
     | z3 => intro h; nomatch h
     | z4 => intro h; nomatch h
   have h_b10_k6 :=
-    b10_m192_k6_schur_dtn_invisibility_bridge y0_k6 δ_k6 (m192s40_nof_nat 6 * δ_k6) v_k6
+    m192s40_k6_schur_dtn_invisibility y0_k6 δ_k6 (m192s40_nof_nat 6 * δ_k6) v_k6
       h6ne hyc_ne rfl i_k6
   have h_lift :=
     lift_all_orderedField_bridge_and_duality_transfer FieldLeanRat
@@ -737,11 +737,11 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
       FieldLeanRat τ5 p_q q_q v16 v8 κ_br δ1_br δ2_br δ3_br rest_br
       κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim
   rcases field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat) with
-    ⟨⟨⟨_, _, h_s15_loop, _⟩, _, ⟨⟨h_s15_misr, _⟩, _⟩, _⟩, _⟩
+    ⟨⟨⟨_, _, h_s15_loop, _⟩, _, ⟨h_s15_misr, _⟩, _⟩, _⟩
   rcases field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc with
     ⟨⟨h_rat_pos, _⟩, _, ⟨h_gds_rt, h_ger_rt, h_ver_rt⟩, _⟩
-  exact ⟨⟨b10_m191_rpn_cw_boundary_sq_zero_bridge CR N_cw c_cw idx_cw,
-          b10_m191_heis3_borromean_holonomy_bridge CR I1_b I2_b,
+  exact ⟨⟨t11_rpBoundary_sq_zero CR N_cw c_cw idx_cw,
+          t05_borrHolonomy_eq CR I1_b I2_b,
           h_b10_k6⟩,
          h_lift.2.1.1,
          ⟨h_cross.1.1, h_cross.2.1, h_cross.2.2⟩,
@@ -766,7 +766,7 @@ theorem field_lean_all_stock_functor_rat_and_spec15_zero_axiom
      m192s40_gdsii_xy_bytes 5 = 44) := by
   have h1 := field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom CR (K := FieldLeanRat) (F := FieldLeanRat)
   rcases (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat)).1 with
-    ⟨⟨h2_len, h2_edges, h2_loop, _⟩, _, _, _, _, ⟨h2_xy, _⟩, _⟩
+    ⟨⟨h2_len, h2_edges, h2_loop, _⟩, _, _, ⟨_, ⟨h2_xy, _⟩, _⟩⟩
   exact ⟨h1.2.2.1 R0,
          ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩,
          ⟨h2_len, h2_edges, h2_loop, h2_xy⟩⟩

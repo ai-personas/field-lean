@@ -1386,10 +1386,11 @@ def spec14ParSyncIr {K : Type u} [NonOrderedField K]
     (disc_m189_SyncIrECat K).Hom A A where
   rtlEval := fun s n => if n % 2 = 0 then f1.rtlEval s n else f2.rtlEval s n
   rtl_ext := fun s1 s2 hs n => by
+    dsimp only
     by_cases hpar : n % 2 = 0
-    · simp only [hpar, ↓reduceIte]
+    · rw [if_pos hpar, if_pos hpar]
       exact f1.rtl_ext s1 s2 hs n
-    · simp only [hpar, ↓reduceIte]
+    · rw [if_neg hpar, if_neg hpar]
       exact f2.rtl_ext s1 s2 hs n
   combDelay := spec14NatCast (Nat.max d1Ps d2Ps)
   hTreeArmDelay := f1.hTreeArmDelay + f2.hTreeArmDelay

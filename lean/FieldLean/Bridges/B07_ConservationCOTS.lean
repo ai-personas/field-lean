@@ -90,15 +90,21 @@ theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
      univRingDot C (L i) phi =
        C.add (univRingDot C i (L_adj phi))
          (C.sub (univRingDot C (L i) phi) (univRingDot C i (L_adj phi)))) ∧
-    (m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0 = 0) :=
-  ⟨(m153_global_gain_kcl_anomaly_identity G alpha i).1,
-   (m153_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2,
-   (univ_ring_adjoint_defect_dichotomy (univOrderedCommRingCore F)
-     (univRingDivergence (univOrderedCommRingCore F) G)
-     (fun ψ e => (univOrderedCommRingCore F).neg
-       (univRingCoboundary (univOrderedCommRingCore F) G ψ e))
-     i phi).1,
-   (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0)⟩
+    (finSum V (m153_gainDivergence G (fun _ => 1) i) +
+      (m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0) = 0) := by
+  refine ⟨(m153_global_gain_kcl_anomaly_identity G alpha i).1,
+          (m153_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2,
+          (univ_ring_adjoint_defect_dichotomy (univOrderedCommRingCore F)
+            (univRingDivergence (univOrderedCommRingCore F) G)
+            (fun ψ e => (univOrderedCommRingCore F).neg
+              (univRingCoboundary (univOrderedCommRingCore F) G ψ e))
+            i phi).1,
+          ?_⟩
+  rw [(m153_global_gain_kcl_anomaly_identity G (fun _ => 1) i).1,
+      (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0),
+      add_zero]
+  rw [finSum_congr (fun e => by rw [sub_self, zero_mul])]
+  exact finSum_zero E
 
 /-! ### 3. Multi-Node `CircuitGraph` Interior-to-Boundary Discrete Poynting/Tellegen Flux Conservation -/
 

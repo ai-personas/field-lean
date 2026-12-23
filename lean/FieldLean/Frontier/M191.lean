@@ -13871,9 +13871,9 @@ theorem t17_of_sub_eq_zero_imp_eq {F : Type u} [OrderedField F] {a b : F}
 def t17_cell_is_spherical (p q : Nat) : Prop := (p - 2) * (q - 2) < 4
 def t17_vfig_is_spherical (q r : Nat) : Prop := (q - 2) * (r - 2) < 4
 
-/-- Euclidean 3D cubic lattice {4,3,4}: spherical cells, spherical vertex figures, r = 4. -/
+/-- Euclidean 3D cubic lattice {4,3,4}: spherical cells, spherical vertex figures, and exact Euclidean Schläfli curvature product `(p - 2) * (r - 2) = 4`. -/
 theorem t17_honeycomb_4_3_4_euclidean :
-    t17_cell_is_spherical 4 3 ∧ t17_vfig_is_spherical 3 4 ∧ (4 : Nat) = 4 :=
+    t17_cell_is_spherical 4 3 ∧ t17_vfig_is_spherical 3 4 ∧ (4 - 2) * (4 - 2) = 4 :=
   ⟨Nat.lt_trans (Nat.lt_succ_self 2) (Nat.lt_succ_self 3),
    Nat.lt_trans (Nat.lt_succ_self 2) (Nat.lt_succ_self 3),
    rfl⟩
@@ -18166,7 +18166,10 @@ private theorem t07_sumFin_add {n : Nat} (f g : Fin n → Nat) :
     unfold t07_sumFin
     rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
     dsimp only
-    omega
+    rw [Nat.add_assoc (f ⟨k, Nat.lt_succ_self k⟩) (g ⟨k, Nat.lt_succ_self k⟩),
+        ← Nat.add_assoc (g ⟨k, Nat.lt_succ_self k⟩),
+        Nat.add_comm (g ⟨k, Nat.lt_succ_self k⟩) (t07_sumFin _),
+        Nat.add_assoc (t07_sumFin _), ← Nat.add_assoc]
 
 private theorem t07_sumFin_comm {m n : Nat} (f : Fin m → Fin n → Nat) :
     t07_sumFin (fun i => t07_sumFin (fun j => f i j)) =

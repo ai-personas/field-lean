@@ -20,10 +20,10 @@ Excitons across `NonOrderedField K`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 K`, and
 /-! ## Section 1: Minimal Ring & Weil 2-Jet Helpers -/
 
 private theorem cross04_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := lift_ring_mul_zero C a
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
 
 private theorem cross04_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := lift_ring_zero_mul C a
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
 
 private theorem cross04_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a C.zero = a := lift01_ring_sub_zero C a

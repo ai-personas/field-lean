@@ -37,23 +37,23 @@ private theorem lift07_sub_self {R : Type u} (C : m177_CommRingCore R) (x : R) :
 
 private theorem lift07_mul_zero {R : Type u} (C : m177_CommRingCore R) (x : R) :
     C.mul x C.zero = C.zero :=
-  lift_ring_mul_zero C x
+  AlgebraStd.Ring.mul_zero C x
 
 private theorem lift07_zero_mul {R : Type u} (C : m177_CommRingCore R) (x : R) :
     C.mul C.zero x = C.zero :=
-  lift_ring_zero_mul C x
+  AlgebraStd.Ring.zero_mul C x
 
 private theorem lift07_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := lift01_ring_neg_zero C
+    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
 
 private theorem lift07_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := lift_ring_neg_mul C a b
+    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
 
 private theorem lift07_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := lift_ring_mul_neg C a b
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
 
 private theorem lift07_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := lift01_ring_neg_add C a b
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem lift07_right_distrib {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
@@ -1571,12 +1571,12 @@ theorem lift07_orderedField_bridge_and_duality_transfer
           ⟨lift07_abcd_det_mul _ M1_C M2_C, ?_⟩⟩
   · show (lift_orderedFieldToCommRingCore F).mul L_F
       ((lift_orderedFieldToCommRingCore F).mul _ _) = _
-    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+    rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   · show univGF5CommRingCore.mul L_5 (univGF5CommRingCore.mul _ _) = _
-    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+    rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   · show (univNoFToCommRingCore (ComplexExt F)).mul L_C
       ((univNoFToCommRingCore (ComplexExt F)).mul _ _) = _
-    rw [lift_ring_mul_zero, lift_ring_mul_zero]
+    rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
 
 
 end AxiomaticCircuits
