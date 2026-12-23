@@ -19,12 +19,11 @@ universe u
 ================================================================================
 UNIFIED 10-SLICE MULTI-CARRIER ORDER-FREE LIFTER ROOT (`FieldLean.Emergent.LiftAll`)
 ================================================================================
-Unifies all 10 parallel lifting modules (`Lift01` through `Lift10`; `190` public
-theorems, `190/190` direct `#print axioms` audits, `61` pruned imports down from `290`).
-Scope note (Wave-5 audit): All polymorphic lifts hold over any `m177_CommRingCore R`
-or `[NonOrderedField K]`, with concrete carrier specializations to `GF5`, `ComplexExt F`,
-`m186d_Jet2 K`, and `m186d_Jet2 GF5` (including genuine Weil 2-jet automatic-differentiation
-Taylor prolongations and the characteristic-5 `ℤ → 𝔽₅` reduction homomorphism below).
+Unifies all 10 parallel ring-polymorphic lifting modules (`Lift01` through `Lift10`).
+All polymorphic base-change lifts hold over any `m177_CommRingCore R` or
+`[NonOrderedField K]`, with concrete carrier specializations to `GF5`, `ComplexExt F`,
+`m186d_Jet2 K`, and `m186d_Jet2 GF5` (including Weil 2-jet Hasse sensitivity lifting
+and the characteristic-5 `ℤ → 𝔽₅` reduction homomorphism below).
 Provides explicit order-forgetting bridges (`lift_orderedFieldToCommRingCore`,
 `lift_orderedFieldToNonOrderedField`) recovering `[OrderedField F]` identities while
 simultaneously instantiating across `[NonOrderedField K]`, `GF5`, `ComplexExt F`,

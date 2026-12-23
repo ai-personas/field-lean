@@ -12389,7 +12389,7 @@ theorem w05_artin_braid_n_strand_yang_baxter_and_far_commutativity
       w05_braidGen n t fi (w05_braidGen n t fi1 (w05_braidGen n t fi v)) k =
       w05_braidGen n t fi1 (w05_braidGen n t fi (w05_braidGen n t fi1 v)) k) ∧
     (∀ (i j : Nat) (hij : i + 1 < j) (hj : j + 1 < n) (v : Fin n → F) (k : Fin n),
-      let fi : Fin n := ⟨i, Nat.lt_trans hij (Nat.lt_of_succ_lt hj)⟩
+      let fi : Fin n := ⟨i, Nat.lt_trans (Nat.lt_of_succ_lt hij) (Nat.lt_of_succ_lt hj)⟩
       let fj : Fin n := ⟨j, Nat.lt_of_succ_lt hj⟩
       w05_braidGen n t fi (w05_braidGen n t fj v) k =
       w05_braidGen n t fj (w05_braidGen n t fi v) k) := by
@@ -12491,7 +12491,7 @@ theorem w05_artin_braid_n_strand_yang_baxter_and_far_commutativity
               h_eval_other fi1 k hfi1_s _ hk1 hk2]
   · intro i j hij hj v k
     dsimp only
-    let fi : Fin n := ⟨i, Nat.lt_trans hij (Nat.lt_of_succ_lt hj)⟩
+    let fi : Fin n := ⟨i, Nat.lt_trans (Nat.lt_of_succ_lt hij) (Nat.lt_of_succ_lt hj)⟩
     let fj : Fin n := ⟨j, Nat.lt_of_succ_lt hj⟩
     have hfi_s : fi.val + 1 < n := Nat.lt_trans hij (Nat.lt_of_succ_lt hj)
     have hfj_s : fj.val + 1 < n := hj
@@ -12569,76 +12569,71 @@ theorem w05_dowell_m_layer_cumulative_proximity_loss_closed_form
       have h_step : m125_multilayer_proximity_sum (m + 1) =
           m125_multilayer_proximity_sum m + m125_dowell_layer_factor (n + 1) := rfl
       rw [h_step, mul_add, ih]
+      have h2_def : (2 : F) = 1 + 1 := rfl
+      have h3_def : (3 : F) = 2 + 1 := rfl
+      have h4_def : (4 : F) = 3 + 1 := by show ((1 : F) + 1) + (1 + 1) = ((1 + 1) + 1) + 1; rw [← add_assoc ((1 : F) + 1) 1 1]
       have h_sq_n1 : sq (n + 1) = sq n + (2 : F) * n + 1 := by
-        unfold sq
-        rw [add_mul, mul_add, mul_add, mul_one, one_mul, one_mul, add_assoc (n * n)]
-        congr 1
-        show n + (n + 1) = ((1 : F) + 1) * n + 1
-        rw [add_mul, one_mul, add_assoc]
+        calc sq (n + 1)
+            = (n + 1) * (n + 1) := rfl
+          _ = (n * n + n * 1) + (1 * n + 1 * 1) := by rw [add_mul, mul_add, mul_add]
+          _ = (sq n + n) + (n + 1) := by rw [mul_one, one_mul, mul_one]; rfl
+          _ = sq n + (n + n) + 1 := by rw [add_assoc (sq n) n (n + 1), ← add_assoc n n 1, ← add_assoc (sq n) (n + n) 1]
+          _ = sq n + (2 : F) * n + 1 := by
+                have h2n : (2 : F) * n = n + n := by rw [h2_def, add_mul, one_mul]
+                rw [h2n]
       have h_dow : m125_dowell_layer_factor (n + 1) = (4 : F) * sq n + (4 : F) * n + 1 := by
         unfold m125_dowell_layer_factor
         rw [h_sq_n1, mul_add, mul_add, mul_one, mul_add, mul_one]
-        have h42 : (4 : F) * 2 = 4 + 4 := by
-          show (4 : F) * (1 + 1) = 4 + 4
-          rw [mul_add, mul_one]
-        rw [← mul_assoc (4 : F) 2 n, h42, add_mul]
-        calc (((4 * sq n + (4 * n + 4 * n)) + 4) - (4 * n + 4)) + 1
-            = ((4 * sq n + 4 * n) + ((4 * n + 4) - (4 * n + 4))) + 1 := by
-                rw [add_assoc (4 * sq n) (4 * n) (4 * n),
-                    ← add_assoc (4 * sq n + 4 * n) (4 * n) 4,
-                    add_comm (4 * sq n + 4 * n) _,
-                    add_sub_cancel]
-          _ = 4 * sq n + 4 * n + 1 := by rw [sub_self, add_zero]
+        have h42 : (4 : F) * (2 * n) = 4 * n + 4 * n := by
+          rw [← mul_assoc (4 : F) 2 n, h2_def, mul_add, mul_one, add_mul]
+        rw [h42]
+        rw [sub_eq_add_neg _ (4 * n + 4), neg_add (4 * n) 4,
+            add_assoc (4 * sq n + (4 * n + 4 * n)) 4 (-((4 : F) * n) + -4),
+            ← add_assoc (4 : F) (-(4 * n)) (-4),
+            add_comm (4 : F) (-(4 * n)),
+            add_assoc (-(4 * n)) (4 : F) (-4), add_neg_cancel, add_zero,
+            add_assoc (4 * sq n) (4 * n + 4 * n) (-(4 * n)),
+            add_assoc (4 * n) (4 * n) (-(4 * n)), add_neg_cancel, add_zero]
       show n * (4 * sq n - 1) + 3 * m125_dowell_layer_factor (n + 1) =
            (n + 1) * (4 * sq (n + 1) - 1)
       rw [h_dow, h_sq_n1]
-      have h_rhs : (n + 1) * (4 * (sq n + 2 * n + 1) - 1) =
-                   n * (4 * sq n - 1) + 3 * (4 * sq n + 4 * n + 1) := by
-        have h42 : (4 : F) * 2 = 8 := by
-          show (4 : F) * (1 + 1) = 8
-          rw [mul_add, mul_one]; rfl
-        have h34 : (3 : F) * 4 = 12 := by
-          show (2 + 1 : F) * 4 = 12
-          rw [add_mul, one_mul]
-          show ((1 : F) + 1) * 4 + 4 = 12
-          rw [add_mul, one_mul]; rfl
-        have h12 : (8 : F) + 4 = 12 := rfl
-        have h4m1 : (4 : F) - 1 = 3 := by
-          apply add_right_cancel (c := (1 : F))
-          rw [sub_add_cancel]; rfl
-        have h_lhs_simp : (4 : F) * (sq n + 2 * n + 1) - 1 = 4 * sq n + 8 * n + 3 := by
-          rw [mul_add, mul_add, mul_one, ← mul_assoc (4 : F) 2 n, h42,
-              add_assoc (4 * sq n + 8 * n) 4 (-1)]
-          show 4 * sq n + 8 * n + (4 - 1) = 4 * sq n + 8 * n + 3
-          rw [h4m1]
-        rw [h_lhs_simp]
-        rw [mul_add, mul_add, mul_add, mul_add, one_mul, mul_sub, mul_one,
-            mul_add (3 : F), mul_add (3 : F), mul_one,
-            ← mul_assoc (3 : F) 4 (sq n), ← mul_assoc (3 : F) 4 n, h34]
-        unfold sq
-        rw [← mul_assoc n 4 (n * n), mul_comm n 4, mul_assoc 4 n (n * n),
-            ← mul_assoc n 8 n, mul_comm n 8, mul_assoc 8 n n,
-            ← mul_assoc n 4 (n * n), mul_comm n 4, mul_assoc 4 n (n * n)]
-        calc 4 * (n * (n * n)) + 8 * (n * n) + n * 3 + (4 * (n * n) + 8 * n + 3)
-            = 4 * (n * (n * n)) + (8 + 4) * (n * n) + (3 + 8) * n + 3 := by
-                rw [add_mul 8 4, add_mul 3 8, mul_comm n 3]
-                repeat rw [add_assoc]
-                congr 1; congr 1
-                rw [← add_assoc (8 * (n * n)) (3 * n), add_comm (3 * n) (4 * (n * n)),
-                    add_assoc (8 * (n * n)) (4 * (n * n))]
-          _ = 4 * (n * (n * n)) + 12 * (n * n) + (12 + -1) * n + 3 := by
-                rw [h12]
-                congr 1; congr 1
-                congr 1
-                apply add_right_cancel (c := (1 : F))
-                rw [← add_assoc, add_assoc 12 (-1) 1, neg_add_cancel, add_zero]; rfl
-          _ = (4 * (n * (n * n)) + -n) + (12 * (n * n) + 12 * n + 3) := by
-                rw [add_mul 12 (-1) n, neg_mul, one_mul]
-                repeat rw [add_assoc]
-                congr 1
-                rw [add_comm (-n), ← add_assoc (12 * (n * n)) (12 * n),
-                    add_comm (12 * (n * n) + 12 * n) (-n)]
-      exact h_rhs.symm
+      let f8 : F := (4 : F) + 4
+      let f12 : F := f8 + 4
+      have h42 : (4 : F) * 2 = f8 := by rw [h2_def, mul_add, mul_one]
+      have h34 : (3 : F) * 4 = f12 := by rw [h3_def, add_mul, h2_def, add_mul, one_mul]
+      have h4m1 : (4 : F) - 1 = 3 := by
+        rw [h4_def, sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
+      have h3_add_8 : (3 : F) + f8 = f12 - 1 := by
+        dsimp [f12]
+        rw [sub_eq_add_neg, add_assoc f8 4 (-1), ← sub_eq_add_neg (4 : F) 1, h4m1, add_comm f8 3]
+      have h_lhs_simp : (4 : F) * (sq n + 2 * n + 1) - 1 = 4 * sq n + f8 * n + 3 := by
+        rw [mul_add, mul_add, mul_one, ← mul_assoc (4 : F) 2 n, h42,
+            sub_eq_add_neg _ 1, add_assoc (4 * sq n + f8 * n) 4 (-1),
+            ← sub_eq_add_neg (4 : F) 1, h4m1]
+      apply Eq.symm
+      rw [h_lhs_simp]
+      calc (n + 1) * (4 * sq n + f8 * n + 3)
+          = n * (4 * sq n + f8 * n + 3) + 1 * (4 * sq n + f8 * n + 3) := add_mul _ _ _
+        _ = (n * (4 * sq n) + n * (f8 * n) + n * 3) + (4 * sq n + f8 * n + 3) := by
+              rw [mul_add n, mul_add n, one_mul]
+        _ = (n * (4 * sq n) + (f8 * sq n + 4 * sq n)) + (3 * n + f8 * n + 3) := by
+              have hn8n : n * (f8 * n) = f8 * sq n := by
+                unfold sq; rw [← mul_assoc n f8 n, mul_comm n f8, mul_assoc]
+              rw [hn8n, mul_comm n 3]
+              repeat rw [add_assoc]
+              congr 1
+              rw [← add_assoc (3 * n) (4 * sq n), add_comm (3 * n) (4 * sq n), add_assoc (4 * sq n) (3 * n)]
+        _ = (n * (4 * sq n) + f12 * sq n) + ((f12 - 1) * n + 3) := by
+              rw [← add_mul f8 4 (sq n), ← add_mul (3 : F) f8 n, h3_add_8]
+        _ = (n * (4 * sq n) - n * 1) + (f12 * sq n + f12 * n + 3) := by
+              rw [sub_mul, one_mul, mul_one, sub_eq_add_neg (f12 * n) n, sub_eq_add_neg (n * (4 * sq n)) n]
+              repeat rw [add_assoc]
+              congr 1
+              rw [← add_assoc (f12 * n) (-n) 3, add_comm (f12 * n) (-n), add_assoc (-n) (f12 * n) 3,
+                  ← add_assoc (f12 * sq n) (-n), add_comm (f12 * sq n) (-n), add_assoc (-n)]
+        _ = n * (4 * sq n - 1) + 3 * (4 * sq n + 4 * n + 1) := by
+              rw [← mul_sub n (4 * sq n) 1, mul_add (3 : F), mul_add (3 : F), mul_one,
+                  ← mul_assoc (3 : F) 4 (sq n), ← mul_assoc (3 : F) 4 n, h34]
   exact ⟨h_mmf M, h_sum M⟩
 
 end W05BottomUpArtinBraidAndDowellAudit

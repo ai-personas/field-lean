@@ -1239,4 +1239,83 @@ theorem spec13_concrete_spef_moments_and_sta_closure :
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 429
 
+/-- Non-zero physical operating-point certificate instantiating
+    `spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate` with realistic non-zero
+    `FieldLeanRat` parameters (`1, 2, 1/2`), non-zero `ComplexExt` phasors (`⟨1, 1⟩`), non-trivial
+    `Bool` sink-address vectors, and non-zero `GF5` state `(GF5.z2, GF5.z3)`. -/
+theorem spec13_nonzero_physical_operating_certificate :
+    let r_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
+    let ωL_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 2
+    let g_leak : FieldLeanRat := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+    let ωC_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
+    let σ : FieldLeanRat := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+    let ω : FieldLeanRat := M189SyncMixedSocSpecs.qNat 2
+    let armBase : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    let Z_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    let Y_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    let t_intr : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    let Z_sink : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    let s1 : Fin 4 → Bool := fun i => Nat.beq i.val 0
+    let s2 : Fin 4 → Bool := fun i => Nat.beq i.val 1
+    let b0 := true; let b1 := false; let b2 := true; let b3 := false
+    let b4 := true; let b5 := false; let b6 := true; let b7 := false
+    let xy0 : GF5 × GF5 := (GF5.z2, GF5.z3)
+    let s := spec_multisystem_complex_spef_gf5_foundry_soc
+    let treeC := spec13Complex16SinkHTree armBase Z_buf Y_buf t_intr Z_sink
+    let skewC := disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 4 treeC s1 -
+                 disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 4 treeC s2
+    let port5 := spec13SoCPortObj GF5 (spec13NatCast s.clock_cts.period_ps)
+                   (spec13NatCast s.pdk_target.vdd_mv)
+                   (spec13NatCast s.pdk_target.grid_nm)
+                   (spec13NatCast s.pcb_stackup.min_clearance_um)
+    let compiled5 := (disc_m189_CompileSyncSoCFunctor GF5).map
+                       (spec13LowerGraphToSyncIr (A := port5)
+                         (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist))
+    (spec13InferPorts s.graph = some (4, 4) ∧
+     spec13IsCombLoopFree s.graph = true ∧
+     spec13CountDigitalBlocks s.graph = 15 ∧
+     spec13CountAnalogPowerBlocks s.graph = 6 ∧
+     spec13CountHvOffDieBlocks s.pdk_target.io_vdd_mv s.graph = 2) ∧
+    (skewC = ComplexExt.zero ∧ skewC.re = (0 : FieldLeanRat) ∧ skewC.im = (0 : FieldLeanRat)) ∧
+    (∀ (y1 y2 y3 : ComplexExt FieldLeanRat),
+      y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
+      let pi := disc_nofObrienSavarinoPi y1 y2 y3
+      (1 : ComplexExt FieldLeanRat) + (⟨σ, ω⟩ : ComplexExt FieldLeanRat) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
+      disc_nofPiMoment1 pi = y1 ∧ disc_nofPiMoment2 pi = y2 ∧ disc_nofPiMoment3 pi = y3) ∧
+    (spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
+     spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z4 ∧
+     disc_ringCordicNormSq univGF5CommRingCore
+       (disc_ringCordicPipeline univGF5CommRingCore
+         (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =
+       disc_ringCordicNormSq univGF5CommRingCore xy0) ∧
+    ((∀ (stream : Nat → Bool) (n : Nat),
+        compiled5.rtl.verilogEval stream n = compiled5.rtl.firrtlEval stream n) ∧
+     compiled5.sta.clockSkew = GF5.z0 ∧
+     compiled5.gdsii.lvsResidual = GF5.z0 ∧
+     compiled5.gdsii.gateCount =
+       (spec13LowerGraphToSyncIr (K := GF5) (A := port5)
+         (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist)).gateCount ∧
+     compiled5.gdsii.dieAreaUm2 =
+       (spec13LowerGraphToSyncIr (K := GF5) (A := port5)
+         (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist)).dieAreaUm2) :=
+  spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
+    (F := FieldLeanRat)
+    (M189SyncMixedSocSpecs.qNat 1)
+    (M189SyncMixedSocSpecs.qNat 2)
+    (M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
+    (M189SyncMixedSocSpecs.qNat 1)
+    (M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
+    (M189SyncMixedSocSpecs.qNat 2)
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    (fun i : Fin 4 => Nat.beq i.val 0)
+    (fun i : Fin 4 => Nat.beq i.val 1)
+    true false true false true false true false
+    (GF5.z2, GF5.z3)
+
+#print axioms spec13_nonzero_physical_operating_certificate
+
 end AxiomaticCircuits

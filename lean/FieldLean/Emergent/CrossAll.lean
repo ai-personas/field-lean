@@ -20,10 +20,10 @@ universe u
 UNIFIED 10-TRACK CROSS-DOMAIN SYNTHESIS ROOT (`FieldLean.Emergent.CrossAll`)
 ================================================================================
 Unifies all 10 cross-domain synthesis modules (`Cross01` through `Cross10`),
-composing `FieldLean.Emergent.LiftAll` (all 273 order-free `NonOrderedField K`,
-`GF5`, and Weil 2-jet `m186d_Jet2` lifted simulators, constitutive laws, UQETM
-multi-physics steps, and foundry `EFunctor` pipelines) with `M190` photovoltaic
-suites (`S01–S10`) and `M191` 2D/3D/4D/N-D circuit topology (`T01–T20`).
+composing `FieldLean.Emergent.LiftAll` (ring-polymorphic base-change and Hasse
+2-jet sensitivity lifting over `m177_CommRingCore R`, `[NonOrderedField K]`,
+`GF5`, and `m186d_Jet2`) with `M190` photovoltaic suites (`S01–S10`) and
+`M191` 2D/3D/4D/N-D circuit topology (`T01–T20`).
 ================================================================================
 -/
 

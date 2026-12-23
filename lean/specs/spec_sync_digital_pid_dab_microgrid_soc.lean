@@ -238,5 +238,82 @@ theorem pid_closed_loop_tracking_convergence :
     e 4 < e 3 ∧ e 3 < e 2 ∧ e 2 < e 1 ∧ e 1 < e 0 :=
   ⟨rfl, rfl, Int.NonNeg.mk _, Int.NonNeg.mk _, Int.NonNeg.mk _, Int.NonNeg.mk _⟩
 
+/-! ### Parametric Closed-Loop Discrete Proportional-Feedback Lyapunov Error Contraction -/
+
+/-- Parametric closed-loop discrete proportional-feedback Lyapunov contraction over any `[OrderedField F]`:
+    for `v_next = v_ref - (1 - K_p * G_p) * (v_ref - v_cur)` with `0 < K_p * G_p < 2`,
+    the squared tracking error strictly contracts whenever `v_cur ≠ v_ref`. -/
+theorem pid_closed_loop_lyapunov_error_contraction {F : Type} [OrderedField F]
+    (v_ref v_cur K_p G_p : F)
+    (hpos : (0 : F) < K_p * G_p)
+    (hlt2 : K_p * G_p < (2 : F))
+    (hne : v_cur ≠ v_ref) :
+    let v_next := v_ref - ((1 : F) - K_p * G_p) * (v_ref - v_cur)
+    sq (v_ref - v_next) < sq (v_ref - v_cur) := by
+  let k : F := K_p * G_p
+  let r : F := (1 : F) - k
+  let e : F := v_ref - v_cur
+  have he_next : v_ref - (v_ref - r * e) = r * e := by
+    rw [sub_eq_add_neg v_ref (v_ref - r * e), neg_sub, add_comm, sub_add_cancel]
+  have hsq_next : sq (r * e) = sq r * sq e := by
+    unfold sq
+    exact mul_mul_mul_comm r e r e
+  have h1_sub_r : (1 : F) - r = k := by
+    dsimp only [r]
+    rw [sub_eq_add_neg (1 : F) ((1 : F) - k), neg_sub, add_comm, sub_add_cancel]
+  have h1_add_r : (1 : F) + r = (2 : F) - k := by
+    change (1 : F) + ((1 : F) - k) = ((1 : F) + 1) - k
+    rw [sub_eq_add_neg (1 : F) k, ← add_assoc, ← sub_eq_add_neg]
+  have h2_sub_k_pos : (0 : F) < (2 : F) - k := by
+    have h := OrderedField.add_lt_add_left hlt2 (-k)
+    rw [neg_add_cancel, add_comm (-k) (2 : F), ← sub_eq_add_neg] at h
+    exact h
+  have h1_sub_sqr_eq : (1 : F) - sq r = ((1 : F) - r) * ((1 : F) + r) := by
+    apply Eq.symm
+    calc ((1 : F) - r) * ((1 : F) + r)
+      _ = ((1 : F) - r) * (1 : F) + ((1 : F) - r) * r := mul_add ((1 : F) - r) (1 : F) r
+      _ = ((1 : F) - r) + (r - sq r) := by
+          unfold sq
+          rw [mul_one ((1 : F) - r), sub_mul (1 : F) r r, one_mul r]
+      _ = (1 : F) - sq r := by
+          rw [sub_eq_add_neg (1 : F) r, sub_eq_add_neg r (sq r),
+              add_assoc (1 : F) (-r) (r + -(sq r)),
+              ← add_assoc (-r) r (-(sq r)),
+              neg_add_cancel r, zero_add, ← sub_eq_add_neg]
+  have h1_sub_sqr_pos : (0 : F) < (1 : F) - sq r := by
+    rw [h1_sub_sqr_eq, h1_sub_r, h1_add_r]
+    exact OrderedField.mul_pos hpos h2_sub_k_pos
+  have he_ne : e ≠ (0 : F) := fun h0 => hne (sub_eq_zero_iff.mp h0).symm
+  have hsq_e_pos : (0 : F) < sq e := by
+    cases OrderedField.lt_trichotomy e (0 : F) with
+    | inl hlt =>
+      have hneg_pos : (0 : F) < -e := by
+        have h := OrderedField.add_lt_add_left hlt (-e)
+        rw [neg_add_cancel, add_zero] at h
+        exact h
+      have hprod_pos : (0 : F) < (-e) * (-e) := OrderedField.mul_pos hneg_pos hneg_pos
+      have heq_sq : (-e) * (-e) = sq e := by
+        unfold sq
+        rw [neg_mul, mul_neg, neg_neg]
+      rw [heq_sq] at hprod_pos
+      exact hprod_pos
+    | inr hge =>
+      cases hge with
+      | inl heq => exact False.elim (he_ne heq)
+      | inr hgt => exact OrderedField.mul_pos hgt hgt
+  have hdiff_pos : (0 : F) < sq e - sq (r * e) := by
+    rw [hsq_next]
+    have hfac : sq e - sq r * sq e = ((1 : F) - sq r) * sq e := by
+      rw [sub_mul, one_mul]
+    rw [hfac]
+    exact OrderedField.mul_pos h1_sub_sqr_pos hsq_e_pos
+  dsimp only
+  rw [he_next]
+  have h := OrderedField.add_lt_add_left hdiff_pos (sq (r * e))
+  rw [add_zero, add_comm, sub_add_cancel] at h
+  exact h
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.pid_closed_loop_lyapunov_error_contraction
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

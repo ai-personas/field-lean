@@ -14,6 +14,7 @@ import FieldLean.ConstructiveCalculus
 import FieldLean.CanonicalEquivalence
 import FieldLean.UniversalMath
 import FieldLean.HardwareSerialization
+import FieldLean.HardwareDag
 import FieldLean.Frontier.M188
 import FieldLean.Frontier.M189
 import FieldLean.Frontier.M191
@@ -252,8 +253,9 @@ theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
   have hR_ne : R_short ≠ 0 := ne_of_gt hR
   have hX_ne : X ≠ 0 := ne_of_gt hX
   have h183 := m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
-    (F := F) 0 (fun p => Fin.elim0 p) (fun p => Fin.elim0 p)
-    (fun p => Fin.elim0 p) V_bus X R_short hV hX hR
+    (F := F) 4 (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩)
+    (fun _ h => ne_of_gt OrderedField.zero_lt_one (congrArg ComplexExt.re h))
+    V_bus X R_short hV hX hR
   have h_ratio : (sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short) := h183.2.1
   have h_gt1 : (1 : F) < sq (X / R_short) := by
     have hq_gt1 : (1 : F) < X / R_short := by
@@ -482,9 +484,31 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.W1A7.cell24_H2_inner_product
 #print axioms AxiomaticCircuits.W1A7.cell24_vertex_count
 #print axioms AxiomaticCircuits.W1A7.cell24_edge_count
-#print axioms AxiomaticCircuits.W1A7.pg23_num_points
+#print axioms AxiomaticCircuits.W1A7.pg23_every_point_has_4_lines
 #print axioms AxiomaticCircuits.W1A7.pg23_every_line_has_4_points
 #print axioms AxiomaticCircuits.W1A7.pg23_unique_line_through_pair
 #print axioms AxiomaticCircuits.W1A7.haah_torus_commutativity_all_L
 #print axioms AxiomaticCircuits.m178_donnan_strict_coion_exclusion_and_counterion_enrichment
 #print axioms AxiomaticCircuits.m182_donnan_strict_coion_exclusion_and_counterion_enrichment
+
+-- === Wave 1 Bottom-Up Remediation Flagship Audits ===
+#print axioms AxiomaticCircuits.compileRationalToSingleSku_sound_and_complete
+#print axioms AxiomaticCircuits.e12_decade_coverage_within_10pct
+#print axioms AxiomaticCircuits.retiming_arbitrary_path_and_cycle_weight_invariance
+#print axioms AxiomaticCircuits.gdsStrans_preserves_distSq_and_bboxArea
+#print axioms AxiomaticCircuits.verified_single_sku_to_drc_layout_and_sta_pipeline
+#print axioms AxiomaticCircuits.VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_signed_vs_unsigned_branch_discrimination
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_alu_to_alu_forwarding_matches_sequential
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_sub_add_cancel32
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_xor_self_zero32
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_sra_preserves_sign_bit
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_store_to_load_word_consistent
+#print axioms AxiomaticCircuits.realLnPos_inv
+#print axioms AxiomaticCircuits.realLnPos_le_sub_one
+#print axioms AxiomaticCircuits.clausius_entropy_all_pos_temps_add
+#print axioms AxiomaticCircuits.clausius_entropy_all_pos_temps_cycle
+#print axioms AxiomaticCircuits.ftc_constructive_id
+#print axioms AxiomaticCircuits.ftc_constructive_const
+#print axioms AxiomaticCircuits.m183_subambient_daytime_cooling_iff_solar_below_window_margin
+#print axioms AxiomaticCircuits.m183_second_law_active_radiative_heat_pump_minimum_work

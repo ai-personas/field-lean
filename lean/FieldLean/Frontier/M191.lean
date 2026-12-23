@@ -18201,11 +18201,11 @@ theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
         rp2Simplicial_d1_comp_d2_zero a v, zi_add_zero]
   have hr5 : r f15_5 = 0 := zi_kill_pair_neg _ _
   have hr6 : r f15_6 = 0 := by
-    dsimp [r, c1Add, rp2SimplicialD2, a, rp2ReduceTo3Cycle]
+    change z f15_6 + (-z f15_6 - 0) = 0
     rw [zi_sub_eq, zi_neg_zero, zi_add_zero, zi_add_neg]
   have hr7 : r f15_7 = 0 := zi_kill_pair_add _ _
   have hr8 : r f15_8 = 0 := by
-    dsimp [r, c1Add, rp2SimplicialD2, a, rp2ReduceTo3Cycle]
+    change z f15_8 + (-(z f15_8 + 0) + 0) = 0
     rw [zi_add_zero, zi_add_zero, zi_add_neg]
   have hr9 : r f15_9 = 0 := zi_kill_pair_neg _ _
   have hr10 : r f15_10 = 0 := zi_kill_pair_e10 _ _
@@ -18215,26 +18215,26 @@ theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
   have hr14 : r f15_14 = 0 := zi_kill_pair_neg _ _
   have hr0 : r f15_0 = 0 := by
     have h1 := hr_cyc f6_1
-    dsimp [rp2SimplicialD1] at h1
+    change r f15_0 - r f15_5 - r f15_6 - r f15_7 - r f15_8 = 0 at h1
     rw [hr5, hr6, hr7, hr8, zi_sub_eq, zi_neg_zero, zi_add_zero,
         zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
         zi_sub_eq, zi_neg_zero, zi_add_zero] at h1
     exact h1
   have hr1 : r f15_1 = 0 := by
     have h2 := hr_cyc f6_2
-    dsimp [rp2SimplicialD1] at h2
+    change r f15_1 + r f15_5 - r f15_9 - r f15_10 - r f15_11 = 0 at h2
     rw [hr5, hr9, hr10, hr11, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
         zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero] at h2
     exact h2
   have hr3 : r f15_3 = 0 := by
     have h4 := hr_cyc f6_4
-    dsimp [rp2SimplicialD1] at h4
+    change r f15_3 + r f15_7 + r f15_10 + r f15_12 - r f15_14 = 0 at h4
     rw [hr7, hr10, hr12, hr14, zi_add_zero, zi_add_zero, zi_add_zero,
         zi_sub_eq, zi_neg_zero, zi_add_zero] at h4
     exact h4
   have hr2 : r f15_2 = rp2H1Mod2Raw z := by
     have h3 := hr_cyc f6_3
-    dsimp [rp2SimplicialD1] at h3
+    change r f15_2 + r f15_6 + r f15_9 - r f15_12 - r f15_13 = 0 at h3
     rw [hr6, hr9, hr12, hr13, zi_add_zero, zi_add_zero,
         zi_sub_eq (r f15_2) 0, zi_neg_zero, zi_add_zero] at h3
     calc r f15_2
@@ -18243,7 +18243,7 @@ theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
       _ = rp2H1Mod2Raw z := zi_zero_add _
   have hr4 : r f15_4 = -rp2H1Mod2Raw z := by
     have h5 := hr_cyc f6_5
-    dsimp [rp2SimplicialD1] at h5
+    change r f15_4 + r f15_8 + r f15_11 + r f15_13 + r f15_14 = 0 at h5
     rw [hr8, hr11, hr13, hr14, zi_add_zero, zi_add_zero, zi_add_zero] at h5
     calc r f15_4
       _ = r f15_4 + rp2H1Mod2Raw z + (-rp2H1Mod2Raw z) := (zi_cancel_pos_mid _ _).symm
@@ -18436,7 +18436,7 @@ def t07_gaussBonnetVertexCurv (p q : Nat) : Int :=
 
 theorem t07_7_3_vertex_curvature_neg :
     t07_gaussBonnetVertexCurv 7 3 = -1 ∧ t07_gaussBonnetVertexCurv 7 3 < 0 :=
-  ⟨rfl, Int.negSucc_lt_zero 0⟩
+  ⟨rfl, Int.NonNeg.mk 0⟩
 
 def t07_hyp73Boundary : Nat → Nat
   | 0 => 7

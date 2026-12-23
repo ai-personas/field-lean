@@ -7332,8 +7332,8 @@ theorem b10_w3_haah_torus_tsv_syndrome_bridge :
     W1A7.boxWeight3 (fun pt => W1A7.syndromeX W1A7.zeroField W1A7.deltaOrigin pt.1 pt.2.1 pt.2.2) = 4 ∧
     W1A7.boxWeight3 (fun pt => W1A7.syndromeZ W1A7.deltaOrigin W1A7.zeroField pt.1 pt.2.1 pt.2.2) = 4 ∧
     W1A7.boxWeight3 (fun pt => W1A7.syndromeZ W1A7.zeroField W1A7.deltaOrigin pt.1 pt.2.1 pt.2.2) = 4 :=
-  ⟨W1A7.haah_torus_commutativity_all_L,
-   W1A7.haah_syndromeZ_of_SX_zero,
+  ⟨fun Lx Ly Lz s hs i j k => (W1A7.haah_torus_commutativity_all_L Lx Ly Lz s hs i j k).2,
+   fun Lx Ly Lz s hs i j k => (W1A7.haah_syndromeZ_of_SX_zero Lx Ly Lz s hs i j k).2,
    W1A7.haah_1local_Z1_weight_4,
    W1A7.haah_1local_Z2_weight_4,
    W1A7.haah_1local_X1_weight_4,
@@ -7409,5 +7409,40 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
 #print axioms b10_w3_pg23_tsv_incidence_bridge
 #print axioms b10_w3_haah_torus_tsv_syndrome_bridge
 #print axioms b10_full_20track_3dic_topological_foundry_bridge
+
+/-- **Wave 2 Cross-Cutting Bridge**: connects Wave 1 simplicial `RP²` homology (`∂₁ ∘ ∂₂ = 0`
+    and equatorial non-boundary witness), explicit `L = 2` Haah cubic-code logical qubit pair,
+    4D regular 24-cell Euler characteristic `V - E + F - C = 0`, general projective plane
+    `PG(2, K)` line uniqueness over any `[NonOrderedField K]`, and multi-layer foundry LVS
+    cleanliness implying no shorts and full via-chain connectivity. -/
+theorem b10_simplicial_rp2_haah_logical_24cell_pg2_and_multilayer_via_lvs_bridge
+    {K : Type u} [NonOrderedField K] [DecidableEq K]
+    (c2 : Fin 10 → Int) (v : Fin 6)
+    (p q l : W1A7.PGVec3 K)
+    (hp : W1A7.pgNonZero p) (hq : W1A7.pgNonZero q) (hl : W1A7.pgNonZero l)
+    (hindep : ¬ W1A7.pgEquiv p q)
+    (hpl : W1A7.pgIncident p l) (hql : W1A7.pgIncident q l)
+    (rects : List VerifiedFoundry.PlacedRect)
+    (vias : List VerifiedFoundry.PlacedVia)
+    (hclean : VerifiedFoundry.lvsMultiLayerClean rects vias = true) :
+    W1A7.rp2SimplicialD1 (W1A7.rp2SimplicialD2 c2) v = 0 ∧
+    (¬ ∃ c : Fin 10 → Int, ∀ e : Fin 15, W1A7.rp2SimplicialD2 c e = W1A7.rp2EquatorialCycle e) ∧
+    ((W1A7.finSites 2).all (fun pt => !(W1A7.finSyndromeZ (Nat.succ_pos 1) W1A7.haahL2_XL.x1 W1A7.haahL2_XL.x2 pt)) = true ∧
+     (W1A7.finSites 2).all (fun pt => !(W1A7.finSyndromeX (Nat.succ_pos 1) W1A7.haahL2_ZL.z1 W1A7.haahL2_ZL.z2 pt)) = true ∧
+     W1A7.finSymplecticInner W1A7.haahL2_XL W1A7.haahL2_ZL = true) ∧
+    ((W1A7.cell24Vertices.length : Int) - W1A7.cell24Edges.length + W1A7.cell24Faces.length - W1A7.cell24DualCenters.length = 0) ∧
+    W1A7.pgEquiv (W1A7.pgCross p q) l ∧
+    (VerifiedFoundry.extractAllShortEdges rects = [] ∧
+     VerifiedFoundry.extractViaShortEdges vias rects = [] ∧
+     ∀ a b : VerifiedFoundry.PlacedRect, a ∈ rects → b ∈ rects → a.netId = b.netId →
+       VerifiedFoundry.netViaReachable rects vias a b = true) :=
+  ⟨W1A7.rp2Simplicial_d1_comp_d2_zero c2 v,
+   W1A7.rp2_equatorial_not_boundary,
+   W1A7.haah_L2_nontrivial_logical_qubit_pair,
+   W1A7.cell24_euler_char_zero,
+   W1A7.pg2_unique_line_through_distinct_points p q l hp hq hl hindep hpl hql,
+   VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected rects vias hclean⟩
+
+#print axioms b10_simplicial_rp2_haah_logical_24cell_pg2_and_multilayer_via_lvs_bridge
 
 end AxiomaticCircuits

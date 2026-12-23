@@ -99,7 +99,100 @@ theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
      i phi).1,
    (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0)⟩
 
+/-! ### 3. Multi-Node `CircuitGraph` Interior-to-Boundary Discrete Poynting/Tellegen Flux Conservation -/
+
+private theorem b07_ringFinSum_congr {R : Type u} (C : m177_CommRingCore R) :
+    (n : Nat) → (f g : Fin n → R) → (∀ i, f i = g i) → univRingFinSum C n f = univRingFinSum C n g :=
+  fun n _ _ hfg => univ_semiring_fin_sum_congr (univCommRingToSemiring C) n hfg
+
+private theorem b07_ringFinSum_zero {R : Type u} (C : m177_CommRingCore R)
+    (n : Nat) (f : Fin n → R) (hf : ∀ i, f i = C.zero) : univRingFinSum C n f = C.zero := by
+  rw [b07_ringFinSum_congr C n f (fun _ => C.zero) hf]
+  exact univ_semiring_fin_sum_const_zero (univCommRingToSemiring C) n
+
+private theorem b07_ringFinSum_add {R : Type u} (C : m177_CommRingCore R)
+    (n : Nat) (f g : Fin n → R) :
+    univRingFinSum C n (fun i => C.add (f i) (g i)) =
+      C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
+  univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
+
+private theorem b07_ringDot_add_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+    (u v w : Fin n → R) :
+    univRingDot C (fun i => C.add (u i) (v i)) w =
+      C.add (univRingDot C u w) (univRingDot C v w) := by
+  unfold univRingDot
+  have hpt : ∀ i : Fin n, C.mul (C.add (u i) (v i)) (w i) =
+      C.add (C.mul (u i) (w i)) (C.mul (v i) (w i)) :=
+    fun i => C.right_distrib (u i) (v i) (w i)
+  rw [b07_ringFinSum_congr C n _ _ hpt, b07_ringFinSum_add]
+
+/-- **Theorem B07.3 (`b07_multi_node_circuit_graph_interior_boundary_tellegen_flux`)**:
+    For ANY finite multi-node `CircuitGraph V E`, ANY vertex partition `isInterior : Fin V → Bool`,
+    ANY node potential `phi : Fin V → F`, and ANY branch current `i : Fin E → F`:
+    1. Splitting `phi = phi_int + phi_bdry` yields the exact discrete Green–Gauss / Poynting
+       decomposition `⟨∇φ, i⟩ = -⟨φ_int, div i⟩ - ⟨φ_bdry, div i⟩`;
+    2. Whenever KCL holds at every interior vertex (`∀ v, isInterior v = true → div i v = 0`),
+       the interior volume term vanishes identically and total branch power equals pure boundary
+       Poynting flux: `⟨∇φ, i⟩ = -⟨φ_bdry, div i⟩`. -/
+theorem b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
+    {F : Type u} [OrderedField F]
+    {V E : Nat} (G : CircuitGraph V E)
+    (isInterior : Fin V → Bool)
+    (phi : Fin V → F) (i : Fin E → F)
+    (h_kcl_int : ∀ v : Fin V, isInterior v = true →
+      univRingDivergence (univOrderedCommRingCore F) G i v = 0) :
+    let C := univOrderedCommRingCore F
+    let phi_int : Fin V → F := fun v => if isInterior v then phi v else C.zero
+    let phi_bdry : Fin V → F := fun v => if isInterior v then C.zero else phi v
+    (∀ v : Fin V, phi v = C.add (phi_int v) (phi_bdry v)) ∧
+    (univRingDot C (univRingCoboundary C G phi) i =
+      C.neg (C.add (univRingDot C phi_int (univRingDivergence C G i))
+                   (univRingDot C phi_bdry (univRingDivergence C G i)))) ∧
+    (univRingDot C (univRingCoboundary C G phi) i =
+      C.neg (univRingDot C phi_bdry (univRingDivergence C G i))) := by
+  intro C phi_int phi_bdry
+  have h_split : ∀ v : Fin V, phi v = C.add (phi_int v) (phi_bdry v) := by
+    intro v
+    dsimp [phi_int, phi_bdry]
+    cases isInterior v
+    · exact (C.zero_add (phi v)).symm
+    · exact (C.add_zero (phi v)).symm
+  have h_tellegen := univ_ring_green_gauss_tellegen C G phi i
+  have h_bulk :
+      univRingDot C (univRingCoboundary C G phi) i =
+      C.neg (univRingDot C phi (univRingDivergence C G i)) := by
+    have h1 := congrArg (fun x => C.add x (C.neg (univRingDot C phi (univRingDivergence C G i)))) h_tellegen
+    dsimp at h1
+    rw [C.add_assoc, C.add_neg_cancel, C.add_zero, C.zero_add] at h1
+    exact h1
+  have h_dot_congr :
+      univRingDot C phi (univRingDivergence C G i) =
+      univRingDot C (fun v => C.add (phi_int v) (phi_bdry v)) (univRingDivergence C G i) := by
+    unfold univRingDot
+    exact b07_ringFinSum_congr C V _ _
+      (fun v => congrArg (fun t => C.mul t (univRingDivergence C G i v)) (h_split v))
+  have h_decomp :
+      univRingDot C (univRingCoboundary C G phi) i =
+      C.neg (C.add (univRingDot C phi_int (univRingDivergence C G i))
+                   (univRingDot C phi_bdry (univRingDivergence C G i))) := by
+    rw [h_bulk, h_dot_congr, b07_ringDot_add_left]
+  have h_int_zero : univRingDot C phi_int (univRingDivergence C G i) = C.zero := by
+    unfold univRingDot
+    apply b07_ringFinSum_zero C V
+    intro v
+    dsimp [phi_int]
+    cases hb : isInterior v
+    · exact zero_mul _
+    · rw [h_kcl_int v hb]
+      exact mul_zero _
+  have h_bdry :
+      univRingDot C (univRingCoboundary C G phi) i =
+      C.neg (univRingDot C phi_bdry (univRingDivergence C G i)) := by
+    rw [h_decomp, h_int_zero, C.zero_add]
+  exact ⟨h_split, h_decomp, h_bdry⟩
+
 #print axioms b07_conservation_breaking_adjoint_defect_unification
 #print axioms b07_coupled_tellegen_adjoint_defect_cots_ledger
+#print axioms b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
 
 end AxiomaticCircuits

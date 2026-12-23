@@ -9035,7 +9035,9 @@ private theorem p188_insertIntoTracks_preserves (dMin : Nat) (iv : Nat × Nat) :
       ∀ tr, tr ∈ m188_insertIntoTracks dMin iv tracks → m188_trackPairwiseDisjoint dMin tr
   | [], _, tr, htr => by
     cases htr with
-    | head => exact And.intro (fun _ hb => nomatch hb) True.intro
+    | head =>
+      have hnil : ∀ b, b ∈ ([] : List (Nat × Nat)) → m188_intervalDisjoint dMin iv b := fun _ hb => nomatch hb
+      exact And.intro hnil True.intro
     | tail _ hnil => nomatch hnil
   | hd :: rest, hok, tr, htr => by
     unfold m188_insertIntoTracks at htr

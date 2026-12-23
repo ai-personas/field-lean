@@ -25564,7 +25564,7 @@ theorem w03_coupled_bipartite_chiral_householder_and_omni_passivity
      m81_tripod_cap_energy C_0 (m81_householder3 u v) = m81_tripod_cap_energy C_0 v) ∧
     ((m84TotalStored1 s_omni - m84TotalStored0 s_omni) + m84TotalOutputAndHeat s_omni =
       m84TotalInputExergy s_omni) := by
-  have h74 := (m74_ssh_chiral_involution_anticomm_nof (F := F) N s_bip).2
+  have h74 := (m74_ssh_chiral_involution_anticomm_nof (K := K) N s_bip).2
   have h81 := invented_m81_householder_parallel_transport_orthogonal_energy_preservation C_0 u v v
   have h84 := m84_derived_branch_first_law_step b
   exact ⟨h74, ⟨h81.1, h81.2.2.2⟩, h84⟩

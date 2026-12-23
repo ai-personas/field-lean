@@ -1796,7 +1796,7 @@ private theorem cc_ratMax_sub_le (a b c d : FieldLeanRat) :
     rwa [heq] at hh
   · exact hone a b c d
 
-private def ccRealMax (x y : CauchyReal) : CauchyReal where
+def ccRealMax (x y : CauchyReal) : CauchyReal where
   seq := fun n => ratMax (x.seq n) (y.seq n)
   mod := fun k => natMax (x.mod (2 * k + 1)) (y.mod (2 * k + 1))
   cauchy := fun k m n hm hn => by
@@ -1812,7 +1812,7 @@ private def ccRealMaxPos (c : CauchyReal) (hc : RealPos c) (t : CauchyReal) :
     RealPos (ccRealMax c t) :=
   ⟨hc.idx, hc.start, fun n hn => cc_le_trans (hc.bound n hn) (le_ratMax_left _ _)⟩
 
-private theorem cc_le_realMax_left (x y : CauchyReal) : x ≤ᵣ ccRealMax x y := by
+theorem cc_le_realMax_left (x y : CauchyReal) : x ≤ᵣ ccRealMax x y := by
   intro k; refine ⟨0, fun n _ => ?_⟩
   exact cc_le_trans (le_ratMax_left (x.seq n) (y.seq n)) (by
     have hh := cc_add_le_add_left (invSucc_nonneg k) (ratMax (x.seq n) (y.seq n))
@@ -2959,12 +2959,12 @@ private theorem cc_le_antisymm {a b : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ a
   cases (le_iff_lt_or_eq a b).mp h1 with
   | inl hlt1 =>
     cases (le_iff_lt_or_eq b a).mp h2 with
-    | inl hlt2 => exact False.elim (lt_irrefl a (lt_trans hlt1 hlt2))
+    | inl hlt2 => exact False.elim (OrderedField.lt_irrefl a (OrderedField.lt_trans hlt1 hlt2))
     | inr heq2 => exact heq2.symm
   | inr heq1 => exact heq1
 
 private theorem cc_lt_of_not_le {a b : FieldLeanRat} (h : ¬ a ≤ b) : b < a := by
-  cases lt_trichotomy b a with
+  cases OrderedField.lt_trichotomy b a with
   | inl hlt => exact hlt
   | inr hrest =>
     cases hrest with
@@ -2976,7 +2976,9 @@ private theorem cc_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a :
     intro h0
     have h1 : a * inv a = 1 := mul_inv_cancel ha
     rw [h0, mul_zero] at h1
-    exact ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)) h1
+    have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
+    rw [← h1] at h01
+    exact OrderedField.lt_irrefl (0 : FieldLeanRat) h01
   have h2 : inv a * inv (inv a) = 1 := mul_inv_cancel hinv_ne
   have h3 := congrArg (fun t => a * t) h2
   dsimp only at h3
@@ -3054,35 +3056,37 @@ private theorem cc_realInvPos_one_eq_one : realInvPos realOne ccRealPos_one ≈�
 private theorem cc_realInvPos_invPos (x : CauchyReal) (hx : RealPos x) :
     realInvPos (realInvPos x hx) (realInvPos_pos x hx) ≈ᵣ x := by
   let px := realInvPos_pos x hx
-  have h1 : realMul (realInvPos (realInvPos x hx) px) (realMul (realInvPos x hx) x) ≈ᵣ x :=
-    realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _))
-      (realEquiv_trans (realMul_congr (realMul_invPos_cancel (realInvPos x hx) px)
-        (realEquiv_refl x)) (realOne_mul x))
-  have h2 : realMul (realInvPos x hx) x ≈ᵣ realOne :=
-    realEquiv_trans (realMul_comm _ _) (realMul_invPos_cancel x hx)
-  have h3 : realMul (realInvPos (realInvPos x hx) px) (realMul (realInvPos x hx) x) ≈ᵣ
-      realInvPos (realInvPos x hx) px :=
-    realEquiv_trans (realMul_congr (realEquiv_refl _) h2) (realMul_one _)
-  exact realEquiv_trans (realEquiv_symm h3) h1
+  intro k
+  refine ⟨natMax hx.start px.start, fun n hn => ?_⟩
+  have h1 : px.start ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+  have h2 : hx.start ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hm1 : natMax px.start n = n := cc_natMax_eq_right h1
+  have hm2 : natMax hx.start n = n := cc_natMax_eq_right h2
+  have hpos : (0 : FieldLeanRat) < x.seq n := cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n h2)
+  change ratAbs (inv (inv (x.seq (natMax hx.start (natMax px.start n)))) - x.seq n) ≤ invSucc k
+  rw [hm1, hm2, cc_inv_inv (ne_of_gt hpos), sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
 
 private theorem cc_rat_max_add_inv_max_inv {q : FieldLeanRat} (hq : 0 < q) :
     ratMax 1 q + inv (ratMax 1 (inv q)) = 1 + q := by
+  have h1pos : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
   unfold ratMax
   cases h1 : instDecidableLeFieldLeanRat 1 q with
   | isTrue hone_le_q =>
     have hinv_le_one : inv q ≤ 1 := by
-      have hh := cc_inv_le_inv (OrderedField.zero_lt_one (F := FieldLeanRat)) hone_le_q
+      have hh := cc_inv_le_inv h1pos hone_le_q
       rwa [cc_inv_one] at hh
     cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
     | isTrue hone_le_inv =>
       have heq : inv q = 1 := cc_le_antisymm hinv_le_one hone_le_inv
       have hq1 : q = 1 := by
-        have h3 := congrArg inv heq
-        dsimp only at h3
+        have h3 : inv (inv q) = inv (1 : FieldLeanRat) := congrArg inv heq
         rw [cc_inv_inv (ne_of_gt hq), cc_inv_one] at h3
         exact h3
+      change q + inv (inv q) = 1 + q
       rw [heq, cc_inv_one, hq1]
     | isFalse _ =>
+      change q + inv 1 = 1 + q
       rw [cc_inv_one, add_comm]
   | isFalse hnot =>
     have hq_lt_one : q < 1 := cc_lt_of_not_le hnot
@@ -3091,6 +3095,7 @@ private theorem cc_rat_max_add_inv_max_inv {q : FieldLeanRat} (hq : 0 < q) :
       rwa [cc_inv_one] at hh
     cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
     | isTrue _ =>
+      change (1 : FieldLeanRat) + inv (inv q) = 1 + q
       rw [cc_inv_inv (ne_of_gt hq)]
     | isFalse h2n => exact False.elim (h2n hone_le_inv)
 
@@ -3114,20 +3119,22 @@ theorem realLn_congr {x y : CauchyReal} (hx : realOne ≤ᵣ x) (hy : realOne �
     (hxy : x ≈ᵣ y) : realLn x hx ≈ᵣ realLn y hy := by
   unfold realLn
   let f := realInvFrom realOne ccRealPos_one
-  refine realEquiv_of_tendsto (s := riemannSum f realOne x)
+  exact realEquiv_of_tendsto (s := riemannSum f realOne x)
     (fun k => ⟨_, fun N hN => constructiveIntegral_tendsto hx _ k N hN⟩)
-    (fun k => ⟨_, fun N hN => ?_⟩)
-  have hstep : stepSize realOne x N ≈ᵣ stepSize realOne y N :=
-    realMul_congr (realSub_congr hxy (realEquiv_refl _)) (realEquiv_refl _)
-  have hgp : ∀ i, i < N + 1 →
-      f (gridPoint realOne x N i) ≈ᵣ f (gridPoint realOne y N i) :=
-    fun i _ => realInvFrom_congr realOne ccRealPos_one
-      (realAdd_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hstep))
-  have hsum : riemannSum f realOne x N ≈ᵣ riemannSum f realOne y N := by
-    unfold riemannSum
-    exact realMul_congr (cc_realSum_congr_lt (N + 1) hgp) hstep
-  exact realLe_congr (realEquiv_symm (realAbs_congr (realSub_congr hsum (realEquiv_refl _))))
-    (realEquiv_refl _) (constructiveIntegral_tendsto hy _ k N hN)
+    (fun k => ⟨_, fun N hN => by
+      have hstep : stepSize realOne x N ≈ᵣ stepSize realOne y N :=
+        realMul_congr (realSub_congr hxy (realEquiv_refl _)) (realEquiv_refl _)
+      have hgp : ∀ i, i < N + 1 →
+          f (gridPoint realOne x N i) ≈ᵣ f (gridPoint realOne y N i) :=
+        fun i hi => realInvFrom_congr realOne ccRealPos_one
+          (gridPoint_in_interval hx N i (Nat.le_of_lt hi)).1
+          (gridPoint_in_interval hy N i (Nat.le_of_lt hi)).1
+          (realAdd_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hstep))
+      have hsum : riemannSum f realOne x N ≈ᵣ riemannSum f realOne y N := by
+        unfold riemannSum
+        exact realMul_congr (cc_realSum_congr_lt (N + 1) hgp) hstep
+      exact realLe_congr (realEquiv_symm (realAbs_congr (realSub_congr hsum (realEquiv_refl _))))
+        (realEquiv_refl _) (constructiveIntegral_tendsto hy _ k N hN)⟩)
 
 /-- **Constructive Natural Logarithm on the ENTIRE Positive Real Ray `(0, ∞)`**.
     Defined via the 100% constructive, case-split-free Bishop–Bridges formula:
@@ -3230,7 +3237,8 @@ theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
         obtain ⟨N, hN⟩ := hge k
         refine ⟨N, fun n hn => ?_⟩
         change -(realLn b hb).seq n ≤ -(1 - (realInvPos b pI).seq n) + invSucc k
-        have hh := cc_add_le_add_right (hN n hn) (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n))
+        have hNn : (1 : FieldLeanRat) - (realInvPos b pI).seq n ≤ (realLn b hb).seq n + invSucc k := hN n hn
+        have hh := cc_add_le_add_right hNn (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n))
         have hl : (1 - (realInvPos b pI).seq n) + (-(realLn b hb).seq n + -(1 - (realInvPos b pI).seq n)) =
             -(realLn b hb).seq n := by
           rw [add_comm (-(realLn b hb).seq n), ← add_assoc, add_neg_cancel, zero_add]
@@ -3241,7 +3249,9 @@ theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
         rwa [hl, hr] at hh
     exact realLe_congr (realEquiv_refl _) (fun q => ⟨0, fun n _ => by
       change ratAbs (-(1 - (realInvPos b pI).seq n) - ((realInvPos b pI).seq n - 1)) ≤ invSucc q
-      rw [sub_eq_add_neg, cc_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg, sub_self, ratAbs_zero]
+      have hsub_neg : -((1 : FieldLeanRat) - (realInvPos b pI).seq n) = (realInvPos b pI).seq n - 1 := by
+        rw [sub_eq_add_neg (1 : FieldLeanRat), cc_neg_add_rev, neg_neg, add_comm (-1 : FieldLeanRat), ← sub_eq_add_neg]
+      rw [hsub_neg, sub_self, ratAbs_zero]
       exact invSucc_nonneg q⟩) hneg
   have hsum : realLnPos x hx ≤ᵣ realAdd (realSub a realOne) (realSub (realInvPos b pI) realOne) := by
     unfold realLnPos

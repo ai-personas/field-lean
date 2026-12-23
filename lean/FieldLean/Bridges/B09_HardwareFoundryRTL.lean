@@ -36,6 +36,10 @@ NLDM/OCV STA, balanced `H`-tree/DME CTS & mixed-signal GDSII) directly into
      power shielding (`1/1681 < 1/1600`), `M187` zero-DRC monoidal PCB copper guard-band gluing,
      `W02` (`M44`) `√3`-free Clarke 3-phase power invariance, and `M188`/`M189` binary `GDSII`
      5-point closed-box translation invariance!
+  4. General `m177_FieldHom` STA Slack Preservation & Wave 1 Single-SKU Cauer Compiler (`B09.6`):
+     Couples `compileRationalToSingleSku_sound_and_complete` with STA slack invariance under
+     ANY general field homomorphism `φ : m177_FieldHom (ComplexExt F) (ComplexExt F)` and
+     balanced `H`-tree zero-skew closure!
 
 Axioms: ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 ================================================================================
@@ -52,12 +56,6 @@ def b09_semiringMatMul {S : Type u} (C : UnivSemiringCore S)
     Fin m → Fin n → S :=
   fun i j => univSemiringFinSum C k (fun r => C.mul (A i r) (B r j))
 
-/-- **Theorem B09.1 (`b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta`)**:
-    Every `UnivSemiringHom φ : C1 → C2` commutes strictly with `b09_semiringMatMul`, so:
-    1. Projecting the `TropNat` min-plus timing path matrix product `A ⊗_trop B` via
-       `univTropToBoolHom` equals the `Bool` combinational reachability product of the projected matrices;
-    2. Embedding `Bool` netlist adjacency matrices into `TropNat` via `univBoolToTropHom`
-       and retracting via `univTropToBoolHom` recovers every Boolean reachability entry identically! -/
 private theorem p09_matMul_hom
     {S1 : Type u} {S2 : Type v} {C1 : UnivSemiringCore S1} {C2 : UnivSemiringCore S2}
     (ψ : UnivSemiringHom C1 C2) {m k n : Nat}
@@ -104,10 +102,6 @@ def b09_tropNatToM186 {F : Type u} [OrderedField F] : TropNat → m186e_Tropical
   | .inf => .InfCost
   | .fin d => .FinCost (univNatCast (univOrderedCommRingCore F) d)
 
-/-- **Theorem B09.2 (`b09_tropnat_to_m186_tropical_add_hom_and_retract`)**:
-    `b09_tropNatToM186` maps `TropNat` zero (`.inf`), unit (`.fin 0`), and sequential path
-    composition (`tropMul`, min-plus addition) into `Module_186`'s `m186e_tropAdd` over ANY
-    `OrderedField F`, and agrees with `Bool → TropNat` on unreachable (`false`) and zero-delay (`true`) wires! -/
 theorem b09_tropnat_to_m186_tropical_add_hom_and_retract
     {F : Type u} [OrderedField F] (x y : TropNat) :
     (b09_tropNatToM186 (F := F) (univBoolToTropHom.toFun false) = .InfCost) ∧
@@ -174,11 +168,6 @@ def b09_icgCycleRel (q0 : Bool) (clk_hist en_hist te_hist : Nat → Bool) (t : N
     · rw [← hx p2]; exact h2
     · rw [← hy out0]; exact hout
 
-/-- **Theorem B09.3 (`b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge`)**:
-    Unifies `UniversalMath.UnivOpenRelTraced` (`univ_trace_conjugation_invariance`),
-    `Module_188`'s Black's feedback Schur closed-loop gain over `[NonOrderedField K]`
-    (instantiated concretely over `GF5` and `ComplexExt F`!), and `Module_189`'s
-    negative-latch `ICG` zero-glitch clock gating in `UnivOpenRelECat Bool`! -/
 theorem b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
     {F : Type u} [OrderedField F]
     (S_gf5 : m188a_OpenPrimSignature GF5)
@@ -186,7 +175,6 @@ theorem b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
     {A B U V : Type}
     (R_fb : UnivOpenRel Bool (Sum A U) (Sum B U))
     (iso : m177_EIso (UnivOpenRelECat Bool) V U) :
-    -- (1) State-register encoding invariance of feedback trace in UnivOpenRelTraced Bool
     ((UnivOpenRelECat Bool).equiv
       ((UnivOpenRelTraced Bool).trace
         ((UnivOpenRelECat Bool).comp
@@ -194,9 +182,7 @@ theorem b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
           ((UnivOpenRelECat Bool).comp R_fb
             ((UnivOpenRelSymMonoidal Bool).tensorHom ((UnivOpenRelECat Bool).id B) iso.inv))))
       ((UnivOpenRelTraced Bool).trace R_fb)) ∧
-    -- (2) Module_188 Black's feedback Schur closed-loop gain over GF5 (g=2, β=1 => 2/(1+2) = 2/3 = 4 ∈ GF5)
     (m188a_schurClosedLoopGain (m188a_blacksFeedbackBlock GF5.z2 GF5.z1) = GF5.z4) ∧
-    -- (3) Module_189 ICG morphism in UnivOpenRelECat Bool forces gclk = false whenever clk = false
     (∀ (xIn : Fin 3 → Bool) (yOut : Fin 1 → Bool),
       (b09_icgCycleRel q0 clk en te t).rel xIn yOut →
       xIn ⟨0, Nat.zero_lt_succ 2⟩ = false →
@@ -216,17 +202,6 @@ theorem b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
 
 /-! ### 3. Cross-Stack Mixed-Signal SoC + COTS PCB Co-Design Theorem (`M44` + `M186`–`M189` + `UniversalMath`) -/
 
-/-- **Theorem B09.4 (`b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence`)**:
-    Cross-module mixed-signal silicon + PCB co-design theorem simultaneously composing:
-    1. `Module_189` `2^L`-sink symmetric balanced `H`-tree zero-skew CTS (`t_capture - t_launch = 0`)
-       feeding `Module_188` synchronous FSM worst-case setup closure (`m189_cross_module_m186_to_m189_unified_import_dag_coherence`);
-    2. `Module_186` Weil 2-jet `84×` cheap-stock (`5%` tolerance `δ = 1/20`) quadratic power-transfer
-       shielding (`1 - normPowerTransfer(1/20) = 1/1681 < 1/1600`) for companion board passives;
-    3. `Module_187` monoidal zero-DRC PCB copper guard-band tile cascade closure;
-    4. `Module_188` binary `GDSII v6.0` 5-vertex `XY` record header invariant (`44` bytes, type `16`)
-       + `Module_189` hierarchical `GDSII` placement translation area preservation;
-    5. `Module_189` universal `m177_FieldHom` STA arrival/required slack invariance (`reqV - arrV = reqU - arrU`)
-       instantiated over `ComplexExt F` alongside `W02` (`M44`) rational Clarke 3-phase power invariance! -/
 theorem b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
     {F : Type u} [OrderedField F]
     (spec : m188d_StaCornerSpec F)
@@ -242,17 +217,12 @@ theorem b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
     let tree := m189d_buildBalancedHTree lvlSpec C_sink L
     let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
     let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
-    -- (1) H-tree zero clock skew + FSM setup closure (M188 + M189)
     (t_capture - t_launch = 0 ∧
      (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) ∧
-    -- (2) M186 Weil 2-jet 84x 5%-stock tolerance quadratic power shielding (1/1681 < 1/1600)
     ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
-    -- (3) M188 GDSII 5-vertex closed box header byte-length invariant
     ((m188g_gdsXyHeader 5).byte_len = 44 ∧ (m188g_gdsXyHeader 5).rec_type = 16) ∧
-    -- (4) M189 STA slack duality over ComplexExt F
     (reqV - (arrU + d_edge) = (reqV - d_edge) - arrU) ∧
-    -- (5) W02 (M44) Clarke 3-phase power invariance for companion motor/microgrid PCB stage
     ((va * ia + vb * ib) + vc * ic =
       3 * (clarkeZero va vb vc * clarkeZero ia ib ic) +
       (3 / 2) * (clarkeAlpha va vb vc * clarkeAlpha ia ib ic +
@@ -273,15 +243,6 @@ theorem b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
   have h_clarke := emergent_rational_clarke_power_invariance va vb vc ia ib ic
   exact ⟨h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_188_gds.1, h_188_gds.2.1⟩, h_189_slack.1, h_clarke⟩
 
-/-- **Theorem B09.5 (`b09_coupled_tropical_sta_htree_weil_gdsii_signoff`)**:
-    Shared-variable RTL-to-GDSII signoff theorem coupling:
-    1. `TropNat` min-plus timing matrix product `T1 ⊗_trop T2` projected directly via
-       `univTropToBoolHom` into `Bool` netlist reachability AND lifted via
-       `b09_tropNatToM186` into `M186`'s continuous tropical synthesis semiring;
-    2. `M189` `2^L`-sink symmetric balanced `H`-tree zero-skew CTS (`t_capture - t_launch = 0`)
-       flowing directly into `M188` synchronous FSM worst-case setup closure;
-    3. `M186` Weil 2-jet `84×` cheap-stock (`5%` tolerance) quadratic power shielding (`1/1681 < 1/1600`);
-    4. `M188` binary `GDSII v6.0` 5-vertex closed-box `XY` header invariant (`44` bytes, type `16`). -/
 theorem b09_coupled_tropical_sta_htree_weil_gdsii_signoff
     {F : Type u} [OrderedField F]
     {m k n : Nat}
@@ -319,10 +280,68 @@ theorem b09_coupled_tropical_sta_htree_weil_gdsii_signoff
   have h_gds := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
   exact ⟨h_sta, h_trop, h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_gds.1, h_gds.2.1⟩⟩
 
+/-! ### 4. General `m177_FieldHom` STA Slack Preservation & Wave 1 Single-SKU Cauer Compiler -/
+
+/-- **Theorem B09.6 (`b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge`)**:
+    Upgrades the STA base-change bridge from a hardcoded identity map to **ANY** general
+    `m177_FieldHom (ComplexExt F) (ComplexExt F)` `φ`, and couples it directly to:
+    1. **Wave 1's `compileRationalToSingleSku_sound_and_complete`** (`HardwareDag.lean`):
+       for any `R_stock > 0` and `p + q ≤ fuel`, synthesizes an exact single-SKU series-parallel
+       passive network `ast : SingleSkuNetAST` with strictly positive impedance realizing
+       `(hwNatCast (p + 1) / hwNatCast (q + 1)) * R_stock`;
+    2. **General `m177_FieldHom` STA slack duality** (`φ.toFun (reqV - (arrU + d_edge)) = φ.toFun ((reqV - d_edge) - arrU)`);
+    3. **Balanced `2^L`-sink `H`-tree zero-skew CTS (`t_capture - t_launch = 0`)** & FSM setup closure! -/
+theorem b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
+    {F : Type u} [OrderedField F]
+    (φ : m177_FieldHom (ComplexExt F) (ComplexExt F))
+    {R_stock : F} (hR : (0 : F) < R_stock)
+    (fuel p q : Nat) (hfuel : p + q ≤ fuel)
+    (spec : m188d_StaCornerSpec F)
+    (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (h_zero_skew_spec : spec.t_skew = 0)
+    (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
+    (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
+    (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk)
+    (arrU reqV d_edge : ComplexExt F) :
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
+    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    (∃ ast : SingleSkuNetAST,
+      compileRationalToSingleSku fuel p q = some ast ∧
+      (0 : F) < evalSingleSkuImpedance R_stock ast ∧
+      evalSingleSkuImpedance R_stock ast = (hwNatCast (p + 1) / hwNatCast (q + 1)) * R_stock) ∧
+    (φ.toFun reqV - (φ.toFun arrU + φ.toFun d_edge) =
+      (φ.toFun reqV - φ.toFun d_edge) - φ.toFun arrU) ∧
+    (t_capture - t_launch = 0 ∧
+     (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
+  have h_sku := compileRationalToSingleSku_sound_and_complete hR fuel p q hfuel
+  have h_bc := ((m189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts (F := F)).1 φ).2.1
+  have h_sub_hom : ∀ x y : ComplexExt F, φ.toFun (x - y) = φ.toFun x - φ.toFun y :=
+    fun x y => by
+      have h := (h_bc y x 0).2
+      have hy0 : y + (0 : ComplexExt F) = y := by
+        apply ComplexExt.ext <;> dsimp <;> exact add_zero _
+      rwa [hy0] at h
+  have h_slack_hom :
+      φ.toFun reqV - (φ.toFun arrU + φ.toFun d_edge) =
+      (φ.toFun reqV - φ.toFun d_edge) - φ.toFun arrU := by
+    calc φ.toFun reqV - (φ.toFun arrU + φ.toFun d_edge)
+        = φ.toFun reqV - φ.toFun (arrU + d_edge) := by rw [← φ.map_add]
+      _ = φ.toFun (reqV - (arrU + d_edge)) := (h_bc arrU reqV d_edge).2.symm
+      _ = φ.toFun ((reqV - d_edge) - arrU) := by rw [(h_bc arrU reqV d_edge).1]
+      _ = (φ.toFun reqV - φ.toFun d_edge) - φ.toFun arrU := by rw [h_sub_hom, h_sub_hom]
+  have h_dag := m189_cross_module_m186_to_m189_unified_import_dag_coherence
+    spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
+    h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  exact ⟨h_sku, h_slack_hom, h_dag⟩
+
 #print axioms b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta
 #print axioms b09_tropnat_to_m186_tropical_add_hom_and_retract
 #print axioms b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
 #print axioms b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
 #print axioms b09_coupled_tropical_sta_htree_weil_gdsii_signoff
+#print axioms b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
 
 end AxiomaticCircuits

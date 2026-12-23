@@ -1801,4 +1801,107 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 479
 
+/-- Non-zero physical operating-point certificate instantiating
+    `spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate` with realistic
+    non-zero `FieldLeanRat` parameters (`1, 2, 1/2`), non-zero `ComplexExt` phasors (`⟨1, 1⟩`),
+    non-trivial `Bool` sink-address vectors, and non-zero `K_{3,3}` / `K_5` branch profiles. -/
+theorem spec14_nonzero_physical_operating_certificate :
+    let r_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
+    let ωL_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 2
+    let g_leak : FieldLeanRat := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+    let ωC_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
+    let armBase : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    let Z_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    let Y_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    let t_intr : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    let Z_sink : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    let s1 : Fin 5 → Bool := fun i => Nat.beq i.val 0
+    let s2 : Fin 5 → Bool := fun i => Nat.beq i.val 1
+    let Z0 : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    let hZ0_re : Z0.re ≠ (0 : FieldLeanRat) := by intro h; cases h
+    let z_b33 : Fin 9 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    let i_b33 : Fin 9 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    let v_p33 : Fin 9 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    let i_p33 : Fin 9 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    let z_b5 : Fin 10 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    let i_b5 : Fin 10 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    let v_p5 : Fin 10 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    let i_p5 : Fin 10 → ComplexExt FieldLeanRat := fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    let s := spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc
+    let hZ0_ne : Z0 ≠ (0 : ComplexExt FieldLeanRat) := fun h0 => hZ0_re (congrArg ComplexExt.re h0)
+    let S33 := spec14ComplexK33Synthesis Z0 hZ0_ne z_b33 i_b33 v_p33 i_p33
+    let S5 := spec14ComplexK5Synthesis Z0 hZ0_ne z_b5 i_b5 v_p5 i_p5
+    let treeC := spec14Complex32SinkHTree armBase Z_buf Y_buf t_intr Z_sink
+    let skewC := disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 5 treeC s1 -
+                 disc_nofSinkElmoreDelay ⟨r_wire, ωL_wire⟩ ⟨g_leak, ωC_wire⟩ 5 treeC s2
+    let port5 := spec14SoCPortObj GF5 (spec14NatCast s.clock_cts.period_ps)
+                   (spec14NatCast s.pdk_target.vdd_mv)
+                   (spec14NatCast s.pdk_target.grid_nm)
+                   (spec14NatCast s.pcb_stackup.min_clearance_um)
+    let compiled5 := (disc_m189_CompileSyncSoCFunctor GF5).map
+                       (spec14LowerGraphToSyncIr (A := port5)
+                         (.seq spec14_stageA_ingress_and_rf_core spec14_stageB_egress_bist))
+    (spec14InferPorts s.graph = some (4, 4) ∧
+     spec14IsCombLoopFree s.graph = true ∧
+     spec14CountDigitalBlocks s.graph = 16 ∧
+     spec14CountAnalogPowerBlocks s.graph = 8 ∧
+     spec14CountHvOffDieBlocks s.pdk_target.io_vdd_mv s.graph = 2) ∧
+    (spec14KurokawaGamma Z0 Z0 = ComplexExt.zero ∧
+     (∀ (Z : ComplexExt FieldLeanRat), Z + disc_complexConj Z0 ≠ ComplexExt.zero →
+       spec14KurokawaImpedance Z0 (spec14KurokawaGamma Z0 Z) = Z ∧
+       (1 : FieldLeanRat) - ComplexExt.normSq (spec14KurokawaGamma Z0 Z) =
+         ((((1 : FieldLeanRat) + 1) * ((1 : FieldLeanRat) + 1)) * (Z0.re * Z.re)) /
+           ComplexExt.normSq (Z + disc_complexConj Z0)) ∧
+     skewC.re = (0 : FieldLeanRat) ∧ skewC.im = (0 : FieldLeanRat)) ∧
+    (S33.G = disc_k33Graph ∧ S5.G = disc_k5Graph ∧
+     m175_nof_dot (disc_cauerDualV S33) (disc_cauerDualI S33) = S33.V_port * S33.I_port ∧
+     m175_nof_dot (disc_cauerDualV S5) (disc_cauerDualI S5) = S5.V_port * S5.I_port ∧
+     (S33.V_port ≠ (0 : ComplexExt FieldLeanRat) →
+       (S33.V_port / S33.I_port) * ((S33.R_0 * S33.I_port) / (S33.V_port / S33.R_0)) = Z0 * Z0) ∧
+     (S5.V_port ≠ (0 : ComplexExt FieldLeanRat) →
+       (S5.V_port / S5.I_port) * ((S5.R_0 * S5.I_port) / (S5.V_port / S5.R_0)) = Z0 * Z0)) ∧
+    ((∀ v : Fin 4,
+        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0) ∧
+     spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
+     (∀ (Z_stock Z_target : GF5), Z_stock ≠ GF5.z0 →
+       disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
+       disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
+     (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
+       (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3)))) ∧
+    ((∀ (stream : Nat → Bool) (n : Nat),
+        compiled5.rtl.verilogEval stream n = compiled5.rtl.firrtlEval stream n) ∧
+     compiled5.sta.clockSkew = GF5.z0 ∧
+     compiled5.gdsii.lvsResidual = GF5.z0 ∧
+     compiled5.gdsii.gateCount =
+       (spec14LowerGraphToSyncIr (K := GF5) (A := port5)
+         (.seq spec14_stageA_ingress_and_rf_core spec14_stageB_egress_bist)).gateCount ∧
+     compiled5.gdsii.dieAreaUm2 =
+       (spec14LowerGraphToSyncIr (K := GF5) (A := port5)
+         (.seq spec14_stageA_ingress_and_rf_core spec14_stageB_egress_bist)).dieAreaUm2) :=
+  spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
+    (F := FieldLeanRat)
+    (M189SyncMixedSocSpecs.qNat 1)
+    (M189SyncMixedSocSpecs.qNat 2)
+    (M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
+    (M189SyncMixedSocSpecs.qNat 1)
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    (fun i : Fin 5 => Nat.beq i.val 0)
+    (fun i : Fin 5 => Nat.beq i.val 1)
+    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
+    (by intro h; cases h)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩)
+    (fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩)
+
+#print axioms spec14_nonzero_physical_operating_certificate
+
 end AxiomaticCircuits

@@ -1,3 +1,4 @@
+import FieldLean.UniversalMath
 import FieldLean.DiscoveredTheorems
 import FieldLean.Frontier.M191
 import FieldLean.Frontier.M192
@@ -5335,5 +5336,186 @@ theorem spec15_full_20track_3dic_topological_signoff
 #print axioms spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
 #print axioms spec15_all_slices_s41_s50_unified_signoff
 #print axioms spec15_full_20track_3dic_topological_signoff
+
+
+
+-- ============================================================================
+-- Prouhet–Thue–Morse 16-Tier Cubic Spatial-Moment TSV Cancellation
+-- and General 2^{k+1} Prouhet–Tarry–Escott Moment-Degree Lifting (0 axioms)
+-- ============================================================================
+
+/-- Fuel-bounded recursive Prouhet–Thue–Morse polarity helper:
+    `0 ↦ 1`, `2n ↦ ptmSign n`, `2n + 1 ↦ -ptmSign n`. -/
+def spec15_ptmSignAux : Nat → Nat → Int
+  | 0, _ => 1
+  | fuel + 1, n =>
+    if n = 0 then 1
+    else if n % 2 = 0 then spec15_ptmSignAux fuel (n / 2)
+    else -(spec15_ptmSignAux fuel (n / 2))
+
+/-- Recursive Prouhet–Thue–Morse TSV polarity sequence `spec15_ptmSign : Nat → Int`. -/
+def spec15_ptmSign (n : Nat) : Int :=
+  spec15_ptmSignAux (n + 1) n
+
+/-- Integer power `z ^ m` for TSV tier coordinate moments. -/
+def spec15_intPow (z : Int) : Nat → Int
+  | 0 => 1
+  | m + 1 => z * spec15_intPow z m
+
+/-- Prefix sum `∑_{z=0}^{N-1} f z` over `Int` (structural recursion, zero axioms). -/
+def spec15_intSum (f : Nat → Int) : Nat → Int
+  | 0 => 0
+  | N + 1 => spec15_intSum f N + f N
+
+/-- Weighted `m`-th spatial moment `∑_{z=0}^{N-1} s(z) · z^m` across an `N`-tier TSV stack. -/
+def spec15_ptmMoment (s : Nat → Int) (N m : Nat) : Int :=
+  spec15_intSum (fun z => s z * spec15_intPow (Int.ofNat z) m) N
+
+/-- Zero-axiom integer add/sub helpers local to `spec15_ptm`. -/
+private theorem spec15_zi_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) :=
+  W1A7.intCommRingCore.add_assoc a b c
+
+private theorem spec15_zi_add_comm (a b : Int) : a + b = b + a :=
+  W1A7.intCommRingCore.add_comm a b
+
+private theorem spec15_zi_add_zero (a : Int) : a + 0 = a :=
+  W1A7.intCommRingCore.add_zero a
+
+private theorem spec15_zi_zero_mul (b : Int) : (0 : Int) * b = 0 := by
+  have h2 : (0 : Int) * b + (0 : Int) * b = (0 : Int) * b := by
+    have hd : ((0 : Int) + 0) * b = (0 : Int) * b + (0 : Int) * b :=
+      W1A7.intCommRingCore.right_distrib 0 0 b
+    have hz : (0 : Int) + 0 = 0 := rfl
+    rw [hz] at hd
+    exact hd.symm
+  have hnc : -((0 : Int) * b) + (0 : Int) * b = 0 :=
+    W1A7.intCommRingCore.neg_add_cancel ((0 : Int) * b)
+  have hz0 : 0 + (0 : Int) * b = (0 : Int) * b :=
+    W1A7.intCommRingCore.zero_add ((0 : Int) * b)
+  calc (0 : Int) * b
+    _ = 0 + (0 : Int) * b := hz0.symm
+    _ = (-((0 : Int) * b) + (0 : Int) * b) + (0 : Int) * b := by rw [hnc]
+    _ = -((0 : Int) * b) + ((0 : Int) * b + (0 : Int) * b) := spec15_zi_add_assoc _ _ _
+    _ = -((0 : Int) * b) + (0 : Int) * b := by rw [h2]
+    _ = 0 := hnc
+
+private theorem spec15_zi_neg_mul_left (a b : Int) : (-a) * b = -(a * b) := by
+  have h : a * b + (-a) * b = 0 := by
+    have hd : (a + (-a)) * b = a * b + (-a) * b := W1A7.intCommRingCore.right_distrib a (-a) b
+    have hc : a + (-a) = 0 := W1A7.intCommRingCore.add_neg_cancel a
+    rw [← hd, hc]
+    exact spec15_zi_zero_mul b
+  have hnc : -(a * b) + a * b = 0 := W1A7.intCommRingCore.neg_add_cancel (a * b)
+  calc (-a) * b
+    _ = 0 + (-a) * b := (W1A7.intCommRingCore.zero_add _).symm
+    _ = (-(a * b) + a * b) + (-a) * b := by rw [hnc]
+    _ = -(a * b) + (a * b + (-a) * b) := spec15_zi_add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h]
+    _ = -(a * b) := spec15_zi_add_zero _
+
+private theorem spec15_zi_swap_inner (a b c d : Int) : (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [spec15_zi_add_assoc a b (c + d), ← spec15_zi_add_assoc b c d, spec15_zi_add_comm b c,
+      spec15_zi_add_assoc c b d, ← spec15_zi_add_assoc a c (b + d)]
+
+/-- General prefix-sum splitting: `∑_{z=0}^{N+M-1} f z = ∑_{z=0}^{N-1} f z + ∑_{z=0}^{M-1} f (N+z)`. -/
+theorem spec15_intSum_add (f : Nat → Int) (N : Nat) :
+    ∀ M : Nat, spec15_intSum f (N + M) =
+      spec15_intSum f N + spec15_intSum (fun z => f (N + z)) M
+  | 0 => (spec15_zi_add_zero (spec15_intSum f N)).symm
+  | M + 1 => by
+    show spec15_intSum f (N + M) + f (N + M) =
+         spec15_intSum f N + (spec15_intSum (fun z => f (N + z)) M + f (N + M))
+    rw [spec15_intSum_add f N M, spec15_zi_add_assoc]
+
+/-- Sum of two functions equals sum of their prefix sums. -/
+theorem spec15_intSum_pointwise_add (f g : Nat → Int) :
+    ∀ N : Nat, spec15_intSum (fun z => f z + g z) N =
+      spec15_intSum f N + spec15_intSum g N
+  | 0 => rfl
+  | N + 1 => by
+    show spec15_intSum (fun z => f z + g z) N + (f N + g N) =
+         (spec15_intSum f N + f N) + (spec15_intSum g N + g N)
+    rw [spec15_intSum_pointwise_add f g N, spec15_zi_swap_inner]
+
+/-- **General `2^{k+1}` Prouhet–Tarry–Escott Anti-Symmetric Doubling Step**:
+    For any block size `N`, polarity sequence `s : Nat → Int`, and observable `P : Nat → Int`,
+    if the doubled anti-symmetric polarity `s'(z) = s(z)` for `z < N` and `-s(z - N)` for `z ≥ N`
+    is paired with the finite difference `Δ_N P(z) = P(z) - P(z + N)`, then the total sum over
+    `2N` tiers collapses identically to the `N`-tier finite-difference sum:
+    `∑_{z=0}^{2N-1} s'(z) · P(z) = ∑_{z=0}^{N-1} s(z) · (P(z) - P(z + N))`.
+    In particular, whenever `P(z) = z^{m+1}`, `Δ_N P(z)` has degree `m`, so cancelling moments
+    `0..m` on `N = 2^k` tiers automatically cancels moment `m+1` on `2N = 2^{k+1}` tiers. -/
+theorem spec15_ptm_pte_doubling_step
+    (s P : Nat → Int) (N : Nat)
+    (hs_dbl : ∀ z : Nat, s (N + z) = -(s z)) :
+    spec15_intSum (fun z => s z * P z) (N + N) =
+    spec15_intSum (fun z => s z * (P z - P (N + z))) N := by
+  rw [spec15_intSum_add (fun z => s z * P z) N N]
+  have hshift : spec15_intSum (fun z => s (N + z) * P (N + z)) N =
+                spec15_intSum (fun z => -(s z * P (N + z))) N := by
+    have h_aux : ∀ (M : Nat),
+        spec15_intSum (fun z => s (N + z) * P (N + z)) M =
+        spec15_intSum (fun z => -(s z * P (N + z))) M := by
+      intro M
+      induction M with
+      | zero => rfl
+      | succ j ihj =>
+        show spec15_intSum (fun z => s (N + z) * P (N + z)) j + s (N + j) * P (N + j) =
+             spec15_intSum (fun z => -(s z * P (N + z))) j + -(s j * P (N + j))
+        rw [ihj, hs_dbl j, spec15_zi_neg_mul_left]
+    exact h_aux N
+  have h_eq :
+      spec15_intSum (fun z => s z * P z) N +
+      spec15_intSum (fun z => -(s z * P (N + z))) N =
+      spec15_intSum (fun z => s z * P z + -(s z * P (N + z))) N :=
+    (spec15_intSum_pointwise_add (fun z => s z * P z) (fun z => -(s z * P (N + z))) N).symm
+  rw [hshift, h_eq]
+  have h_dist : ∀ (M : Nat),
+      spec15_intSum (fun z => s z * P z + -(s z * P (N + z))) M =
+      spec15_intSum (fun z => s z * (P z - P (N + z))) M := by
+    intro M
+    induction M with
+    | zero => rfl
+    | succ j ihj =>
+      show spec15_intSum (fun z => s z * P z + -(s z * P (N + z))) j +
+             (s j * P j + -(s j * P (N + j))) =
+           spec15_intSum (fun z => s z * (P z - P (N + z))) j +
+             s j * (P j - P (N + j))
+      have hld : ∀ x y w : Int, x * (y + w) = x * y + x * w :=
+        W1A7.intCommRingCore.left_distrib
+      have hmc : ∀ x y : Int, x * y = y * x :=
+        W1A7.intCommRingCore.mul_comm
+      have hsub_def : P j - P (N + j) = P j + -P (N + j) := W1A7.intCommRingCore.sub_def (P j) (P (N + j))
+      rw [ihj, hsub_def, hld]
+      have hneg_r : ∀ a b : Int, a * (-b) = -(a * b) := fun a b => by
+        rw [hmc a (-b), spec15_zi_neg_mul_left, hmc b a]
+      rw [hneg_r]
+  exact h_dist N
+
+/-- **Prouhet–Thue–Morse 16-Tier Cubic Spatial-Moment TSV Cancellation**:
+    Verifies on the concrete recursive `spec15_ptmSign` sequence:
+    1. Exact recurrence base/step witnesses (`ptm 0 = 1`, `ptm 1 = -1`, `ptm 2 = -1`, `ptm 3 = 1`);
+    2. 8-tier stack cancels 0th, 1st, and 2nd (quadratic) spatial moments identically to `0`;
+    3. 16-tier stack cancels 0th, 1st, 2nd, AND 3rd (cubic) spatial moments identically to `0`;
+    4. General `2^{k+1}` Prouhet–Tarry–Escott anti-symmetric doubling step reduces any `2N`-tier
+       moment to the `N`-tier finite-difference moment. -/
+theorem spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation :
+    (spec15_ptmSign 0 = 1 ∧ spec15_ptmSign 1 = -1 ∧
+     spec15_ptmSign 2 = -1 ∧ spec15_ptmSign 3 = 1) ∧
+    (spec15_ptmMoment spec15_ptmSign 8 0 = 0 ∧
+     spec15_ptmMoment spec15_ptmSign 8 1 = 0 ∧
+     spec15_ptmMoment spec15_ptmSign 8 2 = 0) ∧
+    (spec15_ptmMoment spec15_ptmSign 16 0 = 0 ∧
+     spec15_ptmMoment spec15_ptmSign 16 1 = 0 ∧
+     spec15_ptmMoment spec15_ptmSign 16 2 = 0 ∧
+     spec15_ptmMoment spec15_ptmSign 16 3 = 0) ∧
+    (∀ (s P : Nat → Int) (N : Nat),
+      (∀ z : Nat, s (N + z) = -(s z)) →
+      spec15_intSum (fun z => s z * P z) (N + N) =
+      spec15_intSum (fun z => s z * (P z - P (N + z))) N) :=
+  ⟨⟨rfl, rfl, rfl, rfl⟩,
+   ⟨rfl, rfl, rfl⟩,
+   ⟨rfl, rfl, rfl, rfl⟩,
+   spec15_ptm_pte_doubling_step⟩
 
 end AxiomaticCircuits

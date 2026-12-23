@@ -107,6 +107,171 @@ theorem spec_universal_foc_motor_drive_bms_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
+private theorem foc_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
+  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
+    calc (a + b) + ((-a) + (-b))
+      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
+      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
+      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
+      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
+      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
+      _ = a + (-a) := by rw [add_zero (-a)]
+      _ = 0 := add_neg_cancel a
+  calc -(a + b)
+    _ = -(a + b) + 0 := (add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
+    _ = (-a) + (-b) := zero_add _
+
+private theorem foc_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
+  calc -(-a)
+    _ = -(-a) + 0 := (add_zero _).symm
+    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
+    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
+    _ = 0 + a := by rw [neg_add_cancel (-a)]
+    _ = a := zero_add a
+
+private theorem foc_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
+  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
+    rw [← add_mul, zero_add, add_zero]
+  calc (0 : F) * a
+    _ = 0 + (0 : F) * a := (zero_add _).symm
+    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
+    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
+    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
+    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
+    _ = 0 + 0 := by rw [neg_add_cancel]
+    _ = 0 := add_zero 0
+
+private theorem foc_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
+  have h : a * b + (-a) * b = 0 := by
+    rw [← add_mul, add_neg_cancel, foc_zero_mul]
+  calc (-a) * b
+    _ = 0 + (-a) * b := (zero_add _).symm
+    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
+    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h]
+    _ = -(a * b) := add_zero _
+
+private theorem foc_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
+  rw [mul_comm a (-b), foc_neg_mul, mul_comm b a]
+
+private theorem foc_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
+  rw [foc_neg_mul, foc_mul_neg, foc_neg_neg]
+
+private theorem foc_mul_four_mid {F : Type u} [OrderedField F] (a b c d : F) :
+    (a * b) * (c * d) = (a * c) * (b * d) := by
+  calc (a * b) * (c * d)
+    _ = a * (b * (c * d)) := mul_assoc a b _
+    _ = a * ((b * c) * d) := by rw [← mul_assoc b c d]
+    _ = a * ((c * b) * d) := by rw [mul_comm b c]
+    _ = a * (c * (b * d)) := by rw [mul_assoc c b d]
+    _ = (a * c) * (b * d) := (mul_assoc a c _).symm
+
+/-- **Parametric 3-Phase Clarke–Park Active Power Invariance & Orthogonal Rotor Decoupling**:
+    Over any `[OrderedField F]`:
+    1. **Balanced Clarke Active Power Invariance**: whenever `i_a + i_b + i_c = 0` and
+       `v_a + v_b + v_c = 0`,
+       `2 * (v_a * i_a + v_b * i_b + v_c * i_c) = 3 * v_a * i_a + (v_b - v_c) * (i_b - i_c)`.
+    2. **Park Orthogonal Rotation Power Invariance**: whenever `sq c + sq s = 1`, the rotating
+       `d–q` frame preserves active inner-product power identically:
+       `v_d * i_d + v_q * i_q = v_α * i_α + v_β * i_β`.
+    3. **Orthogonal Rotor Current Magnitude Preservation**:
+       `sq i_d + sq i_q = sq i_α + sq i_β`. -/
+theorem spec_universal_foc_motor_drive_bms_clarke_park_power_invariance
+    {F : Type u} [OrderedField F]
+    (v_a v_b v_c i_a i_b i_c : F)
+    (v_α v_β i_α i_β c s : F)
+    (h_vb : (v_a + v_b) + v_c = 0)
+    (h_ib : (i_a + i_b) + i_c = 0)
+    (h_cs : sq c + sq s = 1) :
+    let v_d := c * v_α + s * v_β
+    let v_q := (-s) * v_α + c * v_β
+    let i_d := c * i_α + s * i_β
+    let i_q := (-s) * i_α + c * i_β
+    ((2 : F) * ((v_a * i_a + v_b * i_b) + v_c * i_c) =
+      (3 : F) * (v_a * i_a) + (v_b - v_c) * (i_b - i_c)) ∧
+    (v_d * i_d + v_q * i_q = v_α * i_α + v_β * i_β) ∧
+    (sq i_d + sq i_q = sq i_α + sq i_β) := by
+  intro v_d v_q i_d i_q
+  have h2 : ∀ x : F, (2 : F) * x = x + x := fun x => by
+    show ((1 : F) + 1) * x = x + x
+    rw [add_mul, one_mul]
+  have h_vsum : v_b + v_c = -v_a := by
+    rw [add_assoc] at h_vb
+    calc v_b + v_c
+      _ = 0 + (v_b + v_c) := (zero_add _).symm
+      _ = ((-v_a) + v_a) + (v_b + v_c) := by rw [neg_add_cancel]
+      _ = (-v_a) + (v_a + (v_b + v_c)) := add_assoc _ _ _
+      _ = (-v_a) + 0 := by rw [h_vb]
+      _ = -v_a := add_zero _
+  have h_isum : i_b + i_c = -i_a := by
+    rw [add_assoc] at h_ib
+    calc i_b + i_c
+      _ = 0 + (i_b + i_c) := (zero_add _).symm
+      _ = ((-i_a) + i_a) + (i_b + i_c) := by rw [neg_add_cancel]
+      _ = (-i_a) + (i_a + (i_b + i_c)) := add_assoc _ _ _
+      _ = (-i_a) + 0 := by rw [h_ib]
+      _ = -i_a := add_zero _
+  have h_clarke : (2 : F) * ((v_a * i_a + v_b * i_b) + v_c * i_c) =
+      (3 : F) * (v_a * i_a) + (v_b - v_c) * (i_b - i_c) := by
+    have hsum_prod : (v_b + v_c) * (i_b + i_c) = v_a * i_a := by
+      rw [h_vsum, h_isum, foc_neg_mul_neg]
+    have hpar : (v_b + v_c) * (i_b + i_c) + (v_b - v_c) * (i_b - i_c) =
+        (2 : F) * (v_b * i_b + v_c * i_c) := by
+      have hp1 : (v_b + v_c) * (i_b + i_c) = (v_b * i_b + v_c * i_b) + (v_b * i_c + v_c * i_c) := by
+        rw [mul_add, add_mul, add_mul]
+      have hp2 : (v_b - v_c) * (i_b - i_c) =
+          (v_b * i_b + -(v_c * i_b)) + (-(v_b * i_c) + v_c * i_c) := by
+        rw [sub_eq_add_neg v_b v_c, sub_eq_add_neg i_b i_c,
+            mul_add, add_mul, add_mul, foc_neg_mul, foc_mul_neg, foc_neg_mul_neg]
+      rw [hp1, hp2,
+          add_add_add_comm (v_b * i_b + v_c * i_b) (v_b * i_c + v_c * i_c)
+                           (v_b * i_b + -(v_c * i_b)) (-(v_b * i_c) + v_c * i_c),
+          add_add_add_comm (v_b * i_b) (v_c * i_b) (v_b * i_b) (-(v_c * i_b)),
+          add_add_add_comm (v_b * i_c) (v_c * i_c) (-(v_b * i_c)) (v_c * i_c),
+          add_neg_cancel, add_zero, add_neg_cancel, zero_add,
+          ← h2 (v_b * i_b), ← h2 (v_c * i_c), ← mul_add]
+    have h3 : (3 : F) * (v_a * i_a) = (2 : F) * (v_a * i_a) + v_a * i_a := by
+      show (((1 : F) + 1) + 1) * (v_a * i_a) = ((1 : F) + 1) * (v_a * i_a) + v_a * i_a
+      rw [add_mul, one_mul]
+    rw [add_assoc (v_a * i_a), mul_add, ← hpar, hsum_prod, h3, add_assoc]
+  have h_park_dot : ∀ (u1 u2 w1 w2 : F),
+      (c * u1 + s * u2) * (c * w1 + s * w2) +
+        ((-s) * u1 + c * u2) * ((-s) * w1 + c * w2) = u1 * w1 + u2 * w2 := by
+    intro u1 u2 w1 w2
+    have t1 : (c * u1 + s * u2) * (c * w1 + s * w2) =
+        (sq c * (u1 * w1) + (c * s) * (u2 * w1)) + ((c * s) * (u1 * w2) + sq s * (u2 * w2)) := by
+      unfold sq
+      rw [mul_add, add_mul, add_mul,
+          foc_mul_four_mid c u1 c w1, foc_mul_four_mid s u2 c w1,
+          foc_mul_four_mid c u1 s w2, foc_mul_four_mid s u2 s w2,
+          mul_comm s c]
+    have t2 : ((-s) * u1 + c * u2) * ((-s) * w1 + c * w2) =
+        (sq s * (u1 * w1) + -((c * s) * (u2 * w1))) + (-((c * s) * (u1 * w2)) + sq c * (u2 * w2)) := by
+      unfold sq
+      rw [mul_add, add_mul, add_mul,
+          foc_mul_four_mid (-s) u1 (-s) w1, foc_mul_four_mid c u2 (-s) w1,
+          foc_mul_four_mid (-s) u1 c w2, foc_mul_four_mid c u2 c w2,
+          foc_neg_mul_neg, foc_mul_neg c s, foc_neg_mul s c, mul_comm s c,
+          foc_neg_mul (c * s) (u2 * w1), foc_neg_mul (c * s) (u1 * w2)]
+    rw [t1, t2,
+        add_add_add_comm (sq c * (u1 * w1) + (c * s) * (u2 * w1))
+                         ((c * s) * (u1 * w2) + sq s * (u2 * w2))
+                         (sq s * (u1 * w1) + -((c * s) * (u2 * w1)))
+                         (-((c * s) * (u1 * w2)) + sq c * (u2 * w2)),
+        add_add_add_comm (sq c * (u1 * w1)) ((c * s) * (u2 * w1))
+                         (sq s * (u1 * w1)) (-((c * s) * (u2 * w1))),
+        add_add_add_comm ((c * s) * (u1 * w2)) (sq s * (u2 * w2))
+                         (-((c * s) * (u1 * w2))) (sq c * (u2 * w2)),
+        add_neg_cancel, add_zero, add_neg_cancel, zero_add,
+        ← add_mul (sq c) (sq s) (u1 * w1),
+        ← add_mul (sq s) (sq c) (u2 * w2),
+        add_comm (sq s) (sq c),
+        h_cs, one_mul, one_mul]
+  exact ⟨h_clarke, h_park_dot v_α v_β i_α i_β, h_park_dot i_α i_β i_α i_β⟩
+
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     `48 V` `3-Phase` FOC BLDC Motor Drive & BMS SoC/PCB, invoking:
     1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
@@ -160,9 +325,6 @@ theorem spec_universal_foc_motor_drive_bms_m188_signoff
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
     ⟨hZero, hClarke.1, hClarke.2⟩⟩
-
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_certificate
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_m188_signoff
 
 /-- Concrete unconditional `FieldLeanRat` balanced 3-phase Clarke transform signoff witness (`ia + ib + ic = 0`). -/
 theorem spec_universal_foc_motor_drive_bms_concrete_rat_signoff :

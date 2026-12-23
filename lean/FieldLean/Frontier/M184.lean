@@ -5014,7 +5014,8 @@ theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
                   (-((a * c) * (b1 * b2)) + -((c * sq h) * b1))) +
                 (((a * sq h) * b2 + sq h * sq h) +
                   (-((a * sq h) * b1) + -(sq h * sq h))) := by
-              rw [add_add_add_comm ((a * c) * (b1 * b2) + (c * sq h) * b2),
+              rw [add_comm ((a * sq h) * b2 + sq h * sq h) (-((a * c) * (b1 * b2)) + -((c * sq h) * b1)),
+                  add_add_add_comm ((a * c) * (b1 * b2) + (c * sq h) * b2),
                   add_comm (-((a * sq h) * b1) + -(sq h * sq h))]
             _ = ((a * c) * (b1 * b2) + -((a * c) * (b1 * b2)) +
                   ((c * sq h) * b2 + -((c * sq h) * b1))) +
@@ -5239,8 +5240,7 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
           neg_sub 1 (dt * lam_fast),
           sub_eq_add_neg 1 (dt * lam_slow),
           sub_eq_add_neg (dt * lam_fast) 1,
-          add_add_add_comm 1 (-(dt * lam_slow)) (dt * lam_fast) (-1),
-          add_comm (-(dt * lam_slow)) (dt * lam_fast)]
+          add_add_add_comm 1 (-(dt * lam_slow)) (dt * lam_fast) (-1)]
       rw [add_comm (1 + dt * lam_fast) (-(dt * lam_slow) + -1),
           add_assoc (-(dt * lam_slow)) (-1) (1 + dt * lam_fast),
           ← add_assoc (-1) 1 (dt * lam_fast),
@@ -5250,33 +5250,26 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
     rw [hd]
     exact OrderedField.mul_pos hdt (p184a_sub_pos_of_lt h_lam_lt)
   have h_rs_pos : (0 : F) < r_slow := OrderedField.lt_trans h_rf_pos h_rf_lt_rs
-  have h_persist :
-      ∀ m : Nat,
-        m184_powF r_fast (k_cross + m) * h_amp < m184_powF r_slow (k_cross + m) * w := by
-    intro m
-    induction m with
-    | zero => exact h_cross
-    | succ n ih =>
-      show (r_fast * m184_powF r_fast (k_cross + n)) * h_amp <
-           (r_slow * m184_powF r_slow (k_cross + n)) * w
-      rw [mul_assoc r_fast, mul_assoc r_slow]
-      have h1 :
-          r_fast * (m184_powF r_fast (k_cross + n) * h_amp) <
-          r_fast * (m184_powF r_slow (k_cross + n) * w) :=
-        w1a4_mul_lt_mul_of_pos_left ih h_rf_pos
-      have h2 :
-          r_fast * (m184_powF r_slow (k_cross + n) * w) <
-          r_slow * (m184_powF r_slow (k_cross + n) * w) :=
-        w1a4_mul_lt_mul_of_pos_right h_rf_lt_rs
-          (OrderedField.mul_pos (p184b_pow_pos h_rs_pos (k_cross + n)) hw)
-      exact OrderedField.lt_trans h1 h2
   have h_energy_cross :
       ∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0) := by
     intro k hk
     have h_amp_lt : m184_powF r_fast k * h_amp < m184_powF r_slow k * w := by
-      have hkeq : k = k_cross + (k - k_cross) := (Nat.add_sub_of_le hk).symm
-      rw [hkeq]
-      exact h_persist (k - k_cross)
+      induction hk with
+      | refl => exact h_cross
+      | @step m _ ihm =>
+        show (r_fast * m184_powF r_fast m) * h_amp <
+             (r_slow * m184_powF r_slow m) * w
+        rw [mul_assoc r_fast, mul_assoc r_slow]
+        have h1 :
+            r_fast * (m184_powF r_fast m * h_amp) <
+            r_fast * (m184_powF r_slow m * w) :=
+          w1a4_mul_lt_mul_of_pos_left ihm h_rf_pos
+        have h2 :
+            r_fast * (m184_powF r_slow m * w) <
+            r_slow * (m184_powF r_slow m * w) :=
+          w1a4_mul_lt_mul_of_pos_right h_rf_lt_rs
+            (OrderedField.mul_pos (p184b_pow_pos h_rs_pos m) hw)
+        exact OrderedField.lt_trans h1 h2
     have h_hot_pos : (0 : F) < m184_powF r_fast k * h_amp :=
       OrderedField.mul_pos (p184b_pow_pos h_rf_pos k) (OrderedField.lt_trans hw hhw)
     rw [(h_traj k).1, (h_traj k).2]

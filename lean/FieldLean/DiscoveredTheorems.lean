@@ -3312,17 +3312,18 @@ theorem disc_complex_m186_m189_ac_phasor_kron_htree_dme_and_spef
 /-! ### 13. Lifts 34–35 (`GF5` Galois Hardware & Algebraic Verification Witnesses) -/
 
 /-- **Discovered Lift 34 (`disc_gf5_m186_resonant_boucherot_tank_and_oneshot_bridged_t`)**:
-    In `GF5` (`𝔽_5`), `GF5.z2 * GF5.z2 = GF5.z4 = -GF5.z1` (`2 = √(-1) ∈ GF(5)`!), so
-    `Z_L = GF5.z2` and `Z_C = GF5.z3 = -GF5.z2` form an **exact finite-field resonant Boucherot
-    tank**! Proves:
+    Over the prime field `GF5` (`𝔽_5`), `2` is a fourth root of unity satisfying
+    `GF5.z2 * GF5.z2 = GF5.z4 = -GF5.z1` (`2² ≡ -1 mod 5`) with additive inverse
+    `GF5.z3 = -GF5.z2`. Consequently, setting `(Z_L, Z_C) = (GF5.z2, GF5.z3)` provides
+    a finite-field verification witness for the Boucherot tank and bridged-T identities:
     1. `GF5.z2 * GF5.z2 = -GF5.z1` and `GF5.z2 + GF5.z3 = GF5.z0`;
-    2. For every load `Z_load : GF5` and input `V_in : GF5`, nodal KCL
-       `(V_in - V_mid) / GF5.z2 = V_mid / GF5.z3 + I_load` forces load-independent current
-       `I_load = GF5.z3 * V_in` (`= V_in / GF5.z2`), and shorting `Z_load = GF5.z0` collapses
-       upstream source current identically to `GF5.z0`;
-    3. One-shot `M186` stock compiler `disc_m186_compileStockMap` over `GF5` at `R0 = GF5.z2`,
-       `gain = GF5.z4` synthesizes `(zBridge = GF5.z1, zShunt = GF5.z4)` with exact Zobel duality
-       `zBridge * zShunt = R0 * R0 = GF5.z4` and zero reflections (`s11 = 0, s22 = 0`)! -/
+    2. For every `V_in, V_mid, Z_load, I_load : GF5`, nodal KCL
+       `(V_in - V_mid) / GF5.z2 = V_mid / GF5.z3 + I_load` implies
+       `I_load = GF5.z3 * V_in` (`= V_in / GF5.z2`), and `Z_load = GF5.z0` collapses
+       upstream source current to `GF5.z0`;
+    3. `disc_m186_compileStockMap` over `GF5` at `R0 = GF5.z2`, `gain = GF5.z4` yields
+       `(zBridge = GF5.z1, zShunt = GF5.z4)` with `zBridge * zShunt = R0 * R0 = GF5.z4`
+       and `s11 = 0, s22 = 0`. -/
 theorem disc_gf5_m186_resonant_boucherot_tank_and_oneshot_bridged_t :
     (GF5.z2 * GF5.z2 = -GF5.z1 ∧ GF5.z2 + GF5.z3 = GF5.z0) ∧
     (∀ (V_in V_mid Z_load I_load : GF5),
@@ -8436,15 +8437,15 @@ def disc_gf5BoltzmannExp : Nat → GF5
   | n + 1 => GF5.z2 * disc_gf5BoltzmannExp n
 
 /-- **Discovered Lift 66 (`disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle`)**:
-    Synthesizes **three genuinely novel finite-field `GF(5)` discoveries** across Weil 2-jets,
-    Boltzmann group laws, and rational Josephson phase circles:
-    1. **`J²(GF(5))` Modular Curvature Sign-Flip (`-1/4 ≡ +1 mod 5`)**: for **EVERY** `δ1, δ2 : GF5`,
-       `m186d_powerMatchJet2 ⟨GF5.z1, δ1, δ2⟩ = ⟨GF5.z1, GF5.z0, δ1 * δ1⟩` (`d1 = 0`, `d2 = +δ1²`!);
-    2. **Fermat Period-4 Discrete Boltzmann Character (`disc_gf5BoltzmannExp : Nat → GF5`)**:
+    Verifies three algebraic properties over `GF5` (`𝔽_5`), where `2² ≡ -1 (mod 5)` and `2`
+    has Fermat multiplicative order `4` (`2⁴ ≡ 1 mod 5`):
+    1. **`J²(GF(5))` second-order term (`-1/4 ≡ 1 mod 5`)**: for all `δ1, δ2 : GF5`,
+       `m186d_powerMatchJet2 ⟨GF5.z1, δ1, δ2⟩ = ⟨GF5.z1, GF5.z0, δ1 * δ1⟩`;
+    2. **Multiplicative order-4 character (`disc_gf5BoltzmannExp : Nat → GF5`)**:
        `exp(m + n) = exp m * exp n`, `exp 4 = GF5.z1`, `exp(n + 4) = exp n`, and `exp n ≠ GF5.z0` for all `n : Nat`;
-    3. **`GF(5)` Rational Weierstrass–Cayley Josephson Circle & Galois Pole Characterization**:
-       `1 + t² = 0 ↔ (t = GF5.z2 ∨ t = GF5.z3)`, while on all pole-free parameters `t ∈ {0, 1, 4}`,
-       `disc_nofRatSin t ^ 2 + disc_nofRatCos t ^ 2 = GF5.z1`! -/
+    3. **Rational Cayley circle and poles over `𝔽_5`**:
+       `1 + t² = 0 ↔ (t = GF5.z2 ∨ t = GF5.z3)`, and for all `t ∈ {0, 1, 4}`,
+       `disc_nofRatSin t ^ 2 + disc_nofRatCos t ^ 2 = GF5.z1`. -/
 theorem disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle :
     (∀ (δ1 δ2 : GF5),
       m186d_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m186d_Jet2 GF5) =
@@ -8811,6 +8812,139 @@ theorem disc_monoidal_open_port_passivity_associator_and_unit_coherence
     C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g))
             (C.comp (M.tensorHom (C.id A1) g) (M.tensorHom f (C.id B2))) :=
   m177_sym_monoidal_sliding_interchange (m177_ExtOpenPortSymMonoidalECat K) f g
+
+
+-- ============================================================================
+-- Arbitrary-Degree Polynomial Hasse 1st & 2nd Order Forward-Mode AD
+-- over Any Commutative Ring `m177_CommRingCore R` (0 axioms)
+-- ============================================================================
+
+/-- Horner evaluation of a univariate polynomial `coeffs : List R` at `x : R`
+    over any commutative ring `C : m177_CommRingCore R`:
+    `[] ↦ 0`, `a :: p ↦ a + x * evalPoly p x`. -/
+def disc_evalPoly {R : Type u} (C : m177_CommRingCore R) : List R → R → R
+  | [], _ => C.zero
+  | a :: p, x => C.add a (C.mul x (disc_evalPoly C p x))
+
+/-- Coefficientwise addition of univariate polynomials over `C`. -/
+def disc_addPoly {R : Type u} (C : m177_CommRingCore R) : List R → List R → List R
+  | [], q => q
+  | p, [] => p
+  | a :: p, b :: q => C.add a b :: disc_addPoly C p q
+
+/-- Multiplication of a univariate polynomial by the indeterminate `X`. -/
+def disc_shiftPoly {R : Type u} (C : m177_CommRingCore R) (p : List R) : List R :=
+  C.zero :: p
+
+/-- Formal first derivative via Horner recursion: `(a + x P)' = P + x P'`. -/
+def disc_deriv1Poly {R : Type u} (C : m177_CommRingCore R) : List R → List R
+  | [] => []
+  | _ :: p => disc_addPoly C p (disc_shiftPoly C (disc_deriv1Poly C p))
+
+/-- Formal Hasse divided second derivative via Horner recursion:
+    `(a + x P)^{[2]} = P' + x P^{[2]}` (valid in all characteristics, zero division by 2). -/
+def disc_hasse2Poly {R : Type u} (C : m177_CommRingCore R) : List R → List R
+  | [] => []
+  | _ :: p => disc_addPoly C (disc_deriv1Poly C p) (disc_shiftPoly C (disc_hasse2Poly C p))
+
+theorem disc_evalPoly_add {R : Type u} (C : m177_CommRingCore R) :
+    ∀ (p q : List R) (x : R),
+      disc_evalPoly C (disc_addPoly C p q) x =
+      C.add (disc_evalPoly C p x) (disc_evalPoly C q x)
+  | [], q, x => by cases q <;> exact (C.zero_add _).symm
+  | a :: p, [], x => (C.add_zero (disc_evalPoly C (a :: p) x)).symm
+  | a :: p, b :: q, x => by
+    show C.add (C.add a b) (C.mul x (disc_evalPoly C (disc_addPoly C p q) x)) =
+         C.add (C.add a (C.mul x (disc_evalPoly C p x)))
+               (C.add b (C.mul x (disc_evalPoly C q x)))
+    rw [disc_evalPoly_add C p q x, C.left_distrib, pdisc_ring_add_add_add_comm]
+
+theorem disc_evalPoly_shift {R : Type u} (C : m177_CommRingCore R) (p : List R) (x : R) :
+    disc_evalPoly C (disc_shiftPoly C p) x = C.mul x (disc_evalPoly C p x) :=
+  C.zero_add (C.mul x (disc_evalPoly C p x))
+
+theorem disc_evalPoly_deriv1_add {R : Type u} (C : m177_CommRingCore R) :
+    ∀ (p q : List R) (x : R),
+      disc_evalPoly C (disc_deriv1Poly C (disc_addPoly C p q)) x =
+      C.add (disc_evalPoly C (disc_deriv1Poly C p) x)
+            (disc_evalPoly C (disc_deriv1Poly C q) x)
+  | [], q, x => by cases q <;> exact (C.zero_add _).symm
+  | a :: p, [], x => (C.add_zero (disc_evalPoly C (disc_deriv1Poly C (a :: p)) x)).symm
+  | a :: p, b :: q, x => by
+    show disc_evalPoly C
+           (disc_addPoly C (disc_addPoly C p q)
+              (disc_shiftPoly C (disc_deriv1Poly C (disc_addPoly C p q)))) x =
+         C.add (disc_evalPoly C (disc_addPoly C p (disc_shiftPoly C (disc_deriv1Poly C p))) x)
+               (disc_evalPoly C (disc_addPoly C q (disc_shiftPoly C (disc_deriv1Poly C q))) x)
+    rw [disc_evalPoly_add, disc_evalPoly_shift, disc_evalPoly_add,
+        disc_evalPoly_deriv1_add C p q x, C.left_distrib,
+        disc_evalPoly_add, disc_evalPoly_shift, disc_evalPoly_add, disc_evalPoly_shift,
+        pdisc_ring_add_add_add_comm]
+
+theorem disc_evalPoly_deriv1_shift {R : Type u} (C : m177_CommRingCore R)
+    (p : List R) (x : R) :
+    disc_evalPoly C (disc_deriv1Poly C (disc_shiftPoly C p)) x =
+    C.add (disc_evalPoly C p x) (C.mul x (disc_evalPoly C (disc_deriv1Poly C p) x)) := by
+  show disc_evalPoly C (disc_addPoly C p (disc_shiftPoly C (disc_deriv1Poly C p))) x = _
+  rw [disc_evalPoly_add, disc_evalPoly_shift]
+
+/-- **Structural Weil 2-Jet Forward-Mode AD Theorem (Arbitrary Degree, All Characteristics)**:
+    For every univariate polynomial `p : List R` over any commutative ring `C : m177_CommRingCore R`,
+    evaluating `p` in `disc_ringJet2CommRingCore C` at the 2-jet seed `⟨x, 1, 0⟩` produces the
+    exact triple `(P(x), P'(x), P^{[2]}(x))`, where `P^{[2]}` is the Hasse divided second derivative. -/
+theorem disc_weil_2jet_polynomial_first_and_hasse_second_deriv_exact
+    {R : Type u} (C : m177_CommRingCore R) :
+    ∀ (p : List R) (x : R),
+      disc_evalPoly (disc_ringJet2CommRingCore C) (p.map (disc_ringJet2Const C))
+        ⟨x, C.one, C.zero⟩ =
+      ⟨disc_evalPoly C p x,
+       disc_evalPoly C (disc_deriv1Poly C p) x,
+       disc_evalPoly C (disc_hasse2Poly C p) x⟩
+  | [], _ => rfl
+  | a :: p, x => by
+    let ih := disc_weil_2jet_polynomial_first_and_hasse_second_deriv_exact C p x
+    let P := disc_evalPoly C p x
+    let P1 := disc_evalPoly C (disc_deriv1Poly C p) x
+    let P2 := disc_evalPoly C (disc_hasse2Poly C p) x
+    change (disc_ringJet2CommRingCore C).add ⟨a, C.zero, C.zero⟩
+             ((disc_ringJet2CommRingCore C).mul ⟨x, C.one, C.zero⟩
+               (disc_evalPoly (disc_ringJet2CommRingCore C) (p.map (disc_ringJet2Const C))
+                 ⟨x, C.one, C.zero⟩)) =
+           ⟨C.add a (C.mul x P),
+            disc_evalPoly C (disc_addPoly C p (disc_shiftPoly C (disc_deriv1Poly C p))) x,
+            disc_evalPoly C (disc_addPoly C (disc_deriv1Poly C p)
+                               (disc_shiftPoly C (disc_hasse2Poly C p))) x⟩
+    rw [ih, disc_evalPoly_add, disc_evalPoly_shift, disc_evalPoly_add, disc_evalPoly_shift]
+    apply pdisc_jet2_ext
+    · rfl
+    · show C.add C.zero (C.add (C.mul x P1) (C.mul C.one P)) = C.add P (C.mul x P1)
+      rw [C.zero_add, C.one_mul, C.add_comm]
+    · show C.add C.zero (C.add (C.add (C.mul x P2) (C.mul C.one P1)) (C.mul C.zero P)) =
+           C.add P1 (C.mul x P2)
+      rw [C.zero_add, C.one_mul, pdisc_ring_zero_mul, C.add_zero, C.add_comm]
+
+/-- **Universal Hasse Divided 2nd-Derivative Identity (`2 · P^{[2]} = P''`)**:
+    Holds over any commutative ring `C : m177_CommRingCore R`, including characteristic 2 and `GF5`. -/
+theorem disc_two_mul_hasse2_eq_second_deriv
+    {R : Type u} (C : m177_CommRingCore R) :
+    ∀ (p : List R) (x : R),
+      C.add (disc_evalPoly C (disc_hasse2Poly C p) x)
+            (disc_evalPoly C (disc_hasse2Poly C p) x) =
+      disc_evalPoly C (disc_deriv1Poly C (disc_deriv1Poly C p)) x
+  | [], _ => C.add_zero C.zero
+  | _ :: p, x => by
+    have ih := disc_two_mul_hasse2_eq_second_deriv C p x
+    let P1 := disc_evalPoly C (disc_deriv1Poly C p) x
+    let P2 := disc_evalPoly C (disc_hasse2Poly C p) x
+    show C.add (disc_evalPoly C (disc_addPoly C (disc_deriv1Poly C p)
+                                   (disc_shiftPoly C (disc_hasse2Poly C p))) x)
+               (disc_evalPoly C (disc_addPoly C (disc_deriv1Poly C p)
+                                   (disc_shiftPoly C (disc_hasse2Poly C p))) x) =
+         disc_evalPoly C (disc_deriv1Poly C
+           (disc_addPoly C p (disc_shiftPoly C (disc_deriv1Poly C p)))) x
+    rw [disc_evalPoly_add, disc_evalPoly_shift,
+        disc_evalPoly_deriv1_add, disc_evalPoly_deriv1_shift,
+        pdisc_ring_add_add_add_comm, ← C.left_distrib, ih, ← C.add_assoc]
 
 end AxiomaticCircuits
 

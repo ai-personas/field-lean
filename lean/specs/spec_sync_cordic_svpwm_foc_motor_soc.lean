@@ -282,5 +282,94 @@ theorem foc_clarke_park_norm_and_svpwm_duty_bounds
     (qNat 0 ≤ d_duty ∧ d_duty ≤ qNat 1) :=
   ⟨rfl, Or.inl (Int.NonNeg.mk _), Or.inl (Int.NonNeg.mk _)⟩
 
+/-! ### Parametric `[OrderedField F]` CORDIC Micro-Rotation Norm-Gain Invariance -/
+
+/-- Parametric single-stage CORDIC micro-rotation norm-gain invariance over any `[OrderedField F]`:
+    for any rotation direction `σ` with `sq σ = 1` and shift coefficient `t`,
+    `(x - σ * t * y)² + (y + σ * t * x)² = (1 + t²) * (x² + y²)`, independent of `σ`. -/
+theorem cordic_micro_rotation_norm_gain_invariant {F : Type} [OrderedField F]
+    (σ t x y : F) (hσ : sq σ = (1 : F)) :
+    sq (x - (σ * t) * y) + sq (y + (σ * t) * x) = ((1 : F) + sq t) * (sq x + sq y) := by
+  let s : F := σ * t
+  have hsq_s : sq s = sq t := by
+    unfold sq at hσ ⊢
+    calc (σ * t) * (σ * t)
+      _ = (σ * σ) * (t * t) := mul_mul_mul_comm σ t σ t
+      _ = (1 : F) * (t * t) := congrArg (· * (t * t)) hσ
+      _ = t * t := one_mul (t * t)
+  rw [← hsq_s]
+  unfold sq
+  calc (x - s * y) * (x - s * y) + (y + s * x) * (y + s * x)
+    _ = ((x * x - s * y * x) - (x * (s * y) - (s * y) * (s * y))) +
+        ((y * y + s * x * y) + (y * (s * x) + (s * x) * (s * x))) := by
+        rw [mul_sub (x - s * y) x (s * y), sub_mul x (s * y) x, sub_mul x (s * y) (s * y),
+            mul_add (y + s * x) y (s * x), add_mul y (s * x) y, add_mul y (s * x) (s * x)]
+    _ = ((1 : F) + s * s) * (x * x + y * y) := by
+        have hxy1 : x * (s * y) = s * (x * y) := by
+          rw [← mul_assoc, mul_comm x s, mul_assoc]
+        have hxy2 : s * y * x = s * (x * y) := by
+          rw [mul_assoc, mul_comm y x]
+        have hxy3 : y * (s * x) = s * (x * y) := by
+          rw [← mul_assoc, mul_comm y s, mul_assoc, mul_comm y x]
+        have hxy4 : s * x * y = s * (x * y) := mul_assoc s x y
+        have hs1 : (s * y) * (s * y) = (s * s) * (y * y) := mul_mul_mul_comm s y s y
+        have hs2 : (s * x) * (s * x) = (s * s) * (x * x) := mul_mul_mul_comm s x s x
+        rw [hxy1, hxy2, hxy3, hxy4, hs1, hs2]
+        rw [add_mul (1 : F) (s * s) (x * x + y * y), one_mul, mul_add (s * s) (x * x) (y * y)]
+        let A := x * x
+        let B := y * y
+        let C := s * (x * y)
+        let D := (s * s) * (x * x)
+        let E := (s * s) * (y * y)
+        show ((A - C) - (C - E)) + ((B + C) + (C + D)) = (A + B) + (D + E)
+        have hL : (A - C) - (C - E) = (A + E) + ((-C) + (-C)) := by
+          rw [sub_eq_add_neg (A - C) (C - E), sub_eq_add_neg C E, neg_add C (-E), neg_neg E,
+              sub_eq_add_neg A C, add_add_add_comm A (-C) (-C) E, add_comm (-C) E,
+              add_add_add_comm A (-C) E (-C)]
+        have hR : (B + C) + (C + D) = (B + D) + (C + C) := by
+          rw [add_add_add_comm B C C D, add_comm C D, add_add_add_comm B C D C]
+        rw [hL, hR, add_add_add_comm (A + E) ((-C) + (-C)) (B + D) (C + C),
+            add_add_add_comm (-C) (-C) C C, neg_add_cancel C, add_zero, add_zero,
+            add_add_add_comm A E B D, add_comm E D]
+
+/-- Single CORDIC micro-rotation step `(σ, t)` on `(x, y) : F × F`. -/
+def cordicStepF {F : Type} [OrderedField F] (σ t : F) (xy : F × F) : F × F :=
+  (xy.1 - (σ * t) * xy.2, xy.2 + (σ * t) * xy.1)
+
+/-- Execute an `N`-stage CORDIC schedule `[(σ_0, t_0), ..., (σ_{N-1}, t_{N-1})]`. -/
+def cordicRunF {F : Type} [OrderedField F] : List (F × F) → F × F → F × F
+  | [], xy => xy
+  | st :: rest, xy => cordicRunF rest (cordicStepF st.1 st.2 xy)
+
+/-- Sign-independent cumulative squared CORDIC gain `∏_k (1 + t_k²)`. -/
+def cordicGainSqListF {F : Type} [OrderedField F] : List (F × F) → F
+  | [] => 1
+  | st :: rest => ((1 : F) + sq st.2) * cordicGainSqListF rest
+
+/-- `N`-stage parametric CORDIC norm-gain invariance: for any sign sequence with `sq σ_k = 1`,
+    the output squared norm equals `(∏_k (1 + t_k²)) * (x_0² + y_0²)`. -/
+theorem cordic_nstage_norm_gain_invariant {F : Type} [OrderedField F]
+    (stages : List (F × F)) (xy : F × F)
+    (hsigns : ∀ st : F × F, List.Mem st stages → sq st.1 = (1 : F)) :
+    let out := cordicRunF stages xy
+    sq out.1 + sq out.2 = cordicGainSqListF stages * (sq xy.1 + sq xy.2) := by
+  induction stages generalizing xy with
+  | nil =>
+    show sq xy.1 + sq xy.2 = (1 : F) * (sq xy.1 + sq xy.2)
+    exact (one_mul (sq xy.1 + sq xy.2)).symm
+  | cons st rest ih =>
+    have hσ : sq st.1 = (1 : F) := hsigns st (List.Mem.head rest)
+    have hrest : ∀ s : F × F, List.Mem s rest → sq s.1 = (1 : F) :=
+      fun s hs => hsigns s (List.Mem.tail st hs)
+    have hstep := cordic_micro_rotation_norm_gain_invariant st.1 st.2 xy.1 xy.2 hσ
+    dsimp only [cordicRunF, cordicGainSqListF]
+    rw [ih (cordicStepF st.1 st.2 xy) hrest]
+    change cordicGainSqListF rest * (sq (xy.1 - (st.1 * st.2) * xy.2) + sq (xy.2 + (st.1 * st.2) * xy.1)) =
+           (((1 : F) + sq st.2) * cordicGainSqListF rest) * (sq xy.1 + sq xy.2)
+    rw [hstep, ← mul_assoc, mul_comm (cordicGainSqListF rest) ((1 : F) + sq st.2)]
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.cordic_micro_rotation_norm_gain_invariant
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.cordic_nstage_norm_gain_invariant
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

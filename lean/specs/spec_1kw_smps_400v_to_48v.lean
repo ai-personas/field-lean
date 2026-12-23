@@ -154,6 +154,140 @@ theorem spec_1kw_smps_m187_foundry_signoff
     (m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
   exact ⟨hBase.1, hBase.2.1, ⟨hCreep.1.2.2.1, hCreep.2.1⟩, hSmps.2.2.2.2.2⟩
 
+/-- Net ripple current envelope of a 2-phase `180°`-interleaved boost PFC:
+    `ΔI_net(D) = (V_in * T_sw / L) * (1 - 2 * D)`. -/
+def pfcInterleavedNetRipple {F : Type u} [OrderedField F] (V_in T_sw L D : F) : F :=
+  (V_in * T_sw / L) * (1 - 2 * D)
+
+private theorem smps_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
+    (h : (0 : F) < b - a) : a < b := by
+  have h' := OrderedField.add_lt_add_left h a
+  rw [add_zero, add_comm a (b - a), sub_add_cancel] at h'
+  exact h'
+
+private theorem smps_sq_diff_factor {F : Type u} [OrderedField F] (a b : F) :
+    sq a - sq b = (a - b) * (a + b) := by
+  unfold sq
+  calc a * a - b * b
+    _ = (a * a + a * b) - (b * a + b * b) := by
+        rw [mul_comm b a, add_comm (a * b) (b * b),
+            ← sub_add_sub_comm (a * a) (b * b) (a * b) (a * b),
+            sub_self, add_zero]
+    _ = a * (a + b) - b * (a + b) := by rw [← mul_add, ← mul_add]
+    _ = (a - b) * (a + b) := (sub_mul a b (a + b)).symm
+
+private theorem smps_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F} (h : a < b) :
+    (0 : F) < b - a := by
+  have h' := OrderedField.add_lt_add_left h (-a)
+  rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h'
+  exact h'
+
+private theorem smps_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F] {a b c : F}
+    (hc : (0 : F) < c) (hab : a < b) : c * a < c * b := by
+  have hp : (0 : F) < c * (b - a) := OrderedField.mul_pos hc (smps_sub_pos_of_lt hab)
+  rw [mul_sub] at hp
+  exact smps_lt_of_sub_pos hp
+
+/-- **Parametric 2-Phase `180°`-Interleaved Boost PFC Ripple Cancellation Theorem**:
+    1. Exact zero net ripple at `D = 1/2` (`V_out = 2 * V_in`): `ΔI_net(1/2) = 0`.
+    2. For `0 < D ≤ 1/2`, strict squared-magnitude reduction relative to the un-interleaved
+       factor `(1 - D)`: `sq (1 - 2 * D) < sq (1 - D)` and
+       `sq (ΔI_net(D)) < sq ((V_in * T_sw / L) * (1 - D))`.
+    3. Symmetrically for `1/2 ≤ D < 1`, `sq (2 * D - 1) < sq D`. -/
+theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
+    {F : Type u} [OrderedField F]
+    (V_in T_sw L D : F)
+    (hVin : (0 : F) < V_in)
+    (hTsw : (0 : F) < T_sw)
+    (hL : (0 : F) < L)
+    (hD_pos : (0 : F) < D)
+    (hD_lt1 : D < 1) :
+    pfcInterleavedNetRipple V_in T_sw L (1 / 2) = 0 ∧
+    (2 * D ≤ 1 →
+      sq (1 - 2 * D) < sq (1 - D) ∧
+      sq (pfcInterleavedNetRipple V_in T_sw L D) < sq ((V_in * T_sw / L) * (1 - D))) ∧
+    (1 ≤ 2 * D → sq (2 * D - 1) < sq D) := by
+  have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
+  have hZero : pfcInterleavedNetRipple V_in T_sw L (1 / 2) = 0 := by
+    unfold pfcInterleavedNetRipple
+    have h2h : (2 : F) * (1 / 2) = 1 := by
+      rw [div_eq_mul_inv, one_mul, mul_inv_cancel h2_ne]
+    rw [h2h, sub_self, mul_zero]
+  have hInvL_pos : (0 : F) < inv L := by
+    cases OrderedField.lt_trichotomy 0 (inv L) with
+    | inl hp => exact hp
+    | inr hor =>
+      cases hor with
+      | inl hz =>
+        have h1 : L * inv L = 1 := mul_inv_cancel (ne_of_gt hL)
+        rw [← hz, mul_zero] at h1
+        exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
+      | inr hn =>
+        have hp : (0 : F) < L * (-inv L) := OrderedField.mul_pos hL (neg_pos_of_neg hn)
+        rw [mul_neg, mul_inv_cancel (ne_of_gt hL)] at hp
+        have hlt : (1 : F) < 0 := by
+          have h := OrderedField.add_lt_add_left hp 1
+          rw [add_neg_cancel, add_zero] at h
+          exact h
+        exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hlt))
+  have hK_pos : (0 : F) < V_in * T_sw / L := by
+    rw [div_eq_mul_inv]
+    exact OrderedField.mul_pos (OrderedField.mul_pos hVin hTsw) hInvL_pos
+  have hLow : 2 * D ≤ 1 →
+      sq (1 - 2 * D) < sq (1 - D) ∧
+      sq (pfcInterleavedNetRipple V_in T_sw L D) < sq ((V_in * T_sw / L) * (1 - D)) := by
+    intro hD_le
+    have hdiff1 : (1 - D) - (1 - 2 * D) = D := by
+      rw [sub_eq_add_neg (1 - D) (1 - 2 * D), neg_sub 1 (2 * D),
+          sub_eq_add_neg 1 D, sub_eq_add_neg (2 * D) 1, add_comm (2 * D) (-1),
+          add_add_add_comm, add_neg_cancel, zero_add]
+      calc (-D) + 2 * D
+        _ = (-D) + (D + D) := by
+            have h2d : (2 : F) * D = D + D := by
+              change (1 + 1) * D = D + D; rw [add_mul, one_mul]
+            rw [h2d]
+        _ = ((-D) + D) + D := (add_assoc (-D) D D).symm
+        _ = D := by rw [neg_add_cancel, zero_add]
+    have hsum1_pos : (0 : F) < (1 - D) + (1 - 2 * D) := by
+      have h1mD_pos : (0 : F) < 1 - D := smps_sub_pos_of_lt hD_lt1
+      have h1m2D_nn : (0 : F) ≤ 1 - 2 * D := by
+        cases (le_iff_lt_or_eq (2 * D) 1).mp hD_le with
+        | inl hlt => exact le_of_lt (smps_sub_pos_of_lt hlt)
+        | inr heq => rw [heq, sub_self]; exact le_refl 0
+      exact add_pos_of_pos_of_nonneg h1mD_pos h1m2D_nn
+    have hSq : sq (1 - 2 * D) < sq (1 - D) := by
+      apply smps_lt_of_sub_pos
+      rw [smps_sq_diff_factor, hdiff1]
+      exact OrderedField.mul_pos hD_pos hsum1_pos
+    have hSqScaled :
+        sq (pfcInterleavedNetRipple V_in T_sw L D) < sq ((V_in * T_sw / L) * (1 - D)) := by
+      unfold pfcInterleavedNetRipple
+      have hfac : ∀ y : F, sq ((V_in * T_sw / L) * y) = sq (V_in * T_sw / L) * sq y := fun y => by
+        unfold sq; exact mul_mul_mul_comm _ _ _ _
+      rw [hfac (1 - 2 * D), hfac (1 - D)]
+      exact smps_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hK_pos)) hSq
+    exact ⟨hSq, hSqScaled⟩
+  have hHigh : 1 ≤ 2 * D → sq (2 * D - 1) < sq D := by
+    intro hD_ge
+    have hdiff2 : D - (2 * D - 1) = 1 - D := by
+      rw [sub_eq_add_neg D (2 * D - 1), neg_sub (2 * D) 1]
+      have h2d : (2 : F) * D = D + D := by
+        change (1 + 1) * D = D + D; rw [add_mul, one_mul]
+      rw [h2d, sub_eq_add_neg 1 (D + D), neg_add, add_comm 1 ((-D) + (-D)),
+          ← add_assoc D ((-D) + (-D)) 1, ← add_assoc D (-D) (-D),
+          add_neg_cancel, zero_add, add_comm (-D) 1, ← sub_eq_add_neg]
+    have hsum2_pos : (0 : F) < D + (2 * D - 1) := by
+      have h2Dm1_nn : (0 : F) ≤ 2 * D - 1 := by
+        cases (le_iff_lt_or_eq 1 (2 * D)).mp hD_ge with
+        | inl hlt => exact le_of_lt (smps_sub_pos_of_lt hlt)
+        | inr heq => rw [heq, sub_self]; exact le_refl 0
+      exact add_pos_of_pos_of_nonneg hD_pos h2Dm1_nn
+    apply smps_lt_of_sub_pos
+    rw [smps_sq_diff_factor, hdiff2]
+    exact OrderedField.mul_pos (smps_sub_pos_of_lt hD_lt1) hsum2_pos
+  exact ⟨hZero, hLow, hHigh⟩
+
 /-- Concrete unconditional `400V -> 48V`, `1kW` SMPS operating-point signoff over `FieldLeanRat`.
     Verifies exact turns/duty ratio `48/400 = 3/25`, output current `1000/48 = 125/6 A`,
     loss budget `P_loss = 40W` (`P_in = 1040W`), and efficiency `η = 1000/1040 > 95%`. -/
@@ -175,3 +309,4 @@ end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_1kw_smps_consistency_certificate
 #print axioms AxiomaticCircuits.spec_1kw_smps_m187_foundry_signoff
+#print axioms AxiomaticCircuits.spec_1kw_smps_interleaved_pfc_ripple_cancellation

@@ -14233,7 +14233,6 @@ theorem m43_div_sq_mul_cancel {Z0 : F} (hZ0 : Z0 ≠ 0) (dR i_bar : F) :
 theorem emergent_lossy_telegrapher_riemann_coupling_identity
     (dL dC dR dG Z0 dt v0 v1 i0 i1 v_bar i_bar dx_v dx_i : F)
     (hZ0 : (0 : F) < Z0)
-    (_hdC : (0 : F) < dC)
     (hdL : dL = sq Z0 * dC)
     (hv_bar : v_bar = (v1 + v0) / 2)
     (hi_bar : i_bar = (i1 + i0) / 2)
@@ -14448,7 +14447,7 @@ theorem emergent_heaviside_dynamic_zero_wake_iff
   have h_coup :=
     emergent_lossy_telegrapher_riemann_coupling_identity
       dL dC dR dG Z0 dt v0 v1 i0 i1 v_bar i_bar dx_v dx_i
-      hZ0 hdC hdL hv_bar hi_bar h_faraday h_gauss
+      hZ0 hdL hv_bar hi_bar h_faraday h_gauss
   have h_heav_eqv := emergent_heaviside_zero_backscatter_iff dR dG hZ0 hdC hdL
   let w_plus_bar := (heavisideWavePlus Z0 v1 i1 + heavisideWavePlus Z0 v0 i0) / 2
   let w_minus_1 := heavisideWaveMinus Z0 v1 i1
@@ -14802,7 +14801,7 @@ theorem emergent_heaviside_uniform_cayley_attenuation
   have h_coup :=
     emergent_lossy_telegrapher_riemann_coupling_identity
       dL dC dR dG Z0 dt v0 v1 i0 i1 v_bar i_bar dx_v dx_i
-      hZ0 hdC hdL hv_bar hi_bar h_faraday h_gauss
+      hZ0 hdL hv_bar hi_bar h_faraday h_gauss
   have h_dec_p : dC * (w_plus_1 - w_plus_0) = dt * ((dx_i + dx_v / Z0) - dG * w_plus_bar) := by
     apply m43_eq_of_mul_left_cancel two_ne_zero
     calc 2 * (dC * (w_plus_1 - w_plus_0))
@@ -15172,7 +15171,6 @@ theorem emergent_pupin_inductive_loading_reduces_attenuation
     {dR dG dL dC Z0_old Z0_new : F}
     (hdR : (0 : F) < dR)
     (hdG : (0 : F) < dG)
-    (_hdL : (0 : F) < dL)
     (hdC : (0 : F) < dC)
     (h_resistive : dL * dG < dR * dC)
     (hZ_old_pos : (0 : F) < Z0_old)
@@ -15278,7 +15276,6 @@ theorem emergent_pupin_inductive_loading_reduces_attenuation
        attenuation: `spatialWaveAtten dR dG Z1 < spatialWaveAtten dR dG Z2`. -/
 theorem emergent_pupin_monotone_loading_regime_dichotomy
     {dR dG Z1 Z2 : F}
-    (_hdR : (0 : F) < dR)
     (hdG : (0 : F) < dG)
     (hZ1 : (0 : F) < Z1)
     (hZ2 : (0 : F) < Z2) :

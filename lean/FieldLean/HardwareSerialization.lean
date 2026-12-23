@@ -726,29 +726,48 @@ def evalGdsReal8 (r : GdsReal8) : FieldLeanRat :=
       exact Nat.lt_of_lt_of_le gds_pow2_56_pos h1
     FieldLeanRat.mkRat (sgn * Int.ofNat m) den hden
 
+private theorem gds_nat_zero_mul : ∀ n : Nat, 0 * n = 0
+  | 0 => rfl
+  | n + 1 => gds_nat_zero_mul n
+
+private theorem gds_int_zero_mul_ofNat (n : Nat) : (0 : Int) * Int.ofNat n = 0 := by
+  change Int.ofNat (0 * n) = 0
+  rw [gds_nat_zero_mul n]
+  rfl
+
 /-- Any `GdsReal8` with zero mantissa evaluates exactly to `FieldLeanRat.zero`. -/
 theorem evalGdsReal8_zero (r : GdsReal8) (hm : gdsReal8Mantissa r = 0) :
     evalGdsReal8 r = FieldLeanRat.zero := by
   unfold evalGdsReal8
   rw [hm]
-  cases h : Nat.ble 64 r.exp7.val with
+  cases Nat.ble 64 r.exp7.val with
   | true =>
-    dsimp only
+    change FieldLeanRat.mkRat
+      ((if r.sign then (-1 : Int) else 1) * Int.ofNat (0 * gdsPow16 (r.exp7.val - 64)))
+      GDS_POW2_56 gds_pow2_56_pos = FieldLeanRat.zero
     have hn : (if r.sign then (-1 : Int) else 1) * Int.ofNat (0 * gdsPow16 (r.exp7.val - 64)) = 0 := by
-      rw [Nat.zero_mul]
-      cases r.sign <;> decide
-    rw [if_pos rfl, hn]
+      rw [gds_nat_zero_mul]
+      cases r.sign <;> rfl
+    rw [hn]
     apply (FieldLeanRat.eq_mkRat_of_cross_mul gds_pow2_56_pos _).symm
     change (0 : Int) * Int.ofNat GDS_POW2_56 = (0 : Int) * Int.ofNat 1
-    decide
+    rfl
   | false =>
-    dsimp only
+    let den := GDS_POW2_56 * gdsPow16 (64 - r.exp7.val)
+    have hden : 0 < den := by
+      have hp := gdsPow16_pos (64 - r.exp7.val)
+      have h1 : GDS_POW2_56 * 1 ≤ GDS_POW2_56 * gdsPow16 (64 - r.exp7.val) :=
+        Nat.mul_le_mul_left GDS_POW2_56 hp
+      rw [Nat.mul_one] at h1
+      exact Nat.lt_of_lt_of_le gds_pow2_56_pos h1
+    change FieldLeanRat.mkRat ((if r.sign then (-1 : Int) else 1) * Int.ofNat 0) den hden =
+      FieldLeanRat.zero
     have hn : (if r.sign then (-1 : Int) else 1) * Int.ofNat 0 = 0 := by
-      cases r.sign <;> decide
-    rw [if_neg (by decide), hn]
-    apply (FieldLeanRat.eq_mkRat_of_cross_mul _ _).symm
-    change (0 : Int) * Int.ofNat (GDS_POW2_56 * gdsPow16 (64 - r.exp7.val)) = (0 : Int) * Int.ofNat 1
-    rw [Int.zero_mul, Int.zero_mul]
+      cases r.sign <;> rfl
+    rw [hn]
+    apply (FieldLeanRat.eq_mkRat_of_cross_mul hden _).symm
+    change (0 : Int) * Int.ofNat den = (0 : Int) * Int.ofNat 1
+    rw [gds_int_zero_mul_ofNat, gds_int_zero_mul_ofNat]
 
 /-- Exact semantic round-trip: encoding a `GdsReal8` to 8 bytes and decoding preserves its
     exact IBM excess-64 rational value `evalGdsReal8`. -/

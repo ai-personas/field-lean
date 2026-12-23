@@ -19845,7 +19845,7 @@ theorem m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
 
 section M190W1A9FrontierFixes
 
-/-! ## Wave 1 · Agent 9 Frontier Fixes (`Init`-Only, Zero Axioms)
+/-! ## Bottom-Up Exponential Carrier, Causal NGD, Nonlinear Coss & Spin(3) Derivations (`Init`-Only, Zero Axioms)
 
 1. `m190_boltzmann_exponential_carrier_auger_tandem_suppression`:
    True exponential Boltzmann carrier concentration `n(V) = n_i * exp(V / (2 V_T))` and
@@ -19869,74 +19869,74 @@ section M190W1A9FrontierFixes
 private theorem w1a9_add_left_cancel {F : Type u} [OrderedField F]
     {a b c : F} (h : a + b = a + c) : b = c := by
   calc b
-    _ = 0 + b := (OrderedField.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [OrderedField.neg_add_cancel a]
-    _ = (-a) + (a + b) := OrderedField.add_assoc (-a) a b
+    _ = 0 + b := (zero_add b).symm
+    _ = ((-a) + a) + b := by rw [neg_add_cancel a]
+    _ = (-a) + (a + b) := add_assoc (-a) a b
     _ = (-a) + (a + c) := by rw [h]
-    _ = ((-a) + a) + c := (OrderedField.add_assoc (-a) a c).symm
-    _ = 0 + c := by rw [OrderedField.neg_add_cancel a]
-    _ = c := OrderedField.zero_add c
+    _ = ((-a) + a) + c := (add_assoc (-a) a c).symm
+    _ = 0 + c := by rw [neg_add_cancel a]
+    _ = c := zero_add c
 
 private theorem w1a9_eq_neg_of_add_eq_zero {F : Type u} [OrderedField F]
     {a b : F} (h : a + b = 0) : b = -a :=
-  w1a9_add_left_cancel (by rw [h, OrderedField.add_neg_cancel a])
+  w1a9_add_left_cancel (by rw [h, add_neg_cancel a])
 
 private theorem w1a9_neg_zero {F : Type u} [OrderedField F] : -(0 : F) = 0 :=
-  (w1a9_eq_neg_of_add_eq_zero (OrderedField.zero_add (0 : F))).symm
+  (w1a9_eq_neg_of_add_eq_zero (zero_add (0 : F))).symm
 
 private theorem w1a9_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a :=
-  (w1a9_eq_neg_of_add_eq_zero (OrderedField.neg_add_cancel a)).symm
+  (w1a9_eq_neg_of_add_eq_zero (neg_add_cancel a)).symm
 
 private theorem w1a9_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) :=
   (w1a9_eq_neg_of_add_eq_zero (by
     calc (a + b) + ((-a) + (-b))
-      _ = a + (b + ((-a) + (-b))) := OrderedField.add_assoc a b _
-      _ = a + ((b + (-a)) + (-b)) := by rw [← OrderedField.add_assoc b (-a) (-b)]
-      _ = a + (((-a) + b) + (-b)) := by rw [OrderedField.add_comm b (-a)]
-      _ = a + ((-a) + (b + (-b))) := by rw [OrderedField.add_assoc (-a) b (-b)]
-      _ = a + ((-a) + 0) := by rw [OrderedField.add_neg_cancel b]
-      _ = a + (-a) := by rw [OrderedField.add_zero (-a)]
-      _ = 0 := OrderedField.add_neg_cancel a)).symm
+      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
+      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
+      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
+      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
+      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
+      _ = a + (-a) := by rw [add_zero (-a)]
+      _ = 0 := add_neg_cancel a)).symm
 
 private theorem w1a9_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 :=
   w1a9_add_left_cancel (by
     calc (0 : F) * a + (0 : F) * a
-      _ = (0 + 0) * a := (OrderedField.right_distrib (0 : F) 0 a).symm
-      _ = (0 : F) * a := by rw [OrderedField.zero_add (0 : F)]
-      _ = (0 : F) * a + 0 := (OrderedField.add_zero ((0 : F) * a)).symm)
+      _ = (0 + 0) * a := (add_mul (0 : F) 0 a).symm
+      _ = (0 : F) * a := by rw [zero_add (0 : F)]
+      _ = (0 : F) * a + 0 := (add_zero ((0 : F) * a)).symm)
 
 private theorem w1a9_mul_zero {F : Type u} [OrderedField F] (a : F) : a * (0 : F) = 0 := by
-  rw [OrderedField.mul_comm, w1a9_zero_mul]
+  rw [mul_comm, w1a9_zero_mul]
 
 private theorem w1a9_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) :=
   w1a9_eq_neg_of_add_eq_zero (by
     calc a * b + (-a) * b
-      _ = (a + (-a)) * b := (OrderedField.right_distrib a (-a) b).symm
-      _ = (0 : F) * b := by rw [OrderedField.add_neg_cancel a]
+      _ = (a + (-a)) * b := (add_mul a (-a) b).symm
+      _ = (0 : F) * b := by rw [add_neg_cancel a]
       _ = 0 := w1a9_zero_mul b)
 
 private theorem w1a9_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
-  rw [OrderedField.mul_comm a (-b), w1a9_neg_mul, OrderedField.mul_comm b a]
+  rw [mul_comm a (-b), w1a9_neg_mul, mul_comm b a]
 
 private theorem w1a9_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
   rw [w1a9_neg_mul, w1a9_mul_neg, w1a9_neg_neg]
 
 private theorem w1a9_add_lt_add_right {F : Type u} [OrderedField F]
     {a b : F} (h : a < b) (c : F) : a + c < b + c := by
-  rw [OrderedField.add_comm a c, OrderedField.add_comm b c]
+  rw [add_comm a c, add_comm b c]
   exact OrderedField.add_lt_add_left h c
 
 private theorem w1a9_lt_of_sub_pos {F : Type u} [OrderedField F]
     {a b : F} (h : (0 : F) < b - a) : a < b := by
   have h1 : (0 : F) + a < (b - a) + a := w1a9_add_lt_add_right h a
-  rw [OrderedField.zero_add, OrderedField.sub_def, OrderedField.add_assoc,
-      OrderedField.neg_add_cancel, OrderedField.add_zero] at h1
+  rw [zero_add, sub_eq_add_neg, add_assoc,
+      neg_add_cancel, add_zero] at h1
   exact h1
 
 private theorem w1a9_sub_pos_of_lt {F : Type u} [OrderedField F]
     {a b : F} (h : a < b) : (0 : F) < b - a := by
   have h1 : a + (-a) < b + (-a) := w1a9_add_lt_add_right h (-a)
-  rw [OrderedField.add_neg_cancel, ← OrderedField.sub_def] at h1
+  rw [add_neg_cancel, ← sub_eq_add_neg] at h1
   exact h1
 
 private theorem w1a9_ne_zero_of_pos {F : Type u} [OrderedField F]
@@ -19954,94 +19954,92 @@ private theorem w1a9_ne_zero_of_neg {F : Type u} [OrderedField F]
 private theorem w1a9_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
     {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b := by
   have hsub : (0 : F) < c * (b - a) := OrderedField.mul_pos hc (w1a9_sub_pos_of_lt h)
-  rw [OrderedField.sub_def, OrderedField.left_distrib, w1a9_mul_neg, ← OrderedField.sub_def] at hsub
+  rw [sub_eq_add_neg, mul_add, w1a9_mul_neg, ← sub_eq_add_neg] at hsub
   exact w1a9_lt_of_sub_pos hsub
 
 private theorem w1a9_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
     {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
-  rw [OrderedField.mul_comm a c, OrderedField.mul_comm b c]
+  rw [mul_comm a c, mul_comm b c]
   exact w1a9_mul_lt_mul_of_pos_left h hc
 
 private theorem w1a9_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < OrderedField.inv a := by
+    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
   have hne : a ≠ 0 := w1a9_ne_zero_of_pos ha
-  cases OrderedField.lt_trichotomy (0 : F) (OrderedField.inv a) with
+  cases OrderedField.lt_trichotomy (0 : F) (inv a) with
   | inl hpos => exact hpos
   | inr hor =>
     cases hor with
     | inl hzero =>
-      have h1 : a * OrderedField.inv a = (1 : F) := OrderedField.mul_inv_cancel hne
+      have h1 : a * inv a = (1 : F) := mul_inv_cancel hne
       rw [← hzero, w1a9_mul_zero] at h1
       have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
       rw [← h1] at h01
       exact False.elim (OrderedField.lt_irrefl (0 : F) h01)
     | inr hneg =>
-      have hneg_pos : (0 : F) < -(OrderedField.inv a) := by
-        have h1 : (0 : F) < (0 : F) - OrderedField.inv a := w1a9_sub_pos_of_lt hneg
-        rwa [OrderedField.sub_def, OrderedField.zero_add] at h1
-      have hprod : (0 : F) < a * (-(OrderedField.inv a)) := OrderedField.mul_pos ha hneg_pos
-      rw [w1a9_mul_neg, OrderedField.mul_inv_cancel hne] at hprod
+      have hneg_pos : (0 : F) < -(inv a) := by
+        have h1 : (0 : F) < (0 : F) - inv a := w1a9_sub_pos_of_lt hneg
+        rwa [sub_eq_add_neg, zero_add] at h1
+      have hprod : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hneg_pos
+      rw [w1a9_mul_neg, mul_inv_cancel hne] at hprod
       have h1 : (0 : F) + (1 : F) < (-(1 : F)) + (1 : F) := w1a9_add_lt_add_right hprod 1
-      rw [OrderedField.zero_add, OrderedField.neg_add_cancel] at h1
+      rw [zero_add, neg_add_cancel] at h1
       exact False.elim (OrderedField.lt_irrefl (0 : F)
         (OrderedField.lt_trans OrderedField.zero_lt_one h1))
 
 private theorem w1a9_div_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a / b := by
-  rw [OrderedField.div_def]
+  rw [div_eq_mul_inv]
   exact OrderedField.mul_pos ha (w1a9_inv_pos hb)
 
 private theorem w1a9_div_lt_div_of_pos_right {F : Type u} [OrderedField F]
     {a b c : F} (h : a < b) (hc : (0 : F) < c) : a / c < b / c := by
-  rw [OrderedField.div_def, OrderedField.div_def]
+  rw [div_eq_mul_inv, div_eq_mul_inv]
   exact w1a9_mul_lt_mul_of_pos_right h (w1a9_inv_pos hc)
 
 private theorem w1a9_div_le_div_of_pos_right {F : Type u} [OrderedField F]
     {a b c : F} (h : a ≤ b) (hc : (0 : F) < c) : a / c ≤ b / c := by
-  rw [OrderedField.le_def] at h ⊢
-  cases h with
+  apply (le_iff_lt_or_eq (a / c) (b / c)).mpr
+  cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact Or.inl (w1a9_div_lt_div_of_pos_right hlt hc)
   | inr heq => exact Or.inr (by rw [heq])
 
 private theorem w1a9_le_trans {F : Type u} [OrderedField F]
     {a b c : F} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c := by
-  rw [OrderedField.le_def] at h1 h2 ⊢
-  cases h1 with
+  apply (le_iff_lt_or_eq a c).mpr
+  cases (le_iff_lt_or_eq a b).mp h1 with
   | inl h1lt =>
-    cases h2 with
+    cases (le_iff_lt_or_eq b c).mp h2 with
     | inl h2lt => exact Or.inl (OrderedField.lt_trans h1lt h2lt)
     | inr h2eq => exact Or.inl (by rwa [← h2eq])
   | inr h1eq =>
     rw [h1eq]
-    exact h2
+    exact (le_iff_lt_or_eq b c).mp h2
 
 private theorem w1a9_lt_of_lt_of_le {F : Type u} [OrderedField F]
     {a b c : F} (h1 : a < b) (h2 : b ≤ c) : a < c := by
-  rw [OrderedField.le_def] at h2
-  cases h2 with
+  cases (le_iff_lt_or_eq b c).mp h2 with
   | inl h2lt => exact OrderedField.lt_trans h1 h2lt
   | inr h2eq => rwa [← h2eq]
 
 private theorem w1a9_lt_of_le_of_lt {F : Type u} [OrderedField F]
     {a b c : F} (h1 : a ≤ b) (h2 : b < c) : a < c := by
-  rw [OrderedField.le_def] at h1
-  cases h1 with
+  cases (le_iff_lt_or_eq a b).mp h1 with
   | inl h1lt => exact OrderedField.lt_trans h1lt h2
   | inr h1eq => rwa [h1eq]
 
 private theorem w1a9_add_le_add_right {F : Type u} [OrderedField F]
     {a b : F} (h : a ≤ b) (c : F) : a + c ≤ b + c := by
-  rw [OrderedField.le_def] at h ⊢
-  cases h with
+  apply (le_iff_lt_or_eq (a + c) (b + c)).mpr
+  cases (le_iff_lt_or_eq a b).mp h with
   | inl hlt => exact Or.inl (w1a9_add_lt_add_right hlt c)
   | inr heq => exact Or.inr (by rw [heq])
 
 private theorem w1a9_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
     {a b c : F} (h : a ≤ b) (hc : (0 : F) ≤ c) : c * a ≤ c * b := by
-  rw [OrderedField.le_def] at h hc ⊢
-  cases hc with
+  apply (le_iff_lt_or_eq (c * a) (c * b)).mpr
+  cases (le_iff_lt_or_eq (0 : F) c).mp hc with
   | inl hcp =>
-    cases h with
+    cases (le_iff_lt_or_eq a b).mp h with
     | inl hlt => exact Or.inl (w1a9_mul_lt_mul_of_pos_left hlt hcp)
     | inr heq => exact Or.inr (by rw [heq])
   | inr hc0 =>
@@ -20049,7 +20047,7 @@ private theorem w1a9_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
 
 private theorem w1a9_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
     {a b c : F} (h : a ≤ b) (hc : (0 : F) ≤ c) : a * c ≤ b * c := by
-  rw [OrderedField.mul_comm a c, OrderedField.mul_comm b c]
+  rw [mul_comm a c, mul_comm b c]
   exact w1a9_mul_le_mul_of_nonneg_left h hc
 
 private theorem w1a9_sq_pos_of_ne_zero {F : Type u} [OrderedField F]
@@ -20063,12 +20061,12 @@ private theorem w1a9_sq_pos_of_ne_zero {F : Type u} [OrderedField F]
     | inr hneg =>
       have hnp : (0 : F) < -x := by
         have h1 : (0 : F) < (0 : F) - x := w1a9_sub_pos_of_lt hneg
-        rwa [OrderedField.sub_def, OrderedField.zero_add] at h1
+        rwa [sub_eq_add_neg, zero_add] at h1
       have hp : (0 : F) < (-x) * (-x) := OrderedField.mul_pos hnp hnp
       rwa [w1a9_neg_mul_neg] at hp
 
 private theorem w1a9_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
-  rw [OrderedField.le_def]
+  apply (le_iff_lt_or_eq (0 : F) (sq x)).mpr
   cases OrderedField.lt_trichotomy (0 : F) x with
   | inl hpos => exact Or.inl (OrderedField.mul_pos hpos hpos)
   | inr hor =>
@@ -20079,52 +20077,52 @@ private theorem w1a9_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) �
 private theorem w1a9_one_add_pos_of_nonneg {F : Type u} [OrderedField F]
     {x : F} (hx : (0 : F) ≤ x) : (0 : F) < (1 : F) + x := by
   have h1 : (1 : F) + (0 : F) ≤ (1 : F) + x := by
-    rw [OrderedField.add_comm (1 : F) 0, OrderedField.add_comm (1 : F) x]
+    rw [add_comm (1 : F) 0, add_comm (1 : F) x]
     exact w1a9_add_le_add_right hx 1
-  rw [OrderedField.add_zero] at h1
+  rw [add_zero] at h1
   exact w1a9_lt_of_lt_of_le OrderedField.zero_lt_one h1
 
 private theorem w1a9_div_mul_cancel {F : Type u} [OrderedField F]
     {a b : F} (hb : b ≠ 0) : (a / b) * b = a := by
-  rw [OrderedField.div_def, OrderedField.mul_assoc, OrderedField.inv_mul_cancel hb,
-      OrderedField.mul_one]
+  rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel hb,
+      mul_one]
 
 private theorem w1a9_mul_div_cancel_right {F : Type u} [OrderedField F]
     {a b : F} (hb : b ≠ 0) : (a * b) / b = a := by
-  rw [OrderedField.div_def, OrderedField.mul_assoc, OrderedField.mul_inv_cancel hb,
-      OrderedField.mul_one]
+  rw [div_eq_mul_inv, mul_assoc, mul_inv_cancel hb,
+      mul_one]
 
 private theorem w1a9_inv_mul_inv {F : Type u} [OrderedField F]
     {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
-    OrderedField.inv (a * b) = OrderedField.inv a * OrderedField.inv b := by
+    inv (a * b) = inv a * inv b := by
   have hab : a * b ≠ 0 := by
     intro h
-    have h1 : (a * b) * OrderedField.inv b = (0 : F) * OrderedField.inv b := by rw [h]
-    rw [OrderedField.mul_assoc, OrderedField.mul_inv_cancel hb, OrderedField.mul_one,
+    have h1 : (a * b) * inv b = (0 : F) * inv b := by rw [h]
+    rw [mul_assoc, mul_inv_cancel hb, mul_one,
         w1a9_zero_mul] at h1
     exact ha h1
-  calc OrderedField.inv (a * b)
-    _ = OrderedField.inv (a * b) * 1 := (OrderedField.mul_one _).symm
-    _ = OrderedField.inv (a * b) * ((a * b) * (OrderedField.inv a * OrderedField.inv b)) := by
+  calc inv (a * b)
+    _ = inv (a * b) * 1 := (mul_one _).symm
+    _ = inv (a * b) * ((a * b) * (inv a * inv b)) := by
         congr 1
         calc (1 : F)
-          _ = 1 * 1 := (OrderedField.mul_one (1 : F)).symm
-          _ = (a * OrderedField.inv a) * (b * OrderedField.inv b) := by
-              rw [OrderedField.mul_inv_cancel ha, OrderedField.mul_inv_cancel hb]
-          _ = a * (OrderedField.inv a * (b * OrderedField.inv b)) := OrderedField.mul_assoc _ _ _
-          _ = a * ((OrderedField.inv a * b) * OrderedField.inv b) := by
-              rw [← OrderedField.mul_assoc (OrderedField.inv a) b _]
-          _ = a * ((b * OrderedField.inv a) * OrderedField.inv b) := by
-              rw [OrderedField.mul_comm (OrderedField.inv a) b]
-          _ = a * (b * (OrderedField.inv a * OrderedField.inv b)) := by
-              rw [OrderedField.mul_assoc b (OrderedField.inv a) _]
-          _ = (a * b) * (OrderedField.inv a * OrderedField.inv b) :=
-              (OrderedField.mul_assoc a b _).symm
-    _ = (OrderedField.inv (a * b) * (a * b)) * (OrderedField.inv a * OrderedField.inv b) :=
-        (OrderedField.mul_assoc _ _ _).symm
-    _ = 1 * (OrderedField.inv a * OrderedField.inv b) := by
-        rw [OrderedField.inv_mul_cancel hab]
-    _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
+          _ = 1 * 1 := (mul_one (1 : F)).symm
+          _ = (a * inv a) * (b * inv b) := by
+              rw [mul_inv_cancel ha, mul_inv_cancel hb]
+          _ = a * (inv a * (b * inv b)) := mul_assoc _ _ _
+          _ = a * ((inv a * b) * inv b) := by
+              rw [← mul_assoc (inv a) b _]
+          _ = a * ((b * inv a) * inv b) := by
+              rw [mul_comm (inv a) b]
+          _ = a * (b * (inv a * inv b)) := by
+              rw [mul_assoc b (inv a) _]
+          _ = (a * b) * (inv a * inv b) :=
+              (mul_assoc a b _).symm
+    _ = (inv (a * b) * (a * b)) * (inv a * inv b) :=
+        (mul_assoc _ _ _).symm
+    _ = 1 * (inv a * inv b) := by
+        rw [inv_mul_cancel hab]
+    _ = inv a * inv b := one_mul _
 
 private theorem w1a9_div_div_cancel_right {F : Type u} [OrderedField F]
     {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) : (a / c) / (b / c) = a / b := by
@@ -20134,21 +20132,23 @@ private theorem w1a9_div_div_cancel_right {F : Type u} [OrderedField F]
     rw [w1a9_div_mul_cancel hc, w1a9_zero_mul] at h1
     exact hb h1
   calc (a / c) / (b / c)
-    _ = ((a / c) / (b / c)) * ((b / c) * c) / ((b / c) * c) :=
-        (w1a9_mul_div_cancel_right (by rwa [w1a9_div_mul_cancel hc])).symm
+    _ = (((a / c) / (b / c)) * b) / b :=
+        (w1a9_mul_div_cancel_right hb).symm
+    _ = ((((a / c) / (b / c)) * ((b / c) * c))) / b := by
+        rw [w1a9_div_mul_cancel hc]
     _ = (((a / c) / (b / c)) * (b / c) * c) / b := by
-        rw [w1a9_div_mul_cancel hc, ← OrderedField.mul_assoc ((a / c) / (b / c)) (b / c) c]
+        rw [← mul_assoc ((a / c) / (b / c)) (b / c) c]
     _ = ((a / c) * c) / b := by rw [w1a9_div_mul_cancel hbc]
     _ = a / b := by rw [w1a9_div_mul_cancel hc]
 
 private theorem w1a9_mul_four_mid {F : Type u} [OrderedField F] (a b c d : F) :
     (a * b) * (c * d) = (a * c) * (b * d) := by
   calc (a * b) * (c * d)
-    _ = a * (b * (c * d)) := OrderedField.mul_assoc a b _
-    _ = a * ((b * c) * d) := by rw [← OrderedField.mul_assoc b c d]
-    _ = a * ((c * b) * d) := by rw [OrderedField.mul_comm b c]
-    _ = a * (c * (b * d)) := by rw [OrderedField.mul_assoc c b d]
-    _ = (a * c) * (b * d) := (OrderedField.mul_assoc a c _).symm
+    _ = a * (b * (c * d)) := mul_assoc a b _
+    _ = a * ((b * c) * d) := by rw [← mul_assoc b c d]
+    _ = a * ((c * b) * d) := by rw [mul_comm b c]
+    _ = a * (c * (b * d)) := by rw [mul_assoc c b d]
+    _ = (a * c) * (b * d) := (mul_assoc a c _).symm
 
 /-! ### Fix 1: True Exponential Boltzmann Carrier Auger Scaling & Tandem Suppression -/
 
@@ -20170,11 +20170,11 @@ structure m190_w1a9_ExponentialCarrierMap (F : Type u) [OrderedField F] where
   map_add : ∀ x y : F, toFun (x + y) = toFun x * toFun y
   gt_one_of_pos : ∀ x : F, (0 : F) < x → (1 : F) < toFun x
 
-theorem m190_w1a9_natF_pos {F : Type u} [OrderedField F] :
+private theorem m190_w1a9_natF_pos {F : Type u} [OrderedField F] :
     ∀ n : Nat, (0 : F) < m190_w1a9_natF (n + 1)
   | 0 => by
     show (0 : F) < (0 : F) + 1
-    rw [OrderedField.zero_add]
+    rw [zero_add]
     exact OrderedField.zero_lt_one
   | n + 1 => by
     show (0 : F) < m190_w1a9_natF (n + 1) + 1
@@ -20182,10 +20182,10 @@ theorem m190_w1a9_natF_pos {F : Type u} [OrderedField F] :
     exact OrderedField.lt_trans hprev (by
       have h1 : (0 : F) + m190_w1a9_natF (n + 1) < (1 : F) + m190_w1a9_natF (n + 1) :=
         w1a9_add_lt_add_right OrderedField.zero_lt_one _
-      rw [OrderedField.zero_add, OrderedField.add_comm (1 : F)] at h1
+      rw [zero_add, add_comm (1 : F)] at h1
       exact h1)
 
-theorem m190_w1a9_map_natMul {F : Type u} [OrderedField F]
+private theorem m190_w1a9_map_natMul {F : Type u} [OrderedField F]
     (Φ : m190_w1a9_ExponentialCarrierMap F) (u : F) :
     ∀ n : Nat, Φ.toFun (m190_w1a9_natF n * u) = m190_w1a9_powF (Φ.toFun u) n
   | 0 => by
@@ -20193,21 +20193,21 @@ theorem m190_w1a9_map_natMul {F : Type u} [OrderedField F]
     rw [w1a9_zero_mul, Φ.map_zero]
   | n + 1 => by
     show Φ.toFun ((m190_w1a9_natF n + 1) * u) = m190_w1a9_powF (Φ.toFun u) n * Φ.toFun u
-    rw [OrderedField.right_distrib, OrderedField.one_mul, Φ.map_add,
+    rw [add_mul, one_mul, Φ.map_add,
         m190_w1a9_map_natMul Φ u n]
 
-theorem m190_w1a9_powF_pos {F : Type u} [OrderedField F]
+private theorem m190_w1a9_powF_pos {F : Type u} [OrderedField F]
     {b : F} (hb : (0 : F) < b) : ∀ n : Nat, (0 : F) < m190_w1a9_powF b n
   | 0 => OrderedField.zero_lt_one
   | n + 1 => OrderedField.mul_pos (m190_w1a9_powF_pos hb n) hb
 
-theorem m190_w1a9_powF_cube {F : Type u} [OrderedField F] (b : F) :
+private theorem m190_w1a9_powF_cube {F : Type u} [OrderedField F] (b : F) :
     ∀ n : Nat,
       m190_w1a9_powF b n * (m190_w1a9_powF b n * m190_w1a9_powF b n) =
         m190_w1a9_powF (b * (b * b)) n
   | 0 => by
     show (1 : F) * ((1 : F) * 1) = 1
-    rw [OrderedField.one_mul, OrderedField.one_mul]
+    rw [one_mul, one_mul]
   | n + 1 => by
     show (m190_w1a9_powF b n * b) *
            ((m190_w1a9_powF b n * b) * (m190_w1a9_powF b n * b)) =
@@ -20220,53 +20220,52 @@ theorem m190_w1a9_powF_cube {F : Type u} [OrderedField F] (b : F) :
 private theorem w1a9_one_le_natF_add_two {F : Type u} [OrderedField F] :
     ∀ m : Nat, (1 : F) ≤ m190_w1a9_natF (m + 2)
   | 0 => by
-    rw [OrderedField.le_def]
+    apply (le_iff_lt_or_eq (1 : F) (m190_w1a9_natF 2)).mpr
     left
     show (1 : F) < ((0 : F) + 1) + 1
-    rw [OrderedField.zero_add]
+    rw [zero_add]
     have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-    rwa [OrderedField.zero_add] at h1
+    rwa [zero_add] at h1
   | m + 1 => by
     have hprev : (1 : F) ≤ m190_w1a9_natF (m + 2) := w1a9_one_le_natF_add_two m
-    have hstep : m190_w1a9_natF (m + 2) < m190_w1a9_natF (m + 2) + 1 := by
+    have hstep : (m190_w1a9_natF (m + 2) : F) < m190_w1a9_natF (m + 2) + 1 := by
       have h1 : (0 : F) + m190_w1a9_natF (m + 2) < (1 : F) + m190_w1a9_natF (m + 2) :=
         w1a9_add_lt_add_right OrderedField.zero_lt_one _
-      rw [OrderedField.zero_add, OrderedField.add_comm (1 : F)] at h1
+      rw [zero_add, add_comm (1 : F)] at h1
       exact h1
-    rw [OrderedField.le_def]
-    exact Or.inl (w1a9_lt_of_le_of_lt hprev hstep)
+    exact (le_iff_lt_or_eq (1 : F) (m190_w1a9_natF (m + 3))).mpr
+      (Or.inl (w1a9_lt_of_le_of_lt hprev hstep))
 
-theorem m190_w1a9_natF_le_pow_pred {F : Type u} [OrderedField F]
+private theorem m190_w1a9_natF_le_pow_pred {F : Type u} [OrderedField F]
     {r : F} (hr : (2 : F) ≤ r) :
     ∀ m : Nat, m190_w1a9_natF (m + 2) ≤ m190_w1a9_powF r (m + 1)
   | 0 => by
     show ((0 : F) + 1) + 1 ≤ (1 : F) * r
-    rw [OrderedField.zero_add, OrderedField.one_mul]
+    rw [zero_add, one_mul]
     exact hr
   | m + 1 => by
     have ih : m190_w1a9_natF (m + 2) ≤ m190_w1a9_powF r (m + 1) :=
       m190_w1a9_natF_le_pow_pred hr m
     have h1le : (1 : F) ≤ m190_w1a9_natF (m + 2) := w1a9_one_le_natF_add_two m
     have h2pos : (0 : F) ≤ (2 : F) :=
-      OrderedField.le_def (0 : F) 2 |>.2 (Or.inl (OrderedField.lt_trans OrderedField.zero_lt_one (by
+      le_iff_lt_or_eq (0 : F) 2 |>.2 (Or.inl (OrderedField.lt_trans OrderedField.zero_lt_one (by
         have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-        rwa [OrderedField.zero_add] at h1)))
+        rwa [zero_add] at h1)))
     have hpow_nn : (0 : F) ≤ m190_w1a9_powF r (m + 1) :=
-      OrderedField.le_def (0 : F) _ |>.2 (Or.inl (m190_w1a9_powF_pos
+      le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (m190_w1a9_powF_pos
         (w1a9_lt_of_lt_of_le (OrderedField.lt_trans OrderedField.zero_lt_one (by
           have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-          rwa [OrderedField.zero_add] at h1)) hr) (m + 1)))
+          rwa [zero_add] at h1)) hr) (m + 1)))
     have hstep1 : m190_w1a9_natF (m + 2) + 1 ≤ m190_w1a9_natF (m + 2) * (2 : F) := by
-      have hsum : m190_w1a9_natF (m + 2) + 1 ≤ m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) :=
-        OrderedField.le_def _ _ |>.2 (by
-          rw [OrderedField.le_def] at h1le
-          cases h1le with
+      have hsum : (m190_w1a9_natF (m + 2) : F) + 1 ≤ m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) :=
+        (le_iff_lt_or_eq ((m190_w1a9_natF (m + 2) : F) + 1) ((m190_w1a9_natF (m + 2) : F) + m190_w1a9_natF (m + 2))).2 (by
+          cases (le_iff_lt_or_eq (1 : F) (m190_w1a9_natF (m + 2))).mp h1le with
           | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt _)
           | inr heq => exact Or.inr (by rw [heq]))
       have htwo : m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) = m190_w1a9_natF (m + 2) * (2 : F) := by
         show m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) =
              m190_w1a9_natF (m + 2) * ((1 : F) + 1)
-        rw [OrderedField.left_distrib, OrderedField.mul_one]
+        rw [mul_add, mul_one]
       rwa [htwo] at hsum
     have hstep2 : m190_w1a9_natF (m + 2) * (2 : F) ≤ m190_w1a9_powF r (m + 1) * (2 : F) :=
       w1a9_mul_le_mul_of_nonneg_right ih h2pos
@@ -20274,12 +20273,12 @@ theorem m190_w1a9_natF_le_pow_pred {F : Type u} [OrderedField F]
       w1a9_mul_le_mul_of_nonneg_left hr hpow_nn
     exact w1a9_le_trans hstep1 (w1a9_le_trans hstep2 hstep3)
 
-theorem m190_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField F]
+private theorem m190_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField F]
     {r : F} (hr : (2 : F) < r) :
     ∀ m : Nat, m190_w1a9_natF (m + 2) < m190_w1a9_powF r (m + 1)
   | 0 => by
     show ((0 : F) + 1) + 1 < (1 : F) * r
-    rw [OrderedField.zero_add, OrderedField.one_mul]
+    rw [zero_add, one_mul]
     exact hr
   | m + 1 => by
     have ih : m190_w1a9_natF (m + 2) < m190_w1a9_powF r (m + 1) :=
@@ -20288,20 +20287,19 @@ theorem m190_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField F]
     have h2pos : (0 : F) < (2 : F) :=
       OrderedField.lt_trans OrderedField.zero_lt_one (by
         have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-        rwa [OrderedField.zero_add] at h1)
+        rwa [zero_add] at h1)
     have hrpos : (0 : F) < r := OrderedField.lt_trans h2pos hr
     have hpow_pos : (0 : F) < m190_w1a9_powF r (m + 1) := m190_w1a9_powF_pos hrpos (m + 1)
     have hstep1 : m190_w1a9_natF (m + 2) + 1 ≤ m190_w1a9_natF (m + 2) * (2 : F) := by
-      have hsum : m190_w1a9_natF (m + 2) + 1 ≤ m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) :=
-        OrderedField.le_def _ _ |>.2 (by
-          rw [OrderedField.le_def] at h1le
-          cases h1le with
+      have hsum : (m190_w1a9_natF (m + 2) : F) + 1 ≤ m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) :=
+        (le_iff_lt_or_eq ((m190_w1a9_natF (m + 2) : F) + 1) ((m190_w1a9_natF (m + 2) : F) + m190_w1a9_natF (m + 2))).2 (by
+          cases (le_iff_lt_or_eq (1 : F) (m190_w1a9_natF (m + 2))).mp h1le with
           | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt _)
           | inr heq => exact Or.inr (by rw [heq]))
       have htwo : m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) = m190_w1a9_natF (m + 2) * (2 : F) := by
         show m190_w1a9_natF (m + 2) + m190_w1a9_natF (m + 2) =
              m190_w1a9_natF (m + 2) * ((1 : F) + 1)
-        rw [OrderedField.left_distrib, OrderedField.mul_one]
+        rw [mul_add, mul_one]
       rwa [htwo] at hsum
     have hstep2 : m190_w1a9_natF (m + 2) * (2 : F) < m190_w1a9_powF r (m + 1) * (2 : F) :=
       w1a9_mul_lt_mul_of_pos_right ih h2pos
@@ -20345,13 +20343,13 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
   have h2pos : (0 : F) < (2 : F) :=
     OrderedField.lt_trans OrderedField.zero_lt_one (by
       have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-      rwa [OrderedField.zero_add] at h1)
+      rwa [zero_add] at h1)
   have hu_pos : (0 : F) < u := w1a9_div_pos hVc (OrderedField.mul_pos h2pos hVT)
   have hexp_gt_one : (1 : F) < exp_half := Φ.gt_one_of_pos u hu_pos
   have hexp_pos : (0 : F) < exp_half := OrderedField.lt_trans OrderedField.zero_lt_one hexp_gt_one
   have hr_pos : (0 : F) < r := OrderedField.mul_pos hexp_pos (OrderedField.mul_pos hexp_pos hexp_pos)
   have hN_pos : (0 : F) < m190_w1a9_natF N := m190_w1a9_natF_pos (m + 1)
-  have hN_ne : m190_w1a9_natF N ≠ 0 := w1a9_ne_zero_of_pos hN_pos
+  have hN_ne : (m190_w1a9_natF N : F) ≠ 0 := w1a9_ne_zero_of_pos hN_pos
   have hK_pos : (0 : F) < C_A * (n_i * (n_i * n_i)) :=
     OrderedField.mul_pos hCA (OrderedField.mul_pos hni (OrderedField.mul_pos hni hni))
   have hKr_pos : (0 : F) < (C_A * (n_i * (n_i * n_i))) * r := OrderedField.mul_pos hK_pos hr_pos
@@ -20361,7 +20359,7 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
          n_i * m190_w1a9_powF (Φ.toFun (V_cell / ((2 : F) * V_T))) N
     have hdiv : (m190_w1a9_natF N * V_cell) / ((2 : F) * V_T) =
         m190_w1a9_natF N * (V_cell / ((2 : F) * V_T)) := by
-      rw [OrderedField.div_def, OrderedField.div_def, OrderedField.mul_assoc]
+      rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
     rw [hdiv, m190_w1a9_map_natMul Φ (V_cell / ((2 : F) * V_T)) N]
   have h_Rsingle : R_single = (C_A * (n_i * (n_i * n_i))) * m190_w1a9_powF r N := by
     show C_A * (n_single * (n_single * n_single)) =
@@ -20370,18 +20368,18 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
         w1a9_mul_four_mid n_i (m190_w1a9_powF exp_half N) n_i (m190_w1a9_powF exp_half N),
         w1a9_mul_four_mid n_i (m190_w1a9_powF exp_half N) (n_i * n_i)
           (m190_w1a9_powF exp_half N * m190_w1a9_powF exp_half N),
-        m190_w1a9_powF_cube exp_half N, OrderedField.mul_assoc]
+        m190_w1a9_powF_cube exp_half N, ← mul_assoc C_A (n_i * (n_i * n_i))]
   have h_pow_split : m190_w1a9_powF r N = m190_w1a9_powF r (m + 1) * r := rfl
+  have h_Rtandem_assoc : R_tandem = (m190_w1a9_natF N : F) * ((C_A * (n_i * (n_i * n_i))) * r) := by
+    show (m190_w1a9_natF N : F) * (C_A * ((n_i * (n_i * n_i)) * r)) = _
+    rw [← mul_assoc C_A (n_i * (n_i * n_i)) r]
   have h_ratio : R_single / R_tandem = m190_w1a9_powF r (m + 1) / m190_w1a9_natF N := by
-    rw [h_Rsingle, h_pow_split]
-    show ((C_A * (n_i * (n_i * n_i))) * (m190_w1a9_powF r (m + 1) * r)) /
-           (m190_w1a9_natF N * ((C_A * (n_i * (n_i * n_i))) * r)) =
-         m190_w1a9_powF r (m + 1) / m190_w1a9_natF N
+    rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
     have hnum : (C_A * (n_i * (n_i * n_i))) * (m190_w1a9_powF r (m + 1) * r) =
         m190_w1a9_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) := by
-      rw [← OrderedField.mul_assoc,
-          OrderedField.mul_comm (C_A * (n_i * (n_i * n_i))) (m190_w1a9_powF r (m + 1)),
-          OrderedField.mul_assoc]
+      rw [← mul_assoc,
+          mul_comm (C_A * (n_i * (n_i * n_i))) (m190_w1a9_powF r (m + 1)),
+          mul_assoc]
     have hden : m190_w1a9_natF N * ((C_A * (n_i * (n_i * n_i))) * r) =
         m190_w1a9_natF N * ((C_A * (n_i * (n_i * n_i))) * r) := rfl
     rw [hnum, hden]
@@ -20396,33 +20394,33 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
             have h1 : (m190_w1a9_natF N * ((C_A * (n_i * (n_i * n_i))) * r)) /
                 ((C_A * (n_i * (n_i * n_i))) * r) = (0 : F) / ((C_A * (n_i * (n_i * n_i))) * r) := by
               rw [h]
-            rw [w1a9_mul_div_cancel_right hKr_ne, OrderedField.div_def, w1a9_zero_mul] at h1
+            rw [w1a9_mul_div_cancel_right hKr_ne, div_eq_mul_inv, w1a9_zero_mul] at h1
             exact hN_ne h1) hKr_ne).symm
       _ = m190_w1a9_powF r (m + 1) / m190_w1a9_natF N := by
           rw [w1a9_mul_div_cancel_right hKr_ne, w1a9_mul_div_cancel_right hKr_ne]
   have h_le : R_tandem ≤ R_single := by
-    rw [h_Rsingle, h_pow_split]
+    rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
     have hcore : m190_w1a9_natF N ≤ m190_w1a9_powF r (m + 1) :=
       m190_w1a9_natF_le_pow_pred hbias m
     have hscaled := w1a9_mul_le_mul_of_nonneg_right hcore
-      (OrderedField.le_def (0 : F) _ |>.2 (Or.inl hKr_pos))
+      (le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl hKr_pos))
     have hrhs : m190_w1a9_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
         (C_A * (n_i * (n_i * n_i))) * (m190_w1a9_powF r (m + 1) * r) := by
-      rw [← OrderedField.mul_assoc,
-          OrderedField.mul_comm (m190_w1a9_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
-          OrderedField.mul_assoc]
+      rw [← mul_assoc,
+          mul_comm (m190_w1a9_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
+          mul_assoc]
     rwa [hrhs] at hscaled
   have h_lt : (2 : F) < r → R_tandem < R_single := by
     intro hr2
-    rw [h_Rsingle, h_pow_split]
+    rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
     have hcore : m190_w1a9_natF N < m190_w1a9_powF r (m + 1) :=
       m190_w1a9_natF_lt_pow_pred_of_two_lt hr2 m
     have hscaled := w1a9_mul_lt_mul_of_pos_right hcore hKr_pos
     have hrhs : m190_w1a9_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
         (C_A * (n_i * (n_i * n_i))) * (m190_w1a9_powF r (m + 1) * r) := by
-      rw [← OrderedField.mul_assoc,
-          OrderedField.mul_comm (m190_w1a9_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
-          OrderedField.mul_assoc]
+      rw [← mul_assoc,
+          mul_comm (m190_w1a9_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
+          mul_assoc]
     rwa [hrhs] at hscaled
   exact ⟨hexp_gt_one, h_nsingle, h_Rsingle, h_ratio, h_le, h_lt⟩
 
@@ -20464,20 +20462,20 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     {F : Type u} [OrderedField F]
     (ω τ_z τ_p : F) (hτp : (0 : F) < τ_p) (hτpz : τ_p < τ_z) :
     let Dp := (1 : F) + sq ω * sq τ_p
-    let Dz := (1 : F) + sq ω * sq τ_z
     let H := m190_w1a9_leadLagH ω τ_z τ_p
     let reN := (1 : F) + sq ω * (τ_z * τ_p)
     let imN := ω * (τ_z - τ_p)
     let dReN := ((2 : F) * ω) * (τ_z * τ_p)
     let dImN := τ_z - τ_p
     let W := reN * dImN - imN * dReN
-    (-(OrderedField.inv τ_p) < (0 : F)) ∧
+    (-(inv τ_p) < (0 : F)) ∧
     (H = ⟨reN / Dp, imN / Dp⟩) ∧
     (-(W / (sq reN + sq imN)) = m190_w1a9_leadLagGroupDelay ω τ_z τ_p) ∧
     (m190_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F)) ∧
     (m190_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔ sq ω < (1 : F) / (τ_z * τ_p)) ∧
     (ω ≠ 0 → (1 : F) < ComplexExt.normSq H ∧ ComplexExt.normSq H < sq (τ_z / τ_p)) := by
-  intro Dp Dz H reN imN dReN dImN W
+  intro Dp H reN imN dReN dImN W
+  let Dz : F := (1 : F) + sq ω * sq τ_z
   have hτz : (0 : F) < τ_z := OrderedField.lt_trans hτp hτpz
   have hτp_ne : τ_p ≠ 0 := w1a9_ne_zero_of_pos hτp
   have hτz_ne : τ_z ≠ 0 := w1a9_ne_zero_of_pos hτz
@@ -20485,13 +20483,13 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
   have hτzp_ne : τ_z * τ_p ≠ 0 := w1a9_ne_zero_of_pos hτzp_pos
   have hsub_pos : (0 : F) < τ_z - τ_p := w1a9_sub_pos_of_lt hτpz
   have hDp_pos : (0 : F) < Dp :=
-    w1a9_one_add_pos_of_nonneg (OrderedField.le_def (0 : F) _ |>.2 (by
-      cases OrderedField.le_def (0 : F) (sq ω) |>.1 (w1a9_sq_nonneg ω) with
+    w1a9_one_add_pos_of_nonneg (le_iff_lt_or_eq (0 : F) _ |>.2 (by
+      cases le_iff_lt_or_eq (0 : F) (sq ω) |>.1 (w1a9_sq_nonneg ω) with
       | inl hωp => exact Or.inl (OrderedField.mul_pos hωp (OrderedField.mul_pos hτp hτp))
       | inr hω0 => exact Or.inr (by rw [← hω0, w1a9_zero_mul])))
   have hDz_pos : (0 : F) < Dz :=
-    w1a9_one_add_pos_of_nonneg (OrderedField.le_def (0 : F) _ |>.2 (by
-      cases OrderedField.le_def (0 : F) (sq ω) |>.1 (w1a9_sq_nonneg ω) with
+    w1a9_one_add_pos_of_nonneg (le_iff_lt_or_eq (0 : F) _ |>.2 (by
+      cases le_iff_lt_or_eq (0 : F) (sq ω) |>.1 (w1a9_sq_nonneg ω) with
       | inl hωp => exact Or.inl (OrderedField.mul_pos hωp (OrderedField.mul_pos hτz hτz))
       | inr hω0 => exact Or.inr (by rw [← hω0, w1a9_zero_mul])))
   have hDp_ne : Dp ≠ 0 := w1a9_ne_zero_of_pos hDp_pos
@@ -20499,24 +20497,24 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
   have hDpDz_pos : (0 : F) < Dp * Dz := OrderedField.mul_pos hDp_pos hDz_pos
   have hDpDz_ne : Dp * Dz ≠ 0 := w1a9_ne_zero_of_pos hDpDz_pos
   -- (1) Hurwitz strict LHP pole
-  have h_pole : -(OrderedField.inv τ_p) < (0 : F) := by
-    have hinv : (0 : F) < OrderedField.inv τ_p := w1a9_inv_pos hτp
-    have h1 : (0 : F) + (-(OrderedField.inv τ_p)) < OrderedField.inv τ_p + (-(OrderedField.inv τ_p)) :=
-      w1a9_add_lt_add_right hinv (-(OrderedField.inv τ_p))
-    rwa [OrderedField.zero_add, OrderedField.add_neg_cancel] at h1
+  have h_pole : -(inv τ_p) < (0 : F) := by
+    have hinv : (0 : F) < inv τ_p := w1a9_inv_pos hτp
+    have h1 : (0 : F) + (-(inv τ_p)) < inv τ_p + (-(inv τ_p)) :=
+      w1a9_add_lt_add_right hinv (-(inv τ_p))
+    rwa [zero_add, add_neg_cancel] at h1
   -- (2) Exact complex division
   have hden_ns : ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p) = Dp := by
     unfold ComplexExt.normSq m190_w1a9_leadLagDen
-    rw [show sq (1 : F) = (1 : F) by unfold sq; exact OrderedField.mul_one 1, w1a9_sq_mul]
+    rw [show sq (1 : F) = (1 : F) by unfold sq; exact mul_one 1, w1a9_sq_mul]
   have h_H : H = ⟨reN / Dp, imN / Dp⟩ := by
     apply ComplexExt.ext
     · show (1 : F) * ((1 : F) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) -
            (ω * τ_z) * ((-(ω * τ_p)) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) =
            reN / Dp
-      rw [hden_ns, OrderedField.one_mul, OrderedField.sub_def,
-          OrderedField.div_def, OrderedField.div_def, OrderedField.div_def,
-          ← OrderedField.mul_assoc, w1a9_mul_neg, w1a9_neg_mul, w1a9_neg_neg,
-          ← OrderedField.right_distrib]
+      rw [hden_ns, one_mul, sub_eq_add_neg,
+          div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
+          ← mul_assoc, w1a9_mul_neg, w1a9_neg_mul, w1a9_neg_neg,
+          ← add_mul]
       congr 1
       show (1 : F) + (ω * τ_z) * (ω * τ_p) = (1 : F) + sq ω * (τ_z * τ_p)
       rw [w1a9_mul_four_mid ω τ_z ω τ_p]
@@ -20524,171 +20522,153 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     · show (1 : F) * ((-(ω * τ_p)) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) +
            (ω * τ_z) * ((1 : F) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) =
            imN / Dp
-      rw [hden_ns, OrderedField.one_mul, OrderedField.div_def, OrderedField.div_def,
-          OrderedField.div_def, ← OrderedField.mul_assoc, OrderedField.mul_one,
-          ← OrderedField.right_distrib, OrderedField.add_comm]
+      rw [hden_ns, one_mul, div_eq_mul_inv, div_eq_mul_inv,
+          div_eq_mul_inv, ← mul_assoc, mul_one,
+          ← add_mul, add_comm]
       congr 1
       show ω * τ_z + (-(ω * τ_p)) = ω * (τ_z - τ_p)
-      rw [OrderedField.sub_def, OrderedField.left_distrib, w1a9_mul_neg]
+      rw [sub_eq_add_neg, mul_add, w1a9_mul_neg]
   -- (3) Exact Wronskian-to-group-delay identity
   have h_ns_eq : sq reN + sq imN = Dp * Dz := by
     have h2 : ∀ a : F, (2 : F) * a = a + a := fun a => by
       show ((1 : F) + 1) * a = a + a
-      rw [OrderedField.right_distrib, OrderedField.one_mul]
+      rw [add_mul, one_mul]
     have hsq_re : sq reN =
         ((1 : F) + (2 : F) * (sq ω * (τ_z * τ_p))) + sq (sq ω) * (sq τ_z * sq τ_p) := by
-      show ((1 : F) + sq ω * (τ_z * τ_p)) * ((1 : F) + sq ω * (τ_z * τ_p)) = _
-      rw [OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
-          OrderedField.one_mul, OrderedField.mul_one, OrderedField.mul_one,
-          OrderedField.add_assoc (1 : F), ← OrderedField.add_assoc (sq ω * (τ_z * τ_p)),
-          ← h2 (sq ω * (τ_z * τ_p)), w1a9_sq_mul (sq ω) (τ_z * τ_p), w1a9_sq_mul τ_z τ_p,
-          ← OrderedField.add_assoc]
-      rfl
+      let u := sq ω * (τ_z * τ_p)
+      calc sq ((1 : F) + u)
+          = ((1 : F) + u) * ((1 : F) + u) := rfl
+        _ = ((1 : F) * 1 + u * 1) + ((1 : F) * u + u * u) := by rw [mul_add, add_mul, add_mul]
+        _ = ((1 : F) + u) + (u + sq u) := by rw [mul_one, mul_one, one_mul]; rfl
+        _ = ((1 : F) + (u + u)) + sq u := by rw [add_assoc (1 : F) u (u + sq u), ← add_assoc u u (sq u), ← add_assoc]
+        _ = ((1 : F) + (2 : F) * u) + sq (sq ω) * (sq τ_z * sq τ_p) := by
+              rw [← h2 u, w1a9_sq_mul (sq ω) (τ_z * τ_p), w1a9_sq_mul τ_z τ_p]
     have hsq_im : sq imN =
-        (sq ω * sq τ_z + (-(2 : F) * (sq ω * (τ_z * τ_p)))) + sq ω * sq τ_p := by
+        (sq ω * sq τ_z + (-((2 : F) * (sq ω * (τ_z * τ_p))))) + sq ω * sq τ_p := by
       show (ω * (τ_z - τ_p)) * (ω * (τ_z - τ_p)) = _
       rw [w1a9_mul_four_mid ω (τ_z - τ_p) ω (τ_z - τ_p)]
       have hdiff : (τ_z - τ_p) * (τ_z - τ_p) =
-          (sq τ_z + (-(2 : F) * (τ_z * τ_p))) + sq τ_p := by
-        rw [OrderedField.sub_def, OrderedField.left_distrib, OrderedField.right_distrib,
-            OrderedField.right_distrib, w1a9_neg_mul, w1a9_mul_neg, w1a9_neg_mul_neg,
-            OrderedField.mul_comm τ_p τ_z, OrderedField.add_assoc (τ_z * τ_z),
-            ← OrderedField.add_assoc (-(τ_z * τ_p)), w1a9_neg_mul,
-            ← OrderedField.add_assoc]
+          (sq τ_z + (-((2 : F) * (τ_z * τ_p)))) + sq τ_p := by
+        rw [sub_eq_add_neg, mul_add, add_mul,
+            add_mul, w1a9_neg_mul, w1a9_mul_neg, w1a9_neg_mul_neg,
+            mul_comm τ_p τ_z, add_assoc (τ_z * τ_z),
+            ← add_assoc (-(τ_z * τ_p)),
+            ← add_assoc]
         congr 1; congr 1
         rw [h2 (τ_z * τ_p), w1a9_neg_add]
-      rw [show ω * ω = sq ω from rfl, hdiff, OrderedField.left_distrib, OrderedField.left_distrib,
-          w1a9_mul_neg, w1a9_neg_mul]
-      congr 1; congr 1
-      rw [← OrderedField.mul_assoc, OrderedField.mul_comm (sq ω) (2 : F), OrderedField.mul_assoc]
+      rw [show ω * ω = sq ω from rfl, hdiff, mul_add, mul_add, w1a9_mul_neg]
+      congr 1; congr 1; congr 1
+      rw [← mul_assoc, mul_comm (sq ω) (2 : F), mul_assoc]
     have hcancel :
-        ((1 : F) + (2 : F) * (sq ω * (τ_z * τ_p))) + (sq ω * sq τ_z + (-(2 : F) * (sq ω * (τ_z * τ_p)))) =
+        ((1 : F) + (2 : F) * (sq ω * (τ_z * τ_p))) + (sq ω * sq τ_z + (-((2 : F) * (sq ω * (τ_z * τ_p))))) =
         (1 : F) + sq ω * sq τ_z := by
-      rw [OrderedField.add_comm (sq ω * sq τ_z),
-          OrderedField.add_assoc (1 : F),
-          ← OrderedField.add_assoc ((2 : F) * (sq ω * (τ_z * τ_p))),
-          w1a9_neg_mul, OrderedField.add_neg_cancel, OrderedField.zero_add]
+      rw [add_comm (sq ω * sq τ_z),
+          add_assoc (1 : F),
+          ← add_assoc ((2 : F) * (sq ω * (τ_z * τ_p))),
+          add_neg_cancel, zero_add]
     rw [hsq_re, hsq_im]
     calc (((1 : F) + (2 : F) * (sq ω * (τ_z * τ_p))) + sq (sq ω) * (sq τ_z * sq τ_p)) +
-           ((sq ω * sq τ_z + (-(2 : F) * (sq ω * (τ_z * τ_p)))) + sq ω * sq τ_p)
+           ((sq ω * sq τ_z + (-((2 : F) * (sq ω * (τ_z * τ_p))))) + sq ω * sq τ_p)
       _ = (((1 : F) + (2 : F) * (sq ω * (τ_z * τ_p))) +
-             (sq ω * sq τ_z + (-(2 : F) * (sq ω * (τ_z * τ_p))))) +
-          (sq (sq ω) * (sq τ_z * sq τ_p) + sq ω * sq τ_p) := by
-          rw [OrderedField.add_assoc, OrderedField.add_assoc,
-              ← OrderedField.add_assoc (sq (sq ω) * (sq τ_z * sq τ_p)),
-              OrderedField.add_comm (sq (sq ω) * (sq τ_z * sq τ_p)),
-              OrderedField.add_assoc, ← OrderedField.add_assoc]
+             (sq ω * sq τ_z + (-((2 : F) * (sq ω * (τ_z * τ_p)))))) +
+          (sq (sq ω) * (sq τ_z * sq τ_p) + sq ω * sq τ_p) :=
+          add_add_add_comm _ _ _ _
       _ = ((1 : F) + sq ω * sq τ_z) + (sq ω * sq τ_p + sq (sq ω) * (sq τ_z * sq τ_p)) := by
-          rw [hcancel, OrderedField.add_comm (sq (sq ω) * (sq τ_z * sq τ_p))]
+          rw [hcancel, add_comm (sq (sq ω) * (sq τ_z * sq τ_p))]
       _ = ((1 : F) + sq ω * sq τ_p) * ((1 : F) + sq ω * sq τ_z) := by
           symm
-          rw [OrderedField.right_distrib, OrderedField.one_mul,
-              OrderedField.left_distrib (sq ω * sq τ_p), OrderedField.mul_one,
+          rw [add_mul, one_mul,
+              mul_add (sq ω * sq τ_p), mul_one,
               w1a9_mul_four_mid (sq ω) (sq τ_p) (sq ω) (sq τ_z),
-              OrderedField.mul_comm (sq τ_p) (sq τ_z)]
+              mul_comm (sq τ_p) (sq τ_z)]
+          rfl
   have h_W_eq : W = (τ_z - τ_p) * ((1 : F) - sq ω * (τ_z * τ_p)) := by
     have h2 : ∀ a : F, (2 : F) * a = a + a := fun a => by
       show ((1 : F) + 1) * a = a + a
-      rw [OrderedField.right_distrib, OrderedField.one_mul]
+      rw [add_mul, one_mul]
     have hterm : imN * dReN = (τ_z - τ_p) * ((2 : F) * (sq ω * (τ_z * τ_p))) := by
       show (ω * (τ_z - τ_p)) * (((2 : F) * ω) * (τ_z * τ_p)) = _
       calc (ω * (τ_z - τ_p)) * (((2 : F) * ω) * (τ_z * τ_p))
         _ = (τ_z - τ_p) * (ω * (((2 : F) * ω) * (τ_z * τ_p))) := by
-            rw [OrderedField.mul_comm ω (τ_z - τ_p), OrderedField.mul_assoc]
+            rw [mul_comm ω (τ_z - τ_p), mul_assoc]
         _ = (τ_z - τ_p) * ((ω * ((2 : F) * ω)) * (τ_z * τ_p)) := by
-            rw [← OrderedField.mul_assoc ω ((2 : F) * ω) (τ_z * τ_p)]
+            rw [← mul_assoc ω ((2 : F) * ω) (τ_z * τ_p)]
         _ = (τ_z - τ_p) * (((2 : F) * sq ω) * (τ_z * τ_p)) := by
-            congr 2; rw [← OrderedField.mul_assoc, OrderedField.mul_comm ω (2 : F),
-                         OrderedField.mul_assoc]; rfl
+            congr 2; rw [← mul_assoc, mul_comm ω (2 : F),
+                         mul_assoc]; rfl
         _ = (τ_z - τ_p) * ((2 : F) * (sq ω * (τ_z * τ_p))) := by
-            rw [OrderedField.mul_assoc]
+            rw [mul_assoc]
     show reN * (τ_z - τ_p) - imN * dReN = _
-    rw [OrderedField.mul_comm reN (τ_z - τ_p), hterm,
-        OrderedField.sub_def, ← w1a9_mul_neg, ← OrderedField.left_distrib,
-        ← OrderedField.sub_def]
+    rw [mul_comm reN (τ_z - τ_p), hterm,
+        sub_eq_add_neg, ← w1a9_mul_neg, ← mul_add,
+        ← sub_eq_add_neg]
     congr 1
     show ((1 : F) + sq ω * (τ_z * τ_p)) - (2 : F) * (sq ω * (τ_z * τ_p)) =
          (1 : F) - sq ω * (τ_z * τ_p)
-    rw [OrderedField.sub_def, OrderedField.sub_def, h2 (sq ω * (τ_z * τ_p)),
-        w1a9_neg_add, OrderedField.add_assoc (1 : F),
-        ← OrderedField.add_assoc (sq ω * (τ_z * τ_p)),
-        OrderedField.add_neg_cancel, OrderedField.zero_add]
+    rw [sub_eq_add_neg, sub_eq_add_neg, h2 (sq ω * (τ_z * τ_p)),
+        w1a9_neg_add, add_assoc (1 : F),
+        ← add_assoc (sq ω * (τ_z * τ_p)),
+        add_neg_cancel, zero_add]
   have h_tau_diff : τ_z / Dz - τ_p / Dp = W / (Dp * Dz) := by
     have h1 : τ_z / Dz = (τ_z * Dp) / (Dp * Dz) := by
-      rw [OrderedField.mul_comm Dp Dz]
-      exact (w1a9_mul_div_cancel_right hDp_ne).symm ▸ by
-        rw [OrderedField.div_def, OrderedField.div_def,
-            w1a9_inv_mul_inv hDz_ne hDp_ne,
-            w1a9_mul_four_mid τ_z Dp (OrderedField.inv Dz) (OrderedField.inv Dp),
-            OrderedField.mul_inv_cancel hDp_ne, OrderedField.mul_one]
+      symm
+      rw [mul_comm Dp Dz, div_eq_mul_inv, div_eq_mul_inv,
+          w1a9_inv_mul_inv hDz_ne hDp_ne,
+          w1a9_mul_four_mid τ_z Dp (inv Dz) (inv Dp),
+          mul_inv_cancel hDp_ne, mul_one]
     have h2 : τ_p / Dp = (τ_p * Dz) / (Dp * Dz) := by
-      rw [OrderedField.div_def, OrderedField.div_def,
+      rw [div_eq_mul_inv, div_eq_mul_inv,
           w1a9_inv_mul_inv hDp_ne hDz_ne,
-          w1a9_mul_four_mid τ_p Dz (OrderedField.inv Dp) (OrderedField.inv Dz),
-          OrderedField.mul_inv_cancel hDz_ne, OrderedField.mul_one]
+          w1a9_mul_four_mid τ_p Dz (inv Dp) (inv Dz),
+          mul_inv_cancel hDz_ne, mul_one]
     have hnum : τ_z * Dp - τ_p * Dz = (τ_z - τ_p) * ((1 : F) - sq ω * (τ_z * τ_p)) := by
       show τ_z * ((1 : F) + sq ω * sq τ_p) - τ_p * ((1 : F) + sq ω * sq τ_z) = _
-      rw [OrderedField.left_distrib, OrderedField.left_distrib,
-          OrderedField.mul_one, OrderedField.mul_one,
-          OrderedField.sub_def, w1a9_neg_add,
-          OrderedField.add_assoc τ_z, ← OrderedField.add_assoc (τ_z * (sq ω * sq τ_p)),
-          OrderedField.add_comm (τ_z * (sq ω * sq τ_p)) (-τ_p),
-          OrderedField.add_assoc (-τ_p), ← OrderedField.add_assoc τ_z (-τ_p),
-          ← OrderedField.sub_def τ_z τ_p]
+      rw [mul_add, mul_add,
+          mul_one, mul_one,
+          sub_eq_add_neg, w1a9_neg_add,
+          add_assoc τ_z, ← add_assoc (τ_z * (sq ω * sq τ_p)),
+          add_comm (τ_z * (sq ω * sq τ_p)) (-τ_p),
+          add_assoc (-τ_p), ← add_assoc τ_z (-τ_p),
+          ← sub_eq_add_neg τ_z τ_p]
       have hmid : τ_z * (sq ω * sq τ_p) + (-(τ_p * (sq ω * sq τ_z))) =
           -((τ_z - τ_p) * (sq ω * (τ_z * τ_p))) := by
         have ht1 : τ_z * (sq ω * sq τ_p) = τ_p * (sq ω * (τ_z * τ_p)) := by
           unfold sq
-          calc τ_z * ((ω * ω) * (τ_p * τ_p))
-            _ = (τ_z * τ_p) * ((ω * ω) * τ_p) := by
-                rw [OrderedField.mul_comm τ_z ((ω * ω) * (τ_p * τ_p)),
-                    OrderedField.mul_assoc (ω * ω) (τ_p * τ_p) τ_z,
-                    OrderedField.mul_assoc τ_p τ_p τ_z,
-                    OrderedField.mul_comm τ_p (τ_p * τ_z),
-                    OrderedField.mul_comm (ω * ω), OrderedField.mul_assoc,
-                    OrderedField.mul_comm τ_p τ_z, OrderedField.mul_assoc]
-                rw [OrderedField.mul_comm ((ω * ω) * τ_p) (τ_p * τ_z)]
-            _ = τ_p * ((ω * ω) * (τ_z * τ_p)) := by
-                rw [OrderedField.mul_comm (τ_z * τ_p),
-                    ← OrderedField.mul_assoc (ω * ω) τ_p (τ_z * τ_p),
-                    OrderedField.mul_comm (ω * ω) τ_p, OrderedField.mul_assoc]
+          rw [← mul_assoc τ_z (ω * ω), mul_comm τ_z (ω * ω),
+              mul_assoc (ω * ω) τ_z (τ_p * τ_p), ← mul_assoc τ_z τ_p τ_p,
+              mul_comm (τ_z * τ_p) τ_p, ← mul_assoc (ω * ω) τ_p,
+              mul_comm (ω * ω) τ_p, mul_assoc τ_p (ω * ω)]
         have ht2 : τ_p * (sq ω * sq τ_z) = τ_z * (sq ω * (τ_z * τ_p)) := by
           unfold sq
-          calc τ_p * ((ω * ω) * (τ_z * τ_z))
-            _ = (τ_z * τ_p) * ((ω * ω) * τ_z) := by
-                rw [OrderedField.mul_comm τ_p ((ω * ω) * (τ_z * τ_z)),
-                    OrderedField.mul_assoc (ω * ω) (τ_z * τ_z) τ_p,
-                    OrderedField.mul_assoc τ_z τ_z τ_p,
-                    OrderedField.mul_comm (ω * ω), OrderedField.mul_assoc]
-            _ = τ_z * ((ω * ω) * (τ_z * τ_p)) := by
-                rw [OrderedField.mul_comm (τ_z * τ_p),
-                    ← OrderedField.mul_assoc (ω * ω) τ_z (τ_z * τ_p),
-                    OrderedField.mul_comm (ω * ω) τ_z, OrderedField.mul_assoc]
-        rw [ht1, ht2, OrderedField.sub_def, OrderedField.right_distrib,
-            w1a9_neg_mul, w1a9_neg_add, w1a9_neg_neg, OrderedField.add_comm]
-      rw [hmid, OrderedField.left_distrib, OrderedField.mul_one, w1a9_mul_neg,
-          OrderedField.sub_def]
-    rw [h1, h2, h_W_eq, ← hnum, OrderedField.sub_def, OrderedField.sub_def,
-        OrderedField.div_def, OrderedField.div_def, OrderedField.div_def,
-        ← w1a9_neg_mul, ← OrderedField.right_distrib]
+          rw [← mul_assoc τ_p (ω * ω), mul_comm τ_p (ω * ω),
+              mul_assoc (ω * ω) τ_p (τ_z * τ_z), mul_comm τ_p (τ_z * τ_z),
+              mul_assoc τ_z τ_z τ_p, ← mul_assoc (ω * ω) τ_z,
+              mul_comm (ω * ω) τ_z, mul_assoc τ_z (ω * ω)]
+        rw [ht1, ht2, sub_eq_add_neg, add_mul,
+            w1a9_neg_mul, w1a9_neg_add, w1a9_neg_neg, add_comm]
+      rw [hmid, sub_eq_add_neg (1 : F) (sq ω * (τ_z * τ_p)), mul_add (τ_z - τ_p), mul_one, w1a9_mul_neg]
+    rw [h1, h2, h_W_eq, ← hnum, sub_eq_add_neg, sub_eq_add_neg,
+        div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
+        ← w1a9_neg_mul, ← add_mul]
   have h_gd : -(W / (sq reN + sq imN)) = m190_w1a9_leadLagGroupDelay ω τ_z τ_p := by
     rw [h_ns_eq, ← h_tau_diff]
     unfold m190_w1a9_leadLagGroupDelay
-    rw [OrderedField.sub_def, OrderedField.sub_def, w1a9_neg_add, w1a9_neg_neg,
-        OrderedField.add_comm]
+    rw [sub_eq_add_neg, sub_eq_add_neg, w1a9_neg_add, w1a9_neg_neg,
+        add_comm]
   -- (4) DC negative group delay
   have h_dc : m190_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F) := by
     refine ⟨?_, ?_⟩
     · unfold m190_w1a9_leadLagGroupDelay
       have hsq0 : sq (0 : F) = 0 := w1a9_zero_mul 0
-      rw [hsq0, w1a9_zero_mul, w1a9_zero_mul, OrderedField.add_zero, OrderedField.add_zero,
-          OrderedField.div_def, OrderedField.div_def]
-      have hinv1 : OrderedField.inv (1 : F) = 1 := by
-        have h := OrderedField.mul_inv_cancel (w1a9_ne_zero_of_pos OrderedField.zero_lt_one)
-        rwa [OrderedField.one_mul] at h
-      rw [hinv1, OrderedField.mul_one, OrderedField.mul_one]
+      rw [hsq0, w1a9_zero_mul, w1a9_zero_mul, add_zero,
+          div_eq_mul_inv, div_eq_mul_inv]
+      have hinv1 : inv (1 : F) = 1 := by
+        have h1pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
+        have h := mul_inv_cancel (a := (1 : F)) (w1a9_ne_zero_of_pos h1pos)
+        rwa [one_mul] at h
+      rw [hinv1, mul_one, mul_one]
     · have h1 : τ_p + (-τ_z) < τ_z + (-τ_z) := w1a9_add_lt_add_right hτpz (-τ_z)
-      rwa [← OrderedField.sub_def, OrderedField.add_neg_cancel] at h1
+      rwa [← sub_eq_add_neg, add_neg_cancel] at h1
   -- (5) Exact finite NGD bandwidth: τ_g(ω) < 0 ↔ ω² < 1 / (τ_z * τ_p)
   have h_band : m190_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔
       sq ω < (1 : F) / (τ_z * τ_p) := by
@@ -20696,10 +20676,10 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     constructor
     · intro hneg
       have hpos : (0 : F) < W / (sq reN + sq imN) := by
-        have h1 : (0 : F) + W / (sq reN + sq imN) <
-            -(W / (sq reN + sq imN)) + W / (sq reN + sq imN) :=
-          w1a9_add_lt_add_right hneg _
-        rw [OrderedField.zero_add, OrderedField.neg_add_cancel] at h1
+        have h1 : -(W / (sq reN + sq imN)) + W / (sq reN + sq imN) <
+            (0 : F) + W / (sq reN + sq imN) :=
+          w1a9_add_lt_add_right hneg (W / (sq reN + sq imN))
+        rw [neg_add_cancel, zero_add] at h1
         exact h1
       rw [h_ns_eq, h_W_eq] at hpos
       have hmul : (0 : F) < (τ_z - τ_p) * ((1 : F) - sq ω * (τ_z * τ_p)) := by
@@ -20707,9 +20687,9 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
         rwa [w1a9_zero_mul, w1a9_div_mul_cancel hDpDz_ne] at h1
       have hfac : (0 : F) < (1 : F) - sq ω * (τ_z * τ_p) := by
         have h1 := w1a9_mul_lt_mul_of_pos_left hmul (w1a9_inv_pos hsub_pos)
-        rwa [w1a9_mul_zero, ← OrderedField.mul_assoc,
-             OrderedField.inv_mul_cancel (w1a9_ne_zero_of_pos hsub_pos),
-             OrderedField.one_mul] at h1
+        rwa [w1a9_mul_zero, ← mul_assoc,
+             inv_mul_cancel (w1a9_ne_zero_of_pos hsub_pos),
+             one_mul] at h1
       have hlt : sq ω * (τ_z * τ_p) < (1 : F) := w1a9_lt_of_sub_pos hfac
       have hdiv := w1a9_div_lt_div_of_pos_right hlt hτzp_pos
       rwa [w1a9_mul_div_cancel_right hτzp_ne] at hdiv
@@ -20726,7 +20706,7 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
       have h1 : (0 : F) + (-(W / (sq reN + sq imN))) <
           W / (sq reN + sq imN) + (-(W / (sq reN + sq imN))) :=
         w1a9_add_lt_add_right hqpos _
-      rwa [OrderedField.zero_add, OrderedField.add_neg_cancel] at h1
+      rwa [zero_add, add_neg_cancel] at h1
   -- (6) Mandatory Bode high-frequency noise amplification for every ω ≠ 0
   have h_bode : ω ≠ 0 → (1 : F) < ComplexExt.normSq H ∧ ComplexExt.normSq H < sq (τ_z / τ_p) := by
     intro hωne
@@ -20735,14 +20715,14 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
       rw [h_H]
       unfold ComplexExt.normSq
       show (reN / Dp) * (reN / Dp) + (imN / Dp) * (imN / Dp) = Dz / Dp
-      rw [OrderedField.div_def, OrderedField.div_def,
-          w1a9_mul_four_mid reN (OrderedField.inv Dp) reN (OrderedField.inv Dp),
-          w1a9_mul_four_mid imN (OrderedField.inv Dp) imN (OrderedField.inv Dp),
-          ← OrderedField.right_distrib]
-      show (sq reN + sq imN) * (OrderedField.inv Dp * OrderedField.inv Dp) = Dz / Dp
-      rw [h_ns_eq, OrderedField.mul_comm Dp Dz, OrderedField.mul_assoc Dz Dp,
-          ← OrderedField.mul_assoc Dp (OrderedField.inv Dp),
-          OrderedField.mul_inv_cancel hDp_ne, OrderedField.one_mul, ← OrderedField.div_def]
+      rw [div_eq_mul_inv, div_eq_mul_inv,
+          w1a9_mul_four_mid reN (inv Dp) reN (inv Dp),
+          w1a9_mul_four_mid imN (inv Dp) imN (inv Dp),
+          ← add_mul]
+      show (sq reN + sq imN) * (inv Dp * inv Dp) = Dz / Dp
+      rw [h_ns_eq, mul_comm Dp Dz, mul_assoc Dz Dp,
+          ← mul_assoc Dp (inv Dp),
+          mul_inv_cancel hDp_ne, one_mul, ← div_eq_mul_inv]
     rw [hns_H]
     have hsq_lt : sq τ_p < sq τ_z :=
       OrderedField.lt_trans
@@ -20752,34 +20732,34 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     · have hDp_lt_Dz : Dp < Dz :=
         OrderedField.add_lt_add_left (w1a9_mul_lt_mul_of_pos_left hsq_lt hωsq_pos) (1 : F)
       have hdiv := w1a9_div_lt_div_of_pos_right hDp_lt_Dz hDp_pos
-      rwa [OrderedField.div_def, OrderedField.mul_inv_cancel hDp_ne] at hdiv
+      rwa [div_eq_mul_inv, mul_inv_cancel hDp_ne] at hdiv
     · have hcross : Dz * sq τ_p < Dp * sq τ_z := by
         show ((1 : F) + sq ω * sq τ_z) * sq τ_p < ((1 : F) + sq ω * sq τ_p) * sq τ_z
-        rw [OrderedField.right_distrib, OrderedField.right_distrib,
-            OrderedField.one_mul, OrderedField.one_mul,
-            OrderedField.mul_assoc (sq ω) (sq τ_z) (sq τ_p),
-            OrderedField.mul_assoc (sq ω) (sq τ_p) (sq τ_z),
-            OrderedField.mul_comm (sq τ_z) (sq τ_p)]
+        rw [add_mul, add_mul,
+            one_mul, one_mul,
+            mul_assoc (sq ω) (sq τ_z) (sq τ_p),
+            mul_assoc (sq ω) (sq τ_p) (sq τ_z),
+            mul_comm (sq τ_z) (sq τ_p)]
         exact w1a9_add_lt_add_right hsq_lt _
       have hsq_div : sq (τ_z / τ_p) = sq τ_z / sq τ_p := by
         unfold sq
-        rw [OrderedField.div_def, OrderedField.div_def,
-            w1a9_mul_four_mid τ_z (OrderedField.inv τ_p) τ_z (OrderedField.inv τ_p),
+        rw [div_eq_mul_inv, div_eq_mul_inv,
+            w1a9_mul_four_mid τ_z (inv τ_p) τ_z (inv τ_p),
             w1a9_inv_mul_inv hτp_ne hτp_ne]
       rw [hsq_div]
       have hsqp_pos : (0 : F) < sq τ_p := w1a9_sq_pos_of_ne_zero hτp_ne
       have h1 := w1a9_div_lt_div_of_pos_right hcross hDp_pos
       have h2 := w1a9_div_lt_div_of_pos_right h1 hsqp_pos
       have hlhs : ((Dz * sq τ_p) / Dp) / sq τ_p = Dz / Dp := by
-        rw [OrderedField.div_def, OrderedField.div_def, OrderedField.div_def,
-            OrderedField.mul_assoc Dz (sq τ_p) (OrderedField.inv Dp),
-            OrderedField.mul_assoc Dz,
-            OrderedField.mul_comm (sq τ_p) (OrderedField.inv Dp),
-            OrderedField.mul_assoc (OrderedField.inv Dp),
-            OrderedField.mul_inv_cancel (w1a9_ne_zero_of_pos hsqp_pos),
-            OrderedField.mul_one]
+        rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
+            mul_assoc Dz (sq τ_p) (inv Dp),
+            mul_assoc Dz,
+            mul_comm (sq τ_p) (inv Dp),
+            mul_assoc (inv Dp),
+            mul_inv_cancel (w1a9_ne_zero_of_pos hsqp_pos),
+            mul_one]
       have hrhs : ((Dp * sq τ_z) / Dp) / sq τ_p = sq τ_z / sq τ_p := by
-        rw [OrderedField.mul_comm Dp (sq τ_z), w1a9_mul_div_cancel_right hDp_ne]
+        rw [mul_comm Dp (sq τ_z), w1a9_mul_div_cancel_right hDp_ne]
       rwa [hlhs, hrhs] at h2
   exact ⟨h_pole, h_H, h_gd, h_dc, h_band, h_bode⟩
 
@@ -20828,7 +20808,7 @@ theorem m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
   have hrat_pos : (0 : F) < V_bus / V0 := w1a9_div_pos hVb hV0
   have hα_gt_one : (1 : F) < α := by
     have h1 : (1 : F) + (0 : F) < (1 : F) + V_bus / V0 := OrderedField.add_lt_add_left hrat_pos 1
-    rwa [OrderedField.add_zero] at h1
+    rwa [add_zero] at h1
   have hα_pos : (0 : F) < α := OrderedField.lt_trans OrderedField.zero_lt_one hα_gt_one
   have hα_ne : α ≠ 0 := w1a9_ne_zero_of_pos hα_pos
   have hα2_pos : (0 : F) < α * α := OrderedField.mul_pos hα_pos hα_pos
@@ -20836,28 +20816,30 @@ theorem m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
   have h2pos : (0 : F) < (2 : F) :=
     OrderedField.lt_trans OrderedField.zero_lt_one (by
       have h1 : (0 : F) + 1 < (1 : F) + 1 := w1a9_add_lt_add_right OrderedField.zero_lt_one 1
-      rwa [OrderedField.zero_add] at h1)
+      rwa [zero_add] at h1)
   have h_qeq : C_qeq * V_bus = Q_exact := by
     show (C0 / α) * V_bus = (C0 * V_bus) / α
-    rw [OrderedField.div_def, OrderedField.div_def,
-        OrderedField.mul_assoc, OrderedField.mul_comm (OrderedField.inv α) V_bus,
-        ← OrderedField.mul_assoc]
+    rw [div_eq_mul_inv, div_eq_mul_inv,
+        mul_assoc, mul_comm (inv α) V_bus,
+        ← mul_assoc]
   have h_c_lt : C_hv < C_qeq := by
     show C0 / (α * α) < C0 / α
     have hα_lt_α2 : α < α * α := by
       have h1 := w1a9_mul_lt_mul_of_pos_right hα_gt_one hα_pos
-      rwa [OrderedField.one_mul] at h1
+      rwa [one_mul] at h1
     have hscaled : C0 * α < C0 * (α * α) := w1a9_mul_lt_mul_of_pos_left hα_lt_α2 hC0
     have h1 := w1a9_div_lt_div_of_pos_right hscaled hα_pos
     have h2 := w1a9_div_lt_div_of_pos_right h1 hα2_pos
-    rw [w1a9_mul_div_cancel_right hα_ne,
-        OrderedField.div_def, OrderedField.div_def,
-        OrderedField.mul_assoc C0 (α * α) (OrderedField.inv α),
-        OrderedField.mul_comm (α * α) (OrderedField.inv α),
-        OrderedField.mul_assoc C0 (OrderedField.inv α) (α * α),
-        OrderedField.mul_assoc (C0 * OrderedField.inv α) (α * α),
-        OrderedField.mul_inv_cancel (w1a9_ne_zero_of_pos hα2_pos),
-        OrderedField.mul_one] at h2
+    have h2_rhs : ((C0 * (α * α)) / α) / (α * α) = C0 / α := by
+      calc ((C0 * (α * α)) / α) / (α * α)
+          = (((C0 * α) * α) / α) / (α * α) := by rw [← mul_assoc C0 α α]
+        _ = (C0 * α) / (α * α) := by rw [w1a9_mul_div_cancel_right hα_ne]
+        _ = C0 / α := by
+              rw [div_eq_mul_inv (C0 * α) (α * α), w1a9_inv_mul_inv hα_ne hα_ne,
+                  ← mul_assoc (C0 * α) (inv α) (inv α),
+                  mul_assoc C0 α (inv α), mul_inv_cancel hα_ne, mul_one,
+                  ← div_eq_mul_inv]
+    rw [w1a9_mul_div_cancel_right hα_ne, h2_rhs] at h2
     exact h2
   have h_c_ne : C_qeq ≠ C_hv := by
     intro heq
@@ -20948,7 +20930,6 @@ private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : m177_CommRingC
     (q : m190_s10_Quat R) (v : m190_w1a9_Vec3 R) :
     (m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
       (m190_s10_quatConj C q)).w = C.zero := by
-  have hmc : ∀ a b : R, C.add a (C.neg a) = C.zero := C.add_neg_cancel
   have hnm : ∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b) := m190_s10_cr_neg_mul C
   have hmn : ∀ a b : R, C.mul a (C.neg b) = C.neg (C.mul a b) := m190_s10_cr_mul_neg C
   have hnn : ∀ a : R, C.neg (C.neg a) = a := m190_s10_cr_neg_neg C
@@ -20965,9 +20946,6 @@ private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : m177_CommRingC
   repeat rw [hmn]
   repeat rw [hna]
   repeat rw [hnn]
-  -- Normalize each of the 12 monomials into sorted order:
-  -- t1 = q.x * (v.x * q.w), t2 = q.y * (v.y * q.w), t3 = q.z * (v.z * q.w)
-  -- t4 = q.y * (v.z * q.x), t5 = q.z * (v.y * q.x), t6 = q.z * (v.x * q.y)
   have e_wxv : C.mul (C.mul q.w v.x) q.x = C.mul (C.mul q.x v.x) q.w := by
     rw [C.mul_assoc, C.mul_comm v.x q.x, ← C.mul_assoc, C.mul_comm q.w q.x,
         C.mul_assoc, C.mul_comm q.w v.x, ← C.mul_assoc]
@@ -20993,55 +20971,31 @@ private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : m177_CommRingC
   let t4 := C.mul (C.mul q.y v.z) q.x
   let t5 := C.mul (C.mul q.z v.y) q.x
   let t6 := C.mul (C.mul q.z v.x) q.y
-  -- Goal is now:
-  -- (((-t1) + (-t2)) + (-t3)) + ((t1 + t4) + (-t5)) + ((t2 + (-t4)) + t6) + ((t3 + t5) + (-t6)) = 0
-  have cancel_pair : ∀ a b : R, C.add (C.neg a) (C.add a b) = b := fun a b => by
-    rw [← C.add_assoc, C.neg_add_cancel, C.zero_add]
-  calc C.add (C.add (C.add (C.add (C.add (C.neg t1) (C.neg t2)) (C.neg t3))
-                           (C.add (C.add t1 t4) (C.neg t5)))
-                    (C.add (C.add t2 (C.neg t4)) t6))
-             (C.add (C.add t3 t5) (C.neg t6))
-    _ = C.add (C.add (C.add (C.add (C.neg t1) (C.neg t2)) (C.add t1 (C.add t4 (C.neg t5))))
-                     (C.add (C.neg t3) (C.add t3 (C.add t5 (C.neg t6)))))
-              (C.add (C.add t2 (C.neg t4)) t6) := by
-        rw [C.add_assoc (C.add (C.neg t1) (C.neg t2)) (C.neg t3),
-            C.add_comm (C.neg t3),
-            ← C.add_assoc (C.add (C.neg t1) (C.neg t2)),
-            C.add_assoc (C.add (C.add (C.neg t1) (C.neg t2)) (C.add (C.add t1 t4) (C.neg t5))),
-            C.add_comm (C.neg t3),
-            C.add_assoc t1 t4 (C.neg t5),
-            C.add_assoc t3 t5 (C.neg t6),
-            ← hswap]
-    _ = C.add (C.add (C.add (C.neg t2) (C.add t4 (C.neg t5)))
-                     (C.add t5 (C.neg t6)))
-              (C.add (C.add t2 (C.neg t4)) t6) := by
-        have h1 : C.add (C.add (C.neg t1) (C.neg t2)) (C.add t1 (C.add t4 (C.neg t5))) =
-            C.add (C.neg t2) (C.add t4 (C.neg t5)) := by
-          rw [C.add_comm (C.neg t1) (C.neg t2), C.add_assoc (C.neg t2), cancel_pair]
-        rw [h1, cancel_pair]
-    _ = C.add (C.add (C.add (C.neg t2) t2) (C.add t4 (C.neg t4)))
-              (C.add (C.add (C.neg t5) t5) (C.add (C.neg t6) t6)) := by
-        rw [C.add_assoc (C.neg t2) t4 (C.neg t5),
-            C.add_assoc (C.add (C.neg t2) (C.add t4 (C.neg t5))) (C.add t5 (C.neg t6))]
-        rw [C.add_assoc (C.neg t5) t5 (C.neg t6)]
-        rw [C.add_comm (C.neg t2) (C.add t4 (C.neg t5)),
-            C.add_assoc t4 (C.neg t5) (C.neg t2),
-            C.add_comm (C.neg t5) (C.neg t2),
-            ← C.add_assoc t4 (C.neg t2) (C.neg t5),
-            C.add_assoc t5 (C.neg t6) (C.add (C.add t2 (C.neg t4)) t6),
-            C.add_comm (C.neg t6),
-            C.add_assoc (C.add t2 (C.neg t4)) t6 (C.neg t6),
-            C.add_comm t6 (C.neg t6)]
-        rw [hswap (C.neg t2) t4 t2 (C.neg t4)]
-        rw [hswap (C.neg t5) (C.neg t6) t5 t6]
-        -- close via canonical sum cancellation
-        rw [C.add_assoc, C.add_comm (C.neg t2) t2, C.add_neg_cancel, C.zero_add,
-            C.add_comm (C.neg t4) t4, C.add_neg_cancel, C.zero_add,
-            C.add_comm (C.neg t5) t5, C.add_neg_cancel, C.zero_add,
-            C.add_comm (C.neg t6) t6, C.add_neg_cancel, C.add_zero]
-    _ = C.zero := by
-        rw [C.neg_add_cancel, C.add_neg_cancel, C.neg_add_cancel, C.neg_add_cancel,
-            C.add_zero, C.add_zero, C.add_zero]
+  have h12 : ∀ a1 a2 a3 a4 a5 a6 : R,
+      C.add (C.add (C.add (C.add (C.add (C.neg a1) (C.neg a2)) (C.neg a3))
+                          (C.add (C.add a1 a4) (C.neg a5)))
+                   (C.add (C.add a2 (C.neg a4)) a6))
+            (C.add (C.add a3 a5) (C.neg a6)) = C.zero := by
+    intro a1 a2 a3 a4 a5 a6
+    have stepA :
+        C.add (C.add (C.add (C.neg a1) (C.neg a2)) (C.neg a3))
+              (C.add (C.add a1 a4) (C.neg a5)) =
+        C.add (C.add (C.neg a2) a4) (C.add (C.neg a3) (C.neg a5)) := by
+      rw [hswap (C.add (C.neg a1) (C.neg a2)) (C.neg a3) (C.add a1 a4) (C.neg a5),
+          hswap (C.neg a1) (C.neg a2) a1 a4,
+          C.neg_add_cancel, C.zero_add]
+    have stepB :
+        C.add (C.add (C.add (C.neg a2) a4) (C.add (C.neg a3) (C.neg a5)))
+              (C.add (C.add a2 (C.neg a4)) a6) =
+        C.add (C.add (C.neg a3) (C.neg a5)) a6 := by
+      rw [hswap (C.add (C.neg a2) a4) (C.add (C.neg a3) (C.neg a5)) (C.add a2 (C.neg a4)) a6,
+          hswap (C.neg a2) a4 a2 (C.neg a4),
+          C.neg_add_cancel, C.add_neg_cancel, C.zero_add, C.zero_add]
+    rw [stepA, stepB,
+        hswap (C.add (C.neg a3) (C.neg a5)) a6 (C.add a3 a5) (C.neg a6),
+        hswap (C.neg a3) (C.neg a5) a3 a5,
+        C.neg_add_cancel, C.neg_add_cancel, C.add_neg_cancel, C.zero_add, C.add_zero]
+  exact h12 t1 t2 t3 t4 t5 t6
 
 private theorem w1a9_quat_pure_rotate_eq {R : Type u} (C : m177_CommRingCore R)
     (q : m190_s10_Quat R) (v : m190_w1a9_Vec3 R) :
@@ -21049,12 +21003,13 @@ private theorem w1a9_quat_pure_rotate_eq {R : Type u} (C : m177_CommRingCore R)
       m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
         (m190_s10_quatConj C q) := by
   have hw := w1a9_quat_conj_pure_scalar_zero C q v
-  unfold m190_w1a9_pureQuat m190_w1a9_quatRotate3D m190_w1a9_imagPart
+  unfold m190_w1a9_quatRotate3D m190_w1a9_imagPart
   cases h : m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
       (m190_s10_quatConj C q) with
   | mk rw_ rx ry rz =>
     rw [h] at hw
     dsimp only at hw ⊢
+    unfold m190_w1a9_pureQuat
     rw [hw]
 
 private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
@@ -21067,9 +21022,13 @@ private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
     rw [m190_s10_quat_scalar_mul_comm C w0 q,
         m190_s10_quat_assoc C (m190_s10_quatScalar C w0) q (m190_s10_quatConj C q),
         m190_s10_quat_mul_conj C q, hq, w1a9_quat_mul_one C]
-  have pm : ∀ u1 u2 v1 v2 : R,
+  have hadd2 : ∀ u1 u2 v1 v2 : R,
       C.add (C.add u1 u2) (C.add v1 v2) = C.add (C.add u1 v1) (C.add u2 v2) :=
     m190_s10_quat_add_swap C
+  have hsub2 : ∀ u1 u2 v1 v2 : R,
+      C.sub (C.add u1 u2) (C.add v1 v2) = C.add (C.sub u1 v1) (C.sub u2 v2) := by
+    intro u1 u2 v1 v2
+    rw [C.sub_def, C.sub_def, C.sub_def, m190_s10_cr_neg_add, hadd2]
   have hlin : (m190_s10_quatMul C (m190_s10_quatMul C q r) (m190_s10_quatConj C q)).w =
       C.add (m190_s10_quatMul C (m190_s10_quatMul C q (m190_s10_quatScalar C w0))
               (m190_s10_quatConj C q)).w
@@ -21082,12 +21041,27 @@ private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
            C.add (m190_s10_quatMul C q a1).y (m190_s10_quatMul C q a2).y,
            C.add (m190_s10_quatMul C q a1).z (m190_s10_quatMul C q a2).z⟩ := by
       intro a1 a2
-      apply m190_s10_quatExt <;>
+      apply m190_s10_quatExt
       · unfold m190_s10_quatMul; dsimp only
-        repeat rw [C.sub_def]
-        repeat rw [C.left_distrib]
-        repeat rw [m190_s10_cr_neg_add]
-        repeat rw [pm]
+        rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
+            hsub2 (C.mul q.w a1.w) (C.mul q.w a2.w),
+            hsub2 (C.sub (C.mul q.w a1.w) (C.mul q.x a1.x)),
+            hsub2]
+      · unfold m190_s10_quatMul; dsimp only
+        rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
+            hadd2 (C.mul q.w a1.x) (C.mul q.w a2.x),
+            hadd2 (C.add (C.mul q.w a1.x) (C.mul q.x a1.w)),
+            hsub2]
+      · unfold m190_s10_quatMul; dsimp only
+        rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
+            hsub2 (C.mul q.w a1.y) (C.mul q.w a2.y),
+            hadd2 (C.sub (C.mul q.w a1.y) (C.mul q.x a1.z)),
+            hadd2]
+      · unfold m190_s10_quatMul; dsimp only
+        rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
+            hadd2 (C.mul q.w a1.z) (C.mul q.w a2.z),
+            hsub2 (C.add (C.mul q.w a1.z) (C.mul q.x a1.y)),
+            hadd2]
     have hr_split : r = ⟨C.add (m190_s10_quatScalar C w0).w (m190_w1a9_pureQuat C v0).w,
                          C.add (m190_s10_quatScalar C w0).x (m190_w1a9_pureQuat C v0).x,
                          C.add (m190_s10_quatScalar C w0).y (m190_w1a9_pureQuat C v0).y,
@@ -21097,13 +21071,25 @@ private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
         show (⟨rw_, rx, ry, rz⟩ : m190_s10_Quat R) =
              ⟨C.add rw_ C.zero, C.add C.zero rx, C.add C.zero ry, C.add C.zero rz⟩
         rw [C.add_zero, C.zero_add, C.zero_add, C.zero_add]
-    conv_lhs => rw [hr_split]
-    rw [hq_add (m190_s10_quatScalar C w0) (m190_w1a9_pureQuat C v0)]
-    unfold m190_s10_quatMul; dsimp only
-    repeat rw [C.sub_def]
-    repeat rw [C.right_distrib]
-    repeat rw [m190_s10_cr_neg_add]
-    repeat rw [pm]
+    have hmul_r : m190_s10_quatMul C q r =
+        ⟨C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).w (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).w,
+         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).x (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).x,
+         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).y (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).y,
+         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).z (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).z⟩ := by
+      conv => lhs; rw [hr_split]
+      exact hq_add (m190_s10_quatScalar C w0) (m190_w1a9_pureQuat C v0)
+    rw [hmul_r]
+    change C.sub (C.sub (C.sub
+        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).w (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).w) (m190_s10_quatConj C q).w)
+        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).x (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).x) (m190_s10_quatConj C q).x))
+        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).y (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).y) (m190_s10_quatConj C q).y))
+        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).z (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).z) (m190_s10_quatConj C q).z) = _
+    rw [C.right_distrib, C.right_distrib, C.right_distrib, C.right_distrib,
+        hsub2 (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).w (m190_s10_quatConj C q).w),
+        hsub2 (C.sub (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).w (m190_s10_quatConj C q).w)
+                     (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).x (m190_s10_quatConj C q).x)),
+        hsub2]
+    rfl
   rw [hlin, hsc_eq, w1a9_quat_conj_pure_scalar_zero C q v0]
   exact C.add_zero r.w
 
@@ -21139,28 +21125,29 @@ theorem m190_quaternion_spin3_so3_rotation_action
   -- (2) Homomorphic composition
   have h_comp : m190_w1a9_quatRotate3D C (m190_s10_quatMul C q1 q2) v =
       m190_w1a9_quatRotate3D C q1 (m190_w1a9_quatRotate3D C q2 v) := by
-    have h_eq : m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C (m190_s10_quatMul C q1 q2) v) =
-        m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q1 (m190_w1a9_quatRotate3D C q2 v)) := by
-      rw [w1a9_quat_pure_rotate_eq C (m190_s10_quatMul C q1 q2) v,
-          w1a9_quat_pure_rotate_eq C q1 (m190_w1a9_quatRotate3D C q2 v),
-          w1a9_quat_pure_rotate_eq C q2 v,
-          m190_s10_quat_conj_mul C q1 q2]
-      calc m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) (m190_w1a9_pureQuat C v))
-              (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1))
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v)))
-              (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)) := by
-            rw [m190_s10_quat_assoc C q1 q2 (m190_w1a9_pureQuat C v)]
-        _ = m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1
-              (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))) (m190_s10_quatConj C q2))
-              (m190_s10_quatConj C q1) := by
-            rw [← m190_s10_quat_assoc C _ (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)]
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q1
-              (m190_s10_quatMul C (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
-                (m190_s10_quatConj C q2)))
-              (m190_s10_quatConj C q1) := by
-            rw [m190_s10_quat_assoc C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
-                  (m190_s10_quatConj C q2)]
-    exact congrArg m190_w1a9_imagPart h_eq
+    change m190_w1a9_imagPart
+        (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) (m190_w1a9_pureQuat C v))
+          (m190_s10_quatConj C (m190_s10_quatMul C q1 q2))) =
+      m190_w1a9_imagPart
+        (m190_s10_quatMul C (m190_s10_quatMul C q1 (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q2 v)))
+          (m190_s10_quatConj C q1))
+    apply congrArg m190_w1a9_imagPart
+    rw [w1a9_quat_pure_rotate_eq C q2 v, m190_s10_quat_conj_mul C q1 q2]
+    calc m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) (m190_w1a9_pureQuat C v))
+            (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1))
+      _ = m190_s10_quatMul C (m190_s10_quatMul C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v)))
+            (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)) := by
+          rw [m190_s10_quat_assoc C q1 q2 (m190_w1a9_pureQuat C v)]
+      _ = m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1
+            (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))) (m190_s10_quatConj C q2))
+            (m190_s10_quatConj C q1) := by
+          rw [← m190_s10_quat_assoc C _ (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)]
+      _ = m190_s10_quatMul C (m190_s10_quatMul C q1
+            (m190_s10_quatMul C (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
+              (m190_s10_quatConj C q2)))
+            (m190_s10_quatConj C q1) := by
+          rw [m190_s10_quat_assoc C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
+                (m190_s10_quatConj C q2)]
   -- (3) Inner-product preservation via `pure(R u) * pure(R v) = q * (pure u * pure v) * conj q`
   have h_conj_q_mul_q : m190_s10_quatMul C (m190_s10_quatConj C q) q =
       m190_s10_quatScalar C C.one := by
@@ -21259,3 +21246,8 @@ theorem m190_quaternion_spin3_so3_rotation_action
 end M190W1A9FrontierFixes
 
 end AxiomaticCircuits
+
+#print axioms AxiomaticCircuits.m190_boltzmann_exponential_carrier_auger_tandem_suppression
+#print axioms AxiomaticCircuits.m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
+#print axioms AxiomaticCircuits.m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
+#print axioms AxiomaticCircuits.m190_quaternion_spin3_so3_rotation_action

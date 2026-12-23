@@ -104,7 +104,6 @@ theorem b03_coupled_zobel_cpa_scattering_cascade
     rw [h_i_mul]
     intro hz
     have h_v : v_mid = 0 := by
-      have hG0_ne : G_0 ≠ 0 := ne_of_gt hG0
       have h1 := congrArg (fun t => R_0 * t) hz
       dsimp at h1
       rw [← mul_assoc, mul_comm R_0 G_0, h_GR, one_mul, mul_zero] at h1
@@ -119,8 +118,74 @@ theorem b03_coupled_zobel_cpa_scattering_cascade
     rw [h_i_mul, ← mul_assoc, mul_comm R_0 G_0, h_GR, one_mul]
   exact ⟨h_i_mul, h_cpa_waves.1, h_cpa_waves.2, ⟨h_port, rfl, rfl⟩⟩
 
+/-! ### 3. Two-Port Shunt Scattering Matrix Coherent Perfect Absorption (`det S = 0`) -/
+
+/-- Symmetric shunt-admittance 2-port reflection coefficient `r = -G_s / (2 G_0 + G_s)`. -/
+def b03_shuntS11 {F : Type u} [OrderedField F] (G0 Gs : F) : F :=
+  (-Gs) / ((G0 + G0) + Gs)
+
+/-- Symmetric shunt-admittance 2-port transmission coefficient `t = 2 G_0 / (2 G_0 + G_s)`. -/
+def b03_shuntS21 {F : Type u} [OrderedField F] (G0 Gs : F) : F :=
+  (G0 + G0) / ((G0 + G0) + Gs)
+
+/-- Determinant of the symmetric 2-port shunt scattering matrix `S = [[r, t], [t, r]]`. -/
+def b03_shuntScatDet {F : Type u} [OrderedField F] (G0 Gs : F) : F :=
+  let r := b03_shuntS11 G0 Gs
+  let t := b03_shuntS21 G0 Gs
+  r * r - t * t
+
+/-- **Theorem B03.3 (`b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy`)**:
+    Under shunt admittance matching `b03_cpaReflectionFactor (univOrderedCommRingCore F) G0 Gs = 0`
+    (equivalently `Gs = 2 * G0`), the symmetric 2-port scattering matrix `S = [[r, t], [t, r]]`
+    satisfies:
+    1. `r + t = 0` (exact destructive interference of reflected and transmitted waves);
+    2. `det S = r² - t² = 0` (scattering-matrix CPA zero on the real frequency axis);
+    3. For any symmetric coherent incident wave `a₁ = a₂ = w₀`, both outgoing waves vanish
+       (`b₁ = b₂ = 0`) and total outgoing wave energy `sq b₁ + sq b₂ = 0`. -/
+theorem b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy
+    {F : Type u} [OrderedField F] {G0 Gs w0 : F}
+    (h_cpa : b03_cpaReflectionFactor (univOrderedCommRingCore F) G0 Gs = 0) :
+    let r := b03_shuntS11 G0 Gs
+    let t := b03_shuntS21 G0 Gs
+    let b1 := r * w0 + t * w0
+    let b2 := t * w0 + r * w0
+    r + t = 0 ∧
+    b03_shuntScatDet G0 Gs = 0 ∧
+    b1 = 0 ∧
+    b2 = 0 ∧
+    sq b1 + sq b2 = 0 := by
+  intro r t b1 b2
+  have h_gs : Gs = (1 + 1) * G0 :=
+    (b03_universal_cpa_zero_reflection_iff_matched_shunt (univOrderedCommRingCore F) G0 Gs).mp h_cpa
+  have h_gs_add : Gs = G0 + G0 := by
+    rw [h_gs, add_mul, one_mul]
+  have h_rt_sum : r + t = 0 := by
+    dsimp [r, t, b03_shuntS11, b03_shuntS21]
+    rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, h_gs_add, neg_add_cancel, zero_mul]
+  have h_r_eq_neg_t : r = -t := by
+    have h1 := congrArg (fun x => x + (-t)) h_rt_sum
+    dsimp at h1
+    rw [add_assoc, add_neg_cancel, add_zero, zero_add] at h1
+    exact h1
+  have h_det : b03_shuntScatDet G0 Gs = 0 := by
+    change r * r - t * t = 0
+    rw [h_r_eq_neg_t, neg_mul, mul_neg, neg_neg, sub_eq_add_neg, add_neg_cancel]
+  have h_b1 : b1 = 0 := by
+    dsimp [b1]
+    rw [← add_mul, h_rt_sum, zero_mul]
+  have h_b2 : b2 = 0 := by
+    dsimp [b2]
+    rw [add_comm (t * w0) (r * w0)]
+    exact h_b1
+  have h_en : sq b1 + sq b2 = 0 := by
+    rw [h_b1, h_b2]
+    unfold sq
+    rw [mul_zero, add_zero]
+  exact ⟨h_rt_sum, h_det, h_b1, h_b2, h_en⟩
+
 #print axioms b03_universal_cpa_zero_reflection_iff_matched_shunt
 #print axioms b03_w03_zobel_cpa_and_holonomy_categorical_bridge
 #print axioms b03_coupled_zobel_cpa_scattering_cascade
+#print axioms b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy
 
 end AxiomaticCircuits

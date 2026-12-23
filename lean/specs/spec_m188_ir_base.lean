@@ -1,5 +1,6 @@
 import FieldLean.RationalModel
 import FieldLean.Frontier.M188
+import FieldLean.HardwareSerialization
 
 set_option autoImplicit false
 
@@ -11,7 +12,8 @@ Factors out the 13 shared IR types and constructive evaluators previously duplic
 `spec_universal_sdr_rf_transceiver.lean`, and `spec_universal_solar_mppt_dab_microgrid.lean`,
 and provides a zero-axiom compiler-bridge lowering layer directly into `Module_188`
 (`m188j_DualPortObj`, `m188j_HwGraphSpecHom`, `m188j_UniversalCompile`, `m188g_gdsBox5Vertices`,
-and `m188e_hTrunkBox`).
+and `m188e_hTrunkBox`) and `VerifiedFoundry` (`gdsii_bytes_roundtrip` and
+`lvsMultiLayerClean_implies_no_shorts_and_via_connected`).
 -/
 
 namespace AxiomaticCircuits
@@ -264,8 +266,43 @@ theorem m188_ir_base_universal_compiler_signoff
   refine ⟨hGds.1.1, hClose, hDx, hDy, ?_, hAreaPos⟩
   rw [hArea, sub_zero, sub_zero]
 
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.m188_ir_base_universal_compiler_signoff
-
+/-- **Shared SKY130 Multi-Layer Via-Connected LVS & GDSII Byte-Stream Round-Trip Bridge**:
+    Connects:
+    1. `VerifiedFoundry.gdsii_bytes_roundtrip` (whole-stream GDSII v6.0 binary byte round-trip),
+    2. `VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected` (zero same-layer
+       shorts, zero via-induced cross-net shorts, and full inter-layer same-net via connectivity),
+    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (pairwise
+       disjoint left-edge horizontal trunk channel routing). -/
+theorem m188_ir_base_sky130_gdsii_lvs_via_connected_bridge
+    {F : Type u} [OrderedField F]
+    (lib : VerifiedFoundry.GdsLibrarySpec)
+    (rects : List VerifiedFoundry.PlacedRect)
+    (vias : List VerifiedFoundry.PlacedVia)
+    (hclean : VerifiedFoundry.lvsMultiLayerClean rects vias = true)
+    {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
+    (xLo xHi : Fin N → F) (t : Fin N → Nat)
+    (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
+    (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
+    (h_sched : ∀ a b : Fin N, a ≠ b →
+      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin)) :
+    (VerifiedFoundry.parseGdsiiBytes (VerifiedFoundry.compileLayoutToGdsiiBytes lib) = some lib) ∧
+    (VerifiedFoundry.extractAllShortEdges rects = [] ∧
+     VerifiedFoundry.extractViaShortEdges vias rects = [] ∧
+     ∀ a b : VerifiedFoundry.PlacedRect,
+       a ∈ rects → b ∈ rects → a.netId = b.netId →
+         VerifiedFoundry.netViaReachable rects vias a b = true) ∧
+    (∀ a b : Fin N, a ≠ b →
+      m188e_sameLayerSep2D
+        (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+        (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+      (∀ px py : F,
+        ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+           m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b))))) := by
+  exact ⟨VerifiedFoundry.gdsii_bytes_roundtrip lib,
+         VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected rects vias hclean,
+         (m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem
+           yBase pitchX pitchY wTrace wStub dPad dMin xLo xHi t
+           hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched).1⟩
 
 /-- **M186 COTS-Stock Lowering Signoff (`m188IrStockSignoff`)**:
     Certifies that every `M188` universal PCB+CMOS hardware specification lowers cleanly through
@@ -302,8 +339,6 @@ theorem m188IrStockSignoff
     (B := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
     (lowerSpecToGraphHom (F := F) s gain)
   exact ⟨⟨out.1.hs11, out.2.hs22⟩, h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
-
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.m188IrStockSignoff
 
 /-- Concrete unconditional 2-track non-overlapping channel & 5-point GDS bounding box signoff over `FieldLeanRat`. -/
 theorem m188_ir_base_concrete_rat_signoff :

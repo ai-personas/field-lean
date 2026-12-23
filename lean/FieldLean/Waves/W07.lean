@@ -29536,7 +29536,8 @@ private theorem w07_sq_sub (a b : F) :
 private theorem w07_expect_const {Ω : Nat} (P : W07FinProbSpace F Ω) (c : F) :
     w07_expect P (fun _ => c) = c := by
   unfold w07_expect
-  rw [finSum_mul_right c Ω P.prob, P.prob_sum_one, one_mul]
+  dsimp only
+  rw [← finSum_mul_right c Ω P.prob, P.prob_sum_one, one_mul]
 
 private theorem w07_expect_add {Ω : Nat} (P : W07FinProbSpace F Ω) (X Y : Fin Ω → F) :
     w07_expect P (fun ω => X ω + Y ω) = w07_expect P X + w07_expect P Y := by
@@ -29553,7 +29554,7 @@ private theorem w07_expect_scale {Ω : Nat} (P : W07FinProbSpace F Ω) (c : F) (
   unfold w07_expect
   rw [finSum_congr (fun ω => by
     rw [← mul_assoc, mul_comm (P.prob ω) c, mul_assoc])]
-  exact mul_finSum Ω c (fun ω => P.prob ω * X ω)
+  exact (mul_finSum Ω c (fun ω => P.prob ω * X ω)).symm
 
 private theorem w07_expect_nonneg {Ω : Nat} (P : W07FinProbSpace F Ω) (X : Fin Ω → F)
     (hX : ∀ ω : Fin Ω, (0 : F) ≤ X ω) :
@@ -29611,7 +29612,7 @@ private theorem w07_prob_cauchy_schwarz {Ω : Nat} (P : W07FinProbSpace F Ω)
         · unfold sq; exact mul_mul_mul_comm t (U ω) t (U ω)
       rw [show w07_expect P (fun ω => sq (V ω - t * U ω)) =
               w07_expect P (fun ω => (sq (V ω) - (2 : F) * (t * (U ω * V ω))) + sq t * sq (U ω))
-            from by unfold w07_expect; exact finSum_congr (fun ω => by rw [h_pt ω])]
+            from by unfold w07_expect; exact finSum_congr (fun ω => congrArg (P.prob ω * ·) (h_pt ω))]
       rw [w07_expect_add, w07_expect_sub,
           w07_expect_scale P (2 : F), w07_expect_scale P t, w07_expect_scale P (sq t)]
       show (c - (2 : F) * (t * b)) + sq t * a = (a * sq t - (2 : F) * (b * t)) + c
@@ -29646,7 +29647,12 @@ private theorem w07_prob_cauchy_schwarz {Ω : Nat} (P : W07FinProbSpace F Ω)
     have h_mul := w07_mul_le_mul_of_nonneg_right h_le (le_of_lt ha_pos)
     rw [div_mul_cancel (sq b) ha_nz, mul_comm c a] at h_mul
     exact h_mul
-  · have h_b_zero : b = 0 := by
+  · have hlt1 : (-1 : F) < 0 := by
+      have h : (-1 : F) + (0 : F) < (-1 : F) + (1 : F) :=
+        OrderedField.add_lt_add_left OrderedField.zero_lt_one (-1 : F)
+      rw [add_zero, neg_add_cancel] at h
+      exact h
+    have h_b_zero : b = 0 := by
       rcases OrderedField.lt_trichotomy b 0 with hneg | heq | hpos
       · have h2b_neg : (2 : F) * b < 0 := by
           have h1 := OrderedField.mul_pos two_pos (neg_pos_of_neg hneg)
@@ -29654,13 +29660,9 @@ private theorem w07_prob_cauchy_schwarz {Ω : Nat} (P : W07FinProbSpace F Ω)
           have h2 := OrderedField.add_lt_add_left h1 ((2 : F) * b)
           rw [add_neg_cancel] at h2
           exact (add_zero ((2 : F) * b)) ▸ h2
-        have h2b_nz : (2 : F) * b ≠ 0 := ne_of_lt h2b_neg
-        have hlt1 : (-1 : F) < 0 := by
-          have h := OrderedField.add_lt_add_left OrderedField.zero_lt_one (-1 : F)
-          rw [add_zero, neg_add_cancel] at h
-          exact h
+        have h2b_nz : (2 : F) * b ≠ 0 := fun h => OrderedField.lt_irrefl (0 : F) (h ▸ h2b_neg)
         have hq' := h_quad ((c + 1) / ((2 : F) * b))
-        rw [← ha_zero, zero_mul, zero_sub] at hq'
+        rw [← ha_zero, zero_mul, sub_eq_add_neg (0 : F), zero_add] at hq'
         have h_simp' : -((2 : F) * (b * ((c + 1) / ((2 : F) * b)))) + c = -1 := by
           rw [← mul_assoc, mul_div_cancel_left (c + 1) h2b_nz,
               neg_add c 1, add_assoc (-c) (-1) c, add_comm (-1) c,
@@ -29668,26 +29670,23 @@ private theorem w07_prob_cauchy_schwarz {Ω : Nat} (P : W07FinProbSpace F Ω)
         rw [h_simp'] at hq'
         rcases (le_iff_lt_or_eq 0 (-1 : F)).mp hq' with hl | he
         · exact absurd (OrderedField.lt_trans hl hlt1) (OrderedField.lt_irrefl 0)
-        · rw [he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (-1 : F))
+        · rw [← he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (0 : F))
       · exact heq
       · have h2b_pos : (0 : F) < (2 : F) * b := OrderedField.mul_pos two_pos hpos
         have h2b_nz : (2 : F) * b ≠ 0 := ne_of_gt h2b_pos
         have hq := h_quad ((c + 1) / ((2 : F) * b))
-        rw [← ha_zero, zero_mul, zero_sub] at hq
+        rw [← ha_zero, zero_mul, sub_eq_add_neg (0 : F), zero_add] at hq
         have h_simp : -((2 : F) * (b * ((c + 1) / ((2 : F) * b)))) + c = -1 := by
           rw [← mul_assoc, mul_div_cancel_left (c + 1) h2b_nz,
               neg_add c 1, add_assoc (-c) (-1) c, add_comm (-1) c,
               ← add_assoc (-c) c (-1), neg_add_cancel, zero_add]
         rw [h_simp] at hq
-        have hlt1 : (-1 : F) < 0 := by
-          have h := OrderedField.add_lt_add_left OrderedField.zero_lt_one (-1 : F)
-          rw [add_zero, neg_add_cancel] at h
-          exact h
         rcases (le_iff_lt_or_eq 0 (-1 : F)).mp hq with hl | he
         · exact absurd (OrderedField.lt_trans hl hlt1) (OrderedField.lt_irrefl 0)
-        · rw [he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (-1 : F))
+        · rw [← he] at hlt1; exact absurd hlt1 (OrderedField.lt_irrefl (0 : F))
+    show sq b ≤ a * c
     rw [h_b_zero, ← ha_zero, zero_mul]
-    show (0 : F) * 0 ≤ 0
+    unfold sq
     rw [zero_mul]
     exact le_refl 0
 
@@ -29726,7 +29725,7 @@ theorem w07_finite_prob_space_covariance_and_cauchy_schwarz_tur
       exact mul_comm (X ω) mu
     rw [show w07_expect P (fun ω => sq (X ω - mu)) =
             w07_expect P (fun ω => (sq (X ω) - (2 : F) * (mu * X ω)) + sq mu)
-          from by unfold w07_expect; exact finSum_congr (fun ω => by rw [h_pt ω])]
+          from by unfold w07_expect; exact finSum_congr (fun ω => congrArg (P.prob ω * ·) (h_pt ω))]
     rw [w07_expect_add, w07_expect_sub,
         w07_expect_scale P (2 : F), w07_expect_scale P mu,
         w07_expect_const P (sq mu)]

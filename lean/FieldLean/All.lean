@@ -791,18 +791,21 @@ theorem field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
      t06_gf5_count_null_all = (List.filter cross06_gf5IsZeroVal cross06_gf5Jet2All).length) := by
   have hs := field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc
   have h13 := spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
-    (F := FieldLeanRat) 0 0 0 0 0 0 ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero
-    (fun _ => false) (fun _ => false) false false false false false false false false (GF5.z0, GF5.z0)
+    (F := FieldLeanRat) 1 2 ((1 : FieldLeanRat) / 2) 1 2 1
+    ⟨1, 1⟩ ⟨2, -1⟩ ⟨1, 2⟩ ⟨1, -1⟩ ⟨2, 1⟩
+    (fun i => i.val == 0) (fun i => i.val == 1)
+    true false true false true false true false (GF5.z2, GF5.z3)
   have h14 := spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
-    (F := FieldLeanRat) 0 0 0 0 ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero ComplexExt.zero
-    (fun _ => false) (fun _ => false) ⟨1, 0⟩
+    (F := FieldLeanRat) 1 2 ((1 : FieldLeanRat) / 2) 1
+    ⟨1, 1⟩ ⟨2, -1⟩ ⟨1, 2⟩ ⟨1, -1⟩ ⟨2, 1⟩
+    (fun i => i.val == 0) (fun i => i.val == 1) ⟨1, 1⟩
     (fun h => by
       have h10 : (1 : FieldLeanRat) = 0 := h
       have hlt : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
       rw [h10] at hlt
       exact OrderedField.lt_irrefl 0 hlt)
-    (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero)
-    (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero) (fun _ => ComplexExt.zero)
+    (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩) (fun _ => ⟨1, 2⟩) (fun _ => ⟨1, -1⟩)
+    (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩) (fun _ => ⟨1, 2⟩) (fun _ => ⟨1, -1⟩)
   have h15 := (field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom univGF5CommRingCore (F := FieldLeanRat)).1
   have hc := cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
   exact ⟨hs.1.1, hs.2.2.1, ⟨h13.1.1, h14.1.1, h15.1.2.2.2.1⟩, ⟨hc.2.2.2.1.1, hc.2.2.2.1.2.1⟩⟩
@@ -914,11 +917,42 @@ theorem field_lean_all_m84_branch_and_continuum_calculus_synthesis
    (invented_m84_constructive_multidomain_consistency_rational_witness (F := F)).1,
    realLn_one⟩
 
+/-- **Bottom-Up Bottom-Up Remediation Flagships Root Synthesis
+    (`field_lean_wave1_bottom_up_remediation_flagships`)**:
+    Unifies verified Bottom-Up zero-axiom upgrades across `HardwareDag` (E12 decade coverage,
+    `STRANS` $D_4$ layout isometry), `HardwareSerialization` (signed/unsigned RV32I branch
+    discrimination), and `ConstructiveCalculus` (full positive-ray `realLnPos` reciprocal &
+    unrestricted Clausius entropy cycle law). -/
+theorem field_lean_wave1_bottom_up_remediation_flagships
+    (t : Nat) (hlo : 10 ≤ t) (hhi : t ≤ 82)
+    (s : GdsStrans) (p q : Int × Int)
+    (x : CauchyReal) (hx : RealPos x)
+    (T1 T2 : CauchyReal) (hT1 : RealPos T1) (hT2 : RealPos T2) :
+    (pickE12Mantissa t ∈ iec60063_E12_mantissas ∧
+     10 * natAbsDiff t (pickE12Mantissa t) ≤ pickE12Mantissa t) ∧
+    (gdsDistSq (gdsStransApply s p) (gdsStransApply s q) = gdsDistSq p q ∧
+     gdsBboxArea (gdsStransApply s p) (gdsStransApply s q) = gdsBboxArea p q) ∧
+    (VerifiedFoundry.evalBranchCond .blt (VerifiedFoundry.POW2_32 - 1) 0 = true ∧
+     VerifiedFoundry.evalBranchCond .bltu (VerifiedFoundry.POW2_32 - 1) 0 = false) ∧
+    (realLnPos (realInvPos x hx) (realInvPos_pos x hx) ≈ᵣ realNeg (realLnPos x hx) ∧
+     realAdd (clausiusEntropyDiff T1 T2 hT1 hT2) (clausiusEntropyDiff T2 T1 hT2 hT1) ≈ᵣ realZero) :=
+  let h_strans := gdsStrans_preserves_distSq_and_bboxArea s p q
+  let h_rv := VerifiedFoundry.rv32i_signed_vs_unsigned_branch_discrimination
+  ⟨e12_decade_coverage_within_10pct t hlo hhi,
+   ⟨h_strans.1, h_strans.2.2.2⟩,
+   ⟨h_rv.1, h_rv.2.1⟩,
+   ⟨realLnPos_inv x hx, clausius_entropy_all_pos_temps_cycle T1 T2 hT1 hT2⟩⟩
+
+#print axioms field_lean_wave1_bottom_up_remediation_flagships
+
 -- Bottom-up verified flagship checks across continuum, topology, and foundry modules (0 axioms)
 #check @AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip
 #check @AxiomaticCircuits.VerifiedFoundry.gerber_rs274x_roundtrip
 #check @AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_branch
 #check @AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_jal
+#check @AxiomaticCircuits.VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_signed_vs_unsigned_branch_discrimination
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_alu_to_alu_forwarding_matches_sequential
 #check @AxiomaticCircuits.W1A7.rp2_H1_order2_torsion
 #check @AxiomaticCircuits.W1A7.cell24_edge_count
 #check @AxiomaticCircuits.W1A7.haah_torus_commutativity_all_L
@@ -926,9 +960,33 @@ theorem field_lean_all_m84_branch_and_continuum_calculus_synthesis
 #check @AxiomaticCircuits.realCos_pi_neg_one
 #check @AxiomaticCircuits.realSin_pi_zero
 #check @AxiomaticCircuits.realJosephsonTrigLaw_witness
+#check @AxiomaticCircuits.realLnPos_inv
+#check @AxiomaticCircuits.realLnPos_le_sub_one
+#check @AxiomaticCircuits.clausius_entropy_all_pos_temps_add
+#check @AxiomaticCircuits.clausius_entropy_all_pos_temps_cycle
 #check @AxiomaticCircuits.hochschild_deformation_assoc_iff_2cocycle
 #check @AxiomaticCircuits.truncCubic_not_2coboundary
 #check @AxiomaticCircuits.m188_assignLeftEdgeTracks_pairwise_disjoint
 #check @AxiomaticCircuits.m189g_spefMoment1_eq_totalCap
+#check @AxiomaticCircuits.compileRationalToSingleSku_sound_and_complete
+#check @AxiomaticCircuits.e12_decade_coverage_within_10pct
+#check @AxiomaticCircuits.retiming_arbitrary_path_and_cycle_weight_invariance
+#check @AxiomaticCircuits.gdsStrans_preserves_distSq_and_bboxArea
+#check @AxiomaticCircuits.verified_single_sku_to_drc_layout_and_sta_pipeline
+#check @AxiomaticCircuits.m183_subambient_daytime_cooling_iff_solar_below_window_margin
+#check @AxiomaticCircuits.m183_second_law_active_radiative_heat_pump_minimum_work
+#check @AxiomaticCircuits.real_tellegen_coboundary_divergence_orthog
+#check @AxiomaticCircuits.real_tellegen_kcl_zero
+#check @AxiomaticCircuits.bottom_up_gibbs_kl_divergence_nonneg_and_landauer_ln2
+#check @AxiomaticCircuits.bottom_up_ideal_solution_logarithmic_mixing_entropy_pos
+#check @AxiomaticCircuits.bottom_up_clausius_cyclic_carnot_efficiency_limit
+#check @AxiomaticCircuits.mac_lane_monoidal_expr_norm_iso
+#check @AxiomaticCircuits.b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
+#check @AxiomaticCircuits.b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid
+#check @AxiomaticCircuits.disc_weil_2jet_polynomial_first_and_hasse_second_deriv_exact
+#check @AxiomaticCircuits.M189SyncMixedSocSpecs.biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
+#check @AxiomaticCircuits.spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation
+#check @AxiomaticCircuits.spec13_nonzero_physical_operating_certificate
+#check @AxiomaticCircuits.spec14_nonzero_physical_operating_certificate
 
 end AxiomaticCircuits

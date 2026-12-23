@@ -6,7 +6,7 @@ set_option autoImplicit false
 # Open Compositional Hardware Graph IR Specification 4:
 Bidirectional Solar MPPT Boost + `d = 1/4` Dual-Active-Bridge (`DAB`) Isolated Microgrid
 Controller + Traced Feedback PI Compensator + `8x8` Analog Neural Load-Predictor MVM +
-IEEE 1149.1 JTAG/BIST CMOS Supervisor
+IEEE 1149.1 JTAG/BIST Supervisor
 (Partitioned `Sky130A` Neural/PI/JTAG Controller Die + `4`-Layer `2 oz` `6400 um`-Creepage Power PCB)
 -/
 
@@ -111,6 +111,236 @@ theorem spec_universal_solar_mppt_dab_microgrid_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
+/-- Single-Phase-Shift Dual-Active-Bridge forward power transfer `P(d) = K * d * (1 - d)`. -/
+def microgrid_dab_sps_power {F : Type u} [OrderedField F] (K d : F) : F :=
+  K * d * (1 - d)
+
+/-- Signed bidirectional SPS DAB power transfer `P_bidir(d, |d|) = K * d * (1 - |d|)`. -/
+def microgrid_dab_signed_power {F : Type u} [OrderedField F] (K d mag : F) : F :=
+  K * d * (1 - mag)
+
+private theorem mg_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
+  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
+    rw [← add_mul, zero_add, add_zero]
+  calc (0 : F) * a
+    _ = 0 + (0 : F) * a := (zero_add _).symm
+    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
+    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
+    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
+    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
+    _ = 0 + 0 := by rw [neg_add_cancel]
+    _ = 0 := add_zero 0
+
+private theorem mg_mul_zero {F : Type u} [OrderedField F] (a : F) : a * (0 : F) = 0 := by
+  rw [mul_comm, mg_zero_mul]
+
+private theorem mg_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
+  have h : a * b + (-a) * b = 0 := by
+    rw [← add_mul, add_neg_cancel, mg_zero_mul]
+  calc (-a) * b
+    _ = 0 + (-a) * b := (zero_add _).symm
+    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
+    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h]
+    _ = -(a * b) := add_zero _
+
+private theorem mg_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
+  rw [mul_comm a (-b), mg_neg_mul, mul_comm b a]
+
+private theorem mg_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
+  calc -(-a)
+    _ = -(-a) + 0 := (add_zero _).symm
+    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
+    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
+    _ = 0 + a := by rw [neg_add_cancel (-a)]
+    _ = a := zero_add a
+
+private theorem mg_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
+  rw [mg_neg_mul, mg_mul_neg, mg_neg_neg]
+
+private theorem mg_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
+  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
+    calc (a + b) + ((-a) + (-b))
+      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
+      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
+      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
+      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
+      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
+      _ = a + (-a) := by rw [add_zero (-a)]
+      _ = 0 := add_neg_cancel a
+  calc -(a + b)
+    _ = -(a + b) + 0 := (add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
+    _ = (-a) + (-b) := zero_add _
+
+private theorem mg_add_lt_add_right {F : Type u} [OrderedField F]
+    {a b : F} (h : a < b) (c : F) : a + c < b + c := by
+  rw [add_comm a c, add_comm b c]
+  exact OrderedField.add_lt_add_left h c
+
+private theorem mg_sq_pos_of_ne_zero {F : Type u} [OrderedField F]
+    {x : F} (hx : x ≠ 0) : (0 : F) < sq x := by
+  unfold sq
+  cases OrderedField.lt_trichotomy (0 : F) x with
+  | inl hp => exact OrderedField.mul_pos hp hp
+  | inr hor =>
+    cases hor with
+    | inl h0 => exact False.elim (hx h0.symm)
+    | inr hn =>
+      have hnp : (0 : F) < -x := by
+        have h1 : x + (-x) < (0 : F) + (-x) := mg_add_lt_add_right hn (-x)
+        rwa [add_neg_cancel, zero_add] at h1
+      have hpp : (0 : F) < (-x) * (-x) := OrderedField.mul_pos hnp hnp
+      rwa [mg_neg_mul_neg] at hpp
+
+private theorem mg_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
+  apply (le_iff_lt_or_eq (0 : F) (sq x)).mpr
+  cases OrderedField.lt_trichotomy (0 : F) x with
+  | inl hp => exact Or.inl (OrderedField.mul_pos hp hp)
+  | inr hor =>
+    cases hor with
+    | inl h0 => exact Or.inr (by unfold sq; rw [← h0, mg_zero_mul])
+    | inr hn =>
+      have hne : x ≠ 0 := by intro h0; rw [h0] at hn; exact OrderedField.lt_irrefl 0 hn
+      exact Or.inl (mg_sq_pos_of_ne_zero hne)
+
+/-- **Parametric Single-Phase-Shift Dual-Active-Bridge (DAB) Bidirectional Power Transfer &
+    Unique Global Maximum Theorem**:
+    For any `K > 0` and phase shift `d : F` (with magnitude `mag : F`):
+    1. Exact completing-the-square identity: `K / 4 - K * d * (1 - d) = K * sq (d - 1 / 2)`.
+    2. Global upper bound: `K * d * (1 - d) ≤ K / 4`.
+    3. Strict uniqueness of the global maximum at `d = 1 / 2`:
+       `d ≠ 1 / 2 → K * d * (1 - d) < K / 4`.
+    4. Exact peak transfer at `d = 1 / 2`: `K * (1 / 2) * (1 - 1 / 2) = K / 4`.
+    5. Exact bidirectional antisymmetry: `P_bidir(K, -d, mag) = -P_bidir(K, d, mag)`. -/
+theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
+    {F : Type u} [OrderedField F]
+    (K d mag : F) (hK : (0 : F) < K) :
+    (K / (4 : F) - microgrid_dab_sps_power K d = K * sq (d - (1 : F) / 2)) ∧
+    (microgrid_dab_sps_power K d ≤ K / (4 : F)) ∧
+    (d ≠ (1 : F) / 2 → microgrid_dab_sps_power K d < K / (4 : F)) ∧
+    (microgrid_dab_sps_power K ((1 : F) / 2) = K / (4 : F)) ∧
+    (microgrid_dab_signed_power K (-d) mag = -microgrid_dab_signed_power K d mag) := by
+  have h2pos : (0 : F) < (2 : F) :=
+    OrderedField.lt_trans OrderedField.zero_lt_one (by
+      have h1 : (0 : F) + 1 < (1 : F) + 1 := mg_add_lt_add_right OrderedField.zero_lt_one 1
+      rwa [zero_add] at h1)
+  have h2ne : (2 : F) ≠ 0 := by intro h0; rw [h0] at h2pos; exact OrderedField.lt_irrefl 0 h2pos
+  have h4eq : (2 : F) * (2 : F) = (4 : F) := by
+    show ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
+    rw [add_mul, one_mul]
+  have hhalf_sq : ((1 : F) / 2) * ((1 : F) / 2) = (1 : F) / 4 := by
+    have h4ne : (4 : F) ≠ 0 := by rw [← h4eq]; intro h; exact h2ne (by
+      have h1 := congrArg (fun x => x * inv (2 : F)) h
+      dsimp only at h1
+      rw [mul_assoc, mul_inv_cancel h2ne,
+          mul_one, mg_zero_mul] at h1
+      exact h1)
+    have hinv : inv (2 : F) * inv (2 : F) = inv (4 : F) := by
+      have hm : (4 : F) * (inv (2 : F) * inv (2 : F)) = 1 := by
+        rw [← h4eq, mul_assoc (2 : F) (2 : F), ← mul_assoc (2 : F) (inv (2 : F)) (inv (2 : F)),
+            mul_inv_cancel h2ne, one_mul,
+            mul_inv_cancel h2ne]
+      calc inv (2 : F) * inv (2 : F)
+        _ = 1 * (inv (2 : F) * inv (2 : F)) :=
+            (one_mul _).symm
+        _ = (inv (4 : F) * (4 : F)) *
+              (inv (2 : F) * inv (2 : F)) := by
+            rw [inv_mul_cancel h4ne]
+        _ = inv (4 : F) *
+              ((4 : F) * (inv (2 : F) * inv (2 : F))) :=
+            mul_assoc _ _ _
+        _ = inv (4 : F) := by rw [hm, mul_one]
+    rw [div_eq_mul_inv, div_eq_mul_inv, one_mul, one_mul,
+        hinv]
+  have h2half : (2 : F) * ((1 : F) / 2) = 1 := by
+    rw [div_eq_mul_inv, one_mul, mul_inv_cancel h2ne]
+  have h_cts : K / (4 : F) - microgrid_dab_sps_power K d = K * sq (d - (1 : F) / 2) := by
+    unfold microgrid_dab_sps_power sq
+    rw [mul_assoc K d (1 - d),
+        div_eq_mul_inv K (4 : F),
+        sub_eq_add_neg (K * inv (4 : F)),
+        ← mg_mul_neg K (d * (1 - d)),
+        ← mul_add K]
+    congr 1
+    have hsum : (-(d * ((1 : F) / 2))) + (-(((1 : F) / 2) * d)) = -d := by
+      rw [mul_comm d ((1 : F) / 2),
+          ← mg_neg_add, ← add_mul ((1 : F) / 2) ((1 : F) / 2) d,
+          show (1 : F) / 2 + (1 : F) / 2 = (2 : F) * ((1 : F) / 2) by
+            show (1 : F) / 2 + (1 : F) / 2 = ((1 : F) + 1) * ((1 : F) / 2)
+            rw [add_mul, one_mul],
+          h2half, one_mul]
+    rw [show inv (4 : F) = (1 : F) / 4 by rw [div_eq_mul_inv, one_mul],
+        sub_eq_add_neg (1 : F) d, mul_add d (1 : F) (-d), mul_one,
+        mg_mul_neg, mg_neg_add, mg_neg_neg,
+        sub_eq_add_neg d ((1 : F) / 2),
+        mul_add, add_mul, add_mul,
+        mg_neg_mul, mg_mul_neg, mg_neg_mul_neg, hhalf_sq]
+    calc (1 : F) / 4 + (-d + d * d)
+      _ = (d * d + (-d)) + (1 : F) / 4 := by
+          rw [add_comm ((1 : F) / 4) (-d + d * d), add_comm (-d) (d * d)]
+      _ = (d * d + (-(d * ((1 : F) / 2)) + -(((1 : F) / 2) * d))) + (1 : F) / 4 := by
+          rw [hsum]
+      _ = (d * d + -(((1 : F) / 2) * d)) + (-(d * ((1 : F) / 2)) + (1 : F) / 4) := by
+          rw [add_comm (-(d * ((1 : F) / 2))) (-(((1 : F) / 2) * d)),
+              ← add_assoc (d * d) (-(((1 : F) / 2) * d)) (-(d * ((1 : F) / 2))),
+              add_assoc (d * d + -(((1 : F) / 2) * d)) (-(d * ((1 : F) / 2))) ((1 : F) / 4)]
+  have h_le : microgrid_dab_sps_power K d ≤ K / (4 : F) := by
+    have hnn : (0 : F) ≤ K * sq (d - (1 : F) / 2) := by
+      cases le_iff_lt_or_eq (0 : F) (sq (d - (1 : F) / 2)) |>.1 (mg_sq_nonneg (d - (1 : F) / 2)) with
+      | inl hp => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (OrderedField.mul_pos hK hp))
+      | inr h0 => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inr (by rw [← h0, mg_mul_zero]))
+    rw [← h_cts] at hnn
+    apply (le_iff_lt_or_eq _ _).mpr
+    cases (le_iff_lt_or_eq _ _).mp hnn with
+    | inl hlt =>
+      have h1 := mg_add_lt_add_right hlt (microgrid_dab_sps_power K d)
+      rw [zero_add, sub_eq_add_neg, add_assoc,
+          neg_add_cancel, add_zero] at h1
+      exact Or.inl h1
+    | inr heq =>
+      have h1 := congrArg (fun x => x + microgrid_dab_sps_power K d) heq
+      dsimp only at h1
+      rw [zero_add, sub_eq_add_neg, add_assoc,
+          neg_add_cancel, add_zero] at h1
+      exact Or.inr h1
+  have h_strict : d ≠ (1 : F) / 2 → microgrid_dab_sps_power K d < K / (4 : F) := by
+    intro hd
+    have hdiff_ne : d - (1 : F) / 2 ≠ 0 := by
+      intro h0
+      apply hd
+      calc d
+        _ = d + 0 := (add_zero d).symm
+        _ = d + (-((1 : F) / 2) + (1 : F) / 2) := by rw [neg_add_cancel]
+        _ = (d - (1 : F) / 2) + (1 : F) / 2 := by rw [sub_eq_add_neg, add_assoc]
+        _ = 0 + (1 : F) / 2 := by rw [h0]
+        _ = (1 : F) / 2 := zero_add _
+    have hpos : (0 : F) < K * sq (d - (1 : F) / 2) :=
+      OrderedField.mul_pos hK (mg_sq_pos_of_ne_zero hdiff_ne)
+    rw [← h_cts] at hpos
+    have h1 := mg_add_lt_add_right hpos (microgrid_dab_sps_power K d)
+    rwa [zero_add, sub_eq_add_neg, add_assoc,
+         neg_add_cancel, add_zero] at h1
+  have h_peak : microgrid_dab_sps_power K ((1 : F) / 2) = K / (4 : F) := by
+    unfold microgrid_dab_sps_power
+    have h1m : (1 : F) - (1 : F) / 2 = (1 : F) / 2 := by
+      calc (1 : F) - (1 : F) / 2
+        _ = ((2 : F) * ((1 : F) / 2)) - (1 : F) / 2 := by rw [h2half]
+        _ = ((1 : F) / 2 + (1 : F) / 2) - (1 : F) / 2 := by
+            show (((1 : F) + 1) * ((1 : F) / 2)) - (1 : F) / 2 = _
+            rw [add_mul, one_mul]
+        _ = (1 : F) / 2 := by
+            rw [sub_eq_add_neg, add_assoc, add_neg_cancel,
+                add_zero]
+    rw [h1m, mul_assoc, hhalf_sq, div_eq_mul_inv, div_eq_mul_inv,
+        one_mul]
+  have h_anti : microgrid_dab_signed_power K (-d) mag = -microgrid_dab_signed_power K d mag := by
+    unfold microgrid_dab_signed_power
+    rw [mg_mul_neg, mg_neg_mul]
+  exact ⟨h_cts, h_le, h_strict, h_peak, h_anti⟩
+
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     Bidirectional Solar MPPT + `d = 1/4` Isolated DAB Microgrid Controller, invoking:
     1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
@@ -160,9 +390,6 @@ theorem spec_universal_solar_mppt_dab_microgrid_m188_signoff
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
     ⟨hDab.1.1, hDab.1.2, hDab.2.2.1.1⟩⟩
-
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_certificate
-#print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_m188_signoff
 
 /-- Concrete unconditional `FieldLeanRat` DAB microgrid operating-point power transfer signoff witness. -/
 theorem spec_universal_solar_mppt_dab_microgrid_concrete_rat_signoff :

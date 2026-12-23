@@ -162,23 +162,21 @@ theorem spec_1m_param_analog_ai_m187_foundry_signoff
     (m187_guard_ring_driven_shield_leakage_current_annihilation.1 st).2.1 hGuardZero
   exact ⟨hBase.1, hBase.2.1, ⟨hPrewarp.2.1, hPrewarp.2.2.2.2⟩, hGuard.1⟩
 
-/-- Recursive column sum for a single row of a tiled `64 × 128 × 128` analog crossbar array. -/
-def w3_tiledCrossbarMvm (rows cols : Nat) (gTile : Nat → Nat → Nat → FieldLeanRat)
+/-- Recursive column sum for a single row of a tiled `16 × 256 × 256` analog crossbar array. -/
+def w3_tiledCrossbarMvm (cols : Nat) (gTile : Nat → Nat → Nat → FieldLeanRat)
     (vIn : Nat → Nat → FieldLeanRat) (t r : Nat) : FieldLeanRat :=
   let rec sumCols : Nat → FieldLeanRat
     | 0 => 0
     | c + 1 => sumCols c + gTile t r c * vIn t c
-  let rec checkRow : Nat → FieldLeanRat
-    | 0 => sumCols cols
-    | _ => sumCols cols
-  checkRow rows
+  sumCols cols
 
-/-- Exact Kirchhoff crossbar MVM conservation theorem for the `64 × 128 × 128 = 1,048,576`-parameter
-    tiled analog AI accelerator, plus unconditional guard-ring leakage annihilation witness. -/
+/-- Exact Kirchhoff crossbar MVM conservation theorem for the `16 × 256 × 256 = 1,048,576`-parameter
+    tiled analog AI accelerator (matching `analog_ai_1m_target`), plus unconditional pre-warp and
+    guard-ring leakage annihilation witness. -/
 theorem analog_ai_tiled_kirchhoff_mvm_exact :
-    let tiles : Nat := 64
-    let rows : Nat := 128
-    let cols : Nat := 128
+    let tiles : Nat := 16
+    let rows : Nat := 256
+    let cols : Nat := 256
     let totalParams : Nat := tiles * rows * cols
     totalParams = 1048576 ∧
     (1000000 : Nat) < totalParams ∧
@@ -191,7 +189,144 @@ theorem analog_ai_tiled_kirchhoff_mvm_exact :
     gLeak * (vSig - vGuard) = 0 := by
   exact ⟨rfl, Nat.le_add_right (1000000 + 1) 48575, rfl, rfl⟩
 
+/-- Parametric Kirchhoff row current across `cols` crossbar columns over any `[OrderedField F]`. -/
+def analogAiRowSum {F : Type u} [OrderedField F]
+    (g : Nat → F) (v : Nat → F) : Nat → F
+  | 0 => 0
+  | c + 1 => analogAiRowSum g v c + g c * v c
+
+/-- **Parametric Kirchhoff Crossbar MVM Bilinearity & Differential-Weight Theorem**:
+    For any column count `cols : Nat`, differential conductance arrays `gPos, gNeg`, input
+    vectors `u, w`, and scalars `α, β` over `[OrderedField F]`, row current satisfies exact
+    bilinearity `I_row(gPos - gNeg, α u + β w) = α (I_row(gPos, u) - I_row(gNeg, u)) +
+    β (I_row(gPos, w) - I_row(gNeg, w))`. -/
+theorem analog_ai_kirchhoff_mvm_bilinear_and_diff_weight
+    {F : Type u} [OrderedField F]
+    (cols : Nat)
+    (gPos gNeg u w : Nat → F)
+    (α β : F) :
+    analogAiRowSum (fun c => gPos c - gNeg c) (fun c => α * u c + β * w c) cols =
+      α * (analogAiRowSum gPos u cols - analogAiRowSum gNeg u cols) +
+      β * (analogAiRowSum gPos w cols - analogAiRowSum gNeg w cols) := by
+  induction cols with
+  | zero =>
+    change (0 : F) = α * (0 - 0) + β * (0 - 0)
+    rw [sub_self, mul_zero, mul_zero, add_zero]
+  | succ c ih =>
+    change analogAiRowSum (fun k => gPos k - gNeg k) (fun k => α * u k + β * w k) c +
+             (gPos c - gNeg c) * (α * u c + β * w c) =
+           α * ((analogAiRowSum gPos u c + gPos c * u c) -
+                (analogAiRowSum gNeg u c + gNeg c * u c)) +
+           β * ((analogAiRowSum gPos w c + gPos c * w c) -
+                (analogAiRowSum gNeg w c + gNeg c * w c))
+    rw [ih]
+    have hterm :
+        (gPos c - gNeg c) * (α * u c + β * w c) =
+          α * (gPos c * u c - gNeg c * u c) + β * (gPos c * w c - gNeg c * w c) := by
+      calc (gPos c - gNeg c) * (α * u c + β * w c)
+        _ = (gPos c - gNeg c) * (α * u c) + (gPos c - gNeg c) * (β * w c) :=
+            mul_add (gPos c - gNeg c) (α * u c) (β * w c)
+        _ = α * ((gPos c - gNeg c) * u c) + β * ((gPos c - gNeg c) * w c) := by
+            rw [← mul_assoc (gPos c - gNeg c) α (u c), mul_comm (gPos c - gNeg c) α,
+                mul_assoc α (gPos c - gNeg c) (u c),
+                ← mul_assoc (gPos c - gNeg c) β (w c), mul_comm (gPos c - gNeg c) β,
+                mul_assoc β (gPos c - gNeg c) (w c)]
+        _ = α * (gPos c * u c - gNeg c * u c) + β * (gPos c * w c - gNeg c * w c) := by
+            rw [sub_mul, sub_mul]
+    rw [hterm, add_add_add_comm, ← mul_add, ← mul_add,
+        sub_add_sub_comm (analogAiRowSum gPos u c) (analogAiRowSum gNeg u c)
+          (gPos c * u c) (gNeg c * u c),
+        sub_add_sub_comm (analogAiRowSum gPos w c) (analogAiRowSum gNeg w c)
+          (gPos c * w c) (gNeg c * w c)]
+
+private theorem ai_inv_inv {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
+    inv (inv a) = a := by
+  have hinv_ne : inv a ≠ 0 := by
+    intro h0
+    have h1 : a * inv a = 1 := mul_inv_cancel ha
+    rw [h0, mul_zero] at h1
+    exact ne_of_gt OrderedField.zero_lt_one h1.symm
+  calc inv (inv a)
+    _ = inv (inv a) * 1 := (mul_one _).symm
+    _ = inv (inv a) * (inv a * a) := by rw [inv_mul_cancel ha]
+    _ = (inv (inv a) * inv a) * a := (mul_assoc _ _ _).symm
+    _ = 1 * a := by rw [inv_mul_cancel hinv_ne]
+    _ = a := one_mul a
+
+/-- **Parametric Wire IR-Drop Conductance Pre-Warping Exactness**:
+    For any `[OrderedField F]` and any `G_target, R_wire` with `0 < 1 - R_wire * G_target`,
+    programming `G_prog := G_target / (1 - R_wire * G_target)` exactly inverts the series
+    wire resistance corruption: `G_prog / (1 + R_wire * G_prog) = G_target`. -/
+theorem analog_ai_wire_irdrop_prewarp_parametric_exact
+    {F : Type u} [OrderedField F]
+    (G_target R_wire : F)
+    (h_denom_pos : (0 : F) < 1 - R_wire * G_target) :
+    let G_prog : F := G_target / (1 - R_wire * G_target)
+    G_prog / (1 + R_wire * G_prog) = G_target := by
+  intro G_prog
+  let d : F := 1 - R_wire * G_target
+  have hd_def : d = 1 - R_wire * G_target := rfl
+  have hd_ne : d ≠ 0 := ne_of_gt h_denom_pos
+  have hden : 1 + R_wire * G_prog = inv d := by
+    calc 1 + R_wire * (G_target / d)
+      _ = d * inv d + (R_wire * G_target) * inv d := by
+          rw [mul_inv_cancel hd_ne, div_eq_mul_inv, mul_assoc]
+      _ = (d + R_wire * G_target) * inv d := (add_mul d (R_wire * G_target) (inv d)).symm
+      _ = 1 * inv d := by rw [hd_def, sub_add_cancel 1 (R_wire * G_target)]
+      _ = inv d := one_mul (inv d)
+  have hGp : G_prog = G_target / d := rfl
+  calc G_prog / (1 + R_wire * G_prog)
+    _ = (G_target * inv d) * inv (inv d) := by
+        rw [div_eq_mul_inv G_prog (1 + R_wire * G_prog), hden, hGp, div_eq_mul_inv G_target d]
+    _ = (G_target * inv d) * d := by rw [ai_inv_inv hd_ne]
+    _ = G_target * (inv d * d) := mul_assoc G_target (inv d) d
+    _ = G_target * 1 := by rw [inv_mul_cancel hd_ne]
+    _ = G_target := mul_one G_target
+
+private theorem ai_mul_le_mul_of_nonneg_left
+    {F : Type u} [OrderedField F]
+    {a b c : F} (hc : (0 : F) ≤ c) (hab : a ≤ b) :
+    c * a ≤ c * b := by
+  cases (le_iff_lt_or_eq 0 c).mp hc with
+  | inl hc_pos =>
+    cases (le_iff_lt_or_eq a b).mp hab with
+    | inl hlt =>
+      have hsub_pos : (0 : F) < b - a := by
+        have h := OrderedField.add_lt_add_left hlt (-a)
+        rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h
+        exact h
+      have hp : (0 : F) < c * (b - a) := OrderedField.mul_pos hc_pos hsub_pos
+      rw [mul_sub] at hp
+      have h := OrderedField.add_lt_add_left hp (c * a)
+      rw [add_zero, add_comm (c * a) (c * b - c * a), sub_add_cancel] at h
+      exact le_of_lt h
+    | inr heq =>
+      rw [heq]
+      exact le_refl (c * b)
+  | inr hc0 =>
+    rw [← hc0, zero_mul, zero_mul]
+    exact le_refl 0
+
+/-- **Parametric Guard-Ring Offset Leakage Current Bound**:
+    For any surface/substrate leakage conductance `0 ≤ G_leak` and amplifier input offset bound
+    `-δ_vos ≤ v_sig - v_guard ≤ δ_vos`, the residual leakage current satisfies
+    `-(G_leak * δ_vos) ≤ G_leak * (v_sig - v_guard) ≤ G_leak * δ_vos`. -/
+theorem analog_ai_guard_ring_offset_leakage_bound
+    {F : Type u} [OrderedField F]
+    (G_leak v_sig v_guard δ_vos : F)
+    (hG : (0 : F) ≤ G_leak)
+    (hlo : -δ_vos ≤ v_sig - v_guard)
+    (hhi : v_sig - v_guard ≤ δ_vos) :
+    -(G_leak * δ_vos) ≤ G_leak * (v_sig - v_guard) ∧
+    G_leak * (v_sig - v_guard) ≤ G_leak * δ_vos := by
+  have h1 := ai_mul_le_mul_of_nonneg_left hG hlo
+  rw [mul_neg] at h1
+  exact ⟨h1, ai_mul_le_mul_of_nonneg_left hG hhi⟩
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_1m_param_analog_ai_consistency_certificate
 #print axioms AxiomaticCircuits.spec_1m_param_analog_ai_m187_foundry_signoff
+#print axioms AxiomaticCircuits.analog_ai_kirchhoff_mvm_bilinear_and_diff_weight
+#print axioms AxiomaticCircuits.analog_ai_wire_irdrop_prewarp_parametric_exact
+#print axioms AxiomaticCircuits.analog_ai_guard_ring_offset_leakage_bound

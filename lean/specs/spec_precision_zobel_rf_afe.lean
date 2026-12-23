@@ -210,6 +210,42 @@ theorem spec_precision_zobel_rf_afe_m186_stock_realization
   have hs := M187FormalSpecs.m187IrStockSignoff (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
   exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
 
+/-- **Spec 04 Parametric All-Frequency Zobel Constant-Resistance Diplexer Invariance**:
+    For every `R0 > 0` and every nonzero normalized reactance `x = ω L / R0 ≠ 0`,
+    the parallel combination of the RL branch `(R0, R0 * x)` and RC branch `(R0, -(R0 / x))`
+    equals the purely resistive load `(R0, 0)` across all frequencies. -/
+theorem spec_precision_zobel_diplexer_all_freq_invariance
+    {F : Type u} [OrderedField F]
+    (R0 x : F)
+    (hR0 : (0 : F) < R0)
+    (hx : x ≠ 0) :
+    let zL : F × F := (0, R0 * x)
+    let zC : F × F := (0, -(R0 / x))
+    let z1 : F × F := m187_cAdd (R0, 0) zL
+    let z2 : F × F := m187_cAdd (R0, 0) zC
+    let zSum : F × F := m187_cAdd z1 z2
+    let zProd : F × F := m187_cMul z1 z2
+    zProd = m187_cMul (R0, 0) zSum ∧
+    (0 : F) < m187_cNormSq zSum ∧
+    m187_cDiv zProd zSum = (R0, 0) ∧
+    m187_cNormSq (m187_cDiv zProd zSum) = sq R0 := by
+  intro zL zC z1 z2 zSum zProd
+  have h := m187_zobel_diplexer_constant_resistance_all_freq R0 x hR0 hx
+  refine ⟨h.1, h.2.1, h.2.2, ?_⟩
+  rw [h.2.2]
+  unfold m187_cNormSq sq
+  dsimp only
+  have hz0 : (0 : F) * 0 = 0 := by
+    have hd : ((0 : F) + 0) * 0 = (0 : F) * 0 + (0 : F) * 0 := add_mul 0 0 0
+    rw [zero_add] at hd
+    calc (0 : F) * 0
+      _ = 0 + (0 : F) * 0 := (zero_add _).symm
+      _ = (-((0 : F) * 0) + (0 : F) * 0) + (0 : F) * 0 := by rw [neg_add_cancel]
+      _ = -((0 : F) * 0) + ((0 : F) * 0 + (0 : F) * 0) := add_assoc _ _ _
+      _ = -((0 : F) * 0) + (0 : F) * 0 := by rw [← hd]
+      _ = 0 := neg_add_cancel _
+  rw [hz0, add_zero]
+
 /-- Concrete unconditional `50 Ω` constant-resistance Zobel RF AFE dual signoff over `FieldLeanRat`.
     Verifies exact duality `Z1 * Z2 = R0^2 = 2500`, bridged-T input impedance `Zin = 50 Ω`,
     and exact target voltage gain `R0 / (R0 + Z1) = 1/2`. -/
@@ -228,3 +264,4 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_consistency_certificate
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m187_foundry_signoff
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m186_stock_realization
+#print axioms AxiomaticCircuits.spec_precision_zobel_diplexer_all_freq_invariance

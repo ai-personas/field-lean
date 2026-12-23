@@ -284,20 +284,75 @@ private def extractTrackPrefix (n : Name) : Option String :=
     else none
   | _ => none
 
-private def checkUnusedAndEchoedHyps (ty val : Expr) : Bool × Bool :=
+/-- Fast pure-`Environment` check for whether an expression is a Prop-valued type
+    (including concrete predicates/relations like `Eq`, `Ne`, `LT.lt`, `LE.le`, `And`,
+    `Or`, `Iff`, `Not`, `True`, `False`, `Exists`, `IsPeriodic`, etc.). -/
+private def isPropValuedType (env : Environment) (e : Expr) : Bool :=
+  let rec bodyOf : Expr → Expr
+    | .mdata _ x => bodyOf x
+    | .forallE _ _ b _ => bodyOf b
+    | x => x
+  match bodyOf (stripMeta e) with
+  | .sort .zero => true
+  | body =>
+    if body.isProp then
+      true
+    else
+      match body.getAppFn with
+      | .const fn _ =>
+        match env.find? fn with
+        | some ci =>
+          match bodyOf (stripMeta ci.type) with
+          | .sort .zero => true
+          | _ => false
+        | none => false
+      | _ => false
+
+/-- Count nested `And.intro` leaves that are eta-expanded `.lam` terms (function-pointer
+    ledgers such as `b11_pfx_chunk_*`). Outer parameter lambdas/lets of the `def` are stripped. -/
+private def countAndIntroLeaves : Expr → Nat
+  | .mdata _ x => countAndIntroLeaves x
+  | .app (.app (.app (.app (.const ``And.intro _) _) _) a) b =>
+    let la := match stripMeta a with
+      | .lam .. => 1
+      | _ => countAndIntroLeaves a
+    let lb := match stripMeta b with
+      | .lam .. => 1
+      | _ => countAndIntroLeaves b
+    la + lb
+  | .app (.app (.const ``And.intro _) a) b =>
+    let la := match stripMeta a with
+      | .lam .. => 1
+      | _ => countAndIntroLeaves a
+    let lb := match stripMeta b with
+      | .lam .. => 1
+      | _ => countAndIntroLeaves b
+    la + lb
+  | _ => 0
+
+private def countTopAndIntroLambdas : Expr → Nat
+  | .mdata _ e => countTopAndIntroLambdas e
+  | .lam _ _ b _ => countTopAndIntroLambdas b
+  | .letE _ _ _ b _ => countTopAndIntroLambdas b
+  | e => countAndIntroLeaves e
+
+private def checkUnusedAndEchoedHyps (env : Environment) (ty val : Expr) : Bool × Bool :=
   let rec go (t v : Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool :=
     match t, v with
-    | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
+    | .forallE nm dom tbody bi, .lam _ _ vbody _ =>
       let domS := stripMeta dom
-      let isPropDom := domS.isProp
+      let isPropDom := bi != .instImplicit && isPropValuedType env domS
       let isExplicitProp := bi == .default && isPropDom
-      let unusedNow := hasUnused || (isExplicitProp && !vbody.hasLooseBVar 0)
-      let hypsNow := if isExplicitProp then domS :: propHyps else propHyps
+      let isUnderscoreImplicitProp := bi != .default && nm.toString.startsWith "_h" && isPropDom
+      let unusedNow := hasUnused || ((isExplicitProp || isUnderscoreImplicitProp) && !vbody.hasLooseBVar 0)
+      let hypsBase := if isExplicitProp then domS :: propHyps else propHyps
+      let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody vbody hypsNow unusedNow
     | .forallE _ dom tbody bi, _ =>
       let domS := stripMeta dom
-      let isExplicitProp := bi == .default && domS.isProp
-      let hypsNow := if isExplicitProp then domS :: propHyps else propHyps
+      let isExplicitProp := bi == .default && isPropValuedType env domS
+      let hypsBase := if isExplicitProp then domS :: propHyps else propHyps
+      let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody v hypsNow hasUnused
     | _, _ =>
       let conjs := splitAndConjuncts t
@@ -546,17 +601,19 @@ def main (args : List String) : IO UInt32 := do
 
   -- ==========================================================================
   -- PASS 5: Kernel Proof-Term & Graph Hygiene Audit
-  --   1) unusedPropHyps: explicit Prop hypothesis ignored by proof term
-  --   2) echoedHyps: conclusion And-conjunct alpha-equal to explicit Prop hyp
+  --   1) unusedPropHyps: explicit or `_h*` implicit Prop-valued hypothesis ignored by proof term
+  --   2) echoedHyps: conclusion And-conjunct alpha-equal to explicit Prop-valued hyp
   --   3) duplicateTypeGroups: >= 2 public user theorems with identical stripMeta type
   --      (excluding compiler aux & OrderedField/NonOrderedField FieldLean.Core pairs)
   --   4) zeroCrossEdgePrefixes: mXX_/tXX_ prefixes with 0 cross-module incoming edges
+  --   5) pointerLedgerDecls: public defnInfo with >= 4 nested And.intro `.lam` leaves
   -- ==========================================================================
   let mut unusedPropHyps : Array String := #[]
   let mut echoedHyps : Array String := #[]
   let mut byType : Std.HashMap Expr (Array Name) := {}
   let mut prefixCrossIn : Std.HashMap String Nat := {}
   let mut prefixSeen : Std.HashSet String := {}
+  let mut pointerLedgerDecls : Array String := #[]
 
   let modIdxOf : Name → Option Nat := fun n =>
     (env.getModuleIdxFor? n).map (·.toNat)
@@ -565,7 +622,7 @@ def main (args : List String) : IO UInt32 := do
     let sn := shortName n
     if !isCompilerDupNoise n then
       if let some v := ci.value? then
-        let (hasUnused, hasEchoed) := checkUnusedAndEchoedHyps ci.type v
+        let (hasUnused, hasEchoed) := checkUnusedAndEchoedHyps env ci.type v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
       let tKey := stripMeta ci.type
@@ -574,6 +631,12 @@ def main (args : List String) : IO UInt32 := do
       prefixSeen := prefixSeen.insert pfx
       if !(prefixCrossIn.contains pfx) then
         prefixCrossIn := prefixCrossIn.insert pfx 0
+
+  for (n, ci) in publicDefs do
+    if !isCompilerDupNoise n then
+      if let some v := ci.value? then
+        if countTopAndIntroLambdas v >= 4 then
+          pointerLedgerDecls := pointerLedgerDecls.push (shortName n)
 
   for (n, ci) in publicAll do
     let srcMod := modIdxOf n
@@ -603,6 +666,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"  echoedHyps            : {echoedHyps.size}"
   IO.println s!"  duplicateTypeGroups   : {duplicateTypeGroups.size}"
   IO.println s!"  zeroCrossEdgePrefixes : {zeroCrossEdgePrefixes.size}"
+  IO.println s!"  pointerLedgerDecls    : {pointerLedgerDecls.size}"
   for nm in unusedPropHyps.take (min cfg.maxListPrint 10) do
     IO.println s!"    [unusedPropHyp] {nm}"
   for nm in echoedHyps.take (min cfg.maxListPrint 10) do
@@ -611,6 +675,8 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    [dupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
   for pfx in zeroCrossEdgePrefixes.take (min cfg.maxListPrint 10) do
     IO.println s!"    [zeroCrossEdge] {pfx}"
+  for nm in pointerLedgerDecls.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [pointerLedger] {nm}"
 
   -- Optional JSON report
   if let some path := cfg.jsonPath then
@@ -684,10 +750,12 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"echoed_hyps_count\": {echoedHyps.size},\n" ++
       s!"    \"duplicate_type_groups_count\": {duplicateTypeGroups.size},\n" ++
       s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
+      s!"    \"pointer_ledger_decls_count\": {pointerLedgerDecls.size},\n" ++
       s!"    \"unused_prop_hyps\": {jsonStrArray unusedPropHyps},\n" ++
       s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
       s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
-      s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes}\n" ++
+      s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes},\n" ++
+      s!"    \"pointer_ledger_decls\": {jsonStrArray pointerLedgerDecls}\n" ++
       "  }\n}\n"
     let json := jsonHeader ++ jsonP1 ++ jsonP2 ++ jsonP3 ++ jsonP4 ++ jsonP5
     IO.FS.writeFile path json
@@ -697,7 +765,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
     return 1
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty) then
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty) then
     IO.println "FAIL (--strict-audit): Kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."

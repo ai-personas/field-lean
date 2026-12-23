@@ -19037,7 +19037,7 @@ private theorem w02_mink_cancel (a b c d e : F) :
     _ = (a + -d) + (-e + b) := by rw [add_comm b (-e)]
     _ = (a + -e) + (-d + b) := add_add_add_comm a (-d) (-e) b
     _ = (a + -e) + (b + -d) := by rw [add_comm (-d) b]
-    _ = (a + -e) + -(d + -b) := by rw [neg_add, neg_neg]
+    _ = (a + -e) + -(d + -b) := by rw [neg_add, neg_neg, add_comm (-d) b]
     _ = (a - e) - (d - b) := by
           rw [← sub_eq_add_neg d b, ← sub_eq_add_neg a e, ← sub_eq_add_neg]
 

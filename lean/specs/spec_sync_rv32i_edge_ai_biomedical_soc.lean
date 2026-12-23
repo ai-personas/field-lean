@@ -1,3 +1,4 @@
+import FieldLean.HardwareSerialization
 import specs.spec_m189_ir_base
 
 set_option autoImplicit false
@@ -303,6 +304,141 @@ theorem biomed_rv32i_ecg_rpeak_execution_certificate :
     fin.regs 4 = 1 ∧
     fin.mem 4 = 1 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-! ### Verified 32-Bit RV32I `stepArchRv32i` Parametric ECG R-Peak & EX/MEM Forwarding Certificate -/
+
+private theorem biomed_wrap32_eq_of_lt {x : Nat} (hx : x < VerifiedFoundry.POW2_32) :
+    VerifiedFoundry.wrap32 x = x :=
+  VerifiedFoundry.emod_eq_of_lt x VerifiedFoundry.POW2_32 hx
+
+/-- Parametric verified 32-bit RV32I ECG R-peak execution on `VerifiedFoundry.stepArchRv32i`
+    using real `.load .lw`, `.iShift .slli` (`shl32`, not `+`), `.rType .sltu`, and `.store .sw`,
+    paired with `VerifiedFoundry.rv32i_alu_to_alu_forwarding_matches_sequential` on the ECG ALU
+    pipeline for arbitrary bounded unsigned ADC samples `sample < 65536` and thresholds `thresh < 131072`. -/
+theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
+    (sample thresh : Nat) (hsample : sample < 65536) (hthresh : thresh < 131072) :
+    let initMem := VerifiedFoundry.writeMemWord (fun _ => 0) 0 sample
+    let initRegs := VerifiedFoundry.writeRegFn (fun _ => 0) 2 thresh
+    let s0 : VerifiedFoundry.Rv32iState := { pc := 0, regs := initRegs, mem := initMem }
+    let s1 := VerifiedFoundry.stepArchRv32i s0 (.load .lw 1 0 0)
+    let s2 := VerifiedFoundry.stepArchRv32i s1 (.iShift .slli 3 1 1)
+    let s3 := VerifiedFoundry.stepArchRv32i s2 (.rType .sltu 4 2 3)
+    let s4 := VerifiedFoundry.stepArchRv32i s3 (.store .sw 0 4 4)
+    let flag := if Nat.blt thresh (sample * 2) then 1 else 0
+    VerifiedFoundry.shl32 sample 1 = sample * 2 ∧
+    VerifiedFoundry.readReg s1 1 = sample ∧
+    VerifiedFoundry.readReg s2 3 = sample * 2 ∧
+    VerifiedFoundry.readReg s3 4 = flag ∧
+    VerifiedFoundry.readMemWord s4.mem 4 = flag ∧
+    (let v1 := VerifiedFoundry.evalROp .add (VerifiedFoundry.readReg s1 1) (VerifiedFoundry.readReg s1 1)
+     let exMem : VerifiedFoundry.ForwardLatch := { rd := some 3, val := v1 }
+     let memWb : VerifiedFoundry.ForwardLatch := { rd := none, val := 0 }
+     let s1b := VerifiedFoundry.stepArchRv32i s1 (.rType .add 3 1 1)
+     VerifiedFoundry.stepAluWithForward s1.regs exMem memWb .sltu 2 3 =
+       VerifiedFoundry.evalROp .sltu (VerifiedFoundry.readReg s1b 2) (VerifiedFoundry.readReg s1b 3) ∧
+     VerifiedFoundry.writeRegFn s1b.regs 4
+       (VerifiedFoundry.stepAluWithForward s1.regs exMem memWb .sltu 2 3) =
+       (VerifiedFoundry.stepArchRv32i s1b (.rType .sltu 4 2 3)).regs) := by
+  intro initMem initRegs s0 s1 s2 s3 s4 flag
+  have h65k_pos : 0 < 65536 := Nat.zero_lt_succ _
+  have h2_lt_65k : 2 < 65536 := by decide
+  have h_eq32 : 65536 * 65536 = VerifiedFoundry.POW2_32 := rfl
+  have h131k_lt32 : 131072 < VerifiedFoundry.POW2_32 := by
+    have hmul : 65536 * 2 < 65536 * 65536 := Nat.mul_lt_mul_of_pos_left h2_lt_65k h65k_pos
+    have h131 : 65536 * 2 = 131072 := rfl
+    rw [h131, h_eq32] at hmul
+    exact hmul
+  have h65k_lt131k : 65536 < 131072 := by
+    have hmul : 65536 * 1 < 65536 * 2 := Nat.mul_lt_mul_of_pos_left (by decide : 1 < 2) h65k_pos
+    have h1 : 65536 * 1 = 65536 := rfl
+    have h2 : 65536 * 2 = 131072 := rfl
+    rw [h1, h2] at hmul
+    exact hmul
+  have hs_lt32 : sample < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_trans hsample h65k_lt131k) h131k_lt32
+  have hs2_lt131k : sample * 2 < 131072 :=
+    Nat.mul_lt_mul_of_pos_right hsample (Nat.zero_lt_succ 1)
+  have hs2_lt32 : sample * 2 < VerifiedFoundry.POW2_32 := Nat.lt_trans hs2_lt131k h131k_lt32
+  have ht_lt32 : thresh < VerifiedFoundry.POW2_32 := Nat.lt_trans hthresh h131k_lt32
+  have hshl : VerifiedFoundry.shl32 sample 1 = sample * 2 := by
+    unfold VerifiedFoundry.shl32
+    rw [biomed_wrap32_eq_of_lt hs_lt32]
+    have h1 : VerifiedFoundry.pow2 (VerifiedFoundry.emod 1 32) = 2 := rfl
+    rw [h1, biomed_wrap32_eq_of_lt hs2_lt32]
+  have hmem0 : VerifiedFoundry.readMemWord initMem 0 = sample :=
+    VerifiedFoundry.rv32i_store_to_load_word_consistent (fun _ => 0) 0 sample hs_lt32
+  have hstep_lw : ∀ (st : VerifiedFoundry.Rv32iState),
+      VerifiedFoundry.readReg (VerifiedFoundry.stepArchRv32i st (.load .lw 1 0 0)) 1 =
+        VerifiedFoundry.wrap32 (VerifiedFoundry.readMemWord st.mem 0) :=
+    fun _ => rfl
+  have hstep_lw_x2 : ∀ (st : VerifiedFoundry.Rv32iState),
+      VerifiedFoundry.readReg (VerifiedFoundry.stepArchRv32i st (.load .lw 1 0 0)) 2 =
+        st.regs 2 :=
+    fun _ => rfl
+  have hstep_slli_x3 : ∀ (st : VerifiedFoundry.Rv32iState),
+      VerifiedFoundry.readReg (VerifiedFoundry.stepArchRv32i st (.iShift .slli 3 1 1)) 3 =
+        VerifiedFoundry.wrap32 (VerifiedFoundry.shl32 (VerifiedFoundry.readReg st 1) 1) :=
+    fun _ => rfl
+  have hstep_slli_x2 : ∀ (st : VerifiedFoundry.Rv32iState),
+      VerifiedFoundry.readReg (VerifiedFoundry.stepArchRv32i st (.iShift .slli 3 1 1)) 2 =
+        st.regs 2 :=
+    fun _ => rfl
+  have hstep_sltu_x4 : ∀ (st : VerifiedFoundry.Rv32iState),
+      VerifiedFoundry.readReg (VerifiedFoundry.stepArchRv32i st (.rType .sltu 4 2 3)) 4 =
+        VerifiedFoundry.wrap32
+          (if Nat.blt (VerifiedFoundry.wrap32 (VerifiedFoundry.readReg st 2))
+                      (VerifiedFoundry.wrap32 (VerifiedFoundry.readReg st 3))
+           then 1 else 0) :=
+    fun _ => rfl
+  have haddr4 : VerifiedFoundry.wrap32 (0 + VerifiedFoundry.signExt12To32 4) = 4 := by
+    have hse4 : VerifiedFoundry.signExt12To32 4 = 4 := by
+      unfold VerifiedFoundry.signExt12To32
+      have hv4 : VerifiedFoundry.emod 4 VerifiedFoundry.POW2_12 = 4 :=
+        VerifiedFoundry.emod_eq_of_lt 4 VerifiedFoundry.POW2_12 (by decide)
+      rw [hv4]
+      rfl
+    rw [hse4, Nat.zero_add]
+    exact biomed_wrap32_eq_of_lt (Nat.lt_trans (by decide : 4 < 65536) (Nat.lt_trans h65k_lt131k h131k_lt32))
+  have hstep_sw_mem4 : ∀ (st : VerifiedFoundry.Rv32iState),
+      (VerifiedFoundry.stepArchRv32i st (.store .sw 0 4 4)).mem =
+        VerifiedFoundry.writeMemWord st.mem 4 (VerifiedFoundry.readReg st 4) := by
+    intro st
+    change VerifiedFoundry.writeMemWord st.mem
+      (VerifiedFoundry.wrap32 (0 + VerifiedFoundry.signExt12To32 4))
+      (VerifiedFoundry.readReg st 4) = _
+    rw [haddr4]
+  have hs1_x1 : VerifiedFoundry.readReg s1 1 = sample := by
+    rw [hstep_lw s0]
+    change VerifiedFoundry.wrap32 (VerifiedFoundry.readMemWord initMem 0) = sample
+    rw [hmem0, biomed_wrap32_eq_of_lt hs_lt32]
+  have hs1_x2 : s1.regs 2 = thresh := by
+    change VerifiedFoundry.readReg s1 2 = thresh
+    rw [hstep_lw_x2 s0]
+    change VerifiedFoundry.wrap32 thresh = thresh
+    exact biomed_wrap32_eq_of_lt ht_lt32
+  have hs2_x3 : VerifiedFoundry.readReg s2 3 = sample * 2 := by
+    rw [hstep_slli_x3 s1, hs1_x1, hshl, biomed_wrap32_eq_of_lt hs2_lt32]
+  have hs2_x2 : VerifiedFoundry.readReg s2 2 = thresh := by
+    rw [hstep_slli_x2 s1, hs1_x2]
+  have hflag_lt32 : flag < VerifiedFoundry.POW2_32 := by
+    show (if Nat.blt thresh (sample * 2) then 1 else 0) < VerifiedFoundry.POW2_32
+    cases Nat.blt thresh (sample * 2)
+    · exact Nat.lt_trans h65k_pos (Nat.lt_trans h65k_lt131k h131k_lt32)
+    · exact Nat.lt_trans (by decide : 1 < 65536) (Nat.lt_trans h65k_lt131k h131k_lt32)
+  have hs3_x4 : VerifiedFoundry.readReg s3 4 = flag := by
+    rw [hstep_sltu_x4 s2, hs2_x2, hs2_x3,
+        biomed_wrap32_eq_of_lt ht_lt32, biomed_wrap32_eq_of_lt hs2_lt32]
+    exact biomed_wrap32_eq_of_lt hflag_lt32
+  have hmem4 : VerifiedFoundry.readMemWord s4.mem 4 = flag := by
+    show VerifiedFoundry.readMemWord (VerifiedFoundry.stepArchRv32i s3 (.store .sw 0 4 4)).mem 4 = flag
+    rw [hstep_sw_mem4 s3, hs3_x4]
+    exact VerifiedFoundry.rv32i_store_to_load_word_consistent s3.mem 4 flag hflag_lt32
+  have hfwd :=
+    VerifiedFoundry.rv32i_alu_to_alu_forwarding_matches_sequential
+      s1 .add .sltu 3 4 1 1 2 3 (by decide)
+  exact ⟨hshl, hs1_x1, hs2_x3, hs3_x4, hmem4, hfwd⟩
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

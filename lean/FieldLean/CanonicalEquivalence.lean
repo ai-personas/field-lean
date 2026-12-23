@@ -744,11 +744,61 @@ theorem ratToRealSetoidHom_mul (a b : FieldLeanRat) :
     change ratAbs ((a * b) - (a * b)) ≤ invSucc k
     rw [sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
+/-- Zero-axiom `Nat.beq` symmetry. -/
+private theorem ce_nat_beq_comm_aux : ∀ (a b : Nat), Nat.beq a b = Nat.beq b a
+  | 0, 0 => rfl
+  | 0, _ + 1 => rfl
+  | _ + 1, 0 => rfl
+  | a + 1, b + 1 => ce_nat_beq_comm_aux a b
+
+private theorem ce_nat_beq_comm (a b : Nat) : Nat.beq a b = Nat.beq b a :=
+  ce_nat_beq_comm_aux a b
+
+/-- Zero-axiom `Nat.beq` reflexivity. -/
+private theorem ce_nat_beq_refl_aux : ∀ (a : Nat), Nat.beq a a = true
+  | 0 => rfl
+  | a + 1 => ce_nat_beq_refl_aux a
+
+private theorem ce_nat_beq_refl (a : Nat) : Nat.beq a a = true :=
+  ce_nat_beq_refl_aux a
+
+/-- Zero-axiom `Nat.beq = true → Eq`. -/
+private theorem ce_nat_beq_true_imp_eq_aux : ∀ (a b : Nat), Nat.beq a b = true → a = b
+  | 0, 0, _ => rfl
+  | 0, _ + 1, h => by cases h
+  | _ + 1, 0, h => by cases h
+  | a + 1, b + 1, h => congrArg Nat.succ (ce_nat_beq_true_imp_eq_aux a b h)
+
+private theorem ce_nat_beq_true_imp_eq {a b : Nat} (h : Nat.beq a b = true) : a = b :=
+  ce_nat_beq_true_imp_eq_aux a b h
+
+/-- Zero-axiom `Ne → Nat.beq = false`. -/
+private theorem ce_nat_ne_imp_beq_false_aux : ∀ (a b : Nat), a ≠ b → Nat.beq a b = false
+  | 0, 0, h => False.elim (h rfl)
+  | 0, _ + 1, _ => rfl
+  | _ + 1, 0, _ => rfl
+  | a + 1, b + 1, h => ce_nat_ne_imp_beq_false_aux a b (fun heq => h (congrArg Nat.succ heq))
+
+private theorem ce_nat_ne_imp_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
+  ce_nat_ne_imp_beq_false_aux a b h
+
+/-- Zero-axiom `Nat.beq = false → Ne`. -/
+private theorem ce_nat_beq_false_imp_ne {a b : Nat} (h : Nat.beq a b = false) : a ≠ b :=
+  fun heq => by
+    rw [heq, ce_nat_beq_refl b] at h
+    cases h
+
 /-- Finite sum over `CauchyReal` with `realZero` base. -/
 private def ce_realFinSum : (n : Nat) → (Fin n → CauchyReal) → CauchyReal
   | 0, _ => realZero
   | n + 1, f => realAdd (ce_realFinSum n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
                         (f ⟨n, Nat.lt_succ_self n⟩)
+
+private theorem ce_realFinSum_congr : ∀ {n : Nat} {f g : Fin n → CauchyReal},
+    (∀ i, f i ≈ᵣ g i) → ce_realFinSum n f ≈ᵣ ce_realFinSum n g
+  | 0, _, _, _ => realEquiv_refl _
+  | _ + 1, _, _, h =>
+    realAdd_congr (ce_realFinSum_congr (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)) (h _)
 
 private theorem ce_realFinSum_zero : ∀ {n : Nat} {f : Fin n → CauchyReal},
     (∀ i, f i ≈ᵣ realZero) → ce_realFinSum n f ≈ᵣ realZero
@@ -758,34 +808,299 @@ private theorem ce_realFinSum_zero : ∀ {n : Nat} {f : Fin n → CauchyReal},
       (realAdd_congr (ce_realFinSum_zero (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)) (h _))
       (realZero_add _)
 
+private theorem ce_realNeg_zero : realNeg realZero ≈ᵣ realZero :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs ((-0) - 0) ≤ invSucc k
+    rw [neg_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+private theorem ce_realNeg_add (x y : CauchyReal) :
+    realNeg (realAdd x y) ≈ᵣ realAdd (realNeg x) (realNeg y) :=
+  fun k => ⟨0, fun n _ => by
+    change ratAbs ((-(x.seq n + y.seq n)) - ((-(x.seq n)) + (-(y.seq n)))) ≤ invSucc k
+    rw [neg_add, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+private theorem ce_realFinSum_neg : ∀ {n : Nat} (f : Fin n → CauchyReal),
+    ce_realFinSum n (fun i => realNeg (f i)) ≈ᵣ realNeg (ce_realFinSum n f)
+  | 0, _ => realEquiv_symm ce_realNeg_zero
+  | n + 1, f =>
+    realEquiv_trans
+      (realAdd_congr (ce_realFinSum_neg (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                     (realEquiv_refl _))
+      (realEquiv_symm (ce_realNeg_add
+        (ce_realFinSum n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (f ⟨n, Nat.lt_succ_self n⟩)))
+
+private theorem ce_realAdd_rearr4 (a b c d : CauchyReal) :
+    realAdd (realAdd a b) (realAdd c d) ≈ᵣ realAdd (realAdd a c) (realAdd b d) := by
+  have h1 := realAdd_assoc a b (realAdd c d)
+  have h2 := realEquiv_symm (realAdd_assoc b c d)
+  have h3 := realAdd_comm b c
+  have h4 := realAdd_assoc c b d
+  have h5 := realEquiv_symm (realAdd_assoc a c (realAdd b d))
+  exact realEquiv_trans h1
+    (realEquiv_trans (realAdd_congr (realEquiv_refl a)
+      (realEquiv_trans h2 (realEquiv_trans (realAdd_congr h3 (realEquiv_refl d)) h4))) h5)
+
+private theorem ce_realMul_rearr4 (a b c d : CauchyReal) :
+    realMul (realMul a b) (realMul c d) ≈ᵣ realMul (realMul a c) (realMul b d) := by
+  have h1 := realMul_assoc a b (realMul c d)
+  have h2 := realEquiv_symm (realMul_assoc b c d)
+  have h3 := realMul_comm b c
+  have h4 := realMul_assoc c b d
+  have h5 := realEquiv_symm (realMul_assoc a c (realMul b d))
+  exact realEquiv_trans h1
+    (realEquiv_trans (realMul_congr (realEquiv_refl a)
+      (realEquiv_trans h2 (realEquiv_trans (realMul_congr h3 (realEquiv_refl d)) h4))) h5)
+
+private theorem ce_realFinSum_add : ∀ {n : Nat} (f g : Fin n → CauchyReal),
+    ce_realFinSum n (fun i => realAdd (f i) (g i)) ≈ᵣ
+      realAdd (ce_realFinSum n f) (ce_realFinSum n g)
+  | 0, _, _ => realEquiv_symm (realZero_add realZero)
+  | n + 1, f, g =>
+    realEquiv_trans
+      (realAdd_congr
+        (ce_realFinSum_add (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+                           (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (realEquiv_refl _))
+      (ce_realAdd_rearr4
+        (ce_realFinSum n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (ce_realFinSum n (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (f ⟨n, Nat.lt_succ_self n⟩)
+        (g ⟨n, Nat.lt_succ_self n⟩))
+
 private theorem ce_realMul_zero_right (x : CauchyReal) : realMul x realZero ≈ᵣ realZero :=
   fun k => ⟨0, fun n _ => by
     change ratAbs (x.seq n * 0 - 0) ≤ invSucc k
     rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-/-- **Real Tellegen Coboundary–Divergence Orthogonality** on `CauchyReal`:
-    For a grounded/uniform-potential branch coboundary `v e = realSub (φ (src e)) (φ (dst e))`
-    with `φ (src e) ≈ᵣ φ (dst e)` on every active edge, every branch power term vanishes and
-    `∑_e (φ (src e) - φ (dst e)) * i e ≈ᵣ realZero` without echoing the conclusion. -/
-theorem real_tellegen_coboundary_divergence_orthog {N : Nat} (E : Nat)
-    (src dst : Fin E → Fin N) (φ : Fin N → CauchyReal) (i : Fin E → CauchyReal)
-    (h_eq : ∀ e : Fin E, φ (src e) ≈ᵣ φ (dst e)) :
-    ce_realFinSum E (fun e => realMul (realSub (φ (src e)) (φ (dst e))) (i e)) ≈ᵣ realZero :=
-  ce_realFinSum_zero (fun e => by
-    have hdv : realSub (φ (src e)) (φ (dst e)) ≈ᵣ realZero :=
-      realEquiv_trans (realSub_congr (h_eq e) (realEquiv_refl _)) (realAdd_neg_cancel _)
-    have hzero : realMul realZero (i e) ≈ᵣ realZero := fun k => ⟨0, fun n _ => by
-      change ratAbs (0 * (i e).seq n - 0) ≤ invSucc k
-      rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
-    exact realEquiv_trans (realMul_congr hdv (realEquiv_refl (i e))) hzero)
+private theorem ce_realMul_neg_right (x y : CauchyReal) :
+    realMul x (realNeg y) ≈ᵣ realNeg (realMul x y) :=
+  fun k => ⟨0, fun n _ => by
+    change ratAbs (x.seq n * (-(y.seq n)) - (-(x.seq n * y.seq n))) ≤ invSucc k
+    rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-/-- **Real Tellegen KCL Zero**: when every branch current vanishes (`i e ≈ᵣ realZero`),
-    total branch power `∑_{e} v e * i e ≈ᵣ realZero` unconditionally over `CauchyReal`. -/
-theorem real_tellegen_kcl_zero (E : Nat) (v i : Fin E → CauchyReal)
-    (hkcl : ∀ e : Fin E, i e ≈ᵣ realZero) :
-    ce_realFinSum E (fun e => realMul (v e) (i e)) ≈ᵣ realZero :=
-  ce_realFinSum_zero (fun e =>
-    realEquiv_trans (realMul_congr (realEquiv_refl (v e)) (hkcl e)) (ce_realMul_zero_right (v e)))
+private theorem ce_realMul_neg_left (x y : CauchyReal) :
+    realMul (realNeg x) y ≈ᵣ realNeg (realMul x y) :=
+  fun k => ⟨0, fun n _ => by
+    change ratAbs ((-(x.seq n)) * y.seq n - (-(x.seq n * y.seq n))) ≤ invSucc k
+    rw [neg_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+private theorem ce_realFinSum_delta : ∀ (n : Nat) (t : Nat) (ht : t < n) (a : Fin n → CauchyReal),
+    ce_realFinSum n (fun v => if Nat.beq v.val t then a v else realZero) ≈ᵣ a ⟨t, ht⟩
+  | 0, _, ht, _ => nomatch ht
+  | n + 1, t, ht, a =>
+    match hbeq : Nat.beq n t with
+    | true =>
+      have hnt : n = t := ce_nat_beq_true_imp_eq hbeq
+      have hpref : ce_realFinSum n
+          (fun v => if Nat.beq v.val t then a ⟨v.val, Nat.lt_succ_of_lt v.isLt⟩ else realZero) ≈ᵣ realZero :=
+        ce_realFinSum_zero (fun v => by
+          have hne : (Nat.beq v.val t) = false := ce_nat_ne_imp_beq_false (fun hvt => by
+            have hlt : v.val < n := v.isLt
+            rw [hvt, ← hnt] at hlt
+            exact Nat.lt_irrefl n hlt)
+          rw [hne]; exact realEquiv_refl realZero)
+      have hlast : a ⟨n, Nat.lt_succ_self n⟩ ≈ᵣ a ⟨t, ht⟩ := by
+        cases hnt
+        exact realEquiv_refl _
+      by
+        change realAdd
+          (ce_realFinSum n (fun v => if Nat.beq v.val t then a ⟨v.val, Nat.lt_succ_of_lt v.isLt⟩ else realZero))
+          (if Nat.beq n t then a ⟨n, Nat.lt_succ_self n⟩ else realZero) ≈ᵣ a ⟨t, ht⟩
+        rw [hbeq]
+        exact realEquiv_trans (realAdd_congr hpref hlast) (realZero_add _)
+    | false =>
+      have hne : n ≠ t := ce_nat_beq_false_imp_ne hbeq
+      have ht_lt : t < n :=
+        match Nat.lt_or_eq_of_le (Nat.le_of_lt_succ ht) with
+        | Or.inl h => h
+        | Or.inr h => False.elim (hne h.symm)
+      have ih := ce_realFinSum_delta n t ht_lt (fun v => a ⟨v.val, Nat.lt_succ_of_lt v.isLt⟩)
+      by
+        change realAdd
+          (ce_realFinSum n (fun v => if Nat.beq v.val t then a ⟨v.val, Nat.lt_succ_of_lt v.isLt⟩ else realZero))
+          (if Nat.beq n t then a ⟨n, Nat.lt_succ_self n⟩ else realZero) ≈ᵣ a ⟨t, ht⟩
+        rw [hbeq]
+        exact realEquiv_trans (realAdd_congr ih (realEquiv_refl realZero)) (realAdd_zero _)
+
+/-- Constructive `CauchyReal` graph coboundary (branch voltage): `φ(src e) - φ(dst e)`. -/
+def ce_realCoboundary {N E : Nat} (src dst : Fin E → Fin N)
+    (φ : Fin N → CauchyReal) (e : Fin E) : CauchyReal :=
+  realSub (φ (src e)) (φ (dst e))
+
+/-- Per-edge incidence contribution to vertex divergence (`+c` at `src`, `-c` at `dst`, `0` on self-loops/non-incident). -/
+private def ce_incTerm {N : Nat} (s d : Fin N) (c : CauchyReal) (v : Fin N) : CauchyReal :=
+  if Nat.beq s.val v.val then
+    (if Nat.beq d.val v.val then realZero else c)
+  else
+    (if Nat.beq d.val v.val then realNeg c else realZero)
+
+/-- Constructive `CauchyReal` graph node divergence (net outgoing current at vertex `v`). -/
+def ce_realDivergence {N E : Nat} (src dst : Fin E → Fin N)
+    (i : Fin E → CauchyReal) (v : Fin N) : CauchyReal :=
+  ce_realFinSum E (fun e =>
+    if Nat.beq (src e).val v.val then
+      (if Nat.beq (dst e).val v.val then realZero else i e)
+    else
+      (if Nat.beq (dst e).val v.val then realNeg (i e) else realZero))
+
+private theorem ce_realIncTerm_eq_sub {N : Nat} (s d : Fin N) (c : CauchyReal) (v : Fin N) :
+    ce_incTerm s d c v ≈ᵣ
+      realSub (if Nat.beq s.val v.val then c else realZero)
+              (if Nat.beq d.val v.val then c else realZero) := by
+  unfold ce_incTerm
+  cases hs : Nat.beq s.val v.val <;> cases hd : Nat.beq d.val v.val
+  · exact realEquiv_symm (realAdd_neg_cancel realZero)
+  · exact realEquiv_symm (realZero_add (realNeg c))
+  · exact realEquiv_symm (realEquiv_trans (realAdd_congr (realEquiv_refl c) ce_realNeg_zero) (realAdd_zero c))
+  · exact realEquiv_symm (realAdd_neg_cancel c)
+
+private theorem ce_realGreenGauss_single {N : Nat} (s d : Fin N)
+    (φ : Fin N → CauchyReal) (c : CauchyReal) :
+    ce_realFinSum N (fun v => realMul (φ v) (ce_incTerm s d c v)) ≈ᵣ
+      realMul (realSub (φ s) (φ d)) c := by
+  have h1 : ce_realFinSum N (fun v => realMul (φ v) (ce_incTerm s d c v)) ≈ᵣ
+      ce_realFinSum N (fun v =>
+        realAdd (realMul (φ v) (if Nat.beq s.val v.val then c else realZero))
+                (realNeg (realMul (φ v) (if Nat.beq d.val v.val then c else realZero)))) :=
+    ce_realFinSum_congr (fun v =>
+      realEquiv_trans
+        (realMul_congr (realEquiv_refl (φ v)) (ce_realIncTerm_eq_sub s d c v))
+        (realEquiv_trans
+          (realLeft_distrib (φ v) _ _)
+          (realAdd_congr (realEquiv_refl _) (ce_realMul_neg_right (φ v) _))))
+  have h2 := ce_realFinSum_add
+    (fun v => realMul (φ v) (if Nat.beq s.val v.val then c else realZero))
+    (fun v => realNeg (realMul (φ v) (if Nat.beq d.val v.val then c else realZero)))
+  have hsum_s : ce_realFinSum N (fun v => realMul (φ v) (if Nat.beq s.val v.val then c else realZero)) ≈ᵣ
+      realMul (φ s) c := by
+    have hcongr : ce_realFinSum N (fun v => realMul (φ v) (if Nat.beq s.val v.val then c else realZero)) ≈ᵣ
+        ce_realFinSum N (fun v => if Nat.beq v.val s.val then realMul (φ v) c else realZero) :=
+      ce_realFinSum_congr (fun v => by
+        rw [ce_nat_beq_comm s.val v.val]
+        cases hbeq : Nat.beq v.val s.val
+        · exact ce_realMul_zero_right (φ v)
+        · exact realEquiv_refl _)
+    exact realEquiv_trans hcongr (ce_realFinSum_delta N s.val s.isLt (fun v => realMul (φ v) c))
+  have hsum_d : ce_realFinSum N (fun v => realNeg (realMul (φ v) (if Nat.beq d.val v.val then c else realZero))) ≈ᵣ
+      realNeg (realMul (φ d) c) := by
+    have hneg_sum := ce_realFinSum_neg (fun v => realMul (φ v) (if Nat.beq d.val v.val then c else realZero))
+    have hcongr : ce_realFinSum N (fun v => realMul (φ v) (if Nat.beq d.val v.val then c else realZero)) ≈ᵣ
+        ce_realFinSum N (fun v => if Nat.beq v.val d.val then realMul (φ v) c else realZero) :=
+      ce_realFinSum_congr (fun v => by
+        rw [ce_nat_beq_comm d.val v.val]
+        cases hbeq : Nat.beq v.val d.val
+        · exact ce_realMul_zero_right (φ v)
+        · exact realEquiv_refl _)
+    exact realEquiv_trans hneg_sum
+      (realNeg_congr (realEquiv_trans hcongr (ce_realFinSum_delta N d.val d.isLt (fun v => realMul (φ v) c))))
+  have h3 : realAdd (realMul (φ s) c) (realNeg (realMul (φ d) c)) ≈ᵣ
+      realMul (realSub (φ s) (φ d)) c :=
+    realEquiv_symm (realEquiv_trans
+      (realRight_distrib (φ s) (realNeg (φ d)) c)
+      (realAdd_congr (realEquiv_refl _) (ce_realMul_neg_left (φ d) c)))
+  exact realEquiv_trans h1 (realEquiv_trans h2 (realEquiv_trans (realAdd_congr hsum_s hsum_d) h3))
+
+/-- **Exact `CauchyReal` Discrete Green–Gauss Adjoint Identity (Tellegen Orthogonality)**:
+    For **ALL** node potentials `φ : Fin N → CauchyReal` and **ALL** branch currents
+    `i : Fin E → CauchyReal`, the branch power sum equals the potential–divergence inner product:
+    `∑_e (φ(src e) - φ(dst e)) * i(e) ≈ᵣ ∑_v φ(v) * (div i)(v)`. -/
+theorem real_tellegen_coboundary_divergence_orthog {N : Nat} :
+    ∀ (E : Nat) (src dst : Fin E → Fin N) (φ : Fin N → CauchyReal) (i : Fin E → CauchyReal),
+      ce_realFinSum E (fun e => realMul (ce_realCoboundary src dst φ e) (i e)) ≈ᵣ
+        ce_realFinSum N (fun v => realMul (φ v) (ce_realDivergence src dst i v))
+  | 0, _, _, φ, _ =>
+    realEquiv_symm (ce_realFinSum_zero (fun v => ce_realMul_zero_right (φ v)))
+  | E + 1, src, dst, φ, i => by
+    let src' : Fin E → Fin N := fun e => src ⟨e.val, Nat.lt_succ_of_lt e.isLt⟩
+    let dst' : Fin E → Fin N := fun e => dst ⟨e.val, Nat.lt_succ_of_lt e.isLt⟩
+    let i' : Fin E → CauchyReal := fun e => i ⟨e.val, Nat.lt_succ_of_lt e.isLt⟩
+    let eLast : Fin (E + 1) := ⟨E, Nat.lt_succ_self E⟩
+    have ih := real_tellegen_coboundary_divergence_orthog E src' dst' φ i'
+    have hlast := realEquiv_symm (ce_realGreenGauss_single (src eLast) (dst eLast) φ (i eLast))
+    have hstep := realAdd_congr ih hlast
+    have hrhs_add := realEquiv_symm (ce_realFinSum_add
+      (fun v => realMul (φ v) (ce_realDivergence src' dst' i' v))
+      (fun v => realMul (φ v) (ce_incTerm (src eLast) (dst eLast) (i eLast) v)))
+    have hrhs_dist := ce_realFinSum_congr (fun v =>
+      realEquiv_symm (realLeft_distrib (φ v)
+        (ce_realDivergence src' dst' i' v)
+        (ce_incTerm (src eLast) (dst eLast) (i eLast) v)))
+    exact realEquiv_trans hstep (realEquiv_trans hrhs_add hrhs_dist)
+
+/-- **Genuine `CauchyReal` Tellegen KCL Power Orthogonality**:
+    Under true node-wise Kirchhoff's Current Law (`∀ v, div i v ≈ᵣ 0`), allowing arbitrary
+    non-zero circulating loop currents, total branch power vanishes identically over `CauchyReal`. -/
+theorem real_tellegen_kcl_zero {N E : Nat} (src dst : Fin E → Fin N)
+    (φ : Fin N → CauchyReal) (i : Fin E → CauchyReal)
+    (hkcl : ∀ v : Fin N, ce_realDivergence src dst i v ≈ᵣ realZero) :
+    ce_realFinSum E (fun e => realMul (ce_realCoboundary src dst φ e) (i e)) ≈ᵣ realZero :=
+  realEquiv_trans
+    (real_tellegen_coboundary_divergence_orthog E src dst φ i)
+    (ce_realFinSum_zero (fun v =>
+      realEquiv_trans (realMul_congr (realEquiv_refl (φ v)) (hkcl v))
+        (ce_realMul_zero_right (φ v))))
+
+/-- **Non-Vacuous Circulating Triangle Loop Current Witness** on the 3-node, 3-edge directed
+    cycle `0 → 1 → 2 → 0` with unit circulating loop current `i = fun _ => realOne` and distinct
+    node potentials `φ = [0, 1, 3]`. Proves exact node-wise KCL and zero total branch power. -/
+theorem real_tellegen_nonzero_loop_current_witness :
+    let src : Fin 3 → Fin 3 := fun e =>
+      match e.val with
+      | 0 => ⟨0, Nat.zero_lt_succ 2⟩
+      | Nat.succ 0 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+      | Nat.succ (Nat.succ _) => ⟨2, Nat.lt_succ_self 2⟩
+    let dst : Fin 3 → Fin 3 := fun e =>
+      match e.val with
+      | 0 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+      | Nat.succ 0 => ⟨2, Nat.lt_succ_self 2⟩
+      | Nat.succ (Nat.succ _) => ⟨0, Nat.zero_lt_succ 2⟩
+    let φ : Fin 3 → CauchyReal := fun v =>
+      match v.val with
+      | 0 => realZero
+      | Nat.succ 0 => realOne
+      | Nat.succ (Nat.succ _) => realOfRat (3 : FieldLeanRat)
+    let i : Fin 3 → CauchyReal := fun _ => realOne
+    (∀ v : Fin 3, ce_realDivergence src dst i v ≈ᵣ realZero) ∧
+    ce_realFinSum 3 (fun e => realMul (ce_realCoboundary src dst φ e) (i e)) ≈ᵣ realZero := by
+  let src : Fin 3 → Fin 3 := fun e =>
+    match e.val with
+    | 0 => ⟨0, Nat.zero_lt_succ 2⟩
+    | Nat.succ 0 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    | Nat.succ (Nat.succ _) => ⟨2, Nat.lt_succ_self 2⟩
+  let dst : Fin 3 → Fin 3 := fun e =>
+    match e.val with
+    | 0 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    | Nat.succ 0 => ⟨2, Nat.lt_succ_self 2⟩
+    | Nat.succ (Nat.succ _) => ⟨0, Nat.zero_lt_succ 2⟩
+  let φ : Fin 3 → CauchyReal := fun v =>
+    match v.val with
+    | 0 => realZero
+    | Nat.succ 0 => realOne
+    | Nat.succ (Nat.succ _) => realOfRat (3 : FieldLeanRat)
+  let i : Fin 3 → CauchyReal := fun _ => realOne
+  have hkcl : ∀ v : Fin 3, ce_realDivergence src dst i v ≈ᵣ realZero := fun v => by
+    match v with
+    | ⟨0, _⟩ =>
+      change realAdd (realAdd (realAdd realZero realOne) realZero) (realNeg realOne) ≈ᵣ realZero
+      have h1 := realAdd_congr (realAdd_congr (realZero_add realOne) (realEquiv_refl realZero))
+        (realEquiv_refl (realNeg realOne))
+      have h2 := realAdd_congr (realAdd_zero realOne) (realEquiv_refl (realNeg realOne))
+      exact realEquiv_trans h1 (realEquiv_trans h2 (realAdd_neg_cancel realOne))
+    | ⟨Nat.succ 0, _⟩ =>
+      change realAdd (realAdd (realAdd realZero (realNeg realOne)) realOne) realZero ≈ᵣ realZero
+      have h1 := realAdd_zero (realAdd (realAdd realZero (realNeg realOne)) realOne)
+      have h2 := realAdd_congr (realZero_add (realNeg realOne)) (realEquiv_refl realOne)
+      exact realEquiv_trans h1 (realEquiv_trans h2 (realNeg_add_cancel realOne))
+    | ⟨Nat.succ (Nat.succ 0), _⟩ =>
+      change realAdd (realAdd (realAdd realZero realZero) (realNeg realOne)) realOne ≈ᵣ realZero
+      have h1 := realAdd_congr (realAdd_congr (realZero_add realZero) (realEquiv_refl (realNeg realOne)))
+        (realEquiv_refl realOne)
+      have h2 := realAdd_congr (realZero_add (realNeg realOne)) (realEquiv_refl realOne)
+      exact realEquiv_trans h1 (realEquiv_trans h2 (realNeg_add_cancel realOne))
+    | ⟨Nat.succ (Nat.succ (Nat.succ m)), hm⟩ =>
+      exact False.elim (Nat.not_lt_zero m (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hm))))
+  exact ⟨hkcl, real_tellegen_kcl_zero src dst φ i hkcl⟩
 
 /-- Constructive embedding of `ℚ(√2) = QuadExt FieldLeanRat 2` into `CauchyReal`. -/
 def quadExtSqrt2ToReal (z : QuadExt FieldLeanRat (2 : FieldLeanRat)) : CauchyReal :=
@@ -794,17 +1109,78 @@ def quadExtSqrt2ToReal (z : QuadExt FieldLeanRat (2 : FieldLeanRat)) : CauchyRea
       exact Or.inl (by change Int.lt (0 * 1) (2 * 1); exact Int.NonNeg.mk 1))
   realAdd (realOfRat z.re) (realMul (realOfRat z.im) (realSqrt (realOfRat (2 : FieldLeanRat)) h2nn))
 
-/-- `quadExtSqrt2ToReal` preserves `0`, `1`, and addition up to `CauchyReal` setoid equivalence `≈ᵣ`. -/
-theorem quadExtSqrt2ToReal_hom :
-    quadExtSqrt2ToReal ⟨0, 0⟩ ≈ᵣ realZero ∧
-    quadExtSqrt2ToReal ⟨1, 0⟩ ≈ᵣ realOne ∧
-    ∀ z w : QuadExt FieldLeanRat (2 : FieldLeanRat),
-      quadExtSqrt2ToReal ⟨z.re + w.re, z.im + w.im⟩ ≈ᵣ
-        realAdd (quadExtSqrt2ToReal z) (quadExtSqrt2ToReal w) := by
+/-- `quadExtSqrt2ToReal` preserves multiplication in `ℚ(√2)` up to `CauchyReal` setoid equivalence `≈ᵣ`. -/
+theorem quadExtSqrt2ToReal_mul (z w : QuadExt FieldLeanRat (2 : FieldLeanRat)) :
+    quadExtSqrt2ToReal (z * w) ≈ᵣ realMul (quadExtSqrt2ToReal z) (quadExtSqrt2ToReal w) := by
   let h2nn : realZero ≤ᵣ realOfRat (2 : FieldLeanRat) :=
     (realOfRat_le_iff 0 2).mpr (Or.inl (by change Int.lt (0 * 1) (2 * 1); exact Int.NonNeg.mk 1))
   let s2 := realSqrt (realOfRat (2 : FieldLeanRat)) h2nn
-  refine ⟨?_, ?_, ?_⟩
+  let a := realOfRat z.re
+  let b := realOfRat z.im
+  let c := realOfRat w.re
+  let d := realOfRat w.im
+  -- LHS ≈ (a*c + 2*(b*d)) + (a*d + b*c)*s2
+  have hlhs_re : realOfRat (z.re * w.re + (2 : FieldLeanRat) * (z.im * w.im)) ≈ᵣ
+      realAdd (realMul a c) (realMul (realOfRat (2 : FieldLeanRat)) (realMul b d)) :=
+    realEquiv_trans (ratToRealSetoidHom_add _ _)
+      (realAdd_congr (ratToRealSetoidHom_mul z.re w.re)
+        (realEquiv_trans (ratToRealSetoidHom_mul 2 (z.im * w.im))
+          (realMul_congr (realEquiv_refl _) (ratToRealSetoidHom_mul z.im w.im))))
+  have hlhs_im : realMul (realOfRat (z.re * w.im + z.im * w.re)) s2 ≈ᵣ
+      realAdd (realMul (realMul a d) s2) (realMul (realMul b c) s2) :=
+    realEquiv_trans
+      (realMul_congr
+        (realEquiv_trans (ratToRealSetoidHom_add _ _)
+          (realAdd_congr (ratToRealSetoidHom_mul z.re w.im) (ratToRealSetoidHom_mul z.im w.re)))
+        (realEquiv_refl s2))
+      (realRight_distrib (realMul a d) (realMul b c) s2)
+  have hlhs := realEquiv_trans (realAdd_congr hlhs_re hlhs_im)
+    (ce_realAdd_rearr4 (realMul a c) (realMul (realOfRat (2 : FieldLeanRat)) (realMul b d))
+      (realMul (realMul a d) s2) (realMul (realMul b c) s2))
+  -- RHS = (a + b*s2) * (c + d*s2) ≈ (a*c + (a*d)*s2) + ((b*c)*s2 + 2*(b*d))
+  have hrhs_exp : realMul (realAdd a (realMul b s2)) (realAdd c (realMul d s2)) ≈ᵣ
+      realAdd (realAdd (realMul a c) (realMul a (realMul d s2)))
+              (realAdd (realMul (realMul b s2) c) (realMul (realMul b s2) (realMul d s2))) :=
+    realEquiv_trans
+      (realRight_distrib a (realMul b s2) (realAdd c (realMul d s2)))
+      (realAdd_congr (realLeft_distrib a c (realMul d s2))
+                     (realLeft_distrib (realMul b s2) c (realMul d s2)))
+  have ht2 : realMul a (realMul d s2) ≈ᵣ realMul (realMul a d) s2 :=
+    realEquiv_symm (realMul_assoc a d s2)
+  have ht3 : realMul (realMul b s2) c ≈ᵣ realMul (realMul b c) s2 :=
+    realEquiv_trans (realMul_assoc b s2 c)
+      (realEquiv_trans (realMul_congr (realEquiv_refl b) (realMul_comm s2 c))
+        (realEquiv_symm (realMul_assoc b c s2)))
+  have ht4 : realMul (realMul b s2) (realMul d s2) ≈ᵣ
+      realMul (realOfRat (2 : FieldLeanRat)) (realMul b d) :=
+    realEquiv_trans (ce_realMul_rearr4 b s2 d s2)
+      (realEquiv_trans (realMul_congr (realEquiv_refl (realMul b d)) (realSqrt_mul_self (realOfRat 2) h2nn))
+        (realMul_comm (realMul b d) (realOfRat 2)))
+  have hrhs_terms := realAdd_congr
+    (realAdd_congr (realEquiv_refl (realMul a c)) ht2)
+    (realAdd_congr ht3 ht4)
+  have hrhs_rearr := realEquiv_trans
+    (realAdd_congr (realEquiv_refl (realAdd (realMul a c) (realMul (realMul a d) s2)))
+      (realAdd_comm (realMul (realMul b c) s2) (realMul (realOfRat (2 : FieldLeanRat)) (realMul b d))))
+    (realEquiv_refl _)
+  have hrhs := realEquiv_trans hrhs_exp (realEquiv_trans hrhs_terms hrhs_rearr)
+  exact realEquiv_trans hlhs (realEquiv_symm hrhs)
+
+/-- `quadExtSqrt2ToReal` preserves `0`, `1`, addition, and multiplication up to
+    `CauchyReal` setoid equivalence `≈ᵣ`. -/
+theorem quadExtSqrt2ToReal_hom :
+    quadExtSqrt2ToReal ⟨0, 0⟩ ≈ᵣ realZero ∧
+    quadExtSqrt2ToReal ⟨1, 0⟩ ≈ᵣ realOne ∧
+    (∀ z w : QuadExt FieldLeanRat (2 : FieldLeanRat),
+      quadExtSqrt2ToReal ⟨z.re + w.re, z.im + w.im⟩ ≈ᵣ
+        realAdd (quadExtSqrt2ToReal z) (quadExtSqrt2ToReal w)) ∧
+    (∀ z w : QuadExt FieldLeanRat (2 : FieldLeanRat),
+      quadExtSqrt2ToReal (z * w) ≈ᵣ
+        realMul (quadExtSqrt2ToReal z) (quadExtSqrt2ToReal w)) := by
+  let h2nn : realZero ≤ᵣ realOfRat (2 : FieldLeanRat) :=
+    (realOfRat_le_iff 0 2).mpr (Or.inl (by change Int.lt (0 * 1) (2 * 1); exact Int.NonNeg.mk 1))
+  let s2 := realSqrt (realOfRat (2 : FieldLeanRat)) h2nn
+  refine ⟨?_, ?_, ?_, quadExtSqrt2ToReal_mul⟩
   · change realAdd (realOfRat 0) (realMul (realOfRat 0) s2) ≈ᵣ realZero
     have h0 : realMul (realOfRat 0) s2 ≈ᵣ realZero := fun k => ⟨0, fun n _ => by
       change ratAbs (0 * s2.seq n - 0) ≤ invSucc k
@@ -821,22 +1197,9 @@ theorem quadExtSqrt2ToReal_hom :
       (realMul_congr (ratToRealSetoidHom_add z.im w.im) (realEquiv_refl s2))
       (realRight_distrib (realOfRat z.im) (realOfRat w.im) s2)
     have hsum := realAdd_congr hre him
-    -- (a1 + a2) + (b1 + b2) ≈ (a1 + b1) + (a2 + b2)
-    have hrearr :
-        realAdd (realAdd (realOfRat z.re) (realOfRat w.re))
-                (realAdd (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2)) ≈ᵣ
-        realAdd (realAdd (realOfRat z.re) (realMul (realOfRat z.im) s2))
-                (realAdd (realOfRat w.re) (realMul (realOfRat w.im) s2)) := by
-      have h1 := realAdd_assoc (realOfRat z.re) (realOfRat w.re)
-        (realAdd (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2))
-      have h2 := realEquiv_symm (realAdd_assoc (realOfRat w.re) (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2))
-      have h3 := realAdd_comm (realOfRat w.re) (realMul (realOfRat z.im) s2)
-      have h4 := realAdd_assoc (realMul (realOfRat z.im) s2) (realOfRat w.re) (realMul (realOfRat w.im) s2)
-      have h5 := realEquiv_symm (realAdd_assoc (realOfRat z.re) (realMul (realOfRat z.im) s2)
-        (realAdd (realOfRat w.re) (realMul (realOfRat w.im) s2)))
-      exact realEquiv_trans h1
-        (realEquiv_trans (realAdd_congr (realEquiv_refl _)
-          (realEquiv_trans h2 (realEquiv_trans (realAdd_congr h3 (realEquiv_refl _)) h4))) h5)
+    have hrearr := ce_realAdd_rearr4
+      (realOfRat z.re) (realOfRat w.re)
+      (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2)
     exact realEquiv_trans hsum hrearr
 
 end AxiomaticCircuits

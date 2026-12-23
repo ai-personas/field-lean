@@ -1,3 +1,4 @@
+import FieldLean.DiscoveredTheorems
 import specs.spec_m189_ir_base
 
 set_option autoImplicit false
@@ -252,6 +253,65 @@ theorem ddc_nco_cic_fir_dc_gain_and_alias_zeros :
     firDcNum = 4 ∧
     firAliasNull = 0 :=
   ⟨rfl, rfl, rfl⟩
+
+/-! ### Parametric Symmetric FIR Linear-Phase Conjugate Tap-Pair Quadrature Cancellation -/
+
+private theorem ddc_complex_eq_of_re_im {F : Type} [OrderedField F]
+    {z w : ComplexExt F} (hre : z.re = w.re) (him : z.im = w.im) : z = w := by
+  cases z
+  cases w
+  dsimp only at hre him
+  rw [hre, him]
+
+/-- Single symmetric linear-phase FIR conjugate tap-pair quadrature cancellation over `ComplexExt F`:
+    `h * ⟨c, s⟩ + h * ⟨c, -s⟩ = ⟨2 * h * c, 0⟩`, leaving zero imaginary phase-distortion residual. -/
+theorem ddc_symmetric_fir_pair_quadrature_cancellation {F : Type} [OrderedField F]
+    (h c s : F) :
+    (⟨h, (0 : F)⟩ : ComplexExt F) * ⟨c, s⟩ + (⟨h, (0 : F)⟩ : ComplexExt F) * ⟨c, -s⟩ =
+      ⟨((1 : F) + 1) * h * c, (0 : F)⟩ := by
+  rw [← NonOrderedField.left_distrib]
+  apply ddc_complex_eq_of_re_im
+  · change h * (c + c) - (0 : F) * (s + (-s)) = ((1 : F) + 1) * h * c
+    rw [zero_mul, sub_zero]
+    calc h * (c + c)
+      _ = h * (((1 : F) + 1) * c) := by rw [add_mul (1 : F) 1 c, one_mul]
+      _ = (h * ((1 : F) + 1)) * c := (mul_assoc h ((1 : F) + 1) c).symm
+      _ = ((1 : F) + 1) * h * c := by rw [mul_comm h ((1 : F) + 1)]
+  · change h * (s + (-s)) + (0 : F) * (c + c) = (0 : F)
+    rw [add_neg_cancel, mul_zero, zero_mul, add_zero]
+
+/-- Sum of `M` symmetric linear-phase FIR conjugate tap pairs `[(h_k, c_k, s_k)]` over `ComplexExt F`. -/
+def ddcSymFirPairs {F : Type} [OrderedField F] : List (F × F × F) → ComplexExt F
+  | [] => ComplexExt.zero
+  | p :: rest =>
+    ((⟨p.1, (0 : F)⟩ : ComplexExt F) * ⟨p.2.1, p.2.2⟩ +
+     (⟨p.1, (0 : F)⟩ : ComplexExt F) * ⟨p.2.1, -p.2.2⟩) + ddcSymFirPairs rest
+
+/-- Exact real-valued magnitude sum of `M` symmetric linear-phase FIR tap pairs. -/
+def ddcSymFirPairsReal {F : Type} [OrderedField F] : List (F × F × F) → F
+  | [] => 0
+  | p :: rest => ((1 : F) + 1) * p.1 * p.2.1 + ddcSymFirPairsReal rest
+
+/-- Parametric `M`-pair symmetric FIR linear-phase quadrature cancellation: the entire sum
+    is purely real with identically zero imaginary phase-distortion residual. -/
+theorem ddc_symmetric_fir_mpair_quadrature_cancellation {F : Type} [OrderedField F]
+    (pairs : List (F × F × F)) :
+    ddcSymFirPairs pairs = ⟨ddcSymFirPairsReal pairs, (0 : F)⟩ ∧
+    (ddcSymFirPairs pairs).im = (0 : F) := by
+  have hmain : ddcSymFirPairs pairs = ⟨ddcSymFirPairsReal pairs, (0 : F)⟩ := by
+    induction pairs with
+    | nil => rfl
+    | cons p rest ih =>
+      dsimp only [ddcSymFirPairs, ddcSymFirPairsReal]
+      rw [ddc_symmetric_fir_pair_quadrature_cancellation p.1 p.2.1 p.2.2, ih]
+      apply ddc_complex_eq_of_re_im
+      · rfl
+      · change (0 : F) + 0 = 0
+        exact add_zero 0
+  exact ⟨hmain, congrArg ComplexExt.im hmain⟩
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.ddc_symmetric_fir_pair_quadrature_cancellation
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.ddc_symmetric_fir_mpair_quadrature_cancellation
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

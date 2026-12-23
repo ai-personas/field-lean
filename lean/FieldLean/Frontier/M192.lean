@@ -24721,39 +24721,41 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
   intro hL
   have h1lt : 1 < L := Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hL2
   have hm1lt : L - 1 < L := Nat.sub_lt hL (Nat.succ_pos 0)
-  have h01 : (0 : Nat) ≠ 1 := by intro h; cases h
+  have h01 : (0 : Nat) ≠ 1 := fun h => Nat.noConfusion h
+  have hsub_pos : 0 < L - 1 := by
+    match L, h1lt with
+    | 0, h => exact False.elim (Nat.not_lt_zero 1 h)
+    | 1, h => exact False.elim (Nat.lt_irrefl 1 h)
+    | m + 2, _ => exact Nat.zero_lt_succ m
   have h0m : (0 : Nat) ≠ L - 1 := by
-    have hp := Nat.sub_pos_of_lt h1lt
-    intro h; rw [← h] at hp; exact Nat.lt_irrefl 0 hp
-  have hinc0 : incFin hL ⟨0, hL⟩ = ⟨1, h1lt⟩ := by
-    unfold incFin; dsimp only; exact Fin.ext (Nat.mod_eq_of_lt h1lt)
-  have hincm : incFin hL ⟨L - 1, hm1lt⟩ = ⟨0, hL⟩ := by
-    unfold incFin; dsimp only
-    have hadd : L - 1 + 1 = L := Nat.sub_add_cancel hL
-    have hm : (L - 1 + 1) % L = 0 := by rw [hadd, Nat.mod_self]
-    exact Fin.ext hm
-  have hdec0 : decFin hL ⟨0, hL⟩ = ⟨L - 1, hm1lt⟩ := by
-    unfold decFin; dsimp only
-    have hm : (0 + L - 1) % L = L - 1 := by rw [Nat.zero_add, Nat.mod_eq_of_lt hm1lt]
-    exact Fin.ext hm
-  have hdec1 : decFin hL ⟨1, h1lt⟩ = ⟨0, hL⟩ := by
-    unfold decFin; dsimp only
-    have hm : (1 + L - 1) % L = 0 := by
-      have : 1 + L - 1 = L := by rw [Nat.add_comm 1 L]; exact Nat.add_sub_cancel L 1
-      rw [this, Nat.mod_self]
-    exact Fin.ext hm
+    intro h; rw [← h] at hsub_pos; exact Nat.lt_irrefl 0 hsub_pos
+  have hmod_self : L % L = 0 := by
+    rw [Nat.mod_eq_sub_mod (Nat.le_refl L), Nat.sub_self L, Nat.mod_eq_of_lt hL]
   let f0 : Fin L := ⟨0, hL⟩
   let f1 : Fin L := ⟨1, h1lt⟩
   let fm : Fin L := ⟨L - 1, hm1lt⟩
+  have hinc0 : incFin hL f0 = f1 := Fin.ext (Nat.mod_eq_of_lt h1lt)
+  have hincm : incFin hL fm = f0 := by
+    have hadd : L - 1 + 1 = L := by
+      match L, hL with
+      | 0, h => exact False.elim (Nat.lt_irrefl 0 h)
+      | n + 1, _ => rfl
+    have hm : (L - 1 + 1) % L = 0 := by rw [hadd, hmod_self]
+    exact Fin.ext hm
+  have hdec0 : decFin hL f0 = fm := by
+    have hm : (0 + L - 1) % L = L - 1 := by rw [Nat.zero_add, Nat.mod_eq_of_lt hm1lt]
+    exact Fin.ext hm
+  have hdec1 : decFin hL f1 = f0 := by
+    have hadd : 1 + L - 1 = L := by rw [Nat.add_comm 1 L]; rfl
+    have hm : (1 + L - 1) % L = 0 := by rw [hadd, hmod_self]
+    exact Fin.ext hm
   have hf01 : f0 ≠ f1 := fun h => h01 (congrArg Fin.val h)
   have hf0m : f0 ≠ fm := fun h => h0m (congrArg Fin.val h)
-  have hbeq00 : ((0 : Nat) == 0) = true := rfl
-  have hbeq10 : ((1 : Nat) == 0) = false := rfl
   have hbeqm0 : ((L - 1 : Nat) == 0) = false := by
-    have hp := Nat.sub_pos_of_lt h1lt
-    cases hk : L - 1 with
-    | zero => rw [hk] at hp; exact False.elim (Nat.lt_irrefl 0 hp)
-    | succ _ => rfl
+    match L, h1lt with
+    | 0, h => exact False.elim (Nat.not_lt_zero 1 h)
+    | 1, h => exact False.elim (Nat.lt_irrefl 1 h)
+    | _ + 2, _ => rfl
   cases hx1 : eX1 with
   | true =>
     cases hx2 : eX2 with
@@ -24767,16 +24769,30 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
       · intro h; exact hf0m (congrArg (fun p => p.2.1) h).symm
       · intro h; exact hf0m (congrArg Prod.fst h)
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, hbeq00, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        rw [hinc0]
+        dsimp only [f0, f1]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
     | true =>
       refine ⟨(fm, fm, f0), (f0, fm, fm), (fm, f0, f0), (f0, fm, f0),
@@ -24788,16 +24804,32 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
       · intro h; exact hf0m (congrArg (fun p => p.2.2) h).symm
       · intro h; exact hf0m (congrArg Prod.fst h).symm
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
   | false =>
     cases hx2 : eX2 with
@@ -24811,16 +24843,30 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
       · intro h; exact hf0m (congrArg Prod.fst h).symm
       · intro h; exact hf0m (congrArg (fun p => p.2.1) h).symm
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, hbeq00, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        rw [hinc0]
+        dsimp only [f0, f1]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
       · unfold finSyndromeZ finHaahActGbar finHaahActFbar finSingleDelta
-        simp only [f0, fm, hbeq00, hbeqm0, hincm, hinc0, hbeq10, Bool.true_and, Bool.false_and, Bool.and_false]
+        dsimp only
+        try rw [hincm]
+        try rw [hinc0]
+        dsimp only [f0, f1, fm]
+        try rw [hbeqm0]
         rfl
     | false =>
       cases hz1 : eZ1 with
@@ -24836,16 +24882,31 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
           · intro h; exact hf01 (congrArg Prod.fst h).symm
           · intro h; exact hf01 (congrArg (fun p => p.2.1) h).symm
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, hbeq00, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            rw [hdec0]
+            dsimp only [f0, fm]
+            rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
         | true =>
           refine ⟨(f1, f0, f0), (f0, f1, f0), (f1, f1, f0), (f0, f1, f1),
@@ -24857,16 +24918,32 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
           · intro h; exact hf01 (congrArg (fun p => p.2.2) h)
           · intro h; exact hf01 (congrArg Prod.fst h).symm
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
       | false =>
         cases hz2 : eZ2 with
@@ -24880,16 +24957,31 @@ theorem haah_single_site_error_nonzero_syndrome_weight {L : Nat} (hL2 : 2 ≤ L)
           · intro h; exact hf01 (congrArg (fun p => p.2.1) h).symm
           · intro h; exact hf01 (congrArg Prod.fst h)
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, hbeq00, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            rw [hdec0]
+            dsimp only [f0, fm]
+            rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
           · unfold finSyndromeX finHaahActF finHaahActG finSingleDelta
-            simp only [f0, f1, hbeq00, hbeq10, hdec1, hdec0, hbeqm0, Bool.true_and, Bool.false_and, Bool.and_false]
+            dsimp only
+            try rw [hdec1]
+            try rw [hdec0]
+            dsimp only [f0, f1, fm]
+            try rw [hbeqm0]
             rfl
         | false =>
           rcases hnonid with h | h | h | h

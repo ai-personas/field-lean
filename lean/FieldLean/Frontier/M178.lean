@@ -1262,12 +1262,11 @@ section M178ContinuumShockleyAndDonnan
 /-! ### Local `FieldLeanRat` and `CauchyReal` Helper Lemmas (Zero Axioms) -/
 
 private theorem m178_rat_le_trans {a b c : FieldLeanRat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  cases hab with
-  | inl hlt1 =>
-    cases hbc with
-    | inl hlt2 => exact Or.inl (OrderedField.lt_trans hlt1 hlt2)
-    | inr heq2 => rw [← heq2]; exact Or.inl hlt1
-  | inr heq1 => rw [heq1]; exact hbc
+  rcases (le_iff_lt_or_eq a b).mp hab with hlt1 | heq1
+  · rcases (le_iff_lt_or_eq b c).mp hbc with hlt2 | heq2
+    · exact (le_iff_lt_or_eq a c).mpr (Or.inl (OrderedField.lt_trans hlt1 hlt2))
+    · rw [← heq2]; exact (le_iff_lt_or_eq a b).mpr (Or.inl hlt1)
+  · rw [heq1]; exact hbc
 
 private theorem m178_rat_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
     c + a ≤ c + b := by
@@ -1292,12 +1291,11 @@ private theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + 
 
 private theorem m178_rat_mul_le_mul_of_nonneg_left {a b c : FieldLeanRat}
     (hab : a ≤ b) (hc : 0 ≤ c) : c * a ≤ c * b := by
-  cases hab with
-  | inl hlt =>
-    cases hc with
-    | inl hcp => exact Or.inl (mul_lt_mul_of_pos_left hlt hcp)
-    | inr hcz => rw [← hcz, zero_mul, zero_mul]; exact Or.inr rfl
-  | inr heq => rw [heq]; exact Or.inr rfl
+  rcases (le_iff_lt_or_eq a b).mp hab with hlt | heq
+  · rcases (le_iff_lt_or_eq 0 c).mp hc with hcp | hcz
+    · exact (le_iff_lt_or_eq (c * a) (c * b)).mpr (Or.inl (mul_lt_mul_of_pos_left hlt hcp))
+    · rw [← hcz, zero_mul, zero_mul]; exact le_refl 0
+  · rw [heq]; exact le_refl _
 
 private theorem m178_rat_mul_le_mul_of_nonneg_right {a b c : FieldLeanRat}
     (hab : a ≤ b) (hc : 0 ≤ c) : a * c ≤ b * c := by
@@ -1511,8 +1509,12 @@ theorem m178_continuum_shockley_passivity_and_equilibrium
       let en := (realExp (realMul V vt_inv)).seq n
       show ratAbs ((-vn * (isn * (1 + -en))) - (vn * (isn * (en + -1)))) ≤ invSucc k
       have heq : -vn * (isn * (1 + -en)) = vn * (isn * (en + -1)) := by
-        rw [neg_mul, ← mul_neg, mul_comm isn (1 + -en), ← mul_neg, neg_add, neg_neg,
-            mul_comm (en + -1) isn, add_comm (-1 : FieldLeanRat) en]
+        calc -vn * (isn * (1 + -en))
+            = -(vn * (isn * (1 + -en))) := neg_mul _ _
+          _ = vn * -(isn * (1 + -en)) := (mul_neg _ _).symm
+          _ = vn * (isn * -(1 + -en)) := by rw [← mul_neg isn]
+          _ = vn * (isn * (-1 + en)) := by rw [neg_add, neg_neg]
+          _ = vn * (isn * (en + -1)) := by rw [add_comm (-1 : FieldLeanRat) en]
       rw [heq, sub_self, ratAbs_zero]
       exact invSucc_nonneg k
     exact m178_realPos_of_equiv hprod_eq hprod_pos
@@ -1588,19 +1590,13 @@ theorem m178_continuum_shockley_rectification_asymmetry
       realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo :=
     realEquiv_trans (realEquiv_symm (m178_realSq_sub_eq ep em))
       (realSub_congr (realAdd_congr hep_sq hem_sq) hcross)
-  have hneg_lt_h : realNeg h <ᵣ h :=
-    (m178_realAdd_pos hh_pos hh_pos) |> fun hp => hp
   have hdiff_pos : RealPos (realSub ep em) := by
-    have hlt_eq : realSub h (realNeg h) ≈ᵣ realAdd h h :=
-      fun k => ⟨0, fun n _ => by
-        show ratAbs ((h.seq n + -(-(h.seq n))) - (h.seq n + h.seq n)) ≤ invSucc k
-        rw [neg_neg, sub_self, ratAbs_zero]
-        exact invSucc_nonneg k⟩
+    let hp := m178_realAdd_pos hh_pos hh_pos
     have hpos_d : RealPos (realSub h (realNeg h)) :=
-      ⟨hneg_lt_h.idx, hneg_lt_h.start, fun n hn => by
-        show invSucc hneg_lt_h.idx ≤ h.seq n + -(-(h.seq n))
+      ⟨hp.idx, hp.start, fun n hn => by
+        show invSucc hp.idx ≤ h.seq n + -(-(h.seq n))
         rw [neg_neg]
-        exact hneg_lt_h.bound n hn⟩
+        exact hp.bound n hn⟩
     exact realExp_lt_of_lt hpos_d
   have hsq_pos : RealPos (realMul (realSub ep em) (realSub ep em)) :=
     realMul_pos hdiff_pos hdiff_pos

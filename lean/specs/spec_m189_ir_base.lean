@@ -477,6 +477,24 @@ def qNat (n : Nat) : FieldLeanRat :=
 def qInt (z : Int) : FieldLeanRat :=
   FieldLeanRat.mkRat z 1 (Nat.zero_lt_succ 0)
 
+/-- Shared non-zero rational operating-point constants (`1`, `2`, `1/2`). -/
+def qOne : FieldLeanRat := qNat 1
+def qTwo : FieldLeanRat := qNat 2
+def qHalf : FieldLeanRat := qMk 1 2 (Nat.zero_lt_succ 1)
+
+/-- Strict positivity / non-vanishing witness for shared non-zero operating-point constants. -/
+theorem q_nonzero_operating_constants :
+    qOne ≠ qNat 0 ∧ qTwo ≠ qNat 0 ∧ qHalf ≠ qNat 0 ∧ qNat 0 < qHalf ∧ qHalf < qOne ∧ qOne < qTwo := by
+  constructor
+  · intro h; cases h
+  · constructor
+    · intro h; cases h
+    · constructor
+      · intro h; cases h
+      · exact ⟨Int.NonNeg.mk 0, Int.NonNeg.mk 0, Int.NonNeg.mk 0⟩
+
+#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.q_nonzero_operating_constants
+
 /-- Zero-axiom `Decidable` instance for `<` on `FieldLeanRat`. -/
 instance instDecidableLtFieldLeanRat (a b : FieldLeanRat) : Decidable (a < b) :=
   inferInstanceAs (Decidable (a.num * Int.ofNat b.den < b.num * Int.ofNat a.den))

@@ -13,7 +13,9 @@ constructive lowering helpers that connect `FormalHardwareSpec` / `FabRuleSpec` 
 `Module_187` geometry (`m187a_Rect2D`, `m187a_ExcellonViaSpec`) and compiler signoff theorems
 (`m187_drc_clean_by_construction_monoidal_guard_band_theorem`,
  `m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding`,
- `m187_excellon_drill_annular_ring_and_aspect_ratio_manufacturability`).
+ `m187_excellon_drill_annular_ring_and_aspect_ratio_manufacturability`),
+as well as the reusable all-frequency complex Zobel constant-resistance diplexer invariance
+theorem over any `[OrderedField F]`.
 -/
 
 namespace AxiomaticCircuits
@@ -244,6 +246,118 @@ theorem m187_ir_base_concrete_rat_signoff :
   · change Int.lt (0 * 1) (300 * 1); exact Int.NonNeg.mk 299
   · change Int.lt (0 * 1) (150 * 1); exact Int.NonNeg.mk 149
 
+/-! ### Reusable All-Frequency Zobel Constant-Resistance Diplexer Algebra (`[OrderedField F]`) -/
+
+/-- Complex addition over `F × F`. -/
+def m187_cAdd {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+  (z.1 + w.1, z.2 + w.2)
+
+/-- Complex multiplication over `F × F`. -/
+def m187_cMul {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+  (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1)
+
+/-- Squared modulus `re^2 + im^2` over `F × F`. -/
+def m187_cNormSq {F : Type u} [OrderedField F] (z : F × F) : F :=
+  sq z.1 + sq z.2
+
+/-- Exact complex division over `F × F` (well-defined whenever `m187_cNormSq w > 0`). -/
+def m187_cDiv {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+  let d := m187_cNormSq w
+  ((z.1 * w.1 + z.2 * w.2) / d, (z.2 * w.1 - z.1 * w.2) / d)
+
+private theorem m187_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
+  unfold sq
+  cases OrderedField.lt_trichotomy 0 x with
+  | inl hpos => exact le_of_lt (OrderedField.mul_pos hpos hpos)
+  | inr hor =>
+    cases hor with
+    | inl hzero =>
+      rw [← hzero, zero_mul]
+      exact le_refl 0
+    | inr hneg =>
+      have hn : (0 : F) < -x := neg_pos_of_neg hneg
+      rw [← neg_mul_neg x x]
+      exact le_of_lt (OrderedField.mul_pos hn hn)
+
+private theorem m187_mul_div_self_cancel {F : Type u} [OrderedField F] {a b : F} (hb : b ≠ 0) :
+    (a * b) / b = a := by
+  rw [div_eq_mul_inv, mul_assoc, mul_inv_cancel hb, mul_one]
+
+/-- **All-Frequency Zobel Constant-Resistance Diplexer Invariance (`[OrderedField F]`)**:
+    For every `R0 > 0` and every normalized frequency reactance `x = ω L / R0 ≠ 0`,
+    setting `Z_L = (0, R0 * x)` and `Z_C = (0, -(R0 / x))`, the parallel combination of
+    `(R0 + Z_L)` and `(R0 + Z_C)` satisfies both the exact polynomial identity
+    `Z1 * Z2 = R0 * (Z1 + Z2)` and the exact divided impedance identity
+    `(Z1 * Z2) / (Z1 + Z2) = (R0, 0)` with strictly positive denominator norm `|Z1 + Z2|^2 > 0`. -/
+theorem m187_zobel_diplexer_constant_resistance_all_freq
+    {F : Type u} [OrderedField F]
+    (R0 x : F)
+    (hR0 : (0 : F) < R0)
+    (hx : x ≠ 0) :
+    let zL : F × F := (0, R0 * x)
+    let zC : F × F := (0, -(R0 / x))
+    let z1 : F × F := m187_cAdd (R0, 0) zL
+    let z2 : F × F := m187_cAdd (R0, 0) zC
+    let zSum : F × F := m187_cAdd z1 z2
+    let zProd : F × F := m187_cMul z1 z2
+    zProd = m187_cMul (R0, 0) zSum ∧
+    (0 : F) < m187_cNormSq zSum ∧
+    m187_cDiv zProd zSum = (R0, 0) := by
+  intro zL zC z1 z2 zSum zProd
+  have hz1 : z1 = (R0, R0 * x) := by
+    change (R0 + 0, 0 + R0 * x) = (R0, R0 * x)
+    rw [add_zero, zero_add]
+  have hz2 : z2 = (R0, -(R0 / x)) := by
+    change (R0 + 0, 0 + -(R0 / x)) = (R0, -(R0 / x))
+    rw [add_zero, zero_add]
+  have hSum : zSum = (R0 + R0, R0 * x + -(R0 / x)) := by
+    change (z1.1 + z2.1, z1.2 + z2.2) = (R0 + R0, R0 * x + -(R0 / x))
+    rw [hz1, hz2]
+  have hProdRe : R0 * R0 - (R0 * x) * (-(R0 / x)) = R0 * (R0 + R0) := by
+    have hxc : (R0 * x) * (R0 / x) = R0 * R0 := by
+      calc (R0 * x) * (R0 / x)
+        _ = (R0 * x) * (R0 * inv x) := by rw [div_eq_mul_inv]
+        _ = (R0 * R0) * (x * inv x) := mul_mul_mul_comm R0 x R0 (inv x)
+        _ = (R0 * R0) * 1 := by rw [mul_inv_cancel hx]
+        _ = R0 * R0 := mul_one (R0 * R0)
+    rw [mul_neg, sub_eq_add_neg, neg_neg, hxc, mul_add]
+  have hProdIm : R0 * (-(R0 / x)) + (R0 * x) * R0 = R0 * (R0 * x + -(R0 / x)) := by
+    calc R0 * (-(R0 / x)) + (R0 * x) * R0
+      _ = R0 * (-(R0 / x)) + R0 * (R0 * x) := by rw [mul_comm (R0 * x) R0]
+      _ = R0 * (R0 * x) + R0 * (-(R0 / x)) := add_comm _ _
+      _ = R0 * (R0 * x + -(R0 / x)) := (mul_add R0 (R0 * x) (-(R0 / x))).symm
+  have hPoly : zProd = m187_cMul (R0, 0) zSum := by
+    change (z1.1 * z2.1 - z1.2 * z2.2, z1.1 * z2.2 + z1.2 * z2.1) =
+      (R0 * zSum.1 - 0 * zSum.2, R0 * zSum.2 + 0 * zSum.1)
+    rw [hz1, hz2, hSum, zero_mul, zero_mul, sub_zero, add_zero]
+    exact Prod.ext hProdRe hProdIm
+  have hNormPos : (0 : F) < m187_cNormSq zSum := by
+    change (0 : F) < sq zSum.1 + sq zSum.2
+    rw [hSum]
+    have h2R0 : (0 : F) < R0 + R0 := add_pos hR0 hR0
+    exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (ne_of_gt h2R0))
+      (m187_sq_nonneg (R0 * x + -(R0 / x)))
+  have hNormNe : m187_cNormSq zSum ≠ 0 := ne_of_gt hNormPos
+  have hDiv : m187_cDiv zProd zSum = (R0, 0) := by
+    rw [hPoly]
+    change (((R0 * zSum.1 - 0 * zSum.2) * zSum.1 + (R0 * zSum.2 + 0 * zSum.1) * zSum.2) / m187_cNormSq zSum,
+            ((R0 * zSum.2 + 0 * zSum.1) * zSum.1 - (R0 * zSum.1 - 0 * zSum.2) * zSum.2) / m187_cNormSq zSum) =
+      (R0, 0)
+    rw [zero_mul, zero_mul, sub_zero, add_zero]
+    have hRe : ((R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2) / m187_cNormSq zSum = R0 := by
+      have hnum : (R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2 = R0 * m187_cNormSq zSum := by
+        change (R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2 = R0 * (sq zSum.1 + sq zSum.2)
+        unfold sq
+        rw [mul_assoc R0 zSum.1 zSum.1, mul_assoc R0 zSum.2 zSum.2, ← mul_add]
+      rw [hnum]
+      exact m187_mul_div_self_cancel hNormNe
+    have hIm : ((R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2) / m187_cNormSq zSum = 0 := by
+      have hnum : (R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2 = 0 := by
+        rw [mul_assoc R0 zSum.2 zSum.1, mul_assoc R0 zSum.1 zSum.2, mul_comm zSum.2 zSum.1, sub_self]
+      rw [hnum, div_eq_mul_inv, zero_mul]
+    exact Prod.ext hRe hIm
+  exact ⟨hPoly, hNormPos, hDiv⟩
+
 end M187FormalSpecs
 
 end AxiomaticCircuits
@@ -251,3 +365,5 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.M187FormalSpecs.m187_spec_ir_drc_gerber_and_via_signoff
 
 #print axioms AxiomaticCircuits.M187FormalSpecs.m187IrStockSignoff
+
+#print axioms AxiomaticCircuits.M187FormalSpecs.m187_zobel_diplexer_constant_resistance_all_freq

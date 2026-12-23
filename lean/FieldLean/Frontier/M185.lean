@@ -21882,8 +21882,6 @@ theorem m185_ep4_petermann_noise_excess_and_snr_ceiling
 
 section M185Wave1Agent7BottomUp
 
-universe u
-
 /-! ==========================================================================
     1. True Biorthogonal Petermann Excess-Noise Factor & Unfolded EP4 Resolvent
        Lau–Clerk Quantum-Sensing SNR Ceiling
@@ -21895,10 +21893,13 @@ private theorem w1a7_mul_pos {F : Type u} [OrderedField F] {a b : F}
   rw [mul_zero] at h
   exact h
 
+private abbrev w1a7_fz (n : Nat) : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
+private abbrev w1a7_f1 (n : Nat) : Fin (n + 2) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ n)⟩
+
 /-- Recursive finite sum over `Fin n → F` (constructive, zero `Finset`/axioms). -/
 def m185_finSum {F : Type u} [OrderedField F] : (n : Nat) → (Fin n → F) → F
   | 0, _ => 0
-  | n + 1, f => f 0 + m185_finSum n (fun i => f i.succ)
+  | n + 1, f => f (w1a7_fz n) + m185_finSum n (fun i => f i.succ)
 
 /-- Standard bilinear inner product `⟨u, v⟩ = ∑_{i=0}^{n-1} u_i v_i`. -/
 def m185_finDot {F : Type u} [OrderedField F] (n : Nat) (u v : Fin n → F) : F :=
@@ -21913,7 +21914,7 @@ private theorem w1a7_finSum_nonneg {F : Type u} [OrderedField F] :
     (n : Nat) → (f : Fin n → F) → (∀ i, (0 : F) ≤ f i) → (0 : F) ≤ m185_finSum n f
   | 0, _, _ => le_refl (0 : F)
   | n + 1, f, hf =>
-    add_nonneg (hf 0)
+    add_nonneg (hf (w1a7_fz n))
       (w1a7_finSum_nonneg n (fun i => f i.succ) (fun i => hf i.succ))
 
 private theorem w1a7_finSum_pos_of_exists_pos {F : Type u} [OrderedField F] :
@@ -21924,7 +21925,7 @@ private theorem w1a7_finSum_pos_of_exists_pos {F : Type u} [OrderedField F] :
     add_pos_of_pos_of_nonneg hpos
       (w1a7_finSum_nonneg n (fun i => f i.succ) (fun i => hf i.succ))
   | n + 1, f, hf, ⟨⟨k + 1, hk⟩, hpos⟩ =>
-    add_pos_of_nonneg_of_pos (hf 0)
+    add_pos_of_nonneg_of_pos (hf (w1a7_fz n))
       (w1a7_finSum_pos_of_exists_pos n (fun i => f i.succ)
         (fun i => hf i.succ) ⟨⟨k, Nat.lt_of_succ_lt_succ hk⟩, hpos⟩)
 
@@ -21933,44 +21934,50 @@ private theorem w1a7_finSum_add {F : Type u} [OrderedField F] :
     m185_finSum n (fun i => f i + g i) = m185_finSum n f + m185_finSum n g
   | 0, _, _ => (add_zero (0 : F)).symm
   | n + 1, f, g => by
-    dsimp [m185_finSum]
+    show (f (w1a7_fz n) + g (w1a7_fz n)) + m185_finSum n (fun i => f i.succ + g i.succ) =
+         (f (w1a7_fz n) + m185_finSum n (fun i => f i.succ)) +
+         (g (w1a7_fz n) + m185_finSum n (fun i => g i.succ))
     rw [w1a7_finSum_add n (fun i => f i.succ) (fun i => g i.succ)]
-    rw [add_assoc (f 0) (g 0),
-        ← add_assoc (g 0) (m185_finSum n (fun i => f i.succ)),
-        add_comm (g 0) (m185_finSum n (fun i => f i.succ)),
-        add_assoc (m185_finSum n (fun i => f i.succ)) (g 0),
-        ← add_assoc (f 0)]
+    rw [add_assoc (f (w1a7_fz n)) (g (w1a7_fz n)),
+        ← add_assoc (g (w1a7_fz n)) (m185_finSum n (fun i => f i.succ)),
+        add_comm (g (w1a7_fz n)) (m185_finSum n (fun i => f i.succ)),
+        add_assoc (m185_finSum n (fun i => f i.succ)) (g (w1a7_fz n)),
+        ← add_assoc (f (w1a7_fz n))]
 
 private theorem w1a7_finSum_sub {F : Type u} [OrderedField F] :
     (n : Nat) → (f g : Fin n → F) →
     m185_finSum n (fun i => f i - g i) = m185_finSum n f - m185_finSum n g
   | 0, _, _ => by
-    dsimp [m185_finSum]
+    show (0 : F) = (0 : F) - (0 : F)
     rw [sub_eq_add_neg, neg_zero, add_zero]
   | n + 1, f, g => by
-    dsimp [m185_finSum]
+    show (f (w1a7_fz n) - g (w1a7_fz n)) + m185_finSum n (fun i => f i.succ - g i.succ) =
+         (f (w1a7_fz n) + m185_finSum n (fun i => f i.succ)) -
+         (g (w1a7_fz n) + m185_finSum n (fun i => g i.succ))
     rw [w1a7_finSum_sub n (fun i => f i.succ) (fun i => g i.succ)]
     rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add]
-    rw [add_assoc (f 0) (-g 0),
-        ← add_assoc (-g 0) (m185_finSum n (fun i => f i.succ)),
-        add_comm (-g 0) (m185_finSum n (fun i => f i.succ)),
-        add_assoc (m185_finSum n (fun i => f i.succ)) (-g 0),
-        ← add_assoc (f 0)]
+    rw [add_assoc (f (w1a7_fz n)) (-g (w1a7_fz n)),
+        ← add_assoc (-g (w1a7_fz n)) (m185_finSum n (fun i => f i.succ)),
+        add_comm (-g (w1a7_fz n)) (m185_finSum n (fun i => f i.succ)),
+        add_assoc (m185_finSum n (fun i => f i.succ)) (-g (w1a7_fz n)),
+        ← add_assoc (f (w1a7_fz n))]
 
 private theorem w1a7_finSum_mul_left {F : Type u} [OrderedField F] (c : F) :
     (n : Nat) → (f : Fin n → F) →
     c * m185_finSum n f = m185_finSum n (fun i => c * f i)
   | 0, _ => mul_zero c
   | n + 1, f => by
-    dsimp [m185_finSum]
+    show c * (f (w1a7_fz n) + m185_finSum n (fun i => f i.succ)) =
+         c * f (w1a7_fz n) + m185_finSum n (fun i => c * f i.succ)
     rw [mul_add, w1a7_finSum_mul_left c n (fun i => f i.succ)]
 
 private theorem w1a7_finSum_congr {F : Type u} [OrderedField F] :
     (n : Nat) → (f g : Fin n → F) → (∀ i, f i = g i) → m185_finSum n f = m185_finSum n g
   | 0, _, _, _ => rfl
   | n + 1, f, g, hfg => by
-    dsimp [m185_finSum]
-    rw [hfg 0, w1a7_finSum_congr n (fun i => f i.succ) (fun i => g i.succ) (fun i => hfg i.succ)]
+    show f (w1a7_fz n) + m185_finSum n (fun i => f i.succ) =
+         g (w1a7_fz n) + m185_finSum n (fun i => g i.succ)
+    rw [hfg (w1a7_fz n), w1a7_finSum_congr n (fun i => f i.succ) (fun i => g i.succ) (fun i => hfg i.succ)]
 
 private theorem w1a7_sq_sub_expand {F : Type u} [OrderedField F] (a b : F) :
     sq (a - b) = sq a + sq b - (a * b + a * b) := by
@@ -22017,20 +22024,20 @@ def m185_lagrangeDefect {F : Type u} [OrderedField F] :
   | n + 1, L, R =>
     let L' : Fin n → F := fun i => L i.succ
     let R' : Fin n → F := fun i => R i.succ
-    m185_lagrangeDefect n L' R' + m185_finSum n (fun i => sq (L 0 * R' i - R 0 * L' i))
+    m185_lagrangeDefect n L' R' + m185_finSum n (fun i => sq (L (w1a7_fz n) * R' i - R (w1a7_fz n) * L' i))
 
 theorem m185_lagrange_identity {F : Type u} [OrderedField F] :
     (n : Nat) → (L R : Fin n → F) →
     m185_finDot n L L * m185_finDot n R R - sq (m185_finDot n L R) =
     m185_lagrangeDefect n L R
   | 0, _, _ => by
-    dsimp [m185_finDot, m185_finSum, m185_lagrangeDefect, sq]
+    show (0 : F) * (0 : F) - ((0 : F) * (0 : F)) = (0 : F)
     rw [mul_zero, sub_eq_add_neg, neg_zero, add_zero]
   | n + 1, L, R => by
     let L' : Fin n → F := fun i => L i.succ
     let R' : Fin n → F := fun i => R i.succ
-    let a := L 0
-    let b := R 0
+    let a := L (w1a7_fz n)
+    let b := R (w1a7_fz n)
     let SLL := m185_finDot n L' L'
     let SRR := m185_finDot n R' R'
     let SLR := m185_finDot n L' R'
@@ -22097,22 +22104,24 @@ theorem m185_lagrangeDefect_nonneg {F : Type u} [OrderedField F] :
 
 private theorem w1a7_lagrangeDefect_pos_head {F : Type u} [OrderedField F]
     (n : Nat) (L R : Fin (n + 1) → F) (k : Nat) (hk : k + 1 < n + 1)
-    (hne : L 0 * R ⟨k + 1, hk⟩ ≠ L ⟨k + 1, hk⟩ * R 0) :
+    (hne : L (w1a7_fz n) * R ⟨k + 1, hk⟩ ≠ L ⟨k + 1, hk⟩ * R (w1a7_fz n)) :
     (0 : F) < m185_lagrangeDefect (n + 1) L R := by
-  dsimp [m185_lagrangeDefect]
+  show (0 : F) <
+    m185_lagrangeDefect n (fun i => L i.succ) (fun i => R i.succ) +
+    m185_finSum n (fun i => sq (L (w1a7_fz n) * R i.succ - R (w1a7_fz n) * L i.succ))
   have hprev : (0 : F) ≤ m185_lagrangeDefect n (fun i => L i.succ) (fun i => R i.succ) :=
     m185_lagrangeDefect_nonneg n _ _
   have hk' : k < n := Nat.lt_of_succ_lt_succ hk
-  have hsub_ne : L 0 * R ⟨k + 1, hk⟩ - R 0 * L ⟨k + 1, hk⟩ ≠ 0 := by
+  have hsub_ne : L (w1a7_fz n) * R ⟨k + 1, hk⟩ - R (w1a7_fz n) * L ⟨k + 1, hk⟩ ≠ 0 := by
     intro hzero
     apply hne
     have heq := w1a7_eq_of_sub_eq_zero hzero
-    rw [mul_comm (R 0) (L ⟨k + 1, hk⟩)] at heq
+    rw [mul_comm (R (w1a7_fz n)) (L ⟨k + 1, hk⟩)] at heq
     exact heq
-  have hpos : (0 : F) < sq (L 0 * R ⟨k + 1, hk⟩ - R 0 * L ⟨k + 1, hk⟩) :=
+  have hpos : (0 : F) < sq (L (w1a7_fz n) * R ⟨k + 1, hk⟩ - R (w1a7_fz n) * L ⟨k + 1, hk⟩) :=
     sq_pos_of_ne_zero hsub_ne
   have hsum_pos :
-      (0 : F) < m185_finSum n (fun i => sq (L 0 * R i.succ - R 0 * L i.succ)) :=
+      (0 : F) < m185_finSum n (fun i => sq (L (w1a7_fz n) * R i.succ - R (w1a7_fz n) * L i.succ)) :=
     w1a7_finSum_pos_of_exists_pos n _ (fun _ => sq_nonneg _) ⟨⟨k, hk'⟩, hpos⟩
   exact add_pos_of_nonneg_of_pos hprev hsum_pos
 
@@ -22127,12 +22136,14 @@ theorem m185_lagrangeDefect_pos_of_noncollinear {F : Type u} [OrderedField F] :
   | n + 1, L, R, ⟨⟨k + 1, hk⟩, ⟨0, _⟩, hne⟩ =>
     w1a7_lagrangeDefect_pos_head n L R k hk (fun heq => hne heq.symm)
   | n + 1, L, R, ⟨⟨k + 1, hk⟩, ⟨m + 1, hm⟩, hne⟩ => by
-    dsimp [m185_lagrangeDefect]
+    show (0 : F) <
+      m185_lagrangeDefect n (fun i => L i.succ) (fun i => R i.succ) +
+      m185_finSum n (fun i => sq (L (w1a7_fz n) * R i.succ - R (w1a7_fz n) * L i.succ))
     have ih : (0 : F) < m185_lagrangeDefect n (fun i => L i.succ) (fun i => R i.succ) :=
       m185_lagrangeDefect_pos_of_noncollinear n (fun i => L i.succ) (fun i => R i.succ)
         ⟨⟨k, Nat.lt_of_succ_lt_succ hk⟩, ⟨m, Nat.lt_of_succ_lt_succ hm⟩, hne⟩
     have hsum_nn :
-        (0 : F) ≤ m185_finSum n (fun i => sq (L 0 * R i.succ - R 0 * L i.succ)) :=
+        (0 : F) ≤ m185_finSum n (fun i => sq (L (w1a7_fz n) * R i.succ - R (w1a7_fz n) * L i.succ)) :=
       w1a7_finSum_nonneg n _ (fun _ => sq_nonneg _)
     exact add_pos_of_pos_of_nonneg ih hsum_nn
 
@@ -22306,9 +22317,11 @@ theorem m185_ep4_unfolded_resolvent_quartic_gain_vs_octupole_bath_noise_ceiling
     have hinv_ne : (1 : F) / delta ≠ 0 := by
       rw [div_eq_mul_inv, one_mul]
       intro hzero
-      have h1 : delta * OrderedField.inv delta = delta * 0 := congrArg (delta * ·) hzero
+      have h1 : delta * inv delta = delta * 0 := congrArg (delta * ·) hzero
       rw [mul_inv_cancel hdelta, mul_zero] at h1
-      exact one_ne_zero h1
+      have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
+      rw [h1] at h01
+      exact OrderedField.lt_irrefl (0 : F) h01
     exact sq_pos_of_ne_zero hinv_ne
   have h_strict_lt : sq R4.a14 < m185_n_ep4Row1NormSq R4 := by
     unfold m185_n_ep4Row1NormSq
@@ -22320,8 +22333,10 @@ theorem m185_ep4_unfolded_resolvent_quartic_gain_vs_octupole_bath_noise_ceiling
     apply lt_of_sub_pos
     rw [hsub]
     exact hpos_pre
-  have hnorm_pos : (0 : F) < m185_n_ep4Row1NormSq R4 :=
-    lt_of_le_of_lt (sq_nonneg R4.a14) h_strict_lt
+  have hnorm_pos : (0 : F) < m185_n_ep4Row1NormSq R4 := by
+    rcases (le_iff_lt_or_eq 0 (sq R4.a14)).mp (sq_nonneg R4.a14) with hpos | heq
+    · exact OrderedField.lt_trans hpos h_strict_lt
+    · rw [← heq] at h_strict_lt; exact h_strict_lt
   have h_ratio_lt : sq R4.a14 / m185_n_ep4Row1NormSq R4 < (1 : F) :=
     w1a7_div_lt_one_of_lt hnorm_pos h_strict_lt
   have heps_pos : (0 : F) < sq eps_g := sq_pos_of_ne_zero heps
@@ -22330,27 +22345,27 @@ theorem m185_ep4_unfolded_resolvent_quartic_gain_vs_octupole_bath_noise_ceiling
     rw [div_eq_mul_inv]
     exact w1a7_mul_pos heps_pos (inv_pos hsig_pos)
   have h_inv_mul : ∀ x y : F, x ≠ 0 → y ≠ 0 →
-      OrderedField.inv (x * y) = OrderedField.inv x * OrderedField.inv y := by
+      inv (x * y) = inv x * inv y := by
     intro x y hx hy
     have hxy : x * y ≠ 0 := fun hz => by
-      have h1 := congrArg (OrderedField.inv x * ·) hz
+      have h1 : inv x * (x * y) = inv x * 0 := congrArg (inv x * ·) hz
       rw [← mul_assoc, inv_mul_cancel hx, one_mul, mul_zero] at h1
       exact hy h1
-    calc OrderedField.inv (x * y)
-        = OrderedField.inv (x * y) * 1 := (mul_one _).symm
-      _ = OrderedField.inv (x * y) * (x * OrderedField.inv x) := by rw [mul_inv_cancel hx]
-      _ = OrderedField.inv (x * y) * (x * (OrderedField.inv x * 1)) := by rw [mul_one]
-      _ = OrderedField.inv (x * y) * (x * (OrderedField.inv x * (y * OrderedField.inv y))) := by
+    calc inv (x * y)
+        = inv (x * y) * 1 := (mul_one _).symm
+      _ = inv (x * y) * (x * inv x) := by rw [mul_inv_cancel hx]
+      _ = inv (x * y) * (x * (inv x * 1)) := by rw [mul_one]
+      _ = inv (x * y) * (x * (inv x * (y * inv y))) := by
             rw [mul_inv_cancel hy]
-      _ = OrderedField.inv (x * y) * ((x * y) * (OrderedField.inv x * OrderedField.inv y)) := by
-            rw [← mul_assoc (OrderedField.inv x) y (OrderedField.inv y),
-                mul_comm (OrderedField.inv x) y,
-                mul_assoc y (OrderedField.inv x) (OrderedField.inv y),
-                ← mul_assoc x y (OrderedField.inv x * OrderedField.inv y)]
-      _ = (OrderedField.inv (x * y) * (x * y)) * (OrderedField.inv x * OrderedField.inv y) :=
+      _ = inv (x * y) * ((x * y) * (inv x * inv y)) := by
+            rw [← mul_assoc (inv x) y (inv y),
+                mul_comm (inv x) y,
+                mul_assoc y (inv x) (inv y),
+                ← mul_assoc x y (inv x * inv y)]
+      _ = (inv (x * y) * (x * y)) * (inv x * inv y) :=
             (mul_assoc _ _ _).symm
-      _ = 1 * (OrderedField.inv x * OrderedField.inv y) := by rw [inv_mul_cancel hxy]
-      _ = OrderedField.inv x * OrderedField.inv y := one_mul _
+      _ = 1 * (inv x * inv y) := by rw [inv_mul_cancel hxy]
+      _ = inv x * inv y := one_mul _
   have h_factor :
       sigSq / bathNoiseVar =
       (sq eps_g / sq sigma_bath) * (sq R4.a14 / m185_n_ep4Row1NormSq R4) := by
@@ -22359,10 +22374,10 @@ theorem m185_ep4_unfolded_resolvent_quartic_gain_vs_octupole_bath_noise_ceiling
     rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
         h_inv_mul (sq sigma_bath) (m185_n_ep4Row1NormSq R4) (ne_of_gt hsig_pos) (ne_of_gt hnorm_pos)]
     rw [mul_assoc (sq eps_g) (sq R4.a14),
-        ← mul_assoc (sq R4.a14) (OrderedField.inv (sq sigma_bath)),
-        mul_comm (sq R4.a14) (OrderedField.inv (sq sigma_bath)),
-        mul_assoc (OrderedField.inv (sq sigma_bath)) (sq R4.a14),
-        ← mul_assoc (sq eps_g) (OrderedField.inv (sq sigma_bath))]
+        ← mul_assoc (sq R4.a14) (inv (sq sigma_bath)),
+        mul_comm (sq R4.a14) (inv (sq sigma_bath)),
+        mul_assoc (inv (sq sigma_bath)) (sq R4.a14),
+        ← mul_assoc (sq eps_g) (inv (sq sigma_bath))]
   have h_snr : sigSq / bathNoiseVar < sq eps_g / sq sigma_bath := by
     rw [h_factor]
     have hmul := mul_lt_mul_of_pos_left h_ratio_lt hcoeff_pos
@@ -22411,13 +22426,12 @@ private theorem w1a7_nof_det2_mul {K : Type u} [NonOrderedField K]
     have ha_t2 : cr.mul (cr.mul b1 c2) (cr.mul c1 b2) = cr.mul (cr.mul b1 c1) (cr.mul b2 c2) := by
       rw [cr.mul_assoc b1 c2 (cr.mul c1 b2), ← cr.mul_assoc c2 c1 b2, cr.mul_comm c2 c1,
           cr.mul_assoc c1 c2 b2, cr.mul_comm c2 b2, ← cr.mul_assoc b1 c1 (cr.mul b2 c2)]
-    rw [cr.mul_add, cr.add_mul, cr.add_mul, ha_t1, ha_t2]
+    rw [cr.left_distrib, cr.right_distrib, cr.right_distrib, ha_t1, ha_t2]
     have hre : ∀ p q r s : K,
         cr.add (cr.add p q) (cr.add r s) = cr.add (cr.add p s) (cr.add q r) := by
       intro p q r s
       rw [cr.add_assoc p q (cr.add r s), ← cr.add_assoc q r s,
-          cr.add_comm q (cr.add r s), cr.add_comm r s, cr.add_assoc s q r,
-          ← cr.add_assoc p s (cr.add q r)]
+          cr.add_comm (cr.add q r) s, ← cr.add_assoc p s (cr.add q r)]
     exact (hre (cr.mul (cr.mul a1 a2) (cr.mul c1 b2))
                (cr.mul (cr.mul b1 c1) (cr.mul b2 c2))
                (cr.mul (cr.mul a1 d1) (cr.mul a2 d2))
@@ -22448,7 +22462,7 @@ private theorem w1a7_nof_det2_mul {K : Type u} [NonOrderedField K]
       rw [cr.mul_assoc b1 d2 (cr.mul c1 a2), ← cr.mul_assoc d2 c1 a2,
           cr.mul_comm d2 c1, cr.mul_assoc c1 d2 a2, cr.mul_comm d2 a2,
           ← cr.mul_assoc b1 c1 (cr.mul a2 d2)]
-    rw [cr.mul_add, cr.add_mul, cr.add_mul, hb_t1, hb_t2, hb_t3, hb_t4]
+    rw [cr.left_distrib, cr.right_distrib, cr.right_distrib, hb_t1, hb_t2, hb_t3, hb_t4]
     rw [cr.add_assoc (cr.mul (cr.mul a1 a2) (cr.mul c1 b2)) (cr.mul (cr.mul b1 c1) (cr.mul a2 d2))
           (cr.add (cr.mul (cr.mul a1 d1) (cr.mul b2 c2)) (cr.mul (cr.mul b1 c2) (cr.mul d1 d2))),
         cr.add_comm (cr.mul (cr.mul b1 c1) (cr.mul a2 d2))
@@ -22460,6 +22474,7 @@ private theorem w1a7_nof_det2_mul {K : Type u} [NonOrderedField K]
   have hcancel : ∀ s p q r t : K,
       (s + (p + q)) - (s + (r + t)) = (p - r) + (q - t) := by
     intro s p q r t
+    rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def]
     change cr.add (cr.add s (cr.add p q)) (cr.neg (cr.add s (cr.add r t))) =
            cr.add (cr.add p (cr.neg r)) (cr.add q (cr.neg t))
     rw [AlgebraStd.Ring.neg_add cr, AlgebraStd.Ring.neg_add cr,
@@ -22476,11 +22491,13 @@ private theorem w1a7_nof_det2_mul {K : Type u} [NonOrderedField K]
       (a1 * d1 - b1 * c1) * (a2 * d2 - b2 * c2) =
       (a1 * d1 * (a2 * d2) - a1 * d1 * (b2 * c2)) +
       (b1 * c1 * (b2 * c2) - b1 * c1 * (a2 * d2)) := by
+    rw [NonOrderedField.sub_def (a1 * d1), NonOrderedField.sub_def (a2 * d2),
+        NonOrderedField.sub_def (a1 * d1 * (a2 * d2)), NonOrderedField.sub_def (b1 * c1 * (b2 * c2))]
     change cr.mul (cr.add (cr.mul a1 d1) (cr.neg (cr.mul b1 c1)))
                   (cr.add (cr.mul a2 d2) (cr.neg (cr.mul b2 c2))) =
            cr.add (cr.add (cr.mul (cr.mul a1 d1) (cr.mul a2 d2)) (cr.neg (cr.mul (cr.mul a1 d1) (cr.mul b2 c2))))
                   (cr.add (cr.mul (cr.mul b1 c1) (cr.mul b2 c2)) (cr.neg (cr.mul (cr.mul b1 c1) (cr.mul a2 d2))))
-    rw [cr.mul_add, cr.add_mul, cr.add_mul,
+    rw [cr.left_distrib, cr.right_distrib, cr.right_distrib,
         AlgebraStd.Ring.mul_neg cr, AlgebraStd.Ring.neg_mul cr,
         AlgebraStd.Ring.neg_mul cr, AlgebraStd.Ring.mul_neg cr,
         AlgebraStd.Ring.neg_neg cr]
@@ -22511,6 +22528,7 @@ def m185_verifiedSL2Id {K : Type u} [NonOrderedField K] : m185_VerifiedSL2 K whe
   d := 1
   det_one := by
     let cr := univNoFToCommRingCore K
+    rw [NonOrderedField.sub_def]
     change cr.add (cr.mul cr.one cr.one) (cr.neg (cr.mul cr.zero cr.zero)) = cr.one
     rw [cr.one_mul, AlgebraStd.Ring.mul_zero cr, AlgebraStd.Ring.neg_zero cr, cr.add_zero]
 
@@ -22534,39 +22552,46 @@ def m185_verifiedSL2Inv {K : Type u} [NonOrderedField K]
   d := A.a
   det_one := by
     let cr := univNoFToCommRingCore K
+    have hdet : cr.add (cr.mul A.a A.d) (cr.neg (cr.mul A.b A.c)) = cr.one := by
+      have h := A.det_one; rw [NonOrderedField.sub_def] at h; exact h
+    rw [NonOrderedField.sub_def]
     change cr.add (cr.mul A.d A.a) (cr.neg (cr.mul (cr.neg A.b) (cr.neg A.c))) = cr.one
     rw [cr.mul_comm A.d A.a, AlgebraStd.Ring.neg_mul cr, AlgebraStd.Ring.mul_neg cr,
         AlgebraStd.Ring.neg_neg cr]
-    exact A.det_one
+    exact hdet
 
 theorem m185_verifiedSL2_mul_left_inv {K : Type u} [NonOrderedField K]
     (A : m185_VerifiedSL2 K) :
     m185_verifiedSL2Mul (m185_verifiedSL2Inv A) A = m185_verifiedSL2Id := by
   let cr := univNoFToCommRingCore K
+  have hdet : cr.add (cr.mul A.a A.d) (cr.neg (cr.mul A.b A.c)) = cr.one := by
+    have h := A.det_one; rw [NonOrderedField.sub_def] at h; exact h
   apply m185_verifiedSL2_ext
   · change cr.add (cr.mul A.d A.a) (cr.mul (cr.neg A.b) A.c) = cr.one
-    rw [cr.mul_comm A.d A.a, AlgebraStd.Ring.neg_mul cr]; exact A.det_one
+    rw [cr.mul_comm A.d A.a, AlgebraStd.Ring.neg_mul cr]; exact hdet
   · change cr.add (cr.mul A.d A.b) (cr.mul (cr.neg A.b) A.d) = cr.zero
     rw [AlgebraStd.Ring.neg_mul cr, cr.mul_comm A.d A.b, cr.add_neg_cancel]
   · change cr.add (cr.mul (cr.neg A.c) A.a) (cr.mul A.a A.c) = cr.zero
     rw [AlgebraStd.Ring.neg_mul cr, cr.mul_comm A.c A.a, cr.add_comm, cr.add_neg_cancel]
   · change cr.add (cr.mul (cr.neg A.c) A.b) (cr.mul A.a A.d) = cr.one
-    rw [AlgebraStd.Ring.neg_mul cr, cr.mul_comm A.c A.b, cr.add_comm]; exact A.det_one
+    rw [AlgebraStd.Ring.neg_mul cr, cr.mul_comm A.c A.b, cr.add_comm]; exact hdet
 
 theorem m185_verifiedSL2_mul_right_inv {K : Type u} [NonOrderedField K]
     (A : m185_VerifiedSL2 K) :
     m185_verifiedSL2Mul A (m185_verifiedSL2Inv A) = m185_verifiedSL2Id := by
   let cr := univNoFToCommRingCore K
+  have hdet : cr.add (cr.mul A.a A.d) (cr.neg (cr.mul A.b A.c)) = cr.one := by
+    have h := A.det_one; rw [NonOrderedField.sub_def] at h; exact h
   apply m185_verifiedSL2_ext
   · change cr.add (cr.mul A.a A.d) (cr.mul A.b (cr.neg A.c)) = cr.one
-    rw [AlgebraStd.Ring.mul_neg cr]; exact A.det_one
+    rw [AlgebraStd.Ring.mul_neg cr]; exact hdet
   · change cr.add (cr.mul A.a (cr.neg A.b)) (cr.mul A.b A.a) = cr.zero
     rw [AlgebraStd.Ring.mul_neg cr, cr.mul_comm A.b A.a, cr.add_comm, cr.add_neg_cancel]
   · change cr.add (cr.mul A.c A.d) (cr.mul A.d (cr.neg A.c)) = cr.zero
     rw [AlgebraStd.Ring.mul_neg cr, cr.mul_comm A.d A.c, cr.add_neg_cancel]
   · change cr.add (cr.mul A.c (cr.neg A.b)) (cr.mul A.d A.a) = cr.one
     rw [AlgebraStd.Ring.mul_neg cr, cr.mul_comm A.c A.b, cr.mul_comm A.d A.a, cr.add_comm]
-    exact A.det_one
+    exact hdet
 
 /-- Genuine single-object groupoid E-category `m185_VerifiedSL2ECat K` over `SL(2, K)`. -/
 def m185_VerifiedSL2ECat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
@@ -22605,8 +22630,8 @@ def m185_VerifiedSL2ECat (K : Type u) [NonOrderedField K] : m177_ECategory Unit 
         (x1 * y1 + x2 * z1) * w1 + (x1 * y2 + x2 * z2) * w2 =
         x1 * (y1 * w1 + y2 * w2) + x2 * (z1 * w1 + z2 * w2) := by
       intro x1 x2 y1 y2 z1 z2 w1 w2
-      rw [NonOrderedField.add_mul, NonOrderedField.add_mul,
-          NonOrderedField.mul_add, NonOrderedField.mul_add,
+      rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+          NonOrderedField.left_distrib, NonOrderedField.left_distrib,
           NonOrderedField.mul_assoc, NonOrderedField.mul_assoc,
           NonOrderedField.mul_assoc, NonOrderedField.mul_assoc,
           NonOrderedField.add_assoc (x1 * (y1 * w1)) (x2 * (z1 * w1)),
@@ -22631,6 +22656,7 @@ def m185_verifiedSL2TwoPort {K : Type u} [NonOrderedField K] (Z Y : K) : m185_Ve
   d := 1
   det_one := by
     let cr := univNoFToCommRingCore K
+    rw [NonOrderedField.sub_def]
     change cr.add (cr.mul (cr.add cr.one (cr.mul Z Y)) cr.one) (cr.neg (cr.mul Z Y)) = cr.one
     rw [cr.mul_one, cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
 
@@ -22688,20 +22714,20 @@ def m185_bimodSign {K A M : Type u} [NonOrderedField K] {alg : m185_AssocAlgOver
 def m185_bimodSum {K A M : Type u} [NonOrderedField K] {alg : m185_AssocAlgOver K A}
     (bm : m185_AlgBimodule K A M alg) : (m : Nat) → (Fin m → M) → M
   | 0, _ => bm.zero
-  | m + 1, f => bm.add (f 0) (m185_bimodSum bm m (fun i => f i.succ))
+  | m + 1, f => bm.add (f (w1a7_fz m)) (m185_bimodSum bm m (fun i => f i.succ))
 
 /-- Simplicial adjacent-multiplication face map `d_{i+1} : A^{n+1} → A^n`
     merging `(a_i, a_{i+1}) ↦ a_i * a_{i+1}`. -/
 def m185_finFace {K A : Type u} [NonOrderedField K] (alg : m185_AssocAlgOver K A) :
     (n : Nat) → (i : Fin n) → (Fin (n + 1) → A) → (Fin n → A)
   | 0, i, _ => Fin.elim0 i
-  | _ + 1, ⟨0, _⟩, xs => fun j =>
+  | m + 1, ⟨0, _⟩, xs => fun j =>
     match j with
-    | ⟨0, _⟩ => alg.mul (xs 0) (xs 1)
+    | ⟨0, _⟩ => alg.mul (xs (w1a7_fz (m + 1))) (xs (w1a7_f1 m))
     | ⟨k + 1, hk⟩ => xs ⟨k + 2, Nat.succ_lt_succ hk⟩
   | n + 1, ⟨i + 1, hi⟩, xs => fun j =>
     match j with
-    | ⟨0, _⟩ => xs 0
+    | ⟨0, _⟩ => xs (w1a7_fz (n + 1))
     | ⟨k + 1, hk⟩ =>
       m185_finFace alg n ⟨i, Nat.lt_of_succ_lt_succ hi⟩
         (fun t => xs t.succ) ⟨k, Nat.lt_of_succ_lt_succ hk⟩
@@ -22715,7 +22741,7 @@ def m185_hochschildDiff {K A M : Type u} [NonOrderedField K] {alg : m185_AssocAl
     (bm : m185_AlgBimodule K A M alg) (n : Nat)
     (f : m185_HochschildCochain A M n) : m185_HochschildCochain A M (n + 1) :=
   fun xs =>
-    let leftTerm := bm.lsmul (xs 0) (f (fun i => xs i.succ))
+    let leftTerm := bm.lsmul (xs (w1a7_fz n)) (f (fun i => xs i.succ))
     let midTerm :=
       m185_bimodSum bm n (fun i =>
         m185_bimodSign bm (i.val + 1) (f (m185_finFace alg n i xs)))
@@ -22744,9 +22770,10 @@ private theorem w1a7_bm_cancel_pair {K A M : Type u} [NonOrderedField K] {alg : 
 theorem m185_hochschildDiff0_apply {K A M : Type u} [NonOrderedField K] {alg : m185_AssocAlgOver K A}
     (bm : m185_AlgBimodule K A M alg) (f : m185_HochschildCochain A M 0) (xs : Fin 1 → A) :
     m185_hochschildDiff bm 0 f xs =
-    bm.add (bm.lsmul (xs 0) (f (fun i => xs i.succ)))
-           (bm.neg (bm.rsmul (f (fun i => xs i.castSucc)) (xs 0))) := by
-  dsimp [m185_hochschildDiff, m185_bimodSum, m185_bimodSign]
+    bm.add (bm.lsmul (xs (w1a7_fz 0)) (f (fun i => xs i.succ)))
+           (bm.neg (bm.rsmul (f (fun i => xs i.castSucc)) (xs (w1a7_fz 0)))) := by
+  show bm.add (bm.add (bm.lsmul (xs (w1a7_fz 0)) (f (fun i => xs i.succ))) bm.zero)
+              (bm.neg (bm.rsmul (f (fun i => xs i.castSucc)) (xs (w1a7_fz 0)))) = _
   rw [w1a7_bm_add_zero]
 
 /-- Concrete `d^1` formula on `(a, b)`: `a • f(b) - f(ab) + f(a) • b`. -/
@@ -22787,15 +22814,10 @@ theorem m185_hochschild_d1_d0_eq_zero {K A M : Type u} [NonOrderedField K]
   change bm.add (bm.add (bm.add t1 (bm.neg t2)) (bm.add (bm.neg t1) t3))
                 (bm.add t2 (bm.neg t3)) = bm.zero
   rw [w1a7_bm_cancel_pair bm t1 (bm.neg t2) t3,
-      bm.add_comm t2 (bm.neg t3),
-      w1a7_bm_cancel_pair bm (bm.neg t2) t3 (bm.neg t2) |> fun _ =>
-        bm.add_comm (bm.neg t2) t3 |> fun hc => by
-          rw [hc, bm.add_assoc t3 (bm.neg t2) (bm.add (bm.neg t3) t2),
-              ← bm.add_assoc (bm.neg t2) (bm.neg t3) t2,
-              bm.add_comm (bm.neg t2) (bm.neg t3),
-              bm.add_assoc (bm.neg t3) (bm.neg t2) t2,
-              w1a7_bm_neg_add_left bm t2, w1a7_bm_add_zero bm (bm.neg t3),
-              bm.add_neg]]
+      bm.add_comm (bm.neg t2) t3,
+      bm.add_assoc t3 (bm.neg t2) (bm.add t2 (bm.neg t3)),
+      ← bm.add_assoc (bm.neg t2) t2 (bm.neg t3),
+      w1a7_bm_neg_add_left bm t2, bm.zero_add, bm.add_neg]
 
 /-- General `d^2 ∘ d^1 = 0` identity for all `f : A → M` and `a, b, c ∈ A`. -/
 theorem m185_hochschild_d2_d1_eq_zero {K A M : Type u} [NonOrderedField K]
@@ -22804,9 +22826,9 @@ theorem m185_hochschild_d2_d1_eq_zero {K A M : Type u} [NonOrderedField K]
     m185_hochschildD2 bm (m185_hochschildD1 bm f) a b c = bm.zero := by
   dsimp [m185_hochschildD2, m185_hochschildD1]
   rw [bm.lsmul_add, bm.lsmul_add, bm.lsmul_neg, ← bm.lsmul_assoc,
-      bm.neg_add, bm.neg_add, bm.neg_neg,
-      bm.neg_add, bm.neg_add, bm.neg_neg,
       bm.rsmul_add, bm.rsmul_add, bm.rsmul_neg, ← bm.rsmul_assoc,
+      bm.neg_add, bm.neg_add, bm.neg_neg,
+      bm.neg_add, bm.neg_add, bm.neg_neg,
       bm.lr_compat a c (f b), alg.mul_assoc a b c]
   let p1 := bm.lsmul (alg.mul a b) (f c)
   let p2 := bm.lsmul a (f (alg.mul b c))
@@ -22858,7 +22880,6 @@ theorem m185_hochschild_d2_d1_eq_zero {K A M : Type u} [NonOrderedField K]
         bm.add_comm (bm.add (bm.neg x3) x5) (bm.neg x6),
         ← bm.add_assoc x6 (bm.neg x6),
         bm.add_neg, bm.zero_add,
-        bm.add_comm (bm.neg x3) x5,
         w1a7_bm_cancel_pair bm x3 (bm.neg x5) x5,
         w1a7_bm_neg_add_left bm x5]
   exact hc p1 p2 p3 p4 p5 p6
@@ -22871,12 +22892,11 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
     m185_hochschildD3 bm (m185_hochschildD2 bm g) a b c d = bm.zero := by
   dsimp [m185_hochschildD3, m185_hochschildD2]
   rw [bm.lsmul_add, bm.lsmul_add, bm.lsmul_add, bm.lsmul_neg, bm.lsmul_neg, ← bm.lsmul_assoc,
-      bm.neg_add, bm.neg_add, bm.neg_add, bm.neg_neg, bm.neg_neg,
-      bm.neg_add, bm.neg_add, bm.neg_add, bm.neg_neg, bm.neg_neg,
       bm.rsmul_add, bm.rsmul_add, bm.rsmul_add, bm.rsmul_neg, bm.rsmul_neg, ← bm.rsmul_assoc,
+      bm.neg_add, bm.neg_add, bm.neg_add, bm.neg_neg, bm.neg_neg,
+      bm.neg_add, bm.neg_add, bm.neg_add, bm.neg_neg, bm.neg_neg,
       bm.lr_compat a d (g b c),
-      alg.mul_assoc a b c, alg.mul_assoc b c d, alg.mul_assoc (alg.mul a b) c d,
-      alg.mul_assoc a b (alg.mul c d)]
+      alg.mul_assoc a b c, alg.mul_assoc b c d]
   -- 10 cancelling pairs (t1 .. t10)
   let t1 := bm.lsmul (alg.mul a b) (g c d)
   let t2 := bm.lsmul a (g (alg.mul b c) d)
@@ -22941,8 +22961,9 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
           bm.add_comm (bm.add x8 (bm.neg x9)) (bm.neg x5),
           bm.add_assoc (bm.neg x5) (bm.add x8 (bm.neg x9)) _,
           bm.add_comm (bm.add x3 (bm.neg x4)) (bm.add x5 (bm.add (bm.neg x6) x7)),
-          ← bm.add_assoc x5 (bm.add (bm.neg x6) x7) (bm.add x3 (bm.neg x4)),
+          bm.add_assoc x5 (bm.add (bm.neg x6) x7) (bm.add x3 (bm.neg x4)),
           bm.add_comm (bm.add x8 (bm.neg x9)) (bm.add x5 _),
+          bm.add_assoc x5 _ (bm.add x8 (bm.neg x9)),
           ← bm.add_assoc (bm.neg x5) x5 _,
           w1a7_bm_neg_add_left bm x5, bm.zero_add,
           bm.add_comm (bm.add (bm.add (bm.neg x6) x7) (bm.add x3 (bm.neg x4))) (bm.add x8 (bm.neg x9)),
@@ -22968,10 +22989,8 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
           bm.add_assoc (bm.neg x8) x6 x10,
           bm.add_comm (bm.neg x8) (bm.add x6 x10),
           bm.add_assoc x6 x10 (bm.neg x8),
-          bm.add_comm (bm.neg x6) _,
-          w1a7_bm_cancel_pair bm (bm.neg x6) _ _ |> fun _ => by
-            rw [bm.add_comm (bm.add (bm.neg x6) _) (bm.add x6 _),
-                w1a7_bm_cancel_pair bm x6 (bm.add x10 (bm.neg x8))
+          bm.add_comm (bm.add (bm.neg x6) _) (bm.add x6 _),
+          w1a7_bm_cancel_pair bm x6 (bm.add x10 (bm.neg x8))
                                     (bm.add (bm.add x7 (bm.add x8 (bm.neg x9))) (bm.neg x4)),
                 bm.add_comm x10 (bm.neg x8),
                 bm.add_assoc (bm.neg x8) x10 _,
@@ -22981,13 +23000,13 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
                 bm.add_comm (bm.neg x4) (bm.add x8 (bm.add (bm.neg x9) x7)),
                 bm.add_assoc x8 (bm.add (bm.neg x9) x7) (bm.neg x4),
                 bm.add_comm x10 (bm.add x8 _),
+                bm.add_assoc x8 (bm.add (bm.add (bm.neg x9) x7) (bm.neg x4)) x10,
                 ← bm.add_assoc (bm.neg x8) x8 _,
                 w1a7_bm_neg_add_left bm x8, bm.zero_add,
                 bm.add_assoc (bm.neg x9) x7 (bm.neg x4),
                 bm.add_comm (bm.neg x9) (bm.add x7 (bm.neg x4)),
                 bm.add_comm x7 (bm.neg x4),
-                bm.add_comm (bm.add (bm.add (bm.neg x4) x7) (bm.neg x9)) x10,
-                bm.add_assoc (bm.add (bm.neg x4) x7) (bm.neg x9) x10]]
+          bm.add_assoc (bm.add (bm.neg x4) x7) (bm.neg x9) x10]
     rw [s3]
     rw [bm.add_assoc (bm.neg x4) x7 (bm.add (bm.neg x9) x10),
         bm.add_assoc x4 (bm.neg x7) x9,
@@ -22999,12 +23018,9 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
         bm.add_comm (bm.add (bm.neg x7) _) (bm.add x7 _),
         w1a7_bm_cancel_pair bm x7 (bm.add (bm.neg x9) x10) (bm.add x9 (bm.neg x10)),
         bm.add_comm (bm.neg x9) x10,
-        bm.add_comm (bm.add x10 (bm.neg x9)) (bm.add x9 (bm.neg x10)),
-        w1a7_bm_cancel_pair bm x9 (bm.neg x10) (bm.add x10 (bm.neg x9)) |> fun _ =>
-          bm.add_comm x9 (bm.neg x10) |> fun _ => by
-            rw [bm.add_assoc x10 (bm.neg x9) (bm.add x9 (bm.neg x10)),
-                ← bm.add_assoc (bm.neg x9) x9 (bm.neg x10),
-                w1a7_bm_neg_add_left bm x9, bm.zero_add, bm.add_neg]]
+        bm.add_assoc x10 (bm.neg x9) (bm.add x9 (bm.neg x10)),
+        ← bm.add_assoc (bm.neg x9) x9 (bm.neg x10),
+        w1a7_bm_neg_add_left bm x9, bm.zero_add, bm.add_neg]
   exact hc10 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10
 
 end M185Wave1Agent7BottomUp
