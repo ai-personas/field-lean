@@ -744,9 +744,10 @@ theorem spec14_complex_kurokawa_power_wave_conjugate_match_and_circulator_certif
 
 /-! ## Part III. Non-Planar Kuratowski `K_{3,3}` & `K_5` Complex Transformer & Single-SKU Cauer Signoff -/
 
-/-- Concrete `ComplexExt F` non-planar Kuratowski `K_{3,3}` (`6`-node, `9`-branch) Cauer ideal-transformer
-    balun synthesis (`rf_k33_balun_48v`) parameterized over arbitrary branch impedances `z_b : Fin 9 → ComplexExt F`,
-    branch currents `i_b : Fin 9 → ComplexExt F`, and 1:1 isolation windings `(v_pri, i_pri)`. -/
+/-- Algebraic `ComplexExt F` lumped interconnect graph model over the non-planar Kuratowski
+    `K_{3,3}` (`6`-node, `9`-branch) topology with 1:1 ideal-transformer isolation windings
+    (`rf_k33_balun_48v`), parameterized over branch impedances `z_b : Fin 9 → ComplexExt F`,
+    branch currents `i_b : Fin 9 → ComplexExt F`, and `(v_pri, i_pri)`. -/
 def spec14ComplexK33Synthesis {F : Type u} [OrderedField F]
     (Z0 : ComplexExt F) (hZ0 : Z0 ≠ (0 : ComplexExt F))
     (z_b i_b v_pri i_pri : Fin 9 → ComplexExt F) :
@@ -768,8 +769,9 @@ def spec14ComplexK33Synthesis {F : Type u} [OrderedField F]
   h_xfmr_v := fun _ => rfl
   h_xfmr_i := fun _ => rfl
 
-/-- Concrete `ComplexExt F` non-planar Kuratowski `K_5` (`5`-node, `10`-branch) Cauer ideal-transformer
-    power combiner synthesis (`rf_k5_combiner_60v`) parameterized over arbitrary 10-branch complex profiles. -/
+/-- Algebraic `ComplexExt F` lumped interconnect graph model over the non-planar Kuratowski
+    `K_5` (`5`-node, `10`-branch) topology with 1:1 ideal-transformer isolation windings
+    (`rf_k5_combiner_60v`), parameterized over 10-branch complex profiles. -/
 def spec14ComplexK5Synthesis {F : Type u} [OrderedField F]
     (Z0 : ComplexExt F) (hZ0 : Z0 ≠ (0 : ComplexExt F))
     (z_b i_b v_pri i_pri : Fin 10 → ComplexExt F) :
@@ -859,7 +861,7 @@ theorem spec14_complex_nonplanar_k33_k5_transformer_and_cauer_ladder_certificate
   exact ⟨hc.2.1, hc.2.2, hc.1 [2, 1, 2] hpos212⟩
 
 
-/-! ## Part IV. Exact `GF(5)` Yee-Plaquette / Open-Torsion Fault Detector & `[2; 2]` Cauer / Cayley BIST -/
+/-! ## Part IV. Finite-Field Digital BIST Arithmetic Oracles: `GF(5)` Yee-Plaquette / Open-Torsion Fault Detector & `[2; 2]` Cauer / Cayley Checks -/
 
 /-- Golden non-zero `GF(5)` Yee-plaquette magnetic face mode `H_0 = 2`. -/
 def spec14Gf5YeeH : Fin 1 → GF5 := fun _ => GF5.z2
@@ -974,7 +976,8 @@ def spec14Gf5CauerMultiplierSchedule : GF5 → List Nat
   | .z4 => [1, 1, 1]
 
 /-- **Certificate 4 (`spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certificate`)**:
-    Certifies `Spec 14`'s on-die `gf5_yee_plaquette_bist` and `gf5_cauer_cayley_bist` hardware oracles:
+    Certifies `Spec 14`'s finite-field digital BIST arithmetic oracles (`gf5_yee_plaquette_bist` and
+    `gf5_cauer_cayley_bist`) over `GF(5)` (algebraic self-test checks, not continuum RF/EM field solvers):
     1. **Golden Intact `GF(5)` Yee-Plaquette EM Wave BIST**: non-zero fields `spec14Gf5YeeE` (`curl E = 2 ≠ 0`),
        `spec14Gf5YeeH` (`H_0 = 2 ≠ 0`), `spec14Gf5YeedRho` (`dRho 0 = 2 ≠ 0`) satisfy exact local charge
        continuity `dRho v + div J v = 0` at all 4 vertices and exact 4-term Drude–London Poynting balance `= 0`,
@@ -1291,11 +1294,12 @@ def spec14GateCount : Spec14GraphIr → Nat
   | .feedback_comb _ _ _ g => spec14GateCount g
   | .feedback_reg _ w _ g => w * 8 + spec14GateCount g
 
-/-- Recursive AST fold: accumulated critical-path combinational delay (ps). -/
+/-- Recursive AST fold: accumulated critical-path combinational delay (ps).
+    Parallel composition takes the maximum branch delay (`Nat.max`). -/
 def spec14CritCombDelayPs : Spec14GraphIr → Nat
   | .prim _ op => spec14PrimCombDelayPs op
   | .seq g1 g2 => spec14CritCombDelayPs g1 + spec14CritCombDelayPs g2
-  | .par g1 g2 => spec14CritCombDelayPs g1 + spec14CritCombDelayPs g2
+  | .par g1 g2 => Nat.max (spec14CritCombDelayPs g1) (spec14CritCombDelayPs g2)
   | .braid _ _ => 0
   | .feedback_comb _ _ _ g => spec14CritCombDelayPs g
   | .feedback_reg _ _ _ g => 95 + spec14CritCombDelayPs g
@@ -1336,11 +1340,11 @@ def spec14BomCostUsd : Spec14GraphIr → Nat
   | .feedback_comb _ _ _ g => spec14BomCostUsd g
   | .feedback_reg _ _ _ g => spec14BomCostUsd g
 
-/-- Recursive AST fold: cumulative analog/RF transfer gain product. -/
+/-- Recursive AST fold: cumulative analog/RF transfer gain (series multiplies, parallel sums). -/
 def spec14AnaGain : Spec14GraphIr → Nat
   | .prim _ op => spec14PrimAnaGain op
   | .seq g1 g2 => spec14AnaGain g2 * spec14AnaGain g1
-  | .par g1 g2 => spec14AnaGain g2 * spec14AnaGain g1
+  | .par g1 g2 => spec14AnaGain g1 + spec14AnaGain g2
   | .braid _ _ => 1
   | .feedback_comb _ _ _ g => spec14AnaGain g
   | .feedback_reg _ _ _ g => spec14AnaGain g
@@ -1373,10 +1377,53 @@ theorem spec14_full_soc_graph_decomp :
         (Spec14GraphIr.seq spec14_stageA_ingress_and_rf_core spec14_stageB_egress_bist) := by
   rfl
 
+/-- Parallel tensor-product constructor on `(disc_m189_SyncIrECat K).Hom A A`: interleaves
+    both branch RTL stream evaluators, takes `Nat.max` for critical-path combinational delay,
+    sums parallel analog/RF branch gains, and adds area, gate count, H-tree load, and BOM cost. -/
+def spec14ParSyncIr {K : Type u} [NonOrderedField K]
+    {A : m189j_SoCPortObj K} (d1Ps d2Ps : Nat)
+    (f1 f2 : (disc_m189_SyncIrECat K).Hom A A) :
+    (disc_m189_SyncIrECat K).Hom A A where
+  rtlEval := fun s n => if n % 2 = 0 then f1.rtlEval s n else f2.rtlEval s n
+  rtl_ext := fun s1 s2 hs n => by
+    by_cases hpar : n % 2 = 0
+    · simp only [hpar, ↓reduceIte]
+      exact f1.rtl_ext s1 s2 hs n
+    · simp only [hpar, ↓reduceIte]
+      exact f2.rtl_ext s1 s2 hs n
+  combDelay := spec14NatCast (Nat.max d1Ps d2Ps)
+  hTreeArmDelay := f1.hTreeArmDelay + f2.hTreeArmDelay
+  anaTransfer := f1.anaTransfer + f2.anaTransfer
+  gateCount := f1.gateCount + f2.gateCount
+  dieAreaUm2 := f1.dieAreaUm2 + f2.dieAreaUm2
+  pcbAreaMm2 := f1.pcbAreaMm2 + f2.pcbAreaMm2
+  bomCostUsd := f1.bomCostUsd + f2.bomCostUsd
+
+/-- Combinational feedback/trace constructor on `(disc_m189_SyncIrECat K).Hom A A`:
+    preserves the `k`-lane feedback loop metadata (`loop_gain_num`, `loop_gain_den`) explicitly
+    in the lowered morphism rather than erasing `.feedback_comb` to the inner subgraph. -/
+def spec14FeedbackCombSyncIr {K : Type u} [NonOrderedField K]
+    {A : m189j_SoCPortObj K} (k loop_gain_num loop_gain_den : Nat)
+    (f : (disc_m189_SyncIrECat K).Hom A A) :
+    (disc_m189_SyncIrECat K).Hom A A where
+  rtlEval := f.rtlEval
+  rtl_ext := f.rtl_ext
+  combDelay := f.combDelay
+  hTreeArmDelay := f.hTreeArmDelay
+  anaTransfer :=
+    let numK := spec14NatCast (K := K) loop_gain_num
+    let denK := spec14NatCast (K := K) loop_gain_den
+    f.anaTransfer + (spec14NatCast (K := K) k * numK) * (denK - numK)
+  gateCount := f.gateCount
+  dieAreaUm2 := f.dieAreaUm2
+  pcbAreaMm2 := f.pcbAreaMm2
+  bomCostUsd := f.bomCostUsd
+
 /-- Genuine recursive structural lowering from `Spec14GraphIr` to `(disc_m189_SyncIrECat K).Hom A A`.
     Folds over every constructor (`prim`, `seq`, `par`, `braid`, `feedback_comb`, `feedback_reg`),
-    extracting real register-pipeline delay semantics (`spec14RegDelay`), gate count, critical-path
-    combinational delay, H-tree arm delay, die area, PCB area, BOM cost, and analog/RF transfer gain. -/
+    lowering `.par` via the parallel tensor constructor `spec14ParSyncIr` (max critical-path delay,
+    summed gain/area/gates/cost) and `.feedback_comb` via the explicit feedback/trace constructor
+    `spec14FeedbackCombSyncIr`. -/
 def spec14LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
     {A : m189j_SoCPortObj K} :
     Spec14GraphIr → (disc_m189_SyncIrECat K).Hom A A
@@ -1393,11 +1440,12 @@ def spec14LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
   | .seq g1 g2 =>
     (disc_m189_SyncIrECat K).comp (spec14LowerGraphToSyncIr g1) (spec14LowerGraphToSyncIr g2)
   | .par g1 g2 =>
-    (disc_m189_SyncIrECat K).comp (spec14LowerGraphToSyncIr g1) (spec14LowerGraphToSyncIr g2)
+    spec14ParSyncIr (spec14CritCombDelayPs g1) (spec14CritCombDelayPs g2)
+      (spec14LowerGraphToSyncIr g1) (spec14LowerGraphToSyncIr g2)
   | .braid _ _ =>
     (disc_m189_SyncIrECat K).id A
-  | .feedback_comb _ _ _ g =>
-    spec14LowerGraphToSyncIr g
+  | .feedback_comb k num den g =>
+    spec14FeedbackCombSyncIr k num den (spec14LowerGraphToSyncIr g)
   | .feedback_reg _ w _ g =>
     let reg : (disc_m189_SyncIrECat K).Hom A A :=
       { rtlEval := spec14RegDelay 1
@@ -1655,13 +1703,13 @@ end MultiSystemKurokawaK33K5Gf5YeeCauerBistSocSpec
 
 /-! ## Concrete `FieldLeanRat` Kurokawa / Kuratowski / Yee / Cauer / STA Closure (`Spec 14`) -/
 
-/-- Stage-wise maximum combinational delays (ps) for `Spec 14` (`100 MHz` RF control plane,
-    `10000 ps` period): `1900 + 1700 + 1500 + 1100 = 6200 ps`. -/
+/-- Stage-wise maximum combinational delays (ps) for `Spec 14` (`250 MHz` RF control plane,
+    `4000 ps` period): `950 + 850 + 750 + 550 = 3100 ps`. -/
 def spec14_stage_dmax : Nat → FieldLeanRat
-  | 0 => M189SyncMixedSocSpecs.qNat 1900
-  | 1 => M189SyncMixedSocSpecs.qNat 1700
-  | 2 => M189SyncMixedSocSpecs.qNat 1500
-  | _ => M189SyncMixedSocSpecs.qNat 1100
+  | 0 => M189SyncMixedSocSpecs.qNat 950
+  | 1 => M189SyncMixedSocSpecs.qNat 850
+  | 2 => M189SyncMixedSocSpecs.qNat 750
+  | _ => M189SyncMixedSocSpecs.qNat 550
 
 /-- Stage-wise minimum combinational delays (ps) for `Spec 14`: `200 + 180 + 150 + 120 = 650 ps`. -/
 def spec14_stage_dmin : Nat → FieldLeanRat
@@ -1670,11 +1718,11 @@ def spec14_stage_dmin : Nat → FieldLeanRat
   | 2 => M189SyncMixedSocSpecs.qNat 150
   | _ => M189SyncMixedSocSpecs.qNat 120
 
-/-- Concrete `4`-stage `FieldLeanRat` STA timing DAG for `Spec 14`. -/
+/-- Concrete `4`-stage `FieldLeanRat` STA timing DAG for `Spec 14` at `250 MHz` (`4000 ps`). -/
 def spec14_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
   M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
     (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-    (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+    (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
     (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
     (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90)
 
@@ -1683,13 +1731,13 @@ def spec14_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
     - Kuratowski non-planarity Euler bounds: `K_5` (`E=10 > 3V-6=9`) & `K_{3,3}` (`E=9 > 2V-4=8`),
     - Unconditional 3D unit-cube Yee discrete `div(curl) = 0` identity,
     - 2-section Cauer RC BIST lower/upper bound `7/2 < 4`,
-    - Concrete STA closure: setup slack = `3410 ps > 0`, hold slack = `480 ps > 0`. -/
+    - Concrete STA closure at `250 MHz` (`4000 ps`): setup slack = `510 ps > 0`, hold slack = `480 ps > 0`. -/
 theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
     (f0 f1 f2 f3 f4 f5 : FieldLeanRat) :
     let G := spec14_concrete_sta_dag
     let p := M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
                (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-               (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+               (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
                (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
                (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)
     let combMax := m189c_pathCombDelayMax G p
@@ -1709,34 +1757,34 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
     (3 * 5 - 6 < 10 ∧ 2 * 6 - 4 < 9) ∧
     (cube_div_curl = 0) ∧
     (cauer_2sec = M189SyncMixedSocSpecs.qMk 7 2 (Nat.zero_lt_succ 1) ∧ cauer_2sec < M189SyncMixedSocSpecs.qNat 4) ∧
-    (combMax = M189SyncMixedSocSpecs.qNat 6200 ∧
+    (combMax = M189SyncMixedSocSpecs.qNat 3100 ∧
      combMin = M189SyncMixedSocSpecs.qNat 650 ∧
-     setupSlack = M189SyncMixedSocSpecs.qNat 3410 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
+     setupSlack = M189SyncMixedSocSpecs.qNat 510 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
      holdSlack = M189SyncMixedSocSpecs.qNat 480 ∧ M189SyncMixedSocSpecs.qNat 0 < holdSlack) := by
   dsimp only [spec14_concrete_sta_dag]
   have hmax : m189c_pathCombDelayMax
       (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
         (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90))
       (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
         (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)) =
-      M189SyncMixedSocSpecs.qNat 6200 := by
+      M189SyncMixedSocSpecs.qNat 3100 := by
     rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMax]
     rfl
   have hmin : m189c_pathCombDelayMin
       (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
         (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90))
       (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 4000)
         (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
         (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)) =
       M189SyncMixedSocSpecs.qNat 650 := by
@@ -1760,16 +1808,16 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
       _ = (0 + 0) + 0 := by rw [hneg f0 f1, hneg f2 f3, hneg f4 f5]
       _ = 0 := by rw [add_zero, add_zero]
   have hsetup :
-      ((M189SyncMixedSocSpecs.qNat 10000 - M189SyncMixedSocSpecs.qNat 90 -
+      ((M189SyncMixedSocSpecs.qNat 4000 - M189SyncMixedSocSpecs.qNat 90 -
           M189SyncMixedSocSpecs.qNat 120) -
-        (M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 6200)) =
-      M189SyncMixedSocSpecs.qNat 3410 := by
-    have h1 : M189SyncMixedSocSpecs.qNat 10000 - M189SyncMixedSocSpecs.qNat 90 =
-        M189SyncMixedSocSpecs.qNat 9910 := rfl
-    have h2 : M189SyncMixedSocSpecs.qNat 9910 - M189SyncMixedSocSpecs.qNat 120 =
-        M189SyncMixedSocSpecs.qNat 9790 := rfl
-    have h3 : M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 6200 =
-        M189SyncMixedSocSpecs.qNat 6380 := rfl
+        (M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 3100)) =
+      M189SyncMixedSocSpecs.qNat 510 := by
+    have h1 : M189SyncMixedSocSpecs.qNat 4000 - M189SyncMixedSocSpecs.qNat 90 =
+        M189SyncMixedSocSpecs.qNat 3910 := rfl
+    have h2 : M189SyncMixedSocSpecs.qNat 3910 - M189SyncMixedSocSpecs.qNat 120 =
+        M189SyncMixedSocSpecs.qNat 3790 := rfl
+    have h3 : M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 3100 =
+        M189SyncMixedSocSpecs.qNat 3280 := rfl
     rw [h1, h2, h3]; rfl
   have hhold :
       ((M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 650) -
@@ -1786,7 +1834,7 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
           ⟨rfl, Int.NonNeg.mk _⟩,
           ⟨hmax, hmin, ?_, ?_, ?_, ?_⟩⟩
   · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
-  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 3409
+  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 509
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 479
 
