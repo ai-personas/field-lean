@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.2"
-date-released: "2026-12-22"
-doi: "10.5281/zenodo.25546514"
+version: "1.92.3"
+date-released: "2026-12-23"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25546514"
@@ -59,21 +59,25 @@ authors:
     given-names: "Ramesh"
 abstract: >-
   An exploratory, constructive, dependency-free formalization of algebraic circuit
-  theory, discrete cellular cochains, bottom-up constructive real/transcendental
-  analysis, higher-dimensional network topology, photovoltaics, and compositional
-  hardware layout specifications in stock Lean 4.15.0 (Init-only, zero Mathlib,
-  zero axioms, zero postulated physical or transcendental laws). Organized as a
-  single deduplicated canonical 96-file Lean DAG (FieldLean.All: 33,109 kernel-audited
-  constants across public + private declarations, 235,868 dependency edges, 0 propext,
-  0 Quot.sound, 0 Classical.choice, 0 sorryAx) unifying all 192 modules (M01-M192),
-  the constructive continuum tower (FieldLeanRat, AlgebraicReal, ConstructiveReal,
-  ConstructiveAnalysisExp, ConstructiveTrig), coupled Bridges B01-B11, 3 shared IR
-  bases + 15 formal hardware specs (FieldLeanSpecs: 14,927 constants, 0 axioms),
-  74 DiscoveredTheorems, and 22 FieldLean.Emergent modules in a text-only zero-binary
-  repository, complemented by ngspice COTS benchmark suites, a 22-axiom Python 3
-  discrete-gradient MNA simulator & layout prototype emitters (516 pytest checks),
-  and 12 interactive HTML5 Canvas labs. Directed and curated by Ramesh Ganesan with
-  proof-engineering, code, and drafting assistance from Google Gemini.
+  theory, discrete cellular cochains, bottom-up constructive real/calculus analysis,
+  categorical coherence and Hochschild cohomology, higher-dimensional network topology,
+  photovoltaics, and whole-stream verified hardware codecs in stock Lean 4.15.0
+  (Init-only, zero Mathlib, zero axioms, zero postulated physical or transcendental
+  laws). Organized as a single deduplicated canonical 98-file Lean DAG (FieldLean.All:
+  34,691 strict-audited constants across public + private declarations, 243,821
+  dependency edges, 0 propext, 0 Quot.sound, 0 Classical.choice, 0 sorryAx, 0 duplicate
+  type groups, 0 zero-cross-edge prefixes) unifying all 192 modules (M01-M192),
+  FieldLean.AlgebraStd, the complete constructive continuum and calculus tower
+  (FieldLeanRat, AlgebraicReal, ConstructiveReal, ConstructiveAnalysisExp,
+  ConstructiveTrig, ConstructiveCalculus with uniform derivatives, Riemann integration,
+  FTC, and natural logarithm), coupled Bridges B01-B11, 3 shared IR bases + 15 formal
+  hardware specs with unconditional FieldLeanRat signoffs (FieldLeanSpecs: 19,847
+  constants, 0 axioms), DiscoveredTheorems, and 22 FieldLean.Emergent modules in a
+  text-only zero-binary repository, complemented by ngspice COTS benchmark suites, a
+  22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec test suites
+  (29 verification oracles, 524 tests), and 12 interactive HTML5 Canvas labs. Directed
+  and curated by Ramesh Ganesan with proof-engineering, code, and drafting assistance
+  from Google Gemini.
 keywords:
   - lean4
   - formal-verification

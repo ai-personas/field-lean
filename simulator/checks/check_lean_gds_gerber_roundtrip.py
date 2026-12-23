@@ -15,12 +15,49 @@ theorems and byte emitters.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+try:
+    import pytest
+except ImportError:  # pragma: no cover - standalone script execution
+    pytest = None  # type: ignore[assignment]
+
 REPO_ROOT = Path(os.environ.get("FIELD_LEAN_REPO_ROOT", Path(__file__).resolve().parents[2]))
-LEAN_BIN = Path(os.environ.get("HOME", "~")).expanduser() / ".elan" / "bin" / "lean"
+
+
+def _find_lean_bin() -> Path | None:
+    which_lean = shutil.which("lean")
+    if which_lean:
+        return Path(which_lean)
+    elan_lean = Path(os.environ.get("HOME", "~")).expanduser() / ".elan" / "bin" / "lean"
+    return elan_lean if elan_lean.is_file() else None
+
+
+def _has_compiled_hw_serialization() -> bool:
+    search_dirs: list[Path] = []
+    if "LEAN_PATH" in os.environ:
+        search_dirs.extend(Path(p) for p in os.environ["LEAN_PATH"].split(os.pathsep) if p)
+    search_dirs.extend([
+        REPO_ROOT / ".lake" / "build" / "lib" / "lean",
+        REPO_ROOT / ".lake" / "build" / "lib",
+    ])
+    return any((d / "FieldLean" / "HardwareSerialization.olean").is_file() for d in search_dirs)
+
+
+def _require_lean_runtime_or_skip() -> Path:
+    lean_bin = _find_lean_bin()
+    if lean_bin is None or not _has_compiled_hw_serialization():
+        reason = (
+            "Lean 4.15.0 binary or compiled FieldLean/HardwareSerialization.olean not present "
+            "(verified live in verify-lean.yml after `lake build`)"
+        )
+        if pytest is not None and os.environ.get("PYTEST_CURRENT_TEST"):
+            pytest.skip(reason)
+        raise AssertionError(reason)
+    return lean_bin
 
 REQUIRED_REPO_FILES = (
     Path("lean/FieldLean/HardwareSerialization.lean"),
@@ -62,11 +99,11 @@ def _lean_env() -> dict[str, str]:
 
 
 def _run_lean_probe(tmp_dir: Path, lean_source: str) -> subprocess.CompletedProcess[str]:
-    assert LEAN_BIN.exists(), f"lean binary not found at {LEAN_BIN}"
+    lean_bin = _require_lean_runtime_or_skip()
     probe_path = tmp_dir / "probe.lean"
     probe_path.write_text(lean_source, encoding="utf-8")
     return subprocess.run(
-        [str(LEAN_BIN), "-DwarningAsError=true", "--tstack=131072", str(probe_path)],
+        [str(lean_bin), "-DwarningAsError=true", "--tstack=131072", str(probe_path)],
         env=_lean_env(),
         capture_output=True,
         text=True,

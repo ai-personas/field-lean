@@ -4,6 +4,23 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.3] - 2026-12-23
+
+### Added
+- **Constructive Algebra & Calculus Modules (`96 → 98` canonical Lean 4.15.0 files)**:
+  - `lean/FieldLean/AlgebraStd.lean` (`+927` lines): zero-axiom bottom-up signed integers `SInt`, certified 16-variable polynomial normalizer, ring identities, and decidable comparisons.
+  - `lean/FieldLean/ConstructiveCalculus.lean` (`+2,956` lines): constructive uniform derivatives (`HasUniformDeriv`), Riemann integration, Fundamental Theorem of Calculus (`ftc_constructive`), natural logarithm (`realLn`, `realLn_scale_integral`, `realLn_mul`), Boltzmann entropy ($S = k_B \ln \Omega$), harmonic oscillator ODE, and differential Clausius inequality.
+- **Whole-Stream Verified Hardware Codecs & Two New Pytest Suites (`27 → 29` oracles, `524` tests)**:
+  - Expanded `lean/FieldLean/HardwareSerialization.lean` (`+2,382` lines) with `VerifiedFoundry` zero-axiom GDSII v6.0 binary, RS-274X Gerber, DRC/LVS, Left-Edge channel routing, recursive SPEF RC moments, and 37-instruction RV32I ISA encoder/decoder round-trip proofs.
+  - Added `simulator/checks/check_gdsii_gerber_roundtrip.py` (byte-level Python writer/decoder round-trips) and `simulator/checks/check_lean_gds_gerber_roundtrip.py` (live Lean-to-disk GDSII/Gerber export + zero-axiom probe wired into `verify-lean.yml` with clean skip in pure-Python `verify-simulator.yml`).
+
+### Changed
+- **Completed Continuum Analysis, Trigonometry & Categorical Coherence**:
+  - Upgraded `ConstructiveTrig.lean` (`+2,163` lines: fixed-degree certified rational bisection, `realHalfPi`, `realPi`, `realCos`, `realSin`, `realSinc`, `RealJosephsonTrigLaw`, `real_pythagoras`, `realCos_pi_neg_one`, `realSin_pi_zero`) and `ConstructiveAnalysisExp.lean` (`+1,892` lines: `realExp`, `realExp_add`, `realCosh_sq_sub_sinh_sq`, `realTanh_strict_mono`, `realShockleyCurrent_is_diode`) and wired continuum witnesses downstream into `CanonicalEquivalence`, `BottomUpDerivations`, `M178`, `M182`, and `All.lean`.
+  - Added `CoherentSymMonoidalECat` (Mac Lane pentagon/triangle/hexagon & Kelly unit coherence) and genuine Hochschild $H^2(A,M)$ deformation cohomology in `Categorical.lean` & `UniversalMath.lean`; eliminated remaining `propext` leak in `W05a`, upgraded `M191` ($H_1(\mathbb{RP}^2;\mathbb{Z})\cong\mathbb{Z}/2\mathbb{Z}$ torsion), `M192` (24-cell, `PG(2,3)`, Laurent Haah code), `B10`, `B11`, and added unconditional `FieldLeanRat` hardware signoffs across all 18 `lean/specs/*` modules.
+- **Strict-Semantic & Strict-Audit CI Enforcement (`0` findings across `34,691` + `19,847` constants)**:
+  - Enabled `--strict --strict-semantic` in `scripts/verify_bottom_up_zero_postulation.py` (`0` hard errors, `0` semantic findings) and `--strict-audit` in `.github/workflows/verify-lean.yml` (`FieldLean.All`: `34,691` constants, `243,821` edges, `0` axioms, `0` unused/echoed hyps, `0` duplicate type groups, `0` zero-cross-edge prefixes; `FieldLeanSpecs`: `19,847` constants, `91,033` edges, `0` axioms).
+
 ## [1.92.2] - 2026-12-22
 
 ### Added

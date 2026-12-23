@@ -44,7 +44,7 @@ jobs:
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'lean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'scripts/**' '.github/workflows/verify-lean.yml')"
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'lean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'scripts/**' 'simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
           if [ -n "$CHANGED" ]; then
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -157,3 +157,4 @@ jobs:
           lake build
           bash lean/verify_zero_axioms.sh --unified --strict-audit
           bash lean/verify_zero_axioms.sh --specs --strict-audit
+          python3 simulator/checks/check_lean_gds_gerber_roundtrip.py
