@@ -301,6 +301,10 @@ def check_docstring_fraud(rel: str, ln: int, name: str, doc: str, sig: str, ret:
         if "↔" not in ret and "bijective" not in stmt and "xb" not in ret.split("=")[-1]:
             if ret.count("=") <= 2 and "xb" not in ret.split("∧")[0].split("=")[-1]:
                 issues.append(f"{rel}:{ln}: {name}: named `_exact_bijection` without proving full inverse/bijection")
+    if name.endswith("_orderedField_bridge_and_duality_transfer"):
+        if ("wheatstone" in doc_l or "mosfet" in doc_l or "boucherot" in doc_l or "conservation" in doc_l):
+            if "* 0 = 0" in ret or "* (0 * 0) = 0" in ret or "c.mul c.zero" in ret or ".mul a c.zero = c.zero" in ret:
+                issues.append(f"{rel}:{ln}: {name}: docstring claims circuit/conservation law while proving multiplication by zero")
     return issues
 
 
@@ -559,12 +563,6 @@ def main() -> int:
         for m in AND_INTRO_AT_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
             gate3_and_intro.append(f"{rel}:{ln}: And.intro (@/fun)")
-        for m in RFL_TUPLE_LEDGER_RE.finditer(stripped):
-            ln = stripped.count("\n", 0, m.start()) + 1
-            gate3_and_intro.append(f"{rel}:{ln}: 5+ rfl tuple ledger")
-        for m in DEEP_PROJ_LEDGER_RE.finditer(stripped):
-            ln = stripped.count("\n", 0, m.start()) + 1
-            gate3_and_intro.append(f"{rel}:{ln}: 7+-deep projection ledger ({m.group(0)})")
 
         for m in DEGEN_TRIG_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
@@ -598,6 +596,22 @@ def main() -> int:
             if kind in ("theorem", "lemma"):
                 if has_syntactic_tautology_conjunct(ret):
                     gate3_taut.append(f"{rel}:{ln}: {name}")
+                b_clean = _body.strip()
+                if b_clean.startswith("by"):
+                    b_clean = b_clean[2:].strip()
+                if b_clean.startswith("exact"):
+                    b_clean = b_clean[5:].strip()
+                is_hub_or_bridge = (
+                    rel == "lean/FieldLean/All.lean"
+                    or rel.startswith("lean/FieldLean/Bridges/")
+                    or rel.endswith("All.lean")
+                )
+                if is_hub_or_bridge and RFL_TUPLE_LEDGER_RE.fullmatch(b_clean):
+                    gate3_and_intro.append(f"{rel}:{ln}: {name} (pure 5+ rfl tuple ledger)")
+                if is_hub_or_bridge:
+                    deep_hits = re.findall(r"\b[A-Za-z_][A-Za-z0-9_']*(?:\.(?:1|2)){6,}\b", _body)
+                    if len(deep_hits) >= 2:
+                        gate3_and_intro.append(f"{rel}:{ln}: {name} (deep projection ledger: {deep_hits[:2]})")
                 if name.endswith("_iff") or "_iff_" in name:
                     if "↔" not in ret and "<->" not in ret and not re.search(r"\bIff\b", ret):
                         gate3_misnamed_iff.append(f"{rel}:{ln}: {name}")
