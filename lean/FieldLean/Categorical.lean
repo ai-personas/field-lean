@@ -24690,6 +24690,7 @@ structure AssocAlgOver {R : Type u} (C : m177_CommRingCore R) (A : Type v) where
   add : A → A → A
   neg : A → A
   mul : A → A → A
+  smul : R → A → A
   add_assoc : ∀ x y z, add (add x y) z = add x (add y z)
   add_comm : ∀ x y, add x y = add y x
   zero_add : ∀ x, add zero x = x
@@ -24698,6 +24699,12 @@ structure AssocAlgOver {R : Type u} (C : m177_CommRingCore R) (A : Type v) where
   mul_assoc : ∀ x y z, mul (mul x y) z = mul x (mul y z)
   left_distrib : ∀ x y z, mul x (add y z) = add (mul x y) (mul x z)
   right_distrib : ∀ x y z, mul (add x y) z = add (mul x z) (mul y z)
+  one_smul : ∀ a, smul C.one a = a
+  mul_smul : ∀ r s a, smul (C.mul r s) a = smul r (smul s a)
+  smul_add : ∀ r a b, smul r (add a b) = add (smul r a) (smul r b)
+  add_smul : ∀ r s a, smul (C.add r s) a = add (smul r a) (smul s a)
+  smul_mul_assoc : ∀ r a b, smul r (mul a b) = mul (smul r a) b
+  mul_smul_comm : ∀ r a b, mul a (smul r b) = smul r (mul a b)
 
 structure AlgBimodule {R : Type u} {C : m177_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (M : Type v) where
@@ -24949,6 +24956,67 @@ def HochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
           refine congrArg (B.add x1) ?_
           rw [hlcomm x3 y1, hlcomm x2 y1, hlcomm x3 y2]
         exact h6 _ _ _ _ _ _⟩ }
+
+/-- `R`-linear compatibility structure extending an `AlgBimodule` with an `R`-scalar action
+    `rsmul` compatible with addition and both left/right `A`-actions. Keeping this separate from
+    `AlgBimodule` preserves source compatibility for existing `AlgBimodule` instances while
+    enabling genuine `R`-bilinear Hochschild cochain theorems. -/
+structure RLinearAlgBimodule {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) where
+  rsmul : R → M → M
+  rsmul_add : ∀ r m1 m2, rsmul r (B.add m1 m2) = B.add (rsmul r m1) (rsmul r m2)
+  lAct_smul : ∀ r a m, rsmul r (B.lAct a m) = B.lAct a (rsmul r m)
+  rAct_smul : ∀ r m a, rsmul r (B.rAct m a) = B.rAct (rsmul r m) a
+  lAct_smul_arg : ∀ r a m, B.lAct (Alg.smul r a) m = rsmul r (B.lAct a m)
+  rAct_smul_arg : ∀ r m a, B.rAct m (Alg.smul r a) = rsmul r (B.rAct m a)
+
+private theorem rsmul_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (r : R) (m : M) : RB.rsmul r (B.neg m) = B.neg (RB.rsmul r m) := by
+  have hz : RB.rsmul r B.zero = B.zero := by
+    have h0 := RB.rsmul_add r B.zero B.zero
+    rw [B.zero_add] at h0
+    have h1 := congrArg (fun z => B.add (B.neg (RB.rsmul r B.zero)) z) h0
+    dsimp only at h1
+    rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
+    exact h1.symm
+  have h := RB.rsmul_add r m (B.neg m)
+  rw [B.add_neg, hz] at h
+  have h2 := congrArg (fun z => B.add (B.neg (RB.rsmul r m)) z) h
+  dsimp only at h2
+  rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2
+  exact h2.symm
+
+/-- Predicate asserting that a 1-cochain `f : A → M` is `R`-linear. -/
+def IsRLinear1Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (f : A → M) : Prop :=
+  ∀ r : R, ∀ a : A, f (Alg.smul r a) = RB.rsmul r (f a)
+
+/-- Predicate asserting that a 2-cochain `ω : A → A → M` is `R`-bilinear. -/
+def IsRBilinear2Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (ω : A → A → M) : Prop :=
+  (∀ r : R, ∀ a b : A, ω (Alg.smul r a) b = RB.rsmul r (ω a b)) ∧
+  (∀ r : R, ∀ a b : A, ω a (Alg.smul r b) = RB.rsmul r (ω a b))
+
+/-- The Hochschild coboundary `hochschildD1` maps every `R`-linear 1-cochain to an `R`-bilinear
+    2-cochain with respect to any `RLinearAlgBimodule`. -/
+theorem hochschildD1_rbilinear {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (f : A → M) (hf : IsRLinear1Cochain RB f) :
+    IsRBilinear2Cochain RB (hochschildD1 B f) := by
+  constructor
+  · intro r a b
+    unfold hochschildD1
+    rw [RB.lAct_smul_arg, ← Alg.smul_mul_assoc, hf r (Alg.mul a b), hf r a,
+        ← RB.rAct_smul, ← rsmul_neg RB r (f (Alg.mul a b)),
+        ← RB.rsmul_add, ← RB.rsmul_add]
+  · intro r a b
+    unfold hochschildD1
+    rw [hf r b, ← RB.lAct_smul, Alg.mul_smul_comm, hf r (Alg.mul a b),
+        RB.rAct_smul_arg, ← rsmul_neg RB r (f (Alg.mul a b)),
+        ← RB.rsmul_add, ← RB.rsmul_add]
 
 private theorem ecat_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     {X Y Z : Obj} {f g : C.Hom X Y} {i : C.Hom Y Z} {j : C.Hom Z Y}

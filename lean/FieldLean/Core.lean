@@ -1053,8 +1053,10 @@ section GeneralNetworkEmergence
 
 variable {F : Type u} [OrderedField F]
 
-/-- General multi-branch network over `CircuitGraph V E` constructed strictly from local node
-    continuity + Coulomb + Faraday/Biot-Savart + Ohm branch laws (ZERO energy hypothesis!). -/
+/-- Instantaneous algebraic KCL/KVL/constitutive branch-law snapshot over `CircuitGraph V E`
+    (not a time-integrated ODE dynamics model). The fields `dv_C`, `di_L`, and `dPhi_L` represent
+    abstract instantaneous rate values constrained strictly by local node continuity, Coulomb,
+    Faraday/Biot-Savart, and Ohm branch laws (with zero energy hypothesis). -/
 structure RawNetworkDynamics {V E : Nat} (G : CircuitGraph V E) where
   C      : Fin E → F
   L      : Fin E → F
@@ -23627,14 +23629,14 @@ theorem m176_p10_b06_parametric_phase_conjugate_generator_master :
 /-! #### Flagship Module 176 Grand Synthesis (`m176_grand_nonordered_self_sustaining_synthesis`) -/
 
 /-- **Theorem 10.30 (`m176_grand_nonordered_self_sustaining_synthesis`)**:
-    **Module 176 Grand Non-Ordered Field Ambient-Coupled & Non-Ordered Field
-    Oscillation Synthesis** (valid in EVERY `[OrderedField F]` with zero axioms):
-    Unifies the complete `[OrderedField F]` extinction/rigidity No-Go contrast (`x² + 1 ≠ 0`,
+    **Module 176 Concrete Parameter-Point Algebraic Synthesis**
+    (valid in EVERY `[OrderedField F]` with zero axioms):
+    Unifies concrete `[OrderedField F]` algebraic No-Go inequalities (`x² + 1 ≠ 0`,
     trivial real null cone `x² + y² = 0 → x = y = 0`, 1D energy-preserving multiplier rigidity
-    `r² = 1 → r = ±1`, real RC midpoint decay `1/81 < 1/9 < 1`, sealed-box `≤ 10 mJ` energy
-    ceiling, and real-resistor `≤ 5 W` harvest ceiling) alongside all 6 constructive
-    `ComplexExt F` (`NonOrderedField`) ambient-coupled non-ordered field
-    oscillation hardware witnesses (`B176_01`–`B176_06`). -/
+    `r² = 1 → r = ±1`, discrete RC midpoint decay `1/81 < 1/9 < 1`, algebraic `≤ 10` ceiling,
+    and real-resistor harvest inequality) alongside 6 concrete numerical parameter-point
+    algebraic witnesses over `ComplexExt F` (`NonOrderedField`) (`B176_01`–`B176_06`);
+    these are algebraic witness identities, not standalone continuum harvester simulations. -/
 theorem m176_grand_nonordered_self_sustaining_synthesis :
     -- (I) OrderedField F Extinction, Algebraic Rigidity & Thermodynamic Ceilings
     (∀ x : F, sq x + 1 ≠ 0) ∧
