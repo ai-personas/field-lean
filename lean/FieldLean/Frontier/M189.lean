@@ -14994,6 +14994,191 @@ theorem m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction
       exact h0
     exact ⟨h_gt_near, h_lt_y1, le_of_lt h_lt_y1⟩
 
+/-! #### Inductive Arbitrary-Branching IEEE 1481 SPEF RC Tree & Recursive Elmore Moments -/
+
+/-- Arbitrary-branching inductive IEEE 1481 `SPEF` distributed RC tree:
+    - `leaf cLoad`: terminal sink pin capacitance `cLoad`;
+    - `branch rSeg cSeg children`: series interconnect resistance `rSeg` and near-end shunt
+      capacitance `cSeg` feeding an arbitrary list of parallel downstream RC subtrees. -/
+inductive m189g_RcTree (F : Type u) : Type u where
+  | leaf (cLoad : F) : m189g_RcTree F
+  | branch (rSeg cSeg : F) (children : List (m189g_RcTree F)) : m189g_RcTree F
+
+mutual
+  /-- Recursive total capacitance of an arbitrary-branching `m189g_RcTree`. -/
+  def m189g_rcTreeTotalCap {F : Type u} [OrderedField F] : m189g_RcTree F → F
+    | .leaf cLoad => cLoad
+    | .branch _ cSeg children => cSeg + m189g_rcForestTotalCap children
+
+  /-- Total capacitance across a parallel forest of `m189g_RcTree` subtrees. -/
+  def m189g_rcForestTotalCap {F : Type u} [OrderedField F] : List (m189g_RcTree F) → F
+    | [] => 0
+    | t :: ts => m189g_rcTreeTotalCap t + m189g_rcForestTotalCap ts
+end
+
+mutual
+  /-- Recursive extraction of the first 3 driving-point admittance moments `(y1, y2, y3)`
+      from an arbitrary-branching `m189g_RcTree` (parallel subtrees add admittances;
+      series `(rSeg, cSeg)` steps apply `m189g_spefStepRC`). -/
+  def m189g_rcTreeMoments {F : Type u} [OrderedField F] : m189g_RcTree F → m189g_SpefMoments F
+    | .leaf cLoad => { y1 := cLoad, y2 := 0, y3 := 0 }
+    | .branch rSeg cSeg children =>
+      m189g_spefStepRC rSeg cSeg (m189g_rcForestMoments children)
+
+  /-- Parallel admittance moment sum across a forest of `m189g_RcTree` subtrees. -/
+  def m189g_rcForestMoments {F : Type u} [OrderedField F] :
+      List (m189g_RcTree F) → m189g_SpefMoments F
+    | [] => { y1 := 0, y2 := 0, y3 := 0 }
+    | t :: ts =>
+      let mt := m189g_rcTreeMoments t
+      let mts := m189g_rcForestMoments ts
+      { y1 := mt.y1 + mts.y1, y2 := mt.y2 + mts.y2, y3 := mt.y3 + mts.y3 }
+end
+
+/-- Extracted first driving-point admittance moment `y1` of an arbitrary-branching RC tree. -/
+def m189g_rcTreeY1 {F : Type u} [OrderedField F] (t : m189g_RcTree F) : F :=
+  (m189g_rcTreeMoments t).y1
+
+/-- Extracted second driving-point admittance moment `y2` of an arbitrary-branching RC tree. -/
+def m189g_rcTreeY2 {F : Type u} [OrderedField F] (t : m189g_RcTree F) : F :=
+  (m189g_rcTreeMoments t).y2
+
+mutual
+  /-- Recursive Elmore delay sum `∑_e r_e * C_down(e)` of an arbitrary-branching RC tree. -/
+  def m189g_rcTreeElmoreDelay {F : Type u} [OrderedField F] : m189g_RcTree F → F
+    | .leaf _ => 0
+    | .branch rSeg _ children =>
+      rSeg * m189g_rcForestTotalCap children + m189g_rcForestElmoreDelay children
+
+  /-- Recursive Elmore delay sum across a forest of RC subtrees. -/
+  def m189g_rcForestElmoreDelay {F : Type u} [OrderedField F] : List (m189g_RcTree F) → F
+    | [] => 0
+    | t :: ts => m189g_rcTreeElmoreDelay t + m189g_rcForestElmoreDelay ts
+end
+
+mutual
+  /-- Physical passivity predicate: all segment resistances and capacitances are non-negative. -/
+  def m189g_rcTreeNonneg {F : Type u} [OrderedField F] : m189g_RcTree F → Prop
+    | .leaf cLoad => (0 : F) ≤ cLoad
+    | .branch rSeg cSeg children =>
+      (0 : F) ≤ rSeg ∧ (0 : F) ≤ cSeg ∧ m189g_rcForestNonneg children
+
+  /-- Passivity predicate across a forest of RC subtrees. -/
+  def m189g_rcForestNonneg {F : Type u} [OrderedField F] : List (m189g_RcTree F) → Prop
+    | [] => True
+    | t :: ts => m189g_rcTreeNonneg t ∧ m189g_rcForestNonneg ts
+end
+
+mutual
+  /-- **Exact 1st-Moment Capacitance Conservation for Arbitrary-Branching RC Trees**:
+      `m189g_rcTreeY1 t = m189g_rcTreeTotalCap t` (zero-axiom). -/
+  theorem m189g_rcTreeY1_eq_totalCap {F : Type u} [OrderedField F] :
+      ∀ (t : m189g_RcTree F), m189g_rcTreeY1 t = m189g_rcTreeTotalCap t
+    | .leaf _ => rfl
+    | .branch rSeg cSeg children => by
+      show cSeg + (m189g_rcForestMoments children).y1 = cSeg + m189g_rcForestTotalCap children
+      rw [m189g_rcForestY1_eq_totalCap children]
+
+  theorem m189g_rcForestY1_eq_totalCap {F : Type u} [OrderedField F] :
+      ∀ (ts : List (m189g_RcTree F)),
+        (m189g_rcForestMoments ts).y1 = m189g_rcForestTotalCap ts
+    | [] => rfl
+    | t :: ts => by
+      show (m189g_rcTreeMoments t).y1 + (m189g_rcForestMoments ts).y1 =
+        m189g_rcTreeTotalCap t + m189g_rcForestTotalCap ts
+      have ht : (m189g_rcTreeMoments t).y1 = m189g_rcTreeTotalCap t :=
+        m189g_rcTreeY1_eq_totalCap t
+      rw [ht, m189g_rcForestY1_eq_totalCap ts]
+end
+
+mutual
+  /-- **Total Capacitance Non-Negativity** for any passive arbitrary-branching RC tree. -/
+  theorem m189g_rcTreeTotalCap_nonneg {F : Type u} [OrderedField F] :
+      ∀ (t : m189g_RcTree F), m189g_rcTreeNonneg t → (0 : F) ≤ m189g_rcTreeTotalCap t
+    | .leaf _, hc => hc
+    | .branch _ _ children, ⟨_, hc, hkids⟩ =>
+      add_nonneg hc (m189g_rcForestTotalCap_nonneg children hkids)
+
+  theorem m189g_rcForestTotalCap_nonneg {F : Type u} [OrderedField F] :
+      ∀ (ts : List (m189g_RcTree F)),
+        m189g_rcForestNonneg ts → (0 : F) ≤ m189g_rcForestTotalCap ts
+    | [], _ => le_refl 0
+    | t :: ts, ⟨ht, hts⟩ =>
+      add_nonneg (m189g_rcTreeTotalCap_nonneg t ht) (m189g_rcForestTotalCap_nonneg ts hts)
+end
+
+mutual
+  /-- **Recursive Elmore Delay Non-Negativity** for any passive arbitrary-branching RC tree. -/
+  theorem m189g_rcTreeElmoreDelay_nonneg {F : Type u} [OrderedField F] :
+      ∀ (t : m189g_RcTree F), m189g_rcTreeNonneg t → (0 : F) ≤ m189g_rcTreeElmoreDelay t
+    | .leaf _, _ => le_refl 0
+    | .branch _ _ children, ⟨hr, _, hkids⟩ =>
+      add_nonneg
+        (mul_nonneg hr (m189g_rcForestTotalCap_nonneg children hkids))
+        (m189g_rcForestElmoreDelay_nonneg children hkids)
+
+  theorem m189g_rcForestElmoreDelay_nonneg {F : Type u} [OrderedField F] :
+      ∀ (ts : List (m189g_RcTree F)),
+        m189g_rcForestNonneg ts → (0 : F) ≤ m189g_rcForestElmoreDelay ts
+    | [], _ => le_refl 0
+    | t :: ts, ⟨ht, hts⟩ =>
+      add_nonneg (m189g_rcTreeElmoreDelay_nonneg t ht) (m189g_rcForestElmoreDelay_nonneg ts hts)
+end
+
+private theorem p189g_rc_le_trans {F : Type u} [OrderedField F] {a b c : F}
+    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  cases (le_iff_lt_or_eq a b).mp hab with
+  | inr heq => exact heq ▸ hbc
+  | inl hlt1 =>
+    cases (le_iff_lt_or_eq b c).mp hbc with
+    | inr heq2 => exact heq2 ▸ le_of_lt hlt1
+    | inl hlt2 => exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+
+private theorem p189g_rc_add_le_add_left {F : Type u} [OrderedField F] {a b : F}
+    (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+  cases (le_iff_lt_or_eq a b).mp h with
+  | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
+  | inr heq => rw [heq]; exact le_refl _
+
+private theorem p189g_rc_add_le_add_right {F : Type u} [OrderedField F] {a b : F}
+    (h : a ≤ b) (c : F) : a + c ≤ b + c := by
+  rw [add_comm a c, add_comm b c]
+  exact p189g_rc_add_le_add_left h c
+
+mutual
+  /-- **Second Admittance Moment Non-Positivity (`y2 ≤ 0`)** for any passive arbitrary-branching
+      RC tree (since `y2` captures `-∑ r_e * C_down^2` delay energy). -/
+  theorem m189g_rcTreeY2_nonpos {F : Type u} [OrderedField F] :
+      ∀ (t : m189g_RcTree F), m189g_rcTreeNonneg t → m189g_rcTreeY2 t ≤ (0 : F)
+    | .leaf _, _ => le_refl 0
+    | .branch rSeg _ children, ⟨hr, _, hkids⟩ => by
+      show (m189g_rcForestMoments children).y2 - rSeg * sq (m189g_rcForestMoments children).y1 ≤ 0
+      have hsub : (m189g_rcForestMoments children).y2 ≤ 0 :=
+        m189g_rcForestY2_nonpos children hkids
+      have hterm : (0 : F) ≤ rSeg * sq (m189g_rcForestMoments children).y1 :=
+        mul_nonneg hr (sq_nonneg _)
+      have hneg : -(rSeg * sq (m189g_rcForestMoments children).y1) ≤ 0 := by
+        have h0 := p189g_rc_add_le_add_right hterm (-(rSeg * sq (m189g_rcForestMoments children).y1))
+        rw [zero_add, add_neg_cancel] at h0
+        exact h0
+      rw [sub_eq_add_neg]
+      have hsum := p189g_rc_add_le_add_left hneg (m189g_rcForestMoments children).y2
+      rw [add_zero] at hsum
+      exact p189g_rc_le_trans hsum hsub
+
+  theorem m189g_rcForestY2_nonpos {F : Type u} [OrderedField F] :
+      ∀ (ts : List (m189g_RcTree F)),
+        m189g_rcForestNonneg ts → (m189g_rcForestMoments ts).y2 ≤ (0 : F)
+    | [], _ => le_refl 0
+    | t :: ts, ⟨ht, hts⟩ => by
+      show (m189g_rcTreeMoments t).y2 + (m189g_rcForestMoments ts).y2 ≤ 0
+      have h1 : (m189g_rcTreeMoments t).y2 ≤ 0 := m189g_rcTreeY2_nonpos t ht
+      have h2 : (m189g_rcForestMoments ts).y2 ≤ 0 := m189g_rcForestY2_nonpos ts hts
+      have hsum := p189g_rc_add_le_add_left h2 (m189g_rcTreeMoments t).y2
+      rw [add_zero] at hsum
+      exact p189g_rc_le_trans hsum h1
+end
+
 
 /-! ### 3. Theorem 189.32 (`T189.32`): IEEE 1497 `SDF` Back-Annotated Post-PEX STA & Automatic Gate-Upsizing Setup Timing Closure -/
 

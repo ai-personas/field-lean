@@ -3793,7 +3793,7 @@ private theorem p188b_zobel_bridged_t_exact_stage {K : Type u} [NonOrderedField 
 
 /-- **Theorem 188.7 (`m188_nth_order_rational_cascade_and_leapfrog_ladder_decomposition`)**:
     1. **Factored `M`-Stage (`2M`-th and `(2M+1)`-th Order) Rational Cascade with `0` Inter-Stage
-       Pole/Q Pulling**: Cascading `M` buffered biquads (plus optional 1st-order stage `H_first`)
+       Pole/Q Pulling**: Cascading `M` buffered biquads (plus optional 1st-order stage `H_stage1`)
        yields exact product transfer `v_M = (∏_{k=1..M} H_k) * v_0` (`v_M / v_0 = ∏ H_k` for `v_0 ≠ 0`);
        moreover, every Zobel Bridged-T stage `(R0, Z1, Z2)` (`Z1 * Z2 = R0^2`) terminated in `R0`
        satisfies exact 5-branch Wheatstone nodal KCL with `v_mid = v_out = (R0 / (R0 + Z1)) * v_in`
@@ -3806,12 +3806,12 @@ private theorem p188b_zobel_bridged_t_exact_stage {K : Type u} [NonOrderedField 
        and the unique linear 1-jet sensitivity coefficient vanishes identically (`s1 = 0`). -/
 theorem m188_nth_order_rational_cascade_and_leapfrog_ladder_decomposition
     {F : Type u} [OrderedField F]
-    (stages : List (ComplexExt F)) (H_first v0 : ComplexExt F)
+    (stages : List (ComplexExt F)) (H_stage1 v0 : ComplexExt F)
     (P_max c : F) (γ1 : ComplexExt F)
     (hPmax : (0 : F) ≤ P_max) (hc : (0 : F) ≤ c) (h2 : (2 : F) ≠ 0) :
     (m188b_evalCascade stages v0 = m188b_cascadeProd stages * v0 ∧
-     m188b_evalCascade (H_first :: stages) v0 =
-       (H_first * m188b_cascadeProd stages) * v0 ∧
+     m188b_evalCascade (H_stage1 :: stages) v0 =
+       (H_stage1 * m188b_cascadeProd stages) * v0 ∧
      (v0 ≠ ComplexExt.zero →
         m188b_evalCascade stages v0 / v0 = m188b_cascadeProd stages)) ∧
     (∀ (R0 Z1 Z2 v_in : ComplexExt F),
@@ -3836,7 +3836,7 @@ theorem m188_nth_order_rational_cascade_and_leapfrog_ladder_decomposition
           s1 = 0))) := by
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨p188b_evalCascade_eq_prod stages v0,
-            p188b_evalCascade_eq_prod (H_first :: stages) v0, ?_⟩
+            p188b_evalCascade_eq_prod (H_stage1 :: stages) v0, ?_⟩
     intro hv0
     rw [p188b_evalCascade_eq_prod stages v0]
     exact NonOrderedField.mul_div_cancel_right (m188b_cascadeProd stages) hv0
@@ -9024,10 +9024,117 @@ def m188_insertIntoTracks (dMin : Nat) (iv : Nat × Nat) :
     if m188_fitsTrack dMin iv tr then (iv :: tr) :: rest
     else tr :: m188_insertIntoTracks dMin iv rest
 
-/-- Constructive greedy Left-Edge channel track-assignment over a list of intervals. -/
-def m188_assignLeftEdgeTracks (dMin : Nat) : List (Nat × Nat) → List (List (Nat × Nat))
+/-- Insert an interval `[lo, hi]` into a list sorted by non-decreasing left endpoint. -/
+def m188_insertSortedByLeft (iv : Nat × Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => [iv]
+  | x :: xs => if iv.1 ≤ x.1 then iv :: x :: xs else x :: m188_insertSortedByLeft iv xs
+
+/-- Insertion sort of intervals by non-decreasing left endpoint (canonical Left-Edge ordering). -/
+def m188_sortIntervalsByLeft : List (Nat × Nat) → List (Nat × Nat)
   | [] => []
-  | iv :: rest => m188_insertIntoTracks dMin iv (m188_assignLeftEdgeTracks dMin rest)
+  | iv :: rest => m188_insertSortedByLeft iv (m188_sortIntervalsByLeft rest)
+
+/-- Pairwise non-decreasing left-endpoint sortedness predicate. -/
+def m188_sortedByLeft : List (Nat × Nat) → Prop
+  | [] => True
+  | x :: xs => (∀ y, y ∈ xs → x.1 ≤ y.1) ∧ m188_sortedByLeft xs
+
+private theorem p188_mem_insertSortedByLeft (iv : Nat × Nat) :
+    ∀ (xs : List (Nat × Nat)) (y : Nat × Nat),
+      y ∈ m188_insertSortedByLeft iv xs ↔ y = iv ∨ y ∈ xs
+  | [], y => by
+    simp [m188_insertSortedByLeft]
+  | x :: xs, y => by
+    unfold m188_insertSortedByLeft
+    by_cases h : iv.1 ≤ x.1
+    · rw [if_pos h]
+      simp [List.mem_cons]
+    · rw [if_neg h]
+      constructor
+      · intro hy
+        cases hy with
+        | head => exact Or.inr (List.Mem.head _)
+        | tail _ htl =>
+          cases (p188_mem_insertSortedByLeft iv xs y).mp htl with
+          | inl heq => exact Or.inl heq
+          | inr hxs => exact Or.inr (List.Mem.tail _ hxs)
+      · intro hy
+        cases hy with
+        | inl heq =>
+          exact List.Mem.tail _ ((p188_mem_insertSortedByLeft iv xs y).mpr (Or.inl heq))
+        | inr hmem =>
+          cases hmem with
+          | head => exact List.Mem.head _
+          | tail _ hxs =>
+            exact List.Mem.tail _ ((p188_mem_insertSortedByLeft iv xs y).mpr (Or.inr hxs))
+
+private theorem p188_insertSortedByLeft_sorted (iv : Nat × Nat) :
+    ∀ (xs : List (Nat × Nat)),
+      m188_sortedByLeft xs → m188_sortedByLeft (m188_insertSortedByLeft iv xs)
+  | [], _ => And.intro (fun _ hb => nomatch hb) True.intro
+  | x :: xs, ⟨hhead, htail⟩ => by
+    unfold m188_insertSortedByLeft
+    by_cases h : iv.1 ≤ x.1
+    · rw [if_pos h]
+      refine ⟨?_, ⟨hhead, htail⟩⟩
+      intro y hy
+      cases hy with
+      | head => exact h
+      | tail _ hxs => exact Nat.le_trans h (hhead y hxs)
+    · rw [if_neg h]
+      have hx_le_iv : x.1 ≤ iv.1 := Nat.le_of_not_le h
+      refine ⟨?_, p188_insertSortedByLeft_sorted iv xs htail⟩
+      intro y hy
+      cases (p188_mem_insertSortedByLeft iv xs y).mp hy with
+      | inl heq => rw [heq]; exact hx_le_iv
+      | inr hxs => exact hhead y hxs
+
+/-- `m188_sortIntervalsByLeft` always produces a list sorted by non-decreasing left endpoint. -/
+theorem m188_sortIntervalsByLeft_sorted :
+    ∀ (ivs : List (Nat × Nat)), m188_sortedByLeft (m188_sortIntervalsByLeft ivs)
+  | [] => True.intro
+  | iv :: rest => p188_insertSortedByLeft_sorted iv (m188_sortIntervalsByLeft rest)
+      (m188_sortIntervalsByLeft_sorted rest)
+
+private theorem p188_insertSortedByLeft_length (iv : Nat × Nat) :
+    ∀ (xs : List (Nat × Nat)), (m188_insertSortedByLeft iv xs).length = xs.length + 1
+  | [] => rfl
+  | x :: xs => by
+    unfold m188_insertSortedByLeft
+    by_cases h : iv.1 ≤ x.1
+    · rw [if_pos h]; rfl
+    · rw [if_neg h]
+      show (m188_insertSortedByLeft iv xs).length + 1 = xs.length + 1 + 1
+      rw [p188_insertSortedByLeft_length iv xs]
+
+/-- `m188_sortIntervalsByLeft` preserves the exact number of intervals (no drops or duplicates). -/
+theorem m188_sortIntervalsByLeft_length :
+    ∀ (ivs : List (Nat × Nat)), (m188_sortIntervalsByLeft ivs).length = ivs.length
+  | [] => rfl
+  | iv :: rest => by
+    unfold m188_sortIntervalsByLeft
+    rw [p188_insertSortedByLeft_length iv (m188_sortIntervalsByLeft rest),
+        m188_sortIntervalsByLeft_length rest]
+    rfl
+
+private theorem p188_mem_sortIntervalsByLeft (y : Nat × Nat) :
+    ∀ (ivs : List (Nat × Nat)), y ∈ m188_sortIntervalsByLeft ivs ↔ y ∈ ivs
+  | [] => Iff.rfl
+  | iv :: rest => by
+    unfold m188_sortIntervalsByLeft
+    rw [p188_mem_insertSortedByLeft iv (m188_sortIntervalsByLeft rest) y,
+        p188_mem_sortIntervalsByLeft y rest]
+    simp [List.mem_cons]
+
+/-- Constructive greedy Left-Edge track-assignment over a pre-sorted list of intervals. -/
+def m188_assignSortedTracks (dMin : Nat) : List (Nat × Nat) → List (List (Nat × Nat))
+  | [] => []
+  | iv :: rest => m188_insertIntoTracks dMin iv (m188_assignSortedTracks dMin rest)
+
+/-- Constructive greedy Left-Edge channel track-assignment: sorts intervals by non-decreasing
+    left endpoint before greedy conflict-free track packing. -/
+def m188_assignLeftEdgeTracks (dMin : Nat) (ivs : List (Nat × Nat)) : List (List (Nat × Nat)) :=
+  m188_assignSortedTracks dMin (m188_sortIntervalsByLeft ivs)
 
 private theorem p188_insertIntoTracks_preserves (dMin : Nat) (iv : Nat × Nat) :
     ∀ (tracks : List (List (Nat × Nat))),
@@ -9057,16 +9164,118 @@ private theorem p188_insertIntoTracks_preserves (dMin : Nat) (iv : Nat × Nat) :
         exact p188_insertIntoTracks_preserves dMin iv rest
           (fun t ht => hok t (List.Mem.tail _ ht)) tr hrest
 
-/-- **Constructive Greedy Left-Edge Soundness**: every track emitted by
-    `m188_assignLeftEdgeTracks` contains strictly pairwise `dMin`-separated disjoint intervals
-    (100% zero-axiom). -/
-theorem m188_assignLeftEdgeTracks_pairwise_disjoint (dMin : Nat) :
+private theorem p188_assignSortedTracks_pairwise_disjoint (dMin : Nat) :
     ∀ (ivs : List (Nat × Nat)) (tr : List (Nat × Nat)),
-      tr ∈ m188_assignLeftEdgeTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr
+      tr ∈ m188_assignSortedTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr
   | [], _, htr => nomatch htr
   | iv :: rest, tr, htr =>
-    p188_insertIntoTracks_preserves dMin iv (m188_assignLeftEdgeTracks dMin rest)
-      (m188_assignLeftEdgeTracks_pairwise_disjoint dMin rest) tr htr
+    p188_insertIntoTracks_preserves dMin iv (m188_assignSortedTracks dMin rest)
+      (p188_assignSortedTracks_pairwise_disjoint dMin rest) tr htr
+
+/-- **Constructive Greedy Left-Edge Soundness**: every track emitted by
+    `m188_assignLeftEdgeTracks` (after left-endpoint sorting) contains strictly pairwise
+    `dMin`-separated disjoint intervals (100% zero-axiom). -/
+theorem m188_assignLeftEdgeTracks_pairwise_disjoint (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (tr : List (Nat × Nat)),
+      tr ∈ m188_assignLeftEdgeTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr :=
+  fun ivs tr htr =>
+    p188_assignSortedTracks_pairwise_disjoint dMin (m188_sortIntervalsByLeft ivs) tr htr
+
+/-- Total number of assigned intervals across all routing tracks. -/
+def m188_totalAssignedIntervals : List (List (Nat × Nat)) → Nat
+  | [] => 0
+  | tr :: rest => tr.length + m188_totalAssignedIntervals rest
+
+private theorem p188_insertIntoTracks_total_count (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      m188_totalAssignedIntervals (m188_insertIntoTracks dMin iv tracks) =
+        m188_totalAssignedIntervals tracks + 1
+  | [] => rfl
+  | hd :: rest => by
+    unfold m188_insertIntoTracks
+    cases hfit : m188_fitsTrack dMin iv hd with
+    | true =>
+      show (hd.length + 1) + m188_totalAssignedIntervals rest =
+        (hd.length + m188_totalAssignedIntervals rest) + 1
+      omega
+    | false =>
+      show hd.length + m188_totalAssignedIntervals (m188_insertIntoTracks dMin iv rest) =
+        (hd.length + m188_totalAssignedIntervals rest) + 1
+      rw [p188_insertIntoTracks_total_count dMin iv rest]
+      omega
+
+private theorem p188_assignSortedTracks_total_count (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)),
+      m188_totalAssignedIntervals (m188_assignSortedTracks dMin ivs) = ivs.length
+  | [] => rfl
+  | iv :: rest => by
+    unfold m188_assignSortedTracks
+    rw [p188_insertIntoTracks_total_count dMin iv (m188_assignSortedTracks dMin rest),
+        p188_assignSortedTracks_total_count dMin rest]
+    rfl
+
+/-- **Constructive Greedy Left-Edge Completeness**: the total number of intervals placed across
+    all tracks by `m188_assignLeftEdgeTracks` equals `ivs.length` (zero dropped or duplicated nets). -/
+theorem m188_assignLeftEdgeTracks_total_count_complete (dMin : Nat) (ivs : List (Nat × Nat)) :
+    m188_totalAssignedIntervals (m188_assignLeftEdgeTracks dMin ivs) = ivs.length := by
+  unfold m188_assignLeftEdgeTracks
+  rw [p188_assignSortedTracks_total_count dMin (m188_sortIntervalsByLeft ivs),
+      m188_sortIntervalsByLeft_length ivs]
+
+private theorem p188_insertIntoTracks_mem (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tracks : List (List (Nat × Nat))) (tr : List (Nat × Nat)),
+      tr ∈ m188_insertIntoTracks dMin iv tracks →
+      ∀ x, x ∈ tr → x = iv ∨ ∃ tr0, tr0 ∈ tracks ∧ x ∈ tr0
+  | [], _, htr, x, hx => by
+    cases htr with
+    | head =>
+      cases hx with
+      | head => exact Or.inl rfl
+      | tail _ hnil => nomatch hnil
+    | tail _ hnil => nomatch hnil
+  | hd :: rest, tr, htr, x, hx => by
+    unfold m188_insertIntoTracks at htr
+    cases hfit : m188_fitsTrack dMin iv hd with
+    | true =>
+      rw [hfit] at htr
+      cases htr with
+      | head =>
+        cases hx with
+        | head => exact Or.inl rfl
+        | tail _ hhd => exact Or.inr ⟨hd, List.Mem.head _, hhd⟩
+      | tail _ hrest => exact Or.inr ⟨tr, List.Mem.tail _ hrest, hx⟩
+    | false =>
+      rw [hfit] at htr
+      cases htr with
+      | head => exact Or.inr ⟨hd, List.Mem.head _, hx⟩
+      | tail _ hrest =>
+        cases p188_insertIntoTracks_mem dMin iv rest tr hrest x hx with
+        | inl heq => exact Or.inl heq
+        | inr hex =>
+          obtain ⟨tr0, htr0, hx0⟩ := hex
+          exact Or.inr ⟨tr0, List.Mem.tail _ htr0, hx0⟩
+
+private theorem p188_assignSortedTracks_well_formed (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)),
+      (∀ iv ∈ ivs, iv.1 ≤ iv.2) →
+      ∀ tr ∈ m188_assignSortedTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2
+  | [], _, _, htr, _, _ => nomatch htr
+  | hd :: rest, hwf, tr, htr, x, hx => by
+    cases p188_insertIntoTracks_mem dMin hd (m188_assignSortedTracks dMin rest) tr htr x hx with
+    | inl heq => rw [heq]; exact hwf hd (List.Mem.head _)
+    | inr hex =>
+      obtain ⟨tr0, htr0, hx0⟩ := hex
+      exact p188_assignSortedTracks_well_formed dMin rest
+        (fun iv hiv => hwf iv (List.Mem.tail _ hiv)) tr0 htr0 x hx0
+
+/-- **Well-Formed Interval Preservation**: if every input interval satisfies `lo ≤ hi`,
+    then every interval assigned to every output track also satisfies `lo ≤ hi`. -/
+theorem m188_assignLeftEdgeTracks_well_formed (dMin : Nat) (ivs : List (Nat × Nat))
+    (hwf : ∀ iv ∈ ivs, iv.1 ≤ iv.2) :
+    ∀ tr ∈ m188_assignLeftEdgeTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2 := by
+  unfold m188_assignLeftEdgeTracks
+  exact p188_assignSortedTracks_well_formed dMin (m188_sortIntervalsByLeft ivs)
+    (fun iv hiv => hwf iv ((p188_mem_sortIntervalsByLeft iv ivs).mp hiv))
 
 /-- **Theorem 188.22 (`m188_interval_graph_left_edge_greedy_minimum_channel_track_optimality`)**:
     **Hashimoto–Stevens Interval-Graph Channel Density Lower-Bound & Left-Edge Minimum-Track Optimality**:
