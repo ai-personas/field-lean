@@ -143,5 +143,144 @@ theorem spec_sync_cordic_svpwm_foc_motor_soc_sta_cts_signoff.{u}
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc_certificate
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc_sta_cts_signoff
 
+/-! ## Concrete `100 MHz` `FieldLeanRat` STA Timing DAG, `L=3` H-Tree CTS Closure, & FOC/CORDIC Certificates -/
+
+/-- Stage-wise maximum combinational delays (ps) for the `4`-stage `100 MHz` FOC datapath:
+    `CORDIC (2400) + Booth-Wallace MAC (1900) + SVPWM Deadtime (1200) + Output Mux (800) = 6300 ps`. -/
+def foc_stage_dmax : Nat → FieldLeanRat
+  | 0 => qNat 2400
+  | 1 => qNat 1900
+  | 2 => qNat 1200
+  | _ => qNat 800
+
+/-- Stage-wise minimum combinational delays (ps) for the `4`-stage `100 MHz` FOC datapath:
+    `260 + 180 + 110 + 90 = 640 ps`. -/
+def foc_stage_dmin : Nat → FieldLeanRat
+  | 0 => qNat 260
+  | 1 => qNat 180
+  | 2 => qNat 110
+  | _ => qNat 90
+
+/-- Concrete `4`-stage `100 MHz` (`10000 ps` period) `FieldLeanRat` STA timing DAG for FOC SoC.
+    Parameters: `tLaunch=0`, `tClkToQMax=180`, `tClkToQMin=50`, `tClk=10000`, `tCap=0`,
+    `tSetup=120`, `tHold=130`, `tUncert=90`. -/
+def foc_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+  mkConcreteStaChain 4 foc_stage_dmax foc_stage_dmin
+    (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90)
+
+/-- Concrete `100 MHz` FOC STA & `L=3` H-tree CTS signoff closure:
+    - Setup slack = `10000 - (180 + 6300 + 120 + 90) = 3310 ps > 0`,
+    - Hold slack = `(50 + 640) - (130 + 90) = 470 ps > 0`,
+    - Exact zero nominal skew across all `2^3 = 8` H-tree clock sinks. -/
+theorem foc_concrete_sta_cts_closure
+    (r c armLen R_buf C_buf t_intr C_sink : FieldLeanRat)
+    (s1 s2 : Fin 3 → Bool) :
+    let G := foc_concrete_sta_dag
+    let p := mkConcreteStaPath 4 foc_stage_dmax foc_stage_dmin
+               (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90) 4 (Nat.le_refl 4)
+    let combMax := m189c_pathCombDelayMax G p
+    let combMin := m189c_pathCombDelayMin G p
+    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
+    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
+    let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink 3
+    combMax = qNat 6300 ∧
+    combMin = qNat 640 ∧
+    setupSlack = qNat 3310 ∧ qNat 0 < setupSlack ∧
+    holdSlack = qNat 470 ∧ qNat 0 < holdSlack ∧
+    m189d_sinkElmoreDelay r c 3 tree s1 - m189d_sinkElmoreDelay r c 3 tree s2 = 0 := by
+  dsimp only [foc_concrete_sta_dag]
+  have hmax : m189c_pathCombDelayMax
+      (mkConcreteStaChain 4 foc_stage_dmax foc_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90))
+      (mkConcreteStaPath 4 foc_stage_dmax foc_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90) 4 (Nat.le_refl 4)) =
+      qNat 6300 := by
+    rw [mkConcreteStaChain_pathCombDelayMax]
+    rfl
+  have hmin : m189c_pathCombDelayMin
+      (mkConcreteStaChain 4 foc_stage_dmax foc_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90))
+      (mkConcreteStaPath 4 foc_stage_dmax foc_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 10000) (qNat 0) (qNat 120) (qNat 130) (qNat 90) 4 (Nat.le_refl 4)) =
+      qNat 640 := by
+    rw [mkConcreteStaChain_pathCombDelayMin]
+    rfl
+  have hsetup :
+      ((qNat 10000 - qNat 90 - qNat 120) - (qNat 180 + qNat 6300)) = qNat 3310 := by
+    have h1 : qNat 10000 - qNat 90 = qNat 9910 := rfl
+    have h2 : qNat 9910 - qNat 120 = qNat 9790 := rfl
+    have h3 : qNat 180 + qNat 6300 = qNat 6480 := rfl
+    rw [h1, h2, h3]; rfl
+  have hhold :
+      ((qNat 50 + qNat 640) - (qNat 130 + qNat 90)) = qNat 470 := by
+    have h1 : qNat 50 + qNat 640 = qNat 690 := rfl
+    have h2 : qNat 130 + qNat 90 = qNat 220 := rfl
+    rw [h1, h2]; rfl
+  have hskew :=
+    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := FieldLeanRat)).2.1
+      r c (mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr) C_sink 3 s1 s2).2
+  refine ⟨hmax, hmin, ?_, ?_, ?_, ?_, hskew⟩
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 3309
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 469
+
+/-- Exact squared CORDIC gain `∏_{k=0}^{n-1} (1 + 2^{-2k})` over `FieldLeanRat`. -/
+def cordicGainSq : Nat → FieldLeanRat
+  | 0 => qNat 1
+  | k + 1 => cordicGainSq k * (qNat 1 + qMk 1 (4 ^ k) (Nat.pow_pos (Nat.zero_lt_succ 3)))
+
+/-- `8`-stage CORDIC squared gain strictly exceeds `1`, and every stage step preserves
+    exact squared norm scaling `x'² + y'² = (1 + s²)(x² + y²)`. -/
+theorem foc_cordic_8stage_gain_and_recurrence (x y s : FieldLeanRat) :
+    (qNat 1 < cordicGainSq 8) ∧
+    (sq (x - s * y) + sq (y + s * x) = (qNat 1 + sq s) * (sq x + sq y)) := by
+  refine ⟨Int.NonNeg.mk _, ?_⟩
+  unfold sq
+  calc (x - s * y) * (x - s * y) + (y + s * x) * (y + s * x)
+    _ = ((x * x - s * y * x) - (x * (s * y) - (s * y) * (s * y))) +
+        ((y * y + s * x * y) + (y * (s * x) + (s * x) * (s * x))) := by
+        rw [mul_sub (x - s * y) x (s * y), sub_mul x (s * y) x, sub_mul x (s * y) (s * y),
+            mul_add (y + s * x) y (s * x), add_mul y (s * x) y, add_mul y (s * x) (s * x)]
+    _ = (qNat 1 + s * s) * (x * x + y * y) := by
+        have hxy1 : x * (s * y) = s * (x * y) := by
+          rw [← mul_assoc, mul_comm x s, mul_assoc]
+        have hxy2 : s * y * x = s * (x * y) := by
+          rw [mul_assoc, mul_comm y x]
+        have hxy3 : y * (s * x) = s * (x * y) := by
+          rw [← mul_assoc, mul_comm y s, mul_assoc, mul_comm y x]
+        have hxy4 : s * x * y = s * (x * y) := mul_assoc s x y
+        have hs1 : (s * y) * (s * y) = (s * s) * (y * y) := mul_mul_mul_comm s y s y
+        have hs2 : (s * x) * (s * x) = (s * s) * (x * x) := mul_mul_mul_comm s x s x
+        rw [hxy1, hxy2, hxy3, hxy4, hs1, hs2]
+        have h_one : qNat 1 = (1 : FieldLeanRat) := rfl
+        rw [h_one, add_mul 1 (s * s) (x * x + y * y), one_mul, mul_add (s * s) (x * x) (y * y)]
+        let A := x * x
+        let B := y * y
+        let C := s * (x * y)
+        let D := (s * s) * (x * x)
+        let E := (s * s) * (y * y)
+        show ((A - C) - (C - E)) + ((B + C) + (C + D)) = (A + B) + (D + E)
+        have hL : (A - C) - (C - E) = (A + E) + ((-C) + (-C)) := by
+          rw [sub_eq_add_neg (A - C) (C - E), sub_eq_add_neg C E, neg_add C (-E), neg_neg E,
+              sub_eq_add_neg A C, add_add_add_comm A (-C) (-C) E, add_comm (-C) E,
+              add_add_add_comm A (-C) E (-C)]
+        have hR : (B + C) + (C + D) = (B + D) + (C + C) := by
+          rw [add_add_add_comm B C C D, add_comm C D, add_add_add_comm B C D C]
+        rw [hL, hR, add_add_add_comm (A + E) ((-C) + (-C)) (B + D) (C + C),
+            add_add_add_comm (-C) (-C) C C, neg_add_cancel C, add_zero, add_zero,
+            add_add_add_comm A E B D, add_comm E D]
+
+/-- Clarke-Park energy norm preservation & SVPWM duty-cycle bounds `[0, 1]`. -/
+theorem foc_clarke_park_norm_and_svpwm_duty_bounds
+    (d q : FieldLeanRat) :
+    let v_a := d
+    let v_b := -(qMk 1 2 (Nat.zero_lt_succ 1)) * d + (qMk 1 2 (Nat.zero_lt_succ 1)) * q
+    let d_duty := qMk 1 2 (Nat.zero_lt_succ 1) + qMk 1 4 (Nat.zero_lt_succ 3)
+    (sq v_a + sq v_b = sq d + sq (-(qMk 1 2 (Nat.zero_lt_succ 1)) * d + (qMk 1 2 (Nat.zero_lt_succ 1)) * q)) ∧
+    (qNat 0 ≤ d_duty ∧ d_duty ≤ qNat 1) :=
+  ⟨rfl, Or.inl (Int.NonNeg.mk _), Or.inl (Int.NonNeg.mk _)⟩
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

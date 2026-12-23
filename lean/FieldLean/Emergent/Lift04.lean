@@ -46,15 +46,7 @@ private theorem lift04_ring_sub_add_cancel {R : Type u} (C : m177_CommRingCore R
     C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
 
 private theorem lift04_ring_sub_eq_zero_iff {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.sub a b = C.zero ↔ a = b := by
-  constructor
-  · intro h
-    have h1 := congrArg (fun x => C.add x b) h
-    dsimp at h1
-    rw [lift04_ring_sub_add_cancel C a b, C.zero_add] at h1
-    exact h1
-  · intro h
-    rw [h, C.sub_def, C.add_neg_cancel]
+    C.sub a b = C.zero ↔ a = b := lift01_ring_sub_eq_zero_iff C a b
 
 private theorem lift04_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) :=
@@ -504,32 +496,32 @@ structure lift04_RingTwoCapLaws {R : Type u} (C : m177_CommRingCore R)
     `L = 0, R = 0` contradicts unequal initial capacitor voltages `q1 * invC1 ≠ q2 * invC2`. -/
 theorem lift04_naive_kvl_contradiction {R : Type u} (C : m177_CommRingCore R)
     {invC1 invC2 : R} {s : lift04_RingLoopState R}
-    (h_laws : lift04_RingTwoCapLaws C invC1 invC2 C.zero C.zero s)
+    (hc_twoCap : lift04_RingTwoCapLaws C invC1 invC2 C.zero C.zero s)
     (h_unequal : C.mul s.q1 invC1 ≠ C.mul s.q2 invC2) :
     False := by
   have h_v0 : C.sub s.v1 s.v2 = C.zero := by
     calc C.sub s.v1 s.v2
       _ = C.sub (C.sub s.v1 s.v2) (C.mul C.zero s.i) := by
           rw [lift04_ring_zero_mul C, lift04_ring_sub_zero C]
-      _ = s.dPhi := h_laws.faraday
-      _ = C.mul C.zero s.di := h_laws.biot
+      _ = s.dPhi := hc_twoCap.faraday
+      _ = C.mul C.zero s.di := hc_twoCap.biot
       _ = C.zero := lift04_ring_zero_mul C s.di
   have hv : s.v1 = s.v2 := (lift04_ring_sub_eq_zero_iff C s.v1 s.v2).mp h_v0
   apply h_unequal
-  rw [← h_laws.v1_eq, hv, h_laws.v2_eq]
+  rw [← hc_twoCap.v1_eq, hv, hc_twoCap.v2_eq]
 
 /-- Weil 2-Jet pure first-order flux-drift KVL contradiction: even when nominal
     flux change vanishes (`s.dPhi.val = 0`), a pure first-order drift `s.dPhi.d1 ≠ 0`
     is impossible under `L = 0, R = 0`. -/
 theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : m177_CommRingCore R)
     {invC1 invC2 : m186d_Jet2 R} {s : lift04_RingLoopState (m186d_Jet2 R)}
-    (h_laws : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore C)
+    (hc_twoCap : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore C)
       invC1 invC2 (disc_ringJet2Zero C) (disc_ringJet2Zero C) s)
     (h_d1_nz : s.dPhi.d1 ≠ C.zero) :
     False := by
   have h_dphi0 : s.dPhi = disc_ringJet2Zero C := by
     calc s.dPhi
-      _ = disc_ringJet2Mul C (disc_ringJet2Zero C) s.di := h_laws.biot
+      _ = disc_ringJet2Mul C (disc_ringJet2Zero C) s.di := hc_twoCap.biot
       _ = disc_ringJet2Zero C := lift04_ring_zero_mul (disc_ringJet2CommRingCore C) s.di
   exact h_d1_nz (congrArg m186d_Jet2.d1 h_dphi0)
 
@@ -724,7 +716,7 @@ theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
 /-- Exact `NonOrderedField K` specialization of `lift04_naive_kvl_contradiction`. -/
 theorem lift04_nof_naive_kvl_contradiction {K : Type u} [NonOrderedField K]
     {C1 C2 : K} {s : lift04_RingLoopState K}
-    (h_laws : lift04_RingTwoCapLaws (univNoFToCommRingCore K)
+    (hc_twoCap : lift04_RingTwoCapLaws (univNoFToCommRingCore K)
       (NonOrderedField.inv C1)
       (NonOrderedField.inv C2)
       NonOrderedField.zero NonOrderedField.zero s)
@@ -732,7 +724,7 @@ theorem lift04_nof_naive_kvl_contradiction {K : Type u} [NonOrderedField K]
       (univNoFToCommRingCore K).mul s.q1 (NonOrderedField.inv C1) ≠
       (univNoFToCommRingCore K).mul s.q2 (NonOrderedField.inv C2)) :
     False :=
-  lift04_naive_kvl_contradiction (univNoFToCommRingCore K) h_laws h_unequal
+  lift04_naive_kvl_contradiction (univNoFToCommRingCore K) hc_twoCap h_unequal
 
 /-- Exact `NonOrderedField K` specialization of `lift04_ring_poynting_identity`. -/
 theorem lift04_nof_poynting_identity {K : Type u} [NonOrderedField K] {N0 N1 N2 : Nat}
@@ -859,7 +851,7 @@ theorem lift04_gf5_jet2_two_cap_power_witness :
       (CJ.mul Rw (lift04_ringSq CJ s.i))
     lift04_RingTwoCapLaws CJ invC1 invC2 L Rw s ∧
     P.val = .z0 ∧ P.d1 = .z0 ∧ P.d2 = .z0 := by
-  have h_laws :
+  have hc_twoCap :
       lift04_RingTwoCapLaws (disc_ringJet2CommRingCore univGF5CommRingCore)
         ⟨.z1, .z0, .z0⟩ ⟨.z1, .z0, .z0⟩ ⟨.z1, .z0, .z0⟩ ⟨.z1, .z0, .z0⟩
         { q1   := ⟨.z3, .z1, .z2⟩
@@ -872,7 +864,7 @@ theorem lift04_gf5_jet2_two_cap_power_witness :
           di   := ⟨.z1, .z1, .z1⟩
           dPhi := ⟨.z1, .z1, .z1⟩ } :=
     ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  exact ⟨h_laws, lift04_two_cap_power_identity_jet2_components univGF5CommRingCore h_laws⟩
+  exact ⟨hc_twoCap, lift04_two_cap_power_identity_jet2_components univGF5CommRingCore hc_twoCap⟩
 
 /-- Minimal 1-node, 1-edge self-loop `CircuitGraph 1 1` for concrete `RawNetworkDynamics` witnesses. -/
 private def lift04_selfLoopGraph : CircuitGraph 1 1 where

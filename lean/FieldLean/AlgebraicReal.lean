@@ -233,11 +233,14 @@ private theorem ar_zero_div (a : F) : (0 : F) / a = 0 := by
   rw [div_eq_mul_inv, zero_mul]
 
 private theorem ar_mul_pos_iff_left {a b : F} (ha : (0 : F) < a) :
-    (0 : F) < a * b → (0 : F) < b := by
-  intro hab
-  have h := OrderedField.mul_pos (inv_pos ha) hab
-  rw [← mul_assoc, inv_mul_cancel (ne_of_gt ha), one_mul] at h
-  exact h
+    (0 : F) < a * b ↔ (0 : F) < b := by
+  constructor
+  · intro hab
+    have h := OrderedField.mul_pos (inv_pos ha) hab
+    rw [← mul_assoc, inv_mul_cancel (ne_of_gt ha), one_mul] at h
+    exact h
+  · intro hb
+    exact OrderedField.mul_pos ha hb
 
 private theorem ar_neg_mul_pos_of_neg {a b : F} (ha : a < 0) (hb : b < 0) :
     (0 : F) < a * b := by
@@ -522,6 +525,14 @@ theorem norm_mul (u v : QuadExt F d) : norm (mul u v) = norm u * norm v := by
       rw [sub_eq_add_neg (sq u.re * sq v.re), sub_eq_add_neg (d * (sq u.im * sq v.re)),
           sub_eq_add_neg (sq u.re * sq v.re + -(d * (sq u.re * sq v.im))),
           neg_add, neg_neg]
+
+/-- Galois conjugation automorphism `conj (u * v) = conj u * conj v` on `QuadExt F d`. -/
+theorem conj_mul (u v : QuadExt F d) : conj (mul u v) = mul (conj u) (conj v) := by
+  apply QuadExt.ext
+  · change u.re * v.re + d * (u.im * v.im) = u.re * v.re + d * ((-u.im) * (-v.im))
+    rw [neg_mul_neg]
+  · change -(u.re * v.im + u.im * v.re) = u.re * (-v.im) + (-u.im) * v.re
+    rw [neg_add, mul_neg, neg_mul]
 
 -- Field law proofs
 private theorem add_assoc_q (a b c : QuadExt F d) : add (add a b) c = add a (add b c) :=

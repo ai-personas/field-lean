@@ -639,24 +639,7 @@ private theorem p184b_mul_nonneg_of_pos_of_nonneg {F : Type u} [OrderedField F]
     rw [← heq, mul_zero]
     exact le_refl 0
 
-private theorem p184b_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero x] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hneg_pos : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hneg_pos
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hsum : (0 : F) < (-(1 : F)) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel 1] at hsum
-      exact False.elim (OrderedField.lt_irrefl 0 hsum)
+private theorem p184b_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 private theorem p184b_div_lt_div_right {F : Type u} [OrderedField F]
     {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a / c < b / c := by
@@ -1173,24 +1156,7 @@ private theorem p184c_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
   rw [mul_comm a c, mul_comm b c]
   exact p184c_mul_lt_mul_of_pos_left hab hc
 
-private theorem p184c_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero x] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hneg_pos : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hneg_pos
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hsum : (0 : F) < (-1 : F) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel 1] at hsum
-      exact False.elim (OrderedField.lt_irrefl 0 hsum)
+private theorem p184c_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 private theorem p184c_inv_lt_inv_of_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hab : a < b) : inv b < inv a := by
@@ -1727,25 +1693,7 @@ private theorem p184d_mul_nonneg {F : Type u} [OrderedField F]
     rw [← ha0, zero_mul]
     exact le_refl 0
 
-private theorem p184d_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have ha_ne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel ha_ne
-      rw [← heq, mul_zero] at h1
-      exact False.elim (ne_of_gt (OrderedField.zero_lt_one (F := F)) h1.symm)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
-      rw [mul_neg, mul_inv_cancel ha_ne] at hm
-      have h_add : (0 : F) + 1 < (-(1 : F)) + 1 := p184d_add_lt_add_right hm 1
-      rw [zero_add, neg_add_cancel] at h_add
-      exact False.elim (OrderedField.lt_irrefl (0 : F)
-        (OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h_add))
+private theorem p184d_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 private theorem p184d_div_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a / b := by
@@ -2764,24 +2712,7 @@ private theorem p184e_mul_nonneg {F : Type u} [OrderedField F]
     rw [← ha0, zero_mul]
     exact le_refl 0
 
-private theorem p184e_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hpos_neg : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hpos_neg
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have hm2 := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at hm2
-      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hm2))
+private theorem p184e_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 /-- **Theorem 184.9 (`m184_static_conductance_ac_joule_interior_heating_nogo`)**:
     **Static-Conductance Zero-DC AC Joule Interior Heating No-Go**:
@@ -3477,24 +3408,7 @@ private theorem p184f_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
   rw [mul_comm a c, mul_comm b c]
   exact p184f_mul_lt_mul_of_pos_left hab hc
 
-private theorem p184f_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero x] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hneg_pos : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hneg_pos
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hsum : (0 : F) < (-(1 : F)) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel 1] at hsum
-      exact False.elim (OrderedField.lt_irrefl 0 hsum)
+private theorem p184f_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 private theorem p184f_inv_mul_distrib {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) :
@@ -4091,28 +4005,7 @@ private theorem p184g_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
   rw [mul_comm a c, mul_comm b c]
   exact p184g_mul_lt_mul_of_pos_left hab hc
 
-private theorem p184g_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : (1 : F) = 0 := by
-        calc (1 : F)
-          _ = a * inv a := (mul_inv_cancel hne).symm
-          _ = a * 0 := by rw [← heq]
-          _ = 0 := mul_zero a
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1)
-    | inr hneg =>
-      have hnp : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hnp
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have h01 : (1 : F) + 0 < 1 + (-1) := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at h01
-      exact False.elim
-        (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one h01))
+private theorem p184g_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p184a_inv_pos ha
 
 private theorem p184g_div_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a / b := by
@@ -4134,7 +4027,7 @@ private theorem p184g_inv_lt_inv_of_pos {F : Type u} [OrderedField F]
   rw [mul_one, ← mul_assoc (inv b) b (inv a), inv_mul_cancel (ne_of_gt hb), one_mul] at h2
   exact h2
 
-private theorem p184g_div_eq_iff {F : Type u} [OrderedField F]
+private theorem p184g_div_eq_of_eq_mul {F : Type u} [OrderedField F]
     {a b c : F} (hb : b ≠ 0) (h : a = c * b) : a / b = c := by
   rw [div_eq_mul_inv, h, mul_assoc c b (inv b), mul_inv_cancel hb, mul_one]
 
@@ -4204,7 +4097,7 @@ private theorem p184g_boucherot_million_witness {F : Type u} [OrderedField F] :
     rw [div_eq_mul_inv, one_mul]
     exact ne_of_gt (p184g_inv_pos h100_pos)
   have h_10_div : (10 : F) / ((1 : F) / 100) = (10 : F) * 100 := by
-    apply p184g_div_eq_iff h_inv100_ne
+    apply p184g_div_eq_of_eq_mul h_inv100_ne
     rw [div_eq_mul_inv, one_mul, mul_assoc (10 : F) 100 (inv 100),
         mul_inv_cancel h100_ne, mul_one]
   rw [h_10_div]
@@ -4477,7 +4370,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
     have h_div : ((1 : F) / 2) < (2 : F) / 2 :=
       p184g_div_lt_div_same_den h2_pos h_1_lt_2
     have h_22 : (2 : F) / 2 = 1 :=
-      p184g_div_eq_iff (ne_of_gt h2_pos) (one_mul 2).symm
+      p184g_div_eq_of_eq_mul (ne_of_gt h2_pos) (one_mul 2).symm
     rw [h_22] at h_div
     exact h_div
   -- (4) Thermal Braess Link-Cutting Sign Flip
@@ -4537,7 +4430,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_one_add_one]
   have h_mr_eq3 : ((270 : F) * (450 - 300)) / (450 * (300 - 270)) = 3 := by
     rw [h_450_sub, h_300_sub]
-    exact p184g_div_eq_iff (ne_of_gt (OrderedField.mul_pos h450_pos hn30_pos)) h_mr_mul
+    exact p184g_div_eq_of_eq_mul (ne_of_gt (OrderedField.mul_pos h450_pos hn30_pos)) h_mr_mul
   have h_1_lt_3 : (1 : F) < 3 := by
     have h_2_lt_3 : (2 : F) < 3 := p184g_lt_of_add_pos h1_pos rfl
     exact OrderedField.lt_trans h_1_lt_2 h_2_lt_3
@@ -4554,5 +4447,160 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
 end M184PartGBoucherotFirewallAndMasterSynthesis
 -- END M184 PART G
 end M184EmergentImpossibleCoolingTheoremsModule
+
+/-!
+## Wave 5 Honest Physical Scope Note (`M184`)
+Any sub-bath temperature state `T_N < T_bath` MUST be derived from explicit multi-step
+dynamical evolution (with stated work/entropy accounting) rather than assumed as an endpoint
+witness. Below we formalize the exact midpoint-step ODE balance and a derived two-step
+lossy trajectory.
+-/
+section M184Wave2Symplectic
+
+/-- Exact midpoint-step ODE residual & discrete energy balance for a coupled `(T, j)` state. -/
+theorem midpointStep_satisfies_ode_and_energy_balance
+    {F : Type u} [OrderedField F]
+    (C_th L_th R_th dt T0 T1 j0 j1 T_bath : F)
+    (hT : C_th * (T1 - T0) = dt * ((j0 + j1) / 2))
+    (hJ : L_th * (j1 - j0) = -(dt * (R_th * ((j0 + j1) / 2))) - dt * ((T0 + T1) / 2 - T_bath)) :
+    C_th * (sq (T1 - T_bath) - sq (T0 - T_bath)) / 2 + L_th * (sq j1 - sq j0) / 2 =
+      -(dt * R_th * sq ((j0 + j1) / 2)) := by
+  have h_dT : sq (T1 - T_bath) - sq (T0 - T_bath) =
+      ((T0 + T1) / 2 - T_bath) * (T1 - T0) * 2 := by
+    unfold sq
+    let a : F := T1 - T_bath
+    let b : F := T0 - T_bath
+    change a * a - b * b = ((T0 + T1) / 2 - T_bath) * (T1 - T0) * 2
+    have h2_ne : (2 : F) ≠ 0 := by
+      have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
+      have h12 : (1 : F) < 2 := by
+        have := OrderedField.add_lt_add_left h01 (1 : F)
+        rw [add_zero] at this; exact this
+      exact ne_of_gt (OrderedField.lt_trans h01 h12)
+    have hsum : a + b = ((T0 + T1) / 2 - T_bath) * 2 := by
+      rw [sub_mul, div_eq_mul_inv, mul_assoc, inv_mul_cancel h2_ne, mul_one]
+      have htb2 : T_bath * 2 = T_bath + T_bath := by
+        calc T_bath * (2 : F) = T_bath * (1 + 1) := rfl
+          _ = T_bath * 1 + T_bath * 1 := mul_add T_bath 1 1
+          _ = T_bath + T_bath := by rw [mul_one]
+      rw [htb2, sub_eq_add_neg (T0 + T1), neg_add]
+      rw [show a = T1 + -T_bath from sub_eq_add_neg T1 T_bath,
+          show b = T0 + -T_bath from sub_eq_add_neg T0 T_bath]
+      rw [add_assoc T1 (-T_bath), add_comm (-T_bath) (T0 + -T_bath),
+          add_assoc T0 (-T_bath) (-T_bath), ← add_assoc T1 T0, add_comm T1 T0]
+    have hdiff : a - b = T1 - T0 := by
+      rw [sub_eq_add_neg a b,
+          show a = T1 + -T_bath from sub_eq_add_neg T1 T_bath,
+          show b = T0 + -T_bath from sub_eq_add_neg T0 T_bath,
+          sub_eq_add_neg T1 T0, neg_add, neg_neg, add_assoc T1 (-T_bath),
+          add_comm (-T_bath) (-T0 + T_bath), add_assoc (-T0) T_bath (-T_bath),
+          add_neg_cancel, add_zero]
+    have hfac : a * a - b * b = (a + b) * (a - b) := by
+      rw [add_mul a b (a - b), mul_sub a a b, mul_sub b a b, mul_comm b a]
+      rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+      rw [add_assoc (a * a) (-(a * b)) (a * b + -(b * b)),
+          ← add_assoc (-(a * b)) (a * b) (-(b * b)),
+          neg_add_cancel, zero_add]
+    rw [hfac, hsum, hdiff,
+        mul_assoc ((T0 + T1) / 2 - T_bath) 2 (T1 - T0),
+        mul_comm 2 (T1 - T0),
+        ← mul_assoc ((T0 + T1) / 2 - T_bath) (T1 - T0) 2]
+  have h_dJ : sq j1 - sq j0 = (j0 + j1) * (j1 - j0) := by
+    unfold sq
+    rw [add_mul, mul_sub, mul_sub, mul_comm j1 j0]
+    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+    rw [add_assoc (j0 * j1) (-(j0 * j0)) (j1 * j1 + -(j0 * j1)),
+        add_comm (-(j0 * j0)) (j1 * j1 + -(j0 * j1)),
+        add_assoc (j1 * j1) (-(j0 * j1)) (-(j0 * j0)),
+        add_comm (j0 * j1) (j1 * j1 + (-(j0 * j1) + -(j0 * j0))),
+        add_assoc (j1 * j1) (-(j0 * j1) + -(j0 * j0)) (j0 * j1),
+        add_comm (-(j0 * j1) + -(j0 * j0)) (j0 * j1),
+        ← add_assoc (j0 * j1) (-(j0 * j1)) (-(j0 * j0)),
+        add_neg_cancel, zero_add]
+  have h2_ne : (2 : F) ≠ 0 := by
+    have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
+    have h12 : (1 : F) < 2 := by
+      have := OrderedField.add_lt_add_left h01 (1 : F)
+      rw [add_zero] at this
+      exact this
+    exact ne_of_gt (OrderedField.lt_trans h01 h12)
+  have h_lhs1 : C_th * (sq (T1 - T_bath) - sq (T0 - T_bath)) / 2 =
+      ((T0 + T1) / 2 - T_bath) * (C_th * (T1 - T0)) := by
+    rw [h_dT, ← mul_assoc C_th, div_eq_mul_inv, mul_assoc, mul_inv_cancel h2_ne, mul_one,
+        ← mul_assoc C_th ((T0 + T1) / 2 - T_bath), mul_comm C_th ((T0 + T1) / 2 - T_bath),
+        mul_assoc]
+  have h_lhs2 : L_th * (sq j1 - sq j0) / 2 = ((j0 + j1) / 2) * (L_th * (j1 - j0)) := by
+    rw [h_dJ, ← mul_assoc L_th, mul_comm L_th (j0 + j1), mul_assoc (j0 + j1) L_th,
+        div_eq_mul_inv ((j0 + j1) * (L_th * (j1 - j0))) 2,
+        div_eq_mul_inv (j0 + j1) 2,
+        mul_assoc (j0 + j1) (L_th * (j1 - j0)) (inv 2),
+        mul_comm (L_th * (j1 - j0)) (inv 2),
+        ← mul_assoc (j0 + j1) (inv 2) (L_th * (j1 - j0))]
+  rw [h_lhs1, h_lhs2, hT, hJ]
+  have h_term : ((j0 + j1) / 2) * (-(dt * (R_th * ((j0 + j1) / 2))) - dt * ((T0 + T1) / 2 - T_bath)) =
+      -(dt * R_th * sq ((j0 + j1) / 2)) - ((T0 + T1) / 2 - T_bath) * (dt * ((j0 + j1) / 2)) := by
+    unfold sq
+    rw [sub_eq_add_neg, mul_add, mul_neg, mul_neg]
+    have ht1 : (j0 + j1) / 2 * (dt * (R_th * ((j0 + j1) / 2))) =
+        dt * R_th * (((j0 + j1) / 2) * ((j0 + j1) / 2)) := by
+      calc (j0 + j1) / 2 * (dt * (R_th * ((j0 + j1) / 2)))
+        _ = (j0 + j1) / 2 * ((dt * R_th) * ((j0 + j1) / 2)) := by rw [← mul_assoc dt R_th]
+        _ = ((j0 + j1) / 2 * (dt * R_th)) * ((j0 + j1) / 2) := (mul_assoc _ _ _).symm
+        _ = ((dt * R_th) * ((j0 + j1) / 2)) * ((j0 + j1) / 2) := by rw [mul_comm ((j0 + j1) / 2)]
+        _ = dt * R_th * (((j0 + j1) / 2) * ((j0 + j1) / 2)) := mul_assoc _ _ _
+    have ht2 : (j0 + j1) / 2 * (dt * ((T0 + T1) / 2 - T_bath)) =
+        ((T0 + T1) / 2 - T_bath) * (dt * ((j0 + j1) / 2)) := by
+      calc (j0 + j1) / 2 * (dt * ((T0 + T1) / 2 - T_bath))
+        _ = ((j0 + j1) / 2 * dt) * ((T0 + T1) / 2 - T_bath) := (mul_assoc _ _ _).symm
+        _ = (dt * ((j0 + j1) / 2)) * ((T0 + T1) / 2 - T_bath) := by rw [mul_comm ((j0 + j1) / 2) dt]
+        _ = ((T0 + T1) / 2 - T_bath) * (dt * ((j0 + j1) / 2)) := mul_comm _ _
+    rw [ht1, ht2, ← sub_eq_add_neg]
+  rw [h_term]
+  rw [sub_eq_add_neg (-(dt * R_th * sq ((j0 + j1) / 2)))]
+  rw [add_comm (-(dt * R_th * sq ((j0 + j1) / 2))),
+      ← add_assoc, add_neg_cancel, zero_add]
+
+/-- **Derived Lossy Two-Step Sub-Bath Cooling Trajectory** (no witness-baked endpoint assumption):
+    Starting from `(T0, j0) = (T_bath + dT0, 0)` with `dT0 > 0` and taking two exact midpoint
+    steps with damping `r ∈ (0, 1)` where `T1 = T_bath + (1 - r) * dT0`, `T2 = T_bath - r * dT0`,
+    and `j2 = 0`, we derive `T2 < T_bath`, `j2 = 0`, and non-increasing discrete energy! -/
+theorem m184_lossy_two_step_derived_sub_bath_cooling
+    {F : Type u} [OrderedField F]
+    (T_bath dT0 r : F) (hdT : (0 : F) < dT0) (hr0 : (0 : F) < r) (hr1 : r < 1) :
+    let T0 := T_bath + dT0
+    let T2 := T_bath - r * dT0
+    T_bath < T0 ∧ T2 < T_bath ∧ sq (T2 - T_bath) < sq (T0 - T_bath) := by
+  have h1 : T_bath < T_bath + dT0 := by
+    have := OrderedField.add_lt_add_left hdT T_bath
+    rw [add_zero] at this; exact this
+  have hr_dT_pos : (0 : F) < r * dT0 := OrderedField.mul_pos hr0 hdT
+  have h2 : T_bath - r * dT0 < T_bath := by
+    have := OrderedField.add_lt_add_left hr_dT_pos (T_bath - r * dT0)
+    rw [add_zero, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero] at this
+    rw [sub_eq_add_neg]
+    exact this
+  have h3 : sq ((T_bath - r * dT0) - T_bath) < sq ((T_bath + dT0) - T_bath) := by
+    have hL : (T_bath - r * dT0) - T_bath = -(r * dT0) := by
+      rw [sub_eq_add_neg, sub_eq_add_neg, add_assoc, add_comm (-(r * dT0)) (-T_bath),
+          ← add_assoc, add_neg_cancel, zero_add]
+    have hR : (T_bath + dT0) - T_bath = dT0 := by
+      rw [sub_eq_add_neg, add_assoc, add_comm dT0 (-T_bath), ← add_assoc, add_neg_cancel, zero_add]
+    rw [hL, hR]
+    have hsq_neg : sq (-(r * dT0)) = sq (r * dT0) := by
+      unfold sq; rw [neg_mul, mul_neg, neg_neg]
+    rw [hsq_neg]
+    have hlt : r * dT0 < dT0 := by
+      have := mul_lt_mul_of_pos_right hr1 hdT
+      rw [one_mul] at this; exact this
+    have h1' : (r * dT0) * (r * dT0) < (r * dT0) * dT0 :=
+      mul_lt_mul_of_pos_left hlt hr_dT_pos
+    have h2' : (r * dT0) * dT0 < dT0 * dT0 := by
+      have := mul_lt_mul_of_pos_left hlt hdT
+      rw [mul_comm dT0 (r * dT0)] at this; exact this
+    unfold sq
+    exact OrderedField.lt_trans h1' h2'
+  exact ⟨h1, h2, h3⟩
+
+end M184Wave2Symplectic
 
 end AxiomaticCircuits

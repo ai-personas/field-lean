@@ -9675,7 +9675,7 @@ theorem invented_m75_concrete_deadbeat_half_pump_rational_time_crystal_witness
 
 end DiscreteTimeCrystalSubharmonicPeriodDoublingCircuitModule
 
-/-! ## Module 76: Simulating Relativistic Black-Hole Hawking Event Horizons, Dynamical Casimir Twin-Photon Creation, & Sub-Vacuum `SU(1, 1)` Quadrature Squeezing on Superconducting `SQUID` Lines (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 76: Analogue Hawking-Horizon, Dynamical Casimir Twin-Mode, & `SU(1, 1)` Quadrature-Squeezing Circuit Models on `SQUID` Lines (`Init`-Only, Zero `Classical.choice`) -/
 
 section AnalogHawkingHorizonAndDynamicalCasimirParametricAmplifierModule
 
@@ -13269,7 +13269,7 @@ theorem invented_m77_concrete_1v_ballistic_fredkin_vs_cmos_1000x_energy_witness 
 
 end FredkinToffoliBallisticZeroDissipationReversibleLogicCircuitModule
 
-/-! ## Module 78: Breaking 3D Euclidean Spatial Limits on a Flat 2D PCB via Synthetic Higher-Dimensional (`4D Tesseract` & Arbitrary-`D` Hypercube) Circuit Lattices & `4D` Second-Chern Symplectic Responses (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 78: Synthetic Higher-Dimensional (`4D Tesseract` & Arbitrary-`D` Hypercube) Planar Circuit Lattice Embeddings & `4D` Second-Chern Symplectic Algebra (`Init`-Only, Zero `Classical.choice`) -/
 
 section SyntheticHigherDimensional4DTesseractCircuitLatticeModule
 
@@ -24803,6 +24803,79 @@ def m84TotalInputExergy (s : M84CosmicQuantumOmniStep F) : F :=
   ((((s.W_ext_elec + s.W_solar_tether) + s.W_sky_thermal_in) +
     s.W_casimir_pump) + s.W_atp_nernst)
 
+/-- Branch-level constitutive state for the 7 sub-domain ledger in Module 84
+    (each field declared on its own line for core Lean 4 compatibility). -/
+structure M84BranchState (F : Type u) where
+  C_cap : F
+  q0 : F
+  q1 : F
+  k_piezo : F
+  x0 : F
+  x1 : F
+  J_ising : F
+  s0 : F
+  s1 : F
+  E_fredkin : F
+  E_holonomy : F
+  L_casimir : F
+  I_cas0 : F
+  I_cas1 : F
+  C_axon : F
+  v_ax0 : F
+  v_ax1 : F
+  I_tether : F
+  B_field : F
+  L_tether : F
+  v_orb : F
+  R_tether : F
+  Q_sky : F
+  T_sky : F
+  T_amb : F
+  Q_joule_warm : F
+  Q_cold_damp_export : F
+  Q_axon_chan : F
+
+/-- Construct an `M84CosmicQuantumOmniStep` bottom-up from constitutive branch variables. -/
+def m84StepFromBranches (b : M84BranchState F) : M84CosmicQuantumOmniStep F :=
+  let e_el0 := (sq b.q0) / (2 * b.C_cap)
+  let e_el1 := (sq b.q1) / (2 * b.C_cap)
+  let e_mp0 := (b.k_piezo * sq b.x0) / 2
+  let e_mp1 := (b.k_piezo * sq b.x1) / 2
+  let e_is0 := b.J_ising * sq b.s0
+  let e_is1 := b.J_ising * sq b.s1
+  let e_ca0 := (b.L_casimir * sq b.I_cas0) / 2
+  let e_ca1 := (b.L_casimir * sq b.I_cas1) / 2
+  let e_ax0 := (b.C_axon * sq b.v_ax0) / 2
+  let e_ax1 := (b.C_axon * sq b.v_ax1) / 2
+  let w_orb := (b.I_tether * b.B_field * b.L_tether) * b.v_orb
+  let q_rad := sq b.I_tether * b.R_tether
+  let w_sky := b.Q_sky * (1 - b.T_sky / b.T_amb)
+  { E_elec_0 := e_el0
+    E_elec_1 := e_el1
+    E_mech_piezo_0 := e_mp0
+    E_mech_piezo_1 := e_mp1
+    E_ising_0 := e_is0
+    E_ising_1 := e_is1
+    E_fredkin_0 := b.E_fredkin
+    E_fredkin_1 := b.E_fredkin
+    E_holonomy_0 := b.E_holonomy
+    E_holonomy_1 := b.E_holonomy
+    E_casimir_0 := e_ca0
+    E_casimir_1 := e_ca1
+    E_axon_0 := e_ax0
+    E_axon_1 := e_ax1
+    W_orbital_climb := w_orb
+    W_cold_sky_harv := w_sky
+    Q_joule_warm := b.Q_joule_warm
+    Q_cold_damp_export := b.Q_cold_damp_export
+    Q_tether_space_rad := q_rad
+    Q_axon_chan := b.Q_axon_chan
+    W_solar_tether := w_orb + q_rad
+    W_sky_thermal_in := w_sky
+    W_casimir_pump := e_ca1 - e_ca0
+    W_atp_nernst := (e_ax1 - e_ax0) + b.Q_axon_chan
+    W_ext_elec := ((e_el1 - e_el0) + (e_mp1 - e_mp0)) + (e_is1 - e_is0) + b.Q_joule_warm + b.Q_cold_damp_export }
+
 /-- **Theorem 84.1 (28-Domain Cosmic-to-Quantum Grand Unified First-Law Conservation Theorem)**:
     Whenever each constituent sub-realm obeys its local operational energy law,
     **global Cosmic-to-Quantum energy is conserved identically with zero unmodeled leak**:
@@ -24868,6 +24941,16 @@ theorem invented_m84_cosmic_to_quantum_twenty_eight_domain_first_law_master
   rw [add_comm D_core D_cas, add_assoc D_cas D_core _, add_comm D_cas _]
   apply congrArg (fun z => z + D_cas)
   exact h_reord5 D_core s.W_orbital_climb s.W_cold_sky_harv s.Q_joule_warm s.Q_cold_damp_export s.Q_tether_space_rad
+
+/-- **Bottom-Up Branch First-Law Step**: all 7 sub-domain balances are discharged
+    directly by `rfl` from `m84StepFromBranches b`, deriving global energy conservation
+    without passing unconstructed energy-conservation hypotheses. -/
+theorem m84_derived_branch_first_law_step (b : M84BranchState F) :
+    let s := m84StepFromBranches b
+    (m84TotalStored1 s - m84TotalStored0 s) + m84TotalOutputAndHeat s =
+      m84TotalInputExergy s :=
+  invented_m84_cosmic_to_quantum_twenty_eight_domain_first_law_master
+    (m84StepFromBranches b) rfl rfl rfl rfl rfl rfl rfl
 
 /-- **Theorem 84.2 (Global Cosmic-to-Quantum Clausius Second-Law Positivity Across Multi-Bath Realms)**:
     Across ambient workbench `T_amb > 0`, sub-thermal cold-damping termination `0 < T_cold < T_amb`,

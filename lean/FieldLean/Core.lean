@@ -1732,7 +1732,9 @@ theorem diode_nonneg_power {i_D : F → F} (hd : IsDriftDiffusionDiode i_D) (v :
     | inr hgt =>
       exact le_of_lt (diode_strict_pos_power hd (ne_of_gt hgt))
 
-/-- Operational Boltzmann exponential axioms (`exp 0 = 1` and strict monotonicity). -/
+/-- Minimal zero-anchored monotone Boltzmann exponential base law (`exp 0 = 1` and strict
+    monotonicity). For the full homomorphic transcendental exponential law `exp(x + y) = exp x * exp y`
+    on the constructive continuum, see `HomomorphicBoltzmannExpLaw` and `realExp` (`ConstructiveAnalysisExp`). -/
 structure BoltzmannExpLaw (exp : F → F) : Prop where
   exp_zero    : exp 0 = 1
   strict_mono : ∀ x y : F, x < y → exp x < exp y
@@ -2560,9 +2562,9 @@ theorem linear_satisfies_nonlinear_ind_law (L : F) :
   · intro i0 i1
     rw [midpoint_quadratic_diff L i1 i0, ← mul_sub L i1 i0, mul_comm ((i1 + i0) / 2) (L * (i1 - i0))]
 
-/-- Operational spin-1/2 paramagnetic / Brillouin-Weiss anhysteretic dipole alignment law `tanh`
-    derived from Curie-Weiss magnetization experiments (`tanh 0 = 0`, strict monotonicity, and
-    saturation bounds `-1 < tanh x < 1`). -/
+/-- Minimal zero-anchored monotone saturating Brillouin-Weiss base law (`tanh 0 = 0`, strict
+    monotonicity, and saturation bounds `-1 < tanh x < 1`). For the full transcendental hyperbolic
+    tangent `realTanh = realSinh / realCosh` on the constructive continuum, see `ConstructiveAnalysisExp`. -/
 structure BrillouinTanhLaw (tanh : F → F) : Prop where
   tanh_zero   : tanh 0 = 0
   strict_mono : ∀ x y : F, x < y → tanh x < tanh y
@@ -22314,7 +22316,7 @@ private theorem p10_m176_eq_zero_or_eq_zero_of_mul_eq_zero {a b : F} (h : a * b 
         _ = inv a * (a * b) := mul_assoc (inv a) a b
         _ = 0 := by rw [h, mul_zero]
 
-private theorem p10_m176_sq_eq_one_iff (r : F) (h : sq r = 1) : r = 1 ∨ r = -(1 : F) := by
+private theorem p10_m176_sq_eq_one_dichotomy (r : F) (h : sq r = 1) : r = 1 ∨ r = -(1 : F) := by
   have hfac : (r - 1) * (r + 1) = 0 := by
     calc (r - 1) * (r + 1)
       _ = (r - 1) * r + (r - 1) * 1 := mul_add (r - 1) r 1
@@ -22440,7 +22442,7 @@ theorem m176_p10_b01_real_rc_midpoint_decay_and_rigidity :
     | zero => exact ne_of_gt OrderedField.zero_lt_one
     | succ k ih => exact mul_ne_zero ih (ne_of_gt (div_pos OrderedField.zero_lt_one h3_pos))
   refine ⟨hr, hsq_r1, hsq_r2, div_pos OrderedField.zero_lt_one (p10_m176_natF_pos 80),
-    h81_lt_9, h1_9_lt_1, ?_, p10_m176_sq_eq_one_iff⟩
+    h81_lt_9, h1_9_lt_1, ?_, p10_m176_sq_eq_one_dichotomy⟩
   intro x0 n hx0
   show sq ((m176_p10_fpow ((1 : F) / 3) n * ((1 : F) / 3)) * x0) <
     sq (m176_p10_fpow ((1 : F) / 3) n * x0)
@@ -23715,7 +23717,7 @@ theorem m176_grand_nonordered_self_sustaining_synthesis :
   have hb05 := m176_p10_b05_piezo_rf_conjugate_rectenna_master (F := F)
   have hb06 := m176_p10_b06_parametric_phase_conjugate_generator_master (F := F)
   dsimp at hb01_rc hb01_rot hb01_inv hb02 hb03_opt hb03_ov hb04 hb05 hb06
-  refine ⟨?_, fun _ _ => p10_m176_sum_sq_eq_zero, p10_m176_sq_eq_one_iff,
+  refine ⟨?_, fun _ _ => p10_m176_sum_sq_eq_zero, p10_m176_sq_eq_one_dichotomy,
     ⟨hb01_rc.2.2.2.2.1, hb01_rc.2.2.2.2.2.1⟩,
     fun Ef Wc Wl hEf hWc hcl =>
       (m176_p10_b03_sealed_box_10mj_ceiling_contrast Ef Wc Wl hEf hWc hcl).1,

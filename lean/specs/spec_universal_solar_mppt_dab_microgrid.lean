@@ -164,5 +164,23 @@ theorem spec_universal_solar_mppt_dab_microgrid_m188_signoff
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_certificate
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_solar_mppt_dab_microgrid_m188_signoff
 
+/-- Concrete unconditional `FieldLeanRat` DAB microgrid operating-point power transfer signoff witness. -/
+theorem spec_universal_solar_mppt_dab_microgrid_concrete_rat_signoff :
+    let v1 : FieldLeanRat := FieldLeanRat.mkRat 400 1 (Nat.succ_pos 0)
+    let v2 : FieldLeanRat := FieldLeanRat.mkRat 48 1 (Nat.succ_pos 0)
+    let nTurns : FieldLeanRat := FieldLeanRat.mkRat 8 1 (Nat.succ_pos 0)
+    let fSw : FieldLeanRat := FieldLeanRat.mkRat 100000 1 (Nat.succ_pos 0)
+    let lLeak : FieldLeanRat := FieldLeanRat.mkRat 1 50000 (Nat.succ_pos 49999)
+    let dPhase : FieldLeanRat := FieldLeanRat.mkRat 1 4 (Nat.succ_pos 3)
+    let two : FieldLeanRat := FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0)
+    let pDab : FieldLeanRat := (nTurns * v1 * v2 * dPhase * (1 - dPhase)) / (two * fSw * lLeak)
+    nTurns * v2 = FieldLeanRat.mkRat 384 1 (Nat.succ_pos 0) ∧
+    (0 : FieldLeanRat) < dPhase ∧
+    dPhase < FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) ∧
+    pDab = FieldLeanRat.mkRat 7200 1 (Nat.succ_pos 0) := by
+  refine ⟨rfl, ?_, ?_, rfl⟩
+  · change Int.lt (0 * 4) (1 * 1); exact Int.NonNeg.mk 0
+  · change Int.lt (1 * 2) (1 * 4); exact Int.NonNeg.mk 1
+
 end M188UniversalIrSpecs
 end AxiomaticCircuits

@@ -178,5 +178,20 @@ theorem spec_universal_biomedical_ecg_ai_soc_m188_signoff
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_biomedical_ecg_ai_soc_certificate
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_biomedical_ecg_ai_soc_m188_signoff
 
+/-- Concrete unconditional `FieldLeanRat` 12-bit SAR-ADC ECG operating-point signoff witness. -/
+theorem spec_universal_biomedical_ecg_ai_soc_concrete_rat_signoff :
+    let vRef : FieldLeanRat := FieldLeanRat.mkRat 1200 1 (Nat.succ_pos 0)
+    let vIn : FieldLeanRat := FieldLeanRat.mkRat 750 1 (Nat.succ_pos 0)
+    let two : FieldLeanRat := FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0)
+    let mid : FieldLeanRat := vRef / two
+    (0 : FieldLeanRat) ≤ vIn ∧ vIn ≤ vRef ∧
+    mid ≤ vIn ∧ vIn ≤ vRef ∧
+    vRef - mid = vRef / two := by
+  refine ⟨Or.inl ?_, Or.inl ?_, Or.inl ?_, Or.inl ?_, rfl⟩
+  · change Int.lt (0 * 1) (750 * 1); exact Int.NonNeg.mk 749
+  · change Int.lt (750 * 1) (1200 * 1); exact Int.NonNeg.mk 449
+  · change Int.lt (600 * 1) (750 * 1); exact Int.NonNeg.mk 149
+  · change Int.lt (750 * 1) (1200 * 1); exact Int.NonNeg.mk 449
+
 end M188UniversalIrSpecs
 end AxiomaticCircuits

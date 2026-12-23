@@ -1,4 +1,6 @@
 import FieldLean.Categorical
+import FieldLean.AlgebraStd
+import FieldLean.UniversalMath
 
 set_option autoImplicit false
 
@@ -4720,7 +4722,7 @@ private theorem p185c_eq_of_mul_right_cancel {F : Type u} [OrderedField F] {a b 
     _ = (b * c) / c := by rw [h]
     _ = b := p185c_mul_div_cancel_right b hc
 
-private theorem p185c_div_eq_iff {F : Type u} [OrderedField F] {a b c : F}
+private theorem p185c_div_eq_of_eq_mul {F : Type u} [OrderedField F] {a b c : F}
     (hb : b ≠ 0) (h : a = c * b) : a / b = c := by
   apply p185c_eq_of_mul_right_cancel hb
   rw [p185c_div_mul_cancel a hb]
@@ -5805,7 +5807,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     rw [p185c_normSq_mul, h_zA_nsq, mul_one]
   have h_ustarA : PA.re / ComplexExt.normSq PA = (7 : F) / 25 := by
     rw [h_PA_nsq, h_PA_eq]
-    exact p185c_div_eq_iff (ne_of_gt h1_pos) (mul_one _).symm
+    exact p185c_div_eq_of_eq_mul (ne_of_gt h1_pos) (mul_one _).symm
   have h_7_lt_25 : (7 : F) < 25 := by
     apply p185c_lt_of_add_pos h18_pos
     change p185c_b1 (p185c_b1 (1 : F)) + p185c_b0 (p185c_b1 (p185c_b0 (p185c_b0 (1 : F)))) =
@@ -5835,7 +5837,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     have hsq0 : sq (0 : F) = 0 := mul_zero 0
     rw [hsq0, mul_zero, zero_add, h_PA_nsq, h_PA_eq]
     have hdiv1 : sq ((24 : F) / 25) / 1 = sq ((24 : F) / 25) :=
-      p185c_div_eq_iff (ne_of_gt h1_pos) (mul_one _).symm
+      p185c_div_eq_of_eq_mul (ne_of_gt h1_pos) (mul_one _).symm
     rw [hdiv1, p185c_sq_div 24 25 h25_ne]
     unfold sq
     rw [h24_24, h25_25]
@@ -5943,7 +5945,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
   have h_ustarB : PB.re / ComplexExt.normSq PB = (125 : F) / 169 := by
     rw [h_PB_re, h_PB_nsq]
     have hnsqB_ne : ((169 : F) / 625) ≠ 0 := ne_of_gt (p185c_div_pos h169_pos h625_pos)
-    apply p185c_div_eq_iff hnsqB_ne
+    apply p185c_div_eq_of_eq_mul hnsqB_ne
     rw [p185c_div_mul_div 125 169 169 625 h169_ne h625_ne]
     apply p185c_div_eq_div_of_mul_eq h25_ne (NonOrderedField.mul_ne_zero h169_ne h625_ne)
     have h5_625_125_25 : (5 : F) * 625 = (125 : F) * 25 := by
@@ -5995,7 +5997,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     rw [p185c_normSq_mul, h_zC_nsq, mul_one]
   have h_ustarC : PC.re / ComplexExt.normSq PC = -((7 : F) / 25) := by
     rw [h_PC_nsq, h_PC_eq]
-    exact p185c_div_eq_iff (ne_of_gt h1_pos) (mul_one _).symm
+    exact p185c_div_eq_of_eq_mul (ne_of_gt h1_pos) (mul_one _).symm
   have h_ustarC_neg : PC.re / ComplexExt.normSq PC < 0 := by
     rw [h_ustarC]
     exact p185c_neg_lt_zero_of_pos (p185c_div_pos h7_pos h25_pos)
@@ -20906,5 +20908,103 @@ end M185PartHEmergentHardwareFirewallsAndMasterSynthesis
 
 
 end M185CategoricalCasimirCohomologyModule
+
+
+/-- Single-object `m177_ECategory` of `2×2` ABCD transfer matrices `m185_PendrySL2 K`. -/
+def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
+  Hom := fun _ _ => m185_PendrySL2 K
+  equiv := fun M1 M2 => M1 = M2
+  id := fun _ => m185_pendryId
+  comp := fun M1 M2 => m185_pendryMul M1 M2
+  equiv_refl := fun _ => rfl
+  equiv_symm := fun h => h.symm
+  equiv_trans := fun h1 h2 => h1.trans h2
+  comp_congr := fun h1 h2 => by rw [h1, h2]
+  id_comp := fun M => by
+    let cr := univNoFToCommRingCore K
+    cases M with | mk a b c d =>
+    unfold m185_pendryMul m185_pendryId; dsimp only
+    change ({ a := cr.add (cr.mul cr.one a) (cr.mul cr.zero c)
+              b := cr.add (cr.mul cr.one b) (cr.mul cr.zero d)
+              c := cr.add (cr.mul cr.zero a) (cr.mul cr.one c)
+              d := cr.add (cr.mul cr.zero b) (cr.mul cr.one d) } : m185_PendrySL2 K) = ⟨a, b, c, d⟩
+    rw [cr.one_mul, AlgebraStd.Ring.zero_mul cr, cr.add_zero,
+        cr.one_mul, AlgebraStd.Ring.zero_mul cr, cr.add_zero,
+        AlgebraStd.Ring.zero_mul cr, cr.one_mul, cr.zero_add,
+        AlgebraStd.Ring.zero_mul cr, cr.one_mul, cr.zero_add]
+  comp_id := fun M => by
+    let cr := univNoFToCommRingCore K
+    cases M with | mk a b c d =>
+    unfold m185_pendryMul m185_pendryId; dsimp only
+    change ({ a := cr.add (cr.mul a cr.one) (cr.mul b cr.zero)
+              b := cr.add (cr.mul a cr.zero) (cr.mul b cr.one)
+              c := cr.add (cr.mul c cr.one) (cr.mul d cr.zero)
+              d := cr.add (cr.mul c cr.zero) (cr.mul d cr.one) } : m185_PendrySL2 K) = ⟨a, b, c, d⟩
+    rw [cr.mul_one, AlgebraStd.Ring.mul_zero cr, cr.add_zero,
+        AlgebraStd.Ring.mul_zero cr, cr.mul_one, cr.zero_add,
+        cr.mul_one, AlgebraStd.Ring.mul_zero cr, cr.add_zero,
+        AlgebraStd.Ring.mul_zero cr, cr.mul_one, cr.zero_add]
+  assoc := fun M1 M2 M3 => by
+    unfold m185_pendryMul; dsimp only
+    have hcell : ∀ x1 x2 y1 y2 z1 z2 w1 w2 : K,
+        (x1 * y1 + x2 * z1) * w1 + (x1 * y2 + x2 * z2) * w2 =
+        x1 * (y1 * w1 + y2 * w2) + x2 * (z1 * w1 + z2 * w2) := by
+      intro x1 x2 y1 y2 z1 z2 w1 w2
+      rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib,
+          NonOrderedField.left_distrib, NonOrderedField.left_distrib,
+          NonOrderedField.mul_assoc, NonOrderedField.mul_assoc,
+          NonOrderedField.mul_assoc, NonOrderedField.mul_assoc,
+          NonOrderedField.add_assoc (x1 * (y1 * w1)),
+          ← NonOrderedField.add_assoc (x2 * (z1 * w1)) (x1 * (y2 * w2)),
+          NonOrderedField.add_comm (x2 * (z1 * w1)) (x1 * (y2 * w2)),
+          NonOrderedField.add_assoc (x1 * (y2 * w2)),
+          ← NonOrderedField.add_assoc (x1 * (y1 * w1))]
+    rw [hcell, hcell, hcell, hcell]
+
+/-- Single-object multiplicative scalar `m177_ECategory` over `K`. -/
+def m185_ScalarMulCat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
+  Hom := fun _ _ => K
+  equiv := fun x y => x = y
+  id := fun _ => 1
+  comp := fun x y => x * y
+  equiv_refl := fun _ => rfl
+  equiv_symm := fun h => h.symm
+  equiv_trans := fun h1 h2 => h1.trans h2
+  comp_congr := fun h1 h2 => by rw [h1, h2]
+  id_comp := fun x => NonOrderedField.one_mul x
+  comp_id := fun x => NonOrderedField.mul_one x
+  assoc := fun x y z => NonOrderedField.mul_assoc x y z
+
+private def p185_det2LHS : AlgebraStd.PolyExpr :=
+  let a1 := AlgebraStd.PolyExpr.var 0; let b1 := .var 1; let c1 := .var 2; let d1 := .var 3
+  let a2 := .var 4; let b2 := .var 5; let c2 := .var 6; let d2 := .var 7
+  .sub (.mul (.add (.mul a1 a2) (.mul b1 c2)) (.add (.mul c1 b2) (.mul d1 d2)))
+       (.mul (.add (.mul a1 b2) (.mul b1 d2)) (.add (.mul c1 a2) (.mul d1 c2)))
+
+private def p185_det2RHS : AlgebraStd.PolyExpr :=
+  let a1 := AlgebraStd.PolyExpr.var 0; let b1 := .var 1; let c1 := .var 2; let d1 := .var 3
+  let a2 := .var 4; let b2 := .var 5; let c2 := .var 6; let d2 := .var 7
+  .mul (.sub (.mul a1 d1) (.mul b1 c1)) (.sub (.mul a2 d2) (.mul b2 c2))
+
+private theorem p185_det2_norm_eq :
+    AlgebraStd.normalizePoly p185_det2LHS = AlgebraStd.normalizePoly p185_det2RHS := rfl
+
+/-- Determinant `m177_EFunctor` from `m185_PendrySL2Cat K` to `m185_ScalarMulCat K`. -/
+def m185_pendryDetFunctor (K : Type u) [NonOrderedField K] :
+    m177_EFunctor (m185_PendrySL2Cat K) (m185_ScalarMulCat K) where
+  obj := fun u => u
+  map := fun M => m185_pendryDet (K := K) M
+  map_congr := fun h => by change m185_pendryDet _ = m185_pendryDet _; rw [h]
+  map_id := fun _ => by
+    let cr := univNoFToCommRingCore K
+    show cr.sub (cr.mul cr.one cr.one) (cr.mul cr.zero cr.zero) = cr.one
+    rw [cr.mul_one, AlgebraStd.Ring.mul_zero cr, cr.sub_def,
+        AlgebraStd.Ring.neg_zero cr, cr.add_zero]
+  map_comp := fun M1 M2 => by
+    let cr := univNoFToCommRingCore K
+    let env : Nat → K := fun i => match i with
+      | 0 => M1.a | 1 => M1.b | 2 => M1.c | 3 => M1.d
+      | 4 => M2.a | 5 => M2.b | 6 => M2.c | _ => M2.d
+    exact AlgebraStd.poly_eq_of_norm_eq cr env p185_det2LHS p185_det2RHS p185_det2_norm_eq
 
 end AxiomaticCircuits

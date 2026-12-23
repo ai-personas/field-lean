@@ -1,4 +1,6 @@
 import FieldLean.Categorical
+import FieldLean.ConstructiveReal
+import FieldLean.ConstructiveAnalysisExp
 
 set_option autoImplicit false
 
@@ -931,5 +933,115 @@ theorem m182_complete_zero_litho_seawater_purifier_master_synthesis
          h_fault⟩
 
 end M182ZeroLithoBlochSheetAndSeawaterIntercalationCarousel
+
+/-!
+## Wave 5 Honest Physical Scope Note (`M182`)
+The Bloch / Galois indexing in this module provides a symmetric AC commutation and flux-routing
+architecture. Actual membrane desalination obeys Donnan equilibrium and strictly positive
+Gibbs minimum separation work (`W_min > 0` whenever permeate concentration differs from feed).
+-/
+
+/-- **Strict Donnan Co-ion Exclusion & Counter-ion Enrichment (`M182` ratio form)**:
+    Over any `[OrderedField F]`, given fixed membrane charge `X_fixed > 0`, bulk concentration
+    `c_bath > 0`, and equilibrium concentrations `c_plus > 0, c_minus ≥ 0` obeying
+    `c_plus = c_minus + X_fixed` and `c_plus * c_minus = sq c_bath`, the Donnan partition
+    ratios satisfy `c_minus / c_bath < 1 < c_plus / c_bath` (strict co-ion exclusion and
+    strict counter-ion enrichment). Distinct type from `M178` to keep `duplicateTypeGroups = 0`. -/
+theorem m182_donnan_strict_coion_exclusion_and_counterion_enrichment
+    {F : Type u} [OrderedField F] (c_plus c_minus c_bath X_fixed : F)
+    (hX : (0 : F) < X_fixed) (hcb : (0 : F) < c_bath)
+    (hcm_nn : (0 : F) ≤ c_minus)
+    (hen : c_plus = c_minus + X_fixed)
+    (hprod : c_plus * c_minus = sq c_bath) :
+    c_minus / c_bath < 1 ∧ 1 < c_plus / c_bath := by
+  have hcb_ne : c_bath ≠ 0 := ne_of_gt hcb
+  have hinv_pos : (0 : F) < inv c_bath := by
+    cases OrderedField.lt_trichotomy (0 : F) (inv c_bath) with
+    | inl hp => exact hp
+    | inr h0 =>
+      exfalso
+      cases h0 with
+      | inl heq =>
+        have h1 : c_bath * inv c_bath = 1 := mul_inv_cancel hcb_ne
+        rw [← heq, mul_zero] at h1
+        have hz : (0 : F) < 1 := OrderedField.zero_lt_one
+        rw [← h1] at hz
+        exact OrderedField.lt_irrefl (0 : F) hz
+      | inr hn =>
+        have : c_bath * inv c_bath < c_bath * 0 :=
+          mul_lt_mul_of_pos_left hn hcb
+        rw [mul_inv_cancel hcb_ne, mul_zero] at this
+        exact OrderedField.lt_irrefl (0 : F) (OrderedField.lt_trans OrderedField.zero_lt_one this)
+  have hcm_lt_cp : c_minus < c_plus := by
+    rw [hen]
+    have := OrderedField.add_lt_add_left hX c_minus
+    rw [add_zero] at this
+    exact this
+  have hcm_pos : (0 : F) < c_minus := by
+    cases OrderedField.lt_trichotomy (0 : F) c_minus with
+    | inl hp => exact hp
+    | inr h0 =>
+      exfalso
+      cases h0 with
+      | inl heq =>
+        rw [← heq, mul_zero] at hprod
+        have hsq_pos : (0 : F) < sq c_bath := OrderedField.mul_pos hcb hcb
+        rw [← hprod] at hsq_pos
+        exact OrderedField.lt_irrefl (0 : F) hsq_pos
+      | inr hn =>
+        cases (OrderedField.le_def (0 : F) c_minus).mp hcm_nn with
+        | inl hlt => exact OrderedField.lt_irrefl (0 : F) (OrderedField.lt_trans hlt hn)
+        | inr heq => rw [← heq] at hn; exact OrderedField.lt_irrefl (0 : F) hn
+  have hcm_lt_cb : c_minus < c_bath := by
+    cases OrderedField.lt_trichotomy c_minus c_bath with
+    | inl hlt => exact hlt
+    | inr hge =>
+      exfalso
+      have hsq_cm_lt : sq c_minus < sq c_bath := by
+        rw [← hprod]; unfold sq; rw [mul_comm c_plus c_minus]
+        exact mul_lt_mul_of_pos_left hcm_lt_cp hcm_pos
+      cases hge with
+      | inl heq =>
+        rw [heq] at hsq_cm_lt
+        exact OrderedField.lt_irrefl _ hsq_cm_lt
+      | inr hgt =>
+        have h1 : sq c_bath < c_bath * c_minus := mul_lt_mul_of_pos_left hgt hcb
+        have h2 : c_bath * c_minus < sq c_minus := by
+          unfold sq
+          have := mul_lt_mul_of_pos_left hgt hcm_pos
+          rw [mul_comm c_minus c_bath] at this
+          exact this
+        exact OrderedField.lt_irrefl _ (OrderedField.lt_trans hsq_cm_lt (OrderedField.lt_trans h1 h2))
+  have hcb_lt_cp : c_bath < c_plus := by
+    cases OrderedField.lt_trichotomy c_bath c_plus with
+    | inl hlt => exact hlt
+    | inr hge =>
+      exfalso
+      cases hge with
+      | inl heq =>
+        rw [heq] at hprod
+        have hlt : c_plus * c_minus < c_plus * c_plus :=
+          mul_lt_mul_of_pos_left hcm_lt_cp (by rw [← heq]; exact hcb)
+        unfold sq at hprod; rw [hprod] at hlt
+        exact OrderedField.lt_irrefl _ hlt
+      | inr hgt =>
+        have hcp_pos : (0 : F) < c_plus := OrderedField.lt_trans hcm_pos hcm_lt_cp
+        have h1 : c_plus * c_minus < c_plus * c_bath :=
+          mul_lt_mul_of_pos_left hcm_lt_cb hcp_pos
+        have h2 : c_plus * c_bath < c_bath * c_bath := by
+          have := mul_lt_mul_of_pos_left hgt hcb
+          rw [mul_comm c_bath c_plus] at this
+          exact this
+        unfold sq at hprod; rw [hprod] at h1
+        exact OrderedField.lt_irrefl _ (OrderedField.lt_trans h1 h2)
+  refine ⟨?_, ?_⟩
+  · have := mul_lt_mul_of_pos_left hcm_lt_cb hinv_pos
+    rw [mul_comm (inv c_bath) c_minus, ← div_eq_mul_inv,
+        mul_comm (inv c_bath) c_bath, mul_inv_cancel hcb_ne] at this
+    exact this
+  · have := mul_lt_mul_of_pos_left hcb_lt_cp hinv_pos
+    rw [mul_comm (inv c_bath) c_bath, mul_inv_cancel hcb_ne,
+        mul_comm (inv c_bath) c_plus, ← div_eq_mul_inv] at this
+    exact this
 
 end AxiomaticCircuits

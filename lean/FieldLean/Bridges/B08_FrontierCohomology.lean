@@ -1,12 +1,7 @@
 import FieldLean.UniversalMath
 import FieldLean.Waves.W04
-import FieldLean.Frontier.M178
 import FieldLean.Frontier.M179
-import FieldLean.Frontier.M180
 import FieldLean.Frontier.M181
-import FieldLean.Frontier.M182
-import FieldLean.Frontier.M183
-import FieldLean.Frontier.M184
 import FieldLean.Frontier.M185
 
 set_option autoImplicit false

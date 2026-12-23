@@ -16698,4 +16698,703 @@ theorem m191_all_twenty_tracks_and_cots_stock_complete_synthesis
 #print axioms m191_m186_sheaf_tellegen_stock_power_balance
 #print axioms m191_all_twenty_tracks_and_cots_stock_complete_synthesis
 
+
+namespace W1A7
+
+/-! ### Part A: Polymorphic Chain Complexes, Setoid Homology & `H₁(ℝℙ²; ℤ) ≅ ℤ/2ℤ` -/
+
+private theorem n_mul_add : ∀ a b c : Nat, a * (b + c) = a * b + a * c
+  | a, b, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.add_succ b c, Nat.mul_succ a (b + c), n_mul_add a b c, Nat.mul_succ a c,
+        Nat.add_assoc (a * b) (a * c) a]
+
+private theorem n_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
+  rw [Nat.mul_comm (a + b) c, n_mul_add c a b, Nat.mul_comm c a, Nat.mul_comm c b]
+
+private theorem n_add_right_cancel : ∀ {a b c : Nat}, a + c = b + c → a = b
+  | _, _, 0, h => h
+  | _, _, _ + 1, h => n_add_right_cancel (Nat.succ.inj h)
+
+private theorem n_add_left_cancel {a b c : Nat} (h : c + a = c + b) : a = b := by
+  rw [Nat.add_comm c a, Nat.add_comm c b] at h
+  exact n_add_right_cancel h
+
+private theorem n_add_sub_cancel (a b : Nat) : (a + b) - b = a := by
+  induction b with
+  | zero => rfl
+  | succ k ih =>
+    rw [Nat.add_succ, Nat.succ_sub_succ_eq_sub, ih]
+
+private theorem n_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
+  | a, b, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.mul_succ (a * b) c, n_mul_assoc a b c, Nat.mul_succ b c, n_mul_add a (b * c) b]
+
+private theorem n_swap_inner (a b c d : Nat) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [Nat.add_assoc a b (c + d), ← Nat.add_assoc b c d, Nat.add_comm b c,
+      Nat.add_assoc c b d, ← Nat.add_assoc a c (b + d)]
+
+private theorem n_sub_zero_eq (a : Nat) : a - 0 = a := rfl
+private theorem n_zero_sub : ∀ a : Nat, 0 - a = 0
+  | 0 => rfl
+  | a + 1 => congrArg Nat.pred (n_zero_sub a)
+
+private theorem n_sub_add_cancel_le : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
+  | a, 0, _ => rfl
+  | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
+  | a + 1, b + 1, h => by
+    have ih := n_sub_add_cancel_le (Nat.le_of_succ_le_succ h)
+    rw [Nat.succ_sub_succ_eq_sub, Nat.add_succ, ih]
+
+private theorem n_le_of_sub_eq_zero : ∀ {a b : Nat}, b - a = 0 → b ≤ a
+  | a, 0, _ => Nat.zero_le a
+  | 0, b + 1, h => by cases h
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ_eq_sub] at h
+    exact Nat.succ_le_succ (n_le_of_sub_eq_zero h)
+
+private theorem n_sub_eq_zero_of_le : ∀ {a b : Nat}, b ≤ a → b - a = 0
+  | _, 0, _ => n_zero_sub _
+  | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ_eq_sub]
+    exact n_sub_eq_zero_of_le (Nat.le_of_succ_le_succ h)
+
+private theorem n_lt_of_sub_eq_succ : ∀ {a b k : Nat}, b - a = k + 1 → b = a + (k + 1)
+  | 0, b, k, h => by rw [Nat.zero_add]; exact h
+  | a + 1, 0, k, h => by
+    rw [n_zero_sub] at h; cases h
+
+  | a + 1, b + 1, k, h => by
+    rw [Nat.succ_sub_succ_eq_sub] at h
+    have ih := n_lt_of_sub_eq_succ h
+    rw [ih, Nat.succ_add]
+
+private theorem i_zero_add (a : Int) : (0 : Int) + a = a := by
+  cases a with
+  | ofNat n => exact congrArg Int.ofNat (Nat.zero_add n)
+  | negSucc n => rfl
+
+private theorem i_add_zero (a : Int) : a + 0 = a := by
+  cases a <;> rfl
+
+private theorem i_add_comm (a b : Int) : a + b = b + a := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.add_comm m n)
+    | negSucc n => rfl
+  | negSucc m =>
+    cases b with
+    | ofNat n => rfl
+    | negSucc n =>
+      change Int.negSucc (Nat.succ (m + n)) = Int.negSucc (Nat.succ (n + m))
+      exact congrArg (fun x => Int.negSucc (Nat.succ x)) (Nat.add_comm m n)
+
+private theorem i_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
+  unfold Int.subNatNat
+  rw [Nat.sub_self n]
+  rfl
+
+private theorem i_add_left_neg (a : Int) : (-a) + a = 0 := by
+  cases a with
+  | ofNat n =>
+    cases n with
+    | zero => rfl
+    | succ k => exact i_subNatNat_self (k + 1)
+  | negSucc n => exact i_subNatNat_self (n + 1)
+
+private theorem i_add_right_neg (a : Int) : a + (-a) = 0 := by
+  rw [i_add_comm, i_add_left_neg]
+
+private theorem i_subNatNat_zero (m : Nat) : Int.subNatNat m 0 = Int.ofNat m := by
+  unfold Int.subNatNat
+  rw [n_zero_sub m]
+  rfl
+
+private theorem i_subNatNat_eq_of_add_eq {m n p q : Nat} (h : m + q = p + n) :
+    Int.subNatNat m n = Int.subNatNat p q := by
+  unfold Int.subNatNat
+  cases hnm : n - m with
+  | zero =>
+    have hle1 : n ≤ m := n_le_of_sub_eq_zero hnm
+    cases hqp : q - p with
+    | zero =>
+      have hle2 : q ≤ p := n_le_of_sub_eq_zero hqp
+      apply congrArg Int.ofNat
+      have he : (m - n) + (n + q) = (p - q) + (n + q) := by
+        rw [← Nat.add_assoc, n_sub_add_cancel_le hle1, Nat.add_comm n q,
+            ← Nat.add_assoc, n_sub_add_cancel_le hle2, h, Nat.add_comm p n]
+      exact n_add_right_cancel he
+    | succ k =>
+      have hq : q = p + (k + 1) := n_lt_of_sub_eq_succ hqp
+      have h2 : p + (m + (k + 1)) = p + n := by
+        rw [← Nat.add_assoc p m (k + 1), Nat.add_comm p m, Nat.add_assoc m p (k + 1), ← hq, h]
+      have hn : m + (k + 1) = n := n_add_left_cancel h2
+      have hbad : (m + (k + 1)) - m = 0 := by rw [hn]; exact hnm
+      have hpos : (m + (k + 1)) - m = k + 1 := by
+        rw [Nat.add_comm m (k + 1), n_add_sub_cancel]
+      rw [hpos] at hbad
+      cases hbad
+  | succ k =>
+    have hn : n = m + (k + 1) := n_lt_of_sub_eq_succ hnm
+    cases hqp : q - p with
+    | zero =>
+      have hle2 : q ≤ p := n_le_of_sub_eq_zero hqp
+      have h2 : m + q = m + (p + (k + 1)) := by
+        rw [h, hn, ← Nat.add_assoc, Nat.add_comm p m, Nat.add_assoc]
+      have hq : q = p + (k + 1) := n_add_left_cancel h2
+      have hbad : (p + (k + 1)) - p = 0 := by rw [← hq]; exact hqp
+      have hpos : (p + (k + 1)) - p = k + 1 := by
+        rw [Nat.add_comm p (k + 1), n_add_sub_cancel]
+      rw [hpos] at hbad
+      cases hbad
+    | succ j =>
+      have hq : q = p + (j + 1) := n_lt_of_sub_eq_succ hqp
+      have h3 : (m + p) + (j + 1) = (m + p) + (k + 1) := by
+        calc (m + p) + (j + 1) = m + (p + (j + 1)) := Nat.add_assoc _ _ _
+          _ = m + q := by rw [← hq]
+          _ = p + n := h
+          _ = p + (m + (k + 1)) := by rw [hn]
+          _ = (p + m) + (k + 1) := (Nat.add_assoc _ _ _).symm
+          _ = (m + p) + (k + 1) := by rw [Nat.add_comm p m]
+      have hjk : j + 1 = k + 1 := n_add_left_cancel h3
+      exact congrArg Int.negSucc (Nat.succ.inj hjk).symm
+
+private theorem i_toSub (a : Int) : ∃ m n : Nat, a = Int.subNatNat m n := by
+  cases a with
+  | ofNat m => exact ⟨m, 0, (i_subNatNat_zero m).symm⟩
+  | negSucc n => exact ⟨0, n + 1, rfl⟩
+
+private theorem i_sub_add_sub (a b c d : Nat) :
+    Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle1 : b ≤ a := n_le_of_sub_eq_zero hab
+    cases hcd : d - c with
+    | zero =>
+      have hle2 : d ≤ c := n_le_of_sub_eq_zero hcd
+      have heq : Int.subNatNat ((a - b) + (c - d)) 0 = Int.subNatNat (a + c) (b + d) :=
+        i_subNatNat_eq_of_add_eq (by
+          rw [Nat.add_zero, n_swap_inner, n_sub_add_cancel_le hle1, n_sub_add_cancel_le hle2])
+      exact (i_subNatNat_zero ((a - b) + (c - d))).symm.trans heq
+    | succ k =>
+      have hd : d = c + (k + 1) := n_lt_of_sub_eq_succ hcd
+      change Int.subNatNat (a - b) (k + 1) = _
+      exact i_subNatNat_eq_of_add_eq (by
+        calc (a - b) + (b + d) = ((a - b) + b) + d := (Nat.add_assoc _ _ _).symm
+          _ = a + (c + (k + 1)) := by rw [n_sub_add_cancel_le hle1, hd]
+          _ = (a + c) + (k + 1) := (Nat.add_assoc _ _ _).symm)
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
+    cases hcd : d - c with
+    | zero =>
+      have hle2 : d ≤ c := n_le_of_sub_eq_zero hcd
+      change Int.subNatNat (c - d) (k + 1) = _
+      exact i_subNatNat_eq_of_add_eq (by
+        calc (c - d) + (b + d) = ((c - d) + d) + b := by
+              rw [Nat.add_comm b d, (Nat.add_assoc _ _ _).symm]
+          _ = c + (a + (k + 1)) := by rw [n_sub_add_cancel_le hle2, hb]
+          _ = (c + a) + (k + 1) := (Nat.add_assoc _ _ _).symm
+          _ = (a + c) + (k + 1) := by rw [Nat.add_comm c a])
+    | succ j =>
+      have hd : d = c + (j + 1) := n_lt_of_sub_eq_succ hcd
+      change Int.negSucc (Nat.succ (k + j)) = _
+      have heq : Int.subNatNat 0 ((k + 1) + (j + 1)) = Int.subNatNat (a + c) (b + d) :=
+        i_subNatNat_eq_of_add_eq (by
+          rw [Nat.zero_add, hb, hd, n_swap_inner])
+      have hl : Int.negSucc (Nat.succ (k + j)) = Int.subNatNat 0 ((k + 1) + (j + 1)) := by
+        have hadd : (k + 1) + (j + 1) = Nat.succ (Nat.succ (k + j)) := by
+          rw [Nat.add_assoc k 1 (j + 1), Nat.add_comm 1 (j + 1), Nat.add_assoc]
+          rfl
+        rw [hadd]
+        rfl
+      exact hl.trans heq
+
+private theorem i_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) := by
+  rcases i_toSub a with ⟨a1, a2, rfl⟩
+  rcases i_toSub b with ⟨b1, b2, rfl⟩
+  rcases i_toSub c with ⟨c1, c2, rfl⟩
+  rw [i_sub_add_sub, i_sub_add_sub, i_sub_add_sub, i_sub_add_sub, Nat.add_assoc, Nat.add_assoc]
+
+private theorem i_mul_comm (a b : Int) : a * b = b * a := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.mul_comm m n)
+    | negSucc n =>
+      change -(Int.ofNat (m * (n + 1))) = -(Int.ofNat ((n + 1) * m))
+      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm m (n + 1))
+  | negSucc m =>
+    cases b with
+    | ofNat n =>
+      change -(Int.ofNat ((m + 1) * n)) = -(Int.ofNat (n * (m + 1)))
+      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm (m + 1) n)
+    | negSucc n =>
+      change Int.ofNat ((m + 1) * (n + 1)) = Int.ofNat ((n + 1) * (m + 1))
+      exact congrArg Int.ofNat (Nat.mul_comm (m + 1) (n + 1))
+
+private theorem i_neg_ofNat_eq_sub (n : Nat) : -(Int.ofNat n) = Int.subNatNat 0 n := by
+  cases n <;> rfl
+
+private theorem i_ofNat_mul_sub (m a b : Nat) :
+    Int.ofNat m * Int.subNatNat a b = Int.subNatNat (m * a) (m * b) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero hab
+    have heq : Int.subNatNat (m * (a - b)) 0 = Int.subNatNat (m * a) (m * b) :=
+      i_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, ← n_mul_add, n_sub_add_cancel_le hle])
+    change Int.ofNat (m * (a - b)) = _
+    exact (i_subNatNat_zero (m * (a - b))).symm.trans heq
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
+    change -(Int.ofNat (m * (k + 1))) = _
+    rw [i_neg_ofNat_eq_sub]
+    exact i_subNatNat_eq_of_add_eq (by rw [Nat.zero_add, hb, n_mul_add])
+
+private theorem i_negSucc_mul_sub (m a b : Nat) :
+    Int.negSucc m * Int.subNatNat a b = Int.subNatNat ((m + 1) * b) ((m + 1) * a) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero hab
+    change -(Int.ofNat ((m + 1) * (a - b))) = _
+    rw [i_neg_ofNat_eq_sub]
+    exact i_subNatNat_eq_of_add_eq (by
+      rw [Nat.zero_add, ← n_mul_add, Nat.add_comm b (a - b), n_sub_add_cancel_le hle])
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
+    change Int.ofNat ((m + 1) * (k + 1)) = _
+    exact (i_subNatNat_zero ((m + 1) * (k + 1))).symm.trans
+      (i_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, hb, n_mul_add (m + 1) a (k + 1), Nat.add_comm ((m + 1) * a) ((m + 1) * (k + 1))]; rfl))
+
+private theorem i_sub_mul_sub (a b c d : Nat) :
+    Int.subNatNat a b * Int.subNatNat c d = Int.subNatNat (a * c + b * d) (a * d + b * c) := by
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero hab
+    have hval : Int.subNatNat a b = Int.ofNat (a - b) := by unfold Int.subNatNat; rw [hab]
+    rw [hval, i_ofNat_mul_sub]
+    exact i_subNatNat_eq_of_add_eq (by
+      calc (a - b) * c + (a * d + b * c)
+        _ = ((a - b) * c + b * c) + a * d := by rw [Nat.add_comm (a * d) (b * c), ← Nat.add_assoc]
+        _ = ((a - b) + b) * c + a * d := by rw [← n_add_mul]
+        _ = a * c + a * d := by rw [n_sub_add_cancel_le hle]
+        _ = a * c + ((a - b) + b) * d := by rw [n_sub_add_cancel_le hle]
+        _ = a * c + ((a - b) * d + b * d) := by rw [n_add_mul]
+        _ = (a * c + b * d) + (a - b) * d := by rw [Nat.add_comm ((a - b) * d) (b * d), ← Nat.add_assoc])
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
+    have hval : Int.subNatNat a b = Int.negSucc k := by unfold Int.subNatNat; rw [hab]
+    rw [hval, i_negSucc_mul_sub]
+    exact i_subNatNat_eq_of_add_eq (by
+      rw [hb, n_add_mul a (k + 1) c, n_add_mul a (k + 1) d]
+      rw [Nat.add_comm (a * c) ((k + 1) * c), ← Nat.add_assoc (a * d) ((k + 1) * c) (a * c),
+          Nat.add_comm ((k + 1) * d) ((a * d + (k + 1) * c) + a * c)]
+      rw [Nat.add_assoc (a * d) ((k + 1) * c) (a * c), Nat.add_comm ((k + 1) * c) (a * c),
+          ← Nat.add_assoc (a * d) (a * c) ((k + 1) * c), Nat.add_comm (a * d) (a * c),
+          Nat.add_assoc (a * c + a * d) ((k + 1) * c) ((k + 1) * d),
+          Nat.add_comm ((k + 1) * c) ((k + 1) * d),
+          ← Nat.add_assoc (a * c + a * d) ((k + 1) * d) ((k + 1) * c),
+          Nat.add_assoc (a * c) (a * d) ((k + 1) * d)])
+
+private theorem i_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
+  rcases i_toSub a with ⟨a1, a2, rfl⟩
+  rcases i_toSub b with ⟨b1, b2, rfl⟩
+  rcases i_toSub c with ⟨c1, c2, rfl⟩
+  rw [i_sub_add_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_add_sub]
+  rw [n_mul_add, n_mul_add, n_mul_add, n_mul_add]
+  exact congr (congrArg Int.subNatNat (n_swap_inner _ _ _ _)) (n_swap_inner _ _ _ _)
+
+private theorem i_mul_assoc (a b c : Int) : (a * b) * c = a * (b * c) := by
+  rcases i_toSub a with ⟨a1, a2, rfl⟩
+  rcases i_toSub b with ⟨b1, b2, rfl⟩
+  rcases i_toSub c with ⟨c1, c2, rfl⟩
+  rw [i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub]
+  apply i_subNatNat_eq_of_add_eq
+  rw [n_add_mul, n_add_mul, n_add_mul, n_add_mul,
+      n_mul_add, n_mul_add, n_mul_add, n_mul_add,
+      n_mul_assoc, n_mul_assoc, n_mul_assoc, n_mul_assoc,
+      n_mul_assoc, n_mul_assoc, n_mul_assoc, n_mul_assoc]
+  rw [n_swap_inner (a1 * (b1 * c1)) (a2 * (b2 * c1)) (a1 * (b2 * c2)) (a2 * (b1 * c2))]
+  rw [n_swap_inner (a1 * (b1 * c2)) (a2 * (b2 * c2)) (a1 * (b2 * c1)) (a2 * (b1 * c1))]
+  rw [Nat.add_comm (a2 * (b2 * c1)) (a2 * (b1 * c2)), Nat.add_comm (a2 * (b1 * c1)) (a2 * (b2 * c2))]
+
+private theorem i_one_mul (a : Int) : (1 : Int) * a = a := by
+  cases a with
+  | ofNat n => exact congrArg Int.ofNat (Nat.one_mul n)
+  | negSucc n => exact congrArg (fun x => -(Int.ofNat x)) (Nat.one_mul (n + 1))
+
+private theorem i_mul_one (a : Int) : a * (1 : Int) = a := by
+  rw [i_mul_comm, i_one_mul]
+
+/-- Zero-axiom commutative ring instance on `Int` (for `ModuleCore` and `ChainComplex`). -/
+def intCommRingCore : m177_CommRingCore Int where
+  zero := 0
+  one := 1
+  add := (· + ·)
+  mul := (· * ·)
+  neg := (-·)
+  sub := fun a b => a + (-b)
+  add_comm := i_add_comm
+  add_assoc := i_add_assoc
+  zero_add := i_zero_add
+  add_zero := i_add_zero
+  add_neg_cancel := i_add_right_neg
+  neg_add_cancel := i_add_left_neg
+  mul_comm := i_mul_comm
+  mul_assoc := i_mul_assoc
+  one_mul := i_one_mul
+  mul_one := i_mul_one
+  left_distrib := i_mul_add
+  right_distrib := fun a b c => by change (a + b) * c = a * c + b * c; rw [i_mul_comm (a + b) c, i_mul_add c a b, i_mul_comm c a, i_mul_comm c b]
+  sub_def := fun _ _ => rfl
+
+/-- Left `R`-module over a commutative ring `m177_CommRingCore R`. -/
+structure ModuleCore {R : Type u} (CR : m177_CommRingCore R) (M : Type v) where
+  zero : M
+  add : M → M → M
+  neg : M → M
+  smul : R → M → M
+  add_assoc : ∀ a b c : M, add (add a b) c = add a (add b c)
+  add_comm : ∀ a b : M, add a b = add b a
+  zero_add : ∀ a : M, add zero a = a
+  add_zero : ∀ a : M, add a zero = a
+  add_neg_cancel : ∀ a : M, add a (neg a) = zero
+  neg_add_cancel : ∀ a : M, add (neg a) a = zero
+  smul_add : ∀ (r : R) (a b : M), smul r (add a b) = add (smul r a) (smul r b)
+  add_smul : ∀ (r s : R) (a : M), smul (CR.add r s) a = add (smul r a) (smul s a)
+  mul_smul : ∀ (r s : R) (a : M), smul (CR.mul r s) a = smul r (smul s a)
+  one_smul : ∀ a : M, smul CR.one a = a
+
+/-- Module subtraction `a - b := a + (-b)`. -/
+def ModuleCore.sub {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) (a b : M) : M :=
+  mod.add a (mod.neg b)
+
+private theorem mod_add_left_cancel {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) {a b c : M} (h : mod.add a b = mod.add a c) : b = c :=
+  calc b
+    _ = mod.add mod.zero b := (mod.zero_add b).symm
+    _ = mod.add (mod.add (mod.neg a) a) b := by rw [mod.neg_add_cancel a]
+    _ = mod.add (mod.neg a) (mod.add a b) := mod.add_assoc _ _ _
+    _ = mod.add (mod.neg a) (mod.add a c) := by rw [h]
+    _ = mod.add (mod.add (mod.neg a) a) c := (mod.add_assoc _ _ _).symm
+    _ = mod.add mod.zero c := by rw [mod.neg_add_cancel a]
+    _ = c := mod.zero_add c
+
+private theorem mod_neg_unique {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) {a b : M} (h : mod.add a b = mod.zero) : b = mod.neg a :=
+  mod_add_left_cancel mod (by rw [h, mod.add_neg_cancel a])
+
+private theorem mod_neg_zero {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) : mod.neg mod.zero = mod.zero :=
+  (mod_neg_unique mod (mod.zero_add mod.zero)).symm
+
+private theorem mod_neg_neg {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) (a : M) : mod.neg (mod.neg a) = a :=
+  (mod_neg_unique mod (mod.neg_add_cancel a)).symm
+
+private theorem mod_add_swap_inner {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) (a b c d : M) :
+    mod.add (mod.add a b) (mod.add c d) = mod.add (mod.add a c) (mod.add b d) := by
+  rw [mod.add_assoc a b (mod.add c d), ← mod.add_assoc b c d, mod.add_comm b c,
+      mod.add_assoc c b d, ← mod.add_assoc a c (mod.add b d)]
+
+private theorem mod_neg_add {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+    (mod : ModuleCore CR M) (a b : M) :
+    mod.neg (mod.add a b) = mod.add (mod.neg a) (mod.neg b) :=
+  (mod_neg_unique mod (by
+    rw [mod_add_swap_inner mod a b (mod.neg a) (mod.neg b),
+        mod.add_neg_cancel a, mod.add_neg_cancel b, mod.zero_add])).symm
+
+/-- Linear map between `R`-modules. -/
+structure LinMap {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+    (mM : ModuleCore CR M) (mN : ModuleCore CR N) where
+  fn : M → N
+  map_add : ∀ a b : M, fn (mM.add a b) = mN.add (fn a) (fn b)
+  map_smul : ∀ (r : R) (a : M), fn (mM.smul r a) = mN.smul r (fn a)
+
+theorem LinMap.map_zero {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+    {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) :
+    f.fn mM.zero = mN.zero :=
+  mod_add_left_cancel mN (a := f.fn mM.zero) (by
+    rw [← f.map_add mM.zero mM.zero, mM.zero_add, mN.add_zero])
+
+theorem LinMap.map_neg {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+    {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) (a : M) :
+    f.fn (mM.neg a) = mN.neg (f.fn a) :=
+  mod_neg_unique mN (by
+    rw [← f.map_add a (mM.neg a), mM.add_neg_cancel a, f.map_zero])
+
+theorem LinMap.map_sub {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+    {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) (a b : M) :
+    f.fn (mM.sub a b) = mN.sub (f.fn a) (f.fn b) := by
+  unfold ModuleCore.sub
+  rw [f.map_add, f.map_neg]
+
+/-- Polymorphic `ℕ`-graded chain complex over `CR : m177_CommRingCore R` with `∂_k ∘ ∂_{k+1} = 0`. -/
+structure ChainComplex {R : Type u} (CR : m177_CommRingCore R) where
+  obj : Nat → Type v
+  mod : ∀ k : Nat, ModuleCore CR (obj k)
+  d : ∀ k : Nat, LinMap (mod (k + 1)) (mod k)
+  d_sq_zero : ∀ (k : Nat) (x : obj (k + 2)), (d k).fn ((d (k + 1)).fn x) = (mod k).zero
+
+/-- Cycles `Z_{k+1} = ker(∂_k)`. -/
+def IsCycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c : C.obj (k + 1)) : Prop :=
+  (C.d k).fn c = (C.mod k).zero
+
+/-- Boundaries `B_{k+1} = im(∂_{k+1})`. -/
+def IsBoundary {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c : C.obj (k + 1)) : Prop :=
+  ∃ b : C.obj (k + 2), (C.d (k + 1)).fn b = c
+
+/-- Every boundary is a cycle (`B_{k+1} ⊆ Z_{k+1}`). -/
+theorem boundary_is_cycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    {c : C.obj (k + 1)} (hb : IsBoundary C k c) : IsCycle C k c := by
+  rcases hb with ⟨b, rfl⟩
+  exact C.d_sq_zero k b
+
+/-- Subtype of `(k+1)`-cycles `Z_{k+1}`. -/
+def Cycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) : Type v :=
+  { c : C.obj (k + 1) // IsCycle C k c }
+
+/-- Zero cycle. -/
+def homologyZero {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
+    Cycle C k :=
+  ⟨(C.mod (k + 1)).zero, (C.d k).map_zero⟩
+
+/-- Sum of cycles. -/
+def homologyAdd {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c1 c2 : Cycle C k) : Cycle C k :=
+  ⟨(C.mod (k + 1)).add c1.1 c2.1, by
+    change (C.d k).fn ((C.mod (k + 1)).add c1.1 c2.1) = (C.mod k).zero
+    rw [(C.d k).map_add, c1.2, c2.2, (C.mod k).zero_add]⟩
+
+/-- Negation of a cycle. -/
+def homologyNeg {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c : Cycle C k) : Cycle C k :=
+  ⟨(C.mod (k + 1)).neg c.1, by
+    change (C.d k).fn ((C.mod (k + 1)).neg c.1) = (C.mod k).zero
+    rw [(C.d k).map_neg, c.2, mod_neg_zero (C.mod k)]⟩
+
+/-- Setoid homology equivalence `c₁ ≈_H c₂ ↔ c₁ - c₂ ∈ im(∂_{k+1})`. -/
+def HomologyRel {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c1 c2 : Cycle C k) : Prop :=
+  ∃ b : C.obj (k + 2), (C.d (k + 1)).fn b = (C.mod (k + 1)).sub c1.1 c2.1
+
+theorem homologyRel_refl {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    (c : Cycle C k) : HomologyRel C k c c :=
+  ⟨(C.mod (k + 2)).zero, by
+    rw [(C.d (k + 1)).map_zero]
+    exact ((C.mod (k + 1)).add_neg_cancel c.1).symm⟩
+
+theorem homologyRel_symm {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    {c1 c2 : Cycle C k} (h : HomologyRel C k c1 c2) : HomologyRel C k c2 c1 := by
+  rcases h with ⟨b, hb⟩
+  refine ⟨(C.mod (k + 2)).neg b, ?_⟩
+  rw [(C.d (k + 1)).map_neg, hb]
+  unfold ModuleCore.sub
+  rw [mod_neg_add (C.mod (k + 1)), mod_neg_neg (C.mod (k + 1)), (C.mod (k + 1)).add_comm]
+
+theorem homologyRel_trans {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+    {c1 c2 c3 : Cycle C k} (h12 : HomologyRel C k c1 c2) (h23 : HomologyRel C k c2 c3) :
+    HomologyRel C k c1 c3 := by
+  rcases h12 with ⟨b1, hb1⟩
+  rcases h23 with ⟨b2, hb2⟩
+  refine ⟨(C.mod (k + 2)).add b1 b2, ?_⟩
+  rw [(C.d (k + 1)).map_add, hb1, hb2]
+  unfold ModuleCore.sub
+  rw [mod_add_swap_inner (C.mod (k + 1)) c1.1 ((C.mod (k + 1)).neg c2.1) c2.1 ((C.mod (k + 1)).neg c3.1)]
+  rw [(C.mod (k + 1)).add_comm c1.1 c2.1, (C.mod (k + 1)).add_assoc c2.1 c1.1 _,
+      ← (C.mod (k + 1)).add_assoc c1.1 ((C.mod (k + 1)).neg c2.1) _,
+      (C.mod (k + 1)).add_comm c1.1 ((C.mod (k + 1)).neg c2.1),
+      (C.mod (k + 1)).add_assoc ((C.mod (k + 1)).neg c2.1) c1.1 _,
+      ← (C.mod (k + 1)).add_assoc c2.1 ((C.mod (k + 1)).neg c2.1) _,
+      (C.mod (k + 1)).add_neg_cancel c2.1, (C.mod (k + 1)).zero_add]
+
+/-- Verified abelian group laws on the setoid homology group `H_{k+1}(C) = Z_{k+1} / ≈_H`. -/
+theorem homology_group_laws {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
+    (∀ a b c : Cycle C k,
+      HomologyRel C k (homologyAdd C k (homologyAdd C k a b) c)
+                      (homologyAdd C k a (homologyAdd C k b c))) ∧
+    (∀ a b : Cycle C k,
+      HomologyRel C k (homologyAdd C k a b) (homologyAdd C k b a)) ∧
+    (∀ a : Cycle C k, HomologyRel C k (homologyAdd C k (homologyZero C k) a) a) ∧
+    (∀ a : Cycle C k, HomologyRel C k (homologyAdd C k a (homologyNeg C k a)) (homologyZero C k)) := by
+  refine ⟨fun a b c => ?_, fun a b => ?_, fun a => ?_, fun a => ?_⟩
+  · have heq : (homologyAdd C k (homologyAdd C k a b) c).1 =
+               (homologyAdd C k a (homologyAdd C k b c)).1 :=
+      (C.mod (k + 1)).add_assoc a.1 b.1 c.1
+    exact ⟨(C.mod (k + 2)).zero, by
+      rw [(C.d (k + 1)).map_zero, heq]
+      exact ((C.mod (k + 1)).add_neg_cancel _).symm⟩
+  · have heq : (homologyAdd C k a b).1 = (homologyAdd C k b a).1 :=
+      (C.mod (k + 1)).add_comm a.1 b.1
+    exact ⟨(C.mod (k + 2)).zero, by
+      rw [(C.d (k + 1)).map_zero, heq]
+      exact ((C.mod (k + 1)).add_neg_cancel _).symm⟩
+  · have heq : (homologyAdd C k (homologyZero C k) a).1 = a.1 :=
+      (C.mod (k + 1)).zero_add a.1
+    exact ⟨(C.mod (k + 2)).zero, by
+      rw [(C.d (k + 1)).map_zero, heq]
+      exact ((C.mod (k + 1)).add_neg_cancel _).symm⟩
+  · have heq : (homologyAdd C k a (homologyNeg C k a)).1 = (homologyZero C k).1 :=
+      (C.mod (k + 1)).add_neg_cancel a.1
+    exact ⟨(C.mod (k + 2)).zero, by
+      rw [(C.d (k + 1)).map_zero, heq]
+      exact ((C.mod (k + 1)).add_neg_cancel _).symm⟩
+
+/-- Chain map `f : C → D` commuting with differentials. -/
+structure ChainHom {R : Type u} {CR : m177_CommRingCore R}
+    (C D : ChainComplex CR) where
+  map : ∀ k : Nat, LinMap (C.mod k) (D.mod k)
+  comm : ∀ (k : Nat) (x : C.obj (k + 1)),
+    (D.d k).fn ((map (k + 1)).fn x) = (map k).fn ((C.d k).fn x)
+
+/-- Induced map on cycles and preservation of homology equivalence (functoriality of `H_k`). -/
+def ChainHom.mapCycle {R : Type u} {CR : m177_CommRingCore R}
+    {C D : ChainComplex CR} (f : ChainHom C D) (k : Nat) (c : Cycle C k) : Cycle D k :=
+  ⟨(f.map (k + 1)).fn c.1, by
+    change (D.d k).fn ((f.map (k + 1)).fn c.1) = (D.mod k).zero
+    rw [f.comm k c.1, c.2, (f.map k).map_zero]⟩
+
+theorem ChainHom.mapCycle_respects_homology {R : Type u} {CR : m177_CommRingCore R}
+    {C D : ChainComplex CR} (f : ChainHom C D) (k : Nat)
+    {c1 c2 : Cycle C k} (h : HomologyRel C k c1 c2) :
+    HomologyRel D k (f.mapCycle k c1) (f.mapCycle k c2) := by
+  rcases h with ⟨b, hb⟩
+  refine ⟨(f.map (k + 2)).fn b, ?_⟩
+  rw [f.comm (k + 1) b, hb, (f.map (k + 1)).map_sub]
+  rfl
+
+-- ---- Concrete RP² Cellular Chain Complex over ℤ: 0 → ℤ →[×2] ℤ →[0] ℤ → 0 ----
+-- Standard CW structure on ℝℙ²: 1 zero-cell, 1 one-cell, 1 two-cell with ∂₂(e²) = 2 e¹, ∂₁(e¹) = 0.
+
+def intModuleCore : ModuleCore intCommRingCore Int where
+  zero := 0
+  add := (· + ·)
+  neg := (-·)
+  smul := (· * ·)
+  add_assoc := i_add_assoc
+  add_comm := i_add_comm
+  zero_add := i_zero_add
+  add_zero := i_add_zero
+  add_neg_cancel := i_add_right_neg
+  neg_add_cancel := i_add_left_neg
+  smul_add := i_mul_add
+  add_smul := fun r s a => by change (r + s) * a = r * a + s * a; rw [i_mul_comm (r + s) a, i_mul_add a r s, i_mul_comm a r, i_mul_comm a s]
+  mul_smul := i_mul_assoc
+  one_smul := i_one_mul
+
+def rp2_d2_fn (c2 : Int) : Int := c2 + c2
+
+def rp2_d1_lin : LinMap intModuleCore intModuleCore where
+  fn := fun _ => 0
+  map_add := fun _ _ => rfl
+  map_smul := fun r _ => (Int.mul_zero r).symm
+
+def rp2_d2_lin : LinMap intModuleCore intModuleCore where
+  fn := rp2_d2_fn
+  map_add := fun a b => by
+    change (a + b) + (a + b) = (a + a) + (b + b)
+    rw [i_add_assoc a b (a + b), ← i_add_assoc b a b, i_add_comm b a,
+        i_add_assoc a b b, ← i_add_assoc a a (b + b)]
+  map_smul := fun r a => by
+    change r * a + r * a = r * (a + a)
+    exact (i_mul_add r a a).symm
+
+def rp2_zero_lin : LinMap intModuleCore intModuleCore := rp2_d1_lin
+
+/-- Minimal CW chain complex for `ℝℙ²` over `ℤ`: `C₀ = ℤ`, `C₁ = ℤ`, `C₂ = ℤ`, `∂₂ = ×2`, `∂₁ = 0`. -/
+def rp2ChainComplex : ChainComplex intCommRingCore where
+  obj := fun _ => Int
+  mod := fun _ => intModuleCore
+  d := fun k => match k with
+    | 0 => rp2_d1_lin
+    | 1 => rp2_d2_lin
+    | _ + 2 => rp2_zero_lin
+  d_sq_zero := fun k _ => match k with
+    | 0 => rfl
+    | 1 => rfl
+    | _ + 2 => rfl
+
+/-- Generating equatorial 1-cycle `γ = 1 ∈ C₁(ℝℙ²; ℤ)`. -/
+def rp2Gamma : Int := 1
+
+/-- Cap 2-cell witness `e² = 1 ∈ C₂(ℝℙ²; ℤ)` whose boundary is `∂₂(e²) = 2 • γ`. -/
+def rp2CapWitness : Int := 1
+
+theorem rp2Gamma_is_cycle : IsCycle rp2ChainComplex 0 rp2Gamma := rfl
+
+private def natParity : Nat → Bool
+  | 0 => false
+  | 1 => true
+  | n + 2 => natParity n
+
+private theorem natParity_double : ∀ n : Nat, natParity (n + n) = false
+  | 0 => rfl
+  | m + 1 => by
+    have h : (m + 1) + (m + 1) = (m + m) + 2 := by
+      rw [Nat.add_assoc m 1 (m + 1), Nat.add_comm 1 (m + 1), ← Nat.add_assoc m m 2]
+    rw [h]
+    exact natParity_double m
+
+private theorem natParity_double_succ : ∀ m : Nat, natParity (m + m + 1) = true
+  | 0 => rfl
+  | k + 1 => by
+    have hh : (k + 1) + (k + 1) + 1 = (k + k + 1) + 2 := by
+      rw [Nat.add_assoc k 1 (k + 1), Nat.add_comm 1 (k + 1), ← Nat.add_assoc k k 2,
+          Nat.add_assoc (k + k) 2 1, Nat.add_comm 2 1, ← Nat.add_assoc (k + k) 1 2]
+    rw [hh]
+    exact natParity_double_succ k
+
+private def intParity : Int → Bool
+  | .ofNat n => natParity n
+  | .negSucc n => Bool.not (natParity n)
+
+private theorem int_double_ne_one (c2 : Int) : c2 + c2 ≠ (1 : Int) := by
+  intro h
+  have hp : intParity (c2 + c2) = intParity (1 : Int) := congrArg intParity h
+  cases c2 with
+  | ofNat n =>
+    have : intParity (Int.ofNat n + Int.ofNat n) = false := natParity_double n
+    rw [this] at hp
+    cases hp
+  | negSucc n =>
+    have : intParity (Int.negSucc n + Int.negSucc n) = false := by
+      have hsum : Int.negSucc n + Int.negSucc n = Int.negSucc (n + n + 1) := rfl
+      rw [hsum]
+      change Bool.not (natParity (n + n + 1)) = false
+      rw [natParity_double_succ n]
+      rfl
+    rw [this] at hp
+    cases hp
+
+theorem rp2_gamma_not_boundary : ¬ IsBoundary rp2ChainComplex 0 rp2Gamma := by
+  rintro ⟨c2, hc2⟩
+  exact int_double_ne_one c2 hc2
+
+/-- Cycle subtype element `[γ] ∈ Z₁(ℝℙ²; ℤ)`. -/
+def rp2GammaCycle : Cycle rp2ChainComplex 0 := ⟨rp2Gamma, rp2Gamma_is_cycle⟩
+
+/-- **Main Theorem — True Order-2 Torsion in `H₁(ℝℙ²; ℤ)`**:
+    `2 • [γ] = 0` AND `[γ] ≠ 0` in the setoid homology group `H₁(ℝℙ²; ℤ)`. -/
+theorem rp2_H1_order2_torsion :
+    HomologyRel rp2ChainComplex 0
+      (homologyAdd rp2ChainComplex 0 rp2GammaCycle rp2GammaCycle)
+      (homologyZero rp2ChainComplex 0) ∧
+    ¬ HomologyRel rp2ChainComplex 0 rp2GammaCycle (homologyZero rp2ChainComplex 0) := by
+  constructor
+  · exact ⟨rp2CapWitness, rfl⟩
+  · rintro ⟨c2, hc2⟩
+    exact rp2_gamma_not_boundary ⟨c2, hc2⟩
+
+end W1A7
+
 end AxiomaticCircuits

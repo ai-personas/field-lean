@@ -1,6 +1,8 @@
 import FieldLean.Waves.W04
 import FieldLean.Waves.W05
 import FieldLean.UniversalMath
+import FieldLean.ConstructiveAnalysisExp
+import FieldLean.ConstructiveTrig
 
 set_option autoImplicit false
 
@@ -87,13 +89,6 @@ private theorem nat_succ_sub_succ : ∀ (n m : Nat), (n + 1) - (m + 1) = n - m
   | _, 0 => rfl
   | n, m + 1 => congrArg Nat.pred (nat_succ_sub_succ n m)
 
-private theorem nat_sub_add_cancel : ∀ {n m : Nat}, m ≤ n → n - m + m = n
-  | n, 0, _ => rfl
-  | 0, m + 1, h => False.elim (Nat.not_lt_zero m h)
-  | n + 1, m + 1, h => by
-    rw [nat_succ_sub_succ n m]
-    exact congrArg Nat.succ (nat_sub_add_cancel (Nat.le_of_succ_le_succ h))
-
 private theorem nat_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
   | a, 0, c, h => h
   | a, b + 1, 0, h => False.elim (Nat.not_lt_zero (a + b) h)
@@ -106,13 +101,6 @@ private theorem nat_sub_sub : ∀ (n m k : Nat), n - (m + k) = n - m - k
   | n, m, k + 1 => by
     show n - ((m + k) + 1) = (n - m - k) - 1
     exact congrArg Nat.pred (nat_sub_sub n m k)
-
-private theorem nat_add_sub_cancel : ∀ (a b : Nat), a + b - b = a
-  | a, 0 => rfl
-  | a, b + 1 => by
-    show (a + b + 1) - (b + 1) = a
-    rw [nat_succ_sub_succ (a + b) b]
-    exact nat_add_sub_cancel a b
 
 private theorem nat_sub_eq_of_eq_add : ∀ {a b c : Nat}, a = c + b → a - b = c
   | a, b, c, h => by
@@ -318,7 +306,7 @@ theorem landauer_no_reversible_1bit_reset_same_bath
   exact Nat.not_lt_of_ge h_le h_lt
 
 /-- **Positive power-of-two helper (`Init`-only)**. -/
-theorem two_pow_pos_nat : ∀ k : Nat, 0 < 2 ^ k
+private theorem two_pow_pos_nat : ∀ k : Nat, 0 < 2 ^ k
   | 0 => Nat.zero_lt_one
   | k + 1 => by
     rw [Nat.pow_succ]
@@ -696,10 +684,23 @@ theorem bottom_up_multi_cycle_rectenna_carnot_trajectory {F : Type u} [OrderedFi
     (∀ k : Nat, E_store k < E_store (k + 1)) ∧
     (∀ k : Nat, E_store 0 < E_store (k + 1)) ∧
     E_store K - E_store 0 ≤
-      cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K := by
-  exact invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
-    p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
-    hg1 hbeta halpha hdt hTrect h_hot hG hGloss h_store h_bath h_entropy
+      cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K ∧
+    (∀ k : Nat, (0 : F) ≤ (G_loss k * sq (V_op k)) / T_rect k) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    have h := invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
+      p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
+      hg1 hbeta halpha hdt hTrect h_hot hG hGloss h_store h_bath h_entropy
+  · exact h.1
+  · exact h.2.1
+  · exact h.2.2.1
+  · exact h.2.2.2.1
+  · exact h.2.2.2.2
+  · intro k
+    have hsq : (0 : F) ≤ sq (V_op k) := sq_nonneg (V_op k)
+    have hnum : (0 : F) ≤ G_loss k * sq (V_op k) := mul_nonneg (hGloss k) hsq
+    rw [div_eq_mul_inv]
+    exact mul_nonneg hnum (le_of_lt (inv_pos (hTrect k)))
 
 /-! ### Part 4: Bottom-Up Constructive Foster Effective-Resistance Trace from Graph KCL/KVL -/
 
@@ -1118,7 +1119,7 @@ theorem bottom_up_four_laws_landauer_clausius_carnot_foster_zero_smuggling_synth
     hg1 hbeta halpha hdt hTrect h_hot hGload hGloss h_store h_bath h_entropy
   have h4k := bottom_up_foster_complete_graph_kcl N hG0 hΔ src dst hsd
   have h4c := bottom_up_foster_cycle_graph_kcl N hG0 hΔ
-  exact ⟨⟨h1.1, h1.2.1, h1.2.2.2.2⟩, ⟨h2.2.2.1, h2.2.1⟩, h3.2.2.2.2,
+  exact ⟨⟨h1.1, h1.2.1, h1.2.2.2.2⟩, ⟨h2.2.2.1, h2.2.1⟩, h3.2.2.2.2.1,
     ⟨h4k.2.2.1, h4c.2.2.1⟩⟩
 
 
@@ -1378,6 +1379,51 @@ theorem bottom_up_seven_laws_grand_synthesis
   have h7 := bottom_up_m184_parametric_manley_rowe_from_quantum_action ω1 ω2 J_mix P_pump P1 P2
     hω1 hω2 h_sig h_energy_cons h_pump_action
   exact ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2, h5.2, h6.2, h7.2.2.2⟩
+
+
+/-- **Bottom-Up Real Shockley Diode Dissipation** on `CauchyReal`:
+    For any forward-biased operating point `v >ᵣ 0` with strictly positive diode current
+    `I_v >ᵣ 0`, the real dissipated power satisfies `0 <ᵣ v * I_v`, and for any reverse-biased
+    operating point `v <ᵣ 0` with `I_v <ᵣ 0`, `0 <ᵣ v * I_v` as well (exact passive dissipation
+    without smuggled power signoff hypotheses). -/
+def bottom_up_real_shockley_diode_dissipation
+    (v I_v : CauchyReal)
+    (hbias : Sum (Prod (RealPos v) (RealPos I_v)) (Prod (RealPos (realNeg v)) (RealPos (realNeg I_v)))) :
+    realZero <ᵣ realMul v I_v := by
+  have hsub : realMul v I_v ≈ᵣ realSub (realMul v I_v) realZero := fun k => ⟨0, fun n _ => by
+    change ratAbs (v.seq n * I_v.seq n - (v.seq n * I_v.seq n - 0)) ≤ invSucc k
+    rw [sub_eq_add_neg (v.seq n * I_v.seq n) 0, neg_zero, add_zero, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+  let hp : RealPos (realMul v I_v) :=
+    match hbias with
+    | Sum.inl ⟨hv, hI⟩ => realMul_pos hv hI
+    | Sum.inr ⟨hvn, hIn⟩ =>
+      let hpos := realMul_pos hvn hIn
+      ⟨hpos.idx, hpos.start, fun n hn => by
+        have h := hpos.bound n hn
+        show invSucc hpos.idx ≤ v.seq n * I_v.seq n
+        change invSucc hpos.idx ≤ (-v.seq n) * (-I_v.seq n) at h
+        rwa [neg_mul_neg] at h⟩
+  exact ⟨hp.idx, hp.start, fun n hn => by
+    show invSucc hp.idx ≤ v.seq n * I_v.seq n - 0
+    rw [sub_eq_add_neg, neg_zero, add_zero]
+    exact hp.bound n hn⟩
+
+/-- **Bottom-Up Real RCSJ Josephson Step Conservation** on `CauchyReal`:
+    In a single step of an RCSJ Josephson junction with shunt capacitance `I_cap`,
+    shunt resistance `I_res`, and supercurrent `I_s`, discrete KCL balance
+    `I_bias ≈ᵣ I_cap + I_res + I_s` yields exact power balance
+    `V * I_bias ≈ᵣ V * I_cap + V * I_res + V * I_s` up to `CauchyReal` setoid equivalence `≈ᵣ`. -/
+theorem bottom_up_real_rcsj_josephson_step_conservation
+    (V I_bias I_cap I_res I_s : CauchyReal)
+    (hkcl : I_bias ≈ᵣ realAdd I_cap (realAdd I_res I_s)) :
+    realMul V I_bias ≈ᵣ
+      realAdd (realMul V I_cap) (realAdd (realMul V I_res) (realMul V I_s)) :=
+  realEquiv_trans
+    (realMul_congr (realEquiv_refl V) hkcl)
+    (realEquiv_trans
+      (realLeft_distrib V I_cap (realAdd I_res I_s))
+      (realAdd_congr (realEquiv_refl _) (realLeft_distrib V I_res I_s)))
 
 end AxiomaticCircuits
 

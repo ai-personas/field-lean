@@ -93,7 +93,7 @@ private theorem m56_mul_le_mul_of_nonneg_right {a b c : F} (hab : a ≤ b) (hc :
   rw [mul_comm a c, mul_comm b c]
   exact m56_mul_le_mul_of_nonneg_left hab hc
 
-theorem m56_inv_le_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) :
+private theorem m56_inv_le_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) :
     inv b ≤ inv a := by
   have hb : (0 : F) < b := by
     cases (le_iff_lt_or_eq a b).mp hab with
@@ -3718,7 +3718,7 @@ theorem invented_unified_everyday_hardware_system_conservation_and_safety
 
 end ZeroVoltageSoftSwitchingAndHardwareCatalogModule
 
-/-! ## Module 61: Breaking the LTI Bode–Fano / Chu Broadband Small-Antenna & Piezo Matching Limit via Synchronous Zero-Loss Polarity-Inverting Switched-Inductor (`PISI`) Direct Antenna Modulation (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 61: Time-Varying Switched-Inductor (`PISI`) Direct Antenna Modulation Beyond Static LTI Bode–Fano / Chu Matching Assumptions (`Init`-Only, Zero `Classical.choice`) -/
 
 section TimeSwitchedBodeFanoBroadbandMatchingBreakthroughModule
 
@@ -5144,7 +5144,7 @@ theorem invented_pisi_radiating_symbol_hold_and_efficiency_breakthrough
 
 end TimeSwitchedBodeFanoBroadbandMatchingBreakthroughModule
 
-/-! ## Module 62: Breaking Magnet-Required Non-Reciprocity & the Reciprocal `3-dB` Duplexer Loss Barrier via Spatiotemporally Commutated `N`-Path Switched-Capacitor CMOS Gyrators, Isolators, & `0-dB` Circulators (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 62: Magnetless Non-Reciprocal `N`-Path Switched-Capacitor CMOS Gyrators, Isolators, & Idealized `0-dB` Circulators via Spatiotemporal Commutation (`Init`-Only, Zero `Classical.choice`) -/
 
 section MagnetFreeCommutatedNPathNonReciprocalCirculatorModule
 
@@ -6595,7 +6595,7 @@ theorem m62_circulator_lossless_and_gyrator_bridge_nof
 
 end MagnetFreeCommutatedNPathNonReciprocalCirculatorModule
 
-/-! ## Module 63: Breaking "No Fuel-Free Electricity in Complete Nighttime Darkness" via `8–13 μm` Atmospheric-Window Radiative Cold-Sky (`3 K`) Sub-Ambient Thermoelectric & Thermoradiative Power Engines (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 63: Nighttime `8–13 μm` Atmospheric-Window Radiative Cold-Sky (`3 K`) Sub-Ambient Thermoelectric & Thermoradiative Energy-Harvesting Models (`Init`-Only, Zero `Classical.choice`) -/
 
 section FuelFreeRadiativeColdSkyNighttimePowerEngineModule
 
@@ -8614,7 +8614,7 @@ theorem invented_nighttime_cold_sky_supercapacitor_dark_charging_conservation
 
 end FuelFreeRadiativeColdSkyNighttimePowerEngineModule
 
-/-! ## Module 64: Breaking the `300 K` Room-Temperature `k_B T_amb` Thermal Noise Floor on a Warm Workbench via Lossless Wave-Port / Capacitive-Feedback Cold Damping (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 64: Effective Mode-Temperature Reduction (`T_eff < T_amb`) via Lossless Wave-Port / Capacitive-Feedback Cold Damping (No Violation of Equilibrium Fluctuation-Dissipation / Second Law) (`Init`-Only, Zero `Classical.choice`) -/
 
 section SubThermalNoiseParametricColdDampingCoolingModule
 
@@ -10330,7 +10330,7 @@ theorem invented_active_benchtop_cold_damper_dc_bias_second_law_closure {Omega :
 
 end SubThermalNoiseParametricColdDampingCoolingModule
 
-/-! ## Module 65: Breaking "Switch-Free, Transformer-Free, Common-Ground Passive Networks Cannot Multiply DC Step Voltage Above `2 V_in`" via Tapered Guillemin `LC` Electromagnetic Tsunami-Whip Cascades (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 65: Passive Tapered Guillemin `LC` Step-Voltage Multiplication Above `2 V_in` in Switch-Free, Transformer-Free, Common-Ground Resonant Cascades (`Init`-Only, Zero `Classical.choice`) -/
 
 section OverUnityVoltageGainPassiveTransformerlessResonantBoostModule
 
@@ -12177,9 +12177,83 @@ private theorem m65_sub_add_sub_comm' (a b c d : F) :
     (a + c) - (b + d) = (a - b) + (c - d) :=
   (sub_add_sub_comm a b c d).symm
 
+
+/-- Concrete `3`-node, `4`-branch directed graph for the two-stage grounded `LC` ladder
+    (nodes: `0 = GND`, `1 = v1`, `2 = v2`; branches: `0 = L1 (0→1)`, `1 = C1 (1→0)`,
+     `2 = L2 (1→2)`, `3 = C2 (2→0)`). Uses explicit `Nat.zero_lt_succ`/`Nat.succ_lt_succ`
+    proofs and `match e.val` so it depends on **zero axioms**. -/
+def m65_twoStageLCGraph : CircuitGraph 3 4 where
+  src := fun e =>
+    match e.val with
+    | 0 => ⟨0, Nat.zero_lt_succ 2⟩
+    | 1 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    | 2 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    | _ => ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩
+  dst := fun e =>
+    match e.val with
+    | 0 => ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+    | 1 => ⟨0, Nat.zero_lt_succ 2⟩
+    | 2 => ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩
+    | _ => ⟨0, Nat.zero_lt_succ 2⟩
+
+/-- Branch-current vector on `m65_twoStageLCGraph` carrying `(iL1, iC1, iL2, iC2)`. -/
+def m65_twoStageLCBranchCurrents (iL1 iC1 iL2 iC2 : F) : Fin 4 → F := fun e =>
+  match e.val with
+  | 0 => iL1
+  | 1 => iC1
+  | 2 => iL2
+  | _ => iC2
+
+/-- Zero-axiom KCL & Tellegen energy-balance certificate on `m65_twoStageLCGraph`:
+    matching node currents satisfy `divergence m65_twoStageLCGraph i v = 0` at every node
+    `v : Fin 3`, and the discrete Green-Gauss inner product vanishes identically. -/
+theorem m65_two_stage_lc_graph_kcl_and_energy (iL1 iL2 : F) :
+    let i := m65_twoStageLCBranchCurrents iL1 (iL1 - iL2) iL2 iL2
+    (∀ v : Fin 3, divergence m65_twoStageLCGraph i v = 0) ∧
+    (∀ phi : Fin 3 → F, dot (coboundary m65_twoStageLCGraph phi) i = 0) := by
+  intro i
+  have hzs : ∀ a : F, (0 : F) - a = -a := fun a => by rw [sub_eq_add_neg, zero_add]
+  have h_kcl : ∀ v : Fin 3, divergence m65_twoStageLCGraph i v = 0 := by
+    intro v
+    rcases v with ⟨val, isLt⟩
+    cases val with
+    | zero =>
+      show ((((0 : F) + (iL1 - 0)) + (0 - (iL1 - iL2))) + (0 - 0)) + (0 - iL2) = 0
+      rw [zero_add, sub_zero, sub_self, add_zero, hzs, hzs,
+          sub_eq_add_neg iL1 iL2, neg_add iL1 (-iL2), neg_neg iL2,
+          ← add_assoc iL1 (-iL1) iL2, add_neg_cancel iL1, zero_add,
+          ← sub_eq_add_neg iL2 iL2, sub_self]
+    | succ val1 =>
+      cases val1 with
+      | zero =>
+        show ((((0 : F) + (0 - iL1)) + ((iL1 - iL2) - 0)) + (iL2 - 0)) + (0 - 0) = 0
+        rw [zero_add, hzs, sub_zero, sub_zero, sub_self, add_zero,
+            add_assoc (-iL1) (iL1 - iL2) iL2,
+            sub_add_cancel iL1 iL2, neg_add_cancel]
+      | succ val2 =>
+        cases val2 with
+        | zero =>
+          show ((((0 : F) + (0 - 0)) + (0 - 0)) + (0 - iL2)) + (iL2 - 0) = 0
+          rw [zero_add, sub_self, add_zero, zero_add, hzs, sub_zero, neg_add_cancel]
+        | succ k =>
+          exact False.elim
+            (Nat.not_lt_zero k
+              (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ isLt))))
+  refine ⟨h_kcl, ?_⟩
+  intro phi
+  rw [discrete_green_gauss m65_twoStageLCGraph phi i]
+  unfold dot
+  show (((0 : F) + phi ⟨0, Nat.zero_lt_succ 2⟩ * divergence m65_twoStageLCGraph i ⟨0, Nat.zero_lt_succ 2⟩) +
+        phi ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * divergence m65_twoStageLCGraph i ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩) +
+        phi ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩ * divergence m65_twoStageLCGraph i ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩ = 0
+  rw [h_kcl ⟨0, Nat.zero_lt_succ 2⟩,
+      h_kcl ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩,
+      h_kcl ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩,
+      mul_zero, mul_zero, mul_zero, add_zero, add_zero, add_zero]
+
 end OverUnityVoltageGainPassiveTransformerlessResonantBoostModule
 
-/-! ## Module 66: Breaking Distance-Dependent Wireless Power Collapse via Unbroken Parity-Time (`PT`) Symmetric Self-Tuning Coupled Resonators -/
+/-! ## Module 66: Distance-Invariant Transfer Efficiency Regime in Unbroken Parity-Time (`PT`) Symmetric Self-Tuning Coupled Resonators -/
 
 section ParityTimeSymmetricWirelessPowerConstantEfficiencyModule
 
@@ -13777,7 +13851,7 @@ theorem invented_pt_instantaneous_reactive_energy_exchange_and_kvl_synthesis
 
 end ParityTimeSymmetricWirelessPowerConstantEfficiencyModule
 
-/-! ## Module 67: Breaking Foster's 1924 Reactance Slope Limit (`dX/dω > 0`) via Lyapunov-Stable Cross-Coupled Linvill-NIC Non-Foster Negative Capacitance & Negative Inductance (`Init`-Only, Zero `Classical.choice`) -/
+/-! ## Module 67: Active Negative Reactance Slope (`dX/dω < 0`) via Lyapunov-Stable Cross-Coupled Linvill-NIC Non-Foster Networks (Outside Passive Foster Assumptions) (`Init`-Only, Zero `Classical.choice`) -/
 
 section ActiveNonFosterNegativeCapacitanceBroadbandErasureModule
 
@@ -15274,7 +15348,7 @@ theorem invented_nonfoster_multi_step_dc_rail_trajectory_conservation
 
 end ActiveNonFosterNegativeCapacitanceBroadbandErasureModule
 
-/-! ## Module 68: Breaking Wave Phase-Lag, Stopband Cutoffs, & Evanescent Sub-Wavelength Decay via Gapless `CRLH` Negative-Index Metamaterials & Pendry's Discrete `SL(2, F)` Flat Superlens -/
+/-! ## Module 68: Negative Phase Velocity, Balanced Bandgap Closure, & Evanescent Amplification in Gapless `CRLH` Metamaterials & Pendry's Discrete `SL(2, F)` Flat Superlens -/
 
 section SubWavelengthMetamaterialNegativeIndexSuperlensModule
 
@@ -17110,7 +17184,7 @@ theorem m68_pendry_rh_lh_inverse_sl2_nof
 
 end SubWavelengthMetamaterialNegativeIndexSuperlensModule
 
-/-! ## Module 69: Breaking the Always-On Wake-Up Receiver Standby-Power Barrier via Zero-Quiescent-Current Passive Walsh–Hadamard Charge-Domain Code Correlators -/
+/-! ## Module 69: Zero-Quiescent-Current Passive Walsh–Hadamard Charge-Domain Code Correlators for Ultra-Low-Standby Wake-Up Receivers -/
 
 section ZeroQuiescentPowerSubMicrowattWakeUpCorrelatorModule
 

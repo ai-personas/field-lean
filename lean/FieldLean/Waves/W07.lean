@@ -4092,6 +4092,610 @@ theorem m167_two_port_nonreciprocal_lyapunov_exact_solution
     exact h4Swap _ _ _ _
   exact ⟨hEq22, hEq12, hEq11⟩
 
+-- Wave-5 Derived 2x2 Sylvester–Lyapunov Matrix Equation & Uniqueness
+
+structure M167Mat2 (F : Type u) where
+  a11 : F
+  a12 : F
+  a21 : F
+  a22 : F
+
+def m167_mat2Mul {F : Type u} [OrderedField F] (A B : M167Mat2 F) : M167Mat2 F :=
+  ⟨A.a11 * B.a11 + A.a12 * B.a21, A.a11 * B.a12 + A.a12 * B.a22,
+   A.a21 * B.a11 + A.a22 * B.a21, A.a21 * B.a12 + A.a22 * B.a22⟩
+
+def m167_mat2Transpose {F : Type u} (A : M167Mat2 F) : M167Mat2 F :=
+  ⟨A.a11, A.a21, A.a12, A.a22⟩
+
+def m167_mat2Add {F : Type u} [OrderedField F] (A B : M167Mat2 F) : M167Mat2 F :=
+  ⟨A.a11 + B.a11, A.a12 + B.a12, A.a21 + B.a21, A.a22 + B.a22⟩
+
+def m167_mat2Scale {F : Type u} [OrderedField F] (c : F) (A : M167Mat2 F) : M167Mat2 F :=
+  ⟨c * A.a11, c * A.a12, c * A.a21, c * A.a22⟩
+
+def m167_mat2Zero {F : Type u} [OrderedField F] : M167Mat2 F :=
+  ⟨0, 0, 0, 0⟩
+
+/-- Continuous-time Sylvester–Lyapunov matrix residual `A * Sig + Sig * Aᵀ + 2 * D`. -/
+def m167_lyapunovResidual {F : Type u} [OrderedField F]
+    (A Sig D : M167Mat2 F) : M167Mat2 F :=
+  m167_mat2Add
+    (m167_mat2Add (m167_mat2Mul A Sig) (m167_mat2Mul Sig (m167_mat2Transpose A)))
+    (m167_mat2Scale 2 D)
+
+def m167_driftMat {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) : M167Mat2 F :=
+  ⟨-(P.G1 / P.C1), -(P.g / P.C1), P.g / P.C2, -(P.G2 / P.C2)⟩
+
+def m167_diffBath1 {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th1 : F) :
+    M167Mat2 F :=
+  ⟨(P.G1 * th1) / sq P.C1, 0, 0, 0⟩
+
+def m167_diffEq {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th : F) :
+    M167Mat2 F :=
+  ⟨(P.G1 * th) / sq P.C1, 0, 0, (P.G2 * th) / sq P.C2⟩
+
+def m167_sig2Bath1_mat {F : Type u} [OrderedField F]
+    (P : m167_TwoPortGyratorRC F) (th1 : F) : M167Mat2 F :=
+  ⟨m167_sig2Bath1_11 P th1, m167_sig2Bath1_12 P th1,
+   m167_sig2Bath1_12 P th1, m167_sig2Bath1_22 P th1⟩
+
+def m167_sigEq_mat {F : Type u} [OrderedField F]
+    (P : m167_TwoPortGyratorRC F) (th : F) : M167Mat2 F :=
+  ⟨th / P.C1, 0, 0, th / P.C2⟩
+
+private theorem m167_mat2_ext {F : Type u} {A B : M167Mat2 F}
+    (h11 : A.a11 = B.a11) (h12 : A.a12 = B.a12)
+    (h21 : A.a21 = B.a21) (h22 : A.a22 = B.a22) : A = B := by
+  cases A; cases B
+  dsimp only at h11 h12 h21 h22
+  rw [h11, h12, h21, h22]
+
+private theorem m167_eq_zero_of_mul_left_ne {F : Type u} [OrderedField F]
+    {a b : F} (ha : a ≠ 0) (h : a * b = 0) : b = 0 := by
+  apply eq_of_mul_right_cancel ha
+  rw [zero_mul, mul_comm b a]
+  exact h
+
+private theorem m167_eq_neg_of_add_eq_zero {F : Type u} [OrderedField F]
+    {a b : F} (h : a + b = 0) : a = -b := by
+  have h1 := congrArg (fun x => x - b) h
+  dsimp only at h1
+  rw [add_sub_cancel, sub_eq_add_neg 0 b, zero_add] at h1
+  exact h1
+
+private theorem m167_sub_cancel_5 {F : Type u} [OrderedField F]
+    (a1 b1 c1 d1 e1 a2 b2 c2 d2 e2 : F) :
+    ((a1 - a2) + (b1 - b2)) + ((c1 - c2) + (d1 - d2)) =
+    (a1 + b1 + (c1 + d1) + e1) - (a2 + b2 + (c2 + d2) + e2) + (e2 - e1) := by
+  have hsub : ∀ x y z w : F, (x - y) + (z - w) = (x + z) - (y + w) := fun x y z w => by
+    rw [sub_eq_add_neg x y, sub_eq_add_neg z w, sub_eq_add_neg (x + z) (y + w),
+        neg_add, add_add_add_comm]
+  rw [hsub a1 a2 b1 b2, hsub c1 c2 d1 d2, hsub (a1 + b1) (a2 + b2) (c1 + d1) (c2 + d2)]
+  let Pv := a1 + b1 + (c1 + d1)
+  let Qv := a2 + b2 + (c2 + d2)
+  change Pv - Qv = (Pv + e1) - (Qv + e2) + (e2 - e1)
+  rw [sub_eq_add_neg (Pv + e1) (Qv + e2), neg_add, add_add_add_comm Pv e1 (-Qv) (-e2),
+      ← sub_eq_add_neg Pv Qv, ← sub_eq_add_neg e1 e2]
+  rw [add_assoc (Pv - Qv) (e1 - e2) (e2 - e1)]
+  have he : (e1 - e2) + (e2 - e1) = 0 := by
+    rw [hsub e1 e2 e2 e1, add_comm e2 e1, sub_self]
+  rw [he, add_zero]
+
+private theorem m167_neg_eq_zero {F : Type u} [OrderedField F] {a : F} (h : -a = 0) : a = 0 := by
+  have h1 : -(-a) = -(0 : F) := congrArg (fun x => -x) h
+  rw [neg_neg, neg_zero] at h1
+  exact h1
+
+private theorem m167_lyap_row11_eq {F : Type u} [OrderedField F]
+    (P : m167_TwoPortGyratorRC F) (Sig D : M167Mat2 F)
+    (hC1 : P.C1 ≠ 0) (hSym : Sig.a12 = Sig.a21) :
+    (m167_lyapunovResidual (m167_driftMat P) Sig D).a11 * P.C1 =
+    -(2 * (P.G1 * Sig.a11 + P.g * Sig.a12)) + 2 * (D.a11 * P.C1) := by
+  unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_driftMat
+  dsimp only
+  rw [hSym, add_mul, add_mul, add_mul]
+  rw [mul_comm (-(P.G1 / P.C1)) Sig.a11, mul_assoc Sig.a11 _ P.C1, neg_mul,
+      div_mul_cancel P.G1 hC1]
+  rw [mul_comm (-(P.g / P.C1)) Sig.a21, mul_assoc Sig.a21 _ P.C1, neg_mul,
+      div_mul_cancel P.g hC1]
+  rw [add_mul (Sig.a11 * -(P.G1 / P.C1)) (Sig.a21 * -(P.g / P.C1)) P.C1]
+  rw [mul_assoc Sig.a11 _ P.C1, neg_mul, div_mul_cancel P.G1 hC1]
+  rw [mul_assoc Sig.a21 _ P.C1, neg_mul, div_mul_cancel P.g hC1]
+  rw [mul_assoc (2 : F) D.a11 P.C1]
+  rw [mul_neg Sig.a11 P.G1, mul_neg Sig.a21 P.g,
+      mul_comm Sig.a11 P.G1, mul_comm Sig.a21 P.g]
+  have h2m : (2 : F) * (P.G1 * Sig.a11 + P.g * Sig.a21) = (P.G1 * Sig.a11 + P.g * Sig.a21) + (P.G1 * Sig.a11 + P.g * Sig.a21) := by
+    change (1 + 1 : F) * _ = _; rw [add_mul, one_mul]
+  rw [h2m, neg_add, neg_add]
+
+private theorem m167_lyap_row22_eq {F : Type u} [OrderedField F]
+    (P : m167_TwoPortGyratorRC F) (Sig D : M167Mat2 F)
+    (hC2 : P.C2 ≠ 0) (hSym : Sig.a12 = Sig.a21) :
+    (m167_lyapunovResidual (m167_driftMat P) Sig D).a22 * P.C2 =
+    -(2 * (P.G2 * Sig.a22 - P.g * Sig.a12)) + 2 * (D.a22 * P.C2) := by
+  unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_driftMat
+  dsimp only
+  rw [hSym, add_mul, add_mul, add_mul]
+  rw [mul_comm (P.g / P.C2) Sig.a21, mul_assoc Sig.a21 _ P.C2, div_mul_cancel P.g hC2]
+  rw [mul_comm (-(P.G2 / P.C2)) Sig.a22, mul_assoc Sig.a22 _ P.C2, neg_mul,
+      div_mul_cancel P.G2 hC2]
+  rw [add_mul (Sig.a21 * (P.g / P.C2)) (Sig.a22 * -(P.G2 / P.C2)) P.C2]
+  rw [mul_assoc Sig.a21 _ P.C2, div_mul_cancel P.g hC2]
+  rw [mul_assoc Sig.a22 _ P.C2, neg_mul, div_mul_cancel P.G2 hC2]
+  rw [mul_assoc (2 : F) D.a22 P.C2]
+  rw [mul_neg Sig.a22 P.G2, mul_comm Sig.a21 P.g, mul_comm Sig.a22 P.G2]
+  have h2m : (2 : F) * (P.G2 * Sig.a22 - P.g * Sig.a21) = (P.G2 * Sig.a22 - P.g * Sig.a21) + (P.G2 * Sig.a22 - P.g * Sig.a21) := by
+    change (1 + 1 : F) * _ = _; rw [add_mul, one_mul]
+  rw [h2m, sub_eq_add_neg, neg_add, neg_add, neg_neg,
+      add_comm (P.g * Sig.a21) (-(P.G2 * Sig.a22))]
+
+private theorem m167_lyap_row12_eq {F : Type u} [OrderedField F]
+    (P : m167_TwoPortGyratorRC F) (Sig D : M167Mat2 F)
+    (hC1 : P.C1 ≠ 0) (hC2 : P.C2 ≠ 0) (hSym : Sig.a12 = Sig.a21) :
+    (m167_lyapunovResidual (m167_driftMat P) Sig D).a12 * (P.C1 * P.C2) =
+    -(P.C2 * (P.G1 * Sig.a12 + P.g * Sig.a22) + P.C1 * (P.G2 * Sig.a12 - P.g * Sig.a11)) +
+      2 * (D.a12 * (P.C1 * P.C2)) := by
+  unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_driftMat
+  dsimp only
+  rw [hSym]
+  have hL1 : (-(P.G1 / P.C1) * Sig.a21 + -(P.g / P.C1) * Sig.a22) * (P.C1 * P.C2) =
+      -(P.C2 * (P.G1 * Sig.a21 + P.g * Sig.a22)) := by
+    rw [add_mul, ← mul_assoc (-(P.G1 / P.C1) * Sig.a21) P.C1 P.C2,
+        ← mul_assoc (-(P.g / P.C1) * Sig.a22) P.C1 P.C2]
+    rw [mul_comm (-(P.G1 / P.C1)) Sig.a21, mul_assoc Sig.a21 _ P.C1, neg_mul,
+        div_mul_cancel P.G1 hC1]
+    rw [mul_comm (-(P.g / P.C1)) Sig.a22, mul_assoc Sig.a22 _ P.C1, neg_mul,
+        div_mul_cancel P.g hC1]
+    rw [mul_neg Sig.a21 P.G1, mul_neg Sig.a22 P.g, neg_mul, neg_mul, ← neg_add,
+        mul_comm (Sig.a21 * P.G1) P.C2, mul_comm (Sig.a22 * P.g) P.C2,
+        ← mul_add P.C2, mul_comm Sig.a21 P.G1, mul_comm Sig.a22 P.g]
+  have hL2 : (Sig.a11 * (P.g / P.C2) + Sig.a21 * -(P.G2 / P.C2)) * (P.C1 * P.C2) =
+      -(P.C1 * (P.G2 * Sig.a21 - P.g * Sig.a11)) := by
+    rw [mul_comm P.C1 P.C2, add_mul,
+        ← mul_assoc (Sig.a11 * (P.g / P.C2)) P.C2 P.C1,
+        ← mul_assoc (Sig.a21 * -(P.G2 / P.C2)) P.C2 P.C1]
+    rw [mul_assoc Sig.a11 _ P.C2, div_mul_cancel P.g hC2]
+    rw [mul_assoc Sig.a21 _ P.C2, neg_mul, div_mul_cancel P.G2 hC2]
+    rw [mul_neg Sig.a21 P.G2, neg_mul, mul_comm (Sig.a11 * P.g) P.C1,
+        mul_comm (Sig.a21 * P.G2) P.C1, mul_comm Sig.a11 P.g, mul_comm Sig.a21 P.G2,
+        sub_eq_add_neg, mul_add P.C1, neg_add, mul_neg, neg_neg,
+        add_comm (P.C1 * (P.g * Sig.a11)) (-(P.C1 * (P.G2 * Sig.a21)))]
+  rw [add_mul, add_mul, hL1, hL2, neg_add, mul_assoc (2 : F) D.a12 (P.C1 * P.C2)]
+
+private theorem m167_lyap_sym_eq {F : Type u} [OrderedField F]
+    (A Sig D : M167Mat2 F) (hSig : Sig.a12 = Sig.a21) (hD : D.a12 = D.a21) :
+    (m167_lyapunovResidual A Sig D).a21 = (m167_lyapunovResidual A Sig D).a12 := by
+  unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale
+  dsimp only
+  rw [hSig, hD]
+  rw [add_comm (A.a21 * Sig.a11 + A.a22 * Sig.a21) (Sig.a21 * A.a11 + Sig.a22 * A.a12)]
+  rw [mul_comm Sig.a21 A.a11, mul_comm Sig.a22 A.a12,
+      mul_comm A.a21 Sig.a11, mul_comm A.a22 Sig.a21]
+
+/-- **Derived Sylvester–Lyapunov Equilibrium Solution**:
+    `Sig_eq = diag(θ/C₁, θ/C₂)` solves `A * Sig + Sig * Aᵀ + 2 * D_eq = 0` identically. -/
+theorem m167_lyapunov_solution_equilibrium_equipartition
+    {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th : F)
+    (hC1 : (0 : F) < P.C1) (hC2 : (0 : F) < P.C2) :
+    m167_lyapunovResidual (m167_driftMat P) (m167_sigEq_mat P th) (m167_diffEq P th) =
+      m167_mat2Zero := by
+  have hC1Ne : P.C1 ≠ 0 := ne_of_gt hC1
+  have hC2Ne : P.C2 ≠ 0 := ne_of_gt hC2
+  have hC12Ne : P.C1 * P.C2 ≠ 0 := mul_ne_zero hC1Ne hC2Ne
+  have h11 : (m167_lyapunovResidual (m167_driftMat P) (m167_sigEq_mat P th) (m167_diffEq P th)).a11 = 0 := by
+    apply eq_of_mul_right_cancel hC1Ne
+    rw [zero_mul, m167_lyap_row11_eq P _ _ hC1Ne rfl]
+    unfold m167_sigEq_mat m167_diffEq sq
+    dsimp only
+    rw [mul_zero, add_zero]
+    have hD1 : (P.G1 * th) / (P.C1 * P.C1) * P.C1 = (P.G1 * th) / P.C1 := by
+      apply eq_of_mul_right_cancel hC1Ne
+      rw [mul_assoc, div_mul_cancel _ (mul_ne_zero hC1Ne hC1Ne), div_mul_cancel _ hC1Ne]
+    have hS1 : P.G1 * (th / P.C1) = (P.G1 * th) / P.C1 := by
+      apply eq_of_mul_right_cancel hC1Ne
+      rw [mul_assoc, div_mul_cancel _ hC1Ne, div_mul_cancel _ hC1Ne]
+    rw [hD1, hS1, neg_add_cancel]
+  have h22 : (m167_lyapunovResidual (m167_driftMat P) (m167_sigEq_mat P th) (m167_diffEq P th)).a22 = 0 := by
+    apply eq_of_mul_right_cancel hC2Ne
+    rw [zero_mul, m167_lyap_row22_eq P _ _ hC2Ne rfl]
+    unfold m167_sigEq_mat m167_diffEq sq
+    dsimp only
+    rw [mul_zero, sub_zero]
+    have hD2 : (P.G2 * th) / (P.C2 * P.C2) * P.C2 = (P.G2 * th) / P.C2 := by
+      apply eq_of_mul_right_cancel hC2Ne
+      rw [mul_assoc, div_mul_cancel _ (mul_ne_zero hC2Ne hC2Ne), div_mul_cancel _ hC2Ne]
+    have hS2 : P.G2 * (th / P.C2) = (P.G2 * th) / P.C2 := by
+      apply eq_of_mul_right_cancel hC2Ne
+      rw [mul_assoc, div_mul_cancel _ hC2Ne, div_mul_cancel _ hC2Ne]
+    rw [hD2, hS2, neg_add_cancel]
+  have h12 : (m167_lyapunovResidual (m167_driftMat P) (m167_sigEq_mat P th) (m167_diffEq P th)).a12 = 0 := by
+    apply eq_of_mul_right_cancel hC12Ne
+    rw [zero_mul, m167_lyap_row12_eq P _ _ hC1Ne hC2Ne rfl]
+    unfold m167_sigEq_mat m167_diffEq
+    dsimp only
+    rw [mul_zero, mul_zero, zero_mul, mul_zero, add_zero, zero_add, sub_eq_add_neg, zero_add,
+        mul_neg]
+    have hA : P.C2 * (P.g * (th / P.C2)) = P.g * th := by
+      rw [mul_comm P.g (th / P.C2), ← mul_assoc P.C2, mul_comm P.C2 (th / P.C2),
+          div_mul_cancel th hC2Ne, mul_comm th P.g]
+    have hB : P.C1 * (P.g * (th / P.C1)) = P.g * th := by
+      rw [mul_comm P.g (th / P.C1), ← mul_assoc P.C1, mul_comm P.C1 (th / P.C1),
+          div_mul_cancel th hC1Ne, mul_comm th P.g]
+    rw [hA, hB, add_neg_cancel, neg_zero]
+  have h21 : (m167_lyapunovResidual (m167_driftMat P) (m167_sigEq_mat P th) (m167_diffEq P th)).a21 = 0 := by
+    rw [m167_lyap_sym_eq _ _ _ rfl rfl]; exact h12
+  exact m167_mat2_ext h11 h12 h21 h22
+
+/-- **Equilibrium Positive-Definiteness & Zero Chiral Angular Momentum**:
+    For `θ > 0`, `C₁ > 0`, `C₂ > 0`, `Sig_eq` has strictly positive diagonal entries,
+    strictly positive determinant, and zero off-diagonal covariance (`a12 = 0`). -/
+theorem m167_equilibrium_positive_definite_and_chiral_angular_momentum
+    {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th : F)
+    (hC1 : (0 : F) < P.C1) (hC2 : (0 : F) < P.C2) (hth : (0 : F) < th) :
+    let S := m167_sigEq_mat P th
+    (0 : F) < S.a11 ∧ (0 : F) < S.a22 ∧
+    (0 : F) < S.a11 * S.a22 - S.a12 * S.a21 ∧
+    S.a12 = 0 := by
+  intro S
+  have h11 : (0 : F) < th / P.C1 := div_pos hth hC1
+  have h22 : (0 : F) < th / P.C2 := div_pos hth hC2
+  refine ⟨h11, h22, ?_, rfl⟩
+  change (0 : F) < (th / P.C1) * (th / P.C2) - 0 * 0
+  rw [mul_zero, sub_zero]
+  exact OrderedField.mul_pos h11 h22
+
+/-- **Derived Sylvester–Lyapunov Single-Bath Solution**:
+    `m167_sig2Bath1_mat P th1` solves `A * Sig + Sig * Aᵀ + 2 * D₁ = 0` identically. -/
+theorem m167_lyapunov_solution_bath1_exact
+    {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th1 : F)
+    (hG1 : (0 : F) < P.G1) (hG2 : (0 : F) < P.G2)
+    (hC1 : (0 : F) < P.C1) (hC2 : (0 : F) < P.C2) :
+    m167_lyapunovResidual (m167_driftMat P) (m167_sig2Bath1_mat P th1) (m167_diffBath1 P th1) =
+      m167_mat2Zero := by
+  have hC1Ne : P.C1 ≠ 0 := ne_of_gt hC1
+  have hC2Ne : P.C2 ≠ 0 := ne_of_gt hC2
+  have hC12Ne : P.C1 * P.C2 ≠ 0 := mul_ne_zero hC1Ne hC2Ne
+  have hDenNe : m167_den2 P ≠ 0 := ne_of_gt (m167_den2_pos P hG1 hG2 hC1 hC2)
+  have hC1DenNe : P.C1 * m167_den2 P ≠ 0 := mul_ne_zero hC1Ne hDenNe
+  -- Row (2,2): g * s12 = G2 * s22
+  have hEq22 : P.g * m167_sig2Bath1_12 P th1 = P.G2 * m167_sig2Bath1_22 P th1 := by
+    apply eq_of_mul_right_cancel hDenNe
+    unfold m167_sig2Bath1_12 m167_sig2Bath1_22 sq
+    rw [mul_assoc P.g _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    rw [mul_assoc P.G2 _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    calc P.g * (((P.G1 * P.G2) * P.g) * th1)
+      _ = ((P.G1 * P.G2) * (P.g * P.g)) * th1 := by
+          rw [← mul_assoc P.g, mul_comm P.g (P.G1 * P.G2 * P.g), mul_assoc (P.G1 * P.G2) P.g P.g]
+      _ = (P.G2 * (P.G1 * (P.g * P.g))) * th1 := by
+          rw [mul_comm P.G1 P.G2, mul_assoc P.G2 P.G1 (P.g * P.g)]
+      _ = P.G2 * ((P.G1 * (P.g * P.g)) * th1) := mul_assoc P.G2 _ th1
+  -- Cleared C1 * s11 * den2
+  have hC1s11 : P.C1 * m167_sig2Bath1_11 P th1 * m167_den2 P =
+      P.G1 * th1 * ((P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2)) + P.C2 * sq P.g) := by
+    unfold m167_sig2Bath1_11
+    rw [mul_comm P.C1 _, mul_assoc _ P.C1 (m167_den2 P), div_mul_cancel _ hC1DenNe]
+  -- Row (1,1): C1 * (G1 * s11 + g * s12) = G1 * th1
+  have hEq11 : P.C1 * (P.G1 * m167_sig2Bath1_11 P th1 + P.g * m167_sig2Bath1_12 P th1) =
+      P.G1 * th1 := by
+    apply eq_of_mul_right_cancel hDenNe
+    rw [mul_add P.C1, add_mul]
+    have ht1 : (P.C1 * (P.G1 * m167_sig2Bath1_11 P th1)) * m167_den2 P =
+        P.G1 * (P.G1 * th1 * ((P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2)) + P.C2 * sq P.g)) := by
+      rw [← mul_assoc P.C1 P.G1, mul_comm P.C1 P.G1, mul_assoc P.G1 P.C1,
+          mul_assoc P.G1 (P.C1 * m167_sig2Bath1_11 P th1) (m167_den2 P), hC1s11]
+    have ht2 : (P.C1 * (P.g * m167_sig2Bath1_12 P th1)) * m167_den2 P =
+        P.C1 * (P.g * (P.G1 * P.G2 * P.g * th1)) := by
+      unfold m167_sig2Bath1_12
+      rw [mul_assoc P.C1 _ (m167_den2 P), mul_assoc P.g _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    rw [ht1, ht2]
+    unfold m167_den2 sq
+    have hL : P.G1 * (P.G1 * th1 * ((P.C1 * (P.G2 * P.G2) + P.C2 * (P.G1 * P.G2)) + P.C2 * (P.g * P.g))) =
+        (P.G1 * th1) * (P.G1 * (P.C1 * (P.G2 * P.G2)) + P.G1 * (P.C2 * (P.G1 * P.G2)) + P.G1 * (P.C2 * (P.g * P.g))) := by
+      rw [← mul_assoc P.G1 (P.G1 * th1), mul_comm P.G1 (P.G1 * th1), mul_assoc (P.G1 * th1) P.G1,
+          mul_add P.G1, mul_add P.G1]
+    have hR : P.C1 * (P.g * (P.G1 * P.G2 * P.g * th1)) =
+        (P.G1 * th1) * (P.C1 * P.G2 * (P.g * P.g)) := by
+      calc P.C1 * (P.g * (((P.G1 * P.G2) * P.g) * th1))
+        _ = P.C1 * (((P.G1 * P.G2) * (P.g * P.g)) * th1) := by
+            rw [← mul_assoc P.g, mul_comm P.g (P.G1 * P.G2 * P.g), mul_assoc (P.G1 * P.G2) P.g P.g]
+        _ = (P.C1 * (P.G2 * (P.g * P.g))) * (P.G1 * th1) := by
+            rw [mul_assoc P.G1 P.G2 (P.g * P.g),
+                mul_assoc P.G1 (P.G2 * (P.g * P.g)) th1,
+                mul_comm (P.G2 * (P.g * P.g)) th1,
+                ← mul_assoc P.G1 th1 (P.G2 * (P.g * P.g)),
+                mul_comm (P.G1 * th1) (P.G2 * (P.g * P.g)),
+                ← mul_assoc P.C1 (P.G2 * (P.g * P.g)) (P.G1 * th1),
+                ← mul_assoc P.C1 P.G2 (P.g * P.g)]
+        _ = (P.G1 * th1) * (P.C1 * P.G2 * (P.g * P.g)) := by
+            rw [mul_assoc P.C1 P.G2 (P.g * P.g), mul_comm (P.C1 * (P.G2 * (P.g * P.g))) (P.G1 * th1)]
+    rw [hL, hR, ← mul_add (P.G1 * th1)]
+    congr 1
+    rw [add_mul, mul_add (P.C1 * P.G2), mul_add (P.C2 * P.G1)]
+    have t1 : P.G1 * (P.C1 * (P.G2 * P.G2)) = P.C1 * P.G2 * (P.G1 * P.G2) := by
+      rw [← mul_assoc P.C1 P.G2 P.G2, mul_comm P.G1 (P.C1 * P.G2 * P.G2),
+          mul_assoc (P.C1 * P.G2) P.G2 P.G1, mul_comm P.G2 P.G1]
+    have t2 : P.G1 * (P.C2 * (P.G1 * P.G2)) = P.C2 * P.G1 * (P.G1 * P.G2) := by
+      rw [← mul_assoc P.G1 P.C2, mul_comm P.G1 P.C2]
+    have t3 : P.G1 * (P.C2 * (P.g * P.g)) = P.C2 * P.G1 * (P.g * P.g) := by
+      rw [← mul_assoc P.G1 P.C2, mul_comm P.G1 P.C2]
+    rw [t1, t2, t3]
+    rw [add_assoc (P.C1 * P.G2 * (P.G1 * P.G2) + P.C2 * P.G1 * (P.G1 * P.G2)),
+        add_comm (P.C2 * P.G1 * (P.g * P.g)) (P.C1 * P.G2 * (P.g * P.g)),
+        add_add_add_comm]
+  -- Row (1,2): C2 * (G1 * s12 + g * s22) + C1 * (G2 * s12 - g * s11) = 0
+  have hEq12 : P.C2 * (P.G1 * m167_sig2Bath1_12 P th1 + P.g * m167_sig2Bath1_22 P th1) +
+      P.C1 * (P.G2 * m167_sig2Bath1_12 P th1 - P.g * m167_sig2Bath1_11 P th1) = 0 := by
+    apply eq_of_mul_right_cancel hDenNe
+    rw [zero_mul, add_mul, mul_add P.C2, add_mul, mul_sub P.C1, sub_mul]
+    have ha : P.C2 * (P.G1 * m167_sig2Bath1_12 P th1) * m167_den2 P =
+        P.C2 * (P.G1 * (P.G1 * P.G2 * P.g * th1)) := by
+      unfold m167_sig2Bath1_12
+      rw [mul_assoc P.C2 _ (m167_den2 P), mul_assoc P.G1 _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    have hb : P.C2 * (P.g * m167_sig2Bath1_22 P th1) * m167_den2 P =
+        P.C2 * (P.g * (P.G1 * sq P.g * th1)) := by
+      unfold m167_sig2Bath1_22
+      rw [mul_assoc P.C2 _ (m167_den2 P), mul_assoc P.g _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    have hc : P.C1 * (P.G2 * m167_sig2Bath1_12 P th1) * m167_den2 P =
+        P.C1 * (P.G2 * (P.G1 * P.G2 * P.g * th1)) := by
+      unfold m167_sig2Bath1_12
+      rw [mul_assoc P.C1 _ (m167_den2 P), mul_assoc P.G2 _ (m167_den2 P), div_mul_cancel _ hDenNe]
+    have hd : P.C1 * (P.g * m167_sig2Bath1_11 P th1) * m167_den2 P =
+        P.g * (P.G1 * th1 * ((P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2)) + P.C2 * sq P.g)) := by
+      rw [← mul_assoc P.C1 P.g, mul_comm P.C1 P.g, mul_assoc P.g P.C1,
+          mul_assoc P.g (P.C1 * m167_sig2Bath1_11 P th1) (m167_den2 P), hC1s11]
+    rw [ha, hb, hc, hd]
+    let k : F := P.G1 * P.g * th1
+    have hfa : P.C2 * (P.G1 * (P.G1 * P.G2 * P.g * th1)) = k * (P.C2 * (P.G1 * P.G2)) := by
+      calc P.C2 * (P.G1 * ((P.G1 * P.G2) * P.g * th1))
+        _ = P.C2 * ((P.G1 * P.G2) * (P.G1 * P.g * th1)) := by
+            congr 1
+            rw [mul_assoc (P.G1 * P.G2) P.g th1,
+                mul_comm (P.G1 * P.G2) (P.g * th1),
+                ← mul_assoc P.G1 (P.g * th1) (P.G1 * P.G2),
+                ← mul_assoc P.G1 P.g th1,
+                mul_comm (P.G1 * P.g * th1) (P.G1 * P.G2)]
+        _ = (P.C2 * (P.G1 * P.G2)) * (P.G1 * P.g * th1) := (mul_assoc P.C2 _ _).symm
+        _ = k * (P.C2 * (P.G1 * P.G2)) := mul_comm _ _
+    have hfb : P.C2 * (P.g * (P.G1 * sq P.g * th1)) = k * (P.C2 * sq P.g) := by
+      calc P.C2 * (P.g * (P.G1 * sq P.g * th1))
+        _ = P.C2 * (sq P.g * (P.G1 * P.g * th1)) := by
+            congr 1
+            rw [mul_assoc P.G1 (sq P.g) th1, mul_comm (sq P.g) th1,
+                ← mul_assoc P.G1 th1 (sq P.g),
+                ← mul_assoc P.g (P.G1 * th1) (sq P.g),
+                ← mul_assoc P.g P.G1 th1, mul_comm P.g P.G1,
+                mul_comm (P.G1 * P.g * th1) (sq P.g)]
+        _ = (P.C2 * sq P.g) * (P.G1 * P.g * th1) := (mul_assoc P.C2 _ _).symm
+        _ = k * (P.C2 * sq P.g) := mul_comm _ _
+    have hfc : P.C1 * (P.G2 * (P.G1 * P.G2 * P.g * th1)) = k * (P.C1 * sq P.G2) := by
+      unfold sq
+      calc P.C1 * (P.G2 * ((P.G1 * P.G2) * P.g * th1))
+        _ = P.C1 * ((P.G2 * P.G2) * (P.G1 * P.g * th1)) := by
+            congr 1
+            rw [mul_assoc P.G1 P.G2 P.g, mul_assoc P.G1 (P.G2 * P.g) th1,
+                mul_assoc P.G2 P.g th1,
+                ← mul_assoc P.G2 P.G1 (P.G2 * (P.g * th1)),
+                mul_comm P.G2 P.G1,
+                mul_assoc P.G1 P.G2 (P.G2 * (P.g * th1)),
+                ← mul_assoc P.G2 P.G2 (P.g * th1),
+                ← mul_assoc P.G1 (P.G2 * P.G2) (P.g * th1),
+                mul_comm P.G1 (P.G2 * P.G2),
+                mul_assoc (P.G2 * P.G2) P.G1 (P.g * th1),
+                ← mul_assoc P.G1 P.g th1]
+        _ = (P.C1 * (P.G2 * P.G2)) * (P.G1 * P.g * th1) := (mul_assoc P.C1 _ _).symm
+        _ = k * (P.C1 * (P.G2 * P.G2)) := mul_comm _ _
+    have hfd : P.g * (P.G1 * th1 * ((P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2)) + P.C2 * sq P.g)) =
+        k * ((P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2)) + P.C2 * sq P.g) := by
+      change P.g * (P.G1 * th1 * _) = (P.G1 * P.g * th1) * _
+      rw [← mul_assoc P.g (P.G1 * th1), ← mul_assoc P.g P.G1 th1, mul_comm P.g P.G1]
+    rw [hfa, hfb, hfc, hfd, sub_eq_add_neg,
+        add_comm (k * (P.C2 * (P.G1 * P.G2)) + k * (P.C2 * sq P.g)),
+        add_assoc (k * (P.C1 * sq P.G2)) (-(k * (P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2) + P.C2 * sq P.g)))
+          (k * (P.C2 * (P.G1 * P.G2)) + k * (P.C2 * sq P.g)),
+        add_comm (-(k * (P.C1 * sq P.G2 + P.C2 * (P.G1 * P.G2) + P.C2 * sq P.g)))
+          (k * (P.C2 * (P.G1 * P.G2)) + k * (P.C2 * sq P.g)),
+        ← add_assoc (k * (P.C1 * sq P.G2)),
+        ← mul_add k (P.C2 * (P.G1 * P.G2)) (P.C2 * sq P.g),
+        ← mul_add k (P.C1 * sq P.G2) (P.C2 * (P.G1 * P.G2) + P.C2 * sq P.g),
+        ← add_assoc (P.C1 * sq P.G2) (P.C2 * (P.G1 * P.G2)) (P.C2 * sq P.g),
+        add_neg_cancel]
+  -- Assemble all 4 entries
+  have h11 : (m167_lyapunovResidual (m167_driftMat P) (m167_sig2Bath1_mat P th1) (m167_diffBath1 P th1)).a11 = 0 := by
+    apply eq_of_mul_right_cancel hC1Ne
+    rw [zero_mul, m167_lyap_row11_eq P _ _ hC1Ne rfl]
+    unfold m167_sig2Bath1_mat m167_diffBath1 sq
+    dsimp only
+    have hD1 : (P.G1 * th1) / (P.C1 * P.C1) * P.C1 = (P.G1 * th1) / P.C1 := by
+      apply eq_of_mul_right_cancel hC1Ne
+      rw [mul_assoc, div_mul_cancel _ (mul_ne_zero hC1Ne hC1Ne), div_mul_cancel _ hC1Ne]
+    have hS1 : P.G1 * m167_sig2Bath1_11 P th1 + P.g * m167_sig2Bath1_12 P th1 = (P.G1 * th1) / P.C1 := by
+      apply eq_of_mul_right_cancel hC1Ne
+      rw [div_mul_cancel _ hC1Ne, mul_comm _ P.C1]
+      exact hEq11
+    rw [hD1, hS1, neg_add_cancel]
+  have h22 : (m167_lyapunovResidual (m167_driftMat P) (m167_sig2Bath1_mat P th1) (m167_diffBath1 P th1)).a22 = 0 := by
+    apply eq_of_mul_right_cancel hC2Ne
+    rw [zero_mul, m167_lyap_row22_eq P _ _ hC2Ne rfl]
+    unfold m167_sig2Bath1_mat m167_diffBath1
+    dsimp only
+    rw [zero_mul, mul_zero, add_zero, hEq22, sub_self, mul_zero, neg_zero]
+  have h12 : (m167_lyapunovResidual (m167_driftMat P) (m167_sig2Bath1_mat P th1) (m167_diffBath1 P th1)).a12 = 0 := by
+    apply eq_of_mul_right_cancel hC12Ne
+    rw [zero_mul, m167_lyap_row12_eq P _ _ hC1Ne hC2Ne rfl]
+    unfold m167_sig2Bath1_mat m167_diffBath1
+    dsimp only
+    rw [zero_mul, mul_zero, add_zero, hEq12, neg_zero]
+  have h21 : (m167_lyapunovResidual (m167_driftMat P) (m167_sig2Bath1_mat P th1) (m167_diffBath1 P th1)).a21 = 0 := by
+    rw [m167_lyap_sym_eq _ _ _ rfl rfl]; exact h12
+  exact m167_mat2_ext h11 h12 h21 h22
+
+/-- **Uniqueness of Symmetric Solutions to the `2×2` Sylvester–Lyapunov Equation**:
+    If `Z` is symmetric and `A * Z + Z * Aᵀ = 0` for a passive gyrator-RC drift matrix
+    (`G₁, G₂, C₁, C₂ > 0`), then `Z = 0`. -/
+theorem m167_lyapunov_2x2_homogeneous_uniqueness
+    {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (Z : M167Mat2 F)
+    (hG1 : (0 : F) < P.G1) (hG2 : (0 : F) < P.G2)
+    (hC1 : (0 : F) < P.C1) (hC2 : (0 : F) < P.C2)
+    (hSym : Z.a12 = Z.a21)
+    (hHom : m167_lyapunovResidual (m167_driftMat P) Z m167_mat2Zero = m167_mat2Zero) :
+    Z = m167_mat2Zero := by
+  have hC1Ne : P.C1 ≠ 0 := ne_of_gt hC1
+  have hC2Ne : P.C2 ≠ 0 := ne_of_gt hC2
+  have hG1Ne : P.G1 ≠ 0 := ne_of_gt hG1
+  have hG2Ne : P.G2 ≠ 0 := ne_of_gt hG2
+  have hDenNe : m167_den2 P ≠ 0 := ne_of_gt (m167_den2_pos P hG1 hG2 hC1 hC2)
+  have h11_zero : P.G1 * Z.a11 + P.g * Z.a12 = 0 := by
+    have hr := congrArg (fun M => M.a11 * P.C1) hHom
+    change (m167_lyapunovResidual (m167_driftMat P) Z m167_mat2Zero).a11 * P.C1 = 0 * P.C1 at hr
+    rw [zero_mul, m167_lyap_row11_eq P Z m167_mat2Zero hC1Ne hSym] at hr
+    change -(2 * (P.G1 * Z.a11 + P.g * Z.a12)) + 2 * (0 * P.C1) = 0 at hr
+    rw [zero_mul, mul_zero, add_zero] at hr
+    exact m167_eq_zero_of_mul_left_ne two_ne_zero (m167_neg_eq_zero hr)
+  have h22_zero : P.G2 * Z.a22 - P.g * Z.a12 = 0 := by
+    have hr := congrArg (fun M => M.a22 * P.C2) hHom
+    change (m167_lyapunovResidual (m167_driftMat P) Z m167_mat2Zero).a22 * P.C2 = 0 * P.C2 at hr
+    rw [zero_mul, m167_lyap_row22_eq P Z m167_mat2Zero hC2Ne hSym] at hr
+    change -(2 * (P.G2 * Z.a22 - P.g * Z.a12)) + 2 * (0 * P.C2) = 0 at hr
+    rw [zero_mul, mul_zero, add_zero] at hr
+    exact m167_eq_zero_of_mul_left_ne two_ne_zero (m167_neg_eq_zero hr)
+  have h12_zero : P.C2 * (P.G1 * Z.a12 + P.g * Z.a22) + P.C1 * (P.G2 * Z.a12 - P.g * Z.a11) = 0 := by
+    have hr := congrArg (fun M => M.a12 * (P.C1 * P.C2)) hHom
+    change (m167_lyapunovResidual (m167_driftMat P) Z m167_mat2Zero).a12 * (P.C1 * P.C2) = 0 * (P.C1 * P.C2) at hr
+    rw [zero_mul, m167_lyap_row12_eq P Z m167_mat2Zero hC1Ne hC2Ne hSym] at hr
+    change -(P.C2 * (P.G1 * Z.a12 + P.g * Z.a22) + P.C1 * (P.G2 * Z.a12 - P.g * Z.a11)) +
+        2 * (0 * (P.C1 * P.C2)) = 0 at hr
+    rw [zero_mul, mul_zero, add_zero] at hr
+    exact m167_neg_eq_zero hr
+  have hZ11 : P.G1 * Z.a11 = -(P.g * Z.a12) := m167_eq_neg_of_add_eq_zero h11_zero
+  have hZ22 : P.G2 * Z.a22 = P.g * Z.a12 := sub_eq_zero_iff.mp h22_zero
+  have hMul : m167_den2 P * Z.a12 = 0 := by
+    have hscale : P.G1 * P.G2 * (P.C2 * (P.G1 * Z.a12 + P.g * Z.a22) +
+        P.C1 * (P.G2 * Z.a12 - P.g * Z.a11)) = 0 := by
+      rw [h12_zero, mul_zero]
+    have hpart1 : P.G1 * P.G2 * (P.C2 * (P.G1 * Z.a12 + P.g * Z.a22)) =
+        P.C2 * P.G1 * (P.G1 * P.G2 + sq P.g) * Z.a12 := by
+      calc P.G1 * P.G2 * (P.C2 * (P.G1 * Z.a12 + P.g * Z.a22))
+        _ = P.C2 * P.G1 * (P.G2 * (P.G1 * Z.a12 + P.g * Z.a22)) := by
+            rw [mul_comm P.G1 P.G2, mul_assoc P.G2 P.G1,
+                mul_comm P.G2 (P.G1 * (P.C2 * _)),
+                ← mul_assoc P.G1 P.C2, mul_comm P.G1 P.C2,
+                mul_assoc (P.C2 * P.G1)]
+            congr 1; exact mul_comm _ P.G2
+        _ = P.C2 * P.G1 * (P.G1 * P.G2 * Z.a12 + P.g * (P.G2 * Z.a22)) := by
+            congr 1
+            rw [mul_add P.G2, ← mul_assoc P.G2 P.G1, mul_comm P.G2 P.G1,
+                ← mul_assoc P.G2 P.g, mul_comm P.G2 P.g, mul_assoc P.g P.G2]
+        _ = P.C2 * P.G1 * (P.G1 * P.G2 * Z.a12 + P.g * (P.g * Z.a12)) := by rw [hZ22]
+        _ = P.C2 * P.G1 * (P.G1 * P.G2 + sq P.g) * Z.a12 := by
+            unfold sq; rw [← mul_assoc P.g P.g, ← add_mul, ← mul_assoc]
+    have hpart2 : P.G1 * P.G2 * (P.C1 * (P.G2 * Z.a12 - P.g * Z.a11)) =
+        P.C1 * P.G2 * (P.G1 * P.G2 + sq P.g) * Z.a12 := by
+      calc P.G1 * P.G2 * (P.C1 * (P.G2 * Z.a12 - P.g * Z.a11))
+        _ = P.C1 * P.G2 * (P.G1 * (P.G2 * Z.a12 - P.g * Z.a11)) := by
+            rw [mul_assoc P.G1 P.G2, mul_comm P.G1 (P.G2 * (P.C1 * _)),
+                ← mul_assoc P.G2 P.C1, mul_comm P.G2 P.C1, mul_assoc (P.C1 * P.G2)]
+            congr 1; exact mul_comm _ P.G1
+        _ = P.C1 * P.G2 * (P.G1 * P.G2 * Z.a12 - P.g * (P.G1 * Z.a11)) := by
+            congr 1
+            rw [mul_sub P.G1, ← mul_assoc P.G1 P.G2,
+                ← mul_assoc P.G1 P.g, mul_comm P.G1 P.g, mul_assoc P.g P.G1]
+        _ = P.C1 * P.G2 * (P.G1 * P.G2 * Z.a12 + P.g * (P.g * Z.a12)) := by
+            rw [hZ11, mul_neg, sub_eq_add_neg, neg_neg]
+        _ = P.C1 * P.G2 * (P.G1 * P.G2 + sq P.g) * Z.a12 := by
+            unfold sq; rw [← mul_assoc P.g P.g, ← add_mul, ← mul_assoc]
+    rw [mul_add (P.G1 * P.G2), hpart1, hpart2, ← add_mul, ← add_mul, add_comm (P.C2 * P.G1)] at hscale
+    exact hscale
+  have h12z : Z.a12 = 0 := m167_eq_zero_of_mul_left_ne hDenNe hMul
+  have h21z : Z.a21 = 0 := by rw [← hSym]; exact h12z
+  have h11z : Z.a11 = 0 := by
+    rw [h12z, mul_zero, add_zero] at h11_zero
+    exact m167_eq_zero_of_mul_left_ne hG1Ne h11_zero
+  have h22z : Z.a22 = 0 := by
+    rw [h12z, mul_zero, sub_zero] at h22_zero
+    exact m167_eq_zero_of_mul_left_ne hG2Ne h22_zero
+  exact m167_mat2_ext h11z h12z h21z h22z
+
+/-- **Master Uniqueness Theorem (`m167_sig2Bath1_is_unique_lyapunov_solution`)**:
+    `m167_sig2Bath1_mat P th1` is the **unique** symmetric solution `Sig` of the
+    2×2 Sylvester–Lyapunov matrix equation `A * Sig + Sig * Aᵀ + 2 * D₁ = 0`. -/
+theorem m167_sig2Bath1_is_unique_lyapunov_solution
+    {F : Type u} [OrderedField F] (P : m167_TwoPortGyratorRC F) (th1 : F)
+    (hG1 : (0 : F) < P.G1) (hG2 : (0 : F) < P.G2)
+    (hC1 : (0 : F) < P.C1) (hC2 : (0 : F) < P.C2)
+    (Sig : M167Mat2 F) (hSym : Sig.a12 = Sig.a21) :
+    m167_lyapunovResidual (m167_driftMat P) Sig (m167_diffBath1 P th1) = m167_mat2Zero ↔
+      Sig = m167_sig2Bath1_mat P th1 := by
+  constructor
+  · intro hSol
+    let S0 := m167_sig2Bath1_mat P th1
+    have hS0 := m167_lyapunov_solution_bath1_exact P th1 hG1 hG2 hC1 hC2
+    let Z : M167Mat2 F := ⟨Sig.a11 - S0.a11, Sig.a12 - S0.a12, Sig.a21 - S0.a21, Sig.a22 - S0.a22⟩
+    have hZSym : Z.a12 = Z.a21 := by
+      dsimp only [Z, S0, m167_sig2Bath1_mat]
+      rw [hSym]
+    have hEntry : ∀ (A B1 B2 D : M167Mat2 F),
+        m167_lyapunovResidual A ⟨B1.a11 - B2.a11, B1.a12 - B2.a12, B1.a21 - B2.a21, B1.a22 - B2.a22⟩ m167_mat2Zero =
+        ⟨(m167_lyapunovResidual A B1 D).a11 - (m167_lyapunovResidual A B2 D).a11,
+         (m167_lyapunovResidual A B1 D).a12 - (m167_lyapunovResidual A B2 D).a12,
+         (m167_lyapunovResidual A B1 D).a21 - (m167_lyapunovResidual A B2 D).a21,
+         (m167_lyapunovResidual A B1 D).a22 - (m167_lyapunovResidual A B2 D).a22⟩ := by
+      intro A B1 B2 D
+      apply m167_mat2_ext
+      · unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_mat2Zero
+        dsimp only
+        rw [mul_zero, add_zero, mul_sub, mul_sub, sub_mul, sub_mul]
+        have h := m167_sub_cancel_5
+          (A.a11 * B1.a11) (A.a12 * B1.a21) (B1.a11 * A.a11) (B1.a12 * A.a12) (2 * D.a11)
+          (A.a11 * B2.a11) (A.a12 * B2.a21) (B2.a11 * A.a11) (B2.a12 * A.a12) (2 * D.a11)
+        rw [sub_self, add_zero] at h; exact h
+      · unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_mat2Zero
+        dsimp only
+        rw [mul_zero, add_zero, mul_sub, mul_sub, sub_mul, sub_mul]
+        have h := m167_sub_cancel_5
+          (A.a11 * B1.a12) (A.a12 * B1.a22) (B1.a11 * A.a21) (B1.a12 * A.a22) (2 * D.a12)
+          (A.a11 * B2.a12) (A.a12 * B2.a22) (B2.a11 * A.a21) (B2.a12 * A.a22) (2 * D.a12)
+        rw [sub_self, add_zero] at h; exact h
+      · unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_mat2Zero
+        dsimp only
+        rw [mul_zero, add_zero, mul_sub, mul_sub, sub_mul, sub_mul]
+        have h := m167_sub_cancel_5
+          (A.a21 * B1.a11) (A.a22 * B1.a21) (B1.a21 * A.a11) (B1.a22 * A.a12) (2 * D.a21)
+          (A.a21 * B2.a11) (A.a22 * B2.a21) (B2.a21 * A.a11) (B2.a22 * A.a12) (2 * D.a21)
+        rw [sub_self, add_zero] at h; exact h
+      · unfold m167_lyapunovResidual m167_mat2Add m167_mat2Mul m167_mat2Transpose m167_mat2Scale m167_mat2Zero
+        dsimp only
+        rw [mul_zero, add_zero, mul_sub, mul_sub, sub_mul, sub_mul]
+        have h := m167_sub_cancel_5
+          (A.a21 * B1.a12) (A.a22 * B1.a22) (B1.a21 * A.a21) (B1.a22 * A.a22) (2 * D.a22)
+          (A.a21 * B2.a12) (A.a22 * B2.a22) (B2.a21 * A.a21) (B2.a22 * A.a22) (2 * D.a22)
+        rw [sub_self, add_zero] at h; exact h
+    have hZHom : m167_lyapunovResidual (m167_driftMat P) Z m167_mat2Zero = m167_mat2Zero := by
+      have hl := hEntry (m167_driftMat P) Sig S0 (m167_diffBath1 P th1)
+      change m167_lyapunovResidual (m167_driftMat P)
+        ⟨Sig.a11 - S0.a11, Sig.a12 - S0.a12, Sig.a21 - S0.a21, Sig.a22 - S0.a22⟩ m167_mat2Zero = _
+      rw [hl]
+      apply m167_mat2_ext
+      · dsimp only [m167_mat2Zero]; rw [congrArg M167Mat2.a11 hSol, congrArg M167Mat2.a11 hS0, sub_self]
+      · dsimp only [m167_mat2Zero]; rw [congrArg M167Mat2.a12 hSol, congrArg M167Mat2.a12 hS0, sub_self]
+      · dsimp only [m167_mat2Zero]; rw [congrArg M167Mat2.a21 hSol, congrArg M167Mat2.a21 hS0, sub_self]
+      · dsimp only [m167_mat2Zero]; rw [congrArg M167Mat2.a22 hSol, congrArg M167Mat2.a22 hS0, sub_self]
+    have hZ0 := m167_lyapunov_2x2_homogeneous_uniqueness P Z hG1 hG2 hC1 hC2 hZSym hZHom
+    apply m167_mat2_ext
+    · exact sub_eq_zero_iff.mp (congrArg M167Mat2.a11 hZ0)
+    · exact sub_eq_zero_iff.mp (congrArg M167Mat2.a12 hZ0)
+    · exact sub_eq_zero_iff.mp (congrArg M167Mat2.a21 hZ0)
+    · exact sub_eq_zero_iff.mp (congrArg M167Mat2.a22 hZ0)
+  · intro hEq
+    rw [hEq]
+    exact m167_lyapunov_solution_bath1_exact P th1 hG1 hG2 hC1 hC2
+
+#print axioms m167_lyapunov_solution_equilibrium_equipartition
+#print axioms m167_equilibrium_positive_definite_and_chiral_angular_momentum
+#print axioms m167_lyapunov_solution_bath1_exact
+#print axioms m167_lyapunov_2x2_homogeneous_uniqueness
+#print axioms m167_sig2Bath1_is_unique_lyapunov_solution
+
+
 /-- Theorem 2 (`m167_two_port_universal_isothermal_circulation_nogo`):
     UNIVERSAL 2-PORT NON-RECIPROCAL ISOTHERMAL NO-GO THEOREM. -/
 theorem m167_two_port_universal_isothermal_circulation_nogo
@@ -5056,7 +5660,7 @@ private theorem m168_natF_lt_of_add_succ {F : Type u} [OrderedField F]
   rw [m168_natF_sub_of_add h]
   exact m168_natF_succ_pos d
 
-private theorem m168_natF_eq_iff {F : Type u} [OrderedField F] :
+private theorem m168_natF_inj {F : Type u} [OrderedField F] :
     ∀ {a b : Nat}, (m168_natF a : F) = m168_natF b → a = b
   | 0, 0, _ => rfl
   | 0, Nat.succ k, h => False.elim (ne_of_gt (m168_natF_succ_pos k) h.symm)
@@ -5065,7 +5669,11 @@ private theorem m168_natF_eq_iff {F : Type u} [OrderedField F] :
       have ha : (m168_natF (Nat.succ a) : F) = m168_natF a + 1 := rfl
       have hb : (m168_natF (Nat.succ b) : F) = m168_natF b + 1 := rfl
       rw [ha, hb] at h
-      exact congrArg Nat.succ (m168_natF_eq_iff (add_right_cancel h))
+      exact congrArg Nat.succ (m168_natF_inj (add_right_cancel h))
+
+private theorem m168_natF_eq_iff {F : Type u} [OrderedField F] {a b : Nat} :
+    (m168_natF a : F) = m168_natF b ↔ a = b :=
+  ⟨m168_natF_inj, fun h => by rw [h]⟩
 
 private theorem m168_sEval_pos {F : Type u} [OrderedField F] (n : Nat) :
     (m168_sEval ⟨n, 0⟩ : F) = m168_natF n := by
@@ -7067,7 +7675,7 @@ private theorem m168_quo5_le_pred : ∀ (n : Nat), n ≠ 0 → m168_quo5 n ≤ N
 
 private theorem m168_nat_mul_cancel_left {F : Type u} [OrderedField F]
     {k a b : Nat} (hk : (0 : F) < m168_natF k) (h : k * a = k * b) : a = b := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   have hF : (m168_natF (k * a) : F) = m168_natF (k * b) := congrArg (m168_natF (F := F)) h
   rw [m168_natF_mul, m168_natF_mul, mul_comm (m168_natF k) (m168_natF a),
       mul_comm (m168_natF k) (m168_natF b)] at hF
@@ -7076,7 +7684,7 @@ private theorem m168_nat_mul_cancel_left {F : Type u} [OrderedField F]
 private theorem m168_nat_weighted_sq_mod {F : Type u} [OrderedField F]
     (c m r q : Nat) :
     c * ((r + m * q) * (r + m * q)) = c * (r * r) + m * (c * (2 * (r * q) + m * (q * q))) := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_mul c _, m168_natF_mul (r + m * q) _, m168_natF_add r _, m168_natF_mul m q,
       m168_natF_add (c * (r * r)) _, m168_natF_mul c (r * r), m168_natF_mul r r,
       m168_natF_mul m _, m168_natF_mul c _, m168_natF_add (2 * (r * q)) _,
@@ -7103,7 +7711,7 @@ private theorem m168_nat_scale_sq {F : Type u} [OrderedField F] (m a : Nat) :
   have h := m168_nat_weighted_sq_mod (F := F) 1 m 0 a
   apply m168_nat_mul_cancel_left (F := F) (m168_natF_succ_pos 0)
   rw [h]
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_add (1 * (0 * 0)) _, m168_natF_mul 1 (0 * 0), m168_natF_mul 0 0,
       m168_natF_mul m _, m168_natF_mul 1 _, m168_natF_add (2 * (0 * a)) _,
       m168_natF_mul 2 _, m168_natF_mul 0 a, m168_natF_mul m (a * a),
@@ -7115,22 +7723,22 @@ private theorem m168_nat_scale_sq {F : Type u} [OrderedField F] (m a : Nat) :
 
 private theorem m168_nat_mul_assoc {F : Type u} [OrderedField F] (a b c : Nat) :
     (a * b) * c = a * (b * c) := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_mul (a * b) c, m168_natF_mul a b, m168_natF_mul a (b * c), m168_natF_mul b c, mul_assoc]
 
 private theorem m168_nat_mul_comm {F : Type u} [OrderedField F] (a b : Nat) :
     a * b = b * a := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_mul a b, m168_natF_mul b a, mul_comm]
 
 private theorem m168_nat_one_mul {F : Type u} [OrderedField F] (a : Nat) : 1 * a = a := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_mul 1 a]
   have ho : (m168_natF 1 : F) = 1 := zero_add 1
   rw [ho, one_mul]
 
 private theorem m168_nat_zero_add_id {F : Type u} [OrderedField F] (a : Nat) : 0 + a = a := by
-  apply m168_natF_eq_iff (F := F)
+  apply (m168_natF_eq_iff (F := F)).mp
   rw [m168_natF_add 0 a]
   have hz : (m168_natF 0 : F) = 0 := rfl
   rw [hz, zero_add]
@@ -7345,7 +7953,7 @@ private theorem m168_sEval_rational_no_sq {F : Type u} [OrderedField F]
                 refine Or.inl ⟨c, ?_⟩
                 calc Nat.succ a = Nat.succ (b + c) := congrArg Nat.succ hc
                   _ = Nat.succ b + c := by
-                      apply m168_natF_eq_iff (F := F)
+                      apply (m168_natF_eq_iff (F := F)).mp
                       have hs1 : (m168_natF (Nat.succ (b + c)) : F) = m168_natF (b + c) + 1 := rfl
                       have hs2 : (m168_natF (Nat.succ b) : F) = m168_natF b + 1 := rfl
                       rw [hs1, m168_natF_add, m168_natF_add, hs2,
@@ -7356,7 +7964,7 @@ private theorem m168_sEval_rational_no_sq {F : Type u} [OrderedField F]
                 refine Or.inr ⟨c, ?_⟩
                 calc Nat.succ b = Nat.succ (a + c) := congrArg Nat.succ hc
                   _ = Nat.succ a + c := by
-                      apply m168_natF_eq_iff (F := F)
+                      apply (m168_natF_eq_iff (F := F)).mp
                       have hs1 : (m168_natF (Nat.succ (a + c)) : F) = m168_natF (a + c) + 1 := rfl
                       have hs2 : (m168_natF (Nat.succ a) : F) = m168_natF a + 1 := rfl
                       rw [hs1, m168_natF_add, m168_natF_add, hs2,
@@ -7371,7 +7979,7 @@ private theorem m168_sEval_rational_no_sq {F : Type u} [OrderedField F]
       rw [hs] at hclr
       unfold sq at hclr
       rw [← m168_natF_mul c c, ← m168_natF_mul den den, ← m168_natF_mul d (den * den)] at hclr
-      exact hnat hden (m168_natF_eq_iff hclr)
+      exact hnat hden (m168_natF_eq_iff.mp hclr)
   | inr hr =>
       rcases hr with ⟨c, hc⟩
       have hs : (m168_sEval num : F) = -(m168_natF c) := by
@@ -7380,7 +7988,7 @@ private theorem m168_sEval_rational_no_sq {F : Type u} [OrderedField F]
       rw [hs] at hclr
       unfold sq at hclr
       rw [neg_mul_neg, ← m168_natF_mul c c, ← m168_natF_mul den den, ← m168_natF_mul d (den * den)] at hclr
-      exact hnat hden (m168_natF_eq_iff hclr)
+      exact hnat hden (m168_natF_eq_iff.mp hclr)
 
 -- ============================================================================
 -- THEOREM 6: DIAGONAL-CAPACITOR 5-ELEMENT K4 QUARTIC GALOIS OBSTRUCTION & WITNESS
@@ -13906,7 +14514,7 @@ end M169FiniteNudgeTellegenKronBregmanLearningModule
 MODULE M170: ELECTROSTATIC CATALYSIS — PATH-INDEPENDENT CATALYTIC DISSIPATION
 TELESCOPING, 3-PHASE OVERDAMPED-RC ORDER INVERSION, THE 28-CHORD 7-VERTEX
 INVARIANT REACHABILITY HEPTAGON & (1+2γ)/(2+3γ) < 2/3 UNIVERSAL CEILING,
-SIGNED-PARALLEL ℓ_∞ NO-MAGNIFICATION BARRIER, AND COLD / VACUUM OVER-UNITY PUMPS
+SIGNED-PARALLEL ℓ_∞ NO-MAGNIFICATION BARRIER, & SWITCHED-CAPACITOR RATIONAL VOLTAGE-BOOST NETWORKS
 ================================================================================
 Constructed strictly bottom-up from raw elementary circuit building blocks
 (nodal KCL charge redistribution and passive resistive switch equilibrium) over
@@ -13925,7 +14533,7 @@ structure m170_ThreeCapState (F : Type u) where
   vc : F
 
 /-- Four-capacitor voltage state `(va, vb, vc1, vc2)` for primary capacitors `C_A = 1`, `C_B = 1`
-    and dual zero-volt vacuum catalyst capacitors `C_cat1 = g`, `C_cat2 = g`. -/
+    and dual initially-uncharged (`0 V`) auxiliary capacitors `C_cat1 = g`, `C_cat2 = g`. -/
 structure m170_FourCapState (F : Type u) where
   va  : F
   vb  : F
@@ -17107,8 +17715,8 @@ private theorem m170_finSum_mul_right {F : Type u} [OrderedField F] :
 -- ============================================================================
 /-- **Theorem 7 (`m170_signed_parallel_hbridge_linf_no_magnification`)**:
     Without a 3-branch series KVL loop, passive parallel merges + lossless 4-MOSFET H-bridge
-    polarity inversions can **never** achieve over-unity voltage magnification:
-    1. **Arbitrary `n`-Capacitor Box Invariance (Including Arbitrary `K` Vacuum `0 V` or
+    polarity inversions can **never** achieve voltage magnification above `max |v_i|`:
+    1. **Arbitrary `n`-Capacitor Box Invariance (Including Arbitrary `K` Uncharged `0 V` or
        Cold Sub-Ceiling Catalysts)**: For any `n` capacitors `C : Fin n → F` (`∀ i, 0 < C i`),
        any `M : F`, and any finite schedule `ops : List (m170_SignedParStepN n)`, if every
        capacitor starts in `[-M, M]`, every capacitor remains in `[-M, M]`!
@@ -17924,14 +18532,14 @@ theorem m170_three_branch_series_loop_kcl_kvl_and_joule_sos {F : Type u} [Ordere
   exact ⟨hCeqPos, hKVL, hDiffQ, hEnergyEq, hEnergyNN⟩
 
 -- ============================================================================
--- COLD-CATALYST & ZERO-VOLT VACUUM-CATALYST OVER-UNITY PUMP DEFINITIONS
+-- SWITCHED-CAPACITOR AUXILIARY-CAPACITOR RATIONAL CHARGE-SHARING DEFINITIONS
 -- ============================================================================
 
 /-- Sub-unity ("cold") cyclic fixed-point catalyst voltage `v0_cold(g) = (3 * g) / (4 * g + 1) < 3/4 < 1`. -/
 def m170_v0Cold {F : Type u} [OrderedField F] (g : F) : F :=
   (3 * g) / (4 * g + 1)
 
-/-- Execution of the 2-phase H-bridge-free Sub-Unity Cold-Catalyst Over-Unity Voltage Pump:
+/-- Execution of the 2-phase switched-capacitor rational voltage-boost cycle (strict energy loss ΔE ≥ 0):
     Phase 1: parallel merge `C_A || C_cat` (`stepPar g .ac`),
     Phase 2: 3-branch series-parallel loop `(C_A + C_cat in series) || C_B` (`stepLoop3 1 1 g 1 (-1) 1`). -/
 def m170_runColdPump2 {F : Type u} [OrderedField F]
@@ -17940,31 +18548,31 @@ def m170_runColdPump2 {F : Type u} [OrderedField F]
   let s1 := m170_stepPar g .ac s0
   m170_stepLoop3 1 1 g 1 (-(1 : F)) 1 s1
 
-/-- Phase 1 of the 4-phase Zero-Volt Vacuum-Catalyst Pump (`C_A || C_cat1`, `C_B` & `C_cat2` idle). -/
+/-- Phase 1 of the 4-phase initially-uncharged auxiliary-capacitor switched-capacitor cycle (`C_A || C_cat1`, `C_B` & `C_cat2` idle). -/
 def m170_vacPhase1 {F : Type u} [OrderedField F]
     (g : F) (s : m170_FourCapState F) : m170_FourCapState F :=
   let s3 := m170_stepPar g .ac { va := s.va, vb := s.vb, vc := s.vc1 }
   { va := s3.va, vb := s3.vb, vc1 := s3.vc, vc2 := s.vc2 }
 
-/-- Phase 2 of the 4-phase Zero-Volt Vacuum-Catalyst Pump (`(C_A + C_cat1 in series) || C_B`, `C_cat2` idle). -/
+/-- Phase 2 of the 4-phase initially-uncharged auxiliary-capacitor switched-capacitor cycle (`(C_A + C_cat1 in series) || C_B`, `C_cat2` idle). -/
 def m170_vacPhase2 {F : Type u} [OrderedField F]
     (g : F) (s : m170_FourCapState F) : m170_FourCapState F :=
   let s3 := m170_stepLoop3 1 1 g 1 (-(1 : F)) 1 { va := s.va, vb := s.vb, vc := s.vc1 }
   { va := s3.va, vb := s3.vb, vc1 := s3.vc, vc2 := s.vc2 }
 
-/-- Phase 3 of the 4-phase Zero-Volt Vacuum-Catalyst Pump (equalize `C_cat1 || +C_cat2` of equal capacitance `g`). -/
+/-- Phase 3 of the 4-phase initially-uncharged auxiliary-capacitor switched-capacitor cycle (equalize `C_cat1 || +C_cat2` of equal capacitance `g`). -/
 def m170_vacPhase3 {F : Type u} [OrderedField F]
     (g : F) (s : m170_FourCapState F) : m170_FourCapState F :=
   let u := (g * s.vc1 + g * s.vc2) / (g + g)
   { va := s.va, vb := s.vb, vc1 := u, vc2 := u }
 
-/-- Phase 4 of the 4-phase Zero-Volt Vacuum-Catalyst Pump (anti-parallel H-bridge self-annihilation `C_cat1 || -C_cat2`). -/
+/-- Phase 4 of the 4-phase initially-uncharged auxiliary-capacitor switched-capacitor cycle (anti-parallel H-bridge self-annihilation `C_cat1 || -C_cat2`). -/
 def m170_vacPhase4 {F : Type u} [OrderedField F]
     (g : F) (s : m170_FourCapState F) : m170_FourCapState F :=
   let u := (g * s.vc1 + g * (-s.vc2)) / (g + g)
   { va := s.va, vb := s.vb, vc1 := u, vc2 := -u }
 
-/-- Complete 4-phase Zero-Volt Vacuum-Catalyst Over-Unity Pump starting from `(1, 1, 0, 0)`. -/
+/-- Complete 4-phase switched-capacitor rational charge-sharing cycle starting from `(1, 1, 0, 0)` (passive redistribution with strict energy loss ΔE ≥ 0). -/
 def m170_runVacuumPump4 {F : Type u} [OrderedField F] (g : F) : m170_FourCapState F :=
   let s0 : m170_FourCapState F := { va := 1, vb := 1, vc1 := 0, vc2 := 0 }
   m170_vacPhase4 g (m170_vacPhase3 g (m170_vacPhase2 g (m170_vacPhase1 g s0)))
@@ -17993,7 +18601,7 @@ private theorem m170_nat4_eq {F : Type u} [OrderedField F] : (m170_natF 4 : F) =
   rw [zero_add, add_assoc (1 + 1) 1 1]
 
 -- ============================================================================
--- THEOREM 10: 2-PHASE SUB-UNITY ("COLD-CATALYST") OVER-UNITY VOLTAGE PUMP
+-- THEOREM 10: 2-PHASE SWITCHED-CAPACITOR RATIONAL VOLTAGE-BOOST CYCLE
 -- ============================================================================
 /-- **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overunity_pump`)**:
     On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which
@@ -18241,17 +18849,17 @@ theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [Order
          hEnergyEq, hEnergyPos⟩
 
 -- ============================================================================
--- THEOREM 11: 4-PHASE ZERO-VOLT ("VACUUM-CATALYST") OVER-UNITY VOLTAGE PUMP
+-- THEOREM 11: 4-PHASE INITIALLY-UNCHARGED SWITCHED-CAPACITOR VOLTAGE-BOOST CYCLE
 -- ============================================================================
 /-- **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump`)**:
     On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two
-    completely uncharged (`0 V`) vacuum catalyst capacitors** `C_cat1 = g, C_cat2 = g`
+    initially uncharged (`0 V`) auxiliary capacitors** `C_cat1 = g, C_cat2 = g`
     (`0 < g < 1`) initialized at `(0, 0)`, executing the 4 passive phases (`m170_runVacuumPump4 g`):
-    1. Returns **both** catalysts to **exact zero-volt vacuum**: `s4.vc1 = 0` and `s4.vc2 = 0`!
+    1. Returns **both** auxiliary capacitors to **exact `0 V`**: `s4.vc1 = 0` and `s4.vc2 = 0`!
     2. Maps primary capacitors to exact rational closed forms:
        `s4.va = ((sq g + g) + 1) / ((g + 1) * (2 * g + 1))` and
        `s4.vb = ((sq g + 4 * g) + 1) / ((g + 1) * (2 * g + 1))`,
-    3. Satisfies `s4.vb - 1 = (g * (1 - g)) / ((g + 1) * (2 * g + 1))` and **strict over-unity
+    3. Satisfies `s4.vb - 1 = (g * (1 - g)) / ((g + 1) * (2 * g + 1))` and **strict voltage boost (with strict total energy loss `ΔE > 0`, zero free energy)
        voltage magnification** `1 < s4.vb` across ALL `g ∈ (0, 1)`,
     4. Satisfies non-negative stepwise Joule dissipation at every single one of the 4 phases! -/
 theorem m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump {F : Type u} [OrderedField F]
@@ -18476,12 +19084,12 @@ theorem m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump {F : Type u} [Or
        `(1, 0, 3/5) ↦ (2/5, 3/5, 3/5)` with `2/5 < 1/2 < 3/5`, exact catalyst restoration
        `3/5`, total loss `6/25 < 1/4`, and universal optimality `sf.vb ≤ 3/5` across ALL
        finite parallel schedules `ops : List m170_ParOp` and ALL `v0 : F`!
-    2. **2-Phase Sub-Unity Cold-Catalyst Over-Unity Pump (`g = 1, v0 = 3/5 < 1`)**:
-       `(1, 1, 3/5) ↦ (3/5, 6/5, 3/5)` with `1 < 6/5` (`+20%` over-unity boost), exact
+    2. **2-Phase Switched-Capacitor Rational Voltage-Boost Cycle (`g = 1, v0 = 3/5 < 1`)**:
+       `(1, 1, 3/5) ↦ (3/5, 6/5, 3/5)` with `1 < 6/5` (`+20%` voltage ratio boost, net energy dissipated), exact
        catalyst restoration `3/5`, and exact `1/10` total Joule loss (`90%` efficiency)!
-    3. **4-Phase Zero-Volt Vacuum-Catalyst Over-Unity Pump (`g = 1/3`)**:
-       `(1, 1, 0, 0) ↦ (13/20, 11/10, 0, 0)` with `1 < 11/10` (`+10%` over-unity boost)
-       and exact dual zero-volt vacuum restoration `(0, 0)`, whereas **every** signed-parallel
+    3. **4-Phase Initially-Uncharged Switched-Capacitor Cycle (`g = 1/3`)**:
+       `(1, 1, 0, 0) ↦ (13/20, 11/10, 0, 0)` with `1 < 11/10` (`+10%` voltage ratio boost, net energy dissipated)
+       and exact dual `0 V` reset `(0, 0)`, whereas **every** signed-parallel
        + H-bridge schedule without the series loop remains strictly confined to `[-1, 1]`! -/
 theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [OrderedField F] :
     let n3 : F := m170_natF 3
@@ -18505,14 +19113,14 @@ theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [
     (∀ (ops : List m170_ParOp) (v0 : F),
       (m170_runPar 1 ops (m170_hepP0 v0)).vc = v0 →
         (m170_runPar 1 ops (m170_hepP0 v0)).vb ≤ n3 / n5) ∧
-    -- 2. 2-Phase Sub-Unity Cold-Catalyst Over-Unity Pump
+    -- 2. 2-Phase Switched-Capacitor Rational Voltage-Boost Cycle
     n3 / n5 < (1 : F) ∧
     sCold.va = n3 / n5 ∧
     sCold.vb = n6 / n5 ∧
     sCold.vc = n3 / n5 ∧
     (1 : F) < sCold.vb ∧
     m170_primEnergy2 1 1 - m170_primEnergy2 sCold.va sCold.vb = (1 : F) / n10 ∧
-    -- 3. 4-Phase Zero-Volt Vacuum-Catalyst Over-Unity Pump vs Signed-Parallel Barrier
+    -- 3. 4-Phase Initially-Uncharged Switched-Capacitor Cycle vs Signed-Parallel Barrier
     sVac.vc1 = 0 ∧
     sVac.vc2 = 0 ∧
     sVac.va = n13 / n20 ∧
@@ -18591,7 +19199,7 @@ theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [
     rw [h_1p2, h_2p3] at hU
     exact hU
 
-  -- 2. Cold-Catalyst Over-Unity Pump Witness (`g = 1`)
+  -- 2. Switched-Capacitor Rational Voltage-Boost Witness (`g = 1`)
   have hT10 := m170_two_phase_subunity_cold_catalyst_overunity_pump (1 : F) h1Pos
   have h35_lt1 : n3 / n5 < (1 : F) := by
     rw [← h_v0_cold1]
@@ -18622,7 +19230,7 @@ theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [
     rw [mul_assoc (2 * n25) ((1 : F) / n10) n10, div_mul_cancel 1 h10Ne, mul_one]
     rw [← m170_nat2_eq, ← m170_natF_mul 2 25, ← m170_natF_mul 5 10]
 
-  -- 3. Zero-Volt Vacuum-Catalyst Over-Unity Pump Witness (`g = 1/3`)
+  -- 3. Switched-Capacitor Charge-Sharing Voltage-Boost Witness (`g = 1/3`)
   have h13Pos : (0 : F) < (1 : F) / 3 := div_pos h1Pos three_pos
   have h13Lt1 : (1 : F) / 3 < 1 := by
     apply m170_div_lt_of_lt_mul three_pos
@@ -28779,6 +29387,111 @@ theorem m174_parametric_threshold_damping_dichotomy
   exact h1
 
 #print axioms m174_parametric_threshold_damping_dichotomy
+
+-- Wave-5 Discrete Floquet Monodromy Matrix & Gain Threshold
+
+structure M174Mat2 (F : Type u) where
+  a11 : F
+  a12 : F
+  a21 : F
+  a22 : F
+
+def m174_mat2Mul {F : Type u} [OrderedField F] (A B : M174Mat2 F) : M174Mat2 F :=
+  ⟨A.a11 * B.a11 + A.a12 * B.a21,
+   A.a11 * B.a12 + A.a12 * B.a22,
+   A.a21 * B.a11 + A.a22 * B.a21,
+   A.a21 * B.a12 + A.a22 * B.a22⟩
+
+def m174_mat2Vec {F : Type u} [OrderedField F] (A : M174Mat2 F) (v : F × F) : F × F :=
+  (A.a11 * v.1 + A.a12 * v.2, A.a21 * v.1 + A.a22 * v.2)
+
+/-- Half-cycle parametric pump matrix `diag(gPump, 1 / gPump)` (symplectic, `det = 1`). -/
+def m174_pumpMat {F : Type u} [OrderedField F] (gPump : F) : M174Mat2 F :=
+  ⟨gPump, 0, 0, (1 : F) / gPump⟩
+
+/-- Half-cycle viscous/resistive damping matrix `diag(d, d)`. -/
+def m174_dampMat {F : Type u} [OrderedField F] (d : F) : M174Mat2 F :=
+  ⟨d, 0, 0, d⟩
+
+/-- One full Floquet monodromy cycle: damping composed with parametric pumping. -/
+def m174_monodromyCycle {F : Type u} [OrderedField F] (gPump d : F) : M174Mat2 F :=
+  m174_mat2Mul (m174_dampMat d) (m174_pumpMat gPump)
+
+/-- Resonant mode energy `E(x, p) = x² + p²`. -/
+def m174_modeEnergy {F : Type u} [OrderedField F] (v : F × F) : F :=
+  sq v.1 + sq v.2
+
+/-- **Wave-5 Genuine Floquet Monodromy Gain Threshold (`↔`)**:
+    For a parametric oscillator subject to symplectic pump `gPump > 0` and uniform
+    damping factor `d > 0`, the amplified quadrature `(1, 0)` strictly grows in
+    mode energy over one full monodromy cycle `M = D · P` **if and only if** the
+    net cycle gain exceeds unity (`1 < d * gPump`). -/
+theorem m174_parametric_monodromy_gain_threshold_iff
+    {F : Type u} [OrderedField F] (gPump d : F)
+    (hg : (0 : F) < gPump) (hd : (0 : F) < d) :
+    m174_modeEnergy (1, 0) <
+      m174_modeEnergy (m174_mat2Vec (m174_monodromyCycle gPump d) (1, 0)) ↔
+    (1 : F) < d * gPump := by
+  have hL : m174_modeEnergy (1, (0 : F)) = 1 := by
+    unfold m174_modeEnergy sq
+    rw [mul_one, mul_zero, add_zero]
+  have hR : m174_modeEnergy (m174_mat2Vec (m174_monodromyCycle gPump d) (1, 0)) =
+      sq (d * gPump) := by
+    have hv : m174_mat2Vec (m174_monodromyCycle gPump d) (1, 0) = (d * gPump, 0) := by
+      unfold m174_mat2Vec m174_monodromyCycle m174_mat2Mul m174_dampMat m174_pumpMat
+      dsimp only
+      apply Prod.ext
+      · rw [mul_zero, add_zero, mul_one, zero_mul, add_zero, mul_zero, add_zero]
+      · dsimp only; rw [zero_mul, mul_zero, add_zero, mul_one, mul_zero, add_zero]
+    rw [hv]
+    unfold m174_modeEnergy sq
+    rw [mul_zero, add_zero]
+  rw [hL, hR]
+  have hprodPos : (0 : F) < d * gPump := OrderedField.mul_pos hd hg
+  have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
+  have hsumPos : (0 : F) < d * gPump + 1 := add_pos hprodPos h01
+  constructor
+  · intro hlt
+    have hdiff : (0 : F) < (d * gPump - 1) * (d * gPump + 1) := by
+      have hfac : (d * gPump - 1) * (d * gPump + 1) = sq (d * gPump) - 1 := by
+        unfold sq
+        rw [sub_mul, mul_add, mul_add, one_mul, mul_one, one_mul]
+        rw [sub_eq_add_neg (d * gPump * (d * gPump) + d * gPump) (d * gPump + 1),
+            neg_add,
+            add_assoc (d * gPump * (d * gPump)) (d * gPump) (-(d * gPump) + -1),
+            ← add_assoc (d * gPump) (-(d * gPump)) (-1),
+            add_neg_cancel, zero_add, ← sub_eq_add_neg]
+      rw [hfac]
+      exact sub_pos_of_lt hlt
+    have hsubPos : (0 : F) < d * gPump - 1 := by
+      cases OrderedField.lt_trichotomy (d * gPump - 1) 0 with
+      | inl hneg =>
+        have hbad : (0 : F) < (-(d * gPump - 1)) * (d * gPump + 1) :=
+          OrderedField.mul_pos (neg_pos_of_neg hneg) hsumPos
+        rw [neg_mul] at hbad
+        have hsum_pos : (0 : F) < (d * gPump - 1) * (d * gPump + 1) + -((d * gPump - 1) * (d * gPump + 1)) :=
+          add_pos hdiff hbad
+        rw [add_neg_cancel] at hsum_pos
+        exact absurd hsum_pos (OrderedField.lt_irrefl 0)
+      | inr hrest =>
+        cases hrest with
+        | inl heq =>
+          rw [heq, zero_mul] at hdiff
+          exact absurd hdiff (OrderedField.lt_irrefl 0)
+        | inr hpos => exact hpos
+    exact lt_of_sub_pos hsubPos
+  · intro hgt
+    have hsubPos : (0 : F) < d * gPump - 1 := sub_pos_of_lt hgt
+    have hA : (1 : F) < d * gPump := hgt
+    have hB : d * gPump < (d * gPump) * (d * gPump) := by
+      have hmul := OrderedField.mul_pos hprodPos hsubPos
+      rw [mul_sub, mul_one] at hmul
+      exact lt_of_sub_pos hmul
+    exact OrderedField.lt_trans hA hB
+
+#print axioms m174_parametric_monodromy_gain_threshold_iff
+
+
 
 end M174ParametricSelfStartVsClosedBackActionModule
 

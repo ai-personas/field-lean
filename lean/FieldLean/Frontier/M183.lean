@@ -726,24 +726,7 @@ private theorem p183b_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
   rw [mul_comm a c, mul_comm b c]
   exact p183b_mul_lt_mul_of_pos_left hab hc
 
-private theorem p183b_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero x] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hneg_pos : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hneg_pos
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hsum : (0 : F) < (-(1 : F)) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel 1] at hsum
-      exact False.elim (OrderedField.lt_irrefl 0 hsum)
+private theorem p183b_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183b_five_pos {F : Type u} [OrderedField F] : (0 : F) < 5 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
@@ -1747,25 +1730,7 @@ private theorem p183c2_ne_zero_of_pos {F : Type u} [OrderedField F]
     {a : F} (h : (0 : F) < a) : a ≠ 0 :=
   ne_of_gt h
 
-private theorem p183c2_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have ha_ne : a ≠ 0 := p183c2_ne_zero_of_pos ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel ha_ne
-      rw [← heq, mul_zero] at h1
-      exact False.elim (p183c2_ne_zero_of_pos (OrderedField.zero_lt_one (F := F)) h1.symm)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
-      rw [mul_neg, mul_inv_cancel ha_ne] at hm
-      have h_add : (0 : F) + 1 < (-(1 : F)) + 1 := p183c2_add_lt_add_right hm 1
-      rw [zero_add, neg_add_cancel] at h_add
-      exact False.elim (OrderedField.lt_irrefl (0 : F)
-        (OrderedField.lt_trans (OrderedField.zero_lt_one (F := F)) h_add))
+private theorem p183c2_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183c2_div_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a / b := by
@@ -2061,24 +2026,7 @@ private theorem p183d1_sub_nonneg_of_le {F : Type u} [OrderedField F]
     rw [heq, sub_self]
     exact le_refl 0
 
-private theorem p183d1_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hpos_neg : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hpos_neg
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have hm2 := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at hm2
-      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hm2))
+private theorem p183d1_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183d1_lt_div_iff {F : Type u} [OrderedField F] {a b c : F} (hc : (0 : F) < c) :
     a < b / c ↔ a * c < b := by
@@ -2911,24 +2859,7 @@ private theorem p183d2_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
   rw [mul_comm a c, mul_comm b c]
   exact p183d2_mul_lt_mul_of_pos_left hab hc
 
-private theorem p183d2_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero x] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hneg_pos : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hneg_pos
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hsum : (0 : F) < (-(1 : F)) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel 1] at hsum
-      exact False.elim (OrderedField.lt_irrefl 0 hsum)
+private theorem p183d2_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183d2_inv_mul_distrib {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) :
@@ -3355,24 +3286,7 @@ private theorem p183e1_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
     rw [← hc_zero, zero_mul, zero_mul]
     exact le_refl 0
 
-private theorem p183e1_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < inv x := by
-  have hne : x ≠ 0 := ne_of_gt hx
-  cases OrderedField.lt_trichotomy 0 (inv x) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : x * inv x = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv x) := neg_pos_of_neg hneg
-      have hp : (0 : F) < x * (-(inv x)) := OrderedField.mul_pos hx hn
-      rw [mul_neg, mul_inv_cancel hne] at hp
-      have hs : (0 : F) < (-1 : F) + 1 := add_pos hp OrderedField.zero_lt_one
-      rw [neg_add_cancel] at hs
-      exact False.elim (OrderedField.lt_irrefl 0 hs)
+private theorem p183e1_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183e1_inv_lt_inv_of_pos {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hab : a < b) : inv b < inv a := by
@@ -3383,17 +3297,17 @@ private theorem p183e1_inv_lt_inv_of_pos {F : Type u} [OrderedField F]
   rw [mul_one, ← mul_assoc (inv b) b (inv a), inv_mul_cancel (ne_of_gt hb), one_mul] at h2
   exact h2
 
-private theorem p183e1_div_eq_iff {F : Type u} [OrderedField F]
+private theorem p183e1_div_eq_of_eq_mul {F : Type u} [OrderedField F]
     {a b c : F} (hb : b ≠ 0) (h : a = c * b) : a / b = c := by
   rw [div_eq_mul_inv, h, mul_assoc c b (inv b), mul_inv_cancel hb, mul_one]
 
 private theorem p183e1_div_self {F : Type u} [OrderedField F]
     {a : F} (ha : a ≠ 0) : a / a = 1 :=
-  p183e1_div_eq_iff ha (one_mul a).symm
+  p183e1_div_eq_of_eq_mul ha (one_mul a).symm
 
-private theorem p183e1_div_div_eq_iff {F : Type u} [OrderedField F]
+private theorem p183e1_div_div_eq_of_mul_eq {F : Type u} [OrderedField F]
     {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) (h : a * d = c * b) : a / b = c / d := by
-  apply p183e1_div_eq_iff hb
+  apply p183e1_div_eq_of_eq_mul hb
   calc a
     _ = a * 1 := (mul_one a).symm
     _ = a * (d * inv d) := by rw [mul_inv_cancel hd]
@@ -3407,7 +3321,7 @@ private theorem p183e1_sq_div {F : Type u} [OrderedField F]
     (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
   have hsqb : sq b ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hb)
   apply Eq.symm
-  apply p183e1_div_eq_iff hsqb
+  apply p183e1_div_eq_of_eq_mul hsqb
   unfold sq
   rw [div_eq_mul_inv a b]
   calc a * a
@@ -3416,7 +3330,7 @@ private theorem p183e1_sq_div {F : Type u} [OrderedField F]
     _ = ((a * inv b) * b) * ((a * inv b) * b) := by rw [← mul_assoc a (inv b) b]
     _ = ((a * inv b) * (a * inv b)) * (b * b) := mul_mul_mul_comm_ord (a * inv b) b (a * inv b) b
 
-private theorem p183e1_div_lt_div_iff {F : Type u} [OrderedField F]
+private theorem p183e1_div_lt_div_of_mul_lt {F : Type u} [OrderedField F]
     {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) (h : a * d < c * b) :
     a / b < c / d := by
   have hd_ne : d ≠ 0 := ne_of_gt hd
@@ -3571,7 +3485,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
       | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
       | rw [p183e1_one_add_one]
   have h_ratio_7_5 : (420 : F) / 300 = (7 : F) / 5 :=
-    p183e1_div_div_eq_iff (ne_of_gt h300_pos) (ne_of_gt h5_pos) h_420_5
+    p183e1_div_div_eq_of_mul_eq (ne_of_gt h300_pos) (ne_of_gt h5_pos) h_420_5
   have h_pow4_eq1 : sq (sq ((420 : F) / 300)) = sq (sq ((7 : F) / 5)) := by
     rw [h_ratio_7_5]
   have h_7_sq : sq (7 : F) = 49 := by
@@ -3757,8 +3671,8 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
       | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
       | rw [p183e1_one_add_one]
   have h_1_110 : ((1 : F) / 5) / n22 = (1 : F) / 110 := by
-    apply p183e1_div_eq_iff (ne_of_gt hn22_pos)
-    apply p183e1_div_eq_iff (ne_of_gt h5_pos)
+    apply p183e1_div_eq_of_eq_mul (ne_of_gt hn22_pos)
+    apply p183e1_div_eq_of_eq_mul (ne_of_gt h5_pos)
     calc (1 : F)
       _ = 110 * inv (110 : F) := (mul_inv_cancel (ne_of_gt h110_pos)).symm
       _ = (n22 * 5) * inv (110 : F) := by rw [← h_22_5]
@@ -3771,7 +3685,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     have h_inv110_ne : (1 : F) / 110 ≠ 0 := by
       rw [div_eq_mul_inv, one_mul]
       exact ne_of_gt (p183e1_inv_pos h110_pos)
-    apply p183e1_div_eq_iff h_inv110_ne
+    apply p183e1_div_eq_of_eq_mul h_inv110_ne
     rw [div_eq_mul_inv, one_mul, mul_inv_cancel (ne_of_gt h110_pos)]
   -- 2. 5x AFE snap: 5 / (5 - 4) = 5
   have h_5_sub_4 : (5 : F) - 4 = 1 := by
@@ -3779,7 +3693,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     rw [add_comm (4 : F) 1, add_sub_cancel]
   have h_afe : (5 : F) / ((5 : F) - 4) = 5 := by
     rw [h_5_sub_4]
-    exact p183e1_div_eq_iff (ne_of_gt h1_pos) (mul_one 5).symm
+    exact p183e1_div_eq_of_eq_mul (ne_of_gt h1_pos) (mul_one 5).symm
   -- 3. 49/51 Graetz selectivity & 1/25 < 1 lamina speedup
   have h_2_mul_5 : (2 : F) * 5 = 10 := by
     change p183e1_b0 (1 : F) * (5 : F) = p183e1_b0 (5 : F)
@@ -3797,7 +3711,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
       | rw [p183e1_one_add_one]
   have h_2_5_pos : (0 : F) < (2 : F) * 5 := by rw [h_2_mul_5]; exact h10_pos
   have h_graetz : (4 : F) / ((2 : F) * 5) < (49 : F) / 51 :=
-    p183e1_div_lt_div_iff h_2_5_pos h51_pos (p183e1_lt_of_add_pos hd286_pos h_204_286)
+    p183e1_div_lt_div_of_mul_lt h_2_5_pos h51_pos (p183e1_lt_of_add_pos hd286_pos h_204_286)
   let d24 : F := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))
   have hd24_pos : (0 : F) < d24 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (h1_pos))))
   have h_1_24 : (1 : F) + d24 = 25 := by
@@ -3884,7 +3798,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     have h_inv100_ne : (1 : F) / 100 ≠ 0 := by
       rw [div_eq_mul_inv, one_mul]
       exact ne_of_gt (p183e1_inv_pos h100_pos)
-    apply p183e1_div_eq_iff h_inv100_ne
+    apply p183e1_div_eq_of_eq_mul h_inv100_ne
     rw [div_eq_mul_inv (1 : F) 100, one_mul, mul_assoc (10 : F) 100 (inv 100),
         mul_inv_cancel (ne_of_gt h100_pos), mul_one]
   have h_boucherot : sq ((10 : F) / ((1 : F) / 100)) = 1000000 := by
@@ -3950,27 +3864,7 @@ private theorem p183e2_mul_lt_mul_pos_left {F : Type u} [OrderedField F]
       add_neg_cancel, zero_add] at h2
   exact h2
 
-private theorem p183e2_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : (1 : F) = 0 := by
-        calc (1 : F)
-          _ = a * inv a := (mul_inv_cancel hne).symm
-          _ = a * 0 := by rw [← heq]
-          _ = 0 := mul_zero a
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1)
-    | inr hneg =>
-      have hnp : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hnp
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have h01 : (1 : F) + 0 < 1 + (-1) := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at h01
-      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one h01))
+private theorem p183e2_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := p183a_inv_pos ha
 
 private theorem p183e2_inv_mul_distrib {F : Type u} [OrderedField F]
     {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : inv (a * b) = inv a * inv b := by

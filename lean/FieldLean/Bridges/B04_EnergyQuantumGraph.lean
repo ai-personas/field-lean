@@ -71,13 +71,13 @@ theorem b04_w04_onsager_wheatstone_and_braess_categorical_bridge
     (m97_linearDividerTargetPower V_s R_s R_target G_base G_new <
      m97_linearDividerTargetPower V_s R_s R_target G_base 0) ∧
     (b04_ringWheatstoneCross univGF5CommRingCore GF5.z2 GF5.z3 GF5.z4 GF5.z1 = GF5.z0) ∧
-    ((UnivOpenRelECat (F × F)).equiv
-      (univEmbedExtOpenPort (b04_onsagerTransducerPort cell.L_pp cell.L_pe cell.L_ep cell.L_ee))
-      (univEmbedExtOpenPort (b04_onsagerTransducerPort cell.L_pp cell.L_pe cell.L_ep cell.L_ee))) :=
+    ((b04_onsagerTransducerPort cell.L_pp cell.L_pe cell.L_ep cell.L_ee).toRel.rel
+      (fun _ => dP) (fun _ => cell.L_pp * dP + cell.L_pe * (-V))
+      (fun _ => -V) (fun _ => cell.L_ep * dP + cell.L_ee * (-V))) :=
   ⟨(invented_m85_onsager_electrokinetic_coupled_transport_and_positivity cell hv dP V).2.1,
    (invented_m97_purely_linear_transfer_current_braess_paradox hVs hRs hRt hGb hGn).2.2.2,
    rfl,
-   (UnivOpenRelECat (F × F)).equiv_refl _⟩
+   ⟨rfl, rfl⟩⟩
 
 /-- **Theorem B04.3 (`b04_coupled_wheatstone_onsager_reciprocity_balance`)**:
     Shared-variable cross-domain coupling uniting `M85` Onsager electrokinetic transport

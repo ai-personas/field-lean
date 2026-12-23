@@ -1,4 +1,5 @@
 import FieldLean.Frontier.M189
+import FieldLean.RationalModel
 
 set_option autoImplicit false
 
@@ -461,6 +462,170 @@ theorem m189IrStockSignoff.{u}
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_ext
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_comp
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189IrStockSignoff
+
+/-! ## Shared Zero-Axiom `FieldLeanRat`, Concrete STA Timing DAG, & H-Tree CTS Builders -/
+
+/-- Construct a `FieldLeanRat` from an integer numerator and positive natural denominator. -/
+def qMk (n : Int) (d : Nat) (hd : 0 < d) : FieldLeanRat :=
+  FieldLeanRat.mkRat n d hd
+
+/-- Embed a `Nat` into `FieldLeanRat` with denominator `1`. -/
+def qNat (n : Nat) : FieldLeanRat :=
+  FieldLeanRat.mkRat (Int.ofNat n) 1 (Nat.zero_lt_succ 0)
+
+/-- Embed an `Int` into `FieldLeanRat` with denominator `1`. -/
+def qInt (z : Int) : FieldLeanRat :=
+  FieldLeanRat.mkRat z 1 (Nat.zero_lt_succ 0)
+
+/-- Zero-axiom `Decidable` instance for `<` on `FieldLeanRat`. -/
+instance instDecidableLtFieldLeanRat (a b : FieldLeanRat) : Decidable (a < b) :=
+  inferInstanceAs (Decidable (a.num * Int.ofNat b.den < b.num * Int.ofNat a.den))
+
+/-- Zero-axiom `Decidable` instance for `≤` on `FieldLeanRat`. -/
+instance instDecidableLeFieldLeanRat (a b : FieldLeanRat) : Decidable (a ≤ b) :=
+  inferInstanceAs (Decidable ((a.num * Int.ofNat b.den < b.num * Int.ofNat a.den) ∨ a = b))
+
+/-- Zero-axiom `Nat.beq k k = true` helper. -/
+private theorem spec_beq_self : ∀ k : Nat, Nat.beq k k = true
+  | 0 => rfl
+  | k + 1 => spec_beq_self k
+
+/-- Helper: cumulative sum of a stage-delay function `d : Nat → F` along stages `0 .. k - 1`. -/
+def specChainSum {F : Type} [OrderedField F] (d : Nat → F) : Nat → F
+  | 0 => 0
+  | k + 1 => specChainSum d k + d k
+
+/-- Construct a concrete `N`-stage linear Static Timing Analysis (`STA`) DAG over `F`
+    with explicit stage max/min combinational delays `(dMax, dMin)` and clock/FF parameters. -/
+def mkConcreteStaChain {F : Type} (N : Nat)
+    (dMax dMin : Nat → F)
+    (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F) :
+    m189c_StaTimingDag F N where
+  hasArc := fun u v => Nat.beq (u + 1) v && Nat.ble v N
+  arcDelayMax := fun u _ => dMax u
+  arcDelayMin := fun u _ => dMin u
+  tLaunch := tLaunch
+  tClkToQMax := tClkToQMax
+  tClkToQMin := tClkToQMin
+  tClk := tClk
+  tCap := tCap
+  tSetup := tSetup
+  tHold := tHold
+  tUncert := tUncert
+  inPred := fun k _ => k
+  inPred_arc := fun k hk => by
+    show (Nat.beq (k + 1) (k + 1) && Nat.ble (k + 1) N) = true
+    rw [spec_beq_self (k + 1), Nat.ble_eq_true_of_le hk]
+    rfl
+  outSucc := fun u _ => u + 1
+  outSucc_arc := fun u hu => by
+    show (Nat.beq (u + 1) (u + 1) && Nat.ble (u + 1) N) = true
+    rw [spec_beq_self (u + 1), Nat.ble_eq_true_of_le hu]
+    rfl
+  arc_topo := fun u v hArc => by
+    change (Nat.beq (u + 1) v && Nat.ble v N) = true at hArc
+    cases hb1 : Nat.beq (u + 1) v with
+    | false =>
+      rw [hb1] at hArc; cases hArc
+    | true =>
+      cases hb2 : Nat.ble v N with
+      | false =>
+        rw [hb1, hb2] at hArc; cases hArc
+      | true =>
+        have heq : u + 1 = v := Nat.eq_of_beq_eq_true hb1
+        have hle : v ≤ N := Nat.le_of_ble_eq_true hb2
+        rw [← heq]
+        exact ⟨Nat.lt_succ_self u, by rw [heq]; exact hle⟩
+
+/-- Concrete directed path `0 → 1 → ... → k` in `mkConcreteStaChain`. -/
+def mkConcreteStaPath {F : Type} (N : Nat)
+    (dMax dMin : Nat → F)
+    (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F) :
+    (k : Nat) → k ≤ N →
+    m189c_DagPath (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert) 0 k
+  | 0, _ => .refl 0
+  | k + 1, hk =>
+    let G := mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert
+    let prev := mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k (Nat.le_of_succ_le hk)
+    let hArc : G.hasArc k (k + 1) = true := by
+      show (Nat.beq (k + 1) (k + 1) && Nat.ble (k + 1) N) = true
+      rw [spec_beq_self (k + 1), Nat.ble_eq_true_of_le hk]
+      rfl
+    m189c_pathAppend prev (.step hArc (.refl (k + 1)))
+
+private theorem spec_pathDelayMax_append {F : Type} [OrderedField F] {N : Nat}
+    (G : m189c_StaTimingDag F N) {u w v : Nat}
+    (p : m189c_DagPath G u w) (q : m189c_DagPath G w v) :
+    m189c_pathCombDelayMax G (m189c_pathAppend p q) =
+      m189c_pathCombDelayMax G p + m189c_pathCombDelayMax G q := by
+  induction p with
+  | refl _ =>
+    unfold m189c_pathAppend m189c_pathCombDelayMax
+    exact (zero_add _).symm
+  | step hArc rest ih =>
+    change G.arcDelayMax _ _ + m189c_pathCombDelayMax G (m189c_pathAppend rest q) =
+      (G.arcDelayMax _ _ + m189c_pathCombDelayMax G rest) + m189c_pathCombDelayMax G q
+    rw [ih q, add_assoc]
+
+private theorem spec_pathDelayMin_append {F : Type} [OrderedField F] {N : Nat}
+    (G : m189c_StaTimingDag F N) {u w v : Nat}
+    (p : m189c_DagPath G u w) (q : m189c_DagPath G w v) :
+    m189c_pathCombDelayMin G (m189c_pathAppend p q) =
+      m189c_pathCombDelayMin G p + m189c_pathCombDelayMin G q := by
+  induction p with
+  | refl _ =>
+    unfold m189c_pathAppend m189c_pathCombDelayMin
+    exact (zero_add _).symm
+  | step hArc rest ih =>
+    change G.arcDelayMin _ _ + m189c_pathCombDelayMin G (m189c_pathAppend rest q) =
+      (G.arcDelayMin _ _ + m189c_pathCombDelayMin G rest) + m189c_pathCombDelayMin G q
+    rw [ih q, add_assoc]
+
+/-- Exact maximum combinational delay along `mkConcreteStaPath`. -/
+theorem mkConcreteStaChain_pathCombDelayMax {F : Type} [OrderedField F] (N : Nat)
+    (dMax dMin : Nat → F)
+    (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F)
+    (k : Nat) (hk : k ≤ N) :
+    m189c_pathCombDelayMax
+      (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert)
+      (mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k hk) =
+      specChainSum dMax k := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    unfold mkConcreteStaPath specChainSum
+    rw [spec_pathDelayMax_append]
+    rw [ih (Nat.le_of_succ_le hk)]
+    change specChainSum dMax j + (dMax j + 0) = specChainSum dMax j + dMax j
+    rw [add_zero]
+
+/-- Exact minimum combinational delay along `mkConcreteStaPath`. -/
+theorem mkConcreteStaChain_pathCombDelayMin {F : Type} [OrderedField F] (N : Nat)
+    (dMax dMin : Nat → F)
+    (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F)
+    (k : Nat) (hk : k ≤ N) :
+    m189c_pathCombDelayMin
+      (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert)
+      (mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k hk) =
+      specChainSum dMin k := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    unfold mkConcreteStaPath specChainSum
+    rw [spec_pathDelayMin_append]
+    rw [ih (Nat.le_of_succ_le hk)]
+    change specChainSum dMin j + (dMin j + 0) = specChainSum dMin j + dMin j
+    rw [add_zero]
+
+/-- Uniform H-tree level specification helper for concrete `CTS` balanced clock trees. -/
+def mkConcreteHTreeLevelSpec {F : Type}
+    (armLen : F) (hasBuf : Bool) (R_buf C_buf t_buf_intr : F) : Nat → m189d_HTreeLevelSpec F :=
+  fun _ =>
+    { armLen := armLen
+      hasBuf := hasBuf
+      R_buf := R_buf
+      C_buf := C_buf
+      t_buf_intr := t_buf_intr }
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

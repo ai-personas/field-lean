@@ -584,11 +584,32 @@ theorem m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
     Euclidean crystallographic restriction `4m + 2 ≤ 6` (`m ≥ 2 → 10 ≤ 4m + 2`). -/
 theorem m181_p1_f5_unique_single_step_crystallographic_hexagon_classification
     (m : Nat) (hm : 1 ≤ m) :
-    (m = 1 ↔ m = 1) ∧
+    (2 * m + 4 = 6 ↔ m = 1) ∧
     (4 * m + 2 ≤ 6 ↔ m = 1) ∧
     (m = 1 → 4 * m + 2 = 6) ∧
     (2 ≤ m → 10 ≤ 4 * m + 2) := by
-  refine ⟨Iff.rfl, ?_, fun h => by rw [h], ?_⟩
+  refine ⟨?_, ?_, fun h => by rw [h], ?_⟩
+  · constructor
+    · intro h24
+      have h2m : 2 * m = 2 := by
+        have h1 : 2 * m + 3 = 5 := Nat.succ.inj h24
+        have h2 : 2 * m + 2 = 4 := Nat.succ.inj h1
+        have h3 : 2 * m + 1 = 3 := Nat.succ.inj h2
+        exact Nat.succ.inj h3
+      cases m with
+      | zero => cases h2m
+      | succ k =>
+        cases k with
+        | zero => rfl
+        | succ k' =>
+          have hbad : 2 * k' + 2 = 0 := by
+            have hstep : 2 * (k' + 2) = 2 * k' + 4 := by
+              rw [Nat.mul_add]
+            rw [hstep] at h2m
+            exact Nat.succ.inj (Nat.succ.inj h2m)
+          cases hbad
+    · intro h1
+      rw [h1]
   · constructor
     · intro hle
       have hm_le : m ≤ 1 := by
@@ -1027,3 +1048,11 @@ theorem m181_optimal_solid_state_water_system_pareto_dominance
 end M181OptimalGaloisProjectiveQuaternionWaterSystem
 
 end AxiomaticCircuits
+
+/-!
+## Wave 5 Honest Physical Scope Note (`M181`)
+The `ℙ¹(𝔽₅)` 6-point hexagonal indexing in this module provides a symmetric discrete
+commutation topology (`#ℙ¹(𝔽₅) = 6`, single-step shift `Δk = 1`, `2 * m + 4 = 6 ↔ m = 1`).
+Finite-field / projective indexing does NOT generate thermodynamic free energy or bypass
+the Gibbs minimum work of desalination.
+-/

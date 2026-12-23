@@ -1,4 +1,6 @@
 import FieldLean.Categorical
+import FieldLean.ConstructiveReal
+import FieldLean.ConstructiveAnalysisExp
 
 set_option autoImplicit false
 
@@ -1053,5 +1055,206 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
       exact hprops.2.2.1 p hZ0
 
 end M178SelfPoweredScaleInvariantWaterFilterModule
+
+/-!
+## Wave 5 Honest Physical Scope Note & Genuine Thermodynamics (`M178`)
+Finite-field / port-network equations model lossless routing or AC drive scheduling.
+Actual desalination requires overcoming the strictly positive Gibbs minimum thermodynamic
+separation work `W_min > 0` whenever permeate concentration differs from feed concentration.
+-/
+section M178Wave2Thermo
+
+private theorem m178w5_ord_le_trans {F : Type u} [OrderedField F] {a b c : F}
+    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
+  hyst_le_trans hab hbc
+
+private theorem m178w5_lt_of_lt_of_le {F : Type u} [OrderedField F] {a b c : F}
+    (hab : a < b) (hbc : b ≤ c) : a < c := by
+  cases (OrderedField.le_def b c).mp hbc with
+  | inl hlt => exact OrderedField.lt_trans hab hlt
+  | inr heq => rw [← heq]; exact hab
+
+private theorem m178w5_add_le_add_left {F : Type u} [OrderedField F] {a b : F}
+    (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+  apply (OrderedField.le_def (c + a) (c + b)).mpr
+  cases (OrderedField.le_def a b).mp h with
+  | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt c)
+  | inr heq => exact Or.inr (by rw [heq])
+
+private theorem m178w5_add_le_add_right {F : Type u} [OrderedField F] {a b : F}
+    (h : a ≤ b) (c : F) : a + c ≤ b + c := by
+  have := m178w5_add_le_add_left h c
+  rw [add_comm c a, add_comm c b] at this
+  exact this
+
+/-- Conservation of solute and solvent mass across a two-stream desalination separator
+    `Q_f = Q_p + Q_b`, `c_f * Q_f = c_p * Q_p + c_b * Q_b`. -/
+theorem desalination_mass_conservation
+    {F : Type u} [OrderedField F] (Q_f Q_p Q_b c_f c_p c_b : F)
+    (hQ : Q_f = Q_p + Q_b) (hsol : c_f * Q_f = c_p * Q_p + c_b * Q_b) :
+    c_p * Q_p + c_b * Q_b = c_f * Q_p + c_f * Q_b ∧
+    (c_f - c_p) * Q_p = (c_b - c_f) * Q_b := by
+  have h1 : c_p * Q_p + c_b * Q_b = c_f * Q_p + c_f * Q_b := by
+    rw [← hsol, hQ, mul_add]
+  refine ⟨h1, ?_⟩
+  rw [sub_mul, sub_mul]
+  have hL : (c_f * Q_p + c_f * Q_b) + (-(c_p * Q_p) + -(c_f * Q_b)) = c_f * Q_p - c_p * Q_p := by
+    rw [add_assoc (c_f * Q_p), ← add_assoc (c_f * Q_b),
+        add_comm (c_f * Q_b) (-(c_p * Q_p)), add_assoc (-(c_p * Q_p)),
+        add_neg_cancel, add_zero, ← sub_eq_add_neg]
+  have hR : (c_p * Q_p + c_b * Q_b) + (-(c_p * Q_p) + -(c_f * Q_b)) = c_b * Q_b - c_f * Q_b := by
+    rw [add_assoc (c_p * Q_p), add_comm (c_b * Q_b) (-(c_p * Q_p) + -(c_f * Q_b)),
+        add_assoc (-(c_p * Q_p)), ← add_assoc (c_p * Q_p),
+        add_neg_cancel, zero_add, add_comm (-(c_f * Q_b)) (c_b * Q_b), ← sub_eq_add_neg]
+  rw [← hL, ← hR, h1]
+
+/-- Quadratic-expanded Gibbs minimum separation work surrogate equals the KL mixture divergence
+    `R * T * (y_p * kl_p + (1 - y_p) * kl_b)` in the linear-log (`ln(1 + u) ≈ u`) regime,
+    with exact zero-work balance at `c_p = c_0 = c_b`. -/
+def gibbsMinWork {F : Type u} [OrderedField F] (RT y_p c_p c_b c_0 : F) : F :=
+  RT * (y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0))
+
+/-- Exact decomposition of `gibbsMinWork` as a weighted convex mixture of per-stream KL terms. -/
+theorem gibbsMinWork_eq_kl_mixture
+    {F : Type u} [OrderedField F] (RT y_p c_p c_b c_0 : F) :
+    gibbsMinWork RT y_p c_p c_b c_0 =
+      y_p * (RT * sq (c_p - c_0)) + (1 - y_p) * (RT * sq (c_b - c_0)) := by
+  unfold gibbsMinWork
+  rw [mul_add, ← mul_assoc RT y_p, mul_comm RT y_p, mul_assoc y_p RT,
+      ← mul_assoc RT (1 - y_p), mul_comm RT (1 - y_p), mul_assoc (1 - y_p) RT]
+
+/-- Strict positivity of the Gibbs minimum separation work `W_min > 0` whenever
+    `RT > 0`, `0 < y_p ≤ 1`, and permeate differs from feed (`c_p ≠ c_0`). -/
+theorem desalination_min_work_strictly_pos
+    {F : Type u} [OrderedField F] (RT y_p c_p c_b c_0 : F)
+    (hRT : (0 : F) < RT) (hyp0 : (0 : F) < y_p) (hyp1 : y_p ≤ 1) (hdiff : c_p ≠ c_0) :
+    (0 : F) < gibbsMinWork RT y_p c_p c_b c_0 := by
+  unfold gibbsMinWork
+  have hsub_ne : c_p - c_0 ≠ 0 := by
+    intro h0
+    apply hdiff
+    have : c_p - c_0 + c_0 = 0 + c_0 := congrArg (· + c_0) h0
+    rw [sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, zero_add] at this
+    exact this
+  have ht1 : (0 : F) < y_p * sq (c_p - c_0) :=
+    OrderedField.mul_pos hyp0 (sq_pos_of_ne_zero hsub_ne)
+  have h1my : (0 : F) ≤ 1 - y_p := by
+    have := m178w5_add_le_add_right hyp1 (-y_p)
+    rw [add_neg_cancel, ← sub_eq_add_neg] at this
+    exact this
+  have ht2 : (0 : F) ≤ (1 - y_p) * sq (c_b - c_0) :=
+    mul_nonneg h1my (sq_nonneg (c_b - c_0))
+  have hsum : (0 : F) < y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0) := by
+    have hle : y_p * sq (c_p - c_0) ≤ y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0) := by
+      have := m178w5_add_le_add_left ht2 (y_p * sq (c_p - c_0))
+      rw [add_zero] at this
+      exact this
+    exact m178w5_lt_of_lt_of_le ht1 hle
+  exact OrderedField.mul_pos hRT hsum
+
+/-- Donnan membrane electroneutrality: `c_+ = c_- + X_fixed`. -/
+theorem donnan_electroneutrality
+    {F : Type u} [OrderedField F] (c_plus c_minus X_fixed : F)
+    (heq : c_plus - c_minus = X_fixed) :
+    c_plus = c_minus + X_fixed := by
+  have h : (c_plus - c_minus) + c_minus = X_fixed + c_minus := congrArg (· + c_minus) heq
+  rw [sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, add_comm X_fixed c_minus] at h
+  exact h
+
+/-- Constructive `CauchyReal` Donnan product equilibrium: for any nonnegative discriminant
+    `d = (X/2)² + c_bath²`, the constructive square root `s = realSqrt d _` satisfies
+    `s * s ≈ᵣ (X/2)² + c_bath²`. -/
+theorem donnan_product_equilibrium
+    (halfX c_bath : CauchyReal)
+    (hd : realZero ≤ᵣ realAdd (realMul halfX halfX) (realMul c_bath c_bath)) :
+    let disc := realAdd (realMul halfX halfX) (realMul c_bath c_bath)
+    let s := realSqrt disc hd
+    realMul s s ≈ᵣ disc :=
+  realSqrt_mul_self _ hd
+
+/-- **Strict Donnan Co-ion Exclusion & Counter-ion Enrichment** (`[OrderedField F]`):
+    For a positively fixed-charged ion-exchange membrane (`X_fixed > 0`) in contact with a
+    symmetric 1:1 electrolyte bath (`c_bath > 0`), any nonnegative equilibrium pair
+    `(c_plus, c_minus)` satisfying electroneutrality `c_plus = c_minus + X_fixed` and
+    Donnan product equilibrium `c_plus * c_minus = sq c_bath` exhibits:
+    1. **Strict co-ion exclusion**: `c_minus < c_bath`,
+    2. **Strict counter-ion enrichment**: `c_bath < c_plus`,
+    3. **Strict asymmetry**: `c_minus < c_plus`. -/
+theorem m178_donnan_strict_coion_exclusion_and_counterion_enrichment
+    {F : Type u} [OrderedField F] (c_plus c_minus c_bath X_fixed : F)
+    (hX : (0 : F) < X_fixed) (hcb : (0 : F) < c_bath)
+    (hcm_nn : (0 : F) ≤ c_minus)
+    (hen : c_plus = c_minus + X_fixed)
+    (hprod : c_plus * c_minus = sq c_bath) :
+    c_minus < c_bath ∧ c_bath < c_plus ∧ c_minus < c_plus := by
+  have hcm_lt_cp : c_minus < c_plus := by
+    rw [hen]
+    have := OrderedField.add_lt_add_left hX c_minus
+    rw [add_zero] at this
+    exact this
+  have hcm_pos : (0 : F) < c_minus := by
+    cases OrderedField.lt_trichotomy (0 : F) c_minus with
+    | inl hp => exact hp
+    | inr h0 =>
+      cases h0 with
+      | inl heq =>
+        exfalso
+        rw [← heq, mul_zero] at hprod
+        have hsq_pos : (0 : F) < sq c_bath := OrderedField.mul_pos hcb hcb
+        rw [← hprod] at hsq_pos
+        exact OrderedField.lt_irrefl 0 hsq_pos
+      | inr hn =>
+        exact False.elim (OrderedField.lt_irrefl c_minus (m178w5_lt_of_lt_of_le hn hcm_nn))
+  have hsq_cm_lt : sq c_minus < sq c_bath := by
+    rw [← hprod]
+    unfold sq
+    rw [mul_comm c_plus c_minus]
+    exact mul_lt_mul_of_pos_left hcm_lt_cp hcm_pos
+  have hcm_lt_cb : c_minus < c_bath := by
+    cases OrderedField.lt_trichotomy c_minus c_bath with
+    | inl hlt => exact hlt
+    | inr hge =>
+      exfalso
+      cases hge with
+      | inl heq =>
+        rw [heq] at hsq_cm_lt
+        exact OrderedField.lt_irrefl _ hsq_cm_lt
+      | inr hgt =>
+        have h1 : sq c_bath < c_bath * c_minus := by
+          unfold sq
+          exact mul_lt_mul_of_pos_left hgt hcb
+        have h2 : c_bath * c_minus < sq c_minus := by
+          unfold sq
+          have := mul_lt_mul_of_pos_left hgt hcm_pos
+          rw [mul_comm c_minus c_bath] at this
+          exact this
+        exact OrderedField.lt_irrefl _ (OrderedField.lt_trans hsq_cm_lt (OrderedField.lt_trans h1 h2))
+  have hcb_lt_cp : c_bath < c_plus := by
+    cases OrderedField.lt_trichotomy c_bath c_plus with
+    | inl hlt => exact hlt
+    | inr hge =>
+      exfalso
+      cases hge with
+      | inl heq =>
+        rw [heq] at hprod
+        have : c_plus * c_minus < c_plus * c_plus :=
+          mul_lt_mul_of_pos_left hcm_lt_cp (by rw [← heq]; exact hcb)
+        unfold sq at hprod
+        rw [hprod] at this
+        exact OrderedField.lt_irrefl _ this
+      | inr hgt =>
+        have hcp_pos : (0 : F) < c_plus := OrderedField.lt_trans hcm_pos hcm_lt_cp
+        have h1 : c_plus * c_minus < c_plus * c_bath :=
+          mul_lt_mul_of_pos_left hcm_lt_cb hcp_pos
+        have h2 : c_plus * c_bath < c_bath * c_bath := by
+          have := mul_lt_mul_of_pos_left hgt hcb
+          rw [mul_comm c_bath c_plus] at this
+          exact this
+        unfold sq at hprod
+        rw [hprod] at h1
+        exact OrderedField.lt_irrefl _ (OrderedField.lt_trans h1 h2)
+  exact ⟨hcm_lt_cb, hcb_lt_cp, hcm_lt_cp⟩
+
+end M178Wave2Thermo
 
 end AxiomaticCircuits

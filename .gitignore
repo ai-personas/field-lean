@@ -70,3 +70,7 @@ papers/05_individual_theorem_pdfs/
 !papers/06_latex_sources_and_directories/
 !papers/06_latex_sources_and_directories/*.tex
 !papers/06_latex_sources_and_directories/**/*.tex
+
+# Generated hardware layout binary/ASCII scratch outputs
+*.gds
+*.gbr

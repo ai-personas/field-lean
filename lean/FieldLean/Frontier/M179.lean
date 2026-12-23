@@ -338,4 +338,82 @@ theorem m179_ambipolar_cation_anion_unidirectional_lorentz_ratchet
 
 end M179OutOfTheBlueGF5VortexWaterFilterModule
 
+/-!
+## Wave 5 Honest Physical Scope Note (`M179`)
+The `GF5` / `ℤ/5ℤ` indexing in this module models **5-phase symmetric AC polyphase electrode
+commutation**: zero net DC mean over a full 5-phase cycle (eliminating net DC Faradaic drift
+on balanced phases) and a constant 2-phase quadrature power envelope. Finite-field indexing
+does NOT bypass the Gibbs minimum thermodynamic separation work of desalination.
+-/
+section M179Wave2Polyphase
+
+/-- Zero net DC mean for any balanced 5-phase symmetric AC sequence
+    `v : Fin 5 → F` summing to `0`. -/
+theorem polyphase5_zero_dc_mean
+    {F : Type u} [OrderedField F] (v0 v1 v2 v3 v4 : F)
+    (hbal : v0 + v1 + v2 + v3 + v4 = 0) :
+    (v0 + v1 + v2 + v3 + v4) / ((4 : F) + 1) = 0 := by
+  rw [hbal, div_eq_mul_inv, zero_mul]
+
+/-- Constant 2-phase quadrature power envelope: if `sq c + sq s = 1` and `sq u + sq w = sq V0`,
+    then the rotated quadrature pair `(c*u - s*w, s*u + c*w)` preserves total power `sq V0`. -/
+theorem quad5_constant_power_envelope
+    {F : Type u} [OrderedField F] (c s u w V0 : F)
+    (hcs : sq c + sq s = 1) (huv : sq u + sq w = sq V0) :
+    sq (c * u - s * w) + sq (s * u + c * w) = sq V0 := by
+  have h_id : sq (c * u - s * w) + sq (s * u + c * w) = (sq c + sq s) * (sq u + sq w) := by
+    unfold sq
+    have h_cross : c * u * (s * w) = s * u * (c * w) := by
+      calc c * u * (s * w)
+        _ = c * (u * (s * w)) := mul_assoc _ _ _
+        _ = c * (s * (u * w)) := by rw [← mul_assoc u s w, mul_comm u s, mul_assoc s u w]
+        _ = (c * s) * (u * w) := (mul_assoc _ _ _).symm
+        _ = (s * c) * (u * w) := by rw [mul_comm c s]
+        _ = s * (c * (u * w)) := mul_assoc _ _ _
+        _ = s * (u * (c * w)) := by rw [← mul_assoc c u w, mul_comm c u, mul_assoc u c w]
+        _ = s * u * (c * w) := (mul_assoc _ _ _).symm
+    have h_sq_sub : ∀ x y : F, (x - y) * (x - y) = x * x + y * y + (-(x * y) + -(x * y)) := by
+      intro x y
+      rw [sub_eq_add_neg, add_mul, mul_add, mul_add, neg_mul, mul_neg, mul_neg, neg_mul y y, neg_neg]
+      rw [mul_comm y x]
+      rw [add_assoc (x * x) (-(x * y)), add_comm (-(x * y)) (-(x * y) + y * y),
+          add_assoc (-(x * y)) (y * y), add_comm (y * y) (-(x * y))]
+      rw [← add_assoc (-(x * y)) (-(x * y)) (y * y), add_comm (-(x * y) + -(x * y)) (y * y)]
+      rw [← add_assoc (x * x) (y * y)]
+    have h_sq_add : ∀ x y : F, (x + y) * (x + y) = x * x + y * y + (x * y + x * y) := by
+      intro x y
+      rw [add_mul, mul_add, mul_add, mul_comm y x]
+      rw [add_assoc (x * x) (x * y), add_comm (x * y) (x * y + y * y),
+          add_assoc (x * y) (y * y), add_comm (y * y) (x * y)]
+      rw [← add_assoc (x * y) (x * y) (y * y), add_comm (x * y + x * y) (y * y)]
+      rw [← add_assoc (x * x) (y * y)]
+    rw [h_sq_sub (c * u) (s * w), h_sq_add (s * u) (c * w), h_cross]
+    have h_cancel : (-(s * u * (c * w)) + -(s * u * (c * w))) + (s * u * (c * w) + s * u * (c * w)) = 0 := by
+      rw [add_assoc, ← add_assoc (-(s * u * (c * w))) (s * u * (c * w)),
+          neg_add_cancel, zero_add, neg_add_cancel]
+    calc (c * u * (c * u) + s * w * (s * w) + (-(s * u * (c * w)) + -(s * u * (c * w)))) +
+         (s * u * (s * u) + c * w * (c * w) + (s * u * (c * w) + s * u * (c * w)))
+      _ = (c * u * (c * u) + s * w * (s * w) + (s * u * (s * u) + c * w * (c * w))) +
+          ((-(s * u * (c * w)) + -(s * u * (c * w))) + (s * u * (c * w) + s * u * (c * w))) := by
+            rw [add_assoc _ _ _, ← add_assoc (-(s * u * (c * w)) + -(s * u * (c * w))),
+                add_comm (-(s * u * (c * w)) + -(s * u * (c * w))) (s * u * (s * u) + c * w * (c * w)),
+                add_assoc (s * u * (s * u) + c * w * (c * w)),
+                ← add_assoc (c * u * (c * u) + s * w * (s * w))]
+      _ = c * u * (c * u) + s * w * (s * w) + (s * u * (s * u) + c * w * (c * w)) := by
+            rw [h_cancel, add_zero]
+      _ = (c * c) * (u * u) + (s * s) * (w * w) + ((s * s) * (u * u) + (c * c) * (w * w)) := by
+            rw [mul_mul_mul_comm_ord c u c u, mul_mul_mul_comm_ord s w s w,
+                mul_mul_mul_comm_ord s u s u, mul_mul_mul_comm_ord c w c w]
+      _ = ((c * c) * (u * u) + (s * s) * (u * u)) + ((c * c) * (w * w) + (s * s) * (w * w)) := by
+            rw [add_assoc ((c * c) * (u * u)), ← add_assoc ((s * s) * (w * w)),
+                add_comm ((s * s) * (w * w)) ((s * s) * (u * u)),
+                add_assoc ((s * s) * (u * u)), add_comm ((s * s) * (w * w)) ((c * c) * (w * w)),
+                ← add_assoc ((c * c) * (u * u))]
+      _ = (c * c + s * s) * (u * u) + (c * c + s * s) * (w * w) := by
+            rw [← add_mul, ← add_mul]
+      _ = (c * c + s * s) * (u * u + w * w) := by rw [← mul_add]
+  rw [h_id, hcs, one_mul, huv]
+
+end M179Wave2Polyphase
+
 end AxiomaticCircuits

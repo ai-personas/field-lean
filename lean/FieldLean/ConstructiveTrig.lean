@@ -1,5 +1,6 @@
 import FieldLean.Core
 import FieldLean.RationalModel
+import FieldLean.ConstructiveReal
 
 set_option autoImplicit false
 
@@ -23,6 +24,10 @@ namespace AxiomaticCircuits
    `2π`-periodicity (`cos(φ + 2π) - cos(φ) → 0`, `sin(φ + 2π) - sin(φ) → 0`).
 4. Exact nilpotent `TrigJet2 F` witness (`lift06_JosephsonTrigLaw`) over any
    `[OrderedField F]` with propositional `=`.
+5. Continuum `CauchyReal` functions and constants (`realHalfPi`, `realPi`,
+   `realCos`, `realSin`, `realSinc`, `realSincHalfDiff`), `RealJosephsonTrigLaw`
+   (`realJosephsonTrigLaw_witness`), `real_pythagoras`,
+   `real_josephson_cos_diff_secant`, `realCos_pi_neg_one`, and `realSin_pi_zero`.
 -/
 
 /-! ## Section 1: Generic OrderedField Helpers -/
@@ -3518,17 +3523,286 @@ theorem cosTaylor_piHalfLo_5_pos : (0 : FieldLeanRat) < cosTaylor piHalfLo 5 :=
 theorem cosTaylor_piHalfHi_4_neg : cosTaylor piHalfHi 4 < 0 :=
   cosTaylor4_neg_of_nat_cert (Nat.succ_pos 39) (k := 1104067188858878) rfl
 
-/-- Computable decidable bisection step on `[lo, hi] ⊆ [3/2, 8/5]` testing `0 ≤ cosTaylor mid (2*n + 6)`. -/
-def trigBisectStep (n : Nat) (p : FieldLeanRat × FieldLeanRat) : FieldLeanRat × FieldLeanRat :=
+/-! ### Quantitative `FieldLeanRat` Lipschitz Bounds for `cosTaylor`, `sinTaylor`, `sincTaylor` -/
+
+private theorem ct_ratAbs_le_of_two_sided {a b : FieldLeanRat}
+    (h1 : -b ≤ a) (h2 : a ≤ b) : ratAbs a ≤ b := by
+  unfold ratAbs
+  cases instDecidableLtFieldLeanRat a 0 with
+  | isTrue _ =>
+    have := ct_neg_le_neg h1
+    rw [neg_neg] at this
+    exact this
+  | isFalse _ => exact h2
+
+private theorem ct_ratAbs_trigPowF {a : FieldLeanRat} :
+    ∀ m : Nat, ratAbs (trigPowF a m) = trigPowF (ratAbs a) m
+  | 0 => by
+    change ratAbs (1 : FieldLeanRat) = 1
+    exact ratAbs_of_nonneg (le_of_lt OrderedField.zero_lt_one)
+  | m + 1 => by
+    change ratAbs (trigPowF a m * a) = trigPowF (ratAbs a) m * ratAbs a
+    rw [ratAbs_mul, ct_ratAbs_trigPowF m]
+
+private theorem ct_ratAbs_trigPowF_NegOne :
+    ∀ m : Nat, ratAbs (trigPowF (-1 : FieldLeanRat) m) = 1
+  | 0 => ratAbs_of_nonneg (le_of_lt OrderedField.zero_lt_one)
+  | m + 1 => by
+    change ratAbs (trigPowF (-1 : FieldLeanRat) m * (-1)) = 1
+    rw [ratAbs_mul, ct_ratAbs_trigPowF_NegOne m, one_mul, ratAbs_neg]
+    exact ratAbs_of_nonneg (le_of_lt OrderedField.zero_lt_one)
+
+private theorem ct_mul_le_mul_rat {a b c d : FieldLeanRat}
+    (hac : a ≤ c) (hbd : b ≤ d) (hb : (0 : FieldLeanRat) ≤ b) (hc : (0 : FieldLeanRat) ≤ c) :
+    a * b ≤ c * d :=
+  ct_le_trans (ct_mul_le_mul_of_nonneg_right hac hb) (ct_mul_le_mul_of_nonneg_left hbd hc)
+
+private theorem ct_trigPowF_lip {R a b : FieldLeanRat}
+    (hR : (0 : FieldLeanRat) ≤ R) (ha : ratAbs a ≤ R) (hb : ratAbs b ≤ R) :
+    ∀ m : Nat,
+      ratAbs (trigPowF a (m + 1) - trigPowF b (m + 1)) ≤
+        (natCastF (m + 1) * trigPowF R m) * ratAbs (a - b)
+  | 0 => by
+    change ratAbs ((1 : FieldLeanRat) * a - (1 : FieldLeanRat) * b) ≤
+      (natCastF (F := FieldLeanRat) 1 * 1) * ratAbs (a - b)
+    have h1 : natCastF (F := FieldLeanRat) 1 * 1 = 1 := by rw [natCastF_one, mul_one]
+    rw [one_mul a, one_mul b, h1, one_mul (ratAbs (a - b))]
+    exact le_refl (ratAbs (a - b))
+  | m + 1 => by
+    have ih := ct_trigPowF_lip hR ha hb m
+    have hsplit : trigPowF a (m + 2) - trigPowF b (m + 2) =
+        trigPowF a (m + 1) * (a - b) + (trigPowF a (m + 1) - trigPowF b (m + 1)) * b := by
+      change trigPowF a (m + 1) * a - trigPowF b (m + 1) * b = _
+      rw [mul_sub, sub_mul, sub_eq_add_neg (trigPowF a (m + 1) * a) (trigPowF a (m + 1) * b),
+          sub_eq_add_neg (trigPowF a (m + 1) * b) (trigPowF b (m + 1) * b),
+          add_assoc (trigPowF a (m + 1) * a), ← add_assoc (-(trigPowF a (m + 1) * b)),
+          neg_add_cancel, zero_add, ← sub_eq_add_neg]
+    rw [hsplit]
+    have htri := ratAbs_add_le (trigPowF a (m + 1) * (a - b))
+      ((trigPowF a (m + 1) - trigPowF b (m + 1)) * b)
+    have hpow_le : ∀ x : FieldLeanRat, ratAbs x ≤ R → ∀ k : Nat, trigPowF (ratAbs x) k ≤ trigPowF R k := by
+      intro x hx k
+      induction k with
+      | zero => exact le_refl 1
+      | succ k' ihk =>
+        change trigPowF (ratAbs x) k' * ratAbs x ≤ trigPowF R k' * R
+        exact ct_mul_le_mul_rat ihk hx (ratAbs_nonneg x) (powF_nonneg hR k')
+    have ht1 : ratAbs (trigPowF a (m + 1) * (a - b)) ≤ trigPowF R (m + 1) * ratAbs (a - b) := by
+      rw [ratAbs_mul, ct_ratAbs_trigPowF]
+      exact ct_mul_le_mul_of_nonneg_right (hpow_le a ha (m + 1)) (ratAbs_nonneg _)
+    have ht2 : ratAbs ((trigPowF a (m + 1) - trigPowF b (m + 1)) * b) ≤
+        ((natCastF (m + 1) * trigPowF R m) * R) * ratAbs (a - b) := by
+      rw [ratAbs_mul]
+      have h1 := ct_mul_le_mul_rat ih hb (ratAbs_nonneg b)
+        (mul_nonneg (mul_nonneg (natCastF_nonneg (m + 1)) (powF_nonneg hR m)) (ratAbs_nonneg _))
+      have hrew : ((natCastF (m + 1) * trigPowF R m) * ratAbs (a - b)) * R =
+          ((natCastF (m + 1) * trigPowF R m) * R) * ratAbs (a - b) := by
+        rw [mul_assoc (natCastF (m + 1) * trigPowF R m), mul_comm (ratAbs (a - b)) R, ← mul_assoc]
+      rwa [hrew] at h1
+    have hcomb : trigPowF R (m + 1) * ratAbs (a - b) +
+        ((natCastF (m + 1) * trigPowF R m) * R) * ratAbs (a - b) =
+        (natCastF (m + 2) * trigPowF R (m + 1)) * ratAbs (a - b) := by
+      rw [mul_assoc (natCastF (m + 1)) (trigPowF R m) R, ← powF_succ, ← add_mul]
+      congr 1
+      have h1 : trigPowF R (m + 1) + natCastF (m + 1) * trigPowF R (m + 1) =
+          (natCastF (m + 1) + 1) * trigPowF R (m + 1) := by
+        rw [add_mul, one_mul, add_comm]
+      rw [h1, ← natCastF_succ]
+    exact ct_le_trans htri (by rw [← hcomb]; exact ct_add_le_add ht1 ht2)
+
+private theorem ct_pow_div_fact_lip {R a b : FieldLeanRat}
+    (hR : (0 : FieldLeanRat) ≤ R) (ha : ratAbs a ≤ R) (hb : ratAbs b ≤ R) (m : Nat) :
+    ratAbs (trigPowF a (m + 1) / factF (m + 1) - trigPowF b (m + 1) / factF (m + 1)) ≤
+      (trigPowF R m / factF m) * ratAbs (a - b) := by
+  have hf_pos : (0 : FieldLeanRat) < factF (m + 1) := factF_pos (m + 1)
+  have hsub : trigPowF a (m + 1) / factF (m + 1) - trigPowF b (m + 1) / factF (m + 1) =
+      (trigPowF a (m + 1) - trigPowF b (m + 1)) * inv (factF (m + 1)) := by
+    rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
+  rw [hsub, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (inv_pos hf_pos))]
+  have h1 := ct_mul_le_mul_of_nonneg_right (ct_trigPowF_lip hR ha hb m) (le_of_lt (inv_pos hf_pos))
+  have hcancel : ((natCastF (F := FieldLeanRat) (m + 1) * trigPowF R m) * ratAbs (a - b)) *
+      inv (factF (m + 1)) = (trigPowF R m / factF m) * ratAbs (a - b) := by
+    have hfs : factF (F := FieldLeanRat) (m + 1) = natCastF (m + 1) * factF m := factF_succ m
+    have hm1_ne : natCastF (F := FieldLeanRat) (m + 1) ≠ 0 := ne_of_gt (natCastF_pos (Nat.succ_pos m))
+    have hfm_ne : factF (F := FieldLeanRat) m ≠ 0 := factF_ne_zero m
+    rw [hfs, ct_inv_mul_eq_mul_inv hm1_ne hfm_ne,
+        mul_comm ((natCastF (m + 1) * trigPowF R m) * ratAbs (a - b)),
+        ← mul_assoc, ← mul_assoc, mul_assoc (inv (natCastF (m + 1))) (inv (factF m)) (natCastF (m + 1)),
+        mul_comm (inv (factF m)) (natCastF (m + 1)),
+        ← mul_assoc (inv (natCastF (m + 1))), inv_mul_cancel hm1_ne, one_mul,
+        mul_comm (inv (factF m)) (trigPowF R m), ← div_eq_mul_inv]
+  rwa [hcancel] at h1
+
+private theorem ct_cosTaylor_lip {R a b : FieldLeanRat}
+    (hR : (0 : FieldLeanRat) ≤ R) (ha : ratAbs a ≤ R) (hb : ratAbs b ≤ R) :
+    ∀ M : Nat, ratAbs (cosTaylor a M - cosTaylor b M) ≤ trigExpTaylor R (2 * M) * ratAbs (a - b)
+  | 0 => by
+    change ratAbs (cosTerm a 0 - cosTerm b 0) ≤ (trigPowF R 0 / factF 0) * ratAbs (a - b)
+    have h0 : ∀ x : FieldLeanRat, cosTerm x 0 = 1 := fun x => by
+      change 1 * (1 / factF 0) = 1
+      rw [one_mul, show factF (F := FieldLeanRat) 0 = 1 from natCastF_one, ct_div_one]
+    rw [h0 a, h0 b, sub_self, ratAbs_zero]
+    exact mul_nonneg (ct_two_mul_term_nonneg hR 0) (ratAbs_nonneg _)
+  | M + 1 => by
+    have ih := ct_cosTaylor_lip hR ha hb M
+    have hsplit : cosTaylor a (M + 1) - cosTaylor b (M + 1) =
+        (cosTaylor a M - cosTaylor b M) + (cosTerm a (M + 1) - cosTerm b (M + 1)) := by
+      change (cosTaylor a M + cosTerm a (M + 1)) - (cosTaylor b M + cosTerm b (M + 1)) = _
+      rw [sub_eq_add_neg, neg_add, add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
+    rw [hsplit]
+    have htri := ratAbs_add_le (cosTaylor a M - cosTaylor b M) (cosTerm a (M + 1) - cosTerm b (M + 1))
+    have hterm : ratAbs (cosTerm a (M + 1) - cosTerm b (M + 1)) ≤
+        (trigPowF R (2 * M + 1) / factF (2 * M + 1)) * ratAbs (a - b) := by
+      have hm : cosTerm a (M + 1) - cosTerm b (M + 1) =
+          trigPowF (-1 : FieldLeanRat) (M + 1) *
+            (trigPowF a ((2 * M + 1) + 1) / factF ((2 * M + 1) + 1) -
+             trigPowF b ((2 * M + 1) + 1) / factF ((2 * M + 1) + 1)) := by
+        unfold cosTerm
+        rw [Nat.mul_succ, ← mul_sub]
+      rw [hm, ratAbs_mul, ct_ratAbs_trigPowF_NegOne, one_mul]
+      exact ct_pow_div_fact_lip hR ha hb (2 * M + 1)
+    have hexp_step : trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1) ≤
+        trigExpTaylor R (2 * (M + 1)) := by
+      rw [Nat.mul_succ]
+      change trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1) ≤
+        (trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1)) +
+          trigPowF R (2 * M + 2) / factF (2 * M + 2)
+      have h := ct_add_le_add_left (ct_two_mul_term_nonneg hR (2 * M + 2))
+        (trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1))
+      rwa [add_zero] at h
+    have hsum := ct_add_le_add ih hterm
+    rw [← add_mul] at hsum
+    exact ct_le_trans htri (ct_le_trans hsum (ct_mul_le_mul_of_nonneg_right hexp_step (ratAbs_nonneg _)))
+
+private theorem ct_sinTaylor_lip {R a b : FieldLeanRat}
+    (hR : (0 : FieldLeanRat) ≤ R) (ha : ratAbs a ≤ R) (hb : ratAbs b ≤ R) :
+    ∀ M : Nat, ratAbs (sinTaylor a M - sinTaylor b M) ≤ trigExpTaylor R (2 * M) * ratAbs (a - b)
+  | 0 => by
+    change ratAbs (sinTerm a 0 - sinTerm b 0) ≤ (trigPowF R 0 / factF 0) * ratAbs (a - b)
+    have h1 := ct_pow_div_fact_lip hR ha hb 0
+    have hs0 : sinTerm a 0 - sinTerm b 0 = trigPowF a 1 / factF 1 - trigPowF b 1 / factF 1 := by
+      unfold sinTerm; change 1 * _ - 1 * _ = _; rw [one_mul, one_mul]
+    rwa [hs0]
+  | M + 1 => by
+    have ih := ct_sinTaylor_lip hR ha hb M
+    have hsplit : sinTaylor a (M + 1) - sinTaylor b (M + 1) =
+        (sinTaylor a M - sinTaylor b M) + (sinTerm a (M + 1) - sinTerm b (M + 1)) := by
+      change (sinTaylor a M + sinTerm a (M + 1)) - (sinTaylor b M + sinTerm b (M + 1)) = _
+      rw [sub_eq_add_neg, neg_add, add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
+    rw [hsplit]
+    have htri := ratAbs_add_le (sinTaylor a M - sinTaylor b M) (sinTerm a (M + 1) - sinTerm b (M + 1))
+    have hterm : ratAbs (sinTerm a (M + 1) - sinTerm b (M + 1)) ≤
+        (trigPowF R (2 * M + 2) / factF (2 * M + 2)) * ratAbs (a - b) := by
+      have hm : sinTerm a (M + 1) - sinTerm b (M + 1) =
+          trigPowF (-1 : FieldLeanRat) (M + 1) *
+            (trigPowF a ((2 * M + 2) + 1) / factF ((2 * M + 2) + 1) -
+             trigPowF b ((2 * M + 2) + 1) / factF ((2 * M + 2) + 1)) := by
+        unfold sinTerm
+        rw [Nat.mul_succ, ← mul_sub]
+      rw [hm, ratAbs_mul, ct_ratAbs_trigPowF_NegOne, one_mul]
+      exact ct_pow_div_fact_lip hR ha hb (2 * M + 2)
+    have hexp_step : trigExpTaylor R (2 * M) + trigPowF R (2 * M + 2) / factF (2 * M + 2) ≤
+        trigExpTaylor R (2 * (M + 1)) := by
+      rw [Nat.mul_succ]
+      change trigExpTaylor R (2 * M) + trigPowF R (2 * M + 2) / factF (2 * M + 2) ≤
+        (trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1)) +
+          trigPowF R (2 * M + 2) / factF (2 * M + 2)
+      have h := ct_add_le_add_left (ct_two_mul_term_nonneg hR (2 * M + 1)) (trigExpTaylor R (2 * M))
+      rw [add_zero] at h
+      exact ct_add_le_add_right h _
+    have hsum := ct_add_le_add ih hterm
+    rw [← add_mul] at hsum
+    exact ct_le_trans htri (ct_le_trans hsum (ct_mul_le_mul_of_nonneg_right hexp_step (ratAbs_nonneg _)))
+
+private theorem ct_sincTaylor_lip {R a b : FieldLeanRat}
+    (hR : (0 : FieldLeanRat) ≤ R) (ha : ratAbs a ≤ R) (hb : ratAbs b ≤ R) :
+    ∀ M : Nat, ratAbs (sincTaylor a M - sincTaylor b M) ≤ trigExpTaylor R (2 * M) * ratAbs (a - b)
+  | 0 => by
+    change ratAbs (sincTerm a 0 - sincTerm b 0) ≤ (trigPowF R 0 / factF 0) * ratAbs (a - b)
+    have h0 : ∀ x : FieldLeanRat, sincTerm x 0 = 1 := fun x => by
+      change 1 * (1 / factF 1) = 1
+      have hf1 : factF (F := FieldLeanRat) 1 = 1 := by
+        rw [factF_succ, natCastF_one, one_mul]; exact natCastF_one
+      rw [one_mul, hf1, ct_div_one]
+    rw [h0 a, h0 b, sub_self, ratAbs_zero]
+    exact mul_nonneg (ct_two_mul_term_nonneg hR 0) (ratAbs_nonneg _)
+  | M + 1 => by
+    have ih := ct_sincTaylor_lip hR ha hb M
+    have hsplit : sincTaylor a (M + 1) - sincTaylor b (M + 1) =
+        (sincTaylor a M - sincTaylor b M) + (sincTerm a (M + 1) - sincTerm b (M + 1)) := by
+      change (sincTaylor a M + sincTerm a (M + 1)) - (sincTaylor b M + sincTerm b (M + 1)) = _
+      rw [sub_eq_add_neg, neg_add, add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
+    rw [hsplit]
+    have htri := ratAbs_add_le (sincTaylor a M - sincTaylor b M) (sincTerm a (M + 1) - sincTerm b (M + 1))
+    have hterm : ratAbs (sincTerm a (M + 1) - sincTerm b (M + 1)) ≤
+        (trigPowF R (2 * M + 1) / factF (2 * M + 1)) * ratAbs (a - b) := by
+      have hm : sincTerm a (M + 1) - sincTerm b (M + 1) =
+          (trigPowF (-1 : FieldLeanRat) (M + 1) * inv (natCastF (2 * M + 3))) *
+            (trigPowF a ((2 * M + 1) + 1) / factF ((2 * M + 1) + 1) -
+             trigPowF b ((2 * M + 1) + 1) / factF ((2 * M + 1) + 1)) := by
+        unfold sincTerm
+        rw [Nat.mul_succ]
+        have hfs : factF (F := FieldLeanRat) (2 * M + 2 + 1) =
+            natCastF (2 * M + 3) * factF (2 * M + 2) := factF_succ (2 * M + 2)
+        have h1ne : natCastF (F := FieldLeanRat) (2 * M + 3) ≠ 0 :=
+          ne_of_gt (natCastF_pos (Nat.succ_pos _))
+        have h2ne : factF (F := FieldLeanRat) (2 * M + 2) ≠ 0 := factF_ne_zero _
+        rw [div_eq_mul_inv (trigPowF a _), div_eq_mul_inv (trigPowF b _), hfs,
+            ct_inv_mul_eq_mul_inv h1ne h2ne,
+            ← mul_assoc (trigPowF a _), mul_comm (trigPowF a _) (inv (natCastF (2 * M + 3))),
+            mul_assoc (inv (natCastF (2 * M + 3))), ← div_eq_mul_inv (trigPowF a _),
+            ← mul_assoc (trigPowF b _), mul_comm (trigPowF b _) (inv (natCastF (2 * M + 3))),
+            mul_assoc (inv (natCastF (2 * M + 3))), ← div_eq_mul_inv (trigPowF b _),
+            ← mul_assoc (trigPowF (-1 : FieldLeanRat) (M + 1)),
+            ← mul_assoc (trigPowF (-1 : FieldLeanRat) (M + 1)),
+            ← mul_sub]
+      rw [hm, ratAbs_mul, ratAbs_mul, ct_ratAbs_trigPowF_NegOne, one_mul]
+      have hpos3 : (0 : FieldLeanRat) < natCastF (2 * M + 3) := natCastF_pos (Nat.succ_pos _)
+      rw [ratAbs_of_nonneg (le_of_lt (inv_pos hpos3))]
+      have hinv_le1 : inv (natCastF (F := FieldLeanRat) (2 * M + 3)) ≤ 1 := by
+        have hge1 : (1 : FieldLeanRat) ≤ natCastF (2 * M + 3) := by
+          rw [← natCastF_one]; exact natCastF_le_mono (Nat.succ_le_succ (Nat.zero_le _))
+        have hm1 := ct_mul_le_mul_of_nonneg_left hge1 (le_of_lt (inv_pos hpos3))
+        rwa [mul_one, inv_mul_cancel (ne_of_gt hpos3)] at hm1
+      have h1 := ct_mul_le_mul_rat hinv_le1 (ct_pow_div_fact_lip hR ha hb (2 * M + 1))
+        (ratAbs_nonneg _) (le_of_lt OrderedField.zero_lt_one)
+      rwa [one_mul] at h1
+    have hexp_step : trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1) ≤
+        trigExpTaylor R (2 * (M + 1)) := by
+      rw [Nat.mul_succ]
+      change trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1) ≤
+        (trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1)) +
+          trigPowF R (2 * M + 2) / factF (2 * M + 2)
+      have h := ct_add_le_add_left (ct_two_mul_term_nonneg hR (2 * M + 2))
+        (trigExpTaylor R (2 * M) + trigPowF R (2 * M + 1) / factF (2 * M + 1))
+      rwa [add_zero] at h
+    have hsum := ct_add_le_add ih hterm
+    rw [← add_mul] at hsum
+    exact ct_le_trans htri (ct_le_trans hsum (ct_mul_le_mul_of_nonneg_right hexp_step (ratAbs_nonneg _)))
+
+/-! ### Certified Fixed-Degree Bisection for `π/2 ∈ [3/2, 8/5]` & `π` -/
+
+/-- Fixed-degree decidable bisection step on `[lo, hi] ⊆ [3/2, 8/5]` testing `0 ≤ cosTaylor mid D`. -/
+def bisectFixedStep (D : Nat) (p : FieldLeanRat × FieldLeanRat) : FieldLeanRat × FieldLeanRat :=
   let mid := (p.1 + p.2) / 2
-  match decLeRat 0 (cosTaylor mid (2 * n + 6)) with
+  match decLeRat 0 (cosTaylor mid D) with
   | isTrue _ => (mid, p.2)
   | isFalse _ => (p.1, mid)
 
-/-- Computable rational bisection sequence narrowing onto `π/2 ∈ [3/2, 8/5]`. -/
-def bisectState : Nat → FieldLeanRat × FieldLeanRat
+/-- `k` steps of bisection of the fixed degree-`D` Taylor polynomial `cosTaylor · D` on `[3/2, 8/5]`. -/
+def bisectFixed (D : Nat) : Nat → FieldLeanRat × FieldLeanRat
   | 0 => (halfPiLo0, halfPiHi0)
-  | n + 1 => trigBisectStep n (bisectState n)
+  | k + 1 => bisectFixedStep D (bisectFixed D k)
+
+/-- Step-indexed bisection step testing `cosTaylor mid (2 * n + 4)`. -/
+def trigBisectStep (n : Nat) (p : FieldLeanRat × FieldLeanRat) : FieldLeanRat × FieldLeanRat :=
+  bisectFixedStep (2 * n + 4) p
+
+/-- Computable rational bisection sequence narrowing onto `π/2 ∈ [3/2, 8/5]`:
+    at stage `n`, performs `n` bisection steps on `cosTaylor · (2 * n + 4)`, simultaneously
+    maintaining `0 ≤ cosTaylor lo_n (2 * n + 4)` and `cosTaylor hi_n (2 * n + 4) < 0`. -/
+def bisectState (n : Nat) : FieldLeanRat × FieldLeanRat :=
+  bisectFixed (2 * n + 4) n
 
 /-- Constructive `π/2` sequence (`FieldLeanRat`). -/
 def halfPiSeq (n : Nat) : FieldLeanRat := (bisectState n).1
@@ -3536,16 +3810,18 @@ def halfPiSeq (n : Nat) : FieldLeanRat := (bisectState n).1
 /-- Constructive `π` sequence (`π = 2 · π/2`). -/
 def piSeq (n : Nat) : FieldLeanRat := 2 * halfPiSeq n
 
-private theorem bisectState_width (n : Nat) :
-    (bisectState n).2 - (bisectState n).1 = (halfPiHi0 - halfPiLo0) / trigPowF (2 : FieldLeanRat) n := by
-  induction n with
-  | zero =>
+private theorem bisectFixed_width (D : Nat) :
+    ∀ k : Nat, (bisectFixed D k).2 - (bisectFixed D k).1 =
+      (halfPiHi0 - halfPiLo0) / trigPowF (2 : FieldLeanRat) k
+  | 0 => by
     change halfPiHi0 - halfPiLo0 = (halfPiHi0 - halfPiLo0) / 1
     exact (ct_div_one _).symm
-  | succ k ih =>
-    change (trigBisectStep k (bisectState k)).2 - (trigBisectStep k (bisectState k)).1 = _
-    unfold trigBisectStep
-    have hstep_eq : ∀ a b : FieldLeanRat, b - (a + b) / 2 = (b - a) / 2 ∧ (a + b) / 2 - a = (b - a) / 2 := by
+  | k + 1 => by
+    have ih := bisectFixed_width D k
+    change (bisectFixedStep D (bisectFixed D k)).2 - (bisectFixedStep D (bisectFixed D k)).1 = _
+    unfold bisectFixedStep
+    have hstep_eq : ∀ a b : FieldLeanRat,
+        b - (a + b) / 2 = (b - a) / 2 ∧ (a + b) / 2 - a = (b - a) / 2 := by
       intro a b
       constructor
       · rw [div_eq_mul_inv (a + b), div_eq_mul_inv (b - a), sub_eq_add_neg b, sub_eq_add_neg b,
@@ -3577,131 +3853,611 @@ private theorem bisectState_width (n : Nat) :
              (halfPiHi0 - halfPiLo0) * inv (trigPowF 2 k * 2)
       rw [mul_assoc, ct_inv_mul_eq_mul_inv (ne_of_gt (powF_pos two_pos k)) two_ne_zero]
     dsimp only
-    cases decLeRat 0 (cosTaylor (((bisectState k).1 + (bisectState k).2) / 2) (2 * k + 6)) with
+    cases decLeRat 0 (cosTaylor (((bisectFixed D k).1 + (bisectFixed D k).2) / 2) D) with
     | isTrue _ => dsimp only; rw [(hstep_eq _ _).1, ih, hdiv_pow]
     | isFalse _ => dsimp only; rw [(hstep_eq _ _).2, ih, hdiv_pow]
 
-private theorem bisectState_nested (n : Nat) :
-    halfPiLo0 ≤ (bisectState n).1 ∧
-    (bisectState n).1 ≤ (bisectState (n + 1)).1 ∧
-    (bisectState (n + 1)).1 ≤ (bisectState (n + 1)).2 ∧
-    (bisectState (n + 1)).2 ≤ (bisectState n).2 ∧
-    (bisectState n).2 ≤ halfPiHi0 := by
-  have hle_step : ∀ k : Nat, (bisectState k).1 ≤ (bisectState k).2 := fun k => by
-    have hw := bisectState_width k
-    have hnn : (0 : FieldLeanRat) ≤ (halfPiHi0 - halfPiLo0) / trigPowF 2 k := by
-      refine div_nonneg_ct ?_ (powF_pos two_pos k)
-      have h := ct_add_le_add_right (le_of_lt halfPiLo0_lt_halfPiHi0) (-halfPiLo0)
-      rw [add_neg_cancel, ← sub_eq_add_neg] at h; exact h
-    rw [← hw] at hnn
-    have h := ct_add_le_add_right hnn (bisectState k).1
-    rw [zero_add, sub_add_cancel] at h; exact h
-  have hmono : ∀ k : Nat,
-      (bisectState k).1 ≤ (bisectState (k + 1)).1 ∧
-      (bisectState (k + 1)).2 ≤ (bisectState k).2 := fun k => by
-    change (bisectState k).1 ≤ (trigBisectStep k (bisectState k)).1 ∧
-           (trigBisectStep k (bisectState k)).2 ≤ (bisectState k).2
-    unfold trigBisectStep
-    have hab := hle_step k
-    have hlo_mid : (bisectState k).1 ≤ ((bisectState k).1 + (bisectState k).2) / 2 := by
-      have h1 := ct_add_le_add_left hab (bisectState k).1
+private theorem bisectState_width (n : Nat) :
+    (bisectState n).2 - (bisectState n).1 = (halfPiHi0 - halfPiLo0) / trigPowF (2 : FieldLeanRat) n :=
+  bisectFixed_width (2 * n + 4) n
+
+private theorem bisectFixed_in_interval (D : Nat) :
+    ∀ k : Nat, halfPiLo0 ≤ (bisectFixed D k).1 ∧
+      (bisectFixed D k).1 ≤ (bisectFixed D k).2 ∧
+      (bisectFixed D k).2 ≤ halfPiHi0
+  | 0 => ⟨le_refl _, le_of_lt halfPiLo0_lt_halfPiHi0, le_refl _⟩
+  | k + 1 => by
+    have ⟨hlo, hab, hhi⟩ := bisectFixed_in_interval D k
+    change halfPiLo0 ≤ (bisectFixedStep D (bisectFixed D k)).1 ∧
+           (bisectFixedStep D (bisectFixed D k)).1 ≤ (bisectFixedStep D (bisectFixed D k)).2 ∧
+           (bisectFixedStep D (bisectFixed D k)).2 ≤ halfPiHi0
+    unfold bisectFixedStep
+    have hlo_mid : (bisectFixed D k).1 ≤ ((bisectFixed D k).1 + (bisectFixed D k).2) / 2 := by
+      have h1 := ct_add_le_add_left hab (bisectFixed D k).1
       have h2 := ct_mul_le_mul_of_nonneg_right h1 (le_of_lt (inv_pos (two_pos (F := FieldLeanRat))))
       rw [← div_eq_mul_inv] at h2
-      have h2a : ((bisectState k).1 + (bisectState k).1) / 2 = (bisectState k).1 := by
+      have h2a : ((bisectFixed D k).1 + (bisectFixed D k).1) / 2 = (bisectFixed D k).1 := by
         rw [div_eq_mul_inv]
-        have ht : (bisectState k).1 + (bisectState k).1 = (bisectState k).1 * 2 := by
+        have ht : (bisectFixed D k).1 + (bisectFixed D k).1 = (bisectFixed D k).1 * 2 := by
           change _ = _ * ((1 : FieldLeanRat) + 1); rw [mul_add, mul_one]
         rw [ht, mul_assoc, mul_inv_cancel two_ne_zero, mul_one]
-      rw [h2a] at h2; exact h2
-    have hmid_hi : ((bisectState k).1 + (bisectState k).2) / 2 ≤ (bisectState k).2 := by
-      have h1 := ct_add_le_add_right hab (bisectState k).2
+      rwa [h2a] at h2
+    have hmid_hi : ((bisectFixed D k).1 + (bisectFixed D k).2) / 2 ≤ (bisectFixed D k).2 := by
+      have h1 := ct_add_le_add_right hab (bisectFixed D k).2
       have h2 := ct_mul_le_mul_of_nonneg_right h1 (le_of_lt (inv_pos (two_pos (F := FieldLeanRat))))
       rw [← div_eq_mul_inv] at h2
-      have h2b : ((bisectState k).2 + (bisectState k).2) * inv 2 = (bisectState k).2 := by
-        have ht : (bisectState k).2 + (bisectState k).2 = (bisectState k).2 * 2 := by
+      have h2b : ((bisectFixed D k).2 + (bisectFixed D k).2) * inv 2 = (bisectFixed D k).2 := by
+        have ht : (bisectFixed D k).2 + (bisectFixed D k).2 = (bisectFixed D k).2 * 2 := by
           change _ = _ * ((1 : FieldLeanRat) + 1); rw [mul_add, mul_one]
         rw [ht, mul_assoc, mul_inv_cancel two_ne_zero, mul_one]
-      rw [h2b] at h2; exact h2
+      rwa [div_eq_mul_inv, h2b] at h2
     dsimp only
-    cases decLeRat 0 (cosTaylor (((bisectState k).1 + (bisectState k).2) / 2) (2 * k + 6)) with
-    | isTrue _ => exact ⟨hlo_mid, le_refl _⟩
-    | isFalse _ => exact ⟨le_refl _, hmid_hi⟩
-  have hlo : ∀ k : Nat, halfPiLo0 ≤ (bisectState k).1 := fun k => by
-    induction k with
-    | zero => exact le_refl _
-    | succ k' ih => exact ct_le_trans ih (hmono k').1
-  have hhi : ∀ k : Nat, (bisectState k).2 ≤ halfPiHi0 := fun k => by
-    induction k with
-    | zero => exact le_refl _
-    | succ k' ih => exact ct_le_trans (hmono k').2 ih
-  exact ⟨hlo n, (hmono n).1, hle_step (n + 1), (hmono n).2, hhi n⟩
+    cases decLeRat 0 (cosTaylor (((bisectFixed D k).1 + (bisectFixed D k).2) / 2) D) with
+    | isTrue _ => exact ⟨ct_le_trans hlo hlo_mid, hmid_hi, hhi⟩
+    | isFalse _ => exact ⟨hlo, hlo_mid, ct_le_trans hmid_hi hhi⟩
 
-private theorem halfPiSeq_mono {m n : Nat} (hmn : m ≤ n) :
-    halfPiSeq m ≤ halfPiSeq n := by
-  induction hmn with
-  | refl => exact le_refl _
-  | step _ ih => exact ct_le_trans ih (bisectState_nested _).2.1
+private theorem bisectFixed_signs (D : Nat)
+    (hlo0 : (0 : FieldLeanRat) ≤ cosTaylor halfPiLo0 D)
+    (hhi0 : cosTaylor halfPiHi0 D < 0) :
+    ∀ k : Nat, (0 : FieldLeanRat) ≤ cosTaylor (bisectFixed D k).1 D ∧
+      cosTaylor (bisectFixed D k).2 D < 0
+  | 0 => ⟨hlo0, hhi0⟩
+  | k + 1 => by
+    have ⟨hlo, hhi⟩ := bisectFixed_signs D hlo0 hhi0 k
+    change (0 : FieldLeanRat) ≤ cosTaylor (bisectFixedStep D (bisectFixed D k)).1 D ∧
+           cosTaylor (bisectFixedStep D (bisectFixed D k)).2 D < 0
+    unfold bisectFixedStep
+    dsimp only
+    cases decLeRat 0 (cosTaylor (((bisectFixed D k).1 + (bisectFixed D k).2) / 2) D) with
+    | isTrue hpos => exact ⟨hpos, hhi⟩
+    | isFalse hnot =>
+      have hneg : cosTaylor (((bisectFixed D k).1 + (bisectFixed D k).2) / 2) D < 0 := by
+        cases OrderedField.lt_trichotomy
+          (cosTaylor (((bisectFixed D k).1 + (bisectFixed D k).2) / 2) D) 0 with
+        | inl h => exact h
+        | inr h =>
+          cases h with
+          | inl heq => exact False.elim (hnot (Or.inr heq.symm))
+          | inr hp => exact False.elim (hnot (Or.inl hp))
+      exact ⟨hlo, hneg⟩
 
-private theorem bisectState_hi_anti {m n : Nat} (hmn : m ≤ n) :
-    (bisectState n).2 ≤ (bisectState m).2 := by
-  induction hmn with
-  | refl => exact le_refl _
-  | step _ ih => exact ct_le_trans (bisectState_nested _).2.2.2.1 ih
+private theorem ct_cosTaylor_succ {F : Type u} [OrderedField F] (x : F) (M : Nat) :
+    cosTaylor x (M + 1) = cosTaylor x M + cosTerm x (M + 1) := rfl
+
+private theorem ct_halfPiLo0_cos_nonneg (n : Nat) :
+    (0 : FieldLeanRat) ≤ cosTaylor halfPiLo0 (2 * n + 4) := by
+  have h0_le : (0 : FieldLeanRat) ≤ halfPiLo0 := halfPiLo0_nonneg
+  have hle_2 : halfPiLo0 ≤ 2 :=
+    ct_le_trans (le_of_lt halfPiLo0_lt_halfPiHi0) halfPiHi0_le_two
+  cases n with
+  | zero =>
+    have h5 : (0 : FieldLeanRat) < cosTaylor halfPiLo0 5 := cosTaylor_three_halves_5_pos
+    have h45 : cosTaylor halfPiLo0 5 ≤ cosTaylor halfPiLo0 4 := by
+      rw [ct_cosTaylor_succ halfPiLo0 4, (sign_cosTerm_even halfPiLo0).2.2.2.2.2]
+      have hnn : (0 : FieldLeanRat) ≤ trigPowF halfPiLo0 10 / factF 10 :=
+        div_nonneg_ct (powF_nonneg h0_le 10) (factF_pos 10)
+      have hneg : -(trigPowF halfPiLo0 10 / factF 10) ≤ 0 := ct_neg_nonpos_of_nonneg hnn
+      have h := ct_add_le_add_left hneg (cosTaylor halfPiLo0 4)
+      rwa [add_zero] at h
+    exact le_of_lt (ct_lt_of_lt_of_le h5 h45)
+  | succ m =>
+    have h5_le : 2 * 2 + 1 ≤ 2 * (m + 1) + 4 := by
+      rw [Nat.mul_succ 2 m, Nat.add_assoc (2 * m) 2 4]
+      exact Nat.le_trans (Nat.le_succ 5) (Nat.le_add_left 6 (2 * m))
+    exact ct_le_trans (le_of_lt cosTaylor_three_halves_5_pos)
+      (cosTaylor_ge_odd_of_ge (k := 2) h0_le hle_2 h5_le)
+
+private theorem ct_halfPiHi0_cos_neg (n : Nat) :
+    cosTaylor halfPiHi0 (2 * n + 4) < 0 := by
+  have h0_le : (0 : FieldLeanRat) ≤ halfPiHi0 :=
+    ct_le_trans halfPiLo0_nonneg (le_of_lt halfPiLo0_lt_halfPiHi0)
+  have h4_le : 2 * 2 ≤ 2 * n + 4 := Nat.le_add_left 4 (2 * n)
+  exact ct_lt_of_le_of_lt
+    (cosTaylor_le_even_of_ge h0_le halfPiHi0_le_two (Nat.succ_le_succ (Nat.zero_le 1)) h4_le)
+    cosTaylor_eight_fifths_4_neg
+
+theorem bisectState_hi_neg (n : Nat) :
+    cosTaylor (bisectState n).2 (2 * n + 4) < 0 :=
+  (bisectFixed_signs (2 * n + 4) (ct_halfPiLo0_cos_nonneg n) (ct_halfPiHi0_cos_neg n) n).2
+
+private theorem bisectState_lo_nonneg (n : Nat) :
+    (0 : FieldLeanRat) ≤ cosTaylor (bisectState n).1 (2 * n + 4) :=
+  (bisectFixed_signs (2 * n + 4) (ct_halfPiLo0_cos_nonneg n) (ct_halfPiHi0_cos_neg n) n).1
 
 theorem halfPiSeq_in_interval (n : Nat) :
-    halfPiLo0 ≤ halfPiSeq n ∧ halfPiSeq n ≤ halfPiHi0 :=
-  ⟨(bisectState_nested n).1,
-   ct_le_trans (bisectState_nested n).2.1
-     (ct_le_trans (bisectState_nested n).2.2.1
-       (ct_le_trans (bisectState_nested n).2.2.2.1 (bisectState_nested n).2.2.2.2))⟩
+    halfPiLo0 ≤ halfPiSeq n ∧ halfPiSeq n ≤ halfPiHi0 := by
+  have ⟨h1, h2, h3⟩ := bisectFixed_in_interval (2 * n + 4) n
+  exact ⟨h1, ct_le_trans h2 h3⟩
+
+private theorem ct_two_eq_natCastF {F : Type u} [OrderedField F] :
+    (2 : F) = natCastF 2 := by
+  rw [natCastF_succ, natCastF_succ, natCastF_zero, zero_add]; rfl
+
+private theorem ct_one_le_two : (1 : FieldLeanRat) ≤ 2 := by
+  have h := ct_add_le_add_left (le_of_lt (OrderedField.zero_lt_one (F := FieldLeanRat))) 1
+  change (1 : FieldLeanRat) + 0 ≤ 1 + 1 at h
+  rwa [add_zero] at h
+
+private theorem ct_one_lt_two : (1 : FieldLeanRat) < 2 := by
+  have h := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := FieldLeanRat)) 1
+  change (1 : FieldLeanRat) + 0 < 1 + 1 at h
+  rwa [add_zero] at h
+
+private theorem ct_trigExpTaylor_succ {F : Type u} [OrderedField F] (x : F) (N : Nat) :
+    trigExpTaylor x (N + 1) = trigExpTaylor x N + trigPowF x (N + 1) / factF (N + 1) := rfl
+
+private theorem ct_trigExpTaylor_two_le_ten (m : Nat) :
+    trigExpTaylor (2 : FieldLeanRat) m ≤ natCastF 10 := by
+  have hN0 : (2 : FieldLeanRat) * 2 ≤ natCastF (3 + 1) := by
+    rw [ct_two_eq_natCastF, ← natCastF_mul]; exact le_refl _
+  have hb := expTaylor_bounded (le_of_lt (two_pos (F := FieldLeanRat))) 3 hN0 m
+  have h_term_ub : ∀ k : Nat, k ≤ 4 →
+      trigPowF (2 : FieldLeanRat) k / factF k ≤ natCastF 2 := by
+    intro k hk
+    have hfk_pos : (0 : FieldLeanRat) < factF k := factF_pos k
+    have hpow_eq : trigPowF (2 : FieldLeanRat) k = natCastF (2 ^ k) := by
+      rw [ct_two_eq_natCastF, ← natCastF_pow]
+    have hnat : 2 ^ k ≤ 2 * factNat k := by
+      cases k with
+      | zero => decide
+      | succ k1 =>
+        cases k1 with
+        | zero => decide
+        | succ k2 =>
+          cases k2 with
+          | zero => decide
+          | succ k3 =>
+            cases k3 with
+            | zero => decide
+            | succ k4 =>
+              cases k4 with
+              | zero => decide
+              | succ k5 =>
+                exact False.elim (Nat.not_succ_le_zero k5
+                  (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ
+                    (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ hk)))))
+    have hleF : trigPowF (2 : FieldLeanRat) k ≤ natCastF 2 * factF k := by
+      rw [hpow_eq]; unfold factF; rw [← natCastF_mul]; exact natCastF_le_mono hnat
+    have hm1 := ct_mul_le_mul_of_nonneg_right hleF (le_of_lt (inv_pos hfk_pos))
+    rwa [← div_eq_mul_inv, mul_assoc, mul_inv_cancel (ne_of_gt hfk_pos), mul_one] at hm1
+  have ht0 := h_term_ub 0 (Nat.zero_le 4)
+  have ht1 := h_term_ub 1 (by decide)
+  have ht2 := h_term_ub 2 (by decide)
+  have ht3 := h_term_ub 3 (by decide)
+  have ht4 : trigPowF (2 : FieldLeanRat) 4 / factF 4 ≤ natCastF 1 := by
+    have hf4_pos : (0 : FieldLeanRat) < factF 4 := factF_pos 4
+    have hpow4 : trigPowF (2 : FieldLeanRat) 4 = natCastF (2 ^ 4) := by
+      rw [ct_two_eq_natCastF, ← natCastF_pow]
+    have hleF : trigPowF (2 : FieldLeanRat) 4 ≤ natCastF 1 * factF 4 := by
+      rw [hpow4]; unfold factF; rw [← natCastF_mul]
+      exact natCastF_le_mono (by decide : 2 ^ 4 ≤ 1 * factNat 4)
+    have hm1 := ct_mul_le_mul_of_nonneg_right hleF (le_of_lt (inv_pos hf4_pos))
+    rwa [← div_eq_mul_inv, mul_assoc, mul_inv_cancel (ne_of_gt hf4_pos), mul_one] at hm1
+  have hexp3 : trigExpTaylor (2 : FieldLeanRat) 3 ≤ natCastF 8 := by
+    rw [ct_trigExpTaylor_succ, ct_trigExpTaylor_succ, ct_trigExpTaylor_succ]
+    change (trigPowF 2 0 / factF 0 + trigPowF 2 1 / factF 1 + trigPowF 2 2 / factF 2) +
+      trigPowF 2 3 / factF 3 ≤ natCastF 8
+    have hs := ct_add_le_add (ct_add_le_add (ct_add_le_add ht0 ht1) ht2) ht3
+    rw [← natCastF_add, ← natCastF_add, ← natCastF_add] at hs
+    exact hs
+  have h2t4 : (2 : FieldLeanRat) * (trigPowF 2 4 / factF 4) ≤ natCastF 2 := by
+    have hm1 := ct_mul_le_mul_of_nonneg_left ht4 (le_of_lt (two_pos (F := FieldLeanRat)))
+    rw [ct_two_eq_natCastF, ← natCastF_mul] at hm1
+    exact hm1
+  have h10 := ct_add_le_add hexp3 h2t4
+  rw [← natCastF_add] at h10
+  exact ct_le_trans hb h10
+
+/-- Quantitative uniform zero-convergence of `cosTaylor (halfPiSeq n) M` for all `M ≥ 2 * n + 5`. -/
+private theorem halfPiSeq_cosTaylor_abs_le (n M : Nat) (hM : 2 * n + 5 ≤ M) :
+    ratAbs (cosTaylor (halfPiSeq n) M) ≤ (1 : FieldLeanRat) / trigPowF 2 n := by
+  let lo := (bisectState n).1
+  let hi := (bisectState n).2
+  have ⟨hlo_iv, hlo_hi, hhi_iv⟩ := bisectFixed_in_interval (2 * n + 4) n
+  have hlo0 : (0 : FieldLeanRat) ≤ lo := ct_le_trans halfPiLo0_nonneg hlo_iv
+  have hlo2 : lo ≤ 2 := ct_le_trans (ct_le_trans hlo_hi hhi_iv) halfPiHi0_le_two
+  have hhi0 : (0 : FieldLeanRat) ≤ hi := ct_le_trans hlo0 hlo_hi
+  have hhi2 : hi ≤ 2 := ct_le_trans hhi_iv halfPiHi0_le_two
+  have hge_odd : cosTaylor lo (2 * (n + 2) + 1) ≤ cosTaylor lo M :=
+    cosTaylor_ge_odd_of_ge hlo0 hlo2 hM
+  have hodd_split : cosTaylor lo (2 * (n + 2) + 1) =
+      cosTaylor lo (2 * n + 4) - trigPowF lo (4 * n + 10) / factF (4 * n + 10) := by
+    change cosTaylor lo (2 * n + 4) + cosTerm lo (2 * (n + 2) + 1) = _
+    unfold cosTerm
+    have hsign : trigPowF (-1 : FieldLeanRat) (2 * (n + 2) + 1) = -1 := by
+      have hev : ∀ t : Nat, trigPowF (-1 : FieldLeanRat) (2 * t) = 1 := fun t => by
+        induction t with
+        | zero => rfl
+        | succ t' ih =>
+          rw [Nat.mul_succ]
+          change (trigPowF (-1 : FieldLeanRat) (2 * t') * (-1)) * (-1) = 1
+          rw [ih, one_mul, neg_mul_neg, one_mul]
+      change trigPowF (-1 : FieldLeanRat) (2 * (n + 2)) * (-1) = -1
+      rw [hev (n + 2), one_mul]
+    have hidx : 2 * (2 * (n + 2) + 1) = 4 * n + 10 := by
+      rw [Nat.mul_add, Nat.mul_add, Nat.mul_add, ← ct_nat_mul_assoc 2 2 n, Nat.add_assoc]
+    rw [hsign, hidx, neg_mul, one_mul, ← sub_eq_add_neg]
+  have hterm_ub : trigPowF lo (4 * n + 10) / factF (4 * n + 10) ≤
+      (1 : FieldLeanRat) / trigPowF 2 n := by
+    have hpow_le : trigPowF lo (4 * n + 10) ≤ trigPowF 2 (4 * n + 10) := by
+      have : ∀ k : Nat, trigPowF lo k ≤ trigPowF 2 k := fun k => by
+        induction k with
+        | zero => exact le_refl 1
+        | succ k' ih => exact ct_mul_le_mul_rat ih hlo2 hlo0 (powF_nonneg (le_of_lt two_pos) k')
+      exact this (4 * n + 10)
+    have h1 : trigPowF lo (4 * n + 10) / factF (4 * n + 10) ≤
+        trigPowF (2 : FieldLeanRat) (3 + (4 * n + 7)) / factF (3 + (4 * n + 7)) := by
+      have heq : 3 + (4 * n + 7) = 4 * n + 10 := by
+        rw [Nat.add_comm 3, Nat.add_assoc]
+      rw [heq]
+      exact ct_div_le_div_of_nonneg_right hpow_le (factF_pos _)
+    have hN0 : (2 : FieldLeanRat) * 2 ≤ natCastF (3 + 1) := by
+      have heq : (2 : FieldLeanRat) * 2 = natCastF 4 := by decide
+      rw [heq]; exact le_refl _
+    have h2 := ct_term_halving (le_of_lt (two_pos (F := FieldLeanRat))) hN0 (4 * n + 7)
+    have h3fact : trigPowF (2 : FieldLeanRat) 3 / factF 3 ≤ 2 := by
+      have hv : trigPowF (2 : FieldLeanRat) 3 / factF 3 =
+          FieldLeanRat.mkRat 4 3 (Nat.succ_pos 2) := by decide
+      have hr : (2 : FieldLeanRat) = FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0) := by decide
+      rw [hv, hr]; exact Or.inl (Int.NonNeg.mk 1)
+    have hpow_mono : trigPowF (2 : FieldLeanRat) (n + 1) ≤ trigPowF 2 (4 * n + 7) := by
+      have hle_exp : n + 1 ≤ 4 * n + 7 :=
+        Nat.add_le_add (by
+          have := Nat.mul_le_mul_right n (by decide : 1 ≤ 4)
+          rwa [Nat.one_mul] at this) (by decide : 1 ≤ 7)
+      have : ∀ a b : Nat, a ≤ b → trigPowF (2 : FieldLeanRat) a ≤ trigPowF 2 b := by
+        intro a b hab
+        induction hab with
+        | refl => exact le_refl _
+        | @step m _ ih =>
+          change trigPowF (2 : FieldLeanRat) a ≤ trigPowF 2 m * 2
+          have h2ge1 : (1 : FieldLeanRat) ≤ 2 := ct_one_le_two
+          have hm := ct_mul_le_mul_of_nonneg_left h2ge1 (powF_nonneg (le_of_lt two_pos) m)
+          rw [mul_one] at hm
+          exact ct_le_trans ih hm
+      exact this _ _ hle_exp
+    have hinv_le : (1 : FieldLeanRat) / trigPowF 2 (4 * n + 7) ≤ 1 / trigPowF 2 (n + 1) :=
+      ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+        (powF_pos two_pos (n + 1)) hpow_mono
+    have h3 := ct_mul_le_mul_rat h3fact hinv_le
+      (div_nonneg_ct (le_of_lt OrderedField.zero_lt_one) (powF_pos two_pos _))
+      (le_of_lt two_pos)
+    have hcancel2 : (2 : FieldLeanRat) * (1 / trigPowF 2 (n + 1)) = 1 / trigPowF 2 n := by
+      change 2 * (1 / (trigPowF 2 n * 2)) = 1 / trigPowF 2 n
+      rw [div_eq_mul_inv 1, one_mul, div_eq_mul_inv 1, one_mul,
+          ct_inv_mul_eq_mul_inv (ne_of_gt (powF_pos two_pos n)) two_ne_zero,
+          mul_comm (inv (trigPowF 2 n)) (inv 2), ← mul_assoc, mul_inv_cancel two_ne_zero, one_mul]
+    rw [hcancel2] at h3
+    exact ct_le_trans h1 (ct_le_trans h2 h3)
+  have hlo_cos_ge : -((1 : FieldLeanRat) / trigPowF 2 n) ≤ cosTaylor lo M := by
+    have h0 := bisectState_lo_nonneg n
+    have h1 := ct_add_le_add h0 (ct_neg_le_neg hterm_ub)
+    rw [zero_add, ← sub_eq_add_neg] at h1
+    exact ct_le_trans h1 (by rwa [← hodd_split])
+  have hhi_neg_M : cosTaylor hi M ≤ 0 := by
+    have hM_ev : 2 * (n + 2) ≤ M :=
+      Nat.le_trans (Nat.le_succ (2 * n + 4)) hM
+    exact le_of_lt (ct_lt_of_le_of_lt
+      (cosTaylor_le_even_of_ge hhi0 hhi2 (Nat.succ_le_succ (Nat.zero_le _)) hM_ev)
+      (bisectState_hi_neg n))
+  have hlo_abs : ratAbs lo ≤ 2 := by rw [ratAbs_of_nonneg hlo0]; exact hlo2
+  have hhi_abs : ratAbs hi ≤ 2 := by rw [ratAbs_of_nonneg hhi0]; exact hhi2
+  have hlip := ct_cosTaylor_lip (le_of_lt (two_pos (F := FieldLeanRat))) hlo_abs hhi_abs M
+  have hwidth : ratAbs (lo - hi) = (halfPiHi0 - halfPiLo0) / trigPowF 2 n := by
+    rw [ratAbs_sub_comm]
+    have hnn : (0 : FieldLeanRat) ≤ hi - lo := by
+      have hle : lo ≤ hi := hlo_hi
+      have := ct_add_le_add_right hle (-lo); rwa [add_neg_cancel, ← sub_eq_add_neg] at this
+    rw [ratAbs_of_nonneg hnn]
+    exact bisectState_width n
+  have hten_tenth : natCastF (F := FieldLeanRat) 10 * ((halfPiHi0 - halfPiLo0) / trigPowF 2 n) =
+      (1 : FieldLeanRat) / trigPowF 2 n := by
+    have hw10 : natCastF (F := FieldLeanRat) 10 * (halfPiHi0 - halfPiLo0) = 1 := by
+      unfold halfPiHi0 halfPiLo0 natFrac; decide
+    rw [div_eq_mul_inv, ← mul_assoc, hw10, ← div_eq_mul_inv]
+  have hdiff_le : cosTaylor lo M - cosTaylor hi M ≤ (1 : FieldLeanRat) / trigPowF 2 n := by
+    have h1 := ct_le_trans (le_ratAbs_self _) hlip
+    have h2 := ct_mul_le_mul_of_nonneg_right (ct_trigExpTaylor_two_le_ten (2 * M)) (ratAbs_nonneg (lo - hi))
+    rw [hwidth] at h1
+    rw [hwidth, hten_tenth] at h2
+    exact ct_le_trans h1 h2
+  have hlo_cos_le : cosTaylor lo M ≤ (1 : FieldLeanRat) / trigPowF 2 n := by
+    have h1 := ct_add_le_add hdiff_le hhi_neg_M
+    rwa [sub_add_cancel, add_zero] at h1
+  exact ct_ratAbs_le_of_two_sided hlo_cos_ge hlo_cos_le
+
+/-- Secant lower bound on `[3/2, 8/5]`: for `3/2 ≤ a ≤ b ≤ 8/5` and any `M ≥ 1`,
+    `(b - a) / 4 ≤ (sinTaylor ((a + b) / 2) M * sincTaylor ((b - a) / 2) M) * (b - a)`. -/
+private theorem ct_secant_quarter_lb {a b : FieldLeanRat}
+    (ha : halfPiLo0 ≤ a) (hab : a ≤ b) (hb : b ≤ halfPiHi0) {M : Nat} (hM : 1 ≤ M) :
+    (b - a) / 4 ≤ (sinTaylor ((a + b) / 2) M * sincTaylor ((b - a) / 2) M) * (b - a) := by
+  let u := (a + b) / 2
+  let d := (b - a) / 2
+  have hba_eq : b - a = 2 * d := by
+    change b - a = 2 * ((b - a) / 2)
+    rw [mul_comm 2, div_mul_cancel _ two_ne_zero]
+  have hsinc_eq : (sinTaylor u M * sincTaylor d M) * (b - a) =
+      2 * (sinTaylor u M * sinTaylor d M) := by
+    rw [hba_eq, ← mul_assoc, mul_comm (sinTaylor u M * sincTaylor d M) 2, mul_assoc,
+        mul_assoc (sinTaylor u M), mul_comm (sincTaylor d M) d, mul_sincTaylor_eq_sinTaylor]
+  rw [hsinc_eq]
+  have hu_lo : halfPiLo0 ≤ u := by
+    have h1 := ct_add_le_add ha (ct_le_trans ha hab)
+    have h2 := ct_mul_le_mul_of_nonneg_right h1 (le_of_lt (inv_pos (two_pos (F := FieldLeanRat))))
+    have hlo2 : (halfPiLo0 + halfPiLo0) * inv 2 = halfPiLo0 := by
+      have : halfPiLo0 + halfPiLo0 = halfPiLo0 * 2 := by
+        change _ = _ * ((1 : FieldLeanRat) + 1); rw [mul_add, mul_one]
+      rw [this, mul_assoc, mul_inv_cancel two_ne_zero, mul_one]
+    rwa [hlo2, ← div_eq_mul_inv] at h2
+  have hu_hi : u ≤ halfPiHi0 := by
+    have h1 := ct_add_le_add (ct_le_trans hab hb) hb
+    have h2 := ct_mul_le_mul_of_nonneg_right h1 (le_of_lt (inv_pos (two_pos (F := FieldLeanRat))))
+    have hhi2 : (halfPiHi0 + halfPiHi0) * inv 2 = halfPiHi0 := by
+      have : halfPiHi0 + halfPiHi0 = halfPiHi0 * 2 := by
+        change _ = _ * ((1 : FieldLeanRat) + 1); rw [mul_add, mul_one]
+      rw [this, mul_assoc, mul_inv_cancel two_ne_zero, mul_one]
+    rwa [hhi2, ← div_eq_mul_inv] at h2
+  have hu0 : (0 : FieldLeanRat) ≤ u := ct_le_trans halfPiLo0_nonneg hu_lo
+  have hu2 : u ≤ 2 := ct_le_trans hu_hi halfPiHi0_le_two
+  have hba_nn : (0 : FieldLeanRat) ≤ b - a := by
+    have := ct_add_le_add_right hab (-a); rwa [add_neg_cancel, ← sub_eq_add_neg] at this
+  have hd0 : (0 : FieldLeanRat) ≤ d := div_nonneg_ct hba_nn two_pos
+  have hd1 : d ≤ 1 := by
+    have hba_le : b - a ≤ halfPiHi0 - halfPiLo0 := by
+      rw [sub_eq_add_neg, sub_eq_add_neg]
+      exact ct_add_le_add hb (ct_neg_le_neg ha)
+    have h1 : (halfPiHi0 - halfPiLo0) / 2 ≤ 1 := by
+      have hv : (halfPiHi0 - halfPiLo0) / 2 = FieldLeanRat.mkRat 1 20 (Nat.succ_pos 19) := by
+        unfold halfPiHi0 halfPiLo0 natFrac; decide
+      rw [hv]; exact Or.inl (Int.NonNeg.mk 18)
+    exact ct_le_trans (ct_div_le_div_of_nonneg_right hba_le two_pos) h1
+  have hd2 : d ≤ 2 := ct_le_trans hd1 (le_of_lt ct_one_lt_two)
+  have hsin_u : (1 : FieldLeanRat) / 2 ≤ sinTaylor u M := by
+    have h1 := sinTaylor_ge_odd_of_ge hu0 hu2 (k := 0) hM
+    have hsin1 : sinTaylor u 1 = u - trigPowF u 3 / factF 3 := by
+      change sinTerm u 0 + sinTerm u 1 = _
+      unfold sinTerm
+      have hp1 : trigPowF (-1 : FieldLeanRat) 1 = -1 := one_mul (-1)
+      have hf1 : factF (F := FieldLeanRat) 1 = 1 := by
+        rw [factF_succ, natCastF_one, one_mul]; exact natCastF_one
+      change 1 * (trigPowF u 1 / factF 1) + trigPowF (-1) 1 * (trigPowF u 3 / factF 3) = _
+      rw [one_mul, powF_succ, powF_zero, one_mul, hf1, ct_div_one, hp1, neg_mul, one_mul,
+          ← sub_eq_add_neg]
+    have hu3 : trigPowF u 3 ≤ trigPowF halfPiHi0 3 := by
+      have hu2_le : trigPowF u 2 ≤ trigPowF halfPiHi0 2 :=
+        ct_mul_le_mul_rat (ct_mul_le_mul_rat (le_refl 1) hu_hi hu0 (le_of_lt OrderedField.zero_lt_one))
+          hu_hi hu0 (powF_nonneg (ct_le_trans hu0 hu_hi) 1)
+      exact ct_mul_le_mul_rat hu2_le hu_hi hu0 (powF_nonneg (ct_le_trans hu0 hu_hi) 2)
+    have hlb : halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 ≤ sinTaylor u 1 := by
+      rw [hsin1, sub_eq_add_neg, sub_eq_add_neg]
+      exact ct_add_le_add hu_lo (ct_neg_le_neg (ct_div_le_div_of_nonneg_right hu3 (factF_pos 3)))
+    have hnum : (1 : FieldLeanRat) / 2 ≤ halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 := by
+      have hcube_le1 : trigPowF halfPiHi0 3 / factF 3 ≤ 1 := by
+        unfold halfPiHi0 natFrac
+        have h5_pos : (0 : FieldLeanRat) < natCastF 5 := natCastF_pos (Nat.succ_pos 4)
+        have h53_pos : (0 : FieldLeanRat) < trigPowF (natCastF 5) 3 := powF_pos h5_pos 3
+        have hf3_pos : (0 : FieldLeanRat) < factF 3 := factF_pos 3
+        have hden_pos : (0 : FieldLeanRat) < trigPowF (natCastF 5) 3 * factF 3 :=
+          OrderedField.mul_pos h53_pos hf3_pos
+        rw [powF_div_eq _ _ (ne_of_gt h5_pos) 3]
+        have hdiv2 : (trigPowF (natCastF (F := FieldLeanRat) 8) 3 / trigPowF (natCastF 5) 3) / factF 3 =
+            trigPowF (natCastF 8) 3 / (trigPowF (natCastF 5) 3 * factF 3) := by
+          rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
+              ← ct_inv_mul_eq_mul_inv (ne_of_gt h53_pos) (ne_of_gt hf3_pos), ← div_eq_mul_inv]
+        rw [hdiv2]
+        have hle_nat : trigPowF (natCastF (F := FieldLeanRat) 8) 3 ≤
+            trigPowF (natCastF 5) 3 * factF 3 := by
+          rw [← natCastF_pow 8 3, ← natCastF_pow 5 3]; unfold factF; rw [← natCastF_mul]
+          exact natCastF_le_mono (by decide : 8 ^ 3 ≤ 5 ^ 3 * factNat 3)
+        have hm1 := ct_mul_le_mul_of_nonneg_right hle_nat (le_of_lt (inv_pos hden_pos))
+        rwa [← div_eq_mul_inv, mul_inv_cancel (ne_of_gt hden_pos)] at hm1
+      have hlo_eq : halfPiLo0 = (1 : FieldLeanRat) / 2 + 1 := by
+        unfold halfPiLo0 natFrac
+        have h2_ne : (2 : FieldLeanRat) ≠ 0 := two_ne_zero
+        rw [← ct_two_eq_natCastF]
+        have h3 : natCastF (F := FieldLeanRat) 3 = 1 + 2 := by
+          rw [natCastF_succ, natCastF_succ, natCastF_succ, natCastF_zero, zero_add]
+          change ((1 : FieldLeanRat) + 1) + 1 = 1 + (1 + 1)
+          exact add_assoc 1 1 1
+        rw [h3, div_eq_mul_inv (1 + 2), add_mul, ← div_eq_mul_inv 1 2, mul_inv_cancel h2_ne]
+      rw [hlo_eq, sub_eq_add_neg]
+      have hsub := ct_add_le_add_left (ct_neg_le_neg hcube_le1) ((1 : FieldLeanRat) / 2 + 1)
+      rwa [add_assoc, add_neg_cancel, add_zero] at hsub
+    exact ct_le_trans hnum (ct_le_trans hlb h1)
+  have hsin_d : d * ((1 : FieldLeanRat) / 2) ≤ sinTaylor d M := by
+    have h1 := sinTaylor_ge_odd_of_ge hd0 hd2 (k := 0) hM
+    have hsin1 : sinTaylor d 1 = d * (1 - (d * d) / factF 3) := by
+      change sinTerm d 0 + sinTerm d 1 = _
+      unfold sinTerm
+      have hp1 : trigPowF (-1 : FieldLeanRat) 1 = -1 := one_mul (-1)
+      have hf1 : factF (F := FieldLeanRat) 1 = 1 := by
+        rw [factF_succ, natCastF_one, one_mul]; exact natCastF_one
+      change 1 * (trigPowF d 1 / factF 1) + trigPowF (-1) 1 * (trigPowF d 3 / factF 3) = _
+      rw [one_mul, powF_succ, powF_zero, one_mul, hf1, ct_div_one, hp1, neg_mul, one_mul,
+          mul_sub, mul_one]
+      have hd3 : trigPowF d 3 = d * (d * d) := by
+        change ((1 * d) * d) * d = d * (d * d); rw [one_mul, mul_assoc]
+      rw [hd3, div_eq_mul_inv (d * (d * d)), div_eq_mul_inv (d * d), mul_assoc d (d * d),
+          ← sub_eq_add_neg]
+    have hd_sq : d * d ≤ 1 := by
+      have hm := ct_mul_le_mul_rat hd1 hd1 hd0 (le_of_lt OrderedField.zero_lt_one)
+      rwa [one_mul] at hm
+    have h56 : (1 : FieldLeanRat) / 2 ≤ 1 - (d * d) / factF 3 := by
+      have hdiv : (d * d) / factF 3 ≤ (1 : FieldLeanRat) / factF 3 :=
+        ct_div_le_div_of_nonneg_right hd_sq (factF_pos 3)
+      have hsub := ct_add_le_add_left (ct_neg_le_neg hdiv) 1
+      rw [← sub_eq_add_neg, ← sub_eq_add_neg] at hsub
+      have hv : (1 : FieldLeanRat) / 2 ≤ 1 - (1 : FieldLeanRat) / factF 3 := by
+        have hr : (1 : FieldLeanRat) - (1 : FieldLeanRat) / factF 3 =
+            FieldLeanRat.mkRat 5 6 (Nat.succ_pos 5) := by decide
+        have hl : (1 : FieldLeanRat) / 2 = FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) := by decide
+        rw [hr, hl]; exact Or.inl (Int.NonNeg.mk 3)
+      exact ct_le_trans hv hsub
+    rw [hsin1] at h1
+    exact ct_le_trans (ct_mul_le_mul_of_nonneg_left h56 hd0) h1
+  have hprod := ct_mul_le_mul_rat hsin_u hsin_d
+    (mul_nonneg hd0 (le_of_lt (div_pos OrderedField.zero_lt_one two_pos)))
+    (ct_le_trans (le_of_lt (div_pos OrderedField.zero_lt_one two_pos)) hsin_u)
+  have hmul2 := ct_mul_le_mul_of_nonneg_left hprod (le_of_lt (two_pos (F := FieldLeanRat)))
+  have hlhs : (2 : FieldLeanRat) * ((1 / 2) * (d * (1 / 2))) = (b - a) / 4 := by
+    dsimp only [d]
+    rw [← mul_assoc 2 (1 / 2), mul_comm 2 (1 / 2), div_mul_cancel _ two_ne_zero, one_mul,
+        div_eq_mul_inv (b - a) 2, div_eq_mul_inv 1 2, one_mul, mul_assoc (b - a),
+        ← ct_inv_mul_eq_mul_inv two_ne_zero two_ne_zero]
+    have h22 : (2 : FieldLeanRat) * 2 = 4 := by decide
+    rw [h22, ← div_eq_mul_inv]
+  rwa [hlhs] at hmul2
+
+private theorem ct_telescope (a b c : FieldLeanRat) : (a - b) + (b - c) = a - c := by
+  rw [sub_eq_add_neg a b, sub_eq_add_neg b c, add_assoc a (-b) (b + -c),
+      ← add_assoc (-b) b (-c), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+
+private theorem ct_sub_sub_sub_cancel_right (x y z : FieldLeanRat) :
+    (x - z) - (y - z) = x - y := by
+  rw [sub_eq_add_neg (x - z) (y - z), neg_sub y z]
+  exact ct_telescope x z y
+
+private theorem ct_one_sub_sub_one_sub (a b : FieldLeanRat) :
+    (1 - a) - (1 - b) = b - a := by
+  rw [sub_eq_add_neg (1 - a) (1 - b), neg_sub 1 b, add_comm (1 - a) (b - 1)]
+  exact ct_telescope b 1 a
+
+/-- Quantitative Cauchy rate of `halfPiSeq`: for `m, n ≥ k + 4`,
+    `ratAbs (halfPiSeq m - halfPiSeq n) ≤ (1 : FieldLeanRat) / trigPowF 2 k`. -/
+private theorem halfPiSeq_diff_pow2 (k m n : Nat) (hm : k + 4 ≤ m) (hn : k + 4 ≤ n) :
+    ratAbs (halfPiSeq m - halfPiSeq n) ≤ (1 : FieldLeanRat) / trigPowF 2 k := by
+  have hpair : ∀ p q : Nat, k + 4 ≤ p → k + 4 ≤ q → halfPiSeq p ≤ halfPiSeq q →
+      halfPiSeq q - halfPiSeq p ≤ (1 : FieldLeanRat) / trigPowF 2 k := by
+    intro p q hp hq hpq
+    let a := halfPiSeq p
+    let b := halfPiSeq q
+    have ha_iv := halfPiSeq_in_interval p
+    have hb_iv := halfPiSeq_in_interval q
+    let eight : FieldLeanRat := natCastF 8
+    let sixteen : FieldLeanRat := natCastF 16
+    let ε : FieldLeanRat := ((1 : FieldLeanRat) / eight) * ((1 : FieldLeanRat) / trigPowF 2 k)
+    have h8_pos : (0 : FieldLeanRat) < eight := natCastF_pos (Nat.succ_pos 7)
+    have hε : (0 : FieldLeanRat) < ε :=
+      OrderedField.mul_pos (div_pos OrderedField.zero_lt_one h8_pos)
+        (div_pos OrderedField.zero_lt_one (powF_pos two_pos k))
+    match josephson_cos_diff_secant_tendstoZero isArchimedean_FieldLeanRat a b ε hε with
+    | ⟨N_sec, hN_sec⟩ =>
+      let M := natMax (natMax N_sec 1) (natMax (2 * p + 5) (2 * q + 5))
+      have hM_sec : N_sec ≤ M := Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _)
+      have hM_1 : 1 ≤ M := Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _)
+      have hM_p : 2 * p + 5 ≤ M := Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _)
+      have hM_q : 2 * q + 5 ≤ M := Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+      have hsec_lb := ct_secant_quarter_lb ha_iv.1 hpq hb_iv.2 hM_1
+      have hsec_err := (hN_sec M hM_sec).1
+      dsimp only at hsec_err
+      have h1mb : (1 - cosTaylor b M) - (1 - cosTaylor a M) = cosTaylor a M - cosTaylor b M :=
+        ct_one_sub_sub_one_sub (cosTaylor b M) (cosTaylor a M)
+      rw [h1mb] at hsec_err
+      have hsec_ub : (sinTaylor ((a + b) / 2) M * sincTaylor ((b - a) / 2) M) * (b - a) ≤
+          (cosTaylor a M - cosTaylor b M) + ε := by
+        let S := (sinTaylor ((a + b) / 2) M * sincTaylor ((b - a) / 2) M) * (b - a)
+        let C := cosTaylor a M - cosTaylor b M
+        change -ε < C - S at hsec_err
+        have h1 := OrderedField.add_lt_add_left hsec_err (S + ε)
+        have hl : (S + ε) + -ε = S := by rw [add_assoc, add_neg_cancel, add_zero]
+        have hr : (S + ε) + (C - S) = C + ε := by
+          rw [sub_eq_add_neg, add_comm S ε, add_assoc ε S,
+              ← add_assoc S C (-S), add_comm S C, add_assoc C S (-S), add_neg_cancel, add_zero,
+              add_comm ε C]
+        rw [hl, hr] at h1
+        exact le_of_lt h1
+      have hpow_mono : ∀ r s : Nat, r ≤ s →
+          (1 : FieldLeanRat) / trigPowF 2 s ≤ (1 : FieldLeanRat) / trigPowF 2 r := by
+        intro r s hrs
+        apply ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one) (powF_pos two_pos r)
+        induction hrs with
+        | refl => exact le_refl _
+        | @step t _ ih =>
+          change trigPowF (2 : FieldLeanRat) r ≤ trigPowF 2 t * 2
+          have hm := ct_mul_le_mul_of_nonneg_left ct_one_le_two (powF_nonneg (le_of_lt two_pos) t)
+          rw [mul_one] at hm
+          exact ct_le_trans ih hm
+      have h16_eq : (1 : FieldLeanRat) / trigPowF 2 (k + 4) =
+          ((1 : FieldLeanRat) / sixteen) * (1 / trigPowF 2 k) := by
+        have hp4 : trigPowF (2 : FieldLeanRat) (k + 4) = sixteen * trigPowF 2 k := by
+          change (((trigPowF 2 k * 2) * 2) * 2) * 2 = sixteen * trigPowF 2 k
+          rw [mul_assoc (trigPowF 2 k), mul_assoc (trigPowF 2 k), mul_assoc (trigPowF 2 k),
+              mul_comm (trigPowF 2 k)]
+          have hv : (((2 : FieldLeanRat) * 2) * 2) * 2 = sixteen := by
+            dsimp only [sixteen]
+            rw [ct_two_eq_natCastF, ← natCastF_mul, ← natCastF_mul, ← natCastF_mul]
+          rw [hv]
+        have h16_ne : sixteen ≠ 0 := ne_of_gt (natCastF_pos (Nat.succ_pos 15))
+        rw [hp4, div_eq_mul_inv 1, one_mul, div_eq_mul_inv 1, one_mul, div_eq_mul_inv 1, one_mul,
+            ct_inv_mul_eq_mul_inv h16_ne (ne_of_gt (powF_pos two_pos k))]
+      have hcos_a : cosTaylor a M ≤ ((1 : FieldLeanRat) / sixteen) * (1 / trigPowF 2 k) := by
+        have h1 := ct_le_trans (le_ratAbs_self _) (halfPiSeq_cosTaylor_abs_le p M hM_p)
+        have h2 := hpow_mono (k + 4) p hp
+        rw [h16_eq] at h2
+        exact ct_le_trans h1 h2
+      have hcos_b : -cosTaylor b M ≤ ((1 : FieldLeanRat) / sixteen) * (1 / trigPowF 2 k) := by
+        have h1 : -cosTaylor b M ≤ ratAbs (cosTaylor b M) := by
+          rw [← ratAbs_neg]; exact le_ratAbs_self _
+        have h2 := ct_le_trans h1 (halfPiSeq_cosTaylor_abs_le q M hM_q)
+        have h3 := hpow_mono (k + 4) q hq
+        rw [h16_eq] at h3
+        exact ct_le_trans h2 h3
+      have hquarter : (b - a) / 4 ≤ ((1 : FieldLeanRat) / 4) * (1 / trigPowF 2 k) := by
+        have hsum := ct_add_le_add (ct_add_le_add hcos_a hcos_b) (le_refl ε)
+        rw [← sub_eq_add_neg (cosTaylor a M)] at hsum
+        have hcomb : ((1 : FieldLeanRat) / sixteen) * (1 / trigPowF 2 k) +
+            ((1 : FieldLeanRat) / sixteen) * (1 / trigPowF 2 k) + ε =
+            ((1 : FieldLeanRat) / 4) * (1 / trigPowF 2 k) := by
+          dsimp only [ε, eight, sixteen]
+          rw [← add_mul, ← add_mul]
+          have hv : (1 : FieldLeanRat) / natCastF 16 + 1 / natCastF 16 + 1 / natCastF 8 = 1 / 4 := by
+            decide
+          rw [hv]
+        rw [hcomb] at hsum
+        exact ct_le_trans hsec_lb (ct_le_trans hsec_ub hsum)
+      have h4pos : (0 : FieldLeanRat) < 4 :=
+        add_pos (two_pos (F := FieldLeanRat)) (two_pos (F := FieldLeanRat))
+      have hm4 := ct_mul_le_mul_of_nonneg_left hquarter (le_of_lt h4pos)
+      rw [mul_comm 4 ((b - a) / 4), div_mul_cancel _ (ne_of_gt h4pos),
+          ← mul_assoc 4 (1 / 4), mul_comm 4 (1 / 4), div_mul_cancel _ (ne_of_gt h4pos), one_mul] at hm4
+      exact hm4
+  cases OrderedField.lt_trichotomy (halfPiSeq m) (halfPiSeq n) with
+  | inl hlt =>
+    have hnn : (0 : FieldLeanRat) ≤ halfPiSeq n - halfPiSeq m := by
+      have := ct_add_le_add_right (le_of_lt hlt) (-halfPiSeq m)
+      rwa [add_neg_cancel, ← sub_eq_add_neg] at this
+    rw [ratAbs_sub_comm, ratAbs_of_nonneg hnn]
+    exact hpair m n hm hn (le_of_lt hlt)
+  | inr hrest =>
+    cases hrest with
+    | inl heq =>
+      rw [heq, sub_self, ratAbs_zero]
+      exact div_nonneg_ct (le_of_lt OrderedField.zero_lt_one) (powF_pos two_pos k)
+    | inr hgt =>
+      have hnn : (0 : FieldLeanRat) ≤ halfPiSeq m - halfPiSeq n := by
+        have := ct_add_le_add_right (le_of_lt hgt) (-halfPiSeq n)
+        rwa [add_neg_cancel, ← sub_eq_add_neg] at this
+      rw [ratAbs_of_nonneg hnn]
+      exact hpair n m hn hm (le_of_lt hgt)
 
 theorem halfPiSeq_cauchy : IsCauchyF halfPiSeq := by
   intro ε hε
-  have hw0 : (0 : FieldLeanRat) < halfPiHi0 - halfPiLo0 := by
-    have h := ct_add_lt_add_right halfPiLo0_lt_halfPiHi0 (-halfPiLo0)
-    rw [add_neg_cancel, ← sub_eq_add_neg] at h; exact h
-  match ct_arch_inv isArchimedean_FieldLeanRat (div_pos hε hw0) with
+  match ct_arch_inv isArchimedean_FieldLeanRat hε with
   | ⟨K, hK⟩ =>
-    refine ⟨K, fun m n hm hn => ?_⟩
-    have hbound : ∀ a b : Nat, K ≤ a → a ≤ b → halfPiSeq b - halfPiSeq a < ε := by
-      intro a b ha hab
-      have hhi : halfPiSeq b ≤ (bisectState a).2 :=
-        ct_le_trans (ct_le_trans (bisectState_nested b).2.1
-          (ct_le_trans (bisectState_nested b).2.2.1 (bisectState_nested b).2.2.2.1))
-          (bisectState_hi_anti hab)
-      have hdiff1 : halfPiSeq b - halfPiSeq a ≤ (bisectState a).2 - (bisectState a).1 := by
-        rw [sub_eq_add_neg, sub_eq_add_neg]
-        exact ct_add_le_add_right hhi (-halfPiSeq a)
-      rw [bisectState_width a] at hdiff1
-      have hpow_ge : natCastF (F := FieldLeanRat) (K + 1) ≤ trigPowF (2 : FieldLeanRat) a :=
-        ct_le_trans (natCastF_le_mono (Nat.succ_le_succ ha)) (powF_two_ge_succ a)
-      have hinv_le : (1 : FieldLeanRat) / trigPowF 2 a ≤ 1 / natCastF (K + 1) :=
-        ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
-          (natCastF_pos (Nat.succ_pos K)) hpow_ge
-      have hdiff2 : (halfPiHi0 - halfPiLo0) / trigPowF (2 : FieldLeanRat) a ≤
-          (halfPiHi0 - halfPiLo0) * (1 / natCastF (K + 1)) := by
-        rw [div_eq_mul_inv (halfPiHi0 - halfPiLo0), ← one_mul (inv (trigPowF 2 a)),
-            ← div_eq_mul_inv 1]
-        exact ct_mul_le_mul_of_nonneg_left hinv_le (le_of_lt hw0)
-      have hlt : (halfPiHi0 - halfPiLo0) * (1 / natCastF (K + 1)) < ε := by
-        have h := ct_mul_lt_mul_of_pos_left hK hw0
-        rw [mul_comm (halfPiHi0 - halfPiLo0) (ε / _), div_mul_cancel _ (ne_of_gt hw0)] at h
-        exact h
-      exact ct_lt_of_le_of_lt (ct_le_trans hdiff1 hdiff2) hlt
-    cases Nat.le_total m n with
-    | inl hmn =>
-      have hlt := hbound m n hm hmn
-      have hnn : (0 : FieldLeanRat) ≤ halfPiSeq n - halfPiSeq m := by
-        have h := ct_add_le_add_right (halfPiSeq_mono hmn) (-halfPiSeq m)
-        rw [add_neg_cancel, ← sub_eq_add_neg] at h; exact h
-      rw [← neg_sub (halfPiSeq n) (halfPiSeq m)]
-      exact ⟨ct_neg_lt_neg hlt, ct_lt_of_le_of_lt (ct_neg_nonpos_of_nonneg hnn) hε⟩
-    | inr hnm =>
-      have hlt := hbound n m hn hnm
-      have hnn : (0 : FieldLeanRat) ≤ halfPiSeq m - halfPiSeq n := by
-        have h := ct_add_le_add_right (halfPiSeq_mono hnm) (-halfPiSeq n)
-        rw [add_neg_cancel, ← sub_eq_add_neg] at h; exact h
-      exact ⟨ct_lt_of_lt_of_le (ct_neg_lt_zero_of_pos hε) hnn, hlt⟩
+    refine ⟨K + 4, fun m n hm hn => ?_⟩
+    have habs := halfPiSeq_diff_pow2 K m n hm hn
+    have hinv_le : (1 : FieldLeanRat) / trigPowF 2 K ≤ 1 / natCastF (K + 1) :=
+      ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+        (natCastF_pos (Nat.succ_pos K)) (powF_two_ge_succ K)
+    have hle := ct_le_trans habs hinv_le
+    have hhi : halfPiSeq m - halfPiSeq n < ε :=
+      ct_lt_of_le_of_lt (ct_le_trans (le_ratAbs_self _) hle) hK
+    have hlo : -ε < halfPiSeq m - halfPiSeq n := by
+      have h1 : -(halfPiSeq m - halfPiSeq n) < ε :=
+        ct_lt_of_le_of_lt (ct_le_trans (by rw [← ratAbs_neg]; exact le_ratAbs_self _) hle) hK
+      have h2 := ct_neg_lt_neg h1
+      rwa [neg_neg] at h2
+    exact ⟨hlo, hhi⟩
 
 theorem piSeq_cauchy : IsCauchyF piSeq := by
   intro ε hε
@@ -3720,43 +4476,6 @@ theorem piSeq_cauchy : IsCauchyF piSeq := by
       rw [mul_neg, h2e] at h1; exact h1
     · have h2 := ct_mul_lt_mul_of_pos_left h.2 (two_pos (F := FieldLeanRat))
       rw [h2e] at h2; exact h2
-
-theorem bisectState_hi_neg (n : Nat) :
-    cosTaylor (bisectState n).2 (2 * n + 4) < 0 := by
-  induction n with
-  | zero => exact cosTaylor_eight_fifths_4_neg
-  | succ k ih =>
-    change cosTaylor (trigBisectStep k (bisectState k)).2 (2 * (k + 1) + 4) < 0
-    unfold trigBisectStep
-    have hhi_in : (0 : FieldLeanRat) ≤ (bisectState k).2 ∧ (bisectState k).2 ≤ 2 :=
-      ⟨ct_le_trans halfPiLo0_nonneg
-         (ct_le_trans (bisectState_nested k).1
-           (ct_le_trans (bisectState_nested k).2.1
-             (ct_le_trans (bisectState_nested k).2.2.1 (bisectState_nested k).2.2.2.1))),
-       ct_le_trans (bisectState_nested k).2.2.2.2 halfPiHi0_le_two⟩
-    dsimp only
-    cases decLeRat 0 (cosTaylor (((bisectState k).1 + (bisectState k).2) / 2) (2 * k + 6)) with
-    | isTrue _ =>
-      dsimp only
-      have hstep : cosTaylor (bisectState k).2 (2 * (k + 1) + 4) ≤ cosTaylor (bisectState k).2 (2 * k + 4) := by
-        have hidx1 : 2 * k + 4 = 2 * (k + 2) := by rw [Nat.mul_add]
-        have hidx2 : 2 * (k + 2) ≤ 2 * (k + 1) + 4 := by
-          rw [Nat.mul_add, Nat.mul_succ]; exact Nat.le_add_right _ 2
-        rw [hidx1]
-        exact cosTaylor_le_even_of_ge hhi_in.1 hhi_in.2 (Nat.le_add_left 1 (k + 1)) hidx2
-      exact ct_lt_of_le_of_lt hstep ih
-    | isFalse hnot =>
-      dsimp only
-      have hneg : cosTaylor (((bisectState k).1 + (bisectState k).2) / 2) (2 * k + 6) < 0 := by
-        cases OrderedField.lt_trichotomy
-          (cosTaylor (((bisectState k).1 + (bisectState k).2) / 2) (2 * k + 6)) 0 with
-        | inl h => exact h
-        | inr h =>
-          cases h with
-          | inl heq => exact False.elim (hnot (Or.inr heq.symm))
-          | inr hpos => exact False.elim (hnot (Or.inl hpos))
-      rw [show 2 * (k + 1) + 4 = 2 * k + 6 by rw [Nat.mul_succ]]
-      exact hneg
 
 /-- Certified rational enclosure of `π/2 ∈ [157/100, 63/40]` and `π ∈ [314/100, 315/100]`:
     `0 < cosTaylor (157/100) 5`, `cosTaylor (63/40) 4 < 0`, `314/100 = 2 * (157/100)`, `315/100 = 2 * (63/40)`. -/
@@ -4005,6 +4724,1129 @@ theorem sin_add_two_pi_tendsto_zero {p : FieldLeanRat} (φ : FieldLeanRat)
 
 end ConstructivePi
 
+/-! ### Continuum `CauchyReal` Constants `realHalfPi` and `realPi` -/
+
+private theorem ct_natCastF_eq_ratNatCast : ∀ n : Nat,
+    natCastF (F := FieldLeanRat) n = ratNatCast n
+  | 0 => rfl
+  | n + 1 => by
+    change natCastF (F := FieldLeanRat) n + 1 = ratNatCast n + 1
+    rw [ct_natCastF_eq_ratNatCast n]
+
+private theorem ct_inv_natCastF_eq_invSucc (k : Nat) :
+    (1 : FieldLeanRat) / natCastF (k + 1) = invSucc k := by
+  rw [div_eq_mul_inv, one_mul, ct_natCastF_eq_ratNatCast, invSucc_eq_inv]
+
+/-- Genuine continuum `π/2 : CauchyReal` from certified bisection `halfPiSeq`, with linear modulus `k + 4`. -/
+def realHalfPi : CauchyReal where
+  seq := halfPiSeq
+  mod := fun k => k + 4
+  cauchy := fun k m n hm hn => by
+    have habs := halfPiSeq_diff_pow2 k m n hm hn
+    have hinv_le : (1 : FieldLeanRat) / trigPowF 2 k ≤ 1 / natCastF (k + 1) :=
+      ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+        (natCastF_pos (Nat.succ_pos k)) (powF_two_ge_succ k)
+    rw [ct_inv_natCastF_eq_invSucc] at hinv_le
+    exact ct_le_trans habs hinv_le
+
+/-- Genuine continuum `π : CauchyReal` from certified bisection `piSeq = 2 * halfPiSeq`, with linear modulus `k + 5`. -/
+def realPi : CauchyReal where
+  seq := piSeq
+  mod := fun k => k + 5
+  cauchy := fun k m n hm hn => by
+    have hm1 : (k + 1) + 4 ≤ m := hm
+    have hn1 : (k + 1) + 4 ≤ n := hn
+    have habs := halfPiSeq_diff_pow2 (k + 1) m n hm1 hn1
+    have hrew : piSeq m - piSeq n = 2 * (halfPiSeq m - halfPiSeq n) := by
+      change 2 * halfPiSeq m - 2 * halfPiSeq n = 2 * (halfPiSeq m - halfPiSeq n)
+      exact (mul_sub 2 (halfPiSeq m) (halfPiSeq n)).symm
+    rw [hrew, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (two_pos (F := FieldLeanRat)))]
+    have hmul := ct_mul_le_mul_of_nonneg_left habs (le_of_lt (two_pos (F := FieldLeanRat)))
+    have hcancel2 : (2 : FieldLeanRat) * (1 / trigPowF 2 (k + 1)) = 1 / trigPowF 2 k := by
+      change 2 * (1 / (trigPowF 2 k * 2)) = 1 / trigPowF 2 k
+      rw [div_eq_mul_inv 1, one_mul, div_eq_mul_inv 1, one_mul,
+          ct_inv_mul_eq_mul_inv (ne_of_gt (powF_pos two_pos k)) two_ne_zero,
+          mul_comm (inv (trigPowF 2 k)) (inv 2), ← mul_assoc, mul_inv_cancel two_ne_zero, one_mul]
+    rw [hcancel2] at hmul
+    have hinv_le : (1 : FieldLeanRat) / trigPowF 2 k ≤ invSucc k := by
+      rw [← ct_inv_natCastF_eq_invSucc]
+      exact ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+        (natCastF_pos (Nat.succ_pos k)) (powF_two_ge_succ k)
+    exact ct_le_trans hmul hinv_le
+
+/-- Exact identity `realPi ≈ᵣ 2 * realHalfPi`. -/
+theorem realPi_eq_two_mul_realHalfPi :
+    realPi ≈ᵣ realMul (realOfRat (ratNatCast 2)) realHalfPi := by
+  intro k
+  refine ⟨0, fun n _ => ?_⟩
+  change ratAbs (2 * halfPiSeq n - ratNatCast 2 * halfPiSeq n) ≤ invSucc k
+  have h2 : (2 : FieldLeanRat) = ratNatCast 2 := by
+    rw [ratNatCast_succ, ratNatCast_succ, ratNatCast_zero, zero_add]
+    rfl
+  rw [h2, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+/-! ### Continuum Trigonometric Functions `realCos`, `realSin`, `realSinc` & `RealJosephsonTrigLaw` -/
+
+private def ct_expUpperRat (B : Nat) : FieldLeanRat :=
+  trigExpTaylor (natCastF B) (2 * B) +
+    2 * (trigPowF (natCastF B) (2 * B + 1) / factF (2 * B + 1))
+
+private def ct_lipNat (B : Nat) : Nat :=
+  (rat_archimedean (ct_expUpperRat B)).1 + 1
+
+private theorem ct_lipNat_pos (B : Nat) : 0 < ct_lipNat B := Nat.succ_pos _
+
+private theorem ct_trigExpTaylor_le_lipNat (B M : Nat) :
+    trigExpTaylor (natCastF (F := FieldLeanRat) B) M ≤ ratNatCast (ct_lipNat B) := by
+  have hN0 : 2 * natCastF (F := FieldLeanRat) B ≤ natCastF (2 * B + 1) := by
+    have h2 : (2 : FieldLeanRat) = natCastF 2 := by
+      rw [natCastF_succ, natCastF_succ, natCastF_zero, zero_add]; rfl
+    rw [h2, ← natCastF_mul]
+    exact natCastF_le_mono (Nat.le_succ (2 * B))
+  have hb := expTaylor_bounded (natCastF_nonneg B) (2 * B) hN0 M
+  exact ct_le_trans hb (ct_le_trans (le_ratAbs_self _) (rat_archimedean (ct_expUpperRat B)).2)
+
+private def ct_tailConst (B : Nat) : Nat :=
+  (rat_archimedean (2 * (trigPowF (natCastF B) (2 * B) / factF (2 * B)))).1 + 1
+
+private theorem ct_tailConst_pos (B : Nat) : 0 < ct_tailConst B := Nat.succ_pos _
+
+private def ct_deg (B k : Nat) : Nat :=
+  2 * B + ct_tailConst B * (k + 1) + 2
+
+private theorem ct_deg_mono (B : Nat) {k₁ k₂ : Nat} (hk : k₁ ≤ k₂) :
+    ct_deg B k₁ ≤ ct_deg B k₂ :=
+  Nat.add_le_add_right
+    (Nat.add_le_add_left (Nat.mul_le_mul_left (ct_tailConst B) (Nat.succ_le_succ hk)) (2 * B)) 2
+
+private theorem ct_expTail_le_invSucc (B k p q : Nat)
+    (hp : ct_deg B k ≤ p) (hpq : p ≤ q) :
+    trigExpTaylor (natCastF (F := FieldLeanRat) B) q -
+      trigExpTaylor (natCastF B) p ≤ invSucc k := by
+  cases Nat.eq_or_lt_of_le hpq with
+  | inl heq =>
+    rw [heq, sub_self]; exact invSucc_nonneg k
+  | inr hlt =>
+    let R : FieldLeanRat := natCastF B
+    have hR : (0 : FieldLeanRat) ≤ R := natCastF_nonneg B
+    have h2 : (2 : FieldLeanRat) = natCastF 2 := by
+      rw [natCastF_succ, natCastF_succ, natCastF_zero, zero_add]; rfl
+    have h2B_le_p : 2 * B ≤ p :=
+      Nat.le_trans (Nat.le_add_right (2 * B) (ct_tailConst B * (k + 1)))
+        (Nat.le_trans (Nat.le_add_right _ 2) hp)
+    have hN0 : 2 * R ≤ natCastF (2 * B + 1) := by
+      dsimp only [R]; rw [h2, ← natCastF_mul]
+      exact natCastF_le_mono (Nat.le_succ (2 * B))
+    have hp_cond : 2 * R ≤ natCastF (p + 1) :=
+      ct_le_trans hN0 (natCastF_le_mono (Nat.succ_le_succ h2B_le_p))
+    have htail := expTail_le_two_mul_term hR hp_cond hlt
+    let t := p + 1 - 2 * B
+    have ht_eq : 2 * B + t = p + 1 :=
+      ct_nat_add_sub_cancel' (Nat.le_trans h2B_le_p (Nat.le_succ p))
+    have hterm_le : trigPowF R (p + 1) / factF (p + 1) ≤
+        (trigPowF R (2 * B) / factF (2 * B)) / natCastF (t + 1) := by
+      rw [← ht_eq]
+      exact powF_div_factF_bound_by_inv hR (2 * B) t hN0
+    have hmul2 := ct_mul_le_mul_of_nonneg_left hterm_le (le_of_lt (two_pos (F := FieldLeanRat)))
+    have hrew : (2 : FieldLeanRat) * ((trigPowF R (2 * B) / factF (2 * B)) / natCastF (t + 1)) =
+        (2 * (trigPowF R (2 * B) / factF (2 * B))) / natCastF (t + 1) := by
+      let X := trigPowF R (2 * B) / factF (2 * B)
+      let Y := natCastF (F := FieldLeanRat) (t + 1)
+      change (2 : FieldLeanRat) * (X / Y) = (2 * X) / Y
+      rw [div_eq_mul_inv X Y, div_eq_mul_inv (2 * X) Y, ← mul_assoc]
+    rw [hrew] at hmul2
+    have hC_ub : (2 : FieldLeanRat) * (trigPowF R (2 * B) / factF (2 * B)) ≤
+        natCastF (ct_tailConst B) := by
+      rw [ct_natCastF_eq_ratNatCast]
+      exact ct_le_trans (le_ratAbs_self _) (rat_archimedean _).2
+    have ht_ge : ct_tailConst B * (k + 1) ≤ t + 1 := by
+      have h1 : 2 * B + ct_tailConst B * (k + 1) ≤ p + 1 :=
+        Nat.le_trans (Nat.le_add_right _ 2) (Nat.le_trans hp (Nat.le_succ p))
+      exact Nat.le_trans (ct_nat_le_sub_of_add_le' h1) (Nat.le_succ t)
+    have hdiv1 := ct_div_le_div_of_nonneg_right hC_ub (natCastF_pos (Nat.succ_pos t))
+    have hdiv2 := ct_div_le_div_of_pos_left
+      (natCastF_nonneg (F := FieldLeanRat) (ct_tailConst B))
+      (natCastF_pos (Nat.mul_pos (ct_tailConst_pos B) (Nat.succ_pos k)))
+      (natCastF_le_mono ht_ge)
+    have hcancel : natCastF (F := FieldLeanRat) (ct_tailConst B) /
+        natCastF (ct_tailConst B * (k + 1)) = invSucc k := by
+      have hC_ne : natCastF (F := FieldLeanRat) (ct_tailConst B) ≠ 0 :=
+        ne_of_gt (natCastF_pos (ct_tailConst_pos B))
+      have hk_ne : natCastF (F := FieldLeanRat) (k + 1) ≠ 0 :=
+        ne_of_gt (natCastF_pos (Nat.succ_pos k))
+      rw [natCastF_mul, div_eq_mul_inv, ct_inv_mul_eq_mul_inv hC_ne hk_ne,
+          ← mul_assoc, mul_inv_cancel hC_ne, one_mul, ct_natCastF_eq_ratNatCast, invSucc_eq_inv]
+    rw [hcancel] at hdiv2
+    exact ct_le_trans htail (ct_le_trans hmul2 (ct_le_trans hdiv1 hdiv2))
+
+private theorem ct_cosTaylor_trunc_diff {B k d₁ d₂ : Nat} {a : FieldLeanRat}
+    (ha : ratAbs a ≤ natCastF B) (hd₁ : ct_deg B k ≤ d₁) (hd₂ : ct_deg B k ≤ d₂) :
+    ratAbs (cosTaylor a d₁ - cosTaylor a d₂) ≤ invSucc k := by
+  have ha_bounds : -natCastF B ≤ a ∧ a ≤ natCastF B := ratAbs_le_iff.mp ha
+  have hpair : ∀ p q : Nat, ct_deg B k ≤ p → p ≤ q →
+      ratAbs (cosTaylor a q - cosTaylor a p) ≤ invSucc k := by
+    intro p q hp hpq
+    have hle : 2 * p + 1 ≤ 2 * q + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hpq)
+    have hb := (ct_cexpImagTaylor_diff_bound (natCastF_nonneg B) ha_bounds hle).1
+    have hre : ∀ M, (cexpImagTaylor a (2 * M + 1)).re = cosTaylor a M := fun M => by
+      rw [cexpImagTaylor_split]
+    rw [hre q, hre p] at hb
+    have hp_ge : ct_deg B k ≤ 2 * p + 1 :=
+      Nat.le_trans hp (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right p p) (Nat.le_succ _))
+    have htail := ct_expTail_le_invSucc B k (2 * p + 1) (2 * q + 1) hp_ge hle
+    exact ct_le_trans (ct_ratAbs_le_of_two_sided hb.1 hb.2) htail
+  cases Nat.le_total d₁ d₂ with
+  | inl hle => rw [ratAbs_sub_comm]; exact hpair d₁ d₂ hd₁ hle
+  | inr hle => exact hpair d₂ d₁ hd₂ hle
+
+private theorem ct_sinTaylor_trunc_diff {B k d₁ d₂ : Nat} {a : FieldLeanRat}
+    (ha : ratAbs a ≤ natCastF B) (hd₁ : ct_deg B k ≤ d₁) (hd₂ : ct_deg B k ≤ d₂) :
+    ratAbs (sinTaylor a d₁ - sinTaylor a d₂) ≤ invSucc k := by
+  have ha_bounds : -natCastF B ≤ a ∧ a ≤ natCastF B := ratAbs_le_iff.mp ha
+  have hpair : ∀ p q : Nat, ct_deg B k ≤ p → p ≤ q →
+      ratAbs (sinTaylor a q - sinTaylor a p) ≤ invSucc k := by
+    intro p q hp hpq
+    have hle : 2 * p + 1 ≤ 2 * q + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hpq)
+    have hb := (ct_cexpImagTaylor_diff_bound (natCastF_nonneg B) ha_bounds hle).2
+    have him : ∀ M, (cexpImagTaylor a (2 * M + 1)).im = sinTaylor a M := fun M => by
+      rw [cexpImagTaylor_split]
+    rw [him q, him p] at hb
+    have hp_ge : ct_deg B k ≤ 2 * p + 1 :=
+      Nat.le_trans hp (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right p p) (Nat.le_succ _))
+    have htail := ct_expTail_le_invSucc B k (2 * p + 1) (2 * q + 1) hp_ge hle
+    exact ct_le_trans (ct_ratAbs_le_of_two_sided hb.1 hb.2) htail
+  cases Nat.le_total d₁ d₂ with
+  | inl hle => rw [ratAbs_sub_comm]; exact hpair d₁ d₂ hd₁ hle
+  | inr hle => exact hpair d₂ d₁ hd₂ hle
+
+private theorem ct_sincTaylor_trunc_diff {B k d₁ d₂ : Nat} {a : FieldLeanRat}
+    (ha : ratAbs a ≤ natCastF B) (hd₁ : ct_deg B k ≤ d₁) (hd₂ : ct_deg B k ≤ d₂) :
+    ratAbs (sincTaylor a d₁ - sincTaylor a d₂) ≤ invSucc k := by
+  have hterm_b : ∀ j : Nat,
+      ratAbs (sincTerm a j) ≤ trigPowF (natCastF B) (2 * j) / factF (2 * j) := fun j => by
+    unfold sincTerm
+    rw [ratAbs_mul, ct_ratAbs_trigPowF_NegOne, one_mul,
+        div_eq_mul_inv, ratAbs_mul, ct_ratAbs_trigPowF,
+        ratAbs_of_nonneg (le_of_lt (inv_pos (factF_pos (2 * j + 1))))]
+    have hpow_le : trigPowF (ratAbs a) (2 * j) ≤ trigPowF (natCastF B) (2 * j) := by
+      have : ∀ m : Nat, trigPowF (ratAbs a) m ≤ trigPowF (natCastF B) m := fun m => by
+        induction m with
+        | zero => exact le_refl 1
+        | succ m' ih =>
+          exact ct_mul_le_mul_rat ih ha (ratAbs_nonneg a) (powF_nonneg (natCastF_nonneg B) m')
+      exact this (2 * j)
+    have hfact_le : factF (F := FieldLeanRat) (2 * j) ≤ factF (2 * j + 1) := by
+      rw [factF_succ]
+      have hge1 : (1 : FieldLeanRat) ≤ natCastF (2 * j + 1) := by
+        rw [← natCastF_one]; exact natCastF_le_mono (Nat.succ_le_succ (Nat.zero_le _))
+      have h := ct_mul_le_mul_of_nonneg_right hge1 (le_of_lt (factF_pos (2 * j)))
+      rwa [one_mul] at h
+    rw [← div_eq_mul_inv]
+    exact ct_le_trans
+      (ct_div_le_div_of_nonneg_right hpow_le (factF_pos (2 * j + 1)))
+      (ct_div_le_div_of_pos_left (powF_nonneg (natCastF_nonneg B) (2 * j)) (factF_pos (2 * j)) hfact_le)
+  have hpair : ∀ p q : Nat, ct_deg B k ≤ p → p ≤ q →
+      ratAbs (sincTaylor a q - sincTaylor a p) ≤ invSucc k := by
+    intro p q hp hpq
+    cases Nat.eq_or_lt_of_le hpq with
+    | inl heq => rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg k
+    | inr hlt =>
+      have hrew : sincTaylor a q - sincTaylor a p =
+          ctSum (fun j => sincTerm a (p + 1 + j)) (q - (p + 1)) :=
+        ctSum_shift_split (sincTerm a) p q hlt
+      rw [hrew]
+      have hsum_abs : ∀ r : Nat,
+          ratAbs (ctSum (fun j => sincTerm a (p + 1 + j)) r) ≤
+          ctSum (fun j => trigPowF (natCastF B) (2 * (p + 1 + j)) / factF (2 * (p + 1 + j))) r := by
+        intro r
+        induction r with
+        | zero => exact hterm_b (p + 1)
+        | succ r' ih =>
+          rw [ctSum_succ, ctSum_succ]
+          exact ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add ih (hterm_b (p + 1 + (r' + 1))))
+      have hsub_le : ctSum (fun j => trigPowF (natCastF (F := FieldLeanRat) B) (2 * (p + 1 + j)) /
+            factF (2 * (p + 1 + j))) (q - (p + 1)) ≤
+          trigExpTaylor (natCastF B) (2 * q) - trigExpTaylor (natCastF B) (2 * p) := by
+        have hsplit := ctSum_shift_split
+          (fun m => trigPowF (natCastF (F := FieldLeanRat) B) m / factF m) (2 * p) (2 * q)
+          (Nat.mul_lt_mul_of_pos_left hlt (Nat.succ_pos 1))
+        change _ ≤ ctSum (fun m => trigPowF (natCastF B) m / factF m) (2 * q) -
+                   ctSum (fun m => trigPowF (natCastF B) m / factF m) (2 * p)
+        rw [hsplit]
+        let g : Nat → FieldLeanRat := fun m => trigPowF (natCastF B) m / factF m
+        have hg_nn : ∀ m, (0 : FieldLeanRat) ≤ g m := fun m =>
+          div_nonneg_ct (powF_nonneg (natCastF_nonneg B) _) (factF_pos _)
+        have heven_le : ∀ r : Nat,
+            ctSum (fun j => g (2 * p + 2 + 2 * j)) r ≤
+            ctSum (fun j => g (2 * p + 1 + j)) (2 * r + 1) := by
+          intro r
+          induction r with
+          | zero =>
+            change g (2 * p + 2) ≤ g (2 * p + 1) + g (2 * p + 2)
+            have := ct_add_le_add_right (hg_nn (2 * p + 1)) (g (2 * p + 2))
+            rw [zero_add] at this; exact this
+          | succ r' ih =>
+            rw [ctSum_succ, show 2 * (r' + 1) + 1 = (2 * r' + 1) + 1 + 1 by rw [Nat.mul_succ],
+                ctSum_succ, ctSum_succ]
+            have hidx : 2 * p + 2 + 2 * (r' + 1) = 2 * p + 1 + ((2 * r' + 1) + 1 + 1) := by
+              rw [Nat.mul_succ]
+              change 2 * p + 2 + (2 * r' + 1 + 1) = 2 * p + 1 + (2 * r' + 1 + 1 + 1)
+              rw [Nat.add_assoc (2 * p) 2, Nat.add_assoc (2 * p) 1,
+                  Nat.add_comm 2 (2 * r' + 1 + 1), Nat.add_comm 1 (2 * r' + 1 + 1 + 1)]
+            rw [hidx]
+            have h1 := ct_add_le_add_right ih (g (2 * p + 1 + ((2 * r' + 1) + 1 + 1)))
+            have h2 : ctSum (fun j => g (2 * p + 1 + j)) (2 * r' + 1) ≤
+                ctSum (fun j => g (2 * p + 1 + j)) (2 * r' + 1) +
+                g (2 * p + 1 + ((2 * r' + 1) + 1)) := by
+              have := ct_add_le_add_left (hg_nn (2 * p + 1 + ((2 * r' + 1) + 1)))
+                (ctSum (fun j => g (2 * p + 1 + j)) (2 * r' + 1))
+              rw [add_zero] at this; exact this
+            exact ct_le_trans h1 (ct_add_le_add_right h2 _)
+        have heq_sum : ctSum (fun j => g (2 * (p + 1 + j))) (q - (p + 1)) =
+            ctSum (fun j => g (2 * p + 2 + 2 * j)) (q - (p + 1)) :=
+          ctSum_congr (fun j _ => by rw [Nat.mul_add, Nat.mul_add, Nat.mul_one])
+        have hlen : 2 * (q - (p + 1)) + 1 = 2 * q - (2 * p + 1) := by
+          have h1 : (2 * q - (2 * p + 1)) + (2 * p + 1) = 2 * q :=
+            ct_nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.mul_lt_mul_of_pos_left hlt (Nat.succ_pos 1)))
+          have h2 : (2 * (q - (p + 1)) + 1) + (2 * p + 1) = 2 * q := by
+            have hq_sub : (q - (p + 1)) + (p + 1) = q := ct_nat_sub_add_cancel hlt
+            calc (2 * (q - (p + 1)) + 1) + (2 * p + 1)
+                = 2 * (q - (p + 1)) + (2 * p + 2) := by
+                  rw [Nat.add_assoc, Nat.add_comm 1 (2 * p + 1), Nat.add_assoc]
+              _ = 2 * ((q - (p + 1)) + (p + 1)) := by rw [Nat.mul_add, Nat.mul_add, Nat.mul_one]
+              _ = 2 * q := by rw [hq_sub]
+          exact ct_nat_add_right_cancel (Eq.trans h2 h1.symm)
+        rw [heq_sum, ← hlen]
+        exact heven_le (q - (p + 1))
+      have hp2 : ct_deg B k ≤ 2 * p :=
+        Nat.le_trans hp (by rw [Nat.two_mul]; exact Nat.le_add_right p p)
+      have htail := ct_expTail_le_invSucc B k (2 * p) (2 * q) hp2 (Nat.mul_le_mul_left 2 hpq)
+      exact ct_le_trans (hsum_abs _) (ct_le_trans hsub_le htail)
+  cases Nat.le_total d₁ d₂ with
+  | inl hle => rw [ratAbs_sub_comm]; exact hpair d₁ d₂ hd₁ hle
+  | inr hle => exact hpair d₂ d₁ hd₂ hle
+
+private def ct_monoIdx (x : CauchyReal) (L : Nat) : Nat → Nat
+  | 0 => natMax (x.mod 0) (x.mod (L - 1))
+  | k + 1 => natMax (k + 1) (natMax (ct_monoIdx x L k) (x.mod (L * (k + 2) - 1)))
+
+private theorem ct_monoIdx_ge_self (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, k ≤ ct_monoIdx x L k
+  | 0 => Nat.zero_le _
+  | _ + 1 => le_natMax_left _ _
+
+private theorem ct_monoIdx_ge_mod0 (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, x.mod 0 ≤ ct_monoIdx x L k
+  | 0 => le_natMax_left _ _
+  | k + 1 => Nat.le_trans (ct_monoIdx_ge_mod0 x L k) (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+
+private theorem ct_monoIdx_ge_mod (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, x.mod (L * (k + 1) - 1) ≤ ct_monoIdx x L k
+  | 0 => by
+    change x.mod (L * 1 - 1) ≤ natMax (x.mod 0) (x.mod (L - 1))
+    rw [Nat.mul_one]; exact le_natMax_right _ _
+  | _ + 1 => Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+
+private theorem ct_monoIdx_mono (x : CauchyReal) (L : Nat) {m n : Nat} (hmn : m ≤ n) :
+    ct_monoIdx x L m ≤ ct_monoIdx x L n := by
+  induction n with
+  | zero =>
+    have hm : m = 0 := Nat.eq_zero_of_le_zero hmn
+    rw [hm]; exact Nat.le_refl _
+  | succ n' ih =>
+    cases Nat.lt_or_eq_of_le hmn with
+    | inl hlt =>
+      exact Nat.le_trans (ih (Nat.le_of_lt_succ hlt))
+        (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+    | inr heq => rw [heq]; exact Nat.le_refl _
+
+private theorem ct_ratNatCast_mul_invSucc (m k : Nat) (hm : 0 < m) :
+    ratNatCast m * invSucc (m * (k + 1) - 1) = invSucc k := by
+  have hm_pred : (m - 1) + 1 = m := ct_nat_sub_add_cancel hm
+  rw [← hm_pred]
+  exact invSucc_mul_eq
+
+/-- Genuine continuum real cosine `realCos : CauchyReal → CauchyReal` from `cosTaylor`. -/
+def realCos (x : CauchyReal) : CauchyReal :=
+  mkRegularCauchy
+    (fun n => cosTaylor (x.seq (ct_monoIdx x (ct_lipNat (realBound x)) (2 * n + 1)))
+                        (ct_deg (realBound x) (2 * n + 1)))
+    (fun k => k)
+    (fun k m n hm hn => by
+      let B := realBound x
+      let L := ct_lipNat B
+      let idx := fun j => ct_monoIdx x L (2 * j + 1)
+      let deg := fun j => ct_deg B (2 * j + 1)
+      have hkm : 2 * k + 1 ≤ 2 * m + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hm)
+      have hkn : 2 * k + 1 ≤ 2 * n + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hn)
+      have hbm : ratAbs (x.seq (idx m)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx m) (ct_monoIdx_ge_mod0 x L (2 * m + 1))
+      have hbn : ratAbs (x.seq (idx n)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx n) (ct_monoIdx_ge_mod0 x L (2 * n + 1))
+      have h1 : ratAbs (cosTaylor (x.seq (idx m)) (deg m) - cosTaylor (x.seq (idx m)) (deg n)) ≤
+          invSucc (2 * k + 1) :=
+        ct_cosTaylor_trunc_diff hbm (ct_deg_mono B hkm) (ct_deg_mono B hkn)
+      have hdiff : ratAbs (x.seq (idx m) - x.seq (idx n)) ≤ invSucc (L * (2 * k + 2) - 1) :=
+        x.cauchy (L * (2 * k + 2) - 1) (idx m) (idx n)
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkm))
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkn))
+      have h2 : ratAbs (cosTaylor (x.seq (idx m)) (deg n) - cosTaylor (x.seq (idx n)) (deg n)) ≤
+          invSucc (2 * k + 1) := by
+        have hlip := ct_cosTaylor_lip (natCastF_nonneg B) hbm hbn (deg n)
+        have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * deg n)) hdiff
+          (ratAbs_nonneg _) (ratNatCast_nonneg L)
+        rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+        exact ct_le_trans hlip hub
+      have htri := ratAbs_sub_le (cosTaylor (x.seq (idx m)) (deg m))
+        (cosTaylor (x.seq (idx m)) (deg n)) (cosTaylor (x.seq (idx n)) (deg n))
+      have hsum := ct_add_le_add h1 h2
+      rw [invSucc_add_invSucc_eq k] at hsum
+      exact ct_le_trans htri hsum)
+
+/-- Genuine continuum real sine `realSin : CauchyReal → CauchyReal` from `sinTaylor`. -/
+def realSin (x : CauchyReal) : CauchyReal :=
+  mkRegularCauchy
+    (fun n => sinTaylor (x.seq (ct_monoIdx x (ct_lipNat (realBound x)) (2 * n + 1)))
+                        (ct_deg (realBound x) (2 * n + 1)))
+    (fun k => k)
+    (fun k m n hm hn => by
+      let B := realBound x
+      let L := ct_lipNat B
+      let idx := fun j => ct_monoIdx x L (2 * j + 1)
+      let deg := fun j => ct_deg B (2 * j + 1)
+      have hkm : 2 * k + 1 ≤ 2 * m + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hm)
+      have hkn : 2 * k + 1 ≤ 2 * n + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hn)
+      have hbm : ratAbs (x.seq (idx m)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx m) (ct_monoIdx_ge_mod0 x L (2 * m + 1))
+      have hbn : ratAbs (x.seq (idx n)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx n) (ct_monoIdx_ge_mod0 x L (2 * n + 1))
+      have h1 : ratAbs (sinTaylor (x.seq (idx m)) (deg m) - sinTaylor (x.seq (idx m)) (deg n)) ≤
+          invSucc (2 * k + 1) :=
+        ct_sinTaylor_trunc_diff hbm (ct_deg_mono B hkm) (ct_deg_mono B hkn)
+      have hdiff : ratAbs (x.seq (idx m) - x.seq (idx n)) ≤ invSucc (L * (2 * k + 2) - 1) :=
+        x.cauchy (L * (2 * k + 2) - 1) (idx m) (idx n)
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkm))
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkn))
+      have h2 : ratAbs (sinTaylor (x.seq (idx m)) (deg n) - sinTaylor (x.seq (idx n)) (deg n)) ≤
+          invSucc (2 * k + 1) := by
+        have hlip := ct_sinTaylor_lip (natCastF_nonneg B) hbm hbn (deg n)
+        have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * deg n)) hdiff
+          (ratAbs_nonneg _) (ratNatCast_nonneg L)
+        rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+        exact ct_le_trans hlip hub
+      have htri := ratAbs_sub_le (sinTaylor (x.seq (idx m)) (deg m))
+        (sinTaylor (x.seq (idx m)) (deg n)) (sinTaylor (x.seq (idx n)) (deg n))
+      have hsum := ct_add_le_add h1 h2
+      rw [invSucc_add_invSucc_eq k] at hsum
+      exact ct_le_trans htri hsum)
+
+/-- Genuine continuum real cardinal sine `realSinc : CauchyReal → CauchyReal` from `sincTaylor`. -/
+def realSinc (x : CauchyReal) : CauchyReal :=
+  mkRegularCauchy
+    (fun n => sincTaylor (x.seq (ct_monoIdx x (ct_lipNat (realBound x)) (2 * n + 1)))
+                         (ct_deg (realBound x) (2 * n + 1)))
+    (fun k => k)
+    (fun k m n hm hn => by
+      let B := realBound x
+      let L := ct_lipNat B
+      let idx := fun j => ct_monoIdx x L (2 * j + 1)
+      let deg := fun j => ct_deg B (2 * j + 1)
+      have hkm : 2 * k + 1 ≤ 2 * m + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hm)
+      have hkn : 2 * k + 1 ≤ 2 * n + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hn)
+      have hbm : ratAbs (x.seq (idx m)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx m) (ct_monoIdx_ge_mod0 x L (2 * m + 1))
+      have hbn : ratAbs (x.seq (idx n)) ≤ natCastF B := by
+        rw [ct_natCastF_eq_ratNatCast]
+        exact realBound_spec x (idx n) (ct_monoIdx_ge_mod0 x L (2 * n + 1))
+      have h1 : ratAbs (sincTaylor (x.seq (idx m)) (deg m) - sincTaylor (x.seq (idx m)) (deg n)) ≤
+          invSucc (2 * k + 1) :=
+        ct_sincTaylor_trunc_diff hbm (ct_deg_mono B hkm) (ct_deg_mono B hkn)
+      have hdiff : ratAbs (x.seq (idx m) - x.seq (idx n)) ≤ invSucc (L * (2 * k + 2) - 1) :=
+        x.cauchy (L * (2 * k + 2) - 1) (idx m) (idx n)
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkm))
+          (Nat.le_trans (ct_monoIdx_ge_mod x L (2 * k + 1)) (ct_monoIdx_mono x L hkn))
+      have h2 : ratAbs (sincTaylor (x.seq (idx m)) (deg n) - sincTaylor (x.seq (idx n)) (deg n)) ≤
+          invSucc (2 * k + 1) := by
+        have hlip := ct_sincTaylor_lip (natCastF_nonneg B) hbm hbn (deg n)
+        have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * deg n)) hdiff
+          (ratAbs_nonneg _) (ratNatCast_nonneg L)
+        rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+        exact ct_le_trans hlip hub
+      have htri := ratAbs_sub_le (sincTaylor (x.seq (idx m)) (deg m))
+        (sincTaylor (x.seq (idx m)) (deg n)) (sincTaylor (x.seq (idx n)) (deg n))
+      have hsum := ct_add_le_add h1 h2
+      rw [invSucc_add_invSucc_eq k] at hsum
+      exact ct_le_trans htri hsum)
+
+/-- Half-difference cardinal sine `sinc((φ₁ - φ₀) / 2)` over `CauchyReal`. -/
+def realSincHalfDiff (φ₀ φ₁ : CauchyReal) : CauchyReal :=
+  realSinc (realMul (realOfRat (inv (ratNatCast 2))) (realSub φ₁ φ₀))
+
+private def ct_evalStart (x : CauchyReal) (k : Nat) : Nat :=
+  let L := ct_lipNat (realBound x)
+  natMax k (natMax (x.mod 0) (x.mod (L * (2 * k + 2) - 1)))
+
+private theorem ct_realCos_approx (x : CauchyReal) (k n D : Nat)
+    (hn : ct_evalStart x k ≤ n) (hD : ct_deg (realBound x) (2 * k + 1) ≤ D) :
+    ratAbs ((realCos x).seq n - cosTaylor (x.seq n) D) ≤ invSucc k := by
+  let B := realBound x
+  let L := ct_lipNat B
+  let idx := ct_monoIdx x L (2 * n + 1)
+  let dn := ct_deg B (2 * n + 1)
+  have hnk : k ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hrest := Nat.le_trans (le_natMax_right _ _) hn
+  have hn0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hrest
+  have hnL : x.mod (L * (2 * k + 2) - 1) ≤ n := Nat.le_trans (le_natMax_right _ _) hrest
+  have hidx_ge_n : n ≤ idx :=
+    Nat.le_trans (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right n n) (Nat.le_succ _))
+      (ct_monoIdx_ge_self x L (2 * n + 1))
+  have hb_idx : ratAbs (x.seq idx) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x idx (ct_monoIdx_ge_mod0 x L _)
+  have hb_n : ratAbs (x.seq n) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x n hn0
+  have hdn : ct_deg B (2 * k + 1) ≤ dn :=
+    ct_deg_mono B (Nat.succ_le_succ (Nat.mul_le_mul_left 2 hnk))
+  have h1 : ratAbs (cosTaylor (x.seq idx) dn - cosTaylor (x.seq idx) D) ≤ invSucc (2 * k + 1) :=
+    ct_cosTaylor_trunc_diff hb_idx hdn hD
+  have hdiff : ratAbs (x.seq idx - x.seq n) ≤ invSucc (L * (2 * k + 2) - 1) :=
+    x.cauchy _ idx n (Nat.le_trans hnL hidx_ge_n) hnL
+  have h2 : ratAbs (cosTaylor (x.seq idx) D - cosTaylor (x.seq n) D) ≤ invSucc (2 * k + 1) := by
+    have hlip := ct_cosTaylor_lip (natCastF_nonneg B) hb_idx hb_n D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) hdiff
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have htri := ratAbs_sub_le (cosTaylor (x.seq idx) dn) (cosTaylor (x.seq idx) D) (cosTaylor (x.seq n) D)
+  have hsum := ct_add_le_add h1 h2
+  rw [invSucc_add_invSucc_eq k] at hsum
+  exact ct_le_trans htri hsum
+
+private theorem ct_realSin_approx (x : CauchyReal) (k n D : Nat)
+    (hn : ct_evalStart x k ≤ n) (hD : ct_deg (realBound x) (2 * k + 1) ≤ D) :
+    ratAbs ((realSin x).seq n - sinTaylor (x.seq n) D) ≤ invSucc k := by
+  let B := realBound x
+  let L := ct_lipNat B
+  let idx := ct_monoIdx x L (2 * n + 1)
+  let dn := ct_deg B (2 * n + 1)
+  have hnk : k ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hrest := Nat.le_trans (le_natMax_right _ _) hn
+  have hn0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hrest
+  have hnL : x.mod (L * (2 * k + 2) - 1) ≤ n := Nat.le_trans (le_natMax_right _ _) hrest
+  have hidx_ge_n : n ≤ idx :=
+    Nat.le_trans (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right n n) (Nat.le_succ _))
+      (ct_monoIdx_ge_self x L (2 * n + 1))
+  have hb_idx : ratAbs (x.seq idx) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x idx (ct_monoIdx_ge_mod0 x L _)
+  have hb_n : ratAbs (x.seq n) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x n hn0
+  have hdn : ct_deg B (2 * k + 1) ≤ dn :=
+    ct_deg_mono B (Nat.succ_le_succ (Nat.mul_le_mul_left 2 hnk))
+  have h1 : ratAbs (sinTaylor (x.seq idx) dn - sinTaylor (x.seq idx) D) ≤ invSucc (2 * k + 1) :=
+    ct_sinTaylor_trunc_diff hb_idx hdn hD
+  have hdiff : ratAbs (x.seq idx - x.seq n) ≤ invSucc (L * (2 * k + 2) - 1) :=
+    x.cauchy _ idx n (Nat.le_trans hnL hidx_ge_n) hnL
+  have h2 : ratAbs (sinTaylor (x.seq idx) D - sinTaylor (x.seq n) D) ≤ invSucc (2 * k + 1) := by
+    have hlip := ct_sinTaylor_lip (natCastF_nonneg B) hb_idx hb_n D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) hdiff
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have htri := ratAbs_sub_le (sinTaylor (x.seq idx) dn) (sinTaylor (x.seq idx) D) (sinTaylor (x.seq n) D)
+  have hsum := ct_add_le_add h1 h2
+  rw [invSucc_add_invSucc_eq k] at hsum
+  exact ct_le_trans htri hsum
+
+private theorem ct_realSinc_approx (x : CauchyReal) (k n D : Nat)
+    (hn : ct_evalStart x k ≤ n) (hD : ct_deg (realBound x) (2 * k + 1) ≤ D) :
+    ratAbs ((realSinc x).seq n - sincTaylor (x.seq n) D) ≤ invSucc k := by
+  let B := realBound x
+  let L := ct_lipNat B
+  let idx := ct_monoIdx x L (2 * n + 1)
+  let dn := ct_deg B (2 * n + 1)
+  have hnk : k ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hrest := Nat.le_trans (le_natMax_right _ _) hn
+  have hn0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hrest
+  have hnL : x.mod (L * (2 * k + 2) - 1) ≤ n := Nat.le_trans (le_natMax_right _ _) hrest
+  have hidx_ge_n : n ≤ idx :=
+    Nat.le_trans (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right n n) (Nat.le_succ _))
+      (ct_monoIdx_ge_self x L (2 * n + 1))
+  have hb_idx : ratAbs (x.seq idx) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x idx (ct_monoIdx_ge_mod0 x L _)
+  have hb_n : ratAbs (x.seq n) ≤ natCastF B := by
+    rw [ct_natCastF_eq_ratNatCast]; exact realBound_spec x n hn0
+  have hdn : ct_deg B (2 * k + 1) ≤ dn :=
+    ct_deg_mono B (Nat.succ_le_succ (Nat.mul_le_mul_left 2 hnk))
+  have h1 : ratAbs (sincTaylor (x.seq idx) dn - sincTaylor (x.seq idx) D) ≤ invSucc (2 * k + 1) :=
+    ct_sincTaylor_trunc_diff hb_idx hdn hD
+  have hdiff : ratAbs (x.seq idx - x.seq n) ≤ invSucc (L * (2 * k + 2) - 1) :=
+    x.cauchy _ idx n (Nat.le_trans hnL hidx_ge_n) hnL
+  have h2 : ratAbs (sincTaylor (x.seq idx) D - sincTaylor (x.seq n) D) ≤ invSucc (2 * k + 1) := by
+    have hlip := ct_sincTaylor_lip (natCastF_nonneg B) hb_idx hb_n D
+    have hub := ct_mul_le_mul_rat (ct_trigExpTaylor_le_lipNat B (2 * D)) hdiff
+      (ratAbs_nonneg _) (ratNatCast_nonneg L)
+    rw [ct_ratNatCast_mul_invSucc L (2 * k + 1) (ct_lipNat_pos B)] at hub
+    exact ct_le_trans hlip hub
+  have htri := ratAbs_sub_le (sincTaylor (x.seq idx) dn) (sincTaylor (x.seq idx) D) (sincTaylor (x.seq n) D)
+  have hsum := ct_add_le_add h1 h2
+  rw [invSucc_add_invSucc_eq k] at hsum
+  exact ct_le_trans htri hsum
+
+private theorem ct_invSucc_double_eq (m : Nat) (hm : 0 < m) :
+    invSucc (2 * m - 1) + invSucc (2 * m - 1) = invSucc (m - 1) := by
+  have heq : 2 * (m - 1) + 1 = 2 * m - 1 := by
+    apply Nat.succ.inj
+    change 2 * (m - 1) + 1 + 1 = (2 * m - 1) + 1
+    rw [ct_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos 1) hm),
+        Nat.add_assoc, show 1 + 1 = 2 from rfl,
+        ← Nat.mul_succ 2 (m - 1)]
+    change 2 * ((m - 1) + 1) = 2 * m
+    rw [ct_nat_sub_add_cancel hm]
+  have h := invSucc_add_invSucc_eq (m - 1)
+  rwa [heq] at h
+
+private theorem ct_invSucc_6_le_8 (k : Nat) :
+    let e := invSucc (8 * (k + 1) - 1)
+    ((e + e) + (e + e)) + (e + e) ≤ invSucc k := by
+  intro e
+  have hm : 0 < 4 * (k + 1) := Nat.mul_pos (by decide : 0 < 4) (Nat.succ_pos k)
+  have hm2 : 0 < 2 * (k + 1) := Nat.mul_pos (by decide : 0 < 2) (Nat.succ_pos k)
+  have h8_4 : e + e = invSucc (4 * (k + 1) - 1) := by
+    have h := ct_invSucc_double_eq (4 * (k + 1)) hm
+    have heq : 2 * (4 * (k + 1)) = 8 * (k + 1) := by rw [← ct_nat_mul_assoc]
+    rwa [heq] at h
+  have h4_2 : invSucc (4 * (k + 1) - 1) + invSucc (4 * (k + 1) - 1) = invSucc (2 * (k + 1) - 1) := by
+    have h := ct_invSucc_double_eq (2 * (k + 1)) hm2
+    have heq : 2 * (2 * (k + 1)) = 4 * (k + 1) := by rw [← ct_nat_mul_assoc]
+    rwa [heq] at h
+  have h2_1 : invSucc (2 * (k + 1) - 1) + invSucc (2 * (k + 1) - 1) = invSucc k :=
+    ct_invSucc_double_eq (k + 1) (Nat.succ_pos k)
+  have h2_le_4 : e + e ≤ invSucc (2 * (k + 1) - 1) := by
+    rw [h8_4]
+    have hnn := ct_add_le_add_left (invSucc_nonneg (4 * (k + 1) - 1))
+      (invSucc (4 * (k + 1) - 1))
+    rw [add_zero, h4_2] at hnn
+    exact hnn
+  have h4_eq : (e + e) + (e + e) = invSucc (2 * (k + 1) - 1) := by rw [h8_4, h4_2]
+  rw [h4_eq]
+  have hsum := ct_add_le_add (le_refl (invSucc (2 * (k + 1) - 1))) h2_le_4
+  rwa [h2_1] at hsum
+
+theorem realSin_zero : realSin realZero ≈ᵣ realZero :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs (sinTaylor (0 : FieldLeanRat) _ - 0) ≤ invSucc k
+    rw [sinTaylor_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+theorem realCos_zero : realCos realZero ≈ᵣ realOne :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs (cosTaylor (0 : FieldLeanRat) _ - 1) ≤ invSucc k
+    rw [cosTaylor_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+theorem realSincHalfDiff_diag (φ : CauchyReal) : realSincHalfDiff φ φ ≈ᵣ realOne := by
+  intro k
+  let z := realMul (realOfRat (inv (ratNatCast 2))) (realSub φ φ)
+  refine ⟨ct_evalStart z k, fun n hn => ?_⟩
+  have hz_n : z.seq n = 0 := by
+    change inv (ratNatCast 2) * (φ.seq n + -(φ.seq n)) = 0
+    rw [add_neg_cancel, mul_zero]
+  let D := ct_deg (realBound z) (2 * k + 1)
+  have hap := ct_realSinc_approx z k n D hn (Nat.le_refl D)
+  have hs0 : sincTaylor (0 : FieldLeanRat) D = 1 := by
+    induction D with
+    | zero =>
+      change 1 * (1 / factF 1) = 1
+      have hf1 : factF (F := FieldLeanRat) 1 = 1 := by
+        rw [factF_succ, natCastF_one, one_mul]; exact natCastF_one
+      rw [one_mul, hf1, ct_div_one]
+    | succ m ih =>
+      change sincTaylor (0 : FieldLeanRat) m + sincTerm 0 (m + 1) = 1
+      have hz : sincTerm (0 : FieldLeanRat) (m + 1) = 0 := by
+        unfold sincTerm
+        rw [Nat.mul_succ 2 m, powF_succ (0 : FieldLeanRat) (2 * m + 1),
+            mul_zero, div_eq_mul_inv, zero_mul, mul_zero]
+      rw [ih, hz, add_zero]
+  change ratAbs ((realSinc z).seq n - 1) ≤ invSucc k
+  rwa [hz_n, hs0] at hap
+
+private theorem ct_sq_diff_le_five {a b : FieldLeanRat}
+    (hb : ratAbs b ≤ 2) (hab : ratAbs (a - b) ≤ 1) :
+    ratAbs (a * a - b * b) ≤ ratNatCast 5 * ratAbs (a - b) := by
+  have hfac : a * a - b * b = (a - b) * (a + b) := by
+    rw [sub_mul, mul_add, mul_add, mul_comm b a, sub_eq_add_neg (a * a + a * b), neg_add,
+        add_assoc (a * a), ← add_assoc (a * b), add_neg_cancel, zero_add, ← sub_eq_add_neg]
+  have hapb : a + b = (a - b) + (b + b) := by
+    rw [sub_eq_add_neg, add_assoc, ← add_assoc (-b) b b, neg_add_cancel, zero_add]
+  have hab_sum : ratAbs (a + b) ≤ ratNatCast 5 := by
+    rw [hapb]
+    have h1 := ratAbs_add_le (a - b) (b + b)
+    have h2 := ct_le_trans (ratAbs_add_le b b) (ct_add_le_add hb hb)
+    have h5 : (1 : FieldLeanRat) + (2 + 2) = ratNatCast 5 := by decide
+    rw [← h5]
+    exact ct_le_trans h1 (ct_add_le_add hab h2)
+  rw [hfac, ratAbs_mul, mul_comm]
+  exact ct_mul_le_mul_of_nonneg_right hab_sum (ratAbs_nonneg _)
+
+/-- **Continuum Pythagorean Unit-Circle Identity**: `sin²(φ) + cos²(φ) ≈ᵣ 1`. -/
+theorem real_pythagoras (φ : CauchyReal) :
+    realAdd (realMul (realSin φ) (realSin φ)) (realMul (realCos φ) (realCos φ)) ≈ᵣ realOne := by
+  intro k
+  let m4 := 4 * k + 3
+  let j_err := 5 * (m4 + 1) - 1
+  refine ⟨ct_evalStart φ j_err, fun n hn => ?_⟩
+  let q := φ.seq n
+  match (sin_cos_eventually_bounded_two q).1,
+        (sin_cos_eventually_bounded_two q).2,
+        pythagoras_tendstoZero isArchimedean_FieldLeanRat q (invSucc m4) (invSucc_pos m4) with
+  | ⟨Ns, hNs⟩, ⟨Nc, hNc⟩, ⟨Np, hNp⟩ =>
+    let D := natMax (natMax Ns Nc) (natMax Np (ct_deg (realBound φ) (2 * j_err + 1)))
+    have hDs : Ns ≤ D := Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _)
+    have hDc : Nc ≤ D := Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _)
+    have hDp : Np ≤ D := Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _)
+    have hDdeg : ct_deg (realBound φ) (2 * j_err + 1) ≤ D :=
+      Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+    have hs_ap := ct_realSin_approx φ j_err n D hn hDdeg
+    have hc_ap := ct_realCos_approx φ j_err n D hn hDdeg
+    have hs_b := ct_ratAbs_le_of_two_sided (hNs D hDs).1 (hNs D hDs).2
+    have hc_b := ct_ratAbs_le_of_two_sided (hNc D hDc).1 (hNc D hDc).2
+    have hj_le1 : invSucc j_err ≤ 1 := by
+      have h0 : invSucc 0 = 1 := by decide
+      rw [← h0]; exact invSucc_le_invSucc (Nat.zero_le _)
+    have h5_cancel : ratNatCast 5 * invSucc j_err = invSucc m4 :=
+      ct_ratNatCast_mul_invSucc 5 m4 (Nat.succ_pos 4)
+    have hds : ratAbs ((realSin φ).seq n * (realSin φ).seq n - sinTaylor q D * sinTaylor q D) ≤
+        invSucc m4 := by
+      have hm5 := ct_mul_le_mul_of_nonneg_left hs_ap (ratNatCast_nonneg 5)
+      rw [h5_cancel] at hm5
+      exact ct_le_trans (ct_sq_diff_le_five hs_b (ct_le_trans hs_ap hj_le1)) hm5
+    have hdc : ratAbs ((realCos φ).seq n * (realCos φ).seq n - cosTaylor q D * cosTaylor q D) ≤
+        invSucc m4 := by
+      have hm5 := ct_mul_le_mul_of_nonneg_left hc_ap (ratNatCast_nonneg 5)
+      rw [h5_cancel] at hm5
+      exact ct_le_trans (ct_sq_diff_le_five hc_b (ct_le_trans hc_ap hj_le1)) hm5
+    have hpyth : ratAbs ((sinTaylor q D * sinTaylor q D + cosTaylor q D * cosTaylor q D) - 1) ≤ invSucc m4 :=
+      ct_ratAbs_le_of_two_sided (le_of_lt (hNp D hDp).1) (le_of_lt (hNp D hDp).2)
+    change ratAbs (((realSin φ).seq n * (realSin φ).seq n + (realCos φ).seq n * (realCos φ).seq n) - 1) ≤ invSucc k
+    let S1 := (realSin φ).seq n * (realSin φ).seq n
+    let C1 := (realCos φ).seq n * (realCos φ).seq n
+    let S2 := sinTaylor q D * sinTaylor q D
+    let C2 := cosTaylor q D * cosTaylor q D
+    have hdecomp : (S1 + C1) - 1 = ((S1 - S2) + (C1 - C2)) + ((S2 + C2) - 1) := by
+      rw [sub_eq_add_neg S1, sub_eq_add_neg C1, add_add_add_comm S1 (-S2) C1 (-C2),
+          sub_eq_add_neg (S2 + C2),
+          ← add_assoc ((S1 + C1) + (-S2 + -C2)) (S2 + C2) (-1),
+          add_assoc (S1 + C1) (-S2 + -C2) (S2 + C2),
+          ← neg_add S2 C2, neg_add_cancel, add_zero, ← sub_eq_add_neg]
+    rw [hdecomp]
+    have htri := ct_le_trans (ratAbs_add_le _ _)
+      (ct_add_le_add (ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add hds hdc)) hpyth)
+    have h4 : (invSucc m4 + invSucc m4) + invSucc m4 ≤ invSucc k := by
+      have hnn := ct_add_le_add_left (invSucc_nonneg m4) ((invSucc m4 + invSucc m4) + invSucc m4)
+      rw [add_zero] at hnn
+      have hsum4 : ((invSucc m4 + invSucc m4) + invSucc m4) + invSucc m4 = invSucc k :=
+        invSucc_add4_eq k
+      rwa [hsum4] at hnn
+    exact ct_le_trans htri h4
+
+private theorem ct_ring_prod_diff (sm1 sd1 sm2 sd2 dq : FieldLeanRat) :
+    (sm1 * sd1) * dq - (sm2 * sd2) * dq =
+      (sm1 * dq) * (sd1 - sd2) + (sd2 * dq) * (sm1 - sm2) := by
+  have h1 : (sm1 * dq) * (sd1 - sd2) = (sm1 * sd1) * dq - (sm1 * sd2) * dq := by
+    rw [mul_sub,
+        mul_assoc sm1 dq sd1, mul_comm dq sd1, ← mul_assoc sm1 sd1 dq,
+        mul_assoc sm1 dq sd2, mul_comm dq sd2, ← mul_assoc sm1 sd2 dq]
+  have h2 : (sd2 * dq) * (sm1 - sm2) = (sm1 * sd2) * dq - (sm2 * sd2) * dq := by
+    rw [mul_sub,
+        mul_comm (sd2 * dq) sm1, ← mul_assoc sm1 sd2 dq,
+        mul_comm (sd2 * dq) sm2, ← mul_assoc sm2 sd2 dq]
+  rw [h1, h2]
+  exact (ct_telescope ((sm1 * sd1) * dq) ((sm1 * sd2) * dq) ((sm2 * sd2) * dq)).symm
+
+private theorem ct_ring_jos_master (c0_1 c1_1 c0_2 c1_2 sm1 sd1 q0 q1 R2 : FieldLeanRat) :
+    ((1 + -c1_1) + -(1 + -c0_1)) - ((sm1 * sd1) * (q1 + -q0)) =
+      ((c0_1 - c0_2) - (c1_1 - c1_2)) +
+      ((((1 - c1_2) - (1 - c0_2)) - R2) - ((sm1 * sd1) * (q1 - q0) - R2)) := by
+  have h1 : (1 + -c1_1) + -(1 + -c0_1) = c0_1 - c1_1 := by
+    rw [← sub_eq_add_neg 1 c1_1, ← sub_eq_add_neg 1 c0_1,
+        ← sub_eq_add_neg (1 - c1_1) (1 - c0_1)]
+    exact ct_one_sub_sub_one_sub c1_1 c0_1
+  have h2 : (1 - c1_2) - (1 - c0_2) = c0_2 - c1_2 := ct_one_sub_sub_one_sub c1_2 c0_2
+  have h3 : (sm1 * sd1) * (q1 + -q0) = (sm1 * sd1) * (q1 - q0) := by
+    rw [← sub_eq_add_neg q1 q0]
+  rw [h1, h2, h3, ct_sub_sub_sub_cancel_right (c0_2 - c1_2) ((sm1 * sd1) * (q1 - q0)) R2]
+  let A := c0_1 - c0_2
+  let B := c1_1 - c1_2
+  let C := c0_2 - c1_2
+  let R1 := (sm1 * sd1) * (q1 - q0)
+  change (c0_1 - c1_1) - R1 = (A - B) + (C - R1)
+  have hAC : (A - B) + C = c0_1 - c1_1 := by
+    have hshift : (A - B) + C = (A + C) - B := by
+      rw [sub_eq_add_neg A B, add_assoc A (-B) C, add_comm (-B) C,
+          ← add_assoc A C (-B), ← sub_eq_add_neg (A + C) B]
+    rw [hshift]
+    have htel : A + C = c0_1 - c1_2 := ct_telescope c0_1 c0_2 c1_2
+    rw [htel]
+    exact ct_sub_sub_sub_cancel_right c0_1 c1_1 c1_2
+  have hassoc : (A - B) + (C - R1) = ((A - B) + C) - R1 := by
+    rw [sub_eq_add_neg C R1, ← add_assoc (A - B) C (-R1), ← sub_eq_add_neg ((A - B) + C) R1]
+  rw [hassoc, hAC]
+
+private theorem ct_ring_cos_pi (cp c2q s2 c2 : FieldLeanRat) :
+    cp - (-1) = ((cp - c2q) + (c2q - (1 - 2 * s2))) +
+      ((-(2 * ((s2 + c2) - 1))) + 2 * c2) := by
+  have hleft : (cp - c2q) + (c2q - (1 - 2 * s2)) = cp - (1 - 2 * s2) :=
+    ct_telescope cp c2q (1 - 2 * s2)
+  have hright : (-(2 * ((s2 + c2) - 1))) + 2 * c2 = (1 - 2 * s2) - (-1) := by
+    have hm : (2 : FieldLeanRat) * ((s2 + c2) - 1) = (2 * s2 + 2 * c2) - 2 := by
+      rw [mul_sub, mul_add, mul_one]
+    have hn : -(((2 : FieldLeanRat) * s2 + 2 * c2) - 2) = (2 - 2 * s2) - 2 * c2 := by
+      rw [neg_sub, sub_eq_add_neg 2 (2 * s2 + 2 * c2), neg_add,
+          ← add_assoc 2 (-(2 * s2)) (-(2 * c2)),
+          ← sub_eq_add_neg 2 (2 * s2), ← sub_eq_add_neg (2 - 2 * s2) (2 * c2)]
+    rw [hm, hn, sub_add_cancel (2 - 2 * s2) (2 * c2)]
+    have h2 : (2 : FieldLeanRat) - 2 * s2 = (1 - 2 * s2) - (-1) := by
+      rw [sub_eq_add_neg (1 - 2 * s2) (-1), neg_neg, sub_eq_add_neg 1 (2 * s2),
+          add_assoc 1 (-(2 * s2)) 1, add_comm (-(2 * s2)) 1, ← add_assoc 1 1 (-(2 * s2))]
+      change (2 : FieldLeanRat) - 2 * s2 = 2 + -(2 * s2)
+      exact sub_eq_add_neg 2 (2 * s2)
+    exact h2
+  rw [hleft, hright]
+  exact (ct_telescope cp (1 - 2 * s2) (-1)).symm
+
+/-- **Continuum Josephson Difference-to-Product Secant Identity** over `CauchyReal`. -/
+theorem real_josephson_cos_diff_secant (φ₀ φ₁ : CauchyReal) :
+    realSub (realSub realOne (realCos φ₁)) (realSub realOne (realCos φ₀)) ≈ᵣ
+      realMul (realMul (realSin (realMul (realOfRat (inv (ratNatCast 2))) (realAdd φ₀ φ₁)))
+                       (realSincHalfDiff φ₀ φ₁))
+              (realSub φ₁ φ₀) := by
+  intro k
+  let hhalf := realOfRat (inv (ratNatCast 2))
+  let mid := realMul hhalf (realAdd φ₀ φ₁)
+  let hdiff := realMul hhalf (realSub φ₁ φ₀)
+  let B_all := realBound φ₀ + realBound φ₁ + 1
+  let m8 := 8 * (k + 1) - 1
+  let C_fac := 3 * B_all + 4
+  let C_scale := C_fac * (m8 + 1) - 1
+  let N := natMax (natMax (φ₀.mod 0) (φ₁.mod 0))
+    (natMax (natMax (ct_evalStart φ₀ m8) (ct_evalStart φ₁ m8))
+            (natMax (ct_evalStart mid C_scale) (ct_evalStart hdiff C_scale)))
+  refine ⟨N, fun n hn => ?_⟩
+  have hn_0 := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_r := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_a := Nat.le_trans (le_natMax_left _ _) hn_r
+  have hn_b := Nat.le_trans (le_natMax_right _ _) hn_r
+  have hn_φ0_0 : φ₀.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_0
+  have hn_φ1_0 : φ₁.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_0
+  have hn_e0 : ct_evalStart φ₀ m8 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_a
+  have hn_e1 : ct_evalStart φ₁ m8 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_a
+  have hn_em : ct_evalStart mid C_scale ≤ n := Nat.le_trans (le_natMax_left _ _) hn_b
+  have hn_ed : ct_evalStart hdiff C_scale ≤ n := Nat.le_trans (le_natMax_right _ _) hn_b
+  let q₀ := φ₀.seq n
+  let q₁ := φ₁.seq n
+  have hmid_seq : mid.seq n = (q₀ + q₁) / 2 := by
+    change inv (ratNatCast 2) * (q₀ + q₁) = (q₀ + q₁) / 2
+    have h2 : ratNatCast 2 = (2 : FieldLeanRat) := by decide
+    rw [h2, mul_comm, ← div_eq_mul_inv]
+  have hhdiff_seq : hdiff.seq n = (q₁ - q₀) / 2 := by
+    change inv (ratNatCast 2) * (q₁ + -q₀) = (q₁ - q₀) / 2
+    have h2 : ratNatCast 2 = (2 : FieldLeanRat) := by decide
+    rw [h2, mul_comm, ← sub_eq_add_neg, ← div_eq_mul_inv]
+  have hdiff_bound : ratAbs (q₁ - q₀) ≤ ratNatCast B_all := by
+    have hb0 : ratAbs q₀ ≤ ratNatCast (realBound φ₀) := realBound_spec φ₀ n hn_φ0_0
+    have hb1 : ratAbs q₁ ≤ ratNatCast (realBound φ₁) := realBound_spec φ₁ n hn_φ1_0
+    have h1 : ratAbs (q₁ - q₀) ≤ ratNatCast (realBound φ₁) + ratNatCast (realBound φ₀) := by
+      rw [sub_eq_add_neg]
+      have ht := ratAbs_add_le q₁ (-q₀)
+      rw [ratAbs_neg] at ht
+      exact ct_le_trans ht (ct_add_le_add hb1 hb0)
+    rw [add_comm (ratNatCast (realBound φ₁)), ← ratNatCast_add] at h1
+    exact ct_le_trans h1 (ratNatCast_le_mono (Nat.le_succ _))
+  match (sin_cos_eventually_bounded_two ((q₀ + q₁) / 2)).1,
+        (sin_cos_eventually_bounded_two ((q₁ - q₀) / 2)).1,
+        josephson_cos_diff_secant_tendstoZero isArchimedean_FieldLeanRat q₀ q₁
+          (invSucc m8) (invSucc_pos m8) with
+  | ⟨Nsm, hNsm⟩, ⟨Nsd, hNsd⟩, ⟨Nj, hNj⟩ =>
+    let D_hi := natMax (natMax (ct_deg (realBound φ₀) (2 * m8 + 1)) (ct_deg (realBound φ₁) (2 * m8 + 1)))
+                       (natMax (ct_deg (realBound mid) (2 * C_scale + 1)) (ct_deg (realBound hdiff) (2 * C_scale + 1)))
+    let D := natMax (natMax Nsm (natMax Nsd Nj)) D_hi
+    have hDsm : Nsm ≤ D := Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _)
+    have hDsd : Nsd ≤ D := Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _))
+    have hDj : Nj ≤ D := Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _))
+    have hDr : D_hi ≤ D := le_natMax_right _ _
+    have hD0 : ct_deg (realBound φ₀) (2 * m8 + 1) ≤ D :=
+      Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_left _ _) hDr)
+    have hD1 : ct_deg (realBound φ₁) (2 * m8 + 1) ≤ D :=
+      Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_left _ _) hDr)
+    have hDm : ct_deg (realBound mid) (2 * C_scale + 1) ≤ D :=
+      Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hDr)
+    have hDd : ct_deg (realBound hdiff) (2 * C_scale + 1) ≤ D :=
+      Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hDr)
+    have hc0 := ct_realCos_approx φ₀ m8 n D hn_e0 hD0
+    have hc1 := ct_realCos_approx φ₁ m8 n D hn_e1 hD1
+    have hsm := ct_realSin_approx mid C_scale n D hn_em hDm
+    have hsd := ct_realSinc_approx hdiff C_scale n D hn_ed hDd
+    rw [hmid_seq] at hsm
+    rw [hhdiff_seq] at hsd
+    have hjos : ratAbs (((1 - cosTaylor q₁ D) - (1 - cosTaylor q₀ D)) -
+        (sinTaylor ((q₀ + q₁) / 2) D * sincTaylor ((q₁ - q₀) / 2) D) * (q₁ - q₀)) ≤ invSucc m8 :=
+      ct_ratAbs_le_of_two_sided (le_of_lt (hNj D hDj).1) (le_of_lt (hNj D hDj).2)
+    let sm1 := (realSin mid).seq n
+    let sd1 := (realSinc hdiff).seq n
+    let sm2 := sinTaylor ((q₀ + q₁) / 2) D
+    let sd2 := sincTaylor ((q₁ - q₀) / 2) D
+    have hsm2_b : ratAbs sm2 ≤ 2 := ct_ratAbs_le_of_two_sided (hNsm D hDsm).1 (hNsm D hDsm).2
+    have hsd_sin_b : ratAbs (sinTaylor ((q₁ - q₀) / 2) D) ≤ 2 :=
+      ct_ratAbs_le_of_two_sided (hNsd D hDsd).1 (hNsd D hDsd).2
+    have hC_le1 : invSucc C_scale ≤ 1 := by
+      have h0 : invSucc 0 = 1 := by decide
+      rw [← h0]; exact invSucc_le_invSucc (Nat.zero_le _)
+    have hsm1_b : ratAbs sm1 ≤ ratNatCast 3 := by
+      have h1 : sm1 = (sm1 - sm2) + sm2 := (sub_add_cancel sm1 sm2).symm
+      rw [h1]
+      have h2 := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add (ct_le_trans hsm hC_le1) hsm2_b)
+      have h3 : (1 : FieldLeanRat) + 2 = ratNatCast 3 := by decide
+      rwa [h3] at h2
+    have hsd2_mul_b : ratAbs (sd2 * (q₁ - q₀)) ≤ ratNatCast 4 := by
+      let dh := (q₁ - q₀) / 2
+      have hq_eq : q₁ - q₀ = 2 * dh := by
+        dsimp only [dh]; rw [mul_comm 2, div_mul_cancel _ two_ne_zero]
+      have hrew : sd2 * (q₁ - q₀) = 2 * sinTaylor ((q₁ - q₀) / 2) D := by
+        calc sd2 * (q₁ - q₀)
+            = sd2 * (2 * dh) := by rw [hq_eq]
+          _ = 2 * (dh * sd2) := by
+              rw [← mul_assoc, mul_comm sd2 2, mul_assoc, mul_comm sd2 dh]
+          _ = 2 * sinTaylor ((q₁ - q₀) / 2) D := by
+              dsimp only [dh, sd2]; rw [mul_sincTaylor_eq_sinTaylor]
+      rw [hrew, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (two_pos (F := FieldLeanRat)))]
+      have hm := ct_mul_le_mul_of_nonneg_left hsd_sin_b (le_of_lt (two_pos (F := FieldLeanRat)))
+      have h22 : (2 : FieldLeanRat) * 2 = ratNatCast 4 := by decide
+      rwa [h22] at hm
+    have hC_cancel : ratNatCast C_fac * invSucc C_scale = invSucc m8 :=
+      ct_ratNatCast_mul_invSucc C_fac m8 (Nat.succ_pos _)
+    have hprod_diff : ratAbs ((sm1 * sd1) * (q₁ - q₀) - (sm2 * sd2) * (q₁ - q₀)) ≤
+        invSucc m8 + invSucc m8 := by
+      have hsplit : (sm1 * sd1) * (q₁ - q₀) - (sm2 * sd2) * (q₁ - q₀) =
+          (sm1 * (q₁ - q₀)) * (sd1 - sd2) + (sd2 * (q₁ - q₀)) * (sm1 - sm2) :=
+        ct_ring_prod_diff sm1 sd1 sm2 sd2 (q₁ - q₀)
+      rw [hsplit]
+      have ha : ratAbs ((sm1 * (q₁ - q₀)) * (sd1 - sd2)) ≤ invSucc m8 := by
+        rw [ratAbs_mul, ratAbs_mul]
+        have h1 := ct_mul_le_mul_rat (ct_mul_le_mul_rat hsm1_b hdiff_bound (ratAbs_nonneg _) (ratNatCast_nonneg 3))
+          hsd (ratAbs_nonneg _) (mul_nonneg (ratNatCast_nonneg 3) (ratNatCast_nonneg B_all))
+        rw [← ratNatCast_mul] at h1
+        have hle_C : ratNatCast (3 * B_all) ≤ ratNatCast C_fac :=
+          ratNatCast_le_mono (Nat.le_add_right (3 * B_all) 4)
+        have h2 := ct_mul_le_mul_of_nonneg_right hle_C (invSucc_nonneg C_scale)
+        rw [hC_cancel] at h2
+        exact ct_le_trans h1 h2
+      have hb : ratAbs ((sd2 * (q₁ - q₀)) * (sm1 - sm2)) ≤ invSucc m8 := by
+        rw [ratAbs_mul]
+        have h1 := ct_mul_le_mul_rat hsd2_mul_b hsm (ratAbs_nonneg _) (ratNatCast_nonneg 4)
+        have hle_C : ratNatCast 4 ≤ ratNatCast C_fac :=
+          ratNatCast_le_mono (Nat.le_add_left 4 (3 * B_all))
+        have h2 := ct_mul_le_mul_of_nonneg_right hle_C (invSucc_nonneg C_scale)
+        rw [hC_cancel] at h2
+        exact ct_le_trans h1 h2
+      exact ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add ha hb)
+    -- Combine LHS diff, jos diff, and RHS diff (total 5 copies of invSucc m8 ≤ 6 copies ≤ invSucc k)
+    let c0_1 := (realCos φ₀).seq n
+    let c1_1 := (realCos φ₁).seq n
+    let c0_2 := cosTaylor q₀ D
+    let c1_2 := cosTaylor q₁ D
+    let R1 := (sm1 * sd1) * (q₁ - q₀)
+    let R2 := (sm2 * sd2) * (q₁ - q₀)
+    change ratAbs (((1 + -c1_1) + -(1 + -c0_1)) - ((sm1 * sd1) * (q₁ + -q₀))) ≤ invSucc k
+    have hlhs_simp : ((1 + -c1_1) + -(1 + -c0_1)) - ((sm1 * sd1) * (q₁ + -q₀)) =
+        ((c0_1 - c0_2) - (c1_1 - c1_2)) +
+        ((((1 - c1_2) - (1 - c0_2)) - R2) - (R1 - R2)) :=
+      ct_ring_jos_master c0_1 c1_1 c0_2 c1_2 sm1 sd1 q₀ q₁ R2
+    rw [hlhs_simp]
+    have h_c : ratAbs ((c0_1 - c0_2) - (c1_1 - c1_2)) ≤ invSucc m8 + invSucc m8 := by
+      rw [sub_eq_add_neg]
+      have ht := ratAbs_add_le (c0_1 - c0_2) (-(c1_1 - c1_2))
+      rw [ratAbs_neg] at ht
+      exact ct_le_trans ht (ct_add_le_add hc0 hc1)
+    have h_jr : ratAbs ((((1 - c1_2) - (1 - c0_2)) - R2) - (R1 - R2)) ≤
+        (invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8) := by
+      rw [sub_eq_add_neg]
+      have ht := ratAbs_add_le (((1 - c1_2) - (1 - c0_2)) - R2) (-(R1 - R2))
+      rw [ratAbs_neg] at ht
+      have hj2 : ratAbs (((1 - c1_2) - (1 - c0_2)) - R2) ≤ invSucc m8 + invSucc m8 := by
+        have hnn := ct_add_le_add_left (invSucc_nonneg m8) (invSucc m8)
+        rw [add_zero] at hnn
+        exact ct_le_trans hjos hnn
+      exact ct_le_trans ht (ct_add_le_add hj2 hprod_diff)
+    have htot := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add h_c h_jr)
+    have hrearr : (invSucc m8 + invSucc m8) + ((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) =
+        (((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) + (invSucc m8 + invSucc m8)) := by
+      rw [add_comm (invSucc m8 + invSucc m8) _]
+    rw [hrearr] at htot
+    exact ct_le_trans htot (ct_invSucc_6_le_8 k)
+
+/-- **Continuum `RealJosephsonTrigLaw` Structure** over `CauchyReal` (up to `≈ᵣ`). -/
+structure RealJosephsonTrigLaw : Type where
+  sinJ : CauchyReal → CauchyReal
+  cosJ : CauchyReal → CauchyReal
+  sincHalfDiff : CauchyReal → CauchyReal → CauchyReal
+  pythagoras : ∀ phi : CauchyReal,
+    realAdd (realMul (sinJ phi) (sinJ phi)) (realMul (cosJ phi) (cosJ phi)) ≈ᵣ realOne
+  sin_zero : sinJ realZero ≈ᵣ realZero
+  cos_zero : cosJ realZero ≈ᵣ realOne
+  sinc_diag : ∀ phi : CauchyReal, sincHalfDiff phi phi ≈ᵣ realOne
+  cos_diff_secant : ∀ phi0 phi1 : CauchyReal,
+    realSub (realSub realOne (cosJ phi1)) (realSub realOne (cosJ phi0)) ≈ᵣ
+      realMul (realMul (sinJ (realMul (realOfRat (inv (ratNatCast 2))) (realAdd phi0 phi1)))
+                       (sincHalfDiff phi0 phi1))
+              (realSub phi1 phi0)
+
+/-- **Bottom-Up Constructive Continuum `RealJosephsonTrigLaw` Witness** (`0` axioms). -/
+def realJosephsonTrigLaw_witness : RealJosephsonTrigLaw where
+  sinJ := realSin
+  cosJ := realCos
+  sincHalfDiff := realSincHalfDiff
+  pythagoras := real_pythagoras
+  sin_zero := realSin_zero
+  cos_zero := realCos_zero
+  sinc_diag := realSincHalfDiff_diag
+  cos_diff_secant := real_josephson_cos_diff_secant
+
+/-- **`cos(π) ≈ᵣ -1`** over `CauchyReal`, proved bottom-up from certified bisection `realPi` and `realCos`. -/
+theorem realCos_pi_neg_one : realCos realPi ≈ᵣ realNeg realOne := by
+  intro k
+  let m8 := 8 * (k + 1) - 1
+  let N := natMax (ct_evalStart realPi m8) (m8 + 1)
+  refine ⟨N, fun n hn => ?_⟩
+  have hn_e : ct_evalStart realPi m8 ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_m8 : m8 + 1 ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+  let q := halfPiSeq n
+  match cos_two_mul_tendstoZero isArchimedean_FieldLeanRat q (invSucc m8) (invSucc_pos m8),
+        pythagoras_tendstoZero isArchimedean_FieldLeanRat q (invSucc m8) (invSucc_pos m8) with
+  | ⟨Nc2, hNc2⟩, ⟨Np, hNp⟩ =>
+    let D := natMax (natMax Nc2 Np)
+      (natMax (ct_deg (realBound realPi) (2 * m8 + 1)) (2 * n + 5))
+    have hDc2 : Nc2 ≤ D := Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _)
+    have hDp : Np ≤ D := Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _)
+    have hDdeg : ct_deg (realBound realPi) (2 * m8 + 1) ≤ D :=
+      Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _)
+    have hDn : 2 * n + 5 ≤ D := Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+    have hap : ratAbs ((realCos realPi).seq n - cosTaylor (2 * q) D) ≤ invSucc m8 :=
+      ct_realCos_approx realPi m8 n D hn_e hDdeg
+    have hc2 : ratAbs (cosTaylor (2 * q) D - (1 - 2 * sq (sinTaylor q D))) ≤ invSucc m8 :=
+      ct_ratAbs_le_of_two_sided (le_of_lt (hNc2 D hDc2).1) (le_of_lt (hNc2 D hDc2).2)
+    have hpy : ratAbs (sq (sinTaylor q D) + sq (cosTaylor q D) - 1) ≤ invSucc m8 :=
+      ct_ratAbs_le_of_two_sided (le_of_lt (hNp D hDp).1) (le_of_lt (hNp D hDp).2)
+    have hcos_q : ratAbs (cosTaylor q D) ≤ invSucc m8 := by
+      have h1 := halfPiSeq_cosTaylor_abs_le n D hDn
+      have h2 : (1 : FieldLeanRat) / trigPowF 2 n ≤ 1 / natCastF (n + 1) :=
+        ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+          (natCastF_pos (Nat.succ_pos n)) (powF_two_ge_succ n)
+      rw [ct_inv_natCastF_eq_invSucc] at h2
+      exact ct_le_trans h1 (ct_le_trans h2 (invSucc_le_invSucc (Nat.le_of_succ_le hn_m8)))
+    have hcos_q_sq : ratAbs (sq (cosTaylor q D)) ≤ invSucc m8 := by
+      unfold sq
+      rw [ratAbs_mul]
+      have hm8_le1 : invSucc m8 ≤ 1 := by
+        have h0 : invSucc 0 = 1 := by decide
+        rw [← h0]; exact invSucc_le_invSucc (Nat.zero_le _)
+      have h := ct_mul_le_mul_rat hcos_q (ct_le_trans hcos_q hm8_le1) (ratAbs_nonneg _) (invSucc_nonneg m8)
+      rwa [mul_one] at h
+    change ratAbs ((realCos realPi).seq n - (-1)) ≤ invSucc k
+    let cp := (realCos realPi).seq n
+    let c2q := cosTaylor (2 * q) D
+    let s2 := sq (sinTaylor q D)
+    let c2 := sq (cosTaylor q D)
+    have hident : cp - (-1) =
+        ((cp - c2q) + (c2q - (1 - 2 * s2))) +
+        ((-(2 * ((s2 + c2) - 1))) + 2 * c2) :=
+      ct_ring_cos_pi cp c2q s2 c2
+    change ratAbs (cp - (-1)) ≤ invSucc k
+    rw [hident]
+    have htwo_abs : ∀ u : FieldLeanRat, ratAbs u ≤ invSucc m8 →
+        ratAbs (2 * u) ≤ invSucc m8 + invSucc m8 := by
+      intro u hu
+      have h2u : (2 : FieldLeanRat) * u = u + u := by
+        change ((1 : FieldLeanRat) + 1) * u = u + u; rw [add_mul, one_mul]
+      rw [h2u]
+      exact ct_le_trans (ratAbs_add_le u u) (ct_add_le_add hu hu)
+    have hleft : ratAbs ((cp - c2q) + (c2q - (1 - 2 * s2))) ≤ invSucc m8 + invSucc m8 :=
+      ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add hap hc2)
+    have hright : ratAbs ((-(2 * ((s2 + c2) - 1))) + 2 * c2) ≤
+        (invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8) := by
+      have ht := ratAbs_add_le (-(2 * ((s2 + c2) - 1))) (2 * c2)
+      rw [ratAbs_neg] at ht
+      exact ct_le_trans ht (ct_add_le_add (htwo_abs _ hpy) (htwo_abs _ hcos_q_sq))
+    have htot := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add hleft hright)
+    have hrearr : (invSucc m8 + invSucc m8) + ((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) =
+        (((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) + (invSucc m8 + invSucc m8)) := by
+      rw [add_comm (invSucc m8 + invSucc m8) _]
+    rw [hrearr] at htot
+    exact ct_le_trans htot (ct_invSucc_6_le_8 k)
+
+/-- **`sin(π) ≈ᵣ 0`** over `CauchyReal`, proved bottom-up from certified bisection `realPi` and `realSin`. -/
+theorem realSin_pi_zero : realSin realPi ≈ᵣ realZero := by
+  intro k
+  let m8 := 8 * (k + 1) - 1
+  let N := natMax (ct_evalStart realPi m8) (m8 + 1)
+  refine ⟨N, fun n hn => ?_⟩
+  have hn_e : ct_evalStart realPi m8 ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_m8 : m8 + 1 ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+  let q := halfPiSeq n
+  match (sin_cos_eventually_bounded_two q).1,
+        sin_two_mul_tendstoZero isArchimedean_FieldLeanRat q (invSucc m8) (invSucc_pos m8) with
+  | ⟨Ns, hNs⟩, ⟨Ns2, hNs2⟩ =>
+    let D := natMax (natMax Ns Ns2)
+      (natMax (ct_deg (realBound realPi) (2 * m8 + 1)) (2 * n + 5))
+    have hDs : Ns ≤ D := Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _)
+    have hDs2 : Ns2 ≤ D := Nat.le_trans (le_natMax_right _ _) (le_natMax_left _ _)
+    have hDdeg : ct_deg (realBound realPi) (2 * m8 + 1) ≤ D :=
+      Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _)
+    have hDn : 2 * n + 5 ≤ D := Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+    have hap : ratAbs ((realSin realPi).seq n - sinTaylor (2 * q) D) ≤ invSucc m8 :=
+      ct_realSin_approx realPi m8 n D hn_e hDdeg
+    have hs2 : ratAbs (sinTaylor (2 * q) D - 2 * (sinTaylor q D * cosTaylor q D)) ≤ invSucc m8 :=
+      ct_ratAbs_le_of_two_sided (le_of_lt (hNs2 D hDs2).1) (le_of_lt (hNs2 D hDs2).2)
+    have hsin_b : ratAbs (sinTaylor q D) ≤ 2 :=
+      ct_ratAbs_le_of_two_sided (hNs D hDs).1 (hNs D hDs).2
+    have hcos_q : ratAbs (cosTaylor q D) ≤ invSucc m8 := by
+      have h1 := halfPiSeq_cosTaylor_abs_le n D hDn
+      have h2 : (1 : FieldLeanRat) / trigPowF 2 n ≤ 1 / natCastF (n + 1) :=
+        ct_div_le_div_of_pos_left (le_of_lt OrderedField.zero_lt_one)
+          (natCastF_pos (Nat.succ_pos n)) (powF_two_ge_succ n)
+      rw [ct_inv_natCastF_eq_invSucc] at h2
+      exact ct_le_trans h1 (ct_le_trans h2 (invSucc_le_invSucc (Nat.le_of_succ_le hn_m8)))
+    change ratAbs ((realSin realPi).seq n - 0) ≤ invSucc k
+    rw [sub_zero]
+    let sp := (realSin realPi).seq n
+    let s2q := sinTaylor (2 * q) D
+    let prod := 2 * (sinTaylor q D * cosTaylor q D)
+    have hident : sp = ((sp - s2q) + (s2q - prod)) + prod := by
+      rw [ct_telescope sp s2q prod, sub_add_cancel]
+    change ratAbs sp ≤ invSucc k
+    rw [hident]
+    have hleft : ratAbs ((sp - s2q) + (s2q - prod)) ≤ invSucc m8 + invSucc m8 :=
+      ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add hap hs2)
+    have hprod_b : ratAbs prod ≤ (invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8) := by
+      dsimp only [prod]
+      rw [ratAbs_mul, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (two_pos (F := FieldLeanRat)))]
+      have h1 := ct_mul_le_mul_rat hsin_b hcos_q (ratAbs_nonneg _) (le_of_lt (two_pos (F := FieldLeanRat)))
+      have h2 := ct_mul_le_mul_of_nonneg_left h1 (le_of_lt (two_pos (F := FieldLeanRat)))
+      have h4 : (2 : FieldLeanRat) * (2 * invSucc m8) =
+          (invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8) := by
+        have htwo : ∀ u : FieldLeanRat, (2 : FieldLeanRat) * u = u + u := fun u => by
+          change ((1 : FieldLeanRat) + 1) * u = u + u; rw [add_mul, one_mul]
+        rw [htwo (2 * invSucc m8), htwo (invSucc m8)]
+      rwa [h4] at h2
+    have htot := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add hleft hprod_b)
+    have hrearr : (invSucc m8 + invSucc m8) + ((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) =
+        (((invSucc m8 + invSucc m8) + (invSucc m8 + invSucc m8)) + (invSucc m8 + invSucc m8)) := by
+      rw [add_comm (invSucc m8 + invSucc m8) _]
+    rw [hrearr] at htot
+    exact ct_le_trans htot (ct_invSucc_6_le_8 k)
+
 end AxiomaticCircuits
 
 /-! ## Zero-Axiom Verification Audits -/
@@ -4040,3 +5882,14 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.cos_shift_pi_tendsto_zero
 #print axioms AxiomaticCircuits.cos_add_two_pi_tendsto_zero
 #print axioms AxiomaticCircuits.sin_add_two_pi_tendsto_zero
+#print axioms AxiomaticCircuits.realHalfPi
+#print axioms AxiomaticCircuits.realPi
+#print axioms AxiomaticCircuits.realPi_eq_two_mul_realHalfPi
+#print axioms AxiomaticCircuits.realCos
+#print axioms AxiomaticCircuits.realSin
+#print axioms AxiomaticCircuits.realSinc
+#print axioms AxiomaticCircuits.real_pythagoras
+#print axioms AxiomaticCircuits.real_josephson_cos_diff_secant
+#print axioms AxiomaticCircuits.realJosephsonTrigLaw_witness
+#print axioms AxiomaticCircuits.realCos_pi_neg_one
+#print axioms AxiomaticCircuits.realSin_pi_zero

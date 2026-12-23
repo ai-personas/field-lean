@@ -14,7 +14,8 @@ HEAT DOMINANCE & SINGLE-PIN FOUR-SAMPLE HANKEL EQUILIBRIUM DIAGNOSTICS
 Constructed strictly bottom-up from raw elementary circuit building blocks over
 an arbitrary `OrderedField F` (`Init`-only, zero external imports, zero `simp`,
 zero `funext`, zero `propext`, zero `Quot.sound`, zero `Classical.choice`, zero
-`sorryAx`, zero postulated conservation laws or thermodynamic No-Go axioms).
+`sorryAx`, zero postulated conservation laws or thermodynamic No-Go axioms; all results
+are exact algebraic identities over an arbitrary `OrderedField F`).
 ================================================================================
 -/
 

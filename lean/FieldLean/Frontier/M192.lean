@@ -240,16 +240,19 @@ private theorem m192s11_sub_self {R : Type u} (CR : m177_CommRingCore R) (a : R)
     CR.sub a a = CR.zero := by
   rw [CR.sub_def a a, CR.add_neg_cancel a]
 
-theorem m192s11_sub_eq_zero_iff {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.sub a b = CR.zero → a = b := by
-  intro h
-  calc a
-    _ = CR.add a CR.zero := (CR.add_zero a).symm
-    _ = CR.add a (CR.add (CR.neg b) b) := by rw [CR.neg_add_cancel b]
-    _ = CR.add (CR.add a (CR.neg b)) b := (CR.add_assoc a (CR.neg b) b).symm
-    _ = CR.add (CR.sub a b) b := by rw [← CR.sub_def a b]
-    _ = CR.add CR.zero b := by rw [h]
-    _ = b := CR.zero_add b
+private theorem m192s11_sub_eq_zero_iff {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
+    CR.sub a b = CR.zero ↔ a = b := by
+  constructor
+  · intro h
+    calc a
+      _ = CR.add a CR.zero := (CR.add_zero a).symm
+      _ = CR.add a (CR.add (CR.neg b) b) := by rw [CR.neg_add_cancel b]
+      _ = CR.add (CR.add a (CR.neg b)) b := (CR.add_assoc a (CR.neg b) b).symm
+      _ = CR.add (CR.sub a b) b := by rw [← CR.sub_def a b]
+      _ = CR.add CR.zero b := by rw [h]
+      _ = b := CR.zero_add b
+  · intro h
+    rw [h, CR.sub_def, CR.add_neg_cancel]
 
 theorem m192s11_tri_nilp {R : Type u} (CR : m177_CommRingCore R) (p q r : R) :
     CR.add (CR.sub (CR.sub r q) (CR.sub r p)) (CR.sub q p) = CR.zero := by
@@ -470,7 +473,7 @@ theorem m192s11_ker_d1_eq_im_d0 {R : Type u} (CR : m177_CommRingCore R)
     have h1 : CR.sub c (CR.sub b a) = CR.zero := by
       rw [CR.sub_def c (CR.sub b a), m192s11_neg_sub CR b a, CR.sub_def a b,
           CR.add_comm a (CR.neg b), ← CR.add_assoc c (CR.neg b) a, ← CR.sub_def c b, h]
-    exact (m192s11_sub_eq_zero_iff CR c (CR.sub b a) h1).symm
+    exact ((m192s11_sub_eq_zero_iff CR c (CR.sub b a)).mp h1).symm
   cases e with
   | e01 => dsimp [m192s11_d0, m192s11_coneH1]; rw [CR.sub_def, m192s11_neg_zero, CR.add_zero]
   | e02 => dsimp [m192s11_d0, m192s11_coneH1]; rw [CR.sub_def, m192s11_neg_zero, CR.add_zero]
@@ -491,10 +494,10 @@ theorem m192s11_ker_d0_constant {R : Type u} (CR : m177_CommRingCore R)
     phi v = phi .v0 := by
   cases v with
   | v0 => rfl
-  | v1 => exact m192s11_sub_eq_zero_iff CR (phi .v1) (phi .v0) (hker .e01)
-  | v2 => exact m192s11_sub_eq_zero_iff CR (phi .v2) (phi .v0) (hker .e02)
-  | v3 => exact m192s11_sub_eq_zero_iff CR (phi .v3) (phi .v0) (hker .e03)
-  | v4 => exact m192s11_sub_eq_zero_iff CR (phi .v4) (phi .v0) (hker .e04)
+  | v1 => exact (m192s11_sub_eq_zero_iff CR (phi .v1) (phi .v0)).mp (hker .e01)
+  | v2 => exact (m192s11_sub_eq_zero_iff CR (phi .v2) (phi .v0)).mp (hker .e02)
+  | v3 => exact (m192s11_sub_eq_zero_iff CR (phi .v3) (phi .v0)).mp (hker .e03)
+  | v4 => exact (m192s11_sub_eq_zero_iff CR (phi .v4) (phi .v0)).mp (hker .e04)
 
 -- Sum of all 5 vertex potentials and 5-times scalar helper
 def m192s11_sumVert {R : Type u} (CR : m177_CommRingCore R) (phi : m192s11_Vert → R) : R :=
@@ -19960,7 +19963,7 @@ theorem m192s33_hold_setup_window_feasible_iff {F : Type u} [OrderedField F]
           ← OrderedField.sub_def, ← OrderedField.sub_def] at h
       exact h
 
-/-! ### Section 5: 4D Kalb-Ramond 3-Form Energy Invariance under Arbitrary SPEF Edge Perturbations -/
+/-! ### Section 5: 4D Cellular 2-Form Cochain Complex on Q_4: Energy Invariance under Edge Perturbations -/
 
 /-- Exact 3-form energy `‖H‖² = ⟨H, H⟩` across all 8 bounding 3-cubes of `Q₄`. -/
 def m192s33_C3_normSq {R : Type u} (cr : m177_CommRingCore R) (H : m192s33_C3 R) : R :=
@@ -23655,7 +23658,6 @@ theorem m192_thirty_suite_4d_8d_nd_topological_grand_synthesis
 
 
 /-! ### Complete 100% Public-Theorem `#print axioms` Audit Ledger (Track 7) -/
-#print axioms m192s11_sub_eq_zero_iff
 #print axioms m192s11_tri_nilp
 #print axioms m192s11_tet_nilp
 #print axioms m192s11_pent_nilp
@@ -23850,16 +23852,24 @@ theorem m192_all_thirty_suites_and_cots_stock_complete_synthesis
     (∀ (Rrel : UnivOpenRel F m192s21_Port5 m192s21_Port5),
       (UnivOpenRelDagger F).dagger ((UnivOpenRelDagger F).dagger Rrel) = Rrel) ∧
     (∀ (r c : m192s12_Idx8), m192s12_delta cr c r = m192s12_delta cr r c) ∧
-    (m192s28_jet3_eps_nilpotent (R := R) cr = m192s28_jet3_eps_nilpotent cr) ∧
-    (m192s38_nhse_4hop_exact_256 (F := F) = m192s38_nhse_4hop_exact_256 (F := F)) :=
+    (let e := m192s28_jet3_eps cr
+     let e2 := m192s28_jet3_mul cr e e
+     let e3 := m192s28_jet3_mul cr e2 e
+     m192s28_jet3_mul cr e3 e = m192s28_jet3_zero cr) ∧
+    (let two : F := OrderedField.one + OrderedField.one
+     let four : F := two * two
+     let r : F := OrderedField.inv four
+     let r4 : F := (r * r) * (r * r)
+     let f256 : F := (four * four) * (four * four)
+     r4 * f256 = OrderedField.one) :=
   ⟨m192s11_self_dual_euler_zero cr,
    m192_oct_cascade3_norm_invariant cr,
    m192s17_pg_2_2_params.2,
    m192s40_8tier_gdsii_koz_budget,
    fun _ => rfl,
    fun r c => by cases r <;> cases c <;> rfl,
-   rfl,
-   rfl⟩
+   (m192s28_jet3_eps_nilpotent cr).2.2,
+   m192s38_nhse_4hop_exact_256 (F := F)⟩
 
 #print axioms m192_s21_k5_univ_open_rel_dagger_bridge
 #print axioms m192_fano_single_sku_stock_budget
@@ -23867,5 +23877,636 @@ theorem m192_all_thirty_suites_and_cots_stock_complete_synthesis
 #print axioms m192_oct_cascade3_norm_invariant
 #print axioms m192_dual_k6_single_sku_zero_residual
 #print axioms m192_all_thirty_suites_and_cots_stock_complete_synthesis
+
+
+namespace W1A7
+
+/-! ### Part B: Regular 24-Cell Polytope & Hadamard `H₂` Self-Duality -/
+
+private theorem n_mul_add_b : ∀ a b c : Nat, a * (b + c) = a * b + a * c
+  | a, b, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.add_succ b c, Nat.mul_succ a (b + c), n_mul_add_b a b c, Nat.mul_succ a c,
+        Nat.add_assoc (a * b) (a * c) a]
+
+private theorem n_add_mul_b (a b c : Nat) : (a + b) * c = a * c + b * c := by
+  rw [Nat.mul_comm (a + b) c, n_mul_add_b c a b, Nat.mul_comm c a, Nat.mul_comm c b]
+
+private theorem n_add_right_cancel_b : ∀ {a b c : Nat}, a + c = b + c → a = b
+  | _, _, 0, h => h
+  | _, _, _ + 1, h => n_add_right_cancel_b (Nat.succ.inj h)
+
+private theorem n_add_left_cancel_b {a b c : Nat} (h : c + a = c + b) : a = b := by
+  rw [Nat.add_comm c a, Nat.add_comm c b] at h
+  exact n_add_right_cancel_b h
+
+private theorem n_add_sub_cancel_b (a b : Nat) : (a + b) - b = a := by
+  induction b with
+  | zero => rfl
+  | succ k ih => rw [Nat.add_succ, Nat.succ_sub_succ_eq_sub, ih]
+
+private theorem n_swap_inner_b (a b c d : Nat) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [Nat.add_assoc a b (c + d), ← Nat.add_assoc b c d, Nat.add_comm b c,
+      Nat.add_assoc c b d, ← Nat.add_assoc a c (b + d)]
+
+private theorem n_zero_sub_b : ∀ a : Nat, 0 - a = 0
+  | 0 => rfl
+  | a + 1 => congrArg Nat.pred (n_zero_sub_b a)
+
+private theorem n_sub_add_cancel_le_b : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
+  | a, 0, _ => rfl
+  | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ_eq_sub, Nat.add_succ, n_sub_add_cancel_le_b (Nat.le_of_succ_le_succ h)]
+
+private theorem n_le_of_sub_eq_zero_b : ∀ {a b : Nat}, b - a = 0 → b ≤ a
+  | a, 0, _ => Nat.zero_le a
+  | 0, b + 1, h => by cases h
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ_eq_sub] at h
+    exact Nat.succ_le_succ (n_le_of_sub_eq_zero_b h)
+
+private theorem n_lt_of_sub_eq_succ_b : ∀ {a b k : Nat}, b - a = k + 1 → b = a + (k + 1)
+  | 0, b, k, h => by rw [Nat.zero_add]; exact h
+  | a + 1, 0, k, h => by rw [n_zero_sub_b] at h; cases h
+  | a + 1, b + 1, k, h => by
+    rw [Nat.succ_sub_succ_eq_sub] at h
+    rw [n_lt_of_sub_eq_succ_b h, Nat.succ_add]
+
+private theorem ib_zero_add (a : Int) : (0 : Int) + a = a := by
+  cases a with
+  | ofNat n => exact congrArg Int.ofNat (Nat.zero_add n)
+  | negSucc n => rfl
+
+private theorem ib_add_zero (a : Int) : a + 0 = a := by cases a <;> rfl
+
+private theorem ib_add_comm (a b : Int) : a + b = b + a := by
+  cases a with
+  | ofNat m => cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.add_comm m n)
+    | negSucc n => rfl
+  | negSucc m => cases b with
+    | ofNat n => rfl
+    | negSucc n =>
+      change Int.negSucc (Nat.succ (m + n)) = Int.negSucc (Nat.succ (n + m))
+      exact congrArg (fun x => Int.negSucc (Nat.succ x)) (Nat.add_comm m n)
+
+private theorem ib_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
+  unfold Int.subNatNat; rw [Nat.sub_self n]; rfl
+
+private theorem ib_add_left_neg (a : Int) : (-a) + a = 0 := by
+  cases a with
+  | ofNat n => cases n with
+    | zero => rfl
+    | succ k => exact ib_subNatNat_self (k + 1)
+  | negSucc n => exact ib_subNatNat_self (n + 1)
+
+private theorem ib_add_right_neg (a : Int) : a + (-a) = 0 := by
+  rw [ib_add_comm, ib_add_left_neg]
+
+private theorem ib_subNatNat_zero (m : Nat) : Int.subNatNat m 0 = Int.ofNat m := by
+  unfold Int.subNatNat; rw [n_zero_sub_b m]; rfl
+
+private theorem ib_subNatNat_eq_of_add_eq {m n p q : Nat} (h : m + q = p + n) :
+    Int.subNatNat m n = Int.subNatNat p q := by
+  unfold Int.subNatNat
+  cases hnm : n - m with
+  | zero =>
+    have hle1 : n ≤ m := n_le_of_sub_eq_zero_b hnm
+    cases hqp : q - p with
+    | zero =>
+      have hle2 : q ≤ p := n_le_of_sub_eq_zero_b hqp
+      apply congrArg Int.ofNat
+      exact n_add_right_cancel_b (by
+        rw [← Nat.add_assoc, n_sub_add_cancel_le_b hle1, Nat.add_comm n q,
+            ← Nat.add_assoc, n_sub_add_cancel_le_b hle2, h, Nat.add_comm p n])
+    | succ k =>
+      have hq : q = p + (k + 1) := n_lt_of_sub_eq_succ_b hqp
+      have hn : m + (k + 1) = n := n_add_left_cancel_b (by
+        rw [← Nat.add_assoc p m (k + 1), Nat.add_comm p m, Nat.add_assoc m p (k + 1), ← hq, h])
+      have hbad : (m + (k + 1)) - m = 0 := by rw [hn]; exact hnm
+      rw [Nat.add_comm m (k + 1), n_add_sub_cancel_b] at hbad; cases hbad
+  | succ k =>
+    have hn : n = m + (k + 1) := n_lt_of_sub_eq_succ_b hnm
+    cases hqp : q - p with
+    | zero =>
+      have hq : q = p + (k + 1) := n_add_left_cancel_b (by
+        rw [h, hn, ← Nat.add_assoc, Nat.add_comm p m, Nat.add_assoc])
+      have hbad : (p + (k + 1)) - p = 0 := by rw [← hq]; exact hqp
+      rw [Nat.add_comm p (k + 1), n_add_sub_cancel_b] at hbad; cases hbad
+    | succ j =>
+      have hq : q = p + (j + 1) := n_lt_of_sub_eq_succ_b hqp
+      have hjk : j + 1 = k + 1 := n_add_left_cancel_b (c := m + p) (by
+        rw [Nat.add_assoc m p (j + 1), ← hq, h, hn, ← Nat.add_assoc p m (k + 1), Nat.add_comm p m])
+      exact congrArg Int.negSucc (Nat.succ.inj hjk).symm
+
+private theorem ib_toSub (a : Int) : ∃ m n : Nat, a = Int.subNatNat m n := by
+  cases a with
+  | ofNat m => exact ⟨m, 0, (ib_subNatNat_zero m).symm⟩
+  | negSucc n => exact ⟨0, n + 1, rfl⟩
+
+private theorem ib_sub_add_sub (a b c d : Nat) :
+    Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle1 : b ≤ a := n_le_of_sub_eq_zero_b hab
+    cases hcd : d - c with
+    | zero =>
+      have hle2 : d ≤ c := n_le_of_sub_eq_zero_b hcd
+      exact (ib_subNatNat_zero _).symm.trans (ib_subNatNat_eq_of_add_eq (by
+        rw [Nat.add_zero, n_swap_inner_b, n_sub_add_cancel_le_b hle1, n_sub_add_cancel_le_b hle2]))
+    | succ k =>
+      have hd : d = c + (k + 1) := n_lt_of_sub_eq_succ_b hcd
+      change Int.subNatNat (a - b) (k + 1) = _
+      exact ib_subNatNat_eq_of_add_eq (by
+        rw [← Nat.add_assoc (a - b) b d, n_sub_add_cancel_le_b hle1, hd, ← Nat.add_assoc a c (k + 1)])
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ_b hab
+    cases hcd : d - c with
+    | zero =>
+      have hle2 : d ≤ c := n_le_of_sub_eq_zero_b hcd
+      change Int.subNatNat (c - d) (k + 1) = _
+      exact ib_subNatNat_eq_of_add_eq (by
+        rw [Nat.add_comm b d, ← Nat.add_assoc (c - d) d b, n_sub_add_cancel_le_b hle2, hb,
+            ← Nat.add_assoc c a (k + 1), Nat.add_comm c a])
+    | succ j =>
+      have hd : d = c + (j + 1) := n_lt_of_sub_eq_succ_b hcd
+      have hl : Int.negSucc (Nat.succ (k + j)) = Int.subNatNat 0 ((k + 1) + (j + 1)) := by
+        have hadd : (k + 1) + (j + 1) = Nat.succ (Nat.succ (k + j)) := by
+          rw [Nat.add_assoc k 1 (j + 1), Nat.add_comm 1 (j + 1), Nat.add_assoc]; rfl
+        rw [hadd]; rfl
+      exact hl.trans (ib_subNatNat_eq_of_add_eq (by rw [Nat.zero_add, hb, hd, n_swap_inner_b]))
+
+private theorem ib_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) := by
+  rcases ib_toSub a with ⟨a1, a2, rfl⟩
+  rcases ib_toSub b with ⟨b1, b2, rfl⟩
+  rcases ib_toSub c with ⟨c1, c2, rfl⟩
+  rw [ib_sub_add_sub, ib_sub_add_sub, ib_sub_add_sub, ib_sub_add_sub, Nat.add_assoc, Nat.add_assoc]
+
+private theorem ib_neg_ofNat_eq_sub (n : Nat) : -(Int.ofNat n) = Int.subNatNat 0 n := by
+  cases n <;> rfl
+
+private theorem ib_ofNat_mul_sub (m a b : Nat) :
+    Int.ofNat m * Int.subNatNat a b = Int.subNatNat (m * a) (m * b) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero_b hab
+    exact (ib_subNatNat_zero _).symm.trans
+      (ib_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, ← n_mul_add_b, n_sub_add_cancel_le_b hle]))
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ_b hab
+    change -(Int.ofNat (m * (k + 1))) = _
+    rw [ib_neg_ofNat_eq_sub]
+    exact ib_subNatNat_eq_of_add_eq (by rw [Nat.zero_add, hb, n_mul_add_b])
+
+private theorem ib_negSucc_mul_sub (m a b : Nat) :
+    Int.negSucc m * Int.subNatNat a b = Int.subNatNat ((m + 1) * b) ((m + 1) * a) := by
+  unfold Int.subNatNat
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero_b hab
+    change -(Int.ofNat ((m + 1) * (a - b))) = _
+    rw [ib_neg_ofNat_eq_sub]
+    exact ib_subNatNat_eq_of_add_eq (by
+      rw [Nat.zero_add, ← n_mul_add_b, Nat.add_comm b (a - b), n_sub_add_cancel_le_b hle])
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ_b hab
+    exact (ib_subNatNat_zero _).symm.trans
+      (ib_subNatNat_eq_of_add_eq (by
+        rw [Nat.add_zero, hb, n_mul_add_b (m + 1) a (k + 1),
+            Nat.add_comm ((m + 1) * a) ((m + 1) * (k + 1))]; rfl))
+
+private theorem ib_sub_mul_sub (a b c d : Nat) :
+    Int.subNatNat a b * Int.subNatNat c d = Int.subNatNat (a * c + b * d) (a * d + b * c) := by
+  cases hab : b - a with
+  | zero =>
+    have hle : b ≤ a := n_le_of_sub_eq_zero_b hab
+    have hval : Int.subNatNat a b = Int.ofNat (a - b) := by unfold Int.subNatNat; rw [hab]
+    rw [hval, ib_ofNat_mul_sub]
+    exact ib_subNatNat_eq_of_add_eq (by
+      calc (a - b) * c + (a * d + b * c)
+        _ = ((a - b) * c + b * c) + a * d := by rw [Nat.add_comm (a * d) (b * c), ← Nat.add_assoc]
+        _ = ((a - b) + b) * c + a * d := by rw [← n_add_mul_b]
+        _ = a * c + a * d := by rw [n_sub_add_cancel_le_b hle]
+        _ = a * c + ((a - b) + b) * d := by rw [n_sub_add_cancel_le_b hle]
+        _ = a * c + ((a - b) * d + b * d) := by rw [n_add_mul_b]
+        _ = (a * c + b * d) + (a - b) * d := by rw [Nat.add_comm ((a - b) * d) (b * d), ← Nat.add_assoc])
+  | succ k =>
+    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ_b hab
+    have hval : Int.subNatNat a b = Int.negSucc k := by unfold Int.subNatNat; rw [hab]
+    rw [hval, ib_negSucc_mul_sub]
+    exact ib_subNatNat_eq_of_add_eq (by
+      rw [hb, n_add_mul_b a (k + 1) c, n_add_mul_b a (k + 1) d]
+      rw [Nat.add_comm (a * c) ((k + 1) * c), ← Nat.add_assoc (a * d) ((k + 1) * c) (a * c),
+          Nat.add_comm ((k + 1) * d) ((a * d + (k + 1) * c) + a * c)]
+      rw [Nat.add_assoc (a * d) ((k + 1) * c) (a * c), Nat.add_comm ((k + 1) * c) (a * c),
+          ← Nat.add_assoc (a * d) (a * c) ((k + 1) * c), Nat.add_comm (a * d) (a * c),
+          Nat.add_assoc (a * c + a * d) ((k + 1) * c) ((k + 1) * d),
+          Nat.add_comm ((k + 1) * c) ((k + 1) * d),
+          ← Nat.add_assoc (a * c + a * d) ((k + 1) * d) ((k + 1) * c),
+          Nat.add_assoc (a * c) (a * d) ((k + 1) * d)])
+
+private theorem ib_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
+  rcases ib_toSub a with ⟨a1, a2, rfl⟩
+  rcases ib_toSub b with ⟨b1, b2, rfl⟩
+  rcases ib_toSub c with ⟨c1, c2, rfl⟩
+  rw [ib_sub_add_sub, ib_sub_mul_sub, ib_sub_mul_sub, ib_sub_mul_sub, ib_sub_add_sub,
+      n_mul_add_b, n_mul_add_b, n_mul_add_b, n_mul_add_b]
+  exact congr (congrArg Int.subNatNat (n_swap_inner_b _ _ _ _)) (n_swap_inner_b _ _ _ _)
+
+private theorem ib_add_swap_inner (a b c d : Int) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [ib_add_assoc a b (c + d), ← ib_add_assoc b c d, ib_add_comm b c,
+      ib_add_assoc c b d, ← ib_add_assoc a c (b + d)]
+
+private theorem ib_neg_add (a b : Int) : -(a + b) = (-a) + (-b) := by
+  have h1 : (a + b) + ((-a) + (-b)) = 0 := by
+    rw [ib_add_swap_inner a b (-a) (-b), ib_add_right_neg a, ib_add_right_neg b, ib_zero_add]
+  calc -(a + b)
+    _ = -(a + b) + 0 := (ib_add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [h1]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (ib_add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [ib_add_left_neg]
+    _ = (-a) + (-b) := ib_zero_add _
+
+private theorem ib_mul_neg (a b : Int) : a * (-b) = -(a * b) := by
+  have h1 : a * b + a * (-b) = 0 := by
+    rw [← ib_mul_add, ib_add_right_neg]
+    cases a <;> rfl
+  calc a * (-b)
+    _ = 0 + a * (-b) := (ib_zero_add _).symm
+    _ = (-(a * b) + a * b) + a * (-b) := by rw [ib_add_left_neg]
+    _ = -(a * b) + (a * b + a * (-b)) := ib_add_assoc _ _ _
+    _ = -(a * b) + 0 := by rw [h1]
+    _ = -(a * b) := ib_add_zero _
+
+private theorem ib_neg_mul (a b : Int) : (-a) * b = -(a * b) := by
+  have hmc : ∀ x y : Int, x * y = y * x := fun x y => by
+    cases x with
+    | ofNat m => cases y with
+      | ofNat n => exact congrArg Int.ofNat (Nat.mul_comm m n)
+      | negSucc n => exact congrArg (fun t => -(Int.ofNat t)) (Nat.mul_comm m (n + 1))
+    | negSucc m => cases y with
+      | ofNat n => exact congrArg (fun t => -(Int.ofNat t)) (Nat.mul_comm (m + 1) n)
+      | negSucc n => exact congrArg Int.ofNat (Nat.mul_comm (m + 1) (n + 1))
+  rw [hmc (-a) b, ib_mul_neg b a, hmc b a]
+
+private theorem ib_neg_mul_neg (a b : Int) : (-a) * (-b) = a * b := by
+  rw [ib_neg_mul, ib_mul_neg]
+  cases (a * b) with
+  | ofNat n => cases n <;> rfl
+  | negSucc n => rfl
+
+private theorem ib_add_mul (a b c : Int) : (a + b) * c = a * c + b * c := by
+  have hmc : ∀ x y : Int, x * y = y * x := fun x y => by
+    cases x with
+    | ofNat m => cases y with
+      | ofNat n => exact congrArg Int.ofNat (Nat.mul_comm m n)
+      | negSucc n => exact congrArg (fun t => -(Int.ofNat t)) (Nat.mul_comm m (n + 1))
+    | negSucc m => cases y with
+      | ofNat n => exact congrArg (fun t => -(Int.ofNat t)) (Nat.mul_comm (m + 1) n)
+      | negSucc n => exact congrArg Int.ofNat (Nat.mul_comm (m + 1) (n + 1))
+  rw [hmc (a + b) c, ib_mul_add c a b, hmc c a, hmc c b]
+
+private theorem ib_two_mul_eq (a : Int) : (2 : Int) * a = a + a := by
+  change (1 + 1) * a = a + a
+  rw [ib_add_mul]
+  have h1 : ∀ x : Int, (1 : Int) * x = x := fun x => by
+    cases x with
+    | ofNat n => exact congrArg Int.ofNat (Nat.one_mul n)
+    | negSucc n => exact congrArg (fun t => -(Int.ofNat t)) (Nat.one_mul (n + 1))
+  rw [h1]
+
+private theorem ib_h2_pair (x1 x2 y1 y2 : Int) :
+    (x1 + x2) * (y1 + y2) + (x1 + (-x2)) * (y1 + (-y2)) = 2 * (x1 * y1 + x2 * y2) := by
+  rw [ib_add_mul x1 x2 (y1 + y2), ib_mul_add x1 y1 y2, ib_mul_add x2 y1 y2,
+      ib_add_mul x1 (-x2) (y1 + (-y2)), ib_mul_add x1 y1 (-y2), ib_mul_add (-x2) y1 (-y2),
+      ib_mul_neg x1 y2, ib_neg_mul x2 y1, ib_neg_mul_neg x2 y2,
+      ib_add_swap_inner (x1 * y1 + x1 * y2) (x2 * y1 + x2 * y2)
+                        (x1 * y1 + -(x1 * y2)) (-(x2 * y1) + x2 * y2),
+      ib_add_swap_inner (x1 * y1) (x1 * y2) (x1 * y1) (-(x1 * y2)),
+      ib_add_right_neg (x1 * y2), ib_add_zero,
+      ib_add_swap_inner (x2 * y1) (x2 * y2) (-(x2 * y1)) (x2 * y2),
+      ib_add_right_neg (x2 * y1), ib_zero_add,
+      ib_add_swap_inner (x1 * y1) (x1 * y1) (x2 * y2) (x2 * y2),
+      ib_two_mul_eq]
+
+/-- 4D integer lattice vector (`ℤ⁴`). -/
+structure Vec4I where
+  x : Int
+  y : Int
+  z : Int
+  w : Int
+  deriving DecidableEq
+
+def vec4Dot (u v : Vec4I) : Int :=
+  (u.x * v.x + u.y * v.y) + (u.z * v.z + u.w * v.w)
+
+def vec4NormSq (v : Vec4I) : Int := vec4Dot v v
+
+def vec4Sub (u v : Vec4I) : Vec4I :=
+  ⟨u.x + (-v.x), u.y + (-v.y), u.z + (-v.z), u.w + (-v.w)⟩
+
+/-- All 24 vertices of the regular 24-cell (`D₄` root system of squared norm `4`). -/
+def cell24Vertices : List Vec4I :=
+  [⟨2, 0, 0, 0⟩, ⟨-2, 0, 0, 0⟩, ⟨0, 2, 0, 0⟩, ⟨0, -2, 0, 0⟩,
+   ⟨0, 0, 2, 0⟩, ⟨0, 0, -2, 0⟩, ⟨0, 0, 0, 2⟩, ⟨0, 0, 0, -2⟩,
+   ⟨1, 1, 1, 1⟩, ⟨1, 1, 1, -1⟩, ⟨1, 1, -1, 1⟩, ⟨1, 1, -1, -1⟩,
+   ⟨1, -1, 1, 1⟩, ⟨1, -1, 1, -1⟩, ⟨1, -1, -1, 1⟩, ⟨1, -1, -1, -1⟩,
+   ⟨-1, 1, 1, 1⟩, ⟨-1, 1, 1, -1⟩, ⟨-1, 1, -1, 1⟩, ⟨-1, 1, -1, -1⟩,
+   ⟨-1, -1, 1, 1⟩, ⟨-1, -1, 1, -1⟩, ⟨-1, -1, -1, 1⟩, ⟨-1, -1, -1, -1⟩]
+
+/-- All 24 dual octahedral cell centers (norm squared `2`, `D₄` root system). -/
+def cell24DualCenters : List Vec4I :=
+  [⟨1, 1, 0, 0⟩, ⟨1, -1, 0, 0⟩, ⟨-1, 1, 0, 0⟩, ⟨-1, -1, 0, 0⟩,
+   ⟨1, 0, 1, 0⟩, ⟨1, 0, -1, 0⟩, ⟨-1, 0, 1, 0⟩, ⟨-1, 0, -1, 0⟩,
+   ⟨1, 0, 0, 1⟩, ⟨1, 0, 0, -1⟩, ⟨-1, 0, 0, 1⟩, ⟨-1, 0, 0, -1⟩,
+   ⟨0, 1, 1, 0⟩, ⟨0, 1, -1, 0⟩, ⟨0, -1, 1, 0⟩, ⟨0, -1, -1, 0⟩,
+   ⟨0, 1, 0, 1⟩, ⟨0, 1, 0, -1⟩, ⟨0, -1, 0, 1⟩, ⟨0, -1, 0, -1⟩,
+   ⟨0, 0, 1, 1⟩, ⟨0, 0, 1, -1⟩, ⟨0, 0, -1, 1⟩, ⟨0, 0, -1, -1⟩]
+
+/-- Constructive enumeration of all 96 undirected edges (`⟨u, v⟩ = 2`, squared distance `4`). -/
+def cell24EdgesFrom : List Vec4I → List (Vec4I × Vec4I)
+  | [] => []
+  | u :: rest =>
+    (rest.filter (fun v => vec4Dot u v == 2)).map (fun v => (u, v)) ++ cell24EdgesFrom rest
+
+def cell24Edges : List (Vec4I × Vec4I) := cell24EdgesFrom cell24Vertices
+
+def cell24Degree (v : Vec4I) : Nat :=
+  (cell24Vertices.filter (fun u => vec4Dot u v == 2)).length
+
+def cell24FacetSize (d : Vec4I) : Nat :=
+  (cell24Vertices.filter (fun v => vec4Dot v d == 2)).length
+
+/-- Scaled Hadamard transform `H₂(x, y, z, w) = (x+y, x-y, z+w, z-w)`. -/
+def cell24H2 (v : Vec4I) : Vec4I :=
+  ⟨v.x + v.y, v.x + (-v.y), v.z + v.w, v.z + (-v.w)⟩
+
+/-- Explicit duality map sending every vertex (norm² = 4) to a dual center (norm² = 2). -/
+def cell24DualMap (v : Vec4I) : Vec4I :=
+  ⟨(v.x + v.y) / 2, (v.x - v.y) / 2, (v.z + v.w) / 2, (v.z - v.w) / 2⟩
+
+theorem cell24_H2_inner_product (u v : Vec4I) :
+    vec4Dot (cell24H2 u) (cell24H2 v) = 2 * vec4Dot u v := by
+  cases u; cases v
+  unfold vec4Dot cell24H2
+  dsimp
+  rw [ib_h2_pair, ib_h2_pair, ← ib_mul_add]
+
+theorem cell24_H2_norm_sq (v : Vec4I) :
+    vec4NormSq (cell24H2 v) = 2 * vec4NormSq v :=
+  cell24_H2_inner_product v v
+
+theorem cell24_vertex_count : cell24Vertices.length = 24 := rfl
+theorem cell24_dual_center_count : cell24DualCenters.length = 24 := rfl
+theorem cell24_edge_count : cell24Edges.length = 96 := rfl
+
+theorem cell24_all_vertices_norm4 :
+    cell24Vertices.all (fun v => vec4NormSq v == 4) = true := rfl
+
+theorem cell24_all_dual_centers_norm2 :
+    cell24DualCenters.all (fun d => vec4NormSq d == 2) = true := rfl
+
+theorem cell24_uniform_degree_8 :
+    cell24Vertices.all (fun v => cell24Degree v == 8) = true := rfl
+
+theorem cell24_all_edges_dist_sq_4 :
+    cell24Edges.all (fun e => vec4NormSq (vec4Sub e.1 e.2) == 4) = true := rfl
+
+theorem cell24_all_dual_facets_octahedra_6 :
+    cell24DualCenters.all (fun d => cell24FacetSize d == 6) = true := rfl
+
+theorem cell24_dualMap_into_dualCenters :
+    cell24Vertices.all (fun v => cell24DualCenters.contains (cell24DualMap v)) = true := rfl
+
+theorem cell24_dualMap_surjective_onto_dualCenters :
+    cell24DualCenters.all (fun d => (cell24Vertices.map cell24DualMap).contains d) = true := rfl
+
+theorem cell24_dualMap_preserves_edges :
+    cell24Edges.all (fun e => vec4Dot (cell24DualMap e.1) (cell24DualMap e.2) == 1) = true := rfl
+
+/-! ### Part C: Sparse Laurent-Polynomial `𝔽₂[x±¹, y±¹, z±¹]` Haah Cubic Code -/
+
+abbrev LaurentF2 := List (Int × Int × Int)
+
+private theorem xor_self_bool (b : Bool) : xor b b = false := by cases b <;> rfl
+private theorem xor_comm_bool (a b : Bool) : xor a b = xor b a := by cases a <;> cases b <;> rfl
+private theorem xor_assoc_bool (a b c : Bool) : xor (xor a b) c = xor a (xor b c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+/-- Antipode map `(i, j, k) ↦ (-i, -j, -k)` on Laurent polynomials over `𝔽₂`. -/
+def antipode (p : LaurentF2) : LaurentF2 :=
+  p.map (fun (i, j, k) => (-i, -j, -k))
+
+/-- Translation-invariant `𝔽₂` lattice field on `ℤ³`. -/
+abbrev F2Torus := Int × Int × Int → Bool
+
+/-- Periodicity predicate for an arbitrary 3-torus of size `(Lx, Ly, Lz)`. -/
+def IsPeriodic (Lx Ly Lz : Nat) (s : F2Torus) : Prop :=
+  ∀ i j k : Int,
+    s (i + Int.ofNat Lx, j, k) = s (i, j, k) ∧
+    s (i, j + Int.ofNat Ly, k) = s (i, j, k) ∧
+    s (i, j, k + Int.ofNat Lz) = s (i, j, k)
+
+/-- Action of a Laurent polynomial `p ∈ 𝔽₂[x±¹, y±¹, z±¹]` on a lattice field `s`. -/
+def actPoly (p : LaurentF2) (s : F2Torus) (i j k : Int) : Bool :=
+  p.foldl (fun acc (a, b, c) => xor acc (s (i + (-a), j + (-b), k + (-c)))) false
+
+private theorem foldl_xor_shift (p : LaurentF2) (s : F2Torus) (init : Bool) (i j k : Int) :
+    p.foldl (fun acc (a, b, c) => xor acc (s (i + (-a), j + (-b), k + (-c)))) init =
+    xor init (actPoly p s i j k) := by
+  unfold actPoly
+  induction p generalizing init with
+  | nil => cases init <;> rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨a, b, c⟩
+    dsimp [List.foldl]
+    rw [ih (xor init (s (i + (-a), j + (-b), k + (-c)))),
+        ih (xor false (s (i + (-a), j + (-b), k + (-c)))),
+        xor_assoc_bool]
+    cases init <;> cases s (i + (-a), j + (-b), k + (-c)) <;> rfl
+
+private theorem actPoly_cons (a b c : Int) (tl : LaurentF2) (s : F2Torus) (i j k : Int) :
+    actPoly ((a, b, c) :: tl) s i j k =
+    xor (s (i + (-a), j + (-b), k + (-c))) (actPoly tl s i j k) := by
+  unfold actPoly
+  dsimp [List.foldl]
+  rw [foldl_xor_shift]
+  cases s (i + (-a), j + (-b), k + (-c)) <;> rfl
+
+private theorem actPoly_mono_comm (a b c a' b' c' : Int) (s : F2Torus) (i j k : Int) :
+    s (((i + (-a)) + (-a')), ((j + (-b)) + (-b')), ((k + (-c)) + (-c'))) =
+    s (((i + (-a')) + (-a)), ((j + (-b')) + (-b)), ((k + (-c')) + (-c))) := by
+  have h1 : (i + (-a)) + (-a') = (i + (-a')) + (-a) := by
+    rw [ib_add_assoc, ib_add_comm (-a) (-a'), ← ib_add_assoc]
+  have h2 : (j + (-b)) + (-b') = (j + (-b')) + (-b) := by
+    rw [ib_add_assoc, ib_add_comm (-b) (-b'), ← ib_add_assoc]
+  have h3 : (k + (-c)) + (-c') = (k + (-c')) + (-c) := by
+    rw [ib_add_assoc, ib_add_comm (-c) (-c'), ← ib_add_assoc]
+  rw [h1, h2, h3]
+
+private theorem actPoly_xor_right (p : LaurentF2) (s1 s2 : F2Torus) (i j k : Int) :
+    actPoly p (fun pt => xor (s1 pt) (s2 pt)) i j k =
+    xor (actPoly p s1 i j k) (actPoly p s2 i j k) := by
+  induction p with
+  | nil => rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨a, b, c⟩
+    rw [actPoly_cons, actPoly_cons, actPoly_cons, ih]
+    rw [xor_assoc_bool, ← xor_assoc_bool (s2 _), xor_comm_bool (s2 _) (actPoly tl s1 i j k),
+        xor_assoc_bool (actPoly tl s1 i j k), ← xor_assoc_bool]
+
+private theorem actPoly_mono_poly_comm (a b c : Int) (q : LaurentF2) (s : F2Torus) (i j k : Int) :
+    actPoly q (fun pt => s (pt.1 + (-a), pt.2.1 + (-b), pt.2.2 + (-c))) i j k =
+    actPoly q s (i + (-a)) (j + (-b)) (k + (-c)) := by
+  induction q with
+  | nil => rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨a', b', c'⟩
+    rw [actPoly_cons, actPoly_cons, ih]
+    dsimp only
+    rw [actPoly_mono_comm a' b' c' a b c s i j k]
+
+/-- **General Commutativity of Sparse `𝔽₂[x±¹, y±¹, z±¹]` Convolution Operators**. -/
+theorem actPoly_comm (p q : LaurentF2) (s : F2Torus) (i j k : Int) :
+    actPoly p (fun pt => actPoly q s pt.1 pt.2.1 pt.2.2) i j k =
+    actPoly q (fun pt => actPoly p s pt.1 pt.2.1 pt.2.2) i j k := by
+  induction p with
+  | nil =>
+    change false = actPoly q (fun _ => false) i j k
+    induction q with
+    | nil => rfl
+    | cons hd tl ih =>
+      rcases hd with ⟨a, b, c⟩
+      rw [actPoly_cons, ← ih]; rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨a, b, c⟩
+    rw [actPoly_cons, ih]
+    have hcongr : ∀ (q' : LaurentF2) (f1 f2 : F2Torus) (ii jj kk : Int),
+        (∀ pt, f1 pt = f2 pt) → actPoly q' f1 ii jj kk = actPoly q' f2 ii jj kk := by
+      intro q' f1 f2 ii jj kk hfg
+      induction q' with
+      | nil => rfl
+      | cons h t iht =>
+        rcases h with ⟨aa, bb, cc⟩
+        rw [actPoly_cons, actPoly_cons, hfg, iht]
+    have hr : actPoly q (fun pt => actPoly ((a, b, c) :: tl) s pt.1 pt.2.1 pt.2.2) i j k =
+              xor (actPoly q (fun pt => s (pt.1 + (-a), pt.2.1 + (-b), pt.2.2 + (-c))) i j k)
+                  (actPoly q (fun pt => actPoly tl s pt.1 pt.2.1 pt.2.2) i j k) := by
+      rw [hcongr q _ (fun pt => xor (s (pt.1 + (-a), pt.2.1 + (-b), pt.2.2 + (-c)))
+                                    (actPoly tl s pt.1 pt.2.1 pt.2.2)) i j k
+            (fun pt => actPoly_cons a b c tl s pt.1 pt.2.1 pt.2.2)]
+      exact actPoly_xor_right q _ _ i j k
+    rw [hr, actPoly_mono_poly_comm]
+
+/-- Haah Cubic Code generators: `f = 1 + x + y + z`, `g = 1 + xy + yz + zx`. -/
+def haahF : LaurentF2 := [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+def haahG : LaurentF2 := [(0, 0, 0), (1, 1, 0), (0, 1, 1), (1, 0, 1)]
+
+/-- `X`- and `Z`-syndrome maps for Haah's cubic code on `ℤ³` / any `(Lx, Ly, Lz)` torus. -/
+def syndromeX (e1 e2 : F2Torus) (i j k : Int) : Bool :=
+  xor (actPoly haahF e1 i j k) (actPoly haahG e2 i j k)
+
+def syndromeZ (e1 e2 : F2Torus) (i j k : Int) : Bool :=
+  xor (actPoly (antipode haahG) e1 i j k) (actPoly (antipode haahF) e2 i j k)
+
+/-- **Haah Cubic Code Exact Symplectic Commutativity** (in `𝔽₂[x±¹, y±¹, z±¹]`):
+    For every field `s`, `f(g(s)) ⊕ g(f(s)) = 0` (`S_X ∘ S_Z† = 0`). -/
+theorem haah_symplectic_commutativity_laurent (s : F2Torus) (i j k : Int) :
+    xor (actPoly haahF (fun pt => actPoly haahG s pt.1 pt.2.1 pt.2.2) i j k)
+        (actPoly haahG (fun pt => actPoly haahF s pt.1 pt.2.1 pt.2.2) i j k) = false := by
+  rw [actPoly_comm haahF haahG s i j k]
+  exact xor_self_bool _
+
+/-- **Arbitrary-Lattice Haah Commutativity (`S_X ∘ S_Z† = 0`)**:
+    For every torus size `(Lx, Ly, Lz)` and every `(Lx, Ly, Lz)`-periodic `s`,
+    applying the `Z`-stabilizer generator `(g, f)` produces identically zero `X`-syndrome. -/
+theorem haah_torus_commutativity_all_L (Lx Ly Lz : Nat) (s : F2Torus)
+    (_hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    syndromeX (fun pt => actPoly haahG s pt.1 pt.2.1 pt.2.2)
+              (fun pt => actPoly haahF s pt.1 pt.2.1 pt.2.2) i j k = false := by
+  unfold syndromeX
+  exact haah_symplectic_commutativity_laurent s i j k
+
+/-- **Arbitrary-Lattice Haah Commutativity (`S_Z ∘ S_X† = 0`)**:
+    Applying the `X`-stabilizer generator `(f̄, ḡ)` to any periodic `s`
+    produces identically zero `Z`-syndrome. -/
+theorem haah_syndromeZ_of_SX_zero (Lx Ly Lz : Nat) (s : F2Torus)
+    (_hs : IsPeriodic Lx Ly Lz s) (i j k : Int) :
+    syndromeZ (fun pt => actPoly (antipode haahF) s pt.1 pt.2.1 pt.2.2)
+              (fun pt => actPoly (antipode haahG) s pt.1 pt.2.1 pt.2.2) i j k = false := by
+  unfold syndromeZ
+  rw [actPoly_comm (antipode haahG) (antipode haahF) s i j k]
+  exact xor_self_bool _
+
+/-- Single-qubit delta excitation at the origin `(0, 0, 0)`. -/
+def deltaOrigin (pt : Int × Int × Int) : Bool := (pt.1 == 0) && (pt.2.1 == 0) && (pt.2.2 == 0)
+
+def zeroField : F2Torus := fun _ => false
+
+/-- Hamming weight inside the `[-1, 1]³` box around the origin. -/
+def boxWeight3 (f : F2Torus) : Nat :=
+  let cs : List Int := [-1, 0, 1]
+  cs.foldl (fun acc i =>
+    cs.foldl (fun acc2 j =>
+      cs.foldl (fun acc3 k =>
+        if f (i, j, k) then acc3 + 1 else acc3) acc2) acc) 0
+
+theorem haah_1local_Z1_weight_4 : boxWeight3 (fun pt => syndromeX deltaOrigin zeroField pt.1 pt.2.1 pt.2.2) = 4 := rfl
+theorem haah_1local_Z2_weight_4 : boxWeight3 (fun pt => syndromeX zeroField deltaOrigin pt.1 pt.2.1 pt.2.2) = 4 := rfl
+theorem haah_1local_X1_weight_4 : boxWeight3 (fun pt => syndromeZ deltaOrigin zeroField pt.1 pt.2.1 pt.2.2) = 4 := rfl
+theorem haah_1local_X2_weight_4 : boxWeight3 (fun pt => syndromeZ zeroField deltaOrigin pt.1 pt.2.1 pt.2.2) = 4 := rfl
+
+/-! ### Part D: Genuine 13-Point, 13-Line `PG(2, 3)` Projective Plane (Singer Difference Set) -/
+
+def isInSinger (d : Nat) : Bool :=
+  let r := d % 13
+  r == 0 || r == 1 || r == 3 || r == 9
+
+def pg23Incidence (p l : Fin 13) : Bool :=
+  isInSinger ((p.val + 13 - l.val) % 13)
+
+private def allFin13 : List (Fin 13) :=
+  [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩,
+   ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩,
+   ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩,
+   ⟨12, by decide⟩]
+
+def pg23PointsOnLine (l : Fin 13) : Nat :=
+  (allFin13.filter (fun p => pg23Incidence p l)).length
+
+def pg23LinesThroughPoint (p : Fin 13) : Nat :=
+  (allFin13.filter (fun l => pg23Incidence p l)).length
+
+def pg23CommonLines (p1 p2 : Fin 13) : Nat :=
+  (allFin13.filter (fun l => pg23Incidence p1 l && pg23Incidence p2 l)).length
+
+def pg23CommonPoints (l1 l2 : Fin 13) : Nat :=
+  (allFin13.filter (fun p => pg23Incidence p l1 && pg23Incidence p l2)).length
+
+theorem pg23_num_points : allFin13.length = 13 := rfl
+private theorem pg23_num_lines : allFin13.length = 13 := rfl
+
+theorem pg23_every_line_has_4_points :
+    allFin13.all (fun l => pg23PointsOnLine l == 4) = true := rfl
+
+theorem pg23_every_point_has_4_lines :
+    allFin13.all (fun p => pg23LinesThroughPoint p == 4) = true := rfl
+
+theorem pg23_unique_line_through_pair :
+    allFin13.all (fun p1 =>
+      allFin13.all (fun p2 =>
+        if p1.val == p2.val then true else pg23CommonLines p1 p2 == 1)) = true := rfl
+
+theorem pg23_unique_point_of_intersection :
+    allFin13.all (fun l1 =>
+      allFin13.all (fun l2 =>
+        if l1.val == l2.val then true else pg23CommonPoints l1 l2 == 1)) = true := rfl
+
+end W1A7
 
 end AxiomaticCircuits

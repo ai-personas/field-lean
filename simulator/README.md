@@ -1,52 +1,56 @@
-# Axiomatic Circuit Theory — Python Simulator & Verification Oracles (v1.76.0)
+# FieldLean — Python Simulator, Foundry Compilers & Verification Oracles
 
-This directory contains the reference Python Modified Nodal Analysis (MNA) simulator and **11** standalone high-precision mathematical verification oracles for **Axiomatic Circuit Theory** (`v1.76.0`, synced 2026-12-15).
+This directory contains the reference Python Modified Nodal Analysis (MNA) simulator, companion layout/foundry prototype compilers (`m186`–`m189`), and **29** `pytest` verification suites (**524 passed** tests, including byte-level GDSII v6.0 & RS-274X Gerber round-trip checks).
 
-## Core Simulator
+## Core Simulator & Foundry Compilers
 
-- **`field_lean_circuit_simulator.py`** — First-principles implicit midpoint MNA engine implementing **22 physics axioms** and **36 built-in verification tests**.
-  - Conservation laws (charge, energy/Poynting flux, magnetic flux, and thermodynamic entropy production) are never imposed as solver constraints; they emerge to machine precision from discrete branch constitutive laws and topological incidence matrices.
-  - Covers passive linear networks, transmission lines, 2D Maxwell Yee-grid parallel-plate waveguides, electrothermal Joule-Fourier coupling, Josephson junctions, electromechanical MEMS transducers, piezoelectric resonators, and Butler-Volmer / Nernst-Planck electrochemistry.
+- **`field_lean_circuit_simulator.py`** — First-principles implicit midpoint MNA engine implementing discrete branch constitutive laws and topological incidence matrices (36 built-in tests).
+- **`m186_categorical_stock_oneshot_compiler.py`** — Categorical COTS-stock circuit synthesis compiler.
+- **`m187_lean_to_fab_foundry_compiler.py`** — PCB layout, DRC/DFM audit, and RS-274X Gerber / Excellon drill emitter (`GerberWriter`).
+- **`m188_universal_ir_pcb_and_gdsii_compiler.py`** — Universal monoidal hardware IR lowering to PCB Gerber and binary Calma GDSII v6.0 (`BinaryGdsiiWriter` & `decode_binary_gdsii_stream`).
+- **`m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py`** — Synchronous RTL/STA/CTS mixed-signal SoC GDSII v6.0 emitter (`BinaryGdsWriter`, `audit_soc_gdsii_drc_and_lvs`).
 
-### Running the Core Simulator
+### Alignment with Lean 4 Verified Codecs
 
-Requirements: Python 3.10+, `numpy`, `scipy`, `pytest`.
+`BinaryGdsiiWriter` (`m188`) and `BinaryGdsWriter` (`m189`) emit identical big-endian Calma GDSII v6.0 record framing across the 13 core opcodes (`HEADER 0x0002`, `BGNLIB 0x0102`, `LIBNAME 0x0206`, `UNITS 0x0305`, `BGNSTR 0x0502`, `STRNAME 0x0606`, `BOUNDARY 0x0800`, `LAYER 0x0D02`, `DATATYPE 0x0E02`, `XY 0x1003` 5-point closed contour, `ENDEL 0x1100`, `ENDSTR 0x0700`, `ENDLIB 0x0400`), aligned with `FieldLean/HardwareSerialization.lean`.
+
+### Running the Simulator & Test Suite
 
 ```bash
 python3 simulator/field_lean_circuit_simulator.py
-```
-
-## Standalone Verification Oracles (`checks/`)
-
-The `checks/` directory houses **11** standalone verification scripts—spanning high-precision `Decimal` math, analytical Jacobian audits, exact Gaussian-rational `ComplexExt(Fraction)` and `GF5` finite-field arithmetic, and high-order `SciPy DOP853` ODE integration—that independently audit constitutive equations, analytical Jacobians, non-ordered field algebra, and emergent conservation identities:
-
-| # | Script | Domain / Verification Scope |
-| --- | --- | --- |
-| 1 | `check_electrochem_math.py` | Butler-Volmer kinetics, Nernst equilibrium, and electrochemical energy/charge balances |
-| 2 | `check_electromech_math.py` | Electromechanical MEMS coupling, electrostatic force, and mechanical energy conservation |
-| 3 | `check_electrothermal_math.py` | Joule heating, Fourier thermal conduction, and electrothermal entropy/energy balances |
-| 4 | `check_electrothermal_yee2d_jacobians.py` | Analytical Jacobian verification for electrothermal and 2D Yee-grid elements |
-| 5 | `check_josephson_math.py` | RCSJ Josephson junction dynamics, flux quantization, and supercurrent conservation |
-| 6 | `check_josephson_mems_jacobians.py` | Analytical Jacobian verification for Josephson and MEMS nonlinear elements |
-| 7 | `check_m175_complex_field_smith_phasor.py` | Module 175 (`NonOrderedField K` & `ComplexExt F`) exact `ComplexExt(Fraction)` + `numpy.complex128` oracle (**16/16 PASS** `pytest`): Gaussian-rational field axioms, Brahmagupta-Fibonacci norm, Cramer 2×2 & $GL_2$ Möbius maps, underdamped RLC conjugate poles, multi-node sesquilinear Tellegen/Poynting cohomology, Brune passivity, matched Zobel 50 Ω invariance, Boucherot LCL gyrator, Smith-chart 5-regime Cayley inversion, conjugate max power transfer, and RLC resonance duality |
-| 8 | `check_m176_nonordered_ambient_coupled_oscillation.py` | Module 176 (`NonOrderedField` ambient-coupled oscillation & energy harvesting) exact `ComplexExt(Fraction)` + `GF5` + `SciPy DOP853` oracle (**24/24 PASS** `pytest`): ordered-field Ohmic extinction obstructions, `GF5` isotropic zero-dissipation modes & period-4 autonomous oscillator, 500-step Cayley 3-4-5 rotor, PT-symmetric dimer (unbroken, exceptional point, broken), Stuart-Landau BJT harvester & Van der Pol LC tank limit cycles, Galois-conjugate $2\omega_0$ parametric squeezing / Arnold tongue / 9× Bogoliubov reflection gain, chiral gyrator-C quadrature ring, First-Law sealed vs. ambient-replenished homeostasis (1600× overtake), and high-$Q$ / Pythagorean 5-12-13 conjugate rectenna Kurokawa matching |
-| 9 | `check_piezo_electrochem_jacobians.py` | Analytical Jacobian verification for piezoelectric and electrochemical elements |
-| 10 | `check_piezo_math.py` | Piezoelectric constitutive relations, electromechanical coupling, and resonance |
-| 11 | `check_yee2d_math.py` | 2D Maxwell Yee-grid parallel-plate waveguide, Silver-Muller edge radiation, dual-plane return-path ground bounce, and discrete Poynting theorem |
-
-### Running the Verification Oracles
-
-Run the full `pytest` suite across all 11 oracles from the repository root:
-
-```bash
 pytest -v simulator/checks/
 ```
 
-Or run individual standalone oracles directly:
+## Standalone Verification Oracles (`checks/` — 29 Suites, 524 Tests)
 
-```bash
-pytest -v simulator/checks/check_m175_complex_field_smith_phasor.py
-pytest -v simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py
-python3 simulator/checks/check_yee2d_math.py
-python3 simulator/checks/check_electrothermal_yee2d_jacobians.py
-```
+| # | Script | Domain / Verification Scope |
+| --- | --- | --- |
+| 1 | `check_electrochem_math.py` | Butler-Volmer kinetics, Nernst equilibrium, electrochemical balances |
+| 2 | `check_electromech_math.py` | Electromechanical MEMS coupling and energy conservation |
+| 3 | `check_electrothermal_math.py` | Joule heating, Fourier thermal conduction, entropy/energy balances |
+| 4 | `check_electrothermal_yee2d_jacobians.py` | Analytical Jacobians for electrothermal and 2D Yee-grid elements |
+| 5 | `check_gdsii_gerber_roundtrip.py` | Byte-level GDSII v6.0 (13 core opcodes, odd-length NUL padding, signed XY) & RS-274X Gerber round-trip checks aligned with Lean `HardwareSerialization` |
+| 6 | `check_josephson_math.py` | RCSJ Josephson junction dynamics and flux quantization |
+| 7 | `check_josephson_mems_jacobians.py` | Analytical Jacobians for Josephson and MEMS nonlinear elements |
+| 8 | `check_lean_gds_gerber_roundtrip.py` | Lean-to-Python GDSII/Gerber bridge check |
+| 9 | `check_m175_complex_field_smith_phasor.py` | Module 175 `ComplexExt(Fraction)` & Smith-chart phasor oracle |
+| 10 | `check_m176_nonordered_ambient_coupled_oscillation.py` | Module 176 `GF5`, `ComplexExt(Fraction)`, and `SciPy DOP853` oracle |
+| 11 | `check_m177_categorical_open_port_foundation.py` | Module 177 categorical open-port composition oracle |
+| 12 | `check_m178_self_powered_scale_invariant_water_filter.py` | Module 178 electrochemical water-filter oracle |
+| 13 | `check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py` | Module 179 `GF5` vortex & 2D NPS benchmark oracle |
+| 14 | `check_m180_total_solid_state_water_purifier.py` | Module 180 solid-state water purifier oracle |
+| 15 | `check_m181_pure_math_theorem_tournament.py` | Module 181 pure-math verification oracle |
+| 16 | `check_m182_zero_litho_seawater_purifier.py` | Module 182 zero-litho seawater purifier oracle |
+| 17 | `check_m183_radiative_sky_window_cooler.py` | Module 183 radiative sky-window cooler oracle |
+| 18 | `check_m184_transient_electrothermal_cooling.py` | Module 184 transient electrothermal cooling oracle |
+| 19 | `check_m185_categorical_casimir_cocycles.py` | Module 185 categorical / cocycle & `SL(2)` cascade oracle |
+| 20 | `check_m186_categorical_stock_oneshot_synthesis.py` | Module 186 COTS-stock one-shot synthesis oracle |
+| 21 | `check_m187_lean_to_fab_foundry_compiler.py` | Module 187 PCB DRC/DFM & Gerber/drill compiler oracle |
+| 22 | `check_m188_universal_monoidal_ir_pcb_and_gdsii.py` | Module 188 universal IR, PCB & binary GDSII compiler oracle |
+| 23 | `check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py` | Module 189 synchronous RTL/STA/CTS & mixed-signal GDSII oracle |
+| 24 | `check_m190_photovoltaic_multisystem_theorems.py` | Module 190 photovoltaic multi-system theorem oracle |
+| 25 | `check_m191_topology_2d_3d_4d_nd.py` | Module 191 2D/3D/4D/ND topology oracle |
+| 26 | `check_m192_b10_3dic_topological_foundry.py` | Module 192 3D-IC & topological foundry oracle |
+| 27 | `check_piezo_electrochem_jacobians.py` | Analytical Jacobians for piezoelectric and electrochemical elements |
+| 28 | `check_piezo_math.py` | Piezoelectric constitutive relations and resonance |
+| 29 | `check_yee2d_math.py` | 2D Maxwell Yee-grid waveguide and discrete Poynting theorem |

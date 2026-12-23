@@ -1450,4 +1450,144 @@ theorem univ_open_rel_trace_postcomp_natural {S : Type u} {A B C U : Type}
 #print axioms univ_open_rel_boucherot_self_adjoint_dagger
 #print axioms univ_open_rel_trace_postcomp_natural
 
+
+private def sumAssocFwd {A B D : Type} : Sum (Sum A B) D → Sum A (Sum B D)
+  | .inl (.inl a) => .inl a | .inl (.inr b) => .inr (.inl b) | .inr d => .inr (.inr d)
+private def sumAssocBwd {A B D : Type} : Sum A (Sum B D) → Sum (Sum A B) D
+  | .inl a => .inl (.inl a) | .inr (.inl b) => .inl (.inr b) | .inr (.inr d) => .inr d
+private def sumLeftFwd {A : Type} : A → Sum Empty A := .inr
+private def sumRightFwd {A : Type} : A → Sum A Empty := .inl
+private def univReindexRel {S : Type u} {X Y : Type} (j : Y → X) : UnivOpenRel S X Y where
+  rel := fun x y => univFnEq (fun b => x (j b)) y
+  ext_congr := fun hx hy hxy b => (hx (j b)).symm.trans ((hxy b).trans (hy b))
+private def univCorankRel {S : Type u} {X Y : Type} (i : X → Y) : UnivOpenRel S X Y where
+  rel := fun x y => univFnEq x (fun a => y (i a))
+  ext_congr := fun hx hy hxy a => (hx a).symm.trans ((hxy a).trans (hy (i a)))
+
+/-- Full Mac Lane Coherent Symmetric Monoidal E-Category structure on `UnivOpenRelECat S`
+    satisfying pentagon, triangle, hexagon, and naturality of `α, λ, ρ` with zero axioms. -/
+def UnivOpenRelCoherentSymMonoidal (S : Type u) :
+    CoherentSymMonoidalECat (UnivOpenRelECat S) :=
+  { UnivOpenRelSymMonoidal S with
+    assocHom := fun _ _ _ => univReindexRel sumAssocBwd
+    assocInv := fun _ _ _ => univReindexRel sumAssocFwd
+    assoc_hom_inv := fun _ _ _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ p => by
+        cases p with
+        | inl ab => cases ab with
+          | inl a => exact (hxy (.inl a)).trans (hyz (.inl (.inl a)))
+          | inr b => exact (hxy (.inr (.inl b))).trans (hyz (.inl (.inr b)))
+        | inr d => exact (hxy (.inr (.inr d))).trans (hyz (.inr d)),
+       fun hxz => ⟨fun q => x (sumAssocBwd q), fun _ => rfl, fun p => by
+        cases p with
+        | inl ab => cases ab <;> exact hxz _
+        | inr d => exact hxz (.inr d)⟩⟩
+    assoc_inv_hom := fun _ _ _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ q => by
+        cases q with
+        | inl a => exact (hxy (.inl (.inl a))).trans (hyz (.inl a))
+        | inr bd => cases bd with
+          | inl b => exact (hxy (.inl (.inr b))).trans (hyz (.inr (.inl b)))
+          | inr d => exact (hxy (.inr d)).trans (hyz (.inr (.inr d))),
+       fun hxz => ⟨fun p => x (sumAssocFwd p), fun _ => rfl, fun q => by
+        cases q with
+        | inl a => exact hxz (.inl a)
+        | inr bd => cases bd <;> exact hxz _⟩⟩
+    leftUnitorHom := fun _ => univReindexRel sumLeftFwd
+    leftUnitorInv := fun _ => univCorankRel sumLeftFwd
+    leftUnitor_hom_inv := fun _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ p => match p with | .inl e => Empty.elim e | .inr a => (hxy a).trans (hyz a),
+       fun hxz => ⟨fun a => x (.inr a), fun _ => rfl, fun a => hxz (.inr a)⟩⟩
+    leftUnitor_inv_hom := fun _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ a => (hxy a).trans (hyz a),
+       fun hxz => ⟨fun p => match p with | .inl e => Empty.elim e | .inr a => x a, fun _ => rfl, fun a => hxz a⟩⟩
+    rightUnitorHom := fun _ => univReindexRel sumRightFwd
+    rightUnitorInv := fun _ => univCorankRel sumRightFwd
+    rightUnitor_hom_inv := fun _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ p => match p with | .inl a => (hxy a).trans (hyz a) | .inr e => Empty.elim e,
+       fun hxz => ⟨fun a => x (.inl a), fun _ => rfl, fun a => hxz (.inl a)⟩⟩
+    rightUnitor_inv_hom := fun _ x z =>
+      ⟨fun ⟨_, hxy, hyz⟩ a => (hxy a).trans (hyz a),
+       fun hxz => ⟨fun p => match p with | .inl a => x a | .inr e => Empty.elim e, fun _ => rfl, fun a => hxz a⟩⟩
+    assoc_nat := fun f g h x z =>
+      ⟨fun ⟨_, ⟨⟨hf, hg⟩, hh⟩, hyz⟩ =>
+        ⟨fun q => x (sumAssocBwd q), fun _ => rfl,
+         ⟨f.ext_congr (fun _ => rfl) (fun a => hyz (.inl a)) hf,
+          g.ext_congr (fun _ => rfl) (fun b => hyz (.inr (.inl b))) hg,
+          h.ext_congr (fun _ => rfl) (fun d => hyz (.inr (.inr d))) hh⟩⟩,
+       fun ⟨_, hxy, ⟨hf, hg, hh⟩⟩ =>
+        ⟨fun p => z (sumAssocFwd p),
+         ⟨⟨f.ext_congr (fun a => (hxy (.inl a)).symm) (fun _ => rfl) hf,
+           g.ext_congr (fun b => (hxy (.inr (.inl b))).symm) (fun _ => rfl) hg⟩,
+          h.ext_congr (fun d => (hxy (.inr (.inr d))).symm) (fun _ => rfl) hh⟩,
+         fun q => by cases q with | inl a => rfl | inr bd => cases bd <;> rfl⟩⟩
+    leftUnitor_nat := fun f x z =>
+      ⟨fun ⟨_, ⟨_, hf⟩, hyz⟩ => ⟨fun a => x (.inr a), fun _ => rfl, f.ext_congr (fun _ => rfl) hyz hf⟩,
+       fun ⟨_, hxy, hf⟩ =>
+        ⟨fun p => match p with | .inl e => Empty.elim e | .inr a => z a,
+         ⟨fun e => Empty.elim e, f.ext_congr (univ_fn_eq_symm hxy) (fun _ => rfl) hf⟩, fun _ => rfl⟩⟩
+    rightUnitor_nat := fun f x z =>
+      ⟨fun ⟨_, ⟨hf, _⟩, hyz⟩ => ⟨fun a => x (.inl a), fun _ => rfl, f.ext_congr (fun _ => rfl) hyz hf⟩,
+       fun ⟨_, hxy, hf⟩ =>
+        ⟨fun p => match p with | .inl a => z a | .inr e => Empty.elim e,
+         ⟨f.ext_congr (univ_fn_eq_symm hxy) (fun _ => rfl) hf, fun e => Empty.elim e⟩, fun _ => rfl⟩⟩
+    pentagon := fun _ _ _ _ x z =>
+      ⟨fun ⟨_, h1, h2⟩ =>
+        ⟨univSumAppend (fun q => x (.inl (sumAssocBwd q))) (univSumRight x),
+         ⟨fun q => by cases q with | inl a => rfl | inr bd => cases bd <;> rfl, fun _ => rfl⟩,
+         ⟨fun r => match r with
+            | .inl a => x (.inl (.inl (.inl a)))
+            | .inr (.inl (.inl b)) => x (.inl (.inl (.inr b)))
+            | .inr (.inl (.inr d)) => x (.inl (.inr d))
+            | .inr (.inr e) => x (.inr e),
+          fun r => by
+            cases r with
+            | inl a => rfl
+            | inr bde => cases bde with | inl bd => cases bd <;> rfl | inr e => rfl,
+          ⟨fun a => (h1 (.inl (.inl a))).trans (h2 (.inl a)),
+           fun s => by
+            cases s with
+            | inl b => exact (h1 (.inl (.inr b))).trans (h2 (.inr (.inl b)))
+            | inr de => cases de with
+              | inl d => exact (h1 (.inr (.inl d))).trans (h2 (.inr (.inr (.inl d))))
+              | inr e => exact (h1 (.inr (.inr e))).trans (h2 (.inr (.inr (.inr e))))⟩⟩⟩,
+       fun ⟨_, ⟨h1L, h1R⟩, _, h2, ⟨h3L, h3R⟩⟩ =>
+        ⟨fun q => match q with
+          | .inl (.inl a) => x (.inl (.inl (.inl a))) | .inl (.inr b) => x (.inl (.inl (.inr b)))
+          | .inr (.inl d) => x (.inl (.inr d)) | .inr (.inr e) => x (.inr e),
+         fun q => by cases q with | inl ab => cases ab <;> rfl | inr de => cases de <;> rfl,
+         fun r => by
+          cases r with
+          | inl a => exact ((h1L (.inl a)).trans (h2 (.inl a))).trans (h3L a)
+          | inr bde => cases bde with
+            | inl b => exact ((h1L (.inr (.inl b))).trans (h2 (.inr (.inl (.inl b))))).trans (h3R (.inl b))
+            | inr de => cases de with
+              | inl d => exact ((h1L (.inr (.inr d))).trans (h2 (.inr (.inl (.inr d))))).trans (h3R (.inr (.inl d)))
+              | inr e => exact ((h1R e).trans (h2 (.inr (.inr e)))).trans (h3R (.inr (.inr e)))⟩⟩
+    triangle := fun _ _ x _ =>
+      ⟨fun ⟨_, h1, ⟨h2L, h2R⟩⟩ =>
+        ⟨fun a => (h1 (.inl a)).trans (h2L a), fun b => (h1 (.inr (.inr b))).trans (h2R b)⟩,
+       fun ⟨hL, hR⟩ =>
+        ⟨fun q => match q with | .inl a => x (.inl (.inl a)) | .inr (.inl e) => Empty.elim e | .inr (.inr b) => x (.inr b),
+         fun q => by cases q with | inl a => rfl | inr eb => cases eb with | inl e => exact Empty.elim e | inr b => rfl,
+         ⟨hL, hR⟩⟩⟩
+    hexagon := fun _ _ _ x z =>
+      ⟨fun ⟨_, h1, _, ⟨hb1, hb2⟩, h3⟩ =>
+        ⟨univSumAppend (fun p => match p with | .inl b => x (.inl (.inr b)) | .inr a => x (.inl (.inl a))) (univSumRight x),
+         ⟨⟨fun _ => rfl, fun _ => rfl⟩, fun _ => rfl⟩,
+         ⟨fun q => match q with | .inl b => x (.inl (.inr b)) | .inr (.inl a) => x (.inl (.inl a)) | .inr (.inr d) => x (.inr d),
+          fun q => by cases q with | inl b => rfl | inr ad => cases ad <;> rfl,
+          ⟨fun b => ((h1 (.inr (.inl b))).trans (hb2 (.inl b))).trans (h3 (.inl b)),
+           ⟨fun a => ((h1 (.inl a)).trans (hb1 a)).trans (h3 (.inr (.inr a))),
+            fun d => ((h1 (.inr (.inr d))).trans (hb2 (.inr d))).trans (h3 (.inr (.inl d)))⟩⟩⟩⟩,
+       fun ⟨_, ⟨⟨hb1, hb2⟩, h1R⟩, _, h2, ⟨h3L, ⟨ha, hd⟩⟩⟩ =>
+        ⟨fun q => match q with | .inl a => x (.inl (.inl a)) | .inr (.inl b) => x (.inl (.inr b)) | .inr (.inr d) => x (.inr d),
+         fun q => by cases q with | inl a => rfl | inr bd => cases bd <;> rfl,
+         ⟨fun q => match q with | .inl (.inl b) => z (.inl b) | .inl (.inr d) => z (.inr (.inl d)) | .inr a => z (.inr (.inr a)),
+          ⟨fun a => (((hb1 a).trans (h2 (.inr (.inl a)))).trans (ha a)),
+           fun bd => match bd with
+            | .inl b => ((hb2 b).trans (h2 (.inl b))).trans (h3L b)
+            | .inr d => ((h1R d).trans (h2 (.inr (.inr d)))).trans (hd d)⟩,
+          fun q => by cases q with | inl b => rfl | inr da => cases da <;> rfl⟩⟩⟩ }
+
 end AxiomaticCircuits

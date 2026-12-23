@@ -1,6 +1,7 @@
 import FieldLean.Categorical
 import FieldLean.UniversalMath
 import FieldLean.HardwareDag
+import FieldLean.ConstructiveTrig
 
 set_option autoImplicit false
 
@@ -8777,6 +8778,39 @@ end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 #print axioms disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle
 #print axioms disc_simultaneous_weil_2jet_nonlinear_bregman_and_onsager_three_fields
 #print axioms disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis
+
+/-- **Continuum-to-Circuit Synthesis (`cos(π) → -1` Half-Wave Scattering Passivity)**:
+    Connects `ConstructiveTrig.cos_pi_tendsto_neg_one` (constructive Taylor convergence
+    of `cos(2·hp)` to `-1` from `sin(hp) → 1`) directly to the algebraic scattering
+    power-conservation identity `|r|^2 + |t|^2 = 1` for a lossless symmetric port where
+    `r = 0, t = -1` (half-wave phase inversion). -/
+theorem disc_continuum_trig_pi_half_wave_scattering_passivity_synthesis
+    {hp : FieldLeanRat}
+    (hsin : TendstoZeroF (fun M => sinTaylor hp M - 1)) :
+    TendstoZeroF (fun M => cosTaylor (2 * hp) M + 1) ∧
+    (∀ r t : FieldLeanRat, r = 0 → t = -1 → sq r + sq t = 1) := by
+  refine ⟨cos_pi_tendsto_neg_one hsin, ?_⟩
+  intro r t hr ht
+  rw [hr, ht]
+  unfold sq
+  rw [mul_zero, zero_add, neg_mul_neg, mul_one]
+
+/-- **Monoidal Open-Port Sliding Interchange Coherence**:
+    Connects `m177_ExtOpenPortSymMonoidalECat K` directly to the universal
+    parallel-series sliding interchange law (`m177_sym_monoidal_sliding_interchange`)
+    across any `[NonOrderedField K]` with zero axioms. -/
+theorem disc_monoidal_open_port_passivity_associator_and_unit_coherence
+    (K : Type u) [NonOrderedField K]
+    {A1 B1 A2 B2 : Nat}
+    (f : (m177_ExtOpenPortECat K).Hom A1 B1)
+    (g : (m177_ExtOpenPortECat K).Hom A2 B2) :
+    let C := m177_ExtOpenPortECat K
+    let M := m177_ExtOpenPortSymMonoidalECat K
+    C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g)) (M.tensorHom f g) ∧
+    C.equiv (C.comp (M.tensorHom (C.id A1) g) (M.tensorHom f (C.id B2))) (M.tensorHom f g) ∧
+    C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g))
+            (C.comp (M.tensorHom (C.id A1) g) (M.tensorHom f (C.id B2))) :=
+  m177_sym_monoidal_sliding_interchange (m177_ExtOpenPortSymMonoidalECat K) f g
 
 end AxiomaticCircuits
 

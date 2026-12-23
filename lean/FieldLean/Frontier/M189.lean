@@ -14530,6 +14530,97 @@ def m189g_obrienSavarinoPi {F : Type u} [OrderedField F] (y1 y2 y3 : F) : m189g_
   R_pi := -(sq y3 / (y2 * sq y2))
   C_far := sq y2 / y3
 
+/-- Exact 3-moment admittance tuple `(y1, y2, y3)` of a driving-point RC ladder
+    `Y_in(s) = y1 * s + y2 * s^2 + y3 * s^3 + O(s^4)`. -/
+structure m189g_SpefMoments (F : Type u) where
+  y1 : F
+  y2 : F
+  y3 : F
+
+/-- Prepending a series resistance `r` and shunt capacitance `c` onto a downstream admittance
+    `(y1, y2, y3)` transforms `Y(s)` to `c*s + Y(s)/(1 + r*Y(s))`, yielding the exact closed-form
+    Taylor moment recurrence:
+    - `y1' = c + y1`
+    - `y2' = y2 - r * y1^2`
+    - `y3' = y3 - 2 * r * y1 * y2 + r^2 * y1^3`. -/
+def m189g_spefStepRC {F : Type u} [OrderedField F] (r c : F) (m : m189g_SpefMoments F) :
+    m189g_SpefMoments F where
+  y1 := c + m.y1
+  y2 := m.y2 - r * sq m.y1
+  y3 := m.y3 - (m.y1 * m.y2 + m.y1 * m.y2) * r + sq r * (m.y1 * sq m.y1)
+
+/-- Recursive extraction of the first 3 driving-point admittance moments directly from an
+    `N`-segment `m189g_SpefDNet` RC ladder (starting at the open-circuit far end `Y = 0` and
+    stepping backward toward the driver shunt `c_drv`). -/
+def m189g_spefLadderMoments {F : Type u} [OrderedField F] :
+    (k : Nat) → (Fin k → F) → (Fin k → F) → m189g_SpefMoments F
+  | 0, _, _ => { y1 := 0, y2 := 0, y3 := 0 }
+  | k + 1, r, c =>
+    let tail := m189g_spefLadderMoments k
+      (fun i => r ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+      (fun i => c ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+    m189g_spefStepRC (r ⟨0, Nat.zero_lt_succ k⟩) (c ⟨0, Nat.zero_lt_succ k⟩) tail
+
+/-- Top-level IEEE 1481 `SPEF` `*D_NET` moment extractor including the driver pin capacitance `c_drv`. -/
+def m189g_spefExtractedMoments {F : Type u} [OrderedField F] {N : Nat}
+    (net : m189g_SpefDNet F N) : m189g_SpefMoments F :=
+  let m := m189g_spefLadderMoments N net.r_seg net.c_seg
+  { y1 := net.c_drv + m.y1, y2 := m.y2, y3 := m.y3 }
+
+/-- Direct end-to-end IEEE 1481 `SPEF` `*D_NET` → O'Brien–Savarino driving-point $\Pi$-model reduction
+    (eliminating any disconnected raw `(y1, y2, y3)` inputs). -/
+def m189g_spefToPiModel {F : Type u} [OrderedField F] {N : Nat}
+    (net : m189g_SpefDNet F N) : m189g_SpefPiModel F :=
+  let m := m189g_spefExtractedMoments net
+  m189g_obrienSavarinoPi m.y1 m.y2 m.y3
+
+private theorem p189g_finSum_head {F : Type u} [OrderedField F] :
+    ∀ (k : Nat) (f : Fin (k + 1) → F),
+      finSum (k + 1) f = f ⟨0, Nat.zero_lt_succ k⟩ +
+        finSum k (fun i => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+  | 0, f => by
+    show (0 : F) + f ⟨0, Nat.zero_lt_succ 0⟩ = f ⟨0, Nat.zero_lt_succ 0⟩ + 0
+    rw [zero_add, add_zero]
+  | k + 1, f => by
+    show finSum (k + 1) (fun i => f (castSuccFin i)) + f (lastFin (k + 1)) =
+      f ⟨0, Nat.zero_lt_succ (k + 1)⟩ +
+        (finSum k (fun i => f (castSuccFin ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)) + f (lastFin (k + 1)))
+    rw [p189g_finSum_head k (fun i => f (castSuccFin i)), add_assoc]
+    rfl
+
+private theorem p189g_spefLadder_y1_eq_finSum {F : Type u} [OrderedField F] :
+    ∀ (k : Nat) (r c : Fin k → F),
+      (m189g_spefLadderMoments k r c).y1 = finSum k c
+  | 0, _, _ => rfl
+  | k + 1, r, c => by
+    show c ⟨0, Nat.zero_lt_succ k⟩ +
+        (m189g_spefLadderMoments k
+          (fun i => r ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+          (fun i => c ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)).y1 = finSum (k + 1) c
+    rw [p189g_spefLadder_y1_eq_finSum k]
+    exact (p189g_finSum_head k c).symm
+
+/-- **Exact 1st-Moment Capacitance Conservation**: the recursively extracted first admittance moment
+    `y1` of any `N`-segment `m189g_SpefDNet` equals its exact total capacitance `m189g_spefTotalCap net`
+    (zero axioms). -/
+theorem m189g_spefMoment1_eq_totalCap {F : Type u} [OrderedField F] {N : Nat}
+    (net : m189g_SpefDNet F N) :
+    (m189g_spefExtractedMoments net).y1 = m189g_spefTotalCap net := by
+  unfold m189g_spefExtractedMoments m189g_spefTotalCap
+  dsimp only
+  rw [p189g_spefLadder_y1_eq_finSum]
+
+/-- **Exact 1-Segment SPEF Extraction Consistency**: extracting moments directly from a 1-segment
+    `m189g_SpefDNet` `(c_drv = C0, r_seg = [Rw], c_seg = [Cw])` reproduces the exact canonical
+    moments `(C0 + Cw, -(Rw * Cw^2), Rw^2 * Cw^3)` (with `Cw` at the far end of `Rw`). -/
+theorem m189g_spefMoments_1seg_exact {F : Type u} [OrderedField F] (C0 Rw Cw : F) :
+    let m := m189g_spefStepRC Rw C0 { y1 := Cw, y2 := 0, y3 := 0 }
+    m.y1 = C0 + Cw ∧ m.y2 = -(Rw * sq Cw) ∧ m.y3 = sq Rw * (Cw * sq Cw) := by
+  dsimp [m189g_spefStepRC]
+  refine ⟨rfl, ?_, ?_⟩
+  · rw [sub_eq_add_neg, zero_add]
+  · rw [mul_zero, add_zero, zero_mul, sub_eq_add_neg, zero_add, neg_zero, zero_add]
+
 /-- First three driving-point Taylor admittance moments `(m1, m2, m3)` of a $\Pi$-model `(C_near, R_pi, C_far)`:
     `Y_pi(s) = (C_near + C_far) s + (-R_pi * C_far^2) s^2 + (R_pi^2 * C_far^3) s^3 + ...`. -/
 def m189g_piMoment1 {F : Type u} [OrderedField F] (pi : m189g_SpefPiModel F) : F :=

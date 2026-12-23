@@ -12009,6 +12009,10 @@ Unifies Wave 11 (`M137–M152`) across five cross-domain structural pillars:
 ================================================================================
 -/
 
+/-! Note (Wave-5 audit): Finite-field `GF5` synthesis checks use the 4-point
+    Walsh–Hadamard / discrete number-theoretic transform (NTT) orthogonality on
+    `𝔽₅` (`ω = 2`, `ω⁴ = 1`, `4⁻¹ = 4`) as an algebraic ring witness, not an
+    analytic complex FFT or physical continuum proof. -/
 section M152Wave11SixteenRealmMasterSynthesisModule
 
 def m152_natF {F : Type u} [OrderedField F] : Nat → F

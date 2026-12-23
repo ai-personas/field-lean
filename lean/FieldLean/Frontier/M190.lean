@@ -954,7 +954,7 @@ theorem m190_s01_gf5_kramers_helical_zero_backscatter_witness
 /-! ### 4. Spacetime-Modulated Travelling-Wave Fresnel Drag & Magnet-Free Luminescence Diode -/
 
 private theorem m190_s01_ring_sub_eq_add_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add a (C.neg b) = C.add a (C.neg b) := rfl
+    C.sub a b = C.add a (C.neg b) := C.sub_def a b
 
 private theorem m190_s01_ring_neg_add_distrib {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
@@ -9167,7 +9167,7 @@ end M190_JanusRadiativeCoHarvestersColdDampingAndOrbitalTethers
 
 
 /-! ### M190_ParametricExcitonFunnelsFibonacciBraggAndBezoutians
-    SU(1,1) Parametric Singlet-Fission & Kerr Subharmonic Pair Protection, Wilczek-Zee Dark-State STIRAP Exciton Funnels, Inverse-Square Multi-Junction Auger Dilution, PT-Symmetric Window Solar Transfer, Fibonacci Kohmoto Bragg Reflectors & Bezoutian Pole-Separation Certificates. -/
+    SU(1,1) Parametric Singlet-Fission & Kerr Subharmonic Pair Protection, 3-Site Tripod Hamiltonian Dark-State Kernel Identities, Inverse-Square Multi-Junction Auger Dilution, PT-Symmetric Window Solar Transfer, Fibonacci Kohmoto Bragg Reflectors & Bezoutian Pole-Separation Certificates. -/
 section M190_ParametricExcitonFunnelsFibonacciBraggAndBezoutians
 
 set_option autoImplicit false
@@ -9756,7 +9756,7 @@ theorem m190_s06_gf5_nontrivial_su11_bogoliubov_witness :
 #print axioms m190_s06_gf5_nontrivial_su11_bogoliubov_witness
 
 
-/-! ### Wilczek-Zee Dark-State STIRAP Exciton Funnel (`Donor-Bridge-Acceptor`) -/
+/-! ### 3-Site Tripod Hamiltonian Dark-State Kernel Identity -/
 
 /-- **Sequential Bright-Intermediate Förster Loss No-Go**:
     In a sequential 3-level `Donor -> Bright_Bridge -> Acceptor` cascade with bridge loss rate
@@ -9789,7 +9789,7 @@ def m190_s06_ringTripodApply {R : Type u} (C : m177_CommRingCore R)
    C.add (C.add (C.mul Ω_P x1) (C.mul loss2 x2)) (C.mul Ω_S x3),
    C.mul Ω_S x2)
 
-/-- **Wilczek-Zee Dark-State STIRAP Exciton Funnel (`Donor-Bridge-Acceptor`)**:
+/-- **3-Site Tripod Hamiltonian Dark-State Kernel Identity**:
     Over ANY commutative ring `C : m177_CommRingCore R` (`OrderedField F`, `ComplexExt F`, `GF5`):
     1. The adiabatic dark eigenstate `ψ_dark = (Ω_S, 0, -Ω_P)` has identically ZERO bridge
        amplitude (`ψ_dark.2.1 = C.zero`) and satisfies `H * ψ_dark = (0, 0, 0)` for ALL
@@ -9803,7 +9803,8 @@ theorem m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
     let hψ := m190_s06_ringTripodApply C Ω_P Ω_S loss2 ψ_dark.1 ψ_dark.2.1 ψ_dark.2.2
     (ψ_dark.2.1 = C.zero) ∧
     (hψ = (C.zero, C.zero, C.zero)) ∧
-    ((C.zero, C.zero, C.neg C.one) = (C.zero, C.zero, C.neg C.one)) := by
+    (m190_s06_ringTripodApply C C.one C.zero loss2 C.zero C.zero (C.neg C.one) =
+      (C.zero, C.zero, C.zero)) := by
   have hmul0 : ∀ a : R, C.mul a C.zero = C.zero := by
     intro a
     have h1 : C.add (C.mul a C.zero) C.zero = C.add (C.mul a C.zero) (C.mul a C.zero) := by
@@ -9832,7 +9833,7 @@ theorem m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
       (C.zero, C.zero, C.zero) := by
     unfold m190_s06_ringTripodApply
     rw [hmul0 Ω_P, hmul0 Ω_S, h_mid]
-  exact ⟨rfl, h_out, rfl⟩
+  exact ⟨rfl, h_out, by dsimp [m190_s06_ringTripodApply]; rw [hmul0, hmul0, hmul0, C.mul_comm C.zero (C.neg C.one), hmul0, C.zero_add, C.zero_add]⟩
 
 /-- Multi-system `ComplexExt F` & `GF5` instantiation of the Wilczek-Zee dark-state STIRAP funnel. -/
 theorem m190_s06_wilczek_zee_stirap_complex_and_gf5_lift
@@ -18534,8 +18535,8 @@ private theorem m190_s10_cr_expand_neg_l {R : Type u} (C : m177_CommRingCore R)
       m190_s10_cr_neg_add, m190_s10_cr_neg_add, m190_s10_cr_neg_add]
 
 private theorem m190_s10_cr_perm_abcd_to_abcd {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.add (C.add (C.add a b) c) d = C.add (C.add (C.add a b) c) d := by
-  rfl
+    C.add (C.add (C.add a b) c) d = C.add (C.add a c) (C.add b d) := by
+  rw [C.add_assoc a b c, C.add_comm b c, ← C.add_assoc a c b, C.add_assoc (C.add a c) b d]
 
 private theorem m190_s10_cr_perm_abcd_to_badc {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.add (C.add (C.add a b) c) d = C.add (C.add (C.add b a) d) c := by

@@ -154,6 +154,23 @@ theorem spec_1kw_smps_m187_foundry_signoff
     (m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
   exact ⟨hBase.1, hBase.2.1, ⟨hCreep.1.2.2.1, hCreep.2.1⟩, hSmps.2.2.2.2.2⟩
 
+/-- Concrete unconditional `400V -> 48V`, `1kW` SMPS operating-point signoff over `FieldLeanRat`.
+    Verifies exact turns/duty ratio `48/400 = 3/25`, output current `1000/48 = 125/6 A`,
+    loss budget `P_loss = 40W` (`P_in = 1040W`), and efficiency `η = 1000/1040 > 95%`. -/
+theorem spec_1kw_smps_concrete_rat_signoff :
+    let vIn : FieldLeanRat := FieldLeanRat.mkRat 400 1 (Nat.succ_pos 0)
+    let vOut : FieldLeanRat := FieldLeanRat.mkRat 48 1 (Nat.succ_pos 0)
+    let pOut : FieldLeanRat := FieldLeanRat.mkRat 1000 1 (Nat.succ_pos 0)
+    let pLoss : FieldLeanRat := FieldLeanRat.mkRat 40 1 (Nat.succ_pos 0)
+    let pIn : FieldLeanRat := pOut + pLoss
+    vOut / vIn = FieldLeanRat.mkRat 3 25 (Nat.succ_pos 24) ∧
+    pOut / vOut = FieldLeanRat.mkRat 125 6 (Nat.succ_pos 5) ∧
+    pIn = FieldLeanRat.mkRat 1040 1 (Nat.succ_pos 0) ∧
+    FieldLeanRat.mkRat 95 100 (Nat.succ_pos 99) < pOut / pIn := by
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  change Int.lt (19 * 26) (25 * 20)
+  exact Int.NonNeg.mk 5
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_1kw_smps_consistency_certificate

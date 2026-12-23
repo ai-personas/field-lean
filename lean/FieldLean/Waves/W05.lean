@@ -2224,7 +2224,7 @@ theorem invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_
 
 /-- Absolute value is an even function: `absF (-a) = absF a` (proved purely via `lt_trichotomy`,
     zero `Classical.choice`). -/
-theorem m124_absF_neg [DecidableRel (fun a b : F => a < b)] (a : F) :
+private theorem m124_absF_neg [DecidableRel (fun a b : F => a < b)] (a : F) :
     absF (-a) = absF a := by
   cases OrderedField.lt_trichotomy a 0 with
   | inl hlt =>
@@ -2241,7 +2241,7 @@ theorem m124_absF_neg [DecidableRel (fun a b : F => a < b)] (a : F) :
 
 /-- Multiplicativity of `absF`: `absF (a * b) = absF a * absF b` (proved purely via `lt_trichotomy`,
     zero `Classical.choice`). -/
-theorem m124_absF_mul [DecidableRel (fun a b : F => a < b)] (a b : F) :
+private theorem m124_absF_mul [DecidableRel (fun a b : F => a < b)] (a b : F) :
     absF (a * b) = absF a * absF b := by
   have habs0 : absF (0 : F) = 0 := absF_of_nonneg (le_refl 0)
   cases OrderedField.lt_trichotomy a 0 with

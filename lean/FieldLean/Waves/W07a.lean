@@ -1045,11 +1045,66 @@ theorem m153_apd_switched_cap_conservation_breaking_master_witness
          h_sc_thm.1, h_sc_pow, h_16_pos⟩
 
 
-/-- **Wave-2 Bridge (`m153_unit_gain_iff_universal_adjoint_defect_zero`)**:
-    When all branch gains equal unity (`α_e = 1`), the `M153` gain-incidence
-    bilinear form is identically symmetric and its adjoint defect vanishes for
-    all node potentials `u, v`. -/
-theorem m153_unit_gain_iff_universal_adjoint_defect_zero
+/-- Constructive Kronecker-delta sum over `Fin n` (zero axioms). -/
+private theorem m153_finSum_delta {F : Type u} [OrderedField F] :
+    ∀ {n : Nat} (e0 : Fin n) (c : F),
+      finSum n (fun e : Fin n => if e = e0 then c else (0 : F)) = c
+  | 0, e0, _ => Fin.elim0 e0
+  | n + 1, e0, c => by
+      cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ e0.isLt) with
+      | inr hEqLast =>
+        have he0 : e0 = lastFin n := Fin.ext hEqLast
+        rw [he0]
+        have hprev :
+            finSum n (fun i : Fin n =>
+              if castSuccFin i = lastFin n then c else (0 : F)) = 0 := by
+          have hcongr :
+              finSum n (fun i : Fin n =>
+                if castSuccFin i = lastFin n then c else (0 : F)) =
+              finSum n (fun _ : Fin n => (0 : F)) := by
+            apply finSum_congr
+            intro i
+            have hne : castSuccFin i ≠ lastFin n := fun heq =>
+              Nat.ne_of_lt i.isLt (congrArg (Fin.val : Fin (n + 1) → Nat) heq)
+            exact if_neg hne
+          rw [hcongr]
+          exact finSum_zero n
+        change finSum n (fun i : Fin n =>
+            if castSuccFin i = lastFin n then c else (0 : F)) +
+          (if lastFin n = lastFin n then c else (0 : F)) = c
+        rw [hprev, if_pos rfl, zero_add]
+      | inl hLt =>
+        let e0' : Fin n := ⟨e0.val, hLt⟩
+        have he0 : e0 = castSuccFin e0' := Fin.ext rfl
+        rw [he0]
+        have hlast : (if lastFin n = castSuccFin e0' then c else (0 : F)) = 0 :=
+          if_neg (fun heq => (Nat.ne_of_lt e0'.isLt).symm (congrArg (Fin.val : Fin (n + 1) → Nat) heq))
+        have hprev :
+            finSum n (fun i : Fin n =>
+              if castSuccFin i = castSuccFin e0' then c else (0 : F)) = c := by
+          have hcongr :
+              finSum n (fun i : Fin n =>
+                if castSuccFin i = castSuccFin e0' then c else (0 : F)) =
+              finSum n (fun i : Fin n =>
+                if i = e0' then c else (0 : F)) := by
+            apply finSum_congr
+            intro i
+            cases decEq i e0' with
+            | isTrue h => rw [h, if_pos rfl, if_pos rfl]
+            | isFalse h =>
+              have hne : castSuccFin i ≠ castSuccFin e0' := fun heq =>
+                h (Fin.ext (congrArg (Fin.val : Fin (n + 1) → Nat) heq))
+              rw [if_neg hne, if_neg h]
+          rw [hcongr]
+          exact m153_finSum_delta e0' c
+        change finSum n (fun i : Fin n =>
+            if castSuccFin i = castSuccFin e0' then c else (0 : F)) +
+          (if lastFin n = castSuccFin e0' then c else (0 : F)) = c
+        rw [hprev, hlast, add_zero]
+
+/-- When all branch gains equal unity (`α_e = 1`), the `M153` gain-incidence
+    bilinear form is identically symmetric and its defect vanishes for all `u, v`. -/
+theorem m153_unit_gain_bilinear_symmetric
     {F : Type u} [OrderedField F] {V E : Nat}
     (G : CircuitGraph V E) (alpha g : Fin E → F)
     (hUnit : ∀ e : Fin E, alpha e = 1)
@@ -1068,19 +1123,92 @@ theorem m153_unit_gain_iff_universal_adjoint_defect_zero
         mul_comm (g e * coboundary G v e) (coboundary G u e)]
   rw [hEq, sub_self]
 
+/-- **Wave-5 Bidirectional Characterization (`m153_unit_gain_iff_universal_adjoint_defect_zero`)**:
+    On any loopless graph (`∀ e, G.src e ≠ G.dst e`), branch gains equal unity
+    (`∀ e, alpha e = 1`) **if and only if** the gain-incidence adjoint defect
+    `dot i (fun e => alpha e * coboundary G phi e) - dot i (coboundary G phi)`
+    vanishes for all branch currents `i` and node potentials `phi` (zero axioms). -/
+theorem m153_unit_gain_iff_universal_adjoint_defect_zero
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : CircuitGraph V E) (alpha : Fin E → F)
+    (hLoopless : ∀ e : Fin E, G.src e ≠ G.dst e) :
+    (∀ e : Fin E, alpha e = 1) ↔
+    (∀ (i : Fin E → F) (phi : Fin V → F),
+      dot i (fun e => alpha e * coboundary G phi e) -
+      dot i (coboundary G phi) = 0) := by
+  constructor
+  · intro hUnit i phi
+    have hEq : dot i (fun e => alpha e * coboundary G phi e) =
+        dot i (coboundary G phi) := by
+      unfold dot
+      apply finSum_congr
+      intro e
+      dsimp only
+      rw [hUnit e, one_mul]
+    rw [hEq, sub_self]
+  · intro hAll e0
+    let i0 : Fin E → F := fun e => if e = e0 then (1 : F) else 0
+    let phi0 : Fin V → F := fun v => if v = G.src e0 then (1 : F) else 0
+    have h0 := hAll i0 phi0
+    have hd1 : dot i0 (fun e => alpha e * coboundary G phi0 e) = alpha e0 := by
+      unfold dot
+      have hcongr :
+          finSum E (fun e : Fin E => i0 e * (alpha e * coboundary G phi0 e)) =
+          finSum E (fun e : Fin E => if e = e0 then alpha e0 else (0 : F)) := by
+        apply finSum_congr
+        intro e
+        cases decEq e e0 with
+        | isTrue h =>
+          rw [h]
+          dsimp only [i0]
+          unfold coboundary
+          rw [if_pos rfl, if_pos rfl, one_mul]
+          have hpSrc : phi0 (G.src e0) = 1 := if_pos rfl
+          have hpDst : phi0 (G.dst e0) = 0 := if_neg (hLoopless e0).symm
+          rw [hpSrc, hpDst, sub_zero, mul_one]
+        | isFalse h =>
+          dsimp only [i0]
+          rw [if_neg h, zero_mul, if_neg h]
+      rw [hcongr]
+      exact m153_finSum_delta e0 (alpha e0)
+    have hd2 : dot i0 (coboundary G phi0) = 1 := by
+      unfold dot
+      have hcongr :
+          finSum E (fun e : Fin E => i0 e * coboundary G phi0 e) =
+          finSum E (fun e : Fin E => if e = e0 then (1 : F) else (0 : F)) := by
+        apply finSum_congr
+        intro e
+        cases decEq e e0 with
+        | isTrue h =>
+          rw [h]
+          dsimp only [i0]
+          unfold coboundary
+          rw [if_pos rfl, one_mul]
+          have hpSrc : phi0 (G.src e0) = 1 := if_pos rfl
+          have hpDst : phi0 (G.dst e0) = 0 := if_neg (hLoopless e0).symm
+          rw [hpSrc, hpDst, sub_zero]
+        | isFalse h =>
+          dsimp only [i0]
+          rw [if_neg h, zero_mul]
+      rw [hcongr]
+      exact m153_finSum_delta e0 1
+    rw [hd1, hd2] at h0
+    exact sub_eq_zero_iff.mp h0
+
+#print axioms m153_unit_gain_bilinear_symmetric
 #print axioms m153_unit_gain_iff_universal_adjoint_defect_zero
 
 end M153GainIncidenceAndDualGraphTellegenBreakingModule
 
 /-!
 ================================================================================
-MODULE M154: DE RHAM COCHAIN TORSION (`∂₁ ∘ ∂₂* ≠ 0`) & OPEN-BOUNDARY STOKES
+MODULE M154: FINITE COCHAIN TORSION (`∂₁ ∘ ∂₂* ≠ 0`) & OPEN-BOUNDARY STOKES
 APERTURE DEFECTS — OPEN-BOUNDARY CHARGE CONTINUITY & POYNTING BALANCE DEFECTS
 ================================================================================
 Constructed strictly bottom-up from finite cellular cochain incidence matrices,
-open-aperture Stokes boundary traces, Proca-London gauge-mass / tunnel-leakage
-channels, and Silver-Müller radiative wave ports over an arbitrary `OrderedField F`
-(`Init`-only, zero external imports, zero `simp`, zero `funext`, zero `decide`,
+open-aperture Stokes boundary traces, and linear mass/leakage boundary channels
+over an arbitrary `OrderedField F` (discrete algebraic cochain-defect model;
+`Init`-only, zero external imports, zero `simp`, zero `funext`, zero `decide`,
 zero `propext`, zero `Quot.sound`, zero `Classical.choice`, zero `sorryAx`,
 zero custom `axiom`, zero new `OfNat` instances, and zero postulated conservation
 or No-Go decrees).

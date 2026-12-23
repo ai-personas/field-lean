@@ -8,6 +8,16 @@ import FieldLean.Frontier.M184
 import FieldLean.Frontier.M185Part1
 import FieldLean.Frontier.M185
 import FieldLean.BottomUpDerivations
+import FieldLean.ConstructiveAnalysisExp
+import FieldLean.ConstructiveTrig
+import FieldLean.ConstructiveCalculus
+import FieldLean.CanonicalEquivalence
+import FieldLean.UniversalMath
+import FieldLean.HardwareSerialization
+import FieldLean.Frontier.M188
+import FieldLean.Frontier.M189
+import FieldLean.Frontier.M191
+import FieldLean.Frontier.M192
 
 set_option autoImplicit false
 
@@ -430,3 +440,51 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
 #print axioms AxiomaticCircuits.frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
 #print axioms AxiomaticCircuits.frontier_m178_to_m185_complete_axiom_audit_witness
+
+-- === Bottom-Up Flagship Audits: Continuum & Calculus ===
+#print axioms AxiomaticCircuits.ftc_constructive
+#print axioms AxiomaticCircuits.realExp_add
+#check @AxiomaticCircuits.realTanh
+#print axioms AxiomaticCircuits.realTanh_zero
+#print axioms AxiomaticCircuits.realTanh_strict_mono
+#print axioms AxiomaticCircuits.realShockleyCurrent_is_diode
+#print axioms AxiomaticCircuits.realCos_pi_neg_one
+#print axioms AxiomaticCircuits.realSin_pi_zero
+#print axioms AxiomaticCircuits.realJosephsonTrigLaw_witness
+#check @AxiomaticCircuits.realLn
+#print axioms AxiomaticCircuits.realLn_one
+#print axioms AxiomaticCircuits.realLn_two_gt_half
+#print axioms AxiomaticCircuits.realLn_scale_integral
+#check @AxiomaticCircuits.boltzmannEntropy
+#print axioms AxiomaticCircuits.real_tellegen_kcl_zero
+
+-- === Bottom-Up Flagship Audits: Categorical & Cohomology ===
+#check @AxiomaticCircuits.CoherentSymMonoidalECat
+#print axioms AxiomaticCircuits.kelly_left_unitor_unit_eq_right_unitor_unit
+#print axioms AxiomaticCircuits.hochschild_d2_d1_zero
+#print axioms AxiomaticCircuits.hochschild_deformation_assoc_iff_2cocycle
+#check @AxiomaticCircuits.UnivOpenRelCoherentSymMonoidal
+#check @AxiomaticCircuits.m185_PendrySL2Cat
+#check @AxiomaticCircuits.m185_pendryDetFunctor
+
+-- === Bottom-Up Flagship Audits: Verified Foundry & RV32I ===
+#print axioms AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip
+#print axioms AxiomaticCircuits.VerifiedFoundry.gerber_rs274x_roundtrip
+#print axioms AxiomaticCircuits.VerifiedFoundry.demo_gdsii_decoded_lvs_exact_recovery
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_branch
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_jal
+#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_pairwise_disjoint
+#print axioms AxiomaticCircuits.m189g_spefMoment1_eq_totalCap
+#print axioms AxiomaticCircuits.m189g_spefMoments_1seg_exact
+
+-- === Bottom-Up Flagship Audits: Topology, 24-Cell, PG(2,3), Haah Torus & Desalination ===
+#print axioms AxiomaticCircuits.W1A7.rp2_H1_order2_torsion
+#print axioms AxiomaticCircuits.W1A7.cell24_H2_inner_product
+#print axioms AxiomaticCircuits.W1A7.cell24_vertex_count
+#print axioms AxiomaticCircuits.W1A7.cell24_edge_count
+#print axioms AxiomaticCircuits.W1A7.pg23_num_points
+#print axioms AxiomaticCircuits.W1A7.pg23_every_line_has_4_points
+#print axioms AxiomaticCircuits.W1A7.pg23_unique_line_through_pair
+#print axioms AxiomaticCircuits.W1A7.haah_torus_commutativity_all_L
+#print axioms AxiomaticCircuits.m178_donnan_strict_coion_exclusion_and_counterion_enrichment
+#print axioms AxiomaticCircuits.m182_donnan_strict_coion_exclusion_and_counterion_enrichment

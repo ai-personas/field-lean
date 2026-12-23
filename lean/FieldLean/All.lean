@@ -1,5 +1,6 @@
 import FieldLean.Core
 import FieldLean.Categorical
+import FieldLean.AlgebraStd
 import FieldLean.UniversalMath
 import FieldLean.Waves.W01
 import FieldLean.Waves.W02
@@ -39,6 +40,7 @@ import FieldLean.AlgebraicReal
 import FieldLean.ConstructiveReal
 import FieldLean.ConstructiveAnalysisExp
 import FieldLean.ConstructiveTrig
+import FieldLean.ConstructiveCalculus
 import FieldLean.BottomUpDerivations
 import FieldLean.HardwareSerialization
 import FieldLean.FrontierAxiomAudit
@@ -896,5 +898,37 @@ theorem field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
           pi_enclosure_endpoints⟩⟩
 
 #print axioms field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
+
+
+/-- Bottom-up cross-module synthesis connecting `Waves/W03.lean` (`m84_derived_branch_first_law_step`,
+    `invented_m84_*`) and `ConstructiveCalculus.lean` (`realLn_one`) with zero axioms. -/
+theorem field_lean_all_m84_branch_and_continuum_calculus_synthesis
+    {F : Type u} [OrderedField F] (b : M84BranchState F) :
+    (((m84TotalStored1 (m84StepFromBranches b) - m84TotalStored0 (m84StepFromBranches b)) +
+        m84TotalOutputAndHeat (m84StepFromBranches b) =
+      m84TotalInputExergy (m84StepFromBranches b)) ∧
+     (sq ((4 + 1 : F) / 3) - sq ((4 : F) / 3) = 1 ∧
+      sq (((4 + 1 : F) / 3) - ((4 : F) / 3)) < 1) ∧
+     realLn realOne (realLe_refl realOne) ≈ᵣ realZero) :=
+  ⟨m84_derived_branch_first_law_step b,
+   (invented_m84_constructive_multidomain_consistency_rational_witness (F := F)).1,
+   realLn_one⟩
+
+-- Bottom-up verified flagship checks across continuum, topology, and foundry modules (0 axioms)
+#check @AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip
+#check @AxiomaticCircuits.VerifiedFoundry.gerber_rs274x_roundtrip
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_branch
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_jal
+#check @AxiomaticCircuits.W1A7.rp2_H1_order2_torsion
+#check @AxiomaticCircuits.W1A7.cell24_edge_count
+#check @AxiomaticCircuits.W1A7.haah_torus_commutativity_all_L
+#check @AxiomaticCircuits.ftc_constructive
+#check @AxiomaticCircuits.realCos_pi_neg_one
+#check @AxiomaticCircuits.realSin_pi_zero
+#check @AxiomaticCircuits.realJosephsonTrigLaw_witness
+#check @AxiomaticCircuits.hochschild_deformation_assoc_iff_2cocycle
+#check @AxiomaticCircuits.truncCubic_not_2coboundary
+#check @AxiomaticCircuits.m188_assignLeftEdgeTracks_pairwise_disjoint
+#check @AxiomaticCircuits.m189g_spefMoment1_eq_totalCap
 
 end AxiomaticCircuits

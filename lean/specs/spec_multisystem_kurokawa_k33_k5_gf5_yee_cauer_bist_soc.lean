@@ -1664,4 +1664,141 @@ end MultiSystemKurokawaK33K5Gf5YeeCauerBistSocSpec
 #print axioms spec14_graph_lowered_rf_foundry_compilation_certificate
 #print axioms spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
 
+/-! ## Concrete `FieldLeanRat` Kurokawa / Kuratowski / Yee / Cauer / STA Closure (`Spec 14`) -/
+
+/-- Stage-wise maximum combinational delays (ps) for `Spec 14` (`100 MHz` RF control plane,
+    `10000 ps` period): `1900 + 1700 + 1500 + 1100 = 6200 ps`. -/
+def spec14_stage_dmax : Nat → FieldLeanRat
+  | 0 => M189SyncMixedSocSpecs.qNat 1900
+  | 1 => M189SyncMixedSocSpecs.qNat 1700
+  | 2 => M189SyncMixedSocSpecs.qNat 1500
+  | _ => M189SyncMixedSocSpecs.qNat 1100
+
+/-- Stage-wise minimum combinational delays (ps) for `Spec 14`: `200 + 180 + 150 + 120 = 650 ps`. -/
+def spec14_stage_dmin : Nat → FieldLeanRat
+  | 0 => M189SyncMixedSocSpecs.qNat 200
+  | 1 => M189SyncMixedSocSpecs.qNat 180
+  | 2 => M189SyncMixedSocSpecs.qNat 150
+  | _ => M189SyncMixedSocSpecs.qNat 120
+
+/-- Concrete `4`-stage `FieldLeanRat` STA timing DAG for `Spec 14`. -/
+def spec14_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+  M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
+    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+    (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+    (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90)
+
+/-- Concrete `Spec 14` multi-domain certificate:
+    - Kurokawa matched (`Z = Z0 → Γ = 0`) vs. mismatched (`Z = 3·Z0 → |Γ|² = 1/4 < 1`),
+    - Kuratowski non-planarity Euler bounds: `K_5` (`E=10 > 3V-6=9`) & `K_{3,3}` (`E=9 > 2V-4=8`),
+    - Unconditional 3D unit-cube Yee discrete `div(curl) = 0` identity,
+    - 2-section Cauer RC BIST lower/upper bound `7/2 < 4`,
+    - Concrete STA closure: setup slack = `3410 ps > 0`, hold slack = `480 ps > 0`. -/
+theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
+    (f0 f1 f2 f3 f4 f5 : FieldLeanRat) :
+    let G := spec14_concrete_sta_dag
+    let p := M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
+               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+               (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+               (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)
+    let combMax := m189c_pathCombDelayMax G p
+    let combMin := m189c_pathCombDelayMin G p
+    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
+    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
+    let gamma_match := (M189SyncMixedSocSpecs.qNat 50 - M189SyncMixedSocSpecs.qNat 50) /
+                       (M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 50)
+    let gamma_mis := (M189SyncMixedSocSpecs.qNat 150 - M189SyncMixedSocSpecs.qNat 50) /
+                     (M189SyncMixedSocSpecs.qNat 150 + M189SyncMixedSocSpecs.qNat 50)
+    let cube_div_curl :=
+      ((f0 - f1) + (f2 - f3) + (f4 - f5)) + ((f1 - f0) + (f3 - f2) + (f5 - f4))
+    let cauer_2sec := M189SyncMixedSocSpecs.qNat 2 + M189SyncMixedSocSpecs.qMk 3 2 (Nat.zero_lt_succ 1)
+    (gamma_match = M189SyncMixedSocSpecs.qNat 0 ∧
+     sq gamma_mis = M189SyncMixedSocSpecs.qMk 1 4 (Nat.zero_lt_succ 3) ∧
+     sq gamma_mis < M189SyncMixedSocSpecs.qNat 1) ∧
+    (3 * 5 - 6 < 10 ∧ 2 * 6 - 4 < 9) ∧
+    (cube_div_curl = 0) ∧
+    (cauer_2sec = M189SyncMixedSocSpecs.qMk 7 2 (Nat.zero_lt_succ 1) ∧ cauer_2sec < M189SyncMixedSocSpecs.qNat 4) ∧
+    (combMax = M189SyncMixedSocSpecs.qNat 6200 ∧
+     combMin = M189SyncMixedSocSpecs.qNat 650 ∧
+     setupSlack = M189SyncMixedSocSpecs.qNat 3410 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
+     holdSlack = M189SyncMixedSocSpecs.qNat 480 ∧ M189SyncMixedSocSpecs.qNat 0 < holdSlack) := by
+  dsimp only [spec14_concrete_sta_dag]
+  have hmax : m189c_pathCombDelayMax
+      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90))
+      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)) =
+      M189SyncMixedSocSpecs.qNat 6200 := by
+    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMax]
+    rfl
+  have hmin : m189c_pathCombDelayMin
+      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90))
+      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec14_stage_dmax spec14_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 10000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)) =
+      M189SyncMixedSocSpecs.qNat 650 := by
+    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMin]
+    rfl
+  have h_yee :
+      ((f0 - f1) + (f2 - f3) + (f4 - f5)) + ((f1 - f0) + (f3 - f2) + (f5 - f4)) = 0 := by
+    have hneg : ∀ a b : FieldLeanRat, (a - b) + (b - a) = 0 := by
+      intro a b
+      calc (a - b) + (b - a)
+        _ = (a + (-b)) + ((-a) + b) := by
+            rw [sub_eq_add_neg a b, sub_eq_add_neg b a, add_comm b (-a)]
+        _ = (a + (-a)) + ((-b) + b) := add_add_add_comm a (-b) (-a) b
+        _ = 0 + 0 := by rw [add_neg_cancel a, neg_add_cancel b]
+        _ = 0 := add_zero 0
+    calc ((f0 - f1) + (f2 - f3) + (f4 - f5)) + ((f1 - f0) + (f3 - f2) + (f5 - f4))
+      _ = (((f0 - f1) + (f2 - f3)) + ((f1 - f0) + (f3 - f2))) + ((f4 - f5) + (f5 - f4)) :=
+          add_add_add_comm ((f0 - f1) + (f2 - f3)) (f4 - f5) ((f1 - f0) + (f3 - f2)) (f5 - f4)
+      _ = (((f0 - f1) + (f1 - f0)) + ((f2 - f3) + (f3 - f2))) + ((f4 - f5) + (f5 - f4)) := by
+          rw [add_add_add_comm (f0 - f1) (f2 - f3) (f1 - f0) (f3 - f2)]
+      _ = (0 + 0) + 0 := by rw [hneg f0 f1, hneg f2 f3, hneg f4 f5]
+      _ = 0 := by rw [add_zero, add_zero]
+  have hsetup :
+      ((M189SyncMixedSocSpecs.qNat 10000 - M189SyncMixedSocSpecs.qNat 90 -
+          M189SyncMixedSocSpecs.qNat 120) -
+        (M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 6200)) =
+      M189SyncMixedSocSpecs.qNat 3410 := by
+    have h1 : M189SyncMixedSocSpecs.qNat 10000 - M189SyncMixedSocSpecs.qNat 90 =
+        M189SyncMixedSocSpecs.qNat 9910 := rfl
+    have h2 : M189SyncMixedSocSpecs.qNat 9910 - M189SyncMixedSocSpecs.qNat 120 =
+        M189SyncMixedSocSpecs.qNat 9790 := rfl
+    have h3 : M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 6200 =
+        M189SyncMixedSocSpecs.qNat 6380 := rfl
+    rw [h1, h2, h3]; rfl
+  have hhold :
+      ((M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 650) -
+        (M189SyncMixedSocSpecs.qNat 130 + M189SyncMixedSocSpecs.qNat 90)) =
+      M189SyncMixedSocSpecs.qNat 480 := by
+    have h1 : M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 650 =
+        M189SyncMixedSocSpecs.qNat 700 := rfl
+    have h2 : M189SyncMixedSocSpecs.qNat 130 + M189SyncMixedSocSpecs.qNat 90 =
+        M189SyncMixedSocSpecs.qNat 220 := rfl
+    rw [h1, h2]; rfl
+  refine ⟨⟨rfl, rfl, Int.NonNeg.mk _⟩,
+          ⟨Nat.lt_succ_self 9, Nat.lt_succ_self 8⟩,
+          h_yee,
+          ⟨rfl, Int.NonNeg.mk _⟩,
+          ⟨hmax, hmin, ?_, ?_, ?_, ?_⟩⟩
+  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 3409
+  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 479
+
 end AxiomaticCircuits

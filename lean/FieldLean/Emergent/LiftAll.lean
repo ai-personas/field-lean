@@ -21,6 +21,10 @@ UNIFIED 10-SLICE MULTI-CARRIER ORDER-FREE LIFTER ROOT (`FieldLean.Emergent.LiftA
 ================================================================================
 Unifies all 10 parallel lifting modules (`Lift01` through `Lift10`; `190` public
 theorems, `190/190` direct `#print axioms` audits, `61` pruned imports down from `290`).
+Scope note (Wave-5 audit): All polymorphic lifts hold over any `m177_CommRingCore R`
+or `[NonOrderedField K]`, with concrete carrier specializations to `GF5`, `ComplexExt F`,
+`m186d_Jet2 K`, and `m186d_Jet2 GF5` (including genuine Weil 2-jet automatic-differentiation
+Taylor prolongations and the characteristic-5 `ℤ → 𝔽₅` reduction homomorphism below).
 Provides explicit order-forgetting bridges (`lift_orderedFieldToCommRingCore`,
 `lift_orderedFieldToNonOrderedField`) recovering `[OrderedField F]` identities while
 simultaneously instantiating across `[NonOrderedField K]`, `GF5`, `ComplexExt F`,
@@ -228,5 +232,177 @@ theorem lift_all_cots_stock_multi_carrier_bridge
   rw [lift_ring_zero_mul, (univNoFToCommRingCore (ComplexExt F)).add_zero]
 
 #print axioms AxiomaticCircuits.lift_all_cots_stock_multi_carrier_bridge
+
+
+-- Wave-5 Non-Trivial Weil 2-Jet AD Taylor & GF5 Characteristic-5 Reduction Lifts
+
+-- Structural Nat -> GF5 and Int -> GF5 ring reduction homomorphisms (no omega/Nat.add_mod)
+def lift_natToGF5 : Nat → GF5
+  | 0 => GF5.z0
+  | Nat.succ n => GF5.add (lift_natToGF5 n) GF5.z1
+
+def lift_intToGF5 : Int → GF5
+  | Int.ofNat n => lift_natToGF5 n
+  | Int.negSucc n => GF5.neg (lift_natToGF5 (Nat.succ n))
+
+private theorem lift_gf5_add_assoc (a b c : GF5) :
+    GF5.add (GF5.add a b) c = GF5.add a (GF5.add b c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+private theorem lift_gf5_add_zero (a : GF5) : GF5.add a GF5.z0 = a := by
+  cases a <;> rfl
+
+private theorem lift_gf5_mul_add (a b c : GF5) :
+    GF5.mul a (GF5.add b c) = GF5.add (GF5.mul a b) (GF5.mul a c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+private theorem lift_gf5_mul_one (a : GF5) : GF5.mul a GF5.z1 = a := by
+  cases a <;> rfl
+
+private theorem lift_gf5_mul_zero (a : GF5) : GF5.mul a GF5.z0 = GF5.z0 := by
+  cases a <;> rfl
+
+private theorem lift_natToGF5_add (m n : Nat) :
+    lift_natToGF5 (m + n) = GF5.add (lift_natToGF5 m) (lift_natToGF5 n) := by
+  induction n with
+  | zero => rw [Nat.add_zero, lift_natToGF5, lift_gf5_add_zero]
+  | succ k ih =>
+    rw [Nat.add_succ, lift_natToGF5, ih, lift_natToGF5, lift_gf5_add_assoc]
+
+private theorem lift_natToGF5_mul (m n : Nat) :
+    lift_natToGF5 (m * n) = GF5.mul (lift_natToGF5 m) (lift_natToGF5 n) := by
+  induction n with
+  | zero => rw [Nat.mul_zero, lift_natToGF5, lift_gf5_mul_zero]
+  | succ k ih =>
+    rw [Nat.mul_succ, lift_natToGF5_add, ih, lift_natToGF5, lift_gf5_mul_add, lift_gf5_mul_one]
+
+/-- **Genuine Characteristic-5 & `ℤ → 𝔽₅` Reduction Homomorphism**:
+    Proves `5 · x = 0` for all `x : GF5`, `lift_natToGF5` preserves `0, 1, +, *`,
+    and `lift_intToGF5` maps `Int.ofNat 5 ↦ GF5.z0` and preserves negation. -/
+theorem lift_all_gf5_char5_and_int_reduction_hom (x : GF5) (m n : Nat) :
+    (GF5.add (GF5.add (GF5.add (GF5.add x x) x) x) x = GF5.z0) ∧
+    (lift_natToGF5 0 = GF5.z0) ∧
+    (lift_natToGF5 1 = GF5.z1) ∧
+    (lift_natToGF5 (m + n) = GF5.add (lift_natToGF5 m) (lift_natToGF5 n)) ∧
+    (lift_natToGF5 (m * n) = GF5.mul (lift_natToGF5 m) (lift_natToGF5 n)) ∧
+    (lift_intToGF5 (Int.ofNat 5) = GF5.z0) ∧
+    (lift_intToGF5 (Int.negSucc m) = GF5.neg (lift_natToGF5 (Nat.succ m))) := by
+  exact ⟨by cases x <;> rfl, rfl, rfl, lift_natToGF5_add m n, lift_natToGF5_mul m n, rfl, rfl⟩
+
+/-- **Genuine Weil 2-Jet Cubic Conductance Automatic-Differentiation Taylor Lift**:
+    For any cubic polynomial `g(u) = c3·u³ + c2·u² + c1·u + c0` over `[NonOrderedField K]`
+    evaluated on `j = x + v1·ε + v2·ε² ∈ K[ε]/(ε³)`, the output jet equals the exact
+    second-order Taylor prolongation:
+    `⟨g(x), g'(x)·v1, g'(x)·v2 + (1/2)·g''(x)·v1²⟩`. -/
+theorem lift_all_weil2jet_cubic_conductance_ad_taylor
+    {K : Type u} [NonOrderedField K]
+    (c0 c1 c2 c3 : K) (x v1 v2 : K) :
+    let j : m186d_Jet2 K := ⟨x, v1, v2⟩
+    let j2 := m186d_mulJet2 j j
+    let j3 := m186d_mulJet2 j2 j
+    let g_j :=
+      m186d_addJet2
+        (m186d_addJet2
+          (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ j3) (m186d_mulJet2 ⟨c2, 0, 0⟩ j2))
+          (m186d_mulJet2 ⟨c1, 0, 0⟩ j))
+        ⟨c0, 0, 0⟩
+    let gx := ((c3 * (x * x * x) + c2 * (x * x)) + c1 * x) + c0
+    let gpx := ((c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) + (c2 * x + c2 * x)) + c1
+    let half_gppx := (c3 * x + c3 * x + c3 * x) + c2
+    g_j.val = gx ∧
+    g_j.d1 = gpx * v1 ∧
+    g_j.d2 = gpx * v2 + half_gppx * (v1 * v1) := by
+  have hz0 : ∀ a : K, a + 0 = a := fun a => NonOrderedField.add_zero a
+  have h0m : ∀ a : K, (0 : K) * a = 0 := fun a => NonOrderedField.zero_mul a
+  have hadd_assoc : ∀ a b c : K, (a + b) + c = a + (b + c) := fun a b c => NonOrderedField.add_assoc a b c
+  have hadd_comm : ∀ a b : K, a + b = b + a := fun a b => NonOrderedField.add_comm a b
+  have hmul_assoc : ∀ a b c : K, (a * b) * c = a * (b * c) := fun a b c => NonOrderedField.mul_assoc a b c
+  have hmul_comm : ∀ a b : K, a * b = b * a := fun a b => NonOrderedField.mul_comm a b
+  have hmul_add : ∀ a b c : K, a * (b + c) = a * b + a * c := fun a b c => NonOrderedField.mul_add a b c
+  have hadd_mul : ∀ a b c : K, (a + b) * c = a * c + b * c := fun a b c => NonOrderedField.add_mul a b c
+  have hswap : ∀ a b c d : K, (a + b) + (c + d) = (a + c) + (b + d) := fun a b c d => by
+    rw [hadd_assoc a b (c + d), ← hadd_assoc b c d, hadd_comm b c, hadd_assoc c b d, ← hadd_assoc a c (b + d)]
+  refine ⟨rfl, ?_, ?_⟩
+  · unfold m186d_addJet2 m186d_mulJet2
+    dsimp only
+    rw [h0m, h0m, h0m, hz0, hz0, hz0, hz0]
+    have hsq : x * v1 + v1 * x = (x + x) * v1 := by
+      rw [hmul_comm v1 x, ← hadd_mul]
+    have hcube : x * x * v1 + (x * v1 + v1 * x) * x = (x * x + x * x + x * x) * v1 := by
+      rw [hsq, hmul_assoc (x + x) v1 x, hmul_comm v1 x, ← hmul_assoc (x + x) x v1,
+          hadd_mul x x x, ← hadd_mul (x * x) (x * x + x * x) v1,
+          hadd_comm (x * x) (x * x + x * x)]
+    rw [hcube, hsq, ← hmul_assoc c3, ← hmul_assoc c2, ← hadd_mul, ← hadd_mul, hmul_add c3, hmul_add c3, hmul_add c2]
+  · unfold m186d_addJet2 m186d_mulJet2
+    dsimp only
+    rw [h0m, h0m, h0m, h0m, h0m, h0m, hz0, hz0, hz0, hz0, hz0, hz0, hz0]
+    have hsq1 : x * v1 + v1 * x = (x + x) * v1 := by
+      rw [hmul_comm v1 x, ← hadd_mul]
+    have hsq2 : x * v2 + v1 * v1 + v2 * x = (x + x) * v2 + v1 * v1 := by
+      rw [hadd_comm (x * v2 + v1 * v1) (v2 * x), hmul_comm v2 x,
+          ← hadd_assoc (x * v2) (x * v2) (v1 * v1), ← hadd_mul]
+    have hc3_t : x * x * v2 + (x * v1 + v1 * x) * v1 + (x * v2 + v1 * v1 + v2 * x) * x =
+        (x * x + x * x + x * x) * v2 + (x + x + x) * (v1 * v1) := by
+      rw [hsq1, hsq2, hmul_assoc (x + x) v1 v1, hadd_mul ((x + x) * v2) (v1 * v1) x]
+      rw [hmul_assoc (x + x) v2 x, hmul_comm v2 x, ← hmul_assoc (x + x) x v2,
+          hadd_mul x x x, hmul_comm (v1 * v1) x]
+      rw [hswap (x * x * v2) ((x + x) * (v1 * v1)) ((x * x + x * x) * v2) (x * (v1 * v1))]
+      rw [← hadd_mul (x * x) (x * x + x * x) v2, hadd_comm (x * x) (x * x + x * x),
+          ← hadd_mul (x + x) x (v1 * v1)]
+    rw [hc3_t, hsq2, hmul_add c3, hmul_add c2]
+    rw [← hmul_assoc c3, ← hmul_assoc c3, ← hmul_assoc c2]
+    have h31 : c3 * (x * x + x * x + x * x) = c3 * (x * x) + c3 * (x * x) + c3 * (x * x) := by
+      rw [hmul_add c3, hmul_add c3]
+    have h32 : c3 * (x + x + x) = c3 * x + c3 * x + c3 * x := by
+      rw [hmul_add c3, hmul_add c3]
+    have h21 : c2 * (x + x) = c2 * x + c2 * x := hmul_add c2 x x
+    rw [h31, h32, h21]
+    rw [hswap ((c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) * v2) ((c3 * x + c3 * x + c3 * x) * (v1 * v1))
+              ((c2 * x + c2 * x) * v2) (c2 * (v1 * v1))]
+    rw [hadd_assoc (((c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) * v2 + (c2 * x + c2 * x) * v2))
+                   ((c3 * x + c3 * x + c3 * x) * (v1 * v1) + c2 * (v1 * v1)) (c1 * v2)]
+    rw [hadd_comm ((c3 * x + c3 * x + c3 * x) * (v1 * v1) + c2 * (v1 * v1)) (c1 * v2)]
+    rw [← hadd_assoc (((c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) * v2 + (c2 * x + c2 * x) * v2))
+                     (c1 * v2) ((c3 * x + c3 * x + c3 * x) * (v1 * v1) + c2 * (v1 * v1))]
+    rw [← hadd_mul (c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) (c2 * x + c2 * x) v2,
+        ← hadd_mul _ c1 v2,
+        ← hadd_mul (c3 * x + c3 * x + c3 * x) c2 (v1 * v1)]
+
+/-- **Genuine Weil 2-Jet Nonlinear Resistive Power AD Taylor Lift**:
+    For `P(v) = G0·v² + beta·v⁴` evaluated on `j = v + d1·ε + d2·ε² ∈ K[ε]/(ε³)`,
+    verifies exact value and first derivative `P'(v)·d1`. -/
+theorem lift_all_weil2jet_nonlinear_power_ad_taylor
+    {K : Type u} [NonOrderedField K]
+    (G0 beta v d1 d2 : K) :
+    let j : m186d_Jet2 K := ⟨v, d1, d2⟩
+    let j2 := m186d_mulJet2 j j
+    let j4 := m186d_mulJet2 j2 j2
+    let Pj := m186d_addJet2 (m186d_mulJet2 ⟨G0, 0, 0⟩ j2) (m186d_mulJet2 ⟨beta, 0, 0⟩ j4)
+    Pj.val = G0 * (v * v) + beta * ((v * v) * (v * v)) ∧
+    Pj.d1 = (G0 * (v + v) + beta * ((v * v) * (v + v) + (v + v) * (v * v))) * d1 := by
+  have hz0 : ∀ a : K, a + 0 = a := fun a => NonOrderedField.add_zero a
+  have h0m : ∀ a : K, (0 : K) * a = 0 := fun a => NonOrderedField.zero_mul a
+  have hmul_assoc : ∀ a b c : K, (a * b) * c = a * (b * c) := fun a b c => NonOrderedField.mul_assoc a b c
+  have hmul_comm : ∀ a b : K, a * b = b * a := fun a b => NonOrderedField.mul_comm a b
+  have hadd_mul : ∀ a b c : K, (a + b) * c = a * c + b * c := fun a b c => NonOrderedField.add_mul a b c
+  refine ⟨rfl, ?_⟩
+  unfold m186d_addJet2 m186d_mulJet2
+  dsimp only
+  rw [h0m, h0m, hz0, hz0]
+  have hsq : v * d1 + d1 * v = (v + v) * d1 := by
+    rw [hmul_comm d1 v, ← hadd_mul]
+  rw [hsq]
+  rw [← hmul_assoc (v * v) (v + v) d1,
+      hmul_assoc (v + v) d1 (v * v),
+      hmul_comm d1 (v * v),
+      ← hmul_assoc (v + v) (v * v) d1,
+      ← hadd_mul ((v * v) * (v + v)) ((v + v) * (v * v)) d1]
+  rw [← hmul_assoc G0 (v + v) d1,
+      ← hmul_assoc beta ((v * v) * (v + v) + (v + v) * (v * v)) d1,
+      ← hadd_mul]
+
+#print axioms lift_all_gf5_char5_and_int_reduction_hom
+#print axioms lift_all_weil2jet_cubic_conductance_ad_taylor
+#print axioms lift_all_weil2jet_nonlinear_power_ad_taylor
 
 end AxiomaticCircuits

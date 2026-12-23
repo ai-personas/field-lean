@@ -16,6 +16,10 @@ name = "FieldLeanCategorical"
 roots = ["FieldLean.Categorical"]
 
 [[lean_lib]]
+name = "FieldLeanAlgebraStd"
+roots = ["FieldLean.AlgebraStd"]
+
+[[lean_lib]]
 name = "FieldLeanUniversalMath"
 roots = ["FieldLean.UniversalMath"]
 
@@ -76,6 +80,7 @@ roots = [
   "FieldLean.ConstructiveReal",
   "FieldLean.ConstructiveAnalysisExp",
   "FieldLean.ConstructiveTrig",
+  "FieldLean.ConstructiveCalculus",
   "FieldLean.BottomUpDerivations",
   "FieldLean.HardwareSerialization",
   "FieldLean.FrontierAxiomAudit",

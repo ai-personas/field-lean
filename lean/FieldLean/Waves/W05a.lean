@@ -5,7 +5,7 @@ set_option autoImplicit false
 
 namespace AxiomaticCircuits
 
-universe u
+universe u v
 
 /-! ## Module 109: Superinductance-Shunted Fluxonium Graph Topology, `N`-Junction Array `1/N^2` Kerr Dilution, Topological Offset-Charge Gauge Elimination, & Half-Flux Parity Sweet-Spot Theorems (`Init`-Only, Zero `Classical.choice`) -/
 
@@ -1947,11 +1947,13 @@ theorem invented_m110_symmetric_zero_pi_inductance_quadratic_form_exact_diagonal
   rw [hv.1, hv.2, m110_parallelogram_sq_identity m.varphi m.zeta,
       ← mul_assoc (E_L / 2) 2 _, div_mul_cancel E_L two_ne_zero, mul_add]
 
-/-- Operational trigonometric cosine-addition and even-parity axioms over `OrderedField F`. -/
-structure m110_CosSinAdditionLaw (cos sin : F → F) : Prop where
-  cos_even : ∀ x : F, cos (-x) = cos x
-  cos_add  : ∀ a b : F, cos (a + b) = cos a * cos b - sin a * sin b
-  cos_sub  : ∀ a b : F, cos (a - b) = cos a * cos b + sin a * sin b
+/-- Operational trigonometric cosine-addition and even-parity identities over any additive angle
+    carrier `Θ` (e.g., `Θ = Int` for the non-degenerate Pythagorean `(3/5, 4/5)` lattice, or
+    `Θ = F` for general `OrderedField F` Josephson phase coordinates). -/
+structure m110_CosSinAdditionLaw {Θ : Type v} [Add Θ] [Sub Θ] [Neg Θ] (cos sin : Θ → F) : Prop where
+  cos_even : ∀ x : Θ, cos (-x) = cos x
+  cos_add  : ∀ a b : Θ, cos (a + b) = cos a * cos b - sin a * sin b
+  cos_sub  : ∀ a b : Θ, cos (a - b) = cos a * cos b + sin a * sin b
 
 /-- Concrete unit-circle complex rotor (`SO(2)` group element) over any `OrderedField F`. -/
 structure m110_Rotor (F : Type u) [OrderedField F] where
@@ -2059,12 +2061,230 @@ theorem m110_rotor_cosSinAdditionLaw :
   change r1.c * r2.c - r1.s * (-r2.s) = r1.c * r2.c + r1.s * r2.s
   rw [mul_neg, sub_eq_add_neg, neg_neg]
 
-/-- Concrete zero-flux ground-state habitation of `m110_CosSinAdditionLaw` over any `OrderedField F`. -/
-theorem m110_groundState_cosSinAdditionLaw :
-    m110_CosSinAdditionLaw (fun (_ : F) => (1 : F)) (fun (_ : F) => (0 : F)) where
-  cos_even _ := rfl
-  cos_add _ _ := by rw [mul_one, mul_zero, sub_zero]
-  cos_sub _ _ := by rw [mul_one, mul_zero, add_zero]
+/-- Non-degenerate discrete-angle homomorphism trigonometry law over `Int` with `sin 1 ≠ 0`. -/
+structure m110_DiscreteAngleCosSinLaw (cos sin : Int → F) : Prop where
+  cos_zero : cos 0 = 1
+  sin_zero : sin 0 = 0
+  cos_neg  : ∀ n : Int, cos (-n) = cos n
+  sin_neg  : ∀ n : Int, sin (-n) = -sin n
+  cos_add  : ∀ m n : Int, cos (m + n) = cos m * cos n - sin m * sin n
+  sin_add  : ∀ m n : Int, sin (m + n) = sin m * cos n + cos m * sin n
+  pyth     : ∀ n : Int, sq (cos n) + sq (sin n) = 1
+  sin_one_ne_zero : sin 1 ≠ 0
+
+/-- Identity rotor `(1, 0)` on the unit circle. -/
+def m110_rotorOne : m110_Rotor F where
+  c := 1
+  s := 0
+  unit := by unfold sq; rw [mul_one, mul_zero, add_zero]
+
+/-- Natural-number power of an `SO(2)` rotor. -/
+def m110_rotorPowNat (r : m110_Rotor F) : Nat → m110_Rotor F
+  | 0 => m110_rotorOne
+  | n + 1 => m110_rotorMul (m110_rotorPowNat r n) r
+
+/-- Integer power of an `SO(2)` rotor: `n ↦ r^n` (`Int.ofNat n`) and `Int.negSucc n ↦ (r⁻¹)^{n+1}`. -/
+def m110_rotorPowInt (r : m110_Rotor F) : Int → m110_Rotor F
+  | Int.ofNat n => m110_rotorPowNat r n
+  | Int.negSucc n => m110_rotorConj (m110_rotorPowNat r (n + 1))
+
+private theorem m110_rotor_ext {r1 r2 : m110_Rotor F} (hc : r1.c = r2.c) (hs : r1.s = r2.s) :
+    r1 = r2 := by
+  cases r1; cases r2; dsimp only at hc hs; subst hc; subst hs; rfl
+
+private theorem m110_rotorMul_one (r : m110_Rotor F) :
+    m110_rotorMul r m110_rotorOne = r := by
+  apply m110_rotor_ext
+  · change r.c * 1 - r.s * 0 = r.c; rw [mul_one, mul_zero, sub_zero]
+  · change r.s * 1 + r.c * 0 = r.s; rw [mul_one, mul_zero, add_zero]
+
+private theorem m110_one_rotorMul (r : m110_Rotor F) :
+    m110_rotorMul m110_rotorOne r = r := by
+  apply m110_rotor_ext
+  · change 1 * r.c - 0 * r.s = r.c; rw [one_mul, zero_mul, sub_zero]
+  · change 0 * r.c + 1 * r.s = r.s; rw [zero_mul, one_mul, zero_add]
+
+private theorem m110_rotorMul_comm (r1 r2 : m110_Rotor F) :
+    m110_rotorMul r1 r2 = m110_rotorMul r2 r1 := by
+  apply m110_rotor_ext
+  · change r1.c * r2.c - r1.s * r2.s = r2.c * r1.c - r2.s * r1.s
+    rw [mul_comm r1.c r2.c, mul_comm r1.s r2.s]
+  · change r1.s * r2.c + r1.c * r2.s = r2.s * r1.c + r2.c * r1.s
+    rw [mul_comm r1.s r2.c, mul_comm r1.c r2.s, add_comm]
+
+private theorem m110_rotorMul_assoc (r1 r2 r3 : m110_Rotor F) :
+    m110_rotorMul (m110_rotorMul r1 r2) r3 = m110_rotorMul r1 (m110_rotorMul r2 r3) := by
+  apply m110_rotor_ext
+  · change (r1.c * r2.c - r1.s * r2.s) * r3.c - (r1.s * r2.c + r1.c * r2.s) * r3.s =
+           r1.c * (r2.c * r3.c - r2.s * r3.s) - r1.s * (r2.s * r3.c + r2.c * r3.s)
+    rw [sub_mul, add_mul, mul_sub, mul_add,
+        mul_assoc r1.c r2.c r3.c, mul_assoc r1.s r2.s r3.c,
+        mul_assoc r1.s r2.c r3.s, mul_assoc r1.c r2.s r3.s,
+        sub_eq_add_neg, sub_eq_add_neg, neg_add, sub_eq_add_neg, sub_eq_add_neg, neg_add,
+        add_assoc (r1.c * (r2.c * r3.c)), add_assoc (r1.c * (r2.c * r3.c))]
+    apply congrArg (fun z => r1.c * (r2.c * r3.c) + z)
+    rw [add_comm (-(r1.s * (r2.s * r3.c))),
+        add_assoc (-(r1.s * (r2.c * r3.s))) (-(r1.c * (r2.s * r3.s))),
+        add_comm (-(r1.s * (r2.c * r3.s))),
+        ← add_assoc]
+  · change (r1.s * r2.c + r1.c * r2.s) * r3.c + (r1.c * r2.c - r1.s * r2.s) * r3.s =
+           r1.s * (r2.c * r3.c - r2.s * r3.s) + r1.c * (r2.s * r3.c + r2.c * r3.s)
+    rw [add_mul, sub_mul, mul_sub, mul_add,
+        mul_assoc r1.s r2.c r3.c, mul_assoc r1.c r2.s r3.c,
+        mul_assoc r1.c r2.c r3.s, mul_assoc r1.s r2.s r3.s,
+        sub_eq_add_neg, sub_eq_add_neg,
+        add_assoc (r1.s * (r2.c * r3.c)) (r1.c * (r2.s * r3.c)) _,
+        add_assoc (r1.s * (r2.c * r3.c)) (-(r1.s * (r2.s * r3.s))) _]
+    apply congrArg (fun z => r1.s * (r2.c * r3.c) + z)
+    rw [add_comm (r1.c * (r2.c * r3.s)) (-(r1.s * (r2.s * r3.s))),
+        ← add_assoc, add_comm (r1.c * (r2.s * r3.c)) (-(r1.s * (r2.s * r3.s))),
+        add_assoc]
+
+private theorem m110_rotorMul_conj_self (r : m110_Rotor F) :
+    m110_rotorMul r (m110_rotorConj r) = m110_rotorOne := by
+  apply m110_rotor_ext
+  · change r.c * r.c - r.s * (-r.s) = 1
+    rw [mul_neg, sub_eq_add_neg, neg_neg]; exact r.unit
+  · change r.s * r.c + r.c * (-r.s) = 0
+    rw [mul_neg, mul_comm r.s r.c, add_neg_cancel]
+
+private theorem m110_rotorConj_mul (r1 r2 : m110_Rotor F) :
+    m110_rotorConj (m110_rotorMul r1 r2) = m110_rotorMul (m110_rotorConj r1) (m110_rotorConj r2) := by
+  apply m110_rotor_ext
+  · change r1.c * r2.c - r1.s * r2.s = r1.c * r2.c - (-r1.s) * (-r2.s)
+    rw [neg_mul_neg]
+  · change -(r1.s * r2.c + r1.c * r2.s) = (-r1.s) * r2.c + r1.c * (-r2.s)
+    rw [neg_add, neg_mul, mul_neg]
+
+private theorem m110_rotorPowNat_add (r : m110_Rotor F) (m : Nat) : ∀ n : Nat,
+    m110_rotorPowNat r (m + n) = m110_rotorMul (m110_rotorPowNat r m) (m110_rotorPowNat r n)
+  | 0 => (m110_rotorMul_one (m110_rotorPowNat r m)).symm
+  | n + 1 => by
+    show m110_rotorMul (m110_rotorPowNat r (m + n)) r =
+         m110_rotorMul (m110_rotorPowNat r m) (m110_rotorMul (m110_rotorPowNat r n) r)
+    rw [m110_rotorPowNat_add r m n, m110_rotorMul_assoc]
+
+private theorem m110_rotorPowInt_neg (r : m110_Rotor F) (n : Int) :
+    m110_rotorPowInt r (-n) = m110_rotorConj (m110_rotorPowInt r n) := by
+  cases n with
+  | ofNat k =>
+    cases k with
+    | zero => apply m110_rotor_ext <;> (first | rfl | exact neg_zero.symm)
+    | succ k' => rfl
+  | negSucc k =>
+    show m110_rotorPowNat r (k + 1) = m110_rotorConj (m110_rotorConj (m110_rotorPowNat r (k + 1)))
+    apply m110_rotor_ext <;> (first | rfl | exact (neg_neg _).symm)
+
+private theorem m110_subNatNat_eval (r : m110_Rotor F) :
+    ∀ (m n : Nat),
+      m110_rotorPowInt r (Int.subNatNat m n) =
+        m110_rotorMul (m110_rotorPowNat r m) (m110_rotorConj (m110_rotorPowNat r n))
+  | 0, 0 => (m110_rotorMul_conj_self m110_rotorOne).symm
+  | m + 1, 0 => by
+    have hs0 : Int.subNatNat (m + 1) 0 = Int.ofNat (m + 1) := by
+      unfold Int.subNatNat
+      rw [Nat.zero_sub, Nat.sub_zero]
+    rw [hs0]
+    show m110_rotorPowNat r (m + 1) =
+         m110_rotorMul (m110_rotorPowNat r (m + 1)) (m110_rotorConj m110_rotorOne)
+    have hc1 : m110_rotorConj (m110_rotorOne (F := F)) = m110_rotorOne :=
+      m110_rotor_ext rfl neg_zero
+    rw [hc1, m110_rotorMul_one]
+  | 0, n + 1 => by
+    have hs0 : Int.subNatNat 0 (n + 1) = Int.negSucc n := by
+      unfold Int.subNatNat
+      rw [Nat.sub_zero]
+    rw [hs0]
+    show m110_rotorConj (m110_rotorPowNat r (n + 1)) =
+         m110_rotorMul m110_rotorOne (m110_rotorConj (m110_rotorPowNat r (n + 1)))
+    rw [m110_one_rotorMul]
+  | m + 1, n + 1 => by
+    have hsub : Int.subNatNat (m + 1) (n + 1) = Int.subNatNat m n := by
+      unfold Int.subNatNat
+      rw [Nat.succ_sub_succ, Nat.succ_sub_succ]
+    rw [hsub, m110_subNatNat_eval r m n]
+    show m110_rotorMul (m110_rotorPowNat r m) (m110_rotorConj (m110_rotorPowNat r n)) =
+         m110_rotorMul (m110_rotorMul (m110_rotorPowNat r m) r)
+                       (m110_rotorConj (m110_rotorMul (m110_rotorPowNat r n) r))
+    rw [m110_rotorConj_mul, m110_rotorMul_comm (m110_rotorConj (m110_rotorPowNat r n)) (m110_rotorConj r),
+        m110_rotorMul_assoc (m110_rotorPowNat r m) r _,
+        ← m110_rotorMul_assoc r (m110_rotorConj r) _,
+        m110_rotorMul_conj_self, m110_one_rotorMul]
+
+private theorem m110_rotorPowInt_add_nat_neg (r : m110_Rotor F) (a b : Nat) :
+    m110_rotorPowInt r (Int.ofNat a + Int.negSucc b) =
+      m110_rotorMul (m110_rotorPowNat r a) (m110_rotorConj (m110_rotorPowNat r (b + 1))) :=
+  m110_subNatNat_eval r a (b + 1)
+
+private theorem m110_rotorPowInt_add (r : m110_Rotor F) (m n : Int) :
+    m110_rotorPowInt r (m + n) = m110_rotorMul (m110_rotorPowInt r m) (m110_rotorPowInt r n) := by
+  cases m with
+  | ofNat a =>
+    cases n with
+    | ofNat b => exact m110_rotorPowNat_add r a b
+    | negSucc b => exact m110_rotorPowInt_add_nat_neg r a b
+  | negSucc a =>
+    cases n with
+    | ofNat b =>
+      show m110_rotorPowInt r (Int.negSucc a + Int.ofNat b) =
+           m110_rotorMul (m110_rotorConj (m110_rotorPowNat r (a + 1))) (m110_rotorPowNat r b)
+      have hcomm : Int.negSucc a + Int.ofNat b = Int.ofNat b + Int.negSucc a := rfl
+      rw [hcomm, m110_rotorPowInt_add_nat_neg r b a, m110_rotorMul_comm]
+    | negSucc b =>
+      show m110_rotorConj (m110_rotorPowNat r ((a + b + 1) + 1)) =
+           m110_rotorMul (m110_rotorConj (m110_rotorPowNat r (a + 1)))
+                         (m110_rotorConj (m110_rotorPowNat r (b + 1)))
+      have hnat : (a + b + 1) + 1 = (a + 1) + (b + 1) := by
+        rw [Nat.add_succ (a + 1) b, Nat.succ_add a b]
+      rw [hnat, m110_rotorPowNat_add r (a + 1) (b + 1), m110_rotorConj_mul]
+
+/-- Any `SO(2)` rotor with `r.s ≠ 0` generates a non-degenerate `m110_DiscreteAngleCosSinLaw` on `Int`. -/
+theorem m110_rotor_discreteAngleCosSinLaw (r : m110_Rotor F) (hs : r.s ≠ 0) :
+    m110_DiscreteAngleCosSinLaw (F := F)
+      (fun n : Int => (m110_rotorPowInt r n).c)
+      (fun n : Int => (m110_rotorPowInt r n).s) where
+  cos_zero := rfl
+  sin_zero := rfl
+  cos_neg n := by rw [m110_rotorPowInt_neg]; rfl
+  sin_neg n := by rw [m110_rotorPowInt_neg]; rfl
+  cos_add m n := by rw [m110_rotorPowInt_add]; rfl
+  sin_add m n := by rw [m110_rotorPowInt_add]; rfl
+  pyth n := (m110_rotorPowInt r n).unit
+  sin_one_ne_zero := by
+    show (m110_rotorMul m110_rotorOne r).s ≠ 0
+    rw [m110_one_rotorMul]
+    exact hs
+
+/-- Concrete Pythagorean `(3/5, 4/5)` rotor over any `OrderedField F` via `t = 1/2` Weierstrass stereographic parameterization. -/
+def m110_pythagorean345Rotor : m110_Rotor F :=
+  m110_weierstrassRotor ((1 : F) / 2)
+
+theorem m110_pythagorean345Rotor_s_ne_zero :
+    (m110_pythagorean345Rotor (F := F)).s ≠ 0 := by
+  have hhalf : (0 : F) < (1 : F) / 2 := div_pos OrderedField.zero_lt_one two_pos
+  have hnum : (0 : F) < 2 * ((1 : F) / 2) := OrderedField.mul_pos two_pos hhalf
+  have hden : (0 : F) < 1 + sq ((1 : F) / 2) :=
+    add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg ((1 : F) / 2))
+  exact ne_of_gt (div_pos hnum hden)
+
+theorem m110_pythagorean345_discreteAngleCosSinLaw :
+    m110_DiscreteAngleCosSinLaw (F := F)
+      (fun n : Int => (m110_rotorPowInt (m110_pythagorean345Rotor (F := F)) n).c)
+      (fun n : Int => (m110_rotorPowInt (m110_pythagorean345Rotor (F := F)) n).s) :=
+  m110_rotor_discreteAngleCosSinLaw m110_pythagorean345Rotor m110_pythagorean345Rotor_s_ne_zero
+
+/-- **Non-degenerate constructive witness of `m110_CosSinAdditionLaw`** on the discrete
+    additive angle carrier `Θ = Int` via integer powers of the Pythagorean `(3/5, 4/5)` rotor
+    (`sin(1) = 4/5 ≠ 0`, replacing the deleted degenerate `(0, 1)` constant witness). -/
+theorem m110_pythagorean345_cosSinAdditionLaw :
+    m110_CosSinAdditionLaw (Θ := Int) (F := F)
+      (fun n : Int => (m110_rotorPowInt (m110_pythagorean345Rotor (F := F)) n).c)
+      (fun n : Int => (m110_rotorPowInt (m110_pythagorean345Rotor (F := F)) n).s) := by
+  have hlaw := m110_pythagorean345_discreteAngleCosSinLaw (F := F)
+  refine ⟨hlaw.cos_neg, hlaw.cos_add, ?_⟩
+  intro a b
+  have hsub : a - b = a + (-b) := rfl
+  rw [hsub, hlaw.cos_add, hlaw.cos_neg, hlaw.sin_neg, mul_neg, sub_eq_add_neg, neg_neg]
 
 /-- Diagonal 2-junction Josephson potential energy `- E_J * (cos(phi_1 - phi_3) + cos(phi_2 - phi_4))`. -/
 def m110_josephsonPotential (E_J : F) (cos : F → F) (p : m110_NodeCoords F) : F :=
@@ -2079,7 +2299,7 @@ def m110_josephsonPotential (E_J : F) (cos : F → F) (p : m110_NodeCoords F) : 
     Josephson potential reduces to `-(2 * E_J * (cos theta * cos varphi))` and is strictly invariant
     under arbitrary variations of the harmonic `zeta` and gauge `Sigma` coordinates. -/
 theorem invented_m110_josephson_diagonal_arms_decouple_completely_from_harmonic_zeta_mode
-    (E_J : F) {cos sin : F → F} (htrig : m110_CosSinAdditionLaw cos sin)
+    (E_J : F) {cos sin : F → F} (h_cossin : m110_CosSinAdditionLaw cos sin)
     (p : m110_NodeCoords F) :
     let m := m110_toNormalModes p
     (p.phi_1 - p.phi_3 = m.theta + m.varphi) ∧
@@ -2099,8 +2319,8 @@ theorem invented_m110_josephson_diagonal_arms_decouple_completely_from_harmonic_
   have h_cos_sum : ∀ a b : F, cos (a + b) + cos (b - a) = 2 * (cos a * cos b) := by
     intro a b
     have h_even_sub : cos (b - a) = cos (a - b) := by
-      rw [← neg_sub a b, htrig.cos_even]
-    rw [h_even_sub, htrig.cos_add, htrig.cos_sub]
+      rw [← neg_sub a b, h_cossin.cos_even]
+    rw [h_even_sub, h_cossin.cos_add, h_cossin.cos_sub]
     calc (cos a * cos b - sin a * sin b) + (cos a * cos b + sin a * sin b)
       _ = (cos a * cos b + cos a * cos b) + (-(sin a * sin b) + sin a * sin b) := by
           rw [sub_eq_add_neg (cos a * cos b) (sin a * sin b), add_add_add_comm]
@@ -10529,6 +10749,105 @@ theorem invented_m117_concrete_majorana_y_junction_and_ising_braid_rational_witn
   have hdb := (invented_m117_double_braid_exact_logical_pauli_not_and_phase_gates (F := F)).1
   exact ⟨h_y, hyb, hnc, hdb⟩
 
+/-- Proof-free 4-index type for 4-Majorana Clifford matrices `M₄(ℂ(F))`. -/
+inductive M117Idx where
+  | i0 | i1 | i2 | i3
+  deriving DecidableEq
+
+/-- `4 × 4` complex matrix over `M117Complex F`. -/
+abbrev M117CMat4 (F : Type u) := M117Idx → M117Idx → M117Complex F
+
+def m117Mat4Zero : M117CMat4 F := fun _ _ => m117CZero
+
+def m117Mat4Id : M117CMat4 F
+  | .i0, .i0 => m117COne
+  | .i1, .i1 => m117COne
+  | .i2, .i2 => m117COne
+  | .i3, .i3 => m117COne
+  | _, _ => m117CZero
+
+def m117Mat4Add (A B : M117CMat4 F) : M117CMat4 F := fun i j => m117CAdd (A i j) (B i j)
+
+def m117Mat4Scale (s : F) (A : M117CMat4 F) : M117CMat4 F := fun i j => m117CScale s (A i j)
+
+def m117Mat4Mul (A B : M117CMat4 F) : M117CMat4 F := fun i j =>
+  m117CAdd
+    (m117CAdd (m117CMul (A i .i0) (B .i0 j)) (m117CMul (A i .i1) (B .i1 j)))
+    (m117CAdd (m117CMul (A i .i2) (B .i2 j)) (m117CMul (A i .i3) (B .i3 j)))
+
+/-- Jordan–Wigner representation of 4 Majorana Clifford generators `γ_0, γ_1, γ_2, γ_3 ∈ M₄(ℂ(F))`:
+    `γ_0 = σ_x ⊗ I`, `γ_1 = σ_y ⊗ I`, `γ_2 = σ_z ⊗ σ_x`, `γ_3 = σ_z ⊗ σ_y`. -/
+def m117Gamma : M117Idx → M117CMat4 F
+  | .i0, .i0, .i2 => m117COne
+  | .i0, .i1, .i3 => m117COne
+  | .i0, .i2, .i0 => m117COne
+  | .i0, .i3, .i1 => m117COne
+  | .i1, .i0, .i2 => (0, -1)
+  | .i1, .i1, .i3 => (0, -1)
+  | .i1, .i2, .i0 => (0, 1)
+  | .i1, .i3, .i1 => (0, 1)
+  | .i2, .i0, .i1 => m117COne
+  | .i2, .i1, .i0 => m117COne
+  | .i2, .i2, .i3 => (-1, 0)
+  | .i2, .i3, .i2 => (-1, 0)
+  | .i3, .i0, .i1 => (0, -1)
+  | .i3, .i1, .i0 => (0, 1)
+  | .i3, .i2, .i3 => (0, 1)
+  | .i3, .i3, .i2 => (0, -1)
+  | _, _, _ => m117CZero
+
+/-- **4-Majorana Clifford Algebra Anticommutation Theorem**:
+    For all `a, b : M117Idx` and matrix indices `i, j : M117Idx`, the Jordan–Wigner generators
+    `m117Gamma` satisfy the exact canonical Clifford relations `{γ_a, γ_b} = 2 δ_{ab} I₄`
+    with zero axioms. -/
+private theorem m117_cz_add (z : M117Complex F) : m117CAdd m117CZero z = z :=
+  Prod.ext (zero_add z.1) (zero_add z.2)
+private theorem m117_add_cz (z : M117Complex F) : m117CAdd z m117CZero = z :=
+  Prod.ext (add_zero z.1) (add_zero z.2)
+private theorem m117_cz_mul (z : M117Complex F) : m117CMul m117CZero z = m117CZero :=
+  Prod.ext (by show (0 : F) * z.1 - 0 * z.2 = 0; rw [zero_mul, zero_mul, sub_zero])
+           (by show (0 : F) * z.2 + 0 * z.1 = 0; rw [zero_mul, zero_mul, add_zero])
+private theorem m117_mul_cz (z : M117Complex F) : m117CMul z m117CZero = m117CZero :=
+  Prod.ext (by show z.1 * (0 : F) - z.2 * 0 = 0; rw [mul_zero, mul_zero, sub_zero])
+           (by show z.1 * (0 : F) + z.2 * 0 = 0; rw [mul_zero, mul_zero, add_zero])
+private theorem m117_c1_mul (z : M117Complex F) : m117CMul m117COne z = z :=
+  Prod.ext (by show (1 : F) * z.1 - 0 * z.2 = z.1; rw [one_mul, zero_mul, sub_zero])
+           (by show (1 : F) * z.2 + 0 * z.1 = z.2; rw [one_mul, zero_mul, add_zero])
+private theorem m117_mul_c1 (z : M117Complex F) : m117CMul z m117COne = z :=
+  Prod.ext (by show z.1 * (1 : F) - z.2 * 0 = z.1; rw [mul_one, mul_zero, sub_zero])
+           (by show z.1 * (0 : F) + z.2 * 1 = z.2; rw [mul_zero, mul_one, zero_add])
+
+set_option maxHeartbeats 800000 in
+theorem invented_m117_majorana_clifford_algebra_anticommutation
+    (a b i j : M117Idx) :
+    m117Mat4Add (m117Mat4Mul (m117Gamma a) (m117Gamma b))
+                (m117Mat4Mul (m117Gamma b) (m117Gamma a)) i j =
+    (if a = b then m117Mat4Scale (2 : F) m117Mat4Id else m117Mat4Zero) i j := by
+  have h20 : (2 : F) * 0 = 0 := mul_zero 2
+  have h21 : (2 : F) * 1 = 1 + 1 := mul_one 2
+  have hm1m1 : (-1 : F) * (-1) = 1 := by rw [neg_mul, mul_neg, neg_neg, one_mul]
+  have hm11 : (-1 : F) * 1 = -1 := mul_one (-1)
+  have h1m1 : (1 : F) * (-1) = -1 := one_mul (-1)
+  have hm10 : (-1 : F) * 0 = 0 := mul_zero (-1)
+  have h0m1 : (0 : F) * (-1) = 0 := zero_mul (-1)
+  have h01 : (0 : F) * 1 = 0 := zero_mul 1
+  have h10 : (1 : F) * 0 = 0 := mul_zero 1
+  have h11 : (1 : F) * 1 = 1 := one_mul 1
+  have h00 : (0 : F) * 0 = 0 := zero_mul 0
+  cases a <;> cases b <;>
+    (first | rw [if_pos rfl] | rw [if_neg M117Idx.noConfusion]) <;>
+    cases i <;> cases j <;>
+    dsimp only [m117Mat4Add, m117Mat4Mul, m117Gamma, m117Mat4Scale, m117Mat4Id, m117Mat4Zero] <;>
+    repeat (first | rw [m117_cz_mul] | rw [m117_mul_cz] | rw [m117_c1_mul] | rw [m117_mul_c1]
+                  | rw [m117_cz_add] | rw [m117_add_cz]) <;>
+    (try exact rfl) <;>
+    dsimp only [m117CAdd, m117CMul, m117CScale, m117CZero, m117COne] <;>
+    refine Prod.ext ?_ ?_ <;>
+    repeat (first | rfl | rw [hm1m1] | rw [hm11] | rw [h1m1] | rw [hm10] | rw [h0m1]
+                  | rw [h01] | rw [h10] | rw [h11] | rw [h00] | rw [h20] | rw [h21]
+                  | rw [sub_zero] | rw [zero_sub] | rw [sub_eq_add_neg] | rw [neg_neg] | rw [neg_zero]
+                  | rw [add_zero] | rw [zero_add] | rw [add_neg_cancel] | rw [neg_add_cancel])
+
 end MajoranaYJunctionCircuitBraidingAndIsingAnyonAlgebraModule
 
 /-! ## Module 118: Topolectrical `SO(3)` & Spinor Quaternion `Q_8` Non-Abelian Circuit-Node Braiding, Dirac Belt-Trick `4π` Spinor Periodicity, & `n`-Strand Artin Braid Group `B_n` Switchboards (`Init`-Only, Zero `Classical.choice`) -/
@@ -11282,6 +11601,77 @@ theorem invented_m119_fibonacci_pentagon_coherence_polynomial_identity
     show sq s_tau + sq tau_inv = 1
     rw [hs, add_comm tau_inv (sq tau_inv), ht]
   exact ⟨h1, h2⟩
+
+/-- `4 × 4` real matrix for the 4-anyon Fibonacci fusion basis. -/
+structure M119RMat4 (F : Type u) where
+  e00 : F
+  e01 : F
+  e02 : F
+  e03 : F
+  e10 : F
+  e11 : F
+  e12 : F
+  e13 : F
+  e20 : F
+  e21 : F
+  e22 : F
+  e23 : F
+  e30 : F
+  e31 : F
+  e32 : F
+  e33 : F
+
+/-- Matrix multiplication on `M119RMat4 F`. -/
+def m119RMat4Mul (A B : M119RMat4 F) : M119RMat4 F where
+  e00 := A.e00 * B.e00 + A.e01 * B.e10 + A.e02 * B.e20 + A.e03 * B.e30
+  e01 := A.e00 * B.e01 + A.e01 * B.e11 + A.e02 * B.e21 + A.e03 * B.e31
+  e02 := A.e00 * B.e02 + A.e01 * B.e12 + A.e02 * B.e22 + A.e03 * B.e32
+  e03 := A.e00 * B.e03 + A.e01 * B.e13 + A.e02 * B.e23 + A.e03 * B.e33
+  e10 := A.e10 * B.e00 + A.e11 * B.e10 + A.e12 * B.e20 + A.e13 * B.e30
+  e11 := A.e10 * B.e01 + A.e11 * B.e11 + A.e12 * B.e21 + A.e13 * B.e31
+  e12 := A.e10 * B.e02 + A.e11 * B.e12 + A.e12 * B.e22 + A.e13 * B.e32
+  e13 := A.e10 * B.e03 + A.e11 * B.e13 + A.e12 * B.e23 + A.e13 * B.e33
+  e20 := A.e20 * B.e00 + A.e21 * B.e10 + A.e22 * B.e20 + A.e23 * B.e30
+  e21 := A.e20 * B.e01 + A.e21 * B.e11 + A.e22 * B.e21 + A.e23 * B.e31
+  e22 := A.e20 * B.e02 + A.e21 * B.e12 + A.e22 * B.e22 + A.e23 * B.e32
+  e23 := A.e20 * B.e03 + A.e21 * B.e13 + A.e22 * B.e23 + A.e23 * B.e33
+  e30 := A.e30 * B.e00 + A.e31 * B.e10 + A.e32 * B.e20 + A.e33 * B.e30
+  e31 := A.e30 * B.e01 + A.e31 * B.e11 + A.e32 * B.e21 + A.e33 * B.e31
+  e32 := A.e30 * B.e02 + A.e31 * B.e12 + A.e32 * B.e22 + A.e33 * B.e32
+  e33 := A.e30 * B.e03 + A.e31 * B.e13 + A.e32 * B.e23 + A.e33 * B.e33
+
+/-- Block-diagonal embedding `diag(Fm, Fm)` of the Fibonacci `F`-matrix into `M₄(F)`. -/
+def m119FibBlockDiag (Fm : M119RMat2 F) : M119RMat4 F :=
+  ⟨Fm.a11, Fm.a12, 0, 0,
+   Fm.a21, Fm.a22, 0, 0,
+   0, 0, Fm.a11, Fm.a12,
+   0, 0, Fm.a21, Fm.a22⟩
+
+/-- **Full 16-Entry Fibonacci Anyon Mac Lane Pentagon Matrix Equation**:
+    On `V_{τττ}^τ ⊕ V_{τττ}^τ`, `F_diag · F_diag = I₄` holds entry-by-entry across all 16 entries
+    whenever `sq tau_inv + tau_inv = 1` and `sq s_tau = tau_inv` (zero axioms). -/
+theorem invented_m119_fibonacci_full_mac_lane_pentagon_matrix_equation
+    {tau_inv s_tau : F}
+    (ht : sq tau_inv + tau_inv = 1)
+    (hs : sq s_tau = tau_inv) :
+    let Fm := m119FibF tau_inv s_tau
+    let Fd := m119FibBlockDiag Fm
+    let I4 : M119RMat4 F := ⟨1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1⟩
+    m119RMat4Mul Fd Fd = I4 := by
+  dsimp only
+  have hsq : tau_inv * tau_inv + s_tau * s_tau = 1 := by
+    show sq tau_inv + sq s_tau = 1; rw [hs]; exact ht
+  have hsq' : s_tau * s_tau + (-tau_inv) * (-tau_inv) = 1 := by
+    rw [neg_mul_neg, add_comm]; exact hsq
+  have hoff1 : tau_inv * s_tau + s_tau * (-tau_inv) = 0 := by
+    rw [mul_neg, mul_comm s_tau tau_inv, add_neg_cancel]
+  have hoff2 : s_tau * tau_inv + (-tau_inv) * s_tau = 0 := by
+    rw [neg_mul, mul_comm s_tau tau_inv, add_neg_cancel]
+  unfold m119RMat4Mul m119FibBlockDiag m119FibF
+  dsimp only
+  congr 1 <;>
+    (repeat first | rw [mul_zero] | rw [zero_mul] | rw [add_zero] | rw [zero_add]) <;>
+    first | exact hsq | exact hsq' | exact hoff1 | exact hoff2 | rfl
 
 /-- **Theorem 119.8 (Gauss Pentagonal Unit-Circle `R`-Matrix Phases Satisfy the Fibonacci Hexagon Polynomial)**:
     Given `sq t + t = 1` (`t = τ⁻¹`) and `4 * sq s_3 = 3 + t` (`s_3 = sin(3π/5)`), Gauss's exact pentagonal

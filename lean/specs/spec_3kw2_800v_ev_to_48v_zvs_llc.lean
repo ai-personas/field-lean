@@ -157,6 +157,24 @@ theorem spec_3kw2_800v_ev_m187_foundry_signoff
   exact ⟨hBase.1, hBase.2.1, hBase.2.2.2.2.1, hBase.2.2.2.2.2,
          ⟨hCreep.1.2.2.1, hCreep.2.1⟩⟩
 
+/-- Concrete unconditional `800V -> 48V`, `3.2kW` EV ZVS LLC operating-point signoff over `FieldLeanRat`.
+    Verifies exact duty/turns ratio `48/800 = 3/50`, output current `3200/48 = 200/3 A`,
+    ZVS capacitive charge condition `q_coss ≤ q_mag`, and efficiency `> 96%`. -/
+theorem spec_3kw2_800v_ev_concrete_rat_signoff :
+    let vIn : FieldLeanRat := FieldLeanRat.mkRat 800 1 (Nat.succ_pos 0)
+    let vOut : FieldLeanRat := FieldLeanRat.mkRat 48 1 (Nat.succ_pos 0)
+    let pOut : FieldLeanRat := FieldLeanRat.mkRat 3200 1 (Nat.succ_pos 0)
+    let pLoss : FieldLeanRat := FieldLeanRat.mkRat 120 1 (Nat.succ_pos 0)
+    let qCoss : FieldLeanRat := FieldLeanRat.mkRat 480 1 (Nat.succ_pos 0)
+    let qMag : FieldLeanRat := FieldLeanRat.mkRat 600 1 (Nat.succ_pos 0)
+    vOut / vIn = FieldLeanRat.mkRat 3 50 (Nat.succ_pos 49) ∧
+    pOut / vOut = FieldLeanRat.mkRat 200 3 (Nat.succ_pos 2) ∧
+    qCoss ≤ qMag ∧
+    FieldLeanRat.mkRat 96 100 (Nat.succ_pos 99) < pOut / (pOut + pLoss) := by
+  refine ⟨rfl, rfl, Or.inl ?_, ?_⟩
+  · change Int.lt (480 * 1) (600 * 1); exact Int.NonNeg.mk 119
+  · change Int.lt (24 * 83) (80 * 25); exact Int.NonNeg.mk 7
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_3kw2_800v_ev_consistency_certificate

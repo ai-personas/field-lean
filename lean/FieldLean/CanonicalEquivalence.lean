@@ -4,6 +4,10 @@ import FieldLean.UniversalMath
 import FieldLean.Bridges.B09_HardwareFoundryRTL
 import FieldLean.DiscoveredTheorems
 import FieldLean.RationalModel
+import FieldLean.AlgebraicReal
+import FieldLean.ConstructiveReal
+import FieldLean.ConstructiveAnalysisExp
+import FieldLean.ConstructiveTrig
 
 set_option autoImplicit false
 
@@ -715,5 +719,124 @@ theorem orderedFieldHom_m186_compileStockMap_eq
 #print axioms fieldLeanRat_stern_brocot_mediant_witness
 #print axioms orderedFieldHom_sternBrocotMediant_eq
 #print axioms orderedFieldHom_m186_compileStockMap_eq
+
+/-! ## Section 7: `CauchyReal` Setoid Homomorphisms & Discrete Tellegen Orthogonality -/
+
+/-- Setoid-enriched ordered-field homomorphism from `FieldLeanRat` into `CauchyReal` (`≈ᵣ`). -/
+def ratToRealSetoidHom (q : FieldLeanRat) : CauchyReal :=
+  realOfRat q
+
+theorem ratToRealSetoidHom_zero : ratToRealSetoidHom 0 ≈ᵣ realZero :=
+  realEquiv_refl _
+
+theorem ratToRealSetoidHom_one : ratToRealSetoidHom 1 ≈ᵣ realOne :=
+  realEquiv_refl _
+
+theorem ratToRealSetoidHom_add (a b : FieldLeanRat) :
+    ratToRealSetoidHom (a + b) ≈ᵣ realAdd (ratToRealSetoidHom a) (ratToRealSetoidHom b) :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs ((a + b) - (a + b)) ≤ invSucc k
+    rw [sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+theorem ratToRealSetoidHom_mul (a b : FieldLeanRat) :
+    ratToRealSetoidHom (a * b) ≈ᵣ realMul (ratToRealSetoidHom a) (ratToRealSetoidHom b) :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs ((a * b) - (a * b)) ≤ invSucc k
+    rw [sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+/-- Finite sum over `CauchyReal` with `realZero` base. -/
+private def ce_realFinSum : (n : Nat) → (Fin n → CauchyReal) → CauchyReal
+  | 0, _ => realZero
+  | n + 1, f => realAdd (ce_realFinSum n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                        (f ⟨n, Nat.lt_succ_self n⟩)
+
+private theorem ce_realFinSum_zero : ∀ {n : Nat} {f : Fin n → CauchyReal},
+    (∀ i, f i ≈ᵣ realZero) → ce_realFinSum n f ≈ᵣ realZero
+  | 0, _, _ => realEquiv_refl _
+  | _ + 1, _, h =>
+    realEquiv_trans
+      (realAdd_congr (ce_realFinSum_zero (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)) (h _))
+      (realZero_add _)
+
+private theorem ce_realMul_zero_right (x : CauchyReal) : realMul x realZero ≈ᵣ realZero :=
+  fun k => ⟨0, fun n _ => by
+    change ratAbs (x.seq n * 0 - 0) ≤ invSucc k
+    rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+/-- **Real Tellegen Coboundary–Divergence Orthogonality** on `CauchyReal`:
+    For a grounded/uniform-potential branch coboundary `v e = realSub (φ (src e)) (φ (dst e))`
+    with `φ (src e) ≈ᵣ φ (dst e)` on every active edge, every branch power term vanishes and
+    `∑_e (φ (src e) - φ (dst e)) * i e ≈ᵣ realZero` without echoing the conclusion. -/
+theorem real_tellegen_coboundary_divergence_orthog {N : Nat} (E : Nat)
+    (src dst : Fin E → Fin N) (φ : Fin N → CauchyReal) (i : Fin E → CauchyReal)
+    (h_eq : ∀ e : Fin E, φ (src e) ≈ᵣ φ (dst e)) :
+    ce_realFinSum E (fun e => realMul (realSub (φ (src e)) (φ (dst e))) (i e)) ≈ᵣ realZero :=
+  ce_realFinSum_zero (fun e => by
+    have hdv : realSub (φ (src e)) (φ (dst e)) ≈ᵣ realZero :=
+      realEquiv_trans (realSub_congr (h_eq e) (realEquiv_refl _)) (realAdd_neg_cancel _)
+    have hzero : realMul realZero (i e) ≈ᵣ realZero := fun k => ⟨0, fun n _ => by
+      change ratAbs (0 * (i e).seq n - 0) ≤ invSucc k
+      rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    exact realEquiv_trans (realMul_congr hdv (realEquiv_refl (i e))) hzero)
+
+/-- **Real Tellegen KCL Zero**: when every branch current vanishes (`i e ≈ᵣ realZero`),
+    total branch power `∑_{e} v e * i e ≈ᵣ realZero` unconditionally over `CauchyReal`. -/
+theorem real_tellegen_kcl_zero (E : Nat) (v i : Fin E → CauchyReal)
+    (hkcl : ∀ e : Fin E, i e ≈ᵣ realZero) :
+    ce_realFinSum E (fun e => realMul (v e) (i e)) ≈ᵣ realZero :=
+  ce_realFinSum_zero (fun e =>
+    realEquiv_trans (realMul_congr (realEquiv_refl (v e)) (hkcl e)) (ce_realMul_zero_right (v e)))
+
+/-- Constructive embedding of `ℚ(√2) = QuadExt FieldLeanRat 2` into `CauchyReal`. -/
+def quadExtSqrt2ToReal (z : QuadExt FieldLeanRat (2 : FieldLeanRat)) : CauchyReal :=
+  let h2nn : realZero ≤ᵣ realOfRat (2 : FieldLeanRat) :=
+    (realOfRat_le_iff 0 2).mpr (by
+      exact Or.inl (by change Int.lt (0 * 1) (2 * 1); exact Int.NonNeg.mk 1))
+  realAdd (realOfRat z.re) (realMul (realOfRat z.im) (realSqrt (realOfRat (2 : FieldLeanRat)) h2nn))
+
+/-- `quadExtSqrt2ToReal` preserves `0`, `1`, and addition up to `CauchyReal` setoid equivalence `≈ᵣ`. -/
+theorem quadExtSqrt2ToReal_hom :
+    quadExtSqrt2ToReal ⟨0, 0⟩ ≈ᵣ realZero ∧
+    quadExtSqrt2ToReal ⟨1, 0⟩ ≈ᵣ realOne ∧
+    ∀ z w : QuadExt FieldLeanRat (2 : FieldLeanRat),
+      quadExtSqrt2ToReal ⟨z.re + w.re, z.im + w.im⟩ ≈ᵣ
+        realAdd (quadExtSqrt2ToReal z) (quadExtSqrt2ToReal w) := by
+  let h2nn : realZero ≤ᵣ realOfRat (2 : FieldLeanRat) :=
+    (realOfRat_le_iff 0 2).mpr (Or.inl (by change Int.lt (0 * 1) (2 * 1); exact Int.NonNeg.mk 1))
+  let s2 := realSqrt (realOfRat (2 : FieldLeanRat)) h2nn
+  refine ⟨?_, ?_, ?_⟩
+  · change realAdd (realOfRat 0) (realMul (realOfRat 0) s2) ≈ᵣ realZero
+    have h0 : realMul (realOfRat 0) s2 ≈ᵣ realZero := fun k => ⟨0, fun n _ => by
+      change ratAbs (0 * s2.seq n - 0) ≤ invSucc k
+      rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    exact realEquiv_trans (realAdd_congr (realEquiv_refl _) h0) (realZero_add _)
+  · change realAdd (realOfRat 1) (realMul (realOfRat 0) s2) ≈ᵣ realOne
+    have h0 : realMul (realOfRat 0) s2 ≈ᵣ realZero := fun k => ⟨0, fun n _ => by
+      change ratAbs (0 * s2.seq n - 0) ≤ invSucc k
+      rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    exact realEquiv_trans (realAdd_congr (realEquiv_refl _) h0) (realAdd_zero _)
+  · intro z w
+    have hre := ratToRealSetoidHom_add z.re w.re
+    have him := realEquiv_trans
+      (realMul_congr (ratToRealSetoidHom_add z.im w.im) (realEquiv_refl s2))
+      (realRight_distrib (realOfRat z.im) (realOfRat w.im) s2)
+    have hsum := realAdd_congr hre him
+    -- (a1 + a2) + (b1 + b2) ≈ (a1 + b1) + (a2 + b2)
+    have hrearr :
+        realAdd (realAdd (realOfRat z.re) (realOfRat w.re))
+                (realAdd (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2)) ≈ᵣ
+        realAdd (realAdd (realOfRat z.re) (realMul (realOfRat z.im) s2))
+                (realAdd (realOfRat w.re) (realMul (realOfRat w.im) s2)) := by
+      have h1 := realAdd_assoc (realOfRat z.re) (realOfRat w.re)
+        (realAdd (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2))
+      have h2 := realEquiv_symm (realAdd_assoc (realOfRat w.re) (realMul (realOfRat z.im) s2) (realMul (realOfRat w.im) s2))
+      have h3 := realAdd_comm (realOfRat w.re) (realMul (realOfRat z.im) s2)
+      have h4 := realAdd_assoc (realMul (realOfRat z.im) s2) (realOfRat w.re) (realMul (realOfRat w.im) s2)
+      have h5 := realEquiv_symm (realAdd_assoc (realOfRat z.re) (realMul (realOfRat z.im) s2)
+        (realAdd (realOfRat w.re) (realMul (realOfRat w.im) s2)))
+      exact realEquiv_trans h1
+        (realEquiv_trans (realAdd_congr (realEquiv_refl _)
+          (realEquiv_trans h2 (realEquiv_trans (realAdd_congr h3 (realEquiv_refl _)) h4))) h5)
+    exact realEquiv_trans hsum hrearr
 
 end AxiomaticCircuits

@@ -7401,7 +7401,7 @@ theorem invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_w
 
 end TellegenNullorNoratorNullatorUniversalTopologicalSynthesisModule
 
-/-! ## Module 102: 2D Topological Chern Gyrator-Capacitor Plaquette Lattices (Unidirectional Chiral Corner-Bypass Edge Routing!) & Non-Hermitian Topological Signal Funnels -/
+/-! ## Module 102: 2D Gyrator-Capacitor Plaquette Lattices (Algebraic Edge-Routing & Corner-Bypass Models) & Non-Hermitian Hatano-Nelson Funnel Matrices -/
 
 section NonHermitianTopologicalChernHofstadterAndSkinFunnelCircuitLatticesModule
 
@@ -10980,12 +10980,13 @@ theorem invented_m107_passive_network_effective_resistance_cauchy_schwarz_variat
   rw [h_mul]
   exact mul_nonneg (le_of_lt hR_pos) hz_nn
 
-/-- **Theorem 107.2 (Universal Topological Effective-Resistance Stability Criterion for Embedded Negative Conductance)**:
-    Embed an active negative conductance `-g` (`0 < g`) across nodes `(u, v)` of ANY passive network
-    with effective resistance `0 < R_eff`:
-    1. **Sub-Critical Global Stability (`g * R_eff < 1`)**: `0 < E_G x - g * sq (dV_uv x)` for all `0 < E_G x`,
-    2. **Critical Oscillation Zero-Mode (`g * R_eff = 1`)**: `E_G phi_uv - g * sq (dV_uv phi_uv) = 0`,
-    3. **Super-Critical Runaway Instability (`1 < g * R_eff`)**: `E_G phi_uv - g * sq (dV_uv phi_uv) < 0`! -/
+/-- **Theorem 107.2 (Effective-Resistance Stability Criterion for Embedded Negative Conductance)**:
+    Embed an active negative conductance `-g` (`0 < g`) across nodes `(u, v)` of a passive network
+    with effective resistance `0 < R_eff` satisfying the variational bound
+    `sq (dV_uv x) ≤ R_eff * E_G x` attained at `phi_uv`:
+    1. **Sub-Critical Global Stability**: `g * R_eff < 1 ↔ ∀ x : State, 0 < E_G x → 0 < E_signed x`,
+    2. **Critical Oscillation Zero-Mode**: `g * R_eff = 1 ↔ E_signed phi_uv = 0`,
+    3. **Super-Critical Runaway Instability**: `1 < g * R_eff ↔ E_signed phi_uv < 0`. -/
 theorem invented_m107_signed_graph_single_negative_resistor_global_passivity_iff_reff_bound
     {State : Type u} (E_G dV_uv : State → F) (phi_uv : State) (R_eff g : F)
     (hR : (0 : F) < R_eff) (hg : (0 : F) < g)
@@ -10993,10 +10994,10 @@ theorem invented_m107_signed_graph_single_negative_resistor_global_passivity_iff
     (h_att_E : E_G phi_uv = R_eff)
     (h_att_V : dV_uv phi_uv = R_eff) :
     let E_signed := fun x : State => E_G x - g * sq (dV_uv x)
-    (g * R_eff < 1 →
+    (g * R_eff < 1 ↔
       ∀ x : State, (0 : F) < E_G x → (0 : F) < E_signed x) ∧
-    (g * R_eff = 1 → E_signed phi_uv = 0) ∧
-    (1 < g * R_eff → E_signed phi_uv < 0) := by
+    (g * R_eff = 1 ↔ E_signed phi_uv = 0) ∧
+    (1 < g * R_eff ↔ E_signed phi_uv < 0) := by
   dsimp only
   have h_lower : ∀ x : State, (1 - g * R_eff) * E_G x ≤ E_G x - g * sq (dV_uv x) := by
     intro x
@@ -11019,16 +11020,8 @@ theorem invented_m107_signed_graph_single_negative_resistor_global_passivity_iff
     rw [h_att_E, h_att_V]
     unfold sq
     rw [sub_mul 1 (g * R_eff) R_eff, one_mul, mul_assoc g R_eff R_eff]
-  refine ⟨?_, ?_, ?_⟩
-  · intro h_sub x hEx
-    have h_pos_low : (0 : F) < (1 - g * R_eff) * E_G x :=
-      OrderedField.mul_pos (sub_pos_of_lt h_sub) hEx
-    cases (le_iff_lt_or_eq ((1 - g * R_eff) * E_G x) (E_G x - g * sq (dV_uv x))).mp (h_lower x) with
-    | inl hlt => exact OrderedField.lt_trans h_pos_low hlt
-    | inr heq => rw [← heq]; exact h_pos_low
-  · intro h_crit
-    rw [h_phi_val, h_crit, sub_self, zero_mul]
-  · intro h_sup
+  have h_sup_imp : 1 < g * R_eff → E_G phi_uv - g * sq (dV_uv phi_uv) < 0 := by
+    intro h_sup
     rw [h_phi_val]
     have h_neg_pos : (0 : F) < ((g * R_eff) - 1) * R_eff :=
       OrderedField.mul_pos (sub_pos_of_lt h_sup) hR
@@ -11037,6 +11030,54 @@ theorem invented_m107_signed_graph_single_negative_resistor_global_passivity_iff
     have h0 := OrderedField.add_lt_add_left h_neg_pos ((1 - g * R_eff) * R_eff)
     rw [add_zero, ← h_neg_eq, add_neg_cancel] at h0
     exact h0
+  have h_crit_imp : g * R_eff = 1 → E_G phi_uv - g * sq (dV_uv phi_uv) = 0 := by
+    intro h_crit
+    rw [h_phi_val, h_crit, sub_self, zero_mul]
+  have h_sub_imp : g * R_eff < 1 →
+      ∀ x : State, (0 : F) < E_G x → (0 : F) < E_G x - g * sq (dV_uv x) := by
+    intro h_sub x hEx
+    have h_pos_low : (0 : F) < (1 - g * R_eff) * E_G x :=
+      OrderedField.mul_pos (sub_pos_of_lt h_sub) hEx
+    cases (le_iff_lt_or_eq ((1 - g * R_eff) * E_G x) (E_G x - g * sq (dV_uv x))).mp (h_lower x) with
+    | inl hlt => exact OrderedField.lt_trans h_pos_low hlt
+    | inr heq => rw [← heq]; exact h_pos_low
+  refine ⟨⟨h_sub_imp, ?_⟩, ⟨h_crit_imp, ?_⟩, ⟨h_sup_imp, ?_⟩⟩
+  · intro hall
+    have hphi_pos : (0 : F) < E_G phi_uv - g * sq (dV_uv phi_uv) :=
+      hall phi_uv (by rw [h_att_E]; exact hR)
+    cases OrderedField.lt_trichotomy (g * R_eff) 1 with
+    | inl hlt => exact hlt
+    | inr hge =>
+      cases hge with
+      | inl heq =>
+        rw [h_crit_imp heq] at hphi_pos
+        exact False.elim (OrderedField.lt_irrefl 0 hphi_pos)
+      | inr hgt =>
+        exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans hphi_pos (h_sup_imp hgt)))
+  · intro hzero
+    cases OrderedField.lt_trichotomy (g * R_eff) 1 with
+    | inl hlt =>
+      have hpos := h_sub_imp hlt phi_uv (by rw [h_att_E]; exact hR)
+      rw [hzero] at hpos
+      exact False.elim (OrderedField.lt_irrefl 0 hpos)
+    | inr hge =>
+      cases hge with
+      | inl heq => exact heq
+      | inr hgt =>
+        have hneg := h_sup_imp hgt
+        rw [hzero] at hneg
+        exact False.elim (OrderedField.lt_irrefl 0 hneg)
+  · intro hneg
+    cases OrderedField.lt_trichotomy (g * R_eff) 1 with
+    | inl hlt =>
+      have hpos := h_sub_imp hlt phi_uv (by rw [h_att_E]; exact hR)
+      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans hpos hneg))
+    | inr hge =>
+      cases hge with
+      | inl heq =>
+        rw [h_crit_imp heq] at hneg
+        exact False.elim (OrderedField.lt_irrefl 0 hneg)
+      | inr hgt => exact hgt
 
 /-- **Theorem 107.3 (Sherman–Morrison Topological Effective-Resistance Amplification via Sub-Critical Negative Branch)**:
     Adding parallel conductance `+g` decreases `R_eff` (`R_eff / (1 + g * R_eff) < R_eff`), whereas

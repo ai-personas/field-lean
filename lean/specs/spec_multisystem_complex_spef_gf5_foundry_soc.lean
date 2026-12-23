@@ -1128,4 +1128,115 @@ end MultiSystemComplexSpefGf5FoundrySocSpec
 #print axioms spec13_graph_lowered_foundry_compilation_certificate
 #print axioms spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
 
+/-! ## Concrete `FieldLeanRat` `IEEE 1481 SPEF` `Π`-Model Moments & `125 MHz` STA Closure -/
+
+/-- Concrete `IEEE 1481 SPEF` O'Brien–Savarino `Π`-model (`C_near = 1/5`, `R_pi = 1/2`, `C_far = 3/10`). -/
+def spec13_concrete_spef_pi : m189g_SpefPiModel FieldLeanRat where
+  C_near := M189SyncMixedSocSpecs.qMk 1 5 (Nat.zero_lt_succ 4)
+  R_pi := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+  C_far := M189SyncMixedSocSpecs.qMk 3 10 (Nat.zero_lt_succ 9)
+
+/-- Stage-wise maximum combinational delays (ps) for `Spec 13` (`125 MHz`, `8000 ps` period):
+    `1500 + 1400 + 1300 + 1000 = 5200 ps`. -/
+def spec13_stage_dmax : Nat → FieldLeanRat
+  | 0 => M189SyncMixedSocSpecs.qNat 1500
+  | 1 => M189SyncMixedSocSpecs.qNat 1400
+  | 2 => M189SyncMixedSocSpecs.qNat 1300
+  | _ => M189SyncMixedSocSpecs.qNat 1000
+
+/-- Stage-wise minimum combinational delays (ps) for `Spec 13`: `160 + 150 + 140 + 130 = 580 ps`. -/
+def spec13_stage_dmin : Nat → FieldLeanRat
+  | 0 => M189SyncMixedSocSpecs.qNat 160
+  | 1 => M189SyncMixedSocSpecs.qNat 150
+  | 2 => M189SyncMixedSocSpecs.qNat 140
+  | _ => M189SyncMixedSocSpecs.qNat 130
+
+/-- Concrete `4`-stage `125 MHz` `FieldLeanRat` STA timing DAG for `Spec 13`. -/
+def spec13_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+  M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+    (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+    (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80)
+
+/-- Concrete `Spec 13` SPEF 3-moment & `125 MHz` STA signoff certificate:
+    - `m1 = C_near + C_far = 1/2`,
+    - `m2 = -R_pi · C_far² = -9/200 < 0`,
+    - `m3 = R_pi² · C_far³ = 27/4000 > 0`,
+    - Setup slack = `8000 - (180 + 5200 + 120 + 80) = 2420 ps > 0`,
+    - Hold slack = `(50 + 580) - (120 + 80) = 430 ps > 0`. -/
+theorem spec13_concrete_spef_moments_and_sta_closure :
+    let G := spec13_concrete_sta_dag
+    let p := M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+               (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+               (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)
+    let combMax := m189c_pathCombDelayMax G p
+    let combMin := m189c_pathCombDelayMin G p
+    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
+    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
+    m189g_piMoment1 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1) ∧
+    m189g_piMoment2 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk (-9) 200 (Nat.zero_lt_succ 199) ∧
+    m189g_piMoment3 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 27 4000 (Nat.zero_lt_succ 3999) ∧
+    combMax = M189SyncMixedSocSpecs.qNat 5200 ∧
+    combMin = M189SyncMixedSocSpecs.qNat 580 ∧
+    setupSlack = M189SyncMixedSocSpecs.qNat 2420 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
+    holdSlack = M189SyncMixedSocSpecs.qNat 430 ∧ M189SyncMixedSocSpecs.qNat 0 < holdSlack := by
+  dsimp only [spec13_concrete_sta_dag]
+  have hmax : m189c_pathCombDelayMax
+      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80))
+      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
+      M189SyncMixedSocSpecs.qNat 5200 := by
+    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMax]
+    rfl
+  have hmin : m189c_pathCombDelayMin
+      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80))
+      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
+        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
+        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
+        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
+      M189SyncMixedSocSpecs.qNat 580 := by
+    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMin]
+    rfl
+  have hsetup :
+      ((M189SyncMixedSocSpecs.qNat 8000 - M189SyncMixedSocSpecs.qNat 80 -
+          M189SyncMixedSocSpecs.qNat 120) -
+        (M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 5200)) =
+      M189SyncMixedSocSpecs.qNat 2420 := by
+    have h1 : M189SyncMixedSocSpecs.qNat 8000 - M189SyncMixedSocSpecs.qNat 80 =
+        M189SyncMixedSocSpecs.qNat 7920 := rfl
+    have h2 : M189SyncMixedSocSpecs.qNat 7920 - M189SyncMixedSocSpecs.qNat 120 =
+        M189SyncMixedSocSpecs.qNat 7800 := rfl
+    have h3 : M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 5200 =
+        M189SyncMixedSocSpecs.qNat 5380 := rfl
+    rw [h1, h2, h3]; rfl
+  have hhold :
+      ((M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 580) -
+        (M189SyncMixedSocSpecs.qNat 120 + M189SyncMixedSocSpecs.qNat 80)) =
+      M189SyncMixedSocSpecs.qNat 430 := by
+    have h1 : M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 580 =
+        M189SyncMixedSocSpecs.qNat 630 := rfl
+    have h2 : M189SyncMixedSocSpecs.qNat 120 + M189SyncMixedSocSpecs.qNat 80 =
+        M189SyncMixedSocSpecs.qNat 200 := rfl
+    rw [h1, h2]; rfl
+  refine ⟨rfl, rfl, rfl, hmax, hmin, ?_, ?_, ?_, ?_⟩
+  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 2419
+  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 429
+
 end AxiomaticCircuits

@@ -4624,20 +4624,215 @@ structure JosephsonTrigLaw (F : Type u) [OrderedField F] where
     (1 - cosJ phi1) - (1 - cosJ phi0) =
       (sinJ ((phi0 + phi1) / (1 + 1)) * sincHalfDiff phi0 phi1) * (phi1 - phi0)
 
-/-- Constructive ground-state witness proving `JosephsonTrigLaw F` is inhabited over every `OrderedField F`. -/
-def jjGroundStateTrigLaw : JosephsonTrigLaw F where
-  sinJ := fun _ => 0
-  cosJ := fun _ => 1
-  sincHalfDiff := fun _ _ => 1
-  pythagoras := fun _ => by
-    unfold sq
-    rw [mul_zero, mul_one, zero_add]
-  sin_zero := rfl
-  cos_zero := rfl
-  sinc_diag := fun _ => rfl
+/-- Helper: strict positivity `0 < (1 + 1) + (1 + 1) + sq phi` in any `OrderedField F`. -/
+private theorem jj_wrat_denom_pos (phi : F) :
+    (0 : F) < ((1 + 1) + (1 + 1)) + sq phi := by
+  have h2 : (0 : F) < 1 + 1 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h4 : (0 : F) < (1 + 1) + (1 + 1) := add_pos h2 h2
+  exact add_pos_of_pos_of_nonneg h4 (sq_nonneg phi)
+
+/-- Helper: `((1 + 1) + (1 + 1)) * (a / (1 + 1)) = (1 + 1) * a`. -/
+private theorem jj_wrat_four_mul_half (a : F) :
+    ((1 + 1) + (1 + 1)) * (a / (1 + 1)) = (1 + 1) * a := by
+  have h2_ne : ((1 : F) + 1) ≠ 0 := two_ne_zero
+  calc ((1 + 1) + (1 + 1)) * (a / (1 + 1))
+    _ = ((1 + 1) * (1 + 1)) * (a / (1 + 1)) := by
+        rw [add_mul 1 1 (1 + 1), one_mul]
+    _ = (1 + 1) * ((a / (1 + 1)) * (1 + 1)) := by
+        rw [mul_assoc, mul_comm (1 + 1) (a / (1 + 1))]
+    _ = (1 + 1) * a := by rw [div_mul_cancel a h2_ne]
+
+/-- Constructive non-degenerate Weierstrass half-angle rational witness proving `JosephsonTrigLaw F`
+    is inhabited over every `OrderedField F` with `DecidableEq F` (ZERO axioms, replaces the
+    degenerate `(0, 1)` constant witness). Uses `c4 = 4`:
+    `sinJ(φ) = 4φ / (4 + φ²)`, `cosJ(φ) = (4 - φ²) / (4 + φ²)`. -/
+def jjWeierstrassRationalJosephsonTrigLaw [DecidableEq F] : JosephsonTrigLaw F where
+  sinJ := fun phi => (((1 + 1) + (1 + 1)) * phi) / (((1 + 1) + (1 + 1)) + sq phi)
+  cosJ := fun phi => (((1 + 1) + (1 + 1)) - sq phi) / (((1 + 1) + (1 + 1)) + sq phi)
+  sincHalfDiff := fun phi0 phi1 =>
+    match decEq phi0 phi1 with
+    | isTrue _ => 1
+    | isFalse _ =>
+      let c4 : F := (1 + 1) + (1 + 1)
+      (c4 * (c4 + sq ((phi0 + phi1) / (1 + 1)))) / ((c4 + sq phi0) * (c4 + sq phi1))
+  pythagoras := fun phi => by
+    let c4 : F := (1 + 1) + (1 + 1)
+    let D : F := c4 + sq phi
+    have hD_ne : D ≠ 0 := ne_of_gt (jj_wrat_denom_pos phi)
+    have hDD_ne : D * D ≠ 0 := mul_ne_zero hD_ne hD_ne
+    apply eq_of_mul_right_cancel hDD_ne
+    have h_sq_div : ∀ a : F, sq (a / D) * (D * D) = sq a := by
+      intro a
+      unfold sq
+      calc ((a / D) * (a / D)) * (D * D)
+        _ = ((a / D) * D) * ((a / D) * D) := mul_mul_mul_comm (a / D) (a / D) D D
+        _ = a * a := by rw [div_mul_cancel a hD_ne]
+    rw [add_mul, h_sq_div (c4 * phi), h_sq_div (c4 - sq phi), one_mul]
+    show sq (c4 * phi) + sq (c4 - sq phi) = (c4 + sq phi) * (c4 + sq phi)
+    have h_c4_sq : sq (c4 * phi) = ((c4 * sq phi) + (c4 * sq phi)) + ((c4 * sq phi) + (c4 * sq phi)) := by
+      unfold sq
+      calc (c4 * phi) * (c4 * phi)
+        _ = (c4 * c4) * (phi * phi) := mul_mul_mul_comm c4 phi c4 phi
+        _ = c4 * (c4 * (phi * phi)) := mul_assoc c4 c4 (phi * phi)
+        _ = ((1 + 1) + (1 + 1)) * (c4 * (phi * phi)) := rfl
+        _ = (1 + 1) * (c4 * (phi * phi)) + (1 + 1) * (c4 * (phi * phi)) :=
+            add_mul (1 + 1) (1 + 1) (c4 * (phi * phi))
+        _ = ((c4 * (phi * phi)) + (c4 * (phi * phi))) +
+            ((c4 * (phi * phi)) + (c4 * (phi * phi))) := by
+            rw [add_mul 1 1 (c4 * (phi * phi)), one_mul]
+    let x : F := sq phi
+    have h_expand_l : (c4 - x) * (c4 - x) = (c4 * c4 - c4 * x) - (c4 * x - x * x) := by
+      rw [mul_sub (c4 - x) c4 x, sub_mul c4 x c4, sub_mul c4 x x, mul_comm x c4]
+    have h_expand_r : (c4 + x) * (c4 + x) = (c4 * c4 + c4 * x) + (c4 * x + x * x) := by
+      rw [mul_add (c4 + x) c4 x, add_mul c4 x c4, add_mul c4 x x, mul_comm x c4]
+    have h_pair : (c4 * x + c4 * x) + (c4 * x + c4 * x) + ((c4 * c4 - c4 * x) - (c4 * x - x * x)) =
+        (c4 * c4 + c4 * x) + (c4 * x + x * x) := by
+      let A := c4 * c4
+      let B := c4 * x
+      let C := x * x
+      show ((B + B) + (B + B)) + ((A - B) - (B - C)) = (A + B) + (B + C)
+      have h1 : (A - B) + (B + B) = A + B := by
+        rw [← add_assoc (A - B) B B, sub_add_cancel A B]
+      have h2 : (B + B) - (B - C) = B + C := by
+        have hs : (B + C) + (B - C) = B + B := by
+          calc (B + C) + (B - C)
+            _ = (B + C) + (B + (-C)) := by rw [sub_eq_add_neg B C]
+            _ = (B + B) + (C + (-C)) := add_add_add_comm B C B (-C)
+            _ = B + B := by rw [add_neg_cancel, add_zero]
+        rw [← hs, add_sub_cancel (B + C) (B - C)]
+      calc ((B + B) + (B + B)) + ((A - B) - (B - C))
+        _ = ((B + B) + (B + B)) + ((A - B) + (-(B - C))) := by
+            rw [sub_eq_add_neg (A - B) (B - C)]
+        _ = ((B + B) + (A - B)) + ((B + B) + (-(B - C))) :=
+            add_add_add_comm (B + B) (B + B) (A - B) (-(B - C))
+        _ = ((A - B) + (B + B)) + ((B + B) - (B - C)) := by
+            rw [add_comm (B + B) (A - B), ← sub_eq_add_neg (B + B) (B - C)]
+        _ = (A + B) + (B + C) := by rw [h1, h2]
+    show sq (c4 * phi) + (c4 - x) * (c4 - x) = (c4 + x) * (c4 + x)
+    rw [h_c4_sq, h_expand_l, h_expand_r]
+    exact h_pair
+  sin_zero := by
+    have h4_ne : ((1 : F) + 1) + (1 + 1) ≠ 0 := by
+      have h2 : (0 : F) < 1 + 1 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+      exact ne_of_gt (add_pos h2 h2)
+    show (((1 + 1) + (1 + 1)) * 0) / (((1 + 1) + (1 + 1)) + sq 0) = 0
+    have h0 : sq (0 : F) = 0 := mul_zero 0
+    rw [mul_zero, h0, add_zero, div_eq_mul_inv, zero_mul]
+  cos_zero := by
+    have h4_ne : ((1 : F) + 1) + (1 + 1) ≠ 0 := by
+      have h2 : (0 : F) < 1 + 1 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+      exact ne_of_gt (add_pos h2 h2)
+    show (((1 + 1) + (1 + 1)) - sq 0) / (((1 + 1) + (1 + 1)) + sq 0) = 1
+    have h0 : sq (0 : F) = 0 := mul_zero 0
+    rw [h0, sub_zero, add_zero, div_eq_mul_inv, mul_inv_cancel h4_ne]
+  sinc_diag := fun phi => by
+    dsimp only []
+    match decEq phi phi with
+    | isTrue _ => rfl
+    | isFalse hne => exact False.elim (hne rfl)
   cos_diff_secant := fun phi0 phi1 => by
-    show ((1 : F) - 1) - ((1 : F) - 1) = ((0 : F) * 1) * (phi1 - phi0)
-    rw [sub_self ((1 : F) - 1), zero_mul, zero_mul]
+    dsimp only []
+    match decEq phi0 phi1 with
+    | isTrue heq =>
+      dsimp only []
+      rw [mul_one]
+      have hs0 : phi1 - phi0 = 0 := by rw [heq, sub_self]
+      have hs1 : (1 - (((1 + 1) + (1 + 1)) - sq phi1) / (((1 + 1) + (1 + 1)) + sq phi1)) -
+                 (1 - (((1 + 1) + (1 + 1)) - sq phi0) / (((1 + 1) + (1 + 1)) + sq phi0)) = 0 := by
+        rw [heq, sub_self]
+      rw [hs0, hs1, mul_zero]
+    | isFalse _ =>
+      let c4 : F := (1 + 1) + (1 + 1)
+      let D0 : F := c4 + sq phi0
+      let D1 : F := c4 + sq phi1
+      let mid : F := (phi0 + phi1) / (1 + 1)
+      let Dm : F := c4 + sq mid
+      have hD0_ne : D0 ≠ 0 := ne_of_gt (jj_wrat_denom_pos phi0)
+      have hD1_ne : D1 ≠ 0 := ne_of_gt (jj_wrat_denom_pos phi1)
+      have hDm_ne : Dm ≠ 0 := ne_of_gt (jj_wrat_denom_pos mid)
+      have hD01_ne : D0 * D1 ≠ 0 := mul_ne_zero hD0_ne hD1_ne
+      have h_one_sub : ∀ phi : F, 1 - (c4 - sq phi) / (c4 + sq phi) = ((1 + 1) * sq phi) / (c4 + sq phi) := by
+        intro phi
+        have hD_ne : c4 + sq phi ≠ 0 := ne_of_gt (jj_wrat_denom_pos phi)
+        apply eq_of_mul_right_cancel hD_ne
+        rw [sub_mul, one_mul, div_mul_cancel (c4 - sq phi) hD_ne,
+            div_mul_cancel ((1 + 1) * sq phi) hD_ne]
+        have hs : (sq phi + sq phi) + (c4 - sq phi) = c4 + sq phi := by
+          rw [add_comm (sq phi + sq phi) (c4 - sq phi), ← add_assoc (c4 - sq phi) (sq phi) (sq phi),
+              sub_add_cancel]
+        rw [← hs, add_sub_cancel (sq phi + sq phi) (c4 - sq phi), add_mul 1 1 (sq phi), one_mul]
+      have h_lhs :
+          ((1 - (c4 - sq phi1) / D1) - (1 - (c4 - sq phi0) / D0)) * (D0 * D1) =
+            ((1 + 1) * c4) * (sq phi1 - sq phi0) := by
+        rw [h_one_sub phi1, h_one_sub phi0, sub_mul]
+        have h1 : (((1 + 1) * sq phi1) / D1) * (D0 * D1) = ((1 + 1) * sq phi1) * D0 := by
+          rw [mul_comm D0 D1, ← mul_assoc (((1 + 1) * sq phi1) / D1) D1 D0,
+              div_mul_cancel ((1 + 1) * sq phi1) hD1_ne]
+        have h0 : (((1 + 1) * sq phi0) / D0) * (D0 * D1) = ((1 + 1) * sq phi0) * D1 := by
+          rw [← mul_assoc (((1 + 1) * sq phi0) / D0) D0 D1,
+              div_mul_cancel ((1 + 1) * sq phi0) hD0_ne]
+        have h_core : sq phi1 * D0 - sq phi0 * D1 = c4 * (sq phi1 - sq phi0) := by
+          show sq phi1 * (c4 + sq phi0) - sq phi0 * (c4 + sq phi1) = c4 * (sq phi1 - sq phi0)
+          calc sq phi1 * (c4 + sq phi0) - sq phi0 * (c4 + sq phi1)
+            _ = (sq phi1 * c4 + sq phi1 * sq phi0) - (sq phi0 * c4 + sq phi0 * sq phi1) := by
+                rw [mul_add (sq phi1) c4 (sq phi0), mul_add (sq phi0) c4 (sq phi1)]
+            _ = (sq phi1 * c4 + sq phi1 * sq phi0) - (sq phi0 * c4 + sq phi1 * sq phi0) := by
+                rw [mul_comm (sq phi0) (sq phi1)]
+            _ = (sq phi1 * c4 - sq phi0 * c4) + (sq phi1 * sq phi0 - sq phi1 * sq phi0) :=
+                (sub_add_sub_comm (sq phi1 * c4) (sq phi0 * c4) (sq phi1 * sq phi0) (sq phi1 * sq phi0)).symm
+            _ = sq phi1 * c4 - sq phi0 * c4 := by rw [sub_self, add_zero]
+            _ = c4 * (sq phi1 - sq phi0) := by
+                rw [mul_comm (sq phi1) c4, mul_comm (sq phi0) c4, ← mul_sub c4 (sq phi1) (sq phi0)]
+        rw [h1, h0, mul_assoc (1 + 1) (sq phi1) D0, mul_assoc (1 + 1) (sq phi0) D1,
+            ← mul_sub (1 + 1) (sq phi1 * D0) (sq phi0 * D1), h_core, ← mul_assoc (1 + 1) c4 (sq phi1 - sq phi0)]
+      have h_rhs :
+          (((c4 * mid) / Dm * ((c4 * Dm) / (D0 * D1))) * (phi1 - phi0)) * (D0 * D1) =
+            ((1 + 1) * c4) * (sq phi1 - sq phi0) := by
+        have h_prod : (c4 * mid) / Dm * ((c4 * Dm) / (D0 * D1)) = (c4 * (c4 * mid)) / (D0 * D1) := by
+          apply eq_of_mul_right_cancel hD01_ne
+          rw [mul_assoc, div_mul_cancel (c4 * Dm) hD01_ne, div_mul_cancel (c4 * (c4 * mid)) hD01_ne,
+              mul_comm c4 Dm, ← mul_assoc ((c4 * mid) / Dm) Dm c4, div_mul_cancel (c4 * mid) hDm_ne,
+              mul_comm (c4 * mid) c4]
+        rw [h_prod]
+        calc (((c4 * (c4 * mid)) / (D0 * D1)) * (phi1 - phi0)) * (D0 * D1)
+          _ = (((c4 * (c4 * mid)) / (D0 * D1)) * (D0 * D1)) * (phi1 - phi0) := by
+              rw [mul_assoc, mul_comm (phi1 - phi0) (D0 * D1), ← mul_assoc]
+          _ = (c4 * (c4 * mid)) * (phi1 - phi0) := by
+              rw [div_mul_cancel (c4 * (c4 * mid)) hD01_ne]
+          _ = (c4 * ((1 + 1) * (phi0 + phi1))) * (phi1 - phi0) := by
+              rw [jj_wrat_four_mul_half (phi0 + phi1)]
+          _ = ((1 + 1) * c4) * ((phi1 - phi0) * (phi1 + phi0)) := by
+              rw [← mul_assoc c4 (1 + 1) (phi0 + phi1), mul_comm c4 (1 + 1),
+                  mul_assoc ((1 + 1) * c4) (phi0 + phi1) (phi1 - phi0),
+                  mul_comm (phi0 + phi1) (phi1 - phi0), add_comm phi0 phi1]
+          _ = ((1 + 1) * c4) * (sq phi1 - sq phi0) := by
+              have hdos : (phi1 - phi0) * (phi1 + phi0) = sq phi1 - sq phi0 := by
+                unfold sq
+                calc (phi1 - phi0) * (phi1 + phi0)
+                  _ = (phi1 - phi0) * phi1 + (phi1 - phi0) * phi0 := mul_add (phi1 - phi0) phi1 phi0
+                  _ = (phi1 * phi1 - phi0 * phi1) + (phi1 * phi0 - phi0 * phi0) := by rw [sub_mul, sub_mul]
+                  _ = (phi1 * phi1 - phi1 * phi0) + (phi1 * phi0 - phi0 * phi0) := by rw [mul_comm phi0 phi1]
+                  _ = phi1 * phi1 - phi0 * phi0 := sub_add_sub_cancel (phi1 * phi1) (phi1 * phi0) (phi0 * phi0)
+              rw [hdos]
+      apply eq_of_mul_right_cancel hD01_ne
+      exact h_lhs.trans h_rhs.symm
+
+/-- Strict non-degeneracy witness for `jjWeierstrassRationalJosephsonTrigLaw`:
+    at `φ = 2`, `sinJ(2) = 1 ≠ 0` (eliminating any degenerate constant `(0, 1)` interpretation). -/
+theorem jjWeierstrassRationalJosephsonTrigLaw_nondegenerate [DecidableEq F] :
+    (jjWeierstrassRationalJosephsonTrigLaw (F := F)).sinJ (1 + 1) = 1 ∧
+    (jjWeierstrassRationalJosephsonTrigLaw (F := F)).sinJ (1 + 1) ≠ 0 := by
+  have h2_pos : (0 : F) < 1 + 1 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h4_pos : (0 : F) < (1 + 1) + (1 + 1) := add_pos h2_pos h2_pos
+  have h8_ne : (((1 : F) + 1) + (1 + 1)) + (((1 : F) + 1) + (1 + 1)) ≠ 0 :=
+    ne_of_gt (add_pos h4_pos h4_pos)
+  have h_sq2 : sq ((1 : F) + 1) = ((1 : F) + 1) + (1 + 1) := by
+    unfold sq
+    rw [add_mul 1 1 (1 + 1), one_mul]
+  have h_val : (jjWeierstrassRationalJosephsonTrigLaw (F := F)).sinJ (1 + 1) = 1 := by
+    show ((((1 : F) + 1) + (1 + 1)) * (1 + 1)) / ((((1 : F) + 1) + (1 + 1)) + sq (1 + 1)) = 1
+    rw [h_sq2, mul_add (((1 : F) + 1) + (1 + 1)) 1 1, mul_one, div_eq_mul_inv, mul_inv_cancel h8_ne]
+  exact ⟨h_val, by rw [h_val]; exact ne_of_gt OrderedField.zero_lt_one⟩
 
 /-- Emergent Josephson Cooper-pair tunneling barrier energy `U_J(φ) = E_J · (1 - cosJ φ)`
     with Josephson coupling energy `E_J = φ₀_scale · I_c` (`φ₀_scale = ℏ / (2e) = Φ₀ / (2π)`). -/
@@ -5018,7 +5213,7 @@ def jjWeierstrassSecant (t0 t1 : F) : F :=
   ((1 + 1) * (t0 + t1)) / ((1 + sq t0) * (1 + sq t1))
 
 /-- Strict positivity `0 < 1 + t²` of the Weierstrass stereographic denominator for all `t : F`. -/
-theorem jj_weierstrass_denom_pos (t : F) : (0 : F) < 1 + sq t :=
+private theorem jj_weierstrass_denom_pos (t : F) : (0 : F) < 1 + sq t :=
   add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg t)
 
 /-- **Weierstrass antipodal destructive interference & `cosW → -1` barrier limit** (ZERO extra hypotheses). -/
@@ -5220,6 +5415,44 @@ theorem weierstrass_rational_josephson_witness :
         rw [← jj_weierstrass_secant_factorization t0 t1]
     _ = (phi0_scale * I_c) * (1 - cosW t1) - (phi0_scale * I_c) * (1 - cosW t0) :=
         mul_sub (phi0_scale * I_c) (1 - cosW t1) (1 - cosW t0)
+
+/-- Non-degenerate rational Josephson kinematics structure parameterized by Weierstrass
+    stereographic coordinate `t : F`, avoiding degenerate constant `(0, 1)` witnesses. -/
+structure JosephsonRationalKinematics (F : Type u) [OrderedField F] where
+  sinK : F → F
+  cosK : F → F
+  secantK : F → F → F
+  pythagoras : ∀ t : F, sq (sinK t) + sq (cosK t) = 1
+  sin_zero : sinK 0 = 0
+  cos_zero : cosK 0 = 1
+  nondegenerate_unit : sinK 1 = 1 ∧ sinK 1 ≠ 0
+  cos_diff_secant : ∀ t0 t1 : F,
+    (1 - cosK t1) - (1 - cosK t0) = secantK t0 t1 * (t1 - t0)
+
+/-- Concrete non-degenerate `JosephsonRationalKinematics` witness using `(sinW, cosW, jjWeierstrassSecant)`
+    over every `OrderedField F` (ZERO axioms, `sinW 1 = 1 ≠ 0`). -/
+def jjWeierstrassNonDegenerateLaw : JosephsonRationalKinematics F where
+  sinK := sinW
+  cosK := cosW
+  secantK := jjWeierstrassSecant
+  pythagoras := weierstrass_pythagoras
+  sin_zero := by
+    unfold sinW
+    have h0 : sq (0 : F) = 0 := mul_zero 0
+    rw [h0, add_zero, mul_zero, div_eq_mul_inv, zero_mul]
+  cos_zero := by
+    have h1_ne : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
+    unfold cosW
+    have h0 : sq (0 : F) = 0 := mul_zero 0
+    rw [h0, sub_zero, add_zero, div_eq_mul_inv, one_mul, ← one_mul (inv 1), mul_inv_cancel h1_ne]
+  nondegenerate_unit := by
+    have h11_ne : ((1 : F) + 1) ≠ 0 := two_ne_zero
+    have h_sq1 : sq (1 : F) = 1 := mul_one 1
+    have h_sin1 : sinW (1 : F) = 1 := by
+      unfold sinW
+      rw [h_sq1, mul_one, div_eq_mul_inv, mul_inv_cancel h11_ne]
+    exact ⟨h_sin1, by rw [h_sin1]; exact ne_of_gt OrderedField.zero_lt_one⟩
+  cos_diff_secant := jj_weierstrass_secant_factorization
 
 end QuantumJosephsonFluxoidModule
 

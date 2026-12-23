@@ -139,5 +139,170 @@ theorem spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff.{u}
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_certificate
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff
 
+/-! ## Concrete `50 MHz` `FieldLeanRat` STA Timing DAG, `L=3` H-Tree CTS Closure, & RV32I ECG Execution Certificate -/
+
+/-- Stage-wise maximum combinational delays (ps) for the `4`-stage `50 MHz` RV32I biomedical datapath:
+    `IF (3200) + ID (2800) + EX (3600) + MEM/WB (2700) = 12300 ps`. -/
+def biomed_stage_dmax : Nat → FieldLeanRat
+  | 0 => qNat 3200
+  | 1 => qNat 2800
+  | 2 => qNat 3600
+  | _ => qNat 2700
+
+/-- Stage-wise minimum combinational delays (ps) for the `4`-stage `50 MHz` RV32I biomedical datapath:
+    `260 + 230 + 240 + 215 = 945 ps`. -/
+def biomed_stage_dmin : Nat → FieldLeanRat
+  | 0 => qNat 260
+  | 1 => qNat 230
+  | 2 => qNat 240
+  | _ => qNat 215
+
+/-- Concrete `4`-stage `50 MHz` (`20000 ps` period) `FieldLeanRat` STA timing DAG for RV32I biomedical SoC. -/
+def biomed_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+  mkConcreteStaChain 4 biomed_stage_dmax biomed_stage_dmin
+    (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90)
+
+/-- Concrete `50 MHz` RV32I biomedical STA & `L=3` H-tree CTS signoff closure:
+    - Setup slack = `20000 - (180 + 12300 + 110 + 90) = 7320 ps > 0`,
+    - Hold slack = `(50 + 945) - (190 + 90) = 715 ps > 0`,
+    - Exact zero nominal skew across all `2^3 = 8` H-tree clock sinks. -/
+theorem biomed_concrete_sta_cts_closure
+    (r c armLen R_buf C_buf t_intr C_sink : FieldLeanRat)
+    (s1 s2 : Fin 3 → Bool) :
+    let G := biomed_concrete_sta_dag
+    let p := mkConcreteStaPath 4 biomed_stage_dmax biomed_stage_dmin
+               (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90) 4 (Nat.le_refl 4)
+    let combMax := m189c_pathCombDelayMax G p
+    let combMin := m189c_pathCombDelayMin G p
+    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
+    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
+    let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink 3
+    combMax = qNat 12300 ∧
+    combMin = qNat 945 ∧
+    setupSlack = qNat 7320 ∧ qNat 0 < setupSlack ∧
+    holdSlack = qNat 715 ∧ qNat 0 < holdSlack ∧
+    m189d_sinkElmoreDelay r c 3 tree s1 - m189d_sinkElmoreDelay r c 3 tree s2 = 0 := by
+  dsimp only [biomed_concrete_sta_dag]
+  have hmax : m189c_pathCombDelayMax
+      (mkConcreteStaChain 4 biomed_stage_dmax biomed_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90))
+      (mkConcreteStaPath 4 biomed_stage_dmax biomed_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90) 4 (Nat.le_refl 4)) =
+      qNat 12300 := by
+    rw [mkConcreteStaChain_pathCombDelayMax]
+    rfl
+  have hmin : m189c_pathCombDelayMin
+      (mkConcreteStaChain 4 biomed_stage_dmax biomed_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90))
+      (mkConcreteStaPath 4 biomed_stage_dmax biomed_stage_dmin
+        (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90) 4 (Nat.le_refl 4)) =
+      qNat 945 := by
+    rw [mkConcreteStaChain_pathCombDelayMin]
+    rfl
+  have hsetup :
+      ((qNat 20000 - qNat 90 - qNat 110) - (qNat 180 + qNat 12300)) = qNat 7320 := by
+    have h1 : qNat 20000 - qNat 90 = qNat 19910 := rfl
+    have h2 : qNat 19910 - qNat 110 = qNat 19800 := rfl
+    have h3 : qNat 180 + qNat 12300 = qNat 12480 := rfl
+    rw [h1, h2, h3]; rfl
+  have hhold :
+      ((qNat 50 + qNat 945) - (qNat 190 + qNat 90)) = qNat 715 := by
+    have h1 : qNat 50 + qNat 945 = qNat 995 := rfl
+    have h2 : qNat 190 + qNat 90 = qNat 280 := rfl
+    rw [h1, h2]; rfl
+  have hskew :=
+    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := FieldLeanRat)).2.1
+      r c (mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr) C_sink 3 s1 s2).2
+  refine ⟨hmax, hmin, ?_, ?_, ?_, ?_, hskew⟩
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 7319
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 714
+
+/-! ### Self-Contained 32-bit RV32I Encoder / Decoder / Executor for ECG R-Peak Detection -/
+
+/-- Simple `Nat`-indexed register file & word memory state for RV32I execution certification. -/
+structure BiomedRv32iState where
+  pc : Nat
+  regs : Nat → Nat
+  mem : Nat → Nat
+
+def biomedSetFn (f : Nat → Nat) (idx val : Nat) : Nat → Nat :=
+  fun i => if Nat.beq i idx then val else f i
+
+def rv32iEncodeI (opcode funct3 rd rs1 imm12 : Nat) : Nat :=
+  opcode + rd * 128 + funct3 * 4096 + rs1 * 32768 + (imm12 % 4096) * 1048576
+
+def rv32iEncodeR (opcode funct3 funct7 rd rs1 rs2 : Nat) : Nat :=
+  opcode + rd * 128 + funct3 * 4096 + rs1 * 32768 + rs2 * 1048576 + funct7 * 33554432
+
+def rv32iEncodeS (opcode funct3 rs1 rs2 imm12 : Nat) : Nat :=
+  let lo := imm12 % 32
+  let hi := (imm12 / 32) % 128
+  opcode + lo * 128 + funct3 * 4096 + rs1 * 32768 + rs2 * 1048576 + hi * 33554432
+
+/-- Single-cycle RV32I step decoding `LW`, `ADDI`, `SLLI`, `SW`, `ADD`, and `SLT`
+    directly from the 32-bit instruction word (with exact S-type split immediate decode). -/
+def biomedRv32iStep (st : BiomedRv32iState) (word : Nat) : BiomedRv32iState :=
+  let opcode := word % 128
+  let rd := (word / 128) % 32
+  let funct3 := (word / 4096) % 8
+  let rs1 := (word / 32768) % 32
+  let rs2 := (word / 1048576) % 32
+  let imm12 := word / 1048576
+  let simm12 := ((word / 128) % 32) + ((word / 33554432) % 128) * 32
+  let v1 := if Nat.beq rs1 0 then 0 else st.regs rs1
+  let v2 := if Nat.beq rs2 0 then 0 else st.regs rs2
+  let wr := fun r val => if Nat.beq r 0 then st.regs else biomedSetFn st.regs r val
+  match opcode, funct3 with
+  | 3, 2  => -- LW
+    { pc := st.pc + 4, regs := wr rd (st.mem (v1 + imm12)), mem := st.mem }
+  | 19, 0 => -- ADDI
+    { pc := st.pc + 4, regs := wr rd (v1 + imm12), mem := st.mem }
+  | 19, 1 => -- SLLI
+    { pc := st.pc + 4, regs := wr rd (v1 * (2 ^ (imm12 % 32))), mem := st.mem }
+  | 35, 2 => -- SW
+    { pc := st.pc + 4, regs := st.regs, mem := biomedSetFn st.mem (v1 + simm12) v2 }
+  | 51, 0 => -- ADD
+    { pc := st.pc + 4, regs := wr rd (v1 + v2), mem := st.mem }
+  | 51, 2 => -- SLT (unsigned test for nonnegative ECG samples)
+    { pc := st.pc + 4, regs := wr rd (if Nat.blt v1 v2 then 1 else 0), mem := st.mem }
+  | _, _  => { pc := st.pc + 4, regs := st.regs, mem := st.mem }
+
+def biomedRv32iRun (st : BiomedRv32iState) : List Nat → BiomedRv32iState
+  | [] => st
+  | w :: ws => biomedRv32iRun (biomedRv32iStep st w) ws
+
+/-- Concrete 5-instruction RV32I ECG R-peak detector program:
+    1. `LW x1, 0(x0)` (load ECG sample = `180`),
+    2. `ADDI x2, x0, 120` (load threshold = `120`),
+    3. `SLLI x3, x1, 1` (double sample energy = `360`),
+    4. `SLT x4, x2, x3` (`120 < 360 → x4 = 1`, R-peak detected!),
+    5. `SW x4, 4(x0)` (store detection flag at `mem[4] = 1`). -/
+def biomedEcgRpeakProgram : List Nat :=
+  [ rv32iEncodeI 3 2 1 0 0,
+    rv32iEncodeI 19 0 2 0 120,
+    rv32iEncodeI 19 1 3 1 1,
+    rv32iEncodeR 51 2 0 4 2 3,
+    rv32iEncodeS 35 2 0 4 4 ]
+
+/-- Zero-axiom end-to-end execution certificate proving the 32-bit encoded RV32I ECG R-peak
+    program advances `pc = 20`, sets `x1 = 180`, `x3 = 360`, `x4 = 1`, and writes `mem[4] = 1`. -/
+theorem biomed_rv32i_ecg_rpeak_execution_certificate :
+    let init : BiomedRv32iState := {
+      pc := 0,
+      regs := fun _ => 0,
+      mem := fun a => if Nat.beq a 0 then 180 else 0
+    }
+    let fin := biomedRv32iRun init biomedEcgRpeakProgram
+    fin.pc = 20 ∧
+    fin.regs 1 = 180 ∧
+    fin.regs 2 = 120 ∧
+    fin.regs 3 = 360 ∧
+    fin.regs 4 = 1 ∧
+    fin.mem 4 = 1 :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

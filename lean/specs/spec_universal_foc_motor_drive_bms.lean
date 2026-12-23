@@ -164,5 +164,20 @@ theorem spec_universal_foc_motor_drive_bms_m188_signoff
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_certificate
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_foc_motor_drive_bms_m188_signoff
 
+/-- Concrete unconditional `FieldLeanRat` balanced 3-phase Clarke transform signoff witness (`ia + ib + ic = 0`). -/
+theorem spec_universal_foc_motor_drive_bms_concrete_rat_signoff :
+    let ia : FieldLeanRat := FieldLeanRat.mkRat 20 1 (Nat.succ_pos 0)
+    let ib : FieldLeanRat := FieldLeanRat.mkRat (-10) 1 (Nat.succ_pos 0)
+    let ic : FieldLeanRat := FieldLeanRat.mkRat (-10) 1 (Nat.succ_pos 0)
+    let two : FieldLeanRat := FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0)
+    let three : FieldLeanRat := FieldLeanRat.mkRat 3 1 (Nat.succ_pos 0)
+    let iAlpha : FieldLeanRat := (two * ia - ib - ic) / three
+    ia + ib + ic = 0 ∧
+    iAlpha = ia ∧
+    (0 : FieldLeanRat) < ia * ia + ib * ib + ic * ic := by
+  refine ⟨rfl, rfl, ?_⟩
+  change Int.lt (0 * 1) (600 * 1)
+  exact Int.NonNeg.mk 599
+
 end M188UniversalIrSpecs
 end AxiomaticCircuits

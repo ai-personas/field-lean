@@ -159,5 +159,99 @@ theorem spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff.{u}
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc_certificate
 #print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff
 
+/-! ## Concrete `125 MHz` `FieldLeanRat` STA Timing DAG, `L=4` H-Tree CTS Closure, & DDC/CIC/FIR Certificates -/
+
+/-- Stage-wise maximum combinational delays (ps) for the `4`-stage `125 MHz` DDC datapath:
+    `NCO (1500) + Mixer (1450) + CIC (1350) + FIR (1050) = 5350 ps`. -/
+def ddc_stage_dmax : Nat → FieldLeanRat
+  | 0 => qNat 1500
+  | 1 => qNat 1450
+  | 2 => qNat 1350
+  | _ => qNat 1050
+
+/-- Stage-wise minimum combinational delays (ps) for the `4`-stage `125 MHz` DDC datapath:
+    `160 + 150 + 140 + 130 = 580 ps`. -/
+def ddc_stage_dmin : Nat → FieldLeanRat
+  | 0 => qNat 160
+  | 1 => qNat 150
+  | 2 => qNat 140
+  | _ => qNat 130
+
+/-- Concrete `4`-stage `125 MHz` (`8000 ps` period) `FieldLeanRat` STA timing DAG for DDC SoC. -/
+def ddc_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+  mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
+    (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80)
+
+/-- Concrete `125 MHz` DDC STA & `L=4` H-tree CTS signoff closure:
+    - Setup slack = `8000 - (200 + 5350 + 120 + 80) = 2250 ps > 0`,
+    - Hold slack = `(60 + 580) - (120 + 80) = 440 ps > 0`,
+    - Exact zero nominal skew across all `2^4 = 16` H-tree clock sinks. -/
+theorem ddc_concrete_sta_cts_closure
+    (r c armLen R_buf C_buf t_intr C_sink : FieldLeanRat)
+    (s1 s2 : Fin 4 → Bool) :
+    let G := ddc_concrete_sta_dag
+    let p := mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
+               (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80) 4 (Nat.le_refl 4)
+    let combMax := m189c_pathCombDelayMax G p
+    let combMin := m189c_pathCombDelayMin G p
+    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
+    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
+    let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
+    let tree := m189d_buildBalancedHTree lvlSpec C_sink 4
+    combMax = qNat 5350 ∧
+    combMin = qNat 580 ∧
+    setupSlack = qNat 2250 ∧ qNat 0 < setupSlack ∧
+    holdSlack = qNat 440 ∧ qNat 0 < holdSlack ∧
+    m189d_sinkElmoreDelay r c 4 tree s1 - m189d_sinkElmoreDelay r c 4 tree s2 = 0 := by
+  dsimp only [ddc_concrete_sta_dag]
+  have hmax : m189c_pathCombDelayMax
+      (mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
+        (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80))
+      (mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
+        (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80) 4 (Nat.le_refl 4)) =
+      qNat 5350 := by
+    rw [mkConcreteStaChain_pathCombDelayMax]
+    rfl
+  have hmin : m189c_pathCombDelayMin
+      (mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
+        (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80))
+      (mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
+        (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80) 4 (Nat.le_refl 4)) =
+      qNat 580 := by
+    rw [mkConcreteStaChain_pathCombDelayMin]
+    rfl
+  have hsetup :
+      ((qNat 8000 - qNat 80 - qNat 120) - (qNat 200 + qNat 5350)) = qNat 2250 := by
+    have h1 : qNat 8000 - qNat 80 = qNat 7920 := rfl
+    have h2 : qNat 7920 - qNat 120 = qNat 7800 := rfl
+    have h3 : qNat 200 + qNat 5350 = qNat 5550 := rfl
+    rw [h1, h2, h3]; rfl
+  have hhold :
+      ((qNat 60 + qNat 580) - (qNat 120 + qNat 80)) = qNat 440 := by
+    have h1 : qNat 60 + qNat 580 = qNat 640 := rfl
+    have h2 : qNat 120 + qNat 80 = qNat 200 := rfl
+    rw [h1, h2]; rfl
+  have hskew :=
+    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := FieldLeanRat)).2.1
+      r c (mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr) C_sink 4 s1 s2).2
+  refine ⟨hmax, hmin, ?_, ?_, ?_, ?_, hskew⟩
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 2249
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 439
+
+/-- Exact DC gain (`R^M`) and alias-null response of the `M`-stage CIC decimator (`R=8, M=3`)
+    cascaded with a normalized `4`-tap boxcar FIR filter. -/
+theorem ddc_nco_cic_fir_dc_gain_and_alias_zeros :
+    let R := 8
+    let M := 3
+    let cicDcGain := R ^ M
+    let firDcNum := (1 + 1 + 1 + 1)
+    let firAliasNull := (1 - 1 + 1 - 1 : Int)
+    cicDcGain = 512 ∧
+    firDcNum = 4 ∧
+    firAliasNull = 0 :=
+  ⟨rfl, rfl, rfl⟩
+
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

@@ -8967,6 +8967,105 @@ def m188e_isLeftEdgeDisjointChain {F : Type u} [OrderedField F] {M : Nat}
     (dMin : F) (xLo xHi : Fin M → F) : Prop :=
   ∀ u v : Fin M, u.val < v.val → xHi u + dMin ≤ xLo v
 
+/-! #### Constructive Greedy Left-Edge Interval Track-Assignment (Zero-Axiom) -/
+
+/-- Decidable `dMin`-separated disjointness check between two integer interval spans `[lo1, hi1]` and `[lo2, hi2]`. -/
+def m188_intervalDisjointB (dMin : Nat) (a b : Nat × Nat) : Bool :=
+  Nat.ble (a.2 + dMin) b.1 || Nat.ble (b.2 + dMin) a.1
+
+/-- Propositional `dMin`-separated disjointness between two integer interval spans. -/
+def m188_intervalDisjoint (dMin : Nat) (a b : Nat × Nat) : Prop :=
+  a.2 + dMin ≤ b.1 ∨ b.2 + dMin ≤ a.1
+
+private theorem p188_ble_sound {x y : Nat} (h : Nat.ble x y = true) : x ≤ y := by
+  exact Nat.le_of_ble_eq_true h
+
+private theorem p188_intervalDisjoint_of_b {dMin : Nat} {a b : Nat × Nat}
+    (h : m188_intervalDisjointB dMin a b = true) : m188_intervalDisjoint dMin a b := by
+  unfold m188_intervalDisjointB at h
+  cases h1 : Nat.ble (a.2 + dMin) b.1 with
+  | true => exact Or.inl (p188_ble_sound h1)
+  | false =>
+    rw [h1] at h
+    exact Or.inr (p188_ble_sound h)
+
+/-- Boolean check whether interval `iv` fits conflict-free onto an existing track. -/
+def m188_fitsTrack (dMin : Nat) (iv : Nat × Nat) : List (Nat × Nat) → Bool
+  | [] => true
+  | hd :: tl => m188_intervalDisjointB dMin iv hd && m188_fitsTrack dMin iv tl
+
+/-- Pairwise `dMin`-separated disjointness invariant for a single routing track. -/
+def m188_trackPairwiseDisjoint (dMin : Nat) : List (Nat × Nat) → Prop
+  | [] => True
+  | hd :: tl =>
+    (∀ b, b ∈ tl → m188_intervalDisjoint dMin hd b) ∧ m188_trackPairwiseDisjoint dMin tl
+
+private theorem p188_fitsTrack_sound (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tr : List (Nat × Nat)),
+      m188_fitsTrack dMin iv tr = true →
+      ∀ b, b ∈ tr → m188_intervalDisjoint dMin iv b
+  | [], _, _, hb => nomatch hb
+  | hd :: tl, hf, b, hb => by
+    unfold m188_fitsTrack at hf
+    cases hhd : m188_intervalDisjointB dMin iv hd with
+    | false => rw [hhd] at hf; cases hf
+    | true =>
+      rw [hhd] at hf
+      cases hb with
+      | head => exact p188_intervalDisjoint_of_b hhd
+      | tail _ htl => exact p188_fitsTrack_sound dMin iv tl hf b htl
+
+/-- Greedy Left-Edge insertion: places `iv` on the first existing track where it fits
+    conflict-free, otherwise opens a new track `[iv]`. -/
+def m188_insertIntoTracks (dMin : Nat) (iv : Nat × Nat) :
+    List (List (Nat × Nat)) → List (List (Nat × Nat))
+  | [] => [[iv]]
+  | tr :: rest =>
+    if m188_fitsTrack dMin iv tr then (iv :: tr) :: rest
+    else tr :: m188_insertIntoTracks dMin iv rest
+
+/-- Constructive greedy Left-Edge channel track-assignment over a list of intervals. -/
+def m188_assignLeftEdgeTracks (dMin : Nat) : List (Nat × Nat) → List (List (Nat × Nat))
+  | [] => []
+  | iv :: rest => m188_insertIntoTracks dMin iv (m188_assignLeftEdgeTracks dMin rest)
+
+private theorem p188_insertIntoTracks_preserves (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      (∀ tr, tr ∈ tracks → m188_trackPairwiseDisjoint dMin tr) →
+      ∀ tr, tr ∈ m188_insertIntoTracks dMin iv tracks → m188_trackPairwiseDisjoint dMin tr
+  | [], _, tr, htr => by
+    cases htr with
+    | head => exact And.intro (fun _ hb => nomatch hb) True.intro
+    | tail _ hnil => nomatch hnil
+  | hd :: rest, hok, tr, htr => by
+    unfold m188_insertIntoTracks at htr
+    cases hfit : m188_fitsTrack dMin iv hd with
+    | true =>
+      rw [hfit] at htr
+      cases htr with
+      | head =>
+        exact ⟨p188_fitsTrack_sound dMin iv hd hfit, hok hd (List.Mem.head _)⟩
+      | tail _ hrest =>
+        exact hok tr (List.Mem.tail _ hrest)
+    | false =>
+      rw [hfit] at htr
+      cases htr with
+      | head => exact hok hd (List.Mem.head _)
+      | tail _ hrest =>
+        exact p188_insertIntoTracks_preserves dMin iv rest
+          (fun t ht => hok t (List.Mem.tail _ ht)) tr hrest
+
+/-- **Constructive Greedy Left-Edge Soundness**: every track emitted by
+    `m188_assignLeftEdgeTracks` contains strictly pairwise `dMin`-separated disjoint intervals
+    (100% zero-axiom). -/
+theorem m188_assignLeftEdgeTracks_pairwise_disjoint (dMin : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (tr : List (Nat × Nat)),
+      tr ∈ m188_assignLeftEdgeTracks dMin ivs → m188_trackPairwiseDisjoint dMin tr
+  | [], _, htr => nomatch htr
+  | iv :: rest, tr, htr =>
+    p188_insertIntoTracks_preserves dMin iv (m188_assignLeftEdgeTracks dMin rest)
+      (m188_assignLeftEdgeTracks_pairwise_disjoint dMin rest) tr htr
+
 /-- **Theorem 188.22 (`m188_interval_graph_left_edge_greedy_minimum_channel_track_optimality`)**:
     **Hashimoto–Stevens Interval-Graph Channel Density Lower-Bound & Left-Edge Minimum-Track Optimality**:
     Over ANY `[OrderedField F]` with `0 < dMin`, `0 < pitchY`, `0 ≤ marginY`, and `0 < wChan`:
@@ -15178,7 +15277,13 @@ private theorem p188h_lvs_preserves_pinNet {F : Type u} :
     (congrArg (m188h_gdsiiParNorthLift (c1 := c1)) (p188h_lvs_preserves_pinNet c2 d2 p)).trans
       (p188h_parNorth_lift_comm c1 c2 (m188h_schemPinNet c2 d2 p))
 
-/-- Constructive LVS Isomorphism Builder for arbitrary `MonoidalCellIR` silicon layouts. -/
+/-- Constructive **AST-level** monoidal bijection builder between `m188h_schematicEmit c` and
+    `m188h_gdsiiLayoutEmit c` for arbitrary `MonoidalCellIR` silicon layouts.
+    Note: this establishes structural consistency of the two IR emitters; for non-tautological
+    **geometric polygon-overlap LVS extraction** directly from decoded 2D GDSII rectangles/vias,
+    see `AxiomaticCircuits.VerifiedFoundry.extractNetlistFromPolygons` and
+    `AxiomaticCircuits.VerifiedFoundry.demo_gdsii_decoded_lvs_exact_recovery` in
+    `FieldLean.HardwareSerialization`. -/
 def m188h_constructMonoidalLvsIso {F : Type u} (c : m188h_MonoidalCellIR F) :
     m188h_LvsGraphIso (m188h_schematicEmit c) (m188h_gdsiiLayoutEmit c) where
   phiDev           := m188h_buildDevBij c

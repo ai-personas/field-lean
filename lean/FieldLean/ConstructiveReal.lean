@@ -2107,4 +2107,184 @@ theorem realPyth_sq (G Omega : CauchyReal) :
     realMul kappa kappa ≈ᵣ sumSq :=
   realSqrt_mul_self _ _
 
+/-! ### Wave 5: Setoid-Enriched Ordered Field (`SetoidOrderedField`) -/
+
+universe u
+
+/-- Constructive setoid-enriched ordered field parameterized by explicit equivalence `equiv`,
+`Type`-valued positivity `pos`, apartness `apartZero`, strict order `lt`, and weak order `le`.
+Avoids `Quot.sound`, `Classical.choice`, `propext`, and `funext`. -/
+structure SetoidOrderedField (R : Type u) : Type (u + 1) where
+  equiv : R → R → Prop
+  zero : R
+  one : R
+  add : R → R → R
+  neg : R → R
+  sub : R → R → R
+  mul : R → R → R
+  pos : R → Type
+  apartZero : R → Type
+  lt : R → R → Type
+  le : R → R → Prop
+  inv : (x : R) → apartZero x → R
+  equiv_refl : ∀ x : R, equiv x x
+  equiv_symm : ∀ {x y : R}, equiv x y → equiv y x
+  equiv_trans : ∀ {x y z : R}, equiv x y → equiv y z → equiv x z
+  add_congr : ∀ {x₁ x₂ y₁ y₂ : R}, equiv x₁ x₂ → equiv y₁ y₂ → equiv (add x₁ y₁) (add x₂ y₂)
+  neg_congr : ∀ {x₁ x₂ : R}, equiv x₁ x₂ → equiv (neg x₁) (neg x₂)
+  mul_congr : ∀ {x₁ x₂ y₁ y₂ : R}, equiv x₁ x₂ → equiv y₁ y₂ → equiv (mul x₁ y₁) (mul x₂ y₂)
+  sub_def : ∀ x y : R, equiv (sub x y) (add x (neg y))
+  add_assoc : ∀ x y z : R, equiv (add (add x y) z) (add x (add y z))
+  add_comm : ∀ x y : R, equiv (add x y) (add y x)
+  zero_add : ∀ x : R, equiv (add zero x) x
+  add_zero : ∀ x : R, equiv (add x zero) x
+  neg_add_cancel : ∀ x : R, equiv (add (neg x) x) zero
+  add_neg_cancel : ∀ x : R, equiv (add x (neg x)) zero
+  mul_assoc : ∀ x y z : R, equiv (mul (mul x y) z) (mul x (mul y z))
+  mul_comm : ∀ x y : R, equiv (mul x y) (mul y x)
+  one_mul : ∀ x : R, equiv (mul one x) x
+  mul_one : ∀ x : R, equiv (mul x one) x
+  left_distrib : ∀ x y z : R, equiv (mul x (add y z)) (add (mul x y) (mul x z))
+  right_distrib : ∀ x y z : R, equiv (mul (add x y) z) (add (mul x z) (mul y z))
+  mul_inv_cancel : ∀ (x : R) (hx : apartZero x), equiv (mul x (inv x hx)) one
+  inv_mul_cancel : ∀ (x : R) (hx : apartZero x), equiv (mul (inv x hx) x) one
+  le_refl : ∀ x : R, le x x
+  le_trans : ∀ {x y z : R}, le x y → le y z → le x z
+  le_antisymm : ∀ {x y : R}, le x y → le y x → equiv x y
+  le_congr : ∀ {x₁ x₂ y₁ y₂ : R}, equiv x₁ x₂ → equiv y₁ y₂ → le x₁ y₁ → le x₂ y₂
+  add_le_add : ∀ {x₁ y₁ x₂ y₂ : R}, le x₁ y₁ → le x₂ y₂ → le (add x₁ x₂) (add y₁ y₂)
+  zero_lt_one : lt zero one
+  lt_irrefl : ∀ {x : R}, lt x x → False
+  lt_trans : ∀ {x y z : R}, lt x y → lt y z → lt x z
+  mul_pos : ∀ {x y : R}, pos x → pos y → pos (mul x y)
+  sq_nonneg : ∀ x : R, le zero (mul x x)
+
+/-- Genuine constructive `SetoidOrderedField` instance on Bishop–Bridges `CauchyReal`. -/
+def instSetoidOrderedFieldCauchyReal : SetoidOrderedField CauchyReal where
+  equiv := RealEquiv
+  zero := realZero
+  one := realOne
+  add := realAdd
+  neg := realNeg
+  sub := realSub
+  mul := realMul
+  pos := RealPos
+  apartZero := RealApartZero
+  lt := RealLt
+  le := RealLe
+  inv := realInv
+  equiv_refl := realEquiv_refl
+  equiv_symm := realEquiv_symm
+  equiv_trans := realEquiv_trans
+  add_congr := realAdd_congr
+  neg_congr := realNeg_congr
+  mul_congr := realMul_congr
+  sub_def := fun x y => realEquiv_refl (realSub x y)
+  add_assoc := realAdd_assoc
+  add_comm := realAdd_comm
+  zero_add := realZero_add
+  add_zero := realAdd_zero
+  neg_add_cancel := realNeg_add_cancel
+  add_neg_cancel := realAdd_neg_cancel
+  mul_assoc := realMul_assoc
+  mul_comm := realMul_comm
+  one_mul := realOne_mul
+  mul_one := realMul_one
+  left_distrib := realLeft_distrib
+  right_distrib := realRight_distrib
+  mul_inv_cancel := realMul_inv_cancel
+  inv_mul_cancel := fun x hx =>
+    realEquiv_trans (realMul_comm (realInv x hx) x) (realMul_inv_cancel x hx)
+  le_refl := realLe_refl
+  le_trans := realLe_trans
+  le_antisymm := realLe_antisymm
+  le_congr := realLe_congr
+  add_le_add := realAdd_le_add
+  zero_lt_one := realZero_lt_one
+  lt_irrefl := realLt_irrefl
+  lt_trans := realLt_trans
+  mul_pos := realMul_pos
+  sq_nonneg := realSq_nonneg
+
+/-- Strict `Eq`-equivalence `SetoidOrderedField` embedding of any `[OrderedField F]`. -/
+def instSetoidOrderedFieldOfOrderedField (F : Type u) [OrderedField F] :
+    SetoidOrderedField F where
+  equiv := Eq
+  zero := OrderedField.zero
+  one := OrderedField.one
+  add := fun x y => x + y
+  neg := fun x => -x
+  sub := fun x y => x - y
+  mul := fun x y => x * y
+  pos := fun x => PLift (OrderedField.zero < x)
+  apartZero := fun x => PLift (x ≠ OrderedField.zero)
+  lt := fun x y => PLift (x < y)
+  le := fun x y => x ≤ y
+  inv := fun x _ => OrderedField.inv x
+  equiv_refl := fun _ => rfl
+  equiv_symm := Eq.symm
+  equiv_trans := Eq.trans
+  add_congr := fun hx hy => by rw [hx, hy]
+  neg_congr := fun hx => by rw [hx]
+  mul_congr := fun hx hy => by rw [hx, hy]
+  sub_def := OrderedField.sub_def
+  add_assoc := OrderedField.add_assoc
+  add_comm := OrderedField.add_comm
+  zero_add := OrderedField.zero_add
+  add_zero := OrderedField.add_zero
+  neg_add_cancel := OrderedField.neg_add_cancel
+  add_neg_cancel := OrderedField.add_neg_cancel
+  mul_assoc := OrderedField.mul_assoc
+  mul_comm := OrderedField.mul_comm
+  one_mul := OrderedField.one_mul
+  mul_one := OrderedField.mul_one
+  left_distrib := OrderedField.left_distrib
+  right_distrib := OrderedField.right_distrib
+  mul_inv_cancel := fun _ hx => OrderedField.mul_inv_cancel hx.down
+  inv_mul_cancel := fun _ hx => OrderedField.inv_mul_cancel hx.down
+  le_refl := fun x => (OrderedField.le_def x x).mpr (Or.inr rfl)
+  le_trans := fun {x y z} hxy hyz =>
+    match (OrderedField.le_def x y).mp hxy, (OrderedField.le_def y z).mp hyz with
+    | Or.inl h1, Or.inl h2 => (OrderedField.le_def x z).mpr (Or.inl (OrderedField.lt_trans h1 h2))
+    | Or.inl h1, Or.inr h2 => (OrderedField.le_def x z).mpr (Or.inl (h2 ▸ h1))
+    | Or.inr h1, Or.inl h2 => (OrderedField.le_def x z).mpr (Or.inl (h1 ▸ h2))
+    | Or.inr h1, Or.inr h2 => (OrderedField.le_def x z).mpr (Or.inr (Eq.trans h1 h2))
+  le_antisymm := fun {x y} hxy hyx =>
+    match (OrderedField.le_def x y).mp hxy, (OrderedField.le_def y x).mp hyx with
+    | Or.inr h, _ => h
+    | _, Or.inr h => h.symm
+    | Or.inl h1, Or.inl h2 => False.elim (OrderedField.lt_irrefl x (OrderedField.lt_trans h1 h2))
+  le_congr := fun {x₁ x₂ y₁ y₂} hx hy h => by
+    subst hx; subst hy; exact h
+  add_le_add := fun {x₁ y₁ x₂ y₂} h1 h2 => by
+    have hadd_l : ∀ {a b : F} (c : F), a ≤ b → c + a ≤ c + b := fun {a b} c hab =>
+      match (OrderedField.le_def a b).mp hab with
+      | Or.inl h => (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.add_lt_add_left h c))
+      | Or.inr h => (OrderedField.le_def _ _).mpr (Or.inr (by rw [h]))
+    have hstep1 : x₁ + x₂ ≤ y₁ + x₂ := by
+      have := hadd_l x₂ h1
+      rwa [OrderedField.add_comm x₂ x₁, OrderedField.add_comm x₂ y₁] at this
+    have hstep2 : y₁ + x₂ ≤ y₁ + y₂ := hadd_l y₁ h2
+    exact match (OrderedField.le_def _ _).mp hstep1, (OrderedField.le_def _ _).mp hstep2 with
+      | Or.inl a, Or.inl b => (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans a b))
+      | Or.inl a, Or.inr b => (OrderedField.le_def _ _).mpr (Or.inl (by dsimp only; rw [← b]; exact a))
+      | Or.inr a, Or.inl b => (OrderedField.le_def _ _).mpr (Or.inl (by dsimp only; rw [a]; exact b))
+      | Or.inr a, Or.inr b => (OrderedField.le_def _ _).mpr (Or.inr (Eq.trans a b))
+  zero_lt_one := ⟨OrderedField.zero_lt_one⟩
+  lt_irrefl := fun h => OrderedField.lt_irrefl _ h.down
+  lt_trans := fun h1 h2 => ⟨OrderedField.lt_trans h1.down h2.down⟩
+  mul_pos := fun h1 h2 => ⟨OrderedField.mul_pos h1.down h2.down⟩
+  sq_nonneg := fun x =>
+    match OrderedField.lt_trichotomy x OrderedField.zero with
+    | Or.inl hx =>
+      have hneg : OrderedField.zero < -x := by
+        have h := OrderedField.add_lt_add_left hx (-x)
+        rwa [OrderedField.neg_add_cancel, OrderedField.add_zero] at h
+      have hsq : OrderedField.zero < (-x) * (-x) := OrderedField.mul_pos hneg hneg
+      (OrderedField.le_def _ _).mpr (Or.inl (by rwa [neg_mul_neg] at hsq))
+    | Or.inr (Or.inl hx) =>
+      (OrderedField.le_def _ _).mpr (Or.inr (by dsimp only; rw [hx]; exact (zero_mul OrderedField.zero).symm))
+    | Or.inr (Or.inr hx) =>
+      (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.mul_pos hx hx))
+
 end AxiomaticCircuits

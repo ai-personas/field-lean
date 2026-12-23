@@ -1,3 +1,4 @@
+import FieldLean.RationalModel
 import FieldLean.Frontier.M187
 
 set_option autoImplicit false
@@ -224,6 +225,24 @@ theorem m187IrStockSignoff
   have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
     (F := F) R_stock hR_stock
   exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
+
+/-- Concrete unconditional `FieldLeanRat` DRC & Excellon via signoff witness (zero smuggled hypotheses). -/
+theorem m187_ir_base_concrete_rat_signoff :
+    let vPad : FieldLeanRat := FieldLeanRat.mkRat 600 1 (Nat.succ_pos 0)
+    let vDrill : FieldLeanRat := FieldLeanRat.mkRat 300 1 (Nat.succ_pos 0)
+    let aMin : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
+    let tPcb : FieldLeanRat := FieldLeanRat.mkRat 1600 1 (Nat.succ_pos 0)
+    let alphaMax : FieldLeanRat := FieldLeanRat.mkRat 10 1 (Nat.succ_pos 0)
+    let two : FieldLeanRat := FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0)
+    vDrill + two * aMin ≤ vPad ∧
+    tPcb ≤ alphaMax * vDrill ∧
+    (0 : FieldLeanRat) < vDrill ∧
+    (0 : FieldLeanRat) < (vPad - vDrill) / two := by
+  refine ⟨Or.inl ?_, Or.inl ?_, ?_, ?_⟩
+  · change Int.lt (500 * 1) (600 * 1); exact Int.NonNeg.mk 99
+  · change Int.lt (1600 * 1) (3000 * 1); exact Int.NonNeg.mk 1399
+  · change Int.lt (0 * 1) (300 * 1); exact Int.NonNeg.mk 299
+  · change Int.lt (0 * 1) (150 * 1); exact Int.NonNeg.mk 149
 
 end M187FormalSpecs
 

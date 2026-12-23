@@ -24724,4 +24724,481 @@ theorem m177_cochain_pullback_naturality_b
 #print axioms AxiomaticCircuits.m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis
 #print axioms AxiomaticCircuits.m177_cochain_pullback_naturality_b
 
+
+/-! ==========================================================================
+    1. Mac Lane Coherent Symmetric Monoidal E-Category
+    ========================================================================== -/
+
+structure CoherentSymMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+    extends m177_SymMonoidalECat C where
+  assocHom : (A B D : Obj) → C.Hom (tensorObj (tensorObj A B) D) (tensorObj A (tensorObj B D))
+  assocInv : (A B D : Obj) → C.Hom (tensorObj A (tensorObj B D)) (tensorObj (tensorObj A B) D)
+  assoc_hom_inv : ∀ A B D, C.equiv (C.comp (assocHom A B D) (assocInv A B D)) (C.id _)
+  assoc_inv_hom : ∀ A B D, C.equiv (C.comp (assocInv A B D) (assocHom A B D)) (C.id _)
+  leftUnitorHom : (A : Obj) → C.Hom (tensorObj unitObj A) A
+  leftUnitorInv : (A : Obj) → C.Hom A (tensorObj unitObj A)
+  leftUnitor_hom_inv : ∀ A, C.equiv (C.comp (leftUnitorHom A) (leftUnitorInv A)) (C.id _)
+  leftUnitor_inv_hom : ∀ A, C.equiv (C.comp (leftUnitorInv A) (leftUnitorHom A)) (C.id _)
+  rightUnitorHom : (A : Obj) → C.Hom (tensorObj A unitObj) A
+  rightUnitorInv : (A : Obj) → C.Hom A (tensorObj A unitObj)
+  rightUnitor_hom_inv : ∀ A, C.equiv (C.comp (rightUnitorHom A) (rightUnitorInv A)) (C.id _)
+  rightUnitor_inv_hom : ∀ A, C.equiv (C.comp (rightUnitorInv A) (rightUnitorHom A)) (C.id _)
+  assoc_nat : ∀ {A A' B B' D D'} (f : C.Hom A A') (g : C.Hom B B') (h : C.Hom D D'),
+    C.equiv (C.comp (tensorHom (tensorHom f g) h) (assocHom A' B' D'))
+            (C.comp (assocHom A B D) (tensorHom f (tensorHom g h)))
+  leftUnitor_nat : ∀ {A A'} (f : C.Hom A A'),
+    C.equiv (C.comp (tensorHom (C.id unitObj) f) (leftUnitorHom A'))
+            (C.comp (leftUnitorHom A) f)
+  rightUnitor_nat : ∀ {A A'} (f : C.Hom A A'),
+    C.equiv (C.comp (tensorHom f (C.id unitObj)) (rightUnitorHom A'))
+            (C.comp (rightUnitorHom A) f)
+  pentagon : ∀ A B D E,
+    C.equiv
+      (C.comp (assocHom (tensorObj A B) D E) (assocHom A B (tensorObj D E)))
+      (C.comp (tensorHom (assocHom A B D) (C.id E))
+        (C.comp (assocHom A (tensorObj B D) E) (tensorHom (C.id A) (assocHom B D E))))
+  triangle : ∀ A B,
+    C.equiv
+      (C.comp (assocHom A unitObj B) (tensorHom (C.id A) (leftUnitorHom B)))
+      (tensorHom (rightUnitorHom A) (C.id B))
+  hexagon : ∀ A B D,
+    C.equiv
+      (C.comp (assocHom A B D)
+        (C.comp (braid A (tensorObj B D)) (assocHom B D A)))
+      (C.comp (tensorHom (braid A B) (C.id D))
+        (C.comp (assocHom B A D) (tensorHom (C.id B) (braid A D))))
+
+/-! ==========================================================================
+    2. Polymorphic Hochschild Cohomology H²(A, M) & Formal Deformations
+    ========================================================================== -/
+
+structure AssocAlgOver {R : Type u} (C : m177_CommRingCore R) (A : Type v) where
+  zero : A
+  add : A → A → A
+  neg : A → A
+  mul : A → A → A
+  add_assoc : ∀ x y z, add (add x y) z = add x (add y z)
+  add_comm : ∀ x y, add x y = add y x
+  zero_add : ∀ x, add zero x = x
+  add_zero : ∀ x, add x zero = x
+  add_neg : ∀ x, add x (neg x) = zero
+  mul_assoc : ∀ x y z, mul (mul x y) z = mul x (mul y z)
+  left_distrib : ∀ x y z, mul x (add y z) = add (mul x y) (mul x z)
+  right_distrib : ∀ x y z, mul (add x y) z = add (mul x z) (mul y z)
+
+structure AlgBimodule {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    (Alg : AssocAlgOver C A) (M : Type v) where
+  zero : M
+  add : M → M → M
+  neg : M → M
+  lAct : A → M → M
+  rAct : M → A → M
+  add_assoc : ∀ x y z, add (add x y) z = add x (add y z)
+  add_comm : ∀ x y, add x y = add y x
+  zero_add : ∀ x, add zero x = x
+  add_zero : ∀ x, add x zero = x
+  neg_add : ∀ x, add (neg x) x = zero
+  add_neg : ∀ x, add x (neg x) = zero
+  lAct_add : ∀ a m1 m2, lAct a (add m1 m2) = add (lAct a m1) (lAct a m2)
+  rAct_add : ∀ m1 m2 a, rAct (add m1 m2) a = add (rAct m1 a) (rAct m2 a)
+  lAct_assoc : ∀ a b m, lAct (Alg.mul a b) m = lAct a (lAct b m)
+  rAct_assoc : ∀ m a b, rAct (rAct m a) b = rAct m (Alg.mul a b)
+  lrAct_comm : ∀ a m b, rAct (lAct a m) b = lAct a (rAct m b)
+
+private theorem abm_neg_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : B.neg B.zero = B.zero := by
+  have h := B.add_neg B.zero; rw [B.zero_add] at h; exact h
+
+private theorem abm_neg_add {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (x y : M) :
+    B.neg (B.add x y) = B.add (B.neg x) (B.neg y) := by
+  have h1 : B.add (B.add x y) (B.neg (B.add x y)) = B.zero := B.add_neg _
+  have h2 : B.add (B.add x y) (B.add (B.neg x) (B.neg y)) = B.zero := by
+    rw [B.add_assoc x y, B.add_comm (B.neg x) (B.neg y),
+        ← B.add_assoc y (B.neg y) (B.neg x), B.add_neg, B.zero_add, B.add_neg]
+  have h3 := congrArg (fun z => B.add (B.neg (B.add x y)) z) (h1.trans h2.symm)
+  simp only at h3
+  rw [← B.add_assoc, B.neg_add, B.zero_add, ← B.add_assoc, B.neg_add, B.zero_add] at h3
+  exact h3
+
+private theorem abm_neg_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (x : M) :
+    B.neg (B.neg x) = x := by
+  have h := congrArg (fun z => B.add z x) (B.neg_add (B.neg x))
+  simp only at h
+  rw [B.zero_add, B.add_assoc, B.neg_add, B.add_zero] at h
+  exact h
+
+private theorem abm_lAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (a : A) (m : M) :
+    B.lAct a (B.neg m) = B.neg (B.lAct a m) := by
+  have hz : B.lAct a B.zero = B.zero := by
+    have h0 := B.lAct_add a B.zero B.zero; rw [B.zero_add] at h0
+    have h1 := congrArg (fun z => B.add (B.neg (B.lAct a B.zero)) z) h0
+    simp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+  have h := B.lAct_add a m (B.neg m); rw [B.add_neg, hz] at h
+  have h2 := congrArg (fun z => B.add (B.neg (B.lAct a m)) z) h
+  simp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
+
+private theorem abm_rAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) (a : A) :
+    B.rAct (B.neg m) a = B.neg (B.rAct m a) := by
+  have hz : B.rAct B.zero a = B.zero := by
+    have h0 := B.rAct_add B.zero B.zero a; rw [B.zero_add] at h0
+    have h1 := congrArg (fun z => B.add (B.neg (B.rAct B.zero a)) z) h0
+    simp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+  have h := B.rAct_add m (B.neg m) a; rw [B.add_neg, hz] at h
+  have h2 := congrArg (fun z => B.add (B.neg (B.rAct m a)) z) h
+  simp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
+
+def hochschildD0 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) : A → M :=
+  fun a => B.add (B.lAct a m) (B.neg (B.rAct m a))
+
+def hochschildD1 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) : A → A → M :=
+  fun a b => B.add (B.add (B.lAct a (f b)) (B.neg (f (Alg.mul a b)))) (B.rAct (f a) b)
+
+def hochschildD2 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (ω : A → A → M) : A → A → A → M :=
+  fun a b c =>
+    B.add
+      (B.add (B.lAct a (ω b c)) (B.neg (ω (Alg.mul a b) c)))
+      (B.add (ω a (Alg.mul b c)) (B.neg (B.rAct (ω a b) c)))
+
+theorem hochschild_d1_d0_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) (a b : A) :
+    hochschildD1 B (hochschildD0 B m) a b = B.zero := by
+  unfold hochschildD1 hochschildD0
+  rw [B.lAct_add, abm_lAct_neg, abm_neg_add, abm_neg_neg, B.rAct_add, abm_rAct_neg]
+  rw [← B.lAct_assoc, B.rAct_assoc, B.lrAct_comm]
+  let x := B.lAct (Alg.mul a b) m
+  let y := B.lAct a (B.rAct m b)
+  let z := B.rAct m (Alg.mul a b)
+  change B.add (B.add (B.add x (B.neg y)) (B.add (B.neg x) z)) (B.add y (B.neg z)) = B.zero
+  have h1 : B.add (B.add x (B.neg y)) (B.add (B.neg x) z) = B.add (B.neg y) z := by
+    rw [B.add_assoc, ← B.add_assoc (B.neg y) (B.neg x) z, B.add_comm (B.neg y) (B.neg x),
+        B.add_assoc (B.neg x), ← B.add_assoc x (B.neg x), B.add_neg, B.zero_add]
+  rw [h1, B.add_assoc, ← B.add_assoc z y (B.neg z), B.add_comm z y,
+      B.add_assoc y z (B.neg z), B.add_neg, B.add_zero, B.neg_add]
+
+theorem hochschild_d2_d1_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) (a b c : A) :
+    hochschildD2 B (hochschildD1 B f) a b c = B.zero := by
+  unfold hochschildD2 hochschildD1
+  rw [B.lAct_add, B.lAct_add, abm_lAct_neg,
+      abm_neg_add, abm_neg_add, abm_neg_neg,
+      B.rAct_add, B.rAct_add, abm_rAct_neg,
+      abm_neg_add, abm_neg_add, abm_neg_neg]
+  rw [← B.lAct_assoc, B.rAct_assoc, B.lrAct_comm, Alg.mul_assoc]
+  let p := B.lAct (Alg.mul a b) (f c)
+  let q := B.lAct a (f (Alg.mul b c))
+  let r := B.lAct a (B.rAct (f b) c)
+  let s := f (Alg.mul a (Alg.mul b c))
+  let t := B.rAct (f (Alg.mul a b)) c
+  let u := B.rAct (f a) (Alg.mul b c)
+  change B.add
+    (B.add (B.add (B.add p (B.neg q)) r) (B.add (B.add (B.neg p) s) (B.neg t)))
+    (B.add (B.add (B.add q (B.neg s)) u) (B.add (B.add (B.neg r) t) (B.neg u))) = B.zero
+  have h1 : B.add (B.add (B.add p (B.neg q)) r) (B.add (B.add (B.neg p) s) (B.neg t)) =
+      B.add (B.add (B.neg q) r) (B.add s (B.neg t)) := by
+    rw [B.add_assoc (B.add p (B.neg q)) r,
+        ← B.add_assoc r (B.add (B.neg p) s),
+        B.add_comm r (B.add (B.neg p) s),
+        B.add_assoc (B.neg p) s r,
+        B.add_assoc p (B.neg q),
+        ← B.add_assoc (B.neg q) (B.add (B.neg p) (B.add s r)) (B.neg t),
+        ← B.add_assoc (B.neg q) (B.neg p) (B.add s r),
+        B.add_comm (B.neg q) (B.neg p),
+        B.add_assoc (B.neg p) (B.neg q) (B.add s r),
+        B.add_assoc (B.neg p) (B.add (B.neg q) (B.add s r)) (B.neg t),
+        ← B.add_assoc p (B.neg p), B.add_neg, B.zero_add,
+        B.add_comm s r, ← B.add_assoc (B.neg q) r s,
+        B.add_assoc (B.add (B.neg q) r) s (B.neg t)]
+  have h2 : B.add (B.add (B.add q (B.neg s)) u) (B.add (B.add (B.neg r) t) (B.neg u)) =
+      B.add (B.add q (B.neg s)) (B.add (B.neg r) t) := by
+    rw [B.add_assoc (B.add q (B.neg s)) u,
+        B.add_comm (B.add (B.neg r) t) (B.neg u),
+        ← B.add_assoc u (B.neg u), B.add_neg, B.zero_add]
+  rw [h1, h2]
+  have hmid :
+      B.add (B.add (B.add (B.neg q) r) (B.add s (B.neg t)))
+            (B.add (B.add q (B.neg s)) (B.add (B.neg r) t)) =
+      B.add (B.add (B.neg q) r) (B.add (B.neg r) q) := by
+    rw [B.add_assoc (B.add (B.neg q) r),
+        ← B.add_assoc (B.add s (B.neg t)) (B.add q (B.neg s)),
+        B.add_comm (B.add s (B.neg t)) (B.add q (B.neg s)),
+        B.add_assoc q (B.neg s),
+        ← B.add_assoc (B.neg s) s (B.neg t), B.neg_add, B.zero_add,
+        B.add_assoc q (B.neg t) (B.add (B.neg r) t),
+        B.add_comm (B.neg r) t,
+        ← B.add_assoc (B.neg t) t (B.neg r), B.neg_add, B.zero_add,
+        B.add_comm q (B.neg r)]
+  rw [hmid, B.add_assoc (B.neg q) r,
+      ← B.add_assoc r (B.neg r) q, B.add_neg, B.zero_add, B.neg_add]
+
+def hochschildDefMul {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    (Alg : AssocAlgOver C A) (ω : A → A → A) (x y : A × A) : A × A :=
+  (Alg.mul x.1 y.1,
+   Alg.add (Alg.add (Alg.mul x.1 y.2) (Alg.mul x.2 y.1)) (ω x.1 y.1))
+
+private theorem alg_mul_zero_r {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    (Alg : AssocAlgOver C A) (a : A) : Alg.mul a Alg.zero = Alg.zero := by
+  have h := Alg.left_distrib a Alg.zero Alg.zero
+  rw [Alg.zero_add] at h
+  have h2 := congrArg (fun z => Alg.add z (Alg.neg (Alg.mul a Alg.zero))) h
+  simp only at h2
+  rw [Alg.add_neg, Alg.add_assoc, Alg.add_neg, Alg.add_zero] at h2
+  exact h2.symm
+
+private theorem alg_mul_zero_l {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    (Alg : AssocAlgOver C A) (a : A) : Alg.mul Alg.zero a = Alg.zero := by
+  have h := Alg.right_distrib Alg.zero Alg.zero a
+  rw [Alg.zero_add] at h
+  have h2 := congrArg (fun z => Alg.add z (Alg.neg (Alg.mul Alg.zero a))) h
+  simp only at h2
+  rw [Alg.add_neg, Alg.add_assoc, Alg.add_neg, Alg.add_zero] at h2
+  exact h2.symm
+
+theorem hochschild_deformation_assoc_iff_2cocycle
+    {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    (Alg : AssocAlgOver C A) (ω : A → A → A) :
+    (∀ a b c : A,
+      Alg.add (Alg.mul a (ω b c)) (ω a (Alg.mul b c)) =
+      Alg.add (ω (Alg.mul a b) c) (Alg.mul (ω a b) c)) ↔
+    (∀ x y z : A × A,
+      hochschildDefMul Alg ω (hochschildDefMul Alg ω x y) z =
+      hochschildDefMul Alg ω x (hochschildDefMul Alg ω y z)) := by
+  constructor
+  · intro hcoc ⟨a, a'⟩ ⟨b, b'⟩ ⟨c, c'⟩
+    unfold hochschildDefMul
+    apply Prod.ext
+    · exact Alg.mul_assoc a b c
+    · dsimp only
+      repeat (first | rw [Alg.right_distrib] | rw [Alg.left_distrib] | rw [Alg.mul_assoc] | rw [Alg.add_assoc])
+      refine congrArg (Alg.add _) (congrArg (Alg.add _) ?_)
+      rw [← Alg.add_assoc (Alg.mul a (ω b c)) (Alg.mul a' (Alg.mul b c)),
+          Alg.add_comm (Alg.mul a (ω b c)) (Alg.mul a' (Alg.mul b c)),
+          Alg.add_assoc (Alg.mul a' (Alg.mul b c))]
+      refine congrArg (Alg.add _) ?_
+      rw [Alg.add_comm (Alg.mul (ω a b) c) (ω (Alg.mul a b) c), hcoc a b c]
+  · intro hassoc a b c
+    have h := congrArg Prod.snd (hassoc (a, Alg.zero) (b, Alg.zero) (c, Alg.zero))
+    unfold hochschildDefMul at h
+    dsimp only at h
+    repeat (first | rw [alg_mul_zero_r] at h | rw [alg_mul_zero_l] at h
+                  | rw [Alg.zero_add] at h | rw [Alg.add_zero] at h)
+    rw [Alg.add_comm (Alg.mul (ω a b) c)] at h
+    exact h.symm
+
+/-- Constructive Setoid structure for `H²(A, M) = Z²(A, M) / B²(A, M)` (zero `Quot.sound`). -/
+def Hochschild2Cocycle {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : Type v :=
+  { ω : A → A → M // ∀ a b c : A, hochschildD2 B ω a b c = B.zero }
+
+def HochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : Setoid (Hochschild2Cocycle B) where
+  r := fun ω1 ω2 => ∃ f : A → M, ∀ a b : A, B.add (ω1.1 a b) (B.neg (ω2.1 a b)) = hochschildD1 B f a b
+  iseqv :=
+    { refl := fun ω => ⟨fun _ => B.zero, fun a b => by
+        rw [B.add_neg]
+        unfold hochschildD1
+        have hzl : B.lAct a B.zero = B.zero := by
+          have h0 := B.lAct_add a B.zero B.zero; rw [B.zero_add] at h0
+          have h1 := congrArg (fun z => B.add (B.neg (B.lAct a B.zero)) z) h0
+          dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+        have hzr : B.rAct B.zero b = B.zero := by
+          have h0 := B.rAct_add B.zero B.zero b; rw [B.zero_add] at h0
+          have h1 := congrArg (fun z => B.add (B.neg (B.rAct B.zero b)) z) h0
+          dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+        rw [hzl, hzr, abm_neg_zero, B.add_zero, B.add_zero]⟩
+      symm := fun {ω1 ω2} ⟨f, hf⟩ => ⟨fun a => B.neg (f a), fun a b => by
+        have hneg := congrArg B.neg (hf a b)
+        rw [abm_neg_add, abm_neg_neg, B.add_comm (B.neg (ω1.1 a b)) (ω2.1 a b)] at hneg
+        rw [hneg]
+        unfold hochschildD1
+        rw [abm_neg_add, abm_neg_add, abm_neg_neg, abm_lAct_neg, abm_rAct_neg]⟩
+      trans := fun {ω1 ω2 ω3} ⟨f, hf⟩ ⟨g, hg⟩ => ⟨fun a => B.add (f a) (g a), fun a b => by
+        have hsum : B.add (ω1.1 a b) (B.neg (ω3.1 a b)) =
+            B.add (B.add (ω1.1 a b) (B.neg (ω2.1 a b))) (B.add (ω2.1 a b) (B.neg (ω3.1 a b))) := by
+          rw [B.add_assoc (ω1.1 a b), ← B.add_assoc (B.neg (ω2.1 a b)) (ω2.1 a b),
+              B.neg_add, B.zero_add]
+        rw [hsum, hf a b, hg a b]
+        unfold hochschildD1
+        rw [B.lAct_add, B.rAct_add, abm_neg_add]
+        have h6 : ∀ x1 x2 x3 y1 y2 y3 : M,
+            B.add (B.add (B.add x1 x2) x3) (B.add (B.add y1 y2) y3) =
+            B.add (B.add (B.add x1 y1) (B.add x2 y2)) (B.add x3 y3) := by
+          intro x1 x2 x3 y1 y2 y3
+          have hlcomm : ∀ u v w : M, B.add u (B.add v w) = B.add v (B.add u w) := by
+            intro u v w; rw [← B.add_assoc, B.add_comm u v, B.add_assoc]
+          repeat rw [B.add_assoc]
+          refine congrArg (B.add x1) ?_
+          rw [hlcomm x3 y1, hlcomm x2 y1, hlcomm x3 y2]
+        exact h6 _ _ _ _ _ _⟩ }
+
+private theorem ecat_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    {X Y Z : Obj} {f g : C.Hom X Y} {i : C.Hom Y Z} {j : C.Hom Z Y}
+    (hij : C.equiv (C.comp i j) (C.id Y))
+    (h : C.equiv (C.comp f i) (C.comp g i)) :
+    C.equiv f g := by
+  have h1 : C.equiv (C.comp (C.comp f i) j) (C.comp (C.comp g i) j) :=
+    C.comp_congr h (C.equiv_refl j)
+  have hL : C.equiv f (C.comp (C.comp f i) j) :=
+    C.equiv_trans (C.equiv_symm (C.comp_id f))
+      (C.equiv_trans (C.comp_congr (C.equiv_refl f) (C.equiv_symm hij))
+        (C.equiv_symm (C.assoc f i j)))
+  have hR : C.equiv (C.comp (C.comp g i) j) g :=
+    C.equiv_trans (C.assoc g i j)
+      (C.equiv_trans (C.comp_congr (C.equiv_refl g) hij) (C.comp_id g))
+  exact C.equiv_trans hL (C.equiv_trans h1 hR)
+
+private theorem ecat_cancel_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    {X Y Z : Obj} {i : C.Hom X Y} {j : C.Hom Y X} {f g : C.Hom Y Z}
+    (hji : C.equiv (C.comp j i) (C.id Y))
+    (h : C.equiv (C.comp i f) (C.comp i g)) :
+    C.equiv f g := by
+  have h1 : C.equiv (C.comp j (C.comp i f)) (C.comp j (C.comp i g)) :=
+    C.comp_congr (C.equiv_refl j) h
+  have hL : C.equiv f (C.comp j (C.comp i f)) :=
+    C.equiv_trans (C.equiv_symm (C.id_comp f))
+      (C.equiv_trans (C.comp_congr (C.equiv_symm hji) (C.equiv_refl f))
+        (C.assoc j i f))
+  have hR : C.equiv (C.comp j (C.comp i g)) g :=
+    C.equiv_trans (C.equiv_symm (C.assoc j i g))
+      (C.equiv_trans (C.comp_congr hji (C.equiv_refl g)) (C.id_comp g))
+  exact C.equiv_trans hL (C.equiv_trans h1 hR)
+
+private theorem kelly_left_unitor_id_tensor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (B : Obj) :
+    C.equiv (M.tensorHom (C.id M.unitObj) (M.leftUnitorHom B))
+            (M.leftUnitorHom (M.tensorObj M.unitObj B)) :=
+  ecat_cancel_right (M.leftUnitor_hom_inv B) (M.leftUnitor_nat (M.leftUnitorHom B))
+
+private theorem kelly_right_unitor_tensor_id {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (A : Obj) :
+    C.equiv (M.tensorHom (M.rightUnitorHom A) (C.id M.unitObj))
+            (M.rightUnitorHom (M.tensorObj A M.unitObj)) :=
+  ecat_cancel_right (M.rightUnitor_hom_inv A) (M.rightUnitor_nat (M.rightUnitorHom A))
+
+private theorem kelly_faithful_tensor_unit_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) {A A' : Obj} {f g : C.Hom A A'}
+    (h : C.equiv (M.tensorHom f (C.id M.unitObj)) (M.tensorHom g (C.id M.unitObj))) :
+    C.equiv f g := by
+  apply ecat_cancel_left (M.rightUnitor_inv_hom A)
+  have h1 : C.equiv (C.comp (M.rightUnitorHom A) f)
+                    (C.comp (M.tensorHom f (C.id M.unitObj)) (M.rightUnitorHom A')) :=
+    C.equiv_symm (M.rightUnitor_nat f)
+  have h2 : C.equiv (C.comp (M.tensorHom f (C.id M.unitObj)) (M.rightUnitorHom A'))
+                    (C.comp (M.tensorHom g (C.id M.unitObj)) (M.rightUnitorHom A')) :=
+    C.comp_congr h (C.equiv_refl _)
+  exact C.equiv_trans h1 (C.equiv_trans h2 (M.rightUnitor_nat g))
+
+private theorem kelly_faithful_unit_tensor_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) {B B' : Obj} {f g : C.Hom B B'}
+    (h : C.equiv (M.tensorHom (C.id M.unitObj) f) (M.tensorHom (C.id M.unitObj) g)) :
+    C.equiv f g := by
+  apply ecat_cancel_left (M.leftUnitor_inv_hom B)
+  have h1 : C.equiv (C.comp (M.leftUnitorHom B) f)
+                    (C.comp (M.tensorHom (C.id M.unitObj) f) (M.leftUnitorHom B')) :=
+    C.equiv_symm (M.leftUnitor_nat f)
+  have h2 : C.equiv (C.comp (M.tensorHom (C.id M.unitObj) f) (M.leftUnitorHom B'))
+                    (C.comp (M.tensorHom (C.id M.unitObj) g) (M.leftUnitorHom B')) :=
+    C.comp_congr h (C.equiv_refl _)
+  exact C.equiv_trans h1 (C.equiv_trans h2 (M.leftUnitor_nat g))
+
+/-- Kelly (1964) unit coherence Lemma: `ρ_{A ⊗ I} ≈ α_{A, I, I} ≫ (id_A ⊗ ρ_I)`. -/
+theorem kelly_right_unitor_tensor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (A : Obj) :
+    C.equiv (M.rightUnitorHom (M.tensorObj A M.unitObj))
+            (C.comp (M.assocHom A M.unitObj M.unitObj)
+                    (M.tensorHom (C.id A) (M.rightUnitorHom M.unitObj))) := by
+  let I := M.unitObj
+  apply kelly_faithful_tensor_unit_right M
+  apply ecat_cancel_right (M.assoc_hom_inv A I I)
+  let t := M.tensorHom (C.id A) (M.tensorHom (C.id I) (M.leftUnitorHom I))
+  have hp := C.comp_congr (M.pentagon A I I I) (C.equiv_refl t)
+  have hL1 : C.equiv
+      (C.comp (C.comp (M.assocHom (M.tensorObj A I) I I) (M.assocHom A I (M.tensorObj I I))) t)
+      (C.comp (M.assocHom (M.tensorObj A I) I I)
+        (C.comp (M.assocHom A I (M.tensorObj I I))
+                (M.tensorHom (C.id A) (M.leftUnitorHom (M.tensorObj I I))))) :=
+    C.equiv_trans (C.assoc _ _ _)
+      (C.comp_congr (C.equiv_refl _)
+        (C.comp_congr (C.equiv_refl _)
+          (M.tensor_congr (C.equiv_refl _) (kelly_left_unitor_id_tensor M I))))
+  have hL2 : C.equiv
+      (C.comp (M.assocHom (M.tensorObj A I) I I)
+        (C.comp (M.assocHom A I (M.tensorObj I I))
+                (M.tensorHom (C.id A) (M.leftUnitorHom (M.tensorObj I I)))))
+      (C.comp (M.assocHom (M.tensorObj A I) I I)
+              (M.tensorHom (M.rightUnitorHom A) (C.id (M.tensorObj I I)))) :=
+    C.comp_congr (C.equiv_refl _) (M.triangle A (M.tensorObj I I))
+  have hL3 : C.equiv
+      (C.comp (M.assocHom (M.tensorObj A I) I I)
+              (M.tensorHom (M.rightUnitorHom A) (C.id (M.tensorObj I I))))
+      (C.comp (M.tensorHom (M.tensorHom (M.rightUnitorHom A) (C.id I)) (C.id I))
+              (M.assocHom A I I)) :=
+    C.equiv_trans
+      (C.comp_congr (C.equiv_refl _)
+        (M.tensor_congr (C.equiv_refl _) (C.equiv_symm (M.tensor_id I I))))
+      (C.equiv_symm (M.assoc_nat (M.rightUnitorHom A) (C.id I) (C.id I)))
+  have hL4 : C.equiv
+      (C.comp (M.tensorHom (M.tensorHom (M.rightUnitorHom A) (C.id I)) (C.id I))
+              (M.assocHom A I I))
+      (C.comp (M.tensorHom (M.rightUnitorHom (M.tensorObj A I)) (C.id I))
+              (M.assocHom A I I)) :=
+    C.comp_congr (M.tensor_congr (kelly_right_unitor_tensor_id M A) (C.equiv_refl _)) (C.equiv_refl _)
+  have hLHS : C.equiv
+      (C.comp (M.tensorHom (M.rightUnitorHom (M.tensorObj A I)) (C.id I)) (M.assocHom A I I))
+      (C.comp (C.comp (M.assocHom (M.tensorObj A I) I I) (M.assocHom A I (M.tensorObj I I))) t) :=
+    C.equiv_symm (C.equiv_trans hL1 (C.equiv_trans hL2 (C.equiv_trans hL3 hL4)))
+  have hR_inner : C.equiv
+      (C.comp (M.tensorHom (C.id A) (M.assocHom I I I)) t)
+      (M.tensorHom (C.id A) (M.tensorHom (M.rightUnitorHom I) (C.id I))) :=
+    C.equiv_trans (M.tensor_comp (C.id A) (C.id A) (M.assocHom I I I) (M.tensorHom (C.id I) (M.leftUnitorHom I)))
+      (M.tensor_congr (C.id_comp (C.id A)) (M.triangle I I))
+  have hR1 : C.equiv
+      (C.comp (C.comp (M.tensorHom (M.assocHom A I I) (C.id I))
+        (C.comp (M.assocHom A (M.tensorObj I I) I) (M.tensorHom (C.id A) (M.assocHom I I I)))) t)
+      (C.comp (M.tensorHom (M.assocHom A I I) (C.id I))
+        (C.comp (M.assocHom A (M.tensorObj I I) I)
+                (M.tensorHom (C.id A) (M.tensorHom (M.rightUnitorHom I) (C.id I))))) :=
+    C.equiv_trans (C.assoc _ _ t)
+      (C.comp_congr (C.equiv_refl _)
+        (C.equiv_trans (C.assoc _ _ t) (C.comp_congr (C.equiv_refl _) hR_inner)))
+  have hR2 : C.equiv
+      (C.comp (M.tensorHom (M.assocHom A I I) (C.id I))
+        (C.comp (M.assocHom A (M.tensorObj I I) I)
+                (M.tensorHom (C.id A) (M.tensorHom (M.rightUnitorHom I) (C.id I)))))
+      (C.comp (M.tensorHom (M.assocHom A I I) (C.id I))
+        (C.comp (M.tensorHom (M.tensorHom (C.id A) (M.rightUnitorHom I)) (C.id I))
+                (M.assocHom A I I))) :=
+    C.comp_congr (C.equiv_refl _) (C.equiv_symm (M.assoc_nat (C.id A) (M.rightUnitorHom I) (C.id I)))
+  have hR3 : C.equiv
+      (C.comp (M.tensorHom (M.assocHom A I I) (C.id I))
+        (C.comp (M.tensorHom (M.tensorHom (C.id A) (M.rightUnitorHom I)) (C.id I))
+                (M.assocHom A I I)))
+      (C.comp (M.tensorHom (C.comp (M.assocHom A I I) (M.tensorHom (C.id A) (M.rightUnitorHom I))) (C.id I))
+              (M.assocHom A I I)) :=
+    C.equiv_trans (C.equiv_symm (C.assoc _ _ _))
+      (C.comp_congr
+        (C.equiv_trans (M.tensor_comp _ _ _ _)
+          (M.tensor_congr (C.equiv_refl _) (C.id_comp (C.id I))))
+        (C.equiv_refl _))
+  exact C.equiv_trans hLHS (C.equiv_trans hp (C.equiv_trans hR1 (C.equiv_trans hR2 hR3)))
+
+/-- Kelly (1964) unit coherence Theorem: `λ_I ≈ ρ_I` in every `CoherentSymMonoidalECat`. -/
+theorem kelly_left_unitor_unit_eq_right_unitor_unit {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) :
+    C.equiv (M.leftUnitorHom M.unitObj) (M.rightUnitorHom M.unitObj) := by
+  let I := M.unitObj
+  apply kelly_faithful_unit_tensor_left M
+  apply ecat_cancel_left (M.assoc_inv_hom I I I)
+  have h1 : C.equiv
+      (C.comp (M.assocHom I I I) (M.tensorHom (C.id I) (M.leftUnitorHom I)))
+      (M.rightUnitorHom (M.tensorObj I I)) :=
+    C.equiv_trans (M.triangle I I) (kelly_right_unitor_tensor_id M I)
+  exact C.equiv_trans h1 (kelly_right_unitor_tensor M I)
+
 end AxiomaticCircuits

@@ -187,5 +187,17 @@ theorem spec_universal_sdr_rf_transceiver_m188_signoff
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_sdr_rf_transceiver_certificate
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.spec_universal_sdr_rf_transceiver_m188_signoff
 
+/-- Concrete unconditional `FieldLeanRat` 2nd-order ΔΣ noise-shaping highpass difference signoff witness. -/
+theorem spec_universal_sdr_rf_transceiver_concrete_rat_signoff :
+    let u : FieldLeanRat := 1
+    let e0 : FieldLeanRat := 1
+    let e1 : FieldLeanRat := 1
+    let e2 : FieldLeanRat := 1
+    let two : FieldLeanRat := FieldLeanRat.mkRat 2 1 (Nat.succ_pos 0)
+    let shapedErr : FieldLeanRat := e2 - two * e1 + e0
+    shapedErr = 0 ∧
+    u + shapedErr = u := by
+  exact ⟨rfl, rfl⟩
+
 end M188UniversalIrSpecs
 end AxiomaticCircuits

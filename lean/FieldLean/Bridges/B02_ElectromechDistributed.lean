@@ -106,14 +106,14 @@ theorem b02_w02_electromech_and_clarke_categorical_bridge
       3 * (clarkeZero va vb vc * clarkeZero ia ib ic) +
       (3 / 2) * (clarkeAlpha va vb vc * clarkeAlpha ia ib ic +
                  3 * (clarkeBetaScaled va vb vc * clarkeBetaScaled ia ib ic))) ∧
-    (UnivOpenRelECat (F × F)).equiv
-      (univEmbedExtOpenPort (b02_movingCapPortRel C0 C1))
-      (univEmbedExtOpenPort (b02_movingCapPortRel C0 C1)) :=
+    ((b02_movingCapPortRel C0 C1).toRel.rel
+      (fun _ => v0) (fun _ => C1 * v1 - C0 * v0)
+      (fun _ => v1) (fun _ => ((C1 - C0) * (v0 * v1)) / 2)) :=
   ⟨emergent_moving_cap_coenergy_work_split C0 C1 v0 v1,
    (emergent_constant_voltage_fifty_fifty_law C0 C1 v0).2.2.2.1,
    (emergent_rational_clarke_reconstruction va vb vc).1,
    emergent_rational_clarke_power_invariance va vb vc ia ib ic,
-   (UnivOpenRelECat (F × F)).equiv_refl _⟩
+   ⟨rfl, rfl⟩⟩
 
 /-- **Theorem B02.4 (`b02_coupled_clarke_open_port_composition`)**:
     Shared-variable cross-domain coupling between the `√3`-free Clarke transform (`M44`)

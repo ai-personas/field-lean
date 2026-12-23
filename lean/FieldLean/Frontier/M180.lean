@@ -1274,3 +1274,11 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
 end M180TotalSolidStateWaterPurificationSystem
 
 end AxiomaticCircuits
+
+/-!
+## Wave 5 Honest Physical Scope Note (`M180`)
+Algebraic `z²` selectivity and `GF5` electrode commutation laws in this module describe
+electrostatic mobility scaling and symmetric AC drive scheduling. Actual salt-water
+separation remains strictly lower-bounded by the Gibbs thermodynamic minimum work
+`W_min > 0` whenever permeate concentration differs from feed concentration.
+-/

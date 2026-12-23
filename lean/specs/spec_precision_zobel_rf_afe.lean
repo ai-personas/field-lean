@@ -210,6 +210,19 @@ theorem spec_precision_zobel_rf_afe_m186_stock_realization
   have hs := M187FormalSpecs.m187IrStockSignoff (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
   exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
 
+/-- Concrete unconditional `50 Ω` constant-resistance Zobel RF AFE dual signoff over `FieldLeanRat`.
+    Verifies exact duality `Z1 * Z2 = R0^2 = 2500`, bridged-T input impedance `Zin = 50 Ω`,
+    and exact target voltage gain `R0 / (R0 + Z1) = 1/2`. -/
+theorem spec_precision_zobel_rf_afe_concrete_rat_signoff :
+    let r0 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
+    let z1 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
+    let z2 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
+    z1 * z2 = r0 * r0 ∧
+    z1 * z2 = FieldLeanRat.mkRat 2500 1 (Nat.succ_pos 0) ∧
+    m186j_nofBridgedTZin r0 z1 z2 = r0 ∧
+    r0 / (r0 + z1) = FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_consistency_certificate

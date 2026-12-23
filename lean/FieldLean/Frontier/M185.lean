@@ -6052,7 +6052,7 @@ private theorem p185k_eq_of_mul_right_cancel {F : Type u} [OrderedField F] {a b 
     _ = (b * c) / c := by rw [h]
     _ = b := p185k_mul_div_cancel_right b hc
 
-private theorem p185k_div_eq_iff {F : Type u} [OrderedField F] {a b c : F}
+private theorem p185k_div_eq_of_eq_mul {F : Type u} [OrderedField F] {a b c : F}
     (hb : b ≠ 0) (h : a = c * b) : a / b = c := by
   apply p185k_eq_of_mul_right_cancel hb
   rw [p185k_div_mul_cancel a hb]
@@ -6145,7 +6145,7 @@ private theorem p185k_div_div_eq_div_mul {F : Type u} [OrderedField F] (a b c : 
     (hb : b ≠ 0) (hc : c ≠ 0) :
     (a / b) / c = a / (b * c) := by
   have hbc : b * c ≠ 0 := NonOrderedField.mul_ne_zero hb hc
-  apply p185k_div_eq_iff hc
+  apply p185k_div_eq_of_eq_mul hc
   apply p185k_eq_of_mul_right_cancel hb
   calc (a / b) * b
     _ = a := p185k_div_mul_cancel a hb
@@ -6930,13 +6930,13 @@ theorem m185_bistable_double_well_dispersive_smith_casimir_memory_latch
     -- Compute ua = 29/17, ub = -12/17, ha/na = sq(20/17), hb/nb = sq(20/17)
     have h_ua_eq : za.re / ComplexExt.normSq za = (29 : F) / 17 := by
       rw [h_na_eq]
-      apply p185k_div_eq_iff (ne_of_gt (p185k_div_pos h17_pos h73_pos))
+      apply p185k_div_eq_of_eq_mul (ne_of_gt (p185k_div_pos h17_pos h73_pos))
       rw [p185k_div_mul_div 29 17 17 73 h17_ne h73_ne]
       apply p185k_div_eq_div_of_mul_eq h73_ne (NonOrderedField.mul_ne_zero h17_ne h73_ne)
       exact (mul_assoc (29 : F) 17 73).symm
     have h_ub_eq : zb.re / ComplexExt.normSq zb = -((12 : F) / 17) := by
       rw [h_nb_eq]
-      apply p185k_div_eq_iff (ne_of_gt (p185k_div_pos h17_pos h32_pos))
+      apply p185k_div_eq_of_eq_mul (ne_of_gt (p185k_div_pos h17_pos h32_pos))
       show -((3 : F) / 8) = (-((12 : F) / 17)) * ((17 : F) / 32)
       rw [neg_mul]
       apply congrArg Neg.neg
@@ -6955,13 +6955,13 @@ theorem m185_bistable_double_well_dispersive_smith_casimir_memory_latch
         | rw [p185k_one_add_one]
     have h_im_a : za.im / ComplexExt.normSq za = (20 : F) / 17 := by
       rw [h_na_eq]
-      apply p185k_div_eq_iff (ne_of_gt (p185k_div_pos h17_pos h73_pos))
+      apply p185k_div_eq_of_eq_mul (ne_of_gt (p185k_div_pos h17_pos h73_pos))
       rw [p185k_div_mul_div 20 17 17 73 h17_ne h73_ne]
       apply p185k_div_eq_div_of_mul_eq h73_ne (NonOrderedField.mul_ne_zero h17_ne h73_ne)
       exact (mul_assoc (20 : F) 17 73).symm
     have h_im_b : zb.im / ComplexExt.normSq zb = (20 : F) / 17 := by
       rw [h_nb_eq]
-      apply p185k_div_eq_iff (ne_of_gt (p185k_div_pos h17_pos h32_pos))
+      apply p185k_div_eq_of_eq_mul (ne_of_gt (p185k_div_pos h17_pos h32_pos))
       rw [p185k_div_mul_div 20 17 17 32 h17_ne h32_ne]
       apply p185k_div_eq_div_of_mul_eq h8_ne (NonOrderedField.mul_ne_zero h17_ne h32_ne)
       change p185k_b1 (p185k_b0 ((1 : F))) *
@@ -8658,7 +8658,7 @@ theorem m185_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift
           ((2 * sq q * sq (rx - ry) * tau) * ((2 * tau * sq ((1 : F) + sq tau)) / P_tau)) /
             sq ((1 : F) + sq tau) =
           (4 * sq q * sq (rx - ry) * sq tau) / P_tau := by
-        apply p185k_div_eq_iff hDtau2_ne
+        apply p185k_div_eq_of_eq_mul hDtau2_ne
         calc (2 * sq q * sq (rx - ry) * tau) * ((2 * tau * sq ((1 : F) + sq tau)) / P_tau)
           _ = (((2 * sq q * sq (rx - ry) * tau) * (2 * tau * sq ((1 : F) + sq tau))) / P_tau) := by
             rw [div_eq_mul_inv (2 * tau * sq ((1 : F) + sq tau)) P_tau,
@@ -8808,7 +8808,7 @@ theorem m185_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift
           repeat first | rw [p185k_b0_mul] | rw [one_mul]
         rw [h48]
       rw [h_num_eq]
-      apply p185k_div_eq_iff (ne_of_gt (p185k_div_pos h28_pos h81_pos))
+      apply p185k_div_eq_of_eq_mul (ne_of_gt (p185k_div_pos h28_pos h81_pos))
       rw [p185k_div_mul_div 24 7 28 81 h7_ne h81_ne]
       apply p185k_div_eq_div_of_mul_eq
         (NonOrderedField.mul_ne_zero h3_ne h9_ne)
@@ -8994,7 +8994,7 @@ theorem m185_three_plate_floating_membrane_earnsahw_instability_vs_chiral_center
     have h_Rinv : m185_k_rightProp sigma ((1 : F) / rho) = uL := by
       unfold uL m185_k_leftProp m185_k_rightProp
       have h1r_ne : (1 : F) / rho ≠ 0 := ne_of_gt (p185k_div_pos h1_pos hrho_pos)
-      apply p185k_div_eq_iff h1r_ne
+      apply p185k_div_eq_of_eq_mul h1r_ne
       rw [mul_assoc sigma rho ((1 : F) / rho), mul_comm rho ((1 : F) / rho),
           p185k_div_mul_cancel 1 hrho_ne, mul_one]
     have h_sum_fac : uL + uR = sigma * (rho + (1 : F) / rho) := by
@@ -21830,5 +21830,54 @@ end M185PartPBorromeanStabilizerAndWave2Synthesis
 -- END M185 PART P
 
 end M185CategoricalCasimirCohomologyModule
+
+
+/-- Frobenius norm squared `‖A‖_F^2 = ∑_{i,j} A_{ij}^2` of a `4×4` matrix over `[OrderedField F]`. -/
+def m185_n_mat4FrobSq {F : Type u} [OrderedField F] (A : m185_n_Mat4 F) : F :=
+  sq A.a14 +
+  (((sq A.a11 + sq A.a12 + sq A.a13) +
+    (sq A.a21 + sq A.a22 + sq A.a23 + sq A.a24)) +
+   ((sq A.a31 + sq A.a32 + sq A.a33 + sq A.a34) +
+    (sq A.a41 + sq A.a42 + sq A.a43 + sq A.a44)))
+
+/-- **EP4 Petermann Noise Excess & Fundamental Quantum-Limited SNR Ceiling**:
+    While the 4th-order Jordan block resolvent `R_4(δ, N_4(κ))` amplifies the corner
+    perturbation trace signal power as `(κ^3 / δ^4)^2`, incoherent bath noise injected across
+    all modes scales with `‖R_4‖_F^2 ≥ R_4.a14^2`, bounding quantum-limited SNR by `ε_g^2`. -/
+theorem m185_ep4_petermann_noise_excess_and_snr_ceiling
+    {F : Type u} [OrderedField F] (delta kappa eps_g : F) :
+    let R4 := m185_n_ep4Resolvent delta (m185_n_ep4Jordan kappa)
+    sq R4.a14 ≤ m185_n_mat4FrobSq R4 ∧
+    sq (eps_g * R4.a14) ≤ sq eps_g * m185_n_mat4FrobSq R4 := by
+  intro R4
+  let rest :=
+    ((sq R4.a11 + sq R4.a12 + sq R4.a13) +
+     (sq R4.a21 + sq R4.a22 + sq R4.a23 + sq R4.a24)) +
+    ((sq R4.a31 + sq R4.a32 + sq R4.a33 + sq R4.a34) +
+     (sq R4.a41 + sq R4.a42 + sq R4.a43 + sq R4.a44))
+  have h_rest : (0 : F) ≤ rest :=
+    add_nonneg
+      (add_nonneg
+        (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _))
+        (add_nonneg (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)) (sq_nonneg _)))
+      (add_nonneg
+        (add_nonneg (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)) (sq_nonneg _))
+        (add_nonneg (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)) (sq_nonneg _)))
+  have hdiff : (sq R4.a14 + rest) - sq R4.a14 = rest := by
+    rw [sub_eq_add_neg, add_comm (sq R4.a14) rest, add_assoc, add_neg_cancel, add_zero]
+  have h1 : sq R4.a14 ≤ m185_n_mat4FrobSq R4 := by
+    apply hyst_sub_nonneg_iff.mp
+    change (0 : F) ≤ (sq R4.a14 + rest) - sq R4.a14
+    rw [hdiff]; exact h_rest
+  have h2 : sq (eps_g * R4.a14) ≤ sq eps_g * m185_n_mat4FrobSq R4 := by
+    apply hyst_sub_nonneg_iff.mp
+    have hmul : sq (eps_g * R4.a14) = sq eps_g * sq R4.a14 := by
+      unfold sq
+      rw [mul_assoc eps_g R4.a14 (eps_g * R4.a14), ← mul_assoc R4.a14 eps_g R4.a14,
+          mul_comm R4.a14 eps_g, mul_assoc eps_g R4.a14 R4.a14, ← mul_assoc eps_g eps_g]
+    change (0 : F) ≤ sq eps_g * (sq R4.a14 + rest) - sq (eps_g * R4.a14)
+    rw [hmul, ← mul_sub, hdiff]
+    exact mul_nonneg (sq_nonneg eps_g) h_rest
+  exact ⟨h1, h2⟩
 
 end AxiomaticCircuits

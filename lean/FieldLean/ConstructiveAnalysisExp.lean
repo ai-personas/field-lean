@@ -1,5 +1,6 @@
 import FieldLean.Core
 import FieldLean.RationalModel
+import FieldLean.ConstructiveReal
 
 set_option autoImplicit false
 
@@ -289,7 +290,7 @@ theorem fieldNatCast_lt_of_lt {a b : Nat} (h : a < b) :
   | inr heq => rw [← heq]; exact hlt
 
 /-- Additional elementary ordered-field helpers (`Init`-only, zero axioms). -/
-theorem ord_le_trans {a b c : F} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
+private theorem ord_le_trans {a b c : F} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
   hyst_le_trans h1 h2
 
 theorem ord_lt_of_lt_of_le {a b c : F} (h1 : a < b) (h2 : b ≤ c) : a < c := by
@@ -354,7 +355,7 @@ theorem ord_mul_left_cancel {a b c : F} (ha : a ≠ 0) (h : a * b = a * c) : b =
     _ = 1 * c := by rw [inv_mul_cancel ha]
     _ = c := one_mul c
 
-theorem ord_inv_le_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) :
+private theorem ord_inv_le_inv_of_pos {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) :
     inv b ≤ inv a := by
   have hb : (0 : F) < b := ord_lt_of_lt_of_le ha hab
   have h1 : (0 : F) ≤ inv a * inv b := le_of_lt (OrderedField.mul_pos (inv_pos ha) (inv_pos hb))
@@ -383,7 +384,7 @@ theorem ord_div_le_div_of_nonneg {a b c d : F} (hb : (0 : F) < b) (hbd : b ≤ d
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact ord_mul_le_mul_nonneg hac (ord_inv_le_inv_of_pos hb hbd) ha (le_of_lt (inv_pos hb))
 
-theorem ord_div_le_div_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) < c) :
+private theorem ord_div_le_div_right {a b c : F} (hab : a ≤ b) (hc : (0 : F) < c) :
     a / c ≤ b / c := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact ord_mul_le_mul_of_nonneg_right hab (le_of_lt (inv_pos hc))
@@ -450,7 +451,7 @@ theorem ord_le_of_mul_le_mul_right {a b c : F} (hc : (0 : F) < c) (h : a * c ≤
       mul_assoc, mul_inv_cancel (ne_of_gt hc), mul_one] at h1
   exact h1
 
-theorem ord_sq_pos_of_ne_zero {x : F} (hx : x ≠ 0) : (0 : F) < sq x := by
+private theorem ord_sq_pos_of_ne_zero {x : F} (hx : x ≠ 0) : (0 : F) < sq x := by
   cases OrderedField.lt_trichotomy 0 x with
   | inl hpos => exact OrderedField.mul_pos hpos hpos
   | inr hor =>
@@ -718,7 +719,7 @@ theorem absF_of_lt {x : F} (hx : x < 0) : absF x = -x := by
   · rfl
   · rename_i h; exact False.elim (h hx)
 
-theorem absF_of_ge {x : F} (hx : (0 : F) ≤ x) : absF x = x :=
+private theorem absF_of_ge {x : F} (hx : (0 : F) ≤ x) : absF x = x :=
   absF_of_nonneg hx
 
 theorem neg_le_absF (x : F) : -x ≤ absF x := by
@@ -2706,6 +2707,1875 @@ theorem jet2ExpHom_add (h2 : (2 : K) ≠ 0) (u v : K × K) :
 
 end Jet2
 
+/-! ## Section 11: Genuine `CauchyReal` Exponential, Hyperbolic & Shockley Diode Laws
+
+Zero-axiom, zero-postulation continuum realization of `exp`, `cosh`, `sinh`, `tanh`,
+and the Shockley drift-diffusion diode law over `CauchyReal` (with Bishop–Bridges
+setoid equivalence `≈ᵣ`). No piecewise rational proxies are used.
+-/
+
+section CauchyRealTranscendentals
+
+/-- Bridge lemma: `fieldNatCast n = ratNatCast n` over `FieldLeanRat`. -/
+private theorem cae_fieldNatCast_eq_ratNatCast : ∀ n : Nat,
+    fieldNatCast (F := FieldLeanRat) n = ratNatCast n
+  | 0 => rfl
+  | n + 1 => by
+    change fieldNatCast (F := FieldLeanRat) n + 1 = ratNatCast n + 1
+    rw [cae_fieldNatCast_eq_ratNatCast n]
+
+/-- Bridge lemma: `absF q = ratAbs q` over `FieldLeanRat`. -/
+private theorem cae_absF_eq_ratAbs (q : FieldLeanRat) : absF q = ratAbs q := by
+  unfold absF ratAbs
+  cases instDecidableLtFieldLeanRat q 0 with
+  | isTrue h => exact if_pos h
+  | isFalse h => exact if_neg h
+
+/-- Bridge lemma: `(1 : FieldLeanRat) / fieldNatCast (k + 1) = invSucc k`. -/
+private theorem cae_one_div_eq_invSucc (k : Nat) :
+    (1 : FieldLeanRat) / fieldNatCast (k + 1) = invSucc k := by
+  rw [div_eq_mul_inv, one_mul, cae_fieldNatCast_eq_ratNatCast, invSucc_eq_inv]
+
+/-- `0 < 1` in `FieldLeanRat`. -/
+private theorem cae_zero_lt_one : (0 : FieldLeanRat) < 1 :=
+  OrderedField.zero_lt_one
+
+/-- `inv 1 = 1` in `FieldLeanRat`. -/
+private theorem cae_inv_one : inv (1 : FieldLeanRat) = 1 := by
+  have h := mul_inv_cancel (a := (1 : FieldLeanRat)) (ne_of_gt cae_zero_lt_one)
+  rwa [one_mul] at h
+
+/-- `inv (a * b) = inv a * inv b` for nonzero `a, b` in `FieldLeanRat`. -/
+private theorem cae_inv_mul {a b : FieldLeanRat} (ha : a ≠ 0) (hb : b ≠ 0) :
+    inv (a * b) = inv a * inv b := by
+  have hab : a * b ≠ 0 := fun h => by
+    have h' : inv a * (a * b) = inv a * 0 := congrArg (fun t => inv a * t) h
+    rw [mul_zero, ← mul_assoc, inv_mul_cancel ha, one_mul] at h'
+    exact hb h'
+  apply ord_mul_left_cancel hab
+  rw [mul_inv_cancel hab]
+  symm
+  calc (a * b) * (inv a * inv b)
+      = a * (b * (inv a * inv b)) := mul_assoc a b _
+    _ = a * (inv a * (b * inv b)) := by rw [← mul_assoc b, mul_comm b (inv a), mul_assoc (inv a)]
+    _ = a * (inv a * 1) := by rw [mul_inv_cancel hb]
+    _ = a * inv a := by rw [mul_one]
+    _ = 1 := mul_inv_cancel ha
+
+/-- Triangle inequality `|a - c| ≤ |a - b| + |b - c|`. -/
+private theorem cae_absF_sub_le (a b c : FieldLeanRat) :
+    absF (a - c) ≤ absF (a - b) + absF (b - c) := by
+  rw [cae_absF_eq_ratAbs, cae_absF_eq_ratAbs, cae_absF_eq_ratAbs]
+  exact ratAbs_sub_le a b c
+
+/-- `absF 0 = 0`. -/
+private theorem cae_absF_zero : absF (0 : FieldLeanRat) = 0 := by
+  rw [cae_absF_eq_ratAbs]; exact ratAbs_zero
+
+/-- `|a / c| = |a| / c` for `c > 0`. -/
+private theorem cae_absF_div_pos (a : FieldLeanRat) {c : FieldLeanRat} (hc : (0 : FieldLeanRat) < c) :
+    absF (a / c) = absF a / c := by
+  rw [div_eq_mul_inv, div_eq_mul_inv, absF_mul,
+      absF_of_nonneg (le_of_lt (inv_pos hc))]
+
+/-- Algebraic telescoping bound: `|a^k - b^k| ≤ k * B^(k-1) * |a - b|` for `|a|, |b| ≤ B`. -/
+private theorem cae_fieldPow_sub_abs_le {a b B : FieldLeanRat}
+    (ha : absF a ≤ B) (hb : absF b ≤ B) :
+    ∀ k : Nat, absF (fieldPow a k - fieldPow b k) ≤
+      fieldNatCast k * fieldPow B (k - 1) * absF (a - b)
+  | 0 => by
+    rw [fieldPow_zero, fieldPow_zero, sub_self, cae_absF_zero, fieldNatCast_zero, zero_mul, zero_mul]
+    exact le_refl 0
+  | 1 => by
+    rw [fieldPow_one, fieldPow_one, fieldNatCast_one, Nat.sub_self, fieldPow_zero, one_mul, one_mul]
+    exact le_refl _
+  | k + 2 => by
+    have ih := cae_fieldPow_sub_abs_le ha hb (k + 1)
+    have hB0 : (0 : FieldLeanRat) ≤ B := ord_le_trans (absF_nonneg a) ha
+    have hsplit : fieldPow a (k + 2) - fieldPow b (k + 2) =
+        (fieldPow a (k + 1) - fieldPow b (k + 1)) * a +
+        fieldPow b (k + 1) * (a - b) := by
+      rw [fieldPow_succ, fieldPow_succ, sub_mul, mul_sub,
+          sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
+      calc fieldPow a (k + 1) * a + -(fieldPow b (k + 1) * b)
+          = fieldPow a (k + 1) * a + (0 + -(fieldPow b (k + 1) * b)) := by rw [zero_add]
+        _ = fieldPow a (k + 1) * a + ((-(fieldPow b (k + 1) * a) + fieldPow b (k + 1) * a) + -(fieldPow b (k + 1) * b)) := by
+              rw [neg_add_cancel]
+        _ = (fieldPow a (k + 1) * a + -(fieldPow b (k + 1) * a)) + (fieldPow b (k + 1) * a + -(fieldPow b (k + 1) * b)) := by
+              rw [add_assoc (-(fieldPow b (k + 1) * a)), ← add_assoc (fieldPow a (k + 1) * a)]
+    rw [hsplit]
+    have htri := absF_add_le ((fieldPow a (k + 1) - fieldPow b (k + 1)) * a)
+                             (fieldPow b (k + 1) * (a - b))
+    rw [absF_mul, absF_mul] at htri
+    have hpow_b : absF (fieldPow b (k + 1)) ≤ fieldPow B (k + 1) := by
+      induction (k + 1) with
+      | zero =>
+        rw [fieldPow_zero, fieldPow_zero, absF_of_nonneg (le_of_lt cae_zero_lt_one)]
+        exact le_refl 1
+      | succ m ihm =>
+        rw [fieldPow_succ, fieldPow_succ, absF_mul]
+        exact ord_le_trans (ord_mul_le_mul_of_nonneg_right ihm (absF_nonneg b)) (ord_mul_le_mul_of_nonneg_left hb (fieldPow_nonneg hB0 m))
+    have hterm1 : absF (fieldPow a (k + 1) - fieldPow b (k + 1)) * absF a ≤
+        (fieldNatCast (k + 1) * fieldPow B k * absF (a - b)) * B :=
+      ord_le_trans (ord_mul_le_mul_of_nonneg_right ih (absF_nonneg a))
+        (ord_mul_le_mul_of_nonneg_left ha
+          (mul_nonneg (mul_nonneg (fieldNatCast_nonneg (k + 1)) (fieldPow_nonneg hB0 k)) (absF_nonneg (a - b))))
+    have hterm2 : absF (fieldPow b (k + 1)) * absF (a - b) ≤
+        fieldPow B (k + 1) * absF (a - b) :=
+      ord_mul_le_mul_of_nonneg_right hpow_b (absF_nonneg (a - b))
+    have h1eq : (fieldNatCast (k + 1) * fieldPow B k * absF (a - b)) * B =
+        fieldNatCast (k + 1) * fieldPow B (k + 1) * absF (a - b) := by
+      rw [mul_assoc (fieldNatCast (k + 1) * fieldPow B k), mul_comm (absF (a - b)) B,
+          ← mul_assoc (fieldNatCast (k + 1) * fieldPow B k),
+          mul_assoc (fieldNatCast (k + 1)) (fieldPow B k) B, ← fieldPow_succ]
+    have h2eq : fieldPow B (k + 1) * absF (a - b) =
+        (1 : FieldLeanRat) * fieldPow B (k + 1) * absF (a - b) := by
+      rw [one_mul]
+    rw [h1eq] at hterm1
+    rw [h2eq] at hterm2
+    have hsum := ord_add_le_add hterm1 hterm2
+    rw [← add_mul, ← add_mul] at hsum
+    exact ord_le_trans htri hsum
+
+/-- Termwise Lipschitz bound for `expTerm` on `[-B, B]`. -/
+private theorem cae_expTerm_sub_abs_le {a b B : FieldLeanRat}
+    (ha : absF a ≤ B) (hb : absF b ≤ B) (k : Nat) :
+    absF (expTerm a (k + 1) - expTerm b (k + 1)) ≤
+      expTerm B k * absF (a - b) := by
+  unfold expTerm
+  have hpos : (0 : FieldLeanRat) < fieldNatCast (natFact (k + 1)) := fieldNatCast_fact_pos (k + 1)
+  rw [ord_div_sub_div_same, cae_absF_div_pos _ hpos]
+  have hpow := cae_fieldPow_sub_abs_le ha hb (k + 1)
+  have h1 := ord_div_le_div_right hpow hpos
+  have hfact_eq : fieldNatCast (F := FieldLeanRat) (natFact (k + 1)) =
+      fieldNatCast (k + 1) * fieldNatCast (natFact k) :=
+    fieldNatCast_mul (k + 1) (natFact k)
+  have hne : fieldNatCast (F := FieldLeanRat) (k + 1) ≠ 0 :=
+    ne_of_gt (fieldNatCast_pos_succ k)
+  have hfk_ne : fieldNatCast (F := FieldLeanRat) (natFact k) ≠ 0 :=
+    ne_of_gt (fieldNatCast_fact_pos k)
+  have hsimp : (fieldNatCast (k + 1) * fieldPow B k * absF (a - b)) /
+      fieldNatCast (natFact (k + 1)) =
+      (fieldPow B k / fieldNatCast (natFact k)) * absF (a - b) := by
+    rw [hfact_eq, div_eq_mul_inv, div_eq_mul_inv, cae_inv_mul hne hfk_ne]
+    have hrearr : (fieldNatCast (k + 1) * fieldPow B k * absF (a - b)) *
+          (inv (fieldNatCast (k + 1)) * inv (fieldNatCast (natFact k))) =
+        (fieldNatCast (k + 1) * inv (fieldNatCast (k + 1))) *
+          ((fieldPow B k * inv (fieldNatCast (natFact k))) * absF (a - b)) := by
+      calc (fieldNatCast (k + 1) * fieldPow B k * absF (a - b)) *
+              (inv (fieldNatCast (k + 1)) * inv (fieldNatCast (natFact k)))
+          = ((fieldNatCast (k + 1) * (fieldPow B k * absF (a - b))) *
+              inv (fieldNatCast (k + 1))) * inv (fieldNatCast (natFact k)) := by
+            rw [mul_assoc (fieldNatCast (k + 1)), ← mul_assoc _ (inv (fieldNatCast (k + 1)))]
+        _ = (fieldNatCast (k + 1) * inv (fieldNatCast (k + 1))) *
+              ((fieldPow B k * absF (a - b)) * inv (fieldNatCast (natFact k))) := by
+            rw [mul_assoc (fieldNatCast (k + 1)), mul_comm (fieldPow B k * absF (a - b)) (inv (fieldNatCast (k + 1))),
+                ← mul_assoc (fieldNatCast (k + 1)), mul_assoc]
+        _ = (fieldNatCast (k + 1) * inv (fieldNatCast (k + 1))) *
+              ((fieldPow B k * inv (fieldNatCast (natFact k))) * absF (a - b)) := by
+            rw [mul_assoc (fieldPow B k), mul_comm (absF (a - b)) (inv (fieldNatCast (natFact k))),
+                ← mul_assoc (fieldPow B k)]
+    rw [hrearr, mul_inv_cancel hne, one_mul]
+  exact hsimp ▸ h1
+
+/-- Sharp uniform Lipschitz bound for `expTaylor` on `[-B, B]` for ALL degrees `N : Nat`. -/
+theorem expTaylor_lipschitz_le {a b B : FieldLeanRat}
+    (ha : absF a ≤ B) (hb : absF b ≤ B) :
+    ∀ N : Nat, absF (expTaylor a (N + 1) - expTaylor b (N + 1)) ≤ expTaylor B N * absF (a - b)
+  | 0 => by
+    have hsplit : expTaylor a 1 - expTaylor b 1 = expTerm a 1 - expTerm b 1 := by
+      have h0 : ∀ x : FieldLeanRat, expTaylor x 0 = 1 := fun x => by
+        unfold expTaylor expTerm
+        change fieldPow _ 0 / fieldNatCast 1 = 1
+        rw [fieldPow_zero, fieldNatCast_one, ord_div_one]
+      have ha1 : expTaylor a 1 = 1 + expTerm a 1 := by
+        change expTaylor a 0 + expTerm a 1 = 1 + expTerm a 1; rw [h0 a]
+      have hb1 : expTaylor b 1 = 1 + expTerm b 1 := by
+        change expTaylor b 0 + expTerm b 1 = 1 + expTerm b 1; rw [h0 b]
+      rw [ha1, hb1]
+      calc (1 + expTerm a 1) - (1 + expTerm b 1)
+          = (1 + expTerm a 1) + (-(1 : FieldLeanRat) + -(expTerm b 1)) := by
+              rw [sub_eq_add_neg, neg_add]
+        _ = (1 + -(1 : FieldLeanRat)) + (expTerm a 1 + -(expTerm b 1)) := by
+              rw [add_assoc (1 : FieldLeanRat), ← add_assoc (expTerm a 1),
+                  add_comm (expTerm a 1) (-(1 : FieldLeanRat)),
+                  add_assoc (-(1 : FieldLeanRat)), ← add_assoc (1 : FieldLeanRat)]
+        _ = expTerm a 1 - expTerm b 1 := by
+              rw [add_neg_cancel, zero_add, ← sub_eq_add_neg]
+    rw [hsplit]
+    exact cae_expTerm_sub_abs_le ha hb 0
+  | N + 1 => by
+    have ih := expTaylor_lipschitz_le ha hb N
+    have hsplit : expTaylor a (N + 2) - expTaylor b (N + 2) =
+        (expTaylor a (N + 1) - expTaylor b (N + 1)) + (expTerm a (N + 2) - expTerm b (N + 2)) := by
+      change (expTaylor a (N + 1) + expTerm a (N + 2)) - (expTaylor b (N + 1) + expTerm b (N + 2)) = _
+      rw [sub_eq_add_neg, neg_add, sub_eq_add_neg (expTaylor a (N + 1)), sub_eq_add_neg (expTerm a (N + 2)),
+          add_assoc (expTaylor a (N + 1)), ← add_assoc (expTerm a (N + 2)),
+          add_comm (expTerm a (N + 2)) (-expTaylor b (N + 1)),
+          add_assoc (-expTaylor b (N + 1)), ← add_assoc (expTaylor a (N + 1))]
+    rw [hsplit]
+    have htri := absF_add_le (expTaylor a (N + 1) - expTaylor b (N + 1))
+                             (expTerm a (N + 2) - expTerm b (N + 2))
+    have ht := cae_expTerm_sub_abs_le ha hb (N + 1)
+    have hsum := ord_add_le_add ih ht
+    rw [← add_mul] at hsum
+    exact ord_le_trans htri hsum
+
+/-- Elementary integer upper bound on `exp(B)`: for any `B : Nat`,
+    `expTaylor (fieldNatCast B) N ≤ fieldNatCast (expLipNat B)` for all `N`. -/
+def expLipNat (B : Nat) : Nat :=
+  (2 * B + 2) * natPow (B + 1) (2 * B) + 1
+
+theorem expLipNat_pos (B : Nat) : 0 < expLipNat B :=
+  Nat.succ_pos _
+
+private theorem cae_natPow_pos {b : Nat} (hb : 0 < b) : ∀ n : Nat, 0 < natPow b n
+  | 0 => Nat.succ_pos 0
+  | n + 1 => Nat.mul_pos (cae_natPow_pos hb n) hb
+
+private theorem cae_expTerm_le_pow_succ (B k : Nat) (hk : k ≤ 2 * B) :
+    expTerm (fieldNatCast (F := FieldLeanRat) B) k ≤
+      fieldNatCast (F := FieldLeanRat) (natPow (B + 1) (2 * B)) := by
+  unfold expTerm
+  have hfact_ge1 : (1 : FieldLeanRat) ≤ fieldNatCast (natFact k) := by
+    have := fieldNatCast_le_of_le (F := FieldLeanRat) (natFact_pos k)
+    rwa [fieldNatCast_one (F := FieldLeanRat)] at this
+  have hdiv : fieldPow (fieldNatCast (F := FieldLeanRat) B) k / fieldNatCast (natFact k) ≤
+      fieldPow (fieldNatCast (F := FieldLeanRat) B) k := by
+    have hinv : inv (fieldNatCast (F := FieldLeanRat) (natFact k)) ≤ 1 := by
+      have := ord_inv_le_inv_of_pos cae_zero_lt_one hfact_ge1
+      rwa [cae_inv_one] at this
+    rw [div_eq_mul_inv]
+    have hpow_nn := fieldPow_nonneg (fieldNatCast_nonneg (F := FieldLeanRat) B) k
+    have := ord_mul_le_mul_of_nonneg_left hinv hpow_nn
+    rwa [mul_one] at this
+  have hpow_mono : fieldPow (fieldNatCast (F := FieldLeanRat) B) k ≤
+      fieldPow (fieldNatCast (F := FieldLeanRat) (B + 1)) (2 * B) := by
+    have hle1 : fieldNatCast (F := FieldLeanRat) B ≤ fieldNatCast (B + 1) :=
+      fieldNatCast_le_of_le (Nat.le_succ B)
+    have h1 := fieldPow_le_fieldPow (fieldNatCast_nonneg B) hle1 k
+    have hge1 : (1 : FieldLeanRat) ≤ fieldNatCast (F := FieldLeanRat) (B + 1) := by
+      have := fieldNatCast_le_of_le (F := FieldLeanRat) (Nat.succ_pos B)
+      rwa [fieldNatCast_one (F := FieldLeanRat)] at this
+    have h2 : ∀ d : Nat, fieldPow (fieldNatCast (F := FieldLeanRat) (B + 1)) k ≤
+        fieldPow (fieldNatCast (F := FieldLeanRat) (B + 1)) (k + d) := fun d => by
+      induction d with
+      | zero => exact le_refl _
+      | succ d' ih =>
+        rw [Nat.add_succ]
+        have hstep : fieldPow (fieldNatCast (F := FieldLeanRat) (B + 1)) (k + d') ≤
+            fieldPow (fieldNatCast (F := FieldLeanRat) (B + 1)) (k + d') * fieldNatCast (B + 1) := by
+          have hp_nn := fieldPow_nonneg (fieldNatCast_nonneg (F := FieldLeanRat) (B + 1)) (k + d')
+          have := ord_mul_le_mul_of_nonneg_left hge1 hp_nn
+          rwa [mul_one] at this
+        exact ord_le_trans ih hstep
+    have heq : k + (2 * B - k) = 2 * B := z_nat_add_sub_cancel' hk
+    have h3 := h2 (2 * B - k)
+    rw [heq] at h3
+    exact ord_le_trans h1 h3
+  exact ord_le_trans hdiv (by rw [← fieldPow_natCast (F := FieldLeanRat) (B + 1) (2 * B)]; exact hpow_mono)
+
+private theorem cae_expTaylor_le_expLipNat (B N : Nat) :
+    expTaylor (fieldNatCast (F := FieldLeanRat) B) N ≤
+      fieldNatCast (F := FieldLeanRat) (expLipNat B) := by
+  have hub := expTaylor_upper_bound (fieldNatCast_nonneg (F := FieldLeanRat) B) (le_refl _) N
+  have hsum : ∀ M : Nat, M ≤ 2 * B →
+      expTaylor (fieldNatCast (F := FieldLeanRat) B) M ≤
+        fieldNatCast (F := FieldLeanRat) ((M + 1) * natPow (B + 1) (2 * B)) := fun M hM => by
+    induction M with
+    | zero =>
+      have h0 : expTaylor (fieldNatCast (F := FieldLeanRat) B) 0 = 1 := by
+        unfold expTaylor expTerm
+        change fieldPow _ 0 / fieldNatCast 1 = 1
+        rw [fieldPow_zero, fieldNatCast_one, ord_div_one]
+      rw [h0, Nat.one_mul]
+      have := fieldNatCast_le_of_le (F := FieldLeanRat) (cae_natPow_pos (Nat.succ_pos B) (2 * B))
+      rwa [fieldNatCast_one (F := FieldLeanRat)] at this
+    | succ m ih =>
+      have h1 := ih (Nat.le_of_succ_le hM)
+      have h2 := cae_expTerm_le_pow_succ B (m + 1) hM
+      have h3 := ord_add_le_add h1 h2
+      have hcast : fieldNatCast (F := FieldLeanRat) ((m + 1) * natPow (B + 1) (2 * B)) +
+          fieldNatCast (natPow (B + 1) (2 * B)) =
+          fieldNatCast ((m + 2) * natPow (B + 1) (2 * B)) := by
+        rw [← fieldNatCast_add]
+        exact congrArg (fieldNatCast (F := FieldLeanRat))
+          (Nat.succ_mul (m + 1) (natPow (B + 1) (2 * B))).symm
+      rw [hcast] at h3
+      exact h3
+  have htail_le : fieldNatCast (F := FieldLeanRat) (natPow B (2 * B)) ≤
+      fieldNatCast (natPow (B + 1) (2 * B)) := by
+    apply fieldNatCast_le_of_le
+    induction (2 * B) with
+    | zero => exact Nat.le_refl 1
+    | succ d ih => exact Nat.mul_le_mul ih (Nat.le_succ B)
+  have h1 := ord_add_le_add (hsum (2 * B) (Nat.le_refl _)) htail_le
+  have h2 : fieldNatCast (F := FieldLeanRat) ((2 * B + 1) * natPow (B + 1) (2 * B)) +
+      fieldNatCast (natPow (B + 1) (2 * B)) ≤
+      fieldNatCast (expLipNat B) := by
+    rw [← fieldNatCast_add]
+    apply fieldNatCast_le_of_le
+    unfold expLipNat
+    rw [Nat.succ_mul (2 * B + 1) (natPow (B + 1) (2 * B))]
+    exact Nat.le_succ _
+  exact ord_le_trans hub (ord_le_trans h1 h2)
+
+/-- Pointwise Lipschitz bound for `ratExpLim` on `[-B, B]`. -/
+private theorem cae_ratExpLim_lipschitz {a b : FieldLeanRat} {B : Nat}
+    (ha : absF a ≤ fieldNatCast B) (hb : absF b ≤ fieldNatCast B) (N : Nat) :
+    absF (ratExpLim a (N + 1) - ratExpLim b (N + 1)) ≤
+      fieldNatCast (expLipNat B) * absF (a - b) := by
+  have h1 := expTaylor_lipschitz_le ha hb N
+  have h2 := cae_expTaylor_le_expLipNat B N
+  exact ord_le_trans h1 (ord_mul_le_mul_of_nonneg_right h2 (absF_nonneg (a - b)))
+
+private theorem cae_nat_mul_assoc (a b c : Nat) : a * b * c = a * (b * c) := by
+  induction c with
+  | zero => rfl
+  | succ k ih => rw [Nat.mul_succ, Nat.mul_succ, ih, Nat.mul_add]
+
+private theorem cae_one_le_sub_one {n : Nat} (h : 2 ≤ n) : 1 ≤ n - 1 :=
+  match n, h with
+  | _ + 2, _ => Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem cae_natMax_choice (a b : Nat) : natMax a b = a ∨ natMax a b = b := by
+  unfold natMax
+  cases Nat.decLe a b with
+  | isTrue _ => exact Or.inr rfl
+  | isFalse _ => exact Or.inl rfl
+
+private theorem cae_expLip_cancel (B k : Nat) :
+    fieldNatCast (F := FieldLeanRat) (expLipNat B) *
+      invSucc (expLipNat B * (k + 1) - 1) = (1 : FieldLeanRat) / fieldNatCast (k + 1) := by
+  have hprod_pos : 0 < expLipNat B * (k + 1) := Nat.mul_pos (expLipNat_pos B) (Nat.succ_pos k)
+  have hsub : expLipNat B * (k + 1) - 1 + 1 = expLipNat B * (k + 1) :=
+    nat_sub_add_cancel hprod_pos
+  rw [invSucc_eq_inv, hsub, ← cae_fieldNatCast_eq_ratNatCast, fieldNatCast_mul]
+  have hLne : fieldNatCast (F := FieldLeanRat) (expLipNat B) ≠ 0 :=
+    fieldNatCast_ne_zero_of_pos (expLipNat_pos B)
+  have hkne : fieldNatCast (F := FieldLeanRat) (k + 1) ≠ 0 :=
+    ne_of_gt (fieldNatCast_pos_succ k)
+  rw [cae_inv_mul hLne hkne, ← mul_assoc, mul_inv_cancel hLne, one_mul, div_eq_mul_inv, one_mul]
+
+/-- Monotonicity of `expModulus` (pure `Nat`, zero `omega`). -/
+private theorem cae_expModulus_mono {B₁ B₂ k₁ k₂ : Nat} (hB : B₁ ≤ B₂) (hk : k₁ ≤ k₂) :
+    expModulus B₁ k₁ ≤ expModulus B₂ k₂ := by
+  unfold expModulus
+  have h2B : 2 * B₁ ≤ 2 * B₂ := Nat.mul_le_mul_left 2 hB
+  have hpow1 : natPow B₁ (2 * B₁) ≤ natPow B₂ (2 * B₁) := by
+    induction (2 * B₁) with
+    | zero => exact Nat.le_refl 1
+    | succ d ih => exact Nat.mul_le_mul ih hB
+  have hpow2 : natPow B₂ (2 * B₁) ≤ natPow B₂ (2 * B₂) := by
+    cases Nat.eq_zero_or_pos B₂ with
+    | inl hz =>
+      subst hz
+      have hB1z : B₁ = 0 := Nat.eq_zero_of_le_zero hB
+      subst hB1z; exact Nat.le_refl 1
+    | inr hp =>
+      have hd : 2 * B₁ + (2 * B₂ - 2 * B₁) = 2 * B₂ := z_nat_add_sub_cancel' h2B
+      rw [← hd]
+      induction (2 * B₂ - 2 * B₁) with
+      | zero => exact Nat.le_refl _
+      | succ d ih =>
+        rw [Nat.add_succ]
+        exact Nat.le_trans ih (Nat.le_mul_of_pos_right _ hp)
+  exact Nat.add_le_add h2B (Nat.mul_le_mul (Nat.le_trans hpow1 hpow2) (Nat.succ_le_succ hk))
+
+/-- Monotone cumulative index for evaluating a `CauchyReal` at precision `1 / (L * (k + 1))`. -/
+private def cae_monoIdx (x : CauchyReal) (L : Nat) : Nat → Nat
+  | 0 => natMax (x.mod 0) (x.mod (L - 1))
+  | k + 1 => natMax (k + 1) (natMax (cae_monoIdx x L k) (x.mod (L * (k + 2) - 1)))
+
+private theorem cae_monoIdx_ge_mod0 (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, x.mod 0 ≤ cae_monoIdx x L k
+  | 0 => le_natMax_left _ _
+  | k + 1 => Nat.le_trans (cae_monoIdx_ge_mod0 x L k) (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+
+private theorem cae_monoIdx_ge_mod (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, x.mod (L * (k + 1) - 1) ≤ cae_monoIdx x L k
+  | 0 => by
+    change x.mod (L * 1 - 1) ≤ natMax (x.mod 0) (x.mod (L - 1))
+    rw [Nat.mul_one]
+    exact le_natMax_right _ _
+  | k + 1 => Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _)
+
+private theorem cae_monoIdx_mono (x : CauchyReal) (L : Nat) {m n : Nat} (hmn : m ≤ n) :
+    cae_monoIdx x L m ≤ cae_monoIdx x L n := by
+  induction n with
+  | zero =>
+    have hm : m = 0 := Nat.eq_zero_of_le_zero hmn
+    rw [hm]; exact Nat.le_refl _
+  | succ n' ih =>
+    cases Nat.lt_or_eq_of_le hmn with
+    | inl hlt => exact Nat.le_trans (ih (Nat.le_of_lt_succ hlt)) (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+    | inr heq => rw [heq]; exact Nat.le_refl _
+
+/-- Elementary `|expTaylor a N| ≤ expTaylor |a| N` for any `a : FieldLeanRat`. -/
+private theorem cae_absF_expTaylor_le (a : FieldLeanRat) :
+    ∀ N : Nat, absF (expTaylor a N) ≤ expTaylor (absF a) N
+  | 0 => by
+    have h0 : ∀ x : FieldLeanRat, expTaylor x 0 = 1 := fun x => by
+      unfold expTaylor expTerm
+      change fieldPow x 0 / fieldNatCast 1 = 1
+      rw [fieldPow_zero, fieldNatCast_one, ord_div_one]
+    rw [h0 a, h0 (absF a), absF_of_nonneg (le_of_lt cae_zero_lt_one)]
+    exact le_refl 1
+  | N + 1 => by
+    have ih := cae_absF_expTaylor_le a N
+    have hterm : absF (expTerm a (N + 1)) = expTerm (absF a) (N + 1) := by
+      unfold expTerm
+      rw [cae_absF_div_pos _ (fieldNatCast_fact_pos (N + 1))]
+      have hpow : absF (fieldPow a (N + 1)) = fieldPow (absF a) (N + 1) := by
+        induction (N + 1) with
+        | zero =>
+          rw [fieldPow_zero, fieldPow_zero, absF_of_nonneg (le_of_lt cae_zero_lt_one)]
+        | succ m ihm =>
+          rw [fieldPow_succ, fieldPow_succ, absF_mul, ihm]
+      rw [hpow]
+    change absF (expTaylor a N + expTerm a (N + 1)) ≤ expTaylor (absF a) N + expTerm (absF a) (N + 1)
+    exact ord_le_trans (absF_add_le _ _) (ord_add_le_add ih (by rw [hterm]; exact le_refl _))
+
+/-- Helper: `fieldNatCast n ≥ 1` whenever `1 ≤ n`. -/
+private theorem cae_one_le_natCast {n : Nat} (hn : 1 ≤ n) :
+    (1 : FieldLeanRat) ≤ fieldNatCast n := by
+  have h := fieldNatCast_le_of_le (F := FieldLeanRat) hn
+  rwa [fieldNatCast_one] at h
+
+/-- Helper: `k ≤ expModulus B k` whenever `1 ≤ B`. -/
+private theorem cae_le_expModulus {B : Nat} (hB : 1 ≤ B) (k : Nat) :
+    k ≤ expModulus B k := by
+  unfold expModulus
+  have hp : 1 ≤ natPow B (2 * B) := cae_natPow_pos hB (2 * B)
+  have h1 : k + 1 ≤ natPow B (2 * B) * (k + 1) := by
+    have := Nat.mul_le_mul_right (k + 1) hp
+    rwa [Nat.one_mul] at this
+  exact Nat.le_trans (Nat.le_succ k) (Nat.le_trans h1 (Nat.le_add_left _ _))
+
+/-- Evaluation degree `cae_deg B n` dominates `expModulus (B + B) (2 * n + 1)` and `2 * n + 1`. -/
+private def cae_deg (B n : Nat) : Nat :=
+  expModulus (B + B) (2 * n + 1) + 1
+
+private theorem cae_deg_ge_expMod {B n : Nat} :
+    expModulus B (2 * n + 1) ≤ cae_deg B n :=
+  Nat.le_trans (cae_expModulus_mono (Nat.le_add_right B B) (Nat.le_refl _)) (Nat.le_succ _)
+
+private theorem cae_deg_ge_doubleMod (B n : Nat) :
+    expModulus (B + B) (2 * n + 1) ≤ cae_deg B n :=
+  Nat.le_succ _
+
+/-- `|x.seq idx| ≤ fieldNatCast (realBound x)`. -/
+private theorem cae_realBound_absF (x : CauchyReal) (idx : Nat) (hidx : x.mod 0 ≤ idx) :
+    absF (x.seq idx) ≤ fieldNatCast (realBound x) := by
+  rw [cae_absF_eq_ratAbs, cae_fieldNatCast_eq_ratNatCast]
+  exact realBound_spec x idx hidx
+
+private theorem cae_monoIdx_ge_self (x : CauchyReal) (L : Nat) :
+    ∀ k : Nat, k ≤ cae_monoIdx x L k
+  | 0 => Nat.zero_le _
+  | _ + 1 => le_natMax_left _ _
+
+/-- Genuine continuum real exponential `realExp : CauchyReal → CauchyReal`.
+    Evaluates `expTaylor` along the monotone-indexed rational sequence of `x`,
+    with explicit computable modulus `fun k => 4 * k + 3`. No piecewise proxies used. -/
+def realExp (x : CauchyReal) : CauchyReal :=
+  mkRegularCauchy
+    (fun n => ratExpLim (x.seq (cae_monoIdx x (expLipNat (realBound x)) (2 * n + 1)))
+                        (cae_deg (realBound x) n))
+    (fun k => 4 * k + 3)
+    (fun k m n hm hn => by
+      let B := realBound x
+      let L := expLipNat B
+      let idx := fun j => cae_monoIdx x L (2 * j + 1)
+      let deg := fun j => cae_deg B j
+      have hkm_base : k ≤ m := Nat.le_trans (Nat.le_add_right k (3 * k + 3)) (by
+        have heq : k + (3 * k + 3) = 4 * k + 3 := by
+          rw [← Nat.add_assoc, show k + 3 * k = 4 * k from by rw [Nat.succ_mul 3 k, Nat.add_comm]]
+        rw [heq]; exact hm)
+      have hkn_base : k ≤ n := Nat.le_trans (Nat.le_add_right k (3 * k + 3)) (by
+        have heq : k + (3 * k + 3) = 4 * k + 3 := by
+          rw [← Nat.add_assoc, show k + 3 * k = 4 * k from by rw [Nat.succ_mul 3 k, Nat.add_comm]]
+        rw [heq]; exact hn)
+      have hkm : 2 * k + 1 ≤ 2 * m + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hkm_base)
+      have hkn : 2 * k + 1 ≤ 2 * n + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hkn_base)
+      have hdeg_m : expModulus B (2 * k + 1) ≤ deg m :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl B) hkm) cae_deg_ge_expMod
+      have hdeg_n : expModulus B (2 * k + 1) ≤ deg n :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl B) hkn) cae_deg_ge_expMod
+      have hbm : absF (x.seq (idx m)) ≤ fieldNatCast B :=
+        cae_realBound_absF x (idx m) (cae_monoIdx_ge_mod0 x L (2 * m + 1))
+      have hbn : absF (x.seq (idx n)) ≤ fieldNatCast B :=
+        cae_realBound_absF x (idx n) (cae_monoIdx_ge_mod0 x L (2 * n + 1))
+      have h1 : absF (ratExpLim (x.seq (idx m)) (deg m) - ratExpLim (x.seq (idx m)) (deg n)) ≤
+          invSucc (2 * k + 1) := by
+        rw [← cae_one_div_eq_invSucc]
+        exact expTaylor_cauchy_bound hbm hdeg_m hdeg_n
+      have hdiff : absF (x.seq (idx m) - x.seq (idx n)) ≤
+          invSucc (L * (2 * k + 2) - 1) := by
+        rw [cae_absF_eq_ratAbs]
+        exact x.cauchy (L * (2 * k + 2) - 1) (idx m) (idx n)
+          (Nat.le_trans (cae_monoIdx_ge_mod x L (2 * k + 1)) (cae_monoIdx_mono x L hkm))
+          (Nat.le_trans (cae_monoIdx_ge_mod x L (2 * k + 1)) (cae_monoIdx_mono x L hkn))
+      have h2 : absF (ratExpLim (x.seq (idx m)) (deg n) - ratExpLim (x.seq (idx n)) (deg n)) ≤
+          invSucc (2 * k + 1) := by
+        have hlip := cae_ratExpLim_lipschitz hbm hbn (expModulus (B + B) (2 * n + 1))
+        have hmul := ord_mul_le_mul_of_nonneg_left hdiff (fieldNatCast_nonneg (F := FieldLeanRat) L)
+        rw [cae_expLip_cancel B (2 * k + 1), cae_one_div_eq_invSucc] at hmul
+        exact ord_le_trans hlip hmul
+      rw [← cae_absF_eq_ratAbs]
+      have htri := cae_absF_sub_le (ratExpLim (x.seq (idx m)) (deg m))
+                                   (ratExpLim (x.seq (idx m)) (deg n))
+                                   (ratExpLim (x.seq (idx n)) (deg n))
+      have hsum := ord_add_le_add h1 h2
+      rw [invSucc_add_invSucc_eq k] at hsum
+      exact ord_le_trans htri hsum)
+
+/-- Helper: `|expTaylor a N * expTaylor (-a) N - 1|` bound. -/
+private theorem cae_expTaylor_mul_neg_err {a : FieldLeanRat} {B k N : Nat}
+    (ha : absF a ≤ fieldNatCast B) (hN : expModulus (B + B) k ≤ N) :
+    absF (expTaylor a N * expTaylor (-a) N - 1) ≤ invSucc k := by
+  have hna : absF (-a) ≤ fieldNatCast B := by rwa [absF_neg]
+  have h := expTaylor_add_cauchy_bound ha hna hN
+  rw [add_neg_cancel, expTaylor_zero, absF_sub_comm, cae_one_div_eq_invSucc] at h
+  exact h
+
+/-- Helper: `expTaylor` upper bound by `fieldNatCast (expLipNat B)` for all `|a| ≤ B`. -/
+private theorem cae_expTaylor_abs_le_lip {a : FieldLeanRat} {B N : Nat}
+    (ha : absF a ≤ fieldNatCast B) :
+    absF (expTaylor a N) ≤ fieldNatCast (expLipNat B) :=
+  ord_le_trans (cae_absF_expTaylor_le a N)
+    (ord_le_trans (expTaylor_mono_nonneg (absF_nonneg a) ha N) (cae_expTaylor_le_expLipNat B N))
+
+/-- Helper: `expTaylor (a/2) N` is uniformly bounded away from zero in absolute value. -/
+private theorem cae_sq_expTaylor_half_lb {a : FieldLeanRat} {B N : Nat}
+    (ha : absF a ≤ fieldNatCast B) (hN : expModulus (B + B) 1 ≤ N) :
+    let L := expLipNat B
+    let h := a * inv (fieldNatCast 2)
+    invSucc (4 * L * L - 1) ≤ expTaylor h N * expTaylor h N := by
+  let L := expLipNat B
+  let h := a * inv (fieldNatCast 2)
+  have hh_abs : absF h ≤ fieldNatCast B := by
+    have h2pos : (0 : FieldLeanRat) < fieldNatCast 2 := fieldNatCast_pos_succ 1
+    have h2ge1 : (1 : FieldLeanRat) ≤ fieldNatCast 2 := cae_one_le_natCast (Nat.le_succ 1)
+    have hinv_le1 : inv (fieldNatCast (F := FieldLeanRat) 2) ≤ 1 := by
+      have := ord_inv_le_inv_of_pos cae_zero_lt_one h2ge1
+      rwa [cae_inv_one] at this
+    rw [absF_mul, absF_of_nonneg (le_of_lt (inv_pos h2pos))]
+    have := ord_mul_le_mul_of_nonneg_left hinv_le1 (absF_nonneg a)
+    rw [mul_one] at this
+    exact ord_le_trans this ha
+  have hprod := cae_expTaylor_mul_neg_err hh_abs hN
+  have hhalf_le : invSucc 1 ≤ absF (expTaylor h N * expTaylor (-h) N) := by
+    have hneg := ((absF_le_iff _ _).mp hprod).1
+    have h1 : (1 : FieldLeanRat) - invSucc 1 ≤ expTaylor h N * expTaylor (-h) N := by
+      have := ord_add_le_add_right hneg 1
+      rw [ord_sub_add_cancel, add_comm (-invSucc 1) 1, ← sub_eq_add_neg] at this
+      exact this
+    have heq : (1 : FieldLeanRat) - invSucc 1 = invSucc 1 := by
+      have h2 := invSucc_add_invSucc_eq 0
+      have h0 : invSucc 0 = (1 : FieldLeanRat) := by
+        rw [invSucc_eq_inv, ratNatCast_one, cae_inv_one]
+      rw [h0] at h2
+      rw [← h2, add_comm, ord_add_sub_cancel_right]
+    rw [heq] at h1
+    exact ord_le_trans h1 (le_absF _)
+  rw [absF_mul] at hhalf_le
+  have hub := cae_expTaylor_abs_le_lip (N := N) (by rwa [absF_neg] : absF (-h) ≤ fieldNatCast B)
+  have hlb_mul : invSucc 1 ≤ absF (expTaylor h N) * fieldNatCast L :=
+    ord_le_trans hhalf_le (ord_mul_le_mul_of_nonneg_left hub (absF_nonneg _))
+  have hLpos : (0 : FieldLeanRat) < fieldNatCast L := fieldNatCast_pos_of_pos (expLipNat_pos B)
+  have h1L : invSucc (2 * L - 1) ≤ absF (expTaylor h N) := by
+    have hdiv := ord_div_le_div_right hlb_mul hLpos
+    have hrhs : (absF (expTaylor h N) * fieldNatCast L) / fieldNatCast L = absF (expTaylor h N) := by
+      rw [div_eq_mul_inv, mul_assoc, mul_inv_cancel (ne_of_gt hLpos), mul_one]
+    have hlhs : invSucc 1 / fieldNatCast L = invSucc (2 * L - 1) := by
+      have hpos : 0 < 2 * L := Nat.mul_pos (Nat.succ_pos 1) (expLipNat_pos B)
+      rw [invSucc_eq_inv, invSucc_eq_inv, nat_sub_add_cancel hpos, div_eq_mul_inv,
+          ← cae_fieldNatCast_eq_ratNatCast, ← cae_fieldNatCast_eq_ratNatCast, fieldNatCast_mul]
+      exact (cae_inv_mul (ne_of_gt (fieldNatCast_pos_succ 1)) (ne_of_gt hLpos)).symm
+    rwa [hrhs, hlhs] at hdiv
+  have hsq : invSucc (2 * L - 1) * invSucc (2 * L - 1) ≤ absF (expTaylor h N) * absF (expTaylor h N) :=
+    ord_mul_le_mul_nonneg h1L h1L (invSucc_nonneg _) (absF_nonneg _)
+  have habs_sq : absF (expTaylor h N) * absF (expTaylor h N) = expTaylor h N * expTaylor h N := by
+    rw [← absF_mul, absF_of_nonneg (by
+      cases OrderedField.lt_trichotomy 0 (expTaylor h N) with
+      | inl hp => exact le_of_lt (OrderedField.mul_pos hp hp)
+      | inr hor =>
+        cases hor with
+        | inl hz => rw [← hz, zero_mul]; exact le_refl 0
+        | inr hn =>
+          have hneg : (0 : FieldLeanRat) < -(expTaylor h N) := by
+            have := ord_neg_lt_neg hn; rwa [neg_zero] at this
+          have hpos := OrderedField.mul_pos hneg hneg
+          rw [neg_mul_neg] at hpos; exact le_of_lt hpos)]
+  have hinv_sq : invSucc (2 * L - 1) * invSucc (2 * L - 1) = invSucc (4 * L * L - 1) := by
+    rw [invSucc_mul_invSucc]
+    congr 1
+    have h2L : (2 * L - 1) + 1 = 2 * L := nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos 1) (expLipNat_pos B))
+    rw [h2L]
+    have heq : 2 * L * (2 * L) = 4 * L * L := by
+      calc 2 * L * (2 * L) = (2 * L * 2) * L := (cae_nat_mul_assoc _ _ _).symm
+        _ = (2 * 2 * L) * L := by rw [cae_nat_mul_assoc 2 L 2, Nat.mul_comm L 2, ← cae_nat_mul_assoc 2 2 L]
+        _ = 4 * L * L := rfl
+    rw [heq]
+  rwa [habs_sq, hinv_sq] at hsq
+
+/-- Uniform strict positivity of `expTaylor a N` for EVERY `a ∈ [-B, B]` via `a/2` squaring. -/
+private theorem cae_expTaylor_pos_lb {a : FieldLeanRat} {B N : Nat}
+    (ha : absF a ≤ fieldNatCast B)
+    (hN : expModulus (B + B) (8 * expLipNat B * expLipNat B - 1) ≤ N) :
+    invSucc (8 * expLipNat B * expLipNat B - 1) ≤ expTaylor a N := by
+  let L := expLipNat B
+  let K := 8 * L * L - 1
+  have hLpos : 0 < L := expLipNat_pos B
+  have h4pos : 0 < 4 * L * L := Nat.mul_pos (Nat.mul_pos (Nat.succ_pos 3) hLpos) hLpos
+  have h8pos : 0 < 8 * L * L := Nat.mul_pos (Nat.mul_pos (Nat.succ_pos 7) hLpos) hLpos
+  have h1_le_K : 1 ≤ K := by
+    have : 2 ≤ 8 * L * L := by
+      have hL1 : 1 ≤ L := hLpos
+      have : 8 * 1 * 1 ≤ 8 * L * L := Nat.mul_le_mul (Nat.mul_le_mul_left 8 hL1) hL1
+      exact Nat.le_trans (by decide : 2 ≤ 8 * 1 * 1) this
+    exact cae_one_le_sub_one this
+  have hN1 : expModulus (B + B) 1 ≤ N :=
+    Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) h1_le_K) hN
+  let h := a * inv (fieldNatCast 2)
+  have hh_abs : absF h ≤ fieldNatCast B := by
+    have h2pos : (0 : FieldLeanRat) < fieldNatCast 2 := fieldNatCast_pos_succ 1
+    have hinv_le1 : inv (fieldNatCast (F := FieldLeanRat) 2) ≤ 1 := by
+      have := ord_inv_le_inv_of_pos cae_zero_lt_one (cae_one_le_natCast (Nat.le_succ 1))
+      rwa [cae_inv_one] at this
+    rw [absF_mul, absF_of_nonneg (le_of_lt (inv_pos h2pos))]
+    have := ord_mul_le_mul_of_nonneg_left hinv_le1 (absF_nonneg a)
+    rw [mul_one] at this
+    exact ord_le_trans this ha
+  have hsq_lb := cae_sq_expTaylor_half_lb ha hN1
+  have hhh : h + h = a := by
+    change a * inv (fieldNatCast 2) + a * inv (fieldNatCast 2) = a
+    have hhalf_sum : inv (fieldNatCast (F := FieldLeanRat) 2) + inv (fieldNatCast 2) = 1 := by
+      have h := invSucc_add_invSucc_eq 0
+      have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, cae_inv_one]
+      rw [h0, invSucc_eq_inv, ← cae_fieldNatCast_eq_ratNatCast] at h
+      exact h
+    rw [← mul_add, hhalf_sum, mul_one]
+  have hadd := expTaylor_add_cauchy_bound hh_abs hh_abs hN
+  rw [hhh, cae_one_div_eq_invSucc] at hadd
+  have hlo : expTaylor h N * expTaylor h N - invSucc K ≤ expTaylor a N := by
+    have hneg := ((absF_le_iff _ _).mp hadd).1
+    have := ord_add_le_add_right hneg (expTaylor h N * expTaylor h N)
+    rw [ord_sub_add_cancel, add_comm (-invSucc K), ← sub_eq_add_neg] at this
+    exact this
+  have h2K : invSucc K + invSucc K = invSucc (4 * L * L - 1) := by
+    have h := invSucc_add_invSucc_eq (4 * L * L - 1)
+    have heq : 2 * (4 * L * L - 1) + 1 = K := by
+      have h4 : (4 * L * L - 1) + 1 = 4 * L * L := nat_sub_add_cancel h4pos
+      have h8 : (8 * L * L - 1) + 1 = 8 * L * L := nat_sub_add_cancel h8pos
+      apply Nat.succ.inj
+      change 2 * (4 * L * L - 1) + 1 + 1 = (8 * L * L - 1) + 1
+      rw [h8, Nat.add_assoc, show 1 + 1 = 2 from rfl, ← Nat.mul_succ]
+      change 2 * ((4 * L * L - 1) + 1) = 8 * L * L
+      rw [h4]
+      calc 2 * (4 * L * L) = 2 * (4 * (L * L)) := by rw [cae_nat_mul_assoc 4 L L]
+        _ = 8 * (L * L) := by rw [← cae_nat_mul_assoc 2 4 (L * L)]
+        _ = 8 * L * L := (cae_nat_mul_assoc 8 L L).symm
+    rwa [heq] at h
+  have hdiff_lb : invSucc K ≤ expTaylor h N * expTaylor h N - invSucc K := by
+    have h := ord_sub_le_sub_of_le hsq_lb (le_refl (invSucc K))
+    rw [← h2K, ord_add_sub_cancel_right] at h
+    exact h
+  exact ord_le_trans hdiff_lb hlo
+
+/-- **`RealPos (realExp x)`** for every `x : CauchyReal`. -/
+private theorem cae_le_two_mul_succ {k n : Nat} (h : k ≤ n) : k ≤ 2 * n + 1 :=
+  Nat.le_trans h (Nat.le_trans (Nat.le_mul_of_pos_left n (Nat.succ_pos 1)) (Nat.le_succ _))
+
+def realExp_pos (x : CauchyReal) : RealPos (realExp x) :=
+  let B := realBound x
+  let L := expLipNat B
+  let K := 8 * L * L - 1
+  ⟨K, K, fun n hn => by
+    let idx := cae_monoIdx x L (2 * n + 1)
+    have hbx : absF (x.seq idx) ≤ fieldNatCast B :=
+      cae_realBound_absF x idx (cae_monoIdx_ge_mod0 x L (2 * n + 1))
+    have hKn : K ≤ 2 * n + 1 := Nat.le_trans hn (cae_le_two_mul_succ (Nat.le_refl n))
+    have hN : expModulus (B + B) K ≤ cae_deg B n :=
+      Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) hKn) (cae_deg_ge_doubleMod B n)
+    exact cae_expTaylor_pos_lb hbx hN⟩
+
+private theorem cae_invSucc_double_eq (m : Nat) (hm : 0 < m) :
+    invSucc (2 * m - 1) + invSucc (2 * m - 1) = invSucc (m - 1) := by
+  have heq : 2 * (m - 1) + 1 = 2 * m - 1 := by
+    apply Nat.succ.inj
+    change 2 * (m - 1) + 1 + 1 = (2 * m - 1) + 1
+    rw [nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos 1) hm),
+        Nat.add_assoc, show 1 + 1 = 2 from rfl,
+        ← Nat.mul_succ 2 (m - 1)]
+    change 2 * ((m - 1) + 1) = 2 * m
+    rw [nat_sub_add_cancel hm]
+  have h := invSucc_add_invSucc_eq (m - 1)
+  rwa [heq] at h
+
+private theorem cae_invSucc_3_le_4 (m : Nat) (hm : 0 < m) :
+    invSucc (4 * m - 1) + (invSucc (4 * m - 1) + invSucc (4 * m - 1)) ≤ invSucc (m - 1) := by
+  have h2m : 0 < 2 * m := Nat.mul_pos (Nat.succ_pos 1) hm
+  have h4 : 2 * (2 * m) = 4 * m := (cae_nat_mul_assoc 2 2 m).symm
+  have ha : invSucc (4 * m - 1) + invSucc (4 * m - 1) = invSucc (2 * m - 1) := by
+    have h := cae_invSucc_double_eq (2 * m) h2m
+    rwa [h4] at h
+  have hb := cae_invSucc_double_eq m hm
+  have hnn := ord_add_le_add_left (invSucc_nonneg (4 * m - 1))
+    (invSucc (4 * m - 1) + (invSucc (4 * m - 1) + invSucc (4 * m - 1)))
+  rw [add_zero] at hnn
+  have h4eq : (invSucc (4 * m - 1) + (invSucc (4 * m - 1) + invSucc (4 * m - 1))) + invSucc (4 * m - 1) =
+      invSucc (m - 1) := by
+    calc (invSucc (4 * m - 1) + (invSucc (4 * m - 1) + invSucc (4 * m - 1))) + invSucc (4 * m - 1)
+        = (invSucc (4 * m - 1) + invSucc (4 * m - 1)) + (invSucc (4 * m - 1) + invSucc (4 * m - 1)) := by
+            rw [add_assoc (invSucc (4 * m - 1)), add_assoc (invSucc (4 * m - 1)),
+                ← add_assoc (invSucc (4 * m - 1))]
+      _ = invSucc (2 * m - 1) + invSucc (2 * m - 1) := by rw [ha]
+      _ = invSucc (m - 1) := hb
+  rwa [h4eq] at hnn
+
+/-- Computable `Type`-valued equivalence certificate (explicit modulus `Σ' N : Nat`),
+    allowing `RealPos` transfer in `Type` with zero `Classical.choice` or `Nonempty`. -/
+private def RealEquivMod (x y : CauchyReal) : Type :=
+  ∀ k : Nat, Σ' N : Nat, ∀ n : Nat, N ≤ n → ratAbs (x.seq n - y.seq n) ≤ invSucc k
+
+private def cae_equivMod_of_seq_eq {x y : CauchyReal} (N₀ : Nat)
+    (h : ∀ n : Nat, N₀ ≤ n → x.seq n = y.seq n) : RealEquivMod x y :=
+  fun k => ⟨N₀, fun n hn => by
+    rw [h n hn, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private def cae_equivMod_symm {x y : CauchyReal} (h : RealEquivMod x y) : RealEquivMod y x :=
+  fun k =>
+    let ⟨N, hN⟩ := h k
+    ⟨N, fun n hn => by rw [ratAbs_sub_comm]; exact hN n hn⟩
+
+private def cae_equivMod_trans {x y z : CauchyReal}
+    (hxy : RealEquivMod x y) (hyz : RealEquivMod y z) : RealEquivMod x z :=
+  fun k =>
+    let ⟨N1, h1⟩ := hxy (2 * k + 1)
+    let ⟨N2, h2⟩ := hyz (2 * k + 1)
+    ⟨natMax N1 N2, fun n hn => by
+      have htri := ratAbs_sub_le (x.seq n) (y.seq n) (z.seq n)
+      have hs := ord_add_le_add
+        (h1 n (Nat.le_trans (le_natMax_left _ _) hn))
+        (h2 n (Nat.le_trans (le_natMax_right _ _) hn))
+      rw [invSucc_add_invSucc_eq k] at hs
+      exact ord_le_trans htri hs⟩
+
+private def cae_realSub_congr_mod {x₁ x₂ y₁ y₂ : CauchyReal}
+    (hx : RealEquivMod x₁ x₂) (hy : RealEquivMod y₁ y₂) :
+    RealEquivMod (realSub x₁ y₁) (realSub x₂ y₂) :=
+  fun k =>
+    let ⟨N1, h1⟩ := hx (2 * k + 1)
+    let ⟨N2, h2⟩ := hy (2 * k + 1)
+    ⟨natMax N1 N2, fun n hn => by
+      change ratAbs ((x₁.seq n + -(y₁.seq n)) - (x₂.seq n + -(y₂.seq n))) ≤ invSucc k
+      have hrew : (x₁.seq n + -(y₁.seq n)) - (x₂.seq n + -(y₂.seq n)) =
+          (x₁.seq n - x₂.seq n) + -(y₁.seq n - y₂.seq n) := by
+        rw [sub_eq_add_neg, neg_add, neg_neg, sub_eq_add_neg (x₁.seq n), sub_eq_add_neg (y₁.seq n),
+            neg_add, neg_neg, add_add_add_comm]
+      rw [hrew]
+      have htri := ratAbs_add_le (x₁.seq n - x₂.seq n) (-(y₁.seq n - y₂.seq n))
+      rw [ratAbs_neg] at htri
+      have hs := ord_add_le_add
+        (h1 n (Nat.le_trans (le_natMax_left _ _) hn))
+        (h2 n (Nat.le_trans (le_natMax_right _ _) hn))
+      rw [invSucc_add_invSucc_eq k] at hs
+      exact ord_le_trans htri hs⟩
+
+private def cae_realPos_of_equivMod {x y : CauchyReal}
+    (hxy : RealEquivMod x y) (hx : RealPos x) : RealPos y :=
+  let k := 2 * hx.idx + 1
+  let ⟨N, hN⟩ := hxy k
+  ⟨k, natMax hx.start N, fun n hn => by
+    have h1 := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
+    have h2 := hN n (Nat.le_trans (le_natMax_right _ _) hn)
+    have hhi : x.seq n - y.seq n ≤ invSucc k :=
+      ((absF_le_iff _ _).mp (by rwa [cae_absF_eq_ratAbs])).2
+    have hsum : invSucc k + invSucc k = invSucc hx.idx := invSucc_add_invSucc_eq hx.idx
+    have hge : x.seq n - invSucc k ≤ y.seq n := by
+      have := ord_add_le_add_right hhi (y.seq n - invSucc k)
+      have hl : (x.seq n - y.seq n) + (y.seq n - invSucc k) = x.seq n - invSucc k := by
+        rw [sub_eq_add_neg, sub_eq_add_neg, add_assoc, ← add_assoc (-y.seq n), neg_add_cancel,
+            zero_add, ← sub_eq_add_neg]
+      have hr : invSucc k + (y.seq n - invSucc k) = y.seq n := by
+        rw [sub_eq_add_neg, add_comm (y.seq n), ← add_assoc, add_neg_cancel, zero_add]
+      rwa [hl, hr] at this
+    have hlb : invSucc k ≤ x.seq n - invSucc k := by
+      have := ord_sub_le_sub_of_le h1 (le_refl (invSucc k))
+      rw [← hsum, ord_add_sub_cancel_right] at this
+      exact this
+    exact ord_le_trans hlb hge⟩
+
+private def realExp_congr_mod {x y : CauchyReal} (hxy : RealEquivMod x y) :
+    RealEquivMod (realExp x) (realExp y) :=
+  fun k =>
+    let Bx := realBound x
+    let By := realBound y
+    let B := natMax Bx By
+    let L := expLipNat B
+    let Lx := expLipNat Bx
+    let Ly := expLipNat By
+    let m3 := 16 * k + 15
+    let j_big := L * (m3 + 1) - 1
+    let ⟨Nxy, hNxy⟩ := hxy j_big
+    ⟨natMax m3 (natMax Nxy (natMax (x.mod j_big) (y.mod j_big))), fun n hn => by
+      let ix := cae_monoIdx x Lx (2 * n + 1)
+      let iy := cae_monoIdx y Ly (2 * n + 1)
+      let dx := cae_deg Bx n
+      let dy := cae_deg By n
+      let D := natMax dx dy
+      have hn_m3 : m3 ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+      have hn_rest := Nat.le_trans (le_natMax_right _ _) hn
+      have hn_Nxy : Nxy ≤ n := Nat.le_trans (le_natMax_left _ _) hn_rest
+      have hn_xmod : x.mod j_big ≤ n :=
+        Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn_rest)
+      have hn_ymod : y.mod j_big ≤ n :=
+        Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn_rest)
+      have hkn_m3 : m3 ≤ 2 * n + 1 := cae_le_two_mul_succ hn_m3
+      have hkn_4 : 4 * k + 3 ≤ 2 * n + 1 := Nat.le_trans
+        (Nat.add_le_add (Nat.mul_le_mul_right k (by decide : 4 ≤ 16)) (by decide : 3 ≤ 15)) hkn_m3
+      have hbx_own : absF (x.seq ix) ≤ fieldNatCast Bx :=
+        cae_realBound_absF x ix (cae_monoIdx_ge_mod0 x Lx _)
+      have hby_own : absF (y.seq iy) ≤ fieldNatCast By :=
+        cae_realBound_absF y iy (cae_monoIdx_ge_mod0 y Ly _)
+      have hbx : absF (x.seq ix) ≤ fieldNatCast B :=
+        ord_le_trans hbx_own (fieldNatCast_le_of_le (le_natMax_left Bx By))
+      have hby : absF (y.seq iy) ≤ fieldNatCast B :=
+        ord_le_trans hby_own (fieldNatCast_le_of_le (le_natMax_right Bx By))
+      have hdx_ge : expModulus Bx (4 * k + 3) ≤ dx :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl Bx) hkn_4) cae_deg_ge_expMod
+      have hdy_ge : expModulus By (4 * k + 3) ≤ dy :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl By) hkn_4) cae_deg_ge_expMod
+      have h1 : absF (expTaylor (x.seq ix) dx - expTaylor (x.seq ix) D) ≤ invSucc (4 * k + 3) := by
+        rw [← cae_one_div_eq_invSucc]
+        exact expTaylor_cauchy_bound hbx_own hdx_ge (Nat.le_trans hdx_ge (le_natMax_left dx dy))
+      have h3 : absF (expTaylor (y.seq iy) D - expTaylor (y.seq iy) dy) ≤ invSucc (4 * k + 3) := by
+        rw [← cae_one_div_eq_invSucc]
+        exact expTaylor_cauchy_bound hby_own (Nat.le_trans hdy_ge (le_natMax_right dx dy)) hdy_ge
+      have hix_ge_n : n ≤ ix :=
+        Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self x Lx (2 * n + 1))
+      have hiy_ge_n : n ≤ iy :=
+        Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self y Ly (2 * n + 1))
+      let K := natMax ix iy
+      have hdxK : absF (x.seq ix - x.seq K) ≤ invSucc j_big := by
+        rw [cae_absF_eq_ratAbs]
+        exact x.cauchy j_big ix K (Nat.le_trans hn_xmod hix_ge_n)
+          (Nat.le_trans hn_xmod (Nat.le_trans hix_ge_n (le_natMax_left ix iy)))
+      have hxyK : absF (x.seq K - y.seq K) ≤ invSucc j_big := by
+        rw [cae_absF_eq_ratAbs]
+        exact hNxy K (Nat.le_trans hn_Nxy (Nat.le_trans hix_ge_n (le_natMax_left ix iy)))
+      have hdyK : absF (y.seq K - y.seq iy) ≤ invSucc j_big := by
+        rw [cae_absF_eq_ratAbs]
+        exact y.cauchy j_big K iy
+          (Nat.le_trans hn_ymod (Nat.le_trans hiy_ge_n (le_natMax_right ix iy)))
+          (Nat.le_trans hn_ymod hiy_ge_n)
+      have hdiff : absF (x.seq ix - y.seq iy) ≤ invSucc (L * (4 * k + 4) - 1) := by
+        have ht1 := cae_absF_sub_le (x.seq ix) (x.seq K) (y.seq iy)
+        have ht2 := cae_absF_sub_le (x.seq K) (y.seq K) (y.seq iy)
+        have hsum := ord_add_le_add hdxK (ord_add_le_add hxyK hdyK)
+        have h3le4 : invSucc j_big + (invSucc j_big + invSucc j_big) ≤ invSucc (L * (4 * k + 4) - 1) := by
+          have hm_pos : 0 < L * (4 * k + 4) := Nat.mul_pos (expLipNat_pos B) (Nat.succ_pos _)
+          have hjb_eq : j_big = 4 * (L * (4 * k + 4)) - 1 := by
+            show L * (16 * k + 15 + 1) - 1 = 4 * (L * (4 * k + 4)) - 1
+            congr 1
+            rw [← cae_nat_mul_assoc, Nat.mul_comm 4 L, cae_nat_mul_assoc]
+            congr 1
+            rw [Nat.mul_add, ← cae_nat_mul_assoc]
+          rw [hjb_eq]
+          exact cae_invSucc_3_le_4 (L * (4 * k + 4)) hm_pos
+        exact ord_le_trans ht1 (ord_le_trans (ord_add_le_add_left ht2 _) (ord_le_trans hsum h3le4))
+      have h2 : absF (expTaylor (x.seq ix) D - expTaylor (y.seq iy) D) ≤ invSucc (2 * k + 1) := by
+        have hD_pos : 1 ≤ D := Nat.le_trans (by
+          show 1 ≤ cae_deg Bx n
+          unfold cae_deg
+          exact Nat.succ_le_succ (Nat.zero_le _)) (le_natMax_left dx dy)
+        have hDeq : D = (D - 1) + 1 := (nat_sub_add_cancel hD_pos).symm
+        have hlip : absF (expTaylor (x.seq ix) D - expTaylor (y.seq iy) D) ≤
+            fieldNatCast L * absF (x.seq ix - y.seq iy) := by
+          rw [hDeq]; exact cae_ratExpLim_lipschitz hbx hby (D - 1)
+        have hmul := ord_mul_le_mul_of_nonneg_left hdiff (fieldNatCast_nonneg (F := FieldLeanRat) L)
+        rw [cae_expLip_cancel B (4 * k + 3), cae_one_div_eq_invSucc] at hmul
+        exact ord_le_trans hlip (ord_le_trans hmul (invSucc_le_invSucc (
+          Nat.add_le_add (Nat.mul_le_mul_right k (by decide : 2 ≤ 4)) (by decide : 1 ≤ 3))))
+      rw [← cae_absF_eq_ratAbs]
+      have h12 : absF (expTaylor (x.seq ix) dx - expTaylor (y.seq iy) D) ≤
+          invSucc (4 * k + 3) + invSucc (2 * k + 1) :=
+        ord_le_trans (cae_absF_sub_le _ (expTaylor (x.seq ix) D) _) (ord_add_le_add h1 h2)
+      have h123 : absF (expTaylor (x.seq ix) dx - expTaylor (y.seq iy) dy) ≤
+          (invSucc (4 * k + 3) + invSucc (2 * k + 1)) + invSucc (4 * k + 3) :=
+        ord_le_trans (cae_absF_sub_le _ (expTaylor (y.seq iy) D) _) (ord_add_le_add h12 h3)
+      have h13_eq : 2 * (2 * k + 1) + 1 = 4 * k + 3 := by
+        rw [Nat.mul_add, Nat.mul_one, ← cae_nat_mul_assoc]
+      have h13_sum : invSucc (4 * k + 3) + invSucc (4 * k + 3) = invSucc (2 * k + 1) := by
+        have h := invSucc_add_invSucc_eq (2 * k + 1); rwa [h13_eq] at h
+      have hrearr : (invSucc (4 * k + 3) + invSucc (2 * k + 1)) + invSucc (4 * k + 3) =
+          invSucc k := by
+        rw [add_assoc (invSucc (4 * k + 3)), add_comm (invSucc (2 * k + 1)), ← add_assoc,
+            h13_sum, invSucc_add_invSucc_eq k]
+      rw [hrearr] at h123
+      exact h123⟩
+
+/-- **Setoid Congruence of `realExp`**: `x ≈ᵣ y → realExp x ≈ᵣ realExp y`. -/
+theorem realExp_congr {x y : CauchyReal} (hxy : x ≈ᵣ y) : realExp x ≈ᵣ realExp y := by
+  intro k
+  let Bx := realBound x
+  let By := realBound y
+  let B := natMax Bx By
+  let L := expLipNat B
+  let Lx := expLipNat Bx
+  let Ly := expLipNat By
+  let m3 := 16 * k + 15
+  let j_big := L * (m3 + 1) - 1
+  rcases hxy j_big with ⟨Nxy, hNxy⟩
+  refine ⟨natMax m3 (natMax Nxy (natMax (x.mod j_big) (y.mod j_big))), fun n hn => ?_⟩
+  let ix := cae_monoIdx x Lx (2 * n + 1)
+  let iy := cae_monoIdx y Ly (2 * n + 1)
+  let dx := cae_deg Bx n
+  let dy := cae_deg By n
+  let D := natMax dx dy
+  have hn_m3 : m3 ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_rest := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_Nxy : Nxy ≤ n := Nat.le_trans (le_natMax_left _ _) hn_rest
+  have hn_xmod : x.mod j_big ≤ n :=
+    Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn_rest)
+  have hn_ymod : y.mod j_big ≤ n :=
+    Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn_rest)
+  have hkn_m3 : m3 ≤ 2 * n + 1 := cae_le_two_mul_succ hn_m3
+  have hkn_4 : 4 * k + 3 ≤ 2 * n + 1 := Nat.le_trans
+    (Nat.add_le_add (Nat.mul_le_mul_right k (by decide : 4 ≤ 16)) (by decide : 3 ≤ 15)) hkn_m3
+  have hbx_own : absF (x.seq ix) ≤ fieldNatCast Bx := cae_realBound_absF x ix (cae_monoIdx_ge_mod0 x Lx _)
+  have hby_own : absF (y.seq iy) ≤ fieldNatCast By := cae_realBound_absF y iy (cae_monoIdx_ge_mod0 y Ly _)
+  have hbx : absF (x.seq ix) ≤ fieldNatCast B := ord_le_trans hbx_own (fieldNatCast_le_of_le (le_natMax_left Bx By))
+  have hby : absF (y.seq iy) ≤ fieldNatCast B := ord_le_trans hby_own (fieldNatCast_le_of_le (le_natMax_right Bx By))
+  have hdx_ge : expModulus Bx (4 * k + 3) ≤ dx := Nat.le_trans (cae_expModulus_mono (Nat.le_refl Bx) hkn_4) cae_deg_ge_expMod
+  have hdy_ge : expModulus By (4 * k + 3) ≤ dy := Nat.le_trans (cae_expModulus_mono (Nat.le_refl By) hkn_4) cae_deg_ge_expMod
+  have h1 : absF (expTaylor (x.seq ix) dx - expTaylor (x.seq ix) D) ≤ invSucc (4 * k + 3) := by
+    rw [← cae_one_div_eq_invSucc]; exact expTaylor_cauchy_bound hbx_own hdx_ge (Nat.le_trans hdx_ge (le_natMax_left dx dy))
+  have h3 : absF (expTaylor (y.seq iy) D - expTaylor (y.seq iy) dy) ≤ invSucc (4 * k + 3) := by
+    rw [← cae_one_div_eq_invSucc]; exact expTaylor_cauchy_bound hby_own (Nat.le_trans hdy_ge (le_natMax_right dx dy)) hdy_ge
+  have hix_ge_n : n ≤ ix := Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self x Lx (2 * n + 1))
+  have hiy_ge_n : n ≤ iy := Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self y Ly (2 * n + 1))
+  let K := natMax ix iy
+  have hdxK : absF (x.seq ix - x.seq K) ≤ invSucc j_big := by
+    rw [cae_absF_eq_ratAbs]
+    exact x.cauchy j_big ix K (Nat.le_trans hn_xmod hix_ge_n) (Nat.le_trans hn_xmod (Nat.le_trans hix_ge_n (le_natMax_left ix iy)))
+  have hxyK : absF (x.seq K - y.seq K) ≤ invSucc j_big := by
+    rw [cae_absF_eq_ratAbs]
+    exact hNxy K (Nat.le_trans hn_Nxy (Nat.le_trans hix_ge_n (le_natMax_left ix iy)))
+  have hdyK : absF (y.seq K - y.seq iy) ≤ invSucc j_big := by
+    rw [cae_absF_eq_ratAbs]
+    exact y.cauchy j_big K iy (Nat.le_trans hn_ymod (Nat.le_trans hiy_ge_n (le_natMax_right ix iy))) (Nat.le_trans hn_ymod hiy_ge_n)
+  have hdiff : absF (x.seq ix - y.seq iy) ≤ invSucc (L * (4 * k + 4) - 1) := by
+    have ht1 := cae_absF_sub_le (x.seq ix) (x.seq K) (y.seq iy)
+    have ht2 := cae_absF_sub_le (x.seq K) (y.seq K) (y.seq iy)
+    have hsum := ord_add_le_add hdxK (ord_add_le_add hxyK hdyK)
+    have h3le4 : invSucc j_big + (invSucc j_big + invSucc j_big) ≤ invSucc (L * (4 * k + 4) - 1) := by
+      have hm_pos : 0 < L * (4 * k + 4) := Nat.mul_pos (expLipNat_pos B) (Nat.succ_pos _)
+      have hjb_eq : j_big = 4 * (L * (4 * k + 4)) - 1 := by
+        show L * (16 * k + 15 + 1) - 1 = 4 * (L * (4 * k + 4)) - 1
+        congr 1
+        rw [← cae_nat_mul_assoc, Nat.mul_comm 4 L, cae_nat_mul_assoc]
+        congr 1
+        rw [Nat.mul_add, ← cae_nat_mul_assoc]
+      rw [hjb_eq]
+      exact cae_invSucc_3_le_4 (L * (4 * k + 4)) hm_pos
+    exact ord_le_trans ht1 (ord_le_trans (ord_add_le_add_left ht2 _) (ord_le_trans hsum h3le4))
+  have h2 : absF (expTaylor (x.seq ix) D - expTaylor (y.seq iy) D) ≤ invSucc (2 * k + 1) := by
+    have hD_pos : 1 ≤ D := Nat.le_trans (by
+      show 1 ≤ cae_deg Bx n
+      unfold cae_deg
+      exact Nat.succ_le_succ (Nat.zero_le _)) (le_natMax_left dx dy)
+    have hDeq : D = (D - 1) + 1 := (nat_sub_add_cancel hD_pos).symm
+    have hlip : absF (expTaylor (x.seq ix) D - expTaylor (y.seq iy) D) ≤
+        fieldNatCast L * absF (x.seq ix - y.seq iy) := by
+      rw [hDeq]; exact cae_ratExpLim_lipschitz hbx hby (D - 1)
+    have hmul := ord_mul_le_mul_of_nonneg_left hdiff (fieldNatCast_nonneg (F := FieldLeanRat) L)
+    rw [cae_expLip_cancel B (4 * k + 3), cae_one_div_eq_invSucc] at hmul
+    exact ord_le_trans hlip (ord_le_trans hmul (invSucc_le_invSucc (
+      Nat.add_le_add (Nat.mul_le_mul_right k (by decide : 2 ≤ 4)) (by decide : 1 ≤ 3))))
+  rw [← cae_absF_eq_ratAbs]
+  have h12 : absF (expTaylor (x.seq ix) dx - expTaylor (y.seq iy) D) ≤
+      invSucc (4 * k + 3) + invSucc (2 * k + 1) :=
+    ord_le_trans (cae_absF_sub_le _ (expTaylor (x.seq ix) D) _) (ord_add_le_add h1 h2)
+  have h123 : absF (expTaylor (x.seq ix) dx - expTaylor (y.seq iy) dy) ≤
+      (invSucc (4 * k + 3) + invSucc (2 * k + 1)) + invSucc (4 * k + 3) :=
+    ord_le_trans (cae_absF_sub_le _ (expTaylor (y.seq iy) D) _) (ord_add_le_add h12 h3)
+  have h13_eq : 2 * (2 * k + 1) + 1 = 4 * k + 3 := by
+    rw [Nat.mul_add, Nat.mul_one, ← cae_nat_mul_assoc]
+  have h13_sum : invSucc (4 * k + 3) + invSucc (4 * k + 3) = invSucc (2 * k + 1) := by
+    have h := invSucc_add_invSucc_eq (2 * k + 1); rwa [h13_eq] at h
+  have hrearr : (invSucc (4 * k + 3) + invSucc (2 * k + 1)) + invSucc (4 * k + 3) =
+      invSucc k := by
+    rw [add_assoc (invSucc (4 * k + 3)), add_comm (invSucc (2 * k + 1)), ← add_assoc,
+        h13_sum, invSucc_add_invSucc_eq k]
+  rw [hrearr] at h123
+  exact h123
+
+/-- **`realExp realZero ≈ᵣ realOne`**. -/
+theorem realExp_zero : realExp realZero ≈ᵣ realOne := by
+  intro k
+  refine ⟨0, fun n _ => ?_⟩
+  change ratAbs (expTaylor (0 : FieldLeanRat) (cae_deg (realBound realZero) n) - 1) ≤ invSucc k
+  rw [expTaylor_zero, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+/-- **Hyperbolic Cosine** `cosh(x) = (exp(x) + exp(-x)) / 2` over `CauchyReal`. -/
+def realCosh (x : CauchyReal) : CauchyReal :=
+  realMul (realOfRat (inv (ratNatCast 2))) (realAdd (realExp x) (realExp (realNeg x)))
+
+/-- **Hyperbolic Sine** `sinh(x) = (exp(x) - exp(-x)) / 2` over `CauchyReal`. -/
+def realSinh (x : CauchyReal) : CauchyReal :=
+  realMul (realOfRat (inv (ratNatCast 2))) (realSub (realExp x) (realExp (realNeg x)))
+
+private def cae_realAdd_pos {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
+    RealPos (realAdd x y) :=
+  ⟨hx.idx, natMax hx.start hy.start, fun n hn => by
+    show invSucc hx.idx ≤ x.seq n + y.seq n
+    have h1 := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
+    have h2 := ord_le_trans (invSucc_nonneg hy.idx) (hy.bound n (Nat.le_trans (le_natMax_right _ _) hn))
+    have := ord_add_le_add h1 h2
+    rwa [add_zero] at this⟩
+
+/-- **Strict Positivity of `realCosh`**: `RealPos (realCosh x)` for every `x : CauchyReal`. -/
+def realCosh_pos (x : CauchyReal) : RealPos (realCosh x) :=
+  let h : CauchyReal := realOfRat (inv (ratNatCast 2))
+  let hh : RealPos h := realPos_of_rat_pos (inv_pos (ratNatCast_pos 1))
+  realMul_pos hh (cae_realAdd_pos (realExp_pos x) (realExp_pos (realNeg x)))
+
+/-- **Unconditional Hyperbolic Tangent** `tanh(x) = sinh(x) / cosh(x)` over `CauchyReal`. -/
+def realTanh (x : CauchyReal) : CauchyReal :=
+  realMul (realSinh x) (realInvPos (realCosh x) (realCosh_pos x))
+
+/-- **`realTanh realZero ≈ᵣ realZero`**. -/
+theorem realTanh_zero : realTanh realZero ≈ᵣ realZero := by
+  unfold realTanh realSinh
+  have hneg : realNeg realZero ≈ᵣ realZero := fun k => ⟨0, fun _ _ => by
+    change ratAbs (-(0 : FieldLeanRat) - 0) ≤ invSucc k
+    rw [neg_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+  have hsub : realSub (realExp realZero) (realExp (realNeg realZero)) ≈ᵣ realZero :=
+    realEquiv_trans (realSub_congr (realEquiv_refl _) (realExp_congr hneg))
+      (realAdd_neg_cancel _)
+  have hmul : realMul (realOfRat (inv (ratNatCast 2)))
+      (realSub (realExp realZero) (realExp (realNeg realZero))) ≈ᵣ realZero :=
+    realEquiv_trans (realMul_congr (realEquiv_refl _) hsub) (fun k => ⟨0, fun _ _ => by
+      change ratAbs ((inv (ratNatCast 2)) * 0 - 0) ≤ invSucc k
+      rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+  exact realEquiv_trans (realMul_congr hmul (realEquiv_refl _)) (fun k => ⟨0, fun _ _ => by
+    change ratAbs (0 * _ - 0) ≤ invSucc k
+    rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+
+/-- Genuine continuum Drift-Diffusion / Shockley diode law structure over `CauchyReal`. -/
+structure RealDriftDiffusionDiode (I : CauchyReal → CauchyReal) : Type where
+  zero_current : I realZero ≈ᵣ realZero
+  strict_mono : ∀ {v₁ v₂ : CauchyReal}, v₁ <ᵣ v₂ → I v₁ <ᵣ I v₂
+  nonneg_power : ∀ v : CauchyReal, realZero ≤ᵣ realMul v (I v)
+
+/-- Genuine continuum Shockley diode equation: `I(v) = Is * (exp(v * vt_inv) - 1)`. -/
+def realShockleyCurrent (Is vt_inv : CauchyReal) (v : CauchyReal) : CauchyReal :=
+  realMul Is (realSub (realExp (realMul v vt_inv)) realOne)
+
+/-- Helper: `invSucc (m * (k + 1) - 1) * fieldNatCast m = invSucc k` for `m > 0`. -/
+private theorem cae_invSucc_mul_eq (m k : Nat) (hm : 0 < m) :
+    fieldNatCast (F := FieldLeanRat) m * invSucc (m * (k + 1) - 1) = invSucc k := by
+  have hm_ne : fieldNatCast (F := FieldLeanRat) m ≠ 0 := by
+    rw [show m = (m - 1) + 1 from (nat_sub_add_cancel hm).symm]
+    exact ne_of_gt (fieldNatCast_pos_succ (m - 1))
+  have hk_ne : fieldNatCast (F := FieldLeanRat) (k + 1) ≠ 0 :=
+    ne_of_gt (fieldNatCast_pos_succ k)
+  have hcast_eq : fieldNatCast (F := FieldLeanRat) ((m * (k + 1) - 1) + 1) =
+      fieldNatCast m * fieldNatCast (k + 1) := by
+    rw [nat_sub_add_cancel (Nat.mul_pos hm (Nat.succ_pos k))]
+    exact cae_fieldNatCast_mul m (k + 1)
+  rw [invSucc_eq_inv, invSucc_eq_inv, ← cae_fieldNatCast_eq_ratNatCast,
+      ← cae_fieldNatCast_eq_ratNatCast, hcast_eq, cae_inv_mul hm_ne hk_ne,
+      ← mul_assoc, mul_inv_cancel hm_ne, one_mul]
+where
+  cae_fieldNatCast_mul : ∀ (a b : Nat),
+      fieldNatCast (F := FieldLeanRat) (a * b) = fieldNatCast a * fieldNatCast b
+    | a, 0 => by rw [Nat.mul_zero]; change (0 : FieldLeanRat) = fieldNatCast a * 0; rw [mul_zero]
+    | a, b + 1 => by
+      rw [Nat.mul_succ]
+      have hadd : ∀ x y : Nat, fieldNatCast (F := FieldLeanRat) (x + y) =
+          fieldNatCast x + fieldNatCast y := by
+        intro x y; induction y with
+        | zero => change fieldNatCast x = fieldNatCast x + 0; rw [add_zero]
+        | succ y' ih =>
+          change fieldNatCast (x + y') + 1 = fieldNatCast x + (fieldNatCast y' + 1)
+          rw [ih, add_assoc]
+      rw [hadd, cae_fieldNatCast_mul a b]
+      change fieldNatCast a * fieldNatCast b + fieldNatCast a =
+        fieldNatCast a * (fieldNatCast b + 1)
+      rw [mul_add, mul_one]
+
+/-- Helper: `invSucc (8*k + 7) + ...` (6 copies) ≤ `invSucc k`. -/
+private theorem cae_invSucc_6_le_8 (k : Nat) :
+    let e := invSucc (8 * (k + 1) - 1)
+    ((e + e) + (e + e)) + (e + e) ≤ invSucc k := by
+  intro e
+  have hm : 0 < 4 * (k + 1) := Nat.mul_pos (by decide : 0 < 4) (Nat.succ_pos k)
+  have hm2 : 0 < 2 * (k + 1) := Nat.mul_pos (by decide : 0 < 2) (Nat.succ_pos k)
+  have h8_4 : e + e = invSucc (4 * (k + 1) - 1) := by
+    have h := cae_invSucc_double_eq (4 * (k + 1)) hm
+    have heq : 2 * (4 * (k + 1)) = 8 * (k + 1) := by rw [← cae_nat_mul_assoc]
+    rwa [heq] at h
+  have h4_2 : invSucc (4 * (k + 1) - 1) + invSucc (4 * (k + 1) - 1) = invSucc (2 * (k + 1) - 1) := by
+    have h := cae_invSucc_double_eq (2 * (k + 1)) hm2
+    have heq : 2 * (2 * (k + 1)) = 4 * (k + 1) := by rw [← cae_nat_mul_assoc]
+    rwa [heq] at h
+  have h2_1 : invSucc (2 * (k + 1) - 1) + invSucc (2 * (k + 1) - 1) = invSucc k :=
+    cae_invSucc_double_eq (k + 1) (Nat.succ_pos k)
+  have h2_le_4 : e + e ≤ invSucc (2 * (k + 1) - 1) := by
+    rw [h8_4]
+    have hnn := ord_add_le_add_left (invSucc_nonneg (4 * (k + 1) - 1))
+      (invSucc (4 * (k + 1) - 1))
+    rw [add_zero, h4_2] at hnn
+    exact hnn
+  have h4_eq : (e + e) + (e + e) = invSucc (2 * (k + 1) - 1) := by rw [h8_4, h4_2]
+  rw [h4_eq]
+  have hsum := ord_add_le_add (le_refl (invSucc (2 * (k + 1) - 1))) h2_le_4
+  rwa [h2_1] at hsum
+
+/-- Computable `Type`-valued Continuum Exponential Addition Law certificate. -/
+private def realExp_add_mod (x y : CauchyReal) :
+    RealEquivMod (realExp (realAdd x y)) (realMul (realExp x) (realExp y)) :=
+  fun k =>
+    let Bx := realBound x
+    let By := realBound y
+    let Bxy := realBound (realAdd x y)
+    let B := natMax Bxy (natMax Bx By)
+    let Lx := expLipNat Bx
+    let Ly := expLipNat By
+    let Lxy := expLipNat Bxy
+    let L := expLipNat B
+    let m := 8 * (k + 1) - 1
+    let m_fac := L * (m + 1) - 1
+    let M := L * L * (m + 1) - 1
+    have hm_le_mfac : m ≤ m_fac := by
+      have hL1 : 1 ≤ L := expLipNat_pos B
+      have h1 : m + 1 ≤ L * (m + 1) := Nat.le_mul_of_pos_left (m + 1) hL1
+      exact Nat.sub_le_sub_right h1 1
+    ⟨natMax m_fac (natMax (natMax (x.mod M) (y.mod M)) (natMax (x.mod 0) (y.mod 0))), fun n hn => by
+      let ix := cae_monoIdx x Lx (2 * n + 1)
+      let iy := cae_monoIdx y Ly (2 * n + 1)
+      let ixy := cae_monoIdx (realAdd x y) Lxy (2 * n + 1)
+      let dx := cae_deg Bx n
+      let dy := cae_deg By n
+      let dxy := cae_deg Bxy n
+      let D := natMax dxy (natMax dx dy)
+      have hn_mfac : m_fac ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+      have hn_rest := Nat.le_trans (le_natMax_right _ _) hn
+      have hn_M := Nat.le_trans (le_natMax_left _ _) hn_rest
+      have hn_0 := Nat.le_trans (le_natMax_right _ _) hn_rest
+      have hn_xmod : x.mod M ≤ n := Nat.le_trans (le_natMax_left _ _) hn_M
+      have hn_ymod : y.mod M ≤ n := Nat.le_trans (le_natMax_right _ _) hn_M
+      have hn_x0 : x.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_0
+      have hn_y0 : y.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_0
+      have hkn_mfac : m_fac ≤ 2 * n + 1 := cae_le_two_mul_succ hn_mfac
+      have hkn_m : m ≤ 2 * n + 1 := Nat.le_trans hm_le_mfac hkn_mfac
+      have hix_ge : n ≤ ix := Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self x Lx _)
+      have hiy_ge : n ≤ iy := Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self y Ly _)
+      have hixy_ge : n ≤ ixy := Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self (realAdd x y) Lxy _)
+      have hbx_own : absF (x.seq ix) ≤ fieldNatCast Bx := cae_realBound_absF x ix (cae_monoIdx_ge_mod0 x Lx _)
+      have hby_own : absF (y.seq iy) ≤ fieldNatCast By := cae_realBound_absF y iy (cae_monoIdx_ge_mod0 y Ly _)
+      have hbxy_own : absF (x.seq ixy + y.seq ixy) ≤ fieldNatCast Bxy :=
+        cae_realBound_absF (realAdd x y) ixy (cae_monoIdx_ge_mod0 (realAdd x y) Lxy _)
+      have hBx_B : Bx ≤ B := Nat.le_trans (le_natMax_left Bx By) (le_natMax_right Bxy _)
+      have hBy_B : By ≤ B := Nat.le_trans (le_natMax_right Bx By) (le_natMax_right Bxy _)
+      have hbx : absF (x.seq ix) ≤ fieldNatCast B := ord_le_trans hbx_own (fieldNatCast_le_of_le hBx_B)
+      have hby : absF (y.seq iy) ≤ fieldNatCast B := ord_le_trans hby_own (fieldNatCast_le_of_le hBy_B)
+      have hbx_xy : absF (x.seq ixy) ≤ fieldNatCast B :=
+        ord_le_trans (cae_realBound_absF x ixy (Nat.le_trans hn_x0 hixy_ge))
+          (fieldNatCast_le_of_le hBx_B)
+      have hby_xy : absF (y.seq ixy) ≤ fieldNatCast B :=
+        ord_le_trans (cae_realBound_absF y ixy (Nat.le_trans hn_y0 hixy_ge))
+          (fieldNatCast_le_of_le hBy_B)
+      have hD_pos : 1 ≤ D := Nat.le_trans (by
+        show 1 ≤ cae_deg Bxy n; unfold cae_deg; exact Nat.succ_le_succ (Nat.zero_le _)) (le_natMax_left dxy _)
+      have hDeq : D = (D - 1) + 1 := (nat_sub_add_cancel hD_pos).symm
+      have hdxy_ge : expModulus Bxy m ≤ dxy :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl Bxy) hkn_m) cae_deg_ge_expMod
+      have hdx_ge : expModulus Bx m_fac ≤ dx :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl Bx) hkn_mfac) cae_deg_ge_expMod
+      have hdy_ge : expModulus By m_fac ≤ dy :=
+        Nat.le_trans (cae_expModulus_mono (Nat.le_refl By) hkn_mfac) cae_deg_ge_expMod
+      have hD_ge_double : expModulus (B + B) m ≤ D := by
+        have h1 : expModulus (Bxy + Bxy) m ≤ dxy :=
+          Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) hkn_m) (cae_deg_ge_doubleMod Bxy n)
+        have h2 : expModulus (Bx + Bx) m ≤ dx :=
+          Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) hkn_m) (cae_deg_ge_doubleMod Bx n)
+        have h3 : expModulus (By + By) m ≤ dy :=
+          Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) hkn_m) (cae_deg_ge_doubleMod By n)
+        cases cae_natMax_choice Bxy (natMax Bx By) with
+        | inl hBxy =>
+          have hBeq : B = Bxy := hBxy
+          rw [hBeq]; exact Nat.le_trans h1 (le_natMax_left _ _)
+        | inr hrest =>
+          cases cae_natMax_choice Bx By with
+          | inl hBx =>
+            have hBeq : B = Bx := Eq.trans hrest hBx
+            rw [hBeq]; exact Nat.le_trans h2 (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+          | inr hBy =>
+            have hBeq : B = By := Eq.trans hrest hBy
+            rw [hBeq]; exact Nat.le_trans h3 (Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _))
+      have hs1 : absF (expTaylor (x.seq ixy + y.seq ixy) dxy - expTaylor (x.seq ixy + y.seq ixy) D) ≤ invSucc m := by
+        rw [← cae_one_div_eq_invSucc]
+        exact expTaylor_cauchy_bound hbxy_own hdxy_ge (Nat.le_trans hdxy_ge (le_natMax_left _ _))
+      have hs2 : absF (expTaylor (x.seq ixy + y.seq ixy) D - expTaylor (x.seq ixy) D * expTaylor (y.seq ixy) D) ≤ invSucc m := by
+        rw [← cae_one_div_eq_invSucc]
+        exact expTaylor_add_cauchy_bound hbx_xy hby_xy hD_ge_double
+      have hL_cancel : fieldNatCast (F := FieldLeanRat) L * invSucc m_fac = invSucc m :=
+        cae_invSucc_mul_eq L m (expLipNat_pos B)
+      have hLL_cancel : fieldNatCast (F := FieldLeanRat) L * (fieldNatCast L * invSucc M) = invSucc m := by
+        have hLpos : 0 < L := expLipNat_pos B
+        have hLLpos : 0 < L * L := Nat.mul_pos hLpos hLpos
+        have h := cae_invSucc_mul_eq (L * L) m hLLpos
+        rw [fieldNatCast_mul, mul_assoc] at h
+        exact h
+      have hmul_le_mul : ∀ {a b c d : FieldLeanRat},
+          a ≤ c → b ≤ d → (0 : FieldLeanRat) ≤ b → (0 : FieldLeanRat) ≤ c → a * b ≤ c * d :=
+        fun hac hbd hb hc =>
+          ord_le_trans (ord_mul_le_mul_of_nonneg_right hac hb) (ord_mul_le_mul_of_nonneg_left hbd hc)
+      have hs3 : absF (expTaylor (x.seq ixy) D * expTaylor (y.seq ixy) D -
+          expTaylor (x.seq ix) D * expTaylor (y.seq iy) D) ≤ invSucc m + invSucc m := by
+        have hdx_M : absF (x.seq ixy - x.seq ix) ≤ invSucc M := by
+          rw [cae_absF_eq_ratAbs]
+          exact x.cauchy M ixy ix (Nat.le_trans hn_xmod hixy_ge) (Nat.le_trans hn_xmod hix_ge)
+        have hdy_M : absF (y.seq ixy - y.seq iy) ≤ invSucc M := by
+          rw [cae_absF_eq_ratAbs]
+          exact y.cauchy M ixy iy (Nat.le_trans hn_ymod hixy_ge) (Nat.le_trans hn_ymod hiy_ge)
+        have hlx : absF (expTaylor (x.seq ixy) D - expTaylor (x.seq ix) D) ≤ fieldNatCast L * invSucc M := by
+          have hlip : absF (expTaylor (x.seq ixy) D - expTaylor (x.seq ix) D) ≤
+              fieldNatCast L * absF (x.seq ixy - x.seq ix) := by
+            rw [hDeq]; exact cae_ratExpLim_lipschitz hbx_xy hbx (D - 1)
+          exact ord_le_trans hlip (ord_mul_le_mul_of_nonneg_left hdx_M (fieldNatCast_nonneg L))
+        have hly : absF (expTaylor (y.seq ixy) D - expTaylor (y.seq iy) D) ≤ fieldNatCast L * invSucc M := by
+          have hlip : absF (expTaylor (y.seq ixy) D - expTaylor (y.seq iy) D) ≤
+              fieldNatCast L * absF (y.seq ixy - y.seq iy) := by
+            rw [hDeq]; exact cae_ratExpLim_lipschitz hby_xy hby (D - 1)
+          exact ord_le_trans hlip (ord_mul_le_mul_of_nonneg_left hdy_M (fieldNatCast_nonneg L))
+        have hbyD : absF (expTaylor (y.seq ixy) D) ≤ fieldNatCast L := cae_expTaylor_abs_le_lip hby_xy
+        have hbxD : absF (expTaylor (x.seq ix) D) ≤ fieldNatCast L := cae_expTaylor_abs_le_lip hbx
+        have ha : absF ((expTaylor (x.seq ixy) D - expTaylor (x.seq ix) D) * expTaylor (y.seq ixy) D) ≤ invSucc m := by
+          rw [absF_mul]
+          calc absF (expTaylor (x.seq ixy) D - expTaylor (x.seq ix) D) * absF (expTaylor (y.seq ixy) D)
+              ≤ (fieldNatCast L * invSucc M) * fieldNatCast L :=
+                hmul_le_mul hlx hbyD (absF_nonneg _) (mul_nonneg (fieldNatCast_nonneg L) (invSucc_nonneg M))
+            _ = fieldNatCast L * (fieldNatCast L * invSucc M) := mul_comm _ _
+            _ = invSucc m := hLL_cancel
+        have hb : absF (expTaylor (x.seq ix) D * (expTaylor (y.seq ixy) D - expTaylor (y.seq iy) D)) ≤ invSucc m := by
+          rw [absF_mul]
+          calc absF (expTaylor (x.seq ix) D) * absF (expTaylor (y.seq ixy) D - expTaylor (y.seq iy) D)
+              ≤ fieldNatCast L * (fieldNatCast L * invSucc M) :=
+                hmul_le_mul hbxD hly (absF_nonneg _) (fieldNatCast_nonneg L)
+            _ = invSucc m := hLL_cancel
+        have htri := cae_absF_sub_le (expTaylor (x.seq ixy) D * expTaylor (y.seq ixy) D)
+          (expTaylor (x.seq ix) D * expTaylor (y.seq ixy) D)
+          (expTaylor (x.seq ix) D * expTaylor (y.seq iy) D)
+        rw [← sub_mul, ← mul_sub] at htri
+        exact ord_le_trans htri (ord_add_le_add ha hb)
+      have hs4 : absF (expTaylor (x.seq ix) D * expTaylor (y.seq iy) D -
+          expTaylor (x.seq ix) dx * expTaylor (y.seq iy) dy) ≤ invSucc m + invSucc m := by
+        have hbx_big : absF (expTaylor (x.seq ix) dx) ≤ fieldNatCast L := cae_expTaylor_abs_le_lip hbx
+        have hby_big : absF (expTaylor (y.seq iy) D) ≤ fieldNatCast L := cae_expTaylor_abs_le_lip hby
+        have hdx_err : absF (expTaylor (x.seq ix) D - expTaylor (x.seq ix) dx) ≤ invSucc m_fac := by
+          rw [← cae_one_div_eq_invSucc]
+          exact expTaylor_cauchy_bound hbx_own (Nat.le_trans hdx_ge (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))) hdx_ge
+        have hdy_err : absF (expTaylor (y.seq iy) D - expTaylor (y.seq iy) dy) ≤ invSucc m_fac := by
+          rw [← cae_one_div_eq_invSucc]
+          exact expTaylor_cauchy_bound hby_own (Nat.le_trans hdy_ge (Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _))) hdy_ge
+        have ha : absF ((expTaylor (x.seq ix) D - expTaylor (x.seq ix) dx) * expTaylor (y.seq iy) D) ≤ invSucc m := by
+          rw [absF_mul]
+          calc absF (expTaylor (x.seq ix) D - expTaylor (x.seq ix) dx) * absF (expTaylor (y.seq iy) D)
+              ≤ invSucc m_fac * fieldNatCast L :=
+                hmul_le_mul hdx_err hby_big (absF_nonneg _) (invSucc_nonneg m_fac)
+            _ = fieldNatCast L * invSucc m_fac := mul_comm _ _
+            _ = invSucc m := hL_cancel
+        have hb : absF (expTaylor (x.seq ix) dx * (expTaylor (y.seq iy) D - expTaylor (y.seq iy) dy)) ≤ invSucc m := by
+          rw [absF_mul]
+          calc absF (expTaylor (x.seq ix) dx) * absF (expTaylor (y.seq iy) D - expTaylor (y.seq iy) dy)
+              ≤ fieldNatCast L * invSucc m_fac :=
+                hmul_le_mul hbx_big hdy_err (absF_nonneg _) (fieldNatCast_nonneg L)
+            _ = invSucc m := hL_cancel
+        have htri := cae_absF_sub_le (expTaylor (x.seq ix) D * expTaylor (y.seq iy) D)
+          (expTaylor (x.seq ix) dx * expTaylor (y.seq iy) D)
+          (expTaylor (x.seq ix) dx * expTaylor (y.seq iy) dy)
+        rw [← sub_mul, ← mul_sub] at htri
+        exact ord_le_trans htri (ord_add_le_add ha hb)
+      rw [← cae_absF_eq_ratAbs]
+      have h12 := ord_le_trans (cae_absF_sub_le _ (expTaylor (x.seq ixy + y.seq ixy) D) _) (ord_add_le_add hs1 hs2)
+      have h123 := ord_le_trans (cae_absF_sub_le _ (expTaylor (x.seq ixy) D * expTaylor (y.seq ixy) D) _) (ord_add_le_add h12 hs3)
+      have h1234 := ord_le_trans (cae_absF_sub_le _ (expTaylor (x.seq ix) D * expTaylor (y.seq iy) D) _) (ord_add_le_add h123 hs4)
+      exact ord_le_trans h1234 (cae_invSucc_6_le_8 k)⟩
+
+/-- **Continuum Exponential Addition Law**: `exp(x + y) ≈ᵣ exp(x) * exp(y)`. -/
+theorem realExp_add (x y : CauchyReal) :
+    realExp (realAdd x y) ≈ᵣ realMul (realExp x) (realExp y) :=
+  fun k => let ⟨N, hN⟩ := realExp_add_mod x y k; ⟨N, hN⟩
+
+/-- Helper: `realOfRat q` preserves multiplication up to `≈ᵣ`. -/
+private theorem cae_realOfRat_mul (p q : FieldLeanRat) :
+    realMul (realOfRat p) (realOfRat q) ≈ᵣ realOfRat (p * q) :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs (p * q - p * q) ≤ invSucc k
+    rw [sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+/-- Helper: `realExp (realNeg x) * realExp x ≈ᵣ realOne`. -/
+theorem realExp_mul_neg (x : CauchyReal) :
+    realMul (realExp x) (realExp (realNeg x)) ≈ᵣ realOne :=
+  realEquiv_trans (realEquiv_symm (realExp_add x (realNeg x)))
+    (realEquiv_trans (realExp_congr (realAdd_neg_cancel x)) realExp_zero)
+
+/-- Helper: `realMul realZero x ≈ᵣ realZero` and `realMul x realZero ≈ᵣ realZero`. -/
+private theorem cae_realZero_mul (x : CauchyReal) :
+    realMul realZero x ≈ᵣ realZero :=
+  fun k => ⟨0, fun _ _ => by
+    change ratAbs (0 * x.seq _ - 0) ≤ invSucc k
+    rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+
+private theorem cae_realMul_zero (x : CauchyReal) :
+    realMul x realZero ≈ᵣ realZero :=
+  realEquiv_trans (realMul_comm x realZero) (cae_realZero_mul x)
+
+private theorem cae_realSub_self (x : CauchyReal) :
+    realSub x x ≈ᵣ realZero :=
+  realAdd_neg_cancel x
+
+/-- **Continuum Hyperbolic Identity**: `cosh²(x) - sinh²(x) ≈ᵣ 1`. -/
+theorem realCosh_sq_sub_sinh_sq (x : CauchyReal) :
+    realSub (realMul (realCosh x) (realCosh x)) (realMul (realSinh x) (realSinh x)) ≈ᵣ realOne := by
+  let h := realOfRat (inv (ratNatCast 2))
+  let a := realExp x
+  let b := realExp (realNeg x)
+  have hh4 : realMul (realMul h h) (realOfRat (ratNatCast 4)) ≈ᵣ realOne := by
+    refine realEquiv_trans (realMul_congr (cae_realOfRat_mul _ _) (realEquiv_refl _)) ?_
+    refine realEquiv_trans (cae_realOfRat_mul _ _) ?_
+    intro k; refine ⟨0, fun _ _ => ?_⟩
+    change ratAbs ((inv (ratNatCast 2) * inv (ratNatCast 2)) * ratNatCast 4 - 1) ≤ invSucc k
+    have h2ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := ne_of_gt (ratNatCast_pos 1)
+    have h4eq : (ratNatCast 4 : FieldLeanRat) = ratNatCast 2 * ratNatCast 2 := by
+      rw [ratNatCast_succ, ratNatCast_succ, ratNatCast_succ, ratNatCast_succ, ratNatCast_zero]
+      change (((0 + 1) + 1) + 1) + 1 = ((0 + 1) + 1) * ((0 + 1) + 1)
+      rw [zero_add, mul_add, add_mul, mul_one, add_assoc]
+    rw [h4eq, ← mul_assoc, mul_assoc (inv (ratNatCast 2)), inv_mul_cancel h2ne, mul_one,
+        inv_mul_cancel h2ne, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k
+  have hfactor : realSub (realMul (realCosh x) (realCosh x)) (realMul (realSinh x) (realSinh x)) ≈ᵣ
+      realMul (realMul h h) (realSub (realMul (realAdd a b) (realAdd a b))
+        (realMul (realSub a b) (realSub a b))) := by
+    have h1 : realMul (realCosh x) (realCosh x) ≈ᵣ
+        realMul (realMul h h) (realMul (realAdd a b) (realAdd a b)) :=
+      realEquiv_trans (realMul_assoc h (realAdd a b) (realMul h (realAdd a b)))
+        (realEquiv_trans (realMul_congr (realEquiv_refl _) (realEquiv_symm (realMul_assoc _ _ _)))
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr (realMul_comm _ _) (realEquiv_refl _)))
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_assoc _ _ _))
+              (realEquiv_symm (realMul_assoc h h _)))))
+    have h2 : realMul (realSinh x) (realSinh x) ≈ᵣ
+        realMul (realMul h h) (realMul (realSub a b) (realSub a b)) :=
+      realEquiv_trans (realMul_assoc h (realSub a b) (realMul h (realSub a b)))
+        (realEquiv_trans (realMul_congr (realEquiv_refl _) (realEquiv_symm (realMul_assoc _ _ _)))
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr (realMul_comm _ _) (realEquiv_refl _)))
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_assoc _ _ _))
+              (realEquiv_symm (realMul_assoc h h _)))))
+    have hdist : ∀ u v w : CauchyReal,
+        realMul u (realSub v w) ≈ᵣ realSub (realMul u v) (realMul u w) := by
+      intro u v w
+      unfold realSub
+      exact realEquiv_trans (realLeft_distrib u v (realNeg w))
+        (realAdd_congr (realEquiv_refl _) (fun k => ⟨0, fun n _ => by
+          change ratAbs (u.seq n * -(w.seq n) - -(u.seq n * w.seq n)) ≤ invSucc k
+          rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩))
+    exact realEquiv_trans (realSub_congr h1 h2) (realEquiv_symm (hdist _ _ _))
+  have hdiff4 : realSub (realMul (realAdd a b) (realAdd a b))
+      (realMul (realSub a b) (realSub a b)) ≈ᵣ
+      realMul (realOfRat (ratNatCast 4)) (realMul a b) := by
+    intro k
+    refine ⟨0, fun n _ => ?_⟩
+    let u := a.seq n
+    let v := b.seq n
+    change ratAbs ((u + v) * (u + v) - (u - v) * (u - v) - ratNatCast 4 * (u * v)) ≤ invSucc k
+    have h4 : (ratNatCast 4 : FieldLeanRat) * (u * v) =
+        ((u * v + u * v) + u * v) + u * v := by
+      rw [ratNatCast_succ, ratNatCast_succ, ratNatCast_succ, ratNatCast_succ, ratNatCast_zero,
+          zero_add, add_mul, add_mul, add_mul, one_mul]
+    have halg : (u + v) * (u + v) - (u - v) * (u - v) =
+        ((u * v + u * v) + u * v) + u * v := by
+      have hp : (u + v) * (u + v) = (u * u + v * v) + (u * v + u * v) := by
+        rw [add_mul, mul_add, mul_add, mul_comm v u]
+        calc (u * u + u * v) + (u * v + v * v)
+            = u * u + (u * v + (u * v + v * v)) := add_assoc _ _ _
+          _ = u * u + ((u * v + u * v) + v * v) := by rw [← add_assoc (u * v)]
+          _ = u * u + (v * v + (u * v + u * v)) := by rw [add_comm (u * v + u * v) (v * v)]
+          _ = (u * u + v * v) + (u * v + u * v) := (add_assoc _ _ _).symm
+      have hm : (u - v) * (u - v) = (u * u + v * v) + -(u * v + u * v) := by
+        rw [sub_eq_add_neg u v, add_mul, mul_add, mul_add, mul_neg, mul_neg, neg_mul, neg_mul, neg_neg,
+            mul_comm v u]
+        calc (u * u + -(u * v)) + (-(u * v) + v * v)
+            = u * u + (-(u * v) + (-(u * v) + v * v)) := add_assoc _ _ _
+          _ = u * u + ((-(u * v) + -(u * v)) + v * v) := by rw [← add_assoc (-(u * v))]
+          _ = u * u + (v * v + (-(u * v) + -(u * v))) := by rw [add_comm (-(u * v) + -(u * v)) (v * v)]
+          _ = (u * u + v * v) + (-(u * v) + -(u * v)) := (add_assoc _ _ _).symm
+          _ = (u * u + v * v) + -(u * v + u * v) := by rw [neg_add]
+      rw [hp, hm, sub_eq_add_neg, neg_add, neg_neg]
+      calc ((u * u + v * v) + (u * v + u * v)) + (-(u * u + v * v) + (u * v + u * v))
+          = ((u * u + v * v) + -(u * u + v * v)) + ((u * v + u * v) + (u * v + u * v)) := by
+              rw [add_assoc (u * u + v * v), add_comm (u * v + u * v) (-(u * u + v * v) + (u * v + u * v)),
+                  add_assoc (-(u * u + v * v)), ← add_assoc (u * u + v * v)]
+        _ = (u * v + u * v) + (u * v + u * v) := by rw [add_neg_cancel, zero_add]
+        _ = ((u * v + u * v) + u * v) + u * v := (add_assoc _ _ _).symm
+    rw [h4, halg, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k
+  refine realEquiv_trans hfactor ?_
+  refine realEquiv_trans (realMul_congr (realEquiv_refl _) hdiff4) ?_
+  refine realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _)) ?_
+  refine realEquiv_trans (realMul_congr hh4 (realExp_mul_neg x)) ?_
+  exact realMul_one realOne
+
+/-- **If `0 <ᵣ d`, then `1 <ᵣ realExp d`** (direct constructive `Type` witness from `expTaylor_one_add_le`). -/
+def realExp_gt_one_of_pos {d : CauchyReal} (hd : RealPos d) : realOne <ᵣ realExp d :=
+  let B := realBound d
+  let L := expLipNat B
+  ⟨hd.idx, hd.start, fun n hn => by
+    let idx := cae_monoIdx d L (2 * n + 1)
+    have hidx_ge : hd.start ≤ idx :=
+      Nat.le_trans hn (Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self d L _))
+    have hpos : invSucc hd.idx ≤ d.seq idx := hd.bound idx hidx_ge
+    have hnn : (0 : FieldLeanRat) ≤ d.seq idx := ord_le_trans (invSucc_nonneg hd.idx) hpos
+    have hlb : 1 + d.seq idx ≤ expTaylor (d.seq idx) (cae_deg B n) := by
+      unfold cae_deg
+      exact expTaylor_one_add_le hnn (expModulus (B + B) (2 * n + 1))
+    change invSucc hd.idx ≤ expTaylor (d.seq idx) (cae_deg B n) - 1
+    have := ord_sub_le_sub_of_le hlb (le_refl (1 : FieldLeanRat))
+    rw [add_comm (1 : FieldLeanRat), ord_add_sub_cancel_right] at this
+    exact ord_le_trans hpos this⟩
+
+/-- **Computable `Type`-valued Strict Monotonicity of `realExp`**: `x <ᵣ y → realExp x <ᵣ realExp y`. -/
+def realExp_lt_of_lt {x y : CauchyReal} (hxy : x <ᵣ y) : realExp x <ᵣ realExp y :=
+  let d := realSub y x
+  let hx_pos := realExp_pos x
+  let hd_pos : RealPos (realSub (realExp d) realOne) := realExp_gt_one_of_pos hxy
+  let hprod : RealPos (realMul (realExp x) (realSub (realExp d) realOne)) :=
+    realMul_pos hx_pos hd_pos
+  let hdist : RealEquivMod (realMul (realExp x) (realSub (realExp d) realOne))
+      (realSub (realMul (realExp x) (realExp d)) (realExp x)) :=
+    cae_equivMod_of_seq_eq 0 (fun n _ => by
+      change (realExp x).seq n * ((realExp d).seq n + -(1 : FieldLeanRat)) =
+        (realExp x).seq n * (realExp d).seq n + -((realExp x).seq n)
+      rw [mul_add, mul_neg, mul_one])
+  let hadd_eq : RealEquivMod (realAdd x d) y :=
+    cae_equivMod_of_seq_eq 0 (fun n _ => by
+      change x.seq n + (y.seq n + -(x.seq n)) = y.seq n
+      rw [add_comm (y.seq n) (-(x.seq n)), ← add_assoc, add_neg_cancel, zero_add])
+  let hmul_eq : RealEquivMod (realMul (realExp x) (realExp d)) (realExp y) :=
+    cae_equivMod_trans (cae_equivMod_symm (realExp_add_mod x d)) (realExp_congr_mod hadd_eq)
+  let hrefl_ex : RealEquivMod (realExp x) (realExp x) :=
+    cae_equivMod_of_seq_eq 0 (fun _ _ => rfl)
+  let heq : RealEquivMod (realMul (realExp x) (realSub (realExp d) realOne))
+      (realSub (realExp y) (realExp x)) :=
+    cae_equivMod_trans hdist (cae_realSub_congr_mod hmul_eq hrefl_ex)
+  cae_realPos_of_equivMod heq hprod
+
+/-- **Strict Monotonicity of `realExp`** (propositional `Nonempty` wrapper). -/
+theorem realExp_strict_mono {x y : CauchyReal} (hxy : x <ᵣ y) :
+    Nonempty (realExp x <ᵣ realExp y) :=
+  ⟨realExp_lt_of_lt hxy⟩
+
+/-- Strict positivity of `realInvPos z hz` for any `z` with `RealPos z`. -/
+private def cae_realInvPos_pos (z : CauchyReal) (hz : RealPos z) :
+    RealPos (realInvPos z hz) :=
+  let B := realBound z
+  ⟨B, natMax hz.start (z.mod 0), fun n hn => by
+    let m := natMax hz.start n
+    change invSucc B ≤ inv (z.seq m)
+    have hsm : hz.start ≤ m := le_natMax_left hz.start n
+    have hm0 : z.mod 0 ≤ m :=
+      Nat.le_trans (Nat.le_trans (le_natMax_right _ _) hn) (le_natMax_right _ _)
+    have hz_pos : (0 : FieldLeanRat) < z.seq m :=
+      ord_lt_of_lt_of_le (invSucc_pos hz.idx) (hz.bound m hsm)
+    have hz_ub : z.seq m ≤ ratNatCast (B + 1) := by
+      have hb : z.seq m ≤ ratNatCast B :=
+        ord_le_trans (le_ratAbs_self _) (realBound_spec z m hm0)
+      exact ord_le_trans hb (ratNatCast_le_mono (Nat.le_succ B))
+    rw [invSucc_eq_inv]
+    exact ord_inv_le_inv_of_pos hz_pos hz_ub⟩
+
+private theorem cae_tanh_diff_rat_id (h2 A B C D : FieldLeanRat)
+    (h2_sum : h2 + h2 = 1)
+    (hcy_ne : h2 * (A + C) ≠ 0)
+    (hcx_ne : h2 * (B + D) ≠ 0) :
+    (h2 * ((A + -B) * D + B * (D + -C))) * (inv (h2 * (A + C)) * inv (h2 * (B + D))) =
+      (h2 * (A + -C)) * inv (h2 * (A + C)) + -((h2 * (B + -D)) * inv (h2 * (B + D))) := by
+  have hpoly : (A + -C) * (B + D) + -((B + -D) * (A + C)) =
+      ((A + -B) * D + B * (D + -C)) + ((A + -B) * D + B * (D + -C)) := by
+    have hL1 : (A + -C) * (B + D) = (A * B + -(C * D)) + (A * D + -(C * B)) := by
+      rw [add_mul, mul_add, mul_add, neg_mul, neg_mul]
+      calc (A * B + A * D) + (-(C * B) + -(C * D))
+          = (A * B + A * D) + (-(C * D) + -(C * B)) := by rw [add_comm (-(C * B)) (-(C * D))]
+        _ = A * B + (A * D + (-(C * D) + -(C * B))) := add_assoc _ _ _
+        _ = A * B + (-(C * D) + (A * D + -(C * B))) := by
+              rw [← add_assoc (A * D), add_comm (A * D) (-(C * D)), add_assoc (-(C * D))]
+        _ = (A * B + -(C * D)) + (A * D + -(C * B)) := (add_assoc _ _ _).symm
+    have hL2 : (B + -D) * (A + C) = (A * B + -(C * D)) + -(A * D + -(C * B)) := by
+      rw [add_mul, mul_add, mul_add, neg_mul, neg_mul, mul_comm B A, mul_comm D C,
+          mul_comm D A, mul_comm B C, neg_add, neg_neg]
+      calc (A * B + C * B) + (-(A * D) + -(C * D))
+          = (A * B + C * B) + (-(C * D) + -(A * D)) := by rw [add_comm (-(A * D)) (-(C * D))]
+        _ = (A * B + -(C * D)) + (C * B + -(A * D)) := add_add_add_comm _ _ _ _
+        _ = (A * B + -(C * D)) + (-(A * D) + C * B) := by rw [add_comm (C * B)]
+    have hR1 : (A + -B) * D + B * (D + -C) = A * D + -(C * B) := by
+      rw [add_mul, neg_mul, mul_add, mul_neg, mul_comm B D, mul_comm B C, add_assoc (A * D),
+          ← add_assoc (-(D * B)), neg_add_cancel, zero_add]
+    rw [hL1, hL2, hR1, neg_add, neg_neg]
+    calc ((A * B + -(C * D)) + (A * D + -(C * B))) + (-(A * B + -(C * D)) + (A * D + -(C * B)))
+        = ((A * B + -(C * D)) + -(A * B + -(C * D))) + ((A * D + -(C * B)) + (A * D + -(C * B))) :=
+            add_add_add_comm _ _ _ _
+      _ = (A * D + -(C * B)) + (A * D + -(C * B)) := by rw [add_neg_cancel, zero_add]
+  have hcore : h2 * ((A + -C) * (B + D) + -((B + -D) * (A + C))) =
+      (A + -B) * D + B * (D + -C) := by
+    rw [hpoly, mul_add, ← add_mul h2 h2, h2_sum, one_mul]
+  have hpull : (h2 * (A + -C)) * (h2 * (B + D)) + -((h2 * (B + -D)) * (h2 * (A + C))) =
+      h2 * ((A + -B) * D + B * (D + -C)) := by
+    have hp1 : (h2 * (A + -C)) * (h2 * (B + D)) = (h2 * h2) * ((A + -C) * (B + D)) :=
+      mul_mul_mul_comm _ _ _ _
+    have hp2 : (h2 * (B + -D)) * (h2 * (A + C)) = (h2 * h2) * ((B + -D) * (A + C)) :=
+      mul_mul_mul_comm _ _ _ _
+    rw [hp1, hp2, ← mul_neg, ← mul_add, mul_assoc h2 h2, hcore]
+  rw [← hpull, add_mul, neg_mul]
+  have ht1 : ((h2 * (A + -C)) * (h2 * (B + D))) * (inv (h2 * (A + C)) * inv (h2 * (B + D))) =
+      (h2 * (A + -C)) * inv (h2 * (A + C)) := by
+    rw [mul_comm (inv (h2 * (A + C))) (inv (h2 * (B + D))),
+        ← mul_assoc ((h2 * (A + -C)) * (h2 * (B + D))),
+        mul_assoc (h2 * (A + -C)), mul_inv_cancel hcx_ne, mul_one]
+  have ht2 : ((h2 * (B + -D)) * (h2 * (A + C))) * (inv (h2 * (A + C)) * inv (h2 * (B + D))) =
+      (h2 * (B + -D)) * inv (h2 * (B + D)) := by
+    rw [← mul_assoc ((h2 * (B + -D)) * (h2 * (A + C))),
+        mul_assoc (h2 * (B + -D)), mul_inv_cancel hcy_ne, mul_one]
+  rw [ht1, ht2]
+
+/-- **Strict Monotonicity of `realTanh`**: `x <ᵣ y → realTanh x <ᵣ realTanh y` in `Type`. -/
+def realTanh_strict_mono {x y : CauchyReal} (hxy : x <ᵣ y) :
+    realTanh x <ᵣ realTanh y :=
+  let ey := realExp y
+  let ex := realExp x
+  let emy := realExp (realNeg y)
+  let emx := realExp (realNeg x)
+  let hneg_lt : realNeg y <ᵣ realNeg x :=
+    cae_realPos_of_equivMod
+      (cae_equivMod_of_seq_eq 0 (fun n _ => by
+        show y.seq n + -(x.seq n) = -(x.seq n) + -(-(y.seq n))
+        rw [neg_neg, add_comm]))
+      hxy
+  let hpos_ey_ex : RealPos (realSub ey ex) := realExp_lt_of_lt hxy
+  let hpos_emx_emy : RealPos (realSub emx emy) := realExp_lt_of_lt hneg_lt
+  let hhalf : CauchyReal := realOfRat (inv (ratNatCast 2))
+  let hhalf_pos : RealPos hhalf := realPos_of_rat_pos (inv_pos (ratNatCast_pos 1))
+  let num : CauchyReal :=
+    realMul hhalf (realAdd (realMul (realSub ey ex) emx) (realMul ex (realSub emx emy)))
+  let hnum_pos : RealPos num :=
+    realMul_pos hhalf_pos
+      (cae_realAdd_pos
+        (realMul_pos hpos_ey_ex (realExp_pos (realNeg x)))
+        (realMul_pos (realExp_pos x) hpos_emx_emy))
+  let cy := realCosh y
+  let cx := realCosh x
+  let hcy := realCosh_pos y
+  let hcx := realCosh_pos x
+  let invDen : CauchyReal := realMul (realInvPos cy hcy) (realInvPos cx hcx)
+  let hden_pos : RealPos invDen :=
+    realMul_pos (cae_realInvPos_pos cy hcy) (cae_realInvPos_pos cx hcx)
+  let prod : CauchyReal := realMul num invDen
+  let hprod_pos : RealPos prod := realMul_pos hnum_pos hden_pos
+  let N₀ := natMax hcy.start hcx.start
+  have h2_sum : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
+    have hs := invSucc_add_invSucc_eq 0
+    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, cae_inv_one]
+    rw [h0, invSucc_eq_inv] at hs
+    exact hs
+  have hseq : ∀ n : Nat, N₀ ≤ n → prod.seq n = (realSub (realTanh y) (realTanh x)).seq n := by
+    intro n hn
+    have hny : hcy.start ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+    have hnx : hcx.start ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+    have hmy : natMax hcy.start n = n := by
+      unfold natMax
+      cases Nat.decLe hcy.start n with
+      | isTrue _ => rfl
+      | isFalse hnot => exact False.elim (hnot hny)
+    have hmx : natMax hcx.start n = n := by
+      unfold natMax
+      cases Nat.decLe hcx.start n with
+      | isTrue _ => rfl
+      | isFalse hnot => exact False.elim (hnot hnx)
+    have hcy_ne : cy.seq n ≠ 0 :=
+      ne_of_gt (ord_lt_of_lt_of_le (invSucc_pos hcy.idx) (hcy.bound n hny))
+    have hcx_ne : cx.seq n ≠ 0 :=
+      ne_of_gt (ord_lt_of_lt_of_le (invSucc_pos hcx.idx) (hcx.bound n hnx))
+    have hlhs : prod.seq n =
+        (inv (ratNatCast 2) * (((ey.seq n + -(ex.seq n)) * emx.seq n) +
+          ex.seq n * (emx.seq n + -(emy.seq n)))) *
+        (inv (cy.seq (natMax hcy.start n)) * inv (cx.seq (natMax hcx.start n))) := rfl
+    have hrhs : (realSub (realTanh y) (realTanh x)).seq n =
+        (inv (ratNatCast 2) * (ey.seq n + -(emy.seq n))) * inv (cy.seq (natMax hcy.start n)) +
+        -((inv (ratNatCast 2) * (ex.seq n + -(emx.seq n))) * inv (cx.seq (natMax hcx.start n))) := rfl
+    rw [hlhs, hrhs, hmy, hmx]
+    exact cae_tanh_diff_rat_id (inv (ratNatCast 2)) (ey.seq n) (ex.seq n) (emy.seq n) (emx.seq n)
+      h2_sum hcy_ne hcx_ne
+  cae_realPos_of_equivMod (cae_equivMod_of_seq_eq N₀ hseq) hprod_pos
+
+private theorem cae_shockley_diff_rat_id (i e2 e1 : FieldLeanRat) :
+    i * (e2 + -e1) = i * (e2 + -1) + -(i * (e1 + -1)) := by
+  rw [← mul_neg, ← mul_add]
+  congr 1
+  rw [neg_add, neg_neg, add_assoc e2 (-1), ← add_assoc (-1 : FieldLeanRat) (-e1) 1,
+      add_comm (-1 : FieldLeanRat) (-e1), add_assoc (-e1), neg_add_cancel, add_zero]
+
+/-- **Unconditional Constructive Shockley Diode Zero-Current Law** over `CauchyReal`. -/
+theorem realShockleyCurrent_zero (Is vt_inv : CauchyReal) :
+    realShockleyCurrent Is vt_inv realZero ≈ᵣ realZero := by
+  unfold realShockleyCurrent
+  have h0 : realMul realZero vt_inv ≈ᵣ realZero := cae_realZero_mul vt_inv
+  have he : realExp (realMul realZero vt_inv) ≈ᵣ realOne :=
+    realEquiv_trans (realExp_congr h0) realExp_zero
+  have hs : realSub (realExp (realMul realZero vt_inv)) realOne ≈ᵣ realZero :=
+    realEquiv_trans (realSub_congr he (realEquiv_refl realOne)) (cae_realSub_self realOne)
+  exact realEquiv_trans (realMul_congr (realEquiv_refl Is) hs) (cae_realMul_zero Is)
+
+/-- **Strict Monotonicity of `realShockleyCurrent`** in `Type` for `Is > 0`, `vt_inv > 0`. -/
+def realShockleyCurrent_strict_mono (Is vt_inv : CauchyReal)
+    (hIs : RealPos Is) (hvt : RealPos vt_inv)
+    {v₁ v₂ : CauchyReal} (hv : v₁ <ᵣ v₂) :
+    realShockleyCurrent Is vt_inv v₁ <ᵣ realShockleyCurrent Is vt_inv v₂ :=
+  let hmul_pos : RealPos (realMul (realSub v₂ v₁) vt_inv) := realMul_pos hv hvt
+  let hv_vt : realMul v₁ vt_inv <ᵣ realMul v₂ vt_inv :=
+    cae_realPos_of_equivMod
+      (cae_equivMod_of_seq_eq 0 (fun n _ => by
+        show (v₂.seq n + -(v₁.seq n)) * vt_inv.seq n =
+          v₂.seq n * vt_inv.seq n + -(v₁.seq n * vt_inv.seq n)
+        rw [add_mul, neg_mul]))
+      hmul_pos
+  let hexp_lt : realExp (realMul v₁ vt_inv) <ᵣ realExp (realMul v₂ vt_inv) :=
+    realExp_lt_of_lt hv_vt
+  let hIs_mul : RealPos (realMul Is (realSub (realExp (realMul v₂ vt_inv)) (realExp (realMul v₁ vt_inv)))) :=
+    realMul_pos hIs hexp_lt
+  cae_realPos_of_equivMod
+    (cae_equivMod_of_seq_eq 0 (fun n _ =>
+      cae_shockley_diff_rat_id (Is.seq n)
+        ((realExp (realMul v₂ vt_inv)).seq n)
+        ((realExp (realMul v₁ vt_inv)).seq n)))
+    hIs_mul
+
+/-- **Passivity (`0 ≤ᵣ v * I(v)`) of `realShockleyCurrent`** for `Is > 0`, `vt_inv > 0`. -/
+theorem realShockleyCurrent_nonneg_power (Is vt_inv : CauchyReal)
+    (hIs : RealPos Is) (hvt : RealPos vt_inv) (v : CauchyReal) :
+    realZero ≤ᵣ realMul v (realShockleyCurrent Is vt_inv v) := by
+  intro k
+  let z := realMul v vt_inv
+  let Bv := realBound v
+  let Bvt := realBound vt_inv
+  let BIs := realBound Is
+  let Bz := realBound z
+  let Lz := expLipNat Bz
+  let C := Bv * BIs * Lz * Bvt + Bv * BIs + 1
+  have hC_pos : 0 < C := Nat.succ_pos _
+  let j_err := C * (k + 1) - 1
+  let N := natMax j_err
+    (natMax (natMax hIs.start hvt.start)
+      (natMax (natMax (v.mod 0) (vt_inv.mod 0))
+        (natMax (Is.mod 0) (v.mod j_err))))
+  refine ⟨N, fun n hn => ?_⟩
+  have hn_j : j_err ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn_r1 := Nat.le_trans (le_natMax_right _ _) hn
+  have hn_pos := Nat.le_trans (le_natMax_left _ _) hn_r1
+  have hn_r2 := Nat.le_trans (le_natMax_right _ _) hn_r1
+  have hn_m0 := Nat.le_trans (le_natMax_left _ _) hn_r2
+  have hn_m1 := Nat.le_trans (le_natMax_right _ _) hn_r2
+  have hn_Is_s : hIs.start ≤ n := Nat.le_trans (le_natMax_left _ _) hn_pos
+  have hn_vt_s : hvt.start ≤ n := Nat.le_trans (le_natMax_right _ _) hn_pos
+  have hn_v0 : v.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_m0
+  have hn_vt0 : vt_inv.mod 0 ≤ n := Nat.le_trans (le_natMax_right _ _) hn_m0
+  have hn_Is0 : Is.mod 0 ≤ n := Nat.le_trans (le_natMax_left _ _) hn_m1
+  have hn_vj : v.mod j_err ≤ n := Nat.le_trans (le_natMax_right _ _) hn_m1
+  let idx := cae_monoIdx z Lz (2 * n + 1)
+  let deg := cae_deg Bz n
+  have hidx_ge_n : n ≤ idx :=
+    Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n)) (cae_monoIdx_ge_self z Lz (2 * n + 1))
+  let vn := v.seq n
+  let In := Is.seq n
+  let a := v.seq idx
+  let b := vt_inv.seq idx
+  let u := a * b
+  let en := expTaylor u deg
+  change (0 : FieldLeanRat) ≤ vn * (In * (en + -1)) + invSucc k
+  have hIn_nn : (0 : FieldLeanRat) ≤ In :=
+    ord_le_trans (invSucc_nonneg hIs.idx) (hIs.bound n hn_Is_s)
+  have hb_pos : (0 : FieldLeanRat) < b :=
+    ord_lt_of_lt_of_le (invSucc_pos hvt.idx) (hvt.bound idx (Nat.le_trans hn_vt_s hidx_ge_n))
+  have hvn_abs : absF vn ≤ fieldNatCast Bv := cae_realBound_absF v n hn_v0
+  have hIn_abs : absF In ≤ fieldNatCast BIs := cae_realBound_absF Is n hn_Is0
+  have hb_abs : absF b ≤ fieldNatCast Bvt :=
+    cae_realBound_absF vt_inv idx (Nat.le_trans hn_vt0 hidx_ge_n)
+  have hu_abs : absF u ≤ fieldNatCast Bz :=
+    cae_realBound_absF z idx (cae_monoIdx_ge_mod0 z Lz (2 * n + 1))
+  have hva_diff : absF (a - vn) ≤ invSucc j_err := by
+    rw [cae_absF_eq_ratAbs]
+    exact v.cauchy j_err idx n (Nat.le_trans hn_vj hidx_ge_n) hn_vj
+  have hC_cancel : fieldNatCast (F := FieldLeanRat) C * invSucc j_err = invSucc k :=
+    cae_invSucc_mul_eq C k hC_pos
+  have hmul_le_mul : ∀ {p q r s : FieldLeanRat},
+      p ≤ r → q ≤ s → (0 : FieldLeanRat) ≤ q → (0 : FieldLeanRat) ≤ r → p * q ≤ r * s :=
+    fun hpr hqs hq hr =>
+      ord_le_trans (ord_mul_le_mul_of_nonneg_right hpr hq) (ord_mul_le_mul_of_nonneg_left hqs hr)
+  have hsmall_u : absF u ≤ fieldNatCast Bvt * invSucc j_err →
+      (0 : FieldLeanRat) ≤ vn * (In * (en + -1)) + invSucc k := by
+    intro hu_sm
+    have h0_abs : absF (0 : FieldLeanRat) ≤ fieldNatCast Bz := by
+      rw [absF_of_nonneg (le_refl (0 : FieldLeanRat))]; exact fieldNatCast_nonneg Bz
+    have hlip : absF (en - 1) ≤ fieldNatCast Lz * absF u := by
+      have h1 : expTaylor (0 : FieldLeanRat) deg = 1 := expTaylor_zero deg
+      have h2 := cae_ratExpLim_lipschitz hu_abs h0_abs (expModulus (Bz + Bz) (2 * n + 1))
+      change absF (expTaylor u deg - expTaylor 0 deg) ≤ fieldNatCast Lz * absF (u - 0) at h2
+      rwa [h1, sub_zero] at h2
+    have hen1 : absF (en + -1) ≤ fieldNatCast Lz * (fieldNatCast Bvt * invSucc j_err) := by
+      rw [← sub_eq_add_neg]
+      exact ord_le_trans hlip (ord_mul_le_mul_of_nonneg_left hu_sm (fieldNatCast_nonneg Lz))
+    have hprod_abs : absF (vn * (In * (en + -1))) ≤ invSucc k := by
+      rw [absF_mul, absF_mul]
+      have h1 := hmul_le_mul hIn_abs hen1 (absF_nonneg _) (fieldNatCast_nonneg BIs)
+      have h2 := hmul_le_mul hvn_abs h1 (mul_nonneg (absF_nonneg _) (absF_nonneg _)) (fieldNatCast_nonneg Bv)
+      have hrew : fieldNatCast (F := FieldLeanRat) Bv *
+          (fieldNatCast BIs * (fieldNatCast Lz * (fieldNatCast Bvt * invSucc j_err))) =
+          fieldNatCast (Bv * BIs * Lz * Bvt) * invSucc j_err := by
+        rw [fieldNatCast_mul, fieldNatCast_mul, fieldNatCast_mul,
+            mul_assoc, mul_assoc, mul_assoc]
+      rw [hrew] at h2
+      have hle_C : fieldNatCast (F := FieldLeanRat) (Bv * BIs * Lz * Bvt) ≤ fieldNatCast C :=
+        fieldNatCast_le_of_le (Nat.le_trans (Nat.le_add_right _ (Bv * BIs)) (Nat.le_succ _))
+      have h3 := ord_mul_le_mul_of_nonneg_right hle_C (invSucc_nonneg j_err)
+      rw [hC_cancel] at h3
+      exact ord_le_trans h2 h3
+    have hlo : -invSucc k ≤ vn * (In * (en + -1)) := ((absF_le_iff _ _).mp hprod_abs).1
+    have hadd := ord_add_le_add_right hlo (invSucc k)
+    rwa [neg_add_cancel] at hadd
+  cases OrderedField.lt_trichotomy 0 vn with
+  | inl hvn_pos =>
+    cases OrderedField.lt_trichotomy 0 a with
+    | inl ha_pos =>
+      have hu_nn : (0 : FieldLeanRat) ≤ u := le_of_lt (OrderedField.mul_pos ha_pos hb_pos)
+      have hen_ge1 : (1 : FieldLeanRat) ≤ en := by
+        have h1 := expTaylor_one_add_le hu_nn (expModulus (Bz + Bz) (2 * n + 1))
+        have h0 : (1 : FieldLeanRat) ≤ 1 + u := by
+          have := ord_add_le_add_left hu_nn 1; rwa [add_zero] at this
+        exact ord_le_trans h0 h1
+      have hen_sub_nn : (0 : FieldLeanRat) ≤ en + -1 := by
+        have := ord_add_le_add_right hen_ge1 (-1); rwa [add_neg_cancel] at this
+      exact add_nonneg (mul_nonneg (le_of_lt hvn_pos) (mul_nonneg hIn_nn hen_sub_nn)) (invSucc_nonneg k)
+    | inr ha_rest =>
+      cases ha_rest with
+      | inl ha_zero =>
+        have hu_zero : u = 0 := by dsimp only [u]; rw [← ha_zero, zero_mul]
+        have hen_eq1 : en = 1 := by dsimp only [en]; rw [hu_zero]; exact expTaylor_zero deg
+        rw [hen_eq1, add_neg_cancel, mul_zero, mul_zero, zero_add]
+        exact invSucc_nonneg k
+      | inr ha_neg =>
+        have ha_abs : absF a ≤ invSucc j_err := by
+          have hlo : -invSucc j_err ≤ a - vn := ((absF_le_iff _ _).mp hva_diff).1
+          have h1 : -invSucc j_err ≤ a := by
+            have hvn_nn : (0 : FieldLeanRat) ≤ vn := le_of_lt hvn_pos
+            have := ord_add_le_add hlo hvn_nn
+            rwa [add_zero, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero] at this
+          rw [cae_absF_eq_ratAbs, ratAbs_of_neg ha_neg]
+          have := ord_neg_le_neg h1; rwa [neg_neg] at this
+        refine hsmall_u ?_
+        rw [absF_mul, mul_comm (absF a) (absF b)]
+        exact hmul_le_mul hb_abs ha_abs (absF_nonneg a) (fieldNatCast_nonneg Bvt)
+  | inr hvn_rest =>
+    cases hvn_rest with
+    | inl hvn_zero =>
+      rw [← hvn_zero, zero_mul, zero_add]; exact invSucc_nonneg k
+    | inr hvn_neg =>
+      cases OrderedField.lt_trichotomy a 0 with
+      | inl ha_neg =>
+        have hmu_pos : (0 : FieldLeanRat) < -u := by
+          have : -u = (-a) * b := (neg_mul a b).symm
+          rw [this]; exact OrderedField.mul_pos (by have := ord_neg_lt_neg ha_neg; rwa [neg_zero] at this) hb_pos
+        have hexp_mu_ge1 : (1 : FieldLeanRat) ≤ expTaylor (-u) deg := by
+          have h1 := expTaylor_one_add_le (le_of_lt hmu_pos) (expModulus (Bz + Bz) (2 * n + 1))
+          have h0 : (1 : FieldLeanRat) ≤ 1 + -u := by
+            have := ord_add_le_add_left (le_of_lt hmu_pos) 1; rwa [add_zero] at this
+          exact ord_le_trans h0 h1
+        have hen_ub : en + -1 ≤ invSucc j_err := by
+          cases OrderedField.lt_trichotomy 0 en with
+          | inl hen_pos =>
+            have hle_prod : en ≤ en * expTaylor (-u) deg := by
+              have := ord_mul_le_mul_of_nonneg_left hexp_mu_ge1 (le_of_lt hen_pos)
+              rwa [mul_one] at this
+            have hdeg_ge : expModulus (Bz + Bz) j_err ≤ deg :=
+              Nat.le_trans (cae_expModulus_mono (Nat.le_refl _) (cae_le_two_mul_succ hn_j))
+                (cae_deg_ge_doubleMod Bz n)
+            have herr := ((absF_le_iff _ _).mp (cae_expTaylor_mul_neg_err hu_abs hdeg_ge)).2
+            have h1 := ord_le_trans (ord_sub_le_sub_of_le hle_prod (le_refl (1 : FieldLeanRat))) herr
+            rwa [sub_eq_add_neg] at h1
+          | inr hen_np =>
+            have hen_le0 : en ≤ 0 := by
+              cases hen_np with
+              | inl hz => rw [← hz]; exact le_refl (0 : FieldLeanRat)
+              | inr hn_lt => exact le_of_lt hn_lt
+            have hle_m1 : en + -1 ≤ 0 :=
+              ord_le_trans (ord_add_le_add_right hen_le0 (-1)) (by
+                rw [zero_add]
+                have := ord_neg_le_neg (le_of_lt cae_zero_lt_one)
+                rwa [neg_zero] at this)
+            exact ord_le_trans hle_m1 (invSucc_nonneg j_err)
+        have hmvn_pos : (0 : FieldLeanRat) ≤ -vn :=
+          le_of_lt (by have := ord_neg_lt_neg hvn_neg; rwa [neg_zero] at this)
+        have h1 : ((-vn) * In) * (en + -1) ≤ (fieldNatCast Bv * fieldNatCast BIs) * invSucc j_err := by
+          have hm1 := ord_mul_le_mul_of_nonneg_left hen_ub (mul_nonneg hmvn_pos hIn_nn)
+          have hm2 : (-vn) * In ≤ fieldNatCast Bv * fieldNatCast BIs := by
+            have hv_le : -vn ≤ fieldNatCast Bv := by
+              rw [← ratAbs_of_neg hvn_neg, ← cae_absF_eq_ratAbs]; exact hvn_abs
+            have hi_le : In ≤ fieldNatCast BIs := by
+              rw [← absF_of_nonneg hIn_nn]; exact hIn_abs
+            exact hmul_le_mul hv_le hi_le hIn_nn (fieldNatCast_nonneg Bv)
+          exact ord_le_trans hm1 (ord_mul_le_mul_of_nonneg_right hm2 (invSucc_nonneg j_err))
+        have hle_C : fieldNatCast (F := FieldLeanRat) Bv * fieldNatCast BIs ≤ fieldNatCast C := by
+          rw [← fieldNatCast_mul]
+          exact fieldNatCast_le_of_le (Nat.le_trans (Nat.le_add_left (Bv * BIs) _) (Nat.le_succ _))
+        have h2 := ord_le_trans h1 (ord_mul_le_mul_of_nonneg_right hle_C (invSucc_nonneg j_err))
+        rw [hC_cancel] at h2
+        have hrew : ((-vn) * In) * (en + -1) = -(vn * (In * (en + -1))) := by
+          rw [neg_mul, neg_mul, mul_assoc]
+        rw [hrew] at h2
+        have h3 := ord_neg_le_neg h2
+        rw [neg_neg] at h3
+        have h4 := ord_add_le_add_right h3 (invSucc k)
+        rwa [neg_add_cancel] at h4
+      | inr ha_nn_cases =>
+        have ha_nn : (0 : FieldLeanRat) ≤ a := by
+          cases ha_nn_cases with
+          | inl hz => rw [hz]; exact le_refl (0 : FieldLeanRat)
+          | inr hp => exact le_of_lt hp
+        have ha_abs : absF a ≤ invSucc j_err := by
+          have hhi : a - vn ≤ invSucc j_err := ((absF_le_iff _ _).mp hva_diff).2
+          have hvn_le0 : vn ≤ 0 := le_of_lt hvn_neg
+          have h1 := ord_add_le_add hhi hvn_le0
+          rw [add_zero, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero] at h1
+          rwa [absF_of_nonneg ha_nn]
+        refine hsmall_u ?_
+        rw [absF_mul, mul_comm (absF a) (absF b)]
+        exact hmul_le_mul hb_abs ha_abs (absF_nonneg a) (fieldNatCast_nonneg Bvt)
+
+/-- **Unconditional Constructive Continuum Shockley Diode Law Witness** (`RealDriftDiffusionDiode`)
+    for any saturation current `Is > 0` and inverse thermal voltage `vt_inv > 0` over `CauchyReal`. -/
+def realShockleyCurrent_is_diode (Is vt_inv : CauchyReal)
+    (hIs : RealPos Is) (hvt : RealPos vt_inv) :
+    RealDriftDiffusionDiode (realShockleyCurrent Is vt_inv) where
+  zero_current := realShockleyCurrent_zero Is vt_inv
+  strict_mono := realShockleyCurrent_strict_mono Is vt_inv hIs hvt
+  nonneg_power := realShockleyCurrent_nonneg_power Is vt_inv hIs hvt
+
+end CauchyRealTranscendentals
+
 end AxiomaticCircuits
 
 /-! ## Zero-Axiom Verification Audits -/
@@ -2766,3 +4636,15 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.Jet2.jet2ExpHom
 #print axioms AxiomaticCircuits.Jet2.jet2ExpHom_zero
 #print axioms AxiomaticCircuits.Jet2.jet2ExpHom_add
+#print axioms AxiomaticCircuits.realExp_congr
+#print axioms AxiomaticCircuits.realExp_zero
+#print axioms AxiomaticCircuits.realExp_add
+#print axioms AxiomaticCircuits.realTanh_zero
+#print axioms AxiomaticCircuits.realTanh_strict_mono
+#print axioms AxiomaticCircuits.realExp_mul_neg
+#print axioms AxiomaticCircuits.realCosh_sq_sub_sinh_sq
+#print axioms AxiomaticCircuits.realExp_gt_one_of_pos
+#print axioms AxiomaticCircuits.realExp_lt_of_lt
+#print axioms AxiomaticCircuits.realExp_strict_mono
+#print axioms AxiomaticCircuits.realShockleyCurrent_zero
+#print axioms AxiomaticCircuits.realShockleyCurrent_is_diode

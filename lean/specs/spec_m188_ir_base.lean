@@ -1,3 +1,4 @@
+import FieldLean.RationalModel
 import FieldLean.Frontier.M188
 
 set_option autoImplicit false
@@ -303,6 +304,23 @@ theorem m188IrStockSignoff
   exact ⟨⟨out.1.hs11, out.2.hs22⟩, h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
 
 #print axioms AxiomaticCircuits.M188UniversalIrSpecs.m188IrStockSignoff
+
+/-- Concrete unconditional 2-track non-overlapping channel & 5-point GDS bounding box signoff over `FieldLeanRat`. -/
+theorem m188_ir_base_concrete_rat_signoff :
+    let y1 : FieldLeanRat := 0
+    let w1 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
+    let dMin : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
+    let y2 : FieldLeanRat := FieldLeanRat.mkRat 250 1 (Nat.succ_pos 0)
+    let w2 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
+    let x0 : FieldLeanRat := 0
+    let x1 : FieldLeanRat := FieldLeanRat.mkRat 1000 1 (Nat.succ_pos 0)
+    y1 + w1 + dMin ≤ y2 ∧
+    x0 < x1 ∧
+    (x1 - x0) * w1 = FieldLeanRat.mkRat 100000 1 (Nat.succ_pos 0) ∧
+    (x1 - x0) * w2 = FieldLeanRat.mkRat 100000 1 (Nat.succ_pos 0) := by
+  refine ⟨Or.inl ?_, ?_, rfl, rfl⟩
+  · change Int.lt (200 * 1) (250 * 1); exact Int.NonNeg.mk 49
+  · change Int.lt (0 * 1) (1000 * 1); exact Int.NonNeg.mk 999
 
 end M188UniversalIrSpecs
 end AxiomaticCircuits
