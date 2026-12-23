@@ -223,8 +223,12 @@ def appendNormIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
         (b08_assocIso M A (evalNormList M L1') (evalNormList M L2))
         (b08_eiso_tensor M (b08_eiso_refl C A) (appendNormIso M L1' L2))
 
-/-- Full recursive normalization isomorphism
-    `evalMonoidalObj E ≅ evalNormList (normMonoidalList E)`. -/
+/-- Full recursive tree-flattening normalization isomorphism
+    `evalMonoidalObj E ≅ evalNormList (normMonoidalList E)`.
+    This constructs a canonical parenthesization-flattening isomorphism only;
+    formal diagram commutativity of associators, unitors, and braidings is proved
+    separately by `mac_lane_four_obj_pentagon_path_coherence` and
+    `mac_lane_unitor_triangle_and_hexagon_path_coherence`. -/
 def b08_monoidalNormIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) :
     (E : MonoidalObjExpr Obj) →
@@ -236,13 +240,13 @@ def b08_monoidalNormIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
         (b08_eiso_tensor M (b08_monoidalNormIso M X) (b08_monoidalNormIso M Y))
         (appendNormIso M (normMonoidalList X) (normMonoidalList Y))
 
-/-- Forward Mac Lane normalization morphism `eval E → evalNormList (norm E)`. -/
+/-- Forward tree-flattening normalization morphism `eval E → evalNormList (norm E)`. -/
 def monoidalToNorm {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E : MonoidalObjExpr Obj) :
     C.Hom (evalMonoidalObj M E) (evalNormList M (normMonoidalList E)) :=
   (b08_monoidalNormIso M E).hom
 
-/-- Inverse Mac Lane normalization morphism `evalNormList (norm E) → eval E`. -/
+/-- Inverse tree-flattening normalization morphism `evalNormList (norm E) → eval E`. -/
 def monoidalFromNorm {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E : MonoidalObjExpr Obj) :
     C.Hom (evalNormList M (normMonoidalList E)) (evalMonoidalObj M E) :=
@@ -250,8 +254,10 @@ def monoidalFromNorm {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
 
 /-- **Theorem B08.3 (`mac_lane_monoidal_expr_norm_iso`)**:
     In ANY `CoherentSymMonoidalECat C`, every formal monoidal object expression `E`
-    is constructively isomorphic to its flattened right-associated normal form
-    `evalNormList (normMonoidalList E)` via `(monoidalToNorm M E, monoidalFromNorm M E)`. -/
+    admits a canonical tree-flattening isomorphism to its right-associated normal list
+    `evalNormList (normMonoidalList E)` via `(monoidalToNorm M E, monoidalFromNorm M E)`.
+    (This is the tree-flattening iso itself; pentagon/triangle/hexagon diagram
+    commutativity is proved separately in B08.5 and B08.6 below.) -/
 theorem mac_lane_monoidal_expr_norm_iso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E : MonoidalObjExpr Obj) :
     C.equiv (C.comp (monoidalToNorm M E) (monoidalFromNorm M E)) (C.id (evalMonoidalObj M E)) ∧
@@ -265,8 +271,8 @@ private def b08_evalNormList_eq_iso {Obj : Type u} {C : m177_ECategory.{u, v} Ob
     m177_EIso C (evalNormList M L1) (evalNormList M L2) :=
   h ▸ b08_eiso_refl C (evalNormList M L1)
 
-/-- Canonical Mac Lane coherence morphism between any two monoidal expressions with the
-    same flattened normal list (`normMonoidalList E₁ = normMonoidalList E₂`). -/
+/-- Canonical tree-flattening coherence morphism between any two monoidal expressions
+    with the same flattened normal list (`normMonoidalList E₁ = normMonoidalList E₂`). -/
 def canonicalCoherenceHom {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
     (h : normMonoidalList E1 = normMonoidalList E2) :
@@ -275,7 +281,7 @@ def canonicalCoherenceHom {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (b08_eiso_trans (b08_evalNormList_eq_iso M h)
       (b08_eiso_symm (b08_monoidalNormIso M E2)))).hom
 
-/-- Canonical inverse Mac Lane coherence morphism from `eval E₂` back to `eval E₁`. -/
+/-- Canonical inverse tree-flattening coherence morphism from `eval E₂` back to `eval E₁`. -/
 def canonicalCoherenceInv {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
     (h : normMonoidalList E1 = normMonoidalList E2) :
@@ -286,8 +292,10 @@ def canonicalCoherenceInv {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
 
 /-- **Theorem B08.4 (`mac_lane_canonical_coherence_bridge`)**:
     Whenever two monoidal expressions `E₁, E₂` share the same flattened atom list
-    `normMonoidalList E₁ = normMonoidalList E₂`, `canonicalCoherenceHom` and
-    `canonicalCoherenceInv` satisfy both round-trip `C.equiv` isomorphism laws! -/
+    `normMonoidalList E₁ = normMonoidalList E₂`, the tree-flattening morphisms
+    `canonicalCoherenceHom` and `canonicalCoherenceInv` satisfy both round-trip
+    `C.equiv` isomorphism laws. (Distinct from pentagon/triangle/hexagon diagram
+    commutativity, which is established in B08.5 and B08.6 below.) -/
 theorem mac_lane_canonical_coherence_bridge {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
     (h : normMonoidalList E1 = normMonoidalList E2) :
@@ -299,6 +307,81 @@ theorem mac_lane_canonical_coherence_bridge {Obj : Type u} {C : m177_ECategory.{
              (b08_eiso_trans (b08_evalNormList_eq_iso M h)
                (b08_eiso_symm (b08_monoidalNormIso M E2)))
   ⟨e.hom_inv_id, e.inv_hom_id⟩
+
+/-- **Theorem B08.5 (`mac_lane_four_obj_pentagon_path_coherence`)**:
+    Formal 4-object Mac Lane pentagon diagram commutativity over any
+    `CoherentSymMonoidalECat C`:
+    1. The 2-step associator path and 3-step associator path from
+       `((A ⊗ B) ⊗ D) ⊗ E` to `A ⊗ (B ⊗ (D ⊗ E))` are `C.equiv`-equal via `M.pentagon`;
+    2. Composing the 3-step path with the inverse 2-step associator iso
+       `(b08_assocIso M (A ⊗ B) D E ≫ b08_assocIso M A B (D ⊗ E)).inv` cancels to
+       `C.id (((A ⊗ B) ⊗ D) ⊗ E)` via `M.pentagon` and `assoc_hom_inv`;
+    3. Composing the 2-step path with its inverse cancels to `C.id`. -/
+theorem mac_lane_four_obj_pentagon_path_coherence {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (A B D E : Obj) :
+    let e2 := b08_eiso_trans (b08_assocIso M (M.tensorObj A B) D E)
+                             (b08_assocIso M A B (M.tensorObj D E))
+    let path3 :=
+      C.comp (M.tensorHom (b08_assocIso M A B D).hom (C.id E))
+        (C.comp (b08_assocIso M A (M.tensorObj B D) E).hom
+                (M.tensorHom (C.id A) (b08_assocIso M B D E).hom))
+    C.equiv e2.hom path3 ∧
+    C.equiv (C.comp path3 e2.inv)
+            (C.id (M.tensorObj (M.tensorObj (M.tensorObj A B) D) E)) ∧
+    C.equiv (C.comp e2.hom e2.inv)
+            (C.id (M.tensorObj (M.tensorObj (M.tensorObj A B) D) E)) := by
+  let e2 := b08_eiso_trans (b08_assocIso M (M.tensorObj A B) D E)
+                           (b08_assocIso M A B (M.tensorObj D E))
+  let path3 :=
+    C.comp (M.tensorHom (b08_assocIso M A B D).hom (C.id E))
+      (C.comp (b08_assocIso M A (M.tensorObj B D) E).hom
+              (M.tensorHom (C.id A) (b08_assocIso M B D E).hom))
+  have hpent : C.equiv e2.hom path3 := M.pentagon A B D E
+  have hcancel3 : C.equiv (C.comp path3 e2.inv)
+      (C.id (M.tensorObj (M.tensorObj (M.tensorObj A B) D) E)) :=
+    C.equiv_trans
+      (C.comp_congr (C.equiv_symm hpent) (C.equiv_refl e2.inv))
+      e2.hom_inv_id
+  exact ⟨hpent, hcancel3, e2.hom_inv_id⟩
+
+/-- **Theorem B08.6 (`mac_lane_unitor_triangle_and_hexagon_path_coherence`)**:
+    Formal unitor-triangle and braided-hexagon diagram commutativity over any
+    `CoherentSymMonoidalECat C`:
+    1. The two unit-elimination paths `(A ⊗ I) ⊗ B → A ⊗ B` commute via `M.triangle`;
+    2. Composing the associator-then-left-unitor path with
+       `(b08_rightUnitorIso M A).inv ⊗ id B` cancels to `C.id ((A ⊗ I) ⊗ B)`;
+    3. The two 3-object braided hexagon paths
+       `(A ⊗ B) ⊗ D → (B ⊗ D) ⊗ A` (i.e. `A ⊗ (B ⊗ D) → B ⊗ (D ⊗ A)` up to `α`)
+       commute via `M.hexagon`. -/
+theorem mac_lane_unitor_triangle_and_hexagon_path_coherence
+    {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (A B D : Obj) :
+    let triL := C.comp (b08_assocIso M A M.unitObj B).hom
+                       (M.tensorHom (C.id A) (b08_leftUnitorIso M B).hom)
+    let triR := M.tensorHom (b08_rightUnitorIso M A).hom (C.id B)
+    let triR_inv := M.tensorHom (b08_rightUnitorIso M A).inv (C.id B)
+    let hexL := C.comp (b08_assocIso M A B D).hom
+                       (C.comp (M.braid A (M.tensorObj B D)) (b08_assocIso M B D A).hom)
+    let hexR := C.comp (M.tensorHom (M.braid A B) (C.id D))
+                       (C.comp (b08_assocIso M B A D).hom
+                               (M.tensorHom (C.id B) (M.braid A D)))
+    C.equiv triL triR ∧
+    C.equiv (C.comp triL triR_inv)
+            (C.id (M.tensorObj (M.tensorObj A M.unitObj) B)) ∧
+    C.equiv hexL hexR := by
+  let triL := C.comp (b08_assocIso M A M.unitObj B).hom
+                     (M.tensorHom (C.id A) (b08_leftUnitorIso M B).hom)
+  let triR := M.tensorHom (b08_rightUnitorIso M A).hom (C.id B)
+  let triR_inv := M.tensorHom (b08_rightUnitorIso M A).inv (C.id B)
+  let eTriR := b08_eiso_tensor M (b08_rightUnitorIso M A) (b08_eiso_refl C B)
+  have htri : C.equiv triL triR := M.triangle A B
+  have htri_cancel : C.equiv (C.comp triL triR_inv)
+      (C.id (M.tensorObj (M.tensorObj A M.unitObj) B)) :=
+    C.equiv_trans
+      (C.comp_congr htri (C.equiv_refl triR_inv))
+      eTriR.hom_inv_id
+  have hhex := M.hexagon A B D
+  exact ⟨htri, htri_cancel, hhex⟩
 
 
 end AxiomaticCircuits
