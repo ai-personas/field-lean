@@ -9,6 +9,7 @@ structure Config where
   jsonPath : Option String := none
   maxListPrint : Nat := 30
   strictAudit : Bool := false
+  strictPrivateDups : Bool := false
   deriving Repr
 
 partial def parseArgs (args : List String) (cfg : Config := {}) : Except String Config :=
@@ -28,10 +29,12 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     | none => .error s!"Invalid integer for --max-print: {nStr}"
   | "--strict-audit" :: rest =>
     parseArgs rest { cfg with strictAudit := true }
+  | "--strict-private-dups" :: rest =>
+    parseArgs rest { cfg with strictPrivateDups := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups]"
 
 private def isCoreStdModule (modName : Name) : Bool :=
   let root := modName.getRoot
@@ -67,7 +70,6 @@ private def isCompilerAux (n : Name) : Bool :=
 private def isStructProjLike (env : Environment) (n : Name) : Bool :=
   match env.find? n with
   | some (.defnInfo d) =>
-    -- Structure field accessors live directly under the structure namespace and wrap Expr.proj
     match d.value with
     | .lam _ _ (.proj ..) _ => true
     | _ =>
@@ -121,8 +123,6 @@ private def collectDirectDeps (ci : ConstantInfo) : Array Name :=
   | some v => fromType ++ v.getUsedConstants
   | none => fromType
 
-/-- Walk the full transitive `Expr.getUsedConstants` closure inside `env` to check
-    whether `root` ever touches any order primitive. Returns `(isOrderFree, hitPrimitives)`. -/
 private def checkOrderFreeTransitive (env : Environment) (root : Name) : Bool × Array Name := Id.run do
   let mut visited : Std.HashSet Name := {}
   let mut stack : Array Name := #[root]
@@ -136,16 +136,12 @@ private def checkOrderFreeTransitive (env : Environment) (root : Name) : Bool ×
     if isOrderPrimitive curr then
       hits := hits.insert curr
     if let some ci := env.find? curr then
-      -- For the root theorem itself, inspect type and proof term.
-      -- For transitive dependencies, skip traversing into `OrderedField` class declaration itself
-      -- unless an actual order projection/primitive is directly referenced.
       if curr == `AxiomaticCircuits.OrderedField then
         continue
       for dep in collectDirectDeps ci do
         if isOrderPrimitive dep then
           hits := hits.insert dep
         else if !visited.contains dep && dep != `AxiomaticCircuits.OrderedField then
-          -- Only follow constants inside AxiomaticCircuits or Init order-related lemmas
           if (`AxiomaticCircuits).isPrefixOf dep || isOrderPrimitive dep then
             stack := stack.push dep
   return (hits.isEmpty, hits.toArray)
@@ -229,7 +225,8 @@ private def jsonStrArray (arr : Array String) : String :=
   "[" ++ String.intercalate ", " (arr.toList.map jsonStr) ++ "]"
 
 private def shortName (n : Name) : String :=
-  n.toString.replace "AxiomaticCircuits." ""
+  let uName := (privateToUserName? n).getD n
+  uName.toString.replace "AxiomaticCircuits." ""
 
 private def sortStrings (arr : Array String) : Array String :=
   arr.qsort (· < ·)
@@ -252,7 +249,8 @@ private def splitAndConjuncts : Expr → List Expr
   | e => [e]
 
 private def isCompilerDupNoise (n : Name) : Bool :=
-  let s := n.toString
+  let uName := (privateToUserName? n).getD n
+  let s := uName.toString
   (s.splitOn ".proof_").length > 1 ||
   (s.splitOn ".eq_").length > 1 ||
   (s.splitOn ".match_").length > 1 ||
@@ -284,13 +282,11 @@ private def extractTrackPrefix (n : Name) : Option String :=
     else none
   | _ => none
 
-/-- Fast pure-`Environment` check for whether an expression is a Prop-valued type
-    (including concrete predicates/relations like `Eq`, `Ne`, `LT.lt`, `LE.le`, `And`,
-    `Or`, `Iff`, `Not`, `True`, `False`, `Exists`, `IsPeriodic`, etc.). -/
 private def isPropValuedType (env : Environment) (e : Expr) : Bool :=
   let rec bodyOf : Expr → Expr
     | .mdata _ x => bodyOf x
     | .forallE _ _ b _ => bodyOf b
+    | .letE _ _ _ b _ => bodyOf b
     | x => x
   match bodyOf (stripMeta e) with
   | .sort .zero => true
@@ -308,61 +304,88 @@ private def isPropValuedType (env : Environment) (e : Expr) : Bool :=
         | none => false
       | _ => false
 
-/-- Count nested `And.intro` leaves that are eta-expanded `.lam` terms (function-pointer
-    ledgers such as `b11_pfx_chunk_*`). Outer parameter lambdas/lets of the `def` are stripped. -/
-private def countAndIntroLeaves : Expr → Nat
-  | .mdata _ x => countAndIntroLeaves x
+private def isTrivialLedgerLeaf (e : Expr) : Bool :=
+  match stripMeta e with
+  | .lam .. => true
+  | .proj ``And _ _ => true
+  | x =>
+    match x.getAppFn with
+    | .const fn _ =>
+      fn == ``Eq.refl || fn == ``rfl || fn == ``And.left || fn == ``And.right
+    | _ => false
+
+private def analyzeAndIntroTree : Expr → Nat × Nat
+  | .mdata _ x => analyzeAndIntroTree x
   | .app (.app (.app (.app (.const ``And.intro _) _) _) a) b =>
-    let la := match stripMeta a with
-      | .lam .. => 1
-      | _ => countAndIntroLeaves a
-    let lb := match stripMeta b with
-      | .lam .. => 1
-      | _ => countAndIntroLeaves b
-    la + lb
+    let (ta, triva) := match analyzeAndIntroTree a with
+      | (0, _) => (1, if isTrivialLedgerLeaf a then 1 else 0)
+      | r => r
+    let (tb, trivb) := match analyzeAndIntroTree b with
+      | (0, _) => (1, if isTrivialLedgerLeaf b then 1 else 0)
+      | r => r
+    (ta + tb, triva + trivb)
   | .app (.app (.const ``And.intro _) a) b =>
-    let la := match stripMeta a with
-      | .lam .. => 1
-      | _ => countAndIntroLeaves a
-    let lb := match stripMeta b with
-      | .lam .. => 1
-      | _ => countAndIntroLeaves b
-    la + lb
-  | _ => 0
+    let (ta, triva) := match analyzeAndIntroTree a with
+      | (0, _) => (1, if isTrivialLedgerLeaf a then 1 else 0)
+      | r => r
+    let (tb, trivb) := match analyzeAndIntroTree b with
+      | (0, _) => (1, if isTrivialLedgerLeaf b then 1 else 0)
+      | r => r
+    (ta + tb, triva + trivb)
+  | _ => (0, 0)
 
-private def countTopAndIntroLambdas : Expr → Nat
-  | .mdata _ e => countTopAndIntroLambdas e
-  | .lam _ _ b _ => countTopAndIntroLambdas b
-  | .letE _ _ _ b _ => countTopAndIntroLambdas b
-  | e => countAndIntroLeaves e
+private def isPointerLedgerBody : Expr → Bool
+  | .mdata _ e => isPointerLedgerBody e
+  | .lam _ _ b _ => isPointerLedgerBody b
+  | .letE _ _ _ b _ => isPointerLedgerBody b
+  | e =>
+    let (totalLeaves, trivLeaves) := analyzeAndIntroTree e
+    (totalLeaves >= 4 && trivLeaves == totalLeaves) ||
+    (totalLeaves >= 7 && trivLeaves * 10 >= totalLeaves * 8)
 
-private def checkUnusedAndEchoedHyps (env : Environment) (ty val : Expr) : Bool × Bool :=
-  let rec go (t v : Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool :=
+private def isSyntacticTautConjunct (c : Expr) : Bool :=
+  match stripMeta c with
+  | .const ``True _ => true
+  | .app (.app (.app (.const ``Eq _) _) lhs) rhs => lhs == rhs
+  | .app (.app (.const ``Iff _) lhs) rhs => lhs == rhs
+  | _ => false
+
+private def isEchoedOrSymm (h c : Expr) : Bool :=
+  if c == h then
+    true
+  else
+    match stripMeta h, stripMeta c with
+    | .app (.app (.app (.const ``Eq _) _) l1) r1, .app (.app (.app (.const ``Eq _) _) l2) r2 =>
+      (l1 == r2 && r1 == l2)
+    | .app (.app (.const ``Iff _) l1) r1, .app (.app (.const ``Iff _) l2) r2 =>
+      (l1 == r2 && r1 == l2)
+    | _, _ => false
+
+private def checkUnusedEchoedAndTaut (env : Environment) (ty val : Expr) : Bool × Bool × Bool :=
+  let rec go (t v : Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool × Bool :=
     match t, v with
-    | .forallE nm dom tbody bi, .lam _ _ vbody _ =>
+    | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
       let domS := stripMeta dom
       let isPropDom := bi != .instImplicit && isPropValuedType env domS
-      let isExplicitProp := bi == .default && isPropDom
-      let isUnderscoreImplicitProp := bi != .default && nm.toString.startsWith "_h" && isPropDom
-      let unusedNow := hasUnused || ((isExplicitProp || isUnderscoreImplicitProp) && !vbody.hasLooseBVar 0)
-      let hypsBase := if isExplicitProp then domS :: propHyps else propHyps
+      let unusedNow := hasUnused || (isPropDom && !vbody.hasLooseBVar 0)
+      let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody vbody hypsNow unusedNow
     | .forallE _ dom tbody bi, _ =>
       let domS := stripMeta dom
-      let isExplicitProp := bi == .default && isPropValuedType env domS
-      let hypsBase := if isExplicitProp then domS :: propHyps else propHyps
+      let isPropDom := bi != .instImplicit && isPropValuedType env domS
+      let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody v hypsNow hasUnused
     | _, _ =>
       let conjs := splitAndConjuncts t
-      let echoed := propHyps.any fun h => conjs.any fun c => c == h
-      (hasUnused, echoed)
+      let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
+      let taut := conjs.any isSyntacticTautConjunct
+      (hasUnused, echoed, taut)
   go (stripMeta ty) val [] false
 
 private def mkMorphismChains (entries : Array (String × Array String × Array String)) :
     Array (String × String × String) := Id.run do
-  -- Group by interface produced -> interface consumed
   let mut byInput : Std.HashMap String (Array String) := {}
   for (name, doms, _) in entries do
     for d in doms do
@@ -405,15 +428,14 @@ def main (args : List String) : IO UInt32 := do
       return 1
 
   let loadMs ← IO.monoMsNow
-  IO.println s!"=== FieldLean Kernel Theorem-Discovery Metaprogram ==="
+  IO.println s!"=== FieldLean Kernel Theorem-Discovery Metaprogram (Hardened v2) ==="
   IO.println s!"Modules loaded: {String.intercalate ", " (cfg.modules.toList.map toString)} ({loadMs - startMs} ms)"
 
-  -- Collect all loaded project constants (public + private, all namespaces)
-  -- and all public non-internal project declarations for discovery passes.
   let mut projectAllConstants : Array (Name × ConstantInfo) := #[]
   let mut publicTheorems : Array (Name × ConstantInfo) := #[]
   let mut publicDefs : Array (Name × ConstantInfo) := #[]
   let mut publicAll : Array (Name × ConstantInfo) := #[]
+  let mut privateTheorems : Array (Name × ConstantInfo) := #[]
   let mut privateCount : Nat := 0
   let mut compilerAuxSkipped : Nat := 0
 
@@ -424,6 +446,9 @@ def main (args : List String) : IO UInt32 := do
         projectAllConstants := projectAllConstants.push (n, ci)
         if isPrivateName n then
           privateCount := privateCount + 1
+          match ci with
+          | .thmInfo _ => privateTheorems := privateTheorems.push (n, ci)
+          | _ => pure PUnit.unit
       if isPublicProjectDecl env n then
         if isCompilerAux n then
           compilerAuxSkipped := compilerAuxSkipped + 1
@@ -432,18 +457,17 @@ def main (args : List String) : IO UInt32 := do
           match ci with
           | .thmInfo _ => publicTheorems := publicTheorems.push (n, ci)
           | .defnInfo _ => publicDefs := publicDefs.push (n, ci)
-          | _ => pure (PUnit.unit)
+          | _ => pure PUnit.unit
 
   publicTheorems := publicTheorems.qsort (fun a b => a.1.toString < b.1.toString)
   publicDefs := publicDefs.qsort (fun a b => a.1.toString < b.1.toString)
   publicAll := publicAll.qsort (fun a b => a.1.toString < b.1.toString)
+  privateTheorems := privateTheorems.qsort (fun a b => a.1.toString < b.1.toString)
 
   IO.println s!"Loaded project constants (all namespaces, public + private): {projectAllConstants.size} ({privateCount} private)"
   IO.println s!"Public user project constants: {publicAll.size} ({publicTheorems.size} theorems, {publicDefs.size} definitions; {compilerAuxSkipped} compiler-aux skipped)"
 
-  -- ==========================================================================
-  -- PASS 1: Transitive Kernel Order-Free Multi-System Lifter
-  -- ==========================================================================
+  -- PASS 1: OrderFreeLifter
   let mut orderedFieldThms : Nat := 0
   let mut orderFreeThms : Array String := #[]
   let mut orderFreeNonProj : Array String := #[]
@@ -470,9 +494,7 @@ def main (args : List String) : IO UInt32 := do
   for nm in orderFreeNonProj.take cfg.maxListPrint do
     IO.println s!"    + {nm}"
 
-  -- ==========================================================================
-  -- PASS 2: Categorical Morphism & Implication Chain Composer
-  -- ==========================================================================
+  -- PASS 2: CategoricalComposer
   let mut ifaceCounts : Std.HashMap String Nat := {}
   let mut morphismEntries : Array (String × Array String × Array String) := #[]
   let mut catTotalDecls : Nat := 0
@@ -499,9 +521,7 @@ def main (args : List String) : IO UInt32 := do
   for (src, mid, dst) in chains.take (min cfg.maxListPrint 15) do
     IO.println s!"    {src} --[{mid}]--> {dst}"
 
-  -- ==========================================================================
-  -- PASS 2b: Categorical COTS-Stock Interface Tracker (M186)
-  -- ==========================================================================
+  -- PASS 2b: CategoricalStockTracker
   let mut stockIfaceCounts : Std.HashMap String Nat := {}
   for (_, ci) in publicAll do
     let used := ci.type.getUsedConstants
@@ -513,9 +533,7 @@ def main (args : List String) : IO UInt32 := do
   for (lbl, _) in stockCategoricalInterfaces do
     IO.println s!"    {lbl}: {stockIfaceCounts.getD lbl 0}"
 
-  -- ==========================================================================
-  -- PASS 3: Multi-System Carrier Coverage & Duality Matrix
-  -- ==========================================================================
+  -- PASS 3: MultiSystemMatrix
   let mut carrierCounts : Std.HashMap String Nat := {}
   let mut carrierFreeCount : Nat := 0
   let mut multiCarrierCount : Nat := 0
@@ -549,9 +567,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"    OrderedField -> NonOrderedField liftable candidates (Pass 1): {dualityGapLiftable}"
   IO.println s!"    Coverage ratios vs OrderedField ({ofCnt}): NonOrderedField={nofCnt}, ComplexExt={cextCnt}, GF5={gf5Cnt}, CommRingCore={crCnt}"
 
-  -- ==========================================================================
-  -- PASS 4: 100% Project-Wide (Public + Private, All Namespaces) Zero-Axiom & Connectivity Gate
-  -- ==========================================================================
+  -- PASS 4: ZeroAxiomGate
   let mut axiomViolations : Array (String × Array String) := #[]
   let mut inDegree : Std.HashMap Name Nat := {}
   let mut outDegree : Std.HashMap Name Nat := {}
@@ -569,7 +585,6 @@ def main (args : List String) : IO UInt32 := do
         axiomViolations := axiomViolations.push (shortName n, sortStrings (suspicious.map toString))
 
   for (n, ci) in publicAll do
-    -- Constant-level dependency graph degree (within public project constants)
     let deps := collectDirectDeps ci
     let mut seenDeps : Std.HashSet Name := {}
     for d in deps do
@@ -599,18 +614,12 @@ def main (args : List String) : IO UInt32 := do
     for (nm, axs) in axiomViolations.take 20 do
       IO.println s!"    ! {nm}: {String.intercalate ", " axs.toList}"
 
-  -- ==========================================================================
-  -- PASS 5: Kernel Proof-Term & Graph Hygiene Audit
-  --   1) unusedPropHyps: explicit or `_h*` implicit Prop-valued hypothesis ignored by proof term
-  --   2) echoedHyps: conclusion And-conjunct alpha-equal to explicit Prop-valued hyp
-  --   3) duplicateTypeGroups: >= 2 public user theorems with identical stripMeta type
-  --      (excluding compiler aux & OrderedField/NonOrderedField FieldLean.Core pairs)
-  --   4) zeroCrossEdgePrefixes: mXX_/tXX_ prefixes with 0 cross-module incoming edges
-  --   5) pointerLedgerDecls: public defnInfo with >= 4 nested And.intro `.lam` leaves
-  -- ==========================================================================
+  -- PASS 5: Hardened Kernel Proof-Term & Graph Hygiene Audit
   let mut unusedPropHyps : Array String := #[]
   let mut echoedHyps : Array String := #[]
+  let mut tautologyConjs : Array String := #[]
   let mut byType : Std.HashMap Expr (Array Name) := {}
+  let mut byTypeWithPriv : Std.HashMap Expr (Array Name) := {}
   let mut prefixCrossIn : Std.HashMap String Nat := {}
   let mut prefixSeen : Std.HashSet String := {}
   let mut pointerLedgerDecls : Array String := #[]
@@ -622,21 +631,45 @@ def main (args : List String) : IO UInt32 := do
     let sn := shortName n
     if !isCompilerDupNoise n then
       if let some v := ci.value? then
-        let (hasUnused, hasEchoed) := checkUnusedAndEchoedHyps env ci.type v
+        let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
+        if hasTaut then tautologyConjs := tautologyConjs.push sn
+        if isPointerLedgerBody v then
+          pointerLedgerDecls := pointerLedgerDecls.push sn
       let tKey := stripMeta ci.type
       byType := byType.insert tKey ((byType.getD tKey #[]).push n)
+      byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
     if let some pfx := extractTrackPrefix n then
       prefixSeen := prefixSeen.insert pfx
       if !(prefixCrossIn.contains pfx) then
         prefixCrossIn := prefixCrossIn.insert pfx 0
 
   for (n, ci) in publicDefs do
+    let sn := shortName n
     if !isCompilerDupNoise n then
       if let some v := ci.value? then
-        if countTopAndIntroLambdas v >= 4 then
-          pointerLedgerDecls := pointerLedgerDecls.push (shortName n)
+        if isPointerLedgerBody v then
+          pointerLedgerDecls := pointerLedgerDecls.push sn
+        if isPropValuedType env ci.type && !isStructProjLike env n then
+          let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
+          if hasUnused then unusedPropHyps := unusedPropHyps.push sn
+          if hasEchoed then echoedHyps := echoedHyps.push sn
+          if hasTaut then tautologyConjs := tautologyConjs.push sn
+          let tKey := stripMeta ci.type
+          byType := byType.insert tKey ((byType.getD tKey #[]).push n)
+          byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+
+  for (n, ci) in privateTheorems do
+    let sn := s!"[priv]{shortName n}"
+    if !isCompilerDupNoise n then
+      if let some v := ci.value? then
+        let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
+        if hasUnused then unusedPropHyps := unusedPropHyps.push sn
+        if hasEchoed then echoedHyps := echoedHyps.push sn
+        if hasTaut then tautologyConjs := tautologyConjs.push sn
+      let tKey := stripMeta ci.type
+      byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
 
   for (n, ci) in publicAll do
     let srcMod := modIdxOf n
@@ -654,6 +687,11 @@ def main (args : List String) : IO UInt32 := do
     if group.size >= 2 && !isCoreFieldProjDupGroup env group then
       duplicateTypeGroups := duplicateTypeGroups.push (sortStrings (group.map shortName))
 
+  let mut privateDuplicateTypeGroups : Array (Array String) := #[]
+  for (_, group) in byTypeWithPriv.toList do
+    if group.size >= 2 && !isCoreFieldProjDupGroup env group && (group.any isPrivateName) then
+      privateDuplicateTypeGroups := privateDuplicateTypeGroups.push (sortStrings (group.map shortName))
+
   let mut zeroCrossEdgePrefixes : Array String := #[]
   for pfx in prefixSeen.toList do
     if prefixCrossIn.getD pfx 0 == 0 then
@@ -661,24 +699,29 @@ def main (args : List String) : IO UInt32 := do
   zeroCrossEdgePrefixes := sortStrings zeroCrossEdgePrefixes
 
   IO.println ""
-  IO.println s!"[Pass 5: KernelAuditPass]"
-  IO.println s!"  unusedPropHyps        : {unusedPropHyps.size}"
-  IO.println s!"  echoedHyps            : {echoedHyps.size}"
-  IO.println s!"  duplicateTypeGroups   : {duplicateTypeGroups.size}"
-  IO.println s!"  zeroCrossEdgePrefixes : {zeroCrossEdgePrefixes.size}"
-  IO.println s!"  pointerLedgerDecls    : {pointerLedgerDecls.size}"
-  for nm in unusedPropHyps.take (min cfg.maxListPrint 10) do
+  IO.println s!"[Pass 5: KernelAuditPass (Hardened)]"
+  IO.println s!"  unusedPropHyps             : {unusedPropHyps.size}"
+  IO.println s!"  echoedHyps                 : {echoedHyps.size}"
+  IO.println s!"  tautologyConjs             : {tautologyConjs.size}"
+  IO.println s!"  duplicateTypeGroups        : {duplicateTypeGroups.size}"
+  IO.println s!"  privateDuplicateTypeGroups : {privateDuplicateTypeGroups.size}"
+  IO.println s!"  zeroCrossEdgePrefixes      : {zeroCrossEdgePrefixes.size}"
+  IO.println s!"  pointerLedgerDecls         : {pointerLedgerDecls.size}"
+  for nm in unusedPropHyps.take (min cfg.maxListPrint 15) do
     IO.println s!"    [unusedPropHyp] {nm}"
-  for nm in echoedHyps.take (min cfg.maxListPrint 10) do
+  for nm in echoedHyps.take (min cfg.maxListPrint 15) do
     IO.println s!"    [echoedHyp] {nm}"
-  for grp in duplicateTypeGroups.take (min cfg.maxListPrint 10) do
+  for nm in tautologyConjs.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [tautologyConj] {nm}"
+  for grp in duplicateTypeGroups.take (min cfg.maxListPrint 15) do
     IO.println s!"    [dupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
-  for pfx in zeroCrossEdgePrefixes.take (min cfg.maxListPrint 10) do
+  for grp in privateDuplicateTypeGroups.take (min cfg.maxListPrint 10) do
+    IO.println s!"    [privDupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
+  for pfx in zeroCrossEdgePrefixes.take (min cfg.maxListPrint 15) do
     IO.println s!"    [zeroCrossEdge] {pfx}"
-  for nm in pointerLedgerDecls.take (min cfg.maxListPrint 10) do
+  for nm in pointerLedgerDecls.take (min cfg.maxListPrint 15) do
     IO.println s!"    [pointerLedger] {nm}"
 
-  -- Optional JSON report
   if let some path := cfg.jsonPath then
     let carrierEntries := carrierSpecs.map fun (lbl, _) =>
       s!"    {jsonStr lbl}: {carrierCounts.getD lbl 0}"
@@ -748,11 +791,14 @@ def main (args : List String) : IO UInt32 := do
       "  \"pass5_kernel_audit\": {\n" ++
       s!"    \"unused_prop_hyps_count\": {unusedPropHyps.size},\n" ++
       s!"    \"echoed_hyps_count\": {echoedHyps.size},\n" ++
+      s!"    \"tautology_conjs_count\": {tautologyConjs.size},\n" ++
       s!"    \"duplicate_type_groups_count\": {duplicateTypeGroups.size},\n" ++
+      s!"    \"private_duplicate_type_groups_count\": {privateDuplicateTypeGroups.size},\n" ++
       s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
       s!"    \"pointer_ledger_decls_count\": {pointerLedgerDecls.size},\n" ++
       s!"    \"unused_prop_hyps\": {jsonStrArray unusedPropHyps},\n" ++
       s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
+      s!"    \"tautology_conjs\": {jsonStrArray tautologyConjs},\n" ++
       s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
       s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes},\n" ++
       s!"    \"pointer_ledger_decls\": {jsonStrArray pointerLedgerDecls}\n" ++
@@ -765,8 +811,9 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
     return 1
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty) then
-    IO.println "FAIL (--strict-audit): Kernel hygiene gate violations detected."
+  let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+    IO.println "FAIL (--strict-audit): Hardened kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."
   return 0

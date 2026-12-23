@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zero-axiom & kernel hygiene audit script for the canonical FieldLean 4.15.0 DAG.
+# Zero-axiom & hardened kernel hygiene audit script for the canonical FieldLean 4.15.0 DAG.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,6 +8,7 @@ EXPECTED_TOOLCHAIN="4.15.0"
 
 MODE="unified"
 STRICT_AUDIT=0
+STRICT_PRIVATE_DUPS=0
 KERNEL_MODULE=""
 EXPECT_KERNEL_MODULE=0
 
@@ -43,8 +44,9 @@ for arg in "$@"; do
     --specs) MODE="specs" ;;
     --kernel-module) MODE="kernel-module"; EXPECT_KERNEL_MODULE=1 ;;
     --strict-audit|--audit-all) STRICT_AUDIT=1 ;;
+    --strict-private-dups) STRICT_PRIVATE_DUPS=1 ;;
     -h|--help)
-      echo "Usage: $0 [--unified | --specs | --kernel-module <ModName>] [--strict-audit]"
+      echo "Usage: $0 [--unified | --specs | --kernel-module <ModName>] [--strict-audit] [--strict-private-dups]"
       exit 0
       ;;
     *)
@@ -56,16 +58,20 @@ done
 
 ulimit -s unlimited 2>/dev/null || true
 
-echo "=== [1/4] Checking Lean 4 toolchain ==="
+echo "=== [1/4] Checking Lean 4 toolchain (strict) ==="
 LEAN_VER="$(cd "${REPO_ROOT}" && lean --version)"
 echo "Detected: ${LEAN_VER}"
 if [[ "${LEAN_VER}" != *"${EXPECTED_TOOLCHAIN}"* ]]; then
-  echo "WARNING: Expected Lean ${EXPECTED_TOOLCHAIN}, got: ${LEAN_VER}" >&2
+  echo "ERROR: Expected Lean ${EXPECTED_TOOLCHAIN}, got: ${LEAN_VER}" >&2
+  exit 1
 fi
 
 DISCOVERY_FLAGS=()
 if [[ "${STRICT_AUDIT}" -eq 1 ]]; then
   DISCOVERY_FLAGS+=("--strict-audit")
+fi
+if [[ "${STRICT_PRIVATE_DUPS}" -eq 1 ]]; then
+  DISCOVERY_FLAGS+=("--strict-private-dups")
 fi
 
 case "${MODE}" in
