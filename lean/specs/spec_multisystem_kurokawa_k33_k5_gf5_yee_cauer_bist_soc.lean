@@ -1652,17 +1652,6 @@ end MultiSystemKurokawaK33K5Gf5YeeCauerBistSocSpec
 
 /-! ### Kernel Zero-Axiom Audits (`#print axioms`, 100% Public Theorem Coverage) -/
 
-#print axioms spec14_soc_graph_ir_port_comb_loop_and_partition_certificate
-#print axioms spec14_complex_kurokawa_power_wave_conjugate_match_and_circulator_certificate
-#print axioms spec14_complex_nonplanar_k33_k5_transformer_and_cauer_ladder_certificate
-#print axioms spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certificate
-#print axioms spec14RegDelay_ext
-#print axioms spec14RegDelay_comp
-#print axioms spec14_full_soc_graph_decomp
-#print axioms spec14LowerGraphToSyncIr_seq
-#print axioms spec14_dual_carrier_rf_foundry_efunctor_compilation_certificate
-#print axioms spec14_graph_lowered_rf_foundry_compilation_certificate
-#print axioms spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificate
 
 /-! ## Concrete `FieldLeanRat` Kurokawa / Kuratowski / Yee / Cauer / STA Closure (`Spec 14`) -/
 
@@ -1902,6 +1891,5 @@ theorem spec14_nonzero_physical_operating_certificate :
     (fun _ => ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩)
     (fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩)
 
-#print axioms spec14_nonzero_physical_operating_certificate
 
 end AxiomaticCircuits

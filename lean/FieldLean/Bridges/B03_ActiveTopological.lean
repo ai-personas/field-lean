@@ -183,9 +183,5 @@ theorem b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy
     rw [mul_zero, add_zero]
   exact ⟨h_rt_sum, h_det, h_b1, h_b2, h_en⟩
 
-#print axioms b03_universal_cpa_zero_reflection_iff_matched_shunt
-#print axioms b03_w03_zobel_cpa_and_holonomy_categorical_bridge
-#print axioms b03_coupled_zobel_cpa_scattering_cascade
-#print axioms b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy
 
 end AxiomaticCircuits

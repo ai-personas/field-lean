@@ -1093,15 +1093,6 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
          lift06_forced_nonlinear_rlc_diode_work_balance (disc_ringJet2CommRingCore CK) stepJetK,
          lift06_forced_nonlinear_rlc_diode_work_balance (disc_ringJet2CommRingCore univGF5CommRingCore) stepJet5⟩
 
-#print axioms AxiomaticCircuits.lift06_constitutive_laws_order_free_bundle
-#print axioms AxiomaticCircuits.lift06_jet2_taylor_zero_anchored_and_exp_hom
-#print axioms AxiomaticCircuits.lift06_jet2_josephson_and_poly_secant_laws
-#print axioms AxiomaticCircuits.lift06_transformer_emergent_reciprocity
-#print axioms AxiomaticCircuits.lift06_transformer_det_expand
-#print axioms AxiomaticCircuits.lift06_txIBar_eq_midpoint_of_mmf_eq
-#print axioms AxiomaticCircuits.lift06_dual_nonlinear_simulator_energy_conservation
-#print axioms AxiomaticCircuits.lift06_forced_nonlinear_rlc_diode_work_balance
-#print axioms AxiomaticCircuits.lift06_slice06_grand_synthesis
 
 
 /-- **Lift06 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -1121,7 +1112,6 @@ theorem lift06_orderedField_bridge_and_duality_transfer
    lift06_transformer_emergent_reciprocity univGF5CommRingCore gN1 gN2 dphi5,
    lift06_transformer_emergent_reciprocity (univNoFToCommRingCore (ComplexExt F)) zN1 zN2 dphiC⟩
 
-#print axioms AxiomaticCircuits.lift06_orderedField_bridge_and_duality_transfer
 
 /-! ## Section 7: Concrete Unconditional Nilpotent `Jet2` Instantiations (Wave 2 Slice 09) -/
 
@@ -1277,7 +1267,5 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
           C.mul_assoc, lift06_ring_diff_of_sq C b0 b1, lift06_ring_mul_sub C]
   exact ⟨hTanh, ⟨hSin0, hCos0⟩, hPyth, hSecant⟩
 
-#print axioms AxiomaticCircuits.lift06_jet2_nil_exp_hom
-#print axioms AxiomaticCircuits.lift06_jet2_nil_trig_and_tanh_laws
 
 end AxiomaticCircuits

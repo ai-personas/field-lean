@@ -153,7 +153,6 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
          ⟨⟨h9a.2.1, h9a.2.2⟩, ⟨h9b.2.1, h9b.2.2⟩⟩,
          ⟨h10.2.1, h10.2.2⟩⟩
 
-#print axioms AxiomaticCircuits.lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
 
 
 /-- **10-Slice `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -189,7 +188,6 @@ theorem lift_all_orderedField_bridge_and_duality_transfer
    lift06_orderedField_bridge_and_duality_transfer F N1 N2 dphiF zN1 zN2 dphiC gN1 gN2 dphi5,
    lift08_orderedField_bridge_and_duality_transfer F vG vD vS iDS zvG zvD zvS ziDS gvG gvD gvS giDS⟩
 
-#print axioms AxiomaticCircuits.lift_all_orderedField_bridge_and_duality_transfer
 
 
 /-- **Unified `OrderedField F` / `GF5` / `ComplexExt F` / `m186d_Jet2 GF5` COTS-Stock Bridge**:
@@ -230,7 +228,6 @@ theorem lift_all_cots_stock_multi_carrier_bridge
     ((univNoFToCommRingCore (ComplexExt F)).mul (univNoFToCommRingCore (ComplexExt F)).zero z2) = z1
   rw [lift_ring_zero_mul, (univNoFToCommRingCore (ComplexExt F)).add_zero]
 
-#print axioms AxiomaticCircuits.lift_all_cots_stock_multi_carrier_bridge
 
 
 -- Wave-5 Non-Trivial Weil 2-Jet AD Taylor & GF5 Characteristic-5 Reduction Lifts
@@ -400,8 +397,5 @@ theorem lift_all_weil2jet_nonlinear_power_ad_taylor
       ← hmul_assoc beta ((v * v) * (v + v) + (v + v) * (v * v)) d1,
       ← hadd_mul]
 
-#print axioms lift_all_gf5_char5_and_int_reduction_hom
-#print axioms lift_all_weil2jet_cubic_conductance_ad_taylor
-#print axioms lift_all_weil2jet_nonlinear_power_ad_taylor
 
 end AxiomaticCircuits

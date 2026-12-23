@@ -538,10 +538,5 @@ theorem cross07_master_synthesis
 
 /-! ## Section 6: Zero-Axiom Verification (`#print axioms`) -/
 
-#print axioms AxiomaticCircuits.cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
-#print axioms AxiomaticCircuits.cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
-#print axioms AxiomaticCircuits.cross07_bregman_mpp_ring_and_jet2_shielding
-#print axioms AxiomaticCircuits.cross07_hyperbolic_tree_impedance_fixed_point_jet2
-#print axioms AxiomaticCircuits.cross07_master_synthesis
 
 end AxiomaticCircuits

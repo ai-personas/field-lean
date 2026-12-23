@@ -132,8 +132,6 @@ theorem spec_sync_digital_pid_dab_microgrid_soc_sta_cts_signoff.{u}
    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink spec_sync_digital_pid_dab_microgrid_soc.clock_timing.htree_levels s1 s2).2⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc_certificate
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc_sta_cts_signoff
 
 /-! ## Concrete `80 MHz` `FieldLeanRat` STA Timing DAG, `L=3` H-Tree CTS Closure, & DAB/PID Certificates -/
 
@@ -313,7 +311,6 @@ theorem pid_closed_loop_lyapunov_error_contraction {F : Type} [OrderedField F]
   rw [add_zero, add_comm, sub_add_cancel] at h
   exact h
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.pid_closed_loop_lyapunov_error_contraction
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

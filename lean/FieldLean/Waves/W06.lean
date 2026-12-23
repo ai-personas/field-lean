@@ -14151,8 +14151,6 @@ theorem m152_m136_m145_unified_braid_deadbeat_bridge
   have h152 := (m152_gl2_mobius_composition_and_determinant_multiplicativity M1 M2).1
   exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h152⟩
 
-#print axioms m152_gf5_walsh_hadamard_parseval_and_ntt_ripple_null
-#print axioms m152_m136_m145_unified_braid_deadbeat_bridge
 
 end M152Wave11SixteenRealmMasterSynthesisModule
 

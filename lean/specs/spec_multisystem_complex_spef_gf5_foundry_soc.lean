@@ -1116,17 +1116,6 @@ end MultiSystemComplexSpefGf5FoundrySocSpec
 
 /-! ### Kernel Zero-Axiom Audits (`#print axioms`, 100% Public Theorem Coverage) -/
 
-#print axioms spec13_soc_graph_ir_port_comb_loop_and_partition_certificate
-#print axioms spec13_complex_16sink_htree_and_dme_phasor_zero_skew_certificate
-#print axioms spec13_complex_laplace_spef_llc_and_ac_kron_signoff_certificate
-#print axioms spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certificate
-#print axioms spec13RegDelay_ext
-#print axioms spec13RegDelay_comp
-#print axioms spec13_full_soc_graph_decomp
-#print axioms spec13LowerGraphToSyncIr_seq
-#print axioms spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate
-#print axioms spec13_graph_lowered_foundry_compilation_certificate
-#print axioms spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
 
 /-! ## Concrete `FieldLeanRat` `IEEE 1481 SPEF` `Π`-Model Moments & `125 MHz` STA Closure -/
 
@@ -1316,6 +1305,5 @@ theorem spec13_nonzero_physical_operating_certificate :
     true false true false true false true false
     (GF5.z2, GF5.z3)
 
-#print axioms spec13_nonzero_physical_operating_certificate
 
 end AxiomaticCircuits

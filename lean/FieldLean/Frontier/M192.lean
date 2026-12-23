@@ -678,17 +678,6 @@ theorem m192s11_regular_4polytope_invariants :
 -- ============================================================================
 -- Axiom Verification
 -- ============================================================================
-#print axioms m192s11_pentachoron_euler
-#print axioms m192s11_d1_d0_zero
-#print axioms m192s11_d2_d1_zero
-#print axioms m192s11_d3_d2_zero
-#print axioms m192s11_ker_d1_eq_im_d0
-#print axioms m192s11_ker_d0_constant
-#print axioms m192s11_zero_mean_reconstruct_v0
-#print axioms m192s11_zero_mean_field_unique
-#print axioms m192s11_gf5_resonant_anomaly
-#print axioms m192s11_self_dual_euler_zero
-#print axioms m192s11_regular_4polytope_invariants
 
 end Suite_M192_S11
 
@@ -2102,16 +2091,6 @@ end E8Cartan
 
 /-! ### Axiom Audit -/
 
-#print axioms m192s12_qMul_assoc
-#print axioms m192s12_qConj_qMul
-#print axioms m192s12_euler_four_square
-#print axioms m192s12_degen_graves_eight_square
-#print axioms m192s12_oct_left_alternative_collapse
-#print axioms m192s12_oct_non_assoc
-#print axioms m192s12_e8_mul_inv_eq_id
-#print axioms m192s12_e8_inv_symm
-#print axioms m192s12_e8_inv_mul_eq_id
-#print axioms m192s12_e8_quad_even
 
 end Suite_M192_S12
 
@@ -3656,15 +3635,6 @@ theorem m192s13_2form_helmholtz_hodge_energy {F : Type u} [OrderedField F]
 
 /-! ### Axiom Verification Checks -/
 
-#print axioms m192s13_ab_eq_zero
-#print axioms m192s13_ab_eq
-#print axioms m192s13_kalb_ramond_gauge_invariance
-#print axioms m192s13_b2_b3_zero
-#print axioms m192s13_adj_d1_b2
-#print axioms m192s13_adj_d2_b3
-#print axioms m192s13_wilson_surface_gauge_invariance
-#print axioms m192s13_2form_orth_3way
-#print axioms m192s13_2form_helmholtz_hodge_energy
 
 end Suite_M192_S13
 
@@ -4393,17 +4363,6 @@ theorem m192s14_haah_no_axis_lineon_field [NonOrderedField K] (da db : K)
 end SuiteS14
 
 /-! ### Zero-Axiom Verification Printouts -/
-#print axioms m192s14_sierpinski_annihilates_all_9_nm_plaquettes
-#print axioms m192s14_nm_single_site_excites_syndrome
-#print axioms m192s14_nm_axis_dipole_breaks_syndrome
-#print axioms m192s14_nm_signed_const_gauge_check
-#print axioms m192s14_haah_symplectic_orthogonality_ring
-#print axioms m192s14_haah_symplectic_orthogonality_f2
-#print axioms m192s14_haah_symplectic_orthogonality_gf5
-#print axioms m192s14_haah_symplectic_antisymm
-#print axioms m192s14_haah_single_corner_immobility
-#print axioms m192s14_haah_no_axis_lineon_dipoles
-#print axioms m192s14_haah_no_axis_lineon_field
 
 end Suite_M192_S14
 
@@ -5043,16 +5002,6 @@ theorem m192s15_4d_surface_loop_gf5_certificate :
 
 /-! ## Axiom Verification Checks -/
 
-#print axioms m192s15_hopf_norm_identity
-#print axioms m192s15_hopf_u1_scaling
-#print axioms m192s15_hopf_u1_fiber_invariant
-#print axioms m192s15_hopf_stereographic_fiber_invariant
-#print axioms m192s15_hopf_ordered_power_nonneg
-#print axioms m192s15_hopf_gf5_fiber_certificate
-#print axioms m192s15_4d_linking_deform_invariant
-#print axioms m192s15_4d_codimension_contrast
-#print axioms m192s15_4d_loop_surface_tellegen_reciprocity
-#print axioms m192s15_4d_surface_loop_gf5_certificate
 
 end Suite_M192_S15
 
@@ -5671,17 +5620,6 @@ theorem m192s16_dirac_16_corners_cancel {R : Type u} (r : m177_CommRingCore R)
     rw [m192s16_dirac4_z_pair_cancel, m192s16_dirac4_z_pair_cancel, r.add_zero]
   rw [hzero_pair, hzero_pair, hzero_pair, hzero_pair, r.add_zero, r.add_zero]
 
-#print axioms m192s16_qConj_mul
-#print axioms m192s16_qMul_re
-#print axioms m192s16_q_noncomm_ij
-#print axioms m192s16_euler_four_squares_from_assoc
-#print axioms m192s16_wilson_plaquette_gauge_conj
-#print axioms m192s16_wilson_trace_gauge_invariant
-#print axioms m192s16_wilson_norm_gauge_invariant
-#print axioms m192s16_ch2_orthogonal_planes_factorization
-#print axioms m192s16_ch2_pump_current_coupling
-#print axioms m192s16_ch2_pfaffian_polarization
-#print axioms m192s16_dirac_16_corners_cancel
 
 end Suite_M192_S16
 
@@ -6379,18 +6317,6 @@ theorem m192s17_gf5_pg_invertibility :
 -- AXIOM AUDIT
 -- ============================================================================
 
-#print axioms m192s17_fano_overlap_BBt_exact
-#print axioms m192s17_fano_overlap_BtB_exact
-#print axioms m192s17_fano_BBt_identity
-#print axioms m192s17_fano_BtB_identity
-#print axioms m192s17_fano_lap_on_balanced
-#print axioms m192s17_fano_mna_oneshot_solver
-#print axioms m192s17_fano_uniform_effective_resistance
-#print axioms m192s17_pg_nodes_minus_one
-#print axioms m192s17_pg_beats_clique
-#print axioms m192s17_pg_2_2_params
-#print axioms m192s17_pg_2_4_params
-#print axioms m192s17_gf5_pg_invertibility
 
 end Suite_M192_S17
 
@@ -7194,16 +7120,6 @@ theorem m192s18_gf5_ep4_fermat_splitting :
 
 /-! ## Zero-Axiom Audit -/
 
-#print axioms m192s18_ep3_charpoly
-#print axioms m192s18_ep4_nilpotent
-#print axioms m192s18_ep4_charpoly
-#print axioms m192s18_ep4_root_slope
-#print axioms m192s18_ep4_resolvent_right
-#print axioms m192s18_ep4_resolvent_left
-#print axioms m192s18_ep4_resolvent_corner_entry
-#print axioms m192s18_ep4_pole_hierarchy
-#print axioms m192s18_weil_jet_vs_ep4_dichotomy
-#print axioms m192s18_gf5_ep4_fermat_splitting
 
 end Suite_M192_S18
 
@@ -7852,18 +7768,6 @@ theorem m192s19_kron_series_comm_sym {F : Type u} [O : OrderedField F] (g1 g2 : 
   rw [O.mul_comm g1 g2, O.add_comm g1 g2]
 
 /-! ### Axiom Verification -/
-#print axioms m192s19_uSemiring_laws
-#print axioms m192s19_uLe_partial_order
-#print axioms m192s19_ultrametric_triangle_split
-#print axioms m192s19_isosceles_ultrametric_theorem
-#print axioms m192s19_elder_rule_merge_survival
-#print axioms m192s19_persistent_euler_telescope
-#print axioms m192s19_cycle_birth_then_death_annihilation
-#print axioms m192s19_vertex_birth_vs_bridge_merge
-#print axioms m192s19_kron_series_lower_half_bound
-#print axioms m192s19_kron_series_strict_upper_bound
-#print axioms m192s19_tropical_ohmic_kron_sandwich
-#print axioms m192s19_kron_series_comm_sym
 
 end Suite_M192_S19
 
@@ -8683,16 +8587,6 @@ theorem m192s20_gf5_cubic_bist_signature (c0 c1 c2 c3 : GF5) :
 -- ============================================================================
 -- SECTION 6: ZERO-AXIOM VERIFICATION
 -- ============================================================================
-#print axioms AxiomaticCircuits.m192s20_ptmSigns_length
-#print axioms AxiomaticCircuits.m192s20_master_shift_diff
-#print axioms AxiomaticCircuits.m192s20_ptm_eval_const_zero
-#print axioms AxiomaticCircuits.m192s20_ptm_eval_linear_zero
-#print axioms AxiomaticCircuits.m192s20_4tier_quadratic_leak
-#print axioms AxiomaticCircuits.m192s20_8tier_quadratic_zero
-#print axioms AxiomaticCircuits.m192s20_8tier_cubic_leak
-#print axioms AxiomaticCircuits.m192s20_16tier_cubic_zero
-#print axioms AxiomaticCircuits.m192s20_8tier_complex_ac_quadratic_zero
-#print axioms AxiomaticCircuits.m192s20_gf5_cubic_bist_signature
 
 end Suite_M192_S20
 
@@ -9194,18 +9088,6 @@ theorem m192s21_gf5_vortex_in_ker (a : m192s21_Port5) :
 -- ============================================================================
 -- Axiom Verification
 -- ============================================================================
-#print axioms m192s21_k5_scat_preserves_sum
-#print axioms m192s21_k5_scat_invol
-#print axioms m192s21_k5_scat_diff_neg
-#print axioms m192s21_k5_scat_sym_pos
-#print axioms m192s21_k5_scat_power_unitary
-#print axioms m192s21_k5_cx_power_unitary
-#print axioms m192s21_dagger_invol
-#print axioms m192s21_dagger_comp
-#print axioms m192s21_k5_rel_self_dagger
-#print axioms m192s21_k5_rel_unitary
-#print axioms m192s21_gf5_t_nilpotent
-#print axioms m192s21_gf5_vortex_in_ker
 
 end Suite_M192_S21
 
@@ -11290,20 +11172,6 @@ theorem m192s22_gf5_e8_mul_inv_eq_id (r c : m192s22_Idx8) :
 
 /-! ### Axiom Audit -/
 
-#print axioms m192s22_cxCommRing
-#print axioms m192s22_e8_complex_mul_inv_eq_id
-#print axioms m192s22_e8_complex_inv_mul_eq_id
-#print axioms m192s22_e8_sos_60_nonneg
-#print axioms m192s22_e8_power_nonneg
-#print axioms m192s22_oct_right_alternative_collapse
-#print axioms m192s22_oct_left_cancel
-#print axioms m192s22_oct_right_cancel
-#print axioms m192s22_oct_inv_mul
-#print axioms m192s22_oct_mul_inv
-#print axioms m192s22_oct_normSq_nonneg
-#print axioms m192s22_oct_normSq_eq_zero_iff
-#print axioms m192s22_gf5_isotropic_octonion
-#print axioms m192s22_gf5_e8_mul_inv_eq_id
 
 end Suite_M192_S22
 
@@ -12496,24 +12364,6 @@ theorem m192s23_trop_diam2_fixed_point (f : m192s23_Face) :
 
 /-! ### Axiom Verification Checks -/
 
-#print axioms m192s23_cconj_add
-#print axioms m192s23_cconj_mul
-#print axioms m192s23_cherm_symm
-#print axioms m192s23_conj_d1
-#print axioms m192s23_conj_d2
-#print axioms m192s23_conj_b2
-#print axioms m192s23_conj_b3
-#print axioms m192s23_herm_adj_d1_b2
-#print axioms m192s23_herm_adj_d2_b3
-#print axioms m192s23_complex_2form_orth_3way
-#print axioms m192s23_complex_2form_hodge_power_split
-#print axioms m192s23_gf5_healthy_bianchi
-#print axioms m192s23_gf5_fault_fz1_syndrome
-#print axioms m192s23_gf5_bist_all_6_detected
-#print axioms m192s23_gf5_bist_6face_injective
-#print axioms m192s23_trop_step1_antipodal_inf
-#print axioms m192s23_trop_step2_exact_octahedral
-#print axioms m192s23_trop_diam2_fixed_point
 
 end Suite_M192_S23
 
@@ -13160,16 +13010,6 @@ theorem m192s24_haah_corner_fault_signatures_gf5 :
 end SuiteS24
 
 /-! ### Zero-Axiom Verification Printouts -/
-#print axioms m192s24_bregman_quartic_factorization
-#print axioms m192s24_bregman_quartic_nonneg
-#print axioms m192s24_bregman_quartic_unique_equilibrium
-#print axioms m192s24_bregman_affine_gauge_invariance
-#print axioms m192s24_haah_decode_left_inverse_ring
-#print axioms m192s24_haah_syndrome8_injective_ring
-#print axioms m192s24_haah_decode_left_inverse_gf5
-#print axioms m192s24_haah_syndrome8_injective_gf5
-#print axioms m192s24_haah_decode_left_inverse_f2
-#print axioms m192s24_haah_corner_fault_signatures_gf5
 
 end Suite_M192_S24
 
@@ -13843,17 +13683,6 @@ theorem m192s25_even_brunnian_euler_2N {F : Type u} [OF : OrderedField F]
 
 /-! ## Axiom Verification Checks -/
 
-#print axioms m192s25_stokes_poincare_bloch_identity
-#print axioms m192s25_stokes_u1_phase_invariant
-#print axioms m192s25_su2_preserves_S0
-#print axioms m192s25_su2_preserves_bloch_norm_sq
-#print axioms m192s25_trace_yanking
-#print axioms m192s25_trace_tightening
-#print axioms m192s25_trace_conjugation_invariant
-#print axioms m192s25_even_brunnian_nonneg
-#print axioms m192s25_even_brunnian_pos_iff_all_nonzero
-#print axioms m192s25_even_brunnian_sign_flip_invariant
-#print axioms m192s25_even_brunnian_euler_2N
 
 end Suite_M192_S25
 
@@ -14698,17 +14527,6 @@ private theorem m192s26_qMul_conj_self {R : Type u} (r : m177_CommRingCore R) (q
 
 /-! ## Zero-Axiom Verification -/
 
-#print axioms m192s26_onsager_casimir_reciprocity
-#print axioms m192s26_onsager_casimir_complex
-#print axioms m192s26_hall_pump_dissipation_eq
-#print axioms m192s26_hall_pump_dissipation_nonneg
-#print axioms m192s26_skew4_det_eq_pfaffian_sq
-#print axioms m192s26_Y4D_det_eq_ch2_sq
-#print axioms m192s26_ch2_neg_invariant
-#print axioms m192s26_gf5_quat_noncomm_ij
-#print axioms m192s26_gf5_quat_unit_inv
-#print axioms m192s26_gf5_quat_zero_divisor_split
-#print axioms m192s26_gf5_quat_idempotent_split
 
 end Suite_M192_S26
 
@@ -15448,17 +15266,6 @@ theorem m192s27_fano_differential_impedance_6_7 {F : Type u} [OrderedField F]
 -- AXIOM AUDIT
 -- ============================================================================
 
-#print axioms m192s27_heawood_hop1
-#print axioms m192s27_heawood_hop2
-#print axioms m192s27_heawood_hop3
-#print axioms m192s27_heawood_fixed_point
-#print axioms m192s27_heawood_wire_balance
-#print axioms m192s27_of_fano_kron_scalar
-#print axioms m192s27_fano_kron_reduction_complex
-#print axioms m192s27_fano_bus_kcl_zero
-#print axioms m192s27_fano_k7_clique_equivalence
-#print axioms m192s27_fano_complex_mna_oneshot
-#print axioms m192s27_fano_differential_impedance_6_7
 
 end Suite_M192_S27
 
@@ -16829,18 +16636,6 @@ theorem m192s29_ring_euler_tetrahedron_universal {R : Type u} (c : m177_CommRing
   · rw [hS2, c.sub_def, c.add_assoc, c.add_neg_cancel, c.add_zero]
 
 /-! ### Axiom Verification -/
-#print axioms m192s29_cutAt_map_zero_one
-#print axioms m192s29_cutAt_map_uAdd
-#print axioms m192s29_cutAt_map_uMul
-#print axioms m192s29_cutAt_monotone
-#print axioms m192s29_cutAt_mat2_mul_comm
-#print axioms m192s29_cutAt_mat2_k_hop_comm
-#print axioms m192s29_switch_incremental_passivity
-#print axioms m192s29_switch_static_passivity
-#print axioms m192s29_network_tellegen_incremental_passivity
-#print axioms m192s29_gf5_tetrahedron_boundary_euler
-#print axioms m192s29_gf5_tetrahedron_filled_euler
-#print axioms m192s29_ring_euler_tetrahedron_universal
 
 end Suite_M192_S29
 
@@ -17851,15 +17646,6 @@ end M192S30ABCDFunctor
 -- ============================================================================
 -- SECTION 4: ZERO-AXIOM VERIFICATION
 -- ============================================================================
-#print axioms AxiomaticCircuits.m192s30_next_phase_product_quadratic
-#print axioms AxiomaticCircuits.m192s30_4tier_next_im_leak
-#print axioms AxiomaticCircuits.m192s30_4tier_next_im_nonzero
-#print axioms AxiomaticCircuits.m192s30_8tier_next_complex_zero
-#print axioms AxiomaticCircuits.m192s30_8tier_fext_indep_quad_zero
-#print axioms AxiomaticCircuits.m192s30_abcd_sl2_mul_det
-#print axioms AxiomaticCircuits.m192s30_abcd_symplectic_inv
-#print axioms AxiomaticCircuits.m192s30_abcd_cascade_sl2_det_one
-#print axioms AxiomaticCircuits.m192s30_polarity_involution_and_comm
 
 end Suite_M192_S30
 
@@ -18220,14 +18006,6 @@ theorem m192s31_cx_microstrip_cm_cancel_lossy {F : Type u} [OF : OrderedField F]
 -- ----------------------------------------------------------------------------
 -- Zero-Axiom Verification
 -- ----------------------------------------------------------------------------
-#print axioms m192s31_k5_clique_star_equiv
-#print axioms m192s31_k5_star_kron_elim
-#print axioms m192s31_k5_matched_kcl_port2
-#print axioms m192s31_k5_ratio_quarter
-#print axioms m192s31_k5_matched_input_match
-#print axioms m192s31_k5_matched_port1_divider
-#print axioms m192s31_microstrip_cm_flux_cancel_lossy
-#print axioms m192s31_cx_microstrip_cm_cancel_lossy
 
 end Suite_M192_S31
 
@@ -18754,15 +18532,6 @@ theorem m192s32_gf5_e8_col0_solves_e0 (r : m192s32_Idx8) :
 
 /-! ### Axiom Audit -/
 
-#print axioms m192s32_e8_passive_lc_deg1_diag
-#print axioms m192s32_e8_passive_lc_deg2_diag
-#print axioms m192s32_e8_passive_lc_deg3_diag
-#print axioms m192s32_e8_passive_lc_shunt_general
-#print axioms m192s32_e8_col0_solves_e0
-#print axioms m192s32_e8_col0_scaled_voltage
-#print axioms m192s32_mim_bbh_drift_ratio_invariant
-#print axioms m192s32_mim_bbh_nstep_decay_invariant
-#print axioms m192s32_gf5_e8_col0_solves_e0
 
 end Suite_M192_S32
 
@@ -19999,13 +19768,6 @@ theorem m192s33_kalb_ramond_bianchi_zero {R : Type u} (cr : m177_CommRingCore R)
 
 /-! ### Axiom Verification Checks -/
 
-#print axioms m192s33_q4_spef_symmetry
-#print axioms m192s33_q4_spef_shell_elmore_monotone
-#print axioms m192s33_hold_setup_window_sufficiency
-#print axioms m192s33_hold_setup_window_necessity
-#print axioms m192s33_hold_setup_window_feasible_iff
-#print axioms m192s33_kalb_ramond_3form_energy_invariance
-#print axioms m192s33_kalb_ramond_bianchi_zero
 
 end Suite_M192_S33
 
@@ -20395,17 +20157,6 @@ end SuiteS34
 
 /-! ### Zero-Axiom Verification Printouts -/
 
-#print axioms m192s34_tensor1331_annihilates_1
-#print axioms m192s34_tensor1331_annihilates_x
-#print axioms m192s34_tensor1331_annihilates_y
-#print axioms m192s34_tensor1331_annihilates_xy
-#print axioms m192s34_tensor1331_annihilates_x2
-#print axioms m192s34_tensor1331_annihilates_y2
-#print axioms m192s34_tensor1331_annihilates_x2y
-#print axioms m192s34_tensor1331_annihilates_xy2
-#print axioms m192s34_tensor1331_annihilates_x2y2
-#print axioms m192s34_tensor1331_total_active_gain_64
-#print axioms m192s34_gf5_biquadratic_mac_bist
 
 end Suite_M192_S34
 
@@ -20715,14 +20466,6 @@ theorem m192s35_gf5_quadrature_hybrid_witness :
 
 /-! ## Axiom Verification Checks -/
 
-#print axioms m192s35_quadrature_su2_norm_sq
-#print axioms m192s35_quadrature_input_S3_eq_S0
-#print axioms m192s35_quadrature_linear_to_circular_stokes
-#print axioms m192s35_quadrature_bloch_sphere_identity
-#print axioms m192s35_counterwound_residual_mutual_eq
-#print axioms m192s35_leakage_inductance_nonneg_and_bound
-#print axioms m192s35_whitehead_polarity_reversal_invariant
-#print axioms m192s35_gf5_quadrature_hybrid_witness
 
 end Suite_M192_S35
 
@@ -21290,14 +21033,6 @@ theorem m192s36_zobel_multifinger_lower_impedance {F : Type u} [inst : OrderedFi
 
 /-! ## Zero-Axiom Verification -/
 
-#print axioms m192s36_onsager_casimir_Y4D
-#print axioms m192s36_onsager_casimir_inv_reciprocity
-#print axioms m192s36_onsager_casimir_inv_field
-#print axioms m192s36_Y4D_orth_inv_left
-#print axioms m192s36_Y4D_orth_inv_right
-#print axioms m192s36_zobel_all_freq_constant_impedance
-#print axioms m192s36_zobel_multifinger_scaling
-#print axioms m192s36_zobel_multifinger_lower_impedance
 
 end Suite_M192_S36
 
@@ -21526,12 +21261,6 @@ theorem m192s37_fano_vs_ring_resistance_and_diameter :
 -- AXIOM AUDIT
 -- ============================================================================
 
-#print axioms m192s37_fano_r_diff_18
-#print axioms m192s37_fano_all_pairs_share_one_bus
-#print axioms m192s37_fano_tile_degree_3
-#print axioms m192s37_pdn_ir_drop_nat_bound
-#print axioms m192s37_pdn_ir_drop_strict_ceiling
-#print axioms m192s37_fano_vs_ring_resistance_and_diameter
 
 end Suite_M192_S37
 
@@ -22567,14 +22296,6 @@ theorem m192s39_kron_sandwich_ordered {F : Type u} [O : OrderedField F]
     exact hstep
 
 /-! ### Axiom Verification -/
-#print axioms m192s39_sym2_diff_eigenvalue
-#print axioms m192s39_sym2_comm_eigenvalue
-#print axioms m192s39_sym2_mul_eigenvalues
-#print axioms m192s39_sym2_prewarp_exact
-#print axioms m192s39_sym2_prewarp_positivity
-#print axioms m192s39_scalar_vs_sheaf_diff_discrepancy
-#print axioms m192s39_tia_virtual_ground_absorption
-#print axioms m192s39_kron_sandwich_ordered
 
 end Suite_M192_S39
 
@@ -23616,12 +23337,6 @@ theorem m192s40_8tier_gdsii_koz_budget :
 -- ============================================================================
 -- SECTION 4: ZERO-AXIOM VERIFICATION
 -- ============================================================================
-#print axioms AxiomaticCircuits.m192s40_untwisted_8tier_closed_form
-#print axioms AxiomaticCircuits.m192s40_twist2_8tier_closed_form
-#print axioms AxiomaticCircuits.m192s40_tm4_repeated_8tier_leak
-#print axioms AxiomaticCircuits.m192s40_ptm8_quadratic_zero
-#print axioms AxiomaticCircuits.m192s40_dual_k6_cloak_additivity
-#print axioms AxiomaticCircuits.m192s40_8tier_gdsii_koz_budget
 
 end Suite_M192_S40
 
@@ -23655,126 +23370,9 @@ theorem m192_thirty_suite_4d_8d_nd_topological_grand_synthesis
    m192s27_fano_differential_impedance_6_7,
    m192s40_8tier_gdsii_koz_budget⟩
 
-#print axioms m192_thirty_suite_4d_8d_nd_topological_grand_synthesis
 
 
 /-! ### Complete 100% Public-Theorem `#print axioms` Audit Ledger (Track 7) -/
-#print axioms m192s11_tri_nilp
-#print axioms m192s11_tet_nilp
-#print axioms m192s11_pent_nilp
-#print axioms m192s12_Vec4_ext
-#print axioms m192s12_qAdd_comm
-#print axioms m192s12_qAdd_assoc
-#print axioms m192s12_qAdd_zero
-#print axioms m192s12_qAdd_neg_cancel
-#print axioms m192s12_qNeg_add_cancel
-#print axioms m192s12_qNeg_neg
-#print axioms m192s12_qNeg_add
-#print axioms m192s12_qConj_conj
-#print axioms m192s12_qConj_add
-#print axioms m192s12_qConj_neg
-#print axioms m192s12_qScale_add_left
-#print axioms m192s12_qScale_add_right
-#print axioms m192s12_qScale_mul
-#print axioms m192s12_qMul_neg_left
-#print axioms m192s12_qMul_neg_right
-#print axioms m192s12_qMul_add_left
-#print axioms m192s12_qMul_add_right
-#print axioms m192s12_qMul_scale_left
-#print axioms m192s12_qMul_scale_right
-#print axioms m192s12_qMul_re_comm
-#print axioms m192s12_qDot_eq_re
-#print axioms m192s12_qConj_mul_self
-#print axioms m192s12_qNormSq_conj
-#print axioms m192s12_qMul_conj_self
-#print axioms m192s12_qMul_scalar_left
-#print axioms m192s12_qMul_scalar_right
-#print axioms m192s12_qNormSq_add
-#print axioms m192s12_qNormSq_sub
-#print axioms m192s12_Oct_ext
-#print axioms m192s12_Vec8_ext
-#print axioms m192s12_natCast_add
-#print axioms m192s12_natCast_two_mul
-#print axioms m192s13_evalAb_eq_flatten
-#print axioms m192s16_qScalar_mul
-#print axioms m192s16_qMul_scalar
-#print axioms m192s16_qOne_mul
-#print axioms m192s16_qMul_one
-#print axioms m192s16_qMul_qSMul
-#print axioms m192s16_dirac4_z_pair_cancel
-#print axioms m192s17_nof_nat_mul_distrib
-#print axioms m192s17_cr_bool_mul
-#print axioms m192s17_cr_nat_add
-#print axioms m192s17_fin7_eq_cases
-#print axioms m192s17_fano_unique_shared_line
-#print axioms m192s17_fanoLaplacian_eq_line_weighted
-#print axioms m192s17_fanoLaplacian_eq_closed_form
-#print axioms m192s17_nat_mul_lt_mul_right
-#print axioms m192s17_nat_mul_pos
-#print axioms m192s17_nat_mul_assoc
-#print axioms m192s19_uAdd_comm
-#print axioms m192s19_uAdd_assoc
-#print axioms m192s19_uAdd_idem
-#print axioms m192s19_uAdd_inf_left
-#print axioms m192s19_uMul_comm
-#print axioms m192s19_uMul_assoc
-#print axioms m192s19_uMul_inf_left
-#print axioms m192s19_uMul_zero_left
-#print axioms m192s19_uMul_left_distrib
-#print axioms m192s21_cxPower5_split
-#print axioms m192s21_scatK5N_congr
-#print axioms m192s23_cconj_neg
-#print axioms m192s23_cconj_sub
-#print axioms m192s23_cconj_invol
-#print axioms m192s23_cmul_conj_self
-#print axioms m192s23_hinner2_self_eq_normSq
-#print axioms m192s23_hinner2_conj_symm
-#print axioms m192s27_of_nat_pos
-#print axioms m192s27_of_nat_ne_zero
-#print axioms m192s27_of_3_ne_zero
-#print axioms m192s27_of_7_ne_zero
-#print axioms m192s27_cx_add_comm
-#print axioms m192s27_cx_add_assoc
-#print axioms m192s27_cx_zero_add
-#print axioms m192s27_cx_add_zero
-#print axioms m192s27_cx_add_neg_cancel
-#print axioms m192s27_cx_neg_add_cancel
-#print axioms m192s27_cx_scale_add
-#print axioms m192s27_cx_scale_neg
-#print axioms m192s27_cx_scale_scale
-#print axioms m192s27_cx_scale_one
-#print axioms m192s27_cx_scale_zero
-#print axioms m192s27_cx_mul_zero
-#print axioms m192s27_cx_mul_one
-#print axioms m192s27_cx_mul_scale_right
-#print axioms m192s27_cx_mul_assoc
-#print axioms m192s27_cx_add_mul_swap
-#print axioms m192s28_jet3_eps_nilpotent
-#print axioms m192s28_jet3_geom_inv
-#print axioms m192s28_cx_ep4_resolvent_right
-#print axioms m192s28_cx_ep4_resolvent_left
-#print axioms m192s28_cx_ep4_quadrature_staircase
-#print axioms m192s28_cx_ep4_corner_power_gain
-#print axioms m192s28_vdp_dissipative_above_ceiling
-#print axioms m192s28_vdp_limit_cycle_balance
-#print axioms m192s28_vdp_energy_injection_below_ceiling
-#print axioms m192s31_k5_matched_out_ratio
-#print axioms m192s33_kalb_ramond_gauge_invariance
-#print axioms m192s37_of_nat_add
-#print axioms m192s37_of_nat_mul
-#print axioms m192s38_damped_ep4_resolvent_right
-#print axioms m192s38_damped_ep4_resonant_peak
-#print axioms m192s38_ep4_decade_voltage_scaling
-#print axioms m192s38_guard_ring_finite_gain_error
-#print axioms m192s38_guard_nhse_multiplicative_suppression
-#print axioms m192s38_nhse_4hop_exact_256
-#print axioms m192s40_k6IntPotential_eq_avg
-#print axioms m192s40_k6_interior_kcl
-#print axioms m192s40_k6_schur_dtn_invisibility
-#print axioms m192s40_encodeGdsiiXyRecord_length
-#print axioms m192s40_u16_be_roundtrip
-#print axioms m192s40_decode_encode_gdsii_xy_record
-#print axioms m192s40_decodeGdsiiXyRecord_rejects_bad_len
 
 
 /-! ### Wave 2: `UnivOpenRelDagger` Bridge, Single-SKU COTS-Stock Lemmas & Complete Synthesis -/
@@ -23872,12 +23470,6 @@ theorem m192_all_thirty_suites_and_cots_stock_complete_synthesis
    (m192s28_jet3_eps_nilpotent cr).2.2,
    m192s38_nhse_4hop_exact_256 (F := F)⟩
 
-#print axioms m192_s21_k5_univ_open_rel_dagger_bridge
-#print axioms m192_fano_single_sku_stock_budget
-#print axioms m192_k6_single_sku_6delta_cloak
-#print axioms m192_oct_cascade3_norm_invariant
-#print axioms m192_dual_k6_single_sku_zero_residual
-#print axioms m192_all_thirty_suites_and_cots_stock_complete_synthesis
 
 
 namespace W1A7

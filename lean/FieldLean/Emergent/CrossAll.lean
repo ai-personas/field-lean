@@ -152,7 +152,6 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
          ⟨h9.1, cross09_s07_dot4_eq_t20_thue_morse_grad_sum (univNoFToCommRingCore K)⟩,
          ⟨h10.2.2.2.2.2.2.2.2.2.2, rfl⟩⟩
 
-#print axioms AxiomaticCircuits.cross_all_lift_solar_topology_ten_track_master_capstone
 
 /-- **Non-vacuous constructive witness for `lift04_RingTwoCapLaws`** over any
     `m177_CommRingCore R` with arbitrary `invC1, invC2, L, R_wire, i, q1, q2`. -/

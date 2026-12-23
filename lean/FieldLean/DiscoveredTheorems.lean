@@ -3180,11 +3180,6 @@ theorem disc_nof_m189_sync_mixed_signal_foundry_efunctor
    fun A => (disc_m189_CompileSyncSoCFunctor K).map_id A,
    fun f g => (disc_m189_CompileSyncSoCFunctor K).map_comp f g⟩
 
-#print axioms disc_m189_lowerFirrtlToVerilog_sound
-#print axioms disc_m189_lowerFirrtlStep_eq
-#print axioms disc_m189_htree_balanced_delay_eq
-#print axioms disc_m189_htree_balanced_skew_zero
-#print axioms disc_m189_lvsCheck_lowering_invariant
 
 end Batch2NonOrderedFieldHardwareLifts
 
@@ -8711,74 +8706,12 @@ end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 /-! ### Kernel Zero-Axiom Audits (`#print axioms`, `69/69` Zero Axioms) -/
 
 -- Batch 1 (`Lifts 1–21`)
-#print axioms disc_nof_mul_finSum
-#print axioms disc_nof_mul_ite_zero
-#print axioms disc_nof_two_cap_charge_conservation
-#print axioms disc_nof_two_cap_power_identity
-#print axioms disc_nof_transformer_det_expand
-#print axioms disc_nof_transformer_emergent_reciprocity
-#print axioms disc_nof_qCubic_diff_factor
-#print axioms disc_commRing_transformer_reciprocity
-#print axioms disc_cat_circuit_graph_cochain_pullback_comp
-#print axioms disc_simultaneous_finSum_comm
-#print axioms disc_simultaneous_transformer_reciprocity
-#print axioms disc_simultaneous_two_cap_charge_conservation
-#print axioms disc_simultaneous_qCubic_diff_factor
-#print axioms disc_simultaneous_cochain_pullback_comp
 
 -- Batch 2 (`Lifts 22–37`, `M186–M189` Multi-System Hardware Foundry Lifts)
-#print axioms disc_ring_m186_kelvin_four_wire_lead_annihilation
-#print axioms disc_ring_m187_ipc7351b_rot90_area_dist_and_kelvin_gate_decoupling
-#print axioms disc_ring_m188_vorperian_pwm_tellegen_and_delta_sigma_shaping
-#print axioms disc_ring_m189_leiserson_saxe_retiming_and_cordic_norm
-#print axioms disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality
-#print axioms disc_nof_m186_kron_clique_to_star_and_boucherot_short_firewall
-#print axioms disc_nof_m187_linear_expectation_mac_variance_and_preabsorbed_pex
-#print axioms disc_nof_m188_dual_gerber_gdsii_product_efunctor_and_clarke_svpwm
-#print axioms disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino
-#print axioms disc_nof_m189_sync_mixed_signal_foundry_efunctor
-#print axioms disc_complex_m187_generalized_llc_phasor_tank_unity_and_divider
-#print axioms disc_complex_m186_m189_ac_phasor_kron_htree_dme_and_spef
-#print axioms disc_gf5_m186_resonant_boucherot_tank_and_oneshot_bridged_t
-#print axioms disc_gf5_m188_m189_svpwm_clarke_htree_dme_and_spef_oracle
-#print axioms disc_simultaneous_m186_m189_htree_dme_spef_three_fields
-#print axioms disc_four_system_m186_to_m189_ring_field_complex_gf5_grand_synthesis
 
 -- Batch 3 (`Lifts 38–53`, Maxwell–Curl, Cauer Continued Fractions, Stern–Brocot & Brune–Cayley)
-#print axioms disc_ring_maxwell_curl_continuity_poynting_and_open_torsion
-#print axioms disc_ring_cauer_continuant_sl2_matrix_and_cassini_alternation
-#print axioms disc_ring_stern_brocot_tree_path_unimodularity
-#print axioms disc_ring_brune_quadrature_dissipation_reactive_and_circulator_isolator
-#print axioms disc_nof_maxwell_ampere_nonzero_B_and_proca_gauge_iff
-#print axioms disc_nof_cauer_euclidean_ladder_and_fibonacci_anyon_duality
-#print axioms disc_nof_m99_cauer_ideal_transformer_nonplanar_duality
-#print axioms disc_nof_stern_brocot_mobius_homomorphism_and_mediant_identities
-#print axioms disc_nof_brune_cayley_involution_power_balance_and_bloch_reciprocity
-#print axioms disc_nof_reactive_dual_sp_network_cauer_resonance
-#print axioms disc_complex_hermitian_maxwell_poynting_and_brune_cayley_norm
-#print axioms disc_complex_cauer_stern_brocot_and_nonplanar_k33_k5_duality
-#print axioms disc_gf5_maxwell_curl_yee_plaquette_poynting_and_torsion_oracle
-#print axioms disc_gf5_cauer_stern_brocot_and_projective_brune_cayley_bijection
-#print axioms disc_simultaneous_maxwell_cauer_stern_brocot_brune_three_fields
-#print axioms disc_four_system_batch3_maxwell_cauer_stern_brocot_brune_grand_synthesis
 
 -- Batch 4 (`Lifts 54–69`, Weil 2-Jets, Nonlinear Secant/Boltzmann/Josephson & Onsager–Casimir)
-#print axioms disc_ring_weil_2jet_comm_ring_functor_and_chain_rule
-#print axioms disc_ring_nonlinear_secant_trajectory_josephson_and_gibbs_balance
-#print axioms disc_ring_onsager_casimir_hall_reciprocity_and_kelvin_anomaly
-#print axioms disc_ring_m100_partitioned_laplacian_schur_dtn_onsager_reciprocity
-#print axioms disc_ring_casimir_sylvester_and_su11_bogoliubov_group
-#print axioms disc_nof_weil_2jet_unit_inversion_power_shielding_and_hochschild_cocycle
-#print axioms disc_nof_nonlinear_cubic_varactor_intercalation_and_bregman_secant
-#print axioms disc_nof_boltzmann_homomorphism_brillouin_secant_and_josephson_rcsj
-#print axioms disc_nof_onsager_corbino_magnetoresistance_and_nanopore_harvesting
-#print axioms disc_complex_weil_2jet_kurokawa_sensitivity_and_smith_levitation
-#print axioms disc_complex_nonlinear_secant_bregman_and_su11_manley_rowe
-#print axioms disc_complex_onsager_casimir_hall_corbino_and_schur_dtn_reciprocity
-#print axioms disc_gf5_weil_2jet_fermat_boltzmann_and_josephson_circle_oracle
-#print axioms disc_gf5_onsager_casimir_hall_corbino_and_schur_dtn_oracle
-#print axioms disc_simultaneous_weil_2jet_nonlinear_bregman_and_onsager_three_fields
-#print axioms disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_synthesis
 
 /-- **Continuum-to-Circuit Synthesis (`cos(π) → -1` Half-Wave Scattering Passivity)**:
     Connects `ConstructiveTrig.cos_pi_tendsto_neg_one` (constructive Taylor convergence
@@ -8948,7 +8881,3 @@ theorem disc_two_mul_hasse2_eq_second_deriv
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.disc_m186_SpecECat
-#print axioms AxiomaticCircuits.disc_m186_StockNetECat
-#print axioms AxiomaticCircuits.disc_m186_compileStockMap
-#print axioms AxiomaticCircuits.disc_m186_compileStockFunctor

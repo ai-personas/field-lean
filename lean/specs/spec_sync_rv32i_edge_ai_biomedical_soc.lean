@@ -137,8 +137,6 @@ theorem spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff.{u}
    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink spec_sync_rv32i_edge_ai_biomedical_soc.clock_timing.htree_levels s1 s2).2⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_certificate
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff
 
 /-! ## Concrete `50 MHz` `FieldLeanRat` STA Timing DAG, `L=3` H-Tree CTS Closure, & RV32I ECG Execution Certificate -/
 
@@ -438,7 +436,6 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
       s1 .add .sltu 3 4 1 1 2 3 (by decide)
   exact ⟨hshl, hs1_x1, hs2_x3, hs3_x4, hmem4, hfwd⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

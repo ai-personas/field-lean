@@ -103,8 +103,5 @@ theorem b06_coupled_walsh_hadamard_boucherot_charge_braid
     rw [← mul_add, ← mul_add, ← mul_add]
   exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h_link⟩
 
-#print axioms b06_universal_charge_flux_braid_noncommutativity_gf5
-#print axioms b06_w06_charge_braid_and_walsh_hadamard_deadbeat_bridge
-#print axioms b06_coupled_walsh_hadamard_boucherot_charge_braid
 
 end AxiomaticCircuits

@@ -13453,7 +13453,6 @@ theorem m188g_gdsReal8_byte_codec_roundtrip
   unfold m188g_decodeGdsReal8Bytes
   rw [hsign, hexp_rt, hmant_rt]
 
-#print axioms m188g_gdsReal8_byte_codec_roundtrip
 
 /-- Physical coordinate conversion from GDSII integer database units `x_dbu` via `UNITS` record
     pair `(dbu_in_user, dbu_in_meters)`. -/

@@ -285,7 +285,3 @@ theorem spec_3kw2_800v_ev_concrete_rat_signoff :
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.spec_3kw2_800v_ev_consistency_certificate
-#print axioms AxiomaticCircuits.spec_3kw2_800v_ev_m187_foundry_signoff
-#print axioms AxiomaticCircuits.spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient
-#print axioms AxiomaticCircuits.spec_3kw2_llc_resonant_unity_gain_transformer_scaling

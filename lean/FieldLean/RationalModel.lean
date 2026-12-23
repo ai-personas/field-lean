@@ -2359,40 +2359,5 @@ theorem field_lean_rat_ordered_field_nonvacuous :
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.instDecidableEqFieldLeanRat
-#print axioms AxiomaticCircuits.instFormOrderedFieldRat
-#print axioms AxiomaticCircuits.field_lean_rat_formOrderedField_ground_witness
 
-#print axioms AxiomaticCircuits.orderedField_three_eq
-#print axioms AxiomaticCircuits.orderedField_three_pos
-#print axioms AxiomaticCircuits.orderedField_three_ne_zero
-#print axioms AxiomaticCircuits.flGcd_dvd_iff
-#print axioms AxiomaticCircuits.flGcd_dvd_left
-#print axioms AxiomaticCircuits.flGcd_dvd_right
-#print axioms AxiomaticCircuits.fl_dvd_flGcd
-#print axioms AxiomaticCircuits.flGcd_pos_of_pos_right
-#print axioms AxiomaticCircuits.flGcd_div_eq_one
-#print axioms AxiomaticCircuits.FieldLeanRat.ext
-#print axioms AxiomaticCircuits.FieldLeanRat.eq_of_cross_mul
-#print axioms AxiomaticCircuits.FieldLeanRat.eq_iff_cross_mul
-#print axioms AxiomaticCircuits.FieldLeanRat.mkRat_cross_mul
-#print axioms AxiomaticCircuits.FieldLeanRat.eq_mkRat_of_cross_mul
-#print axioms AxiomaticCircuits.FieldLeanRat.mkRat_eq_mkRat
-#print axioms AxiomaticCircuits.instOrderedFieldRat
-#print axioms AxiomaticCircuits.field_lean_rat_zero_lt_one_third
-#print axioms AxiomaticCircuits.field_lean_rat_complex_i_sq
-#print axioms AxiomaticCircuits.field_lean_rat_ordered_field_nonvacuous
 
-#print axioms AxiomaticCircuits.flGcdAux
-#print axioms AxiomaticCircuits.flGcd
-#print axioms AxiomaticCircuits.FieldLeanRat.mkRat
-#print axioms AxiomaticCircuits.FieldLeanRat.zero
-#print axioms AxiomaticCircuits.FieldLeanRat.one
-#print axioms AxiomaticCircuits.FieldLeanRat.add
-#print axioms AxiomaticCircuits.FieldLeanRat.neg
-#print axioms AxiomaticCircuits.FieldLeanRat.sub
-#print axioms AxiomaticCircuits.FieldLeanRat.mul
-#print axioms AxiomaticCircuits.FieldLeanRat.inv
-#print axioms AxiomaticCircuits.FieldLeanRat.div
-#print axioms AxiomaticCircuits.FieldLeanRat.lt
-#print axioms AxiomaticCircuits.FieldLeanRat.le

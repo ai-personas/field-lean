@@ -140,8 +140,6 @@ theorem spec_sync_cordic_svpwm_foc_motor_soc_sta_cts_signoff.{u}
    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink spec_sync_cordic_svpwm_foc_motor_soc.clock_timing.htree_levels s1 s2).2⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc_certificate
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_cordic_svpwm_foc_motor_soc_sta_cts_signoff
 
 /-! ## Concrete `100 MHz` `FieldLeanRat` STA Timing DAG, `L=3` H-Tree CTS Closure, & FOC/CORDIC Certificates -/
 
@@ -368,8 +366,6 @@ theorem cordic_nstage_norm_gain_invariant {F : Type} [OrderedField F]
            (((1 : F) + sq st.2) * cordicGainSqListF rest) * (sq xy.1 + sq xy.2)
     rw [hstep, ← mul_assoc, mul_comm (cordicGainSqListF rest) ((1 : F) + sq st.2)]
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.cordic_micro_rotation_norm_gain_invariant
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.cordic_nstage_norm_gain_invariant
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

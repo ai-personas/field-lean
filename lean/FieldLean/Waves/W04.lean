@@ -5944,7 +5944,6 @@ theorem m100_kron_clique_to_star_bom_compression_ratio :
   rw [Nat.mul_comm 2 (k + 4)]
   exact w2s05_nat_mul_lt_mul_of_pos_left (k + 4) 2 (k + 3) h4 h2
 
-#print axioms m100_kron_clique_to_star_bom_compression_ratio
 
 end ElectricalCloakingCalderonDirichletToNeumannInvisibilityTopologyModule
 

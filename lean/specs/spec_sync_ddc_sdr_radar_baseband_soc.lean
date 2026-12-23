@@ -157,8 +157,6 @@ theorem spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff.{u}
    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels s1 s2).2⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc_certificate
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff
 
 /-! ## Concrete `125 MHz` `FieldLeanRat` STA Timing DAG, `L=4` H-Tree CTS Closure, & DDC/CIC/FIR Certificates -/
 
@@ -310,8 +308,6 @@ theorem ddc_symmetric_fir_mpair_quadrature_cancellation {F : Type} [OrderedField
         exact add_zero 0
   exact ⟨hmain, congrArg ComplexExt.im hmain⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.ddc_symmetric_fir_pair_quadrature_cancellation
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.ddc_symmetric_fir_mpair_quadrature_cancellation
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

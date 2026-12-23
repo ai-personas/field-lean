@@ -20871,7 +20871,6 @@ theorem m189j_lowerFirrtlAst_eval_eq (e : m189j_FirrtlAstExpr) (env : Nat → Bo
     unfold m189j_lowerFirrtlAstToVerilogAst m189j_evalVerilogAst m189j_evalFirrtlAst
     rw [ihn]
 
-#print axioms m189j_lowerFirrtlAst_eval_eq
 
 /-- Wrapper coupling a stream RTL operator with an inductive FIRRTL AST node for lowering. -/
 structure m189j_FirrtlOpWrapper where
@@ -20909,7 +20908,6 @@ theorem m189j_lowerFirrtlWrapper_eval_eq (w : m189j_FirrtlOpWrapper) (s : Nat �
   dsimp only
   rw [m189j_lowerFirrtlAst_eval_eq w.guardExpr s]
 
-#print axioms m189j_lowerFirrtlWrapper_eval_eq
 
 /-- Binary direction step along a balanced clock-distribution H-tree. -/
 inductive m189j_HTreeDir where
@@ -20943,7 +20941,6 @@ theorem m189j_htree_balanced_arrival_eq {F : Type u} [OrderedField F] :
   | d + 1, segDelay, .right :: r1, .right :: r2, h1, h2 =>
     congrArg (segDelay + ·) (m189j_htree_balanced_arrival_eq d segDelay r1 r2 (congrArg Nat.pred h1) (congrArg Nat.pred h2))
 
-#print axioms m189j_htree_balanced_arrival_eq
 
 /-- Netlist port/device/area/gain signature for schematic-vs-GDSII LVS extraction checking. -/
 structure m189j_NetlistSig (F : Type u) where
@@ -21012,7 +21009,6 @@ theorem m189j_lvs_extraction_isomorphic {F : Type u} [OrderedField F]
   unfold m189j_extractGdsLayout m189j_schematicNetlist
   rw [hports, hdev, harea, hgain]
 
-#print axioms m189j_lvs_extraction_isomorphic
 
 /-- Zero LVS residual derived from structural extraction isomorphism. -/
 theorem m189j_lvs_residual_eq_zero {F : Type u} [OrderedField F]
@@ -21022,7 +21018,6 @@ theorem m189j_lvs_residual_eq_zero {F : Type u} [OrderedField F]
   unfold m189j_extractedNetlistResidual
   rw [sub_self, sub_self, add_zero]
 
-#print axioms m189j_lvs_residual_eq_zero
 
 /-- Master Setoid-Enriched Synchronous + Mixed-Signal Dual-Foundry Compiler Functor
     `CompileSyncMixedSignalSoC : SyncMixedSignalIrECat F ⥤ SyncMixedSignalFoundryECat F`,

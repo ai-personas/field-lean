@@ -337,11 +337,5 @@ theorem b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
     h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨h_sku, h_slack_hom, h_dag⟩
 
-#print axioms b09_semiring_hom_commutes_with_matrix_mul_and_trop_bool_sta
-#print axioms b09_tropnat_to_m186_tropical_add_hom_and_retract
-#print axioms b09_traced_hardware_ir_blacks_gf5_and_icg_zero_glitch_bridge
-#print axioms b09_emergent_htree_cts_weil_84x_gerber_gdsii_unified_soc_coherence
-#print axioms b09_coupled_tropical_sta_htree_weil_gdsii_signoff
-#print axioms b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
 
 end AxiomaticCircuits

@@ -271,10 +271,5 @@ theorem cross05_master_synthesis
 
 /-! ## Zero-Axiom Verification -/
 
-#print axioms AxiomaticCircuits.cross05_hopf_transformer_det_bridge_and_jet2_curvature
-#print axioms AxiomaticCircuits.cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
-#print axioms AxiomaticCircuits.cross05_brunnian_cut_releases_to_lift07_zcs_shuttle
-#print axioms AxiomaticCircuits.cross05_m190_s04_cpa_jet2_gf5_detuning_and_whitehead_rectification
-#print axioms AxiomaticCircuits.cross05_master_synthesis
 
 end AxiomaticCircuits

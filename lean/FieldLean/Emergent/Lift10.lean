@@ -862,15 +862,6 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
    (lift10_valid_retiming_io_latency_invariant
      (disc_ringJet2CommRingCore univGF5CommRingCore) G_r w_r rn hret p).2.2⟩
 
-#print axioms AxiomaticCircuits.lift10_divider_ring_balance
-#print axioms AxiomaticCircuits.lift10_divider_nof_transfer
-#print axioms AxiomaticCircuits.lift10_divider_jet2_ratio_tracking_cancellation
-#print axioms AxiomaticCircuits.lift10_divider_gf5_and_jet2_witness
-#print axioms AxiomaticCircuits.lift10_spec_ioRel_and_jet2_expectation_commutation
-#print axioms AxiomaticCircuits.lift10_jet2_foundry_pipeline_functor_law
-#print axioms AxiomaticCircuits.lift10_walkRegWeight_retimed_telescope
-#print axioms AxiomaticCircuits.lift10_valid_retiming_io_latency_invariant
-#print axioms AxiomaticCircuits.lift10_foundry_expectation_retiming_master_synthesis
 
 
 /-- **Lift10 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -889,7 +880,6 @@ theorem lift10_orderedField_bridge_and_duality_transfer
    lift01_wheatstone_det_balance univGF5CommRingCore g1 g2 g3 g4,
    lift01_wheatstone_det_balance (univNoFToCommRingCore (ComplexExt F)) z1 z2 z3 z4⟩
 
-#print axioms AxiomaticCircuits.lift10_orderedField_bridge_and_duality_transfer
 
 
 -- ============================================================================
@@ -933,8 +923,5 @@ theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRing
     C.add vDut (C.mul iSense (C.add rL1 rL2)) = vDut := by
   rw [hi, lift_ring_zero_mul, C.add_zero]
 
-#print axioms AxiomaticCircuits.lift10_cots_ratio_stock_jet2_invariant
-#print axioms AxiomaticCircuits.lift10_stern_brocot_unimodular_stock_det_lift
-#print axioms AxiomaticCircuits.lift10_kelvin_4wire_zero_lead_error_ring
 
 end AxiomaticCircuits

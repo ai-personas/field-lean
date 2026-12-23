@@ -8114,8 +8114,6 @@ theorem m139_stern_brocot_unimodular_nof {K : Type u} [NonOrderedField K] (M : m
   · rw [m139_nof_det2_mul_multiplicative M _, hML, hmul_one]
   · rw [m139_nof_det2_mul_multiplicative M _, hMR, hmul_one]
 
-#print axioms m139_nof_det2_mul_multiplicative
-#print axioms m139_stern_brocot_unimodular_nof
 
 end M139ProjectiveMobiusCrossRatioMetrologyModule
 
@@ -17933,7 +17931,6 @@ theorem m143_boucherot_lc_short_firewall_nof {K : Type u} [NonOrderedField K]
   rw [h_nn]
   exact h_cancel vRe
 
-#print axioms m143_boucherot_lc_short_firewall_nof
 
 end M143BoucherotLCCWirelessImmittanceModule
 

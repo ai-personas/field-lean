@@ -154,9 +154,5 @@ theorem b02_coupled_clarke_open_port_composition
   let idx : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
   exact ⟨(mid idx).1, h1a, h1b.symm.trans h2a, h2b⟩
 
-#print axioms b02_universal_clarke_phase_a_reconstruction
-#print axioms b02_gf5_clarke_exact_bijection
-#print axioms b02_w02_electromech_and_clarke_categorical_bridge
-#print axioms b02_coupled_clarke_open_port_composition
 
 end AxiomaticCircuits

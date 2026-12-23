@@ -327,11 +327,6 @@ theorem cross06_master_synthesis {K : Type u} [NonOrderedField K]
          h5.2.2.1,
          ⟨congrArg t16_Vec3.x hDark5, congrArg t16_Vec3.y hDark5, congrArg t16_Vec3.z hDark5⟩⟩
 
-#print axioms AxiomaticCircuits.cross06_jet2_pfaffian_and_spin1_dark_mode
-#print axioms AxiomaticCircuits.cross06_pv_mpp_pfaffian_shielded_boltzmann_diode
-#print axioms AxiomaticCircuits.cross06_poynting_chiral_jet2_power_balance
-#print axioms AxiomaticCircuits.cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
-#print axioms AxiomaticCircuits.cross06_master_synthesis
 
 /-- Unconditional concrete habitation of Boltzmann exponential homomorphism,
     Brillouin tanh zero-anchoring, and nilpotent Josephson trig/secant laws
@@ -360,6 +355,5 @@ theorem cross06_unconditional_jet2_nil_boltzmann_and_trig {K : Type u} [NonOrder
          lift06_jet2_nil_exp_hom univGF5CommRingCore GF5.z3 hTwoHalf5,
          (lift06_jet2_nil_trig_and_tanh_laws univGF5CommRingCore GF5.z3 hTwoHalf5).1⟩
 
-#print axioms AxiomaticCircuits.cross06_unconditional_jet2_nil_boltzmann_and_trig
 
 end AxiomaticCircuits

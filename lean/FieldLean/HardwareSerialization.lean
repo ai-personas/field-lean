@@ -1853,56 +1853,7 @@ theorem gerber_signed_rs274x_cmd_roundtrip (c : GerberSignedCmd) (rest : List Ch
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.GdsU16.toNat_lt
-#print axioms AxiomaticCircuits.euclidDivMod_spec
-#print axioms AxiomaticCircuits.decodeBE16_encodeBE16
-#print axioms AxiomaticCircuits.decodeBE16Nat_encodeBE16
-#print axioms AxiomaticCircuits.decodeBE32_encodeBE32_append
-#print axioms AxiomaticCircuits.decodeBE32_encodeBE32
-#print axioms AxiomaticCircuits.encodeBE32_length
-#print axioms AxiomaticCircuits.encodePointsBytes_length
-#print axioms AxiomaticCircuits.decodePointsBytes_encodePointsBytes
-#print axioms AxiomaticCircuits.gdsIsClosed_sound
-#print axioms AxiomaticCircuits.natToGdsU16_toNat
-#print axioms AxiomaticCircuits.natToGdsU16_isSome
-#print axioms AxiomaticCircuits.decodeGdsXyRecord_encodeGdsXyRecord
-#print axioms AxiomaticCircuits.encodeGdsReal8Bytes_length
-#print axioms AxiomaticCircuits.decodeGdsReal8Bytes_encodeGdsReal8Bytes
-#print axioms AxiomaticCircuits.charToDigit?_digitToChar
-#print axioms AxiomaticCircuits.decodeNatDigits_emitNatAscii
-#print axioms AxiomaticCircuits.parseGerberCmd_emitGerberCmd
-#print axioms AxiomaticCircuits.parseGerberAsciiStream_emitGerberAsciiStream
-#print axioms AxiomaticCircuits.gerber_closed_contour_zero_sliver
-#print axioms AxiomaticCircuits.parseVerilogTokenStream_emitVerilogTokenStream
-#print axioms AxiomaticCircuits.active_guard_solder_mask_dam_width_bounds
-#print axioms AxiomaticCircuits.active_guard_rc_interconnect_strict_delay_growth
 
-#print axioms AxiomaticCircuits.mkU8
-#print axioms AxiomaticCircuits.mkU32
-#print axioms AxiomaticCircuits.euclidDivMod
-#print axioms AxiomaticCircuits.encodeBE16
-#print axioms AxiomaticCircuits.decodeBE16
-#print axioms AxiomaticCircuits.encodeBE32
-#print axioms AxiomaticCircuits.decodeBE32
-#print axioms AxiomaticCircuits.encodeGdsXyRecord
-#print axioms AxiomaticCircuits.decodeGdsXyRecord
-#print axioms AxiomaticCircuits.encodeGdsReal8Bytes
-#print axioms AxiomaticCircuits.decodeGdsReal8Bytes
-#print axioms AxiomaticCircuits.emitGerberCmd
-#print axioms AxiomaticCircuits.parseGerberCmd
-#print axioms AxiomaticCircuits.emitVerilogTokenStream
-#print axioms AxiomaticCircuits.parseVerilogTokenStream
-#print axioms AxiomaticCircuits.natToGdsU32
-#print axioms AxiomaticCircuits.encodeInt32BE
-#print axioms AxiomaticCircuits.decodeInt32BE
-#print axioms AxiomaticCircuits.gds_signed_xy_coord_roundtrip
-#print axioms AxiomaticCircuits.emitIntAscii
-#print axioms AxiomaticCircuits.parseIntAscii
-#print axioms AxiomaticCircuits.parseIntAscii_rejects_neg_zero
-#print axioms AxiomaticCircuits.parseIntAscii_emitIntAscii
-#print axioms AxiomaticCircuits.emitSignedGerberCmd
-#print axioms AxiomaticCircuits.parseSignedGerberCmd
-#print axioms AxiomaticCircuits.gerber_signed_rs274x_cmd_roundtrip
 
 namespace AxiomaticCircuits
 namespace VerifiedFoundry

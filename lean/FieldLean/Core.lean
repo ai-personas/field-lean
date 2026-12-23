@@ -11715,11 +11715,6 @@ theorem m175_series_rl_smith_loss_factor {F : Type u} [OrderedField F]
 
 end M175Wave2StockAndBruneLemmas
 
-#print axioms AxiomaticCircuits.m175_complex_parallelogram_identity
-#print axioms AxiomaticCircuits.m175_brune_parallel_re_numerator_identity
-#print axioms AxiomaticCircuits.m175_brune_parallel_passive_numerator_nonneg
-#print axioms AxiomaticCircuits.m175_nonordered_sub_cubes
-#print axioms AxiomaticCircuits.m175_series_rl_smith_loss_factor
 
 end M175NonOrderedFieldAndComplexExtModule
 

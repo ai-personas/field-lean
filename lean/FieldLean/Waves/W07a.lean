@@ -1195,8 +1195,6 @@ theorem m153_unit_gain_iff_universal_adjoint_defect_zero
     rw [hd1, hd2] at h0
     exact sub_eq_zero_iff.mp h0
 
-#print axioms m153_unit_gain_bilinear_symmetric
-#print axioms m153_unit_gain_iff_universal_adjoint_defect_zero
 
 end M153GainIncidenceAndDualGraphTellegenBreakingModule
 
@@ -20915,7 +20913,6 @@ theorem m162_outer_cloak_cancellation_nof
   rw [hSplit, hCloakZero]
   exact NonOrderedField.zero_add _
 
-#print axioms m162_outer_cloak_cancellation_nof
 
 end M162NonlinearYDeltaCrossModTomographyModule
 
@@ -26437,7 +26434,6 @@ theorem m165_chiral_foster_scale_invariance_cots_stock
   rw [hDiff]
   exact div_pos hSqDiffPos (OrderedField.mul_pos hSq40_pos hSq41_pos)
 
-#print axioms m165_chiral_foster_scale_invariance_cots_stock
 
 end M165ChiralFosterGyratorResistanceCompressionModule
 

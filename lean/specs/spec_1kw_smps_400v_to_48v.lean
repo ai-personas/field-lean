@@ -307,6 +307,3 @@ theorem spec_1kw_smps_concrete_rat_signoff :
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.spec_1kw_smps_consistency_certificate
-#print axioms AxiomaticCircuits.spec_1kw_smps_m187_foundry_signoff
-#print axioms AxiomaticCircuits.spec_1kw_smps_interleaved_pfc_ripple_cancellation

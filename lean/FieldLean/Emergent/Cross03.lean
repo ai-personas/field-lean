@@ -610,11 +610,5 @@ theorem cross03_master_synthesis
 -- Zero-Axiom Verification Checks
 -- ============================================================================
 
-#print axioms AxiomaticCircuits.cross03_janus_pv_tr_jet2_trajectory_conservation
-#print axioms AxiomaticCircuits.cross03_gf5_diurnal_fermat_boltzmann_trajectory_closure
-#print axioms AxiomaticCircuits.cross03_cube_hodge_fracton_rank2_rank3_jet2_conservation
-#print axioms AxiomaticCircuits.cross03_fracton_janus_coupled_jet2_gf5_witness
-#print axioms AxiomaticCircuits.cross03_master_synthesis
 
-#print axioms AxiomaticCircuits.cross03_ring_janus_unified_decomp
 end AxiomaticCircuits

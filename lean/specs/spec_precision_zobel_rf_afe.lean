@@ -261,7 +261,3 @@ theorem spec_precision_zobel_rf_afe_concrete_rat_signoff :
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_consistency_certificate
-#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m187_foundry_signoff
-#print axioms AxiomaticCircuits.spec_precision_zobel_rf_afe_m186_stock_realization
-#print axioms AxiomaticCircuits.spec_precision_zobel_diplexer_all_freq_invariance

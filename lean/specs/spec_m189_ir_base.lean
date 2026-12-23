@@ -392,8 +392,6 @@ theorem m189_spec_topological_rank_soundness_bridge.{u}
   ((m189_combinational_loop_freedom_topological_rank_certificate_dichotomy
       (F := F) (Val := Unit)).2.2.2.2.1 cert).2.1
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_comb_loop_multi_lane_bypass_rejected
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189_spec_topological_rank_soundness_bridge
 
 
 /-- Shared natural-number cast into any `NonOrderedField`, hoisted from `Spec 13`/`Spec 14`. -/
@@ -459,9 +457,6 @@ theorem m189IrStockSignoff.{u}
     (F := F) R_stock hR_stock
   exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1, fun _ => rfl⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_ext
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189SharedRegDelay_comp
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.m189IrStockSignoff
 
 /-! ## Shared Zero-Axiom `FieldLeanRat`, Concrete STA Timing DAG, & H-Tree CTS Builders -/
 
@@ -493,7 +488,6 @@ theorem q_nonzero_operating_constants :
       · intro h; cases h
       · exact ⟨Int.NonNeg.mk 0, Int.NonNeg.mk 0, Int.NonNeg.mk 0⟩
 
-#print axioms AxiomaticCircuits.M189SyncMixedSocSpecs.q_nonzero_operating_constants
 
 /-- Zero-axiom `Decidable` instance for `<` on `FieldLeanRat`. -/
 instance instDecidableLtFieldLeanRat (a b : FieldLeanRat) : Decidable (a < b) :=

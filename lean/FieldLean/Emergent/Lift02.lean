@@ -612,20 +612,6 @@ theorem lift02_slice2_multi_carrier_synthesis
   have hQ := lift02_jet2_qCubic_diff_sensitivity_curvature C0 alpha u0 u1
   exact ⟨hP.2.2.2.2, hD.2.2.1, hD.2.2.2.2.1, hD.2.2.2.2.2.2, ⟨hQ.2.2.1, hQ.2.2.2⟩⟩
 
-#print axioms AxiomaticCircuits.lift02_ring_multiplicative_laws
-#print axioms AxiomaticCircuits.lift02_ring_ite_laws
-#print axioms AxiomaticCircuits.lift02_ring_qCubic_diff_factor
-#print axioms AxiomaticCircuits.lift02_ring_wave_sq_identities
-#print axioms AxiomaticCircuits.lift02_nof_poly_laws
-#print axioms AxiomaticCircuits.lift02_gf5_poly_laws
-#print axioms AxiomaticCircuits.lift02_jet2_ring_poly_laws
-#print axioms AxiomaticCircuits.lift02_jet2_gf5_poly_laws
-#print axioms AxiomaticCircuits.lift02_nof_div_cancel_laws
-#print axioms AxiomaticCircuits.lift02_gf5_div_cancel_laws
-#print axioms AxiomaticCircuits.lift02_jet2_div_cancel_laws
-#print axioms AxiomaticCircuits.lift02_integral_domain_vs_jet2_nilpotent_dichotomy
-#print axioms AxiomaticCircuits.lift02_jet2_qCubic_diff_sensitivity_curvature
-#print axioms AxiomaticCircuits.lift02_slice2_multi_carrier_synthesis
 
 
 /-- **Lift02 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -646,6 +632,5 @@ theorem lift02_orderedField_bridge_and_duality_transfer
    ⟨lift_ring_sub_self _ g, lift_ring_mul_zero _ g⟩,
    ⟨lift_ring_mul_zero _ z, lift_ring_sub_self _ z⟩⟩
 
-#print axioms AxiomaticCircuits.lift02_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

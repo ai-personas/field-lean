@@ -934,26 +934,6 @@ theorem lift04_slice_synthesis {K : Type u} [NonOrderedField K]
    lift04_network_power_balance univGF5CommRingCore NG5,
    lift04_gf5_jet2_ampere_pure_eps_witness⟩
 
-#print axioms AxiomaticCircuits.lift04_ring_continuity_from_ampere_gauss
-#print axioms AxiomaticCircuits.lift04_open_torsion_continuity_anomaly
-#print axioms AxiomaticCircuits.lift04_ring_poynting_identity
-#print axioms AxiomaticCircuits.lift04_open_torsion_poynting_anomaly
-#print axioms AxiomaticCircuits.lift04_ring_ampere_nonzero_B
-#print axioms AxiomaticCircuits.lift04_jet2_ampere_nonzero_B_perturb
-#print axioms AxiomaticCircuits.lift04_naive_kvl_contradiction
-#print axioms AxiomaticCircuits.lift04_jet2_naive_kvl_pure_d1_contradiction
-#print axioms AxiomaticCircuits.lift04_two_cap_charge_conservation
-#print axioms AxiomaticCircuits.lift04_two_cap_power_identity
-#print axioms AxiomaticCircuits.lift04_two_cap_power_identity_jet2_components
-#print axioms AxiomaticCircuits.lift04_network_power_balance
-#print axioms AxiomaticCircuits.lift04_nof_naive_kvl_contradiction
-#print axioms AxiomaticCircuits.lift04_nof_poynting_identity
-#print axioms AxiomaticCircuits.lift04_gf5_jet2_ampere_pure_eps_witness
-#print axioms AxiomaticCircuits.lift04_gf5_jet2_ampere_pure_eps2_witness
-#print axioms AxiomaticCircuits.lift04_gf5_jet2_open_torsion_witness
-#print axioms AxiomaticCircuits.lift04_gf5_jet2_two_cap_power_witness
-#print axioms AxiomaticCircuits.lift04_gf5_jet2_network_balance_witness
-#print axioms AxiomaticCircuits.lift04_slice_synthesis
 
 
 /-- **Lift04 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -978,6 +958,5 @@ theorem lift04_orderedField_bridge_and_duality_transfer
    lift04_two_cap_charge_conservation univGF5CommRingCore h5,
    lift04_two_cap_charge_conservation (univNoFToCommRingCore (ComplexExt F)) hC⟩
 
-#print axioms AxiomaticCircuits.lift04_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

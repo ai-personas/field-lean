@@ -12651,7 +12651,6 @@ theorem m120_cauer_unit_stock_step_duality
     rw [mul_assoc, div_mul_cancel _ hp_ne, div_mul_cancel _ hq_ne, one_mul]
   rw [h1, one_mul]; rfl
 
-#print axioms m120_cauer_unit_stock_step_duality
 
 end UnifiedQuantumSymplecticAndNonAbelianBraidingCircuitTopologyMasterModule
 

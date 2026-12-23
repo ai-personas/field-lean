@@ -346,10 +346,5 @@ theorem cross02_master_synthesis
          ⟨hD.2.2.1.1, hD.2.2.1.2.2⟩,
          ⟨hS.1, hS.2.2.2.1⟩⟩
 
-#print axioms AxiomaticCircuits.cross02_rp2_jet2_open_torsion_continuity_and_poynting_anomaly
-#print axioms AxiomaticCircuits.cross02_char2_vs_jet2_gf5_and_nof_torsion_dichotomy
-#print axioms AxiomaticCircuits.cross02_gf5_jet2_dust_shield_homopolar_cancellation
-#print axioms AxiomaticCircuits.cross02_rp2_xlattice_duality_and_dust_shield_pv
-#print axioms AxiomaticCircuits.cross02_master_synthesis
 
 end AxiomaticCircuits

@@ -1223,26 +1223,6 @@ theorem univ_six_math_systems_unified_cohomology_and_functors
   intro a b h
   exact congrArg ComplexExt.re h
 
-#print axioms univ_braid_double_natural
-#print axioms univ_sym_double_braid_trivial
-#print axioms univ_dagger_preserves_eiso
-#print axioms univ_dagger_self_adjoint_sandwich
-#print axioms univ_trace_conjugation_invariance
-#print axioms univ_sum_eta
-#print axioms univ_pushforward_open_rel_comp_inj
-#print axioms univ_pushforward_open_rel_dagger_and_trace
-#print axioms univ_embed_ext_open_port_comp
-#print axioms univ_semiring_fin_sum_add
-#print axioms univ_semiring_hom_preserves_fin_sum
-#print axioms univ_semiring_fin_sum_swap
-#print axioms univ_semiring_fin_sum_delta
-#print axioms univ_ring_green_gauss_tellegen
-#print axioms univ_ring_coboundary_pullback_natural
-#print axioms univ_ring_adjoint_defect_dichotomy
-#print axioms univ_bool_trop_adjunction_retract
-#print axioms univ_zpair_setoid_group_laws
-#print axioms univ_zpair_initial_ring_eval_well_defined_and_additive
-#print axioms univ_six_math_systems_unified_cohomology_and_functors
 
 
 /-! ### Part 7: Wave 2 Canonical `m177_CommRingCore` & Open-Relation Stock Coherence API -/
@@ -1435,20 +1415,6 @@ theorem univ_open_rel_trace_postcomp_natural {S : Type u} {A B C U : Type}
     ((UnivOpenRelECat S).equiv_symm hL)
     ((UnivOpenRelECat S).equiv_trans ht hR)
 
-#print axioms univ_fn_eq_refl
-#print axioms univ_fn_eq_symm
-#print axioms univ_fn_eq_trans
-#print axioms univ_semiring_fin_sum_congr
-#print axioms univ_semiring_fin_sum_const_zero
-#print axioms univ_semiring_fin_sum_mul_left
-#print axioms univ_semiring_fin_sum_mul_right
-#print axioms univ_cr_ring_core_bundle
-#print axioms univ_cr_brahmagupta_two_square
-#print axioms univ_traced_open_port_stock_coherence
-#print axioms univ_open_rel_stock_trace_substitution
-#print axioms univ_open_rel_stock_yanking
-#print axioms univ_open_rel_boucherot_self_adjoint_dagger
-#print axioms univ_open_rel_trace_postcomp_natural
 
 
 private def sumAssocFwd {A B D : Type} : Sum (Sum A B) D → Sum A (Sum B D)

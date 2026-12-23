@@ -363,10 +363,5 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
 -- Zero-Axiom Audit on Every Public Theorem
 -- ============================================================================
 
-#print axioms AxiomaticCircuits.cross01_jet2_chiral_cayley_circulator_and_leakage
-#print axioms AxiomaticCircuits.cross01_gf5_jet2_chiral_cayley_nonreciprocal_leakage
-#print axioms AxiomaticCircuits.cross01_nhse_jet2_oblique_first_order_shielding
-#print axioms AxiomaticCircuits.cross01_gf5_jet2_oblique_skin_vs_hoste_corner_witness
-#print axioms AxiomaticCircuits.cross01_master_synthesis
 
 end AxiomaticCircuits

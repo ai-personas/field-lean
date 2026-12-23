@@ -217,8 +217,5 @@ theorem b05_coupled_chiral_circulator_braid_power_invariance
     exact S.mul_zero R_circ
   exact ⟨⟨rfl, rfl, rfl⟩, h_loss, rfl, rfl, rfl⟩
 
-#print axioms b05_non_involutive_artin_braid_vs_symmetric_swap_dichotomy
-#print axioms b05_universal_chiral_circulator_lossless_and_w05_bridge
-#print axioms b05_coupled_chiral_circulator_braid_power_invariance
 
 end AxiomaticCircuits

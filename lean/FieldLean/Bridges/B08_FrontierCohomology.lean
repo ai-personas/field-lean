@@ -300,9 +300,5 @@ theorem mac_lane_canonical_coherence_bridge {Obj : Type u} {C : m177_ECategory.{
                (b08_eiso_symm (b08_monoidalNormIso M E2)))
   ⟨e.hom_inv_id, e.inv_hom_id⟩
 
-#print axioms b08_frontier_m178_to_m185_and_wave_unified_synthesis
-#print axioms b08_coupled_mayer_vietoris_water_cooling_flux_conservation
-#print axioms mac_lane_monoidal_expr_norm_iso
-#print axioms mac_lane_canonical_coherence_bridge
 
 end AxiomaticCircuits

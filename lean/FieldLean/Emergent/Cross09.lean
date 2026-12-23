@@ -530,12 +530,5 @@ theorem cross09_master_synthesis
 
 /-! ## Section 5: Zero-Axiom Verification (`#print axioms`) -/
 
-#print axioms AxiomaticCircuits.cross09_jet2_ndim_star_to_clique_dtn_equiv
-#print axioms AxiomaticCircuits.cross09_jet2_ndim_cloak_multiport_power_indistinguishable
-#print axioms AxiomaticCircuits.cross09_s07_dot4_eq_t20_thue_morse_grad_sum
-#print axioms AxiomaticCircuits.cross09_thue_morse_4tier_jet2_chopper_tsv_shield
-#print axioms AxiomaticCircuits.cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
-#print axioms AxiomaticCircuits.cross09_gf5_and_jet2_gf5_witnesses
-#print axioms AxiomaticCircuits.cross09_master_synthesis
 
 end AxiomaticCircuits

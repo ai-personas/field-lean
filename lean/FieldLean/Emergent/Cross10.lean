@@ -373,10 +373,5 @@ theorem cross10_master_synthesis
          ⟨h3.1, h3.2.2.1, h3.2.2.2.1⟩,
          ⟨h4.1.2.2.1, h4.1.2.2.2.1, h4.1.2.2.2.2, h4.2.2.1, h4.2.2.2⟩⟩
 
-#print axioms AxiomaticCircuits.cross10_jet2_euler_char_hypercube_vs_torus
-#print axioms AxiomaticCircuits.cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
-#print axioms AxiomaticCircuits.cross10_complex_jet2_fubini_hodge_and_mobius_router
-#print axioms AxiomaticCircuits.cross10_afe_divider_expectation_foundry_signoff
-#print axioms AxiomaticCircuits.cross10_master_synthesis
 
 end AxiomaticCircuits

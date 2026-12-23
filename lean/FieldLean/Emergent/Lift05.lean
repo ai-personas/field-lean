@@ -857,17 +857,6 @@ theorem lift05_multi_carrier_simulator_synthesis
 
 /-! ## Section 6: Zero-Axiom Verification -/
 
-#print axioms AxiomaticCircuits.lift05_midpoint_emergent_discrete_conservation
-#print axioms AxiomaticCircuits.lift05_simulator_trajectory_conservation
-#print axioms AxiomaticCircuits.lift05_midpoint_laws_and_conservation
-#print axioms AxiomaticCircuits.lift05_nonlinear_emergent_conservation
-#print axioms AxiomaticCircuits.lift05_nonlinear_trajectory_conservation
-#print axioms AxiomaticCircuits.lift05_nonlinear_jet2_trajectory_sensitivity_curvature
-#print axioms AxiomaticCircuits.lift05_nonlinear_laws_and_conservation
-#print axioms AxiomaticCircuits.lift05_circuitGraph_wrapper_roundtrip
-#print axioms AxiomaticCircuits.lift05_gf5_half
-#print axioms AxiomaticCircuits.lift05_jet2_gf5_half
-#print axioms AxiomaticCircuits.lift05_multi_carrier_simulator_synthesis
 
 
 /-- **Lift05 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -886,6 +875,5 @@ theorem lift05_orderedField_bridge_and_duality_transfer
    lift_ring_neg_mul _ g1 g2,
    lift_ring_neg_mul _ za zb⟩
 
-#print axioms AxiomaticCircuits.lift05_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

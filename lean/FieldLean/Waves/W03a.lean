@@ -6591,7 +6591,6 @@ theorem m62_circulator_lossless_and_gyrator_bridge_nof
   refine ⟨?_, rfl⟩
   rw [m62_nof_mul_neg, NonOrderedField.neg_add_cancel]
 
-#print axioms m62_circulator_lossless_and_gyrator_bridge_nof
 
 end MagnetFreeCommutatedNPathNonReciprocalCirculatorModule
 
@@ -17180,7 +17179,6 @@ theorem m68_pendry_rh_lh_inverse_sl2_nof
         NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
   exact ⟨h_det_rh, h_det_lh, by rw [h11, h12, h21, h22]⟩
 
-#print axioms m68_pendry_rh_lh_inverse_sl2_nof
 
 end SubWavelengthMetamaterialNegativeIndexSuperlensModule
 

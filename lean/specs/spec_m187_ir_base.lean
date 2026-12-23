@@ -362,8 +362,5 @@ end M187FormalSpecs
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.M187FormalSpecs.m187_spec_ir_drc_gerber_and_via_signoff
 
-#print axioms AxiomaticCircuits.M187FormalSpecs.m187IrStockSignoff
 
-#print axioms AxiomaticCircuits.M187FormalSpecs.m187_zobel_diplexer_constant_resistance_all_freq

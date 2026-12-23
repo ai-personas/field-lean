@@ -1739,7 +1739,6 @@ theorem m70_cpa_zero_reflection_nof_and_gf5
   refine ⟨?_, rfl, NonOrderedField.mul_inv_cancel hZ⟩
   rw [m70_nof_sub_self, m70_nof_zero_mul]
 
-#print axioms m70_cpa_zero_reflection_nof_and_gf5
 
 end LossInducedGainAntiLaserCoherentPerfectAbsorberAndEPAmplifierModule
 
@@ -7092,7 +7091,6 @@ theorem m74_ssh_chiral_involution_anticomm_nof
   · exact NonOrderedField.add_neg_cancel (s.vB i)
   · exact NonOrderedField.neg_add_cancel (s.vA i)
 
-#print axioms m74_ssh_chiral_involution_anticomm_nof
 
 end TopolectricChernSSHProtectedEdgeStateDefectImmunityModule
 
@@ -19640,7 +19638,6 @@ theorem m80_redheffer_gauge_equiv_nof
   · rw [NonOrderedField.mul_one, NonOrderedField.one_mul]
   · rw [m80_nof_neg_neg, m80_nof_sub_self]
 
-#print axioms m80_redheffer_gauge_equiv_nof
 
 end KramersSymplecticTimeReversalBackscatteringImmunityModule
 

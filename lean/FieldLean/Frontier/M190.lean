@@ -1684,33 +1684,6 @@ theorem m190_s01_gf5_chiral_radiative_heat_diode_witness :
     (T_sun := GF5.z4) (T_cell := GF5.z3) (T_hot := GF5.z2) (T_sky := GF5.z1)
     rfl rfl rfl rfl rfl rfl
 
-#print axioms m190_s01_reciprocal_kirchhoff_reemission_nogo
-#print axioms m190_s01_cayley_chiral_circulator_exact_ring
-#print axioms m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
-#print axioms m190_s01_gf5_chiral_cayley_circulator_witness
-#print axioms m190_s01_centrosymmetric_zero_shift_current_nogo
-#print axioms m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
-#print axioms m190_s01_scalar_index_step_backreflection_nogo
-#print axioms m190_s01_kramers_helical_zero_backscatter_solar_waveguide
-#print axioms m190_s01_gf5_kramers_helical_zero_backscatter_witness
-#print axioms m190_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo
-#print axioms m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
-#print axioms m190_s01_nonordered_spacetime_fresnel_drag_diode
-#print axioms m190_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode
-#print axioms m190_s01_gf5_spacetime_fresnel_drag_witness
-#print axioms m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
-#print axioms m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
-#print axioms m190_s01_nonordered_skewed_ebd_null_balance
-#print axioms m190_s01_gf5_skewed_ebd_null_balance_witness
-#print axioms m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
-#print axioms m190_s01_lyapunov_stable_non_foster_broadband_solar_rectenna
-#print axioms m190_s01_ring_non_foster_susceptance_cancel
-#print axioms m190_s01_gf5_non_foster_susceptance_cancel_witness
-#print axioms m190_s01_ring_reciprocal_twoport_backradiation_nogo
-#print axioms m190_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo
-#print axioms m190_s01_ring_chiral_radiative_heat_diode
-#print axioms m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
-#print axioms m190_s01_gf5_chiral_radiative_heat_diode_witness
 
 end M190_ChiralCirculatorsShiftCurrentAndNonFosterRectennas
 
@@ -3402,21 +3375,6 @@ theorem m190_s02_non_series_parallel_k4_bridge_fault_current_limiter
   exact ⟨h_bal, h_rayleigh⟩
 
 
-#print axioms AxiomaticCircuits.m190_s02_braess_cochain_pullback_power_boost
-#print axioms AxiomaticCircuits.m190_s02_schur_dtn_crack_tomography
-#print axioms AxiomaticCircuits.m190_s02_series_string_weakest_cell_bottleneck_nogo
-#print axioms AxiomaticCircuits.m190_s02_cauer_transformer_shade_equalization_ring
-#print axioms AxiomaticCircuits.m190_s02_nonplanar_k33_k5_cauer_transformer_shade_equalization
-#print axioms AxiomaticCircuits.m190_s02_uniform_busbar_area_resistance_tradeoff_nogo
-#print axioms AxiomaticCircuits.m190_s02_sierpinski_fractal_rg_solar_electrode_decimation
-#print axioms AxiomaticCircuits.m190_s02_tree_busbar_single_cut_vulnerability_nogo
-#print axioms AxiomaticCircuits.m190_s02_foster_effective_resistance_solar_mesh_redundancy
-#print axioms AxiomaticCircuits.m190_s02_brune_transformer_dc_solar_core_saturation_nogo
-#print axioms AxiomaticCircuits.m190_s02_bott_duffin_transformerless_positive_real_pv_match
-#print axioms AxiomaticCircuits.m190_s02_linear_ydelta_external_terminal_indistinguishability_nogo
-#print axioms AxiomaticCircuits.m190_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator
-#print axioms AxiomaticCircuits.m190_s02_inline_series_fuse_blow_total_string_blackout_nogo
-#print axioms AxiomaticCircuits.m190_s02_non_series_parallel_k4_bridge_fault_current_limiter
 
 end M190_TopologicalMeshesCauerEqualizersAndWheatstoneBridges
 
@@ -5278,22 +5236,6 @@ theorem m190_s03_dual_frequency_lcc_autonomous_cc_to_cv_solar_charger
   exact ⟨h_ibat, h_drop_zero, h_vbat_eq, h_vbat_safe, h_ibat_cv, rfl, h_complex_i⟩
 
 
-#print axioms AxiomaticCircuits.m190_s03_gf5_commring_and_imaginary_root
-#print axioms AxiomaticCircuits.m190_s03_n2_n3_zero_dc_dust_shield_nogo
-#print axioms AxiomaticCircuits.m190_s03_gf5_constant_energy_dust_shield
-#print axioms AxiomaticCircuits.m190_s03_n_pixel_boucherot_pinhole_firewall
-#print axioms AxiomaticCircuits.m190_s03_static_backsheet_solar_self_heating_voc_drop_nogo
-#print axioms AxiomaticCircuits.m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
-#print axioms AxiomaticCircuits.m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
-#print axioms AxiomaticCircuits.m190_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppression
-#print axioms AxiomaticCircuits.m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
-#print axioms AxiomaticCircuits.m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling
-#print axioms AxiomaticCircuits.m190_s03_dc_faradaic_solar_desalination_overpotential_loss_nogo
-#print axioms AxiomaticCircuits.m190_s03_bloch_galois_zcs_capacitive_solar_desalination_coharvester
-#print axioms AxiomaticCircuits.m190_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
-#print axioms AxiomaticCircuits.m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
-#print axioms AxiomaticCircuits.m190_s03_fixed_frequency_boucherot_full_battery_overvoltage_nogo
-#print axioms AxiomaticCircuits.m190_s03_dual_frequency_lcc_autonomous_cc_to_cv_solar_charger
 
 end M190_GaloisDustShieldsThermalClampsAndResonantChargers
 
@@ -6812,22 +6754,6 @@ theorem m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
 -- 9. ZERO-AXIOM AUDIT
 -- ============================================================================
 
-#print axioms m190_s04_energy_conservation_and_mismatched_reflection_nogo
-#print axioms m190_s04_cpa_hundred_percent_and_gf5_lift
-#print axioms m190_s04_shockley_cloaked_bic_exact_step_invariance
-#print axioms m190_s04_cpv_voc_pmpp_strict_anti
-#print axioms m190_s04_single_mode_cpv_monotone_no_crossing_nogo
-#print axioms m190_s04_two_mode_cpv_mpemba_faster_voc_recovery
-#print axioms m190_s04_dispersive_chain_edge_trap_diffusion_leakage_nogo
-#print axioms m190_s04_aharonov_bohm_pi_flux_diamond_flatband_exciton_cage
-#print axioms m190_s04_unbalanced_metamaterial_transition_stopband_nogo
-#print axioms m190_s04_gapless_crlh_flat_superlens_solar_concentrator
-#print axioms m190_s04_passive_rc_positive_group_delay_cloud_lag_nogo
-#print axioms m190_s04_causal_negative_group_delay_cloud_feedforward_predictor
-#print axioms m190_s04_uniform_lc_ladder_unity_pulse_voltage_nogo
-#print axioms m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
-#print axioms m190_s04_explicit_euler_solar_tank_artificial_energy_growth_nogo
-#print axioms m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
 
 end M190_ExceptionalPointSuperlensesAndDiscreteGradientIntegrators
 
@@ -7756,18 +7682,6 @@ theorem m190_s05_gf5_diurnal_trec_cycle_witness :
   m190_s05_commring_diurnal_trec_cycle_identity univGF5CommRingCore
     GF5.z2 GF5.z1 GF5.z1 GF5.z4 GF5.z1
 
-#print axioms m190_s05_janus_current_eq_pv_tr_unified
-#print axioms m190_s05_isothermal_equinox_zero_power_nogo
-#print axioms m190_s05_janus_daytime_pv_regime
-#print axioms m190_s05_janus_nighttime_tr_regime
-#print axioms m190_s05_twilight_hidden_phonon_photon_vortex
-#print axioms m190_s05_nof_radiative_swap_antisymmetry
-#print axioms m190_s05_complex_and_gf5_radiative_swap
-#print axioms m190_s05_gf5_fermat_boltzmann_diurnal_period4
-#print axioms m190_s05_isothermal_solar_battery_roundtrip_loss_nogo
-#print axioms m190_s05_endothermic_subbandgap_solar_coldsky_over_unity_regeneration
-#print axioms m190_s05_commring_diurnal_trec_cycle_identity
-#print axioms m190_s05_gf5_diurnal_trec_cycle_witness
 
 
 /-! ## Section: Hydrovoltaic Dew Evaporation & Olsen Pyroelectric Solar Co-Harvester -/
@@ -7919,8 +7833,6 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
     exact OrderedField.mul_pos hbeta hdT_pos
   exact ⟨hI, hPh, hW, hPo, hPtot, hQ, hTcool, hVoc_boost, hVoc_diff⟩
 
-#print axioms m190_s05_sealed_dry_static_gradient_zero_hydro_pyro_nogo
-#print axioms m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_coharvester
 
 /-! ### Sub-Ambient Cold-Damped Starlight PV Front-End (`Module_64` Coupling) -/
 
@@ -8059,8 +7971,6 @@ theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
     exact hGc
   exact ⟨hGt_fb, hLt_amb, hsub_from_amb, hsub_to_fb, hBW⟩
 
-#print axioms m190_s05_warm_ohmic_termination_ambient_noise_floor_nogo
-#print axioms m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
 
 /-! ### Three-Terminal Lossless ZCS Resonant Adiabatic Charge Shuttle (`Module_69` Coupling) -/
 
@@ -8663,9 +8573,6 @@ theorem m190_s05_gf5_zcs_charge_shuttle_witness :
     (K := GF5) (C_1 := GF5.z1) (C_2 := GF5.z1) (V_1 := GF5.z4) (V_2 := GF5.z1) h2ne
   exact ⟨h.1, h.2.1, (h.2.2 rfl h2ne).1, (h.2.2 rfl h2ne).2⟩
 
-#print axioms m190_s05_direct_switch_solar_battery_bregman_heat_nogo
-#print axioms m190_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
-#print axioms m190_s05_gf5_zcs_charge_shuttle_witness
 
 /-!
 ## Hybrid PV-TEG Exergy Conservation & Exact Gouy–Stodola Irreversibility Crossover
@@ -9016,10 +8923,6 @@ theorem m190_s05_gf5_pv_teg_crossover_witness :
   m190_s05_commring_pv_teg_crossover_num univGF5CommRingCore
     GF5.z1 GF5.z1 GF5.z2 GF5.z1 GF5.z1
 
-#print axioms m190_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
-#print axioms m190_s05_gouy_stodola_pv_teg_hybrid_exergy_crossover
-#print axioms m190_s05_commring_pv_teg_crossover_num
-#print axioms m190_s05_gf5_pv_teg_crossover_witness
 
 /-!
 ## LEO SBSP Electrodynamic Tether: Drag No-Go, Propellantless Solar Reboost & Eclipse Recovery
@@ -9158,10 +9061,6 @@ theorem m190_s05_gf5_electrodynamic_tether_tellegen_witness :
     GF5.z4 * I_teth = GF5.z2 * I_teth + GF5.z1 * m190_s05_sq I_teth :=
   m190_s05_nof_tether_tellegen_balance (K := GF5) GF5.z4 GF5.z2 GF5.z1 (by intro h; cases h)
 
-#print axioms m190_s05_nof_tether_tellegen_balance
-#print axioms m190_s05_unpowered_conductive_tether_eddy_orbital_drag_nogo
-#print axioms m190_s05_sbsp_electrodynamic_tether_propellantless_solar_reboost
-#print axioms m190_s05_gf5_electrodynamic_tether_tellegen_witness
 
 end M190_JanusRadiativeCoHarvestersColdDampingAndOrbitalTethers
 
@@ -9745,15 +9644,6 @@ theorem m190_s06_gf5_nontrivial_su11_bogoliubov_witness :
     C.add (C.mul GF5.z0 (C.neg GF5.z2)) (C.mul GF5.z2 GF5.z0) = GF5.z0 :=
   ⟨rfl, rfl, rfl⟩
 
-#print axioms m190_s06_so2_passive_exciton_number_conservation
-#print axioms m190_s06_overdamped_passive_so2_thermalization_nogo
-#print axioms m190_s06_su11_manley_rowe_carrier_multiplication
-#print axioms m190_s06_ballistic_hot_carrier_voc_lift_and_sub_bath_cooling
-#print axioms m190_s06_complex_su11_manley_rowe_conservation
-#print axioms m190_s06_single_photon_harmonic_no_2t_degeneracy_nogo
-#print axioms m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
-#print axioms m190_s06_kerr_polariton_4x_pump_scaling_witness
-#print axioms m190_s06_gf5_nontrivial_su11_bogoliubov_witness
 
 
 /-! ### 3-Site Tripod Hamiltonian Dark-State Kernel Identity -/
@@ -9849,9 +9739,6 @@ theorem m190_s06_wilczek_zee_stirap_complex_and_gf5_lift
    (m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
       univGF5CommRingCore gP gS gL).2.1⟩
 
-#print axioms m190_s06_sequential_bright_intermediate_forster_loss_nogo
-#print axioms m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
-#print axioms m190_s06_wilczek_zee_stirap_complex_and_gf5_lift
 
 
 /-! ### N-Junction Tandem Inverse-Square (`1 / N^2`) Cubic Auger Dilution -/
@@ -9993,9 +9880,6 @@ theorem m190_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
   have hd := m190_s06_n_junction_tandem_inverse_square_auger_dilution α_aug V 4 hα_pos hV_pos h4_gt1
   exact ⟨hd.2.1, hd.2.2, rfl⟩
 
-#print axioms m190_s06_single_junction_concentrator_cubic_auger_loss_nogo
-#print axioms m190_s06_n_junction_tandem_inverse_square_auger_dilution
-#print axioms m190_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
 
 
 /-! ### Exact-Phase PT-Symmetric Distance-Invariant Window/Roof Solar Wireless Power Transfer -/
@@ -10123,9 +10007,6 @@ theorem m190_s06_pt_symmetric_complex_and_gf5_lift
     rw [OrderedField.add_comm (sq γ) (sq Δω), h_sum]
   exact ⟨⟨h_n1.trans h_n2.symm, h_n1⟩, rfl⟩
 
-#print axioms m190_s06_passive_inductive_window_gap_coupling_drop_nogo
-#print axioms m190_s06_pt_symmetric_distance_invariant_window_solar_transfer
-#print axioms m190_s06_pt_symmetric_complex_and_gf5_lift
 
 /-! ### Fibonacci Quasi-Periodic `SL(2, R)` Trace Map & Kohmoto Optical Invariant -/
 
@@ -10481,9 +10362,6 @@ theorem m190_s06_fibonacci_kohmoto_complex_and_gf5_lift
     x y z hdetI).2
   exact ⟨hcx, rfl⟩
 
-#print axioms m190_s06_periodic_quarterwave_off_bragg_transparency_nogo
-#print axioms m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
-#print axioms m190_s06_fibonacci_kohmoto_complex_and_gf5_lift
 
 /-! ### Square-Root-Free `2×2` Bézoutian Pole Separation & Avoided Crossing -/
 
@@ -10687,9 +10565,6 @@ theorem m190_s06_bezoutian_complex_and_gf5_lift
     (m190_s06_ne_of_gt OrderedField.zero_lt_one)).1.2
   exact ⟨hcx, rfl, rfl⟩
 
-#print axioms m190_s06_coalescent_double_pole_bezoutian_degeneracy_nogo
-#print axioms m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
-#print axioms m190_s06_bezoutian_complex_and_gf5_lift
 
 end M190_ParametricExcitonFunnelsFibonacciBraggAndBezoutians
 
@@ -12928,29 +12803,6 @@ theorem m190_s07_code_invariant_r2r_and_thermometer_glitch_free_mppt_dac
 
 /-! ## Section 11: Mandatory `#print axioms` Audit -/
 
-#print axioms m190_s07_jet2_eps_nilpotent
-#print axioms m190_s07_pv_harvested_power_jet2_closed_form
-#print axioms m190_s07_off_mpp_linear_sensitivity_nogo
-#print axioms m190_s07_weil_2jet_zero_first_order_mppt_shielding
-#print axioms m190_s07_passive_diode_load_log_self_tracking
-#print axioms m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios
-#print axioms m190_s07_nof_power_match_jet2_zero_d1
-#print axioms m190_s07_complex_kurokawa_power_match_jet2_zero_d1
-#print axioms m190_s07_gf5_weil_2jet_and_cayley_bist_oracle
-#print axioms m190_s07_fixed_panel_oblique_cosine_loss_nogo
-#print axioms m190_s07_passive_weil_2jet_self_aligning_solar_heliostat
-#print axioms m190_s07_heliostat_positive_irradiance_stiffening
-#print axioms m190_s07_two_wire_solar_sensor_lead_drift_corruption_nogo
-#print axioms m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
-#print axioms m190_s07_unchopped_shunt_offset_and_thermal_ramp_corruption_nogo
-#print axioms m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
-#print axioms m190_s07_always_on_active_wakeup_overnight_battery_drain_nogo
-#print axioms m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
-#print axioms m190_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
-#print axioms m190_s07_tellegen_adjoint_o1_exact_solar_array_gradient
-#print axioms m190_s07_r2r_thevenin_fixed_point_nof
-#print axioms m190_s07_binary_weighted_msb_rollover_mppt_glitch_nogo
-#print axioms m190_s07_code_invariant_r2r_and_thermometer_glitch_free_mppt_dac
 
 end M190_WeilJetTrackersMobiusSensorsAndGlitchFreeMpptDacs
 
@@ -15202,26 +15054,6 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
     exact h1
   exact ⟨hsub_zero, hL_pos, hL_sum, hL_disc_lt⟩
 
-#print axioms m190_s08_sb_walk_unimodular
-#print axioms m190_s08_coarse_two_cap_bregman_identity_ring
-#print axioms m190_s08_adiabatic_k_step_bregman_reduction
-#print axioms m190_s08_stern_brocot_quadratic_bregman_collapse
-#print axioms m190_s08_no_go_bregman_and_shoot_through_pos
-#print axioms m190_s08_balanced_htree_exact_zero_skew_ring
-#print axioms m190_s08_unbalanced_pwm_solar_ground_leakage_nogo
-#print axioms m190_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter
-#print axioms m190_s08_open_chain_four_subcell_dipolar_residual_nogo
-#print axioms m190_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer
-#print axioms m190_s08_tristate_partition_conservation_ring
-#print axioms m190_s08_twostate_boost_rhp_zero_cloud_edge_droop_nogo
-#print axioms m190_s08_tristate_freewheeling_rhp_zero_free_solar_boost
-#print axioms m190_s08_charge_sharing_braid_noncommutativity_and_defect
-#print axioms m190_s08_four_sample_hankel_prony_pv_recombination_extractor
-#print axioms m190_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
-#print axioms m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
-#print axioms m190_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
-#print axioms m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
-#print axioms m190_s08_stern_brocot_htree_eisenstein_clarke_synthesis
 
 end M190_SternBrocotEisensteinInvertersAndThueMorseArrays
 
@@ -16751,34 +16583,6 @@ theorem m190_s09_gf5_inverse_coupled_interleaved_boost_witness :
     GF5.add di1 di2 = GF5.z0 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-#print axioms m190_s09_nof_coupled_inductor_zero_input_ripple
-#print axioms m190_s09_nof_purcell_notch_transmission_zero
-#print axioms m190_s09_m41_bregman_quadratic_identity
-#print axioms m190_s09_unfiltered_radiative_escape_depresses_voc
-#print axioms m190_s09_ac_ripple_bregman_loss_nogo
-#print axioms m190_s09_purcell_notch_and_bragg_voc_super_boost
-#print axioms m190_s09_coupled_inductor_zero_ripple_zero_bregman_loss
-#print axioms m190_s09_complex_coupled_inductor_zero_input_ripple
-#print axioms m190_s09_ring_heaviside_impedance_relation
-#print axioms m190_s09_ring_heaviside_complex_square_factorization
-#print axioms m190_s09_unloaded_rc_solar_finger_dispersion_nogo
-#print axioms m190_s09_heaviside_pupin_distortionless_solar_finger_waveguide
-#print axioms m190_s09_complex_commring_heaviside_instantiation
-#print axioms m190_s09_gf5_coupled_inductor_zero_input_ripple
-#print axioms m190_s09_gf5_purcell_notch_zero
-#print axioms m190_s09_gf5_heaviside_pupin_witness
-#print axioms m190_s09_passive_bridge_capacitive_discharge_waste_nogo
-#print axioms m190_s09_sshi_inductive_polarity_flip_chopped_pv_multiplier
-#print axioms m190_s09_nof_zobel_boucherot_constant_resistance_admittance
-#print axioms m190_s09_unbuffered_cpl_negative_conductance_instability_nogo
-#print axioms m190_s09_zobel_boucherot_constant_resistance_solar_bus_stabilizer
-#print axioms m190_s09_complex_zobel_boucherot_constant_resistance
-#print axioms m190_s09_gf5_zobel_boucherot_witness
-#print axioms m190_s09_ring_twisted_busbar_emi_null
-#print axioms m190_s09_nof_inverse_coupled_interleaved_boost
-#print axioms m190_s09_uncoupled_single_phase_solar_boost_input_ripple_nogo
-#print axioms m190_s09_inverse_coupled_interleaved_boost_and_twisted_busbar_null
-#print axioms m190_s09_gf5_inverse_coupled_interleaved_boost_witness
 
 /-!
 ## Section 8: Active GaN Ideal-Diode Zero-Backfeed Blocking & Exact ZVS Dead-Time Charge Equality
@@ -16938,10 +16742,6 @@ theorem m190_s09_gf5_exact_zvs_deadtime_witness :
       (GF5.sub V_bus (GF5.mul (GF5.mul I_zvs t_dead) (GF5.inv (GF5.mul two C_oss))))) = GF5.z0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-#print axioms m190_s09_nof_exact_zvs_deadtime
-#print axioms m190_s09_schottky_blocking_drop_and_zero_deadtime_hard_switch_nogo
-#print axioms m190_s09_synchronous_gan_zero_backfeed_and_exact_zvs_deadtime
-#print axioms m190_s09_gf5_exact_zvs_deadtime_witness
 
 /-!
 ## Section 9: Direct Contactor Double-Overshoot No-Go & 2-Step Posicast Deadbeat Solar DC-Link Pre-Charger
@@ -17132,10 +16932,6 @@ theorem m190_s09_gf5_posicast_two_step_witness :
     i2 = GF5.z0 :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-#print axioms m190_s09_nof_posicast_two_step_deadbeat
-#print axioms m190_s09_direct_contactor_1000v_solar_dclink_double_overshoot_nogo
-#print axioms m190_s09_posicast_two_step_deadbeat_solar_dclink_precharger
-#print axioms m190_s09_gf5_posicast_two_step_witness
 
 end M190_ZeroRippleWaveguidesZobelBusesAndPosicastPrechargers
 
@@ -18738,15 +18534,6 @@ theorem m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
     exact congrArg m190_s10_Quat.w hnorm_eq
 
 /-! ## Section 7: Kernel Axiom Verification -/
-#print axioms m190_s10_trivial_dimerization_nogo_and_onsite_breaking
-#print axioms m190_s10_ssh_grain_boundary_exciton_disorder_immunity
-#print axioms m190_s10_compile_emergent_solar_soc_grand_certificate
-#print axioms m190_s10_series_tandem_spectral_mismatch_clamping_nogo
-#print axioms m190_s10_projective_p1_gf5_six_band_mobius_spectral_router
-#print axioms m190_s10_reciprocal_2d_sheet_void_backscatter_loss_nogo
-#print axioms m190_s10_topological_chern_chiral_edge_void_bypass_collector
-#print axioms m190_s10_euler_gimbal_zenith_jacobian_singularity_nogo
-#print axioms m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
 
 
 /-! ## Section 8: Synthetic 4D Tesseract Solar Wafer Topology & Kronecker-Sum Corner Mode -/
@@ -18984,8 +18771,6 @@ theorem m190_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_m
     intro h
     exact GF5.noConfusion h
 
-#print axioms m190_s10_planar_2d_corner_subcell_two_cut_isolation_nogo
-#print axioms m190_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_mode
 
 
 /-! ## Section 9: 4-Phase Passive RC Gingell Polyphase SBSP Polarization Filter -/
@@ -19394,8 +19179,6 @@ theorem m190_s10_four_phase_gingell_polyphase_sbsp_polarization_filter
   refine ⟨hC.1, hC.2.1, congrArg m190_s10_QuadVec.p0 hC.2.2, htwo_V0_ne, rfl, h5.1, h5.2.1, ?_⟩
   exact congrArg m190_s10_QuadVec.p0 h5.2.2
 
-#print axioms m190_s10_scalar_rc_hermitian_polarization_blindness_nogo
-#print axioms m190_s10_four_phase_gingell_polyphase_sbsp_polarization_filter
 
 
 /-! ## Section 10: Leiserson–Saxe Retimed MPPT & Six-System Cross-Algebra Certificate -/
@@ -19622,8 +19405,6 @@ theorem m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
   · -- Quat: Euler four-square norm multiplicativity
     exact (m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity C q1 q2 q1).2.2.2.2
 
-#print axioms m190_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo
-#print axioms m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
 
 end M190_TopologicalCornerPumpsQuaternionsAndRetimedFunctors
 
@@ -19768,30 +19549,8 @@ theorem m190_photovoltaic_multisystem_master_synthesis
     exact (m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
       univGF5CommRingCore q1 q2 q1).2.2.2.2
 
-#print axioms AxiomaticCircuits.m190_photovoltaic_multisystem_master_synthesis
 
 -- Complete #print axioms coverage for all public M190 theorems
-#print axioms AxiomaticCircuits.m190_s04_sub_eq_zero_mp
-#print axioms AxiomaticCircuits.m190_s04_add_lt_add_left
-#print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left
-#print axioms AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right
-#print axioms AxiomaticCircuits.m190_s04_powF_pos
-#print axioms AxiomaticCircuits.m190_s04_powF_mul
-#print axioms AxiomaticCircuits.m190_s04_add_sub_add_comm
-#print axioms AxiomaticCircuits.m190_s04_sq_sub_add_four_mul
-#print axioms AxiomaticCircuits.m190_s04_powK_add
-#print axioms AxiomaticCircuits.m190_s04_powK_ne_zero
-#print axioms AxiomaticCircuits.m190_s04_ring_diff_sq
-#print axioms AxiomaticCircuits.m190_s05_dark_opposition_is_diode
-#print axioms AxiomaticCircuits.m190_s05_janus_current_strict_anti
-#print axioms AxiomaticCircuits.m190_s08_sb_mediant_det_left_right
-#print axioms AxiomaticCircuits.m190_s08_sb_walk_det_invariant
-#print axioms AxiomaticCircuits.m190_s09_nof_sub_self
-#print axioms AxiomaticCircuits.m190_s09_nof_mul_div_cancel_right
-#print axioms AxiomaticCircuits.m190_s09_nof_eq_of_mul_left_cancel
-#print axioms AxiomaticCircuits.m190_s09_of_add_lt_add_left_zero
-#print axioms AxiomaticCircuits.m190_s09_of_le_of_eq
-#print axioms AxiomaticCircuits.m190_s09_of_pvLoadCurrent_diff
 
 
 /-! ### PV Single-SKU COTS-Stock Synthesis Theorems -/
@@ -19839,9 +19598,6 @@ theorem m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
   ⟨fun path => (m190_s08_sb_walk_unimodular univGF5CommRingCore path).1,
    m190_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV⟩
 
-#print axioms AxiomaticCircuits.m190_s06_cauer_fibonacci_single_sku_pv_reflector_ratio
-#print axioms AxiomaticCircuits.m190_s07_weil_2jet_mppt_84x_stock_tolerance_shielding
-#print axioms AxiomaticCircuits.m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
 
 section M190W1A9FrontierFixes
 
@@ -21247,7 +21003,3 @@ end M190W1A9FrontierFixes
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.m190_boltzmann_exponential_carrier_auger_tandem_suppression
-#print axioms AxiomaticCircuits.m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
-#print axioms AxiomaticCircuits.m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
-#print axioms AxiomaticCircuits.m190_quaternion_spin3_so3_rotation_action

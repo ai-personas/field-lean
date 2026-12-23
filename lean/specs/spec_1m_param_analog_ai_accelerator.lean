@@ -325,8 +325,3 @@ theorem analog_ai_guard_ring_offset_leakage_bound
 
 end AxiomaticCircuits
 
-#print axioms AxiomaticCircuits.spec_1m_param_analog_ai_consistency_certificate
-#print axioms AxiomaticCircuits.spec_1m_param_analog_ai_m187_foundry_signoff
-#print axioms AxiomaticCircuits.analog_ai_kirchhoff_mvm_bilinear_and_diff_weight
-#print axioms AxiomaticCircuits.analog_ai_wire_irdrop_prewarp_parametric_exact
-#print axioms AxiomaticCircuits.analog_ai_guard_ring_offset_leakage_bound

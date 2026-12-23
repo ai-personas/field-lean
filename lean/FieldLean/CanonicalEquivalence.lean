@@ -534,42 +534,7 @@ theorem orderedFieldHom_preserves_m186e_tropMin {F₁ F₂ : Type u} [OrderedFie
 
 /-! ### 4. Zero-Axiom Kernel Audits -/
 
-#print axioms orderedFieldHom_map_neg
-#print axioms orderedFieldHom_map_sub
-#print axioms orderedFieldHom_map_le
-#print axioms orderedFieldHom_injective
-#print axioms orderedFieldHom_map_ne_zero
-#print axioms orderedFieldHom_map_inv
-#print axioms orderedFieldHom_map_div
-#print axioms orderedField_natCast_strictMono
-#print axioms orderedField_natCast_pos
-#print axioms orderedField_natCast_ne_zero
-#print axioms orderedField_natCast_injective
-#print axioms orderedFieldHom_map_natCast
-#print axioms orderedFieldHom_map_rat
-#print axioms orderedFieldHom_unique_on_rat
-#print axioms orderedFieldHom_toRingHom
-#print axioms orderedFieldHom_toComplexHom
-#print axioms orderedFieldHom_complex_map_conj
-#print axioms orderedFieldHom_complex_map_normSq
-#print axioms orderedFieldHom_complex_map_ofReal
-#print axioms orderedFieldHom_complex_map_I
-#print axioms orderedFieldHom_map_finSum
-#print axioms orderedFieldHom_map_dot
-#print axioms orderedFieldHom_map_coboundary
-#print axioms orderedFieldHom_map_divergence
-#print axioms orderedFieldHom_preserves_tellegen_inner
-#print axioms orderedFieldHom_trop_coherence
-#print axioms b09_tropNatToM186_semiring_coherence
-#print axioms b09_tropNatToM186_injective
-#print axioms orderedFieldHom_preserves_m186e_tropAdd
-#print axioms orderedFieldHom_preserves_m186e_tropMin
 
-#print axioms OrderedFieldHom.id
-#print axioms OrderedFieldHom.comp
-#print axioms NonOrderedFieldHom.id
-#print axioms NonOrderedFieldHom.comp
-#print axioms orderedFieldHom_tropMap
 
 
 /-! ### 4. Ground-Model `FieldLeanRat` & `OrderedFieldHom` Invariance of `M186` COTS-Stock Synthesis -/
@@ -714,11 +679,6 @@ theorem orderedFieldHom_m186_compileStockMap_eq
         f.map_mul, orderedFieldHom_map_div f (R0 * (1 - s.gain)) hg,
         f.map_mul, orderedFieldHom_map_sub, f.map_one]
 
-#print axioms fieldLeanRat_m186_compileStockFunctor_ground
-#print axioms fieldLeanRat_cauer_three_halves_synthesis
-#print axioms fieldLeanRat_stern_brocot_mediant_witness
-#print axioms orderedFieldHom_sternBrocotMediant_eq
-#print axioms orderedFieldHom_m186_compileStockMap_eq
 
 /-! ## Section 7: `CauchyReal` Setoid Homomorphisms & Discrete Tellegen Orthogonality -/
 

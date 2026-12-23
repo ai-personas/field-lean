@@ -303,10 +303,5 @@ theorem cross04_master_synthesis
     (lift08_omni_master_kcl_and_tellegen_balance_ring JK SK).1
   exact ⟨h1, h2, ⟨hD.2.2.1, hD.2.2.2.2.2.2⟩, ⟨h4.1.1, hM, hT⟩⟩
 
-#print axioms AxiomaticCircuits.cross04_jet2_quat_to_4d_clifford_and_chiral_protection
-#print axioms AxiomaticCircuits.cross04_gf5_jet2_hypercone_nilpotent_splitting
-#print axioms AxiomaticCircuits.cross04_ssh_grain_boundary_jet2_disorder_immunity
-#print axioms AxiomaticCircuits.cross04_ssh_exciton_coupled_lift08_mosfet_uqetm_jet2_balance
-#print axioms AxiomaticCircuits.cross04_master_synthesis
 
 end AxiomaticCircuits

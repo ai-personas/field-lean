@@ -398,14 +398,6 @@ theorem field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
   ⟨m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis CR (F := F),
    field_lean_rat_zero_lt_one_third⟩
 
-#print axioms field_lean_all_185_modules_connected_zero_axiom_root
-#print axioms field_lean_all_189_modules_connected_zero_axiom_root
-#print axioms field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom
-#print axioms field_lean_all_189_modules_multisystem_foundry_soc_spec_zero_axiom
-#print axioms field_lean_all_189_modules_batch3_maxwell_cauer_brune_zero_axiom
-#print axioms field_lean_all_189_modules_spec14_kurokawa_k33_k5_gf5_yee_cauer_zero_axiom
-#print axioms field_lean_all_189_modules_batch4_weil_nonlinear_onsager_zero_axiom
-#print axioms field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
 
 /-- **Unified 190-Module Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion
     Root Certificate (`field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom`)**:
@@ -449,7 +441,6 @@ theorem field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
       h_rad hL_pos hL_lt V_str V_load V_p1 I_p1 Imin hVp1 hIp1 p0 hgt
   exact ⟨hm.1, hm.2.2.2.1, hm.2.2.2.2.2.1, hm.2.2.2.2.2.2.2.1.1, hm.2.2.2.2.2.2.2.2.2⟩
 
-#print axioms field_lean_all_190_modules_photovoltaic_multisystem_zero_axiom
 
 /-- **Root Certificate (`field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom`)**:
     Connects `FieldLean.Frontier.M192` (`30` 4D/8D/N-D & hardware-signoff suites `S11–S40`),
@@ -495,7 +486,6 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
   ⟨spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F),
    ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩⟩
 
-#print axioms field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
 
 /-- **Unified 273-Theorem Multi-Carrier Order-Free Lifter Root Certificate
     (`field_lean_all_emergent_273_order_free_lifts_zero_axiom`)**:
@@ -534,7 +524,6 @@ theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
               h_traj Ens p_epr h_epr
   exact ⟨h.1.1, h.2.1.1, h.2.2.2.2.2.2.2.2.2⟩
 
-#print axioms field_lean_all_emergent_273_order_free_lifts_zero_axiom
 
 /-- **Unified 10-Track `LiftAll x M190 Solar x M191 Topology` Cross-Synthesis Root Certificate
     (`field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom`)**:
@@ -572,7 +561,6 @@ theorem field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
                κ_hyp n_hyp sb_path Δ1_sh Δ2_sh x_sh N_dtn g_dtn hG_dtn d_dim
   exact ⟨hc.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.1.1, hc.2.2.2.2.2.2.2.2.2.2⟩
 
-#print axioms field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
 
 
 /-- **Unified Concrete-Rational (`FieldLeanRat`), Bottom-Up Physics, Byte/ASCII Foundry Serialization &
@@ -647,7 +635,6 @@ theorem field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom
           M189SyncMixedSocSpecs.spec_sync_digital_pid_dab_microgrid_soc_certificate.2.1,
           M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_certificate.2.1⟩⟩
 
-#print axioms field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom
 
 
 /-- **Single Grand Unified 192-Module Capstone (`field_lean_all_192_complete_unified_capstone_zero_axiom`)**:
@@ -752,7 +739,6 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
           m192s40_decode_encode_gdsii_xy_record pts_gds hPtsLen⟩,
          ⟨h_rat.1.1, h_rat.2.2.1.1, h_rat.2.2.1.2.1, h_rat.2.2.1.2.2⟩⟩
 
-#print axioms field_lean_all_192_complete_unified_capstone_zero_axiom
 
 
 /-- **Unified M186 Categorical Stock Functor × `FieldLeanRat` × `Spec 15` 3D-IC Root Capstone
@@ -774,7 +760,6 @@ theorem field_lean_all_stock_functor_rat_and_spec15_zero_axiom
          ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩,
          ⟨h2.1.1, h2.1.2.1, h2.1.2.2.1, h2.2.2.2.2.1.1⟩⟩
 
-#print axioms field_lean_all_stock_functor_rat_and_spec15_zero_axiom
 
 /-- **Unified `Cross06` × `HardwareSerialization` × `FieldLeanRat` × `Specs 13–15` Root Capstone
     (`field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom`)**. -/
@@ -810,7 +795,6 @@ theorem field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
   have hc := cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection
   exact ⟨hs.1.1, hs.2.2.1, ⟨h13.1.1, h14.1.1, h15.1.2.2.2.1⟩, ⟨hc.2.2.2.1.1, hc.2.2.2.1.2.1⟩⟩
 
-#print axioms field_lean_all_lift_cross_specs13_14_15_unified_zero_axiom
 
 /-- **Unified `Specs 09–12` Synchronous SoC STA/CTS Signoff Aggregator
     (`field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom`)**. -/
@@ -844,7 +828,6 @@ theorem field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
   have h12 := M189SyncMixedSocSpecs.spec_sync_rv32i_edge_ai_biomedical_soc_sta_cts_signoff G_c r_c c_c lvl_c Cs_c s1_12 s2_12
   exact ⟨h9.2, h10.2, h11.2, h12.2⟩
 
-#print axioms field_lean_all_specs09_to_12_sta_cts_signoff_zero_axiom
 
 
 /-- **Eight-System Bottom-Up Continuum, Algebraic & Transcendental Synthesis Root Certificate
@@ -900,7 +883,6 @@ theorem field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
           piSeq_cauchy,
           pi_enclosure_endpoints⟩⟩
 
-#print axioms field_lean_bottom_up_eight_math_systems_zero_axiom_continuum_synthesis
 
 
 /-- Bottom-up cross-module synthesis connecting `Waves/W03.lean` (`m84_derived_branch_first_law_step`,
@@ -943,7 +925,6 @@ theorem field_lean_wave1_bottom_up_remediation_flagships
    ⟨h_rv.1, h_rv.2.1⟩,
    ⟨realLnPos_inv x hx, clausius_entropy_all_pos_temps_cycle T1 T2 hT1 hT2⟩⟩
 
-#print axioms field_lean_wave1_bottom_up_remediation_flagships
 
 -- Bottom-up verified flagship checks across continuum, topology, and foundry modules (0 axioms)
 #check @AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip

@@ -975,13 +975,6 @@ theorem lift08_slice08_master_multicarrier_synthesis
   have h4 := lift08_gf5_and_jet2_gf5_multiphysics_witnesses.1.2
   exact ⟨⟨h1, h2⟩, ⟨h3.1.2.1, h3.2.2.1, h3.2.2.2⟩, h4⟩
 
-#print axioms AxiomaticCircuits.lift08_mosfet_gate_pin_power_decomp
-#print axioms AxiomaticCircuits.lift08_cetm_electromagnetic_subsystem_balance_ring
-#print axioms AxiomaticCircuits.lift08_uqetm_projections_and_quantum_coupling_ring
-#print axioms AxiomaticCircuits.lift08_omni_master_kcl_and_tellegen_balance_ring
-#print axioms AxiomaticCircuits.lift08_weil_2jet_mosfet_and_qetm_sensitivity
-#print axioms AxiomaticCircuits.lift08_gf5_and_jet2_gf5_multiphysics_witnesses
-#print axioms AxiomaticCircuits.lift08_slice08_master_multicarrier_synthesis
 
 
 /-- **Lift08 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -1001,6 +994,5 @@ theorem lift08_orderedField_bridge_and_duality_transfer
    lift08_mosfet_gate_pin_power_decomp univGF5CommRingCore gvG gvD gvS giDS,
    lift08_mosfet_gate_pin_power_decomp (univNoFToCommRingCore (ComplexExt F)) zvG zvD zvS ziDS⟩
 
-#print axioms AxiomaticCircuits.lift08_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

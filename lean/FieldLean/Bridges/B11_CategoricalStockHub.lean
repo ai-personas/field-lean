@@ -165,16 +165,6 @@ theorem b11_m51_rectifier_bridge_conservation
    m51_complete_square_num V_ac V_out,
    m51_bridge_divergence_zero pol i_dc⟩
 
-#print axioms b11_cots_stock_faithful_embedding
-#print axioms b11_m167_chiral_heat_and_m186_stock_embedding
-#print axioms b11_m167_isothermal_and_m186_stern_brocot_stock
-#print axioms b11_m190_m186_s07_tolerance_shielding_84x_44x_exact
-#print axioms b11_m190_m186_s09_posicast_deadbeat_and_adiabatic_compression
-#print axioms b11_m190_m186_s08_bregman_adiabatic_and_sb_unimodular
-#print axioms b11_m190_m186_s06_kohmoto_and_cauer_fibonacci_single_sku
-#print axioms b11_field_lean_rat_m186_concrete_cauer_stock_eval
-#print axioms b11_universal_traced_rel_and_stock_catalog_witness
-#print axioms b11_m51_rectifier_bridge_conservation
 
 /-! ## Wave 5 Non-Trivial Hochschild `H²(ℚ[ε]/(ε²), ℚ)` Witness -/
 namespace HochschildH2Witness
@@ -435,9 +425,6 @@ theorem b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid :
   rw [sub_eq_add_neg]
   exact h
 
-#print axioms truncCubic_is_2cocycle
-#print axioms truncCubic_not_2coboundary
-#print axioms b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid
 
 
 /-! ## Cross-Wave & Frontier Ground-Model Integration Bridges -/
@@ -735,24 +722,5 @@ theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
    rfl,
    rfl⟩
 
-#print axioms b11_w01_thomson_kelvin_yee_cross_bridge
-#print axioms b11_w02a_wave_passivity_exergy_foster_cross_bridge
-#print axioms b11_w02a_wye_bregman_telegrapher_cross_bridge
-#print axioms b11_w02_clarke_coboundary_precharge_shuttle_cross_bridge
-#print axioms b11_w02_efuse_tomography_core_choke_cross_bridge
-#print axioms b11_w03a_fibonacci_zvs_circulator_peltier_cross_bridge
-#print axioms b11_w03a_ensemble_ladder_reactance_abcd_correlator_cross_bridge
-#print axioms b11_w03_metamaterial_ising_tether_ssh_clock_cross_bridge
-#print axioms b11_w03_logic_hypercube_zeropi_valve_fractal_cross_bridge
-#print axioms b11_w04a_hygro_ohmic_elastance_carnot_dielectric_cross_bridge
-#print axioms b11_w04_kron_phasor_laplacian_anisotropy_parallelogram_cross_bridge
-#print axioms b11_w05a_hadamard_rhombus_gkp_bogoliubov_braid_cauer_cross_bridge
-#print axioms b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
-#print axioms b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
-#print axioms b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridge
-#print axioms b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
-#print axioms b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
-#print axioms b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
-#print axioms b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
 
 end AxiomaticCircuits

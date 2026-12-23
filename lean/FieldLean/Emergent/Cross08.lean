@@ -676,10 +676,5 @@ theorem cross08_master_synthesis
          ⟨(lift08_omni_master_kcl_and_tellegen_balance_ring J5 S_omni).1,
           lift07_grand_unified_ed_jet2_conservation univGF5CommRingCore S_ed⟩⟩
 
-#print axioms AxiomaticCircuits.cross08_weil_2jet_sheaf_tellegen_laplacian_and_bianchi
-#print axioms AxiomaticCircuits.cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
-#print axioms AxiomaticCircuits.cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter
-#print axioms AxiomaticCircuits.cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2
-#print axioms AxiomaticCircuits.cross08_master_synthesis
 
 end AxiomaticCircuits

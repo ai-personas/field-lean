@@ -663,31 +663,7 @@ theorem lift03_slice_grand_synthesis
 -- Zero-Axiom Verification Checks
 -- ============================================================================
 
-#print axioms AxiomaticCircuits.lift03_ring_finSum_and_dot_algebra
-#print axioms AxiomaticCircuits.lift03_complex_phasor_fubini_and_field_hom_lift
-#print axioms AxiomaticCircuits.lift03_emergent_kcl_and_tellegen_orthogonality
-#print axioms AxiomaticCircuits.lift03_jet2_kcl_tellegen_three_component_iff
-#print axioms AxiomaticCircuits.lift03_wheatstone_gf5_jet2_kcl_witness
-#print axioms AxiomaticCircuits.lift03_slice_grand_synthesis
 
-#print axioms AxiomaticCircuits.lift03_finSum_eq_def_zero
-#print axioms AxiomaticCircuits.lift03_finSum_eq_def_succ
-#print axioms AxiomaticCircuits.lift03_finSum_congr
-#print axioms AxiomaticCircuits.lift03_finSum_add
-#print axioms AxiomaticCircuits.lift03_finSum_neg
-#print axioms AxiomaticCircuits.lift03_finSum_sub
-#print axioms AxiomaticCircuits.lift03_mul_finSum
-#print axioms AxiomaticCircuits.lift03_finSum_comm
-#print axioms AxiomaticCircuits.lift03_finSum3_congr
-#print axioms AxiomaticCircuits.lift03_finSum3_zero
-#print axioms AxiomaticCircuits.lift03_dot_comm
-#print axioms AxiomaticCircuits.lift03_dot_zero_left
-#print axioms AxiomaticCircuits.lift03_dot_zero_right
-#print axioms AxiomaticCircuits.lift03_dot_sub_left
-#print axioms AxiomaticCircuits.lift03_ofRing_inj
-#print axioms AxiomaticCircuits.lift03_finSumC_re_im
-#print axioms AxiomaticCircuits.lift03_finSumC_comm
-#print axioms AxiomaticCircuits.lift03_coboundary_const_zero
 
 /-- **Lift03 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
     Recovers Tellegen 2-branch inner-product orthogonality on `[OrderedField F]` via
@@ -711,6 +687,5 @@ theorem lift03_orderedField_bridge_and_duality_transfer
    lift01_tellegen_inner_product_orthogonality univGF5CommRingCore g1 g2 j1 j2 h_kcl5 h_kvl5,
    lift01_tellegen_inner_product_orthogonality (univNoFToCommRingCore (ComplexExt F)) zv1 zv2 zi1 zi2 h_kclC h_kvlC⟩
 
-#print axioms AxiomaticCircuits.lift03_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

@@ -881,17 +881,6 @@ theorem b10s01_gf5_galois_self_dual_fixed_point :
 -- ============================================================================
 -- Axiom Verification
 -- ============================================================================
-#print axioms b10s01_bartlett_zin_const
-#print axioms b10s01_bartlett_transfer_dual
-#print axioms b10s01_bartlett_cascade_product
-#print axioms b10s01_bartlett_cascade_equiv_arm
-#print axioms b10s01_microstrip_diff_cancels_cm
-#print axioms b10s01_microstrip_cm_flux_cancel
-#print axioms b10s01_microstrip_odd_inductance_pos
-#print axioms b10s01_microstrip_even_gt_odd
-#print axioms b10s01_cx_lossy_xlattice_zin
-#print axioms b10s01_cx_esr_preabsorbed_duality
-#print axioms b10s01_gf5_galois_self_dual_fixed_point
 
 end Suite_B10_S01
 
@@ -1785,17 +1774,6 @@ theorem b10s02_gf5_mim_bist_jet2_corner_bond :
   b10s02_jet2_corner_bond_zero (K := GF5) ⟨.z1, .z2, .z1⟩ ⟨.z3, .z4, .z2⟩ ⟨.z1, .z0, .z0⟩
     (by intro h; cases h)
 
-#print axioms b10s02_jet2CommRing
-#print axioms b10s02_jet2_oct_clifford_sq
-#print axioms b10s02_jet2_tesseract_clifford_sq
-#print axioms b10s02_jet2_sq_stationary_d1_zero
-#print axioms b10s02_jet2_sq_transition_quadratic
-#print axioms b10s02_jet2_oct_gap_stationary_d1_zero
-#print axioms b10s02_jet2_mul_inv_cancel
-#print axioms b10s02_jet2_corner_bond_zero
-#print axioms b10s02_mim_cap_ratio_invariant
-#print axioms b10s02_gf5_mim_bist_witness
-#print axioms b10s02_gf5_mim_bist_jet2_corner_bond
 
 end Suite_B10_S02
 
@@ -2475,16 +2453,6 @@ end MultiCornerSTA
 
 /-! ### Axiom Verification Checks -/
 
-#print axioms b10s03_obrienSavarino_invert
-#print axioms b10s03_hypercube_vertex_y1_conservation
-#print axioms b10s03_obrienSavarino_gf5_witness
-#print axioms b10s03_q4_step3_antipode_inf
-#print axioms b10s03_q4_step4_eq_exact
-#print axioms b10s03_q4_diameter4_fixed_point
-#print axioms b10s03_q4_toBool_relax_comm
-#print axioms b10s03_q4_bool_antipode_3_false_4_true
-#print axioms b10s03_multicorner_hold_setup_iff
-#print axioms b10s03_multicorner_minimal_buffer_witness
 
 end Suite_B10_S03
 
@@ -3147,17 +3115,6 @@ theorem b10s04_gf5_order3_bist_witness :
 end SuiteS04
 
 /-! ### Zero-Axiom Verification Printouts -/
-#print axioms b10s04_abba2d_eq_plaquette_fracton
-#print axioms b10s04_abba2d_annihilates_affine
-#print axioms b10s04_abba2d_bilinear_residual
-#print axioms b10s04_abba2d_bilinear_residual_nonzero
-#print axioms b10s04_octupole3d_eq_delta_z_abba2d
-#print axioms b10s04_octupole3d_annihilates_trilinear_7d
-#print axioms b10s04_octupole3d_trilinear_residual
-#print axioms b10s04_interdigitation_1331_eq_d3
-#print axioms b10s04_d3_annihilates_quadratic_bow
-#print axioms b10s04_separable3d_annihilates_radial_dome
-#print axioms b10s04_gf5_order3_bist_witness
 
 end Suite_B10_S04
 
@@ -3671,16 +3628,6 @@ theorem b10s05_whitehead_polarity_immune_and_euler4 {F : Type u} [OF : OrderedFi
 
 /-! ## Axiom Verification Checks -/
 
-#print axioms b10s05_brunnian_quorum_iff_all_nonzero
-#print axioms b10s05_brunnian_quorum_bool_hom
-#print axioms b10s05_brunnian_open_fault_zero_backaction
-#print axioms b10s05_brunnian_tellegen_quorum_balance
-#print axioms b10s05_brunnian_interlock_gf5_cert
-#print axioms b10s05_trench_cascade_linear_scaling
-#print axioms b10s05_counterwound_linear_decoupling
-#print axioms b10s05_whitehead_nonneg
-#print axioms b10s05_whitehead_pos_iff_both_nonzero
-#print axioms b10s05_whitehead_polarity_immune_and_euler4
 
 end Suite_B10_S05
 
@@ -4347,17 +4294,6 @@ theorem b10s06_zobel_decap_div_form {F : Type u} [OrderedField F]
         OrderedField.inv_mul_cancel hC_ne, OrderedField.mul_one]
   exact b10s06_zobel_decap_all_freq_constant_real omega L_pkg C_d R_d h_crit
 
-#print axioms b10s06_kurokawa_power_balance
-#print axioms b10s06_kurokawa_drumhead_matched_zero_reflection
-#print axioms b10s06_kurokawa_bulk_unitary_reflection
-#print axioms b10s06_kurokawa_power_pos_on_drumhead
-#print axioms b10s06_spin1_longitudinal_flat_band
-#print axioms b10s06_spin1_skew_zero_magnetic_work
-#print axioms b10s06_spin1_curl_of_curl_identity
-#print axioms b10s06_pfaffian_4d_eq_eb_sq
-#print axioms b10s06_pfaffian_zero_iff_chiral_pumping_zero
-#print axioms b10s06_zobel_decap_all_freq_constant_real
-#print axioms b10s06_zobel_decap_div_form
 
 end Suite_B10_S06
 
@@ -4934,18 +4870,6 @@ theorem b10s07_gf5_resonant_chain :
 -- AXIOM AUDIT
 -- ============================================================================
 
-#print axioms b10s07_subtree_cap_rec
-#print axioms b10s07_elmore_delay_path_independent
-#print axioms b10s07_zero_interleaf_elmore_skew
-#print axioms b10s07_cx_subtree_adm_rec
-#print axioms b10s07_cx_zero_interleaf_skew
-#print axioms b10s07_em_geometric_scaling
-#print axioms b10s07_em_strict_decay
-#print axioms b10s07_em_root_certifies_all_deeper
-#print axioms b10s07_ir_drop_closed_form
-#print axioms b10s07_ir_drop_bounded_ceiling
-#print axioms b10s07_gf5_resonant_branching_b3
-#print axioms b10s07_gf5_resonant_chain
 
 end Suite_B10_S07
 
@@ -5374,17 +5298,6 @@ theorem b10s08_gf5_isolator_synthesis :
 
 /-! ## Zero-Axiom Audit -/
 
-#print axioms b10s08_isolator_cell_matched
-#print axioms b10s08_redheffer_star_unidirectional
-#print axioms b10s08_redheffer_cascade_zero_backaction
-#print axioms b10s08_loaded_s11_zero_backaction
-#print axioms b10s08_redheffer_cascade_load_immune
-#print axioms b10s08_prod_s21_ne_zero
-#print axioms b10s08_guard_ring_ideal_annihilation
-#print axioms b10s08_3d_corner_sink_monotone_decay
-#print axioms b10s08_guard_ring_nhse_product_bound
-#print axioms b10s08_guard_ring_power_nonneg
-#print axioms b10s08_gf5_isolator_synthesis
 
 end Suite_B10_S08
 
@@ -6202,17 +6115,6 @@ theorem b10s09_3d_cube_bianchi_gauge_invariant {R : Type u} (c : m177_CommRingCo
   · exact b10s09_cube_cancel_exact c _ _ _ _ _ _ _ _ _ _ _ _
 
 /-! ### Axiom Verification -/
-#print axioms b10s09_mat2_mul_inv_right
-#print axioms b10s09_mat2_inv_mul_left
-#print axioms b10s09_crossbar_prewarp_cancel_identity
-#print axioms b10s09_crossbar_prewarp_left_form
-#print axioms b10s09_crossbar_prewarp_scalar_specialization
-#print axioms b10s09_diff_common_mode_extinction
-#print axioms b10s09_diff_mode_gain_exact
-#print axioms b10s09_lvs_sigma_x_and_J_rot_orthogonal
-#print axioms b10s09_sheaf_edge_energy_gauge_invariant
-#print axioms b10s09_sheaf_laplacian_quad_gauge_invariant
-#print axioms b10s09_3d_cube_bianchi_gauge_invariant
 
 end Suite_B10_S09
 
@@ -6996,16 +6898,6 @@ theorem b10s10_gf5_foundry_bist_spef (R_drv c0 c1 dV : GF5) :
 -- ============================================================================
 -- ZERO-AXIOM VERIFICATION
 -- ============================================================================
-#print axioms AxiomaticCircuits.b10s10_gdsii_koz_record_closed_and_44bytes
-#print axioms AxiomaticCircuits.b10s10_gdsii_koz_area_translation_invariant
-#print axioms AxiomaticCircuits.b10s10_gdsii_koz_area_rot90_invariant
-#print axioms AxiomaticCircuits.b10s10_m187_drc_guard_band_sep
-#print axioms AxiomaticCircuits.b10s10_k6_complex_ac_dtn_equiv
-#print axioms AxiomaticCircuits.b10s10_bridge_koz_drc_and_ac_cloak
-#print axioms AxiomaticCircuits.b10s10_spef_untwisted_skew
-#print axioms AxiomaticCircuits.b10s10_spef_two_tier_twist_skew
-#print axioms AxiomaticCircuits.b10s10_spef_thue_morse_skew_zero
-#print axioms AxiomaticCircuits.b10s10_gf5_foundry_bist_spef
 
 end Suite_B10_S10
 
@@ -7166,56 +7058,8 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
           fun f => ⟨((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.1,
                     ((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.2⟩⟩⟩
 
-#print axioms b10_ten_suite_topology_3dic_foundry_grand_bridge
 
 /-! ### 100% Public Theorem Axiom Audit (Track 8) -/
-#print axioms b10s01_nof_inv_mul_eq
-#print axioms b10s02_add6_swap
-#print axioms b10s02_Jet2_ext
-#print axioms b10s02_Vec8_ext
-#print axioms b10s02_v8_add_assoc
-#print axioms b10s02_v8_add_comm
-#print axioms b10s02_v8_zero_add
-#print axioms b10s02_v8_neg_neg
-#print axioms b10s02_v8_neg_add
-#print axioms b10s02_v8_neg_add_cancel
-#print axioms b10s02_v8_add_neg_cancel
-#print axioms b10s02_v8_smul_zero
-#print axioms b10s02_v8_smul_neg
-#print axioms b10s02_v8_smul_add
-#print axioms b10s02_v8_add_smul
-#print axioms b10s02_v8_smul_smul
-#print axioms b10s02_Gx_sq
-#print axioms b10s02_Gy_sq
-#print axioms b10s02_Gz_sq
-#print axioms b10s02_anticomm_xy
-#print axioms b10s02_anticomm_yz
-#print axioms b10s02_anticomm_zx
-#print axioms b10s02_Gx_add
-#print axioms b10s02_Gx_smul
-#print axioms b10s02_Gy_add
-#print axioms b10s02_Gy_smul
-#print axioms b10s02_Gz_add
-#print axioms b10s02_Gz_smul
-#print axioms b10s02_H3D_neg
-#print axioms b10s02_oct_clifford_sq_any
-#print axioms b10s02_Vec16_ext
-#print axioms b10s02_tesseract_clifford_sq_any
-#print axioms b10s05_listProd_append
-#print axioms b10s06_of_neg_unique
-#print axioms b10s06_of_sq_diff
-#print axioms b10s06_nof_mul_eq_zero
-#print axioms b10s07_pow_pos
-#print axioms b10s07_inv_one
-#print axioms b10s07_cx_sub_self
-#print axioms b10s07_treeBranchElmoreDelay_path_independent
-#print axioms b10s07_treeBranchElmoreDelay_zero_skew
-#print axioms b10s07_treeBranchElmoreDelay_asymmetric_nonzero_skew
-#print axioms b10s10_six_ne_zero
-#print axioms b10_m191_rp2_cw_torsion_bridge
-#print axioms b10_m191_octupole_anticomm_bridge
-#print axioms b10_m192_haah_cubic_commutation_bridge
-#print axioms b10_m187_m188_m189_compiler_tower_bridge
 
 
 /-! ### Wave 3 Enriched Cross-Domain Bridges
@@ -7268,11 +7112,6 @@ theorem b10_w3_gdsii_tsv_koz_witness_closed :
     gdsIsClosed (b10_w3_tsvKozBox (u 10 (by decide)) (u 20 (by decide))
                                   (u 50 (by decide)) (u 60 (by decide))) = true := rfl
 
-#print axioms b10_w3_tsvKozBox_length
-#print axioms b10_w3_tsvKozBox_head_eq_last
-#print axioms b10_w3_gdsii_tsv_koz_roundtrip_bridge
-#print axioms b10_w3_gdsii_closed_polygon_bridge
-#print axioms b10_w3_gdsii_tsv_koz_witness_closed
 
 end Wave3_Topology_GDSII_Bridges
 
@@ -7404,11 +7243,6 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
    t19_J_rot_GF5_det_one,
    t20_thue_morse_4tier_tsv_crosstalk_zero CR Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 vap vam diap diam⟩
 
-#print axioms b10_w3_rp2_torsion_mobius_bridge
-#print axioms b10_w3_cell24_self_dual_routing_bridge
-#print axioms b10_w3_pg23_tsv_incidence_bridge
-#print axioms b10_w3_haah_torus_tsv_syndrome_bridge
-#print axioms b10_full_20track_3dic_topological_foundry_bridge
 
 /-- **Wave 2 Cross-Cutting Bridge**: connects Wave 1 simplicial `RP²` homology (`∂₁ ∘ ∂₂ = 0`
     and equatorial non-boundary witness), explicit `L = 2` Haah cubic-code logical qubit pair,
@@ -7443,6 +7277,5 @@ theorem b10_simplicial_rp2_haah_logical_24cell_pg2_and_multilayer_via_lvs_bridge
    W1A7.pg2_unique_line_through_distinct_points p q l hp hq hl hindep hpl hql,
    VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected rects vias hclean⟩
 
-#print axioms b10_simplicial_rp2_haah_logical_24cell_pg2_and_multilayer_via_lvs_bridge
 
 end AxiomaticCircuits

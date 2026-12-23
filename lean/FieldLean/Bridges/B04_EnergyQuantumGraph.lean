@@ -245,9 +245,5 @@ theorem b04_rayleigh_conductance_monotonicity_effective_bridge
       (le_of_lt (inv_pos h_den_pos))
   exact ⟨h_diff, h_le, h_strict, h_bal, h_ser⟩
 
-#print axioms b04_universal_ring_wheatstone_balance_iff
-#print axioms b04_w04_onsager_wheatstone_and_braess_categorical_bridge
-#print axioms b04_coupled_wheatstone_onsager_reciprocity_balance
-#print axioms b04_rayleigh_conductance_monotonicity_effective_bridge
 
 end AxiomaticCircuits

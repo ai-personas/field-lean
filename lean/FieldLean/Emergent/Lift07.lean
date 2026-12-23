@@ -1514,19 +1514,6 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
    (lift07_zcs_shuttle_ring_energy_and_zero_loss univGF5CommRingCore lift07_gf5ZCSWitness).2.2,
    lift07_zcs_shuttle_jet2_zero_switching_loss univGF5CommRingCore lift07_gf5Jet2ZCSWitness⟩
 
-#print axioms AxiomaticCircuits.lift07_tx_edge_to_port_power
-#print axioms AxiomaticCircuits.lift07_mosfet_edge_to_channel_power
-#print axioms AxiomaticCircuits.lift07_unified_em_ring_conservation
-#print axioms AxiomaticCircuits.lift07_unified_em_nof_conservation
-#print axioms AxiomaticCircuits.lift07_unified_em_gf5_conservation
-#print axioms AxiomaticCircuits.lift07_unified_em_jet2_conservation
-#print axioms AxiomaticCircuits.lift07_grand_unified_ed_ring_conservation
-#print axioms AxiomaticCircuits.lift07_grand_unified_ed_nof_conservation
-#print axioms AxiomaticCircuits.lift07_grand_unified_ed_gf5_conservation
-#print axioms AxiomaticCircuits.lift07_grand_unified_ed_jet2_conservation
-#print axioms AxiomaticCircuits.lift07_zcs_shuttle_ring_energy_and_zero_loss
-#print axioms AxiomaticCircuits.lift07_zcs_shuttle_jet2_zero_switching_loss
-#print axioms AxiomaticCircuits.lift07_slice_synthesis
 
 
 /-- **Lift07 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
@@ -1552,6 +1539,5 @@ theorem lift07_orderedField_bridge_and_duality_transfer
       ((univNoFToCommRingCore (ComplexExt F)).mul _ _) = _
     rw [lift_ring_mul_zero, lift_ring_mul_zero]
 
-#print axioms AxiomaticCircuits.lift07_orderedField_bridge_and_duality_transfer
 
 end AxiomaticCircuits

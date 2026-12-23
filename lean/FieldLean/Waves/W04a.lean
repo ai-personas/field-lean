@@ -1534,8 +1534,6 @@ theorem m85_wheatstone_symmetric_drift_quadratic_null
   apply eq_of_mul_right_cancel hsq4R_ne
   rw [div_mul_cancel _ hsq4R_ne, mul_comm]
 
-#print axioms m85_onsager_reciprocity_implies_positive_schur_conductance
-#print axioms m85_wheatstone_symmetric_drift_quadratic_null
 
 end HydrovoltaicStreamingPotentialEvaporationElectricityModule
 

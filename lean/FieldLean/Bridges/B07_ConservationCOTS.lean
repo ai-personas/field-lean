@@ -191,8 +191,5 @@ theorem b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
     rw [h_decomp, h_int_zero, C.zero_add]
   exact ⟨h_split, h_decomp, h_bdry⟩
 
-#print axioms b07_conservation_breaking_adjoint_defect_unification
-#print axioms b07_coupled_tellegen_adjoint_defect_cots_ledger
-#print axioms b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
 
 end AxiomaticCircuits

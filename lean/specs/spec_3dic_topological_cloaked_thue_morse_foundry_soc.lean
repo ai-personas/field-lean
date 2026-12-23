@@ -5333,9 +5333,6 @@ theorem spec15_full_20track_3dic_topological_signoff
    t20_thue_morse_4tier_tsv_crosstalk_zero CR Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am⟩
 
 /-! ### Consolidated End-of-File Axiom Audit (Master Certificates Only) -/
-#print axioms spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
-#print axioms spec15_all_slices_s41_s50_unified_signoff
-#print axioms spec15_full_20track_3dic_topological_signoff
 
 
 

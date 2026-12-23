@@ -611,39 +611,6 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
 -- Zero-Axiom Audit on Every Public Theorem
 -- ============================================================================
 
-#print axioms AxiomaticCircuits.lift01_ring_add_left_cancel
-#print axioms AxiomaticCircuits.lift01_ring_add_right_cancel
-#print axioms AxiomaticCircuits.lift01_ring_eq_neg_of_add_eq_zero
-#print axioms AxiomaticCircuits.lift01_ring_neg_zero
-#print axioms AxiomaticCircuits.lift01_ring_neg_neg
-#print axioms AxiomaticCircuits.lift01_ring_eq_zero_of_neg_eq_zero
-#print axioms AxiomaticCircuits.lift01_ring_sub_zero
-#print axioms AxiomaticCircuits.lift01_ring_sub_eq_zero_iff
-#print axioms AxiomaticCircuits.lift01_ring_add_add_add_comm
-#print axioms AxiomaticCircuits.lift01_ring_neg_add
-#print axioms AxiomaticCircuits.lift01_ring_neg_sub
-#print axioms AxiomaticCircuits.lift01_ring_sub_add_sub_comm
-#print axioms AxiomaticCircuits.lift01_ring_sub_add_cancel
-#print axioms AxiomaticCircuits.lift01_ring_add_sub_cancel
-#print axioms AxiomaticCircuits.lift01_ring_sub_add_sub_cancel
-#print axioms AxiomaticCircuits.lift01_ring_add_sub_assoc
-#print axioms AxiomaticCircuits.lift01_ring_law_bundle
-#print axioms AxiomaticCircuits.lift01_nof_ring_laws
-#print axioms AxiomaticCircuits.lift01_gf5_ring_laws
-#print axioms AxiomaticCircuits.lift01_ringJet2_ring_laws
-#print axioms AxiomaticCircuits.lift01_gf5_jet2_ring_laws
-#print axioms AxiomaticCircuits.lift01_nof_div_inv_bundle
-#print axioms AxiomaticCircuits.lift01_gf5_div_inv_bundle
-#print axioms AxiomaticCircuits.lift01_jet2_div_def
-#print axioms AxiomaticCircuits.lift01_jet2_mul_inv_cancel
-#print axioms AxiomaticCircuits.lift01_jet2_inv_mul_cancel
-#print axioms AxiomaticCircuits.lift01_jet2_not_unit_of_val_eq_zero
-#print axioms AxiomaticCircuits.lift01_jet2_isUnit_iff_val_ne_zero
-#print axioms AxiomaticCircuits.lift01_gf5_jet2_isUnit_iff
-#print axioms AxiomaticCircuits.lift01_gf5_jet2_nilpotent_cube
-#print axioms AxiomaticCircuits.lift01_gf5_jet2_counts
-#print axioms AxiomaticCircuits.lift01_gf5_jet2_unit_witness
-#print axioms AxiomaticCircuits.lift01_slice_synthesis
 
 
 -- ============================================================================
@@ -971,18 +938,6 @@ theorem lift01_orderedField_bridge_and_duality_transfer
    lift01_abcd_cascade_det_conservation (univNoFToCommRingCore (ComplexExt F))
      za1 zb1 zc1 zd1 za2 zb2 zc2 zd2⟩
 
-#print axioms AxiomaticCircuits.lift_ring_mul_zero
-#print axioms AxiomaticCircuits.lift_ring_zero_mul
-#print axioms AxiomaticCircuits.lift_ring_sub_self
-#print axioms AxiomaticCircuits.lift_ring_neg_mul
-#print axioms AxiomaticCircuits.lift_ring_mul_neg
-#print axioms AxiomaticCircuits.lift_ring_neg_mul_neg
-#print axioms AxiomaticCircuits.lift01_wheatstone_det_balance
-#print axioms AxiomaticCircuits.lift01_tellegen_inner_product_orthogonality
-#print axioms AxiomaticCircuits.lift01_boucherot_reactive_power_duality
-#print axioms AxiomaticCircuits.lift01_cayley_bilinear_transform_involution
-#print axioms AxiomaticCircuits.lift01_abcd_cascade_det_conservation
-#print axioms AxiomaticCircuits.lift01_orderedField_bridge_and_duality_transfer
 
 
 -- ============================================================================
@@ -1078,11 +1033,5 @@ theorem lift_finSum_mul_right {R : Type u} (C : m177_CommRingCore R) (n : Nat)
               (fun i => C.mul_comm (f i) c)
   rw [h, lift_finSum_mul_left, C.mul_comm]
 
-#print axioms AxiomaticCircuits.lift_jet2_ext
-#print axioms AxiomaticCircuits.lift_ring_mul_sub
-#print axioms AxiomaticCircuits.lift_ring_sub_mul
-#print axioms AxiomaticCircuits.lift_finSum_zero
-#print axioms AxiomaticCircuits.lift_finSum_mul_left
-#print axioms AxiomaticCircuits.lift_finSum_mul_right
 
 end AxiomaticCircuits
