@@ -239,16 +239,17 @@ theorem ddc_concrete_sta_cts_closure
   · rw [hmin]; dsimp only [mkConcreteStaChain]; exact hhold
   · rw [hmin]; dsimp only [mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 439
 
-/-- Exact DC gain (`R^M`) and alias-null response of the `M`-stage CIC decimator (`R=8, M=3`)
-    cascaded with a normalized `4`-tap boxcar FIR filter. -/
+/-- Exact DC gain (`R^M`) and alias-null response of the `M`-stage CIC decimator (`R=32, M=4`,
+    matching `cic_decimator 18 4 32`) cascaded with a normalized `12`-tap symmetric boxcar FIR
+    filter (matching `transposed_fir 18 12`). -/
 theorem ddc_nco_cic_fir_dc_gain_and_alias_zeros :
-    let R := 8
-    let M := 3
+    let R := 32
+    let M := 4
     let cicDcGain := R ^ M
-    let firDcNum := (1 + 1 + 1 + 1)
-    let firAliasNull := (1 - 1 + 1 - 1 : Int)
-    cicDcGain = 512 ∧
-    firDcNum = 4 ∧
+    let firDcNum := (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)
+    let firAliasNull := (1 - 1 + 1 - 1 + 1 - 1 + 1 - 1 + 1 - 1 + 1 - 1 : Int)
+    cicDcGain = 1048576 ∧
+    firDcNum = 12 ∧
     firAliasNull = 0 :=
   ⟨rfl, rfl, rfl⟩
 

@@ -246,15 +246,16 @@ theorem spec_precision_zobel_diplexer_all_freq_invariance
       _ = 0 := neg_add_cancel _
   rw [hz0, add_zero]
 
-/-- Concrete unconditional `50 Ω` constant-resistance Zobel RF AFE dual signoff over `FieldLeanRat`.
-    Verifies exact duality `Z1 * Z2 = R0^2 = 2500`, bridged-T input impedance `Zin = 50 Ω`,
+/-- Concrete unconditional `100 Ω` constant-resistance Zobel RF AFE dual signoff over `FieldLeanRat`,
+    derived directly from `precision_afe_target.r0_ohm`.
+    Verifies exact duality `Z1 * Z2 = R0^2 = 10000`, bridged-T input impedance `Zin = 100 Ω`,
     and exact target voltage gain `R0 / (R0 + Z1) = 1/2`. -/
 theorem spec_precision_zobel_rf_afe_concrete_rat_signoff :
-    let r0 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
-    let z1 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
-    let z2 : FieldLeanRat := FieldLeanRat.mkRat 50 1 (Nat.succ_pos 0)
+    let r0 : FieldLeanRat := FieldLeanRat.mkRat (Int.ofNat precision_afe_target.r0_ohm) 1 (Nat.succ_pos 0)
+    let z1 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
+    let z2 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
     z1 * z2 = r0 * r0 ∧
-    z1 * z2 = FieldLeanRat.mkRat 2500 1 (Nat.succ_pos 0) ∧
+    z1 * z2 = FieldLeanRat.mkRat 10000 1 (Nat.succ_pos 0) ∧
     m186j_nofBridgedTZin r0 z1 z2 = r0 ∧
     r0 / (r0 + z1) = FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) := by
   exact ⟨rfl, rfl, rfl, rfl⟩

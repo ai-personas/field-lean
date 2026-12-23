@@ -241,33 +241,67 @@ def rv32iEncodeS (opcode funct3 rs1 rs2 imm12 : Nat) : Nat :=
   let hi := (imm12 / 32) % 128
   opcode + lo * 128 + funct3 * 4096 + rs1 * 32768 + rs2 * 1048576 + hi * 33554432
 
-/-- Single-cycle RV32I step decoding `LW`, `ADDI`, `SLLI`, `SW`, `ADD`, and `SLT`
-    directly from the 32-bit instruction word (with exact S-type split immediate decode). -/
+/-- Wrap an unsigned `Nat` value to 32-bit modular arithmetic (`mod 2^32`). -/
+def biomedWrap32 (x : Nat) : Nat := x % 4294967296
+
+/-- Sign-extend a 12-bit two's-complement immediate (`0..4095`) into a 32-bit word (`mod 2^32`). -/
+def biomedSignExt12 (imm12 : Nat) : Nat :=
+  let u := imm12 % 4096
+  if Nat.ble 2048 u then u + 4294963200 else u
+
+/-- True 32-bit two's-complement signed less-than comparison (`a <ₛ b`). -/
+def biomedSignedLt32 (a b : Nat) : Bool :=
+  let a32 := biomedWrap32 a
+  let b32 := biomedWrap32 b
+  match Nat.ble 2147483648 a32, Nat.ble 2147483648 b32 with
+  | true, false => true
+  | false, true => false
+  | _, _ => Nat.blt a32 b32
+
+/-- Single-cycle RV32I step decoding `LW`, `ADDI`, `SLLI`, `SW`, `ADD`, signed `SLT`, and
+    unsigned `SLTU` directly from the 32-bit instruction word (with 32-bit wraparound, exact
+    12-bit two's-complement sign extension, and exact S-type split immediate decode). -/
 def biomedRv32iStep (st : BiomedRv32iState) (word : Nat) : BiomedRv32iState :=
   let opcode := word % 128
   let rd := (word / 128) % 32
   let funct3 := (word / 4096) % 8
   let rs1 := (word / 32768) % 32
   let rs2 := (word / 1048576) % 32
-  let imm12 := word / 1048576
+  let imm12 := (word / 1048576) % 4096
   let simm12 := ((word / 128) % 32) + ((word / 33554432) % 128) * 32
-  let v1 := if Nat.beq rs1 0 then 0 else st.regs rs1
-  let v2 := if Nat.beq rs2 0 then 0 else st.regs rs2
-  let wr := fun r val => if Nat.beq r 0 then st.regs else biomedSetFn st.regs r val
+  let v1 := biomedWrap32 (if Nat.beq rs1 0 then 0 else st.regs rs1)
+  let v2 := biomedWrap32 (if Nat.beq rs2 0 then 0 else st.regs rs2)
+  let wr := fun r val => if Nat.beq r 0 then st.regs else biomedSetFn st.regs r (biomedWrap32 val)
   match opcode, funct3 with
   | 3, 2  => -- LW
-    { pc := st.pc + 4, regs := wr rd (st.mem (v1 + imm12)), mem := st.mem }
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (st.mem (biomedWrap32 (v1 + biomedSignExt12 imm12)))
+      mem := st.mem }
   | 19, 0 => -- ADDI
-    { pc := st.pc + 4, regs := wr rd (v1 + imm12), mem := st.mem }
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (v1 + biomedSignExt12 imm12)
+      mem := st.mem }
   | 19, 1 => -- SLLI
-    { pc := st.pc + 4, regs := wr rd (v1 * (2 ^ (imm12 % 32))), mem := st.mem }
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (v1 * (2 ^ (imm12 % 32)))
+      mem := st.mem }
   | 35, 2 => -- SW
-    { pc := st.pc + 4, regs := st.regs, mem := biomedSetFn st.mem (v1 + simm12) v2 }
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := st.regs
+      mem := biomedSetFn st.mem (biomedWrap32 (v1 + biomedSignExt12 simm12)) v2 }
   | 51, 0 => -- ADD
-    { pc := st.pc + 4, regs := wr rd (v1 + v2), mem := st.mem }
-  | 51, 2 => -- SLT (unsigned test for nonnegative ECG samples)
-    { pc := st.pc + 4, regs := wr rd (if Nat.blt v1 v2 then 1 else 0), mem := st.mem }
-  | _, _  => { pc := st.pc + 4, regs := st.regs, mem := st.mem }
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (v1 + v2)
+      mem := st.mem }
+  | 51, 2 => -- SLT (true 32-bit two's-complement signed comparison)
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (if biomedSignedLt32 v1 v2 then 1 else 0)
+      mem := st.mem }
+  | 51, 3 => -- SLTU (32-bit unsigned comparison)
+    { pc := biomedWrap32 (st.pc + 4)
+      regs := wr rd (if Nat.blt v1 v2 then 1 else 0)
+      mem := st.mem }
+  | _, _  => { pc := biomedWrap32 (st.pc + 4), regs := st.regs, mem := st.mem }
 
 def biomedRv32iRun (st : BiomedRv32iState) : List Nat → BiomedRv32iState
   | [] => st
@@ -302,6 +336,25 @@ theorem biomed_rv32i_ecg_rpeak_execution_certificate :
     fin.regs 4 = 1 ∧
     fin.mem 4 = 1 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Negative-sample regression theorem verifying 32-bit two's-complement signed `SLT` (`51, 2`)
+    distinguishes `-1 (0xFFFFFFFF) < 120 = true` whereas unsigned `SLTU` (`51, 3`) gives `false`,
+    and verifying `ADDI x1, x0, -1` sign-extends to `0xFFFFFFFF = 4294967295`. -/
+theorem biomed_rv32i_signed_slt_vs_unsigned_sltu_negative_sample :
+    let init : BiomedRv32iState := {
+      pc := 0,
+      regs := fun _ => 0,
+      mem := fun _ => 0
+    }
+    let s1 := biomedRv32iStep init (rv32iEncodeI 19 0 1 0 4095) -- ADDI x1, x0, -1 -> 0xFFFFFFFF
+    let s2 := biomedRv32iStep s1 (rv32iEncodeI 19 0 2 0 120)    -- ADDI x2, x0, 120
+    let s3 := biomedRv32iStep s2 (rv32iEncodeR 51 2 0 3 1 2)   -- SLT  x3, x1, x2 (-1 <s 120)
+    let s4 := biomedRv32iStep s3 (rv32iEncodeR 51 3 0 4 1 2)   -- SLTU x4, x1, x2 (0xFFFFFFFF <u 120)
+    s1.regs 1 = 4294967295 ∧
+    s2.regs 2 = 120 ∧
+    s3.regs 3 = 1 ∧
+    s4.regs 4 = 0 :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### Verified 32-Bit RV32I `stepArchRv32i` Parametric ECG R-Peak & EX/MEM Forwarding Certificate -/
 

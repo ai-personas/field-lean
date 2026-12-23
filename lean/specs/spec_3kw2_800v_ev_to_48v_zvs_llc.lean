@@ -7,7 +7,7 @@ set_option autoImplicit false
 `800 V_DC` EV Traction Bus (`3`-Phase `120°` Active Front-End / HV Battery Link) ->
 `200 kHz` ZVS Resonant LLC (`1200 V` Kelvin-Source CoolSiC Half-Bridge) ->
 `25:3` Planar Transformer (`400 V * 3 / 25 = 48 V` Exact Volt-Second Ratio) ->
-`48 V_DC / 66.67 A` (`200/3 A`) `8x` Parallel `80 V / 1.8 mOhm` Synchronous Rectifier
+`48 V_DC / 66.67 A` (`200/3 A`) `8x` Parallel `100 V / 1.8 mOhm` Synchronous Rectifier
 (`4`-Layer `3 oz` `105 um` Heavy-Copper PCB with `8000 um` `8.0 mm` Reinforced `800 V` Trench)
 -/
 
@@ -19,7 +19,7 @@ universe u
 
 /-- Power-stage target for the `3,200 W` (`800 V` EV bus to `48 V @ 66.67 A`) isolated ZVS LLC converter. -/
 def ev_3kw2_power_target : PowerTarget where
-  vin_ac_rms_v := 400
+  vin_ac_rms_v := 400 -- equivalent 400 V RMS front-end / half-bridge midpoint feeding the 800 V DC EV link
   vbus_pfc_v := 800
   vout_dc_v := 48
   pout_w := 3200
@@ -31,7 +31,7 @@ def ev_3kw2_power_target : PowerTarget where
   xfmr_sec_turns := 3
   xfmr_core := "PQ3535"
   sync_rect_parallel_count := 8
-  sync_rect_vds_v := 80
+  sync_rect_vds_v := 100
   sync_rect_rdson_uohm := 1800
   hv_creepage_trench_um := 8000
   efficiency_min_pct := 97

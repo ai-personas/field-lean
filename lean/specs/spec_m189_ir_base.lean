@@ -174,12 +174,36 @@ def isDigitalRtlPrim : SyncMixedPrimIr → Bool
   | .scan_dft_fsm _ _ _ _ => true
   | _ => false
 
-/-- True iff primitive contains an edge-triggered state boundary or analog dynamical element
-    cutting digital combinational loops. -/
+/-- True iff primitive genuinely contains a clocked register/state boundary or reactive
+    dynamical element that cuts digital combinational loops. Every constructor is matched
+    explicitly (no unsound wildcard default). -/
 def primCutsDigitalCombLoop : SyncMixedPrimIr → Bool
+  -- 10 Synchronous Digital RTL Primitives
+  | .reg_stage _ _ => true
   | .kogge_stone_alu _ _ => false
+  | .booth_wallace_mac _ _ => true
+  | .transposed_fir _ _ => true
+  | .cic_decimator _ _ _ => true
+  | .cordic_rotator _ _ => true
+  | .rv32i_forwarding_core _ _ => true
   | .icg_clock_gate _ _ => false
-  | _ => true
+  | .gray_cdc_fifo _ _ => true
+  | .scan_dft_fsm _ _ _ _ => true
+  -- 14 Analog / RF / Power Mixed-Signal Primitives
+  | .zobel_match _ _ _ => false
+  | .biquad_filter _ _ _ => true
+  | .sc_integrator _ _ _ _ => true
+  | .gmc_stage _ _ => true
+  | .antoniou_gyrator _ _ => true
+  | .mvm_crossbar _ _ _ => false
+  | .tia_summer _ _ => false
+  | .ota_gain_boost _ _ _ => false
+  | .bandgap_ref _ _ => false
+  | .pwm_canonical _ _ _ _ => true
+  | .three_phase_bridge _ _ _ _ => true
+  | .dab_bridge _ _ _ _ _ => true
+  | .charge_pump _ _ _ _ => true
+  | .sar_adc_cdac _ _ _ => true
 
 def primMaxVoltageMv : SyncMixedPrimIr → Nat
   | .pwm_canonical _ _ _ v_bus_mv => v_bus_mv

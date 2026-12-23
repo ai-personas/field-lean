@@ -5,10 +5,11 @@ set_option autoImplicit false
 /-!
 # Formal Lean 4 Hardware Requirement Specification: 1,048,576-Parameter (1M-Param) Analog AI Accelerator
 `1024 x 1024 = 16 x (256 x 256)` Tiled In-Memory / MDAC-TIA Differential `G+ - G-` MAC Card:
-16 Monoidal MAC Tiles (`64` Physical `4x0402` Thin-Film Differential Synapses/Tile x `1024` QSPI
-Weight Frames + `16`-Channel `16`-Bit Multiplying DAC + `OPA4197` Low-Offset FET Quad TIAs +
-`ADS8860` `16`-Bit SAR ADC), Closed-Form Wire IR-Drop Conductance Pre-Warping, Driven Guard-Ring
-Virtual-Ground Shielding, and Star `AGND`/`DGND` Single-Point Bridge on `4`-Layer `50 Ohm` FR-4.
+16 Monoidal MAC Tiles (`16 x 64 = 1024` Physical `4x0402` Thin-Film Differential Synapses
+time-multiplexed across `1024` QSPI Weight Frames to realize `1,048,576` logical parameters +
+`16`-Channel `16`-Bit Multiplying DAC + `OPA4197` Low-Offset FET Quad TIAs + `ADS8860` `16`-Bit
+SAR ADC), Closed-Form Wire IR-Drop Conductance Pre-Warping, Driven Guard-Ring Virtual-Ground
+Shielding, and Star `AGND`/`DGND` Single-Point Bridge on `4`-Layer `50 Ohm` FR-4.
 -/
 
 namespace AxiomaticCircuits
@@ -162,13 +163,50 @@ theorem spec_1m_param_analog_ai_m187_foundry_signoff
     (m187_guard_ring_driven_shield_leakage_current_annihilation.1 st).2.1 hGuardZero
   exact ⟨hBase.1, hBase.2.1, ⟨hPrewarp.2.1, hPrewarp.2.2.2.2⟩, hGuard.1⟩
 
-/-- Recursive column sum for a single row of a tiled `16 × 256 × 256` analog crossbar array. -/
+/-- Recursive column-sum helper for a single row of a tiled `16 × 256 × 256` analog crossbar array. -/
+def w3_tiledCrossbarMvmSum (gTile : Nat → Nat → Nat → FieldLeanRat)
+    (vIn : Nat → Nat → FieldLeanRat) (t r : Nat) : Nat → FieldLeanRat
+  | 0 => 0
+  | c + 1 => w3_tiledCrossbarMvmSum gTile vIn t r c + gTile t r c * vIn t c
+
+/-- Single-row MVM output for a tiled `16 × 256 × 256` analog crossbar array. -/
 def w3_tiledCrossbarMvm (cols : Nat) (gTile : Nat → Nat → Nat → FieldLeanRat)
     (vIn : Nat → Nat → FieldLeanRat) (t r : Nat) : FieldLeanRat :=
-  let rec sumCols : Nat → FieldLeanRat
-    | 0 => 0
-    | c + 1 => sumCols c + gTile t r c * vIn t c
-  sumCols cols
+  w3_tiledCrossbarMvmSum gTile vIn t r cols
+
+/-- Exact tiled inner-product linearity and `16 × 256 × 256 = 1,048,576`-parameter partition
+    theorem for `w3_tiledCrossbarMvm`. -/
+theorem analog_ai_tiled_crossbar_mvm_linearity_and_partition
+    (cols : Nat) (gTile : Nat → Nat → Nat → FieldLeanRat)
+    (u w : Nat → Nat → FieldLeanRat) (α β : FieldLeanRat) (t r : Nat) :
+    analog_ai_1m_target.num_tiles * (analog_ai_1m_target.tile_rows * analog_ai_1m_target.tile_cols) =
+      analog_ai_1m_target.total_params ∧
+    w3_tiledCrossbarMvm cols gTile (fun ti c => α * u ti c + β * w ti c) t r =
+      α * w3_tiledCrossbarMvm cols gTile u t r + β * w3_tiledCrossbarMvm cols gTile w t r := by
+  refine ⟨rfl, ?_⟩
+  unfold w3_tiledCrossbarMvm
+  induction cols with
+  | zero =>
+    change (0 : FieldLeanRat) = α * 0 + β * 0
+    rw [mul_zero, mul_zero, add_zero]
+  | succ c ih =>
+    change w3_tiledCrossbarMvmSum gTile (fun ti k => α * u ti k + β * w ti k) t r c +
+             gTile t r c * (α * u t c + β * w t c) =
+           α * (w3_tiledCrossbarMvmSum gTile u t r c + gTile t r c * u t c) +
+           β * (w3_tiledCrossbarMvmSum gTile w t r c + gTile t r c * w t c)
+    rw [ih]
+    have hterm :
+        gTile t r c * (α * u t c + β * w t c) =
+          α * (gTile t r c * u t c) + β * (gTile t r c * w t c) := by
+      calc gTile t r c * (α * u t c + β * w t c)
+        _ = gTile t r c * (α * u t c) + gTile t r c * (β * w t c) :=
+            mul_add (gTile t r c) (α * u t c) (β * w t c)
+        _ = α * (gTile t r c * u t c) + β * (gTile t r c * w t c) := by
+            rw [← mul_assoc (gTile t r c) α (u t c), mul_comm (gTile t r c) α,
+                mul_assoc α (gTile t r c) (u t c),
+                ← mul_assoc (gTile t r c) β (w t c), mul_comm (gTile t r c) β,
+                mul_assoc β (gTile t r c) (w t c)]
+    rw [hterm, add_add_add_comm, ← mul_add, ← mul_add]
 
 /-- Exact Kirchhoff crossbar MVM conservation theorem for the `16 × 256 × 256 = 1,048,576`-parameter
     tiled analog AI accelerator (matching `analog_ai_1m_target`), plus unconditional pre-warp and

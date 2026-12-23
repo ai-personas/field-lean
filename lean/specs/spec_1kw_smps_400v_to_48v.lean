@@ -6,7 +6,7 @@ set_option autoImplicit false
 # Formal Lean 4 Hardware Requirement Specification: 1,000 W (1 kW) Isolated SMPS
 `230 V_AC` -> `400 V_DC` 2-Phase 180-Degree Interleaved Totem-Pole PFC ->
 `100 kHz` ZVS Resonant LLC `25:6` Planar `PQ3535` Transformer ->
-`48 V_DC / 20.833 A` (`125/6 A`) `4x` Parallel `80 V / 2.2 mOhm` Synchronous Rectifier
+`48 V_DC / 20.833 A` (`125/6 A`) `4x` Parallel `100 V / 2.2 mOhm` Synchronous Rectifier
 (`4`-Layer `2 oz` `70 um` Copper PCB with `6400 um` IEC 60664-1 Reinforced Creepage Trench)
 -/
 
@@ -30,7 +30,7 @@ def smps_1kw_power_target : PowerTarget where
   xfmr_sec_turns := 6
   xfmr_core := "PQ3535"
   sync_rect_parallel_count := 4
-  sync_rect_vds_v := 80
+  sync_rect_vds_v := 100
   sync_rect_rdson_uohm := 2200
   hv_creepage_trench_um := 6400
   efficiency_min_pct := 96

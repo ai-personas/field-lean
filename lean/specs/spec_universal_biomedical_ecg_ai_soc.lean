@@ -75,7 +75,9 @@ def ecg_signal_and_ai_chain : HwGraphIr :=
                   (HwGraphIr.prim "ecg_sar_adc_10b" (PrimCellIr.sar_adc_cdac 10 20 1200))
                   (HwGraphIr.prim "qrs_spike_fsm" (PrimCellIr.sync_fsm 1 1 6 32)))))))))
 
-/-- Energy-harvesting `4`-stage Dickson charge pump + `1.200 V` CMOS bandgap rail (`1 -> 1`). -/
+/-- Energy-harvesting `4`-stage Dickson charge pump (ideal unloaded `4 * 450 mV = 1800 mV`;
+    practical rail accounts for diode forward drop `V_out ≈ (N + 1) * V_in - N * V_diode`) +
+    `1.200 V` CMOS bandgap rail (`1 -> 1`). -/
 def ecg_harvest_power_chain : HwGraphIr :=
   HwGraphIr.seq
     (HwGraphIr.prim "pv_dickson_cp4" (PrimCellIr.charge_pump 4 20 450 1800))

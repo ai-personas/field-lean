@@ -28,6 +28,7 @@ universe u
 structure RationalVal where
   num : Nat
   den : Nat
+  den_pos : 0 < den := by decide
 
 /-- Electrical boundary port specification. -/
 structure PortSpec where

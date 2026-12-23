@@ -55,7 +55,9 @@ def foc_three_phase_drive_path : HwGraphIr :=
         (HwGraphIr.prim "svpwm_deadtime_fsm" (PrimCellIr.sync_fsm 3 3 8 20000))
         (HwGraphIr.prim "bldc_3ph_bridge_48v" (PrimCellIr.three_phase_bridge 48000 15000 40 50))))
 
-/-- Kelvin shunt current-sense gain-boosted cascode OTA + anti-alias biquad + `12-bit` SAR (`1 -> 1`). -/
+/-- Kelvin shunt current-sense gain-boosted cascode OTA + anti-alias biquad + `12-bit` SAR +
+    `bms_ocp_gate_net` overcurrent protection digital latch/gating logic (`1 -> 1`; acts on the
+    overcurrent trip threshold flag from the sensed phase current rather than full cell-balancing BMS). -/
 def foc_kelvin_bms_sense_path : HwGraphIr :=
   HwGraphIr.seq
     (HwGraphIr.prim "kelvin_cs_ota" (PrimCellIr.ota_gain_boost 1200 84 50))
