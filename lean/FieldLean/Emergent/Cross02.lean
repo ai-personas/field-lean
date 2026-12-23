@@ -194,7 +194,8 @@ theorem cross02_char2_vs_jet2_gf5_and_nof_torsion_dichotomy
       have heq : x.d2 + x.d2 = (0 : K) := congrArg m186d_Jet2.d2 hz
       rw [h_two_mul x.d2] at heq
       exact NonOrderedField.mul_ne_zero hchar hd2 heq
-  have h_nil := (lift02_integral_domain_vs_jet2_nilpotent_dichotomy (K := K)).2.2.2.2.2.2.2
+  rcases lift02_integral_domain_vs_jet2_nilpotent_dichotomy (K := K) with
+    ⟨_, _, _, _, _, _, _, h_nil⟩
   have h_jg_eq : (cross02_rp2TorsionComplex JG).torsionOp
       (fun _ => (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5)) i0 =
       ⟨GF5.z0, GF5.z0, GF5.z2⟩ := rfl

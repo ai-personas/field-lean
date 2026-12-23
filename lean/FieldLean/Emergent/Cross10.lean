@@ -368,7 +368,8 @@ theorem cross10_master_synthesis
     n_ph m_ph phasorK phasor5 φ h ψ h_div h_curl p_mob
   have h4 := cross10_afe_divider_expectation_foundry_signoff
     r1 r2 α hsum sp hv1 hi1 hv2 hi2 hrel E f g f5 g5
-  exact ⟨⟨h1.2.2.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.2.2.2⟩,
+  rcases h1 with ⟨_, _, _, _, _, _, _, _, h1_8, h1_9, h1_10⟩
+  exact ⟨⟨h1_8, h1_9, h1_10⟩,
          ⟨h2.1.2.2.2, h2.2.1.1, h2.2.1.2.2.1, h2.2.2.2.1⟩,
          ⟨h3.1, h3.2.2.1, h3.2.2.2.1⟩,
          ⟨h4.1.2.2.1, h4.1.2.2.2.1, h4.1.2.2.2.2, h4.2.2.1, h4.2.2.2⟩⟩

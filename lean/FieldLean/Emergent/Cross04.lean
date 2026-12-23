@@ -301,7 +301,8 @@ theorem cross04_master_synthesis
     lift08_mosfet_gate_pin_power_decomp JK vGK vDK vSK iDSK
   have hT : univRingDot JK (univRingCoboundary JK G_elec SK.phi_bar) SK.iTot_bar = JK.zero :=
     (lift08_omni_master_kcl_and_tellegen_balance_ring JK SK).1
-  exact ⟨h1, h2, ⟨hD.2.2.1, hD.2.2.2.2.2.2⟩, ⟨h4.1.1, hM, hT⟩⟩
+  rcases hD with ⟨_, _, hD2, _, _, _, hD6⟩
+  exact ⟨h1, h2, ⟨hD2, hD6⟩, ⟨h4.1.1, hM, hT⟩⟩
 
 
 end AxiomaticCircuits

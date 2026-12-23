@@ -141,16 +141,18 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
   have h8 := cross08_gf5_jet2_elliptic_pinhole_firewall_all_order Δ1_sh Δ2_sh x_sh
   have h9 := cross09_jet2_ndim_cloak_multiport_power_indistinguishable N_dtn g_dtn hG_dtn
   have h10 := cross10_jet2_euler_char_hypercube_vs_torus (univNoFToCommRingCore K) d_dim
+  rcases h3 with ⟨h3_0, _, _, _, _, _, _, h3_7, _⟩
+  rcases h10 with ⟨_, _, _, _, _, _, _, _, _, _, h10_10⟩
   exact ⟨⟨h1a.2.2.2.1, fun m => (h1b.2.2.1 m).2⟩,
          ⟨h2.1, h2.2.2.2.1⟩,
-         ⟨h3.1, h3.2.2.2.2.2.2.2.1⟩,
+         ⟨h3_0, h3_7⟩,
          ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2⟩,
          ⟨h5.1.2.2, h5.2.1.2.2, h5.2.2.1.2.2⟩,
          h6.2.2.2.1,
          ⟨h7.1, h7.2.1⟩,
          h8.1,
          ⟨h9.1, cross09_s07_dot4_eq_t20_thue_morse_grad_sum (univNoFToCommRingCore K)⟩,
-         ⟨h10.2.2.2.2.2.2.2.2.2.2, rfl⟩⟩
+         ⟨h10_10, rfl⟩⟩
 
 
 /-- **Non-vacuous constructive witness for `lift04_RingTwoCapLaws`** over any

@@ -103,10 +103,6 @@ def cross08_vecD1 {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
 def cross08_vecD2 {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
   ⟨v.x0.d2, v.x1.d2⟩
 
-/-- Lift a `NonOrderedField K` into `m177_CommRingCore K` (reusing `univNoFToCommRingCore`). -/
-def cross08_nofRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K :=
-  univNoFToCommRingCore K
-
 /-! ## 2. Theorem 1: Weil 2-Jet Cellular Sheaf Tellegen, Hodge Laplacian & 3D Cube Bianchi -/
 
 /-- **Theorem 1 (`cross08_weil_2jet_sheaf_tellegen_laplacian_and_bianchi`)**:
@@ -631,7 +627,7 @@ theorem cross08_master_synthesis
     {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S_omni : lift08_OmniPhysicalMasterStep (disc_ringJet2CommRingCore univGF5CommRingCore) G_elec G_th)
     (S_ed : lift07_GrandUnifiedEDStep (disc_ringJet2CommRingCore univGF5CommRingCore) (T := T) (K_mos := K_mos) G_elec) :
-    let JK := disc_ringJet2CommRingCore (cross08_nofRing (K := K))
+    let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let J_jet := cross08_jet2Mat2Perturb t19_J_rot_GF5 Δ1 Δ2
     let j5_jet : m186d_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
@@ -664,7 +660,7 @@ theorem cross08_master_synthesis
         (lift07_grandMemristorDiss J5 S_ed)
       let rhs := lift07_grandSourceWork J5 S_ed
       lhs.val = rhs.val ∧ lhs.d1 = rhs.d1 ∧ lhs.d2 = rhs.d2)) := by
-  let JK := disc_ringJet2CommRingCore (cross08_nofRing (K := K))
+  let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
   let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
   have h2 := (cross08_gf5_jet2_elliptic_pinhole_firewall_all_order Δ1 Δ2 x5).1
   have h3all := cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter

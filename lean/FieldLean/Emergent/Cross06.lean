@@ -234,11 +234,119 @@ def cross06_gf5Jet2All : List (m186d_Jet2 GF5) :=
 def cross06_gf5IsZeroVal (u : m186d_Jet2 GF5) : Bool :=
   match u.val with | GF5.z0 => true | _ => false
 
+def cross06_gf5Vec3All : List (GF5 × GF5 × GF5) :=
+  cross06_gf5All.flatMap (fun a =>
+    cross06_gf5All.flatMap (fun b =>
+      cross06_gf5All.map (fun c => (a, b, c))))
+
+def cross06_gf5IsNullVec (v : GF5 × GF5 × GF5) : Bool :=
+  match t06_gf5_norm_sq v.1 v.2.1 v.2.2 with
+  | GF5.z0 => true
+  | _ => false
+
+def cross06_gf5NullConeList : List (GF5 × GF5 × GF5) :=
+  cross06_gf5Vec3All.filter cross06_gf5IsNullVec
+
+def cross06_gf5NilpJetList : List (m186d_Jet2 GF5) :=
+  cross06_gf5Jet2All.filter cross06_gf5IsZeroVal
+
+/-- Explicit bijection mapping each of the 25 isotropic `GF5³` Weyl null-cone wavevectors
+    `(dx, dy, dz)` (`dx² + dy² + dz² = 0 mod 5`) to a distinct nilpotent 2-jet
+    `⟨0, d1, d2⟩ ∈ m186d_Jet2 GF5`. -/
+def cross06_gf5NullToNilp : GF5 × GF5 × GF5 → m186d_Jet2 GF5
+  | (GF5.z0, GF5.z0, GF5.z0) => ⟨GF5.z0, GF5.z0, GF5.z0⟩
+  | (GF5.z0, GF5.z1, GF5.z2) => ⟨GF5.z0, GF5.z0, GF5.z1⟩
+  | (GF5.z0, GF5.z1, GF5.z3) => ⟨GF5.z0, GF5.z0, GF5.z2⟩
+  | (GF5.z0, GF5.z2, GF5.z1) => ⟨GF5.z0, GF5.z0, GF5.z3⟩
+  | (GF5.z0, GF5.z2, GF5.z4) => ⟨GF5.z0, GF5.z0, GF5.z4⟩
+  | (GF5.z0, GF5.z3, GF5.z1) => ⟨GF5.z0, GF5.z1, GF5.z0⟩
+  | (GF5.z0, GF5.z3, GF5.z4) => ⟨GF5.z0, GF5.z1, GF5.z1⟩
+  | (GF5.z0, GF5.z4, GF5.z2) => ⟨GF5.z0, GF5.z1, GF5.z2⟩
+  | (GF5.z0, GF5.z4, GF5.z3) => ⟨GF5.z0, GF5.z1, GF5.z3⟩
+  | (GF5.z1, GF5.z0, GF5.z2) => ⟨GF5.z0, GF5.z1, GF5.z4⟩
+  | (GF5.z1, GF5.z0, GF5.z3) => ⟨GF5.z0, GF5.z2, GF5.z0⟩
+  | (GF5.z1, GF5.z2, GF5.z0) => ⟨GF5.z0, GF5.z2, GF5.z1⟩
+  | (GF5.z1, GF5.z3, GF5.z0) => ⟨GF5.z0, GF5.z2, GF5.z2⟩
+  | (GF5.z2, GF5.z0, GF5.z1) => ⟨GF5.z0, GF5.z2, GF5.z3⟩
+  | (GF5.z2, GF5.z0, GF5.z4) => ⟨GF5.z0, GF5.z2, GF5.z4⟩
+  | (GF5.z2, GF5.z1, GF5.z0) => ⟨GF5.z0, GF5.z3, GF5.z0⟩
+  | (GF5.z2, GF5.z4, GF5.z0) => ⟨GF5.z0, GF5.z3, GF5.z1⟩
+  | (GF5.z3, GF5.z0, GF5.z1) => ⟨GF5.z0, GF5.z3, GF5.z2⟩
+  | (GF5.z3, GF5.z0, GF5.z4) => ⟨GF5.z0, GF5.z3, GF5.z3⟩
+  | (GF5.z3, GF5.z1, GF5.z0) => ⟨GF5.z0, GF5.z3, GF5.z4⟩
+  | (GF5.z3, GF5.z4, GF5.z0) => ⟨GF5.z0, GF5.z4, GF5.z0⟩
+  | (GF5.z4, GF5.z0, GF5.z2) => ⟨GF5.z0, GF5.z4, GF5.z1⟩
+  | (GF5.z4, GF5.z0, GF5.z3) => ⟨GF5.z0, GF5.z4, GF5.z2⟩
+  | (GF5.z4, GF5.z2, GF5.z0) => ⟨GF5.z0, GF5.z4, GF5.z3⟩
+  | (GF5.z4, GF5.z3, GF5.z0) => ⟨GF5.z0, GF5.z4, GF5.z4⟩
+  | _ => ⟨GF5.z0, GF5.z0, GF5.z0⟩
+
+/-- Explicit inverse bijection mapping each of the 25 nilpotent 2-jets `⟨0, d1, d2⟩`
+    back to its unique isotropic `GF5³` Weyl null-cone wavevector. -/
+def cross06_gf5NilpToNull : m186d_Jet2 GF5 → GF5 × GF5 × GF5
+  | ⟨GF5.z0, GF5.z0, GF5.z0⟩ => (GF5.z0, GF5.z0, GF5.z0)
+  | ⟨GF5.z0, GF5.z0, GF5.z1⟩ => (GF5.z0, GF5.z1, GF5.z2)
+  | ⟨GF5.z0, GF5.z0, GF5.z2⟩ => (GF5.z0, GF5.z1, GF5.z3)
+  | ⟨GF5.z0, GF5.z0, GF5.z3⟩ => (GF5.z0, GF5.z2, GF5.z1)
+  | ⟨GF5.z0, GF5.z0, GF5.z4⟩ => (GF5.z0, GF5.z2, GF5.z4)
+  | ⟨GF5.z0, GF5.z1, GF5.z0⟩ => (GF5.z0, GF5.z3, GF5.z1)
+  | ⟨GF5.z0, GF5.z1, GF5.z1⟩ => (GF5.z0, GF5.z3, GF5.z4)
+  | ⟨GF5.z0, GF5.z1, GF5.z2⟩ => (GF5.z0, GF5.z4, GF5.z2)
+  | ⟨GF5.z0, GF5.z1, GF5.z3⟩ => (GF5.z0, GF5.z4, GF5.z3)
+  | ⟨GF5.z0, GF5.z1, GF5.z4⟩ => (GF5.z1, GF5.z0, GF5.z2)
+  | ⟨GF5.z0, GF5.z2, GF5.z0⟩ => (GF5.z1, GF5.z0, GF5.z3)
+  | ⟨GF5.z0, GF5.z2, GF5.z1⟩ => (GF5.z1, GF5.z2, GF5.z0)
+  | ⟨GF5.z0, GF5.z2, GF5.z2⟩ => (GF5.z1, GF5.z3, GF5.z0)
+  | ⟨GF5.z0, GF5.z2, GF5.z3⟩ => (GF5.z2, GF5.z0, GF5.z1)
+  | ⟨GF5.z0, GF5.z2, GF5.z4⟩ => (GF5.z2, GF5.z0, GF5.z4)
+  | ⟨GF5.z0, GF5.z3, GF5.z0⟩ => (GF5.z2, GF5.z1, GF5.z0)
+  | ⟨GF5.z0, GF5.z3, GF5.z1⟩ => (GF5.z2, GF5.z4, GF5.z0)
+  | ⟨GF5.z0, GF5.z3, GF5.z2⟩ => (GF5.z3, GF5.z0, GF5.z1)
+  | ⟨GF5.z0, GF5.z3, GF5.z3⟩ => (GF5.z3, GF5.z0, GF5.z4)
+  | ⟨GF5.z0, GF5.z3, GF5.z4⟩ => (GF5.z3, GF5.z1, GF5.z0)
+  | ⟨GF5.z0, GF5.z4, GF5.z0⟩ => (GF5.z3, GF5.z4, GF5.z0)
+  | ⟨GF5.z0, GF5.z4, GF5.z1⟩ => (GF5.z4, GF5.z0, GF5.z2)
+  | ⟨GF5.z0, GF5.z4, GF5.z2⟩ => (GF5.z4, GF5.z0, GF5.z3)
+  | ⟨GF5.z0, GF5.z4, GF5.z3⟩ => (GF5.z4, GF5.z2, GF5.z0)
+  | ⟨GF5.z0, GF5.z4, GF5.z4⟩ => (GF5.z4, GF5.z3, GF5.z0)
+  | _ => (GF5.z0, GF5.z0, GF5.z0)
+
+abbrev Cross06Gf5NullCone := { v : GF5 × GF5 × GF5 // t06_gf5_norm_sq v.1 v.2.1 v.2.2 = GF5.z0 }
+abbrev Cross06Gf5NilpIdeal := { u : m186d_Jet2 GF5 // u.val = GF5.z0 }
+
+def cross06_gf5NullCone_to_nilpSub (v : Cross06Gf5NullCone) : Cross06Gf5NilpIdeal :=
+  ⟨cross06_gf5NullToNilp v.1, by
+    rcases v with ⟨⟨a, b, c⟩, h⟩
+    cases a <;> cases b <;> cases c <;> (first | rfl | cases h)⟩
+
+def cross06_gf5NilpSub_to_nullCone (u : Cross06Gf5NilpIdeal) : Cross06Gf5NullCone :=
+  ⟨cross06_gf5NilpToNull u.1, by
+    rcases u with ⟨⟨v, d1, d2⟩, h⟩
+    cases v <;> (try cases h)
+    cases d1 <;> cases d2 <;> rfl⟩
+
+/-- Explicit verified subtype bijection between the 25-element `GF5` 3D Weyl null cone
+    and the 25-element nilpotent maximal ideal `{u ∈ m186d_Jet2 GF5 | u.val = 0}`. -/
+theorem cross06_gf5_null_cone_explicit_bijection :
+    cross06_gf5NullConeList.length = 25 ∧
+    cross06_gf5NilpJetList.length = 25 ∧
+    (∀ v : Cross06Gf5NullCone,
+      cross06_gf5NilpSub_to_nullCone (cross06_gf5NullCone_to_nilpSub v) = v) ∧
+    (∀ u : Cross06Gf5NilpIdeal,
+      cross06_gf5NullCone_to_nilpSub (cross06_gf5NilpSub_to_nullCone u) = u) := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · intro ⟨⟨a, b, c⟩, h⟩
+    cases a <;> cases b <;> cases c <;> (first | rfl | cases h)
+  · intro ⟨⟨v, d1, d2⟩, h⟩
+    cases v <;> (try cases h)
+    cases d1 <;> cases d2 <;> rfl
+
 /-- Exact `25 = 25` Galois correspondence between:
     - `M191.T06`'s `25` isotropic 3D Weyl null-cone wavevectors `(dx, dy, dz) ∈ GF5³`
       satisfying `dx² + dy² + dz² = 0 (mod 5)` (equivalently `det H_Weyl = 0`), and
     - `Lift01`'s `25` nilpotent maximal-ideal elements `{u ∈ m186d_Jet2 GF5 | u.val = 0, u³ = 0}`
-      inside the `125`-element finite local ring `m186d_Jet2 GF5`. -/
+      inside the `125`-element finite local ring `m186d_Jet2 GF5`,
+    verified by both cardinality and an explicit two-sided bijection on subtypes. -/
 theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     (∀ p : GF5 × GF5, cross06_gf5_nilp_to_pair (cross06_gf5_pair_to_nilp p) = p) ∧
@@ -251,7 +359,12 @@ theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
      t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length ∧
      cross06_gf5Jet2All.length = 125) ∧
     (t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
-      t06_czero t06_gf5_ring) := by
+      t06_czero t06_gf5_ring) ∧
+    (cross06_gf5NullConeList.length = 25 ∧
+     (∀ v : Cross06Gf5NullCone,
+       cross06_gf5NilpSub_to_nullCone (cross06_gf5NullCone_to_nilpSub v) = v) ∧
+     (∀ u : Cross06Gf5NilpIdeal,
+       cross06_gf5NullCone_to_nilpSub (cross06_gf5NilpSub_to_nullCone u) = u)) := by
   have hLeft : ∀ p : GF5 × GF5, cross06_gf5_nilp_to_pair (cross06_gf5_pair_to_nilp p) = p := by
     intro ⟨a, b⟩; rfl
   have hRight : ∀ u : { u : m186d_Jet2 GF5 // u.val = GF5.z0 },
@@ -259,7 +372,7 @@ theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
     intro ⟨⟨v, d1, d2⟩, hv⟩
     cases hv
     rfl
-  have hLiftNilp := (lift01_slice_synthesis GF5).2.2.2.2.2.2.2.2.1
+  rcases lift01_slice_synthesis GF5 with ⟨_, _, _, _, _, _, _, _, hLiftNilp, _⟩
   have hNilp : ∀ p : GF5 × GF5,
       let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
       let u := (cross06_gf5_pair_to_nilp p).1
@@ -273,7 +386,9 @@ theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
   have hWitness : t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
       t06_czero t06_gf5_ring :=
     (t06_gf5_weyl_det_zero_iff_null_cone GF5.z1 GF5.z2 GF5.z0).2 rfl
-  exact ⟨hLeft, hRight, hNilp, ⟨t06_gf5_null_cone_count_25, hCountEq, hLen125⟩, hWitness⟩
+  rcases cross06_gf5_null_cone_explicit_bijection with ⟨hNullLen, _, hNullLeft, hNullRight⟩
+  exact ⟨hLeft, hRight, hNilp, ⟨t06_gf5_null_cone_count_25, hCountEq, hLen125⟩, hWitness,
+         ⟨hNullLen, hNullLeft, hNullRight⟩⟩
 
 /-! ## Section 6: Master Synthesis Theorem (`NonOrderedField K`, `GF5`, `Jet2 K`, `Jet2 GF5`) -/
 

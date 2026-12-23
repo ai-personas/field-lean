@@ -142,7 +142,8 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
   have h9a := lift09_ensemble_jet2_zero_sum_sensitivities (univNoFToCommRingCore K) Ens
   have h9b := lift09_m115_epr_jet2_zero_drift_trace (univNoFToCommRingCore K) p_epr h_epr
   have h10 := lift10_divider_gf5_and_jet2_witness
-  exact ⟨⟨h1.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.2.1, lift01_gf5_jet2_unit_witness.1⟩,
+  rcases h1 with ⟨_, _, _, _, _, _, h1_6, _, h1_8, _⟩
+  exact ⟨⟨h1_6, h1_8, lift01_gf5_jet2_unit_witness.1⟩,
          ⟨h2.2.2.1, h2.2.1⟩,
          h3.2.2.2.2,
          ⟨h4a, h4b.1⟩,

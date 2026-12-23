@@ -354,7 +354,8 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
   have h2 := cross01_gf5_jet2_chiral_cayley_nonreciprocal_leakage
   have h3 := cross01_nhse_jet2_oblique_first_order_shielding K αx αy αz βx βy βz hbal
   have h4 := cross01_gf5_jet2_oblique_skin_vs_hoste_corner_witness
-  exact ⟨⟨h1.2.2.2.1, h1.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.2⟩,
+  rcases h1 with ⟨_, _, _, h1_4, _, _, h1_7, h1_8, h1_9⟩
+  exact ⟨⟨h1_4, h1_7, h1_8, h1_9⟩,
          ⟨h2.2.2.2.1, h2.2.2.2.2⟩,
          ⟨h3.2.2.2.2.1, h3.2.2.2.2.2⟩,
          ⟨h4.1, h4.2.2.2.2.1⟩⟩

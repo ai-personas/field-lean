@@ -502,8 +502,8 @@ theorem cross03_fracton_janus_coupled_jet2_gf5_witness :
     (fun _ => rfl)
   have hm3 := t14_order3_multipole_conservation J5 p3
   have hw := lift03_wheatstone_gf5_jet2_kcl_witness
-  exact ⟨h_cube.2.2.2.1, h_cube.2.2.2.2.1, h_cube.2.2.2.2.2.1, h_cube.2.2.2.2.2.2.1,
-         h_cube.2.2.2.2.2.2.2.1, hm3.1, hm3.2.1, rfl, hw.1, hw.2.2.2.2⟩
+  rcases h_cube with ⟨_, _, _, h_c3, h_c4, h_c5, h_c6, h_c7, _⟩
+  exact ⟨h_c3, h_c4, h_c5, h_c6, h_c7, hm3.1, hm3.2.1, rfl, hw.1, hw.2.2.2.2⟩
 
 /-- **Public Theorem 5 (`cross03_master_synthesis`)**:
     Multi-carrier grand synthesis uniting `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`,
@@ -599,12 +599,14 @@ theorem cross03_master_synthesis
              JK.add (dW k) (JK.add _ _)
       rw [hp_aff, hp_q, JK.add_zero, JK.add_zero]
       exact h_step k)
+  rcases h_cube with ⟨h_c0, h_c1, _, h_c3, _, _, _, h_c7, h_c8, h_c9, _⟩
+  rcases cross03_fracton_janus_coupled_jet2_gf5_witness with ⟨_, _, _, _, _, _, _, h_jw7, _⟩
   exact ⟨h_l03,
          ⟨h_janus.2.1, h_janus.2.2.1, h_janus.2.2.2.1⟩,
-         h_cube.1, h_cube.2.1,
-         h_cube.2.2.2.1, h_cube.2.2.2.2.2.2.2.1,
-         h_cube.2.2.2.2.2.2.2.2.1, h_cube.2.2.2.2.2.2.2.2.2.1,
-         cross03_fracton_janus_coupled_jet2_gf5_witness.2.2.2.2.2.2.2.1⟩
+         h_c0, h_c1,
+         h_c3, h_c7,
+         h_c8, h_c9,
+         h_jw7⟩
 
 -- ============================================================================
 -- Zero-Axiom Verification Checks
