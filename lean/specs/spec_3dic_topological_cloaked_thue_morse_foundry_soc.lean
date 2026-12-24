@@ -2134,20 +2134,16 @@ theorem spec15s43_delay64_eq_canonical (p : spec15s43_CTree64Params F) (s : Fin 
       spec15s43_trueDirLevelLoad (spec15s43_mkSymmetricDirParams p) lvl d =
         spec15s43_levelLoad p lvl := by
     intro lvl d
-    unfold spec15s43_trueDirLevelLoad spec15s43_trueDirBranchC spec15s43_mkSymmetricDirParams
-      spec15s43_levelParamC spec15s43_levelLoad
-      spec15s43_trueDirCap5 spec15s43_trueDirCap4 spec15s43_trueDirCap3
-      spec15s43_trueDirCap2 spec15s43_trueDirCap1
-      spec15s43_cap6 spec15s43_cap5 spec15s43_cap4 spec15s43_cap3 spec15s43_cap2 spec15s43_cap1
-    cases d <;> (
-      dsimp only
-      match lvl with
-      | ⟨0, _⟩ => rfl
-      | ⟨1, _⟩ => rfl
-      | ⟨2, _⟩ => rfl
-      | ⟨3, _⟩ => rfl
-      | ⟨4, _⟩ => rfl
-      | ⟨5, _⟩ => rfl)
+    cases lvl with
+    | mk v _ =>
+      cases d <;> (
+        match v with
+        | 0 => rfl
+        | 1 => rfl
+        | 2 => rfl
+        | 3 => rfl
+        | 4 => rfl
+        | _ + 5 => rfl)
   rw [hz spec15s43_f0 (s spec15s43_f0), hl spec15s43_f0 (s spec15s43_f0),
       hz spec15s43_f1 (s spec15s43_f1), hl spec15s43_f1 (s spec15s43_f1),
       hz spec15s43_f2 (s spec15s43_f2), hl spec15s43_f2 (s spec15s43_f2),
