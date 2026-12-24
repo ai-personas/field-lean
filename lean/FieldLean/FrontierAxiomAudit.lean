@@ -562,3 +562,20 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.t07_hyp73_degree3_patch_trivalent_and_cheeger
 #print axioms AxiomaticCircuits.m184_kapitza_berry_second_law_carnot_work_bound
 #print axioms AxiomaticCircuits.m178_continuum_logarithmic_gibbs_mixing_pos
+
+-- === Constructive exp/ln Mutual Inverses & Harmonic Oscillator ODE Flagship Audits ===
+#print axioms AxiomaticCircuits.realCos_add
+#print axioms AxiomaticCircuits.realSin_add
+#print axioms AxiomaticCircuits.hasUniformDeriv_exp
+#print axioms AxiomaticCircuits.hasUniformDeriv_lnFrom_one
+#print axioms AxiomaticCircuits.hasUniformDeriv_lnFrom
+#print axioms AxiomaticCircuits.realLn_mul_ge_one
+#print axioms AxiomaticCircuits.realLnPos_mul
+#print axioms AxiomaticCircuits.realLnPos_realExp
+#print axioms AxiomaticCircuits.realExp_realLnPos
+#print axioms AxiomaticCircuits.hasUniformDeriv_sin
+#print axioms AxiomaticCircuits.hasUniformDeriv_cos
+#print axioms AxiomaticCircuits.harmonicOscillator_closedForm_solves_ode
+#print axioms AxiomaticCircuits.harmonicOscillator_energy_conservation
+#print axioms AxiomaticCircuits.harmonicOscillator_ivp_unique
+#print axioms AxiomaticCircuits.harmonicOscillator_eq_closedForm

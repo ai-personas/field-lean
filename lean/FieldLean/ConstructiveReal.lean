@@ -584,6 +584,32 @@ theorem ratAbs_sub_le (a b c : FieldLeanRat) :
   rw [← sub_add_sub_cancel a b c]
   exact ratAbs_add_le (a - b) (b - c)
 
+theorem ratAbs_sub_ratAbs_le (a b : FieldLeanRat) :
+    ratAbs (ratAbs a - ratAbs b) ≤ ratAbs (a - b) := by
+  apply ratAbs_le_iff.mpr
+  constructor
+  · have htri := ratAbs_add_le a (b - a)
+    have heq : a + (b - a) = b := by rw [add_comm, sub_add_cancel]
+    rw [heq] at htri
+    have hstep := cr_add_le_add htri (le_refl (-ratAbs b - ratAbs (b - a)))
+    have hr : (ratAbs a + ratAbs (b - a)) + (-ratAbs b - ratAbs (b - a)) = ratAbs a - ratAbs b := by
+      rw [sub_eq_add_neg (ratAbs a), sub_eq_add_neg (-ratAbs b),
+          add_add_add_comm, add_neg_cancel, add_zero]
+    have hl : ratAbs b + (-ratAbs b - ratAbs (b - a)) = -ratAbs (b - a) := by
+      rw [sub_eq_add_neg (-ratAbs b), ← add_assoc, add_neg_cancel, zero_add]
+    rw [hl, hr] at hstep
+    rw [ratAbs_sub_comm b a] at hstep
+    exact hstep
+  · have htri := ratAbs_add_le b (a - b)
+    have heq : b + (a - b) = a := by rw [add_comm, sub_add_cancel]
+    rw [heq] at htri
+    have hstep := cr_add_le_add htri (le_refl (-ratAbs b))
+    have hl : (ratAbs b + ratAbs (a - b)) + -ratAbs b = ratAbs (a - b) := by
+      rw [add_comm (ratAbs b), add_assoc, add_neg_cancel, add_zero]
+    have hr : ratAbs a + -ratAbs b = ratAbs a - ratAbs b := (sub_eq_add_neg (ratAbs a) (ratAbs b)).symm
+    rw [hl, hr] at hstep
+    exact hstep
+
 theorem ratAbs_mul (a b : FieldLeanRat) :
     ratAbs (a * b) = ratAbs a * ratAbs b := by
   cases OrderedField.lt_trichotomy a 0 with
@@ -1062,6 +1088,13 @@ def realNeg (x : CauchyReal) : CauchyReal where
 
 def realSub (x y : CauchyReal) : CauchyReal :=
   realAdd x (realNeg y)
+
+/-- Constructive absolute value on `CauchyReal`. -/
+def realAbs (x : CauchyReal) : CauchyReal where
+  seq := fun n => ratAbs (x.seq n)
+  mod := x.mod
+  cauchy := fun k m n hm hn =>
+    cr_le_trans (ratAbs_sub_ratAbs_le (x.seq m) (x.seq n)) (x.cauchy k m n hm hn)
 
 private def mulScale (x y : CauchyReal) (k : Nat) : Nat :=
   (realBound x + realBound y) * (k + 1) - 1
