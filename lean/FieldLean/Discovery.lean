@@ -79,10 +79,6 @@ private def isStructProjLike (env : Environment) (n : Name) : Bool :=
         | .proj .. => true
         | _ => false
       isLamProj d.value
-    | some (.thmInfo _) =>
-      let s := n.toString
-      let parts := s.splitOn "."
-      parts.length >= 3 && (parts.getLast?.map (fun p => p.startsWith "h_") |>.getD false)
     | _ => false
 
 private def orderPrimitives : List Name :=
@@ -258,6 +254,12 @@ private def isCompilerDupNoise (n : Name) : Bool :=
   s.endsWith ".inj" || s.endsWith ".injEq" ||
   s.endsWith ".casesOn" || s.endsWith ".recOn" || s.endsWith ".rec"
 
+private def isCoreFieldAliasName (s : String) : Bool :=
+  s == "mul_comm" || s == "sub_eq_add_neg" || s == "add_mul" || s == "add_assoc" ||
+  s == "le_iff_lt_or_eq" || s == "add_comm" || s == "mul_assoc" || s == "mul_add" ||
+  s == "zero_add" || s == "add_zero" || s == "one_mul" || s == "mul_one" ||
+  s == "neg_add_cancel" || s == "add_neg_cancel" || s == "div_eq_mul_inv"
+
 private def isCoreFieldProjDupGroup (env : Environment) (ns : Array Name) : Bool :=
   (ns.all fun n =>
     match env.getModuleIdxFor? n with
@@ -268,7 +270,11 @@ private def isCoreFieldProjDupGroup (env : Environment) (ns : Array Name) : Bool
     | none => false) &&
   (ns.any fun n =>
     let s := shortName n
-    env.isProjectionFn n || s.startsWith "OrderedField." || s.startsWith "NonOrderedField." || isStructProjLike env n)
+    env.isProjectionFn n || s.startsWith "OrderedField." || s.startsWith "NonOrderedField.") &&
+  (ns.all fun n =>
+    let s := shortName n
+    env.isProjectionFn n || s.startsWith "OrderedField." || s.startsWith "NonOrderedField." ||
+      isStructProjLike env n || isCoreFieldAliasName s)
 
 private def extractTrackPrefix (n : Name) : Option String :=
   let s := shortName n
@@ -323,11 +329,11 @@ private partial def isPropositionExpr (env : Environment) (lctx : List Expr) (e 
     match body.getAppFn with
     | .bvar idx =>
       match lctx[idx]? with
-      | some bty => returnsPropAfterArgs env 4 nArgs bty
+      | some bty => returnsPropAfterArgs env 16 nArgs bty
       | none => false
     | .const fn _ =>
       match env.find? fn with
-      | some ci => returnsPropAfterArgs env 4 nArgs (stripMeta ci.type)
+      | some ci => returnsPropAfterArgs env 16 nArgs (stripMeta ci.type)
       | none => false
     | _ => body.isProp
 
@@ -356,13 +362,13 @@ private def isNonPropDefPointerLedger : Expr → Bool
   | .letE _ _ _ b _ => isNonPropDefPointerLedger b
   | e => countNonPropDefAndIntroLambdas e >= 4
 
-private partial def isTrivialPropLedgerLeaf (leafTy leafVal : Expr) : Bool :=
+private partial def isTrivialPropLedgerLeaf (countAllRefl : Bool) (leafTy leafVal : Expr) : Bool :=
   match stripMeta leafTy, stripMeta leafVal with
-  | .forallE _ _ tb _, .lam _ _ vb _ => isTrivialPropLedgerLeaf tb vb
-  | tb, .lam _ _ vb _ => isTrivialPropLedgerLeaf tb vb
-  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf tb vb
-  | .letE _ _ _ tb _, vb => isTrivialPropLedgerLeaf tb vb
-  | tb, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf tb vb
+  | .forallE _ _ tb _, .lam _ _ vb _ => isTrivialPropLedgerLeaf countAllRefl tb vb
+  | tb, .lam _ _ vb _ => isTrivialPropLedgerLeaf countAllRefl tb vb
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf countAllRefl tb vb
+  | .letE _ _ _ tb _, vb => isTrivialPropLedgerLeaf countAllRefl tb vb
+  | tb, .letE _ _ _ vb _ => isTrivialPropLedgerLeaf countAllRefl tb vb
   | t, v =>
     match v with
     | .bvar _ => true
@@ -374,46 +380,58 @@ private partial def isTrivialPropLedgerLeaf (leafTy leafVal : Expr) : Bool :=
         if fn == ``True.intro || fn == ``And.left || fn == ``And.right then
           true
         else if fn == ``Eq.refl || fn == ``rfl then
-          isSyntacticTautConjunct t
+          countAllRefl || isSyntacticTautConjunct t
         else
           false
       | _ => false
 
-private partial def analyzePropAndIntroTree (ty val : Expr) : Nat × Nat :=
+private partial def analyzePropAndIntroTree (countAllRefl : Bool) (ty val : Expr) : Nat × Nat :=
   match stripMeta ty, stripMeta val with
-  | .letE _ _ _ tb _, .letE _ _ _ vb _ => analyzePropAndIntroTree tb vb
-  | .letE _ _ _ tb _, vb => analyzePropAndIntroTree tb vb
-  | tb, .letE _ _ _ vb _ => analyzePropAndIntroTree tb vb
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => analyzePropAndIntroTree countAllRefl tb vb
+  | .letE _ _ _ tb _, vb => analyzePropAndIntroTree countAllRefl tb vb
+  | tb, .letE _ _ _ vb _ => analyzePropAndIntroTree countAllRefl tb vb
   | .app (.app (.const ``And _) ta) tb,
     .app (.app (.app (.app (.const ``And.intro _) _) _) va) vb =>
-    let (ca, triva) := match analyzePropAndIntroTree ta va with
-      | (0, _) => (1, if isTrivialPropLedgerLeaf ta va then 1 else 0)
+    let (ca, triva) := match analyzePropAndIntroTree countAllRefl ta va with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf countAllRefl ta va then 1 else 0)
       | r => r
-    let (cb, trivb) := match analyzePropAndIntroTree tb vb with
-      | (0, _) => (1, if isTrivialPropLedgerLeaf tb vb then 1 else 0)
+    let (cb, trivb) := match analyzePropAndIntroTree countAllRefl tb vb with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf countAllRefl tb vb then 1 else 0)
       | r => r
     (ca + cb, triva + trivb)
   | .app (.app (.const ``And _) ta) tb,
     .app (.app (.const ``And.intro _) va) vb =>
-    let (ca, triva) := match analyzePropAndIntroTree ta va with
-      | (0, _) => (1, if isTrivialPropLedgerLeaf ta va then 1 else 0)
+    let (ca, triva) := match analyzePropAndIntroTree countAllRefl ta va with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf countAllRefl ta va then 1 else 0)
       | r => r
-    let (cb, trivb) := match analyzePropAndIntroTree tb vb with
-      | (0, _) => (1, if isTrivialPropLedgerLeaf tb vb then 1 else 0)
+    let (cb, trivb) := match analyzePropAndIntroTree countAllRefl tb vb with
+      | (0, _) => (1, if isTrivialPropLedgerLeaf countAllRefl tb vb then 1 else 0)
       | r => r
     (ca + cb, triva + trivb)
   | _, _ => (0, 0)
 
-private partial def isPropPointerLedger (ty val : Expr) : Bool :=
+private def isCrossBridgeDecl (env : Environment) (n : Name) : Bool :=
+  let sn := shortName n
+  let modIsHub :=
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      if h : idx.toNat < env.header.moduleNames.size then
+        let mn := env.header.moduleNames[idx.toNat].toString
+        mn == "FieldLean.All" || mn == "FieldLean.Bridges.B11_CategoricalStockHub"
+      else false
+    | none => false
+  modIsHub && (sn.endsWith "_cross_bridge" || sn.endsWith "_zero_axiom")
+
+private partial def isPropPointerLedger (countAllRefl : Bool) (ty val : Expr) : Bool :=
   match stripMeta ty, stripMeta val with
-  | .forallE _ _ tb _, .lam _ _ vb _ => isPropPointerLedger tb vb
-  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isPropPointerLedger tb vb
-  | .letE _ _ _ tb _, vb => isPropPointerLedger tb vb
-  | tb, .letE _ _ _ vb _ => isPropPointerLedger tb vb
+  | .forallE _ _ tb _, .lam _ _ vb _ => isPropPointerLedger countAllRefl tb vb
+  | .letE _ _ _ tb _, .letE _ _ _ vb _ => isPropPointerLedger countAllRefl tb vb
+  | .letE _ _ _ tb _, vb => isPropPointerLedger countAllRefl tb vb
+  | tb, .letE _ _ _ vb _ => isPropPointerLedger countAllRefl tb vb
   | t, v =>
-    let (totalLeaves, trivLeaves) := analyzePropAndIntroTree t v
-    (totalLeaves >= 4 && trivLeaves == totalLeaves) ||
-    (totalLeaves >= 7 && trivLeaves * 10 >= totalLeaves * 8)
+    let (totalLeaves, trivLeaves) := analyzePropAndIntroTree countAllRefl t v
+    (totalLeaves >= 3 && trivLeaves == totalLeaves) ||
+    (totalLeaves >= 4 && trivLeaves * 5 >= totalLeaves * 3)
 
 private def isEchoedOrSymm (h c : Expr) : Bool :=
   if c == h then
@@ -700,7 +718,7 @@ def main (args : List String) : IO UInt32 := do
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
-        if isPropPointerLedger ci.type v then
+        if isPropPointerLedger (isCrossBridgeDecl env n) ci.type v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
       let tKey := stripMeta ci.type
       byType := byType.insert tKey ((byType.getD tKey #[]).push n)
@@ -717,7 +735,7 @@ def main (args : List String) : IO UInt32 := do
         let isPropDef := isPropositionExpr env [] ci.type
         if isPropDef then
           if !isStructProjLike env n then
-            if isPropPointerLedger ci.type v then
+            if isPropPointerLedger (isCrossBridgeDecl env n) ci.type v then
               pointerLedgerDecls := pointerLedgerDecls.push sn
             let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
             if hasUnused then unusedPropHyps := unusedPropHyps.push sn
@@ -734,6 +752,8 @@ def main (args : List String) : IO UInt32 := do
     let sn := s!"[priv]{shortName n}"
     if !isCompilerDupNoise n then
       if let some v := ci.value? then
+        if isPropPointerLedger (isCrossBridgeDecl env n) ci.type v then
+          pointerLedgerDecls := pointerLedgerDecls.push sn
         let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env ci.type v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn

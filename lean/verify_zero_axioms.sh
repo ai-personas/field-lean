@@ -7,7 +7,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 EXPECTED_TOOLCHAIN="4.15.0"
 
 MODE="unified"
-STRICT_AUDIT=0
+STRICT_AUDIT=1
 STRICT_PRIVATE_DUPS=0
 KERNEL_MODULE=""
 EXPECT_KERNEL_MODULE=0
@@ -44,6 +44,7 @@ for arg in "$@"; do
     --specs) MODE="specs" ;;
     --kernel-module) MODE="kernel-module"; EXPECT_KERNEL_MODULE=1 ;;
     --strict-audit|--audit-all) STRICT_AUDIT=1 ;;
+    --no-strict-audit) STRICT_AUDIT=0 ;;
     --strict-private-dups) STRICT_PRIVATE_DUPS=1 ;;
     -h|--help)
       echo "Usage: $0 [--unified | --specs | --kernel-module <ModName>] [--strict-audit] [--strict-private-dups]"

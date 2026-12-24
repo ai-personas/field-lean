@@ -402,9 +402,10 @@ theorem field_lean_all_191_modules_topology_2d_3d_4d_nd_zero_axiom
         t09_inner1 CR (t09_delta0 CR S x) J = t09_inner0 CR x (t09_delta0_adj CR S J)) ∧
      (∀ (c0 c1 : R),
         t20_thue_morse_4tier_grad_sum CR c0 c1 = CR.zero))) ∧
-    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3) :=
+    (∀ (dMin : Nat) (ivs : List (Nat × Nat)) (x : Nat × Nat),
+      (∃ tr, tr ∈ m188_assignLeftEdgeTracks dMin ivs ∧ x ∈ tr) ↔ x ∈ ivs) :=
   ⟨m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis CR (F := F),
-   field_lean_rat_zero_lt_one_third⟩
+   m188_assignLeftEdgeTracks_mem_iff⟩
 
 
 /-- **Unified 190-Module Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion
@@ -490,9 +491,15 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
          (f : (disc_m189_SyncIrECat (ComplexExt F)).Hom A B),
         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).sta.clockSkew = 0 ∧
         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0)))) ∧
-    ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧ (0 : FieldLeanRat) < (3 : FieldLeanRat)) :=
+    ((∀ (dp : spec15s43_DirCTree64Params F), dp.pos = dp.neg →
+        ∀ (s1 s2 : Fin 6 → Bool),
+          spec15s43_csub (spec15s43_trueDirDelay64 dp s1) (spec15s43_trueDirDelay64 dp s2) =
+            spec15s43_czero) ∧
+     (∀ (path : List Nat) (t : m189g_RcTree F),
+        m189g_rcTreeNonneg t → m189g_rcTreeSinkPathDelay t path ≤ m189g_rcTreeElmoreDelay t)) :=
   ⟨spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff CR (F := F),
-   ⟨field_lean_rat_zero_lt_one_third, orderedField_three_pos⟩⟩
+   ⟨fun dp hbal s1 s2 => spec15s43_trueDirDelay64_balanced_zero_skew dp hbal s1 s2,
+    m189g_rcTreeSinkPathDelay_le_treeElmoreDelay⟩⟩
 
 
 /-- **Unified 273-Theorem Multi-Carrier Order-Free Lifter Root Certificate
@@ -983,5 +990,27 @@ theorem field_lean_wave1_bottom_up_remediation_flagships
 #check @AxiomaticCircuits.spec13_nonzero_physical_operating_certificate
 #check @AxiomaticCircuits.spec14_nonzero_physical_operating_certificate
 #check @AxiomaticCircuits.m185_biorthogonal_petermann_factor_ge_one_and_nonnormal_strict
+#check @AxiomaticCircuits.realInvPos_congr
+#check @AxiomaticCircuits.realCosh_congr
+#check @AxiomaticCircuits.realSinh_congr
+#check @AxiomaticCircuits.realTanh_congr
+#check @AxiomaticCircuits.realTanh_bounds
+#check @AxiomaticCircuits.realShockleyCurrent_congr
+#check @AxiomaticCircuits.realCos_congr
+#check @AxiomaticCircuits.realSin_congr
+#check @AxiomaticCircuits.realSinc_congr
+#check @AxiomaticCircuits.realSincHalfDiff_congr
+#check @AxiomaticCircuits.realLnPos_congr
+#check @AxiomaticCircuits.ftc_constructive_sq
+#check @AxiomaticCircuits.ratToCauchyRealSetoidOrderedFieldHom
+#check @AxiomaticCircuits.m188_assignLeftEdgeTracks_mem_iff
+#check @AxiomaticCircuits.m188_vcg_topological_track_order_no_vertical_overlap
+#check @AxiomaticCircuits.m189g_rcTreeSinkPathDelay_le_treeElmoreDelay
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_auipc_lui_wrap32_overflow_safe
+#check @AxiomaticCircuits.VerifiedFoundry.stepForwardPipe_alu_chain_matches_arch
+#check @AxiomaticCircuits.M189SyncMixedSocSpecs.biomed_rv32i_sub_vs_add_funct7_discrimination
+#check @AxiomaticCircuits.spec15s43_trueDirDelay64_balanced_zero_skew
+#check @AxiomaticCircuits.spec_1kw_smps_concrete_rat_signoff
+#check @AxiomaticCircuits.spec_3kw2_800v_ev_concrete_rat_signoff
 
 end AxiomaticCircuits

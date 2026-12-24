@@ -524,3 +524,28 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.gdsReal8_normalized_zero_unique
 #print axioms AxiomaticCircuits.m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase
 #print axioms AxiomaticCircuits.m132_halbach_four_phase_quadrature_superposition
+
+-- === Wave 3 Continuum Congruence, Hardware/EDA/ISA & Deduplicated Topology Audits ===
+#print axioms AxiomaticCircuits.realInvPos_congr
+#print axioms AxiomaticCircuits.realCosh_congr
+#print axioms AxiomaticCircuits.realSinh_congr
+#print axioms AxiomaticCircuits.realTanh_congr
+#print axioms AxiomaticCircuits.realTanh_bounds
+#print axioms AxiomaticCircuits.realShockleyCurrent_congr
+#print axioms AxiomaticCircuits.realCos_congr
+#print axioms AxiomaticCircuits.realSin_congr
+#print axioms AxiomaticCircuits.realSinc_congr
+#print axioms AxiomaticCircuits.realSincHalfDiff_congr
+#print axioms AxiomaticCircuits.realLnPos_congr
+#print axioms AxiomaticCircuits.hasUniformDeriv_sq
+#print axioms AxiomaticCircuits.ftc_constructive_sq
+#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_mem_iff
+#print axioms AxiomaticCircuits.m188_vcg_topological_track_order_no_vertical_overlap
+#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_nonneg
+#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_le_treeElmoreDelay
+#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_y_tree_sibling_res_independent
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_auipc_lui_wrap32_overflow_safe
+#print axioms AxiomaticCircuits.VerifiedFoundry.stepForwardPipe_alu_chain_matches_arch
+#print axioms AxiomaticCircuits.m192s13_d3_d2_zero
+#print axioms AxiomaticCircuits.m192s33_kalb_ramond_3form_energy_invariance
+#print axioms AxiomaticCircuits.m192s33_kalb_ramond_bianchi_zero

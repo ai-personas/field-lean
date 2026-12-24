@@ -757,15 +757,28 @@ theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
         mul_comm w.psi u.q, mul_comm w.q u.psi]
   · change x * (x * 1) = x * x; rw [mul_one]
 
-/-- Cross-wave 4-capacitor octant cast, cubic stealth star monomial, passive cubic branch cast, series-parallel effective conductance, and chiral Foster COTS stock bound (`M161`..`M165`). -/
+/-- Cross-wave Weierstrass stereographic unit-circle identity, `K₄` Calderón outer-cloak universal cancellation, cubic passive branch first-order increment identity, series-parallel effective conductance positivity, and chiral Foster COTS stock bound (`M161`..`M165`). -/
 theorem b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
     {F : Type u} [OrderedField F] (v g : F) :
-    ((m161_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    (m162_cube v = v * sq v) ∧
-    ((m163_natF 2 : F) = ((0 : F) + 1) + 1) ∧
-    (m164_spEffG (m164_SPNet.par (m164_SPNet.leaf v) (m164_SPNet.leaf g)) = v + g) ∧
+    (sq (m161_weierC v) + sq (m161_weierS v) = 1) ∧
+    (∀ (f1 f12 f31 : F → F),
+      let I1_00 := m162_deltaCurr1 f12 f31 0 0 0 + f1 (0 - 0)
+      let I1_a0 := m162_deltaCurr1 f12 f31 0 v 0 + f1 (0 - v)
+      let I1_0b := m162_deltaCurr1 f12 f31 0 0 g + f1 (0 - g)
+      let I1_ab := m162_deltaCurr1 f12 f31 0 v g + f1 (0 - (v + g))
+      ((I1_ab - I1_a0) - I1_0b) + I1_00 =
+        ((f1 (0 - (v + g)) - f1 (0 - v)) - f1 (0 - g)) + f1 (0 - 0)) ∧
+    (∀ B : m163_CubicPassiveBranch F,
+      m163_cubicCurrent B (v + g) - m163_cubicCurrent B v =
+        m163_cubicDiffCond B v * g + B.beta * (3 * (v * sq g) + g * sq g)) ∧
+    (∀ N : m164_SPNet F, m164_spAllPos N → (0 : F) < m164_spEffG N) ∧
     ((1 : F) / sq (m153_natF 41) < (1 : F) / sq (m153_natF 40)) :=
-  ⟨rfl, rfl, rfl, rfl, m165_chiral_foster_scale_invariance_cots_stock⟩
+  ⟨(m161_weierstrass_unit_circle_and_step_overlap_identity v g).2.1,
+   fun f1 f12 f31 =>
+     m162_k4_calderon_outer_cloak_universal_cancellation f1 f12 f12 f31 v g 0 v g (v + g),
+   fun B => m163_cubic_exact_first_order_increment_identity B v g,
+   (m164_sp_eff_secant_conductance_pos_and_port_laws (F := F)).1,
+   m165_chiral_foster_scale_invariance_cots_stock⟩
 
 /-- Cross-wave signed integer cochain addition, physical learning cast, charge-pump conservation, TLVR differential inductance, fundamental cycle projection, cubic conductance monomial, and time-varying elastance Joule step (`M168`..`M174`). -/
 theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
@@ -787,17 +800,26 @@ theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
   · unfold m173_cube; exact mul_assoc g g g
   · unfold m174_joule_step; exact (mul_assoc dt R (sq i_bar)).symm
 
-/-- Cross-frontier CDI desalination scale, multivalent `z²` electrophoretic flux, `GF(5)` Galois Bloch step, and two-mode Mpemba preheating update (`M178`, `M180`, `M182`, `M184`). -/
+/-- Cross-frontier CDI Gaussian shuttle norm identity, multivalent `z²` electrophoretic flux scaling, thermal fiber-draw area invariance, and single-mode Fourier monotone no-crossing law (`M178`, `M180`, `M182`, `M184`). -/
 theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
-    {F : Type u} [OrderedField F] (z z_abs κ_dl c ψ m0 E_θ G1 G12 dt x1 x2 : F) :
-    (m178_nat6 F = ((4 : F) + 1) + 1) ∧
+    {F : Type u} [OrderedField F] (z z_abs κ_dl c ψ m0 E_θ G1 G12 x1 x2 : F) :
+    ((⟨z, z_abs⟩ : ComplexExt F) * ⟨z + z_abs, z - z_abs⟩ =
+      ⟨sq z + sq z_abs, sq z + sq z_abs⟩) ∧
     (m180_speciesFlux z κ_dl c ψ m0 E_θ = sq z * (((κ_dl * c) * ψ) * (m0 * E_θ))) ∧
-    (m182_galoisPow3 2 = GF5.z4) ∧
-    (m184_mpembaStep1 G1 G12 dt x1 x2 = x1 - dt * (G1 * x1 + G12 * (x1 - x2))) :=
-  ⟨rfl,
+    ((0 : F) < x1 → (1 : F) < x2 →
+      sq x2 * sq (x1 * OrderedField.inv x2) = sq x1) ∧
+    (∀ (TA TB : Nat → F),
+      (0 : F) < G1 →
+      (∀ k : Nat, TA (k + 1) - G12 = G1 * (TA k - G12)) →
+      (∀ k : Nat, TB (k + 1) - G12 = G1 * (TB k - G12)) →
+      TB 0 < TA 0 →
+      ∀ k : Nat, TB k < TA k) :=
+  ⟨(m178_universal_two_step_mobius_gaussian_swap z z_abs).1,
    (m180_multivalent_z_squared_selectivity_and_colloid_shield z z_abs κ_dl c ψ m0 E_θ).1,
-   rfl,
-   rfl⟩
+   fun hx1 hx2 =>
+     (m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence x1 x2 hx1 hx2).1,
+   fun TA TB hG1 heA heB h0 =>
+     m184_single_mode_fourier_monotone_no_crossing_nogo TA TB G12 G1 hG1 heA heB h0⟩
 
 
 /-- Cross-module Wave 4/5 flat-band Bloch CLS eigenvalue (`M106`) and 4-phase Halbach front/back flux contrast (`M132`) bridge. -/

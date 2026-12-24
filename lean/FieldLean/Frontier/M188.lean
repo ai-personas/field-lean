@@ -9290,6 +9290,12 @@ private theorem p188_insertIntoTracks_mem (dMin : Nat) (iv : Nat × Nat) :
           obtain ⟨tr0, htr0, hx0⟩ := hex
           exact Or.inr ⟨tr0, List.Mem.tail _ htr0, hx0⟩
 
+private theorem p188_list_mem_cons_or {α : Type} {a hd : α} {rest : List α}
+    (h : a ∈ hd :: rest) : a = hd ∨ a ∈ rest :=
+  match h with
+  | .head _ => Or.inl rfl
+  | .tail _ htl => Or.inr htl
+
 private theorem p188_insertIntoTracks_mem_complete (dMin : Nat) (iv : Nat × Nat) :
     ∀ (tracks : List (List (Nat × Nat))),
       (∃ tr, tr ∈ m188_insertIntoTracks dMin iv tracks ∧ iv ∈ tr) ∧
@@ -9297,76 +9303,74 @@ private theorem p188_insertIntoTracks_mem_complete (dMin : Nat) (iv : Nat × Nat
         ∃ tr, tr ∈ m188_insertIntoTracks dMin iv tracks ∧ x ∈ tr)
   | [] =>
     ⟨⟨[iv], List.Mem.head _, List.Mem.head _⟩, fun _ h => nomatch h⟩
-  | hd :: rest => by
-    unfold m188_insertIntoTracks
-    cases hfit : m188_fitsTrack dMin iv hd with
-    | true =>
-      refine ⟨⟨iv :: hd, List.Mem.head _, List.Mem.head _⟩, ?_⟩
-      intro tr0 htr0 x hx
-      cases htr0 with
-      | head => exact ⟨iv :: hd, List.Mem.head _, List.Mem.tail _ hx⟩
-      | tail _ htl => exact ⟨tr0, List.Mem.tail _ htl, hx⟩
-    | false =>
-      have ih := p188_insertIntoTracks_mem_complete dMin iv rest
-      obtain ⟨⟨trIv, htrIv, hiv⟩, hkeep⟩ := ih
-      refine ⟨⟨trIv, List.Mem.tail _ htrIv, hiv⟩, ?_⟩
-      intro tr0 htr0 x hx
-      cases htr0 with
-      | head => exact ⟨hd, List.Mem.head _, hx⟩
-      | tail _ htl =>
-        obtain ⟨tr', htr', hx'⟩ := hkeep tr0 htl x hx
-        exact ⟨tr', List.Mem.tail _ htr', hx'⟩
+  | hd :: rest =>
+    if hfit : m188_fitsTrack dMin iv hd = true then
+      have heq : m188_insertIntoTracks dMin iv (hd :: rest) = (iv :: hd) :: rest := if_pos hfit
+      ⟨⟨iv :: hd, Eq.mpr (congrArg (fun l => (iv :: hd) ∈ l) heq) (List.Mem.head _), List.Mem.head _⟩,
+       fun tr0 htr0 x hx =>
+         match p188_list_mem_cons_or htr0 with
+         | Or.inl hhd =>
+           have hxhd : x ∈ hd := Eq.mp (congrArg (fun t => x ∈ t) hhd) hx
+           ⟨iv :: hd, Eq.mpr (congrArg (fun l => (iv :: hd) ∈ l) heq) (List.Mem.head _), List.Mem.tail _ hxhd⟩
+         | Or.inr htl =>
+           ⟨tr0, Eq.mpr (congrArg (fun l => tr0 ∈ l) heq) (List.Mem.tail _ htl), hx⟩⟩
+    else
+      have heq : m188_insertIntoTracks dMin iv (hd :: rest) = hd :: m188_insertIntoTracks dMin iv rest := if_neg hfit
+      let ⟨⟨trIv, htrIv, hiv⟩, hkeep⟩ := p188_insertIntoTracks_mem_complete dMin iv rest
+      ⟨⟨trIv, Eq.mpr (congrArg (fun l => trIv ∈ l) heq) (List.Mem.tail _ htrIv), hiv⟩,
+       fun tr0 htr0 x hx =>
+         match p188_list_mem_cons_or htr0 with
+         | Or.inl hhd =>
+           have hxhd : x ∈ hd := Eq.mp (congrArg (fun t => x ∈ t) hhd) hx
+           ⟨hd, Eq.mpr (congrArg (fun l => hd ∈ l) heq) (List.Mem.head _), hxhd⟩
+         | Or.inr htl =>
+           let ⟨tr', htr', hx'⟩ := hkeep tr0 htl x hx
+           ⟨tr', Eq.mpr (congrArg (fun l => tr' ∈ l) heq) (List.Mem.tail _ htr'), hx'⟩⟩
 
 private theorem p188_assignSortedTracksAcc_mem_iff (dMin : Nat) :
     ∀ (ivs : List (Nat × Nat)) (acc : List (List (Nat × Nat))) (x : Nat × Nat),
       (∃ tr, tr ∈ m188_assignSortedTracksAcc dMin acc ivs ∧ x ∈ tr) ↔
         ((∃ tr0, tr0 ∈ acc ∧ x ∈ tr0) ∨ x ∈ ivs)
-  | [], acc, x =>
+  | [], _acc, _x =>
     ⟨fun h => Or.inl h, fun h => match h with | Or.inl ha => ha | Or.inr hnil => nomatch hnil⟩
-  | iv :: rest, acc, x => by
-    unfold m188_assignSortedTracksAcc
-    have ih := p188_assignSortedTracksAcc_mem_iff dMin rest (m188_insertIntoTracks dMin iv acc) x
-    have hcomp := p188_insertIntoTracks_mem_complete dMin iv acc
-    constructor
-    · intro h
-      cases ih.mp h with
-      | inl hins =>
-        obtain ⟨tr1, htr1, hx1⟩ := hins
-        cases p188_insertIntoTracks_mem dMin iv acc tr1 htr1 x hx1 with
-        | inl heq => rw [heq]; exact Or.inr (List.Mem.head _)
-        | inr hacc => exact Or.inl hacc
-      | inr hrest => exact Or.inr (List.Mem.tail _ hrest)
-    · intro h
-      apply ih.mpr
-      cases h with
-      | inl hacc =>
-        obtain ⟨tr0, htr0, hx0⟩ := hacc
-        exact Or.inl (hcomp.2 tr0 htr0 x hx0)
-      | inr hivs =>
-        cases hivs with
-        | head => exact Or.inl hcomp.1
-        | tail _ hrest => exact Or.inr hrest
+  | iv :: rest, acc, x =>
+    let ih := p188_assignSortedTracksAcc_mem_iff dMin rest (m188_insertIntoTracks dMin iv acc) x
+    let hcomp := p188_insertIntoTracks_mem_complete dMin iv acc
+    ⟨fun h =>
+       match ih.mp h with
+       | Or.inl ⟨tr1, htr1, hx1⟩ =>
+         match p188_insertIntoTracks_mem dMin iv acc tr1 htr1 x hx1 with
+         | Or.inl heq => Or.inr (Eq.mpr (congrArg (fun y => y ∈ iv :: rest) heq) (List.Mem.head _))
+         | Or.inr hacc => Or.inl hacc
+       | Or.inr hrest => Or.inr (List.Mem.tail _ hrest),
+     fun h =>
+       ih.mpr (match h with
+         | Or.inl ⟨tr0, htr0, hx0⟩ => Or.inl (hcomp.2 tr0 htr0 x hx0)
+         | Or.inr hivs =>
+           match p188_list_mem_cons_or hivs with
+           | Or.inl heq =>
+             let ⟨trIv, htrIv, hiv⟩ := hcomp.1
+             Or.inl ⟨trIv, htrIv, Eq.mpr (congrArg (fun y => y ∈ trIv) heq) hiv⟩
+           | Or.inr hrest => Or.inr hrest)⟩
 
 /-- **Exact Membership Preservation of `m188_assignLeftEdgeTracks`**:
     an interval appears in an emitted track iff it belongs to the input interval list `ivs`. -/
 theorem m188_assignLeftEdgeTracks_mem_iff (dMin : Nat) (ivs : List (Nat × Nat)) (x : Nat × Nat) :
-    (∃ tr, tr ∈ m188_assignLeftEdgeTracks dMin ivs ∧ x ∈ tr) ↔ x ∈ ivs := by
-  unfold m188_assignLeftEdgeTracks m188_assignSortedTracks
-  have h1 := p188_assignSortedTracksAcc_mem_iff dMin (m188_sortIntervalsByLeft ivs) [] x
-  have h2 := p188_mem_sortIntervalsByLeft x ivs
-  exact ⟨fun h => match h1.mp h with
-          | Or.inl ⟨_, hnil, _⟩ => nomatch hnil
-          | Or.inr hs => h2.mp hs,
-         fun hx => h1.mpr (Or.inr (h2.mpr hx))⟩
+    (∃ tr, tr ∈ m188_assignLeftEdgeTracks dMin ivs ∧ x ∈ tr) ↔ x ∈ ivs :=
+  let h1 := p188_assignSortedTracksAcc_mem_iff dMin (m188_sortIntervalsByLeft ivs) [] x
+  let h2 := p188_mem_sortIntervalsByLeft x ivs
+  ⟨fun h => match h1.mp h with
+            | Or.inl ⟨_, hnil, _⟩ => nomatch hnil
+            | Or.inr hs => h2.mp hs,
+   fun hx => h1.mpr (Or.inr (h2.mpr hx))⟩
 
 private theorem p188_assignSortedTracks_well_formed (dMin : Nat)
     (ivs : List (Nat × Nat)) (hwf : ∀ iv ∈ ivs, iv.1 ≤ iv.2) :
-    ∀ tr ∈ m188_assignSortedTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2 := by
-  intro tr htr iv hiv
-  unfold m188_assignSortedTracks at htr
-  cases (p188_assignSortedTracksAcc_mem_iff dMin ivs [] iv).mp ⟨tr, htr, hiv⟩ with
-  | inl hnil => obtain ⟨_, hn, _⟩ := hnil; nomatch hn
-  | inr hin => exact hwf iv hin
+    ∀ tr ∈ m188_assignSortedTracks dMin ivs, ∀ iv ∈ tr, iv.1 ≤ iv.2 :=
+  fun tr htr iv hiv =>
+    match (p188_assignSortedTracksAcc_mem_iff dMin ivs [] iv).mp ⟨tr, htr, hiv⟩ with
+    | Or.inl ⟨_, hn, _⟩ => nomatch hn
+    | Or.inr hin => hwf iv hin
 
 /-- **Vertical Constraint Graph (VCG) Acyclicity & Track-Ordering Soundness**:
     Given a topological height assignment `topoRank : Nat → Nat` witnessing acyclicity of the
