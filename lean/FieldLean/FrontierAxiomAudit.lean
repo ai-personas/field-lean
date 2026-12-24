@@ -12,6 +12,7 @@ import FieldLean.ConstructiveAnalysisExp
 import FieldLean.ConstructiveTrig
 import FieldLean.ConstructiveCalculus
 import FieldLean.CanonicalEquivalence
+import FieldLean.AlgebraStd
 import FieldLean.UniversalMath
 import FieldLean.HardwareSerialization
 import FieldLean.HardwareDag
@@ -185,59 +186,21 @@ namespace AxiomaticCircuits
 universe u
 
 private theorem s09_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b := by
-  have h1 : (0 : F) < b - a := by
-    rw [sub_eq_add_neg]
-    have hx := OrderedField.add_lt_add_left h (-a)
-    rw [neg_add_cancel, add_comm (-a) b] at hx
-    exact hx
-  have h2 : (0 : F) < c * (b - a) := OrderedField.mul_pos hc h1
-  rw [mul_sub, sub_eq_add_neg] at h2
-  have h3 := OrderedField.add_lt_add_left h2 (c * a)
-  rw [add_zero, add_comm (c * b) (-(c * a)), ← add_assoc, add_neg_cancel, zero_add] at h3
-  exact h3
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b :=
+  AlgebraStd.SharedLemmas.of_mul_lt_mul_of_pos_left h hc
 
 private theorem s09_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact s09_mul_lt_mul_of_pos_left h hc
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c :=
+  AlgebraStd.SharedLemmas.of_mul_lt_mul_of_pos_right h hc
 
 private theorem s09_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : (1 : F) = 0 := by rw [← mul_inv_cancel hne, ← heq, mul_zero]
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have h10 := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at h10
-      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one h10))
+    (0 : F) < inv a :=
+  AlgebraStd.SharedLemmas.of_inv_pos ha
 
 private theorem s09_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
     (ha : a ≠ 0) (hb : b ≠ 0) :
-    inv (a * b) = inv b * inv a := by
-  have hab : a * b ≠ 0 := by
-    intro h0
-    have h1 : inv b * (inv a * (a * b)) = inv b * (inv a * 0) := by rw [h0]
-    rw [← mul_assoc (inv a) a b, inv_mul_cancel ha, one_mul,
-        inv_mul_cancel hb, mul_zero, mul_zero] at h1
-    exact ne_of_gt OrderedField.zero_lt_one h1
-  have h1 : (a * b) * (inv b * inv a) = 1 := by
-    calc (a * b) * (inv b * inv a)
-        = a * ((b * inv b) * inv a) := by rw [mul_assoc a b _, mul_assoc b (inv b) _]
-      _ = a * (1 * inv a) := by rw [mul_inv_cancel hb]
-      _ = a * inv a := by rw [one_mul]
-      _ = 1 := mul_inv_cancel ha
-  have h2 : inv (a * b) * ((a * b) * (inv b * inv a)) = inv (a * b) * 1 := by rw [h1]
-  rw [← mul_assoc, inv_mul_cancel hab, one_mul, mul_one] at h2
-  exact h2.symm
+    inv (a * b) = inv b * inv a :=
+  AlgebraStd.SharedLemmas.of_mul_inv_rev a b ha hb
 
 /-- **COTS-Stock Lemma 1 (`frontier_cots_stock_unified_boucherot_short_firewall_ratio`)**:
     Unifies the `M183` electrocaloric pinhole, `M184` emergent cooler, and `M185` Casimir
@@ -435,6 +398,72 @@ theorem frontier_m178_to_m185_complete_axiom_audit_witness
     V_bus X R_short hV hR hRX).2.2
   exact ⟨h178_bu, h183_bu, h184_bu, h179, ⟨h181.1, h181.2.1⟩, h_bouch⟩
 
+/-- **Coupled Three-Wave Reactive Phase-Action Manley–Rowe Conservation
+    (`frontier_coupled_three_wave_phase_action_manley_rowe`)**:
+    Derives `P₁ / ω₁ = P₂ / ω₂` and `P_p / ω_p = P₁ / ω₁` directly from a conservative
+    three-wave coupling phase potential `H(θ₁, θ₂, θ_p) = K_nl · Φ(θ₁ + θ₂ - θ_p)`
+    and its chain-rule partial torques `(τ₁, τ₂, τ_p) = (K_nl · Φ', K_nl · Φ', -K_nl · Φ')`
+    under frequency matching `ω_p = ω₁ + ω₂`, rather than assuming `P₁ = ω₁ · J_mix`. -/
+theorem frontier_coupled_three_wave_phase_action_manley_rowe
+    {K_field : Type u} [NonOrderedField K_field]
+    (K_nl Φ' : K_field)
+    (ω1 ω2 ωp : K_field)
+    (hω1 : ω1 ≠ 0) (hω2 : ω2 ≠ 0) (hωp : ωp ≠ 0)
+    (h_match : ωp = ω1 + ω2)
+    (δ : K_field) :
+    let dψ_dθ1 : K_field := 1
+    let dψ_dθ2 : K_field := 1
+    let dψ_dθp : K_field := -(1 : K_field)
+    -- Chain-rule partial torques from H(θ₁, θ₂, θ_p) = K_nl · Φ(θ₁ + θ₂ - θ_p)
+    let τ1 : K_field := K_nl * (Φ' * dψ_dθ1)
+    let τ2 : K_field := K_nl * (Φ' * dψ_dθ2)
+    let τp : K_field := K_nl * (Φ' * dψ_dθp)
+    -- Instantaneous powers from phase rates θ̇_k = ω_k
+    let P1 : K_field := ω1 * τ1
+    let P2 : K_field := ω2 * τ2
+    let Pp : K_field := -(ωp * τp)
+    -- (1) First-law power balance: P₁ + P₂ = P_p
+    P1 + P2 = Pp ∧
+    -- (2) Signal–idler Manley–Rowe action conservation: P₁ / ω₁ = P₂ / ω₂
+    P1 / ω1 = P2 / ω2 ∧
+    -- (3) Pump–signal Manley–Rowe action conservation: P_p / ω_p = P₁ / ω₁
+    Pp / ωp = P1 / ω1 ∧
+    -- (4) Exact phase-gauge invariance under (δθ₁, δθ₂, δθ_p) = (δ, δ, 2δ)
+    δ * τ1 + δ * τ2 + (δ + δ) * τp = 0 := by
+  intro dψ_dθ1 dψ_dθ2 dψ_dθp τ1 τ2 τp P1 P2 Pp
+  have hτ1 : τ1 = K_nl * Φ' := by
+    change K_nl * (Φ' * 1) = K_nl * Φ'
+    rw [NonOrderedField.mul_one_lit]
+  have hτ2 : τ2 = K_nl * Φ' := by
+    change K_nl * (Φ' * 1) = K_nl * Φ'
+    rw [NonOrderedField.mul_one_lit]
+  have hτp : τp = -(K_nl * Φ') := by
+    change K_nl * (Φ' * -(1 : K_field)) = -(K_nl * Φ')
+    rw [NonOrderedField.mul_neg, NonOrderedField.mul_one_lit, NonOrderedField.mul_neg]
+  have hP1_eq : P1 = ω1 * (K_nl * Φ') := by
+    change ω1 * τ1 = ω1 * (K_nl * Φ'); rw [hτ1]
+  have hP2_eq : P2 = ω2 * (K_nl * Φ') := by
+    change ω2 * τ2 = ω2 * (K_nl * Φ'); rw [hτ2]
+  have hPp_eq : Pp = ωp * (K_nl * Φ') := by
+    change -(ωp * τp) = ωp * (K_nl * Φ')
+    rw [hτp, NonOrderedField.mul_neg, NonOrderedField.neg_neg]
+  have h_energy : P1 + P2 = Pp := by
+    rw [hP1_eq, hP2_eq, hPp_eq, h_match, NonOrderedField.add_mul]
+  have h_cancel : ∀ {ω J : K_field}, ω ≠ 0 → (ω * J) / ω = J := by
+    intro ω J hω
+    rw [NonOrderedField.div_def, NonOrderedField.mul_comm ω J,
+        NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel hω,
+        NonOrderedField.mul_one]
+  have h_mr_12 : P1 / ω1 = P2 / ω2 := by
+    rw [hP1_eq, hP2_eq, h_cancel hω1, h_cancel hω2]
+  have h_mr_p1 : Pp / ωp = P1 / ω1 := by
+    rw [hPp_eq, hP1_eq, h_cancel hωp, h_cancel hω1]
+  have h_gauge : δ * τ1 + δ * τ2 + (δ + δ) * τp = 0 := by
+    rw [hτ1, hτ2, hτp, NonOrderedField.mul_neg,
+        ← NonOrderedField.add_mul δ δ (K_nl * Φ')]
+    exact NonOrderedField.add_neg_cancel ((δ + δ) * (K_nl * Φ'))
+  exact ⟨h_energy, h_mr_12, h_mr_p1, h_gauge⟩
+
 end AxiomaticCircuits
 
 #print axioms AxiomaticCircuits.frontier_cots_stock_unified_boucherot_short_firewall_ratio
@@ -442,6 +471,7 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
 #print axioms AxiomaticCircuits.frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
 #print axioms AxiomaticCircuits.frontier_m178_to_m185_complete_axiom_audit_witness
+#print axioms AxiomaticCircuits.frontier_coupled_three_wave_phase_action_manley_rowe
 
 -- === Bottom-Up Flagship Audits: Continuum & Calculus ===
 #print axioms AxiomaticCircuits.ftc_constructive

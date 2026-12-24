@@ -1192,4 +1192,158 @@ def ratToCauchyRealSetoidOrderedFieldHom :
     let hp := realPos_of_rat_pos hpos
     ⟨hp.idx, hp.start, fun n hn => hp.bound n hn⟩
 
+/-! ### Universe-Polymorphic Field Homomorphisms & `Categorical.lean` Round-Trip Bijections -/
+
+universe v w
+
+/-- Universe-polymorphic order-preserving field homomorphism between constructive
+    `OrderedField` carriers living in potentially distinct universes `u` and `v`. -/
+structure OrderedFieldHomUniv (F₁ : Type u) [OrderedField F₁]
+    (F₂ : Type v) [OrderedField F₂] : Type (max u v) where
+  toFun : F₁ → F₂
+  map_zero : toFun 0 = 0
+  map_one : toFun 1 = 1
+  map_add : ∀ a b : F₁, toFun (a + b) = toFun a + toFun b
+  map_mul : ∀ a b : F₁, toFun (a * b) = toFun a * toFun b
+  map_lt : ∀ {a b : F₁}, a < b → toFun a < toFun b
+
+/-- Universe-polymorphic unital ring/field homomorphism between constructive
+    `NonOrderedField` carriers living in potentially distinct universes `u` and `v`. -/
+structure NonOrderedFieldHomUniv (K₁ : Type u) [NonOrderedField K₁]
+    (K₂ : Type v) [NonOrderedField K₂] : Type (max u v) where
+  toFun : K₁ → K₂
+  map_zero : toFun 0 = 0
+  map_one : toFun 1 = 1
+  map_add : ∀ a b : K₁, toFun (a + b) = toFun a + toFun b
+  map_mul : ∀ a b : K₁, toFun (a * b) = toFun a * toFun b
+
+/-- Identity morphism on `OrderedFieldHomUniv`. -/
+def OrderedFieldHomUniv.id (F : Type u) [OrderedField F] : OrderedFieldHomUniv F F where
+  toFun := fun x => x
+  map_zero := rfl
+  map_one := rfl
+  map_add := fun _ _ => rfl
+  map_mul := fun _ _ => rfl
+  map_lt := fun h => h
+
+/-- Universe-polymorphic composition on `OrderedFieldHomUniv`. -/
+def OrderedFieldHomUniv.comp {F₁ : Type u} {F₂ : Type v} {F₃ : Type w}
+    [OrderedField F₁] [OrderedField F₂] [OrderedField F₃]
+    (g : OrderedFieldHomUniv F₂ F₃) (f : OrderedFieldHomUniv F₁ F₂) :
+    OrderedFieldHomUniv F₁ F₃ where
+  toFun := fun x => g.toFun (f.toFun x)
+  map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
+  map_one := (congrArg g.toFun f.map_one).trans g.map_one
+  map_add := fun a b => (congrArg g.toFun (f.map_add a b)).trans (g.map_add _ _)
+  map_mul := fun a b => (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul _ _)
+  map_lt := fun h => g.map_lt (f.map_lt h)
+
+/-- Identity morphism on `NonOrderedFieldHomUniv`. -/
+def NonOrderedFieldHomUniv.id (K : Type u) [NonOrderedField K] : NonOrderedFieldHomUniv K K where
+  toFun := fun x => x
+  map_zero := rfl
+  map_one := rfl
+  map_add := fun _ _ => rfl
+  map_mul := fun _ _ => rfl
+
+/-- Universe-polymorphic composition on `NonOrderedFieldHomUniv`. -/
+def NonOrderedFieldHomUniv.comp {K₁ : Type u} {K₂ : Type v} {K₃ : Type w}
+    [NonOrderedField K₁] [NonOrderedField K₂] [NonOrderedField K₃]
+    (g : NonOrderedFieldHomUniv K₂ K₃) (f : NonOrderedFieldHomUniv K₁ K₂) :
+    NonOrderedFieldHomUniv K₁ K₃ where
+  toFun := fun x => g.toFun (f.toFun x)
+  map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
+  map_one := (congrArg g.toFun f.map_one).trans g.map_one
+  map_add := fun a b => (congrArg g.toFun (f.map_add a b)).trans (g.map_add _ _)
+  map_mul := fun a b => (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul _ _)
+
+/-- Forgetful embedding from `OrderedFieldHomUniv` to `NonOrderedFieldHomUniv`. -/
+def OrderedFieldHomUniv.toNonOrdered {F₁ : Type u} [OrderedField F₁]
+    {F₂ : Type v} [OrderedField F₂] (f : OrderedFieldHomUniv F₁ F₂) :
+    NonOrderedFieldHomUniv F₁ F₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+
+/-- Lift `OrderedFieldHomUniv F₁ F₂` to `Categorical.lean`'s `m177_OrdFieldHom F₁ F₂`. -/
+def toM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHomUniv F₁ F₂) : m177_OrdFieldHom F₁ F₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+  map_lt := f.map_lt
+
+/-- Convert `Categorical.lean`'s `m177_OrdFieldHom F₁ F₂` to `OrderedFieldHomUniv F₁ F₂`. -/
+def ofM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : m177_OrdFieldHom F₁ F₂) : OrderedFieldHomUniv F₁ F₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+  map_lt := f.map_lt
+
+theorem ofM177OrdFieldHom_toM177OrdFieldHom {F₁ F₂ : Type u}
+    [OrderedField F₁] [OrderedField F₂] (f : OrderedFieldHomUniv F₁ F₂) :
+    ofM177OrdFieldHom (toM177OrdFieldHom f) = f := by
+  cases f; rfl
+
+theorem toM177OrdFieldHom_ofM177OrdFieldHom {F₁ F₂ : Type u}
+    [OrderedField F₁] [OrderedField F₂] (f : m177_OrdFieldHom F₁ F₂) :
+    toM177OrdFieldHom (ofM177OrdFieldHom f) = f := by
+  cases f; rfl
+
+/-- Lift `NonOrderedFieldHomUniv K₁ K₂` to `Categorical.lean`'s `m177_FieldHom K₁ K₂`. -/
+def toM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+    {K₂ : Type v} [NonOrderedField K₂]
+    (f : NonOrderedFieldHomUniv K₁ K₂) : m177_FieldHom K₁ K₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+
+/-- Convert `Categorical.lean`'s `m177_FieldHom K₁ K₂` to `NonOrderedFieldHomUniv K₁ K₂`. -/
+def ofM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+    {K₂ : Type v} [NonOrderedField K₂]
+    (f : m177_FieldHom K₁ K₂) : NonOrderedFieldHomUniv K₁ K₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+
+theorem ofM177FieldHom_toM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+    {K₂ : Type v} [NonOrderedField K₂] (f : NonOrderedFieldHomUniv K₁ K₂) :
+    ofM177FieldHom (toM177FieldHom f) = f := by
+  cases f; rfl
+
+theorem toM177FieldHom_ofM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+    {K₂ : Type v} [NonOrderedField K₂] (f : m177_FieldHom K₁ K₂) :
+    toM177FieldHom (ofM177FieldHom f) = f := by
+  cases f; rfl
+
+/-- Canonical embedding from same-universe `OrderedFieldHom` into `OrderedFieldHomUniv`. -/
+def OrderedFieldHom.toUniv {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHom F₁ F₂) : OrderedFieldHomUniv F₁ F₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+  map_lt := f.map_lt
+
+/-- Canonical embedding from same-universe `NonOrderedFieldHom` into `NonOrderedFieldHomUniv`. -/
+def NonOrderedFieldHom.toUniv {K₁ K₂ : Type u} [NonOrderedField K₁] [NonOrderedField K₂]
+    (f : NonOrderedFieldHom K₁ K₂) : NonOrderedFieldHomUniv K₁ K₂ where
+  toFun := f.toFun
+  map_zero := f.map_zero
+  map_one := f.map_one
+  map_add := f.map_add
+  map_mul := f.map_mul
+
 end AxiomaticCircuits

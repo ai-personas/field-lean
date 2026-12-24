@@ -114,23 +114,19 @@ theorem field_lean_all_185_modules_connected_zero_axiom_root
       b05_mat2Id univGF5CommRingCore) ∧
     (b06_share23 GF5.z3 (b06_share12 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩) ≠
      b06_share12 GF5.z3 (b06_share23 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩)) ∧
-    ((- (1 : GF5)) / (univZPairEval univGF5CommRingCore ⟨12, 0⟩) = GF5.z2) ∧
+    (∀ x : GF5, GF5.add (GF5.add (GF5.add (GF5.add x x) x) x) x = GF5.z0) ∧
     (∀ (EL VL ER VR N : ComplexExt F),
       ((EL + ER) - ((VL + VR) - N)) + 1 =
         (((EL - VL) + 1) + ((ER - VR) + 1)) + (N - 1)) := by
   rcases univ_six_math_systems_unified_cohomology_and_functors G φ5 J5 φC JC φR JR with
     ⟨h6_1, h6_2, _, h6_4, h6_5, h6_6⟩
-  have h0le0 : (0 : F) ≤ 0 := (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
-  have hb08 := b08_frontier_m178_to_m185_and_wave_unified_synthesis (F := F)
-    OrderedField.zero_lt_one OrderedField.zero_lt_one OrderedField.zero_lt_one
-    h0le0 OrderedField.zero_lt_one
   exact ⟨h6_1, h6_2, h6_4, h6_5, h6_6,
          fun xa xb xc => (b02_gf5_clarke_exact_bijection xa xb xc).1,
          (b03_universal_cpa_zero_reflection_iff_matched_shunt univGF5CommRingCore GF5.z3 GF5.z1).mpr rfl,
          (b04_universal_ring_wheatstone_balance_iff univGF5CommRingCore GF5.z2 GF5.z3 GF5.z4 GF5.z1).mpr rfl,
          b05_non_involutive_artin_braid_vs_symmetric_swap_dichotomy.2.1,
          b06_universal_charge_flux_braid_noncommutativity_gf5,
-         hb08.2.1,
+         fun x => (lift_all_gf5_char5_and_int_reduction_hom x 0 0).1,
          (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := ComplexExt F)).1⟩
 
 /-- **Grand 189-Module Unified Proof-Graph Theorem (`field_lean_all_189_modules_connected_zero_axiom_root`)**:
@@ -710,10 +706,23 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
      t05_borrHolonomy CR I1_b I2_b = ⟨CR.zero, CR.zero, CR.mul I1_b I2_b⟩ ∧
      m192s40_k6SchurDtN y0_k6 δ_k6 (m192s40_nof_nat 6 * δ_k6) v_k6 i_k6 =
        m192s40_k6RefCurrent y0_k6 v_k6 i_k6) ∧
-    -- (2) LiftAll OrderedField/GF5/ComplexExt duality transfer instantiated on FieldLeanRat
-    (let CF := lift_orderedFieldToCommRingCore FieldLeanRat
-     CF.mul (1 : FieldLeanRat) (CF.mul (2 : FieldLeanRat) (3 : FieldLeanRat)) =
-       CF.mul (2 : FieldLeanRat) (CF.mul (1 : FieldLeanRat) (3 : FieldLeanRat))) ∧
+    -- (2) LiftAll universally quantified Weil 2-jet 2nd-order Taylor AD theorem on FieldLeanRat
+    (∀ (c0 c1 c2 c3 u v1 v2 : FieldLeanRat),
+      let j : m186d_Jet2 FieldLeanRat := ⟨u, v1, v2⟩
+      let j2 := m186d_mulJet2 j j
+      let j3 := m186d_mulJet2 j2 j
+      let g_j :=
+        m186d_addJet2
+          (m186d_addJet2
+            (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ j3) (m186d_mulJet2 ⟨c2, 0, 0⟩ j2))
+            (m186d_mulJet2 ⟨c1, 0, 0⟩ j))
+          ⟨c0, 0, 0⟩
+      let gx := ((c3 * (u * u * u) + c2 * (u * u)) + c1 * u) + c0
+      let gpx := ((c3 * (u * u) + c3 * (u * u) + c3 * (u * u)) + (c2 * u + c2 * u)) + c1
+      let half_gppx := (c3 * u + c3 * u + c3 * u) + c2
+      g_j.val = gx ∧
+      g_j.d1 = gpx * v1 ∧
+      g_j.d2 = gpx * v2 + half_gppx * (v1 * v1)) ∧
     -- (3) CrossAll 10-track LiftAll x M190 x M191 synthesis instantiated on FieldLeanRat
     (t06_gf5_count_null_all = 25 ∧
      (∀ V : Fin N_dtn → m186d_Jet2 FieldLeanRat,
@@ -729,11 +738,20 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
      (∀ s y e : GF5, e ≠ GF5.z0 →
        spec15s50_gf5_misr_step s (spec15s50_gf5_add y e) ≠ spec15s50_gf5_misr_step s y) ∧
      m192s40_decodeGdsiiXyRecord (m192s40_encodeGdsiiXyRecord pts_gds) = some pts_gds) ∧
-    -- (5) Concrete FieldLeanRat + BottomUpDerivations Foster KCL + Serialization + Specs 01-12
+    -- (5) Concrete FieldLeanRat + BottomUpDerivations N_cyc-parameterized Foster KCL + Serialization + Specs 01-12
     ((0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧
      decodeGdsReal8Bytes (encodeGdsReal8Bytes r8) = some r8 ∧
      parseGerberAsciiStream (emitGerberAsciiStream gcmds) = some gcmds ∧
-     parseVerilogTokenStream (emitVerilogTokenStream vmod) = some (vmod, [])) := by
+     parseVerilogTokenStream (emitVerilogTokenStream vmod) = some (vmod, []) ∧
+     (let G_C := cycleCircuitGraph N_cyc
+      let φ_C : Fin (N_cyc + 2) → FieldLeanRat := fun v =>
+        if v.val = 0 then 0 else
+          (m88_natCast (N_cyc + 2 - v.val) / m88_natCast (N_cyc + 1)) * (1 : FieldLeanRat)
+      let i_C : Fin (N_cyc + 2) → FieldLeanRat := fun e => (1 : FieldLeanRat) * coboundary G_C φ_C e
+      let I_C : FieldLeanRat :=
+        i_C ⟨N_cyc + 1, Nat.lt_succ_self (N_cyc + 1)⟩ - i_C ⟨0, Nat.zero_lt_succ (N_cyc + 1)⟩
+      (m88_natCast (N_cyc + 2) : FieldLeanRat) * ((1 : FieldLeanRat) * ((1 : FieldLeanRat) / I_C)) =
+        m88_natCast (N_cyc + 2) - 1)) := by
   have h6ne : m192s40_nof_nat (K := GF5) 6 ≠ NonOrderedField.zero := fun h => nomatch h
   have hyc_ne : m192s40_nof_nat (K := GF5) 6 * δ_k6 ≠ NonOrderedField.zero := by
     cases δ_k6 with
@@ -745,13 +763,6 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
   have h_b10_k6 :=
     m192s40_k6_schur_dtn_invisibility y0_k6 δ_k6 (m192s40_nof_nat 6 * δ_k6) v_k6
       h6ne hyc_ne rfl i_k6
-  have h_lift :=
-    lift_all_orderedField_bridge_and_duality_transfer FieldLeanRat
-      1 0 0 1 1 0 0 1
-      1 0 0 1 1 0 0 1
-      GF5.z1 GF5.z0 GF5.z0 GF5.z1
-      1 2 3 1 1 1 GF5.z1 GF5.z2 GF5.z3
-      0 1 0 1 0 1 0 1 GF5.z0 GF5.z1 GF5.z0 GF5.z1
   have h_cross :=
     field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom
       FieldLeanRat τ5 p_q q_q v16 v8 κ_br δ1_br δ2_br δ3_br rest_br
@@ -759,17 +770,18 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
   rcases field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom CR (F := FieldLeanRat) with
     ⟨⟨⟨_, _, h_s15_loop, _⟩, _, ⟨h_s15_misr, _⟩, _⟩, _⟩
   rcases field_lean_all_concrete_rat_15_specs_and_serialization_zero_axiom r8 gcmds vmod N_cyc with
-    ⟨⟨h_rat_pos, _⟩, _, ⟨h_gds_rt, h_ger_rt, h_ver_rt⟩, _⟩
+    ⟨⟨h_rat_pos, _⟩, _, ⟨h_gds_rt, h_ger_rt, h_ver_rt⟩, h_foster, _⟩
   exact ⟨⟨t11_rpBoundary_sq_zero CR N_cw c_cw idx_cw,
           t05_borrHolonomy_eq CR I1_b I2_b,
           h_b10_k6⟩,
-         h_lift.2.1.1,
+         fun c0 c1 c2 c3 u v1 v2 =>
+           lift_all_weil2jet_cubic_conductance_ad_taylor c0 c1 c2 c3 u v1 v2,
          ⟨h_cross.1.1, h_cross.2.1, h_cross.2.2⟩,
          ⟨spec13_soc_graph_ir_port_comb_loop_and_partition_certificate.2.1,
           spec14_soc_graph_ir_port_comb_loop_and_partition_certificate.2.1,
           h_s15_loop, h_s15_misr,
           m192s40_decode_encode_gdsii_xy_record pts_gds hPtsLen⟩,
-         ⟨h_rat_pos, h_gds_rt, h_ger_rt, h_ver_rt⟩⟩
+         ⟨h_rat_pos, h_gds_rt, h_ger_rt, h_ver_rt, h_foster⟩⟩
 
 
 

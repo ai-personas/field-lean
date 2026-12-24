@@ -909,6 +909,175 @@ theorem neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := SInt.cr_neg_add cr a b
 end Ring
 
+/-! ### 6. Reusable Public Standard-Lemma Hub (`AlgebraStd.SharedLemmas`)
+
+Provides polymorphic zero-axiom ring and field helpers over:
+- `(C : m177_CommRingCore R)` (`cr_*`)
+- `[NonOrderedField K]` (`nof_*`, including `nof_natCast` and homomorphisms)
+- `[OrderedField F]` (`of_*`)
+so downstream modules never need to re-prove private ring/field helpers. -/
+
+namespace SharedLemmas
+
+-- #### Commutative Ring Core (`m177_CommRingCore`) helpers
+
+theorem cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul a C.zero = C.zero :=
+  Ring.mul_zero C a
+
+theorem cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul C.zero a = C.zero :=
+  Ring.zero_mul C a
+
+theorem cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul (C.neg a) b = C.neg (C.mul a b) :=
+  Ring.neg_mul C a b
+
+theorem cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul a (C.neg b) = C.neg (C.mul a b) :=
+  Ring.mul_neg C a b
+
+theorem cr_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.neg (C.neg a) = a :=
+  Ring.neg_neg C a
+
+theorem cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.sub a a = C.zero := by
+  rw [C.sub_def, C.add_neg_cancel]
+
+theorem cr_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
+  rw [C.sub_def, C.left_distrib, cr_mul_neg, ← C.sub_def]
+
+theorem cr_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
+  rw [C.sub_def, C.right_distrib, cr_neg_mul, ← C.sub_def]
+
+theorem cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.sub (C.add a b) b = a := by
+  rw [C.sub_def, C.add_assoc, C.add_neg_cancel, C.add_zero]
+
+-- #### Non-Ordered Field (`NonOrderedField`) helpers
+
+theorem nof_two_mul {K : Type u} [NonOrderedField K] (a : K) :
+    ((1 : K) + 1) * a = a + a := by
+  rw [NonOrderedField.add_mul, NonOrderedField.one_mul_lit]
+
+theorem nof_sq_mul {K : Type u} [NonOrderedField K] (a b : K) :
+    NonOrderedField.sq (a * b) = NonOrderedField.sq a * NonOrderedField.sq b := by
+  unfold NonOrderedField.sq
+  exact NonOrderedField.mul_mul_mul_comm a b a b
+
+theorem nof_sq_neg {K : Type u} [NonOrderedField K] (a : K) :
+    NonOrderedField.sq (-a) = NonOrderedField.sq a := by
+  unfold NonOrderedField.sq
+  exact NonOrderedField.neg_mul_neg a a
+
+theorem nof_add_div {K : Type u} [NonOrderedField K] (a b c : K) :
+    (a + b) / c = a / c + b / c := by
+  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
+      NonOrderedField.add_mul]
+
+theorem nof_sub_div {K : Type u} [NonOrderedField K] (a b c : K) :
+    (a - b) / c = a / c - b / c := by
+  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
+      NonOrderedField.sub_mul]
+
+theorem nof_sq_div {K : Type u} [NonOrderedField K] (a b : K) (hb : b ≠ 0) :
+    NonOrderedField.sq (a / b) = NonOrderedField.sq a / NonOrderedField.sq b := by
+  unfold NonOrderedField.sq
+  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.mul_mul_mul_comm]
+  have hbb : b * b ≠ 0 := by
+    intro h0
+    have h1 : NonOrderedField.inv b * (b * b) = NonOrderedField.inv b * 0 := by rw [h0]
+    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hb,
+        NonOrderedField.one_mul, NonOrderedField.mul_zero] at h1
+    exact hb h1
+  have hinv : NonOrderedField.inv b * NonOrderedField.inv b =
+      NonOrderedField.inv (b * b) := by
+    have hprod : (b * b) * (NonOrderedField.inv b * NonOrderedField.inv b) = (1 : K) := by
+      calc (b * b) * (NonOrderedField.inv b * NonOrderedField.inv b)
+          = (b * NonOrderedField.inv b) * (b * NonOrderedField.inv b) :=
+              NonOrderedField.mul_mul_mul_comm b b (NonOrderedField.inv b) (NonOrderedField.inv b)
+        _ = (1 : K) * (1 : K) := by
+              change (b * NonOrderedField.inv b) * (b * NonOrderedField.inv b) =
+                NonOrderedField.one * NonOrderedField.one
+              rw [NonOrderedField.mul_inv_cancel hb]
+        _ = (1 : K) := NonOrderedField.mul_one_lit (1 : K)
+    have hmul : NonOrderedField.inv (b * b) *
+        ((b * b) * (NonOrderedField.inv b * NonOrderedField.inv b)) =
+        NonOrderedField.inv (b * b) * (1 : K) := by rw [hprod]
+    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hbb,
+        NonOrderedField.one_mul, NonOrderedField.mul_one_lit] at hmul
+    exact hmul
+  rw [hinv]
+
+/-- Canonical structural natural-number cast into any `[NonOrderedField K]`. -/
+def nof_natCast {K : Type u} [NonOrderedField K] : Nat → K
+  | 0 => 0
+  | n + 1 => nof_natCast n + 1
+
+theorem nof_natCast_add {K : Type u} [NonOrderedField K] (a b : Nat) :
+    nof_natCast (K := K) (a + b) = nof_natCast a + nof_natCast b := by
+  induction b with
+  | zero => exact (NonOrderedField.add_zero (nof_natCast (K := K) a)).symm
+  | succ k ih =>
+    change nof_natCast (K := K) (a + k) + 1 = nof_natCast a + (nof_natCast k + 1)
+    rw [ih, NonOrderedField.add_assoc]
+
+theorem nof_natCast_mul {K : Type u} [NonOrderedField K] (a b : Nat) :
+    nof_natCast (K := K) (a * b) = nof_natCast a * nof_natCast b := by
+  induction b with
+  | zero => exact (NonOrderedField.mul_zero (nof_natCast (K := K) a)).symm
+  | succ k ih =>
+    change nof_natCast (K := K) (a * k + a) = nof_natCast a * (nof_natCast k + 1)
+    rw [nof_natCast_add, ih, NonOrderedField.mul_add, NonOrderedField.mul_one_lit]
+
+-- #### Ordered Field (`OrderedField`) helpers
+
+theorem of_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b := by
+  have h1 : (0 : F) < b - a := by
+    rw [sub_eq_add_neg]
+    have hx := OrderedField.add_lt_add_left h (-a)
+    rw [neg_add_cancel, add_comm (-a) b] at hx
+    exact hx
+  have h2 : (0 : F) < c * (b - a) := OrderedField.mul_pos hc h1
+  rw [mul_sub, sub_eq_add_neg] at h2
+  have h3 := OrderedField.add_lt_add_left h2 (c * a)
+  rw [add_zero, add_comm (c * b) (-(c * a)), ← add_assoc, add_neg_cancel, zero_add] at h3
+  exact h3
+
+theorem of_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
+    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
+  rw [mul_comm a c, mul_comm b c]
+  exact of_mul_lt_mul_of_pos_left h hc
+
+theorem of_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
+    (0 : F) < inv a :=
+  inv_pos ha
+
+theorem of_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    inv (a * b) = inv b * inv a := by
+  have hab : a * b ≠ 0 := by
+    intro h0
+    have h1 : inv b * (inv a * (a * b)) = inv b * (inv a * 0) := by rw [h0]
+    rw [← mul_assoc (inv a) a b, inv_mul_cancel ha, one_mul,
+        inv_mul_cancel hb, mul_zero, mul_zero] at h1
+    exact ne_of_gt OrderedField.zero_lt_one h1
+  have h1 : (a * b) * (inv b * inv a) = 1 := by
+    calc (a * b) * (inv b * inv a)
+        = a * ((b * inv b) * inv a) := by rw [mul_assoc a b _, mul_assoc b (inv b) _]
+      _ = a * (1 * inv a) := by rw [mul_inv_cancel hb]
+      _ = a * inv a := by rw [one_mul]
+      _ = 1 := mul_inv_cancel ha
+  have h2 : inv (a * b) * ((a * b) * (inv b * inv a)) = inv (a * b) * 1 := by rw [h1]
+  rw [← mul_assoc, inv_mul_cancel hab, one_mul, mul_one] at h2
+  exact h2.symm
+
+end SharedLemmas
+
 end AlgebraStd
 
 end AxiomaticCircuits
