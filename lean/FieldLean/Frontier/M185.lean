@@ -23026,4 +23026,647 @@ theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
 
 end M185Wave1Agent7BottomUp
 
+section Track7M185ComplexPetermannAndEP
+
+private theorem t7m185_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) :=
+  neg_mul a b
+
+private theorem t7m185_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
+  rw [mul_comm a (-b), neg_mul, mul_comm b a]
+
+private theorem t7m185_mul_pos {F : Type u} [OrderedField F] {a b : F}
+    (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a * b := by
+  have h := mul_lt_mul_of_pos_left hb ha
+  rw [mul_zero] at h
+  exact h
+
+private theorem t7m185_le_div_of_mul_le {F : Type u} [OrderedField F] {a b c : F}
+    (hc : (0 : F) < c) (h : a * c ≤ b) : a ≤ b / c := by
+  have hinv : (0 : F) < inv c := inv_pos hc
+  have hm : inv c * (a * c) ≤ inv c * b := by
+    rcases (le_iff_lt_or_eq _ _).mp h with hlt | heq
+    · exact le_of_lt (mul_lt_mul_of_pos_left hlt hinv)
+    · rw [heq]; exact le_refl _
+  rw [mul_comm (inv c) (a * c), mul_assoc, mul_inv_cancel (ne_of_gt hc), mul_one,
+      mul_comm (inv c) b, ← div_eq_mul_inv] at hm
+  exact hm
+
+private theorem t7m185_lt_div_of_mul_lt {F : Type u} [OrderedField F] {a b c : F}
+    (hc : (0 : F) < c) (h : a * c < b) : a < b / c := by
+  have hinv : (0 : F) < inv c := inv_pos hc
+  have hm : inv c * (a * c) < inv c * b := mul_lt_mul_of_pos_left h hinv
+  rw [mul_comm (inv c) (a * c), mul_assoc, mul_inv_cancel (ne_of_gt hc), mul_one,
+      mul_comm (inv c) b, ← div_eq_mul_inv] at hm
+  exact hm
+
+private theorem t7m185_add_le_left {F : Type u} [OrderedField F] {a b : F}
+    (h : a ≤ b) (c : F) : c + a ≤ c + b := by
+  rcases (le_iff_lt_or_eq _ _).mp h with hlt | heq
+  · exact le_of_lt (OrderedField.add_lt_add_left hlt c)
+  · rw [heq]; exact le_refl _
+
+private theorem t7m185_zero_sub {F : Type u} [OrderedField F] (a : F) : (0 : F) - a = -a := by
+  rw [sub_eq_add_neg, zero_add]
+
+private theorem t7m185_zero_lt_one {F : Type u} [OrderedField F] : (0 : F) < 1 :=
+  OrderedField.zero_lt_one
+
+private theorem t7m185_sq_pos_of_ne_zero {F : Type u} [OrderedField F] {a : F}
+    (ha : a ≠ 0) : (0 : F) < sq a := by
+  unfold sq
+  rcases OrderedField.lt_trichotomy a 0 with hneg | heq | hpos
+  · have hna : (0 : F) < -a := by
+      have := OrderedField.add_lt_add_left hneg (-a)
+      rw [neg_add_cancel, add_zero] at this; exact this
+    have hm := t7m185_mul_pos hna hna
+    rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg] at hm
+    exact hm
+  · exact False.elim (ha heq)
+  · exact t7m185_mul_pos hpos hpos
+
+private theorem t7m185_inv_mul_eq {F : Type u} [OrderedField F] {a b : F}
+    (ha : a ≠ 0) (hb : b ≠ 0) : inv (a * b) = inv a * inv b := by
+  have hab : a * b ≠ 0 := by
+    intro h
+    have : a = 0 := by
+      have := congrArg (fun x => x * inv b) h
+      dsimp at this
+      rw [mul_assoc, mul_inv_cancel hb, mul_one, zero_mul] at this
+      exact this
+    exact ha this
+  have h1 : (a * b) * (inv a * inv b) = 1 := by
+    rw [mul_assoc a b (inv a * inv b), ← mul_assoc b (inv a) (inv b),
+        mul_comm b (inv a), mul_assoc (inv a) b (inv b),
+        mul_inv_cancel hb, mul_one, mul_inv_cancel ha]
+  have h2 := congrArg (fun x => inv (a * b) * x) h1
+  dsimp at h2
+  rw [← mul_assoc (inv (a * b)), mul_comm (inv (a * b)) (a * b),
+      mul_inv_cancel hab, one_mul, mul_one] at h2
+  exact h2.symm
+
+private theorem t7m185_normSq_nonneg {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    (0 : F) ≤ ComplexExt.normSq z :=
+  add_nonneg (sq_nonneg z.re) (sq_nonneg z.im)
+
+private theorem t7m185_cx_ext {F : Type u} [OrderedField F] {z w : ComplexExt F}
+    (hre : z.re = w.re) (him : z.im = w.im) : z = w := by
+  cases z; cases w; dsimp at hre him; subst hre; subst him; rfl
+
+private theorem t7m185_cx_conj_conj {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    ComplexExt.conj (ComplexExt.conj z) = z := by
+  apply t7m185_cx_ext
+  · rfl
+  · show -(-z.im) = z.im; exact neg_neg z.im
+
+private theorem t7m185_cx_conj_mul {F : Type u} [OrderedField F] (z w : ComplexExt F) :
+    ComplexExt.conj (z * w) = ComplexExt.conj z * ComplexExt.conj w := by
+  apply t7m185_cx_ext
+  · show z.re * w.re - z.im * w.im = z.re * w.re - (-z.im) * (-w.im)
+    rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+  · show -(z.re * w.im + z.im * w.re) = z.re * (-w.im) + (-z.im) * w.re
+    rw [neg_add, t7m185_mul_neg, t7m185_neg_mul]
+
+private theorem t7m185_cx_mul_comm {F : Type u} [OrderedField F] (z w : ComplexExt F) :
+    z * w = w * z := by
+  apply t7m185_cx_ext
+  · show z.re * w.re - z.im * w.im = w.re * z.re - w.im * z.im
+    rw [mul_comm z.re w.re, mul_comm z.im w.im]
+  · show z.re * w.im + z.im * w.re = w.re * z.im + w.im * z.re
+    rw [mul_comm z.re w.im, mul_comm z.im w.re, add_comm]
+
+private theorem t7m185_cx_mul_assoc {F : Type u} [OrderedField F] (a b c : ComplexExt F) :
+    (a * b) * c = a * (b * c) := by
+  apply t7m185_cx_ext
+  · show (a.re * b.re - a.im * b.im) * c.re - (a.re * b.im + a.im * b.re) * c.im =
+         a.re * (b.re * c.re - b.im * c.im) - a.im * (b.re * c.im + b.im * c.re)
+    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
+        OrderedField.right_distrib, OrderedField.right_distrib,
+        OrderedField.left_distrib, OrderedField.left_distrib,
+        t7m185_neg_mul, t7m185_mul_neg,
+        neg_add, neg_add,
+        mul_assoc, mul_assoc, mul_assoc, mul_assoc]
+    have hswap : ∀ x1 x2 x3 x4 : F, (x1 + x2) + (x3 + x4) = (x1 + x3) + (x2 + x4) := by
+      intro x1 x2 x3 x4
+      rw [add_assoc x1 x2, ← add_assoc x2 x3, add_comm x2 x3, add_assoc x3 x2, ← add_assoc x1]
+    rw [hswap, add_comm (-(a.im * (b.im * c.re))) (-(a.im * (b.re * c.im)))]
+  · show (a.re * b.re - a.im * b.im) * c.im + (a.re * b.im + a.im * b.re) * c.re =
+         a.re * (b.re * c.im + b.im * c.re) + a.im * (b.re * c.re - b.im * c.im)
+    rw [sub_eq_add_neg, sub_eq_add_neg,
+        OrderedField.right_distrib, OrderedField.right_distrib,
+        OrderedField.left_distrib, OrderedField.left_distrib,
+        t7m185_neg_mul, t7m185_mul_neg,
+        mul_assoc, mul_assoc, mul_assoc, mul_assoc]
+    have hswap : ∀ x1 x2 x3 x4 : F, (x1 + x2) + (x3 + x4) = (x1 + x3) + (x2 + x4) := by
+      intro x1 x2 x3 x4
+      rw [add_assoc x1 x2, ← add_assoc x2 x3, add_comm x2 x3, add_assoc x3 x2, ← add_assoc x1]
+    rw [hswap (a.re * (b.re * c.im)) (-(a.im * (b.im * c.im))) (a.re * (b.im * c.re)) (a.im * (b.re * c.re)),
+        add_comm (-(a.im * (b.im * c.im))) (a.im * (b.re * c.re))]
+
+private theorem t7m185_re_conj {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    (ComplexExt.conj z).re = z.re := rfl
+
+private theorem t7m185_cx_left_distrib {F : Type u} [OrderedField F] (a b c : ComplexExt F) :
+    a * (b + c) = a * b + a * c := by
+  apply t7m185_cx_ext
+  · show a.re * (b.re + c.re) - a.im * (b.im + c.im) =
+         (a.re * b.re - a.im * b.im) + (a.re * c.re - a.im * c.im)
+    rw [OrderedField.left_distrib, OrderedField.left_distrib,
+        sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add,
+        add_assoc (a.re * b.re), ← add_assoc (a.re * c.re),
+        add_comm (a.re * c.re) (-(a.im * b.im)), add_assoc (-(a.im * b.im)),
+        ← add_assoc (a.re * b.re)]
+  · show a.re * (b.im + c.im) + a.im * (b.re + c.re) =
+         (a.re * b.im + a.im * b.re) + (a.re * c.im + a.im * c.re)
+    rw [OrderedField.left_distrib, OrderedField.left_distrib,
+        add_assoc (a.re * b.im), ← add_assoc (a.re * c.im),
+        add_comm (a.re * c.im) (a.im * b.re), add_assoc (a.im * b.re),
+        ← add_assoc (a.re * b.im)]
+
+private theorem t7m185_normSq_mul {F : Type u} [OrderedField F] (z w : ComplexExt F) :
+    ComplexExt.normSq (z * w) = ComplexExt.normSq z * ComplexExt.normSq w := by
+  unfold ComplexExt.normSq sq
+  show (z.re * w.re - z.im * w.im) * (z.re * w.re - z.im * w.im) +
+       (z.re * w.im + z.im * w.re) * (z.re * w.im + z.im * w.re) =
+       (z.re * z.re + z.im * z.im) * (w.re * w.re + w.im * w.im)
+  rw [sub_eq_add_neg,
+      OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
+      OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
+      OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib]
+  have h1 : (z.re * w.re) * (z.re * w.re) = (z.re * z.re) * (w.re * w.re) := by
+    rw [mul_assoc, ← mul_assoc w.re z.re w.re, mul_comm w.re z.re, mul_assoc z.re w.re w.re,
+        ← mul_assoc]
+  have h2 : (z.im * w.im) * (z.im * w.im) = (z.im * z.im) * (w.im * w.im) := by
+    rw [mul_assoc, ← mul_assoc w.im z.im w.im, mul_comm w.im z.im, mul_assoc z.im w.im w.im,
+        ← mul_assoc]
+  have h3 : (z.re * w.im) * (z.re * w.im) = (z.re * z.re) * (w.im * w.im) := by
+    rw [mul_assoc, ← mul_assoc w.im z.re w.im, mul_comm w.im z.re, mul_assoc z.re w.im w.im,
+        ← mul_assoc]
+  have h4 : (z.im * w.re) * (z.im * w.re) = (z.im * z.im) * (w.re * w.re) := by
+    rw [mul_assoc, ← mul_assoc w.re z.im w.re, mul_comm w.re z.im, mul_assoc z.im w.re w.re,
+        ← mul_assoc]
+  have hcross : (z.re * w.re) * (z.im * w.im) = (z.re * w.im) * (z.im * w.re) := by
+    rw [mul_assoc, ← mul_assoc w.re z.im w.im, mul_comm w.re z.im, mul_assoc z.im w.re w.im,
+        mul_comm w.re w.im, ← mul_assoc z.im w.im w.re, mul_comm z.im w.im,
+        mul_assoc w.im z.im w.re, ← mul_assoc]
+  have hneg_sq : (-(z.im * w.im)) * (-(z.im * w.im)) = (z.im * w.im) * (z.im * w.im) := by
+    rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+  have hcross2 : (z.im * w.im) * (z.re * w.re) = (z.im * w.re) * (z.re * w.im) := by
+    rw [mul_comm (z.im * w.im) (z.re * w.re), hcross, mul_comm (z.re * w.im) (z.im * w.re)]
+  rw [t7m185_neg_mul, t7m185_mul_neg, hneg_sq,
+      h1, h2, h3, h4, hcross, hcross2, mul_comm (z.re * w.im) (z.im * w.re)]
+  let A := (z.re * z.re) * (w.re * w.re)
+  let B := (z.im * z.im) * (w.im * w.im)
+  let C := (z.re * z.re) * (w.im * w.im)
+  let D := (z.im * z.im) * (w.re * w.re)
+  let X := (z.im * w.re) * (z.re * w.im)
+  change (A + -X + (-X + B)) + (C + X + (X + D)) = (A + D) + (C + B)
+  calc (A + -X + (-X + B)) + (C + X + (X + D))
+      = ((A + -X) + (B + -X)) + ((C + X) + (D + X)) := by rw [add_comm (-X) B, add_comm X D]
+    _ = ((A + -X) + (C + X)) + ((B + -X) + (D + X)) := by
+        rw [add_assoc (A + -X) (B + -X), ← add_assoc (B + -X) (C + X),
+            add_comm (B + -X) (C + X), add_assoc (C + X) (B + -X),
+            ← add_assoc (A + -X)]
+    _ = (A + C) + (B + D) := by
+        have hp : ∀ u w : F, (u + -X) + (w + X) = u + w := by
+          intro u w
+          rw [add_assoc u (-X) (w + X), add_comm w X, ← add_assoc (-X) X w,
+              neg_add_cancel, zero_add]
+        rw [hp A C, hp B D]
+    _ = (A + D) + (C + B) := by
+        rw [add_assoc A C (B + D), add_comm B D, ← add_assoc C D B,
+            add_comm C D, add_assoc D C B, ← add_assoc A D (C + B)]
+
+private theorem t7m185_normSq_conj {F : Type u} [OrderedField F] (z : ComplexExt F) :
+    ComplexExt.normSq (ComplexExt.conj z) = ComplexExt.normSq z := by
+  unfold ComplexExt.normSq ComplexExt.conj sq
+  show z.re * z.re + (-z.im) * (-z.im) = z.re * z.re + z.im * z.im
+  rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+
+private theorem t7m185_re_conj_mul {F : Type u} [OrderedField F] (a b : ComplexExt F) :
+    (ComplexExt.conj a * b).re = a.re * b.re + a.im * b.im := by
+  show a.re * b.re - (-a.im) * b.im = a.re * b.re + a.im * b.im
+  rw [t7m185_neg_mul, sub_eq_add_neg, neg_neg]
+
+private theorem t7m185_normSq_add {F : Type u} [OrderedField F] (a b : ComplexExt F) :
+    ComplexExt.normSq (a + b) =
+    ComplexExt.normSq a + ComplexExt.normSq b + 2 * (ComplexExt.conj a * b).re := by
+  unfold ComplexExt.normSq sq
+  rw [t7m185_re_conj_mul]
+  show (a.re + b.re) * (a.re + b.re) + (a.im + b.im) * (a.im + b.im) =
+       (a.re * a.re + a.im * a.im) + (b.re * b.re + b.im * b.im) +
+       (1 + 1) * (a.re * b.re + a.im * b.im)
+  rw [OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
+      OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
+      OrderedField.right_distrib, one_mul,
+      mul_comm b.re a.re, mul_comm b.im a.im]
+  let ar := a.re * a.re; let br := b.re * b.re; let xr := a.re * b.re
+  let ai := a.im * a.im; let bi := b.im * b.im; let xi := a.im * b.im
+  change (ar + xr + (xr + br)) + (ai + xi + (xi + bi)) =
+         (ar + ai) + (br + bi) + ((xr + xi) + (xr + xi))
+  have hr : ar + xr + (xr + br) = (ar + br) + (xr + xr) := by
+    rw [add_comm xr br, add_assoc ar xr (br + xr), ← add_assoc xr br xr,
+        add_comm xr br, add_assoc br xr xr, ← add_assoc ar br (xr + xr)]
+  have hi : ai + xi + (xi + bi) = (ai + bi) + (xi + xi) := by
+    rw [add_comm xi bi, add_assoc ai xi (bi + xi), ← add_assoc xi bi xi,
+        add_comm xi bi, add_assoc bi xi xi, ← add_assoc ai bi (xi + xi)]
+  rw [hr, hi]
+  have hswap4 : ∀ u1 u2 u3 u4 : F, (u1 + u2) + (u3 + u4) = (u1 + u3) + (u2 + u4) := by
+    intro u1 u2 u3 u4
+    rw [add_assoc u1 u2, ← add_assoc u2 u3, add_comm u2 u3, add_assoc u3 u2, ← add_assoc u1]
+  rw [hswap4 (ar + br) (xr + xr) (ai + bi) (xi + xi),
+      hswap4 ar br ai bi, hswap4 xr xr xi xi]
+
+private theorem t7m185_normSq_sub {F : Type u} [OrderedField F] (a b : ComplexExt F) :
+    ComplexExt.normSq (a - b) =
+    ComplexExt.normSq a + ComplexExt.normSq b - 2 * (ComplexExt.conj a * b).re := by
+  have heq : a - b = a + (-b) := by
+    cases a; cases b; apply t7m185_cx_ext <;> exact sub_eq_add_neg _ _
+  rw [heq, t7m185_normSq_add]
+  have hnb : ComplexExt.normSq (-b) = ComplexExt.normSq b := by
+    unfold ComplexExt.normSq sq
+    show (-b.re) * (-b.re) + (-b.im) * (-b.im) = b.re * b.re + b.im * b.im
+    rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg, t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+  have hre : (ComplexExt.conj a * (-b)).re = -((ComplexExt.conj a * b).re) := by
+    rw [t7m185_re_conj_mul, t7m185_re_conj_mul]
+    show a.re * (-b.re) + a.im * (-b.im) = -(a.re * b.re + a.im * b.im)
+    rw [t7m185_mul_neg, t7m185_mul_neg, neg_add]
+  rw [hnb, hre, t7m185_mul_neg, sub_eq_add_neg]
+
+private theorem t7m185_cross_re_eq {F : Type u} [OrderedField F]
+    (a b l r : ComplexExt F) :
+    (ComplexExt.conj (a * r) * (l * b)).re =
+    (ComplexExt.conj (ComplexExt.conj a * b) * (ComplexExt.conj l * r)).re := by
+  rw [← t7m185_re_conj (ComplexExt.conj (a * r) * (l * b)),
+      t7m185_cx_conj_mul, t7m185_cx_conj_conj, t7m185_cx_conj_mul,
+      t7m185_cx_conj_mul, t7m185_cx_conj_conj]
+  have h : (a * r) * (ComplexExt.conj l * ComplexExt.conj b) =
+           (a * ComplexExt.conj b) * (ComplexExt.conj l * r) := by
+    calc (a * r) * (ComplexExt.conj l * ComplexExt.conj b)
+        = a * (r * (ComplexExt.conj l * ComplexExt.conj b)) := t7m185_cx_mul_assoc _ _ _
+      _ = a * ((ComplexExt.conj l * ComplexExt.conj b) * r) := by
+          rw [t7m185_cx_mul_comm r]
+      _ = a * ((ComplexExt.conj b * ComplexExt.conj l) * r) := by
+          rw [t7m185_cx_mul_comm (ComplexExt.conj l) (ComplexExt.conj b)]
+      _ = a * (ComplexExt.conj b * (ComplexExt.conj l * r)) := by
+          rw [t7m185_cx_mul_assoc]
+      _ = (a * ComplexExt.conj b) * (ComplexExt.conj l * r) :=
+          (t7m185_cx_mul_assoc _ _ _).symm
+  rw [h]
+
+private abbrev t7m185_fz (n : Nat) : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
+
+/-- Constructive complex finite sum over `Fin n → ComplexExt F`. -/
+def m185_cfinSum {F : Type u} [OrderedField F] : (n : Nat) → (Fin n → ComplexExt F) → ComplexExt F
+  | 0, _ => ComplexExt.zero
+  | n + 1, f => f (t7m185_fz n) + m185_cfinSum n (fun i => f i.succ)
+
+/-- Constructive real finite sum over `Fin n → F`. -/
+def m185_rfinSum {F : Type u} [OrderedField F] : (n : Nat) → (Fin n → F) → F
+  | 0, _ => 0
+  | n + 1, f => f (t7m185_fz n) + m185_rfinSum n (fun i => f i.succ)
+
+/-- Standard complex sesquilinear inner product `⟨u, v⟩ = ∑ conj(u_i) * v_i`. -/
+def m185_cfinSesq {F : Type u} [OrderedField F] (n : Nat) (u v : Fin n → ComplexExt F) :
+    ComplexExt F :=
+  m185_cfinSum n (fun i => ComplexExt.conj (u i) * v i)
+
+/-- Squared Euclidean norm `‖u‖² = ∑ |u_i|²`. -/
+def m185_cfinNormSq {F : Type u} [OrderedField F] (n : Nat) (u : Fin n → ComplexExt F) : F :=
+  m185_rfinSum n (fun i => ComplexExt.normSq (u i))
+
+/-- Non-negative complex Lagrange defect `∑_{i < j} |u_i v_j - u_j v_i|²`. -/
+def m185_cfinLagrangeDefect {F : Type u} [OrderedField F] :
+    (n : Nat) → (Fin n → ComplexExt F) → (Fin n → ComplexExt F) → F
+  | 0, _, _ => 0
+  | n + 1, u, v =>
+    m185_rfinSum n (fun j => ComplexExt.normSq (u (t7m185_fz n) * v j.succ - u j.succ * v (t7m185_fz n))) +
+    m185_cfinLagrangeDefect n (fun i => u i.succ) (fun i => v i.succ)
+
+/-- Exact complex biorthogonal **Petermann excess-noise factor** over `ComplexExt F`:
+    `K(L, R) = (‖L‖² ‖R‖²) / |⟨L, R⟩|²`. -/
+def m185_complexPetermannFactor {F : Type u} [OrderedField F]
+    (N : Nat) (L R : Fin N → ComplexExt F) : F :=
+  (m185_cfinNormSq N L * m185_cfinNormSq N R) / ComplexExt.normSq (m185_cfinSesq N L R)
+
+private theorem t7m185_rfinSum_nonneg {F : Type u} [OrderedField F] :
+    (n : Nat) → (f : Fin n → F) → (∀ i, (0 : F) ≤ f i) → (0 : F) ≤ m185_rfinSum n f
+  | 0, _, _ => le_refl (0 : F)
+  | n + 1, f, hf =>
+    add_nonneg (hf (t7m185_fz n))
+      (t7m185_rfinSum_nonneg n (fun i => f i.succ) (fun i => hf i.succ))
+
+private theorem t7m185_lagrangeDefect_nonneg' {F : Type u} [OrderedField F] :
+    (n : Nat) → (u v : Fin n → ComplexExt F) → (0 : F) ≤ m185_cfinLagrangeDefect n u v
+  | 0, _, _ => le_refl (0 : F)
+  | n + 1, u, v =>
+    add_nonneg
+      (t7m185_rfinSum_nonneg n
+        (fun j => ComplexExt.normSq (u (t7m185_fz n) * v j.succ - u j.succ * v (t7m185_fz n)))
+        (fun _ => t7m185_normSq_nonneg _))
+      (t7m185_lagrangeDefect_nonneg' n (fun i => u i.succ) (fun i => v i.succ))
+
+private theorem t7m185_lagrange_step_sum {F : Type u} [OrderedField F]
+    (a b : ComplexExt F) :
+    (m : Nat) → (lm rm : Fin m → ComplexExt F) →
+    m185_rfinSum m (fun j => ComplexExt.normSq (a * rm j - lm j * b)) =
+    ComplexExt.normSq a * m185_cfinNormSq m rm +
+    m185_cfinNormSq m lm * ComplexExt.normSq b -
+    2 * (ComplexExt.conj (ComplexExt.conj a * b) * m185_cfinSesq m lm rm).re
+  | 0, lm, rm => by
+    have hcz : (ComplexExt.conj (ComplexExt.conj a * b) * m185_cfinSesq 0 lm rm).re = 0 := by
+      show (ComplexExt.conj (ComplexExt.conj a * b)).re * 0 -
+           (ComplexExt.conj (ComplexExt.conj a * b)).im * 0 = 0
+      rw [mul_zero, mul_zero, sub_self]
+    show (0 : F) = ComplexExt.normSq a * 0 + 0 * ComplexExt.normSq b -
+                   2 * (ComplexExt.conj (ComplexExt.conj a * b) * m185_cfinSesq 0 lm rm).re
+    rw [mul_zero, zero_mul, add_zero, hcz, mul_zero, sub_self]
+  | k + 1, lm, rm => by
+    show ComplexExt.normSq (a * rm (t7m185_fz k) - lm (t7m185_fz k) * b) +
+         m185_rfinSum k (fun j => ComplexExt.normSq (a * rm j.succ - lm j.succ * b)) =
+         ComplexExt.normSq a * (ComplexExt.normSq (rm (t7m185_fz k)) + m185_cfinNormSq k (fun j => rm j.succ)) +
+         (ComplexExt.normSq (lm (t7m185_fz k)) + m185_cfinNormSq k (fun j => lm j.succ)) * ComplexExt.normSq b -
+         2 * (ComplexExt.conj (ComplexExt.conj a * b) *
+              (ComplexExt.conj (lm (t7m185_fz k)) * rm (t7m185_fz k) +
+               m185_cfinSesq k (fun j => lm j.succ) (fun j => rm j.succ))).re
+    rw [t7m185_lagrange_step_sum a b k (fun j => lm j.succ) (fun j => rm j.succ),
+        t7m185_normSq_sub, t7m185_normSq_mul, t7m185_normSq_mul, t7m185_cross_re_eq,
+        OrderedField.left_distrib, OrderedField.right_distrib, t7m185_cx_left_distrib]
+    change (ComplexExt.normSq a * ComplexExt.normSq (rm (t7m185_fz k)) +
+            ComplexExt.normSq (lm (t7m185_fz k)) * ComplexExt.normSq b -
+            2 * (ComplexExt.conj (ComplexExt.conj a * b) *
+                 (ComplexExt.conj (lm (t7m185_fz k)) * rm (t7m185_fz k))).re) +
+           (ComplexExt.normSq a * m185_cfinNormSq k (fun j => rm j.succ) +
+            m185_cfinNormSq k (fun j => lm j.succ) * ComplexExt.normSq b -
+            2 * (ComplexExt.conj (ComplexExt.conj a * b) *
+                 m185_cfinSesq k (fun j => lm j.succ) (fun j => rm j.succ)).re) =
+           (ComplexExt.normSq a * ComplexExt.normSq (rm (t7m185_fz k)) +
+            ComplexExt.normSq a * m185_cfinNormSq k (fun j => rm j.succ)) +
+           (ComplexExt.normSq (lm (t7m185_fz k)) * ComplexExt.normSq b +
+            m185_cfinNormSq k (fun j => lm j.succ) * ComplexExt.normSq b) -
+           2 * ((ComplexExt.conj (ComplexExt.conj a * b) *
+                 (ComplexExt.conj (lm (t7m185_fz k)) * rm (t7m185_fz k))).re +
+                (ComplexExt.conj (ComplexExt.conj a * b) *
+                 m185_cfinSesq k (fun j => lm j.succ) (fun j => rm j.succ)).re)
+    rw [OrderedField.left_distrib (2 : F)]
+    let u1 := ComplexExt.normSq a * ComplexExt.normSq (rm (t7m185_fz k))
+    let u2 := ComplexExt.normSq a * m185_cfinNormSq k (fun j => rm j.succ)
+    let v1 := ComplexExt.normSq (lm (t7m185_fz k)) * ComplexExt.normSq b
+    let v2 := m185_cfinNormSq k (fun j => lm j.succ) * ComplexExt.normSq b
+    let w1 := 2 * (ComplexExt.conj (ComplexExt.conj a * b) *
+                   (ComplexExt.conj (lm (t7m185_fz k)) * rm (t7m185_fz k))).re
+    let w2 := 2 * (ComplexExt.conj (ComplexExt.conj a * b) *
+                   m185_cfinSesq k (fun j => lm j.succ) (fun j => rm j.succ)).re
+    change (u1 + v1 - w1) + (u2 + v2 - w2) = (u1 + u2) + (v1 + v2) - (w1 + w2)
+    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add]
+    have hswap : ∀ x1 x2 x3 x4 : F, (x1 + x2) + (x3 + x4) = (x1 + x3) + (x2 + x4) := by
+      intro x1 x2 x3 x4
+      rw [add_assoc x1 x2, ← add_assoc x2 x3, add_comm x2 x3, add_assoc x3 x2, ← add_assoc x1]
+    rw [hswap (u1 + v1) (-w1) (u2 + v2) (-w2), hswap u1 v1 u2 v2]
+
+/-- Exact general `N`-dimensional **complex Lagrange identity**:
+    `‖L‖² ‖R‖² = |⟨L, R⟩|² + ∑_{i < j} |L_i R_j - L_j R_i|²`. -/
+theorem m185_complex_lagrange_identity {F : Type u} [OrderedField F] :
+    (N : Nat) → (L R : Fin N → ComplexExt F) →
+    m185_cfinNormSq N L * m185_cfinNormSq N R =
+    ComplexExt.normSq (m185_cfinSesq N L R) + m185_cfinLagrangeDefect N L R
+  | 0, _, _ => by
+    show (0 : F) * 0 = (0 * 0 + 0 * 0) + 0
+    rw [mul_zero, add_zero, add_zero]
+  | n + 1, L, R => by
+    let a := L (t7m185_fz n); let b := R (t7m185_fz n)
+    let Lt := fun i : Fin n => L i.succ
+    let Rt := fun i : Fin n => R i.succ
+    show (ComplexExt.normSq a + m185_cfinNormSq n Lt) *
+         (ComplexExt.normSq b + m185_cfinNormSq n Rt) =
+         ComplexExt.normSq (ComplexExt.conj a * b + m185_cfinSesq n Lt Rt) +
+         (m185_rfinSum n (fun j => ComplexExt.normSq (a * Rt j - Lt j * b)) +
+          m185_cfinLagrangeDefect n Lt Rt)
+    rw [t7m185_normSq_add, t7m185_normSq_mul, t7m185_normSq_conj,
+        t7m185_lagrange_step_sum,
+        OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
+        m185_complex_lagrange_identity n Lt Rt]
+    let ab := ComplexExt.normSq a * ComplexExt.normSq b
+    let aR := ComplexExt.normSq a * m185_cfinNormSq n Rt
+    let Lb := m185_cfinNormSq n Lt * ComplexExt.normSq b
+    let S := ComplexExt.normSq (m185_cfinSesq n Lt Rt)
+    let D := m185_cfinLagrangeDefect n Lt Rt
+    let X := 2 * (ComplexExt.conj (ComplexExt.conj a * b) * m185_cfinSesq n Lt Rt).re
+    change (ab + Lb) + (aR + (S + D)) = (ab + S + X) + ((aR + Lb - X) + D)
+    rw [sub_eq_add_neg]
+    have hcancel : (ab + S + X) + ((aR + Lb + -X) + D) = (ab + S) + ((aR + Lb) + D) := by
+      rw [add_assoc (aR + Lb) (-X) D,
+          add_comm (-X) D,
+          ← add_assoc (aR + Lb) D (-X),
+          add_comm (ab + S) X,
+          add_assoc X (ab + S) ((aR + Lb + D) + -X),
+          add_comm (aR + Lb + D) (-X),
+          ← add_assoc (ab + S) (-X) (aR + Lb + D),
+          add_comm (ab + S) (-X),
+          add_assoc (-X) (ab + S) (aR + Lb + D),
+          ← add_assoc X (-X) ((ab + S) + (aR + Lb + D)),
+          add_neg_cancel, zero_add]
+    rw [hcancel]
+    have hswap : ∀ x1 x2 x3 x4 : F, (x1 + x2) + (x3 + x4) = (x1 + x3) + (x2 + x4) := by
+      intro x1 x2 x3 x4
+      rw [add_assoc x1 x2, ← add_assoc x2 x3, add_comm x2 x3, add_assoc x3 x2, ← add_assoc x1]
+    calc (ab + Lb) + (aR + (S + D))
+        = (ab + aR) + (Lb + (S + D)) := hswap ab Lb aR (S + D)
+      _ = (ab + aR) + (S + (Lb + D)) := by
+          rw [← add_assoc Lb S D, add_comm Lb S, add_assoc S Lb D]
+      _ = (ab + S) + (aR + (Lb + D)) := hswap ab aR S (Lb + D)
+      _ = (ab + S) + ((aR + Lb) + D) := by rw [add_assoc aR Lb D]
+
+/-- **Complex Biorthogonal Petermann Factor Lower Bound (`K ≥ 1`)** for arbitrary dimension `N`:
+    For any left/right eigenvectors `L, R : Fin N → ComplexExt F` with nonzero biorthogonal
+    overlap `|⟨L, R⟩|² > 0`, `1 ≤ m185_complexPetermannFactor N L R`. -/
+theorem m185_complex_biorthogonal_petermann_ge_one {F : Type u} [OrderedField F]
+    (N : Nat) (L R : Fin N → ComplexExt F)
+    (hden : (0 : F) < ComplexExt.normSq (m185_cfinSesq N L R)) :
+    (1 : F) ≤ m185_complexPetermannFactor N L R := by
+  unfold m185_complexPetermannFactor
+  apply t7m185_le_div_of_mul_le hden
+  rw [one_mul, m185_complex_lagrange_identity N L R]
+  have h := t7m185_add_le_left (t7m185_lagrangeDefect_nonneg' N L R)
+    (ComplexExt.normSq (m185_cfinSesq N L R))
+  rw [add_zero] at h
+  exact h
+
+/-- `2×2` PT-symmetric non-Hermitian Hamiltonian
+    `H(γ, κ) = [[iγ, κ], [κ, -iγ]]` acting on `(v0, v1) ∈ (ComplexExt F)²`. -/
+def m185_ptHam2x2 {F : Type u} [OrderedField F] (γ κ : F)
+    (v0 v1 : ComplexExt F) : ComplexExt F × ComplexExt F :=
+  (⟨0, γ⟩ * v0 + ⟨κ, 0⟩ * v1, ⟨κ, 0⟩ * v0 + ⟨0, -γ⟩ * v1)
+
+/-- Hermitian adjoint `H(γ, κ)† = H(-γ, κ) = [[-iγ, κ], [κ, iγ]]`. -/
+def m185_ptHam2x2Adj {F : Type u} [OrderedField F] (γ κ : F)
+    (v0 v1 : ComplexExt F) : ComplexExt F × ComplexExt F :=
+  m185_ptHam2x2 (-γ) κ v0 v1
+
+/-- **True 2×2 PT-Symmetric Non-Hermitian Hamiltonian Exceptional-Point Physics**:
+    In the unbroken PT phase (`κ² - γ² = ω² > 0`, `ω > 0`), for the **true eigenvectors**
+    `R = (κ, ω - iγ)` (`H R = ω R`) and `L = (κ, ω + iγ)` (`H† L = ω L`):
+    1. `H(γ, κ) R = ω R`;
+    2. `H(γ, κ)† L = ω L`;
+    3. Exact closed-form Petermann factor `K(L, R) = κ² / (κ² - γ²)`;
+    4. Strict excess noise `K(L, R) > 1` whenever `γ ≠ 0`;
+    5. Unbounded divergence as `γ² → κ²`: for every `M`, whenever `(κ² - γ²) * M < κ²`,
+       we have `M < K(L, R)`. -/
+theorem m185_pt_hamiltonian_petermann_ep_physics {F : Type u} [OrderedField F]
+    (γ κ ω : F) (hω_pos : (0 : F) < ω) (hω_sq : sq ω = sq κ - sq γ) :
+    let i0 : Fin 2 := ⟨0, Nat.zero_lt_succ 1⟩
+    let i1 : Fin 2 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩
+    let R : Fin 2 → ComplexExt F := fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩
+    let L : Fin 2 → ComplexExt F := fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩
+    m185_ptHam2x2 γ κ (R i0) (R i1) = (⟨ω, 0⟩ * R i0, ⟨ω, 0⟩ * R i1) ∧
+    m185_ptHam2x2Adj γ κ (L i0) (L i1) = (⟨ω, 0⟩ * L i0, ⟨ω, 0⟩ * L i1) ∧
+    m185_complexPetermannFactor 2 L R = sq κ / (sq κ - sq γ) ∧
+    (γ ≠ 0 → (1 : F) < m185_complexPetermannFactor 2 L R) ∧
+    (∀ M : F, (sq κ - sq γ) * M < sq κ → M < m185_complexPetermannFactor 2 L R) := by
+  have hω_sq_add : sq ω + sq γ = sq κ := by
+    rw [hω_sq, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero]
+  have hκ_sq_pos : (0 : F) < sq κ := by
+    rw [← hω_sq_add]
+    have ha : (0 : F) < sq ω := t7m185_mul_pos hω_pos hω_pos
+    rcases (le_iff_lt_or_eq _ _).mp (sq_nonneg γ) with hb | hb
+    · exact add_pos ha hb
+    · rw [← hb, add_zero]; exact ha
+  have hgap_pos : (0 : F) < sq κ - sq γ := by
+    rw [← hω_sq]; exact t7m185_mul_pos hω_pos hω_pos
+  have hR_eig :
+      m185_ptHam2x2 γ κ ⟨κ, 0⟩ ⟨ω, -γ⟩ = (⟨ω, 0⟩ * ⟨κ, 0⟩, ⟨ω, 0⟩ * ⟨ω, -γ⟩) := by
+    have h0 : (⟨0, γ⟩ : ComplexExt F) * ⟨κ, 0⟩ + ⟨κ, 0⟩ * ⟨ω, -γ⟩ = ⟨ω, 0⟩ * ⟨κ, 0⟩ := by
+      apply t7m185_cx_ext
+      · show (0 * κ - γ * 0) + (κ * ω - 0 * (-γ)) = ω * κ - 0 * 0
+        rw [zero_mul, mul_zero, sub_self, zero_add, zero_mul, sub_zero, mul_zero, sub_zero, mul_comm]
+      · show (0 * 0 + γ * κ) + (κ * (-γ) + 0 * ω) = ω * 0 + 0 * κ
+        rw [mul_zero, zero_add, zero_mul, add_zero, t7m185_mul_neg, mul_comm κ γ,
+            add_neg_cancel, mul_zero, zero_mul, add_zero]
+    have h1 : (⟨κ, 0⟩ : ComplexExt F) * ⟨κ, 0⟩ + ⟨0, -γ⟩ * ⟨ω, -γ⟩ = ⟨ω, 0⟩ * ⟨ω, -γ⟩ := by
+      apply t7m185_cx_ext
+      · show (κ * κ - 0 * 0) + (0 * ω - (-γ) * (-γ)) = ω * ω - 0 * (-γ)
+        rw [mul_zero, sub_zero, zero_mul, t7m185_zero_sub, t7m185_neg_mul, t7m185_mul_neg, neg_neg,
+            zero_mul, sub_zero]
+        show sq κ + -(sq γ) = sq ω
+        rw [← sub_eq_add_neg, hω_sq]
+      · show (κ * 0 + 0 * κ) + (0 * (-γ) + (-γ) * ω) = ω * (-γ) + 0 * ω
+        rw [mul_zero, zero_mul, add_zero, zero_add, zero_mul, zero_add, zero_mul, add_zero,
+            mul_comm (-γ) ω]
+    exact Prod.ext h0 h1
+  have hL_eig :
+      m185_ptHam2x2Adj γ κ ⟨κ, 0⟩ ⟨ω, γ⟩ = (⟨ω, 0⟩ * ⟨κ, 0⟩, ⟨ω, 0⟩ * ⟨ω, γ⟩) := by
+    have h0 : (⟨0, -γ⟩ : ComplexExt F) * ⟨κ, 0⟩ + ⟨κ, 0⟩ * ⟨ω, γ⟩ = ⟨ω, 0⟩ * ⟨κ, 0⟩ := by
+      apply t7m185_cx_ext
+      · show (0 * κ - (-γ) * 0) + (κ * ω - 0 * γ) = ω * κ - 0 * 0
+        rw [zero_mul, mul_zero, sub_self, zero_add, zero_mul, sub_zero, mul_zero, sub_zero, mul_comm]
+      · show (0 * 0 + (-γ) * κ) + (κ * γ + 0 * ω) = ω * 0 + 0 * κ
+        rw [mul_zero, zero_add, zero_mul, add_zero, t7m185_neg_mul, mul_comm κ γ,
+            neg_add_cancel, mul_zero, zero_mul, add_zero]
+    have h1 : (⟨κ, 0⟩ : ComplexExt F) * ⟨κ, 0⟩ + ⟨0, -(-γ)⟩ * ⟨ω, γ⟩ = ⟨ω, 0⟩ * ⟨ω, γ⟩ := by
+      apply t7m185_cx_ext
+      · show (κ * κ - 0 * 0) + (0 * ω - (-(-γ)) * γ) = ω * ω - 0 * γ
+        rw [mul_zero, sub_zero, zero_mul, t7m185_zero_sub, neg_neg, zero_mul, sub_zero]
+        show sq κ + -(sq γ) = sq ω
+        rw [← sub_eq_add_neg, hω_sq]
+      · show (κ * 0 + 0 * κ) + (0 * γ + (-(-γ)) * ω) = ω * γ + 0 * ω
+        rw [mul_zero, zero_mul, add_zero, zero_add, zero_mul, zero_add, zero_mul, add_zero,
+            neg_neg, mul_comm γ ω]
+    exact Prod.ext h0 h1
+  have hpet :
+      m185_complexPetermannFactor 2
+        (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩)
+        (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩) =
+      sq κ / (sq κ - sq γ) := by
+    have hnormL :
+        m185_cfinNormSq 2 (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩) = 2 * sq κ := by
+      show (sq κ + sq 0) + ((sq ω + sq γ) + 0) = (1 + 1) * sq κ
+      have hsq0 : sq (0 : F) = 0 := mul_zero 0
+      rw [add_zero, hω_sq_add, hsq0, add_zero, OrderedField.right_distrib, one_mul]
+    have hnormR :
+        m185_cfinNormSq 2 (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩) = 2 * sq κ := by
+      show (sq κ + sq 0) + ((sq ω + sq (-γ)) + 0) = (1 + 1) * sq κ
+      have hsqng : sq (-γ) = sq γ := by unfold sq; rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+      have hsq0 : sq (0 : F) = 0 := mul_zero 0
+      rw [add_zero, hsqng, hsq0, add_zero, hω_sq_add, OrderedField.right_distrib, one_mul]
+    have hsesq :
+        m185_cfinSesq 2
+          (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩)
+          (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩) =
+        ⟨2 * ω, 0⟩ * ⟨ω, -γ⟩ := by
+      apply t7m185_cx_ext
+      · show (κ * κ - (-0) * 0) + ((ω * ω - (-γ) * (-γ)) + 0) =
+             ((1 + 1) * ω) * ω - 0 * (-γ)
+        rw [mul_zero, sub_zero, t7m185_neg_mul, t7m185_mul_neg, neg_neg, add_zero, zero_mul, sub_zero,
+            OrderedField.right_distrib, one_mul, OrderedField.right_distrib]
+        change sq κ + (sq ω - sq γ) = sq ω + sq ω
+        rw [sub_eq_add_neg, ← add_assoc, add_comm (sq κ) (sq ω), add_assoc,
+            ← sub_eq_add_neg, ← hω_sq]
+      · show (κ * 0 + (-0) * κ) + ((ω * (-γ) + (-γ) * ω) + 0) =
+             ((1 + 1) * ω) * (-γ) + 0 * ω
+        rw [mul_zero, neg_zero, zero_mul, add_zero, zero_add, add_zero, zero_mul, add_zero,
+            OrderedField.right_distrib, one_mul, OrderedField.right_distrib,
+            t7m185_mul_neg, t7m185_neg_mul, mul_comm γ ω]
+    have hden :
+        ComplexExt.normSq
+          (m185_cfinSesq 2
+            (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩)
+            (fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩)) =
+        (4 * sq κ) * sq ω := by
+      rw [hsesq, t7m185_normSq_mul]
+      have h1 : ComplexExt.normSq (⟨2 * ω, 0⟩ : ComplexExt F) = 4 * sq ω := by
+        unfold ComplexExt.normSq sq
+        rw [mul_zero, add_zero]
+        show ((1 + 1) * ω) * ((1 + 1) * ω) = ((1 + 1) + (1 + 1)) * (ω * ω)
+        rw [OrderedField.right_distrib, OrderedField.left_distrib,
+            OrderedField.right_distrib, OrderedField.right_distrib, one_mul,
+            OrderedField.right_distrib, one_mul]
+      have h2 : ComplexExt.normSq (⟨ω, -γ⟩ : ComplexExt F) = sq κ := by
+        unfold ComplexExt.normSq
+        have hsqng : sq (-γ) = sq γ := by unfold sq; rw [t7m185_neg_mul, t7m185_mul_neg, neg_neg]
+        rw [hsqng, hω_sq_add]
+      rw [h1, h2, mul_assoc, mul_comm (sq ω) (sq κ), ← mul_assoc]
+    unfold m185_complexPetermannFactor
+    rw [hnormL, hnormR, hden, ← hω_sq]
+    have hnum : (2 * sq κ) * (2 * sq κ) = (4 * sq κ) * sq κ := by
+      calc (2 * sq κ) * (2 * sq κ)
+          = 2 * (sq κ * (2 * sq κ)) := mul_assoc _ _ _
+        _ = 2 * ((2 * sq κ) * sq κ) := by rw [mul_comm (sq κ) (2 * sq κ)]
+        _ = 2 * (2 * (sq κ * sq κ)) := by rw [mul_assoc 2 (sq κ) (sq κ)]
+        _ = (2 * 2) * (sq κ * sq κ) := (mul_assoc 2 2 _).symm
+        _ = 4 * (sq κ * sq κ) := by
+            have h22 : (2 : F) * 2 = 4 := by
+              show (1 + 1) * (1 + 1) = (1 + 1) + (1 + 1)
+              rw [OrderedField.left_distrib, mul_one]
+            rw [h22]
+        _ = (4 * sq κ) * sq κ := (mul_assoc 4 (sq κ) (sq κ)).symm
+    rw [hnum]
+    have h4k_ne : (4 * sq κ : F) ≠ 0 := by
+      have h4_pos : (0 : F) < 4 :=
+        add_pos (add_pos t7m185_zero_lt_one t7m185_zero_lt_one)
+                (add_pos t7m185_zero_lt_one t7m185_zero_lt_one)
+      exact ne_of_gt (t7m185_mul_pos h4_pos hκ_sq_pos)
+    have hω2_ne : sq ω ≠ 0 := ne_of_gt (t7m185_mul_pos hω_pos hω_pos)
+    rw [div_eq_mul_inv, div_eq_mul_inv, t7m185_inv_mul_eq h4k_ne hω2_ne]
+    calc (4 * sq κ) * sq κ * (inv (4 * sq κ) * inv (sq ω))
+        = (4 * sq κ) * (sq κ * (inv (4 * sq κ) * inv (sq ω))) := mul_assoc _ _ _
+      _ = (4 * sq κ) * ((inv (4 * sq κ) * inv (sq ω)) * sq κ) := by rw [mul_comm (sq κ)]
+      _ = (4 * sq κ) * (inv (4 * sq κ) * (inv (sq ω) * sq κ)) := by rw [mul_assoc (inv (4 * sq κ))]
+      _ = ((4 * sq κ) * inv (4 * sq κ)) * (inv (sq ω) * sq κ) := (mul_assoc _ _ _).symm
+      _ = 1 * (inv (sq ω) * sq κ) := by rw [mul_inv_cancel h4k_ne]
+      _ = sq κ * inv (sq ω) := by rw [one_mul, mul_comm]
+  refine ⟨hR_eig, hL_eig, hpet, ?_, ?_⟩
+  · intro hγ_ne
+    rw [hpet]
+    have h1 : (1 : F) * (sq κ - sq γ) < sq κ := by
+      rw [one_mul, sub_eq_add_neg]
+      have h := OrderedField.add_lt_add_left (t7m185_sq_pos_of_ne_zero hγ_ne) (sq κ + -sq γ)
+      rw [add_assoc (sq κ) (-sq γ) (sq γ), neg_add_cancel, add_zero, add_zero] at h
+      exact h
+    exact t7m185_lt_div_of_mul_lt hgap_pos h1
+  · intro M hM
+    rw [hpet]
+    rw [mul_comm] at hM
+    exact t7m185_lt_div_of_mul_lt hgap_pos hM
+
+end Track7M185ComplexPetermannAndEP
+
 end AxiomaticCircuits

@@ -21009,4 +21009,50 @@ def m185_pendryDetFunctor (K : Type u) [NonOrderedField K] :
       | 4 => M2.a | 5 => M2.b | 6 => M2.c | _ => M2.d
     exact AlgebraStd.poly_eq_of_norm_eq cr env p185_det2LHS p185_det2RHS p185_det2_norm_eq
 
+
+section Track7M185Part1UnimodularPendry
+
+/-- Unimodular (`det = 1`) predicate carving `SL(2, K)` out of the ambient `GL/Mat(2, K)`
+    transfer-matrix carrier `m185_PendrySL2 K`. -/
+def m185_IsUnimodularPendry {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) : Prop :=
+  m185_pendryDet M = 1
+
+/-- Explicit alias clarifying that `m185_PendrySL2Cat K` is the ambient `GL/Mat(2, K)` category
+    of all `2×2` ABCD transfer matrices; the `det = 1` unimodular subcategory is
+    `m185_PendryUnimodularSL2Cat K` (and `m185_VerifiedSL2 K` in `M185.lean`). -/
+abbrev m185_PendryGL2MatCat (K : Type u) [NonOrderedField K] := m185_PendrySL2Cat K
+
+/-- The `2×2` identity transfer matrix is unimodular (`det = 1`). -/
+theorem m185_isUnimodularPendry_id {K : Type u} [NonOrderedField K] :
+    m185_IsUnimodularPendry (m185_pendryId (K := K)) :=
+  (m185_pendryDetFunctor K).map_id ()
+
+/-- Unimodular (`det = 1`) transfer matrices are closed under cascade multiplication. -/
+theorem m185_isUnimodularPendry_mul {K : Type u} [NonOrderedField K]
+    {M1 M2 : m185_PendrySL2 K}
+    (h1 : m185_IsUnimodularPendry M1) (h2 : m185_IsUnimodularPendry M2) :
+    m185_IsUnimodularPendry (m185_pendryMul M1 M2) := by
+  unfold m185_IsUnimodularPendry at h1 h2 ⊢
+  have hmul : m185_pendryDet (m185_pendryMul M1 M2) =
+              m185_pendryDet M1 * m185_pendryDet M2 :=
+    (m185_pendryDetFunctor K).map_comp M1 M2
+  rw [hmul, h1, h2]
+  exact NonOrderedField.one_mul 1
+
+/-- The genuine `det = 1` unimodular `SL(2, K)` subcategory of `m185_PendryGL2MatCat K`. -/
+def m185_PendryUnimodularSL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
+  Hom := fun _ _ => { M : m185_PendrySL2 K // m185_IsUnimodularPendry M }
+  equiv := fun M1 M2 => M1.val = M2.val
+  id := fun _ => ⟨m185_pendryId, m185_isUnimodularPendry_id⟩
+  comp := fun M1 M2 => ⟨m185_pendryMul M1.val M2.val, m185_isUnimodularPendry_mul M1.property M2.property⟩
+  equiv_refl := fun _ => rfl
+  equiv_symm := fun h => h.symm
+  equiv_trans := fun h1 h2 => h1.trans h2
+  comp_congr := fun {A B C} _ _ _ _ h1 h2 => (m185_PendrySL2Cat K).comp_congr (A := A) (B := B) (C := C) h1 h2
+  id_comp := fun {A B} M => (m185_PendrySL2Cat K).id_comp (A := A) (B := B) M.val
+  comp_id := fun {A B} M => (m185_PendrySL2Cat K).comp_id (A := A) (B := B) M.val
+  assoc := fun {A B C D} M1 M2 M3 => (m185_PendrySL2Cat K).assoc (A := A) (B := B) (C := C) (D := D) M1.val M2.val M3.val
+
+end Track7M185Part1UnimodularPendry
+
 end AxiomaticCircuits

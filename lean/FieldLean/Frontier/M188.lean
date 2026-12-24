@@ -21239,4 +21239,292 @@ end M188PartJUniversalDualFoundryCompilerCapstone
 
 end M188UniversalMonoidalIrPcbAndCmosGdsiiModule
 
+section Track7M188KahnVcgAndDogleg
+
+/-- Number of active incoming VCG constraint edges `(u, v)` targeting net `v`. -/
+def m188_indegree (edges : List (Nat × Nat)) (v : Nat) : Nat :=
+  match edges with
+  | [] => 0
+  | (_, w) :: rest => (if Nat.beq w v then 1 else 0) + m188_indegree rest v
+
+/-- Remove the first occurrence of `target` from a list of net IDs. -/
+def m188_removeNat (target : Nat) : List Nat → List Nat
+  | [] => []
+  | x :: xs => if Nat.beq x target then xs else x :: m188_removeNat target xs
+
+/-- Position (0-based topological rank) of `target` in `order`; returns `order.length` if absent. -/
+def m188_posInList (target : Nat) : List Nat → Nat
+  | [] => 0
+  | x :: xs => if Nat.beq x target then 0 else 1 + m188_posInList target xs
+
+/-- Executable Kahn topological-sort solver with explicit cycle detection:
+    returns `some order` iff the remaining VCG admits a valid topological ordering,
+    and `none` if a directed cycle blocks progress (no zero-indegree remaining net). -/
+def m188_kahnOrder : Nat → List Nat → List (Nat × Nat) → Option (List Nat)
+  | _, [], _ => some []
+  | 0, _ :: _, _ => none
+  | fuel + 1, rem, activeEdges =>
+    match rem.find? (fun v => Nat.beq (m188_indegree activeEdges v) 0) with
+    | none => none
+    | some u =>
+      match m188_kahnOrder fuel (m188_removeNat u rem) (activeEdges.filter (fun e => !(Nat.beq e.1 u))) with
+      | none => none
+      | some rest => some (u :: rest)
+
+/-- **Executable Kahn VCG Topological-Sort Solver with Cycle Detection**:
+    returns `some rank` iff the VCG on nets `0 .. numNets - 1` is acyclic, and `none`
+    on any directed cycle. -/
+def m188_solveVcgTopoOrder (numNets : Nat) (vcgEdges : List (Nat × Nat)) : Option (Nat → Nat) :=
+  match m188_kahnOrder numNets (List.range numNets) vcgEdges with
+  | none => none
+  | some order => some (fun v => m188_posInList v order)
+
+private theorem t7m188_beq_refl : (a : Nat) → Nat.beq a a = true
+  | 0 => rfl
+  | n + 1 => t7m188_beq_refl n
+
+private theorem t7m188_beq_eq {a b : Nat} (h : Nat.beq a b = true) : a = b :=
+  Nat.eq_of_beq_eq_true h
+
+private theorem t7m188_beq_ne {a b : Nat} (h : (Nat.beq a b) = false) : a ≠ b :=
+  fun heq => by subst heq; have hr := t7m188_beq_refl a; rw [h] at hr; cases hr
+
+private theorem t7m188_beq_false_of_ne {a b : Nat} (h : a ≠ b) : (Nat.beq a b) = false := by
+  cases hq : Nat.beq a b with
+  | true => exact False.elim (h (t7m188_beq_eq hq))
+  | false => rfl
+
+private theorem t7m188_indegree_pos_of_mem {edges : List (Nat × Nat)} {u v : Nat}
+    (h : (u, v) ∈ edges) : 0 < m188_indegree edges v := by
+  induction edges with
+  | nil => nomatch h
+  | cons hd tl ih =>
+    cases hd with
+    | mk a w =>
+      unfold m188_indegree
+      cases h with
+      | head => rw [t7m188_beq_refl]; change 0 < 1 + m188_indegree tl v; rw [Nat.add_comm]; exact Nat.succ_pos _
+      | tail _ hmem => exact Nat.lt_of_lt_of_le (ih hmem) (Nat.le_add_left _ _)
+
+private theorem t7m188_find?_spec {α : Type} {p : α → Bool} {xs : List α} {x : α}
+    (h : xs.find? p = some x) : x ∈ xs ∧ p x = true := by
+  induction xs with
+  | nil => nomatch h
+  | cons hd tl ih =>
+    unfold List.find? at h
+    cases hp : p hd with
+    | true => rw [hp] at h; dsimp only at h; cases h; exact ⟨List.Mem.head _, hp⟩
+    | false =>
+      rw [hp] at h; dsimp only at h
+      obtain ⟨hmem, hpx⟩ := ih h
+      exact ⟨List.Mem.tail _ hmem, hpx⟩
+
+private theorem t7m188_mem_removeNat_of_ne {u v : Nat} {xs : List Nat}
+    (hmem : v ∈ xs) (hne : v ≠ u) : v ∈ m188_removeNat u xs := by
+  induction xs with
+  | nil => nomatch hmem
+  | cons hd tl ih =>
+    unfold m188_removeNat
+    cases heq : Nat.beq hd u with
+    | true =>
+      have hdu := t7m188_beq_eq heq
+      cases hmem with
+      | head => exact False.elim (hne hdu)
+      | tail _ ht => exact ht
+    | false =>
+      cases hmem with
+      | head => exact List.Mem.head _
+      | tail _ ht => exact List.Mem.tail _ (ih ht)
+
+private theorem t7m188_mem_filter_edge {u a b : Nat} {edges : List (Nat × Nat)}
+    (hmem : (a, b) ∈ edges) (hne : a ≠ u) :
+    (a, b) ∈ edges.filter (fun e => !(Nat.beq e.1 u)) := by
+  induction edges with
+  | nil => nomatch hmem
+  | cons hd tl ih =>
+    cases hd with
+    | mk x y =>
+      unfold List.filter
+      cases hmem with
+      | head => rw [t7m188_beq_false_of_ne hne]; exact List.Mem.head _
+      | tail _ ht =>
+        have iht := ih ht
+        cases (!(Nat.beq x u)) <;> dsimp only
+        · exact iht
+        · exact List.Mem.tail _ iht
+
+private theorem t7m188_mem_of_mem_filter {α : Type} {p : α → Bool} {xs : List α} {x : α}
+    (h : x ∈ xs.filter p) : x ∈ xs ∧ p x = true := by
+  induction xs with
+  | nil => nomatch h
+  | cons hd tl ih =>
+    unfold List.filter at h
+    cases hp : p hd with
+    | false => rw [hp] at h; dsimp only at h; obtain ⟨hm, hx⟩ := ih h; exact ⟨List.Mem.tail _ hm, hx⟩
+    | true =>
+      rw [hp] at h; dsimp only at h
+      cases h with
+      | head => exact ⟨List.Mem.head _, hp⟩
+      | tail _ ht => obtain ⟨hm, hx⟩ := ih ht; exact ⟨List.Mem.tail _ hm, hx⟩
+
+private theorem t7m188_kahnOrder_sound :
+    ∀ (fuel : Nat) (rem : List Nat) (activeEdges : List (Nat × Nat)) (order : List Nat),
+    m188_kahnOrder fuel rem activeEdges = some order →
+    (∀ e, e ∈ activeEdges → e.1 ∈ rem ∧ e.2 ∈ rem) →
+    (∀ e, e ∈ activeEdges →
+      m188_posInList e.1 order < m188_posInList e.2 order)
+  | fuel, [], activeEdges, order, hrun, hcov => by
+    cases fuel with
+    | zero => unfold m188_kahnOrder at hrun; cases hrun; intro e he; exact False.elim (by cases (hcov e he).1)
+    | succ k => unfold m188_kahnOrder at hrun; cases hrun; intro e he; exact False.elim (by cases (hcov e he).1)
+  | 0, _ :: _, _, _, hrun, _ => by
+    unfold m188_kahnOrder at hrun; nomatch hrun
+  | fuel + 1, x :: xs, activeEdges, order, hrun, hcov => by
+    unfold m188_kahnOrder at hrun
+    cases hf : (x :: xs).find? (fun v => Nat.beq (m188_indegree activeEdges v) 0) with
+    | none => rw [hf] at hrun; nomatch hrun
+    | some u =>
+      rw [hf] at hrun; dsimp only at hrun
+      obtain ⟨_, hu_indeg_beq⟩ := t7m188_find?_spec hf
+      have hu_indeg0 : m188_indegree activeEdges u = 0 := t7m188_beq_eq hu_indeg_beq
+      cases hrec : m188_kahnOrder fuel (m188_removeNat u (x :: xs))
+          (activeEdges.filter (fun e => !(Nat.beq e.1 u))) with
+      | none => rw [hrec] at hrun; nomatch hrun
+      | some rest =>
+        rw [hrec] at hrun; dsimp only at hrun
+        cases hrun
+        have hcov' : ∀ e, e ∈ activeEdges.filter (fun e => !(Nat.beq e.1 u)) →
+            e.1 ∈ m188_removeNat u (x :: xs) ∧ e.2 ∈ m188_removeNat u (x :: xs) := by
+          intro e he
+          obtain ⟨he_mem, he_ok⟩ := t7m188_mem_of_mem_filter he
+          have hne1 : e.1 ≠ u := by
+            intro h1; subst h1; rw [t7m188_beq_refl] at he_ok; cases he_ok
+          have hne2 : e.2 ≠ u := by
+            intro h2; cases e with
+            | mk a b =>
+              dsimp only at h2; subst h2
+              have hpos := t7m188_indegree_pos_of_mem he_mem
+              rw [hu_indeg0] at hpos; exact Nat.lt_irrefl 0 hpos
+          obtain ⟨h1, h2⟩ := hcov e he_mem
+          exact ⟨t7m188_mem_removeNat_of_ne h1 hne1, t7m188_mem_removeNat_of_ne h2 hne2⟩
+        have hih := t7m188_kahnOrder_sound fuel (m188_removeNat u (x :: xs))
+          (activeEdges.filter (fun e => !(Nat.beq e.1 u))) rest hrec hcov'
+        intro e he
+        cases e with
+        | mk a b =>
+          have hne_b : b ≠ u := by
+            intro hb; subst hb
+            have hpos := t7m188_indegree_pos_of_mem he
+            rw [hu_indeg0] at hpos; exact Nat.lt_irrefl 0 hpos
+          unfold m188_posInList
+          cases ha : Nat.beq u a with
+          | true =>
+            rw [t7m188_beq_false_of_ne (fun h => hne_b h.symm)]
+            change 0 < 1 + m188_posInList b rest
+            rw [Nat.add_comm]; exact Nat.succ_pos _
+          | false =>
+            have hne_a : a ≠ u := fun h => t7m188_beq_ne ha h.symm
+            rw [t7m188_beq_false_of_ne (fun h => hne_b h.symm)]
+            change 1 + m188_posInList a rest < 1 + m188_posInList b rest
+            rw [Nat.add_comm 1, Nat.add_comm 1]
+            exact Nat.succ_lt_succ (hih (a, b) (t7m188_mem_filter_edge he hne_a))
+
+private theorem t7m188_vcgOrderValid_of_forall (rank : Nat → Nat) (edges : List (Nat × Nat))
+    (h : ∀ e, e ∈ edges → rank e.1 < rank e.2) : m188_vcgOrderValid rank edges := by
+  induction edges with
+  | nil => trivial
+  | cons hd tl ih =>
+    cases hd with
+    | mk u v =>
+      exact ⟨h (u, v) (List.Mem.head _), ih (fun e he => h e (List.Mem.tail _ he))⟩
+
+private theorem t7m188_mem_range_loop : ∀ (i : Nat) (acc : List Nat) (k : Nat),
+    (k < i ∨ k ∈ acc) → k ∈ List.range.loop i acc
+  | 0, acc, k, hk => by
+    rcases hk with hlt | hmem
+    · exact False.elim (Nat.not_lt_zero k hlt)
+    · exact hmem
+  | i + 1, acc, k, hk => by
+    unfold List.range.loop
+    rcases hk with hlt | hmem
+    · cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hlt) with
+      | inl hlt' => exact t7m188_mem_range_loop i (i :: acc) k (Or.inl hlt')
+      | inr heq => exact t7m188_mem_range_loop i (i :: acc) k (Or.inr (heq ▸ List.Mem.head _))
+    · exact t7m188_mem_range_loop i (i :: acc) k (Or.inr (List.Mem.tail _ hmem))
+
+private theorem t7m188_mem_range {k n : Nat} (h : k < n) : k ∈ List.range n :=
+  t7m188_mem_range_loop n [] k (Or.inl h)
+
+/-- **Soundness of Executable Kahn VCG Topological-Sort Solver**:
+    If `m188_solveVcgTopoOrder numNets vcgEdges = some rank` and all edge endpoints are in
+    `0 .. numNets - 1`, then `m188_vcgOrderValid rank vcgEdges` holds unconditionally
+    (VCG acyclicity is *computed and verified*, never assumed). -/
+theorem m188_solveVcgTopoOrder_sound (numNets : Nat) (vcgEdges : List (Nat × Nat))
+    (rank : Nat → Nat)
+    (hbounds : ∀ e, e ∈ vcgEdges → e.1 < numNets ∧ e.2 < numNets)
+    (hsolve : m188_solveVcgTopoOrder numNets vcgEdges = some rank) :
+    m188_vcgOrderValid rank vcgEdges := by
+  unfold m188_solveVcgTopoOrder at hsolve
+  cases hk : m188_kahnOrder numNets (List.range numNets) vcgEdges with
+  | none => rw [hk] at hsolve; nomatch hsolve
+  | some order =>
+    rw [hk] at hsolve; dsimp only at hsolve
+    cases hsolve
+    have hcov : ∀ e, e ∈ vcgEdges → e.1 ∈ List.range numNets ∧ e.2 ∈ List.range numNets := by
+      intro e he
+      obtain ⟨h1, h2⟩ := hbounds e he
+      exact ⟨t7m188_mem_range h1, t7m188_mem_range h2⟩
+    exact t7m188_vcgOrderValid_of_forall _ vcgEdges
+      (t7m188_kahnOrder_sound numNets (List.range numNets) vcgEdges order hk hcov)
+
+/-- **Coupled Left-Edge + VCG Channel Routing Validity**:
+    Given a horizontal net interval table `iv : Nat → Nat × Nat` and a VCG edge list whose
+    topological order is *computed* by `m188_solveVcgTopoOrder`, every VCG constraint edge
+    receives strictly ordered tracks (`rank u < rank v`, zero vertical-segment collisions)
+    AND every pair of nets assigned to the same track is disjoint by `dMin`. -/
+theorem m188_coupled_leftEdge_vcg_routing_sound
+    (numNets : Nat) (vcgEdges : List (Nat × Nat)) (rank : Nat → Nat)
+    (hbounds : ∀ e, e ∈ vcgEdges → e.1 < numNets ∧ e.2 < numNets)
+    (hsolve : m188_solveVcgTopoOrder numNets vcgEdges = some rank)
+    (ivs : Nat → Nat × Nat) (dMin : Nat)
+    (h_same_track_disjoint : ∀ u v : Nat, u ≠ v → rank u = rank v →
+      (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1) :
+    m188_vcgOrderValid rank vcgEdges ∧
+    (∀ e, e ∈ vcgEdges → rank e.1 < rank e.2 ∧ rank e.1 ≠ rank e.2) ∧
+    (∀ u v : Nat, u ≠ v → rank u = rank v →
+      (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1) := by
+  have hvalid := m188_solveVcgTopoOrder_sound numNets vcgEdges rank hbounds hsolve
+  have hno_vert : ∀ e, e ∈ vcgEdges → rank e.1 < rank e.2 ∧ rank e.1 ≠ rank e.2 := by
+    intro e he
+    have hlt : rank e.1 < rank e.2 := by
+      clear hsolve hbounds
+      induction vcgEdges with
+      | nil => nomatch he
+      | cons hd tl ih =>
+        cases hd with
+        | mk a b =>
+          cases he with
+          | head => exact hvalid.1
+          | tail _ ht => exact ih hvalid.2 ht
+    exact ⟨hlt, fun heq => Nat.lt_irrefl _ (heq ▸ hlt)⟩
+  exact ⟨hvalid, hno_vert, h_same_track_disjoint⟩
+
+/-- **1-Dogleg 2-Net VCG Cycle Breaking (Computed & Verified)**:
+    1. The raw 2-net cyclic VCG `[(0, 1), (1, 0)]` (`A → B → A`) is *detected as cyclic*
+       by `m188_solveVcgTopoOrder 2 [(0, 1), (1, 0)] = none`.
+    2. Introducing a single dogleg splitting net `A` into `A_L = 0` and `A_R = 2` produces
+       the 3-segment VCG `[(0, 1), (1, 2)]` (`A_L → B → A_R`), for which
+       `m188_solveVcgTopoOrder` computes a valid topological track ranking
+       `rank(A_L) < rank(B) < rank(A_R)`. -/
+theorem m188_dogleg_breaks_2net_vcg_cycle :
+    m188_solveVcgTopoOrder 2 [(0, 1), (1, 0)] = none ∧
+    ∃ rank : Nat → Nat,
+      m188_solveVcgTopoOrder 3 [(0, 1), (1, 2)] = some rank ∧
+      m188_vcgOrderValid rank [(0, 1), (1, 2)] ∧
+      rank 0 < rank 1 ∧ rank 1 < rank 2 := by
+  refine ⟨rfl, fun v => m188_posInList v [0, 1, 2], rfl, ?_, Nat.zero_lt_succ 0, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩
+  exact ⟨Nat.zero_lt_succ 0, ⟨Nat.succ_lt_succ (Nat.zero_lt_succ 0), trivial⟩⟩
+
+end Track7M188KahnVcgAndDogleg
+
 end AxiomaticCircuits

@@ -22755,4 +22755,187 @@ end M189PartJUniversalSyncRtlStaCtsMixedSignalGrandCapstone
 
 end M189SyncRtlStaCtsAndMixedSignalGdsiiModule
 
+section Track7M189GeneralRcTreeElmore
+
+/-- Arbitrary-branching inductive RC tree (Penfield–Rubinstein model):
+    - `sink id cLoad`: terminal sink pin `id` with load capacitance `cLoad`;
+    - `wireNode rSeg cSeg children`: series wire resistance `rSeg` and shunt capacitance `cSeg`
+      feeding an arbitrary list of parallel downstream subtrees. -/
+inductive m189_GeneralRcTree (F : Type u) : Type u where
+  | sink (id : Nat) (cLoad : F) : m189_GeneralRcTree F
+  | wireNode (rSeg cSeg : F) (children : List (m189_GeneralRcTree F)) : m189_GeneralRcTree F
+
+mutual
+  /-- Recursive total downstream capacitance of an arbitrary-branching `m189_GeneralRcTree`. -/
+  def m189_generalTotalCap {F : Type u} [OrderedField F] : m189_GeneralRcTree F → F
+    | .sink _ cLoad => cLoad
+    | .wireNode _ cSeg children => cSeg + m189_generalForestCap children
+
+  /-- Total capacitance across a parallel forest of `m189_GeneralRcTree` subtrees. -/
+  def m189_generalForestCap {F : Type u} [OrderedField F] : List (m189_GeneralRcTree F) → F
+    | [] => 0
+    | t :: ts => m189_generalTotalCap t + m189_generalForestCap ts
+end
+
+mutual
+  /-- Recursive Penfield–Rubinstein **Elmore delay from root to a specific sink `target`**
+      in an arbitrary-branching `m189_GeneralRcTree`:
+      returns `none` if `target` is absent, or `some (∑_{e ∈ path(root, target)} r_e * C_down(e))`. -/
+  def m189_elmoreDelayToSink {F : Type u} [OrderedField F] (target : Nat) :
+      m189_GeneralRcTree F → Option F
+    | .sink id _ => if id == target then some 0 else none
+    | .wireNode rSeg cSeg children =>
+      match m189_elmoreDelayForest target children with
+      | none => none
+      | some dChild => some (rSeg * (cSeg + m189_generalForestCap children) + dChild)
+
+  /-- Lookup of Elmore delay to `target` across a parallel forest of RC subtrees. -/
+  def m189_elmoreDelayForest {F : Type u} [OrderedField F] (target : Nat) :
+      List (m189_GeneralRcTree F) → Option F
+    | [] => none
+    | t :: ts =>
+      match m189_elmoreDelayToSink target t with
+      | some d => some d
+      | none => m189_elmoreDelayForest target ts
+end
+
+mutual
+  /-- Non-negative physical RC parameter predicate on an arbitrary-branching `m189_GeneralRcTree`. -/
+  def m189_generalRcNonneg {F : Type u} [OrderedField F] : m189_GeneralRcTree F → Prop
+    | .sink _ cLoad => (0 : F) ≤ cLoad
+    | .wireNode rSeg cSeg children =>
+      (0 : F) ≤ rSeg ∧ (0 : F) ≤ cSeg ∧ m189_generalForestNonneg children
+
+  /-- Non-negative physical RC parameter predicate on a parallel forest. -/
+  def m189_generalForestNonneg {F : Type u} [OrderedField F] : List (m189_GeneralRcTree F) → Prop
+    | [] => True
+    | t :: ts => m189_generalRcNonneg t ∧ m189_generalForestNonneg ts
+end
+
+private theorem t7m189_mul_nonneg {F : Type u} [OrderedField F] {a b : F}
+    (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) : (0 : F) ≤ a * b := by
+  rcases (le_iff_lt_or_eq _ _).mp ha with hap | hae
+  · rcases (le_iff_lt_or_eq _ _).mp hb with hbp | hbe
+    · have h := mul_lt_mul_of_pos_left hbp hap
+      rw [mul_zero] at h; exact le_of_lt h
+    · rw [← hbe, mul_zero]; exact le_refl 0
+  · rw [← hae, zero_mul]; exact le_refl 0
+
+mutual
+  theorem m189_generalTotalCap_nonneg {F : Type u} [OrderedField F] :
+      (t : m189_GeneralRcTree F) → m189_generalRcNonneg t → (0 : F) ≤ m189_generalTotalCap t
+    | .sink _ _, hc => hc
+    | .wireNode _ _ children, ⟨_, hc, hkids⟩ =>
+      add_nonneg hc (m189_generalForestCap_nonneg children hkids)
+
+  theorem m189_generalForestCap_nonneg {F : Type u} [OrderedField F] :
+      (ts : List (m189_GeneralRcTree F)) → m189_generalForestNonneg ts →
+      (0 : F) ≤ m189_generalForestCap ts
+    | [], _ => le_refl 0
+    | t :: ts, ⟨ht, hts⟩ =>
+      add_nonneg (m189_generalTotalCap_nonneg t ht) (m189_generalForestCap_nonneg ts hts)
+end
+
+mutual
+  /-- **Penfield–Rubinstein Elmore Delay Non-Negativity** on arbitrary-branching `m189_GeneralRcTree`. -/
+  theorem m189_elmoreDelayToSink_nonneg {F : Type u} [OrderedField F] (target : Nat) :
+      (t : m189_GeneralRcTree F) → (d : F) →
+      m189_generalRcNonneg t → m189_elmoreDelayToSink target t = some d → (0 : F) ≤ d
+    | .sink id _, d, _, h => by
+      unfold m189_elmoreDelayToSink at h
+      cases hb : id == target with
+      | true => rw [hb] at h; cases h; exact le_refl 0
+      | false => rw [hb] at h; nomatch h
+    | .wireNode rSeg cSeg children, d, ⟨hr, hc, hkids⟩, h => by
+      unfold m189_elmoreDelayToSink at h
+      cases hf : m189_elmoreDelayForest target children with
+      | none => rw [hf] at h; nomatch h
+      | some dChild =>
+        rw [hf] at h; dsimp only at h; cases h
+        exact add_nonneg
+          (t7m189_mul_nonneg hr (add_nonneg hc (m189_generalForestCap_nonneg children hkids)))
+          (m189_elmoreDelayForest_nonneg target children dChild hkids hf)
+
+  theorem m189_elmoreDelayForest_nonneg {F : Type u} [OrderedField F] (target : Nat) :
+      (ts : List (m189_GeneralRcTree F)) → (d : F) →
+      m189_generalForestNonneg ts → m189_elmoreDelayForest target ts = some d → (0 : F) ≤ d
+    | [], _, _, h => by unfold m189_elmoreDelayForest at h; nomatch h
+    | t :: ts, d, ⟨ht, hts⟩, h => by
+      unfold m189_elmoreDelayForest at h
+      cases ht_res : m189_elmoreDelayToSink target t with
+      | some d1 =>
+        rw [ht_res] at h; cases h
+        exact m189_elmoreDelayToSink_nonneg target t d ht ht_res
+      | none =>
+        rw [ht_res] at h; dsimp only at h
+        exact m189_elmoreDelayForest_nonneg target ts d hts h
+end
+
+/-- **Strict Monotonicity of Elmore Delay with Downstream Capacitance**:
+    Increasing a `wireNode`'s capacitance `cSeg₁ < cSeg₂` on a resistive segment `0 < rSeg`
+    strictly increases the root-to-sink Elmore delay to every reachable sink. -/
+theorem m189_wireNode_elmore_strict_mono_cap {F : Type u} [OrderedField F]
+    (target : Nat) (rSeg c1 c2 : F) (children : List (m189_GeneralRcTree F))
+    (hr : (0 : F) < rSeg) (hc : c1 < c2) (dChild : F)
+    (hfind : m189_elmoreDelayForest target children = some dChild) :
+    ∃ d1 d2 : F,
+      m189_elmoreDelayToSink target (.wireNode rSeg c1 children) = some d1 ∧
+      m189_elmoreDelayToSink target (.wireNode rSeg c2 children) = some d2 ∧
+      d1 < d2 := by
+  refine ⟨rSeg * (c1 + m189_generalForestCap children) + dChild,
+          rSeg * (c2 + m189_generalForestCap children) + dChild, ?_, ?_, ?_⟩
+  · unfold m189_elmoreDelayToSink; rw [hfind]
+  · unfold m189_elmoreDelayToSink; rw [hfind]
+  · have hsum : c1 + m189_generalForestCap children < c2 + m189_generalForestCap children := by
+      have := OrderedField.add_lt_add_left hc (m189_generalForestCap children)
+      rw [add_comm _ c1, add_comm _ c2] at this; exact this
+    have hmul : rSeg * (c1 + m189_generalForestCap children) <
+                rSeg * (c2 + m189_generalForestCap children) :=
+      mul_lt_mul_of_pos_left hsum hr
+    have := OrderedField.add_lt_add_left hmul dChild
+    rw [add_comm dChild, add_comm dChild] at this
+    exact this
+
+/-- **Symmetric Balanced 2-Branch H-Tree Specialization (`skew = 0`)**:
+    When two branches share identical resistance `r` and capacitance `c` driving equal loads
+    `cLoad`, their root-to-sink Elmore delays are strictly equal (`skew = 0`). -/
+def m189_generalSymmetricHTree2 {F : Type u} [OrderedField F] (r c cLoad : F) : m189_GeneralRcTree F :=
+  .wireNode 0 0 [.wireNode r c [.sink 0 cLoad], .wireNode r c [.sink 1 cLoad]]
+
+theorem m189_generalSymmetricHTree2_zero_skew {F : Type u} [OrderedField F]
+    (r c cLoad : F) :
+    ∃ d0 d1 : F,
+      m189_elmoreDelayToSink 0 (m189_generalSymmetricHTree2 r c cLoad) = some d0 ∧
+      m189_elmoreDelayToSink 1 (m189_generalSymmetricHTree2 r c cLoad) = some d1 ∧
+      d0 = d1 ∧ d0 - d1 = 0 := by
+  let d := r * (c + (cLoad + 0)) + 0
+  refine ⟨0 * (0 + ((c + (cLoad + 0)) + ((c + (cLoad + 0)) + 0))) + d,
+          0 * (0 + ((c + (cLoad + 0)) + ((c + (cLoad + 0)) + 0))) + d,
+          rfl, by show some _ = some _; rfl, rfl, sub_self _⟩
+
+/-- **Exact Linear Process-Variation Skew Sensitivity Bound**:
+    If two symmetric H-tree branches have equal capacitance `c` and load `cLoad` but
+    branch resistances differ by `ΔR` (`r₁ = r + ΔR`, `r₂ = r`), the exact clock skew is
+    `Δt_skew = ΔR * (c + cLoad)`. -/
+theorem m189_htree_skew_sensitivity_linear {F : Type u} [OrderedField F]
+    (r ΔR c cLoad : F) :
+    let tree : m189_GeneralRcTree F :=
+      .wireNode 0 0 [.wireNode (r + ΔR) c [.sink 0 cLoad], .wireNode r c [.sink 1 cLoad]]
+    ∃ d0 d1 : F,
+      m189_elmoreDelayToSink 0 tree = some d0 ∧
+      m189_elmoreDelayToSink 1 tree = some d1 ∧
+      d0 - d1 = ΔR * (c + cLoad) := by
+  let cSub := c + (cLoad + 0)
+  let base := 0 * (0 + (cSub + (cSub + 0)))
+  refine ⟨base + ((r + ΔR) * cSub + 0), base + (r * cSub + 0), rfl, rfl, ?_⟩
+  change (0 * (0 + (cSub + (cSub + 0))) + ((r + ΔR) * cSub + 0)) -
+         (0 * (0 + (cSub + (cSub + 0))) + (r * cSub + 0)) = ΔR * (c + cLoad)
+  rw [zero_mul, zero_add, zero_add, add_zero, add_zero,
+      OrderedField.right_distrib, sub_eq_add_neg, add_assoc,
+      add_comm (ΔR * cSub) (-(r * cSub)), ← add_assoc, add_neg_cancel, zero_add]
+  show ΔR * (c + (cLoad + 0)) = ΔR * (c + cLoad)
+  rw [add_zero]
+
+end Track7M189GeneralRcTreeElmore
+
 end AxiomaticCircuits

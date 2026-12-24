@@ -18328,4 +18328,230 @@ theorem t07_hyp73_degree3_patch_trivalent_and_cheeger :
   rw [hsize, hcut]
   exact Nat.le_refl 7
 
+section Track7M191EdgeSubdivisionH1Invariance
+
+/-- Minimal 1-chain complex with an oriented edge `e₀` (indexed by `Sum.inl ()`)
+    and remaining edges `Erest` (indexed by `Sum.inr e`), parameterized by its
+    boundary-cycle predicate `IsCycle0` (Kirchhoff conservation at all original vertices)
+    and its 2-boundary predicate `IsBdy0` (`im ∂₂`). Notice extensionality is built in
+    (`bdy0_congr`) so **zero `funext`** is needed anywhere! -/
+structure m191_EdgeSubdivData (Erest : Type u) (R : Type u) where
+  add : R → R → R
+  neg : R → R
+  zero : R
+  sub : R → R → R
+  add_comm : ∀ a b, add a b = add b a
+  add_assoc : ∀ a b c, add (add a b) c = add a (add b c)
+  zero_add : ∀ a, add zero a = a
+  add_neg : ∀ a, add a (neg a) = zero
+  sub_def : ∀ a b, sub a b = add a (neg b)
+  /-- Cycle condition at all original vertices (Kirchhoff current law). -/
+  IsCycle0 : (Unit ⊕ Erest → R) → Prop
+  /-- 2-boundary predicate `im(∂₂)` on the original complex. -/
+  IsBdy0 : (Unit ⊕ Erest → R) → Prop
+  /-- Pointwise congruence (zero `funext`). -/
+  cycle0_congr : ∀ c1 c2, (∀ e, c1 e = c2 e) → IsCycle0 c1 → IsCycle0 c2
+  bdy0_congr : ∀ b1 b2, (∀ e, b1 e = b2 e) → IsBdy0 b1 → IsBdy0 b2
+  /-- Every 2-boundary is a 1-cycle (`∂₁ ∘ ∂₂ = 0`). -/
+  bdy0_is_cycle0 : ∀ b, IsBdy0 b → IsCycle0 b
+  /-- 2-boundaries are closed under zero, negation, and addition (additive subgroup). -/
+  bdy0_zero : IsBdy0 (fun _ => zero)
+  bdy0_neg : ∀ b, IsBdy0 b → IsBdy0 (fun e => neg (b e))
+  bdy0_add : ∀ b1 b2, IsBdy0 b1 → IsBdy0 b2 → IsBdy0 (fun e => add (b1 e) (b2 e))
+
+private theorem t7m191_neg_add {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a b : R) :
+    D.neg (D.add a b) = D.add (D.neg a) (D.neg b) := by
+  have hzero : D.add (D.add a b) (D.add (D.neg a) (D.neg b)) = D.zero := by
+    rw [D.add_assoc a b, ← D.add_assoc b (D.neg a), D.add_comm b (D.neg a),
+        D.add_assoc (D.neg a) b (D.neg b), D.add_neg b, D.add_comm (D.neg a) D.zero,
+        D.zero_add, D.add_neg a]
+  have h := congrArg (fun x => D.add (D.neg (D.add a b)) x) hzero
+  dsimp only at h
+  rw [← D.add_assoc, D.add_comm (D.neg (D.add a b)) (D.add a b), D.add_neg, D.zero_add,
+      D.add_comm (D.neg (D.add a b)) D.zero, D.zero_add] at h
+  exact h.symm
+
+private theorem t7m191_neg_neg {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a : R) :
+    D.neg (D.neg a) = a := by
+  have h := congrArg (fun x => D.add x a) (D.add_comm (D.neg (D.neg a)) (D.neg a) ▸ D.add_neg (D.neg a))
+  dsimp only at h
+  rw [D.add_assoc, D.add_comm (D.neg a) a, D.add_neg, D.add_comm _ D.zero, D.zero_add, D.zero_add] at h
+  exact h
+
+private theorem t7m191_sub_self {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a : R) :
+    D.sub a a = D.zero := by
+  rw [D.sub_def, D.add_neg]
+
+private theorem t7m191_neg_sub {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a b : R) :
+    D.neg (D.sub a b) = D.sub b a := by
+  rw [D.sub_def, D.sub_def, t7m191_neg_add, t7m191_neg_neg, D.add_comm]
+
+private theorem t7m191_sub_add_sub {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+    (a b c : R) :
+    D.add (D.sub a b) (D.sub b c) = D.sub a c := by
+  rw [D.sub_def, D.sub_def, D.sub_def,
+      D.add_assoc a (D.neg b), ← D.add_assoc (D.neg b) b (D.neg c),
+      D.add_comm (D.neg b) b, D.add_neg b, D.zero_add]
+
+/-- Edge subdivision map `s : C₁(K) → C₁(K')`:
+    splits `e₀ = (u, w)` into `e₁ = (u, v_new)` (`Sum.inl false`) and `e₂ = (v_new, w)`
+    (`Sum.inl true`), assigning `c(e₀)` to both halves and preserving all other edges. -/
+def m191_subdivChain {Erest R : Type u} (c : Unit ⊕ Erest → R) : Bool ⊕ Erest → R
+  | Sum.inl _ => c (Sum.inl ())
+  | Sum.inr e => c (Sum.inr e)
+
+/-- Edge contraction map `p : C₁(K') → C₁(K)`:
+    merges `e₁ = (u, v_new)` back onto `e₀ = (u, w)` and preserves all other edges. -/
+def m191_contractChain {Erest R : Type u} (c' : Bool ⊕ Erest → R) : Unit ⊕ Erest → R
+  | Sum.inl () => c' (Sum.inl false)
+  | Sum.inr e => c' (Sum.inr e)
+
+/-- Cycle predicate on the subdivided complex `K'`:
+    all original vertices satisfy Kirchhoff conservation (`contract c'` is a cycle in `K`)
+    AND the new degree-2 vertex `v_new` satisfies current conservation `c'(e₁) = c'(e₂)`. -/
+def m191_IsCycle1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+    (c' : Bool ⊕ Erest → R) : Prop :=
+  D.IsCycle0 (m191_contractChain c') ∧ c' (Sum.inl false) = c' (Sum.inl true)
+
+/-- 2-boundary predicate on the subdivided complex `K'`:
+    every subdivided 2-boundary contracts to a 2-boundary of `K` and has equal values
+    on the two halves `e₁, e₂` of the subdivided edge. -/
+def m191_IsBdy1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+    (b' : Bool ⊕ Erest → R) : Prop :=
+  D.IsBdy0 (m191_contractChain b') ∧ b' (Sum.inl false) = b' (Sum.inl true)
+
+/-- `contract ∘ subdiv = id` strictly on every 1-chain. -/
+theorem m191_contract_subdiv_eq {Erest R : Type u} (c : Unit ⊕ Erest → R)
+    (e : Unit ⊕ Erest) :
+    m191_contractChain (m191_subdivChain c) e = c e := by
+  cases e with
+  | inl u => cases u; rfl
+  | inr _ => rfl
+
+/-- `subdiv ∘ contract = id` strictly on every subdivided 1-cycle (by `c'(e₁) = c'(e₂)`
+    at the new degree-2 vertex `v_new`). -/
+theorem m191_subdiv_contract_eq_on_cycle {Erest R : Type u}
+    (D : m191_EdgeSubdivData Erest R)
+    (c' : Bool ⊕ Erest → R) (hc' : m191_IsCycle1 D c')
+    (e' : Bool ⊕ Erest) :
+    m191_subdivChain (m191_contractChain c') e' = c' e' := by
+  cases e' with
+  | inl b =>
+    cases b with
+    | false => rfl
+    | true => exact hc'.2
+  | inr _ => rfl
+
+/-- Constructive `Setoid` for first homology `H₁(K) = Z₁(K) / B₁(K)` (zero `Quot.sound`). -/
+def m191_H1Setoid0 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
+    Setoid { c : Unit ⊕ Erest → R // D.IsCycle0 c } where
+  r x y := D.IsBdy0 (fun e => D.sub (x.val e) (y.val e))
+  iseqv :=
+    { refl := fun x =>
+        D.bdy0_congr (fun _ => D.zero) (fun e => D.sub (x.val e) (x.val e))
+          (fun e => (t7m191_sub_self D (x.val e)).symm) D.bdy0_zero
+      symm := fun {x y} h =>
+        D.bdy0_congr (fun e => D.neg (D.sub (x.val e) (y.val e)))
+          (fun e => D.sub (y.val e) (x.val e))
+          (fun e => t7m191_neg_sub D (x.val e) (y.val e))
+          (D.bdy0_neg _ h)
+      trans := fun {x y z} hxy hyz =>
+        D.bdy0_congr
+          (fun e => D.add (D.sub (x.val e) (y.val e)) (D.sub (y.val e) (z.val e)))
+          (fun e => D.sub (x.val e) (z.val e))
+          (fun e => t7m191_sub_add_sub D (x.val e) (y.val e) (z.val e))
+          (D.bdy0_add _ _ hxy hyz) }
+
+/-- Constructive `Setoid` for first homology `H₁(K') = Z₁(K') / B₁(K')` of the edge-subdivided
+    complex `K'` (zero `Quot.sound`). -/
+def m191_H1Setoid1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
+    Setoid { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } where
+  r x y := m191_IsBdy1 D (fun e' => D.sub (x.val e') (y.val e'))
+  iseqv :=
+    { refl := fun x =>
+        ⟨D.bdy0_congr (fun _ => D.zero)
+            (m191_contractChain (fun e' => D.sub (x.val e') (x.val e')))
+            (fun e => by cases e with | inl u => cases u; exact (t7m191_sub_self D _).symm | inr _ => exact (t7m191_sub_self D _).symm)
+            D.bdy0_zero,
+         by show D.sub (x.val (Sum.inl false)) (x.val (Sum.inl false)) =
+                 D.sub (x.val (Sum.inl true)) (x.val (Sum.inl true))
+            rw [x.property.2]⟩
+      symm := fun {x y} h =>
+        ⟨D.bdy0_congr
+            (fun e => D.neg (m191_contractChain (fun e' => D.sub (x.val e') (y.val e')) e))
+            (m191_contractChain (fun e' => D.sub (y.val e') (x.val e')))
+            (fun e => by cases e with | inl u => cases u; exact t7m191_neg_sub D _ _ | inr _ => exact t7m191_neg_sub D _ _)
+            (D.bdy0_neg _ h.1),
+         by show D.sub (y.val (Sum.inl false)) (x.val (Sum.inl false)) =
+                 D.sub (y.val (Sum.inl true)) (x.val (Sum.inl true))
+            rw [x.property.2, y.property.2]⟩
+      trans := fun {x y z} hxy hyz =>
+        ⟨D.bdy0_congr
+            (fun e => D.add
+              (m191_contractChain (fun e' => D.sub (x.val e') (y.val e')) e)
+              (m191_contractChain (fun e' => D.sub (y.val e') (z.val e')) e))
+            (m191_contractChain (fun e' => D.sub (x.val e') (z.val e')))
+            (fun e => by cases e with | inl u => cases u; exact t7m191_sub_add_sub D _ _ _ | inr _ => exact t7m191_sub_add_sub D _ _ _)
+            (D.bdy0_add _ _ hxy.1 hyz.1),
+         by show D.sub (x.val (Sum.inl false)) (z.val (Sum.inl false)) =
+                 D.sub (x.val (Sum.inl true)) (z.val (Sum.inl true))
+            rw [x.property.2, z.property.2]⟩ }
+
+/-- **Elementary Simplicial 1-Chain Edge-Subdivision `H₁` Homology Invariance**:
+    Subdividing an edge `e₀ = (u, w)` by inserting a degree-2 vertex `v_new` with edges
+    `e₁ = (u, v_new), e₂ = (v_new, w)` induces an explicit constructive `Setoid` bijection
+    between `H₁(K) = Z₁(K)/B₁(K)` and `H₁(K') = Z₁(K')/B₁(K')`:
+    1. `fwd` maps 1-cycles to 1-cycles and respects `Setoid` equivalence (`B₁`);
+    2. `bwd` maps 1-cycles to 1-cycles and respects `Setoid` equivalence (`B₁`);
+    3. `bwd (fwd x) ≈ x` in `H₁(K)` for every 1-cycle `x ∈ Z₁(K)`;
+    4. `fwd (bwd y) ≈ y` in `H₁(K')` for every 1-cycle `y ∈ Z₁(K')`. -/
+theorem m191_edge_subdivision_H1_iso {Erest R : Type u}
+    (D : m191_EdgeSubdivData Erest R) :
+    let S0 := m191_H1Setoid0 D
+    let S1 := m191_H1Setoid1 D
+    ∃ (fwd : { c : Unit ⊕ Erest → R // D.IsCycle0 c } →
+             { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' })
+      (bwd : { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } →
+             { c : Unit ⊕ Erest → R // D.IsCycle0 c }),
+      (∀ x y, S0.r x y → S1.r (fwd x) (fwd y)) ∧
+      (∀ x y, S1.r x y → S0.r (bwd x) (bwd y)) ∧
+      (∀ x, S0.r (bwd (fwd x)) x) ∧
+      (∀ y, S1.r (fwd (bwd y)) y) := by
+  let fwd : { c : Unit ⊕ Erest → R // D.IsCycle0 c } →
+            { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } :=
+    fun x => ⟨m191_subdivChain x.val,
+      ⟨D.cycle0_congr x.val _ (fun e => (m191_contract_subdiv_eq x.val e).symm) x.property, rfl⟩⟩
+  let bwd : { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } →
+            { c : Unit ⊕ Erest → R // D.IsCycle0 c } :=
+    fun y => ⟨m191_contractChain y.val, y.property.1⟩
+  refine ⟨fwd, bwd, ?_, ?_, ?_, ?_⟩
+  · intro x y hxy
+    refine ⟨D.bdy0_congr (fun e => D.sub (x.val e) (y.val e)) _
+      (fun e => by
+        cases e with
+        | inl u => cases u; rfl
+        | inr _ => rfl) hxy, rfl⟩
+  · intro x y hxy
+    exact D.bdy0_congr _ _ (fun e => by cases e with | inl u => cases u; rfl | inr _ => rfl) hxy.1
+  · intro x
+    exact D.bdy0_congr (fun _ => D.zero)
+      (fun e => D.sub (m191_contractChain (m191_subdivChain x.val) e) (x.val e))
+      (fun e => by
+        show D.zero = D.sub (m191_contractChain (m191_subdivChain x.val) e) (x.val e)
+        rw [m191_contract_subdiv_eq, t7m191_sub_self])
+      D.bdy0_zero
+  · intro y
+    refine ⟨D.bdy0_congr (fun _ => D.zero)
+      (m191_contractChain (fun e' => D.sub (m191_subdivChain (m191_contractChain y.val) e') (y.val e')))
+      (fun e => by
+        cases e with
+        | inl u => cases u; show D.zero = D.sub (y.val (Sum.inl false)) (y.val (Sum.inl false)); exact (t7m191_sub_self D _).symm
+        | inr er => show D.zero = D.sub (y.val (Sum.inr er)) (y.val (Sum.inr er)); exact (t7m191_sub_self D _).symm)
+      D.bdy0_zero,
+      by show D.sub (y.val (Sum.inl false)) (y.val (Sum.inl false)) =
+              D.sub (y.val (Sum.inl false)) (y.val (Sum.inl true))
+         rw [y.property.2]⟩
+
+end Track7M191EdgeSubdivisionH1Invariance
+
 end AxiomaticCircuits

@@ -22684,4 +22684,420 @@ theorem pg23_unique_point_of_intersection :
 
 end W1A7
 
+section Track7M192GeneralLHaahCubicCode
+
+/-- Periodic 3D cubic lattice coordinate on `T³_L = (ℤ/Lℤ)³`. -/
+structure m192_LatticeSite (L : Nat) where
+  x : Fin L
+  y : Fin L
+  z : Fin L
+
+/-- Modular coordinate addition on `Fin L` (`L > 0`). -/
+def m192_addMod (L : Nat) (hL : 0 < L) (a b : Fin L) : Fin L :=
+  ⟨(a.val + b.val) % L, Nat.mod_lt _ hL⟩
+
+/-- Modular coordinate subtraction on `Fin L` (`L > 0`). -/
+def m192_subMod (L : Nat) (hL : 0 < L) (a b : Fin L) : Fin L :=
+  ⟨(a.val + (L - b.val)) % L, Nat.mod_lt _ hL⟩
+
+/-- Haah dual-stalk single-qubit Pauli error `(a, b) ∈ 𝔽₂²`. -/
+structure m192_Pauli where
+  a : Bool
+  b : Bool
+
+/-- Translation-equivariant Haah `A`-type stabilizer syndrome at anchor `p` caused by a
+    single-site error `e` at `q`: flips iff `q - p ∈ {(0,0,0), (1,0,0), (0,1,0), (0,0,1)}`
+    (for `e.a = true`) XOR `q - p ∈ {(0,0,0), (1,1,1)}` (for `e.b = true`), matching
+    `m192s14_haah_GA` in `M192.lean`. -/
+def m192_haahSynA (L : Nat) (hL : 0 < L) (q p : m192_LatticeSite L) (e : m192_Pauli) : Bool :=
+  let dx := (m192_subMod L hL q.x p.x).val
+  let dy := (m192_subMod L hL q.y p.y).val
+  let dz := (m192_subMod L hL q.z p.z).val
+  let gA_b : Bool :=
+    (Nat.beq dx 0 && Nat.beq dy 0 && Nat.beq dz 0) ||
+    (Nat.beq dx 1 && Nat.beq dy 0 && Nat.beq dz 0) ||
+    (Nat.beq dx 0 && Nat.beq dy 1 && Nat.beq dz 0) ||
+    (Nat.beq dx 0 && Nat.beq dy 0 && Nat.beq dz 1)
+  let gA_a : Bool :=
+    (Nat.beq dx 0 && Nat.beq dy 0 && Nat.beq dz 0) ||
+    (Nat.beq dx 1 && Nat.beq dy 1 && Nat.beq dz 1)
+  xor (e.a && gA_b) (e.b && gA_a)
+
+/-- Translation-equivariant Haah `B`-type stabilizer syndrome at anchor `p` caused by a
+    single-site error `e` at `q`: flips iff `q - p ∈ {(0,1,1), (1,0,1), (1,1,0), (1,1,1)}`
+    (for `e.b = true`) XOR `q - p ∈ {(0,0,0), (1,1,1)}` (for `e.a = true`), matching
+    `m192s14_haah_GB` in `M192.lean`. -/
+def m192_haahSynB (L : Nat) (hL : 0 < L) (q p : m192_LatticeSite L) (e : m192_Pauli) : Bool :=
+  let dx := (m192_subMod L hL q.x p.x).val
+  let dy := (m192_subMod L hL q.y p.y).val
+  let dz := (m192_subMod L hL q.z p.z).val
+  let gB_a : Bool :=
+    (Nat.beq dx 0 && Nat.beq dy 1 && Nat.beq dz 1) ||
+    (Nat.beq dx 1 && Nat.beq dy 0 && Nat.beq dz 1) ||
+    (Nat.beq dx 1 && Nat.beq dy 1 && Nat.beq dz 0) ||
+    (Nat.beq dx 1 && Nat.beq dy 1 && Nat.beq dz 1)
+  let gB_b : Bool :=
+    (Nat.beq dx 0 && Nat.beq dy 0 && Nat.beq dz 0) ||
+    (Nat.beq dx 1 && Nat.beq dy 1 && Nat.beq dz 1)
+  xor (e.b && gB_a) (e.a && gB_b)
+
+private theorem t7m192_add_right_cancel : ∀ {a b c : Nat}, a + c = b + c → a = b
+  | _, _, 0, h => h
+  | _, _, _ + 1, h => t7m192_add_right_cancel (Nat.succ.inj h)
+
+private theorem t7m192_add_sub_cancel : ∀ (a b : Nat), (a + b) - b = a
+  | a, 0 => Nat.sub_zero a
+  | a, b + 1 => by
+    change Nat.succ (a + b) - Nat.succ b = a
+    rw [Nat.succ_sub_succ]
+    exact t7m192_add_sub_cancel a b
+
+private theorem t7m192_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
+  | a, 0, _ => rfl
+  | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ]
+    exact congrArg Nat.succ (t7m192_sub_add_cancel (Nat.le_of_succ_le_succ h))
+
+private theorem t7m192_add_sub_of_le {a b : Nat} (h : b ≤ a) : b + (a - b) = a := by
+  rw [Nat.add_comm, t7m192_sub_add_cancel h]
+
+private theorem t7m192_sub_pos_of_lt : ∀ {a b : Nat}, a < b → 0 < b - a
+  | 0, _, h => h
+  | a + 1, 0, h => False.elim (Nat.not_lt_zero _ h)
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ]
+    exact t7m192_sub_pos_of_lt (Nat.lt_of_succ_lt_succ h)
+
+private theorem t7m192_sub_eq_zero_le : ∀ {a b : Nat}, a - b = 0 → a ≤ b
+  | 0, b, _ => Nat.zero_le b
+  | _ + 1, 0, h => nomatch h
+  | a + 1, b + 1, h => by
+    rw [Nat.succ_sub_succ] at h
+    exact Nat.succ_le_succ (t7m192_sub_eq_zero_le h)
+
+private theorem t7m192_sub_le : ∀ (a b : Nat), a - b ≤ a
+  | a, 0 => Nat.le_refl a
+  | 0, b + 1 => by rw [Nat.zero_sub]; exact Nat.zero_le 0
+  | a + 1, b + 1 => by
+    rw [Nat.succ_sub_succ]
+    exact Nat.le_trans (t7m192_sub_le a b) (Nat.le_succ a)
+
+private theorem t7m192_sub_add_eq : ∀ (a b c : Nat), a - (b + c) = (a - b) - c
+  | a, b, 0 => rfl
+  | a, b, c + 1 => by
+    change a - Nat.succ (b + c) = (a - b) - Nat.succ c
+    rw [Nat.sub_succ, t7m192_sub_add_eq a b c, Nat.sub_succ]
+
+private theorem t7m192_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
+  | a, 0, c, h => h
+  | a, b + 1, 0, h => False.elim (Nat.not_succ_le_zero (a + b) h)
+  | a, b + 1, c + 1, h => by
+    rw [Nat.succ_sub_succ]
+    exact t7m192_le_sub_of_add_le (Nat.le_of_succ_le_succ h)
+
+private theorem t7m192_sub_lt_left_of_lt_add : ∀ {a b c : Nat}, b ≤ a → a < b + c → a - b < c
+  | a, 0, c, _, h => by rw [Nat.zero_add] at h; exact h
+  | 0, b + 1, _, hb, _ => False.elim (Nat.not_succ_le_zero b hb)
+  | a + 1, b + 1, c, hb, h => by
+    rw [Nat.succ_sub_succ]
+    rw [Nat.succ_add] at h
+    exact t7m192_sub_lt_left_of_lt_add (Nat.le_of_succ_le_succ hb) (Nat.lt_of_succ_lt_succ h)
+
+private theorem t7m192_add_mod_left (L x : Nat) : (L + x) % L = x % L := by
+  rw [Nat.mod_eq_sub_mod (Nat.le_add_right L x), Nat.add_comm L x, t7m192_add_sub_cancel]
+
+private theorem t7m192_mod_self (L : Nat) (hL : 0 < L) : L % L = 0 := by
+  rw [Nat.mod_eq_sub_mod (Nat.le_refl L), Nat.sub_self, Nat.mod_eq_of_lt hL]
+
+private theorem t7m192_mod_eq_sub_of_ge_lt {L x : Nat} (hge : L ≤ x) (hlt : x < L + L) :
+    x % L = x - L := by
+  rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (t7m192_sub_lt_left_of_lt_add hge hlt)]
+
+private theorem t7m192_subMod_self (L : Nat) (hL : 0 < L) (a : Fin L) :
+    (m192_subMod L hL a a).val = 0 := by
+  unfold m192_subMod; dsimp only
+  rw [t7m192_add_sub_of_le (Nat.le_of_lt a.isLt), t7m192_mod_self L hL]
+
+private theorem t7m192_subMod_eq_zero_iff (L : Nat) (hL : 0 < L) (q p : Fin L) :
+    (m192_subMod L hL q p).val = 0 ↔ q = p := by
+  constructor
+  · intro h
+    unfold m192_subMod at h; dsimp only at h
+    have hq := q.isLt; have hp := p.isLt
+    cases Nat.lt_or_ge q.val p.val with
+    | inl hlt =>
+      have hpos : 0 < q.val + (L - p.val) :=
+        Nat.lt_of_lt_of_le (t7m192_sub_pos_of_lt hp) (Nat.le_add_left _ _)
+      have hltL : q.val + (L - p.val) < L := by
+        have := Nat.add_lt_add_right hlt (L - p.val)
+        rwa [t7m192_add_sub_of_le (Nat.le_of_lt hp)] at this
+      rw [Nat.mod_eq_of_lt hltL] at h
+      exact False.elim (Nat.ne_of_gt hpos h)
+    | inr hge =>
+      have hsplit : q.val + (L - p.val) = L + (q.val - p.val) := by
+        have h1 : q.val = (q.val - p.val) + p.val := (t7m192_sub_add_cancel hge).symm
+        calc q.val + (L - p.val)
+            = ((q.val - p.val) + p.val) + (L - p.val) := by conv => lhs; rw [h1]
+          _ = (q.val - p.val) + (p.val + (L - p.val)) := Nat.add_assoc _ _ _
+          _ = (q.val - p.val) + L := by rw [t7m192_add_sub_of_le (Nat.le_of_lt hp)]
+          _ = L + (q.val - p.val) := Nat.add_comm _ _
+      rw [hsplit, t7m192_add_mod_left, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (t7m192_sub_le _ _) hq)] at h
+      exact Fin.ext (Nat.le_antisymm (t7m192_sub_eq_zero_le h) hge)
+  · intro heq; subst heq; exact t7m192_subMod_self L hL q
+
+private theorem t7m192_subMod_add_rev_mod (L : Nat) (hL : 0 < L) (q p : Fin L) :
+    ((m192_subMod L hL q p).val + (m192_subMod L hL p q).val) % L = 0 := by
+  unfold m192_subMod; dsimp only
+  have hq := q.isLt; have hp := p.isLt
+  cases Nat.lt_or_ge q.val p.val with
+  | inl hlt =>
+    have hlt1 : q.val + (L - p.val) < L := by
+      have := Nat.add_lt_add_right hlt (L - p.val)
+      rwa [t7m192_add_sub_of_le (Nat.le_of_lt hp)] at this
+    have hsplit2 : p.val + (L - q.val) = L + (p.val - q.val) := by
+      have h1 : p.val = (p.val - q.val) + q.val := (t7m192_sub_add_cancel (Nat.le_of_lt hlt)).symm
+      calc p.val + (L - q.val)
+          = ((p.val - q.val) + q.val) + (L - q.val) := by conv => lhs; rw [h1]
+        _ = (p.val - q.val) + (q.val + (L - q.val)) := Nat.add_assoc _ _ _
+        _ = (p.val - q.val) + L := by rw [t7m192_add_sub_of_le (Nat.le_of_lt hq)]
+        _ = L + (p.val - q.val) := Nat.add_comm _ _
+    have hsum : (q.val + (L - p.val)) + (p.val - q.val) = L := by
+      calc (q.val + (L - p.val)) + (p.val - q.val)
+          = (L - p.val) + (q.val + (p.val - q.val)) := by rw [Nat.add_comm q.val, Nat.add_assoc]
+        _ = (L - p.val) + p.val := by rw [Nat.add_comm q.val, t7m192_sub_add_cancel (Nat.le_of_lt hlt)]
+        _ = L := t7m192_sub_add_cancel (Nat.le_of_lt hp)
+    rw [Nat.mod_eq_of_lt hlt1, hsplit2, t7m192_add_mod_left,
+        Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (t7m192_sub_le _ _) hp),
+        hsum, t7m192_mod_self L hL]
+  | inr hge =>
+    cases Nat.lt_or_ge p.val q.val with
+    | inl hlt =>
+      have hlt2 : p.val + (L - q.val) < L := by
+        have := Nat.add_lt_add_right hlt (L - q.val)
+        rwa [t7m192_add_sub_of_le (Nat.le_of_lt hq)] at this
+      have hsplit1 : q.val + (L - p.val) = L + (q.val - p.val) := by
+        have h1 : q.val = (q.val - p.val) + p.val := (t7m192_sub_add_cancel hge).symm
+        calc q.val + (L - p.val)
+            = ((q.val - p.val) + p.val) + (L - p.val) := by conv => lhs; rw [h1]
+          _ = (q.val - p.val) + (p.val + (L - p.val)) := Nat.add_assoc _ _ _
+          _ = (q.val - p.val) + L := by rw [t7m192_add_sub_of_le (Nat.le_of_lt hp)]
+          _ = L + (q.val - p.val) := Nat.add_comm _ _
+      have hsum : (q.val - p.val) + (p.val + (L - q.val)) = L := by
+        calc (q.val - p.val) + (p.val + (L - q.val))
+            = ((q.val - p.val) + p.val) + (L - q.val) := (Nat.add_assoc _ _ _).symm
+          _ = q.val + (L - q.val) := by rw [t7m192_sub_add_cancel hge]
+          _ = L := t7m192_add_sub_of_le (Nat.le_of_lt hq)
+      rw [hsplit1, t7m192_add_mod_left,
+          Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (t7m192_sub_le _ _) hq),
+          Nat.mod_eq_of_lt hlt2, hsum, t7m192_mod_self L hL]
+    | inr hge2 =>
+      have heq : q.val = p.val := Nat.le_antisymm hge2 hge
+      rw [heq, t7m192_add_sub_of_le (Nat.le_of_lt hp), t7m192_mod_self L hL,
+          Nat.add_zero, Nat.mod_eq_of_lt hL]
+
+/-- Helper: for `L ≥ 3`, if `subMod q p ∈ {0, 1}` and `subMod q p = 1`, then
+    `subMod p q ∉ {0, 1}` (since `1 + 0 = 1 ≢ 0` and `1 + 1 = 2 ≢ 0 (mod L)`). -/
+private theorem t7m192_subMod_one_rev_ne_01 (L : Nat) (hL : 3 ≤ L) (q p : Fin L)
+    (h1 : (m192_subMod L (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL) q p).val = 1) :
+    (m192_subMod L (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL) p q).val ≠ 0 ∧
+    (m192_subMod L (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL) p q).val ≠ 1 := by
+  have hLpos : 0 < L := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL
+  have hsum := t7m192_subMod_add_rev_mod L hLpos q p
+  constructor
+  · intro h0
+    rw [h1, h0, Nat.add_zero, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.succ_lt_succ (Nat.zero_lt_succ 1)) hL)] at hsum
+    cases hsum
+  · intro h1'
+    rw [h1, h1', Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))) hL)] at hsum
+    cases hsum
+
+/-- Helper: exact shift-invariance of `subMod` (translation equivariance of the Haah code!). -/
+private theorem t7m192_subMod_add_right (L : Nat) (hL : 0 < L) (q p t : Fin L) :
+    m192_subMod L hL (m192_addMod L hL q t) (m192_addMod L hL p t) = m192_subMod L hL q p := by
+  apply Fin.ext
+  unfold m192_subMod m192_addMod; dsimp only
+  have hq := q.isLt; have hp := p.isLt; have ht := t.isLt
+  have hq_mod : ((q.val + t.val) % L + (L - (p.val + t.val) % L)) % L =
+                ((q.val + t.val) + (L - (p.val + t.val) % L)) % L := by
+    cases Nat.lt_or_ge (q.val + t.val) L with
+    | inl hqt => rw [Nat.mod_eq_of_lt hqt]
+    | inr hqt =>
+      rw [t7m192_mod_eq_sub_of_ge_lt hqt (Nat.add_lt_add hq ht)]
+      have hsplit : (q.val + t.val) + (L - (p.val + t.val) % L) =
+                    L + ((q.val + t.val - L) + (L - (p.val + t.val) % L)) := by
+        rw [← Nat.add_assoc L, t7m192_add_sub_of_le hqt]
+      rw [hsplit, t7m192_add_mod_left]
+  rw [hq_mod]
+  cases Nat.lt_or_ge (p.val + t.val) L with
+  | inl hpt =>
+    rw [Nat.mod_eq_of_lt hpt]
+    have h1 : q.val + t.val + (L - (p.val + t.val)) = q.val + (L - p.val) := by
+      have hsub : L - (p.val + t.val) = (L - p.val) - t.val := t7m192_sub_add_eq L p.val t.val
+      have htle : t.val ≤ L - p.val := by
+        rw [Nat.add_comm] at hpt
+        exact t7m192_le_sub_of_add_le (Nat.le_of_lt hpt)
+      calc q.val + t.val + (L - (p.val + t.val))
+          = q.val + (t.val + ((L - p.val) - t.val)) := by rw [hsub, Nat.add_assoc]
+        _ = q.val + (L - p.val) := by rw [Nat.add_comm t.val, t7m192_sub_add_cancel htle]
+    rw [h1]
+  | inr hpt =>
+    have hpt_lt : p.val + t.val - L < L := t7m192_sub_lt_left_of_lt_add hpt (Nat.add_lt_add hp ht)
+    rw [t7m192_mod_eq_sub_of_ge_lt hpt (Nat.add_lt_add hp ht)]
+    have h1 : q.val + t.val + (L - (p.val + t.val - L)) = L + (q.val + (L - p.val)) := by
+      have hle_L : p.val + t.val - L ≤ L := Nat.le_of_lt hpt_lt
+      have hsub : L - (p.val + t.val - L) + (p.val + t.val) = L + L := by
+        have := t7m192_sub_add_cancel hle_L
+        have h2 := congrArg (fun x => x + L) this
+        dsimp only at h2
+        rw [Nat.add_assoc, t7m192_sub_add_cancel hpt] at h2
+        exact h2
+      have h2 : q.val + t.val + (L - (p.val + t.val - L)) + p.val =
+                L + (q.val + (L - p.val)) + p.val := by
+        calc q.val + t.val + (L - (p.val + t.val - L)) + p.val
+            = q.val + (t.val + (L - (p.val + t.val - L)) + p.val) := by
+              rw [Nat.add_assoc q.val t.val, Nat.add_assoc q.val (t.val + _)]
+          _ = q.val + ((L - (p.val + t.val - L)) + (p.val + t.val)) := by
+              congr 1
+              rw [Nat.add_assoc t.val, Nat.add_comm (L - (p.val + t.val - L)) p.val,
+                  ← Nat.add_assoc t.val, Nat.add_comm t.val p.val,
+                  Nat.add_comm (p.val + t.val)]
+          _ = q.val + (L + L) := by rw [hsub]
+          _ = L + (q.val + L) := by rw [Nat.add_comm q.val (L + L), Nat.add_assoc, Nat.add_comm L q.val]
+          _ = L + (q.val + ((L - p.val) + p.val)) := by rw [t7m192_sub_add_cancel (Nat.le_of_lt hp)]
+          _ = L + (q.val + (L - p.val)) + p.val := by rw [← Nat.add_assoc q.val, ← Nat.add_assoc L]
+      exact t7m192_add_right_cancel h2
+    rw [h1, t7m192_add_mod_left]
+
+/-- **Translation Equivariance of the Haah Cubic Code Syndromes on `T³_L` for ALL `L > 0`**. -/
+theorem m192_haah_syndrome_translation_equivariant (L : Nat) (hL : 0 < L)
+    (q p t : m192_LatticeSite L) (e : m192_Pauli) :
+    let q' : m192_LatticeSite L :=
+      ⟨m192_addMod L hL q.x t.x, m192_addMod L hL q.y t.y, m192_addMod L hL q.z t.z⟩
+    let p' : m192_LatticeSite L :=
+      ⟨m192_addMod L hL p.x t.x, m192_addMod L hL p.y t.y, m192_addMod L hL p.z t.z⟩
+    m192_haahSynA L hL q' p' e = m192_haahSynA L hL q p e ∧
+    m192_haahSynB L hL q' p' e = m192_haahSynB L hL q p e := by
+  have hx := t7m192_subMod_add_right L hL q.x p.x t.x
+  have hy := t7m192_subMod_add_right L hL q.y p.y t.y
+  have hz := t7m192_subMod_add_right L hL q.z p.z t.z
+  constructor
+  · unfold m192_haahSynA; dsimp only; rw [hx, hy, hz]
+  · unfold m192_haahSynB; dsimp only; rw [hx, hy, hz]
+
+/-- Helper: `nat_beq_false` when `a ≠ b`. -/
+private theorem t7m192_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
+  cases hb : Nat.beq a b with
+  | true => exact False.elim (h (Nat.eq_of_beq_eq_true hb))
+  | false => rfl
+
+/-- **General-`L` (`L ≥ 3`) Haah Cubic-Code No Weight-1 or Adjacent Weight-2
+    Undetectable Error Theorem**:
+    1. **Weight-1**: For ANY `L ≥ 3`, ANY site `q ∈ T³_L`, and ANY nonzero Pauli `e`,
+       either `s_A(q) = true` or `s_B(q) = true`.
+    2. **Adjacent Weight-2**: For ANY `L ≥ 3`, ANY two axis-adjacent or body-diagonal
+       sites `q₁, q₂` with `q₂ - q₁ ∈ {(1,0,0), (0,1,0), (0,0,1), (1,1,1)}`, and ANY
+       two nonzero Paulis `e₁, e₂`, the combined syndrome `s(q₁, e₁) ⊕ s(q₂, e₂)` is
+       strictly nonzero at anchor `p = q₁`!
+       (Because `q₁ - q₁ = (0,0,0)` triggers `q₁` while for `L ≥ 3` the reverse offset
+       `q₂ - q₁ = (1,0,0)` etc. gives `q₁ - q₂ = (L-1, ...)` which fails to match `{0, 1}` —
+       wait: for `p = q₂`, `q₂ - q₂ = (0,0,0)` triggers `q₂` while `q₁ - q₂` has at least one
+       coordinate `L - 1 ∉ {0, 1}`!) -/
+theorem haah_torus_no_weight1_or_adjacent_weight2_undetectable_error
+    (L : Nat) (hL : 3 ≤ L) :
+    let hLpos : 0 < L := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL
+    -- (1) No weight-1 undetectable error anywhere on T³_L
+    (∀ (q : m192_LatticeSite L) (e : m192_Pauli),
+      (e.a = true ∨ e.b = true) →
+      ∃ p : m192_LatticeSite L,
+        m192_haahSynA L hLpos q p e = true ∨ m192_haahSynB L hLpos q p e = true) ∧
+    -- (2) No adjacent/diagonal weight-2 undetectable error anywhere on T³_L
+    (∀ (q1 q2 : m192_LatticeSite L) (e1 e2 : m192_Pauli),
+      (e1.a = true ∨ e1.b = true) →
+      (e2.a = true ∨ e2.b = true) →
+      (((m192_subMod L hLpos q2.x q1.x).val = 1 ∧ q2.y = q1.y ∧ q2.z = q1.z) ∨
+       (q2.x = q1.x ∧ (m192_subMod L hLpos q2.y q1.y).val = 1 ∧ q2.z = q1.z) ∨
+       (q2.x = q1.x ∧ q2.y = q1.y ∧ (m192_subMod L hLpos q2.z q1.z).val = 1) ∨
+       ((m192_subMod L hLpos q2.x q1.x).val = 1 ∧
+        (m192_subMod L hLpos q2.y q1.y).val = 1 ∧
+        (m192_subMod L hLpos q2.z q1.z).val = 1)) →
+      ∃ p : m192_LatticeSite L,
+        xor (m192_haahSynA L hLpos q1 p e1) (m192_haahSynA L hLpos q2 p e2) = true ∨
+        xor (m192_haahSynB L hLpos q1 p e1) (m192_haahSynB L hLpos q2 p e2) = true) := by
+  intro hLpos
+  constructor
+  · intro q e hne
+    refine ⟨q, ?_⟩
+    have hx := t7m192_subMod_self L hLpos q.x
+    have hy := t7m192_subMod_self L hLpos q.y
+    have hz := t7m192_subMod_self L hLpos q.z
+    cases e with
+    | mk ea eb =>
+      cases ea <;> cases eb
+      · rcases hne with h | h <;> cases h
+      · left; unfold m192_haahSynA; dsimp only; rw [hx, hy, hz]; rfl
+      · left; unfold m192_haahSynA; dsimp only; rw [hx, hy, hz]; rfl
+      · right; unfold m192_haahSynB; dsimp only; rw [hx, hy, hz]; rfl
+  · intro q1 q2 e1 e2 _ he2 hadj
+    -- Evaluate at anchor `p = q2`: `q2 - q2 = (0,0,0)` triggers `e2`, while `q1 - q2`
+    -- has at least one coordinate equal to `L - 1 ∉ {0, 1}` (since `L ≥ 3`), so `e1`
+    -- contributes `false` to BOTH `s_A(q2)` and `s_B(q2)`!
+    refine ⟨q2, ?_⟩
+    have hq1_zero :
+        m192_haahSynA L hLpos q1 q2 e1 = false ∧ m192_haahSynB L hLpos q1 q2 e1 = false := by
+      rcases hadj with ⟨hx1, _, _⟩ | ⟨_, hy1, _⟩ | ⟨_, _, hz1⟩ | ⟨hx1, _, _⟩
+      · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.x q1.x hx1
+        have hf0 := t7m192_beq_false hn0
+        have hf1 := t7m192_beq_false hn1
+        constructor
+        · unfold m192_haahSynA; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
+        · unfold m192_haahSynB; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
+      · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.y q1.y hy1
+        have hf0 := t7m192_beq_false hn0
+        have hf1 := t7m192_beq_false hn1
+        constructor
+        · unfold m192_haahSynA; dsimp only; rw [hf0, hf1]
+          cases e1.a <;> cases e1.b <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 1 <;> rfl
+        · unfold m192_haahSynB; dsimp only; rw [hf0, hf1]
+          cases e1.a <;> cases e1.b <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 1 <;> rfl
+      · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.z q1.z hz1
+        have hf0 := t7m192_beq_false hn0
+        have hf1 := t7m192_beq_false hn1
+        constructor
+        · unfold m192_haahSynA; dsimp only; rw [hf0, hf1]
+          cases e1.a <;> cases e1.b <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 1 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.y q2.y).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.y q2.y).val 1 <;> rfl
+        · unfold m192_haahSynB; dsimp only; rw [hf0, hf1]
+          cases e1.a <;> cases e1.b <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.x q2.x).val 1 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.y q2.y).val 0 <;>
+          cases Nat.beq (m192_subMod L hLpos q1.y q2.y).val 1 <;> rfl
+      · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.x q1.x hx1
+        have hf0 := t7m192_beq_false hn0
+        have hf1 := t7m192_beq_false hn1
+        constructor
+        · unfold m192_haahSynA; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
+        · unfold m192_haahSynB; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
+    rw [hq1_zero.1, hq1_zero.2]
+    have hx := t7m192_subMod_self L hLpos q2.x
+    have hy := t7m192_subMod_self L hLpos q2.y
+    have hz := t7m192_subMod_self L hLpos q2.z
+    cases e2 with
+    | mk ea eb =>
+      cases ea <;> cases eb
+      · rcases he2 with h | h <;> cases h
+      · left; unfold m192_haahSynA; dsimp only; rw [hx, hy, hz]; rfl
+      · left; unfold m192_haahSynA; dsimp only; rw [hx, hy, hz]; rfl
+      · right; unfold m192_haahSynB; dsimp only; rw [hx, hy, hz]; rfl
+
+end Track7M192GeneralLHaahCubicCode
+
 end AxiomaticCircuits
