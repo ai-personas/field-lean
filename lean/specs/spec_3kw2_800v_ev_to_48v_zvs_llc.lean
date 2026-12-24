@@ -306,7 +306,7 @@ theorem spec_3kw2_llc_derived_imag_zvs_and_thermal_budget
     (hC1 : (0 : F) < C1)
     (hV : (0 : F) < V_bus)
     (hLm : (0 : F) < L_m)
-    (hTankZvs : (8 : F) * L_m * llcNonlinearQoss C0 C1 V_bus ≤ n * V_out * T_sw * t_dead)
+    (hTankZvs : ((4 : F) + (4 : F)) * L_m * llcNonlinearQoss C0 C1 V_bus ≤ n * V_out * T_sw * t_dead)
     (hTherm : P_loss * R_theta ≤ T_jmax - T_amb) :
     let I_mag := llcMagPeakCurrent n V_out T_sw L_m
     (2 : F) * llcNonlinearQoss C0 C1 V_bus ≤ I_mag * t_dead ∧
@@ -317,11 +317,11 @@ theorem spec_3kw2_llc_derived_imag_zvs_and_thermal_budget
             (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
   have h4Lm_pos : (0 : F) < (4 : F) * L_m := OrderedField.mul_pos h4_pos hLm
   have h4Lm_ne : (4 : F) * L_m ≠ 0 := ne_of_gt h4Lm_pos
-  have h8_eq : (8 : F) * L_m * llcNonlinearQoss C0 C1 V_bus =
+  have h8_eq : ((4 : F) + (4 : F)) * L_m * llcNonlinearQoss C0 C1 V_bus =
       ((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus) := by
-    have h8 : (8 : F) = (4 : F) * (2 : F) := by
-      show ((1 + 1) + (1 + 1)) + ((1 + 1) + (1 + 1)) = ((1 + 1) + (1 + 1)) * (1 + 1)
-      rw [mul_add, mul_one]
+    have h8 : (4 : F) + (4 : F) = (4 : F) * (2 : F) := by
+      have h2 : (2 : F) = (1 : F) + (1 : F) := rfl
+      rw [h2, mul_add, mul_one]
     rw [h8]
     calc ((4 : F) * (2 : F)) * L_m * llcNonlinearQoss C0 C1 V_bus
       _ = ((4 : F) * L_m * (2 : F)) * llcNonlinearQoss C0 C1 V_bus := by

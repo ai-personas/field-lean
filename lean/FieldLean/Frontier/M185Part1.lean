@@ -21035,7 +21035,7 @@ theorem m185_isUnimodularPendry_mul {K : Type u} [NonOrderedField K]
   unfold m185_IsUnimodularPendry at h1 h2 ⊢
   have hmul : m185_pendryDet (m185_pendryMul M1 M2) =
               m185_pendryDet M1 * m185_pendryDet M2 :=
-    (m185_pendryDetFunctor K).map_comp M1 M2
+    (m185_pendryDetFunctor K).map_comp (A := ()) (B := ()) (E := ()) M1 M2
   rw [hmul, h1, h2]
   exact NonOrderedField.one_mul 1
 

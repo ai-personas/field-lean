@@ -5008,8 +5008,8 @@ theorem ratExpFast_nonneg_of_nonneg {x : FieldLeanRat} (hx : (0 : FieldLeanRat) 
     have hp := natPow_pos (Nat.succ_pos 1) halvings
     have hsplit : natPow 2 halvings = (natPow 2 halvings - 1) + 1 :=
       (za_sub_add_cancel hp).symm
-    rw [hsplit]
-    exact fieldNatCast_succ_pos _
+    rw [hsplit, cae_fieldNatCast_eq_ratNatCast]
+    exact ratNatCast_pos _
   have hx_div : (0 : FieldLeanRat) ≤ x / fieldNatCast (natPow 2 halvings) := by
     rw [div_eq_mul_inv]
     exact mul_nonneg hx (le_of_lt (inv_pos hden_pos))
@@ -5025,7 +5025,7 @@ theorem ratExpFast_scaled_abs_le_one {x : FieldLeanRat} {B : Nat}
     exact natPow_pos (Nat.succ_pos 1) m
   have hpow_eq : fieldNatCast (F := FieldLeanRat) (natPow 2 m) = ratNatCast (2 ^ m) := by
     rw [cae_natPow_two_eq_pow m]
-    exact fieldNatCast_eq_ratNatCast (2 ^ m)
+    exact cae_fieldNatCast_eq_ratNatCast (2 ^ m)
   have hpow_pos : (0 : FieldLeanRat) < ratNatCast (2 ^ m) := by
     have hs : 2 ^ m = (2 ^ m - 1) + 1 := (za_sub_add_cancel hpow_pos_nat).symm
     rw [hs]; exact ratNatCast_pos _
@@ -5035,9 +5035,9 @@ theorem ratExpFast_scaled_abs_le_one {x : FieldLeanRat} {B : Nat}
   rw [hpow_eq, div_eq_mul_inv, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (inv_pos hpow_pos))]
   calc ratAbs x * inv (ratNatCast (2 ^ m))
     _ ≤ ratNatCast B * inv (ratNatCast (2 ^ m)) :=
-        cr_mul_le_mul_of_nonneg_right hx (le_of_lt (inv_pos hpow_pos))
+        ord_mul_le_mul_of_nonneg_right hx (le_of_lt (inv_pos hpow_pos))
     _ ≤ ratNatCast (2 ^ m) * inv (ratNatCast (2 ^ m)) :=
-        cr_mul_le_mul_of_nonneg_right hB_le (le_of_lt (inv_pos hpow_pos))
+        ord_mul_le_mul_of_nonneg_right hB_le (le_of_lt (inv_pos hpow_pos))
     _ = 1 := mul_inv_cancel hpow_ne
 
 /-- Repeated squaring `y^(2^m)` on `CauchyReal`. -/
@@ -5066,10 +5066,7 @@ private theorem cae_real_half_add_half (a : CauchyReal) :
   change ratAbs ((a.seq n * inv (ratNatCast 2) + a.seq n * inv (ratNatCast 2)) - a.seq n) ≤
     invSucc k
   have halg : a.seq n * inv (ratNatCast 2) + a.seq n * inv (ratNatCast 2) = a.seq n := by
-    rw [← mul_add, ← mul_one (inv (ratNatCast 2)), mul_assoc, ← mul_add]
-    rw [show inv (ratNatCast 2) + inv (ratNatCast 2) = (1 + 1) * inv (ratNatCast 2) by
-      rw [add_mul, one_mul]]
-    rw [← h2_eq, mul_inv_cancel h2_ne, mul_one]
+    rw [← mul_add, ← one_mul (inv (ratNatCast 2)), ← add_mul, ← h2_eq, mul_inv_cancel h2_ne, mul_one]
   rw [halg, sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
@@ -5082,7 +5079,7 @@ theorem realRepeatedSq_realExp : ∀ (m : Nat) (x : CauchyReal),
     have h1 : realOfRat (inv (ratNatCast (2 ^ 0))) ≈ᵣ realOne := fun k =>
       ⟨0, fun _ _ => by
         show ratAbs (inv (ratNatCast 1) - 1) ≤ invSucc k
-        rw [ratNatCast_one, cr_inv_one, sub_self, ratAbs_zero]
+        rw [ratNatCast_one, cae_inv_one, sub_self, ratAbs_zero]
         exact invSucc_nonneg k⟩
     exact realEquiv_trans (realMul_congr (realEquiv_refl x) h1) (realMul_one x)
   | m + 1, x => by
@@ -5103,7 +5100,7 @@ theorem realRepeatedSq_realExp : ∀ (m : Nat) (x : CauchyReal),
         show ratAbs (inv (ratNatCast (2 ^ (m + 1))) -
           inv (ratNatCast (2 ^ m)) * inv (ratNatCast 2)) ≤ invSucc k
         have hpow : 2 ^ (m + 1) = 2 ^ m * 2 := rfl
-        rw [hpow, ratNatCast_mul, cr_inv_mul_inv hpm_ne h2_ne, sub_self, ratAbs_zero]
+        rw [hpow, ratNatCast_mul, cae_inv_mul hpm_ne h2_ne, sub_self, ratAbs_zero]
         exact invSucc_nonneg k⟩
     have harg : realMul x (realOfRat (inv (ratNatCast (2 ^ (m + 1))))) ≈ᵣ
         realMul xm h :=

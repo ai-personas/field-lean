@@ -2080,35 +2080,37 @@ theorem bottom_up_clausius_cyclic_carnot_efficiency_limit
 
 /-! ### Theorem 4: Microscopic Doubly-Stochastic Derivation of Second Law & Carnot Bound -/
 
-private theorem bud_realFinSum_swap : ∀ (M N : Nat) (f : Fin M → Fin N → CauchyReal),
+private theorem bud_realFinSum_swap (M N : Nat) (f : Fin M → Fin N → CauchyReal) :
     bud_realFinSum M (fun i => bud_realFinSum N (fun j => f i j)) ≈ᵣ
-    bud_realFinSum N (fun j => bud_realFinSum M (fun i => f i j))
-  | 0, N, _ => by
+    bud_realFinSum N (fun j => bud_realFinSum M (fun i => f i j)) := by
+  have hsplit : ∀ (K : Nat) (g h : Fin K → CauchyReal),
+      realAdd (bud_realFinSum K g) (bud_realFinSum K h) ≈ᵣ
+      bud_realFinSum K (fun j => realAdd (g j) (h j)) := by
+    intro K
+    induction K with
+    | zero => intro _ _; exact realAdd_zero realZero
+    | succ k ihk =>
+      intro g h
+      have ha : realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)))
+                        (realAdd (h ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) ≈ᵣ
+                realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (h ⟨0, Nat.zero_lt_succ k⟩))
+                        (realAdd (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))
+                                 (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) :=
+        fun q => ⟨0, fun n _ => by
+          show ratAbs (((g _).seq n + _ + ((h _).seq n + _)) - (((g _).seq n + (h _).seq n) + (_ + _))) ≤ invSucc q
+          rw [add_add_add_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
+      exact realEquiv_trans ha (realAdd_congr (realEquiv_refl _) (ihk _ _))
+  induction M with
+  | zero =>
     induction N with
     | zero => exact realEquiv_refl realZero
-    | succ n ih =>
+    | succ n ihn =>
       exact realEquiv_trans (realEquiv_symm (realAdd_zero realZero))
-        (realAdd_congr (realEquiv_refl realZero) ih)
-  | m + 1, N, f => by
-    have ih := bud_realFinSum_swap m N (fun i j => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩ j)
+        (realAdd_congr (realEquiv_refl realZero)
+          (ihn (fun i j => f i ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)))
+  | succ m ihm =>
+    have ih := ihm (fun i j => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩ j)
     have h1 := realAdd_congr (realEquiv_refl (bud_realFinSum N (fun j => f ⟨0, Nat.zero_lt_succ m⟩ j))) ih
-    have hsplit : ∀ (K : Nat) (g h : Fin K → CauchyReal),
-        realAdd (bud_realFinSum K g) (bud_realFinSum K h) ≈ᵣ
-        bud_realFinSum K (fun j => realAdd (g j) (h j)) := by
-      intro K
-      induction K with
-      | zero => intro _ _; exact realAdd_zero realZero
-      | succ k ihk =>
-        intro g h
-        have ha : realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)))
-                          (realAdd (h ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) ≈ᵣ
-                  realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (h ⟨0, Nat.zero_lt_succ k⟩))
-                          (realAdd (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))
-                                   (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) :=
-          fun q => ⟨0, fun n _ => by
-            show ratAbs (((g _).seq n + _ + ((h _).seq n + _)) - (((g _).seq n + (h _).seq n) + (_ + _))) ≤ invSucc q
-            rw [add_add_add_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
-        exact realEquiv_trans ha (realAdd_congr (realEquiv_refl _) (ihk _ _))
     exact realEquiv_trans h1 (hsplit N _ _)
 
 private theorem bud_realRight_distrib_sub (u v w : CauchyReal) :
@@ -2335,9 +2337,9 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
   have hgap_eq : realSub W_carnot W_net ≈ᵣ realMul T_cold ΔS := by
     refine realEquiv_trans (realSub_congr hcarnot_eq (realSub_congr (realEquiv_refl Q_hot) hQc_eq)) ?_
     intro k; refine ⟨0, fun n _ => ?_⟩
-    set qh := Q_hot.seq n
-    set a := T_cold.seq n * (Q_hot.seq n * (realInvPos T_hot hTh_pos).seq n)
-    set d := T_cold.seq n * ΔS.seq n
+    let qh := Q_hot.seq n
+    let a := T_cold.seq n * (Q_hot.seq n * (realInvPos T_hot hTh_pos).seq n)
+    let d := T_cold.seq n * ΔS.seq n
     show ratAbs (((qh + -a) + -(qh + -(a + d))) - d) ≤ invSucc k
     rw [neg_add, neg_neg, add_add_add_comm qh (-a) (-qh) (a + d), add_neg_cancel, zero_add,
         ← add_assoc, neg_add_cancel, zero_add, sub_self, ratAbs_zero]

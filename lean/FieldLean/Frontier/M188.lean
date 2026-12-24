@@ -21491,8 +21491,8 @@ theorem m188_coupled_leftEdge_vcg_routing_sound
       (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1) :
     m188_vcgOrderValid rank vcgEdges ∧
     (∀ e, e ∈ vcgEdges → rank e.1 < rank e.2 ∧ rank e.1 ≠ rank e.2) ∧
-    (∀ u v : Nat, u ≠ v → rank u = rank v →
-      (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1) := by
+    (∀ u v : Nat, u ≠ v →
+      rank u ≠ rank v ∨ (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1) := by
   have hvalid := m188_solveVcgTopoOrder_sound numNets vcgEdges rank hbounds hsolve
   have hno_vert : ∀ e, e ∈ vcgEdges → rank e.1 < rank e.2 ∧ rank e.1 ≠ rank e.2 := by
     intro e he
@@ -21507,7 +21507,13 @@ theorem m188_coupled_leftEdge_vcg_routing_sound
           | head => exact hvalid.1
           | tail _ ht => exact ih hvalid.2 ht
     exact ⟨hlt, fun heq => Nat.lt_irrefl _ (heq ▸ hlt)⟩
-  exact ⟨hvalid, hno_vert, h_same_track_disjoint⟩
+  have h2d : ∀ u v : Nat, u ≠ v →
+      rank u ≠ rank v ∨ (ivs u).2 + dMin ≤ (ivs v).1 ∨ (ivs v).2 + dMin ≤ (ivs u).1 := by
+    intro u v huv
+    cases Nat.decEq (rank u) (rank v) with
+    | isFalse hne => exact Or.inl hne
+    | isTrue heq => exact Or.inr (h_same_track_disjoint u v huv heq)
+  exact ⟨hvalid, hno_vert, h2d⟩
 
 /-- **1-Dogleg 2-Net VCG Cycle Breaking (Computed & Verified)**:
     1. The raw 2-net cyclic VCG `[(0, 1), (1, 0)]` (`A → B → A`) is *detected as cyclic*

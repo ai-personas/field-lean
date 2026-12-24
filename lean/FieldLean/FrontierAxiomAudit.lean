@@ -195,7 +195,7 @@ private theorem s09_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
 
 private theorem s09_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
     (0 : F) < inv a :=
-  AlgebraStd.SharedLemmas.of_inv_pos ha
+  inv_pos ha
 
 private theorem s09_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
     (ha : a ≠ 0) (hb : b ≠ 0) :

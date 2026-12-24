@@ -6624,12 +6624,6 @@ theorem chooseN_eq_natChoose : ∀ (n k : Nat), chooseN n k = natChoose n k
     change chooseN n k + chooseN n (k + 1) = natChoose n k + natChoose n (k + 1)
     rw [chooseN_eq_natChoose n k, chooseN_eq_natChoose n (k + 1)]
 
-/-- Single-integral fast path for `realLnPos` on `[1, ∞)`: avoids computing the trivial
-    `realLn (max 1 (1/x))` integral. -/
-theorem realLnPos_ge_one_eq_realLn {x : CauchyReal} (hx : RealPos x)
-    (hx1 : realOne ≤ᵣ x) : realLnPos x hx ≈ᵣ realLn x hx1 :=
-  realLnPos_eq_realLn_of_ge_one hx hx1
-
 /-- Single-integral fast path for `realLnPos` on `(0, 1]`: evaluates `-realLn (1/x)` with a
     single Riemann integral rather than two. -/
 theorem realLnPos_le_one_eq_neg_realLn_inv {x : CauchyReal} (hx : RealPos x)

@@ -53,7 +53,7 @@ private theorem cross03_mul_neg {R : Type u} (CR : m177_CommRingCore R) (a b : R
     CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := AlgebraStd.Ring.mul_neg CR a b
 
 private theorem cross03_mul_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
-    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := lift_ring_mul_sub CR a b c
+    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := AlgebraStd.SharedLemmas.cr_mul_sub CR a b c
 
 private theorem cross03_cumSum_zero_const {R : Type u} (CR : m177_CommRingCore R) (N : Nat) :
     lift05_cumTrajectorySum CR (fun _ => CR.zero) N = CR.zero := by
@@ -410,8 +410,8 @@ theorem cross03_cube_hodge_fracton_rank2_rank3_jet2_conservation
                           (JR.add (JR.mul JR.zero (p k).pyz0) (JR.mul JR.zero (p k).pyz1)))
                   (JR.add (JR.add (JR.mul JR.zero (p k).pzx0) (JR.mul JR.zero (p k).pzx1))
                           (JR.mul JR.zero (p k).pxyz)) = JR.zero
-    rw [lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR,
-        lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR,
+    rw [AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.zero_mul JR,
+        AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.zero_mul JR,
         JR.add_zero, JR.add_zero, JR.add_zero]
   have h_quad_zero : ∀ k : Nat,
       let φq := t14_quad_potential JR q0 q1 q2
@@ -422,7 +422,7 @@ theorem cross03_cube_hodge_fracton_rank2_rank3_jet2_conservation
     dsimp only
     rw [← t14_order3_tellegen JR (t14_quad_potential JR q0 q1 q2) (p3 k),
         t14_order3_quadratic_gauge_kernel JR q0 q1 q2]
-    exact lift01_cr_zero_mul JR (p3 k)
+    exact AlgebraStd.Ring.zero_mul JR (p3 k)
   have h_step_clean : ∀ k : Nat,
       JR.add (JR.add (JR.sub (U (k + 1)) (U k)) (dJ k)) (dD k) = dW k := by
     intro k
@@ -577,8 +577,8 @@ theorem cross03_master_synthesis
                               (JK.add (JK.mul JK.zero (p k).pyz0) (JK.mul JK.zero (p k).pyz1)))
                       (JK.add (JK.add (JK.mul JK.zero (p k).pzx0) (JK.mul JK.zero (p k).pzx1))
                               (JK.mul JK.zero (p k).pxyz)) = JK.zero
-        rw [lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK,
-            lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK,
+        rw [AlgebraStd.Ring.zero_mul JK, AlgebraStd.Ring.zero_mul JK, AlgebraStd.Ring.zero_mul JK, AlgebraStd.Ring.zero_mul JK,
+            AlgebraStd.Ring.zero_mul JK, AlgebraStd.Ring.zero_mul JK, AlgebraStd.Ring.zero_mul JK,
             JK.add_zero, JK.add_zero, JK.add_zero]
       have hp_q :
           let φq := t14_quad_potential JK q0 q1 q2
@@ -588,7 +588,7 @@ theorem cross03_master_synthesis
         dsimp only
         rw [← t14_order3_tellegen JK (t14_quad_potential JK q0 q1 q2) (p3 k),
             t14_order3_quadratic_gauge_kernel JK q0 q1 q2]
-        exact lift01_cr_zero_mul JK (p3 k)
+        exact AlgebraStd.Ring.zero_mul JK (p3 k)
       change JK.add (JK.add (JK.sub (U (k + 1)) (U k)) (dJ k)) (dD k) =
              JK.add (dW k) (JK.add _ _)
       rw [hp_aff, hp_q, JK.add_zero, JK.add_zero]

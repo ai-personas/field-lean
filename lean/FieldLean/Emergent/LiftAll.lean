@@ -253,7 +253,7 @@ private theorem lift_natToGF5_add (m n : Nat) :
 private theorem lift_natToGF5_mul (m n : Nat) :
     lift_natToGF5 (m * n) = GF5.mul (lift_natToGF5 m) (lift_natToGF5 n) := by
   induction n with
-  | zero => rw [Nat.mul_zero, lift_natToGF5]; exact (lift01_cr_mul_zero univGF5CommRingCore _).symm
+  | zero => rw [Nat.mul_zero, lift_natToGF5]; exact (AlgebraStd.Ring.mul_zero univGF5CommRingCore _).symm
   | succ k ih =>
     rw [Nat.mul_succ, lift_natToGF5_add, ih, lift_natToGF5]
     calc univGF5CommRingCore.add (univGF5CommRingCore.mul (lift_natToGF5 m) (lift_natToGF5 k)) (lift_natToGF5 m)

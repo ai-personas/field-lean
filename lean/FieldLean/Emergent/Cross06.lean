@@ -67,16 +67,16 @@ theorem cross06_jet2_pfaffian_and_spin1_dark_mode {R : Type u} (C : m177_CommRin
   have hVal : (t16_det4_skew_F JR ex ey ez bx by_ bz).val = C.zero := by
     rw [hDet]
     change C.mul eb.val eb.val = C.zero
-    rw [h_transverse, lift01_cr_zero_mul]
+    rw [h_transverse, AlgebraStd.Ring.zero_mul]
   have hD1 : (t16_det4_skew_F JR ex ey ez bx by_ bz).d1 = C.zero := by
     rw [hDet]
     change C.add (C.mul eb.val eb.d1) (C.mul eb.d1 eb.val) = C.zero
-    rw [h_transverse, lift01_cr_zero_mul, lift01_cr_mul_zero, C.add_zero]
+    rw [h_transverse, AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.mul_zero, C.add_zero]
   have hD2 : (t16_det4_skew_F JR ex ey ez bx by_ bz).d2 = C.mul eb.d1 eb.d1 := by
     rw [hDet]
     change C.add (C.add (C.mul eb.val eb.d2) (C.mul eb.d1 eb.d1)) (C.mul eb.d2 eb.val) =
       C.mul eb.d1 eb.d1
-    rw [h_transverse, lift01_cr_zero_mul, lift01_cr_mul_zero, C.zero_add, C.add_zero]
+    rw [h_transverse, AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.mul_zero, C.zero_add, C.add_zero]
   have hCons : JR.add (JR.mul chi (JR.mul ez bz)) (JR.mul (JR.neg chi) (JR.mul ez bz)) = JR.zero :=
     t16_chiral_anomaly_global_conservation JR chi ez bz
   have hPump :
@@ -151,7 +151,7 @@ theorem cross06_pv_mpp_pfaffian_shielded_boltzmann_diode {K : Type u} [NonOrdere
     rw [hPpvClosed]
     dsimp only
     rw [h_mpp]
-    exact lift01_cr_zero_mul CK δ1
+    exact AlgebraStd.Ring.zero_mul CK δ1
   have hTwoHalfK : CK.add halfK halfK = CK.one := by
     calc CK.add halfK halfK
         = CK.mul (CK.add CK.one CK.one) halfK := by

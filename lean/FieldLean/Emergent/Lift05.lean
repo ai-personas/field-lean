@@ -34,8 +34,8 @@ private theorem lift05_sub_eq_zero_mp {R : Type u} (C : m177_CommRingCore R)
 
 private theorem lift05_sub_pair {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := by
-  rw [C.sub_def, C.sub_def, C.sub_def, lift01_cr_neg_add]
-  exact lift01_cr_add_add_add_comm C a b (C.neg c) (C.neg d)
+  rw [C.sub_def, C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
+  exact lift01_ring_add_add_add_comm C a b (C.neg c) (C.neg d)
 
 private theorem lift05_finSum_succ {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) (f : Fin (n + 1) → R) :
@@ -59,7 +59,7 @@ private theorem lift05_mul_finSum {R : Type u} (C : m177_CommRingCore R)
   induction n with
   | zero =>
     change C.mul a C.zero = C.zero
-    exact lift01_cr_mul_zero C a
+    exact AlgebraStd.Ring.mul_zero C a
   | succ k ih =>
     rw [lift05_finSum_succ, lift05_finSum_succ, C.left_distrib,
         ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
@@ -71,11 +71,11 @@ private theorem lift05_finSum_comm {R : Type u} (C : m177_CommRingCore R)
   induction m with
   | zero =>
     change C.zero = univRingFinSum C n (fun _ => C.zero)
-    exact (lift01_finSum_zero C n).symm
+    exact (lift_finSum_zero C n).symm
   | succ k ih =>
     rw [lift05_finSum_succ,
         ih (fun i j => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j),
-        ← lift01_finSum_add]
+        ← lift_finSum_add]
     exact lift05_finSum_congr C n (fun j => (lift05_finSum_succ C k (fun i => f i j)).symm)
 
 private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCore R)
@@ -95,16 +95,16 @@ private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCo
           rw [C.add_assoc (C.mul x1 x0) _ _, ← C.add_assoc (C.mul x1 x1),
               C.mul_comm x1 x0]
       _ = C.add (C.mul x1 (C.add x1 x0)) (C.neg (C.mul x0 (C.add x1 x0))) := by
-          rw [← C.left_distrib, ← lift01_cr_neg_add, ← C.left_distrib]
+          rw [← C.left_distrib, ← AlgebraStd.Ring.neg_add, ← C.left_distrib]
       _ = C.add (C.mul x1 (C.add x1 x0)) (C.mul (C.neg x0) (C.add x1 x0)) := by
-          rw [lift01_cr_neg_mul]
+          rw [AlgebraStd.Ring.neg_mul]
       _ = C.mul (C.add x1 (C.neg x0)) (C.add x1 x0) := by rw [← C.right_distrib]
       _ = C.mul (C.sub x1 x0) (C.add x1 x0) := by rw [← C.sub_def]
   calc C.sub (C.mul half (C.mul c (lift05_sq C x1))) (C.mul half (C.mul c (lift05_sq C x0)))
     _ = C.mul half (C.sub (C.mul c (lift05_sq C x1)) (C.mul c (lift05_sq C x0))) :=
-        (lift01_cr_mul_sub C half _ _).symm
+        (AlgebraStd.SharedLemmas.cr_mul_sub C half _ _).symm
     _ = C.mul half (C.mul c (C.sub (lift05_sq C x1) (lift05_sq C x0))) := by
-        rw [← lift01_cr_mul_sub C c]
+        rw [← AlgebraStd.SharedLemmas.cr_mul_sub C c]
     _ = C.mul half (C.mul c (C.mul (C.sub x1 x0) (C.add x1 x0))) := by rw [hdiff_sq]
     _ = C.mul half (C.mul (C.mul c (C.sub x1 x0)) (C.add x1 x0)) := by rw [← C.mul_assoc c]
     _ = C.mul (C.mul half (C.mul c (C.sub x1 x0))) (C.add x1 x0) := by rw [← C.mul_assoc half]
@@ -121,8 +121,8 @@ private theorem lift05_ring_green_gauss_orth {R : Type u} (C : m177_CommRingCore
     unfold univRingDot
     calc univRingFinSum C V (fun w => C.mul (phi w) (univRingDivergence C G J w))
       _ = univRingFinSum C V (fun _ => C.zero) :=
-          lift05_finSum_congr C V (fun w => by rw [h_cont w, lift01_cr_mul_zero])
-      _ = C.zero := lift01_finSum_zero C V
+          lift05_finSum_congr C V (fun w => by rw [h_cont w, AlgebraStd.Ring.mul_zero])
+      _ = C.zero := lift_finSum_zero C V
   rw [hdiv0, C.add_zero] at hgg
   exact hgg
 
@@ -193,14 +193,14 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
   have h_dt_orth : CR.mul S.dt (univRingDot CR (univRingCoboundary CR G S.phi_mid) S.i_mid) =
       CR.zero := by
     rw [lift05_ring_green_gauss_orth CR G S.phi_mid S.i_mid S.h_continuity,
-        lift01_cr_mul_zero]
+        AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       CR.sub
         (univRingFinSum CR E (fun e => CR.mul half (CR.mul (S.C e) (lift05_sq CR (S.vC_1 e)))))
         (univRingFinSum CR E (fun e => CR.mul half (CR.mul (S.C e) (lift05_sq CR (S.vC_0 e))))) =
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iC_mid e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift05_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.C e) (S.vC_1 e) (S.vC_0 e),
@@ -213,7 +213,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
         (univRingFinSum CR E (fun e => CR.mul half (CR.mul (S.L e) (lift05_sq CR (S.iL_0 e))))) =
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iL_mid e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift05_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.L e) (S.iL_1 e) (S.iL_0 e),
@@ -222,7 +222,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
     | inl hv =>
       rw [hv, CR.mul_assoc S.dt (univRingCoboundary CR G S.phi_mid e) (S.iL_mid e)]
     | inr hi0 =>
-      rw [hi0, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero]
+      rw [hi0, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   have h_branch : ∀ e : Fin E,
       CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.i_mid e)) =
       CR.sub
@@ -238,8 +238,8 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
       unfold lift05_sq
       rw [S.h_ohm_mid e, ← CR.mul_assoc,
           CR.mul_comm (univRingCoboundary CR G S.phi_mid e) (S.G_cond e), CR.mul_assoc]
-    rw [S.h_channel_sum e, lift01_cr_mul_sub, CR.left_distrib, CR.left_distrib, hR,
-        lift01_cr_mul_sub, CR.left_distrib, CR.left_distrib]
+    rw [S.h_channel_sum e, AlgebraStd.SharedLemmas.cr_mul_sub, CR.left_distrib, CR.left_distrib, hR,
+        AlgebraStd.SharedLemmas.cr_mul_sub, CR.left_distrib, CR.left_distrib]
   have h_zero_expand :
       CR.sub
         (CR.add
@@ -258,7 +258,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
           CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iS_mid e)),
         lift05_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_mid e) (S.i_mid e)),
-        ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_sub]
+        ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_sub]
     exact (lift05_finSum_congr CR E h_branch).symm
   have h_eq := lift05_sub_eq_zero_mp CR h_zero_expand
   unfold lift05_storedQuadratic
@@ -289,7 +289,7 @@ theorem lift05_simulator_trajectory_conservation {R : Type u} (CR : m177_CommRin
   induction N with
   | zero =>
     show CR.add (CR.sub (U 0) (U 0)) CR.zero = CR.zero
-    rw [lift01_cr_sub_self, CR.add_zero]
+    rw [AlgebraStd.SharedLemmas.cr_sub_self, CR.add_zero]
   | succ k ih =>
     show CR.add (CR.sub (U (k + 1)) (U 0))
                 (CR.add (lift05_cumTrajectorySum CR dJ k) (dJ k)) =
@@ -298,11 +298,11 @@ theorem lift05_simulator_trajectory_conservation {R : Type u} (CR : m177_CommRin
                 (CR.add (lift05_cumTrajectorySum CR dJ k) (dJ k))
       _ = CR.add (CR.add (CR.sub (U (k + 1)) (U k)) (CR.sub (U k) (U 0)))
                  (CR.add (lift05_cumTrajectorySum CR dJ k) (dJ k)) := by
-          rw [lift01_cr_sub_add_sub_cancel CR (U (k + 1)) (U k) (U 0)]
+          rw [lift01_ring_sub_add_sub_cancel CR (U (k + 1)) (U k) (U 0)]
       _ = CR.add (CR.add (CR.sub (U k) (U 0)) (lift05_cumTrajectorySum CR dJ k))
                  (CR.add (CR.sub (U (k + 1)) (U k)) (dJ k)) := by
           rw [CR.add_comm (CR.sub (U (k + 1)) (U k)) (CR.sub (U k) (U 0))]
-          exact lift01_cr_add_add_add_comm CR _ _ _ _
+          exact lift01_ring_add_add_add_comm CR _ _ _ _
       _ = CR.add (lift05_cumTrajectorySum CR dW k) (dW k) := by rw [ih, h_step k]
 
 /-- Accessor bundle exporting all 8 lifted `MidpointSimulatorStep` equations plus
@@ -414,14 +414,14 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
   have h_orth : CR.mul S.dt (univRingDot CR (univRingCoboundary CR G S.phi_bar) S.i_bar) =
       CR.zero := by
     rw [lift05_ring_green_gauss_orth CR G S.phi_bar S.i_bar S.h_continuity,
-        lift01_cr_mul_zero]
+        AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       CR.sub
         (univRingFinSum CR E (fun e => S.U_C e (S.vC_1 e)))
         (univRingFinSum CR E (fun e => S.U_C e (S.vC_0 e))) =
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iC_bar e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift05_finSum_congr
     intro e
     rw [← (S.h_cap_law e).secant_eq (S.vC_0 e) (S.vC_1 e),
@@ -435,7 +435,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
         (univRingFinSum CR E (fun e => CR.mul half (CR.mul (S.L e) (lift05_sq CR (S.iL_0 e))))) =
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iL_bar e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift05_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.L e) (S.iL_1 e) (S.iL_0 e),
@@ -444,7 +444,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
     | inl hv =>
       rw [hv, CR.mul_assoc S.dt (univRingCoboundary CR G S.phi_bar e) (S.iL_bar e)]
     | inr hi0 =>
-      rw [hi0, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero]
+      rw [hi0, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   have h_branch : ∀ e : Fin E,
       CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.i_bar e)) =
       CR.sub
@@ -464,8 +464,8 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
       rw [S.h_ohm_bar e, ← CR.mul_assoc,
           CR.mul_comm (univRingCoboundary CR G S.phi_bar e) (S.G_cond e), CR.mul_assoc]
     rw [S.h_channel_sum e, S.h_diode_bar e,
-        lift01_cr_mul_sub, CR.left_distrib, CR.left_distrib, CR.left_distrib, hR,
-        lift01_cr_mul_sub, CR.left_distrib, CR.left_distrib, CR.left_distrib]
+        AlgebraStd.SharedLemmas.cr_mul_sub, CR.left_distrib, CR.left_distrib, CR.left_distrib, hR,
+        AlgebraStd.SharedLemmas.cr_mul_sub, CR.left_distrib, CR.left_distrib, CR.left_distrib]
   have h_zero_expand :
       CR.sub
         (CR.add
@@ -490,7 +490,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
           CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iS_bar e)),
         lift05_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_bar e) (S.i_bar e)),
-        ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_sub]
+        ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_sub]
     exact (lift05_finSum_congr CR E h_branch).symm
   have h_eq := lift05_sub_eq_zero_mp CR h_zero_expand
   unfold lift05_nonlinearStored
@@ -615,7 +615,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
       CR.mul a (if c then b else CR.zero) = if c then CR.mul a b else CR.zero := by
     intro c inst a b
     cases inst with
-    | isFalse _ => exact lift01_cr_mul_zero CR a
+    | isFalse _ => exact AlgebraStd.Ring.mul_zero CR a
     | isTrue _ => rfl
   have h_single : ∀ (n : Nat) (target : Fin n) (val : R),
       univRingFinSum CR n (fun j => if target = j then val else CR.zero) = val := by
@@ -638,7 +638,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
                 lift05_finSum_congr CR k (fun j =>
                   if_neg (fun h => Nat.ne_of_lt j.isLt (by
                     have := congrArg Fin.val h; exact this.symm.trans ht)))
-            _ = CR.zero := lift01_finSum_zero CR k
+            _ = CR.zero := lift_finSum_zero CR k
         rw [h_rest, if_pos h_eq, CR.zero_add]
       · have h_lt : target.val < k := Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp target.isLt) ht
         have h_ne_last : target ≠ ⟨k, Nat.lt_succ_self k⟩ :=

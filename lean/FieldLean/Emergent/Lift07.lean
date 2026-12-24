@@ -63,14 +63,14 @@ private theorem lift07_ite_mul_left {R : Type u} (C : m177_CommRingCore R)
     (cond : Prop) [Decidable cond] (a b : R) :
     C.mul a (if cond then b else C.zero) = if cond then C.mul a b else C.zero := by
   cases ‹Decidable cond› with
-  | isFalse _ => exact lift01_cr_mul_zero C a
+  | isFalse _ => exact AlgebraStd.Ring.mul_zero C a
   | isTrue _ => rfl
 
 private theorem lift07_dot_zero_right {R : Type u} (C : m177_CommRingCore R)
     {n : Nat} (x y : Fin n → R) (hy : ∀ i : Fin n, y i = C.zero) :
     univRingDot C x y = C.zero := by
   unfold univRingDot
-  rw [lift07_fin_sum_congr C n (fun i => by rw [hy i, lift01_cr_mul_zero])]
+  rw [lift07_fin_sum_congr C n (fun i => by rw [hy i, AlgebraStd.Ring.mul_zero])]
   exact univ_semiring_fin_sum_const_zero (univCommRingToSemiring C) n
 
 /-- Universal commutative-ring transformer edge-to-port power reciprocity identity. -/
@@ -97,7 +97,7 @@ theorem lift07_tx_edge_to_port_power {R : Type u} (C : m177_CommRingCore R)
                      (if e.val = (secEdge t).val then iTx2_bar t else C.zero)))) := by
           apply lift07_fin_sum_congr
           intro e
-          rw [h_iTx_edge e, ← lift01_finSum_mul_left]
+          rw [h_iTx_edge e, ← lift_finSum_mul_left]
     _ = univRingFinSum C T (fun t =>
           univRingFinSum C E (fun e =>
             C.mul (univRingCoboundary C G phi_bar e)
@@ -122,7 +122,7 @@ theorem lift07_tx_edge_to_port_power {R : Type u} (C : m177_CommRingCore R)
                   if e.val = (secEdge t).val
                   then C.mul (univRingCoboundary C G phi_bar (secEdge t)) (iTx2_bar t)
                   else C.zero)) := by
-            rw [← lift01_finSum_add]
+            rw [← lift_finSum_add]
             apply lift07_fin_sum_congr
             intro e
             rw [C.left_distrib, lift07_ite_mul_left, lift07_ite_mul_left]
@@ -164,7 +164,7 @@ theorem lift07_mosfet_edge_to_channel_power {R : Type u} (C : m177_CommRingCore 
               (if e.val = (dsEdge m).val then iDS_bar m else C.zero))) := by
           apply lift07_fin_sum_congr
           intro e
-          rw [h_iMos_edge e, ← lift01_finSum_mul_left]
+          rw [h_iMos_edge e, ← lift_finSum_mul_left]
     _ = univRingFinSum C K_mos (fun m =>
           univRingFinSum C E (fun e =>
             C.mul (univRingCoboundary C G phi_bar e)
@@ -320,12 +320,12 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
     have hgg := univ_ring_green_gauss_tellegen C G S.phi_bar S.i_bar
     have hdiv := lift07_dot_zero_right C S.phi_bar (univRingDivergence C G S.i_bar) S.h_continuity
     rw [hdiv, C.add_zero] at hgg
-    rw [hgg, lift01_cr_mul_zero]
+    rw [hgg, AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       C.sub (univRingFinSum C E (fun e => S.U_C e (S.vC_1 e)))
             (univRingFinSum C E (fun e => S.U_C e (S.vC_0 e))) =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iC_bar e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift07_fin_sum_congr
     intro e
     rw [← (S.h_cap_law e).secant_eq (S.vC_0 e) (S.vC_1 e),
@@ -338,7 +338,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
         (lift07_unifiedBarkhausen C S) =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iL_bar e))) := by
     unfold lift07_unifiedBarkhausen
-    rw [← lift01_finSum_sub, ← lift01_finSum_add]
+    rw [← lift_finSum_sub, ← lift_finSum_add]
     apply lift07_fin_sum_congr
     intro e
     rw [← S.h_ind_work e, S.h_ind_step e]
@@ -346,7 +346,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
     | inl hv =>
       rw [hv, lift07_mul_rotate C (S.iL_bar e) S.dt (univRingCoboundary C G S.phi_bar e)]
     | inr hi0 =>
-      rw [hi0, lift01_cr_zero_mul, lift01_cr_mul_zero, lift01_cr_mul_zero]
+      rw [hi0, AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   have h_tx_diff :
       C.sub (univRingFinSum C T (fun t => S.U_tx t (S.iTx1_1 t) (S.iTx2_1 t)))
             (univRingFinSum C T (fun t => S.U_tx t (S.iTx1_0 t) (S.iTx2_0 t))) =
@@ -356,7 +356,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
       _ = univRingFinSum C T (fun t =>
             C.mul S.dt (C.add (C.mul (S.vTx1_bar t) (S.iTx1_bar t))
                               (C.mul (S.vTx2_bar t) (S.iTx2_bar t)))) := by
-            rw [← lift01_finSum_sub]
+            rw [← lift_finSum_sub]
             apply lift07_fin_sum_congr
             intro t
             rw [← S.h_tx_grad t, S.h_tx1_step t, S.h_tx2_step t, C.left_distrib,
@@ -364,7 +364,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
                 lift07_mul_rotate C (S.iTx2_bar t) S.dt (S.vTx2_bar t)]
       _ = C.mul S.dt (univRingFinSum C T (fun t =>
             C.add (C.mul (S.vTx1_bar t) (S.iTx1_bar t)) (C.mul (S.vTx2_bar t) (S.iTx2_bar t)))) :=
-            lift01_finSum_mul_left C T S.dt _
+            lift_finSum_mul_left C T S.dt _
       _ = C.mul S.dt (univRingFinSum C E (fun e =>
             C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e))) := by
             rw [← lift07_tx_edge_to_port_power C G S.phi_bar S.priEdge S.secEdge
@@ -372,18 +372,18 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
                   S.h_iTx_edge S.h_vTx1_pot S.h_vTx2_pot]
       _ = univRingFinSum C E (fun e =>
             C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e))) :=
-            (lift01_finSum_mul_left C E S.dt _).symm
+            (lift_finSum_mul_left C E S.dt _).symm
   have h_joule : lift07_unifiedJoule C S =
       univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iR_bar e))) := by
     unfold lift07_unifiedJoule lift07_sq
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     rw [S.h_ohm_bar e, lift07_mul_comm_swap C (univRingCoboundary C G S.phi_bar e) (S.G_cond e)]
   have h_diode : lift07_unifiedDiodeDiss C S =
       univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iD_bar e))) := by
     unfold lift07_unifiedDiodeDiss
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     rw [S.h_diode_bar e]
@@ -400,9 +400,9 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
           (univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e)))))
         (lift07_unifiedSourceWork C S) = C.zero := by
     unfold lift07_unifiedSourceWork
-    rw [← lift01_finSum_mul_left C E S.dt,
-        ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_add,
-        ← lift01_finSum_add, ← lift01_finSum_sub]
+    rw [← lift_finSum_mul_left C E S.dt,
+        ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_add,
+        ← lift_finSum_add, ← lift_finSum_sub]
     have h_eq :
         univRingFinSum C E (fun e =>
           C.sub
@@ -417,11 +417,11 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
             (C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iS_bar e)))) =
         C.mul S.dt (univRingDot C (univRingCoboundary C G S.phi_bar) S.i_bar) := by
       unfold univRingDot
-      rw [← lift01_finSum_mul_left]
+      rw [← lift_finSum_mul_left]
       apply lift07_fin_sum_congr
       intro e
-      rw [S.h_channel_sum e, lift01_cr_mul_sub, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
-          lift01_cr_mul_sub, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib]
+      rw [S.h_channel_sum e, AlgebraStd.SharedLemmas.cr_mul_sub, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
+          AlgebraStd.SharedLemmas.cr_mul_sub, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib]
     rw [h_eq, h_tellegen]
   have h_stored_sub :
       C.sub
@@ -438,7 +438,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
     unfold lift07_unifiedStored
     have h_s4 : ∀ a b c d : R,
         C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := fun a b c d => by
-      rw [C.sub_def, C.sub_def, C.sub_def, lift01_cr_neg_add]
+      rw [C.sub_def, C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
       calc C.add (C.add a b) (C.add (C.neg c) (C.neg d))
         _ = C.add a (C.add b (C.add (C.neg c) (C.neg d))) := C.add_assoc _ _ _
         _ = C.add a (C.add (C.add b (C.neg c)) (C.neg d)) := by rw [← C.add_assoc b]
@@ -491,7 +491,7 @@ theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore 
     have h_eq0 := h_branch_sum
     have h_zero_to_eq : ∀ x y : R, C.sub x y = C.zero → x = y := fun x y hxy => by
       calc x
-        _ = C.add (C.sub x y) y := (lift01_cr_sub_add_cancel C x y).symm
+        _ = C.add (C.sub x y) y := (lift01_ring_sub_add_cancel C x y).symm
         _ = C.add C.zero y := by rw [hxy]
         _ = y := C.zero_add y
     exact h_zero_to_eq _ _ h_eq0
@@ -729,12 +729,12 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
     have hgg := univ_ring_green_gauss_tellegen C G S.phi_bar S.i_bar
     have hdiv := lift07_dot_zero_right C S.phi_bar (univRingDivergence C G S.i_bar) S.h_continuity
     rw [hdiv, C.add_zero] at hgg
-    rw [hgg, lift01_cr_mul_zero]
+    rw [hgg, AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       C.sub (univRingFinSum C E (fun e => S.U_C e (S.vC_1 e)))
             (univRingFinSum C E (fun e => S.U_C e (S.vC_0 e))) =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iC_bar e))) := by
-    rw [← lift01_finSum_sub]
+    rw [← lift_finSum_sub]
     apply lift07_fin_sum_congr
     intro e
     rw [← (S.h_cap_law e).secant_eq (S.vC_0 e) (S.vC_1 e),
@@ -747,7 +747,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
         (lift07_grandBarkhausen C S) =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iL_bar e))) := by
     unfold lift07_grandBarkhausen
-    rw [← lift01_finSum_sub, ← lift01_finSum_add]
+    rw [← lift_finSum_sub, ← lift_finSum_add]
     apply lift07_fin_sum_congr
     intro e
     rw [← S.h_ind_work e, S.h_ind_step e]
@@ -755,13 +755,13 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
     | inl hv =>
       rw [hv, lift07_mul_rotate C (S.iL_bar e) S.dt (univRingCoboundary C G S.phi_bar e)]
     | inr h0 =>
-      rw [h0.2.1, lift01_cr_zero_mul, lift01_cr_mul_zero, lift01_cr_mul_zero]
+      rw [h0.2.1, AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   have h_eddy_sum :
       lift07_grandBertottiEddy C S =
         univRingFinSum C E (fun e =>
           C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (C.add (S.iEddy_bar e) (S.iExc_bar e)))) := by
     unfold lift07_grandBertottiEddy
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     cases S.h_ind_pot e with
@@ -771,10 +771,10 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
         rw [S.h_eddy_bar e, lift07_mul_comm_swap C (S.vL_bar e) (S.G_eddy e)]
       rw [← hv, C.left_distrib (S.vL_bar e), heddy, S.h_exc_bar e]
     | inr h0 =>
-      have heddy0 : S.iEddy_bar e = C.zero := by rw [S.h_eddy_bar e, h0.1, lift01_cr_mul_zero]
+      have heddy0 : S.iEddy_bar e = C.zero := by rw [S.h_eddy_bar e, h0.1, AlgebraStd.Ring.mul_zero]
       unfold lift07_sq
-      rw [h0.1, heddy0, h0.2.2, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_zero_mul,
-          C.add_zero, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero]
+      rw [h0.1, heddy0, h0.2.2, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.zero_mul,
+          C.add_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   have h_tx_diff :
       C.sub (univRingFinSum C T (fun t => S.U_tx t (S.iTx1_1 t) (S.iTx2_1 t)))
             (univRingFinSum C T (fun t => S.U_tx t (S.iTx1_0 t) (S.iTx2_0 t))) =
@@ -784,7 +784,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
       _ = univRingFinSum C T (fun t =>
             C.mul S.dt (C.add (C.mul (S.vTx1_bar t) (S.iTx1_bar t))
                               (C.mul (S.vTx2_bar t) (S.iTx2_bar t)))) := by
-            rw [← lift01_finSum_sub]
+            rw [← lift_finSum_sub]
             apply lift07_fin_sum_congr
             intro t
             rw [← S.h_tx_grad t, S.h_tx1_step t, S.h_tx2_step t, C.left_distrib,
@@ -792,7 +792,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
                 lift07_mul_rotate C (S.iTx2_bar t) S.dt (S.vTx2_bar t)]
       _ = C.mul S.dt (univRingFinSum C T (fun t =>
             C.add (C.mul (S.vTx1_bar t) (S.iTx1_bar t)) (C.mul (S.vTx2_bar t) (S.iTx2_bar t)))) :=
-            lift01_finSum_mul_left C T S.dt _
+            lift_finSum_mul_left C T S.dt _
       _ = C.mul S.dt (univRingFinSum C E (fun e =>
             C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e))) := by
             rw [← lift07_tx_edge_to_port_power C G S.phi_bar S.priEdge S.secEdge
@@ -800,7 +800,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
                   S.h_iTx_edge S.h_vTx1_pot S.h_vTx2_pot]
       _ = univRingFinSum C E (fun e =>
             C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e))) :=
-            (lift01_finSum_mul_left C E S.dt _).symm
+            (lift_finSum_mul_left C E S.dt _).symm
   have h_mos_sum :
       lift07_grandMosfetDiss C S =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iMos_bar e))) := by
@@ -808,26 +808,26 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
     rw [← lift07_mosfet_edge_to_channel_power C G S.phi_bar S.dsEdge
           S.iDS_bar S.vDS_bar S.iMos_bar S.h_iMos_edge
           (fun m => (S.h_vDS_def m).trans (S.h_vDS_pot m)),
-        ← lift01_finSum_mul_left]
+        ← lift_finSum_mul_left]
   have h_mem_sum :
       lift07_grandMemristorDiss C S =
         univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iM_bar e))) := by
     unfold lift07_grandMemristorDiss
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     rw [← S.h_mem_power e, S.h_mem_pot e]
   have h_joule : lift07_grandJoule C S =
       univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iR_bar e))) := by
     unfold lift07_grandJoule lift07_sq
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     rw [S.h_ohm_bar e, lift07_mul_comm_swap C (univRingCoboundary C G S.phi_bar e) (S.G_cond e)]
   have h_diode : lift07_grandDiodeDiss C S =
       univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iD_bar e))) := by
     unfold lift07_grandDiodeDiss
-    rw [← lift01_finSum_mul_left]
+    rw [← lift_finSum_mul_left]
     apply lift07_fin_sum_congr
     intro e
     rw [S.h_diode_bar e]
@@ -846,7 +846,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
     unfold lift07_unifiedStored
     have h_s4 : ∀ a b c d : R,
         C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := fun a b c d => by
-      rw [C.sub_def, C.sub_def, C.sub_def, lift01_cr_neg_add]
+      rw [C.sub_def, C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
       calc C.add (C.add a b) (C.add (C.neg c) (C.neg d))
         _ = C.add a (C.add b (C.add (C.neg c) (C.neg d))) := C.add_assoc _ _ _
         _ = C.add a (C.add (C.add b (C.neg c)) (C.neg d)) := by rw [← C.add_assoc b]
@@ -911,10 +911,10 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
           (univRingFinSum C E (fun e => C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iM_bar e)))))
         (lift07_grandSourceWork C S) = C.zero := by
     unfold lift07_grandSourceWork
-    rw [← lift01_finSum_mul_left C E S.dt,
-        ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_add,
-        ← lift01_finSum_add, ← lift01_finSum_add, ← lift01_finSum_add,
-        ← lift01_finSum_add, ← lift01_finSum_sub]
+    rw [← lift_finSum_mul_left C E S.dt,
+        ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_add,
+        ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_add,
+        ← lift_finSum_add, ← lift_finSum_sub]
     have h_eq :
         univRingFinSum C E (fun e =>
           C.sub
@@ -935,7 +935,7 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
             (C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iS_bar e)))) =
         C.mul S.dt (univRingDot C (univRingCoboundary C G S.phi_bar) S.i_bar) := by
       unfold univRingDot
-      rw [← lift01_finSum_mul_left]
+      rw [← lift_finSum_mul_left]
       apply lift07_fin_sum_congr
       intro e
       rw [S.h_channel_sum e]
@@ -944,14 +944,14 @@ theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRin
           C.mul S.dt (C.mul v (C.add p q)) =
             C.add (C.mul S.dt (C.mul v p)) (C.mul S.dt (C.mul v q)) := fun p q => by
         rw [C.left_distrib v p q, C.left_distrib S.dt]
-      rw [lift01_cr_mul_sub C v, lift01_cr_mul_sub C S.dt]
+      rw [AlgebraStd.SharedLemmas.cr_mul_sub C v, AlgebraStd.SharedLemmas.cr_mul_sub C S.dt]
       rw [h_dist _ (S.iM_bar e), h_dist _ (S.iMos_bar e), h_dist _ (S.iTx_bar e),
           h_dist _ (C.add (S.iEddy_bar e) (S.iExc_bar e)), h_dist _ (S.iL_bar e),
           h_dist _ (S.iD_bar e), h_dist (S.iC_bar e) (S.iR_bar e)]
     rw [h_eq, h_tellegen]
   calc _
     _ = C.add (C.sub _ (lift07_grandSourceWork C S)) (lift07_grandSourceWork C S) :=
-          (lift01_cr_sub_add_cancel C _ _).symm
+          (lift01_ring_sub_add_cancel C _ _).symm
     _ = C.add C.zero (lift07_grandSourceWork C S) := by rw [h_branch_zero]
     _ = lift07_grandSourceWork C S := C.zero_add _
 
@@ -1069,8 +1069,8 @@ private theorem lift07_scaled_diff {R : Type u} (C : m177_CommRingCore R) (K a b
       C.mul (C.mul (lift07_two C) (C.mul K (C.sub a b))) (C.add a b) := by
   unfold lift07_scaledEnergy lift07_sq
   have hdiff : C.sub (C.mul a a) (C.mul b b) = C.mul (C.sub a b) (C.add a b) := by
-    rw [lift01_cr_sub_mul, C.left_distrib, C.left_distrib, C.mul_comm b a]
-    rw [C.sub_def, C.sub_def, lift01_cr_neg_add]
+    rw [AlgebraStd.SharedLemmas.cr_sub_mul, C.left_distrib, C.left_distrib, C.mul_comm b a]
+    rw [C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
     calc C.add (C.mul a a) (C.neg (C.mul b b))
       _ = C.add (C.mul a a) (C.add C.zero (C.neg (C.mul b b))) := by rw [C.zero_add]
       _ = C.add (C.mul a a) (C.add (C.add (C.mul a b) (C.neg (C.mul a b))) (C.neg (C.mul b b))) := by
@@ -1079,7 +1079,7 @@ private theorem lift07_scaled_diff {R : Type u} (C : m177_CommRingCore R) (K a b
             rw [C.add_assoc (C.mul a b)]
       _ = C.add (C.add (C.mul a a) (C.mul a b)) (C.add (C.neg (C.mul a b)) (C.neg (C.mul b b))) :=
             (C.add_assoc _ _ _).symm
-  rw [← lift01_cr_mul_sub, hdiff, ← C.mul_assoc K (C.sub a b) (C.add a b),
+  rw [← AlgebraStd.SharedLemmas.cr_mul_sub, hdiff, ← C.mul_assoc K (C.sub a b) (C.add a b),
       ← C.mul_assoc (lift07_two C) (C.mul K (C.sub a b)) (C.add a b)]
 
 /-- Order-free energy balance and zero inductive switching loss for `lift07_ZCSShuttleStep`
@@ -1121,13 +1121,13 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
           (C.sub (lift07_scaledEnergy C C1 S.phase1.v1_1) (lift07_scaledEnergy C C1 S.phase1.v1_0))
           (C.sub (lift07_scaledEnergy C L_sh S.phase1.i_pk) (lift07_scaledEnergy C L_sh C.zero)) := by
       unfold lift07_scaledEnergy lift07_sq
-      rw [lift01_cr_mul_zero, lift01_cr_mul_zero, C.sub_def _ C.zero, lift01_cr_neg_zero, C.add_zero]
+      rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero, C.sub_def _ C.zero, AlgebraStd.Ring.neg_zero, C.add_zero]
       rw [C.sub_def, C.sub_def, C.add_assoc, C.add_comm (C.mul L_sh (C.mul S.phase1.i_pk S.phase1.i_pk)),
           ← C.add_assoc]
     rw [h_rearr, C.left_distrib, lift07_scaled_diff, lift07_scaled_diff,
-        C.sub_def S.phase1.i_pk C.zero, lift01_cr_neg_zero, C.add_zero,
-        S.phase1.h_c1, S.phase1.h_l1, lift01_cr_neg_mul, lift01_cr_mul_sub C S.phase1.dt1,
-        lift01_cr_sub_mul C]
+        C.sub_def S.phase1.i_pk C.zero, AlgebraStd.Ring.neg_zero, C.add_zero,
+        S.phase1.h_c1, S.phase1.h_l1, AlgebraStd.Ring.neg_mul, AlgebraStd.SharedLemmas.cr_mul_sub C S.phase1.dt1,
+        AlgebraStd.SharedLemmas.cr_sub_mul C]
     unfold lift07_sq
     let x := C.mul S.phase1.dt1 (C.mul (C.add S.phase1.v1_1 S.phase1.v1_0) S.phase1.i_pk)
     let y := C.mul S.phase1.dt1 (C.mul R_sw (C.mul S.phase1.i_pk S.phase1.i_pk))
@@ -1154,7 +1154,7 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
     rw [← S.h_commutate]
     have h_s4 : ∀ a b c d : R,
         C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := fun a b c d => by
-      rw [C.sub_def, C.sub_def, C.sub_def, lift01_cr_neg_add]
+      rw [C.sub_def, C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
       calc C.add (C.add a b) (C.add (C.neg c) (C.neg d))
         _ = C.add a (C.add b (C.add (C.neg c) (C.neg d))) := C.add_assoc _ _ _
         _ = C.add a (C.add (C.add b (C.neg c)) (C.neg d)) := by rw [← C.add_assoc b]
@@ -1163,7 +1163,7 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
         _ = C.add (C.add a (C.neg c)) (C.add b (C.neg d)) := (C.add_assoc _ _ _).symm
     rw [h_s4, C.left_distrib, lift07_scaled_diff, lift07_scaled_diff,
         S.phase2.h_c2, S.phase2.h_l2, S.h_zcs, C.zero_add,
-        lift01_cr_neg_mul, C.left_distrib S.phase2.dt2,
+        AlgebraStd.Ring.neg_mul, C.left_distrib S.phase2.dt2,
         lift07_right_distrib C]
     unfold lift07_sq
     let x := C.mul S.phase2.dt2 (C.mul (C.add S.phase2.v2_2 S.phase2.v2_0) S.phase2.i_pk)
@@ -1175,13 +1175,13 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
     have hy : C.mul (C.mul S.phase2.dt2 (C.mul R_sw S.phase2.i_pk)) S.phase2.i_pk = y := by
       rw [C.mul_assoc S.phase2.dt2 (C.mul R_sw S.phase2.i_pk) S.phase2.i_pk,
           C.mul_assoc R_sw S.phase2.i_pk S.phase2.i_pk]
-    rw [hx, hx2, hy, lift01_cr_neg_add, ← C.add_assoc x (C.neg x) (C.neg y),
+    rw [hx, hx2, hy, AlgebraStd.Ring.neg_add, ← C.add_assoc x (C.neg x) (C.neg y),
         C.add_neg_cancel, C.zero_add,
         show C.mul S.phase2.dt2 (C.mul R_sw (C.mul S.phase2.i_pk S.phase2.i_pk)) = y from rfl,
         C.add_comm (C.neg y) y, C.add_neg_cancel]
   have h3 : lift07_scaledEnergy C L_sh S.phase2.i_end = C.zero := by
     unfold lift07_scaledEnergy lift07_sq
-    rw [S.h_zcs, lift01_cr_mul_zero, lift01_cr_mul_zero]
+    rw [S.h_zcs, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   exact ⟨h1, h2, h3⟩
 
 /-- Weil 2-jet (`m186d_Jet2 R`) zero-current-switching loss elimination theorem:

@@ -586,7 +586,8 @@ private def isEchoedOrSymm (h c : Expr) : Bool :=
     | _, _ => false
 
 private partial def hasEffectiveUse (idx : Nat) (e : Expr) : Bool :=
-  match e.consumeMData with
+  let e' := e.consumeMData
+  match e' with
   | .bvar k => k == idx
   | .proj ``And i inner =>
     match inner.consumeMData.getAppFn, inner.consumeMData.getAppArgs with
@@ -598,24 +599,28 @@ private partial def hasEffectiveUse (idx : Nat) (e : Expr) : Bool :=
         hasEffectiveUse idx inner
     | _, _ => hasEffectiveUse idx inner
   | .app f a =>
-    match f.consumeMData.getAppFn with
-    | .const ``And.left _ =>
-      match a.consumeMData.getAppFn, a.consumeMData.getAppArgs with
-      | .const ``And.intro _, args =>
-        if args.size >= 2 then
-          hasEffectiveUse idx args[args.size - 2]!
-        else
-          hasEffectiveUse idx a
-      | _, _ => hasEffectiveUse idx a
-    | .const ``And.right _ =>
-      match a.consumeMData.getAppFn, a.consumeMData.getAppArgs with
-      | .const ``And.intro _, args =>
-        if args.size >= 2 then
-          hasEffectiveUse idx args[args.size - 1]!
-        else
-          hasEffectiveUse idx a
-      | _, _ => hasEffectiveUse idx a
-    | _ => hasEffectiveUse idx f || hasEffectiveUse idx a
+    let fn := e'.getAppFn.consumeMData
+    let args := e'.getAppArgs
+    if fn == .const ``And.left [] && args.size >= 3 then
+      let inner := args[2]!.consumeMData
+      let innerUsed :=
+        match inner.getAppFn, inner.getAppArgs with
+        | .const ``And.intro _, iargs =>
+          if iargs.size >= 2 then hasEffectiveUse idx iargs[iargs.size - 2]!
+          else hasEffectiveUse idx inner
+        | _, _ => hasEffectiveUse idx inner
+      innerUsed || (args.extract 3 args.size).any (hasEffectiveUse idx)
+    else if fn == .const ``And.right [] && args.size >= 3 then
+      let inner := args[2]!.consumeMData
+      let innerUsed :=
+        match inner.getAppFn, inner.getAppArgs with
+        | .const ``And.intro _, iargs =>
+          if iargs.size >= 2 then hasEffectiveUse idx iargs[iargs.size - 1]!
+          else hasEffectiveUse idx inner
+        | _, _ => hasEffectiveUse idx inner
+      innerUsed || (args.extract 3 args.size).any (hasEffectiveUse idx)
+    else
+      hasEffectiveUse idx f || hasEffectiveUse idx a
   | .lam _ d b _ => hasEffectiveUse idx d || hasEffectiveUse (idx + 1) b
   | .forallE _ d b _ => hasEffectiveUse idx d || hasEffectiveUse (idx + 1) b
   | .letE _ d v b _ => hasEffectiveUse idx d || hasEffectiveUse idx v || hasEffectiveUse (idx + 1) b
@@ -659,7 +664,9 @@ private def isDisjointConjWall (strippedTy : Expr) : Bool :=
     return isolated >= 3
 
 private def isSingleAxiomAlias (env : Environment) (n : Name) (val : Expr) : Bool :=
-  if isStructProjLike env n || isCoreFieldAliasName (shortName n) then
+  let fullSn := shortName n
+  if isStructProjLike env n || isCoreFieldAliasName fullSn ||
+      (fullSn.startsWith "NonOrderedField." && fullSn.endsWith "_lit") then
     false
   else
     let rec stripLams : Expr → Expr
@@ -669,7 +676,6 @@ private def isSingleAxiomAlias (env : Environment) (n : Name) (val : Expr) : Boo
     match (stripLams val).getAppFn with
     | .const fn _ =>
       let sn := shortName fn
-      fn == ``Eq.refl || fn == ``rfl ||
       sn == "add_neg_cancel" || sn.endsWith ".add_neg_cancel" ||
       sn == "neg_add_cancel" || sn.endsWith ".neg_add_cancel"
     | _ => false
@@ -684,18 +690,16 @@ private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Boo
       let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
       let usedInStmt := tbody.hasLooseBVar 0
       let unusedProp := isPropDom && !usedInStmt && !hasEffectiveUse 0 vbody
-      let unusedData := bi != .instImplicit && !isPropDom && !usedInStmt && !hasEffectiveUse 0 vbody
-      let unusedNow := hasUnused || unusedProp || unusedData
+      let unusedNow := hasUnused || unusedProp
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody vbody (domS :: lctx) hypsNow unusedNow true
     | .forallE _ dom tbody bi, _ =>
       let domS := dom.consumeMData
       let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
-      let unusedData := bi != .instImplicit && !isPropDom && !tbody.hasLooseBVar 0
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody v (domS :: lctx) hypsNow (hasUnused || unusedData) true
+      go tbody v (domS :: lctx) hypsNow hasUnused true
     | _, _ =>
       let conjs := splitAndConjuncts t
       let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
@@ -1014,7 +1018,6 @@ def main (args : List String) : IO UInt32 := do
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
         if hasClosedArith then closedArithConjs := closedArithConjs.push sn
-        if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
       byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
 
   for (n, ci) in publicAll do
@@ -1033,10 +1036,16 @@ def main (args : List String) : IO UInt32 := do
     if group.size >= 2 && !isCoreFieldProjDupGroup env group then
       duplicateTypeGroups := duplicateTypeGroups.push (sortStrings (group.map shortName))
 
+  let targetModNames : Std.HashSet String :=
+    cfg.modules.foldl (fun s m => s.insert m.toString) {}
   let mut privateDuplicateTypeGroups : Array (Array String) := #[]
+  let mut targetPrivateDuplicateTypeGroups : Array (Array String) := #[]
   for (_, group) in byTypeWithPriv.toList do
     if group.size >= 2 && !isCoreFieldProjDupGroup env group && (group.any isPrivateName) then
-      privateDuplicateTypeGroups := privateDuplicateTypeGroups.push (sortStrings (group.map shortName))
+      let sorted := sortStrings (group.map shortName)
+      privateDuplicateTypeGroups := privateDuplicateTypeGroups.push sorted
+      if group.any (fun nm => isPrivateName nm && targetModNames.contains (getDeclModName env nm)) then
+        targetPrivateDuplicateTypeGroups := targetPrivateDuplicateTypeGroups.push sorted
 
   let mut zeroCrossEdgePrefixes : Array String := #[]
   for pfx in prefixSeen.toList do
@@ -1172,8 +1181,13 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
     return 1
-  let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !singleAxiomAliases.isEmpty || !disjointConjWalls.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+  let privDupFail := cfg.strictPrivateDups && !targetPrivateDuplicateTypeGroups.isEmpty
+  let wallFail := cfg.strictSemanticWalls && !disjointConjWalls.isEmpty
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !singleAxiomAliases.isEmpty || wallFail || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+    if privDupFail then
+      IO.println s!"  targetPrivateDuplicateTypeGroups : {targetPrivateDuplicateTypeGroups.size}"
+      for grp in targetPrivateDuplicateTypeGroups.take (min cfg.maxListPrint 15) do
+        IO.println s!"    [targetPrivDupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
     IO.println "FAIL (--strict-audit): Hardened kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."

@@ -919,27 +919,7 @@ so downstream modules never need to re-prove private ring/field helpers. -/
 
 namespace SharedLemmas
 
--- #### Commutative Ring Core (`m177_CommRingCore`) helpers
-
-theorem cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero :=
-  Ring.mul_zero C a
-
-theorem cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero :=
-  Ring.zero_mul C a
-
-theorem cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) :=
-  Ring.neg_mul C a b
-
-theorem cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) :=
-  Ring.mul_neg C a b
-
-theorem cr_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a :=
-  Ring.neg_neg C a
+-- #### Commutative Ring Core (`m177_CommRingCore`) helpers (complementing `AlgebraStd.Ring`)
 
 theorem cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
@@ -947,11 +927,11 @@ theorem cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
 
 theorem cr_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def, C.left_distrib, cr_mul_neg, ← C.sub_def]
+  rw [C.sub_def, C.left_distrib, Ring.mul_neg, ← C.sub_def]
 
 theorem cr_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [C.sub_def, C.right_distrib, cr_neg_mul, ← C.sub_def]
+  rw [C.sub_def, C.right_distrib, Ring.neg_mul, ← C.sub_def]
 
 theorem cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub (C.add a b) b = a := by
@@ -967,11 +947,6 @@ theorem nof_sq_mul {K : Type u} [NonOrderedField K] (a b : K) :
     NonOrderedField.sq (a * b) = NonOrderedField.sq a * NonOrderedField.sq b := by
   unfold NonOrderedField.sq
   exact NonOrderedField.mul_mul_mul_comm a b a b
-
-theorem nof_sq_neg {K : Type u} [NonOrderedField K] (a : K) :
-    NonOrderedField.sq (-a) = NonOrderedField.sq a := by
-  unfold NonOrderedField.sq
-  exact NonOrderedField.neg_mul_neg a a
 
 theorem nof_add_div {K : Type u} [NonOrderedField K] (a b c : K) :
     (a + b) / c = a / c + b / c := by
@@ -1052,10 +1027,6 @@ theorem of_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
     {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
   rw [mul_comm a c, mul_comm b c]
   exact of_mul_lt_mul_of_pos_left h hc
-
-theorem of_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a :=
-  inv_pos ha
 
 theorem of_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
     (ha : a ≠ 0) (hb : b ≠ 0) :

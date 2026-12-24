@@ -293,7 +293,8 @@ def parkQ {F : Type} [OrderedField F] (c s v_α v_β : F) : F :=
 theorem foc_park_norm_invariant {F : Type} [OrderedField F]
     (c s v_α v_β : F) (hcs : sq c + sq s = (1 : F)) :
     sq (parkD c s v_α v_β) + sq (parkQ c s v_α v_β) = sq v_α + sq v_β := by
-  unfold parkD parkQ sq at hcs ⊢
+  unfold parkD parkQ
+  unfold sq at hcs ⊢
   have hexp1 : (c * v_α + s * v_β) * (c * v_α + s * v_β) =
       (c * c) * (v_α * v_α) + (s * s) * (v_β * v_β) + ((c * s) * (v_α * v_β) + (c * s) * (v_α * v_β)) := by
     rw [mul_add, add_mul, add_mul]
@@ -303,7 +304,9 @@ theorem foc_park_norm_invariant {F : Type} [OrderedField F]
       rw [mul_mul_mul_comm s v_β c v_α, mul_comm s c, mul_comm v_β v_α]
     have h4 : (c * v_α) * (s * v_β) = (c * s) * (v_α * v_β) :=
       mul_mul_mul_comm c v_α s v_β
-    rw [h1, h2, h3, h4, add_add_add_comm]
+    rw [h1, h2, h3, h4,
+        add_comm ((c * s) * (v_α * v_β)) ((s * s) * (v_β * v_β)),
+        add_add_add_comm]
   have hexp2 : (-(s * v_α) + c * v_β) * (-(s * v_α) + c * v_β) =
       (s * s) * (v_α * v_α) + (c * c) * (v_β * v_β) + (-((c * s) * (v_α * v_β)) + -((c * s) * (v_α * v_β))) := by
     rw [mul_add, add_mul, add_mul]
@@ -314,12 +317,14 @@ theorem foc_park_norm_invariant {F : Type} [OrderedField F]
       rw [mul_neg, mul_mul_mul_comm c v_β s v_α, mul_comm v_β v_α]
     have h4 : (-(s * v_α)) * (c * v_β) = -((c * s) * (v_α * v_β)) := by
       rw [neg_mul, mul_mul_mul_comm s v_α c v_β, mul_comm s c]
-    rw [h1, h2, h3, h4, add_add_add_comm]
+    rw [h1, h2, h3, h4,
+        add_comm (-((c * s) * (v_α * v_β))) ((c * c) * (v_β * v_β)),
+        add_add_add_comm]
   rw [hexp1, hexp2, add_add_add_comm]
   have hcross :
       ((c * s) * (v_α * v_β) + (c * s) * (v_α * v_β)) +
       (-((c * s) * (v_α * v_β)) + -((c * s) * (v_α * v_β))) = 0 := by
-    rw [add_add_add_comm, add_neg_cancel, add_neg_cancel, add_zero]
+    rw [add_add_add_comm, add_neg_cancel, add_zero]
   rw [hcross, add_zero, add_add_add_comm, ← add_mul, ← add_mul, hcs,
       add_comm (s * s) (c * c), hcs, one_mul, one_mul]
 
@@ -364,8 +369,8 @@ theorem foc_clarke_norm_invariant {F : Type} [OrderedField F]
           ← mul_assoc (s3 * s3) ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
           mul_comm (s3 * s3) ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
           mul_assoc ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
-          mul_mul_mul_comm (inv s3) (inv s3) s3 s3,
-          inv_mul_cancel hs3_ne, one_mul, mul_one]
+          mul_mul_mul_comm s3 s3 (inv s3) (inv s3),
+          mul_inv_cancel hs3_ne, one_mul, mul_one]
     rw [hbeta]
   have hmul3_rhs : (3 : F) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) =
       (2 : F) * (sq v_a + sq v_b + sq v_c) := by
@@ -395,35 +400,35 @@ theorem foc_clarke_norm_invariant {F : Type} [OrderedField F]
         rw [← mul_assoc, mul_comm v_a (2 : F), mul_assoc]
       have hm3 : ((2 : F) * v_b) * v_a = (2 : F) * (v_a * v_b) := by
         rw [mul_assoc, mul_comm v_b v_a]
-      rw [hm1, hm2, hm3, add_add_add_comm, ← add_assoc ((3 : F) * (v_a * v_a)), h4a]
-      calc ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
-             ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) +
-             ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b))
-        _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
-              (((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
-               ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))) := by
-              rw [add_assoc, add_comm ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))]
-        _ = _ := (add_assoc _ _ _).symm
+      rw [hm1, hm2, hm3,
+          ← add_assoc ((3 : F) * (v_a * v_a)) (v_a * v_a + (2 : F) * (v_a * v_b)),
+          ← add_assoc ((3 : F) * (v_a * v_a)) (v_a * v_a) ((2 : F) * (v_a * v_b)), h4a,
+          add_assoc ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) ((2 : F) * (v_a * v_b)),
+          ← add_assoc ((2 : F) * (v_a * v_b)) ((2 : F) * (v_a * v_b)),
+          add_comm ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))
+                   ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)),
+          ← add_assoc]
     have hrhs : (2 : F) * (v_a * v_a + v_b * v_b + (-(v_a + v_b)) * (-(v_a + v_b))) =
         ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
         ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
         ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) := by
-      rw [neg_mul, mul_neg, neg_neg, mul_add, add_mul, add_mul, mul_comm v_b v_a]
-      rw [mul_add, mul_add, mul_add, mul_add, mul_add]
+      rw [neg_mul, mul_neg, neg_neg, mul_add, add_mul,
+          mul_add, mul_add, mul_add, mul_add, mul_add, mul_add, mul_comm v_b v_a]
       calc (2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b) +
              (((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_b)) +
               ((2 : F) * (v_a * v_b) + (2 : F) * (v_b * v_b)))
         _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b)) +
              (((2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b)) +
               ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))) := by
-              rw [add_add_add_comm ((2 : F) * (v_a * v_a)) ((2 : F) * (v_a * v_b))
-                                   ((2 : F) * (v_a * v_b)) ((2 : F) * (v_b * v_b)),
-                  add_comm ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) ((2 : F) * (v_b * v_b)),
-                  ← add_assoc ((2 : F) * (v_a * v_a)) ((2 : F) * (v_b * v_b))]
+              rw [add_comm ((2 : F) * (v_a * v_b)) ((2 : F) * (v_b * v_b)),
+                  add_add_add_comm ((2 : F) * (v_a * v_a)) ((2 : F) * (v_a * v_b))
+                                   ((2 : F) * (v_b * v_b)) ((2 : F) * (v_a * v_b))]
         _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
             ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
             ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) := by
-              rw [← add_assoc, add_add_add_comm]
+              rw [← add_assoc ((2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b)),
+                  add_add_add_comm ((2 : F) * (v_a * v_a)) ((2 : F) * (v_b * v_b))
+                                   ((2 : F) * (v_a * v_a)) ((2 : F) * (v_b * v_b))]
     rw [hlhs, hrhs]
   have hmul_eq : (3 : F) * (sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b)) =
       (3 : F) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) := by
@@ -476,7 +481,11 @@ theorem foc_clarke_park_norm_and_svpwm_duty_bounds {F : Type} [OrderedField F]
         rw [add_zero] at h; exact le_of_lt h
       | inr heq =>
         rw [← heq, add_zero]; exact le_refl d1
-    exact le_trans h1 hdsum
+    rcases (le_iff_lt_or_eq d1 (d1 + d2)).mp h1 with hlt1 | heq1
+    · rcases (le_iff_lt_or_eq (d1 + d2) (1 : F)).mp hdsum with hlt2 | heq2
+      · exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+      · rw [← heq2]; exact le_of_lt hlt1
+    · rwa [heq1]
   have hd2_le1 : d2 ≤ (1 : F) := by
     have h1 : d2 ≤ d1 + d2 := by
       cases (le_iff_lt_or_eq (0 : F) d1).mp hd1 with
@@ -485,7 +494,11 @@ theorem foc_clarke_park_norm_and_svpwm_duty_bounds {F : Type} [OrderedField F]
         rw [add_zero, add_comm d2 d1] at h; exact le_of_lt h
       | inr heq =>
         rw [← heq, zero_add]; exact le_refl d2
-    exact le_trans h1 hdsum
+    rcases (le_iff_lt_or_eq d2 (d1 + d2)).mp h1 with hlt1 | heq1
+    · rcases (le_iff_lt_or_eq (d1 + d2) (1 : F)).mp hdsum with hlt2 | heq2
+      · exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+      · rw [← heq2]; exact le_of_lt hlt1
+    · rwa [heq1]
   have hd0_le1 : (1 : F) - (d1 + d2) ≤ (1 : F) := by
     have hs_nn : (0 : F) ≤ d1 + d2 := add_nonneg hd1 hd2
     cases (le_iff_lt_or_eq (0 : F) (d1 + d2)).mp hs_nn with

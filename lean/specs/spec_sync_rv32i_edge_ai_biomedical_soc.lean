@@ -576,6 +576,431 @@ def biomedFirLoopImem (pc : Nat) : VerifiedFoundry.Rv32iFullInst :=
   | 36 => .store .sw 0 9 32         -- SW   x9, 32(x0)      ; mem[32] = flag
   | _  => .iArith .addi 0 0 0       -- NOP
 
+private def biomedStateEquiv (s1 s2 : VerifiedFoundry.Rv32iState) : Prop :=
+  s1.pc = s2.pc ∧ (∀ r : Nat, s1.regs r = s2.regs r) ∧ (∀ a : Nat, s1.mem a = s2.mem a)
+
+private theorem biomedStateEquiv_readReg {s1 s2 : VerifiedFoundry.Rv32iState}
+    (h : biomedStateEquiv s1 s2) (r : Nat) :
+    VerifiedFoundry.readReg s1 r = VerifiedFoundry.readReg s2 r := by
+  unfold VerifiedFoundry.readReg
+  cases (r == 0)
+  · exact h.2.1 r
+  · rfl
+
+private theorem biomedStateEquiv_readMemWord {s1 s2 : VerifiedFoundry.Rv32iState}
+    (h : biomedStateEquiv s1 s2) (a : Nat) :
+    VerifiedFoundry.readMemWord s1.mem a = VerifiedFoundry.readMemWord s2.mem a := by
+  unfold VerifiedFoundry.readMemWord VerifiedFoundry.readMemByte
+  rw [h.2.2, h.2.2, h.2.2, h.2.2]
+
+private theorem biomedStateEquiv_writeRegFn {f1 f2 : Nat → Nat}
+    (hf : ∀ r, f1 r = f2 r) (rd v r : Nat) :
+    VerifiedFoundry.writeRegFn f1 rd v r = VerifiedFoundry.writeRegFn f2 rd v r := by
+  unfold VerifiedFoundry.writeRegFn
+  cases (rd == 0)
+  · change (if (r == rd) = true then VerifiedFoundry.wrap32 v else f1 r) =
+           (if (r == rd) = true then VerifiedFoundry.wrap32 v else f2 r)
+    cases (r == rd)
+    · exact hf r
+    · rfl
+  · exact hf r
+
+private theorem biomedStateEquiv_writeMemByte {m1 m2 : Nat → Nat}
+    (hm : ∀ a, m1 a = m2 a) (addr v a : Nat) :
+    VerifiedFoundry.writeMemByte m1 addr v a = VerifiedFoundry.writeMemByte m2 addr v a := by
+  unfold VerifiedFoundry.writeMemByte
+  cases (a == VerifiedFoundry.wrap32 addr)
+  · exact hm a
+  · rfl
+
+private theorem biomedStateEquiv_writeMemWord {m1 m2 : Nat → Nat}
+    (hm : ∀ a, m1 a = m2 a) (addr v a : Nat) :
+    VerifiedFoundry.writeMemWord m1 addr v a = VerifiedFoundry.writeMemWord m2 addr v a :=
+  biomedStateEquiv_writeMemByte
+    (fun x => biomedStateEquiv_writeMemByte
+      (fun y => biomedStateEquiv_writeMemByte
+        (fun z => biomedStateEquiv_writeMemByte hm _ _ z) _ _ y) _ _ x) _ _ a
+
+private theorem biomedStateEquiv_step_fir {s1 s2 : VerifiedFoundry.Rv32iState}
+    (h : biomedStateEquiv s1 s2) :
+    biomedStateEquiv
+      (VerifiedFoundry.stepArchRv32i s1 (biomedFirLoopImem s1.pc))
+      (VerifiedFoundry.stepArchRv32i s2 (biomedFirLoopImem s2.pc)) := by
+  have hpc : s1.pc = s2.pc := h.1
+  have hnextPc : VerifiedFoundry.wrap32 (s1.pc + 4) = VerifiedFoundry.wrap32 (s2.pc + 4) :=
+    congrArg (fun p => VerifiedFoundry.wrap32 (p + 4)) hpc
+  rw [← hpc]
+  cases hi : biomedFirLoopImem s1.pc with
+  | load op rd rs1 imm12 =>
+    cases op with
+    | lw =>
+      unfold VerifiedFoundry.stepArchRv32i
+      dsimp only
+      refine ⟨hnextPc, fun r => ?_, h.2.2⟩
+      rw [biomedStateEquiv_readReg h rs1, biomedStateEquiv_readMemWord h]
+      exact biomedStateEquiv_writeRegFn h.2.1 rd _ r
+    | lb =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+    | lh =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+    | lbu =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+    | lhu =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+  | rType op rd rs1 rs2 =>
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    refine ⟨hnextPc, fun r => ?_, h.2.2⟩
+    rw [biomedStateEquiv_readReg h rs1, biomedStateEquiv_readReg h rs2]
+    exact biomedStateEquiv_writeRegFn h.2.1 rd _ r
+  | iArith op rd rs1 imm12 =>
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    refine ⟨hnextPc, fun r => ?_, h.2.2⟩
+    rw [biomedStateEquiv_readReg h rs1]
+    exact biomedStateEquiv_writeRegFn h.2.1 rd _ r
+  | bType op rs1 rs2 imm13 =>
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomedStateEquiv_readReg h rs1, biomedStateEquiv_readReg h rs2, hpc]
+    exact ⟨rfl, h.2.1, h.2.2⟩
+  | store op rs1 rs2 imm12 =>
+    cases op with
+    | sw =>
+      unfold VerifiedFoundry.stepArchRv32i; dsimp only
+      refine ⟨hnextPc, h.2.1, fun a => ?_⟩
+      rw [biomedStateEquiv_readReg h rs1, biomedStateEquiv_readReg h rs2]
+      exact biomedStateEquiv_writeMemWord h.2.2 _ _ a
+    | sb =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+    | sh =>
+      unfold biomedFirLoopImem at hi
+      split at hi <;> exact absurd hi (by intro h0; cases h0)
+  | uType _ _ _ =>
+    unfold biomedFirLoopImem at hi
+    split at hi <;> exact absurd hi (by intro h0; cases h0)
+  | jType _ _ =>
+    unfold biomedFirLoopImem at hi
+    split at hi <;> exact absurd hi (by intro h0; cases h0)
+  | jalr _ _ _ =>
+    unfold biomedFirLoopImem at hi
+    split at hi <;> exact absurd hi (by intro h0; cases h0)
+  | iShift _ _ _ _ =>
+    unfold biomedFirLoopImem at hi
+    split at hi <;> exact absurd hi (by intro h0; cases h0)
+
+private theorem biomedRunArchLoop_add (imem : Nat → VerifiedFoundry.Rv32iFullInst) :
+    ∀ (a b : Nat) (s : VerifiedFoundry.Rv32iState),
+      biomedRunArchLoop imem (a + b) s = biomedRunArchLoop imem b (biomedRunArchLoop imem a s)
+  | 0, b, s => by rw [Nat.zero_add]; rfl
+  | a + 1, b, s => by
+    rw [Nat.succ_add]
+    exact biomedRunArchLoop_add imem a b (VerifiedFoundry.stepArchRv32i s (imem s.pc))
+
+private theorem biomedRunArchLoop_fir_congr :
+    ∀ (k : Nat) {s1 s2 : VerifiedFoundry.Rv32iState},
+      biomedStateEquiv s1 s2 →
+      biomedStateEquiv
+        (biomedRunArchLoop biomedFirLoopImem k s1)
+        (biomedRunArchLoop biomedFirLoopImem k s2)
+  | 0, _, _, h => h
+  | k + 1, _, _, h => biomedRunArchLoop_fir_congr k (biomedStateEquiv_step_fir h)
+
+private theorem biomedStateEquiv_trans {s1 s2 s3 : VerifiedFoundry.Rv32iState}
+    (h1 : biomedStateEquiv s1 s2) (h2 : biomedStateEquiv s2 s3) :
+    biomedStateEquiv s1 s3 :=
+  ⟨h1.1.trans h2.1, fun r => (h1.2.1 r).trans (h2.2.1 r), fun a => (h1.2.2 a).trans (h2.2.2 a)⟩
+
+private def biomedFlatRegs (r1 r2 r3 r4 r5 r6 r7 r8 r9 : Nat) (r : Nat) : Nat :=
+  match r with
+  | 1 => r1 | 2 => r2 | 3 => r3 | 4 => r4 | 5 => r5
+  | 6 => r6 | 7 => r7 | 8 => r8 | 9 => r9 | _ => 0
+
+private def biomedFlatMem (a : Nat) : Nat :=
+  match a with
+  | 0 => 100 | 4 => 180 | 8 => 90 | 12 => 50
+  | 16 => 10 | 20 => 20 | 24 => 15 | 28 => 5
+  | _ => 0
+
+private theorem biomed_neq_add (k m c : Nat) (hc : c < m) : ((k + m) == c) = false := by
+  change decide (k + m = c) = false
+  cases instDecidableEqNat (k + m) c with
+  | isFalse _ => rfl
+  | isTrue heq =>
+    have hlt : k + m < m := heq ▸ hc
+    exact absurd (Nat.lt_of_le_of_lt (Nat.le_add_left m k) hlt) (Nat.lt_irrefl m)
+
+private theorem biomed_readReg_zero (s : VerifiedFoundry.Rv32iState) :
+    VerifiedFoundry.readReg s 0 = 0 := rfl
+
+private theorem biomed_readReg_nz (s : VerifiedFoundry.Rv32iState) (r : Nat) (hr : (r == 0) = false) :
+    VerifiedFoundry.readReg s r = s.regs r := by
+  unfold VerifiedFoundry.readReg
+  rw [hr]
+  rfl
+
+private theorem biomed_writeRegFn_eq (f g : Nat → Nat) (rd v : Nat)
+    (hrd : rd ≠ 0) (hrd10 : rd < 10) (hv : v < VerifiedFoundry.POW2_32)
+    (h0 : (if (0 == rd) then v else f 0) = g 0)
+    (h1 : (if (1 == rd) then v else f 1) = g 1)
+    (h2 : (if (2 == rd) then v else f 2) = g 2)
+    (h3 : (if (3 == rd) then v else f 3) = g 3)
+    (h4 : (if (4 == rd) then v else f 4) = g 4)
+    (h5 : (if (5 == rd) then v else f 5) = g 5)
+    (h6 : (if (6 == rd) then v else f 6) = g 6)
+    (h7 : (if (7 == rd) then v else f 7) = g 7)
+    (h8 : (if (8 == rd) then v else f 8) = g 8)
+    (h9 : (if (9 == rd) then v else f 9) = g 9)
+    (hgt : ∀ k : Nat, f (k + 10) = g (k + 10)) :
+    ∀ r : Nat, VerifiedFoundry.writeRegFn f rd v r = g r := by
+  intro r
+  unfold VerifiedFoundry.writeRegFn
+  have hne0 : (rd == 0) = false := by
+    change decide (rd = 0) = false
+    cases instDecidableEqNat rd 0 with
+    | isFalse _ => rfl
+    | isTrue heq => exact absurd heq hrd
+  rw [hne0]
+  change (if (r == rd) = true then VerifiedFoundry.wrap32 v else f r) = g r
+  rw [biomed_wrap32_eq_of_lt hv]
+  match r with
+  | 0 => exact h0 | 1 => exact h1 | 2 => exact h2 | 3 => exact h3 | 4 => exact h4
+  | 5 => exact h5 | 6 => exact h6 | 7 => exact h7 | 8 => exact h8 | 9 => exact h9
+  | k + 10 => rw [biomed_neq_add k 10 rd hrd10]; exact hgt k
+
+private theorem biomed_se12_0 : VerifiedFoundry.signExt12To32 0 = 0 := by
+  unfold VerifiedFoundry.signExt12To32
+  rw [VerifiedFoundry.emod_eq_of_lt 0 VerifiedFoundry.POW2_12 (by decide)]; rfl
+
+private theorem biomed_se12_4 : VerifiedFoundry.signExt12To32 4 = 4 := by
+  unfold VerifiedFoundry.signExt12To32
+  rw [VerifiedFoundry.emod_eq_of_lt 4 VerifiedFoundry.POW2_12 (by decide)]; rfl
+
+private theorem biomed_se12_32 : VerifiedFoundry.signExt12To32 32 = 32 := by
+  unfold VerifiedFoundry.signExt12To32
+  rw [VerifiedFoundry.emod_eq_of_lt 32 VerifiedFoundry.POW2_12 (by decide)]; rfl
+
+private theorem biomed_se12_4095 : VerifiedFoundry.signExt12To32 4095 = 4294967295 := by
+  unfold VerifiedFoundry.signExt12To32
+  rw [VerifiedFoundry.emod_eq_of_lt 4095 VerifiedFoundry.POW2_12 (by decide)]; rfl
+
+private theorem biomed_se13_8164 : VerifiedFoundry.signExt13To32 8164 = 4294967268 := by
+  unfold VerifiedFoundry.signExt13To32
+  rw [VerifiedFoundry.emod_eq_of_lt 8164 8192 (by decide)]; rfl
+
+private theorem biomed_wrap32_dec (c : Nat) (hc : c < VerifiedFoundry.POW2_32) :
+    VerifiedFoundry.wrap32 ((c + 1) + VerifiedFoundry.signExt12To32 4095) = c := by
+  rw [biomed_se12_4095]
+  unfold VerifiedFoundry.wrap32
+  have h : (c + 1) + 4294967295 = VerifiedFoundry.POW2_32 * 1 + c := by
+    rw [Nat.add_assoc c 1 4294967295]
+    have h1 : 1 + 4294967295 = VerifiedFoundry.POW2_32 * 1 := rfl
+    rw [h1, Nat.add_comm]
+  rw [h]
+  exact VerifiedFoundry.emod_add_mul VerifiedFoundry.POW2_32 1 c (by decide) hc
+
+private theorem biomed_wrap32_bne_back :
+    VerifiedFoundry.wrap32 (28 + VerifiedFoundry.signExt13To32 8164) = 0 := by
+  rw [biomed_se13_8164]
+  unfold VerifiedFoundry.wrap32
+  have h : 28 + 4294967268 = VerifiedFoundry.POW2_32 * 1 + 0 := rfl
+  rw [h]
+  exact VerifiedFoundry.emod_add_mul VerifiedFoundry.POW2_32 1 0 (by decide) (by decide)
+
+private theorem biomed_ediv_zero_of_lt (v d : Nat) (hv : v < d) :
+    VerifiedFoundry.ediv v d = 0 := by
+  have hd : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le v) hv
+  have h := VerifiedFoundry.ediv_add_mul d 0 v hd hv
+  rw [Nat.mul_zero, Nat.zero_add] at h
+  exact h
+
+private theorem biomed_writeMemWord_small (m : Nat → Nat) (addr v a : Nat)
+    (haddr : addr + 3 < 65536) (hv : v < 256) :
+    VerifiedFoundry.writeMemWord m addr v a =
+      if a == addr + 3 then 0
+      else if a == addr + 2 then 0
+      else if a == addr + 1 then 0
+      else if a == addr then v
+      else m a := by
+  have ha0 : addr < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.le_add_right addr 3) haddr) (by decide)
+  have ha1 : addr + 1 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) addr) haddr) (by decide)
+  have ha2 : addr + 2 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) addr) haddr) (by decide)
+  have ha3 : addr + 3 < VerifiedFoundry.POW2_32 := Nat.lt_trans haddr (by decide)
+  have hv1 : VerifiedFoundry.ediv v 256 = 0 := biomed_ediv_zero_of_lt v 256 hv
+  have hv2 : VerifiedFoundry.ediv v 65536 = 0 :=
+    biomed_ediv_zero_of_lt v 65536 (Nat.lt_trans hv (by decide))
+  have hv3 : VerifiedFoundry.ediv v 16777216 = 0 :=
+    biomed_ediv_zero_of_lt v 16777216 (Nat.lt_trans hv (by decide))
+  unfold VerifiedFoundry.writeMemWord VerifiedFoundry.writeMemByte
+  rw [biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
+      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+      biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
+      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+      hv1, hv2, hv3,
+      VerifiedFoundry.emod_eq_of_lt 0 256 (by decide),
+      VerifiedFoundry.emod_eq_of_lt v 256 hv]
+
+private theorem biomed_readMemWord_flat (a : Nat) (ha : a + 3 < 65536)
+    (hb0 : biomedFlatMem a < 256)
+    (hb1 : biomedFlatMem (a + 1) = 0)
+    (hb2 : biomedFlatMem (a + 2) = 0)
+    (hb3 : biomedFlatMem (a + 3) = 0) :
+    VerifiedFoundry.readMemWord biomedFlatMem a = biomedFlatMem a := by
+  have ha0 : a < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.le_add_right a 3) ha) (by decide)
+  have ha1 : a + 1 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) a) ha) (by decide)
+  have ha2 : a + 2 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha) (by decide)
+  have ha3 : a + 3 < VerifiedFoundry.POW2_32 := Nat.lt_trans ha (by decide)
+  unfold VerifiedFoundry.readMemWord VerifiedFoundry.readMemByte
+  rw [biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
+      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+      biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
+      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+      hb1, hb2, hb3,
+      VerifiedFoundry.emod_eq_of_lt _ 256 hb0,
+      VerifiedFoundry.emod_eq_of_lt 0 256 (by decide)]
+  rfl
+
+private theorem biomedFirLoop_iter8
+    (p1 p2 c acc x5 x6 x7 x8 x9 vx vh : Nat)
+    (hp1 : p1 < 4096) (hp2 : p2 < 4096) (hc : c < 4096)
+    (hacc : acc < 4096) (hvx_lt : vx < 4096) (hvh_lt : vh < 4096)
+    (hvx : VerifiedFoundry.readMemWord biomedFlatMem p1 = vx)
+    (hvh : VerifiedFoundry.readMemWord biomedFlatMem p2 = vh) :
+    biomedStateEquiv
+      (biomedRunArchLoop biomedFirLoopImem 8
+        { pc := 0, regs := biomedFlatRegs p1 p2 (c + 1) acc x5 x6 x7 x8 x9, mem := biomedFlatMem })
+      { pc := if c == 0 then 32 else 0,
+        regs := biomedFlatRegs (p1 + 4) (p2 + 4) c (acc + (vx + vh)) vx vh (vx + vh) x8 x9,
+        mem := biomedFlatMem } := by
+  have hp1_32 : p1 < VerifiedFoundry.POW2_32 := Nat.lt_trans hp1 (by decide)
+  have hp2_32 : p2 < VerifiedFoundry.POW2_32 := Nat.lt_trans hp2 (by decide)
+  have hc_32  : c < VerifiedFoundry.POW2_32 := Nat.lt_trans hc (by decide)
+  have hvx_32 : vx < VerifiedFoundry.POW2_32 := Nat.lt_trans hvx_lt (by decide)
+  have hvh_32 : vh < VerifiedFoundry.POW2_32 := Nat.lt_trans hvh_lt (by decide)
+  have hsum_lt : vx + vh < 8192 := Nat.add_lt_add hvx_lt hvh_lt
+  have hsum_32 : vx + vh < VerifiedFoundry.POW2_32 := Nat.lt_trans hsum_lt (by decide)
+  have hacc'_lt : acc + (vx + vh) < 12288 := Nat.add_lt_add hacc hsum_lt
+  have hacc'_32 : acc + (vx + vh) < VerifiedFoundry.POW2_32 := Nat.lt_trans hacc'_lt (by decide)
+  have hp1'_32 : p1 + 4 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.add_lt_add_right hp1 4) (by decide)
+  have hp2'_32 : p2 + 4 < VerifiedFoundry.POW2_32 :=
+    Nat.lt_trans (Nat.add_lt_add_right hp2 4) (by decide)
+  let s0 : VerifiedFoundry.Rv32iState := { pc := 0,  regs := biomedFlatRegs p1 p2 (c + 1) acc x5 x6 x7 x8 x9, mem := biomedFlatMem }
+  let s1 : VerifiedFoundry.Rv32iState := { pc := 4,  regs := biomedFlatRegs p1 p2 (c + 1) acc vx x6 x7 x8 x9, mem := biomedFlatMem }
+  let s2 : VerifiedFoundry.Rv32iState := { pc := 8,  regs := biomedFlatRegs p1 p2 (c + 1) acc vx vh x7 x8 x9, mem := biomedFlatMem }
+  let s3 : VerifiedFoundry.Rv32iState := { pc := 12, regs := biomedFlatRegs p1 p2 (c + 1) acc vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  let s4 : VerifiedFoundry.Rv32iState := { pc := 16, regs := biomedFlatRegs p1 p2 (c + 1) (acc + (vx + vh)) vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  let s5 : VerifiedFoundry.Rv32iState := { pc := 20, regs := biomedFlatRegs (p1 + 4) p2 (c + 1) (acc + (vx + vh)) vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  let s6 : VerifiedFoundry.Rv32iState := { pc := 24, regs := biomedFlatRegs (p1 + 4) (p2 + 4) (c + 1) (acc + (vx + vh)) vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  let s7 : VerifiedFoundry.Rv32iState := { pc := 28, regs := biomedFlatRegs (p1 + 4) (p2 + 4) c (acc + (vx + vh)) vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  let s8 : VerifiedFoundry.Rv32iState := { pc := if c == 0 then 32 else 0, regs := biomedFlatRegs (p1 + 4) (p2 + 4) c (acc + (vx + vh)) vx vh (vx + vh) x8 x9, mem := biomedFlatMem }
+  have h01 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s0 (biomedFirLoopImem s0.pc)) s1 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s0 (.load .lw 5 1 0)) s1
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_nz s0 1 rfl]
+    dsimp only [s0, s1, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 0 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_0, Nat.add_zero p1, biomed_wrap32_eq_of_lt hp1_32, hvx]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 5 vx (by decide) (by decide) hvx_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h12 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s1 (biomedFirLoopImem s1.pc)) s2 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s1 (.load .lw 6 2 0)) s2
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_nz s1 2 rfl]
+    dsimp only [s1, s2, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 4 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_0, Nat.add_zero p2, biomed_wrap32_eq_of_lt hp2_32, hvh]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 6 vh (by decide) (by decide) hvh_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h23 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s2 (biomedFirLoopImem s2.pc)) s3 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s2 (.rType .add 7 5 6)) s3
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    unfold VerifiedFoundry.evalROp; dsimp only
+    rw [biomed_readReg_nz s2 5 rfl, biomed_readReg_nz s2 6 rfl]
+    dsimp only [s2, s3, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 8 + 4 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_eq_of_lt hsum_32]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 7 (vx + vh) (by decide) (by decide) hsum_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h34 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s3 (biomedFirLoopImem s3.pc)) s4 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s3 (.rType .add 4 4 7)) s4
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    unfold VerifiedFoundry.evalROp; dsimp only
+    rw [biomed_readReg_nz s3 4 rfl, biomed_readReg_nz s3 7 rfl]
+    dsimp only [s3, s4, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 12 + 4 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_eq_of_lt hacc'_32]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 4 (acc + (vx + vh)) (by decide) (by decide) hacc'_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h45 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s4 (biomedFirLoopImem s4.pc)) s5 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s4 (.iArith .addi 1 1 4)) s5
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_nz s4 1 rfl]
+    dsimp only [s4, s5, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 16 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_4, biomed_wrap32_eq_of_lt hp1'_32]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 1 (p1 + 4) (by decide) (by decide) hp1'_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h56 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s5 (biomedFirLoopImem s5.pc)) s6 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s5 (.iArith .addi 2 2 4)) s6
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_nz s5 2 rfl]
+    dsimp only [s5, s6, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 20 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_4, biomed_wrap32_eq_of_lt hp2'_32]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 2 (p2 + 4) (by decide) (by decide) hp2'_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h67 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s6 (biomedFirLoopImem s6.pc)) s7 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s6 (.iArith .addi 3 3 4095)) s7
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_nz s6 3 rfl]
+    dsimp only [s6, s7, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 24 + 4 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_dec c hc_32]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 3 c (by decide) (by decide) hc_32
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have h78 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s7 (biomedFirLoopImem s7.pc)) s8 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i s7 (.bType .bne 3 0 8164)) s8
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    unfold VerifiedFoundry.evalBranchCond; dsimp only
+    rw [biomed_readReg_nz s7 3 rfl, biomed_readReg_zero s7]
+    dsimp only [s7, s8, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt hc_32,
+        biomed_wrap32_eq_of_lt (by decide : 0 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_eq_of_lt (by decide : 28 + 4 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_bne_back]
+    refine ⟨?_, fun _ => rfl, fun _ => rfl⟩
+    cases (c == 0) <;> rfl
+  have q1 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 1 s0) s1 := h01
+  have q2 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 2 s0) s2 := by
+    rw [show (2 : Nat) = 1 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q1) h12
+  have q3 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 3 s0) s3 := by
+    rw [show (3 : Nat) = 2 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q2) h23
+  have q4 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 4 s0) s4 := by
+    rw [show (4 : Nat) = 3 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q3) h34
+  have q5 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 5 s0) s5 := by
+    rw [show (5 : Nat) = 4 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q4) h45
+  have q6 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 6 s0) s6 := by
+    rw [show (6 : Nat) = 5 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q5) h56
+  have q7 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 7 s0) s7 := by
+    rw [show (7 : Nat) = 6 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q6) h67
+  rw [show (8 : Nat) = 7 + 1 from rfl, biomedRunArchLoop_add]
+  exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 q7) h78
+
 /-- Zero-axiom full-loop execution certificate for the 4-iteration `BNE` RV32I 4-tap FIR /
     R-peak classifier on `VerifiedFoundry.stepArchRv32i`:
     With samples `[100, 180, 90, 50]` at `mem[0, 4, 8, 12]`, taps `[10, 20, 15, 5]` at
@@ -603,8 +1028,111 @@ theorem biomed_rv32i_4tap_fir_bne_loop_certificate :
     VerifiedFoundry.readReg fin 3 = 0 ∧
     VerifiedFoundry.readReg fin 4 = 470 ∧
     VerifiedFoundry.readReg fin 9 = 1 ∧
-    VerifiedFoundry.readMemWord fin.mem 32 = 1 :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+    VerifiedFoundry.readMemWord fin.mem 32 = 1 := by
+  intro m0 m1 m2 m3 m4 m5 m6 m7 r0 r1 r2 r3 init fin
+  let f0 : VerifiedFoundry.Rv32iState := { pc := 0,  regs := biomedFlatRegs 0 16 4 0 0 0 0 400 0, mem := biomedFlatMem }
+  let f1 : VerifiedFoundry.Rv32iState := { pc := 0,  regs := biomedFlatRegs 4 20 3 110 100 10 110 400 0, mem := biomedFlatMem }
+  let f2 : VerifiedFoundry.Rv32iState := { pc := 0,  regs := biomedFlatRegs 8 24 2 310 180 20 200 400 0, mem := biomedFlatMem }
+  let f3 : VerifiedFoundry.Rv32iState := { pc := 0,  regs := biomedFlatRegs 12 28 1 415 90 15 105 400 0, mem := biomedFlatMem }
+  let f4 : VerifiedFoundry.Rv32iState := { pc := 32, regs := biomedFlatRegs 16 32 0 470 50 5 55 400 0, mem := biomedFlatMem }
+  let f5 : VerifiedFoundry.Rv32iState := { pc := 36, regs := biomedFlatRegs 16 32 0 470 50 5 55 400 1, mem := biomedFlatMem }
+  let f6 : VerifiedFoundry.Rv32iState := { pc := 40, regs := biomedFlatRegs 16 32 0 470 50 5 55 400 1, mem := VerifiedFoundry.writeMemWord biomedFlatMem 32 1 }
+  have hregs0 : ∀ r : Nat, init.regs r = f0.regs r := by
+    have hr0 : ∀ r, r0 r = biomedFlatRegs 0 0 0 0 0 0 0 0 0 r :=
+      biomed_writeRegFn_eq (fun _ => 0) (biomedFlatRegs 0 0 0 0 0 0 0 0 0) 1 0 (by decide) (by decide) (by decide)
+        rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl)
+    have hr1 : ∀ r, r1 r = biomedFlatRegs 0 16 0 0 0 0 0 0 0 r := fun r =>
+      (biomedStateEquiv_writeRegFn hr0 2 16 r).trans
+        (biomed_writeRegFn_eq (biomedFlatRegs 0 0 0 0 0 0 0 0 0) (biomedFlatRegs 0 16 0 0 0 0 0 0 0)
+          2 16 (by decide) (by decide) (by decide)
+          rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl) r)
+    have hr2 : ∀ r, r2 r = biomedFlatRegs 0 16 4 0 0 0 0 0 0 r := fun r =>
+      (biomedStateEquiv_writeRegFn hr1 3 4 r).trans
+        (biomed_writeRegFn_eq (biomedFlatRegs 0 16 0 0 0 0 0 0 0) (biomedFlatRegs 0 16 4 0 0 0 0 0 0)
+          3 4 (by decide) (by decide) (by decide)
+          rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl) r)
+    exact fun r =>
+      (biomedStateEquiv_writeRegFn hr2 8 400 r).trans
+        (biomed_writeRegFn_eq (biomedFlatRegs 0 16 4 0 0 0 0 0 0) (biomedFlatRegs 0 16 4 0 0 0 0 400 0)
+          8 400 (by decide) (by decide) (by decide)
+          rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl) r)
+  have hmem0 : ∀ a : Nat, init.mem a = biomedFlatMem a := by
+    intro a
+    change m7 a = biomedFlatMem a
+    dsimp only [m7, m6, m5, m4, m3, m2, m1, m0]
+    rw [biomed_writeMemWord_small _ 28 5 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 24 15 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 20 20 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 16 10 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 12 50 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 8 90 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 4 180 a (by decide) (by decide),
+        biomed_writeMemWord_small _ 0 100 a (by decide) (by decide)]
+    match a with
+    | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+    | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 => rfl
+    | k + 32 =>
+      repeat rw [biomed_neq_add k 32 _ (by decide)]
+      rfl
+  have heq0 : biomedStateEquiv init f0 := ⟨rfl, hregs0, hmem0⟩
+  have hrm0  : VerifiedFoundry.readMemWord biomedFlatMem 0  = 100 := biomed_readMemWord_flat 0  (by decide) (by decide) rfl rfl rfl
+  have hrm4  : VerifiedFoundry.readMemWord biomedFlatMem 4  = 180 := biomed_readMemWord_flat 4  (by decide) (by decide) rfl rfl rfl
+  have hrm8  : VerifiedFoundry.readMemWord biomedFlatMem 8  = 90  := biomed_readMemWord_flat 8  (by decide) (by decide) rfl rfl rfl
+  have hrm12 : VerifiedFoundry.readMemWord biomedFlatMem 12 = 50  := biomed_readMemWord_flat 12 (by decide) (by decide) rfl rfl rfl
+  have hrm16 : VerifiedFoundry.readMemWord biomedFlatMem 16 = 10  := biomed_readMemWord_flat 16 (by decide) (by decide) rfl rfl rfl
+  have hrm20 : VerifiedFoundry.readMemWord biomedFlatMem 20 = 20  := biomed_readMemWord_flat 20 (by decide) (by decide) rfl rfl rfl
+  have hrm24 : VerifiedFoundry.readMemWord biomedFlatMem 24 = 15  := biomed_readMemWord_flat 24 (by decide) (by decide) rfl rfl rfl
+  have hrm28 : VerifiedFoundry.readMemWord biomedFlatMem 28 = 5   := biomed_readMemWord_flat 28 (by decide) (by decide) rfl rfl rfl
+  have hstep1 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 f0) f1 :=
+    biomedFirLoop_iter8 0 16 3 0 0 0 0 400 0 100 10 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hrm0 hrm16
+  have hstep2 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 f1) f2 :=
+    biomedFirLoop_iter8 4 20 2 110 100 10 110 400 0 180 20 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hrm4 hrm20
+  have hstep3 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 f2) f3 :=
+    biomedFirLoop_iter8 8 24 1 310 180 20 200 400 0 90 15 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hrm8 hrm24
+  have hstep4 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 f3) f4 :=
+    biomedFirLoop_iter8 12 28 0 415 90 15 105 400 0 50 5 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hrm12 hrm28
+  have hstep5 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i f4 (biomedFirLoopImem f4.pc)) f5 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i f4 (.rType .sltu 9 8 4)) f5
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    unfold VerifiedFoundry.evalROp; dsimp only
+    rw [biomed_readReg_nz f4 8 rfl, biomed_readReg_nz f4 4 rfl]
+    dsimp only [f4, f5, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 32 + 4 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_eq_of_lt (by decide : 400 < VerifiedFoundry.POW2_32),
+        biomed_wrap32_eq_of_lt (by decide : 470 < VerifiedFoundry.POW2_32)]
+    exact ⟨rfl, biomed_writeRegFn_eq _ _ 9 1 (by decide) (by decide) (by decide)
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
+  have hstep6 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i f5 (biomedFirLoopImem f5.pc)) f6 := by
+    change biomedStateEquiv (VerifiedFoundry.stepArchRv32i f5 (.store .sw 0 9 32)) f6
+    unfold VerifiedFoundry.stepArchRv32i; dsimp only
+    rw [biomed_readReg_zero f5, biomed_readReg_nz f5 9 rfl]
+    dsimp only [f5, f6, biomedFlatRegs]
+    rw [biomed_wrap32_eq_of_lt (by decide : 36 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_32, Nat.zero_add,
+        biomed_wrap32_eq_of_lt (by decide : 32 < VerifiedFoundry.POW2_32)]
+    exact ⟨rfl, fun _ => rfl, fun _ => rfl⟩
+  have h32 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 32 init) f4 := by
+    have h8 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 init) f1 :=
+      biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 8 heq0) hstep1
+    have h16 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 16 init) f2 := by
+      rw [show (16 : Nat) = 8 + 8 from rfl, biomedRunArchLoop_add]
+      exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 8 h8) hstep2
+    have h24 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 24 init) f3 := by
+      rw [show (24 : Nat) = 16 + 8 from rfl, biomedRunArchLoop_add]
+      exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 8 h16) hstep3
+    rw [show (32 : Nat) = 24 + 8 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 8 h24) hstep4
+  have h33 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 33 init) f5 := by
+    rw [show (33 : Nat) = 32 + 1 from rfl, biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 h32) hstep5
+  have h34 : biomedStateEquiv fin f6 := by
+    change biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem (33 + 1) init) f6
+    rw [biomedRunArchLoop_add]
+    exact biomedStateEquiv_trans (biomedRunArchLoop_fir_congr 1 h33) hstep6
+  have hmem32 : VerifiedFoundry.readMemWord f6.mem 32 = 1 :=
+    VerifiedFoundry.rv32i_store_to_load_word_consistent biomedFlatMem 32 1 (by decide)
+  exact ⟨h34.1, biomedStateEquiv_readReg h34 3, biomedStateEquiv_readReg h34 4,
+         biomedStateEquiv_readReg h34 9, (biomedStateEquiv_readMemWord h34 32).trans hmem32⟩
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

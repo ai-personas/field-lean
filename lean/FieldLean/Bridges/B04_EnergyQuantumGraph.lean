@@ -404,7 +404,7 @@ theorem b04_variational_rayleigh_effective_conductance_monotonicity
     intro vm
     rw [h1 vm]
     apply hyst_sub_nonneg_iff.mp
-    rw [add_sub_cancel_left]
+    rw [sub_eq_add_neg, add_comm (Geff * sq (vA - vB)), add_assoc, add_neg_cancel, add_zero]
     exact mul_nonneg (le_of_lt hsum_pos) (sq_nonneg (vm - vmStar))
   have h3 : b04_seriesDirichletEnergy G1 G2 vA vB vmStar = Geff * sq (vA - vB) := by
     rw [h1 vmStar, sub_self]
@@ -425,7 +425,7 @@ theorem b04_variational_rayleigh_effective_conductance_monotonicity
         b04_seriesDirichletEnergy G1 G2 1 0 vm' := by
       rw [h_complete G1 G2 1 0 vm' hsum_pos]
       apply hyst_sub_nonneg_iff.mp
-      rw [add_sub_cancel_left]
+      rw [sub_eq_add_neg, add_comm (b04_seriesCond G1 G2 * sq ((1 : F) - 0)), add_assoc, add_neg_cancel, add_zero]
       exact mul_nonneg (le_of_lt hsum_pos) (sq_nonneg _)
     have h_mono : b04_seriesDirichletEnergy G1 G2 1 0 vm' ≤
         b04_seriesDirichletEnergy G1' G2' 1 0 vm' := by
@@ -455,7 +455,14 @@ theorem b04_variational_rayleigh_effective_conductance_monotonicity
       rw [mul_zero, mul_zero, add_zero]
     have h_sq1 : sq ((1 : F) - 0) = 1 := by
       rw [sub_zero]; unfold sq; exact mul_one 1
-    have h_comb := le_trans (le_trans h_low h_mono) (le_of_eq h_att)
+    have h_comb : b04_seriesCond G1 G2 * sq ((1 : F) - 0) ≤
+        b04_seriesCond G1' G2' * sq ((1 : F) - 0) := by
+      rw [← h_att]
+      rcases (le_iff_lt_or_eq _ _).mp h_low with hlt1 | heq1
+      · rcases (le_iff_lt_or_eq _ _).mp h_mono with hlt2 | heq2
+        · exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+        · rw [← heq2]; exact le_of_lt hlt1
+      · rwa [heq1]
     rwa [h_sq1, mul_one, mul_one] at h_comb
   exact ⟨h1, h2, h3, h4⟩
 

@@ -973,6 +973,63 @@ theorem field_lean_wave1_bottom_up_remediation_flagships
    ⟨realLnPos_inv x hx, clausius_entropy_all_pos_temps_cycle T1 T2 hT1 hT2⟩⟩
 
 
+/-- **Cross-Domain Simplicial Hodge–Helmholtz, Faraday Wiegand Pulse & Grounded RC
+    Maximum-Principle Bridge (`field_lean_all_hodge_wiegand_rc_cross_bridge`)**:
+    Links `W04` (`m108_`), `W05` (`m130_`), and `W06a` (`m140_`) directly into the unified
+    `FieldLean.All` root DAG over any `[OrderedField F]`. -/
+theorem field_lean_all_hodge_wiegand_rc_cross_bridge
+    {F : Type u} [OrderedField F] :
+    (∀ {V E Tri : Nat} (C : m108_Simplicial2Complex V E Tri F)
+        (φ : Fin V → F) (ψ : Fin Tri → F),
+      dot (C.d0 φ) (C.d1Adj ψ) = 0) ∧
+    (∀ {dPhi_w R_coil R_load tau : F},
+      (0 : F) ≤ R_coil → (0 : F) < R_load → (0 : F) < tau →
+      let R_total := R_coil + R_load
+      let E_emf := dPhi_w / tau
+      let i_loop := E_emf / R_total
+      let v_load := i_loop * R_load
+      (v_load = E_emf * (R_load / R_total)) ∧
+      ((i_loop * v_load) * tau = (sq dPhi_w / (R_total * tau)) * (R_load / R_total))) ∧
+    (∀ (P : m140_Cauer2Params F) (Vin : F),
+      (0 : F) < P.G1 → (0 : F) < P.G2 → (0 : F) < P.C1 → (0 : F) < P.C2 →
+      (0 : F) < P.dt → (0 : F) ≤ Vin →
+      ∀ k : Nat,
+        (0 : F) ≤ (m140_cauer2Traj P Vin k).v1 ∧
+        (m140_cauer2Traj P Vin k).v1 ≤ (m140_cauer2Traj P Vin (k + 1)).v1 ∧
+        (m140_cauer2Traj P Vin (k + 1)).v1 ≤ Vin ∧
+        (0 : F) ≤ (m140_cauer2Traj P Vin k).v2 ∧
+        (m140_cauer2Traj P Vin k).v2 ≤ (m140_cauer2Traj P Vin (k + 1)).v2 ∧
+        (m140_cauer2Traj P Vin (k + 1)).v2 ≤ Vin) :=
+  ⟨fun C φ ψ => m108_derived_grad_curl_orthogonal C φ ψ,
+   fun hRc hRl ht => m130_wiegand_pulse_energy_from_faraday hRc hRl ht,
+   fun P Vin hG1 hG2 hC1 hC2 hdt hVin =>
+     m140_grounded_rc_maximum_principle_no_overshoot P Vin hG1 hG2 hC1 hC2 hdt hVin⟩
+
+/-- **Cross-Domain 3-Port Scattering Impossibility, Silver–Müller Wave Port Flux &
+    Passive Diode Fenchel Primal-Dual Gap Bridge (`field_lean_all_wilkinson_maxwell_diode_cross_bridge`)**:
+    Links `W06` (`m146_`), `W07a` (`m154_`), and `W07` (`m169_`) directly into the unified
+    `FieldLean.All` root DAG over any `[OrderedField F]`. -/
+theorem field_lean_all_wilkinson_maxwell_diode_cross_bridge
+    {F : Type u} [OrderedField F] :
+    (∀ (S : m146_SMatrix3 F),
+      m146_IsReciprocal3 S → m146_IsLossless3 S →
+      S.s11 = m146_pZero → S.s22 = m146_pZero → S.s33 = m146_pZero → False) ∧
+    (∀ {N0 N1 N2 Nb : Nat} (M : m154_CellularMatrixComplex F N0 N1 N2 Nb)
+        (H : Fin N2 → F) (E : Fin N1 → F) (Z_rad H_out H_inc : Fin Nb → F),
+      (∀ b : Fin Nb, m154_traceH M H b = H_out b + H_inc b) →
+      (∀ b : Fin Nb, m154_traceE M E b = Z_rad b * (H_out b - H_inc b)) →
+      m154_inwardBoundaryFlux M H E =
+        finSum Nb (fun b => Z_rad b * sq (H_inc b) - Z_rad b * sq (H_out b))) ∧
+    (∀ {V E : Nat} (G : CircuitGraph V E) (c : Fin E → F) (J : Fin V → F)
+        (uPhys : Fin V → F) (iPhys : Fin E → F),
+      (∀ k : Fin V, divergence G iPhys k = J k) →
+      (∀ e : Fin E, (0 : F) ≤ m169_diodeDrop G uPhys c e * iPhys e) →
+      (dot J uPhys - dot c iPhys = finSum E (fun e => m169_diodeDrop G uPhys c e * iPhys e)) ∧
+      ((0 : F) ≤ dot J uPhys - dot c iPhys)) :=
+  ⟨fun S hR hL => (m146_lossless_reciprocal_three_port_simultaneous_match_impossibility S hR hL).2,
+   fun M H E Zr Ho Hi hH hE => m154_silver_muller_wave_port_flux_decomposition M H E Zr Ho Hi hH hE,
+   fun G c J u i hK hP => m169_passive_diode_primal_dual_gap_equals_dissipation G c J u i hK hP⟩
+
 -- Bottom-up verified flagship checks across continuum, topology, and foundry modules (0 axioms)
 #check @AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip
 #check @AxiomaticCircuits.VerifiedFoundry.gerber_rs274x_roundtrip

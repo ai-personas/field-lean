@@ -48,8 +48,8 @@ private theorem lift04_ring_dot_zero_right {R : Type u} (C : m177_CommRingCore R
     {n : Nat} (x y : Fin n → R) (hy : ∀ i : Fin n, y i = C.zero) :
     univRingDot C x y = C.zero := by
   unfold univRingDot
-  rw [lift04_ring_finSum_congr C n (fun i => by rw [hy i, lift01_cr_mul_zero C])]
-  exact lift01_finSum_zero C n
+  rw [lift04_ring_finSum_congr C n (fun i => by rw [hy i, AlgebraStd.Ring.mul_zero C])]
+  exact lift_finSum_zero C n
 
 private def lift04_ringSq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
   C.mul x x
@@ -111,7 +111,7 @@ def lift04_fromRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2
   curlStar_zero := X.curlStar_zero
   div_curlStar_torsion := X.nilpotent_div_curlStar
   open_curl_adjoint := fun H E => by
-    rw [lift01_cr_sub_zero C]
+    rw [lift01_ring_sub_zero C]
     exact X.curl_adjoint H E
 
 /-- Canonical projection recovering a closed `lift04_RingFieldComplex` when torsion and boundary flux vanish. -/
@@ -129,7 +129,7 @@ def lift04_toRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2 :
   curlStar_zero := Y.curlStar_zero
   nilpotent_div_curlStar := fun H v => (Y.div_curlStar_torsion H v).trans (h_tor H v)
   curl_adjoint := fun H E => by
-    rw [Y.open_curl_adjoint H E, h_bnd H E, lift01_cr_sub_zero C]
+    rw [Y.open_curl_adjoint H E, h_bnd H E, lift01_ring_sub_zero C]
 
 /-- Lifted `root_continuity_from_ampere_gauss` over any `m177_CommRingCore R`. -/
 theorem lift04_ring_continuity_from_ampere_gauss {R : Type u} (C : m177_CommRingCore R)
@@ -177,9 +177,9 @@ theorem lift04_ring_poynting_identity {R : Type u} (C : m177_CommRingCore R)
     unfold univRingDot
     calc univRingFinSum C N2 (fun f => C.mul (H f) (X.curlOp E f))
       _ = univRingFinSum C N2 (fun f => C.neg (C.mul (H f) (dB f))) :=
-          lift04_ring_finSum_congr C N2 (fun f => by rw [h_faraday f, lift01_cr_mul_neg C])
+          lift04_ring_finSum_congr C N2 (fun f => by rw [h_faraday f, AlgebraStd.Ring.mul_neg C])
       _ = C.neg (univRingFinSum C N2 (fun f => C.mul (H f) (dB f))) :=
-          lift01_finSum_neg C N2 _
+          lift_finSum_neg C N2 _
   have h_rhs : univRingDot C (X.curlStar H) E =
       C.add
         (C.add
@@ -194,7 +194,7 @@ theorem lift04_ring_poynting_identity {R : Type u} (C : m177_CommRingCore R)
           rw [h_ampere e, C.right_distrib, C.mul_comm (dD e) (E e)]
       _ = C.add (univRingFinSum C N1 (fun e => C.mul (J e) (E e)))
                 (univRingFinSum C N1 (fun e => C.mul (E e) (dD e))) :=
-          lift01_finSum_add C N1 _ _
+          lift_finSum_add C N1 _ _
       _ = C.add
             (C.add
               (univRingFinSum C N1 (fun e => C.mul (eta e) (lift04_ringSq C (J e))))
@@ -204,7 +204,7 @@ theorem lift04_ring_poynting_identity {R : Type u} (C : m177_CommRingCore R)
               C.add
                 (univRingFinSum C N1 (fun e => C.mul (eta e) (lift04_ringSq C (J e))))
                 (univRingFinSum C N1 (fun e => C.mul (J e) (C.mul (Lambda e) (dJ e)))) := by
-            rw [← lift01_finSum_add C N1]
+            rw [← lift_finSum_add C N1]
             apply lift04_ring_finSum_congr C N1
             intro e
             unfold lift04_ringSq
@@ -258,9 +258,9 @@ theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore
     unfold univRingDot
     calc univRingFinSum C N2 (fun f => C.mul (H f) (Y.curlOp E f))
       _ = univRingFinSum C N2 (fun f => C.neg (C.mul (H f) (dB f))) :=
-          lift04_ring_finSum_congr C N2 (fun f => by rw [h_faraday f, lift01_cr_mul_neg C])
+          lift04_ring_finSum_congr C N2 (fun f => by rw [h_faraday f, AlgebraStd.Ring.mul_neg C])
       _ = C.neg (univRingFinSum C N2 (fun f => C.mul (H f) (dB f))) :=
-          lift01_finSum_neg C N2 _
+          lift_finSum_neg C N2 _
   have h_rhs : univRingDot C (Y.curlStar H) E =
       C.add
         (C.add
@@ -275,7 +275,7 @@ theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore
           rw [h_ampere e, C.right_distrib, C.mul_comm (dD e) (E e)]
       _ = C.add (univRingFinSum C N1 (fun e => C.mul (J e) (E e)))
                 (univRingFinSum C N1 (fun e => C.mul (E e) (dD e))) :=
-          lift01_finSum_add C N1 _ _
+          lift_finSum_add C N1 _ _
       _ = C.add
             (C.add
               (univRingFinSum C N1 (fun e => C.mul (eta e) (lift04_ringSq C (J e))))
@@ -285,7 +285,7 @@ theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore
               C.add
                 (univRingFinSum C N1 (fun e => C.mul (eta e) (lift04_ringSq C (J e))))
                 (univRingFinSum C N1 (fun e => C.mul (J e) (C.mul (Lambda e) (dJ e)))) := by
-            rw [← lift01_finSum_add C N1]
+            rw [← lift_finSum_add C N1]
             apply lift04_ring_finSum_congr C N1
             intro e
             unfold lift04_ringSq
@@ -304,7 +304,7 @@ theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore
   have h_sum : C.add (C.add (C.add D K) A) B = F := by
     have h1 := congrArg (fun x => C.add (C.add x F) B) h_eq
     dsimp at h1
-    rw [lift01_cr_sub_add_cancel C] at h1
+    rw [lift01_ring_sub_add_cancel C] at h1
     have h2 : C.add (C.add (C.neg B) F) B = F := by
       calc C.add (C.add (C.neg B) F) B
         _ = C.add (C.add F (C.neg B)) B := by rw [C.add_comm (C.neg B) F]
@@ -330,7 +330,7 @@ theorem lift04_ring_ampere_nonzero_B {R : Type u} (C : m177_CommRingCore R)
     False := by
   have hH0 : ∀ f : Fin N2, C.mul (B_u f) invMu0 = C.zero := by
     intro f
-    rw [h_B_all_zero f, lift01_cr_zero_mul C]
+    rw [h_B_all_zero f, AlgebraStd.Ring.zero_mul C]
   have hu0 : u e0 = C.zero := by
     rw [← h_ampere_unit e0,
         X.curlStar_congr (fun f => C.mul (B_u f) invMu0) (fun _ => C.zero) hH0 e0,
@@ -415,10 +415,10 @@ theorem lift04_naive_kvl_contradiction {R : Type u} (C : m177_CommRingCore R)
   have h_v0 : C.sub s.v1 s.v2 = C.zero := by
     calc C.sub s.v1 s.v2
       _ = C.sub (C.sub s.v1 s.v2) (C.mul C.zero s.i) := by
-          rw [lift01_cr_zero_mul C, lift01_cr_sub_zero C]
+          rw [AlgebraStd.Ring.zero_mul C, lift01_ring_sub_zero C]
       _ = s.dPhi := hc_twoCap.faraday
       _ = C.mul C.zero s.di := hc_twoCap.biot
-      _ = C.zero := lift01_cr_zero_mul C s.di
+      _ = C.zero := AlgebraStd.Ring.zero_mul C s.di
   have hv : s.v1 = s.v2 := (lift04_ring_sub_eq_zero_iff C s.v1 s.v2).mp h_v0
   apply h_unequal
   rw [← hc_twoCap.v1_eq, hv, hc_twoCap.v2_eq]
@@ -435,7 +435,7 @@ theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : m177_CommR
   have h_dphi0 : s.dPhi = disc_ringJet2Zero C := by
     calc s.dPhi
       _ = disc_ringJet2Mul C (disc_ringJet2Zero C) s.di := hc_twoCap.biot
-      _ = disc_ringJet2Zero C := lift01_cr_zero_mul (disc_ringJet2CommRingCore C) s.di
+      _ = disc_ringJet2Zero C := AlgebraStd.Ring.zero_mul (disc_ringJet2CommRingCore C) s.di
   exact h_d1_nz (congrArg m186d_Jet2.d1 h_dphi0)
 
 /-- Lifted `emergent_two_cap_charge_conservation`: `dq1 + dq2 = 0` over any `m177_CommRingCore R`. -/
@@ -465,7 +465,7 @@ theorem lift04_two_cap_power_identity {R : Type u} (C : m177_CommRingCore R)
     intro A B D
     calc C.add (C.add (C.add (C.neg A) B) (C.sub (C.sub A B) D)) D
       _ = C.add (C.add (C.neg A) B) (C.add (C.sub (C.sub A B) D) D) := C.add_assoc _ _ D
-      _ = C.add (C.add (C.neg A) B) (C.sub A B) := by rw [lift01_cr_sub_add_cancel C]
+      _ = C.add (C.add (C.neg A) B) (C.sub A B) := by rw [lift01_ring_sub_add_cancel C]
       _ = C.add (C.add (C.neg A) B) (C.add A (C.neg B)) := by rw [C.sub_def]
       _ = C.add (C.add (C.neg A) B) (C.add (C.neg B) A) := by rw [C.add_comm A (C.neg B)]
       _ = C.add (C.neg A) (C.add B (C.add (C.neg B) A)) := C.add_assoc _ _ _
@@ -473,12 +473,12 @@ theorem lift04_two_cap_power_identity {R : Type u} (C : m177_CommRingCore R)
       _ = C.add (C.neg A) (C.add C.zero A) := by rw [C.add_neg_cancel]
       _ = C.add (C.neg A) A := by rw [C.zero_add]
       _ = C.zero := C.neg_add_cancel A
-  rw [← h.v1_eq, ← h.v2_eq, h.dq1_eq, h.dq2_eq, lift01_cr_mul_neg C s.v1 s.i]
+  rw [← h.v1_eq, ← h.v2_eq, h.dq1_eq, h.dq2_eq, AlgebraStd.Ring.mul_neg C s.v1 s.i]
   rw [hL_comm, ← h_loop_i]
   have h_sub_mul : C.mul (C.sub (C.sub s.v1 s.v2) (C.mul R_wire s.i)) s.i =
       C.sub (C.sub (C.mul s.v1 s.i) (C.mul s.v2 s.i)) (C.mul R_wire (lift04_ringSq C s.i)) := by
     unfold lift04_ringSq
-    rw [lift01_cr_sub_mul C, lift01_cr_sub_mul C, C.mul_assoc R_wire s.i s.i]
+    rw [AlgebraStd.SharedLemmas.cr_sub_mul C, AlgebraStd.SharedLemmas.cr_sub_mul C, C.mul_assoc R_wire s.i s.i]
   rw [h_sub_mul]
   exact h_cancel (C.mul s.v1 s.i) (C.mul s.v2 s.i) (C.mul R_wire (lift04_ringSq C s.i))
 
@@ -573,7 +573,7 @@ theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
             ← C.mul_assoc (N.i_L e) (N.L e) (N.di_L e),
             C.mul_comm (N.i_L e) (N.L e)]
       | inr hi0 =>
-        rw [hi0, lift01_cr_mul_zero C, lift01_cr_mul_zero C, lift01_cr_zero_mul C]
+        rw [hi0, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C]
     calc C.mul (univRingCoboundary C G N.phi e) (N.i_tot e)
       _ = C.mul (univRingCoboundary C G N.phi e)
                 (C.sub (C.add (C.add (N.i_C e) (N.i_R e)) (N.i_L e)) (N.i_src e)) := by
@@ -582,7 +582,7 @@ theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
             (C.add (C.mul (univRingCoboundary C G N.phi e) (C.add (N.i_C e) (N.i_R e)))
                    (C.mul (univRingCoboundary C G N.phi e) (N.i_L e)))
             (C.mul (univRingCoboundary C G N.phi e) (N.i_src e)) := by
-          rw [lift01_cr_mul_sub C, C.left_distrib]
+          rw [AlgebraStd.SharedLemmas.cr_mul_sub C, C.left_distrib]
       _ = C.sub
             (C.add (C.add (C.mul (N.v_C e) (N.i_C e)) (C.mul (N.v_C e) (N.i_R e)))
                    (C.mul (univRingCoboundary C G N.phi e) (N.i_L e)))
@@ -605,7 +605,7 @@ theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
         (lift04_P_source N) = C.zero := by
     rw [← h_orth]
     unfold univRingDot lift04_P_joule lift04_P_source
-    rw [← lift01_finSum_add C E, ← lift01_finSum_add C E, ← lift01_finSum_sub C E]
+    rw [← lift_finSum_add C E, ← lift_finSum_add C E, ← lift_finSum_sub C E]
     exact (lift04_ring_finSum_congr C E h_term).symm
   have h_eq :
       C.add
@@ -692,7 +692,7 @@ def lift04_openTorsionWitnessComplex {R : Type u} (C : m177_CommRingCore R) :
     change C.add C.zero (C.mul (H ⟨0, by decide⟩) C.zero) =
            C.sub (C.add C.zero (C.mul (H ⟨0, by decide⟩) (E ⟨0, by decide⟩)))
                  (C.mul (H ⟨0, by decide⟩) (E ⟨0, by decide⟩))
-    rw [lift01_cr_mul_zero C, C.zero_add, C.zero_add, C.sub_def, C.add_neg_cancel]
+    rw [AlgebraStd.Ring.mul_zero C, C.zero_add, C.zero_add, C.sub_def, C.add_neg_cancel]
 
 /-- Concrete `m186d_Jet2 GF5` witness: a pure `ε` current perturbation (`u = ε · 1`)
     forces a non-zero magnetic field `B_u`. -/

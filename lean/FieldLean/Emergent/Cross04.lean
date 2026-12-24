@@ -29,18 +29,18 @@ private theorem cross04_jet2_cube_zero_of_val_zero {R : Type u} (C : m177_CommRi
   intro JR
   have hx2_val : (JR.mul x x).val = C.zero := by
     change C.mul x.val x.val = C.zero
-    rw [hv, lift01_cr_zero_mul C]
+    rw [hv, AlgebraStd.Ring.zero_mul C]
   have hx2_d1 : (JR.mul x x).d1 = C.zero := by
     change C.add (C.mul x.val x.d1) (C.mul x.d1 x.val) = C.zero
-    rw [hv, lift01_cr_zero_mul C, lift01_cr_mul_zero C, C.add_zero]
+    rw [hv, AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   change (⟨C.mul (JR.mul x x).val x.val,
            C.add (C.mul (JR.mul x x).val x.d1) (C.mul (JR.mul x x).d1 x.val),
            C.add (C.add (C.mul (JR.mul x x).val x.d2) (C.mul (JR.mul x x).d1 x.d1))
                  (C.mul (JR.mul x x).d2 x.val)⟩ : m186d_Jet2 R) =
          ⟨C.zero, C.zero, C.zero⟩
   rw [hx2_val, hx2_d1, hv,
-      lift01_cr_zero_mul C, lift01_cr_zero_mul C, lift01_cr_zero_mul C,
-      lift01_cr_mul_zero C,
+      AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.zero_mul C,
+      AlgebraStd.Ring.mul_zero C,
       C.add_zero, C.add_zero]
 
 private theorem cross04_quatNormSq_reassoc {R : Type u} (C : m177_CommRingCore R)
@@ -120,7 +120,7 @@ theorem cross04_jet2_quat_to_4d_clifford_and_chiral_protection
         m190_s10_quatNormSq JR q3 := by
       unfold m190_s10_quatNormSq
       dsimp only [q3]
-      rw [lift01_cr_zero_mul JR, JR.zero_add]
+      rw [AlgebraStd.Ring.zero_mul JR, JR.zero_add]
     rw [hq3]
   exact ⟨hA, hB, hC, hD⟩
 
@@ -198,10 +198,10 @@ theorem cross04_ssh_grain_boundary_jet2_disorder_immunity
   intro JR bnd_clean bnd_def s
   have hclean : bnd_clean = JR.zero := by
     change JR.add (JR.mul JR.zero psiA_curr) (JR.mul t1_0 JR.zero) = JR.zero
-    rw [lift01_cr_zero_mul JR, lift01_cr_mul_zero JR, JR.add_zero]
+    rw [AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.mul_zero JR, JR.add_zero]
   have hdef : bnd_def = epsA0 := by
     change JR.add (JR.mul epsA0 JR.one) (JR.mul t1_0 JR.zero) = epsA0
-    rw [JR.mul_one, lift01_cr_mul_zero JR, JR.add_zero]
+    rw [JR.mul_one, AlgebraStd.Ring.mul_zero JR, JR.add_zero]
   refine ⟨⟨congrArg m186d_Jet2.val hclean, congrArg m186d_Jet2.d1 hclean, congrArg m186d_Jet2.d2 hclean⟩,
           fun hne => by rw [hdef]; exact hne,
           ⟨congrArg m186d_Jet2.val hstep, congrArg m186d_Jet2.d1 hstep, congrArg m186d_Jet2.d2 hstep⟩⟩
@@ -237,7 +237,7 @@ theorem cross04_ssh_exciton_coupled_lift08_mosfet_uqetm_jet2_balance
   intro JR bnd lhsM rhsM tel pMain pTE pSrc
   have hBnd : bnd = JR.zero := by
     change JR.add (JR.mul JR.zero psiA0) (JR.mul t1_0 JR.zero) = JR.zero
-    rw [lift01_cr_zero_mul JR, lift01_cr_mul_zero JR, JR.add_zero]
+    rw [AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.mul_zero JR, JR.add_zero]
   have hSens := lift08_weil_2jet_mosfet_and_qetm_sensitivity C vG vD vS iDS S
   have hPart : JR.add pMain pTE = pSrc :=
     (lift08_omni_master_kcl_and_tellegen_balance_ring JR S).2

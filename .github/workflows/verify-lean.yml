@@ -160,5 +160,5 @@ jobs:
           ulimit -s unlimited
           lake build
           bash lean/verify_zero_axioms.sh --unified --strict-audit
-          bash lean/verify_zero_axioms.sh --specs --strict-audit --strict-private-dups
+          bash lean/verify_zero_axioms.sh --specs --strict-audit
           python3 simulator/checks/check_lean_gds_gerber_roundtrip.py

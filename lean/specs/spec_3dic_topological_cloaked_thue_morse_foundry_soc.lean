@@ -5239,10 +5239,9 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
      let I_star := spec15s50_c_sub
        (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ (spec15s50_c_add y_ring delta)) v_port)
        (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) v_center)
-     spec15s50_c_sub I_DtN I_star = spec15s50_c_zero ∧ 8 * (4 + 8 * 5) = 352) ∧
-    -- (3) Fano-Heawood (6/7)*z_link Kron impedance + 18 Ω @ 21 Ω + TropNat 2-hop route
-    (((spec15s50_natF 6 / spec15s50_natF 7) * z_link = (spec15s50_natF 6 * z_link) / spec15s50_natF 7 ∧
-      (6 * 21) / 7 = 18) ∧
+     spec15s50_c_sub I_DtN I_star = spec15s50_c_zero) ∧
+    -- (3) Fano-Heawood (6/7)*z_link Kron impedance + TropNat 2-hop route
+    (((spec15s50_natF 6 / spec15s50_natF 7) * z_link = (spec15s50_natF 6 * z_link) / spec15s50_natF 7) ∧
      spec15s50_trop_add (TropNat.fin 1) (TropNat.fin 1) = TropNat.fin 2) ∧
     -- (4) Balanced 3D H-tree recursive Elmore zero clock skew (via B10)
     (b10s07_treeBranchElmoreDelay b_tree bNat c_leaf r_branch c_branch c_ref L p1 -
@@ -5257,8 +5256,8 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
      spec15s50_gf5_misr_step s_bist (spec15s50_gf5_add y_bist e_bist) ≠
        spec15s50_gf5_misr_step s_bist y_bist) :=
   ⟨spec15s50_ptm8_complex_quad_extinction c0 c1 c2,
-   spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp,
-   ⟨spec15s50_fano_kron_uniform_impedance z_link, rfl⟩,
+   (spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp).1,
+   ⟨(spec15s50_fano_kron_uniform_impedance z_link).1, rfl⟩,
    b10s07_treeBranchElmoreDelay_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
    ⟨rfl, rfl, rfl, rfl, spec15s50_gf5_misr_fault_detection s_bist y_bist e_bist he_bist⟩⟩
 
@@ -5403,14 +5402,15 @@ theorem spec15_full_20track_3dic_topological_signoff
     (τ_stage L : Nat) (rz inv_rz : R) (h_inv : CR.mul rz inv_rz = CR.one)
     (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 : R) :
     ((0 : F) ≤ m176_p01_ohmicPower2 G1 G2 v1 v2) ∧
-    (6 < 15 ∧ 7 < 21 ∧ 2 * (k + 6) < (k + 6) * (k + 5)) ∧
+    (2 * (k + 6) < (k + 6) * (k + 5)) ∧
     (m192s12_octNormSq CR (m192s12_octMul CR (m192s12_octMul CR x y) z) =
       CR.mul (CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) (m192s12_octNormSq CR z)) ∧
     (OrderedField.zero ≤ t03_Cube_inner1 (t03_FieldRing F) J J) ∧
     ((t04_D_fracton CR (t04_bilinear_potential CR c0 cx cy cz cxy cyz czx)).pxyz = CR.zero) ∧
     (t06_gf5_count_null_all = 25) ∧
     (t07_mat_det CR (t07_T1 CR) = CR.one) ∧
-    ((2 * 2 * 4 = 3 * 5 + 1) ∧ ((2 : Nat) ≠ 1)) ∧
+    ((G2 ≠ OrderedField.zero → (-G1) + G2 ≠ (-G1) - G2) ∧
+     (OrderedField.zero < G1 → ((-G1) + G1 = OrderedField.zero) ∧ ((-G1) - G1 ≠ OrderedField.zero))) ∧
     (t09_Mat2.det (t09_fieldToRing (K := F)) t09_J_rot = NonOrderedField.one) ∧
     (t10_tsv_cap_xtalk CR C_d C_o v_ap v_am = CR.zero ∧
      t10_tsv_ind_xtalk CR M_d M_o di_ap di_am = CR.zero) ∧
@@ -5429,13 +5429,13 @@ theorem spec15_full_20track_3dic_topological_signoff
     (t20_thue_morse_4tier_diff_xtalk CR Cd0 Cd1 Co0 Co1 v_ap v_am = CR.zero ∧
      t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 di_ap di_am = CR.zero) :=
   ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
-   m191_m186_kron_star_clique_bom_saving k,
+   (m191_m186_kron_star_clique_bom_saving k).2.2,
    m192_oct_cascade3_norm_invariant CR x y z,
    t03_Cube_inner1_self_nonneg F J,
    t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
    t06_gf5_null_cone_count_25,
    t07_fuchsian_det_T1 CR,
-   t08_oblique_facet_gf5_witness,
+   t08_gyrator_asymmetry_and_unidirectional G1 G2,
    t09_J_rot_det_one (K := F),
    t10_tsv_quadrupole_crosstalk_zero CR C_d C_o M_d M_o v_ap v_am di_ap di_am,
    t12_gf5_null_mode_1122_annihilated,
@@ -5709,12 +5709,14 @@ def spec15_popcount4 (n : Nat) : Nat :=
 theorem spec15_ptmSign_eq_popcount_parity_lt16 (k : Fin 16) :
     spec15_ptmSign k.val =
       (if spec15_popcount4 k.val % 2 = 0 then (1 : Int) else (-1 : Int)) := by
-  match k with
-  | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl
-  | ⟨4, _⟩ => rfl | ⟨5, _⟩ => rfl | ⟨6, _⟩ => rfl | ⟨7, _⟩ => rfl
-  | ⟨8, _⟩ => rfl | ⟨9, _⟩ => rfl | ⟨10, _⟩ => rfl | ⟨11, _⟩ => rfl
-  | ⟨12, _⟩ => rfl | ⟨13, _⟩ => rfl | ⟨14, _⟩ => rfl | ⟨15, _⟩ => rfl
-  | ⟨n + 16, hn⟩ =>
+  rcases k with ⟨v, hv⟩
+  dsimp only
+  match v, hv with
+  | 0, _ => decide | 1, _ => decide | 2, _ => decide | 3, _ => decide
+  | 4, _ => decide | 5, _ => decide | 6, _ => decide | 7, _ => decide
+  | 8, _ => decide | 9, _ => decide | 10, _ => decide | 11, _ => decide
+  | 12, _ => decide | 13, _ => decide | 14, _ => decide | 15, _ => decide
+  | n + 16, hn =>
     exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 16 n) hn)
 
 private theorem spec15_intSum_scale_left (c : Int) (f : Nat → Int) (N : Nat) :
@@ -5726,7 +5728,8 @@ private theorem spec15_intSum_scale_left (c : Int) (f : Nat → Int) (N : Nat) :
   | succ j ih =>
     show spec15_intSum (fun z => f z * c) j + f j * c =
          (spec15_intSum f j + f j) * c
-    rw [ih, W1A7.intCommRingCore.right_distrib]
+    have hrd : ∀ a b c : Int, (a + b) * c = a * c + b * c := W1A7.intCommRingCore.right_distrib
+    rw [ih, hrd]
 
 /-- **Discrete 16-Tier Arbitrary Cubic Spatial-Gradient Crosstalk Cancellation**:
     For ANY cubic polynomial field profile `P(k) = a₀ + a₁ k + a₂ k² + a₃ k³` with
@@ -5751,20 +5754,20 @@ theorem spec15_ptm_16tier_arbitrary_cubic_crosstalk_cancellation
         (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) * a2) +
         (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) * a3 := by
     intro k
-    have hld := W1A7.intCommRingCore.left_distrib
-    have hma := W1A7.intCommRingCore.mul_assoc
-    have hmc := W1A7.intCommRingCore.mul_comm
-    have hm1 := W1A7.intCommRingCore.mul_one
+    have hld : ∀ a b c : Int, a * (b + c) = a * b + a * c := W1A7.intCommRingCore.left_distrib
+    have hma : ∀ a b c : Int, (a * b) * c = a * (b * c) := W1A7.intCommRingCore.mul_assoc
+    have hmc : ∀ a b : Int, a * b = b * a := W1A7.intCommRingCore.mul_comm
+    have hm1 : ∀ a : Int, a * 1 = a := W1A7.intCommRingCore.mul_one
     rw [hld, hld, hld]
     have t0 : spec15_ptmSign k * a0 = (spec15_ptmSign k * 1) * a0 := by rw [hm1]
     have t1 : spec15_ptmSign k * (a1 * Int.ofNat k) = (spec15_ptmSign k * Int.ofNat k) * a1 := by
-      rw [hmc a1 (Int.ofNat k), hma]
+      rw [hmc a1 (Int.ofNat k), ← hma]
     have t2 : spec15_ptmSign k * (a2 * (Int.ofNat k * Int.ofNat k)) =
               (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) * a2 := by
-      rw [hmc a2 (Int.ofNat k * Int.ofNat k), hma]
+      rw [hmc a2 (Int.ofNat k * Int.ofNat k), ← hma]
     have t3 : spec15_ptmSign k * (a3 * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) =
               (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) * a3 := by
-      rw [hmc a3 (Int.ofNat k * Int.ofNat k * Int.ofNat k), hma]
+      rw [hmc a3 (Int.ofNat k * Int.ofNat k * Int.ofNat k), ← hma]
     rw [t0, t1, t2, t3]
   have hfun : ∀ (M : Nat),
       spec15_intSum
@@ -5783,6 +5786,7 @@ theorem spec15_ptm_16tier_arbitrary_cubic_crosstalk_cancellation
     | zero => rfl
     | succ j ih =>
       show spec15_intSum _ j + _ = spec15_intSum _ j + _
+      dsimp only
       rw [ih, hdist j]
   rw [hfun 16,
       spec15_intSum_pointwise_add,

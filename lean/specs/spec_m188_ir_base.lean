@@ -229,7 +229,7 @@ structure NetlistCellIr where
   inPorts : Nat
   outPorts : Nat
   xCol : Nat
-  deriving Repr, DecidableEq
+  deriving DecidableEq
 
 /-- Topology-preserving directed port-to-port net edge `(srcCell, dstCell)` with span `[xLo, xHi]`. -/
 structure NetlistEdgeIr where
@@ -237,7 +237,7 @@ structure NetlistEdgeIr where
   dstCell : Nat
   xLo : Nat
   xHi : Nat
-  deriving Repr, DecidableEq
+  deriving DecidableEq
 
 /-- Topology-preserving compiled netlist IR generated directly from `HwGraphIr`. -/
 structure CompiledNetlistIr where
@@ -247,7 +247,7 @@ structure CompiledNetlistIr where
   nextCol : Nat
   entryCell : Option Nat
   exitCell : Option Nat
-  deriving Repr, DecidableEq
+  deriving DecidableEq
 
 /-- Recursively lower a `HwGraphIr` AST into an explicit cell/edge netlist preserving
     sequential composition edges, parallel branches, and feedback back-edge spans. -/

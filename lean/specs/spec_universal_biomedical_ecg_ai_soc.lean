@@ -453,7 +453,7 @@ theorem spec_universal_biomedical_ecg_ai_soc_power_budget
     (P_harvest P_inamp P_adc P_mvm : F)
     (hSuff : P_inamp + P_adc + P_mvm ≤ P_harvest) :
     ((0 : F) ≤ P_harvest - (P_inamp + P_adc + P_mvm)) ∧
-    ((150 : Nat) + 80 + 620 ≤ 1200) := by
+    ((150 : Nat) + 80 + 620 ≤ spec_universal_biomedical_ecg_ai_soc.envelope.p_thermal_max_mw * 1000) := by
   have hMargin : (0 : F) ≤ P_harvest - (P_inamp + P_adc + P_mvm) := by
     cases (le_iff_lt_or_eq (P_inamp + P_adc + P_mvm) P_harvest).mp hSuff with
     | inl hlt =>

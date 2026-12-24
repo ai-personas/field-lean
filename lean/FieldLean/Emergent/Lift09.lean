@@ -85,7 +85,7 @@ private theorem lift09_finSum_mul_left {R : Type u} (C : m177_CommRingCore R)
     (a : R) (n : Nat) (f : Fin n → R) :
     C.mul a (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul a (f i)) := by
   induction n with
-  | zero => exact lift01_cr_mul_zero C a
+  | zero => exact AlgebraStd.Ring.mul_zero C a
   | succ k ih =>
     change C.mul a (C.add (univRingFinSum C k (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
                           (f ⟨k, Nat.lt_succ_self k⟩)) =
@@ -104,13 +104,13 @@ private theorem lift09_finSum_comm {R : Type u} (C : m177_CommRingCore R)
     univRingFinSum C m (fun i => univRingFinSum C n (fun j => f i j)) =
       univRingFinSum C n (fun j => univRingFinSum C m (fun i => f i j)) := by
   induction m with
-  | zero => exact (lift01_finSum_zero C n).symm
+  | zero => exact (lift_finSum_zero C n).symm
   | succ k ih =>
     change C.add (univRingFinSum C k (fun i => univRingFinSum C n (fun j => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j)))
       (univRingFinSum C n (fun j => f ⟨k, Nat.lt_succ_self k⟩ j)) =
       univRingFinSum C n (fun j => C.add (univRingFinSum C k (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))
                                          (f ⟨k, Nat.lt_succ_self k⟩ j))
-    rw [ih, lift01_finSum_add]
+    rw [ih, lift_finSum_add]
 
 private theorem lift09_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) (k : Fin n) (f : Fin n → R) :
@@ -133,7 +133,7 @@ private theorem lift09_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R)
             have hlt : i.val < m := i.isLt
             rw [heq, ← hm] at hlt
             exact Nat.lt_irrefl m hlt
-          rw [if_neg hne])).trans (lift01_finSum_zero C m)
+          rw [if_neg hne])).trans (lift_finSum_zero C m)
       rw [h0, C.zero_add, hk_eq]
     | isFalse hm =>
       rw [if_neg hm, C.add_zero]
@@ -316,12 +316,12 @@ theorem lift09_peltier_first_law_nonordered
     have h_bal_eq :
         S.alpha_S * S.T_amb * I - S.alpha_S * S.T_plate * I = (S.R_int + S.R_load) * I * I := by
       calc S.alpha_S * S.T_amb * I - S.alpha_S * S.T_plate * I
-        _ = (S.alpha_S * S.T_amb - S.alpha_S * S.T_plate) * I := (lift01_cr_sub_mul C _ _ _).symm
+        _ = (S.alpha_S * S.T_amb - S.alpha_S * S.T_plate) * I := (AlgebraStd.SharedLemmas.cr_sub_mul C _ _ _).symm
         _ = (S.alpha_S * (S.T_amb - S.T_plate)) * I := by
             rw [NonOrderedField.sub_def S.T_amb S.T_plate, NonOrderedField.sub_def,
                 NonOrderedField.left_distrib]
             congr 1; congr 1
-            exact (lift01_cr_mul_neg C S.alpha_S S.T_plate).symm
+            exact (AlgebraStd.Ring.mul_neg C S.alpha_S S.T_plate).symm
         _ = (S.R_int + S.R_load) * I * I := by rw [h_kvl]
     have h_expand : S.alpha_S * S.T_amb * I =
         S.alpha_S * S.T_plate * I + (S.R_int * I * I + S.R_load * I * I) := by
@@ -377,8 +377,8 @@ theorem lift09_squid_horizon_standstill_multi_carrier
     (PJ : lift09_SquidHorizonProfile (disc_ringJet2CommRingCore C)) :
     C.sub P.c_horizon P.v_h = C.zero ∧
     (disc_ringJet2CommRingCore C).sub PJ.c_horizon PJ.v_h = disc_ringJet2Zero C :=
-  ⟨by rw [P.h_horizon_match]; exact lift01_cr_sub_self C P.v_h,
-   by rw [PJ.h_horizon_match]; exact lift01_cr_sub_self (disc_ringJet2CommRingCore C) PJ.v_h⟩
+  ⟨by rw [P.h_horizon_match]; exact AlgebraStd.SharedLemmas.cr_sub_self C P.v_h,
+   by rw [PJ.h_horizon_match]; exact AlgebraStd.SharedLemmas.cr_sub_self (disc_ringJet2CommRingCore C) PJ.v_h⟩
 
 /-- Order-free hardware-protected `0–π` logical basis pair
     (`m79_ZeroPiLogicalPair.shift_involution`, `covariant_density`, `disjoint_support`). -/
@@ -420,8 +420,8 @@ theorem lift09_zero_pi_qubit_protection_ring
             apply lift09_finSum_congr
             intro x
             rw [lift09_mul_left_cancel_eq C (Q.psi0 x) (V_noise x) (Q.psi1 x),
-                Q.disjoint_support x, lift01_cr_mul_zero]
-        _ = C.zero := lift01_finSum_zero C M
+                Q.disjoint_support x, AlgebraStd.Ring.mul_zero]
+        _ = C.zero := lift_finSum_zero C M
     · unfold lift09_qubitMatrixElement
       calc univRingFinSum C M (fun x => C.mul (Q.psi1 x) (C.mul (V_noise x) (Q.psi0 x)))
         _ = univRingFinSum C M (fun _ => C.zero) := by
@@ -429,8 +429,8 @@ theorem lift09_zero_pi_qubit_protection_ring
             intro x
             rw [lift09_mul_left_cancel_eq C (Q.psi1 x) (V_noise x) (Q.psi0 x),
                 C.mul_comm (Q.psi1 x) (Q.psi0 x),
-                Q.disjoint_support x, lift01_cr_mul_zero]
-        _ = C.zero := lift01_finSum_zero C M
+                Q.disjoint_support x, AlgebraStd.Ring.mul_zero]
+        _ = C.zero := lift_finSum_zero C M
   have h_diag : ∀ V_sym : Fin M → R, (∀ x : Fin M, V_sym (Q.pi_shift x) = V_sym x) →
       C.sub (lift09_qubitMatrixElement C M Q.psi0 V_sym Q.psi0)
             (lift09_qubitMatrixElement C M Q.psi1 V_sym Q.psi1) = C.zero := by
@@ -450,7 +450,7 @@ theorem lift09_zero_pi_qubit_protection_ring
           C.mul (V_sym x) (lift09_sq C (Q.psi0 x)) := by
         rw [lift09_mul_left_cancel_eq]; rfl
       rw [h1, h0, Q.covariant_density x]
-    rw [h_eq]; exact lift01_cr_sub_self C _
+    rw [h_eq]; exact AlgebraStd.SharedLemmas.cr_sub_self C _
   exact ⟨h_off, h_diag⟩
 
 /-- Order-free Onsager nanopore (`m85_ValidOnsagerNanopore.reciprocity`). -/
@@ -487,8 +487,8 @@ theorem lift09_onsager_reciprocity_bilinear_ring
     rw [lift09_mul_left_cancel_eq, C.mul_comm dP1 (C.neg V2), ← lift09_mul_left_cancel_eq]
   have h4 : C.mul (C.neg V1) (C.mul cell.L_ep dP2) = C.mul dP2 (C.mul cell.L_ep (C.neg V1)) := by
     rw [lift09_mul_left_cancel_eq, C.mul_comm (C.neg V1) dP2, ← lift09_mul_left_cancel_eq]
-  rw [lift01_cr_add_add_add_comm, lift01_cr_add_add_add_comm, h1, h2, h3, h4]
-  exact lift01_cr_add_add_add_comm C _ _ _ _
+  rw [lift01_ring_add_add_add_comm, lift01_ring_add_add_add_comm, h1, h2, h3, h4]
+  exact lift01_ring_add_add_add_comm C _ _ _ _
 
 /-! ## Section 3: Group 2 — Cauer Transformer Duality & Partitioned Laplacian `DtN` (3 items) -/
 
@@ -520,8 +520,8 @@ theorem lift09_cauer_ideal_transformer_zero_dissipation_ring
   have hp0 : ∀ e : Fin E, C.add (C.mul (S.v_xfmr_pri e) (S.i_xfmr_pri e))
                                 (C.mul (S.v_xfmr_sec e) (S.i_xfmr_sec e)) = C.zero := by
     intro e
-    rw [S.h_xfmr_v e, S.h_xfmr_i e, lift01_cr_mul_neg, C.add_neg_cancel]
-  exact ⟨hp0, (lift09_finSum_congr C E hp0).trans (lift01_finSum_zero C E)⟩
+    rw [S.h_xfmr_v e, S.h_xfmr_i e, AlgebraStd.Ring.mul_neg, C.add_neg_cancel]
+  exact ⟨hp0, (lift09_finSum_congr C E hp0).trans (lift_finSum_zero C E)⟩
 
 /-- Order-free partitioned `(B, I)` Laplacian (`m100_ValidPartitionedLaplacian.sym_BB`, `sym_II`). -/
 structure lift09_PartitionedLaplacian (R : Type u) (B I : Nat) where
@@ -577,7 +577,7 @@ private theorem lift09_matMul_eye_left {R : Type u} (C : m177_CommRingCore R) {n
     | isTrue hk => rw [if_pos hk.symm, if_pos hk, C.one_mul]
     | isFalse hk =>
       rw [if_neg (fun h' => hk h'.symm), if_neg hk]
-      exact lift01_cr_zero_mul C (A k j)
+      exact AlgebraStd.Ring.zero_mul C (A k j)
   exact (lift09_finSum_congr C n h1).trans (lift09_finSum_ite_eq C n i (fun k => A k j))
 
 private theorem lift09_matMul_eye_right {R : Type u} (C : m177_CommRingCore R) {n : Nat}
@@ -591,7 +591,7 @@ private theorem lift09_matMul_eye_right {R : Type u} (C : m177_CommRingCore R) {
     | isTrue hk => rw [if_pos hk, if_pos hk, C.mul_one]
     | isFalse hk =>
       rw [if_neg hk, if_neg hk]
-      exact lift01_cr_mul_zero C (A i k)
+      exact AlgebraStd.Ring.mul_zero C (A i k)
   exact (lift09_finSum_congr C n h1).trans (lift09_finSum_ite_eq C n j (fun k => A i k))
 
 /-- **Theorem 7 (`m100_ValidPartitionedLaplacian.sym_BB`, `m100_ValidPartitionedLaplacian.sym_II`)**:
@@ -691,9 +691,9 @@ theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
       intro i
       calc univRingFinSum C I (fun k => C.mul (P.G_II i k) (univRingFinSum C B (fun b' => P.L_BI b' k)))
         _ = univRingFinSum C I (fun k => C.neg (C.mul (P.G_II i k) (univRingFinSum C I (fun j => P.L_II k j)))) :=
-            lift09_finSum_congr C I (fun k => by rw [h_lbi k, lift01_cr_mul_neg])
+            lift09_finSum_congr C I (fun k => by rw [h_lbi k, AlgebraStd.Ring.mul_neg])
         _ = C.neg (univRingFinSum C I (fun k => C.mul (P.G_II i k) (univRingFinSum C I (fun j => P.L_II k j)))) :=
-            lift01_finSum_neg C I _
+            lift_finSum_neg C I _
         _ = C.neg (univRingFinSum C I (fun j => lift09_matMul C P.G_II P.L_II i j)) := by
             apply congrArg C.neg
             calc univRingFinSum C I (fun k => C.mul (P.G_II i k) (univRingFinSum C I (fun j => P.L_II k j)))
@@ -715,7 +715,7 @@ theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
               _ = C.one := lift09_finSum_ite_eq C I i (fun _ => C.one)
     have h_row : univRingFinSum C B (fun b' => lift09_schurDtNMatrix C P b b') = C.zero := by
       unfold lift09_schurDtNMatrix
-      rw [lift01_finSum_sub]
+      rw [lift_finSum_sub]
       have h_schur_row :
           univRingFinSum C B (fun b' =>
             lift09_matMul C P.L_BI (lift09_matMul C P.G_II (lift09_transpose P.L_BI)) b b') =
@@ -738,12 +738,12 @@ theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
           _ = univRingFinSum C I (fun i => C.mul (P.L_BI b i) (C.neg C.one)) :=
               lift09_finSum_congr C I (fun i => congrArg (C.mul (P.L_BI b i)) (h_glbi i))
           _ = univRingFinSum C I (fun i => C.neg (P.L_BI b i)) :=
-              lift09_finSum_congr C I (fun i => by rw [lift01_cr_mul_neg, C.mul_one])
-          _ = C.neg (univRingFinSum C I (fun i => P.L_BI b i)) := lift01_finSum_neg C I _
-      rw [h_schur_row, lift09_sub_eq_add_neg, lift01_cr_neg_neg]
+              lift09_finSum_congr C I (fun i => by rw [AlgebraStd.Ring.mul_neg, C.mul_one])
+          _ = C.neg (univRingFinSum C I (fun i => P.L_BI b i)) := lift_finSum_neg C I _
+      rw [h_schur_row, lift09_sub_eq_add_neg, AlgebraStd.Ring.neg_neg]
       exact hP.null_B b
     unfold lift09_schurDtNOp lift09_matVec
-    rw [← lift09_finSum_mul_right, h_row, lift01_cr_zero_mul]
+    rw [← lift09_finSum_mul_right, h_row, AlgebraStd.Ring.zero_mul]
   exact ⟨hG_sym, hDtN_sym, hDtN_sa, h_null⟩
 
 /-! ## Section 4: Group 3 — Five Invented Cross-Module Topological/Quantum/Multi-Port Theorems -/
@@ -792,12 +792,12 @@ theorem lift09_m115_epr_jet2_zero_drift_trace
     rw [lift09_finSum_comm C M J]
     exact (lift09_finSum_congr C J (fun j =>
       (lift09_jet2_finSum_components C M (fun m => p m j)).2.1.symm.trans
-        (congrArg m186d_Jet2.d1 (h_unit j)))).trans (lift01_finSum_zero C J)
+        (congrArg m186d_Jet2.d1 (h_unit j)))).trans (lift_finSum_zero C J)
   have h2 : univRingFinSum C M (fun m => univRingFinSum C J (fun j => (p m j).d2)) = C.zero := by
     rw [lift09_finSum_comm C M J]
     exact (lift09_finSum_congr C J (fun j =>
       (lift09_jet2_finSum_components C M (fun m => p m j)).2.2.symm.trans
-        (congrArg m186d_Jet2.d2 (h_unit j)))).trans (lift01_finSum_zero C J)
+        (congrArg m186d_Jet2.d2 (h_unit j)))).trans (lift_finSum_zero C J)
   exact ⟨hv, h1, h2⟩
 
 /-- **Theorem 10 (`invented_m116_circulator_terminated_third_port_creates_ideal_two_port_isolator`)**:
@@ -821,12 +821,12 @@ theorem lift09_m116_circulator_isolator_and_jet2_mismatch_leakage
   dsimp only
   refine ⟨⟨rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
   · change C.mul C.zero a2_j.val = C.zero
-    exact lift01_cr_zero_mul C a2_j.val
+    exact AlgebraStd.Ring.zero_mul C a2_j.val
   · change C.add (C.mul C.zero a2_j.d1) (C.mul δ1 a2_j.val) = C.mul δ1 a2_j.val
-    rw [lift01_cr_zero_mul, C.zero_add]
+    rw [AlgebraStd.Ring.zero_mul, C.zero_add]
   · change C.add (C.add (C.mul C.zero a2_j.d2) (C.mul δ1 a2_j.d1)) (C.mul δ2 a2_j.val) =
       C.add (C.mul δ1 a2_j.d1) (C.mul δ2 a2_j.val)
-    rw [lift01_cr_zero_mul, C.zero_add]
+    rw [AlgebraStd.Ring.zero_mul, C.zero_add]
 
 /-- **Theorem 11 (`invented_m117_zero_dynamical_phase_purely_topological_braid_evolution`)**:
     Over ANY `m177_CommRingCore R` (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 GF5`),

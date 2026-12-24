@@ -2202,19 +2202,23 @@ theorem nat_lt_two_pow_bitLen (n : Nat) : n < 2 ^ natBitLen n :=
 theorem nat_le_two_pow_bitLen (n : Nat) : n ≤ 2 ^ natBitLen n :=
   Nat.le_of_lt (nat_lt_two_pow_bitLen n)
 
+private theorem cr_nat_mul_assoc : ∀ a b c : Nat, a * b * c = a * (b * c)
+  | _, _, 0 => rfl
+  | a, b, c + 1 => by
+    rw [Nat.mul_succ, Nat.mul_succ, cr_nat_mul_assoc a b c, Nat.mul_add]
+
 private theorem cr_two_pow_add : ∀ a b : Nat, 2 ^ (a + b) = 2 ^ a * 2 ^ b
   | a, 0 => by rw [Nat.add_zero, Nat.pow_zero, Nat.mul_one]
   | a, b + 1 => by
-    rw [Nat.add_succ, Nat.pow_succ, cr_two_pow_add a b, Nat.pow_succ, Nat.mul_assoc]
+    rw [Nat.add_succ, Nat.pow_succ, cr_two_pow_add a b, Nat.pow_succ, cr_nat_mul_assoc]
 
 private theorem cr_two_pow_le_two_pow {a b : Nat} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b := by
   induction h with
   | refl => exact Nat.le_refl _
-  | step _ ih =>
-    have hpos : 0 < 2 ^ _ := cr_nat_two_pow_pos _
-    calc 2 ^ a ≤ 2 ^ _ := ih
-      _ = 2 ^ _ * 1 := (Nat.mul_one _).symm
-      _ ≤ 2 ^ _ * 2 := Nat.mul_le_mul_left _ (by decide)
+  | @step m _ ih =>
+    calc 2 ^ a ≤ 2 ^ m := ih
+      _ = 2 ^ m * 1 := (Nat.mul_one _).symm
+      _ ≤ 2 ^ m * 2 := Nat.mul_le_mul_left (2 ^ m) (Nat.le_succ 1)
 
 private theorem cr_two_mul_sq_le_two_pow (Bn : Nat) :
     2 * Bn * Bn ≤ 2 ^ (2 * natBitLen Bn + 1) := by
@@ -2222,9 +2226,9 @@ private theorem cr_two_mul_sq_le_two_pow (Bn : Nat) :
   have hB : Bn ≤ 2 ^ L := nat_le_two_pow_bitLen Bn
   have hsq : Bn * Bn ≤ 2 ^ L * 2 ^ L := Nat.mul_le_mul hB hB
   have hpow : 2 ^ (2 * L + 1) = 2 * (2 ^ L * 2 ^ L) := by
-    have h2L : 2 * L = L + L := Nat.two_mul L
+    have h2L : 2 * L = L + L := by rw [Nat.succ_mul, Nat.one_mul]
     rw [h2L, Nat.pow_succ, cr_two_pow_add L L, Nat.mul_comm _ 2]
-  rw [hpow, Nat.mul_assoc]
+  rw [hpow, cr_nat_mul_assoc]
   exact Nat.mul_le_mul_left 2 hsq
 
 /-- Logarithmic bisection step count: `2 * ⌈log₂(sqrtBn x + 1)⌉ + 1 + (3 * n + 3)` steps,
@@ -2233,7 +2237,7 @@ def sqrtStepsFast (x : CauchyReal) (n : Nat) : Nat :=
   2 * natBitLen (sqrtBn x) + 1 + (3 * n + 2 + 1)
 
 private theorem bisect_sq_error_fast (t B : FieldLeanRat) (Bn : Nat)
-    (hB_eq : B = ratNatCast Bn) (hBn_pos : 0 < Bn)
+    (hB_eq : B = ratNatCast Bn)
     (ht_nn : 0 ≤ t) (ht_le : t ≤ B * B) (n : Nat) :
     ratAbs ((bisect t 0 B (2 * natBitLen Bn + 1 + (n + 1))).1 *
             (bisect t 0 B (2 * natBitLen Bn + 1 + (n + 1))).1 - t) ≤ invSucc n := by
@@ -2283,8 +2287,7 @@ private theorem bisect_sq_error_fast (t B : FieldLeanRat) (Bn : Nat)
     calc ratNatCast Bn * (2 * ratNatCast Bn)
       _ = (2 * ratNatCast Bn) * ratNatCast Bn := mul_comm _ _
   have hpow_n_ge : n + 1 ≤ 2 ^ (n + 1) :=
-    Nat.le_trans (Nat.le_succ (n + 1)) (Nat.le_of_lt (by
-      exact Nat.lt_of_lt_of_le (Nat.lt_succ_self (n + 1)) (cr_nat_le_two_pow (n + 1))))
+    Nat.le_trans (Nat.le_succ (n + 1)) (cr_nat_le_two_pow (n + 1))
   have hinv_n : inv (ratNatCast (2 ^ (n + 1))) ≤ invSucc n := by
     rw [invSucc_eq_inv]
     exact cr_inv_le_inv (ratNatCast_pos n) (ratNatCast_le_mono hpow_n_ge)
@@ -2310,7 +2313,7 @@ private theorem bisect_sq_error_fast (t B : FieldLeanRat) (Bn : Nat)
     _ = (ratNatCast (2 * Bn * Bn) * inv (ratNatCast (2 ^ P))) *
           inv (ratNatCast (2 ^ (n + 1))) := by
         rw [h2BB_eq, show m = P + (n + 1) from rfl, cr_two_pow_add P (n + 1),
-            ratNatCast_mul, cr_inv_mul_inv hpow_P_ne hpow_n_ne, mul_assoc]
+            ratNatCast_mul (2 ^ P) (2 ^ (n + 1)), cr_inv_mul_inv hpow_P_ne hpow_n_ne, ← mul_assoc]
     _ ≤ 1 * inv (ratNatCast (2 ^ (n + 1))) :=
         cr_mul_le_mul_of_nonneg_right hcancel_P h_inv_n_nn
     _ = inv (ratNatCast (2 ^ (n + 1))) := one_mul _
@@ -2324,7 +2327,6 @@ def realSqrtFast (x : CauchyReal) (_hx : realZero ≤ᵣ x) : CauchyReal where
   cauchy := fun k p q hp hq => by
     let Bn := sqrtBn x
     let j := 3 * (k + 1) * (k + 1) - 1
-    have hBn_pos : 0 < Bn := Nat.succ_pos _
     have hp_j : j ≤ 3 * p + 2 :=
       Nat.le_trans (Nat.le_trans (le_natMax_left j _) hp)
         (Nat.le_trans (by rw [Nat.mul_comm 3 p]; exact Nat.le_mul_of_pos_right p (Nat.succ_pos 2))
@@ -2335,9 +2337,9 @@ def realSqrtFast (x : CauchyReal) (_hx : realZero ≤ᵣ x) : CauchyReal where
                       (Nat.le_add_right _ 2))
     have hp_mod : x.mod j ≤ sqrtIdx x p := monoMod_ge x.mod hp_j
     have hq_mod : x.mod j ≤ sqrtIdx x q := monoMod_ge x.mod hq_j
-    have hsq_p := bisect_sq_error_fast (sqrtTarget x p) (ratNatCast Bn) Bn rfl hBn_pos
+    have hsq_p := bisect_sq_error_fast (sqrtTarget x p) (ratNatCast Bn) Bn rfl
                     (le_ratMax_left 0 _) (sqrtTarget_le_sq x p) (3 * p + 2)
-    have hsq_q := bisect_sq_error_fast (sqrtTarget x q) (ratNatCast Bn) Bn rfl hBn_pos
+    have hsq_q := bisect_sq_error_fast (sqrtTarget x q) (ratNatCast Bn) Bn rfl
                     (le_ratMax_left 0 _) (sqrtTarget_le_sq x q) (3 * q + 2)
     have htpq : ratAbs (sqrtTarget x p - sqrtTarget x q) ≤ invSucc j :=
       sqrtIdx_diff_le x p q j hp_mod hq_mod
@@ -2401,7 +2403,7 @@ theorem realSqrtFast_mul_self (x : CauchyReal) (hx : realZero ≤ᵣ x) :
   have hn_neg : Nneg ≤ n := Nat.le_trans (le_natMax3_2 _ _ _) hn
   have hn_mod : x.mod (3 * k + 2) ≤ n := Nat.le_trans (le_natMax3_3 _ _ _) hn
   have hsq := bisect_sq_error_fast (sqrtTarget x n) (ratNatCast (sqrtBn x)) (sqrtBn x) rfl
-                (Nat.succ_pos _) (le_ratMax_left 0 _) (sqrtTarget_le_sq x n) (3 * n + 2)
+                (le_ratMax_left 0 _) (sqrtTarget_le_sq x n) (3 * n + 2)
   have hsq' : ratAbs ((realSqrtFast x hx).seq n * (realSqrtFast x hx).seq n - sqrtTarget x n) ≤
       invSucc (3 * k + 2) :=
     cr_le_trans hsq (invSucc_le_invSucc (Nat.le_trans hn_k
@@ -2458,7 +2460,7 @@ theorem realSqrtFast_equiv_realSqrt (x : CauchyReal) (hx : realZero ≤ᵣ x) :
       (Nat.le_trans (by rw [Nat.mul_comm 3 n]; exact Nat.le_mul_of_pos_right n (Nat.succ_pos 2))
                     (Nat.le_add_right _ 2))
   have hsq_fast := bisect_sq_error_fast (sqrtTarget x n) (ratNatCast (sqrtBn x)) (sqrtBn x) rfl
-                     (Nat.succ_pos _) (le_ratMax_left 0 _) (sqrtTarget_le_sq x n) (3 * n + 2)
+                     (le_ratMax_left 0 _) (sqrtTarget_le_sq x n) (3 * n + 2)
   have hsq_slow := bisect_sq_error (sqrtTarget x n) (ratNatCast (sqrtBn x)) (sqrtBn x) rfl
                      (Nat.succ_pos _) (le_ratMax_left 0 _) (sqrtTarget_le_sq x n) (3 * n + 2)
   have hj_eq : invSucc (2 * j + 1) + invSucc (2 * j + 1) = invSucc j := invSucc_add_invSucc_eq j

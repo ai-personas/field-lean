@@ -6716,7 +6716,7 @@ theorem cosDoubleAngle_sub_eq {F : Type u} [OrderedField F] (c₁ c₂ : F) :
   have h1 : (2 * (c₁ * c₁) - 1) - (2 * (c₂ * c₂) - 1) = 2 * (c₁ * c₁ - c₂ * c₂) := by
     rw [sub_eq_add_neg (2 * (c₁ * c₁)), sub_eq_add_neg (2 * (c₂ * c₂)),
         sub_eq_add_neg (2 * (c₁ * c₁) + -1), neg_add, neg_neg,
-        add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg, mul_sub]
+        add_add_add_comm, neg_add_cancel, add_zero, ← sub_eq_add_neg, mul_sub]
   have h2 : c₁ * c₁ - c₂ * c₂ = (c₁ - c₂) * (c₁ + c₂) := by
     rw [sub_mul, mul_add, mul_add, mul_comm c₂ c₁,
         sub_eq_add_neg (c₁ * c₁ + c₁ * c₂), neg_add,
@@ -6732,8 +6732,8 @@ theorem sinDoubleAngle_sub_eq {F : Type u} [OrderedField F] (s₁ c₁ s₂ c₂
   rw [← mul_sub]
   congr 1
   rw [sub_mul, mul_sub,
-      sub_eq_add_neg (s₁ * c₁), sub_eq_add_neg (s₂ * c₁),
-      add_assoc, ← add_assoc (-(s₂ * c₁)), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+      sub_eq_add_neg (s₁ * c₁) (s₂ * c₁), sub_eq_add_neg (s₂ * c₁) (s₂ * c₂),
+      add_assoc (s₁ * c₁), ← add_assoc (-(s₂ * c₁)), neg_add_cancel, zero_add, ← sub_eq_add_neg]
 
 /-- Pythagorean identity is preserved identically by double-angle steps:
     if `c² + s² = 1`, then `(cosDoubleAngle c)² + (sinDoubleAngle s c)² = 1`. -/
@@ -6741,22 +6741,25 @@ theorem pythagorean_preserved_by_doubleAngle {F : Type u} [OrderedField F] {c s 
     (h : c * c + s * s = 1) :
     cosDoubleAngle c * cosDoubleAngle c + sinDoubleAngle s c * sinDoubleAngle s c = 1 := by
   unfold cosDoubleAngle sinDoubleAngle
-  have h2 : (2 : F) = 1 + 1 := two_eq_one_add_one
+  have h2 : (2 : F) = 1 + 1 := rfl
+  have h4_eq : (4 : F) = (2 : F) * (2 : F) := by
+    change (2 : F) + 2 = 2 * (1 + 1)
+    rw [mul_add, mul_one]
   have hsq_s : s * s = 1 - c * c := by
     have ht := congrArg (fun t => t - c * c) h
     dsimp only at ht
-    rwa [add_comm (c * c) (s * s), sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero,
-         ← sub_eq_add_neg] at ht
+    rwa [add_comm (c * c) (s * s), sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero] at ht
   have hcos : (2 * (c * c) - 1) * (2 * (c * c) - 1) =
       4 * (c * c) * (c * c) - 4 * (c * c) + 1 := by
-    rw [show (4 : F) = 2 * 2 by rw [h2]; rfl]
-    rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one]
-    rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
+    rw [h4_eq, sub_mul, mul_sub, mul_sub, one_mul, mul_one, mul_one]
+    rw [sub_eq_add_neg (2 * (c * c) * (2 * (c * c))), sub_eq_add_neg (2 * (c * c) * (2 * (c * c)) + _),
+        sub_eq_add_neg (2 * (c * c)) 1, neg_add, neg_neg]
     have h4 : (2 * (c * c)) * (2 * (c * c)) = (2 * 2) * (c * c) * (c * c) := by
-      rw [mul_assoc 2, mul_comm (c * c) (2 * (c * c)), ← mul_assoc (2 * (c * c)) 2,
-          mul_comm (2 * (c * c)) 2, ← mul_assoc 2 2, mul_assoc (2 * 2)]
+      rw [mul_assoc 2, ← mul_assoc (c * c) 2 (c * c), mul_comm (c * c) 2,
+          mul_assoc 2 (c * c) (c * c), ← mul_assoc 2 2, ← mul_assoc (2 * 2)]
     have h22 : 2 * (c * c) + 2 * (c * c) = (2 * 2) * (c * c) := by
-      rw [← add_mul, ← mul_add, h2, mul_add, mul_one, mul_add, mul_one]
+      rw [← add_mul]
+      exact congrArg (fun k => k * (c * c)) h4_eq
     calc (2 * (c * c)) * (2 * (c * c)) + -(2 * (c * c)) + (-(2 * (c * c)) + 1)
       _ = (2 * (c * c)) * (2 * (c * c)) + (-(2 * (c * c)) + -(2 * (c * c))) + 1 := by
             rw [← add_assoc, ← add_assoc]
@@ -6765,26 +6768,28 @@ theorem pythagorean_preserved_by_doubleAngle {F : Type u} [OrderedField F] {c s 
       _ = (2 * 2) * (c * c) * (c * c) - (2 * 2) * (c * c) + 1 := by
             rw [← sub_eq_add_neg]
   have hsin : (2 * (s * c)) * (2 * (s * c)) = 4 * (c * c) - 4 * (c * c) * (c * c) := by
-    rw [show (4 : F) = 2 * 2 by rw [h2]; rfl]
+    rw [h4_eq]
     calc (2 * (s * c)) * (2 * (s * c))
       _ = (2 * 2) * ((s * c) * (s * c)) := by
-            rw [mul_assoc 2, mul_comm (s * c) (2 * (s * c)), ← mul_assoc (s * c) 2,
-                mul_comm (s * c) 2, ← mul_assoc 2 2]
+            rw [mul_assoc 2, ← mul_assoc (s * c) 2 (s * c), mul_comm (s * c) 2,
+                mul_assoc 2 (s * c) (s * c), ← mul_assoc 2 2]
       _ = (2 * 2) * ((s * s) * (c * c)) := by
             congr 1
-            rw [mul_assoc s c, mul_comm c (s * c), ← mul_assoc s c c,
-                mul_comm c c, ← mul_assoc s (s * c), mul_assoc (s * s)]
+            rw [mul_assoc s c (s * c), ← mul_assoc c s c, mul_comm c s,
+                mul_assoc s c c, ← mul_assoc s s (c * c)]
       _ = (2 * 2) * ((1 - c * c) * (c * c)) := by rw [hsq_s]
       _ = (2 * 2) * (c * c - (c * c) * (c * c)) := by rw [sub_mul, one_mul]
-      _ = (2 * 2) * (c * c) - (2 * 2) * (c * c) * (c * c) := by rw [mul_sub, mul_assoc]
+      _ = (2 * 2) * (c * c) - (2 * 2) * (c * c) * (c * c) := by
+            rw [mul_sub, ← mul_assoc (2 * 2) (c * c) (c * c)]
   rw [hcos, hsin]
-  set A : F := 4 * (c * c) * (c * c)
-  set B : F := 4 * (c * c)
+  let A : F := 4 * (c * c) * (c * c)
+  let B : F := 4 * (c * c)
+  change A - B + 1 + (B - A) = 1
   rw [sub_eq_add_neg A B, sub_eq_add_neg B A]
   calc A + -B + 1 + (B + -A)
     _ = (A + -A) + (-B + B) + 1 := by
           rw [add_assoc (A + -B) 1 (B + -A), add_comm 1 (B + -A),
-              ← add_assoc (A + -B), add_add_add_comm]
+              ← add_assoc (A + -B), add_comm B (-A), add_add_add_comm]
     _ = 0 + 0 + 1 := by rw [add_neg_cancel, neg_add_cancel]
     _ = 1 := by rw [add_zero, zero_add]
 
@@ -6795,22 +6800,24 @@ theorem cosDoubleAngle_abs_err {c₁ c₂ M ε : FieldLeanRat}
     (hc₁ : ratAbs c₁ ≤ M) (hc₂ : ratAbs c₂ ≤ M) (hε : ratAbs (c₁ - c₂) ≤ ε) :
     ratAbs (cosDoubleAngle c₁ - cosDoubleAngle c₂) ≤ 4 * M * ε := by
   have h2_nn : (0 : FieldLeanRat) ≤ 2 := le_of_lt two_pos
-  have hM_nn : (0 : FieldLeanRat) ≤ M := ct_le_trans (ratAbs_nonneg c₁) hc₁
+  have h2_eq : (2 : FieldLeanRat) = 1 + 1 := rfl
+  have h4_eq : (4 : FieldLeanRat) = 2 * 2 := by
+    change (2 : FieldLeanRat) + 2 = 2 * (1 + 1)
+    rw [mul_add, mul_one]
   have hsum : ratAbs (c₁ + c₂) ≤ 2 * M := by
     have ht := ct_le_trans (ratAbs_add_le c₁ c₂) (ct_add_le_add hc₁ hc₂)
-    rwa [show M + M = 2 * M by rw [ct_two_eq_one_add_one, add_mul, one_mul]] at ht
+    rwa [show M + M = 2 * M by rw [h2_eq, add_mul, one_mul]] at ht
   rw [cosDoubleAngle_sub_eq, ratAbs_mul, ratAbs_mul, ratAbs_of_nonneg h2_nn]
   have hstep1 : ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂) ≤ ε * (2 * M) :=
-    ct_mul_le_mul hε hsum (ratAbs_nonneg _) (ct_le_trans (ratAbs_nonneg _) hε)
+    ct_mul_le_mul_nonneg (ratAbs_nonneg _) (ratAbs_nonneg _) hε hsum
   have hstep2 : 2 * (ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)) ≤ 2 * (ε * (2 * M)) :=
-    ct_mul_le_mul_nonneg_left hstep1 h2_nn
-  rw [mul_assoc]
+    ct_mul_le_mul_of_nonneg_left hstep1 h2_nn
   calc 2 * ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)
     _ = 2 * (ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)) := mul_assoc _ _ _
     _ ≤ 2 * (ε * (2 * M)) := hstep2
     _ = (2 * 2) * M * ε := by
           rw [mul_comm ε (2 * M), ← mul_assoc 2 (2 * M), ← mul_assoc 2 2]
-    _ = 4 * M * ε := by rfl
+    _ = 4 * M * ε := by rw [← h4_eq]
 
 /-- Concrete double-angle error bound for sine on `FieldLeanRat`:
     if `|c₁| ≤ M`, `|s₂| ≤ M`, `|s₁ - s₂| ≤ ε`, and `|c₁ - c₂| ≤ ε`, then
@@ -6820,22 +6827,24 @@ theorem sinDoubleAngle_abs_err {s₁ c₁ s₂ c₂ M ε : FieldLeanRat}
     (hs_err : ratAbs (s₁ - s₂) ≤ ε) (hc_err : ratAbs (c₁ - c₂) ≤ ε) :
     ratAbs (sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂) ≤ 4 * M * ε := by
   have h2_nn : (0 : FieldLeanRat) ≤ 2 := le_of_lt two_pos
-  have hM_nn : (0 : FieldLeanRat) ≤ M := ct_le_trans (ratAbs_nonneg c₁) hc₁
-  have hε_nn : (0 : FieldLeanRat) ≤ ε := ct_le_trans (ratAbs_nonneg _) hs_err
+  have h2_eq : (2 : FieldLeanRat) = 1 + 1 := rfl
+  have h4_eq : (4 : FieldLeanRat) = 2 * 2 := by
+    change (2 : FieldLeanRat) + 2 = 2 * (1 + 1)
+    rw [mul_add, mul_one]
   rw [sinDoubleAngle_sub_eq, ratAbs_mul, ratAbs_of_nonneg h2_nn]
   have ht1 : ratAbs ((s₁ - s₂) * c₁) ≤ ε * M := by
     rw [ratAbs_mul]
-    exact ct_mul_le_mul hs_err hc₁ (ratAbs_nonneg _) hM_nn
+    exact ct_mul_le_mul_nonneg (ratAbs_nonneg _) (ratAbs_nonneg _) hs_err hc₁
   have ht2 : ratAbs (s₂ * (c₁ - c₂)) ≤ M * ε := by
     rw [ratAbs_mul]
-    exact ct_mul_le_mul hs₂ hc_err (ratAbs_nonneg _) hε_nn
+    exact ct_mul_le_mul_nonneg (ratAbs_nonneg _) (ratAbs_nonneg _) hs₂ hc_err
   have hsum : ratAbs ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂)) ≤ 2 * M * ε := by
     have ht := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add ht1 ht2)
     rwa [mul_comm ε M, show M * ε + M * ε = 2 * M * ε by
-      rw [← add_mul, ct_two_eq_one_add_one, add_mul, one_mul]] at ht
+      rw [← add_mul, show M + M = 2 * M by rw [h2_eq, add_mul, one_mul]]] at ht
   calc 2 * ratAbs ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂))
-    _ ≤ 2 * (2 * M * ε) := ct_mul_le_mul_nonneg_left hsum h2_nn
-    _ = 4 * M * ε := by rw [← mul_assoc, ← mul_assoc]; rfl
+    _ ≤ 2 * (2 * M * ε) := ct_mul_le_mul_of_nonneg_left hsum h2_nn
+    _ = 4 * M * ε := by rw [← mul_assoc 2 (2 * M) ε, ← mul_assoc 2 2 M, ← h4_eq]
 
 /-- Range-folded rational cosine: scales `x` down by `2^halvings`, evaluates `cosTaylor`/`sinTaylor`
     of degree `deg`, and applies `halvings` double-angle steps. -/
@@ -6856,8 +6865,9 @@ private theorem trigRepeatDouble_one_zero :
     change trigDoubleStep (trigRepeatDouble (1, 0) m) = (1, 0)
     rw [trigRepeatDouble_one_zero m]
     unfold trigDoubleStep cosDoubleAngle sinDoubleAngle
+    have h2_eq : (2 : FieldLeanRat) = 1 + 1 := rfl
     have h1 : (2 : FieldLeanRat) * (1 * 1) - 1 = 1 := by
-      rw [mul_one, mul_one, ct_two_eq_one_add_one, sub_eq_add_neg, add_assoc,
+      rw [mul_one, mul_one, h2_eq, sub_eq_add_neg, add_assoc,
           add_neg_cancel, add_zero]
     have h2 : (2 : FieldLeanRat) * ((0 : FieldLeanRat) * 1) = 0 := by
       rw [zero_mul, mul_zero]
@@ -6866,6 +6876,7 @@ private theorem trigRepeatDouble_one_zero :
 theorem ratCosFast_zero (halvings deg : Nat) :
     ratCosFast 0 halvings deg = 1 := by
   unfold ratCosFast
+  dsimp only
   have hdiv : (0 : FieldLeanRat) / natCastF (2 ^ halvings) = 0 := by
     rw [div_eq_mul_inv, zero_mul]
   rw [hdiv, cosTaylor_zero, sinTaylor_zero, trigRepeatDouble_one_zero]
@@ -6873,6 +6884,7 @@ theorem ratCosFast_zero (halvings deg : Nat) :
 theorem ratSinFast_zero (halvings deg : Nat) :
     ratSinFast 0 halvings deg = 0 := by
   unfold ratSinFast
+  dsimp only
   have hdiv : (0 : FieldLeanRat) / natCastF (2 ^ halvings) = 0 := by
     rw [div_eq_mul_inv, zero_mul]
   rw [hdiv, cosTaylor_zero, sinTaylor_zero, trigRepeatDouble_one_zero]

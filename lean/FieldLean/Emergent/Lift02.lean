@@ -57,13 +57,13 @@ def lift02_ring_dCubic {R : Type u} (C : m177_CommRingCore R) (C0 alpha v0 v1 : 
 
 private theorem lift02_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
     {a b : R} (h : C.add a b = C.zero) : b = C.neg a := by
-  apply lift01_cr_add_left_cancel C (a := a)
+  apply AlgebraStd.Ring.add_left_cancel C (a := a)
   rw [h, C.add_neg_cancel a]
 
 private theorem lift02_sub_add_sub_comm {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
     C.add (C.sub a b) (C.sub c d) = C.sub (C.add a c) (C.add b d) := by
-  rw [C.sub_def a b, C.sub_def c d, lift01_cr_add_add_add_comm C, ← lift01_cr_neg_add C, ← C.sub_def]
+  rw [C.sub_def a b, C.sub_def c d, lift01_ring_add_add_add_comm C, ← AlgebraStd.Ring.neg_add C, ← C.sub_def]
 
 private theorem lift02_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.mul (C.neg a) (C.neg b) = C.mul a b :=
@@ -109,10 +109,10 @@ theorem lift02_ring_multiplicative_laws {R : Type u} (C : m177_CommRingCore R) :
     lift02_ring_sq C C.zero = C.zero ∧
     lift02_ring_sq C C.one = C.one :=
   ⟨C.mul_assoc, C.mul_comm, C.one_mul, C.mul_one, C.left_distrib,
-   lift01_cr_mul_zero C, lift01_cr_zero_mul C, lift01_cr_mul_neg C, lift01_cr_neg_mul C,
-   lift02_neg_mul_neg C, lift01_cr_mul_sub C, lift01_cr_sub_mul C,
+   AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_neg C, AlgebraStd.Ring.neg_mul C,
+   lift02_neg_mul_neg C, AlgebraStd.SharedLemmas.cr_mul_sub C, AlgebraStd.SharedLemmas.cr_sub_mul C,
    lift02_mul_mul_mul_comm C, lift02_four_term_expand C,
-   lift01_cr_mul_zero C C.zero, C.mul_one C.one⟩
+   AlgebraStd.Ring.mul_zero C C.zero, C.mul_one C.one⟩
 
 /-- Constructive decidable-branch laws lifting `mul_ite_zero` and `m40_ite_zero`
     to any `m177_CommRingCore R` with explicit `[Decidable p]` (zero `Classical`). -/
@@ -121,7 +121,7 @@ theorem lift02_ring_ite_laws {R : Type u} (C : m177_CommRingCore R)
     C.mul c (if p then x else C.zero) = (if p then C.mul c x else C.zero) ∧
     (if p then C.zero else C.zero) = C.zero := by
   cases inst with
-  | isFalse _ => exact ⟨lift01_cr_mul_zero C c, rfl⟩
+  | isFalse _ => exact ⟨AlgebraStd.Ring.mul_zero C c, rfl⟩
   | isTrue _  => exact ⟨rfl, rfl⟩
 
 /-- Ring-core lift of `qCubic_diff_factor`:
@@ -143,11 +143,11 @@ theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
             rw [← C.mul_assoc v0 v1 v1, C.mul_comm v0 v1, C.mul_assoc v1 v0 v1, C.mul_comm v0 v1]
           have m2 : C.mul v0 (C.mul v1 v0) = C.mul v1 (C.mul v0 v0) := by
             rw [← C.mul_assoc v0 v1 v0, C.mul_comm v0 v1, C.mul_assoc v1 v0 v0]
-          rw [m1, m2, lift01_cr_sub_add_sub_cancel C, lift01_cr_sub_add_sub_cancel C]
+          rw [m1, m2, lift01_ring_sub_add_sub_cancel C, lift01_ring_sub_add_sub_cancel C]
       _ = C.add (C.add (C.mul (C.sub v1 v0) (C.mul v1 v1))
                        (C.mul (C.sub v1 v0) (C.mul v1 v0)))
                 (C.mul (C.sub v1 v0) (C.mul v0 v0)) := by
-          rw [← lift01_cr_sub_mul C, ← lift01_cr_sub_mul C, ← lift01_cr_sub_mul C]
+          rw [← AlgebraStd.SharedLemmas.cr_sub_mul C, ← AlgebraStd.SharedLemmas.cr_sub_mul C, ← AlgebraStd.SharedLemmas.cr_sub_mul C]
       _ = C.mul (C.sub v1 v0) (C.add (C.add (C.mul v1 v1) (C.mul v1 v0)) (C.mul v0 v0)) := by
           rw [← C.left_distrib, ← C.left_distrib]
   calc C.sub (C.add (C.mul C0 v1) (C.mul alpha (C.mul v1 (C.mul v1 v1))))
@@ -159,7 +159,7 @@ theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
     _ = C.add (C.mul C0 (C.sub v1 v0))
               (C.mul alpha (C.mul (C.sub v1 v0)
                 (C.add (C.add (C.mul v1 v1) (C.mul v1 v0)) (C.mul v0 v0)))) := by
-        rw [← lift01_cr_mul_sub C, ← lift01_cr_mul_sub C, h_cube]
+        rw [← AlgebraStd.SharedLemmas.cr_mul_sub C, ← AlgebraStd.SharedLemmas.cr_mul_sub C, h_cube]
     _ = C.add (C.mul (C.sub v1 v0) C0)
               (C.mul (C.sub v1 v0)
                 (C.mul alpha (C.add (C.add (C.mul v1 v1) (C.mul v1 v0)) (C.mul v0 v0)))) := by
@@ -179,7 +179,7 @@ theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
      `m77_sq_one`, `m77_sq_zero`) over any `m177_CommRingCore R`. -/
 theorem lift02_ring_wave_sq_identities {R : Type u} (C : m177_CommRingCore R) :
     lift02_ring_sq C C.zero = C.zero ∧ lift02_ring_sq C C.one = C.one :=
-  ⟨lift01_cr_mul_zero C C.zero, C.mul_one C.one⟩
+  ⟨AlgebraStd.Ring.mul_zero C C.zero, C.mul_one C.one⟩
 
 /-! ### 2. Multi-Carrier Instantiations (`NonOrderedField K`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 GF5`) -/
 
@@ -424,7 +424,7 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
       have hd2 : C.add (C.add (C.mul x.val x.d2) (C.mul x.d1 x.d1)) (C.mul x.d2 x.val) = C.zero :=
         congrArg m186d_Jet2.d2 h
       have h0' : x.val = C.zero := h0
-      rw [h0', lift01_cr_mul_zero C, lift01_cr_zero_mul C, C.zero_add, C.add_zero] at hd2
+      rw [h0', AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero] at hd2
       exact ⟨h0, (hsq_iff x.d1).mp hd2⟩
     · intro ⟨h0, h1⟩
       cases x with
@@ -436,9 +436,9 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
           (C.add (C.mul C.zero C.zero) (C.mul C.zero C.zero))
           (C.add (C.add (C.mul C.zero d2) (C.mul C.zero C.zero)) (C.mul d2 C.zero)) =
           m186d_Jet2.mk C.zero C.zero C.zero
-        have hz1 : C.mul C.zero C.zero = C.zero := lift01_cr_mul_zero C C.zero
-        have hz2 : C.mul C.zero d2 = C.zero := lift01_cr_zero_mul C d2
-        have hz3 : C.mul d2 C.zero = C.zero := lift01_cr_mul_zero C d2
+        have hz1 : C.mul C.zero C.zero = C.zero := AlgebraStd.Ring.mul_zero C C.zero
+        have hz2 : C.mul C.zero d2 = C.zero := AlgebraStd.Ring.zero_mul C d2
+        have hz3 : C.mul d2 C.zero = C.zero := AlgebraStd.Ring.mul_zero C d2
         rw [hz1, hz2, hz3, C.add_zero, C.add_zero]
   have h_gf5_sq : ∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0 := by
     intro a
@@ -508,7 +508,7 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
                                         (C.mul C.zero (C.mul u0 u0))))
                     (C.mul C.zero (C.mul u0 (C.mul u0 u0))))) =
       C.add C0 (C.mul (C.mul (C.add (C.add C.one C.one) C.one) alpha) (C.mul u1 u1))
-    simp only [C.mul_one, C.one_mul, lift01_cr_mul_zero C, lift01_cr_zero_mul C, C.add_zero, C.zero_add]
+    simp only [C.mul_one, C.one_mul, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, C.add_zero, C.zero_add]
     rw [h_sub_zero, C.left_distrib u1 u1 u1, C.left_distrib alpha (C.add (C.mul u1 u1) (C.mul u1 u1)) (C.mul u1 u1),
         C.left_distrib alpha (C.mul u1 u1) (C.mul u1 u1),
         C.mul_assoc (C.add (C.add C.one C.one) C.one) alpha (C.mul u1 u1),
@@ -532,7 +532,7 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
                                                (C.mul C.zero (C.mul u0 u0)))))
                     (C.mul C.zero (C.mul u0 (C.mul u0 u0))))) =
       C.mul (C.mul (C.add (C.add C.one C.one) C.one) alpha) u1
-    simp only [C.mul_one, C.one_mul, lift01_cr_mul_zero C, lift01_cr_zero_mul C, C.add_zero, C.zero_add]
+    simp only [C.mul_one, C.one_mul, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, C.add_zero, C.zero_add]
     rw [h_sub_zero, C.left_distrib alpha u1 (C.add u1 u1), C.left_distrib alpha u1 u1,
         C.mul_assoc (C.add (C.add C.one C.one) C.one) alpha u1,
         h_three_mul (C.mul alpha u1),

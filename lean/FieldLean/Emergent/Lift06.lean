@@ -61,11 +61,11 @@ private theorem lift06_ring_finSum_neg {R : Type u} (C : m177_CommRingCore R)
   induction n with
   | zero =>
       change C.zero = C.neg C.zero
-      exact (lift01_cr_neg_zero C).symm
+      exact (AlgebraStd.Ring.neg_zero C).symm
   | succ k ih =>
       change C.add (univRingFinSum C k (fun i => C.neg (f i.castSucc))) (C.neg (f (Fin.last k))) =
         C.neg (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
-      rw [ih (fun i => f i.castSucc), lift01_cr_neg_add]
+      rw [ih (fun i => f i.castSucc), AlgebraStd.Ring.neg_add]
 
 private theorem lift06_ring_finSum_sub {R : Type u} (C : m177_CommRingCore R)
     {n : Nat} (f g : Fin n → R) :
@@ -82,7 +82,7 @@ private theorem lift06_ring_diff_of_sq {R : Type u} (C : m177_CommRingCore R)
   calc C.mul (C.add a b) (C.sub b a)
       = C.add (C.mul a (C.sub b a)) (C.mul b (C.sub b a)) := lift06_ring_mul_add_right C a b _
     _ = C.add (C.sub (C.mul a b) (C.mul a a)) (C.sub (C.mul b b) (C.mul b a)) := by
-          rw [lift01_cr_mul_sub, lift01_cr_mul_sub]
+          rw [AlgebraStd.SharedLemmas.cr_mul_sub, AlgebraStd.SharedLemmas.cr_mul_sub]
     _ = C.add (C.add (C.mul a b) (C.neg (C.mul a a)))
               (C.add (C.mul b b) (C.neg (C.mul a b))) := by
           rw [C.sub_def, C.sub_def, C.mul_comm b a]
@@ -234,16 +234,16 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
              C.add (C.mul (f' C.zero) C.zero)
                    (C.mul half (C.mul (f'' C.zero) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
            ⟨C.zero, C.zero, C.zero⟩
-    rw [hf0, lift01_cr_mul_zero C, lift01_cr_mul_zero C,
-        lift01_cr_mul_zero C, lift01_cr_mul_zero C, C.add_zero]
+    rw [hf0, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
+        AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   have hExp0 : lift06_jet2Exp C half exp (disc_ringJet2Zero C) = disc_ringJet2One C := by
     change (⟨exp C.zero,
              C.mul (exp C.zero) C.zero,
              C.add (C.mul (exp C.zero) C.zero)
                    (C.mul half (C.mul (exp C.zero) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
            ⟨C.one, C.zero, C.zero⟩
-    rw [hExp.exp_zero, lift01_cr_mul_zero C, lift01_cr_mul_zero C,
-        lift01_cr_mul_zero C, lift01_cr_mul_zero C, C.add_zero]
+    rw [hExp.exp_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
+        AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   have hExpAdd : ∀ u v : m186d_Jet2 R,
       lift06_jet2Exp C half exp (disc_ringJet2Add C u v) =
         disc_ringJet2Mul C (lift06_jet2Exp C half exp u) (lift06_jet2Exp C half exp v) := by
@@ -368,12 +368,12 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
       have t2 : C.mul (C.mul c u1) s = C.mul (C.mul s c) u1 := by
         rw [C.mul_assoc, C.mul_comm u1 s, ← C.mul_assoc, C.mul_comm c s]
       have t3 : C.mul c (C.mul (C.neg s) u1) = C.neg (C.mul (C.mul s c) u1) := by
-        rw [lift01_cr_neg_mul, lift01_cr_mul_neg,
+        rw [AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg,
             ← C.mul_assoc, C.mul_comm c s]
       have t4 : C.mul (C.mul (C.neg s) u1) c = C.neg (C.mul (C.mul s c) u1) := by
-        rw [lift01_cr_neg_mul, lift01_cr_neg_mul,
+        rw [AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.neg_mul,
             C.mul_assoc, C.mul_comm u1 c, ← C.mul_assoc]
-      rw [t1, t2, t3, t4, ← lift01_cr_neg_add, C.add_neg_cancel]
+      rw [t1, t2, t3, t4, ← AlgebraStd.Ring.neg_add, C.add_neg_cancel]
     have hD2 :
         C.add
           (C.add (C.add (C.mul s (C.add (C.mul c u2) (C.mul half (C.mul (C.neg s) (C.mul u1 u1)))))
@@ -393,7 +393,7 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
           C.add sc (C.neg (C.mul half s2q)) := by
         rw [C.left_distrib, ← C.mul_assoc s c u2]
         congr 1
-        rw [lift01_cr_neg_mul, lift01_cr_mul_neg, lift01_cr_mul_neg]
+        rw [AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg, AlgebraStd.Ring.mul_neg]
         congr 1
         rw [← C.mul_assoc s half, C.mul_comm s half, C.mul_assoc half s, ← C.mul_assoc s s]
       have hS2 : C.mul (C.mul c u1) (C.mul c u1) = c2q := by
@@ -405,15 +405,15 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
           _ = c2q := (C.mul_assoc _ _ _).symm
       have hC1 : C.mul c (C.add (C.mul (C.neg s) u2) (C.mul half (C.mul (C.neg c) q))) =
           C.add (C.neg sc) (C.neg (C.mul half c2q)) := by
-        rw [C.left_distrib, lift01_cr_neg_mul, lift01_cr_mul_neg,
+        rw [C.left_distrib, AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg,
             ← C.mul_assoc c s u2, C.mul_comm c s]
         congr 1
-        rw [lift01_cr_neg_mul, lift01_cr_mul_neg, lift01_cr_mul_neg]
+        rw [AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg, AlgebraStd.Ring.mul_neg]
         congr 1
         rw [← C.mul_assoc c half, C.mul_comm c half, C.mul_assoc half c, ← C.mul_assoc c c]
       have hC2 : C.mul (C.mul (C.neg s) u1) (C.mul (C.neg s) u1) = s2q := by
-        rw [lift01_cr_neg_mul, lift01_cr_neg_mul, lift01_cr_mul_neg,
-            lift01_cr_neg_neg]
+        rw [AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.neg_mul, AlgebraStd.Ring.mul_neg,
+            AlgebraStd.Ring.neg_neg]
         calc C.mul (C.mul s u1) (C.mul s u1)
             = C.mul s (C.mul u1 (C.mul s u1)) := C.mul_assoc _ _ _
           _ = C.mul s (C.mul (C.mul u1 s) u1) := by rw [← C.mul_assoc u1 s u1]
@@ -435,15 +435,15 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
                            (C.add (C.neg (C.mul half y)) (C.neg (C.mul half y)))) z := by
                 rw [lift06_ring_add_swap_mid C x _ x _]
           _ = C.add (C.add (C.add x x) (C.neg y)) z := by
-                rw [← lift01_cr_neg_add, hHalfSum]
+                rw [← AlgebraStd.Ring.neg_add, hHalfSum]
           _ = C.add (C.add x x) (C.add z (C.neg y)) := by
                 rw [C.add_assoc, C.add_comm (C.neg y) z]
-      rw [hPair sc s2q c2q, hPair (C.neg sc) c2q s2q, ← lift01_cr_neg_add]
+      rw [hPair sc s2q c2q, hPair (C.neg sc) c2q s2q, ← AlgebraStd.Ring.neg_add]
       rw [lift06_ring_add_swap_mid C (C.add sc sc) _ (C.neg (C.add sc sc)) _,
           C.add_neg_cancel, C.zero_add,
           lift06_ring_add_swap_mid C c2q (C.neg s2q) s2q (C.neg c2q),
           C.add_comm (C.neg s2q) (C.neg c2q),
-          ← lift01_cr_neg_add, C.add_neg_cancel]
+          ← AlgebraStd.Ring.neg_add, C.add_neg_cancel]
     change (⟨C.add (C.mul s s) (C.mul c c),
              C.add (C.add (C.mul s (C.mul c u1)) (C.mul (C.mul c u1) s))
                    (C.add (C.mul c (C.mul (C.neg s) u1)) (C.mul (C.mul (C.neg s) u1) c)),
@@ -461,15 +461,15 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
              C.add (C.mul (J.cosJ C.zero) C.zero)
                    (C.mul half (C.mul (C.neg (J.sinJ C.zero)) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
            ⟨C.zero, C.zero, C.zero⟩
-    rw [J.sin_zero, lift01_cr_mul_zero C, lift01_cr_mul_zero C,
-        lift01_cr_mul_zero C, lift01_cr_mul_zero C, C.add_zero]
+    rw [J.sin_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
+        AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   have hCos0 : cosJet Jc.zero = Jc.one := by
     change (⟨J.cosJ C.zero, C.mul (C.neg (J.sinJ C.zero)) C.zero,
              C.add (C.mul (C.neg (J.sinJ C.zero)) C.zero)
                    (C.mul half (C.mul (C.neg (J.cosJ C.zero)) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
            ⟨C.one, C.zero, C.zero⟩
-    rw [J.cos_zero, lift01_cr_mul_zero C, lift01_cr_mul_zero C,
-        lift01_cr_mul_zero C, lift01_cr_mul_zero C, C.add_zero]
+    rw [J.cos_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
+        AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   let Uquad : m186d_Jet2 R → m186d_Jet2 R :=
     fun x => Jc.mul (disc_ringJet2Const C half) (Jc.mul x x)
   let mid : m186d_Jet2 R → m186d_Jet2 R → m186d_Jet2 R :=
@@ -488,7 +488,7 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
     change Jc.mul (Jc.mul (disc_ringJet2Const C half) (Jc.add x0 x1)) (Jc.sub x1 x0) =
            Jc.sub (Jc.mul (disc_ringJet2Const C half) (Jc.mul x1 x1))
                   (Jc.mul (disc_ringJet2Const C half) (Jc.mul x0 x0))
-    rw [Jc.mul_assoc, lift06_ring_diff_of_sq Jc x0 x1, lift01_cr_mul_sub Jc]
+    rw [Jc.mul_assoc, lift06_ring_diff_of_sq Jc x0 x1, AlgebraStd.SharedLemmas.cr_mul_sub Jc]
   have hGibbsSecant : ∀ q0 q1 : m186d_Jet2 R,
       Jc.mul (Jc.sub q1 q0) (mid q0 q1) = Jc.sub (Uquad q1) (Uquad q0) := by
     intro q0 q1; rw [Jc.mul_comm]; exact hSecant q0 q1
@@ -542,7 +542,7 @@ theorem lift06_transformer_det_expand {R : Type u} (C : m177_CommRingCore R)
   rw [← C.add_assoc (C.add (C.mul Ll1 Ll2) (C.mul Ll1 (C.mul n2sq dphi_c)))
                     (C.mul Ll2 (C.mul n1sq dphi_c))
                     (C.mul (C.mul n1sq dphi_c) (C.mul n2sq dphi_c)),
-      lift01_cr_add_sub_cancel C,
+      AlgebraStd.SharedLemmas.cr_add_sub_cancel C,
       C.add_assoc, hMid]
 
 theorem lift06_txIBar_eq_midpoint_of_mmf_eq {R : Type u} (C : m177_CommRingCore R)
@@ -846,7 +846,7 @@ theorem lift06_forced_nonlinear_rlc_diode_work_balance {R : Type u}
             rw [← step.h_ind_step e,
                 C.mul_comm (step.iL_mid e), C.mul_assoc step.dt,
                 C.mul_comm _ (step.iL_mid e),
-                lift01_cr_mul_sub C (step.iL_mid e),
+                AlgebraStd.SharedLemmas.cr_mul_sub C (step.iL_mid e),
                 C.mul_comm (step.iL_mid e) (univRingCoboundary C G step.phi_mid e),
                 C.mul_comm (step.iL_mid e) (C.mul (step.R_L e) (step.iL_mid e)),
                 C.mul_assoc (step.R_L e)])
@@ -1099,7 +1099,7 @@ theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
     · rfl
     · rfl
     · change C.mul half (C.mul C.zero C.zero) = C.zero
-      rw [lift01_cr_mul_zero C, lift01_cr_mul_zero C]
+      rw [AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C]
   have hAdd : ∀ x y : m186d_Jet2 R,
       lift06_jet2NilExp C half (disc_ringJet2Add C x y) =
         disc_ringJet2Mul C (lift06_jet2NilExp C half x) (lift06_jet2NilExp C half y) := by
@@ -1166,7 +1166,7 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     · rfl
     · rfl
     · change C.neg (C.mul half (C.mul C.zero C.zero)) = C.zero
-      rw [lift01_cr_mul_zero C, lift01_cr_mul_zero C, lift01_cr_neg_zero C]
+      rw [AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.neg_zero C]
   have hPyth : ∀ φ : m186d_Jet2 R,
       disc_ringJet2Add C
         (disc_ringJet2Mul C (lift06_jet2NilSin C φ) (lift06_jet2NilSin C φ))
@@ -1178,14 +1178,14 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
       rw [AlgebraStd.Ring.zero_mul C, C.one_mul, C.zero_add]
     · change C.add (C.add (C.mul C.zero b) (C.mul b C.zero))
                    (C.add (C.mul C.one C.zero) (C.mul C.zero C.one)) = C.zero
-      rw [AlgebraStd.Ring.zero_mul C, lift01_cr_mul_zero C, lift01_cr_mul_zero C,
+      rw [AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
           AlgebraStd.Ring.zero_mul C, C.add_zero, C.add_zero]
     · change C.add (C.add (C.add (C.mul C.zero C.zero) (C.mul b b)) (C.mul C.zero C.zero))
                    (C.add (C.add (C.mul C.one (C.neg (C.mul half (C.mul b b))))
                                  (C.mul C.zero C.zero))
                           (C.mul (C.neg (C.mul half (C.mul b b))) C.one)) = C.zero
       rw [AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero, C.one_mul, C.add_zero, C.mul_one]
-      rw [← lift01_cr_neg_add C, ← lift06_ring_mul_add_right C, hTwo, C.one_mul, C.add_neg_cancel]
+      rw [← AlgebraStd.Ring.neg_add C, ← lift06_ring_mul_add_right C, hTwo, C.one_mul, C.add_neg_cancel]
   have hSecant : ∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
       disc_ringJet2Sub C (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ1))
                          (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ0)) =
@@ -1213,18 +1213,18 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     · change C.sub (C.sub C.zero C.zero) (C.sub C.zero C.zero) =
              C.add (C.mul C.zero (C.sub b1 b0))
                    (C.mul (C.add (C.mul half (C.add b0 b1)) (C.mul C.zero (C.add a0 a1))) (C.sub a1 a0))
-      rw [hValSub, AlgebraStd.Ring.zero_mul C, lift01_cr_mul_zero C, C.add_zero, C.sub_def, C.add_neg_cancel]
+      rw [hValSub, AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_zero C, C.add_zero, C.sub_def, C.add_neg_cancel]
     · change C.sub (C.sub C.zero (C.neg (C.mul half (C.mul b1 b1))))
                    (C.sub C.zero (C.neg (C.mul half (C.mul b0 b0)))) =
              C.add (C.add (C.mul C.zero (C.sub c1 c0))
                           (C.mul (C.add (C.mul half (C.add b0 b1)) (C.mul C.zero (C.add a0 a1)))
                                  (C.sub b1 b0)))
                    (C.mul C.zero (C.sub a1 a0))
-      rw [C.sub_def (C.zero) _, C.zero_add, lift01_cr_neg_neg C,
-          C.sub_def (C.zero) _, C.zero_add, lift01_cr_neg_neg C,
+      rw [C.sub_def (C.zero) _, C.zero_add, AlgebraStd.Ring.neg_neg C,
+          C.sub_def (C.zero) _, C.zero_add, AlgebraStd.Ring.neg_neg C,
           AlgebraStd.Ring.zero_mul C, C.zero_add, AlgebraStd.Ring.zero_mul C, C.add_zero,
           AlgebraStd.Ring.zero_mul C, C.add_zero,
-          C.mul_assoc, lift06_ring_diff_of_sq C b0 b1, lift01_cr_mul_sub C]
+          C.mul_assoc, lift06_ring_diff_of_sq C b0 b1, AlgebraStd.SharedLemmas.cr_mul_sub C]
   exact ⟨hTanh, ⟨hSin0, hCos0⟩, hPyth, hSecant⟩
 
 

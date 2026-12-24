@@ -53,7 +53,7 @@ def cross02_rp2TorsionComplex {R : Type u} (C : m177_CommRingCore R) :
       C.sub (C.mul (C.add (H ⟨0, Nat.zero_lt_one⟩) (H ⟨0, Nat.zero_lt_one⟩))
                    (E ⟨0, Nat.zero_lt_one⟩))
             (C.mul (H ⟨0, Nat.zero_lt_one⟩) (E ⟨0, Nat.zero_lt_one⟩))
-    rw [C.right_distrib, lift01_cr_add_sub_cancel C]
+    rw [C.right_distrib, AlgebraStd.SharedLemmas.cr_add_sub_cancel C]
 
 /-- Minimal cellular (CW) cochain complex of `ℝP²`:
     - `1` 0-cell (`C⁰ = R`), `1` 1-cell (`C¹ = R`), `1` 2-cell (`C² = R`),

@@ -7538,12 +7538,51 @@ theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
     exact div_pos (OrderedField.mul_pos hnum (sub_pos_of_lt h12)) (OrderedField.mul_pos ha1 ha2)
   exact ⟨lt_of_sub_pos hpos, hpos⟩
 
+/-- Two-sublattice RKKY antiferromagnetic exchange plus uniaxial anisotropy energy:
+    `E_RKKY(m₁, m₂) = J_AF · m₁ m₂ + (K / 2) · (m₁² + m₂²)`. -/
+def m130_rkky_energy (J_AF K m_1 m_2 : F) : F :=
+  J_AF * (m_1 * m_2) + (K / 2) * (sq m_1 + sq m_2)
+
+/-- On-axis 1D/3D point-dipole stray field amplitude `B_dip(m, r) = m / r³` (up to `μ₀/(2π)`). -/
+def m130_dipole_field (m r : F) : F :=
+  m / (r * r * r)
+
 /-- **Theorem 130.14 (Synthetic-Antiferromagnet Zero Stray Dipole Crosstalk Between Dense Nanobits)**:
-    Antiparallel coupled sublayers (`+m_0` and `-m_0`) cancel net external dipole stray field `m_0 + (-m_0) = 0`,
-    eliminating bit-to-bit magnetic crosstalk at ultra-high areal density! -/
-theorem invented_m130_saf_bit_zero_stray_dipole_crosstalk (m_0 : F) :
-    m_0 + (-m_0) = 0 :=
-  add_neg_cancel m_0
+    Antiparallel coupled sublayers (`+m_0` and `-m_0`) cancel net external on-axis dipole stray field
+    `B_dip(m_0, r) + B_dip(-m_0, r) = 0` at every radius `r > 0` while strictly lowering two-sublattice
+    RKKY exchange energy relative to parallel alignment whenever `J_AF > 0` and `m_0 > 0`. -/
+theorem invented_m130_saf_bit_zero_stray_dipole_crosstalk
+    {J_AF K m_0 r : F}
+    (hJ : (0 : F) < J_AF) (hm0 : (0 : F) < m_0) (hr : (0 : F) < r) :
+    m130_dipole_field m_0 r + m130_dipole_field (-m_0) r = 0 ∧
+    m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
+  have hr3_ne : r * r * r ≠ 0 :=
+    ne_of_gt (OrderedField.mul_pos (OrderedField.mul_pos hr hr) hr)
+  have hdip : m130_dipole_field m_0 r + m130_dipole_field (-m_0) r = 0 := by
+    unfold m130_dipole_field
+    apply eq_of_mul_right_cancel hr3_ne
+    rw [add_mul, div_mul_cancel _ hr3_ne, div_mul_cancel _ hr3_ne,
+        add_neg_cancel, zero_mul]
+  have hrkky : m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
+    unfold m130_rkky_energy
+    apply lt_of_sub_pos
+    have hdiff :
+        (J_AF * (m_0 * m_0) + (K / 2) * (sq m_0 + sq m_0)) -
+        (J_AF * (m_0 * (-m_0)) + (K / 2) * (sq m_0 + sq (-m_0))) =
+        (2 : F) * (J_AF * (m_0 * m_0)) := by
+      unfold sq
+      rw [neg_mul_neg, mul_neg m_0 m_0, mul_neg J_AF (m_0 * m_0),
+          sub_eq_add_neg (J_AF * (m_0 * m_0) + (K / 2) * (m_0 * m_0 + m_0 * m_0)),
+          neg_add,
+          add_add_add_comm (J_AF * (m_0 * m_0)) ((K / 2) * (m_0 * m_0 + m_0 * m_0))
+            (-(-(J_AF * (m_0 * m_0)))) (-((K / 2) * (m_0 * m_0 + m_0 * m_0))),
+          add_neg_cancel, add_zero, neg_neg,
+          show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
+    rw [hdiff]
+    exact OrderedField.mul_pos
+      (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+      (OrderedField.mul_pos hJ (OrderedField.mul_pos hm0 hm0))
+  exact ⟨hdip, hrkky⟩
 
 /-- **Theorem 130.15 (Self-Powered Wiegand Autonomous Non-Volatile FRAM/MRAM Write Energy Sufficiency)**:
     Whenever Wiegand snap flux `sq dPhi_w > E_nvm_write * (R_load * tau_snap)` (`R_load > 0, tau_snap > 0`),
@@ -7562,15 +7601,6 @@ theorem invented_m130_wiegand_self_powered_nvm_write_energy_surplus
     rw [sub_mul, div_mul_cancel _ hden_ne, div_mul_cancel _ hden_ne]
   rw [hd]
   exact div_pos (sub_pos_of_lt h_suff) hden_pos
-
-/-- Two-sublattice RKKY antiferromagnetic exchange plus uniaxial anisotropy energy:
-    `E_RKKY(m₁, m₂) = J_AF · m₁ m₂ + (K / 2) · (m₁² + m₂²)`. -/
-def m130_rkky_energy (J_AF K m_1 m_2 : F) : F :=
-  J_AF * (m_1 * m_2) + (K / 2) * (sq m_1 + sq m_2)
-
-/-- On-axis 1D/3D point-dipole stray field amplitude `B_dip(m, r) = m / r³` (up to `μ₀/(2π)`). -/
-def m130_dipole_field (m r : F) : F :=
-  m / (r * r * r)
 
 /-- **Theorem 130.14b (`m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound`)**:
     Genuine two-sublattice Synthetic Antiferromagnet (`SAF`) stability & far-field cancellation. -/

@@ -248,6 +248,7 @@ theorem b03_matched_shunt_denom_pos_and_exact_cpa_zero
     have ht' : (G0 + G0) / ((G0 + G0) + (G0 + G0)) = (1 : F) / 2 := by
       unfold b03_shuntS21 at ht
       rwa [hGs_eq] at ht
+    rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
     exact congrArg (fun x => -x) ht'
   have hsum : b03_shuntS11 G0 Gs + b03_shuntS21 G0 Gs = 0 := by
     rw [hr, ht, neg_add_cancel]

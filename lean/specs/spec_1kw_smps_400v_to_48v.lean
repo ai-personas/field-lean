@@ -324,8 +324,8 @@ theorem spec_1kw_smps_loss_budget_reconciliation :
     pLossBench < pLossMax ∧
     pLossMax - pLossBench = 8 ∧
     FieldLeanRat.mkRat (Int.ofNat p.efficiency_min_pct) 100 (Nat.succ_pos 99) <
-      FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (Nat.succ_pos 1039) ∧
-    FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (Nat.succ_pos 1039) <
+      FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (by dsimp only [p, pLossMax]; unfold smps_1kw_power_target; exact Nat.succ_pos 1039) ∧
+    FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (by dsimp only [p, pLossMax]; unfold smps_1kw_power_target; exact Nat.succ_pos 1039) <
       FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossBench) (Nat.succ_pos 1031) := by
   refine ⟨rfl, by decide, rfl, ?_, ?_⟩
   · change Int.lt (24 * 26) (25 * 25); exact Int.NonNeg.mk 0

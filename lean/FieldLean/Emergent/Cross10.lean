@@ -12,7 +12,7 @@ universe u v
 /-! ## Helper: Ring-generic `cr_sub_self` for Weil 2-Jet Retiming Sensitivity -/
 
 private theorem cross10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := lift_ring_sub_self C a
+    C.sub a a = C.zero := AlgebraStd.SharedLemmas.cr_sub_self C a
 
 private theorem cross10_p1MobiusS_involutive (p : m190_s10_P1GF5) :
     m190_s10_p1MobiusS (m190_s10_p1MobiusS p) = p := by

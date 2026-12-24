@@ -2044,6 +2044,7 @@ theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q 
             exact absurd hq (Nat.lt_irrefl 0)
           | succ s => exact Nat.succ_pos s
         unfold evalCauerImpedanceRat
+        unfold evalCauerImpedanceRat
         have h1_mk : FieldLeanRat.one = FieldLeanRat.mkRat (Int.ofNat 1) 1 (Nat.succ_pos 0) :=
           FieldLeanRat.eq_mkRat_of_cross_mul (Nat.succ_pos 0) rfl
         rw [h1_mk, cauer_inv_mkRat_nat 1 1 (Nat.succ_pos 0) (Nat.succ_pos 0)]
@@ -2052,14 +2053,20 @@ theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q 
         rw [cauer_inv_mkRat_nat (q / (p % q)) 1 ha1_pos (Nat.succ_pos 0)]
         rw [cauer_add_int_mkRat (p / q) 1 (q / (p % q)) ha1_pos]
         apply FieldLeanRat.mkRat_eq_mkRat ha1_pos hq
-        rw [← h1, ← h2]
         rw [← cauer_ofNat_mul, ← cauer_ofNat_mul]
         apply congrArg Int.ofNat
-        rw [za_t4_add_mul, za_t4_add_mul, Nat.one_mul]
-        rw [za_t4_mul_assoc (p / q) (q / (p % q)) (q / (p % q) * (p % q))]
-        rw [Nat.mul_comm (q / (p % q)) (q / (p % q) * (p % q))]
-        rw [← za_t4_mul_assoc (p / q) (q / (p % q) * (p % q)) (q / (p % q))]
-        rw [Nat.mul_comm (p % q) (q / (p % q))]
+        calc ((p / q) * (q / (p % q)) + 1) * q
+          _ = ((p / q) * (q / (p % q))) * q + 1 * q := za_t4_add_mul _ _ _
+          _ = ((p / q) * (q / (p % q))) * q + q := by rw [Nat.one_mul]
+          _ = ((p / q) * q) * (q / (p % q)) + q := by
+                rw [za_t4_mul_assoc (p / q), Nat.mul_comm (q / (p % q)) q,
+                    ← za_t4_mul_assoc (p / q)]
+          _ = ((p / q) * q) * (q / (p % q)) + (q / (p % q)) * (p % q) :=
+                congrArg (fun x => ((p / q) * q) * (q / (p % q)) + x) h2.symm
+          _ = ((p / q) * q) * (q / (p % q)) + (p % q) * (q / (p % q)) := by
+                rw [Nat.mul_comm (q / (p % q)) (p % q)]
+          _ = ((p / q) * q + p % q) * (q / (p % q)) := (za_t4_add_mul _ _ _).symm
+          _ = p * (q / (p % q)) := by rw [h1]
     | .isFalse hr1 =>
       rw [dif_neg hr1]
       have hmod0 : p % q = 0 := Nat.eq_zero_of_not_pos hr1
@@ -2167,7 +2174,7 @@ def pickE12MantissaRat (n d : Nat) : Nat :=
 
 /-- Full continuous rational decade coverage for IEC 60063 E12 at the **exact sharp gap-free bound `1/9`**
     (`9 * |n/d - m| ≤ m`, `≈ 11.11%`) for EVERY rational `n / d ∈ [10, 100]`. -/
-theorem e12_rational_decade_coverage_full_tight_1_9 (n d : Nat) (_hd : 0 < d)
+theorem e12_rational_decade_coverage_full_tight_1_9 (n d : Nat)
     (hlo : 10 * d ≤ n) (hhi : n ≤ 100 * d) :
     pickE12MantissaRat n d ∈ iec60063_E12_mantissas ∧
     natRatWithinRelBound 9 n d (pickE12MantissaRat n d) := by
@@ -2347,7 +2354,7 @@ def pickE12MantissaRat10 (n d : Nat) : Nat :=
 
 /-- Exact `±10%` continuous rational coverage on `[10, 100]` outside the two verified
     IEC 60063 rounding gaps `(66/5, 27/2)` (`(13.2, 13.5)`) and `(121/5, 243/10)` (`(24.2, 24.3)`). -/
-theorem e12_rational_decade_coverage_within_10pct (n d : Nat) (_hd : 0 < d)
+theorem e12_rational_decade_coverage_within_10pct (n d : Nat)
     (hlo : 10 * d ≤ n) (hhi : n ≤ 100 * d)
     (hgap1 : 5 * n ≤ 66 * d ∨ 27 * d ≤ 2 * n)
     (hgap2 : 5 * n ≤ 121 * d ∨ 243 * d ≤ 10 * n) :

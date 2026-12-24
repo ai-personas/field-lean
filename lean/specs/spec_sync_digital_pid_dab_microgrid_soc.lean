@@ -370,9 +370,9 @@ theorem pid_zero_steady_state_error_under_dc_disturbance {F : Type} [OrderedFiel
   have hu_eq : (discretePidStep p st e_star).1 = st.i_acc := by
     unfold discretePidStep
     dsimp only
-    rw [he0, mul_zero, add_zero, mul_zero, zero_add, ← heprev, he0, sub_self, mul_zero, add_zero]
+    rw [he0, mul_zero, zero_add, mul_zero, add_zero, ← heprev, he0, sub_self, mul_zero, add_zero]
   have hgi : G_p * st.i_acc = d_load := by
-    rw [he0, hu_eq] at hplant
+    rw [hu_eq, he0] at hplant
     calc G_p * st.i_acc
       _ = 0 + G_p * st.i_acc := (zero_add _).symm
       _ = (d_load - G_p * st.i_acc) + G_p * st.i_acc := by rw [← hplant]

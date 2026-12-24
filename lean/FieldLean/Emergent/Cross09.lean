@@ -61,7 +61,7 @@ private theorem cross09_finSum_mul_left {R : Type u} (C : m177_CommRingCore R)
   induction n with
   | zero =>
     unfold univRingFinSum univSemiringFinSum
-    exact lift01_cr_mul_zero C c
+    exact AlgebraStd.Ring.mul_zero C c
   | succ n ih =>
     unfold univRingFinSum univSemiringFinSum
     change C.mul c (C.add (univRingFinSum C n (fun j => f j.castSucc)) (f (Fin.last n))) =
@@ -149,15 +149,15 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
       JK.sub (m186d_divJet2 a G) (m186d_divJet2 b G) = m186d_divJet2 (JK.sub a b) G := by
     intro a b
     rw [cross09_jet2_div_def, cross09_jet2_div_def, cross09_jet2_div_def]
-    rw [JK.mul_comm a, JK.mul_comm b, ← lift01_cr_mul_sub JK, JK.mul_comm]
+    rw [JK.mul_comm a, JK.mul_comm b, ← AlgebraStd.SharedLemmas.cr_mul_sub JK, JK.mul_comm]
   have h_kcl : univRingFinSum JK N (fun j => JK.mul (g j) (JK.sub vc (V j))) = JK.zero := by
-    have h1 := cross09_finSum_congr JK N (fun j => lift01_cr_mul_sub JK (g j) vc (V j))
-    rw [h1, lift01_finSum_sub JK N, ← cross09_finSum_mul_right JK N]
+    have h1 := cross09_finSum_congr JK N (fun j => AlgebraStd.SharedLemmas.cr_mul_sub JK (g j) vc (V j))
+    rw [h1, lift_finSum_sub JK N, ← cross09_finSum_mul_right JK N]
     have hvc : JK.mul G vc = S := by
       change JK.mul G (m186d_divJet2 S G) = S
       rw [JK.mul_comm, hdiv_mul_cancel S]
     change JK.sub (JK.mul G vc) S = JK.zero
-    rw [hvc, lift01_cr_sub_self]
+    rw [hvc, AlgebraStd.SharedLemmas.cr_sub_self]
   have h_dtn : ∀ i : Fin N, cross09_jet2StarDtN N g V i = cross09_jet2CliqueDtN N g V i := by
     intro i
     unfold cross09_jet2StarDtN cross09_jet2CliqueDtN
@@ -175,7 +175,7 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
       intro j
       rw [cross09_cr_mul_right_comm JK (g i) (V i) (g j),
           ← JK.mul_assoc (g i) (g j) (V j),
-          ← lift01_cr_mul_sub JK]
+          ← AlgebraStd.SharedLemmas.cr_mul_sub JK]
     have hDivTerm : ∀ j : Fin N,
         JK.mul (JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j))) (m186d_invJet2 G) =
         JK.mul (m186d_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j)) := by
@@ -183,7 +183,7 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
       rw [cross09_jet2_div_def, cross09_cr_mul_right_comm JK]
     calc JK.mul (g i) (JK.sub (V i) vc)
       _ = JK.sub (JK.mul (g i) (V i)) (JK.mul (g i) vc) :=
-          lift01_cr_mul_sub JK (g i) (V i) vc
+          AlgebraStd.SharedLemmas.cr_mul_sub JK (g i) (V i) vc
       _ = JK.sub (m186d_divJet2 (JK.mul (JK.mul (g i) (V i)) G) G)
                  (m186d_divJet2 (JK.mul (g i) S) G) := by
           change JK.sub (JK.mul (g i) (V i)) (JK.mul (g i) (m186d_divJet2 S G)) = _
@@ -199,7 +199,7 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
             (univRingFinSum JK N (fun j =>
               JK.sub (JK.mul (JK.mul (g i) (V i)) (g j))
                      (JK.mul (g i) (JK.mul (g j) (V j))))) G := by
-          rw [← lift01_finSum_sub JK N]
+          rw [← lift_finSum_sub JK N]
       _ = m186d_divJet2
             (univRingFinSum JK N (fun j => JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j)))) G := by
           rw [cross09_finSum_congr JK N hTerm]
@@ -270,7 +270,7 @@ theorem cross09_s07_dot4_eq_t20_thue_morse_grad_sum
   dsimp only
   have hneg_l : ∀ x : R, C.mul (C.neg C.one) x = C.neg x := by
     intro x
-    rw [C.mul_comm, lift01_cr_mul_neg, C.mul_one]
+    rw [C.mul_comm, AlgebraStd.Ring.mul_neg, C.mul_one]
   rw [C.one_mul, C.one_mul, hneg_l, hneg_l, C.sub_def, C.sub_def]
   rw [C.add_comm k3 (C.neg k2)]
 
@@ -376,11 +376,11 @@ theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
       lift09_qubitMatrixElement JR M_q a V_tsv_shield b = JR.zero := by
     intro a b
     unfold lift09_qubitMatrixElement
-    have hcongr := lift01_finSum_congr JR M_q
-      (fun x => JR.mul (a x) (JR.mul (V_tsv_shield x) (b x)))
-      (fun _ => JR.zero)
-      (fun x => by rw [h_shield x, lift01_cr_zero_mul JR, lift01_cr_mul_zero JR])
-    rw [hcongr, lift01_finSum_zero JR]
+    have hcongr := lift_finSum_congr JR M_q
+      (f := fun x => JR.mul (a x) (JR.mul (V_tsv_shield x) (b x)))
+      (g := fun _ => JR.zero)
+      (fun x => by dsimp only; rw [h_shield x, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.mul_zero JR])
+    rw [hcongr, lift_finSum_zero JR]
   have h_qp := lift09_zero_pi_qubit_protection_ring JR Q
   have h_epr := lift09_m115_epr_jet2_zero_drift_trace C p_epr h_unit
   have h_foster := (lift09_m120_foster_epr_participation_trace_duality_ring JR p_epr h_unit).1
@@ -487,7 +487,7 @@ theorem cross09_master_synthesis
         (t20_lin_grad JK (c0 x) (c1 x) z3) = JK.zero := fun x =>
     (cross09_thue_morse_4tier_jet2_chopper_tsv_shield
       CK (c0 x) (c1 x) Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am).2.1.1
-  refine ⟨fun V => ?_, h_chop, h_xtalk, h_tsv.2.1, h_tsv.2.2.2.1,
+  refine ⟨fun V => ?_, h_chop, h_xtalk, h_tsv.2.2.1, h_tsv.2.2.2.2.1,
           cross09_gf5_and_jet2_gf5_witnesses.2.2.1.2⟩
   have h_cl := cross09_jet2_ndim_star_to_clique_dtn_equiv N g V hG_val
   exact ⟨h_cl.1, h_cl.2.1, h_pow.1 V⟩

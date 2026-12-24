@@ -114,9 +114,15 @@ private theorem p09_uNatCast_mono {F : Type u} [OrderedField F] :
     have hstep : univNatCast (univOrderedCommRingCore F) m ≤
         univNatCast (univOrderedCommRingCore F) m + (1 : F) := by
       apply hyst_sub_nonneg_iff.mp
-      rw [add_sub_cancel_left]
+      rw [sub_eq_add_neg, add_comm (univNatCast (univOrderedCommRingCore F) m) (1 : F),
+          add_assoc, add_neg_cancel, add_zero]
       exact le_of_lt OrderedField.zero_lt_one
-    exact le_trans ih hstep
+    rcases (le_iff_lt_or_eq _ _).mp ih with hlt1 | heq1
+    · rcases (le_iff_lt_or_eq _ _).mp hstep with hlt2 | heq2
+      · exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+      · change univNatCast (univOrderedCommRingCore F) a ≤ univNatCast (univOrderedCommRingCore F) m + (1 : F)
+        rw [← heq2]; exact le_of_lt hlt1
+    · rwa [heq1]
 
 private theorem p09_uNatCast_lt {F : Type u} [OrderedField F] {a b : Nat} (h : a < b) :
     univNatCast (univOrderedCommRingCore F) a <
@@ -126,9 +132,12 @@ private theorem p09_uNatCast_lt {F : Type u} [OrderedField F] {a b : Nat} (h : a
   have h1 : univNatCast (univOrderedCommRingCore F) a <
       univNatCast (univOrderedCommRingCore F) a + (1 : F) := by
     apply lt_of_sub_pos
-    rw [add_sub_cancel_left]
+    rw [sub_eq_add_neg, add_comm (univNatCast (univOrderedCommRingCore F) a) (1 : F),
+        add_assoc, add_neg_cancel, add_zero]
     exact OrderedField.zero_lt_one
-  exact lt_of_lt_of_le h1 hm
+  rcases (le_iff_lt_or_eq _ _).mp hm with hlt2 | heq2
+  · exact OrderedField.lt_trans h1 hlt2
+  · rwa [← heq2]
 
 private theorem p09_uNatCast_inj {F : Type u} [OrderedField F] {a b : Nat}
     (h : univNatCast (univOrderedCommRingCore F) a =
@@ -260,8 +269,11 @@ theorem b09_tropnat_to_m186_min_plus_semiring_hom_and_retract
         | isFalse hab =>
           have hlt : b < a := Nat.lt_of_not_ge hab
           have hcast : ¬ (univNatCast (univOrderedCommRingCore F) a ≤
-              univNatCast (univOrderedCommRingCore F) b) := fun hc =>
-            OrderedField.lt_irrefl _ (lt_of_lt_of_le (p09_uNatCast_lt (F := F) hlt) hc)
+              univNatCast (univOrderedCommRingCore F) b) := fun hc => by
+            have hlt' := p09_uNatCast_lt (F := F) hlt
+            rcases (le_iff_lt_or_eq _ _).mp hc with hlt2 | heq2
+            · exact OrderedField.lt_irrefl _ (OrderedField.lt_trans hlt' hlt2)
+            · rw [heq2] at hlt'; exact OrderedField.lt_irrefl _ hlt'
           rw [if_neg hab, if_neg hcast]
   have h_inj : b09_tropNatToM186 (F := F) x = b09_tropNatToM186 (F := F) y → x = y := by
     cases x with

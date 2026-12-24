@@ -5787,11 +5787,23 @@ theorem encodeGdsTimestamp12_length (ts : GdsTimestamp12) :
   unfold encodeGdsTimestamp12 encodeU16Pair
   rfl
 
+private theorem za_t4_nil_append {α : Type} (xs : List α) : [] ++ xs = xs := rfl
+
+private theorem za_t4_cons_append {α : Type} (a : α) (xs ys : List α) :
+    (a :: xs) ++ ys = a :: (xs ++ ys) := rfl
+
+private theorem za_t4_length_append {α : Type} : ∀ (xs ys : List α), (xs ++ ys).length = xs.length + ys.length
+  | [], ys => by change ys.length = 0 + ys.length; rw [Nat.zero_add]
+  | _ :: xs, ys => by
+    change (xs ++ ys).length + 1 = (xs.length + 1) + ys.length
+    rw [za_t4_length_append xs ys, Nat.succ_add]
+
 theorem decodeGdsTimestamp12_encode (ts : GdsTimestamp12) (rest : List UInt8) :
     decodeGdsTimestamp12 (encodeGdsTimestamp12 ts ++ rest) = some (ts, rest) := by
   unfold encodeGdsTimestamp12 encodeU16Pair decodeGdsTimestamp12
-  repeat rw [List.cons_append]
-  repeat rw [List.nil_append]
+  repeat rw [z_list_append_assoc]
+  repeat rw [za_t4_cons_append]
+  repeat rw [za_t4_nil_append]
   dsimp only
   rw [decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
       decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
@@ -5816,29 +5828,10 @@ private theorem za_t4_beq_refl : ∀ n : Nat, Nat.beq n n = true
   | 0 => rfl
   | n + 1 => za_t4_beq_refl n
 
-private theorem za_t4_add_sub_cancel : ∀ a b : Nat, (a + b) - b = a
-  | a, 0 => rfl
-  | a, Nat.succ b => by
-    rw [Nat.add_succ, Nat.succ_sub_succ_eq_sub]
-    exact za_t4_add_sub_cancel a b
-
-private theorem za_t4_add_mul_mod_self_left (x y z : Nat) : (x + y * z) % y = x % y := by
-  match Nat.decLt 0 y with
-  | .isFalse h0 =>
-    have hy0 : y = 0 := Nat.eq_zero_of_not_pos h0
-    subst hy0
-    rw [Nat.zero_mul, Nat.add_zero]
-  | .isTrue hy =>
-    induction z with
-    | zero => rw [Nat.mul_zero, Nat.add_zero]
-    | succ z ih =>
-      rw [Nat.mul_succ, ← Nat.add_assoc, Nat.mod_eq,
-          if_pos ⟨hy, Nat.le_add_left y (x + y * z)⟩, za_t4_add_sub_cancel, ih]
-
 theorem decodeGdsBgnRec_encode (recType dataType : UInt8) (ts : GdsTimestamp12) (rest : List UInt8) :
     decodeGdsBgnRec recType dataType (encodeGdsBgnRec recType dataType ts ++ rest) = some (ts, rest) := by
   unfold encodeGdsBgnRec decodeGdsBgnRec
-  rw [List.cons_append, List.cons_append, List.cons_append, List.cons_append]
+  rw [za_t4_cons_append, za_t4_cons_append, za_t4_cons_append, za_t4_cons_append]
   dsimp only
   have hb0 : Nat.beq (mkU8 0x00).toNat 0x00 = true := rfl
   have hb1 : Nat.beq (mkU8 0x1C).toNat 0x1C = true := rfl
@@ -5876,16 +5869,31 @@ private def splitEndel : List UInt8 → Option (List UInt8)
        Nat.beq b2.toNat 0x11 && Nat.beq b3.toNat 0x00 then some [] else none
   | b :: rest => (splitEndel rest).map (fun xs => b :: xs)
 
+private theorem splitEndel_cons_of_len_ge_4 (a : UInt8) (ys : List UInt8) (h : 4 ≤ ys.length) :
+    splitEndel (a :: ys) = (splitEndel ys).map (fun xs => a :: xs) := by
+  cases ys with
+  | nil => dsimp only [List.length] at h; exact absurd h (by decide)
+  | cons _ ys1 =>
+    cases ys1 with
+    | nil => dsimp only [List.length] at h; exact absurd h (by decide)
+    | cons _ ys2 =>
+      cases ys2 with
+      | nil => dsimp only [List.length] at h; exact absurd h (by decide)
+      | cons _ ys3 =>
+        cases ys3 with
+        | nil => dsimp only [List.length] at h; exact absurd h (by decide)
+        | cons _ _ => rfl
+
 private theorem splitEndel_append (xs : List UInt8) :
     splitEndel (xs ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00]) = some xs := by
   induction xs with
   | nil => rfl
   | cons a rest ih =>
-    cases rest with
-    | nil => rfl
-    | cons b rs =>
-      change (splitEndel ((b :: rs) ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00])).map (fun ys => a :: ys) = some (a :: b :: rs)
-      rw [ih]; rfl
+    have hlen : 4 ≤ (rest ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00]).length := by
+      rw [za_t4_length_append]
+      exact Nat.le_add_left 4 rest.length
+    rw [za_t4_cons_append, splitEndel_cons_of_len_ge_4 a _ hlen, ih]
+    rfl
 
 /-- Parse a single `GdsPolygon` from GDSII v6.0 bytes using `decodeGdsXyRecord`. -/
 def parseGdsiiPolygonStream : List UInt8 → Option GdsPolygon
@@ -5917,10 +5925,25 @@ theorem gdsii_general_polygon_stream_roundtrip (poly : GdsPolygon) (bs : List UI
     rw [hxy] at hcomp
     cases hcomp
     have hdec : decodeGdsXyRecord xyBytes = some poly.pts :=
-      decodeGdsXyRecord_encodeGdsXyRecord poly.pts xyBytes hxy
+      (decodeGdsXyRecord_encodeGdsXyRecord poly.pts xyBytes hxy).1
+    repeat rw [z_list_append_assoc]
+    repeat rw [za_t4_cons_append]
+    repeat rw [za_t4_nil_append]
     unfold parseGdsiiPolygonStream
     dsimp only
-    rw [splitEndel_append xyBytes, hdec, decodeBE16_encodeBE16, decodeBE16_encodeBE16]
+    rw [splitEndel_append xyBytes]
+    have hhdr :
+        ((mkU8 0x00).toNat.beq 0x00 && (mkU8 0x04).toNat.beq 0x04 &&
+         (mkU8 0x08).toNat.beq 0x08 && (mkU8 0x00).toNat.beq 0x00 &&
+         (mkU8 0x00).toNat.beq 0x00 && (mkU8 0x06).toNat.beq 0x06 &&
+         (mkU8 0x0D).toNat.beq 0x0D && (mkU8 0x02).toNat.beq 0x02 &&
+         (mkU8 0x00).toNat.beq 0x00 && (mkU8 0x06).toNat.beq 0x06 &&
+         (mkU8 0x0E).toNat.beq 0x0E && (mkU8 0x02).toNat.beq 0x02) = true := rfl
+    rw [hhdr]
+    dsimp only
+    rw [hdec]
+    dsimp only
+    rw [decodeBE16_encodeBE16, decodeBE16_encodeBE16]
     rfl
 
 /-! ### 2. GerberCmd Deduplication / Bridge -/
@@ -6012,39 +6035,129 @@ private theorem za_t4_fence_decomp (fm pred succ : Nat) :
     rw [← za_t4_mul_assoc, Nat.mul_comm pred 128, za_t4_mul_assoc]
   have hf : fm * (128 * pow2 21) = 128 * (fm * pow2 21) := by
     rw [← za_t4_mul_assoc, Nat.mul_comm fm 128, za_t4_mul_assoc]
-  rw [hs, hp, hf, Nat.add_assoc, Nat.add_assoc]
+  rw [hs, hp, hf, Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (128 * (succ * pow2 13))]
 
 theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
     (hf : fm < 16) (hp : pred < 16) (hs : succ < 16) :
     decodeRv32iSysWord (encodeRv32iSysWord (.fence fm pred succ)) = some (.fence fm pred succ) := by
   unfold encodeRv32iSysWord decodeRv32iSysWord
+  dsimp only
   have hm_f : emod fm 16 = fm := emod_eq_of_lt fm 16 hf
   have hm_p : emod pred 16 = pred := emod_eq_of_lt pred 16 hp
   have hm_s : emod succ 16 = succ := emod_eq_of_lt succ 16 hs
   rw [hm_f, hm_p, hm_s]
-  have hlow : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x0F := by
-    rw [za_t4_fence_decomp fm pred succ, za_t4_add_mul_mod_self_left]
-  have h1 : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 == 0x00000073) = false := by
-    cases hb : Nat.beq (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 0x00000073 with
-    | false => rfl
-    | true =>
-      have heq := Nat.eq_of_beq_eq_true hb
-      have : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x73 := by rw [heq]
-      rw [hlow] at this; exact absurd this (by decide)
-  rw [h1]
-  have h2 : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 == 0x00100073) = false := by
-    cases hb : Nat.beq (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 0x00100073 with
-    | false => rfl
-    | true =>
-      have heq := Nat.eq_of_beq_eq_true hb
-      have : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x73 := by rw [heq]
-      rw [hlow] at this; exact absurd this (by decide)
-  rw [h2]
-  have hw_eq : emod (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 128 = 0x0F := by
+  let w := 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28
+  have hw_eq : emod w 128 = 0x0F := by
+    change emod (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 128 = 0x0F
     rw [za_t4_fence_decomp fm pred succ, Nat.add_comm, emod_add_mul 128 _ 0x0F (by decide) (by decide)]
-  rw [hw_eq]
-  have hbeq : (0x0F == 0x0F) = true := rfl
-  rw [hbeq, if_pos rfl]
+  have h1 : (w == 0x00000073) = false := by
+    change decide (w = 0x00000073) = false
+    cases instDecidableEqNat w 0x00000073 with
+    | isFalse _ => rfl
+    | isTrue heq =>
+      have h73 : emod w 128 = 0x73 := by
+        rw [heq]
+        exact emod_eq_of_lt 0x00000073 128 (by decide)
+      rw [hw_eq] at h73; exact absurd h73 (by decide)
+  have h2 : (w == 0x00100073) = false := by
+    change decide (w = 0x00100073) = false
+    cases instDecidableEqNat w 0x00100073 with
+    | isFalse _ => rfl
+    | isTrue heq =>
+      have h73 : emod w 128 = 0x73 := by
+        rw [heq]
+        have hsp : (0x00100073 : Nat) = 128 * 8192 + 0x73 := rfl
+        rw [hsp]
+        exact emod_add_mul 128 8192 0x73 (by decide) (by decide)
+      rw [hw_eq] at h73; exact absurd h73 (by decide)
+  change (if (w == 0x00000073) = true then some Rv32iSysFullInst.ecall
+          else if (w == 0x00100073) = true then some Rv32iSysFullInst.ebreak
+          else if (emod w 128 == 0x0F) = true then
+            let funct3 := getBits w 12 3
+            let rd     := getBits w 7 5
+            let rs1    := getBits w 15 5
+            if (funct3 == 0 && rd == 0 && rs1 == 0) = true then
+              some (Rv32iSysFullInst.fence (getBits w 28 4) (getBits w 24 4) (getBits w 20 4))
+            else none
+          else Option.map Rv32iSysFullInst.base (decodeRv32iWord w)) = some (.fence fm pred succ)
+  rw [h1, h2, hw_eq]
+  dsimp only
+  have hf3 : getBits w 12 3 = 0 := by
+    unfold getBits
+    have hsplit : w = 0x0F + 0 * pow2 12 +
+        (succ * pow2 5 + pred * pow2 9 + fm * pow2 13) * (pow2 12 * pow2 3) := by
+      change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
+      have c20 : pow2 20 = pow2 5 * (pow2 12 * pow2 3) := by decide
+      have c24 : pow2 24 = pow2 9 * (pow2 12 * pow2 3) := by decide
+      have c28 : pow2 28 = pow2 13 * (pow2 12 * pow2 3) := by decide
+      rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
+          z_add_mul, z_add_mul,
+          ← za_t4_mul_assoc succ, ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * pow2 5 * (pow2 12 * pow2 3))]
+    rw [hsplit]
+    exact getBits_middle 0x0F 0 _ (pow2 12) (pow2 3) (by decide) (by decide) (by decide) (by decide)
+  have hrd0 : getBits w 7 5 = 0 := by
+    unfold getBits
+    have hsplit : w = 0x0F + 0 * pow2 7 +
+        (succ * pow2 8 + pred * pow2 12 + fm * pow2 16) * (pow2 7 * pow2 5) := by
+      change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
+      have c20 : pow2 20 = pow2 8 * (pow2 7 * pow2 5) := by decide
+      have c24 : pow2 24 = pow2 12 * (pow2 7 * pow2 5) := by decide
+      have c28 : pow2 28 = pow2 16 * (pow2 7 * pow2 5) := by decide
+      rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
+          z_add_mul, z_add_mul,
+          ← za_t4_mul_assoc succ, ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * pow2 8 * (pow2 7 * pow2 5))]
+    rw [hsplit]
+    exact getBits_middle 0x0F 0 _ (pow2 7) (pow2 5) (by decide) (by decide) (by decide) (by decide)
+  have hrs10 : getBits w 15 5 = 0 := by
+    unfold getBits
+    have hsplit : w = 0x0F + 0 * pow2 15 +
+        (succ + pred * pow2 4 + fm * pow2 8) * (pow2 15 * pow2 5) := by
+      change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
+      have c20 : pow2 20 = pow2 15 * pow2 5 := by decide
+      have c24 : pow2 24 = pow2 4 * (pow2 15 * pow2 5) := by decide
+      have c28 : pow2 28 = pow2 8 * (pow2 15 * pow2 5) := by decide
+      rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
+          z_add_mul, z_add_mul,
+          ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * (pow2 15 * pow2 5))]
+    rw [hsplit]
+    exact getBits_middle 0x0F 0 _ (pow2 15) (pow2 5) (by decide) (by decide) (by decide) (by decide)
+  have hsucc : getBits w 20 4 = succ := by
+    unfold getBits
+    have hsplit : w = 0x0F + succ * pow2 20 +
+        (pred + fm * pow2 4) * (pow2 20 * pow2 4) := by
+      change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
+      have c24 : pow2 24 = pow2 20 * pow2 4 := by decide
+      have c28 : pow2 28 = pow2 4 * (pow2 20 * pow2 4) := by decide
+      rw [c24, c28, z_add_mul, ← za_t4_mul_assoc fm, Nat.add_assoc]
+    rw [hsplit]
+    exact getBits_middle 0x0F succ _ (pow2 20) (pow2 4) (by decide) hs (by decide) (by decide)
+  have hlo24 : 0x0F + succ * pow2 20 < pow2 24 := by
+    have hmul : pow2 24 = pow2 20 * pow2 4 := by decide
+    rw [hmul]
+    exact pack_lt 0x0F succ (pow2 20) (pow2 4) (by decide) hs
+  have hpred : getBits w 24 4 = pred := by
+    unfold getBits
+    have hsplit : w = (0x0F + succ * pow2 20) + pred * pow2 24 +
+        fm * (pow2 24 * pow2 4) := by
+      change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
+      have c28 : pow2 28 = pow2 24 * pow2 4 := by decide
+      rw [c28]
+    rw [hsplit]
+    exact getBits_middle (0x0F + succ * pow2 20) pred fm (pow2 24) (pow2 4) hlo24 hp (by decide) (by decide)
+  have hlo28 : (0x0F + succ * pow2 20) + pred * pow2 24 < pow2 28 := by
+    have hmul : pow2 28 = pow2 24 * pow2 4 := by decide
+    rw [hmul]
+    exact pack_lt (0x0F + succ * pow2 20) pred (pow2 24) (pow2 4) hlo24 hp
+  have hfm : getBits w 28 4 = fm := by
+    unfold getBits
+    have hed : ediv w (pow2 28) = fm :=
+      getBits_high ((0x0F + succ * pow2 20) + pred * pow2 24) fm (pow2 28) hlo28 (by decide)
+    rw [hed]
+    exact emod_eq_of_lt fm (pow2 4) hf
+  rw [hf3, hrd0, hrs10, hsucc, hpred, hfm]
   rfl
 
 /-- Trap-checked architectural stepper for all 40 base RV32I instructions.
@@ -6068,9 +6181,13 @@ def stepArchRv32iChecked (s : Rv32iState) (inst : Rv32iSysFullInst) :
         let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
         if emod addr 2 != 0 then .error (.misalignedLoad addr)
         else .ok (stepArchRv32i s i)
-      | .store rs1 _ imm12 =>
+      | .store .sw rs1 _ imm12 =>
         let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
         if emod addr 4 != 0 then .error (.misalignedStore addr)
+        else .ok (stepArchRv32i s i)
+      | .store .sh rs1 _ imm12 =>
+        let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+        if emod addr 2 != 0 then .error (.misalignedStore addr)
         else .ok (stepArchRv32i s i)
       | _ => .ok (stepArchRv32i s i)
 
@@ -6093,8 +6210,12 @@ theorem resolveMemLoadWithForward_hit (mem : Nat → Nat) (a v : Nat) :
     resolveMemLoadWithForward mem { valid := true, addr := a, val := v } a = wrap32 v := by
   unfold resolveMemLoadWithForward
   dsimp only
-  have h : (wrap32 a == wrap32 a) = true := za_t4_beq_refl (wrap32 a)
-  rw [h, if_pos rfl]
+  have h : (wrap32 a == wrap32 a) = true := by
+    change decide (wrap32 a = wrap32 a) = true
+    cases instDecidableEqNat (wrap32 a) (wrap32 a) with
+    | isTrue _ => rfl
+    | isFalse hne => exact absurd rfl hne
+  rw [h]; rfl
 
 theorem resolveMemLoadWithForward_miss (mem : Nat → Nat) (a1 a2 v : Nat)
     (hne : wrap32 a1 ≠ wrap32 a2) :
@@ -6102,9 +6223,10 @@ theorem resolveMemLoadWithForward_miss (mem : Nat → Nat) (a1 a2 v : Nat)
   unfold resolveMemLoadWithForward
   dsimp only
   have h : (wrap32 a1 == wrap32 a2) = false := by
-    cases hb : Nat.beq (wrap32 a1) (wrap32 a2) with
-    | false => rfl
-    | true => exact absurd (Nat.eq_of_beq_eq_true hb) hne
+    change decide (wrap32 a1 = wrap32 a2) = false
+    cases instDecidableEqNat (wrap32 a1) (wrap32 a2) with
+    | isFalse _ => rfl
+    | isTrue heq => exact absurd heq hne
   rw [h]; rfl
 
 /-- Multi-instruction architectural execution over an arbitrary list `prog : List Rv32iFullInst`. -/
@@ -6120,18 +6242,6 @@ def isPureAluInst : Rv32iFullInst → Bool
   | .iShift _ _ _ _  => true
   | .rType _ _ _ _   => true
   | _                => false
-
-/-- Register destination of a pure ALU/immediate instruction. -/
-def instDestReg : Rv32iFullInst → Nat
-  | .uType _ rd _    => rd
-  | .iArith _ rd _ _ => rd
-  | .iShift _ rd _ _ => rd
-  | .rType _ rd _ _  => rd
-  | .jType rd _      => rd
-  | .jalr rd _ _     => rd
-  | .load _ rd _ _   => rd
-  | .bType _ _ _ _   => 0
-  | .store _ _ _ _   => 0
 
 /-- Register-file-only multi-instruction execution over an arbitrary list of instructions. -/
 def evalAluFwdRegs (regs : Nat → Nat) : List Rv32iFullInst → Nat → Nat
@@ -6182,41 +6292,42 @@ theorem runForwardPipeDrain_matches_stepArchList
         | lui =>
           unfold evalExForwardLatch stepArchRv32i
           dsimp only
-          cases hrd : (rd == 0) with
-          | true =>
-            have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
-            subst h0; unfold writeRegFn; dsimp only; rfl
-          | false => rfl
+          cases hdec : instDecidableEqNat rd 0 with
+          | isTrue h0 => subst h0; rfl
+          | isFalse _ =>
+            have hne : (rd == 0) = false := by change decide (rd = 0) = false; unfold decide; rw [hdec]
+            rw [hne]; rfl
       | iArith op rd rs1 imm12 =>
         unfold evalExForwardLatch stepArchRv32i resolveForwardedOperand selectForwardSrc readReg
         dsimp only
-        cases hrd : (rd == 0) with
-        | true =>
-          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
-          subst h0; unfold writeRegFn; dsimp only; rfl
-        | false => rfl
+        cases hdec : instDecidableEqNat rd 0 with
+        | isTrue h0 => subst h0; rfl
+        | isFalse _ =>
+          have hne : (rd == 0) = false := by change decide (rd = 0) = false; unfold decide; rw [hdec]
+          rw [hne]; cases (rs1 == 0) <;> rfl
       | iShift op rd rs1 shamt =>
         unfold evalExForwardLatch stepArchRv32i resolveForwardedOperand selectForwardSrc readReg
         dsimp only
-        cases hrd : (rd == 0) with
-        | true =>
-          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
-          subst h0; unfold writeRegFn; dsimp only; rfl
-        | false => rfl
+        cases hdec : instDecidableEqNat rd 0 with
+        | isTrue h0 => subst h0; rfl
+        | isFalse _ =>
+          have hne : (rd == 0) = false := by change decide (rd = 0) = false; unfold decide; rw [hdec]
+          rw [hne]; cases (rs1 == 0) <;> rfl
       | rType op rd rs1 rs2 =>
         unfold evalExForwardLatch stepArchRv32i stepAluWithForward resolveForwardedOperand selectForwardSrc readReg
         dsimp only
-        cases hrd : (rd == 0) with
-        | true =>
-          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
-          subst h0; unfold writeRegFn; dsimp only; rfl
-        | false => rfl
+        cases hdec : instDecidableEqNat rd 0 with
+        | isTrue h0 => subst h0; rfl
+        | isFalse _ =>
+          have hne : (rd == 0) = false := by change decide (rd = 0) = false; unfold decide; rw [hdec]
+          rw [hne]; cases (rs1 == 0) <;> cases (rs2 == 0) <;> rfl
       | jType _ _ => exact Bool.noConfusion hi_pure
       | jalr _ _ _ => exact Bool.noConfusion hi_pure
       | bType _ _ _ _ => exact Bool.noConfusion hi_pure
       | load _ _ _ _ => exact Bool.noConfusion hi_pure
       | store _ _ _ _ => exact Bool.noConfusion hi_pure
     unfold evalAluFwdRegs stepArchList
+    dsimp only
     rw [hstep_eq]
     exact ih (stepArchRv32i s i) hrest_pure hrest_no_auipc r
 

@@ -66,35 +66,6 @@ theorem lift03_finSum_eq_def_succ {R : Type u} (C : m177_CommRingCore R) (n : Na
             (f ⟨n, Nat.lt_succ_self n⟩) :=
   rfl
 
-theorem lift03_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    {f g : Fin n → R} (h : ∀ i : Fin n, f i = g i) :
-    univRingFinSum C n f = univRingFinSum C n g :=
-  univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
-
-
-
-theorem lift03_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f g : Fin n → R) :
-    univRingFinSum C n (fun i => C.add (f i) (g i)) =
-      C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
-  univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
-
-theorem lift03_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f : Fin n → R) :
-    univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
-  induction n with
-  | zero =>
-    rw [lift03_finSum_eq_def_zero, lift03_finSum_eq_def_zero, lift01_cr_neg_zero]
-  | succ k ih =>
-    rw [lift03_finSum_eq_def_succ, lift03_finSum_eq_def_succ, ih, ← lift01_cr_neg_add]
-
-theorem lift03_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f g : Fin n → R) :
-    univRingFinSum C n (fun i => C.sub (f i) (g i)) =
-      C.sub (univRingFinSum C n f) (univRingFinSum C n g) := by
-  have hpt : ∀ i : Fin n, C.sub (f i) (g i) = C.add (f i) (C.neg (g i)) := fun i => C.sub_def _ _
-  rw [lift03_finSum_congr C n hpt, lift03_finSum_add, lift03_finSum_neg, ← C.sub_def]
-
 theorem lift03_mul_finSum {R : Type u} (C : m177_CommRingCore R) (a : R) (n : Nat)
     (f : Fin n → R) :
     C.mul a (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul a (f i)) :=
@@ -110,7 +81,7 @@ theorem lift03_finSum_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
     symm
     have hpt : ∀ j : Fin m, univRingFinSum C 0 (fun i => f i j) = C.zero :=
       fun _ => lift03_finSum_eq_def_zero C _
-    rw [lift03_finSum_congr C m hpt, lift_finSum_zero]
+    rw [lift_finSum_congr C m hpt, lift_finSum_zero]
   | succ k ih =>
     rw [lift03_finSum_eq_def_succ, ih]
     have hpt : ∀ j : Fin m,
@@ -118,35 +89,35 @@ theorem lift03_finSum_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
           C.add (univRingFinSum C k (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))
                 (f ⟨k, Nat.lt_succ_self k⟩ j) :=
       fun j => lift03_finSum_eq_def_succ C k (fun i => f i j)
-    rw [lift03_finSum_congr C m hpt, lift03_finSum_add]
+    rw [lift_finSum_congr C m hpt, lift_finSum_add]
 
 theorem lift03_finSum3_congr {R : Type u} (C : m177_CommRingCore R)
     (nx ny nz : Nat) {f g : Fin nx → Fin ny → Fin nz → R}
     (h : ∀ i j k, f i j k = g i j k) :
     lift03_finSum3 C nx ny nz f = lift03_finSum3 C nx ny nz g :=
-  lift03_finSum_congr C nx (fun i =>
-    lift03_finSum_congr C ny (fun j =>
-      lift03_finSum_congr C nz (fun k => h i j k)))
+  lift_finSum_congr C nx (fun i =>
+    lift_finSum_congr C ny (fun j =>
+      lift_finSum_congr C nz (fun k => h i j k)))
 
 theorem lift03_finSum3_zero {R : Type u} (C : m177_CommRingCore R) (nx ny nz : Nat) :
     lift03_finSum3 C nx ny nz (fun _ _ _ => C.zero) = C.zero := by
   unfold lift03_finSum3
   have h1 : ∀ i : Fin nx, ∀ j : Fin ny,
       univRingFinSum C nz (fun _ => C.zero) = C.zero := fun _ _ => lift_finSum_zero C nz
-  rw [lift03_finSum_congr C nx (fun i => lift03_finSum_congr C ny (fun j => h1 i j))]
-  rw [lift03_finSum_congr C nx (fun _ => lift_finSum_zero C ny)]
+  rw [lift_finSum_congr C nx (fun i => lift_finSum_congr C ny (fun j => h1 i j))]
+  rw [lift_finSum_congr C nx (fun _ => lift_finSum_zero C ny)]
   exact lift_finSum_zero C nx
 
 theorem lift03_dot_comm {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x y : Fin n → R) :
     univRingDot C x y = univRingDot C y x :=
-  lift03_finSum_congr C n (fun i => C.mul_comm (x i) (y i))
+  lift_finSum_congr C n (fun i => C.mul_comm (x i) (y i))
 
 theorem lift03_dot_zero_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
     univRingDot C (fun _ => C.zero) x = C.zero := by
   unfold univRingDot
-  rw [lift03_finSum_congr C n (fun i => lift01_cr_zero_mul C (x i)), lift_finSum_zero]
+  rw [lift_finSum_congr C n (fun i => AlgebraStd.Ring.zero_mul C (x i)), lift_finSum_zero]
 
 theorem lift03_dot_zero_right {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
@@ -161,8 +132,8 @@ theorem lift03_dot_sub_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
   have hpt : ∀ i : Fin n,
       C.mul (C.sub (u i) (v i)) (w i) = C.sub (C.mul (u i) (w i)) (C.mul (v i) (w i)) := by
     intro i
-    rw [C.sub_def, C.right_distrib, lift01_cr_neg_mul, ← C.sub_def]
-  rw [lift03_finSum_congr C n hpt, lift03_finSum_sub]
+    rw [C.sub_def, C.right_distrib, AlgebraStd.Ring.neg_mul, ← C.sub_def]
+  rw [lift_finSum_congr C n hpt, lift_finSum_sub]
 
 /-- **Public Theorem 1 (`lift03_ring_finSum_and_dot_algebra`)**:
     Complete universal finite-sum, 3D grid-sum, and inner-product algebra over ANY
@@ -188,9 +159,9 @@ theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : m177_CommRingCore R
     (univRingDot C (fun i => C.sub (u i) (v i)) w =
       C.sub (univRingDot C u w) (univRingDot C v w)) :=
   ⟨lift_finSum_zero C n,
-   lift03_finSum_add C n f g,
-   lift03_finSum_neg C n f,
-   lift03_finSum_sub C n f g,
+   lift_finSum_add C n f g,
+   lift_finSum_neg C n f,
+   lift_finSum_sub C n f g,
    lift03_mul_finSum C a n f,
    lift03_finSum_comm C n m h,
    lift03_finSum3_zero C nx ny nz,
@@ -366,8 +337,8 @@ theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_Co
           have hfin : v = v0 := Fin.eq_of_val_eq hv
           rw [if_pos hv, if_pos hv, C.one_mul, hfin]
         | isFalse hv =>
-          rw [if_neg hv, if_neg hv, lift01_cr_zero_mul]
-      rw [lift03_finSum_congr C V h_pt]
+          rw [if_neg hv, if_neg hv, AlgebraStd.Ring.zero_mul]
+      rw [lift_finSum_congr C V h_pt]
       have h_ite_sum : ∀ (k : Nat) (target : Nat) (val : R),
           univRingFinSum C k (fun v => if v.val = target then val else C.zero) =
             if target < k then val else C.zero := by
@@ -404,7 +375,7 @@ theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_Co
     have ht := h_tellegen phi
     have h_div_zero : univRingDot C phi (univRingDivergence C G i) = C.zero := by
       unfold univRingDot
-      rw [lift03_finSum_congr C V (fun v => by rw [h_kcl v, lift01_cr_mul_zero]),
+      rw [lift_finSum_congr C V (fun v => by rw [h_kcl v, AlgebraStd.Ring.mul_zero]),
           lift_finSum_zero]
     rw [h_div_zero, C.add_zero] at ht
     exact ht
@@ -481,12 +452,12 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
       (fun e => if (G.dst e).val = v.val then i e else disc_ringJet2Zero C)
     have hsrc := lift03_jet2_finSum_components C E
       (fun e => if (G.src e).val = v.val then i e else disc_ringJet2Zero C)
-    have hd_v := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).1)
-    have hd_1 := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).2.1)
-    have hd_2 := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).2.2)
-    have hs_v := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).1)
-    have hs_1 := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).2.1)
-    have hs_2 := lift03_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).2.2)
+    have hd_v := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).1)
+    have hd_1 := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).2.1)
+    have hd_2 := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).2.2)
+    have hs_v := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).1)
+    have hs_1 := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).2.1)
+    have hs_2 := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.src e).val = v.val) (i e)).2.2)
     refine ⟨?_, ?_, ?_⟩
     · exact congr (congrArg C.sub (hdst.1.trans hd_v)) (hsrc.1.trans hs_v)
     · exact congr (congrArg C.sub (hdst.2.1.trans hd_1)) (hsrc.2.1.trans hs_1)
@@ -521,7 +492,7 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
     have ht := univ_ring_green_gauss_tellegen CS G p j
     have hz : univRingDot CS p (univRingDivergence CS G j) = CS.zero := by
       unfold univRingDot
-      rw [lift03_finSum_congr CS V (fun v => by rw [hj v, lift01_cr_mul_zero]),
+      rw [lift_finSum_congr CS V (fun v => by rw [hj v, AlgebraStd.Ring.mul_zero]),
           lift_finSum_zero]
     rw [hz, CS.add_zero] at ht
     exact ht

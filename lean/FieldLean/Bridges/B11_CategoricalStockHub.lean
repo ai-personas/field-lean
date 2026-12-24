@@ -519,24 +519,22 @@ theorem b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid :
 
 /-- Scalar multiple `c • truncCubicRLinearCocycle` in `RLinearHochschild2Cocycle ratAugRLinearBimodule`. -/
 def scaleTruncCubicRLinearCocycle (c : FieldLeanRat) :
-    RLinearHochschild2Cocycle ratAugRLinearBimodule where
-  val := fun x y => c * (x.2 * y.2)
-  biadd :=
-    ⟨fun a1 a2 b => by
+    RLinearHochschild2Cocycle ratAugRLinearBimodule :=
+  ⟨fun x y => c * (x.2 * y.2),
+   ⟨fun a1 a2 b => by
       change c * ((a1.2 + a2.2) * b.2) = c * (a1.2 * b.2) + c * (a2.2 * b.2)
       rw [add_mul, mul_add],
-     fun a b1 b2 => by
+    fun a b1 b2 => by
       change c * (a.2 * (b1.2 + b2.2)) = c * (a.2 * b1.2) + c * (a.2 * b2.2)
-      rw [mul_add, mul_add]⟩
-  bilin :=
-    ⟨fun r a b => by
+      rw [mul_add, mul_add]⟩,
+   ⟨fun r a b => by
       change c * ((r * a.2) * b.2) = r * (c * (a.2 * b.2))
       rw [mul_assoc r a.2 b.2, ← mul_assoc c r (a.2 * b.2), mul_comm c r, mul_assoc r c (a.2 * b.2)],
-     fun r a b => by
+    fun r a b => by
       change c * (a.2 * (r * b.2)) = r * (c * (a.2 * b.2))
       rw [← mul_assoc a.2 r b.2, mul_comm a.2 r, mul_assoc r a.2 b.2,
-          ← mul_assoc c r (a.2 * b.2), mul_comm c r, mul_assoc r c (a.2 * b.2)]⟩
-  is_cocycle := fun x y z => by
+          ← mul_assoc c r (a.2 * b.2), mul_comm c r, mul_assoc r c (a.2 * b.2)]⟩,
+   fun x y z => by
     unfold hochschildD2
     have h := HochschildH2Witness.truncCubic_is_2cocycle x y z
     change (x.1 * (y.2 * z.2) - (x.1 * y.2 + x.2 * y.1) * z.2) +
@@ -551,7 +549,7 @@ def scaleTruncCubicRLinearCocycle (c : FieldLeanRat) :
     have ht4 : (c * (x.2 * y.2)) * z.1 = c * ((x.2 * y.2) * z.1) :=
       mul_assoc c (x.2 * y.2) z.1
     rw [ht1, ht4, ← sub_eq_add_neg, ← sub_eq_add_neg]
-    exact hc
+    exact hc⟩
 
 /-- **Theorem B11.1 (`b11_rlinear_hochschild_H2_dualRat_one_dimensional`)**:
     Complete classification establishing `H²_ℚ(ℚ[ε]/(ε²), ℚ_aug) ≅ ℚ` (`dim H² = 1`):
@@ -578,7 +576,7 @@ theorem b11_rlinear_hochschild_H2_dualRat_one_dimensional :
     let c11 := f.val e1 e1
     -- Step 1: c01 = 0 from cocycle condition at (e0, e0, e1)
     have hc01 : c01 = 0 := by
-      have h := f.is_cocycle e0 e0 e1
+      have h := f.property.2.2 e0 e0 e1
       unfold hochschildD2 at h
       have he00 : dualRatAssocAlg.mul e0 e0 = e0 := by
         apply Prod.ext
@@ -594,7 +592,7 @@ theorem b11_rlinear_hochschild_H2_dualRat_one_dimensional :
       exact h
     -- Step 2: c10 = 0 from cocycle condition at (e1, e0, e0)
     have hc10 : c10 = 0 := by
-      have h := f.is_cocycle e1 e0 e0
+      have h := f.property.2.2 e1 e0 e0
       unfold hochschildD2 at h
       have he10 : dualRatAssocAlg.mul e1 e0 = e1 := by
         apply Prod.ext
@@ -620,16 +618,21 @@ theorem b11_rlinear_hochschild_H2_dualRat_one_dimensional :
     have h_eval : ∀ x y : HochschildH2Witness.DualRat,
         f.val x y = (x.1 * y.1) * c00 + c11 * (x.2 * y.2) := by
       intro x y
-      conv => lhs; rw [hdecomp x]
-      rw [f.biadd.1, f.bilin.1, f.bilin.1]
-      conv => lhs; arg 1; arg 2; rw [hdecomp y]
-      conv => lhs; arg 2; arg 2; rw [hdecomp y]
-      rw [f.biadd.2, f.bilin.2, f.bilin.2,
-          f.biadd.2, f.bilin.2, f.bilin.2]
-      change x.1 * (y.1 * c00 + y.2 * c01) + x.2 * (y.1 * c10 + y.2 * c11) =
-             (x.1 * y.1) * c00 + c11 * (x.2 * y.2)
-      rw [hc01, hc10, mul_zero, mul_zero, add_zero, zero_add,
-          ← mul_assoc x.1 y.1 c00, ← mul_assoc x.2 y.2 c11, mul_comm (x.2 * y.2) c11]
+      calc f.val x y
+          = f.val (dualRatAssocAlg.add (dualRatAssocAlg.smul x.1 e0) (dualRatAssocAlg.smul x.2 e1))
+                  (dualRatAssocAlg.add (dualRatAssocAlg.smul y.1 e0) (dualRatAssocAlg.smul y.2 e1)) := by
+              rw [← hdecomp x, ← hdecomp y]
+        _ = ratAugCatBimodule.add
+              (ratAugRLinearBimodule.rsmul x.1 (f.val e0 (dualRatAssocAlg.add (dualRatAssocAlg.smul y.1 e0) (dualRatAssocAlg.smul y.2 e1))))
+              (ratAugRLinearBimodule.rsmul x.2 (f.val e1 (dualRatAssocAlg.add (dualRatAssocAlg.smul y.1 e0) (dualRatAssocAlg.smul y.2 e1)))) := by
+              rw [f.property.1.1, f.property.2.1.1, f.property.2.1.1]
+        _ = x.1 * (y.1 * c00 + y.2 * c01) + x.2 * (y.1 * c10 + y.2 * c11) := by
+              rw [f.property.1.2, f.property.2.1.2, f.property.2.1.2,
+                  f.property.1.2, f.property.2.1.2, f.property.2.1.2]
+              rfl
+        _ = (x.1 * y.1) * c00 + c11 * (x.2 * y.2) := by
+              rw [hc01, hc10, mul_zero, mul_zero, add_zero, zero_add,
+                  ← mul_assoc x.1 y.1 c00, ← mul_assoc x.2 y.2 c11, mul_comm (x.2 * y.2) c11]
     -- Step 4: explicit Q-linear 1-cochain g(x) = x.1 * c00 kills the c00 component
     refine ⟨fun x => x.1 * c00,
       fun x y => by
@@ -956,7 +959,8 @@ theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
     rw [sub_add_cancel] at h
     have h2 := congrArg (fun t => t - φ.toFun b) h
     dsimp at h2
-    rw [add_sub_cancel_right] at h2
+    rw [sub_eq_add_neg (φ.toFun (a - b) + φ.toFun b) (φ.toFun b),
+        add_assoc, add_neg_cancel, add_zero] at h2
     exact h2.symm
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold m156_abcdDet
