@@ -1941,4 +1941,62 @@ theorem spec14_nonzero_physical_operating_certificate :
     (fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩)
 
 
+/-- **General Euler-Characteristic Planar Non-Embedding Lemma**:
+    For any connected finite planar graph with `V` vertices, `E` edges, `F` faces satisfying
+    Euler's formula `V + F = E + 2` and face-girth bound `g * F ≤ 2 * E`, if the required
+    Euler face count `E + 2 - V` violates the girth inequality (`2 * E < g * (E + 2 - V)`),
+    then no planar embedding exists. -/
+private theorem spec14_add_sub_cancel_left_za (a b : Nat) : a + b - a = b := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.sub_zero]
+  | succ k ih =>
+    have h1 : Nat.succ k + b = Nat.succ (k + b) := Nat.succ_add k b
+    rw [h1, Nat.succ_sub_succ]
+    exact ih
+
+private theorem spec14_lt_of_lt_of_le_za {a b c : Nat} (h1 : a < b) (h2 : b ≤ c) : a < c := by
+  cases h2 with
+  | refl => exact h1
+  | step h => exact Nat.lt_succ_of_lt (spec14_lt_of_lt_of_le_za h1 h)
+
+private theorem spec14_lt_irrefl_za (a : Nat) (h : a < a) : False := by
+  induction a with
+  | zero => cases h
+  | succ k ih => exact ih (Nat.le_of_succ_le_succ h)
+
+theorem spec14_euler_nonplanar_of_girth_bound
+    (V E F g : Nat)
+    (hEuler : V + F = E + 2)
+    (hGirth : g * F ≤ 2 * E)
+    (hContra : 2 * E < g * (E + 2 - V)) : False := by
+  have h1 : V + F - V = E + 2 - V := congrArg (fun n => n - V) hEuler
+  have hF : F = E + 2 - V := Eq.trans (spec14_add_sub_cancel_left_za V F).symm h1
+  have hG' : g * (E + 2 - V) ≤ 2 * E := Eq.subst (motive := fun n => g * n ≤ 2 * E) hF hGirth
+  exact spec14_lt_irrefl_za (2 * E) (spec14_lt_of_lt_of_le_za hContra hG')
+
+/-- **K₅ Non-Planarity via Euler Characteristic** (`V = 5, E = 10`, simple graph girth ≥ 3):
+    Euler's formula forces `F = 7`, but `3 * F = 21 > 20 = 2 * E`, contradiction. -/
+theorem spec14_k5_euler_nonplanar
+    (F : Nat)
+    (hEuler : (5 : Nat) + F = 10 + 2)
+    (hGirth3 : 3 * F ≤ 2 * 10) : False :=
+  spec14_euler_nonplanar_of_girth_bound 5 10 F 3 hEuler hGirth3 (Nat.lt_succ_self 20)
+
+/-- **K₃,₃ Non-Planarity via Euler Characteristic** (`V = 6, E = 9`, bipartite girth ≥ 4):
+    Euler's formula forces `F = 5`, but `4 * F = 20 > 18 = 2 * E`, contradiction. -/
+theorem spec14_k33_euler_nonplanar
+    (F : Nat)
+    (hEuler : (6 : Nat) + F = 9 + 2)
+    (hGirth4 : 4 * F ≤ 2 * 9) : False :=
+  spec14_euler_nonplanar_of_girth_bound 6 9 F 4 hEuler hGirth4 (Nat.lt_succ_of_le (Nat.le_succ 18))
+
+/-- **Kuratowski Obstruction Pair (`K₅`, `K₃,₃`) Combined Non-Planarity Certificate**:
+    Certifies that neither `K₅` nor `K₃,₃` admits any planar embedding satisfying Euler's
+    formula and the respective face-degree/girth inequality. -/
+theorem spec14_k5_and_k33_euler_nonplanar_certificate :
+    (∀ F : Nat, (5 : Nat) + F = 10 + 2 → 3 * F ≤ 2 * 10 → False) ∧
+    (∀ F : Nat, (6 : Nat) + F = 9 + 2 → 4 * F ≤ 2 * 9 → False) :=
+  ⟨spec14_k5_euler_nonplanar, spec14_k33_euler_nonplanar⟩
+
 end AxiomaticCircuits

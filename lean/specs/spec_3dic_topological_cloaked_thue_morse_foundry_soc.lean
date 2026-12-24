@@ -5657,4 +5657,152 @@ theorem spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation :
    ⟨rfl, rfl, rfl, rfl⟩,
    spec15_ptm_pte_doubling_step⟩
 
+/-- **24-Cell Regular 4-Polytope `f`-Vector**:
+    `f₀ = 24` vertices, `f₁ = 96` edges, `f₂ = 96` triangular faces, `f₃ = 24` octahedral cells. -/
+def spec15_cell24_fvector (k : Fin 4) : Nat :=
+  match k.val with
+  | 0 => 24
+  | 1 => 96
+  | 2 => 96
+  | _ => 24
+
+/-- **24-Cell Euler–Poincaré Characteristic**:
+    `f₀ - f₁ + f₂ - f₃ = 24 - 96 + 96 - 24 = 0` for the boundary `S³` of the 24-cell. -/
+theorem spec15_cell24_euler_characteristic :
+    (spec15_cell24_fvector ⟨0, by decide⟩ : Int) -
+    (spec15_cell24_fvector ⟨1, by decide⟩ : Int) +
+    (spec15_cell24_fvector ⟨2, by decide⟩ : Int) -
+    (spec15_cell24_fvector ⟨3, by decide⟩ : Int) = 0 := rfl
+
+/-- **24-Cell Face-Incidence Self-Duality**:
+    `f_k = f_{3 - k}` for all `k ∈ {0, 1, 2, 3}`. -/
+theorem spec15_cell24_self_duality (k : Fin 4) :
+    spec15_cell24_fvector k =
+    spec15_cell24_fvector ⟨3 - k.val, Nat.lt_succ_of_le (Nat.sub_le 3 k.val)⟩ := by
+  rcases k with ⟨v, hv⟩
+  cases v with
+  | zero => rfl
+  | succ v1 =>
+    cases v1 with
+    | zero => rfl
+    | succ v2 =>
+      cases v2 with
+      | zero => rfl
+      | succ v3 =>
+        cases v3 with
+        | zero => rfl
+        | succ v4 =>
+          exact False.elim
+            (Nat.not_succ_le_zero v4
+              (Nat.le_of_succ_le_succ
+                (Nat.le_of_succ_le_succ
+                  (Nat.le_of_succ_le_succ
+                    (Nat.le_of_succ_le_succ hv)))))
+
+/-- 4-bit popcount for tier indices `0..15` in the 16-tier 3D-IC stack. -/
+def spec15_popcount4 (n : Nat) : Nat :=
+  n % 2 + (n / 2) % 2 + (n / 4) % 2 + (n / 8) % 2
+
+/-- **16-Tier Thue–Morse Sign Equals `(-1)^{popcount(k)}`**:
+    Verifies for all `k < 16` that the recursive `spec15_ptmSign` sequence equals
+    `if popcount(k) % 2 = 0 then 1 else -1`. -/
+theorem spec15_ptmSign_eq_popcount_parity_lt16 (k : Fin 16) :
+    spec15_ptmSign k.val =
+      (if spec15_popcount4 k.val % 2 = 0 then (1 : Int) else (-1 : Int)) := by
+  match k with
+  | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl
+  | ⟨4, _⟩ => rfl | ⟨5, _⟩ => rfl | ⟨6, _⟩ => rfl | ⟨7, _⟩ => rfl
+  | ⟨8, _⟩ => rfl | ⟨9, _⟩ => rfl | ⟨10, _⟩ => rfl | ⟨11, _⟩ => rfl
+  | ⟨12, _⟩ => rfl | ⟨13, _⟩ => rfl | ⟨14, _⟩ => rfl | ⟨15, _⟩ => rfl
+  | ⟨n + 16, hn⟩ =>
+    exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 16 n) hn)
+
+private theorem spec15_intSum_scale_left (c : Int) (f : Nat → Int) (N : Nat) :
+    spec15_intSum (fun z => f z * c) N = spec15_intSum f N * c := by
+  induction N with
+  | zero =>
+    show (0 : Int) = 0 * c
+    exact (spec15_zi_zero_mul c).symm
+  | succ j ih =>
+    show spec15_intSum (fun z => f z * c) j + f j * c =
+         (spec15_intSum f j + f j) * c
+    rw [ih, W1A7.intCommRingCore.right_distrib]
+
+/-- **Discrete 16-Tier Arbitrary Cubic Spatial-Gradient Crosstalk Cancellation**:
+    For ANY cubic polynomial field profile `P(k) = a₀ + a₁ k + a₂ k² + a₃ k³` with
+    arbitrary integer coefficients `(a₀, a₁, a₂, a₃ : Int)`, the 16-tier Thue–Morse
+    signed sum cancels identically to `0`:
+    `∑_{k=0}^{15} (-1)^{popcount(k)} (a₀ + a₁ k + a₂ k² + a₃ k³) = 0`. -/
+theorem spec15_ptm_16tier_arbitrary_cubic_crosstalk_cancellation
+    (a0 a1 a2 a3 : Int) :
+    spec15_intSum
+      (fun k => spec15_ptmSign k *
+        (a0 + a1 * Int.ofNat k +
+         a2 * (Int.ofNat k * Int.ofNat k) +
+         a3 * (Int.ofNat k * Int.ofNat k * Int.ofNat k)))
+      16 = 0 := by
+  have hdist : ∀ (k : Nat),
+      spec15_ptmSign k *
+        (a0 + a1 * Int.ofNat k +
+         a2 * (Int.ofNat k * Int.ofNat k) +
+         a3 * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) =
+      (((spec15_ptmSign k * 1) * a0 +
+        (spec15_ptmSign k * Int.ofNat k) * a1) +
+        (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) * a2) +
+        (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) * a3 := by
+    intro k
+    have hld := W1A7.intCommRingCore.left_distrib
+    have hma := W1A7.intCommRingCore.mul_assoc
+    have hmc := W1A7.intCommRingCore.mul_comm
+    have hm1 := W1A7.intCommRingCore.mul_one
+    rw [hld, hld, hld]
+    have t0 : spec15_ptmSign k * a0 = (spec15_ptmSign k * 1) * a0 := by rw [hm1]
+    have t1 : spec15_ptmSign k * (a1 * Int.ofNat k) = (spec15_ptmSign k * Int.ofNat k) * a1 := by
+      rw [hmc a1 (Int.ofNat k), hma]
+    have t2 : spec15_ptmSign k * (a2 * (Int.ofNat k * Int.ofNat k)) =
+              (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) * a2 := by
+      rw [hmc a2 (Int.ofNat k * Int.ofNat k), hma]
+    have t3 : spec15_ptmSign k * (a3 * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) =
+              (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) * a3 := by
+      rw [hmc a3 (Int.ofNat k * Int.ofNat k * Int.ofNat k), hma]
+    rw [t0, t1, t2, t3]
+  have hfun : ∀ (M : Nat),
+      spec15_intSum
+        (fun k => spec15_ptmSign k *
+          (a0 + a1 * Int.ofNat k +
+           a2 * (Int.ofNat k * Int.ofNat k) +
+           a3 * (Int.ofNat k * Int.ofNat k * Int.ofNat k))) M =
+      spec15_intSum
+        (fun k =>
+          (((spec15_ptmSign k * 1) * a0 +
+            (spec15_ptmSign k * Int.ofNat k) * a1) +
+            (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) * a2) +
+            (spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) * a3) M := by
+    intro M
+    induction M with
+    | zero => rfl
+    | succ j ih =>
+      show spec15_intSum _ j + _ = spec15_intSum _ j + _
+      rw [ih, hdist j]
+  rw [hfun 16,
+      spec15_intSum_pointwise_add,
+      spec15_intSum_pointwise_add,
+      spec15_intSum_pointwise_add,
+      spec15_intSum_scale_left a0,
+      spec15_intSum_scale_left a1,
+      spec15_intSum_scale_left a2,
+      spec15_intSum_scale_left a3]
+  have hm0 : spec15_intSum (fun k => spec15_ptmSign k * 1) 16 = 0 := rfl
+  have hm1 : spec15_intSum (fun k => spec15_ptmSign k * Int.ofNat k) 16 = 0 := rfl
+  have hm2 : spec15_intSum (fun k => spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) 16 = 0 := rfl
+  have hm3 : spec15_intSum (fun k => spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) 16 = 0 := rfl
+  rw [hm0, hm1, hm2, hm3,
+      spec15_zi_zero_mul a0,
+      spec15_zi_zero_mul a1,
+      spec15_zi_zero_mul a2,
+      spec15_zi_zero_mul a3,
+      spec15_zi_add_zero,
+      spec15_zi_add_zero,
+      spec15_zi_add_zero]
+
 end AxiomaticCircuits

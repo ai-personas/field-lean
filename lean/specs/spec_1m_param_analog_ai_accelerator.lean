@@ -361,5 +361,26 @@ theorem analog_ai_guard_ring_offset_leakage_bound
   rw [mul_neg] at h1
   exact ⟨h1, ai_mul_le_mul_of_nonneg_left hG hhi⟩
 
+/-- **Non-Zero Buffer Offset Leakage & Time-Multiplexed Capacity Reconciliation**:
+    For any surface conductance `0 ≤ G_surf` and non-zero driven-guard buffer input offset
+    `|δv_buf| ≤ ε_vos`, the worst-case leakage current satisfies `-(G_surf * ε_vos) ≤
+    G_surf * δv_buf ≤ G_surf * ε_vos`. Pairs this bound with the exact architectural
+    factorization `1,024` physical differential synapses (`16` tiles × `64` synapses/tile)
+    time-multiplexed across `1,024` QSPI weight frames (`= 1,048,576` logical parameters). -/
+theorem spec_1m_param_analog_ai_nonzero_vos_leakage_signoff
+    {F : Type u} [OrderedField F]
+    (G_surf δv_buf ε_vos : F)
+    (hG : (0 : F) ≤ G_surf)
+    (hlo : -ε_vos ≤ δv_buf)
+    (hhi : δv_buf ≤ ε_vos) :
+    let t := analog_ai_1m_target
+    (t.num_tiles * t.physical_synapses_per_tile = 1024) ∧
+    (t.tile_rows * t.tile_cols / t.physical_synapses_per_tile = 1024) ∧
+    (1024 * 1024 = t.total_params) ∧
+    (-(G_surf * ε_vos) ≤ G_surf * δv_buf ∧ G_surf * δv_buf ≤ G_surf * ε_vos) := by
+  have h1 := ai_mul_le_mul_of_nonneg_left hG hlo
+  rw [mul_neg] at h1
+  exact ⟨rfl, rfl, rfl, h1, ai_mul_le_mul_of_nonneg_left hG hhi⟩
+
 end AxiomaticCircuits
 

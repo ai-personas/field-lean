@@ -29,7 +29,7 @@ def ev_3kw2_power_target : PowerTarget where
   llc_freq_khz := 200
   xfmr_pri_turns := 25
   xfmr_sec_turns := 3
-  xfmr_core := "PQ3535"
+  xfmr_core := "PQ5050/Dual-E65"
   sync_rect_parallel_count := 8
   sync_rect_vds_v := 100
   sync_rect_rdson_uohm := 1800
@@ -287,6 +287,81 @@ theorem spec_3kw2_800v_ev_concrete_rat_signoff :
   refine ⟨rfl, rfl, Or.inl ?_, ?_⟩
   · change Int.lt (480 * 1) (600 * 1); exact Int.NonNeg.mk 119
   · change Int.lt (97 * 103) (100 * 100); exact Int.NonNeg.mk 8
+
+/-- Peak magnetizing current of a half-bridge LLC resonant tank at switching period `T_sw`:
+    `I_mag = (n * V_out * T_sw) / (4 * L_m)`. -/
+def llcMagPeakCurrent {F : Type u} [OrderedField F] (n V_out T_sw L_m : F) : F :=
+  (n * V_out * T_sw) / ((4 : F) * L_m)
+
+/-- **Derived-`I_mag` LLC ZVS & `PQ5050/Dual-E65` Thermal Junction-Temperature Rise Signoff**:
+    1. Derives ZVS charge sufficiency directly from `I_mag = (n * V_out * T_sw) / (4 * L_m)`
+       (instead of assuming raw `hZvs` on an unconstrained `I_mag` parameter), guaranteeing
+       `2 * Q_oss(V_bus) ≤ I_mag * t_dead` whenever `8 * L_m * Q_oss(V_bus) ≤ n * V_out * T_sw * t_dead`.
+    2. Certifies explicit thermal junction-temperature rise `ΔT_j = P_loss * R_θ ≤ T_jmax - T_amb`
+       (so `T_amb + ΔT_j ≤ T_jmax`). -/
+theorem spec_3kw2_llc_derived_imag_zvs_and_thermal_budget
+    {F : Type u} [OrderedField F]
+    (C0 C1 V_bus n V_out T_sw L_m t_dead : F)
+    (P_loss R_theta T_amb T_jmax : F)
+    (hC1 : (0 : F) < C1)
+    (hV : (0 : F) < V_bus)
+    (hLm : (0 : F) < L_m)
+    (hTankZvs : (8 : F) * L_m * llcNonlinearQoss C0 C1 V_bus ≤ n * V_out * T_sw * t_dead)
+    (hTherm : P_loss * R_theta ≤ T_jmax - T_amb) :
+    let I_mag := llcMagPeakCurrent n V_out T_sw L_m
+    (2 : F) * llcNonlinearQoss C0 C1 V_bus ≤ I_mag * t_dead ∧
+    (0 : F) ≤ I_mag * t_dead - (2 : F) * llcNonlinearQoss C0 C1 V_bus ∧
+    (T_amb + P_loss * R_theta ≤ T_jmax) := by
+  have h4_pos : (0 : F) < (4 : F) :=
+    add_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+            (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+  have h4Lm_pos : (0 : F) < (4 : F) * L_m := OrderedField.mul_pos h4_pos hLm
+  have h4Lm_ne : (4 : F) * L_m ≠ 0 := ne_of_gt h4Lm_pos
+  have h8_eq : (8 : F) * L_m * llcNonlinearQoss C0 C1 V_bus =
+      ((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus) := by
+    have h8 : (8 : F) = (4 : F) * (2 : F) := by
+      show ((1 + 1) + (1 + 1)) + ((1 + 1) + (1 + 1)) = ((1 + 1) + (1 + 1)) * (1 + 1)
+      rw [mul_add, mul_one]
+    rw [h8]
+    calc ((4 : F) * (2 : F)) * L_m * llcNonlinearQoss C0 C1 V_bus
+      _ = ((4 : F) * L_m * (2 : F)) * llcNonlinearQoss C0 C1 V_bus := by
+          rw [mul_assoc 4 2 L_m, mul_comm 2 L_m, ← mul_assoc 4 L_m 2]
+      _ = ((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus) :=
+          mul_assoc ((4 : F) * L_m) 2 (llcNonlinearQoss C0 C1 V_bus)
+  have hZvs : (2 : F) * llcNonlinearQoss C0 C1 V_bus ≤
+      llcMagPeakCurrent n V_out T_sw L_m * t_dead := by
+    have hInv_pos : (0 : F) < inv ((4 : F) * L_m) := ev_inv_pos_of_pos h4Lm_pos
+    have hScaled :
+        inv ((4 : F) * L_m) * (((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus)) ≤
+        inv ((4 : F) * L_m) * (n * V_out * T_sw * t_dead) := by
+      rw [← h8_eq]
+      cases (le_iff_lt_or_eq _ _).mp hTankZvs with
+      | inl hlt => exact le_of_lt (ev_mul_lt_mul_of_pos_left hInv_pos hlt)
+      | inr heq => rw [heq]; exact le_refl _
+    have hL : inv ((4 : F) * L_m) * (((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus)) =
+        (2 : F) * llcNonlinearQoss C0 C1 V_bus := by
+      rw [← mul_assoc, inv_mul_cancel h4Lm_ne, one_mul]
+    have hR : inv ((4 : F) * L_m) * (n * V_out * T_sw * t_dead) =
+        llcMagPeakCurrent n V_out T_sw L_m * t_dead := by
+      unfold llcMagPeakCurrent
+      rw [div_eq_mul_inv, mul_comm (inv ((4 : F) * L_m)) (n * V_out * T_sw * t_dead),
+          mul_assoc (n * V_out * T_sw) t_dead (inv ((4 : F) * L_m)),
+          mul_comm t_dead (inv ((4 : F) * L_m)),
+          ← mul_assoc (n * V_out * T_sw) (inv ((4 : F) * L_m)) t_dead]
+    rw [hL, hR] at hScaled
+    exact hScaled
+  have hMargin := (spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient
+    C0 C1 V_bus (llcMagPeakCurrent n V_out T_sw L_m) t_dead hC1 hV hZvs).2.1
+  have hTj : T_amb + P_loss * R_theta ≤ T_jmax := by
+    cases (le_iff_lt_or_eq (P_loss * R_theta) (T_jmax - T_amb)).mp hTherm with
+    | inl hlt =>
+      have h := OrderedField.add_lt_add_left hlt T_amb
+      rw [add_comm T_amb (T_jmax - T_amb), sub_add_cancel] at h
+      exact le_of_lt h
+    | inr heq =>
+      rw [heq, add_comm T_amb (T_jmax - T_amb), sub_add_cancel]
+      exact le_refl T_jmax
+  exact ⟨hZvs, hMargin, hTj⟩
 
 end AxiomaticCircuits
 

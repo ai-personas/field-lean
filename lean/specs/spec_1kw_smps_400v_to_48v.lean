@@ -103,7 +103,8 @@ theorem spec_1kw_smps_consistency_certificate :
     closure, solder-mask web no-sliver, Excellon via DFM),
     `m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`6400 um` trench),
     and `m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate`
-    (`> 96%` Pass-1 efficiency on `1000 W` / `32 W` total loss). -/
+    (`> 96%` Pass-1 efficiency on `1000 W`: `32 W` nominal COTS benchmark loss yields `1000/1032 > 96%`,
+     strictly inside the `40 W` maximum loss envelope allowed by `efficiency_min_pct = 96`). -/
 theorem spec_1kw_smps_m187_foundry_signoff
     {F : Type u} [OrderedField F]
     {a b c : Nat}
@@ -309,6 +310,26 @@ theorem spec_1kw_smps_concrete_rat_signoff :
   refine ⟨rfl, rfl, rfl, ?_⟩
   change Int.lt (24 * 26) (25 * 25)
   exact Int.NonNeg.mk 0
+
+/-- **Loss-Budget Reconciliation (`40 W` spec floor vs `32 W` nominal COTS benchmark)**:
+    At `P_out = 1000 W` and `efficiency_min_pct = 96`, the maximum permitted total loss is
+    `P_loss_max = 40 W` (`1000 / 1040 = 25/26 > 24/25 = 96%`). The nominal `M187` COTS
+    benchmark loss `32 W` (`1000 / 1032 = 125/129 > 96.89%`) sits strictly inside that
+    envelope with `8 W` of thermal margin. -/
+theorem spec_1kw_smps_loss_budget_reconciliation :
+    let p := smps_1kw_power_target
+    let pLossMax := (100 - p.efficiency_min_pct) * p.pout_w / 100
+    let pLossBench := 32
+    pLossMax = 40 ∧
+    pLossBench < pLossMax ∧
+    pLossMax - pLossBench = 8 ∧
+    FieldLeanRat.mkRat (Int.ofNat p.efficiency_min_pct) 100 (Nat.succ_pos 99) <
+      FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (Nat.succ_pos 1039) ∧
+    FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossMax) (Nat.succ_pos 1039) <
+      FieldLeanRat.mkRat (Int.ofNat p.pout_w) (p.pout_w + pLossBench) (Nat.succ_pos 1031) := by
+  refine ⟨rfl, by decide, rfl, ?_, ?_⟩
+  · change Int.lt (24 * 26) (25 * 25); exact Int.NonNeg.mk 0
+  · change Int.lt (25 * 129) (26 * 125); exact Int.NonNeg.mk 24
 
 end AxiomaticCircuits
 

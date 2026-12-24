@@ -174,36 +174,47 @@ def isDigitalRtlPrim : SyncMixedPrimIr → Bool
   | .scan_dft_fsm _ _ _ _ => true
   | _ => false
 
-/-- True iff primitive genuinely contains a clocked register/state boundary or reactive
-    dynamical element that cuts digital combinational loops. Every constructor is matched
-    explicitly (no unsound wildcard default). -/
-def primCutsDigitalCombLoop : SyncMixedPrimIr → Bool
+/-- True iff primitive exposes a combinational feedthrough or forwarding/MAC bypass path
+    from input to output within the same clock cycle (e.g., EX/MEM ALU forwarding bypass,
+    Booth-Wallace partial-product/accumulate combinational datapath, Kogge-Stone adder,
+    or combinational analog amplifier/crossbar stage). -/
+def primHasCombBypass : SyncMixedPrimIr → Bool
   -- 10 Synchronous Digital RTL Primitives
-  | .reg_stage _ _ => true
-  | .kogge_stone_alu _ _ => false
+  | .reg_stage _ _ => false
+  | .kogge_stone_alu _ _ => true
   | .booth_wallace_mac _ _ => true
-  | .transposed_fir _ _ => true
-  | .cic_decimator _ _ _ => true
-  | .cordic_rotator _ _ => true
+  | .transposed_fir _ _ => false
+  | .cic_decimator _ _ _ => false
+  | .cordic_rotator _ _ => false
   | .rv32i_forwarding_core _ _ => true
-  | .icg_clock_gate _ _ => false
-  | .gray_cdc_fifo _ _ => true
-  | .scan_dft_fsm _ _ _ _ => true
+  | .icg_clock_gate _ _ => true
+  | .gray_cdc_fifo _ _ => false
+  | .scan_dft_fsm _ _ _ _ => false
   -- 14 Analog / RF / Power Mixed-Signal Primitives
-  | .zobel_match _ _ _ => false
-  | .biquad_filter _ _ _ => true
-  | .sc_integrator _ _ _ _ => true
-  | .gmc_stage _ _ => true
-  | .antoniou_gyrator _ _ => true
-  | .mvm_crossbar _ _ _ => false
-  | .tia_summer _ _ => false
-  | .ota_gain_boost _ _ _ => false
-  | .bandgap_ref _ _ => false
-  | .pwm_canonical _ _ _ _ => true
-  | .three_phase_bridge _ _ _ _ => true
-  | .dab_bridge _ _ _ _ _ => true
-  | .charge_pump _ _ _ _ => true
-  | .sar_adc_cdac _ _ _ => true
+  | .zobel_match _ _ _ => true
+  | .biquad_filter _ _ _ => false
+  | .sc_integrator _ _ _ _ => false
+  | .gmc_stage _ _ => false
+  | .antoniou_gyrator _ _ => false
+  | .mvm_crossbar _ _ _ => true
+  | .tia_summer _ _ => true
+  | .ota_gain_boost _ _ _ => true
+  | .bandgap_ref _ _ => true
+  | .pwm_canonical _ _ _ _ => false
+  | .three_phase_bridge _ _ _ _ => false
+  | .dab_bridge _ _ _ _ _ => false
+  | .charge_pump _ _ _ _ => false
+  | .sar_adc_cdac _ _ _ => false
+
+/-- True iff primitive genuinely contains a clocked register/state boundary or reactive
+    dynamical element that cuts digital combinational loops, with NO same-cycle combinational
+    forwarding/MAC bypass path. Every constructor is matched explicitly. -/
+def primCutsDigitalCombLoop (op : SyncMixedPrimIr) : Bool :=
+  !(primHasCombBypass op)
+
+/-- Exact negation duality between `primCutsDigitalCombLoop` and `primHasCombBypass`. -/
+theorem primCutsDigitalCombLoop_eq_not_bypass (op : SyncMixedPrimIr) :
+    primCutsDigitalCombLoop op = !(primHasCombBypass op) := rfl
 
 def primMaxVoltageMv : SyncMixedPrimIr → Nat
   | .pwm_canonical _ _ _ v_bus_mv => v_bus_mv
@@ -662,6 +673,149 @@ def mkConcreteHTreeLevelSpec {F : Type}
       R_buf := R_buf
       C_buf := C_buf
       t_buf_intr := t_buf_intr }
+
+/-! ### Graph-Derived Static Timing Analysis (`STA`) Chain Compiler -/
+
+/-- Worst-case (late-corner) combinational stage delay in picoseconds (`ps`) derived directly
+    from a primitive's structural parameters (`width`, `stages`, `taps`, etc.). -/
+def primCombDelayMaxPs : SyncMixedPrimIr → Nat
+  | .reg_stage _ _ => 180
+  | .kogge_stone_alu width _ => 400 + 25 * width
+  | .booth_wallace_mac width _ => 900 + 50 * width
+  | .transposed_fir width taps => 300 + 15 * width + 40 * taps
+  | .cic_decimator width stages _ => 250 + 12 * width + 80 * stages
+  | .cordic_rotator width stages => 200 + 18 * width + 180 * stages
+  | .rv32i_forwarding_core _ _ => 2400
+  | .icg_clock_gate fanout _ => 120 + 4 * fanout
+  | .gray_cdc_fifo width _ => 220 + 8 * width
+  | .scan_dft_fsm _ _ state_bits _ => 280 + 20 * state_bits
+  | _ => 0
+
+/-- Best-case (early-corner) combinational stage delay in picoseconds (`ps`) derived directly
+    from a primitive's structural parameters. -/
+def primCombDelayMinPs : SyncMixedPrimIr → Nat
+  | .reg_stage _ _ => 50
+  | .kogge_stone_alu width _ => 80 + 4 * width
+  | .booth_wallace_mac width _ => 140 + 6 * width
+  | .transposed_fir width taps => 60 + 2 * width + 8 * taps
+  | .cic_decimator width stages _ => 55 + 2 * width + 12 * stages
+  | .cordic_rotator width stages => 50 + 3 * width + 20 * stages
+  | .rv32i_forwarding_core _ _ => 260
+  | .icg_clock_gate _ _ => 35
+  | .gray_cdc_fifo width _ => 45 + 2 * width
+  | .scan_dft_fsm _ _ state_bits _ => 50 + 3 * state_bits
+  | _ => 0
+
+/-- Extract the critical-path list of `(dMax_ps, dMin_ps)` stage delay pairs directly from a
+    `SyncMixedGraphIr` AST (sequential paths concatenate; parallel paths select the slower branch). -/
+def collectGraphStageDelaysPs : SyncMixedGraphIr → List (Nat × Nat)
+  | .prim _ op =>
+    if isDigitalRtlPrim op then [(primCombDelayMaxPs op, primCombDelayMinPs op)] else []
+  | .seq g1 g2 => collectGraphStageDelaysPs g1 ++ collectGraphStageDelaysPs g2
+  | .par g1 g2 =>
+    let l1 := collectGraphStageDelaysPs g1
+    let l2 := collectGraphStageDelaysPs g2
+    let sumMax : List (Nat × Nat) → Nat := fun xs => xs.foldl (fun acc p => acc + p.1) 0
+    if Nat.ble (sumMax l2) (sumMax l1) then l1 else l2
+  | .braid _ _ => []
+  | .feedback_comb _ _ _ g => collectGraphStageDelaysPs g
+  | .feedback_reg _ _ _ g => collectGraphStageDelaysPs g
+
+/-- Zero-axiom recursive element lookup returning `(0, 0)` past end-of-list. -/
+def stageDelayPairAt : List (Nat × Nat) → Nat → Nat × Nat
+  | [], _ => (0, 0)
+  | p :: _, 0 => p
+  | _ :: ps, i + 1 => stageDelayPairAt ps i
+
+/-- Safe list element lookup returning `0` past end-of-list. -/
+def stageDelayMaxAt (xs : List (Nat × Nat)) (i : Nat) : FieldLeanRat :=
+  qNat (stageDelayPairAt xs i).1
+
+/-- Safe list element lookup returning `0` past end-of-list. -/
+def stageDelayMinAt (xs : List (Nat × Nat)) (i : Nat) : FieldLeanRat :=
+  qNat (stageDelayPairAt xs i).2
+
+/-- Compile a `SyncMixedGraphIr` AST and its `ClockTimingTargetSpec` directly into a concrete
+    `m189c_StaTimingDag FieldLeanRat N` whose stage delays are derived directly from the
+    AST's digital primitives (no disconnected manual delay tables). -/
+def compileSyncIrToStaChain (g : SyncMixedGraphIr) (ct : ClockTimingTargetSpec)
+    (tClkToQMax tClkToQMin tSetup tHold : FieldLeanRat) :
+    m189c_StaTimingDag FieldLeanRat (collectGraphStageDelaysPs g).length :=
+  let stages := collectGraphStageDelaysPs g
+  mkConcreteStaChain stages.length
+    (stageDelayMaxAt stages)
+    (stageDelayMinAt stages)
+    (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
+
+private theorem le_add_mul_le {a b c d x : Nat} (h1 : a ≤ b) (h2 : c ≤ d) :
+    a + c * x ≤ b + d * x :=
+  Nat.add_le_add h1 (Nat.mul_le_mul_right x h2)
+
+/-- Every primitive's late-corner delay is at least its early-corner delay (`dMin ≤ dMax`). -/
+theorem primCombDelayMinPs_le_max (op : SyncMixedPrimIr) :
+    primCombDelayMinPs op ≤ primCombDelayMaxPs op := by
+  cases op with
+  | reg_stage _ _ => exact Nat.le_of_ble_eq_true rfl
+  | kogge_stone_alu _ _ =>
+    exact le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl)
+  | booth_wallace_mac _ _ =>
+    exact le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl)
+  | transposed_fir _ t =>
+    exact Nat.add_le_add (le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl))
+      (Nat.mul_le_mul_right t (Nat.le_of_ble_eq_true rfl))
+  | cic_decimator _ s _ =>
+    exact Nat.add_le_add (le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl))
+      (Nat.mul_le_mul_right s (Nat.le_of_ble_eq_true rfl))
+  | cordic_rotator _ s =>
+    exact Nat.add_le_add (le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl))
+      (Nat.mul_le_mul_right s (Nat.le_of_ble_eq_true rfl))
+  | rv32i_forwarding_core _ _ => exact Nat.le_of_ble_eq_true rfl
+  | icg_clock_gate f _ =>
+    exact Nat.le_trans (Nat.le_of_ble_eq_true rfl) (Nat.le_add_right 120 (4 * f))
+  | gray_cdc_fifo _ _ =>
+    exact le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl)
+  | scan_dft_fsm _ _ _ _ =>
+    exact le_add_mul_le (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl)
+  | zobel_match _ _ _ => exact Nat.le_refl 0
+  | biquad_filter _ _ _ => exact Nat.le_refl 0
+  | sc_integrator _ _ _ _ => exact Nat.le_refl 0
+  | gmc_stage _ _ => exact Nat.le_refl 0
+  | antoniou_gyrator _ _ => exact Nat.le_refl 0
+  | mvm_crossbar _ _ _ => exact Nat.le_refl 0
+  | tia_summer _ _ => exact Nat.le_refl 0
+  | ota_gain_boost _ _ _ => exact Nat.le_refl 0
+  | bandgap_ref _ _ => exact Nat.le_refl 0
+  | pwm_canonical _ _ _ _ => exact Nat.le_refl 0
+  | three_phase_bridge _ _ _ _ => exact Nat.le_refl 0
+  | dab_bridge _ _ _ _ _ => exact Nat.le_refl 0
+  | charge_pump _ _ _ _ => exact Nat.le_refl 0
+  | sar_adc_cdac _ _ _ => exact Nat.le_refl 0
+
+/-- Exact combinational max-delay soundness for `compileSyncIrToStaChain`. -/
+theorem compileSyncIrToStaChain_pathCombDelayMax
+    (g : SyncMixedGraphIr) (ct : ClockTimingTargetSpec)
+    (tClkToQMax tClkToQMin tSetup tHold : FieldLeanRat) :
+    let stages := collectGraphStageDelaysPs g
+    let G := compileSyncIrToStaChain g ct tClkToQMax tClkToQMin tSetup tHold
+    let p := mkConcreteStaPath stages.length
+      (stageDelayMaxAt stages) (stageDelayMinAt stages)
+      (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
+      stages.length (Nat.le_refl stages.length)
+    m189c_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length :=
+  mkConcreteStaChain_pathCombDelayMax _ _ _ _ _ _ _ _ _ _ _ _ _
+
+/-- Exact combinational min-delay soundness for `compileSyncIrToStaChain`. -/
+theorem compileSyncIrToStaChain_pathCombDelayMin
+    (g : SyncMixedGraphIr) (ct : ClockTimingTargetSpec)
+    (tClkToQMax tClkToQMin tSetup tHold : FieldLeanRat) :
+    let stages := collectGraphStageDelaysPs g
+    let G := compileSyncIrToStaChain g ct tClkToQMax tClkToQMin tSetup tHold
+    let p := mkConcreteStaPath stages.length
+      (stageDelayMaxAt stages) (stageDelayMinAt stages)
+      (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
+      stages.length (Nat.le_refl stages.length)
+    m189c_pathCombDelayMin G p = specChainSum (stageDelayMinAt stages) stages.length :=
+  mkConcreteStaChain_pathCombDelayMin _ _ _ _ _ _ _ _ _ _ _ _ _
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

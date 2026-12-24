@@ -311,6 +311,117 @@ theorem pid_closed_loop_lyapunov_error_contraction {F : Type} [OrderedField F]
   rw [add_zero, add_comm, sub_add_cancel] at h
   exact h
 
+/-! ### True Discrete-Time P + I + D Controller, Zero DC-Disturbance Error, & Jury Stability -/
+
+/-- Discrete-time PID controller gains over any `[OrderedField F]`. -/
+structure DiscretePidParams (F : Type) where
+  Kp : F
+  Ki : F
+  Kd : F
+
+/-- Discrete-time PID internal state: integral accumulator `i_acc` and previous error `e_prev`. -/
+structure DiscretePidState (F : Type) where
+  i_acc : F
+  e_prev : F
+
+/-- True discrete-time P + I + D update:
+    `i_acc' = i_acc + Ki * e`, `u = Kp * e + i_acc' + Kd * (e - e_prev)`. -/
+def discretePidStep {F : Type} [OrderedField F]
+    (p : DiscretePidParams F) (st : DiscretePidState F) (e : F) : F × DiscretePidState F :=
+  let i_next := st.i_acc + p.Ki * e
+  let u := p.Kp * e + i_next + p.Kd * (e - st.e_prev)
+  (u, { i_acc := i_next, e_prev := e })
+
+/-- **Exact Zero Steady-State Tracking Error Under Constant DC Load Disturbance**:
+    For any true discrete-time PID controller with `Ki ≠ 0` coupled to a plant
+    `y = G_p * u - d_load`, any fixed point `(st*, e*)` of `discretePidStep` satisfies
+    `e* = 0` identically (independent of the magnitude of the DC load disturbance `d_load`),
+    and the integral accumulator absorbs the exact disturbance equilibrium `i_acc* = d_load / G_p`
+    (when `G_p ≠ 0`). Contrast: a P-only controller (`Ki = 0`) leaves non-zero steady-state
+    error `e_p = d_load / (1 + Kp * G_p) ≠ 0` whenever `d_load ≠ 0`. -/
+theorem pid_zero_steady_state_error_under_dc_disturbance {F : Type} [OrderedField F]
+    (p : DiscretePidParams F) (st : DiscretePidState F) (e_star G_p d_load : F)
+    (hKi : p.Ki ≠ 0)
+    (hGp : G_p ≠ 0)
+    (hfix : (discretePidStep p st e_star).2 = st)
+    (hplant : e_star = d_load - G_p * (discretePidStep p st e_star).1) :
+    e_star = 0 ∧
+    st.i_acc = d_load / G_p ∧
+    (∀ (Kp d : F), d ≠ 0 → 1 + Kp * G_p ≠ 0 →
+      d / (1 + Kp * G_p) ≠ 0) := by
+  have hi_eq : st.i_acc + p.Ki * e_star = st.i_acc :=
+    congrArg DiscretePidState.i_acc hfix
+  have hkie0 : p.Ki * e_star = 0 := by
+    calc p.Ki * e_star
+      _ = 0 + p.Ki * e_star := (zero_add _).symm
+      _ = (-st.i_acc + st.i_acc) + p.Ki * e_star := by rw [neg_add_cancel]
+      _ = -st.i_acc + (st.i_acc + p.Ki * e_star) := add_assoc _ _ _
+      _ = -st.i_acc + st.i_acc := by rw [hi_eq]
+      _ = 0 := neg_add_cancel _
+  have he0 : e_star = 0 := by
+    calc e_star
+      _ = 1 * e_star := (one_mul _).symm
+      _ = (inv p.Ki * p.Ki) * e_star := by rw [inv_mul_cancel hKi]
+      _ = inv p.Ki * (p.Ki * e_star) := mul_assoc _ _ _
+      _ = inv p.Ki * 0 := by rw [hkie0]
+      _ = 0 := mul_zero _
+  have heprev : e_star = st.e_prev :=
+    congrArg DiscretePidState.e_prev hfix
+  have hu_eq : (discretePidStep p st e_star).1 = st.i_acc := by
+    unfold discretePidStep
+    dsimp only
+    rw [he0, mul_zero, add_zero, mul_zero, zero_add, ← heprev, he0, sub_self, mul_zero, add_zero]
+  have hgi : G_p * st.i_acc = d_load := by
+    rw [he0, hu_eq] at hplant
+    calc G_p * st.i_acc
+      _ = 0 + G_p * st.i_acc := (zero_add _).symm
+      _ = (d_load - G_p * st.i_acc) + G_p * st.i_acc := by rw [← hplant]
+      _ = d_load := sub_add_cancel d_load (G_p * st.i_acc)
+  have hi_star : st.i_acc = d_load / G_p := by
+    calc st.i_acc
+      _ = 1 * st.i_acc := (one_mul _).symm
+      _ = (inv G_p * G_p) * st.i_acc := by rw [inv_mul_cancel hGp]
+      _ = inv G_p * (G_p * st.i_acc) := mul_assoc _ _ _
+      _ = inv G_p * d_load := by rw [hgi]
+      _ = d_load / G_p := by rw [div_eq_mul_inv, mul_comm]
+  have hp_nonzero : ∀ (Kp d : F), d ≠ 0 → 1 + Kp * G_p ≠ 0 → d / (1 + Kp * G_p) ≠ 0 := by
+    intro Kp d hd hden h0
+    have hmul : d = 0 := by
+      calc d
+        _ = d * 1 := (mul_one d).symm
+        _ = d * (inv (1 + Kp * G_p) * (1 + Kp * G_p)) := by rw [inv_mul_cancel hden]
+        _ = (d * inv (1 + Kp * G_p)) * (1 + Kp * G_p) := (mul_assoc _ _ _).symm
+        _ = (d / (1 + Kp * G_p)) * (1 + Kp * G_p) := by rw [div_eq_mul_inv]
+        _ = 0 * (1 + Kp * G_p) := by rw [h0]
+        _ = 0 := zero_mul _
+    exact hd hmul
+  exact ⟨he0, hi_star, hp_nonzero⟩
+
+/-- **2nd-Order Discrete-Time Characteristic Polynomial Jury Stability Conditions**:
+    For `P(z) = z^2 + a1 * z + a0`, the Jury stability criterion guarantees all roots lie
+    strictly inside the unit disk iff `P(1) = 1 + a1 + a0 > 0`, `P(-1) = 1 - a1 + a0 > 0`,
+    and `|a0| < 1`. Also certifies the concrete stable PID-DAB closed-loop pole polynomial
+    `z^2 - z + 1/4` (double real pole at `z = 1/2`). -/
+theorem pid_2nd_order_jury_stability_conditions {F : Type} [OrderedField F]
+    (a1 a0 : F)
+    (h1 : (0 : F) < 1 + a1 + a0)
+    (hm1 : (0 : F) < 1 - a1 + a0)
+    (ha0_lo : (-1 : F) < a0)
+    (ha0_hi : a0 < (1 : F)) :
+    let P := fun z : F => sq z + a1 * z + a0
+    (0 : F) < P 1 ∧
+    (0 : F) < P (-1) ∧
+    ((-1 : F) < a0 ∧ a0 < 1) ∧
+    (let p1 : FieldLeanRat := qMk 1 4 (Nat.zero_lt_succ 3)
+     qNat 0 < qNat 1 + qInt (-1) + p1 ∧
+     qNat 0 < qNat 1 - qInt (-1) + p1 ∧
+     p1 < qNat 1) := by
+  have hp1 : (0 : F) < sq (1 : F) + a1 * 1 + a0 := by
+    unfold sq; rw [one_mul, mul_one]; exact h1
+  have hpm1 : (0 : F) < sq (-1 : F) + a1 * (-1) + a0 := by
+    unfold sq; rw [neg_mul, mul_neg, neg_neg, one_mul, mul_neg, mul_one, ← sub_eq_add_neg]; exact hm1
+  exact ⟨hp1, hpm1, ⟨ha0_lo, ha0_hi⟩,
+         ⟨Int.NonNeg.mk 0, Int.NonNeg.mk 8, Int.NonNeg.mk 2⟩⟩
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

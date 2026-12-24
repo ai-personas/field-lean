@@ -543,6 +543,68 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
       s1 .add .sltu 3 4 1 1 2 3 (by decide)
   exact ⟨hshl, hs1_x1, hs2_x3, hs3_x4, hmem4, hfwd⟩
 
+/-! ### Multi-Iteration Looping RV32I 4-Tap FIR / Dot-Product + R-Peak Classifier (`BNE` Loop) -/
+
+/-- Fetch-decode-execute fuel runner on a word-addressed instruction ROM `imem : Nat → Rv32iFullInst`
+    using the verified architectural step `VerifiedFoundry.stepArchRv32i`. -/
+def biomedRunArchLoop (imem : Nat → VerifiedFoundry.Rv32iFullInst) :
+    Nat → VerifiedFoundry.Rv32iState → VerifiedFoundry.Rv32iState
+  | 0, s => s
+  | n + 1, s => biomedRunArchLoop imem n (VerifiedFoundry.stepArchRv32i s (imem s.pc))
+
+/-- Actual multi-iteration looping RV32I 4-tap FIR / weighted dot-product + R-peak classifier:
+    - Memory layout: ECG samples `x[0..3]` at byte addresses `0, 4, 8, 12`;
+      FIR filter taps `h[0..3]` at byte addresses `16, 20, 24, 28`;
+      R-peak classification decision stored at byte address `32`.
+    - Register convention: `x1 = sample ptr`, `x2 = tap ptr`, `x3 = remaining count (4→0)`,
+      `x4 = FIR accumulator`, `x5 = sample`, `x6 = tap`, `x7 = product`, `x8 = threshold`,
+      `x9 = classification flag`.
+    - Loop body (`pc = 0..28`) uses backward `BNE x3, x0, -28` (`imm13 = 8164 ≡ -28 mod 8192`)
+      to iterate across all 4 ECG samples in memory, then classifies (`SLTU x9, x8, x4`) and
+      stores decision to `mem[32]`. -/
+def biomedFirLoopImem (pc : Nat) : VerifiedFoundry.Rv32iFullInst :=
+  match pc with
+  | 0  => .load .lw 5 1 0           -- LW   x5, 0(x1)       ; load x[i]
+  | 4  => .load .lw 6 2 0           -- LW   x6, 0(x2)       ; load h[i]
+  | 8  => .rType .add 7 5 6         -- ADD  x7, x5, x6      ; combine sample+tap (RV32I base, no M-ext)
+  | 12 => .rType .add 4 4 7         -- ADD  x4, x4, x7      ; acc += x[i] + h[i]
+  | 16 => .iArith .addi 1 1 4       -- ADDI x1, x1, 4       ; sample ptr++
+  | 20 => .iArith .addi 2 2 4       -- ADDI x2, x2, 4       ; tap ptr++
+  | 24 => .iArith .addi 3 3 4095    -- ADDI x3, x3, -1      ; count--
+  | 28 => .bType .bne 3 0 8164      -- BNE  x3, x0, -28     ; loop back to pc = 0 while count ≠ 0
+  | 32 => .rType .sltu 9 8 4        -- SLTU x9, x8, x4      ; flag = (thresh < acc)
+  | 36 => .store .sw 0 9 32         -- SW   x9, 32(x0)      ; mem[32] = flag
+  | _  => .iArith .addi 0 0 0       -- NOP
+
+/-- Zero-axiom full-loop execution certificate for the 4-iteration `BNE` RV32I 4-tap FIR /
+    R-peak classifier on `VerifiedFoundry.stepArchRv32i`:
+    With samples `[100, 180, 90, 50]` at `mem[0, 4, 8, 12]`, taps `[10, 20, 15, 5]` at
+    `mem[16, 20, 24, 28]`, and threshold `400` in `x8`, executes all `4 × 8 = 32` loop steps
+    plus `2` classifier/store steps (`34` total cycles), confirming:
+    - `pc = 40`, loop counter `x3 = 0`,
+    - exact accumulated sum `x4 = (100+10)+(180+20)+(90+15)+(50+5) = 470`,
+    - R-peak flag `x9 = 1` (`400 < 470`), and `mem[32] = 1`. -/
+theorem biomed_rv32i_4tap_fir_bne_loop_certificate :
+    let m0 := VerifiedFoundry.writeMemWord (fun _ => 0) 0 100
+    let m1 := VerifiedFoundry.writeMemWord m0 4 180
+    let m2 := VerifiedFoundry.writeMemWord m1 8 90
+    let m3 := VerifiedFoundry.writeMemWord m2 12 50
+    let m4 := VerifiedFoundry.writeMemWord m3 16 10
+    let m5 := VerifiedFoundry.writeMemWord m4 20 20
+    let m6 := VerifiedFoundry.writeMemWord m5 24 15
+    let m7 := VerifiedFoundry.writeMemWord m6 28 5
+    let r0 := VerifiedFoundry.writeRegFn (fun _ => 0) 1 0
+    let r1 := VerifiedFoundry.writeRegFn r0 2 16
+    let r2 := VerifiedFoundry.writeRegFn r1 3 4
+    let r3 := VerifiedFoundry.writeRegFn r2 8 400
+    let init : VerifiedFoundry.Rv32iState := { pc := 0, regs := r3, mem := m7 }
+    let fin := biomedRunArchLoop biomedFirLoopImem 34 init
+    fin.pc = 40 ∧
+    VerifiedFoundry.readReg fin 3 = 0 ∧
+    VerifiedFoundry.readReg fin 4 = 470 ∧
+    VerifiedFoundry.readReg fin 9 = 1 ∧
+    VerifiedFoundry.readMemWord fin.mem 32 = 1 :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

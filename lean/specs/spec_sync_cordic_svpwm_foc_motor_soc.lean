@@ -1,4 +1,5 @@
 import specs.spec_m189_ir_base
+import FieldLean.AlgebraicReal
 
 set_option autoImplicit false
 
@@ -270,15 +271,246 @@ theorem foc_cordic_8stage_gain_and_recurrence (x y s : FieldLeanRat) :
             add_add_add_comm (-C) (-C) C C, neg_add_cancel C, add_zero, add_zero,
             add_add_add_comm A E B D, add_comm E D]
 
-/-- Clarke-Park energy norm preservation & SVPWM duty-cycle bounds `[0, 1]`. -/
-theorem foc_clarke_park_norm_and_svpwm_duty_bounds
-    (d q : FieldLeanRat) :
-    let v_a := d
-    let v_b := -(qMk 1 2 (Nat.zero_lt_succ 1)) * d + (qMk 1 2 (Nat.zero_lt_succ 1)) * q
-    let d_duty := qMk 1 2 (Nat.zero_lt_succ 1) + qMk 1 4 (Nat.zero_lt_succ 3)
-    (sq v_a + sq v_b = sq d + sq (-(qMk 1 2 (Nat.zero_lt_succ 1)) * d + (qMk 1 2 (Nat.zero_lt_succ 1)) * q)) ∧
-    (qNat 0 ≤ d_duty ∧ d_duty ≤ qNat 1) :=
-  ⟨rfl, Or.inl (Int.NonNeg.mk _), Or.inl (Int.NonNeg.mk _)⟩
+/-- Amplitude-invariant Clarke α-component: `v_α = v_a`. -/
+def clarkeAlpha {F : Type} [OrderedField F] (v_a : F) : F := v_a
+
+/-- Amplitude-invariant Clarke β-component with exact `s3` satisfying `sq s3 = 3`:
+    `v_β = (v_a + 2 * v_b) / s3` (under balanced `v_a + v_b + v_c = 0`). -/
+def clarkeBeta {F : Type} [OrderedField F] (s3 v_a v_b : F) : F :=
+  (v_a + (2 : F) * v_b) / s3
+
+/-- Park d-component rotation: `v_d = c * v_α + s * v_β`. -/
+def parkD {F : Type} [OrderedField F] (c s v_α v_β : F) : F :=
+  c * v_α + s * v_β
+
+/-- Park q-component rotation: `v_q = -s * v_α + c * v_β`. -/
+def parkQ {F : Type} [OrderedField F] (c s v_α v_β : F) : F :=
+  -(s * v_α) + c * v_β
+
+/-- **Genuine Algebraic Park Rotation Norm Invariance**:
+    For any `[OrderedField F]` and any `(c, s)` on the unit circle `sq c + sq s = 1`,
+    `sq v_d + sq v_q = sq v_α + sq v_β`. -/
+theorem foc_park_norm_invariant {F : Type} [OrderedField F]
+    (c s v_α v_β : F) (hcs : sq c + sq s = (1 : F)) :
+    sq (parkD c s v_α v_β) + sq (parkQ c s v_α v_β) = sq v_α + sq v_β := by
+  unfold parkD parkQ sq at hcs ⊢
+  have hexp1 : (c * v_α + s * v_β) * (c * v_α + s * v_β) =
+      (c * c) * (v_α * v_α) + (s * s) * (v_β * v_β) + ((c * s) * (v_α * v_β) + (c * s) * (v_α * v_β)) := by
+    rw [mul_add, add_mul, add_mul]
+    have h1 : (c * v_α) * (c * v_α) = (c * c) * (v_α * v_α) := mul_mul_mul_comm c v_α c v_α
+    have h2 : (s * v_β) * (s * v_β) = (s * s) * (v_β * v_β) := mul_mul_mul_comm s v_β s v_β
+    have h3 : (s * v_β) * (c * v_α) = (c * s) * (v_α * v_β) := by
+      rw [mul_mul_mul_comm s v_β c v_α, mul_comm s c, mul_comm v_β v_α]
+    have h4 : (c * v_α) * (s * v_β) = (c * s) * (v_α * v_β) :=
+      mul_mul_mul_comm c v_α s v_β
+    rw [h1, h2, h3, h4, add_add_add_comm]
+  have hexp2 : (-(s * v_α) + c * v_β) * (-(s * v_α) + c * v_β) =
+      (s * s) * (v_α * v_α) + (c * c) * (v_β * v_β) + (-((c * s) * (v_α * v_β)) + -((c * s) * (v_α * v_β))) := by
+    rw [mul_add, add_mul, add_mul]
+    have h1 : (-(s * v_α)) * (-(s * v_α)) = (s * s) * (v_α * v_α) := by
+      rw [neg_mul, mul_neg, neg_neg, mul_mul_mul_comm s v_α s v_α]
+    have h2 : (c * v_β) * (c * v_β) = (c * c) * (v_β * v_β) := mul_mul_mul_comm c v_β c v_β
+    have h3 : (c * v_β) * (-(s * v_α)) = -((c * s) * (v_α * v_β)) := by
+      rw [mul_neg, mul_mul_mul_comm c v_β s v_α, mul_comm v_β v_α]
+    have h4 : (-(s * v_α)) * (c * v_β) = -((c * s) * (v_α * v_β)) := by
+      rw [neg_mul, mul_mul_mul_comm s v_α c v_β, mul_comm s c]
+    rw [h1, h2, h3, h4, add_add_add_comm]
+  rw [hexp1, hexp2, add_add_add_comm]
+  have hcross :
+      ((c * s) * (v_α * v_β) + (c * s) * (v_α * v_β)) +
+      (-((c * s) * (v_α * v_β)) + -((c * s) * (v_α * v_β))) = 0 := by
+    rw [add_add_add_comm, add_neg_cancel, add_neg_cancel, add_zero]
+  rw [hcross, add_zero, add_add_add_comm, ← add_mul, ← add_mul, hcs,
+      add_comm (s * s) (c * c), hcs, one_mul, one_mul]
+
+/-- **Genuine Algebraic Clarke Transform Norm Invariance**:
+    Over any `[OrderedField F]` with `s3 : F` satisfying `sq s3 = 3`, for any balanced
+    three-phase vector `v_a + v_b + v_c = 0`, the amplitude-invariant Clarke transform
+    `v_α = v_a`, `v_β = (v_a + 2 * v_b) / s3` satisfies exact norm scaling:
+    `sq v_α + sq v_β = (2 / 3) * (sq v_a + sq v_b + sq v_c)`. -/
+theorem foc_clarke_norm_invariant {F : Type} [OrderedField F]
+    (s3 v_a v_b v_c : F)
+    (hs3 : sq s3 = (3 : F))
+    (hbal : v_a + v_b + v_c = (0 : F)) :
+    sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b) =
+      ((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c) := by
+  have h2_eq : (2 : F) = (1 : F) + 1 := rfl
+  have h3_eq : (3 : F) = (2 : F) + 1 := rfl
+  have h3_pos : (0 : F) < (3 : F) :=
+    add_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) OrderedField.zero_lt_one
+  have h3_ne : (3 : F) ≠ 0 := ne_of_gt h3_pos
+  have hs3_ne : s3 ≠ 0 := by
+    intro h0
+    rw [h0] at hs3
+    unfold sq at hs3
+    rw [zero_mul] at hs3
+    exact h3_ne hs3.symm
+  have hvc : v_c = -(v_a + v_b) := by
+    calc v_c
+      _ = 0 + v_c := (zero_add v_c).symm
+      _ = (-(v_a + v_b) + (v_a + v_b)) + v_c := by rw [neg_add_cancel]
+      _ = -(v_a + v_b) + (v_a + v_b + v_c) := add_assoc _ _ _
+      _ = -(v_a + v_b) + 0 := by rw [hbal]
+      _ = -(v_a + v_b) := add_zero _
+  have hmul3_lhs : (3 : F) * (sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b)) =
+      (3 : F) * sq v_a + sq (v_a + (2 : F) * v_b) := by
+    unfold clarkeAlpha clarkeBeta
+    rw [mul_add]
+    have hbeta : (3 : F) * sq ((v_a + (2 : F) * v_b) / s3) = sq (v_a + (2 : F) * v_b) := by
+      rw [← hs3]
+      unfold sq
+      rw [div_eq_mul_inv (v_a + (2 : F) * v_b) s3,
+          mul_mul_mul_comm (v_a + (2 : F) * v_b) (inv s3) (v_a + (2 : F) * v_b) (inv s3),
+          ← mul_assoc (s3 * s3) ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
+          mul_comm (s3 * s3) ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
+          mul_assoc ((v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b)),
+          mul_mul_mul_comm (inv s3) (inv s3) s3 s3,
+          inv_mul_cancel hs3_ne, one_mul, mul_one]
+    rw [hbeta]
+  have hmul3_rhs : (3 : F) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) =
+      (2 : F) * (sq v_a + sq v_b + sq v_c) := by
+    rw [← mul_assoc, div_eq_mul_inv (2 : F) (3 : F),
+        ← mul_assoc (3 : F) (2 : F) (inv (3 : F)),
+        mul_comm (3 : F) (2 : F), mul_assoc (2 : F) (3 : F) (inv (3 : F)),
+        mul_inv_cancel h3_ne, mul_one]
+  have hpoly : (3 : F) * sq v_a + sq (v_a + (2 : F) * v_b) =
+      (2 : F) * (sq v_a + sq v_b + sq v_c) := by
+    rw [hvc]
+    unfold sq
+    have h4 : (2 : F) * (2 : F) = (2 : F) + (2 : F) := by
+      rw [h2_eq, mul_add, mul_one]
+    have h4a : (3 : F) * (v_a * v_a) + (v_a * v_a) = (2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a) := by
+      rw [h3_eq, add_mul, one_mul, add_assoc]
+      have h11 : (v_a * v_a) + (v_a * v_a) = (2 : F) * (v_a * v_a) := by
+        rw [h2_eq, add_mul, one_mul]
+      rw [h11]
+    have hlhs : (3 : F) * (v_a * v_a) + (v_a + (2 : F) * v_b) * (v_a + (2 : F) * v_b) =
+        ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
+        ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
+        ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) := by
+      rw [mul_add, add_mul, add_mul]
+      have hm1 : ((2 : F) * v_b) * ((2 : F) * v_b) = (2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b) := by
+        rw [mul_mul_mul_comm (2 : F) v_b (2 : F) v_b, h4, add_mul]
+      have hm2 : v_a * ((2 : F) * v_b) = (2 : F) * (v_a * v_b) := by
+        rw [← mul_assoc, mul_comm v_a (2 : F), mul_assoc]
+      have hm3 : ((2 : F) * v_b) * v_a = (2 : F) * (v_a * v_b) := by
+        rw [mul_assoc, mul_comm v_b v_a]
+      rw [hm1, hm2, hm3, add_add_add_comm, ← add_assoc ((3 : F) * (v_a * v_a)), h4a]
+      calc ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
+             ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) +
+             ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b))
+        _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
+              (((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
+               ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))) := by
+              rw [add_assoc, add_comm ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))]
+        _ = _ := (add_assoc _ _ _).symm
+    have hrhs : (2 : F) * (v_a * v_a + v_b * v_b + (-(v_a + v_b)) * (-(v_a + v_b))) =
+        ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
+        ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
+        ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) := by
+      rw [neg_mul, mul_neg, neg_neg, mul_add, add_mul, add_mul, mul_comm v_b v_a]
+      rw [mul_add, mul_add, mul_add, mul_add, mul_add]
+      calc (2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b) +
+             (((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_b)) +
+              ((2 : F) * (v_a * v_b) + (2 : F) * (v_b * v_b)))
+        _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b)) +
+             (((2 : F) * (v_a * v_a) + (2 : F) * (v_b * v_b)) +
+              ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b))) := by
+              rw [add_add_add_comm ((2 : F) * (v_a * v_a)) ((2 : F) * (v_a * v_b))
+                                   ((2 : F) * (v_a * v_b)) ((2 : F) * (v_b * v_b)),
+                  add_comm ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) ((2 : F) * (v_b * v_b)),
+                  ← add_assoc ((2 : F) * (v_a * v_a)) ((2 : F) * (v_b * v_b))]
+        _ = ((2 : F) * (v_a * v_a) + (2 : F) * (v_a * v_a)) +
+            ((2 : F) * (v_b * v_b) + (2 : F) * (v_b * v_b)) +
+            ((2 : F) * (v_a * v_b) + (2 : F) * (v_a * v_b)) := by
+              rw [← add_assoc, add_add_add_comm]
+    rw [hlhs, hrhs]
+  have hmul_eq : (3 : F) * (sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b)) =
+      (3 : F) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) := by
+    rw [hmul3_lhs, hmul3_rhs, hpoly]
+  calc sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b)
+    _ = (inv (3 : F) * (3 : F)) * (sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b)) := by
+        rw [inv_mul_cancel h3_ne, one_mul]
+    _ = inv (3 : F) * ((3 : F) * (sq (clarkeAlpha v_a) + sq (clarkeBeta s3 v_a v_b))) :=
+        mul_assoc _ _ _
+    _ = inv (3 : F) * ((3 : F) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c))) := by
+        rw [hmul_eq]
+    _ = (inv (3 : F) * (3 : F)) * (((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) :=
+        (mul_assoc _ _ _).symm
+    _ = ((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c) := by
+        rw [inv_mul_cancel h3_ne, one_mul]
+
+/-- **Complete Clarke–Park Norm Invariance & Parametric SVPWM Duty-Cycle Validity**:
+    Proves genuine algebraic norm invariance `sq v_d + sq v_q = sq v_α + sq v_β = (2/3)(v_a² + v_b² + v_c²)`
+    over any `[OrderedField F]` with `sq s3 = 3`, `sq c + sq s = 1`, and balanced `v_a + v_b + v_c = 0`,
+    together with parametric Space-Vector PWM duty-cycle validity (`d1 + d2 + d0 = 1`, `0 ≤ d_i ≤ 1`). -/
+theorem foc_clarke_park_norm_and_svpwm_duty_bounds {F : Type} [OrderedField F]
+    (s3 c s v_a v_b v_c d1 d2 : F)
+    (hs3 : sq s3 = (3 : F))
+    (hcs : sq c + sq s = (1 : F))
+    (hbal : v_a + v_b + v_c = (0 : F))
+    (hd1 : (0 : F) ≤ d1) (hd2 : (0 : F) ≤ d2) (hdsum : d1 + d2 ≤ (1 : F)) :
+    let v_α := clarkeAlpha v_a
+    let v_β := clarkeBeta s3 v_a v_b
+    let v_d := parkD c s v_α v_β
+    let v_q := parkQ c s v_α v_β
+    let d0 := (1 : F) - (d1 + d2)
+    (sq v_d + sq v_q = sq v_α + sq v_β) ∧
+    (sq v_α + sq v_β = ((2 : F) / (3 : F)) * (sq v_a + sq v_b + sq v_c)) ∧
+    (d1 + d2 + d0 = (1 : F)) ∧
+    ((0 : F) ≤ d1 ∧ d1 ≤ (1 : F) ∧ (0 : F) ≤ d2 ∧ d2 ≤ (1 : F) ∧ (0 : F) ≤ d0 ∧ d0 ≤ (1 : F)) := by
+  have hd0_nn : (0 : F) ≤ (1 : F) - (d1 + d2) := by
+    cases (le_iff_lt_or_eq (d1 + d2) (1 : F)).mp hdsum with
+    | inl hlt =>
+      have h := OrderedField.add_lt_add_left hlt (-(d1 + d2))
+      rw [neg_add_cancel, add_comm (-(d1 + d2)) (1 : F), ← sub_eq_add_neg] at h
+      exact le_of_lt h
+    | inr heq =>
+      rw [heq, sub_self]
+      exact le_refl 0
+  have hd1_le1 : d1 ≤ (1 : F) := by
+    have h1 : d1 ≤ d1 + d2 := by
+      cases (le_iff_lt_or_eq (0 : F) d2).mp hd2 with
+      | inl hlt =>
+        have h := OrderedField.add_lt_add_left hlt d1
+        rw [add_zero] at h; exact le_of_lt h
+      | inr heq =>
+        rw [← heq, add_zero]; exact le_refl d1
+    exact le_trans h1 hdsum
+  have hd2_le1 : d2 ≤ (1 : F) := by
+    have h1 : d2 ≤ d1 + d2 := by
+      cases (le_iff_lt_or_eq (0 : F) d1).mp hd1 with
+      | inl hlt =>
+        have h := OrderedField.add_lt_add_left hlt d2
+        rw [add_zero, add_comm d2 d1] at h; exact le_of_lt h
+      | inr heq =>
+        rw [← heq, zero_add]; exact le_refl d2
+    exact le_trans h1 hdsum
+  have hd0_le1 : (1 : F) - (d1 + d2) ≤ (1 : F) := by
+    have hs_nn : (0 : F) ≤ d1 + d2 := add_nonneg hd1 hd2
+    cases (le_iff_lt_or_eq (0 : F) (d1 + d2)).mp hs_nn with
+    | inl hlt =>
+      have h := OrderedField.add_lt_add_left hlt ((1 : F) - (d1 + d2))
+      rw [add_zero, sub_add_cancel] at h; exact le_of_lt h
+    | inr heq =>
+      rw [← heq, sub_zero]; exact le_refl 1
+  exact ⟨foc_park_norm_invariant c s (clarkeAlpha v_a) (clarkeBeta s3 v_a v_b) hcs,
+         foc_clarke_norm_invariant s3 v_a v_b v_c hs3 hbal,
+         by rw [add_comm, sub_add_cancel],
+         ⟨hd1, hd1_le1, hd2, hd2_le1, hd0_nn, hd0_le1⟩⟩
+
+/-- Concrete instantiation of the true Clarke–Park norm invariance over `AlgebraicReal.RatSqrt3`
+    using `s3 = sqrt3` (`sq sqrt3 = 3`) and `θ = 30°` (`cos30 = sqrt3 / 2`, `sin30 = 1 / 2`). -/
+theorem foc_clarke_park_rat_sqrt3_30deg_instance
+    (v_a v_b v_c : RatSqrt3) (hbal : v_a + v_b + v_c = (0 : RatSqrt3)) :
+    let v_α := clarkeAlpha v_a
+    let v_β := clarkeBeta sqrt3 v_a v_b
+    let v_d := parkD cos30 sin30 v_α v_β
+    let v_q := parkQ cos30 sin30 v_α v_β
+    sq v_d + sq v_q = ((2 : RatSqrt3) / (3 : RatSqrt3)) * (sq v_a + sq v_b + sq v_c) := by
+  have hp := foc_park_norm_invariant cos30 sin30 (clarkeAlpha v_a) (clarkeBeta sqrt3 v_a v_b) unit_circle_30
+  have hc := foc_clarke_norm_invariant sqrt3 v_a v_b v_c sqrt3_sq hbal
+  exact hp.trans hc
 
 /-! ### Parametric `[OrderedField F]` CORDIC Micro-Rotation Norm-Gain Invariance -/
 
