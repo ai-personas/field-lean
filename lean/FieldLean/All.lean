@@ -120,12 +120,17 @@ theorem field_lean_all_185_modules_connected_zero_axiom_root
         (((EL - VL) + 1) + ((ER - VR) + 1)) + (N - 1)) := by
   rcases univ_six_math_systems_unified_cohomology_and_functors G φ5 J5 φC JC φR JR with
     ⟨h6_1, h6_2, _, h6_4, h6_5, h6_6⟩
+  have h0le0 : (0 : F) ≤ 0 := (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
+  have hb08 := b08_frontier_m178_to_m185_and_wave_unified_synthesis (F := F)
+    OrderedField.zero_lt_one OrderedField.zero_lt_one OrderedField.zero_lt_one
+    h0le0 OrderedField.zero_lt_one
   exact ⟨h6_1, h6_2, h6_4, h6_5, h6_6,
          fun xa xb xc => (b02_gf5_clarke_exact_bijection xa xb xc).1,
-         rfl, rfl,
+         (b03_universal_cpa_zero_reflection_iff_matched_shunt univGF5CommRingCore GF5.z3 GF5.z1).mpr rfl,
+         (b04_universal_ring_wheatstone_balance_iff univGF5CommRingCore GF5.z2 GF5.z3 GF5.z4 GF5.z1).mpr rfl,
          b05_non_involutive_artin_braid_vs_symmetric_swap_dichotomy.2.1,
          b06_universal_charge_flux_braid_noncommutativity_gf5,
-         rfl,
+         hb08.2.1,
          (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := ComplexExt F)).1⟩
 
 /-- **Grand 189-Module Unified Proof-Graph Theorem (`field_lean_all_189_modules_connected_zero_axiom_root`)**:
@@ -162,7 +167,15 @@ theorem field_lean_all_189_modules_connected_zero_axiom_root
     ⟨⟨h_gds, _⟩, _⟩
   rcases (m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink L s1 s2 with ⟨_, h_htree⟩
-  exact ⟨⟨h185_1, h185_3⟩, h_trop, h_weil, ⟨rfl, h_gds⟩, h_htree⟩
+  have h_188_schur : m188a_schurClosedLoopGain (m188a_blacksFeedbackBlock GF5.z2 GF5.z1) = GF5.z4 := by
+    let emptySig : m188a_OpenPrimSignature GF5 :=
+      { Cell := fun _ _ => Empty
+        sem := fun c => nomatch c
+        sem_ext := fun c => nomatch c }
+    have h_188 := (m188_traced_monoidal_feedback_yanking_vanishing_and_superposing_coherence
+      emptySig).2.1 GF5.z2 GF5.z1 (by intro h; exact GF5.noConfusion h)
+    exact h_188.1
+  exact ⟨⟨h185_1, h185_3⟩, h_trop, h_weil, ⟨h_188_schur, h_gds⟩, h_htree⟩
 
 /-- **Unified 189-Module Multi-System Hardware Discovery Root
     (`field_lean_all_189_modules_discovered_hardware_lifts_zero_axiom`)**:
@@ -505,7 +518,7 @@ theorem field_lean_all_192_modules_3dic_topological_foundry_soc_zero_axiom
 /-- **Unified 273-Theorem Multi-Carrier Order-Free Lifter Root Certificate
     (`field_lean_all_emergent_273_order_free_lifts_zero_axiom`)**:
     Wires `FieldLean.Emergent.LiftAll` (`Lift01-Lift10`; `FrontierAxiomAudit.lean` carries `200`
-    `#print axioms` checks across the repo) directly into `FieldLean.All` across
+    zero-axiom kernel checks across the repo) directly into `FieldLean.All` across
     `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`. -/
 theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
     (K : Type u) [NonOrderedField K] [DecidableEq K]
@@ -543,7 +556,7 @@ theorem field_lean_all_emergent_273_order_free_lifts_zero_axiom
 
 /-- **Unified 10-Track `LiftAll x M190 Solar x M191 Topology` Cross-Synthesis Root Certificate
     (`field_lean_all_emergent_solar_topology_cross_synthesis_zero_axiom`)**:
-    Wires `FieldLean.Emergent.CrossAll` (`Cross01-Cross10`, `54/54` top-level `#print axioms`)
+    Wires `FieldLean.Emergent.CrossAll` (`Cross01-Cross10`, `54/54` top-level zero-axiom theorems)
     directly into `FieldLean.All`, certifying chiral Cayley solar circulator 2-jet leakage,
     `RP^2` open-torsion 5-phase dust-shield cancellation, Janus PV-TR fracton multipole
     trajectories, 4D Clifford tesseract UQETM-MOSFET excitons, `eps^3 = 0` Hopf-Borromean-Brunnian
@@ -752,7 +765,9 @@ theorem field_lean_all_192_complete_unified_capstone_zero_axiom
           h_b10_k6⟩,
          h_lift.2.1.1,
          ⟨h_cross.1.1, h_cross.2.1, h_cross.2.2⟩,
-         ⟨rfl, rfl, h_s15_loop, h_s15_misr,
+         ⟨spec13_soc_graph_ir_port_comb_loop_and_partition_certificate.2.1,
+          spec14_soc_graph_ir_port_comb_loop_and_partition_certificate.2.1,
+          h_s15_loop, h_s15_misr,
           m192s40_decode_encode_gdsii_xy_record pts_gds hPtsLen⟩,
          ⟨h_rat_pos, h_gds_rt, h_ger_rt, h_ver_rt⟩⟩
 
@@ -1012,5 +1027,15 @@ theorem field_lean_wave1_bottom_up_remediation_flagships
 #check @AxiomaticCircuits.spec15s43_trueDirDelay64_balanced_zero_skew
 #check @AxiomaticCircuits.spec_1kw_smps_concrete_rat_signoff
 #check @AxiomaticCircuits.spec_3kw2_800v_ev_concrete_rat_signoff
+#check @AxiomaticCircuits.VerifiedFoundry.decodeGdsRect_rejects_unclosed_xy
+#check @AxiomaticCircuits.VerifiedFoundry.stepForwardPipe_load_use_hazard_matches_arch
+#check @AxiomaticCircuits.VerifiedFoundry.rv32i_backward_jal_and_branch_signext_redirect
+#check @AxiomaticCircuits.b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid
+#check @AxiomaticCircuits.m188_assignLeftEdgeTracks_achieves_clique_density
+#check @AxiomaticCircuits.retiming_zero_reg_path_arrival_telescope
+#check @AxiomaticCircuits.retiming_bellman_ford_arrival_certifies_clock_period_feasible
+#check @AxiomaticCircuits.t07_hyp73_degree3_patch_trivalent_and_cheeger
+#check @AxiomaticCircuits.m184_kapitza_berry_second_law_carnot_work_bound
+#check @AxiomaticCircuits.m178_continuum_logarithmic_gibbs_mixing_pos
 
 end AxiomaticCircuits

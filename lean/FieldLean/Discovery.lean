@@ -491,17 +491,45 @@ private partial def analyzePropAndIntroTree (countAllRefl : Bool)
     (ca + cb, triva + trivb, refla + reflb)
   | _, _ => (0, 0, 0)
 
+private def getDeclModName (env : Environment) (n : Name) : String :=
+  match env.getModuleIdxFor? n with
+  | some idx =>
+    if h : idx.toNat < env.header.moduleNames.size then
+      env.header.moduleNames[idx.toNat].toString
+    else ""
+  | none => ""
+
+private def isHubOrEmergentMod (env : Environment) (n : Name) : Bool :=
+  let mn := getDeclModName env n
+  mn == "FieldLean.All" || mn.startsWith "FieldLean.Bridges." || mn.startsWith "FieldLean.Emergent."
+
 private def isCrossBridgeDecl (env : Environment) (n : Name) : Bool :=
   let sn := shortName n
-  let modIsHub :=
-    match env.getModuleIdxFor? n with
-    | some idx =>
-      if h : idx.toNat < env.header.moduleNames.size then
-        let mn := env.header.moduleNames[idx.toNat].toString
-        mn == "FieldLean.All" || mn == "FieldLean.Bridges.B11_CategoricalStockHub"
-      else false
-    | none => false
-  modIsHub && (sn.endsWith "_cross_bridge" || sn.endsWith "_zero_axiom")
+  let mn := getDeclModName env n
+  if mn == "FieldLean.All" || mn == "FieldLean.Bridges.B11_CategoricalStockHub" then
+    sn.endsWith "_cross_bridge" || sn.endsWith "_zero_axiom" || sn.endsWith "_root" ||
+      sn.endsWith "_capstone" || sn.endsWith "_synthesis"
+  else if mn.startsWith "FieldLean.Bridges." || mn == "FieldLean.Emergent.CrossAll" ||
+      mn == "FieldLean.Emergent.LiftAll" then
+    sn.endsWith "_cross_bridge" || sn.endsWith "_zero_axiom" || sn.endsWith "_root" ||
+      sn.endsWith "_capstone" || sn.endsWith "_synthesis"
+  else
+    false
+
+private def isClosedPureArithConjunct (env : Environment) (c : Expr) : Bool :=
+  let c0 := c.consumeMData
+  if c0.hasLooseBVars || c0.hasFVar then
+    false
+  else
+    let isCmpHead :=
+      match c0.getAppFn with
+      | .const fn _ =>
+        fn == ``Eq || fn == ``Ne || fn == ``LT.lt || fn == ``LE.le || fn == ``GT.gt || fn == ``GE.ge
+      | _ => false
+    if !isCmpHead then
+      false
+    else
+      !(c0.getUsedConstants.any (isAuditedUserOrPrivateDecl env))
 
 private partial def isPropPointerLedgerGo (countAllRefl : Bool)
     (letEnv : List (Option Expr)) (ty val : Expr) : Bool :=
@@ -517,6 +545,7 @@ private partial def isPropPointerLedgerGo (countAllRefl : Bool)
   | t, v =>
     let (totalLeaves, trivLeaves, reflLeaves) := analyzePropAndIntroTree countAllRefl letEnv t v
     (totalLeaves >= 3 && reflLeaves == totalLeaves) ||
+    (countAllRefl && totalLeaves >= 4 && reflLeaves >= 2) ||
     (totalLeaves >= 4 && reflLeaves * 5 >= totalLeaves * 3) ||
     (totalLeaves >= 4 && trivLeaves == totalLeaves) ||
     (totalLeaves >= 7 && trivLeaves * 10 >= totalLeaves * 8)
@@ -535,8 +564,10 @@ private def isEchoedOrSymm (h c : Expr) : Bool :=
       (l1 == r2 && r1 == l2)
     | _, _ => false
 
-private def checkUnusedEchoedAndTaut (env : Environment) (strippedTy val : Expr) : Bool × Bool × Bool :=
-  let rec go (t v : Expr) (lctx : List Expr) (propHyps : List Expr) (hasUnused : Bool) : Bool × Bool × Bool :=
+private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Bool)
+    (strippedTy val : Expr) : Bool × Bool × Bool × Bool :=
+  let rec go (t v : Expr) (lctx : List Expr) (propHyps : List Expr)
+      (hasUnused : Bool) (sawBinder : Bool) : Bool × Bool × Bool × Bool :=
     match t, v.consumeMData with
     | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
       let domS := dom.consumeMData
@@ -544,19 +575,21 @@ private def checkUnusedEchoedAndTaut (env : Environment) (strippedTy val : Expr)
       let unusedNow := hasUnused || (isPropDom && !vbody.hasLooseBVar 0)
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody vbody (domS :: lctx) hypsNow unusedNow
+      go tbody vbody (domS :: lctx) hypsNow unusedNow true
     | .forallE _ dom tbody bi, _ =>
       let domS := dom.consumeMData
       let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody v (domS :: lctx) hypsNow hasUnused
+      go tbody v (domS :: lctx) hypsNow hasUnused true
     | _, _ =>
       let conjs := splitAndConjuncts t
       let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
       let taut := conjs.any isSyntacticTautConjunct
-      (hasUnused, echoed, taut)
-  go strippedTy val [] [] false
+      let closedArith :=
+        checkClosedArith && sawBinder && conjs.length >= 2 && conjs.any (isClosedPureArithConjunct env)
+      (hasUnused, echoed, taut, closedArith)
+  go strippedTy val [] [] false false
 
 private def mkMorphismChains (entries : Array (String × Array String × Array String)) :
     Array (String × String × String) := Id.run do
@@ -792,6 +825,7 @@ def main (args : List String) : IO UInt32 := do
   let mut unusedPropHyps : Array String := #[]
   let mut echoedHyps : Array String := #[]
   let mut tautologyConjs : Array String := #[]
+  let mut closedArithConjs : Array String := #[]
   let mut byType : Std.HashMap Expr (Array Name) := {}
   let mut byTypeWithPriv : Std.HashMap Expr (Array Name) := {}
   let mut prefixCrossIn : Std.HashMap String Nat := {}
@@ -806,10 +840,12 @@ def main (args : List String) : IO UInt32 := do
     if !isCompilerDupNoise n then
       let tKey := stripMeta ci.type
       if let some v := ci.value? then
-        let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env tKey v
+        let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
+          checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
+        if hasClosedArith then closedArithConjs := closedArithConjs.push sn
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
       byType := byType.insert tKey ((byType.getD tKey #[]).push n)
@@ -829,10 +865,12 @@ def main (args : List String) : IO UInt32 := do
             let tKey := stripMeta ci.type
             if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
               pointerLedgerDecls := pointerLedgerDecls.push sn
-            let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env tKey v
+            let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
+              checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
             if hasUnused then unusedPropHyps := unusedPropHyps.push sn
             if hasEchoed then echoedHyps := echoedHyps.push sn
             if hasTaut then tautologyConjs := tautologyConjs.push sn
+            if hasClosedArith then closedArithConjs := closedArithConjs.push sn
             byType := byType.insert tKey ((byType.getD tKey #[]).push n)
             byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
         else
@@ -846,10 +884,12 @@ def main (args : List String) : IO UInt32 := do
       if let some v := ci.value? then
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
-        let (hasUnused, hasEchoed, hasTaut) := checkUnusedEchoedAndTaut env tKey v
+        let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
+          checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
+        if hasClosedArith then closedArithConjs := closedArithConjs.push sn
       byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
 
   for (n, ci) in publicAll do
@@ -884,6 +924,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"  unusedPropHyps             : {unusedPropHyps.size}"
   IO.println s!"  echoedHyps                 : {echoedHyps.size}"
   IO.println s!"  tautologyConjs             : {tautologyConjs.size}"
+  IO.println s!"  closedArithConjs           : {closedArithConjs.size}"
   IO.println s!"  duplicateTypeGroups        : {duplicateTypeGroups.size}"
   IO.println s!"  privateDuplicateTypeGroups : {privateDuplicateTypeGroups.size}"
   IO.println s!"  zeroCrossEdgePrefixes      : {zeroCrossEdgePrefixes.size}"
@@ -894,6 +935,8 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    [echoedHyp] {nm}"
   for nm in tautologyConjs.take (min cfg.maxListPrint 15) do
     IO.println s!"    [tautologyConj] {nm}"
+  for nm in closedArithConjs.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [closedArithConj] {nm}"
   for grp in duplicateTypeGroups.take (min cfg.maxListPrint 15) do
     IO.println s!"    [dupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
   for grp in privateDuplicateTypeGroups.take (min cfg.maxListPrint 10) do
@@ -973,6 +1016,7 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"unused_prop_hyps_count\": {unusedPropHyps.size},\n" ++
       s!"    \"echoed_hyps_count\": {echoedHyps.size},\n" ++
       s!"    \"tautology_conjs_count\": {tautologyConjs.size},\n" ++
+      s!"    \"closed_arith_conjs_count\": {closedArithConjs.size},\n" ++
       s!"    \"duplicate_type_groups_count\": {duplicateTypeGroups.size},\n" ++
       s!"    \"private_duplicate_type_groups_count\": {privateDuplicateTypeGroups.size},\n" ++
       s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
@@ -980,6 +1024,7 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"unused_prop_hyps\": {jsonStrArray unusedPropHyps},\n" ++
       s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
       s!"    \"tautology_conjs\": {jsonStrArray tautologyConjs},\n" ++
+      s!"    \"closed_arith_conjs\": {jsonStrArray closedArithConjs},\n" ++
       s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
       s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes},\n" ++
       s!"    \"pointer_ledger_decls\": {jsonStrArray pointerLedgerDecls}\n" ++
@@ -993,7 +1038,7 @@ def main (args : List String) : IO UInt32 := do
   if !axiomViolations.isEmpty then
     return 1
   let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
     IO.println "FAIL (--strict-audit): Hardened kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."

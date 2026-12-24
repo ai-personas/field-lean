@@ -38,8 +38,8 @@ postulates, zero `propext`, zero `Quot.sound`, zero `Classical.choice`).
 | `M170_T007` | `m170_signed_parallel_hbridge_linf_no_magnification` | 226,802–226,814 | **Theorem 7 (`m170_signed_parallel_hbridge_linf_no_magnification`)**: Without a 3-branch series KVL loop, passive parallel merges + lossless 4-MOSFET H-bridge polarity inversions can **ne... |
 | `M170_T008` | `m170_two_cap_all_passive_graphs_no_magnification` | 227,306–227,319 | **Theorem 8 (`m170_two_cap_all_passive_graphs_no_magnification`)**: On two primary capacitors `(C_A, C_B > 0)` alone (without a third catalyst capacitor), **every** finite sequence of pas... |
 | `M170_T009` | `m170_three_branch_series_loop_kcl_kvl_and_joule_sos` | 227,431–227,443 | **Theorem 9 (`m170_three_branch_series_loop_kcl_kvl_and_joule_sos`)**: For any three positive capacitors `CA, CB, CC > 0` connected in a single closed passive series loop `m170_stepLoop3 ... |
-| `M170_T010` | `m170_two_phase_subunity_cold_catalyst_overunity_pump` | 227,694–227,709 | **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overunity_pump`)**: On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which by Theorem 8 can NEVER excee... |
-| `M170_T011` | `m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump` | 227,940–227,956 | **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump`)**: On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two completely uncharged (`0 V... |
+| `M170_T010` | `m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump` | 227,694–227,709 | **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump`)**: On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which by Theorem 8 can NEVER excee... |
+| `M170_T011` | `m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump` | 227,940–227,956 | **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump`)**: On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two completely uncharged (`0 V... |
 | `M170_T012` | `m170_electrostatic_catalysis_cots_rational_master_witness` | 228,169–228,208 | **Theorem 12 (`m170_electrostatic_catalysis_cots_rational_master_witness`)**: Over **ANY** `OrderedField F`, simultaneously certifies all three COTS hardware benchmarks verified in `ngspi... |
 
 ## Exact Lean 4.15.0 Public Theorem Signatures
@@ -214,12 +214,12 @@ theorem m170_three_branch_series_loop_kcl_kvl_and_joule_sos {F : Type u} [Ordere
     (0 : F) ≤ m170_weightedEnergy3 CA CB CC s - m170_weightedEnergy3 CA CB CC s'
 ```
 
-### `m170_two_phase_subunity_cold_catalyst_overunity_pump` (`M170_T010`, Monolith Lines 227,694–227,709)
+### `m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump` (`M170_T010`, Monolith Lines 227,694–227,709)
 
-**Summary**: **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overunity_pump`)**: On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which by Theorem 8 can NEVER exceed `1` on their own in any passive 2-capacitor graph), adding one catalyst capacitor `C_cat = g > 0` pre-charged to the **strictly colder sub-unity voltage** `v0_cold(g) = (3*g) / (4*g + 1) < 3/4 < 1` and running 2 H-bridge-free phases (`C_A || C_cat`, then `(C_A + C_cat in series) || C_B`): 1. Satisfies `0 < v0_cold(g) < 3/4 < 1`, 2. Returns the catalyst **identically** to `s2.vc = v0_cold(g)` (zero net charge or energy borrowed from the catalyst!), 3. Boosts `C_B` strictly above unity: `s2.vb = (5*g + 1)/(4*g + 1) = 1 + g/(4*g + 1) > 1` (with `s2.vb < 5/4` and `s2.va = (2*g + 1)/(4*g + 1)`), 4. Satisfies exact strictly positive passive Joule dissipation `primEnergy2 1 1 - primEnergy2 s2.va s2.vb = (g * (3*g + 2)) / (2 * sq (4*g + 1)) > 0`!
+**Summary**: **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump`)**: On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which by Theorem 8 can NEVER exceed `1` on their own in any passive 2-capacitor graph), adding one catalyst capacitor `C_cat = g > 0` pre-charged to the **strictly colder sub-unity voltage** `v0_cold(g) = (3*g) / (4*g + 1) < 3/4 < 1` and running 2 H-bridge-free phases (`C_A || C_cat`, then `(C_A + C_cat in series) || C_B`): 1. Satisfies `0 < v0_cold(g) < 3/4 < 1`, 2. Returns the catalyst **identically** to `s2.vc = v0_cold(g)` (zero net charge or energy borrowed from the catalyst!), 3. Boosts `C_B` strictly above unity: `s2.vb = (5*g + 1)/(4*g + 1) = 1 + g/(4*g + 1) > 1` (with `s2.vb < 5/4` and `s2.va = (2*g + 1)/(4*g + 1)`), 4. Satisfies exact strictly positive passive Joule dissipation `primEnergy2 1 1 - primEnergy2 s2.va s2.vb = (g * (3*g + 2)) / (2 * sq (4*g + 1)) > 0`!
 
 ```lean
-theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [OrderedField F]
+theorem m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump {F : Type u} [OrderedField F]
     (g : F) (hg : (0 : F) < g) :
     let v0 := m170_v0Cold g
     let s2 := m170_runColdPump2 g v0;
@@ -237,12 +237,12 @@ theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [Order
     (0 : F) < m170_primEnergy2 1 1 - m170_primEnergy2 s2.va s2.vb
 ```
 
-### `m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump` (`M170_T011`, Monolith Lines 227,940–227,956)
+### `m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump` (`M170_T011`, Monolith Lines 227,940–227,956)
 
-**Summary**: **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump`)**: On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two completely uncharged (`0 V`) vacuum catalyst capacitors** `C_cat1 = g, C_cat2 = g` (`0 < g < 1`) initialized at `(0, 0)`, executing the 4 passive phases (`m170_runVacuumPump4 g`): 1. Returns **both** catalysts to **exact zero-volt vacuum**: `s4.vc1 = 0` and `s4.vc2 = 0`! 2. Maps primary capacitors to exact rational closed forms: `s4.va = ((sq g + g) + 1) / ((g + 1) * (2 * g + 1))` and `s4.vb = ((sq g + 4 * g) + 1) / ((g + 1) * (2 * g + 1))`, 3. Satisfies `s4.vb - 1 = (g * (1 - g)) / ((g + 1) * (2 * g + 1))` and **strict over-unity voltage magnification** `1 < s4.vb` across ALL `g ∈ (0, 1)`, 4. Satisfies non-negative stepwise Joule dissipation at every single one of the 4 phases!
+**Summary**: **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump`)**: On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two completely uncharged (`0 V`) vacuum catalyst capacitors** `C_cat1 = g, C_cat2 = g` (`0 < g < 1`) initialized at `(0, 0)`, executing the 4 passive phases (`m170_runVacuumPump4 g`): 1. Returns **both** catalysts to **exact zero-volt vacuum**: `s4.vc1 = 0` and `s4.vc2 = 0`! 2. Maps primary capacitors to exact rational closed forms: `s4.va = ((sq g + g) + 1) / ((g + 1) * (2 * g + 1))` and `s4.vb = ((sq g + 4 * g) + 1) / ((g + 1) * (2 * g + 1))`, 3. Satisfies `s4.vb - 1 = (g * (1 - g)) / ((g + 1) * (2 * g + 1))` and **strict over-unity voltage magnification** `1 < s4.vb` across ALL `g ∈ (0, 1)`, 4. Satisfies non-negative stepwise Joule dissipation at every single one of the 4 phases!
 
 ```lean
-theorem m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump {F : Type u} [OrderedField F]
+theorem m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump {F : Type u} [OrderedField F]
     (g : F) (hg : (0 : F) < g) (hg1 : g < 1) :
     let s0 : m170_FourCapState F := { va := 1, vb := 1, vc1 := 0, vc2 := 0 }
     let s1 := m170_vacPhase1 g s0

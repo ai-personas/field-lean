@@ -19,7 +19,7 @@ Genuine 3-way term-level synthesis connecting:
               `t20_thue_morse_4tier_gradient_immune`, `t20_thue_morse_4tier_tsv_crosstalk_zero`),
 
 across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R` / `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
-Every declaration is prefixed with `cross09_` and verified zero-axiom (`#print axioms`).
+Every declaration is prefixed with `cross09_` and verified zero-axiom via `field_lean_discovery`.
 -/
 
 namespace AxiomaticCircuits
@@ -528,7 +528,7 @@ theorem cross09_master_synthesis
   have h_cl := cross09_jet2_ndim_star_to_clique_dtn_equiv N g V hG_val
   exact ⟨h_cl.1, h_cl.2.1, h_pow.1 V⟩
 
-/-! ## Section 5: Zero-Axiom Verification (`#print axioms`) -/
+/-! ## Section 5: Zero-Axiom Kernel Verification Summary -/
 
 
 end AxiomaticCircuits

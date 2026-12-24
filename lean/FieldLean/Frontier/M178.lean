@@ -1,6 +1,7 @@
 import FieldLean.Categorical
 import FieldLean.ConstructiveReal
 import FieldLean.ConstructiveAnalysisExp
+import FieldLean.ConstructiveCalculus
 
 set_option autoImplicit false
 
@@ -1108,9 +1109,10 @@ theorem desalination_mass_conservation
         add_neg_cancel, zero_add, add_comm (-(c_f * Q_b)) (c_b * Q_b), ← sub_eq_add_neg]
   rw [← hL, ← hR, h1]
 
-/-- Quadratic-expanded Gibbs minimum separation work surrogate equals the KL mixture divergence
-    `R * T * (y_p * kl_p + (1 - y_p) * kl_b)` in the linear-log (`ln(1 + u) ≈ u`) regime,
-    with exact zero-work balance at `c_p = c_0 = c_b`. -/
+/-- Second-order quadratic Taylor surrogate `RT * (y_p * (c_p - c_0)² + (1 - y_p) * (c_b - c_0)²)`
+    for Gibbs minimum separation work over an arbitrary algebraic `[OrderedField F]` (which lacks
+    transcendental `ln`); see `continuumGibbsKlUnit` and `m178_continuum_logarithmic_gibbs_mixing_pos`
+    below for the exact continuum `CauchyReal` logarithmic Gibbs/KL divergence `u ln u - u + 1`. -/
 def gibbsMinWork {F : Type u} [OrderedField F] (RT y_p c_p c_b c_0 : F) : F :=
   RT * (y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0))
 
@@ -1151,6 +1153,212 @@ theorem desalination_min_work_strictly_pos
       exact this
     exact m178w5_lt_of_lt_of_le ht1 hle
   exact OrderedField.mul_pos hRT hsum
+
+/-- Exact continuum logarithmic Gibbs / Kullback–Leibler ideal-solution separation work density
+    `f_KL(u) = u * ln(u) - u + 1` over constructive `CauchyReal` for relative concentration `u = c / c₀ > 0`. -/
+def continuumGibbsKlUnit (u : CauchyReal) (hu : RealPos u) : CauchyReal :=
+  realAdd (realSub (realMul u (realLnPos u hu)) u) realOne
+
+private def p178_realPos_one : RealPos realOne where
+  idx := 0
+  start := 0
+  bound := fun _ _ => by
+    change invSucc 0 ≤ (1 : FieldLeanRat)
+    have h1 : invSucc 0 = (1 : FieldLeanRat) := by
+      unfold invSucc ratNatCast
+      change inv ((0 : FieldLeanRat) + 1) = 1
+      rw [zero_add]
+      exact mul_inv_cancel (ne_of_gt OrderedField.zero_lt_one)
+    rw [h1]
+    exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
+
+private def p178_realPos_two : RealPos (realOfRat (ratNatCast 2)) where
+  idx := 0
+  start := 0
+  bound := fun _ _ => by
+    change invSucc 0 ≤ (1 : FieldLeanRat) + 1
+    have h1 : invSucc 0 = (1 : FieldLeanRat) := by
+      unfold invSucc ratNatCast
+      change inv ((0 : FieldLeanRat) + 1) = 1
+      rw [zero_add]
+      exact mul_inv_cancel (ne_of_gt OrderedField.zero_lt_one)
+    rw [h1]
+    have hlt : (1 : FieldLeanRat) < (1 : FieldLeanRat) + 1 := by
+      have h := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := FieldLeanRat)) 1
+      change (1 : FieldLeanRat) + 0 < 1 + 1 at h
+      rw [add_zero] at h
+      exact h
+    exact (OrderedField.le_def _ _).mpr (Or.inl hlt)
+
+/-- **Continuum Logarithmic Gibbs / Kullback–Leibler Mixing Work Theorem** (0 axioms):
+    Over constructive `CauchyReal` using the exact natural logarithm `realLnPos`:
+    1. **Global Gibbs–Klein Non-Negativity**: `0 ≤ᵣ u * ln(u) - u + 1` for EVERY `u > 0`
+       (including both permeate dilution `0 < u < 1` and brine concentration `u > 1`),
+    2. **Equilibrium Vanishing**: `continuumGibbsKlUnit 1 ≈ᵣ 0` at unseparated feed `u = 1`,
+    3. **Strict Logarithmic Positivity at `2×` Concentration**: `0 <ᵣ continuumGibbsKlUnit 2`
+       (`2 * ln(2) - 1 > 0` certified via `realLn_two_gt_half`). -/
+theorem m178_continuum_logarithmic_gibbs_mixing_pos :
+    (∀ (u : CauchyReal) (hu : RealPos u), realZero ≤ᵣ continuumGibbsKlUnit u hu) ∧
+    (continuumGibbsKlUnit realOne p178_realPos_one ≈ᵣ realZero) ∧
+    Nonempty (realZero <ᵣ continuumGibbsKlUnit (realOfRat (ratNatCast 2)) p178_realPos_two) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u hu
+    have hu_nn : realZero ≤ᵣ u := by
+      intro k
+      refine ⟨hu.start, fun n hn => ?_⟩
+      have hpos : invSucc hu.idx ≤ u.seq n := hu.bound n hn
+      have hidx_nn : (0 : FieldLeanRat) ≤ invSucc hu.idx := invSucc_nonneg hu.idx
+      have hu_seq_nn : (0 : FieldLeanRat) ≤ u.seq n := by
+        cases (OrderedField.le_def _ _).mp hidx_nn with
+        | inl h1 =>
+          cases (OrderedField.le_def _ _).mp hpos with
+          | inl h2 => exact (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans h1 h2))
+          | inr h2 => rw [← h2]; exact (OrderedField.le_def _ _).mpr (Or.inl h1)
+        | inr h1 => rw [h1]; exact hpos
+      change (0 : FieldLeanRat) ≤ u.seq n + invSucc k
+      have h1 := m178w5_add_le_add_right hu_seq_nn (invSucc k)
+      rw [zero_add] at h1
+      have h2 : (0 : FieldLeanRat) ≤ invSucc k := invSucc_nonneg k
+      cases (OrderedField.le_def _ _).mp h2 with
+      | inl ha =>
+        cases (OrderedField.le_def _ _).mp h1 with
+        | inl hb => exact (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans ha hb))
+        | inr hb => rw [← hb]; exact (OrderedField.le_def _ _).mpr (Or.inl ha)
+      | inr ha => rw [ha]; exact h1
+    have h1 : realLnPos (realInvPos u hu) (realInvPos_pos u hu) ≤ᵣ
+        realSub (realInvPos u hu) realOne :=
+      realLnPos_le_sub_one (realInvPos u hu) (realInvPos_pos u hu)
+    have h2 : realNeg (realLnPos u hu) ≤ᵣ realSub (realInvPos u hu) realOne :=
+      realLe_congr (realLnPos_inv u hu) (realEquiv_refl _) h1
+    have h3 : realMul u (realNeg (realLnPos u hu)) ≤ᵣ
+        realMul u (realSub (realInvPos u hu) realOne) :=
+      realMul_le_mul_of_nonneg_left hu_nn h2
+    have hL : realMul u (realNeg (realLnPos u hu)) ≈ᵣ realNeg (realMul u (realLnPos u hu)) :=
+      fun k => ⟨0, fun n _ => by
+        change ratAbs (u.seq n * -((realLnPos u hu).seq n) - -(u.seq n * (realLnPos u hu).seq n)) ≤ invSucc k
+        rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    have hR : realMul u (realSub (realInvPos u hu) realOne) ≈ᵣ realSub realOne u := by
+      have hdistr : realMul u (realSub (realInvPos u hu) realOne) ≈ᵣ
+          realSub (realMul u (realInvPos u hu)) u :=
+        fun k => ⟨0, fun n _ => by
+          change ratAbs (u.seq n * ((realInvPos u hu).seq n - 1) -
+            (u.seq n * (realInvPos u hu).seq n - u.seq n)) ≤ invSucc k
+          rw [mul_sub, mul_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+      exact realEquiv_trans hdistr (realSub_congr (realMul_invPos_cancel u hu) (realEquiv_refl u))
+    have h4 : realNeg (realMul u (realLnPos u hu)) ≤ᵣ realSub realOne u :=
+      realLe_congr hL hR h3
+    have h5 := realAdd_le_add h4 (realLe_refl (realAdd (realMul u (realLnPos u hu)) (realSub u realOne)))
+    have h5L : realAdd (realNeg (realMul u (realLnPos u hu)))
+        (realAdd (realMul u (realLnPos u hu)) (realSub u realOne)) ≈ᵣ realSub u realOne :=
+      fun k => ⟨0, fun n _ => by
+        change ratAbs ((-((u.seq n) * (realLnPos u hu).seq n) +
+          ((u.seq n * (realLnPos u hu).seq n) + (u.seq n - 1))) - (u.seq n - 1)) ≤ invSucc k
+        rw [← add_assoc, neg_add_cancel, zero_add, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    have h5R : realAdd (realSub realOne u)
+        (realAdd (realMul u (realLnPos u hu)) (realSub u realOne)) ≈ᵣ
+        realAdd (continuumGibbsKlUnit u hu) (realSub u realOne) :=
+      fun k => ⟨0, fun n _ => by
+        let L := u.seq n * (realLnPos u hu).seq n
+        change ratAbs (((1 - u.seq n) + (L + (u.seq n - 1))) -
+          (((L - u.seq n) + 1) + (u.seq n - 1))) ≤ invSucc k
+        have heq : (1 - u.seq n) + (L + (u.seq n - 1)) = ((L - u.seq n) + 1) + (u.seq n - 1) := by
+          have hswap : (1 : FieldLeanRat) - u.seq n + L = (L - u.seq n) + 1 := by
+            rw [sub_eq_add_neg (1 : FieldLeanRat), sub_eq_add_neg L,
+                add_assoc (1 : FieldLeanRat) (-(u.seq n)) L,
+                add_comm (-(u.seq n)) L,
+                ← add_assoc (1 : FieldLeanRat) L (-(u.seq n)),
+                add_comm (1 : FieldLeanRat) L,
+                add_assoc L (1 : FieldLeanRat) (-(u.seq n)),
+                add_comm (1 : FieldLeanRat) (-(u.seq n)),
+                ← add_assoc L (-(u.seq n)) (1 : FieldLeanRat)]
+          rw [← add_assoc (1 - u.seq n) L (u.seq n - 1), hswap]
+        rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    have h6 : realSub u realOne ≤ᵣ realAdd (continuumGibbsKlUnit u hu) (realSub u realOne) :=
+      realLe_congr h5L h5R h5
+    have h7 := realAdd_le_add h6 (realLe_refl (realNeg (realSub u realOne)))
+    have h7L : realAdd (realSub u realOne) (realNeg (realSub u realOne)) ≈ᵣ realZero :=
+      fun k => ⟨0, fun n _ => by
+        change ratAbs (((u.seq n - 1) + -(u.seq n - 1)) - 0) ≤ invSucc k
+        rw [add_neg_cancel, sub_zero, ratAbs_zero]; exact invSucc_nonneg k⟩
+    have h7R : realAdd (realAdd (continuumGibbsKlUnit u hu) (realSub u realOne))
+        (realNeg (realSub u realOne)) ≈ᵣ continuumGibbsKlUnit u hu :=
+      fun k => ⟨0, fun n _ => by
+        change ratAbs ((((continuumGibbsKlUnit u hu).seq n + (u.seq n - 1)) + -(u.seq n - 1)) -
+          (continuumGibbsKlUnit u hu).seq n) ≤ invSucc k
+        rw [add_assoc, add_neg_cancel, add_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    exact realLe_congr h7L h7R h7
+  · unfold continuumGibbsKlUnit
+    have hln1 : realLnPos realOne p178_realPos_one ≈ᵣ realZero :=
+      realEquiv_trans (realLnPos_eq_realLn_of_ge_one p178_realPos_one (realLe_refl realOne)) realLn_one
+    have hmul0 : realMul realOne (realLnPos realOne p178_realPos_one) ≈ᵣ realZero :=
+      realEquiv_trans (realMul_congr (realEquiv_refl realOne) hln1)
+        (fun k => ⟨0, fun _ _ => by
+          change ratAbs ((1 : FieldLeanRat) * 0 - 0) ≤ invSucc k
+          rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+    exact realEquiv_trans
+      (realAdd_congr (realSub_congr hmul0 (realEquiv_refl realOne)) (realEquiv_refl realOne))
+      (fun k => ⟨0, fun _ _ => by
+        change ratAbs (((0 : FieldLeanRat) - 1 + 1) - 0) ≤ invSucc k
+        rw [sub_zero, sub_eq_add_neg (0 : FieldLeanRat) 1, zero_add, neg_add_cancel, ratAbs_zero]
+        exact invSucc_nonneg k⟩)
+  · unfold continuumGibbsKlUnit
+    have hln2_eq : realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two ≈ᵣ realLn (realOfRat (ratNatCast 2)) realOne_le_two :=
+      realLnPos_eq_realLn_of_ge_one p178_realPos_two realOne_le_two
+    have hgt : Nonempty (realOfRat (inv (ratNatCast 2)) <ᵣ realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two) :=
+      realLt_congr (realEquiv_refl _) (realEquiv_symm hln2_eq) realLn_two_gt_half
+    obtain ⟨⟨idx0, N0, hbound0⟩⟩ := hgt
+    refine ⟨⟨idx0, N0, fun n hn => ?_⟩⟩
+    have hb := hbound0 n hn
+    change invSucc idx0 ≤ (realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2) at hb
+    change invSucc idx0 ≤
+      ((((1 : FieldLeanRat) + 1) * (realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - ((1 : FieldLeanRat) + 1)) + 1) - 0
+    rw [sub_zero]
+    have h1lt2 : (1 : FieldLeanRat) < (1 : FieldLeanRat) + 1 := by
+      have h := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := FieldLeanRat)) 1
+      change (1 : FieldLeanRat) + 0 < 1 + 1 at h
+      rw [add_zero] at h
+      exact h
+    have h2pos : (0 : FieldLeanRat) < (1 : FieldLeanRat) + 1 :=
+      OrderedField.lt_trans OrderedField.zero_lt_one h1lt2
+    have hmul2 : ((1 : FieldLeanRat) + 1) * invSucc idx0 ≤
+        ((1 : FieldLeanRat) + 1) * ((realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2)) := by
+      -- Since (1 + 1) * x = x + x:
+      rw [add_mul, one_mul, add_mul, one_mul]
+      have ha1 := m178w5_add_le_add_right hb (invSucc idx0)
+      have ha2 := m178w5_add_le_add_left hb ((realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2))
+      cases (OrderedField.le_def _ _).mp ha1 with
+      | inl h1 =>
+        cases (OrderedField.le_def _ _).mp ha2 with
+        | inl h2 => exact (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans h1 h2))
+        | inr h2 => rw [← h2]; exact (OrderedField.le_def _ _).mpr (Or.inl h1)
+      | inr h1 => rw [h1]; exact ha2
+    have hhalf_cancel : ((1 : FieldLeanRat) + 1) * inv (ratNatCast 2) = 1 := by
+      have hr2 : ratNatCast 2 = (1 : FieldLeanRat) + 1 := by
+        unfold ratNatCast
+        change ((0 : FieldLeanRat) + 1) + 1 = 1 + 1
+        rw [zero_add]
+      rw [hr2]
+      exact mul_inv_cancel (ne_of_gt h2pos)
+    rw [mul_sub, hhalf_cancel] at hmul2
+    have hinv_le : invSucc idx0 ≤ ((1 : FieldLeanRat) + 1) * invSucc idx0 := by
+      rw [add_mul, one_mul]
+      have hm := m178w5_add_le_add_left (invSucc_nonneg idx0) (invSucc idx0)
+      rw [add_zero] at hm
+      exact hm
+    have hrhs_eq :
+        ((1 : FieldLeanRat) + 1) * (realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - 1 =
+        (((1 : FieldLeanRat) + 1) * (realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - ((1 : FieldLeanRat) + 1)) + 1 := by
+      let L := ((1 : FieldLeanRat) + 1) * (realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n
+      change L - 1 = (L - (1 + 1)) + 1
+      rw [sub_eq_add_neg L (1 + 1), neg_add, ← add_assoc L (-1) (-1),
+          add_assoc (L + -1) (-1) 1, neg_add_cancel, add_zero, ← sub_eq_add_neg]
+    rw [← hrhs_eq]
+    cases (OrderedField.le_def _ _).mp hinv_le with
+    | inl h1 =>
+      cases (OrderedField.le_def _ _).mp hmul2 with
+      | inl h2 => exact (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans h1 h2))
+      | inr h2 => rw [← h2]; exact (OrderedField.le_def _ _).mpr (Or.inl h1)
+    | inr h1 => rw [h1]; exact hmul2
 
 /-- Donnan membrane electroneutrality: `c_+ = c_- + X_fixed`. -/
 theorem donnan_electroneutrality

@@ -23,6 +23,14 @@ NAMESPACE_MOD_RE = re.compile(
 )
 FUNEXT_RE = re.compile(r"\bfunext\b")
 DEAD_BIND_RE = re.compile(r"^\s*(?:have|let)\s+_\s*:=", re.MULTILINE)
+ZERO_SIMP_CLAIM_RE = re.compile(r"(?:\b0\b|\bzero\b|\bno\b)\s+`?simp`?(?!_)", re.IGNORECASE)
+EXEC_SIMP_RE = re.compile(r"\bsimp\b")
+SCRATCH_MARKER_RE = re.compile(r"\?\s*Check:|\bTODO\s*:|\bFIXME\b|\bHACK\s*:|\bXXX\b")
+PRINT_AXIOMS_RE = re.compile(r"#print\s+axioms\b")
+ALLOW_PRINT_AXIOMS_COMMENT = {
+    "lean/FieldLean/FrontierAxiomAudit.lean",
+    "lean/FieldLean/Discovery.lean",
+}
 
 
 def strip_comments_and_strings(src: str) -> str:
@@ -185,26 +193,67 @@ def check_hygiene(lean_dir: Path) -> int:
     targets = sorted(lean_dir.rglob("*.lean"))
     funext_hits: list[str] = []
     dead_hits: list[str] = []
+    simp_banner_lies: list[str] = []
+    scratch_hits: list[str] = []
+    orphaned_print_axioms: list[str] = []
+
     for p in targets:
         rel = p.relative_to(lean_dir.parent).as_posix()
-        stripped = strip_comments_and_strings(p.read_text(encoding="utf-8", errors="replace"))
+        raw = p.read_text(encoding="utf-8", errors="replace")
+        stripped = strip_comments_and_strings(raw)
+
         for m in FUNEXT_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
             funext_hits.append(f"{rel}:{ln}")
         for m in DEAD_BIND_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
             dead_hits.append(f"{rel}:{ln}")
+
+        if ZERO_SIMP_CLAIM_RE.search(raw):
+            for m in EXEC_SIMP_RE.finditer(stripped):
+                ln = stripped.count("\n", 0, m.start()) + 1
+                simp_banner_lies.append(f"{rel}:{ln}")
+
+        for m in SCRATCH_MARKER_RE.finditer(raw):
+            ln = raw.count("\n", 0, m.start()) + 1
+            scratch_hits.append(f"{rel}:{ln} ({m.group(0).strip()})")
+
+        if rel not in ALLOW_PRINT_AXIOMS_COMMENT and not PRINT_AXIOMS_RE.search(stripped):
+            for m in PRINT_AXIOMS_RE.finditer(raw):
+                ln = raw.count("\n", 0, m.start()) + 1
+                orphaned_print_axioms.append(f"{rel}:{ln}")
+
     errors = 0
     if funext_hits:
         print(f"[FAIL] funext detected ({len(funext_hits)}): {funext_hits[:20]}")
         errors += 1
     else:
         print(f"[PASS] 0 funext occurrences across {len(targets)} canonical .lean files.")
+
     if dead_hits:
         print(f"[FAIL] Dead 'have/let _ :=' bindings ({len(dead_hits)}): {dead_hits[:20]}")
         errors += 1
     else:
         print(f"[PASS] 0 dead 'have/let _ :=' bindings across {len(targets)} canonical .lean files.")
+
+    if simp_banner_lies:
+        print(f"[FAIL] Executable `simp` in file(s) claiming `0 simp` ({len(simp_banner_lies)}): {simp_banner_lies[:20]}")
+        errors += 1
+    else:
+        print(f"[PASS] 100% `0 simp` banner honesty across {len(targets)} canonical .lean files.")
+
+    if scratch_hits:
+        print(f"[FAIL] Unresolved scratchpad/TODO markers ({len(scratch_hits)}): {scratch_hits[:20]}")
+        errors += 1
+    else:
+        print(f"[PASS] 0 unresolved `? Check:` / TODO / FIXME scratch markers across {len(targets)} canonical .lean files.")
+
+    if orphaned_print_axioms:
+        print(f"[FAIL] Orphaned `#print axioms` comment claims without executable `#print axioms` ({len(orphaned_print_axioms)}): {orphaned_print_axioms[:20]}")
+        errors += 1
+    else:
+        print(f"[PASS] 0 orphaned `#print axioms` header/comment claims across {len(targets)} canonical .lean files.")
+
     return errors
 
 

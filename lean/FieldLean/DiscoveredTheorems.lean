@@ -8709,7 +8709,7 @@ theorem disc_four_system_batch4_weil_jet_nonlinear_secant_onsager_casimir_grand_
 end Batch4ComplexAndGF5WeilNonlinearOnsagerDiscoveries
 
 
-/-! ### Kernel Zero-Axiom Audits (`#print axioms`, `69/69` Zero Axioms) -/
+/-! ### Kernel Zero-Axiom Verification Summary (`69/69` Zero Axioms via `field_lean_discovery`) -/
 
 -- Batch 1 (`Lifts 1–21`)
 

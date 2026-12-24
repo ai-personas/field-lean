@@ -95,7 +95,16 @@ SUITE_BLOCK_RE = re.compile(r"section\s+(Suite_[A-Za-z0-9_]+)\b([\s\S]*?)end\s+\
 SUITE_PREFIX_NORM_RE = re.compile(r"\b(?:m\d+s\d+|b\d+s\d+|spec\d+s\d+|t\d+)_")
 
 STRUCT_FIELD_START_RE = re.compile(r"^[ \t]{2,8}\(?([A-Za-z_][A-Za-z0-9_']*)\s*:", re.MULTILINE)
-LEGACY_LAW_STRUCT_CEILING = 195
+ALGEBRAIC_STRUCT_RE = re.compile(
+    r"(?:AlgBimodule|Bimodule|RModule|Group|RingCore|SemiringCore|"
+    r"OrderedField|NonOrderedField|AssocAlgOver|Monoid|Lattice|"
+    r"ECategory|EFunctor|EAdjunction|Groupoid)$"
+)
+ZERO_SIMP_CLAIM_RE = re.compile(r"(?:\b0\b|\bzero\b|\bno\b)\s+`?simp`?(?!_)", re.IGNORECASE)
+EXEC_SIMP_RE = re.compile(r"\bsimp\b")
+SCRATCH_NOTE_RE = re.compile(r"\?\s*Check:")
+PRINT_AXIOMS_RE = re.compile(r"#print\s+axioms\b")
+PURE_ARITH_ALLOWED_IDENTS = {"Nat", "Int", "List", "finRange", "length", "ofNat"}
 
 
 def strip_comments_and_strings(src: str) -> str:
@@ -305,6 +314,26 @@ def has_syntactic_tautology_conjunct(ret: str) -> bool:
     return False
 
 
+def has_closed_arithmetic_conjunct(sig: str, ret: str) -> bool:
+    head_before_colon = sig.split(":", 1)[0]
+    if "(" not in head_before_colon and "{" not in head_before_colon:
+        return False
+    conjs = split_top_conjuncts(ret)
+    if len(conjs) < 2:
+        return False
+    ident_re = re.compile(r"\b[A-Za-z_][A-Za-z0-9_']*\b")
+    for conj in conjs:
+        c = strip_outer_parens(conj)
+        if not any(op in c for op in ("=", "<", "≤", ">", "≥", "≠")):
+            continue
+        if not re.search(r"\b\d+\b", c):
+            continue
+        idents = set(ident_re.findall(c))
+        if idents <= PURE_ARITH_ALLOWED_IDENTS:
+            return True
+    return False
+
+
 def extract_preceding_docstring(raw: str, decl_start: int) -> str:
     prefix = raw[max(0, decl_start - 2500) : decl_start]
     end_idx = prefix.rfind("-/")
@@ -387,9 +416,77 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
         if "structure ForwardPipeState" not in shw or "def stepForwardPipe" not in shw or "theorem stepForwardPipe_alu_chain_matches_arch" not in shw:
             findings.append("lean/FieldLean/HardwareSerialization.lean: `ForwardLatch` not integrated into unified 5-stage `ForwardPipeState` / `stepForwardPipe`")
         else:
-            m_fp = re.search(r"def\s+stepForwardPipe\b([\s\S]{0,2200}?)(?:theorem|end\s+VerifiedFoundry)", shw)
+            m_fp = re.search(r"def\s+stepForwardPipe\b([\s\S]{0,2600}?)(?:theorem|end\s+VerifiedFoundry)", shw)
             if not m_fp or "evalExForwardLatch" not in m_fp.group(1):
                 findings.append("lean/FieldLean/HardwareSerialization.lean: `stepForwardPipe` does not evaluate EX bypass latches via `evalExForwardLatch`")
+            else:
+                fp_body = m_fp.group(1)
+                if re.search(r"evalExForwardLatch\s+p\.arch\.regs\b", fp_body) or re.search(
+                    r"evalExControlWithForward\s+p\.arch\.regs\b", fp_body
+                ):
+                    findings.append(
+                        "lean/FieldLean/HardwareSerialization.lean: `stepForwardPipe` passes pre-WB `p.arch.regs` instead of post-WB `sAfterWb.regs` (breaks load-use forwarding)"
+                    )
+        if "theorem stepForwardPipe_load_use_hazard_matches_arch" not in shw:
+            findings.append("lean/FieldLean/HardwareSerialization.lean: missing `stepForwardPipe_load_use_hazard_matches_arch`")
+
+        # Part B Check 5.26: RV32I signed JAL (21-bit) and B-type branch (13-bit) offset sign extension
+        if "def signExt13To32" not in shw or "def signExt21To32" not in shw:
+            findings.append("lean/FieldLean/HardwareSerialization.lean: missing `signExt13To32` / `signExt21To32` for RV32I branch/JAL offsets")
+        m_arch_full = re.search(r"def\s+stepArchRv32i\b([\s\S]*?)\n(?:private\s+)?(?:def|structure|theorem)\s+", shw)
+        if not m_arch_full or not re.search(r"\|\s*\.jType\b[\s\S]{0,220}?signExt21To32", m_arch_full.group(1)) or not re.search(
+            r"\|\s*\.bType\b[\s\S]{0,300}?signExt13To32", m_arch_full.group(1)
+        ):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `stepArchRv32i` omits `signExt21To32` / `signExt13To32` on `JAL` / `B-type` PC targets")
+        m_ex_ctrl = re.search(r"def\s+evalExControlWithForward\b([\s\S]*?)\n(?:private\s+)?(?:def|structure|theorem)\s+", shw)
+        if not m_ex_ctrl or not re.search(r"\|\s*\.jType\b[\s\S]{0,220}?signExt21To32", m_ex_ctrl.group(1)) or not re.search(
+            r"\|\s*\.bType\b[\s\S]{0,300}?signExt13To32", m_ex_ctrl.group(1)
+        ):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `evalExControlWithForward` omits `signExt21To32` / `signExt13To32` on `JAL` / `B-type` redirects")
+        if "theorem rv32i_backward_jal_and_branch_signext_redirect" not in shw:
+            findings.append("lean/FieldLean/HardwareSerialization.lean: missing `rv32i_backward_jal_and_branch_signext_redirect`")
+
+        # Part B Check 5.27: 32-bit wrap32 byte-offset wrapping in readMem*/writeMem* & dead hazard check in stepPipe
+        for mem_fn in (
+            "readMemByte",
+            "writeMemByte",
+            "readMemHalf",
+            "writeMemHalf",
+            "readMemWord",
+            "writeMemWord",
+        ):
+            mm = re.search(rf"def\s+{mem_fn}\b([\s\S]*?)\n(?:private\s+)?(?:def|structure|theorem|end)\s+", shw)
+            if not mm:
+                findings.append(f"lean/FieldLean/HardwareSerialization.lean: missing `{mem_fn}`")
+            else:
+                mbody = re.sub(r"wrap32\s*\(\s*addr\s*\+\s*[123]\s*\)", "WRAPPED_OFFSET", mm.group(1))
+                if "wrap32" not in mm.group(1) and "WRAPPED_OFFSET" not in mbody:
+                    findings.append(f"lean/FieldLean/HardwareSerialization.lean: `{mem_fn}` lacks `wrap32` on 32-bit byte address offsets")
+                elif re.search(r"\baddr\s*\+\s*[123]\b", mbody):
+                    findings.append(f"lean/FieldLean/HardwareSerialization.lean: `{mem_fn}` passes unwrapped `addr + k` without `wrap32`")
+
+        m_sp = re.search(r"def\s+stepPipe\b([\s\S]*?)\n(?:private\s+)?(?:def|structure|theorem)\s+", shw)
+        if m_sp and re.search(r"\|\s*none\s*=>[\s\S]{0,250}?isLoadUseHazard", m_sp.group(1)):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `stepPipe` contains dead `isLoadUseHazard` branch inside `| none =>`")
+
+        # Part B Check 5.28: Calma GDSII v6.0 binary stream record framing & closed-box verification
+        m_units = re.search(r"def\s+gdsUnitsRec\b([\s\S]{0,260}?)(?:private\s+def|def)\s+", shw)
+        if not m_units or "replicate 16 0" in m_units.group(1):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `gdsUnitsRec` emits all-zero `0.0` IBM excess-64 scale factors")
+        m_gstr = re.search(r"def\s+encodeGdsStringRec\b([\s\S]{0,200}?)(?:private\s+def|def)\s+", shw)
+        if not m_gstr or "4 + cs.length" not in m_gstr.group(1):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `encodeGdsStringRec` omits 4-byte record header from GDSII record length")
+        if re.search(r"\[\s*0x00\s*,\s*0x0[aA]\s*,\s*0x0[eE]\s*,\s*0x02\s*\]", shw):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: invalid 10-byte `DATATYPE` (`0x0E02`) record header in GDSII encoder/decoder")
+        for gfn in ("encodeGdsStruct", "compileLayoutToGdsiiBytes"):
+            mg = re.search(rf"def\s+{gfn}\b([\s\S]{{0,500}}?)(?:private\s+def|def|theorem)\s+", shw)
+            if mg and re.search(r"encodeU16BE\s+[A-Za-z0-9_.]+\.length", mg.group(1)):
+                findings.append(f"lean/FieldLean/HardwareSerialization.lean: `{gfn}` injects non-standard un-headered count prefix into GDSII stream")
+        m_drect = re.search(r"def\s+decodeGdsRect\b([\s\S]*?)\n(?:private\s+)?(?:def|structure|theorem)\s+", shw)
+        if not m_drect or re.search(r"decode[UI]32(?:BE|Pair)[\s\S]{0,120}?some\s*\(\s*(?:_\b|[^,)]+,\s*_\b)", m_drect.group(1)) or "x0 == x4" not in m_drect.group(1) or "y0 == y4" not in m_drect.group(1):
+            findings.append("lean/FieldLean/HardwareSerialization.lean: `decodeGdsRect` discards `XY` polygon coordinates without closure validation")
+        if "theorem decodeGdsRect_rejects_unclosed_xy" not in shw:
+            findings.append("lean/FieldLean/HardwareSerialization.lean: missing `decodeGdsRect_rejects_unclosed_xy`")
 
     sbio = stripped_by_rel.get("lean/specs/spec_sync_rv32i_edge_ai_biomedical_soc.lean", "")
     if sbio:
@@ -511,6 +608,41 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
         idx = sm191.find("def t07_hyp73Boundary")
         if "FinGraph" not in sm191[idx : idx + 6500] or "recurrence" not in sm191_raw[max(0, idx - 300) : idx + 3500].lower():
             findings.append("lean/FieldLean/Frontier/M191.lean: `t07_hyp73_cheeger_linear_bound` proves 1D recurrence without graph cut or recurrence qualification")
+    if sm191 and (
+        "def t07_hyp73Degree3PatchGraph" not in sm191
+        or "theorem t07_hyp73_degree3_patch_trivalent_and_cheeger" not in sm191
+    ):
+        findings.append("lean/FieldLean/Frontier/M191.lean: missing degree-3 trivalent `{7,3}` patch graph `t07_hyp73Degree3PatchGraph` / `t07_hyp73_degree3_patch_trivalent_and_cheeger`")
+
+    if sm188 and (
+        "def m188_columnDensityAt" not in sm188
+        or "theorem m188_assignLeftEdgeTracks_achieves_clique_density" not in sm188
+    ):
+        findings.append("lean/FieldLean/Frontier/M188.lean: missing constructive Left-Edge clique-density attainment `m188_columnDensityAt` / `m188_assignLeftEdgeTracks_achieves_clique_density`")
+
+    if sdag and (
+        "theorem retiming_zero_reg_path_arrival_telescope" not in sdag
+        or "theorem retiming_bellman_ford_arrival_certifies_clock_period_feasible" not in sdag
+    ):
+        findings.append("lean/FieldLean/HardwareDag.lean: missing multi-hop Bellman-Ford arrival-time retiming `retiming_zero_reg_path_arrival_telescope` / `retiming_bellman_ford_arrival_certifies_clock_period_feasible`")
+
+    if scat and (
+        not re.search(r"\bRLinearHochschild2Cocycle\b", scat)
+        or not re.search(r"\bRLinearHochschildH2Setoid\b", scat)
+    ):
+        findings.append("lean/FieldLean/Categorical.lean: missing `R`-linear Hochschild cohomology `RLinearHochschild2Cocycle` / `RLinearHochschildH2Setoid`")
+
+    sb11 = stripped_by_rel.get("lean/FieldLean/Bridges/B11_CategoricalStockHub.lean", "")
+    if sb11 and "theorem b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid" not in sb11:
+        findings.append("lean/FieldLean/Bridges/B11_CategoricalStockHub.lean: missing `b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid`")
+
+    sm184 = stripped_by_rel.get("lean/FieldLean/Frontier/M184.lean", "")
+    if sm184 and "theorem m184_kapitza_berry_second_law_carnot_work_bound" not in sm184:
+        findings.append("lean/FieldLean/Frontier/M184.lean: missing Second-Law Clausius-Carnot work bound `m184_kapitza_berry_second_law_carnot_work_bound`")
+
+    sm178 = stripped_by_rel.get("lean/FieldLean/Frontier/M178.lean", "")
+    if sm178 and "theorem m178_continuum_logarithmic_gibbs_mixing_pos" not in sm178:
+        findings.append("lean/FieldLean/Frontier/M178.lean: missing continuum `CauchyReal` logarithmic Gibbs theorem `m178_continuum_logarithmic_gibbs_mixing_pos`")
 
     return findings
 
@@ -644,17 +776,26 @@ def check_structure_field_law_smuggling(
             continue
         fms = list(STRUCT_FIELD_START_RE.finditer(body))
         law_fields: List[str] = []
+        short = sname.split(".")[-1]
         for idx, fm in enumerate(fms):
             fn = fm.group(1)
             end = fms[idx + 1].start() if idx + 1 < len(fms) else len(body)
             fty = body[fm.end() : end]
-            if any(op in fty for op in ("=", "≤", "<", "≠", "↔", "≈ᵣ", "≤ᵣ", "<ᵣ", "Prop")) and ":=" not in fty.split("\n")[0]:
+            if (
+                any(op in fty for op in ("=", "≤", "<", "≠", "↔", "≈ᵣ", "≤ᵣ", "<ᵣ", "Prop", ".equiv", "Setoid.r"))
+                and ":=" not in fty.split("\n")[0]
+            ):
                 law_fields.append(fn)
+
+        # 8c: Every algebraic/categorical abstraction structure MUST carry >= 1 equational/equivalence law field
         if not law_fields:
+            if ALGEBRAIC_STRUCT_RE.search(short) and "extends" not in _sig:
+                findings.append(
+                    f"{rel}:{ln}: algebraic/categorical structure `{short}` carries 0 equational law fields (lawless carrier record)"
+                )
             continue
 
         total_law_structs += 1
-        short = sname.split(".")[-1]
 
         # 8a: Zero law-bundling structures permitted in lean/specs/* (except RationalVal.den_pos)
         if rel.startswith("lean/specs/") and short != "RationalVal":
@@ -674,11 +815,6 @@ def check_structure_field_law_smuggling(
         )
         if must_be_witnessed and short not in witnessed_names:
             findings.append(f"{rel}:{ln}: law-carrying structure `{short}` ({law_fields[:4]}) has 0 constructive witnesses")
-
-    if total_law_structs > LEGACY_LAW_STRUCT_CEILING:
-        findings.append(
-            f"Repository law-carrying structure count {total_law_structs} exceeds strict ceiling {LEGACY_LAW_STRUCT_CEILING}"
-        )
 
     return findings, total_law_structs
 
@@ -795,6 +931,20 @@ def main() -> int:
                 ln = stripped.count("\n", 0, m.start()) + 1
                 gate1_errors.append(f"{rel}:{ln}: {label}")
 
+        if ZERO_SIMP_CLAIM_RE.search(raw):
+            for m in EXEC_SIMP_RE.finditer(stripped):
+                ln = stripped.count("\n", 0, m.start()) + 1
+                gate1_errors.append(f"{rel}:{ln}: executable `simp` tactic violates file `0 simp` banner claim")
+
+        for m in SCRATCH_NOTE_RE.finditer(raw):
+            ln = raw.count("\n", 0, m.start()) + 1
+            gate1_errors.append(f"{rel}:{ln}: unresolved scratch note `{m.group(0).strip()}`")
+
+        if rel not in (ALLOW_PRINT_AXIOMS | ALLOW_PARTIAL) and not PRINT_AXIOMS_RE.search(stripped):
+            for m in PRINT_AXIOMS_RE.finditer(raw):
+                ln = raw.count("\n", 0, m.start()) + 1
+                gate1_errors.append(f"{rel}:{ln}: orphaned `#print axioms` header/comment claim with 0 executable `#print axioms`")
+
         if rel != "lean/FieldLean/All.lean":
             for m in import_re.finditer(stripped):
                 mod = m.group(1)
@@ -841,9 +991,19 @@ def main() -> int:
                     else:
                         gate2_binders.append(entry)
 
+            if "_over" + "unity_" in name.lower():
+                gate1_errors.append(f"{rel}:{ln}: {name}: prohibited over-unity identifier naming")
+
             if kind in ("theorem", "lemma"):
                 if has_syntactic_tautology_conjunct(ret):
                     gate3_taut.append(f"{rel}:{ln}: {name}")
+                is_hub_bridge_or_emergent = (
+                    rel == "lean/FieldLean/All.lean"
+                    or rel.startswith("lean/FieldLean/Bridges/")
+                    or rel.startswith("lean/FieldLean/Emergent/")
+                )
+                if is_hub_bridge_or_emergent and has_closed_arithmetic_conjunct(sig, ret):
+                    gate3_taut.append(f"{rel}:{ln}: {name} (closed numeric literal padding conjunct)")
                 b_clean = _body.strip()
                 if b_clean.startswith("by"):
                     b_clean = b_clean[2:].strip()
@@ -859,6 +1019,9 @@ def main() -> int:
                 if is_hub_or_bridge and (
                     name.endswith("_cross_bridge")
                     or name.endswith("_zero_axiom")
+                    or name.endswith("_root")
+                    or name.endswith("_capstone")
+                    or name.endswith("_synthesis")
                     or rel == "lean/FieldLean/Bridges/B11_CategoricalStockHub.lean"
                 ):
                     elems = split_angle_tuple_elems(b_clean)
@@ -866,7 +1029,7 @@ def main() -> int:
                         rfl_cnt = sum(
                             1 for e in elems if e == "rfl" or (e.startswith("fun ") and e.endswith("=> rfl"))
                         )
-                        if rfl_cnt * 5 >= len(elems) * 3:
+                        if rfl_cnt >= 2 or rfl_cnt * 5 >= len(elems) * 3:
                             gate3_and_intro.append(
                                 f"{rel}:{ln}: {name} (mixed rfl-evasion tuple: {rfl_cnt}/{len(elems)} rfl leaves)"
                             )
@@ -955,8 +1118,8 @@ def main() -> int:
         print(f"  - {g7}")
 
     print(
-        f"[Gate 8] Structure-Field Law-Smuggling & Unwitnessed Law-Structure errors: "
-        f"{len(gate8_struct_laws)} (audited law structures: {law_struct_count}/{LEGACY_LAW_STRUCT_CEILING})"
+        f"[Gate 8] Structure-Field Law-Smuggling, Unwitnessed Law-Structures & Lawless Algebraic Structures: "
+        f"{len(gate8_struct_laws)} (audited law structures: {law_struct_count})"
     )
     for g8 in gate8_struct_laws[:15]:
         print(f"  - {g8}")

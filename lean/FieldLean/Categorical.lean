@@ -24635,7 +24635,7 @@ theorem m177_cochain_pullback_naturality_b
   rw [f.comm_src e1, f.comm_dst e1]
 
 
-/-! ### Exhaustive Wave 2 `#print axioms` Coverage (All Public Theorems) -/
+/-! ### Wave 2 Coherent Symmetric Monoidal & R-Linear Hochschild Cohomology -/
 
 
 /-! ==========================================================================
@@ -24737,7 +24737,7 @@ private theorem abm_neg_add {R : Type u} {C : m177_CommRingCore R} {A M : Type v
     rw [B.add_assoc x y, B.add_comm (B.neg x) (B.neg y),
         ← B.add_assoc y (B.neg y) (B.neg x), B.add_neg, B.zero_add, B.add_neg]
   have h3 := congrArg (fun z => B.add (B.neg (B.add x y)) z) (h1.trans h2.symm)
-  simp only at h3
+  dsimp only at h3
   rw [← B.add_assoc, B.neg_add, B.zero_add, ← B.add_assoc, B.neg_add, B.zero_add] at h3
   exact h3
 
@@ -24745,7 +24745,7 @@ private theorem abm_neg_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (x : M) :
     B.neg (B.neg x) = x := by
   have h := congrArg (fun z => B.add z x) (B.neg_add (B.neg x))
-  simp only at h
+  dsimp only at h
   rw [B.zero_add, B.add_assoc, B.neg_add, B.add_zero] at h
   exact h
 
@@ -24755,10 +24755,10 @@ private theorem abm_lAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   have hz : B.lAct a B.zero = B.zero := by
     have h0 := B.lAct_add a B.zero B.zero; rw [B.zero_add] at h0
     have h1 := congrArg (fun z => B.add (B.neg (B.lAct a B.zero)) z) h0
-    simp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+    dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
   have h := B.lAct_add a m (B.neg m); rw [B.add_neg, hz] at h
   have h2 := congrArg (fun z => B.add (B.neg (B.lAct a m)) z) h
-  simp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
+  dsimp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
 
 private theorem abm_rAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) (a : A) :
@@ -24766,10 +24766,10 @@ private theorem abm_rAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   have hz : B.rAct B.zero a = B.zero := by
     have h0 := B.rAct_add B.zero B.zero a; rw [B.zero_add] at h0
     have h1 := congrArg (fun z => B.add (B.neg (B.rAct B.zero a)) z) h0
-    simp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+    dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
   have h := B.rAct_add m (B.neg m) a; rw [B.add_neg, hz] at h
   have h2 := congrArg (fun z => B.add (B.neg (B.rAct m a)) z) h
-  simp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
+  dsimp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
 
 def hochschildD0 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) : A → M :=
@@ -24867,7 +24867,7 @@ private theorem alg_mul_zero_r {R : Type u} {C : m177_CommRingCore R} {A : Type 
   have h := Alg.left_distrib a Alg.zero Alg.zero
   rw [Alg.zero_add] at h
   have h2 := congrArg (fun z => Alg.add z (Alg.neg (Alg.mul a Alg.zero))) h
-  simp only at h2
+  dsimp only at h2
   rw [Alg.add_neg, Alg.add_assoc, Alg.add_neg, Alg.add_zero] at h2
   exact h2.symm
 
@@ -24876,7 +24876,7 @@ private theorem alg_mul_zero_l {R : Type u} {C : m177_CommRingCore R} {A : Type 
   have h := Alg.right_distrib Alg.zero Alg.zero a
   rw [Alg.zero_add] at h
   have h2 := congrArg (fun z => Alg.add z (Alg.neg (Alg.mul Alg.zero a))) h
-  simp only at h2
+  dsimp only at h2
   rw [Alg.add_neg, Alg.add_assoc, Alg.add_neg, Alg.add_zero] at h2
   exact h2.symm
 
@@ -25017,6 +25017,104 @@ theorem hochschildD1_rbilinear {R : Type u} {C : m177_CommRingCore R} {A M : Typ
     rw [hf r b, ← RB.lAct_smul, Alg.mul_smul_comm, hf r (Alg.mul a b),
         RB.rAct_smul_arg, ← rsmul_neg RB r (f (Alg.mul a b)),
         ← RB.rsmul_add, ← RB.rsmul_add]
+
+private theorem rsmul_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (r : R) : RB.rsmul r B.zero = B.zero := by
+  have h0 := RB.rsmul_add r B.zero B.zero
+  rw [B.zero_add] at h0
+  have h1 := congrArg (fun z => B.add (B.neg (RB.rsmul r B.zero)) z) h0
+  dsimp only at h1
+  rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
+  exact h1.symm
+
+/-- Predicate asserting that a 1-cochain `f : A → M` is additive (`f(a + b) = f(a) + f(b)`). -/
+def IsAdditive1Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) : Prop :=
+  ∀ a b : A, f (Alg.add a b) = B.add (f a) (f b)
+
+/-- Predicate asserting that a 2-cochain `ω : A → A → M` is biadditive in both arguments. -/
+def IsBiadditive2Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (ω : A → A → M) : Prop :=
+  (∀ a1 a2 b : A, ω (Alg.add a1 a2) b = B.add (ω a1 b) (ω a2 b)) ∧
+  (∀ a b1 b2 : A, ω a (Alg.add b1 b2) = B.add (ω a b1) (ω a b2))
+
+/-- Genuine `R`-bilinear, biadditive Hochschild 2-cocycles `Z²_R(A, M)` over a commutative base ring `R`. -/
+def RLinearHochschild2Cocycle {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B) : Type v :=
+  { ω : A → A → M //
+    IsBiadditive2Cochain B ω ∧
+    IsRBilinear2Cochain RB ω ∧
+    ∀ a b c : A, hochschildD2 B ω a b c = B.zero }
+
+/-- Constructive Setoid quotient for genuine `R`-linear Hochschild cohomology
+    `H²_R(A, M) = Z²_R(A, M) / B²_R(A, M)`, quotienting `R`-bilinear biadditive 2-cocycles
+    strictly by coboundaries `hochschildD1 B f` of additive `R`-linear 1-cochains `f : A → M`. -/
+def RLinearHochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B) :
+    Setoid (RLinearHochschild2Cocycle RB) where
+  r := fun ω1 ω2 =>
+    ∃ f : A → M,
+      IsAdditive1Cochain B f ∧
+      IsRLinear1Cochain RB f ∧
+      ∀ a b : A, B.add (ω1.1 a b) (B.neg (ω2.1 a b)) = hochschildD1 B f a b
+  iseqv :=
+    { refl := fun ω =>
+        ⟨fun _ => B.zero,
+         fun _ _ => (B.zero_add B.zero).symm,
+         fun r _ => (rsmul_zero RB r).symm,
+         fun a b => by
+           rw [B.add_neg]
+           unfold hochschildD1
+           have hzl : B.lAct a B.zero = B.zero := by
+             have h0 := B.lAct_add a B.zero B.zero; rw [B.zero_add] at h0
+             have h1 := congrArg (fun z => B.add (B.neg (B.lAct a B.zero)) z) h0
+             dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+           have hzr : B.rAct B.zero b = B.zero := by
+             have h0 := B.rAct_add B.zero B.zero b; rw [B.zero_add] at h0
+             have h1 := congrArg (fun z => B.add (B.neg (B.rAct B.zero b)) z) h0
+             dsimp only at h1; rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1; exact h1.symm
+           rw [hzl, hzr, abm_neg_zero, B.add_zero, B.add_zero]⟩
+      symm := fun {ω1 ω2} ⟨f, hadd, hlin, hf⟩ =>
+        ⟨fun a => B.neg (f a),
+         fun a b => by dsimp only; rw [hadd a b, abm_neg_add],
+         fun r a => by dsimp only; rw [hlin r a, rsmul_neg],
+         fun a b => by
+           have hneg := congrArg B.neg (hf a b)
+           rw [abm_neg_add, abm_neg_neg, B.add_comm (B.neg (ω1.1 a b)) (ω2.1 a b)] at hneg
+           rw [hneg]
+           unfold hochschildD1
+           rw [abm_neg_add, abm_neg_add, abm_neg_neg, abm_lAct_neg, abm_rAct_neg]⟩
+      trans := fun {ω1 ω2 ω3} ⟨f, hf_add, hf_lin, hf⟩ ⟨g, hg_add, hg_lin, hg⟩ =>
+        ⟨fun a => B.add (f a) (g a),
+         fun a b => by
+           dsimp only
+           rw [hf_add a b, hg_add a b]
+           have hlcomm : ∀ u v w : M, B.add u (B.add v w) = B.add v (B.add u w) := by
+             intro u v w; rw [← B.add_assoc, B.add_comm u v, B.add_assoc]
+           repeat rw [B.add_assoc]
+           exact congrArg (B.add (f a)) (hlcomm (f b) (g a) (g b)),
+         fun r a => by
+           dsimp only
+           rw [hf_lin r a, hg_lin r a, RB.rsmul_add],
+         fun a b => by
+           have hsum : B.add (ω1.1 a b) (B.neg (ω3.1 a b)) =
+               B.add (B.add (ω1.1 a b) (B.neg (ω2.1 a b))) (B.add (ω2.1 a b) (B.neg (ω3.1 a b))) := by
+             rw [B.add_assoc (ω1.1 a b), ← B.add_assoc (B.neg (ω2.1 a b)) (ω2.1 a b),
+                 B.neg_add, B.zero_add]
+           rw [hsum, hf a b, hg a b]
+           unfold hochschildD1
+           rw [B.lAct_add, B.rAct_add, abm_neg_add]
+           have h6 : ∀ x1 x2 x3 y1 y2 y3 : M,
+               B.add (B.add (B.add x1 x2) x3) (B.add (B.add y1 y2) y3) =
+               B.add (B.add (B.add x1 y1) (B.add x2 y2)) (B.add x3 y3) := by
+             intro x1 x2 x3 y1 y2 y3
+             have hlcomm : ∀ u v w : M, B.add u (B.add v w) = B.add v (B.add u w) := by
+               intro u v w; rw [← B.add_assoc, B.add_comm u v, B.add_assoc]
+             repeat rw [B.add_assoc]
+             refine congrArg (B.add x1) ?_
+             rw [hlcomm x3 y1, hlcomm x2 y1, hlcomm x3 y2]
+           exact h6 _ _ _ _ _ _⟩ }
 
 private theorem ecat_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
     {X Y Z : Obj} {f g : C.Hom X Y} {i : C.Hom Y Z} {j : C.Hom Z Y}

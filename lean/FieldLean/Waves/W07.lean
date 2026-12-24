@@ -18597,7 +18597,7 @@ private theorem m170_nat4_eq {F : Type u} [OrderedField F] : (m170_natF 4 : F) =
 -- ============================================================================
 -- THEOREM 10: 2-PHASE SWITCHED-CAPACITOR RATIONAL VOLTAGE-BOOST CYCLE
 -- ============================================================================
-/-- **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overunity_pump`)**:
+/-- **Theorem 10 (`m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump`)**:
     On two identical primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` (which
     by Theorem 8 can NEVER exceed `1` on their own in any passive 2-capacitor graph), adding
     one catalyst capacitor `C_cat = g > 0` pre-charged to the **strictly colder sub-unity
@@ -18610,7 +18610,7 @@ private theorem m170_nat4_eq {F : Type u} [OrderedField F] : (m170_natF 4 : F) =
        (with `s2.vb < 5/4` and `s2.va = (2*g + 1)/(4*g + 1)`),
     4. Satisfies exact strictly positive passive Joule dissipation
        `primEnergy2 1 1 - primEnergy2 s2.va s2.vb = (g * (3*g + 2)) / (2 * sq (4*g + 1)) > 0`! -/
-theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [OrderedField F]
+theorem m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump {F : Type u} [OrderedField F]
     (g : F) (hg : (0 : F) < g) :
     let v0 := m170_v0Cold g
     let s2 := m170_runColdPump2 g v0;
@@ -18845,7 +18845,7 @@ theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [Order
 -- ============================================================================
 -- THEOREM 11: 4-PHASE INITIALLY-UNCHARGED SWITCHED-CAPACITOR VOLTAGE-BOOST CYCLE
 -- ============================================================================
-/-- **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump`)**:
+/-- **Theorem 11 (`m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump`)**:
     On primary capacitors `C_A = 1, C_B = 1` initialized at `(1, 1)` together with **two
     initially uncharged (`0 V`) auxiliary capacitors** `C_cat1 = g, C_cat2 = g`
     (`0 < g < 1`) initialized at `(0, 0)`, executing the 4 passive phases (`m170_runVacuumPump4 g`):
@@ -18856,7 +18856,7 @@ theorem m170_two_phase_subunity_cold_catalyst_overunity_pump {F : Type u} [Order
     3. Satisfies `s4.vb - 1 = (g * (1 - g)) / ((g + 1) * (2 * g + 1))` and **strict voltage boost (with strict total energy loss `ΔE > 0`, zero free energy)
        voltage magnification** `1 < s4.vb` across ALL `g ∈ (0, 1)`,
     4. Satisfies non-negative stepwise Joule dissipation at every single one of the 4 phases! -/
-theorem m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump {F : Type u} [OrderedField F]
+theorem m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump {F : Type u} [OrderedField F]
     (g : F) (hg : (0 : F) < g) (hg1 : g < 1) :
     let s0 : m170_FourCapState F := { va := 1, vb := 1, vc1 := 0, vc2 := 0 }
     let s1 := m170_vacPhase1 g s0
@@ -19194,7 +19194,7 @@ theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [
     exact hU
 
   -- 2. Switched-Capacitor Rational Voltage-Boost Witness (`g = 1`)
-  have hT10 := m170_two_phase_subunity_cold_catalyst_overunity_pump (1 : F) h1Pos
+  have hT10 := m170_two_phase_subunity_cold_catalyst_overrail_voltage_pump (1 : F) h1Pos
   have h35_lt1 : n3 / n5 < (1 : F) := by
     rw [← h_v0_cold1]
     exact OrderedField.lt_trans hT10.2.1 hT10.2.2.1
@@ -19232,7 +19232,7 @@ theorem m170_electrostatic_catalysis_cots_rational_master_witness {F : Type u} [
     have h0 := OrderedField.add_lt_add_left (m170_natF_succ_pos 1 : (0 : F) < m170_natF 2) (m170_natF 1 : F)
     rw [add_zero] at h0
     exact h0
-  have hT11 := m170_four_phase_zerovolt_vacuum_catalyst_overunity_pump ((1 : F) / 3) h13Pos h13Lt1
+  have hT11 := m170_four_phase_zerovolt_vacuum_catalyst_overrail_voltage_pump ((1 : F) / 3) h13Pos h13Lt1
   have hSq3 : sq (3 : F) = m170_natF 9 := by
     unfold sq
     rw [← m170_nat3_eq, ← m170_natF_mul 3 3]

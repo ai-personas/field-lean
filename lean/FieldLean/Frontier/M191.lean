@@ -15707,16 +15707,27 @@ private theorem t20_c_mul_assoc (a b c : ComplexExt F) :
         have hre :
             (ar * br - ai * bi) * cr - (ar * bi + ai * br) * ci =
             ar * (br * cr - bi * ci) - ai * (br * ci + bi * cr) := by
-          simp only [OrderedField.sub_def, OrderedField.left_distrib, OrderedField.right_distrib,
-                     t20_of_neg_mul, t20_of_mul_neg, t20_of_neg_add, t20_of_neg_neg,
-                     OrderedField.mul_assoc]
+          repeat (first
+            | rw [OrderedField.sub_def]
+            | rw [OrderedField.left_distrib]
+            | rw [OrderedField.right_distrib]
+            | rw [t20_of_neg_mul]
+            | rw [t20_of_mul_neg]
+            | rw [t20_of_neg_add]
+            | rw [t20_of_neg_neg]
+            | rw [OrderedField.mul_assoc])
           rw [t20_of_add_four_swap (ar * (br * cr)) (-(ai * (bi * cr))) (-(ar * (bi * ci))) (-(ai * (br * ci)))]
           exact congrArg (fun y => (ar * (br * cr) + -(ar * (bi * ci))) + y) (OrderedField.add_comm _ _)
         have him :
             (ar * br - ai * bi) * ci + (ar * bi + ai * br) * cr =
             ar * (br * ci + bi * cr) + ai * (br * cr - bi * ci) := by
-          simp only [OrderedField.sub_def, OrderedField.left_distrib, OrderedField.right_distrib,
-                     t20_of_neg_mul, t20_of_mul_neg, OrderedField.mul_assoc]
+          repeat (first
+            | rw [OrderedField.sub_def]
+            | rw [OrderedField.left_distrib]
+            | rw [OrderedField.right_distrib]
+            | rw [t20_of_neg_mul]
+            | rw [t20_of_mul_neg]
+            | rw [OrderedField.mul_assoc])
           rw [t20_of_add_four_swap (ar * (br * ci)) (-(ai * (bi * ci))) (ar * (bi * cr)) (ai * (br * cr))]
           exact congrArg (fun y => (ar * (br * ci) + ar * (bi * cr)) + y) (OrderedField.add_comm _ _)
         rw [hre, him]
@@ -16170,7 +16181,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
            t20_thue_morse_4tier_gradient_immune CR⟩⟩
 
 
-/-! ### Zero-Axiom Kernel Audits (`#print axioms`) -/
+/-! ### Track 19 Zero-Axiom Public Synthesis Verification -/
 
 
 
@@ -18219,7 +18230,7 @@ def t07_hyp73FinitePatchGraph : t07_FinGraph 7 where
 /-- Concrete 3-vertex subset of the heptagonal cell patch (`{0, 1, 2}`). -/
 def t07_hyp73PatchSubset : Fin 7 → Bool := fun v => v.val < 3
 
-/-- Certified positive Cheeger cut bound on `t07_hyp73FinitePatchGraph`:
+/-- Certified positive Cheeger cut bound on `t07_hyp73FinitePatchGraph` (single-face boundary `C₇`):
     `|S| = 3`, `|∂S| = 2`, complement symmetry holds, and `3 * |∂S| ≥ 2 * |S|`. -/
 theorem t07_hyp73_finite_patch_cheeger_witness :
     t07_subsetSize t07_hyp73PatchSubset = 3 ∧
@@ -18231,5 +18242,90 @@ theorem t07_hyp73_finite_patch_cheeger_witness :
   refine ⟨rfl, rfl, t07_edgeBoundaryCount_compl _ _, ?_⟩
   change 6 ≤ 6
   exact Nat.le_refl 6
+
+/-- Vertex degree in a finite symmetric graph `t07_FinGraph V`. -/
+def t07_vertexDegree {V : Nat} (G : t07_FinGraph V) (u : Fin V) : Nat :=
+  t07_sumFin (fun v => if G.adj u v then 1 else 0)
+
+private def t07_sumNat (g : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | k + 1 => g k + t07_sumNat g k
+
+private theorem t07_sumFin_eq_sumNat {n : Nat} (f : Fin n → Nat) (g : Nat → Nat)
+    (h : ∀ i : Fin n, f i = g i.val) : t07_sumFin f = t07_sumNat g n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    unfold t07_sumFin t07_sumNat
+    rw [h ⟨k, Nat.lt_succ_self k⟩,
+        ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+           (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
+
+/-- Pure-`Bool` directed half-edge predicate for the 14-vertex trivalent heptagonal patch `GP(7, 2)`
+    (two coupled 7-gons `0..6` and `7..13` joined by 7 radial spokes `i ↔ 7 + i`, so EVERY vertex
+    `u : Fin 14` is strictly trivalent of degree `3`, matching the local vertex valence of `{7,3}`). -/
+def t07_hyp73TrivalentDirEdge (a b : Nat) : Bool :=
+  (Nat.ble a 5 && Nat.beq b (a + 1)) ||
+  (Nat.beq a 6 && Nat.beq b 0) ||
+  (Nat.ble a 6 && Nat.beq b (a + 7)) ||
+  (Nat.ble 7 a && Nat.ble a 11 && Nat.beq b (a + 2)) ||
+  (Nat.beq a 12 && Nat.beq b 7) ||
+  (Nat.beq a 13 && Nat.beq b 8)
+
+def t07_hyp73AdjNat (a b : Nat) : Bool :=
+  t07_hyp73TrivalentDirEdge a b || t07_hyp73TrivalentDirEdge b a
+
+/-- Genuine 3-regular trivalent heptagonal patch graph (`Fin 14`, 21 undirected edges, degree 3 at all 14 vertices). -/
+def t07_hyp73Degree3PatchGraph : t07_FinGraph 14 where
+  adj := fun u v => t07_hyp73AdjNat u.val v.val
+  symm := fun u v => by
+    dsimp only
+    unfold t07_hyp73AdjNat
+    rw [Bool.or_comm]
+
+/-- 7-vertex heptagonal ring subset `S = {0..6}` inside `t07_hyp73Degree3PatchGraph`. -/
+def t07_hyp73InteriorCoreSubset : Fin 14 → Bool := fun v => Nat.ble v.val 6
+
+/-- **3-Regular Trivalent Heptagonal `{7,3}` Patch Degree & Cheeger Isoperimetric Certificate** (0 axioms):
+    1. **Global Trivalence (`deg = 3`)**: EVERY single vertex `u : Fin 14` of `t07_hyp73Degree3PatchGraph`
+       has exact vertex degree `3` (eliminating the degree-2 `C₇` simplification),
+    2. **Certified Positive Cheeger Expansion**: the 7-vertex heptagonal core `S = {0..6}` has `|S| = 7`
+       and outward edge boundary `|∂S| = 7` (`|S| = |∂S|`, `h(S) = 1 > 1/2`), with exact cut-complement symmetry. -/
+theorem t07_hyp73_degree3_patch_trivalent_and_cheeger :
+    (∀ u : Fin 14, t07_vertexDegree t07_hyp73Degree3PatchGraph u = 3) ∧
+    t07_subsetSize t07_hyp73InteriorCoreSubset = 7 ∧
+    t07_edgeBoundaryCount t07_hyp73Degree3PatchGraph t07_hyp73InteriorCoreSubset = 7 ∧
+    t07_edgeBoundaryCount t07_hyp73Degree3PatchGraph t07_hyp73InteriorCoreSubset =
+      t07_edgeBoundaryCount t07_hyp73Degree3PatchGraph (fun v => !t07_hyp73InteriorCoreSubset v) ∧
+    t07_subsetSize t07_hyp73InteriorCoreSubset ≤
+      t07_edgeBoundaryCount t07_hyp73Degree3PatchGraph t07_hyp73InteriorCoreSubset := by
+  have hstep : ∀ {P : Nat → Prop} {n : Nat},
+      (∀ i, i < n → P i) → P n → ∀ i, i < n + 1 → P i := by
+    intro P n hprev hlast i hi
+    cases Nat.le_of_succ_le_succ hi with
+    | refl => exact hlast
+    | step hle => exact hprev i (Nat.succ_le_succ hle)
+  have hdeg_nat : ∀ i : Nat, i < 14 →
+      t07_sumNat (fun j => if t07_hyp73AdjNat i j then 1 else 0) 14 = 3 :=
+    hstep (hstep (hstep (hstep (hstep (hstep (hstep
+      (hstep (hstep (hstep (hstep (hstep (hstep (hstep
+        (fun _ h => nomatch h)
+        rfl) rfl) rfl) rfl) rfl) rfl) rfl)
+      rfl) rfl) rfl) rfl) rfl) rfl) rfl
+  have hdeg : ∀ u : Fin 14, t07_vertexDegree t07_hyp73Degree3PatchGraph u = 3 :=
+    fun u => Eq.trans
+      (t07_sumFin_eq_sumNat _ (fun j => if t07_hyp73AdjNat u.val j then 1 else 0) (fun _ => rfl))
+      (hdeg_nat u.val u.isLt)
+  have hsize : t07_subsetSize t07_hyp73InteriorCoreSubset = 7 :=
+    Eq.trans (t07_sumFin_eq_sumNat _ (fun i => if Nat.ble i 6 then 1 else 0) (fun _ => rfl)) rfl
+  have hcut : t07_edgeBoundaryCount t07_hyp73Degree3PatchGraph t07_hyp73InteriorCoreSubset = 7 :=
+    Eq.trans
+      (t07_sumFin_eq_sumNat _
+        (fun a => t07_sumNat (fun b => if t07_hyp73AdjNat a b && Nat.ble a 6 && !Nat.ble b 6 then 1 else 0) 14)
+        (fun _ => t07_sumFin_eq_sumNat _ _ (fun _ => rfl)))
+      rfl
+  refine ⟨hdeg, hsize, hcut, t07_edgeBoundaryCount_compl _ _, ?_⟩
+  rw [hsize, hcut]
+  exact Nat.le_refl 7
 
 end AxiomaticCircuits

@@ -9405,6 +9405,353 @@ theorem m188_assignLeftEdgeTracks_well_formed (dMin : Nat) (ivs : List (Nat × N
   exact p188_assignSortedTracks_well_formed dMin (m188_sortIntervalsByLeft ivs)
     (fun iv hiv => hwf iv ((p188_mem_sortIntervalsByLeft iv ivs).mp hiv))
 
+/-- Half-open `dMin`-bloated column coverage predicate `iv.1 ≤ x ∧ x < iv.2 + dMin`. -/
+def m188_coversCol (dMin x : Nat) (iv : Nat × Nat) : Bool :=
+  Nat.ble iv.1 x && Nat.ble (x + 1) (iv.2 + dMin)
+
+/-- Column clique density at integer coordinate `x`: count of intervals in `ivs` whose
+    `dMin`-bloated span `[iv.1, iv.2 + dMin)` covers column `x`. -/
+def m188_columnDensityAt (dMin x : Nat) (ivs : List (Nat × Nat)) : Nat :=
+  (ivs.filter (m188_coversCol dMin x)).length
+
+private def p188_tracksCoverSum (dMin x : Nat) : List (List (Nat × Nat)) → Nat
+  | [] => 0
+  | tr :: rest => (tr.filter (m188_coversCol dMin x)).length + p188_tracksCoverSum dMin x rest
+
+private theorem p188_ble_of_le : ∀ {a b : Nat}, a ≤ b → Nat.ble a b = true
+  | 0, 0, _ => rfl
+  | 0, _ + 1, _ => rfl
+  | _ + 1, 0, h => nomatch h
+  | a + 1, b + 1, h => @p188_ble_of_le a b (@Nat.le_of_succ_le_succ a b h)
+
+private theorem p188_mem_append_or {α : Type} {x : α} :
+    ∀ {as bs : List α}, x ∈ as ++ bs → x ∈ as ∨ x ∈ bs
+  | [], _, h => Or.inr h
+  | _ :: _, _, .head _ => Or.inl (.head _)
+  | _ :: _, _, .tail _ h =>
+    match p188_mem_append_or h with
+    | .inl ha => .inl (.tail _ ha)
+    | .inr hb => .inr hb
+
+private theorem p188_coversCol_iff (dMin x : Nat) (iv : Nat × Nat) :
+    m188_coversCol dMin x iv = true ↔ (iv.1 ≤ x ∧ x < iv.2 + dMin) := by
+  unfold m188_coversCol
+  constructor
+  · intro h
+    cases h1 : Nat.ble iv.1 x with
+    | false => rw [h1] at h; cases h
+    | true =>
+      rw [h1] at h
+      exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h⟩
+  · intro ⟨hle1, hlt2⟩
+    rw [p188_ble_of_le hle1, p188_ble_of_le hlt2]
+    rfl
+
+private theorem p188_insertSortedByLeft_filter_len (p : (Nat × Nat) → Bool) (iv : Nat × Nat) :
+    ∀ (xs : List (Nat × Nat)),
+      ((m188_insertSortedByLeft iv xs).filter p).length =
+        ((iv :: xs).filter p).length
+  | [] => rfl
+  | x :: xs => by
+    unfold m188_insertSortedByLeft
+    cases Nat.decLe iv.1 x.1 with
+    | isTrue h =>
+      rw [if_pos h]
+    | isFalse h =>
+      rw [if_neg h]
+      have ih := p188_insertSortedByLeft_filter_len p iv xs
+      cases hp_x : p x <;> cases hp_iv : p iv
+      · dsimp only [List.filter] at ih ⊢; rw [hp_x, hp_iv]; dsimp only; rw [hp_iv] at ih; exact ih
+      · dsimp only [List.filter] at ih ⊢; rw [hp_x, hp_iv]; dsimp only [List.length]; rw [hp_iv] at ih; exact ih
+      · dsimp only [List.filter] at ih ⊢; rw [hp_x, hp_iv]; dsimp only [List.length]; rw [hp_iv] at ih
+        exact congrArg Nat.succ ih
+      · dsimp only [List.filter] at ih ⊢; rw [hp_x, hp_iv]; dsimp only [List.length]; rw [hp_iv] at ih
+        exact congrArg Nat.succ ih
+
+private theorem p188_sortIntervalsByLeft_density (dMin x : Nat) :
+    ∀ (ivs : List (Nat × Nat)),
+      m188_columnDensityAt dMin x (m188_sortIntervalsByLeft ivs) = m188_columnDensityAt dMin x ivs
+  | [] => rfl
+  | iv :: rest => by
+    unfold m188_columnDensityAt m188_sortIntervalsByLeft
+    rw [p188_insertSortedByLeft_filter_len (m188_coversCol dMin x) iv (m188_sortIntervalsByLeft rest)]
+    cases hp : m188_coversCol dMin x iv
+    · dsimp only [List.filter]; rw [hp]; exact p188_sortIntervalsByLeft_density dMin x rest
+    · dsimp only [List.filter]; rw [hp]; dsimp only [List.length]
+      exact congrArg Nat.succ (p188_sortIntervalsByLeft_density dMin x rest)
+
+private theorem p188_insertIntoTracks_coverSum (dMin x : Nat) (iv : Nat × Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      p188_tracksCoverSum dMin x (m188_insertIntoTracks dMin iv tracks) =
+        p188_tracksCoverSum dMin x tracks + (if m188_coversCol dMin x iv then 1 else 0)
+  | [] => by
+    unfold m188_insertIntoTracks p188_tracksCoverSum
+    cases hp : m188_coversCol dMin x iv <;> dsimp only [List.filter] <;> rw [hp] <;> rfl
+  | hd :: rest => by
+    unfold m188_insertIntoTracks
+    cases hfit : m188_fitsTrack dMin iv hd
+    · dsimp only [p188_tracksCoverSum]
+      rw [p188_insertIntoTracks_coverSum dMin x iv rest]
+      exact (Nat.add_assoc _ _ _).symm
+    · dsimp only [p188_tracksCoverSum]
+      cases hp : m188_coversCol dMin x iv
+      · dsimp only [List.filter]; rw [hp, if_neg Bool.false_ne_true]; dsimp only
+        exact (Nat.add_zero _).symm
+      · dsimp only [List.filter]; rw [hp, if_pos rfl]; dsimp only [List.length]
+        rw [Nat.add_assoc, Nat.add_comm 1 (p188_tracksCoverSum dMin x rest), ← Nat.add_assoc]
+
+private theorem p188_assignSortedTracksAcc_coverSum (dMin x : Nat) :
+    ∀ (ivs : List (Nat × Nat)) (acc : List (List (Nat × Nat))),
+      p188_tracksCoverSum dMin x (m188_assignSortedTracksAcc dMin acc ivs) =
+        p188_tracksCoverSum dMin x acc + m188_columnDensityAt dMin x ivs
+  | [], acc => (Nat.add_zero _).symm
+  | iv :: rest, acc => by
+    unfold m188_assignSortedTracksAcc
+    rw [p188_assignSortedTracksAcc_coverSum dMin x rest (m188_insertIntoTracks dMin iv acc),
+        p188_insertIntoTracks_coverSum dMin x iv acc]
+    unfold m188_columnDensityAt
+    cases hp : m188_coversCol dMin x iv
+    · dsimp only [List.filter]; rw [hp, if_neg Bool.false_ne_true]; rw [Nat.add_zero]
+    · dsimp only [List.filter]; rw [hp, if_pos rfl]; dsimp only [List.length]
+      rw [Nat.add_assoc (p188_tracksCoverSum dMin x acc) 1 _,
+          Nat.add_comm 1 ((rest.filter (m188_coversCol dMin x)).length)]
+
+private theorem p188_track_disjoint_filter_le_one (dMin x : Nat) :
+    ∀ (tr : List (Nat × Nat)),
+      m188_trackPairwiseDisjoint dMin tr →
+      (tr.filter (m188_coversCol dMin x)).length ≤ 1
+  | [], _ => Nat.zero_le 1
+  | hd :: tl, ⟨hdisj, htl⟩ => by
+    cases hp : m188_coversCol dMin x hd
+    · dsimp only [List.filter]; rw [hp]; exact p188_track_disjoint_filter_le_one dMin x tl htl
+    · dsimp only [List.filter]; rw [hp]; dsimp only [List.length]
+      have hzero : (tl.filter (m188_coversCol dMin x)).length = 0 := by
+        have hnone : ∀ b ∈ tl, m188_coversCol dMin x b = false := by
+          intro b hb
+          cases hpb : m188_coversCol dMin x b with
+          | false => rfl
+          | true =>
+            obtain ⟨hlo_a, hhi_a⟩ := (p188_coversCol_iff dMin x hd).mp hp
+            obtain ⟨hlo_b, hhi_b⟩ := (p188_coversCol_iff dMin x b).mp hpb
+            cases hdisj b hb with
+            | inl hab =>
+              exact False.elim (Nat.not_le_of_gt (Nat.lt_of_lt_of_le hhi_a hab) hlo_b)
+            | inr hba =>
+              exact False.elim (Nat.not_le_of_gt (Nat.lt_of_lt_of_le hhi_b hba) hlo_a)
+        clear hdisj htl hp
+        induction tl with
+        | nil => rfl
+        | cons y ys ih =>
+          have hy := hnone y (List.Mem.head _)
+          dsimp only [List.filter]
+          rw [hy]
+          exact ih (fun b hb => hnone b (List.Mem.tail _ hb))
+      rw [hzero]
+      exact Nat.le_refl 1
+
+private theorem p188_tracksCoverSum_le_length (dMin x : Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      (∀ tr ∈ tracks, m188_trackPairwiseDisjoint dMin tr) →
+      p188_tracksCoverSum dMin x tracks ≤ tracks.length
+  | [], _ => Nat.le_refl 0
+  | tr :: rest, hdisj => by
+    unfold p188_tracksCoverSum
+    have h1 := p188_track_disjoint_filter_le_one dMin x tr (hdisj tr (List.Mem.head _))
+    have h2 := p188_tracksCoverSum_le_length dMin x rest (fun t ht => hdisj t (List.Mem.tail _ ht))
+    change (tr.filter (m188_coversCol dMin x)).length + p188_tracksCoverSum dMin x rest ≤ rest.length + 1
+    rw [Nat.add_comm rest.length 1]
+    exact Nat.add_le_add h1 h2
+
+private theorem p188_filter_pos_of_mem {α : Type} (p : α → Bool) :
+    ∀ (xs : List α) (b : α), b ∈ xs → p b = true → 1 ≤ (xs.filter p).length
+  | [], _, hb, _ => nomatch hb
+  | x :: xs, b, hb, hpb => by
+    cases hb with
+    | head =>
+      dsimp only [List.filter]; rw [hpb]; dsimp only [List.length]
+      exact Nat.succ_le_succ (Nat.zero_le _)
+    | tail _ htl =>
+      have ih := p188_filter_pos_of_mem p xs b htl hpb
+      cases hpx : p x
+      · dsimp only [List.filter]; rw [hpx]; exact ih
+      · dsimp only [List.filter]; rw [hpx]; dsimp only [List.length]
+        exact Nat.le_trans ih (Nat.le_succ _)
+
+private theorem p188_length_le_tracksCoverSum (dMin x : Nat) :
+    ∀ (tracks : List (List (Nat × Nat))),
+      (∀ tr ∈ tracks, ∃ b ∈ tr, m188_coversCol dMin x b = true) →
+      tracks.length ≤ p188_tracksCoverSum dMin x tracks
+  | [], _ => Nat.le_refl 0
+  | tr :: rest, hall => by
+    unfold p188_tracksCoverSum
+    obtain ⟨b, hb, hpb⟩ := hall tr (List.Mem.head _)
+    have h1 := p188_filter_pos_of_mem (m188_coversCol dMin x) tr b hb hpb
+    have h2 := p188_length_le_tracksCoverSum dMin x rest (fun t ht => hall t (List.Mem.tail _ ht))
+    change rest.length + 1 ≤ (tr.filter (m188_coversCol dMin x)).length + p188_tracksCoverSum dMin x rest
+    rw [Nat.add_comm rest.length 1]
+    exact Nat.add_le_add h1 h2
+
+private theorem p188_fitsTrack_false_exists_conflict (dMin : Nat) (iv : Nat × Nat) :
+    ∀ (tr : List (Nat × Nat)),
+      m188_fitsTrack dMin iv tr = false →
+      ∃ b ∈ tr, iv.1 < b.2 + dMin
+  | [], hf => by cases hf
+  | hd :: tl, hf => by
+    unfold m188_fitsTrack at hf
+    cases hhd : m188_intervalDisjointB dMin iv hd with
+    | false =>
+      refine ⟨hd, List.Mem.head _, ?_⟩
+      unfold m188_intervalDisjointB at hhd
+      cases hb1 : Nat.ble (iv.2 + dMin) hd.1 with
+      | true => rw [hb1] at hhd; cases hhd
+      | false =>
+        rw [hb1] at hhd
+        have hnot : ¬ (hd.2 + dMin ≤ iv.1) := fun hle => by
+          rw [p188_ble_of_le hle] at hhd; cases hhd
+        exact Nat.lt_of_not_le hnot
+    | true =>
+      rw [hhd] at hf
+      obtain ⟨b, hb, hlt⟩ := p188_fitsTrack_false_exists_conflict dMin iv tl hf
+      exact ⟨b, List.Mem.tail _ hb, hlt⟩
+
+private theorem p188_insertIntoTracks_dichotomy (dMin : Nat) (iv : Nat × Nat)
+    (acc : List (List (Nat × Nat))) :
+    (acc ≠ [] ∧
+     ∀ xStar,
+       (∀ tr ∈ acc, ∃ b ∈ tr, m188_coversCol dMin xStar b = true) →
+       (∀ tr ∈ m188_insertIntoTracks dMin iv acc, ∃ b ∈ tr, m188_coversCol dMin xStar b = true)) ∨
+    (m188_insertIntoTracks dMin iv acc = acc ++ [[iv]] ∧
+     ∀ tr ∈ acc, m188_fitsTrack dMin iv tr = false) := by
+  induction acc with
+  | nil => exact Or.inr ⟨rfl, fun _ h => nomatch h⟩
+  | cons hd rest ih =>
+    change
+      (hd :: rest ≠ [] ∧
+       ∀ xStar,
+         (∀ tr ∈ hd :: rest, ∃ b ∈ tr, m188_coversCol dMin xStar b = true) →
+         (∀ tr ∈ (if m188_fitsTrack dMin iv hd = true then (iv :: hd) :: rest
+                  else hd :: m188_insertIntoTracks dMin iv rest),
+           ∃ b ∈ tr, m188_coversCol dMin xStar b = true)) ∨
+      ((if m188_fitsTrack dMin iv hd = true then (iv :: hd) :: rest
+        else hd :: m188_insertIntoTracks dMin iv rest) = (hd :: rest) ++ [[iv]] ∧
+       ∀ tr ∈ hd :: rest, m188_fitsTrack dMin iv tr = false)
+    have hfit_cases : m188_fitsTrack dMin iv hd = true ∨ m188_fitsTrack dMin iv hd = false := by
+      cases m188_fitsTrack dMin iv hd with
+      | false => exact Or.inr rfl
+      | true => exact Or.inl rfl
+    cases hfit_cases with
+    | inl hfit =>
+      rw [if_pos hfit]
+      refine Or.inl ⟨(fun h => nomatch h), fun xStar hall tr htr => ?_⟩
+      cases htr with
+      | head =>
+        obtain ⟨b, hb, hcov⟩ := hall hd (List.Mem.head _)
+        exact ⟨b, List.Mem.tail _ hb, hcov⟩
+      | tail _ htl =>
+        exact hall tr (List.Mem.tail _ htl)
+    | inr hfit =>
+      have hne : ¬ (m188_fitsTrack dMin iv hd = true) := by rw [hfit]; intro h; cases h
+      rw [if_neg hne]
+      cases ih with
+      | inl hreuse =>
+        refine Or.inl ⟨(fun h => nomatch h), fun xStar hall tr htr => ?_⟩
+        cases htr with
+        | head => exact hall hd (List.Mem.head _)
+        | tail _ htl =>
+          exact hreuse.2 xStar (fun t ht => hall t (List.Mem.tail _ ht)) tr htl
+      | inr hnew =>
+        refine Or.inr ⟨congrArg (hd :: ·) hnew.1, fun tr htr => ?_⟩
+        cases htr with
+        | head => exact hfit
+        | tail _ htl => exact hnew.2 tr htl
+
+private theorem p188_assignSortedTracksAcc_clique (dMin : Nat) (hdMin : 0 < dMin)
+    (ivs : List (Nat × Nat)) :
+    ∀ (acc : List (List (Nat × Nat))),
+      m188_sortedByLeft ivs →
+      (∀ iv ∈ ivs, iv.1 ≤ iv.2) →
+      (∀ tr ∈ acc, ∀ b ∈ tr, ∀ y ∈ ivs, b.1 ≤ y.1) →
+      (∃ xStar : Nat, ∀ tr ∈ acc, ∃ b ∈ tr, m188_coversCol dMin xStar b = true) →
+      ∃ xStar : Nat, ∀ tr ∈ m188_assignSortedTracksAcc dMin acc ivs,
+        ∃ b ∈ tr, m188_coversCol dMin xStar b = true := by
+  induction ivs with
+  | nil =>
+    intro _acc _ _ _ hex
+    exact hex
+  | cons iv rest ih =>
+    intro acc ⟨hhead, hsorted⟩ hwf hacc_le ⟨xOld, hxOld⟩
+    change ∃ xStar : Nat,
+      ∀ tr ∈ m188_assignSortedTracksAcc dMin (m188_insertIntoTracks dMin iv acc) rest,
+        ∃ b ∈ tr, m188_coversCol dMin xStar b = true
+    have hiv_wf : iv.1 ≤ iv.2 := hwf iv (List.Mem.head _)
+    have hrest_wf : ∀ y ∈ rest, y.1 ≤ y.2 := fun y hy => hwf y (List.Mem.tail _ hy)
+    have hnext_le : ∀ tr ∈ m188_insertIntoTracks dMin iv acc, ∀ b ∈ tr, ∀ y ∈ rest, b.1 ≤ y.1 := by
+      intro tr htr b hb y hy
+      cases p188_insertIntoTracks_mem dMin iv acc tr htr b hb with
+      | inl heq => rw [heq]; exact hhead y hy
+      | inr hex0 =>
+        obtain ⟨tr0, htr0, hb0⟩ := hex0
+        exact Nat.le_trans (hacc_le tr0 htr0 b hb0 iv (List.Mem.head _)) (hhead y hy)
+    have hnext_ex : ∃ xStar : Nat, ∀ tr ∈ m188_insertIntoTracks dMin iv acc,
+        ∃ b ∈ tr, m188_coversCol dMin xStar b = true := by
+      cases p188_insertIntoTracks_dichotomy dMin iv acc with
+      | inl hreuse => exact ⟨xOld, hreuse.2 xOld hxOld⟩
+      | inr hnew =>
+        refine ⟨iv.1, ?_⟩
+        rw [hnew.1]
+        intro tr htr
+        cases p188_mem_append_or htr with
+        | inl hacc =>
+          obtain ⟨b, hb, hlt⟩ := p188_fitsTrack_false_exists_conflict dMin iv tr (hnew.2 tr hacc)
+          have hble : b.1 ≤ iv.1 := hacc_le tr hacc b hb iv (List.Mem.head _)
+          exact ⟨b, hb, (p188_coversCol_iff dMin iv.1 b).mpr ⟨hble, hlt⟩⟩
+        | inr hlast =>
+          cases hlast with
+          | head =>
+            have hiv_lt : iv.1 < iv.2 + dMin :=
+              Nat.add_le_add hiv_wf hdMin
+            exact ⟨iv, List.Mem.head _, (p188_coversCol_iff dMin iv.1 iv).mpr ⟨Nat.le_refl iv.1, hiv_lt⟩⟩
+          | tail _ hnil => nomatch hnil
+    exact ih (m188_insertIntoTracks dMin iv acc) hsorted hrest_wf hnext_le hnext_ex
+
+/-- **Constructive Hashimoto–Stevens (1971) Left-Edge Clique-Density Attainment Theorem** (0 axioms):
+    For EVERY well-formed interval list `ivs` (`∀ iv ∈ ivs, iv.1 ≤ iv.2`) and positive spacing `0 < dMin`,
+    the executable greedy Left-Edge track allocator `m188_assignLeftEdgeTracks dMin ivs`:
+    1. **Density Lower Bound at Every Column**: `∀ x : Nat, m188_columnDensityAt dMin x ivs ≤ (m188_assignLeftEdgeTracks dMin ivs).length`,
+    2. **Exact Clique-Density Attainment**: there exists a critical column `xStar : Nat` such that
+       `(m188_assignLeftEdgeTracks dMin ivs).length = m188_columnDensityAt dMin xStar ivs` (the number of
+       routing tracks emitted by the greedy Left-Edge algorithm equals the exact maximum column clique density!). -/
+theorem m188_assignLeftEdgeTracks_achieves_clique_density
+    (dMin : Nat) (hdMin : 0 < dMin) (ivs : List (Nat × Nat))
+    (hwf : ∀ iv ∈ ivs, iv.1 ≤ iv.2) :
+    (∀ x : Nat, m188_columnDensityAt dMin x ivs ≤ (m188_assignLeftEdgeTracks dMin ivs).length) ∧
+    (∃ xStar : Nat, (m188_assignLeftEdgeTracks dMin ivs).length = m188_columnDensityAt dMin xStar ivs) := by
+  have hsum_eq : ∀ x : Nat,
+      p188_tracksCoverSum dMin x (m188_assignLeftEdgeTracks dMin ivs) = m188_columnDensityAt dMin x ivs := by
+    intro x
+    unfold m188_assignLeftEdgeTracks m188_assignSortedTracks
+    rw [p188_assignSortedTracksAcc_coverSum dMin x (m188_sortIntervalsByLeft ivs) [],
+        p188_sortIntervalsByLeft_density dMin x ivs]
+    exact Nat.zero_add _
+  have hdisj : ∀ tr ∈ m188_assignLeftEdgeTracks dMin ivs, m188_trackPairwiseDisjoint dMin tr :=
+    fun tr htr => m188_assignLeftEdgeTracks_pairwise_disjoint dMin ivs tr htr
+  have h_ub : ∀ x : Nat, m188_columnDensityAt dMin x ivs ≤ (m188_assignLeftEdgeTracks dMin ivs).length := by
+    intro x
+    rw [← hsum_eq x]
+    exact p188_tracksCoverSum_le_length dMin x (m188_assignLeftEdgeTracks dMin ivs) hdisj
+  have hwf_sorted : ∀ iv ∈ m188_sortIntervalsByLeft ivs, iv.1 ≤ iv.2 :=
+    fun iv hiv => hwf iv ((p188_mem_sortIntervalsByLeft iv ivs).mp hiv)
+  obtain ⟨xStar, hxStar⟩ :=
+    p188_assignSortedTracksAcc_clique dMin hdMin (m188_sortIntervalsByLeft ivs) []
+      (m188_sortIntervalsByLeft_sorted ivs)
+      hwf_sorted
+      (fun _ h => nomatch h)
+      ⟨0, fun _ h => nomatch h⟩
+  have h_lb : (m188_assignLeftEdgeTracks dMin ivs).length ≤ m188_columnDensityAt dMin xStar ivs := by
+    rw [← hsum_eq xStar]
+    exact p188_length_le_tracksCoverSum dMin xStar (m188_assignLeftEdgeTracks dMin ivs) hxStar
+  exact ⟨h_ub, ⟨xStar, Nat.le_antisymm h_lb (h_ub xStar)⟩⟩
+
 /-- **Theorem 188.22 (`m188_interval_graph_left_edge_greedy_minimum_channel_track_optimality`)**:
     **Hashimoto–Stevens Interval-Graph Channel Density Lower-Bound & Left-Edge Minimum-Track Optimality**:
     Over ANY `[OrderedField F]` with `0 < dMin`, `0 < pitchY`, `0 ≤ marginY`, and `0 < wChan`:

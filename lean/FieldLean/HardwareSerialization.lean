@@ -2221,10 +2221,13 @@ structure GdsLibrarySpec where
   structures : List GdsStructureSpec
 deriving Repr, DecidableEq
 
--- Canonical GDSII v6.0 record opcodes & framing
+-- Canonical GDSII v6.0 record opcodes & framing (IBM excess-64 `GdsReal8` 1e-3 user / 1e-9 meter units)
 private def gdsHeaderRec : List Nat := [0x00, 0x06, 0x00, 0x02, 0x02, 0x58]
 private def gdsBgnLibRec : List Nat := [0x00, 0x1C, 0x01, 0x02] ++ List.replicate 24 0
-private def gdsUnitsRec  : List Nat := [0x00, 0x14, 0x03, 0x05] ++ List.replicate 16 0
+private def gdsUnitsRec  : List Nat :=
+  [0x00, 0x14, 0x03, 0x05,
+   0x3E, 0x41, 0x89, 0x37, 0x4B, 0xC6, 0xA7, 0xEF,
+   0x39, 0x44, 0xB8, 0x2F, 0xA0, 0x9B, 0x5A, 0x51]
 private def gdsBgnStrRec : List Nat := [0x00, 0x1C, 0x05, 0x02] ++ List.replicate 24 0
 private def gdsBoundaryRec : List Nat := [0x00, 0x04, 0x08, 0x00]
 private def gdsEndElRec  : List Nat := [0x00, 0x04, 0x11, 0x00]
@@ -2232,17 +2235,19 @@ private def gdsEndStrRec : List Nat := [0x00, 0x04, 0x07, 0x00]
 private def gdsEndLibRec : List Nat := [0x00, 0x04, 0x04, 0x00]
 
 private def encodeGdsStringRec (recType : List Nat) (cs : List Char) : List Nat :=
-  encodeU16BE cs.length ++ recType ++ encodeAsciiChars cs
+  encodeU16BE (4 + cs.length) ++ recType ++ encodeAsciiChars cs
 
 private def decodeGdsStringRec (recType : List Nat) (bs : List Nat) : Option (List Char × List Nat) :=
   match decodeU16BE bs with
-  | some (len, r1) =>
-    match expectBytes recType r1 with
-    | some r2 =>
-      match takeN len r2 with
-      | some (raw, r3) => some (raw.map Char.ofNat, r3)
+  | some (totalLen, r1) =>
+    if totalLen < 4 then none
+    else
+      match expectBytes recType r1 with
+      | some r2 =>
+        match takeN (totalLen - 4) r2 with
+        | some (raw, r3) => some (raw.map Char.ofNat, r3)
+        | none => none
       | none => none
-    | none => none
   | none => none
 
 private theorem map_charOfNat_toNat (cs : List Char) :
@@ -2253,34 +2258,61 @@ private theorem map_charOfNat_toNat (cs : List Char) :
     change Char.ofNat c.toNat :: (tl.map Char.toNat).map Char.ofNat = c :: tl
     rw [Char.ofNat_toNat, ih]
 
+private theorem map_charToNat_len : ∀ (xs : List Char), (xs.map Char.toNat).length = xs.length
+  | [] => rfl
+  | _ :: tl => congrArg Nat.succ (map_charToNat_len tl)
+
+private theorem z_four_add_sub_four : ∀ (n : Nat), (4 + n) - 4 = n
+  | 0 => rfl
+  | k + 1 => by
+    have h1 : 4 + (k + 1) = (k + 1) + 4 := Nat.add_comm 4 (k + 1)
+    rw [h1]
+    rfl
+
+
 private theorem decodeGdsStringRec_encode (recType : List Nat) (cs : List Char) (rest : List Nat) :
     decodeGdsStringRec recType (encodeGdsStringRec recType cs ++ rest) = some (cs, rest) := by
   unfold encodeGdsStringRec decodeGdsStringRec encodeAsciiChars
   rw [z_list_append_assoc, z_list_append_assoc, decodeU16BE_encodeU16BE]
   dsimp only
-  rw [expectBytes_append]
+  have hnotlt : ¬ (4 + cs.length < 4) := Nat.not_lt_of_ge (Nat.le_add_right 4 cs.length)
+  have hsub : (4 + cs.length) - 4 = cs.length := z_four_add_sub_four cs.length
+  rw [if_neg hnotlt, hsub, expectBytes_append]
   dsimp only
-  have hlen : (cs.map Char.toNat).length = cs.length := by
-    induction cs with
-    | nil => rfl
-    | cons _ tl ih => exact congrArg Nat.succ ih
-  rw [← hlen, takeN_append]
+  rw [← map_charToNat_len cs, takeN_append]
   dsimp only
   rw [map_charOfNat_toNat]
 
-/-- Encode a single closed 5-point `BOUNDARY` rectangle (`BOUNDARY`, `LAYER`, `DATATYPE`, `XY`, `ENDEL`).
-    `netId` is preserved as an explicit `DATATYPE` tag field for lossless binary round-trip. -/
+/-- Encode a single closed 5-point `BOUNDARY` rectangle using spec-compliant GDSII v6.0 records:
+    `BOUNDARY` (`0x0004 0x0800`), 6-byte `LAYER` (`0x0006 0x0D02`), 6-byte `DATATYPE` (`0x0006 0x0E02`),
+    44-byte 5-point closed `XY` (`0x002C 0x1003`), 8-byte `PLEX` (`0x0008 0x2F03`) carrying `netId`,
+    and `ENDEL` (`0x0004 0x1100`). -/
 def encodeGdsRect (r : PlacedRect) : List Nat :=
   gdsBoundaryRec ++
   [0x00, 0x06, 0x0D, 0x02] ++ encodeU16BE r.layer ++
-  [0x00, 0x0A, 0x0E, 0x02] ++ encodeU16BE r.datatype ++ encodeU16BE r.netId ++
+  [0x00, 0x06, 0x0E, 0x02] ++ encodeU16BE r.datatype ++
   [0x00, 0x2C, 0x10, 0x03] ++
   encodeU32BE r.xLo ++ encodeU32BE r.yLo ++
   encodeU32BE r.xHi ++ encodeU32BE r.yLo ++
   encodeU32BE r.xHi ++ encodeU32BE r.yHi ++
   encodeU32BE r.xLo ++ encodeU32BE r.yHi ++
   encodeU32BE r.xLo ++ encodeU32BE r.yLo ++
+  [0x00, 0x08, 0x2F, 0x03] ++ encodeU32BE r.netId ++
   gdsEndElRec
+
+private def decodeU32Pair (bs : List Nat) : Option (Nat × Nat × List Nat) :=
+  match decodeU32BE bs with
+  | none => none
+  | some (x, r1) =>
+    match decodeU32BE r1 with
+    | none => none
+    | some (y, r2) => some (x, y, r2)
+
+private theorem decodeU32Pair_encode (x y : Nat) (rest : List Nat) :
+    decodeU32Pair (encodeU32BE x ++ (encodeU32BE y ++ rest)) = some (x, y, rest) := by
+  unfold decodeU32Pair
+  rw [decodeU32BE_encodeU32BE]; dsimp only
+  rw [decodeU32BE_encodeU32BE]
 
 def decodeGdsRect (bs : List Nat) : Option (PlacedRect × List Nat) :=
   match expectBytes gdsBoundaryRec bs with
@@ -2292,53 +2324,79 @@ def decodeGdsRect (bs : List Nat) : Option (PlacedRect × List Nat) :=
       match decodeU16BE r1 with
       | none => none
       | some (layer, r2) =>
-        match expectBytes [0x00, 0x0A, 0x0E, 0x02] r2 with
+        match expectBytes [0x00, 0x06, 0x0E, 0x02] r2 with
         | none => none
         | some r3 =>
           match decodeU16BE r3 with
           | none => none
           | some (dtype, r4) =>
-            match decodeU16BE r4 with
+            match expectBytes [0x00, 0x2C, 0x10, 0x03] r4 with
             | none => none
-            | some (nid, r5) =>
-              match expectBytes [0x00, 0x2C, 0x10, 0x03] r5 with
+            | some r5 =>
+              match decodeU32Pair r5 with
               | none => none
-              | some r6 =>
-                match decodeU32BE r6 with
+              | some (x0, y0, r6) =>
+                match decodeU32Pair r6 with
                 | none => none
-                | some (xLo, r7) =>
-                  match decodeU32BE r7 with
+                | some (x1, y1, r7) =>
+                  match decodeU32Pair r7 with
                   | none => none
-                  | some (yLo, r8) =>
-                    match decodeU32BE r8 with
+                  | some (x2, y2, r8) =>
+                    match decodeU32Pair r8 with
                     | none => none
-                    | some (xHi, r9) =>
-                      match decodeU32BE r9 with
+                    | some (x3, y3, r9) =>
+                      match decodeU32Pair r9 with
                       | none => none
-                      | some (_, r10) =>
-                        match decodeU32BE r10 with
+                      | some (x4, y4, r10) =>
+                        match expectBytes [0x00, 0x08, 0x2F, 0x03] r10 with
                         | none => none
-                        | some (_, r11) =>
+                        | some r11 =>
                           match decodeU32BE r11 with
                           | none => none
-                          | some (yHi, r12) =>
-                            match decodeU32BE r12 with
+                          | some (nid, r12) =>
+                            match expectBytes gdsEndElRec r12 with
                             | none => none
-                            | some (_, r13) =>
-                              match decodeU32BE r13 with
-                              | none => none
-                              | some (_, r14) =>
-                                match decodeU32BE r14 with
-                                | none => none
-                                | some (_, r15) =>
-                                  match decodeU32BE r15 with
-                                  | none => none
-                                  | some (_, r16) =>
-                                    match expectBytes gdsEndElRec r16 with
-                                    | none => none
-                                    | some rest =>
-                                      some ({ layer := layer, datatype := dtype, netId := nid,
-                                              xLo := xLo, yLo := yLo, xHi := xHi, yHi := yHi }, rest)
+                            | some rest =>
+                              if (x0 == x4) && (y0 == y4) && (y0 == y1) &&
+                                 (x1 == x2) && (y2 == y3) && (x3 == x0) then
+                                some ({ layer := layer, datatype := dtype, netId := nid,
+                                        xLo := x0, yLo := y0, xHi := x1, yHi := y2 }, rest)
+                              else none
+
+/-- Malformed 5-point `BOUNDARY` records whose closing vertex `(x4, y4)` fails to return
+    to `(x0, y0)` are strictly rejected (`none`) by `decodeGdsRect`. -/
+theorem decodeGdsRect_rejects_unclosed_xy
+    (layer dtype nid x0 y0 x1 y2 x4 y4 : Nat) (rest : List Nat)
+    (hunclosed : x0 ≠ x4) :
+    decodeGdsRect
+      (gdsBoundaryRec ++
+       ([0x00, 0x06, 0x0D, 0x02] ++ (encodeU16BE layer ++
+       ([0x00, 0x06, 0x0E, 0x02] ++ (encodeU16BE dtype ++
+       ([0x00, 0x2C, 0x10, 0x03] ++
+       (encodeU32BE x0 ++ (encodeU32BE y0 ++
+       (encodeU32BE x1 ++ (encodeU32BE y0 ++
+       (encodeU32BE x1 ++ (encodeU32BE y2 ++
+       (encodeU32BE x0 ++ (encodeU32BE y2 ++
+       (encodeU32BE x4 ++ (encodeU32BE y4 ++
+       ([0x00, 0x08, 0x2F, 0x03] ++ (encodeU32BE nid ++
+       (gdsEndElRec ++ rest))))))))))))))))))) = none := by
+  unfold decodeGdsRect
+  rw [expectBytes_append]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [decodeU16BE_encodeU16BE]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [decodeU16BE_encodeU16BE]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [decodeU32BE_encodeU32BE]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [z_nat_ne_beq_false hunclosed]
+  rfl
 
 private theorem decodeGdsRect_encode (r : PlacedRect) (rest : List Nat) :
     decodeGdsRect (encodeGdsRect r ++ rest) = some (r, rest) := by
@@ -2349,39 +2407,101 @@ private theorem decodeGdsRect_encode (r : PlacedRect) (rest : List Nat) :
   rw [decodeU16BE_encodeU16BE]; dsimp only
   rw [expectBytes_append]; dsimp only
   rw [decodeU16BE_encodeU16BE]; dsimp only
-  rw [decodeU16BE_encodeU16BE]; dsimp only
   rw [expectBytes_append]; dsimp only
-  repeat (rw [decodeU32BE_encodeU32BE]; dsimp only)
-  rw [expectBytes_append]
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [decodeU32Pair_encode]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [decodeU32BE_encodeU32BE]; dsimp only
+  rw [expectBytes_append]; dsimp only
+  rw [z_nat_eq_beq_refl r.xLo, z_nat_eq_beq_refl r.yLo, z_nat_eq_beq_refl r.xHi,
+      z_nat_eq_beq_refl r.yHi]
+  rfl
 
 private def encodeGdsRects : List PlacedRect → List Nat
   | [] => []
   | r :: rs => encodeGdsRect r ++ encodeGdsRects rs
 
-private def decodeGdsRectsCount : Nat → List Nat → Option (List PlacedRect × List Nat)
-  | 0, bs => some ([], bs)
-  | n + 1, bs =>
-    match decodeGdsRect bs with
-    | some (r, r1) =>
-      match decodeGdsRectsCount n r1 with
-      | some (rs, rest) => some (r :: rs, rest)
+private def decodeGdsRectsUntilEndStr : Nat → List Nat → Option (List PlacedRect × List Nat)
+  | 0, _ => none
+  | fuel + 1, bs =>
+    match expectBytes gdsEndStrRec bs with
+    | some rest => some ([], rest)
+    | none =>
+      match decodeGdsRect bs with
+      | some (r, r1) =>
+        match decodeGdsRectsUntilEndStr fuel r1 with
+        | some (rs, rest) => some (r :: rs, rest)
+        | none => none
       | none => none
-    | none => none
 
-private theorem decodeGdsRectsCount_encode (rs : List PlacedRect) (rest : List Nat) :
-    decodeGdsRectsCount rs.length (encodeGdsRects rs ++ rest) = some (rs, rest) := by
+private theorem encodeGdsRect_head_not_endStr (r : PlacedRect) (tail : List Nat) :
+    expectBytes gdsEndStrRec (encodeGdsRect r ++ tail) = none := by
+  unfold encodeGdsRect gdsBoundaryRec gdsEndStrRec
+  repeat rw [z_list_append_assoc]
+  rfl
+
+private theorem encodeGdsRect_pos_len (r : PlacedRect) : 1 ≤ (encodeGdsRect r).length := by
+  unfold encodeGdsRect gdsBoundaryRec
+  repeat rw [z_list_append_assoc]
+  change 1 ≤ (0x00 :: _).length
+  exact Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem encodeGdsRects_len_ge (rs : List PlacedRect) :
+    rs.length ≤ (encodeGdsRects rs).length := by
   induction rs with
-  | nil => rfl
+  | nil => exact Nat.le_refl 0
   | cons r tl ih =>
-    dsimp only [encodeGdsRects, List.length, decodeGdsRectsCount]
-    rw [z_list_append_assoc, decodeGdsRect_encode]
-    dsimp only
-    rw [ih]
+    change tl.length + 1 ≤ (encodeGdsRect r ++ encodeGdsRects tl).length
+    rw [z_list_length_append, Nat.add_comm tl.length 1]
+    exact Nat.add_le_add (encodeGdsRect_pos_len r) ih
+
+private theorem decodeGdsRectsUntilEndStr_step (f : Nat) (bs : List Nat) :
+    decodeGdsRectsUntilEndStr (f + 1) bs =
+    match expectBytes gdsEndStrRec bs with
+    | some rest => some ([], rest)
+    | none =>
+      match decodeGdsRect bs with
+      | some (r, r1) =>
+        match decodeGdsRectsUntilEndStr f r1 with
+        | some (rs, rest) => some (r :: rs, rest)
+        | none => none
+      | none => none := rfl
+
+private theorem encodeGdsRects_nil : encodeGdsRects [] = [] := rfl
+private theorem encodeGdsRects_cons (r : PlacedRect) (tl : List PlacedRect) :
+    encodeGdsRects (r :: tl) = encodeGdsRect r ++ encodeGdsRects tl := rfl
+
+private theorem decodeGdsRectsUntilEndStr_encode (rs : List PlacedRect) :
+    ∀ (fuel : Nat) (rest : List Nat),
+      rs.length < fuel →
+      decodeGdsRectsUntilEndStr fuel (encodeGdsRects rs ++ (gdsEndStrRec ++ rest)) = some (rs, rest) := by
+  induction rs with
+  | nil =>
+    intro fuel rest hlt
+    cases fuel with
+    | zero => nomatch hlt
+    | succ f =>
+      change decodeGdsRectsUntilEndStr (f + 1) (gdsEndStrRec ++ rest) = some ([], rest)
+      rw [decodeGdsRectsUntilEndStr_step, expectBytes_append]
+  | cons r tl ih =>
+    intro fuel rest hlt
+    cases fuel with
+    | zero => nomatch hlt
+    | succ f =>
+      have htl : tl.length < f := Nat.lt_of_succ_lt_succ hlt
+      rw [encodeGdsRects_cons, z_list_append_assoc, decodeGdsRectsUntilEndStr_step,
+          encodeGdsRect_head_not_endStr]
+      dsimp only
+      rw [decodeGdsRect_encode]
+      dsimp only
+      rw [ih f rest htl]
 
 def encodeGdsStruct (s : GdsStructureSpec) : List Nat :=
   gdsBgnStrRec ++
   encodeGdsStringRec [0x06, 0x06] s.name ++
-  encodeU16BE s.rects.length ++
   encodeGdsRects s.rects ++
   gdsEndStrRec
 
@@ -2392,15 +2512,9 @@ def decodeGdsStruct (bs : List Nat) : Option (GdsStructureSpec × List Nat) :=
     match decodeGdsStringRec [0x06, 0x06] r0 with
     | none => none
     | some (nm, r1) =>
-      match decodeU16BE r1 with
+      match decodeGdsRectsUntilEndStr (r1.length + 1) r1 with
       | none => none
-      | some (cnt, r2) =>
-        match decodeGdsRectsCount cnt r2 with
-        | none => none
-        | some (rects, r3) =>
-          match expectBytes gdsEndStrRec r3 with
-          | none => none
-          | some rest => some ({ name := nm, rects := rects }, rest)
+      | some (rects, rest) => some ({ name := nm, rects := rects }, rest)
 
 private theorem decodeGdsStruct_encode (s : GdsStructureSpec) (rest : List Nat) :
     decodeGdsStruct (encodeGdsStruct s ++ rest) = some (s, rest) := by
@@ -2408,47 +2522,98 @@ private theorem decodeGdsStruct_encode (s : GdsStructureSpec) (rest : List Nat) 
   repeat rw [z_list_append_assoc]
   rw [expectBytes_append]; dsimp only
   rw [decodeGdsStringRec_encode]; dsimp only
-  rw [decodeU16BE_encodeU16BE]; dsimp only
-  rw [decodeGdsRectsCount_encode]; dsimp only
-  rw [expectBytes_append]
+  have hfuel : s.rects.length < (encodeGdsRects s.rects ++ (gdsEndStrRec ++ rest)).length + 1 := by
+    rw [z_list_length_append]
+    exact Nat.lt_succ_of_le (Nat.le_trans (encodeGdsRects_len_ge s.rects) (Nat.le_add_right _ _))
+  rw [decodeGdsRectsUntilEndStr_encode s.rects _ rest hfuel]
 
 private def encodeGdsStructs : List GdsStructureSpec → List Nat
   | [] => []
   | s :: ss => encodeGdsStruct s ++ encodeGdsStructs ss
 
-private def decodeGdsStructsCount : Nat → List Nat → Option (List GdsStructureSpec × List Nat)
-  | 0, bs => some ([], bs)
-  | n + 1, bs =>
-    match decodeGdsStruct bs with
-    | some (s, r1) =>
-      match decodeGdsStructsCount n r1 with
-      | some (ss, rest) => some (s :: ss, rest)
-      | none => none
-    | none => none
-
-private theorem decodeGdsStructsCount_encode (ss : List GdsStructureSpec) (rest : List Nat) :
-    decodeGdsStructsCount ss.length (encodeGdsStructs ss ++ rest) = some (ss, rest) := by
-  induction ss with
-  | nil => rfl
-  | cons s tl ih =>
-    change (match decodeGdsStruct ((encodeGdsStruct s ++ encodeGdsStructs tl) ++ rest) with
+private def decodeGdsStructsUntilEndLib : Nat → List Nat → Option (List GdsStructureSpec × List Nat)
+  | 0, _ => none
+  | fuel + 1, bs =>
+    match expectBytes gdsEndLibRec bs with
+    | some rest => some ([], rest)
+    | none =>
+      match decodeGdsStruct bs with
       | some (s, r1) =>
-        match decodeGdsStructsCount tl.length r1 with
+        match decodeGdsStructsUntilEndLib fuel r1 with
         | some (ss, rest) => some (s :: ss, rest)
         | none => none
-      | none => none) = some (s :: tl, rest)
-    rw [z_list_append_assoc, decodeGdsStruct_encode]
-    dsimp only
-    rw [ih]
+      | none => none
 
-/-- Compile a complete GDSII v6.0 library specification to a byte-list stream
-    starting with `HEADER` (`0x00 0x06 0x00 0x02`) and ending with `ENDLIB` (`0x00 0x04 0x04 0x00`). -/
+private theorem encodeGdsStruct_head_not_endLib (s : GdsStructureSpec) (tail : List Nat) :
+    expectBytes gdsEndLibRec (encodeGdsStruct s ++ tail) = none := by
+  unfold encodeGdsStruct gdsBgnStrRec gdsEndLibRec
+  repeat rw [z_list_append_assoc]
+  rfl
+
+private theorem encodeGdsStruct_pos_len (s : GdsStructureSpec) : 1 ≤ (encodeGdsStruct s).length := by
+  unfold encodeGdsStruct gdsBgnStrRec
+  repeat rw [z_list_append_assoc]
+  change 1 ≤ (0x00 :: _).length
+  exact Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem encodeGdsStructs_len_ge (ss : List GdsStructureSpec) :
+    ss.length ≤ (encodeGdsStructs ss).length := by
+  induction ss with
+  | nil => exact Nat.le_refl 0
+  | cons s tl ih =>
+    change tl.length + 1 ≤ (encodeGdsStruct s ++ encodeGdsStructs tl).length
+    rw [z_list_length_append, Nat.add_comm tl.length 1]
+    exact Nat.add_le_add (encodeGdsStruct_pos_len s) ih
+
+private theorem decodeGdsStructsUntilEndLib_step (f : Nat) (bs : List Nat) :
+    decodeGdsStructsUntilEndLib (f + 1) bs =
+    match expectBytes gdsEndLibRec bs with
+    | some rest => some ([], rest)
+    | none =>
+      match decodeGdsStruct bs with
+      | some (s, r1) =>
+        match decodeGdsStructsUntilEndLib f r1 with
+        | some (ss, rest) => some (s :: ss, rest)
+        | none => none
+      | none => none := rfl
+
+private theorem encodeGdsStructs_nil : encodeGdsStructs [] = [] := rfl
+private theorem encodeGdsStructs_cons (s : GdsStructureSpec) (tl : List GdsStructureSpec) :
+    encodeGdsStructs (s :: tl) = encodeGdsStruct s ++ encodeGdsStructs tl := rfl
+
+private theorem decodeGdsStructsUntilEndLib_encode (ss : List GdsStructureSpec) :
+    ∀ (fuel : Nat) (rest : List Nat),
+      ss.length < fuel →
+      decodeGdsStructsUntilEndLib fuel (encodeGdsStructs ss ++ (gdsEndLibRec ++ rest)) = some (ss, rest) := by
+  induction ss with
+  | nil =>
+    intro fuel rest hlt
+    cases fuel with
+    | zero => nomatch hlt
+    | succ f =>
+      change decodeGdsStructsUntilEndLib (f + 1) (gdsEndLibRec ++ rest) = some ([], rest)
+      rw [decodeGdsStructsUntilEndLib_step, expectBytes_append]
+  | cons s tl ih =>
+    intro fuel rest hlt
+    cases fuel with
+    | zero => nomatch hlt
+    | succ f =>
+      have htl : tl.length < f := Nat.lt_of_succ_lt_succ hlt
+      rw [encodeGdsStructs_cons, z_list_append_assoc, decodeGdsStructsUntilEndLib_step,
+          encodeGdsStruct_head_not_endLib]
+      dsimp only
+      rw [decodeGdsStruct_encode]
+      dsimp only
+      rw [ih f rest htl]
+
+/-- Compile a complete GDSII v6.0 library specification to a pure tag-delimited byte-list stream
+    starting with `HEADER` (`0x00 0x06 0x00 0x02`) and ending with `ENDLIB` (`0x00 0x04 0x04 0x00`)
+    with zero un-headered count fields. -/
 def compileLayoutToGdsiiBytes (lib : GdsLibrarySpec) : List Nat :=
   gdsHeaderRec ++
   gdsBgnLibRec ++
   encodeGdsStringRec [0x02, 0x06] lib.libName ++
   gdsUnitsRec ++
-  encodeU16BE lib.structures.length ++
   encodeGdsStructs lib.structures ++
   gdsEndLibRec
 
@@ -2456,7 +2621,7 @@ def compileLayoutToGdsiiBytes (lib : GdsLibrarySpec) : List Nat :=
 def compileLayoutToGdsiiStream (lib : GdsLibrarySpec) : List UInt8 :=
   (compileLayoutToGdsiiBytes lib).map byteToUInt8
 
-/-- Total parser for complete GDSII v6.0 library byte streams. -/
+/-- Total tag-delimited parser for complete GDSII v6.0 library byte streams. -/
 def parseGdsiiBytes (bs : List Nat) : Option GdsLibrarySpec :=
   match expectBytes gdsHeaderRec bs with
   | none => none
@@ -2470,36 +2635,28 @@ def parseGdsiiBytes (bs : List Nat) : Option GdsLibrarySpec :=
         match expectBytes gdsUnitsRec r2 with
         | none => none
         | some r3 =>
-          match decodeU16BE r3 with
-          | none => none
-          | some (cnt, r4) =>
-            match decodeGdsStructsCount cnt r4 with
-            | none => none
-            | some (structs, r5) =>
-              match expectBytes gdsEndLibRec r5 with
-              | some [] => some { libName := libNm, structures := structs }
-              | _ => none
+          match decodeGdsStructsUntilEndLib (r3.length + 1) r3 with
+          | some (structs, []) => some { libName := libNm, structures := structs }
+          | _ => none
 
 /-- **Whole-Stream GDSII v6.0 Binary Round-Trip Theorem** (100% zero-axiom). -/
 theorem gdsii_bytes_roundtrip (lib : GdsLibrarySpec) :
     parseGdsiiBytes (compileLayoutToGdsiiBytes lib) = some lib := by
   unfold compileLayoutToGdsiiBytes parseGdsiiBytes
   repeat rw [z_list_append_assoc]
-  have h1 := expectBytes_append gdsHeaderRec
-    (gdsBgnLibRec ++ (encodeGdsStringRec [0x02, 0x06] lib.libName ++
-      (gdsUnitsRec ++ (encodeU16BE lib.structures.length ++
-        (encodeGdsStructs lib.structures ++ gdsEndLibRec)))))
-  rw [h1]; dsimp only
+  rw [expectBytes_append]; dsimp only
   rw [expectBytes_append]; dsimp only
   rw [decodeGdsStringRec_encode]; dsimp only
   rw [expectBytes_append]; dsimp only
-  rw [decodeU16BE_encodeU16BE]; dsimp only
-  rw [decodeGdsStructsCount_encode]; dsimp only
-  have hend : expectBytes gdsEndLibRec gdsEndLibRec = some [] := by
-    have := expectBytes_append gdsEndLibRec []
-    rw [z_list_append_nil] at this
-    exact this
-  rw [hend]
+  have hnil : encodeGdsStructs lib.structures ++ gdsEndLibRec =
+      encodeGdsStructs lib.structures ++ (gdsEndLibRec ++ []) := by
+    rw [z_list_append_nil]
+  rw [hnil]
+  have hfuel : lib.structures.length <
+      (encodeGdsStructs lib.structures ++ (gdsEndLibRec ++ [])).length + 1 := by
+    rw [z_list_length_append]
+    exact Nat.lt_succ_of_le (Nat.le_trans (encodeGdsStructs_len_ge lib.structures) (Nat.le_add_right _ _))
+  rw [decodeGdsStructsUntilEndLib_encode lib.structures _ [] hfuel]
 
 /-! ============================================================================
     2. Complete RS-274X Gerber File Compiler, Parser & Round-Trip Theorem
@@ -4163,15 +4320,15 @@ def wrap32 (x : Nat) : Nat := emod x POW2_32
 def readReg (s : Rv32iState) (r : Nat) : Nat := if r == 0 then 0 else s.regs r
 def writeRegFn (regs : Nat → Nat) (r v : Nat) : Nat → Nat :=
   if r == 0 then regs else fun i => if i == r then wrap32 v else regs i
-def readMemByte (mem : Nat → Nat) (addr : Nat) : Nat := emod (mem addr) 256
+def readMemByte (mem : Nat → Nat) (addr : Nat) : Nat := emod (mem (wrap32 addr)) 256
 def readMemWord (mem : Nat → Nat) (addr : Nat) : Nat :=
-  readMemByte mem addr + readMemByte mem (addr + 1) * 256 +
-  readMemByte mem (addr + 2) * 65536 + readMemByte mem (addr + 3) * 16777216
+  readMemByte mem (wrap32 addr) + readMemByte mem (wrap32 (addr + 1)) * 256 +
+  readMemByte mem (wrap32 (addr + 2)) * 65536 + readMemByte mem (wrap32 (addr + 3)) * 16777216
 def writeMemByte (mem : Nat → Nat) (addr val : Nat) : Nat → Nat :=
-  fun a => if a == addr then emod val 256 else mem a
+  fun a => if a == wrap32 addr then emod val 256 else mem a
 def writeMemWord (mem : Nat → Nat) (addr val : Nat) : Nat → Nat :=
-  writeMemByte (writeMemByte (writeMemByte (writeMemByte mem addr val)
-    (addr + 1) (ediv val 256)) (addr + 2) (ediv val 65536)) (addr + 3) (ediv val 16777216)
+  writeMemByte (writeMemByte (writeMemByte (writeMemByte mem (wrap32 addr) val)
+    (wrap32 (addr + 1)) (ediv val 256)) (wrap32 (addr + 2)) (ediv val 65536)) (wrap32 (addr + 3)) (ediv val 16777216)
 
 /-- `2^31 = 2147483648`, sign-bit threshold for 32-bit two's-complement integers. -/
 def POW2_31 : Nat := 2147483648
@@ -4238,18 +4395,28 @@ def signExt12To32 (imm : Nat) : Nat :=
   let v := emod imm POW2_12
   if Nat.ble 2048 v then v + 0xFFFFF000 else v
 
+/-- Sign-extend a 13-bit B-type branch offset (`[-4096, +4094]`) to a 32-bit two's-complement word. -/
+def signExt13To32 (imm : Nat) : Nat :=
+  let v := emod imm 8192
+  if Nat.ble 4096 v then v + 0xFFFFE000 else v
+
 /-- Sign-extend a 16-bit halfword to a 32-bit two's-complement word. -/
 def signExt16To32 (h : Nat) : Nat :=
   let v := emod h 65536
   if Nat.ble 32768 v then v + 0xFFFF0000 else v
 
-/-- Little-endian 16-bit halfword memory read. -/
-def readMemHalf (mem : Nat → Nat) (addr : Nat) : Nat :=
-  readMemByte mem addr + readMemByte mem (addr + 1) * 256
+/-- Sign-extend a 21-bit J-type `JAL` offset (`[-1048576, +1048574]`) to a 32-bit two's-complement word. -/
+def signExt21To32 (imm : Nat) : Nat :=
+  let v := emod imm 2097152
+  if Nat.ble 1048576 v then v + 0xFFE00000 else v
 
-/-- Little-endian 16-bit halfword memory write. -/
+/-- Little-endian 16-bit halfword memory read with 32-bit byte-offset wrapping. -/
+def readMemHalf (mem : Nat → Nat) (addr : Nat) : Nat :=
+  readMemByte mem (wrap32 addr) + readMemByte mem (wrap32 (addr + 1)) * 256
+
+/-- Little-endian 16-bit halfword memory write with 32-bit byte-offset wrapping. -/
 def writeMemHalf (mem : Nat → Nat) (addr val : Nat) : Nat → Nat :=
-  writeMemByte (writeMemByte mem addr val) (addr + 1) (ediv val 256)
+  writeMemByte (writeMemByte mem (wrap32 addr) val) (wrap32 (addr + 1)) (ediv val 256)
 
 /-- Shared RV32I R-type ALU evaluator used by both architectural and forwarded pipeline steps. -/
 def evalROp (op : ROp) (a b : Nat) : Nat :=
@@ -4294,13 +4461,13 @@ def stepArchRv32i (s : Rv32iState) (inst : Rv32iFullInst) : Rv32iState :=
   match inst with
   | .uType .lui rd imm20   => { pc := nextPc, regs := writeRegFn s.regs rd (wrap32 (imm20 * POW2_12)), mem := s.mem }
   | .uType .auipc rd imm20 => { pc := nextPc, regs := writeRegFn s.regs rd (wrap32 (s.pc + imm20 * POW2_12)), mem := s.mem }
-  | .jType rd imm21        => { pc := wrap32 (s.pc + imm21), regs := writeRegFn s.regs rd nextPc, mem := s.mem }
+  | .jType rd imm21        => { pc := wrap32 (s.pc + signExt21To32 imm21), regs := writeRegFn s.regs rd nextPc, mem := s.mem }
   | .jalr rd rs1 imm12     =>
     let raw := wrap32 (readReg s rs1 + signExt12To32 imm12)
     { pc := raw - emod raw 2, regs := writeRegFn s.regs rd nextPc, mem := s.mem }
   | .bType op rs1 rs2 imm13 =>
     let taken := evalBranchCond op (readReg s rs1) (readReg s rs2)
-    { pc := if taken then wrap32 (s.pc + imm13) else nextPc, regs := s.regs, mem := s.mem }
+    { pc := if taken then wrap32 (s.pc + signExt13To32 imm13) else nextPc, regs := s.regs, mem := s.mem }
   | .load op rd rs1 imm12 =>
     let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
     let val := match op with
@@ -4454,13 +4621,50 @@ theorem rv32i_sra_preserves_sign_bit (a shamt : Nat) :
   unfold sra32
   rw [sraIter_preserves_sign, isNeg32_wrap32]
 
-/-- **Store-to-Load Halfword Memory Consistency Theorem** (0 axioms). -/
+private theorem wrap32_idem_mem (x : Nat) : wrap32 (wrap32 x) = wrap32 x :=
+  emod_eq_of_lt (wrap32 x) POW2_32 (emod_lt x POW2_32 (by decide))
+
+private theorem wrap32_add_small_ne (x d : Nat) (hd0 : 0 < d) (hd : d < POW2_32) :
+    wrap32 x ≠ wrap32 (x + d) := by
+  intro heq
+  unfold wrap32 at heq
+  have hx := ediv_mod_spec x POW2_32 (by decide)
+  have hxd := ediv_mod_spec (x + d) POW2_32 (by decide)
+  rw [← heq] at hxd
+  let q1 := ediv x POW2_32
+  let q2 := ediv (x + d) POW2_32
+  let r := emod x POW2_32
+  have hx' : POW2_32 * q1 + r = x := hx
+  have hxd' : POW2_32 * q2 + r = x + d := hxd
+  cases Nat.decLe q2 q1 with
+  | isTrue hle =>
+    have hmul : POW2_32 * q2 + r ≤ POW2_32 * q1 + r :=
+      Nat.add_le_add_right (Nat.mul_le_mul_left POW2_32 hle) r
+    rw [hx', hxd'] at hmul
+    have hgt : x < x + d := by
+      have h1 : x + 1 ≤ x + d := Nat.add_le_add_left hd0 x
+      exact h1
+    exact Nat.not_le_of_gt hgt hmul
+  | isFalse hnotle =>
+    have hlt : q1 + 1 ≤ q2 := Nat.lt_of_not_le hnotle
+    have hmul : POW2_32 * (q1 + 1) + r ≤ POW2_32 * q2 + r :=
+      Nat.add_le_add_right (Nat.mul_le_mul_left POW2_32 hlt) r
+    rw [z_mul_add, Nat.mul_one, Nat.add_assoc (POW2_32 * q1) POW2_32 r,
+        Nat.add_comm POW2_32 r, ← Nat.add_assoc (POW2_32 * q1) r POW2_32,
+        hx', hxd'] at hmul
+    have hlt2 : x + d < x + POW2_32 := by
+      change (x + d) + 1 ≤ x + POW2_32
+      rw [Nat.add_assoc x d 1]
+      exact Nat.add_le_add_left hd x
+    exact Nat.not_le_of_gt hlt2 hmul
+
+/-- **Store-to-Load Halfword Memory Consistency Theorem** (0 axioms, 32-bit wraparound safe). -/
 theorem mem_half_write_read_exact (mem : Nat → Nat) (addr v : Nat) (hv : v < 65536) :
     readMemHalf (writeMemHalf mem addr v) addr = v := by
   unfold readMemHalf readMemByte writeMemHalf writeMemByte
-  have h01 : addr ≠ addr + 1 := fun h =>
-    Nat.lt_irrefl addr (Eq.subst (motive := fun x => addr < x) h.symm (Nat.lt_succ_self addr))
-  rw [z_nat_ne_beq_false h01, z_nat_eq_beq_refl addr, z_nat_eq_beq_refl (addr + 1)]
+  repeat rw [wrap32_idem_mem]
+  have h01 : wrap32 addr ≠ wrap32 (addr + 1) := wrap32_add_small_ne addr 1 (by decide) (by decide)
+  rw [z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr), z_nat_eq_beq_refl (wrap32 (addr + 1))]
   rw [if_neg Bool.false_ne_true, if_pos rfl, if_pos rfl]
   rw [emod_eq_of_lt (emod v 256) 256 (emod_lt v 256 (by decide))]
   have hq : ediv v 256 < 256 := ediv_lt_of_lt_mul v 256 256 (by decide) hv
@@ -4472,7 +4676,7 @@ theorem mem_half_write_read_exact (mem : Nat → Nat) (addr v : Nat) (hv : v < 6
 theorem mem_byte_signed_lb_roundtrip (mem : Nat → Nat) (addr b : Nat) (hb : b < 256) :
     signExt8To32 (readMemByte (writeMemByte mem addr b) addr) = signExt8To32 b := by
   unfold readMemByte writeMemByte
-  rw [z_nat_eq_beq_refl addr, if_pos rfl, emod_eq_of_lt b 256 hb, emod_eq_of_lt b 256 hb]
+  rw [z_nat_eq_beq_refl (wrap32 addr), if_pos rfl, emod_eq_of_lt b 256 hb, emod_eq_of_lt b 256 hb]
 
 /-- `x0` hardwired-zero invariant preserved by every RV32I instruction (0 axioms). -/
 theorem stepArchRv32i_x0_zero (s : Rv32iState) (inst : Rv32iFullInst)
@@ -4501,15 +4705,22 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
     (hv : v < POW2_32) :
     readMemWord (writeMemWord mem addr v) addr = v := by
   unfold readMemWord readMemByte writeMemWord writeMemByte
-  have h01 : addr ≠ addr + 1 := fun h => Nat.lt_irrefl addr (Eq.subst (motive := fun x => addr < x) h.symm (Nat.lt_succ_self addr))
-  have h02 : addr ≠ addr + 2 := fun h => Nat.lt_irrefl addr (Eq.subst (motive := fun x => addr < x) h.symm (Nat.lt_trans (Nat.lt_succ_self addr) (Nat.lt_succ_self _)))
-  have h03 : addr ≠ addr + 3 := fun h => Nat.lt_irrefl addr (Eq.subst (motive := fun x => addr < x) h.symm (Nat.lt_trans (Nat.lt_succ_self addr) (Nat.lt_trans (Nat.lt_succ_self _) (Nat.lt_succ_self _))))
-  have h12 : addr + 1 ≠ addr + 2 := fun h => Nat.lt_irrefl (addr + 1) (Eq.subst (motive := fun x => addr + 1 < x) h.symm (Nat.lt_succ_self _))
-  have h13 : addr + 1 ≠ addr + 3 := fun h => Nat.lt_irrefl (addr + 1) (Eq.subst (motive := fun x => addr + 1 < x) h.symm (Nat.lt_trans (Nat.lt_succ_self _) (Nat.lt_succ_self _)))
-  have h23 : addr + 2 ≠ addr + 3 := fun h => Nat.lt_irrefl (addr + 2) (Eq.subst (motive := fun x => addr + 2 < x) h.symm (Nat.lt_succ_self _))
-  rw [z_nat_ne_beq_false h03, z_nat_ne_beq_false h02, z_nat_ne_beq_false h01, z_nat_eq_beq_refl addr]
-  rw [z_nat_ne_beq_false h13, z_nat_ne_beq_false h12, z_nat_eq_beq_refl (addr + 1)]
-  rw [z_nat_ne_beq_false h23, z_nat_eq_beq_refl (addr + 2), z_nat_eq_beq_refl (addr + 3)]
+  repeat rw [wrap32_idem_mem]
+  have h01 : wrap32 addr ≠ wrap32 (addr + 1) := wrap32_add_small_ne addr 1 (by decide) (by decide)
+  have h02 : wrap32 addr ≠ wrap32 (addr + 2) := wrap32_add_small_ne addr 2 (by decide) (by decide)
+  have h03 : wrap32 addr ≠ wrap32 (addr + 3) := wrap32_add_small_ne addr 3 (by decide) (by decide)
+  have h12 : wrap32 (addr + 1) ≠ wrap32 (addr + 2) := by
+    have : addr + 2 = (addr + 1) + 1 := rfl
+    rw [this]; exact wrap32_add_small_ne (addr + 1) 1 (by decide) (by decide)
+  have h13 : wrap32 (addr + 1) ≠ wrap32 (addr + 3) := by
+    have : addr + 3 = (addr + 1) + 2 := rfl
+    rw [this]; exact wrap32_add_small_ne (addr + 1) 2 (by decide) (by decide)
+  have h23 : wrap32 (addr + 2) ≠ wrap32 (addr + 3) := by
+    have : addr + 3 = (addr + 2) + 1 := rfl
+    rw [this]; exact wrap32_add_small_ne (addr + 2) 1 (by decide) (by decide)
+  rw [z_nat_ne_beq_false h03, z_nat_ne_beq_false h02, z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr)]
+  rw [z_nat_ne_beq_false h13, z_nat_ne_beq_false h12, z_nat_eq_beq_refl (wrap32 (addr + 1))]
+  rw [z_nat_ne_beq_false h23, z_nat_eq_beq_refl (wrap32 (addr + 2)), z_nat_eq_beq_refl (wrap32 (addr + 3))]
   dsimp
   have hmod256 : ∀ x : Nat, emod (emod x 256) 256 = emod x 256 := fun x => emod_eq_of_lt _ 256 (emod_lt x 256 (by decide))
   rw [hmod256 v, hmod256 (ediv v 256), hmod256 (ediv v 65536), hmod256 (ediv v 16777216)]
@@ -4633,14 +4844,10 @@ def stepPipe (fetch : Nat → Option Rv32iFullInst) (p : PipeState) : PipeState 
         idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
         flushes := p.flushes, stalls := p.stalls }
   | none =>
-    if isLoadUseHazard p.idEx p.ifId then
-      { arch := sAfterWb, ifId := p.ifId, idEx := none, exMem := p.idEx, memWb := p.exMem
-        flushes := p.flushes, stalls := p.stalls + 1 }
-    else
-      { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
-        ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
-        idEx := p.ifId, exMem := p.idEx, memWb := p.exMem
-        flushes := p.flushes, stalls := p.stalls }
+    { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+      ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+      idEx := p.ifId, exMem := none, memWb := p.exMem
+      flushes := p.flushes, stalls := p.stalls }
 
 /-- **Load-Use Stall Preserves Architectural Drain Semantics** (0 axioms). -/
 theorem pipe_load_use_stall_preserves_drain (fetch : Nat → Option Rv32iFullInst) (p : PipeState)
@@ -5041,7 +5248,7 @@ def evalExForwardLatch (regs : Nat → Nat) (exMemFwd memWbFwd : ForwardLatch)
 def evalExControlWithForward (regs : Nat → Nat) (exMemFwd memWbFwd : ForwardLatch)
     (instPc : Nat) (inst : Rv32iFullInst) : Bool × Nat :=
   match inst with
-  | .jType _ imm21 => (true, wrap32 (instPc + imm21))
+  | .jType _ imm21 => (true, wrap32 (instPc + signExt21To32 imm21))
   | .jalr _ rs1 imm12 =>
     let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
     let raw := wrap32 (a + signExt12To32 imm12)
@@ -5050,7 +5257,7 @@ def evalExControlWithForward (regs : Nat → Nat) (exMemFwd memWbFwd : ForwardLa
     let a := resolveForwardedOperand regs exMemFwd memWbFwd rs1
     let b := resolveForwardedOperand regs exMemFwd memWbFwd rs2
     let taken := evalBranchCond op a b
-    (taken, if taken then wrap32 (instPc + imm13) else wrap32 (instPc + 4))
+    (taken, if taken then wrap32 (instPc + signExt13To32 imm13) else wrap32 (instPc + 4))
   | _ => (false, wrap32 (instPc + 4))
 
 /-- Commit `MEM/WB` stage to architectural register file / memory using its bypass latch
@@ -5069,18 +5276,19 @@ def commitWbStage (s : Rv32iState) (memWb : Option (Nat × Rv32iFullInst))
       | _              => s
 
 /-- Single-cycle step of the unified data-forwarding 5-stage RV32I pipeline:
-    - EX resolves source operands directly from `(p.arch.regs, p.exMemFwd, p.memWbFwd)`
-      via `resolveForwardedOperand`,
-    - WB commits `p.memWb` / `p.memWbFwd` into `p.arch`,
+    - WB commits `p.memWb` / `p.memWbFwd` into `sAfterWb` first (write-before-read register file
+      so post-stall `.load` instructions in `MEM/WB` forward loaded memory data directly to `ID/EX`),
+    - EX resolves source operands from `(sAfterWb.regs, p.exMemFwd, p.memWbFwd)`
+      via `resolveForwardedOperand` (`EX/MEM` priority over `MEM/WB` over WB-updated regfile),
     - `exMemFwd` shifts into `memWbFwd` while the newly computed EX result latches into `exMemFwd`,
-    - load-use hazards insert a 1-cycle bubble (`exMemFwd = {none, 0}`), and taken branches/jumps
-      flush `IF/ID` + `ID/EX`. -/
+    - load-use hazards insert a 1-cycle bubble (`idEx := none`), and taken branches/jumps
+      flush `IF/ID` + `ID/EX` using sign-extended 13-bit/21-bit PC-relative offsets. -/
 def stepForwardPipe (fetch : Nat → Option Rv32iFullInst) (p : ForwardPipeState) : ForwardPipeState :=
   let sAfterWb := commitWbStage p.arch p.memWb p.memWbFwd
   match p.idEx with
   | some (exPc, exI) =>
-    let newExLatch := evalExForwardLatch p.arch.regs p.exMemFwd p.memWbFwd exPc exI
-    let (doFlush, redirectPc) := evalExControlWithForward p.arch.regs p.exMemFwd p.memWbFwd exPc exI
+    let newExLatch := evalExForwardLatch sAfterWb.regs p.exMemFwd p.memWbFwd exPc exI
+    let (doFlush, redirectPc) := evalExControlWithForward sAfterWb.regs p.exMemFwd p.memWbFwd exPc exI
     if doFlush then
       { arch := { sAfterWb with pc := redirectPc }
         ifId := none, idEx := none, exMem := p.idEx, memWb := p.exMem
@@ -5103,6 +5311,60 @@ def stepForwardPipe (fetch : Nat → Option Rv32iFullInst) (p : ForwardPipeState
       idEx := p.ifId, exMem := none, memWb := p.exMem
       exMemFwd := { rd := none, val := 0 }, memWbFwd := p.exMemFwd
       flushes := p.flushes, stalls := p.stalls }
+
+private theorem resolveForwardedOperand_writeRegFn_memWb
+    (regs : Nat → Nat) (exMemFwd : ForwardLatch) (rd1 v1 r : Nat) :
+    resolveForwardedOperand (writeRegFn regs rd1 v1) exMemFwd
+      { rd := if rd1 == 0 then none else some rd1, val := v1 } r =
+    resolveForwardedOperand regs exMemFwd
+      { rd := if rd1 == 0 then none else some rd1, val := v1 } r := by
+  let mw : ForwardLatch := { rd := if rd1 == 0 then none else some rd1, val := v1 }
+  change (match selectForwardSrc exMemFwd mw r with
+          | .regFile => if r == 0 then 0 else writeRegFn regs rd1 v1 r
+          | .exMemForward => wrap32 exMemFwd.val
+          | .memWbForward => wrap32 mw.val) =
+         (match selectForwardSrc exMemFwd mw r with
+          | .regFile => if r == 0 then 0 else regs r
+          | .exMemForward => wrap32 exMemFwd.val
+          | .memWbForward => wrap32 mw.val)
+  cases hsrc : selectForwardSrc exMemFwd mw r with
+  | exMemForward => rfl
+  | memWbForward => rfl
+  | regFile =>
+    dsimp only
+    cases hr0 : (r == 0) with
+    | true => rfl
+    | false =>
+      rw [if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+      unfold selectForwardSrc at hsrc
+      rw [hr0, if_neg Bool.false_ne_true] at hsrc
+      cases hex : (exMemFwd.rd == some r) with
+      | true => rw [hex, if_pos rfl] at hsrc; cases hsrc
+      | false =>
+        rw [hex, if_neg Bool.false_ne_true] at hsrc
+        unfold writeRegFn
+        cases hrd1 : (rd1 == 0) with
+        | true => rw [if_pos rfl]
+        | false =>
+          rw [if_neg Bool.false_ne_true]
+          have hmw : mw.rd = some rd1 := by
+            show (if rd1 == 0 then none else some rd1) = some rd1
+            rw [hrd1, if_neg Bool.false_ne_true]
+          rw [hmw] at hsrc
+          have hm : ((some rd1 == some r) = false) := by
+            cases hq : (some rd1 == some r) with
+            | false => rfl
+            | true => rw [hq, if_pos rfl] at hsrc; cases hsrc
+          have hrr : (r == rd1) = false := by
+            cases Nat.decEq r rd1 with
+            | isTrue heq =>
+              rw [heq] at hm
+              change (rd1 == rd1) = false at hm
+              rw [z_nat_eq_beq_refl] at hm
+              cases hm
+            | isFalse heq =>
+              exact z_nat_ne_beq_false heq
+          rw [hrr, if_neg Bool.false_ne_true]
 
 /-- **Unified 5-Stage Data-Forwarding Pipeline Cycle-Step Equivalence Theorem** (0 axioms):
     For any 3-instruction R-type hazard chain `I1` (in `MEM/WB`), `I2` (in `EX/MEM`), and
@@ -5141,15 +5403,6 @@ theorem stepForwardPipe_alu_chain_matches_arch
   intro i1 i2 i3 s1 v1 s2 v2 s3 p0 p1 p2 p3
   have h1 := resolveForwardedOperand_dual_matches_sequential s0.regs rd1 v1 rd2 v2 rs1_3
   have h2 := resolveForwardedOperand_dual_matches_sequential s0.regs rd1 v1 rd2 v2 rs2_3
-  have halu :
-      stepAluWithForward s0.regs
-        { rd := if rd2 == 0 then none else some rd2, val := v2 }
-        { rd := if rd1 == 0 then none else some rd1, val := v1 }
-        op3 rs1_3 rs2_3 =
-      evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) := by
-    unfold stepAluWithForward
-    rw [h1, h2]
-    rfl
   have hwb : ∀ (st : Rv32iState) (pc : Nat) (op : ROp) (rd rsA rsB v : Nat),
       (commitWbStage st (some (pc, .rType op rd rsA rsB))
         { rd := if rd == 0 then none else some rd, val := v }).regs =
@@ -5165,8 +5418,21 @@ theorem stepForwardPipe_alu_chain_matches_arch
       dsimp only
       have hrd_ne : rd ≠ 0 := fun h0 => by rw [h0] at hrd; cases hrd
       rw [z_nat_ne_beq_false hrd_ne, if_neg Bool.false_ne_true]
+  have halu :
+      stepAluWithForward (commitWbStage s0 (some (pc1, i1)) p0.memWbFwd).regs
+        p0.exMemFwd p0.memWbFwd op3 rs1_3 rs2_3 =
+      evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) := by
+    change stepAluWithForward
+      (commitWbStage s0 (some (pc1, .rType op1 rd1 rs1_1 rs2_1))
+        { rd := if rd1 == 0 then none else some rd1, val := v1 }).regs
+      { rd := if rd2 == 0 then none else some rd2, val := v2 }
+      { rd := if rd1 == 0 then none else some rd1, val := v1 } op3 rs1_3 rs2_3 = _
+    rw [hwb s0 pc1 op1 rd1 rs1_1 rs2_1 v1]
+    unfold stepAluWithForward
+    rw [resolveForwardedOperand_writeRegFn_memWb, resolveForwardedOperand_writeRegFn_memWb, h1, h2]
+    rfl
   have hex_val : p1.exMemFwd.val = evalROp op3 (readReg s2 rs1_3) (readReg s2 rs2_3) := by
-    change (evalExForwardLatch s0.regs p0.exMemFwd p0.memWbFwd pc3 i3).val = _
+    change (evalExForwardLatch (commitWbStage s0 p0.memWb p0.memWbFwd).regs p0.exMemFwd p0.memWbFwd pc3 i3).val = _
     unfold evalExForwardLatch
     exact halu
   refine ⟨hex_val, ?_⟩
@@ -5183,10 +5449,279 @@ theorem stepForwardPipe_alu_chain_matches_arch
   have hp3_regs : p3.arch.regs = s3.regs := by
     change (commitWbStage p2.arch (some (pc3, i3))
       { rd := if rd3 == 0 then none else some rd3
-        val := stepAluWithForward s0.regs p0.exMemFwd p0.memWbFwd op3 rs1_3 rs2_3 }).regs = s3.regs
+        val := stepAluWithForward (commitWbStage s0 p0.memWb p0.memWbFwd).regs p0.exMemFwd p0.memWbFwd op3 rs1_3 rs2_3 }).regs = s3.regs
     rw [hwb p2.arch pc3 op3 rd3 rs1_3 rs2_3 _, hp2_regs, halu]
     rfl
   exact hp3_regs
+
+/-- Helper step equation for `stepForwardPipe` when `idEx = none` (bubble / drain cycle),
+    keeping `commitWbStage` completely opaque so load/store `edivModGo` terms never expand. -/
+private theorem stepForwardPipe_idEx_none
+    (fetch : Nat → Option Rv32iFullInst) (p : ForwardPipeState) (h : p.idEx = none) :
+    stepForwardPipe fetch p =
+    { arch := { (commitWbStage p.arch p.memWb p.memWbFwd) with pc := wrap32 (p.arch.pc + 4) }
+      ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+      idEx := p.ifId
+      exMem := none
+      memWb := p.exMem
+      exMemFwd := { rd := none, val := 0 }
+      memWbFwd := p.exMemFwd
+      flushes := p.flushes
+      stalls := p.stalls } := by
+  unfold stepForwardPipe
+  rw [h]
+
+/-- Helper step equation for `stepForwardPipe` when `idEx = some (exPc, .rType op rdDst rsA rsB)`
+    and `ifId = none`, keeping `commitWbStage` completely opaque. -/
+private theorem stepForwardPipe_rType_ifId_none
+    (fetch : Nat → Option Rv32iFullInst) (p : ForwardPipeState)
+    (exPc : Nat) (op : ROp) (rdDst rsA rsB : Nat)
+    (hid : p.idEx = some (exPc, .rType op rdDst rsA rsB))
+    (hif : p.ifId = none) :
+    stepForwardPipe fetch p =
+    let sAfterWb := commitWbStage p.arch p.memWb p.memWbFwd
+    { arch := { sAfterWb with pc := wrap32 (p.arch.pc + 4) }
+      ifId := (fetch p.arch.pc).map (fun i => (p.arch.pc, i))
+      idEx := none
+      exMem := some (exPc, .rType op rdDst rsA rsB)
+      memWb := p.exMem
+      exMemFwd := { rd := if rdDst == 0 then none else some rdDst
+                    val := stepAluWithForward sAfterWb.regs p.exMemFwd p.memWbFwd op rsA rsB }
+      memWbFwd := p.exMemFwd
+      flushes := p.flushes
+      stalls := p.stalls } := by
+  unfold stepForwardPipe
+  rw [hid, hif]
+  unfold evalExForwardLatch evalExControlWithForward isLoadUseHazard
+  dsimp only
+  rw [if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+
+private theorem commitWbStage_load_regs
+    (s : Rv32iState) (newPc wbPc : Nat) (lop : LoadOp) (rd rsBase imm12 : Nat) :
+    (commitWbStage { s with pc := newPc } (some (wbPc, .load lop rd rsBase imm12))
+      { rd := none, val := 0 }).regs =
+    (stepArchAtPc s wbPc (.load lop rd rsBase imm12)).regs := by
+  cases s
+  rfl
+
+/-- **5-Stage Load-Use Stall & WB-to-EX Forwarding Equivalence Theorem** (0 axioms):
+    For any load instruction `I1 = .load lop rd rsBase imm12` (`rd ≠ 0`) in `ID/EX` followed
+    immediately in `IF/ID` by a RAW-dependent R-type ALU consumer `I2 = .rType op rdDst rd rs2`,
+    `stepForwardPipe` detects the load-use hazard, inserts a 1-cycle stall bubble (`p1.stalls = 1`),
+    forwards the WB-committed loaded memory value via `sAfterWb.regs` into `I2`'s `EX` evaluation
+    on cycle 3 (`p3.exMemFwd.val`), and drains on cycle 5 to the exact sequential architectural
+    register file `(stepArchAtPc (stepArchAtPc s0 pc1 I1) pc2 I2).regs`! -/
+theorem stepForwardPipe_load_use_hazard_matches_arch
+    (fetch : Nat → Option Rv32iFullInst)
+    (s0 : Rv32iState) (pc1 pc2 : Nat)
+    (lop : LoadOp) (op : ROp)
+    (rd rsBase imm12 rdDst rs2 : Nat)
+    (hrd_ne : rd ≠ 0) :
+    let i1 := Rv32iFullInst.load lop rd rsBase imm12
+    let i2 := Rv32iFullInst.rType op rdDst rd rs2
+    let s1 := stepArchAtPc s0 pc1 i1
+    let s2 := stepArchAtPc s1 pc2 i2
+    let p0 : ForwardPipeState :=
+      { arch := s0
+        ifId := some (pc2, i2)
+        idEx := some (pc1, i1)
+        exMem := none
+        memWb := none
+        exMemFwd := { rd := none, val := 0 }
+        memWbFwd := { rd := none, val := 0 }
+        flushes := 0, stalls := 0 }
+    let p1 := stepForwardPipe (fun _ => none) p0
+    let p2 := stepForwardPipe (fun _ => none) p1
+    let p3 := stepForwardPipe (fun _ => none) p2
+    let p4 := stepForwardPipe (fun _ => none) p3
+    let p5 := stepForwardPipe fetch p4
+    p1.stalls = 1 ∧
+    p1.idEx = none ∧
+    p3.exMemFwd.val = evalROp op (readReg s1 rd) (readReg s1 rs2) ∧
+    p5.arch.regs = s2.regs := by
+  intro i1 i2 s1 s2 p0 p1 p2 p3 p4 p5
+  have hrd_f : (rd == 0) = false := z_nat_ne_beq_false hrd_ne
+  have hrd_r : (rd == rd) = true := z_nat_eq_beq_refl rd
+  have hhaz : isLoadUseHazard (some (pc1, i1)) (some (pc2, i2)) = true := by
+    unfold isLoadUseHazard instIsLoad instDestReg instReadsReg
+    dsimp only [i1, i2]
+    rw [hrd_f, if_neg Bool.false_ne_true]
+    dsimp only
+    rw [hrd_f, if_neg Bool.false_ne_true, hrd_r]
+    rfl
+  have hp1 : p1 =
+      { arch := s0
+        ifId := some (pc2, i2)
+        idEx := none
+        exMem := some (pc1, i1)
+        memWb := none
+        exMemFwd := { rd := none, val := 0 }
+        memWbFwd := { rd := none, val := 0 }
+        flushes := 0, stalls := 1 } := by
+    show stepForwardPipe (fun _ => none) p0 = _
+    unfold stepForwardPipe commitWbStage evalExForwardLatch evalExControlWithForward
+    dsimp only [p0, i1]
+    rw [if_neg Bool.false_ne_true, hhaz, if_pos rfl]
+  have hp2 : p2 =
+      { arch := { s0 with pc := wrap32 (s0.pc + 4) }
+        ifId := none
+        idEx := some (pc2, i2)
+        exMem := none
+        memWb := some (pc1, i1)
+        exMemFwd := { rd := none, val := 0 }
+        memWbFwd := { rd := none, val := 0 }
+        flushes := 0, stalls := 1 } := by
+    show stepForwardPipe (fun _ => none) p1 = _
+    rw [hp1, stepForwardPipe_idEx_none _ _ rfl]
+    rfl
+  have hres_none : ∀ (regs : Nat → Nat) (r : Nat),
+      resolveForwardedOperand regs { rd := none, val := 0 } { rd := none, val := 0 } r =
+      (if r == 0 then 0 else regs r) := by
+    intro regs r
+    unfold resolveForwardedOperand selectForwardSrc
+    cases (r == 0) <;> rfl
+  have hex3 :
+      stepAluWithForward s1.regs { rd := none, val := 0 } { rd := none, val := 0 } op rd rs2 =
+      evalROp op (readReg s1 rd) (readReg s1 rs2) := by
+    unfold stepAluWithForward readReg
+    rw [hres_none s1.regs rd, hres_none s1.regs rs2]
+  have hex_wb : ∃ sWb3 : Rv32iState,
+      commitWbStage { s0 with pc := wrap32 (s0.pc + 4) } (some (pc1, i1)) { rd := none, val := 0 } = sWb3 :=
+    ⟨_, rfl⟩
+  cases hex_wb with
+  | intro sWb3 hsWb3 =>
+    have hsAfter3_regs : sWb3.regs = s1.regs := by
+      rw [← hsWb3]
+      exact commitWbStage_load_regs s0 (wrap32 (s0.pc + 4)) pc1 lop rd rsBase imm12
+    have hex_s1 : ∃ st1 : Rv32iState, s1 = st1 := ⟨_, rfl⟩
+    cases hex_s1 with
+    | intro st1 hst1 =>
+      have hsAfter3_st1 : sWb3.regs = st1.regs := Eq.trans hsAfter3_regs (congrArg Rv32iState.regs hst1)
+      have hex3_st1 :
+          stepAluWithForward st1.regs { rd := none, val := 0 } { rd := none, val := 0 } op rd rs2 =
+          evalROp op (readReg st1 rd) (readReg st1 rs2) := by
+        unfold stepAluWithForward readReg
+        rw [hres_none st1.regs rd, hres_none st1.regs rs2]
+      let latch3 : ForwardLatch :=
+        { rd := if rdDst == 0 then none else some rdDst
+          val := evalROp op (readReg st1 rd) (readReg st1 rs2) }
+      have hp3 : p3 =
+          { arch := { sWb3 with pc := wrap32 (wrap32 (s0.pc + 4) + 4) }
+            ifId := none
+            idEx := none
+            exMem := some (pc2, i2)
+            memWb := none
+            exMemFwd := latch3
+            memWbFwd := { rd := none, val := 0 }
+            flushes := 0, stalls := 1 } := by
+        show stepForwardPipe (fun _ => none) p2 = _
+        rw [hp2, stepForwardPipe_rType_ifId_none _ _ pc2 op rdDst rd rs2 rfl rfl]
+        dsimp only [Option.map]
+        rw [hsWb3, hsAfter3_st1, hex3_st1]
+      have hp4 : p4 =
+          { arch := { sWb3 with pc := wrap32 (wrap32 (wrap32 (s0.pc + 4) + 4) + 4) }
+            ifId := none
+            idEx := none
+            exMem := none
+            memWb := some (pc2, i2)
+            exMemFwd := { rd := none, val := 0 }
+            memWbFwd := latch3
+            flushes := 0, stalls := 1 } := by
+        show stepForwardPipe (fun _ => none) p3 = _
+        rw [hp3, stepForwardPipe_idEx_none _ _ rfl]
+        cases sWb3
+        rfl
+      have hwb_alu : ∀ (st : Rv32iState),
+          (commitWbStage st (some (pc2, i2)) latch3).regs =
+          writeRegFn st.regs rdDst (evalROp op (readReg st1 rd) (readReg st1 rs2)) := by
+        intro st
+        unfold commitWbStage writeRegFn latch3
+        dsimp only [i2]
+        cases hd0 : (rdDst == 0) with
+        | true =>
+          rw [if_pos rfl]
+          rfl
+        | false =>
+          rw [if_neg Bool.false_ne_true]
+          dsimp only
+          have hd_ne : rdDst ≠ 0 := fun h0 => by rw [h0] at hd0; cases hd0
+          rw [z_nat_ne_beq_false hd_ne, if_neg Bool.false_ne_true]
+      have hs2_regs : s2.regs = writeRegFn st1.regs rdDst (evalROp op (readReg st1 rd) (readReg st1 rs2)) := by
+        show (stepArchAtPc s1 pc2 i2).regs = _
+        rw [hst1]
+        rfl
+      have hp5_regs : p5.arch.regs = s2.regs := by
+        show (stepForwardPipe fetch p4).arch.regs = s2.regs
+        rw [hp4, stepForwardPipe_idEx_none _ _ rfl]
+        have harch_regs :
+            ({ (commitWbStage { sWb3 with pc := wrap32 (wrap32 (wrap32 (s0.pc + 4) + 4) + 4) }
+                 (some (pc2, i2)) latch3) with
+               pc := wrap32 (({ sWb3 with pc := wrap32 (wrap32 (wrap32 (s0.pc + 4) + 4) + 4) }).pc + 4) }).regs =
+            (commitWbStage { sWb3 with pc := wrap32 (wrap32 (wrap32 (s0.pc + 4) + 4) + 4) }
+              (some (pc2, i2)) latch3).regs := rfl
+        rw [harch_regs, hwb_alu]
+        change writeRegFn sWb3.regs rdDst (evalROp op (readReg st1 rd) (readReg st1 rs2)) = s2.regs
+        rw [hsAfter3_st1, hs2_regs]
+      have hp1_s : p1.stalls = 1 := by rw [hp1]
+      have hp1_id : p1.idEx = none := by rw [hp1]
+      have hp3_val : p3.exMemFwd.val = evalROp op (readReg s1 rd) (readReg s1 rs2) := by
+        rw [hp3]
+        change evalROp op (readReg st1 rd) (readReg st1 rs2) = evalROp op (readReg s1 rd) (readReg s1 rs2)
+        rw [← hst1]
+      exact ⟨hp1_s, hp1_id, hp3_val, hp5_regs⟩
+
+/-- **Sign-Extended Backward `JAL` (`imm21`) & Taken Branch (`imm13`) Redirect Theorem** (0 axioms):
+    Certifies that negative 21-bit `JAL` (`-4 = 0x1FFFFC`, `-1048576 = 0x100000`) and negative
+    13-bit taken `BEQ` (`-4 = 0x1FFC`, `-4096 = 0x1000`) offsets sign-extend and wrap backward
+    identically in both `stepArchRv32i` and `evalExControlWithForward` (rather than jumping forward
+    by `+2 MB` / `+8 KB`). -/
+theorem rv32i_backward_jal_and_branch_signext_redirect (s : Rv32iState) :
+    (stepArchRv32i { s with pc := 0x1000 } (.jType 1 0x1FFFFC)).pc = 0x0FFC ∧
+    (stepArchRv32i { s with pc := 0x200000 } (.jType 1 0x100000)).pc = 0x100000 ∧
+    (stepArchRv32i { s with pc := 0x1000 } (.bType .beq 0 0 0x1FFC)).pc = 0x0FFC ∧
+    (stepArchRv32i { s with pc := 0x2000 } (.bType .beq 0 0 0x1000)).pc = 0x1000 ∧
+    evalExControlWithForward s.regs { rd := none, val := 0 } { rd := none, val := 0 }
+      0x1000 (.jType 1 0x1FFFFC) = (true, 0x0FFC) ∧
+    evalExControlWithForward s.regs { rd := none, val := 0 } { rd := none, val := 0 }
+      0x1000 (.bType .beq 0 0 0x1FFC) = (true, 0x0FFC) := by
+  have hse21_m4 : signExt21To32 0x1FFFFC = 0xFFFFFFFC := by
+    unfold signExt21To32
+    rw [emod_eq_of_lt 0x1FFFFC 2097152 (by decide)]
+    decide
+  have hse21_min : signExt21To32 0x100000 = 0xFFF00000 := by
+    unfold signExt21To32
+    rw [emod_eq_of_lt 0x100000 2097152 (by decide)]
+    decide
+  have hse13_m4 : signExt13To32 0x1FFC = 0xFFFFFFFC := by
+    unfold signExt13To32
+    rw [emod_eq_of_lt 0x1FFC 8192 (by decide)]
+    decide
+  have hse13_min : signExt13To32 0x1000 = 0xFFFFF000 := by
+    unfold signExt13To32
+    rw [emod_eq_of_lt 0x1000 8192 (by decide)]
+    decide
+  have hw1 : wrap32 (0x1000 + 0xFFFFFFFC) = 0x0FFC := by
+    unfold wrap32
+    have heq : 0x1000 + 0xFFFFFFFC = POW2_32 * 1 + 0x0FFC := by unfold POW2_32; decide
+    rw [heq, emod_add_mul POW2_32 1 0x0FFC (by decide) (by decide)]
+  have hw2 : wrap32 (0x200000 + 0xFFF00000) = 0x100000 := by
+    unfold wrap32
+    have heq : 0x200000 + 0xFFF00000 = POW2_32 * 1 + 0x100000 := by unfold POW2_32; decide
+    rw [heq, emod_add_mul POW2_32 1 0x100000 (by decide) (by decide)]
+  have hw3 : wrap32 (0x2000 + 0xFFFFF000) = 0x1000 := by
+    unfold wrap32
+    have heq : 0x2000 + 0xFFFFF000 = POW2_32 * 1 + 0x1000 := by unfold POW2_32; decide
+    rw [heq, emod_add_mul POW2_32 1 0x1000 (by decide) (by decide)]
+  have hbeq0 : evalBranchCond .beq 0 0 = true := by decide
+  have h00 : ((0 : Nat) == 0) = true := rfl
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold stepArchRv32i; dsimp only; rw [hse21_m4, hw1]
+  · unfold stepArchRv32i; dsimp only; rw [hse21_min, hw2]
+  · unfold stepArchRv32i readReg; dsimp only; rw [h00, if_pos rfl, hbeq0, if_pos rfl, hse13_m4, hw1]
+  · unfold stepArchRv32i readReg; dsimp only; rw [h00, if_pos rfl, hbeq0, if_pos rfl, hse13_min, hw3]
+  · unfold evalExControlWithForward; dsimp only; rw [hse21_m4, hw1]
+  · unfold evalExControlWithForward resolveForwardedOperand selectForwardSrc; dsimp only
+    rw [h00, if_pos rfl]; dsimp only; rw [if_pos rfl, hbeq0, if_pos rfl, hse13_m4, hw1]
 
 end VerifiedFoundry
 end AxiomaticCircuits

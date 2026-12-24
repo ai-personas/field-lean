@@ -26070,7 +26070,7 @@ theorem m165_gyrator_chirality_reversal_invariance
   intro Trev
   have hDet : m165_detChiralK3 Trev = m165_detChiralK3 T := by
     unfold Trev m165_detChiralK3 m165_tauK3 sq
-    simp only
+    dsimp only
     rw [neg_mul_neg]
   have h13 : m165_r13Chiral Trev = m165_r13Chiral T := by
     unfold m165_r13Chiral; rw [hDet]
@@ -26103,7 +26103,7 @@ theorem m165_monotone_compression_in_gyration_strength
   have hProdNe := mul_ne_zero hD1Ne hD2Ne
   have hDiffDet : m165_detChiralK3 T2 - m165_detChiralK3 T1 = sq gam2 - sq gam1 := by
     unfold T1 T2 m165_detChiralK3 m165_tauK3
-    simp only
+    dsimp only
     rw [sub_eq_add_neg, neg_add, add_add_add_comm, add_neg_cancel, zero_add, ← sub_eq_add_neg]
   have hGamDiffPos : (0 : F) < sq gam2 - sq gam1 := sub_pos_of_lt hSqLt
   have hFracSub : ∀ N : F,
@@ -26285,7 +26285,7 @@ theorem m165_chiral_foster_scaled_conductance_homogeneity
   rw [(m165_triangle_chiral_foster_determinant_law T h12 h23 h31).1]
   have hTauScale : m165_tauK3 Tk = sq k * m165_tauK3 T := by
     unfold Tk m165_tauK3 sq
-    simp only
+    dsimp only
     have hPair : ∀ a b : F, (k * a) * (k * b) = (k * k) * (a * b) :=
       fun a b => mul_mul_mul_comm k a k b
     rw [hPair, hPair, hPair, ← mul_add, ← mul_add]
@@ -26293,7 +26293,7 @@ theorem m165_chiral_foster_scaled_conductance_homogeneity
     unfold m165_detChiralK3
     rw [hTauScale]
     have hGamScale : sq Tk.gam = sq k * sq T.gam := by
-      unfold Tk sq; simp only; exact mul_mul_mul_comm k T.gam k T.gam
+      unfold Tk sq; dsimp only; exact mul_mul_mul_comm k T.gam k T.gam
     rw [hGamScale, ← mul_add]
   have hkSqNe : sq k ≠ 0 := ne_of_gt (sq_pos_of_ne_zero (ne_of_gt hk))
   have hDetTNe : m165_detChiralK3 T ≠ 0 := ne_of_gt (m165_detChiralK3_pos T h12 h23 h31)
@@ -26342,7 +26342,7 @@ theorem m165_k4_howland_gyrator_rational_master_witness
   have hNat2 : (m165_natF 2 : F) = 2 := by show (m165_natF 1 : F) + 1 = 1 + 1; rw [hNat1]
   have hTau : m165_tauK3 T = m165_natF 5 := by
     unfold T m165_tauK3
-    simp only
+    dsimp only
     rw [one_mul, mul_one, mul_one]
     show ((2 : F) + 1) + 2 = ((((0 + 1) + 1) + 1) + 1) + 1
     rw [zero_add]
@@ -26352,7 +26352,7 @@ theorem m165_k4_howland_gyrator_rational_master_witness
     unfold m165_detChiralK3
     rw [hTau]
     unfold T sq
-    simp only
+    dsimp only
     have h22 : (2 : F) * 2 = (((1 + 1) + 1) + 1) := by
       show (1 + 1) * (1 + 1) = ((1 + 1) + 1) + 1
       rw [add_mul, one_mul, ← add_assoc]
@@ -26405,13 +26405,13 @@ theorem m165_k4_howland_gyrator_rational_master_witness
     show (((0 + 1) + 1) + 1) + 1 = (1 + 1) + (1 + 1)
     rw [zero_add, add_assoc (1 + 1) 1 1]
   have hd1 : m165_d1K4 K = m165_natF 7 := by
-    unfold K m165_d1K4; simp only
+    unfold K m165_d1K4; dsimp only
     rw [← hNat4, ← hNat2, ← hNat1, hAddNat, hAddNat]
   have hd2 : m165_d2K4 K = m165_natF 8 := by
-    unfold K m165_d2K4; simp only
+    unfold K m165_d2K4; dsimp only
     rw [← hNat4, ← hNat2, hAddNat, hAddNat]
   have hd3 : m165_d3K4 K = m165_natF 8 := by
-    unfold K m165_d3K4; simp only
+    unfold K m165_d3K4; dsimp only
     rw [← hNat2, ← hNat4, hAddNat, hAddNat]
   have hDetK0 : m165_detPureK4 K = m165_natF 228 := by
     unfold m165_detPureK4
@@ -26426,7 +26426,7 @@ theorem m165_k4_howland_gyrator_rational_master_witness
   have hDetKS : m165_detChiralK4 K = m165_natF 356 := by
     unfold m165_detChiralK4
     rw [hDetK0, hd3]
-    unfold K sq; simp only
+    unfold K sq; dsimp only
     rw [← hNat4, hMulNat 4 4, hMulNat 8 16, hAddNat 228 128]
   have hDet0Pos : (0 : F) < m165_detPureK4 K := by rw [hDetK0]; exact hPosNat 227
   have hd3Pos : (0 : F) < m165_d3K4 K := by rw [hd3]; exact hPosNat 7

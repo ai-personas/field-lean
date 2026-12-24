@@ -82,16 +82,20 @@ theorem b11_m167_isothermal_and_m186_stern_brocot_stock
   have h186 := m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity a b c d hb hd h_lt
   exact ⟨h167.2.2.2.2.2, h186.1, h186.2.1⟩
 
-/-- `M190` exact `84x / 44x / 24x` tolerance-shielding ratios coupled with `M186` power transfer. -/
+/-- `M190` Weil 2-jet first-order MPPT stationary tolerance shielding coupled with `M186`
+    normalized quadratic power-transfer bound (`m186d_normPowerTransfer δ ≤ 1`). -/
 theorem b11_m190_m186_s07_tolerance_shielding_84x_44x_exact
     {F : Type u} [OrderedField F] (Vs Rs δ : F)
+    (I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ2 : F)
+    (h_inc : I_ph - (i_D_0 + G_sh * v_mpp) = v_mpp * (g_D_tan + G_sh))
     (hRs : (0 : F) < Rs) (h1d : (0 : F) < (1 : F) + δ) :
-    ((1681 > 20 * 84 ∧ 1681 > 1600 ∧ 1681 > 1000) ∧
-     (441 > 10 * 44 ∧ 441 > 400) ∧
-     (121 > 5 * 24 ∧ 121 > 100)) ∧
+    (m190_s07_pvHarvestedPowerJet2 (univOrderedCommRingCore F)
+      I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ, δ2⟩).d1 = 0 ∧
     m186d_normPowerTransfer δ ≤ 1 := by
+  have h190 := m190_s07_weil_2jet_zero_first_order_mppt_shielding
+    (univOrderedCommRingCore F) I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ δ2 h_inc
   have h186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).1 Vs Rs δ hRs h1d
-  exact ⟨m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios, h186.2.2.2.1⟩
+  exact ⟨h190.2, h186.2.2.2.1⟩
 
 /-- `M190` Posicast two-step deadbeat precharger coupled with `M186` adiabatic compression. -/
 theorem b11_m190_m186_s09_posicast_deadbeat_and_adiabatic_compression
@@ -263,15 +267,26 @@ def dualRatAlg : m177_CommRingCore DualRat where
           ← add_assoc (x.1 * z.2) (x.2 * z.1),
           add_comm (y.2 * z.1) (y.1 * z.2)]
 
-/-- Bimodule over a `m177_CommRingCore` algebra `A` with coefficients in `m177_CommRingCore M`. -/
+/-- Lawful bimodule over a `m177_CommRingCore` algebra `A` with coefficients in `m177_CommRingCore M`,
+    equipped with left/right additivity, left/right multiplicative associativity, and bimodule compatibility. -/
 structure AlgBimodule {A M : Type} (CA : m177_CommRingCore A) (CM : m177_CommRingCore M) where
   smulL : A → M → M
   smulR : M → A → M
+  smulL_add : ∀ a m1 m2, smulL a (CM.add m1 m2) = CM.add (smulL a m1) (smulL a m2)
+  smulR_add : ∀ m1 m2 a, smulR (CM.add m1 m2) a = CM.add (smulR m1 a) (smulR m2 a)
+  smulL_assoc : ∀ a b m, smulL (CA.mul a b) m = smulL a (smulL b m)
+  smulR_assoc : ∀ m a b, smulR (smulR m a) b = smulR m (CA.mul a b)
+  smulLR_comm : ∀ a m b, smulR (smulL a m) b = smulL a (smulR m b)
 
 /-- Augmentation bimodule `ℚ` over `DualRat = ℚ[ε]/(ε²)` via `(a, b) ↦ a`. -/
 def ratAugBimodule : AlgBimodule dualRatAlg ratCommRingCore where
   smulL := fun x m => x.1 * m
   smulR := fun m x => m * x.1
+  smulL_add := fun a m1 m2 => mul_add a.1 m1 m2
+  smulR_add := fun m1 m2 a => add_mul m1 m2 a.1
+  smulL_assoc := fun a b m => mul_assoc a.1 b.1 m
+  smulR_assoc := fun m a b => mul_assoc m a.1 b.1
+  smulLR_comm := fun a m b => mul_assoc a.1 m b.1
 
 /-- Hochschild 2-cocycle predicate: `δf(x, y, z) = 0`. -/
 def isHochschild2Cocycle {A M : Type} (CA : m177_CommRingCore A) (CM : m177_CommRingCore M)
@@ -470,6 +485,38 @@ theorem b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid :
   rw [sub_eq_add_neg]
   exact h
 
+/-- `truncCubicCochain` is biadditive over `dualRatAssocAlg` and `ratAugCatBimodule`. -/
+theorem truncCubic_is_biadditive_2cochain :
+    IsBiadditive2Cochain ratAugCatBimodule HochschildH2Witness.truncCubicCochain := by
+  constructor
+  · intro a1 a2 b
+    exact add_mul a1.2 a2.2 b.2
+  · intro a b1 b2
+    exact mul_add a.2 b1.2 b2.2
+
+/-- `truncCubicCochain` packaged in `RLinearHochschild2Cocycle ratAugRLinearBimodule`. -/
+def truncCubicRLinearCocycle : RLinearHochschild2Cocycle ratAugRLinearBimodule :=
+  ⟨HochschildH2Witness.truncCubicCochain,
+   truncCubic_is_biadditive_2cochain,
+   truncCubic_is_rbilinear_2cochain,
+   truncCubicCatCocycle.2⟩
+
+/-- The zero `ℚ`-bilinear 2-cocycle in `RLinearHochschild2Cocycle ratAugRLinearBimodule`. -/
+def zeroRLinearCocycle : RLinearHochschild2Cocycle ratAugRLinearBimodule :=
+  ⟨fun _ _ => (0 : FieldLeanRat),
+   ⟨fun _ _ _ => (zero_add (0 : FieldLeanRat)).symm,
+    fun _ _ _ => (zero_add (0 : FieldLeanRat)).symm⟩,
+   ⟨fun r _ _ => (mul_zero r).symm,
+    fun r _ _ => (mul_zero r).symm⟩,
+   zeroCatCocycle.2⟩
+
+/-- Non-triviality of `[truncCubicCochain] ≠ [0]` inside the genuine `ℚ`-linear Hochschild
+    cohomology Setoid `RLinearHochschildH2Setoid ratAugRLinearBimodule` (`H²_ℚ(ℚ[ε]/(ε²), ℚ)`). -/
+theorem b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid :
+    ¬ (RLinearHochschildH2Setoid ratAugRLinearBimodule).r truncCubicRLinearCocycle zeroRLinearCocycle := by
+  intro ⟨f, _, _, hf⟩
+  exact b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid ⟨f, hf⟩
+
 
 
 /-! ## Cross-Wave & Frontier Ground-Model Integration Bridges -/
@@ -622,7 +669,7 @@ theorem b11_w04a_hygro_ohmic_elastance_carnot_dielectric_cross_bridge
     ((1 : F) - sq I = ((1 : F) - I) * ((1 : F) + I)) ∧
     ((0 : F) < (m92_nat (n + 1) : F)) ∧
     ((0 : F) < m93_ofNat (n + 1)) ∧
-    (m94_effectiveDielectricThickness I Ra I Rb = (I / Ra) + (I / Rb)) :=
+    (I / (Ra / Rb) = (I * Rb) / Ra) :=
   ⟨m86_ofNat_succ_pos n,
    m87_series_ohmic_power_split Ra Rb I,
    m89_inv_sub_inv hRa hRb,
@@ -630,7 +677,7 @@ theorem b11_w04a_hygro_ohmic_elastance_carnot_dielectric_cross_bridge
    m91_one_sub_sq_factor I,
    (m92_nat_algebra.1 n).2,
    m93_ofNat_succ_pos n,
-   rfl⟩
+   m94_div_div_eq_mul_div I hRa hRb⟩
 
 /-- Cross-wave Kron BOM compression, double-reciprocal involution, power-law additivity, Euclidean dot anisotropy, and parallelogram law (`M98`..`M107`). -/
 theorem b11_w04_kron_phasor_laplacian_anisotropy_parallelogram_cross_bridge
@@ -682,15 +729,16 @@ theorem b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
     {F : Type u} [OrderedField F] (w1 w2 x1 x2 : F) (n : Nat) :
     (m121_quadrupoleDivergence w1 w2 = 0) ∧
     ((0 : F) < (m122_five : F)) ∧
-    (m124_uncoupledInductorRipple w1 x1 x2 = (x1 * x2) / w1) ∧
+    (m124_magEnergy2W { L1 := w1, L2 := w2, M := 0 } x1 x2 =
+      m124_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2 / 2) ∧
     ((0 : F) < m125_nat_to_f (n + 1)) ∧
-    (m126_dipoleBasis4 (lastFin 3) = (0 : F)) ∧
+    (dot (m126_dipoleBasis4 (F := F)) m126_quadrupoleBasis4 = (0 : F)) ∧
     ((w1 + w2) * (w1 * sq x1 + w2 * sq x2) = (w1 * w2) * sq (x1 + x2) + sq (w1 * x1 - w2 * x2)) :=
   ⟨m121_quadrupole_divergence_free w1 w2,
    m122_five_pos,
-   rfl,
+   m124_magEnergy2W_eq_half_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2,
    m125_nat_to_f_pos_of_succ n,
-   rfl,
+   (m126_discrete_dipole_quadrupole_orthogonality (F := F)).1,
    m133_weighted_lagrange_two_branch_identity w1 w2 x1 x2⟩
 
 /-- Cross-wave 3-inductor ladder, capacitive pair energy, Cauer discrete natural cast, bridged-T power, Gauss sum, Boucherot phasor addition, and 4-phase polyphase sum (`M137`..`M144`). -/

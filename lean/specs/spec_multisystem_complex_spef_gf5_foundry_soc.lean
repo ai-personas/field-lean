@@ -1141,7 +1141,7 @@ theorem spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
 
 end MultiSystemComplexSpefGf5FoundrySocSpec
 
-/-! ### Kernel Zero-Axiom Audits (`#print axioms`, 100% Public Theorem Coverage) -/
+/-! ### Concrete Rational Instantiation & Zero-Axiom Verification -/
 
 
 /-! ## Concrete `FieldLeanRat` `IEEE 1481 SPEF` `Π`-Model Moments & `125 MHz` STA Closure -/

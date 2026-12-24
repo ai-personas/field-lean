@@ -14,7 +14,7 @@ universe u
     × `M190.S08/S09` Unimodular Stern-Brocot & Bregman MPPT
 
     Every declaration carries the `cross07_` prefix and is verified with
-    zero axioms (`#print axioms`) across `[NonOrderedField K]`, `GF5`,
+    zero axioms (verified by `field_lean_discovery`) across `[NonOrderedField K]`, `GF5`,
     `m186d_Jet2 R` / `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 -/
 
@@ -133,7 +133,8 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
     let JKK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     (t07_is_hyperbolic 7 3 ∧ t07_hyp_excess 7 3 = 1 ∧
       t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1)) ∧
-    ((t17_cell_is_spherical 4 3 ∧ t17_vfig_is_spherical 3 5 ∧ (4 : Nat) < 5) ∧
+    ((t17_cell_is_spherical 4 3 ∧ t17_vfig_is_spherical 3 5 ∧
+      (4 - 2) * t17_ball_nodes 4 n < t17_shell 4 (n + 1)) ∧
       2 * t17_ball_nodes 4 (n + 1) < 3 * t17_shell 4 (n + 1)) ∧
     (JKG.sub (JKG.mul (t07_chebU JKG κG (n + 1)) (t07_chebU JKG κG (n + 1)))
              (JKG.mul (t07_chebU JKG κG (n + 2)) (t07_chebU JKG κG n)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
@@ -149,7 +150,9 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
     (univNoFToCommRingCore K) κK n path
   exact ⟨⟨t07_schlafli_7_3_hyperbolic.1, t07_schlafli_7_3_hyperbolic.2,
           t07_perimeter_exceeds_half 3 (Nat.le_refl 3) n⟩,
-         ⟨t17_honeycomb_4_3_5_hyperbolic,
+         ⟨⟨t17_honeycomb_4_3_5_hyperbolic.1,
+           t17_honeycomb_4_3_5_hyperbolic.2.1,
+           t17_3d_interior_bound 4 (Nat.le_refl 4) n⟩,
           t17_3d_volumetric_boundary_two_thirds 4 (Nat.le_refl 4) n⟩,
          ⟨hG.1, hG.2.1⟩,
          ⟨hK.1, hK.2.1⟩⟩
@@ -536,7 +539,7 @@ theorem cross07_master_synthesis
           hTraj,
           hDual⟩
 
-/-! ## Section 6: Zero-Axiom Verification (`#print axioms`) -/
+/-! ## Section 6: Zero-Axiom Kernel Verification Summary -/
 
 
 end AxiomaticCircuits

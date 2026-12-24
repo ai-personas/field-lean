@@ -3706,6 +3706,104 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
   have h_half_lt_3 : (1 : F) / 2 < 3 := OrderedField.lt_trans h_half_lt_1 h1_lt_3
   exact ⟨h270, h270_lt_300, h300_lt_450, h_carnot_eq3, h_half_lt_3⟩
 
+/-- **Theorem 184.10b (`m184_kapitza_berry_second_law_carnot_work_bound`)**:
+    **Second-Law Clausius–Carnot Minimum Drive-Work & COP Bound for Kapitza–Berry Sub-Ambient Refrigeration**:
+    Couples the steady-state sub-ambient Kapitza–Berry electrocaloric cooling cycle (`0 < T_mid < T_amb`)
+    directly to the Second Law of Thermodynamics:
+    When total cooling power `0 ≤ Q_cool` (`Q_cool = 2 * q_wall - P_esr_mid`) is pumped out of the
+    sub-ambient interior node at `T_mid` and rejected together with net cycle drive work `W_drive`
+    (`Q_amb = Q_cool + W_drive`) into the ambient walls at `T_amb`:
+    1. **Exact Clausius Entropy-Production Identity**:
+       `(T_amb * T_mid) * ((Q_cool + W_drive) / T_amb - Q_cool / T_mid) = T_mid * W_drive - Q_cool * (T_amb - T_mid)`,
+    2. **Carnot Minimum External Drive-Work Lower Bound**: non-negative total cycle entropy production
+       `0 ≤ (Q_cool + W_drive) / T_amb - Q_cool / T_mid` forces
+       `Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive`,
+    3. **No Zero-Work Steady-State Sub-Ambient Cooling**: whenever `0 < Q_cool` and `T_mid < T_amb`,
+       strictly positive external modulation work `0 < W_drive` is required! -/
+theorem m184_kapitza_berry_second_law_carnot_work_bound
+    {F : Type u} [OrderedField F]
+    (T_mid T_amb Q_cool W_drive : F)
+    (hT_mid : (0 : F) < T_mid)
+    (hsub : T_mid < T_amb)
+    (h_sgen_nn : (0 : F) ≤ (Q_cool + W_drive) / T_amb - Q_cool / T_mid) :
+    ((T_amb * T_mid) * ((Q_cool + W_drive) / T_amb - Q_cool / T_mid) =
+      T_mid * W_drive - Q_cool * (T_amb - T_mid)) ∧
+    (Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive) ∧
+    ((0 : F) < Q_cool → (0 : F) < W_drive) := by
+  have hT_amb : (0 : F) < T_amb := OrderedField.lt_trans hT_mid hsub
+  have hTm_ne : T_mid ≠ 0 := ne_of_gt hT_mid
+  have hTa_ne : T_amb ≠ 0 := ne_of_gt hT_amb
+  have h_id : (T_amb * T_mid) * ((Q_cool + W_drive) / T_amb - Q_cool / T_mid) =
+      T_mid * W_drive - Q_cool * (T_amb - T_mid) := by
+    rw [mul_sub]
+    have hL1 : (T_amb * T_mid) * ((Q_cool + W_drive) / T_amb) = T_mid * (Q_cool + W_drive) := by
+      rw [mul_comm T_amb T_mid, mul_assoc T_mid T_amb _,
+          NonOrderedField.mul_div_cancel_left _ hTa_ne]
+    have hL2 : (T_amb * T_mid) * (Q_cool / T_mid) = T_amb * Q_cool := by
+      rw [mul_assoc T_amb T_mid _, NonOrderedField.mul_div_cancel_left _ hTm_ne]
+    rw [hL1, hL2, mul_add, mul_sub, mul_comm T_mid Q_cool, mul_comm T_amb Q_cool]
+    rw [sub_eq_add_neg (Q_cool * T_mid + T_mid * W_drive) (Q_cool * T_amb),
+        sub_eq_add_neg (T_mid * W_drive) (Q_cool * T_amb - Q_cool * T_mid),
+        sub_eq_add_neg (Q_cool * T_amb) (Q_cool * T_mid),
+        neg_add, neg_neg,
+        add_comm (Q_cool * T_mid) (T_mid * W_drive),
+        add_assoc (T_mid * W_drive) (Q_cool * T_mid) (-(Q_cool * T_amb)),
+        add_comm (Q_cool * T_mid) (-(Q_cool * T_amb))]
+  have hprod_pos : (0 : F) < T_amb * T_mid := OrderedField.mul_pos hT_amb hT_mid
+  have h_rhs_nn : (0 : F) ≤ T_mid * W_drive - Q_cool * (T_amb - T_mid) := by
+    rw [← h_id]
+    exact mul_nonneg ((OrderedField.le_def _ _).mpr (Or.inl hprod_pos)) h_sgen_nn
+  have hcancel : ∀ a b : F, a + (b - a) = b := fun a b => by
+    rw [sub_eq_add_neg b a, add_comm b (-a), ← add_assoc a (-a) b, add_neg_cancel, zero_add]
+  have hcancel_r : ∀ a b : F, (b - a) + a = b := fun a b => by
+    rw [add_comm, hcancel]
+  have h_work_bound : Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive := by
+    have h1 : Q_cool * (T_amb - T_mid) ≤ T_mid * W_drive := by
+      cases (OrderedField.le_def _ _).mp h_rhs_nn with
+      | inl hlt =>
+        have hlt' := OrderedField.add_lt_add_left hlt (Q_cool * (T_amb - T_mid))
+        change Q_cool * (T_amb - T_mid) + 0 <
+          Q_cool * (T_amb - T_mid) + (T_mid * W_drive - Q_cool * (T_amb - T_mid)) at hlt'
+        rw [add_zero, hcancel] at hlt'
+        exact (OrderedField.le_def _ _).mpr (Or.inl hlt')
+      | inr heq =>
+        have heq' := congrArg (· + Q_cool * (T_amb - T_mid)) heq
+        dsimp only at heq'
+        rw [zero_add, hcancel_r] at heq'
+        exact (OrderedField.le_def _ _).mpr (Or.inr heq')
+    have hinv_pos : (0 : F) < inv T_mid := inv_pos hT_mid
+    have h2 : inv T_mid * (Q_cool * (T_amb - T_mid)) ≤ inv T_mid * (T_mid * W_drive) := by
+      cases (OrderedField.le_def _ _).mp h1 with
+      | inl hlt =>
+        have hsub_pos : (0 : F) < T_mid * W_drive - Q_cool * (T_amb - T_mid) := sub_pos_of_lt hlt
+        have hm : (0 : F) < inv T_mid * (T_mid * W_drive - Q_cool * (T_amb - T_mid)) :=
+          OrderedField.mul_pos hinv_pos hsub_pos
+        rw [mul_sub] at hm
+        have ha := OrderedField.add_lt_add_left hm (inv T_mid * (Q_cool * (T_amb - T_mid)))
+        change inv T_mid * (Q_cool * (T_amb - T_mid)) + 0 <
+          inv T_mid * (Q_cool * (T_amb - T_mid)) +
+            (inv T_mid * (T_mid * W_drive) - inv T_mid * (Q_cool * (T_amb - T_mid))) at ha
+        rw [add_zero, hcancel] at ha
+        exact (OrderedField.le_def _ _).mpr (Or.inl ha)
+      | inr heq =>
+        rw [heq]
+        exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
+    rw [← mul_assoc (inv T_mid) T_mid W_drive, inv_mul_cancel hTm_ne, one_mul] at h2
+    have hL : inv T_mid * (Q_cool * (T_amb - T_mid)) = Q_cool * ((T_amb - T_mid) / T_mid) := by
+      rw [div_eq_mul_inv, mul_comm (inv T_mid) _, mul_assoc]
+    rw [← hL]
+    exact h2
+  have h_pos_work : (0 : F) < Q_cool → (0 : F) < W_drive := by
+    intro hQ_pos
+    have hdiff_pos : (0 : F) < T_amb - T_mid := sub_pos_of_lt hsub
+    have hrat_pos : (0 : F) < (T_amb - T_mid) / T_mid := div_pos hdiff_pos hT_mid
+    have hlb_pos : (0 : F) < Q_cool * ((T_amb - T_mid) / T_mid) :=
+      OrderedField.mul_pos hQ_pos hrat_pos
+    cases (OrderedField.le_def _ _).mp h_work_bound with
+    | inl hlt => exact OrderedField.lt_trans hlb_pos hlt
+    | inr heq => rw [← heq]; exact hlb_pos
+  exact ⟨h_id, h_work_bound, h_pos_work⟩
+
 /-- **Theorem 184.11 (`m184_two_reservoir_zero_work_sealed_room_cooling_nogo`)**:
     **Two-Reservoir Zero-Work Sealed-Room Sub-Ambient Cooling No-Go Theorem**:
     For any sealed sub-ambient target `0 < T_c < T_amb` interacting ONLY with the ambient room

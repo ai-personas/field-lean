@@ -1699,7 +1699,7 @@ theorem spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificat
 
 end MultiSystemKurokawaK33K5Gf5YeeCauerBistSocSpec
 
-/-! ### Kernel Zero-Axiom Audits (`#print axioms`, 100% Public Theorem Coverage) -/
+/-! ### Concrete Rational Instantiation & Zero-Axiom Verification -/
 
 
 /-! ## Concrete `FieldLeanRat` Kurokawa / Kuratowski / Yee / Cauer / STA Closure (`Spec 14`) -/

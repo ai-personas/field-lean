@@ -549,3 +549,16 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.m192s13_d3_d2_zero
 #print axioms AxiomaticCircuits.m192s33_kalb_ramond_3form_energy_invariance
 #print axioms AxiomaticCircuits.m192s33_kalb_ramond_bianchi_zero
+
+-- === Wave 6 Full-Audit Remediation Flagship Audits ===
+#print axioms AxiomaticCircuits.VerifiedFoundry.decodeGdsRect_rejects_unclosed_xy
+#print axioms AxiomaticCircuits.VerifiedFoundry.stepForwardPipe_load_use_hazard_matches_arch
+#print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_backward_jal_and_branch_signext_redirect
+#check @AxiomaticCircuits.RLinearHochschild2Cocycle
+#check @AxiomaticCircuits.RLinearHochschildH2Setoid
+#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_achieves_clique_density
+#print axioms AxiomaticCircuits.retiming_zero_reg_path_arrival_telescope
+#print axioms AxiomaticCircuits.retiming_bellman_ford_arrival_certifies_clock_period_feasible
+#print axioms AxiomaticCircuits.t07_hyp73_degree3_patch_trivalent_and_cheeger
+#print axioms AxiomaticCircuits.m184_kapitza_berry_second_law_carnot_work_bound
+#print axioms AxiomaticCircuits.m178_continuum_logarithmic_gibbs_mixing_pos

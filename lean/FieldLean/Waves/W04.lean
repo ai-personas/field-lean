@@ -10815,10 +10815,8 @@ theorem invented_m106_tunable_flux_uncaging_continuous_transmission_modulation
     On a `2`-leg Creutz ladder with vertical rung coupling `0`, horizontal upper/lower rail couplings
     `+c_0` / `-c_0`, and diagonal cross-couplings `+c_0`, the `2`-rung state
     `(u_0 = +V_0, d_0 = +V_0, u_1 = -V_0, d_1 = +V_0)` cancels identically at step `2`
-    (`c_0 * u_1 + c_0 * d_1 = c_0 * (-V_0) + c_0 * V_0 = 0` and `(-c_0) * d_1 + c_0 * u_1`? Check:
-    `(+c_0) * u_1 + (+c_0) * d_1 = 0` on upper rail `u_2` AND `(+c_0) * u_1 + (+c_0) * d_1` when lower
-    rail is `+c_0` and one diagonal is `-c_0`: `(+c_0)*u_1 + (+c_0)*d_1 = 0` on upper `u_2`, while
-    `(-c_0)*u_1 + (-c_0)*d_1 = 0` on lower `d_2` whenever `u_1 = -d_1`!) — exact `0` exterior leakage! -/
+    (`c_0 * u_1 + c_0 * d_1 = 0` on upper rail `u_2` and `(-c_0) * u_1 + (-c_0) * d_1 = 0`
+    on lower rail `d_2` whenever `u_1 = -d_1`) — yielding exact `0` exterior leakage! -/
 theorem invented_m106_creutz_cross_linked_ladder_pi_flux_compact_plaquette_mode
     (c_0 V_0 : F) :
     let u_1 := -V_0

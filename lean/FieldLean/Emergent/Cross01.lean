@@ -346,7 +346,9 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
     (JG.mul (JG.mul (m186d_Jet2.mk GF5.z1 GF5.z1 GF5.z0)
                     (m186d_Jet2.mk GF5.z1 GF5.z2 GF5.z0))
             (m186d_Jet2.mk GF5.z1 GF5.z2 GF5.z0) = m186d_Jet2.mk GF5.z1 GF5.z0 GF5.z3 ∧
-     (2 * 2 * 4 = 3 * 5 + 1 ∧ 2 ≠ 1)) := by
+     (∀ i j k : Nat,
+       t18_hoste_psiA GF5.z1 GF5.z1 GF5.z1 GF5.z1 GF5.z2 i j (k + 1) =
+         GF5.z2 * t18_hoste_psiA GF5.z1 GF5.z1 GF5.z1 GF5.z1 GF5.z2 i j k)) := by
   have h10 : (univNoFToCommRingCore K).one ≠ (univNoFToCommRingCore K).zero :=
     fun h => NonOrderedField.zero_ne_one h.symm
   have h1 := cross01_jet2_chiral_cayley_circulator_and_leakage
@@ -358,7 +360,7 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
   exact ⟨⟨h1_4, h1_7, h1_8, h1_9⟩,
          ⟨h2.2.2.2.1, h2.2.2.2.2⟩,
          ⟨h3.2.2.2.2.1, h3.2.2.2.2.2⟩,
-         ⟨h4.1, h4.2.2.2.2.1⟩⟩
+         ⟨h4.1, h4.2.2.2.2.2⟩⟩
 
 -- ============================================================================
 -- Zero-Axiom Audit on Every Public Theorem

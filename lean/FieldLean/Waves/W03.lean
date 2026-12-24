@@ -24605,11 +24605,10 @@ theorem invented_m83_memristor_crossbar_monotone_lyapunov_error_contraction
 /-- **Theorem 83.8 (Differential Memristor Pair Universal Four-Quadrant Synaptic Weight Realization)**:
     Every arbitrary signed synaptic weight `W_target : F` (positive excitatory, zero, or negative inhibitory)
     is realized by two strictly positive physical memristor conductances `G_plus > 0, G_minus > 0`
-    around positive baseline `G_bias > 0` (`G_bias > |W_target| / 2`, specifically given `G_0 > 0`
-    and `G_plus = G_0 + sq W_target + W_target / 2`, `G_minus = G_0 + sq W_target - W_target / 2`?
-    Check: `G_0 + sq W + W/2 = G_0 + sq (W + 1/4) - 1/16` — even cleaner: choose
-    `G_plus = G_0 + sq W_target + 1 + W_target` and `G_minus = G_0 + sq W_target + 1`? Wait:
-    `(G_0 + sq W + 1 + W) - (G_0 + sq W + 1) = W`, AND `sq W + W + 1 = sq (W + 1/2) + 3/4 > 0` for ALL `W : F`!!)! -/
+    around positive baseline `G_0 > 0` by choosing
+    `G_plus = G_0 + (sq W_target + W_target + 1)` and `G_minus = G_0 + (sq W_target + 1)`,
+    since `G_plus - G_minus = W_target` and `sq W_target + W_target + 1 = sq (W_target + 1/2) + 3/4 > 0`
+    for all `W_target : F`. -/
 theorem invented_m83_differential_memristor_pair_universal_signed_synapse
     {G_0 : F} (hG0 : (0 : F) < G_0) (W_target V_in : F) :
     let G_plus := G_0 + (sq W_target + W_target + 1)

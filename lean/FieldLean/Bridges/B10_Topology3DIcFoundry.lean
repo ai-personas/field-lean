@@ -5148,12 +5148,19 @@ For the finite-field gyrator-conductance cell `(G = z1, gam = z1)` over `GF5`:
 - Forward transadmittance is strictly non-zero: `Y21 = -G - gam = z3 ≠ z0`;
 - Forward transadmittance square is non-zero (`Y21 * Y21 = z4 ≠ z0`), verifying non-nilpotency. -/
 theorem b10s08_gf5_isolator_synthesis :
-    let G := GF5.z1
-    let gam := GF5.z1
-    let Y12 := b10s08_gf5_add (b10s08_gf5_neg G) gam
-    let Y21 := b10s08_gf5_sub (b10s08_gf5_neg G) gam
-    Y12 = GF5.z0 ∧ Y21 = GF5.z3 ∧ Y21 ≠ GF5.z0 ∧ b10s08_gf5_mul Y21 Y21 = GF5.z4 :=
-  ⟨rfl, rfl, (fun h => GF5.noConfusion h), rfl⟩
+    (∀ g : GF5, b10s08_gf5_add (b10s08_gf5_neg g) g = GF5.z0) ∧
+    (∀ g : GF5, g ≠ GF5.z0 →
+      b10s08_gf5_sub (b10s08_gf5_neg g) g ≠ GF5.z0 ∧
+      b10s08_gf5_mul (b10s08_gf5_sub (b10s08_gf5_neg g) g)
+        (b10s08_gf5_sub (b10s08_gf5_neg g) g) ≠ GF5.z0) := by
+  refine ⟨fun g => ?_, fun g hg => ?_⟩
+  · cases g <;> rfl
+  · cases g with
+    | z0 => exact False.elim (hg rfl)
+    | z1 => exact ⟨fun h => GF5.noConfusion h, fun h => GF5.noConfusion h⟩
+    | z2 => exact ⟨fun h => GF5.noConfusion h, fun h => GF5.noConfusion h⟩
+    | z3 => exact ⟨fun h => GF5.noConfusion h, fun h => GF5.noConfusion h⟩
+    | z4 => exact ⟨fun h => GF5.noConfusion h, fun h => GF5.noConfusion h⟩
 
 /-! ## Zero-Axiom Audit -/
 
@@ -6968,7 +6975,6 @@ theorem b10_w3_pg23_tsv_incidence_bridge
     (hpl : W1A7.pgIncident p l) (hql : W1A7.pgIncident q l)
     {R : Type u} (CR : m177_CommRingCore R)
     (Cd Co Md Mo vap vam diap diam : R) :
-    (List.finRange 13).length = 13 ∧
     (List.finRange 13).all (fun l0 => W1A7.pg23PointsOnLine l0 == 4) = true ∧
     (List.finRange 13).all (fun p0 => W1A7.pg23LinesThroughPoint p0 == 4) = true ∧
     (List.finRange 13).all (fun p1 =>
@@ -6980,8 +6986,7 @@ theorem b10_w3_pg23_tsv_incidence_bridge
     W1A7.pgEquiv (W1A7.pgCross p q) l ∧
     (t10_tsv_cap_xtalk CR Cd Co vap vam = CR.zero ∧
      t10_tsv_ind_xtalk CR Md Mo diap diam = CR.zero) :=
-  ⟨(rfl : (List.finRange 13).length = 13),
-   W1A7.pg23_every_line_has_4_points,
+  ⟨W1A7.pg23_every_line_has_4_points,
    W1A7.pg23_every_point_has_4_lines,
    W1A7.pg23_unique_line_through_pair,
    W1A7.pg23_unique_point_of_intersection,
@@ -7026,7 +7031,7 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
     (ex ey ez bx by_ bz : R)
     (rz inv_rz : R) (h_inv : CR.mul rz inv_rz = CR.one) :
     (0 : F) ≤ m176_p01_ohmicPower2 G1 G2 v1 v2 ∧
-    (6 < 15 ∧ 7 < 21 ∧ 2 * (k + 6) < (k + 6) * (k + 5)) ∧
+    (2 * (k + 6) < (k + 6) * (k + 5)) ∧
     m192s12_octNormSq CR (m192s12_octMul CR (m192s12_octMul CR x y) z) =
       CR.mul (CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y))
              (m192s12_octNormSq CR z) ∧
@@ -7034,7 +7039,7 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
     (t04_D_fracton CR (t04_bilinear_potential CR c0 cx cy cz cxy cyz czx)).pxyz = CR.zero ∧
     t06_gf5_count_null_all = 25 ∧
     t07_mat_det CR (t07_T1 CR) = CR.one ∧
-    ((2 * 2 * 4 = 3 * 5 + 1) ∧ ((2 : Nat) ≠ 1)) ∧
+    (t08_gauge3D CR rz inv_rz CR.one k k k = CR.one) ∧
     t09_Mat2.det (t09_fieldToRing (K := K)) t09_J_rot = NonOrderedField.one ∧
     (t10_tsv_cap_xtalk CR Cd Co vap vam = CR.zero ∧
      t10_tsv_ind_xtalk CR Md Mo diap diam = CR.zero) ∧
@@ -7054,13 +7059,14 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
     (t20_thue_morse_4tier_diff_xtalk CR Cd0 Cd1 Co0 Co1 vap vam = CR.zero ∧
      t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 diap diam = CR.zero) :=
   ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
-   m191_m186_kron_star_clique_bom_saving k,
+   (m191_m186_kron_star_clique_bom_saving k).2.2,
    m192_oct_cascade3_norm_invariant CR x y z,
    t03_Cube_inner1_self_nonneg F J,
    t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
    t06_gf5_null_cone_count_25,
    t07_fuchsian_det_T1 CR,
-   t08_oblique_facet_gf5_witness,
+   (t08_oblique_facet_skin_switching CR rz inv_rz CR.one
+     (by rw [h_inv, CR.mul_one])).1 k,
    t09_J_rot_det_one (K := K),
    t10_tsv_quadrupole_crosstalk_zero CR Cd Co Md Mo vap vam diap diam,
    t12_gf5_null_mode_1122_annihilated,
