@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hardened 8-Gate Bottom-Up Zero-Postulation, Continuum Congruence, Anti-Clone & Hardware-Spec Integrity Verifier.
+Hardened 11-Gate Bottom-Up Zero-Postulation, Continuum Congruence, Anti-Clone, Hardware-Spec & Physics-Soundness Integrity Verifier.
 
 Gates:
   [Gate 1] 17-Rule Prohibited Tokens / Zero Custom Axioms / Isolated `#print axioms`
@@ -11,16 +11,21 @@ Gates:
   [Gate 6] General Pairwise Prefix-Normalized Suite-Clone Detector & Redundant Carrier Tables
   [Gate 7] Continuum `CauchyReal` Setoid Congruences, `SetoidOrderedFieldHom` & Non-Linear FTC (`ftc_constructive_sq`)
   [Gate 8] Structure-Field Law-Smuggling Audit & Constructive Witness Enforcement
+  [Gate 9] Dimensional Homogeneity & Non-Ordered Carrier Physics Gate
+  [Gate 10] Anti-Hypothesis-Smuggling & IR Topology Preservation Gate
+  [Gate 11] Private Ring-Clone & File-Size Ceiling Gate
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 TARGET_LAW_STRUCTURES = [
     "OrderedField",
@@ -843,6 +848,206 @@ def check_unused_struct_fields(stripped_by_rel: Dict[str, str]) -> List[str]:
     return findings
 
 
+MAX_NEW_FILE_LINES = 2500
+
+POWER_IDENT_RE = re.compile(r"\b(?:P_in|P_loss|P_out|P_diss|P_load|P_src)\b")
+ENERGY_IDENT_RE = re.compile(r"\b(?:E1\s*-\s*E0|E_1\s*-\s*E_0|Q_rad|Q_tail|Q_heat|E_in|E_out)\b")
+DT_FACTOR_RE = re.compile(r"(?:\*|/|·)\s*(?:dt|Δt|delta_t|deltaT)\b|\b(?:dt|Δt|delta_t|deltaT)\s*(?:\*|/)")
+ENERGY_ALIAS_RE = re.compile(r"\b(?:pMain|edLHS|edRHS)\b")
+VOLTAGE_OR_SHEAF_RE = re.compile(r"\b(?:g_out|v_out|sheafInner|innerProd|sheaf_inner)\b")
+NON_ORDERED_THERMO_NAME_RE = re.compile(r"(?:second_law|dissipation_nonneg|passivity)", re.IGNORECASE)
+
+SMUGGLED_THM_NAME_RE = re.compile(r"_(?:carnot|second_law|zvs|grand_hodge|manley_rowe)(?:_|$)", re.IGNORECASE)
+SMUGGLED_HYP_BINDER_RE = re.compile(
+    r"[\(\{]\s*(hS_gen|h_sgen_nn|hZvs|h_gc|h_gh|h_ch)\s*:",
+    re.IGNORECASE,
+)
+
+PRIVATE_RING_CLONE_RE = re.compile(
+    r"^[ \t]*private\s+(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*?(_(?:mul_zero|zero_mul|two_mul|sq_div|neg_mul)))\b",
+    re.MULTILINE,
+)
+
+IR_GRAPH_STRUCT_RE = re.compile(
+    r"\b(?:nodes|edges|ports|adj|connect|comp|par|wires|nets|vertices|src|dst|inPort|outPort|nodeCount|edgeCount)\b"
+)
+
+
+def check_dimensional_homogeneity_and_carriers(
+    stripped_by_rel: Dict[str, str],
+    decl_records: List[Tuple[str, str, str, int, str, str, str]],
+) -> List[str]:
+    """Gate 9: Dimensional homogeneity (no W+J without dt; no energy+voltage/sheaf) & no thermo laws over GF5."""
+    findings: List[str] = []
+
+    for rel, s in sorted(stripped_by_rel.items()):
+        for ln, line in enumerate(s.splitlines(), start=1):
+            if "+" not in line and "-" not in line:
+                continue
+            has_power = bool(POWER_IDENT_RE.search(line))
+            has_energy = bool(ENERGY_IDENT_RE.search(line))
+            if has_power and has_energy and not DT_FACTOR_RE.search(line):
+                findings.append(
+                    f"{rel}:{ln}: mixed-unit additive expression combines power [W] and energy/heat [J] without `* dt` / `/ dt`"
+                )
+            if ENERGY_ALIAS_RE.search(line) and VOLTAGE_OR_SHEAF_RE.search(line):
+                if re.search(
+                    r"(?:pMain|edLHS|edRHS)\s*[+-]\s*(?:g_out|v_out|sheafInner|innerProd|sheaf_inner)"
+                    r"|(?:g_out|v_out|sheafInner|innerProd|sheaf_inner)\s*[+-]\s*(?:pMain|edLHS|edRHS)",
+                    line,
+                ):
+                    findings.append(
+                        f"{rel}:{ln}: mixed-unit additive expression combines energy (`pMain`/`edLHS`) directly with voltage/sheaf inner product"
+                    )
+
+    for rel, kind, name, ln, sig, ret, _body in decl_records:
+        if kind not in ("theorem", "lemma"):
+            continue
+        if NON_ORDERED_THERMO_NAME_RE.search(name):
+            if re.search(r"\bGF5\b", sig) or re.search(r"\bGF5\b", ret):
+                findings.append(
+                    f"{rel}:{ln}: `{name}` claims thermodynamic/passivity law over non-ordered finite field `GF5`"
+                )
+
+    return findings
+
+
+LEGACY_SMUGGLE_PAIRED_DERIVED: Dict[str, str] = {
+    "m183_second_law_active_radiative_heat_pump_minimum_work": "m183_derived_fourier_entropy_production_and_active_carnot_work",
+    "m184_kapitza_berry_second_law_carnot_work_bound": "m184_kapitza_berry_joule_derived_carnot_work_bound",
+    "spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient": "spec_3kw2_llc_derived_imag_zvs_and_thermal_budget",
+    "invented_m108_grand_hodge_simplicial_three_subspace_pythagorean_master": "m108_derived_simplicial_hodge_helmholtz_pythagorean",
+}
+
+B10_REL_PATH = "lean/FieldLean/Bridges/B10_Topology3DIcFoundry.lean"
+B10_MAX_PRIVATE_THEOREMS = 155
+PRIVATE_THEOREM_RE = re.compile(r"^[ \t]*private\s+theorem\b", re.MULTILINE)
+
+
+def check_hypothesis_smuggling_and_ir_topology(
+    stripped_by_rel: Dict[str, str],
+    decl_records: List[Tuple[str, str, str, int, str, str, str]],
+) -> List[str]:
+    """Gate 10: Reject target-inequality hypothesis smuggling & verify `lowerSpecToGraphHom` preserves graph structure."""
+    findings: List[str] = []
+
+    for rel, kind, name, ln, sig, ret, _body in decl_records:
+        if kind not in ("theorem", "lemma"):
+            continue
+        if is_refutation_return_type(ret):
+            continue
+        if SMUGGLED_THM_NAME_RE.search(name):
+            paired = LEGACY_SMUGGLE_PAIRED_DERIVED.get(name)
+            if paired is not None:
+                file_src = stripped_by_rel.get(rel, "")
+                if re.search(rf"\b(?:theorem|lemma)\s+{re.escape(paired)}\b", file_src):
+                    continue
+            for bm in SMUGGLED_HYP_BINDER_RE.finditer(sig):
+                findings.append(
+                    f"{rel}:{ln}: `{name}` smuggles target inequality/orthogonality `{bm.group(1)}` directly as a hypothesis binder"
+                )
+
+    s188_ir = stripped_by_rel.get("lean/specs/spec_m188_ir_base.lean", "")
+    if s188_ir:
+        m = re.search(
+            r"def\s+lowerSpecToGraphHom\b([\s\S]*?)(?=\n(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance|inductive|section|namespace|end\b)|$)",
+            s188_ir,
+        )
+        if m:
+            fn_body = m.group(1)
+            if "countPrimCells" in fn_body and not IR_GRAPH_STRUCT_RE.search(fn_body):
+                ln = s188_ir.count("\n", 0, m.start()) + 1
+                findings.append(
+                    f"lean/specs/spec_m188_ir_base.lean:{ln}: `lowerSpecToGraphHom` collapses spec to scalar `countPrimCells` without referencing graph structure"
+                )
+
+    return findings
+
+
+def _detect_added_lean_files(root: Path, base_ref: Optional[str] = None) -> Set[str]:
+    """Return repo-relative paths of newly added `.lean` files via git, if available."""
+    candidates: List[str] = []
+    if base_ref:
+        candidates.append(base_ref)
+    for env_key in ("BASE_SHA", "GITHUB_BASE_REF"):
+        val = os.environ.get(env_key, "").strip()
+        if val and val != "0000000000000000000000000000000000000000":
+            candidates.append(val)
+    candidates.extend(["origin/main", "HEAD~1"])
+
+    for ref in candidates:
+        try:
+            chk = subprocess.run(
+                ["git", "cat-file", "-e", f"{ref}^{{commit}}"],
+                cwd=root,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            if chk.returncode != 0:
+                continue
+            out = subprocess.check_output(
+                ["git", "diff", "--name-only", "--diff-filter=A", f"{ref}", "HEAD", "--", "lean/**/*.lean"],
+                cwd=root,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+            return {ln.strip() for ln in out.splitlines() if ln.strip()}
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return set()
+
+
+def check_private_ring_clones_and_file_size(
+    raw_by_rel: Dict[str, str],
+    stripped_by_rel: Dict[str, str],
+    added_files: Optional[Set[str]] = None,
+    max_new_file_lines: int = MAX_NEW_FILE_LINES,
+) -> List[str]:
+    """Gate 11: Reject duplicate private ring-axiom boilerplate (0 in Emergent/ & Bridges/B01..B09,B11), enforce B10 cap <= 155, and cap new `.lean` file lines."""
+    findings: List[str] = []
+
+    for rel, s in sorted(stripped_by_rel.items()):
+        if rel == B10_REL_PATH:
+            priv_thm_count = len(PRIVATE_THEOREM_RE.findall(s))
+            if priv_thm_count > B10_MAX_PRIVATE_THEOREMS:
+                findings.append(
+                    f"{rel}: {priv_thm_count} `private theorem` declarations exceed ceiling {B10_MAX_PRIVATE_THEOREMS}"
+                )
+        hits = list(PRIVATE_RING_CLONE_RE.finditer(s))
+        if not hits:
+            continue
+        strict_zero_dir = rel.startswith("lean/FieldLean/Emergent/") or (
+            rel.startswith("lean/FieldLean/Bridges/") and rel != B10_REL_PATH
+        )
+        if strict_zero_dir:
+            for m in hits:
+                ln = s.count("\n", 0, m.start()) + 1
+                findings.append(
+                    f"{rel}:{ln}: forbidden private ring-axiom clone `{m.group(1)}` (0 allowed in Emergent/ and Bridges/B01..B09,B11)"
+                )
+        else:
+            by_suffix: Counter[str] = Counter(m.group(2) for m in hits)
+            for sfx, cnt in sorted(by_suffix.items()):
+                if cnt >= 2:
+                    findings.append(
+                        f"{rel}: {cnt} duplicate private ring-axiom boilerplate theorems matching `*{sfx}`"
+                    )
+
+    if added_files:
+        for rel in sorted(added_files):
+            raw = raw_by_rel.get(rel)
+            if raw is None:
+                continue
+            line_count = len(raw.splitlines())
+            if line_count > max_new_file_lines:
+                findings.append(
+                    f"{rel}: newly added `.lean` file has {line_count} lines (exceeds MAX_NEW_FILE_LINES={max_new_file_lines})"
+                )
+
+    return findings
+
+
 def module_to_rel_path(mod: str) -> str:
     return "lean/" + mod.replace(".", "/") + ".lean"
 
@@ -866,6 +1071,7 @@ def main() -> int:
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--strict-semantic", action="store_true")
+    ap.add_argument("--base-ref", default=None, help="Git ref used by Gate 11 to detect newly added .lean files")
     args = ap.parse_args()
 
     root = Path(args.repo_root).resolve()
@@ -1066,8 +1272,12 @@ def main() -> int:
     gate6_clones = check_clone_suites(stripped_by_rel)
     gate7_continuum = check_continuum_setoid_congruences(stripped_by_rel)
     gate8_struct_laws, law_struct_count = check_structure_field_law_smuggling(stripped_by_rel, decl_records)
+    gate9_dim_carrier = check_dimensional_homogeneity_and_carriers(stripped_by_rel, decl_records)
+    gate10_smuggle_ir = check_hypothesis_smuggling_and_ir_topology(stripped_by_rel, decl_records)
+    added_lean_files = _detect_added_lean_files(root, args.base_ref)
+    gate11_ring_size = check_private_ring_clones_and_file_size(raw_by_rel, stripped_by_rel, added_lean_files)
 
-    print(f"=== FieldLean Hardened 8-Gate Verification ({len(lean_files)} .lean files) ===")
+    print(f"=== FieldLean Hardened 11-Gate Verification ({len(lean_files)} .lean files) ===")
     print(f"[Gate 1] Prohibited tokens / stray #print axioms: {len(gate1_errors)}")
     for e in gate1_errors[:15]:
         print(f"  - {e}")
@@ -1124,6 +1334,21 @@ def main() -> int:
     for g8 in gate8_struct_laws[:15]:
         print(f"  - {g8}")
 
+    print(f"[Gate 9] Dimensional Homogeneity & Non-Ordered Carrier Physics errors: {len(gate9_dim_carrier)}")
+    for g9 in gate9_dim_carrier[:15]:
+        print(f"  - {g9}")
+
+    print(f"[Gate 10] Anti-Hypothesis-Smuggling & IR Topology Preservation errors: {len(gate10_smuggle_ir)}")
+    for g10 in gate10_smuggle_ir[:15]:
+        print(f"  - {g10}")
+
+    print(
+        f"[Gate 11] Private Ring-Clone & New-File Size Ceiling errors: {len(gate11_ring_size)} "
+        f"(max_new_file_lines={MAX_NEW_FILE_LINES}, added_lean_files={len(added_lean_files)})"
+    )
+    for g11 in gate11_ring_size[:15]:
+        print(f"  - {g11}")
+
     hard_errors = (
         len(gate1_errors)
         + len(missing_witnesses)
@@ -1131,6 +1356,9 @@ def main() -> int:
         + len(gate5_hw_math)
         + len(gate7_continuum)
         + len(gate8_struct_laws)
+        + len(gate9_dim_carrier)
+        + len(gate10_smuggle_ir)
+        + len(gate11_ring_size)
     )
     semantic_errors = (
         len(isolated)
@@ -1147,6 +1375,9 @@ def main() -> int:
         + len(gate6_clones)
         + len(gate7_continuum)
         + len(gate8_struct_laws)
+        + len(gate9_dim_carrier)
+        + len(gate10_smuggle_ir)
+        + len(gate11_ring_size)
     )
 
     print(

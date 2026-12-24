@@ -10,6 +10,8 @@ structure Config where
   maxListPrint : Nat := 30
   strictAudit : Bool := false
   strictPrivateDups : Bool := false
+  strictSemanticWalls : Bool := false
+  strictGlobalArith : Bool := false
   deriving Repr
 
 partial def parseArgs (args : List String) (cfg : Config := {}) : Except String Config :=
@@ -31,10 +33,14 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     parseArgs rest { cfg with strictAudit := true }
   | "--strict-private-dups" :: rest =>
     parseArgs rest { cfg with strictPrivateDups := true }
+  | "--strict-semantic-walls" :: rest =>
+    parseArgs rest { cfg with strictSemanticWalls := true }
+  | "--strict-global-arith" :: rest =>
+    parseArgs rest { cfg with strictGlobalArith := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith]"
 
 private def isCoreStdModule (modName : Name) : Bool :=
   let root := modName.getRoot
@@ -499,9 +505,24 @@ private def getDeclModName (env : Environment) (n : Name) : String :=
     else ""
   | none => ""
 
-private def isHubOrEmergentMod (env : Environment) (n : Name) : Bool :=
+private def isClosedArithTargetMod (env : Environment) (n : Name) : Bool :=
   let mn := getDeclModName env n
-  mn == "FieldLean.All" || mn.startsWith "FieldLean.Bridges." || mn.startsWith "FieldLean.Emergent."
+  mn == "FieldLean.All" || mn.startsWith "FieldLean.Bridges." ||
+    mn.startsWith "FieldLean.Emergent." || mn.startsWith "specs."
+
+private def isLegacyDisjointWallExempt (n : Name) : Bool :=
+  let s := shortName n
+  if s.startsWith "field_lean_all_" || s.startsWith "b10_" then
+    true
+  else
+    match s.splitOn "_" with
+    | p :: _ :: _ =>
+      if p.startsWith "m" && p.length >= 2 then
+        match (p.drop 1).toNat? with
+        | some num => num >= 1 && num <= 192
+        | none => false
+      else false
+    | _ => false
 
 private def isCrossBridgeDecl (env : Environment) (n : Name) : Bool :=
   let sn := shortName n
@@ -564,6 +585,95 @@ private def isEchoedOrSymm (h c : Expr) : Bool :=
       (l1 == r2 && r1 == l2)
     | _, _ => false
 
+private partial def hasEffectiveUse (idx : Nat) (e : Expr) : Bool :=
+  match e.consumeMData with
+  | .bvar k => k == idx
+  | .proj ``And i inner =>
+    match inner.consumeMData.getAppFn, inner.consumeMData.getAppArgs with
+    | .const ``And.intro _, args =>
+      if args.size >= 2 then
+        let kept := if i == 0 then args[args.size - 2]! else args[args.size - 1]!
+        hasEffectiveUse idx kept
+      else
+        hasEffectiveUse idx inner
+    | _, _ => hasEffectiveUse idx inner
+  | .app f a =>
+    match f.consumeMData.getAppFn with
+    | .const ``And.left _ =>
+      match a.consumeMData.getAppFn, a.consumeMData.getAppArgs with
+      | .const ``And.intro _, args =>
+        if args.size >= 2 then
+          hasEffectiveUse idx args[args.size - 2]!
+        else
+          hasEffectiveUse idx a
+      | _, _ => hasEffectiveUse idx a
+    | .const ``And.right _ =>
+      match a.consumeMData.getAppFn, a.consumeMData.getAppArgs with
+      | .const ``And.intro _, args =>
+        if args.size >= 2 then
+          hasEffectiveUse idx args[args.size - 1]!
+        else
+          hasEffectiveUse idx a
+      | _, _ => hasEffectiveUse idx a
+    | _ => hasEffectiveUse idx f || hasEffectiveUse idx a
+  | .lam _ d b _ => hasEffectiveUse idx d || hasEffectiveUse (idx + 1) b
+  | .forallE _ d b _ => hasEffectiveUse idx d || hasEffectiveUse (idx + 1) b
+  | .letE _ d v b _ => hasEffectiveUse idx d || hasEffectiveUse idx v || hasEffectiveUse (idx + 1) b
+  | .proj _ _ inner => hasEffectiveUse idx inner
+  | _ => false
+
+private def collectLooseBVarsGo (e : Expr) (depth : Nat) (acc : Std.HashSet Nat) : Std.HashSet Nat :=
+  match e with
+  | .bvar idx => if idx >= depth then acc.insert (idx - depth) else acc
+  | .app f a => collectLooseBVarsGo a depth (collectLooseBVarsGo f depth acc)
+  | .lam _ d b _ => collectLooseBVarsGo b (depth + 1) (collectLooseBVarsGo d depth acc)
+  | .forallE _ d b _ => collectLooseBVarsGo b (depth + 1) (collectLooseBVarsGo d depth acc)
+  | .letE _ ty v b _ => collectLooseBVarsGo b (depth + 1) (collectLooseBVarsGo v depth (collectLooseBVarsGo ty depth acc))
+  | .mdata _ inner => collectLooseBVarsGo inner depth acc
+  | .proj _ _ inner => collectLooseBVarsGo inner depth acc
+  | _ => acc
+
+private def isDisjointConjWall (strippedTy : Expr) : Bool :=
+  let rec stripForalls : Expr → Expr
+    | .mdata _ b => stripForalls b
+    | .forallE _ _ b _ => stripForalls b
+    | .letE _ _ _ b _ => stripForalls b
+    | e => e
+  let conjs := splitAndConjuncts (stripForalls strippedTy)
+  if conjs.length < 6 then
+    false
+  else Id.run do
+    let fvSets : Array (Std.HashSet Nat) :=
+      conjs.toArray.map fun c => collectLooseBVarsGo c 0 {}
+    let mut isolated : Nat := 0
+    for i in [:fvSets.size] do
+      let s1 := fvSets[i]!
+      let mut sharesAny := false
+      for j in [:fvSets.size] do
+        if i != j then
+          let s2 := fvSets[j]!
+          if s1.toList.any s2.contains then
+            sharesAny := true
+      if !sharesAny then
+        isolated := isolated + 1
+    return isolated >= 3
+
+private def isSingleAxiomAlias (env : Environment) (n : Name) (val : Expr) : Bool :=
+  if isStructProjLike env n || isCoreFieldAliasName (shortName n) then
+    false
+  else
+    let rec stripLams : Expr → Expr
+      | .mdata _ b => stripLams b
+      | .lam _ _ b _ => stripLams b
+      | e => e
+    match (stripLams val).getAppFn with
+    | .const fn _ =>
+      let sn := shortName fn
+      fn == ``Eq.refl || fn == ``rfl ||
+      sn == "add_neg_cancel" || sn.endsWith ".add_neg_cancel" ||
+      sn == "neg_add_cancel" || sn.endsWith ".neg_add_cancel"
+    | _ => false
+
 private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Bool)
     (strippedTy val : Expr) : Bool × Bool × Bool × Bool :=
   let rec go (t v : Expr) (lctx : List Expr) (propHyps : List Expr)
@@ -572,16 +682,20 @@ private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Boo
     | .forallE _ dom tbody bi, .lam _ _ vbody _ =>
       let domS := dom.consumeMData
       let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
-      let unusedNow := hasUnused || (isPropDom && !vbody.hasLooseBVar 0)
+      let usedInStmt := tbody.hasLooseBVar 0
+      let unusedProp := isPropDom && !usedInStmt && !hasEffectiveUse 0 vbody
+      let unusedData := bi != .instImplicit && !isPropDom && !usedInStmt && !hasEffectiveUse 0 vbody
+      let unusedNow := hasUnused || unusedProp || unusedData
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
       go tbody vbody (domS :: lctx) hypsNow unusedNow true
     | .forallE _ dom tbody bi, _ =>
       let domS := dom.consumeMData
       let isPropDom := bi != .instImplicit && isPropositionExpr env lctx domS
+      let unusedData := bi != .instImplicit && !isPropDom && !tbody.hasLooseBVar 0
       let hypsBase := if isPropDom then domS :: propHyps else propHyps
       let hypsNow := hypsBase.map (·.liftLooseBVars 0 1)
-      go tbody v (domS :: lctx) hypsNow hasUnused true
+      go tbody v (domS :: lctx) hypsNow (hasUnused || unusedData) true
     | _, _ =>
       let conjs := splitAndConjuncts t
       let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
@@ -826,6 +940,8 @@ def main (args : List String) : IO UInt32 := do
   let mut echoedHyps : Array String := #[]
   let mut tautologyConjs : Array String := #[]
   let mut closedArithConjs : Array String := #[]
+  let mut singleAxiomAliases : Array String := #[]
+  let mut disjointConjWalls : Array String := #[]
   let mut byType : Std.HashMap Expr (Array Name) := {}
   let mut byTypeWithPriv : Std.HashMap Expr (Array Name) := {}
   let mut prefixCrossIn : Std.HashMap String Nat := {}
@@ -839,13 +955,16 @@ def main (args : List String) : IO UInt32 := do
     let sn := shortName n
     if !isCompilerDupNoise n then
       let tKey := stripMeta ci.type
+      if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+        disjointConjWalls := disjointConjWalls.push sn
       if let some v := ci.value? then
         let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-          checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
+          checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
         if hasClosedArith then closedArithConjs := closedArithConjs.push sn
+        if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
       byType := byType.insert tKey ((byType.getD tKey #[]).push n)
@@ -863,14 +982,17 @@ def main (args : List String) : IO UInt32 := do
         if isPropDef then
           if !isStructProjLike env n then
             let tKey := stripMeta ci.type
+            if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+              disjointConjWalls := disjointConjWalls.push sn
             if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
               pointerLedgerDecls := pointerLedgerDecls.push sn
             let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-              checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
+              checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
             if hasUnused then unusedPropHyps := unusedPropHyps.push sn
             if hasEchoed then echoedHyps := echoedHyps.push sn
             if hasTaut then tautologyConjs := tautologyConjs.push sn
             if hasClosedArith then closedArithConjs := closedArithConjs.push sn
+            if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
             byType := byType.insert tKey ((byType.getD tKey #[]).push n)
             byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
         else
@@ -881,15 +1003,18 @@ def main (args : List String) : IO UInt32 := do
     let sn := s!"[priv]{shortName n}"
     if !isCompilerDupNoise n then
       let tKey := stripMeta ci.type
+      if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+        disjointConjWalls := disjointConjWalls.push sn
       if let some v := ci.value? then
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
         let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-          checkUnusedEchoedAndTaut env (isHubOrEmergentMod env n) tKey v
+          checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
         if hasClosedArith then closedArithConjs := closedArithConjs.push sn
+        if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
       byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
 
   for (n, ci) in publicAll do
@@ -925,6 +1050,8 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"  echoedHyps                 : {echoedHyps.size}"
   IO.println s!"  tautologyConjs             : {tautologyConjs.size}"
   IO.println s!"  closedArithConjs           : {closedArithConjs.size}"
+  IO.println s!"  singleAxiomAliases         : {singleAxiomAliases.size}"
+  IO.println s!"  disjointConjWalls          : {disjointConjWalls.size}"
   IO.println s!"  duplicateTypeGroups        : {duplicateTypeGroups.size}"
   IO.println s!"  privateDuplicateTypeGroups : {privateDuplicateTypeGroups.size}"
   IO.println s!"  zeroCrossEdgePrefixes      : {zeroCrossEdgePrefixes.size}"
@@ -937,6 +1064,10 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    [tautologyConj] {nm}"
   for nm in closedArithConjs.take (min cfg.maxListPrint 15) do
     IO.println s!"    [closedArithConj] {nm}"
+  for nm in singleAxiomAliases.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [singleAxiomAlias] {nm}"
+  for nm in disjointConjWalls.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [disjointConjWall] {nm}"
   for grp in duplicateTypeGroups.take (min cfg.maxListPrint 15) do
     IO.println s!"    [dupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
   for grp in privateDuplicateTypeGroups.take (min cfg.maxListPrint 10) do
@@ -1017,6 +1148,8 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"echoed_hyps_count\": {echoedHyps.size},\n" ++
       s!"    \"tautology_conjs_count\": {tautologyConjs.size},\n" ++
       s!"    \"closed_arith_conjs_count\": {closedArithConjs.size},\n" ++
+      s!"    \"single_axiom_aliases_count\": {singleAxiomAliases.size},\n" ++
+      s!"    \"disjoint_conj_walls_count\": {disjointConjWalls.size},\n" ++
       s!"    \"duplicate_type_groups_count\": {duplicateTypeGroups.size},\n" ++
       s!"    \"private_duplicate_type_groups_count\": {privateDuplicateTypeGroups.size},\n" ++
       s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
@@ -1025,6 +1158,8 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
       s!"    \"tautology_conjs\": {jsonStrArray tautologyConjs},\n" ++
       s!"    \"closed_arith_conjs\": {jsonStrArray closedArithConjs},\n" ++
+      s!"    \"single_axiom_aliases\": {jsonStrArray singleAxiomAliases},\n" ++
+      s!"    \"disjoint_conj_walls\": {jsonStrArray disjointConjWalls},\n" ++
       s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
       s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes},\n" ++
       s!"    \"pointer_ledger_decls\": {jsonStrArray pointerLedgerDecls}\n" ++
@@ -1038,7 +1173,7 @@ def main (args : List String) : IO UInt32 := do
   if !axiomViolations.isEmpty then
     return 1
   let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !singleAxiomAliases.isEmpty || !disjointConjWalls.isEmpty || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
     IO.println "FAIL (--strict-audit): Hardened kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."
