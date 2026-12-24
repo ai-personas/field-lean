@@ -4,6 +4,26 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.6] - 2026-12-24
+
+### Added
+- **Part C — `CauchyReal` Setoid Congruences, `SetoidOrderedFieldHom` & Non-Linear FTC (`ConstructiveReal`, `ConstructiveAnalysisExp`, `ConstructiveTrig`, `ConstructiveCalculus`)**:
+  - Proved explicit `RealEquiv` congruences across all transcendental and inverse continuum operators (`realInvPos_congr`, `realCosh_congr`, `realSinh_congr`, `realTanh_congr`, `realShockleyCurrent_congr`, `realCos_congr`, `realSin_congr`, `realSinc_congr`, `realLnPos_congr`) plus computable `realTanh_bounds` (`-1 < tanh(x) < 1`).
+  - Introduced `SetoidOrderedFieldHom` with canonical rational embedding `ratToCauchyRealSetoidOrderedFieldHom` and proved non-linear uniform differentiability (`hasUniformDeriv_sq`) and quadratic Fundamental Theorem of Calculus (`ftc_constructive_sq`).
+- **Part A — Hardened 8-Gate Verifier & Default-On `--strict-audit`**:
+  - Upgraded `scripts/verify_bottom_up_zero_postulation.py` to an **8-gate** verifier adding Gate 6 (pairwise suite-clone overlap), Gate 7 (continuum `CauchyReal` congruences, homomorphisms & non-linear FTC), and Gate 8 (structure-field law-smuggling ceiling auditing all `195/195` law structures).
+  - Enabled `STRICT_AUDIT=1` by default in `lean/verify_zero_axioms.sh`, added 23 explicit `#print axioms` checks in `FrontierAxiomAudit.lean`, and hardened `FieldLean.Discovery` Pass 5 (`isPropPointerLedger` + `isCrossBridgeDecl`).
+
+### Changed
+- **Part B — Hardware/EDA & Spec Fidelity Fixes (`M188`, `M189`, `HardwareSerialization`, `Specs 01/03/12/15`)**:
+  - `M188.lean`: switched to forward-order Left-Edge track assignment (`m188_assignSortedTracksAcc`), proved pure term-mode `m188_assignLeftEdgeTracks_mem_iff`, and added vertical constraint graph (VCG) acyclicity theorems.
+  - `M189.lean`: added near-end segment capacitance `cSeg` to `RcTree` and proved exact Penfield–Rubinstein per-sink Elmore delay.
+  - `HardwareSerialization.lean` & `spec_sync_rv32i_edge_ai_biomedical_soc.lean`: enforced explicit 32-bit `wrap32` on RV32I `LUI`/`AUIPC`, coupled `ForwardPipeState` / `stepForwardPipe` EX/MEM-over-MEM/WB forwarding state machine, and `funct7` `SUB` vs `ADD` opcode discrimination.
+  - `Specs 01, 03, 15`: replaced trivial power assertions with target-bound 96% SMPS (`Spec 01`) and 97% EV ZVS-LLC (`Spec 03`) efficiency signoffs; replaced collapsed `Spec 15` 64-sink clock tree with true two-arm directional `spec15s43_DirCTree64Params` using zero-axiom `Nat`-value matching (eliminating Lean `Fin 6` `Quot.sound`/`propext` synthesis).
+- **Deduplication & Auditor Memory/Precision Fixes**:
+  - Deleted 865-line `Suite_M192_S13` clone from `Suite_M192_S33` (`M192.lean`) and 147 lines of duplicate continuum helpers in `BottomUpDerivations.lean`; cleaned `B11_CategoricalStockHub.lean` and `All.lean`.
+  - Fixed exponential DAG-unfolding OOM (`24.4 GB` -> `842 MB` peak RSS, `66s`) in `FieldLean.Discovery` via memoized `stripMetaGo` and O(1) `Expr.consumeMData`, and added De Bruijn `letEnv` tracking so strict `rfl`/hypothesis-evasion tuples are caught without falsely flagging local `let`-bound theorem projections (`FieldLean.All`: `35,586` audited constants, `247,837` edges, `0` axioms, `0` Pass-5 findings; `FieldLeanSpecs`: `20,331` constants, `93,865` edges, `0` axioms).
+
 ## [1.92.5] - 2026-12-23
 
 ### Added

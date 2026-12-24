@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.5"
-date-released: "2026-12-23"
-doi: "10.5281/zenodo.25582317"
+version: "1.92.6"
+date-released: "2026-12-24"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25582317"
@@ -82,22 +82,26 @@ abstract: >-
   network topology, photovoltaics, resistive Euclidean single-SKU Cauer synthesis, and
   whole-stream verified hardware codecs in stock Lean 4.15.0 (Init-only, zero Mathlib,
   zero axioms, zero postulated physical or transcendental laws). Organized as a single
-  deduplicated canonical 98-file Lean DAG (FieldLean.All: 35,652 hardened Pass-5
-  strict-audited constants across public + private declarations, 247,436 dependency
+  deduplicated canonical 98-file Lean DAG (FieldLean.All: 35,586 hardened Pass-5
+  strict-audited constants across public + private declarations, 247,837 dependency
   edges, 0 propext, 0 Quot.sound, 0 Classical.choice, 0 sorryAx, 0 unused/echoed Prop
   hyps, 0 tautology conjuncts, 0 duplicate type groups, 0 zero-cross-edge prefixes, 0
-  pointer-ledger declarations; 17-rule CI guard + 6-gate semantic/hardware verifier with
-  0 findings) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd, the complete
-  constructive continuum and calculus tower, sorted Left-Edge channel routing with
-  completeness, recursive RcTree Elmore moments, full-decade E12 Cauer synthesis,
-  combinational clock-period retiming, 37-instruction latched-PC RV32I pipeline with
-  dual-hazard EX/MEM-over-MEM/WB forwarding, coupled Bridges B01-B11, 3 shared IR bases +
-  15 physical hardware specs (FieldLeanSpecs: 20,413 constants, 0 axioms),
-  DiscoveredTheorems, and 22 FieldLean.Emergent modules in a text-only zero-binary
-  repository, complemented by ngspice COTS benchmark suites, a 22-axiom Python 3
-  discrete-gradient MNA simulator & GDSII/Gerber codec test suites (29 verification
-  oracles, 524 tests), and 12 interactive HTML5 Canvas labs. Directed and curated by
-  Ramesh Ganesan with proof-engineering, code, and drafting assistance from Google Gemini.
+  pointer-ledger declarations; 17-rule CI guard + 8-gate semantic/hardware/continuum
+  verifier auditing 195/195 law structures with 0 findings) unifying all 192 modules
+  (M01-M192), FieldLean.AlgebraStd, the complete constructive continuum and calculus
+  tower (with CauchyReal setoid congruences, SetoidOrderedFieldHom, computable
+  realTanh_bounds, and non-linear FTC ftc_constructive_sq), forward Left-Edge channel
+  routing with VCG acyclicity, Penfield-Rubinstein per-sink RcTree Elmore delay,
+  full-decade E12 Cauer synthesis, combinational clock-period retiming, 37-instruction
+  wrap32 latched-PC RV32I pipeline with coupled ForwardPipeState EX/MEM-over-MEM/WB
+  forwarding and funct7 SUB/ADD discrimination, coupled Bridges B01-B11, 3 shared IR
+  bases + 15 physical hardware specs (FieldLeanSpecs: 20,331 constants, 93,865 edges,
+  0 axioms), DiscoveredTheorems, and 22 FieldLean.Emergent modules in a text-only
+  zero-binary repository, complemented by ngspice COTS benchmark suites, a 22-axiom
+  Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec test suites (29
+  verification oracles, 524 tests), and 12 interactive HTML5 Canvas labs. Directed and
+  curated by Ramesh Ganesan with proof-engineering, code, and drafting assistance from
+  Google Gemini.
 keywords:
   - lean4
   - formal-verification
