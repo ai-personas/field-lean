@@ -6607,4 +6607,115 @@ theorem harmonicOscillator_eq_closedForm
   exact harmonicOscillator_ivp_unique hω hODE hClosed
     (realEquiv_symm hx_init_c) (realEquiv_symm hv_init_c) hat htb
 
+/-! ## Track 3 Bridges & Fast Paths -/
+
+/-- Exact equality bridging `ConstructiveTrig.factNat` with `ConstructiveAnalysisExp.natFact`. -/
+theorem factNat_eq_natFact : ∀ n : Nat, factNat n = natFact n
+  | 0 => rfl
+  | n + 1 => by
+    change (n + 1) * factNat n = (n + 1) * natFact n
+    rw [factNat_eq_natFact n]
+
+/-- Exact equality bridging `ConstructiveTrig.chooseN` with `ConstructiveAnalysisExp.natChoose`. -/
+theorem chooseN_eq_natChoose : ∀ (n k : Nat), chooseN n k = natChoose n k
+  | _, 0 => by cases ‹Nat› <;> rfl
+  | 0, _ + 1 => rfl
+  | n + 1, k + 1 => by
+    change chooseN n k + chooseN n (k + 1) = natChoose n k + natChoose n (k + 1)
+    rw [chooseN_eq_natChoose n k, chooseN_eq_natChoose n (k + 1)]
+
+/-- Single-integral fast path for `realLnPos` on `[1, ∞)`: avoids computing the trivial
+    `realLn (max 1 (1/x))` integral. -/
+theorem realLnPos_ge_one_eq_realLn {x : CauchyReal} (hx : RealPos x)
+    (hx1 : realOne ≤ᵣ x) : realLnPos x hx ≈ᵣ realLn x hx1 :=
+  realLnPos_eq_realLn_of_ge_one hx hx1
+
+/-- Single-integral fast path for `realLnPos` on `(0, 1]`: evaluates `-realLn (1/x)` with a
+    single Riemann integral rather than two. -/
+theorem realLnPos_le_one_eq_neg_realLn_inv {x : CauchyReal} (hx : RealPos x)
+    (hx1 : x ≤ᵣ realOne) :
+    realLnPos x hx ≈ᵣ
+      realNeg (realLn (realInvPos x hx)
+        (realLe_congr cc_realInvPos_one_eq_one (realEquiv_refl _)
+          (cc_realInvPos_antitone hx ccRealPos_one hx1))) := by
+  have hinv_ge1 : realOne ≤ᵣ realInvPos x hx :=
+    realLe_congr cc_realInvPos_one_eq_one (realEquiv_refl _)
+      (cc_realInvPos_antitone hx ccRealPos_one hx1)
+  have h_inv_eq := realLnPos_eq_realLn_of_ge_one (realInvPos_pos x hx) hinv_ge1
+  have h_rec := realLnPos_inv x hx
+  have h_neg : realNeg (realLnPos (realInvPos x hx) (realInvPos_pos x hx)) ≈ᵣ
+      realLnPos x hx :=
+    realEquiv_trans (realNeg_congr h_rec) (fun k => ⟨0, fun n _ => by
+      show ratAbs (-(-((realLnPos x hx).seq n)) - (realLnPos x hx).seq n) ≤ invSucc k
+      rw [neg_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+  exact realEquiv_trans (realEquiv_symm h_neg) (realNeg_congr h_inv_eq)
+
+/-- Unification of the duplicate exponential: `calcRealExp x ≈ᵣ realExp x` for all
+    `x : CauchyReal`. -/
+theorem calcRealExp_equiv_realExp (x : CauchyReal) :
+    calcRealExp x ≈ᵣ realExp x := fun k => by
+  let B := realBound x
+  let U := ccExpUpperNat B
+  let idxC := fun n => natMax (x.mod 0) (ccPrefixMax (fun j => x.mod (U * (2 * j + 2) - 1)) n)
+  let degC := fun n => expModulus B (2 * n + 1)
+  let idxE := fun n => realExpMonoIdx x (expLipNat B) (2 * n + 1)
+  let degE := fun n => realExpDeg B n
+  have hUpos : 0 < U := cc_expUpperNat_pos B
+  have hB0 : (0 : FieldLeanRat) ≤ fieldNatCast B := by
+    rw [cc_fieldNatCast_eq_ratNatCast]; exact ratNatCast_nonneg B
+  let N := natMax (natMax k (x.mod 0)) (x.mod (U * (2 * k + 2) - 1))
+  refine ⟨N, fun n hn => ?_⟩
+  have hn_k : k ≤ n := Nat.le_trans (Nat.le_trans (le_natMax_left k _) (le_natMax_left _ _)) hn
+  have hn_m0 : x.mod 0 ≤ n :=
+    Nat.le_trans (Nat.le_trans (le_natMax_right k _) (le_natMax_left _ _)) hn
+  have hn_mk : x.mod (U * (2 * k + 2) - 1) ≤ n :=
+    Nat.le_trans (le_natMax_right _ _) hn
+  have hn_le_2n1 : n ≤ 2 * n + 1 :=
+    Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_right n n) (Nat.le_succ _)
+  have hidxC_m0 : x.mod 0 ≤ idxC n := le_natMax_left _ _
+  have hidxC_mk : x.mod (U * (2 * k + 2) - 1) ≤ idxC n :=
+    Nat.le_trans (cc_le_prefixMax (fun j => x.mod (U * (2 * j + 2) - 1)) hn_k) (le_natMax_right _ _)
+  have hidxE_ge_n : n ≤ idxE n :=
+    Nat.le_trans hn_le_2n1 (realExpMonoIdx_ge_self x (expLipNat B) (2 * n + 1))
+  have hidxE_m0 : x.mod 0 ≤ idxE n := Nat.le_trans hn_m0 hidxE_ge_n
+  have hidxE_mk : x.mod (U * (2 * k + 2) - 1) ≤ idxE n := Nat.le_trans hn_mk hidxE_ge_n
+  have hxc : ratAbs (x.seq (idxC n)) ≤ fieldNatCast B :=
+    cc_abs_seq_le_realBound x (idxC n) hidxC_m0
+  have hxe : ratAbs (x.seq (idxE n)) ≤ fieldNatCast B :=
+    cc_abs_seq_le_realBound x (idxE n) hidxE_m0
+  have hkm : 2 * k + 1 ≤ 2 * n + 1 := Nat.succ_le_succ (Nat.mul_le_mul_left 2 hn_k)
+  have hdegC_ge : expModulus B (2 * k + 1) ≤ degC n :=
+    cc_expModulus_mono B (2 * k + 1) (2 * n + 1) hkm
+  have hdegE_ge : expModulus B (2 * k + 1) ≤ degE n :=
+    Nat.le_trans (cc_expModulus_mono B (2 * k + 1) (2 * n + 1) hkm) (realExpDeg_ge_expModulus B n)
+  have hlip : ratAbs (expTaylor (x.seq (idxC n)) (degC n) -
+      expTaylor (x.seq (idxE n)) (degC n)) ≤ invSucc (2 * k + 1) := by
+    have h1 := cc_expTaylor_lipschitz_all (x.seq (idxC n)) (x.seq (idxE n))
+      (fieldNatCast B) hB0 hxc hxe (degC n)
+    have h2 := cc_expTaylor_le_expUpperNat B (degC n)
+    have hdx : ratAbs (x.seq (idxC n) - x.seq (idxE n)) ≤ invSucc (U * (2 * k + 2) - 1) :=
+      x.cauchy (U * (2 * k + 2) - 1) (idxC n) (idxE n) hidxC_mk hidxE_mk
+    have h3 := cc_le_trans h1 (cc_mul_le_mul_nonneg_right h2 (ratAbs_nonneg _))
+    have h4 := cc_le_trans h3 (cc_mul_le_mul_nonneg_left hdx (ratNatCast_nonneg U))
+    rwa [cc_realBound_mul_invSucc_le U hUpos (2 * k + 1)] at h4
+  have htail : ratAbs (expTaylor (x.seq (idxE n)) (degC n) -
+      expTaylor (x.seq (idxE n)) (degE n)) ≤ invSucc (2 * k + 1) := by
+    have hcb := expTaylor_cauchy_bound (k := 2 * k + 1) (by rwa [cc_absF_eq_ratAbs]) hdegC_ge hdegE_ge
+    rwa [cc_absF_eq_ratAbs, cc_inv_fieldNatCast_eq_invSucc] at hcb
+  rw [realExp_seq_eq x n]
+  have htri : ratAbs (expTaylor (x.seq (idxC n)) (degC n) -
+      expTaylor (x.seq (idxE n)) (degE n)) ≤
+      ratAbs (expTaylor (x.seq (idxC n)) (degC n) - expTaylor (x.seq (idxE n)) (degC n)) +
+      ratAbs (expTaylor (x.seq (idxE n)) (degC n) - expTaylor (x.seq (idxE n)) (degE n)) := by
+    have hs : expTaylor (x.seq (idxC n)) (degC n) - expTaylor (x.seq (idxE n)) (degE n) =
+        (expTaylor (x.seq (idxC n)) (degC n) - expTaylor (x.seq (idxE n)) (degC n)) +
+        (expTaylor (x.seq (idxE n)) (degC n) - expTaylor (x.seq (idxE n)) (degE n)) := by
+      rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
+          add_assoc, ← add_assoc (-expTaylor (x.seq (idxE n)) (degC n)),
+          add_comm (-expTaylor (x.seq (idxE n)) (degC n)),
+          add_neg_cancel, zero_add]
+    rw [hs]; exact ratAbs_add_le _ _
+  have hsum := cc_le_trans htri (cc_add_le_add hlip htail)
+  rwa [invSucc_add_invSucc_eq k] at hsum
+
 end AxiomaticCircuits

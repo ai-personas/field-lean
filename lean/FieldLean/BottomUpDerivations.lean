@@ -2078,6 +2078,280 @@ theorem bottom_up_clausius_cyclic_carnot_efficiency_limit
         rw [hgap, hσ0, mul_zero, neg_zero]
       exact sub_eq_zero_iff.mp h0
 
+/-! ### Theorem 4: Microscopic Doubly-Stochastic Derivation of Second Law & Carnot Bound -/
+
+private theorem bud_realFinSum_swap : ∀ (M N : Nat) (f : Fin M → Fin N → CauchyReal),
+    bud_realFinSum M (fun i => bud_realFinSum N (fun j => f i j)) ≈ᵣ
+    bud_realFinSum N (fun j => bud_realFinSum M (fun i => f i j))
+  | 0, N, _ => by
+    induction N with
+    | zero => exact realEquiv_refl realZero
+    | succ n ih =>
+      exact realEquiv_trans (realEquiv_symm (realAdd_zero realZero))
+        (realAdd_congr (realEquiv_refl realZero) ih)
+  | m + 1, N, f => by
+    have ih := bud_realFinSum_swap m N (fun i j => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩ j)
+    have h1 := realAdd_congr (realEquiv_refl (bud_realFinSum N (fun j => f ⟨0, Nat.zero_lt_succ m⟩ j))) ih
+    have hsplit : ∀ (K : Nat) (g h : Fin K → CauchyReal),
+        realAdd (bud_realFinSum K g) (bud_realFinSum K h) ≈ᵣ
+        bud_realFinSum K (fun j => realAdd (g j) (h j)) := by
+      intro K
+      induction K with
+      | zero => intro _ _; exact realAdd_zero realZero
+      | succ k ihk =>
+        intro g h
+        have ha : realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)))
+                          (realAdd (h ⟨0, Nat.zero_lt_succ k⟩) (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) ≈ᵣ
+                  realAdd (realAdd (g ⟨0, Nat.zero_lt_succ k⟩) (h ⟨0, Nat.zero_lt_succ k⟩))
+                          (realAdd (bud_realFinSum k (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))
+                                   (bud_realFinSum k (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))) :=
+          fun q => ⟨0, fun n _ => by
+            show ratAbs (((g _).seq n + _ + ((h _).seq n + _)) - (((g _).seq n + (h _).seq n) + (_ + _))) ≤ invSucc q
+            rw [add_add_add_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
+        exact realEquiv_trans ha (realAdd_congr (realEquiv_refl _) (ihk _ _))
+    exact realEquiv_trans h1 (hsplit N _ _)
+
+private theorem bud_realRight_distrib_sub (u v w : CauchyReal) :
+    realMul (realSub u v) w ≈ᵣ realSub (realMul u w) (realMul v w) := fun k =>
+  ⟨0, fun n _ => by
+    show ratAbs ((u.seq n + -(v.seq n)) * w.seq n - (u.seq n * w.seq n + -(v.seq n * w.seq n))) ≤
+      invSucc k
+    rw [add_mul, neg_mul, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+private theorem bud_realFinSum_mul_right (c : CauchyReal) : ∀ (M : Nat) (f : Fin M → CauchyReal),
+    bud_realFinSum M (fun i => realMul (f i) c) ≈ᵣ realMul (bud_realFinSum M f) c
+  | 0, _ => fun k => ⟨0, fun n _ => by
+      show ratAbs (0 - 0 * c.seq n) ≤ invSucc k
+      rw [zero_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+  | m + 1, f =>
+    realEquiv_trans
+      (realAdd_congr (realEquiv_refl _) (bud_realFinSum_mul_right c m (fun i => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)))
+      (realEquiv_symm (realRight_distrib _ _ c))
+
+private theorem bud_realFinSum_congr : ∀ (M : Nat) (f g : Fin M → CauchyReal),
+    (∀ i : Fin M, f i ≈ᵣ g i) → bud_realFinSum M f ≈ᵣ bud_realFinSum M g
+  | 0, _, _, _ => realEquiv_refl realZero
+  | m + 1, f, g, h =>
+    realAdd_congr (h ⟨0, Nat.zero_lt_succ m⟩)
+      (bud_realFinSum_congr m (fun i => f ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+                              (fun i => g ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩)
+                              (fun i => h ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩))
+
+private theorem bud_realDiv_mul_cancel {a b : CauchyReal} (hb : RealPos b) :
+    realMul b (realMul a (realInvPos b hb)) ≈ᵣ a :=
+  realEquiv_trans (realEquiv_symm (realMul_assoc b a _))
+    (realEquiv_trans (realMul_congr (realMul_comm b a) (realEquiv_refl _))
+      (realEquiv_trans (realMul_assoc a b _)
+        (realEquiv_trans (realMul_congr (realEquiv_refl a) (realMul_invPos_cancel b hb))
+          (realMul_one a))))
+
+/-- **Microscopic Doubly-Stochastic Derivation of Non-Negative Gibbs Entropy Production &
+    Carnot Efficiency Limit** over `CauchyReal`.
+    For any finite microstate space `Fin M` with positive initial distribution `p` (`∑_j p_j ≈ᵣ 1`)
+    and any doubly-stochastic (bijective/microstate-conserving) transition matrix `T_{ij} ≥ᵣ 0`
+    (`∑_i T_{ij} ≈ᵣ 1`, `∑_j T_{ij} ≈ᵣ 1`), with evolved state `q_i := ∑_j T_{ij} p_j >ᵣ 0`:
+    1. Probability conservation: `∑_i q_i ≈ᵣ 1`;
+    2. Non-negative Gibbs entropy production `0 ≤ᵣ ΔS_Gibbs := S(q) - S(p)` is **derived** from
+       microstate conservation and concavity of `realLnPos` (`realLnPos_le_sub_one`), NOT assumed;
+    3. Chaining `σ_gen := ΔS_Gibbs` into the cyclic Carnot entropy balance
+       `Q_cold / T_cold ≈ᵣ Q_hot / T_hot + ΔS_Gibbs` yields the Carnot work bound
+       `Q_hot - Q_cold ≤ᵣ Q_hot * ((T_hot - T_cold) / T_hot)` with zero assumed `σ_gen ≥ 0`. -/
+theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
+    (M : Nat) (p : Fin M → CauchyReal) (T : Fin M → Fin M → CauchyReal)
+    (hp : ∀ j : Fin M, RealPos (p j))
+    (hp_sum : bud_realFinSum M p ≈ᵣ realOne)
+    (hT_nn : ∀ i j : Fin M, realZero ≤ᵣ T i j)
+    (hT_col : ∀ j : Fin M, bud_realFinSum M (fun i => T i j) ≈ᵣ realOne)
+    (hT_row : ∀ i : Fin M, bud_realFinSum M (fun j => T i j) ≈ᵣ realOne)
+    (hq : ∀ i : Fin M, RealPos (bud_realFinSum M (fun j => realMul (T i j) (p j))))
+    (T_hot T_cold Q_hot Q_cold : CauchyReal)
+    (hTc_pos : RealPos T_cold) (hTh_pos : RealPos T_hot)
+    (h_entropy_balance :
+      realMul Q_cold (realInvPos T_cold hTc_pos) ≈ᵣ
+        realAdd (realMul Q_hot (realInvPos T_hot hTh_pos))
+          (realSub
+            (realNeg (bud_realFinSum M (fun i =>
+              let qi := bud_realFinSum M (fun j => realMul (T i j) (p j))
+              realMul qi (realLnPos qi (hq i)))))
+            (realNeg (bud_realFinSum M (fun j =>
+              realMul (p j) (realLnPos (p j) (hp j))))))) :
+    let q := fun i : Fin M => bud_realFinSum M (fun j => realMul (T i j) (p j))
+    let S_p := realNeg (bud_realFinSum M (fun j => realMul (p j) (realLnPos (p j) (hp j))))
+    let S_q := realNeg (bud_realFinSum M (fun i => realMul (q i) (realLnPos (q i) (hq i))))
+    let ΔS := realSub S_q S_p
+    let W_net := realSub Q_hot Q_cold
+    let W_carnot := realMul Q_hot (realMul (realSub T_hot T_cold) (realInvPos T_hot hTh_pos))
+    (bud_realFinSum M q ≈ᵣ realOne) ∧
+    (realZero ≤ᵣ ΔS) ∧
+    (W_net ≤ᵣ W_carnot) := by
+  intro q S_p S_q ΔS W_net W_carnot
+  -- (1) Probability conservation: ∑_i q_i = ∑_j (∑_i T_{ij}) p_j = ∑_j p_j = 1
+  have hq_sum : bud_realFinSum M q ≈ᵣ realOne :=
+    realEquiv_trans (bud_realFinSum_swap M M (fun i j => realMul (T i j) (p j)))
+      (realEquiv_trans
+        (bud_realFinSum_congr M _ p (fun j =>
+          realEquiv_trans (bud_realFinSum_mul_right (p j) M (fun i => T i j))
+            (realEquiv_trans (realMul_congr (hT_col j) (realEquiv_refl (p j)))
+              (realOne_mul (p j)))))
+        hp_sum)
+  -- (2) Derive ΔS = ∑_i ∑_j T_{ij} p_j (-ln(q_i / p_j)) ≥ 0 from realLnPos_le_sub_one
+  let ratio := fun i j : Fin M => realMul (q i) (realInvPos (p j) (hp j))
+  let hratio := fun i j : Fin M => realMul_pos (hq i) (realInvPos_pos (p j) (hp j))
+  let lnRatio := fun i j : Fin M => realLnPos (ratio i j) (hratio i j)
+  have hpt : ∀ i j : Fin M,
+      realMul (T i j) (realSub (p j) (q i)) ≤ᵣ
+      realMul (T i j) (realMul (p j) (realNeg (lnRatio i j))) := fun i j => by
+    have hgibbs : lnRatio i j ≤ᵣ realSub (ratio i j) realOne :=
+      realLnPos_le_sub_one (ratio i j) (hratio i j)
+    have hmul_p := bud_realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp j)) hgibbs
+    have hrhs : realMul (p j) (realSub (ratio i j) realOne) ≈ᵣ realSub (q i) (p j) :=
+      realEquiv_trans (bud_realLeft_distrib_sub (p j) (ratio i j) realOne)
+        (realSub_congr (bud_realDiv_mul_cancel (hp j)) (realMul_one (p j)))
+    have hle_qp : realMul (p j) (lnRatio i j) ≤ᵣ realSub (q i) (p j) :=
+      realLe_congr (realEquiv_refl _) hrhs hmul_p
+    have hneg_le : realSub (p j) (q i) ≤ᵣ realMul (p j) (realNeg (lnRatio i j)) := by
+      have h1 := bud_realNeg_le_neg hle_qp
+      have hl : realNeg (realSub (q i) (p j)) ≈ᵣ realSub (p j) (q i) := fun k =>
+        ⟨0, fun n _ => by
+          show ratAbs (-((q i).seq n + -((p j).seq n)) - ((p j).seq n + -((q i).seq n))) ≤ invSucc k
+          rw [neg_add, neg_neg, add_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+      have hr : realNeg (realMul (p j) (lnRatio i j)) ≈ᵣ
+          realMul (p j) (realNeg (lnRatio i j)) := fun k =>
+        ⟨0, fun n _ => by
+          show ratAbs (-((p j).seq n * (lnRatio i j).seq n) -
+            (p j).seq n * -((lnRatio i j).seq n)) ≤ invSucc k
+          rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+      exact realLe_congr hl hr h1
+    exact bud_realMul_le_mul_of_nonneg_left (hT_nn i j) hneg_le
+  -- Lower bound double sum: ∑_i ∑_j T_{ij}(p_j - q_i) = ∑_j p_j - ∑_i q_i = 1 - 1 = 0
+  have hlb_zero :
+      bud_realFinSum M (fun i => bud_realFinSum M (fun j => realMul (T i j) (realSub (p j) (q i)))) ≈ᵣ
+      realZero := by
+    have hsplit_in : ∀ i : Fin M,
+        bud_realFinSum M (fun j => realMul (T i j) (realSub (p j) (q i))) ≈ᵣ
+        realSub (bud_realFinSum M (fun j => realMul (T i j) (p j)))
+                (bud_realFinSum M (fun j => realMul (T i j) (q i))) := fun i =>
+      realEquiv_trans
+        (bud_realFinSum_congr M _ _ (fun j => bud_realLeft_distrib_sub (T i j) (p j) (q i)))
+        (bud_realFinSum_sub M (fun j => realMul (T i j) (q i)) (fun j => realMul (T i j) (p j)))
+    have houter := realEquiv_trans
+      (bud_realFinSum_congr M _ _ hsplit_in)
+      (bud_realFinSum_sub M
+        (fun i => bud_realFinSum M (fun j => realMul (T i j) (q i)))
+        (fun i => bud_realFinSum M (fun j => realMul (T i j) (p j))))
+    have hTq_eq : bud_realFinSum M (fun i => bud_realFinSum M (fun j => realMul (T i j) (q i))) ≈ᵣ
+        bud_realFinSum M q :=
+      bud_realFinSum_congr M _ q (fun i =>
+        realEquiv_trans (bud_realFinSum_mul_right (q i) M (fun j => T i j))
+          (realEquiv_trans (realMul_congr (hT_row i) (realEquiv_refl (q i)))
+            (realOne_mul (q i))))
+    exact realEquiv_trans houter
+      (realEquiv_trans (realSub_congr hq_sum (realEquiv_trans hTq_eq hq_sum))
+        (bud_realSub_self realOne))
+  -- Upper double sum equals ΔS = S_q - S_p
+  have hlnRatio_eq : ∀ i j : Fin M,
+      realNeg (lnRatio i j) ≈ᵣ realSub (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)) :=
+    fun i j => by
+      have hm := realLnPos_mul (q i) (realInvPos (p j) (hp j)) (hq i) (realInvPos_pos (p j) (hp j))
+      have hi := realLnPos_inv (p j) (hp j)
+      have h1 : lnRatio i j ≈ᵣ realSub (realLnPos (q i) (hq i)) (realLnPos (p j) (hp j)) :=
+        realEquiv_trans hm (realAdd_congr (realEquiv_refl _) hi)
+      exact realEquiv_trans (realNeg_congr h1) (fun k => ⟨0, fun n _ => by
+        show ratAbs (-((realLnPos (q i) (hq i)).seq n + -((realLnPos (p j) (hp j)).seq n)) -
+          ((realLnPos (p j) (hp j)).seq n + -((realLnPos (q i) (hq i)).seq n))) ≤ invSucc k
+        rw [neg_add, neg_neg, add_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+  have hΔS_eq :
+      bud_realFinSum M (fun i => bud_realFinSum M (fun j =>
+        realMul (T i j) (realMul (p j) (realNeg (lnRatio i j))))) ≈ᵣ ΔS := by
+    have hstep1 := bud_realFinSum_congr M _ _ (fun i =>
+      bud_realFinSum_congr M _ _ (fun j =>
+        realEquiv_trans
+          (realMul_congr (realEquiv_refl (T i j))
+            (realEquiv_trans (realMul_congr (realEquiv_refl (p j)) (hlnRatio_eq i j))
+              (bud_realLeft_distrib_sub (p j) (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)))))
+          (bud_realLeft_distrib_sub (T i j)
+            (realMul (p j) (realLnPos (p j) (hp j)))
+            (realMul (p j) (realLnPos (q i) (hq i))))))
+    have hstep2 := bud_realFinSum_congr M _ _ (fun i =>
+      bud_realFinSum_sub M
+        (fun j => realMul (T i j) (realMul (p j) (realLnPos (q i) (hq i))))
+        (fun j => realMul (T i j) (realMul (p j) (realLnPos (p j) (hp j)))))
+    have hstep3 := bud_realFinSum_sub M
+      (fun i => bud_realFinSum M (fun j => realMul (T i j) (realMul (p j) (realLnPos (q i) (hq i)))))
+      (fun i => bud_realFinSum M (fun j => realMul (T i j) (realMul (p j) (realLnPos (p j) (hp j)))))
+    have hterm_p :
+        bud_realFinSum M (fun i => bud_realFinSum M (fun j =>
+          realMul (T i j) (realMul (p j) (realLnPos (p j) (hp j))))) ≈ᵣ
+        bud_realFinSum M (fun j => realMul (p j) (realLnPos (p j) (hp j))) :=
+      realEquiv_trans (bud_realFinSum_swap M M _)
+        (bud_realFinSum_congr M _ _ (fun j =>
+          realEquiv_trans (bud_realFinSum_mul_right (realMul (p j) (realLnPos (p j) (hp j))) M (fun i => T i j))
+            (realEquiv_trans (realMul_congr (hT_col j) (realEquiv_refl _))
+              (realOne_mul _))))
+    have hterm_q :
+        bud_realFinSum M (fun i => bud_realFinSum M (fun j =>
+          realMul (T i j) (realMul (p j) (realLnPos (q i) (hq i))))) ≈ᵣ
+        bud_realFinSum M (fun i => realMul (q i) (realLnPos (q i) (hq i))) :=
+      bud_realFinSum_congr M _ _ (fun i =>
+        realEquiv_trans
+          (bud_realFinSum_congr M _ _ (fun j =>
+            realEquiv_symm (realMul_assoc (T i j) (p j) (realLnPos (q i) (hq i)))))
+          (bud_realFinSum_mul_right (realLnPos (q i) (hq i)) M (fun j => realMul (T i j) (p j))))
+    have hflip : ∀ a b : CauchyReal, realSub a b ≈ᵣ realSub (realNeg b) (realNeg a) :=
+      fun a b k => ⟨0, fun n _ => by
+        show ratAbs ((a.seq n + -(b.seq n)) - (-(b.seq n) + -(-(a.seq n)))) ≤ invSucc k
+        rw [neg_neg, add_comm (-(b.seq n)), sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    exact realEquiv_trans hstep1
+      (realEquiv_trans hstep2
+        (realEquiv_trans hstep3
+          (realEquiv_trans (realSub_congr hterm_p hterm_q) (hflip _ _))))
+  have hΔS_nn : realZero ≤ᵣ ΔS :=
+    realLe_congr hlb_zero hΔS_eq
+      (bud_realFinSum_le_sum M _ _ (fun i =>
+        bud_realFinSum_le_sum M _ _ (fun j => hpt i j)))
+  -- (3) Chain derived ΔS ≥ 0 into the Carnot efficiency bound
+  have hcarnot_eq : W_carnot ≈ᵣ
+      realSub Q_hot (realMul T_cold (realMul Q_hot (realInvPos T_hot hTh_pos))) := by
+    have h1 : realMul (realSub T_hot T_cold) (realInvPos T_hot hTh_pos) ≈ᵣ
+        realSub realOne (realMul T_cold (realInvPos T_hot hTh_pos)) :=
+      realEquiv_trans
+        (bud_realRight_distrib_sub T_hot T_cold (realInvPos T_hot hTh_pos))
+        (realSub_congr (realMul_invPos_cancel T_hot hTh_pos) (realEquiv_refl _))
+    exact realEquiv_trans
+      (realMul_congr (realEquiv_refl Q_hot) h1)
+      (realEquiv_trans
+        (bud_realLeft_distrib_sub Q_hot realOne (realMul T_cold (realInvPos T_hot hTh_pos)))
+        (realSub_congr (realMul_one Q_hot)
+          (realEquiv_trans (realEquiv_symm (realMul_assoc Q_hot T_cold _))
+            (realEquiv_trans (realMul_congr (realMul_comm Q_hot T_cold) (realEquiv_refl _))
+              (realMul_assoc T_cold Q_hot _)))))
+  have hQc_eq : Q_cold ≈ᵣ
+      realAdd (realMul T_cold (realMul Q_hot (realInvPos T_hot hTh_pos)))
+              (realMul T_cold ΔS) :=
+    realEquiv_trans (realEquiv_symm (bud_realDiv_mul_cancel hTc_pos))
+      (realEquiv_trans (realMul_congr (realEquiv_refl T_cold) h_entropy_balance)
+        (realLeft_distrib T_cold _ ΔS))
+  have hgap_eq : realSub W_carnot W_net ≈ᵣ realMul T_cold ΔS := by
+    refine realEquiv_trans (realSub_congr hcarnot_eq (realSub_congr (realEquiv_refl Q_hot) hQc_eq)) ?_
+    intro k; refine ⟨0, fun n _ => ?_⟩
+    set qh := Q_hot.seq n
+    set a := T_cold.seq n * (Q_hot.seq n * (realInvPos T_hot hTh_pos).seq n)
+    set d := T_cold.seq n * ΔS.seq n
+    show ratAbs (((qh + -a) + -(qh + -(a + d))) - d) ≤ invSucc k
+    rw [neg_add, neg_neg, add_add_add_comm qh (-a) (-qh) (a + d), add_neg_cancel, zero_add,
+        ← add_assoc, neg_add_cancel, zero_add, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k
+  have hTc_dS_nn : realZero ≤ᵣ realMul T_cold ΔS :=
+    realLe_congr (fun k => ⟨0, fun n _ => by
+      show ratAbs (T_cold.seq n * 0 - 0) ≤ invSucc k
+      rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
+      (realEquiv_refl _)
+      (bud_realMul_le_mul_of_nonneg_left (bud_realLe_of_pos hTc_pos) hΔS_nn)
+  have hW_le : W_net ≤ᵣ W_carnot :=
+    bud_realLe_of_sub_nonneg (realLe_congr (realEquiv_refl _) (realEquiv_symm hgap_eq) hTc_dS_nn)
+  exact ⟨hq_sum, hΔS_nn, hW_le⟩
+
 end BottomUpWave2AnalyticThermo
 
 

@@ -2333,9 +2333,9 @@ instance instDecidableEqFieldLeanRat : DecidableEq FieldLeanRat := fun a b =>
   | isFalse hn, _ => isFalse (fun h => hn (congrArg FieldLeanRat.num h))
   | _, isFalse hd => isFalse (fun h => hd (congrArg FieldLeanRat.den h))
 
-/-- Concrete ground carrier witness exercising `m177_formOrderedField` on `FieldLeanRat` with zero axioms. -/
+/-- Concrete ground carrier witness aliasing `instOrderedFieldRat` cleanly with zero axioms. -/
 def instFormOrderedFieldRat : OrderedField FieldLeanRat :=
-  m177_formOrderedField_roundtrip FieldLeanRat
+  instOrderedFieldRat
 
 theorem field_lean_rat_formOrderedField_ground_witness :
     instFormOrderedFieldRat.toLT.lt
@@ -2344,6 +2344,54 @@ theorem field_lean_rat_formOrderedField_ground_witness :
     instFormOrderedFieldRat.toAdd.add (1 : FieldLeanRat) (2 : FieldLeanRat) =
       (3 : FieldLeanRat) :=
   ⟨instFormOrderedFieldRat.zero_lt_one, rfl⟩
+
+/-- Fast Euclidean division halving bound: for any `0 < m ≤ n`, `2 * (n % m) < n`.
+    Each Euclidean step with `m ≤ n` therefore reduces the larger argument by more than half. -/
+theorem flGcd_mod_halving {m n : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    2 * (n % m) < n := by
+  have hmod_lt : n % m < m := Nat.mod_lt n hm
+  have hdm : m * (n / m) + n % m = n := fl_nat_div_add_mod n m
+  match hq : n / m with
+  | 0 =>
+    rw [hq, Nat.mul_zero, Nat.zero_add] at hdm
+    exact False.elim (Nat.not_lt_of_ge hmn (hdm ▸ hmod_lt))
+  | 1 =>
+    rw [hq, Nat.mul_one] at hdm
+    calc 2 * (n % m)
+      _ = n % m + n % m := Nat.two_mul (n % m)
+      _ < m + n % m := Nat.add_lt_add_right hmod_lt (n % m)
+      _ = n := hdm
+  | q + 2 =>
+    have hle : m * (q + 2) ≤ n := by
+      rw [← hdm, hq]
+      exact Nat.le_add_right _ _
+    have h2m_le : 2 * m ≤ m * (q + 2) := by
+      rw [Nat.mul_comm 2 m]
+      exact Nat.mul_le_mul_left m (Nat.le_add_left 2 q)
+    calc 2 * (n % m)
+      _ < 2 * m := Nat.mul_lt_mul_of_pos_left hmod_lt (Nat.succ_pos 1)
+      _ ≤ m * (q + 2) := h2m_le
+      _ ≤ n := hle
+
+/-- Fuel-independence for `flGcdAux`: once the fuel strictly exceeds `m`, extra fuel does not
+    change the computed GCD. -/
+theorem flGcdAux_eq_of_lt_fuel : ∀ (k₁ k₂ m n : Nat), m < k₁ → m < k₂ →
+    flGcdAux k₁ m n = flGcdAux k₂ m n
+  | 0, _, _, _, h1, _ => nomatch h1
+  | _, 0, _, _, _, h2 => nomatch h2
+  | _ + 1, _ + 1, 0, _, _, _ => rfl
+  | k₁ + 1, k₂ + 1, m + 1, n, h1, h2 => by
+    have hmod_lt : n % (m + 1) < m + 1 := Nat.mod_lt n (Nat.succ_pos m)
+    exact flGcdAux_eq_of_lt_fuel k₁ k₂ (n % (m + 1)) (m + 1)
+      (Nat.lt_of_lt_of_le hmod_lt (Nat.le_of_succ_le_succ h1))
+      (Nat.lt_of_lt_of_le hmod_lt (Nat.le_of_succ_le_succ h2))
+
+/-- Exact Euclidean two-step termination bound: for `0 < m ≤ n`, after two Euclidean steps
+    the new first argument is strictly less than `n / 2` (i.e. `2 * (n % m) < n`), so fuel
+    `m + 1` always matches `flGcd m n`. -/
+theorem flGcdAux_eq_flGcd_of_gt {k m n : Nat} (hk : m < k) :
+    flGcdAux k m n = flGcd m n :=
+  flGcdAux_eq_of_lt_fuel k (m + 1) m n hk (Nat.lt_succ_self m)
 
 theorem field_lean_rat_ordered_field_nonvacuous :
     (∃ (_ : OrderedField FieldLeanRat)

@@ -4941,6 +4941,203 @@ theorem realExp_quad_rem_of_unit_abs_seq (h : CauchyReal)
   exact ord_le_trans htot
     (ord_le_trans hsq_step (ord_add_le_add_left h3_le_1 (ratAbs (h.seq n) * ratAbs (h.seq n))))
 
+/-! ## Argument-Halving Range Reduction (`ratRepeatedSq`, `ratExpFast`, `realExpFast`) -/
+
+/-- Repeated squaring `y^(2^m)` in `FieldLeanRat`, computing `2^m`-th powers in `m` multiplications. -/
+def ratRepeatedSq (y : FieldLeanRat) : Nat → FieldLeanRat
+  | 0 => y
+  | m + 1 =>
+    let z := ratRepeatedSq y m
+    z * z
+
+private theorem cae_natPow_two_eq_pow : ∀ m : Nat, natPow 2 m = 2 ^ m
+  | 0 => rfl
+  | m + 1 => by
+    change natPow 2 m * 2 = 2 ^ m * 2
+    rw [cae_natPow_two_eq_pow m]
+
+/-- Exact algebraic identity: `ratRepeatedSq y m = fieldPow y (natPow 2 m)`. -/
+theorem ratRepeatedSq_eq_fieldPow (y : FieldLeanRat) : ∀ m : Nat,
+    ratRepeatedSq y m = fieldPow y (natPow 2 m)
+  | 0 => by
+    change y = fieldPow y 1
+    exact (fieldPow_one y).symm
+  | m + 1 => by
+    change ratRepeatedSq y m * ratRepeatedSq y m = fieldPow y (natPow 2 m * 2)
+    rw [ratRepeatedSq_eq_fieldPow y m]
+    have h2 : natPow 2 m * 2 = natPow 2 m + natPow 2 m := by
+      rw [Nat.mul_comm, Nat.two_mul]
+    rw [h2, fieldPow_add]
+
+theorem ratRepeatedSq_one : ∀ m : Nat, ratRepeatedSq (1 : FieldLeanRat) m = 1
+  | 0 => rfl
+  | m + 1 => by
+    change ratRepeatedSq (1 : FieldLeanRat) m * ratRepeatedSq (1 : FieldLeanRat) m = 1
+    rw [ratRepeatedSq_one m, one_mul]
+
+theorem ratRepeatedSq_nonneg {y : FieldLeanRat} (hy : (0 : FieldLeanRat) ≤ y) :
+    ∀ m : Nat, (0 : FieldLeanRat) ≤ ratRepeatedSq y m
+  | 0 => hy
+  | m + 1 => by
+    change (0 : FieldLeanRat) ≤ ratRepeatedSq y m * ratRepeatedSq y m
+    exact mul_nonneg (ratRepeatedSq_nonneg hy m) (ratRepeatedSq_nonneg hy m)
+
+/-- Number of argument-halvings needed so `|x / 2^m| ≤ 1` whenever `|x| ≤ B`. -/
+def expHalvings (B : Nat) : Nat := natBitLen B
+
+/-- Range-reduced rational exponential: computes `(expTaylor (x / 2^halvings) deg)^(2^halvings)`
+    so large `|x|` reduces to `|x / 2^m| ≤ 1` and needs only `O(n)` Taylor terms. -/
+def ratExpFast (x : FieldLeanRat) (halvings deg : Nat) : FieldLeanRat :=
+  ratRepeatedSq (expTaylor (x / fieldNatCast (natPow 2 halvings)) deg) halvings
+
+theorem ratExpFast_zero (halvings deg : Nat) :
+    ratExpFast 0 halvings deg = 1 := by
+  unfold ratExpFast
+  have hdiv : (0 : FieldLeanRat) / fieldNatCast (natPow 2 halvings) = 0 := by
+    rw [div_eq_mul_inv, zero_mul]
+  rw [hdiv, expTaylor_zero, ratRepeatedSq_one]
+
+private theorem za_sub_add_cancel {n : Nat} (h : 0 < n) : (n - 1) + 1 = n :=
+  match n, h with | _ + 1, _ => rfl
+
+theorem ratExpFast_nonneg_of_nonneg {x : FieldLeanRat} (hx : (0 : FieldLeanRat) ≤ x)
+    (halvings deg : Nat) : (0 : FieldLeanRat) ≤ ratExpFast x halvings deg := by
+  unfold ratExpFast
+  apply ratRepeatedSq_nonneg
+  have hden_pos : (0 : FieldLeanRat) < fieldNatCast (natPow 2 halvings) := by
+    have hp := natPow_pos (Nat.succ_pos 1) halvings
+    have hsplit : natPow 2 halvings = (natPow 2 halvings - 1) + 1 :=
+      (za_sub_add_cancel hp).symm
+    rw [hsplit]
+    exact fieldNatCast_succ_pos _
+  have hx_div : (0 : FieldLeanRat) ≤ x / fieldNatCast (natPow 2 halvings) := by
+    rw [div_eq_mul_inv]
+    exact mul_nonneg hx (le_of_lt (inv_pos hden_pos))
+  exact le_of_lt (expTaylor_pos_of_nonneg hx_div deg)
+
+/-- Range-reduction guarantee: for any `|x| ≤ B`, dividing by `2^(expHalvings B)` yields `≤ 1`. -/
+theorem ratExpFast_scaled_abs_le_one {x : FieldLeanRat} {B : Nat}
+    (hx : ratAbs x ≤ ratNatCast B) :
+    ratAbs (x / fieldNatCast (natPow 2 (expHalvings B))) ≤ 1 := by
+  let m := expHalvings B
+  have hpow_pos_nat : 0 < 2 ^ m := by
+    rw [← cae_natPow_two_eq_pow m]
+    exact natPow_pos (Nat.succ_pos 1) m
+  have hpow_eq : fieldNatCast (F := FieldLeanRat) (natPow 2 m) = ratNatCast (2 ^ m) := by
+    rw [cae_natPow_two_eq_pow m]
+    exact fieldNatCast_eq_ratNatCast (2 ^ m)
+  have hpow_pos : (0 : FieldLeanRat) < ratNatCast (2 ^ m) := by
+    have hs : 2 ^ m = (2 ^ m - 1) + 1 := (za_sub_add_cancel hpow_pos_nat).symm
+    rw [hs]; exact ratNatCast_pos _
+  have hpow_ne : ratNatCast (2 ^ m) ≠ 0 := ne_of_gt hpow_pos
+  have hB_le : ratNatCast B ≤ ratNatCast (2 ^ m) :=
+    ratNatCast_le_mono (nat_le_two_pow_bitLen B)
+  rw [hpow_eq, div_eq_mul_inv, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (inv_pos hpow_pos))]
+  calc ratAbs x * inv (ratNatCast (2 ^ m))
+    _ ≤ ratNatCast B * inv (ratNatCast (2 ^ m)) :=
+        cr_mul_le_mul_of_nonneg_right hx (le_of_lt (inv_pos hpow_pos))
+    _ ≤ ratNatCast (2 ^ m) * inv (ratNatCast (2 ^ m)) :=
+        cr_mul_le_mul_of_nonneg_right hB_le (le_of_lt (inv_pos hpow_pos))
+    _ = 1 := mul_inv_cancel hpow_ne
+
+/-- Repeated squaring `y^(2^m)` on `CauchyReal`. -/
+def realRepeatedSq (y : CauchyReal) : Nat → CauchyReal
+  | 0 => y
+  | m + 1 =>
+    let z := realRepeatedSq y m
+    realMul z z
+
+theorem realRepeatedSq_congr {y₁ y₂ : CauchyReal} (hy : y₁ ≈ᵣ y₂) :
+    ∀ m : Nat, realRepeatedSq y₁ m ≈ᵣ realRepeatedSq y₂ m
+  | 0 => hy
+  | m + 1 =>
+    let ih := realRepeatedSq_congr hy m
+    realMul_congr ih ih
+
+private theorem cae_real_half_add_half (a : CauchyReal) :
+    let h := realOfRat (inv (ratNatCast 2))
+    realAdd (realMul a h) (realMul a h) ≈ᵣ a := fun k => by
+  refine ⟨0, fun n _ => ?_⟩
+  have h2_ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := by
+    change ratNatCast (1 + 1) ≠ 0
+    exact ratNatCast_ne_zero 1
+  have h2_eq : (ratNatCast 2 : FieldLeanRat) = 1 + 1 := by
+    rw [ratNatCast_succ, ratNatCast_succ, ratNatCast_zero, zero_add]
+  change ratAbs ((a.seq n * inv (ratNatCast 2) + a.seq n * inv (ratNatCast 2)) - a.seq n) ≤
+    invSucc k
+  have halg : a.seq n * inv (ratNatCast 2) + a.seq n * inv (ratNatCast 2) = a.seq n := by
+    rw [← mul_add, ← mul_one (inv (ratNatCast 2)), mul_assoc, ← mul_add]
+    rw [show inv (ratNatCast 2) + inv (ratNatCast 2) = (1 + 1) * inv (ratNatCast 2) by
+      rw [add_mul, one_mul]]
+    rw [← h2_eq, mul_inv_cancel h2_ne, mul_one]
+  rw [halg, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+/-- Algebraic scaling law for `realRepeatedSq ∘ realExp`:
+    `(exp(x / 2^m))^(2^m) ≈ᵣ exp(x)`. -/
+theorem realRepeatedSq_realExp : ∀ (m : Nat) (x : CauchyReal),
+    realRepeatedSq (realExp (realMul x (realOfRat (inv (ratNatCast (2 ^ m)))))) m ≈ᵣ realExp x
+  | 0, x => by
+    apply realExp_congr
+    have h1 : realOfRat (inv (ratNatCast (2 ^ 0))) ≈ᵣ realOne := fun k =>
+      ⟨0, fun _ _ => by
+        show ratAbs (inv (ratNatCast 1) - 1) ≤ invSucc k
+        rw [ratNatCast_one, cr_inv_one, sub_self, ratAbs_zero]
+        exact invSucc_nonneg k⟩
+    exact realEquiv_trans (realMul_congr (realEquiv_refl x) h1) (realMul_one x)
+  | m + 1, x => by
+    let h := realOfRat (inv (ratNatCast 2))
+    let xm := realMul x (realOfRat (inv (ratNatCast (2 ^ m))))
+    have hsplit : realOfRat (inv (ratNatCast (2 ^ (m + 1)))) ≈ᵣ
+        realMul (realOfRat (inv (ratNatCast (2 ^ m)))) h := fun k =>
+      ⟨0, fun _ _ => by
+        have hpm_ne : ratNatCast (2 ^ m) ≠ 0 := by
+          have hp : 0 < 2 ^ m := by
+            rw [← cae_natPow_two_eq_pow m]
+            exact natPow_pos (Nat.succ_pos 1) m
+          have hs : 2 ^ m = (2 ^ m - 1) + 1 := (za_sub_add_cancel hp).symm
+          rw [hs]; exact ratNatCast_ne_zero _
+        have h2_ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := by
+          change ratNatCast (1 + 1) ≠ 0
+          exact ratNatCast_ne_zero 1
+        show ratAbs (inv (ratNatCast (2 ^ (m + 1))) -
+          inv (ratNatCast (2 ^ m)) * inv (ratNatCast 2)) ≤ invSucc k
+        have hpow : 2 ^ (m + 1) = 2 ^ m * 2 := rfl
+        rw [hpow, ratNatCast_mul, cr_inv_mul_inv hpm_ne h2_ne, sub_self, ratAbs_zero]
+        exact invSucc_nonneg k⟩
+    have harg : realMul x (realOfRat (inv (ratNatCast (2 ^ (m + 1))))) ≈ᵣ
+        realMul xm h :=
+      realEquiv_trans (realMul_congr (realEquiv_refl x) hsplit)
+        (realEquiv_symm (realMul_assoc x _ h))
+    have hdup : realMul (realExp (realMul x h)) (realExp (realMul x h)) ≈ᵣ realExp x :=
+      realEquiv_trans (realEquiv_symm (realExp_add (realMul x h) (realMul x h)))
+        (realExp_congr (cae_real_half_add_half x))
+    have hreord : realRepeatedSq (realExp (realMul x (realOfRat (inv (ratNatCast (2 ^ (m + 1)))))))
+        (m + 1) ≈ᵣ
+        realMul (realExp (realMul x h)) (realExp (realMul x h)) := by
+      have hm_eq := realRepeatedSq_realExp m (realMul x h)
+      have hcomm : realMul x (realOfRat (inv (ratNatCast (2 ^ (m + 1))))) ≈ᵣ
+          realMul (realMul x h) (realOfRat (inv (ratNatCast (2 ^ m)))) := by
+        refine realEquiv_trans harg ?_
+        exact realEquiv_trans (realMul_assoc x _ h)
+          (realEquiv_trans (realMul_congr (realEquiv_refl x) (realMul_comm _ h))
+            (realEquiv_symm (realMul_assoc x h _)))
+      exact realMul_congr
+        (realEquiv_trans (realRepeatedSq_congr (realExp_congr hcomm) m) hm_eq)
+        (realEquiv_trans (realRepeatedSq_congr (realExp_congr hcomm) m) hm_eq)
+    exact realEquiv_trans hreord hdup
+
+/-- Range-reduced constructive real exponential: halves the argument `m = expHalvings (realBound x)`
+    times so `|x / 2^m| ≤ 1`, evaluates `realExp` on the unit ball, and squares `m` times. -/
+def realExpFast (x : CauchyReal) : CauchyReal :=
+  let m := expHalvings (realBound x)
+  realRepeatedSq (realExp (realMul x (realOfRat (inv (ratNatCast (2 ^ m)))))) m
+
+/-- Constructive equivalence `realExpFast x ≈ᵣ realExp x` proved directly via `realExp_add`. -/
+theorem realExpFast_equiv_realExp (x : CauchyReal) :
+    realExpFast x ≈ᵣ realExp x :=
+  realRepeatedSq_realExp (expHalvings (realBound x)) x
+
 end CauchyRealTranscendentals
 
 end AxiomaticCircuits

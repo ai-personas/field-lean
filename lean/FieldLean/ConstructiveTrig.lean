@@ -6683,6 +6683,200 @@ theorem realSin_add (x y : CauchyReal) :
   exact ct_le_trans (ratAbs_add_le _ _)
     (ct_le_trans (ct_add_le_add h_left h_right) (ct_twelve_invSucc16_le k))
 
+/-! ## Double-Angle Range-Folding Reduction (`cosDoubleAngle`, `sinDoubleAngle`, `ratCosFast`, `ratSinFast`)
+
+Note on shared combinatorics helpers:
+`ConstructiveTrig.lean` does not import `ConstructiveAnalysisExp.lean`, so it defines
+`factNat` and `chooseN` independently for self-contained compilation. Their exact pointwise
+equalities `factNat_eq_natFact` and `chooseN_eq_natChoose` are proved in
+`ConstructiveCalculus.lean`, which imports both modules. -/
+
+/-- Exact double-angle cosine polynomial `2c² - 1`. -/
+def cosDoubleAngle {F : Type u} [OrderedField F] (c : F) : F :=
+  2 * (c * c) - 1
+
+/-- Exact double-angle sine polynomial `2sc`. -/
+def sinDoubleAngle {F : Type u} [OrderedField F] (s c : F) : F :=
+  2 * (s * c)
+
+/-- Single double-angle step `(cos θ, sin θ) ↦ (cos 2θ, sin 2θ)`. -/
+def trigDoubleStep {F : Type u} [OrderedField F] (p : F × F) : F × F :=
+  (cosDoubleAngle p.1, sinDoubleAngle p.2 p.1)
+
+/-- Iterate `trigDoubleStep` `m` times (`θ ↦ 2^m θ`). -/
+def trigRepeatDouble {F : Type u} [OrderedField F] (p : F × F) : Nat → F × F
+  | 0 => p
+  | m + 1 => trigDoubleStep (trigRepeatDouble p m)
+
+/-- Exact polynomial factorization of the cosine double-angle error:
+    `cosDoubleAngle c₁ - cosDoubleAngle c₂ = 2 * (c₁ - c₂) * (c₁ + c₂)`. -/
+theorem cosDoubleAngle_sub_eq {F : Type u} [OrderedField F] (c₁ c₂ : F) :
+    cosDoubleAngle c₁ - cosDoubleAngle c₂ = 2 * (c₁ - c₂) * (c₁ + c₂) := by
+  unfold cosDoubleAngle
+  have h1 : (2 * (c₁ * c₁) - 1) - (2 * (c₂ * c₂) - 1) = 2 * (c₁ * c₁ - c₂ * c₂) := by
+    rw [sub_eq_add_neg (2 * (c₁ * c₁)), sub_eq_add_neg (2 * (c₂ * c₂)),
+        sub_eq_add_neg (2 * (c₁ * c₁) + -1), neg_add, neg_neg,
+        add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg, mul_sub]
+  have h2 : c₁ * c₁ - c₂ * c₂ = (c₁ - c₂) * (c₁ + c₂) := by
+    rw [sub_mul, mul_add, mul_add, mul_comm c₂ c₁,
+        sub_eq_add_neg (c₁ * c₁ + c₁ * c₂), neg_add,
+        ← add_assoc, add_assoc (c₁ * c₁), add_neg_cancel, add_zero, ← sub_eq_add_neg]
+  rw [h1, h2, mul_assoc]
+
+/-- Exact polynomial factorization of the sine double-angle error:
+    `sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂ = 2 * ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂))`. -/
+theorem sinDoubleAngle_sub_eq {F : Type u} [OrderedField F] (s₁ c₁ s₂ c₂ : F) :
+    sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂ =
+      2 * ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂)) := by
+  unfold sinDoubleAngle
+  rw [← mul_sub]
+  congr 1
+  rw [sub_mul, mul_sub,
+      sub_eq_add_neg (s₁ * c₁), sub_eq_add_neg (s₂ * c₁),
+      add_assoc, ← add_assoc (-(s₂ * c₁)), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+
+/-- Pythagorean identity is preserved identically by double-angle steps:
+    if `c² + s² = 1`, then `(cosDoubleAngle c)² + (sinDoubleAngle s c)² = 1`. -/
+theorem pythagorean_preserved_by_doubleAngle {F : Type u} [OrderedField F] {c s : F}
+    (h : c * c + s * s = 1) :
+    cosDoubleAngle c * cosDoubleAngle c + sinDoubleAngle s c * sinDoubleAngle s c = 1 := by
+  unfold cosDoubleAngle sinDoubleAngle
+  have h2 : (2 : F) = 1 + 1 := two_eq_one_add_one
+  have hsq_s : s * s = 1 - c * c := by
+    have ht := congrArg (fun t => t - c * c) h
+    dsimp only at ht
+    rwa [add_comm (c * c) (s * s), sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero,
+         ← sub_eq_add_neg] at ht
+  have hcos : (2 * (c * c) - 1) * (2 * (c * c) - 1) =
+      4 * (c * c) * (c * c) - 4 * (c * c) + 1 := by
+    rw [show (4 : F) = 2 * 2 by rw [h2]; rfl]
+    rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one]
+    rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
+    have h4 : (2 * (c * c)) * (2 * (c * c)) = (2 * 2) * (c * c) * (c * c) := by
+      rw [mul_assoc 2, mul_comm (c * c) (2 * (c * c)), ← mul_assoc (2 * (c * c)) 2,
+          mul_comm (2 * (c * c)) 2, ← mul_assoc 2 2, mul_assoc (2 * 2)]
+    have h22 : 2 * (c * c) + 2 * (c * c) = (2 * 2) * (c * c) := by
+      rw [← add_mul, ← mul_add, h2, mul_add, mul_one, mul_add, mul_one]
+    calc (2 * (c * c)) * (2 * (c * c)) + -(2 * (c * c)) + (-(2 * (c * c)) + 1)
+      _ = (2 * (c * c)) * (2 * (c * c)) + (-(2 * (c * c)) + -(2 * (c * c))) + 1 := by
+            rw [← add_assoc, ← add_assoc]
+      _ = (2 * 2) * (c * c) * (c * c) + -((2 * 2) * (c * c)) + 1 := by
+            rw [h4, ← neg_add, h22]
+      _ = (2 * 2) * (c * c) * (c * c) - (2 * 2) * (c * c) + 1 := by
+            rw [← sub_eq_add_neg]
+  have hsin : (2 * (s * c)) * (2 * (s * c)) = 4 * (c * c) - 4 * (c * c) * (c * c) := by
+    rw [show (4 : F) = 2 * 2 by rw [h2]; rfl]
+    calc (2 * (s * c)) * (2 * (s * c))
+      _ = (2 * 2) * ((s * c) * (s * c)) := by
+            rw [mul_assoc 2, mul_comm (s * c) (2 * (s * c)), ← mul_assoc (s * c) 2,
+                mul_comm (s * c) 2, ← mul_assoc 2 2]
+      _ = (2 * 2) * ((s * s) * (c * c)) := by
+            congr 1
+            rw [mul_assoc s c, mul_comm c (s * c), ← mul_assoc s c c,
+                mul_comm c c, ← mul_assoc s (s * c), mul_assoc (s * s)]
+      _ = (2 * 2) * ((1 - c * c) * (c * c)) := by rw [hsq_s]
+      _ = (2 * 2) * (c * c - (c * c) * (c * c)) := by rw [sub_mul, one_mul]
+      _ = (2 * 2) * (c * c) - (2 * 2) * (c * c) * (c * c) := by rw [mul_sub, mul_assoc]
+  rw [hcos, hsin]
+  set A : F := 4 * (c * c) * (c * c)
+  set B : F := 4 * (c * c)
+  rw [sub_eq_add_neg A B, sub_eq_add_neg B A]
+  calc A + -B + 1 + (B + -A)
+    _ = (A + -A) + (-B + B) + 1 := by
+          rw [add_assoc (A + -B) 1 (B + -A), add_comm 1 (B + -A),
+              ← add_assoc (A + -B), add_add_add_comm]
+    _ = 0 + 0 + 1 := by rw [add_neg_cancel, neg_add_cancel]
+    _ = 1 := by rw [add_zero, zero_add]
+
+/-- Concrete double-angle error bound for cosine on `FieldLeanRat`:
+    if `|c₁| ≤ M`, `|c₂| ≤ M`, and `|c₁ - c₂| ≤ ε`, then
+    `|cosDoubleAngle c₁ - cosDoubleAngle c₂| ≤ 4 * M * ε`. -/
+theorem cosDoubleAngle_abs_err {c₁ c₂ M ε : FieldLeanRat}
+    (hc₁ : ratAbs c₁ ≤ M) (hc₂ : ratAbs c₂ ≤ M) (hε : ratAbs (c₁ - c₂) ≤ ε) :
+    ratAbs (cosDoubleAngle c₁ - cosDoubleAngle c₂) ≤ 4 * M * ε := by
+  have h2_nn : (0 : FieldLeanRat) ≤ 2 := le_of_lt two_pos
+  have hM_nn : (0 : FieldLeanRat) ≤ M := ct_le_trans (ratAbs_nonneg c₁) hc₁
+  have hsum : ratAbs (c₁ + c₂) ≤ 2 * M := by
+    have ht := ct_le_trans (ratAbs_add_le c₁ c₂) (ct_add_le_add hc₁ hc₂)
+    rwa [show M + M = 2 * M by rw [ct_two_eq_one_add_one, add_mul, one_mul]] at ht
+  rw [cosDoubleAngle_sub_eq, ratAbs_mul, ratAbs_mul, ratAbs_of_nonneg h2_nn]
+  have hstep1 : ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂) ≤ ε * (2 * M) :=
+    ct_mul_le_mul hε hsum (ratAbs_nonneg _) (ct_le_trans (ratAbs_nonneg _) hε)
+  have hstep2 : 2 * (ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)) ≤ 2 * (ε * (2 * M)) :=
+    ct_mul_le_mul_nonneg_left hstep1 h2_nn
+  rw [mul_assoc]
+  calc 2 * ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)
+    _ = 2 * (ratAbs (c₁ - c₂) * ratAbs (c₁ + c₂)) := mul_assoc _ _ _
+    _ ≤ 2 * (ε * (2 * M)) := hstep2
+    _ = (2 * 2) * M * ε := by
+          rw [mul_comm ε (2 * M), ← mul_assoc 2 (2 * M), ← mul_assoc 2 2]
+    _ = 4 * M * ε := by rfl
+
+/-- Concrete double-angle error bound for sine on `FieldLeanRat`:
+    if `|c₁| ≤ M`, `|s₂| ≤ M`, `|s₁ - s₂| ≤ ε`, and `|c₁ - c₂| ≤ ε`, then
+    `|sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂| ≤ 4 * M * ε`. -/
+theorem sinDoubleAngle_abs_err {s₁ c₁ s₂ c₂ M ε : FieldLeanRat}
+    (hc₁ : ratAbs c₁ ≤ M) (hs₂ : ratAbs s₂ ≤ M)
+    (hs_err : ratAbs (s₁ - s₂) ≤ ε) (hc_err : ratAbs (c₁ - c₂) ≤ ε) :
+    ratAbs (sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂) ≤ 4 * M * ε := by
+  have h2_nn : (0 : FieldLeanRat) ≤ 2 := le_of_lt two_pos
+  have hM_nn : (0 : FieldLeanRat) ≤ M := ct_le_trans (ratAbs_nonneg c₁) hc₁
+  have hε_nn : (0 : FieldLeanRat) ≤ ε := ct_le_trans (ratAbs_nonneg _) hs_err
+  rw [sinDoubleAngle_sub_eq, ratAbs_mul, ratAbs_of_nonneg h2_nn]
+  have ht1 : ratAbs ((s₁ - s₂) * c₁) ≤ ε * M := by
+    rw [ratAbs_mul]
+    exact ct_mul_le_mul hs_err hc₁ (ratAbs_nonneg _) hM_nn
+  have ht2 : ratAbs (s₂ * (c₁ - c₂)) ≤ M * ε := by
+    rw [ratAbs_mul]
+    exact ct_mul_le_mul hs₂ hc_err (ratAbs_nonneg _) hε_nn
+  have hsum : ratAbs ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂)) ≤ 2 * M * ε := by
+    have ht := ct_le_trans (ratAbs_add_le _ _) (ct_add_le_add ht1 ht2)
+    rwa [mul_comm ε M, show M * ε + M * ε = 2 * M * ε by
+      rw [← add_mul, ct_two_eq_one_add_one, add_mul, one_mul]] at ht
+  calc 2 * ratAbs ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂))
+    _ ≤ 2 * (2 * M * ε) := ct_mul_le_mul_nonneg_left hsum h2_nn
+    _ = 4 * M * ε := by rw [← mul_assoc, ← mul_assoc]; rfl
+
+/-- Range-folded rational cosine: scales `x` down by `2^halvings`, evaluates `cosTaylor`/`sinTaylor`
+    of degree `deg`, and applies `halvings` double-angle steps. -/
+def ratCosFast (x : FieldLeanRat) (halvings deg : Nat) : FieldLeanRat :=
+  let s := x / natCastF (2 ^ halvings)
+  (trigRepeatDouble (cosTaylor s deg, sinTaylor s deg) halvings).1
+
+/-- Range-folded rational sine: scales `x` down by `2^halvings`, evaluates `cosTaylor`/`sinTaylor`
+    of degree `deg`, and applies `halvings` double-angle steps. -/
+def ratSinFast (x : FieldLeanRat) (halvings deg : Nat) : FieldLeanRat :=
+  let s := x / natCastF (2 ^ halvings)
+  (trigRepeatDouble (cosTaylor s deg, sinTaylor s deg) halvings).2
+
+private theorem trigRepeatDouble_one_zero :
+    ∀ m : Nat, trigRepeatDouble ((1 : FieldLeanRat), (0 : FieldLeanRat)) m = (1, 0)
+  | 0 => rfl
+  | m + 1 => by
+    change trigDoubleStep (trigRepeatDouble (1, 0) m) = (1, 0)
+    rw [trigRepeatDouble_one_zero m]
+    unfold trigDoubleStep cosDoubleAngle sinDoubleAngle
+    have h1 : (2 : FieldLeanRat) * (1 * 1) - 1 = 1 := by
+      rw [mul_one, mul_one, ct_two_eq_one_add_one, sub_eq_add_neg, add_assoc,
+          add_neg_cancel, add_zero]
+    have h2 : (2 : FieldLeanRat) * ((0 : FieldLeanRat) * 1) = 0 := by
+      rw [zero_mul, mul_zero]
+    rw [h1, h2]
+
+theorem ratCosFast_zero (halvings deg : Nat) :
+    ratCosFast 0 halvings deg = 1 := by
+  unfold ratCosFast
+  have hdiv : (0 : FieldLeanRat) / natCastF (2 ^ halvings) = 0 := by
+    rw [div_eq_mul_inv, zero_mul]
+  rw [hdiv, cosTaylor_zero, sinTaylor_zero, trigRepeatDouble_one_zero]
+
+theorem ratSinFast_zero (halvings deg : Nat) :
+    ratSinFast 0 halvings deg = 0 := by
+  unfold ratSinFast
+  have hdiv : (0 : FieldLeanRat) / natCastF (2 ^ halvings) = 0 := by
+    rw [div_eq_mul_inv, zero_mul]
+  rw [hdiv, cosTaylor_zero, sinTaylor_zero, trigRepeatDouble_one_zero]
+
 end AxiomaticCircuits
 
 /-! ## Zero-Axiom Verification Audits -/
