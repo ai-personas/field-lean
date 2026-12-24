@@ -4,8 +4,11 @@ type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
 version: "1.92.8"
 date-released: "2026-12-24"
-doi: "10.5281/zenodo.25278540"
+doi: "10.5281/zenodo.25614348"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25614348"
+    description: "Zenodo archival DOI for FieldLean v1.92.8"
   - type: doi
     value: "10.5281/zenodo.25591696"
     description: "Zenodo archival DOI for FieldLean v1.92.7"
@@ -45,6 +48,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25278541"
     description: "Zenodo archival DOI for FieldLean v1.76.0"
+  - type: swh
+    value: "swh:1:snp:0f3d4441ced15cf44d428327a3561161fd2df6e3"
+    description: "Software Heritage permanent archival snapshot of v1.92.8"
   - type: swh
     value: "swh:1:snp:ef7a0c6ff965dfbffaa068f2b2c2300655a8a25a"
     description: "Software Heritage permanent archival snapshot of v1.92.7"
