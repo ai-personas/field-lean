@@ -3804,14 +3804,108 @@ theorem m184_kapitza_berry_second_law_carnot_work_bound
     | inr heq => rw [← heq]; exact hlb_pos
   exact ⟨h_id, h_work_bound, h_pos_work⟩
 
+/-- **Theorem 184.10c (`m184_kapitza_berry_joule_derived_carnot_work_bound`)**:
+    **Joule-Dissipation-Derived Second-Law Carnot Work Bound for Kapitza–Berry Sub-Ambient Refrigeration**:
+    Eliminates the raw `h_sgen_nn` hypothesis of `m184_kapitza_berry_second_law_carnot_work_bound`
+    by deriving total cycle entropy production directly from non-negative Joule dissipation
+    `σ_joule = (I * I * R) / T_diss + σ_other ≥ 0` (`0 ≤ R`, `0 < T_diss`, `0 ≤ σ_other`):
+    1. `0 ≤ σ_joule`,
+    2. Exact Clausius identity `(T_amb * T_mid) * σ_joule = T_mid * W_drive - Q_cool * (T_amb - T_mid)`,
+    3. Carnot minimum external drive-work lower bound `Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive`,
+    4. Strict drive-work positivity `0 < Q_cool → 0 < W_drive`. -/
+theorem m184_kapitza_berry_joule_derived_carnot_work_bound
+    {F : Type u} [OrderedField F]
+    (T_mid T_amb T_diss Q_cool W_drive I_rms R_esr sigma_other : F)
+    (hT_mid : (0 : F) < T_mid)
+    (hsub : T_mid < T_amb)
+    (hT_diss : (0 : F) < T_diss)
+    (hR_nn : (0 : F) ≤ R_esr)
+    (hsigma_nn : (0 : F) ≤ sigma_other)
+    (h_ent_bal :
+      (Q_cool + W_drive) / T_amb - Q_cool / T_mid =
+        (sq I_rms * R_esr) / T_diss + sigma_other) :
+    let sigma_joule := (sq I_rms * R_esr) / T_diss + sigma_other
+    (0 : F) ≤ sigma_joule ∧
+    ((T_amb * T_mid) * ((Q_cool + W_drive) / T_amb - Q_cool / T_mid) =
+      T_mid * W_drive - Q_cool * (T_amb - T_mid)) ∧
+    (Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive) ∧
+    ((0 : F) < Q_cool → (0 : F) < W_drive) := by
+  have h_joule_num : (0 : F) ≤ sq I_rms * R_esr :=
+    mul_nonneg (sq_nonneg I_rms) hR_nn
+  have h_joule_nn : (0 : F) ≤ (sq I_rms * R_esr) / T_diss := by
+    rw [div_eq_mul_inv]
+    exact mul_nonneg h_joule_num ((OrderedField.le_def _ _).mpr (Or.inl (inv_pos hT_diss)))
+  have h_sigma_tot_nn : (0 : F) ≤ (sq I_rms * R_esr) / T_diss + sigma_other :=
+    add_nonneg h_joule_nn hsigma_nn
+  have h_sgen_nn : (0 : F) ≤ (Q_cool + W_drive) / T_amb - Q_cool / T_mid := by
+    rw [h_ent_bal]
+    exact h_sigma_tot_nn
+  have hbase :=
+    m184_kapitza_berry_second_law_carnot_work_bound
+      T_mid T_amb Q_cool W_drive hT_mid hsub h_sgen_nn
+  exact ⟨h_sigma_tot_nn, hbase.1, hbase.2.1, hbase.2.2⟩
+
+/-- **Theorem 184.11a (`m184_general_two_reservoir_zero_work_clausius_nogo`)**:
+    **General Two-Reservoir Zero-Work Clausius No-Go Theorem (Arbitrary `Q_cool`)**:
+    For ANY sealed sub-ambient target `0 < T_c < T_amb` interacting ONLY with the ambient room
+    `T_amb` at zero external work (`W_ext = 0`), and ANY **arbitrary unassumed** heat transfer
+    `Q_cool : F` (NOT hardcoded to Fourier conduction `-(G_cond * (T_amb - T_c))`), with
+    `dS_2 := Q_cool / T_amb - Q_cool / T_c`:
+    1. `(0 ≤ dS_2 → Q_cool ≤ 0)`: Second-Law non-negativity forbids cooling (`Q_cool > 0`),
+    2. `(0 < Q_cool → dS_2 < 0)`: any purported positive cooling strictly violates the Second Law. -/
+theorem m184_general_two_reservoir_zero_work_clausius_nogo
+    {F : Type u} [OrderedField F]
+    (T_c T_amb Q_cool : F)
+    (hTc_pos : (0 : F) < T_c)
+    (hTc_lt_Tamb : T_c < T_amb) :
+    let dS_2 : F := Q_cool / T_amb - Q_cool / T_c
+    ((0 : F) ≤ dS_2 → Q_cool ≤ 0) ∧
+    ((0 : F) < Q_cool → dS_2 < 0) := by
+  dsimp only
+  have hTamb_pos : (0 : F) < T_amb := OrderedField.lt_trans hTc_pos hTc_lt_Tamb
+  have hdT_pos : (0 : F) < T_amb - T_c := p184f_sub_pos_of_lt hTc_lt_Tamb
+  let K : F := (T_amb - T_c) / (T_c * T_amb)
+  have hK_pos : (0 : F) < K := by
+    show (0 : F) < (T_amb - T_c) / (T_c * T_amb)
+    rw [div_eq_mul_inv]
+    exact OrderedField.mul_pos hdT_pos
+      (p184f_inv_pos (OrderedField.mul_pos hTc_pos hTamb_pos))
+  have hdS_eq : Q_cool / T_amb - Q_cool / T_c = -(Q_cool * K) := by
+    rw [div_eq_mul_inv Q_cool T_amb, div_eq_mul_inv Q_cool T_c,
+        ← mul_sub Q_cool (inv T_amb) (inv T_c)]
+    have h_inv_diff : inv T_amb - inv T_c = -K := by
+      calc inv T_amb - inv T_c
+        _ = -(inv T_c - inv T_amb) := (neg_sub (inv T_c) (inv T_amb)).symm
+        _ = -K := by rw [p184f_inv_sub_inv hTc_pos hTamb_pos]
+    rw [h_inv_diff, mul_neg]
+  have h_imp_neg : (0 : F) < Q_cool → Q_cool / T_amb - Q_cool / T_c < 0 := by
+    intro hQ_pos
+    rw [hdS_eq]
+    have hpos : (0 : F) < Q_cool * K := OrderedField.mul_pos hQ_pos hK_pos
+    have hlt := OrderedField.add_lt_add_left hpos (-(Q_cool * K))
+    change -(Q_cool * K) + 0 < -(Q_cool * K) + Q_cool * K at hlt
+    rwa [add_zero, neg_add_cancel] at hlt
+  refine ⟨?_, h_imp_neg⟩
+  intro hdS_nn
+  cases OrderedField.lt_trichotomy (0 : F) Q_cool with
+  | inl hQ_pos =>
+    have hlt := h_imp_neg hQ_pos
+    cases (OrderedField.le_def _ _).mp hdS_nn with
+    | inl hgt => exact False.elim (OrderedField.lt_irrefl _ (OrderedField.lt_trans hlt hgt))
+    | inr heq => rw [← heq] at hlt; exact False.elim (OrderedField.lt_irrefl _ hlt)
+  | inr hor =>
+    cases hor with
+    | inl heq => rw [← heq]; exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
+    | inr hneg => exact (OrderedField.le_def _ _).mpr (Or.inl hneg)
+
 /-- **Theorem 184.11 (`m184_two_reservoir_zero_work_sealed_room_cooling_nogo`)**:
-    **Two-Reservoir Zero-Work Sealed-Room Sub-Ambient Cooling No-Go Theorem**:
-    For any sealed sub-ambient target `0 < T_c < T_amb` interacting ONLY with the ambient room
-    `T_amb` at zero external work (`W_ext = 0`), where cycle First Law gives
-    `Q_to_amb = Q_cool + W_ext` and two-reservoir Clausius entropy production is
-    `dS_2 := Q_to_amb / T_amb - Q_cool / T_c`:
-    `0 ≤ dS_2 → Q_cool ≤ 0` and `0 < Q_cool → dS_2 < 0` (zero-work cooling of a sub-ambient
-    sealed target is impossible with only two thermal reservoirs). -/
+    **Two-Reservoir Zero-Work Sealed-Room Conductive Witness (Backward-Compatible Special Case)**:
+    For passive Fourier conduction `Q_cool := -(G_cond * (T_amb - T_c))` with `0 ≤ G_cond`
+    between `0 < T_c < T_amb` and `Q_to_amb = Q_cool`, proves `Q_cool ≤ 0`, `0 ≤ dS_2`, and
+    strict positivity of `dS_2` (and strict negativity of `Q_cool`) when `0 < G_cond`.
+    For the general Second-Law contrapositive `(0 ≤ dS_2 → Q_cool ≤ 0) ∧ (0 < Q_cool → dS_2 < 0)`
+    holding for **arbitrary unassumed** `Q_cool : F`, see
+    `m184_general_two_reservoir_zero_work_clausius_nogo`. -/
 theorem m184_two_reservoir_zero_work_sealed_room_cooling_nogo
     {F : Type u} [OrderedField F]
     (T_c T_amb G_cond : F)

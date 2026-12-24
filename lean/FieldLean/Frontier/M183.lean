@@ -4478,6 +4478,64 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
     exact ⟨h_w_lt, h_f_lt, h_a_lt⟩
   exact ⟨h_carnot_le, h_Welec_pos, h_eq_iff, h_area_pos, h_tradeoff⟩
 
+/-- **Derived Fourier/Radiative Entropy Production & Active Carnot Work Bound** (0 axioms):
+Eliminates raw hypothesis smuggling of `hS_gen : 0 ≤ S_gen` by **deriving** irreversible entropy
+production directly from non-negative parasitic Fourier conductance `0 ≤ G_par` and non-negative
+internal dissipation `0 ≤ σ_internal`:
+`S_gen := G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + σ_internal ≥ 0`.
+From `0 < T_sky < T_cold < T_emit`, `0 < T_amb`, `0 < Q_cold`, and the First/Second-Law entropy
+balance `(W_elec + Q_cold) / T_emit = Q_cold / T_cold + S_gen`, derives:
+1. `0 ≤ S_gen` (Fourier + internal entropy production non-negativity),
+2. Carnot minimum electrical work `Q_cold * (T_emit - T_cold) / T_cold ≤ W_elec` and `0 < W_elec`,
+3. Reversible equality iff `S_gen = 0 ↔ W_elec = W_carnot`,
+4. Strictly positive required emitter area `0 < A_req Q_rad T_emit`,
+5. Strict Carnot-work vs. emitter-area trade-off for `T_cold < T1 < T2`. -/
+theorem m183_derived_fourier_entropy_production_and_active_carnot_work
+    {F : Type u} [OrderedField F]
+    (eps_win sigma_sb T_sky T_cold T_emit T_amb Q_cold W_elec G_par sigma_internal : F)
+    (h_eps : (0 : F) < eps_win)
+    (h_sigma : (0 : F) < sigma_sb)
+    (h_Tsky_pos : (0 : F) < T_sky)
+    (h_Tsky_lt_cold : T_sky < T_cold)
+    (h_Tcold_lt_emit : T_cold < T_emit)
+    (h_Tamb_pos : (0 : F) < T_amb)
+    (h_Qcold_pos : (0 : F) < Q_cold)
+    (hG_par_nn : (0 : F) ≤ G_par)
+    (h_sigma_int_nn : (0 : F) ≤ sigma_internal)
+    (h_ent_bal :
+      (W_elec + Q_cold) / T_emit =
+        Q_cold / T_cold +
+          (G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal)) :
+    let S_gen := G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal
+    let Q_rad := W_elec + Q_cold
+    let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
+    let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
+    let A_req := fun Q_r T => Q_r / flux T
+    (0 : F) ≤ S_gen ∧
+    W_carnot ≤ W_elec ∧
+    (0 : F) < W_elec ∧
+    (Q_rad / T_emit - Q_cold / T_cold = 0 ↔ W_elec = W_carnot) ∧
+    (0 : F) < A_req Q_rad T_emit ∧
+    (∀ T1 T2 : F, T_cold < T1 → T1 < T2 →
+      Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold ∧
+      flux T1 < flux T2 ∧
+      (∀ Q_r : F, (0 : F) < Q_r → A_req Q_r T2 < A_req Q_r T1)) := by
+  have h_Tcold_pos : (0 : F) < T_cold := OrderedField.lt_trans h_Tsky_pos h_Tsky_lt_cold
+  have h_denom_pos : (0 : F) < T_amb * T_cold := OrderedField.mul_pos h_Tamb_pos h_Tcold_pos
+  have h_num_nn : (0 : F) ≤ G_par * sq (T_amb - T_cold) :=
+    p183a_mul_nonneg hG_par_nn (sq_nonneg (T_amb - T_cold))
+  have h_fourier_nn : (0 : F) ≤ G_par * sq (T_amb - T_cold) / (T_amb * T_cold) := by
+    rw [div_eq_mul_inv]
+    exact p183a_mul_nonneg h_num_nn (le_of_lt (p183a_inv_pos h_denom_pos))
+  have hS_gen_nn : (0 : F) ≤ G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal :=
+    add_nonneg h_fourier_nn h_sigma_int_nn
+  have hbase :=
+    m183_second_law_active_radiative_heat_pump_minimum_work
+      eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec
+      (G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal)
+      h_eps h_sigma h_Tsky_pos h_Tsky_lt_cold h_Tcold_lt_emit h_Qcold_pos hS_gen_nn h_ent_bal
+  exact ⟨hS_gen_nn, hbase.1, hbase.2.1, hbase.2.2.1, hbase.2.2.2.1, hbase.2.2.2.2⟩
+
 end M183Wave1BottomUpRadiativeClausius
 
 end AxiomaticCircuits
