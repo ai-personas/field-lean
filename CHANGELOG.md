@@ -4,6 +4,26 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.8] - 2026-12-24
+
+### Added
+- **11-Gate Semantic/Physics/Clone Verifier & Hardened Pass-5 Kernel Auditor (Track 1: `Discovery.lean`, `verify_bottom_up_zero_postulation.py`, `verify-lean.yml`)**:
+  - Extended `FieldLean.Discovery` Pass 5 with `closedArithConjs`, `singleAxiomAliases`, `disjointConjWalls`, and module-scoped `--strict-private-dups` (with AST-accurate `And.left`/`And.right` application tracking in `hasEffectiveUse`).
+  - Upgraded `scripts/verify_bottom_up_zero_postulation.py` from 8 to **11 gates**, adding Gate 9 (dimensional homogeneity & non-ordered carrier physics), Gate 10 (anti-hypothesis-smuggling & IR topology preservation), and Gate 11 (private ring-clone ceiling & new-file size guardrail; `214/214` law structures audited, `0` hard errors, `0` semantic findings).
+- **Shared Polymorphic Algebra Hub, Constructive Range-Reduction & Microscopic 2nd Law (Tracks 2–3: `AlgebraStd`, `CanonicalEquivalence`, `RationalModel`, `ConstructiveReal`, `ConstructiveAnalysisExp`, `ConstructiveTrig`, `ConstructiveCalculus`, `BottomUpDerivations`)**:
+  - Added `AlgebraStd.SharedLemmas` hub, universe-polymorphic `SetoidOrderedFieldHom`/`OrderedFieldHom`, and 3-wave phase-action Manley–Rowe + cross-wave `All.lean` root bridges (`field_lean_all_hodge_wiegand_rc_cross_bridge`, `field_lean_all_wilkinson_maxwell_diode_cross_bridge`).
+  - Added constructive range-reduction for `exp`/`sin`/`cos`, bisection `realLnPos`, deduplicated exponential helpers, and structural induction proof of microscopic doubly-stochastic Gibbs entropy non-decrease & Carnot efficiency (`bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot`, zero axioms).
+- **Executable Hardware Compilers, General-Polygon GDSII v6.0 & 40-Instruction RV32I ISA (Track 4: `HardwareDag`, `HardwareSerialization`)**:
+  - Added executable Bellman–Ford combinational retiming solver, Euclidean single-SKU Cauer impedance synthesizer, continuous full-decade `[10, 100]` E12 coverage, general multi-vertex polygon GDSII v6.0 binary stream round-trip codec, and 40-instruction RV32I ISA (`FENCE`, `ECALL`, `EBREAK` encoding/decoding round-trips with zero `propext`/`Quot.sound`).
+
+### Changed
+- **Waves, Frontier, Bridges, Emergent & Hardware Specs Semantic Remediation (Tracks 5–10 + Lean 4.15.0 / Pass-4 / Pass-5 Reconciliation across `70` files)**:
+  - **Waves (`W01`, `W03`, `W04`, `W05a`, `W05`)**: semantic remediation for `M24`, `M73`, `M108`, `M120`, and `M130`, including upgraded `invented_m130_saf_bit_zero_stray_dipole_crosstalk` proving exact on-axis dipole stray-field cancellation and strict antiferromagnetic RKKY energy gap.
+  - **Frontier (`M178`, `M182–M185`, `M188–M189`, `M191–M192`)**: wired `CauchyReal` continuum witnesses & Josephson FTC work-energy integral (`M178`, `M182`, deduplicated against `Constructive*`), derived `S_gen` & `M184` Clausius no-go, complex Petermann exceptional-point bounds (`M185`), Kahn VCG topological sort + dogleg channel routing (`M188`), arbitrary-branching `GeneralRcTree` Penfield–Rubinstein Elmore delay (`M189`), simplicial edge-subdivision $H_1$ isomorphism (`M191`), and arbitrary-`L` Haah cubic-code commutativity (`M192`).
+  - **Bridges (`B02–B11`) & Emergent (`Lift01–10`, `LiftAll`, `Cross02–10`, `CrossAll`)**: hardened cross-domain bridges including `R`-linear Hochschild $H^2$ scaling in `B11`, purged duplicate private ring/`FinSum` clones across all 22 `Emergent` modules, verified `Cross08`/`CrossAll` dimensional homogeneity, `Cross07` contraction, `Cross02` $\mathbb{RP}^2$ CW cohomology, `Cross06` ray decomposition, and `Cross09` shield evaluation.
+  - **Hardware Specs (`lean/specs/*`)**: upgraded topology IR & STA DAG (`spec_m188_ir_base`, `spec_m189_ir_base`, zero-axiom `DecidableEq` without `Repr`), Clarke–Park $\sqrt{3}$ (`Spec 09`), true discrete PID (`Spec 11`), algebraic 8-instruction `wrap32` RV32I `BNE` FIR loop (`Spec 12`), Euler $K_5$/$K_{3,3}$ (`Spec 14`), 24-cell & cubic PTM signoff (`Spec 15`), and target-bound power/efficiency budgets (`Specs 01–03, 05`).
+  - **Full Kernel & Oracle Signoff**: `FieldLean.All`: **`36,197`** audited constants (`24,216` public, `11,981` private), **`254,543`** dependency edges, **`0`** axioms, **`0`** Pass-5 strict-audit findings; `FieldLeanSpecs`: **`20,960`** constants, **`97,312`** edges, **`0`** axioms, **`0`** Pass-5 findings; live Lean GDSII/Gerber bridge `4/4` PASS; `17`-rule static guard `98/98` clean; `11`-gate verifier `0` errors / `0` findings; `pytest` **`531/531`** PASS (`30` suites) + `36/36` built-in simulator tests.
+
 ## [1.92.7] - 2026-12-24
 
 ### Added
