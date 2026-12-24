@@ -4915,6 +4915,453 @@ theorem jjWeierstrass_stereographic_unit_circle_and_poles [DecidableEq F] :
     exact hlt
   exact ⟨J.pythagoras, ⟨h_cos2, h_sin2, h_cos_neg2, h_sin_neg2⟩, h_interior⟩
 
+/-- Projective line `ℙ¹(F)` for the `c₄ = 4` Weierstrass half-angle tangent parameterization
+    `t = 2 tan(φ / 2)`, with `infinity` representing the exact `φ = π` pole (`sin = 0, cos = -1`). -/
+inductive M24ProjLine (F : Type u)
+  | finite (t : F)
+  | infinity
+
+/-- Projective sine map extending `sinJ(t) = 4t / (4 + t²)` to `∞ ↦ 0` (`sin π = 0`). -/
+def m24ProjSin (p : M24ProjLine F) : F :=
+  match p with
+  | .finite t => (((1 + 1) + (1 + 1)) * t) / (((1 + 1) + (1 + 1)) + sq t)
+  | .infinity => 0
+
+/-- Projective cosine map extending `cosJ(t) = (4 - t²) / (4 + t²)` to `∞ ↦ -1` (`cos π = -1`). -/
+def m24ProjCos (p : M24ProjLine F) : F :=
+  match p with
+  | .finite t => (((1 + 1) + (1 + 1)) - sq t) / (((1 + 1) + (1 + 1)) + sq t)
+  | .infinity => -1
+
+/-- Exact projective half-angle tangent group addition `t₁ ⊕ t₂ = 4(t₁ + t₂) / (4 - t₁ t₂)`
+    (equivalent to `tan((φ₁+φ₂)/2) = (u₁+u₂)/(1-u₁u₂)` under `t = 2u`), sending the pole
+    `4 - t₁ t₂ = 0` to `infinity` (`φ₁ + φ₂ = π`). -/
+def m24ProjAdd [DecidableEq F] (p₁ p₂ : M24ProjLine F) : M24ProjLine F :=
+  let c4 : F := (1 + 1) + (1 + 1)
+  match p₁, p₂ with
+  | .finite t₁, .finite t₂ =>
+    if c4 - t₁ * t₂ = 0 then .infinity
+    else .finite ((c4 * (t₁ + t₂)) / (c4 - t₁ * t₂))
+  | .finite t₁, .infinity =>
+    if t₁ = 0 then .infinity else .finite ((-c4) / t₁)
+  | .infinity, .finite t₂ =>
+    if t₂ = 0 then .infinity else .finite ((-c4) / t₂)
+  | .infinity, .infinity => .finite 0
+
+private theorem m24_proj_pyth (t : F) :
+    sq (m24ProjSin (.finite t)) + sq (m24ProjCos (.finite t)) = 1 := by
+  dsimp only [m24ProjSin, m24ProjCos]
+  let c4 : F := (1 + 1) + (1 + 1)
+  let D : F := c4 + sq t
+  have hD_ne : D ≠ 0 := ne_of_gt (jj_wrat_denom_pos t)
+  have hDD_ne : D * D ≠ 0 := mul_ne_zero hD_ne hD_ne
+  apply eq_of_mul_right_cancel hDD_ne
+  have h_sq_div : ∀ a : F, sq (a / D) * (D * D) = sq a := fun a => by
+    unfold sq
+    calc ((a / D) * (a / D)) * (D * D)
+      _ = ((a / D) * D) * ((a / D) * D) := mul_mul_mul_comm _ _ _ _
+      _ = a * a := by rw [div_mul_cancel a hD_ne]
+  rw [add_mul, h_sq_div (c4 * t), h_sq_div (c4 - sq t), one_mul]
+  let x : F := sq t
+  have h_c4_sq : sq (c4 * t) = ((c4 * x) + (c4 * x)) + ((c4 * x) + (c4 * x)) := by
+    unfold sq
+    calc (c4 * t) * (c4 * t)
+      _ = (c4 * c4) * (t * t) := mul_mul_mul_comm c4 t c4 t
+      _ = c4 * (c4 * (t * t)) := mul_assoc c4 c4 (t * t)
+      _ = ((1 + 1) + (1 + 1)) * (c4 * (t * t)) := rfl
+      _ = (1 + 1) * (c4 * (t * t)) + (1 + 1) * (c4 * (t * t)) := add_mul _ _ _
+      _ = ((c4 * (t * t)) + (c4 * (t * t))) + ((c4 * (t * t)) + (c4 * (t * t))) := by
+          rw [add_mul 1 1, one_mul]
+  rw [h_c4_sq]
+  show ((c4 * x + c4 * x) + (c4 * x + c4 * x)) + (c4 - x) * (c4 - x) = (c4 + x) * (c4 + x)
+  have h_el : (c4 - x) * (c4 - x) = (c4 * c4 - c4 * x) - (c4 * x - x * x) := by
+    rw [mul_sub, sub_mul, sub_mul, mul_comm x c4]
+  have h_er : (c4 + x) * (c4 + x) = (c4 * c4 + c4 * x) + (c4 * x + x * x) := by
+    rw [add_mul c4 x (c4 + x), mul_add c4 c4 x, mul_add x c4 x, mul_comm x c4]
+  rw [h_el, h_er]
+  let A := c4 * c4
+  let B := c4 * x
+  let C := x * x
+  show ((B + B) + (B + B)) + ((A - B) - (B - C)) = (A + B) + (B + C)
+  calc ((B + B) + (B + B)) + ((A - B) - (B - C))
+    _ = (B + B) + ((B + B) + ((A - B) + (-(B - C)))) := by
+        rw [add_assoc, sub_eq_add_neg (A - B) (B - C)]
+    _ = (B + B) + (((B + B) + (-(B - C))) + (A - B)) := by
+        rw [add_comm (A - B) (-(B - C)), ← add_assoc (B + B) (-(B - C)) (A - B)]
+    _ = (B + B) + ((A - B) + ((B + B) - (B - C))) := by
+        rw [← sub_eq_add_neg (B + B) (B - C), add_comm ((B + B) - (B - C)) (A - B)]
+    _ = ((B + B) + (A - B)) + ((B + B) - (B - C)) := (add_assoc _ _ _).symm
+    _ = (A + B) + (B + C) := by
+        have h1 : (B + B) + (A - B) = A + B := by
+          rw [add_comm (B + B), ← add_assoc (A - B) B B, sub_add_cancel]
+        have h2 : (B + B) - (B - C) = B + C := by
+          rw [sub_eq_add_neg, neg_sub, add_assoc, sub_eq_add_neg,
+              add_comm C (-B), ← add_assoc B (-B) C, add_neg_cancel, zero_add]
+        rw [h1, h2]
+
+private theorem m24_proj_add_finite_aux
+    (t₁ t₂ : F) (h_den : (((1 : F) + 1) + (1 + 1)) - t₁ * t₂ ≠ 0) :
+    let c4 : F := (1 + 1) + (1 + 1)
+    let t₁₂ : F := (c4 * (t₁ + t₂)) / (c4 - t₁ * t₂)
+    m24ProjSin (.finite t₁₂) =
+      m24ProjSin (.finite t₁) * m24ProjCos (.finite t₂) +
+      m24ProjCos (.finite t₁) * m24ProjSin (.finite t₂) ∧
+    m24ProjCos (.finite t₁₂) =
+      m24ProjCos (.finite t₁) * m24ProjCos (.finite t₂) -
+      m24ProjSin (.finite t₁) * m24ProjSin (.finite t₂) := by
+  dsimp only [m24ProjSin, m24ProjCos]
+  let c4 : F := (1 + 1) + (1 + 1)
+  let N : F := c4 * (t₁ + t₂)
+  let K : F := c4 - t₁ * t₂
+  let D₁ : F := c4 + sq t₁
+  let D₂ : F := c4 + sq t₂
+  have hD₁_ne : D₁ ≠ 0 := ne_of_gt (jj_wrat_denom_pos t₁)
+  have hD₂_ne : D₂ ≠ 0 := ne_of_gt (jj_wrat_denom_pos t₂)
+  have hD₁₂_ne : D₁ * D₂ ≠ 0 := mul_ne_zero hD₁_ne hD₂_ne
+  have hK_ne : K ≠ 0 := h_den
+  have h_c4_pos : (0 : F) < c4 :=
+    add_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+            (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+  have h_c4_ne : c4 ≠ 0 := ne_of_gt h_c4_pos
+  have h_sq_K : sq K = c4 * c4 - (c4 * (t₁ * t₂) + c4 * (t₁ * t₂)) + sq t₁ * sq t₂ := by
+    unfold sq K
+    calc (c4 - t₁ * t₂) * (c4 - t₁ * t₂)
+      _ = (c4 - t₁ * t₂) * c4 - (c4 - t₁ * t₂) * (t₁ * t₂) := mul_sub _ _ _
+      _ = (c4 * c4 - c4 * (t₁ * t₂)) - (c4 * (t₁ * t₂) - (t₁ * t₁) * (t₂ * t₂)) := by
+          rw [sub_mul, sub_mul, mul_comm (t₁ * t₂) c4, mul_mul_mul_comm t₁ t₂ t₁ t₂]
+      _ = (c4 * c4 - (c4 * (t₁ * t₂) + c4 * (t₁ * t₂))) + (t₁ * t₁) * (t₂ * t₂) := by
+          rw [sub_eq_add_neg (c4 * c4 - c4 * (t₁ * t₂)), neg_sub,
+              sub_eq_add_neg (c4 * c4), sub_eq_add_neg ((t₁ * t₁) * (t₂ * t₂)),
+              add_comm ((t₁ * t₁) * (t₂ * t₂)), ← add_assoc,
+              add_assoc (c4 * c4), ← neg_add, ← sub_eq_add_neg]
+  have h_sq_N : sq N = c4 * (c4 * (sq t₁ + (t₁ * t₂ + t₁ * t₂) + sq t₂)) := by
+    unfold sq N
+    calc (c4 * (t₁ + t₂)) * (c4 * (t₁ + t₂))
+      _ = (c4 * c4) * ((t₁ + t₂) * (t₁ + t₂)) := mul_mul_mul_comm c4 (t₁ + t₂) c4 (t₁ + t₂)
+      _ = c4 * (c4 * ((t₁ + t₂) * (t₁ + t₂))) := mul_assoc c4 c4 _
+      _ = c4 * (c4 * (t₁ * t₁ + (t₁ * t₂ + t₁ * t₂) + t₂ * t₂)) := by
+          have hsq : (t₁ + t₂) * (t₁ + t₂) = t₁ * t₁ + (t₁ * t₂ + t₁ * t₂) + t₂ * t₂ := by
+            rw [mul_add, add_mul, add_mul, mul_comm t₂ t₁,
+                add_assoc (t₁ * t₁) (t₁ * t₂) (t₁ * t₂ + t₂ * t₂),
+                ← add_assoc (t₁ * t₂) (t₁ * t₂) (t₂ * t₂),
+                ← add_assoc (t₁ * t₁) (t₁ * t₂ + t₁ * t₂) (t₂ * t₂)]
+          rw [hsq]
+  have h_key_denom : c4 * sq K + sq N = c4 * (D₁ * D₂) := by
+    rw [h_sq_K, h_sq_N, ← mul_add c4]
+    congr 1
+    have h_rhs : D₁ * D₂ = c4 * c4 + c4 * sq t₂ + c4 * sq t₁ + sq t₁ * sq t₂ := by
+      show (c4 + sq t₁) * (c4 + sq t₂) = _
+      rw [add_mul c4 (sq t₁) (c4 + sq t₂), mul_add c4 c4 (sq t₂), mul_add (sq t₁) c4 (sq t₂),
+          mul_comm (sq t₁) c4, ← add_assoc (c4 * c4 + c4 * sq t₂) (c4 * sq t₁) (sq t₁ * sq t₂)]
+    rw [h_rhs,
+        mul_add c4 (sq t₁ + (t₁ * t₂ + t₁ * t₂)) (sq t₂),
+        mul_add c4 (sq t₁) (t₁ * t₂ + t₁ * t₂),
+        mul_add c4 (t₁ * t₂) (t₁ * t₂)]
+    let A := c4 * c4
+    let B := c4 * (t₁ * t₂) + c4 * (t₁ * t₂)
+    let C := sq t₁ * sq t₂
+    let X := c4 * sq t₁
+    let Y := c4 * sq t₂
+    show (A - B + C) + ((X + B) + Y) = A + Y + X + C
+    calc (A - B + C) + ((X + B) + Y)
+      _ = (A - B) + B + (C + (X + Y)) := by
+          rw [add_comm X B, add_assoc B X Y,
+              add_add_add_comm (A - B) C B (X + Y)]
+      _ = A + (Y + X + C) := by
+          rw [sub_add_cancel A B, add_comm C (X + Y), add_comm X Y]
+      _ = A + Y + X + C := by
+          rw [← add_assoc A (Y + X) C, ← add_assoc A Y X]
+  have h_denom_clear : (c4 + sq (N / K)) * sq K = c4 * (D₁ * D₂) := by
+    have h_sq_div : sq (N / K) * sq K = sq N := by
+      unfold sq
+      calc ((N / K) * (N / K)) * (K * K)
+        _ = ((N / K) * K) * ((N / K) * K) := mul_mul_mul_comm _ _ _ _
+        _ = N * N := by rw [div_mul_cancel N hK_ne]
+    rw [add_mul, h_sq_div, h_key_denom]
+  have h_dt_ne : c4 + sq (N / K) ≠ 0 := ne_of_gt (jj_wrat_denom_pos (N / K))
+  have h_c4D_ne : c4 * (D₁ * D₂) ≠ 0 := mul_ne_zero h_c4_ne hD₁₂_ne
+  constructor
+  · have h_lhs_eq : (c4 * (N / K)) / (c4 + sq (N / K)) = (N * K) / (D₁ * D₂) := by
+      apply eq_of_mul_right_cancel hD₁₂_ne
+      rw [div_mul_cancel _ hD₁₂_ne]
+      apply eq_of_mul_right_cancel h_c4_ne
+      rw [mul_assoc ((c4 * (N / K)) / (c4 + sq (N / K))) (D₁ * D₂) c4,
+          mul_comm (D₁ * D₂) c4, ← h_denom_clear,
+          ← mul_assoc ((c4 * (N / K)) / (c4 + sq (N / K))) (c4 + sq (N / K)) (sq K),
+          div_mul_cancel _ h_dt_ne]
+      unfold sq
+      calc (c4 * (N / K)) * (K * K)
+        _ = c4 * (((N / K) * K) * K) := by rw [mul_assoc, ← mul_assoc (N / K) K K]
+        _ = c4 * (N * K) := by rw [div_mul_cancel N hK_ne]
+        _ = (N * K) * c4 := mul_comm c4 (N * K)
+    rw [h_lhs_eq]
+    apply eq_of_mul_right_cancel hD₁₂_ne
+    rw [div_mul_cancel _ hD₁₂_ne, add_mul]
+    have h_t1 : ((c4 * t₁) / D₁ * ((c4 - sq t₂) / D₂)) * (D₁ * D₂) =
+        (c4 * t₁) * (c4 - sq t₂) := by
+      calc ((c4 * t₁) / D₁ * ((c4 - sq t₂) / D₂)) * (D₁ * D₂)
+        _ = (((c4 * t₁) / D₁) * D₁) * (((c4 - sq t₂) / D₂) * D₂) := mul_mul_mul_comm _ _ _ _
+        _ = (c4 * t₁) * (c4 - sq t₂) := by rw [div_mul_cancel _ hD₁_ne, div_mul_cancel _ hD₂_ne]
+    have h_t2 : ((c4 - sq t₁) / D₁ * ((c4 * t₂) / D₂)) * (D₁ * D₂) =
+        (c4 - sq t₁) * (c4 * t₂) := by
+      calc ((c4 - sq t₁) / D₁ * ((c4 * t₂) / D₂)) * (D₁ * D₂)
+        _ = (((c4 - sq t₁) / D₁) * D₁) * (((c4 * t₂) / D₂) * D₂) := mul_mul_mul_comm _ _ _ _
+        _ = (c4 - sq t₁) * (c4 * t₂) := by rw [div_mul_cancel _ hD₁_ne, div_mul_cancel _ hD₂_ne]
+    rw [h_t1, h_t2]
+    show (c4 * (t₁ + t₂)) * (c4 - t₁ * t₂) =
+      (c4 * t₁) * (c4 - sq t₂) + (c4 - sq t₁) * (c4 * t₂)
+    calc (c4 * (t₁ + t₂)) * (c4 - t₁ * t₂)
+      _ = c4 * ((t₁ + t₂) * (c4 - t₁ * t₂)) := mul_assoc c4 _ _
+      _ = c4 * ((t₁ * (c4 - t₁ * t₂)) + (t₂ * (c4 - t₁ * t₂))) := by rw [add_mul t₁ t₂ (c4 - t₁ * t₂)]
+      _ = c4 * ((t₁ * c4 - t₁ * (t₁ * t₂)) + (t₂ * c4 - t₂ * (t₁ * t₂))) := by
+          rw [mul_sub, mul_sub]
+      _ = c4 * ((t₁ * c4 - (t₁ * t₁) * t₂) + (t₂ * c4 - t₁ * (t₂ * t₂))) := by
+          rw [← mul_assoc t₁ t₁ t₂, ← mul_assoc t₂ t₁ t₂, mul_comm t₂ t₁, mul_assoc t₁ t₂ t₂]
+      _ = c4 * ((t₁ * c4 - t₁ * sq t₂) + (t₂ * c4 - sq t₁ * t₂)) := by
+          unfold sq
+          rw [sub_add_sub_comm (t₁ * c4) (t₁ * t₁ * t₂) (t₂ * c4) (t₁ * (t₂ * t₂)),
+              add_comm (t₁ * t₁ * t₂) (t₁ * (t₂ * t₂)),
+              ← sub_add_sub_comm (t₁ * c4) (t₁ * (t₂ * t₂)) (t₂ * c4) (t₁ * t₁ * t₂)]
+      _ = c4 * (t₁ * (c4 - sq t₂) + (c4 - sq t₁) * t₂) := by
+          rw [← mul_sub t₁ c4 (sq t₂), mul_comm t₂ c4, ← sub_mul c4 (sq t₁) t₂]
+      _ = (c4 * t₁) * (c4 - sq t₂) + (c4 - sq t₁) * (c4 * t₂) := by
+          rw [mul_add, ← mul_assoc c4 t₁ (c4 - sq t₂),
+              ← mul_assoc c4 (c4 - sq t₁) t₂, mul_comm c4 (c4 - sq t₁),
+              mul_assoc (c4 - sq t₁) c4 t₂]
+  · have h_lhs_eq : (c4 - sq (N / K)) / (c4 + sq (N / K)) = (c4 * sq K - sq N) / (c4 * (D₁ * D₂)) := by
+      apply eq_of_mul_right_cancel h_c4D_ne
+      rw [div_mul_cancel _ h_c4D_ne, ← h_denom_clear,
+          ← mul_assoc ((c4 - sq (N / K)) / (c4 + sq (N / K))) (c4 + sq (N / K)) (sq K),
+          div_mul_cancel _ h_dt_ne, sub_mul]
+      have h_sq_div : sq (N / K) * sq K = sq N := by
+        unfold sq
+        calc ((N / K) * (N / K)) * (K * K)
+          _ = ((N / K) * K) * ((N / K) * K) := mul_mul_mul_comm _ _ _ _
+          _ = N * N := by rw [div_mul_cancel N hK_ne]
+      rw [h_sq_div]
+    rw [h_lhs_eq]
+    apply eq_of_mul_right_cancel hD₁₂_ne
+    have h_rhs_clear :
+        ((c4 - sq t₁) / D₁ * ((c4 - sq t₂) / D₂) - (c4 * t₁) / D₁ * ((c4 * t₂) / D₂)) * (D₁ * D₂) =
+        (c4 - sq t₁) * (c4 - sq t₂) - (c4 * t₁) * (c4 * t₂) := by
+      rw [sub_mul]
+      have h_t1 : ((c4 - sq t₁) / D₁ * ((c4 - sq t₂) / D₂)) * (D₁ * D₂) =
+          (c4 - sq t₁) * (c4 - sq t₂) := by
+        calc ((c4 - sq t₁) / D₁ * ((c4 - sq t₂) / D₂)) * (D₁ * D₂)
+          _ = (((c4 - sq t₁) / D₁) * D₁) * (((c4 - sq t₂) / D₂) * D₂) := mul_mul_mul_comm _ _ _ _
+          _ = (c4 - sq t₁) * (c4 - sq t₂) := by rw [div_mul_cancel _ hD₁_ne, div_mul_cancel _ hD₂_ne]
+      have h_t2 : ((c4 * t₁) / D₁ * ((c4 * t₂) / D₂)) * (D₁ * D₂) =
+          (c4 * t₁) * (c4 * t₂) := by
+        calc ((c4 * t₁) / D₁ * ((c4 * t₂) / D₂)) * (D₁ * D₂)
+          _ = (((c4 * t₁) / D₁) * D₁) * (((c4 * t₂) / D₂) * D₂) := mul_mul_mul_comm _ _ _ _
+          _ = (c4 * t₁) * (c4 * t₂) := by rw [div_mul_cancel _ hD₁_ne, div_mul_cancel _ hD₂_ne]
+      rw [h_t1, h_t2]
+    rw [h_rhs_clear]
+    apply eq_of_mul_right_cancel h_c4_ne
+    rw [mul_assoc ((c4 * sq K - sq N) / (c4 * (D₁ * D₂))) (D₁ * D₂) c4,
+        mul_comm (D₁ * D₂) c4, div_mul_cancel _ h_c4D_ne]
+    rw [h_sq_K, h_sq_N, ← mul_sub c4, mul_comm ((c4 - sq t₁) * (c4 - sq t₂) - c4 * t₁ * (c4 * t₂)) c4]
+    apply congrArg (c4 * ·)
+    have h_prod : (c4 * t₁) * (c4 * t₂) = c4 * (c4 * (t₁ * t₂)) := by
+      calc (c4 * t₁) * (c4 * t₂)
+        _ = (c4 * c4) * (t₁ * t₂) := mul_mul_mul_comm c4 t₁ c4 t₂
+        _ = c4 * (c4 * (t₁ * t₂)) := mul_assoc c4 c4 (t₁ * t₂)
+    have h_cos_prod : (c4 - sq t₁) * (c4 - sq t₂) =
+        c4 * c4 - c4 * sq t₂ - c4 * sq t₁ + sq t₁ * sq t₂ := by
+      rw [sub_mul c4 (sq t₁) (c4 - sq t₂), mul_sub c4 c4 (sq t₂), mul_sub (sq t₁) c4 (sq t₂),
+          mul_comm (sq t₁) c4,
+          sub_eq_add_neg (c4 * c4 - c4 * sq t₂) (c4 * sq t₁ - sq t₁ * sq t₂),
+          neg_sub, sub_eq_add_neg (sq t₁ * sq t₂) (c4 * sq t₁),
+          add_comm (sq t₁ * sq t₂) (-(c4 * sq t₁)),
+          ← add_assoc (c4 * c4 - c4 * sq t₂) (-(c4 * sq t₁)) (sq t₁ * sq t₂),
+          ← sub_eq_add_neg (c4 * c4 - c4 * sq t₂) (c4 * sq t₁)]
+    rw [h_cos_prod, h_prod,
+        mul_add c4 (sq t₁ + (t₁ * t₂ + t₁ * t₂)) (sq t₂),
+        mul_add c4 (sq t₁) (t₁ * t₂ + t₁ * t₂),
+        mul_add c4 (t₁ * t₂) (t₁ * t₂)]
+    let A := c4 * c4
+    let P := c4 * (t₁ * t₂)
+    let C := sq t₁ * sq t₂
+    let X := c4 * sq t₁
+    let Y := c4 * sq t₂
+    have h_c4_eq : c4 * (c4 * (t₁ * t₂)) = (P + P) + (P + P) := by
+      show ((1 + 1) + (1 + 1)) * P = (P + P) + (P + P)
+      rw [add_mul, add_mul, one_mul]
+    rw [h_c4_eq]
+    show (A - (P + P) + C) - (X + (P + P) + Y) = (A - Y - X + C) - ((P + P) + (P + P))
+    calc (A - (P + P) + C) - (X + (P + P) + Y)
+      _ = (A + (-(P + P)) + C) + (-(X + Y) + (-(P + P))) := by
+          rw [sub_eq_add_neg (A - (P + P) + C), sub_eq_add_neg A,
+              add_comm X (P + P), add_assoc (P + P) X Y, neg_add (P + P) (X + Y),
+              add_comm (-(P + P)) (-(X + Y))]
+      _ = ((A + C) + (-(P + P))) + ((-(X + Y)) + (-(P + P))) := by
+          rw [add_assoc A (-(P + P)) C, add_comm (-(P + P)) C, ← add_assoc A C (-(P + P))]
+      _ = ((A + C) + (-(X + Y))) + ((-(P + P)) + (-(P + P))) :=
+          add_add_add_comm (A + C) (-(P + P)) (-(X + Y)) (-(P + P))
+      _ = ((A + (-(Y + X))) + C) + (-((P + P) + (P + P))) := by
+          rw [add_comm X Y, add_assoc A C (-(Y + X)), add_comm C (-(Y + X)),
+              ← add_assoc A (-(Y + X)) C, ← neg_add (P + P) (P + P)]
+      _ = (A - Y - X + C) - ((P + P) + (P + P)) := by
+          rw [neg_add Y X, ← add_assoc A (-Y) (-X),
+              ← sub_eq_add_neg A Y, ← sub_eq_add_neg (A - Y) X, ← sub_eq_add_neg]
+
+/-- **Exact Projective Half-Angle Group Addition Law (`M24`)**:
+    For ALL points `p₁, p₂ ∈ ℙ¹(F)` (including the `φ = π` pole at `infinity`). -/
+theorem m24_weierstrass_projective_group_addition_law [DecidableEq F]
+    (p₁ p₂ : M24ProjLine F) :
+    m24ProjSin (m24ProjAdd p₁ p₂) =
+      m24ProjSin p₁ * m24ProjCos p₂ + m24ProjCos p₁ * m24ProjSin p₂ ∧
+    m24ProjCos (m24ProjAdd p₁ p₂) =
+      m24ProjCos p₁ * m24ProjCos p₂ - m24ProjSin p₁ * m24ProjSin p₂ := by
+  let c4 : F := (1 + 1) + (1 + 1)
+  have h_c4_pos : (0 : F) < c4 :=
+    add_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+            (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
+  have h_c4_ne : c4 ≠ 0 := ne_of_gt h_c4_pos
+  have h_neg_div_trig : ∀ t : F, t ≠ 0 →
+      m24ProjSin (.finite ((-c4) / t)) = -m24ProjSin (.finite t) ∧
+      m24ProjCos (.finite ((-c4) / t)) = -m24ProjCos (.finite t) := by
+    intro t ht
+    dsimp only [m24ProjSin, m24ProjCos]
+    have hD_ne : c4 + sq t ≠ 0 := ne_of_gt (jj_wrat_denom_pos t)
+    have h_dn_clear : (c4 + sq ((-c4) / t)) * sq t = c4 * (c4 + sq t) := by
+      have hsq_d : sq ((-c4) / t) * sq t = sq c4 := by
+        unfold sq
+        calc (((-c4) / t) * ((-c4) / t)) * (t * t)
+          _ = (((-c4) / t) * t) * (((-c4) / t) * t) := mul_mul_mul_comm _ _ _ _
+          _ = (-c4) * (-c4) := by rw [div_mul_cancel (-c4) ht]
+          _ = c4 * c4 := neg_mul_neg c4 c4
+      rw [add_mul, hsq_d, mul_add c4 c4 (sq t)]
+      unfold sq
+      rw [add_comm (c4 * (t * t)) (c4 * c4)]
+    have h_dn_ne : c4 + sq ((-c4) / t) ≠ 0 := ne_of_gt (jj_wrat_denom_pos ((-c4) / t))
+    constructor
+    · apply eq_of_mul_right_cancel hD_ne
+      rw [neg_mul, div_mul_cancel _ hD_ne]
+      apply eq_of_mul_right_cancel h_c4_ne
+      rw [mul_assoc _ (c4 + sq t) c4, mul_comm (c4 + sq t) c4, ← h_dn_clear,
+          ← mul_assoc _ (c4 + sq ((-c4) / t)) (sq t), div_mul_cancel _ h_dn_ne]
+      unfold sq
+      calc (c4 * ((-c4) / t)) * (t * t)
+        _ = c4 * ((((-c4) / t) * t) * t) := by rw [mul_assoc, ← mul_assoc ((-c4) / t) t t]
+        _ = c4 * ((-c4) * t) := by rw [div_mul_cancel (-c4) ht]
+        _ = (-(c4 * t)) * c4 := by rw [neg_mul c4 t, mul_neg c4 (c4 * t), mul_comm c4 (c4 * t), ← neg_mul (c4 * t) c4]
+    · apply eq_of_mul_right_cancel hD_ne
+      rw [neg_mul, div_mul_cancel _ hD_ne]
+      apply eq_of_mul_right_cancel h_c4_ne
+      rw [mul_assoc _ (c4 + sq t) c4, mul_comm (c4 + sq t) c4, ← h_dn_clear,
+          ← mul_assoc _ (c4 + sq ((-c4) / t)) (sq t), div_mul_cancel _ h_dn_ne, sub_mul]
+      have hsq_d : sq ((-c4) / t) * sq t = sq c4 := by
+        unfold sq
+        calc (((-c4) / t) * ((-c4) / t)) * (t * t)
+          _ = (((-c4) / t) * t) * (((-c4) / t) * t) := mul_mul_mul_comm _ _ _ _
+          _ = (-c4) * (-c4) := by rw [div_mul_cancel (-c4) ht]
+          _ = c4 * c4 := neg_mul_neg c4 c4
+      rw [hsq_d]
+      unfold sq
+      rw [neg_sub, mul_comm (t * t - c4) c4, mul_sub]
+  cases p₁ with
+  | infinity =>
+    cases p₂ with
+    | infinity =>
+      dsimp only [m24ProjAdd, m24ProjSin, m24ProjCos]
+      have h0 : sq (0 : F) = 0 := by unfold sq; rw [mul_zero]
+      constructor
+      · rw [mul_zero, h0, add_zero, div_eq_mul_inv, zero_mul,
+            mul_zero, zero_mul, add_zero]
+      · rw [h0, sub_zero, add_zero, div_eq_mul_inv, mul_inv_cancel h_c4_ne,
+            neg_mul_neg, mul_one, mul_zero, sub_zero]
+    | finite t₂ =>
+      dsimp only [m24ProjAdd]
+      by_cases ht2 : t₂ = 0
+      · subst ht2
+        rw [if_pos rfl]
+        dsimp only [m24ProjSin, m24ProjCos]
+        have h0 : sq (0 : F) = 0 := by unfold sq; rw [mul_zero]
+        rw [mul_zero, h0, sub_zero, add_zero, div_eq_mul_inv c4 c4, mul_inv_cancel h_c4_ne,
+            div_eq_mul_inv 0 c4, zero_mul (inv c4), mul_zero (-1), mul_zero 0, add_zero, mul_one, mul_one, sub_zero]
+        exact ⟨rfl, rfl⟩
+      · rw [if_neg ht2]
+        have hnd := h_neg_div_trig t₂ ht2
+        dsimp only [m24ProjSin, m24ProjCos]
+        rw [zero_mul, zero_add, neg_mul, one_mul, neg_mul, one_mul,
+            zero_mul, sub_zero]
+        exact hnd
+  | finite t₁ =>
+    cases p₂ with
+    | infinity =>
+      dsimp only [m24ProjAdd]
+      by_cases ht1 : t₁ = 0
+      · subst ht1
+        rw [if_pos rfl]
+        dsimp only [m24ProjSin, m24ProjCos]
+        have h0 : sq (0 : F) = 0 := by unfold sq; rw [mul_zero]
+        rw [mul_zero, h0, sub_zero, add_zero, div_eq_mul_inv c4 c4, mul_inv_cancel h_c4_ne,
+            div_eq_mul_inv 0 c4, zero_mul (inv c4), zero_mul (-1), mul_zero 1, zero_add, one_mul, mul_zero 0, sub_zero]
+        exact ⟨rfl, rfl⟩
+      · rw [if_neg ht1]
+        have hnd := h_neg_div_trig t₁ ht1
+        dsimp only [m24ProjSin, m24ProjCos]
+        rw [mul_neg, mul_one, mul_zero, add_zero, mul_neg, mul_one, mul_zero, sub_zero]
+        exact hnd
+    | finite t₂ =>
+      dsimp only [m24ProjAdd]
+      by_cases hpole : c4 - t₁ * t₂ = 0
+      · rw [if_pos hpole]
+        dsimp only [m24ProjSin, m24ProjCos]
+        have ht1_t2 : t₁ * t₂ = c4 := (sub_eq_zero_iff.mp hpole).symm
+        have ht1_ne : t₁ ≠ 0 := by
+          intro hz; rw [hz, zero_mul] at ht1_t2; exact h_c4_ne ht1_t2.symm
+        have ht2_eq : t₂ = c4 / t₁ := by
+          apply eq_of_mul_right_cancel ht1_ne
+          rw [div_mul_cancel _ ht1_ne, mul_comm t₂ t₁, ht1_t2]
+        have hD1_ne : c4 + sq t₁ ≠ 0 := ne_of_gt (jj_wrat_denom_pos t₁)
+        have hD2_c : (c4 + sq (c4 / t₁)) * sq t₁ = c4 * (c4 + sq t₁) := by
+          have hsqd : sq (c4 / t₁) * sq t₁ = sq c4 := by
+            unfold sq
+            calc ((c4 / t₁) * (c4 / t₁)) * (t₁ * t₁)
+              _ = ((c4 / t₁) * t₁) * ((c4 / t₁) * t₁) := mul_mul_mul_comm _ _ _ _
+              _ = c4 * c4 := by rw [div_mul_cancel c4 ht1_ne]
+          rw [add_mul, hsqd, mul_add c4 c4 (sq t₁)]
+          unfold sq; rw [add_comm (c4 * (t₁ * t₁)) (c4 * c4)]
+        have hD2c_ne : c4 + sq (c4 / t₁) ≠ 0 := ne_of_gt (jj_wrat_denom_pos (c4 / t₁))
+        have h_sin_t2 : (c4 * t₂) / (c4 + sq t₂) = (c4 * t₁) / (c4 + sq t₁) := by
+          rw [ht2_eq]
+          apply eq_of_mul_right_cancel hD1_ne
+          rw [div_mul_cancel _ hD1_ne]
+          apply eq_of_mul_right_cancel h_c4_ne
+          rw [mul_assoc _ (c4 + sq t₁) c4, mul_comm (c4 + sq t₁) c4, ← hD2_c,
+              ← mul_assoc _ (c4 + sq (c4 / t₁)) (sq t₁), div_mul_cancel _ hD2c_ne]
+          unfold sq
+          calc (c4 * (c4 / t₁)) * (t₁ * t₁)
+            _ = c4 * (((c4 / t₁) * t₁) * t₁) := by rw [mul_assoc, ← mul_assoc (c4 / t₁) t₁ t₁]
+            _ = c4 * (c4 * t₁) := by rw [div_mul_cancel c4 ht1_ne]
+            _ = (c4 * t₁) * c4 := mul_comm c4 (c4 * t₁)
+        have h_cos_t2 : (c4 - sq t₂) / (c4 + sq t₂) = -((c4 - sq t₁) / (c4 + sq t₁)) := by
+          rw [ht2_eq]
+          apply eq_of_mul_right_cancel hD1_ne
+          rw [neg_mul, div_mul_cancel _ hD1_ne]
+          apply eq_of_mul_right_cancel h_c4_ne
+          rw [mul_assoc _ (c4 + sq t₁) c4, mul_comm (c4 + sq t₁) c4, ← hD2_c,
+              ← mul_assoc _ (c4 + sq (c4 / t₁)) (sq t₁), div_mul_cancel _ hD2c_ne, sub_mul]
+          have hsqd : sq (c4 / t₁) * sq t₁ = sq c4 := by
+            unfold sq
+            calc ((c4 / t₁) * (c4 / t₁)) * (t₁ * t₁)
+              _ = ((c4 / t₁) * t₁) * ((c4 / t₁) * t₁) := mul_mul_mul_comm _ _ _ _
+              _ = c4 * c4 := by rw [div_mul_cancel c4 ht1_ne]
+          rw [hsqd]
+          unfold sq
+          rw [neg_sub, mul_comm (t₁ * t₁ - c4) c4, mul_sub]
+        have h_pyth := m24_proj_pyth t₁
+        dsimp only [m24ProjSin, m24ProjCos] at h_pyth
+        constructor
+        · rw [h_sin_t2, h_cos_t2, mul_neg, mul_comm ((c4 - sq t₁) / (c4 + sq t₁)), neg_add_cancel]
+        · rw [h_sin_t2, h_cos_t2, mul_neg, sub_eq_add_neg, ← neg_add]
+          change -1 = -(sq ((c4 - sq t₁) / (c4 + sq t₁)) + sq ((c4 * t₁) / (c4 + sq t₁)))
+          rw [add_comm, h_pyth]
+      · rw [if_neg hpole]
+        exact m24_proj_add_finite_aux t₁ t₂ hpole
+
 /-- Emergent Josephson Cooper-pair tunneling barrier energy `U_J(φ) = E_J · (1 - cosJ φ)`
     with Josephson coupling energy `E_J = φ₀_scale · I_c` (`φ₀_scale = ℏ / (2e) = Φ₀ / (2π)`). -/
 def uJosephson (E_J : F) (cosJ : F → F) (phi : F) : F :=

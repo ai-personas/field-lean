@@ -3737,6 +3737,301 @@ theorem m73_tsiolkovsky_zero_propellant_zero_dv (v_exh dm_frac : F) (hv : v_exh 
   · intro h
     rw [h, mul_zero]
 
+/-- Helper: natural number embedding into an `OrderedField F`. -/
+def m73_natToF : Nat → F
+  | 0 => 0
+  | n + 1 => m73_natToF n + 1
+
+/-- Helper: natural-number power in an `OrderedField F`. -/
+def m73_pow (x : F) : Nat → F
+  | 0 => 1
+  | n + 1 => x * m73_pow x n
+
+/-- Helper: finite product over `Fin N`. -/
+def m73_finProd : (N : Nat) → (Fin N → F) → F
+  | 0, _ => 1
+  | n + 1, f => m73_finProd n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) *
+                f ⟨n, Nat.lt_succ_self n⟩
+
+private theorem m73_finSum_telescope_sub (N : Nat) (a : Nat → F) :
+    finSum N (fun k => a (k.val + 1) - a k.val) = a N - a 0 := by
+  induction N with
+  | zero => exact (sub_self (a 0)).symm
+  | succ n ih =>
+    change finSum n (fun i => a (i.val + 1) - a i.val) + (a (n + 1) - a n) = a (n + 1) - a 0
+    rw [ih, add_comm (a n - a 0), sub_add_sub_cancel (a (n + 1)) (a n) (a 0)]
+
+private theorem m73_finSum_mono {N : Nat} (f g : Fin N → F)
+    (h : ∀ k : Fin N, f k ≤ g k) :
+    finSum N f ≤ finSum N g := by
+  induction N with
+  | zero => exact le_refl 0
+  | succ n ih =>
+    change finSum n (fun i => f (castSuccFin i)) + f (lastFin n) ≤
+           finSum n (fun i => g (castSuccFin i)) + g (lastFin n)
+    have h1 := ih (fun i => f (castSuccFin i)) (fun i => g (castSuccFin i))
+      (fun i => h (castSuccFin i))
+    have h2 := h (lastFin n)
+    cases (le_iff_lt_or_eq _ _).mp h1 with
+    | inl hlt1 =>
+      cases (le_iff_lt_or_eq _ _).mp h2 with
+      | inl hlt2 =>
+        have ha := OrderedField.add_lt_add_left hlt2 (finSum n (fun i => f (castSuccFin i)))
+        have hb := OrderedField.add_lt_add_left hlt1 (g (lastFin n))
+        rw [add_comm (g (lastFin n)), add_comm (g (lastFin n))] at hb
+        exact le_of_lt (OrderedField.lt_trans ha hb)
+      | inr heq2 =>
+        rw [heq2]
+        have hb := OrderedField.add_lt_add_left hlt1 (g (lastFin n))
+        rw [add_comm (g (lastFin n)), add_comm (g (lastFin n))] at hb
+        exact le_of_lt hb
+    | inr heq1 =>
+      rw [heq1]
+      cases (le_iff_lt_or_eq _ _).mp h2 with
+      | inl hlt2 => exact le_of_lt (OrderedField.add_lt_add_left hlt2 _)
+      | inr heq2 => rw [heq2]; exact le_refl _
+
+private theorem m73_finProd_telescope_div (N : Nat) (m : Nat → F)
+    (hm : ∀ k, k ≤ N → m k ≠ 0) :
+    m73_finProd N (fun k => m k.val / m (k.val + 1)) = m 0 / m N := by
+  induction N with
+  | zero =>
+    show (1 : F) = m 0 / m 0
+    rw [div_eq_mul_inv, mul_inv_cancel (hm 0 (Nat.le_refl 0))]
+  | succ n ih =>
+    change m73_finProd n (fun i => m i.val / m (i.val + 1)) * (m n / m (n + 1)) = m 0 / m (n + 1)
+    rw [ih (fun k hk => hm k (Nat.le_succ_of_le hk))]
+    have hmn : m n ≠ 0 := hm n (Nat.le_succ n)
+    have hmn1 : m (n + 1) ≠ 0 := hm (n + 1) (Nat.le_refl (n + 1))
+    apply eq_of_mul_right_cancel hmn1
+    rw [mul_assoc, div_mul_cancel _ hmn1, div_mul_cancel _ hmn1, div_mul_cancel _ hmn]
+
+private theorem m73_finProd_congr (M : Nat) (f g : Fin M → F) (hfg : ∀ k, f k = g k) :
+    m73_finProd M f = m73_finProd M g := by
+  induction M with
+  | zero => rfl
+  | succ j ih =>
+    unfold m73_finProd
+    rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+           (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+           (fun i => hfg ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩),
+        hfg ⟨j, Nat.lt_succ_self j⟩]
+
+private theorem m73_finProd_one_add_ge_sum (N : Nat) (x : Fin N → F)
+    (hx : ∀ k : Fin N, (0 : F) ≤ x k) :
+    (1 : F) + finSum N x ≤ m73_finProd N (fun k => (1 : F) + x k) := by
+  induction N with
+  | zero =>
+    show (1 : F) + 0 ≤ 1
+    rw [add_zero]; exact le_refl 1
+  | succ n ih =>
+    let s := finSum n (fun i => x (castSuccFin i))
+    let p := m73_finProd n (fun i => (1 : F) + x (castSuccFin i))
+    let xn := x (lastFin n)
+    change (1 : F) + (s + xn) ≤ p * ((1 : F) + xn)
+    have h_ih : (1 : F) + s ≤ p :=
+      ih (fun i => x (castSuccFin i)) (fun i => hx (castSuccFin i))
+    have hxn : (0 : F) ≤ xn := hx (lastFin n)
+    have h1xn : (0 : F) < (1 : F) + xn := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hxn
+    have h_s_nonneg : (0 : F) ≤ s := by
+      have h0 : finSum n (fun _ => (0 : F)) ≤ s :=
+        m73_finSum_mono _ _ (fun i => hx (castSuccFin i))
+      rw [finSum_zero] at h0; exact h0
+    have h_step1 : (1 : F) + (s + xn) ≤ ((1 : F) + s) * ((1 : F) + xn) := by
+      have h_exp : ((1 : F) + s) * ((1 : F) + xn) = ((1 : F) + (s + xn)) + s * xn := by
+        calc ((1 : F) + s) * ((1 : F) + xn)
+          _ = ((1 : F) + s) * 1 + ((1 : F) + s) * xn := mul_add _ _ _
+          _ = ((1 : F) + s) + (1 * xn + s * xn) := by rw [mul_one, add_mul]
+          _ = ((1 : F) + s) + (xn + s * xn) := by rw [one_mul]
+          _ = ((1 : F) + (s + xn)) + s * xn := by
+              rw [add_assoc (1 : F) s (xn + s * xn),
+                  ← add_assoc s xn (s * xn),
+                  ← add_assoc (1 : F) (s + xn) (s * xn)]
+      rw [h_exp]
+      have hprod : (0 : F) ≤ s * xn := mul_nonneg h_s_nonneg hxn
+      cases (le_iff_lt_or_eq 0 (s * xn)).mp hprod with
+      | inl hpos =>
+        have hlt := OrderedField.add_lt_add_left hpos ((1 : F) + (s + xn))
+        rw [add_zero] at hlt; exact le_of_lt hlt
+      | inr heq =>
+        rw [← heq, add_zero]; exact le_refl _
+    have h_step2 : ((1 : F) + s) * ((1 : F) + xn) ≤ p * ((1 : F) + xn) := by
+      cases (le_iff_lt_or_eq _ _).mp h_ih with
+      | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt h1xn)
+      | inr heq => rw [heq]; exact le_refl _
+    cases (le_iff_lt_or_eq _ _).mp h_step1 with
+    | inl h1 =>
+      cases (le_iff_lt_or_eq _ _).mp h_step2 with
+      | inl h2 => exact le_of_lt (OrderedField.lt_trans h1 h2)
+      | inr heq2 => rw [← heq2]; exact le_of_lt h1
+    | inr heq1 => rw [heq1]; exact h_step2
+
+/-- **Theorem 73.13b (`m73_multistage_momentum_conservation_tsiolkovsky_lower_bound`)**:
+    Genuine `N`-stage discrete Tsiolkovsky derivation from stagewise zero external momentum
+    conservation `m(k+1) · (v(k+1) - v(k)) = (m(k) - m(k+1)) · v_exh` over `N` stages with
+    positive non-increasing masses `0 < m(k+1) ≤ m(k)` and `0 < v_exh`. -/
+theorem m73_multistage_momentum_conservation_tsiolkovsky_lower_bound
+    (N : Nat) (m v : Nat → F) (v_exh : F)
+    (hv_pos : (0 : F) < v_exh)
+    (hm_pos : ∀ k, k ≤ N → (0 : F) < m k)
+    (hm_dec : ∀ k, k < N → m (k + 1) ≤ m k)
+    (h_mom : ∀ k, k < N → m (k + 1) * (v (k + 1) - v k) = (m k - m (k + 1)) * v_exh) :
+    (v N - v 0 = v_exh * finSum N (fun k => (m k.val - m (k.val + 1)) / m (k.val + 1))) ∧
+    (v_exh * (1 - m N / m 0) ≤ v N - v 0) ∧
+    (m 0 / m N = m73_finProd N (fun k => (1 : F) + (v (k.val + 1) - v k.val) / v_exh)) ∧
+    ((1 : F) + (v N - v 0) / v_exh ≤ m 0 / m N) ∧
+    ((∀ k, k < N → v (k + 1) - v k = (v N - v 0) / m73_natToF N) →
+      m73_pow ((1 : F) + (v N - v 0) / (m73_natToF N * v_exh)) N ≤ m 0 / m N) := by
+  have hv_ne : v_exh ≠ 0 := ne_of_gt hv_pos
+  have hm_ne : ∀ k, k ≤ N → m k ≠ 0 := fun k hk => ne_of_gt (hm_pos k hk)
+  have h_dv_eq : ∀ k, k < N → v (k + 1) - v k = v_exh * ((m k - m (k + 1)) / m (k + 1)) := by
+    intro k hk
+    have hmk1_ne : m (k + 1) ≠ 0 := hm_ne (k + 1) hk
+    apply eq_of_mul_right_cancel hmk1_ne
+    rw [mul_comm (v (k + 1) - v k) (m (k + 1)), h_mom k hk,
+        mul_assoc v_exh _ (m (k + 1)), div_mul_cancel _ hmk1_ne,
+        mul_comm v_exh (m k - m (k + 1))]
+  have h_sum : v N - v 0 = v_exh * finSum N (fun k => (m k.val - m (k.val + 1)) / m (k.val + 1)) := by
+    rw [← m73_finSum_telescope_sub N v, mul_finSum N v_exh]
+    exact finSum_congr (fun k => h_dv_eq k.val k.isLt)
+  have hm_le_m0 : ∀ k, k ≤ N → m k ≤ m 0 := by
+    intro k hk
+    induction k with
+    | zero => exact le_refl (m 0)
+    | succ j ih =>
+      have h1 := hm_dec j (Nat.lt_of_succ_le hk)
+      have h2 := ih (Nat.le_of_lt (Nat.lt_of_succ_le hk))
+      cases (le_iff_lt_or_eq _ _).mp h1 with
+      | inl hlt1 =>
+        cases (le_iff_lt_or_eq _ _).mp h2 with
+        | inl hlt2 => exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
+        | inr heq2 => rw [← heq2]; exact le_of_lt hlt1
+      | inr heq1 => rw [heq1]; exact h2
+  have h_term_ge : ∀ k : Fin N,
+      (m k.val - m (k.val + 1)) / m 0 ≤ (m k.val - m (k.val + 1)) / m (k.val + 1) := by
+    intro k
+    have hnum_nn : (0 : F) ≤ m k.val - m (k.val + 1) := by
+      cases (le_iff_lt_or_eq _ _).mp (hm_dec k.val k.isLt) with
+      | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
+      | inr heq => rw [heq, sub_self]; exact le_refl 0
+    have hm0_pos : (0 : F) < m 0 := hm_pos 0 (Nat.zero_le N)
+    have hmk1_pos : (0 : F) < m (k.val + 1) := hm_pos (k.val + 1) k.isLt
+    have hle : m (k.val + 1) ≤ m 0 := hm_le_m0 (k.val + 1) k.isLt
+    have hm0_ne : m 0 ≠ 0 := ne_of_gt hm0_pos
+    have hmk1_ne : m (k.val + 1) ≠ 0 := ne_of_gt hmk1_pos
+    have hdiff : (m k.val - m (k.val + 1)) / m (k.val + 1) - (m k.val - m (k.val + 1)) / m 0 =
+        ((m k.val - m (k.val + 1)) * (m 0 - m (k.val + 1))) / (m (k.val + 1) * m 0) := by
+      have hp_ne : m (k.val + 1) * m 0 ≠ 0 := mul_ne_zero hmk1_ne hm0_ne
+      apply eq_of_mul_right_cancel hp_ne
+      rw [sub_mul, div_mul_cancel _ hp_ne,
+          ← mul_assoc _ (m (k.val + 1)) (m 0), div_mul_cancel _ hmk1_ne,
+          mul_comm (m (k.val + 1)) (m 0),
+          ← mul_assoc _ (m 0) (m (k.val + 1)), div_mul_cancel _ hm0_ne,
+          ← mul_sub]
+    have h_m0_sub_nn : (0 : F) ≤ m 0 - m (k.val + 1) := by
+      cases (le_iff_lt_or_eq _ _).mp hle with
+      | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
+      | inr heq => rw [heq, sub_self]; exact le_refl 0
+    have h_rhs_nn : (0 : F) ≤
+        ((m k.val - m (k.val + 1)) * (m 0 - m (k.val + 1))) / (m (k.val + 1) * m 0) := by
+      rw [div_eq_mul_inv]
+      exact mul_nonneg (mul_nonneg hnum_nn h_m0_sub_nn) (le_of_lt (inv_pos (OrderedField.mul_pos hmk1_pos hm0_pos)))
+    rw [← hdiff] at h_rhs_nn
+    cases (le_iff_lt_or_eq _ _).mp h_rhs_nn with
+    | inl hpos => exact le_of_lt (lt_of_sub_pos hpos)
+    | inr heq => exact (le_iff_lt_or_eq _ _).mpr (Or.inr (sub_eq_zero_iff.mp heq.symm).symm)
+  have h_lower : v_exh * (1 - m N / m 0) ≤ v N - v 0 := by
+    have hm0_ne : m 0 ≠ 0 := hm_ne 0 (Nat.zero_le N)
+    have h_sum_lhs : finSum N (fun k => (m k.val - m (k.val + 1)) / m 0) = 1 - m N / m 0 := by
+      have h_eq : finSum N (fun k => (m k.val - m (k.val + 1)) / m 0) =
+          (finSum N (fun k => m k.val - m (k.val + 1))) * inv (m 0) := by
+        rw [mul_comm _ (inv (m 0)), mul_finSum N (inv (m 0))]
+        exact finSum_congr (fun k => by rw [div_eq_mul_inv, mul_comm])
+      rw [h_eq]
+      have h_tel : finSum N (fun k => m k.val - m (k.val + 1)) = m 0 - m N := by
+        have h1 := m73_finSum_telescope_sub N (fun k => -(m k))
+        have h2 : finSum N (fun k => m k.val - m (k.val + 1)) =
+            finSum N (fun k => -(m (k.val + 1)) - -(m k.val)) :=
+          finSum_congr (fun k => by rw [sub_eq_add_neg, sub_eq_add_neg, neg_neg, add_comm])
+        rw [h2, h1, sub_eq_add_neg, neg_neg, add_comm, ← sub_eq_add_neg]
+      rw [h_tel, sub_mul, mul_inv_cancel hm0_ne, ← div_eq_mul_inv]
+    rw [h_sum, ← h_sum_lhs]
+    have hsm := m73_finSum_mono _ _ h_term_ge
+    cases (le_iff_lt_or_eq _ _).mp hsm with
+    | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_left hlt hv_pos)
+    | inr heq => rw [heq]; exact le_refl _
+  have h_factor_eq : ∀ k : Fin N,
+      m k.val / m (k.val + 1) = (1 : F) + (v (k.val + 1) - v k.val) / v_exh := by
+    intro k
+    have hmk1_ne : m (k.val + 1) ≠ 0 := hm_ne (k.val + 1) k.isLt
+    rw [h_dv_eq k.val k.isLt, mul_comm v_exh _, div_eq_mul_inv _ v_exh,
+        mul_assoc _ v_exh (inv v_exh), mul_inv_cancel hv_ne, mul_one]
+    apply eq_of_mul_right_cancel hmk1_ne
+    rw [div_mul_cancel _ hmk1_ne, add_mul, one_mul, div_mul_cancel _ hmk1_ne,
+        add_comm (m (k.val + 1)), sub_add_cancel]
+  have h_prod : m 0 / m N = m73_finProd N (fun k => (1 : F) + (v (k.val + 1) - v k.val) / v_exh) := by
+    rw [← m73_finProd_telescope_div N m hm_ne]
+    exact m73_finProd_congr N _ _ h_factor_eq
+  have h_dv_nn : ∀ k : Fin N, (0 : F) ≤ (v (k.val + 1) - v k.val) / v_exh := by
+    intro k
+    have hmk1_pos : (0 : F) < m (k.val + 1) := hm_pos (k.val + 1) k.isLt
+    have hnum_nn : (0 : F) ≤ m k.val - m (k.val + 1) := by
+      cases (le_iff_lt_or_eq _ _).mp (hm_dec k.val k.isLt) with
+      | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
+      | inr heq => rw [heq, sub_self]; exact le_refl 0
+    have h_eq : (v (k.val + 1) - v k.val) / v_exh = (m k.val - m (k.val + 1)) / m (k.val + 1) := by
+      rw [h_dv_eq k.val k.isLt, mul_comm v_exh _, div_eq_mul_inv _ v_exh,
+          mul_assoc _ v_exh (inv v_exh), mul_inv_cancel hv_ne, mul_one]
+    rw [h_eq, div_eq_mul_inv]
+    exact mul_nonneg hnum_nn (le_of_lt (inv_pos hmk1_pos))
+  have h_superlin : (1 : F) + (v N - v 0) / v_exh ≤ m 0 / m N := by
+    have h_sum_x : finSum N (fun k => (v (k.val + 1) - v k.val) / v_exh) = (v N - v 0) / v_exh := by
+      rw [← m73_finSum_telescope_sub N v,
+          div_eq_mul_inv (finSum N (fun k => v (k.val + 1) - v k.val)) v_exh,
+          mul_comm _ (inv v_exh), mul_finSum N (inv v_exh)]
+      exact finSum_congr (fun k => by rw [div_eq_mul_inv, mul_comm])
+    rw [h_prod, ← h_sum_x]
+    exact m73_finProd_one_add_ge_sum N (fun k => (v (k.val + 1) - v k.val) / v_exh) h_dv_nn
+  have h_unif : (∀ k, k < N → v (k + 1) - v k = (v N - v 0) / m73_natToF N) →
+      m73_pow ((1 : F) + (v N - v 0) / (m73_natToF N * v_exh)) N ≤ m 0 / m N := by
+    intro h_eq_dv
+    rw [h_prod]
+    have h_const : ∀ (M : Nat) (x : F), m73_finProd M (fun _ => x) = m73_pow x M := by
+      intro M x
+      induction M with
+      | zero => rfl
+      | succ j ih =>
+        unfold m73_finProd m73_pow
+        rw [ih, mul_comm]
+    have h_f : ∀ k : Fin N,
+        (1 : F) + (v (k.val + 1) - v k.val) / v_exh =
+        (1 : F) + (v N - v 0) / (m73_natToF N * v_exh) := by
+      intro k
+      rw [h_eq_dv k.val k.isLt]
+      congr 1
+      rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
+      congr 1
+      have hN_ne : (m73_natToF N : F) ≠ 0 := by
+        cases N with
+        | zero => exact absurd k.isLt (Nat.not_lt_zero k.val)
+        | succ m =>
+          have hpos : ∀ j : Nat, (0 : F) < m73_natToF (j + 1) := by
+            intro j
+            induction j with
+            | zero => show (0 : F) < (0 : F) + 1; rw [zero_add]; exact OrderedField.zero_lt_one
+            | succ r ihr => exact add_pos ihr OrderedField.zero_lt_one
+          exact ne_of_gt (hpos m)
+      have hNv_ne : (m73_natToF N : F) * v_exh ≠ 0 := mul_ne_zero hN_ne hv_ne
+      apply eq_of_mul_right_cancel hNv_ne
+      rw [inv_mul_cancel hNv_ne, mul_assoc (inv (m73_natToF N : F)),
+          ← mul_assoc (inv v_exh) (m73_natToF N : F) v_exh,
+          mul_comm (inv v_exh) (m73_natToF N : F),
+          mul_assoc (m73_natToF N : F) (inv v_exh) v_exh, inv_mul_cancel hv_ne, mul_one,
+          inv_mul_cancel hN_ne]
+    rw [m73_finProd_congr N _ _ h_f, h_const]
+    exact le_refl _
+  exact ⟨h_sum, h_lower, h_prod, h_superlin, h_unif⟩
+
 /-- **Theorem 73.14 (`m73_closed_onboard_graph_uniform_field_zero_thrust`)**:
     Even in a **non-zero** uniform planetary magnetic field `B_mag ≠ 0`, any closed internal
     spacecraft wiring network (`∀ v, divergence G i v = 0`) whose branch displacements are

@@ -11694,6 +11694,73 @@ theorem invented_m108_grand_hodge_simplicial_three_subspace_pythagorean_master
       h_dot_comm u_harm u_curl, h_ch,
       add_zero, zero_add, add_zero, add_zero, zero_add]
 
+/-- **Simplicial 2-Complex Cochain Hodge Complex (`M108`)**:
+    Bundles vertex-to-edge coboundary `d0`, its adjoint divergence `d0Adj`,
+    edge-to-triangle curl `d1`, its adjoint eddy-curl `d1Adj`, exact Euclidean
+    adjointness (`⟨d0 φ, ω⟩ = ⟨φ, d0Adj ω⟩` and `⟨d1 ω, ψ⟩ = ⟨ω, d1Adj ψ⟩`),
+    and the simplicial chain complex law `d1 ∘ d0 = 0`. -/
+structure m108_Simplicial2Complex (V E Tri : Nat) (F : Type u) [OrderedField F] where
+  d0 : (Fin V → F) → (Fin E → F)
+  d0Adj : (Fin E → F) → (Fin V → F)
+  d1 : (Fin E → F) → (Fin Tri → F)
+  d1Adj : (Fin Tri → F) → (Fin E → F)
+  adj0 : ∀ (φ : Fin V → F) (ω : Fin E → F), dot (d0 φ) ω = dot φ (d0Adj ω)
+  adj1 : ∀ (ω : Fin E → F) (ψ : Fin Tri → F), dot (d1 ω) ψ = dot ω (d1Adj ψ)
+  chain_law : ∀ (φ : Fin V → F), d1 (d0 φ) = fun _ => 0
+
+/-- Derived exact-vs-coexact orthogonality `⟨d0 φ, d1Adj ψ⟩ = 0` from `adj1` and `d1 ∘ d0 = 0`. -/
+theorem m108_derived_grad_curl_orthogonal
+    {V E Tri : Nat} (C : m108_Simplicial2Complex V E Tri F)
+    (φ : Fin V → F) (ψ : Fin Tri → F) :
+    dot (C.d0 φ) (C.d1Adj ψ) = 0 := by
+  rw [← C.adj1 (C.d0 φ) ψ, C.chain_law φ]
+  unfold dot
+  calc finSum Tri (fun t => (0 : F) * ψ t)
+    _ = finSum Tri (fun _ => (0 : F)) := finSum_congr (fun t => zero_mul (ψ t))
+    _ = 0 := finSum_zero Tri
+
+/-- Derived exact-vs-harmonic orthogonality `⟨d0 φ, h⟩ = 0` for `h ∈ ker d0Adj`. -/
+theorem m108_derived_grad_harm_orthogonal
+    {V E Tri : Nat} (C : m108_Simplicial2Complex V E Tri F)
+    (φ : Fin V → F) (h : Fin E → F) (h_div : C.d0Adj h = fun _ => 0) :
+    dot (C.d0 φ) h = 0 := by
+  rw [C.adj0 φ h, h_div]
+  unfold dot
+  calc finSum V (fun v => φ v * (0 : F))
+    _ = finSum V (fun _ => (0 : F)) := finSum_congr (fun v => mul_zero (φ v))
+    _ = 0 := finSum_zero V
+
+/-- Derived coexact-vs-harmonic orthogonality `⟨d1Adj ψ, h⟩ = 0` for `h ∈ ker d1`. -/
+theorem m108_derived_curl_harm_orthogonal
+    {V E Tri : Nat} (C : m108_Simplicial2Complex V E Tri F)
+    (ψ : Fin Tri → F) (h : Fin E → F) (h_curl : C.d1 h = fun _ => 0) :
+    dot (C.d1Adj ψ) h = 0 := by
+  have h_comm : ∀ a b : Fin E → F, dot a b = dot b a := fun a b => by
+    unfold dot; exact finSum_congr (fun e => mul_comm (a e) (b e))
+  rw [h_comm, ← C.adj1 h ψ, h_curl]
+  unfold dot
+  calc finSum Tri (fun t => (0 : F) * ψ t)
+    _ = finSum Tri (fun _ => (0 : F)) := finSum_congr (fun t => zero_mul (ψ t))
+    _ = 0 := finSum_zero Tri
+
+/-- **Theorem 108.1b (`m108_derived_simplicial_hodge_helmholtz_pythagorean`)**:
+    Derived Simplicial–Hodge–Helmholtz orthogonal energy decomposition with **zero**
+    smuggled orthogonality hypotheses: given ANY `m108_Simplicial2Complex V E Tri F`
+    and any harmonic 1-cochain `h ∈ ker d0Adj ∩ ker d1`, the pairwise orthogonality of
+    `d0 φ`, `d1Adj ψ`, and `h` is derived from `adj0`, `adj1`, and `chain_law`. -/
+theorem m108_derived_simplicial_hodge_helmholtz_pythagorean
+    {V E Tri : Nat} (C : m108_Simplicial2Complex V E Tri F)
+    (φ : Fin V → F) (ψ : Fin Tri → F) (h : Fin E → F)
+    (h_harm_div : C.d0Adj h = fun _ => 0)
+    (h_harm_curl : C.d1 h = fun _ => 0) :
+    let x : Fin E → F := fun e => (C.d0 φ e + C.d1Adj ψ e) + h e
+    dot x x = (dot (C.d0 φ) (C.d0 φ) + dot (C.d1Adj ψ) (C.d1Adj ψ)) + dot h h :=
+  invented_m108_grand_hodge_simplicial_three_subspace_pythagorean_master
+    (C.d0 φ) (C.d1Adj ψ) h
+    (m108_derived_grad_curl_orthogonal C φ ψ)
+    (m108_derived_grad_harm_orthogonal C φ h h_harm_div)
+    (m108_derived_curl_harm_orthogonal C ψ h h_harm_curl)
+
 /-- **Theorem 108.2 (Universal Foster Topological Invariant & Edge-Transitive Effective-Resistance Closed Form)**:
     On ANY edge-transitive connected circuit topology of `V = n + 1` vertices (`0 < n`) and
     `E = m + 1` identical branches of conductance `0 < G_0` with grounded-Laplacian Green's operator

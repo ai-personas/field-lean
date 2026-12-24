@@ -7563,6 +7563,378 @@ theorem invented_m130_wiegand_self_powered_nvm_write_energy_surplus
   rw [hd]
   exact div_pos (sub_pos_of_lt h_suff) hden_pos
 
+/-- Two-sublattice RKKY antiferromagnetic exchange plus uniaxial anisotropy energy:
+    `E_RKKY(m₁, m₂) = J_AF · m₁ m₂ + (K / 2) · (m₁² + m₂²)`. -/
+def m130_rkky_energy (J_AF K m_1 m_2 : F) : F :=
+  J_AF * (m_1 * m_2) + (K / 2) * (sq m_1 + sq m_2)
+
+/-- On-axis 1D/3D point-dipole stray field amplitude `B_dip(m, r) = m / r³` (up to `μ₀/(2π)`). -/
+def m130_dipole_field (m r : F) : F :=
+  m / (r * r * r)
+
+/-- **Theorem 130.14b (`m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound`)**:
+    Genuine two-sublattice Synthetic Antiferromagnet (`SAF`) stability & far-field cancellation. -/
+theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
+    {J_AF K m_0 m_1 m_2 r delta : F}
+    (hK : (0 : F) < K) (hKJ : K < J_AF) (hm0 : (0 : F) < m_0)
+    (h_norm : sq m_1 + sq m_2 = 2 * sq m_0)
+    (hr : (0 : F) < r) (hdelta : (0 : F) < delta) (hdr : delta ≤ r)
+    (hm1_nn : (0 : F) ≤ m_1) :
+    (m130_rkky_energy J_AF K m_0 (-m_0) ≤ m130_rkky_energy J_AF K m_1 m_2) ∧
+    (m_1 + m_2 ≠ 0 → m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_1 m_2) ∧
+    (m130_rkky_energy J_AF K m_0 (-m_0) < 0 ∧
+     m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0) ∧
+    (m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) =
+      (m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta)) /
+      ((r * r * r) * ((r + delta) * (r + delta) * (r + delta)))) ∧
+    (m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) ≤
+      ((4 + 3 : F) * m_1 * delta) / ((r * r) * (r * r))) := by
+  have hJ_pos : (0 : F) < J_AF := OrderedField.lt_trans hK hKJ
+  have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+  have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
+  have h_e_diff :
+      m130_rkky_energy J_AF K m_1 m_2 - m130_rkky_energy J_AF K m_0 (-m_0) =
+      (J_AF / 2) * sq (m_1 + m_2) := by
+    unfold m130_rkky_energy
+    have h_ap_norm : sq m_0 + sq (-m_0) = 2 * sq m_0 := by
+      unfold sq; rw [neg_mul_neg, show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
+    have h_ap_mul : m_0 * (-m_0) = -sq m_0 := by unfold sq; exact mul_neg m_0 m_0
+    rw [h_norm, h_ap_norm, h_ap_mul,
+        sub_eq_add_neg (J_AF * (m_1 * m_2) + K / 2 * (2 * sq m_0)),
+        neg_add,
+        add_add_add_comm (J_AF * (m_1 * m_2)) (K / 2 * (2 * sq m_0))
+          (-(J_AF * -sq m_0)) (-(K / 2 * (2 * sq m_0))),
+        add_neg_cancel, add_zero, mul_neg, neg_neg, ← mul_add]
+    have h_sq_sum : sq (m_1 + m_2) = (sq m_1 + sq m_2) + 2 * (m_1 * m_2) := by
+      unfold sq
+      calc (m_1 + m_2) * (m_1 + m_2)
+        _ = (m_1 + m_2) * m_1 + (m_1 + m_2) * m_2 := mul_add _ _ _
+        _ = (m_1 * m_1 + m_2 * m_1) + (m_1 * m_2 + m_2 * m_2) := by rw [add_mul, add_mul]
+        _ = (m_1 * m_1 + m_2 * m_2) + (m_1 * m_2 + m_1 * m_2) := by
+            rw [mul_comm m_2 m_1, add_comm (m_1 * m_2) (m_2 * m_2),
+                add_add_add_comm]
+        _ = (m_1 * m_1 + m_2 * m_2) + 2 * (m_1 * m_2) := by
+            rw [show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
+    apply eq_of_mul_right_cancel h2_ne
+    rw [mul_assoc (J_AF / 2) _ 2, mul_comm (sq (m_1 + m_2)) 2,
+        ← mul_assoc (J_AF / 2) 2 _, div_mul_cancel _ h2_ne,
+        h_sq_sum, h_norm, mul_comm (J_AF * (m_1 * m_2 + sq m_0)) 2,
+        ← mul_assoc 2 J_AF _, mul_comm 2 J_AF, mul_assoc J_AF 2 _,
+        mul_add 2 (m_1 * m_2) (sq m_0), add_comm (2 * (m_1 * m_2)) (2 * sq m_0)]
+  have h_e_min_le : m130_rkky_energy J_AF K m_0 (-m_0) ≤ m130_rkky_energy J_AF K m_1 m_2 := by
+    have hnn : (0 : F) ≤ (J_AF / 2) * sq (m_1 + m_2) :=
+      mul_nonneg (le_of_lt (div_pos hJ_pos h2_pos)) (sq_nonneg (m_1 + m_2))
+    rw [← h_e_diff] at hnn
+    cases (le_iff_lt_or_eq _ _).mp hnn with
+    | inl hpos => exact le_of_lt (lt_of_sub_pos hpos)
+    | inr heq => exact (le_iff_lt_or_eq _ _).mpr (Or.inr (sub_eq_zero_iff.mp heq.symm).symm)
+  have h_e_min_lt : m_1 + m_2 ≠ 0 →
+      m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_1 m_2 := by
+    intro hne
+    apply lt_of_sub_pos
+    rw [h_e_diff]
+    exact OrderedField.mul_pos (div_pos hJ_pos h2_pos) (sq_pos_of_ne_zero hne)
+  have h_ap_eq : m130_rkky_energy J_AF K m_0 (-m_0) = (K - J_AF) * sq m_0 := by
+    unfold m130_rkky_energy
+    have h_ap_norm : sq m_0 + sq (-m_0) = 2 * sq m_0 := by
+      unfold sq; rw [neg_mul_neg, show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
+    rw [h_ap_norm, mul_neg, show m_0 * m_0 = sq m_0 from rfl,
+        ← mul_assoc (K / 2) 2 (sq m_0), div_mul_cancel _ h2_ne,
+        mul_neg J_AF (sq m_0), add_comm, ← sub_eq_add_neg, ← sub_mul]
+  have h_e_lt0 : m130_rkky_energy J_AF K m_0 (-m_0) < 0 := by
+    rw [h_ap_eq, ← neg_sub J_AF K, neg_mul]
+    have hpos : (0 : F) < (J_AF - K) * sq m_0 :=
+      OrderedField.mul_pos (sub_pos_of_lt hKJ) (sq_pos_of_ne_zero (ne_of_gt hm0))
+    have h := OrderedField.add_lt_add_left hpos (-((J_AF - K) * sq m_0))
+    rw [neg_add_cancel, add_zero] at h; exact h
+  have h_e_lt_fm : m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
+    have h_fm_eq : m130_rkky_energy J_AF K m_0 m_0 = (K + J_AF) * sq m_0 := by
+      unfold m130_rkky_energy
+      have h_norm2 : sq m_0 + sq m_0 = 2 * sq m_0 := by
+        rw [show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
+      rw [h_norm2, ← mul_assoc (K / 2) 2 (sq m_0), div_mul_cancel _ h2_ne,
+          show m_0 * m_0 = sq m_0 from rfl, add_comm, ← add_mul]
+    rw [h_fm_eq]
+    exact OrderedField.lt_trans h_e_lt0
+      (OrderedField.mul_pos (add_pos hK hJ_pos) (sq_pos_of_ne_zero (ne_of_gt hm0)))
+  have hrd_pos : (0 : F) < r + delta := add_pos hr hdelta
+  have hr3_pos : (0 : F) < r * r * r := OrderedField.mul_pos (OrderedField.mul_pos hr hr) hr
+  have hrd3_pos : (0 : F) < (r + delta) * (r + delta) * (r + delta) :=
+    OrderedField.mul_pos (OrderedField.mul_pos hrd_pos hrd_pos) hrd_pos
+  have hr3_ne : r * r * r ≠ 0 := ne_of_gt hr3_pos
+  have hrd3_ne : (r + delta) * (r + delta) * (r + delta) ≠ 0 := ne_of_gt hrd3_pos
+  have h_cube_diff :
+      (r + delta) * (r + delta) * (r + delta) - r * r * r =
+      delta * (3 * sq r + 3 * (r * delta) + sq delta) := by
+    let a := r * r * delta
+    let b := r * delta * delta
+    let c := delta * delta * delta
+    have h_exp : (r + delta) * (r + delta) * (r + delta) =
+        r * r * r + ((a + a + a) + (b + b + b) + c) := by
+      have hsq : (r + delta) * (r + delta) = (r * r + r * delta) + (r * delta + delta * delta) := by
+        rw [mul_add, add_mul, add_mul, mul_comm delta r]
+      have h_d1 : (r * r + r * delta) * r = r * r * r + a := by
+        rw [add_mul, mul_assoc r delta r, mul_comm delta r, ← mul_assoc r r delta]
+      have h_d2 : (r * delta + delta * delta) * r = a + b := by
+        rw [add_mul, mul_assoc r delta r, mul_comm delta r, ← mul_assoc r r delta,
+            mul_assoc delta delta r, mul_comm delta r, ← mul_assoc delta r delta,
+            mul_comm delta r]
+      have h_d3 : (r * r + r * delta) * delta = a + b := by
+        rw [add_mul]
+      have h_d4 : (r * delta + delta * delta) * delta = b + c := by
+        rw [add_mul]
+      calc (r + delta) * (r + delta) * (r + delta)
+        _ = ((r * r + r * delta) + (r * delta + delta * delta)) * r +
+            ((r * r + r * delta) + (r * delta + delta * delta)) * delta := by rw [hsq, mul_add]
+        _ = ((r * r * r + a) + (a + b)) + ((a + b) + (b + c)) := by
+            rw [add_mul (r * r + r * delta) (r * delta + delta * delta) r,
+                add_mul (r * r + r * delta) (r * delta + delta * delta) delta,
+                h_d1, h_d2, h_d3, h_d4]
+        _ = r * r * r + (a + ((a + b) + ((a + b) + (b + c)))) := by
+            rw [add_assoc (r * r * r) a (a + b), add_assoc (r * r * r), add_assoc a (a + b)]
+        _ = r * r * r + ((a + a + a) + (b + b + b) + c) := by
+            congr 1
+            calc a + ((a + b) + ((a + b) + (b + c)))
+              _ = (a + (a + b)) + ((a + b) + (b + c)) := (add_assoc a _ _).symm
+              _ = ((a + a) + b) + (a + (b + (b + c))) := by
+                  rw [← add_assoc a a b, add_assoc a b (b + c)]
+              _ = ((a + a) + a) + (b + (b + (b + c))) := add_add_add_comm (a + a) b a (b + (b + c))
+              _ = (a + a + a) + ((b + b + b) + c) := by
+                  rw [← add_assoc b b (b + c), ← add_assoc (b + b) b c]
+              _ = (a + a + a) + (b + b + b) + c := (add_assoc _ _ _).symm
+    rw [h_exp, add_comm (r * r * r), add_sub_cancel]
+    have h3 : ∀ x : F, (3 : F) * x = x + x + x := fun x => by
+      show ((1 + 1) + 1) * x = x + x + x; rw [add_mul, add_mul, one_mul]
+    rw [h3 (sq r), h3 (r * delta), mul_add, mul_add, mul_add, mul_add, mul_add, mul_add]
+    unfold sq
+    have ha : delta * (r * r) = a := by
+      show delta * (r * r) = r * r * delta; exact mul_comm delta (r * r)
+    have hb : delta * (r * delta) = b := by
+      show delta * (r * delta) = r * delta * delta; rw [mul_comm delta (r * delta)]
+    have hc : delta * (delta * delta) = c := by
+      show delta * (delta * delta) = delta * delta * delta; rw [mul_comm delta (delta * delta)]
+    rw [ha, hb, hc]
+  have h_dip_eq :
+      m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) =
+      (m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta)) /
+      ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) := by
+    unfold m130_dipole_field
+    have hden_ne : (r * r * r) * ((r + delta) * (r + delta) * (r + delta)) ≠ 0 :=
+      mul_ne_zero hr3_ne hrd3_ne
+    apply eq_of_mul_right_cancel hden_ne
+    rw [add_mul, div_mul_cancel _ hden_ne,
+        ← mul_assoc (m_1 / _) (r * r * r), div_mul_cancel _ hr3_ne,
+        mul_comm (r * r * r),
+        ← mul_assoc ((-m_1) / _) _ (r * r * r), div_mul_cancel _ hrd3_ne,
+        neg_mul, ← sub_eq_add_neg, ← mul_sub, h_cube_diff, mul_assoc]
+  have h_dip_bound :
+      m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) ≤
+      ((4 + 3 : F) * m_1 * delta) / ((r * r) * (r * r)) := by
+    rw [h_dip_eq]
+    have hr4_pos : (0 : F) < (r * r) * (r * r) :=
+      OrderedField.mul_pos (OrderedField.mul_pos hr hr) (OrderedField.mul_pos hr hr)
+    have hnum_le : 3 * sq r + 3 * (r * delta) + sq delta ≤ (4 + 3 : F) * sq r := by
+      have h1 : r * delta ≤ sq r := by
+        unfold sq
+        cases (le_iff_lt_or_eq delta r).mp hdr with
+        | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_left hlt hr)
+        | inr heq => rw [heq]; exact le_refl _
+      have h2 : sq delta ≤ sq r := by
+        unfold sq
+        cases (le_iff_lt_or_eq delta r).mp hdr with
+        | inl hlt =>
+          exact le_of_lt (OrderedField.lt_trans (mul_lt_mul_of_pos_left hlt hdelta)
+            (mul_lt_mul_of_pos_right hlt hr))
+        | inr heq => rw [heq]; exact le_refl _
+      have h3 : (3 : F) * (r * delta) ≤ (3 : F) * sq r := by
+        have h3_pos : (0 : F) < (3 : F) :=
+          add_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) OrderedField.zero_lt_one
+        cases (le_iff_lt_or_eq _ _).mp h1 with
+        | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_left hlt h3_pos)
+        | inr heq => rw [heq]; exact le_refl _
+      have h7 : ((4 + 3 : F) * sq r) = (3 * sq r + 3 * sq r) + sq r := by
+        have h4 : (4 : F) * sq r = 3 * sq r + sq r := by
+          show ((1 + 1) + (1 + 1)) * sq r = ((1 + 1) + 1) * sq r + sq r
+          rw [add_mul (1 + 1) (1 + 1), add_mul 1 1, one_mul,
+              add_mul (1 + 1) 1, add_mul 1 1, one_mul,
+              add_assoc (sq r + sq r) (sq r) (sq r)]
+        rw [add_mul, h4, add_assoc (3 * sq r) (sq r) (3 * sq r),
+            add_comm (sq r) (3 * sq r), ← add_assoc (3 * sq r) (3 * sq r) (sq r)]
+      rw [h7]
+      have ha : 3 * sq r + 3 * (r * delta) ≤ 3 * sq r + 3 * sq r := by
+        cases (le_iff_lt_or_eq _ _).mp h3 with
+        | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt _)
+        | inr heq => rw [heq]; exact le_refl _
+      cases (le_iff_lt_or_eq _ _).mp ha with
+      | inl hlt1 =>
+        cases (le_iff_lt_or_eq _ _).mp h2 with
+        | inl hlt2 =>
+          have hA := OrderedField.add_lt_add_left hlt2 (3 * sq r + 3 * (r * delta))
+          have hB := OrderedField.add_lt_add_left hlt1 (sq r)
+          rw [add_comm (sq r), add_comm (sq r)] at hB
+          exact le_of_lt (OrderedField.lt_trans hA hB)
+        | inr heq2 =>
+          rw [heq2]
+          have hB := OrderedField.add_lt_add_left hlt1 (sq r)
+          rw [add_comm (sq r), add_comm (sq r)] at hB
+          exact le_of_lt hB
+      | inr heq1 =>
+        rw [heq1]
+        cases (le_iff_lt_or_eq _ _).mp h2 with
+        | inl hlt2 => exact le_of_lt (OrderedField.add_lt_add_left hlt2 _)
+        | inr heq2 => rw [heq2]; exact le_refl _
+    have hden_ge : r * r * r * (r * r * r) ≤
+        (r * r * r) * ((r + delta) * (r + delta) * (r + delta)) := by
+      have hr_lt : r < r + delta := by
+        have h := OrderedField.add_lt_add_left hdelta r; rw [add_zero] at h; exact h
+      have hr2_lt : r * r < (r + delta) * (r + delta) :=
+        OrderedField.lt_trans (mul_lt_mul_of_pos_left hr_lt hr) (mul_lt_mul_of_pos_right hr_lt hrd_pos)
+      have hr3_lt : r * r * r < (r + delta) * (r + delta) * (r + delta) :=
+        OrderedField.lt_trans (mul_lt_mul_of_pos_left hr_lt (OrderedField.mul_pos hr hr))
+          (mul_lt_mul_of_pos_right hr2_lt hrd_pos)
+      exact le_of_lt (mul_lt_mul_of_pos_left hr3_lt hr3_pos)
+    have h_step1 :
+        (m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta)) /
+          ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) ≤
+        (m_1 * delta * ((4 + 3 : F) * sq r)) /
+          ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) := by
+      have hmd_nn : (0 : F) ≤ m_1 * delta := mul_nonneg hm1_nn (le_of_lt hdelta)
+      have hmul : m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta) ≤
+          m_1 * delta * ((4 + 3 : F) * sq r) := by
+        cases (le_iff_lt_or_eq _ _).mp hnum_le with
+        | inl hlt =>
+          cases (le_iff_lt_or_eq 0 (m_1 * delta)).mp hmd_nn with
+          | inl hpos => exact le_of_lt (mul_lt_mul_of_pos_left hlt hpos)
+          | inr heq => rw [← heq, zero_mul, zero_mul]; exact le_refl 0
+        | inr heq => rw [heq]; exact le_refl _
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      cases (le_iff_lt_or_eq _ _).mp hmul with
+      | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt (inv_pos (OrderedField.mul_pos hr3_pos hrd3_pos)))
+      | inr heq => rw [heq]; exact le_refl _
+    have h_step2 :
+        (m_1 * delta * ((4 + 3 : F) * sq r)) /
+          ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) ≤
+        (m_1 * delta * ((4 + 3 : F) * sq r)) / (r * r * r * (r * r * r)) := by
+      have hnum_nn : (0 : F) ≤ m_1 * delta * ((4 + 3 : F) * sq r) :=
+        mul_nonneg (mul_nonneg hm1_nn (le_of_lt hdelta))
+          (mul_nonneg (le_of_lt (add_pos four_pos three_pos)) (sq_nonneg r))
+      have hinv_le : inv ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) ≤
+          inv (r * r * r * (r * r * r)) := by
+        cases (le_iff_lt_or_eq _ _).mp hden_ge with
+        | inl hlt =>
+          apply le_of_lt
+          apply lt_of_sub_pos
+          have hd : inv (r * r * r * (r * r * r)) -
+              inv ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) =
+              (((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) -
+               (r * r * r * (r * r * r))) /
+              ((r * r * r * (r * r * r)) * ((r * r * r) * ((r + delta) * (r + delta) * (r + delta)))) := by
+            have hA := ne_of_gt (OrderedField.mul_pos hr3_pos hr3_pos)
+            have hB := ne_of_gt (OrderedField.mul_pos hr3_pos hrd3_pos)
+            apply eq_of_mul_right_cancel (mul_ne_zero hA hB)
+            rw [sub_mul, div_mul_cancel _ (mul_ne_zero hA hB),
+                ← mul_assoc (inv _) _ _, inv_mul_cancel hA, one_mul,
+                mul_comm (r * r * r * (r * r * r)),
+                ← mul_assoc (inv _) _ _, inv_mul_cancel hB, one_mul]
+          rw [hd]
+          exact div_pos (sub_pos_of_lt hlt)
+            (OrderedField.mul_pos (OrderedField.mul_pos hr3_pos hr3_pos) (OrderedField.mul_pos hr3_pos hrd3_pos))
+        | inr heq => rw [heq]; exact le_refl _
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      cases (le_iff_lt_or_eq _ _).mp hinv_le with
+      | inl hlt =>
+        cases (le_iff_lt_or_eq 0 _).mp hnum_nn with
+        | inl hpos => exact le_of_lt (mul_lt_mul_of_pos_left hlt hpos)
+        | inr heq => rw [← heq, zero_mul, zero_mul]; exact le_refl 0
+      | inr heq => rw [heq]; exact le_refl _
+    have h_step3 :
+        (m_1 * delta * ((4 + 3 : F) * sq r)) / (r * r * r * (r * r * r)) =
+        ((4 + 3 : F) * m_1 * delta) / ((r * r) * (r * r)) := by
+      have hr2_ne : r * r ≠ 0 := ne_of_gt (OrderedField.mul_pos hr hr)
+      have hr4_ne : (r * r) * (r * r) ≠ 0 := ne_of_gt hr4_pos
+      have hr6_ne : r * r * r * (r * r * r) ≠ 0 := ne_of_gt (OrderedField.mul_pos hr3_pos hr3_pos)
+      apply eq_of_mul_right_cancel hr4_ne
+      rw [div_mul_cancel _ hr4_ne]
+      apply eq_of_mul_right_cancel hr2_ne
+      have hr6_eq : ((r * r) * (r * r)) * (r * r) = r * r * r * (r * r * r) := by
+        calc ((r * r) * (r * r)) * (r * r)
+          _ = (r * r) * ((r * r) * (r * r)) := mul_assoc _ _ _
+          _ = (r * r) * ((r * r) * r * r) := by rw [mul_assoc (r * r) r r]
+          _ = (r * r) * (r * ((r * r) * r)) := by rw [mul_comm ((r * r) * r) r]
+          _ = ((r * r) * r) * ((r * r) * r) := (mul_assoc (r * r) r ((r * r) * r)).symm
+      rw [mul_assoc _ ((r * r) * (r * r)) (r * r), hr6_eq, div_mul_cancel _ hr6_ne]
+      unfold sq
+      rw [mul_comm (m_1 * delta) ((4 + 3 : F) * (r * r)),
+          mul_assoc (4 + 3 : F) (r * r) (m_1 * delta),
+          mul_comm (r * r) (m_1 * delta),
+          ← mul_assoc (4 + 3 : F) (m_1 * delta) (r * r),
+          ← mul_assoc (4 + 3 : F) m_1 delta]
+    rw [h_step3] at h_step2
+    cases (le_iff_lt_or_eq _ _).mp h_step1 with
+    | inl h1 =>
+      cases (le_iff_lt_or_eq _ _).mp h_step2 with
+      | inl h2 => exact le_of_lt (OrderedField.lt_trans h1 h2)
+      | inr heq2 => rw [← heq2]; exact le_of_lt h1
+    | inr heq1 => rw [heq1]; exact h_step2
+  exact ⟨h_e_min_le, h_e_min_lt, ⟨h_e_lt0, h_e_lt_fm⟩, h_dip_eq, h_dip_bound⟩
+
+/-- **Theorem 130.15b (`m130_wiegand_pulse_energy_from_faraday`)**:
+    Derives Wiegand autonomous pulse energy directly from Faraday's law and the coil/load
+    voltage divider over snap duration `τ > 0`. -/
+theorem m130_wiegand_pulse_energy_from_faraday
+    {dPhi_w R_coil R_load tau : F}
+    (hR_coil : (0 : F) ≤ R_coil) (hR_load : (0 : F) < R_load) (htau : (0 : F) < tau) :
+    let R_total := R_coil + R_load
+    let E_emf := dPhi_w / tau
+    let i_loop := E_emf / R_total
+    let v_load := i_loop * R_load
+    (v_load = E_emf * (R_load / R_total)) ∧
+    ((i_loop * v_load) * tau = (sq dPhi_w / (R_total * tau)) * (R_load / R_total)) := by
+  dsimp only
+  have hRtot_pos : (0 : F) < R_coil + R_load := add_pos_of_nonneg_of_pos hR_coil hR_load
+  have hRtot_ne : R_coil + R_load ≠ 0 := ne_of_gt hRtot_pos
+  have htau_ne : tau ≠ 0 := ne_of_gt htau
+  constructor
+  · rw [div_eq_mul_inv (dPhi_w / tau), mul_assoc (dPhi_w / tau), mul_comm (inv _) R_load,
+        ← div_eq_mul_inv R_load]
+  · apply eq_of_mul_right_cancel (mul_ne_zero hRtot_ne hRtot_ne)
+    have h_lhs :
+        (((dPhi_w / tau) / (R_coil + R_load)) * (((dPhi_w / tau) / (R_coil + R_load)) * R_load) * tau) *
+          ((R_coil + R_load) * (R_coil + R_load)) =
+        (sq dPhi_w / tau) * R_load := by
+      let I := (dPhi_w / tau) / (R_coil + R_load)
+      let R := R_coil + R_load
+      have hIR : I * R = dPhi_w / tau := div_mul_cancel _ hRtot_ne
+      calc ((I * (I * R_load)) * tau) * (R * R)
+        _ = (I * (I * R_load)) * ((R * R) * tau) := by
+            rw [mul_assoc, mul_comm tau (R * R)]
+        _ = ((I * I) * R_load) * ((R * R) * tau) := by
+            rw [← mul_assoc I I R_load]
+        _ = ((I * I) * (R * R)) * (R_load * tau) := mul_mul_mul_comm (I * I) R_load (R * R) tau
+        _ = ((I * R) * (I * R)) * (tau * R_load) := by
+            rw [mul_mul_mul_comm I I R R, mul_comm R_load tau]
+        _ = (((dPhi_w / tau) * (dPhi_w / tau)) * tau) * R_load := by
+            rw [hIR, ← mul_assoc]
+        _ = (dPhi_w * (dPhi_w / tau)) * R_load := by
+            rw [mul_assoc (dPhi_w / tau) (dPhi_w / tau) tau, mul_comm (dPhi_w / tau) tau,
+                ← mul_assoc (dPhi_w / tau) tau (dPhi_w / tau), div_mul_cancel _ htau_ne]
+        _ = (sq dPhi_w / tau) * R_load := by
+            unfold sq; rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc]
+    have h_rhs :
+        ((sq dPhi_w / ((R_coil + R_load) * tau)) * (R_load / (R_coil + R_load))) *
+          ((R_coil + R_load) * (R_coil + R_load)) =
+        (sq dPhi_w / tau) * R_load := by
+      let R := R_coil + R_load
+      calc ((sq dPhi_w / (R * tau)) * (R_load / R)) * (R * R)
+        _ = ((sq dPhi_w / (R * tau)) * R) * ((R_load / R) * R) := mul_mul_mul_comm _ _ _ _
+        _ = ((sq dPhi_w / (R * tau)) * R) * R_load := by rw [div_mul_cancel _ hRtot_ne]
+        _ = (sq dPhi_w / tau) * R_load := by
+            congr 1
+            apply eq_of_mul_right_cancel htau_ne
+            rw [mul_assoc, div_mul_cancel _ (mul_ne_zero hRtot_ne htau_ne),
+                div_mul_cancel _ htau_ne]
+    rw [h_lhs, h_rhs]
+
 /-- **Theorem 130.16 (Constructive `SAF` Zero-Hall Skyrmion & Battery-Free Wiegand Counter Rational Witness)**:
     Explicit rational witness over ANY `OrderedField F` certifying:
     1. `SAF` skyrmion (`α_d = 1, G = 1, F_x = 1`) achieves **`v_y = 0`** and **`v_x_FM = 1/2 < 1 = v_x_SAF`** (`2×` faster!),

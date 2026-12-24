@@ -12605,6 +12605,319 @@ theorem invented_m120_macroscopic_fibonacci_ladder_and_microscopic_anyon_fusion_
   rw [hd5] at h_w
   exact ⟨h_lad, h_w⟩
 
+/-- Fibonacci anyon simple objects: vacuum `1` and golden anyon `τ`. -/
+inductive m120FibAnyon
+  | vac
+  | tau
+
+/-- Fibonacci anyon fusion rules `τ ⊗ τ = 1 ⊕ τ`, `1 ⊗ a = a ⊗ 1 = a`. -/
+def m120FibN (a b c : m120FibAnyon) : Nat :=
+  match a, b, c with
+  | .vac, .vac, .vac => 1
+  | .vac, .tau, .tau => 1
+  | .tau, .vac, .tau => 1
+  | .tau, .tau, .vac => 1
+  | .tau, .tau, .tau => 1
+  | _, _, _ => 0
+
+/-- Fusion algebra associativity `∑_e N_{ab}^e N_{ec}^d = ∑_f N_{bc}^f N_{af}^d`
+    for ALL `a, b, c, d ∈ {1, τ}`. -/
+theorem m120_fib_fusion_associative (a b c d : m120FibAnyon) :
+    m120FibN a b .vac * m120FibN .vac c d + m120FibN a b .tau * m120FibN .tau c d =
+    m120FibN b c .vac * m120FibN a .vac d + m120FibN b c .tau * m120FibN a .tau d := by
+  cases a <;> cases b <;> cases c <;> cases d <;> rfl
+
+/-- Golden-ratio algebraic extension basis over any `OrderedField F`:
+    `φ² = φ + 1`, `φ > 0`, and `tauSqrt² = φ⁻¹`. -/
+structure m120_FibGoldenBasis (F : Type u) [OrderedField F] where
+  phi : F
+  tauSqrt : F
+  h_phi_pos : (0 : F) < phi
+  h_phi_eq : sq phi = phi + 1
+  h_tau_sq : sq tauSqrt = inv phi
+
+/-- Derived golden-ratio identities `φ⁻¹ = φ - 1` and `φ⁻² + φ⁻¹ = 1`
+    (quantum dimension identity for Fibonacci anyons). -/
+theorem m120_fib_golden_identities (B : m120_FibGoldenBasis F) :
+    inv B.phi = B.phi - 1 ∧
+    sq (inv B.phi) + inv B.phi = 1 ∧
+    sq (inv B.phi) + sq B.tauSqrt = 1 := by
+  have hphi_ne : B.phi ≠ 0 := ne_of_gt B.h_phi_pos
+  have h_inv : inv B.phi = B.phi - 1 := by
+    apply eq_of_mul_right_cancel hphi_ne
+    rw [inv_mul_cancel hphi_ne, sub_mul, one_mul]
+    have hsq : B.phi * B.phi = B.phi + 1 := B.h_phi_eq
+    rw [hsq, add_comm B.phi 1, add_sub_cancel]
+  have h_sq_inv : sq (inv B.phi) + inv B.phi = 1 := by
+    apply eq_of_mul_right_cancel (mul_ne_zero hphi_ne hphi_ne)
+    rw [add_mul, one_mul]
+    have h1 : sq (inv B.phi) * (B.phi * B.phi) = 1 := by
+      unfold sq
+      calc (inv B.phi * inv B.phi) * (B.phi * B.phi)
+        _ = (inv B.phi * B.phi) * (inv B.phi * B.phi) := mul_mul_mul_comm _ _ _ _
+        _ = 1 * 1 := by rw [inv_mul_cancel hphi_ne]
+        _ = 1 := one_mul 1
+    have h2 : inv B.phi * (B.phi * B.phi) = B.phi := by
+      rw [← mul_assoc (inv B.phi) B.phi B.phi, inv_mul_cancel hphi_ne, one_mul]
+    rw [h1, h2, add_comm 1 B.phi]
+    exact B.h_phi_eq.symm
+  refine ⟨h_inv, h_sq_inv, ?_⟩
+  rw [B.h_tau_sq]
+  exact h_sq_inv
+
+/-- Unitary `2 × 2` Fibonacci anyon `F`-matrix `F^{τττ}_τ`:
+    `[[φ⁻¹, φ⁻¹/²], [φ⁻¹/², -φ⁻¹]]`. -/
+def m120FibF (B : m120_FibGoldenBasis F) (i j : Fin 2) : F :=
+  match i.val, j.val with
+  | 0, 0 => inv B.phi
+  | 0, 1 => B.tauSqrt
+  | 1, 0 => B.tauSqrt
+  | _, _ => -(inv B.phi)
+
+/-- **`F`-matrix Involutivity (`F² = I₂`) & Determinant (`det F = -1`)**:
+    Since `F` is symmetric (`Fᵀ = F`), `F² = I₂` also establishes exact orthogonality/unitarity! -/
+private theorem m120_fin2_cases {P : Fin 2 → Prop}
+    (h0 : P ⟨0, Nat.zero_lt_succ 1⟩)
+    (h1 : P ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩) :
+    ∀ i : Fin 2, P i := by
+  intro ⟨iv, hiv⟩
+  cases iv with
+  | zero => exact h0
+  | succ k =>
+    cases k with
+    | zero => exact h1
+    | succ m =>
+      exact False.elim (Nat.not_succ_le_zero m (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ hiv)))
+
+private theorem m120_fin3_cases {P : Fin 3 → Prop}
+    (h0 : P ⟨0, Nat.zero_lt_succ 2⟩)
+    (h1 : P ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)
+    (h2 : P ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩) :
+    ∀ i : Fin 3, P i := by
+  intro ⟨iv, hiv⟩
+  cases iv with
+  | zero => exact h0
+  | succ k =>
+    cases k with
+    | zero => exact h1
+    | succ k' =>
+      cases k' with
+      | zero => exact h2
+      | succ m =>
+        exact False.elim (Nat.not_succ_le_zero m (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ hiv))))
+
+theorem m120_fib_F_involutive_and_det (B : m120_FibGoldenBasis F) :
+    (∀ i j : Fin 2,
+      m120FibF B i (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) * m120FibF B (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) j +
+      m120FibF B i (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) * m120FibF B (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) j =
+      if i = j then 1 else 0) ∧
+    (m120FibF B (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) * m120FibF B (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) -
+     m120FibF B (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) * m120FibF B (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) = -1) := by
+  have ⟨_, _, h_norm⟩ := m120_fib_golden_identities B
+  constructor
+  · intro i j
+    revert i j
+    refine m120_fin2_cases ?_ ?_
+    · refine m120_fin2_cases ?_ ?_
+      · dsimp only [m120FibF, if_pos rfl]
+        exact h_norm
+      · have hne : (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) ≠ ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ := by intro h; cases h
+        rw [if_neg hne]
+        change inv B.phi * B.tauSqrt + B.tauSqrt * (-inv B.phi) = 0
+        rw [mul_neg, mul_comm B.tauSqrt (inv B.phi), add_neg_cancel]
+    · refine m120_fin2_cases ?_ ?_
+      · have hne : (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) ≠ ⟨0, Nat.zero_lt_succ 1⟩ := by intro h; cases h
+        dsimp only [m120FibF]
+        rw [if_neg hne, neg_mul, mul_comm B.tauSqrt (inv B.phi), add_neg_cancel]
+      · dsimp only [m120FibF]
+        rw [if_pos rfl, neg_mul_neg, add_comm]
+        exact h_norm
+  · dsimp only [m120FibF]
+    rw [mul_neg, sub_eq_add_neg, ← neg_add]
+    change -(sq (inv B.phi) + sq B.tauSqrt) = -1
+    rw [h_norm]
+
+/-- Full `F`-symbol `[F^{abc}_e]_{x,y}` for Fibonacci anyons (trivial `= 1` when any of
+    `a, b, c, e` is `vac` and fusion rules hold, `0` when forbidden, and `m120FibF` for `(τ,τ,τ,τ)`). -/
+def m120FibFsym (B : m120_FibGoldenBasis F)
+    (a b c e x y : m120FibAnyon) : F :=
+  if m120FibN a b x = 0 ∨ m120FibN x c e = 0 ∨
+     m120FibN b c y = 0 ∨ m120FibN a y e = 0 then 0
+  else match a, b, c, e, x, y with
+  | .tau, .tau, .tau, .tau, .vac, .vac => inv B.phi
+  | .tau, .tau, .tau, .tau, .vac, .tau => B.tauSqrt
+  | .tau, .tau, .tau, .tau, .tau, .vac => B.tauSqrt
+  | .tau, .tau, .tau, .tau, .tau, .tau => -(inv B.phi)
+  | _, _, _, _, _, _ => 1
+
+/-- Zero-axiom reduction helpers for `m120FibFsym` evaluation. -/
+private theorem m120_fsym_eval_0 (B : m120_FibGoldenBasis F)
+    (a b c e x y : m120FibAnyon)
+    (h : m120FibN a b x = 0 ∨ m120FibN x c e = 0 ∨
+         m120FibN b c y = 0 ∨ m120FibN a y e = 0) :
+    m120FibFsym B a b c e x y = 0 := if_pos h
+
+private theorem m120_fsym_eval_1 (B : m120_FibGoldenBasis F)
+    (a b c e x y : m120FibAnyon)
+    (h : ¬(m120FibN a b x = 0 ∨ m120FibN x c e = 0 ∨
+           m120FibN b c y = 0 ∨ m120FibN a y e = 0))
+    (r : F)
+    (hr : (match a, b, c, e, x, y with
+      | .tau, .tau, .tau, .tau, .vac, .vac => inv B.phi
+      | .tau, .tau, .tau, .tau, .vac, .tau => B.tauSqrt
+      | .tau, .tau, .tau, .tau, .tau, .vac => B.tauSqrt
+      | .tau, .tau, .tau, .tau, .tau, .tau => -(inv B.phi)
+      | _, _, _, _, _, _ => 1) = r) :
+    m120FibFsym B a b c e x y = r := by
+  unfold m120FibFsym
+  rw [if_neg h]
+  cases a <;> cases b <;> cases c <;> cases e <;> cases x <;> cases y <;> exact hr
+
+/-- **Theorem 120.13b (`m120_fib_anyon_pentagon_identity`)**:
+    Proves **all 9 entries** of the non-Abelian 4-`τ` Fibonacci anyon fusion pentagon
+    consistency equation (total charge `τ`, basis `{ (1,τ), (τ,1), (τ,τ) }`):
+    `[F^{a,τ,τ}_τ]_{b,c} · [F^{τ,τ,c}_τ]_{a,d} = ∑_{x ∈ {1,τ}} [F^{τ,τ,τ}_b]_{a,x} · [F^{τ,x,τ}_τ]_{b,d} · [F^{τ,τ,τ}_d]_{x,c}`. -/
+theorem m120_fib_anyon_pentagon_identity (B : m120_FibGoldenBasis F)
+    (i j : Fin 3) :
+    let pair : Fin 3 → m120FibAnyon × m120FibAnyon := fun k =>
+      match k.val with
+      | 0 => (.vac, .tau)
+      | 1 => (.tau, .vac)
+      | _ => (.tau, .tau)
+    let (a, b) := pair i
+    let (c, d) := pair j
+    let lhs := m120FibFsym B a .tau .tau .tau b c * m120FibFsym B .tau .tau c .tau a d
+    let rhs :=
+      m120FibFsym B .tau .tau .tau b a .vac * m120FibFsym B .tau .vac .tau .tau b d *
+        m120FibFsym B .tau .tau .tau d .vac c +
+      m120FibFsym B .tau .tau .tau b a .tau * m120FibFsym B .tau .tau .tau .tau b d *
+        m120FibFsym B .tau .tau .tau d .tau c
+    lhs = rhs := by
+  have ⟨_, h_sq_inv, _⟩ := m120_fib_golden_identities B
+  have h_id_tau : inv B.phi * B.tauSqrt + (B.tauSqrt * inv B.phi) * inv B.phi = B.tauSqrt := by
+    calc inv B.phi * B.tauSqrt + (B.tauSqrt * inv B.phi) * inv B.phi
+      _ = B.tauSqrt * inv B.phi + B.tauSqrt * sq (inv B.phi) := by
+          unfold sq
+          rw [mul_comm (inv B.phi) B.tauSqrt, mul_assoc B.tauSqrt (inv B.phi) (inv B.phi)]
+      _ = B.tauSqrt * (inv B.phi + sq (inv B.phi)) := (mul_add _ _ _).symm
+      _ = B.tauSqrt * 1 := by rw [add_comm (inv B.phi), h_sq_inv]
+      _ = B.tauSqrt := mul_one _
+  have h_f_tttvv := m120_fsym_eval_1 B .tau .tau .tau .tau .vac .vac (by decide) (inv B.phi) rfl
+  have h_f_tttvt := m120_fsym_eval_1 B .tau .tau .tau .tau .vac .tau (by decide) B.tauSqrt rfl
+  have h_f_ttttv := m120_fsym_eval_1 B .tau .tau .tau .tau .tau .vac (by decide) B.tauSqrt rfl
+  have h_f_ttttt := m120_fsym_eval_1 B .tau .tau .tau .tau .tau .tau (by decide) (-(inv B.phi)) rfl
+  revert i j
+  refine m120_fin3_cases ?_ ?_ ?_
+  · refine m120_fin3_cases ?_ ?_ ?_
+    · change m120FibFsym B .vac .tau .tau .tau .tau .vac * m120FibFsym B .tau .tau .vac .tau .vac .tau =
+        m120FibFsym B .tau .tau .tau .tau .vac .vac * m120FibFsym B .tau .vac .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .vac +
+        m120FibFsym B .tau .tau .tau .tau .vac .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .vac
+      rw [m120_fsym_eval_0 B .vac .tau .tau .tau .tau .vac (by decide), zero_mul,
+          h_f_tttvv, h_f_tttvt, h_f_ttttv, h_f_ttttt,
+          m120_fsym_eval_1 B .tau .vac .tau .tau .tau .tau (by decide) 1 rfl, mul_one]
+      have h_eq : inv B.phi * inv B.phi + (B.tauSqrt * -(inv B.phi)) * B.tauSqrt = 0 := by
+        rw [mul_neg, neg_mul, mul_assoc B.tauSqrt (inv B.phi) B.tauSqrt,
+            mul_comm (inv B.phi) B.tauSqrt, ← mul_assoc B.tauSqrt B.tauSqrt (inv B.phi)]
+        change sq (inv B.phi) + -(sq B.tauSqrt * inv B.phi) = 0
+        rw [B.h_tau_sq]
+        exact add_neg_cancel _
+      exact h_eq.symm
+    · change m120FibFsym B .vac .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .vac .vac =
+        m120FibFsym B .tau .tau .tau .tau .vac .vac * m120FibFsym B .tau .vac .tau .tau .tau .vac *
+          m120FibFsym B .tau .tau .tau .vac .vac .tau +
+        m120FibFsym B .tau .tau .tau .tau .vac .tau * m120FibFsym B .tau .tau .tau .tau .tau .vac *
+          m120FibFsym B .tau .tau .tau .vac .tau .tau
+      rw [m120_fsym_eval_1 B .vac .tau .tau .tau .tau .tau (by decide) 1 rfl, one_mul, h_f_tttvv,
+          m120_fsym_eval_0 B .tau .vac .tau .tau .tau .vac (by decide), mul_zero, zero_mul, zero_add,
+          h_f_tttvt, h_f_ttttv,
+          m120_fsym_eval_1 B .tau .tau .tau .vac .tau .tau (by decide) 1 rfl, mul_one]
+      exact B.h_tau_sq.symm
+    · change m120FibFsym B .vac .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .vac .tau =
+        m120FibFsym B .tau .tau .tau .tau .vac .vac * m120FibFsym B .tau .vac .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .tau +
+        m120FibFsym B .tau .tau .tau .tau .vac .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .tau
+      rw [m120_fsym_eval_1 B .vac .tau .tau .tau .tau .tau (by decide) 1 rfl, one_mul,
+          h_f_tttvv, h_f_tttvt, h_f_ttttt,
+          m120_fsym_eval_1 B .tau .vac .tau .tau .tau .tau (by decide) 1 rfl, mul_one,
+          mul_neg B.tauSqrt (inv B.phi), neg_mul (B.tauSqrt * inv B.phi) (-inv B.phi), mul_neg (B.tauSqrt * inv B.phi) (inv B.phi), neg_neg]
+      exact h_id_tau.symm
+  · refine m120_fin3_cases ?_ ?_ ?_
+    · change m120FibFsym B .tau .tau .tau .tau .vac .vac * m120FibFsym B .tau .tau .vac .tau .tau .tau =
+        m120FibFsym B .tau .tau .tau .vac .tau .vac * m120FibFsym B .tau .vac .tau .tau .vac .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .vac +
+        m120FibFsym B .tau .tau .tau .vac .tau .tau * m120FibFsym B .tau .tau .tau .tau .vac .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .vac
+      rw [h_f_tttvv, m120_fsym_eval_1 B .tau .tau .vac .tau .tau .tau (by decide) 1 rfl, mul_one,
+          m120_fsym_eval_0 B .tau .tau .tau .vac .tau .vac (by decide), zero_mul, zero_mul, zero_add,
+          m120_fsym_eval_1 B .tau .tau .tau .vac .tau .tau (by decide) 1 rfl, one_mul,
+          h_f_tttvt, h_f_ttttv]
+      exact B.h_tau_sq.symm
+    · change m120FibFsym B .tau .tau .tau .tau .vac .tau * m120FibFsym B .tau .tau .tau .tau .tau .vac =
+        m120FibFsym B .tau .tau .tau .vac .tau .vac * m120FibFsym B .tau .vac .tau .tau .vac .vac *
+          m120FibFsym B .tau .tau .tau .vac .vac .tau +
+        m120FibFsym B .tau .tau .tau .vac .tau .tau * m120FibFsym B .tau .tau .tau .tau .vac .vac *
+          m120FibFsym B .tau .tau .tau .vac .tau .tau
+      rw [h_f_tttvt, h_f_ttttv, h_f_tttvv,
+          m120_fsym_eval_0 B .tau .tau .tau .vac .tau .vac (by decide), zero_mul, zero_mul, zero_add,
+          m120_fsym_eval_1 B .tau .tau .tau .vac .tau .tau (by decide) 1 rfl, one_mul, mul_one]
+      exact B.h_tau_sq
+    · change m120FibFsym B .tau .tau .tau .tau .vac .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau =
+        m120FibFsym B .tau .tau .tau .vac .tau .vac * m120FibFsym B .tau .vac .tau .tau .vac .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .tau +
+        m120FibFsym B .tau .tau .tau .vac .tau .tau * m120FibFsym B .tau .tau .tau .tau .vac .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .tau
+      rw [h_f_tttvt, h_f_ttttt,
+          m120_fsym_eval_0 B .tau .tau .tau .vac .tau .vac (by decide), zero_mul, zero_mul, zero_add,
+          m120_fsym_eval_1 B .tau .tau .tau .vac .tau .tau (by decide) 1 rfl, one_mul]
+  · refine m120_fin3_cases ?_ ?_ ?_
+    · change m120FibFsym B .tau .tau .tau .tau .tau .vac * m120FibFsym B .tau .tau .vac .tau .tau .tau =
+        m120FibFsym B .tau .tau .tau .tau .tau .vac * m120FibFsym B .tau .vac .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .vac +
+        m120FibFsym B .tau .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .vac
+      rw [h_f_ttttv, m120_fsym_eval_1 B .tau .tau .vac .tau .tau .tau (by decide) 1 rfl, mul_one,
+          m120_fsym_eval_1 B .tau .vac .tau .tau .tau .tau (by decide) 1 rfl, mul_one,
+          h_f_tttvv, h_f_ttttt, neg_mul_neg, mul_comm B.tauSqrt (inv B.phi)]
+      have h_eq : inv B.phi * B.tauSqrt + (inv B.phi * inv B.phi) * B.tauSqrt = B.tauSqrt := by
+        calc inv B.phi * B.tauSqrt + (inv B.phi * inv B.phi) * B.tauSqrt
+          _ = (inv B.phi + sq (inv B.phi)) * B.tauSqrt := (add_mul _ _ _).symm
+          _ = 1 * B.tauSqrt := by rw [add_comm (inv B.phi), h_sq_inv]
+          _ = B.tauSqrt := one_mul _
+      exact h_eq.symm
+    · change m120FibFsym B .tau .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .tau .vac =
+        m120FibFsym B .tau .tau .tau .tau .tau .vac * m120FibFsym B .tau .vac .tau .tau .tau .vac *
+          m120FibFsym B .tau .tau .tau .vac .vac .tau +
+        m120FibFsym B .tau .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .tau .vac *
+          m120FibFsym B .tau .tau .tau .vac .tau .tau
+      rw [h_f_ttttt, h_f_ttttv,
+          m120_fsym_eval_0 B .tau .vac .tau .tau .tau .vac (by decide), mul_zero, zero_mul, zero_add,
+          m120_fsym_eval_1 B .tau .tau .tau .vac .tau .tau (by decide) 1 rfl, mul_one]
+    · change m120FibFsym B .tau .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau =
+        m120FibFsym B .tau .tau .tau .tau .tau .vac * m120FibFsym B .tau .vac .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .vac .tau +
+        m120FibFsym B .tau .tau .tau .tau .tau .tau * m120FibFsym B .tau .tau .tau .tau .tau .tau *
+          m120FibFsym B .tau .tau .tau .tau .tau .tau
+      rw [h_f_ttttt, h_f_ttttv, h_f_tttvt,
+          m120_fsym_eval_1 B .tau .vac .tau .tau .tau .tau (by decide) 1 rfl, mul_one, neg_mul_neg]
+      have h_rhs :
+          B.tauSqrt * B.tauSqrt + (inv B.phi * inv B.phi) * -(inv B.phi) =
+          inv B.phi * inv B.phi := by
+        calc B.tauSqrt * B.tauSqrt + (inv B.phi * inv B.phi) * -(inv B.phi)
+          _ = inv B.phi + -((inv B.phi * inv B.phi) * inv B.phi) := by
+              rw [← B.h_tau_sq, mul_neg]; rfl
+          _ = inv B.phi * (1 - sq (inv B.phi)) := by
+              rw [mul_sub, mul_one, sub_eq_add_neg, mul_comm (inv B.phi) (sq (inv B.phi))]
+              rfl
+          _ = inv B.phi * inv B.phi := by
+              congr 1
+              apply add_right_cancel (c := sq (inv B.phi))
+              rw [sub_add_cancel, add_comm]
+              exact h_sq_inv.symm
+      exact h_rhs.symm
+
 /-- **Theorem 120.14 (General `N`-Strand Circuit Switchboard + Majorana Far-Commutativity Scalability)**:
     Parallel topological gates executed on disjoint rail pairs (`M118.9`) and disjoint Majorana pairs
     (`M117.11`) commute identically across arbitrary circuit register widths `N`. -/
