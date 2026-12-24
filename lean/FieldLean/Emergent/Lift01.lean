@@ -49,7 +49,7 @@ theorem lift01_ring_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a C.zero = a := by
   rw [C.sub_def, AlgebraStd.Ring.neg_zero C, C.add_zero]
 
-private theorem lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem lift01_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
   rw [C.sub_def, C.add_neg_cancel]
 
@@ -208,7 +208,7 @@ theorem lift01_gf5_div_inv_bundle :
     lift01_DivInvBundle GF5 :=
   lift01_nof_div_inv_bundle GF5
 
-private theorem lift01_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
+theorem lift01_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
     a * (0 : K) = 0 := by
   let C := univNoFToCommRingCore K
   have h : C.add (C.mul a C.zero) C.zero = C.add (C.mul a C.zero) (C.mul a C.zero) := by
@@ -218,7 +218,7 @@ private theorem lift01_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
       _ = C.add (C.mul a C.zero) (C.mul a C.zero) := C.left_distrib a C.zero C.zero
   exact (AlgebraStd.Ring.add_left_cancel C h).symm
 
-private theorem lift01_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
+theorem lift01_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
     (0 : K) * a = 0 := by
   rw [NonOrderedField.mul_comm, lift01_nof_mul_zero]
 
@@ -233,7 +233,7 @@ private theorem lift01_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
     _ = C.mul a C.zero := by rw [C.neg_add_cancel]
     _ = C.zero := lift01_nof_mul_zero a
 
-private theorem lift01_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
+theorem lift01_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
     (-a) * b = -(a * b) := by
   rw [NonOrderedField.mul_comm (-a) b, lift01_nof_mul_neg, NonOrderedField.mul_comm b a]
 
@@ -882,7 +882,7 @@ theorem lift_ring_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
   rw [C.sub_def, C.right_distrib, AlgebraStd.Ring.neg_mul, ← C.sub_def]
 
-private theorem lift_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) (h : ∀ i, f i = g i) :
     univRingFinSum C n f = univRingFinSum C n g := by
   induction n with
@@ -901,7 +901,7 @@ theorem lift_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
     show C.add (univRingFinSum C k (fun _ => C.zero)) C.zero = C.zero
     rw [ih, C.add_zero]
 
-private theorem lift_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
     univRingFinSum C n (fun i => C.add (f i) (g i)) =
       C.add (univRingFinSum C n f) (univRingFinSum C n g) := by
@@ -917,7 +917,7 @@ private theorem lift_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     rw [ih]
     exact lift01_ring_add_add_add_comm C _ _ _ _
 
-private theorem lift_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f : Fin n → R) :
     univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
   induction n with
@@ -929,7 +929,7 @@ private theorem lift_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
          C.neg (C.add (univRingFinSum C k (fun i => f i.castSucc)) (f (Fin.last k)))
     rw [ih, AlgebraStd.Ring.neg_add]
 
-private theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
     univRingFinSum C n (fun i => C.sub (f i) (g i)) =
       C.sub (univRingFinSum C n f) (univRingFinSum C n g) := by
@@ -955,6 +955,94 @@ theorem lift_finSum_mul_right {R : Type u} (C : m177_CommRingCore R) (n : Nat)
   have h := lift_finSum_congr C n (fun i => C.mul (f i) c) (fun i => C.mul c (f i))
               (fun i => C.mul_comm (f i) c)
   rw [h, lift_finSum_mul_left, C.mul_comm]
+
+-- Shared canonical commutative-ring and FinSum lemmas (purging duplicate private clones across Lift02-10 & Cross02-09)
+theorem lift01_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
+
+theorem lift01_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
+
+theorem lift01_cr_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
+
+theorem lift01_cr_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := lift_ring_sub_mul C a b c
+
+theorem lift01_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
+
+theorem lift01_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.sub a a = C.zero := lift01_ring_sub_self C a
+
+theorem lift01_cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.sub (C.add a b) b = a := lift01_ring_add_sub_cancel C a b
+
+theorem lift01_cr_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
+
+theorem lift01_cr_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.sub a C.zero = a := lift01_ring_sub_zero C a
+
+theorem lift01_cr_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.neg (C.sub a b) = C.sub b a := lift01_ring_neg_sub C a b
+
+theorem lift01_cr_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+    C.add (C.sub a b) (C.sub b c) = C.sub a c := lift01_ring_sub_add_sub_cancel C a b c
+
+theorem lift01_cr_add_add_add_comm {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) :=
+  lift01_ring_add_add_add_comm C a b c d
+
+theorem lift01_cr_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
+    {a b c : R} (h : C.add a b = C.add a c) : b = c := AlgebraStd.Ring.add_left_cancel C h
+
+theorem lift01_cr_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
+    {a b : R} (h : C.add a b = C.zero) : a = C.neg b := lift01_ring_eq_neg_of_add_eq_zero C h
+
+theorem lift01_cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
+
+theorem lift01_cr_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
+
+theorem lift01_cr_neg_zero {R : Type u} (C : m177_CommRingCore R) :
+    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
+
+theorem lift01_cr_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
+    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
+
+theorem lift01_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) (h : ∀ i, f i = g i) :
+    univRingFinSum C n f = univRingFinSum C n g := lift_finSum_congr C n f g h
+
+theorem lift01_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+    univRingFinSum C n (fun _ => C.zero) = C.zero := lift_finSum_zero C n
+
+theorem lift01_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) :
+    univRingFinSum C n (fun i => C.add (f i) (g i)) =
+      C.add (univRingFinSum C n f) (univRingFinSum C n g) := lift_finSum_add C n f g
+
+theorem lift01_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f : Fin n → R) :
+    univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) :=
+  lift_finSum_neg C n f
+
+theorem lift01_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f g : Fin n → R) :
+    univRingFinSum C n (fun i => C.sub (f i) (g i)) =
+      C.sub (univRingFinSum C n f) (univRingFinSum C n g) := lift_finSum_sub C n f g
+
+theorem lift01_finSum_mul_left {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (c : R) (f : Fin n → R) :
+    univRingFinSum C n (fun i => C.mul c (f i)) = C.mul c (univRingFinSum C n f) :=
+  lift_finSum_mul_left C n c f
+
+theorem lift01_finSum_mul_right {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+    (f : Fin n → R) (c : R) :
+    univRingFinSum C n (fun i => C.mul (f i) c) = C.mul (univRingFinSum C n f) c :=
+  lift_finSum_mul_right C n f c
 
 
 end AxiomaticCircuits

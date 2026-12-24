@@ -36,12 +36,6 @@ Zero-axiom formalization unifying:
 -- Section 0: Elementary CommRing Helpers (`cross03_`)
 -- ============================================================================
 
-private theorem cross03_mul_zero {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul a CR.zero = CR.zero := AlgebraStd.Ring.mul_zero CR a
-
-private theorem cross03_zero_mul {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul CR.zero a = CR.zero := AlgebraStd.Ring.zero_mul CR a
-
 private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCore R)
     {a b : R} (h : CR.add a b = CR.zero) : CR.neg a = b := by
   have h1 := congrArg (fun x => CR.add (CR.neg a) x) h
@@ -416,8 +410,8 @@ theorem cross03_cube_hodge_fracton_rank2_rank3_jet2_conservation
                           (JR.add (JR.mul JR.zero (p k).pyz0) (JR.mul JR.zero (p k).pyz1)))
                   (JR.add (JR.add (JR.mul JR.zero (p k).pzx0) (JR.mul JR.zero (p k).pzx1))
                           (JR.mul JR.zero (p k).pxyz)) = JR.zero
-    rw [cross03_zero_mul JR, cross03_zero_mul JR, cross03_zero_mul JR, cross03_zero_mul JR,
-        cross03_zero_mul JR, cross03_zero_mul JR, cross03_zero_mul JR,
+    rw [lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR,
+        lift01_cr_zero_mul JR, lift01_cr_zero_mul JR, lift01_cr_zero_mul JR,
         JR.add_zero, JR.add_zero, JR.add_zero]
   have h_quad_zero : ∀ k : Nat,
       let φq := t14_quad_potential JR q0 q1 q2
@@ -428,7 +422,7 @@ theorem cross03_cube_hodge_fracton_rank2_rank3_jet2_conservation
     dsimp only
     rw [← t14_order3_tellegen JR (t14_quad_potential JR q0 q1 q2) (p3 k),
         t14_order3_quadratic_gauge_kernel JR q0 q1 q2]
-    exact cross03_zero_mul JR (p3 k)
+    exact lift01_cr_zero_mul JR (p3 k)
   have h_step_clean : ∀ k : Nat,
       JR.add (JR.add (JR.sub (U (k + 1)) (U k)) (dJ k)) (dD k) = dW k := by
     intro k
@@ -583,8 +577,8 @@ theorem cross03_master_synthesis
                               (JK.add (JK.mul JK.zero (p k).pyz0) (JK.mul JK.zero (p k).pyz1)))
                       (JK.add (JK.add (JK.mul JK.zero (p k).pzx0) (JK.mul JK.zero (p k).pzx1))
                               (JK.mul JK.zero (p k).pxyz)) = JK.zero
-        rw [cross03_zero_mul JK, cross03_zero_mul JK, cross03_zero_mul JK, cross03_zero_mul JK,
-            cross03_zero_mul JK, cross03_zero_mul JK, cross03_zero_mul JK,
+        rw [lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK,
+            lift01_cr_zero_mul JK, lift01_cr_zero_mul JK, lift01_cr_zero_mul JK,
             JK.add_zero, JK.add_zero, JK.add_zero]
       have hp_q :
           let φq := t14_quad_potential JK q0 q1 q2
@@ -594,7 +588,7 @@ theorem cross03_master_synthesis
         dsimp only
         rw [← t14_order3_tellegen JK (t14_quad_potential JK q0 q1 q2) (p3 k),
             t14_order3_quadratic_gauge_kernel JK q0 q1 q2]
-        exact cross03_zero_mul JK (p3 k)
+        exact lift01_cr_zero_mul JK (p3 k)
       change JK.add (JK.add (JK.sub (U (k + 1)) (U k)) (dJ k)) (dD k) =
              JK.add (dW k) (JK.add _ _)
       rw [hp_aff, hp_q, JK.add_zero, JK.add_zero]

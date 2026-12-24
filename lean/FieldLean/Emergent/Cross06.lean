@@ -22,12 +22,6 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 
 /-! ## Section 1: Ring-Level Helper Lemmas -/
 
-private theorem cross06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
-
-private theorem cross06_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
-
 private theorem cross06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
     (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
@@ -73,16 +67,16 @@ theorem cross06_jet2_pfaffian_and_spin1_dark_mode {R : Type u} (C : m177_CommRin
   have hVal : (t16_det4_skew_F JR ex ey ez bx by_ bz).val = C.zero := by
     rw [hDet]
     change C.mul eb.val eb.val = C.zero
-    rw [h_transverse, cross06_ring_zero_mul]
+    rw [h_transverse, lift01_cr_zero_mul]
   have hD1 : (t16_det4_skew_F JR ex ey ez bx by_ bz).d1 = C.zero := by
     rw [hDet]
     change C.add (C.mul eb.val eb.d1) (C.mul eb.d1 eb.val) = C.zero
-    rw [h_transverse, cross06_ring_zero_mul, cross06_ring_mul_zero, C.add_zero]
+    rw [h_transverse, lift01_cr_zero_mul, lift01_cr_mul_zero, C.add_zero]
   have hD2 : (t16_det4_skew_F JR ex ey ez bx by_ bz).d2 = C.mul eb.d1 eb.d1 := by
     rw [hDet]
     change C.add (C.add (C.mul eb.val eb.d2) (C.mul eb.d1 eb.d1)) (C.mul eb.d2 eb.val) =
       C.mul eb.d1 eb.d1
-    rw [h_transverse, cross06_ring_zero_mul, cross06_ring_mul_zero, C.zero_add, C.add_zero]
+    rw [h_transverse, lift01_cr_zero_mul, lift01_cr_mul_zero, C.zero_add, C.add_zero]
   have hCons : JR.add (JR.mul chi (JR.mul ez bz)) (JR.mul (JR.neg chi) (JR.mul ez bz)) = JR.zero :=
     t16_chiral_anomaly_global_conservation JR chi ez bz
   have hPump :
@@ -157,7 +151,7 @@ theorem cross06_pv_mpp_pfaffian_shielded_boltzmann_diode {K : Type u} [NonOrdere
     rw [hPpvClosed]
     dsimp only
     rw [h_mpp]
-    exact cross06_ring_zero_mul CK δ1
+    exact lift01_cr_zero_mul CK δ1
   have hTwoHalfK : CK.add halfK halfK = CK.one := by
     calc CK.add halfK halfK
         = CK.mul (CK.add CK.one CK.one) halfK := by
@@ -340,6 +334,82 @@ theorem cross06_gf5_null_cone_explicit_bijection :
   · intro ⟨⟨v, d1, d2⟩, h⟩
     cases v <;> (try cases h)
     cases d1 <;> cases d2 <;> rfl
+
+/-- **𝔽₅ˣ-Scaling Equivariance & Projective Null-Ray Decomposition**:
+    1. The isotropic cone `dx² + dy² + dz² = 0` in `𝔽₅³` is invariant under every scalar `t ∈ 𝔽₅`.
+    2. The `6` canonical projective null-ray representatives
+       `(0,1,2), (0,1,3), (1,0,2), (1,0,3), (1,2,0), (1,3,0)` are all isotropic and nonzero.
+    3. Every one of the `25` null-cone points is either the origin `(0,0,0)` or a unique nonzero
+       scalar multiple `t ∈ 𝔽₅ˣ = {1,2,3,4}` of one of those `6` projective null lines (`1 + 6 × 4 = 25`). -/
+theorem cross06_gf5_null_cone_projective_ray_decomposition :
+    let reps : List (GF5 × GF5 × GF5) :=
+      [(GF5.z0, GF5.z1, GF5.z2), (GF5.z0, GF5.z1, GF5.z3),
+       (GF5.z1, GF5.z0, GF5.z2), (GF5.z1, GF5.z0, GF5.z3),
+       (GF5.z1, GF5.z2, GF5.z0), (GF5.z1, GF5.z3, GF5.z0)]
+    let nzScalars : List GF5 := [GF5.z1, GF5.z2, GF5.z3, GF5.z4]
+    -- (1) Equivariance under all t ∈ GF5
+    (∀ (t dx dy dz : GF5),
+      t06_gf5_norm_sq dx dy dz = GF5.z0 →
+      t06_gf5_norm_sq (GF5.mul t dx) (GF5.mul t dy) (GF5.mul t dz) = GF5.z0) ∧
+    -- (2) 6 projective null lines × 4 nonzero scalars + 1 origin = 25
+    (reps.length = 6 ∧ nzScalars.length = 4 ∧ 1 + reps.length * nzScalars.length = 25) ∧
+    -- (3) Every representative lies on the null cone and is nonzero
+    (∀ v ∈ reps, t06_gf5_norm_sq v.1 v.2.1 v.2.2 = GF5.z0 ∧ v ≠ (GF5.z0, GF5.z0, GF5.z0)) ∧
+    -- (4) Exact ray membership: every null vector is either (0,0,0) or t • r for some r ∈ reps, t ∈ GF5ˣ
+    (∀ dx dy dz : GF5,
+      t06_gf5_norm_sq dx dy dz = GF5.z0 →
+      (dx, dy, dz) = (GF5.z0, GF5.z0, GF5.z0) ∨
+      ∃ r ∈ reps, ∃ t ∈ nzScalars,
+        (dx, dy, dz) = (GF5.mul t r.1, GF5.mul t r.2.1, GF5.mul t r.2.2)) := by
+  refine ⟨?_, ⟨rfl, rfl, rfl⟩, ?_, ?_⟩
+  · intro t dx dy dz h
+    cases dx <;> cases dy <;> cases dz <;> (try cases h) <;> cases t <;> rfl
+  · intro v hv
+    cases hv with
+    | head _ => exact ⟨rfl, fun h => by cases h⟩
+    | tail _ hv =>
+      cases hv with
+      | head _ => exact ⟨rfl, fun h => by cases h⟩
+      | tail _ hv =>
+        cases hv with
+        | head _ => exact ⟨rfl, fun h => by cases h⟩
+        | tail _ hv =>
+          cases hv with
+          | head _ => exact ⟨rfl, fun h => by cases h⟩
+          | tail _ hv =>
+            cases hv with
+            | head _ => exact ⟨rfl, fun h => by cases h⟩
+            | tail _ hv =>
+              cases hv with
+              | head _ => exact ⟨rfl, fun h => by cases h⟩
+              | tail _ hv => cases hv
+  · intro dx dy dz h
+    cases dx <;> cases dy <;> cases dz <;> (try cases h)
+    · exact Or.inl rfl
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z2), .head _, GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z3), .tail _ (.head _), GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z3), .tail _ (.head _), GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z2), .head _, GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z2), .head _, GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z3), .tail _ (.head _), GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z3), .tail _ (.head _), GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
+    · exact Or.inr ⟨(GF5.z0, GF5.z1, GF5.z2), .head _, GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z2), .tail _ (.tail _ (.head _)), GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z3), .tail _ (.tail _ (.tail _ (.head _))), GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z2, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.head _)))), GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z3, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))), GF5.z1, .head _, rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z3), .tail _ (.tail _ (.tail _ (.head _))), GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z2), .tail _ (.tail _ (.head _)), GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z3, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))), GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z2, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.head _)))), GF5.z2, .tail _ (.head _), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z2), .tail _ (.tail _ (.head _)), GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z3), .tail _ (.tail _ (.tail _ (.head _))), GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z2, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.head _)))), GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z3, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))), GF5.z3, .tail _ (.tail _ (.head _)), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z3), .tail _ (.tail _ (.tail _ (.head _))), GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z0, GF5.z2), .tail _ (.tail _ (.head _)), GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z3, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))), GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
+    · exact Or.inr ⟨(GF5.z1, GF5.z2, GF5.z0), .tail _ (.tail _ (.tail _ (.tail _ (.head _)))), GF5.z4, .tail _ (.tail _ (.tail _ (.head _))), rfl⟩
 
 /-- Exact `25 = 25` Galois correspondence between:
     - `M191.T06`'s `25` isotropic 3D Weyl null-cone wavevectors `(dx, dy, dz) ∈ GF5³`

@@ -13,21 +13,6 @@ universe u v
 
 /-! ## Helpers for `m177_CommRingCore` and `NonOrderedField` -/
 
-private theorem lift10_cr_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero :=
-  AlgebraStd.Ring.zero_mul C a
-
-private theorem lift10_cr_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero :=
-  AlgebraStd.Ring.mul_zero C a
-
-private theorem lift10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero :=
-  lift_ring_sub_self C a
-
-private theorem lift10_cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add a (C.sub b a) = b := by rw [C.add_comm, lift01_ring_sub_add_cancel C b a]
-
 private theorem lift10_cr_telescope_step {R : Type u} (C : m177_CommRingCore R)
     (w s r_src r_mid r_dst : R) :
     C.add (C.add w (C.sub r_mid r_src)) (C.add s (C.sub r_dst r_mid)) =
@@ -57,14 +42,6 @@ private theorem lift10_cr_telescope_step {R : Type u} (C : m177_CommRingCore R)
 private theorem lift10_nof_add_zero {K : Type u} [NonOrderedField K] (a : K) :
     a + NonOrderedField.zero = a :=
   (NonOrderedField.add_comm a NonOrderedField.zero).trans (NonOrderedField.zero_add a)
-
-private theorem lift10_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
-    NonOrderedField.zero * a = NonOrderedField.zero :=
-  lift10_cr_zero_mul (univNoFToCommRingCore K) a
-
-private theorem lift10_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
-    a * NonOrderedField.zero = NonOrderedField.zero :=
-  lift10_cr_mul_zero (univNoFToCommRingCore K) a
 
 private theorem lift10_nof_mul_one {K : Type u} [NonOrderedField K] (a : K) :
     a * NonOrderedField.one = a :=
@@ -99,11 +76,7 @@ private theorem lift10_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
     a * (-b) = -(a * b) := by
   apply lift10_nof_add_left_cancel (a := a * b)
   rw [← NonOrderedField.left_distrib, NonOrderedField.add_neg_cancel,
-      lift10_nof_mul_zero, NonOrderedField.add_neg_cancel]
-
-private theorem lift10_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
-    (-a) * b = -(a * b) := by
-  rw [NonOrderedField.mul_comm (-a) b, lift10_nof_mul_neg, NonOrderedField.mul_comm]
+      lift01_nof_mul_zero, NonOrderedField.add_neg_cancel]
 
 private theorem lift10_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
     a - a = NonOrderedField.zero := by
@@ -112,7 +85,7 @@ private theorem lift10_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
 private theorem lift10_nof_sub_mul {K : Type u} [NonOrderedField K] (a b c : K) :
     (a - b) * c = a * c - b * c := by
   rw [NonOrderedField.sub_def a b, NonOrderedField.right_distrib,
-      lift10_nof_neg_mul, ← NonOrderedField.sub_def]
+      lift01_nof_neg_mul, ← NonOrderedField.sub_def]
 
 /-! ## Section 1: Lifted `m186a_DividerUnloadedState` (`kcl_mid`) & Weil 2-Jet Ratio Tracking -/
 
@@ -135,7 +108,7 @@ theorem lift10_divider_ring_balance {R : Type u} (C : m177_CommRingCore R)
     C.mul (C.add R1 R2) st.vOut = C.mul R2 st.vIn := by
   have hsum_i : C.mul (C.add R1 R2) st.i2 = st.vIn := by
     rw [C.right_distrib, ← st.kcl_mid, ← st.ohm_r1, st.kcl_mid, ← st.ohm_r2,
-        C.add_comm (C.sub st.vIn st.vOut) st.vOut, lift10_cr_add_sub_cancel]
+        C.add_comm (C.sub st.vIn st.vOut) st.vOut, lift01_cr_add_sub_cancel]
   have hratio : C.mul (C.add R1 R2) st.vOut = C.mul R2 st.vIn := by
     calc C.mul (C.add R1 R2) st.vOut
       _ = C.mul (C.add R1 R2) (C.mul R2 st.i2) := by rw [st.ohm_r2]
@@ -205,7 +178,7 @@ theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrdered
     have hv : (r2 / (r1 + r2)) * (r1 + r2) = r2 := lift10_nof_div_mul_cancel r2 hsum
     have hd1 : (r2 / (r1 + r2)) * (α * r1 + α * r2) +
                NonOrderedField.zero * (r1 + r2) = α * r2 := by
-      rw [lift10_nof_zero_mul, lift10_nof_add_zero, ← NonOrderedField.left_distrib,
+      rw [lift01_nof_zero_mul, lift10_nof_add_zero, ← NonOrderedField.left_distrib,
           ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm (r2 / (r1 + r2)) α,
           NonOrderedField.mul_assoc, hv]
     change m186d_Jet2.mk ((r2 / (r1 + r2)) * (r1 + r2))
@@ -217,8 +190,8 @@ theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrdered
     have hd2' : ((r2 / (r1 + r2)) * (NonOrderedField.zero + NonOrderedField.zero) +
                  NonOrderedField.zero * (α * r1 + α * r2)) +
                 NonOrderedField.zero * (r1 + r2) = NonOrderedField.zero := by
-      rw [NonOrderedField.zero_add, lift10_nof_mul_zero, lift10_nof_zero_mul,
-          lift10_nof_zero_mul, NonOrderedField.zero_add, NonOrderedField.zero_add]
+      rw [NonOrderedField.zero_add, lift01_nof_mul_zero, lift01_nof_zero_mul,
+          lift01_nof_zero_mul, NonOrderedField.zero_add, NonOrderedField.zero_add]
     rw [hv, hd1, hd2']
   have hinv_cancel : ∀ (u : m186d_Jet2 K), u.val ≠ NonOrderedField.zero →
       m186d_mulJet2 u (m186d_invJet2 u) = m186d_oneJet2 :=
@@ -789,7 +762,7 @@ theorem lift10_valid_retiming_io_latency_invariant {R : Type u} (C : m177_CommRi
     lift10_walkRegWeight C (lift10_retimedEdgeWeight C G w r) p =
     lift10_walkRegWeight C w p := by
   have htel := lift10_walkRegWeight_retimed_telescope C G w r p
-  rw [hret.zero_src_lag, hret.zero_sink_lag, lift10_cr_sub_self, C.add_zero] at htel
+  rw [hret.zero_src_lag, hret.zero_sink_lag, lift01_cr_sub_self, C.add_zero] at htel
   exact ⟨hret.zero_src_lag, hret.zero_sink_lag, htel⟩
 
 /-! ## Section 5: Grand Slice 10 Multi-Carrier Synthesis Theorem -/

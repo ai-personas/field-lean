@@ -31,34 +31,13 @@ Covers all 25 assigned order-free projections across `m177_CommRingCore R`,
 private theorem lift08_sub_def {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.sub a b = C.add a (C.neg b) := C.sub_def a b
 
-private theorem lift08_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero :=
-  AlgebraStd.Ring.mul_zero C a
-
-private theorem lift08_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero :=
-  AlgebraStd.Ring.zero_mul C a
-
-private theorem lift08_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
-
 private theorem lift08_add_right_comm {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.add (C.add a b) c = C.add (C.add a c) b := by
   rw [C.add_assoc, C.add_comm b c, ← C.add_assoc]
 
-private theorem lift08_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) :=
-  AlgebraStd.Ring.mul_neg C a b
-
-private theorem lift08_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
-
-private theorem lift08_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
-
 private theorem lift08_sub_pair {R : Type u} (C : m177_CommRingCore R) (x1 x2 y1 y2 : R) :
     C.sub (C.add x1 x2) (C.add y1 y2) = C.add (C.sub x1 y1) (C.sub x2 y2) := by
-  rw [lift08_sub_def, lift08_neg_add, lift08_sub_def, lift08_sub_def,
+  rw [lift08_sub_def, lift01_cr_neg_add, lift08_sub_def, lift08_sub_def,
       C.add_assoc x1 x2, ← C.add_assoc x2 (C.neg y1), C.add_comm x2 (C.neg y1),
       C.add_assoc (C.neg y1) x2, ← C.add_assoc x1 (C.neg y1)]
 
@@ -67,40 +46,10 @@ private theorem lift08_finSum_congr {R : Type u} (C : m177_CommRingCore R) (n : 
     univRingFinSum C n f = univRingFinSum C n g :=
   univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
 
-private theorem lift08_finSum_add {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f g : Fin n → R) :
-    univRingFinSum C n (fun i => C.add (f i) (g i)) =
-      C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
-  univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
-
 private theorem lift08_finSum_mul_left {R : Type u} (C : m177_CommRingCore R)
     (a : R) (n : Nat) (f : Fin n → R) :
     C.mul a (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul a (f i)) :=
   univ_semiring_fin_sum_mul_left (univCommRingToSemiring C) a n f
-
-private theorem lift08_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
-    univRingFinSum C n (fun _ => C.zero) = C.zero :=
-  univ_semiring_fin_sum_const_zero (univCommRingToSemiring C) n
-
-private theorem lift08_finSum_neg {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f : Fin n → R) :
-    univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
-  have h : C.add (univRingFinSum C n f) (univRingFinSum C n (fun i => C.neg (f i))) = C.zero := by
-    rw [← lift08_finSum_add C n f (fun i => C.neg (f i)),
-        lift08_finSum_congr C n (fun i => C.add_neg_cancel (f i)),
-        lift08_finSum_zero]
-  have h2 := congrArg (fun x => C.add (C.neg (univRingFinSum C n f)) x) h
-  dsimp only at h2
-  rw [← C.add_assoc, C.add_comm (C.neg (univRingFinSum C n f)) (univRingFinSum C n f),
-      C.add_neg_cancel, C.zero_add, C.add_zero] at h2
-  exact h2
-
-private theorem lift08_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f g : Fin n → R) :
-    univRingFinSum C n (fun i => C.sub (f i) (g i)) =
-      C.sub (univRingFinSum C n f) (univRingFinSum C n g) := by
-  rw [lift08_finSum_congr C n (fun i => lift08_sub_def C (f i) (g i)),
-      lift08_finSum_add, lift08_finSum_neg, ← lift08_sub_def]
 
 private theorem lift08_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R) {E M : Nat}
     (dsEdge : Fin M → Fin E) (f : Fin E → R) (g : Fin M → R) :
@@ -112,7 +61,7 @@ private theorem lift08_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R) {E M
       C.mul a (if cond then b else C.zero) = (if cond then C.mul a b else C.zero) := by
     intro cond inst a b
     cases inst with
-    | isFalse _ => exact lift08_mul_zero C a
+    | isFalse _ => exact lift01_cr_mul_zero C a
     | isTrue _ => rfl
   have h1 :
       univRingFinSum C E (fun e =>
@@ -145,8 +94,8 @@ private theorem lift08_ring_tellegen_of_kcl {R : Type u} (C : m177_CommRingCore 
   have hgg := univ_ring_green_gauss_tellegen C G phi J
   have hdiv0 : univRingDot C phi (univRingDivergence C G J) = C.zero := by
     unfold univRingDot
-    rw [lift08_finSum_congr C V (fun w => by rw [h_kcl w, lift08_mul_zero]),
-        lift08_finSum_zero]
+    rw [lift08_finSum_congr C V (fun w => by rw [h_kcl w, lift01_cr_mul_zero]),
+        lift01_finSum_zero]
   rw [hdiv0, C.add_zero] at hgg
   exact hgg
 
@@ -423,7 +372,7 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
     | inl h =>
         rw [h, C.mul_assoc]
     | inr hz =>
-        rw [hz, lift08_mul_zero, lift08_mul_zero, lift08_mul_zero, lift08_mul_zero, lift08_mul_zero]
+        rw [hz, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_mul_zero]
   have hDiodeEdge : ∀ e : Fin E,
       C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iD_bar e)) =
         C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.i_D e (univRingCoboundary C G S.phi_bar e))) := by
@@ -449,8 +398,8 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
         have hzero : C.mul (S.iL_bar e)
             (C.sub (S.Phi_L e (S.iL_1 e) (S.z_1 e) (S.T_1 e))
                    (S.Phi_L e (S.iL_0 e) (S.z_0 e) (S.T_0 e))) = C.zero := by
-          rw [h0.2.1, lift08_zero_mul]
-        rw [h0.2.1, lift08_mul_zero, lift08_mul_zero, ← hzero, S.h_ind_work e]
+          rw [h0.2.1, lift01_cr_zero_mul]
+        rw [h0.2.1, lift01_cr_mul_zero, lift01_cr_mul_zero, ← hzero, S.h_ind_work e]
   have hBertEdge : ∀ e : Fin E,
       C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (C.add (S.iEddy_bar e) (S.iExc_bar e))) =
         C.mul S.dt (C.add (C.mul (S.G_eddy e) (C.mul (S.vL_bar e) (S.vL_bar e)))
@@ -463,8 +412,8 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
         congr 1
         rw [← C.mul_assoc, C.mul_comm (S.vL_bar e) (S.G_eddy e), C.mul_assoc]
     | inr h0 =>
-        rw [S.h_eddy_bar e, h0.1, h0.2.2, lift08_mul_zero, C.add_zero, lift08_mul_zero,
-            lift08_mul_zero, lift08_mul_zero, lift08_zero_mul, C.add_zero]
+        rw [S.h_eddy_bar e, h0.1, h0.2.2, lift01_cr_mul_zero, C.add_zero, lift01_cr_mul_zero,
+            lift01_cr_mul_zero, lift01_cr_mul_zero, lift01_cr_zero_mul, C.add_zero]
   have hMemEdge : ∀ e : Fin E,
       C.mul S.dt (C.mul (univRingCoboundary C G S.phi_bar e) (S.iM_bar e)) =
         C.mul S.dt (C.mul (S.R_mem_bar e (S.qM_0 e) (S.qM_1 e)) (C.mul (S.iM_bar e) (S.iM_bar e))) := by
@@ -483,7 +432,7 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
       congr 1
       rw [S.h_vDS_def m, S.h_vD_pin m, S.h_vS_pin m, he]
       rfl
-    · rw [if_neg he, if_neg he, lift08_mul_zero]
+    · rw [if_neg he, if_neg he, lift01_cr_mul_zero]
   have hTxSum :
       C.mul S.dt (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G S.phi_bar e) (S.iTx_bar e))) =
         C.sub (univRingFinSum C T (fun t => S.U_tx t (S.iTx1_1 t) (S.iTx2_1 t)))
@@ -493,8 +442,8 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
         C.add (univRingFinSum C T (fun t => C.mul (S.vTx1_bar t) (S.iTx1_bar t)))
               (univRingFinSum C T (fun t => C.mul (S.vTx2_bar t) (S.iTx2_bar t))) := by
       rw [lift08_finSum_congr C E (fun e => by
-            rw [S.h_iTx_edge e, lift08_finSum_add C T, C.left_distrib]),
-          lift08_finSum_add C E,
+            rw [S.h_iTx_edge e, lift01_finSum_add C T, C.left_distrib]),
+          lift01_finSum_add C E,
           lift08_finSum_ite_eq C S.priEdge (univRingCoboundary C G S.phi_bar) S.iTx1_bar,
           lift08_finSum_ite_eq C S.secEdge (univRingCoboundary C G S.phi_bar) S.iTx2_bar]
       congr 1
@@ -503,8 +452,8 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
     rw [hsplit, C.left_distrib,
         lift08_finSum_mul_left C S.dt T,
         lift08_finSum_mul_left C S.dt T,
-        ← lift08_finSum_add C T,
-        ← lift08_finSum_sub C T]
+        ← lift01_finSum_add C T,
+        ← lift01_finSum_sub C T]
     refine lift08_finSum_congr C T (fun t => ?_)
     have h1' : C.mul S.dt (C.mul (S.vTx1_bar t) (S.iTx1_bar t)) =
         C.mul (S.iTx1_bar t) (C.sub (S.Phi_tx1 t (S.iTx1_1 t) (S.iTx2_1 t)) (S.Phi_tx1 t (S.iTx1_0 t) (S.iTx2_0 t))) := by
@@ -517,7 +466,7 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
     rw [h1', h2', S.h_tx_grad t]
   have hDtTel : C.mul S.dt (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G S.phi_bar e) (S.i_bar e))) = C.zero := by
     change C.mul S.dt (univRingDot C (univRingCoboundary C G S.phi_bar) S.i_bar) = C.zero
-    rw [hTel, lift08_mul_zero]
+    rw [hTel, lift01_cr_mul_zero]
   have hExpand :
       C.mul S.dt (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G S.phi_bar e) (S.i_bar e))) =
       C.sub (C.add (C.add (C.add (C.add (C.add (C.add (C.add (C.add
@@ -532,15 +481,15 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
         (C.mul S.dt (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G S.phi_bar e) (S.iYee_bar e)))))
         (lift08_cetmStepSourceWork C S) := by
     rw [lift08_finSum_congr C E (fun e => by
-          rw [S.h_channel_sum e, lift08_mul_sub,
+          rw [S.h_channel_sum e, lift01_cr_mul_sub,
               C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
               C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib]),
-        lift08_finSum_sub C E,
-        lift08_finSum_add C E, lift08_finSum_add C E,
-        lift08_finSum_add C E, lift08_finSum_add C E,
-        lift08_finSum_add C E, lift08_finSum_add C E,
-        lift08_finSum_add C E, lift08_finSum_add C E,
-        lift08_mul_sub,
+        lift01_finSum_sub C E,
+        lift01_finSum_add C E, lift01_finSum_add C E,
+        lift01_finSum_add C E, lift01_finSum_add C E,
+        lift01_finSum_add C E, lift01_finSum_add C E,
+        lift01_finSum_add C E, lift01_finSum_add C E,
+        lift01_cr_mul_sub,
         C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
         C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib]
     rfl
@@ -559,7 +508,7 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
       lift08_cetmStepSourceWork C S := by
     have h := congrArg (fun x => C.add x (lift08_cetmStepSourceWork C S)) hDtTel
     dsimp only at h
-    rw [lift08_sub_add_cancel, C.zero_add] at h
+    rw [lift01_cr_sub_add_cancel, C.zero_add] at h
     exact h
   have hSum_eq :
       C.add (C.add (C.add
@@ -608,13 +557,13 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
           (univRingFinSum C E (fun e => C.mul S.dt (C.mul (S.R_mem_bar e (S.qM_0 e) (S.qM_1 e)) (C.mul (S.iM_bar e) (S.iM_bar e))))) := by
       unfold lift08_cetmTotalElecDiss
       rw [lift08_finSum_congr C E S.h_elec_diss_def,
-          lift08_finSum_add C E, lift08_finSum_add C E,
-          lift08_finSum_add C E, lift08_finSum_add C E,
-          lift08_finSum_add C E]
+          lift01_finSum_add C E, lift01_finSum_add C E,
+          lift01_finSum_add C E, lift01_finSum_add C E,
+          lift01_finSum_add C E]
     rw [hDissExpand,
-        lift08_finSum_sub C E (fun e => S.U_C e (S.vC_1 e)) (fun e => S.U_C e (S.vC_0 e)),
-        lift08_finSum_add C E, lift08_finSum_add C E,
-        lift08_finSum_sub C E (fun e => S.U_L e (S.iL_1 e) (S.z_1 e) (S.T_1 e))
+        lift01_finSum_sub C E (fun e => S.U_C e (S.vC_1 e)) (fun e => S.U_C e (S.vC_0 e)),
+        lift01_finSum_add C E, lift01_finSum_add C E,
+        lift01_finSum_sub C E (fun e => S.U_L e (S.iL_1 e) (S.z_1 e) (S.T_1 e))
                               (fun e => S.U_L e (S.iL_0 e) (S.z_0 e) (S.T_0 e))]
     unfold lift08_cetmStoredEM
     rw [lift08_sub_pair C, lift08_sub_pair C, lift08_sub_pair C]
@@ -883,12 +832,12 @@ theorem lift08_omni_master_kcl_and_tellegen_balance_ring {R : Type u} (C : m177_
             (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G_elec S.phi_bar e) (S.iSrc_bar e))) := by
     unfold univRingDot
     rw [lift08_finSum_congr C E (fun e => by
-          rw [S.h_current_split e, lift08_mul_sub, C.left_distrib, C.left_distrib]),
-        lift08_finSum_sub C E, lift08_finSum_add C E, lift08_finSum_add C E]
+          rw [S.h_current_split e, lift01_cr_mul_sub, C.left_distrib, C.left_distrib]),
+        lift01_finSum_sub C E, lift01_finSum_add C E, lift01_finSum_add C E]
   rw [hExp, S.h_hall_skew_lossless, C.add_zero] at hTel
   have hPart := congrArg (fun x => C.add x (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G_elec S.phi_bar e) (S.iSrc_bar e)))) hTel
   dsimp only at hPart
-  rw [lift08_sub_add_cancel, C.zero_add] at hPart
+  rw [lift01_cr_sub_add_cancel, C.zero_add] at hPart
   refine ⟨lift08_ring_tellegen_of_kcl C G_elec S.phi_bar S.iTot_bar S.h_kcl, ?_⟩
   rw [← C.left_distrib, hPart]
 

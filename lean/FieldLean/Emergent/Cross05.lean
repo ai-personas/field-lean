@@ -16,12 +16,6 @@ universe u
     `m177_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`.
 -/
 
-private theorem cross05_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
-
-private theorem cross05_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
-
 private theorem cross05_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
     (h0 : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := lift_jet2_ext h0 h1 h2
 
@@ -29,12 +23,12 @@ private theorem cross05_jet2_eps_mul_eps {R : Type u} (C : m177_CommRingCore R) 
     (disc_ringJet2CommRingCore C).mul ⟨C.zero, δ₁, C.zero⟩ ⟨C.zero, δ₂, C.zero⟩ =
       ⟨C.zero, C.zero, C.mul δ₁ δ₂⟩ := by
   apply cross05_jet2_ext
-  · exact cross05_ring_zero_mul C C.zero
+  · exact lift01_cr_zero_mul C C.zero
   · change C.add (C.mul C.zero δ₂) (C.mul δ₁ C.zero) = C.zero
-    rw [cross05_ring_zero_mul C, cross05_ring_mul_zero C, C.add_zero]
+    rw [lift01_cr_zero_mul C, lift01_cr_mul_zero C, C.add_zero]
   · change C.add (C.add (C.mul C.zero C.zero) (C.mul δ₁ δ₂)) (C.mul C.zero C.zero) =
            C.mul δ₁ δ₂
-    rw [cross05_ring_zero_mul C, C.zero_add, C.add_zero]
+    rw [lift01_cr_zero_mul C, C.zero_add, C.add_zero]
 
 private theorem cross05_jet2_eps_cube_zero {R : Type u} (C : m177_CommRingCore R)
     (δ₁ δ₂ δ₃ : R) :
@@ -44,13 +38,13 @@ private theorem cross05_jet2_eps_cube_zero {R : Type u} (C : m177_CommRingCore R
       (disc_ringJet2CommRingCore C).zero := by
   rw [cross05_jet2_eps_mul_eps C δ₂ δ₃]
   apply cross05_jet2_ext
-  · exact cross05_ring_zero_mul C C.zero
+  · exact lift01_cr_zero_mul C C.zero
   · change C.add (C.mul C.zero C.zero) (C.mul δ₁ C.zero) = C.zero
-    rw [cross05_ring_zero_mul C, cross05_ring_mul_zero C, C.add_zero]
+    rw [lift01_cr_zero_mul C, lift01_cr_mul_zero C, C.add_zero]
   · change C.add (C.add (C.mul C.zero (C.mul δ₂ δ₃)) (C.mul δ₁ C.zero))
                  (C.mul C.zero C.zero) = C.zero
-    rw [cross05_ring_zero_mul C, cross05_ring_mul_zero C,
-        cross05_ring_zero_mul C, C.add_zero, C.add_zero]
+    rw [lift01_cr_zero_mul C, lift01_cr_mul_zero C,
+        lift01_cr_zero_mul C, C.add_zero, C.add_zero]
 
 /-! ## Theorem 1: Hopf-Transformer Determinant Bridge & 2-Jet Quadratic Curvature -/
 
@@ -138,13 +132,13 @@ theorem cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
   have h3 := cross05_jet2_eps_cube_zero C δ₁ δ₂ δ₃
   have h_borr : t05_borrCoenergy JR κ JR.one m1 m2 m3 = JR.zero := by
     unfold t05_borrCoenergy
-    rw [h3, cross05_ring_mul_zero JR]
+    rw [h3, lift01_cr_mul_zero JR]
   have h_brun : t15_brunnianEnergy JR κ (m1 :: m2 :: m3 :: rest) = JR.zero := by
     unfold t15_brunnianEnergy
     change JR.mul κ (JR.mul m1 (JR.mul m2 (JR.mul m3 (t15_listProd JR rest)))) = JR.zero
     rw [← JR.mul_assoc m2 m3 (t15_listProd JR rest),
         ← JR.mul_assoc m1 (JR.mul m2 m3) (t15_listProd JR rest),
-        h3, cross05_ring_zero_mul JR, cross05_ring_mul_zero JR]
+        h3, lift01_cr_zero_mul JR, lift01_cr_mul_zero JR]
   have h_pair := (t05_borr_pairwise_linear_decoupling JR μ0).1
   have h_tel := (t05_borr_euler_tellegen_balance JR κ JR.one m1 m2 m3).2.2.2.2
   exact ⟨⟨congrArg m186d_Jet2.val h2, congrArg m186d_Jet2.d1 h2, congrArg m186d_Jet2.d2 h2⟩,

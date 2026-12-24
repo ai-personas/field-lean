@@ -20,66 +20,9 @@ universe u
 
 /-! ## Section 1: Minimal Order-Free `m177_CommRingCore` Helpers -/
 
-private theorem cross07_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
-
-private theorem cross07_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
-    (hv : x.val = y.val) (hd1 : x.d1 = y.d1) (hd2 : x.d2 = y.d2) : x = y := lift_jet2_ext hv hd1 hd2
-
-private theorem cross07_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
-
 private theorem cross07_right_distrib {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
   rw [C.mul_comm (C.add a b) c, C.left_distrib c a b, C.mul_comm c a, C.mul_comm c b]
-
-private theorem cross07_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero := AlgebraStd.Ring.neg_zero C
-
-private theorem cross07_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
-
-private theorem cross07_mul_neg_right {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
-
-private theorem cross07_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := lift_ring_mul_sub C a b c
-
-private theorem cross07_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := lift_ring_sub_mul C a b c
-
-private theorem cross07_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := lift_ring_sub_self C a
-
-private theorem cross07_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a C.zero = a := lift01_ring_sub_zero C a
-
-private theorem cross07_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add (C.sub a b) b = a := lift01_ring_sub_add_cancel C a b
-
-private theorem cross07_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.sub (C.add a b) b = a := lift01_ring_add_sub_cancel C a b
-
-private theorem cross07_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.sub a b) = C.sub b a := by
-  have h : C.add (C.sub a b) (C.sub b a) = C.zero := by
-    rw [C.sub_def a b, C.sub_def b a, C.add_assoc a (C.neg b),
-        ← C.add_assoc (C.neg b) b (C.neg a), C.neg_add_cancel, C.zero_add,
-        C.add_neg_cancel]
-  have h2 := congrArg (fun x => C.add (C.neg (C.sub a b)) x) h
-  dsimp only at h2
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
-  exact h2.symm
-
-private theorem cross07_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.add (C.sub a b) (C.sub b c) = C.sub a c := lift01_ring_sub_add_sub_cancel C a b c
-
-private theorem cross07_add_add_add_comm {R : Type u} (C : m177_CommRingCore R)
-    (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := lift01_ring_add_add_add_comm C a b c d
-
-private theorem cross07_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
 
 private theorem cross07_mul_comm_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.mul (C.mul a b) c = C.mul (C.mul a c) b := by
@@ -176,8 +119,8 @@ private theorem cross07_pvLoadCurrent_diff {R : Type u} (C : m177_CommRingCore R
   rw [C.sub_def I_ph (C.add (i_D v1) (C.mul G_sh v1)),
       C.sub_def I_ph (C.add (i_D v2) (C.mul G_sh v2)),
       C.sub_def (C.add I_ph _) (C.add I_ph _),
-      cross07_neg_add C I_ph (C.neg (C.add (i_D v2) (C.mul G_sh v2))),
-      cross07_add_add_add_comm, C.add_neg_cancel, C.zero_add]
+      lift01_cr_neg_add C I_ph (C.neg (C.add (i_D v2) (C.mul G_sh v2))),
+      lift01_cr_add_add_add_comm, C.add_neg_cancel, C.zero_add]
   have hnn : C.neg (C.neg (C.add (i_D v2) (C.mul G_sh v2))) =
       C.add (i_D v2) (C.mul G_sh v2) := by
     have h := C.add_neg_cancel (C.neg (C.add (i_D v2) (C.mul G_sh v2)))
@@ -185,10 +128,10 @@ private theorem cross07_pvLoadCurrent_diff {R : Type u} (C : m177_CommRingCore R
     dsimp only at h'
     rw [← C.add_assoc, C.add_neg_cancel, C.zero_add, C.add_zero] at h'
     exact h'
-  rw [hnn, cross07_neg_add C (i_D v1) (C.mul G_sh v1), cross07_add_add_add_comm,
+  rw [hnn, lift01_cr_neg_add C (i_D v1) (C.mul G_sh v1), lift01_cr_add_add_add_comm,
       C.add_comm (C.neg (i_D v1)) (i_D v2),
       C.add_comm (C.neg (C.mul G_sh v1)) (C.mul G_sh v2),
-      ← C.sub_def, ← C.sub_def, ← cross07_mul_sub]
+      ← C.sub_def, ← C.sub_def, ← lift01_cr_mul_sub]
 
 /-- **Theorem 3: Order-Free Bregman Quadratic MPP Identity & Weil 2-Jet Voltage-Ripple Shielding**.
     Part A lifts `m190_s09_m41_bregman_quadratic_identity` to ANY `C : m177_CommRingCore R`.
@@ -234,7 +177,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
                  (CR.mul (CR.sub w vm) (CR.add gt gsh)) := by
       rw [cross07_pvLoadCurrent_diff, CR.left_distrib (CR.sub w vm) gt gsh,
           ← CR.add_assoc (CR.sub (CR.sub (f w) (f vm)) (CR.mul (CR.sub w vm) gt)),
-          cross07_sub_add_cancel, CR.mul_comm (CR.sub w vm) gsh]
+          lift01_cr_sub_add_cancel, CR.mul_comm (CR.sub w vm) gsh]
     have h_quad : ∀ G : S,
         CR.add (CR.mul (CR.sub vm w) (CR.mul vm G))
                (CR.mul w (CR.mul (CR.sub w vm) G)) =
@@ -243,10 +186,10 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
       calc CR.add (CR.mul (CR.sub vm w) (CR.mul vm G))
                   (CR.mul w (CR.mul (CR.sub w vm) G))
         _ = CR.add (CR.mul (CR.neg (CR.sub w vm)) (CR.mul vm G))
-                   (CR.mul w (CR.mul (CR.sub w vm) G)) := by rw [cross07_neg_sub]
+                   (CR.mul w (CR.mul (CR.sub w vm) G)) := by rw [lift01_cr_neg_sub]
         _ = CR.sub (CR.mul w (CR.mul (CR.sub w vm) G))
                    (CR.mul (CR.sub w vm) (CR.mul vm G)) := by
-            rw [cross07_neg_mul_left, CR.add_comm, ← CR.sub_def]
+            rw [lift01_cr_neg_mul, CR.add_comm, ← CR.sub_def]
         _ = CR.sub (CR.mul (CR.mul G (CR.sub w vm)) w)
                    (CR.mul (CR.mul G (CR.sub w vm)) vm) := by
             rw [CR.mul_comm (CR.sub w vm) G,
@@ -254,7 +197,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
                 ← CR.mul_assoc (CR.sub w vm) vm G,
                 CR.mul_comm (CR.mul (CR.sub w vm) vm) G,
                 CR.mul_assoc G (CR.sub w vm) vm]
-        _ = CR.mul (CR.mul G (CR.sub w vm)) (CR.sub w vm) := (cross07_mul_sub CR _ w vm).symm
+        _ = CR.mul (CR.mul G (CR.sub w vm)) (CR.sub w vm) := (lift01_cr_mul_sub CR _ w vm).symm
         _ = CR.mul G (CR.mul (CR.sub w vm) (CR.sub w vm)) := CR.mul_assoc G _ _
     unfold cross07_pvHarvestedPower
     calc CR.sub (CR.mul vm (cross07_pvLoadCurrent CR f gsh iph vm))
@@ -263,11 +206,11 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
                          (CR.mul w (cross07_pvLoadCurrent CR f gsh iph vm)))
                  (CR.sub (CR.mul w (cross07_pvLoadCurrent CR f gsh iph vm))
                          (CR.mul w (cross07_pvLoadCurrent CR f gsh iph w))) :=
-            (cross07_sub_add_sub_cancel CR _ _ _).symm
+            (lift01_cr_sub_add_sub_cancel CR _ _ _).symm
       _ = CR.add (CR.mul (CR.sub vm w) (cross07_pvLoadCurrent CR f gsh iph vm))
                  (CR.mul w (CR.sub (cross07_pvLoadCurrent CR f gsh iph vm)
                                    (cross07_pvLoadCurrent CR f gsh iph w))) := by
-            rw [← cross07_sub_mul, ← cross07_mul_sub]
+            rw [← lift01_cr_sub_mul, ← lift01_cr_mul_sub]
       _ = CR.add (CR.mul (CR.sub vm w) (CR.mul vm (CR.add gt gsh)))
                  (CR.mul w (CR.add (CR.sub (CR.sub (f w) (f vm)) (CR.mul (CR.sub w vm) gt))
                                    (CR.mul (CR.sub w vm) (CR.add gt gsh)))) := by
@@ -288,26 +231,26 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
       cross07_pvLoadCurrent JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩ =
         JR.mul ⟨v_mpp, C.zero, C.zero⟩ (JR.add ⟨g_D_tan, C.zero, C.zero⟩ ⟨G_sh, C.zero, C.zero⟩) := by
     have hsub0 : JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩ = ⟨C.zero, C.zero, C.zero⟩ :=
-      cross07_jet2_ext (cross07_sub_self C v_mpp) (cross07_sub_self C C.zero) (cross07_sub_self C C.zero)
+      lift_jet2_ext (lift01_cr_sub_self C v_mpp) (lift01_cr_sub_self C C.zero) (lift01_cr_sub_self C C.zero)
     have hlin0 : iD_lin ⟨v_mpp, C.zero, C.zero⟩ = ⟨i_D v_mpp, C.zero, C.zero⟩ := by
       show JR.add ⟨i_D v_mpp, C.zero, C.zero⟩
                   (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩)) = _
       rw [hsub0]
       show JR.add ⟨i_D v_mpp, C.zero, C.zero⟩ (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ JR.zero) = _
-      rw [cross07_mul_zero JR, JR.add_zero]
+      rw [lift01_cr_mul_zero JR, JR.add_zero]
     unfold cross07_pvLoadCurrent
     rw [hlin0]
-    exact cross07_jet2_ext h_inc_cond (by
+    exact lift_jet2_ext h_inc_cond (by
       show C.sub C.zero (C.add C.zero (C.add (C.mul G_sh C.zero) (C.mul C.zero v_mpp))) =
            C.add (C.mul v_mpp (C.add C.zero C.zero)) (C.mul C.zero (C.add g_D_tan G_sh))
-      rw [cross07_mul_zero, cross07_zero_mul, C.add_zero, C.add_zero, cross07_sub_self,
-          cross07_mul_zero, cross07_zero_mul, C.add_zero]) (by
+      rw [lift01_cr_mul_zero, lift01_cr_zero_mul, C.add_zero, C.add_zero, lift01_cr_sub_self,
+          lift01_cr_mul_zero, lift01_cr_zero_mul, C.add_zero]) (by
       show C.sub C.zero (C.add C.zero (C.add (C.add (C.mul G_sh C.zero) (C.mul C.zero C.zero)) (C.mul C.zero v_mpp))) =
            C.add (C.add (C.mul v_mpp (C.add C.zero C.zero)) (C.mul C.zero (C.add C.zero C.zero)))
                  (C.mul C.zero (C.add g_D_tan G_sh))
-      rw [cross07_mul_zero C G_sh, cross07_zero_mul C C.zero, cross07_zero_mul C v_mpp,
-          C.add_zero C.zero, cross07_mul_zero C v_mpp, cross07_zero_mul C (C.add g_D_tan G_sh),
-          C.add_zero, C.add_zero, C.add_zero, cross07_mul_zero C C.zero, C.add_zero, cross07_sub_self])
+      rw [lift01_cr_mul_zero C G_sh, lift01_cr_zero_mul C C.zero, lift01_cr_zero_mul C v_mpp,
+          C.add_zero C.zero, lift01_cr_mul_zero C v_mpp, lift01_cr_zero_mul C (C.add g_D_tan G_sh),
+          C.add_zero, C.add_zero, C.add_zero, lift01_cr_mul_zero C C.zero, C.add_zero, lift01_cr_sub_self])
   have h_breg_j := h_breg JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩
     ⟨v_mpp, C.zero, C.zero⟩ ⟨g_D_tan, C.zero, C.zero⟩ ⟨v_mpp, δ₁, δ₂⟩ h_inc_j
   have h_lin_res :
@@ -315,29 +258,29 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
              (JR.mul (JR.sub ⟨v_mpp, δ₁, δ₂⟩ ⟨v_mpp, C.zero, C.zero⟩) ⟨g_D_tan, C.zero, C.zero⟩) =
         JR.zero := by
     have hsub0 : JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩ = JR.zero :=
-      cross07_sub_self JR _
+      lift01_cr_sub_self JR _
     show JR.sub (JR.sub (JR.add ⟨i_D v_mpp, C.zero, C.zero⟩ (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub ⟨v_mpp, δ₁, δ₂⟩ ⟨v_mpp, C.zero, C.zero⟩)))
                         (JR.add ⟨i_D v_mpp, C.zero, C.zero⟩ (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩))))
                 (JR.mul (JR.sub ⟨v_mpp, δ₁, δ₂⟩ ⟨v_mpp, C.zero, C.zero⟩) ⟨g_D_tan, C.zero, C.zero⟩) = JR.zero
-    rw [hsub0, cross07_mul_zero JR, JR.add_zero,
+    rw [hsub0, lift01_cr_mul_zero JR, JR.add_zero,
         JR.add_comm ⟨i_D v_mpp, C.zero, C.zero⟩ _,
-        cross07_add_sub_cancel JR,
+        lift01_cr_add_sub_cancel JR,
         JR.mul_comm ⟨g_D_tan, C.zero, C.zero⟩ _,
-        cross07_sub_self JR]
+        lift01_cr_sub_self JR]
   have h_dv_eq : JR.sub ⟨v_mpp, δ₁, δ₂⟩ ⟨v_mpp, C.zero, C.zero⟩ = ⟨C.zero, δ₁, δ₂⟩ :=
-    cross07_jet2_ext (cross07_sub_self C v_mpp) (cross07_sub_zero C δ₁) (cross07_sub_zero C δ₂)
+    lift_jet2_ext (lift01_cr_sub_self C v_mpp) (lift01_cr_sub_zero C δ₁) (lift01_cr_sub_zero C δ₂)
   have h_ΔP_eq :
       JR.sub (cross07_pvHarvestedPower JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩)
              (cross07_pvHarvestedPower JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, δ₁, δ₂⟩) =
         ⟨C.zero, C.zero, C.mul (C.add g_D_tan G_sh) (C.mul δ₁ δ₁)⟩ := by
-    rw [h_breg_j, h_lin_res, cross07_mul_zero JR, JR.add_zero, h_dv_eq]
-    refine cross07_jet2_ext ?_ ?_ ?_
+    rw [h_breg_j, h_lin_res, lift01_cr_mul_zero JR, JR.add_zero, h_dv_eq]
+    refine lift_jet2_ext ?_ ?_ ?_
     · show C.mul (C.add g_D_tan G_sh) (C.mul C.zero C.zero) = C.zero
-      rw [cross07_mul_zero, cross07_mul_zero]
+      rw [lift01_cr_mul_zero, lift01_cr_mul_zero]
     · show C.add (C.mul (C.add g_D_tan G_sh) (C.add (C.mul C.zero δ₁) (C.mul δ₁ C.zero)))
                  (C.mul (C.add C.zero C.zero) (C.mul C.zero C.zero)) = C.zero
-      rw [cross07_zero_mul, cross07_mul_zero, C.add_zero, cross07_mul_zero, C.zero_add,
-          cross07_mul_zero, cross07_mul_zero]
+      rw [lift01_cr_zero_mul, lift01_cr_mul_zero, C.add_zero, lift01_cr_mul_zero, C.zero_add,
+          lift01_cr_mul_zero, lift01_cr_mul_zero]
     · show C.add
              (C.add
                (C.mul (C.add g_D_tan G_sh)
@@ -345,9 +288,9 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
                (C.mul (C.add C.zero C.zero) (C.add (C.mul C.zero δ₁) (C.mul δ₁ C.zero))))
              (C.mul (C.add C.zero C.zero) (C.mul C.zero C.zero)) =
            C.mul (C.add g_D_tan G_sh) (C.mul δ₁ δ₁)
-      rw [cross07_zero_mul, cross07_mul_zero, C.zero_add, C.add_zero,
-          cross07_zero_mul, cross07_mul_zero, C.add_zero, cross07_mul_zero, C.add_zero,
-          cross07_mul_zero, C.add_zero]
+      rw [lift01_cr_zero_mul, lift01_cr_mul_zero, C.zero_add, C.add_zero,
+          lift01_cr_zero_mul, lift01_cr_mul_zero, C.add_zero, lift01_cr_mul_zero, C.add_zero,
+          lift01_cr_mul_zero, C.add_zero]
   refine ⟨h_breg C i_D G_sh I_ph v_mpp g_D_tan v h_inc_cond, ?_, ?_, ?_⟩
   · exact congrArg m186d_Jet2.val h_ΔP_eq
   · exact congrArg m186d_Jet2.d1 h_ΔP_eq
@@ -378,15 +321,204 @@ theorem cross07_hyperbolic_tree_impedance_fixed_point_jet2
     have hs : JR.sub (JR.mul b Z_star) Z_star = JR.mul b Z_branch := by
       calc JR.sub (JR.mul b Z_star) Z_star
         _ = JR.sub (JR.mul b Z_star) (JR.mul JR.one Z_star) := by rw [JR.one_mul]
-        _ = JR.mul (JR.sub b JR.one) Z_star := (cross07_sub_mul JR b JR.one Z_star).symm
+        _ = JR.mul (JR.sub b JR.one) Z_star := (lift01_cr_sub_mul JR b JR.one Z_star).symm
         _ = JR.mul b Z_branch := h_star
-    rw [← hs, cross07_sub_add_cancel]
+    rw [← hs, lift01_cr_sub_add_cancel]
   have hcontr : JR.sub (JR.add (JR.mul b Z_branch) Z) (JR.mul b Z_star) = JR.sub Z Z_star := by
-    rw [← hfp, JR.sub_def, cross07_neg_add,
-        cross07_add_add_add_comm, JR.add_neg_cancel, JR.zero_add, ← JR.sub_def]
+    rw [← hfp, JR.sub_def, lift01_cr_neg_add,
+        lift01_cr_add_add_add_comm, JR.add_neg_cancel, JR.zero_add, ← JR.sub_def]
   exact ⟨hfp,
          ⟨hcontr, congrArg m186d_Jet2.val hcontr, congrArg m186d_Jet2.d1 hcontr, congrArg m186d_Jet2.d2 hcontr⟩,
          t17_tree_elmore_linear τ_stage L⟩
+
+/-- **True Metric Contraction over `[OrderedField F]`**:
+    For branching factor `b > 1` and affine impedance operator `T(Z) = Z_branch + Z / b`
+    with fixed point `Z* = b · Z_branch / (b - 1)`:
+    1. Exact single-step error contraction: `|T(Z) - Z*| = |Z - Z*| / b`,
+    2. Strict metric contraction: `|T(Z) - Z*| < |Z - Z*|` whenever `Z ≠ Z*`,
+    3. `n`-step geometric decay: `|T^[n](Z) - Z*| = |Z - Z*| / b^n`. -/
+theorem cross07_hyperbolic_tree_true_metric_contraction
+    {F : Type u} [OrderedField F] [DecidableRel (fun a b : F => a < b)]
+    (b Z_branch Z Z_star : F)
+    (hb : (1 : F) < b)
+    (h_star : (b - 1) * Z_star = b * Z_branch) :
+    let T : F → F := fun x => Z_branch + x / b
+    let iter : Nat → F → F := fun n x => Nat.rec x (fun _ acc => T acc) n
+    let pow : Nat → F := fun n => Nat.rec 1 (fun _ acc => acc * b) n
+    -- (1) Single-step error scaling |T(Z) - Z*| = |Z - Z*| / b
+    (absF (T Z - Z_star) = absF (Z - Z_star) / b) ∧
+    -- (2) Strict contraction whenever Z ≠ Z*
+    (Z ≠ Z_star → absF (T Z - Z_star) < absF (Z - Z_star)) ∧
+    -- (3) n-step geometric error decay |T^[n](Z) - Z*| = |Z - Z*| / b^n
+    (∀ n : Nat, absF (iter n Z - Z_star) = absF (Z - Z_star) / pow n) := by
+  have hb_pos : (0 : F) < b := OrderedField.lt_trans OrderedField.zero_lt_one hb
+  have hb_ne : b ≠ 0 := ne_of_gt hb_pos
+  have hinv_b_pos : (0 : F) < inv b := inv_pos hb_pos
+  have hmul_neg_l : ∀ x y : F, (-x) * y = -(x * y) := by
+    intro x y
+    have h : (-x) * y + x * y = 0 := by
+      rw [← right_distrib, neg_add_cancel, zero_mul]
+    have h' : ((-x) * y + x * y) + -(x * y) = 0 + -(x * y) := congrArg (· + -(x * y)) h
+    rw [add_assoc, add_neg_cancel, add_zero, zero_add] at h'
+    exact h'
+  have hneg_add_l : ∀ x y : F, -(x + y) = (-x) + (-y) := by
+    intro x y
+    have h : (-(x + y)) + (x + y) = ((-x) + (-y)) + (x + y) := by
+      rw [neg_add_cancel]
+      calc (0 : F)
+        _ = (-x) + x := (neg_add_cancel x).symm
+        _ = (-x) + (0 + x) := by rw [zero_add]
+        _ = (-x) + (((-y) + y) + x) := by rw [neg_add_cancel]
+        _ = (-x) + ((-y) + (y + x)) := by rw [add_assoc]
+        _ = ((-x) + (-y)) + (x + y) := by rw [← add_assoc, add_comm y x]
+    have h' : (-(x + y) + (x + y)) + -(x + y) = (((-x) + (-y)) + (x + y)) + -(x + y) :=
+      congrArg (· + -(x + y)) h
+    rw [add_assoc (-(x + y)), add_neg_cancel, add_zero,
+        add_assoc ((-x) + (-y)), add_neg_cancel, add_zero] at h'
+    exact h'
+  have hmul_inv_eq : ∀ x y : F, y ≠ 0 → x * y * inv y = x := by
+    intro x y hy
+    rw [mul_assoc, mul_inv_cancel hy, mul_one]
+  have hdiv_add : ∀ x y c : F, (x + y) / c = x / c + y / c := by
+    intro x y c
+    rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, right_distrib]
+  have hdiv_sub : ∀ x y c : F, (x - y) / c = x / c - y / c := by
+    intro x y c
+    rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_eq_add_neg, sub_eq_add_neg,
+        right_distrib, hmul_neg_l]
+  have hfp : Z_branch + Z_star / b = Z_star := by
+    have h1 : b * Z_branch + Z_star = b * Z_star := by
+      have hs : b * Z_star - Z_star = b * Z_branch := by
+        calc b * Z_star - Z_star
+          _ = b * Z_star - 1 * Z_star := by rw [one_mul]
+          _ = (b - 1) * Z_star := by
+              rw [sub_eq_add_neg, sub_eq_add_neg, right_distrib, hmul_neg_l]
+          _ = b * Z_branch := h_star
+      rw [← hs, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero]
+    calc Z_branch + Z_star / b
+      _ = (Z_branch * b) / b + Z_star / b := by
+          rw [div_eq_mul_inv (Z_branch * b), hmul_inv_eq Z_branch b hb_ne]
+      _ = (b * Z_branch + Z_star) / b := by rw [mul_comm Z_branch b, ← hdiv_add]
+      _ = (Z_star * b) / b := by rw [h1, mul_comm b Z_star]
+      _ = Z_star := by rw [div_eq_mul_inv, hmul_inv_eq Z_star b hb_ne]
+  have hstep_alg : ∀ x : F, (Z_branch + x / b) - Z_star = (x - Z_star) / b := by
+    intro x
+    calc (Z_branch + x / b) - Z_star
+      _ = (Z_branch + x / b) - (Z_branch + Z_star / b) := by rw [hfp]
+      _ = x / b - Z_star / b := by
+          rw [sub_eq_add_neg, hneg_add_l, add_comm (-Z_branch) (-(Z_star / b)),
+              ← add_assoc, add_comm Z_branch (x / b), add_assoc (x / b),
+              add_comm Z_branch, ← add_assoc (x / b),
+              add_assoc (x / b + -(Z_star / b)), add_neg_cancel, add_zero, ← sub_eq_add_neg]
+      _ = (x - Z_star) / b := (hdiv_sub x Z_star b).symm
+  have habs_div_b : ∀ x : F, absF (x / b) = absF x / b := by
+    intro x
+    unfold absF
+    by_cases hx : x < 0
+    · have hxd : x / b < 0 := by
+        rw [div_eq_mul_inv]
+        have hpos : (0 : F) < (-x) * inv b := by
+          apply OrderedField.mul_pos _ hinv_b_pos
+          have := OrderedField.add_lt_add_left hx (-x)
+          rw [neg_add_cancel, add_zero] at this
+          exact this
+        rw [hmul_neg_l] at hpos
+        have h := OrderedField.add_lt_add_left hpos (x * inv b)
+        rw [add_zero, add_neg_cancel] at h
+        exact h
+      rw [if_pos hxd, if_pos hx, div_eq_mul_inv, div_eq_mul_inv, hmul_neg_l]
+    · have hxd : ¬ (x / b < 0) := by
+        intro hlt
+        rw [div_eq_mul_inv] at hlt
+        cases OrderedField.lt_trichotomy x 0 with
+        | inl h => exact hx h
+        | inr h =>
+          cases h with
+          | inl heq =>
+            rw [heq, zero_mul] at hlt
+            exact OrderedField.lt_irrefl 0 hlt
+          | inr hpos =>
+            exact OrderedField.lt_irrefl 0
+              (OrderedField.lt_trans (OrderedField.mul_pos hpos hinv_b_pos) hlt)
+      rw [if_neg hxd, if_neg hx]
+  have hstep : ∀ x : F, absF ((Z_branch + x / b) - Z_star) = absF (x - Z_star) / b := by
+    intro x
+    rw [hstep_alg, habs_div_b]
+  have hstrict : Z ≠ Z_star → absF ((Z_branch + Z / b) - Z_star) < absF (Z - Z_star) := by
+    intro hne
+    rw [hstep Z]
+    have herr_ne : Z - Z_star ≠ 0 := by
+      intro h0
+      apply hne
+      have h' : (Z - Z_star) + Z_star = 0 + Z_star := congrArg (· + Z_star) h0
+      rw [sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, zero_add] at h'
+      exact h'
+    have herr_pos : (0 : F) < absF (Z - Z_star) := absF_pos_of_ne_zero herr_ne
+    have hinv_lt_one : inv b < 1 := by
+      have h : (0 : F) < (b - 1) * inv b := by
+        apply OrderedField.mul_pos _ hinv_b_pos
+        have := OrderedField.add_lt_add_left hb (-1)
+        rw [add_comm (-1) 1, add_neg_cancel, add_comm (-1) b, ← sub_eq_add_neg] at this
+        exact this
+      rw [sub_eq_add_neg, right_distrib, mul_inv_cancel hb_ne, hmul_neg_l, one_mul] at h
+      have h' := OrderedField.add_lt_add_left h (inv b)
+      rw [add_zero, add_comm 1 (-inv b), ← add_assoc, add_neg_cancel, zero_add] at h'
+      exact h'
+    have hdiff_pos : (0 : F) < absF (Z - Z_star) * (1 - inv b) := by
+      apply OrderedField.mul_pos herr_pos
+      have := OrderedField.add_lt_add_left hinv_lt_one (-inv b)
+      rw [add_comm (-inv b) (inv b), add_neg_cancel, add_comm (-inv b) 1, ← sub_eq_add_neg] at this
+      exact this
+    rw [sub_eq_add_neg (1 : F) (inv b), left_distrib, mul_one,
+        mul_comm (absF (Z - Z_star)) (-inv b), hmul_neg_l, mul_comm (inv b)] at hdiff_pos
+    have h' := OrderedField.add_lt_add_left hdiff_pos (absF (Z - Z_star) * inv b)
+    rw [add_zero, add_comm (absF (Z - Z_star)) (-(absF (Z - Z_star) * inv b)),
+        ← add_assoc, add_neg_cancel, zero_add, ← div_eq_mul_inv] at h'
+    exact h'
+  have hinv_mul : ∀ x y : F, x ≠ 0 → y ≠ 0 → inv (x * y) = inv y * inv x := by
+    intro x y hx hy
+    have hxy_ne : x * y ≠ 0 := by
+      intro h0
+      have h1 : (x * y) * inv y = 0 * inv y := congrArg (· * inv y) h0
+      rw [zero_mul, mul_assoc, mul_inv_cancel hy, mul_one] at h1
+      have h2 : x * inv x = 0 * inv x := congrArg (· * inv x) h1
+      rw [zero_mul, mul_inv_cancel hx] at h2
+      exact ne_of_gt OrderedField.zero_lt_one h2
+    have hprod : (x * y) * (inv y * inv x) = 1 := by
+      rw [mul_assoc, ← mul_assoc y (inv y) (inv x), mul_inv_cancel hy, one_mul, mul_inv_cancel hx]
+    have h3 : inv (x * y) * ((x * y) * (inv y * inv x)) = inv (x * y) * 1 :=
+      congrArg (inv (x * y) * ·) hprod
+    rw [← mul_assoc, inv_mul_cancel hxy_ne, one_mul, mul_one] at h3
+    exact h3.symm
+  let powFn : Nat → F := fun n => Nat.rec (1 : F) (fun _ acc => acc * b) n
+  have hpow_ne : ∀ n : Nat, powFn n ≠ 0 := by
+    intro n
+    induction n with
+    | zero => exact ne_of_gt OrderedField.zero_lt_one
+    | succ k ih =>
+      intro h0
+      have h1 : (powFn k * b) * inv b = 0 * inv b := congrArg (· * inv b) h0
+      rw [zero_mul, mul_assoc, mul_inv_cancel hb_ne, mul_one] at h1
+      exact ih h1
+  have hinv_one : inv (1 : F) = 1 := by
+    have h := mul_inv_cancel (a := (1 : F)) (ne_of_gt (OrderedField.zero_lt_one (F := F)))
+    rw [one_mul] at h
+    exact h
+  have hiter : ∀ n : Nat,
+      absF (Nat.rec Z (fun _ acc => Z_branch + acc / b) n - Z_star) =
+        absF (Z - Z_star) / powFn n := by
+    intro n
+    induction n with
+    | zero =>
+      change absF (Z - Z_star) = absF (Z - Z_star) / 1
+      rw [div_eq_mul_inv, hinv_one, mul_one]
+    | succ k ih =>
+      show absF ((Z_branch + Nat.rec Z (fun _ acc => Z_branch + acc / b) k / b) - Z_star) =
+           absF (Z - Z_star) / (powFn k * b)
+      rw [hstep, ih, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
+          mul_comm (inv (powFn k)) (inv b),
+          ← hinv_mul (powFn k) b (hpow_ne k) hb_ne]
+  exact ⟨hstep Z, hstrict, hiter⟩
 
 /-! ## Section 5: Master Cross-Domain Synthesis (`Lift05` × `Lift06` × `M190.S08/S09` × `M191.T07/T17`) -/
 

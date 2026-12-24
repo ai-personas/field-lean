@@ -170,30 +170,39 @@ theorem disc_lift04_ringTwoCapLaws_nonvacuous_witness
   faraday := h_kvl
   biot    := rfl
 
-/-- **5-Stage Coupled End-to-End Energy & Defect Pipeline (`CrossAll`)**:
-    Chains five coupled scalar stages over any `[OrderedField F]` where stage `k`'s
-    output feeds directly as the input of stage `k + 1`:
-    1. Stage 1 (Lossless divider input): `P1 = P_in - P_loss1`,
-    2. Stage 2 (Joule branch): `P2 = P1 - sq I2 * R2`,
-    3. Stage 3 (Storage transfer): `P3 = P2 - (E1 - E0)`,
-    4. Stage 4 (Radiation sink): `P4 = P3 - Q_rad`,
-    5. Stage 5 (Recovered output): `P_out = P4 - Q_tail`,
-    proving exact global energy conservation `P_out + P_loss1 + sq I2 * R2 + (E1 - E0) + Q_rad + Q_tail = P_in`
-    and non-negative total dissipation whenever every loss term is `≥ 0` and `E0 ≤ E1`. -/
+/-- **5-Stage Coupled End-to-End Homogeneous Energy & Defect Pipeline (`CrossAll`)**:
+    Chains five coupled scalar stages over any `[OrderedField F]` with explicit timestep
+    `dt > 0` so every power term (`P_in`, `P_loss1`, `sq I2 * R2`, `P_out`, in watts) is
+    multiplied by `dt` to yield homogeneous **energy units (`[J]`)**:
+    1. Stage 1 (Lossless divider input): `E1_s = P_in * dt - P_loss1 * dt`,
+    2. Stage 2 (Joule branch): `E2_s = E1_s - (sq I2 * R2) * dt`,
+    3. Stage 3 (Storage transfer): `E3_s = E2_s - (E1 - E0)`,
+    4. Stage 4 (Radiation sink): `E4_s = E3_s - Q_rad`,
+    5. Stage 5 (Recovered output): `P_out * dt = E4_s - Q_tail`,
+    proving exact global energy conservation in Joules:
+    `(P_in * dt) - (P_loss1 * dt) - (sq I2 * R2 * dt) - (E1 - E0) - Q_rad - Q_tail = P_out * dt`,
+    equivalent to `E_out + (P_loss1 * dt + sq I2 * R2 * dt + (E1 - E0) + Q_rad + Q_tail) = P_in * dt`,
+    and `E_out ≤ P_in * dt` whenever every loss term is `≥ 0` and `E0 ≤ E1`. -/
 theorem crossAll_end_to_end_energy_and_defect_pipeline
     {F : Type u} [OrderedField F]
-    (P_in P_loss1 I2 R2 E0 E1 Q_rad Q_tail : F)
+    (dt P_in P_loss1 I2 R2 E0 E1 Q_rad Q_tail : F)
+    (h_dt : (0 : F) < dt)
     (hL1 : (0 : F) ≤ P_loss1) (hR2 : (0 : F) ≤ R2)
     (hE : E0 ≤ E1) (hQr : (0 : F) ≤ Q_rad) (hQt : (0 : F) ≤ Q_tail) :
-    let P1 := P_in - P_loss1
-    let P2 := P1 - sq I2 * R2
-    let P3 := P2 - (E1 - E0)
-    let P4 := P3 - Q_rad
-    let P_out := P4 - Q_tail
-    (P_out + (P_loss1 + sq I2 * R2 + (E1 - E0) + Q_rad + Q_tail) = P_in) ∧
-    (P_out ≤ P_in) := by
+    let E_in := P_in * dt
+    let E_loss1 := P_loss1 * dt
+    let E_joule := sq I2 * R2 * dt
+    let E1_s := E_in - E_loss1
+    let E2_s := E1_s - E_joule
+    let E3_s := E2_s - (E1 - E0)
+    let E4_s := E3_s - Q_rad
+    let E_out := E4_s - Q_tail
+    (E_out + (E_loss1 + E_joule + (E1 - E0) + Q_rad + Q_tail) = E_in) ∧
+    (E_out ≤ E_in) := by
   dsimp only
-  have hsq_nn : (0 : F) ≤ sq I2 * R2 := mul_nonneg (sq_nonneg I2) hR2
+  have h_dt_nn : (0 : F) ≤ dt := le_of_lt h_dt
+  have hL1_dt_nn : (0 : F) ≤ P_loss1 * dt := mul_nonneg hL1 h_dt_nn
+  have hsq_nn : (0 : F) ≤ sq I2 * R2 * dt := mul_nonneg (mul_nonneg (sq_nonneg I2) hR2) h_dt_nn
   have hE_nn : (0 : F) ≤ E1 - E0 := by
     cases (le_iff_lt_or_eq E0 E1).mp hE with
     | inl hlt =>
@@ -203,31 +212,31 @@ theorem crossAll_end_to_end_energy_and_defect_pipeline
     | inr heq =>
       rw [heq, sub_self]; exact le_refl 0
   have h_tot_eq :
-      ((((P_in - P_loss1) - sq I2 * R2) - (E1 - E0)) - Q_rad) - Q_tail +
-      (P_loss1 + sq I2 * R2 + (E1 - E0) + Q_rad + Q_tail) = P_in := by
-    rw [add_comm (P_loss1 + sq I2 * R2 + (E1 - E0) + Q_rad) Q_tail,
+      ((((P_in * dt - P_loss1 * dt) - sq I2 * R2 * dt) - (E1 - E0)) - Q_rad) - Q_tail +
+      (P_loss1 * dt + sq I2 * R2 * dt + (E1 - E0) + Q_rad + Q_tail) = P_in * dt := by
+    rw [add_comm (P_loss1 * dt + sq I2 * R2 * dt + (E1 - E0) + Q_rad) Q_tail,
         ← add_assoc _ Q_tail _, sub_add_cancel _ Q_tail,
-        add_comm (P_loss1 + sq I2 * R2 + (E1 - E0)) Q_rad,
+        add_comm (P_loss1 * dt + sq I2 * R2 * dt + (E1 - E0)) Q_rad,
         ← add_assoc _ Q_rad _, sub_add_cancel _ Q_rad,
-        add_comm (P_loss1 + sq I2 * R2) (E1 - E0),
+        add_comm (P_loss1 * dt + sq I2 * R2 * dt) (E1 - E0),
         ← add_assoc _ (E1 - E0) _, sub_add_cancel _ (E1 - E0),
-        add_comm P_loss1 (sq I2 * R2),
-        ← add_assoc _ (sq I2 * R2) _, sub_add_cancel _ (sq I2 * R2),
-        sub_add_cancel P_in P_loss1]
-  let L_tot := P_loss1 + sq I2 * R2 + (E1 - E0) + Q_rad + Q_tail
+        add_comm (P_loss1 * dt) (sq I2 * R2 * dt),
+        ← add_assoc _ (sq I2 * R2 * dt) _, sub_add_cancel _ (sq I2 * R2 * dt),
+        sub_add_cancel (P_in * dt) (P_loss1 * dt)]
+  let L_tot := P_loss1 * dt + sq I2 * R2 * dt + (E1 - E0) + Q_rad + Q_tail
   have h_loss_nn : (0 : F) ≤ L_tot :=
-    add_nonneg (add_nonneg (add_nonneg (add_nonneg hL1 hsq_nn) hE_nn) hQr) hQt
+    add_nonneg (add_nonneg (add_nonneg (add_nonneg hL1_dt_nn hsq_nn) hE_nn) hQr) hQt
   refine ⟨h_tot_eq, ?_⟩
-  let P_out := ((((P_in - P_loss1) - sq I2 * R2) - (E1 - E0)) - Q_rad) - Q_tail
+  let E_out := ((((P_in * dt - P_loss1 * dt) - sq I2 * R2 * dt) - (E1 - E0)) - Q_rad) - Q_tail
   cases (le_iff_lt_or_eq (0 : F) L_tot).mp h_loss_nn with
   | inl hlt =>
-    have h := OrderedField.add_lt_add_left hlt P_out
+    have h := OrderedField.add_lt_add_left hlt E_out
     rw [add_zero, h_tot_eq] at h
     exact le_of_lt h
   | inr heq =>
-    have h : P_out + L_tot = P_in := h_tot_eq
+    have h : E_out + L_tot = P_in * dt := h_tot_eq
     rw [← heq, add_zero] at h
-    show P_out ≤ P_in
-    rw [h]; exact le_refl P_in
+    show E_out ≤ P_in * dt
+    rw [h]; exact le_refl (P_in * dt)
 
 end AxiomaticCircuits

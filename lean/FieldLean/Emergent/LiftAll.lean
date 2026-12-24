@@ -242,36 +242,27 @@ def lift_intToGF5 : Int → GF5
   | Int.ofNat n => lift_natToGF5 n
   | Int.negSucc n => GF5.neg (lift_natToGF5 (Nat.succ n))
 
-private theorem lift_gf5_add_assoc (a b c : GF5) :
-    GF5.add (GF5.add a b) c = GF5.add a (GF5.add b c) := by
-  cases a <;> cases b <;> cases c <;> rfl
-
-private theorem lift_gf5_add_zero (a : GF5) : GF5.add a GF5.z0 = a := by
-  cases a <;> rfl
-
-private theorem lift_gf5_mul_add (a b c : GF5) :
-    GF5.mul a (GF5.add b c) = GF5.add (GF5.mul a b) (GF5.mul a c) := by
-  cases a <;> cases b <;> cases c <;> rfl
-
-private theorem lift_gf5_mul_one (a : GF5) : GF5.mul a GF5.z1 = a := by
-  cases a <;> rfl
-
-private theorem lift_gf5_mul_zero (a : GF5) : GF5.mul a GF5.z0 = GF5.z0 := by
-  cases a <;> rfl
-
 private theorem lift_natToGF5_add (m n : Nat) :
     lift_natToGF5 (m + n) = GF5.add (lift_natToGF5 m) (lift_natToGF5 n) := by
   induction n with
-  | zero => rw [Nat.add_zero, lift_natToGF5, lift_gf5_add_zero]
+  | zero => rw [Nat.add_zero, lift_natToGF5]; exact (univGF5CommRingCore.add_zero _).symm
   | succ k ih =>
-    rw [Nat.add_succ, lift_natToGF5, ih, lift_natToGF5, lift_gf5_add_assoc]
+    rw [Nat.add_succ, lift_natToGF5, ih, lift_natToGF5]
+    exact univGF5CommRingCore.add_assoc _ _ _
 
 private theorem lift_natToGF5_mul (m n : Nat) :
     lift_natToGF5 (m * n) = GF5.mul (lift_natToGF5 m) (lift_natToGF5 n) := by
   induction n with
-  | zero => rw [Nat.mul_zero, lift_natToGF5, lift_gf5_mul_zero]
+  | zero => rw [Nat.mul_zero, lift_natToGF5]; exact (lift01_cr_mul_zero univGF5CommRingCore _).symm
   | succ k ih =>
-    rw [Nat.mul_succ, lift_natToGF5_add, ih, lift_natToGF5, lift_gf5_mul_add, lift_gf5_mul_one]
+    rw [Nat.mul_succ, lift_natToGF5_add, ih, lift_natToGF5]
+    calc univGF5CommRingCore.add (univGF5CommRingCore.mul (lift_natToGF5 m) (lift_natToGF5 k)) (lift_natToGF5 m)
+      _ = univGF5CommRingCore.add (univGF5CommRingCore.mul (lift_natToGF5 m) (lift_natToGF5 k))
+            (univGF5CommRingCore.mul (lift_natToGF5 m) univGF5CommRingCore.one) := by
+            rw [univGF5CommRingCore.mul_one]
+      _ = univGF5CommRingCore.mul (lift_natToGF5 m)
+            (univGF5CommRingCore.add (lift_natToGF5 k) univGF5CommRingCore.one) :=
+            (univGF5CommRingCore.left_distrib _ _ _).symm
 
 /-- **Genuine Characteristic-5 & `ℤ → 𝔽₅` Reduction Homomorphism**:
     Proves `5 · x = 0` for all `x : GF5`, `lift_natToGF5` preserves `0, 1, +, *`,

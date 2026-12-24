@@ -23,28 +23,10 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 
 /-! ## 1. Ring & Weil 2-Jet Helpers -/
 
-private theorem cross08_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := AlgebraStd.Ring.mul_zero C a
-
-private theorem cross08_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := AlgebraStd.Ring.zero_mul C a
-
-private theorem cross08_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := AlgebraStd.Ring.neg_mul C a b
-
-private theorem cross08_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := AlgebraStd.Ring.mul_neg C a b
-
 private theorem cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b : R) :
     C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
   rw [C.add_assoc a b, ← C.add_assoc b (C.neg a), C.add_comm b (C.neg a),
       C.add_assoc (C.neg a) b, C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
-
-private theorem cross08_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := AlgebraStd.Ring.neg_add C a b
-
-private theorem cross08_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := AlgebraStd.Ring.neg_neg C a
 
 private theorem cross08_t19_vec_ext {R : Type u} {u v : t19_Vec2 R}
     (h0 : u.x0 = v.x0) (h1 : u.x1 = v.x1) : u = v := by
@@ -212,14 +194,6 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       cross08_t19_gf5_J_rot_fixed_zero (cross08_vecVal v) hv0
     have hx0v : v.x0.val = GF5.z0 := congrArg t19_Vec2.x0 hval0
     have hx1v : v.x1.val = GF5.z0 := congrArg t19_Vec2.x1 hval0
-    have hzero_mul_gf5 : ∀ g : GF5, univGF5CommRingCore.mul GF5.z0 g = GF5.z0 := fun g => by
-      cases g <;> rfl
-    have hmul_zero_gf5 : ∀ g : GF5, univGF5CommRingCore.mul g GF5.z0 = GF5.z0 := fun g => by
-      cases g <;> rfl
-    have hadd_zero_gf5 : ∀ g : GF5, univGF5CommRingCore.add g GF5.z0 = g := fun g => by
-      cases g <;> rfl
-    have hzero_add_gf5 : ∀ g : GF5, univGF5CommRingCore.add GF5.z0 g = g := fun g => by
-      cases g <;> rfl
     have hv1 : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 (cross08_vecD1 v) =
         cross08_vecD1 v := by
       apply cross08_t19_vec_ext
@@ -229,7 +203,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                    (univGF5CommRingCore.mul Δ1.a00 v.x0.val))
           (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z4 v.x1.d1)
                                    (univGF5CommRingCore.mul Δ1.a01 v.x1.val)) = v.x0.d1 at h
-        rw [hx0v, hx1v, hmul_zero_gf5, hmul_zero_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+        rw [hx0v, hx1v, (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
         exact h
       · have h := congrArg (fun u => u.x1.d1) hv
         change univGF5CommRingCore.add
@@ -237,7 +211,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                    (univGF5CommRingCore.mul Δ1.a10 v.x0.val))
           (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z0 v.x1.d1)
                                    (univGF5CommRingCore.mul Δ1.a11 v.x1.val)) = v.x1.d1 at h
-        rw [hx0v, hx1v, hmul_zero_gf5, hmul_zero_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+        rw [hx0v, hx1v, (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
         exact h
     have hd10 : cross08_vecD1 v = t19_Vec2.zero univGF5CommRingCore :=
       cross08_t19_gf5_J_rot_fixed_zero (cross08_vecD1 v) hv1
@@ -257,8 +231,8 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                      (univGF5CommRingCore.mul Δ1.a01 v.x1.d1))
             (univGF5CommRingCore.mul Δ2.a01 v.x1.val)) = v.x0.d2 at h
         rw [hx0v, hx1v, hx0d1, hx1d1,
-            hmul_zero_gf5, hmul_zero_gf5, hmul_zero_gf5, hmul_zero_gf5,
-            hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+            (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore),
+            univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
         exact h
       · have h := congrArg (fun u => u.x1.d2) hv
         change univGF5CommRingCore.add
@@ -271,8 +245,8 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                      (univGF5CommRingCore.mul Δ1.a11 v.x1.d1))
             (univGF5CommRingCore.mul Δ2.a11 v.x1.val)) = v.x1.d2 at h
         rw [hx0v, hx1v, hx0d1, hx1d1,
-            hmul_zero_gf5, hmul_zero_gf5, hmul_zero_gf5, hmul_zero_gf5,
-            hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+            (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore), (lift01_cr_mul_zero univGF5CommRingCore),
+            univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
         exact h
     have hd20 : cross08_vecD2 v = t19_Vec2.zero univGF5CommRingCore :=
       cross08_t19_gf5_J_rot_fixed_zero (cross08_vecD2 v) hv2
@@ -287,12 +261,6 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
   have hShearFixedIff : ∀ (v : t19_Vec2 (m186d_Jet2 GF5)),
       t19_Mat2.apply J5 U_jet v = v ↔ v.x1 = J5.zero := by
     intro v
-    have hzero_mul_gf5 : ∀ g : GF5, univGF5CommRingCore.mul GF5.z0 g = GF5.z0 := fun g => by
-      cases g <;> rfl
-    have hadd_zero_gf5 : ∀ g : GF5, univGF5CommRingCore.add g GF5.z0 = g := fun g => by
-      cases g <;> rfl
-    have hzero_add_gf5 : ∀ g : GF5, univGF5CommRingCore.add GF5.z0 g = g := fun g => by
-      cases g <;> rfl
     constructor
     · intro hv
       have hv0 : t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 (cross08_vecVal v) =
@@ -308,7 +276,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                      (univGF5CommRingCore.mul GF5.z0 v.x0.val))
             (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z1 v.x1.d1)
                                      (univGF5CommRingCore.mul GF5.z0 v.x1.val)) = v.x0.d1 at h
-          rw [hzero_mul_gf5, hzero_mul_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
           exact h
         · have h := congrArg (fun u => u.x1.d1) hv
           change univGF5CommRingCore.add
@@ -316,11 +284,11 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
                                      (univGF5CommRingCore.mul GF5.z0 v.x0.val))
             (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z1 v.x1.d1)
                                      (univGF5CommRingCore.mul GF5.z0 v.x1.val)) = v.x1.d1 at h
-          rw [hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5, hadd_zero_gf5, hzero_add_gf5,
-              hadd_zero_gf5] at h
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), univGF5CommRingCore.add_zero, univGF5CommRingCore.zero_add,
+              univGF5CommRingCore.add_zero] at h
           change univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z0 v.x0.d1)
             (univGF5CommRingCore.mul GF5.z1 v.x1.d1) = v.x1.d1
-          rw [hzero_mul_gf5, hzero_add_gf5]
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), univGF5CommRingCore.zero_add]
           exact h
       have hv2 : t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 (cross08_vecD2 v) =
           cross08_vecD2 v := by
@@ -335,8 +303,8 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
               (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z1 v.x1.d2)
                                        (univGF5CommRingCore.mul GF5.z0 v.x1.d1))
               (univGF5CommRingCore.mul GF5.z0 v.x1.val)) = v.x0.d2 at h
-          rw [hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5,
-              hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5] at h
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore),
+              univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero] at h
           exact h
         · have h := congrArg (fun u => u.x1.d2) hv
           change univGF5CommRingCore.add
@@ -348,11 +316,11 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
               (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z1 v.x1.d2)
                                        (univGF5CommRingCore.mul GF5.z0 v.x1.d1))
               (univGF5CommRingCore.mul GF5.z0 v.x1.val)) = v.x1.d2 at h
-          rw [hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5, hzero_mul_gf5,
-              hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5, hadd_zero_gf5, hzero_add_gf5] at h
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore), (lift01_cr_zero_mul univGF5CommRingCore),
+              univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.add_zero, univGF5CommRingCore.zero_add] at h
           change univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z0 v.x0.d2)
             (univGF5CommRingCore.mul GF5.z1 v.x1.d2) = v.x1.d2
-          rw [hzero_mul_gf5, hzero_add_gf5]
+          rw [(lift01_cr_zero_mul univGF5CommRingCore), univGF5CommRingCore.zero_add]
           exact h
       have h0 : v.x1.val = GF5.z0 := (cross08_t19_gf5_U_shear_fixed_iff (cross08_vecVal v)).mp hv0
       have h1 : v.x1.d1 = GF5.z0 := (cross08_t19_gf5_U_shear_fixed_iff (cross08_vecD1 v)).mp hv1
@@ -366,9 +334,9 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
     · intro hx1
       apply cross08_t19_vec_ext
       · change J5.add (J5.mul J5.one v.x0) (J5.mul J5.one v.x1) = v.x0
-        rw [hx1, J5.one_mul, cross08_mul_zero J5, J5.add_zero]
+        rw [hx1, J5.one_mul, lift01_cr_mul_zero J5, J5.add_zero]
       · change J5.add (J5.mul J5.zero v.x0) (J5.mul J5.one v.x1) = v.x1
-        rw [hx1, cross08_zero_mul J5, J5.one_mul, J5.zero_add]
+        rw [hx1, lift01_cr_zero_mul J5, J5.one_mul, J5.zero_add]
   have hsub_self : ∀ u : t19_Vec2 (m186d_Jet2 GF5), t19_Vec2.sub J5 u u = t19_Vec2.zero J5 :=
     fun u => cross08_t19_vec_ext
       (by change J5.sub u.x0 u.x0 = J5.zero; rw [J5.sub_def, J5.add_neg_cancel])
@@ -391,9 +359,9 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       have h0 : t19_Mat2.apply J5 J_jet (t19_Vec2.zero J5) = t19_Vec2.zero J5 :=
         cross08_t19_vec_ext
           (by change J5.add (J5.mul J_jet.a00 J5.zero) (J5.mul J_jet.a01 J5.zero) = J5.zero
-              rw [cross08_mul_zero J5, cross08_mul_zero J5, J5.add_zero])
+              rw [lift01_cr_mul_zero J5, lift01_cr_mul_zero J5, J5.add_zero])
           (by change J5.add (J5.mul J_jet.a10 J5.zero) (J5.mul J_jet.a11 J5.zero) = J5.zero
-              rw [cross08_mul_zero J5, cross08_mul_zero J5, J5.add_zero])
+              rw [lift01_cr_mul_zero J5, lift01_cr_mul_zero J5, J5.add_zero])
       rw [h0]
       exact hsub_self _
   · constructor
@@ -428,24 +396,24 @@ private theorem cross08_gingell_ring_id {R : Type u} (C : m177_CommRingCore R)
     ((m190_s10_gingellRing C j (m190_s10_quadPosSeq C j V0)).p0 =
       C.mul (C.add C.one C.one) V0) := by
   have hj2V : C.mul j (C.mul j V0) = C.neg V0 := by
-    rw [← C.mul_assoc, hj, cross08_neg_mul C, C.one_mul]
+    rw [← C.mul_assoc, hj, lift01_cr_neg_mul C, C.one_mul]
   have hneg_neg_mul : C.mul (C.neg j) (C.neg (C.mul j V0)) = C.neg V0 := by
-    rw [cross08_neg_mul C, cross08_mul_neg C, cross08_neg_neg C, hj2V]
+    rw [lift01_cr_neg_mul C, lift01_cr_mul_neg C, lift01_cr_neg_neg C, hj2V]
   have hneg_mul_neg : C.mul (C.neg j) (C.neg V0) = C.mul j V0 := by
-    rw [cross08_neg_mul C, cross08_mul_neg C, cross08_neg_neg C]
+    rw [lift01_cr_neg_mul C, lift01_cr_mul_neg C, lift01_cr_neg_neg C]
   refine ⟨?_, ?_, ?_⟩
   · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero
     dsimp only
-    rw [hneg_neg_mul, hneg_mul_neg, cross08_neg_mul C, hj2V, cross08_neg_neg C,
-        cross08_neg_mul C,
+    rw [hneg_neg_mul, hneg_mul_neg, lift01_cr_neg_mul C, hj2V, lift01_cr_neg_neg C,
+        lift01_cr_neg_mul C,
         C.add_neg_cancel, C.neg_add_cancel, C.neg_add_cancel, C.add_neg_cancel]
   · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero
     dsimp only
-    rw [hj2V, cross08_mul_neg C, cross08_mul_neg C, hj2V, cross08_neg_neg C,
+    rw [hj2V, lift01_cr_mul_neg C, lift01_cr_mul_neg C, hj2V, lift01_cr_neg_neg C,
         C.add_neg_cancel, C.add_neg_cancel, C.neg_add_cancel, C.neg_add_cancel]
   · unfold m190_s10_gingellRing m190_s10_quadPosSeq
     dsimp only
-    rw [cross08_mul_neg C, hj2V, cross08_neg_neg C, C.right_distrib, C.one_mul]
+    rw [lift01_cr_mul_neg C, hj2V, lift01_cr_neg_neg C, C.right_distrib, C.one_mul]
 
 /-- **Theorem 3 (`cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter`)**:
     Lifts `M190.S10`'s 4-phase passive RC Gingell polyphase SBSP polarization filter into
@@ -486,7 +454,7 @@ theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
       have h := C.neg_add_cancel C.zero
       rwa [C.add_zero] at h
     rw [hj, hneg0,
-        cross08_mul_zero C, cross08_zero_mul C, cross08_mul_zero C,
+        lift01_cr_mul_zero C, lift01_cr_zero_mul C, lift01_cr_mul_zero C,
         C.add_zero, C.add_zero]
   have hR := cross08_gingell_ring_id JR hj_jet V_jet
   let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
@@ -503,17 +471,20 @@ theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
 
 /-- **Theorem 4 (`cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2`)**:
     Over the Weil 2-jet ring `JR := disc_ringJet2CommRingCore C` (`R[ε]/(ε³)`),
-    genuinely couples:
+    genuinely couples with **homogeneous energy units (`[J]`)**:
     - `M190.S10` Gingell polyphase positive-sequence output `g_out` (with `j² = -1`),
+      converted from voltage `[V]` to load energy `[J]` via explicit load conductance ×
+      timestep `gLoadDt : m186d_Jet2 R` (`gLoadDt · g_out² = gLoadDt · (2·V_jet)²` `[S·s·V² = J]`,
+      plus the linear virtual-work scaling `gLoadDt · g_out = gLoadDt · (2·V_jet)`),
     - `M191.T09` sheaf Tellegen orthogonality (`⟨δ⁰ x, J_sh⟩₁ = ⟨x, (δ⁰)ᵀ J_sh⟩₀`),
-    - `Lift08`'s `OmniPhysicalMasterStep` KCL-Tellegen power partition (skew Hall channel
-      drops out identically!), and
-    - `Lift07`'s `GrandUnifiedEDStep` electrodynamic stored+dissipated = source conservation
+      scaled to energy units via `shEnergyScale : m186d_Jet2 R`,
+    - `Lift08`'s `OmniPhysicalMasterStep` KCL-Tellegen energy partition (`pMain + pTE = pSrc`, `[J]`), and
+    - `Lift07`'s `GrandUnifiedEDStep` electrodynamic stored+dissipated = source energy conservation (`[J]`)
     across all three jet orders `(val, d1, d2)` simultaneously. -/
 theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
     (C : m177_CommRingCore R)
     {j : R} (hj : C.mul j j = C.neg C.one)
-    (V_jet : m186d_Jet2 R)
+    (V_jet gLoadDt shEnergyScale : m186d_Jet2 R)
     (F2 : t09_PlaquetteSheaf (m186d_Jet2 R))
     (x_sh : t09_C0 (m186d_Jet2 R))
     (J_sh : t09_C1 (m186d_Jet2 R))
@@ -548,13 +519,17 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
         (lift07_grandMosfetDiss JR S_ed))
       (lift07_grandMemristorDiss JR S_ed)
     let edRHS := lift07_grandSourceWork JR S_ed
-    let coupledLHS := JR.add (JR.add (JR.add (JR.add pMain pTE) edLHS)
-      (t09_inner1 JR (t09_delta0 JR F2 x_sh) J_sh)) g_out
-    let coupledRHS := JR.add (JR.add (JR.add pSrc edRHS)
-      (t09_inner0 JR x_sh (t09_delta0_adj JR F2 J_sh))) (JR.mul (JR.add JR.one JR.one) V_jet)
+    let gEnergy := JR.mul gLoadDt (JR.mul g_out g_out)
+    let gEnergyRef := JR.mul gLoadDt
+      (JR.mul (JR.mul (JR.add JR.one JR.one) V_jet) (JR.mul (JR.add JR.one JR.one) V_jet))
+    let shEnergyL := JR.mul shEnergyScale (t09_inner1 JR (t09_delta0 JR F2 x_sh) J_sh)
+    let shEnergyR := JR.mul shEnergyScale (t09_inner0 JR x_sh (t09_delta0_adj JR F2 J_sh))
+    let coupledLHS := JR.add (JR.add (JR.add (JR.add pMain pTE) edLHS) shEnergyL) gEnergy
+    let coupledRHS := JR.add (JR.add (JR.add pSrc edRHS) shEnergyR) gEnergyRef
     (coupledLHS.val = coupledRHS.val ∧
      coupledLHS.d1 = coupledRHS.d1 ∧
-     coupledLHS.d2 = coupledRHS.d2) := by
+     coupledLHS.d2 = coupledRHS.d2) ∧
+    (JR.mul gLoadDt g_out = JR.mul gLoadDt (JR.mul (JR.add JR.one JR.one) V_jet)) := by
   let JR := disc_ringJet2CommRingCore C
   let j_jet : m186d_Jet2 R := ⟨j, C.zero, C.zero⟩
   have hOmni := (lift08_omni_master_kcl_and_tellegen_balance_ring JR S_omni).2
@@ -569,7 +544,7 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
       have h := C.neg_add_cancel C.zero
       rwa [C.add_zero] at h
     rw [hj, hneg0,
-        cross08_mul_zero C, cross08_zero_mul C, cross08_mul_zero C,
+        lift01_cr_mul_zero C, lift01_cr_zero_mul C, lift01_cr_mul_zero C,
         C.add_zero, C.add_zero]
   have hGing := (cross08_gingell_ring_id JR hj_jet V_jet).2.2
   have hCoupled :
@@ -591,18 +566,22 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
           (lift07_grandBertottiEddy JR S_ed))
           (lift07_grandMosfetDiss JR S_ed))
           (lift07_grandMemristorDiss JR S_ed)))
-        (t09_inner1 JR (t09_delta0 JR F2 x_sh) J_sh))
-        (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0 =
+        (JR.mul shEnergyScale (t09_inner1 JR (t09_delta0 JR F2 x_sh) J_sh)))
+        (JR.mul gLoadDt
+          (JR.mul (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0
+                  (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0)) =
       JR.add (JR.add (JR.add
         (JR.mul S_omni.dt (univRingFinSum JR E (fun e =>
           JR.mul (univRingCoboundary JR G_elec S_omni.phi_bar e) (S_omni.iSrc_bar e))))
         (lift07_grandSourceWork JR S_ed))
-        (t09_inner0 JR x_sh (t09_delta0_adj JR F2 J_sh)))
-        (JR.mul (JR.add JR.one JR.one) V_jet) := by
+        (JR.mul shEnergyScale (t09_inner0 JR x_sh (t09_delta0_adj JR F2 J_sh))))
+        (JR.mul gLoadDt
+          (JR.mul (JR.mul (JR.add JR.one JR.one) V_jet) (JR.mul (JR.add JR.one JR.one) V_jet))) := by
     rw [hOmni, hED, hSh, hGing]
-  exact ⟨congrArg m186d_Jet2.val hCoupled,
-         congrArg m186d_Jet2.d1 hCoupled,
-         congrArg m186d_Jet2.d2 hCoupled⟩
+  exact ⟨⟨congrArg m186d_Jet2.val hCoupled,
+          congrArg m186d_Jet2.d1 hCoupled,
+          congrArg m186d_Jet2.d2 hCoupled⟩,
+         by rw [hGing]⟩
 
 /-! ## 6. Theorem 5: Track 8 Master Synthesis (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`) -/
 
