@@ -183,5 +183,78 @@ theorem b03_two_port_shunt_cpa_scattering_det_zero_and_zero_outgoing_energy
     rw [mul_zero, add_zero]
   exact ⟨h_rt_sum, h_det, h_b1, h_b2, h_en⟩
 
+/-- **Theorem B03.4 (`b03_matched_shunt_denom_pos_and_exact_cpa_zero`)**:
+    Under strictly positive port conductance `0 < G0` and CPA shunt matching `Gs = 2 * G0`
+    (equivalently `b03_cpaReflectionFactor (univOrderedCommRingCore F) G0 Gs = 0`),
+    the 2-port shunt scattering denominator `(G0 + G0) + Gs` is strictly positive
+    (hence nonzero, never invoking Lean's totalized `0 / 0 = 0`), and the exact
+    reflection/transmission coefficients satisfy `r = -(1 / 2)`, `t = 1 / 2`,
+    `r + t = 0`, and `det S = r² - t² = 0`. -/
+theorem b03_matched_shunt_denom_pos_and_exact_cpa_zero
+    {F : Type u} [OrderedField F] {G0 Gs : F}
+    (hG0 : (0 : F) < G0)
+    (h_match : Gs = 2 * G0) :
+    (0 : F) < (G0 + G0) + Gs ∧
+    (G0 + G0) + Gs ≠ 0 ∧
+    b03_shuntS11 G0 Gs = -((1 : F) / 2) ∧
+    b03_shuntS21 G0 Gs = (1 : F) / 2 ∧
+    b03_shuntS11 G0 Gs + b03_shuntS21 G0 Gs = 0 ∧
+    b03_shuntScatDet G0 Gs = 0 := by
+  have h2G0_pos : (0 : F) < G0 + G0 := add_pos hG0 hG0
+  have hGs_eq : Gs = G0 + G0 := by
+    rw [h_match]
+    change ((1 : F) + 1) * G0 = G0 + G0
+    rw [add_mul, one_mul]
+  have hden_eq : (G0 + G0) + Gs = 2 * (G0 + G0) := by
+    rw [hGs_eq]
+    change (G0 + G0) + (G0 + G0) = ((1 : F) + 1) * (G0 + G0)
+    rw [add_mul, one_mul]
+  have hden_pos : (0 : F) < (G0 + G0) + Gs := by
+    rw [hGs_eq]
+    exact add_pos h2G0_pos h2G0_pos
+  have hden_ne : (G0 + G0) + Gs ≠ 0 := ne_of_gt hden_pos
+  have h2_ne : (2 : F) ≠ 0 := ne_of_gt two_pos
+  have h2G0_ne : G0 + G0 ≠ 0 := ne_of_gt h2G0_pos
+  have ht : b03_shuntS21 G0 Gs = (1 : F) / 2 := by
+    unfold b03_shuntS21
+    rw [hden_eq, div_eq_mul_inv, div_eq_mul_inv, one_mul]
+    have h_inv_mul : inv (2 * (G0 + G0)) = inv 2 * inv (G0 + G0) := by
+      have hp_ne : (2 : F) * (G0 + G0) ≠ 0 := by
+        intro hz
+        have h1 : (2 : F) = 0 := by
+          have := congrArg (fun x => x * inv (G0 + G0)) hz
+          dsimp at this
+          rw [mul_assoc, mul_inv_cancel h2G0_ne, mul_one, zero_mul] at this
+          exact this
+        exact h2_ne h1
+      calc inv (2 * (G0 + G0))
+        _ = inv (2 * (G0 + G0)) * 1 := (mul_one _).symm
+        _ = inv (2 * (G0 + G0)) * (2 * inv 2) := by rw [mul_inv_cancel h2_ne]
+        _ = inv (2 * (G0 + G0)) * (2 * (inv 2 * 1)) := by rw [mul_one]
+        _ = inv (2 * (G0 + G0)) * (2 * (inv 2 * ((G0 + G0) * inv (G0 + G0)))) := by
+              rw [mul_inv_cancel h2G0_ne]
+        _ = inv (2 * (G0 + G0)) * ((2 * (G0 + G0)) * (inv 2 * inv (G0 + G0))) := by
+              rw [← mul_assoc (inv 2) (G0 + G0), mul_comm (inv 2) (G0 + G0),
+                  mul_assoc (G0 + G0) (inv 2), ← mul_assoc 2 (G0 + G0)]
+        _ = (inv (2 * (G0 + G0)) * (2 * (G0 + G0))) * (inv 2 * inv (G0 + G0)) :=
+              (mul_assoc _ _ _).symm
+        _ = 1 * (inv 2 * inv (G0 + G0)) := by rw [inv_mul_cancel hp_ne]
+        _ = inv 2 * inv (G0 + G0) := one_mul _
+    rw [h_inv_mul, mul_comm (inv 2) (inv (G0 + G0)), ← mul_assoc,
+        mul_inv_cancel h2G0_ne, one_mul]
+  have hr : b03_shuntS11 G0 Gs = -((1 : F) / 2) := by
+    unfold b03_shuntS11
+    rw [hGs_eq]
+    have ht' : (G0 + G0) / ((G0 + G0) + (G0 + G0)) = (1 : F) / 2 := by
+      unfold b03_shuntS21 at ht
+      rwa [hGs_eq] at ht
+    exact congrArg (fun x => -x) ht'
+  have hsum : b03_shuntS11 G0 Gs + b03_shuntS21 G0 Gs = 0 := by
+    rw [hr, ht, neg_add_cancel]
+  have hdet : b03_shuntScatDet G0 Gs = 0 := by
+    unfold b03_shuntScatDet
+    dsimp
+    rw [hr, ht, neg_mul, mul_neg, neg_neg, sub_eq_add_neg, add_neg_cancel]
+  exact ⟨hden_pos, hden_ne, hr, ht, hsum, hdet⟩
 
 end AxiomaticCircuits

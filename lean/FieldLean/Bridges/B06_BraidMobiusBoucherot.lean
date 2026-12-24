@@ -1,5 +1,6 @@
 import FieldLean.UniversalMath
 import FieldLean.Waves.W06
+import FieldLean.Bridges.B02_ElectromechDistributed
 
 set_option autoImplicit false
 
@@ -103,5 +104,115 @@ theorem b06_coupled_walsh_hadamard_boucherot_charge_braid
     rw [← mul_add, ← mul_add, ← mul_add]
   exact ⟨h136, ⟨h145d.1, h145d.2.2.2.2.1⟩, h_link⟩
 
+/-! ### 4. Projective `GL(2, K)` Möbius Fractional-Linear Action Associativity & Cascade Det -/
+
+/-- Projective `GL(2, K)` Möbius fractional-linear transformation `(az + b) / (cz + d)`
+    over any `[NonOrderedField K]` (`GF5`, `ComplexExt F`, `OrderedField F`). -/
+def b06_mobiusAct {K : Type u} [NonOrderedField K] (M : B02_Mat2 K) (z : K) : K :=
+  (M.a * z + M.b) * NonOrderedField.inv (M.c * z + M.d)
+
+/-- **Theorem B06.4 (`b06_mobius_cascade_comp_and_boucherot_match`)**:
+    Over ANY `[NonOrderedField K]`, for any two `2×2` ABCD / `GL(2, K)` cascade matrices
+    `M1, M2 : B02_Mat2 K` and input impedance `z : K` with non-vanishing denominators
+    `M2.c * z + M2.d ≠ 0` and `(M1 · M2).c * z + (M1 · M2).d ≠ 0`:
+    1. Cascade determinant is strictly multiplicative (`b02_ring_abcd_det_mul`);
+    2. Projective Möbius fractional-linear action is strictly associative:
+       `b06_mobiusAct M1 (b06_mobiusAct M2 z) = b06_mobiusAct (M1 · M2) z`;
+    3. The `GF5` dissipative braid non-commutativity witness holds alongside it! -/
+theorem b06_mobius_cascade_comp_and_boucherot_match
+    {K : Type u} [NonOrderedField K]
+    (M1 M2 : B02_Mat2 K) (z : K)
+    (hd2 : M2.c * z + M2.d ≠ 0)
+    (hd12 : (b02_matMul (univNoFToCommRingCore K) M1 M2).c * z +
+            (b02_matMul (univNoFToCommRingCore K) M1 M2).d ≠ 0) :
+    let C := univNoFToCommRingCore K
+    let M12 := b02_matMul C M1 M2
+    (b02_matDet C M12 = C.mul (b02_matDet C M1) (b02_matDet C M2)) ∧
+    (b06_mobiusAct M1 (b06_mobiusAct M2 z) = b06_mobiusAct M12 z) ∧
+    (b06_share23 GF5.z3 (b06_share12 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩) ≠
+     b06_share12 GF5.z3 (b06_share23 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩)) := by
+  intro C M12
+  have hdet := b02_ring_abcd_det_mul C M1 M2
+  have h_lin : ∀ p q : K,
+      p * b06_mobiusAct M2 z + q =
+        ((p * M2.a + q * M2.c) * z + (p * M2.b + q * M2.d)) *
+        NonOrderedField.inv (M2.c * z + M2.d) := by
+    intro p q
+    unfold b06_mobiusAct
+    have hq : q = (q * (M2.c * z + M2.d)) * NonOrderedField.inv (M2.c * z + M2.d) := by
+      rw [NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel hd2, NonOrderedField.mul_one]
+    conv => lhs; rw [hq]
+    rw [← NonOrderedField.mul_assoc p (M2.a * z + M2.b),
+        ← NonOrderedField.right_distrib]
+    congr 1
+    rw [NonOrderedField.left_distrib p (M2.a * z) M2.b,
+        NonOrderedField.left_distrib q (M2.c * z) M2.d,
+        ← NonOrderedField.mul_assoc p M2.a z,
+        ← NonOrderedField.mul_assoc q M2.c z,
+        NonOrderedField.right_distrib (p * M2.a) (q * M2.c) z]
+    calc (p * M2.a * z + p * M2.b) + (q * M2.c * z + q * M2.d)
+      _ = (p * M2.a * z + q * M2.c * z) + (p * M2.b + q * M2.d) := by
+            rw [NonOrderedField.add_assoc,
+                ← NonOrderedField.add_assoc (p * M2.b) (q * M2.c * z) (q * M2.d),
+                NonOrderedField.add_comm (p * M2.b) (q * M2.c * z),
+                NonOrderedField.add_assoc (q * M2.c * z) (p * M2.b) (q * M2.d),
+                ← NonOrderedField.add_assoc]
+  have h_act : b06_mobiusAct M1 (b06_mobiusAct M2 z) = b06_mobiusAct M12 z := by
+    unfold b06_mobiusAct
+    have hnum := h_lin M1.a M1.b
+    have hden := h_lin M1.c M1.d
+    have hd_eq : (M1.c * M2.a + M1.d * M2.c) * z + (M1.c * M2.b + M1.d * M2.d) =
+                 M12.c * z + M12.d := rfl
+    have hn_eq : (M1.a * M2.a + M1.b * M2.c) * z + (M1.a * M2.b + M1.b * M2.d) =
+                 M12.a * z + M12.b := rfl
+    change (M1.a * b06_mobiusAct M2 z + M1.b) *
+             NonOrderedField.inv (M1.c * b06_mobiusAct M2 z + M1.d) =
+           (M12.a * z + M12.b) * NonOrderedField.inv (M12.c * z + M12.d)
+    rw [hnum, hden, hn_eq, hd_eq]
+    have h_inv_mul : NonOrderedField.inv ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d)) =
+        (M2.c * z + M2.d) * NonOrderedField.inv (M12.c * z + M12.d) := by
+      have hp_ne : (M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d) ≠ 0 := by
+        intro hz
+        have h1 : M12.c * z + M12.d = 0 := by
+          have := congrArg (fun t => t * (M2.c * z + M2.d)) hz
+          dsimp at this
+          rw [NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hd2,
+              NonOrderedField.mul_one] at this
+          have h0 : (0 : K) * (M2.c * z + M2.d) = 0 := by
+            let d := M2.c * z + M2.d
+            have ha : (0 : K) * d + 0 * d = 0 * d + 0 := by
+              rw [← NonOrderedField.right_distrib]
+              change (NonOrderedField.zero + 0) * d = 0 * d + NonOrderedField.zero
+              rw [NonOrderedField.zero_add, NonOrderedField.add_zero]
+            have hb := congrArg (fun t => -(0 * d) + t) ha
+            dsimp at hb
+            rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
+                NonOrderedField.zero_add, ← NonOrderedField.add_assoc,
+                NonOrderedField.neg_add_cancel, NonOrderedField.zero_add] at hb
+            exact hb
+          rwa [h0] at this
+        exact hd12 h1
+      calc NonOrderedField.inv ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d))
+        _ = NonOrderedField.inv ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d)) * 1 :=
+              (NonOrderedField.mul_one _).symm
+        _ = NonOrderedField.inv ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d)) *
+              (((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d)) *
+               ((M2.c * z + M2.d) * NonOrderedField.inv (M12.c * z + M12.d))) := by
+              congr 1
+              symm
+              rw [NonOrderedField.mul_assoc (M12.c * z + M12.d),
+                  ← NonOrderedField.mul_assoc (NonOrderedField.inv (M2.c * z + M2.d)) (M2.c * z + M2.d),
+                  NonOrderedField.inv_mul_cancel hd2, NonOrderedField.one_mul,
+                  NonOrderedField.mul_inv_cancel hd12]; rfl
+        _ = (NonOrderedField.inv ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d)) *
+              ((M12.c * z + M12.d) * NonOrderedField.inv (M2.c * z + M2.d))) *
+              ((M2.c * z + M2.d) * NonOrderedField.inv (M12.c * z + M12.d)) :=
+              (NonOrderedField.mul_assoc _ _ _).symm
+        _ = (M2.c * z + M2.d) * NonOrderedField.inv (M12.c * z + M12.d) := by
+              rw [NonOrderedField.inv_mul_cancel hp_ne, NonOrderedField.one_mul]
+    rw [h_inv_mul, NonOrderedField.mul_assoc (M12.a * z + M12.b),
+        ← NonOrderedField.mul_assoc (NonOrderedField.inv (M2.c * z + M2.d)) (M2.c * z + M2.d),
+        NonOrderedField.inv_mul_cancel hd2, NonOrderedField.one_mul]
+  exact ⟨hdet, h_act, b06_universal_charge_flux_braid_noncommutativity_gf5⟩
 
 end AxiomaticCircuits

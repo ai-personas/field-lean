@@ -383,5 +383,31 @@ theorem mac_lane_unitor_triangle_and_hexagon_path_coherence
   have hhex := M.hexagon A B D
   exact ⟨htri, htri_cancel, hhex⟩
 
+/-- **Definition B08.7 (`mac_lane_any_same_norm_expr_iso`)**:
+    For *any* two arbitrary parenthesized monoidal object trees `E1 E2 : MonoidalObjExpr Obj`
+    with identical flattened normal lists `normMonoidalList E1 = normMonoidalList E2`,
+    constructs the canonical isomorphism `m177_EIso C (evalMonoidalObj M E1) (evalMonoidalObj M E2)`
+    via transitivity through `b08_monoidalNormIso`. -/
+def mac_lane_any_same_norm_expr_iso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
+    (h : normMonoidalList E1 = normMonoidalList E2) :
+    m177_EIso C (evalMonoidalObj M E1) (evalMonoidalObj M E2) :=
+  b08_eiso_trans (b08_monoidalNormIso M E1)
+    (b08_eiso_trans (b08_evalNormList_eq_iso M h)
+      (b08_eiso_symm (b08_monoidalNormIso M E2)))
+
+/-- **Theorem B08.7 (`mac_lane_any_same_norm_expr_iso_laws`)**:
+    Verifies both left and right `C.equiv` inverse laws for `mac_lane_any_same_norm_expr_iso`
+    and exact definitional agreement with `canonicalCoherenceHom` / `canonicalCoherenceInv`. -/
+theorem mac_lane_any_same_norm_expr_iso_laws {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
+    (h : normMonoidalList E1 = normMonoidalList E2) :
+    let e := mac_lane_any_same_norm_expr_iso M E1 E2 h
+    e.hom = canonicalCoherenceHom M E1 E2 h ∧
+    e.inv = canonicalCoherenceInv M E1 E2 h ∧
+    C.equiv (C.comp e.hom e.inv) (C.id (evalMonoidalObj M E1)) ∧
+    C.equiv (C.comp e.inv e.hom) (C.id (evalMonoidalObj M E2)) :=
+  let e := mac_lane_any_same_norm_expr_iso M E1 E2 h
+  ⟨rfl, rfl, e.hom_inv_id, e.inv_hom_id⟩
 
 end AxiomaticCircuits

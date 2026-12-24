@@ -517,6 +517,159 @@ theorem b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid :
   intro ⟨f, _, _, hf⟩
   exact b11_truncCubic_nontrivial_in_categorical_hochschildH2Setoid ⟨f, hf⟩
 
+/-- Scalar multiple `c • truncCubicRLinearCocycle` in `RLinearHochschild2Cocycle ratAugRLinearBimodule`. -/
+def scaleTruncCubicRLinearCocycle (c : FieldLeanRat) :
+    RLinearHochschild2Cocycle ratAugRLinearBimodule where
+  val := fun x y => c * (x.2 * y.2)
+  biadd :=
+    ⟨fun a1 a2 b => by
+      change c * ((a1.2 + a2.2) * b.2) = c * (a1.2 * b.2) + c * (a2.2 * b.2)
+      rw [add_mul, mul_add],
+     fun a b1 b2 => by
+      change c * (a.2 * (b1.2 + b2.2)) = c * (a.2 * b1.2) + c * (a.2 * b2.2)
+      rw [mul_add, mul_add]⟩
+  bilin :=
+    ⟨fun r a b => by
+      change c * ((r * a.2) * b.2) = r * (c * (a.2 * b.2))
+      rw [mul_assoc r a.2 b.2, ← mul_assoc c r (a.2 * b.2), mul_comm c r, mul_assoc r c (a.2 * b.2)],
+     fun r a b => by
+      change c * (a.2 * (r * b.2)) = r * (c * (a.2 * b.2))
+      rw [← mul_assoc a.2 r b.2, mul_comm a.2 r, mul_assoc r a.2 b.2,
+          ← mul_assoc c r (a.2 * b.2), mul_comm c r, mul_assoc r c (a.2 * b.2)]⟩
+  is_cocycle := fun x y z => by
+    unfold hochschildD2
+    have h := HochschildH2Witness.truncCubic_is_2cocycle x y z
+    change (x.1 * (y.2 * z.2) - (x.1 * y.2 + x.2 * y.1) * z.2) +
+           (x.2 * (y.1 * z.2 + y.2 * z.1) - (x.2 * y.2) * z.1) = 0 at h
+    have hc := congrArg (fun t => c * t) h
+    dsimp at hc
+    rw [mul_zero, mul_add, mul_sub, mul_sub] at hc
+    change (x.1 * (c * (y.2 * z.2)) + -(c * ((x.1 * y.2 + x.2 * y.1) * z.2))) +
+           (c * (x.2 * (y.1 * z.2 + y.2 * z.1)) + -((c * (x.2 * y.2)) * z.1)) = 0
+    have ht1 : x.1 * (c * (y.2 * z.2)) = c * (x.1 * (y.2 * z.2)) := by
+      rw [← mul_assoc x.1 c, mul_comm x.1 c, mul_assoc c x.1]
+    have ht4 : (c * (x.2 * y.2)) * z.1 = c * ((x.2 * y.2) * z.1) :=
+      mul_assoc c (x.2 * y.2) z.1
+    rw [ht1, ht4, ← sub_eq_add_neg, ← sub_eq_add_neg]
+    exact hc
+
+/-- **Theorem B11.1 (`b11_rlinear_hochschild_H2_dualRat_one_dimensional`)**:
+    Complete classification establishing `H²_ℚ(ℚ[ε]/(ε²), ℚ_aug) ≅ ℚ` (`dim H² = 1`):
+    1. **Spanning (1 generator)**: every `ℚ`-bilinear 2-cocycle `f` is cohomologous modulo
+       `ℚ`-linear 2-coboundaries in `RLinearHochschildH2Setoid ratAugRLinearBimodule` to
+       `f.val (0, 1) (0, 1) • truncCubicRLinearCocycle` (with explicit linear 1-cochain
+       `g(x) = x.1 * f.val (1, 0) (1, 0)`);
+    2. **Linear independence (uniqueness of scalar)**: if `c1 • truncCubic` and `c2 • truncCubic`
+       are cohomologous in `RLinearHochschildH2Setoid ratAugRLinearBimodule`, then `c1 = c2`! -/
+theorem b11_rlinear_hochschild_H2_dualRat_one_dimensional :
+    (∀ f : RLinearHochschild2Cocycle ratAugRLinearBimodule,
+      (RLinearHochschildH2Setoid ratAugRLinearBimodule).r
+        f (scaleTruncCubicRLinearCocycle (f.val (0, 1) (0, 1)))) ∧
+    (∀ c1 c2 : FieldLeanRat,
+      (RLinearHochschildH2Setoid ratAugRLinearBimodule).r
+        (scaleTruncCubicRLinearCocycle c1) (scaleTruncCubicRLinearCocycle c2) → c1 = c2) := by
+  let e0 : HochschildH2Witness.DualRat := (1, 0)
+  let e1 : HochschildH2Witness.DualRat := (0, 1)
+  constructor
+  · intro f
+    let c00 := f.val e0 e0
+    let c01 := f.val e0 e1
+    let c10 := f.val e1 e0
+    let c11 := f.val e1 e1
+    -- Step 1: c01 = 0 from cocycle condition at (e0, e0, e1)
+    have hc01 : c01 = 0 := by
+      have h := f.is_cocycle e0 e0 e1
+      unfold hochschildD2 at h
+      have he00 : dualRatAssocAlg.mul e0 e0 = e0 := by
+        apply Prod.ext
+        · change (1 : FieldLeanRat) * 1 = 1; exact one_mul 1
+        · change (1 : FieldLeanRat) * 0 + 0 * 1 = 0; rw [mul_zero, zero_mul, add_zero]
+      have he01 : dualRatAssocAlg.mul e0 e1 = e1 := by
+        apply Prod.ext
+        · change (1 : FieldLeanRat) * 0 = 0; exact mul_zero 1
+        · change (1 : FieldLeanRat) * 1 + 0 * 0 = 1; rw [mul_one, zero_mul, add_zero]
+      rw [he00, he01] at h
+      change ((1 : FieldLeanRat) * c01 + -c01) + (c01 + -(c00 * 0)) = 0 at h
+      rw [one_mul, add_neg_cancel, zero_add, mul_zero, neg_zero, add_zero] at h
+      exact h
+    -- Step 2: c10 = 0 from cocycle condition at (e1, e0, e0)
+    have hc10 : c10 = 0 := by
+      have h := f.is_cocycle e1 e0 e0
+      unfold hochschildD2 at h
+      have he10 : dualRatAssocAlg.mul e1 e0 = e1 := by
+        apply Prod.ext
+        · change (0 : FieldLeanRat) * 1 = 0; exact zero_mul 1
+        · change (0 : FieldLeanRat) * 0 + 1 * 1 = 1; rw [zero_mul, one_mul, zero_add]
+      have he00 : dualRatAssocAlg.mul e0 e0 = e0 := by
+        apply Prod.ext
+        · change (1 : FieldLeanRat) * 1 = 1; exact one_mul 1
+        · change (1 : FieldLeanRat) * 0 + 0 * 1 = 0; rw [mul_zero, zero_mul, add_zero]
+      rw [he10, he00] at h
+      change ((0 : FieldLeanRat) * c00 + -c10) + (c10 + -(c10 * 1)) = 0 at h
+      rw [zero_mul, zero_add, mul_one, ← add_assoc, neg_add_cancel, zero_add] at h
+      have hneg := congrArg (fun t => -t) h
+      dsimp at hneg
+      rwa [neg_neg, neg_zero] at hneg
+    -- Step 3: decompose any x = (a, b) = a • e0 + b • e1
+    have hdecomp : ∀ x : HochschildH2Witness.DualRat,
+        x = dualRatAssocAlg.add (dualRatAssocAlg.smul x.1 e0) (dualRatAssocAlg.smul x.2 e1) := by
+      intro x
+      apply Prod.ext
+      · change x.1 = x.1 * 1 + x.2 * 0; rw [mul_one, mul_zero, add_zero]
+      · change x.2 = x.1 * 0 + x.2 * 1; rw [mul_zero, mul_one, zero_add]
+    have h_eval : ∀ x y : HochschildH2Witness.DualRat,
+        f.val x y = (x.1 * y.1) * c00 + c11 * (x.2 * y.2) := by
+      intro x y
+      conv => lhs; rw [hdecomp x]
+      rw [f.biadd.1, f.bilin.1, f.bilin.1]
+      conv => lhs; arg 1; arg 2; rw [hdecomp y]
+      conv => lhs; arg 2; arg 2; rw [hdecomp y]
+      rw [f.biadd.2, f.bilin.2, f.bilin.2,
+          f.biadd.2, f.bilin.2, f.bilin.2]
+      change x.1 * (y.1 * c00 + y.2 * c01) + x.2 * (y.1 * c10 + y.2 * c11) =
+             (x.1 * y.1) * c00 + c11 * (x.2 * y.2)
+      rw [hc01, hc10, mul_zero, mul_zero, add_zero, zero_add,
+          ← mul_assoc x.1 y.1 c00, ← mul_assoc x.2 y.2 c11, mul_comm (x.2 * y.2) c11]
+    -- Step 4: explicit Q-linear 1-cochain g(x) = x.1 * c00 kills the c00 component
+    refine ⟨fun x => x.1 * c00,
+      fun x y => by
+        change (x.1 + y.1) * c00 = x.1 * c00 + y.1 * c00
+        exact add_mul x.1 y.1 c00,
+      fun r x => by
+        change (r * x.1) * c00 = r * (x.1 * c00)
+        exact mul_assoc r x.1 c00,
+      fun x y => by
+        unfold hochschildD1
+        change f.val x y + -(c11 * (x.2 * y.2)) =
+               (x.1 * (y.1 * c00) + -((x.1 * y.1) * c00)) + (x.1 * c00) * y.1
+        rw [h_eval x y, add_assoc ((x.1 * y.1) * c00), add_neg_cancel, add_zero,
+            ← mul_assoc x.1 y.1 c00, add_neg_cancel, zero_add,
+            mul_assoc x.1 c00 y.1, mul_comm c00 y.1, ← mul_assoc x.1 y.1 c00]⟩
+  · intro c1 c2 ⟨g, _, _, hg⟩
+    have h_eps := hg e1 e1
+    have h_zero := hg (0, 0) (0, 0)
+    unfold hochschildD1 at h_eps h_zero
+    have h_mul_eps : dualRatAssocAlg.mul e1 e1 = (0, 0) := by
+      apply Prod.ext
+      · change (0 : FieldLeanRat) * 0 = 0; exact zero_mul 0
+      · change (0 : FieldLeanRat) * 1 + 1 * 0 = 0; rw [zero_mul, one_mul, add_zero]
+    have h_mul_zero : dualRatAssocAlg.mul (0, 0) (0, 0) = (0, 0) := by
+      apply Prod.ext
+      · change (0 : FieldLeanRat) * 0 = 0; exact zero_mul 0
+      · change (0 : FieldLeanRat) * 0 + 0 * 0 = 0; rw [zero_mul, add_zero]
+    rw [h_mul_eps] at h_eps
+    rw [h_mul_zero] at h_zero
+    change c1 * (1 * 1) + -(c2 * (1 * 1)) =
+           ((0 : FieldLeanRat) * g e1 + -(g (0, 0))) + g e1 * 0 at h_eps
+    rw [mul_one, mul_one, mul_one, zero_mul, mul_zero, zero_add, add_zero] at h_eps
+    change c1 * (0 * 0) + -(c2 * (0 * 0)) =
+           ((0 : FieldLeanRat) * g (0, 0) + -(g (0, 0))) + g (0, 0) * 0 at h_zero
+    rw [mul_zero, mul_zero, mul_zero, neg_zero, add_zero, zero_mul, mul_zero, zero_add, add_zero] at h_zero
+    have hdiff : c1 + -c2 = 0 := h_eps.trans h_zero.symm
+    have := congrArg (fun t => t + c2) hdiff
+    dsimp at this
+    rwa [add_assoc, neg_add_cancel, add_zero, zero_add] at this
+
 
 
 /-! ## Cross-Wave & Frontier Ground-Model Integration Bridges -/
@@ -743,11 +896,12 @@ theorem b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
 
 /-- Cross-wave 3-inductor ladder, capacitive pair energy, Cauer discrete natural cast, bridged-T power, Gauss sum, Boucherot phasor addition, and 4-phase polyphase sum (`M137`..`M144`). -/
 theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
-    {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) (Ca Cb va vb : F)
+    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    (L : m137_Ind3Ladder F) (Ca Cb va vb : F)
     (p q : m143_Phasor F) (u v : m144_Phasor2D F) (n : Nat) :
     (m137_ind3TotalL L = L.L1 + (L.L2 + L.L3)) ∧
     (m138_twoPairE Ca Cb va vb = Cb * sq vb + Ca * sq va) ∧
-    ((m140_natF 2 : F) = (1 : F) + 1) ∧
+    (φ.toFun (m137_ind3TotalL L) = φ.toFun L.L1 + (φ.toFun L.L2 + φ.toFun L.L3)) ∧
     (m141_powF Ca 1 = Ca) ∧
     (m142_sumIdNat (n + 1) = (n + 1) + m142_sumIdNat n) ∧
     ((m143_pAdd p q).re = q.re + p.re) ∧
@@ -755,7 +909,8 @@ theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold m137_ind3TotalL; exact add_assoc L.L1 L.L2 L.L3
   · unfold m138_twoPairE; exact add_comm (Ca * sq va) (Cb * sq vb)
-  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m137_ind3TotalL
+    rw [φ.map_add, φ.map_add, add_assoc]
   · change Ca * 1 = Ca; rw [mul_one]
   · change m142_sumIdNat n + (n + 1) = (n + 1) + m142_sumIdNat n; exact Nat.add_comm _ _
   · unfold m143_pAdd; exact add_comm p.re q.re
@@ -763,9 +918,10 @@ theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
 
 /-- Cross-wave 3-port scattering cast, Miller phasor scaling, R-2R binary weights, boost steady-state gain, kinetic proofreading power, coupled busbar determinant, and Hadamard projection mean (`M146`..`M152`). -/
 theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridge
-    {F : Type u} [OrderedField F] (c Vin D : F)
+    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    (c Vin D : F)
     (z : m147_Phasor F) (B : m151_CoupledBusbarPair F) :
-    ((m146_natF 2 : F) = (1 : F) + 1) ∧
+    (φ.toFun (m147_pScale c z).re = φ.toFun z.re * φ.toFun c) ∧
     ((m147_pScale c z).re = z.re * c) ∧
     ((m148_pow2 2 : F) = 2 * 2) ∧
     (m149_boostSteadyV Vin D = Vin * OrderedField.inv (1 - D)) ∧
@@ -773,7 +929,7 @@ theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridg
     (m151_detL B = B.L2 * B.L1 - sq B.M) ∧
     (m152_projMean c Vin 1 c Vin = (c * c + Vin * Vin) / (c + Vin)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m147_pScale; rw [φ.map_mul, mul_comm]
   · unfold m147_pScale; exact mul_comm c z.re
   · change (2 : F) * (2 * 1) = 2 * 2; rw [mul_one]
   · unfold m149_boostSteadyV; exact div_eq_mul_inv Vin (1 - D)
@@ -783,17 +939,28 @@ theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridg
 
 /-- Cross-wave open-torsion cast, capacitor voltage energy, ABCD determinant, SMES-capacitor ratio denominator, Hall skew current, symplectic area form, and holonomy power (`M154`..`M160`). -/
 theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
-    {F : Type u} [OrderedField F] (Ca Cb r x : F)
+    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    (Ca Cb r x : F)
     (u w : m159_PhasePoint F) :
-    ((m154_natF 2 : F) = (1 : F) + 1) ∧
+    (φ.toFun (m156_abcdDet Ca Cb r x) =
+      φ.toFun x * φ.toFun Ca - φ.toFun r * φ.toFun Cb) ∧
     (m155_capEnergyFromVoltage Ca r = (sq r * Ca) / 2) ∧
     (m156_abcdDet Ca Cb r x = x * Ca - r * Cb) ∧
     (m157_ratioDenom Ca Cb r = Cb * sq r + Ca) ∧
     (m158_skewCurrent1 r Ca Cb = r * Ca - r * Cb) ∧
     (m159_symplecticForm u w = - m159_symplecticForm w u) ∧
     (m160_powF x 2 = x * x) := by
+  have h_sub : ∀ a b : F, φ.toFun (a - b) = φ.toFun a - φ.toFun b := by
+    intro a b
+    have h := φ.map_add (a - b) b
+    rw [sub_add_cancel] at h
+    have h2 := congrArg (fun t => t - φ.toFun b) h
+    dsimp at h2
+    rw [add_sub_cancel_right] at h2
+    exact h2.symm
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m156_abcdDet
+    rw [h_sub, φ.map_mul, φ.map_mul, mul_comm (φ.toFun Ca), mul_comm (φ.toFun Cb)]
   · unfold m155_capEnergyFromVoltage; rw [mul_comm Ca (sq r)]
   · unfold m156_abcdDet; rw [mul_comm Ca x, mul_comm Cb r]
   · unfold m157_ratioDenom; rw [add_comm, mul_comm (sq r) Cb]
@@ -830,10 +997,11 @@ theorem b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
 
 /-- Cross-wave signed integer cochain addition, physical learning cast, charge-pump conservation, TLVR differential inductance, fundamental cycle projection, cubic conductance monomial, and time-varying elastance Joule step (`M168`..`M174`). -/
 theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
-    {F : Type u} [OrderedField F] (c1 c2 : m168_SInt)
+    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    (c1 c2 : m168_SInt)
     (g dt R i_bar : F) (s : m170_ThreeCapState F) (A : m171_TLVRArray F) (br : m172_Branch4 F) :
     ((m168_sAdd c1 c2).pos = (m168_sAdd c2 c1).pos) ∧
-    ((m169_natF 2 : F) = (1 : F) + 1) ∧
+    (φ.toFun (m171_tlvrLDM A) = φ.toFun A.L_lk + φ.toFun A.L_m) ∧
     (m170_totalCharge3 g s = (s.vb + s.va) + s.vc * g) ∧
     (m171_tlvrLDM A = A.L_lk + A.L_m) ∧
     ((m172_cycleB br).u1 = br.x1 + (-br.x2)) ∧
@@ -841,7 +1009,7 @@ theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
     (m174_joule_step dt R i_bar = (dt * R) * sq i_bar) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold m168_sAdd; exact Nat.add_comm c1.pos c2.pos
-  · change ((0 : F) + 1) + 1 = 1 + 1; rw [zero_add]
+  · unfold m171_tlvrLDM; rw [φ.map_add, add_comm]
   · unfold m170_totalCharge3; rw [add_comm s.va s.vb, mul_comm g s.vc]
   · unfold m171_tlvrLDM; exact add_comm A.L_m A.L_lk
   · unfold m172_cycleB; exact sub_eq_add_neg br.x1 br.x2

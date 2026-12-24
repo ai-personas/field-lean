@@ -128,16 +128,16 @@ def b04_seriesCond {F : Type u} [OrderedField F] (G1 G2 : F) : F :=
        `b04_seriesCond G1 G2 ≤ b04_seriesCond G1 G2'`. -/
 theorem b04_rayleigh_conductance_monotonicity_effective_bridge
     {F : Type u} [OrderedField F]
-    (G1 G2 G3 G4 Gb1 Gb2 Vs vA vB : F)
+    (G1 G2 G2' G3 G4 Gb1 Gb2 Vs vA vB : F)
     (hGb : Gb1 ≤ Gb2)
-    (hG1_pos : (0 : F) < G1) (hG2_pos : (0 : F) < G2) (hG2_le : G2 ≤ Gb2) :
+    (hG1_pos : (0 : F) < G1) (hG2_pos : (0 : F) < G2) (hG2_le : G2 ≤ G2') :
     let E1 := b04_bridgeDirichletEnergy G1 G2 G3 G4 Gb1 Vs vA vB
     let E2 := b04_bridgeDirichletEnergy G1 G2 G3 G4 Gb2 Vs vA vB
     (E2 - E1 = (Gb2 - Gb1) * sq (vA - vB)) ∧
     (E1 ≤ E2) ∧
     (Gb1 < Gb2 → vA ≠ vB → E1 < E2) ∧
     (vA = vB → E1 = E2) ∧
-    (b04_seriesCond G1 G2 ≤ b04_seriesCond G1 Gb2) := by
+    (b04_seriesCond G1 G2 ≤ b04_seriesCond G1 G2') := by
   intro E1 E2
   have h_diff : E2 - E1 = (Gb2 - Gb1) * sq (vA - vB) := by
     dsimp [E1, E2, b04_bridgeDirichletEnergy]
@@ -182,61 +182,60 @@ theorem b04_rayleigh_conductance_monotonicity_effective_bridge
       _ = E2 + (-E1 + E1) := by rw [sub_eq_add_neg, add_assoc]
       _ = E2 + 0 := by rw [neg_add_cancel]
       _ = E2 := add_zero E2
-  have h_ser : b04_seriesCond G1 G2 ≤ b04_seriesCond G1 Gb2 := by
-    have hGb2_pos : (0 : F) < Gb2 := by
-      rcases (le_iff_lt_or_eq G2 Gb2).mp hG2_le with hlt | heq
+  have h_ser : b04_seriesCond G1 G2 ≤ b04_seriesCond G1 G2' := by
+    have hG2'_pos : (0 : F) < G2' := by
+      rcases (le_iff_lt_or_eq G2 G2').mp hG2_le with hlt | heq
       · exact OrderedField.lt_trans hG2_pos hlt
       · rwa [← heq]
     have hd1 : (0 : F) < G1 + G2 := add_pos hG1_pos hG2_pos
-    have hd2 : (0 : F) < G1 + Gb2 := add_pos hG1_pos hGb2_pos
-    have h_den_pos : (0 : F) < (G1 + G2) * (G1 + Gb2) := by
+    have hd2 : (0 : F) < G1 + G2' := add_pos hG1_pos hG2'_pos
+    have h_den_pos : (0 : F) < (G1 + G2) * (G1 + G2') := by
       have hm := mul_lt_mul_of_pos_left hd2 hd1
       rw [mul_zero] at hm
       exact hm
     have h_eq :
-        b04_seriesCond G1 Gb2 - b04_seriesCond G1 G2 =
-        (sq G1 * (Gb2 - G2)) / ((G1 + G2) * (G1 + Gb2)) := by
+        b04_seriesCond G1 G2' - b04_seriesCond G1 G2 =
+        (sq G1 * (G2' - G2)) / ((G1 + G2) * (G1 + G2')) := by
       unfold b04_seriesCond
       have hd1_ne : G1 + G2 ≠ 0 := ne_of_gt hd1
-      have hd2_ne : G1 + Gb2 ≠ 0 := ne_of_gt hd2
-      have h_num : (G1 * Gb2) * (G1 + G2) - (G1 * G2) * (G1 + Gb2) = sq G1 * (Gb2 - G2) := by
+      have hd2_ne : G1 + G2' ≠ 0 := ne_of_gt hd2
+      have h_num : (G1 * G2') * (G1 + G2) - (G1 * G2) * (G1 + G2') = sq G1 * (G2' - G2) := by
         rw [mul_add, mul_add, sub_eq_add_neg, neg_add]
-        have hmid : G1 * Gb2 * G2 = G1 * G2 * Gb2 := by
-          rw [mul_assoc, mul_comm Gb2 G2, ← mul_assoc]
-        rw [hmid, add_comm (-(G1 * G2 * G1)) (-(G1 * G2 * Gb2)),
-            add_assoc (G1 * Gb2 * G1) (G1 * G2 * Gb2),
-            ← add_assoc (G1 * G2 * Gb2) (-(G1 * G2 * Gb2)),
+        have hmid : G1 * G2' * G2 = G1 * G2 * G2' := by
+          rw [mul_assoc, mul_comm G2' G2, ← mul_assoc]
+        rw [hmid, add_comm (-(G1 * G2 * G1)) (-(G1 * G2 * G2')),
+            add_assoc (G1 * G2' * G1) (G1 * G2 * G2'),
+            ← add_assoc (G1 * G2 * G2') (-(G1 * G2 * G2')),
             add_neg_cancel, zero_add]
-        -- clean match
-        have h1 : G1 * Gb2 * G1 = sq G1 * Gb2 := by
-          unfold sq; rw [mul_assoc, mul_comm Gb2 G1, ← mul_assoc]
+        have h1 : G1 * G2' * G1 = sq G1 * G2' := by
+          unfold sq; rw [mul_assoc, mul_comm G2' G1, ← mul_assoc]
         have h2 : G1 * G2 * G1 = sq G1 * G2 := by
           unfold sq; rw [mul_assoc, mul_comm G2 G1, ← mul_assoc]
         rw [h1, h2, ← mul_neg, ← mul_add, ← sub_eq_add_neg]
-      have hprod_ne : (G1 + G2) * (G1 + Gb2) ≠ 0 := ne_of_gt h_den_pos
-      have h_inv_prod : inv ((G1 + G2) * (G1 + Gb2)) = inv (G1 + G2) * inv (G1 + Gb2) := by
-        calc inv ((G1 + G2) * (G1 + Gb2))
-            = inv ((G1 + G2) * (G1 + Gb2)) * 1 := (mul_one _).symm
-          _ = inv ((G1 + G2) * (G1 + Gb2)) * ((G1 + G2) * inv (G1 + G2)) := by rw [mul_inv_cancel hd1_ne]
-          _ = inv ((G1 + G2) * (G1 + Gb2)) * ((G1 + G2) * (inv (G1 + G2) * 1)) := by rw [mul_one]
-          _ = inv ((G1 + G2) * (G1 + Gb2)) * ((G1 + G2) * (inv (G1 + G2) * ((G1 + Gb2) * inv (G1 + Gb2)))) := by
+      have hprod_ne : (G1 + G2) * (G1 + G2') ≠ 0 := ne_of_gt h_den_pos
+      have h_inv_prod : inv ((G1 + G2) * (G1 + G2')) = inv (G1 + G2) * inv (G1 + G2') := by
+        calc inv ((G1 + G2) * (G1 + G2'))
+            = inv ((G1 + G2) * (G1 + G2')) * 1 := (mul_one _).symm
+          _ = inv ((G1 + G2) * (G1 + G2')) * ((G1 + G2) * inv (G1 + G2)) := by rw [mul_inv_cancel hd1_ne]
+          _ = inv ((G1 + G2) * (G1 + G2')) * ((G1 + G2) * (inv (G1 + G2) * 1)) := by rw [mul_one]
+          _ = inv ((G1 + G2) * (G1 + G2')) * ((G1 + G2) * (inv (G1 + G2) * ((G1 + G2') * inv (G1 + G2')))) := by
                 rw [mul_inv_cancel hd2_ne]
-          _ = inv ((G1 + G2) * (G1 + Gb2)) * (((G1 + G2) * (G1 + Gb2)) * (inv (G1 + G2) * inv (G1 + Gb2))) := by
-                rw [← mul_assoc (inv (G1 + G2)) (G1 + Gb2) (inv (G1 + Gb2)),
-                    mul_comm (inv (G1 + G2)) (G1 + Gb2),
-                    mul_assoc (G1 + Gb2) (inv (G1 + G2)) (inv (G1 + Gb2)),
-                    ← mul_assoc (G1 + G2) (G1 + Gb2)]
-          _ = (inv ((G1 + G2) * (G1 + Gb2)) * ((G1 + G2) * (G1 + Gb2))) * (inv (G1 + G2) * inv (G1 + Gb2)) :=
+          _ = inv ((G1 + G2) * (G1 + G2')) * (((G1 + G2) * (G1 + G2')) * (inv (G1 + G2) * inv (G1 + G2'))) := by
+                rw [← mul_assoc (inv (G1 + G2)) (G1 + G2') (inv (G1 + G2')),
+                    mul_comm (inv (G1 + G2)) (G1 + G2'),
+                    mul_assoc (G1 + G2') (inv (G1 + G2)) (inv (G1 + G2')),
+                    ← mul_assoc (G1 + G2) (G1 + G2')]
+          _ = (inv ((G1 + G2) * (G1 + G2')) * ((G1 + G2) * (G1 + G2'))) * (inv (G1 + G2) * inv (G1 + G2')) :=
                 (mul_assoc _ _ _).symm
-          _ = 1 * (inv (G1 + G2) * inv (G1 + Gb2)) := by rw [inv_mul_cancel hprod_ne]
-          _ = inv (G1 + G2) * inv (G1 + Gb2) := one_mul _
+          _ = 1 * (inv (G1 + G2) * inv (G1 + G2')) := by rw [inv_mul_cancel hprod_ne]
+          _ = inv (G1 + G2) * inv (G1 + G2') := one_mul _
       rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_eq_add_neg]
-      have hf1 : (G1 * Gb2) * (G1 + G2) * inv ((G1 + G2) * (G1 + Gb2)) = (G1 * Gb2) * inv (G1 + Gb2) := by
-        rw [h_inv_prod, mul_assoc (G1 * Gb2) (G1 + G2), ← mul_assoc (G1 + G2) (inv (G1 + G2)),
+      have hf1 : (G1 * G2') * (G1 + G2) * inv ((G1 + G2) * (G1 + G2')) = (G1 * G2') * inv (G1 + G2') := by
+        rw [h_inv_prod, mul_assoc (G1 * G2') (G1 + G2), ← mul_assoc (G1 + G2) (inv (G1 + G2)),
             mul_inv_cancel hd1_ne, one_mul]
-      have hf2 : (G1 * G2) * (G1 + Gb2) * inv ((G1 + G2) * (G1 + Gb2)) = (G1 * G2) * inv (G1 + G2) := by
-        rw [h_inv_prod, mul_comm (inv (G1 + G2)) (inv (G1 + Gb2)),
-            mul_assoc (G1 * G2) (G1 + Gb2), ← mul_assoc (G1 + Gb2) (inv (G1 + Gb2)),
+      have hf2 : (G1 * G2) * (G1 + G2') * inv ((G1 + G2) * (G1 + G2')) = (G1 * G2) * inv (G1 + G2) := by
+        rw [h_inv_prod, mul_comm (inv (G1 + G2)) (inv (G1 + G2')),
+            mul_assoc (G1 * G2) (G1 + G2'), ← mul_assoc (G1 + G2') (inv (G1 + G2')),
             mul_inv_cancel hd2_ne, one_mul]
       rw [← hf1, ← hf2, ← neg_mul, ← add_mul, ← sub_eq_add_neg, h_num]
     apply hyst_sub_nonneg_iff.mp
@@ -245,5 +244,219 @@ theorem b04_rayleigh_conductance_monotonicity_effective_bridge
       (le_of_lt (inv_pos h_den_pos))
   exact ⟨h_diff, h_le, h_strict, h_bal, h_ser⟩
 
+/-! ### 5. True Variational Thomson/Dirichlet Rayleigh Effective-Conductance Monotonicity -/
+
+/-- Dirichlet dissipation energy of a 2-branch series divider `(G1, G2)` with terminal
+    potentials `(vA, vB)` and arbitrary internal node potential `vm`. -/
+def b04_seriesDirichletEnergy {F : Type u} [OrderedField F]
+    (G1 G2 vA vB vm : F) : F :=
+  G1 * sq (vA - vm) + G2 * sq (vm - vB)
+
+/-- Exact KCL harmonic equilibrium internal node potential `vm* = (G1 vA + G2 vB) / (G1 + G2)`. -/
+def b04_seriesOptMid {F : Type u} [OrderedField F]
+    (G1 G2 vA vB : F) : F :=
+  (G1 * vA + G2 * vB) / (G1 + G2)
+
+/-- **Theorem B04.5 (`b04_variational_rayleigh_effective_conductance_monotonicity`)**:
+    True variational Thomson/Dirichlet principle for series effective conductance:
+    1. **Exact quadratic completion around `vm*`**: for every internal node potential `vm`,
+       `E(G1, G2, vA, vB, vm) = G_eff · (vA - vB)² + (G1 + G2) · (vm - vm*)²`;
+    2. **Dirichlet variational lower bound**: `G_eff · (vA - vB)² ≤ E(G1, G2, vA, vB, vm)`
+       for all `vm`;
+    3. **Exact attainment**: `E(G1, G2, vA, vB, vm*) = G_eff · (vA - vB)²`;
+    4. **Variational Rayleigh monotonicity**: whenever `0 < G1 ≤ G1'` and `0 < G2 ≤ G2'`,
+       evaluating the lower bound at the primed minimizer `vm'*` for unit voltage `(1, 0)`
+       directly proves `b04_seriesCond G1 G2 ≤ b04_seriesCond G1' G2'`! -/
+theorem b04_variational_rayleigh_effective_conductance_monotonicity
+    {F : Type u} [OrderedField F]
+    (G1 G2 G1' G2' vA vB : F)
+    (hG1_pos : (0 : F) < G1) (hG2_pos : (0 : F) < G2)
+    (hG1_le : G1 ≤ G1') (hG2_le : G2 ≤ G2') :
+    let Geff := b04_seriesCond G1 G2
+    let vmStar := b04_seriesOptMid G1 G2 vA vB
+    (∀ vm : F,
+      b04_seriesDirichletEnergy G1 G2 vA vB vm =
+        Geff * sq (vA - vB) + (G1 + G2) * sq (vm - vmStar)) ∧
+    (∀ vm : F, Geff * sq (vA - vB) ≤ b04_seriesDirichletEnergy G1 G2 vA vB vm) ∧
+    (b04_seriesDirichletEnergy G1 G2 vA vB vmStar = Geff * sq (vA - vB)) ∧
+    (b04_seriesCond G1 G2 ≤ b04_seriesCond G1' G2') := by
+  intro Geff vmStar
+  have h_complete : ∀ (g1 g2 a b m : F), (0 : F) < g1 + g2 →
+      b04_seriesDirichletEnergy g1 g2 a b m =
+        b04_seriesCond g1 g2 * sq (a - b) + (g1 + g2) * sq (m - b04_seriesOptMid g1 g2 a b) := by
+    intro g1 g2 a b m hpos
+    let s := g1 + g2
+    have hs_ne : s ≠ 0 := ne_of_gt hpos
+    have h_mul : s * b04_seriesDirichletEnergy g1 g2 a b m =
+        (g1 * g2) * sq (a - b) + sq (s * m - (g1 * a + g2 * b)) := by
+      unfold b04_seriesDirichletEnergy sq
+      -- Compare coefficients directly via the Lagrange identity:
+      -- (g1 + g2)(g1 u^2 + g2 w^2) = g1 g2 (u + w)^2 + (g1 u - g2 w)^2
+      let u := a - m
+      let w := m - b
+      have huw : u + w = a - b := by
+        dsimp [u, w]
+        rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, add_assoc a (-m),
+            ← add_assoc (-m) m (-b), neg_add_cancel, zero_add]
+      have hdiff : g1 * u - g2 * w = (g1 * a + g2 * b) - s * m := by
+        dsimp [u, w, s]
+        rw [mul_sub, mul_sub, add_mul,
+            sub_eq_add_neg (g1 * a - g1 * m),
+            sub_eq_add_neg (g1 * a) (g1 * m),
+            sub_eq_add_neg (g2 * m) (g2 * b),
+            sub_eq_add_neg (g1 * a + g2 * b) (g1 * m + g2 * m),
+            neg_add, neg_add, neg_neg]
+        calc (g1 * a + -(g1 * m)) + (-(g2 * m) + g2 * b)
+          _ = (g1 * a + g2 * b) + (-(g1 * m) + -(g2 * m)) := by
+                rw [add_assoc (g1 * a), ← add_assoc (-(g1 * m)) (-(g2 * m)) (g2 * b),
+                    add_comm (-(g1 * m) + -(g2 * m)) (g2 * b), ← add_assoc (g1 * a)]
+      have hlag : s * (g1 * (u * u) + g2 * (w * w)) =
+          (g1 * g2) * ((u + w) * (u + w)) + (g1 * u - g2 * w) * (g1 * u - g2 * w) := by
+        dsimp [s]
+        rw [add_mul, mul_add, mul_add, add_mul, mul_add, mul_add, mul_add,
+            sub_eq_add_neg, add_mul, mul_add, mul_add, mul_add, mul_add,
+            neg_mul, mul_neg, mul_neg, neg_mul, neg_neg]
+        have h1 : g1 * (g1 * (u * u)) = g1 * u * (g1 * u) := by
+          calc g1 * (g1 * (u * u))
+            _ = (g1 * g1) * (u * u) := (mul_assoc g1 g1 (u * u)).symm
+            _ = g1 * (g1 * u) * u := by rw [← mul_assoc (g1 * g1) u u, mul_assoc g1 g1 u]
+            _ = g1 * (u * g1) * u := by rw [mul_comm g1 u]
+            _ = (g1 * u) * (g1 * u) := by rw [← mul_assoc g1 u g1, mul_assoc (g1 * u) g1 u]
+        have h2 : g2 * (g2 * (w * w)) = g2 * w * (g2 * w) := by
+          calc g2 * (g2 * (w * w))
+            _ = (g2 * g2) * (w * w) := (mul_assoc g2 g2 (w * w)).symm
+            _ = g2 * (g2 * w) * w := by rw [← mul_assoc (g2 * g2) w w, mul_assoc g2 g2 w]
+            _ = g2 * (w * g2) * w := by rw [mul_comm g2 w]
+            _ = (g2 * w) * (g2 * w) := by rw [← mul_assoc g2 w g2, mul_assoc (g2 * w) g2 w]
+        have hc1 : g1 * g2 * (u * w) = g1 * u * (g2 * w) := by
+          rw [mul_assoc g1 g2, ← mul_assoc g2 u w, mul_comm g2 u, mul_assoc u g2 w, ← mul_assoc g1 u]
+        have hc2 : g1 * g2 * (w * u) = g1 * u * (g2 * w) := by
+          rw [mul_comm w u]; exact hc1
+        have hc3 : g2 * w * (g1 * u) = g1 * u * (g2 * w) := mul_comm _ _
+        have h_u2 : g1 * g2 * (u * u) = g2 * (g1 * (u * u)) := by
+          rw [← mul_assoc g2 g1, mul_comm g2 g1]
+        have h_w2 : g1 * g2 * (w * w) = g1 * (g2 * (w * w)) := mul_assoc g1 g2 (w * w)
+        rw [h1, h2, h_u2, h_w2, hc1, hc2, hc3]
+        -- Cancel cross terms g1u*g2w + g1u*g2w with -(g1u*g2w) + -(g1u*g2w)
+        let A := g1 * u * (g1 * u)
+        let B := g2 * (g1 * (u * u))
+        let C := g1 * (g2 * (w * w))
+        let D := g2 * w * (g2 * w)
+        let X := g1 * u * (g2 * w)
+        change (A + C) + (B + D) = ((B + X) + (X + C)) + ((A + -X) + (-X + D))
+        have h4 : ∀ p q r t : F, (p + q) + (r + t) = (p + r) + (t + q) := by
+          intro p q r t
+          rw [add_assoc p q, ← add_assoc q r t, add_comm q r, add_assoc r q t,
+              add_comm q t, ← add_assoc p r]
+        calc (A + C) + (B + D)
+          _ = (B + C) + (A + D) := by
+                rw [h4 A C B D, add_comm A B, add_comm D C, add_comm (B + A) (C + D),
+                    h4 C D B A, add_comm C B, add_comm A D]
+          _ = ((B + C) + (X + X)) + ((A + D) + (-X + -X)) := by
+                rw [add_assoc (B + C) (X + X) ((A + D) + (-X + -X)),
+                    ← add_assoc (X + X) (A + D) (-X + -X),
+                    add_comm (X + X) (A + D),
+                    add_assoc (A + D) (X + X) (-X + -X),
+                    add_comm X X, add_assoc X X (-X + -X), ← add_assoc X (-X) (-X),
+                    add_neg_cancel, zero_add, add_neg_cancel, add_zero, ← add_assoc]
+          _ = ((B + X) + (X + C)) + ((A + -X) + (-X + D)) := by
+                rw [h4 B C X X, h4 A D (-X) (-X)]
+      have hsq_neg : ∀ x : F, (-x) * (-x) = x * x := by
+        intro x; rw [neg_mul, mul_neg, neg_neg]
+      have hsq_diff : (g1 * u - g2 * w) * (g1 * u - g2 * w) =
+          (s * m - (g1 * a + g2 * b)) * (s * m - (g1 * a + g2 * b)) := by
+        rw [hdiff]
+        have hn : (g1 * a + g2 * b) - s * m = -(s * m - (g1 * a + g2 * b)) := by
+          rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg, add_comm]
+        rw [hn, hsq_neg]
+      rw [← huw, ← hsq_diff]
+      exact hlag
+    have hs_inv : inv s * s = 1 := inv_mul_cancel hs_ne
+    have h_step := congrArg (fun t => inv s * t) h_mul
+    dsimp at h_step
+    rw [← mul_assoc (inv s) s, hs_inv, one_mul, mul_add] at h_step
+    rw [h_step]
+    unfold b04_seriesCond b04_seriesOptMid
+    rw [div_eq_mul_inv (g1 * g2) s, div_eq_mul_inv (g1 * a + g2 * b) s]
+    have h_t1 : inv s * ((g1 * g2) * sq (a - b)) = (g1 * g2) * inv s * sq (a - b) := by
+      rw [← mul_assoc (inv s) (g1 * g2), mul_comm (inv s) (g1 * g2)]
+    have h_t2 : inv s * sq (s * m - (g1 * a + g2 * b)) =
+        s * sq (m - (g1 * a + g2 * b) * inv s) := by
+      have h_fac : s * m - (g1 * a + g2 * b) = s * (m - (g1 * a + g2 * b) * inv s) := by
+        rw [mul_sub, mul_comm (g1 * a + g2 * b) (inv s), ← mul_assoc s (inv s),
+            mul_inv_cancel hs_ne, one_mul]
+      rw [h_fac]
+      unfold sq
+      calc inv s * ((s * (m - (g1 * a + g2 * b) * inv s)) * (s * (m - (g1 * a + g2 * b) * inv s)))
+        _ = (inv s * s) * ((m - (g1 * a + g2 * b) * inv s) * (s * (m - (g1 * a + g2 * b) * inv s))) := by
+              rw [mul_assoc s, ← mul_assoc (inv s) s]
+        _ = (m - (g1 * a + g2 * b) * inv s) * (s * (m - (g1 * a + g2 * b) * inv s)) := by
+              rw [hs_inv, one_mul]
+        _ = s * ((m - (g1 * a + g2 * b) * inv s) * (m - (g1 * a + g2 * b) * inv s)) := by
+              rw [← mul_assoc, mul_comm (m - (g1 * a + g2 * b) * inv s) s, mul_assoc]
+    rw [h_t1, h_t2]
+  have hsum_pos : (0 : F) < G1 + G2 := add_pos hG1_pos hG2_pos
+  have h1 : ∀ vm : F,
+      b04_seriesDirichletEnergy G1 G2 vA vB vm =
+        Geff * sq (vA - vB) + (G1 + G2) * sq (vm - vmStar) :=
+    fun vm => h_complete G1 G2 vA vB vm hsum_pos
+  have h2 : ∀ vm : F, Geff * sq (vA - vB) ≤ b04_seriesDirichletEnergy G1 G2 vA vB vm := by
+    intro vm
+    rw [h1 vm]
+    apply hyst_sub_nonneg_iff.mp
+    rw [add_sub_cancel_left]
+    exact mul_nonneg (le_of_lt hsum_pos) (sq_nonneg (vm - vmStar))
+  have h3 : b04_seriesDirichletEnergy G1 G2 vA vB vmStar = Geff * sq (vA - vB) := by
+    rw [h1 vmStar, sub_self]
+    unfold sq
+    rw [mul_zero, mul_zero, add_zero]
+  have h4 : b04_seriesCond G1 G2 ≤ b04_seriesCond G1' G2' := by
+    have hG1'_pos : (0 : F) < G1' := by
+      rcases (le_iff_lt_or_eq G1 G1').mp hG1_le with hlt | heq
+      · exact OrderedField.lt_trans hG1_pos hlt
+      · rwa [← heq]
+    have hG2'_pos : (0 : F) < G2' := by
+      rcases (le_iff_lt_or_eq G2 G2').mp hG2_le with hlt | heq
+      · exact OrderedField.lt_trans hG2_pos hlt
+      · rwa [← heq]
+    have hsum'_pos : (0 : F) < G1' + G2' := add_pos hG1'_pos hG2'_pos
+    let vm' := b04_seriesOptMid G1' G2' 1 0
+    have h_low : b04_seriesCond G1 G2 * sq ((1 : F) - 0) ≤
+        b04_seriesDirichletEnergy G1 G2 1 0 vm' := by
+      rw [h_complete G1 G2 1 0 vm' hsum_pos]
+      apply hyst_sub_nonneg_iff.mp
+      rw [add_sub_cancel_left]
+      exact mul_nonneg (le_of_lt hsum_pos) (sq_nonneg _)
+    have h_mono : b04_seriesDirichletEnergy G1 G2 1 0 vm' ≤
+        b04_seriesDirichletEnergy G1' G2' 1 0 vm' := by
+      unfold b04_seriesDirichletEnergy
+      apply hyst_sub_nonneg_iff.mp
+      have hd :
+          (G1' * sq (1 - vm') + G2' * sq (vm' - 0)) -
+          (G1 * sq (1 - vm') + G2 * sq (vm' - 0)) =
+          (G1' - G1) * sq (1 - vm') + (G2' - G2) * sq (vm' - 0) := by
+        rw [sub_eq_add_neg, neg_add, sub_eq_add_neg G1' G1, sub_eq_add_neg G2' G2,
+            add_mul, add_mul, neg_mul, neg_mul]
+        rw [add_assoc (G1' * sq (1 - vm')),
+            add_comm (G2' * sq (vm' - 0)),
+            add_assoc (-(G1 * sq (1 - vm'))) (-(G2 * sq (vm' - 0))),
+            ← add_assoc (G1' * sq (1 - vm')) (-(G1 * sq (1 - vm'))),
+            add_comm (-(G2 * sq (vm' - 0))) (G2' * sq (vm' - 0))]
+      rw [hd]
+      have ha : (0 : F) ≤ (G1' - G1) * sq (1 - vm') :=
+        mul_nonneg (hyst_sub_nonneg_iff.mpr hG1_le) (sq_nonneg _)
+      have hb : (0 : F) ≤ (G2' - G2) * sq (vm' - 0) :=
+        mul_nonneg (hyst_sub_nonneg_iff.mpr hG2_le) (sq_nonneg _)
+      exact add_nonneg ha hb
+    have h_att : b04_seriesDirichletEnergy G1' G2' 1 0 vm' =
+        b04_seriesCond G1' G2' * sq ((1 : F) - 0) := by
+      rw [h_complete G1' G2' 1 0 vm' hsum'_pos, sub_self]
+      unfold sq
+      rw [mul_zero, mul_zero, add_zero]
+    have h_sq1 : sq ((1 : F) - 0) = 1 := by
+      rw [sub_zero]; unfold sq; exact mul_one 1
+    have h_comb := le_trans (le_trans h_low h_mono) (le_of_eq h_att)
+    rwa [h_sq1, mul_one, mul_one] at h_comb
+  exact ⟨h1, h2, h3, h4⟩
 
 end AxiomaticCircuits

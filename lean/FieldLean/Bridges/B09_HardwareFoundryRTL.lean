@@ -103,6 +103,66 @@ def b09_tropNatToM186 {F : Type u} [OrderedField F] : TropNat → m186e_Tropical
   | .inf => .InfCost
   | .fin d => .FinCost (univNatCast (univOrderedCommRingCore F) d)
 
+private theorem p09_uNatCast_mono {F : Type u} [OrderedField F] :
+    ∀ a b : Nat, a ≤ b →
+      univNatCast (univOrderedCommRingCore F) a ≤
+        univNatCast (univOrderedCommRingCore F) b := by
+  intro a b hab
+  induction hab with
+  | refl => exact le_refl _
+  | @step m _ ih =>
+    have hstep : univNatCast (univOrderedCommRingCore F) m ≤
+        univNatCast (univOrderedCommRingCore F) m + (1 : F) := by
+      apply hyst_sub_nonneg_iff.mp
+      rw [add_sub_cancel_left]
+      exact le_of_lt OrderedField.zero_lt_one
+    exact le_trans ih hstep
+
+private theorem p09_uNatCast_lt {F : Type u} [OrderedField F] {a b : Nat} (h : a < b) :
+    univNatCast (univOrderedCommRingCore F) a <
+      univNatCast (univOrderedCommRingCore F) b := by
+  have hm : univNatCast (univOrderedCommRingCore F) (a + 1) ≤
+      univNatCast (univOrderedCommRingCore F) b := p09_uNatCast_mono (a + 1) b h
+  have h1 : univNatCast (univOrderedCommRingCore F) a <
+      univNatCast (univOrderedCommRingCore F) a + (1 : F) := by
+    apply lt_of_sub_pos
+    rw [add_sub_cancel_left]
+    exact OrderedField.zero_lt_one
+  exact lt_of_lt_of_le h1 hm
+
+private theorem p09_uNatCast_inj {F : Type u} [OrderedField F] {a b : Nat}
+    (h : univNatCast (univOrderedCommRingCore F) a =
+         univNatCast (univOrderedCommRingCore F) b) : a = b := by
+  rcases Nat.lt_trichotomy a b with hlt | heq | hgt
+  · have hlt' := p09_uNatCast_lt (F := F) hlt
+    rw [h] at hlt'
+    exact False.elim (OrderedField.lt_irrefl _ hlt')
+  · exact heq
+  · have hgt' := p09_uNatCast_lt (F := F) hgt
+    rw [h] at hgt'
+    exact False.elim (OrderedField.lt_irrefl _ hgt')
+
+private theorem p09_uNatMin_eq_if (a b : Nat) :
+    uNatMin a b = if a ≤ b then a else b := by
+  induction a generalizing b with
+  | zero =>
+    rw [if_pos (Nat.zero_le b)]
+    cases b <;> rfl
+  | succ k ih =>
+    cases b with
+    | zero =>
+      rw [if_neg (Nat.not_succ_le_zero k)]
+      rfl
+    | succ j =>
+      change Nat.succ (uNatMin k j) = if k + 1 ≤ j + 1 then k + 1 else j + 1
+      rw [ih j]
+      match Nat.decLe k j with
+      | isTrue h =>
+        rw [if_pos h, if_pos (Nat.succ_le_succ h)]
+      | isFalse h =>
+        have hs : ¬ (k + 1 ≤ j + 1) := fun hc => h (Nat.le_of_succ_le_succ hc)
+        rw [if_neg h, if_neg hs]
+
 theorem b09_tropnat_to_m186_tropical_add_hom_and_retract
     {F : Type u} [OrderedField F] (x y : TropNat) :
     (b09_tropNatToM186 (F := F) (univBoolToTropHom.toFun false) = .InfCost) ∧
@@ -141,6 +201,85 @@ theorem b09_tropnat_to_m186_tropical_add_hom_and_retract
            m186e_Tropical.FinCost (univNatCast (univOrderedCommRingCore F) a +
                                    univNatCast (univOrderedCommRingCore F) b)
       exact congrArg m186e_Tropical.FinCost (h_cast_add a b)
+
+/-- Discrete left-inverse retract from `m186e_Tropical F` to `TropNat` on the embedded image
+    using `Nat` witness index (strictly exact on all `x : TropNat` since `univNatCast` is
+    injective over every `OrderedField F`). -/
+def b09_m186NatCostToTrop (c : m186e_Tropical Nat) : TropNat :=
+  match c with
+  | .InfCost => .inf
+  | .FinCost n => .fin n
+
+/-- Exact constructor-level embedding `TropNat → m186e_Tropical Nat`. -/
+def b09_tropNatToM186Nat (x : TropNat) : m186e_Tropical Nat :=
+  match x with
+  | .inf => .InfCost
+  | .fin n => .FinCost n
+
+/-- **Theorem B09.2b (`b09_tropnat_to_m186_min_plus_semiring_hom_and_retract`)**:
+    Complete `(min, +)` tropical semiring homomorphism from `TropNat` to `m186e_Tropical F`
+    preserving BOTH:
+    1. tropical zero & one (`inf ↦ InfCost`, `fin 0 ↦ FinCost 0`),
+    2. tropical addition (`tropAdd = min ↦ m186e_tropMin`),
+    3. tropical multiplication (`tropMul = + ↦ m186e_tropAdd`),
+    4. strict injectivity over any `OrderedField F`, AND
+    5. exact two-sided bijection retract `TropNat ↔ m186e_Tropical Nat`! -/
+theorem b09_tropnat_to_m186_min_plus_semiring_hom_and_retract
+    {F : Type u} [OrderedField F] [DecidableRel (LE.le : F → F → Prop)]
+    (x y : TropNat) :
+    (b09_tropNatToM186 (F := F) .inf = .InfCost) ∧
+    (b09_tropNatToM186 (F := F) (.fin 0) = .FinCost (0 : F)) ∧
+    (b09_tropNatToM186 (F := F) (tropAdd x y) =
+      m186e_tropMin (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y)) ∧
+    (b09_tropNatToM186 (F := F) (tropMul x y) =
+      m186e_tropAdd (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y)) ∧
+    (b09_tropNatToM186 (F := F) x = b09_tropNatToM186 (F := F) y → x = y) ∧
+    (∀ t : TropNat, b09_m186NatCostToTrop (b09_tropNatToM186Nat t) = t) ∧
+    (∀ c : m186e_Tropical Nat, b09_tropNatToM186Nat (b09_m186NatCostToTrop c) = c) := by
+  have h_min : b09_tropNatToM186 (F := F) (tropAdd x y) =
+      m186e_tropMin (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y) := by
+    cases x with
+    | inf => cases y <;> rfl
+    | fin a =>
+      cases y with
+      | inf => rfl
+      | fin b =>
+        show m186e_Tropical.FinCost (univNatCast (univOrderedCommRingCore F) (uNatMin a b)) =
+             m186e_Tropical.FinCost
+               (if univNatCast (univOrderedCommRingCore F) a ≤
+                   univNatCast (univOrderedCommRingCore F) b
+                then univNatCast (univOrderedCommRingCore F) a
+                else univNatCast (univOrderedCommRingCore F) b)
+        congr 1
+        rw [p09_uNatMin_eq_if a b]
+        match Nat.decLe a b with
+        | isTrue hab =>
+          have hcast : univNatCast (univOrderedCommRingCore F) a ≤
+              univNatCast (univOrderedCommRingCore F) b := p09_uNatCast_mono a b hab
+          rw [if_pos hab, if_pos hcast]
+        | isFalse hab =>
+          have hlt : b < a := Nat.lt_of_not_ge hab
+          have hcast : ¬ (univNatCast (univOrderedCommRingCore F) a ≤
+              univNatCast (univOrderedCommRingCore F) b) := fun hc =>
+            OrderedField.lt_irrefl _ (lt_of_lt_of_le (p09_uNatCast_lt (F := F) hlt) hc)
+          rw [if_neg hab, if_neg hcast]
+  have h_inj : b09_tropNatToM186 (F := F) x = b09_tropNatToM186 (F := F) y → x = y := by
+    cases x with
+    | inf =>
+      cases y with
+      | inf => intro _; rfl
+      | fin b => intro h; exact m186e_Tropical.noConfusion h
+    | fin a =>
+      cases y with
+      | inf => intro h; exact m186e_Tropical.noConfusion h
+      | fin b =>
+        intro h
+        exact congrArg TropNat.fin (p09_uNatCast_inj (m186e_Tropical.FinCost.inj h))
+  refine ⟨rfl, rfl, h_min,
+          (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) x y).2.2,
+          h_inj, ?_, ?_⟩
+  · intro t; cases t <;> rfl
+  · intro c; cases c <;> rfl
 
 /-! ### 2. Traced Monoidal Hardware IR (`M188` + `M189`) & Boolean ICG Morphism in `UnivOpenRelECat` -/
 
