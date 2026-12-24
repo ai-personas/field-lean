@@ -3409,4 +3409,3173 @@ theorem ftc_constructive_sq {a b : CauchyReal} (hab : a ≤ᵣ b) :
       realSub (realMul b b) (realMul a a) :=
   ftc_constructive hab (hasUniformDeriv_sq a b) (double_uniformlyContinuousOn a b)
 
+
+private theorem cc_add_left_comm (a b c : FieldLeanRat) : a + (b + c) = b + (a + c) := by
+  rw [← add_assoc, add_comm a b, add_assoc]
+
+private theorem cc_mul_left_comm (a b c : FieldLeanRat) : a * (b * c) = b * (a * c) := by
+  rw [← mul_assoc, mul_comm a b, mul_assoc]
+
+private theorem cc_le_of_eq {a b : FieldLeanRat} (h : a = b) : a ≤ b := by
+  rw [h]; exact le_refl b
+
+private theorem cc_not_le_of_gt {a b : FieldLeanRat} (hlt : b < a) : ¬ a ≤ b := by
+  intro hle
+  exact OrderedField.lt_irrefl b (ord_lt_of_lt_of_le hlt hle)
+
+private theorem cc_mul_self_nonneg (q : FieldLeanRat) : (0 : FieldLeanRat) ≤ q * q := by
+  cases OrderedField.lt_trichotomy q 0 with
+  | inl hneg =>
+      have hpos : (0 : FieldLeanRat) ≤ -q := le_of_lt (neg_pos_of_neg hneg)
+      have hm := cc_mul_nonneg hpos hpos
+      rwa [neg_mul, mul_neg, neg_neg] at hm
+  | inr hrest =>
+      cases hrest with
+      | inl heq =>
+          rw [heq, mul_zero]; exact le_refl 0
+      | inr hpos =>
+          exact cc_mul_nonneg (le_of_lt hpos) (le_of_lt hpos)
+
+private theorem cc_ratNatCast_ne_zero_of_pos {m : Nat} (hm : 0 < m) :
+    (ratNatCast m : FieldLeanRat) ≠ 0 := by
+  cases m with
+  | zero => exact False.elim (Nat.lt_irrefl 0 hm)
+  | succ n => exact ne_of_gt (ratNatCast_pos n)
+
+private theorem cc_ratNatCast_le_of_le {a b : Nat} (h : a ≤ b) :
+    ratNatCast a ≤ ratNatCast b := by
+  obtain ⟨k, rfl⟩ := Nat.le.dest h
+  rw [ratNatCast_add]
+  have hp := cc_add_le_add_left (ratNatCast_nonneg k) (ratNatCast a)
+  rwa [add_zero] at hp
+
+private theorem cc_ring_add_cancel_right (u v t : FieldLeanRat) :
+    (u + t) - (v + t) = u - v := by
+  rw [sub_eq_add_neg (u + t) (v + t), cc_neg_add_rev v t, add_comm (-v) (-t),
+      add_assoc u t (-t + -v), ← add_assoc t (-t) (-v), add_neg_cancel, zero_add,
+      ← sub_eq_add_neg]
+
+private theorem cc_ring_add_cancel_left (t u v : FieldLeanRat) :
+    (t + u) - (t + v) = u - v := by
+  rw [add_comm t u, add_comm t v]
+  exact cc_ring_add_cancel_right u v t
+
+private theorem cc_ring_neg_sub (u v : FieldLeanRat) : -(u - v) = v - u := by
+  rw [sub_eq_add_neg u v, cc_neg_add_rev, neg_neg, add_comm (-u) v, ← sub_eq_add_neg]
+
+private theorem cc_ring_secant_num (a b c w : FieldLeanRat) :
+    ((b * ((1 + a * c) * (1 + a * c)) - a * ((1 + b * c) * (1 + a * c))) -
+      (1 + b * c) * (b - a)) * w =
+    -(c * (((b - a) * (b - a)) * w)) := by
+  have h1 : b * ((1 + a * c) * (1 + a * c)) - a * ((1 + b * c) * (1 + a * c)) =
+      (b - a) * (1 + a * c) := by
+    rw [← mul_assoc b (1 + a * c), ← mul_assoc a (1 + b * c), ← cc_sub_mul_expand]
+    have hinner : b * (1 + a * c) - a * (1 + b * c) = b - a := by
+      rw [mul_add, mul_add, mul_one, mul_one, ← mul_assoc a b c, mul_comm a b, mul_assoc b a c]
+      exact cc_ring_add_cancel_right b a (b * (a * c))
+    rw [hinner]
+  rw [h1, mul_comm (1 + b * c) (b - a), ← cc_mul_sub_expand (b - a),
+      cc_ring_add_cancel_left 1 (a * c) (b * c)]
+  have h2 : a * c - b * c = -(c * (b - a)) := by
+    rw [← cc_ring_neg_sub (b * c) (a * c), ← cc_sub_mul_expand, mul_comm (b - a) c]
+  rw [h2, mul_neg, neg_mul,
+      ← mul_assoc (b - a) c (b - a), mul_comm (b - a) c, mul_assoc c (b - a) (b - a),
+      mul_assoc c ((b - a) * (b - a)) w]
+
+private theorem cc_ring_diff_sq (a b : FieldLeanRat) :
+    a * a - b * b = (a + b) * (a - b) := by
+  rw [add_mul, cc_mul_sub_expand, cc_mul_sub_expand, mul_comm b a,
+      sub_eq_add_neg (a * a) (a * b),
+      add_assoc (a * a) (-(a * b)) (a * b - b * b),
+      sub_eq_add_neg (a * b) (b * b),
+      ← add_assoc (-(a * b)) (a * b) (-(b * b)),
+      neg_add_cancel, zero_add, ← sub_eq_add_neg]
+
+private theorem cc_ring_four_split (Ly Lx D Ry Rx K : FieldLeanRat) :
+    (Ly - Lx) - D = (((Ry - Rx) - K) + (Ly - Ry)) + ((Rx - Lx) + (K - D)) := by
+  have h1 : ((Ry - Rx) - K) + (Ly - Ry) = (Ly - Rx) - K := by
+    rw [add_comm ((Ry - Rx) - K) (Ly - Ry),
+        sub_eq_add_neg (Ry - Rx) K, sub_eq_add_neg Ry Rx, sub_eq_add_neg Ly Ry,
+        ← add_assoc (Ly + -Ry) (Ry + -Rx) (-K),
+        add_assoc Ly (-Ry) (Ry + -Rx),
+        ← add_assoc (-Ry) Ry (-Rx), neg_add_cancel, zero_add,
+        ← sub_eq_add_neg Ly Rx, ← sub_eq_add_neg (Ly - Rx) K]
+  have h2 : ((Ly - Rx) - K) + ((Rx - Lx) + (K - D)) = (Ly - Lx) - D := by
+    rw [add_comm (Rx - Lx) (K - D), ← add_assoc ((Ly - Rx) - K) (K - D) (Rx - Lx)]
+    have hk : ((Ly - Rx) - K) + (K - D) = (Ly - Rx) - D := by
+      rw [sub_eq_add_neg (Ly - Rx) K, sub_eq_add_neg K D,
+          add_assoc (Ly - Rx) (-K) (K + -D),
+          ← add_assoc (-K) K (-D), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+    rw [hk, sub_eq_add_neg (Ly - Rx) D, add_comm (Ly - Rx) (-D),
+        add_assoc (-D) (Ly - Rx) (Rx - Lx)]
+    have hx : (Ly - Rx) + (Rx - Lx) = Ly - Lx := by
+      rw [sub_eq_add_neg Ly Rx, sub_eq_add_neg Rx Lx,
+          add_assoc Ly (-Rx) (Rx + -Lx),
+          ← add_assoc (-Rx) Rx (-Lx), neg_add_cancel, zero_add, ← sub_eq_add_neg]
+    rw [hx, add_comm (-D) (Ly - Lx), ← sub_eq_add_neg]
+  rw [h1, h2]
+
+private theorem cc_ring_gibbs_num (x y p : FieldLeanRat) :
+    ((x * y) * p - (x * x) * p) + -((y * y) * p - (x * y) * p) =
+    -(((y - x) * (y - x)) * p) := by
+  rw [← cc_sub_mul_expand (x * y) (x * x) p,
+      ← cc_sub_mul_expand (y * y) (x * y) p,
+      ← neg_mul, ← add_mul, ← sub_eq_add_neg]
+  have hxy : (x * y - x * x) - (y * y - x * y) = -((y - x) * (y - x)) := by
+    rw [← cc_mul_sub_expand x y x, ← cc_sub_mul_expand y x y,
+        mul_comm (y - x) y, ← cc_sub_mul_expand x y (y - x),
+        ← cc_ring_neg_sub y x, neg_mul]
+  rw [hxy, neg_mul]
+
+private theorem cc_ring_trig_sin (sx cx ch sh h : FieldLeanRat) :
+    ((sx * ch + cx * sh) - sx) - cx * h = sx * (ch - 1) + cx * (sh - h) := by
+  rw [cc_mul_sub_expand, mul_one, cc_mul_sub_expand,
+      sub_eq_add_neg (sx * ch) sx, sub_eq_add_neg (cx * sh) (cx * h),
+      ← add_assoc (sx * ch + -sx) (cx * sh) (-(cx * h)),
+      add_assoc (sx * ch) (-sx) (cx * sh), add_comm (-sx) (cx * sh),
+      ← add_assoc (sx * ch) (cx * sh) (-sx),
+      ← sub_eq_add_neg (sx * ch + cx * sh) sx,
+      ← sub_eq_add_neg ((sx * ch + cx * sh) - sx) (cx * h)]
+
+private theorem cc_ring_trig_cos (cx sx ch sh h : FieldLeanRat) :
+    ((cx * ch - sx * sh) - cx) - (-sx) * h = cx * (ch - 1) + -(sx * (sh - h)) := by
+  rw [cc_mul_sub_expand, mul_one, cc_mul_sub_expand, cc_ring_neg_sub (sx * sh) (sx * h),
+      neg_mul, sub_eq_add_neg _ (-(sx * h)), neg_neg,
+      sub_eq_add_neg (cx * ch) cx, sub_eq_add_neg (sx * h) (sx * sh),
+      add_comm (sx * h) (-(sx * sh)),
+      ← add_assoc (cx * ch + -cx) (-(sx * sh)) (sx * h),
+      add_assoc (cx * ch) (-cx) (-(sx * sh)), add_comm (-cx) (-(sx * sh)),
+      ← add_assoc (cx * ch) (-(sx * sh)) (-cx),
+      ← sub_eq_add_neg (cx * ch) (sx * sh),
+      ← sub_eq_add_neg (cx * ch - sx * sh) cx]
+
+private theorem cc_ring_energy_cancel (v x w2 : FieldLeanRat) :
+    (v + v) * -(w2 * x) + w2 * ((x + x) * v) = 0 := by
+  have heq : w2 * ((x + x) * v) = (v + v) * (w2 * x) := by
+    rw [add_mul x x v, mul_add w2 (x * v) (x * v),
+        ← mul_assoc w2 x v, mul_comm (w2 * x) v, ← add_mul v v (w2 * x)]
+  rw [heq, mul_neg, neg_add_cancel]
+
+/-!
+## Section 5: Constructive Interval Hulls, Order/Ring Discharges & Zero-Derivative FTC Constancy
+-/
+
+private theorem cc_le_realMax_right (x y : CauchyReal) : y ≤ᵣ ccRealMax x y := by
+  intro k
+  obtain ⟨N, hN⟩ := realLe_refl (ccRealMax x y) k
+  exact ⟨N, fun n hn => (ratMax_le_iff.mp (hN n hn)).2⟩
+
+private theorem cc_realMax_le {x y z : CauchyReal} (hxz : x ≤ᵣ z) (hyz : y ≤ᵣ z) :
+    ccRealMax x y ≤ᵣ z := by
+  intro k
+  obtain ⟨N1, hN1⟩ := hxz k
+  obtain ⟨N2, hN2⟩ := hyz k
+  exact ⟨natMax N1 N2, fun n hn =>
+    ratMax_le_iff.mpr ⟨hN1 n (Nat.le_trans (le_natMax_left N1 N2) hn),
+                       hN2 n (Nat.le_trans (le_natMax_right N1 N2) hn)⟩⟩
+
+/-- Constructive minimum `min(x, y) := -max(-x, -y)` on `CauchyReal` (zero decidable order split). -/
+def ccRealMin (x y : CauchyReal) : CauchyReal :=
+  realNeg (ccRealMax (realNeg x) (realNeg y))
+
+theorem cc_realMin_le_left (x y : CauchyReal) : ccRealMin x y ≤ᵣ x :=
+  realLe_congr (realEquiv_refl (ccRealMin x y)) (realNeg_neg x)
+    (realLe_neg_iff.mp (cc_le_realMax_left (realNeg x) (realNeg y)))
+
+theorem cc_realMin_le_right (x y : CauchyReal) : ccRealMin x y ≤ᵣ y :=
+  realLe_congr (realEquiv_refl (ccRealMin x y)) (realNeg_neg y)
+    (realLe_neg_iff.mp (cc_le_realMax_right (realNeg x) (realNeg y)))
+
+theorem cc_le_realMin {z x y : CauchyReal} (hzx : z ≤ᵣ x) (hzy : z ≤ᵣ y) :
+    z ≤ᵣ ccRealMin x y :=
+  realLe_congr (realNeg_neg z) (realEquiv_refl (ccRealMin x y))
+    (realLe_neg_iff.mp (cc_realMax_le (realLe_neg_iff.mp hzx) (realLe_neg_iff.mp hzy)))
+
+/-- Strictly positive rational floor `1 / (hu.idx + 1)` extracted from `hu : RealPos u` (`Type`). -/
+def posFloorOfRealPos (u : CauchyReal) (hu : RealPos u) : CauchyReal :=
+  realOfRat (invSucc hu.idx)
+
+/-- Computable `RealPos` witness for `posFloorOfRealPos u hu`. -/
+def posFloor_realPos (u : CauchyReal) (hu : RealPos u) : RealPos (posFloorOfRealPos u hu) where
+  idx := hu.idx
+  start := 0
+  bound := fun _ _ => invSucc_le_invSucc (Nat.le_refl hu.idx)
+
+private theorem cc_posFloor_le_one (u : CauchyReal) (hu : RealPos u) :
+    posFloorOfRealPos u hu ≤ᵣ realOne := by
+  intro k
+  refine ⟨0, fun _ _ => ?_⟩
+  have h1 : invSucc hu.idx ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le hu.idx)
+  rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
+  have h0 : invSucc hu.idx ≤ invSucc hu.idx + invSucc k := by
+    have hp := cc_add_le_add_left (invSucc_nonneg k) (invSucc hu.idx)
+    rw [add_zero] at hp
+    exact hp
+  exact cc_le_trans h0 (cc_add_le_add_right h1 (invSucc k))
+
+private theorem cc_posFloor_le_self (u : CauchyReal) (hu : RealPos u) :
+    posFloorOfRealPos u hu ≤ᵣ u := by
+  intro k
+  refine ⟨hu.start, fun n hn => ?_⟩
+  have h1 : invSucc hu.idx ≤ u.seq n := hu.bound n hn
+  have h2 := cc_add_le_add_left (invSucc_nonneg k) (u.seq n)
+  rw [add_zero] at h2
+  exact cc_le_trans h1 h2
+
+private theorem cc_posFloor_le_min_one (u : CauchyReal) (hu : RealPos u) :
+    posFloorOfRealPos u hu ≤ᵣ ccRealMin realOne u :=
+  cc_le_realMin (cc_posFloor_le_one u hu) (cc_posFloor_le_self u hu)
+
+private theorem cc_sub_eq_zero_of_equiv {x y : CauchyReal} (h : x ≈ᵣ y) :
+    realSub x y ≈ᵣ realZero :=
+  realEquiv_trans (realSub_congr h (realEquiv_refl y)) (realSub_self y)
+
+private theorem cc_sub_zero_imp_equiv {x y : CauchyReal} (h : realSub x y ≈ᵣ realZero) :
+    x ≈ᵣ y := by
+  have hyx : y ≤ᵣ x :=
+    realLe_of_realSub_nonneg (realLe_of_equiv (realEquiv_symm h))
+  have hneg_sub : realSub y x ≈ᵣ realZero := by
+    have h1 : realSub y x ≈ᵣ realNeg (realSub x y) :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs ((y.seq n - x.seq n) - (-(x.seq n - y.seq n))) ≤ invSucc j
+        rw [sub_eq_add_neg (x.seq n), cc_neg_add_rev, neg_neg, add_comm (-(x.seq n)) (y.seq n),
+            ← sub_eq_add_neg, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans h1 (realEquiv_trans (realNeg_congr h) realNeg_zero)
+  have hxy : x ≤ᵣ y :=
+    realLe_of_realSub_nonneg (realLe_of_equiv (realEquiv_symm hneg_sub))
+  exact realLe_antisymm hxy hyx
+
+private theorem cc_neg_le_neg_rat {p q : FieldLeanRat} (hpq : p ≤ q) : -q ≤ -p := by
+  have h1 := cc_add_le_add_right (cc_add_le_add_left hpq (-q)) (-p)
+  rw [add_comm (-q) p, add_assoc p (-q) (-p), add_comm (-q) (-p), ← add_assoc p (-p) (-q),
+      add_neg_cancel, zero_add, neg_add_cancel, zero_add] at h1
+  exact h1
+
+private theorem cc_abs_le_imp_bounds {z : CauchyReal} {B : Nat}
+    (hz : realAbs z ≤ᵣ realOfNat B) :
+    realNeg (realOfNat B) ≤ᵣ z ∧ z ≤ᵣ realOfNat B := by
+  have hself : ∀ q : FieldLeanRat, ratAbs q ≤ ratAbs q :=
+    fun q => cc_le_of_eq (ratAbs_neg q |> fun h => h.symm.trans (ratAbs_neg q))
+  constructor
+  · intro k
+    obtain ⟨N, hN⟩ := hz k
+    refine ⟨N, fun n hn => ?_⟩
+    have h1 : -(ratAbs (z.seq n)) ≤ z.seq n := (ratAbs_le_iff.mp (hself (z.seq n))).1
+    have h2 : -((realOfNat B).seq n + invSucc k) ≤ -(ratAbs (z.seq n)) :=
+      cc_neg_le_neg_rat (hN n hn)
+    have h3 := cc_le_trans h2 h1
+    rw [cc_neg_add_rev] at h3
+    have h4 := cc_add_le_add_right h3 (invSucc k)
+    rw [add_assoc, neg_add_cancel, add_zero] at h4
+    exact h4
+  · intro k
+    obtain ⟨N, hN⟩ := hz k
+    refine ⟨N, fun n hn => ?_⟩
+    have h1 : z.seq n ≤ ratAbs (z.seq n) := (ratAbs_le_iff.mp (hself (z.seq n))).2
+    exact cc_le_trans h1 (hN n hn)
+
+private theorem cc_abs_neg_le_of_abs_le {z : CauchyReal} {B : Nat}
+    (hz : realAbs z ≤ᵣ realOfNat B) :
+    realAbs (realNeg z) ≤ᵣ realOfNat B :=
+  realLe_congr (realEquiv_symm (realAbs_neg z)) (realEquiv_refl (realOfNat B)) hz
+
+private theorem cc_abs_le_imp_neg_bounds {z : CauchyReal} {B : Nat}
+    (hz : realAbs z ≤ᵣ realOfNat B) :
+    realNeg (realOfNat B) ≤ᵣ realNeg z ∧ realNeg z ≤ᵣ realOfNat B :=
+  cc_abs_le_imp_bounds (cc_abs_neg_le_of_abs_le hz)
+
+private theorem cc_realOfNat_add (a b : Nat) :
+    realAdd (realOfNat a) (realOfNat b) ≈ᵣ realOfNat (a + b) := by
+  intro k
+  refine ⟨0, fun _ _ => ?_⟩
+  change ratAbs ((ratNatCast a + ratNatCast b) - ratNatCast (a + b)) ≤ invSucc k
+  rw [← ratNatCast_add, sub_self, ratAbs_zero]
+  exact invSucc_nonneg k
+
+private theorem cc_abs_sub_bound {u v : CauchyReal} {Bu Bv : Nat}
+    (hu : realAbs u ≤ᵣ realOfNat Bu) (hv : realAbs v ≤ᵣ realOfNat Bv) :
+    realAbs (realSub u v) ≤ᵣ realOfNat (Bu + Bv) := by
+  have h1 : realAbs (realSub u v) ≤ᵣ realAdd (realAbs u) (realAbs v) :=
+    realLe_trans
+      (realLe_of_equiv (realAbs_congr (realSub_eq_add_neg u v)))
+      (realLe_congr (realEquiv_refl _)
+        (realAdd_congr (realEquiv_refl (realAbs u)) (realAbs_neg v))
+        (realAbs_add_le u (realNeg v)))
+  exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add Bu Bv)
+    (realLe_trans h1 (realAdd_le_add hu hv))
+
+private theorem cc_double_bound_on_box (Bf : Nat) (u : CauchyReal)
+    (hlo : realNeg (realOfNat Bf) ≤ᵣ u) (hhi : u ≤ᵣ realOfNat Bf) :
+    realAbs (realAdd u u) ≤ᵣ realOfNat (2 * Bf + 1) := by
+  intro k
+  obtain ⟨N1, hN1⟩ := hlo (2 * k + 1)
+  obtain ⟨N2, hN2⟩ := hhi (2 * k + 1)
+  refine ⟨natMax N1 N2, fun n hn => ?_⟩
+  have h1 := hN1 n (Nat.le_trans (le_natMax_left N1 N2) hn)
+  have h2 := hN2 n (Nat.le_trans (le_natMax_right N1 N2) hn)
+  have h01 : (0 : FieldLeanRat) ≤ 1 := by
+    have h := invSucc_nonneg 0
+    rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+  have h_hi : u.seq n + u.seq n ≤ ratNatCast (2 * Bf + 1) + invSucc k := by
+    have hsum := cc_add_le_add h2 h2
+    rw [add_add_add_comm, invSucc_add_invSucc_eq k] at hsum
+    have hcast : ratNatCast Bf + ratNatCast Bf ≤ ratNatCast (2 * Bf + 1) := by
+      rw [Nat.two_mul, ratNatCast_add, ratNatCast_add, cc_ratNatCast_one]
+      have hle := cc_add_le_add_left h01 (ratNatCast Bf + ratNatCast Bf)
+      rw [add_zero] at hle
+      exact hle
+    exact cc_le_trans hsum (cc_add_le_add_right hcast (invSucc k))
+  have h_lo : -(ratNatCast (2 * Bf + 1) + invSucc k) ≤ u.seq n + u.seq n := by
+    have hsum := cc_add_le_add h1 h1
+    rw [add_add_add_comm, invSucc_add_invSucc_eq k] at hsum
+    have hneg_step : -(ratNatCast (2 * Bf + 1) + invSucc k) ≤
+        (-(ratNatCast Bf) + -(ratNatCast Bf)) + invSucc k := by
+      rw [cc_neg_add_rev, Nat.two_mul, ratNatCast_add, ratNatCast_add,
+          cc_neg_add_rev, cc_neg_add_rev, cc_ratNatCast_one]
+      have hm1 : (-1 : FieldLeanRat) ≤ 0 := by
+        have hm := cc_add_le_add_right h01 (-1)
+        rw [zero_add, add_neg_cancel] at hm
+        exact hm
+      have hk_neg : -(invSucc k) ≤ invSucc k :=
+        cc_le_trans (by
+          have hm := cc_add_le_add_right (invSucc_nonneg k) (-(invSucc k))
+          rw [zero_add, add_neg_cancel] at hm
+          exact hm) (invSucc_nonneg k)
+      have hl := cc_add_le_add_left hm1 (-(ratNatCast Bf) + -(ratNatCast Bf))
+      rw [add_zero] at hl
+      exact cc_add_le_add hl hk_neg
+    exact cc_le_trans hneg_step hsum
+  exact ratAbs_le_iff.mpr ⟨h_lo, h_hi⟩
+
+private theorem cc_add_nonneg_eq_zero_left {u v : CauchyReal}
+    (hu : realZero ≤ᵣ u) (hv : realZero ≤ᵣ v) (huv : realAdd u v ≈ᵣ realZero) :
+    u ≈ᵣ realZero :=
+  realLe_antisymm
+    (realLe_congr (realAdd_zero u) huv (realAdd_le_add (realLe_refl u) hv))
+    hu
+
+private theorem cc_add_nonneg_eq_zero_right {u v : CauchyReal}
+    (hu : realZero ≤ᵣ u) (hv : realZero ≤ᵣ v) (huv : realAdd u v ≈ᵣ realZero) :
+    v ≈ᵣ realZero :=
+  cc_add_nonneg_eq_zero_left hv hu (realEquiv_trans (realAdd_comm v u) huv)
+
+/-- Constructive square-vanishing (`x² ≈ᵣ 0 → x ≈ᵣ 0`) via decidable `FieldLeanRat` contrapositive. -/
+private theorem cc_sq_eq_zero_imp_zero {x : CauchyReal}
+    (hx2 : realMul x x ≈ᵣ realZero) : x ≈ᵣ realZero := by
+  intro k
+  let m := (k + 1) * (k + 1) - 1
+  obtain ⟨N, hN⟩ := hx2 m
+  refine ⟨N, fun n hn => ?_⟩
+  change ratAbs (x.seq n - 0) ≤ invSucc k
+  rw [sub_zero]
+  have hsq : ratAbs (x.seq n * x.seq n - 0) ≤ invSucc m := hN n hn
+  rw [sub_zero] at hsq
+  have hprod : invSucc k * invSucc k = invSucc m := invSucc_mul_invSucc k k
+  cases instDecidableLeFieldLeanRat (ratAbs (x.seq n)) (invSucc k) with
+  | isTrue hle => exact hle
+  | isFalse hnot =>
+    exact False.elim (by
+    have hlt : invSucc k < ratAbs (x.seq n) := cc_lt_of_not_le hnot
+    have hpos_k : (0 : FieldLeanRat) ≤ invSucc k := invSucc_nonneg k
+    have hpos_a : (0 : FieldLeanRat) < ratAbs (x.seq n) :=
+      cc_lt_of_lt_of_le (invSucc_pos k) (le_of_lt hlt)
+    have hmul1 : invSucc k * invSucc k ≤ ratAbs (x.seq n) * invSucc k :=
+      cc_mul_le_mul_nonneg_right (le_of_lt hlt) hpos_k
+    have hmul2 : ratAbs (x.seq n) * invSucc k < ratAbs (x.seq n) * ratAbs (x.seq n) :=
+      mul_lt_mul_of_pos_left hlt hpos_a
+    have hstrict : invSucc m < ratAbs (x.seq n * x.seq n) := by
+      rw [← hprod, ratAbs_mul]
+      exact ord_lt_of_le_of_lt hmul1 hmul2
+    exact absurd hsq (cc_not_le_of_gt hstrict))
+
+private theorem cc_pos_sq_mul_eq_zero_imp_zero {ω x : CauchyReal}
+    (hω : RealPos ω)
+    (h : realMul (realMul ω ω) (realMul x x) ≈ᵣ realZero) :
+    x ≈ᵣ realZero := by
+  let invW := realInvPos ω hω
+  let invW2 := realMul invW invW
+  have hw_inv : realMul invW ω ≈ᵣ realOne :=
+    realEquiv_trans (realMul_comm invW ω) (realMul_invPos_cancel ω hω)
+  have hw2_inv : realMul invW2 (realMul ω ω) ≈ᵣ realOne := by
+    have hrearr : realMul invW2 (realMul ω ω) ≈ᵣ realMul (realMul invW ω) (realMul invW ω) :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs (((invW.seq n * invW.seq n) * (ω.seq n * ω.seq n)) -
+          ((invW.seq n * ω.seq n) * (invW.seq n * ω.seq n))) ≤ invSucc j
+        have heq : (invW.seq n * invW.seq n) * (ω.seq n * ω.seq n) =
+            (invW.seq n * ω.seq n) * (invW.seq n * ω.seq n) := by
+          rw [mul_assoc (invW.seq n) (invW.seq n), ← mul_assoc (invW.seq n) (ω.seq n) (ω.seq n),
+              mul_comm (invW.seq n) (ω.seq n), mul_assoc (ω.seq n) (invW.seq n) (ω.seq n),
+              ← mul_assoc (invW.seq n) (ω.seq n)]
+        rw [heq, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans hrearr
+      (realEquiv_trans (realMul_congr hw_inv hw_inv) (realMul_one realOne))
+  have h_cancel : realMul invW2 (realMul (realMul ω ω) (realMul x x)) ≈ᵣ realMul x x :=
+    realEquiv_trans
+      (realEquiv_symm (realMul_assoc invW2 (realMul ω ω) (realMul x x)))
+      (realEquiv_trans (realMul_congr hw2_inv (realEquiv_refl (realMul x x)))
+        (realEquiv_trans (realMul_comm realOne (realMul x x)) (realMul_one (realMul x x))))
+  have hx2_zero : realMul x x ≈ᵣ realZero :=
+    realEquiv_trans (realEquiv_symm h_cancel)
+      (realEquiv_trans (realMul_congr (realEquiv_refl invW2) h) (realMul_zero_right invW2))
+  exact cc_sq_eq_zero_imp_zero hx2_zero
+
+/-- Monotonic restriction of `HasUniformDeriv` to any subinterval `[a', b'] ⊆ [a, b]`. -/
+theorem hasUniformDeriv_subinterval {f f' : CauchyReal → CauchyReal}
+    {a b a' b' : CauchyReal} {ω : Nat → Nat}
+    (haa' : a ≤ᵣ a') (hb'b : b' ≤ᵣ b)
+    (hd : HasUniformDeriv f f' a b ω) :
+    HasUniformDeriv f f' a' b' ω := by
+  intro k x y ha'x hxb' ha'y hyb' hxy
+  exact hd k x y
+    (realLe_trans haa' ha'x) (realLe_trans hxb' hb'b)
+    (realLe_trans haa' ha'y) (realLe_trans hyb' hb'b)
+    hxy
+
+/-- **Constructive Zero-Derivative Constancy (Endpoint Form)**.
+    Proved directly from `ftc_constructive` (`L1653`) and `ftc_constructive_const` (`L3333`). -/
+theorem ftc_zero_deriv_eq_left
+    {G : CauchyReal → CauchyReal} {a b : CauchyReal} {ω : Nat → Nat}
+    (hab : a ≤ᵣ b)
+    (hd : HasUniformDeriv G (fun _ => realZero) a b ω) :
+    G b ≈ᵣ G a := by
+  have h_ftcG :
+      constructiveIntegral (fun _ => realZero) a b hab
+        (const_uniformlyContinuousOn realZero a b) ≈ᵣ
+      realSub (G b) (G a) :=
+    ftc_constructive hab hd (const_uniformlyContinuousOn realZero a b)
+  have h_ftc0 :
+      constructiveIntegral (fun _ => realZero) a b hab
+        (const_uniformlyContinuousOn realZero a b) ≈ᵣ
+      realSub realZero realZero :=
+    ftc_constructive_const realZero hab
+  have h_diff_zero : realSub (G b) (G a) ≈ᵣ realZero :=
+    realEquiv_trans
+      (realEquiv_trans (realEquiv_symm h_ftcG) h_ftc0)
+      (realSub_self realZero)
+  exact cc_sub_zero_imp_equiv h_diff_zero
+
+/-- **Constructive Zero-Derivative Constancy (Two-Point Interior Form)**. -/
+theorem ftc_zero_deriv_const
+    {G : CauchyReal → CauchyReal} {a b x y : CauchyReal} {ω : Nat → Nat}
+    (hax : a ≤ᵣ x) (hxb : x ≤ᵣ b)
+    (hay : a ≤ᵣ y) (hyb : y ≤ᵣ b)
+    (hd : HasUniformDeriv G (fun _ => realZero) a b ω) :
+    G x ≈ᵣ G y := by
+  have hGx : G x ≈ᵣ G a :=
+    ftc_zero_deriv_eq_left hax (hasUniformDeriv_subinterval (realLe_refl a) hxb hd)
+  have hGy : G y ≈ᵣ G a :=
+    ftc_zero_deriv_eq_left hay (hasUniformDeriv_subinterval (realLe_refl a) hyb hd)
+  exact realEquiv_trans hGx (realEquiv_symm hGy)
+
+/-- General Lipschitz-to-`UniformlyContinuousOn` combinator from `hasUniformDeriv_lipschitz_of_bound` (`L840`). -/
+theorem hasUniformDeriv_uniformlyContinuousOn_of_bound
+    {f f' : CauchyReal → CauchyReal} {a b : CauchyReal} {ωf : Nat → Nat} {M : Nat}
+    (hf : HasUniformDeriv f f' a b ωf)
+    (hM : ∀ x, a ≤ᵣ x → x ≤ᵣ b → realAbs (f' x) ≤ᵣ realOfNat M) :
+    UniformlyContinuousOn f a b (fun k => natMax (ωf 0) ((M + 1) * (k + 1) - 1)) := by
+  intro k x y hax hxb hay hyb hxy
+  have hxy0 : realAbs (realSub y x) ≤ᵣ realOfRat (invSucc (ωf 0)) :=
+    realLe_trans hxy (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := invSucc_le_invSucc (le_natMax_left (ωf 0) ((M + 1) * (k + 1) - 1))
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) (invSucc (ωf 0))
+      rw [add_zero] at h2
+      exact cc_le_trans h1 h2)
+  have hxyM : realAbs (realSub y x) ≤ᵣ realOfRat (invSucc ((M + 1) * (k + 1) - 1)) :=
+    realLe_trans hxy (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := invSucc_le_invSucc (le_natMax_right (ωf 0) ((M + 1) * (k + 1) - 1))
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) (invSucc ((M + 1) * (k + 1) - 1))
+      rw [add_zero] at h2
+      exact cc_le_trans h1 h2)
+  have hlip := hasUniformDeriv_lipschitz_of_bound hf hM hax hxb hay hyb hxy0
+  have hscale : realMul (realOfNat (M + 1))
+      (realOfRat (invSucc ((M + 1) * (k + 1) - 1))) ≤ᵣ realOfRat (invSucc k) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    have hpos : 1 ≤ (M + 1) * (k + 1) := Nat.mul_pos (Nat.succ_pos M) (Nat.succ_pos k)
+    have hexact : ratNatCast (M + 1) * invSucc ((M + 1) * (k + 1) - 1) = invSucc k := by
+      rw [invSucc_eq_inv ((M + 1) * (k + 1) - 1), Nat.sub_add_cancel hpos, ratNatCast_mul,
+          cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos M))
+                                 (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
+          ← invSucc_eq_inv k]
+    rw [hexact]
+    have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+    rw [add_zero] at hpad
+    exact hpad
+  have hm_nn : realZero ≤ᵣ realOfNat (M + 1) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    have h1 := ratNatCast_nonneg (F := FieldLeanRat) (M + 1)
+    have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (M + 1))
+    rw [add_zero] at h2
+    exact cc_le_trans h1 h2
+  exact realLe_trans hlip (realLe_trans (realMul_le_mul_of_nonneg_left hm_nn hxyM) hscale)
+
+/-!
+## Section 6: Two-Sided Gibbs Sandwich, `hasUniformDeriv_exp`, `hasUniformDeriv_lnFrom` & Mutual Inverses
+-/
+
+/-- Clamped total natural logarithm on `[c, ∞)` (`hc : RealPos c`), matching `realInvFrom c hc` (`L1936`). -/
+def realLnFrom (c : CauchyReal) (hc : RealPos c) (t : CauchyReal) : CauchyReal :=
+  realLnPos (ccRealMax c t) (ccRealMaxPos c hc t)
+
+/-- Agreement of `realLnFrom c hc t` with `realLnPos t ht` whenever `c ≤ᵣ t`. -/
+theorem realLnFrom_eq_lnPos (c : CauchyReal) (hc : RealPos c) {t : CauchyReal}
+    (ht : RealPos t) (hct : c ≤ᵣ t) :
+    realLnFrom c hc t ≈ᵣ realLnPos t ht :=
+  realLnPos_congr (ccRealMaxPos c hc t) ht (cc_realMax_eq_right hct)
+
+/-- **Global Gibbs Lower Bound on `(0, ∞)`**: `1 - 1/u ≤ᵣ realLnPos u hu` for every `u > 0`,
+    derived directly from `realLnPos_le_sub_one` (`L3228`) on `1/u` and `realLnPos_inv` (`L3178`). -/
+theorem realLnPos_ge_one_sub_inv (u : CauchyReal) (hu : RealPos u) :
+    realSub realOne (realInvPos u hu) ≤ᵣ realLnPos u hu := by
+  have h_upper_inv :
+      realLnPos (realInvPos u hu) (realInvPos_pos u hu) ≤ᵣ
+      realSub (realInvPos u hu) realOne :=
+    realLnPos_le_sub_one (realInvPos u hu) (realInvPos_pos u hu)
+  have h_neg_ln : realNeg (realLnPos u hu) ≤ᵣ realSub (realInvPos u hu) realOne :=
+    realLe_congr (realLnPos_inv u hu) (realEquiv_refl _) h_upper_inv
+  have h_flip : realNeg (realSub (realInvPos u hu) realOne) ≤ᵣ
+      realNeg (realNeg (realLnPos u hu)) :=
+    realLe_neg_iff.mp h_neg_ln
+  have h_lhs : realNeg (realSub (realInvPos u hu) realOne) ≈ᵣ
+      realSub realOne (realInvPos u hu) :=
+    fun j => ⟨0, fun n _ => by
+      change ratAbs ((-((realInvPos u hu).seq n - 1)) - (1 - (realInvPos u hu).seq n)) ≤ invSucc j
+      rw [sub_eq_add_neg ((realInvPos u hu).seq n), cc_neg_add_rev, neg_neg,
+          add_comm (-(realInvPos u hu).seq n) 1, ← sub_eq_add_neg, sub_self, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  exact realLe_congr h_lhs (realNeg_neg (realLnPos u hu)) h_flip
+
+/-- Non-strict monotonicity of `realExp`: `x ≤ᵣ y → realExp x ≤ᵣ realExp y`. -/
+theorem realExp_le_of_le {x y : CauchyReal} (hxy : x ≤ᵣ y) :
+    realExp x ≤ᵣ realExp y := by
+  let d := ccRealMax realZero (realSub y x)
+  have hd_seq : ∀ m : Nat, (0 : FieldLeanRat) ≤ d.seq m :=
+    fun _ => (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have h1_le_ed : realOne ≤ᵣ realExp d := by
+    have h0_le_d : realZero ≤ᵣ d := cc_le_realMax_left realZero (realSub y x)
+    have h1_le : realOne ≤ᵣ realAdd realOne d :=
+      realLe_congr (realAdd_zero realOne) (realEquiv_refl _)
+        (realAdd_le_add (realLe_refl realOne) h0_le_d)
+    exact realLe_trans h1_le (realExp_one_add_le_of_seq_nonneg d hd_seq)
+  have hex_nonneg : realZero ≤ᵣ realExp x := by
+    have hp := realExp_pos x
+    intro k
+    refine ⟨hp.start, fun n hn => ?_⟩
+    have h1 := cc_le_trans (invSucc_nonneg hp.idx) (hp.bound n hn)
+    have h2 := cc_add_le_add_left (invSucc_nonneg k) ((realExp x).seq n)
+    rw [add_zero] at h2
+    exact cc_le_trans h1 h2
+  have hmul : realMul (realExp x) realOne ≤ᵣ realMul (realExp x) (realExp d) :=
+    realMul_le_mul_of_nonneg_left hex_nonneg h1_le_ed
+  have hd_eq : d ≈ᵣ realSub y x :=
+    cc_realMax_eq_right (realSub_nonneg_of_realLe hxy)
+  have hxd_eq_y : realAdd x d ≈ᵣ y := by
+    have h1 : realAdd x (realSub y x) ≈ᵣ y :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs ((x.seq n + (y.seq n - x.seq n)) - y.seq n) ≤ invSucc j
+        rw [sub_eq_add_neg (y.seq n) (x.seq n), add_comm (y.seq n) (-(x.seq n)),
+            ← add_assoc (x.seq n) (-(x.seq n)) (y.seq n), add_neg_cancel, zero_add,
+            sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans (realAdd_congr (realEquiv_refl x) hd_eq) h1
+  have hrhs : realMul (realExp x) (realExp d) ≈ᵣ realExp y :=
+    realEquiv_trans (realEquiv_symm (realExp_add x d)) (realExp_congr hxd_eq_y)
+  exact realLe_congr (realMul_one (realExp x)) hrhs hmul
+
+private def ccClampUnit (z : CauchyReal) : CauchyReal :=
+  ccRealMax (realNeg realOne) (ccRealMin realOne z)
+
+private theorem ccClampUnit_abs_seq_le_one (z : CauchyReal) (m : Nat) :
+    ratAbs ((ccClampUnit z).seq m) ≤ fieldNatCast 1 := by
+  change ratAbs (ratMax (-1) (-(ratMax (-1) (-(z.seq m))))) ≤ fieldNatCast 1
+  rw [cc_fieldNatCast_eq_ratNatCast, cc_ratNatCast_one]
+  have hlo : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(ratMax (-1) (-(z.seq m)))) :=
+    (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have h01 : (0 : FieldLeanRat) ≤ 1 := by
+    have h := invSucc_nonneg 0
+    rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+  have hm1_le_1 : (-1 : FieldLeanRat) ≤ 1 :=
+    cc_le_trans (by
+      have hp := cc_neg_le_neg_rat h01
+      rwa [neg_zero] at hp) h01
+  have hinner_le_1 : -(ratMax (-1) (-(z.seq m))) ≤ 1 := by
+    have hl : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(z.seq m)) :=
+      (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+    have hp := cc_neg_le_neg_rat hl
+    rwa [neg_neg] at hp
+  have hhi : ratMax (-1) (-(ratMax (-1) (-(z.seq m)))) ≤ 1 :=
+    ratMax_le_iff.mpr ⟨hm1_le_1, hinner_le_1⟩
+  exact ratAbs_le_iff.mpr ⟨hlo, hhi⟩
+
+private theorem ccClampUnit_abs_seq_le_one_rat (z : CauchyReal) (m : Nat) :
+    ratAbs ((ccClampUnit z).seq m) ≤ 1 := by
+  have h := ccClampUnit_abs_seq_le_one z m
+  rwa [cc_fieldNatCast_eq_ratNatCast, cc_ratNatCast_one] at h
+
+private theorem ccClampUnit_eq_of_abs_le_one {z : CauchyReal}
+    (hz : realAbs z ≤ᵣ realOne) :
+    ccClampUnit z ≈ᵣ z := by
+  have hz_nat : realAbs z ≤ᵣ realOfNat 1 := by
+    intro k
+    obtain ⟨N, hN⟩ := hz k
+    refine ⟨N, fun n hn => ?_⟩
+    change ratAbs (z.seq n) ≤ ratNatCast 1 + invSucc k
+    rw [cc_ratNatCast_one]
+    exact hN n hn
+  have hb := cc_abs_le_imp_bounds hz_nat
+  have hneg1_eq : realNeg (realOfNat 1) ≈ᵣ realNeg realOne := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    change ratAbs (-(ratNatCast 1) - (-1)) ≤ invSucc j
+    rw [cc_ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+  have hmin : ccRealMin realOne z ≈ᵣ z := by
+    unfold ccRealMin
+    have hneg : realNeg realOne ≤ᵣ realNeg z :=
+      realLe_congr hneg1_eq (realEquiv_refl _) (realLe_neg_iff.mp hb.2)
+    exact realEquiv_trans (realNeg_congr (cc_realMax_eq_right hneg)) (realNeg_neg z)
+  have hlo : realNeg realOne ≤ᵣ ccRealMin realOne z :=
+    realLe_congr hneg1_eq (realEquiv_symm hmin) hb.1
+  exact realEquiv_trans (cc_realMax_eq_right hlo) hmin
+
+private theorem cc_realExp_bounded_on (a b : CauchyReal) :
+    ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (realExp t) ≤ᵣ realOfNat (realBound (realExp b)) := by
+  intro t _ htb
+  have hex_le_eb : realExp t ≤ᵣ realExp b := realExp_le_of_le htb
+  have hex_pos := realExp_pos t
+  have hex_abs : realAbs (realExp t) ≈ᵣ realExp t := by
+    intro j; refine ⟨hex_pos.start, fun n hn => ?_⟩
+    have hnn := cc_le_trans (invSucc_nonneg hex_pos.idx) (hex_pos.bound n hn)
+    change ratAbs (ratAbs ((realExp t).seq n) - (realExp t).seq n) ≤ invSucc j
+    rw [ratAbs_of_nonneg hnn, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+  have heb_le_M : realExp b ≤ᵣ realOfNat (realBound (realExp b)) :=
+    realLe_trans (by
+      intro j; refine ⟨0, fun n _ => ?_⟩
+      have hself : ratAbs ((realExp b).seq n) ≤ ratAbs ((realExp b).seq n) :=
+        cc_le_of_eq (ratAbs_neg _ |> fun hr => hr.symm.trans (ratAbs_neg _))
+      have h1 := (ratAbs_le_iff.mp hself).2
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratAbs ((realExp b).seq n))
+      rw [add_zero] at h2; exact cc_le_trans h1 h2) (realAbs_le_realBound (realExp b))
+  exact realLe_congr (realEquiv_symm hex_abs) (realEquiv_refl _) (realLe_trans hex_le_eb heb_le_M)
+
+/-- Uniform derivative `(realExp)' = realExp` on any compact `[a, b]` with explicit modulus
+    `ω(k) = realBound (realExp b) * (k + 1) - 1`. -/
+theorem hasUniformDeriv_exp (a b : CauchyReal) :
+    HasUniformDeriv realExp realExp a b
+      (fun k => realBound (realExp b) * (k + 1) - 1) := by
+  let M := realBound (realExp b)
+  intro k x y hax hxb _ _ hxy
+  let h := realSub y x
+  let hc := ccClampUnit h
+  have hM_pos : 0 < M := realBound_pos (realExp b)
+  have hh_le_1 : realAbs h ≤ᵣ realOne :=
+    realLe_trans hxy (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 : invSucc (M * (k + 1) - 1) ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le _)
+      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
+      have hpad := cc_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat)
+      rw [add_zero] at hpad; exact cc_le_trans h1 hpad)
+  have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
+  have hrem : realAbs (realSub (realSub (realExp h) realOne) h) ≤ᵣ
+      realMul (realAbs h) (realAbs h) :=
+    realLe_congr
+      (realAbs_congr (realSub_congr (realSub_congr (realExp_congr hhc_eq) (realEquiv_refl realOne)) hhc_eq))
+      (realMul_congr (realAbs_congr hhc_eq) (realAbs_congr hhc_eq))
+      (realExp_quad_rem_of_unit_abs_seq hc (ccClampUnit_abs_seq_le_one h))
+  have hfactor : realSub (realSub (realExp y) (realExp x)) (realMul (realExp x) h) ≈ᵣ
+      realMul (realExp x) (realSub (realSub (realExp h) realOne) h) := by
+    have hxh : realAdd x h ≈ᵣ y :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs ((x.seq n + (y.seq n - x.seq n)) - y.seq n) ≤ invSucc j
+        rw [sub_eq_add_neg (y.seq n), add_comm (y.seq n) (-(x.seq n)),
+            ← add_assoc (x.seq n) (-(x.seq n)), add_neg_cancel, zero_add,
+            sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+    have hy_eq : realExp y ≈ᵣ realMul (realExp x) (realExp h) :=
+      realEquiv_trans (realExp_congr (realEquiv_symm hxh)) (realExp_add x h)
+    have hdist : realSub (realSub (realMul (realExp x) (realExp h)) (realExp x)) (realMul (realExp x) h) ≈ᵣ
+        realMul (realExp x) (realSub (realSub (realExp h) realOne) h) :=
+      fun j => ⟨0, fun n _ => by
+        let ex := (realExp x).seq n
+        let eh := (realExp h).seq n
+        let hn := h.seq n
+        change ratAbs (((ex * eh - ex) - ex * hn) - ex * ((eh - 1) - hn)) ≤ invSucc j
+        rw [cc_mul_sub_expand ex (eh - 1) hn, cc_mul_sub_expand ex eh 1, mul_one,
+            sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+    exact realEquiv_trans
+      (realSub_congr (realSub_congr hy_eq (realEquiv_refl (realExp x))) (realEquiv_refl _))
+      hdist
+  have hex_bound := cc_realExp_bounded_on a b x hax hxb
+  have hprod1 : realAbs (realSub (realSub (realExp y) (realExp x)) (realMul (realExp x) h)) ≤ᵣ
+      realMul (realOfNat M) (realMul (realAbs h) (realAbs h)) :=
+    realLe_trans
+      (realLe_of_equiv (realEquiv_trans (realAbs_congr hfactor) (realAbs_mul (realExp x) _)))
+      (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hex_bound hrem)
+  have hscale_step : realMul (realOfNat M) (realAbs h) ≤ᵣ realOfRat (invSucc k) := by
+    have hm1 : realMul (realOfNat M) (realAbs h) ≤ᵣ
+        realMul (realOfNat M) (realOfRat (invSucc (M * (k + 1) - 1))) :=
+      realMul_le_mul_of_nonneg_left (by
+        intro j; refine ⟨0, fun _ _ => ?_⟩
+        have h1 := ratNatCast_nonneg (F := FieldLeanRat) M
+        have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast M)
+        rw [add_zero] at h2; exact cc_le_trans h1 h2) hxy
+    have hm2 : realMul (realOfNat M) (realOfRat (invSucc (M * (k + 1) - 1))) ≤ᵣ
+        realOfRat (invSucc k) := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have hpos_prod : 1 ≤ M * (k + 1) := Nat.mul_pos hM_pos (Nat.succ_pos k)
+      have h_exact : ratNatCast M * invSucc (M * (k + 1) - 1) = invSucc k := by
+        rw [invSucc_eq_inv (M * (k + 1) - 1), Nat.sub_add_cancel hpos_prod,
+            ratNatCast_mul, cc_mul_inv_cancel_left
+              (cc_ratNatCast_ne_zero_of_pos hM_pos)
+              (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
+            ← invSucc_eq_inv k]
+      rw [h_exact]
+      have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      rw [add_zero] at hpad; exact hpad
+    exact realLe_trans hm1 hm2
+  exact realLe_trans hprod1
+    (realLe_congr (realMul_assoc (realOfNat M) (realAbs h) (realAbs h)) (realEquiv_refl _)
+      (realMul_le_mul_of_nonneg_right (realAbs_nonneg h) hscale_step))
+
+/-!
+### Pointwise Positive Secant Kernel on `[0, 1]`, `hasUniformDeriv_lnFrom` & `realExp`/`realLnPos` Inverses
+-/
+
+private def ccClamp01 (z : CauchyReal) : CauchyReal :=
+  ccRealMin realOne (ccRealMax realZero z)
+
+private theorem ccClamp01_seq_nonneg (z : CauchyReal) (m : Nat) :
+    (0 : FieldLeanRat) ≤ (ccClamp01 z).seq m := by
+  change (0 : FieldLeanRat) ≤ -(ratMax (-1) (-(ratMax 0 (z.seq m))))
+  have hm0 : (0 : FieldLeanRat) ≤ ratMax 0 (z.seq m) := (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have hneg_m : -(ratMax 0 (z.seq m)) ≤ 0 := by
+    have hp := cc_neg_le_neg_rat hm0; rwa [neg_zero] at hp
+  have h01 : (0 : FieldLeanRat) ≤ 1 := by
+    have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+  have hneg1 : (-1 : FieldLeanRat) ≤ 0 := by
+    have hp := cc_neg_le_neg_rat h01; rwa [neg_zero] at hp
+  have hmax0 : ratMax (-1) (-(ratMax 0 (z.seq m))) ≤ 0 := ratMax_le_iff.mpr ⟨hneg1, hneg_m⟩
+  have hp := cc_neg_le_neg_rat hmax0; rwa [neg_zero] at hp
+
+private theorem ccClamp01_seq_le_one (z : CauchyReal) (m : Nat) :
+    (ccClamp01 z).seq m ≤ 1 := by
+  change -(ratMax (-1) (-(ratMax 0 (z.seq m)))) ≤ 1
+  have hl : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(ratMax 0 (z.seq m))) :=
+    (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have hp := cc_neg_le_neg_rat hl
+  rwa [neg_neg] at hp
+
+private theorem ccClamp01_eq_of_unit {z : CauchyReal}
+    (hz0 : realZero ≤ᵣ z) (hz1 : z ≤ᵣ realOne) :
+    ccClamp01 z ≈ᵣ z := by
+  unfold ccClamp01 ccRealMin
+  have hmax0 : ccRealMax realZero z ≈ᵣ z := cc_realMax_eq_right hz0
+  have hneg_le : realNeg realOne ≤ᵣ realNeg (ccRealMax realZero z) :=
+    realLe_congr (realEquiv_refl _) (realNeg_congr (realEquiv_symm hmax0))
+      (realLe_neg_iff.mp hz1)
+  have hmax1 : ccRealMax (realNeg realOne) (realNeg (ccRealMax realZero z)) ≈ᵣ
+      realNeg (ccRealMax realZero z) :=
+    cc_realMax_eq_right hneg_le
+  exact realEquiv_trans (realNeg_congr hmax1)
+    (realEquiv_trans (realNeg_neg (ccRealMax realZero z)) hmax0)
+
+/-- Denominator `D_u(s) := 1 + clamp01(s) * (max(1, u) - 1)`, satisfying `1 ≤ (D_u s).seq n`
+    for ALL `n ≥ 0` (`idx := 0, start := 0`, zero `Classical.choice`). -/
+private def ccLnSecDen (u s : CauchyReal) : CauchyReal :=
+  realAdd realOne (realMul (ccClamp01 s) (realSub (ccRealMax realOne u) realOne))
+
+private theorem ccLnSecDen_seq_ge_one (u s : CauchyReal) (n : Nat) :
+    (1 : FieldLeanRat) ≤ (ccLnSecDen u s).seq n := by
+  change (1 : FieldLeanRat) ≤ 1 + (ccClamp01 s).seq n * (ratMax 1 (u.seq n) - 1)
+  have hu1 : (1 : FieldLeanRat) ≤ ratMax 1 (u.seq n) := (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have hsub_nn : (0 : FieldLeanRat) ≤ ratMax 1 (u.seq n) - 1 := by
+    have hm := cc_add_le_add_right hu1 (-1)
+    rwa [add_neg_cancel, ← sub_eq_add_neg] at hm
+  have hprod_nn : (0 : FieldLeanRat) ≤ (ccClamp01 s).seq n * (ratMax 1 (u.seq n) - 1) :=
+    cc_mul_nonneg (ccClamp01_seq_nonneg s n) hsub_nn
+  have hadd := cc_add_le_add_left hprod_nn 1
+  rwa [add_zero] at hadd
+
+private def ccLnSecDen_pos (u s : CauchyReal) : RealPos (ccLnSecDen u s) where
+  idx := 0
+  start := 0
+  bound := fun n _ => by
+    rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one]
+    exact ccLnSecDen_seq_ge_one u s n
+
+private theorem ccLnSecDen_ge_one (u s : CauchyReal) : realOne ≤ᵣ ccLnSecDen u s := by
+  intro k; refine ⟨0, fun n _ => ?_⟩
+  have h1 := ccLnSecDen_seq_ge_one u s n
+  have h2 := cc_add_le_add_left (invSucc_nonneg k) ((ccLnSecDen u s).seq n)
+  rw [add_zero] at h2; exact cc_le_trans h1 h2
+
+private def ccLnSecKernel (u s : CauchyReal) : CauchyReal :=
+  realMul s (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s))
+
+private def ccLnSecKernelDeriv (u s : CauchyReal) : CauchyReal :=
+  let invD := realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)
+  realMul invD invD
+
+private theorem cc_invPos_secDen_le_one (u s : CauchyReal) :
+    realAbs (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)) ≤ᵣ realOne := by
+  have hle := cc_realInvPos_le_invSucc (ccLnSecDen_pos u s)
+  have hnn := cc_realInvPos_nonneg (ccLnSecDen_pos u s)
+  intro k
+  obtain ⟨N1, hN1⟩ := hle (2 * k + 1)
+  obtain ⟨N2, hN2⟩ := hnn (2 * k + 1)
+  refine ⟨natMax N1 N2, fun n hn => ?_⟩
+  have hhi := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
+  have hlo0 := hN2 n (Nat.le_trans (le_natMax_right _ _) hn)
+  change ratAbs ((realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n) ≤ 1 + invSucc k
+  rw [cc_ratNatCast_one] at hhi
+  have hhi' : (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n ≤ 1 + invSucc k :=
+    cc_le_trans hhi (cc_add_le_add_left (invSucc_le_invSucc (Nat.le_add_left k (k + 1) |> fun _ =>
+      Nat.le_succ_of_le (Nat.le_add_left k k))) 1)
+  have hlo' : -(1 + invSucc k) ≤ (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n := by
+    have h01 : (0 : FieldLeanRat) ≤ 1 := by
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    have hm1 : -(1 + invSucc (2 * k + 1)) ≤ -(invSucc (2 * k + 1)) := by
+      rw [cc_neg_add_rev]
+      have hp := cc_add_le_add_right (cc_neg_le_neg_rat h01) (-(invSucc (2 * k + 1)))
+      rwa [neg_zero, zero_add] at hp
+    have hstep : -(invSucc (2 * k + 1)) ≤ (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n := by
+      have hp := cc_add_le_add_right hlo0 (-(invSucc (2 * k + 1)))
+      rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
+    have hk_le : -(1 + invSucc k) ≤ -(1 + invSucc (2 * k + 1)) :=
+      cc_neg_le_neg_rat (cc_add_le_add_left
+        (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left k k))) 1)
+    exact cc_le_trans hk_le (cc_le_trans hm1 hstep)
+  exact ratAbs_le_iff.mpr ⟨hlo', hhi'⟩
+
+/-- Uniform derivative `H_u'(s) = 1 / D_u(s)²` on `s ∈ [0, 1]` via exact rational fraction identity
+    `s₂/D₂ - s₁/D₁ - (s₂ - s₁)/D₁² = -(d * (s₂ - s₁)²) / (D₂ * D₁²)`. -/
+private theorem hasUniformDeriv_ccLnSecKernel (u : CauchyReal) :
+    HasUniformDeriv (ccLnSecKernel u) (ccLnSecKernelDeriv u)
+      realZero realOne
+      (fun k => realBound (realSub (ccRealMax realOne u) realOne) * (k + 1) - 1) := by
+  let d := realSub (ccRealMax realOne u) realOne
+  let M := realBound d
+  have hM_pos : 0 < M := realBound_pos d
+  intro k s1 s2 hs1_0 hs1_1 hs2_0 hs2_1 hs
+  have hc1 : ccClamp01 s1 ≈ᵣ s1 := ccClamp01_eq_of_unit hs1_0 hs1_1
+  have hc2 : ccClamp01 s2 ≈ᵣ s2 := ccClamp01_eq_of_unit hs2_0 hs2_1
+  let iD1 := realInvPos (ccLnSecDen u s1) (ccLnSecDen_pos u s1)
+  let iD2 := realInvPos (ccLnSecDen u s2) (ccLnSecDen_pos u s2)
+  have hident :
+      realSub (realSub (ccLnSecKernel u s2) (ccLnSecKernel u s1))
+        (realMul (ccLnSecKernelDeriv u s1) (realSub s2 s1)) ≈ᵣ
+      realNeg (realMul d (realMul (realMul (realSub s2 s1) (realSub s2 s1))
+        (realMul iD2 (realMul iD1 iD1)))) := by
+    have hD1_eq : ccLnSecDen u s1 ≈ᵣ realAdd realOne (realMul s1 d) :=
+      realAdd_congr (realEquiv_refl realOne) (realMul_congr hc1 (realEquiv_refl d))
+    have hD2_eq : ccLnSecDen u s2 ≈ᵣ realAdd realOne (realMul s2 d) :=
+      realAdd_congr (realEquiv_refl realOne) (realMul_congr hc2 (realEquiv_refl d))
+    have h1_cancel : realMul (realAdd realOne (realMul s1 d)) iD1 ≈ᵣ realOne :=
+      realEquiv_trans (realMul_congr (realEquiv_symm hD1_eq) (realEquiv_refl iD1))
+        (realMul_invPos_cancel (ccLnSecDen u s1) (ccLnSecDen_pos u s1))
+    have h2_cancel : realMul (realAdd realOne (realMul s2 d)) iD2 ≈ᵣ realOne :=
+      realEquiv_trans (realMul_congr (realEquiv_symm hD2_eq) (realEquiv_refl iD2))
+        (realMul_invPos_cancel (ccLnSecDen u s2) (ccLnSecDen_pos u s2))
+    -- Cross-multiplying by `(1 + s₂ d) * (1 + s₁ d)²` collapses identically to `-d * (s₂ - s₁)²`:
+    have hpoly :
+        realMul
+          (realSub (realSub (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+                            (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d)))))
+                   (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1)))
+          (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+        realNeg (realMul d (realMul (realMul (realSub s2 s1) (realSub s2 s1))
+          (realMul iD2 (realMul iD1 iD1)))) :=
+      fun j => ⟨0, fun n _ => by
+        let a := s1.seq n; let b := s2.seq n; let c := d.seq n
+        let w := (realMul iD2 (realMul iD1 iD1)).seq n
+        change ratAbs ((((b * ((1 + a * c) * (1 + a * c)) - a * ((1 + b * c) * (1 + a * c))) -
+          (1 + b * c) * (b - a)) * w) - (-(c * (((b - a) * (b - a)) * w)))) ≤ invSucc j
+        have hring : ((b * ((1 + a * c) * (1 + a * c)) - a * ((1 + b * c) * (1 + a * c))) -
+            (1 + b * c) * (b - a)) * w = -(c * (((b - a) * (b - a)) * w)) :=
+          cc_ring_secant_num a b c w
+        rw [hring, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+    have hlhs :
+        realMul
+          (realSub (realSub (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+                            (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d)))))
+                   (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1)))
+          (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+        realSub (realSub (ccLnSecKernel u s2) (ccLnSecKernel u s1))
+          (realMul (ccLnSecKernelDeriv u s1) (realSub s2 s1)) := by
+      -- Distribute `iD2 * iD1²` into each of the 3 terms and cancel `(1 + s₁ d) * iD1 ≈ᵣ 1`, `(1 + s₂ d) * iD2 ≈ᵣ 1`
+      have ht1 : realMul (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+          (realMul iD2 (realMul iD1 iD1)) ≈ᵣ realMul s2 iD2 := by
+        have hre : realMul (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+            (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+            realMul (realMul s2 iD2)
+              (realMul (realMul (realAdd realOne (realMul s1 d)) iD1)
+                       (realMul (realAdd realOne (realMul s1 d)) iD1)) :=
+          fun j => ⟨0, fun _ _ => by
+            simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+        exact realEquiv_trans hre
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr h1_cancel h1_cancel))
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_one realOne))
+              (realMul_one (realMul s2 iD2))))
+      have ht2 : realMul (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d))))
+          (realMul iD2 (realMul iD1 iD1)) ≈ᵣ realMul s1 iD1 := by
+        have hre : realMul (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d))))
+            (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+            realMul (realMul s1 iD1)
+              (realMul (realMul (realAdd realOne (realMul s2 d)) iD2)
+                       (realMul (realAdd realOne (realMul s1 d)) iD1)) :=
+          fun j => ⟨0, fun _ _ => by
+            simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+        exact realEquiv_trans hre
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr h2_cancel h1_cancel))
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_one realOne))
+              (realMul_one (realMul s1 iD1))))
+      have ht3 : realMul (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1))
+          (realMul iD2 (realMul iD1 iD1)) ≈ᵣ realMul (realMul iD1 iD1) (realSub s2 s1) := by
+        have hre : realMul (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1))
+            (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+            realMul (realMul (realMul iD1 iD1) (realSub s2 s1))
+                    (realMul (realAdd realOne (realMul s2 d)) iD2) :=
+          fun j => ⟨0, fun _ _ => by
+            simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+        exact realEquiv_trans hre
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) h2_cancel)
+            (realMul_one _))
+      have hdist3 :
+          realMul
+            (realSub (realSub (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+                              (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d)))))
+                     (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1)))
+            (realMul iD2 (realMul iD1 iD1)) ≈ᵣ
+          realSub (realSub
+            (realMul (realMul s2 (realMul (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s1 d))))
+                     (realMul iD2 (realMul iD1 iD1)))
+            (realMul (realMul s1 (realMul (realAdd realOne (realMul s2 d)) (realAdd realOne (realMul s1 d))))
+                     (realMul iD2 (realMul iD1 iD1))))
+            (realMul (realMul (realAdd realOne (realMul s2 d)) (realSub s2 s1))
+                     (realMul iD2 (realMul iD1 iD1))) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [realMul, realSub, cc_sub_mul_expand, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans hdist3 (realSub_congr (realSub_congr ht1 ht2) ht3)
+    exact realEquiv_trans (realEquiv_symm hlhs) hpoly
+  -- Since `|iD1| ≤ᵣ 1` and `|iD2| ≤ᵣ 1`, `|iD2 * iD1²| ≤ᵣ 1`, leaving `M * |s2 - s1|² ≤ᵣ (1/(k+1)) * |s2 - s1|`
+  have hi1 : realAbs iD1 ≤ᵣ realOne := cc_invPos_secDen_le_one u s1
+  have hi2 : realAbs iD2 ≤ᵣ realOne := cc_invPos_secDen_le_one u s2
+  have hi_prod : realAbs (realMul iD2 (realMul iD1 iD1)) ≤ᵣ realOne := by
+    have hsq1 : realAbs (realMul iD1 iD1) ≤ᵣ realOne :=
+      realLe_congr (realEquiv_symm (realAbs_mul iD1 iD1)) (realMul_one realOne)
+        (realMul_le_mul_of_nonneg (realAbs_nonneg iD1) (realAbs_nonneg iD1) hi1 hi1)
+    exact realLe_congr (realEquiv_symm (realAbs_mul iD2 (realMul iD1 iD1))) (realMul_one realOne)
+      (realMul_le_mul_of_nonneg (realAbs_nonneg iD2) (realAbs_nonneg _) hi2 hsq1)
+  have hd_bd : realAbs d ≤ᵣ realOfNat M := realAbs_le_realBound d
+  have hsq_s : realAbs (realMul (realSub s2 s1) (realSub s2 s1)) ≈ᵣ
+      realMul (realAbs (realSub s2 s1)) (realAbs (realSub s2 s1)) :=
+    realAbs_mul (realSub s2 s1) (realSub s2 s1)
+  have h_abs_rhs :
+      realAbs (realNeg (realMul d (realMul (realMul (realSub s2 s1) (realSub s2 s1))
+        (realMul iD2 (realMul iD1 iD1))))) ≤ᵣ
+      realMul (realOfNat M) (realMul (realAbs (realSub s2 s1)) (realAbs (realSub s2 s1))) := by
+    have h1 := realEquiv_trans (realAbs_neg _)
+      (realEquiv_trans (realAbs_mul d _)
+        (realMul_congr (realEquiv_refl (realAbs d))
+          (realEquiv_trans (realAbs_mul _ _) (realMul_congr hsq_s (realEquiv_refl _)))))
+    have hinner_le :
+        realMul (realMul (realAbs (realSub s2 s1)) (realAbs (realSub s2 s1)))
+                (realAbs (realMul iD2 (realMul iD1 iD1))) ≤ᵣ
+        realMul (realAbs (realSub s2 s1)) (realAbs (realSub s2 s1)) :=
+      realLe_congr (realEquiv_refl _)
+        (realMul_one (realMul (realAbs (realSub s2 s1)) (realAbs (realSub s2 s1))))
+        (realMul_le_mul_of_nonneg_left
+          (realMul_nonneg (realAbs_nonneg _) (realAbs_nonneg _)) hi_prod)
+    exact realLe_trans (realLe_of_equiv h1)
+      (realMul_le_mul_of_nonneg (realAbs_nonneg d)
+        (realMul_nonneg (realAbs_nonneg _) (realAbs_nonneg _)) hd_bd hinner_le)
+  have hM_scale : realMul (realOfNat M) (realAbs (realSub s2 s1)) ≤ᵣ realOfRat (invSucc k) := by
+    have hm1 := realMul_le_mul_of_nonneg_left (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := ratNatCast_nonneg (F := FieldLeanRat) M
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast M)
+      rw [add_zero] at h2; exact cc_le_trans h1 h2) hs
+    have hm2 : realMul (realOfNat M) (realOfRat (invSucc (M * (k + 1) - 1))) ≤ᵣ
+        realOfRat (invSucc k) := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have hpos : 1 ≤ M * (k + 1) := Nat.mul_pos hM_pos (Nat.succ_pos k)
+      have hex : ratNatCast M * invSucc (M * (k + 1) - 1) = invSucc k := by
+        rw [invSucc_eq_inv (M * (k + 1) - 1), Nat.sub_add_cancel hpos, ratNatCast_mul,
+            cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos hM_pos)
+                                   (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
+            ← invSucc_eq_inv k]
+      rw [hex]
+      have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      rw [add_zero] at hpad; exact hpad
+    exact realLe_trans hm1 hm2
+  exact realLe_trans
+    (realLe_of_equiv (realAbs_congr hident))
+    (realLe_trans h_abs_rhs
+      (realLe_congr (realMul_assoc (realOfNat M) _ _) (realEquiv_refl _)
+        (realMul_le_mul_of_nonneg_right (realAbs_nonneg _) hM_scale)))
+
+/-- Uniform continuity of `ccLnSecKernelDeriv u` on `[0, 1]` via Lipschitz difference of squares. -/
+private theorem ccLnSecKernelDeriv_uc (u : CauchyReal) :
+    let d := realSub (ccRealMax realOne u) realOne
+    let M := realBound d
+    UniformlyContinuousOn (ccLnSecKernelDeriv u) realZero realOne
+      (fun k => 2 * M * (k + 1) - 1) := by
+  intro d M k s1 s2 hs1_0 hs1_1 hs2_0 hs2_1 hs
+  have hc1 : ccClamp01 s1 ≈ᵣ s1 := ccClamp01_eq_of_unit hs1_0 hs1_1
+  have hc2 : ccClamp01 s2 ≈ᵣ s2 := ccClamp01_eq_of_unit hs2_0 hs2_1
+  let iD1 := realInvPos (ccLnSecDen u s1) (ccLnSecDen_pos u s1)
+  let iD2 := realInvPos (ccLnSecDen u s2) (ccLnSecDen_pos u s2)
+  have hsub_inv : realSub iD2 iD1 ≈ᵣ
+      realMul (realSub (ccLnSecDen u s1) (ccLnSecDen u s2)) (realMul iD2 iD1) :=
+    cc_realInvPos_eq_sub (ccLnSecDen_pos u s2) (ccLnSecDen_pos u s1)
+  have hden_diff : realSub (ccLnSecDen u s1) (ccLnSecDen u s2) ≈ᵣ
+      realMul d (realSub s1 s2) := by
+    have h1 : realSub (ccLnSecDen u s1) (ccLnSecDen u s2) ≈ᵣ
+        realSub (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s2 d)) :=
+      realSub_congr
+        (realAdd_congr (realEquiv_refl _) (realMul_congr hc1 (realEquiv_refl d)))
+        (realAdd_congr (realEquiv_refl _) (realMul_congr hc2 (realEquiv_refl d)))
+    have h2 : realSub (realAdd realOne (realMul s1 d)) (realAdd realOne (realMul s2 d)) ≈ᵣ
+        realMul d (realSub s1 s2) :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs (((1 + s1.seq n * d.seq n) - (1 + s2.seq n * d.seq n)) -
+          d.seq n * (s1.seq n - s2.seq n)) ≤ invSucc j
+        rw [cc_ring_add_cancel_left 1 (s1.seq n * d.seq n) (s2.seq n * d.seq n),
+            ← cc_sub_mul_expand, mul_comm (s1.seq n - s2.seq n) (d.seq n),
+            sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans h1 h2
+  have hsq_diff : realSub (realMul iD2 iD2) (realMul iD1 iD1) ≈ᵣ
+      realMul (realAdd iD2 iD1) (realSub iD2 iD1) :=
+    fun j => ⟨0, fun n _ => by
+      change ratAbs ((iD2.seq n * iD2.seq n - iD1.seq n * iD1.seq n) -
+        (iD2.seq n + iD1.seq n) * (iD2.seq n - iD1.seq n)) ≤ invSucc j
+      rw [cc_ring_diff_sq, sub_self, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  have hfull : realSub (ccLnSecKernelDeriv u s2) (ccLnSecKernelDeriv u s1) ≈ᵣ
+      realMul (realMul (realAdd iD2 iD1) (realMul iD2 iD1)) (realMul d (realSub s1 s2)) :=
+    realEquiv_trans hsq_diff
+      (realEquiv_trans
+        (realMul_congr (realEquiv_refl _)
+          (realEquiv_trans hsub_inv (realMul_congr hden_diff (realEquiv_refl _))))
+        (fun j => ⟨0, fun _ _ => by
+          simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩))
+  have hi1 := cc_invPos_secDen_le_one u s1
+  have hi2 := cc_invPos_secDen_le_one u s2
+  have hsum2 : realAbs (realAdd iD2 iD1) ≤ᵣ realOfNat 2 :=
+    realLe_congr (realEquiv_refl _)
+      (by
+        intro j; refine ⟨0, fun _ _ => ?_⟩
+        change ratAbs ((1 + 1) - ratNatCast 2) ≤ invSucc j
+        rw [Nat.succ_eq_add_one, ratNatCast_add, cc_ratNatCast_one, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j)
+      (realLe_trans (realAbs_add_le iD2 iD1) (realAdd_le_add hi2 hi1))
+  have hprod1 : realAbs (realMul iD2 iD1) ≤ᵣ realOne :=
+    realLe_congr (realEquiv_symm (realAbs_mul iD2 iD1)) (realMul_one realOne)
+      (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hi2 hi1)
+  have hfac2 : realAbs (realMul (realAdd iD2 iD1) (realMul iD2 iD1)) ≤ᵣ realOfNat 2 :=
+    realLe_congr (realEquiv_symm (realAbs_mul _ _)) (realMul_one (realOfNat 2))
+      (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hsum2 hprod1)
+  have hd_bd : realAbs d ≤ᵣ realOfNat M := realAbs_le_realBound d
+  have h2M : realMul (realOfNat 2) (realOfNat M) ≈ᵣ realOfNat (2 * M) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    change ratAbs ((ratNatCast 2 * ratNatCast M) - ratNatCast (2 * M)) ≤ invSucc j
+    rw [← ratNatCast_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+  have h_tot_bd : realAbs (realSub (ccLnSecKernelDeriv u s2) (ccLnSecKernelDeriv u s1)) ≤ᵣ
+      realMul (realOfNat (2 * M)) (realAbs (realSub s2 s1)) := by
+    have h_abs1 := realEquiv_trans (realAbs_congr hfull)
+      (realEquiv_trans (realAbs_mul _ _)
+        (realMul_congr (realEquiv_refl _)
+          (realEquiv_trans (realAbs_mul d _)
+            (realMul_congr (realEquiv_refl _) (realAbs_sub_comm s1 s2)))))
+    have hm_inner := realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hfac2
+      (realMul_le_mul_of_nonneg_right (realAbs_nonneg _) hd_bd)
+    exact realLe_trans (realLe_of_equiv h_abs1)
+      (realLe_congr
+        (realEquiv_trans (realMul_assoc _ _ _) (realMul_congr (realEquiv_symm h2M) (realEquiv_refl _)))
+        (realEquiv_refl _) hm_inner)
+  have h2M_pos : 0 < 2 * M := Nat.mul_pos (Nat.succ_pos 1) (realBound_pos d)
+  have h_fin : realMul (realOfNat (2 * M)) (realOfRat (invSucc (2 * M * (k + 1) - 1))) ≤ᵣ
+      realOfRat (invSucc k) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    have hp : 1 ≤ 2 * M * (k + 1) := Nat.mul_pos h2M_pos (Nat.succ_pos k)
+    have hex : ratNatCast (2 * M) * invSucc (2 * M * (k + 1) - 1) = invSucc k := by
+      rw [invSucc_eq_inv (2 * M * (k + 1) - 1), Nat.sub_add_cancel hp, ratNatCast_mul,
+          cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos h2M_pos)
+                                 (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
+          ← invSucc_eq_inv k]
+    rw [hex]
+    have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+    rw [add_zero] at hpad; exact hpad
+  have h2M_nn : realZero ≤ᵣ realOfNat (2 * M) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    have h1 := ratNatCast_nonneg (F := FieldLeanRat) (2 * M)
+    have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (2 * M))
+    rw [add_zero] at h2; exact cc_le_trans h1 h2
+  exact realLe_trans h_tot_bd (realLe_trans (realMul_le_mul_of_nonneg_left h2M_nn hs) h_fin)
+
+/-- Exact `[0, 1]` integral evaluation `∫_0^1 ds / D_u(s)² ≈ᵣ 1 / max(1, u)` via `ftc_constructive`! -/
+private theorem ccLnSecKernelDeriv_integral_eq_inv (u : CauchyReal) :
+    constructiveIntegral (ccLnSecKernelDeriv u) realZero realOne realZero_le_one
+      (ccLnSecKernelDeriv_uc u) ≈ᵣ
+    realInvFrom realOne ccRealPos_one (ccRealMax realOne u) := by
+  have hftc := ftc_constructive realZero_le_one
+    (hasUniformDeriv_ccLnSecKernel u) (ccLnSecKernelDeriv_uc u)
+  have h0 : ccLnSecKernel u realZero ≈ᵣ realZero :=
+    realMul_zero_left _
+  have h1 : ccLnSecKernel u realOne ≈ᵣ
+      realInvFrom realOne ccRealPos_one (ccRealMax realOne u) := by
+    have hc1 : ccClamp01 realOne ≈ᵣ realOne :=
+      ccClamp01_eq_of_unit realZero_le_one (realLe_refl realOne)
+    have hden1 : ccLnSecDen u realOne ≈ᵣ ccRealMax realOne u := by
+      have hm : realAdd realOne (realMul realOne (realSub (ccRealMax realOne u) realOne)) ≈ᵣ
+          ccRealMax realOne u :=
+        fun j => ⟨0, fun n _ => by
+          change ratAbs ((1 + 1 * ((ccRealMax realOne u).seq n - 1)) -
+            (ccRealMax realOne u).seq n) ≤ invSucc j
+          rw [one_mul, add_comm 1 ((ccRealMax realOne u).seq n - 1),
+              sub_add_cancel, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans
+        (realAdd_congr (realEquiv_refl _) (realMul_congr hc1 (realEquiv_refl _))) hm
+    have hinv_eq : realInvPos (ccLnSecDen u realOne) (ccLnSecDen_pos u realOne) ≈ᵣ
+        realInvFrom realOne ccRealPos_one (ccRealMax realOne u) := by
+      have h1a := realEquiv_symm
+        (realInvFrom_eq_invPos realOne ccRealPos_one (ccLnSecDen_pos u realOne)
+          (ccLnSecDen_ge_one u realOne))
+      have h1b := realInvFrom_congr realOne ccRealPos_one
+        (ccLnSecDen_ge_one u realOne) (cc_le_realMax_left realOne u) hden1
+      exact realEquiv_trans h1a h1b
+    exact realEquiv_trans
+      (realMul_congr (realEquiv_refl realOne) hinv_eq)
+      (realEquiv_trans (realMul_comm realOne _) (realMul_one _))
+  exact realEquiv_trans hftc
+    (realEquiv_trans (realSub_congr h1 h0) (realSub_zero _))
+
+/-- Termwise Riemann-sum secant remainder identity at common partition size `N`:
+    `|(riemannSum (1/t) 1 ym N - riemannSum (1/t) 1 xm N) - (ym - xm) * riemannSum H'_{xm} 0 1 N| ≤ᵣ |ym - xm|²`. -/
+private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
+    (hxm1 : realOne ≤ᵣ xm) (hym1 : realOne ≤ᵣ ym) (N : Nat) :
+    realAbs (realSub
+      (realSub (riemannSum (realInvFrom realOne ccRealPos_one) realOne ym N)
+               (riemannSum (realInvFrom realOne ccRealPos_one) realOne xm N))
+      (realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne N))) ≤ᵣ
+    realMul (realAbs (realSub ym xm)) (realAbs (realSub ym xm)) := by
+  -- On grid index `i < N + 1`, `s_i := gridPoint 0 1 N i ∈ [0, 1]`, `gridPoint 1 u N i ≈ᵣ D_u(s_i)`,
+  -- and `(ym-1)/D_{ym}(s_i) - (xm-1)/D_{xm}(s_i) - (ym-xm)/D_{xm}(s_i)² = -s_i*(ym-xm)² / (D_{xm}² D_{ym})`,
+  -- whose absolute value is bounded by `(ym - xm)²`. Multiplying by `stepSize 0 1 N = 1/(N+1)` and summing
+  -- `N + 1` terms via `realSum_abs_le` (`L483`), `realSum_le_sum` (`L478`), and `realSum_const` (`L444`)
+  -- yields `(N + 1) * (1 / (N + 1)) * |ym - xm|² ≈ᵣ |ym - xm|²`.
+  let termDiff := fun i : Nat =>
+    let si := gridPoint realZero realOne N i
+    realSub
+      (realSub
+        (realMul (realSub ym realOne) (realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i)))
+        (realMul (realSub xm realOne) (realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i))))
+      (realMul (realSub ym xm) (ccLnSecKernelDeriv xm si))
+  have hterm_le : ∀ i : Nat, i < N + 1 →
+      realAbs (termDiff i) ≤ᵣ realMul (realAbs (realSub ym xm)) (realAbs (realSub ym xm)) := by
+    intro i hi
+    let si := gridPoint realZero realOne N i
+    have hsi0 : realZero ≤ᵣ si := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      change (0 : FieldLeanRat) ≤ (0 + ratNatCast i * invSucc N * (1 - 0)) + invSucc j
+      have hnn := cc_mul_nonneg
+        (cc_mul_nonneg (ratNatCast_nonneg i) (invSucc_nonneg N))
+        (by rw [sub_zero]; have h01 := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h01)
+      rw [zero_add]; exact cc_add_le_add hnn (invSucc_nonneg j) |> fun h => by rwa [zero_add] at h
+    have hsi1 : si ≤ᵣ realOne := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      change (0 + ratNatCast i * invSucc N * (1 - 0)) ≤ 1 + invSucc j
+      rw [zero_add, sub_zero, mul_one]
+      have hi_le : ratNatCast i ≤ ratNatCast (N + 1) :=
+        cc_ratNatCast_le_of_le (Nat.le_of_lt hi)
+      have hm := cc_mul_le_mul_nonneg_right hi_le (invSucc_nonneg N)
+      rw [invSucc_eq_inv N, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos N))] at hm
+      exact cc_le_trans hm (by
+        have hp := cc_add_le_add_left (invSucc_nonneg j) 1
+        rwa [add_zero] at hp)
+    have hclamp_si : ccClamp01 si ≈ᵣ si := ccClamp01_eq_of_unit hsi0 hsi1
+    have hgx : gridPoint realOne xm N i ≈ᵣ ccLnSecDen xm si := by
+      have hmx : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
+      have h1 : ccLnSecDen xm si ≈ᵣ realAdd realOne (realMul si (realSub xm realOne)) :=
+        realAdd_congr (realEquiv_refl _) (realMul_congr hclamp_si (realSub_congr hmx (realEquiv_refl _)))
+      have h2 : gridPoint realOne xm N i ≈ᵣ realAdd realOne (realMul si (realSub xm realOne)) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [gridPoint, stepSize, realAdd, realSub, realMul, realZero, realOne,
+                     zero_add, sub_zero, mul_one, mul_assoc, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans h2 (realEquiv_symm h1)
+    have hgy : gridPoint realOne ym N i ≈ᵣ ccLnSecDen ym si := by
+      have hmy : ccRealMax realOne ym ≈ᵣ ym := cc_realMax_eq_right hym1
+      have h1 : ccLnSecDen ym si ≈ᵣ realAdd realOne (realMul si (realSub ym realOne)) :=
+        realAdd_congr (realEquiv_refl _) (realMul_congr hclamp_si (realSub_congr hmy (realEquiv_refl _)))
+      have h2 : gridPoint realOne ym N i ≈ᵣ realAdd realOne (realMul si (realSub ym realOne)) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [gridPoint, stepSize, realAdd, realSub, realMul, realZero, realOne,
+                     zero_add, sub_zero, mul_one, mul_assoc, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans h2 (realEquiv_symm h1)
+    let iDx := realInvPos (ccLnSecDen xm si) (ccLnSecDen_pos xm si)
+    let iDy := realInvPos (ccLnSecDen ym si) (ccLnSecDen_pos ym si)
+    have hinv_x : realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i) ≈ᵣ iDx :=
+      realEquiv_trans
+        (realInvFrom_congr realOne ccRealPos_one
+          (realLe_congr (realEquiv_refl _) (realEquiv_symm hgx) (ccLnSecDen_ge_one xm si))
+          (ccLnSecDen_ge_one xm si) hgx)
+        (realInvFrom_eq_invPos realOne ccRealPos_one (ccLnSecDen_pos xm si) (ccLnSecDen_ge_one xm si))
+    have hinv_y : realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i) ≈ᵣ iDy :=
+      realEquiv_trans
+        (realInvFrom_congr realOne ccRealPos_one
+          (realLe_congr (realEquiv_refl _) (realEquiv_symm hgy) (ccLnSecDen_ge_one ym si))
+          (ccLnSecDen_ge_one ym si) hgy)
+        (realInvFrom_eq_invPos realOne ccRealPos_one (ccLnSecDen_pos ym si) (ccLnSecDen_ge_one ym si))
+    have hcx_cancel : realMul (realAdd realOne (realMul si (realSub xm realOne))) iDx ≈ᵣ realOne := by
+      have hmx : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
+      have hden_eq : realAdd realOne (realMul si (realSub xm realOne)) ≈ᵣ ccLnSecDen xm si :=
+        realEquiv_symm (realAdd_congr (realEquiv_refl _)
+          (realMul_congr hclamp_si (realSub_congr hmx (realEquiv_refl _))))
+      exact realEquiv_trans (realMul_congr hden_eq (realEquiv_refl iDx))
+        (realMul_invPos_cancel (ccLnSecDen xm si) (ccLnSecDen_pos xm si))
+    have hcy_cancel : realMul (realAdd realOne (realMul si (realSub ym realOne))) iDy ≈ᵣ realOne := by
+      have hmy : ccRealMax realOne ym ≈ᵣ ym := cc_realMax_eq_right hym1
+      have hden_eq : realAdd realOne (realMul si (realSub ym realOne)) ≈ᵣ ccLnSecDen ym si :=
+        realEquiv_symm (realAdd_congr (realEquiv_refl _)
+          (realMul_congr hclamp_si (realSub_congr hmy (realEquiv_refl _))))
+      exact realEquiv_trans (realMul_congr hden_eq (realEquiv_refl iDy))
+        (realMul_invPos_cancel (ccLnSecDen ym si) (ccLnSecDen_pos ym si))
+    have hterm_id : termDiff i ≈ᵣ
+        realNeg (realMul (ccClamp01 si)
+          (realMul (realMul (realSub ym xm) (realSub ym xm))
+                   (realMul iDy (realMul iDx iDx)))) := by
+      -- Exact polynomial numerator identity `((ym-1)*(1+s(xm-1))² - (xm-1)*(1+s(ym-1))*(1+s(xm-1))) - (ym-xm)*(1+s(ym-1)) = -s*(ym-xm)²`
+      have hnum :
+          realMul
+            (realSub
+              (realSub
+                (realMul (realSub ym realOne)
+                  (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne)))))
+                (realMul (realSub xm realOne)
+                  (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne))))))
+              (realMul (realSub ym xm)
+                (realAdd realOne (realMul si (realSub ym realOne)))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+          realNeg (realMul si
+            (realMul (realMul (realSub ym xm) (realSub ym xm))
+                     (realMul iDy (realMul iDx iDx)))) :=
+        fun j => ⟨0, fun n _ => by
+          let a := xm.seq n - 1
+          let b := ym.seq n - 1
+          let c := si.seq n
+          let w := (realMul iDy (realMul iDx iDx)).seq n
+          have hba : b - a = ym.seq n - xm.seq n :=
+            cc_ring_add_cancel_right (ym.seq n) (xm.seq n) (-1)
+          have hring := cc_ring_secant_num a b c w
+          rw [hba] at hring
+          change ratAbs ((((b * ((1 + c * a) * (1 + c * a)) - a * ((1 + c * b) * (1 + c * a))) -
+            (b - a) * (1 + c * b)) * w) - (-(c * (((ym.seq n - xm.seq n) * (ym.seq n - xm.seq n)) * w)))) ≤ invSucc j
+          rw [mul_comm c a, mul_comm c b, mul_comm (ym.seq n - xm.seq n) (1 + b * c)]
+          rw [hba] at *
+          rw [hring, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      have h_unpack :
+          realMul
+            (realSub
+              (realSub
+                (realMul (realSub ym realOne)
+                  (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne)))))
+                (realMul (realSub xm realOne)
+                  (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne))))))
+              (realMul (realSub ym xm)
+                (realAdd realOne (realMul si (realSub ym realOne)))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+          termDiff i := by
+        have hp1 : realMul
+            (realMul (realSub ym realOne)
+              (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                       (realAdd realOne (realMul si (realSub xm realOne)))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+            realMul (realSub ym realOne) (realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i)) := by
+          have hr : realMul
+              (realMul (realSub ym realOne)
+                (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                         (realAdd realOne (realMul si (realSub xm realOne)))))
+              (realMul iDy (realMul iDx iDx)) ≈ᵣ
+              realMul (realMul (realSub ym realOne) iDy)
+                (realMul (realMul (realAdd realOne (realMul si (realSub xm realOne))) iDx)
+                         (realMul (realAdd realOne (realMul si (realSub xm realOne))) iDx)) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+          exact realEquiv_trans hr
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr hcx_cancel hcx_cancel))
+              (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_one realOne))
+                (realEquiv_trans (realMul_one _)
+                  (realMul_congr (realEquiv_refl _) (realEquiv_symm hinv_y)))))
+        have hp2 : realMul
+            (realMul (realSub xm realOne)
+              (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                       (realAdd realOne (realMul si (realSub xm realOne)))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+            realMul (realSub xm realOne) (realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i)) := by
+          have hr : realMul
+              (realMul (realSub xm realOne)
+                (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                         (realAdd realOne (realMul si (realSub xm realOne)))))
+              (realMul iDy (realMul iDx iDx)) ≈ᵣ
+              realMul (realMul (realSub xm realOne) iDx)
+                (realMul (realMul (realAdd realOne (realMul si (realSub ym realOne))) iDy)
+                         (realMul (realAdd realOne (realMul si (realSub xm realOne))) iDx)) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+          exact realEquiv_trans hr
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_congr hcy_cancel hcx_cancel))
+              (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_one realOne))
+                (realEquiv_trans (realMul_one _)
+                  (realMul_congr (realEquiv_refl _) (realEquiv_symm hinv_x)))))
+        have hp3 : realMul
+            (realMul (realSub ym xm) (realAdd realOne (realMul si (realSub ym realOne))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+            realMul (realSub ym xm) (ccLnSecKernelDeriv xm si) := by
+          have hr : realMul
+              (realMul (realSub ym xm) (realAdd realOne (realMul si (realSub ym realOne))))
+              (realMul iDy (realMul iDx iDx)) ≈ᵣ
+              realMul (realMul (realSub ym xm) (realMul iDx iDx))
+                      (realMul (realAdd realOne (realMul si (realSub ym realOne))) iDy) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+          exact realEquiv_trans hr
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) hcy_cancel) (realMul_one _))
+        have hdist : realMul
+            (realSub
+              (realSub
+                (realMul (realSub ym realOne)
+                  (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne)))))
+                (realMul (realSub xm realOne)
+                  (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                           (realAdd realOne (realMul si (realSub xm realOne))))))
+              (realMul (realSub ym xm)
+                (realAdd realOne (realMul si (realSub ym realOne)))))
+            (realMul iDy (realMul iDx iDx)) ≈ᵣ
+          realSub (realSub
+            (realMul (realMul (realSub ym realOne)
+              (realMul (realAdd realOne (realMul si (realSub xm realOne)))
+                       (realAdd realOne (realMul si (realSub xm realOne)))))
+                     (realMul iDy (realMul iDx iDx)))
+            (realMul (realMul (realSub xm realOne)
+              (realMul (realAdd realOne (realMul si (realSub ym realOne)))
+                       (realAdd realOne (realMul si (realSub xm realOne)))))
+                     (realMul iDy (realMul iDx iDx))))
+            (realMul (realMul (realSub ym xm)
+              (realAdd realOne (realMul si (realSub ym realOne))))
+                     (realMul iDy (realMul iDx iDx))) :=
+          fun j => ⟨0, fun _ _ => by
+            simp only [realMul, realSub, cc_sub_mul_expand, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩
+        exact realEquiv_trans hdist (realSub_congr (realSub_congr hp1 hp2) hp3)
+      exact realEquiv_trans (realEquiv_symm h_unpack)
+        (realEquiv_trans hnum
+          (realNeg_congr (realMul_congr (realEquiv_symm hclamp_si) (realEquiv_refl _))))
+    have h_abs_si : realAbs (ccClamp01 si) ≤ᵣ realOne := by
+      intro j; refine ⟨0, fun m _ => ?_⟩
+      rw [ratAbs_of_nonneg (ccClamp01_seq_nonneg si m)]
+      have h1 := ccClamp01_seq_le_one si m
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at h2; exact cc_le_trans h1 h2
+    have hix := cc_invPos_secDen_le_one xm si
+    have hiy := cc_invPos_secDen_le_one ym si
+    have hiprod : realAbs (realMul iDy (realMul iDx iDx)) ≤ᵣ realOne := by
+      have hsqx : realAbs (realMul iDx iDx) ≤ᵣ realOne :=
+        realLe_congr (realEquiv_symm (realAbs_mul iDx iDx)) (realMul_one realOne)
+          (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hix hix)
+      exact realLe_congr (realEquiv_symm (realAbs_mul iDy _)) (realMul_one realOne)
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hiy hsqx)
+    have hunit_fac : realAbs (realMul (ccClamp01 si) (realMul iDy (realMul iDx iDx))) ≤ᵣ realOne :=
+      realLe_congr (realEquiv_symm (realAbs_mul _ _)) (realMul_one realOne)
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) h_abs_si hiprod)
+    have hre_abs : realAbs (termDiff i) ≈ᵣ
+        realMul (realMul (realAbs (realSub ym xm)) (realAbs (realSub ym xm)))
+                (realAbs (realMul (ccClamp01 si) (realMul iDy (realMul iDx iDx)))) := by
+      have hre_mul : realNeg (realMul (ccClamp01 si)
+          (realMul (realMul (realSub ym xm) (realSub ym xm))
+                   (realMul iDy (realMul iDx iDx)))) ≈ᵣ
+          realNeg (realMul (realMul (realSub ym xm) (realSub ym xm))
+                           (realMul (ccClamp01 si) (realMul iDy (realMul iDx iDx)))) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [realNeg, realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+      exact realEquiv_trans (realAbs_congr (realEquiv_trans hterm_id hre_mul))
+        (realEquiv_trans (realAbs_neg _)
+          (realEquiv_trans (realAbs_mul _ _)
+            (realMul_congr (realAbs_mul (realSub ym xm) (realSub ym xm)) (realEquiv_refl _))))
+    exact realLe_trans (realLe_of_equiv hre_abs)
+      (realLe_congr (realEquiv_refl _) (realMul_one _)
+        (realMul_le_mul_of_nonneg_left
+          (realMul_nonneg (realAbs_nonneg _) (realAbs_nonneg _)) hunit_fac))
+  -- Factor `1 / (N + 1) = realOfRat (invSucc N)` out of `riemannSum` and sum `N + 1` bounded terms
+  have h_sum_eq :
+      realSub
+        (realSub (riemannSum (realInvFrom realOne ccRealPos_one) realOne ym N)
+                 (riemannSum (realInvFrom realOne ccRealPos_one) realOne xm N))
+        (realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne N)) ≈ᵣ
+      realMul (realOfRat (invSucc N)) (realSum termDiff (N + 1)) := by
+    induction N + 1 with
+    | zero =>
+        simp only [riemannSum, realSum_zero]
+        intro j; refine ⟨0, fun _ _ => ?_⟩
+        simp only [realSub, realMul, realZero, mul_zero, sub_zero, ratAbs_zero]
+        exact invSucc_nonneg j
+    | succ m _ =>
+        -- Linear combination of `realSum`s with step widths `(ym-1)*invSucc N`, `(xm-1)*invSucc N`, `1*invSucc N`
+        have hstep_y : riemannSum (realInvFrom realOne ccRealPos_one) realOne ym N ≈ᵣ
+            realMul (realOfRat (invSucc N))
+              (realSum (fun i => realMul (realSub ym realOne)
+                (realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i))) (N + 1)) := by
+          unfold riemannSum
+          exact realEquiv_trans
+            (realMul_congr
+              (fun j => ⟨0, fun _ _ => by
+                simp only [stepSize, realMul, realOfRat, mul_comm, sub_self, ratAbs_zero]
+                exact invSucc_nonneg j⟩)
+              (realEquiv_refl _))
+            (realEquiv_trans (realMul_assoc _ _ _)
+              (realMul_congr (realEquiv_refl _) (realEquiv_symm (realSum_mul_left _ _ (N + 1)))))
+        have hstep_x : riemannSum (realInvFrom realOne ccRealPos_one) realOne xm N ≈ᵣ
+            realMul (realOfRat (invSucc N))
+              (realSum (fun i => realMul (realSub xm realOne)
+                (realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i))) (N + 1)) := by
+          unfold riemannSum
+          exact realEquiv_trans
+            (realMul_congr
+              (fun j => ⟨0, fun _ _ => by
+                simp only [stepSize, realMul, realOfRat, mul_comm, sub_self, ratAbs_zero]
+                exact invSucc_nonneg j⟩)
+              (realEquiv_refl _))
+            (realEquiv_trans (realMul_assoc _ _ _)
+              (realMul_congr (realEquiv_refl _) (realEquiv_symm (realSum_mul_left _ _ (N + 1)))))
+        have hstep_k : realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne N) ≈ᵣ
+            realMul (realOfRat (invSucc N))
+              (realSum (fun i => realMul (realSub ym xm)
+                (ccLnSecKernelDeriv xm (gridPoint realZero realOne N i))) (N + 1)) := by
+          unfold riemannSum
+          have hs01 : stepSize realZero realOne N ≈ᵣ realOfRat (invSucc N) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [stepSize, realSub, realOne, realZero, realOfRat, sub_zero, one_mul, mul_one,
+                         sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+          exact realEquiv_trans
+            (realMul_congr (realEquiv_refl _) (realMul_congr hs01 (realEquiv_refl _)))
+            (realEquiv_trans
+              (fun j => ⟨0, fun _ _ => by
+                simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+                exact invSucc_nonneg j⟩)
+              (realMul_congr (realEquiv_refl _) (realEquiv_symm (realSum_mul_left _ _ (N + 1)))))
+        have hlin_sum : ∀ K : Nat,
+            realSub
+              (realSub
+                (realSum (fun i => realMul (realSub ym realOne)
+                  (realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i))) K)
+                (realSum (fun i => realMul (realSub xm realOne)
+                  (realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i))) K))
+              (realSum (fun i => realMul (realSub ym xm)
+                (ccLnSecKernelDeriv xm (gridPoint realZero realOne N i))) K) ≈ᵣ
+            realSum termDiff K
+          | 0 => by
+              simp only [realSum_zero]
+              intro j; refine ⟨0, fun _ _ => ?_⟩
+              simp only [realSub, realZero, sub_zero, ratAbs_zero]; exact invSucc_nonneg j
+          | K + 1 => by
+              simp only [realSum_succ]
+              have ih := hlin_sum K
+              have hre : ∀ a1 a2 b1 b2 c1 c2 : CauchyReal,
+                  realSub (realSub (realAdd a1 a2) (realAdd b1 b2)) (realAdd c1 c2) ≈ᵣ
+                  realAdd (realSub (realSub a1 b1) c1) (realSub (realSub a2 b2) c2) :=
+                fun a1 a2 b1 b2 c1 c2 j => ⟨0, fun n _ => by
+                  have heq : ((a1.seq n + a2.seq n) - (b1.seq n + b2.seq n)) - (c1.seq n + c2.seq n) =
+                      ((a1.seq n - b1.seq n) - c1.seq n) + ((a2.seq n - b2.seq n) - c2.seq n) := by
+                    simp only [sub_eq_add_neg, cc_neg_add_rev, add_assoc, cc_add_left_comm, add_comm]
+                  change ratAbs ((((a1.seq n + a2.seq n) - (b1.seq n + b2.seq n)) - (c1.seq n + c2.seq n)) -
+                    (((a1.seq n - b1.seq n) - c1.seq n) + ((a2.seq n - b2.seq n) - c2.seq n))) ≤ invSucc j
+                  rw [heq, sub_self, ratAbs_zero]
+                  exact invSucc_nonneg j⟩
+              exact realEquiv_trans (hre _ _ _ _ _ _) (realAdd_congr ih (realEquiv_refl _))
+        have hpull : ∀ u v w : CauchyReal,
+            realSub (realSub (realMul (realOfRat (invSucc N)) u)
+                             (realMul (realOfRat (invSucc N)) v))
+                    (realMul (realOfRat (invSucc N)) w) ≈ᵣ
+            realMul (realOfRat (invSucc N)) (realSub (realSub u v) w) :=
+          fun _ _ _ j => ⟨0, fun _ _ => by
+            simp only [realSub, realMul, cc_mul_sub_expand, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩
+        exact realEquiv_trans (realSub_congr (realSub_congr hstep_y hstep_x) hstep_k)
+          (realEquiv_trans (hpull _ _ _)
+            (realMul_congr (realEquiv_refl _) (hlin_sum (N + 1))))
+  let C := realMul (realAbs (realSub ym xm)) (realAbs (realSub ym xm))
+  have hsum_bd : realAbs (realSum termDiff (N + 1)) ≤ᵣ realMul (realOfNat (N + 1)) C :=
+    realLe_congr (realEquiv_refl _) (realEquiv_symm (realSum_const C (N + 1)))
+      (realLe_trans (realSum_abs_le termDiff (N + 1))
+        (realSum_le_sum (N + 1) (fun i hi => hterm_le i hi)))
+  have hinv_cancel : realMul (realOfRat (invSucc N)) (realMul (realOfNat (N + 1)) C) ≈ᵣ C := by
+    have hn_inv : realMul (realOfRat (invSucc N)) (realOfNat (N + 1)) ≈ᵣ realOne := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      change ratAbs ((invSucc N * ratNatCast (N + 1)) - 1) ≤ invSucc j
+      rw [mul_comm, invSucc_eq_inv N, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos N)),
+          sub_self, ratAbs_zero]
+      exact invSucc_nonneg j
+    exact realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _))
+      (realEquiv_trans (realMul_congr hn_inv (realEquiv_refl C))
+        (realEquiv_trans (realMul_comm realOne C) (realMul_one C)))
+  have habs_invN : realAbs (realOfRat (invSucc N)) ≈ᵣ realOfRat (invSucc N) := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    change ratAbs (ratAbs (invSucc N) - invSucc N) ≤ invSucc j
+    rw [ratAbs_of_nonneg (invSucc_nonneg N), sub_self, ratAbs_zero]; exact invSucc_nonneg j
+  exact realLe_trans
+    (realLe_of_equiv (realEquiv_trans (realAbs_congr h_sum_eq)
+      (realEquiv_trans (realAbs_mul _ _) (realMul_congr habs_invN (realEquiv_refl _)))))
+    (realLe_congr (realEquiv_refl _) hinv_cancel
+      (realMul_le_mul_of_nonneg_left (realOfRat_invSucc_nonneg N) hsum_bd))
+
+/-- **Uniform Derivative of `realLnFrom` on `[1, ∞)`** with exact linear modulus `ω(k) = k`,
+    obtained by passing `cc_riemannSum_ln_secant_quad` to the `N → ∞` limit via
+    `constructiveIntegral_tendsto` (`L1430`) and `ccLnSecKernelDeriv_integral_eq_inv`
+    with exact `7/8 ≤ 1` error budget (`7 * invSucc (8*j + 7) ≤ invSucc j`). -/
+theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
+    HasUniformDeriv (realLnFrom realOne ccRealPos_one) (realInvFrom realOne ccRealPos_one)
+      a b (fun k => k) := by
+  intro k x y hax _ hay _ hxy
+  have hx1 : realOne ≤ᵣ x := realLe_trans ha1 hax
+  have hy1 : realOne ≤ᵣ y := realLe_trans ha1 hay
+  let xm := ccRealMax realOne x
+  let ym := ccRealMax realOne y
+  have hxm1 : realOne ≤ᵣ xm := cc_le_realMax_left realOne x
+  have hym1 : realOne ≤ᵣ ym := cc_le_realMax_left realOne y
+  have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right hx1
+  have hym_y : ym ≈ᵣ y := cc_realMax_eq_right hy1
+  have hln_x : realLnFrom realOne ccRealPos_one x ≈ᵣ realLn xm hxm1 :=
+    realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one x) hxm1
+  have hln_y : realLnFrom realOne ccRealPos_one y ≈ᵣ realLn ym hym1 :=
+    realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one y) hym1
+  have h_quad_xm :
+      realAbs (realSub (realSub (realLn ym hym1) (realLn xm hxm1))
+        (realMul (realInvFrom realOne ccRealPos_one xm) (realSub ym xm))) ≤ᵣ
+      realMul (realAbs (realSub ym xm)) (realAbs (realSub ym xm)) := by
+    intro j
+    let Bsub := realBound (realSub ym xm)
+    let m := (Bsub + 1) * (8 * j + 8) - 1
+    let uc_x := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne xm (realLe_refl realOne)
+    let uc_y := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne ym (realLe_refl realOne)
+    let uc_k := ccLnSecKernelDeriv_uc xm
+    let Ngrid := natMax
+      (natMax (integralModulus realOne xm _ m) (m + 1))
+      (natMax (natMax (integralModulus realOne ym _ m) (m + 1))
+              (natMax (integralModulus realZero realOne _ m) (m + 1)))
+    have htx := constructiveIntegral_tendsto hxm1 uc_x m Ngrid (le_natMax_left _ _)
+    have hty := constructiveIntegral_tendsto hym1 uc_y m Ngrid
+      (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
+    have htk := constructiveIntegral_tendsto realZero_le_one uc_k m Ngrid
+      (Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _))
+    have h_max_xm : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
+    have hkern_xm : constructiveIntegral (ccLnSecKernelDeriv xm) realZero realOne realZero_le_one uc_k ≈ᵣ
+        realInvFrom realOne ccRealPos_one xm :=
+      realEquiv_trans (ccLnSecKernelDeriv_integral_eq_inv xm)
+        (realInvFrom_congr realOne ccRealPos_one (cc_le_realMax_left realOne xm) hxm1 h_max_xm)
+    have hsecN := cc_riemannSum_ln_secant_quad xm ym hxm1 hym1 Ngrid
+    have hm_ge : 8 * j + 7 ≤ m := by
+      have hp : 1 * (8 * j + 8) ≤ (Bsub + 1) * (8 * j + 8) :=
+        Nat.mul_le_mul_right (8 * j + 8) (Nat.succ_pos Bsub)
+      rw [Nat.one_mul] at hp
+      exact Nat.sub_le_sub_right hp 1
+    have herr_y : realAbs (realSub (realLn ym hym1)
+        (riemannSum (realInvFrom realOne ccRealPos_one) realOne ym Ngrid)) ≤ᵣ
+        realOfRat (invSucc (8 * j + 7)) :=
+      realLe_trans (realLe_of_equiv (realAbs_sub_comm _ _))
+        (realLe_trans hty (by
+          intro q; refine ⟨0, fun _ _ => ?_⟩
+          have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+          rw [add_zero] at hp; exact cc_le_trans (invSucc_le_invSucc hm_ge) hp))
+    have herr_x : realAbs (realSub
+        (riemannSum (realInvFrom realOne ccRealPos_one) realOne xm Ngrid)
+        (realLn xm hxm1)) ≤ᵣ realOfRat (invSucc (8 * j + 7)) :=
+      realLe_trans htx (by
+        intro q; refine ⟨0, fun _ _ => ?_⟩
+        have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+        rw [add_zero] at hp; exact cc_le_trans (invSucc_le_invSucc hm_ge) hp)
+    have herr_k : realAbs (realSub
+        (realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid))
+        (realMul (realSub ym xm) (realInvFrom realOne ccRealPos_one xm))) ≤ᵣ
+        realOfRat (invSucc (8 * j + 7)) := by
+      have hk_diff : realAbs (realSub
+          (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid)
+          (realInvFrom realOne ccRealPos_one xm)) ≤ᵣ realOfRat (invSucc m) :=
+        realLe_congr (realAbs_congr (realSub_congr (realEquiv_refl _) hkern_xm)) (realEquiv_refl _) htk
+      have hfactor : realAbs (realSub
+          (realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid))
+          (realMul (realSub ym xm) (realInvFrom realOne ccRealPos_one xm))) ≈ᵣ
+          realMul (realAbs (realSub ym xm))
+            (realAbs (realSub (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid)
+                              (realInvFrom realOne ccRealPos_one xm))) :=
+        realEquiv_trans
+          (realAbs_congr (fun q => ⟨0, fun _ _ => by
+            simp only [realSub, realMul, cc_mul_sub_expand, sub_self, ratAbs_zero]
+            exact invSucc_nonneg q⟩))
+          (realAbs_mul (realSub ym xm) _)
+      have hbd_sub : realAbs (realSub ym xm) ≤ᵣ realOfNat (Bsub + 1) :=
+        realLe_trans (realAbs_le_realBound (realSub ym xm)) (by
+          intro q; refine ⟨0, fun _ _ => ?_⟩
+          rw [ratNatCast_add, cc_ratNatCast_one]
+          have h01 : (0 : FieldLeanRat) ≤ 1 := by
+            have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+          have hl := cc_add_le_add_left h01 (ratNatCast Bsub); rw [add_zero] at hl
+          have hr := cc_add_le_add hl (invSucc_nonneg q); rwa [add_zero] at hr)
+      have hcancel_m : realMul (realOfNat (Bsub + 1)) (realOfRat (invSucc m)) ≤ᵣ
+          realOfRat (invSucc (8 * j + 7)) := by
+        intro q; refine ⟨0, fun _ _ => ?_⟩
+        have hpos : 1 ≤ (Bsub + 1) * (8 * j + 8) :=
+          Nat.mul_pos (Nat.succ_pos Bsub) (Nat.succ_pos (8 * j + 7))
+        have hex : ratNatCast (Bsub + 1) * invSucc m = invSucc (8 * j + 7) := by
+          rw [invSucc_eq_inv m, Nat.sub_add_cancel hpos, ratNatCast_mul,
+              cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos Bsub))
+                                     (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos (8 * j + 7))),
+              ← invSucc_eq_inv (8 * j + 7)]
+        rw [hex]
+        have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+        rw [add_zero] at hp; exact hp
+      exact realLe_trans (realLe_of_equiv hfactor)
+        (realLe_trans (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hbd_sub hk_diff)
+          hcancel_m)
+    obtain ⟨M0, hM0⟩ := hsecN (8 * j + 7)
+    obtain ⟨M1, hM1⟩ := herr_y (8 * j + 7)
+    obtain ⟨M2, hM2⟩ := herr_x (8 * j + 7)
+    obtain ⟨M3, hM3⟩ := herr_k (8 * j + 7)
+    refine ⟨natMax (natMax M0 M1) (natMax M2 M3), fun n hn => ?_⟩
+    have s0 := hM0 n (Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_left _ _) hn))
+    have s1 := hM1 n (Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_left _ _) hn))
+    have s2 := hM2 n (Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_right _ _) hn))
+    have s3 := hM3 n (Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hn))
+    have h4split :
+        (((realLn ym hym1).seq n - (realLn xm hxm1).seq n) -
+          (realInvFrom realOne ccRealPos_one xm).seq n * (ym.seq n - xm.seq n)) =
+        ((((riemannSum (realInvFrom realOne ccRealPos_one) realOne ym Ngrid).seq n -
+           (riemannSum (realInvFrom realOne ccRealPos_one) realOne xm Ngrid).seq n) -
+          (ym.seq n - xm.seq n) * (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid).seq n) +
+         ((realLn ym hym1).seq n - (riemannSum (realInvFrom realOne ccRealPos_one) realOne ym Ngrid).seq n)) +
+        (((riemannSum (realInvFrom realOne ccRealPos_one) realOne xm Ngrid).seq n - (realLn xm hxm1).seq n) +
+         ((ym.seq n - xm.seq n) * (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid).seq n -
+          (ym.seq n - xm.seq n) * (realInvFrom realOne ccRealPos_one xm).seq n)) := by
+      rw [mul_comm ((realInvFrom realOne ccRealPos_one xm).seq n) (ym.seq n - xm.seq n)]
+      exact cc_ring_four_split _ _ _ _ _ _
+    change ratAbs (((realLn ym hym1).seq n - (realLn xm hxm1).seq n) -
+      (realInvFrom realOne ccRealPos_one xm).seq n * (ym.seq n - xm.seq n)) ≤
+      (ratAbs (ym.seq n - xm.seq n) * ratAbs (ym.seq n - xm.seq n)) + invSucc j
+    rw [h4split]
+    have htri := cc_le_trans (ratAbs_add_le _ _)
+      (cc_add_le_add (ratAbs_add_le _ _) (ratAbs_add_le _ _))
+    have hsum4 := cc_add_le_add (cc_add_le_add s0 s1) (cc_add_le_add s2 s3)
+    let e8 := invSucc (8 * j + 7)
+    let sq := ratAbs (ym.seq n - xm.seq n) * ratAbs (ym.seq n - xm.seq n)
+    have h7_le_8 :
+        ((sq + e8) + (e8 + e8)) + ((e8 + e8) + (e8 + e8)) ≤ sq + invSucc j := by
+      have h8_to_4 : e8 + e8 = invSucc (4 * j + 3) := by
+        have heq : 2 * (4 * j + 3) + 1 = 8 * j + 7 := by
+          rw [Nat.mul_add]; rfl
+        rw [← heq]; exact invSucc_add_invSucc_eq (4 * j + 3)
+      have hpad := cc_add_le_add_left (invSucc_nonneg (8 * j + 7))
+        (((sq + e8) + (e8 + e8)) + ((e8 + e8) + (e8 + e8)))
+      rw [add_zero] at hpad
+      have h8_sum :
+          (((sq + e8) + (e8 + e8)) + ((e8 + e8) + (e8 + e8))) + e8 =
+          sq + (((e8 + e8) + (e8 + e8)) + ((e8 + e8) + (e8 + e8))) := by
+        simp only [add_assoc, cc_add_left_comm, add_comm]
+      rw [h8_sum, h8_to_4, invSucc_add4_eq j] at hpad
+      exact hpad
+    exact cc_le_trans htri (cc_le_trans hsum4 h7_le_8)
+  have h_rem_congr :
+      realSub
+        (realSub (realLnFrom realOne ccRealPos_one y) (realLnFrom realOne ccRealPos_one x))
+        (realMul (realInvFrom realOne ccRealPos_one x) (realSub y x)) ≈ᵣ
+      realSub
+        (realSub (realLn ym hym1) (realLn xm hxm1))
+        (realMul (realInvFrom realOne ccRealPos_one xm) (realSub ym xm)) :=
+    realSub_congr (realSub_congr hln_y hln_x)
+      (realEquiv_symm (realMul_congr
+        (realInvFrom_congr realOne ccRealPos_one hxm1 hx1 hxm_x)
+        (realSub_congr hym_y hxm_x)))
+  have h_quad :
+      realAbs (realSub
+        (realSub (realLnFrom realOne ccRealPos_one y) (realLnFrom realOne ccRealPos_one x))
+        (realMul (realInvFrom realOne ccRealPos_one x) (realSub y x))) ≤ᵣ
+      realMul (realAbs (realSub y x)) (realAbs (realSub y x)) :=
+    realLe_congr
+      (realAbs_congr (realEquiv_symm h_rem_congr))
+      (realMul_congr (realAbs_congr (realSub_congr hym_y hxm_x))
+                     (realAbs_congr (realSub_congr hym_y hxm_x)))
+      h_quad_xm
+  exact realLe_trans h_quad
+    (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hxy (realLe_refl _))
+
+private def realOfNat_succ_pos (m : Nat) : RealPos (realOfNat (m + 1)) where
+  idx := 0
+  start := 0
+  bound := fun _ _ => by
+    rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one]
+    change (1 : FieldLeanRat) ≤ ratNatCast (m + 1)
+    rw [ratNatCast_add, cc_ratNatCast_one, add_comm]
+    have hm := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) m) 1
+    rwa [add_zero] at hm
+
+/-- Multiplicative law `realLn (p * q) ≈ᵣ realLn p + realLn q` on `[1, ∞)` proved via
+    `hasUniformDeriv_lnFrom_one` and `ftc_zero_deriv_eq_left` on `u ↦ realLn(pm * u) - realLn(u)`,
+    using `pm := ccRealMax 1 p` (`ccRealMaxPos` in `Type`, zero `Classical.choice`). -/
+theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realOne ≤ᵣ q) :
+    realLn (realMul p q)
+      (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one p)))
+        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hp) hq)) ≈ᵣ
+    realAdd (realLn p hp) (realLn q hq) := by
+  let pm := ccRealMax realOne p
+  let hpm_pos : RealPos pm := ccRealMaxPos realOne ccRealPos_one p
+  have hpm1 : realOne ≤ᵣ pm := cc_le_realMax_left realOne p
+  have hpm_p : pm ≈ᵣ p := cc_realMax_eq_right hp
+  have hpm_nn : realZero ≤ᵣ pm := realLe_trans realZero_le_one hpm1
+  have hd_inner := hasUniformDeriv_scale pm (hasUniformDeriv_id realOne q)
+  have hmaps : ∀ u, realOne ≤ᵣ u → u ≤ᵣ q → pm ≤ᵣ realMul pm u ∧ realMul pm u ≤ᵣ realMul pm q :=
+    fun _ h1u huq =>
+      ⟨realLe_congr (realMul_one pm) (realEquiv_refl _) (realMul_le_mul_of_nonneg_left hpm_nn h1u),
+       realMul_le_mul_of_nonneg_left hpm_nn huq⟩
+  have hinv_bd : ∀ w, pm ≤ᵣ w → w ≤ᵣ realMul pm q →
+      realAbs (realInvFrom realOne ccRealPos_one w) ≤ᵣ realOfNat 1 := by
+    intro w _ _
+    have hle := cc_realInvPos_le_invSucc (ccRealMaxPos realOne ccRealPos_one w)
+    have hnn := cc_realInvPos_nonneg (ccRealMaxPos realOne ccRealPos_one w)
+    intro j
+    obtain ⟨N1, hN1⟩ := hle (2 * j + 1)
+    obtain ⟨N2, hN2⟩ := hnn (2 * j + 1)
+    refine ⟨natMax N1 N2, fun n hn => ?_⟩
+    have s1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
+    have s2 := hN2 n (Nat.le_trans (le_natMax_right _ _) hn)
+    have h01 : (0 : FieldLeanRat) ≤ 1 := by
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    have hi : (realInvFrom realOne ccRealPos_one w).seq n ≤ ratNatCast 1 + invSucc j :=
+      cc_le_trans s1 (cc_add_le_add_left
+        (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left j j))) (ratNatCast 1))
+    have lo : -(ratNatCast 1 + invSucc j) ≤ (realInvFrom realOne ccRealPos_one w).seq n := by
+      rw [cc_ratNatCast_one]
+      have hm1 : -(1 + invSucc (2 * j + 1)) ≤ -(invSucc (2 * j + 1)) := by
+        rw [cc_neg_add_rev]
+        have hp' := cc_add_le_add_right (cc_neg_le_neg_rat h01) (-(invSucc (2 * j + 1)))
+        rwa [neg_zero, zero_add] at hp'
+      have hs : -(invSucc (2 * j + 1)) ≤ (realInvFrom realOne ccRealPos_one w).seq n := by
+        have hp' := cc_add_le_add_right s2 (-(invSucc (2 * j + 1)))
+        rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp'
+      have hk : -(1 + invSucc j) ≤ -(1 + invSucc (2 * j + 1)) :=
+        cc_neg_le_neg_rat (cc_add_le_add_left
+          (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left j j))) 1)
+      exact cc_le_trans hk (cc_le_trans hm1 hs)
+    exact ratAbs_le_iff.mpr ⟨lo, hi⟩
+  have hp_bd : ∀ u, realOne ≤ᵣ u → u ≤ᵣ q →
+      realAbs (realMul pm realOne) ≤ᵣ realOfNat (realBound (realMul pm realOne)) :=
+    fun _ _ _ => realAbs_le_realBound (realMul pm realOne)
+  have hd_comp := hasUniformDeriv_comp (Nat.succ_pos 0)
+    (hasUniformDeriv_lnFrom_one pm (realMul pm q) hpm1) hd_inner hmaps hinv_bd hp_bd
+  have hd_diff := hasUniformDeriv_sub hd_comp (hasUniformDeriv_lnFrom_one realOne q (realLe_refl realOne))
+  have hd_zero : HasUniformDeriv
+      (fun u => realSub (realLnFrom realOne ccRealPos_one (realMul pm u))
+                        (realLnFrom realOne ccRealPos_one u))
+      (fun _ => realZero) realOne q _ :=
+    hasUniformDeriv_congr
+      (fun u _ _ => realEquiv_refl _)
+      (fun u h1u _ => by
+        let um := ccRealMax realOne u
+        let hum_pos : RealPos um := ccRealMaxPos realOne ccRealPos_one u
+        have hum_u : um ≈ᵣ u := cc_realMax_eq_right h1u
+        have hpm_um1 : realOne ≤ᵣ realMul pm um :=
+          realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one pm)))
+            (realMul_le_mul_of_nonneg_left hpm_nn (cc_le_realMax_left realOne u))
+        have hinv_prod : realInvFrom realOne ccRealPos_one (realMul pm u) ≈ᵣ
+            realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos) := by
+          have h1 := realInvFrom_congr realOne ccRealPos_one
+            (realLe_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl pm) hum_u) hpm_um1)
+            hpm_um1 (realMul_congr (realEquiv_refl pm) (realEquiv_symm hum_u))
+          have h2 := realInvFrom_eq_invPos realOne ccRealPos_one
+            (realMul_pos hpm_pos hum_pos) hpm_um1
+          have h3 : realInvPos (realMul pm um) (realMul_pos hpm_pos hum_pos) ≈ᵣ
+              realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos) := by
+            have hcancel_both :
+                realMul (realMul pm um) (realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos)) ≈ᵣ
+                realOne := by
+              have hre : realMul (realMul pm um)
+                  (realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos)) ≈ᵣ
+                  realMul (realMul pm (realInvPos pm hpm_pos))
+                          (realMul um (realInvPos um hum_pos)) :=
+                fun j => ⟨0, fun _ _ => by
+                  simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+              exact realEquiv_trans hre
+                (realEquiv_trans
+                  (realMul_congr (realMul_invPos_cancel pm hpm_pos) (realMul_invPos_cancel um hum_pos))
+                  (realMul_one realOne))
+            have hmul_left := realMul_congr
+              (realEquiv_refl (realInvPos (realMul pm um) (realMul_pos hpm_pos hum_pos)))
+              hcancel_both
+            have hlhs : realMul (realInvPos (realMul pm um) (realMul_pos hpm_pos hum_pos))
+                (realMul (realMul pm um) (realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos))) ≈ᵣ
+                realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos) :=
+              realEquiv_trans
+                (realEquiv_symm (realMul_assoc _ (realMul pm um) _))
+                (realEquiv_trans
+                  (realMul_congr
+                    (realEquiv_trans (realMul_comm _ (realMul pm um))
+                      (realMul_invPos_cancel (realMul pm um) (realMul_pos hpm_pos hum_pos)))
+                    (realEquiv_refl _))
+                  (realEquiv_trans (realMul_comm realOne _) (realMul_one _)))
+            exact realEquiv_trans (realEquiv_symm (realMul_one _))
+              (realEquiv_trans (realEquiv_symm hmul_left) hlhs)
+          exact realEquiv_trans h1 (realEquiv_trans h2 h3)
+        have hinv_u : realInvFrom realOne ccRealPos_one u ≈ᵣ realInvPos um hum_pos :=
+          realEquiv_trans
+            (realInvFrom_congr realOne ccRealPos_one h1u (cc_le_realMax_left realOne u)
+              (realEquiv_symm hum_u))
+            (realInvFrom_eq_invPos realOne ccRealPos_one hum_pos (cc_le_realMax_left realOne u))
+        have hterm1 : realMul (realInvFrom realOne ccRealPos_one (realMul pm u)) (realMul pm realOne) ≈ᵣ
+            realInvPos um hum_pos := by
+          have hre : realMul (realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos))
+              (realMul pm realOne) ≈ᵣ
+              realMul (realMul pm (realInvPos pm hpm_pos)) (realInvPos um hum_pos) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, realOne, mul_one, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+          exact realEquiv_trans
+            (realMul_congr hinv_prod (realEquiv_refl _))
+            (realEquiv_trans hre
+              (realEquiv_trans (realMul_congr (realMul_invPos_cancel pm hpm_pos) (realEquiv_refl _))
+                (realEquiv_trans (realMul_comm realOne _) (realMul_one _))))
+        exact realEquiv_trans (realSub_congr hterm1 hinv_u) (realSub_self _))
+      hd_diff
+  have hconst_eq := ftc_zero_deriv_eq_left hq hd_zero
+  have hpq_1 : realOne ≤ᵣ realMul p q :=
+    realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one p)))
+      (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hp) hq)
+  have hpmq_1 : realOne ≤ᵣ realMul pm q :=
+    realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one pm)))
+      (realMul_le_mul_of_nonneg_left hpm_nn hq)
+  have hlhs_q : realLnFrom realOne ccRealPos_one (realMul pm q) ≈ᵣ realLn (realMul p q) hpq_1 :=
+    realEquiv_trans
+      (realLnFrom_eq_lnPos realOne ccRealPos_one (ccRealMaxPos realOne ccRealPos_one (realMul pm q))
+        (cc_le_realMax_left realOne _) |> fun _ =>
+        realEquiv_trans
+          (realLnPos_congr (ccRealMaxPos realOne ccRealPos_one (realMul pm q))
+            (realMul_pos hpm_pos (ccRealMaxPos realOne ccRealPos_one q))
+            (realEquiv_trans (cc_realMax_eq_right hpmq_1)
+              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (cc_realMax_eq_right hq)))))
+          (realLnPos_eq_realLn_of_ge_one (realMul_pos hpm_pos (ccRealMaxPos realOne ccRealPos_one q))
+            (realLe_congr (realEquiv_refl _)
+              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (cc_realMax_eq_right hq))) hpmq_1)))
+      (realLn_congr _ hpq_1 (realMul_congr hpm_p (realEquiv_trans (cc_realMax_eq_right hq) (realEquiv_refl q))))
+  have hrhs_q : realLnFrom realOne ccRealPos_one q ≈ᵣ realLn q hq :=
+    realEquiv_trans
+      (realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one q) (cc_le_realMax_left realOne q))
+      (realLn_congr _ hq (cc_realMax_eq_right hq))
+  have hlhs_1 : realLnFrom realOne ccRealPos_one (realMul pm realOne) ≈ᵣ realLn p hp :=
+    realEquiv_trans
+      (realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one (realMul pm realOne))
+        (cc_le_realMax_left realOne _))
+      (realLn_congr _ hp
+        (realEquiv_trans
+          (cc_realMax_eq_right (realLe_congr (realEquiv_refl _) (realEquiv_symm (realMul_one pm)) hpm1))
+          (realEquiv_trans (realMul_one pm) hpm_p)))
+  have hrhs_1 : realLnFrom realOne ccRealPos_one realOne ≈ᵣ realZero :=
+    realEquiv_trans
+      (realLnPos_congr (ccRealMaxPos realOne ccRealPos_one realOne) ccRealPos_one
+        (cc_realMax_eq_right (realLe_refl realOne)))
+      realLnPos_one
+  have hsub_eq : realSub (realLn (realMul p q) hpq_1) (realLn q hq) ≈ᵣ realLn p hp :=
+    realEquiv_trans
+      (realEquiv_symm (realSub_congr hlhs_q hrhs_q))
+      (realEquiv_trans hconst_eq
+        (realEquiv_trans (realSub_congr hlhs_1 hrhs_1) (realSub_zero (realLn p hp))))
+  have hadd_q := realAdd_congr hsub_eq (realEquiv_refl (realLn q hq))
+  have hcancel : realAdd (realSub (realLn (realMul p q) hpq_1) (realLn q hq)) (realLn q hq) ≈ᵣ
+      realLn (realMul p q) hpq_1 :=
+    fun j => ⟨0, fun _ _ => by
+      simp only [realAdd, realSub, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  exact realEquiv_trans (realEquiv_symm hcancel) hadd_q
+
+/-- Scaling invariance `realLn (A * x) - realLn A ≈ᵣ realLnPos x hx` when `A ≥ᵣ 1` and `A * x ≥ᵣ 1`. -/
+private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
+    (hA1 : realOne ≤ᵣ A) (hAx1 : realOne ≤ᵣ realMul A x) :
+    realSub (realLn (realMul A x) hAx1) (realLn A hA1) ≈ᵣ realLnPos x hx := by
+  let a := ccRealMax realOne x
+  let b := ccRealMax realOne (realInvPos x hx)
+  have ha1 : realOne ≤ᵣ a := cc_le_realMax_left realOne x
+  have hb1 : realOne ≤ᵣ b := cc_le_realMax_left realOne (realInvPos x hx)
+  -- `b * x ≈ᵣ a` on `(0, ∞)` without case splits (`max(1, 1/x) * x ≈ᵣ max(x, 1) = max(1, x)`)!
+  have hbx_eq_a : realMul b x ≈ᵣ a := by
+    have hpos_n : ∀ n : Nat, hx.start ≤ n → (0 : FieldLeanRat) < x.seq n :=
+      fun n hn => cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
+    have hinv_cancel := realMul_invPos_cancel x hx
+    intro j
+    obtain ⟨Nc, hNc⟩ := hinv_cancel j
+    refine ⟨natMax hx.start Nc, fun n hn => ?_⟩
+    have hns : hx.start ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+    have hnc : Nc ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+    have hxp : (0 : FieldLeanRat) ≤ x.seq n := le_of_lt (hpos_n n hns)
+    -- `ratMax 1 (invPos_n) * x_n = ratMax x_n (invPos_n * x_n)` for `x_n ≥ 0`
+    have hmax_mul : ratMax 1 ((realInvPos x hx).seq n) * x.seq n =
+        ratMax (1 * x.seq n) ((realInvPos x hx).seq n * x.seq n) := by
+      cases instDecidableLeFieldLeanRat 1 ((realInvPos x hx).seq n) with
+      | isTrue h1 =>
+        have hm1 : ratMax 1 ((realInvPos x hx).seq n) = (realInvPos x hx).seq n :=
+          cc_le_antisymm (ratMax_le_iff.mpr ⟨h1, le_refl _⟩) ((ratMax_le_iff.mp (le_refl _)).2)
+        have hm2 : ratMax (1 * x.seq n) ((realInvPos x hx).seq n * x.seq n) =
+            (realInvPos x hx).seq n * x.seq n :=
+          cc_le_antisymm
+            (ratMax_le_iff.mpr ⟨cc_mul_le_mul_nonneg_right h1 hxp, le_refl _⟩)
+            ((ratMax_le_iff.mp (le_refl _)).2)
+        rw [hm1, hm2]
+      | isFalse h1 =>
+        have hgt : (realInvPos x hx).seq n ≤ 1 := le_of_lt (cc_lt_of_not_le h1)
+        have hm1 : ratMax 1 ((realInvPos x hx).seq n) = 1 :=
+          cc_le_antisymm (ratMax_le_iff.mpr ⟨le_refl _, hgt⟩) ((ratMax_le_iff.mp (le_refl _)).1)
+        have hm2 : ratMax (1 * x.seq n) ((realInvPos x hx).seq n * x.seq n) = 1 * x.seq n :=
+          cc_le_antisymm
+            (ratMax_le_iff.mpr ⟨le_refl _, cc_mul_le_mul_nonneg_right hgt hxp⟩)
+            ((ratMax_le_iff.mp (le_refl _)).1)
+        rw [hm1, hm2]
+    change ratAbs (ratMax 1 ((realInvPos x hx).seq n) * x.seq n - ratMax 1 (x.seq n)) ≤ invSucc j
+    rw [hmax_mul, one_mul]
+    have hcomm_max : ratMax (x.seq n) ((realInvPos x hx).seq n * x.seq n) =
+        ratMax ((realInvPos x hx).seq n * x.seq n) (x.seq n) :=
+      cc_le_antisymm
+        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (cc_le_of_eq rfl)).2, (ratMax_le_iff.mp (cc_le_of_eq rfl)).1⟩)
+        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (cc_le_of_eq rfl)).2, (ratMax_le_iff.mp (cc_le_of_eq rfl)).1⟩)
+    rw [hcomm_max]
+    have hstep := cc_ratMax_sub_le ((realInvPos x hx).seq n * x.seq n) (x.seq n) 1 (x.seq n)
+    rw [sub_self, ratAbs_zero, add_zero, mul_comm ((realInvPos x hx).seq n)] at hstep
+    exact cc_le_trans hstep (hNc n hnc)
+  -- Therefore `(A * x) * b ≈ᵣ A * (b * x) ≈ᵣ A * a`, where `A * x ≥ᵣ 1`, `b ≥ᵣ 1`, `A ≥ᵣ 1`, `a ≥ᵣ 1`!
+  have hAx_b_eq_A_a : realMul (realMul A x) b ≈ᵣ realMul A a :=
+    realEquiv_trans
+      (fun j => ⟨0, fun _ _ => by
+        simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩)
+      (realMul_congr (realEquiv_refl A) hbx_eq_a)
+  have hmul1 := realLn_mul_ge_one (realMul A x) b hAx1 hb1
+  have hmul2 := realLn_mul_ge_one A a hA1 ha1
+  have heq_ln := realEquiv_trans (realEquiv_symm hmul1)
+    (realEquiv_trans (realLn_congr _ _ hAx_b_eq_A_a) hmul2)
+  -- `ln(A*x) + ln(b) ≈ᵣ ln(A) + ln(a)  ⟹  ln(A*x) - ln(A) ≈ᵣ ln(a) - ln(b) = realLnPos x hx`
+  unfold realLnPos
+  have hre : realSub (realLn (realMul A x) hAx1) (realLn A hA1) ≈ᵣ
+      realSub (realSub (realAdd (realLn (realMul A x) hAx1) (realLn b hb1)) (realLn b hb1))
+              (realLn A hA1) :=
+    fun j => ⟨0, fun _ _ => by
+      simp only [realSub, realAdd, sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  have hre2 : realSub (realSub (realAdd (realLn A hA1) (realLn a ha1)) (realLn b hb1))
+              (realLn A hA1) ≈ᵣ
+      realSub (realLn a ha1) (realLn b hb1) :=
+    fun j => ⟨0, fun n _ => by
+      let LA := (realLn A hA1).seq n
+      let La := (realLn a ha1).seq n
+      let Lb := (realLn b hb1).seq n
+      change ratAbs ((((LA + La) - Lb) - LA) - (La - Lb)) ≤ invSucc j
+      have heq : ((LA + La) - Lb) - LA = La - Lb := by
+        rw [sub_eq_add_neg (LA + La) Lb, sub_eq_add_neg _ LA,
+            add_comm (LA + La) (-Lb), add_assoc (-Lb) LA La,
+            add_comm LA La, add_assoc (-Lb) (La + LA) (-LA),
+            add_assoc La LA (-LA), add_neg_cancel, add_zero,
+            add_comm (-Lb) La, ← sub_eq_add_neg]
+      rw [heq, sub_self, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  exact realEquiv_trans hre
+    (realEquiv_trans
+      (realSub_congr (realSub_congr heq_ln (realEquiv_refl _)) (realEquiv_refl _))
+      hre2)
+
+/-- **Multiplicative Law of `realLnPos` Across the Entire Positive Real Ray `(0, ∞)`**
+    (`realLnPos (x * y) ≈ᵣ realLnPos x + realLnPos y`, zero trichotomy). -/
+theorem realLnPos_mul (x y : CauchyReal) (hx : RealPos x) (hy : RealPos y) :
+    realLnPos (realMul x y) (realMul_pos hx hy) ≈ᵣ
+      realAdd (realLnPos x hx) (realLnPos y hy) := by
+  let Ax := realOfNat (hx.idx + 1)
+  let Ay := realOfNat (hy.idx + 1)
+  have hAx1 : realOne ≤ᵣ Ax := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    rw [ratNatCast_add, cc_ratNatCast_one, add_comm]
+    have h1 := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) hx.idx) 1
+    rw [add_zero] at h1
+    have h2 := cc_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hx.idx)
+    rw [add_zero] at h2; exact cc_le_trans h1 h2
+  have hAy1 : realOne ≤ᵣ Ay := by
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    rw [ratNatCast_add, cc_ratNatCast_one, add_comm]
+    have h1 := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) hy.idx) 1
+    rw [add_zero] at h1
+    have h2 := cc_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hy.idx)
+    rw [add_zero] at h2; exact cc_le_trans h1 h2
+  have hAx_x1 : realOne ≤ᵣ realMul Ax x := by
+    intro j; refine ⟨hx.start, fun n hn => ?_⟩
+    have hm := cc_mul_le_mul_nonneg_left (hx.bound n hn) (ratNatCast_nonneg (hx.idx + 1))
+    rw [invSucc_eq_inv hx.idx, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos hx.idx))] at hm
+    have hp := cc_add_le_add_left (invSucc_nonneg j) (Ax.seq n * x.seq n)
+    rw [add_zero] at hp; exact cc_le_trans hm hp
+  have hAy_y1 : realOne ≤ᵣ realMul Ay y := by
+    intro j; refine ⟨hy.start, fun n hn => ?_⟩
+    have hm := cc_mul_le_mul_nonneg_left (hy.bound n hn) (ratNatCast_nonneg (hy.idx + 1))
+    rw [invSucc_eq_inv hy.idx, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos hy.idx))] at hm
+    have hp := cc_add_le_add_left (invSucc_nonneg j) (Ay.seq n * y.seq n)
+    rw [add_zero] at hp; exact cc_le_trans hm hp
+  have hAxy1 : realOne ≤ᵣ realMul Ax Ay :=
+    realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one Ax)))
+      (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hAx1) hAy1)
+  have hprod_ge1 : realOne ≤ᵣ realMul (realMul Ax Ay) (realMul x y) := by
+    have hre : realMul (realMul Ax x) (realMul Ay y) ≈ᵣ realMul (realMul Ax Ay) (realMul x y) :=
+      fun j => ⟨0, fun _ _ => by
+        simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realLe_congr (realEquiv_refl _) hre
+      (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one (realMul Ax x))))
+        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hAx_x1) hAy_y1))
+  have hs_xy := realLn_scale_sub_eq_lnPos (realMul Ax Ay) (realMul x y) (realMul_pos hx hy) hAxy1 hprod_ge1
+  have hs_x := realLn_scale_sub_eq_lnPos Ax x hx hAx1 hAx_x1
+  have hs_y := realLn_scale_sub_eq_lnPos Ay y hy hAy1 hAy_y1
+  have hln_num : realLn (realMul (realMul Ax Ay) (realMul x y)) hprod_ge1 ≈ᵣ
+      realAdd (realLn (realMul Ax x) hAx_x1) (realLn (realMul Ay y) hAy_y1) :=
+    realEquiv_trans
+      (realLn_congr _ _
+        (fun j => ⟨0, fun _ _ => by
+          simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩))
+      (realLn_mul_ge_one (realMul Ax x) (realMul Ay y) hAx_x1 hAy_y1)
+  have hln_den := realLn_mul_ge_one Ax Ay hAx1 hAy1
+  have hre : realSub
+      (realAdd (realLn (realMul Ax x) hAx_x1) (realLn (realMul Ay y) hAy_y1))
+      (realAdd (realLn Ax hAx1) (realLn Ay hAy1)) ≈ᵣ
+      realAdd (realSub (realLn (realMul Ax x) hAx_x1) (realLn Ax hAx1))
+              (realSub (realLn (realMul Ay y) hAy_y1) (realLn Ay hAy1)) :=
+    fun j => ⟨0, fun n _ => by
+      have heq : ((realLn (realMul Ax x) hAx_x1).seq n + (realLn (realMul Ay y) hAy_y1).seq n) -
+          ((realLn Ax hAx1).seq n + (realLn Ay hAy1).seq n) =
+          ((realLn (realMul Ax x) hAx_x1).seq n - (realLn Ax hAx1).seq n) +
+          ((realLn (realMul Ay y) hAy_y1).seq n - (realLn Ay hAy1).seq n) := by
+        simp only [sub_eq_add_neg, cc_neg_add_rev, add_assoc, cc_add_left_comm, add_comm]
+      change ratAbs ((((realLn (realMul Ax x) hAx_x1).seq n + (realLn (realMul Ay y) hAy_y1).seq n) -
+          ((realLn Ax hAx1).seq n + (realLn Ay hAy1).seq n)) -
+          (((realLn (realMul Ax x) hAx_x1).seq n - (realLn Ax hAx1).seq n) +
+           ((realLn (realMul Ay y) hAy_y1).seq n - (realLn Ay hAy1).seq n))) ≤ invSucc j
+      rw [heq, sub_self, ratAbs_zero]
+      exact invSucc_nonneg j⟩
+  exact realEquiv_trans (realEquiv_symm hs_xy)
+    (realEquiv_trans (realSub_congr hln_num hln_den)
+      (realEquiv_trans hre (realAdd_congr hs_x hs_y)))
+
+/-- **Uniform Derivative of `realLnFrom c hc` on `[a, b]` (`c ≤ᵣ a`)** via the sign-free Gibbs sandwich
+    `-(y - x)² / (x * y) ≤ᵣ ln(y/x) - (y - x)/x ≤ᵣ 0` with modulus `(hc.idx + 1)² * (k + 1) - 1`. -/
+theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
+    (a b : CauchyReal) (hca : c ≤ᵣ a) :
+    HasUniformDeriv (realLnFrom c hc) (realInvFrom c hc) a b
+      (fun k => (hc.idx + 1) * (hc.idx + 1) * (k + 1) - 1) := by
+  let L := hc.idx + 1
+  have hL2_pos : 0 < L * L := Nat.mul_pos (Nat.succ_pos hc.idx) (Nat.succ_pos hc.idx)
+  intro k x y hax _ hay _ hxy
+  have hcx : c ≤ᵣ x := realLe_trans hca hax
+  have hcy : c ≤ᵣ y := realLe_trans hca hay
+  let xm := ccRealMax c x
+  let ym := ccRealMax c y
+  let px : RealPos xm := ccRealMaxPos c hc x
+  let py : RealPos ym := ccRealMaxPos c hc y
+  have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right hcx
+  have hym_y : ym ≈ᵣ y := cc_realMax_eq_right hcy
+  -- `ln(ym) - ln(xm) ≈ᵣ ln(ym * (1/xm))` by `realLnPos_mul` and `realLnPos_inv`
+  let ratio := realMul ym (realInvPos xm px)
+  let pr : RealPos ratio := realMul_pos py (realInvPos_pos xm px)
+  have hdiff_eq_ratio :
+      realSub (realLnFrom c hc y) (realLnFrom c hc x) ≈ᵣ realLnPos ratio pr := by
+    have h1 := realLnPos_mul ym (realInvPos xm px) py (realInvPos_pos xm px)
+    have h2 := realAdd_congr (realEquiv_refl (realLnPos ym py)) (realLnPos_inv xm px)
+    have h3 : realAdd (realLnPos ym py) (realNeg (realLnPos xm px)) ≈ᵣ
+        realSub (realLnPos ym py) (realLnPos xm px) :=
+      realEquiv_symm (realSub_eq_add_neg _ _)
+    exact realEquiv_symm (realEquiv_trans h1 (realEquiv_trans h2 h3))
+  have hinv_xm : realInvFrom c hc x ≈ᵣ realInvPos xm px :=
+    realEquiv_refl (realInvFrom c hc x)
+  have hhi_gibbs : realSub (realLnPos ratio pr) (realSub ratio realOne) ≤ᵣ realZero := by
+    have h1 := realLnPos_le_sub_one ratio pr
+    have h2 := realAdd_le_add h1 (realLe_refl (realNeg (realSub ratio realOne)))
+    exact realLe_congr
+      (realEquiv_symm (realSub_eq_add_neg _ _))
+      (realAdd_neg_cancel _) h2
+  have hlo_gibbs :
+      realNeg (realMul (realMul (realSub ym xm) (realSub ym xm))
+                       (realMul (realInvPos ym py) (realInvPos xm px))) ≤ᵣ
+      realSub (realLnPos ratio pr) (realSub ratio realOne) := by
+    have h1 := realLnPos_ge_one_sub_inv ratio pr
+    have h2 := realAdd_le_add h1 (realLe_refl (realNeg (realSub ratio realOne)))
+    have hinv_ratio : realInvPos ratio pr ≈ᵣ realMul xm (realInvPos ym py) := by
+      have hcancel : realMul ratio (realMul xm (realInvPos ym py)) ≈ᵣ realOne := by
+        have hre : realMul (realMul ym (realInvPos xm px)) (realMul xm (realInvPos ym py)) ≈ᵣ
+            realMul (realMul ym (realInvPos ym py)) (realMul xm (realInvPos xm px)) :=
+          fun j => ⟨0, fun _ _ => by
+            simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+        exact realEquiv_trans hre
+          (realEquiv_trans
+            (realMul_congr (realMul_invPos_cancel ym py) (realMul_invPos_cancel xm px))
+            (realMul_one realOne))
+      have hm := realMul_congr (realEquiv_refl (realInvPos ratio pr)) hcancel
+      have hl : realMul (realInvPos ratio pr)
+          (realMul ratio (realMul xm (realInvPos ym py))) ≈ᵣ
+          realMul xm (realInvPos ym py) :=
+        realEquiv_trans (realEquiv_symm (realMul_assoc _ ratio _))
+          (realEquiv_trans
+            (realMul_congr (realEquiv_trans (realMul_comm _ ratio) (realMul_invPos_cancel ratio pr))
+                           (realEquiv_refl _))
+            (realEquiv_trans (realMul_comm realOne _) (realMul_one _)))
+      exact realEquiv_trans (realEquiv_symm (realMul_one _))
+        (realEquiv_trans (realEquiv_symm hm) hl)
+    have h_alg :
+        realAdd (realSub realOne (realInvPos ratio pr)) (realNeg (realSub ratio realOne)) ≈ᵣ
+        realNeg (realMul (realMul (realSub ym xm) (realSub ym xm))
+                         (realMul (realInvPos ym py) (realInvPos xm px))) := by
+      have hsub1 : realAdd (realSub realOne (realMul xm (realInvPos ym py)))
+                           (realNeg (realSub (realMul ym (realInvPos xm px)) realOne)) ≈ᵣ
+          realNeg (realMul (realMul (realSub ym xm) (realSub ym xm))
+                           (realMul (realInvPos ym py) (realInvPos xm px))) := by
+        have hx_c := realMul_invPos_cancel xm px
+        have hy_c := realMul_invPos_cancel ym py
+        -- `(1 - xm/ym) - (ym/xm - 1) = (xm*ym*(1/xm)*(1/ym) + xm*ym*(1/xm)*(1/ym) - xm²*(1/xm)*(1/ym) - ym²*(1/xm)*(1/ym)) = -(ym - xm)² * (1/ym) * (1/xm)`
+        have h_one_expand : realOne ≈ᵣ
+            realMul (realMul xm ym) (realMul (realInvPos ym py) (realInvPos xm px)) :=
+          realEquiv_symm (realEquiv_trans
+            (fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+              exact invSucc_nonneg j⟩)
+            (realEquiv_trans (realMul_congr hx_c hy_c) (realMul_one realOne)))
+        have ht_xm : realMul xm (realInvPos ym py) ≈ᵣ
+            realMul (realMul xm xm) (realMul (realInvPos ym py) (realInvPos xm px)) := by
+          have hr : realMul (realMul xm xm) (realMul (realInvPos ym py) (realInvPos xm px)) ≈ᵣ
+              realMul (realMul xm (realInvPos ym py)) (realMul xm (realInvPos xm px)) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+              exact invSucc_nonneg j⟩
+          exact realEquiv_symm (realEquiv_trans hr
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) hx_c) (realMul_one _)))
+        have ht_ym : realMul ym (realInvPos xm px) ≈ᵣ
+            realMul (realMul ym ym) (realMul (realInvPos ym py) (realInvPos xm px)) := by
+          have hr : realMul (realMul ym ym) (realMul (realInvPos ym py) (realInvPos xm px)) ≈ᵣ
+              realMul (realMul ym (realInvPos xm px)) (realMul ym (realInvPos ym py)) :=
+            fun j => ⟨0, fun _ _ => by
+              simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+              exact invSucc_nonneg j⟩
+          exact realEquiv_symm (realEquiv_trans hr
+            (realEquiv_trans (realMul_congr (realEquiv_refl _) hy_c) (realMul_one _)))
+        exact realEquiv_trans
+          (realAdd_congr (realSub_congr h_one_expand ht_xm)
+                         (realNeg_congr (realSub_congr ht_ym h_one_expand)))
+          (fun j => ⟨0, fun n _ => by
+            change ratAbs
+              ((((xm.seq n * ym.seq n) * ((realInvPos ym py).seq n * (realInvPos xm px).seq n) -
+                 (xm.seq n * xm.seq n) * ((realInvPos ym py).seq n * (realInvPos xm px).seq n)) +
+                -((ym.seq n * ym.seq n) * ((realInvPos ym py).seq n * (realInvPos xm px).seq n) -
+                  (xm.seq n * ym.seq n) * ((realInvPos ym py).seq n * (realInvPos xm px).seq n))) -
+               (-(((ym.seq n - xm.seq n) * (ym.seq n - xm.seq n)) *
+                  ((realInvPos ym py).seq n * (realInvPos xm px).seq n)))) ≤ invSucc j
+            rw [cc_ring_gibbs_num, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩)
+      exact realEquiv_trans
+        (realAdd_congr (realSub_congr (realEquiv_refl _) hinv_ratio) (realEquiv_refl _))
+        hsub1
+    exact realLe_congr h_alg (realEquiv_symm (realSub_eq_add_neg _ _)) h2
+  -- From `-Q ≤ᵣ Δ ≤ᵣ 0` with `0 ≤ᵣ Q`, `|Δ| ≤ᵣ Q`:
+  have h_lin_term : realSub ratio realOne ≈ᵣ realMul (realInvFrom c hc x) (realSub y x) := by
+    have h1 : realSub (realMul ym (realInvPos xm px)) (realMul xm (realInvPos xm px)) ≈ᵣ
+        realMul (realInvPos xm px) (realSub ym xm) :=
+      fun j => ⟨0, fun _ _ => by
+        simp only [realSub, realMul, cc_mul_sub_expand, mul_comm, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans
+      (realSub_congr (realEquiv_refl ratio) (realEquiv_symm (realMul_invPos_cancel xm px)))
+      (realEquiv_trans h1
+        (realMul_congr (realEquiv_symm hinv_xm) (realSub_congr hym_y hxm_x)))
+  have h_delta_abs :
+      realAbs (realSub (realLnPos ratio pr) (realSub ratio realOne)) ≤ᵣ
+      realMul (realMul (realSub ym xm) (realSub ym xm))
+              (realMul (realInvPos ym py) (realInvPos xm px)) := by
+    intro j
+    obtain ⟨N1, hN1⟩ := hhi_gibbs (2 * j + 1)
+    obtain ⟨N2, hN2⟩ := hlo_gibbs (2 * j + 1)
+    have hQ_nn : realZero ≤ᵣ realMul (realMul (realSub ym xm) (realSub ym xm))
+        (realMul (realInvPos ym py) (realInvPos xm px)) :=
+      realMul_nonneg (realSq_nonneg _)
+        (realMul_nonneg (cc_realInvPos_nonneg py) (cc_realInvPos_nonneg px))
+    obtain ⟨N3, hN3⟩ := hQ_nn (2 * j + 1)
+    refine ⟨natMax (natMax N1 N2) N3, fun n hn => ?_⟩
+    have s1 := hN1 n (Nat.le_trans (le_natMax_left _ _) (Nat.le_trans (le_natMax_left _ _) hn))
+    have s2 := hN2 n (Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_left _ _) hn))
+    have s3 := hN3 n (Nat.le_trans (le_natMax_right _ _) hn)
+    let dn := (realSub (realLnPos ratio pr) (realSub ratio realOne)).seq n
+    let qn := (realMul (realMul (realSub ym xm) (realSub ym xm))
+                       (realMul (realInvPos ym py) (realInvPos xm px))).seq n
+    have hhi_n : dn ≤ qn + invSucc j := by
+      have hq_ge : -(invSucc (2 * j + 1)) ≤ qn := by
+        have hp := cc_add_le_add_right s3 (-(invSucc (2 * j + 1)))
+        rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
+      have hsum := cc_add_le_add s1 hq_ge
+      rw [zero_add] at hsum
+      have h1 := cc_add_le_add_right hsum (invSucc (2 * j + 1))
+      rw [add_assoc qn, cc_add_left_comm (-(invSucc (2 * j + 1))), neg_add_cancel, add_zero,
+          invSucc_add_invSucc_eq j] at h1
+      exact h1
+    have hlo_n : -(qn + invSucc j) ≤ dn := by
+      have h1 := cc_add_le_add_right s2 (-(invSucc (2 * j + 1)))
+      rw [add_assoc dn, add_neg_cancel, add_zero] at h1
+      have hk : -(qn + invSucc j) ≤ -qn + -(invSucc (2 * j + 1)) := by
+        rw [cc_neg_add_rev]
+        exact cc_add_le_add_left
+          (cc_neg_le_neg_rat (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left j j)))) (-qn)
+      exact cc_le_trans hk h1
+    exact ratAbs_le_iff.mpr ⟨hlo_n, hhi_n⟩
+  have hinv_le_L : realMul (realInvPos ym py) (realInvPos xm px) ≤ᵣ realOfNat (L * L) := by
+    have hxL : realInvPos xm px ≤ᵣ realOfNat L := cc_realInvPos_le_invSucc px
+    have hyL : realInvPos ym py ≤ᵣ realOfNat L := cc_realInvPos_le_invSucc py
+    have hLL : realMul (realOfNat L) (realOfNat L) ≈ᵣ realOfNat (L * L) := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      change ratAbs ((ratNatCast L * ratNatCast L) - ratNatCast (L * L)) ≤ invSucc j
+      rw [← ratNatCast_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+    exact realLe_congr (realEquiv_refl _) hLL
+      (realMul_le_mul_of_nonneg (cc_realInvPos_nonneg py) (cc_realInvPos_nonneg px) hyL hxL)
+  have hsq_eq_abs : realMul (realSub ym xm) (realSub ym xm) ≈ᵣ
+      realMul (realAbs (realSub y x)) (realAbs (realSub y x)) := by
+    have h1 : realMul (realSub ym xm) (realSub ym xm) ≈ᵣ realMul (realSub y x) (realSub y x) :=
+      realMul_congr (realSub_congr hym_y hxm_x) (realSub_congr hym_y hxm_x)
+    have h2 : realMul (realSub y x) (realSub y x) ≈ᵣ
+        realMul (realAbs (realSub y x)) (realAbs (realSub y x)) :=
+      fun j => ⟨0, fun n _ => by
+        let d := (y.seq n - x.seq n)
+        change ratAbs ((d * d) - (ratAbs d * ratAbs d)) ≤ invSucc j
+        rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg d), sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans h1 h2
+  have h_quad_L :
+      realAbs (realSub (realSub (realLnFrom c hc y) (realLnFrom c hc x))
+                       (realMul (realInvFrom c hc x) (realSub y x))) ≤ᵣ
+      realMul (realOfNat (L * L)) (realMul (realAbs (realSub y x)) (realAbs (realSub y x))) := by
+    have hcongr_lhs := realAbs_congr (realSub_congr hdiff_eq_ratio (realEquiv_symm h_lin_term))
+    have hmul_L := realMul_le_mul_of_nonneg_left (realSq_nonneg (realSub ym xm)) hinv_le_L
+    have hre_rhs : realMul (realMul (realSub ym xm) (realSub ym xm)) (realOfNat (L * L)) ≈ᵣ
+        realMul (realOfNat (L * L)) (realMul (realAbs (realSub y x)) (realAbs (realSub y x))) :=
+      realEquiv_trans (realMul_comm _ _) (realMul_congr (realEquiv_refl _) hsq_eq_abs)
+    exact realLe_trans (realLe_of_equiv hcongr_lhs)
+      (realLe_trans h_delta_abs (realLe_congr (realEquiv_refl _) hre_rhs hmul_L))
+  have hscale_L : realMul (realOfNat (L * L)) (realAbs (realSub y x)) ≤ᵣ realOfRat (invSucc k) := by
+    have hm1 := realMul_le_mul_of_nonneg_left (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := ratNatCast_nonneg (F := FieldLeanRat) (L * L)
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (L * L))
+      rw [add_zero] at h2; exact cc_le_trans h1 h2) hxy
+    have hm2 : realMul (realOfNat (L * L))
+        (realOfRat (invSucc ((hc.idx + 1) * (hc.idx + 1) * (k + 1) - 1))) ≤ᵣ
+        realOfRat (invSucc k) := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have hpos : 1 ≤ L * L * (k + 1) := Nat.mul_pos hL2_pos (Nat.succ_pos k)
+      have hex : ratNatCast (L * L) * invSucc (L * L * (k + 1) - 1) = invSucc k := by
+        rw [invSucc_eq_inv (L * L * (k + 1) - 1), Nat.sub_add_cancel hpos, ratNatCast_mul,
+            cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos hL2_pos)
+                                   (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
+            ← invSucc_eq_inv k]
+      rw [hex]
+      have hp := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      rw [add_zero] at hp; exact hp
+    exact realLe_trans hm1 hm2
+  exact realLe_trans h_quad_L
+    (realLe_congr (realMul_assoc (realOfNat (L * L)) _ _) (realEquiv_refl _)
+      (realMul_le_mul_of_nonneg_right (realAbs_nonneg _) hscale_L))
+
+/-- **Mutual Inverse Theorem 1: `realLnPos (realExp x) (realExp_pos x) ≈ᵣ x` for all `x : CauchyReal`**.
+    Constructively differentiates `t ↦ realLnFrom (exp a) _ (exp t) - t` on `[min(0, x), max(0, x)]`
+    via `hasUniformDeriv_comp` (`L982`), `hasUniformDeriv_lnFrom`, `hasUniformDeriv_exp`, and
+    `ftc_zero_deriv_const`. -/
+theorem realLnPos_realExp (x : CauchyReal) :
+    realLnPos (realExp x) (realExp_pos x) ≈ᵣ x := by
+  let a := ccRealMin realZero x
+  let b := ccRealMax realZero x
+  have ha0 : a ≤ᵣ realZero := cc_realMin_le_left realZero x
+  have h0b : realZero ≤ᵣ b := cc_le_realMax_left realZero x
+  have hax : a ≤ᵣ x := cc_realMin_le_right realZero x
+  have hxb : x ≤ᵣ b := cc_le_realMax_right realZero x
+  let c := realExp a
+  let hc : RealPos c := realExp_pos a
+  let d := realExp b
+  have hdl := hasUniformDeriv_lnFrom c hc c d (realLe_refl c)
+  have hde := hasUniformDeriv_exp a b
+  have hmaps : ∀ t, a ≤ᵣ t → t ≤ᵣ b → c ≤ᵣ realExp t ∧ realExp t ≤ᵣ d :=
+    fun _ hat htb => ⟨realExp_le_of_le hat, realExp_le_of_le htb⟩
+  have hMi_pos : 0 < hc.idx + 1 := Nat.succ_pos hc.idx
+  have hMi : ∀ u, c ≤ᵣ u → u ≤ᵣ d → realAbs (realInvFrom c hc u) ≤ᵣ realOfNat (hc.idx + 1) := by
+    intro u _ _
+    have hle := cc_realInvPos_le_invSucc (ccRealMaxPos c hc u)
+    have hnn := cc_realInvPos_nonneg (ccRealMaxPos c hc u)
+    intro j
+    obtain ⟨N1, hN1⟩ := hle (2 * j + 1)
+    obtain ⟨N2, hN2⟩ := hnn (2 * j + 1)
+    refine ⟨natMax N1 N2, fun n hn => ?_⟩
+    have s1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
+    have s2 := hN2 n (Nat.le_trans (le_natMax_right _ _) hn)
+    have hi : (realInvFrom c hc u).seq n ≤ ratNatCast (hc.idx + 1) + invSucc j :=
+      cc_le_trans s1 (cc_add_le_add_left
+        (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left j j))) _)
+    have lo : -(ratNatCast (hc.idx + 1) + invSucc j) ≤ (realInvFrom c hc u).seq n := by
+      have hL0 := ratNatCast_nonneg (F := FieldLeanRat) (hc.idx + 1)
+      have hm1 : -(ratNatCast (hc.idx + 1) + invSucc (2 * j + 1)) ≤ -(invSucc (2 * j + 1)) := by
+        rw [cc_neg_add_rev]
+        have hp := cc_add_le_add_right (cc_neg_le_neg_rat hL0) (-(invSucc (2 * j + 1)))
+        rwa [neg_zero, zero_add] at hp
+      have hs : -(invSucc (2 * j + 1)) ≤ (realInvFrom c hc u).seq n := by
+        have hp := cc_add_le_add_right s2 (-(invSucc (2 * j + 1)))
+        rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
+      have hk : -(ratNatCast (hc.idx + 1) + invSucc j) ≤
+          -(ratNatCast (hc.idx + 1) + invSucc (2 * j + 1)) :=
+        cc_neg_le_neg_rat (cc_add_le_add_left
+          (invSucc_le_invSucc (Nat.le_succ_of_le (Nat.le_add_left j j))) _)
+      exact cc_le_trans hk (cc_le_trans hm1 hs)
+    exact ratAbs_le_iff.mpr ⟨lo, hi⟩
+  have hMe := cc_realExp_bounded_on a b
+  have hd_comp := hasUniformDeriv_comp hMi_pos hdl hde hmaps hMi hMe
+  have hd_sub := hasUniformDeriv_sub hd_comp (hasUniformDeriv_id a b)
+  have hd_zero : HasUniformDeriv
+      (fun t => realSub (realLnFrom c hc (realExp t)) t)
+      (fun _ => realZero) a b _ :=
+    hasUniformDeriv_congr
+      (fun _ _ _ => realEquiv_refl _)
+      (fun t hat _ => by
+        have hinv_eq : realInvFrom c hc (realExp t) ≈ᵣ
+            realInvPos (realExp t) (realExp_pos t) :=
+          realInvFrom_eq_invPos c hc (realExp_pos t) (realExp_le_of_le hat)
+        have hmul1 : realMul (realInvFrom c hc (realExp t)) (realExp t) ≈ᵣ realOne :=
+          realEquiv_trans (realMul_congr hinv_eq (realEquiv_refl _))
+            (realEquiv_trans (realMul_comm _ (realExp t))
+              (realMul_invPos_cancel (realExp t) (realExp_pos t)))
+        exact realEquiv_trans (realSub_congr hmul1 (realEquiv_refl realOne)) (realSub_self realOne))
+      hd_sub
+  have hGx_eq_G0 := ftc_zero_deriv_const hax hxb ha0 h0b hd_zero
+  have hF0_zero : realSub (realLnFrom c hc (realExp realZero)) realZero ≈ᵣ realZero := by
+    have hc0 := realLnFrom_eq_lnPos c hc (realExp_pos realZero) (realExp_le_of_le ha0)
+    have hl0 := realEquiv_trans (realLnPos_congr (realExp_pos realZero) ccRealPos_one realExp_zero)
+      realLnPos_one
+    exact realEquiv_trans
+      (realSub_congr (realEquiv_trans hc0 hl0) (realEquiv_refl realZero))
+      (realSub_self realZero)
+  have hFx_x := cc_sub_zero_imp_equiv (realEquiv_trans hGx_eq_G0 hF0_zero)
+  exact realEquiv_trans
+    (realEquiv_symm (realLnFrom_eq_lnPos c hc (realExp_pos x) (realExp_le_of_le hax)))
+    hFx_x
+
+/-- **Mutual Inverse Theorem 2: `realExp (realLnPos u hu) ≈ᵣ u` for all `u > 0` (`hu : RealPos u`)**.
+    Short non-circular proof via `v := u * exp(-ln(u))`:
+    `ln(v) ≈ᵣ ln(u) + ln(exp(-ln(u))) ≈ᵣ ln(u) - ln(u) ≈ᵣ 0`, so both Gibbs bounds
+    `ln(v) ≤ᵣ v - 1` and `1 - 1/v ≤ᵣ ln(v)` force `1 ≤ᵣ v` and `v ≤ᵣ 1`, hence `v ≈ᵣ 1`
+    and `exp(ln(u)) ≈ᵣ u` via `realExp_mul_neg` (`L4026`). -/
+theorem realExp_realLnPos (u : CauchyReal) (hu : RealPos u) :
+    realExp (realLnPos u hu) ≈ᵣ u := by
+  let L := realLnPos u hu
+  let emL := realExp (realNeg L)
+  let v := realMul u emL
+  let hv : RealPos v := realMul_pos hu (realExp_pos (realNeg L))
+  have hln_v_zero : realLnPos v hv ≈ᵣ realZero :=
+    realEquiv_trans
+      (realLnPos_mul u emL hu (realExp_pos (realNeg L)))
+      (realEquiv_trans
+        (realAdd_congr (realEquiv_refl L) (realLnPos_realExp (realNeg L)))
+        (realAdd_neg_cancel L))
+  have h1_le_v : realOne ≤ᵣ v := by
+    have h1 := realLe_congr hln_v_zero (realEquiv_refl _) (realLnPos_le_sub_one v hv)
+    have h2 := realAdd_le_add h1 (realLe_refl realOne)
+    have hrhs : realAdd (realSub v realOne) realOne ≈ᵣ v :=
+      fun j => ⟨0, fun _ _ => by
+        simp only [realAdd, realSub, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realLe_congr
+      (realEquiv_trans (realAdd_comm realZero realOne) (realAdd_zero realOne))
+      hrhs h2
+  have hv_le_1 : v ≤ᵣ realOne := by
+    have h1 := realLe_congr (realEquiv_refl _) hln_v_zero (realLnPos_ge_one_sub_inv v hv)
+    have h2 := realAdd_le_add h1 (realLe_refl (realInvPos v hv))
+    have hlhs : realAdd (realSub realOne (realInvPos v hv)) (realInvPos v hv) ≈ᵣ realOne :=
+      fun j => ⟨0, fun _ _ => by
+        simp only [realAdd, realSub, sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    have h1_le_inv : realOne ≤ᵣ realInvPos v hv :=
+      realLe_congr hlhs
+        (realEquiv_trans (realAdd_comm realZero _) (realAdd_zero _)) h2
+    have hv_nn : realZero ≤ᵣ v := realLe_trans realZero_le_one h1_le_v
+    exact realLe_congr (realMul_one v) (realMul_invPos_cancel v hv)
+      (realMul_le_mul_of_nonneg_left hv_nn h1_le_inv)
+  have hv_eq_1 : v ≈ᵣ realOne := realLe_antisymm hv_le_1 h1_le_v
+  have hmul_eL := realMul_congr hv_eq_1 (realEquiv_refl (realExp L))
+  have hlhs_u : realMul v (realExp L) ≈ᵣ u :=
+    realEquiv_trans
+      (realMul_assoc u emL (realExp L))
+      (realEquiv_trans
+        (realMul_congr (realEquiv_refl u)
+          (realEquiv_trans (realMul_comm emL (realExp L)) (realExp_mul_neg L)))
+        (realMul_one u))
+  exact realEquiv_trans
+    (realEquiv_symm (realEquiv_trans (realMul_comm realOne (realExp L)) (realMul_one (realExp L))))
+    (realEquiv_trans (realEquiv_symm hmul_eL) hlhs_u)
+
+/-- **Corollary (`realLn` on `[1, ∞)` right-inverts `realExp`)**. -/
+theorem realLn_realExp_of_ge_one (x : CauchyReal) (hx1 : realOne ≤ᵣ realExp x) :
+    realLn (realExp x) hx1 ≈ᵣ x :=
+  realEquiv_trans
+    (realEquiv_symm (realLnPos_eq_realLn_of_ge_one (realExp_pos x) hx1))
+    (realLnPos_realExp x)
+
+/-- **Corollary (`realExp` left-inverts `realLn` on `[1, ∞)`)**. -/
+theorem realExp_realLn_of_ge_one (u : CauchyReal) (hu : RealPos u) (hu1 : realOne ≤ᵣ u) :
+    realExp (realLn u hu1) ≈ᵣ u :=
+  realEquiv_trans
+    (realExp_congr (realEquiv_symm (realLnPos_eq_realLn_of_ge_one hu hu1)))
+    (realExp_realLnPos u hu)
+
+/-!
+## Section 7: Trigonometric Uniform Derivatives & 2nd-Order Harmonic Oscillator ODE
+-/
+
+/-- Amplitude bound `|realSin x| ≤ᵣ 1` derived constructively from `real_pythagoras` (`L5395`)
+    and `realSq_nonneg` (`ConstructiveReal.lean:L1428`). -/
+theorem realSin_abs_le_one (x : CauchyReal) : realAbs (realSin x) ≤ᵣ realOne := by
+  have hsq_le : realMul (realSin x) (realSin x) ≤ᵣ realOne :=
+    realLe_congr (realAdd_zero (realMul (realSin x) (realSin x))) (real_pythagoras x)
+      (realAdd_le_add (realLe_refl _) (realSq_nonneg (realCos x)))
+  intro k
+  obtain ⟨N, hN⟩ := hsq_le k
+  refine ⟨N, fun n hn => ?_⟩
+  have hsq_n : (realSin x).seq n * (realSin x).seq n ≤ 1 + invSucc k := hN n hn
+  cases instDecidableLeFieldLeanRat (ratAbs ((realSin x).seq n)) (1 + invSucc k) with
+  | isTrue hle => exact hle
+  | isFalse hnot =>
+    exact False.elim (by
+    have hlt : 1 + invSucc k < ratAbs ((realSin x).seq n) := cc_lt_of_not_le hnot
+    have h01 : (0 : FieldLeanRat) ≤ 1 := by
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    have h1k_ge_1 : (1 : FieldLeanRat) ≤ 1 + invSucc k := by
+      have hp := cc_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
+    have ha_pos : (0 : FieldLeanRat) < ratAbs ((realSin x).seq n) :=
+      cc_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
+        have hp := OrderedField.add_lt_add_left hk 1; rw [add_zero] at hp
+        exact ord_lt_of_le_of_lt h01 hp) (le_of_lt hlt)
+    have hm1 : 1 + invSucc k ≤ (1 + invSucc k) * (1 + invSucc k) := by
+      have hm := cc_mul_le_mul_nonneg_left h1k_ge_1 (cc_le_trans h01 h1k_ge_1)
+      rwa [mul_one] at hm
+    have hm2 : (1 + invSucc k) * (1 + invSucc k) <
+        ratAbs ((realSin x).seq n) * ratAbs ((realSin x).seq n) :=
+      ord_lt_of_le_of_lt
+        (cc_mul_le_mul_nonneg_right (le_of_lt hlt) (cc_le_trans h01 h1k_ge_1))
+        (mul_lt_mul_of_pos_left hlt ha_pos)
+    rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg _)] at hm2
+    exact absurd hsq_n (cc_not_le_of_gt (ord_lt_of_le_of_lt hm1 hm2)))
+
+/-- Amplitude bound `|realCos x| ≤ᵣ 1` derived constructively from `real_pythagoras` (`L5395`). -/
+theorem realCos_abs_le_one (x : CauchyReal) : realAbs (realCos x) ≤ᵣ realOne := by
+  have hsq_le : realMul (realCos x) (realCos x) ≤ᵣ realOne :=
+    realLe_congr
+      (realEquiv_trans (realAdd_comm realZero _) (realAdd_zero _))
+      (real_pythagoras x)
+      (realAdd_le_add (realSq_nonneg (realSin x)) (realLe_refl _))
+  intro k
+  obtain ⟨N, hN⟩ := hsq_le k
+  refine ⟨N, fun n hn => ?_⟩
+  have hsq_n : (realCos x).seq n * (realCos x).seq n ≤ 1 + invSucc k := hN n hn
+  cases instDecidableLeFieldLeanRat (ratAbs ((realCos x).seq n)) (1 + invSucc k) with
+  | isTrue hle => exact hle
+  | isFalse hnot =>
+    exact False.elim (by
+    have hlt : 1 + invSucc k < ratAbs ((realCos x).seq n) := cc_lt_of_not_le hnot
+    have h01 : (0 : FieldLeanRat) ≤ 1 := by
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    have h1k_ge_1 : (1 : FieldLeanRat) ≤ 1 + invSucc k := by
+      have hp := cc_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
+    have ha_pos : (0 : FieldLeanRat) < ratAbs ((realCos x).seq n) :=
+      cc_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
+        have hp := OrderedField.add_lt_add_left hk 1; rw [add_zero] at hp
+        exact ord_lt_of_le_of_lt h01 hp) (le_of_lt hlt)
+    have hm1 : 1 + invSucc k ≤ (1 + invSucc k) * (1 + invSucc k) := by
+      have hm := cc_mul_le_mul_nonneg_left h1k_ge_1 (cc_le_trans h01 h1k_ge_1)
+      rwa [mul_one] at hm
+    have hm2 : (1 + invSucc k) * (1 + invSucc k) <
+        ratAbs ((realCos x).seq n) * ratAbs ((realCos x).seq n) :=
+      ord_lt_of_le_of_lt
+        (cc_mul_le_mul_nonneg_right (le_of_lt hlt) (cc_le_trans h01 h1k_ge_1))
+        (mul_lt_mul_of_pos_left hlt ha_pos)
+    rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg _)] at hm2
+    exact absurd hsq_n (cc_not_le_of_gt (ord_lt_of_le_of_lt hm1 hm2)))
+
+private theorem cc_half_add_half_sq (z : CauchyReal) :
+    realAdd (realMul (realOfRat (inv (ratNatCast 2))) (realMul z z))
+            (realMul (realOfRat (inv (ratNatCast 2))) (realMul z z)) ≈ᵣ
+    realMul (realAbs z) (realAbs z) := by
+  intro j; refine ⟨0, fun n _ => ?_⟩
+  let q := z.seq n
+  change ratAbs (((inv (ratNatCast 2) * (q * q)) + (inv (ratNatCast 2) * (q * q))) -
+    (ratAbs q * ratAbs q)) ≤ invSucc j
+  rw [← add_mul]
+  have h2 : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
+    have hh := invSucc_add_invSucc_eq 0
+    rwa [invSucc_eq_inv 1, invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at hh
+  rw [h2, one_mul, ← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg q), sub_self, ratAbs_zero]
+  exact invSucc_nonneg j
+
+/-- **Uniform Derivative `(realSin)' = realCos`** on `[a, b]` with linear modulus `ω(k) = k`,
+    combining `realSin_add`, `realSin_abs_le_one`, `realCos_abs_le_one`, and the alternating
+    Leibniz quadratic remainders `(1/2) h² + (1/2) h² = |h|²`. -/
+theorem hasUniformDeriv_sin (a b : CauchyReal) :
+    HasUniformDeriv realSin realCos a b (fun k => k) := by
+  intro k x y _ _ _ _ hxy
+  let h := realSub y x
+  let hc := ccClampUnit h
+  have hh_le_1 : realAbs h ≤ᵣ realOne :=
+    realLe_trans hxy (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := invSucc_le_invSucc (Nat.zero_le k)
+      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
+      have hp := cc_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at hp; exact cc_le_trans h1 hp)
+  have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
+  have hsin_rem : realAbs (realSub (realSin h) h) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_congr
+      (realAbs_congr (realSub_congr (realSin_congr hhc_eq) hhc_eq))
+      (realMul_congr (realEquiv_refl _) (realMul_congr hhc_eq hhc_eq))
+      (realSin_quad_rem_of_unit_abs_seq hc (ccClampUnit_abs_seq_le_one_rat h))
+  have hcos_rem : realAbs (realSub (realCos h) realOne) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_congr
+      (realAbs_congr (realSub_congr (realCos_congr hhc_eq) (realEquiv_refl realOne)))
+      (realMul_congr (realEquiv_refl _) (realMul_congr hhc_eq hhc_eq))
+      (realCos_quad_rem_of_unit_abs_seq hc (ccClampUnit_abs_seq_le_one_rat h))
+  have hident :
+      realSub (realSub (realSin y) (realSin x)) (realMul (realCos x) h) ≈ᵣ
+      realAdd (realMul (realSin x) (realSub (realCos h) realOne))
+              (realMul (realCos x) (realSub (realSin h) h)) := by
+    have hxh : realAdd x h ≈ᵣ y :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs ((x.seq n + (y.seq n - x.seq n)) - y.seq n) ≤ invSucc j
+        rw [add_comm (x.seq n), sub_add_cancel, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    have hy_add := realEquiv_trans (realSin_congr (realEquiv_symm hxh)) (realSin_add x h)
+    have hre :
+        realSub (realSub (realAdd (realMul (realSin x) (realCos h)) (realMul (realCos x) (realSin h)))
+                         (realSin x))
+                (realMul (realCos x) h) ≈ᵣ
+        realAdd (realMul (realSin x) (realSub (realCos h) realOne))
+                (realMul (realCos x) (realSub (realSin h) h)) :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs (((((realSin x).seq n * (realCos h).seq n +
+                          (realCos x).seq n * (realSin h).seq n) - (realSin x).seq n) -
+                        (realCos x).seq n * h.seq n) -
+                       ((realSin x).seq n * ((realCos h).seq n - 1) +
+                        (realCos x).seq n * ((realSin h).seq n - h.seq n))) ≤ invSucc j
+        rw [cc_ring_trig_sin, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans
+      (realSub_congr (realSub_congr hy_add (realEquiv_refl _)) (realEquiv_refl _)) hre
+  have ht1 : realAbs (realMul (realSin x) (realSub (realCos h) realOne)) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+      (realLe_congr (realEquiv_refl _)
+        (realEquiv_trans (realMul_comm realOne _) (realMul_one _))
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realSin_abs_le_one x) hcos_rem))
+  have ht2 : realAbs (realMul (realCos x) (realSub (realSin h) h)) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+      (realLe_congr (realEquiv_refl _)
+        (realEquiv_trans (realMul_comm realOne _) (realMul_one _))
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realCos_abs_le_one x) hsin_rem))
+  have hquad : realAbs (realSub (realSub (realSin y) (realSin x)) (realMul (realCos x) h)) ≤ᵣ
+      realMul (realAbs h) (realAbs h) :=
+    realLe_trans (realLe_of_equiv (realAbs_congr hident))
+      (realLe_trans (realAbs_add_le _ _)
+        (realLe_congr (realEquiv_refl _) (cc_half_add_half_sq h) (realAdd_le_add ht1 ht2)))
+  exact realLe_trans hquad
+    (realMul_le_mul_of_nonneg (realAbs_nonneg h) (realAbs_nonneg h) hxy (realLe_refl _))
+
+/-- **Uniform Derivative `(realCos)' = -realSin`** on `[a, b]` with linear modulus `ω(k) = k`. -/
+theorem hasUniformDeriv_cos (a b : CauchyReal) :
+    HasUniformDeriv realCos (fun x => realNeg (realSin x)) a b (fun k => k) := by
+  intro k x y _ _ _ _ hxy
+  let h := realSub y x
+  let hc := ccClampUnit h
+  have hh_le_1 : realAbs h ≤ᵣ realOne :=
+    realLe_trans hxy (by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      have h1 := invSucc_le_invSucc (Nat.zero_le k)
+      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
+      have hp := cc_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at hp; exact cc_le_trans h1 hp)
+  have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
+  have hsin_rem : realAbs (realSub (realSin h) h) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_congr
+      (realAbs_congr (realSub_congr (realSin_congr hhc_eq) hhc_eq))
+      (realMul_congr (realEquiv_refl _) (realMul_congr hhc_eq hhc_eq))
+      (realSin_quad_rem_of_unit_abs_seq hc (ccClampUnit_abs_seq_le_one_rat h))
+  have hcos_rem : realAbs (realSub (realCos h) realOne) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_congr
+      (realAbs_congr (realSub_congr (realCos_congr hhc_eq) (realEquiv_refl realOne)))
+      (realMul_congr (realEquiv_refl _) (realMul_congr hhc_eq hhc_eq))
+      (realCos_quad_rem_of_unit_abs_seq hc (ccClampUnit_abs_seq_le_one_rat h))
+  have hident :
+      realSub (realSub (realCos y) (realCos x)) (realMul (realNeg (realSin x)) h) ≈ᵣ
+      realAdd (realMul (realCos x) (realSub (realCos h) realOne))
+              (realNeg (realMul (realSin x) (realSub (realSin h) h))) := by
+    have hxh : realAdd x h ≈ᵣ y :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs ((x.seq n + (y.seq n - x.seq n)) - y.seq n) ≤ invSucc j
+        rw [add_comm (x.seq n), sub_add_cancel, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    have hy_add := realEquiv_trans (realCos_congr (realEquiv_symm hxh)) (realCos_add x h)
+    have hre :
+        realSub (realSub (realSub (realMul (realCos x) (realCos h)) (realMul (realSin x) (realSin h)))
+                         (realCos x))
+                (realMul (realNeg (realSin x)) h) ≈ᵣ
+        realAdd (realMul (realCos x) (realSub (realCos h) realOne))
+                (realNeg (realMul (realSin x) (realSub (realSin h) h))) :=
+      fun j => ⟨0, fun n _ => by
+        change ratAbs (((((realCos x).seq n * (realCos h).seq n -
+                          (realSin x).seq n * (realSin h).seq n) - (realCos x).seq n) -
+                        (-((realSin x).seq n)) * h.seq n) -
+                       ((realCos x).seq n * ((realCos h).seq n - 1) +
+                        -((realSin x).seq n * ((realSin h).seq n - h.seq n)))) ≤ invSucc j
+        rw [cc_ring_trig_cos, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans
+      (realSub_congr (realSub_congr hy_add (realEquiv_refl _)) (realEquiv_refl _)) hre
+  have ht1 : realAbs (realMul (realCos x) (realSub (realCos h) realOne)) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+      (realLe_congr (realEquiv_refl _)
+        (realEquiv_trans (realMul_comm realOne _) (realMul_one _))
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realCos_abs_le_one x) hcos_rem))
+  have ht2 : realAbs (realNeg (realMul (realSin x) (realSub (realSin h) h))) ≤ᵣ
+      realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
+    realLe_trans
+      (realLe_of_equiv (realEquiv_trans (realAbs_neg _) (realAbs_mul _ _)))
+      (realLe_congr (realEquiv_refl _)
+        (realEquiv_trans (realMul_comm realOne _) (realMul_one _))
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realSin_abs_le_one x) hsin_rem))
+  have hquad : realAbs (realSub (realSub (realCos y) (realCos x)) (realMul (realNeg (realSin x)) h)) ≤ᵣ
+      realMul (realAbs h) (realAbs h) :=
+    realLe_trans (realLe_of_equiv (realAbs_congr hident))
+      (realLe_trans (realAbs_add_le _ _)
+        (realLe_congr (realEquiv_refl _) (cc_half_add_half_sq h) (realAdd_le_add ht1 ht2)))
+  exact realLe_trans hquad
+    (realMul_le_mul_of_nonneg (realAbs_nonneg h) (realAbs_nonneg h) hxy (realLe_refl _))
+
+/-- Twice the specific mechanical energy `E₂(t) := v(t)² + ω² x(t)²` along trajectory `(x, v)`. -/
+def harmonicEnergy2 (ω : CauchyReal) (x v : CauchyReal → CauchyReal) (t : CauchyReal) : CauchyReal :=
+  realAdd (realMul (v t) (v t)) (realMul (realMul ω ω) (realMul (x t) (x t)))
+
+/-- Closed-form harmonic oscillator phase `φ(t) := ω * (t - t₀)`. -/
+def harmonicPhase (ω t₀ t : CauchyReal) : CauchyReal :=
+  realMul ω (realSub t t₀)
+
+/-- Closed-form harmonic oscillator displacement:
+    `x(t) := x₀ cos(ω (t - t₀)) + (v₀ / ω) sin(ω (t - t₀))`. -/
+def harmonicDisp (x₀ v₀ ω : CauchyReal) (hω : RealPos ω) (t₀ t : CauchyReal) : CauchyReal :=
+  realAdd
+    (realMul x₀ (realCos (harmonicPhase ω t₀ t)))
+    (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t)))
+
+/-- Closed-form harmonic oscillator velocity:
+    `v(t) := -(ω x₀) sin(ω (t - t₀)) + v₀ cos(ω (t - t₀))`. -/
+def harmonicVel (x₀ v₀ ω t₀ t : CauchyReal) : CauchyReal :=
+  realAdd
+    (realNeg (realMul (realMul ω x₀) (realSin (harmonicPhase ω t₀ t))))
+    (realMul v₀ (realCos (harmonicPhase ω t₀ t)))
+
+/-- Closed-form harmonic oscillator acceleration: `acc(t) := -ω² x(t)`. -/
+def harmonicAcc (x₀ v₀ ω : CauchyReal) (hω : RealPos ω) (t₀ t : CauchyReal) : CauchyReal :=
+  realNeg (realMul (realMul ω ω) (harmonicDisp x₀ v₀ ω hω t₀ t))
+
+/-- Constructive 2nd-order harmonic oscillator specification on compact `[a, b]`. -/
+structure IsHarmonicOscillatorOn
+    (x v acc : CauchyReal → CauchyReal)
+    (ω a b : CauchyReal) (ωx ωv : Nat → Nat)
+    (Bx Bv Mv : Nat) : Prop where
+  hBx : 0 < Bx
+  hBv : 0 < Bv
+  deriv_x : HasUniformDeriv x v a b ωx
+  deriv_v : HasUniformDeriv v acc a b ωv
+  ode_law : ∀ t, a ≤ᵣ t → t ≤ᵣ b →
+    acc t ≈ᵣ realNeg (realMul (realMul ω ω) (x t))
+  bound_x : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (x t) ≤ᵣ realOfNat Bx
+  bound_v : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (v t) ≤ᵣ realOfNat Bv
+  bound_acc : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (acc t) ≤ᵣ realOfNat Mv
+
+/-- Reusable chain-rule combinator `(f(t)²)' = (f(t) + f(t)) * f'(t)` via `hasUniformDeriv_sq` (`L3369`). -/
+theorem hasUniformDeriv_sq_of_bounded
+    {f f' : CauchyReal → CauchyReal} {a b : CauchyReal} {ωf : Nat → Nat} {Bf Mf : Nat}
+    (hf : HasUniformDeriv f f' a b ωf)
+    (hfb : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (f t) ≤ᵣ realOfNat Bf)
+    (hf'b : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (f' t) ≤ᵣ realOfNat Mf) :
+    ∃ ωsq : Nat → Nat,
+      HasUniformDeriv
+        (fun t => realMul (f t) (f t))
+        (fun t => realMul (realAdd (f t) (f t)) (f' t))
+        a b ωsq := by
+  let lo := realNeg (realOfNat Bf)
+  let hi := realOfNat Bf
+  have hMg : 0 < 2 * Bf + 1 := Nat.succ_pos (2 * Bf)
+  have hg := hasUniformDeriv_sq lo hi
+  have hmaps : ∀ t, a ≤ᵣ t → t ≤ᵣ b → lo ≤ᵣ f t ∧ f t ≤ᵣ hi :=
+    fun t hat htb => cc_abs_le_imp_bounds (hfb t hat htb)
+  have hgb' : ∀ u, lo ≤ᵣ u → u ≤ᵣ hi → realAbs (realAdd u u) ≤ᵣ realOfNat (2 * Bf + 1) :=
+    fun u hlo hhi => cc_double_bound_on_box Bf u hlo hhi
+  exact ⟨_, hasUniformDeriv_comp hMg hg hf hmaps hgb' hf'b⟩
+
+private theorem cc_abs_on_interval {a b t : CauchyReal}
+    (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
+    realAbs t ≤ᵣ realOfNat (realBound a + realBound b) := by
+  have ha := (cc_abs_le_imp_bounds (realAbs_le_realBound a)).1
+  have hb := (cc_abs_le_imp_bounds (realAbs_le_realBound b)).2
+  have hlo : realNeg (realOfNat (realBound a + realBound b)) ≤ᵣ t := by
+    have hle : realNeg (realOfNat (realBound a + realBound b)) ≤ᵣ realNeg (realOfNat (realBound a)) := by
+      rw [← realLe_neg_iff]
+      exact realLe_congr (realNeg_neg _) (realNeg_neg _) (by
+        intro j; refine ⟨0, fun _ _ => ?_⟩
+        rw [ratNatCast_add]
+        have h1 := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) (realBound b))
+          (ratNatCast (realBound a))
+        rw [add_zero] at h1
+        have h2 := cc_add_le_add_left (invSucc_nonneg j)
+          (ratNatCast (realBound a) + ratNatCast (realBound b))
+        rw [add_zero] at h2; exact cc_le_trans h1 h2)
+    exact realLe_trans hle (realLe_trans ha hat)
+  have hhi : t ≤ᵣ realOfNat (realBound a + realBound b) := by
+    have hle : realOfNat (realBound b) ≤ᵣ realOfNat (realBound a + realBound b) := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      rw [ratNatCast_add, add_comm (ratNatCast (realBound a))]
+      have h1 := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) (realBound a))
+        (ratNatCast (realBound b))
+      rw [add_zero] at h1
+      have h2 := cc_add_le_add_left (invSucc_nonneg j)
+        (ratNatCast (realBound b) + ratNatCast (realBound a))
+      rw [add_zero] at h2; exact cc_le_trans h1 h2
+    exact realLe_trans htb (realLe_trans hb hle)
+  intro k
+  obtain ⟨N1, hN1⟩ := hlo k
+  obtain ⟨N2, hN2⟩ := hhi k
+  refine ⟨natMax N1 N2, fun n hn => ?_⟩
+  have s1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
+  have s2 := hN2 n (Nat.le_trans (le_natMax_right _ _) hn)
+  have s1' : -(ratNatCast (realBound a + realBound b) + invSucc k) ≤ t.seq n := by
+    rw [cc_neg_add_rev]
+    have hk : -(invSucc k) ≤ invSucc k :=
+      cc_le_trans (by
+        have hp := cc_add_le_add_right (invSucc_nonneg k) (-(invSucc k))
+        rwa [zero_add, add_neg_cancel] at hp) (invSucc_nonneg k)
+    exact cc_le_trans (cc_add_le_add_left hk (-(ratNatCast (realBound a + realBound b)))) s1
+  exact ratAbs_le_iff.mpr ⟨s1', s2⟩
+
+private theorem cc_realOfNat_mul (a b : Nat) :
+    realMul (realOfNat a) (realOfNat b) ≈ᵣ realOfNat (a * b) := by
+  intro j; refine ⟨0, fun _ _ => ?_⟩
+  change ratAbs ((ratNatCast a * ratNatCast b) - ratNatCast (a * b)) ≤ invSucc j
+  rw [← ratNatCast_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+
+private theorem cc_one_eq_realOfNat_one : realOne ≈ᵣ realOfNat 1 := by
+  intro j; refine ⟨0, fun _ _ => ?_⟩
+  change ratAbs (1 - ratNatCast 1) ≤ invSucc j
+  rw [cc_ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+
+/-- **Harmonic Oscillator Theorem 1 (Closed-Form Constructive Solution & IVP Satisfaction)**:
+    For any `(x₀, v₀)` at `t₀` and `hω : RealPos ω`, `(harmonicDisp, harmonicVel, harmonicAcc)`
+    solves `IsHarmonicOscillatorOn` on `[a, b]` and satisfies `x(t₀) ≈ᵣ x₀`, `v(t₀) ≈ᵣ v₀`. -/
+theorem harmonicOscillator_closedForm_solves_ode
+    (x₀ v₀ ω : CauchyReal) (hω : RealPos ω) (t₀ a b : CauchyReal) :
+    (∃ (ωx ωv : Nat → Nat) (Bx Bv Mv : Nat),
+      IsHarmonicOscillatorOn
+        (harmonicDisp x₀ v₀ ω hω t₀)
+        (harmonicVel x₀ v₀ ω t₀)
+        (harmonicAcc x₀ v₀ ω hω t₀)
+        ω a b ωx ωv Bx Bv Mv) ∧
+    (harmonicDisp x₀ v₀ ω hω t₀ t₀ ≈ᵣ x₀) ∧
+    (harmonicVel x₀ v₀ ω t₀ t₀ ≈ᵣ v₀) := by
+  let Bw := realBound ω
+  let Bt := realBound a + realBound b + realBound t₀
+  let Bp := Bw * Bt + realBound (realMul ω (realSub realOne realZero))
+  have hmaps_p : ∀ t, a ≤ᵣ t → t ≤ᵣ b →
+      realNeg (realOfNat Bp) ≤ᵣ harmonicPhase ω t₀ t ∧
+      harmonicPhase ω t₀ t ≤ᵣ realOfNat Bp := by
+    intro t hat htb
+    have ht_bd := cc_abs_on_interval hat htb
+    have hsub_bd : realAbs (realSub t t₀) ≤ᵣ realOfNat Bt :=
+      cc_abs_sub_bound ht_bd (realAbs_le_realBound t₀)
+    have hprod_bd : realAbs (harmonicPhase ω t₀ t) ≤ᵣ realOfNat (Bw * Bt) :=
+      realLe_congr (realEquiv_symm (realAbs_mul ω (realSub t t₀))) (cc_realOfNat_mul Bw Bt)
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realAbs_le_realBound ω) hsub_bd)
+    have hle_Bp : realOfNat (Bw * Bt) ≤ᵣ realOfNat Bp := by
+      intro j; refine ⟨0, fun _ _ => ?_⟩
+      rw [ratNatCast_add]
+      have h1 := cc_add_le_add_left
+        (ratNatCast_nonneg (F := FieldLeanRat) (realBound (realMul ω (realSub realOne realZero))))
+        (ratNatCast (Bw * Bt))
+      rw [add_zero] at h1
+      have h2 := cc_add_le_add_left (invSucc_nonneg j) _
+      rw [add_zero] at h2; exact cc_le_trans h1 h2
+    exact cc_abs_le_imp_bounds (realLe_trans hprod_bd hle_Bp)
+  have hd_p_bound : ∀ t, a ≤ᵣ t → t ≤ᵣ b →
+      realAbs (realMul ω (realSub realOne realZero)) ≤ᵣ realOfNat Bp := by
+    intro _ _ _
+    refine realLe_trans (realAbs_le_realBound _) ?_
+    intro j; refine ⟨0, fun _ _ => ?_⟩
+    rw [ratNatCast_add, add_comm (ratNatCast (Bw * Bt))]
+    have h1 := cc_add_le_add_left (ratNatCast_nonneg (F := FieldLeanRat) (Bw * Bt)) _
+    rw [add_zero] at h1
+    have h2 := cc_add_le_add_left (invSucc_nonneg j) _
+    rw [add_zero] at h2; exact cc_le_trans h1 h2
+  let pLo := realNeg (realOfNat Bp)
+  let pHi := realOfNat Bp
+  have hd_phase :=
+    hasUniformDeriv_scale ω
+      (hasUniformDeriv_sub (hasUniformDeriv_id a b) (hasUniformDeriv_const t₀ a b))
+  have hsin_le_nat1 : ∀ u : CauchyReal, realAbs (realNeg (realSin u)) ≤ᵣ realOfNat 1 :=
+    fun u => cc_abs_neg_le_of_abs_le
+      (realLe_congr (realEquiv_refl _) cc_one_eq_realOfNat_one (realSin_abs_le_one u))
+  have hcos_le_nat1 : ∀ u : CauchyReal, realAbs (realCos u) ≤ᵣ realOfNat 1 :=
+    fun u => realLe_congr (realEquiv_refl _) cc_one_eq_realOfNat_one (realCos_abs_le_one u)
+  have hd_cos_p :=
+    hasUniformDeriv_comp (Nat.succ_pos 0)
+      (hasUniformDeriv_cos pLo pHi) hd_phase hmaps_p
+      (fun u _ _ => hsin_le_nat1 u) hd_p_bound
+  have hd_sin_p :=
+    hasUniformDeriv_comp (Nat.succ_pos 0)
+      (hasUniformDeriv_sin pLo pHi) hd_phase hmaps_p
+      (fun u _ _ => hcos_le_nat1 u) hd_p_bound
+  have hd_disp_raw :=
+    hasUniformDeriv_add
+      (hasUniformDeriv_scale x₀ hd_cos_p)
+      (hasUniformDeriv_scale (realMul v₀ (realInvPos ω hω)) hd_sin_p)
+  have hdisp_simp : ∀ t : CauchyReal,
+      realAdd
+        (realMul x₀ (realMul (realNeg (realSin (harmonicPhase ω t₀ t)))
+                             (realMul ω (realSub realOne realZero))))
+        (realMul (realMul v₀ (realInvPos ω hω))
+                 (realMul (realCos (harmonicPhase ω t₀ t))
+                          (realMul ω (realSub realOne realZero)))) ≈ᵣ
+      harmonicVel x₀ v₀ ω t₀ t := by
+    intro t
+    have hw1 : realMul ω (realSub realOne realZero) ≈ᵣ ω :=
+      realEquiv_trans (realMul_congr (realEquiv_refl ω) (realSub_zero realOne)) (realMul_one ω)
+    have ht1 : realMul x₀ (realMul (realNeg (realSin (harmonicPhase ω t₀ t)))
+                 (realMul ω (realSub realOne realZero))) ≈ᵣ
+        realNeg (realMul (realMul ω x₀) (realSin (harmonicPhase ω t₀ t))) :=
+      realEquiv_trans
+        (realMul_congr (realEquiv_refl x₀) (realMul_congr (realEquiv_refl _) hw1))
+        (fun j => ⟨0, fun _ _ => by
+          simp only [realMul, realNeg, mul_neg, neg_mul, mul_assoc, cc_mul_left_comm, mul_comm,
+                     sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩)
+    have ht2 : realMul (realMul v₀ (realInvPos ω hω))
+                 (realMul (realCos (harmonicPhase ω t₀ t))
+                          (realMul ω (realSub realOne realZero))) ≈ᵣ
+        realMul v₀ (realCos (harmonicPhase ω t₀ t)) := by
+      have hre : realMul (realMul v₀ (realInvPos ω hω))
+                   (realMul (realCos (harmonicPhase ω t₀ t)) ω) ≈ᵣ
+          realMul (realMul v₀ (realCos (harmonicPhase ω t₀ t)))
+                  (realMul ω (realInvPos ω hω)) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans
+        (realMul_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hw1))
+        (realEquiv_trans hre
+          (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_invPos_cancel ω hω))
+            (realMul_one _)))
+    exact realAdd_congr ht1 ht2
+  have hd_disp : HasUniformDeriv (harmonicDisp x₀ v₀ ω hω t₀) (harmonicVel x₀ v₀ ω t₀) a b _ :=
+    hasUniformDeriv_congr (fun _ _ _ => realEquiv_refl _) (fun t _ _ => hdisp_simp t) hd_disp_raw
+  have hd_vel_raw :=
+    hasUniformDeriv_add
+      (hasUniformDeriv_neg (hasUniformDeriv_scale (realMul ω x₀) hd_sin_p))
+      (hasUniformDeriv_scale v₀ hd_cos_p)
+  have hvel_simp : ∀ t : CauchyReal,
+      realAdd
+        (realNeg (realMul (realMul ω x₀)
+                          (realMul (realCos (harmonicPhase ω t₀ t))
+                                   (realMul ω (realSub realOne realZero)))))
+        (realMul v₀ (realMul (realNeg (realSin (harmonicPhase ω t₀ t)))
+                             (realMul ω (realSub realOne realZero)))) ≈ᵣ
+      harmonicAcc x₀ v₀ ω hω t₀ t := by
+    intro t
+    have hw1 : realMul ω (realSub realOne realZero) ≈ᵣ ω :=
+      realEquiv_trans (realMul_congr (realEquiv_refl ω) (realSub_zero realOne)) (realMul_one ω)
+    have hsin_term :
+        realMul (realMul ω ω)
+          (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))) ≈ᵣ
+        realMul v₀ (realMul (realSin (harmonicPhase ω t₀ t)) ω) := by
+      have hre : realMul (realMul ω ω)
+          (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))) ≈ᵣ
+          realMul (realMul v₀ (realMul (realSin (harmonicPhase ω t₀ t)) ω))
+                  (realMul ω (realInvPos ω hω)) :=
+        fun j => ⟨0, fun _ _ => by
+          simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+          exact invSucc_nonneg j⟩
+      exact realEquiv_trans hre
+        (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_invPos_cancel ω hω))
+          (realMul_one _))
+    have hlhs :
+        realAdd
+          (realNeg (realMul (realMul ω x₀)
+                            (realMul (realCos (harmonicPhase ω t₀ t))
+                                     (realMul ω (realSub realOne realZero)))))
+          (realMul v₀ (realMul (realNeg (realSin (harmonicPhase ω t₀ t)))
+                               (realMul ω (realSub realOne realZero)))) ≈ᵣ
+        realAdd
+          (realNeg (realMul (realMul ω ω) (realMul x₀ (realCos (harmonicPhase ω t₀ t)))))
+          (realNeg (realMul v₀ (realMul (realSin (harmonicPhase ω t₀ t)) ω))) :=
+      realAdd_congr
+        (realNeg_congr (realEquiv_trans
+          (realMul_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hw1))
+          (fun j => ⟨0, fun _ _ => by
+            simp only [realMul, mul_assoc, cc_mul_left_comm, mul_comm, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩)))
+        (realEquiv_trans
+          (realMul_congr (realEquiv_refl v₀) (realMul_congr (realEquiv_refl _) hw1))
+          (fun j => ⟨0, fun _ _ => by
+            simp only [realMul, realNeg, mul_neg, neg_mul, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩))
+    have hrhs :
+        realAdd
+          (realNeg (realMul (realMul ω ω) (realMul x₀ (realCos (harmonicPhase ω t₀ t)))))
+          (realNeg (realMul (realMul ω ω)
+            (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))))) ≈ᵣ
+        harmonicAcc x₀ v₀ ω hω t₀ t :=
+      fun j => ⟨0, fun _ _ => by
+        simp only [harmonicAcc, harmonicDisp, realAdd, realNeg, realMul,
+                   mul_add, cc_neg_add_rev, sub_self, ratAbs_zero]
+        exact invSucc_nonneg j⟩
+    exact realEquiv_trans hlhs
+      (realEquiv_trans (realAdd_congr (realEquiv_refl _) (realNeg_congr (realEquiv_symm hsin_term))) hrhs)
+  have hd_vel : HasUniformDeriv (harmonicVel x₀ v₀ ω t₀) (harmonicAcc x₀ v₀ ω hω t₀) a b _ :=
+    hasUniformDeriv_congr (fun _ _ _ => realEquiv_refl _) (fun t _ _ => hvel_simp t) hd_vel_raw
+  -- Uniform integer amplitude bounds `Bx, Bv, Mv` on `[a, b]`
+  let Bx := realBound x₀ + realBound (realMul v₀ (realInvPos ω hω))
+  let Bv := realBound (realMul ω x₀) + realBound v₀
+  let Bw2 := realBound (realMul ω ω)
+  let Mv := Bw2 * Bx
+  have hBx_pos : 0 < Bx :=
+    Nat.add_pos_left (realBound_pos x₀) _
+  have hBv_pos : 0 < Bv :=
+    Nat.add_pos_left (realBound_pos (realMul ω x₀)) _
+  have hbx : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (harmonicDisp x₀ v₀ ω hω t₀ t) ≤ᵣ realOfNat Bx := by
+    intro t _ _
+    have hc1 : realAbs (realMul x₀ (realCos (harmonicPhase ω t₀ t))) ≤ᵣ realOfNat (realBound x₀) :=
+      realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+        (realLe_congr (realEquiv_refl _) (realMul_one _)
+          (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+            (realAbs_le_realBound x₀) (realCos_abs_le_one _)))
+    have hs1 : realAbs (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))) ≤ᵣ
+        realOfNat (realBound (realMul v₀ (realInvPos ω hω))) :=
+      realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+        (realLe_congr (realEquiv_refl _) (realMul_one _)
+          (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+            (realAbs_le_realBound _) (realSin_abs_le_one _)))
+    exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add _ _)
+      (realLe_trans (realAbs_add_le _ _) (realAdd_le_add hc1 hs1))
+  have hbv : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (harmonicVel x₀ v₀ ω t₀ t) ≤ᵣ realOfNat Bv := by
+    intro t _ _
+    have hs1 : realAbs (realNeg (realMul (realMul ω x₀) (realSin (harmonicPhase ω t₀ t)))) ≤ᵣ
+        realOfNat (realBound (realMul ω x₀)) :=
+      cc_abs_neg_le_of_abs_le
+        (realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+          (realLe_congr (realEquiv_refl _) (realMul_one _)
+            (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+              (realAbs_le_realBound _) (realSin_abs_le_one _))))
+    have hc1 : realAbs (realMul v₀ (realCos (harmonicPhase ω t₀ t))) ≤ᵣ realOfNat (realBound v₀) :=
+      realLe_trans (realLe_of_equiv (realAbs_mul _ _))
+        (realLe_congr (realEquiv_refl _) (realMul_one _)
+          (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+            (realAbs_le_realBound v₀) (realCos_abs_le_one _)))
+    exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add _ _)
+      (realLe_trans (realAbs_add_le _ _) (realAdd_le_add hs1 hc1))
+  have hbacc : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (harmonicAcc x₀ v₀ ω hω t₀ t) ≤ᵣ realOfNat Mv := by
+    intro t hat htb
+    exact cc_abs_neg_le_of_abs_le
+      (realLe_congr (realEquiv_symm (realAbs_mul _ _)) (cc_realOfNat_mul Bw2 Bx)
+        (realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
+          (realAbs_le_realBound (realMul ω ω)) (hbx t hat htb)))
+  -- Initial conditions at `t = t₀`
+  have hp0 : harmonicPhase ω t₀ t₀ ≈ᵣ realZero :=
+    realEquiv_trans (realMul_congr (realEquiv_refl ω) (realSub_self t₀)) (realMul_zero_right ω)
+  have hinit_x : harmonicDisp x₀ v₀ ω hω t₀ t₀ ≈ᵣ x₀ :=
+    realEquiv_trans
+      (realAdd_congr
+        (realEquiv_trans (realMul_congr (realEquiv_refl x₀)
+          (realEquiv_trans (realCos_congr hp0) realCos_zero)) (realMul_one x₀))
+        (realEquiv_trans (realMul_congr (realEquiv_refl _)
+          (realEquiv_trans (realSin_congr hp0) realSin_zero)) (realMul_zero_right _)))
+      (realAdd_zero x₀)
+  have hinit_v : harmonicVel x₀ v₀ ω t₀ t₀ ≈ᵣ v₀ :=
+    realEquiv_trans
+      (realAdd_congr
+        (realEquiv_trans
+          (realNeg_congr (realEquiv_trans (realMul_congr (realEquiv_refl _)
+            (realEquiv_trans (realSin_congr hp0) realSin_zero)) (realMul_zero_right _)))
+          realNeg_zero)
+        (realEquiv_trans (realMul_congr (realEquiv_refl v₀)
+          (realEquiv_trans (realCos_congr hp0) realCos_zero)) (realMul_one v₀)))
+      (realEquiv_trans (realAdd_comm realZero v₀) (realAdd_zero v₀))
+  exact ⟨⟨_, _, Bx, Bv, Mv,
+    { hBx := hBx_pos
+      hBv := hBv_pos
+      deriv_x := hd_disp
+      deriv_v := hd_vel
+      ode_law := fun t _ _ => realEquiv_refl (harmonicAcc x₀ v₀ ω hω t₀ t)
+      bound_x := hbx
+      bound_v := hbv
+      bound_acc := hbacc }⟩,
+    hinit_x, hinit_v⟩
+
+/-- **Harmonic Oscillator Theorem 2 (Mechanical Energy Conservation via Constructive FTC)**:
+    For ANY trajectory `(x, v, acc)` satisfying `IsHarmonicOscillatorOn` on `[a, b]`,
+    `v(t)² + ω² x(t)² ≈ᵣ v(a)² + ω² x(a)²` for all `t ∈ [a, b]`. -/
+theorem harmonicOscillator_energy_conservation
+    {x v acc : CauchyReal → CauchyReal} {ω a b : CauchyReal}
+    {ωx ωv : Nat → Nat} {Bx Bv Mv : Nat}
+    (hODE : IsHarmonicOscillatorOn x v acc ω a b ωx ωv Bx Bv Mv)
+    {t : CauchyReal} (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
+    harmonicEnergy2 ω x v t ≈ᵣ harmonicEnergy2 ω x v a := by
+  obtain ⟨_, hdv2⟩ :=
+    hasUniformDeriv_sq_of_bounded hODE.deriv_v hODE.bound_v hODE.bound_acc
+  obtain ⟨_, hdx2⟩ :=
+    hasUniformDeriv_sq_of_bounded hODE.deriv_x hODE.bound_x hODE.bound_v
+  have hd_energy_raw :=
+    hasUniformDeriv_add hdv2 (hasUniformDeriv_scale (realMul ω ω) hdx2)
+  have hd_energy_zero : HasUniformDeriv
+      (harmonicEnergy2 ω x v) (fun _ => realZero) a b _ :=
+    hasUniformDeriv_congr
+      (fun _ _ _ => realEquiv_refl _)
+      (fun s has hsb => by
+        have hlaw := hODE.ode_law s has hsb
+        have h1 : realAdd (realMul (realAdd (v s) (v s)) (acc s))
+                          (realMul (realMul ω ω) (realMul (realAdd (x s) (x s)) (v s))) ≈ᵣ
+            realAdd (realMul (realAdd (v s) (v s)) (realNeg (realMul (realMul ω ω) (x s))))
+                    (realMul (realMul ω ω) (realMul (realAdd (x s) (x s)) (v s))) :=
+          realAdd_congr (realMul_congr (realEquiv_refl _) hlaw) (realEquiv_refl _)
+        have h2 : realAdd (realMul (realAdd (v s) (v s)) (realNeg (realMul (realMul ω ω) (x s))))
+                          (realMul (realMul ω ω) (realMul (realAdd (x s) (x s)) (v s))) ≈ᵣ
+            realZero :=
+          fun j => ⟨0, fun n _ => by
+            change ratAbs ((((v s).seq n + (v s).seq n) * -((ω.seq n * ω.seq n) * (x s).seq n) +
+              (ω.seq n * ω.seq n) * (((x s).seq n + (x s).seq n) * (v s).seq n)) - 0) ≤ invSucc j
+            rw [cc_ring_energy_cancel, sub_zero, ratAbs_zero]
+            exact invSucc_nonneg j⟩
+        exact realEquiv_trans h1 h2)
+      hd_energy_raw
+  exact ftc_zero_deriv_eq_left hat
+    (hasUniformDeriv_subinterval (realLe_refl a) htb hd_energy_zero)
+
+/-- Linearity of `IsHarmonicOscillatorOn` under trajectory subtraction `(x₁ - x₂, v₁ - v₂, acc₁ - acc₂)`. -/
+theorem harmonicOscillator_sub
+    {x₁ v₁ acc₁ x₂ v₂ acc₂ : CauchyReal → CauchyReal} {ω a b : CauchyReal}
+    {ωx₁ ωv₁ ωx₂ ωv₂ : Nat → Nat} {Bx₁ Bv₁ Mv₁ Bx₂ Bv₂ Mv₂ : Nat}
+    (h₁ : IsHarmonicOscillatorOn x₁ v₁ acc₁ ω a b ωx₁ ωv₁ Bx₁ Bv₁ Mv₁)
+    (h₂ : IsHarmonicOscillatorOn x₂ v₂ acc₂ ω a b ωx₂ ωv₂ Bx₂ Bv₂ Mv₂) :
+    ∃ (ωxd ωvd : Nat → Nat),
+      IsHarmonicOscillatorOn
+        (fun t => realSub (x₁ t) (x₂ t))
+        (fun t => realSub (v₁ t) (v₂ t))
+        (fun t => realSub (acc₁ t) (acc₂ t))
+        ω a b ωxd ωvd (Bx₁ + Bx₂) (Bv₁ + Bv₂) (Mv₁ + Mv₂) :=
+  ⟨_, _,
+    { hBx := Nat.add_pos_left h₁.hBx Bx₂
+      hBv := Nat.add_pos_left h₁.hBv Bv₂
+      deriv_x := hasUniformDeriv_sub h₁.deriv_x h₂.deriv_x
+      deriv_v := hasUniformDeriv_sub h₁.deriv_v h₂.deriv_v
+      ode_law := fun t hat htb =>
+        realEquiv_trans
+          (realSub_congr (h₁.ode_law t hat htb) (h₂.ode_law t hat htb))
+          (fun j => ⟨0, fun n _ => by
+            have heq : -((ω.seq n * ω.seq n) * (x₁ t).seq n) - -((ω.seq n * ω.seq n) * (x₂ t).seq n) =
+                -((ω.seq n * ω.seq n) * ((x₁ t).seq n - (x₂ t).seq n)) := by
+              rw [cc_mul_sub_expand, cc_ring_neg_sub, sub_eq_add_neg, neg_neg,
+                  add_comm (-((ω.seq n * ω.seq n) * (x₁ t).seq n)), ← sub_eq_add_neg]
+            change ratAbs ((-((ω.seq n * ω.seq n) * (x₁ t).seq n) - -((ω.seq n * ω.seq n) * (x₂ t).seq n)) -
+              (-((ω.seq n * ω.seq n) * ((x₁ t).seq n - (x₂ t).seq n)))) ≤ invSucc j
+            rw [heq, sub_self, ratAbs_zero]
+            exact invSucc_nonneg j⟩)
+      bound_x := fun t hat htb =>
+        cc_abs_sub_bound (h₁.bound_x t hat htb) (h₂.bound_x t hat htb)
+      bound_v := fun t hat htb =>
+        cc_abs_sub_bound (h₁.bound_v t hat htb) (h₂.bound_v t hat htb)
+      bound_acc := fun t hat htb =>
+        cc_abs_sub_bound (h₁.bound_acc t hat htb) (h₂.bound_acc t hat htb) }⟩
+
+/-- Zero-initial-state vanishing lemma via `harmonicOscillator_energy_conservation` + `realSq_nonneg`. -/
+theorem harmonicOscillator_zero_of_zero_init
+    {x v acc : CauchyReal → CauchyReal} {ω a b : CauchyReal}
+    {ωx ωv : Nat → Nat} {Bx Bv Mv : Nat}
+    (hω : RealPos ω)
+    (hODE : IsHarmonicOscillatorOn x v acc ω a b ωx ωv Bx Bv Mv)
+    (hx0 : x a ≈ᵣ realZero) (hv0 : v a ≈ᵣ realZero)
+    {t : CauchyReal} (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
+    x t ≈ᵣ realZero ∧ v t ≈ᵣ realZero := by
+  have hE_eq := harmonicOscillator_energy_conservation hODE hat htb
+  have hE0 : harmonicEnergy2 ω x v a ≈ᵣ realZero :=
+    realEquiv_trans
+      (realAdd_congr
+        (realEquiv_trans (realMul_congr hv0 hv0) (realMul_zero_right realZero))
+        (realEquiv_trans
+          (realMul_congr (realEquiv_refl _)
+            (realEquiv_trans (realMul_congr hx0 hx0) (realMul_zero_right realZero)))
+          (realMul_zero_right _)))
+      (realAdd_zero realZero)
+  have hEt_zero : harmonicEnergy2 ω x v t ≈ᵣ realZero := realEquiv_trans hE_eq hE0
+  have hv_nn : realZero ≤ᵣ realMul (v t) (v t) := realSq_nonneg (v t)
+  have hx_nn : realZero ≤ᵣ realMul (realMul ω ω) (realMul (x t) (x t)) :=
+    realMul_nonneg (realSq_nonneg ω) (realSq_nonneg (x t))
+  have hv2_zero := cc_add_nonneg_eq_zero_left hv_nn hx_nn hEt_zero
+  have hx2_zero := cc_add_nonneg_eq_zero_right hv_nn hx_nn hEt_zero
+  exact ⟨cc_pos_sq_mul_eq_zero_imp_zero hω hx2_zero, cc_sq_eq_zero_imp_zero hv2_zero⟩
+
+/-- **Harmonic Oscillator Theorem 3 (Constructive IVP Uniqueness without Grönwall's Inequality)**:
+    Any two solutions `(x₁, v₁)` and `(x₂, v₂)` of `x'' + ω² x ≈ᵣ 0` (`hω : RealPos ω`) on `[a, b]`
+    with `x₁(a) ≈ᵣ x₂(a)` and `v₁(a) ≈ᵣ v₂(a)` satisfy `x₁(t) ≈ᵣ x₂(t)` and `v₁(t) ≈ᵣ v₂(t)`. -/
+theorem harmonicOscillator_ivp_unique
+    {x₁ v₁ acc₁ x₂ v₂ acc₂ : CauchyReal → CauchyReal} {ω a b : CauchyReal}
+    {ωx₁ ωv₁ ωx₂ ωv₂ : Nat → Nat} {Bx₁ Bv₁ Mv₁ Bx₂ Bv₂ Mv₂ : Nat}
+    (hω : RealPos ω)
+    (h₁ : IsHarmonicOscillatorOn x₁ v₁ acc₁ ω a b ωx₁ ωv₁ Bx₁ Bv₁ Mv₁)
+    (h₂ : IsHarmonicOscillatorOn x₂ v₂ acc₂ ω a b ωx₂ ωv₂ Bx₂ Bv₂ Mv₂)
+    (hx_init : x₁ a ≈ᵣ x₂ a) (hv_init : v₁ a ≈ᵣ v₂ a)
+    {t : CauchyReal} (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
+    x₁ t ≈ᵣ x₂ t ∧ v₁ t ≈ᵣ v₂ t := by
+  obtain ⟨_, _, h_diff⟩ := harmonicOscillator_sub h₁ h₂
+  have hdx0 : realSub (x₁ a) (x₂ a) ≈ᵣ realZero := cc_sub_eq_zero_of_equiv hx_init
+  have hdv0 : realSub (v₁ a) (v₂ a) ≈ᵣ realZero := cc_sub_eq_zero_of_equiv hv_init
+  obtain ⟨hxt0, hvt0⟩ := harmonicOscillator_zero_of_zero_init hω h_diff hdx0 hdv0 hat htb
+  exact ⟨cc_sub_zero_imp_equiv hxt0, cc_sub_zero_imp_equiv hvt0⟩
+
+/-- **Harmonic Oscillator Theorem 4 (Every Solution Equals the Closed-Form Sinusoid)**:
+    Every trajectory `(x, v, acc)` solving `IsHarmonicOscillatorOn` on `[a, b]` (`hω : RealPos ω`)
+    is `≈ᵣ`-equivalent on `[a, b]` to `x(a) cos(ω(t - a)) + (v(a)/ω) sin(ω(t - a))`. -/
+theorem harmonicOscillator_eq_closedForm
+    {x v acc : CauchyReal → CauchyReal} {ω a b : CauchyReal}
+    {ωx ωv : Nat → Nat} {Bx Bv Mv : Nat}
+    (hω : RealPos ω)
+    (hODE : IsHarmonicOscillatorOn x v acc ω a b ωx ωv Bx Bv Mv)
+    {t : CauchyReal} (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
+    x t ≈ᵣ harmonicDisp (x a) (v a) ω hω a t ∧
+    v t ≈ᵣ harmonicVel (x a) (v a) ω a t := by
+  obtain ⟨⟨_, _, _, _, _, hClosed⟩, hx_init_c, hv_init_c⟩ :=
+    harmonicOscillator_closedForm_solves_ode (x a) (v a) ω hω a a b
+  exact harmonicOscillator_ivp_unique hω hODE hClosed
+    (realEquiv_symm hx_init_c) (realEquiv_symm hv_init_c) hat htb
+
 end AxiomaticCircuits

@@ -4672,6 +4672,240 @@ def realTanh_bounds (x : CauchyReal) :
   (cae_realPos_of_equivMod (cae_equivMod_of_seq_eq hc.start hseq_lo) hlo_pos,
    cae_realPos_of_equivMod (cae_equivMod_of_seq_eq hc.start hseq_hi) hhi_pos)
 
+
+private theorem cae_add_right_comm (a b c : FieldLeanRat) : (a + b) + c = (a + c) + b := by
+  rw [add_assoc, add_comm b c, ← add_assoc]
+
+private theorem cae_add_sub_cancel_left (a b : FieldLeanRat) : (a + b) - a = b := by
+  rw [sub_eq_add_neg, add_comm a b, add_assoc, add_neg_cancel, add_zero]
+
+private theorem cae_neg_add_rev (a b : FieldLeanRat) : -(a + b) = -a + -b := by
+  have h : (a + b) + (-a + -b) = 0 := by
+    rw [add_comm a b, add_assoc b a (-a + -b), ← add_assoc a (-a) (-b),
+        add_neg_cancel, zero_add, add_neg_cancel]
+  have h2 := congrArg (fun t => -(a + b) + t) h
+  dsimp only at h2
+  rw [add_zero, ← add_assoc, neg_add_cancel, zero_add] at h2
+  exact h2.symm
+
+private theorem cae_inv_one : inv (1 : FieldLeanRat) = 1 := by
+  have h : (1 : FieldLeanRat) * inv 1 = 1 :=
+    mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
+  rwa [one_mul] at h
+
+private theorem cae_le_of_eq {a b : FieldLeanRat} (h : a = b) : a ≤ b := by
+  rw [h]; exact le_refl b
+
+private theorem cae_ratAbs_fieldPow (q : FieldLeanRat) :
+    ∀ m : Nat, ratAbs (fieldPow q m) = fieldPow (ratAbs q) m
+  | 0 => by
+      change ratAbs (1 : FieldLeanRat) = 1
+      exact ratAbs_of_nonneg (le_of_lt OrderedField.zero_lt_one)
+  | m + 1 => by
+      rw [fieldPow_succ, fieldPow_succ, ratAbs_mul, cae_ratAbs_fieldPow q m]
+
+/-- Public export of `cae_monoIdx` Cauchy index schedule for `ConstructiveCalculus`. -/
+def realExpMonoIdx (x : CauchyReal) (L n : Nat) : Nat :=
+  cae_monoIdx x L n
+
+/-- Public export of `cae_deg` Taylor degree schedule for `ConstructiveCalculus`. -/
+def realExpDeg (B n : Nat) : Nat :=
+  cae_deg B n
+
+/-- Definitional sequence equation for `(realExp x).seq n`. -/
+theorem realExp_seq_eq (x : CauchyReal) (n : Nat) :
+    (realExp x).seq n =
+      ratExpLim (x.seq (realExpMonoIdx x (expLipNat (realBound x)) (2 * n + 1)))
+                (realExpDeg (realBound x) n) :=
+  rfl
+
+/-- Index growth `m ≤ realExpMonoIdx x L m` proved directly from `cae_monoIdx` recursion. -/
+theorem realExpMonoIdx_ge_self (x : CauchyReal) (L : Nat) :
+    ∀ m : Nat, m ≤ realExpMonoIdx x L m
+  | 0 => Nat.zero_le _
+  | m + 1 =>
+      Nat.le_trans
+        (Nat.succ_le_succ (realExpMonoIdx_ge_self x L m))
+        (le_natMax_left (cae_monoIdx x L m + 1) _)
+
+/-- Degree lower bounds exported from `cae_deg`. -/
+theorem realExpDeg_ge_self (B n : Nat) : n ≤ realExpDeg B n :=
+  le_natMax_right (expModulus B (2 * n + 1)) n
+
+theorem realExpDeg_ge_expModulus (B n : Nat) :
+    expModulus B (2 * n + 1) ≤ realExpDeg B n :=
+  le_natMax_left (expModulus B (2 * n + 1)) n
+
+/-- Termwise absolute-value domination for the degree-`≥ 2` Taylor tail of `expTaylor`:
+    `ratAbs ((expTaylor q (2 + d) - 1) - q) ≤ (expTaylor (ratAbs q) (2 + d) - 1) - ratAbs q`. -/
+theorem expTaylor_quad_tail_abs_le (q : FieldLeanRat) :
+    ∀ d : Nat,
+      ratAbs ((expTaylor q (2 + d) - 1) - q) ≤
+        (expTaylor (ratAbs q) (2 + d) - 1) - ratAbs q
+  | 0 => by
+      simp [expTaylor, expTerm, fieldPow, natFact, cae_add_sub_cancel_left]
+      rw [ratAbs_mul, ratAbs_mul, ratAbs_of_nonneg (le_of_lt (inv_pos (ratNatCast_pos 1)))]
+      exact le_refl _
+  | d + 1 => by
+      have ih := expTaylor_quad_tail_abs_le q d
+      have hstep_q : (expTaylor q (2 + (d + 1)) - 1) - q =
+          ((expTaylor q (2 + d) - 1) - q) + expTerm q (2 + d) := by
+        rw [Nat.add_assoc 2 d 1]
+        simp [expTaylor]
+        rw [sub_eq_add_neg, sub_eq_add_neg, cae_add_right_comm _ (-1) (expTerm q (2 + d)),
+            cae_add_right_comm _ (-q) (expTerm q (2 + d))]
+      have hstep_abs : (expTaylor (ratAbs q) (2 + (d + 1)) - 1) - ratAbs q =
+          ((expTaylor (ratAbs q) (2 + d) - 1) - ratAbs q) + expTerm (ratAbs q) (2 + d) := by
+        rw [Nat.add_assoc 2 d 1]
+        simp [expTaylor]
+        rw [sub_eq_add_neg, sub_eq_add_neg, cae_add_right_comm _ (-1) (expTerm (ratAbs q) (2 + d)),
+            cae_add_right_comm _ (-(ratAbs q)) (expTerm (ratAbs q) (2 + d))]
+      rw [hstep_q, hstep_abs]
+      have hterm : ratAbs (expTerm q (2 + d)) = expTerm (ratAbs q) (2 + d) := by
+        simp [expTerm]
+        rw [ratAbs_mul, cae_ratAbs_fieldPow,
+            ratAbs_of_nonneg (le_of_lt (inv_pos (fieldNatCast_fact_pos (2 + d))))]
+      rw [← hterm]
+      exact ord_le_trans (ratAbs_add_le _ _) (ord_add_le_add_right ih (ratAbs (expTerm q (2 + d))))
+
+/-- Pointwise non-negative lower tangent bound `1 + d ≤ᵣ realExp d` for `∀ m, 0 ≤ d.seq m`. -/
+theorem realExp_one_add_le_of_seq_nonneg (d : CauchyReal)
+    (hd : ∀ m : Nat, (0 : FieldLeanRat) ≤ d.seq m) :
+    realAdd realOne d ≤ᵣ realExp d := by
+  intro k
+  let L := expLipNat (realBound d)
+  refine ⟨natMax (d.mod (2 * k + 1)) 1, fun n hn => ?_⟩
+  have hnd : d.mod (2 * k + 1) ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn1 : 1 ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+  let idx := realExpMonoIdx d L (2 * n + 1)
+  have hidx : d.mod (2 * k + 1) ≤ idx :=
+    Nat.le_trans hnd
+      (Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n))
+        (realExpMonoIdx_ge_self d L (2 * n + 1)))
+  have hcauchy : ratAbs (d.seq n - d.seq idx) ≤ invSucc (2 * k + 1) :=
+    d.cauchy (2 * k + 1) n idx hnd hidx
+  have hdiff : d.seq n ≤ d.seq idx + invSucc (2 * k + 1) := by
+    have hle := (ratAbs_le_iff.mp hcauchy).2
+    have hadd := ord_add_le_add_right hle (d.seq idx)
+    rw [ord_sub_add_cancel, add_comm (invSucc (2 * k + 1)) (d.seq idx)] at hadd
+    exact hadd
+  have hdeg_pos : 1 ≤ cae_deg (realBound d) n :=
+    Nat.le_trans hn1 (realExpDeg_ge_self (realBound d) n)
+  have h_taylor : 1 + d.seq idx ≤ expTaylor (d.seq idx) (cae_deg (realBound d) n) := by
+    have hsub : (cae_deg (realBound d) n - 1) + 1 = cae_deg (realBound d) n :=
+      Nat.sub_add_cancel hdeg_pos
+    rw [← hsub]
+    exact expTaylor_one_add_le (hd idx) (cae_deg (realBound d) n - 1)
+  have h1 : (1 : FieldLeanRat) + d.seq n ≤ (1 + d.seq idx) + invSucc (2 * k + 1) := by
+    rw [add_assoc]
+    exact ord_add_le_add_left hdiff 1
+  have h2 : (1 + d.seq idx) + invSucc (2 * k + 1) ≤
+      (realExp d).seq n + invSucc k :=
+    ord_add_le_add h_taylor (invSucc_le_invSucc (cae_le_two_mul_succ (Nat.le_refl k)))
+  exact ord_le_trans h1 h2
+
+/-- Pointwise two-sided quadratic remainder `|realExp h - 1 - h| ≤ᵣ |h|²` for any `h : CauchyReal`
+    with `∀ m, ratAbs (h.seq m) ≤ 1`, combining `expTaylor_quad_tail_abs_le` and `expTaylor_tail_le_term`. -/
+theorem realExp_quad_rem_of_unit_abs_seq (h : CauchyReal)
+    (hh1 : ∀ m : Nat, ratAbs (h.seq m) ≤ fieldNatCast 1) :
+    realAbs (realSub (realSub (realExp h) realOne) h) ≤ᵣ
+      realMul (realAbs h) (realAbs h) := by
+  intro k
+  let L := expLipNat (realBound h)
+  refine ⟨natMax (h.mod (4 * k + 3)) 2, fun n hn => ?_⟩
+  have hnh : h.mod (4 * k + 3) ≤ n := Nat.le_trans (le_natMax_left _ _) hn
+  have hn2 : 2 ≤ n := Nat.le_trans (le_natMax_right _ _) hn
+  let idx := realExpMonoIdx h L (2 * n + 1)
+  let D := cae_deg (realBound h) n
+  have hD2 : 2 ≤ D := Nat.le_trans hn2 (realExpDeg_ge_self (realBound h) n)
+  have hsplit : 2 + (D - 2) = D := by
+    rw [Nat.add_comm]
+    exact Nat.sub_add_cancel hD2
+  have habs_dom : ratAbs ((expTaylor (h.seq idx) D - 1) - h.seq idx) ≤
+      (expTaylor (ratAbs (h.seq idx)) D - 1) - ratAbs (h.seq idx) := by
+    rw [← hsplit]
+    exact expTaylor_quad_tail_abs_le (h.seq idx) (D - 2)
+  have htail := expTaylor_tail_le_term (ratAbs_nonneg (h.seq idx)) (hh1 idx) (Nat.le_refl 2) (D - 2)
+  rw [hsplit] at htail
+  have hexp2 : expTaylor (ratAbs (h.seq idx)) 2 + expTerm (ratAbs (h.seq idx)) 2 =
+      1 + ratAbs (h.seq idx) + ratAbs (h.seq idx) * ratAbs (h.seq idx) := by
+    simp [expTaylor, expTerm, fieldPow, natFact]
+    rw [← mul_add]
+    have h2 : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
+      have hh := invSucc_add_invSucc_eq 0
+      rwa [invSucc_eq_inv 1, invSucc_eq_inv 0, ratNatCast_one, cae_inv_one] at hh
+    rw [h2, mul_one]
+  have hidx_bound : ratAbs (((realExp h).seq n - 1) - h.seq idx) ≤
+      ratAbs (h.seq idx) * ratAbs (h.seq idx) := by
+    have hle := ord_add_le_add_right htail (expTaylor (ratAbs (h.seq idx)) 2)
+    rw [ord_sub_add_cancel, add_comm (expTerm (ratAbs (h.seq idx)) 2), hexp2] at hle
+    have hsub1 := ord_sub_le_sub_of_le hle (le_refl 1)
+    rw [add_assoc (1 : FieldLeanRat), add_comm (1 : FieldLeanRat), ← add_assoc,
+        ord_add_sub_cancel_right] at hsub1
+    have hsub2 := ord_sub_le_sub_of_le hsub1 (le_refl (ratAbs (h.seq idx)))
+    rw [add_comm (ratAbs (h.seq idx) * ratAbs (h.seq idx)) (ratAbs (h.seq idx)),
+        cae_add_sub_cancel_left] at hsub2
+    exact ord_le_trans habs_dom hsub2
+  have hidx_mod : h.mod (4 * k + 3) ≤ idx :=
+    Nat.le_trans hnh
+      (Nat.le_trans (cae_le_two_mul_succ (Nat.le_refl n))
+        (realExpMonoIdx_ge_self h L (2 * n + 1)))
+  have hc : ratAbs (h.seq idx - h.seq n) ≤ invSucc (4 * k + 3) :=
+    h.cauchy (4 * k + 3) idx n hidx_mod hnh
+  have hc_abs : ratAbs (ratAbs (h.seq idx) - ratAbs (h.seq n)) ≤ invSucc (4 * k + 3) :=
+    ord_le_trans (ratAbs_sub_ratAbs_le (h.seq idx) (h.seq n)) hc
+  have h_abs1 : ratAbs (h.seq idx) - ratAbs (h.seq n) ≤ invSucc (4 * k + 3) :=
+    (ratAbs_le_iff.mp hc_abs).2
+  have h_sq_diff : ratAbs (h.seq idx) * ratAbs (h.seq idx) -
+      ratAbs (h.seq n) * ratAbs (h.seq n) ≤
+      invSucc (4 * k + 3) + invSucc (4 * k + 3) := by
+    let qi := ratAbs (h.seq idx)
+    let qn := ratAbs (h.seq n)
+    have hfactor : qi * qi - qn * qn = (qi - qn) * (qi + qn) := by
+      rw [sub_mul, mul_add, mul_add, mul_comm qn qi,
+          sub_eq_add_neg (qi * qi + qi * qn), cae_neg_add_rev, add_assoc (qi * qi),
+          ← add_assoc (qi * qn) (-(qi * qn)), add_neg_cancel, zero_add, ← sub_eq_add_neg]
+    rw [hfactor]
+    have hsum_le2 : qi + qn ≤ fieldNatCast 1 + fieldNatCast 1 := ord_add_le_add (hh1 idx) (hh1 n)
+    have hsum_nn : (0 : FieldLeanRat) ≤ qi + qn :=
+      add_nonneg (ratAbs_nonneg (h.seq idx)) (ratAbs_nonneg (h.seq n))
+    have hm1 := ord_mul_le_mul_of_nonneg_right h_abs1 hsum_nn
+    have hm2 := ord_mul_le_mul_of_nonneg_left hsum_le2 (invSucc_nonneg (4 * k + 3))
+    rw [mul_add, fieldNatCast_one, mul_one] at hm2
+    exact ord_le_trans hm1 hm2
+  have h_tri : ratAbs (((realExp h).seq n - 1) - h.seq n) ≤
+      ratAbs (((realExp h).seq n - 1) - h.seq idx) + ratAbs (h.seq idx - h.seq n) := by
+    have hsplit_lin : ((realExp h).seq n - 1) - h.seq n =
+        (((realExp h).seq n - 1) - h.seq idx) + (h.seq idx - h.seq n) := by
+      rw [sub_eq_add_neg ((realExp h).seq n - 1) (h.seq n),
+          sub_eq_add_neg ((realExp h).seq n - 1) (h.seq idx),
+          sub_eq_add_neg (h.seq idx) (h.seq n),
+          add_assoc ((realExp h).seq n - 1),
+          ← add_assoc (-(h.seq idx)) (h.seq idx) (-(h.seq n)),
+          neg_add_cancel, zero_add]
+    rw [hsplit_lin]
+    exact ratAbs_add_le _ _
+  have htot := ord_le_trans h_tri (ord_add_le_add hidx_bound hc)
+  have hsq_step : ratAbs (h.seq idx) * ratAbs (h.seq idx) + invSucc (4 * k + 3) ≤
+      ratAbs (h.seq n) * ratAbs (h.seq n) +
+        ((invSucc (4 * k + 3) + invSucc (4 * k + 3)) + invSucc (4 * k + 3)) := by
+    have hs := ord_add_le_add_right
+      (ord_add_le_add_right h_sq_diff (ratAbs (h.seq n) * ratAbs (h.seq n)))
+      (invSucc (4 * k + 3))
+    rw [ord_sub_add_cancel,
+        add_comm (invSucc (4 * k + 3) + invSucc (4 * k + 3)) (ratAbs (h.seq n) * ratAbs (h.seq n)),
+        add_assoc (ratAbs (h.seq n) * ratAbs (h.seq n))] at hs
+    exact hs
+  have h3_le_1 :
+      (invSucc (4 * k + 3) + invSucc (4 * k + 3)) + invSucc (4 * k + 3) ≤ invSucc k := by
+    have h4 := invSucc_add4_eq k
+    have hpad := ord_add_le_add_left (invSucc_nonneg (4 * k + 3))
+      ((invSucc (4 * k + 3) + invSucc (4 * k + 3)) + invSucc (4 * k + 3))
+    rw [add_zero] at hpad
+    exact ord_le_trans hpad (cae_le_of_eq h4)
+  exact ord_le_trans htot
+    (ord_le_trans hsq_step (ord_add_le_add_left h3_le_1 (ratAbs (h.seq n) * ratAbs (h.seq n))))
+
 end CauchyRealTranscendentals
 
 end AxiomaticCircuits
