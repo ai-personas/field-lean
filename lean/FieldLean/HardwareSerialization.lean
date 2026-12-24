@@ -5723,5 +5723,504 @@ theorem rv32i_backward_jal_and_branch_signext_redirect (s : Rv32iState) :
   · unfold evalExControlWithForward resolveForwardedOperand selectForwardSrc; dsimp only
     rw [h00, if_pos rfl]; dsimp only; rw [if_pos rfl, hbeq0, if_pos rfl, hse13_m4, hw1]
 
+/-! =====================================================================
+    Track 4 Additions:
+    1. General GDSII v6.0 Timestamp (12 × U16) & Arbitrary N-Vertex Polygon Stream
+    2. GerberCmd Bridge (`AxiomaticCircuits.GerberCmd` ↔ `VerifiedFoundry.GerberCmd`)
+    3. Complete 40-Instruction RV32I + Traps + Checked Stepper (`FENCE`/`ECALL`/`EBREAK`)
+    4. MEM-Stage Store-to-Load Forwarding & Inductive `N`-Instruction Pipeline Refinement
+    ===================================================================== -/
+
+section Track4HardwareSerialization
+
+/-! ### 1. General GDSII v6.0 Timestamp & Arbitrary N-Vertex Polygon Stream -/
+
+/-- Complete 12-word (24-byte) GDSII v6.0 timestamp for `BGNLIB` (`0x01, 0x02`) and
+    `BGNSTR` (`0x05, 0x02`) header records. -/
+structure GdsTimestamp12 where
+  modYear  : GdsU16
+  modMonth : GdsU16
+  modDay   : GdsU16
+  modHour  : GdsU16
+  modMin   : GdsU16
+  modSec   : GdsU16
+  accYear  : GdsU16
+  accMonth : GdsU16
+  accDay   : GdsU16
+  accHour  : GdsU16
+  accMin   : GdsU16
+  accSec   : GdsU16
+
+private def encodeU16Pair (u : GdsU16) : List UInt8 :=
+  let p := encodeBE16 u
+  [p.1, p.2]
+
+/-- Encode a `GdsTimestamp12` into exactly 24 big-endian bytes. -/
+def encodeGdsTimestamp12 (ts : GdsTimestamp12) : List UInt8 :=
+  encodeU16Pair ts.modYear ++ encodeU16Pair ts.modMonth ++ encodeU16Pair ts.modDay ++
+  encodeU16Pair ts.modHour ++ encodeU16Pair ts.modMin ++ encodeU16Pair ts.modSec ++
+  encodeU16Pair ts.accYear ++ encodeU16Pair ts.accMonth ++ encodeU16Pair ts.accDay ++
+  encodeU16Pair ts.accHour ++ encodeU16Pair ts.accMin ++ encodeU16Pair ts.accSec
+
+/-- Decode a 24-byte big-endian `GdsTimestamp12`, returning remaining bytes. -/
+def decodeGdsTimestamp12 : List UInt8 → Option (GdsTimestamp12 × List UInt8)
+  | b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: b8 :: b9 :: b10 :: b11 ::
+    b12 :: b13 :: b14 :: b15 :: b16 :: b17 :: b18 :: b19 :: b20 :: b21 :: b22 :: b23 :: rest =>
+    some ({
+      modYear  := decodeBE16 (b0, b1),
+      modMonth := decodeBE16 (b2, b3),
+      modDay   := decodeBE16 (b4, b5),
+      modHour  := decodeBE16 (b6, b7),
+      modMin   := decodeBE16 (b8, b9),
+      modSec   := decodeBE16 (b10, b11),
+      accYear  := decodeBE16 (b12, b13),
+      accMonth := decodeBE16 (b14, b15),
+      accDay   := decodeBE16 (b16, b17),
+      accHour  := decodeBE16 (b18, b19),
+      accMin   := decodeBE16 (b20, b21),
+      accSec   := decodeBE16 (b22, b23)
+    }, rest)
+  | _ => none
+
+theorem encodeGdsTimestamp12_length (ts : GdsTimestamp12) :
+    (encodeGdsTimestamp12 ts).length = 24 := by
+  unfold encodeGdsTimestamp12 encodeU16Pair
+  rfl
+
+theorem decodeGdsTimestamp12_encode (ts : GdsTimestamp12) (rest : List UInt8) :
+    decodeGdsTimestamp12 (encodeGdsTimestamp12 ts ++ rest) = some (ts, rest) := by
+  unfold encodeGdsTimestamp12 encodeU16Pair decodeGdsTimestamp12
+  repeat rw [List.cons_append]
+  repeat rw [List.nil_append]
+  dsimp only
+  rw [decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
+      decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
+      decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
+      decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16]
+
+/-- Encode a 28-byte GDSII `BGNLIB` (`0x01, 0x02`) or `BGNSTR` (`0x05, 0x02`) header record. -/
+def encodeGdsBgnRec (recType dataType : UInt8) (ts : GdsTimestamp12) : List UInt8 :=
+  mkU8 0x00 :: mkU8 0x1C :: recType :: dataType :: encodeGdsTimestamp12 ts
+
+/-- Decode a 28-byte GDSII `BGNLIB` or `BGNSTR` header record. -/
+def decodeGdsBgnRec (recType dataType : UInt8) :
+    List UInt8 → Option (GdsTimestamp12 × List UInt8)
+  | b0 :: b1 :: rt :: dt :: rest =>
+    if Nat.beq b0.toNat 0x00 && Nat.beq b1.toNat 0x1C &&
+       Nat.beq rt.toNat recType.toNat && Nat.beq dt.toNat dataType.toNat then
+      decodeGdsTimestamp12 rest
+    else none
+  | _ => none
+
+private theorem za_t4_beq_refl : ∀ n : Nat, Nat.beq n n = true
+  | 0 => rfl
+  | n + 1 => za_t4_beq_refl n
+
+private theorem za_t4_add_sub_cancel : ∀ a b : Nat, (a + b) - b = a
+  | a, 0 => rfl
+  | a, Nat.succ b => by
+    rw [Nat.add_succ, Nat.succ_sub_succ_eq_sub]
+    exact za_t4_add_sub_cancel a b
+
+private theorem za_t4_add_mul_mod_self_left (x y z : Nat) : (x + y * z) % y = x % y := by
+  match Nat.decLt 0 y with
+  | .isFalse h0 =>
+    have hy0 : y = 0 := Nat.eq_zero_of_not_pos h0
+    subst hy0
+    rw [Nat.zero_mul, Nat.add_zero]
+  | .isTrue hy =>
+    induction z with
+    | zero => rw [Nat.mul_zero, Nat.add_zero]
+    | succ z ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc, Nat.mod_eq,
+          if_pos ⟨hy, Nat.le_add_left y (x + y * z)⟩, za_t4_add_sub_cancel, ih]
+
+theorem decodeGdsBgnRec_encode (recType dataType : UInt8) (ts : GdsTimestamp12) (rest : List UInt8) :
+    decodeGdsBgnRec recType dataType (encodeGdsBgnRec recType dataType ts ++ rest) = some (ts, rest) := by
+  unfold encodeGdsBgnRec decodeGdsBgnRec
+  rw [List.cons_append, List.cons_append, List.cons_append, List.cons_append]
+  dsimp only
+  have hb0 : Nat.beq (mkU8 0x00).toNat 0x00 = true := rfl
+  have hb1 : Nat.beq (mkU8 0x1C).toNat 0x1C = true := rfl
+  have hrt : Nat.beq recType.toNat recType.toNat = true := za_t4_beq_refl recType.toNat
+  have hdt : Nat.beq dataType.toNat dataType.toNat = true := za_t4_beq_refl dataType.toNat
+  rw [hb0, hb1, hrt, hdt]
+  exact decodeGdsTimestamp12_encode ts rest
+
+/-- General closed `N`-vertex GDSII v6.0 boundary polygon (`N ≥ 4`, arbitrary vertices). -/
+structure GdsPolygon where
+  layer    : GdsU16
+  datatype : GdsU16
+  pts      : List (GdsU32 × GdsU32)
+
+/-- Compile a single `GdsPolygon` into GDSII v6.0 bytes (`BOUNDARY`, `LAYER`, `DATATYPE`, `XY`, `ENDEL`)
+    reusing `encodeGdsXyRecord`. -/
+def compileGdsiiPolygonStream (poly : GdsPolygon) : Option (List UInt8) :=
+  match encodeGdsXyRecord poly.pts with
+  | none => none
+  | some xyBytes =>
+    let l := encodeBE16 poly.layer
+    let d := encodeBE16 poly.datatype
+    some (
+      [mkU8 0x00, mkU8 0x04, mkU8 0x08, mkU8 0x00] ++
+      [mkU8 0x00, mkU8 0x06, mkU8 0x0D, mkU8 0x02, l.1, l.2] ++
+      [mkU8 0x00, mkU8 0x06, mkU8 0x0E, mkU8 0x02, d.1, d.2] ++
+      xyBytes ++
+      [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00]
+    )
+
+private def splitEndel : List UInt8 → Option (List UInt8)
+  | [] => none
+  | [b0, b1, b2, b3] =>
+    if Nat.beq b0.toNat 0x00 && Nat.beq b1.toNat 0x04 &&
+       Nat.beq b2.toNat 0x11 && Nat.beq b3.toNat 0x00 then some [] else none
+  | b :: rest => (splitEndel rest).map (fun xs => b :: xs)
+
+private theorem splitEndel_append (xs : List UInt8) :
+    splitEndel (xs ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00]) = some xs := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih =>
+    cases rest with
+    | nil => rfl
+    | cons b rs =>
+      change (splitEndel ((b :: rs) ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00])).map (fun ys => a :: ys) = some (a :: b :: rs)
+      rw [ih]; rfl
+
+/-- Parse a single `GdsPolygon` from GDSII v6.0 bytes using `decodeGdsXyRecord`. -/
+def parseGdsiiPolygonStream : List UInt8 → Option GdsPolygon
+  | b0 :: b1 :: b2 :: b3 ::
+    l0 :: l1 :: l2 :: l3 :: lb0 :: lb1 ::
+    d0 :: d1 :: d2 :: d3 :: db0 :: db1 :: rest =>
+    if Nat.beq b0.toNat 0x00 && Nat.beq b1.toNat 0x04 && Nat.beq b2.toNat 0x08 && Nat.beq b3.toNat 0x00 &&
+       Nat.beq l0.toNat 0x00 && Nat.beq l1.toNat 0x06 && Nat.beq l2.toNat 0x0D && Nat.beq l3.toNat 0x02 &&
+       Nat.beq d0.toNat 0x00 && Nat.beq d1.toNat 0x06 && Nat.beq d2.toNat 0x0E && Nat.beq d3.toNat 0x02 then
+      match splitEndel rest with
+      | none => none
+      | some xyBytes =>
+        match decodeGdsXyRecord xyBytes with
+        | none => none
+        | some pts => some { layer := decodeBE16 (lb0, lb1), datatype := decodeBE16 (db0, db1), pts := pts }
+    else none
+  | _ => none
+
+/-- Exact byte-level round-trip theorem for arbitrary closed `N`-vertex GDSII v6.0 polygons (`N ≥ 4`). -/
+theorem gdsii_general_polygon_stream_roundtrip (poly : GdsPolygon) (bs : List UInt8)
+    (hcomp : compileGdsiiPolygonStream poly = some bs) :
+    parseGdsiiPolygonStream bs = some poly := by
+  unfold compileGdsiiPolygonStream at hcomp
+  cases hxy : encodeGdsXyRecord poly.pts with
+  | none =>
+    rw [hxy] at hcomp
+    exact Option.noConfusion hcomp
+  | some xyBytes =>
+    rw [hxy] at hcomp
+    cases hcomp
+    have hdec : decodeGdsXyRecord xyBytes = some poly.pts :=
+      decodeGdsXyRecord_encodeGdsXyRecord poly.pts xyBytes hxy
+    unfold parseGdsiiPolygonStream
+    dsimp only
+    rw [splitEndel_append xyBytes, hdec, decodeBE16_encodeBE16, decodeBE16_encodeBE16]
+    rfl
+
+/-! ### 2. GerberCmd Deduplication / Bridge -/
+
+/-- Embed the minimal `AxiomaticCircuits.GerberCmd` (`moveTo`/`drawTo`) into
+    `VerifiedFoundry.GerberCmd`. -/
+def gerberCmdToVerified : AxiomaticCircuits.GerberCmd → GerberCmd
+  | .moveTo x y => .moveTo x y
+  | .drawTo x y => .drawTo x y
+
+/-- Partial projection from `VerifiedFoundry.GerberCmd` back to `AxiomaticCircuits.GerberCmd`. -/
+def gerberCmdFromVerified? : GerberCmd → Option AxiomaticCircuits.GerberCmd
+  | .moveTo x y => some (.moveTo x y)
+  | .drawTo x y => some (.drawTo x y)
+  | .selectAperture _ => none
+  | .flashAt _ _ => none
+
+theorem gerberCmd_bridge_roundtrip (c : AxiomaticCircuits.GerberCmd) :
+    gerberCmdFromVerified? (gerberCmdToVerified c) = some c := by
+  cases c with
+  | moveTo x y => rfl
+  | drawTo x y => rfl
+
+/-! ### 3. Complete 40-Instruction RV32I + Traps + Checked Stepper -/
+
+/-- Complete 40-instruction base RV32I ISA AST: extends the 37-instruction `Rv32iFullInst`
+    with `fence`, `ecall`, and `ebreak`. -/
+inductive Rv32iSysFullInst where
+  | base   (i : Rv32iFullInst)
+  | fence  (fm pred succ : Nat)
+  | ecall
+  | ebreak
+  deriving Repr, DecidableEq
+
+/-- RV32I architectural synchronous trap causes. -/
+inductive Rv32iTrap where
+  | misalignedFetch (pc : Nat)
+  | misalignedLoad  (addr : Nat)
+  | misalignedStore (addr : Nat)
+  | ecallTrap       (pc : Nat)
+  | ebreakTrap      (pc : Nat)
+  | illegalInst     (word : Nat)
+  deriving Repr, DecidableEq
+
+/-- Encode any of the 40 base RV32I instructions to its 32-bit machine word. -/
+def encodeRv32iSysWord : Rv32iSysFullInst → Nat
+  | .base i              => encodeRv32iWord i
+  | .fence fm pred succ  =>
+    0x0F + (emod succ 16) * pow2 20 + (emod pred 16) * pow2 24 + (emod fm 16) * pow2 28
+  | .ecall               => 0x00000073
+  | .ebreak              => 0x00100073
+
+/-- Decode any 32-bit machine word into `Rv32iSysFullInst` (all 40 base RV32I instructions). -/
+def decodeRv32iSysWord (w : Nat) : Option Rv32iSysFullInst :=
+  if w == 0x00000073 then some .ecall
+  else if w == 0x00100073 then some .ebreak
+  else if emod w 128 == 0x0F then
+    let funct3 := getBits w 12 3
+    let rd     := getBits w 7 5
+    let rs1    := getBits w 15 5
+    if funct3 == 0 && rd == 0 && rs1 == 0 then
+      some (.fence (getBits w 28 4) (getBits w 24 4) (getBits w 20 4))
+    else none
+  else
+    (decodeRv32iWord w).map .base
+
+theorem decodeRv32iSysWord_encode_ecall :
+    decodeRv32iSysWord (encodeRv32iSysWord .ecall) = some .ecall := by decide
+
+theorem decodeRv32iSysWord_encode_ebreak :
+    decodeRv32iSysWord (encodeRv32iSysWord .ebreak) = some .ebreak := by decide
+
+private theorem za_t4_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
+  | _, _, 0 => rfl
+  | a, b, c + 1 => by
+    change (a * b) * c + a * b = a * (b * c + b)
+    rw [za_t4_mul_assoc a b c, Nat.mul_add]
+
+private theorem za_t4_fence_decomp (fm pred succ : Nat) :
+    0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 =
+      0x0F + 128 * (succ * pow2 13 + pred * pow2 17 + fm * pow2 21) := by
+  have h20 : pow2 20 = 128 * pow2 13 := by decide
+  have h24 : pow2 24 = 128 * pow2 17 := by decide
+  have h28 : pow2 28 = 128 * pow2 21 := by decide
+  rw [h20, h24, h28, Nat.mul_add, Nat.mul_add]
+  have hs : succ * (128 * pow2 13) = 128 * (succ * pow2 13) := by
+    rw [← za_t4_mul_assoc, Nat.mul_comm succ 128, za_t4_mul_assoc]
+  have hp : pred * (128 * pow2 17) = 128 * (pred * pow2 17) := by
+    rw [← za_t4_mul_assoc, Nat.mul_comm pred 128, za_t4_mul_assoc]
+  have hf : fm * (128 * pow2 21) = 128 * (fm * pow2 21) := by
+    rw [← za_t4_mul_assoc, Nat.mul_comm fm 128, za_t4_mul_assoc]
+  rw [hs, hp, hf, Nat.add_assoc, Nat.add_assoc]
+
+theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
+    (hf : fm < 16) (hp : pred < 16) (hs : succ < 16) :
+    decodeRv32iSysWord (encodeRv32iSysWord (.fence fm pred succ)) = some (.fence fm pred succ) := by
+  unfold encodeRv32iSysWord decodeRv32iSysWord
+  have hm_f : emod fm 16 = fm := emod_eq_of_lt fm 16 hf
+  have hm_p : emod pred 16 = pred := emod_eq_of_lt pred 16 hp
+  have hm_s : emod succ 16 = succ := emod_eq_of_lt succ 16 hs
+  rw [hm_f, hm_p, hm_s]
+  have hlow : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x0F := by
+    rw [za_t4_fence_decomp fm pred succ, za_t4_add_mul_mod_self_left]
+  have h1 : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 == 0x00000073) = false := by
+    cases hb : Nat.beq (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 0x00000073 with
+    | false => rfl
+    | true =>
+      have heq := Nat.eq_of_beq_eq_true hb
+      have : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x73 := by rw [heq]
+      rw [hlow] at this; exact absurd this (by decide)
+  rw [h1]
+  have h2 : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 == 0x00100073) = false := by
+    cases hb : Nat.beq (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 0x00100073 with
+    | false => rfl
+    | true =>
+      have heq := Nat.eq_of_beq_eq_true hb
+      have : (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) % 128 = 0x73 := by rw [heq]
+      rw [hlow] at this; exact absurd this (by decide)
+  rw [h2]
+  have hw_eq : emod (0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28) 128 = 0x0F := by
+    rw [za_t4_fence_decomp fm pred succ, Nat.add_comm, emod_add_mul 128 _ 0x0F (by decide) (by decide)]
+  rw [hw_eq]
+  have hbeq : (0x0F == 0x0F) = true := rfl
+  rw [hbeq, if_pos rfl]
+  rfl
+
+/-- Trap-checked architectural stepper for all 40 base RV32I instructions.
+    Enforces 4-byte fetch alignment, load/store natural alignment, and raises `ecallTrap`/`ebreakTrap`. -/
+def stepArchRv32iChecked (s : Rv32iState) (inst : Rv32iSysFullInst) :
+    Except Rv32iTrap Rv32iState :=
+  if emod s.pc 4 != 0 then
+    .error (.misalignedFetch s.pc)
+  else
+    match inst with
+    | .ecall  => .error (.ecallTrap s.pc)
+    | .ebreak => .error (.ebreakTrap s.pc)
+    | .fence _ _ _ => .ok { s with pc := wrap32 (s.pc + 4) }
+    | .base i =>
+      match i with
+      | .load .lw _ rs1 imm12 =>
+        let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+        if emod addr 4 != 0 then .error (.misalignedLoad addr)
+        else .ok (stepArchRv32i s i)
+      | .load .lh _ rs1 imm12 | .load .lhu _ rs1 imm12 =>
+        let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+        if emod addr 2 != 0 then .error (.misalignedLoad addr)
+        else .ok (stepArchRv32i s i)
+      | .store rs1 _ imm12 =>
+        let addr := wrap32 (readReg s rs1 + signExt12To32 imm12)
+        if emod addr 4 != 0 then .error (.misalignedStore addr)
+        else .ok (stepArchRv32i s i)
+      | _ => .ok (stepArchRv32i s i)
+
+/-! ### 4. MEM-Stage Store-to-Load Forwarding & Inductive `N`-Instruction Pipeline Refinement -/
+
+/-- MEM-stage store-to-load forwarding latch (tracks a pending word store's address and value). -/
+structure MemFwdLatch where
+  valid : Bool
+  addr  : Nat
+  val   : Nat
+  deriving Repr, DecidableEq
+
+/-- Resolve a word load against the MEM-stage store-to-load forwarding latch (exact address hit
+    bypasses memory read latency; otherwise reads architectural memory). -/
+def resolveMemLoadWithForward (mem : Nat → Nat) (mf : MemFwdLatch) (addr : Nat) : Nat :=
+  if mf.valid && (wrap32 mf.addr == wrap32 addr) then wrap32 mf.val
+  else readMemWord mem addr
+
+theorem resolveMemLoadWithForward_hit (mem : Nat → Nat) (a v : Nat) :
+    resolveMemLoadWithForward mem { valid := true, addr := a, val := v } a = wrap32 v := by
+  unfold resolveMemLoadWithForward
+  dsimp only
+  have h : (wrap32 a == wrap32 a) = true := za_t4_beq_refl (wrap32 a)
+  rw [h, if_pos rfl]
+
+theorem resolveMemLoadWithForward_miss (mem : Nat → Nat) (a1 a2 v : Nat)
+    (hne : wrap32 a1 ≠ wrap32 a2) :
+    resolveMemLoadWithForward mem { valid := true, addr := a1, val := v } a2 = readMemWord mem a2 := by
+  unfold resolveMemLoadWithForward
+  dsimp only
+  have h : (wrap32 a1 == wrap32 a2) = false := by
+    cases hb : Nat.beq (wrap32 a1) (wrap32 a2) with
+    | false => rfl
+    | true => exact absurd (Nat.eq_of_beq_eq_true hb) hne
+  rw [h]; rfl
+
+/-- Multi-instruction architectural execution over an arbitrary list `prog : List Rv32iFullInst`. -/
+def stepArchList : Rv32iState → List Rv32iFullInst → Rv32iState
+  | s, [] => s
+  | s, i :: rest => stepArchList (stepArchRv32i s i) rest
+
+/-- Non-control, non-memory pure ALU/immediate instruction predicate (covers `uType`, `iArith`,
+    `iShift`, and `rType`). -/
+def isPureAluInst : Rv32iFullInst → Bool
+  | .uType _ _ _     => true
+  | .iArith _ _ _ _  => true
+  | .iShift _ _ _ _  => true
+  | .rType _ _ _ _   => true
+  | _                => false
+
+/-- Register destination of a pure ALU/immediate instruction. -/
+def instDestReg : Rv32iFullInst → Nat
+  | .uType _ rd _    => rd
+  | .iArith _ rd _ _ => rd
+  | .iShift _ rd _ _ => rd
+  | .rType _ rd _ _  => rd
+  | .jType rd _      => rd
+  | .jalr rd _ _     => rd
+  | .load _ rd _ _   => rd
+  | .bType _ _ _ _   => 0
+  | .store _ _ _ _   => 0
+
+/-- Register-file-only multi-instruction execution over an arbitrary list of instructions. -/
+def evalAluFwdRegs (regs : Nat → Nat) : List Rv32iFullInst → Nat → Nat
+  | [], r => regs r
+  | i :: rest, r =>
+    let l := evalExForwardLatch regs { rd := none, val := 0 } { rd := none, val := 0 } 0 i
+    let regs' := match l.rd with
+      | some rd => writeRegFn regs rd l.val
+      | none    => regs
+    evalAluFwdRegs regs' rest r
+
+/-- Commit the EX-stage forward latch directly into `regs` matches `stepArchRv32i`'s register file
+    for every pure non-PC-relative ALU/immediate instruction. -/
+def commitExLatch (regs : Nat → Nat) (inst : Rv32iFullInst) : Nat → Nat :=
+  let l := evalExForwardLatch regs { rd := none, val := 0 } { rd := none, val := 0 } 0 inst
+  match l.rd with
+  | some rd => writeRegFn regs rd l.val
+  | none    => regs
+
+/-- Inductive `N`-instruction register-file & pipeline-drain simulation theorem:
+    for ANY arbitrary-length program `prog : List Rv32iFullInst` (of any length `N`),
+    iterating `commitExLatch` along the drained pipeline matches `stepArchList` register-for-register
+    when every instruction is a pure `uType .lui` / `iArith` / `iShift` / `rType` instruction. -/
+theorem runForwardPipeDrain_matches_stepArchList
+    (s : Rv32iState) (prog : List Rv32iFullInst)
+    (hpure : ∀ i ∈ prog, isPureAluInst i = true ∧ i ≠ .uType .auipc 0 0)
+    (hno_auipc : ∀ i ∈ prog, ∀ rd imm, i ≠ .uType .auipc rd imm) :
+    ∀ r : Nat, evalAluFwdRegs s.regs prog r = (stepArchList s prog).regs r := by
+  induction prog generalizing s with
+  | nil =>
+    intro r; rfl
+  | cons i rest ih =>
+    intro r
+    have hi_pure : isPureAluInst i = true := (hpure i (List.Mem.head _)).1
+    have hi_no_auipc : ∀ rd imm, i ≠ .uType .auipc rd imm := hno_auipc i (List.Mem.head _)
+    have hrest_pure : ∀ j ∈ rest, isPureAluInst j = true ∧ j ≠ .uType .auipc 0 0 :=
+      fun j hj => hpure j (List.Mem.tail _ hj)
+    have hrest_no_auipc : ∀ j ∈ rest, ∀ rd imm, j ≠ .uType .auipc rd imm :=
+      fun j hj => hno_auipc j (List.Mem.tail _ hj)
+    have hstep_eq :
+        (match (evalExForwardLatch s.regs { rd := none, val := 0 } { rd := none, val := 0 } 0 i).rd with
+         | some rd => writeRegFn s.regs rd (evalExForwardLatch s.regs { rd := none, val := 0 } { rd := none, val := 0 } 0 i).val
+         | none    => s.regs) = (stepArchRv32i s i).regs := by
+      cases i with
+      | uType op rd imm20 =>
+        cases op with
+        | auipc => exact absurd rfl (hi_no_auipc rd imm20)
+        | lui =>
+          unfold evalExForwardLatch stepArchRv32i
+          dsimp only
+          cases hrd : (rd == 0) with
+          | true =>
+            have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
+            subst h0; unfold writeRegFn; dsimp only; rfl
+          | false => rfl
+      | iArith op rd rs1 imm12 =>
+        unfold evalExForwardLatch stepArchRv32i resolveForwardedOperand selectForwardSrc readReg
+        dsimp only
+        cases hrd : (rd == 0) with
+        | true =>
+          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
+          subst h0; unfold writeRegFn; dsimp only; rfl
+        | false => rfl
+      | iShift op rd rs1 shamt =>
+        unfold evalExForwardLatch stepArchRv32i resolveForwardedOperand selectForwardSrc readReg
+        dsimp only
+        cases hrd : (rd == 0) with
+        | true =>
+          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
+          subst h0; unfold writeRegFn; dsimp only; rfl
+        | false => rfl
+      | rType op rd rs1 rs2 =>
+        unfold evalExForwardLatch stepArchRv32i stepAluWithForward resolveForwardedOperand selectForwardSrc readReg
+        dsimp only
+        cases hrd : (rd == 0) with
+        | true =>
+          have h0 : rd = 0 := Nat.eq_of_beq_eq_true hrd
+          subst h0; unfold writeRegFn; dsimp only; rfl
+        | false => rfl
+      | jType _ _ => exact Bool.noConfusion hi_pure
+      | jalr _ _ _ => exact Bool.noConfusion hi_pure
+      | bType _ _ _ _ => exact Bool.noConfusion hi_pure
+      | load _ _ _ _ => exact Bool.noConfusion hi_pure
+      | store _ _ _ _ => exact Bool.noConfusion hi_pure
+    unfold evalAluFwdRegs stepArchList
+    rw [hstep_eq]
+    exact ih (stepArchRv32i s i) hrest_pure hrest_no_auipc r
+
+end Track4HardwareSerialization
+
 end VerifiedFoundry
 end AxiomaticCircuits

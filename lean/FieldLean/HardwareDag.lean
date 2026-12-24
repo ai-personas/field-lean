@@ -1,4 +1,5 @@
 import FieldLean.Frontier.M189
+import FieldLean.RationalModel
 
 set_option autoImplicit false
 
@@ -1478,6 +1479,1010 @@ theorem verified_single_sku_to_drc_layout_and_sta_pipeline
     (m188_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
       spec T_clk t_launch t_capture t_cq t_comb h_valid h_period_spec
   exact ⟨ast, hcomp, hbom_pos, heval, hW_pos, h_drc.2.1, ⟨h_skew_spec ▸ hΔ, h_setup⟩⟩
+
+/-! =====================================================================
+    Track 4 Additions:
+    1. Executable Bellman-Ford Clock-Period Feasibility Solver & Soundness
+    2. Multi-Stage Cauer Continued-Fraction Ladder Synthesizer & Soundness
+    3. Continuous Rational E12 Decade Coverage (sharp 1/9 + gap witness)
+    ===================================================================== -/
+
+section Track4HardwareDag
+
+/-! ### 1. Executable Bellman-Ford Clock-Period Feasibility Solver -/
+
+/-- Directed timing edge for executable Bellman-Ford longest-path arrival computation. -/
+structure BfEdge where
+  src : Nat
+  dst : Nat
+  weight : Int
+  deriving DecidableEq, Repr
+
+/-- Point update on an arrival-potential map `Nat → Int`. -/
+def bfUpdate (arr : Nat → Int) (u : Nat) (val : Int) : Nat → Int :=
+  fun x => if x = u then val else arr x
+
+/-- Single relaxation pass over a list of `BfEdge` edges.
+    Returns `(arr', changed)` where `changed = true` iff at least one vertex arrival increased. -/
+def bellmanFordRelaxPass : List BfEdge → (Nat → Int) → Bool → (Nat → Int) × Bool
+  | [], arr, changed => (arr, changed)
+  | e :: rest, arr, changed =>
+    let cand := arr e.src + e.weight
+    if arr e.dst < cand then
+      bellmanFordRelaxPass rest (bfUpdate arr e.dst cand) true
+    else
+      bellmanFordRelaxPass rest arr changed
+
+/-- Run up to `k` relaxation passes, stopping early as soon as a pass produces zero updates. -/
+def bellmanFordIter : Nat → List BfEdge → (Nat → Int) → Nat → Int
+  | 0, _, arr => arr
+  | k + 1, edges, arr =>
+    let res := bellmanFordRelaxPass edges arr false
+    if res.2 then bellmanFordIter k edges res.1 else res.1
+
+/-- Check `0 ≤ arr v` for all `v < n`. -/
+def bfCheckLowerBound : Nat → (Nat → Int) → Bool
+  | 0, _ => true
+  | n + 1, arr =>
+    if (0 : Int) ≤ arr n then bfCheckLowerBound n arr else false
+
+/-- Check `arr v ≤ tClk` for all `v < n`. -/
+def bfCheckUpperBound : Nat → (Nat → Int) → Int → Bool
+  | 0, _, _ => true
+  | n + 1, arr, tClk =>
+    if arr n ≤ tClk then bfCheckUpperBound n arr tClk else false
+
+/-- Executable Bellman-Ford clock-period feasibility solver.
+    Computes `arr : Nat → Int` from `edges`, checks that an extra relaxation pass makes
+    zero updates (certifying no positive-delay / negative-weight cycle), and verifies
+    `0 ≤ arr v ≤ tClk` for all `v < numV`. -/
+def solveBellmanFordClockFeasible (numV : Nat) (edges : List BfEdge) (tClk : Int) :
+    Option (Nat → Int) :=
+  let arr0 : Nat → Int := fun _ => 0
+  let arr := bellmanFordIter numV edges arr0
+  let finalPass := bellmanFordRelaxPass edges arr false
+  if !finalPass.2 && bfCheckLowerBound numV arr && bfCheckUpperBound numV arr tClk then
+    some arr
+  else
+    none
+
+private theorem za_int_le_of_not_lt {a b : Int} (h : ¬(a < b)) : b ≤ a := by
+  change Int.NonNeg (a - b)
+  change ¬Int.NonNeg (b - (a + 1)) at h
+  cases hd : a - b with
+  | ofNat n => exact Int.NonNeg.mk n
+  | negSucc k =>
+    exfalso
+    apply h
+    have hneg : -(a - b) = Int.ofNat (k + 1) := by rw [hd]; rfl
+    have hsub : b - (a + 1) = -(a - b) + (-1) := by
+      rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, za_int_neg_add, za_int_neg_add, za_int_neg_neg,
+          ← za_int_add_assoc, za_int_add_comm b (-a)]
+    have hstep : Int.ofNat (k + 1) + (-1) = Int.ofNat k := by
+      change Int.subNatNat (k + 1) 1 = Int.ofNat k
+      unfold Int.subNatNat
+      rw [za_nat_sub_eq_zero_of_le (Nat.succ_le_succ (Nat.zero_le k))]
+      rfl
+    rw [hsub, hneg, hstep]
+    exact Int.NonNeg.mk k
+
+private theorem bellmanFordRelaxPass_true_stays_true (edges : List BfEdge) (arr : Nat → Int) :
+    (bellmanFordRelaxPass edges arr true).2 = true := by
+  induction edges generalizing arr with
+  | nil => rfl
+  | cons e rest ih =>
+    unfold bellmanFordRelaxPass
+    dsimp only
+    match h : decide (arr e.dst < arr e.src + e.weight) with
+    | true =>
+      have hlt : arr e.dst < arr e.src + e.weight := of_decide_eq_true h
+      rw [if_pos hlt]
+      exact ih _
+    | false =>
+      have hnlt : ¬(arr e.dst < arr e.src + e.weight) := of_decide_eq_false h
+      rw [if_neg hnlt]
+      exact ih _
+
+private theorem bellmanFordRelaxPass_unchanged_sound (edges : List BfEdge) (arr : Nat → Int) :
+    (bellmanFordRelaxPass edges arr false).2 = false →
+    (bellmanFordRelaxPass edges arr false).1 = arr ∧
+    ∀ e ∈ edges, arr e.src + e.weight ≤ arr e.dst := by
+  induction edges generalizing arr with
+  | nil =>
+    intro _
+    exact ⟨rfl, fun _ h => nomatch h⟩
+  | cons e rest ih =>
+    intro hchg
+    unfold bellmanFordRelaxPass at hchg ⊢
+    dsimp only at hchg ⊢
+    match h : decide (arr e.dst < arr e.src + e.weight) with
+    | true =>
+      have hlt : arr e.dst < arr e.src + e.weight := of_decide_eq_true h
+      rw [if_pos hlt] at hchg
+      have ht := bellmanFordRelaxPass_true_stays_true rest (bfUpdate arr e.dst (arr e.src + e.weight))
+      rw [ht] at hchg
+      exact Bool.noConfusion hchg
+    | false =>
+      have hnlt : ¬(arr e.dst < arr e.src + e.weight) := of_decide_eq_false h
+      rw [if_neg hnlt] at hchg ⊢
+      obtain ⟨heq, hall⟩ := ih arr hchg
+      refine ⟨heq, ?_⟩
+      intro e' hmem
+      cases hmem with
+      | head => exact za_int_le_of_not_lt hnlt
+      | tail _ hrest => exact hall e' hrest
+
+private theorem bfCheckLowerBound_sound (n : Nat) (arr : Nat → Int)
+    (h : bfCheckLowerBound n arr = true) :
+    ∀ v : Nat, v < n → (0 : Int) ≤ arr v := by
+  induction n with
+  | zero => intro v hv; exact absurd hv (Nat.not_lt_zero v)
+  | succ k ih =>
+    unfold bfCheckLowerBound at h
+    match hd : decide ((0 : Int) ≤ arr k) with
+    | true =>
+      have hle : (0 : Int) ≤ arr k := of_decide_eq_true hd
+      rw [if_pos hle] at h
+      intro v hv
+      cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hv) with
+      | inl hlt => exact ih h v hlt
+      | inr heq => rw [heq]; exact hle
+    | false =>
+      have hnle : ¬((0 : Int) ≤ arr k) := of_decide_eq_false hd
+      rw [if_neg hnle] at h
+      exact Bool.noConfusion h
+
+private theorem bfCheckUpperBound_sound (n : Nat) (arr : Nat → Int) (tClk : Int)
+    (h : bfCheckUpperBound n arr tClk = true) :
+    ∀ v : Nat, v < n → arr v ≤ tClk := by
+  induction n with
+  | zero => intro v hv; exact absurd hv (Nat.not_lt_zero v)
+  | succ k ih =>
+    unfold bfCheckUpperBound at h
+    match hd : decide (arr k ≤ tClk) with
+    | true =>
+      have hle : arr k ≤ tClk := of_decide_eq_true hd
+      rw [if_pos hle] at h
+      intro v hv
+      cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hv) with
+      | inl hlt => exact ih h v hlt
+      | inr heq => rw [heq]; exact hle
+    | false =>
+      have hnle : ¬(arr k ≤ tClk) := of_decide_eq_false hd
+      rw [if_neg hnle] at h
+      exact Bool.noConfusion h
+
+/-- Soundness of the executable Bellman-Ford solver:
+    whenever `solveBellmanFordClockFeasible numV edges tClk = some arr`, every vertex
+    satisfies `0 ≤ arr v ≤ tClk` and every edge satisfies `arr e.src + e.weight ≤ arr e.dst`. -/
+theorem solveBellmanFordClockFeasible_sound (numV : Nat) (edges : List BfEdge) (tClk : Int)
+    (arr : Nat → Int) (h : solveBellmanFordClockFeasible numV edges tClk = some arr) :
+    (∀ v : Nat, v < numV → (0 : Int) ≤ arr v ∧ arr v ≤ tClk) ∧
+    (∀ e ∈ edges, arr e.src + e.weight ≤ arr e.dst) := by
+  unfold solveBellmanFordClockFeasible at h
+  dsimp only at h
+  cases hchg : (bellmanFordRelaxPass edges (bellmanFordIter numV edges (fun _ => 0)) false).2 with
+  | true =>
+    rw [hchg] at h
+    exact Option.noConfusion h
+  | false =>
+    rw [hchg] at h
+    cases hlo : bfCheckLowerBound numV (bellmanFordIter numV edges (fun _ => 0)) with
+    | false =>
+      rw [hlo] at h
+      exact Option.noConfusion h
+    | true =>
+      rw [hlo] at h
+      cases hhi : bfCheckUpperBound numV (bellmanFordIter numV edges (fun _ => 0)) tClk with
+      | false =>
+        rw [hhi] at h
+        exact Option.noConfusion h
+      | true =>
+        rw [hhi] at h
+        cases h
+        refine ⟨fun v hv => ⟨bfCheckLowerBound_sound numV _ hlo v hv,
+                             bfCheckUpperBound_sound numV _ tClk hhi v hv⟩,
+                (bellmanFordRelaxPass_unchanged_sound edges _ hchg).2⟩
+
+/-- Direct bridge from `solveBellmanFordClockFeasible` to `IsClockPeriodFeasible` on any
+    `SeqGraph F V E` whose zero-register edges appear in `edges` with matching integer delays. -/
+theorem solveBellmanFordSeqGraph_certifies_feasible
+    {F : Type u} [OrderedField F] {V E : Nat}
+    (G : SeqGraph F V E) (r : Fin V → Int) (T_clk : F)
+    (edges : List BfEdge) (tClkInt : Int) (arrInt : Nat → Int) (arr : Fin V → F)
+    (h_solve : solveBellmanFordClockFeasible V edges tClkInt = some arrInt)
+    (h_reg : ∀ e : Fin E, r (G.src e) - r (G.dst e) ≤ G.regWeight e)
+    (h_lift_lo : ∀ v : Fin V, (0 : Int) ≤ arrInt v.val → (0 : F) ≤ arr v)
+    (h_lift_hi : ∀ v : Fin V, arrInt v.val ≤ tClkInt → arr v ≤ T_clk)
+    (h_mem : ∀ e : Fin E, retimedWeight G r e = 0 →
+      ∃ be ∈ edges, be.src = (G.src e).val ∧ be.dst = (G.dst e).val ∧
+        (arrInt be.src + be.weight ≤ arrInt be.dst → arr (G.src e) + G.combDelay e ≤ arr (G.dst e))) :
+    IsClockPeriodFeasible G r T_clk := by
+  obtain ⟨hbounds, hall⟩ := solveBellmanFordClockFeasible_sound V edges tClkInt arrInt h_solve
+  apply retiming_bellman_ford_arrival_certifies_clock_period_feasible G r T_clk arr h_reg
+  · intro w
+    exact ⟨h_lift_lo w (hbounds w.val w.isLt).1, h_lift_hi w (hbounds w.val w.isLt).2⟩
+  · intro e he0
+    obtain ⟨be, hbe, _, _, hlift⟩ := h_mem e he0
+    exact hlift (hall be hbe)
+
+/-- Sanity witness: 3-node DAG with critical path `3 + 4 = 7` is feasible for `T_clk = 7`. -/
+def sampleBfDag : List BfEdge := [⟨0, 1, 3⟩, ⟨1, 2, 4⟩, ⟨0, 2, 5⟩]
+theorem sampleBfDag_feasible :
+    (solveBellmanFordClockFeasible 3 sampleBfDag 7).isSome = true := by decide
+
+/-- Sanity witness: 2-node positive-delay zero-register cycle is rejected (`none`). -/
+def sampleBfPosCycle : List BfEdge := [⟨0, 1, 2⟩, ⟨1, 0, 1⟩]
+theorem sampleBfPosCycle_infeasible :
+    (solveBellmanFordClockFeasible 2 sampleBfPosCycle 10).isNone = true := by decide
+
+/-! ### 2. Multi-Stage Cauer Continued-Fraction Ladder Synthesizer -/
+
+/-- Recursive Cauer continued-fraction ladder topology:
+    - `load r`: terminating load impedance `r`
+    - `seriesShunt rSer gSh rest`: series impedance `rSer` followed by shunt admittance `gSh`
+      in parallel with `rest`, yielding `Z = rSer + (gSh + Z(rest)⁻¹)⁻¹`. -/
+inductive CauerLadder (F : Type _) where
+  | load : F → CauerLadder F
+  | seriesShunt : F → F → CauerLadder F → CauerLadder F
+
+/-- Exact rational impedance evaluation of a `CauerLadder FieldLeanRat`. -/
+def evalCauerImpedanceRat : CauerLadder FieldLeanRat → FieldLeanRat
+  | .load r => r
+  | .seriesShunt rSer gSh rest =>
+    FieldLeanRat.add rSer
+      (FieldLeanRat.inv (FieldLeanRat.add gSh (FieldLeanRat.inv (evalCauerImpedanceRat rest))))
+
+/-- Exact rational admittance evaluation `Y = Z⁻¹` of a `CauerLadder FieldLeanRat`. -/
+def evalCauerAdmittanceRat (l : CauerLadder FieldLeanRat) : FieldLeanRat :=
+  FieldLeanRat.inv (evalCauerImpedanceRat l)
+
+/-- Parametric impedance evaluation over any `OrderedField F`. -/
+def evalCauerImpedance {F : Type u} [OrderedField F] : CauerLadder F → F
+  | .load r => r
+  | .seriesShunt rSer gSh rest =>
+    rSer + (1 / (gSh + (1 / evalCauerImpedance rest)))
+
+/-- Parametric admittance evaluation over any `OrderedField F`. -/
+def evalCauerAdmittance {F : Type u} [OrderedField F] (l : CauerLadder F) : F :=
+  1 / evalCauerImpedance l
+
+/-- Pure Euclidean continued-fraction Cauer ladder synthesizer for `p / q` (`q > 0`).
+    Produces a finite `CauerLadder FieldLeanRat` with exact non-negative series/shunt stages
+    and a strictly positive terminating load. -/
+def synthesizeEuclideanCauer : Nat → Nat → Nat → CauerLadder FieldLeanRat
+  | 0, p, q =>
+    if hq : 0 < q then .load (FieldLeanRat.mkRat (Int.ofNat p) q hq)
+    else .load FieldLeanRat.zero
+  | fuel + 1, p, q =>
+    if _hq : 0 < q then
+      let a0 := p / q
+      let r1 := p % q
+      if _hr1 : 0 < r1 then
+        let a1 := q / r1
+        let r2 := q % r1
+        if _hr2 : 0 < r2 then
+          .seriesShunt (FieldLeanRat.mkRat (Int.ofNat a0) 1 (Nat.succ_pos 0))
+                       (FieldLeanRat.mkRat (Int.ofNat a1) 1 (Nat.succ_pos 0))
+                       (synthesizeEuclideanCauer fuel r1 r2)
+        else
+          .seriesShunt (FieldLeanRat.mkRat (Int.ofNat a0) 1 (Nat.succ_pos 0))
+                       (FieldLeanRat.mkRat (Int.ofNat (a1 - 1)) 1 (Nat.succ_pos 0))
+                       (.load FieldLeanRat.one)
+      else
+        .load (FieldLeanRat.mkRat (Int.ofNat a0) 1 (Nat.succ_pos 0))
+    else
+      .load FieldLeanRat.zero
+
+/-! Zero-axiom local helpers for Cauer & E12 proofs -/
+private theorem za_t4_zero_sub : ∀ n : Nat, 0 - n = 0
+  | 0 => rfl
+  | n + 1 => by change Nat.pred (0 - n) = 0; rw [za_t4_zero_sub n]; rfl
+
+private theorem za_t4_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
+  rw [Nat.mul_comm (a + b) c, Nat.mul_add, Nat.mul_comm c a, Nat.mul_comm c b]
+
+private theorem za_t4_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
+  | _, _, 0 => rfl
+  | a, b, c + 1 => by
+    change (a * b) * c + a * b = a * (b * c + b)
+    rw [za_t4_mul_assoc a b c, Nat.mul_add]
+
+private theorem za_t4_mul_sub_right (a b c : Nat) : (a - b) * c = a * c - b * c := by
+  induction c with
+  | zero => rfl
+  | succ c ih =>
+    change (a - b) * c + (a - b) = (a * c + a) - (b * c + b)
+    rw [ih]
+    match Nat.decLe b a with
+    | .isTrue hba =>
+      have hbcac : b * c ≤ a * c := Nat.mul_le_mul_right c hba
+      have hsum : (a * c - b * c) + (a - b) + (b * c + b) = a * c + a := by
+        rw [Nat.add_assoc (a * c - b * c) (a - b) (b * c + b),
+            Nat.add_comm (a - b) (b * c + b),
+            Nat.add_assoc (b * c) b (a - b),
+            ← Nat.add_assoc (a * c - b * c) (b * c) (b + (a - b)),
+            Nat.add_comm b (a - b),
+            za_nat_sub_add_cancel hbcac,
+            za_nat_sub_add_cancel hba]
+      rw [← hsum, za_nat_add_sub_cancel]
+    | .isFalse hnba =>
+      have hab : a ≤ b := Nat.le_of_lt (Nat.lt_of_not_ge hnba)
+      have hacbc : a * c ≤ b * c := Nat.mul_le_mul_right c hab
+      rw [za_nat_sub_eq_zero_of_le hacbc, za_nat_sub_eq_zero_of_le hab]
+      have hle : a * c + a ≤ b * c + b :=
+        Nat.le_trans (Nat.add_le_add_right hacbc a) (by
+          rw [Nat.add_comm (b * c) a, Nat.add_comm (b * c) b]
+          exact Nat.add_le_add_right hab (b * c))
+      exact (za_nat_sub_eq_zero_of_le hle).symm
+
+private theorem za_t4_mul_sub_left (a b c : Nat) : a * (b - c) = a * b - a * c := by
+  rw [Nat.mul_comm a (b - c), za_t4_mul_sub_right, Nat.mul_comm b a, Nat.mul_comm c a]
+
+private theorem za_t4_div_add_mod (m n : Nat) : n * (m / n) + m % n = m := by
+  match Nat.decLt 0 n with
+  | .isFalse h0 =>
+    have hn0 : n = 0 := Nat.eq_zero_of_not_pos h0
+    subst hn0
+    rw [Nat.zero_mul, Nat.zero_add, Nat.mod_zero]
+  | .isTrue hn =>
+    have haux : ∀ k x : Nat, x ≤ k → n * (x / n) + x % n = x := by
+      intro k
+      induction k with
+      | zero =>
+        intro x hx
+        have hx0 : x = 0 := Nat.eq_zero_of_le_zero hx
+        subst hx0
+        rw [Nat.div_eq_of_lt hn, Nat.mod_eq_of_lt hn, Nat.mul_zero, Nat.zero_add]
+      | succ k ih =>
+        intro x hx
+        match Nat.decLe n x with
+        | .isFalse hlt =>
+          have hxn : x < n := Nat.lt_of_not_ge hlt
+          rw [Nat.div_eq_of_lt hxn, Nat.mod_eq_of_lt hxn, Nat.mul_zero, Nat.zero_add]
+        | .isTrue hle =>
+          have hsub_lt : x - n < x := Nat.sub_lt (Nat.lt_of_lt_of_le hn hle) hn
+          have hsub_le : x - n ≤ k := Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hsub_lt hx)
+          rw [Nat.div_eq, Nat.mod_eq, if_pos ⟨hn, hle⟩, if_pos ⟨hn, hle⟩]
+          rw [Nat.mul_succ, Nat.add_assoc, Nat.add_comm n ((x - n) % n), ← Nat.add_assoc,
+              ih (x - n) hsub_le, za_nat_sub_add_cancel hle]
+    exact haux m m (Nat.le_refl m)
+
+private theorem za_t4_nat_mul_right_cancel {a b c : Nat} (hc : 0 < c) (h : a * c = b * c) : a = b := by
+  match Nat.decLe a b with
+  | .isTrue hle =>
+    match Nat.lt_or_eq_of_le hle with
+    | .inr heq => exact heq
+    | .inl hlt =>
+      have hmlt := Nat.mul_lt_mul_of_pos_right hlt hc
+      rw [h] at hmlt
+      exact absurd hmlt (Nat.lt_irrefl _)
+  | .isFalse hgt =>
+    have hlt : b < a := Nat.lt_of_not_ge hgt
+    have hmlt := Nat.mul_lt_mul_of_pos_right hlt hc
+    rw [h] at hmlt
+    exact absurd hmlt (Nat.lt_irrefl _)
+
+private theorem cauer_ofNat_add (a b : Nat) : Int.ofNat (a + b) = Int.ofNat a + Int.ofNat b := rfl
+private theorem cauer_ofNat_mul (a b : Nat) : Int.ofNat (a * b) = Int.ofNat a * Int.ofNat b := rfl
+
+private theorem cauer_negSucc_mul_ofNat_ne_ofNat (s q r : Nat) (hq : 0 < q) :
+    Int.negSucc s * Int.ofNat q ≠ Int.ofNat r := by
+  cases q with
+  | zero => exact absurd hq (Nat.lt_irrefl 0)
+  | succ q =>
+    intro h
+    change Int.negOfNat ((s + 1) * (q + 1)) = Int.ofNat r at h
+    have hpos : (s + 1) * (q + 1) = ((s + 1) * q + s) + 1 := by
+      rw [Nat.mul_succ, Nat.add_assoc]
+    rw [hpos] at h
+    exact nomatch h
+
+private theorem cauer_mkRat_nat_num_nonneg (p q : Nat) (hq : 0 < q) :
+    ∃ m : Nat, (FieldLeanRat.mkRat (Int.ofNat p) q hq).num = Int.ofNat m := by
+  have hcm := FieldLeanRat.mkRat_cross_mul (Int.ofNat p) q hq
+  cases hn : (FieldLeanRat.mkRat (Int.ofNat p) q hq).num with
+  | ofNat m => exact ⟨m, rfl⟩
+  | negSucc s =>
+    rw [hn, ← cauer_ofNat_mul] at hcm
+    exact absurd hcm (cauer_negSucc_mul_ofNat_ne_ofNat s q _ hq)
+
+private theorem cauer_inv_mkRat_nat (p q : Nat) (hp : 0 < p) (hq : 0 < q) :
+    FieldLeanRat.inv (FieldLeanRat.mkRat (Int.ofNat p) q hq) =
+      FieldLeanRat.mkRat (Int.ofNat q) p hp := by
+  have hcm := FieldLeanRat.mkRat_cross_mul (Int.ofNat p) q hq
+  apply FieldLeanRat.eq_mkRat_of_cross_mul hp
+  cases hn : (FieldLeanRat.mkRat (Int.ofNat p) q hq).num with
+  | ofNat m =>
+    cases m with
+    | zero =>
+      rw [hn, ← cauer_ofNat_mul, Nat.zero_mul, ← cauer_ofNat_mul] at hcm
+      have hz : p * (FieldLeanRat.mkRat (Int.ofNat p) q hq).den = 0 := Int.ofNat.inj hcm.symm
+      have hpos : 0 < p * (FieldLeanRat.mkRat (Int.ofNat p) q hq).den := by
+        cases p with
+        | zero => exact absurd hp (Nat.lt_irrefl 0)
+        | succ p' =>
+          cases hd : (FieldLeanRat.mkRat (Int.ofNat (p' + 1)) q hq).den with
+          | zero =>
+            have hdp := (FieldLeanRat.mkRat (Int.ofNat (p' + 1)) q hq).den_pos
+            rw [hd] at hdp; exact absurd hdp (Nat.lt_irrefl 0)
+          | succ d' =>
+            rw [Nat.mul_succ, Nat.add_succ]; exact Nat.succ_pos _
+      rw [hz] at hpos
+      exact absurd hpos (Nat.lt_irrefl 0)
+    | succ s =>
+      rw [hn, ← cauer_ofNat_mul, ← cauer_ofNat_mul] at hcm
+      have hnat : (s + 1) * q = p * (FieldLeanRat.mkRat (Int.ofNat p) q hq).den := Int.ofNat.inj hcm
+      unfold FieldLeanRat.inv
+      rw [hn]
+      dsimp only
+      have hcm_inv := FieldLeanRat.mkRat_cross_mul (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)
+      obtain ⟨mi, hmi⟩ := cauer_mkRat_nat_num_nonneg (FieldLeanRat.mkRat (Int.ofNat p) q hq).den (s + 1) (Nat.succ_pos s)
+      rw [hmi, ← cauer_ofNat_mul, ← cauer_ofNat_mul] at hcm_inv
+      have hnat_inv : mi * (s + 1) = (FieldLeanRat.mkRat (Int.ofNat p) q hq).den *
+          (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den :=
+        Int.ofNat.inj hcm_inv
+      rw [hmi, ← cauer_ofNat_mul, ← cauer_ofNat_mul]
+      apply congrArg Int.ofNat
+      apply za_t4_nat_mul_right_cancel (Nat.succ_pos s)
+      calc mi * p * (s + 1)
+          = mi * (s + 1) * p := by rw [za_t4_mul_assoc, Nat.mul_comm p (s + 1), ← za_t4_mul_assoc]
+        _ = (FieldLeanRat.mkRat (Int.ofNat p) q hq).den *
+            (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den * p := by rw [hnat_inv]
+        _ = p * (FieldLeanRat.mkRat (Int.ofNat p) q hq).den *
+            (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den := by
+            rw [Nat.mul_comm _ p, ← za_t4_mul_assoc]
+        _ = (s + 1) * q *
+            (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den := by rw [← hnat]
+        _ = q * (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den * (s + 1) := by
+            rw [Nat.mul_comm (s + 1) q, za_t4_mul_assoc,
+                Nat.mul_comm (s + 1) (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den,
+                ← za_t4_mul_assoc]
+  | negSucc s =>
+    rw [hn, ← cauer_ofNat_mul] at hcm
+    exact absurd hcm (cauer_negSucc_mul_ofNat_ne_ofNat s q _ hq)
+
+private theorem cauer_add_int_mkRat (a r d : Nat) (hd : 0 < d) :
+    FieldLeanRat.add (FieldLeanRat.mkRat (Int.ofNat a) 1 (Nat.succ_pos 0))
+      (FieldLeanRat.mkRat (Int.ofNat r) d hd) =
+      FieldLeanRat.mkRat (Int.ofNat (a * d + r)) d hd := by
+  let u := FieldLeanRat.mkRat (Int.ofNat a) 1 (Nat.succ_pos 0)
+  let v := FieldLeanRat.mkRat (Int.ofNat r) d hd
+  obtain ⟨mu, hmu⟩ := cauer_mkRat_nat_num_nonneg a 1 (Nat.succ_pos 0)
+  obtain ⟨mv, hmv⟩ := cauer_mkRat_nat_num_nonneg r d hd
+  have hc1 := FieldLeanRat.mkRat_cross_mul (Int.ofNat a) 1 (Nat.succ_pos 0)
+  have hc2 := FieldLeanRat.mkRat_cross_mul (Int.ofNat r) d hd
+  have h1 : mu = a * u.den := by
+    change (FieldLeanRat.mkRat (Int.ofNat a) 1 (Nat.succ_pos 0)).num = Int.ofNat mu at hmu
+    rw [hmu, ← cauer_ofNat_mul, ← cauer_ofNat_mul] at hc1
+    have hn1 := Int.ofNat.inj hc1
+    rw [Nat.mul_one] at hn1
+    exact hn1
+  have h2 : mv * d = r * v.den := by
+    change (FieldLeanRat.mkRat (Int.ofNat r) d hd).num = Int.ofNat mv at hmv
+    rw [hmv, ← cauer_ofNat_mul, ← cauer_ofNat_mul] at hc2
+    exact Int.ofNat.inj hc2
+  have hden_pos : 0 < u.den * v.den := by
+    cases hu : u.den with
+    | zero => exact absurd (hu ▸ u.den_pos) (Nat.lt_irrefl 0)
+    | succ u' =>
+      cases hv : v.den with
+      | zero => exact absurd (hv ▸ v.den_pos) (Nat.lt_irrefl 0)
+      | succ v' => rw [Nat.mul_succ, Nat.add_succ]; exact Nat.succ_pos _
+  have hsum_eq : u.num * Int.ofNat v.den + v.num * Int.ofNat u.den =
+      Int.ofNat (mu * v.den + mv * u.den) := by
+    change (FieldLeanRat.mkRat (Int.ofNat a) 1 (Nat.succ_pos 0)).num = Int.ofNat mu at hmu
+    change (FieldLeanRat.mkRat (Int.ofNat r) d hd).num = Int.ofNat mv at hmv
+    rw [hmu, hmv, ← cauer_ofNat_mul, ← cauer_ofNat_mul, ← cauer_ofNat_add]
+  change FieldLeanRat.mkRat (u.num * Int.ofNat v.den + v.num * Int.ofNat u.den) (u.den * v.den) hden_pos =
+         FieldLeanRat.mkRat (Int.ofNat (a * d + r)) d hd
+  rw [hsum_eq]
+  apply FieldLeanRat.mkRat_eq_mkRat hden_pos hd
+  rw [← cauer_ofNat_mul, ← cauer_ofNat_mul]
+  apply congrArg Int.ofNat
+  calc (mu * v.den + mv * u.den) * d
+      = mu * v.den * d + mv * u.den * d := za_t4_add_mul _ _ _
+    _ = a * u.den * v.den * d + mv * d * u.den := by
+        rw [h1, za_t4_mul_assoc mv u.den d, Nat.mul_comm u.den d, ← za_t4_mul_assoc mv d u.den]
+    _ = a * d * (u.den * v.den) + r * (u.den * v.den) := by
+        rw [h2, za_t4_mul_assoc r v.den u.den, Nat.mul_comm v.den u.den]
+        apply congrArg (fun x => x + r * (u.den * v.den))
+        rw [za_t4_mul_assoc a u.den v.den, za_t4_mul_assoc a (u.den * v.den) d,
+            Nat.mul_comm (u.den * v.den) d, ← za_t4_mul_assoc a d (u.den * v.den)]
+    _ = (a * d + r) * (u.den * v.den) := (za_t4_add_mul _ _ _).symm
+
+/-- Exact continued-fraction soundness theorem:
+    for all `p, q : Nat` with `0 < q` and `q ≤ fuel`, evaluating the synthesized
+    `CauerLadder FieldLeanRat` equals `FieldLeanRat.mkRat (Int.ofNat p) q hq` identically. -/
+theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q ≤ fuel) :
+    evalCauerImpedanceRat (synthesizeEuclideanCauer fuel p q) =
+      FieldLeanRat.mkRat (Int.ofNat p) q hq := by
+  induction fuel generalizing p q with
+  | zero =>
+    have hz : q = 0 := Nat.eq_zero_of_le_zero hfuel
+    rw [hz] at hq
+    exact absurd hq (Nat.lt_irrefl 0)
+  | succ k ih =>
+    unfold synthesizeEuclideanCauer
+    rw [dif_pos hq]
+    dsimp only
+    match Nat.decLt 0 (p % q) with
+    | .isTrue hr1 =>
+      rw [dif_pos hr1]
+      have h1 : (p / q) * q + p % q = p := by
+        rw [Nat.mul_comm (p / q) q]; exact za_t4_div_add_mod p q
+      match Nat.decLt 0 (q % (p % q)) with
+      | .isTrue hr2 =>
+        rw [dif_pos hr2]
+        have h2 : (q / (p % q)) * (p % q) + q % (p % q) = q := by
+          rw [Nat.mul_comm (q / (p % q)) (p % q)]; exact za_t4_div_add_mod q (p % q)
+        have hfuel_rec : q % (p % q) ≤ k :=
+          Nat.le_of_lt_succ (Nat.lt_of_lt_of_le (Nat.lt_trans (Nat.mod_lt q hr1) (Nat.mod_lt p hq)) hfuel)
+        unfold evalCauerImpedanceRat
+        rw [ih (p % q) (q % (p % q)) hr2 hfuel_rec]
+        rw [cauer_inv_mkRat_nat (p % q) (q % (p % q)) hr1 hr2]
+        rw [cauer_add_int_mkRat (q / (p % q)) (q % (p % q)) (p % q) hr1]
+        have hq_eq : FieldLeanRat.mkRat (Int.ofNat (q / (p % q) * (p % q) + q % (p % q))) (p % q) hr1 =
+            FieldLeanRat.mkRat (Int.ofNat q) (p % q) hr1 := by
+          rw [h2]
+        rw [hq_eq]
+        rw [cauer_inv_mkRat_nat q (p % q) hq hr1]
+        rw [cauer_add_int_mkRat (p / q) (p % q) q hq]
+        rw [h1]
+      | .isFalse hr2 =>
+        rw [dif_neg hr2]
+        have hmod0 : q % (p % q) = 0 := Nat.eq_zero_of_not_pos hr2
+        have h2 : (q / (p % q)) * (p % q) = q := by
+          have := za_t4_div_add_mod q (p % q)
+          rw [hmod0, Nat.add_zero, Nat.mul_comm] at this
+          exact this
+        have ha1_pos : 0 < q / (p % q) := by
+          cases hd : q / (p % q) with
+          | zero =>
+            rw [hd, Nat.zero_mul] at h2
+            rw [← h2] at hq
+            exact absurd hq (Nat.lt_irrefl 0)
+          | succ s => exact Nat.succ_pos s
+        unfold evalCauerImpedanceRat
+        have h1_mk : FieldLeanRat.one = FieldLeanRat.mkRat (Int.ofNat 1) 1 (Nat.succ_pos 0) :=
+          FieldLeanRat.eq_mkRat_of_cross_mul (Nat.succ_pos 0) rfl
+        rw [h1_mk, cauer_inv_mkRat_nat 1 1 (Nat.succ_pos 0) (Nat.succ_pos 0)]
+        rw [cauer_add_int_mkRat (q / (p % q) - 1) 1 1 (Nat.succ_pos 0)]
+        rw [Nat.mul_one, za_nat_sub_add_cancel ha1_pos]
+        rw [cauer_inv_mkRat_nat (q / (p % q)) 1 ha1_pos (Nat.succ_pos 0)]
+        rw [cauer_add_int_mkRat (p / q) 1 (q / (p % q)) ha1_pos]
+        apply FieldLeanRat.mkRat_eq_mkRat ha1_pos hq
+        rw [← h1, ← h2]
+        rw [← cauer_ofNat_mul, ← cauer_ofNat_mul]
+        apply congrArg Int.ofNat
+        rw [za_t4_add_mul, za_t4_add_mul, Nat.one_mul]
+        rw [za_t4_mul_assoc (p / q) (q / (p % q)) (q / (p % q) * (p % q))]
+        rw [Nat.mul_comm (q / (p % q)) (q / (p % q) * (p % q))]
+        rw [← za_t4_mul_assoc (p / q) (q / (p % q) * (p % q)) (q / (p % q))]
+        rw [Nat.mul_comm (p % q) (q / (p % q))]
+    | .isFalse hr1 =>
+      rw [dif_neg hr1]
+      have hmod0 : p % q = 0 := Nat.eq_zero_of_not_pos hr1
+      have h1 : (p / q) * q = p := by
+        have := za_t4_div_add_mod p q
+        rw [hmod0, Nat.add_zero, Nat.mul_comm] at this
+        exact this
+      unfold evalCauerImpedanceRat
+      exact FieldLeanRat.mkRat_eq_mkRat (Nat.succ_pos 0) hq (by
+        rw [← cauer_ofNat_mul, ← cauer_ofNat_mul, Nat.mul_one, h1])
+
+/-! ### 3. Continuous Rational E12 Decade Coverage -/
+
+/-- Exact integer cross-multiplied relative tolerance bound for positive rational `n / d`
+    against catalog mantissa `m`: `|n/d - m| ≤ m / k` (i.e. `k * |n - m*d| ≤ m*d`). -/
+def natRatWithinRelBound (k n d m : Nat) : Prop :=
+  (n ≤ m * d → k * (m * d - n) ≤ m * d) ∧
+  (m * d ≤ n → k * (n - m * d) ≤ m * d)
+
+private theorem za_e12_le_of_mul_le_mul_right {a b c : Nat} (h : a * c ≤ b * c) (hc : 0 < c) :
+    a ≤ b := by
+  match Nat.decLe a b with
+  | .isTrue hle => exact hle
+  | .isFalse hgt =>
+    have hlt : b < a := Nat.lt_of_not_ge hgt
+    have hmul : b * c < a * c := Nat.mul_lt_mul_of_pos_right hlt hc
+    exact absurd (Nat.lt_of_lt_of_le hmul h) (Nat.lt_irrefl _)
+
+private theorem natRat_band {k n d m loNum loDen hiNum hiDen : Nat}
+    (hlo : loNum * d ≤ loDen * n)
+    (hhi : hiDen * n ≤ hiNum * d)
+    (hlo_ok : k * (m * loDen - loNum) ≤ m * loDen)
+    (hhi_ok : k * (hiNum - m * hiDen) ≤ m * hiDen)
+    (hlo_le : loNum ≤ m * loDen)
+    (hhi_ge : m * hiDen ≤ hiNum)
+    (hloDen : 0 < loDen)
+    (hhiDen : 0 < hiDen) :
+    natRatWithinRelBound k n d m := by
+  constructor
+  · intro _hle
+    have h1 : k * (m * d - n) * loDen ≤ m * d * loDen := by
+      have hmul : (m * d - n) * loDen ≤ (m * loDen - loNum) * d := by
+        have hstep : m * d * loDen ≤ n * loDen + (m * loDen - loNum) * d := by
+          have hs : loNum * d + (m * loDen - loNum) * d = m * loDen * d := by
+            rw [← za_t4_add_mul, Nat.add_comm, za_nat_sub_add_cancel hlo_le]
+          calc m * d * loDen
+              = m * loDen * d := by rw [za_t4_mul_assoc, Nat.mul_comm d loDen, ← za_t4_mul_assoc]
+            _ = loNum * d + (m * loDen - loNum) * d := hs.symm
+            _ ≤ loDen * n + (m * loDen - loNum) * d := Nat.add_le_add_right hlo _
+            _ = n * loDen + (m * loDen - loNum) * d := by rw [Nat.mul_comm loDen n]
+        rw [za_t4_mul_sub_right]
+        exact za_nat_sub_le_of_le_add hstep
+      have hmul2 : k * ((m * d - n) * loDen) ≤ k * ((m * loDen - loNum) * d) :=
+        Nat.mul_le_mul_left k hmul
+      have hmul3 : k * ((m * loDen - loNum) * d) ≤ m * loDen * d := by
+        rw [← za_t4_mul_assoc]
+        exact Nat.mul_le_mul_right d hlo_ok
+      calc k * (m * d - n) * loDen
+          = k * ((m * d - n) * loDen) := za_t4_mul_assoc _ _ _
+        _ ≤ k * ((m * loDen - loNum) * d) := hmul2
+        _ ≤ m * loDen * d := hmul3
+        _ = m * d * loDen := by rw [za_t4_mul_assoc, Nat.mul_comm loDen d, ← za_t4_mul_assoc]
+    exact za_e12_le_of_mul_le_mul_right h1 hloDen
+  · intro _hge
+    have h1 : k * (n - m * d) * hiDen ≤ m * d * hiDen := by
+      have hmul : (n - m * d) * hiDen ≤ (hiNum - m * hiDen) * d := by
+        have hstep : hiDen * n ≤ hiDen * (m * d) + (hiNum - m * hiDen) * d := by
+          have hs : m * hiDen * d + (hiNum - m * hiDen) * d = hiNum * d := by
+            rw [← za_t4_add_mul, Nat.add_comm, za_nat_sub_add_cancel hhi_ge]
+          calc hiDen * n
+              ≤ hiNum * d := hhi
+            _ = m * hiDen * d + (hiNum - m * hiDen) * d := hs.symm
+            _ = hiDen * (m * d) + (hiNum - m * hiDen) * d := by
+                apply congrArg (fun x => x + (hiNum - m * hiDen) * d)
+                rw [za_t4_mul_assoc, Nat.mul_comm hiDen d, ← za_t4_mul_assoc, Nat.mul_comm (m * d) hiDen]
+        rw [Nat.mul_comm (n - m * d) hiDen, za_t4_mul_sub_left]
+        exact za_nat_sub_le_of_le_add hstep
+      have hmul2 : k * ((n - m * d) * hiDen) ≤ k * ((hiNum - m * hiDen) * d) :=
+        Nat.mul_le_mul_left k hmul
+      have hmul3 : k * ((hiNum - m * hiDen) * d) ≤ m * hiDen * d := by
+        rw [← za_t4_mul_assoc]
+        exact Nat.mul_le_mul_right d hhi_ok
+      calc k * (n - m * d) * hiDen
+          = k * ((n - m * d) * hiDen) := za_t4_mul_assoc _ _ _
+        _ ≤ k * ((hiNum - m * hiDen) * d) := hmul2
+        _ ≤ m * hiDen * d := hmul3
+        _ = m * d * hiDen := by rw [za_t4_mul_assoc, Nat.mul_comm hiDen d, ← za_t4_mul_assoc]
+    exact za_e12_le_of_mul_le_mul_right h1 hhiDen
+
+/-- Exact selector for any continuous rational `n / d ∈ [10, 100]` onto `iec60063_E12_mantissas`. -/
+def pickE12MantissaRat (n d : Nat) : Nat :=
+  if n ≤ 11 * d then 10
+  else if 3 * n ≤ 40 * d then 12
+  else if 2 * n ≤ 33 * d then 15
+  else if n ≤ 20 * d then 18
+  else if 10 * n ≤ 243 * d then 22
+  else if n ≤ 30 * d then 27
+  else if n ≤ 36 * d then 33
+  else if n ≤ 43 * d then 39
+  else if 2 * n ≤ 103 * d then 47
+  else if n ≤ 62 * d then 56
+  else if n ≤ 75 * d then 68
+  else if n ≤ 91 * d then 82
+  else 100
+
+/-- Full continuous rational decade coverage for IEC 60063 E12 at the **exact sharp gap-free bound `1/9`**
+    (`9 * |n/d - m| ≤ m`, `≈ 11.11%`) for EVERY rational `n / d ∈ [10, 100]`. -/
+theorem e12_rational_decade_coverage_full_tight_1_9 (n d : Nat) (_hd : 0 < d)
+    (hlo : 10 * d ≤ n) (hhi : n ≤ 100 * d) :
+    pickE12MantissaRat n d ∈ iec60063_E12_mantissas ∧
+    natRatWithinRelBound 9 n d (pickE12MantissaRat n d) := by
+  unfold pickE12MantissaRat iec60063_E12_mantissas
+  match Nat.decLe n (11 * d) with
+  | .isTrue h1 =>
+    rw [if_pos h1]
+    exact ⟨List.Mem.head _, natRat_band (loNum := 10) (loDen := 1) (hiNum := 11) (hiDen := 1)
+      (by rw [Nat.one_mul]; exact hlo) (by rw [Nat.one_mul]; exact h1)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+  | .isFalse h1 =>
+    rw [if_neg h1]
+    have g1 : 11 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h1)
+    match Nat.decLe (3 * n) (40 * d) with
+    | .isTrue h2 =>
+      rw [if_pos h2]
+      exact ⟨List.Mem.tail _ (List.Mem.head _), natRat_band (loNum := 11) (loDen := 1) (hiNum := 40) (hiDen := 3)
+        (by rw [Nat.one_mul]; exact g1) h2
+        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+    | .isFalse h2 =>
+      rw [if_neg h2]
+      have g2 : 40 * d ≤ 3 * n := Nat.le_of_lt (Nat.lt_of_not_le h2)
+      match Nat.decLe (2 * n) (33 * d) with
+      | .isTrue h3 =>
+        rw [if_pos h3]
+        exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)),
+          natRat_band (loNum := 40) (loDen := 3) (hiNum := 33) (hiDen := 2)
+            g2 h3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+      | .isFalse h3 =>
+        rw [if_neg h3]
+        have g3 : 33 * d ≤ 2 * n := Nat.le_of_lt (Nat.lt_of_not_le h3)
+        match Nat.decLe n (20 * d) with
+        | .isTrue h4 =>
+          rw [if_pos h4]
+          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))),
+            natRat_band (loNum := 33) (loDen := 2) (hiNum := 20) (hiDen := 1)
+              g3 (by rw [Nat.one_mul]; exact h4)
+              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+        | .isFalse h4 =>
+          rw [if_neg h4]
+          have g4 : 20 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h4)
+          match Nat.decLe (10 * n) (243 * d) with
+          | .isTrue h5 =>
+            rw [if_pos h5]
+            exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))),
+              natRat_band (loNum := 20) (loDen := 1) (hiNum := 243) (hiDen := 10)
+                (by rw [Nat.one_mul]; exact g4) h5
+                (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+          | .isFalse h5 =>
+            rw [if_neg h5]
+            have g5 : 243 * d ≤ 10 * n := Nat.le_of_lt (Nat.lt_of_not_le h5)
+            match Nat.decLe n (30 * d) with
+            | .isTrue h6 =>
+              rw [if_pos h6]
+              exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))),
+                natRat_band (loNum := 243) (loDen := 10) (hiNum := 30) (hiDen := 1)
+                  g5 (by rw [Nat.one_mul]; exact h6)
+                  (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+            | .isFalse h6 =>
+              rw [if_neg h6]
+              have g6 : 30 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h6)
+              match Nat.decLe n (36 * d) with
+              | .isTrue h7 =>
+                rw [if_pos h7]
+                exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))),
+                  natRat_band (loNum := 30) (loDen := 1) (hiNum := 36) (hiDen := 1)
+                    (by rw [Nat.one_mul]; exact g6) (by rw [Nat.one_mul]; exact h7)
+                    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+              | .isFalse h7 =>
+                rw [if_neg h7]
+                have g7 : 36 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h7)
+                match Nat.decLe n (43 * d) with
+                | .isTrue h8 =>
+                  rw [if_pos h8]
+                  exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))),
+                    natRat_band (loNum := 36) (loDen := 1) (hiNum := 43) (hiDen := 1)
+                      (by rw [Nat.one_mul]; exact g7) (by rw [Nat.one_mul]; exact h8)
+                      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                | .isFalse h8 =>
+                  rw [if_neg h8]
+                  have g8 : 43 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h8)
+                  match Nat.decLe (2 * n) (103 * d) with
+                  | .isTrue h9 =>
+                    rw [if_pos h9]
+                    exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))),
+                      natRat_band (loNum := 43) (loDen := 1) (hiNum := 103) (hiDen := 2)
+                        (by rw [Nat.one_mul]; exact g8) h9
+                        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                  | .isFalse h9 =>
+                    rw [if_neg h9]
+                    have g9 : 103 * d ≤ 2 * n := Nat.le_of_lt (Nat.lt_of_not_le h9)
+                    match Nat.decLe n (62 * d) with
+                    | .isTrue h10 =>
+                      rw [if_pos h10]
+                      exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))),
+                        natRat_band (loNum := 103) (loDen := 2) (hiNum := 62) (hiDen := 1)
+                          g9 (by rw [Nat.one_mul]; exact h10)
+                          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                    | .isFalse h10 =>
+                      rw [if_neg h10]
+                      have g10 : 62 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h10)
+                      match Nat.decLe n (75 * d) with
+                      | .isTrue h11 =>
+                        rw [if_pos h11]
+                        exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))),
+                          natRat_band (loNum := 62) (loDen := 1) (hiNum := 75) (hiDen := 1)
+                            (by rw [Nat.one_mul]; exact g10) (by rw [Nat.one_mul]; exact h11)
+                            (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                      | .isFalse h11 =>
+                        rw [if_neg h11]
+                        have g11 : 75 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h11)
+                        match Nat.decLe n (91 * d) with
+                        | .isTrue h12 =>
+                          rw [if_pos h12]
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))))),
+                            natRat_band (loNum := 75) (loDen := 1) (hiNum := 91) (hiDen := 1)
+                              (by rw [Nat.one_mul]; exact g11) (by rw [Nat.one_mul]; exact h12)
+                              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                        | .isFalse h12 =>
+                          rw [if_neg h12]
+                          have g12 : 91 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h12)
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))))),
+                            natRat_band (loNum := 91) (loDen := 1) (hiNum := 100) (hiDen := 1)
+                              (by rw [Nat.one_mul]; exact g12) (by rw [Nat.one_mul]; exact hhi)
+                              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+
+/-- Exact counterexample proving IEC 60063 E12 has a genuine continuous rounding gap:
+    `q = 40/3 ≈ 13.333` exceeds `±10%` error (`1/9 ≈ 11.11%`) against every E12 mantissa. -/
+theorem e12_rational_10pct_gap_witness :
+    ∀ m ∈ iec60063_E12_mantissas, ¬natRatWithinRelBound 10 40 3 m := by
+  intro m hm h
+  unfold iec60063_E12_mantissas at hm
+  cases hm with
+  | head => exact absurd (h.2 (by decide)) (by decide)
+  | tail _ hm => cases hm with
+    | head => exact absurd (h.2 (by decide)) (by decide)
+    | tail _ hm => cases hm with
+      | head => exact absurd (h.1 (by decide)) (by decide)
+      | tail _ hm => cases hm with
+        | head => exact absurd (h.1 (by decide)) (by decide)
+        | tail _ hm => cases hm with
+          | head => exact absurd (h.1 (by decide)) (by decide)
+          | tail _ hm => cases hm with
+            | head => exact absurd (h.1 (by decide)) (by decide)
+            | tail _ hm => cases hm with
+              | head => exact absurd (h.1 (by decide)) (by decide)
+              | tail _ hm => cases hm with
+                | head => exact absurd (h.1 (by decide)) (by decide)
+                | tail _ hm => cases hm with
+                  | head => exact absurd (h.1 (by decide)) (by decide)
+                  | tail _ hm => cases hm with
+                    | head => exact absurd (h.1 (by decide)) (by decide)
+                    | tail _ hm => cases hm with
+                      | head => exact absurd (h.1 (by decide)) (by decide)
+                      | tail _ hm => cases hm with
+                        | head => exact absurd (h.1 (by decide)) (by decide)
+                        | tail _ hm => cases hm with
+                          | head => exact absurd (h.1 (by decide)) (by decide)
+                          | tail _ hm => cases hm
+
+/-- Exact `±10%` selector splitting cleanly at the exact gap boundaries `66/5` and `121/5`
+    and exact `1.1 * m` boundaries (`99/5`, `297/10`, `429/10`, `308/5`, `374/5`, `451/5`). -/
+def pickE12MantissaRat10 (n d : Nat) : Nat :=
+  if n ≤ 11 * d then 10
+  else if 5 * n ≤ 66 * d then 12
+  else if 2 * n ≤ 33 * d then 15
+  else if 5 * n ≤ 99 * d then 18
+  else if 5 * n ≤ 121 * d then 22
+  else if 10 * n ≤ 297 * d then 27
+  else if n ≤ 36 * d then 33
+  else if 10 * n ≤ 429 * d then 39
+  else if 2 * n ≤ 103 * d then 47
+  else if 5 * n ≤ 308 * d then 56
+  else if 5 * n ≤ 374 * d then 68
+  else if 5 * n ≤ 451 * d then 82
+  else 100
+
+/-- Exact `±10%` continuous rational coverage on `[10, 100]` outside the two verified
+    IEC 60063 rounding gaps `(66/5, 27/2)` (`(13.2, 13.5)`) and `(121/5, 243/10)` (`(24.2, 24.3)`). -/
+theorem e12_rational_decade_coverage_within_10pct (n d : Nat) (_hd : 0 < d)
+    (hlo : 10 * d ≤ n) (hhi : n ≤ 100 * d)
+    (hgap1 : 5 * n ≤ 66 * d ∨ 27 * d ≤ 2 * n)
+    (hgap2 : 5 * n ≤ 121 * d ∨ 243 * d ≤ 10 * n) :
+    pickE12MantissaRat10 n d ∈ iec60063_E12_mantissas ∧
+    natRatWithinRelBound 10 n d (pickE12MantissaRat10 n d) := by
+  unfold pickE12MantissaRat10 iec60063_E12_mantissas
+  match Nat.decLe n (11 * d) with
+  | .isTrue h1 =>
+    rw [if_pos h1]
+    exact ⟨List.Mem.head _, natRat_band (loNum := 10) (loDen := 1) (hiNum := 11) (hiDen := 1)
+      (by rw [Nat.one_mul]; exact hlo) (by rw [Nat.one_mul]; exact h1)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+  | .isFalse h1 =>
+    rw [if_neg h1]
+    have g1 : 11 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h1)
+    match Nat.decLe (5 * n) (66 * d) with
+    | .isTrue h2 =>
+      rw [if_pos h2]
+      exact ⟨List.Mem.tail _ (List.Mem.head _), natRat_band (loNum := 11) (loDen := 1) (hiNum := 66) (hiDen := 5)
+        (by rw [Nat.one_mul]; exact g1) h2
+        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+    | .isFalse h2 =>
+      rw [if_neg h2]
+      have hg27 : 27 * d ≤ 2 * n := by
+        cases hgap1 with
+        | inl hle => exact absurd hle h2
+        | inr hge => exact hge
+      match Nat.decLe (2 * n) (33 * d) with
+      | .isTrue h3 =>
+        rw [if_pos h3]
+        exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)),
+          natRat_band (loNum := 27) (loDen := 2) (hiNum := 33) (hiDen := 2)
+            hg27 h3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+      | .isFalse h3 =>
+        rw [if_neg h3]
+        have g3 : 33 * d ≤ 2 * n := Nat.le_of_lt (Nat.lt_of_not_le h3)
+        match Nat.decLe (5 * n) (99 * d) with
+        | .isTrue h4 =>
+          rw [if_pos h4]
+          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))),
+            natRat_band (loNum := 33) (loDen := 2) (hiNum := 99) (hiDen := 5)
+              g3 h4
+              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+        | .isFalse h4 =>
+          rw [if_neg h4]
+          have g4 : 99 * d ≤ 5 * n := Nat.le_of_lt (Nat.lt_of_not_le h4)
+          match Nat.decLe (5 * n) (121 * d) with
+          | .isTrue h5 =>
+            rw [if_pos h5]
+            exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))),
+              natRat_band (loNum := 99) (loDen := 5) (hiNum := 121) (hiDen := 5)
+                g4 h5
+                (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+          | .isFalse h5 =>
+            rw [if_neg h5]
+            have hg243 : 243 * d ≤ 10 * n := by
+              cases hgap2 with
+              | inl hle => exact absurd hle h5
+              | inr hge => exact hge
+            match Nat.decLe (10 * n) (297 * d) with
+            | .isTrue h6 =>
+              rw [if_pos h6]
+              exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))),
+                natRat_band (loNum := 243) (loDen := 10) (hiNum := 297) (hiDen := 10)
+                  hg243 h6
+                  (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+            | .isFalse h6 =>
+              rw [if_neg h6]
+              have g6 : 297 * d ≤ 10 * n := Nat.le_of_lt (Nat.lt_of_not_le h6)
+              match Nat.decLe n (36 * d) with
+              | .isTrue h7 =>
+                rw [if_pos h7]
+                exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))),
+                  natRat_band (loNum := 297) (loDen := 10) (hiNum := 36) (hiDen := 1)
+                    g6 (by rw [Nat.one_mul]; exact h7)
+                    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+              | .isFalse h7 =>
+                rw [if_neg h7]
+                have g7 : 36 * d ≤ n := Nat.le_of_lt (Nat.lt_of_not_le h7)
+                match Nat.decLe (10 * n) (429 * d) with
+                | .isTrue h8 =>
+                  rw [if_pos h8]
+                  exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))),
+                    natRat_band (loNum := 36) (loDen := 1) (hiNum := 429) (hiDen := 10)
+                      (by rw [Nat.one_mul]; exact g7) h8
+                      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                | .isFalse h8 =>
+                  rw [if_neg h8]
+                  have g8 : 429 * d ≤ 10 * n := Nat.le_of_lt (Nat.lt_of_not_le h8)
+                  match Nat.decLe (2 * n) (103 * d) with
+                  | .isTrue h9 =>
+                    rw [if_pos h9]
+                    exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))),
+                      natRat_band (loNum := 429) (loDen := 10) (hiNum := 103) (hiDen := 2)
+                        g8 h9
+                        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                  | .isFalse h9 =>
+                    rw [if_neg h9]
+                    have g9 : 103 * d ≤ 2 * n := Nat.le_of_lt (Nat.lt_of_not_le h9)
+                    match Nat.decLe (5 * n) (308 * d) with
+                    | .isTrue h10 =>
+                      rw [if_pos h10]
+                      exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))),
+                        natRat_band (loNum := 103) (loDen := 2) (hiNum := 308) (hiDen := 5)
+                          g9 h10
+                          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                    | .isFalse h10 =>
+                      rw [if_neg h10]
+                      have g10 : 308 * d ≤ 5 * n := Nat.le_of_lt (Nat.lt_of_not_le h10)
+                      match Nat.decLe (5 * n) (374 * d) with
+                      | .isTrue h11 =>
+                        rw [if_pos h11]
+                        exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))),
+                          natRat_band (loNum := 308) (loDen := 5) (hiNum := 374) (hiDen := 5)
+                            g10 h11
+                            (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                      | .isFalse h11 =>
+                        rw [if_neg h11]
+                        have g11 : 374 * d ≤ 5 * n := Nat.le_of_lt (Nat.lt_of_not_le h11)
+                        match Nat.decLe (5 * n) (451 * d) with
+                        | .isTrue h12 =>
+                          rw [if_pos h12]
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))))),
+                            natRat_band (loNum := 374) (loDen := 5) (hiNum := 451) (hiDen := 5)
+                              g11 h12
+                              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+                        | .isFalse h12 =>
+                          rw [if_neg h12]
+                          have g12 : 451 * d ≤ 5 * n := Nat.le_of_lt (Nat.lt_of_not_le h12)
+                          exact ⟨List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))))),
+                            natRat_band (loNum := 451) (loDen := 5) (hiNum := 100) (hiDen := 1)
+                              g12 (by rw [Nat.one_mul]; exact hhi)
+                              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+
+end Track4HardwareDag
 
 end AxiomaticCircuits
 
