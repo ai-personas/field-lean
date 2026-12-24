@@ -4,6 +4,22 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.92.7] - 2026-12-24
+
+### Added
+- **Constructive `exp`/`ln` Mutual Inverses, Trig Addition & Harmonic Oscillator ODE (`ConstructiveReal`, `ConstructiveAnalysisExp`, `ConstructiveTrig`, `ConstructiveCalculus`, `FrontierAxiomAudit`)**:
+  - Promoted `ratAbs_sub_ratAbs_le` and `realAbs` to `ConstructiveReal.lean`; proved quadratic remainders (`realExp_quad_rem_of_unit_abs_seq`, `realCos_quad_rem_of_unit_abs_seq`, `realSin_quad_rem_of_unit_abs_seq`) and trigonometric addition identities (`realCos_add`, `realSin_add`) over `CauchyReal`.
+  - Proved uniform derivatives of all elementary continuum functions (`hasUniformDeriv_exp`, `hasUniformDeriv_lnFrom_one`, `hasUniformDeriv_lnFrom`, `hasUniformDeriv_sin`, `hasUniformDeriv_cos`), logarithmic product homomorphism (`realLn_mul_ge_one`, `realLnPos_mul`), mutual inverses on `(0, ∞)` (`realLnPos_realExp`, `realExp_realLnPos`), and complete Harmonic Oscillator ODE existence, energy conservation, and IVP uniqueness (`IsHarmonicOscillatorOn`, `harmonicOscillator_closedForm_solves_ode`, `harmonicOscillator_energy_conservation`, `harmonicOscillator_ivp_unique`, `harmonicOscillator_eq_closedForm`)—all zero-axiom (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`) and explicitly audited in `FrontierAxiomAudit.lean`.
+- **Verifier Regression Oracle (`simulator/checks/check_audit_script_regressions.py`, `29 → 30` suites, `531` tests)**:
+  - Added automated adversarial regression tests for `verify_bottom_up_zero_postulation.py` and `sync_and_verify_extracts.py` covering `0 simp` banner honesty, lawless algebraic structures, `And.intro` / `rfl` evasion, and binary/extract guards.
+
+### Changed
+- **ISA, GDSII v6.0, EDA, Math & Hygiene Audit Remediation (`28` files)**:
+  - **RV32I ISA & Pipeline (`HardwareSerialization.lean`)**: added `signExt13To32`/`signExt21To32` for backward branches and `JAL`, enforced `wrap32` memory addressing, and fixed WB-to-EX load-use hazard forwarding in `stepForwardPipe`.
+  - **Calma GDSII v6.0 Binary Framing (`HardwareSerialization.lean`, `simulator/checks/check_lean_gds_gerber_roundtrip.py`)**: enforced non-zero IBM excess-64 `UNITS`, header-inclusive string records, 6-byte `DATATYPE` + 8-byte `PLEX`, tag-delimited `ENDSTR`/`ENDLIB`, and closed 10-coordinate XY box rejection (`decodeGdsRect_rejects_unclosed_xy`).
+  - **Algebra, EDA, Topology & Thermodynamics (`Categorical`, `B11`, `M188`, `HardwareDag`, `M191`, `M184`, `M178`)**: upgraded `AlgBimodule` to equational laws with biadditive/`R`-linear Hochschild cohomology (`RLinearHochschild2Cocycle`, `RLinearHochschildH2Setoid`), proved Hashimoto–Stevens Left-Edge clique density (`m188_assignLeftEdgeTracks_achieves_clique_density`), Bellman–Ford combinational retiming arrival/feasibility (`retiming_bellman_ford_arrival_certifies_clock_period_feasible`), 14-vertex 3-regular `{7,3}` patch (`t07_hyp73_degree3_patch_trivalent_and_cheeger`), Clausius–Carnot work bound (`m184_kapitza_berry_second_law_carnot_work_bound`), and continuum logarithmic Gibbs mixing (`m178_continuum_logarithmic_gibbs_mixing_pos`).
+  - **Zero-`simp` Hygiene & Hardened Audits (`W07a`, `Discovery`, `verify_bottom_up_zero_postulation.py`, `sync_and_verify_extracts.py`)**: removed 20 `simp only` calls violating `0 simp` banners, renamed `m170_*_overunity_pump` -> `m170_*_overrail_voltage_pump`, cleaned `? Check:` and orphaned `#print axioms` comments, and hardened Gates 1/3b/3e/5/8c (`208/208` law structures audited, `0` hard errors, `0` semantic findings; `FieldLean.All`: `35,845` constants, `250,074` edges, `0` axioms, `0` Pass-5 findings; `FieldLeanSpecs`: `20,433` constants, `94,443` edges, `0` axioms).
+
 ## [1.92.6] - 2026-12-24
 
 ### Added
