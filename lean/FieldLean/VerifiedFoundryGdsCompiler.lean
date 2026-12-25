@@ -403,8 +403,9 @@ private theorem list_mem_map_of_mem {α β : Type} (f : α → β) {x : α} :
     For ANY well-formed tagged netlist `ivs` (`∀ iv ∈ ivs, iv.xLo ≤ iv.xHi`) and positive spacing `0 < dMin`:
     1. Every emitted track is pairwise `dMin`-disjoint (`m188_trackPairwiseDisjoint`),
     2. Tagged net membership and exact multiplicity are preserved,
-    3. Emitted track count is bounded below by column clique density at every column `x` and
-       attains exact equality `(assignTaggedLeftEdgeTracks dMin ivs).length = m188_columnDensityAt dMin xStar ...`
+    3. Emitted track count is bounded below by `dMin`-bloated half-open column density
+       (counting intervals whose `[iv.xLo, iv.xHi + dMin)` span covers `x`) at every column `x` and
+       attains exact equality `(assignTaggedLeftEdgeTracks dMin ivs).length = m188_columnDensityAt dMin xStar pairs`
        at a critical column `xStar`. -/
 theorem assignTaggedLeftEdgeTracks_sound_and_optimal
     (dMin : Nat) (hdMin : 0 < dMin) (ivs : List TaggedInterval)
@@ -1281,7 +1282,7 @@ private theorem length_ge_three_of_triple_mem {α : Type} [DecidableEq α]
     2. `extractAllShortEdges out.rects = []` (zero same-layer distinct-net polygon shorts),
     3. `extractViaShortEdges out.vias out.rects = []` (zero via-induced cross-net shorts),
     4. Full inter-layer same-net via reachability (`∀ a b ∈ out.rects, a.netId = b.netId → netViaReachable out.rects out.vias a b = true`),
-    5. GDSII 1-byte datatype compliance (`∀ r ∈ out.rects, r.datatype < 256`), and
+    5. Datatype bound (`∀ r ∈ out.rects, r.datatype < 256`, implying GDSII 2-byte signed `< 32768`), and
     6. Exact whole-stream GDSII v6.0 binary byte round-trip
        `parseGdsiiBytes (compileLayoutToGdsiiBytes out.gdsLib) = some out.gdsLib`. -/
 theorem compileTaggedNetlistToGds_lvsClean_and_gdsii_roundtrip
@@ -1547,6 +1548,3309 @@ theorem demoThreeNetChannel_synthesized_clean :
     sky130ChannelGrid sky130ChannelGrid_valid
     demoThreeNetChannel demoThreeNetChannel_valid
   exact ⟨rfl, rfl, hMain.1, hMain.2.2.2.2.2⟩
+
+
+/-! ## Part 5: G8 Multiplicity Conservation & G6 Deduplicated Zero-Length Geometry -/
+
+/-- Exact occurrence count of `iv` in `xs` (by decidable equality on `TaggedInterval`). -/
+def countTagged (iv : TaggedInterval) (xs : List TaggedInterval) : Nat :=
+  countTaggedPred (fun x => decide (x = iv)) xs
+
+private theorem foldl_countTaggedPred_eq (p : TaggedInterval → Bool) :
+    ∀ (tracks : List (List TaggedInterval)) (init : Nat),
+      tracks.foldl (fun acc tr => acc + countTaggedPred p tr) init =
+        init + countTaggedPredTracks p tracks
+  | [], init => (Nat.add_zero init).symm
+  | tr :: rest, init => by
+    dsimp only [List.foldl, countTaggedPredTracks]
+    rw [foldl_countTaggedPred_eq p rest (init + countTaggedPred p tr),
+        Nat.add_assoc]
+
+/-- **G8 (`assignTaggedLeftEdgeTracks_multiplicity_preserved`)**:
+    For every `dMin`, input list `ivs`, and interval `iv`, the total number of
+    occurrences of `iv` across all assigned tracks equals its exact input
+    multiplicity `countTagged iv ivs`. -/
+theorem assignTaggedLeftEdgeTracks_multiplicity_preserved
+    (dMin : Nat) (ivs : List TaggedInterval) (iv : TaggedInterval) :
+    (assignTaggedLeftEdgeTracks dMin ivs).foldl
+      (fun acc tr => acc + countTagged iv tr) 0 = countTagged iv ivs := by
+  unfold countTagged
+  rw [foldl_countTaggedPred_eq (fun x => decide (x = iv))
+        (assignTaggedLeftEdgeTracks dMin ivs) 0,
+      Nat.zero_add,
+      countTaggedPredTracks_assignLeftEdge]
+
+/-- Constructive duplicate-free list predicate (`0` axioms). -/
+def VfgNoDup {α : Type} : List α → Prop
+  | [] => True
+  | x :: xs => (∀ y ∈ xs, x ≠ y) ∧ VfgNoDup xs
+
+private theorem vfg_nodup_append {α : Type} :
+    ∀ {xs ys : List α},
+      VfgNoDup xs → VfgNoDup ys →
+      (∀ x ∈ xs, ∀ y ∈ ys, x ≠ y) →
+      VfgNoDup (xs ++ ys)
+  | [], _, _, hys, _ => hys
+  | x :: xs, ys, ⟨hx, hxs⟩, hys, hcross => by
+    refine ⟨?_, vfg_nodup_append hxs hys (fun a ha b hb => hcross a (List.Mem.tail _ ha) b hb)⟩
+    intro y hy
+    cases vfg_mem_append_iff.mp hy with
+    | inl h1 => exact hx y h1
+    | inr h2 => exact hcross x (List.Mem.head _) y h2
+
+private theorem vfg_nat_mul_left_cancel {a b p : Nat} (hp : 0 < p) (h : a * p = b * p) :
+    a = b := by
+  cases Nat.lt_or_ge a b with
+  | inl hlt =>
+    have hmul : (a + 1) * p ≤ b * p := Nat.mul_le_mul_right p hlt
+    rw [vfgNatSuccMul a p] at hmul
+    have hlt2 : a * p < b * p :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hp) hmul
+    exact False.elim (Nat.lt_irrefl _ (h ▸ hlt2))
+  | inr hge =>
+    cases Nat.eq_or_lt_of_le hge with
+    | inl heq => exact heq.symm
+    | inr hgt =>
+      have hmul : (b + 1) * p ≤ a * p := Nat.mul_le_mul_right p hgt
+      rw [vfgNatSuccMul b p] at hmul
+      have hlt2 : b * p < a * p :=
+        Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hp) hmul
+      exact False.elim (Nat.lt_irrefl _ (h.symm ▸ hlt2))
+
+/-- **G6**: Deduplicated track rectangle emission (emits 1 stub when `iv.xLo == iv.xHi`). -/
+def emitTrackRectsDedup (grid : ChannelGridSpec) (trIdx : Nat) :
+    List TaggedInterval → List PlacedRect
+  | [] => []
+  | iv :: rest =>
+    if iv.xLo == iv.xHi then
+      mkStubL grid trIdx iv :: mkTrunkM2 grid trIdx iv :: emitTrackRectsDedup grid trIdx rest
+    else
+      mkStubL grid trIdx iv :: mkTrunkM2 grid trIdx iv :: mkStubR grid trIdx iv ::
+        emitTrackRectsDedup grid trIdx rest
+
+/-- **G6**: Deduplicated track via emission (emits 1 via when `iv.xLo == iv.xHi`). -/
+def emitTrackViasDedup (grid : ChannelGridSpec) (trIdx : Nat) :
+    List TaggedInterval → List PlacedVia
+  | [] => []
+  | iv :: rest =>
+    if iv.xLo == iv.xHi then
+      mkViaL grid trIdx iv :: emitTrackViasDedup grid trIdx rest
+    else
+      mkViaL grid trIdx iv :: mkViaR grid trIdx iv :: emitTrackViasDedup grid trIdx rest
+
+/-- Deduplicated rectangle emission across all tracks. -/
+def emitAllTracksRectsDedup (grid : ChannelGridSpec) :
+    Nat → List (List TaggedInterval) → List PlacedRect
+  | _, [] => []
+  | trIdx, tr :: rest =>
+    emitTrackRectsDedup grid trIdx tr ++ emitAllTracksRectsDedup grid (trIdx + 1) rest
+
+/-- Deduplicated via emission across all tracks. -/
+def emitAllTracksViasDedup (grid : ChannelGridSpec) :
+    Nat → List (List TaggedInterval) → List PlacedVia
+  | _, [] => []
+  | trIdx, tr :: rest =>
+    emitTrackViasDedup grid trIdx tr ++ emitAllTracksViasDedup grid (trIdx + 1) rest
+
+private theorem mem_emitTrackRectsDedup_imp (grid : ChannelGridSpec) (trIdx : Nat) (r : PlacedRect) :
+    ∀ {tr : List TaggedInterval},
+      r ∈ emitTrackRectsDedup grid trIdx tr →
+        ∃ iv ∈ tr,
+          r = mkStubL grid trIdx iv ∨ r = mkTrunkM2 grid trIdx iv ∨ r = mkStubR grid trIdx iv
+  | [], h => nomatch h
+  | iv :: rest, hr => by
+    dsimp only [emitTrackRectsDedup] at hr
+    cases hbeq : (iv.xLo == iv.xHi) with
+    | true =>
+      rw [hbeq, if_pos rfl] at hr
+      cases hr with
+      | head => exact ⟨iv, List.Mem.head _, Or.inl rfl⟩
+      | tail _ hr1 =>
+        cases hr1 with
+        | head => exact ⟨iv, List.Mem.head _, Or.inr (Or.inl rfl)⟩
+        | tail _ hr2 =>
+          obtain ⟨iv', hiv', hk⟩ := mem_emitTrackRectsDedup_imp grid trIdx r hr2
+          exact ⟨iv', List.Mem.tail _ hiv', hk⟩
+    | false =>
+      rw [hbeq, if_neg Bool.false_ne_true] at hr
+      cases hr with
+      | head => exact ⟨iv, List.Mem.head _, Or.inl rfl⟩
+      | tail _ hr1 =>
+        cases hr1 with
+        | head => exact ⟨iv, List.Mem.head _, Or.inr (Or.inl rfl)⟩
+        | tail _ hr2 =>
+          cases hr2 with
+          | head => exact ⟨iv, List.Mem.head _, Or.inr (Or.inr rfl)⟩
+          | tail _ hr3 =>
+            obtain ⟨iv', hiv', hk⟩ := mem_emitTrackRectsDedup_imp grid trIdx r hr3
+            exact ⟨iv', List.Mem.tail _ hiv', hk⟩
+
+private theorem mem_emitTrackViasDedup_imp (grid : ChannelGridSpec) (trIdx : Nat) (v : PlacedVia) :
+    ∀ {tr : List TaggedInterval},
+      v ∈ emitTrackViasDedup grid trIdx tr →
+        ∃ iv ∈ tr, v = mkViaL grid trIdx iv ∨ v = mkViaR grid trIdx iv
+  | [], h => nomatch h
+  | iv :: rest, hv => by
+    dsimp only [emitTrackViasDedup] at hv
+    cases hbeq : (iv.xLo == iv.xHi) with
+    | true =>
+      rw [hbeq, if_pos rfl] at hv
+      cases hv with
+      | head => exact ⟨iv, List.Mem.head _, Or.inl rfl⟩
+      | tail _ hv1 =>
+        obtain ⟨iv', hiv', hk⟩ := mem_emitTrackViasDedup_imp grid trIdx v hv1
+        exact ⟨iv', List.Mem.tail _ hiv', hk⟩
+    | false =>
+      rw [hbeq, if_neg Bool.false_ne_true] at hv
+      cases hv with
+      | head => exact ⟨iv, List.Mem.head _, Or.inl rfl⟩
+      | tail _ hv1 =>
+        cases hv1 with
+        | head => exact ⟨iv, List.Mem.head _, Or.inr rfl⟩
+        | tail _ hv2 =>
+          obtain ⟨iv', hiv', hk⟩ := mem_emitTrackViasDedup_imp grid trIdx v hv2
+          exact ⟨iv', List.Mem.tail _ hiv', hk⟩
+
+private theorem emitTrackRectsDedup_nodup_of_distinct
+    (grid : ChannelGridSpec) (hg : ValidChannelGrid grid) :
+    ∀ (tr : List TaggedInterval) (trIdx : Nat),
+      (∀ (a b : TaggedInterval), a ∈ tr → b ∈ tr → a.netId = b.netId → a = b) →
+      VfgNoDup tr →
+      VfgNoDup (emitTrackRectsDedup grid trIdx tr)
+  | [], _, _, _ => True.intro
+  | iv :: rest, trIdx, hUniq, ⟨hNoHead, hNoRest⟩ => by
+    have hrest := emitTrackRectsDedup_nodup_of_distinct grid hg rest trIdx
+      (fun a b ha hb => hUniq a b (List.Mem.tail _ ha) (List.Mem.tail _ hb)) hNoRest
+    have hDiffFromRest : ∀ (r : PlacedRect), r.netId = iv.netId →
+        ∀ q ∈ emitTrackRectsDedup grid trIdx rest, r ≠ q := by
+      intro r hrId q hq heq
+      obtain ⟨iv', hiv', hqk⟩ := mem_emitTrackRectsDedup_imp grid trIdx q hq
+      have hqId := rect_netId_of_kind grid trIdx iv' q hqk
+      have hivEq : iv = iv' := hUniq iv iv' (List.Mem.head _) (List.Mem.tail _ hiv')
+        (hrId.symm.trans ((congrArg PlacedRect.netId heq).trans hqId))
+      exact hNoHead iv' hiv' hivEq
+    dsimp only [emitTrackRectsDedup]
+    cases hbeq : (iv.xLo == iv.xHi) with
+    | true =>
+      rw [if_pos rfl]
+      refine ⟨?_, ?_, hrest⟩
+      · intro y hy
+        cases hy with
+        | head => exact fun heq => hg.layers_distinct (congrArg PlacedRect.layer heq)
+        | tail _ htl => exact hDiffFromRest _ rfl y htl
+      · intro y hy; exact hDiffFromRest _ rfl y hy
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      have hxNe : iv.xLo ≠ iv.xHi := fun heq => by
+        rw [heq, vfg_nat_beq_refl] at hbeq; cases hbeq
+      have hposP : 0 < grid.colPitchX := Nat.lt_trans hg.wWire_pos hg.pitchX_clear
+      have hsL_ne_sR : mkStubL grid trIdx iv ≠ mkStubR grid trIdx iv := fun heq =>
+        hxNe (vfg_nat_mul_left_cancel hposP (congrArg PlacedRect.xLo heq))
+      refine ⟨?_, ?_, ?_, hrest⟩
+      · intro y hy
+        cases hy with
+        | head => exact fun heq => hg.layers_distinct (congrArg PlacedRect.layer heq)
+        | tail _ hy1 =>
+          cases hy1 with
+          | head => exact hsL_ne_sR
+          | tail _ hy2 => exact hDiffFromRest _ rfl y hy2
+      · intro y hy
+        cases hy with
+        | head => exact fun heq => hg.layers_distinct (congrArg PlacedRect.layer heq).symm
+        | tail _ hy1 => exact hDiffFromRest _ rfl y hy1
+      · intro y hy; exact hDiffFromRest _ rfl y hy
+
+private theorem emitTrackViasDedup_nodup_of_pins
+    (grid : ChannelGridSpec) (hg : ValidChannelGrid grid) :
+    ∀ (tr : List TaggedInterval) (trIdx : Nat),
+      (∀ (a b : TaggedInterval), a ∈ tr → b ∈ tr → a ≠ b → TaggedPinsDisjoint a b) →
+      VfgNoDup tr →
+      VfgNoDup (emitTrackViasDedup grid trIdx tr)
+  | [], _, _, _ => True.intro
+  | iv :: rest, trIdx, hPins, ⟨hNoHead, hNoRest⟩ => by
+    have hrest := emitTrackViasDedup_nodup_of_pins grid hg rest trIdx
+      (fun a b ha hb => hPins a b (List.Mem.tail _ ha) (List.Mem.tail _ hb)) hNoRest
+    have hposP : 0 < grid.colPitchX := Nat.lt_trans hg.wWire_pos hg.pitchX_clear
+    have hDiffFromRest : ∀ (v : PlacedVia), (v = mkViaL grid trIdx iv ∨ v = mkViaR grid trIdx iv) →
+        ∀ w ∈ emitTrackViasDedup grid trIdx rest, v ≠ w := by
+      intro v hv w hw heq
+      obtain ⟨iv', hiv', hwk⟩ := mem_emitTrackViasDedup_imp grid trIdx w hw
+      have hDisj := hPins iv iv' (List.Mem.head _) (List.Mem.tail _ hiv') (hNoHead iv' hiv')
+      have hxEq : v.x = w.x := congrArg PlacedVia.x heq
+      cases hv with
+      | inl hvL =>
+        rw [hvL] at hxEq
+        cases hwk with
+        | inl hwL =>
+          rw [hwL] at hxEq
+          exact hDisj.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+        | inr hwR =>
+          rw [hwR] at hxEq
+          exact hDisj.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+      | inr hvR =>
+        rw [hvR] at hxEq
+        cases hwk with
+        | inl hwL =>
+          rw [hwL] at hxEq
+          exact hDisj.2.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+        | inr hwR =>
+          rw [hwR] at hxEq
+          exact hDisj.2.2.2.2 (vfg_nat_mul_left_cancel hposP hxEq)
+    dsimp only [emitTrackViasDedup]
+    cases hbeq : (iv.xLo == iv.xHi) with
+    | true =>
+      rw [if_pos rfl]
+      refine ⟨fun w hw => hDiffFromRest _ (Or.inl rfl) w hw, hrest⟩
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      have hxNe : iv.xLo ≠ iv.xHi := fun heq => by
+        rw [heq, vfg_nat_beq_refl] at hbeq; cases hbeq
+      have hvL_ne_vR : mkViaL grid trIdx iv ≠ mkViaR grid trIdx iv := fun heq =>
+        hxNe (vfg_nat_mul_left_cancel hposP (congrArg PlacedVia.x heq))
+      refine ⟨?_, fun w hw => hDiffFromRest _ (Or.inr rfl) w hw, hrest⟩
+      intro w hw
+      cases hw with
+      | head => exact hvL_ne_vR
+      | tail _ htl => exact hDiffFromRest _ (Or.inl rfl) w htl
+
+private theorem countTaggedPredTracks_le_one_of_list_le_one (p : TaggedInterval → Bool)
+    (dMin : Nat) (ivs : List TaggedInterval) (hle : countTaggedPred p ivs ≤ 1) :
+    countTaggedPredTracks p (assignTaggedLeftEdgeTracks dMin ivs) ≤ 1 := by
+  rw [countTaggedPredTracks_assignLeftEdge]
+  exact hle
+
+private theorem nodup_of_count_le_one :
+    ∀ {tracks : List (List TaggedInterval)},
+      (∀ iv : TaggedInterval, countTaggedPredTracks (fun x => decide (x = iv)) tracks ≤ 1) →
+      ∀ tr ∈ tracks, VfgNoDup tr
+  | [], _, _, h => nomatch h
+  | tr :: rest, hAll, tr', hmem => by
+    cases hmem with
+    | head =>
+      have hTr : ∀ xs : List TaggedInterval,
+          (∀ iv : TaggedInterval, countTaggedPred (fun x => decide (x = iv)) xs ≤ 1) →
+          VfgNoDup xs := by
+        intro xs
+        induction xs with
+        | nil => intros; exact True.intro
+        | cons x tl ih =>
+          intro hle
+          refine ⟨?_, ih (fun iv => Nat.le_trans (Nat.le_add_left _ _) (hle iv))⟩
+          intro y hy heq
+          subst heq
+          have hx := hle x
+          dsimp only [countTaggedPred] at hx
+          have hself : decide (x = x) = true := decide_eq_true rfl
+          rw [hself, if_pos rfl] at hx
+          have hpos := countTaggedPred_pos_of_mem (fun z => decide (z = x)) hy hself
+          exact Nat.not_lt_of_ge hx (Nat.add_le_add_left hpos 1)
+      exact hTr tr (fun iv => Nat.le_trans (Nat.le_add_right _ _) (hAll iv))
+    | tail _ htl =>
+      exact nodup_of_count_le_one
+        (fun iv => Nat.le_trans (Nat.le_add_left _ _) (hAll iv)) tr' htl
+
+private theorem validTaggedNetlist_count_iv_le_one (iv : TaggedInterval)
+    (ivs : List TaggedInterval) (hnet : ValidTaggedChannelNetlist ivs) :
+    countTaggedPred (fun x => decide (x = iv)) ivs ≤ 1 := by
+  have hLeNet : ∀ xs : List TaggedInterval,
+      countTaggedPred (fun x => decide (x = iv)) xs ≤
+      countTaggedPred (fun x => x.netId == iv.netId) xs := by
+    intro xs
+    induction xs with
+    | nil => exact Nat.le_refl 0
+    | cons x rest ih =>
+      dsimp only [countTaggedPred]
+      cases hx : decide (x = iv) with
+      | false =>
+        rw [if_neg Bool.false_ne_true, Nat.zero_add]
+        exact Nat.le_trans ih (Nat.le_add_left _ _)
+      | true =>
+        have hEq : x = iv := of_decide_eq_true hx
+        rw [if_pos rfl, hEq, vfg_nat_beq_refl iv.netId, if_pos rfl]
+        exact Nat.add_le_add_left ih 1
+  exact Nat.le_trans (hLeNet ivs) (validTaggedNetlist_count_netId_le_one iv.netId hnet)
+
+private theorem emitAllTracksRectsDedup_nodup_aux
+    (grid : ChannelGridSpec) (hg : ValidChannelGrid grid) :
+    ∀ (base : Nat) (tracks : List (List TaggedInterval)),
+      (∀ nid : Nat, countTaggedPredTracks (fun x => x.netId == nid) tracks ≤ 1) →
+      (∀ iv : TaggedInterval, countTaggedPredTracks (fun x => decide (x = iv)) tracks ≤ 1) →
+      VfgNoDup (emitAllTracksRectsDedup grid base tracks)
+  | _, [], _, _ => True.intro
+  | base, tr :: rest, hNetLe, hIvLe => by
+    dsimp only [emitAllTracksRectsDedup]
+    have hHeadNoDup : VfgNoDup (emitTrackRectsDedup grid base tr) :=
+      emitTrackRectsDedup_nodup_of_distinct grid hg tr base
+        (fun a b ha hb heq =>
+          countTaggedPred_le_one_unique (fun x => x.netId == a.netId)
+            (Nat.le_trans (Nat.le_add_right _ _) (hNetLe a.netId))
+            ha hb (vfg_nat_beq_refl a.netId)
+            (by show (b.netId == a.netId) = true; rw [← heq]; exact vfg_nat_beq_refl a.netId))
+        (nodup_of_count_le_one hIvLe tr (List.Mem.head _))
+    have hTailNoDup : VfgNoDup (emitAllTracksRectsDedup grid (base + 1) rest) :=
+      emitAllTracksRectsDedup_nodup_aux grid hg (base + 1) rest
+        (fun nid => Nat.le_trans (Nat.le_add_left _ _) (hNetLe nid))
+        (fun iv => Nat.le_trans (Nat.le_add_left _ _) (hIvLe iv))
+    have hMemAll : ∀ (b0 : Nat) (ts : List (List TaggedInterval)) (q : PlacedRect),
+        q ∈ emitAllTracksRectsDedup grid b0 ts →
+          ∃ trIdx tr' iv', tr' ∈ ts ∧
+            (q = mkStubL grid trIdx iv' ∨ q = mkTrunkM2 grid trIdx iv' ∨ q = mkStubR grid trIdx iv') ∧
+            iv' ∈ tr' := by
+      intro b0 ts
+      induction ts generalizing b0 with
+      | nil => intro _ h; nomatch h
+      | cons hd tl ih =>
+        intro q hq
+        cases vfg_mem_append_iff.mp hq with
+        | inl h1 =>
+          obtain ⟨iv', hiv', hk⟩ := mem_emitTrackRectsDedup_imp grid b0 q h1
+          exact ⟨b0, hd, iv', List.Mem.head _, hk, hiv'⟩
+        | inr h2 =>
+          obtain ⟨idx, tr', iv', htr', hk, hiv'⟩ := ih (b0 + 1) q h2
+          exact ⟨idx, tr', iv', List.Mem.tail _ htr', hk, hiv'⟩
+    refine vfg_nodup_append hHeadNoDup hTailNoDup ?_
+    intro x hx y hy heq
+    obtain ⟨iva, hiva, hxa⟩ := mem_emitTrackRectsDedup_imp grid base x hx
+    obtain ⟨idxb, trb, ivb, htrb, hyb, hivb⟩ := hMemAll (base + 1) rest y hy
+    have hSameId : iva.netId = ivb.netId :=
+      (rect_netId_of_kind grid base iva x hxa).symm.trans
+        ((congrArg PlacedRect.netId heq).trans (rect_netId_of_kind grid idxb ivb y hyb))
+    have hp1 := countTaggedPred_pos_of_mem (fun z => z.netId == iva.netId) hiva (vfg_nat_beq_refl iva.netId)
+    have hp2 := countTaggedPredTracks_pos_of_mem (fun z => z.netId == iva.netId) htrb hivb
+      (by show (ivb.netId == iva.netId) = true; rw [← hSameId]; exact vfg_nat_beq_refl iva.netId)
+    have hle := hNetLe iva.netId
+    dsimp only [countTaggedPredTracks] at hle
+    exact Nat.not_lt_of_ge hle (Nat.add_le_add hp1 hp2)
+
+private theorem emitAllTracksViasDedup_nodup_aux
+    (grid : ChannelGridSpec) (hg : ValidChannelGrid grid) :
+    ∀ (base : Nat) (tracks : List (List TaggedInterval)),
+      (∀ (a b : TaggedInterval),
+        (∃ ta ∈ tracks, a ∈ ta) → (∃ tb ∈ tracks, b ∈ tb) → a ≠ b → TaggedPinsDisjoint a b) →
+      (∀ iv : TaggedInterval, countTaggedPredTracks (fun x => decide (x = iv)) tracks ≤ 1) →
+      VfgNoDup (emitAllTracksViasDedup grid base tracks)
+  | _, [], _, _ => True.intro
+  | base, tr :: rest, hPins, hIvLe => by
+    dsimp only [emitAllTracksViasDedup]
+    have hposP : 0 < grid.colPitchX := Nat.lt_trans hg.wWire_pos hg.pitchX_clear
+    have hHeadNoDup : VfgNoDup (emitTrackViasDedup grid base tr) :=
+      emitTrackViasDedup_nodup_of_pins grid hg tr base
+        (fun a b ha hb hne => hPins a b ⟨tr, List.Mem.head _, ha⟩ ⟨tr, List.Mem.head _, hb⟩ hne)
+        (nodup_of_count_le_one hIvLe tr (List.Mem.head _))
+    have hTailNoDup : VfgNoDup (emitAllTracksViasDedup grid (base + 1) rest) :=
+      emitAllTracksViasDedup_nodup_aux grid hg (base + 1) rest
+        (fun a b ⟨ta, hta, ha⟩ ⟨tb, htb, hb⟩ hne =>
+          hPins a b ⟨ta, List.Mem.tail _ hta, ha⟩ ⟨tb, List.Mem.tail _ htb, hb⟩ hne)
+        (fun iv => Nat.le_trans (Nat.le_add_left _ _) (hIvLe iv))
+    have hMemAll : ∀ (b0 : Nat) (ts : List (List TaggedInterval)) (w : PlacedVia),
+        w ∈ emitAllTracksViasDedup grid b0 ts →
+          ∃ trIdx tr' iv', tr' ∈ ts ∧
+            (w = mkViaL grid trIdx iv' ∨ w = mkViaR grid trIdx iv') ∧
+            iv' ∈ tr' := by
+      intro b0 ts
+      induction ts generalizing b0 with
+      | nil => intro _ h; nomatch h
+      | cons hd tl ih =>
+        intro w hw
+        cases vfg_mem_append_iff.mp hw with
+        | inl h1 =>
+          obtain ⟨iv', hiv', hk⟩ := mem_emitTrackViasDedup_imp grid b0 w h1
+          exact ⟨b0, hd, iv', List.Mem.head _, hk, hiv'⟩
+        | inr h2 =>
+          obtain ⟨idx, tr', iv', htr', hk, hiv'⟩ := ih (b0 + 1) w h2
+          exact ⟨idx, tr', iv', List.Mem.tail _ htr', hk, hiv'⟩
+    refine vfg_nodup_append hHeadNoDup hTailNoDup ?_
+    intro x hx y hy heq
+    obtain ⟨iva, hiva, hxa⟩ := mem_emitTrackViasDedup_imp grid base x hx
+    obtain ⟨idxb, trb, ivb, htrb, hyb, hivb⟩ := hMemAll (base + 1) rest y hy
+    have hIvsNe : iva ≠ ivb := fun e => by
+      subst e
+      have hself : decide (iva = iva) = true := decide_eq_true rfl
+      have hp1 := countTaggedPred_pos_of_mem (fun z => decide (z = iva)) hiva hself
+      have hp2 := countTaggedPredTracks_pos_of_mem (fun z => decide (z = iva)) htrb hivb hself
+      have hle := hIvLe iva
+      dsimp only [countTaggedPredTracks] at hle
+      exact Nat.not_lt_of_ge hle (Nat.add_le_add hp1 hp2)
+    have hDisj := hPins iva ivb ⟨tr, List.Mem.head _, hiva⟩ ⟨trb, List.Mem.tail _ htrb, hivb⟩ hIvsNe
+    have hxEq : x.x = y.x := congrArg PlacedVia.x heq
+    cases hxa with
+    | inl hL =>
+      rw [hL] at hxEq
+      cases hyb with
+      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+    | inr hR =>
+      rw [hR] at hxEq
+      cases hyb with
+      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.2.2 (vfg_nat_mul_left_cancel hposP hxEq)
+
+/-- **G6 (`compileTaggedNetlistToGdsDedup_nodup`)**:
+    Deduplicated geometry emission guarantees pairwise distinct `PlacedRect`s and `PlacedVia`s
+    even when zero-length intervals `iv.xLo = iv.xHi` are present. -/
+theorem compileTaggedNetlistToGdsDedup_nodup
+    (grid : ChannelGridSpec) (hg : ValidChannelGrid grid)
+    (ivs : List TaggedInterval) (hnet : ValidTaggedChannelNetlist ivs) :
+    let tracks := assignTaggedLeftEdgeTracks grid.dMinCols ivs
+    VfgNoDup (emitAllTracksRectsDedup grid 0 tracks) ∧
+    VfgNoDup (emitAllTracksViasDedup grid 0 tracks) := by
+  let tracks := assignTaggedLeftEdgeTracks grid.dMinCols ivs
+  have hNetLe : ∀ nid : Nat, countTaggedPredTracks (fun x => x.netId == nid) tracks ≤ 1 :=
+    fun nid => countTaggedPredTracks_le_one_of_list_le_one _ grid.dMinCols ivs
+      (validTaggedNetlist_count_netId_le_one nid hnet)
+  have hIvLe : ∀ iv : TaggedInterval,
+      countTaggedPredTracks (fun x => decide (x = iv)) tracks ≤ 1 :=
+    fun iv => countTaggedPredTracks_le_one_of_list_le_one _ grid.dMinCols ivs
+      (validTaggedNetlist_count_iv_le_one iv ivs hnet)
+  have hPins : ∀ (a b : TaggedInterval),
+      (∃ ta ∈ tracks, a ∈ ta) → (∃ tb ∈ tracks, b ∈ tb) → a ≠ b → TaggedPinsDisjoint a b := by
+    intro a b ha hb hne
+    have haIn := (assignTaggedLeftEdgeTracks_mem_iff grid.dMinCols ivs a).mp ha
+    have hbIn := (assignTaggedLeftEdgeTracks_mem_iff grid.dMinCols ivs b).mp hb
+    have hIdNe : a.netId ≠ b.netId := fun e => by
+      have heq := countTaggedPred_le_one_unique (fun x => x.netId == a.netId)
+        (validTaggedNetlist_count_netId_le_one a.netId hnet)
+        haIn hbIn (vfg_nat_beq_refl a.netId)
+        (by show (b.netId == a.netId) = true; rw [← e]; exact vfg_nat_beq_refl a.netId)
+      exact hne heq
+    exact validTaggedNetlist_disjoint_of_ne hnet haIn hbIn hIdNe
+  exact ⟨emitAllTracksRectsDedup_nodup_aux grid hg 0 tracks hNetLe hIvLe,
+         emitAllTracksViasDedup_nodup_aux grid hg 0 tracks hPins hIvLe⟩
+
+/-! ## Part 6: G3 Positive-Spacing SKY130 DRC, Centered Via-Cut & 4-Sided Enclosure -/
+
+/-- Full DRC-aware foundry 2-layer channel grid specification including positive minimum
+    spacing rules, finite-area via-cut layer/size, and 4-sided metal enclosure requirements. -/
+structure DrcChannelGridSpec where
+  layerM1     : Nat
+  layerM2     : Nat
+  layerViaCut : Nat
+  datatype    : Nat
+  colPitchX   : Nat
+  trkPitchY   : Nat
+  yBase       : Nat
+  wWire       : Nat
+  minSpaceM1  : Nat
+  minSpaceM2  : Nat
+  minSpaceVia : Nat
+  viaCutSize  : Nat
+  viaEncM1    : Nat
+  viaEncM2    : Nat
+  dMinCols    : Nat
+deriving Repr, DecidableEq
+
+/-- Global minimum spacing across `M1`, `M2`, and `viaCut`. -/
+def minDrcSpace (grid : DrcChannelGridSpec) : Nat :=
+  let m12 := if Nat.ble grid.minSpaceM1 grid.minSpaceM2 then grid.minSpaceM1 else grid.minSpaceM2
+  if Nat.ble m12 grid.minSpaceVia then m12 else grid.minSpaceVia
+
+private theorem minDrcSpace_le_m1 (grid : DrcChannelGridSpec) :
+    minDrcSpace grid ≤ grid.minSpaceM1 := by
+  unfold minDrcSpace
+  cases h12 : Nat.ble grid.minSpaceM1 grid.minSpaceM2 with
+  | true =>
+    dsimp only
+    rw [if_pos rfl]
+    cases h3 : Nat.ble grid.minSpaceM1 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact Nat.le_refl _
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      cases Nat.lt_or_ge grid.minSpaceVia grid.minSpaceM1 with
+      | inl hlt => exact Nat.le_of_lt hlt
+      | inr hge => rw [Nat.ble_eq_true_of_le hge] at h3; cases h3
+  | false =>
+    dsimp only
+    rw [if_neg Bool.false_ne_true]
+    have hm2_le_m1 : grid.minSpaceM2 ≤ grid.minSpaceM1 := by
+      cases Nat.lt_or_ge grid.minSpaceM2 grid.minSpaceM1 with
+      | inl hlt => exact Nat.le_of_lt hlt
+      | inr hge => rw [Nat.ble_eq_true_of_le hge] at h12; cases h12
+    cases h3 : Nat.ble grid.minSpaceM2 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact hm2_le_m1
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      have hvia_le_m2 : grid.minSpaceVia ≤ grid.minSpaceM2 := by
+        cases Nat.lt_or_ge grid.minSpaceVia grid.minSpaceM2 with
+        | inl hlt => exact Nat.le_of_lt hlt
+        | inr hge => rw [Nat.ble_eq_true_of_le hge] at h3; cases h3
+      exact Nat.le_trans hvia_le_m2 hm2_le_m1
+
+private theorem minDrcSpace_le_m2 (grid : DrcChannelGridSpec) :
+    minDrcSpace grid ≤ grid.minSpaceM2 := by
+  unfold minDrcSpace
+  cases h12 : Nat.ble grid.minSpaceM1 grid.minSpaceM2 with
+  | true =>
+    dsimp only
+    rw [if_pos rfl]
+    have hm1_le_m2 := Nat.le_of_ble_eq_true h12
+    cases h3 : Nat.ble grid.minSpaceM1 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact hm1_le_m2
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      have hvia_le_m1 : grid.minSpaceVia ≤ grid.minSpaceM1 := by
+        cases Nat.lt_or_ge grid.minSpaceVia grid.minSpaceM1 with
+        | inl hlt => exact Nat.le_of_lt hlt
+        | inr hge => rw [Nat.ble_eq_true_of_le hge] at h3; cases h3
+      exact Nat.le_trans hvia_le_m1 hm1_le_m2
+  | false =>
+    dsimp only
+    rw [if_neg Bool.false_ne_true]
+    cases h3 : Nat.ble grid.minSpaceM2 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact Nat.le_refl _
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      cases Nat.lt_or_ge grid.minSpaceVia grid.minSpaceM2 with
+      | inl hlt => exact Nat.le_of_lt hlt
+      | inr hge => rw [Nat.ble_eq_true_of_le hge] at h3; cases h3
+
+private theorem minDrcSpace_le_via (grid : DrcChannelGridSpec) :
+    minDrcSpace grid ≤ grid.minSpaceVia := by
+  unfold minDrcSpace
+  cases h12 : Nat.ble grid.minSpaceM1 grid.minSpaceM2 with
+  | true =>
+    dsimp only
+    rw [if_pos rfl]
+    cases h3 : Nat.ble grid.minSpaceM1 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact Nat.le_of_ble_eq_true h3
+    | false => rw [if_neg Bool.false_ne_true]; exact Nat.le_refl _
+  | false =>
+    dsimp only
+    rw [if_neg Bool.false_ne_true]
+    cases h3 : Nat.ble grid.minSpaceM2 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact Nat.le_of_ble_eq_true h3
+    | false => rw [if_neg Bool.false_ne_true]; exact Nat.le_refl _
+
+/-- Centered offset `(wWire - viaCutSize) / 2` for finite-area `viaCut` placement. -/
+def viaCutOffset (grid : DrcChannelGridSpec) : Nat :=
+  (grid.wWire - grid.viaCutSize) / 2
+
+/-- Well-formedness of a positive-spacing DRC channel grid with 15-bit signed GDSII
+    `LAYER`/`DATATYPE` bounds (`< 32768`) and 4-sided via enclosure inequalities. -/
+structure ValidDrcChannelGrid (grid : DrcChannelGridSpec) : Prop where
+  m1_ne_m2          : grid.layerM1 ≠ grid.layerM2
+  m1_ne_via         : grid.layerM1 ≠ grid.layerViaCut
+  m2_ne_via         : grid.layerM2 ≠ grid.layerViaCut
+  layerM1_bound     : grid.layerM1 < 32768
+  layerM2_bound     : grid.layerM2 < 32768
+  layerViaCut_bound : grid.layerViaCut < 32768
+  datatype_bound    : grid.datatype < 32768
+  dMin_pos          : 0 < grid.dMinCols
+  wWire_pos         : 0 < grid.wWire
+  minSpaceM1_pos    : 0 < grid.minSpaceM1
+  minSpaceM2_pos    : 0 < grid.minSpaceM2
+  minSpaceVia_pos   : 0 < grid.minSpaceVia
+  viaCutSize_pos    : 0 < grid.viaCutSize
+  pitchX_drc        : grid.wWire + grid.minSpaceM1 ≤ grid.colPitchX
+  pitchY_drc        : grid.wWire + grid.minSpaceM2 ≤ grid.trkPitchY
+  pitchY_m1_drc     : grid.wWire + grid.minSpaceM1 ≤ grid.trkPitchY
+  viaSpace_x_drc    : grid.viaCutSize + grid.minSpaceVia ≤ grid.colPitchX
+  viaSpace_y_drc    : grid.viaCutSize + grid.minSpaceVia ≤ grid.trkPitchY
+  viaEncM1_drc      : grid.viaCutSize + 2 * grid.viaEncM1 ≤ grid.wWire
+  viaEncM2_drc      : grid.viaCutSize + 2 * grid.viaEncM2 ≤ grid.wWire
+  viaOff_encM1_lo   : grid.viaEncM1 ≤ viaCutOffset grid
+  viaOff_encM1_hi   : viaCutOffset grid + grid.viaCutSize + grid.viaEncM1 ≤ grid.wWire
+  viaOff_encM2_lo   : grid.viaEncM2 ≤ viaCutOffset grid
+  viaOff_encM2_hi   : viaCutOffset grid + grid.viaCutSize + grid.viaEncM2 ≤ grid.wWire
+  pitchX_i32_pos    : grid.colPitchX < 2147483648
+  pitchY_i32_pos    : grid.trkPitchY < 2147483648
+  yBase_i32         : grid.yBase < 2147483648
+
+private theorem validDrcGrid_minSpace_pos (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) : 0 < minDrcSpace grid := by
+  unfold minDrcSpace
+  cases h12 : Nat.ble grid.minSpaceM1 grid.minSpaceM2 with
+  | true =>
+    dsimp only
+    rw [if_pos rfl]
+    cases h3 : Nat.ble grid.minSpaceM1 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact hg.minSpaceM1_pos
+    | false => rw [if_neg Bool.false_ne_true]; exact hg.minSpaceVia_pos
+  | false =>
+    dsimp only
+    rw [if_neg Bool.false_ne_true]
+    cases h3 : Nat.ble grid.minSpaceM2 grid.minSpaceVia with
+    | true => rw [if_pos rfl]; exact hg.minSpaceM2_pos
+    | false => rw [if_neg Bool.false_ne_true]; exact hg.minSpaceVia_pos
+
+/-- Concrete SKY130 full-DRC grid witness (`minSpace = 140 nm`, `viaCut = 150 nm`,
+    `viaEnc = 55 nm`, `wWire = 260 nm`, `pitch = 400 nm`, `viaSpace = 170 nm`). -/
+def sky130FullDrcChannelGrid : DrcChannelGridSpec where
+  layerM1     := 68
+  layerM2     := 69
+  layerViaCut := 6801
+  datatype    := 20
+  colPitchX   := 400
+  trkPitchY   := 400
+  yBase       := 100
+  wWire       := 260
+  minSpaceM1  := 140
+  minSpaceM2  := 140
+  minSpaceVia := 170
+  viaCutSize  := 150
+  viaEncM1    := 55
+  viaEncM2    := 55
+  dMinCols    := 1
+
+theorem sky130FullDrcChannelGrid_valid : ValidDrcChannelGrid sky130FullDrcChannelGrid where
+  m1_ne_m2          := by decide
+  m1_ne_via         := by decide
+  m2_ne_via         := by decide
+  layerM1_bound     := by decide
+  layerM2_bound     := by decide
+  layerViaCut_bound := by decide
+  datatype_bound    := by decide
+  dMin_pos          := Nat.succ_pos 0
+  wWire_pos         := Nat.succ_pos 259
+  minSpaceM1_pos    := Nat.succ_pos 139
+  minSpaceM2_pos    := Nat.succ_pos 139
+  minSpaceVia_pos   := Nat.succ_pos 169
+  viaCutSize_pos    := Nat.succ_pos 149
+  pitchX_drc        := by decide
+  pitchY_drc        := by decide
+  pitchY_m1_drc     := by decide
+  viaSpace_x_drc    := by decide
+  viaSpace_y_drc    := by decide
+  viaEncM1_drc      := by decide
+  viaEncM2_drc      := by decide
+  viaOff_encM1_lo   := by decide
+  viaOff_encM1_hi   := by decide
+  viaOff_encM2_lo   := by decide
+  viaOff_encM2_hi   := by decide
+  pitchX_i32_pos    := by decide
+  pitchY_i32_pos    := by decide
+  yBase_i32         := by decide
+
+/-- 4-sided metal enclosure predicate: `inner` sits inside `outer` with margin `≥ enc` on all 4 sides. -/
+def rectEnclosedBy (inner outer : PlacedRect) (enc : Nat) : Prop :=
+  outer.xLo + enc ≤ inner.xLo ∧
+  inner.xHi + enc ≤ outer.xHi ∧
+  outer.yLo + enc ≤ inner.yLo ∧
+  inner.yHi + enc ≤ outer.yHi
+
+/-- Centered finite-area `layerViaCut` rectangle placed inside an `M1`/`M2` intersection square. -/
+def mkViaCutRect (grid : DrcChannelGridSpec) (netId xCol yTr : Nat) : PlacedRect :=
+  let off := viaCutOffset grid
+  let x := xCol * grid.colPitchX
+  { layer    := grid.layerViaCut
+    datatype := grid.datatype
+    netId    := netId
+    xLo      := x + off
+    yLo      := yTr + off
+    xHi      := x + off + grid.viaCutSize
+    yHi      := yTr + off + grid.viaCutSize }
+
+/-! ## Part 7: G2 Top/Bottom Shared-Column VCG Channel Routing & G4 Tag-Blind LVS -/
+
+/-- Physical channel boundary where a terminal pin connects to an `M1` stub. -/
+inductive PinBoundary where
+  | top
+  | bot
+deriving Repr, DecidableEq
+
+/-- A single terminal pin located at column `xCol` on boundary `side`. -/
+structure BoundaryPin where
+  xCol : Nat
+  side : PinBoundary
+deriving Repr, DecidableEq
+
+/-- A multi-pin electrical net defined by its `netId` and list of boundary terminals. -/
+structure BoundaryPinNet where
+  netId : Nat
+  pins  : List BoundaryPin
+deriving Repr, DecidableEq
+
+/-- Y-coordinate of a channel boundary (`yBase` for `.bot`, `yBase + (numTracks + 1) * trkPitchY` for `.top`). -/
+def boundaryY (grid : DrcChannelGridSpec) (numTracks : Nat) : PinBoundary → Nat
+  | .bot => grid.yBase
+  | .top => grid.yBase + (numTracks + 1) * grid.trkPitchY
+
+/-- Y-coordinate of track `trIdx`. -/
+def trackY (grid : DrcChannelGridSpec) (trIdx : Nat) : Nat :=
+  grid.yBase + (trIdx + 1) * grid.trkPitchY
+
+/-- Minimum column coordinate among a list of pins. -/
+def pinsMinCol : List BoundaryPin → Nat
+  | [] => 0
+  | [p] => p.xCol
+  | p :: rest =>
+    let m := pinsMinCol rest
+    if Nat.ble p.xCol m then p.xCol else m
+
+/-- Maximum column coordinate among a list of pins. -/
+def pinsMaxCol : List BoundaryPin → Nat
+  | [] => 0
+  | [p] => p.xCol
+  | p :: rest =>
+    let m := pinsMaxCol rest
+    if Nat.ble m p.xCol then p.xCol else m
+
+private theorem pinsMinCol_le_mem :
+    ∀ {ps : List BoundaryPin} {p : BoundaryPin}, p ∈ ps → pinsMinCol ps ≤ p.xCol
+  | [], _, h => nomatch h
+  | [_], _, List.Mem.head _ => Nat.le_refl _
+  | [_], _, List.Mem.tail _ h => nomatch h
+  | a :: b :: rest, p, hp => by
+    dsimp only [pinsMinCol]
+    cases hp with
+    | head =>
+      cases hble : Nat.ble a.xCol (pinsMinCol (b :: rest)) with
+      | true => exact Nat.le_refl _
+      | false =>
+        cases Nat.lt_or_ge (pinsMinCol (b :: rest)) a.xCol with
+        | inl hlt => exact Nat.le_of_lt hlt
+        | inr hge => rw [Nat.ble_eq_true_of_le hge] at hble; cases hble
+    | tail _ htl =>
+      have ih := pinsMinCol_le_mem htl
+      cases hble : Nat.ble a.xCol (pinsMinCol (b :: rest)) with
+      | true => exact Nat.le_trans (Nat.le_of_ble_eq_true hble) ih
+      | false => exact ih
+
+private theorem mem_le_pinsMaxCol :
+    ∀ {ps : List BoundaryPin} {p : BoundaryPin}, p ∈ ps → p.xCol ≤ pinsMaxCol ps
+  | [], _, h => nomatch h
+  | [_], _, List.Mem.head _ => Nat.le_refl _
+  | [_], _, List.Mem.tail _ h => nomatch h
+  | a :: b :: rest, p, hp => by
+    dsimp only [pinsMaxCol]
+    cases hp with
+    | head =>
+      cases hble : Nat.ble (pinsMaxCol (b :: rest)) a.xCol with
+      | true => exact Nat.le_refl _
+      | false =>
+        cases Nat.lt_or_ge a.xCol (pinsMaxCol (b :: rest)) with
+        | inl hlt => exact Nat.le_of_lt hlt
+        | inr hge => rw [Nat.ble_eq_true_of_le hge] at hble; cases hble
+    | tail _ htl =>
+      have ih := mem_le_pinsMaxCol htl
+      cases hble : Nat.ble (pinsMaxCol (b :: rest)) a.xCol with
+      | true => exact Nat.le_trans ih (Nat.le_of_ble_eq_true hble)
+      | false => exact ih
+
+/-- Dogleg 2-segment splitter for cyclic VCG resolution: splits a multi-pin net at column
+    `splitCol` into two sub-segments sharing `net.netId` joined at `(splitCol, .bot)` / `(splitCol, .top)`. -/
+def doglegSplitNet (splitCol : Nat) (net : BoundaryPinNet) : List BoundaryPinNet :=
+  let leftPins  := net.pins.filter (fun p => Nat.ble p.xCol splitCol)
+  let rightPins := net.pins.filter (fun p => Nat.blt splitCol p.xCol)
+  [ { netId := net.netId, pins := leftPins  ++ [{ xCol := splitCol, side := .bot }] },
+    { netId := net.netId, pins := { xCol := splitCol, side := .top } :: rightPins } ]
+
+/-- Synthesize the horizontal `M2` trunk for a multi-pin `BoundaryPinNet` on track `trIdx`. -/
+def mkBoundaryTrunkM2 (grid : DrcChannelGridSpec) (trIdx : Nat) (net : BoundaryPinNet) : PlacedRect :=
+  let yTr := trackY grid trIdx
+  { layer    := grid.layerM2
+    datatype := grid.datatype
+    netId    := net.netId
+    xLo      := pinsMinCol net.pins * grid.colPitchX
+    yLo      := yTr
+    xHi      := pinsMaxCol net.pins * grid.colPitchX + grid.wWire
+    yHi      := yTr + grid.wWire }
+
+/-- Synthesize the vertical `M1` stub for a single `BoundaryPin` on track `trIdx`.
+    Bottom pins descend to `yBase`; top pins rise to `yTop + wWire`. -/
+def mkBoundaryStubM1 (grid : DrcChannelGridSpec) (numTracks trIdx : Nat)
+    (netId : Nat) (pin : BoundaryPin) : PlacedRect :=
+  let x := pin.xCol * grid.colPitchX
+  let yTr := trackY grid trIdx
+  let yLo := match pin.side with | .bot => grid.yBase | .top => yTr
+  let yHi := match pin.side with
+    | .bot => yTr + grid.wWire
+    | .top => boundaryY grid numTracks .top + grid.wWire
+  { layer    := grid.layerM1
+    datatype := grid.datatype
+    netId    := netId
+    xLo      := x
+    yLo      := yLo
+    xHi      := x + grid.wWire
+    yHi      := yHi }
+
+/-- Emit `M1` stub + centered `viaCut` for each pin in a `BoundaryPinNet`. -/
+def emitBoundaryNetPinRects (grid : DrcChannelGridSpec) (numTracks trIdx netId : Nat) :
+    List BoundaryPin → List PlacedRect
+  | [] => []
+  | p :: ps =>
+    mkBoundaryStubM1 grid numTracks trIdx netId p ::
+    mkViaCutRect grid netId p.xCol (trackY grid trIdx) ::
+    emitBoundaryNetPinRects grid numTracks trIdx netId ps
+
+/-- Emit all rectangles (`M2` trunk + per-pin `M1` stubs + centered `viaCut`s) for a boundary channel. -/
+def emitBoundaryChannelRects (grid : DrcChannelGridSpec) (numTracks : Nat) :
+    List (BoundaryPinNet × Nat) → List PlacedRect
+  | [] => []
+  | (net, trIdx) :: rest =>
+    mkBoundaryTrunkM2 grid trIdx net ::
+    emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins ++
+    emitBoundaryChannelRects grid numTracks rest
+
+/-- Constructive validity predicate for a top/bottom shared-column VCG multi-pin channel assignment. -/
+def ValidBoundaryAssignment (grid : DrcChannelGridSpec) (numTracks : Nat)
+    (assigned : List (BoundaryPinNet × Nat)) : Prop :=
+  (∀ entry ∈ assigned,
+    entry.1.pins ≠ [] ∧
+    entry.2 < numTracks ∧
+    VfgNoDup (entry.1.pins.map BoundaryPin.xCol)) ∧
+  (∀ e1 ∈ assigned, ∀ e2 ∈ assigned, e1 ≠ e2 →
+    e1.1.netId ≠ e2.1.netId ∧
+    (e1.2 = e2.2 →
+      m188_intervalDisjoint grid.dMinCols
+        (pinsMinCol e1.1.pins, pinsMaxCol e1.1.pins)
+        (pinsMinCol e2.1.pins, pinsMaxCol e2.1.pins)) ∧
+    (∀ p1 ∈ e1.1.pins, ∀ p2 ∈ e2.1.pins, p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ e1.2 < e2.2) ∨
+      (p1.side = .top ∧ p2.side = .bot ∧ e2.2 < e1.2))) ∧
+  VfgNoDup assigned
+
+private theorem vfg_gap_of_pitch_drc {c1 c2 pitch w sp : Nat}
+    (hc : c1 < c2) (hp : w + sp ≤ pitch) :
+    c1 * pitch + w + sp ≤ c2 * pitch := by
+  have h1 : c1 * pitch + (w + sp) ≤ c1 * pitch + pitch := Nat.add_le_add_left hp _
+  have h2 : c1 * pitch + pitch = (c1 + 1) * pitch := (vfgNatSuccMul c1 pitch).symm
+  have h3 : (c1 + 1) * pitch ≤ c2 * pitch := Nat.mul_le_mul_right pitch hc
+  rw [Nat.add_assoc]
+  exact Nat.le_trans (h2 ▸ h1) h3
+
+private theorem vfg_track_gap_of_pitch_drc {t1 t2 yBase pitch w sp : Nat}
+    (ht : t1 < t2) (hp : w + sp ≤ pitch) :
+    (yBase + (t1 + 1) * pitch + w) + sp ≤ yBase + (t2 + 1) * pitch := by
+  have hsep : (t1 + 1) * pitch + w + sp ≤ (t2 + 1) * pitch :=
+    vfg_gap_of_pitch_drc (Nat.succ_lt_succ ht) hp
+  rw [Nat.add_assoc yBase ((t1 + 1) * pitch) w,
+      Nat.add_assoc yBase ((t1 + 1) * pitch + w) sp]
+  exact Nat.add_le_add_left hsep yBase
+
+private theorem vfg_via_gap_of_pitch_drc {c1 c2 pitch off sz sp : Nat}
+    (hc : c1 < c2) (hp : sz + sp ≤ pitch) :
+    (c1 * pitch + off + sz) + sp ≤ c2 * pitch + off := by
+  have h1 : c1 * pitch + sz + sp ≤ c2 * pitch := vfg_gap_of_pitch_drc hc hp
+  have h2 : c1 * pitch + sz + sp + off ≤ c2 * pitch + off := Nat.add_le_add_right h1 off
+  rw [Nat.add_assoc (c1 * pitch) off sz, Nat.add_comm off sz,
+      ← Nat.add_assoc (c1 * pitch) sz off,
+      Nat.add_assoc (c1 * pitch + sz) off sp, Nat.add_comm off sp,
+      ← Nat.add_assoc (c1 * pitch + sz) sp off]
+  exact h2
+
+
+/- Zero-axiom replacements for Lean 4.15 Init lemmas that pull `propext`. -/
+private theorem vfg_append_assoc {α : Type} :
+    ∀ (xs ys zs : List α), (xs ++ ys) ++ zs = xs ++ (ys ++ zs)
+  | [], _, _ => rfl
+  | x :: xs, ys, zs => congrArg (List.cons x) (vfg_append_assoc xs ys zs)
+
+private theorem vfg_append_nil {α : Type} : ∀ (xs : List α), xs ++ [] = xs
+  | [] => rfl
+  | x :: xs => congrArg (List.cons x) (vfg_append_nil xs)
+
+private theorem vfg_add_right_cancel : ∀ {n m k : Nat}, n + k = m + k → n = m
+  | _, _, 0, h => h
+  | n, m, k + 1, h => @vfg_add_right_cancel n m k (Nat.succ.inj h)
+
+private theorem vfg_length_append {α : Type} :
+    ∀ (xs ys : List α), (xs ++ ys).length = xs.length + ys.length
+  | [], ys => (Nat.zero_add ys.length).symm
+  | _ :: xs, ys => by
+    change (xs ++ ys).length + 1 = (xs.length + 1) + ys.length
+    rw [vfg_length_append xs ys, Nat.add_assoc xs.length 1 ys.length,
+        Nat.add_comm 1 ys.length, ← Nat.add_assoc xs.length ys.length 1]
+
+private theorem vfg_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
+  | a, 0, c, h => by rw [Nat.sub_zero]; exact h
+  | a, b + 1, 0, h => nomatch h
+  | a, b + 1, c + 1, h => by rw [Nat.succ_sub_succ_eq_sub]; exact @vfg_le_sub_of_add_le a b c (Nat.le_of_succ_le_succ h)
+
+private theorem vfg_mod_two_add_two : ∀ (n : Nat), (n + 2) % 2 = n % 2
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 => by
+    have h1 : ∀ k : Nat, (k + 2) % 2 = k % 2 := fun k => by
+      rw [Nat.mod_eq]; rw [if_pos (⟨by decide, Nat.le_add_left 2 k⟩ : 0 < 2 ∧ 2 ≤ k + 2)]
+      rw [show k + 2 - 2 = k by rw [Nat.succ_sub_succ_eq_sub, Nat.succ_sub_succ_eq_sub, Nat.sub_zero]]
+    exact h1 (n + 2)
+
+private theorem vfg_mod_two_add_four (n : Nat) : (n + 4) % 2 = n % 2 := by
+  change ((n + 2) + 2) % 2 = n % 2
+  rw [vfg_mod_two_add_two, vfg_mod_two_add_two]
+
+private theorem vfg_mod_two_even_add : ∀ {a b : Nat}, a % 2 = 0 → b % 2 = 0 → (a + b) % 2 = 0
+  | a, 0, ha, _ => ha
+  | _, 1, _, hb => nomatch hb
+  | a, b + 2, ha, hb => by
+    rw [vfg_mod_two_add_two b] at hb
+    rw [show a + (b + 2) = (a + b) + 2 from rfl, vfg_mod_two_add_two]
+    exact vfg_mod_two_even_add ha hb
+
+private theorem vfg_mod_two_odd_add_one : ∀ {n : Nat}, n % 2 = 1 → (n + 1) % 2 = 0
+  | 0, h => nomatch h
+  | 1, _ => rfl
+  | n + 2, h => by
+    rw [vfg_mod_two_add_two n] at h
+    rw [show (n + 2) + 1 = (n + 1) + 2 by rw [Nat.add_assoc n 2 1, Nat.add_comm 2 1, ← Nat.add_assoc n 1 2],
+        vfg_mod_two_add_two]
+    exact vfg_mod_two_odd_add_one h
+
+private theorem vfg_rectsSep_x_left {d : Nat} {a b : PlacedRect} (h : a.xHi + d ≤ b.xLo) :
+    rectsSeparated d a b := by
+  refine Or.inr (Or.inl ?_)
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt : a.xHi < b.xLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    rw [if_pos hlt]
+    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.xHi]; exact h)
+
+private theorem vfg_rectsSep_x_right {d : Nat} {a b : PlacedRect}
+    (ha : a.xLo ≤ a.xHi) (hb : b.xLo ≤ b.xHi) (h : b.xHi + d ≤ a.xLo) :
+    rectsSeparated d a b := by
+  refine Or.inr (Or.inl ?_)
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt2 : b.xHi < a.xLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    have hnot1 : ¬ (a.xHi < b.xLo) :=
+      Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
+    rw [if_neg hnot1, if_pos hlt2]
+    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.xHi]; exact h)
+
+private theorem vfg_rectsSep_y_left {d : Nat} {a b : PlacedRect} (h : a.yHi + d ≤ b.yLo) :
+    rectsSeparated d a b := by
+  refine Or.inr (Or.inr ?_)
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt : a.yHi < b.yLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    rw [if_pos hlt]
+    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.yHi]; exact h)
+
+private theorem vfg_rectsSep_y_right {d : Nat} {a b : PlacedRect}
+    (ha : a.yLo ≤ a.yHi) (hb : b.yLo ≤ b.yHi) (h : b.yHi + d ≤ a.yLo) :
+    rectsSeparated d a b := by
+  refine Or.inr (Or.inr ?_)
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt2 : b.yHi < a.yLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    have hnot1 : ¬ (a.yHi < b.yLo) :=
+      Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
+    rw [if_neg hnot1, if_pos hlt2]
+    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.yHi]; exact h)
+
+private theorem vfg_drcPairwise_append :
+    ∀ {d : Nat} {xs ys : List PlacedRect},
+      drcPairwiseClear d xs → drcPairwiseClear d ys →
+      (∀ x ∈ xs, ∀ y ∈ ys, rectsSeparated d x y) →
+      drcPairwiseClear d (xs ++ ys)
+  | _, [], _, _, hys, _ => hys
+  | d, x :: xs, ys, ⟨hx, hxs⟩, hys, hcross => by
+    refine ⟨?_, vfg_drcPairwise_append hxs hys (fun a ha b hb => hcross a (List.Mem.tail _ ha) b hb)⟩
+    intro q hq
+    cases vfg_mem_append_iff.mp hq with
+    | inl h1 => exact hx q h1
+    | inr h2 => exact hcross x (List.Mem.head _) q h2
+
+private theorem mem_emitBoundaryNetPinRects_iff (grid : DrcChannelGridSpec)
+    (numTracks trIdx netId : Nat) (r : PlacedRect) :
+    ∀ {ps : List BoundaryPin},
+      r ∈ emitBoundaryNetPinRects grid numTracks trIdx netId ps ↔
+        ∃ p ∈ ps,
+          r = mkBoundaryStubM1 grid numTracks trIdx netId p ∨
+          r = mkViaCutRect grid netId p.xCol (trackY grid trIdx)
+  | [] => Iff.intro (fun h => nomatch h) (fun ⟨_, h, _⟩ => nomatch h)
+  | p :: ps => by
+    dsimp only [emitBoundaryNetPinRects]
+    refine ⟨?_, ?_⟩
+    · intro hr
+      cases hr with
+      | head => exact ⟨p, List.Mem.head _, Or.inl rfl⟩
+      | tail _ hr1 =>
+        cases hr1 with
+        | head => exact ⟨p, List.Mem.head _, Or.inr rfl⟩
+        | tail _ hr2 =>
+          obtain ⟨p', hp', hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp hr2
+          exact ⟨p', List.Mem.tail _ hp', hk⟩
+    · intro ⟨p', hp', hk⟩
+      cases hp' with
+      | head =>
+        cases hk with
+        | inl h1 => rw [h1]; exact List.Mem.head _
+        | inr h2 => rw [h2]; exact List.Mem.tail _ (List.Mem.head _)
+      | tail _ htl =>
+        exact List.Mem.tail _ (List.Mem.tail _
+          ((mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mpr ⟨p', htl, hk⟩))
+
+private theorem mem_emitBoundaryChannelRects_iff (grid : DrcChannelGridSpec)
+    (numTracks : Nat) (r : PlacedRect) :
+    ∀ {assigned : List (BoundaryPinNet × Nat)},
+      r ∈ emitBoundaryChannelRects grid numTracks assigned ↔
+        ∃ entry ∈ assigned,
+          r = mkBoundaryTrunkM2 grid entry.2 entry.1 ∨
+          ∃ p ∈ entry.1.pins,
+            r = mkBoundaryStubM1 grid numTracks entry.2 entry.1.netId p ∨
+            r = mkViaCutRect grid entry.1.netId p.xCol (trackY grid entry.2)
+  | [] => Iff.intro (fun h => nomatch h) (fun ⟨_, h, _⟩ => nomatch h)
+  | (net, trIdx) :: rest => by
+    dsimp only [emitBoundaryChannelRects]
+    refine ⟨?_, ?_⟩
+    · intro hr
+      cases hr with
+      | head => exact ⟨(net, trIdx), List.Mem.head _, Or.inl rfl⟩
+      | tail _ htl =>
+        cases vfg_mem_append_iff.mp htl with
+        | inl h1 =>
+          obtain ⟨p, hp, hk⟩ :=
+            (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId r).mp h1
+          exact ⟨(net, trIdx), List.Mem.head _, Or.inr ⟨p, hp, hk⟩⟩
+        | inr h2 =>
+          obtain ⟨e, he, hk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks r).mp h2
+          exact ⟨e, List.Mem.tail _ he, hk⟩
+    · intro ⟨e, he, hk⟩
+      cases he with
+      | head =>
+        cases hk with
+        | inl ht => rw [ht]; exact List.Mem.head _
+        | inr hp =>
+          exact List.Mem.tail _ (vfg_mem_append_iff.mpr (Or.inl
+            ((mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId r).mpr hp)))
+      | tail _ htl =>
+        exact List.Mem.tail _ (vfg_mem_append_iff.mpr (Or.inr
+          ((mem_emitBoundaryChannelRects_iff grid numTracks r).mpr ⟨e, htl, hk⟩)))
+
+private theorem boundaryStub_wf (grid : DrcChannelGridSpec) (numTracks trIdx netId : Nat)
+    (ht : trIdx < numTracks) (p : BoundaryPin) :
+    let s := mkBoundaryStubM1 grid numTracks trIdx netId p
+    s.xLo ≤ s.xHi ∧ s.yLo ≤ s.yHi := by
+  dsimp only [mkBoundaryStubM1]
+  refine ⟨Nat.le_add_right _ _, ?_⟩
+  cases p.side with
+  | bot =>
+    dsimp only [trackY]
+    exact Nat.le_trans (Nat.le_add_right grid.yBase _) (Nat.le_add_right _ _)
+  | top =>
+    dsimp only [trackY, boundaryY]
+    have hmul : (trIdx + 1) * grid.trkPitchY ≤ (numTracks + 1) * grid.trkPitchY :=
+      Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ (Nat.le_of_lt ht))
+    exact Nat.le_trans (Nat.add_le_add_left hmul grid.yBase) (Nat.le_add_right _ _)
+
+private theorem boundaryVia_wf (grid : DrcChannelGridSpec) (netId xCol yTr : Nat) :
+    let vc := mkViaCutRect grid netId xCol yTr
+    vc.xLo ≤ vc.xHi ∧ vc.yLo ≤ vc.yHi :=
+  ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
+
+private theorem boundaryTrunk_wf (grid : DrcChannelGridSpec) (trIdx : Nat)
+    (net : BoundaryPinNet) (hne : net.pins ≠ []) :
+    let t := mkBoundaryTrunkM2 grid trIdx net
+    t.xLo ≤ t.xHi ∧ t.yLo ≤ t.yHi := by
+  dsimp only [mkBoundaryTrunkM2]
+  have hspan : pinsMinCol net.pins ≤ pinsMaxCol net.pins := by
+    cases hps : net.pins with
+    | nil => exact False.elim (hne hps)
+    | cons p rest =>
+      exact Nat.le_trans
+        (pinsMinCol_le_mem (ps := p :: rest) (List.Mem.head _))
+        (mem_le_pinsMaxCol (ps := p :: rest) (List.Mem.head _))
+  exact ⟨Nat.le_trans (Nat.mul_le_mul_right grid.colPitchX hspan) (Nat.le_add_right _ _),
+         Nat.le_add_right _ _⟩
+
+private theorem boundary_rects_sep_pair (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks : Nat)
+    {t1 t2 : Nat} {net1 net2 : BoundaryPinNet}
+    (ht1 : t1 < numTracks) (ht2 : t2 < numTracks)
+    (hne1 : net1.pins ≠ []) (hne2 : net2.pins ≠ [])
+    (hSameTr : t1 = t2 →
+      m188_intervalDisjoint grid.dMinCols
+        (pinsMinCol net1.pins, pinsMaxCol net1.pins)
+        (pinsMinCol net2.pins, pinsMaxCol net2.pins))
+    (hVcg : ∀ p1 ∈ net1.pins, ∀ p2 ∈ net2.pins, p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ t1 < t2) ∨
+      (p1.side = .top ∧ p2.side = .bot ∧ t2 < t1))
+    {r q : PlacedRect}
+    (hr : r = mkBoundaryTrunkM2 grid t1 net1 ∨
+      ∃ p1 ∈ net1.pins, r = mkBoundaryStubM1 grid numTracks t1 net1.netId p1 ∨
+        r = mkViaCutRect grid net1.netId p1.xCol (trackY grid t1))
+    (hq : q = mkBoundaryTrunkM2 grid t2 net2 ∨
+      ∃ p2 ∈ net2.pins, q = mkBoundaryStubM1 grid numTracks t2 net2.netId p2 ∨
+        q = mkViaCutRect grid net2.netId p2.xCol (trackY grid t2)) :
+    rectsSeparated (minDrcSpace grid) r q := by
+  have hM1SepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c1 * grid.colPitchX + grid.wWire + minDrcSpace grid ≤ c2 * grid.colPitchX := fun hc =>
+    Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_m1 grid) _)
+      (vfg_gap_of_pitch_drc hc hg.pitchX_drc)
+  have hM2SepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + grid.wWire + minDrcSpace grid ≤ trackY grid b := fun hab =>
+    Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_m2 grid) _)
+      (vfg_track_gap_of_pitch_drc hab hg.pitchY_drc)
+  have hM1SepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + grid.wWire + minDrcSpace grid ≤ trackY grid b := fun hab =>
+    Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_m1 grid) _)
+      (vfg_track_gap_of_pitch_drc hab hg.pitchY_m1_drc)
+  have hViaSepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c1 * grid.colPitchX + viaCutOffset grid + grid.viaCutSize + minDrcSpace grid ≤
+        c2 * grid.colPitchX + viaCutOffset grid := fun hc =>
+    Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_via grid) _)
+      (vfg_via_gap_of_pitch_drc hc hg.viaSpace_x_drc)
+  have hViaSepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + viaCutOffset grid + grid.viaCutSize + minDrcSpace grid ≤
+        trackY grid b + viaCutOffset grid := fun {a b} hab => by
+    have h1 := vfg_via_gap_of_pitch_drc (off := viaCutOffset grid)
+      (Nat.succ_lt_succ hab) hg.viaSpace_y_drc
+    have h2 : grid.yBase + ((a + 1) * grid.trkPitchY + viaCutOffset grid + grid.viaCutSize + grid.minSpaceVia) ≤
+        grid.yBase + ((b + 1) * grid.trkPitchY + viaCutOffset grid) :=
+      Nat.add_le_add_left h1 grid.yBase
+    have h3 := Nat.le_trans
+      (Nat.add_le_add_left (Nat.add_le_add_left (minDrcSpace_le_via grid)
+        ((a + 1) * grid.trkPitchY + viaCutOffset grid + grid.viaCutSize)) grid.yBase) h2
+    dsimp only [trackY]
+    rw [Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY) (viaCutOffset grid),
+        Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY + viaCutOffset grid) grid.viaCutSize,
+        Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY + viaCutOffset grid + grid.viaCutSize) (minDrcSpace grid),
+        Nat.add_assoc grid.yBase ((b + 1) * grid.trkPitchY) (viaCutOffset grid)]
+    exact h3
+  rcases hr with hrT | ⟨p1, hp1, hrS | hrV⟩
+  · rcases hq with hqT | ⟨p2, _, hqS | hqV⟩
+    · rw [hrT, hqT]
+      cases Nat.lt_or_ge t1 t2 with
+      | inl hlt => exact vfg_rectsSep_y_left (hM2SepY hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact vfg_rectsSep_y_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM2SepY hgt)
+        | inl heq =>
+          cases hSameTr heq.symm with
+          | inl hs1 =>
+            have hlt : pinsMaxCol net1.pins < pinsMinCol net2.pins :=
+              Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs1
+            exact vfg_rectsSep_x_left (hM1SepX hlt)
+          | inr hs2 =>
+            have hlt : pinsMaxCol net2.pins < pinsMinCol net1.pins :=
+              Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs2
+            have hwf1 := (boundaryTrunk_wf grid t1 net1 hne1).1
+            have hwf2 := (boundaryTrunk_wf grid t2 net2 hne2).1
+            exact vfg_rectsSep_x_right hwf1 hwf2 (hM1SepX hlt)
+    · rw [hrT, hqS]; exact Or.inl (fun e => hg.m1_ne_m2 e.symm)
+    · rw [hrT, hqV]; exact Or.inl (fun e => hg.m2_ne_via e)
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrS, hqT]; exact Or.inl hg.m1_ne_m2
+    · rw [hrS, hqS]
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact vfg_rectsSep_x_left (hM1SepX hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact vfg_rectsSep_x_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM1SepX hgt)
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨hs1, hs2, htlt⟩ | ⟨hs1, hs2, htgt⟩
+          · dsimp only [mkBoundaryStubM1]; rw [hs1, hs2]
+            exact vfg_rectsSep_y_left (hM1SepY htlt)
+          · dsimp only [mkBoundaryStubM1]; rw [hs1, hs2]
+            have hwf1 := (boundaryStub_wf grid numTracks t1 net1.netId ht1 p1).2
+            have hwf2 := (boundaryStub_wf grid numTracks t2 net2.netId ht2 p2).2
+            rw [show (mkBoundaryStubM1 grid numTracks t1 net1.netId p1).yLo = trackY grid t1 by
+                  dsimp only [mkBoundaryStubM1]; rw [hs1]] at hwf1
+            rw [show (mkBoundaryStubM1 grid numTracks t1 net1.netId p1).yHi = boundaryY grid numTracks .top + grid.wWire by
+                  dsimp only [mkBoundaryStubM1]; rw [hs1]] at hwf1
+            rw [show (mkBoundaryStubM1 grid numTracks t2 net2.netId p2).yLo = grid.yBase by
+                  dsimp only [mkBoundaryStubM1]; rw [hs2]] at hwf2
+            rw [show (mkBoundaryStubM1 grid numTracks t2 net2.netId p2).yHi = trackY grid t2 + grid.wWire by
+                  dsimp only [mkBoundaryStubM1]; rw [hs2]] at hwf2
+            exact vfg_rectsSep_y_right hwf1 hwf2 (hM1SepY htgt)
+    · rw [hrS, hqV]; exact Or.inl hg.m1_ne_via
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrV, hqT]; exact Or.inl (fun e => hg.m2_ne_via e.symm)
+    · rw [hrV, hqS]; exact Or.inl (fun e => hg.m1_ne_via e.symm)
+    · rw [hrV, hqV]
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact vfg_rectsSep_x_left (hViaSepX hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact vfg_rectsSep_x_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepX hgt)
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨_, _, htlt⟩ | ⟨_, _, htgt⟩
+          · exact vfg_rectsSep_y_left (hViaSepY htlt)
+          · exact vfg_rectsSep_y_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepY htgt)
+
+private theorem emitBoundaryNetPinRects_drc (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks trIdx netId : Nat) :
+    ∀ (ps : List BoundaryPin),
+      VfgNoDup (ps.map BoundaryPin.xCol) →
+      drcPairwiseClear (minDrcSpace grid) (emitBoundaryNetPinRects grid numTracks trIdx netId ps)
+  | [], _ => True.intro
+  | p :: ps, ⟨hHead, hRest⟩ => by
+    dsimp only [emitBoundaryNetPinRects]
+    have hrest := emitBoundaryNetPinRects_drc grid hg numTracks trIdx netId ps hRest
+    have hSepFromRest : ∀ (hc : ∀ q ∈ ps, p.xCol ≠ q.xCol),
+        ∀ r ∈ emitBoundaryNetPinRects grid numTracks trIdx netId ps,
+          (r.layer = grid.layerM1 →
+            rectsSeparated (minDrcSpace grid)
+              (mkBoundaryStubM1 grid numTracks trIdx netId p) r) ∧
+          (r.layer = grid.layerViaCut →
+            rectsSeparated (minDrcSpace grid)
+              (mkViaCutRect grid netId p.xCol (trackY grid trIdx)) r) := by
+      intro hc r hr
+      obtain ⟨p2, hp2, hk⟩ :=
+        (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp hr
+      have hne : p.xCol ≠ p2.xCol := hc p2 hp2
+      have hM1SepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+          c1 * grid.colPitchX + grid.wWire + minDrcSpace grid ≤ c2 * grid.colPitchX := fun hc' =>
+        Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_m1 grid) _)
+          (vfg_gap_of_pitch_drc hc' hg.pitchX_drc)
+      have hViaSepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+          c1 * grid.colPitchX + viaCutOffset grid + grid.viaCutSize + minDrcSpace grid ≤
+            c2 * grid.colPitchX + viaCutOffset grid := fun hc' =>
+        Nat.le_trans (Nat.add_le_add_left (minDrcSpace_le_via grid) _)
+          (vfg_via_gap_of_pitch_drc hc' hg.viaSpace_x_drc)
+      cases hk with
+      | inl hS =>
+        rw [hS]
+        refine ⟨fun _ => ?_, fun hL => False.elim (hg.m1_ne_via hL)⟩
+        cases Nat.lt_or_ge p.xCol p2.xCol with
+        | inl hlt => exact vfg_rectsSep_x_left (hM1SepX hlt)
+        | inr hge =>
+          cases Nat.eq_or_lt_of_le hge with
+          | inl heq => exact False.elim (hne heq.symm)
+          | inr hgt =>
+            exact vfg_rectsSep_x_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM1SepX hgt)
+      | inr hV =>
+        rw [hV]
+        refine ⟨fun hL => False.elim (hg.m1_ne_via hL.symm), fun _ => ?_⟩
+        cases Nat.lt_or_ge p.xCol p2.xCol with
+        | inl hlt => exact vfg_rectsSep_x_left (hViaSepX hlt)
+        | inr hge =>
+          cases Nat.eq_or_lt_of_le hge with
+          | inl heq => exact False.elim (hne heq.symm)
+          | inr hgt =>
+            exact vfg_rectsSep_x_right (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepX hgt)
+    have hHeadColNe : ∀ q ∈ ps, p.xCol ≠ q.xCol := fun q hq =>
+      hHead q.xCol (list_mem_map_of_mem BoundaryPin.xCol hq)
+    refine ⟨?_, ?_, hrest⟩
+    · intro r hr
+      cases hr with
+      | head => exact Or.inl hg.m1_ne_via
+      | tail _ htl =>
+        obtain ⟨p2, _, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp htl
+        cases hk with
+        | inl hS => exact (hSepFromRest hHeadColNe r htl).1 (by rw [hS]; rfl)
+        | inr hV => rw [hV]; exact Or.inl hg.m1_ne_via
+    · intro r hr
+      obtain ⟨p2, _, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp hr
+      cases hk with
+      | inl hS => rw [hS]; exact Or.inl (fun e => hg.m1_ne_via e.symm)
+      | inr hV => exact (hSepFromRest hHeadColNe r hr).2 (by rw [hV]; rfl)
+
+private theorem emitBoundaryChannelRects_drc_aux (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks : Nat) :
+    ∀ (assigned : List (BoundaryPinNet × Nat)),
+      ValidBoundaryAssignment grid numTracks assigned →
+      drcPairwiseClear (minDrcSpace grid) (emitBoundaryChannelRects grid numTracks assigned)
+  | [], _ => True.intro
+  | (net, trIdx) :: rest, ⟨hSelf, hPair, hNoDup⟩ => by
+    have hRestValid : ValidBoundaryAssignment grid numTracks rest :=
+      ⟨fun e he => hSelf e (List.Mem.tail _ he),
+       fun e1 he1 e2 he2 => hPair e1 (List.Mem.tail _ he1) e2 (List.Mem.tail _ he2),
+       hNoDup.2⟩
+    have hRestDrc := emitBoundaryChannelRects_drc_aux grid hg numTracks rest hRestValid
+    obtain ⟨hNe1, hTr1, hNodup1⟩ := hSelf (net, trIdx) (List.Mem.head _)
+    have hPinsDrc := emitBoundaryNetPinRects_drc grid hg numTracks trIdx net.netId net.pins hNodup1
+    have hTrunkVsPins : ∀ r ∈ emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins,
+        rectsSeparated (minDrcSpace grid) (mkBoundaryTrunkM2 grid trIdx net) r := by
+      intro r hr
+      obtain ⟨p, _, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId r).mp hr
+      cases hk with
+      | inl hS => rw [hS]; exact Or.inl (fun e => hg.m1_ne_m2 e.symm)
+      | inr hV => rw [hV]; exact Or.inl hg.m2_ne_via
+    have hNetDrc : drcPairwiseClear (minDrcSpace grid)
+        (mkBoundaryTrunkM2 grid trIdx net ::
+          emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins) :=
+      ⟨hTrunkVsPins, hPinsDrc⟩
+    have hCross : ∀ x ∈ (mkBoundaryTrunkM2 grid trIdx net ::
+        emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins),
+        ∀ y ∈ emitBoundaryChannelRects grid numTracks rest,
+          rectsSeparated (minDrcSpace grid) x y := by
+      intro x hx y hy
+      obtain ⟨e2, he2, hyk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks y).mp hy
+      obtain ⟨hNe2, hTr2, _⟩ := hSelf e2 (List.Mem.tail _ he2)
+      have hne12 : (net, trIdx) ≠ e2 := hNoDup.1 e2 he2
+      have hP := hPair (net, trIdx) (List.Mem.head _) e2 (List.Mem.tail _ he2) hne12
+      have hxk : x = mkBoundaryTrunkM2 grid trIdx net ∨
+          ∃ p1 ∈ net.pins, x = mkBoundaryStubM1 grid numTracks trIdx net.netId p1 ∨
+            x = mkViaCutRect grid net.netId p1.xCol (trackY grid trIdx) := by
+        cases hx with
+        | head => exact Or.inl rfl
+        | tail _ htl =>
+          exact Or.inr ((mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId x).mp htl)
+      exact boundary_rects_sep_pair grid hg numTracks hTr1 hTr2 hNe1 hNe2 hP.2.1 hP.2.2 hxk hyk
+    exact vfg_drcPairwise_append hNetDrc hRestDrc hCross
+
+/-- **G3 (`mkViaCutRect_enclosed_in_m1_m2`)**:
+    Every emitted finite-area `layerViaCut` rectangle is strictly enclosed on all 4 sides
+    by `≥ viaEncM1` inside its `M1` boundary stub and `≥ viaEncM2` inside its `M2` trunk. -/
+theorem mkViaCutRect_enclosed_in_m1_m2 (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks trIdx : Nat) (ht : trIdx < numTracks)
+    (net : BoundaryPinNet) (p : BoundaryPin) (hp : p ∈ net.pins) :
+    let vc := mkViaCutRect grid net.netId p.xCol (trackY grid trIdx)
+    let m1 := mkBoundaryStubM1 grid numTracks trIdx net.netId p
+    let m2 := mkBoundaryTrunkM2 grid trIdx net
+    rectEnclosedBy vc m1 grid.viaEncM1 ∧ rectEnclosedBy vc m2 grid.viaEncM2 := by
+  have hyBase_le_yTr : grid.yBase ≤ trackY grid trIdx := Nat.le_add_right grid.yBase _
+  have hyTr_le_yTop : trackY grid trIdx ≤ boundaryY grid numTracks .top := by
+    dsimp only [trackY, boundaryY]
+    exact Nat.add_le_add_left
+      (Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ (Nat.le_of_lt ht))) grid.yBase
+  have hxMin_le : pinsMinCol net.pins * grid.colPitchX ≤ p.xCol * grid.colPitchX :=
+    Nat.mul_le_mul_right grid.colPitchX (pinsMinCol_le_mem hp)
+  have hx_le_Max : p.xCol * grid.colPitchX ≤ pinsMaxCol net.pins * grid.colPitchX :=
+    Nat.mul_le_mul_right grid.colPitchX (mem_le_pinsMaxCol hp)
+  constructor
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · dsimp only [mkViaCutRect, mkBoundaryStubM1]
+      exact Nat.add_le_add_left hg.viaOff_encM1_lo _
+    · dsimp only [mkViaCutRect, mkBoundaryStubM1]
+      rw [Nat.add_assoc (p.xCol * grid.colPitchX) (viaCutOffset grid) grid.viaCutSize,
+          Nat.add_assoc (p.xCol * grid.colPitchX) (viaCutOffset grid + grid.viaCutSize) grid.viaEncM1]
+      exact Nat.add_le_add_left hg.viaOff_encM1_hi _
+    · dsimp only [mkViaCutRect, mkBoundaryStubM1]
+      cases p.side with
+      | bot =>
+        exact Nat.le_trans (Nat.add_le_add_right hyBase_le_yTr _)
+          (Nat.add_le_add_left hg.viaOff_encM1_lo _)
+      | top => exact Nat.add_le_add_left hg.viaOff_encM1_lo _
+    · dsimp only [mkViaCutRect, mkBoundaryStubM1]
+      cases p.side with
+      | bot =>
+        rw [Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid) grid.viaCutSize,
+            Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid + grid.viaCutSize) grid.viaEncM1]
+        exact Nat.add_le_add_left hg.viaOff_encM1_hi _
+      | top =>
+        rw [Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid) grid.viaCutSize,
+            Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid + grid.viaCutSize) grid.viaEncM1]
+        exact Nat.le_trans (Nat.add_le_add_left hg.viaOff_encM1_hi _)
+          (Nat.add_le_add_right hyTr_le_yTop _)
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · dsimp only [mkViaCutRect, mkBoundaryTrunkM2]
+      exact Nat.le_trans (Nat.add_le_add_right hxMin_le _)
+        (Nat.add_le_add_left hg.viaOff_encM2_lo _)
+    · dsimp only [mkViaCutRect, mkBoundaryTrunkM2]
+      rw [Nat.add_assoc (p.xCol * grid.colPitchX) (viaCutOffset grid) grid.viaCutSize,
+          Nat.add_assoc (p.xCol * grid.colPitchX) (viaCutOffset grid + grid.viaCutSize) grid.viaEncM2]
+      exact Nat.le_trans (Nat.add_le_add_left hg.viaOff_encM2_hi _)
+        (Nat.add_le_add_right hx_le_Max _)
+    · dsimp only [mkViaCutRect, mkBoundaryTrunkM2]
+      exact Nat.add_le_add_left hg.viaOff_encM2_lo _
+    · dsimp only [mkViaCutRect, mkBoundaryTrunkM2]
+      rw [Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid) grid.viaCutSize,
+          Nat.add_assoc (trackY grid trIdx) (viaCutOffset grid + grid.viaCutSize) grid.viaEncM2]
+      exact Nat.add_le_add_left hg.viaOff_encM2_hi _
+
+/-- **G4 Tag-Blind Same-Layer Touch/Overlap** (reads ONLY coordinates & `layer`, NEVER `.netId`). -/
+def rectsTouchOrOverlapBlind (a b : PlacedRect) : Bool :=
+  (a.layer == b.layer) &&
+  Nat.ble a.xLo b.xHi && Nat.ble b.xLo a.xHi &&
+  Nat.ble a.yLo b.yHi && Nat.ble b.yLo a.yHi
+
+/-- **G4 Tag-Blind Physical Adjacency via Finite-Area `layerViaCut`** (NEVER reads `.netId`). -/
+def rectsAdjViaCutBlind (layerViaCut : Nat) (a b : PlacedRect) : Bool :=
+  rectsTouchOrOverlapBlind a b ||
+  (((a.layer == layerViaCut) || (b.layer == layerViaCut)) &&
+   Nat.ble a.xLo b.xHi && Nat.ble b.xLo a.xHi &&
+   Nat.ble a.yLo b.yHi && Nat.ble b.yLo a.yHi)
+
+/-- **G4 Tag-Blind BFS Frontier Expansion** (NEVER reads `.netId`). -/
+def expandBlindFrontier (layerViaCut : Nat) (rects : List PlacedRect) :
+    Nat → List PlacedRect → List PlacedRect
+  | 0, frontier => frontier
+  | fuel + 1, frontier =>
+    let next := rects.filter (fun q =>
+      frontier.any (fun f => rectsAdjViaCutBlind layerViaCut f q) ||
+      frontier.any (fun f => f == q))
+    expandBlindFrontier layerViaCut rects fuel next
+
+/-- **G4 Tag-Blind Geometric Reachability** (NEVER reads `.netId`). -/
+def geomViaCutReachableBlind (layerViaCut : Nat) (rects : List PlacedRect)
+    (a b : PlacedRect) : Bool :=
+  (expandBlindFrontier layerViaCut rects rects.length [a]).any (fun r => r == b)
+
+private theorem vfg_mem_of_list_any {α : Type} {p : α → Bool} :
+    ∀ {xs : List α}, xs.any p = true → ∃ x ∈ xs, p x = true
+  | [], h => by cases h
+  | y :: rest, h => by
+    unfold List.any at h
+    cases hp : p y with
+    | true => exact ⟨y, List.Mem.head _, hp⟩
+    | false =>
+      rw [hp] at h
+      obtain ⟨x, hx, hpx⟩ := vfg_mem_of_list_any h
+      exact ⟨x, List.Mem.tail _ hx, hpx⟩
+
+private theorem vfg_mem_of_list_filter {α : Type} {p : α → Bool} :
+    ∀ {xs : List α} {x : α}, x ∈ xs.filter p → x ∈ xs ∧ p x = true
+  | [], _, h => nomatch h
+  | y :: rest, x, h => by
+    unfold List.filter at h
+    cases hp : p y with
+    | true =>
+      rw [hp] at h
+      cases h with
+      | head => exact ⟨List.Mem.head _, hp⟩
+      | tail _ htl =>
+        obtain ⟨hm, hpx⟩ := vfg_mem_of_list_filter htl
+        exact ⟨List.Mem.tail _ hm, hpx⟩
+    | false =>
+      rw [hp] at h
+      obtain ⟨hm, hpx⟩ := vfg_mem_of_list_filter h
+      exact ⟨List.Mem.tail _ hm, hpx⟩
+
+private theorem expandBlindFrontier_preserves_netId (layerViaCut : Nat)
+    (rects : List PlacedRect) (nid : Nat)
+    (hNoCross : ∀ f q, f ∈ rects → q ∈ rects → f.netId ≠ q.netId →
+      rectsAdjViaCutBlind layerViaCut f q = false) :
+    ∀ (fuel : Nat) (frontier : List PlacedRect),
+      (∀ f ∈ frontier, f ∈ rects ∧ f.netId = nid) →
+      ∀ b ∈ expandBlindFrontier layerViaCut rects fuel frontier, b.netId = nid
+  | 0, _, hf, b, hb => (hf b hb).2
+  | fuel + 1, frontier, hf, b, hb => by
+    unfold expandBlindFrontier at hb
+    apply expandBlindFrontier_preserves_netId layerViaCut rects nid hNoCross fuel _ ?_ b hb
+    intro q hq
+    obtain ⟨hqIn, hcond⟩ := vfg_mem_of_list_filter hq
+    refine ⟨hqIn, ?_⟩
+    cases hAdj : frontier.any (fun f => rectsAdjViaCutBlind layerViaCut f q) with
+    | true =>
+      obtain ⟨f, hfIn, hfq⟩ := vfg_mem_of_list_any hAdj
+      obtain ⟨fRect, fId⟩ := hf f hfIn
+      cases decEq f.netId q.netId with
+      | isTrue heq => exact heq.symm.trans fId
+      | isFalse hne =>
+        rw [hNoCross f q fRect hqIn hne] at hfq
+        cases hfq
+    | false =>
+      rw [hAdj] at hcond
+      obtain ⟨f, hfIn, hfq⟩ := vfg_mem_of_list_any hcond
+      have hEq : f = q := of_decide_eq_true hfq
+      exact hEq ▸ (hf f hfIn).2
+
+private theorem expandBlindFrontier_mono_self (layerViaCut : Nat) (rects : List PlacedRect) :
+    ∀ (fuel : Nat) {frontier : List PlacedRect} {q : PlacedRect},
+      q ∈ rects → q ∈ frontier → q ∈ expandBlindFrontier layerViaCut rects fuel frontier
+  | 0, _, _, _, hqf => hqf
+  | fuel + 1, frontier, q, hqr, hqf => by
+    unfold expandBlindFrontier
+    have hself : frontier.any (fun f => f == q) = true :=
+      list_any_true_of_mem _ hqf (vfg_placedRect_beq_refl q)
+    have hkeep : (frontier.any (fun f => rectsAdjViaCutBlind layerViaCut f q) ||
+        frontier.any (fun f => f == q)) = true := by
+      rw [hself]; cases frontier.any (fun f => rectsAdjViaCutBlind layerViaCut f q) <;> rfl
+    exact expandBlindFrontier_mono_self layerViaCut rects fuel hqr
+      (list_mem_filter_of_mem _ hqr hkeep)
+
+private theorem expandBlindFrontier_step_adj (layerViaCut : Nat) (rects : List PlacedRect)
+    {fuel : Nat} {frontier : List PlacedRect} {f q : PlacedRect}
+    (hqr : q ∈ rects) (hff : f ∈ frontier) (hadj : rectsAdjViaCutBlind layerViaCut f q = true) :
+    q ∈ expandBlindFrontier layerViaCut rects (fuel + 1) frontier := by
+  unfold expandBlindFrontier
+  have hkeep : (frontier.any (fun x => rectsAdjViaCutBlind layerViaCut x q) ||
+      frontier.any (fun x => x == q)) = true := by
+    rw [list_any_true_of_mem _ hff hadj]; rfl
+  exact expandBlindFrontier_mono_self layerViaCut rects fuel hqr
+    (list_mem_filter_of_mem _ hqr hkeep)
+
+private theorem rectsAdjViaCutBlind_of_enclosed {layerViaCut enc : Nat}
+    {vc outer : PlacedRect} (hL : vc.layer = layerViaCut)
+    (henc : rectEnclosedBy vc outer enc)
+    (hvc : vc.xLo ≤ vc.xHi ∧ vc.yLo ≤ vc.yHi) :
+    rectsAdjViaCutBlind layerViaCut vc outer = true ∧
+    rectsAdjViaCutBlind layerViaCut outer vc = true := by
+  have hx1 : outer.xLo ≤ vc.xHi := Nat.le_trans (Nat.le_trans (Nat.le_add_right _ enc) henc.1) hvc.1
+  have hx2 : vc.xLo ≤ outer.xHi := Nat.le_trans hvc.1 (Nat.le_trans (Nat.le_add_right _ enc) henc.2.1)
+  have hy1 : outer.yLo ≤ vc.yHi := Nat.le_trans (Nat.le_trans (Nat.le_add_right _ enc) henc.2.2.1) hvc.2
+  have hy2 : vc.yLo ≤ outer.yHi := Nat.le_trans hvc.2 (Nat.le_trans (Nat.le_add_right _ enc) henc.2.2.2)
+  have hA : rectsAdjViaCutBlind layerViaCut vc outer = true := by
+    unfold rectsAdjViaCutBlind
+    rw [show (vc.layer == layerViaCut) = true by rw [hL]; exact vfg_nat_beq_refl layerViaCut,
+        vfg_nat_ble_of_le hx2, vfg_nat_ble_of_le hx1,
+        vfg_nat_ble_of_le hy2, vfg_nat_ble_of_le hy1]
+    cases rectsTouchOrOverlapBlind vc outer <;> rfl
+  have hB : rectsAdjViaCutBlind layerViaCut outer vc = true := by
+    unfold rectsAdjViaCutBlind
+    rw [show (vc.layer == layerViaCut) = true by rw [hL]; exact vfg_nat_beq_refl layerViaCut,
+        vfg_nat_ble_of_le hx1, vfg_nat_ble_of_le hx2,
+        vfg_nat_ble_of_le hy1, vfg_nat_ble_of_le hy2]
+    cases (outer.layer == layerViaCut) <;> cases rectsTouchOrOverlapBlind outer vc <;> rfl
+  exact ⟨hA, hB⟩
+
+private theorem no_blind_adj_of_sep (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) {f q : PlacedRect}
+    (hsep : rectsSeparated (minDrcSpace grid) f q)
+    (hviaLayer : f.layer = grid.layerViaCut ∨ q.layer = grid.layerViaCut →
+      ¬ (f.xLo ≤ q.xHi ∧ q.xLo ≤ f.xHi ∧ f.yLo ≤ q.yHi ∧ q.yLo ≤ f.yHi)) :
+    rectsAdjViaCutBlind grid.layerViaCut f q = false := by
+  have hd : 0 < minDrcSpace grid := validDrcGrid_minSpace_pos grid hg
+  have hSameFalse : rectsTouchOrOverlapBlind f q = false := by
+    unfold rectsTouchOrOverlapBlind
+    cases hl : (f.layer == q.layer) with
+    | false => rfl
+    | true =>
+      cases hx1 : Nat.ble f.xLo q.xHi with
+      | false => rfl
+      | true =>
+        cases hx2 : Nat.ble q.xLo f.xHi with
+        | false => rfl
+        | true =>
+          cases hy1 : Nat.ble f.yLo q.yHi with
+          | false => rfl
+          | true =>
+            cases hy2 : Nat.ble q.yLo f.yHi with
+            | false => rfl
+            | true =>
+              exact False.elim (lvs_no_overlap_of_manhattan_spacing (minDrcSpace grid) f q hd hsep
+                ⟨vfg_nat_eq_of_beq hl, Nat.le_of_ble_eq_true hx1, Nat.le_of_ble_eq_true hx2,
+                 Nat.le_of_ble_eq_true hy1, Nat.le_of_ble_eq_true hy2⟩)
+  unfold rectsAdjViaCutBlind
+  rw [hSameFalse]
+  cases hfV : (f.layer == grid.layerViaCut) with
+  | true =>
+    cases hx1 : Nat.ble f.xLo q.xHi with
+    | false => rfl
+    | true =>
+      cases hx2 : Nat.ble q.xLo f.xHi with
+      | false => rfl
+      | true =>
+        cases hy1 : Nat.ble f.yLo q.yHi with
+        | false => rfl
+        | true =>
+          cases hy2 : Nat.ble q.yLo f.yHi with
+          | false => rfl
+          | true =>
+            exact False.elim (hviaLayer (Or.inl (vfg_nat_eq_of_beq hfV))
+              ⟨Nat.le_of_ble_eq_true hx1, Nat.le_of_ble_eq_true hx2,
+               Nat.le_of_ble_eq_true hy1, Nat.le_of_ble_eq_true hy2⟩)
+  | false =>
+    cases hqV : (q.layer == grid.layerViaCut) with
+    | false => rfl
+    | true =>
+      cases hx1 : Nat.ble f.xLo q.xHi with
+      | false => rfl
+      | true =>
+        cases hx2 : Nat.ble q.xLo f.xHi with
+        | false => rfl
+        | true =>
+          cases hy1 : Nat.ble f.yLo q.yHi with
+          | false => rfl
+          | true =>
+            cases hy2 : Nat.ble q.yLo f.yHi with
+            | false => rfl
+            | true =>
+              exact False.elim (hviaLayer (Or.inr (vfg_nat_eq_of_beq hqV))
+                ⟨Nat.le_of_ble_eq_true hx1, Nat.le_of_ble_eq_true hx2,
+                 Nat.le_of_ble_eq_true hy1, Nat.le_of_ble_eq_true hy2⟩)
+
+
+private theorem boundary_no_cross_net_via_box (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks : Nat)
+    {t1 t2 : Nat} {net1 net2 : BoundaryPinNet}
+    (hSameTr : t1 = t2 →
+      m188_intervalDisjoint grid.dMinCols
+        (pinsMinCol net1.pins, pinsMaxCol net1.pins)
+        (pinsMinCol net2.pins, pinsMaxCol net2.pins))
+    (hVcg : ∀ p1 ∈ net1.pins, ∀ p2 ∈ net2.pins, p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ t1 < t2) ∨
+      (p1.side = .top ∧ p2.side = .bot ∧ t2 < t1))
+    {r q : PlacedRect}
+    (hr : r = mkBoundaryTrunkM2 grid t1 net1 ∨
+      ∃ p1 ∈ net1.pins, r = mkBoundaryStubM1 grid numTracks t1 net1.netId p1 ∨
+        r = mkViaCutRect grid net1.netId p1.xCol (trackY grid t1))
+    (hq : q = mkBoundaryTrunkM2 grid t2 net2 ∨
+      ∃ p2 ∈ net2.pins, q = mkBoundaryStubM1 grid numTracks t2 net2.netId p2 ∨
+        q = mkViaCutRect grid net2.netId p2.xCol (trackY grid t2))
+    (hviaL : r.layer = grid.layerViaCut ∨ q.layer = grid.layerViaCut) :
+    ¬ (r.xLo ≤ q.xHi ∧ q.xLo ≤ r.xHi ∧ r.yLo ≤ q.yHi ∧ q.yLo ≤ r.yHi) := by
+  intro ⟨hx1, hx2, hy1, hy2⟩
+  have hXNoOv : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c2 * grid.colPitchX ≤ c1 * grid.colPitchX + grid.wWire → False := fun hc hle =>
+    Nat.not_le_of_gt
+      (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.minSpaceM1_pos)
+        (vfg_gap_of_pitch_drc hc hg.pitchX_drc)) hle
+  have hYNoOv : ∀ {a b : Nat}, a < b →
+      trackY grid b ≤ trackY grid a + grid.wWire → False := fun hab hle =>
+    Nat.not_le_of_gt
+      (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.minSpaceM2_pos)
+        (vfg_track_gap_of_pitch_drc hab hg.pitchY_drc)) hle
+  have hXNoOvVia : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c2 * grid.colPitchX + viaCutOffset grid ≤ c1 * grid.colPitchX + grid.wWire → False := fun hc hle =>
+    Nat.not_le_of_gt
+      (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.minSpaceM1_pos)
+        (Nat.le_trans (vfg_gap_of_pitch_drc hc hg.pitchX_drc) (Nat.le_add_right _ _))) hle
+  have hYNoOvVia : ∀ {a b : Nat}, a < b →
+      trackY grid b + viaCutOffset grid ≤ trackY grid a + grid.wWire → False := fun hab hle =>
+    Nat.not_le_of_gt
+      (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.minSpaceM2_pos)
+        (Nat.le_trans (vfg_track_gap_of_pitch_drc hab hg.pitchY_drc) (Nat.le_add_right _ _))) hle
+  have hViaXHi_le : ∀ (c : Nat),
+      c * grid.colPitchX + viaCutOffset grid + grid.viaCutSize ≤ c * grid.colPitchX + grid.wWire := fun c => by
+    rw [Nat.add_assoc]
+    exact Nat.add_le_add_left
+      (Nat.le_trans (Nat.le_add_right _ grid.viaEncM1) hg.viaOff_encM1_hi) _
+  have hViaYHi_le : ∀ (t : Nat),
+      trackY grid t + viaCutOffset grid + grid.viaCutSize ≤ trackY grid t + grid.wWire := fun t => by
+    rw [Nat.add_assoc]
+    exact Nat.add_le_add_left
+      (Nat.le_trans (Nat.le_add_right _ grid.viaEncM2) hg.viaOff_encM2_hi) _
+  rcases hr with hrT | ⟨p1, hp1, hrS | hrV⟩
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrT, hqT] at hviaL
+      cases hviaL with
+      | inl h => exact hg.m2_ne_via h
+      | inr h => exact hg.m2_ne_via h
+    · rw [hrT, hqS] at hviaL
+      cases hviaL with
+      | inl h => exact hg.m2_ne_via h
+      | inr h => exact hg.m1_ne_via h
+    · rw [hrT, hqV] at hx1 hx2 hy1 hy2
+      cases Nat.lt_or_ge t1 t2 with
+      | inl hlt => exact hYNoOvVia hlt hy2
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt => exact hYNoOv hgt (Nat.le_trans hy1 (hViaYHi_le t2))
+        | inl heq =>
+          cases hSameTr heq.symm with
+          | inl hs1 =>
+            have hlt : pinsMaxCol net1.pins < p2.xCol :=
+              Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs1)
+                (pinsMinCol_le_mem hp2)
+            exact hXNoOvVia hlt hx2
+          | inr hs2 =>
+            have hlt : p2.xCol < pinsMinCol net1.pins :=
+              Nat.lt_of_le_of_lt (mem_le_pinsMaxCol hp2)
+                (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs2)
+            exact hXNoOv hlt (Nat.le_trans hx1 (hViaXHi_le p2.xCol))
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrS, hqT] at hviaL
+      cases hviaL with
+      | inl h => exact hg.m1_ne_via h
+      | inr h => exact hg.m2_ne_via h
+    · rw [hrS, hqS] at hviaL
+      cases hviaL with
+      | inl h => exact hg.m1_ne_via h
+      | inr h => exact hg.m1_ne_via h
+    · rw [hrS, hqV] at hx1 hx2 hy1 hy2
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact hXNoOvVia hlt hx2
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt => exact hXNoOv hgt (Nat.le_trans hx1 (hViaXHi_le p2.xCol))
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨hs1, _, htlt⟩ | ⟨hs1, _, htgt⟩
+          · dsimp only [mkBoundaryStubM1] at hy2; rw [hs1] at hy2
+            exact hYNoOvVia htlt hy2
+          · dsimp only [mkBoundaryStubM1] at hy1; rw [hs1] at hy1
+            exact hYNoOv htgt (Nat.le_trans hy1 (hViaYHi_le t2))
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrV, hqT] at hx1 hx2 hy1 hy2
+      cases Nat.lt_or_ge t1 t2 with
+      | inl hlt => exact hYNoOv hlt (Nat.le_trans hy2 (hViaYHi_le t1))
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt => exact hYNoOvVia hgt hy1
+        | inl heq =>
+          cases hSameTr heq.symm with
+          | inl hs1 =>
+            have hlt : p1.xCol < pinsMinCol net2.pins :=
+              Nat.lt_of_le_of_lt (mem_le_pinsMaxCol hp1)
+                (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs1)
+            exact hXNoOv hlt (Nat.le_trans hx2 (hViaXHi_le p1.xCol))
+          | inr hs2 =>
+            have hlt : pinsMaxCol net2.pins < p1.xCol :=
+              Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs2)
+                (pinsMinCol_le_mem hp1)
+            exact hXNoOvVia hlt hx1
+    · rw [hrV, hqS] at hx1 hx2 hy1 hy2
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact hXNoOv hlt (Nat.le_trans hx2 (hViaXHi_le p1.xCol))
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt => exact hXNoOvVia hgt hx1
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨_, hs2, htlt⟩ | ⟨_, hs2, htgt⟩
+          · dsimp only [mkBoundaryStubM1] at hy2; rw [hs2] at hy2
+            exact hYNoOv htlt (Nat.le_trans hy2 (hViaYHi_le t1))
+          · dsimp only [mkBoundaryStubM1] at hy1; rw [hs2] at hy1
+            exact hYNoOvVia htgt hy1
+    · rw [hrV, hqV] at hx1 hx2 hy1 hy2
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact hXNoOvVia hlt (Nat.le_trans hx2 (hViaXHi_le p1.xCol))
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt => exact hXNoOvVia hgt (Nat.le_trans hx1 (hViaXHi_le p2.xCol))
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨_, _, htlt⟩ | ⟨_, _, htgt⟩
+          · exact hYNoOvVia htlt (Nat.le_trans hy2 (hViaYHi_le t1))
+          · exact hYNoOvVia htgt (Nat.le_trans hy1 (hViaYHi_le t2))
+
+private theorem boundary_rect_netId_of_kind (grid : DrcChannelGridSpec)
+    (numTracks : Nat) (e : BoundaryPinNet × Nat) {r : PlacedRect}
+    (hk : r = mkBoundaryTrunkM2 grid e.2 e.1 ∨
+      ∃ p ∈ e.1.pins, r = mkBoundaryStubM1 grid numTracks e.2 e.1.netId p ∨
+        r = mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2)) :
+    r.netId = e.1.netId := by
+  rcases hk with ht | ⟨_, _, hs | hv⟩
+  · rw [ht]; rfl
+  · rw [hs]; rfl
+  · rw [hv]; rfl
+
+private theorem vfg_length_ge_five_of_distinct (a b c d e : PlacedRect)
+    (xs : List PlacedRect)
+    (ha : a ∈ xs) (hb : b ∈ xs) (hc : c ∈ xs) (hd : d ∈ xs) (he : e ∈ xs)
+    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e)
+    (hcd : c ≠ d) (hce : c ≠ e) (hde : d ≠ e) :
+    5 ≤ xs.length := by
+  have hErase : ∀ (ys : List PlacedRect) (x : PlacedRect), x ∈ ys →
+      ∃ zs : List PlacedRect, ys.length = zs.length + 1 ∧ ∀ w ∈ ys, w ≠ x → w ∈ zs := by
+    intro ys
+    induction ys with
+    | nil => intro _ h; nomatch h
+    | cons y rest ih =>
+      intro x hx
+      cases hx with
+      | head =>
+        refine ⟨rest, rfl, fun w hw hne => ?_⟩
+        cases hw with
+        | head => exact False.elim (hne rfl)
+        | tail _ htl => exact htl
+      | tail _ htl =>
+        obtain ⟨zs, hlen, hmem⟩ := ih x htl
+        refine ⟨y :: zs, congrArg Nat.succ hlen, fun w hw hne => ?_⟩
+        cases hw with
+        | head => exact List.Mem.head _
+        | tail _ hwtl => exact List.Mem.tail _ (hmem w hwtl hne)
+  obtain ⟨z1, hl1, hm1⟩ := hErase xs a ha
+  obtain ⟨z2, hl2, hm2⟩ := hErase z1 b (hm1 b hb hab.symm)
+  obtain ⟨z3, hl3, hm3⟩ := hErase z2 c (hm2 c (hm1 c hc hac.symm) hbc.symm)
+  obtain ⟨z4, hl4, hm4⟩ := hErase z3 d
+    (hm3 d (hm2 d (hm1 d hd had.symm) hbd.symm) hcd.symm)
+  obtain ⟨z5, hl5, _⟩ := hErase z4 e
+    (hm4 e (hm3 e (hm2 e (hm1 e he hae.symm) hbe.symm) hce.symm) hde.symm)
+  rw [hl1, hl2, hl3, hl4, hl5]
+  exact Nat.succ_le_succ (Nat.succ_le_succ (Nat.succ_le_succ
+    (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le z5.length)))))
+
+/-- **G2 + G3 + G4 (`boundary_channel_drc_enclosure_and_blind_lvs`)**:
+    For ANY `ValidDrcChannelGrid grid` and ANY `ValidBoundaryAssignment grid numTracks assigned`,
+    the emitted `rects := emitBoundaryChannelRects grid numTracks assigned` satisfy:
+    1. Positive-spacing DRC (`drcPairwiseClear (minDrcSpace grid) rects`),
+    2. 4-sided metal enclosure on every emitted `viaCut` rectangle,
+    3. Terminal pin coverage (every pin `(xCol, side)` is covered by an `M1` rect of its net),
+    4. Zero phantom geometry (`∀ r ∈ rects, ∃ e ∈ assigned, r.netId = e.1.netId`), and
+    5. Tag-blind geometric LVS isomorphism: for all `a, b ∈ rects`,
+       `geomViaCutReachableBlind grid.layerViaCut rects a b = true ↔ a.netId = b.netId`. -/
+theorem boundary_channel_drc_enclosure_and_blind_lvs
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned) :
+    let rects := emitBoundaryChannelRects grid numTracks assigned
+    drcPairwiseClear (minDrcSpace grid) rects ∧
+    (∀ e ∈ assigned, ∀ p ∈ e.1.pins,
+      rectEnclosedBy (mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2))
+        (mkBoundaryStubM1 grid numTracks e.2 e.1.netId p) grid.viaEncM1 ∧
+      rectEnclosedBy (mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2))
+        (mkBoundaryTrunkM2 grid e.2 e.1) grid.viaEncM2) ∧
+    (∀ e ∈ assigned, ∀ p ∈ e.1.pins,
+      ∃ r ∈ rects, r.layer = grid.layerM1 ∧ r.netId = e.1.netId ∧
+        pointInRect r (p.xCol * grid.colPitchX) (boundaryY grid numTracks p.side) = true) ∧
+    (∀ r ∈ rects, ∃ e ∈ assigned, r.netId = e.1.netId) ∧
+    (∀ a b : PlacedRect, a ∈ rects → b ∈ rects →
+      (geomViaCutReachableBlind grid.layerViaCut rects a b = true ↔ a.netId = b.netId)) := by
+  let rects := emitBoundaryChannelRects grid numTracks assigned
+  have hDrc : drcPairwiseClear (minDrcSpace grid) rects :=
+    emitBoundaryChannelRects_drc_aux grid hg numTracks assigned hvalid
+  obtain ⟨hSelf, hPair, _⟩ := hvalid
+  have hEnc : ∀ e ∈ assigned, ∀ p ∈ e.1.pins,
+      rectEnclosedBy (mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2))
+        (mkBoundaryStubM1 grid numTracks e.2 e.1.netId p) grid.viaEncM1 ∧
+      rectEnclosedBy (mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2))
+        (mkBoundaryTrunkM2 grid e.2 e.1) grid.viaEncM2 :=
+    fun e he p hp => mkViaCutRect_enclosed_in_m1_m2 grid hg numTracks e.2 (hSelf e he).2.1 e.1 p hp
+  have hPinCov : ∀ e ∈ assigned, ∀ p ∈ e.1.pins,
+      ∃ r ∈ rects, r.layer = grid.layerM1 ∧ r.netId = e.1.netId ∧
+        pointInRect r (p.xCol * grid.colPitchX) (boundaryY grid numTracks p.side) = true := by
+    intro e he p hp
+    let s := mkBoundaryStubM1 grid numTracks e.2 e.1.netId p
+    have hsIn : s ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks s).mpr
+      ⟨e, he, Or.inr ⟨p, hp, Or.inl rfl⟩⟩
+    refine ⟨s, hsIn, rfl, rfl, ?_⟩
+    unfold pointInRect
+    dsimp only [s, mkBoundaryStubM1]
+    have ht := (hSelf e he).2.1
+    rw [vfg_nat_ble_of_le (Nat.le_refl _), vfg_nat_ble_of_le (Nat.le_add_right _ _)]
+    cases p.side with
+    | bot =>
+      dsimp only [boundaryY, trackY]
+      rw [vfg_nat_ble_of_le (Nat.le_refl _),
+          vfg_nat_ble_of_le (Nat.le_trans (Nat.le_add_right grid.yBase _) (Nat.le_add_right _ _))]
+      rfl
+    | top =>
+      dsimp only [boundaryY, trackY]
+      have hmul : (e.2 + 1) * grid.trkPitchY ≤ (numTracks + 1) * grid.trkPitchY :=
+        Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ (Nat.le_of_lt ht))
+      rw [vfg_nat_ble_of_le (Nat.add_le_add_left hmul grid.yBase),
+          vfg_nat_ble_of_le (Nat.le_add_right _ _)]
+      rfl
+  have hNoPhantom : ∀ r ∈ rects, ∃ e ∈ assigned, r.netId = e.1.netId := by
+    intro r hr
+    obtain ⟨e, he, hk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks r).mp hr
+    exact ⟨e, he, boundary_rect_netId_of_kind grid numTracks e hk⟩
+  have hNoCrossBlind : ∀ f q, f ∈ rects → q ∈ rects → f.netId ≠ q.netId →
+      rectsAdjViaCutBlind grid.layerViaCut f q = false := by
+    intro f q hf hq hne
+    obtain ⟨e1, he1, hfk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks f).mp hf
+    obtain ⟨e2, he2, hqk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks q).mp hq
+    have hfId := boundary_rect_netId_of_kind grid numTracks e1 hfk
+    have hqId := boundary_rect_netId_of_kind grid numTracks e2 hqk
+    have heNe : e1 ≠ e2 := fun e => hne (hfId.trans ((congrArg (fun z => z.1.netId) e).trans hqId.symm))
+    have hP := hPair e1 he1 e2 he2 heNe
+    have hsep := boundary_rects_sep_pair grid hg numTracks (hSelf e1 he1).2.1 (hSelf e2 he2).2.1
+      (hSelf e1 he1).1 (hSelf e2 he2).1 hP.2.1 hP.2.2 hfk hqk
+    have hvia := fun hv =>
+      boundary_no_cross_net_via_box grid hg numTracks hP.2.1 hP.2.2 hfk hqk hv
+    exact no_blind_adj_of_sep grid hg hsep hvia
+  have hBlindIff : ∀ a b : PlacedRect, a ∈ rects → b ∈ rects →
+      (geomViaCutReachableBlind grid.layerViaCut rects a b = true ↔ a.netId = b.netId) := by
+    intro a b ha hb
+    refine ⟨?_, ?_⟩
+    · intro hreach
+      obtain ⟨r, hrIn, hrb⟩ := vfg_mem_of_list_any hreach
+      have hEq : r = b := of_decide_eq_true hrb
+      have hId := expandBlindFrontier_preserves_netId grid.layerViaCut rects a.netId hNoCrossBlind
+        rects.length [a]
+        (fun f hf => by cases hf with | head => exact ⟨ha, rfl⟩ | tail _ h0 => nomatch h0)
+        r hrIn
+      exact (hEq ▸ hId).symm
+    · intro hSameId
+      obtain ⟨e1, he1, hak⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks a).mp ha
+      obtain ⟨e2, he2, hbk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks b).mp hb
+      have haId := boundary_rect_netId_of_kind grid numTracks e1 hak
+      have hbId := boundary_rect_netId_of_kind grid numTracks e2 hbk
+      have heEq : e1 = e2 := by
+        cases decEq e1 e2 with
+        | isTrue e => exact e
+        | isFalse hne =>
+          exact False.elim ((hPair e1 he1 e2 he2 hne).1 (haId.symm.trans (hSameId.trans hbId)))
+      subst heEq
+      let tM := mkBoundaryTrunkM2 grid e1.2 e1.1
+      have htM_in : tM ∈ rects :=
+        (mem_emitBoundaryChannelRects_iff grid numTracks tM).mpr ⟨e1, he1, Or.inl rfl⟩
+      have hStepToTrunk : ∀ (x : PlacedRect),
+          (x = tM ∨ ∃ p ∈ e1.1.pins,
+            x = mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p ∨
+            x = mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)) →
+          ∀ (k : Nat), 2 ≤ k →
+            tM ∈ expandBlindFrontier grid.layerViaCut rects k [x] := by
+        intro x hx k hk
+        cases k with
+        | zero => nomatch hk
+        | succ k1 =>
+          cases k1 with
+          | zero => nomatch Nat.le_of_succ_le_succ hk
+          | succ k2 =>
+            rcases hx with hT | ⟨p, hp, hS | hV⟩
+            · rw [hT]
+              exact expandBlindFrontier_mono_self grid.layerViaCut rects (k2 + 2) htM_in (List.Mem.head _)
+            · let vc := mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)
+              let s := mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p
+              have hvc_in : vc ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc).mpr
+                ⟨e1, he1, Or.inr ⟨p, hp, Or.inr rfl⟩⟩
+              have ⟨hEncM1, hEncM2⟩ := hEnc e1 he1 p hp
+              have hAdj1 := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM1 (boundaryVia_wf grid _ _ _)).2
+              have hAdj2 := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM2 (boundaryVia_wf grid _ _ _)).1
+              rw [hS]
+              have hvc_in1 : vc ∈ expandBlindFrontier grid.layerViaCut rects 1 [s] :=
+                expandBlindFrontier_step_adj grid.layerViaCut rects hvc_in (List.Mem.head _) hAdj1
+              have htM_in2 : tM ∈ expandBlindFrontier grid.layerViaCut rects (k2 + 1)
+                  (expandBlindFrontier grid.layerViaCut rects 1 [s]) :=
+                expandBlindFrontier_step_adj grid.layerViaCut rects htM_in hvc_in1 hAdj2
+              have hComp : ∀ (n m : Nat) (fr : List PlacedRect),
+                  expandBlindFrontier grid.layerViaCut rects (n + m) fr =
+                  expandBlindFrontier grid.layerViaCut rects m
+                    (expandBlindFrontier grid.layerViaCut rects n fr) := by
+                intro n; induction n with
+                | zero => intros; rw [Nat.zero_add]; rfl
+                | succ n' ih =>
+                  intro m fr
+                  rw [show n' + 1 + m = (n' + m) + 1 by
+                    rw [Nat.add_comm n' 1, Nat.add_assoc 1 n' m, Nat.add_comm 1 (n' + m)]]
+                  change expandBlindFrontier grid.layerViaCut rects (n' + m) _ =
+                    expandBlindFrontier grid.layerViaCut rects m (expandBlindFrontier grid.layerViaCut rects n' _)
+                  exact ih m _
+              rw [show k2 + 2 = 1 + (k2 + 1) by rw [Nat.add_comm 1 (k2 + 1)], hComp 1 (k2 + 1) [s]]
+              exact htM_in2
+            · let vc := mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)
+              have ⟨_, hEncM2⟩ := hEnc e1 he1 p hp
+              have hAdj := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM2 (boundaryVia_wf grid _ _ _)).1
+              rw [hV]
+              exact expandBlindFrontier_step_adj grid.layerViaCut rects htM_in (List.Mem.head _) hAdj
+      have hStepFromTrunk : ∀ (y : PlacedRect),
+          (y = tM ∨ ∃ p ∈ e1.1.pins,
+            y = mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p ∨
+            y = mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)) →
+          ∀ (fr : List PlacedRect) (k : Nat), tM ∈ fr → 2 ≤ k →
+            y ∈ expandBlindFrontier grid.layerViaCut rects k fr := by
+        intro y hy fr k htMf hk
+        cases k with
+        | zero => nomatch hk
+        | succ k1 =>
+          cases k1 with
+          | zero => nomatch Nat.le_of_succ_le_succ hk
+          | succ k2 =>
+            rcases hy with hT | ⟨p, hp, hS | hV⟩
+            · rw [hT]
+              exact expandBlindFrontier_mono_self grid.layerViaCut rects (k2 + 2) htM_in htMf
+            · let vc := mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)
+              let s := mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p
+              have hvc_in : vc ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc).mpr
+                ⟨e1, he1, Or.inr ⟨p, hp, Or.inr rfl⟩⟩
+              have hs_in : s ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks s).mpr
+                ⟨e1, he1, Or.inr ⟨p, hp, Or.inl rfl⟩⟩
+              have ⟨hEncM1, hEncM2⟩ := hEnc e1 he1 p hp
+              have hAdj1 := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM2 (boundaryVia_wf grid _ _ _)).2
+              have hAdj2 := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM1 (boundaryVia_wf grid _ _ _)).1
+              rw [hS]
+              have hComp : ∀ (n m : Nat) (f0 : List PlacedRect),
+                  expandBlindFrontier grid.layerViaCut rects (n + m) f0 =
+                  expandBlindFrontier grid.layerViaCut rects m
+                    (expandBlindFrontier grid.layerViaCut rects n f0) := by
+                intro n; induction n with
+                | zero => intros; rw [Nat.zero_add]; rfl
+                | succ n' ih =>
+                  intro m f0
+                  rw [show n' + 1 + m = (n' + m) + 1 by
+                    rw [Nat.add_comm n' 1, Nat.add_assoc 1 n' m, Nat.add_comm 1 (n' + m)]]
+                  change expandBlindFrontier grid.layerViaCut rects (n' + m) _ =
+                    expandBlindFrontier grid.layerViaCut rects m (expandBlindFrontier grid.layerViaCut rects n' _)
+                  exact ih m _
+              rw [show k2 + 2 = 1 + (k2 + 1) by rw [Nat.add_comm 1 (k2 + 1)], hComp 1 (k2 + 1) fr]
+              have hvc_in1 : vc ∈ expandBlindFrontier grid.layerViaCut rects 1 fr :=
+                expandBlindFrontier_step_adj grid.layerViaCut rects hvc_in htMf hAdj1
+              exact expandBlindFrontier_step_adj grid.layerViaCut rects hs_in hvc_in1 hAdj2
+            · let vc := mkViaCutRect grid e1.1.netId p.xCol (trackY grid e1.2)
+              have hvc_in : vc ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc).mpr
+                ⟨e1, he1, Or.inr ⟨p, hp, Or.inr rfl⟩⟩
+              have ⟨_, hEncM2⟩ := hEnc e1 he1 p hp
+              have hAdj := (rectsAdjViaCutBlind_of_enclosed (rfl : vc.layer = grid.layerViaCut)
+                hEncM2 (boundaryVia_wf grid _ _ _)).2
+              rw [hV]
+              exact expandBlindFrontier_step_adj grid.layerViaCut rects hvc_in htMf hAdj
+      have hComp : ∀ (n m : Nat) (f0 : List PlacedRect),
+          expandBlindFrontier grid.layerViaCut rects (n + m) f0 =
+          expandBlindFrontier grid.layerViaCut rects m
+            (expandBlindFrontier grid.layerViaCut rects n f0) := by
+        intro n; induction n with
+        | zero => intros; rw [Nat.zero_add]; rfl
+        | succ n' ih =>
+          intro m f0
+          rw [show n' + 1 + m = (n' + m) + 1 by
+                    rw [Nat.add_comm n' 1, Nat.add_assoc 1 n' m, Nat.add_comm 1 (n' + m)]]
+          change expandBlindFrontier grid.layerViaCut rects (n' + m) _ =
+            expandBlindFrontier grid.layerViaCut rects m (expandBlindFrontier grid.layerViaCut rects n' _)
+          exact ih m _
+      unfold geomViaCutReachableBlind
+      cases hge4 : Nat.ble 4 rects.length with
+      | true =>
+        have h4 : 4 ≤ rects.length := Nat.le_of_ble_eq_true hge4
+        have hsplit : rects.length = 2 + (rects.length - 2) := by
+          rw [Nat.add_comm 2 _]
+          exact (vfgNatSubAddCancel (Nat.le_trans (by decide : 2 ≤ 4) h4)).symm
+        have h2rem : 2 ≤ rects.length - 2 := by
+          have hsub : 4 - 2 ≤ rects.length - 2 := Nat.sub_le_sub_right h4 2
+          exact hsub
+        rw [hsplit, hComp 2 (rects.length - 2) [a]]
+        have htM_mid := hStepToTrunk a hak 2 (Nat.le_refl 2)
+        have hb_end := hStepFromTrunk b hbk _ (rects.length - 2) htM_mid h2rem
+        exact list_any_true_of_mem _ hb_end (vfg_placedRect_beq_refl b)
+      | false =>
+        have hlt4 : rects.length < 4 := by
+          cases Nat.lt_or_ge rects.length 4 with
+          | inl h => exact h
+          | inr g => rw [Nat.ble_eq_true_of_le g] at hge4; cases hge4
+        cases hps : e1.1.pins with
+        | nil => exact False.elim ((hSelf e1 he1).1 hps)
+        | cons p0 psRest =>
+          cases psRest with
+          | nil =>
+            -- Single-pin net: at most 3 rects (tM, s0, vc0), so 2 steps suffice!
+            let s0 := mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p0
+            let vc0 := mkViaCutRect grid e1.1.netId p0.xCol (trackY grid e1.2)
+            have hs0_in : s0 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks s0).mpr
+              ⟨e1, he1, Or.inr ⟨p0, hps ▸ List.Mem.head _, Or.inl rfl⟩⟩
+            have hvc0_in : vc0 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc0).mpr
+              ⟨e1, he1, Or.inr ⟨p0, hps ▸ List.Mem.head _, Or.inr rfl⟩⟩
+            have hLenGe3 : 3 ≤ rects.length :=
+              length_ge_three_of_triple_mem htM_in hs0_in hvc0_in
+                (fun e => hg.m1_ne_m2 (congrArg PlacedRect.layer e).symm)
+                (fun e => hg.m2_ne_via (congrArg PlacedRect.layer e))
+                (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
+            have ⟨hEncM1, hEncM2⟩ := hEnc e1 he1 p0 (hps ▸ List.Mem.head _)
+            have hAdj_sv := (rectsAdjViaCutBlind_of_enclosed (rfl : vc0.layer = grid.layerViaCut)
+              hEncM1 (boundaryVia_wf grid _ _ _)).2
+            have hAdj_vs := (rectsAdjViaCutBlind_of_enclosed (rfl : vc0.layer = grid.layerViaCut)
+              hEncM1 (boundaryVia_wf grid _ _ _)).1
+            have hAdj_vt := (rectsAdjViaCutBlind_of_enclosed (rfl : vc0.layer = grid.layerViaCut)
+              hEncM2 (boundaryVia_wf grid _ _ _)).1
+            have hAdj_tv := (rectsAdjViaCutBlind_of_enclosed (rfl : vc0.layer = grid.layerViaCut)
+              hEncM2 (boundaryVia_wf grid _ _ _)).2
+            have hsplit : rects.length = 1 + (rects.length - 1) := by
+              rw [Nat.add_comm 1 _]
+              exact (vfgNatSubAddCancel (Nat.le_trans (by decide : 1 ≤ 3) hLenGe3)).symm
+            have hge2 : 2 ≤ rects.length - 1 := Nat.sub_le_sub_right hLenGe3 1
+            have hSingle : ∀ (x : PlacedRect), x = tM ∨ x = s0 ∨ x = vc0 →
+                vc0 ∈ expandBlindFrontier grid.layerViaCut rects 1 [x] := by
+              intro x hx
+              rcases hx with hT | hS | hV
+              · rw [hT]; exact expandBlindFrontier_step_adj grid.layerViaCut rects hvc0_in (List.Mem.head _) hAdj_tv
+              · rw [hS]; exact expandBlindFrontier_step_adj grid.layerViaCut rects hvc0_in (List.Mem.head _) hAdj_sv
+              · rw [hV]; exact expandBlindFrontier_mono_self grid.layerViaCut rects 1 hvc0_in (List.Mem.head _)
+            have hFromVc : ∀ (y : PlacedRect), y = tM ∨ y = s0 ∨ y = vc0 →
+                ∀ fr k, vc0 ∈ fr → 1 ≤ k →
+                  y ∈ expandBlindFrontier grid.layerViaCut rects k fr := by
+              intro y hy fr k hvf hk
+              cases k with
+              | zero => nomatch hk
+              | succ k' =>
+                rcases hy with hT | hS | hV
+                · rw [hT]; exact expandBlindFrontier_step_adj grid.layerViaCut rects htM_in hvf hAdj_vt
+                · rw [hS]; exact expandBlindFrontier_step_adj grid.layerViaCut rects hs0_in hvf hAdj_vs
+                · rw [hV]; exact expandBlindFrontier_mono_self grid.layerViaCut rects (k' + 1) hvc0_in hvf
+            have ha' : a = tM ∨ a = s0 ∨ a = vc0 := by
+              rcases hak with hT | ⟨p, hp, hSV⟩
+              · exact Or.inl hT
+              · rw [hps] at hp; cases hp with
+                | head => cases hSV with | inl h => exact Or.inr (Or.inl h) | inr h => exact Or.inr (Or.inr h)
+                | tail _ h0 => nomatch h0
+            have hb' : b = tM ∨ b = s0 ∨ b = vc0 := by
+              rcases hbk with hT | ⟨p, hp, hSV⟩
+              · exact Or.inl hT
+              · rw [hps] at hp; cases hp with
+                | head => cases hSV with | inl h => exact Or.inr (Or.inl h) | inr h => exact Or.inr (Or.inr h)
+                | tail _ h0 => nomatch h0
+            rw [hsplit, hComp 1 (rects.length - 1) [a]]
+            have hvc_mid := hSingle a ha'
+            have hb_end := hFromVc b hb' _ (rects.length - 1) hvc_mid
+              (Nat.le_trans (by decide : 1 ≤ 2) hge2)
+            exact list_any_true_of_mem _ hb_end (vfg_placedRect_beq_refl b)
+          | cons p1 psRest2 =>
+            -- ≥2 pins => ≥5 distinct rects, contradicting rects.length < 4!
+            let s0 := mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p0
+            let vc0 := mkViaCutRect grid e1.1.netId p0.xCol (trackY grid e1.2)
+            let s1 := mkBoundaryStubM1 grid numTracks e1.2 e1.1.netId p1
+            let vc1 := mkViaCutRect grid e1.1.netId p1.xCol (trackY grid e1.2)
+            have hs0_in : s0 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks s0).mpr
+              ⟨e1, he1, Or.inr ⟨p0, hps ▸ List.Mem.head _, Or.inl rfl⟩⟩
+            have hvc0_in : vc0 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc0).mpr
+              ⟨e1, he1, Or.inr ⟨p0, hps ▸ List.Mem.head _, Or.inr rfl⟩⟩
+            have hs1_in : s1 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks s1).mpr
+              ⟨e1, he1, Or.inr ⟨p1, hps ▸ List.Mem.tail _ (List.Mem.head _), Or.inl rfl⟩⟩
+            have hvc1_in : vc1 ∈ rects := (mem_emitBoundaryChannelRects_iff grid numTracks vc1).mpr
+              ⟨e1, he1, Or.inr ⟨p1, hps ▸ List.Mem.tail _ (List.Mem.head _), Or.inr rfl⟩⟩
+            have hcolNe : p0.xCol ≠ p1.xCol := by
+              have hnd := (hSelf e1 he1).2.2
+              rw [hps] at hnd
+              exact hnd.1 p1.xCol (List.Mem.head _)
+            have hposX : 0 < grid.colPitchX := Nat.lt_of_lt_of_le hg.wWire_pos
+              (Nat.le_trans (Nat.le_add_right _ _) hg.pitchX_drc)
+            have h5 : 5 ≤ rects.length := vfg_length_ge_five_of_distinct tM s0 vc0 s1 vc1 rects
+              htM_in hs0_in hvc0_in hs1_in hvc1_in
+              (fun e => hg.m1_ne_m2 (congrArg PlacedRect.layer e).symm)
+              (fun e => hg.m2_ne_via (congrArg PlacedRect.layer e))
+              (fun e => hg.m1_ne_m2 (congrArg PlacedRect.layer e).symm)
+              (fun e => hg.m2_ne_via (congrArg PlacedRect.layer e))
+              (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
+              (fun e => hcolNe (vfg_nat_mul_left_cancel hposX (congrArg PlacedRect.xLo e)))
+              (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
+              (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e).symm)
+              (fun e => hcolNe (vfg_nat_mul_left_cancel hposX
+                (vfg_add_right_cancel (congrArg PlacedRect.xLo e))))
+              (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
+            exact False.elim (Nat.not_lt_of_ge h5 (Nat.lt_trans hlt4 (Nat.lt_succ_self 4)))
+  exact ⟨hDrc, hEnc, hPinCov, hNoPhantom, hBlindIff⟩
+
+/-- **Concrete G2/G3/G4 Witness**: 3-net channel with a **3-pin net** (Net 1) and **3 shared
+    columns** (`0`, `2`, `3`) between distinct top/bottom nets satisfying VCG order `tr0 < tr1 < tr2`. -/
+def demoSharedColMultiPinChannel : List (BoundaryPinNet × Nat) :=
+  [ ({ netId := 1, pins := [{ xCol := 0, side := .bot }, { xCol := 2, side := .bot }, { xCol := 4, side := .bot }] }, 0)
+  , ({ netId := 2, pins := [{ xCol := 0, side := .top }, { xCol := 3, side := .bot }] }, 1)
+  , ({ netId := 3, pins := [{ xCol := 2, side := .top }, { xCol := 3, side := .top }] }, 2) ]
+
+theorem demoSharedColMultiPinChannel_valid :
+    ValidBoundaryAssignment sky130FullDrcChannelGrid 3 demoSharedColMultiPinChannel := by
+  have hNoDup1 : VfgNoDup [0, 2, 4] := by
+    refine ⟨?_, ?_, ?_, True.intro⟩
+    · intro y hy; cases hy with | head => decide | tail _ h => cases h with | head => decide | tail _ h0 => nomatch h0
+    · intro y hy; cases hy with | head => decide | tail _ h0 => nomatch h0
+    · intro _ h; nomatch h
+  have hNoDup2 : VfgNoDup [0, 3] := by
+    refine ⟨?_, ?_, True.intro⟩
+    · intro y hy; cases hy with | head => decide | tail _ h0 => nomatch h0
+    · intro _ h; nomatch h
+  have hNoDup3 : VfgNoDup [2, 3] := by
+    refine ⟨?_, ?_, True.intro⟩
+    · intro y hy; cases hy with | head => decide | tail _ h0 => nomatch h0
+    · intro _ h; nomatch h
+  have hVcg12 : ∀ p1 ∈ ([{ xCol := 0, side := .bot }, { xCol := 2, side := .bot }, { xCol := 4, side := .bot }] : List BoundaryPin),
+      ∀ p2 ∈ ([{ xCol := 0, side := .top }, { xCol := 3, side := .bot }] : List BoundaryPin), p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ 0 < 1) ∨ (p1.side = .top ∧ p2.side = .bot ∧ 1 < 0) := by
+    intro p1 hp1 p2 hp2 hx
+    cases hp1 with
+    | head => cases hp2 with
+      | head => exact Or.inl ⟨rfl, rfl, by decide⟩
+      | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+    | tail _ h1 => cases h1 with
+      | head => cases hp2 with
+        | head => exact absurd hx (by decide)
+        | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+      | tail _ h2 => cases h2 with
+        | head => cases hp2 with
+          | head => exact absurd hx (by decide)
+          | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+        | tail _ h0 => nomatch h0
+  have hVcg13 : ∀ p1 ∈ ([{ xCol := 0, side := .bot }, { xCol := 2, side := .bot }, { xCol := 4, side := .bot }] : List BoundaryPin),
+      ∀ p2 ∈ ([{ xCol := 2, side := .top }, { xCol := 3, side := .top }] : List BoundaryPin), p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ 0 < 2) ∨ (p1.side = .top ∧ p2.side = .bot ∧ 2 < 0) := by
+    intro p1 hp1 p2 hp2 hx
+    cases hp1 with
+    | head => cases hp2 with
+      | head => exact absurd hx (by decide)
+      | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+    | tail _ h1 => cases h1 with
+      | head => cases hp2 with
+        | head => exact Or.inl ⟨rfl, rfl, by decide⟩
+        | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+      | tail _ h2 => cases h2 with
+        | head => cases hp2 with
+          | head => exact absurd hx (by decide)
+          | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+        | tail _ h0 => nomatch h0
+  have hVcg23 : ∀ p1 ∈ ([{ xCol := 0, side := .top }, { xCol := 3, side := .bot }] : List BoundaryPin),
+      ∀ p2 ∈ ([{ xCol := 2, side := .top }, { xCol := 3, side := .top }] : List BoundaryPin), p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ 1 < 2) ∨ (p1.side = .top ∧ p2.side = .bot ∧ 2 < 1) := by
+    intro p1 hp1 p2 hp2 hx
+    cases hp1 with
+    | head => cases hp2 with
+      | head => exact absurd hx (by decide)
+      | tail _ h => cases h with | head => exact absurd hx (by decide) | tail _ h0 => nomatch h0
+    | tail _ h1 => cases h1 with
+      | head => cases hp2 with
+        | head => exact absurd hx (by decide)
+        | tail _ h => cases h with | head => exact Or.inl ⟨rfl, rfl, by decide⟩ | tail _ h0 => nomatch h0
+      | tail _ h0 => nomatch h0
+  refine ⟨?_, ?_, ?_⟩
+  · intro e he
+    cases he with
+    | head => exact ⟨by decide, by decide, hNoDup1⟩
+    | tail _ he1 => cases he1 with
+      | head => exact ⟨by decide, by decide, hNoDup2⟩
+      | tail _ he2 => cases he2 with
+        | head => exact ⟨by decide, by decide, hNoDup3⟩
+        | tail _ h0 => nomatch h0
+  · intro e1 he1 e2 he2 hne
+    cases he1 with
+    | head => cases he2 with
+      | head => exact False.elim (hne rfl)
+      | tail _ he21 => cases he21 with
+        | head => exact ⟨by decide, (fun h => absurd h (by decide)), hVcg12⟩
+        | tail _ he22 => cases he22 with
+          | head => exact ⟨by decide, (fun h => absurd h (by decide)), hVcg13⟩
+          | tail _ h0 => nomatch h0
+    | tail _ he11 => cases he11 with
+      | head => cases he2 with
+        | head =>
+          refine ⟨by decide, (fun h => absurd h (by decide)), fun p1 hp1 p2 hp2 hx => ?_⟩
+          cases hVcg12 p2 hp2 p1 hp1 hx.symm with
+          | inl h => exact Or.inr ⟨h.2.1, h.1, h.2.2⟩
+          | inr h => exact Or.inl ⟨h.2.1, h.1, h.2.2⟩
+        | tail _ he21 => cases he21 with
+          | head => exact False.elim (hne rfl)
+          | tail _ he22 => cases he22 with
+            | head => exact ⟨by decide, (fun h => absurd h (by decide)), hVcg23⟩
+            | tail _ h0 => nomatch h0
+      | tail _ he12 => cases he12 with
+        | head => cases he2 with
+          | head =>
+            refine ⟨by decide, (fun h => absurd h (by decide)), fun p1 hp1 p2 hp2 hx => ?_⟩
+            cases hVcg13 p2 hp2 p1 hp1 hx.symm with
+            | inl h => exact Or.inr ⟨h.2.1, h.1, h.2.2⟩
+            | inr h => exact Or.inl ⟨h.2.1, h.1, h.2.2⟩
+          | tail _ he21 => cases he21 with
+            | head =>
+              refine ⟨by decide, (fun h => absurd h (by decide)), fun p1 hp1 p2 hp2 hx => ?_⟩
+              cases hVcg23 p2 hp2 p1 hp1 hx.symm with
+              | inl h => exact Or.inr ⟨h.2.1, h.1, h.2.2⟩
+              | inr h => exact Or.inl ⟨h.2.1, h.1, h.2.2⟩
+            | tail _ he22 => cases he22 with
+              | head => exact False.elim (hne rfl)
+              | tail _ h0 => nomatch h0
+        | tail _ h0 => nomatch h0
+  · refine ⟨?_, ?_, ?_, True.intro⟩
+    · intro y hy; cases hy with | head => decide | tail _ h => cases h with | head => decide | tail _ h0 => nomatch h0
+    · intro y hy; cases hy with | head => decide | tail _ h0 => nomatch h0
+    · intro _ h; nomatch h
+
+/-- **Concrete G2/G3/G4 Verification Witness**: proves positive `140 nm` SKY130 DRC spacing,
+    4-sided `55 nm` via enclosure, terminal pin coverage, zero phantom geometry, and tag-blind
+    LVS isomorphism on `demoSharedColMultiPinChannel`. -/
+theorem demoSharedColMultiPinChannel_verified :
+    let rects := emitBoundaryChannelRects sky130FullDrcChannelGrid 3 demoSharedColMultiPinChannel
+    drcPairwiseClear 140 rects ∧
+    (∀ a b : PlacedRect, a ∈ rects → b ∈ rects →
+      (geomViaCutReachableBlind sky130FullDrcChannelGrid.layerViaCut rects a b = true ↔
+        a.netId = b.netId)) := by
+  have h := boundary_channel_drc_enclosure_and_blind_lvs
+    sky130FullDrcChannelGrid sky130FullDrcChannelGrid_valid 3
+    demoSharedColMultiPinChannel demoSharedColMultiPinChannel_valid
+  exact ⟨h.1, h.2.2.2.2⟩
+
+
+/-! ## Part 8: G5 Strict Calma GDSII v6.0 `List UInt8` Binary Codec (`SREF`, `PROPATTR`/`PROPVALUE`, Even-Length NUL-Padded Strings, `< 2^31` Signed `Int32`) -/
+
+/-- Valid Calma GDSII v6.0 ASCII string: NUL-free bytes `< 256` and even-padded record
+    length strictly below `65536`. -/
+def ValidGdsAsciiString (cs : List Char) : Prop :=
+  4 + cs.length + 1 < 65536 ∧ (∀ c ∈ cs, 0 < c.toNat ∧ c.toNat < 256)
+
+/-- Even-length byte count for a GDSII ASCII string payload. -/
+def evenPadLen (n : Nat) : Nat :=
+  if n % 2 == 0 then n else n + 1
+
+/-- Encode an ASCII string into an **even-length** Calma GDSII v6.0 record, appending a
+    single `0x00` pad byte when `cs.length` is odd. -/
+def encodeEvenGdsStringRec (recType : List Nat) (cs : List Char) : List Nat :=
+  if cs.length % 2 == 0 then
+    encodeU16BE (4 + cs.length) ++ recType ++ cs.map Char.toNat
+  else
+    encodeU16BE (4 + cs.length + 1) ++ recType ++ cs.map Char.toNat ++ [0]
+
+private def stripOneTrailingZero : List Nat → List Nat
+  | [] => []
+  | [x] => if x == 0 then [] else [x]
+  | x :: y :: rest => x :: stripOneTrailingZero (y :: rest)
+
+private theorem stripOneTrailingZero_of_nonzero :
+    ∀ {xs : List Nat}, (∀ x ∈ xs, 0 < x) → stripOneTrailingZero xs = xs
+  | [], _ => rfl
+  | [x], h => by
+    change (if x == 0 then [] else [x]) = [x]
+    cases x with
+    | zero => exact False.elim (Nat.lt_irrefl 0 (h 0 (List.Mem.head _)))
+    | succ _ => rfl
+  | x :: y :: rest, h => by
+    change x :: stripOneTrailingZero (y :: rest) = x :: y :: rest
+    rw [stripOneTrailingZero_of_nonzero (fun z hz => h z (List.Mem.tail _ hz))]
+
+private theorem stripOneTrailingZero_append_zero :
+    ∀ {xs : List Nat}, (∀ x ∈ xs, 0 < x) → stripOneTrailingZero (xs ++ [0]) = xs
+  | [], _ => rfl
+  | [x], _ => rfl
+  | x :: y :: rest, h => by
+    change x :: stripOneTrailingZero ((y :: rest) ++ [0]) = x :: y :: rest
+    rw [stripOneTrailingZero_append_zero (fun z hz => h z (List.Mem.tail _ hz))]
+
+private def vfgTakeN {α : Type} : Nat → List α → Option (List α × List α)
+  | 0, xs => some ([], xs)
+  | _ + 1, [] => none
+  | n + 1, x :: xs =>
+    match vfgTakeN n xs with
+    | some (pre, rest) => some (x :: pre, rest)
+    | none => none
+
+private theorem vfgTakeN_append {α : Type} :
+    ∀ (xs rest : List α), vfgTakeN xs.length (xs ++ rest) = some (xs, rest)
+  | [], _ => rfl
+  | x :: tl, rest => by
+    change (match vfgTakeN tl.length (tl ++ rest) with
+      | some (pre, r) => some (x :: pre, r)
+      | none => none) = some (x :: tl, rest)
+    rw [vfgTakeN_append tl rest]
+
+private def vfgExpectBytes : List Nat → List Nat → Option (List Nat)
+  | [], rest => some rest
+  | _ :: _, [] => none
+  | p :: ps, x :: xs => if p == x then vfgExpectBytes ps xs else none
+
+private theorem vfgExpectBytes_append :
+    ∀ (pre rest : List Nat), vfgExpectBytes pre (pre ++ rest) = some rest
+  | [], _ => rfl
+  | p :: ps, rest => by
+    change (if p == p then vfgExpectBytes ps (ps ++ rest) else none) = some rest
+    rw [vfg_nat_beq_refl p, if_pos rfl, vfgExpectBytes_append ps rest]
+
+private def vfgDecodeU16BE : List Nat → Option (Nat × List Nat)
+  | b0 :: b1 :: rest => some (b0 * 256 + b1, rest)
+  | _ => none
+
+private theorem vfgDecodeU16BE_encodeU16BE (n : Nat) (rest : List Nat) :
+    vfgDecodeU16BE (encodeU16BE n ++ rest) = some (n, rest) := by
+  unfold encodeU16BE vfgDecodeU16BE
+  change some (ediv n 256 * 256 + emod n 256, rest) = some (n, rest)
+  rw [Nat.mul_comm (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
+
+private theorem vfgDecodeU32BE_encodeU32BE (n : Nat) (rest : List Nat) :
+    decodeU32BE (encodeU32BE n ++ rest) = some (n, rest) := by
+  unfold encodeU32BE decodeU32BE
+  rw [vfg_append_assoc,
+      show ∀ (a : Nat) (r : List Nat), decodeU16BE (encodeU16BE a ++ r) = some (a, r) from
+        fun a r => by
+          unfold encodeU16BE decodeU16BE
+          change some (ediv a 256 * 256 + emod a 256, r) = some (a, r)
+          rw [Nat.mul_comm (ediv a 256) 256, ediv_mod_spec a 256 (by decide)]]
+  dsimp only
+  rw [show ∀ (a : Nat) (r : List Nat), decodeU16BE (encodeU16BE a ++ r) = some (a, r) from
+        fun a r => by
+          unfold encodeU16BE decodeU16BE
+          change some (ediv a 256 * 256 + emod a 256, r) = some (a, r)
+          rw [Nat.mul_comm (ediv a 256) 256, ediv_mod_spec a 256 (by decide)]]
+  dsimp only
+  rw [Nat.mul_comm (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
+
+/-- Decode an **even-length** Calma GDSII v6.0 ASCII string record, rejecting odd record lengths
+    and stripping at most one trailing `0x00` pad byte. -/
+def decodeEvenGdsStringRec (recType : List Nat) (bs : List Nat) : Option (List Char × List Nat) :=
+  match vfgDecodeU16BE bs with
+  | some (totalLen, r1) =>
+    if (totalLen < 4) || (totalLen % 2 != 0) then none
+    else
+      match vfgExpectBytes recType r1 with
+      | some r2 =>
+        match vfgTakeN (totalLen - 4) r2 with
+        | some (raw, r3) => some ((stripOneTrailingZero raw).map Char.ofNat, r3)
+        | none => none
+      | none => none
+  | none => none
+
+private theorem vfg_four_add_sub_four : ∀ n : Nat, (4 + n) - 4 = n
+  | 0 => rfl
+  | k + 1 => by
+    rw [Nat.add_comm 4 (k + 1)]; rfl
+
+private theorem vfg_map_charOfNat_toNat : ∀ (cs : List Char), (cs.map Char.toNat).map Char.ofNat = cs
+  | [] => rfl
+  | c :: tl => by
+    dsimp only [List.map]
+    rw [Char.ofNat_toNat, vfg_map_charOfNat_toNat tl]
+
+private theorem vfg_map_charToNat_len : ∀ (cs : List Char), (cs.map Char.toNat).length = cs.length
+  | [] => rfl
+  | _ :: tl => congrArg Nat.succ (vfg_map_charToNat_len tl)
+
+private theorem vfg_map_charToNat_pos {cs : List Char}
+    (h : ∀ c ∈ cs, 0 < c.toNat ∧ c.toNat < 256) :
+    ∀ x ∈ cs.map Char.toNat, 0 < x := by
+  induction cs with
+  | nil => intro _ hx; nomatch hx
+  | cons c tl ih =>
+    intro x hx
+    cases hx with
+    | head => exact (h c (List.Mem.head _)).1
+    | tail _ htl => exact ih (fun d hd => h d (List.Mem.tail _ hd)) x htl
+
+private theorem vfg_add_two_mod_two (n : Nat) : (n + 2) % 2 = n % 2 :=
+  vfg_mod_two_add_two n
+
+private theorem vfg_four_add_mod_two (n : Nat) : (4 + n) % 2 = n % 2 := by
+  rw [Nat.add_comm 4 n]
+  exact vfg_mod_two_add_four n
+
+private theorem vfg_encodeU16BE_lt_256 {n : Nat} (h : n < 65536) :
+    ∀ b ∈ encodeU16BE n, b < 256 := by
+  intro b hb
+  unfold encodeU16BE at hb
+  cases hb with
+  | head =>
+    have hmul : 256 * ediv n 256 ≤ n := by
+      have hle : 256 * ediv n 256 ≤ 256 * ediv n 256 + emod n 256 := Nat.le_add_right _ _
+      rwa [ediv_mod_spec n 256 (by decide)] at hle
+    cases Nat.lt_or_ge (ediv n 256) 256 with
+    | inl hlt => exact hlt
+    | inr hge =>
+      have h65536 : 65536 ≤ 256 * ediv n 256 := Nat.mul_le_mul_left 256 hge
+      exact False.elim (Nat.not_lt_of_ge (Nat.le_trans h65536 hmul) h)
+  | tail _ htl =>
+    cases htl with
+    | head => exact emod_lt n 256 (by decide)
+    | tail _ h0 => nomatch h0
+
+private theorem vfg_encodeU32BE_lt_256 {n : Nat} (h : n < 4294967296) :
+    ∀ b ∈ encodeU32BE n, b < 256 := by
+  intro b hb
+  unfold encodeU32BE at hb
+  cases vfg_mem_append_iff.mp hb with
+  | inl hhi =>
+    have hdiv : ediv n 65536 < 65536 := by
+      have hmul : 65536 * ediv n 65536 ≤ n := by
+        have hle : 65536 * ediv n 65536 ≤ 65536 * ediv n 65536 + emod n 65536 := Nat.le_add_right _ _
+        rwa [ediv_mod_spec n 65536 (by decide)] at hle
+      cases Nat.lt_or_ge (ediv n 65536) 65536 with
+      | inl hlt => exact hlt
+      | inr hge =>
+        have hbig : 4294967296 ≤ 65536 * ediv n 65536 := Nat.mul_le_mul_left 65536 hge
+        exact False.elim (Nat.not_lt_of_ge (Nat.le_trans hbig hmul) h)
+    exact vfg_encodeU16BE_lt_256 hdiv b hhi
+  | inr hlo =>
+    exact vfg_encodeU16BE_lt_256 (emod_lt n 65536 (by decide)) b hlo
+
+private theorem vfg_all_lt_append {xs ys : List Nat} {bound : Nat}
+    (hx : ∀ b ∈ xs, b < bound) (hy : ∀ b ∈ ys, b < bound) :
+    ∀ b ∈ xs ++ ys, b < bound := by
+  intro b hb
+  cases vfg_mem_append_iff.mp hb with
+  | inl h1 => exact hx b h1
+  | inr h2 => exact hy b h2
+
+private theorem encodeEvenGdsStringRec_len_even (recType : List Nat) (hrec : recType.length = 2)
+    (cs : List Char) :
+    (encodeEvenGdsStringRec recType cs).length % 2 = 0 := by
+  unfold encodeEvenGdsStringRec
+  cases hmod : (cs.length % 2 == 0) with
+  | true =>
+    rw [if_pos rfl]
+    have hlen : (encodeU16BE (4 + cs.length) ++ recType ++ cs.map Char.toNat).length =
+        2 + 2 + cs.length := by
+      rw [vfg_length_append, vfg_length_append, hrec, vfg_map_charToNat_len]
+      rfl
+    rw [hlen]
+    have hmod0 : cs.length % 2 = 0 := vfg_nat_eq_of_beq hmod
+    rw [vfg_four_add_mod_two, hmod0]
+  | false =>
+    rw [if_neg Bool.false_ne_true]
+    have hlen : (encodeU16BE (4 + cs.length + 1) ++ recType ++ cs.map Char.toNat ++ [0]).length =
+        2 + 2 + cs.length + 1 := by
+      rw [vfg_length_append, vfg_length_append, vfg_length_append, hrec, vfg_map_charToNat_len]
+      rfl
+    rw [hlen]
+    have hne0 : cs.length % 2 ≠ 0 := fun e => by
+      rw [e, vfg_nat_beq_refl 0] at hmod; cases hmod
+    have h1 : cs.length % 2 = 1 := by
+      cases hm : cs.length % 2 with
+      | zero => exact False.elim (hne0 hm)
+      | succ k =>
+        cases k with
+        | zero => rfl
+        | succ m =>
+          have hlt := Nat.mod_lt cs.length (by decide : 0 < 2)
+          rw [hm] at hlt
+          exact False.elim (Nat.not_lt_of_ge (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m))) hlt)
+    rw [Nat.add_assoc (2 + 2) cs.length 1, show 2 + 2 = 4 from rfl, vfg_four_add_mod_two]; exact vfg_mod_two_odd_add_one h1
+
+private theorem encodeEvenGdsStringRec_lt_256 (recType : List Nat)
+    (hrec : ∀ b ∈ recType, b < 256) (cs : List Char) (hcs : ValidGdsAsciiString cs) :
+    ∀ b ∈ encodeEvenGdsStringRec recType cs, b < 256 := by
+  unfold encodeEvenGdsStringRec
+  have hChars : ∀ b ∈ cs.map Char.toNat, b < 256 := by
+    induction cs with
+    | nil => intro _ h; nomatch h
+    | cons c tl ih =>
+      intro b hb
+      cases hb with
+      | head => exact (hcs.2 c (List.Mem.head _)).2
+      | tail _ htl =>
+        exact ih ⟨Nat.lt_trans (Nat.lt_succ_self _) hcs.1,
+                  fun d hd => hcs.2 d (List.Mem.tail _ hd)⟩ b htl
+  cases (cs.length % 2 == 0) with
+  | true =>
+    rw [if_pos rfl]
+    have hlen : 4 + cs.length < 65536 := Nat.lt_trans (Nat.lt_succ_self _) hcs.1
+    exact vfg_all_lt_append
+      (vfg_all_lt_append (vfg_encodeU16BE_lt_256 hlen) hrec) hChars
+  | false =>
+    rw [if_neg Bool.false_ne_true]
+    exact vfg_all_lt_append
+      (vfg_all_lt_append (vfg_all_lt_append (vfg_encodeU16BE_lt_256 hcs.1) hrec) hChars)
+      (fun b hb => by cases hb with | head => decide | tail _ h => nomatch h)
+
+private theorem decodeEvenGdsStringRec_encode (recType : List Nat) (cs : List Char)
+    (rest : List Nat) (hcs : ValidGdsAsciiString cs) :
+    decodeEvenGdsStringRec recType (encodeEvenGdsStringRec recType cs ++ rest) = some (cs, rest) := by
+  unfold encodeEvenGdsStringRec decodeEvenGdsStringRec
+  have hPos := vfg_map_charToNat_pos hcs.2
+  cases hmod : (cs.length % 2 == 0) with
+  | true =>
+    rw [if_pos rfl, vfg_append_assoc, vfg_append_assoc, vfgDecodeU16BE_encodeU16BE]
+    dsimp only
+    have hNotLt : ¬ (4 + cs.length < 4) := Nat.not_lt_of_ge (Nat.le_add_right 4 cs.length)
+    have hmod0 : cs.length % 2 = 0 := vfg_nat_eq_of_beq hmod
+    have hEven : (4 + cs.length) % 2 = 0 := (vfg_four_add_mod_two cs.length).trans hmod0
+    rw [show ((4 + cs.length < 4) || ((4 + cs.length) % 2 != 0)) = false by
+          rw [decide_eq_false hNotLt, hEven, vfg_nat_bne_false_refl 0]; rfl]
+    rw [if_neg Bool.false_ne_true, vfgExpectBytes_append]
+    dsimp only
+    rw [vfg_four_add_sub_four, ← vfg_map_charToNat_len cs, vfgTakeN_append]
+    dsimp only
+    rw [stripOneTrailingZero_of_nonzero hPos, vfg_map_charOfNat_toNat]
+  | false =>
+    rw [if_neg Bool.false_ne_true]
+    rw [vfg_append_assoc, vfg_append_assoc, vfg_append_assoc, vfgDecodeU16BE_encodeU16BE]
+    dsimp only
+    have hNotLt : ¬ (4 + cs.length + 1 < 4) :=
+      Nat.not_lt_of_ge (Nat.le_trans (Nat.le_add_right 4 cs.length) (Nat.le_succ _))
+    have hne0 : cs.length % 2 ≠ 0 := fun e => by
+      rw [e, vfg_nat_beq_refl 0] at hmod; cases hmod
+    have h1 : cs.length % 2 = 1 := by
+      cases hm : cs.length % 2 with
+      | zero => exact False.elim (hne0 hm)
+      | succ k =>
+        cases k with
+        | zero => rfl
+        | succ m =>
+          have hlt := Nat.mod_lt cs.length (by decide : 0 < 2)
+          rw [hm] at hlt
+          exact False.elim (Nat.not_lt_of_ge (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le m))) hlt)
+    have hEven : (4 + cs.length + 1) % 2 = 0 := by
+      rw [Nat.add_assoc 4 cs.length 1, vfg_four_add_mod_two]; exact vfg_mod_two_odd_add_one h1
+    rw [show ((4 + cs.length + 1 < 4) || ((4 + cs.length + 1) % 2 != 0)) = false by
+          rw [decide_eq_false hNotLt, hEven, vfg_nat_bne_false_refl 0]; rfl]
+    rw [if_neg Bool.false_ne_true, vfgExpectBytes_append]
+    dsimp only
+    rw [show (4 + cs.length + 1) - 4 = cs.length + 1 by
+          rw [Nat.add_assoc 4 cs.length 1, vfg_four_add_sub_four]]
+    rw [show cs.length + 1 = (cs.map Char.toNat ++ [0]).length by
+          rw [vfg_length_append, vfg_map_charToNat_len]; rfl]
+    rw [← vfg_append_assoc (cs.map Char.toNat) [0] rest, vfgTakeN_append]
+    dsimp only
+    rw [stripOneTrailingZero_append_zero hPos, vfg_map_charOfNat_toNat]
+
+/-- Hierarchical Calma GDSII v6.0 `SREF` structure reference (`SREF` + `SNAME` + `XY` + `ENDEL`). -/
+structure StrictGdsSref where
+  name : List Char
+  x    : Nat
+  y    : Nat
+deriving Repr, DecidableEq
+
+/-- Strict Calma GDSII v6.0 `BOUNDARY` rectangle using standard `PROPATTR` (`0x2B02`) and
+    even-padded ASCII `PROPVALUE` (`0x2C06`). -/
+structure StrictGdsRect where
+  rect     : PlacedRect
+  propAttr : Nat
+  propVal  : List Char
+deriving Repr, DecidableEq
+
+/-- Hierarchical strict GDSII v6.0 cell specification (`BGNSTR` .. `SREF`s .. `BOUNDARY`s .. `ENDSTR`). -/
+structure StrictGdsStructureSpec where
+  name  : List Char
+  rects : List StrictGdsRect
+  srefs : List StrictGdsSref
+deriving Repr, DecidableEq
+
+/-- Complete strict Calma GDSII v6.0 library specification (`HEADER` .. `ENDLIB`). -/
+structure StrictGdsLibrarySpec where
+  libName    : List Char
+  structures : List StrictGdsStructureSpec
+deriving Repr, DecidableEq
+
+/-- Validity predicate guaranteeing every emitted byte is `< 256`, every coordinate fits
+    non-negative signed 32-bit two's-complement (`< 2^31`), every `LAYER`/`DATATYPE`/`PROPATTR`
+    fits signed 16-bit (`< 32768`), and every ASCII string is NUL-free and `< 65530` bytes. -/
+def ValidStrictGdsRect (r : StrictGdsRect) : Prop :=
+  r.rect.layer < 32768 ∧
+  r.rect.datatype < 32768 ∧
+  r.rect.xLo < 2147483648 ∧
+  r.rect.yLo < 2147483648 ∧
+  r.rect.xHi < 2147483648 ∧
+  r.rect.yHi < 2147483648 ∧
+  r.propAttr < 32768 ∧
+  ValidGdsAsciiString r.propVal
+
+def ValidStrictGdsSref (sr : StrictGdsSref) : Prop :=
+  ValidGdsAsciiString sr.name ∧ sr.x < 2147483648 ∧ sr.y < 2147483648
+
+def ValidStrictGdsStructure (s : StrictGdsStructureSpec) : Prop :=
+  ValidGdsAsciiString s.name ∧
+  (∀ r ∈ s.rects, ValidStrictGdsRect r) ∧
+  (∀ sr ∈ s.srefs, ValidStrictGdsSref sr)
+
+def ValidStrictGdsLibrary (lib : StrictGdsLibrarySpec) : Prop :=
+  ValidGdsAsciiString lib.libName ∧
+  (∀ s ∈ lib.structures, ValidStrictGdsStructure s)
+
+private def sGdsHeaderRec   : List Nat := [0x00, 0x06, 0x00, 0x02, 0x02, 0x58]
+private def sGdsBgnLibRec   : List Nat := [0x00, 0x1C, 0x01, 0x02] ++ List.replicate 24 0
+private def sGdsUnitsRec    : List Nat :=
+  [0x00, 0x14, 0x03, 0x05,
+   0x3E, 0x41, 0x89, 0x37, 0x4B, 0xC6, 0xA7, 0xEF,
+   0x39, 0x44, 0xB8, 0x2F, 0xA0, 0x9B, 0x5A, 0x51]
+private def sGdsBgnStrRec   : List Nat := [0x00, 0x1C, 0x05, 0x02] ++ List.replicate 24 0
+private def sGdsBoundaryRec : List Nat := [0x00, 0x04, 0x08, 0x00]
+private def sGdsSrefRec     : List Nat := [0x00, 0x04, 0x0A, 0x00]
+private def sGdsEndElRec    : List Nat := [0x00, 0x04, 0x11, 0x00]
+private def sGdsEndStrRec   : List Nat := [0x00, 0x04, 0x07, 0x00]
+private def sGdsEndLibRec   : List Nat := [0x00, 0x04, 0x04, 0x00]
+
+/-- Encode a strict Calma GDSII v6.0 `BOUNDARY` element with `PROPATTR` (`0x2B02`) and
+    even-padded `PROPVALUE` (`0x2C06`). -/
+def encodeStrictGdsRect (r : StrictGdsRect) : List Nat :=
+  sGdsBoundaryRec ++
+  [0x00, 0x06, 0x0D, 0x02] ++ encodeU16BE r.rect.layer ++
+  [0x00, 0x06, 0x0E, 0x02] ++ encodeU16BE r.rect.datatype ++
+  [0x00, 0x2C, 0x10, 0x03] ++
+  encodeU32BE r.rect.xLo ++ encodeU32BE r.rect.yLo ++
+  encodeU32BE r.rect.xHi ++ encodeU32BE r.rect.yLo ++
+  encodeU32BE r.rect.xHi ++ encodeU32BE r.rect.yHi ++
+  encodeU32BE r.rect.xLo ++ encodeU32BE r.rect.yHi ++
+  encodeU32BE r.rect.xLo ++ encodeU32BE r.rect.yLo ++
+  [0x00, 0x06, 0x2B, 0x02] ++ encodeU16BE r.propAttr ++
+  encodeEvenGdsStringRec [0x2C, 0x06] r.propVal ++
+  sGdsEndElRec
+
+/-- Encode a strict Calma GDSII v6.0 `SREF` structure reference (`0x0A00` + `SNAME` + `XY`). -/
+def encodeStrictGdsSref (sr : StrictGdsSref) : List Nat :=
+  sGdsSrefRec ++
+  encodeEvenGdsStringRec [0x12, 0x06] sr.name ++
+  [0x00, 0x0C, 0x10, 0x03] ++
+  encodeU32BE sr.x ++ encodeU32BE sr.y ++
+  sGdsEndElRec
+
+private def vfgDecodeU32Pair (bs : List Nat) : Option (Nat × Nat × List Nat) :=
+  match decodeU32BE bs with
+  | none => none
+  | some (x, r1) =>
+    match decodeU32BE r1 with
+    | none => none
+    | some (y, r2) => some (x, y, r2)
+
+private theorem vfgDecodeU32Pair_encode (x y : Nat) (rest : List Nat) :
+    vfgDecodeU32Pair (encodeU32BE x ++ (encodeU32BE y ++ rest)) = some (x, y, rest) := by
+  unfold vfgDecodeU32Pair
+  rw [vfgDecodeU32BE_encodeU32BE]; dsimp only
+  rw [vfgDecodeU32BE_encodeU32BE]
+
+/-- Decode a strict Calma GDSII v6.0 `BOUNDARY` element with `PROPATTR`/`PROPVALUE`. -/
+def decodeStrictGdsRect (bs : List Nat) : Option (StrictGdsRect × List Nat) :=
+  match vfgExpectBytes sGdsBoundaryRec bs with
+  | none => none
+  | some r0 =>
+    match vfgExpectBytes [0x00, 0x06, 0x0D, 0x02] r0 with
+    | none => none
+    | some r1 =>
+      match vfgDecodeU16BE r1 with
+      | none => none
+      | some (layer, r2) =>
+        match vfgExpectBytes [0x00, 0x06, 0x0E, 0x02] r2 with
+        | none => none
+        | some r3 =>
+          match vfgDecodeU16BE r3 with
+          | none => none
+          | some (dtype, r4) =>
+            match vfgExpectBytes [0x00, 0x2C, 0x10, 0x03] r4 with
+            | none => none
+            | some r5 =>
+              match vfgDecodeU32Pair r5 with
+              | none => none
+              | some (x0, y0, r6) =>
+                match vfgDecodeU32Pair r6 with
+                | none => none
+                | some (x1, y1, r7) =>
+                  match vfgDecodeU32Pair r7 with
+                  | none => none
+                  | some (x2, y2, r8) =>
+                    match vfgDecodeU32Pair r8 with
+                    | none => none
+                    | some (x3, y3, r9) =>
+                      match vfgDecodeU32Pair r9 with
+                      | none => none
+                      | some (x4, y4, r10) =>
+                        match vfgExpectBytes [0x00, 0x06, 0x2B, 0x02] r10 with
+                        | none => none
+                        | some r11 =>
+                          match vfgDecodeU16BE r11 with
+                          | none => none
+                          | some (pAttr, r12) =>
+                            match decodeEvenGdsStringRec [0x2C, 0x06] r12 with
+                            | none => none
+                            | some (pVal, r13) =>
+                              match vfgExpectBytes sGdsEndElRec r13 with
+                              | none => none
+                              | some rest =>
+                                if (x0 == x4) && (y0 == y4) && (y0 == y1) &&
+                                   (x1 == x2) && (y2 == y3) && (x3 == x0) then
+                                  some ({ rect := { layer := layer, datatype := dtype, netId := 0
+                                                    xLo := x0, yLo := y0, xHi := x1, yHi := y2 }
+                                          propAttr := pAttr, propVal := pVal }, rest)
+                                else none
+
+/-- Decode a strict Calma GDSII v6.0 `SREF` structure reference. -/
+def decodeStrictGdsSref (bs : List Nat) : Option (StrictGdsSref × List Nat) :=
+  match vfgExpectBytes sGdsSrefRec bs with
+  | none => none
+  | some r0 =>
+    match decodeEvenGdsStringRec [0x12, 0x06] r0 with
+    | none => none
+    | some (nm, r1) =>
+      match vfgExpectBytes [0x00, 0x0C, 0x10, 0x03] r1 with
+      | none => none
+      | some r2 =>
+        match vfgDecodeU32Pair r2 with
+        | none => none
+        | some (x, y, r3) =>
+          match vfgExpectBytes sGdsEndElRec r3 with
+          | none => none
+          | some rest => some ({ name := nm, x := x, y := y }, rest)
+
+private theorem decodeStrictGdsRect_encode (r : StrictGdsRect) (rest : List Nat)
+    (hZeroNet : r.rect.netId = 0) (hpVal : ValidGdsAsciiString r.propVal) :
+    decodeStrictGdsRect (encodeStrictGdsRect r ++ rest) = some (r, rest) := by
+  unfold encodeStrictGdsRect decodeStrictGdsRect
+  repeat rw [vfg_append_assoc]
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgDecodeU16BE_encodeU16BE]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgDecodeU16BE_encodeU16BE]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgDecodeU16BE_encodeU16BE]; dsimp only
+  rw [decodeEvenGdsStringRec_encode [0x2C, 0x06] r.propVal _ hpVal]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfg_nat_beq_refl r.rect.xLo, vfg_nat_beq_refl r.rect.yLo,
+      vfg_nat_beq_refl r.rect.xHi, vfg_nat_beq_refl r.rect.yHi]
+  cases hr : r with
+  | mk rc pa pv =>
+    cases hrc : rc with
+    | mk l dt nid xl yl xh yh =>
+      rw [hr, hrc] at hZeroNet
+      dsimp only at hZeroNet
+      subst hZeroNet
+      rfl
+
+private theorem decodeStrictGdsSref_encode (sr : StrictGdsSref) (rest : List Nat)
+    (hnm : ValidGdsAsciiString sr.name) :
+    decodeStrictGdsSref (encodeStrictGdsSref sr ++ rest) = some (sr, rest) := by
+  unfold encodeStrictGdsSref decodeStrictGdsSref
+  repeat rw [vfg_append_assoc]
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [decodeEvenGdsStringRec_encode [0x12, 0x06] sr.name _ hnm]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgDecodeU32Pair_encode]; dsimp only
+  rw [vfgExpectBytes_append]
+
+private def encodeStrictGdsRects : List StrictGdsRect → List Nat
+  | [] => []
+  | r :: rs => encodeStrictGdsRect r ++ encodeStrictGdsRects rs
+
+private def encodeStrictGdsSrefs : List StrictGdsSref → List Nat
+  | [] => []
+  | sr :: srs => encodeStrictGdsSref sr ++ encodeStrictGdsSrefs srs
+
+private def decodeStrictElementsLoop :
+    Nat → List Nat → Option (List StrictGdsRect × List StrictGdsSref × List Nat)
+  | 0, _ => none
+  | fuel + 1, bs =>
+    match vfgExpectBytes sGdsEndStrRec bs with
+    | some rest => some ([], [], rest)
+    | none =>
+      match decodeStrictGdsRect bs with
+      | some (r, r1) =>
+        match decodeStrictElementsLoop fuel r1 with
+        | some (rs, srs, rest) => some (r :: rs, srs, rest)
+        | none => none
+      | none =>
+        match decodeStrictGdsSref bs with
+        | some (sr, r1) =>
+          match decodeStrictElementsLoop fuel r1 with
+          | some (rs, srs, rest) => some (rs, sr :: srs, rest)
+          | none => none
+        | none => none
+
+/-- Encode a hierarchical strict GDSII v6.0 structure (`BGNSTR` .. `BOUNDARY`s .. `SREF`s .. `ENDSTR`). -/
+def encodeStrictGdsStruct (s : StrictGdsStructureSpec) : List Nat :=
+  sGdsBgnStrRec ++
+  encodeEvenGdsStringRec [0x06, 0x06] s.name ++
+  encodeStrictGdsRects s.rects ++
+  encodeStrictGdsSrefs s.srefs ++
+  sGdsEndStrRec
+
+/-- Decode a hierarchical strict GDSII v6.0 structure. -/
+def decodeStrictGdsStruct (bs : List Nat) : Option (StrictGdsStructureSpec × List Nat) :=
+  match vfgExpectBytes sGdsBgnStrRec bs with
+  | none => none
+  | some r0 =>
+    match decodeEvenGdsStringRec [0x06, 0x06] r0 with
+    | none => none
+    | some (nm, r1) =>
+      match decodeStrictElementsLoop (r1.length + 1) r1 with
+      | none => none
+      | some (rs, srs, rest) => some ({ name := nm, rects := rs, srefs := srs }, rest)
+
+private theorem encodeStrictGdsRect_head_not_endStr (r : StrictGdsRect) (tail : List Nat) :
+    vfgExpectBytes sGdsEndStrRec (encodeStrictGdsRect r ++ tail) = none := by
+  unfold encodeStrictGdsRect sGdsBoundaryRec sGdsEndStrRec
+  repeat rw [vfg_append_assoc]
+  rfl
+
+private theorem encodeStrictGdsSref_head_not_endStr (sr : StrictGdsSref) (tail : List Nat) :
+    vfgExpectBytes sGdsEndStrRec (encodeStrictGdsSref sr ++ tail) = none := by
+  unfold encodeStrictGdsSref sGdsSrefRec sGdsEndStrRec
+  repeat rw [vfg_append_assoc]
+  rfl
+
+private theorem decodeStrictGdsRect_encodeSref_none (sr : StrictGdsSref) (tail : List Nat) :
+    decodeStrictGdsRect (encodeStrictGdsSref sr ++ tail) = none := by
+  unfold encodeStrictGdsSref decodeStrictGdsRect sGdsSrefRec sGdsBoundaryRec
+  repeat rw [vfg_append_assoc]
+  rfl
+
+private theorem decodeStrictElementsLoop_encodeSrefs :
+    ∀ (srs : List StrictGdsSref) (fuel : Nat) (rest : List Nat),
+      (∀ sr ∈ srs, ValidGdsAsciiString sr.name) →
+      srs.length < fuel →
+      decodeStrictElementsLoop fuel (encodeStrictGdsSrefs srs ++ (sGdsEndStrRec ++ rest)) =
+        some ([], srs, rest)
+  | [], 0, _, _, hlt => nomatch hlt
+  | [], _ + 1, rest, _, _ => by
+    dsimp only [encodeStrictGdsSrefs, List.nil_append, decodeStrictElementsLoop]
+    rw [vfgExpectBytes_append]
+  | _ :: _, 0, _, _, hlt => nomatch hlt
+  | sr :: srs, f + 1, rest, hval, hlt => by
+    dsimp only [encodeStrictGdsSrefs, decodeStrictElementsLoop]
+    rw [vfg_append_assoc, encodeStrictGdsSref_head_not_endStr]; dsimp only
+    rw [decodeStrictGdsRect_encodeSref_none]; dsimp only
+    rw [decodeStrictGdsSref_encode sr _ (hval sr (List.Mem.head _))]; dsimp only
+    rw [decodeStrictElementsLoop_encodeSrefs srs f rest
+          (fun x hx => hval x (List.Mem.tail _ hx)) (Nat.lt_of_succ_lt_succ hlt)]
+
+private theorem decodeStrictElementsLoop_encode :
+    ∀ (rs : List StrictGdsRect) (srs : List StrictGdsSref) (fuel : Nat) (rest : List Nat),
+      (∀ r ∈ rs, r.rect.netId = 0 ∧ ValidGdsAsciiString r.propVal) →
+      (∀ sr ∈ srs, ValidGdsAsciiString sr.name) →
+      rs.length + srs.length < fuel →
+      decodeStrictElementsLoop fuel
+        (encodeStrictGdsRects rs ++ (encodeStrictGdsSrefs srs ++ (sGdsEndStrRec ++ rest))) =
+        some (rs, srs, rest)
+  | [], srs, fuel, rest, _, hS, hlt => by
+    change 0 + srs.length < fuel at hlt
+    rw [Nat.zero_add] at hlt
+    exact decodeStrictElementsLoop_encodeSrefs srs fuel rest hS hlt
+  | _ :: _, _, 0, _, _, _, hlt => nomatch hlt
+  | r :: rs, srs, f + 1, rest, hR, hS, hlt => by
+    dsimp only [encodeStrictGdsRects, decodeStrictElementsLoop]
+    rw [vfg_append_assoc, encodeStrictGdsRect_head_not_endStr]; dsimp only
+    have hr0 := hR r (List.Mem.head _)
+    rw [decodeStrictGdsRect_encode r _ hr0.1 hr0.2]; dsimp only
+    have hlt' : rs.length + srs.length < f := by
+      dsimp only [List.length] at hlt
+      rw [Nat.add_comm rs.length 1, Nat.add_assoc 1 rs.length srs.length,
+          Nat.add_comm 1 (rs.length + srs.length)] at hlt
+      exact Nat.lt_of_succ_lt_succ hlt
+    rw [decodeStrictElementsLoop_encode rs srs f rest
+          (fun x hx => hR x (List.Mem.tail _ hx)) hS hlt']
+
+private theorem encodeStrictGdsRect_len_pos (r : StrictGdsRect) :
+    1 ≤ (encodeStrictGdsRect r).length := by
+  unfold encodeStrictGdsRect sGdsBoundaryRec
+  repeat rw [vfg_append_assoc]
+  exact Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem encodeStrictGdsSref_len_pos (sr : StrictGdsSref) :
+    1 ≤ (encodeStrictGdsSref sr).length := by
+  unfold encodeStrictGdsSref sGdsSrefRec
+  repeat rw [vfg_append_assoc]
+  exact Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem encodeStrictGdsRects_len_ge :
+    ∀ rs : List StrictGdsRect, rs.length ≤ (encodeStrictGdsRects rs).length
+  | [] => Nat.le_refl 0
+  | r :: rs => by
+    change rs.length + 1 ≤ (encodeStrictGdsRect r ++ encodeStrictGdsRects rs).length
+    rw [vfg_length_append, Nat.add_comm rs.length 1]
+    exact Nat.add_le_add (encodeStrictGdsRect_len_pos r) (encodeStrictGdsRects_len_ge rs)
+
+private theorem encodeStrictGdsSrefs_len_ge :
+    ∀ srs : List StrictGdsSref, srs.length ≤ (encodeStrictGdsSrefs srs).length
+  | [] => Nat.le_refl 0
+  | sr :: srs => by
+    change srs.length + 1 ≤ (encodeStrictGdsSref sr ++ encodeStrictGdsSrefs srs).length
+    rw [vfg_length_append, Nat.add_comm srs.length 1]
+    exact Nat.add_le_add (encodeStrictGdsSref_len_pos sr) (encodeStrictGdsSrefs_len_ge srs)
+
+private theorem decodeStrictGdsStruct_encode (s : StrictGdsStructureSpec) (rest : List Nat)
+    (hnm : ValidGdsAsciiString s.name)
+    (hR : ∀ r ∈ s.rects, r.rect.netId = 0 ∧ ValidGdsAsciiString r.propVal)
+    (hS : ∀ sr ∈ s.srefs, ValidGdsAsciiString sr.name) :
+    decodeStrictGdsStruct (encodeStrictGdsStruct s ++ rest) = some (s, rest) := by
+  unfold encodeStrictGdsStruct decodeStrictGdsStruct
+  repeat rw [vfg_append_assoc]
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [decodeEvenGdsStringRec_encode [0x06, 0x06] s.name _ hnm]; dsimp only
+  have hfuel : s.rects.length + s.srefs.length <
+      (encodeStrictGdsRects s.rects ++ (encodeStrictGdsSrefs s.srefs ++ (sGdsEndStrRec ++ rest))).length + 1 := by
+    rw [vfg_length_append, vfg_length_append]
+    exact Nat.lt_succ_of_le (Nat.add_le_add (encodeStrictGdsRects_len_ge s.rects)
+      (Nat.le_trans (encodeStrictGdsSrefs_len_ge s.srefs) (Nat.le_add_right _ _)))
+  rw [decodeStrictElementsLoop_encode s.rects s.srefs _ rest hR hS hfuel]
+
+private def encodeStrictGdsStructs : List StrictGdsStructureSpec → List Nat
+  | [] => []
+  | s :: ss => encodeStrictGdsStruct s ++ encodeStrictGdsStructs ss
+
+private def decodeStrictStructsLoop :
+    Nat → List Nat → Option (List StrictGdsStructureSpec × List Nat)
+  | 0, _ => none
+  | fuel + 1, bs =>
+    match vfgExpectBytes sGdsEndLibRec bs with
+    | some rest => some ([], rest)
+    | none =>
+      match decodeStrictGdsStruct bs with
+      | some (s, r1) =>
+        match decodeStrictStructsLoop fuel r1 with
+        | some (ss, rest) => some (s :: ss, rest)
+        | none => none
+      | none => none
+
+private theorem encodeStrictGdsStruct_head_not_endLib (s : StrictGdsStructureSpec) (tail : List Nat) :
+    vfgExpectBytes sGdsEndLibRec (encodeStrictGdsStruct s ++ tail) = none := by
+  unfold encodeStrictGdsStruct sGdsBgnStrRec sGdsEndLibRec
+  repeat rw [vfg_append_assoc]
+  rfl
+
+private theorem encodeStrictGdsStruct_len_pos (s : StrictGdsStructureSpec) :
+    1 ≤ (encodeStrictGdsStruct s).length := by
+  unfold encodeStrictGdsStruct sGdsBgnStrRec
+  repeat rw [vfg_append_assoc]
+  exact Nat.succ_le_succ (Nat.zero_le _)
+
+private theorem encodeStrictGdsStructs_len_ge :
+    ∀ ss : List StrictGdsStructureSpec, ss.length ≤ (encodeStrictGdsStructs ss).length
+  | [] => Nat.le_refl 0
+  | s :: ss => by
+    change ss.length + 1 ≤ (encodeStrictGdsStruct s ++ encodeStrictGdsStructs ss).length
+    rw [vfg_length_append, Nat.add_comm ss.length 1]
+    exact Nat.add_le_add (encodeStrictGdsStruct_len_pos s) (encodeStrictGdsStructs_len_ge ss)
+
+private theorem decodeStrictStructsLoop_encode :
+    ∀ (ss : List StrictGdsStructureSpec) (fuel : Nat) (rest : List Nat),
+      (∀ s ∈ ss, ValidGdsAsciiString s.name ∧
+        (∀ r ∈ s.rects, r.rect.netId = 0 ∧ ValidGdsAsciiString r.propVal) ∧
+        (∀ sr ∈ s.srefs, ValidGdsAsciiString sr.name)) →
+      ss.length < fuel →
+      decodeStrictStructsLoop fuel (encodeStrictGdsStructs ss ++ (sGdsEndLibRec ++ rest)) =
+        some (ss, rest)
+  | [], 0, _, _, hlt => nomatch hlt
+  | [], _ + 1, rest, _, _ => by
+    dsimp only [encodeStrictGdsStructs, List.nil_append, decodeStrictStructsLoop]
+    rw [vfgExpectBytes_append]
+  | _ :: _, 0, _, _, hlt => nomatch hlt
+  | s :: ss, f + 1, rest, hval, hlt => by
+    dsimp only [encodeStrictGdsStructs, decodeStrictStructsLoop]
+    rw [vfg_append_assoc, encodeStrictGdsStruct_head_not_endLib]; dsimp only
+    obtain ⟨hnm, hR, hS⟩ := hval s (List.Mem.head _)
+    rw [decodeStrictGdsStruct_encode s _ hnm hR hS]; dsimp only
+    rw [decodeStrictStructsLoop_encode ss f rest
+          (fun x hx => hval x (List.Mem.tail _ hx)) (Nat.lt_of_succ_lt_succ hlt)]
+
+/-- Compile a strict Calma GDSII v6.0 library to a byte-natural stream. -/
+def compileStrictGdsiiBytes (lib : StrictGdsLibrarySpec) : List Nat :=
+  sGdsHeaderRec ++
+  sGdsBgnLibRec ++
+  encodeEvenGdsStringRec [0x02, 0x06] lib.libName ++
+  sGdsUnitsRec ++
+  encodeStrictGdsStructs lib.structures ++
+  sGdsEndLibRec
+
+/-- Compile a strict Calma GDSII v6.0 library directly to a `List UInt8` binary stream. -/
+def compileStrictGdsiiUInt8Stream (lib : StrictGdsLibrarySpec) : List UInt8 :=
+  (compileStrictGdsiiBytes lib).map byteToUInt8
+
+/-- Parse a strict Calma GDSII v6.0 byte-natural stream. -/
+def parseStrictGdsiiBytes (bs : List Nat) : Option StrictGdsLibrarySpec :=
+  match vfgExpectBytes sGdsHeaderRec bs with
+  | none => none
+  | some r0 =>
+    match vfgExpectBytes sGdsBgnLibRec r0 with
+    | none => none
+    | some r1 =>
+      match decodeEvenGdsStringRec [0x02, 0x06] r1 with
+      | none => none
+      | some (libNm, r2) =>
+        match vfgExpectBytes sGdsUnitsRec r2 with
+        | none => none
+        | some r3 =>
+          match decodeStrictStructsLoop (r3.length + 1) r3 with
+          | some (structs, []) => some { libName := libNm, structures := structs }
+          | _ => none
+
+/-- Parse a strict Calma GDSII v6.0 `List UInt8` binary stream. -/
+def parseStrictGdsiiUInt8Stream (bs : List UInt8) : Option StrictGdsLibrarySpec :=
+  parseStrictGdsiiBytes (bytesToNats bs)
+
+private theorem vfg_u16_to_u32_lt {n : Nat} (h : n < 32768) : n < 65536 :=
+  Nat.lt_trans h (by decide)
+
+private theorem vfg_i32_to_u32_lt {n : Nat} (h : n < 2147483648) : n < 4294967296 :=
+  Nat.lt_trans h (by decide)
+
+private theorem encodeStrictGdsRect_lt_256 (r : StrictGdsRect) (hr : ValidStrictGdsRect r) :
+    ∀ b ∈ encodeStrictGdsRect r, b < 256 := by
+  unfold encodeStrictGdsRect
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ sGdsEndElRec, b < 256)
+  refine vfg_all_lt_append ?_ (encodeEvenGdsStringRec_lt_256 [0x2C, 0x06] (by decide) r.propVal hr.2.2.2.2.2.2.2)
+  refine vfg_all_lt_append ?_ (vfg_encodeU16BE_lt_256 (vfg_u16_to_u32_lt hr.2.2.2.2.2.2.1))
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ [0x00, 0x06, 0x2B, 0x02], b < 256)
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.2.1))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hr.2.2.1))
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ [0x00, 0x2C, 0x10, 0x03], b < 256)
+  refine vfg_all_lt_append ?_ (vfg_encodeU16BE_lt_256 (vfg_u16_to_u32_lt hr.2.1))
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ [0x00, 0x06, 0x0E, 0x02], b < 256)
+  refine vfg_all_lt_append ?_ (vfg_encodeU16BE_lt_256 (vfg_u16_to_u32_lt hr.1))
+  exact vfg_all_lt_append (by decide : ∀ b ∈ sGdsBoundaryRec, b < 256)
+    (by decide : ∀ b ∈ [0x00, 0x06, 0x0D, 0x02], b < 256)
+
+private theorem encodeStrictGdsSref_lt_256 (sr : StrictGdsSref) (hsr : ValidStrictGdsSref sr) :
+    ∀ b ∈ encodeStrictGdsSref sr, b < 256 := by
+  unfold encodeStrictGdsSref
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ sGdsEndElRec, b < 256)
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hsr.2.2))
+  refine vfg_all_lt_append ?_ (vfg_encodeU32BE_lt_256 (vfg_i32_to_u32_lt hsr.2.1))
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ [0x00, 0x0C, 0x10, 0x03], b < 256)
+  exact vfg_all_lt_append (by decide : ∀ b ∈ sGdsSrefRec, b < 256)
+    (encodeEvenGdsStringRec_lt_256 [0x12, 0x06] (by decide) sr.name hsr.1)
+
+/-- **G5 (`compileStrictGdsiiBytes_all_lt_256`)**: Every emitted raw byte is strictly `< 256`. -/
+theorem compileStrictGdsiiBytes_all_lt_256 (lib : StrictGdsLibrarySpec)
+    (hlib : ValidStrictGdsLibrary lib) :
+    ∀ b ∈ compileStrictGdsiiBytes lib, b < 256 := by
+  have hRects : ∀ rs : List StrictGdsRect, (∀ r ∈ rs, ValidStrictGdsRect r) →
+      ∀ b ∈ encodeStrictGdsRects rs, b < 256 := by
+    intro rs hrs
+    induction rs with
+    | nil => intro _ h; nomatch h
+    | cons r tl ih =>
+      exact vfg_all_lt_append (encodeStrictGdsRect_lt_256 r (hrs r (List.Mem.head _)))
+        (ih (fun x hx => hrs x (List.Mem.tail _ hx)))
+  have hSrefs : ∀ srs : List StrictGdsSref, (∀ sr ∈ srs, ValidStrictGdsSref sr) →
+      ∀ b ∈ encodeStrictGdsSrefs srs, b < 256 := by
+    intro srs hsrs
+    induction srs with
+    | nil => intro _ h; nomatch h
+    | cons sr tl ih =>
+      exact vfg_all_lt_append (encodeStrictGdsSref_lt_256 sr (hsrs sr (List.Mem.head _)))
+        (ih (fun x hx => hsrs x (List.Mem.tail _ hx)))
+  have hStruct : ∀ s : StrictGdsStructureSpec, ValidStrictGdsStructure s →
+      ∀ b ∈ encodeStrictGdsStruct s, b < 256 := by
+    intro s hs
+    unfold encodeStrictGdsStruct
+    refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ sGdsEndStrRec, b < 256)
+    refine vfg_all_lt_append ?_ (hSrefs s.srefs hs.2.2)
+    refine vfg_all_lt_append ?_ (hRects s.rects hs.2.1)
+    exact vfg_all_lt_append (by decide : ∀ b ∈ sGdsBgnStrRec, b < 256)
+      (encodeEvenGdsStringRec_lt_256 [0x06, 0x06] (by decide) s.name hs.1)
+  have hStructs : ∀ ss : List StrictGdsStructureSpec, (∀ s ∈ ss, ValidStrictGdsStructure s) →
+      ∀ b ∈ encodeStrictGdsStructs ss, b < 256 := by
+    intro ss hss
+    induction ss with
+    | nil => intro _ h; nomatch h
+    | cons s tl ih =>
+      exact vfg_all_lt_append (hStruct s (hss s (List.Mem.head _)))
+        (ih (fun x hx => hss x (List.Mem.tail _ hx)))
+  unfold compileStrictGdsiiBytes
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ sGdsEndLibRec, b < 256)
+  refine vfg_all_lt_append ?_ (hStructs lib.structures hlib.2)
+  refine vfg_all_lt_append ?_ (by decide : ∀ b ∈ sGdsUnitsRec, b < 256)
+  refine vfg_all_lt_append ?_ (encodeEvenGdsStringRec_lt_256 [0x02, 0x06] (by decide) lib.libName hlib.1)
+  exact vfg_all_lt_append (by decide : ∀ b ∈ sGdsHeaderRec, b < 256)
+    (by decide : ∀ b ∈ sGdsBgnLibRec, b < 256)
+
+private theorem vfg_even_append {a b : List Nat}
+    (ha : a.length % 2 = 0) (hb : b.length % 2 = 0) :
+    (a ++ b).length % 2 = 0 := by
+  rw [vfg_length_append]
+  exact vfg_mod_two_even_add ha hb
+
+/-- **G5 (`compileStrictGdsiiBytes_even_length`)**: Every emitted strict GDSII v6.0 stream
+    has even byte length (all ASCII string records are NUL-padded to even length). -/
+theorem compileStrictGdsiiBytes_even_length (lib : StrictGdsLibrarySpec) :
+    (compileStrictGdsiiBytes lib).length % 2 = 0 := by
+  have hU16 : ∀ n : Nat, (encodeU16BE n).length % 2 = 0 := fun _ => by
+    unfold encodeU16BE; change 2 % 2 = 0; rfl
+  have hU32 : ∀ n : Nat, (encodeU32BE n).length % 2 = 0 := fun n => by
+    unfold encodeU32BE; exact vfg_even_append (hU16 _) (hU16 _)
+  have hRect : ∀ r : StrictGdsRect, (encodeStrictGdsRect r).length % 2 = 0 := fun r => by
+    unfold encodeStrictGdsRect
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (encodeEvenGdsStringRec_len_even [0x2C, 0x06] rfl r.propVal)
+    refine vfg_even_append ?_ (hU16 r.propAttr)
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (hU32 r.rect.yLo)
+    refine vfg_even_append ?_ (hU32 r.rect.xLo)
+    refine vfg_even_append ?_ (hU32 r.rect.yHi)
+    refine vfg_even_append ?_ (hU32 r.rect.xLo)
+    refine vfg_even_append ?_ (hU32 r.rect.yHi)
+    refine vfg_even_append ?_ (hU32 r.rect.xHi)
+    refine vfg_even_append ?_ (hU32 r.rect.yLo)
+    refine vfg_even_append ?_ (hU32 r.rect.xHi)
+    refine vfg_even_append ?_ (hU32 r.rect.yLo)
+    refine vfg_even_append ?_ (hU32 r.rect.xLo)
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (hU16 r.rect.datatype)
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (hU16 r.rect.layer)
+    exact vfg_even_append rfl rfl
+  have hRects : ∀ rs : List StrictGdsRect, (encodeStrictGdsRects rs).length % 2 = 0 := by
+    intro rs; induction rs with
+    | nil => rfl
+    | cons r tl ih => exact vfg_even_append (hRect r) ih
+  have hSref : ∀ sr : StrictGdsSref, (encodeStrictGdsSref sr).length % 2 = 0 := fun sr => by
+    unfold encodeStrictGdsSref
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (hU32 sr.y)
+    refine vfg_even_append ?_ (hU32 sr.x)
+    refine vfg_even_append ?_ rfl
+    exact vfg_even_append rfl (encodeEvenGdsStringRec_len_even [0x12, 0x06] rfl sr.name)
+  have hSrefs : ∀ srs : List StrictGdsSref, (encodeStrictGdsSrefs srs).length % 2 = 0 := by
+    intro srs; induction srs with
+    | nil => rfl
+    | cons sr tl ih => exact vfg_even_append (hSref sr) ih
+  have hStruct : ∀ s : StrictGdsStructureSpec, (encodeStrictGdsStruct s).length % 2 = 0 := fun s => by
+    unfold encodeStrictGdsStruct
+    refine vfg_even_append ?_ rfl
+    refine vfg_even_append ?_ (hSrefs s.srefs)
+    refine vfg_even_append ?_ (hRects s.rects)
+    exact vfg_even_append rfl (encodeEvenGdsStringRec_len_even [0x06, 0x06] rfl s.name)
+  have hStructs : ∀ ss : List StrictGdsStructureSpec, (encodeStrictGdsStructs ss).length % 2 = 0 := by
+    intro ss; induction ss with
+    | nil => rfl
+    | cons s tl ih => exact vfg_even_append (hStruct s) ih
+  unfold compileStrictGdsiiBytes
+  refine vfg_even_append ?_ rfl
+  refine vfg_even_append ?_ (hStructs lib.structures)
+  refine vfg_even_append ?_ rfl
+  refine vfg_even_append ?_ (encodeEvenGdsStringRec_len_even [0x02, 0x06] rfl lib.libName)
+  exact vfg_even_append rfl rfl
+
+private theorem vfg_bytesToNats_map_byteToUInt8 :
+    ∀ {bs : List Nat}, (∀ b ∈ bs, b < 256) → bytesToNats (bs.map byteToUInt8) = bs
+  | [], _ => rfl
+  | b :: rest, hb => by
+    unfold bytesToNats
+    dsimp only [List.map]
+    have hlt : b < 256 := hb b (List.Mem.head _)
+    have hbyte : (byteToUInt8 b).toNat = b := by
+      unfold byteToUInt8 mkU8
+      change b % 256 = b
+      exact Nat.mod_eq_of_lt hlt
+    rw [hbyte]
+    have ih := vfg_bytesToNats_map_byteToUInt8 (fun x hx => hb x (List.Mem.tail _ hx))
+    unfold bytesToNats at ih
+    rw [ih]
+
+/-- **G5 (`strict_gdsii_uint8_stream_roundtrip`)**:
+    True **`List UInt8`** binary stream round-trip for strict Calma GDSII v6.0 libraries
+    containing `BOUNDARY` + `PROPATTR`/`PROPVALUE` + `SREF` hierarchy + even-length NUL-padded
+    ASCII strings + `< 2^31` signed-`Int32` coordinates. -/
+theorem strict_gdsii_uint8_stream_roundtrip (lib : StrictGdsLibrarySpec)
+    (hlib : ValidStrictGdsLibrary lib)
+    (hZeroNet : ∀ s ∈ lib.structures, ∀ r ∈ s.rects, r.rect.netId = 0) :
+    parseStrictGdsiiUInt8Stream (compileStrictGdsiiUInt8Stream lib) = some lib := by
+  unfold parseStrictGdsiiUInt8Stream compileStrictGdsiiUInt8Stream
+  rw [vfg_bytesToNats_map_byteToUInt8 (compileStrictGdsiiBytes_all_lt_256 lib hlib)]
+  unfold compileStrictGdsiiBytes parseStrictGdsiiBytes
+  repeat rw [vfg_append_assoc]
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  rw [decodeEvenGdsStringRec_encode [0x02, 0x06] lib.libName _ hlib.1]; dsimp only
+  rw [vfgExpectBytes_append]; dsimp only
+  have hnil : encodeStrictGdsStructs lib.structures ++ sGdsEndLibRec =
+      encodeStrictGdsStructs lib.structures ++ (sGdsEndLibRec ++ []) := by
+    rw [vfg_append_nil]
+  rw [hnil]
+  have hfuel : lib.structures.length <
+      (encodeStrictGdsStructs lib.structures ++ (sGdsEndLibRec ++ [])).length + 1 := by
+    rw [vfg_length_append]
+    exact Nat.lt_succ_of_le (Nat.le_trans (encodeStrictGdsStructs_len_ge lib.structures) (Nat.le_add_right _ _))
+  have hval : ∀ s ∈ lib.structures, ValidGdsAsciiString s.name ∧
+      (∀ r ∈ s.rects, r.rect.netId = 0 ∧ ValidGdsAsciiString r.propVal) ∧
+      (∀ sr ∈ s.srefs, ValidGdsAsciiString sr.name) := fun s hs =>
+    ⟨(hlib.2 s hs).1,
+     fun r hr => ⟨hZeroNet s hs r hr, ((hlib.2 s hs).2.1 r hr).2.2.2.2.2.2.2⟩,
+     fun sr hsr => ((hlib.2 s hs).2.2 sr hsr).1⟩
+  rw [decodeStrictStructsLoop_encode lib.structures _ [] hval hfuel]
+
+/-- Convert a synthesized `List PlacedRect` into `List StrictGdsRect` storing `netId` in
+    standard `PROPATTR 1` / `PROPVALUE "N<id>"` (with `rect.netId := 0` since GDSII has no `netId` field). -/
+def placedRectToStrictGdsRect (r : PlacedRect) : StrictGdsRect where
+  rect     := { r with netId := 0 }
+  propAttr := 1
+  propVal  := ("N" ++ toString r.netId).toList
+
+/-- Concrete valid strict GDSII v6.0 witness with odd-length `"CHAN3"` structure name
+    (NUL-padded to 6 bytes -> 10-byte even record) and hierarchical `SREF`. -/
+def demoStrictGdsLibrary : StrictGdsLibrarySpec where
+  libName    := "SKY130_STRICT".toList
+  structures := [
+    { name  := "CHAN3".toList
+      rects := [{ rect := { layer := 68, datatype := 20, netId := 0
+                            xLo := 0, yLo := 100, xHi := 260, yHi := 760 }
+                  propAttr := 1
+                  propVal  := "N1".toList }]
+      srefs := [{ name := "VIA1".toList, x := 55, y := 555 }] }
+  ]
+
+private theorem vfg_check_ascii_mem :
+    ∀ (cs : List Char), cs.all (fun c => Nat.blt 0 c.toNat && Nat.blt c.toNat 256) = true →
+      ∀ c ∈ cs, 0 < c.toNat ∧ c.toNat < 256
+  | [], _, _, h => nomatch h
+  | x :: rest, hall, c, hc => by
+    obtain ⟨hx, hr⟩ := vfg_bool_and_elim hall
+    cases hc with
+    | head =>
+      obtain ⟨h0, h256⟩ := vfg_bool_and_elim hx
+      exact ⟨Nat.le_of_ble_eq_true h0, Nat.le_of_ble_eq_true h256⟩
+    | tail _ htl => exact vfg_check_ascii_mem rest hr c htl
+
+theorem demoStrictGdsLibrary_valid : ValidStrictGdsLibrary demoStrictGdsLibrary := by
+  refine ⟨⟨by decide, vfg_check_ascii_mem _ (by decide)⟩, ?_⟩
+  intro s hs
+  cases hs with
+  | head =>
+    refine ⟨⟨by decide, vfg_check_ascii_mem _ (by decide)⟩, ?_, ?_⟩
+    · intro r hr
+      cases hr with
+      | head =>
+        exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+               ⟨by decide, vfg_check_ascii_mem _ (by decide)⟩⟩
+      | tail _ h0 => nomatch h0
+    · intro sr hsr
+      cases hsr with
+      | head => exact ⟨⟨by decide, vfg_check_ascii_mem _ (by decide)⟩, by decide, by decide⟩
+      | tail _ h0 => nomatch h0
+  | tail _ h0 => nomatch h0
+
+theorem demoStrictGdsLibrary_roundtrip :
+    (compileStrictGdsiiBytes demoStrictGdsLibrary).length % 2 = 0 ∧
+    parseStrictGdsiiUInt8Stream (compileStrictGdsiiUInt8Stream demoStrictGdsLibrary) =
+      some demoStrictGdsLibrary :=
+  ⟨compileStrictGdsiiBytes_even_length demoStrictGdsLibrary,
+   strict_gdsii_uint8_stream_roundtrip demoStrictGdsLibrary demoStrictGdsLibrary_valid
+     (fun s hs r hr => by
+       cases hs with
+       | head => cases hr with | head => rfl | tail _ h0 => nomatch h0
+       | tail _ h0 => nomatch h0)⟩
 
 end VerifiedFoundry
 end AxiomaticCircuits
