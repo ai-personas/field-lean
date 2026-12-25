@@ -15,6 +15,6 @@
 - [ ] Cross-verified against `DOP853` / analytical witness where applicable
 
 ### Python Simulator & Documentation
-- [ ] `pytest simulator/checks/` passes with `numpy>=2.0,<3`
+- [ ] `pytest` passes with `numpy>=2.0,<3`
 - [ ] Per-module catalog (`docs/theorems/Module_XX.md`) added/updated
-- [ ] `docs/THEOREM_ENCYCLOPEDIA_INDEX.md` updated with relative links and verified counts
+- [ ] `docs/THEOREM_INDEX.md` updated with relative links and verified counts

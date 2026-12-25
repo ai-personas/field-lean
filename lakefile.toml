@@ -1,167 +1,176 @@
 name = "field_lean"
-version = "1.93.0"
-srcDir = "lean"
-defaultTargets = ["FieldLeanHardwareDag", "FieldLeanSpecs", "FieldLeanVerification", "FieldLeanEmergent", "FieldLean", "field_lean_discovery"]
+version = "1.94.0"
+srcDir = "."
+defaultTargets = [
+  "FieldLeanAlgebra",
+  "FieldLeanAnalysis",
+  "FieldLeanCircuits",
+  "FieldLeanTopology",
+  "FieldLeanPhysics",
+  "FieldLeanHardware",
+  "FieldLeanHardwareSpecs",
+  "FieldLeanSynthesis",
+  "FieldLeanWeilJets",
+  "FieldLean",
+  "field_lean_discovery"
+]
 
 # Enforce zero warnings and 128 MB worker thread stack
 moreLeanArgs = ["-DwarningAsError=true", "--tstack=131072"]
 moreServerArgs = ["-DwarningAsError=true", "--tstack=131072"]
 
 [[lean_lib]]
-name = "FieldLeanCore"
-roots = ["FieldLean.Core"]
-
-[[lean_lib]]
-name = "FieldLeanCategorical"
-roots = ["FieldLean.Categorical"]
-
-[[lean_lib]]
-name = "FieldLeanAlgebraStd"
-roots = ["FieldLean.AlgebraStd"]
-
-[[lean_lib]]
-name = "FieldLeanUniversalMath"
-roots = ["FieldLean.UniversalMath"]
-
-[[lean_lib]]
-name = "FieldLeanWaves"
+name = "FieldLeanAlgebra"
 roots = [
-  "FieldLean.Waves.W01",
-  "FieldLean.Waves.W02a",
-  "FieldLean.Waves.W02",
-  "FieldLean.Waves.W03a",
-  "FieldLean.Waves.W03",
-  "FieldLean.Waves.W04a",
-  "FieldLean.Waves.W04",
-  "FieldLean.Waves.W05a",
-  "FieldLean.Waves.W05",
-  "FieldLean.Waves.W06a",
-  "FieldLean.Waves.W06",
-  "FieldLean.Waves.W07a",
-  "FieldLean.Waves.W07"
+  "FieldLean.Algebra.OrderedAndFiniteFields",
+  "FieldLean.Algebra.SymmetricMonoidalCategory",
+  "FieldLean.Algebra.MultivariatePolynomial",
+  "FieldLean.Algebra.HochschildAndMultiSystem"
 ]
 
 [[lean_lib]]
-name = "FieldLeanFrontier"
+name = "FieldLeanAnalysis"
 roots = [
-  "FieldLean.Frontier.M178",
-  "FieldLean.Frontier.M179",
-  "FieldLean.Frontier.M180",
-  "FieldLean.Frontier.M181",
-  "FieldLean.Frontier.M182",
-  "FieldLean.Frontier.M183",
-  "FieldLean.Frontier.M184",
-  "FieldLean.Frontier.M185Part1",
-  "FieldLean.Frontier.M185",
-  "FieldLean.Frontier.M186",
-  "FieldLean.Frontier.M187",
-  "FieldLean.Frontier.M188",
-  "FieldLean.Frontier.M189",
-  "FieldLean.Frontier.M190",
-  "FieldLean.Frontier.M191",
-  "FieldLean.Frontier.M192"
+  "FieldLean.Analysis.RationalModel",
+  "FieldLean.Analysis.QuadraticExtension",
+  "FieldLean.Analysis.CauchyReal",
+  "FieldLean.Analysis.ExponentialHyperbolic",
+  "FieldLean.Analysis.TrigonometryPi",
+  "FieldLean.Analysis.RiemannIntegralFTC",
+  "FieldLean.Analysis.NonlinearMnaOde",
+  "FieldLean.Analysis.ThermodynamicBounds"
 ]
 
 [[lean_lib]]
-name = "FieldLeanHardwareDag"
-# Single-spine Lean 4 import DAG:
-# FieldLean.Categorical -> FieldLean.Frontier.M186 -> M187 -> M188 -> M189 -> FieldLean.HardwareDag
-roots = ["FieldLean.HardwareDag"]
-
-[[lean_lib]]
-name = "FieldLeanDiscoveredTheorems"
-roots = ["FieldLean.DiscoveredTheorems"]
-
-[[lean_lib]]
-name = "FieldLeanVerification"
+name = "FieldLeanCircuits"
 roots = [
-  "FieldLean.RationalModel",
-  "FieldLean.AlgebraicReal",
-  "FieldLean.ConstructiveReal",
-  "FieldLean.ConstructiveAnalysisExp",
-  "FieldLean.ConstructiveTrig",
-  "FieldLean.ConstructiveCalculus",
-  "FieldLean.BottomUpDerivations",
-  "FieldLean.HardwareSerialization",
-  "FieldLean.VerifiedFoundryGdsCompiler",
-  "FieldLean.VerifiedRv32iPipeline",
-  "FieldLean.ConstructiveMnaOde",
-  "FieldLean.CwKirchhoffHodge",
-  "FieldLean.FrontierAxiomAudit",
-  "FieldLean.CanonicalEquivalence"
+  "FieldLean.Circuits.ElectrodynamicConservation",
+  "FieldLean.Circuits.PassivityFosterReciprocity",
+  "FieldLean.Circuits.ThreePhaseAndPowerStages",
+  "FieldLean.Circuits.SwitchedCapAndMetamaterials",
+  "FieldLean.Circuits.TopolectricAndWaveguides",
+  "FieldLean.Circuits.EnergyHarvestingCycles",
+  "FieldLean.Circuits.GraphHodgeAndSynthesis",
+  "FieldLean.Circuits.SuperconductingSymplecticBraiding",
+  "FieldLean.Circuits.IndustrialMagneticsAndBic",
+  "FieldLean.Circuits.ChargeFluxBraidNetworks",
+  "FieldLean.Circuits.RingBalancingAndConverters",
+  "FieldLean.Circuits.NonconservativeOpenSystems",
+  "FieldLean.Circuits.ChiralFluctuationAndParametric"
 ]
 
 [[lean_lib]]
-name = "FieldLeanSpecs"
+name = "FieldLeanTopology"
 roots = [
-  "specs.spec_m187_ir_base",
-  "specs.spec_1kw_smps_400v_to_48v",
-  "specs.spec_1m_param_analog_ai_accelerator",
-  "specs.spec_3kw2_800v_ev_to_48v_zvs_llc",
-  "specs.spec_precision_zobel_rf_afe",
-  "specs.spec_m188_ir_base",
-  "specs.spec_universal_biomedical_ecg_ai_soc",
-  "specs.spec_universal_foc_motor_drive_bms",
-  "specs.spec_universal_sdr_rf_transceiver",
-  "specs.spec_universal_solar_mppt_dab_microgrid",
-  "specs.spec_m189_ir_base",
-  "specs.spec_sync_cordic_svpwm_foc_motor_soc",
-  "specs.spec_sync_ddc_sdr_radar_baseband_soc",
-  "specs.spec_sync_digital_pid_dab_microgrid_soc",
-  "specs.spec_sync_rv32i_edge_ai_biomedical_soc",
-  "specs.spec_multisystem_complex_spef_gf5_foundry_soc",
-  "specs.spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc",
-  "specs.spec_3dic_topological_cloaked_thue_morse_foundry_soc"
+  "FieldLean.Topology.KirchhoffMatrixTreeHomology",
+  "FieldLean.Topology.HigherDimLinksSheavesFractons",
+  "FieldLean.Topology.PolytopesOctonionsHaahCode"
 ]
 
 [[lean_lib]]
-name = "FieldLeanBridges"
+name = "FieldLeanPhysics"
 roots = [
-  "FieldLean.Bridges.B01_SpineNonlinear",
-  "FieldLean.Bridges.B02_ElectromechDistributed",
-  "FieldLean.Bridges.B03_ActiveTopological",
-  "FieldLean.Bridges.B04_EnergyQuantumGraph",
-  "FieldLean.Bridges.B05_SymplecticAnyonMagnetics",
-  "FieldLean.Bridges.B06_BraidMobiusBoucherot",
-  "FieldLean.Bridges.B07_ConservationCOTS",
-  "FieldLean.Bridges.B08_FrontierCohomology",
-  "FieldLean.Bridges.B09_HardwareFoundryRTL",
-  "FieldLean.Bridges.B10_Topology3DIcFoundry",
-  "FieldLean.Bridges.B11_CategoricalStockHub"
+  "FieldLean.Physics.SymplecticCapacitiveDesalination",
+  "FieldLean.Physics.GaloisVortexWaterFilter",
+  "FieldLean.Physics.ThreeStageSolidStatePurifier",
+  "FieldLean.Physics.ProjectiveHoneycombDesalination",
+  "FieldLean.Physics.SubDebyeSeawaterIntercalation",
+  "FieldLean.Physics.RadiativeSkyWindowCooling",
+  "FieldLean.Physics.NonEquilibriumManleyRoweCooling",
+  "FieldLean.Physics.CasimirHochschildCocycles",
+  "FieldLean.Physics.CasimirLevitationAndEpSensors",
+  "FieldLean.Physics.PhotovoltaicMultisystem"
 ]
 
 [[lean_lib]]
-name = "FieldLeanEmergent"
+name = "FieldLeanHardware"
 roots = [
-  "FieldLean.Emergent.Lift01",
-  "FieldLean.Emergent.Lift02",
-  "FieldLean.Emergent.Lift03",
-  "FieldLean.Emergent.Lift04",
-  "FieldLean.Emergent.Lift05",
-  "FieldLean.Emergent.Lift06",
-  "FieldLean.Emergent.Lift07",
-  "FieldLean.Emergent.Lift08",
-  "FieldLean.Emergent.Lift09",
-  "FieldLean.Emergent.Lift10",
-  "FieldLean.Emergent.LiftAll",
-  "FieldLean.Emergent.Cross01",
-  "FieldLean.Emergent.Cross02",
-  "FieldLean.Emergent.Cross03",
-  "FieldLean.Emergent.Cross04",
-  "FieldLean.Emergent.Cross05",
-  "FieldLean.Emergent.Cross06",
-  "FieldLean.Emergent.Cross07",
-  "FieldLean.Emergent.Cross08",
-  "FieldLean.Emergent.Cross09",
-  "FieldLean.Emergent.Cross10",
-  "FieldLean.Emergent.CrossAll"
+  "FieldLean.Hardware.CotsCatalogMonoidal",
+  "FieldLean.Hardware.PcbTileGuardBandDrc",
+  "FieldLean.Hardware.TracedMonoidalRtlRouter",
+  "FieldLean.Hardware.SynchronousStreamCoalgebra",
+  "FieldLean.Hardware.UnifiedHardwareCompiler",
+  "FieldLean.Hardware.GdsiiGerberVerilogCodecs",
+  "FieldLean.Hardware.Sky130GdsiiCompiler",
+  "FieldLean.Hardware.Rv32iFiveStagePipeline"
+]
+
+[[lean_lib]]
+name = "FieldLeanHardwareSpecs"
+roots = [
+  "FieldLean.Hardware.Specs.PcbTileIrBase",
+  "FieldLean.Hardware.Specs.Smps1Kw400vTo48v",
+  "FieldLean.Hardware.Specs.AnalogAiAccelerator1M",
+  "FieldLean.Hardware.Specs.EvZvsLlc3Kw2",
+  "FieldLean.Hardware.Specs.ZobelRfAfe",
+  "FieldLean.Hardware.Specs.TracedRtlIrBase",
+  "FieldLean.Hardware.Specs.BiomedicalEcgAiSoc",
+  "FieldLean.Hardware.Specs.FocMotorDriveBms",
+  "FieldLean.Hardware.Specs.SdrRfTransceiver",
+  "FieldLean.Hardware.Specs.SolarMpptDabMicrogrid",
+  "FieldLean.Hardware.Specs.SyncStreamIrBase",
+  "FieldLean.Hardware.Specs.CordicSvpwmFocSoc",
+  "FieldLean.Hardware.Specs.DdcSdrRadarBasebandSoc",
+  "FieldLean.Hardware.Specs.DigitalPidDabMicrogridSoc",
+  "FieldLean.Hardware.Specs.Rv32iEdgeAiBiomedicalSoc",
+  "FieldLean.Hardware.Specs.ComplexSpefGf5FoundrySoc",
+  "FieldLean.Hardware.Specs.KurokawaYeeCauerBistSoc",
+  "FieldLean.Hardware.Specs.ThreeDicThueMorseCloakedSoc"
+]
+
+[[lean_lib]]
+name = "FieldLeanSynthesis"
+roots = [
+  "FieldLean.Synthesis.NonlinearSpineSynthesis",
+  "FieldLean.Synthesis.ElectromechanicalDistributed",
+  "FieldLean.Synthesis.ActiveTopologicalSynthesis",
+  "FieldLean.Synthesis.EnergyQuantumGraphSynthesis",
+  "FieldLean.Synthesis.SymplecticAnyonMagnetics",
+  "FieldLean.Synthesis.BraidMobiusBoucherot",
+  "FieldLean.Synthesis.CotsConservationSynthesis",
+  "FieldLean.Synthesis.MonoidalCoherenceCohomology",
+  "FieldLean.Synthesis.FoundryRtlSynthesis",
+  "FieldLean.Synthesis.ThreeDicFoundryTopology",
+  "FieldLean.Synthesis.CategoricalStockSynthesis",
+  "FieldLean.Synthesis.ContinuumEquivalence"
+]
+
+[[lean_lib]]
+name = "FieldLeanWeilJets"
+roots = [
+  "FieldLean.WeilJets.MultiSystemBaseChange",
+  "FieldLean.WeilJets.LocalRingUnits",
+  "FieldLean.WeilJets.NilpotentVaractorCurvature",
+  "FieldLean.WeilJets.JetKclTellegen",
+  "FieldLean.WeilJets.JetMaxwellTorsion",
+  "FieldLean.WeilJets.SecantTrajectoryJet",
+  "FieldLean.WeilJets.TransformerReciprocityJet",
+  "FieldLean.WeilJets.ElectrodynamicShuttleJet",
+  "FieldLean.WeilJets.MosfetQuantumThermalJet",
+  "FieldLean.WeilJets.EnsembleZeroDriftJet",
+  "FieldLean.WeilJets.DividerFoundryRetimingJet",
+  "FieldLean.WeilJets.JetProlongationsAll",
+  "FieldLean.WeilJets.ChiralSolarSkinJet",
+  "FieldLean.WeilJets.ProjectiveDustTorsionJet",
+  "FieldLean.WeilJets.JanusFractonMultipoleJet",
+  "FieldLean.WeilJets.CliffordSshMosfetJet",
+  "FieldLean.WeilJets.LinkFiltrationCpaJet",
+  "FieldLean.WeilJets.PfaffianWeylNullConeJet",
+  "FieldLean.WeilJets.SternBrocotHyperbolicJet",
+  "FieldLean.WeilJets.SheafPinholePolarizationJet",
+  "FieldLean.WeilJets.CalderonThueMorseJet",
+  "FieldLean.WeilJets.TropicalHypercubeEulerJet",
+  "FieldLean.WeilJets.TopologicalJetCrossingsAll"
 ]
 
 [[lean_lib]]
 name = "FieldLean"
-roots = ["FieldLean.All"]
+roots = [
+  "FieldLean.All",
+  "FieldLean.Audit.AxiomAudit"
+]
 
 [[lean_exe]]
 name = "field_lean_discovery"
-root = "FieldLean.Discovery"
+root = "FieldLean.Audit.DiscoveryCli"
 supportInterpreter = true

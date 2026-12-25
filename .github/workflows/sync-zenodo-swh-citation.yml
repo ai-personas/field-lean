@@ -39,7 +39,7 @@ jobs:
             README.md
             CITATION.cff
             lakefile.toml
-            scripts/sync_zenodo_swh_citation.py
+            verification/scripts/sync_zenodo_swh_citation.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -50,7 +50,7 @@ jobs:
         run: python -m pip install --quiet pyyaml
 
       - name: Run fast citation contract verification
-        run: python3 scripts/sync_zenodo_swh_citation.py --check-contract
+        run: python3 verification/scripts/sync_zenodo_swh_citation.py --check-contract
 
   sync-citation:
     name: "Record Zenodo DOI & SWHID in README, CITATION.cff & Release"
@@ -70,7 +70,7 @@ jobs:
             README.md
             CITATION.cff
             lakefile.toml
-            scripts/sync_zenodo_swh_citation.py
+            verification/scripts/sync_zenodo_swh_citation.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -107,7 +107,7 @@ jobs:
           if [ "${{ steps.target.outputs.trigger_swh }}" = "true" ]; then
             EXTRA_ARGS+=(--trigger-swh)
           fi
-          python3 scripts/sync_zenodo_swh_citation.py \
+          python3 verification/scripts/sync_zenodo_swh_citation.py \
             --tag "${{ steps.target.outputs.tag }}" \
             --repo-slug "${{ github.repository }}" \
             --repo-url "https://github.com/${{ github.repository }}" \
@@ -116,7 +116,7 @@ jobs:
             "${EXTRA_ARGS[@]}"
 
       - name: Re-verify citation contract before committing
-        run: python3 scripts/sync_zenodo_swh_citation.py --check-contract
+        run: python3 verification/scripts/sync_zenodo_swh_citation.py --check-contract
 
       - name: Commit and push citation updates to main (if changed)
         run: |

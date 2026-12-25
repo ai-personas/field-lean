@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.93.0"
+version: "1.94.0"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25626520"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25626520"
@@ -114,13 +114,15 @@ abstract: >-
   single-SKU Cauer synthesis, and end-to-end verified hardware layout & RV32I pipeline
   compilers in stock Lean 4.15.0 (Init-only, zero Mathlib, zero axioms, zero postulated
   physical or transcendental laws). Organized as a single deduplicated canonical 102-file
-  Lean DAG (FieldLean.All: 37,518 hardened Pass-5 strict-audited constants across public
+  Lean DAG rooted at FieldLean/ across 8 domain folders (Algebra, Analysis, Topology,
+  Circuits, Physics, Hardware + Hardware/Specs, Synthesis, WeilJets) plus Audit/ and
+  All.lean (FieldLean.All: 37,518 hardened Pass-5 strict-audited constants across public
   + private declarations, 262,294 dependency edges, 0 propext, 0 Quot.sound, 0
   Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 tautology conjuncts, 0
   closed arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type groups, 0
   zero-cross-edge prefixes, 0 pointer-ledger declarations; 17-rule CI guard + 11-gate
   semantic/hardware/continuum/physics/clone verifier auditing 218/218 law structures
-  with 0 findings) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd
+  with 0 findings; FieldLeanHardwareSpecs: 21,379 constants, 98,501 edges, 0 axioms) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd
   (SharedLemmas hub), the complete constructive continuum, calculus & multi-node
   nonlinear MNA ODE tower (ConstructiveCalculus & ConstructiveMnaOde: FTC Parts I-II,
   Chasles additivity, trichotomy-free clamped-integral realLnPos, Bishop-Bridges Prop.

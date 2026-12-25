@@ -65,11 +65,10 @@ papers/**/*.pdf
 papers/05_individual_theorem_pdfs/
 
 # Keep text manifests and LaTeX sources tracked
-!graphics/README.md
 !papers/MANIFEST.md
-!papers/06_latex_sources_and_directories/
-!papers/06_latex_sources_and_directories/*.tex
-!papers/06_latex_sources_and_directories/**/*.tex
+!papers/latex/
+!papers/latex/*.tex
+!papers/latex/**/*.tex
 
 # Generated hardware layout binary/ASCII scratch outputs
 *.gds

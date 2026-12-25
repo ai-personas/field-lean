@@ -4,48 +4,48 @@ on:
   push:
     branches: [main]
     paths:
-      - "spice/**"
-      - "simulator/m18*.py"
-      - "simulator/checks/check_m176_*.py"
-      - "simulator/checks/check_m177_*.py"
-      - "simulator/checks/check_m178_*.py"
-      - "simulator/checks/check_m179_*.py"
-      - "simulator/checks/check_m180_*.py"
-      - "simulator/checks/check_m181_*.py"
-      - "simulator/checks/check_m182_*.py"
-      - "simulator/checks/check_m183_*.py"
-      - "simulator/checks/check_m184_*.py"
-      - "simulator/checks/check_m185_*.py"
-      - "simulator/checks/check_m186_*.py"
-      - "simulator/checks/check_m187_*.py"
-      - "simulator/checks/check_m188_*.py"
-      - "simulator/checks/check_m189_*.py"
-      - "simulator/checks/check_m190_*.py"
-      - "simulator/checks/check_m191_*.py"
-      - "simulator/checks/check_m192_*.py"
+      - "verification/spice/**"
+      - "verification/simulator/m18*.py"
+      - "verification/simulator/checks/check_m176_*.py"
+      - "verification/simulator/checks/check_m177_*.py"
+      - "verification/simulator/checks/check_m178_*.py"
+      - "verification/simulator/checks/check_m179_*.py"
+      - "verification/simulator/checks/check_m180_*.py"
+      - "verification/simulator/checks/check_m181_*.py"
+      - "verification/simulator/checks/check_m182_*.py"
+      - "verification/simulator/checks/check_m183_*.py"
+      - "verification/simulator/checks/check_m184_*.py"
+      - "verification/simulator/checks/check_m185_*.py"
+      - "verification/simulator/checks/check_m186_*.py"
+      - "verification/simulator/checks/check_m187_*.py"
+      - "verification/simulator/checks/check_m188_*.py"
+      - "verification/simulator/checks/check_m189_*.py"
+      - "verification/simulator/checks/check_m190_*.py"
+      - "verification/simulator/checks/check_m191_*.py"
+      - "verification/simulator/checks/check_m192_*.py"
       - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   pull_request:
     paths:
-      - "spice/**"
-      - "simulator/m18*.py"
-      - "simulator/checks/check_m176_*.py"
-      - "simulator/checks/check_m177_*.py"
-      - "simulator/checks/check_m178_*.py"
-      - "simulator/checks/check_m179_*.py"
-      - "simulator/checks/check_m180_*.py"
-      - "simulator/checks/check_m181_*.py"
-      - "simulator/checks/check_m182_*.py"
-      - "simulator/checks/check_m183_*.py"
-      - "simulator/checks/check_m184_*.py"
-      - "simulator/checks/check_m185_*.py"
-      - "simulator/checks/check_m186_*.py"
-      - "simulator/checks/check_m187_*.py"
-      - "simulator/checks/check_m188_*.py"
-      - "simulator/checks/check_m189_*.py"
-      - "simulator/checks/check_m190_*.py"
-      - "simulator/checks/check_m191_*.py"
-      - "simulator/checks/check_m192_*.py"
+      - "verification/spice/**"
+      - "verification/simulator/m18*.py"
+      - "verification/simulator/checks/check_m176_*.py"
+      - "verification/simulator/checks/check_m177_*.py"
+      - "verification/simulator/checks/check_m178_*.py"
+      - "verification/simulator/checks/check_m179_*.py"
+      - "verification/simulator/checks/check_m180_*.py"
+      - "verification/simulator/checks/check_m181_*.py"
+      - "verification/simulator/checks/check_m182_*.py"
+      - "verification/simulator/checks/check_m183_*.py"
+      - "verification/simulator/checks/check_m184_*.py"
+      - "verification/simulator/checks/check_m185_*.py"
+      - "verification/simulator/checks/check_m186_*.py"
+      - "verification/simulator/checks/check_m187_*.py"
+      - "verification/simulator/checks/check_m188_*.py"
+      - "verification/simulator/checks/check_m189_*.py"
+      - "verification/simulator/checks/check_m190_*.py"
+      - "verification/simulator/checks/check_m191_*.py"
+      - "verification/simulator/checks/check_m192_*.py"
       - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   workflow_dispatch:
@@ -85,30 +85,30 @@ jobs:
 
       - name: Run SPICE benchmark suite (deduplicated, zero-zip)
         run: |
-          python3 spice/03_runners_and_results/run_all_spice_benchmarks_v176.py --no-write
+          python3 verification/spice/runners/run_all_spice_benchmarks_v176.py --no-write
 
       - name: Run M175 and M176 standalone SPICE verification suites
         run: |
-          python3 spice/03_runners_and_results/verify_m175_spice_suite.py
-          python3 spice/03_runners_and_results/verify_m176_spice_suite.py
+          python3 verification/spice/runners/verify_m175_spice_suite.py
+          python3 verification/spice/runners/verify_m176_spice_suite.py
 
       - name: Run ngspice-coupled & categorical M176–M192 verification oracles (incl. Packs 83–85)
         run: |
           pytest -v \
-            simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py \
-            simulator/checks/check_m177_categorical_open_port_foundation.py \
-            simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
-            simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
-            simulator/checks/check_m180_total_solid_state_water_purifier.py \
-            simulator/checks/check_m181_pure_math_theorem_tournament.py \
-            simulator/checks/check_m182_zero_litho_seawater_purifier.py \
-            simulator/checks/check_m183_radiative_sky_window_cooler.py \
-            simulator/checks/check_m184_transient_electrothermal_cooling.py \
-            simulator/checks/check_m185_categorical_casimir_cocycles.py \
-            simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py \
-            simulator/checks/check_m187_lean_to_fab_foundry_compiler.py \
-            simulator/checks/check_m188_universal_monoidal_ir_pcb_and_gdsii.py \
-            simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py \
-            simulator/checks/check_m190_photovoltaic_multisystem_theorems.py \
-            simulator/checks/check_m191_topology_2d_3d_4d_nd.py \
-            simulator/checks/check_m192_b10_3dic_topological_foundry.py
+            verification/simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py \
+            verification/simulator/checks/check_m177_categorical_open_port_foundation.py \
+            verification/simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
+            verification/simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
+            verification/simulator/checks/check_m180_total_solid_state_water_purifier.py \
+            verification/simulator/checks/check_m181_pure_math_theorem_tournament.py \
+            verification/simulator/checks/check_m182_zero_litho_seawater_purifier.py \
+            verification/simulator/checks/check_m183_radiative_sky_window_cooler.py \
+            verification/simulator/checks/check_m184_transient_electrothermal_cooling.py \
+            verification/simulator/checks/check_m185_categorical_casimir_cocycles.py \
+            verification/simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py \
+            verification/simulator/checks/check_m187_lean_to_fab_foundry_compiler.py \
+            verification/simulator/checks/check_m188_universal_monoidal_ir_pcb_and_gdsii.py \
+            verification/simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py \
+            verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py \
+            verification/simulator/checks/check_m191_topology_2d_3d_4d_nd.py \
+            verification/simulator/checks/check_m192_b10_3dic_topological_foundry.py

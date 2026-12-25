@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "field-lean"
-version = "1.93.0"
+version = "1.94.0"
 description = "FieldLean: Constructive zero-axiom Lean 4 multiphysics & circuit theory, ngspice-39 hardware suite, and 22-axiom discrete-gradient MNA simulator"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -39,8 +39,8 @@ dev = [
 py-modules = ["field_lean_circuit_simulator"]
 
 [tool.setuptools.package-dir]
-"" = "simulator"
+"" = "verification/simulator"
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/checks"]
+testpaths = ["verification/simulator/checks"]
 python_files = ["test_*.py", "*_check.py", "check_*.py"]

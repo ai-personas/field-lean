@@ -44,7 +44,7 @@ jobs:
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'lean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'scripts/**' 'simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'FieldLean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'verification/scripts/**' 'verification/simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
           if [ -n "$CHANGED" ]; then
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -58,7 +58,7 @@ jobs:
         run: |
           python3 - << 'EOF'
           import importlib.util, pathlib, re, subprocess, sys
-          _spec = importlib.util.spec_from_file_location('save', 'scripts/sync_and_verify_extracts.py')
+          _spec = importlib.util.spec_from_file_location('save', 'verification/scripts/sync_and_verify_extracts.py')
           _mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)
           strip_comments_and_strings = _mod.strip_comments_and_strings
 
@@ -73,7 +73,7 @@ jobs:
                   print(f"FAIL: forbidden tracked binary: {f}")
               sys.exit(1)
 
-          lean_dir = pathlib.Path("lean")
+          lean_dir = pathlib.Path("FieldLean")
           forbidden = {
               "custom axiom declaration": r"^\s*(?:private\s+|protected\s+)?axiom\b",
               "sorry token": r"\bsorry\b",
@@ -93,11 +93,11 @@ jobs:
               "partial def": r"\bpartial\s+def\b",
               "stray #print axioms in library": r"^\s*#print\s+axioms\b",
           }
-          allow_partial = {"lean/FieldLean/Discovery.lean"}
-          allow_print_axioms = {"lean/FieldLean/FrontierAxiomAudit.lean"}
+          allow_partial = {"FieldLean/Audit/DiscoveryCli.lean"}
+          allow_print_axioms = {"FieldLean/Audit/AxiomAudit.lean"}
           bad = []
           lean_files = sorted(lean_dir.rglob("*.lean"))
-          assert lean_files, "No .lean files found under lean/"
+          assert lean_files, "No .lean files found under FieldLean/"
           for p in lean_files:
               rel = p.as_posix()
               stripped = strip_comments_and_strings(p.read_text(encoding="utf-8", errors="replace"))
@@ -114,9 +114,9 @@ jobs:
               sys.exit(1)
           print(f"Static guard passed: 0 forbidden binaries, {len(lean_files)} canonical .lean files clean (17 rules).")
           EOF
-          python3 scripts/sync_and_verify_extracts.py
-          python3 scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
-          python3 scripts/sync_zenodo_swh_citation.py --check-contract
+          python3 verification/scripts/sync_and_verify_extracts.py
+          python3 verification/scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
+          python3 verification/scripts/sync_zenodo_swh_citation.py --check-contract
 
   canonical-dag-build-and-kernel-audit:
     name: "Canonical 192-Module DAG Build & Zero-Axiom Kernel Audit"
@@ -151,7 +151,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .lake
-          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.toml', 'lake-manifest.json', 'lean/**/*.lean') }}
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.toml', 'lake-manifest.json', 'FieldLean/**/*.lean') }}
           restore-keys: |
             lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
 
@@ -159,6 +159,6 @@ jobs:
         run: |
           ulimit -s unlimited
           lake build
-          bash lean/verify_zero_axioms.sh --unified --strict-audit
-          bash lean/verify_zero_axioms.sh --specs --strict-audit
-          python3 simulator/checks/check_lean_gds_gerber_roundtrip.py
+          bash verification/scripts/verify_zero_axioms.sh --unified --strict-audit
+          bash verification/scripts/verify_zero_axioms.sh --specs --strict-audit
+          python3 verification/simulator/checks/check_lean_gds_gerber_roundtrip.py

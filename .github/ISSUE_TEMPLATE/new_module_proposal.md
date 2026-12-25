@@ -24,8 +24,7 @@ assignees: ""
 ## 3. Planned Lean 4.15.0 Formalization
 
 - **Target Files**:
-  - `lean/modules/Module_<N>.lean`
-  - Standalone monograph (optional): `lean/m<N>_<slug>_monograph.lean`
+  - `FieldLean/<Domain>/<ModuleName>.lean` (registered in `lakefile.toml` and imported by `FieldLean/All.lean`)
 - **Key Planned Theorems**:
   1. `theorem ...` —
   2. `theorem ...` —
@@ -44,11 +43,11 @@ assignees: ""
 
 ## 5. Python Simulator Oracle & Documentation Plan
 
-- **Simulator Check Script**: `simulator/checks/check_m<N>_<slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
-- **Documentation**: `docs/theorems/Module_<N>.md` and `docs/THEOREM_ENCYCLOPEDIA_INDEX.md` entry.
+- **Simulator Check Script**: `verification/simulator/checks/check_m<N>_<slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
+- **Documentation**: `docs/theorems/Module_<N>.md` and `docs/THEOREM_INDEX.md` entry.
 
 ## 6. Contributor Checklist
 
-- [ ] I have read `CONTRIBUTING.md` and `ROADMAP.md`.
+- [ ] I have read `.github/CONTRIBUTING.md` and `docs/ROADMAP.md`.
 - [ ] All proposed Lean proofs will be strictly bottom-up, `Init`-only, and pass `#print axioms` with zero axioms.
 - [ ] All proposed SPICE netlists target `ngspice-39` with deterministic, scriptable pass/fail criteria.

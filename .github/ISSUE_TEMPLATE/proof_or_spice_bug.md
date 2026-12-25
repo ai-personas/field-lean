@@ -10,9 +10,9 @@ assignees: ""
 
 ## 1. Affected Component
 
-- [ ] Lean 4.15.0 Formalization (`lean/` or `lean/modules/`)
-- [ ] `ngspice-39` SPICE Netlist / Runner (`spice/`)
-- [ ] 22-Axiom Python Simulator / `pytest` Checks (`simulator/`)
+- [ ] Lean 4.15.0 Formalization (`FieldLean/`)
+- [ ] `ngspice-39` SPICE Netlist / Runner (`verification/spice/`)
+- [ ] 22-Axiom Python Simulator / `pytest` Checks (`verification/simulator/`)
 - [ ] HTML5 Canvas Web Lab (`web/`)
 - [ ] Documentation / Preprint / Metadata (`docs/`, `papers/`, root files)
 
@@ -26,7 +26,7 @@ assignees: ""
 
 ## 3. Exact Location
 
-- **File Path**: e.g., `lean/modules/Module_176.lean` or `spice/02_cots_netlists/B176_03.cir`
+- **File Path**: e.g., `FieldLean/Circuits/ChiralFluctuationAndParametric.lean` or `verification/spice/netlists/b176_03.cir`
 - **Theorem Name / Netlist ID / Function**:
 
 ## 4. Minimal Reproduction Steps
