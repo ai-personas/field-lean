@@ -1,8 +1,8 @@
 # Open-Source Community Research Roadmap
 
-This roadmap tracks completed milestones through **`v1.92.1`** (`192` zero-axiom Lean 4.15.0 modules unified in the single deduplicated `FieldLean.All` DAG, `B01–B11` bridges, `74` `DiscoveredTheorems`, `15` formal `.lean` hardware specs, `ngspice-39` netlist packs, and `27` Python verification suites) in a text-only zero-binary Git repository.
+This roadmap tracks completed milestones through **`v1.93.0`** (`192` zero-axiom Lean 4.15.0 modules unified in the single deduplicated `102`-file `FieldLean.All` DAG — `37,518` audited constants, `262,294` edges, `0` axioms — `B01–B11` bridges, `74` `DiscoveredTheorems`, `15` formal `.lean` hardware specs, `ngspice-39` netlist packs, and `30` Python verification suites / `531` tests) in a text-only zero-binary Git repository.
 
-## Completed Milestones (`v1.76.0`–`v1.92.1`)
+## Completed Milestones (`v1.76.0`–`v1.93.0`)
 
 - **`M01–M176` (`Core` + `Waves/W01–W07a`)** — Discrete coboundary/Tellegen graph algebra, Itoh–Abe discrete-gradient MNA, weighted/open-system balance dichotomies, passive/active COTS topologies, and `GF5` / `ComplexExt F` algebraic models.
 - **`M177` (`FieldLean.Categorical`)** — Setoid-enriched open-port categories and Redheffer star composition.
@@ -10,6 +10,7 @@ This roadmap tracks completed milestones through **`v1.92.1`** (`192` zero-axiom
 - **`M185` (`M185Part1` + `M185`)** — Hochschild 2-/3-cocycle cavity gluing and Smith-chart impedance matching.
 - **`M186–M189` (`FieldLean.Frontier.M186..M189` + `FieldLean.HardwareDag`)** — Monoidal COTS-stock synthesis, 2D PCB/CMOS guard-band clearance proofs, binary/ASCII `HardwareSerialization` round-trips, and `Specs 01–15`.
 - **`M190–M192` (`FieldLean.Frontier.M190..M192` + `B10`)** — Multi-system photovoltaic networks and higher-dimensional CW-complex / 3D-IC network topologies.
+- **Constructive Continuum MNA ODE, CW Kirchhoff–Hodge Matrix-Tree, SKY130 DRC/Blind-LVS GDSII Compiler & 40-Instruction RV32I Pipeline (`v1.92.9`–`v1.93.0`)** — Constructive FTC Parts I–II, Chasles additivity, trichotomy-free clamped-integral `realLnPos`, Bishop–Bridges Prop. 5.4 derivative bounds, Banach–Picard `realLim` implicit midpoint solver, charge-controlled nonlinear-capacitance Itoh–Abe energy balance, and $C^3 \implies O(h^2)$ global convergence (`ConstructiveCalculus`, `ConstructiveMnaOde`); ring-polymorphic Setoid CW chain homotopy towers (`Int` subdivided $\mathbb{RP}^2$ $H_1$ order-2 torsion) and general-`(n, E)` Kirchhoff Matrix-Tree Theorem (`detMat L = T_G(g)`) + two-tree effective-resistance ratio (`CwKirchhoffHodge`); multi-port boundary-pin SKY130 positive-spacing DRC, 4-sided centered via-cut enclosure, tag-blind geometric LVS, and strict `List UInt8` `PROPATTR`/`PROPVALUE` + `SREF` GDSII v6.0 round-trips (`VerifiedFoundryGdsCompiler`, `spec_m188_ir_base`); and a 40-instruction RV32I 5-stage forwarded pipeline with linear non-livelock progress (`n ≤ 3k`), true `EX/MEM`-stage memory, PC-preserving bubble drain, binary byte-IMEM decode, and `IALIGN=32`/load/store alignment trap soundness (`VerifiedRv32iPipeline`).
 - **Single-DAG & Zero-Binary Cleanup** — Eliminated duplicate monoliths/monographs/extracts, purged 1.49 GB of binary images/PDFs/ZIPs from the Git tree, added cached every-commit Lean CI, and hardened Zenodo/Software Heritage contract verification.
 
 ## Upcoming Priorities

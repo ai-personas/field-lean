@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.9"
+version: "1.93.0"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25618280"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25618280"
@@ -108,25 +108,28 @@ abstract: >-
   single-SKU Cauer synthesis, and end-to-end verified hardware layout & RV32I pipeline
   compilers in stock Lean 4.15.0 (Init-only, zero Mathlib, zero axioms, zero postulated
   physical or transcendental laws). Organized as a single deduplicated canonical 102-file
-  Lean DAG (FieldLean.All: 36,649 hardened Pass-5 strict-audited constants across public
-  + private declarations, 257,093 dependency edges, 0 propext, 0 Quot.sound, 0
+  Lean DAG (FieldLean.All: 37,518 hardened Pass-5 strict-audited constants across public
+  + private declarations, 262,294 dependency edges, 0 propext, 0 Quot.sound, 0
   Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 tautology conjuncts, 0
   closed arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type groups, 0
   zero-cross-edge prefixes, 0 pointer-ledger declarations; 17-rule CI guard + 11-gate
-  semantic/hardware/continuum/physics/clone verifier auditing 216/216 law structures
+  semantic/hardware/continuum/physics/clone verifier auditing 218/218 law structures
   with 0 findings) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd
   (SharedLemmas hub), the complete constructive continuum, calculus & multi-node
-  nonlinear MNA ODE tower (ConstructiveMnaOde: multi-node CauchyReal Tellegen
-  orthogonality, skew-symmetric gyrator neutrality, continuum Lyapunov contraction &
-  IVP uniqueness, unconditional Itoh-Abe midpoint energy dissipation & O(h^2) global
-  convergence), dimension-arbitrary Setoid CW chain homotopy equivalence towers &
-  connected-graph Kirchhoff-Hodge / Kron-Schur / Thomson-Rayleigh theory
-  (CwKirchhoffHodge), end-to-end verified HwGraphIr-to-GDSII v6.0 SKY130 Manhattan
-  silicon layout compiler (VerifiedFoundryGdsCompiler), full 37-opcode RV32I control-
-  flow & memory 5-stage forwarded pipeline with Burch-Dill flushing commutation &
-  5-cycle drain sequential equivalence (VerifiedRv32iPipeline), coupled Bridges B01-B11,
-  3 shared IR bases + 15 physical hardware specs (FieldLeanSpecs: 21,100 constants,
-  97,690 edges, 0 axioms), DiscoveredTheorems, and 22 deduplicated FieldLean.Emergent
+  nonlinear MNA ODE tower (ConstructiveCalculus & ConstructiveMnaOde: FTC Parts I-II,
+  Chasles additivity, trichotomy-free clamped-integral realLnPos, Bishop-Bridges Prop.
+  5.4 automatic derivative bounds, Banach-Picard implicit midpoint solver, charge-
+  controlled nonlinear-capacitance Itoh-Abe discrete-gradient energy balance, zero-
+  leakage g_min=0 / graph-Poincare / C^3 -> O(h^2) Taylor convergence), ring-polymorphic
+  Setoid CW chain homotopy equivalence towers over m177_CommRingCore R (Int subdivided
+  RP^2 torsion) & general-(n, E) Kirchhoff Matrix-Tree / two-tree effective-resistance
+  ratio theory (CwKirchhoffHodge), end-to-end HwGraphIr-to-UInt8 SKY130 positive-spacing
+  DRC, centered via-cut enclosure, tag-blind geometric LVS & PROPATTR/PROPVALUE + SREF
+  GDSII v6.0 silicon compiler (VerifiedFoundryGdsCompiler), full 40-instruction RV32I
+  control-flow, EX/MEM-stage memory, binary-IMEM & alignment-trap-checked 5-stage
+  forwarded pipeline with linear non-livelock progress & full-state drain equivalence
+  (VerifiedRv32iPipeline), coupled Bridges B01-B11, 3 shared IR bases + 15 physical
+  hardware specs (FieldLeanSpecs: 21,379 constants, 98,501 edges, 0 axioms), DiscoveredTheorems, and 22 deduplicated FieldLean.Emergent
   modules in a text-only zero-binary repository, complemented by ngspice COTS benchmark
   suites, a 22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec/
   verifier regression test suites (30 verification oracles, 531 tests), and 12

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "field-lean"
-version = "1.92.9"
+version = "1.93.0"
 description = "FieldLean: Constructive zero-axiom Lean 4 multiphysics & circuit theory, ngspice-39 hardware suite, and 22-axiom discrete-gradient MNA simulator"
 readme = "README.md"
 license = { file = "LICENSE" }
