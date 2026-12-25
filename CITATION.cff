@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "1.92.8"
-date-released: "2026-12-24"
-doi: "10.5281/zenodo.25614348"
+version: "1.92.9"
+date-released: "2026-12-25"
+doi: "10.5281/zenodo.25278540"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25614348"
@@ -95,36 +95,37 @@ authors:
     given-names: "Ramesh"
 abstract: >-
   An exploratory, constructive, dependency-free formalization of algebraic circuit
-  theory, discrete cellular cochains, bottom-up constructive real/calculus analysis,
-  categorical coherence and equational R-linear degree-n Hochschild cohomology,
-  higher-dimensional network topology, photovoltaics, resistive Euclidean single-SKU
-  Cauer synthesis, and whole-stream verified hardware codecs in stock Lean 4.15.0
-  (Init-only, zero Mathlib, zero axioms, zero postulated physical or transcendental
-  laws). Organized as a single deduplicated canonical 98-file Lean DAG (FieldLean.All:
-  36,197 hardened Pass-5 strict-audited constants across public + private declarations,
-  254,543 dependency edges, 0 propext, 0 Quot.sound, 0 Classical.choice, 0 sorryAx,
-  0 unused/echoed Prop hyps, 0 tautology conjuncts, 0 closed arithmetic conjuncts,
-  0 single-axiom aliases, 0 duplicate type groups, 0 zero-cross-edge prefixes, 0
-  pointer-ledger declarations; 17-rule CI guard + 11-gate semantic/hardware/continuum/
-  physics/clone verifier auditing 214/214 law structures with 0 findings) unifying all
-  192 modules (M01-M192), FieldLean.AlgebraStd (SharedLemmas hub), the complete
-  constructive continuum and calculus tower (with range-reduced exp/sin/cos, bisection
-  realLnPos, CauchyReal setoid congruences, universe-polymorphic SetoidOrderedFieldHom,
-  uniform derivatives, mutual exp/ln inverses, non-linear FTC, Harmonic Oscillator ODE,
-  and microscopic doubly-stochastic Gibbs entropy non-decrease & Carnot efficiency),
-  Kahn VCG + dogleg Left-Edge channel routing, arbitrary-branching GeneralRcTree
-  Penfield-Rubinstein Elmore delay, executable Bellman-Ford combinational retiming,
-  Euclidean single-SKU Cauer synthesis with continuous E12 decade coverage, general
-  multi-vertex polygon Calma GDSII v6.0 binary framing, 40-instruction wrap32 latched-PC
-  RV32I pipeline (incl. FENCE/ECALL/EBREAK & algebraic BNE FIR loop), edge-subdivision
-  H1 isomorphism, arbitrary-L Haah cubic code, coupled Bridges B01-B11, 3 shared IR
-  bases + 15 physical hardware specs (FieldLeanSpecs: 20,960 constants, 97,312 edges,
-  0 axioms), DiscoveredTheorems, and 22 deduplicated FieldLean.Emergent modules in a
-  text-only zero-binary repository, complemented by ngspice COTS benchmark suites, a
-  22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec/verifier
-  regression test suites (30 verification oracles, 531 tests), and 12 interactive HTML5
-  Canvas labs. Directed and curated by Ramesh Ganesan with proof-engineering, code,
-  and drafting assistance from Google Gemini.
+  theory, discrete cellular cochains, bottom-up constructive real/calculus & nonlinear
+  MNA ODE analysis, categorical coherence and equational R-linear degree-n Hochschild
+  cohomology, dimension-arbitrary CW chain homotopy & connected-graph Kirchhoff-Hodge
+  theory, higher-dimensional network topology, photovoltaics, resistive Euclidean
+  single-SKU Cauer synthesis, and end-to-end verified hardware layout & RV32I pipeline
+  compilers in stock Lean 4.15.0 (Init-only, zero Mathlib, zero axioms, zero postulated
+  physical or transcendental laws). Organized as a single deduplicated canonical 102-file
+  Lean DAG (FieldLean.All: 36,649 hardened Pass-5 strict-audited constants across public
+  + private declarations, 257,093 dependency edges, 0 propext, 0 Quot.sound, 0
+  Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 tautology conjuncts, 0
+  closed arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type groups, 0
+  zero-cross-edge prefixes, 0 pointer-ledger declarations; 17-rule CI guard + 11-gate
+  semantic/hardware/continuum/physics/clone verifier auditing 216/216 law structures
+  with 0 findings) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd
+  (SharedLemmas hub), the complete constructive continuum, calculus & multi-node
+  nonlinear MNA ODE tower (ConstructiveMnaOde: multi-node CauchyReal Tellegen
+  orthogonality, skew-symmetric gyrator neutrality, continuum Lyapunov contraction &
+  IVP uniqueness, unconditional Itoh-Abe midpoint energy dissipation & O(h^2) global
+  convergence), dimension-arbitrary Setoid CW chain homotopy equivalence towers &
+  connected-graph Kirchhoff-Hodge / Kron-Schur / Thomson-Rayleigh theory
+  (CwKirchhoffHodge), end-to-end verified HwGraphIr-to-GDSII v6.0 SKY130 Manhattan
+  silicon layout compiler (VerifiedFoundryGdsCompiler), full 37-opcode RV32I control-
+  flow & memory 5-stage forwarded pipeline with Burch-Dill flushing commutation &
+  5-cycle drain sequential equivalence (VerifiedRv32iPipeline), coupled Bridges B01-B11,
+  3 shared IR bases + 15 physical hardware specs (FieldLeanSpecs: 21,100 constants,
+  97,690 edges, 0 axioms), DiscoveredTheorems, and 22 deduplicated FieldLean.Emergent
+  modules in a text-only zero-binary repository, complemented by ngspice COTS benchmark
+  suites, a 22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec/
+  verifier regression test suites (30 verification oracles, 531 tests), and 12
+  interactive HTML5 Canvas labs. Directed and curated by Ramesh Ganesan with
+  proof-engineering, code, and drafting assistance from Google Gemini.
 keywords:
   - lean4
   - formal-verification

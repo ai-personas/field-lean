@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "1.92.8"
+version = "1.92.9"
 srcDir = "lean"
 defaultTargets = ["FieldLeanHardwareDag", "FieldLeanSpecs", "FieldLeanVerification", "FieldLeanEmergent", "FieldLean", "field_lean_discovery"]
 
