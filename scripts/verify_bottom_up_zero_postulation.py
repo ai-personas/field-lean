@@ -45,6 +45,7 @@ CONTINUUM_MODULES = [
     "FieldLean.ConstructiveAnalysisExp",
     "FieldLean.ConstructiveTrig",
     "FieldLean.ConstructiveCalculus",
+    "FieldLean.ConstructiveMnaOde",
 ]
 
 PROHIBITED_PATTERNS = {

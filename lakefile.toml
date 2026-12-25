@@ -83,6 +83,10 @@ roots = [
   "FieldLean.ConstructiveCalculus",
   "FieldLean.BottomUpDerivations",
   "FieldLean.HardwareSerialization",
+  "FieldLean.VerifiedFoundryGdsCompiler",
+  "FieldLean.VerifiedRv32iPipeline",
+  "FieldLean.ConstructiveMnaOde",
+  "FieldLean.CwKirchhoffHodge",
   "FieldLean.FrontierAxiomAudit",
   "FieldLean.CanonicalEquivalence"
 ]

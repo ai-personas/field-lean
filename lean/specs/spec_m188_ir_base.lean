@@ -1,6 +1,7 @@
 import FieldLean.RationalModel
 import FieldLean.Frontier.M188
 import FieldLean.HardwareSerialization
+import FieldLean.VerifiedFoundryGdsCompiler
 
 set_option autoImplicit false
 
@@ -600,5 +601,224 @@ theorem m188_ir_base_concrete_rat_signoff :
   · change Int.lt (200 * 1) (250 * 1); exact Int.NonNeg.mk 49
   · change Int.lt (0 * 1) (1000 * 1); exact Int.NonNeg.mk 999
 
+
+/-! ## End-to-End Verified `HwGraphIr → GDSII v6.0` Silicon Layout Compiler Bridge -/
+
+private def irNatSuccAdd (x : Nat) : (y : Nat) → (x + 1) + y = (x + y) + 1
+  | 0 => rfl
+  | y + 1 => congrArg Nat.succ (irNatSuccAdd x y)
+
+private def irNatZeroAdd : (y : Nat) → 0 + y = y
+  | 0 => rfl
+  | y + 1 => congrArg Nat.succ (irNatZeroAdd y)
+
+private def irNatAddRComm (u b : Nat) : (a : Nat) → (u + b) + a = (u + a) + b
+  | 0 => rfl
+  | a + 1 => Eq.trans (congrArg Nat.succ (irNatAddRComm u b a)) (Eq.symm (irNatSuccAdd (u + a) b))
+
+private def irNatSuccMul (a : Nat) : (s : Nat) → (a + 1) * s = a * s + s
+  | 0 => rfl
+  | s + 1 =>
+      Eq.trans
+        (congrArg (fun z => (z + a) + 1) (irNatSuccMul a s))
+        (congrArg Nat.succ (irNatAddRComm (a * s) s a))
+
+private def irNatAddLeftCancel : ∀ (a b c : Nat), a + b = a + c → b = c
+  | 0, b, c, h => Eq.trans (Eq.symm (irNatZeroAdd b)) (Eq.trans h (irNatZeroAdd c))
+  | a + 1, b, c, h =>
+      irNatAddLeftCancel a b c
+        (Nat.succ.inj
+          (Eq.trans (Eq.symm (irNatSuccAdd a b)) (Eq.trans h (irNatSuccAdd a c))))
+
+private theorem ir_scaled_slot_ne {S a c r1 r2 : Nat}
+    (hr1 : r1 < S) (hr2 : r2 < S) (hne : r1 ≠ r2) :
+    a * S + r1 ≠ c * S + r2 := by
+  intro heq
+  cases Nat.lt_or_ge a c with
+  | inl hac =>
+    have hmul : (a + 1) * S ≤ c * S := Nat.mul_le_mul_right S hac
+    rw [irNatSuccMul a S] at hmul
+    have hlt1 : a * S + r1 < a * S + S := Nat.add_lt_add_left hr1 (a * S)
+    have hlt2 : a * S + r1 < c * S + r2 :=
+      Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hlt1 hmul) (Nat.le_add_right (c * S) r2)
+    exact Nat.lt_irrefl _ (heq ▸ hlt2)
+  | inr hca =>
+    cases Nat.lt_or_ge c a with
+    | inl hgt =>
+      have hmul : (c + 1) * S ≤ a * S := Nat.mul_le_mul_right S hgt
+      rw [irNatSuccMul c S] at hmul
+      have hlt1 : c * S + r2 < c * S + S := Nat.add_lt_add_left hr2 (c * S)
+      have hlt2 : c * S + r2 < a * S + r1 :=
+        Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hlt1 hmul) (Nat.le_add_right (a * S) r1)
+      exact Nat.lt_irrefl _ (heq.symm ▸ hlt2)
+    | inr hge =>
+      have hEqAC : a = c := Nat.le_antisymm hge hca
+      rw [hEqAC] at heq
+      exact hne (irNatAddLeftCancel (c * S) r1 r2 heq)
+
+/-- Map raw `(lo, hi)` wire intervals into pin-disjoint `TaggedInterval`s with column stride `stride`. -/
+def lowerWireIntervalsAux (stride : Nat) : Nat → List (Nat × Nat) → List VerifiedFoundry.TaggedInterval
+  | _, [] => []
+  | k, iv :: rest =>
+    { netId := k + 1
+      xLo   := iv.1 * stride + 2 * k
+      xHi   := iv.2 * stride + (2 * k + 1) } :: lowerWireIntervalsAux stride (k + 1) rest
+
+private theorem lowerWireIntervalsAux_length (stride : Nat) :
+    ∀ (k : Nat) (xs : List (Nat × Nat)),
+      (lowerWireIntervalsAux stride k xs).length = xs.length
+  | _, [] => rfl
+  | k, _ :: rest => congrArg Nat.succ (lowerWireIntervalsAux_length stride (k + 1) rest)
+
+private theorem lowerWireIntervalsAux_mem (stride : Nat) :
+    ∀ (k0 : Nat) (xs : List (Nat × Nat)) (b : VerifiedFoundry.TaggedInterval),
+      b ∈ lowerWireIntervalsAux stride k0 xs →
+        ∃ (j : Nat) (iv : Nat × Nat),
+          k0 ≤ j ∧ j < k0 + xs.length ∧
+          b = { netId := j + 1
+                xLo   := iv.1 * stride + 2 * j
+                xHi   := iv.2 * stride + (2 * j + 1) }
+  | _, [], _, hb => nomatch hb
+  | k0, iv0 :: rest, _, hb => by
+    cases hb with
+    | head =>
+      refine ⟨k0, iv0, Nat.le_refl k0, ?_, rfl⟩
+      dsimp only [List.length]
+      rw [← Nat.add_assoc k0 rest.length 1]
+      exact Nat.lt_succ_of_le (Nat.le_add_right k0 rest.length)
+    | tail _ htl =>
+      obtain ⟨j, iv, hkj, hjlt, hbeq⟩ := lowerWireIntervalsAux_mem stride (k0 + 1) rest _ htl
+      refine ⟨j, iv, Nat.le_trans (Nat.le_succ k0) hkj, ?_, hbeq⟩
+      dsimp only [List.length]
+      rw [Nat.add_assoc k0 1 rest.length, Nat.add_comm 1 rest.length] at hjlt
+      exact hjlt
+
+private theorem lowerWireIntervalsAux_valid (stride : Nat) :
+    ∀ (k : Nat) (xs : List (Nat × Nat)),
+      (∀ iv ∈ xs, iv.1 ≤ iv.2) →
+      2 * (k + xs.length) < stride →
+      VerifiedFoundry.ValidTaggedChannelNetlist (lowerWireIntervalsAux stride k xs)
+  | _, [], _, _ => True.intro
+  | k, iv0 :: rest, hwf, hBound => by
+    dsimp only [lowerWireIntervalsAux, VerifiedFoundry.ValidTaggedChannelNetlist]
+    dsimp only [List.length] at hBound
+    have hEqLen : (k + 1) + rest.length = k + (rest.length + 1) := by
+      rw [Nat.add_assoc k 1 rest.length, Nat.add_comm 1 rest.length]
+    have hwf0 : iv0.1 ≤ iv0.2 := hwf iv0 (List.Mem.head _)
+    have hSpan0 : iv0.1 * stride + 2 * k ≤ iv0.2 * stride + (2 * k + 1) :=
+      Nat.add_le_add (Nat.mul_le_mul_right stride hwf0) (Nat.le_succ (2 * k))
+    have hk1_le : k + 1 ≤ k + (rest.length + 1) :=
+      Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le rest.length)) k
+    have h2k1_lt : 2 * k + 1 < stride := by
+      have hm : 2 * (k + 1) ≤ 2 * (k + (rest.length + 1)) := Nat.mul_le_mul_left 2 hk1_le
+      rw [Nat.mul_add, Nat.mul_one] at hm
+      exact Nat.lt_of_lt_of_le (Nat.lt_succ_self (2 * k + 1)) (Nat.le_trans hm (Nat.le_of_lt hBound))
+    have h2k_lt : 2 * k < stride := Nat.lt_trans (Nat.lt_succ_self (2 * k)) h2k1_lt
+    refine ⟨hSpan0, ?_,
+            lowerWireIntervalsAux_valid stride (k + 1) rest
+              (fun iv hiv => hwf iv (List.Mem.tail _ hiv)) (hEqLen.symm ▸ hBound)⟩
+    intro b hb
+    obtain ⟨j, ivb, hkj, hjlt, hbeq⟩ := lowerWireIntervalsAux_mem stride (k + 1) rest b hb
+    rw [hEqLen] at hjlt
+    have h2j1_lt : 2 * j + 1 < stride := by
+      have hm : 2 * (j + 1) ≤ 2 * (k + (rest.length + 1)) := Nat.mul_le_mul_left 2 hjlt
+      rw [Nat.mul_add, Nat.mul_one] at hm
+      exact Nat.lt_of_lt_of_le (Nat.lt_succ_self (2 * j + 1)) (Nat.le_trans hm (Nat.le_of_lt hBound))
+    have h2j_lt : 2 * j < stride := Nat.lt_trans (Nat.lt_succ_self (2 * j)) h2j1_lt
+    have h2k2_le_2j : 2 * k + 2 ≤ 2 * j := by
+      have hm := Nat.mul_le_mul_left 2 hkj
+      rw [Nat.mul_add, Nat.mul_one] at hm
+      exact hm
+    have hlt_a : 2 * k < 2 * j :=
+      Nat.lt_of_lt_of_le (Nat.lt_trans (Nat.lt_succ_self _) (Nat.lt_succ_self _)) h2k2_le_2j
+    have hlt_b : 2 * k < 2 * j + 1 := Nat.lt_trans hlt_a (Nat.lt_succ_self _)
+    have hlt_c : 2 * k + 1 < 2 * j := h2k2_le_2j
+    have hlt_d : 2 * k + 1 < 2 * j + 1 := Nat.lt_trans hlt_c (Nat.lt_succ_self _)
+    subst hbeq
+    refine ⟨?_,
+            ir_scaled_slot_ne h2k_lt h2j_lt (Nat.ne_of_lt hlt_a),
+            ir_scaled_slot_ne h2k_lt h2j1_lt (Nat.ne_of_lt hlt_b),
+            ir_scaled_slot_ne h2k1_lt h2j_lt (Nat.ne_of_lt hlt_c),
+            ir_scaled_slot_ne h2k1_lt h2j1_lt (Nat.ne_of_lt hlt_d)⟩
+    intro hId
+    have hkjEq : k = j := Nat.succ.inj hId
+    rw [← hkjEq] at hkj
+    exact Nat.not_le_of_gt (Nat.lt_succ_self k) hkj
+
+/-- Unconditional lowering of any `HwGraphIr` AST into a pin-disjoint `TaggedInterval` channel netlist. -/
+def lowerHwGraphToTaggedNetlist (g : HwGraphIr) : List VerifiedFoundry.TaggedInterval :=
+  let raw := (compileHwGraphToNetlistIr g).wireIntervals
+  lowerWireIntervalsAux (2 * raw.length + 2) 0 raw
+
+/-- Every lowered `HwGraphIr` channel netlist satisfies `ValidTaggedChannelNetlist` unconditionally
+    and preserves the exact wire count of `compileHwGraphToNetlistIr g`. -/
+theorem lowerHwGraphToTaggedNetlist_valid (g : HwGraphIr) :
+    VerifiedFoundry.ValidTaggedChannelNetlist (lowerHwGraphToTaggedNetlist g) ∧
+    (lowerHwGraphToTaggedNetlist g).length = (compileHwGraphToNetlistIr g).wireIntervals.length := by
+  unfold lowerHwGraphToTaggedNetlist
+  let raw := (compileHwGraphToNetlistIr g).wireIntervals
+  have hwf : ∀ iv ∈ raw, iv.1 ≤ iv.2 := compileHwGraphToNetlistIrAux_intervals_wf g 0
+  have hBound : 2 * (0 + raw.length) < 2 * raw.length + 2 := by
+    rw [Nat.zero_add]
+    exact Nat.lt_add_of_pos_right (Nat.succ_pos 1)
+  exact ⟨lowerWireIntervalsAux_valid (2 * raw.length + 2) 0 raw hwf hBound,
+         lowerWireIntervalsAux_length (2 * raw.length + 2) 0 raw⟩
+
+/-- End-to-end `HwGraphIr → GDSII v6.0` silicon layout compiler (`M1` pin stubs + `M2` horizontal
+    trunks + inter-layer `PlacedVia`s + `GdsLibrarySpec`). -/
+def compileHwGraphToGds (libName cellName : List Char)
+    (grid : VerifiedFoundry.ChannelGridSpec) (g : HwGraphIr) :
+    VerifiedFoundry.SynthesizedGdsLayout :=
+  VerifiedFoundry.compileTaggedNetlistToGds libName cellName grid (lowerHwGraphToTaggedNetlist g)
+
+/-- **Unconditional End-to-End `HwGraphIr → GDSII v6.0` Verified Silicon Layout Compiler Theorem**:
+    For ANY `HwGraphIr` AST `g` and ANY valid foundry routing grid `grid` (e.g. `sky130ChannelGrid`):
+    1. Every wire interval from `compileHwGraphToNetlistIr g` is lowered 1-to-1 into a routed net,
+    2. Left-Edge track assignment achieves exact critical-column clique-density optimality
+       (`out.tracks.length ≤ C` whenever a `C`-column mutual-overlap clique exists),
+    3. The synthesized 2-layer `M1`/`M2`/`Via` physical layout passes multi-layer LVS
+       (`lvsMultiLayerClean out.rects out.vias = true`), with zero same-layer polygon shorts,
+       zero via-induced cross-net shorts, and 100% inter-layer same-net via connectivity,
+    4. Every emitted polygon satisfies the GDSII 1-byte datatype bound (`r.datatype < 256`), and
+    5. The emitted binary GDSII v6.0 stream round-trips losslessly:
+       `parseGdsiiBytes (compileLayoutToGdsiiBytes out.gdsLib) = some out.gdsLib`. -/
+private theorem ir_validTagged_wf :
+    ∀ {ivs : List VerifiedFoundry.TaggedInterval},
+      VerifiedFoundry.ValidTaggedChannelNetlist ivs →
+      ∀ iv ∈ ivs, iv.xLo ≤ iv.xHi
+  | [], _, _, h => nomatch h
+  | _ :: _, ⟨h0, _, _⟩, _, List.Mem.head _ => h0
+  | _ :: _, ⟨_, _, hrest⟩, iv, List.Mem.tail _ htl => ir_validTagged_wf hrest iv htl
+
+theorem compileHwGraphToGdsiiStream_end_to_end_verified
+    (libName cellName : List Char)
+    (grid : VerifiedFoundry.ChannelGridSpec) (hg : VerifiedFoundry.ValidChannelGrid grid)
+    (g : HwGraphIr) :
+    let ivs := lowerHwGraphToTaggedNetlist g
+    let pairs := ivs.map VerifiedFoundry.TaggedInterval.toPair
+    let out := compileHwGraphToGds libName cellName grid g
+    ivs.length = (compileHwGraphToNetlistIr g).wireIntervals.length ∧
+    (∀ tr ∈ out.tracks,
+      m188_trackPairwiseDisjoint grid.dMinCols (tr.map VerifiedFoundry.TaggedInterval.toPair)) ∧
+    (∀ x : Nat, m188_columnDensityAt grid.dMinCols x pairs ≤ out.tracks.length) ∧
+    (∃ xStar : Nat, out.tracks.length = m188_columnDensityAt grid.dMinCols xStar pairs) ∧
+    VerifiedFoundry.lvsMultiLayerClean out.rects out.vias = true ∧
+    VerifiedFoundry.extractAllShortEdges out.rects = [] ∧
+    VerifiedFoundry.extractViaShortEdges out.vias out.rects = [] ∧
+    (∀ a b : VerifiedFoundry.PlacedRect,
+      a ∈ out.rects → b ∈ out.rects → a.netId = b.netId →
+        VerifiedFoundry.netViaReachable out.rects out.vias a b = true) ∧
+    (∀ r ∈ out.rects, r.datatype < 256) ∧
+    VerifiedFoundry.parseGdsiiBytes (VerifiedFoundry.compileLayoutToGdsiiBytes out.gdsLib) =
+      some out.gdsLib := by
+  obtain ⟨hValidNet, hLenEq⟩ := lowerHwGraphToTaggedNetlist_valid g
+  have hwfAll : ∀ iv ∈ lowerHwGraphToTaggedNetlist g, iv.xLo ≤ iv.xHi :=
+    ir_validTagged_wf hValidNet
+  have hOpt := VerifiedFoundry.assignTaggedLeftEdgeTracks_sound_and_optimal
+    grid.dMinCols hg.dMin_pos (lowerHwGraphToTaggedNetlist g) hwfAll
+  have hGds := VerifiedFoundry.compileTaggedNetlistToGds_lvsClean_and_gdsii_roundtrip
+    libName cellName grid hg (lowerHwGraphToTaggedNetlist g) hValidNet
+  exact ⟨hLenEq, hOpt.1, hOpt.2.2.1, hOpt.2.2.2, hGds.1, hGds.2.1, hGds.2.2.1,
+         hGds.2.2.2.1, hGds.2.2.2.2.1, hGds.2.2.2.2.2⟩
 end M188UniversalIrSpecs
 end AxiomaticCircuits
