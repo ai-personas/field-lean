@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FieldLean v1.92.1 — 12 Interactive Circuit, RTL/STA/CTS &amp; Dual-Foundry Web Labs</title>
+  <title>FieldLean v1.94.0 — 12 Interactive Circuit, RTL/STA/CTS &amp; Dual-Foundry Web Labs</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -142,10 +142,10 @@
 <body>
   <main class="page">
     <header class="hero">
-      <div class="eyebrow">FieldLean v1.92.1 &bull; 12 Interactive Web Labs &bull; 192 Modules &bull; 5,467 #print axioms PASS &bull; 85 SPICE Packs (465/465 PASS)</div>
+      <div class="eyebrow">FieldLean v1.94.0 &bull; 12 Interactive Web Labs &bull; 102 Canonical Lean Files (0 Axioms) &bull; 85 SPICE Packs (465/465 PASS) &bull; 30 Pytest Oracles (531/531 PASS)</div>
       <h1>Interactive Circuit &amp; Multiphysics Web Labs</h1>
       <p class="subtitle">
-        12 zero-CDN browser-native implicit midpoint MNA simulators, RTL/STA/CTS signoff studios, and silicon/PCB foundry workbenches backed by 189 zero-axiom Lean 4.15.0 modules (5,467/5,467 <code>#print axioms</code> audits + 201 unified <code>import</code>-DAG audits), 82 <code>ngspice-39</code> packs (465/465 PASS), and 24 Python verification oracles.
+        12 interactive browser-based implicit midpoint MNA simulators, RTL/STA/CTS signoff studios, and silicon/PCB foundry workbenches paired with 102 zero-axiom Lean 4.15.0 files under <code>FieldLean/</code> (19,359 theorems; 37,518 library + 21,379 spec audited constants), 85 <code>ngspice-39</code> packs (465/465 PASS), and 30 Python verification suites (531/531 PASS).
       </p>
     </header>
 
@@ -178,137 +178,137 @@
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 189</span>
-          <span class="badge">50 Zero-Axiom Theorems</span>
+          <span class="badge">Hardware/SynchronousStreamCoalgebra</span>
+          <span class="badge">Zero-Axiom Lean</span>
           <span class="badge">RTL + STA/CTS + GDSII</span>
         </div>
-        <h2>Module 189 &mdash; Synchronous RTL, STA/CTS &amp; Mixed-Signal GDSII Foundry Lab</h2>
+        <h2>Synchronous RTL, STA/CTS &amp; Mixed-Signal GDSII Foundry Lab</h2>
         <p>
           Interactive RTL-to-GDSII + companion PCB signoff studio compiling cycle-accurate <code>Verilog-2005</code>/<code>FIRRTL</code> cores (<code>RV32I</code>, <code>Kogge&ndash;Stone</code>, <code>CORDIC</code>, <code>FIR/CIC</code>) with <code>NLDM</code>/<code>OCV</code> static timing analysis, zero-skew <code>H</code>-tree + <code>DME</code> clock-tree synthesis, <code>sky130_fd_sc_hd</code> placement/routing, <code>SPEF</code>/<code>SDF</code> PEX, full-scan <code>DFT</code>, and bit-exact transistor SPICE signoff.
         </p>
-        <a class="cta" href="m189_sync_rtl_sta_cts_gdsii_foundry_lab.html">Launch M189 RTL/STA/GDSII Lab &rarr;</a>
+        <a class="cta" href="m189_sync_rtl_sta_cts_gdsii_foundry_lab.html">Launch RTL/STA/GDSII Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 188</span>
-          <span class="badge">50 Zero-Axiom Theorems</span>
+          <span class="badge">Hardware/TracedMonoidalRtlRouter</span>
+          <span class="badge">Zero-Axiom Lean</span>
           <span class="badge">PCB Gerber + Sky130A GDSII</span>
         </div>
-        <h2>Module 188 &mdash; Universal IR Dual PCB-Gerber &amp; CMOS GDSII Foundry Lab</h2>
+        <h2>Universal IR Dual PCB-Gerber &amp; CMOS GDSII Foundry Lab</h2>
         <p>
           Interactive dual-foundry hardware compiler studio lowering open compositional traced monoidal circuit graphs (<code>MonoidalCellIR</code>) simultaneously into DRC-clean RS-274X PCB Gerbers and <code>Sky130A</code> binary CMOS <code>GDSII</code> silicon layouts across arbitrary rational biquads, switched-cap filters, PWM/3-phase/DAB power trees, static CMOS + SAR/ΔΣ, left-edge Manhattan channel routing, and post-PEX PCB-vs-ASIC equivalence.
         </p>
-        <a class="cta" href="m188_universal_ir_gerber_and_gdsii_foundry_lab.html">Launch M188 Dual-Foundry Lab &rarr;</a>
+        <a class="cta" href="m188_universal_ir_gerber_and_gdsii_foundry_lab.html">Launch Dual-Foundry Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 187</span>
-          <span class="badge">50 Zero-Axiom Theorems</span>
+          <span class="badge">Hardware/PcbTileGuardBandDrc</span>
+          <span class="badge">Zero-Axiom Lean</span>
           <span class="badge">Lean-to-Gerber Foundry</span>
         </div>
-        <h2>Module 187 &mdash; Live Lean-to-Gerber Foundry Studio Lab</h2>
+        <h2>Live Lean-to-Gerber Foundry Studio Lab</h2>
         <p>
           Interactive 5-tab silicon-to-PCB foundry compiler translating formal Lean specs directly into DRC-clean RS-274X Gerber copper layers, Excellon drill files, BOM, and Pick-and-Place centroids with trace <em>R</em>/<em>L</em>/<em>C</em> pre-absorption, 1 kW ZVS LLC + interleaved PFC SMPS synthesis (&gt;96% efficiency), and 1,048,576-parameter wire-prewarped Analog AI crossbar verification.
         </p>
-        <a class="cta" href="m187_lean_to_gerber_foundry_lab.html">Launch M187 Foundry Studio Lab &rarr;</a>
+        <a class="cta" href="m187_lean_to_gerber_foundry_lab.html">Launch Foundry Studio Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 186</span>
-          <span class="badge">50 Zero-Axiom Theorems</span>
+          <span class="badge">Hardware/CotsCatalogMonoidal</span>
+          <span class="badge">Zero-Axiom Lean</span>
           <span class="badge">One-Go COTS Compiler</span>
         </div>
-        <h2>Module 186 &mdash; Categorical COTS-Stock One-Go Circuit Compiler Lab</h2>
+        <h2>Categorical COTS-Stock One-Go Circuit Compiler Lab</h2>
         <p>
           Interactive 5-tab workbench for deterministic zero-iteration COTS stock circuit synthesis: closed-form Zobel Bridged-T &amp; Redheffer zero-back-action compiler, single-SKU Euclidean Cauer ladders, all-frequency lossy-LC ESR pre-absorption, Weil 2-jet 84&times; (&plusmn;5% &rarr; 1/1681) cheap-stock tolerance shielding, Kron clique-to-star BOM compression, active BJT+MLCC gyrators, and Moore&ndash;Shannon quad-stock fault-immune hardware.
         </p>
-        <a class="cta" href="m186_categorical_stock_oneshot_compiler_lab.html">Launch M186 Stock Compiler Lab &rarr;</a>
+        <a class="cta" href="m186_categorical_stock_oneshot_compiler_lab.html">Launch Stock Compiler Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 185</span>
-          <span class="badge">60 Zero-Axiom Theorems</span>
+          <span class="badge">Physics/CasimirHochschildCocycles</span>
+          <span class="badge">Zero-Axiom Lean</span>
           <span class="badge">Smith Levitation &amp; Q<sub>4</sub></span>
         </div>
-        <h2>M185 Categorical Casimir Cohomology Lab</h2>
+        <h2>Categorical Casimir Cohomology Lab</h2>
         <p>
           Interactive explorer for Hochschild 2- &amp; 3-cocycle cavity gluing, passive Smith-chart quantum-levitation traps (<em>u</em><sub>&starf;</sub> = 7/25) and bistable double-well memory, &Fopf;<sub>5</sub> &minus;1/12 &mapsto; 2 base change, 4D Tesseract &amp; 8D Octonion anti-stiction, Borromean 3-body rings, Pendry <em>T</em><sub>ev</sub> &le; 1 heat bounds, EP<sub>2</sub>/EP<sub>3</sub>/EP<sub>4</sub> Jordan hyper-sensors, and Fresnel-drag lateral shear ratchets.
         </p>
-        <a class="cta" href="m185_categorical_casimir_cohomology_lab.html">Launch M185 Casimir Lab &rarr;</a>
+        <a class="cta" href="m185_categorical_casimir_cohomology_lab.html">Launch Casimir Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 184</span>
+          <span class="badge">Physics/NonEquilibriumManleyRoweCooling</span>
           <span class="badge">6 Cooling Paradoxes</span>
           <span class="badge">Zero-Axiom Lean</span>
         </div>
-        <h2>M184 Emergent Cooling Paradoxes Lab</h2>
+        <h2>Emergent Cooling Paradoxes Lab</h2>
         <p>
           Interactive explorer for six non-equilibrium, symplectic, non-Hermitian, and &Fopf;<sub>5</sub> geometric-phase cooling laws: ballistic sub-bath bounce, passive Mpemba crossover, EP2 thermal Zeno unfreezing, thermal Braess flip, Kapitza interior cooling, and 0-electricity Manley&ndash;Rowe cooling.
         </p>
-        <a class="cta" href="m184_transient_electrothermal_cooling_lab.html">Launch M184 Cooling Lab &rarr;</a>
+        <a class="cta" href="m184_transient_electrothermal_cooling_lab.html">Launch Cooling Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 183</span>
+          <span class="badge">Physics/RadiativeSkyWindowCooling</span>
           <span class="badge">8&ndash;13 &mu;m Space-Beam</span>
           <span class="badge">Zero Moving Parts</span>
         </div>
-        <h2>M183 Radiative Sky-Window Cooling Lab</h2>
+        <h2>Radiative Sky-Window Cooling Lab</h2>
         <p>
           Interactive simulator for the GF5&ndash;Boucherot photonic-caloric 420 K daytime environmental cooling skin beaming heat to 3 K deep space with net planetary cooling and 10<sup>6</sup>&times; nail-puncture fault isolation.
         </p>
-        <a class="cta" href="m183_radiative_sky_window_cooling_lab.html">Launch M183 Sky-Window Lab &rarr;</a>
+        <a class="cta" href="m183_radiative_sky_window_cooling_lab.html">Launch Sky-Window Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 182</span>
+          <span class="badge">Physics/SubDebyeSeawaterIntercalation</span>
           <span class="badge">550 mM Seawater</span>
           <span class="badge">Zero Lithography</span>
         </div>
-        <h2>M182 Zero-Litho Seawater Purifier Lab</h2>
+        <h2>Zero-Litho Seawater Purifier Lab</h2>
         <p>
           Interactive simulator for the unrolled planar Bloch&ndash;Galois louver flex-PCB sheet and sub-Debye (3.2 &Aring;) crystal-cage PBA/BiOCl seawater intercalation ZCS carousel (550 mM &rarr; 5 mM at 0.40 bar and ~3.04 Wh/L).
         </p>
-        <a class="cta" href="m182_solid_state_seawater_purifier_lab.html">Launch M182 Seawater Lab &rarr;</a>
+        <a class="cta" href="m182_solid_state_seawater_purifier_lab.html">Launch Seawater Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 181</span>
+          <span class="badge">Physics/ProjectiveHoneycombDesalination</span>
           <span class="badge">&Popf;&sup1;(&Fopf;<sub>5</sub>) &times; &Zopf;[&omega;] &times; Q<sub>8</sub></span>
           <span class="badge">Hex Honeycomb</span>
         </div>
-        <h2>M181 Optimal Pure-Math Water Purifier Lab</h2>
+        <h2>Optimal Pure-Math Water Purifier Lab</h2>
         <p>
           Interactive explorer for the 8-structure pure-math channel tournament winner: shared-fin hexagonal Eisenstein honeycomb with projective dual-pole &Popf;&sup1;(&Fopf;<sub>5</sub>) steering and Q<sub>8</sub> self-pumping.
         </p>
-        <a class="cta" href="m181_solid_state_water_purifier_lab.html">Launch M181 Honeycomb Lab &rarr;</a>
+        <a class="cta" href="m181_solid_state_water_purifier_lab.html">Launch Honeycomb Lab &rarr;</a>
       </article>
 
       <article class="lab-card">
         <div class="badge-row">
-          <span class="badge">Module 180</span>
+          <span class="badge">Physics/ThreeStageSolidStatePurifier</span>
           <span class="badge">3-Stage Solid-State</span>
           <span class="badge">Zero Membranes</span>
         </div>
-        <h2>M180 3-Stage Solid-State Water Purifier Lab</h2>
+        <h2>3-Stage Solid-State Water Purifier Lab</h2>
         <p>
           Interactive workbench for the 100% solid-state 3-stage brackish water purification cascade combining &Fopf;<sub>5</sub> Galois-vortex electrokinetic separation, solid-state check-valve backwash, and 4-bed ZCS CDI polishing.
         </p>
-        <a class="cta" href="m180_solid_state_water_purifier_lab.html">Launch M180 3-Stage Lab &rarr;</a>
+        <a class="cta" href="m180_solid_state_water_purifier_lab.html">Launch 3-Stage Lab &rarr;</a>
       </article>
     </section>
 
     <footer>
-      FieldLean v1.92.1 &mdash; 12 Zero-CDN Interactive Web Labs &bull; 189 Zero-Axiom Lean 4.15.0 Modules (5,467 #print axioms Audits) &bull; 85 SPICE Packs (465/465 PASS) &bull; 24 Python Oracles.
+      FieldLean v1.94.0 &mdash; 12 Interactive HTML5 Web Labs &bull; 102 Canonical Lean 4.15.0 Files (19,359 Theorems, 0 Axioms) &bull; 85 SPICE Packs (465/465 PASS) &bull; 30 Pytest Oracles (531/531 PASS).
     </footer>
   </main>
 </body>

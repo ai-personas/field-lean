@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Circuits/NonconservativeOpenSystems.lean`](../../../FieldLean/Circuits/NonconservativeOpenSystems.lean)
 - **Verified Metrics:** `26,505` lines · `192` public theorems · `323` private theorems · `357` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Wave 12 Report](../../../verification/spice/reports/WAVE12_SPICE_REPORT.md) · [LaTeX Technical Report](../../../papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex)
+- **Companion Artifacts:** [Open-System SPICE Report](../../../verification/spice/reports/WAVE12_SPICE_REPORT.md) · [LaTeX Technical Report](../../../papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

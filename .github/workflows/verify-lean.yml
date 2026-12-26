@@ -44,7 +44,7 @@ jobs:
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'FieldLean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'verification/scripts/**' 'verification/simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'FieldLean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'verification/scripts/**' ':!verification/scripts/generate_theorem_docs.py' 'verification/simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
           if [ -n "$CHANGED" ]; then
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -118,8 +118,11 @@ jobs:
           python3 verification/scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
           python3 verification/scripts/sync_zenodo_swh_citation.py --check-contract
 
+      - name: Verify generated theorem docs are synchronized with FieldLean/
+        run: python3 verification/scripts/generate_theorem_docs.py --check
+
   canonical-dag-build-and-kernel-audit:
-    name: "Canonical 192-Module DAG Build & Zero-Axiom Kernel Audit"
+    name: "Canonical 102-File FieldLean DAG Build & Zero-Axiom Kernel Audit"
     needs: fast-static-guard
     if: needs.fast-static-guard.outputs.lean_changed == 'true'
     runs-on: ubuntu-latest

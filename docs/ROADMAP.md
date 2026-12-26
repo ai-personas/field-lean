@@ -1,6 +1,6 @@
 # Open-Source Community Research Roadmap
 
-This roadmap tracks completed milestones through **`v1.94.0`** (`192` zero-axiom Lean 4.15.0 modules unified in the single deduplicated `102`-file root [`FieldLean/`](../FieldLean/) DAG — `37,518` library constants + `21,379` spec constants, `0` axioms — `12` synthesis bridges, `23` Weil 2-jet modules, `15` formal `.lean` hardware specs, `ngspice-39` netlist packs, and `30` Python verification suites / `531` tests) in a text-only zero-binary Git repository.
+This roadmap tracks completed milestones through **`v1.94.0`** (`102` canonical zero-axiom Lean 4.15.0 files in the single root [`FieldLean/`](../FieldLean/) DAG — `7,759` public + `11,600` private = `19,359` theorems; `37,518` library + `21,379` spec audited constants, `0` axioms — `12` synthesis bridges, `23` Weil 2-jet modules, `18` hardware spec files, `85` `ngspice-39` netlist packs, and `30` Python verification suites / `531` tests) in a text-only zero-binary Git repository.
 
 ## Completed Milestones (`v1.76.0`–`v1.94.0`)
 
@@ -15,7 +15,7 @@ This roadmap tracks completed milestones through **`v1.94.0`** (`192` zero-axiom
 
 1. **Real EDA Tooling Integration (`Yosys` / `OpenROAD` / `KLayout` / `Magic`)**: Connect the `FieldLean/Hardware/` specifications and `GdsiiGerberVerilogCodecs` to open-source RTL synthesis and Sky130A DRC/LVS signoff tools in CI.
 2. **Continuum & Optional Mathlib Bridge**: Build an opt-in companion Lake package mapping constructive `OrderedField F` and `ComplexExt F` onto Mathlib's `ℝ` and `ℂ` while keeping core `FieldLean` `Init`-only.
-3. **Offline Web Lab Consolidation**: Upgrade [`web/field_lean_circuit_lab.html`](../web/field_lean_circuit_lab.html) and `M180–M184` labs to eliminate external CDN scripts.
+3. **Offline Web Lab Consolidation**: Upgrade [`web/field_lean_circuit_lab.html`](../web/field_lean_circuit_lab.html) and the desalination/cooling web labs under [`web/`](../web/) to eliminate external CDN scripts.
 4. **Benchtop Hardware Replication**: Publish oscilloscope datasets and KiCad hardware packages comparing physical COTS boards against `verification/spice/` netlists.
 
 See [`.github/CONTRIBUTING.md`](../.github/CONTRIBUTING.md) and [New Module Proposal](../.github/ISSUE_TEMPLATE/new_module_proposal.md) to contribute.

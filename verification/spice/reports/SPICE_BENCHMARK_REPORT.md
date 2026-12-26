@@ -55,7 +55,7 @@
 | pack_43_m153_gain_kcl_dual_tellegen | M153 | Wave 12: Common-Base alpha_F<1 KCL Deficit, 3-Stage 27x Current Creation & Dual-Graph Tellegen Breaking | 4 | 3/1/0 | **4/4 PASS** | 6.18 |
 | pack_44_m154_torsion_stokes_poynting | M154 | Wave 12: Closed LC Baseline, Longitudinal Proca Channel, Open-Aperture Poynting Decay & Coherent Super-Accumulation | 4 | 4/0/0 | **4/4 PASS** | 0.76 |
 | pack_45_m155_parametric_noether_manley_rowe | M155 | Wave 12: Constant-Q Elastance 2x Pull, Autonomous 2*f0 Parametric Pump, 5x Flux Compression & Non-Hermitian MR Breaking | 4 | 0/4/0 | **4/4 PASS** | 0.49 |
-| pack_46_m156_symplectic_unitarity_momentum | M156 | Wave 12: Tellegen Gyrator det=-1, Hybrid Isolator det=0, Active Unilateral | S21 | ^2=4>1 & Self-Propelling Dimer Momentum | 4 | 0/4/0 |
+| pack_46_m156_symplectic_unitarity_momentum | M156 | Wave 12: Tellegen Gyrator det=-1, Hybrid Isolator det=0, Active Unilateral \|S21\|^2=4>1 & Self-Propelling Dimer Momentum | 4 | 0/4/0 | **4/4 PASS** | — |
 | pack_47_m157_frustrated_gauge_holonomy | M157 | Wave 12: Passive 1:2 Charge Multiplication, Open-Tree Weighted Invariant & H_loop=8 Frustrated Triangle Vacuum Extinction | 4 | 0/4/0 | **4/4 PASS** | 0.61 |
 | pack_48_m158_hall_onsager_grounded_rc | M158 | Wave 12: Hall-Righi-Leduc Onsager Breaking, 3-Port Chiral Circulator & 0-Inductor Grounded-Cap Hall Sign Reversal/Rebound | 4 | 0/4/0 | **4/4 PASS** | 0.56 |
 | pack_49_m159_integrator_drift_vs_dg | M159 | Wave 12: SPICE Gear Energy Destruction, Quartic v=q^3 Trap Closed-Cycle Anomaly (-3*h^2) & Itoh-Abe Discrete-Gradient Cure | 4 | 2/0/2 | **4/4 PASS** | 1.54 |

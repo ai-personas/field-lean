@@ -1,6 +1,6 @@
-# Pack 64 (`Module_174`) SPICE & Bench Verification Report
+# Pack 64 ([`FieldLean/Circuits/ChiralFluctuationAndParametric.lean`](../../../FieldLean/Circuits/ChiralFluctuationAndParametric.lean)) SPICE & Bench Verification Report
 
-**Module:** `Module_174` — Parametric Self-Start Threshold ($m > 2/Q$) vs. Closed Self-Pump Back-Action Dichotomy  
+**Module:** [`FieldLean/Circuits/ChiralFluctuationAndParametric.lean`](../../../FieldLean/Circuits/ChiralFluctuationAndParametric.lean) — Parametric Self-Start Threshold ($m > 2/Q$) vs. Closed Self-Pump Back-Action Dichotomy  
 **Pack:** `pack_64_m174_parametric_threshold_vs_back_action_dichotomy`  
 **Simulators:** `ngspice-39` (trapezoidal integration, `reltol=1e-6`, `abstol=1e-12`, `vntol=1e-9`) + `scipy.integrate.solve_ivp(..., method='DOP853', rtol=1e-12, atol=1e-14)`  
 **Result:** **4/4 PASS** (wall time: `11.84 s`, zero errors/warnings)
@@ -58,7 +58,7 @@ Replacing the external pump with an internal $2\omega_0$ mechanical resonator in
 
 ## 4. Lean-to-SPICE Parity
 
-| Lean 4 Theorem (`Module_174`) | SPICE / DOP853 Witness | Parity |
+| Lean 4 Theorem ([`FieldLean/Circuits/ChiralFluctuationAndParametric.lean`](../../../FieldLean/Circuits/ChiralFluctuationAndParametric.lean)) | SPICE / DOP853 Witness | Parity |
 | :--- | :--- | :--- |
 | `m174_parametric_self_start_threshold_iff` ($m > 2/Q$ iff self-start) | `B174_01` ($m=0.02$ decay), `B174_03` ($m=0.03$ vs $0.08$: $3.66\times 10^5\times$ jump) | Exact |
 | Open-system mechanical-to-electrical power identity ($P_{\text{mech}} = \sum P_{\text{diss}}$) | `B174_02` ($4.1206\text{ mW}$ vs $4.1200\text{ mW}$, `0.015%` closure) | Exact |
@@ -66,20 +66,18 @@ Replacing the external pump with an internal $2\omega_0$ mechanical resonator in
 
 ## 5. Reproducibility
 
-Run the full M174 verification suite directly from the `spice/` directory (writes generated `.cir` netlists, `m174_spice_results.json`, and report into the selected working directory):
+Run the Pack 64 verification runner from the repository root via [`verification/spice/runners/verify_m174_spice_suite.py`](../runners/verify_m174_spice_suite.py) (reads `b174_01.cir`–`b174_04.cir` from `--workdir` and writes `m174_spice_results.json`; the recorded ledger is checked in at [`verification/spice/runners/m174_spice_results.json`](../runners/m174_spice_results.json)):
 
 ```bash
-# Default: runs in the script's own directory (03_runners_and_results/)
-python3 03_runners_and_results/verify_m174_spice_suite.py
+# Default: runs in the script's own directory (verification/spice/runners/)
+python3 verification/spice/runners/verify_m174_spice_suite.py
 
-# Or target a dedicated working directory (e.g., an unpacked Pack 64 bundle directory):
-python3 03_runners_and_results/verify_m174_spice_suite.py --workdir ./pack_64_m174_spice_suite
+# Or target a dedicated working directory containing b174_01.cir..b174_04.cir:
+python3 verification/spice/runners/verify_m174_spice_suite.py --workdir ./pack_64_m174_spice_suite
 ```
 
-To run the full 64-pack / 314-netlist suite including Pack 64:
+To run the full multi-pack SPICE harness across unpacked pack directories plus standalone packs:
 
 ```bash
-python3 03_runners_and_results/run_all_spice_benchmarks_v174.py --bundle-dir 04_netlist_bundles
+python3 verification/spice/runners/run_all_spice_benchmarks_v176.py --root verification/spice/runners
 ```
-
-Artifacts generated in the target working directory: `b174_01.cir`–`b174_04.cir`, `m174_spice_results.json`, and `M174_SPICE_AND_BENCH_REPORT.md`.

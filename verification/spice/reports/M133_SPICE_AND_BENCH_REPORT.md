@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-- **Theorem Suite (Module 133):** `dissipative_zeno_bic_time_advance.lean` — **36/36 zero-axiom constructive theorems** verified in stock **Lean 4.15.0** (Init-only, 0 sorryAx, 0 Classical.choice, `-DwarningAsError=true` exit 0).
+- **Theorem Suite (Module 133):** [`FieldLean/Circuits/IndustrialMagneticsAndBic.lean`](../../../FieldLean/Circuits/IndustrialMagneticsAndBic.lean) — **36/36 zero-axiom constructive theorems** verified in stock **Lean 4.15.0** (Init-only, 0 sorryAx, 0 Classical.choice, `-DwarningAsError=true` exit 0).
 - **Industrial SPICE Cross-Validation:** **6/6 PASS (100.0%)** in stock **ngspice-39** (1.33 s wall-clock runtime) + synchronized **Discrete-Gradient Python Newton-MNA** (max `|ΔE_BIC| = 4.861e-19 J`).
 - **Physical Bench Measurability:** **6/6 (100.0%) Tier-1 Direct COTS Breadboard** ($0.80–$6.50 per experiment, total combined kit $14.50 BOM, measurable with any 2-channel Oscilloscope, DMM, Function Generator, and $55 NanoVNA).
 

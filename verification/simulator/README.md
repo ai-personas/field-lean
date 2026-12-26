@@ -1,6 +1,6 @@
 # FieldLean — Python Simulator, Foundry Compilers & Verification Oracles
 
-This directory contains the reference Python Modified Nodal Analysis (MNA) simulator, companion layout/foundry prototype compilers (`m186`–`m189`), and **30** `pytest` verification suites (**531 passed** tests, including byte-level GDSII v6.0 & RS-274X Gerber round-trip and audit-script regression checks).
+This directory contains the reference Python Modified Nodal Analysis (MNA) simulator, companion layout/foundry prototype compilers (`m186_*`–`m189_*`), and **30** `pytest` verification suites (**531 passed** tests, including byte-level GDSII v6.0 & RS-274X Gerber round-trip and audit-script regression checks). Note that the `m186_*`–`m189_*` compiler scripts and `check_m175_*`–`check_m192_*` check scripts retain legacy `m*` filename prefixes for test and CLI stability while verifying the canonical `FieldLean/<Domain>/` modules (see [`FieldLean/Hardware/`](../../FieldLean/Hardware/) and [`docs/THEOREM_INDEX.md`](../../docs/THEOREM_INDEX.md)).
 
 ## Core Simulator & Foundry Compilers
 

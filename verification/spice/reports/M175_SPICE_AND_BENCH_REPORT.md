@@ -1,6 +1,6 @@
-# Pack 65 (`Module_175`) SPICE & Bench Verification Report
+# Pack 65 ([`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean)) SPICE & Bench Verification Report
 
-**Module:** `Module_175` — Constructive Non-Ordered Field Foundation (`NonOrderedField K`), Complex Quadratic Extension (`ComplexExt F`) with Total Multiplicative Inverse, Sesquilinear Hermitian Tellegen–Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ω Cayley Smith-Chart Unitarity  
+**Module:** [`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean) — Constructive Non-Ordered Field Foundation (`NonOrderedField K`), Complex Quadratic Extension (`ComplexExt F`) with Total Multiplicative Inverse, Sesquilinear Hermitian Tellegen–Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ω Cayley Smith-Chart Unitarity  
 **Pack:** `pack_65_m175_complex_field_phasor_smith_poynting`  
 **Simulators:** `ngspice-39` (`.ac` small-signal complex phasor + `.tran` trapezoidal time-domain waveforms) + `scipy.linalg.solve` (`numpy.complex128` exact Modified Nodal Analysis cross-verification)  
 **Scrutiny Tier:** **4/4 (100.0%) `PHYSICAL_COTS`** (`0` `B`-sources, `0` `E/G/H/F` controlled sources; only physical `V`, `R`, `L`, `C`, and Gummel-Poon `2N3904`/`2N3906` `Q` devices)  
@@ -8,7 +8,7 @@
 
 ## 1. Circuit Architecture & COTS Component Realization
 
-Pack 65 validates every algebraic and cohomological layer of `Module_175` in physical circuit hardware:
+Pack 65 validates every algebraic and cohomological layer of [`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean) (`m175_*`) in physical circuit hardware:
 
 | Benchmark | Topology & Frequency | COTS Bill of Materials (`100% PHYSICAL_COTS`) | Lean 4 Theorems Verified |
 | :--- | :--- | :--- | :--- |
@@ -21,17 +21,17 @@ Pack 65 validates every algebraic and cohomological layer of `Module_175` in phy
 
 | ID | Scrutiny | Benchmark | Key `ngspice-39` Measured Outputs | SPICE vs. MNA / Theory Parity | Status |
 | :--- | :---: | :--- | :--- | :--- | :---: |
-| **B175_01** | `PHYSICAL_COTS` | `50 Ω` RF Smith-Chart Reflection Bridge (5 Regimes) | $|\Gamma|^2_{\text{AC}} = [0.0000, 1.0000, 0.2500, 0.5000, 9.0000]$; $\Gamma_4 = 0.5000 + j0.5000$ ($Z_{\text{Cayley}} = 50.000 + j100.000\text{ Ω}$); `2N3906+2N3904` INIC $Z_{\text{in}} = -25.0000\text{ Ω}$, $|\Gamma_5|^2_{\text{tran}} = 8.9987$ | `4.406e-12` (AC vs. MNA) / `0.014%` (nonlinear `.tran`) | **PASS** |
-| **B175_02** | `PHYSICAL_COTS` | All-Frequency Zobel `RL ‖ RC` Twin (`100 Hz – 100 MHz`) | `301` log points: $|Z_{\text{in}}| = 50.000000 \pm 8.33\times 10^{-15}\text{ Ω}$, $\max|\angle Z_{\text{in}}| = 9.54\times 10^{-15\,\circ}$, $\max|S_{11}| = 1.39\times 10^{-16}$; step $R_{\text{in}}(t) = 50.000000\text{ Ω}$ | `1.665e-16` (IEEE-754 $\epsilon$) | **PASS** |
-| **B175_03** | `PHYSICAL_COTS` | Boucherot `LCL` Constant-Current Gyrator ($X = 50\text{ Ω}$) | $|I_{\text{load}}|_{\text{AC}} = [0.200000, 0.200000, 0.200000]\text{ A}$ ($\angle -90.000^\circ$), `.tran` pk $[0.20002, 0.20012]\text{ A}$; $Z_{\text{in}} = [2.5000\text{ MΩ}, 50.0000\text{ Ω}, 10.0000 - j20.0000\text{ Ω}]$ | `1.776e-16` (`|I_load|` spread across `1.12e5:1` load range) | **PASS** |
-| **B175_04** | `PHYSICAL_COTS` | 3-Node, 4-Branch AC Phasor Tellegen–Poynting Network | $\Phi_2 = 4.0000 - j2.0000\text{ V}$, $I_{12} = 2 - j1\text{ A}$, $I_A = 1 + j1\text{ A}$, $I_B = 1 - j2\text{ A}$; $|\sum V_e I_e^*| = 0.00\text{ VA}$; $S_{\text{in}} = 20.0000\text{ W} + j10.0000\text{ VAR}$ (`.tran` $\langle P_{\text{in}}\rangle = 20.0004\text{ W}$, $\langle P_{\text{Joule}}\rangle = 19.9999\text{ W}$) | `0.000e+00` (`4.44e-16` vs. `scipy` MNA) | **PASS** |
+| **B175_01** | `PHYSICAL_COTS` | `50 Ω` RF Smith-Chart Reflection Bridge (5 Regimes) | $\lvert\Gamma\rvert^2_{\text{AC}} = [0.0000, 1.0000, 0.2500, 0.5000, 9.0000]$; $\Gamma_4 = 0.5000 + j0.5000$ ($Z_{\text{Cayley}} = 50.000 + j100.000\text{ Ω}$); `2N3906+2N3904` INIC $Z_{\text{in}} = -25.0000\text{ Ω}$, $\lvert\Gamma_5\rvert^2_{\text{tran}} = 8.9987$ | `4.406e-12` (AC vs. MNA) / `0.014%` (nonlinear `.tran`) | **PASS** |
+| **B175_02** | `PHYSICAL_COTS` | All-Frequency Zobel `RL ‖ RC` Twin (`100 Hz – 100 MHz`) | `301` log points: $\lvert Z_{\text{in}}\rvert = 50.000000 \pm 8.33\times 10^{-15}\text{ Ω}$, $\max\lvert\angle Z_{\text{in}}\rvert = 9.54\times 10^{-15\,\circ}$, $\max\lvert S_{11}\rvert = 1.39\times 10^{-16}$; step $R_{\text{in}}(t) = 50.000000\text{ Ω}$ | `1.665e-16` (IEEE-754 $\epsilon$) | **PASS** |
+| **B175_03** | `PHYSICAL_COTS` | Boucherot `LCL` Constant-Current Gyrator ($X = 50\text{ Ω}$) | $\lvert I_{\text{load}}\rvert_{\text{AC}} = [0.200000, 0.200000, 0.200000]\text{ A}$ ($\angle -90.000^\circ$), `.tran` pk $[0.20002, 0.20012]\text{ A}$; $Z_{\text{in}} = [2.5000\text{ MΩ}, 50.0000\text{ Ω}, 10.0000 - j20.0000\text{ Ω}]$ | `1.776e-16` ($\lvert I_{\text{load}}\rvert$ spread across `1.12e5:1` load range) | **PASS** |
+| **B175_04** | `PHYSICAL_COTS` | 3-Node, 4-Branch AC Phasor Tellegen–Poynting Network | $\Phi_2 = 4.0000 - j2.0000\text{ V}$, $I_{12} = 2 - j1\text{ A}$, $I_A = 1 + j1\text{ A}$, $I_B = 1 - j2\text{ A}$; $\lvert\sum V_e I_e^*\rvert = 0.00\text{ VA}$; $S_{\text{in}} = 20.0000\text{ W} + j10.0000\text{ VAR}$ (`.tran` $\langle P_{\text{in}}\rangle = 20.0004\text{ W}$, $\langle P_{\text{Joule}}\rangle = 19.9999\text{ W}$) | `0.000e+00` (`4.44e-16` vs. `scipy` MNA) | **PASS** |
 
 ## 3. Detailed Physics, Complex Cohomology & Bench Verification
 
 ### `B175_01` — `50 Ω` RF Smith-Chart Directional Bridge & COTS 2-BJT Linvill/Larky INIC
 In a balanced `50 Ω` Wheatstone reflection bridge driven by $V_{\text{src}} = 2.0\text{ V}\angle 0^\circ$, the reference node provides the unit incident wave $a = V(n_{\text{ref}}) = 1.000000\text{ V}\angle 0^\circ$ while the differential bridge voltage directly yields the complex Cayley reflection coefficient $b/a = (V(n_{\text{port}}) - V(n_{\text{ref}}))/V(n_{\text{ref}}) = (Z_L - 50)/(Z_L + 50) = \Gamma(Z_L)$:
 
-| Termination Regime | Load $Z_L$ | Measured $\Gamma$ (`ngspice-39` `.ac`) | $|\Gamma|^2$ (`.ac`) | $|\Gamma|^2$ (`.tran`) | $1 - |\Gamma|^2$ Trichotomy |
+| Termination Regime | Load $Z_L$ | Measured $\Gamma$ (`ngspice-39` `.ac`) | $\lvert\Gamma\rvert^2$ (`.ac`) | $\lvert\Gamma\rvert^2$ (`.tran`) | $1 - \lvert\Gamma\rvert^2$ Trichotomy |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | 1. Matched | `50 Ω` | `0.000000 + j0.000000` | `0.000000` | `0.000000` | `+1.0000 > 0` (100% absorbed) |
 | 2. Lossless Inductive | `+j50 Ω` (`50 µH`) | `0.000000 + j1.000000` | `1.000000` | `0.999394` | `0.0000 = 0` (unitary boundary) |
@@ -39,7 +39,7 @@ In a balanced `50 Ω` Wheatstone reflection bridge driven by $V_{\text{src}} = 2
 | 4. Complex Reactive Mismatch | `50 + j100 Ω` | `0.500000 + j0.500000` | `0.500000` | `0.499863` | `+0.5000 > 0` (`3.01 dB` return loss) |
 | 5. Active Negative-R INIC | `-25.0000 Ω` (`2N3906+2N3904`) | `-3.000000 + j0.000000` | `9.000000` | `8.998724` | `-8.0000 < 0` (`9×` reflected power gain) |
 
-Applying the inverse Cayley map $Z_0 (1 + \Gamma)/(1 - \Gamma)$ (`m175_smith_inverse_cayley_reconstruction`) to Regime 4 recovers $50.000000 + j100.000000\text{ Ω}$ to `5.55e-17`, and to Regime 5 recovers $-25.000000 + j0.000000\text{ Ω}$ to `4.41e-12`. Because the `2N3906 + 2N3904` circuit is an open-circuit-stable current-inversion INIC, driving it from the `50 Ω` bridge source produces a positive net loop resistance $R_s + R_{\text{INIC}} = +25\text{ Ω} > 0$, ensuring unconditional time-domain stability (`|\Gamma|^2_{\text{tran}} = 8.998724` under `4 mV` peak sinusoidal excitation).
+Applying the inverse Cayley map $Z_0 (1 + \Gamma)/(1 - \Gamma)$ (`m175_smith_inverse_cayley_reconstruction`) to Regime 4 recovers $50.000000 + j100.000000\text{ Ω}$ to `5.55e-17`, and to Regime 5 recovers $-25.000000 + j0.000000\text{ Ω}$ to `4.41e-12`. Because the `2N3906 + 2N3904` circuit is an open-circuit-stable current-inversion INIC, driving it from the `50 Ω` bridge source produces a positive net loop resistance $R_s + R_{\text{INIC}} = +25\text{ Ω} > 0$, ensuring unconditional time-domain stability ($\lvert\Gamma\rvert^2_{\text{tran}} = 8.998724$ under `4 mV` peak sinusoidal excitation).
 
 ### `B175_02` — COTS All-Frequency Zobel `RL ‖ RC` Constant-Resistance Twin (`100 Hz – 100 MHz`)
 With $R = 50\text{ Ω}$, $L = 25\,\mu\text{H}$, and $C = 10\text{ nF}$ satisfying $L/C = 2500 = R^2$:
@@ -64,24 +64,27 @@ At $f_0 = 1591.549431\text{ Hz}$ ($\omega_0 = 10^4\text{ rad/s}$) with $V_{\text
 
 ## 4. Lean-to-SPICE Parity Ledger
 
-| Lean 4 Theorem (`Module_175`) | Hardware SPICE + Complex MNA Witness | Parity |
+| Lean 4 Theorem ([`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean)) | Hardware SPICE + Complex MNA Witness | Parity |
 | :--- | :--- | :---: |
-| `m175_smith_one_sub_normSq_gamma_master_identity` & `m175_smith_passivity_unitarity_amplification_trichotomy_iff` | `B175_01` (`|\Gamma|^2 = 0, 1, 0.25, 0.5, 9.0` across passive, lossless, and `2N3906+2N3904` active INIC loads) | Exact (`4.41e-12`) |
+| `m175_smith_one_sub_normSq_gamma_master_identity` & `m175_smith_passivity_unitarity_amplification_trichotomy_iff` | `B175_01` ($\lvert\Gamma\rvert^2 = 0, 1, 0.25, 0.5, 9.0$ across passive, lossless, and `2N3906+2N3904` active INIC loads) | Exact (`4.41e-12`) |
 | `m175_smith_inverse_cayley_reconstruction` | `B175_01` ($50(1+\Gamma)/(1-\Gamma) = 50+j100\text{ Ω}$ and $-25+j0\text{ Ω}$) | Exact (`5.55e-17`) |
 | `m175_imm_rl_rc_constant_resistance_zobel_twin` & `m175_bench_zobel_and_boucherot_ac_witness` | `B175_02` ($Z_{\text{in}} = 50.000\text{ Ω}\angle 0^\circ$ across `100 Hz – 100 MHz`; $S_{RL}+S_{RC} = 50+j0\text{ W}$) | Exact (`1.67e-16`) |
-| `m175_imm_boucherot_lcl_complex_gyrator` | `B175_03` ($|I_{\text{load}}| = 0.200000\text{ A}$ invariant across `1 mΩ`, `50 Ω`, `50+j100 Ω`; $Z_{\text{in}} = 2500/Z_L$) | Exact (`1.78e-16`) |
-| `m175_phasor_sesquilinear_tellegen_orthogonality` & `m175_phasor_complex_poynting_network_balance` | `B175_04` ($|\sum V_e I_e^*| = 0.00\text{ VA}$, $S_{\text{in}} = 20.000\text{ W} + j10.000\text{ VAR}$, `.tran` $20.000\text{ W}$) | Exact (`0.00e+00`) |
+| `m175_imm_boucherot_lcl_complex_gyrator` | `B175_03` ($\lvert I_{\text{load}}\rvert = 0.200000\text{ A}$ invariant across `1 mΩ`, `50 Ω`, `50+j100 Ω`; $Z_{\text{in}} = 2500/Z_L$) | Exact (`1.78e-16`) |
+| `m175_phasor_sesquilinear_tellegen_orthogonality` & `m175_phasor_complex_poynting_network_balance` | `B175_04` ($\lvert\sum V_e I_e^*\rvert = 0.00\text{ VA}$, $S_{\text{in}} = 20.000\text{ W} + j10.000\text{ VAR}$, `.tran` $20.000\text{ W}$) | Exact (`0.00e+00`) |
 
 ## 5. Reproducibility
 
-Run the standalone Pack 65 (`Module_175`) verification suite directly (auto-generates and audits all four `100% PHYSICAL_COTS` `.cir` netlists in an isolated scratch directory and writes `m175_spice_results.json`):
+Run the standalone Pack 65 ([`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean)) verification suite directly via [`verification/spice/runners/verify_m175_spice_suite.py`](../runners/verify_m175_spice_suite.py) (auto-generates and audits all four `100% PHYSICAL_COTS` `.cir` netlists in an isolated scratch directory and writes `m175_spice_results.json`):
 
 ```bash
-# Default: writes m175_spice_results.json in the script's directory (03_runners_and_results/)
-python3 03_runners_and_results/verify_m175_spice_suite.py
+# Default: writes m175_spice_results.json in the script's directory (verification/spice/runners/)
+python3 verification/spice/runners/verify_m175_spice_suite.py
 
 # Or target a dedicated working directory and also export standalone b175_01.cir..b175_04.cir files:
-python3 03_runners_and_results/verify_m175_spice_suite.py \
+python3 verification/spice/runners/verify_m175_spice_suite.py \
   --workdir ./pack_65_m175_spice_suite \
   --emit-cir-dir ./pack_65_m175_spice_suite
+
+# Run the companion ngspice-coupled pytest oracle:
+pytest -v verification/simulator/checks/check_m175_complex_field_smith_phasor.py
 ```

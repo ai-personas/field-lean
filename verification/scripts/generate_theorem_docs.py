@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import pathlib
 import re
 import shutil
@@ -117,7 +118,7 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Synthesis Paper", "papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex"),
     ],
     "FieldLean/Circuits/NonconservativeOpenSystems.lean": [
-        ("Wave 12 Report", "verification/spice/reports/WAVE12_SPICE_REPORT.md"),
+        ("Open-System SPICE Report", "verification/spice/reports/WAVE12_SPICE_REPORT.md"),
         ("LaTeX Technical Report", "papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex"),
     ],
 }
@@ -330,132 +331,650 @@ def render_group_md(title: str, intro: str, items: list[dict], depth_prefix: str
     return "\n".join(out)
 
 
-def _m_to_lean_files(m: int) -> list[str]:
-    if 1 <= m <= 15 or m in (175, 176):
-        return ["FieldLean/Algebra/OrderedAndFiniteFields.lean"]
-    if 16 <= m <= 30:
-        return ["FieldLean/Circuits/ElectrodynamicConservation.lean"]
-    if 31 <= m <= 43:
-        return ["FieldLean/Circuits/PassivityFosterReciprocity.lean"]
-    if 44 <= m <= 55:
-        return ["FieldLean/Circuits/ThreePhaseAndPowerStages.lean"]
-    if 56 <= m <= 69:
-        return ["FieldLean/Circuits/SwitchedCapAndMetamaterials.lean"]
-    if 70 <= m <= 84:
-        return ["FieldLean/Circuits/TopolectricAndWaveguides.lean"]
-    if 85 <= m <= 96:
-        return ["FieldLean/Circuits/EnergyHarvestingCycles.lean"]
-    if 97 <= m <= 108:
-        return ["FieldLean/Circuits/GraphHodgeAndSynthesis.lean"]
-    if 109 <= m <= 122:
-        return ["FieldLean/Circuits/SuperconductingSymplecticBraiding.lean"]
-    if 123 <= m <= 135:
-        return ["FieldLean/Circuits/IndustrialMagneticsAndBic.lean"]
-    if 136 <= m <= 144:
-        return ["FieldLean/Circuits/ChargeFluxBraidNetworks.lean"]
-    if 145 <= m <= 152:
-        return ["FieldLean/Circuits/RingBalancingAndConverters.lean"]
-    if 153 <= m <= 165:
-        return ["FieldLean/Circuits/NonconservativeOpenSystems.lean"]
-    if 166 <= m <= 174:
-        return ["FieldLean/Circuits/ChiralFluctuationAndParametric.lean"]
-    mapping = {
-        177: ["FieldLean/Algebra/SymmetricMonoidalCategory.lean"],
-        178: ["FieldLean/Physics/SymplecticCapacitiveDesalination.lean"],
-        179: ["FieldLean/Physics/GaloisVortexWaterFilter.lean"],
-        180: ["FieldLean/Physics/ThreeStageSolidStatePurifier.lean"],
-        181: ["FieldLean/Physics/ProjectiveHoneycombDesalination.lean"],
-        182: ["FieldLean/Physics/SubDebyeSeawaterIntercalation.lean"],
-        183: ["FieldLean/Physics/RadiativeSkyWindowCooling.lean"],
-        184: ["FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean"],
-        185: [
+@dataclass(frozen=True)
+class SpicePack:
+    pack_id: str
+    lean_modules: tuple[str, ...]
+    domain: str
+    passed: int
+    total: int
+    physical_cots: int
+    hybrid_analog: int
+    behavioral_emul: int
+    is_standalone_dir: bool = False
+
+
+# Canonical 85-pack ngspice verification metadata:
+# - pack_01 .. pack_66: runner IDs inside verification/spice/runners/run_all_spice_benchmarks_v176.py
+# - pack_67_m178 .. pack_85_m192_b10_3dic_topological_foundry: on-disk directories under verification/spice/netlists/
+SPICE_PACKS: tuple[SpicePack, ...] = (
+    SpicePack(
+        "pack_01",
+        ("FieldLean/Algebra/OrderedAndFiniteFields.lean",),
+        "Foundational Graph, Conservation & Energy-Drift",
+        7, 7, 7, 0, 0,
+    ),
+    SpicePack(
+        "pack_02",
+        (
+            "FieldLean/Algebra/OrderedAndFiniteFields.lean",
+            "FieldLean/Circuits/ElectrodynamicConservation.lean",
+        ),
+        "Nonlinear Diodes, Bregman Cap, Saturating & Hysteretic Magnetics",
+        7, 7, 4, 0, 3,
+    ),
+    SpicePack(
+        "pack_03",
+        ("FieldLean/Circuits/ElectrodynamicConservation.lean",),
+        "Transmission Lines, Bertotti, MOSFET/Memristor, Thermal, Yee & Exergy",
+        7, 7, 3, 0, 4,
+    ),
+    SpicePack(
+        "pack_04",
+        (
+            "FieldLean/Circuits/ElectrodynamicConservation.lean",
+            "FieldLean/Circuits/PassivityFosterReciprocity.lean",
+        ),
+        "Josephson/SQUID, MEMS Pull-In, Reciprocity, Kelvin-Onsager, Battery & Hall",
+        7, 7, 1, 1, 5,
+    ),
+    SpicePack(
+        "pack_05",
+        (
+            "FieldLean/Circuits/PassivityFosterReciprocity.lean",
+            "FieldLean/Circuits/ThreePhaseAndPowerStages.lean",
+        ),
+        "Foster Slope, Nyquist Noise, Kron, Memcapacitor Counterexample & 3-Phase",
+        7, 7, 4, 0, 3,
+    ),
+    SpicePack(
+        "pack_06",
+        ("FieldLean/Circuits/ThreePhaseAndPowerStages.lean",),
+        "Hardware Design I: Precharger, ZCS Shuttle, Harvester, eFuse, Woodbury & Choke",
+        6, 6, 3, 0, 3,
+    ),
+    SpicePack(
+        "pack_07",
+        (
+            "FieldLean/Circuits/ThreePhaseAndPowerStages.lean",
+            "FieldLean/Circuits/SwitchedCapAndMetamaterials.lean",
+        ),
+        "Hardware Design II: EMI, Zobel CPL, Charge Pump, STAR, CDS & GaN ZVS",
+        6, 6, 4, 0, 2,
+    ),
+    SpicePack(
+        "pack_08",
+        (
+            "FieldLean/Circuits/SwitchedCapAndMetamaterials.lean",
+            "FieldLean/Circuits/TopolectricAndWaveguides.lean",
+        ),
+        "Wave & Metamaterial: N-Path Circulator, Tsunami LC, PT-WPT, NIC, CRLH & CPA",
+        6, 6, 5, 0, 1,
+    ),
+    SpicePack(
+        "pack_09",
+        (
+            "FieldLean/Circuits/TopolectricAndWaveguides.lean",
+            "FieldLean/Circuits/EnergyHarvestingCycles.lean",
+        ),
+        "Topological & Transduction: SSH, 4D Tesseract, Kramers, FHN, Faraday & Piezo",
+        6, 6, 3, 1, 2,
+    ),
+    SpicePack(
+        "pack_10",
+        (
+            "FieldLean/Circuits/GraphHodgeAndSynthesis.lean",
+            "FieldLean/Circuits/ElectrodynamicConservation.lean",
+        ),
+        "Frontier Topology I: Braess, Foster Sum, FDNR, Sierpinski, Bott-Duffin, pi-Flux & BVD",
+        7, 7, 5, 2, 0,
+    ),
+    SpicePack(
+        "pack_11",
+        (
+            "FieldLean/Algebra/OrderedAndFiniteFields.lean",
+            "FieldLean/Circuits/ElectrodynamicConservation.lean",
+        ),
+        "Core Completion A: Nonlinear Multi-Node, Dual-Nonlinear, Decay & Third-Law Fourier",
+        5, 5, 4, 0, 1,
+    ),
+    SpicePack(
+        "pack_12",
+        (
+            "FieldLean/Circuits/ElectrodynamicConservation.lean",
+            "FieldLean/Circuits/PassivityFosterReciprocity.lean",
+        ),
+        "Core Completion B: 3D Yee, Co-Energy, L2 Contraction, Quarter-Wave & Barbalat",
+        5, 5, 3, 0, 2,
+    ),
+    SpicePack(
+        "pack_13",
+        (
+            "FieldLean/Circuits/PassivityFosterReciprocity.lean",
+            "FieldLean/Circuits/ThreePhaseAndPowerStages.lean",
+        ),
+        "Core Completion C: Manley-Rowe, PV MPPT, N-Step Adiabatic, Bragg & Meissner",
+        6, 6, 5, 0, 1,
+    ),
+    SpicePack(
+        "pack_14",
+        (
+            "FieldLean/Circuits/SwitchedCapAndMetamaterials.lean",
+            "FieldLean/Circuits/TopolectricAndWaveguides.lean",
+        ),
+        "No-Go & Parametric: PISI, Cold-Sky TEG, Cold Damping, Walsh, Neg-Mass & Ising",
+        6, 6, 2, 2, 2,
+    ),
+    SpicePack(
+        "pack_15",
+        ("FieldLean/Circuits/TopolectricAndWaveguides.lean",),
+        "Topo/Quantum A: Space Tether, 2T Time-Crystal, Parametric Squeezing & Fredkin",
+        4, 4, 3, 0, 1,
+    ),
+    SpicePack(
+        "pack_16",
+        ("FieldLean/Circuits/TopolectricAndWaveguides.lean",),
+        "Topo/Quantum B: SC Diode, Wilczek-Zee Holonomy, Fresnel Time-Echo & 28-Domain",
+        4, 4, 0, 0, 4,
+    ),
+    SpicePack(
+        "pack_17",
+        ("FieldLean/Circuits/EnergyHarvestingCycles.lean",),
+        "Electricity Gen A: Air-Gen, 3-Case Faraday Paradox, Brillouin Rectenna & Bennet",
+        4, 4, 3, 0, 1,
+    ),
+    SpicePack(
+        "pack_18",
+        ("FieldLean/Circuits/EnergyHarvestingCycles.lean",),
+        "Electricity Gen B: SSHI Piezo, >50% Over-Coupled, Tandem PV, TENG, RED & Master",
+        6, 6, 4, 1, 1,
+    ),
+    SpicePack(
+        "pack_19",
+        ("FieldLean/Circuits/GraphHodgeAndSynthesis.lean",),
+        "Frontier Topology II: Self-Dual Bridge, Calderon DtN Cloak & Skin Funnel",
+        3, 3, 2, 1, 0,
+    ),
+    SpicePack(
+        "pack_20",
+        ("FieldLean/Circuits/GraphHodgeAndSynthesis.lean",),
+        "Frontier Topology III: Hodge Harmonic Hole, Signed Neg-R Stability & Synthesis",
+        3, 3, 1, 2, 0,
+    ),
+    SpicePack(
+        "pack_21_m133_dissipative_zeno_bic_ngd",
+        ("FieldLean/Circuits/IndustrialMagneticsAndBic.lean",),
+        "Nonlinear Cloaked BIC, Ohmic Zeno Resurrection, Fano-EIT & Causal NGD",
+        6, 6, 4, 0, 2,
+    ),
+    SpicePack(
+        "pack_22_m134_emergent_energy_dichotomy",
+        ("FieldLean/Circuits/IndustrialMagneticsAndBic.lean",),
+        "Emergent Energy Extraction vs Zero-Gain Closed-Cycle Dichotomy",
+        6, 6, 1, 0, 5,
+    ),
+    SpicePack(
+        "pack_23_m135_aperture_current_inversion",
+        ("FieldLean/Circuits/IndustrialMagneticsAndBic.lean",),
+        "Arithmetic-Harmonic Determinant Duality & Uniform-Aperture DC Inversion",
+        6, 6, 0, 0, 6,
+    ),
+    SpicePack(
+        "pack_24_m109_m120_quantum_symplectic_braiding",
+        ("FieldLean/Circuits/SuperconductingSymplecticBraiding.lean",),
+        "Quantum, Superconducting, Symplectic Sp(2N) & Non-Abelian Braiding",
+        12, 12, 1, 7, 4,
+    ),
+    SpicePack(
+        "pack_25_m121_m132_industrial_magnetics",
+        (
+            "FieldLean/Circuits/SuperconductingSymplecticBraiding.lean",
+            "FieldLean/Circuits/IndustrialMagneticsAndBic.lean",
+        ),
+        "Counter-Intuitive Industrial Magnetics: Inductrack, Inverse VRM, Cuk 3W, Cloak & EPM",
+        12, 12, 2, 0, 10,
+    ),
+    SpicePack(
+        "pack_26_m136_charge_sharing_braid_hankel",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Non-Commutative Charge-Sharing Braid, All-Horizon Greedy Dominance & 4-Sample Hankel BMS",
+        6, 6, 6, 0, 0,
+    ),
+    SpicePack(
+        "pack_27_m137_flux_sharing_braid_hankel_smes",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Dual Flux-Sharing SMES Braid, Rsw-Invariant Impulse Loss & 4-Sample Hankel Diagnostics",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_28_m138_polarity_inverting_signed_braid",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Polarity-Inverting H-Bridge Signed-Charge Anti-Braid, Annihilation & Frustrated Extinction",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_29_m139_projective_mobius_cross_ratio",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Projective Mobius Sensor Divider & 4-Tap Cross-Ratio Complete Drift/Lead Invariance",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_30_m140_inductorless_rc_overshoot_dichotomy",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Inductorless Passive RC Dichotomy: Grounded Max Principle vs Floating Twin-T/Bootstrap",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_31_m141_absorptive_reflectionless_notch",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Constant-Resistance Dual-Reactance Absorptive Reflectionless Notch & Zero-S11 Diplexer",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_32_m142_dickson_cockcroft_hierarchy",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Switched-Cap Charge-Multiplier Conservation, Dickson vs CW 14:3 Hierarchy & Tapering",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_33_m143_boucherot_lcc_cc_cv",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "Boucherot LCL/LCC Wireless Immittance Gyrator, Dead-Short Immunity & CC/CV EV Charging",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_34_m144_polyphase_rc_image_rejection",
+        ("FieldLean/Circuits/ChargeFluxBraidNetworks.lean",),
+        "4-Phase Passive Polyphase RC Chirality Symmetry Breaking & Broadband Image Rejection",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_35_m145_four_cell_ring_deadbeat",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "4-Cell Open-Chain Dipole Stall vs Wrap-Around Ring Exact 1-Cycle Deadbeat Collapse",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_36_m146_wilkinson_selective_dissipation",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Wilkinson Even/Odd Selective Dissipation Combiner, sqrt(2)-Free k^2:1 & PA Fault Survival",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_37_m147_miller_gic_gbw_compensation",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Miller vs Bootstrap Crossover, Finite-GBW Op-Amp Negative-R Trap & Riso Compensation",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_38_m148_r2r_switch_matching_dnl",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "N-Bit R-2R Self-Replication, CMOS Switch Absorption (R+Rsw/2) & Thermometer Monotonicity",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_39_m149_boost_rhpz_tristate_cure",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Discrete Origin of Boost Converter RHP-Zero Step-Up Undershoot & Tri-State Elimination",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_40_m150_kinetic_proofreading_circuit",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Non-Equilibrium Kinetic Proofreading Circuit Breaking Wegscheider Ceiling (gamma -> gamma^2)",
+        4, 4, 3, 1, 0,
+    ),
+    SpicePack(
+        "pack_41_m151_parallel_busbar_current_reversal",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Parallel-Busbar Proximity Backward Current Reversal (M > L2) & 180-Deg Transposition Cure",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_42_m152_wave11_end_to_end_synthesis",
+        ("FieldLean/Circuits/RingBalancingAndConverters.lean",),
+        "Sixteen-Realm Cross-Domain Duality, GL(2,F) Cascade Closure & End-to-End Pipeline",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_43_m153_gain_kcl_dual_tellegen",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Common-Base alpha_F<1 KCL Deficit, 3-Stage 27x Current Creation & Dual-Graph Tellegen Breaking",
+        4, 4, 3, 1, 0,
+    ),
+    SpicePack(
+        "pack_44_m154_torsion_stokes_poynting",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Closed LC Baseline, Longitudinal Proca Channel, Open-Aperture Poynting Decay & Coherent Super-Accumulation",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_45_m155_parametric_noether_manley_rowe",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Constant-Q Elastance 2x Pull, Autonomous 2*f0 Parametric Pump, 5x Flux Compression & Non-Hermitian MR Breaking",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_46_m156_symplectic_unitarity_momentum",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        r"Tellegen Gyrator det=-1, Hybrid Isolator det=0, Active Unilateral \|S21\|^2=4>1 & Self-Propelling Dimer Momentum",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_47_m157_frustrated_gauge_holonomy",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Passive 1:2 Charge Multiplication, Open-Tree Weighted Invariant & H_loop=8 Frustrated Triangle Vacuum Extinction",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_48_m158_hall_onsager_grounded_rc",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Hall-Righi-Leduc Onsager Breaking, 3-Port Chiral Circulator & 0-Inductor Grounded-Cap Hall Sign Reversal/Rebound",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_49_m159_integrator_drift_vs_dg",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "SPICE Gear Energy Destruction, Quartic v=q^3 Trap Closed-Cycle Anomaly (-3*h^2) & Itoh-Abe Discrete-Gradient Cure",
+        4, 4, 2, 0, 2,
+    ),
+    SpicePack(
+        "pack_50_m160_wave12_master_synthesis",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "N=4 H_loop=16 Ring, Zero-Power Skew Triad, Extended-Universe Ledger & End-to-End Hardware Cascade",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_51_m161_inductorless_rc_zeno_holonomy",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Inductorless Marx-Farey RC Dissipative Zeno Holonomy, SO(2,F) Rotor & 4-Cap SO(3,F) Commutator",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_52_m162_nonlinear_ydelta_tomography",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Non-Perturbative Y-Delta-K4 Cross-Modulation Tomography, 3rd-Order Stealth Ray & Star-Null Inversion",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_53_m163_incremental_rayleigh_collapse",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Secant-Incremental Rayleigh Splitting on Series-Parallel Graphs & Ohm's-Law (s=1) Uniqueness",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_54_m164_passive_n_folded_bridge",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Passive Monotone Transfer Trichotomy & K4 1N4148 N-Shaped Double-Polarity-Reversal Bridge",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_55_m165_chiral_foster_gyrator_compression",
+        ("FieldLean/Circuits/NonconservativeOpenSystems.lean",),
+        "Chiral Foster's First Theorem & Universal Lossless-Gyrator Effective-Resistance Compression",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_56_m166_dual_lyapunov_gyrator_tur",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Dual-Lyapunov Gyrator-RLC Quadrature Clock Sub-Unity TUR Breach (Q=7/9 < 1 < 2) & LC No-Go",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_57_m167_isothermal_chiral_noise_ring",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Persistent 4:1 Isothermal Chiral Johnson-Nyquist Power Circulation & Lumped Thermal Hall Ring",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_58_m168_galois_reichert_rational_richards",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Galois Element-Count Gap Refuting Reichert over Q & 12-Element sqrt-Free Rational Richards Synthesis",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_59_m169_finite_nudge_tellegen_learning",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Exact Finite-Nudge Tellegen-Kron Adjoint, Squared Bregman-Tellegen Bound & BAT54 Diode LP Solver",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_60_m170_electrostatic_catalysis_pumps",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Electrostatic Catalysis 7-Vertex Reachability Heptagon (<2/3) & Cold/Vacuum-Catalyst Over-Unity Pumps",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_61_m171_spatial_vpd_tlvr_hybrid_bound",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Spatial AI-VPD TLVR Runaway Trilemma, SC-TLVR Cure & Clamped-Tellegen Hybrid Reactive Bound",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_62_m172_hodge_flux_gauge_chebyshev_z3",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Multi-Loop Capacitive-Hodge Non-Local Faraday Flux Gauge & Chebyshev Z3 Cyclotomic Tripler",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_63_m173_closed_zero_casimir_persistent_dc",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Closed Zero-Casimir Persistent DC Circulation & Newton-Gauss SO(2) Breaking",
+        6, 6, 6, 0, 0,
+    ),
+    SpicePack(
+        "pack_64_m174_parametric_threshold_vs_back_action_dichotomy",
+        ("FieldLean/Circuits/ChiralFluctuationAndParametric.lean",),
+        "Parametric Self-Start Threshold m > 2/Q vs. Closed Self-Pump Back-Action Dichotomy (B174_01-B174_04, DOP853 cross-verified to 1.69e-16)",
+        4, 4, 0, 4, 0,
+    ),
+    SpicePack(
+        "pack_65_m175_complex_field_phasor_smith_poynting",
+        ("FieldLean/Algebra/OrderedAndFiniteFields.lean",),
+        "Complex Phasor Tellegen–Poynting, 2N3906/2N3904 `-25 Ω` INIC Smith-Chart Reflection Gain, Zobel `50 Ω` Twin & Boucherot `LCL` Gyrator (`B175_01`–`B175_04`)",
+        4, 4, 4, 0, 0,
+    ),
+    SpicePack(
+        "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters",
+        ("FieldLean/Algebra/OrderedAndFiniteFields.lean",),
+        "Non-Ordered Field Ambient-Coupled Oscillation COTS Hardware Suite — Cayley Rotor, `PT`-Symmetric Harvester Dimer, Self-Starting BJT Limit-Cycle Harvester, Inductorless Gyrator-C Ring, High-`Q` Conjugate Rectenna & `2ω₀` Parametric Phase-Conjugate Generator (`B176_01`–`B176_06`)",
+        6, 6, 6, 0, 0,
+    ),
+    SpicePack(
+        "pack_67_m178",
+        ("FieldLean/Physics/SymplecticCapacitiveDesalination.lean",),
+        "Self-Powered Scale-Invariant 4-Bed Staggered ZCS Carousel SBCG-CDI Water Purifier & Boucherot Firewall (`B178_01`–`B178_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_68_m179",
+        ("FieldLean/Physics/GaloisVortexWaterFilter.lean",),
+        "GF5 Galois-Imaginary 5-Winding LC Quadrature Iso-Energy Tank & Chiral Wronskian Desalination Pipe (`B179_01`–`B179_04`; +1 co-sim helper deck in folder)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_69_m180",
+        ("FieldLean/Physics/ThreeStageSolidStatePurifier.lean",),
+        "3-Stage 100% Solid-State Water Purifier, Axial 5-Ring GF5 Check Valve & Electrolysis Clamp (`B180_01`–`B180_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_70_m181",
+        ("FieldLean/Physics/ProjectiveHoneycombDesalination.lean",),
+        "Unit-Turn P1(F5) Balun Wafer, Dual-Pole Sink & Eisenstein Shared-Wall Honeycomb Quarantine (`B181_01`–`B181_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_71_m182",
+        ("FieldLean/Physics/SubDebyeSeawaterIntercalation.lean",),
+        "Zero-Litho Planar Bloch-Galois HZO Flex-PCB Sheet & 4-Bed PBA/BiOCl Seawater Nernst ZCS Carousel (`B182_01`–`B182_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_72_m183",
+        ("FieldLean/Physics/RadiativeSkyWindowCooling.lean",),
+        "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Radiative Sky-Window Skin & 100 kHz Nail Firewall (`B183_01`–`B183_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_73_m184",
+        ("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean",),
+        "Transient Electrothermal Cooling Modes: Ballistic Thermal-Inductor Overshoot, Mpemba Crossover, EP2 Zeno, Braess Cut & GF5 Kapitza (`B184_01`–`B184_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_74_m177",
+        ("FieldLean/Algebra/SymmetricMonoidalCategory.lean",),
+        "Categorical Cascaded Gyrator-Transformer, Kron Cochain Quotient, Galois Unity-PF & PLM-177 Over-Rail Boost (`B177_01`–`B177_04`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_75_m177_emergent",
+        ("FieldLean/Algebra/SymmetricMonoidalCategory.lean",),
+        "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak (`B177_05`–`B177_08`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_76_m177_grand_emergent",
+        ("FieldLean/Algebra/SymmetricMonoidalCategory.lean",),
+        "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid (`B177_09`–`B177_12`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_77_m177_casimir_zpe",
+        ("FieldLean/Algebra/SymmetricMonoidalCategory.lean",),
+        "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier (`B177_13`–`B177_16`)",
+        4, 4, 4, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_78_m185_categorical_casimir",
+        (
             "FieldLean/Physics/CasimirHochschildCocycles.lean",
             "FieldLean/Physics/CasimirLevitationAndEpSensors.lean",
-        ],
-        186: ["FieldLean/Hardware/CotsCatalogMonoidal.lean"],
-        187: ["FieldLean/Hardware/PcbTileGuardBandDrc.lean"],
-        188: ["FieldLean/Hardware/TracedMonoidalRtlRouter.lean"],
-        189: ["FieldLean/Hardware/SynchronousStreamCoalgebra.lean"],
-        190: ["FieldLean/Physics/PhotovoltaicMultisystem.lean"],
-        191: ["FieldLean/Topology/HigherDimLinksSheavesFractons.lean"],
-        192: ["FieldLean/Topology/PolytopesOctonionsHaahCode.lean"],
-    }
-    return mapping[m]
+        ),
+        "Categorical Casimir Cohomology, Hochschild Cocycles, Smith-Chart Quantum Levitation, `GF5` Base Change, 4D Tesseract & `EP_n` Hyper-Sensors (`B185_01`–`B185_10`)",
+        10, 10, 10, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_79_m186_categorical_stock_oneshot",
+        ("FieldLean/Hardware/CotsCatalogMonoidal.lean",),
+        "Categorical COTS-Stock One-Shot Circuit Synthesis & Zero-Iteration Compiler — Zobel Bridged-T Pass-1 Cascades, Single-SKU Cauer Ladders, Lossy-LC ESR Pre-Absorption, `84×` Tolerance Shielding, Kron Star-Clique, Antoniou Gyrators, Wilson Mirrors & Moore–Shannon Quad-Stock Survival (`B186_01`–`B186_10`)",
+        10, 10, 10, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_80_m187_lean_to_gerber_foundry",
+        ("FieldLean/Hardware/PcbTileGuardBandDrc.lean",),
+        "Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler — Post-Layout Copper-Pre-Absorbed Zobel Tiles, `[[A,B],[B,A]]` Common-Centroid Thermal Annihilation, `1 kW` Interleaved PFC + ZVS LLC SMPS, Wire-Prewarped & Finite-`A_ol` Analog AI Crossbar, Driven Guard Rings, PDN ESR Damping & ESD Clamping (`B187_01`–`B187_10`)",
+        10, 10, 10, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_81_m188_universal_ir_pcb_and_gdsii",
+        ("FieldLean/Hardware/TracedMonoidalRtlRouter.lean",),
+        "Universal Traced Monoidal Hardware IR & Dual PCB-Gerber + `Sky130A` CMOS `GDSII` Foundry Compiler — Traced Feedback Biquads, Switched-Cap Virtual-Ground Integrators, Vorperian PWM/DAB Power Trees, Static CMOS + SAR/ΔΣ, Manhattan `0`-Short Channel Routing, `A-B-B-A` Cascode Bandgap, `Sky130` `xhrpoly`/`MiM` P-Cells & PCB-vs-GDSII Post-PEX Behavioral Equivalence (`B188_01`–`B188_10`)",
+        10, 10, 10, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii",
+        ("FieldLean/Hardware/SynchronousStreamCoalgebra.lean",),
+        "Synchronous `Verilog-2005`/`FIRRTL` Lowering, `NLDM`/`OCV` `STA`, Zero-Skew `H`-Tree + `DME` `CTS`, `sky130_fd_sc_hd` Standard-Cell + Analog Macro `GDSII`, `SPEF`/`SDF` PEX, Scan `DFT`/`ATPG`, Pierce Crystal + `SPI` Board Co-Sim & Cycle-Accurate RTL-vs-SPICE Bit-Exactness (`B189_01`–`B189_10`)",
+        10, 10, 10, 0, 0, True,
+    ),
+    SpicePack(
+        "pack_83_m190_photovoltaic_multisystem",
+        ("FieldLean/Physics/PhotovoltaicMultisystem.lean",),
+        "Chiral Solar Circulator, Polar Shift-Current PV, Kuratowski `K_{3,3}/K_5` Shade Equalizer, `Y`-`Δ` Crack Tomography & Skewed-Wheatstone Li-Fi+PV Duplexer (`b190_01`–`b190_17`)",
+        17, 17, 15, 2, 0, True,
+    ),
+    SpicePack(
+        "pack_84_m191_topology_2d_3d_4d_nd",
+        ("FieldLean/Topology/HigherDimLinksSheavesFractons.lean",),
+        "`RP^2`/`K_6` Volumetric Cloak, 4D Tesseract `Q_4`, `{7,3}` Hyperbolic Mesh, 4-Loop Brunnian Quorum & 4-Tier `PTM_2` TSV (`B191_01`–`B191_10`)",
+        10, 10, 9, 0, 1, True,
+    ),
+    SpicePack(
+        "pack_85_m192_b10_3dic_topological_foundry",
+        (
+            "FieldLean/Topology/PolytopesOctonionsHaahCode.lean",
+            "FieldLean/Synthesis/ThreeDicFoundryTopology.lean",
+        ),
+        "8-/16-Tier `PTM_3`/`PTM_4` TSV Bus, `1:3:3:1` Dome-Free MAC, `PG(2,3)` Steiner NoC, Haah Syndrome BIST & 8-Tier 64-Sink Cloaked 3D-IC SoC (`B192_01`–`B192_20`)",
+        20, 20, 19, 1, 0, True,
+    ),
+)
 
 
-def _rewrite_spice_table_to_domain_links(table_md: str) -> str:
-    """Replace legacy M01-M192 module-ID cells with clickable canonical FieldLean/ links (idempotent)."""
-    out_lines: list[str] = []
-    for line in table_md.splitlines():
-        if line.startswith("## 85-Pack"):
-            out_lines.append("## 85-Pack `ngspice` Hardware Verification Index (`465/465 PASS`)")
-            out_lines.append("")
-            out_lines.append("> Packs `pack_01`–`pack_66` are generated and verified by [`verification/spice/runners/run_all_spice_benchmarks_v176.py`](../verification/spice/runners/run_all_spice_benchmarks_v176.py); packs `pack_67`–`pack_85` live as standalone `.cir` suites under [`verification/spice/netlists/`](../verification/spice/netlists/).")
-            continue
-        if line.startswith("> Packs `pack_01`"):
-            continue
-        if line.startswith("| Pack | Modules |"):
-            out_lines.append("| Pack | Canonical `FieldLean/` Module(s) | Domain | Netlists | `PHYSICAL_COTS` | `HYBRID_ANALOG` | `BEHAVIORAL_EMUL` |")
-            continue
-        if line.startswith("| **Total (`85` Packs)**"):
-            out_lines.append("| **Total (`85` Packs)** | **All Domain Libraries** | **Complete Hardware & Numerical Cross-Verification Suite** | **`465/465`** | **349** | **50** | **66** |")
-            continue
-        if line.startswith("| `pack_"):
-            # Already rewritten? (contains ../FieldLean/)
-            if "../FieldLean/" in line:
-                out_lines.append(line)
-                continue
-            parts = line.split("|")
-            # parts[1]=Pack, parts[2]=Modules, parts[3..-5]=Domain (may contain |), parts[-5..-2]=counts
-            pack_cell = parts[1].strip()
-            mod_cell = parts[2].strip()
-            dom_cell = "|".join(parts[3:-5]).strip()
-            dom_cell = re.sub(r"^Wave \d+(?:\s+Master Synthesis)?:\s*", "", dom_cell)
-            rest = [p.strip() for p in parts[-5:-1]]
-            s_clean = mod_cell.replace("`", "").replace("–", "-")
-            files: list[str] = []
-            seen: set[str] = set()
-            for token in s_clean.split(","):
-                token = token.strip()
-                if token == "S27":
-                    for f in ["FieldLean/Circuits/ElectrodynamicConservation.lean"]:
-                        if f not in seen:
-                            seen.add(f); files.append(f)
-                elif token == "B10":
-                    for f in ["FieldLean/Synthesis/ThreeDicFoundryTopology.lean"]:
-                        if f not in seen:
-                            seen.add(f); files.append(f)
-                elif re.match(r"^M?(\d+)-M?(\d+)$", token):
-                    a, b = map(int, re.match(r"^M?(\d+)-M?(\d+)$", token).groups())
-                    for n in range(a, b + 1):
-                        for f in _m_to_lean_files(n):
-                            if f not in seen:
-                                seen.add(f); files.append(f)
-                elif re.match(r"^M?(\d+)$", token):
-                    n = int(re.match(r"^M?(\d+)$", token).group(1))
-                    for f in _m_to_lean_files(n):
-                        if f not in seen:
-                            seen.add(f); files.append(f)
-            if len(files) > 3:
-                # Group by domain folder when a single row spans >3 files (e.g. pack_67-71)
-                dom_name = files[0].split("/")[1]
-                mod_links = f"[`FieldLean/{dom_name}/`](../FieldLean/{dom_name}/) (`{len(files)}` files)"
-            else:
-                mod_links = ", ".join(f"[`{pathlib.Path(f).stem}`](../{f})" for f in files)
-            out_lines.append(f"| {pack_cell} | {mod_links} | {dom_cell} | {rest[0]} | {rest[1]} | {rest[2]} | {rest[3]} |")
-            continue
-        out_lines.append(line)
-    # Collapse duplicate blank lines
-    res = "\n".join(out_lines)
-    res = re.sub(r"\n{3,}", "\n\n", res)
-    return res
+def _sanitize_spice_domain(text: str) -> str:
+    text = " ".join(text.split())
+    return re.sub(r"(?<!\\)\|", r"\\|", text)
 
 
-def extract_spice_table() -> str:
-    ti = (DOCS_DIR / "THEOREM_INDEX.md").read_text(encoding="utf-8")
-    m = re.search(r"(## 85-Pack `ngspice(?:-39)?` Hardware Verification Index.*?\| \*\*Total \(`85` Packs\)\*\*[^\n]*)", ti, re.S)
-    assert m, "Could not locate 85-Pack SPICE table in docs/THEOREM_INDEX.md"
-    return _rewrite_spice_table_to_domain_links(m.group(1))
+def render_spice_table() -> str:
+    """Render and strictly validate the canonical 85-pack ngspice verification table."""
+    assert len(SPICE_PACKS) == 85, f"Expected 85 SPICE packs, found {len(SPICE_PACKS)}"
+    seen_ids: set[str] = set()
+    tot_passed = 0
+    tot_total = 0
+    tot_cots = 0
+    tot_hybrid = 0
+    tot_behav = 0
+    standalone_count = 0
+
+    lines: list[str] = [
+        "## 85-Pack `ngspice` Hardware Verification Index (`465/465 PASS`)",
+        "",
+        "> **Pack IDs & Canonical Mapping:** `pack_01`–`pack_66` are runner IDs inside [`verification/spice/runners/run_all_spice_benchmarks_v176.py`](../verification/spice/runners/run_all_spice_benchmarks_v176.py), and `pack_67_*`–`pack_85_*` are the actual on-disk directory names under [`verification/spice/netlists/`](../verification/spice/netlists/) (retained for backward-compatible runner/CI invocations); Column 2 maps every pack directly to its canonical `FieldLean/<Domain>/<File>.lean` module(s).",
+        "",
+        "| Pack | Canonical `FieldLean/` Module(s) | Domain | Netlists | `PHYSICAL_COTS` | `HYBRID_ANALOG` | `BEHAVIORAL_EMUL` |",
+        "| :--- | :---: | :--- | :---: | :---: | :---: | :---: |",
+    ]
+
+    for p in SPICE_PACKS:
+        assert p.pack_id not in seen_ids, f"Duplicate SPICE pack ID: {p.pack_id}"
+        seen_ids.add(p.pack_id)
+        assert p.passed == p.total, f"Pack {p.pack_id}: expected passed==total, got {p.passed}/{p.total}"
+        assert (
+            p.physical_cots + p.hybrid_analog + p.behavioral_emul == p.total
+        ), f"Pack {p.pack_id}: scrutiny counts do not sum to {p.total}"
+        assert p.lean_modules, f"Pack {p.pack_id}: missing canonical FieldLean module links"
+
+        for rel_lean in p.lean_modules:
+            lean_path = REPO / rel_lean
+            assert lean_path.is_file(), f"Pack {p.pack_id}: linked Lean file missing on disk: {rel_lean}"
+
+        if p.is_standalone_dir:
+            standalone_count += 1
+            pack_dir = REPO / "verification/spice/netlists" / p.pack_id
+            assert pack_dir.is_dir(), f"Standalone SPICE pack directory missing on disk: {pack_dir}"
+            pack_cell = f"[`{p.pack_id}`](../verification/spice/netlists/{p.pack_id}/)"
+        else:
+            pack_cell = f"`{p.pack_id}`"
+
+        mod_links = ", ".join(f"[`{pathlib.Path(m).stem}`](../{m})" for m in p.lean_modules)
+        dom_cell = _sanitize_spice_domain(p.domain)
+        assert not re.search(r"\bWave \d+\b", dom_cell), f"Legacy Wave prose leaked into Domain of {p.pack_id}: {dom_cell}"
+        assert not re.search(r"(?<!\\)\|", dom_cell), f"Unescaped pipe in Domain of {p.pack_id}: {dom_cell}"
+
+        tot_passed += p.passed
+        tot_total += p.total
+        tot_cots += p.physical_cots
+        tot_hybrid += p.hybrid_analog
+        tot_behav += p.behavioral_emul
+
+        lines.append(
+            f"| {pack_cell} | {mod_links} | {dom_cell} | `{p.passed}/{p.total}` | {p.physical_cots} | {p.hybrid_analog} | {p.behavioral_emul} |"
+        )
+
+    assert standalone_count == 19, f"Expected 19 standalone SPICE pack directories, found {standalone_count}"
+    assert (tot_passed, tot_total) == (465, 465), f"Expected 465/465 netlists, got {tot_passed}/{tot_total}"
+    assert (tot_cots, tot_hybrid, tot_behav) == (349, 50, 66), (
+        f"Expected scrutiny totals (349, 50, 66), got ({tot_cots}, {tot_hybrid}, {tot_behav})"
+    )
+    assert tot_cots + tot_hybrid + tot_behav == 465
+
+    lines.append(
+        f"| **Total (`{len(SPICE_PACKS)}` Packs)** | **All Domain Libraries** | **Complete Hardware & Numerical Cross-Verification Suite** | **`{tot_passed}/{tot_total}`** | **{tot_cots}** | **{tot_hybrid}** | **{tot_behav}** |"
+    )
+    return "\n".join(lines)
 
 
 def generate_all() -> dict[pathlib.Path, str]:
@@ -497,7 +1016,7 @@ def generate_all() -> dict[pathlib.Path, str]:
     tot_priv = sum(x["priv_count"] for x in all_infos)
     tot_defs = sum(x["defs"] for x in all_infos)
 
-    spice_table = extract_spice_table()
+    spice_table = render_spice_table()
 
     # Build clean domain-first docs/THEOREM_INDEX.md
     idx: list[str] = [

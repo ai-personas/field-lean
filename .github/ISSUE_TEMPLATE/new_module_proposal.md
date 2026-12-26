@@ -33,17 +33,17 @@ assignees: ""
 
 ## 4. Paired `ngspice-39` Hardware SPICE Pack Plan
 
-- **Target Pack Number**: e.g., Pack 67 (`B177_01`–`B177_04`)
+- **Target Pack Number**: e.g., Pack 86 (`pack_86_<domain_slug>`)
 - **Hardware Fidelity Tier**:
   - [ ] Tier-1 `PHYSICAL_COTS` (100% off-the-shelf physical models, `0` behavioral `B`-sources)
   - [ ] Tier-2 Analytical / Mixed (explain why physical COTS is not applicable)
 - **Planned Netlists & Quantitative Pass Criteria**:
-  - `B<N>_01`:
-  - `B<N>_02`:
+  - `<slug>_01.cir`:
+  - `<slug>_02.cir`:
 
 ## 5. Python Simulator Oracle & Documentation Plan
 
-- **Simulator Check Script**: `verification/simulator/checks/check_m<N>_<slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
+- **Simulator Check Script**: `verification/simulator/checks/check_<domain_slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
 - **Documentation**: Regenerate `docs/theorems/<Domain>/<ModuleName>.md` and `docs/THEOREM_INDEX.md` via `python3 verification/scripts/generate_theorem_docs.py`.
 
 ## 6. Contributor Checklist

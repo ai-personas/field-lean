@@ -1,6 +1,6 @@
 # FieldLean — Canonical Lean 4.15.0 DAG (`102` `.lean` Files)
 
-Constructive Lean 4.15.0 formalization of algebraic circuit theory, discrete cochain topology, bottom-up constructive real/calculus & nonlinear MNA ODE analysis, polymorphic ring/field algebra, Setoid symmetric monoidal e-categories & `R`-linear Hochschild cohomology, Kirchhoff Matrix-Tree & CW chain homotopy theory, and verified silicon/RISC-V hardware compilers (`M01`–`M192`), built on stock Lean `Init` with zero Mathlib dependencies, zero axioms, and zero postulated laws.
+Constructive Lean 4.15.0 formalization of algebraic circuit theory, discrete cochain topology, bottom-up constructive real/calculus & nonlinear MNA ODE analysis, polymorphic ring/field algebra, Setoid symmetric monoidal e-categories & `R`-linear Hochschild cohomology, Kirchhoff Matrix-Tree & CW chain homotopy theory, and verified silicon/RISC-V hardware compilers across 8 domain libraries, built on stock Lean `Init` with zero Mathlib dependencies, zero axioms, and zero postulated laws.
 
 ## Domain-First Single-DAG Layout (`FieldLean/`, `102` `.lean` files)
 
@@ -8,7 +8,7 @@ Constructive Lean 4.15.0 formalization of algebraic circuit theory, discrete coc
 | :--- | :---: | :--- | :--- |
 | `../lean-toolchain` | — | — | Pinned toolchain (`leanprover/lean4:v4.15.0`) |
 | `../lakefile.toml` | — | — | Lake package config (`srcDir = "."`, `-DwarningAsError=true --tstack=131072`, `102/102` `.lean` files wired) |
-| `All.lean` | `1` | `FieldLean` | Unified single-DAG root importing all 192 modules, synthesis bridges, Weil 2-jets, continuum tower, hardware compilers, and all 18 hardware specs (`37,518` audited constants, `262,294` edges, `0` axioms) |
+| `All.lean` | `1` | `FieldLean` | Unified single-DAG root importing all 101 downstream domain modules, synthesis bridges, Weil 2-jets, continuum tower, hardware compilers, and all 18 hardware specs (`37,518` audited constants, `262,294` edges, `0` axioms) |
 | `Algebra/` | `4` | `FieldLeanAlgebra` | `OrderedAndFiniteFields`, `SymmetricMonoidalCategory`, `MultivariatePolynomial`, `HochschildAndMultiSystem` |
 | `Analysis/` | `8` | `FieldLeanAnalysis` | `RationalModel` → `QuadraticExtension` → `CauchyReal` → `ExponentialHyperbolic` → `TrigonometryPi` → `RiemannIntegralFTC` → `NonlinearMnaOde` → `ThermodynamicBounds` |
 | `Topology/` | `3` | `FieldLeanTopology` | `KirchhoffMatrixTreeHomology`, `HigherDimLinksSheavesFractons`, `PolytopesOctonionsHaahCode` |
