@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean`](../../../FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean)
 - **Verified Metrics:** `5,709` lines · `21` public theorems · `178` private theorems · `39` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [SPICE Pack 73](../../../verification/spice/netlists/pack_73_m184)
+- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_m184_transient_electrothermal_cooling.py) · [SPICE Pack 73](../../../verification/spice/netlists/pack_73_m184)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Public Zero-Axiom Theorems (`21`)

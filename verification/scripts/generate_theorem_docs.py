@@ -97,15 +97,15 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("SPICE Pack 72", "verification/spice/netlists/pack_72_m183"),
     ],
     "FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean": [
-        ("Pytest Oracle", "verification/simulator/checks/check_m184_emergent_thermodynamic_cooling.py"),
+        ("Pytest Oracle", "verification/simulator/checks/check_m184_transient_electrothermal_cooling.py"),
         ("SPICE Pack 73", "verification/spice/netlists/pack_73_m184"),
     ],
     "FieldLean/Physics/CasimirHochschildCocycles.lean": [
-        ("Pytest Oracle", "verification/simulator/checks/check_m185_categorical_casimir_cohomology.py"),
+        ("Pytest Oracle", "verification/simulator/checks/check_m185_categorical_casimir_cocycles.py"),
         ("SPICE Pack 78", "verification/spice/netlists/pack_78_m185_categorical_casimir"),
     ],
     "FieldLean/Physics/CasimirLevitationAndEpSensors.lean": [
-        ("Pytest Oracle", "verification/simulator/checks/check_m185_categorical_casimir_cohomology.py"),
+        ("Pytest Oracle", "verification/simulator/checks/check_m185_categorical_casimir_cocycles.py"),
         ("SPICE Pack 78", "verification/spice/netlists/pack_78_m185_categorical_casimir"),
     ],
     "FieldLean/Algebra/SymmetricMonoidalCategory.lean": [
