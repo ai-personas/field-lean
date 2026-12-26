@@ -61,9 +61,9 @@ def _require_lean_runtime_or_skip() -> Path:
 
 REQUIRED_REPO_FILES = (
     Path("FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean"),
-    Path("verification/simulator/m187_lean_to_fab_foundry_compiler.py"),
-    Path("verification/simulator/m188_universal_ir_pcb_and_gdsii_compiler.py"),
-    Path("verification/simulator/m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py"),
+    Path("verification/simulator/pcb_tile_gerber_foundry_compiler.py"),
+    Path("verification/simulator/traced_ir_pcb_and_gdsii_compiler.py"),
+    Path("verification/simulator/sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py"),
 )
 
 REQUIRED_ZERO_AXIOM_SYMBOLS = (

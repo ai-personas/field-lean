@@ -5,7 +5,7 @@ Executes all 66 benchmark packs (324 netlists) concurrently, performs direct
 netlist element-card scrutiny classification (PHYSICAL_COTS / HYBRID_ANALOG / BEHAVIORAL_EMULATION),
 normalizes bench-measurability tiers across all 324 benchmarks, and (unless --no-write is passed) writes:
  - spice_results_v176_324netlists.json (and spice_results.json),
- - WAVE12_SPICE_REPORT.md, WAVE13_SPICE_REPORT.md, and SPICE_BENCHMARK_REPORT.md,
+ - circuits_nonconservative_open_systems_spice_report.md, circuits_chiral_fluctuation_cots_spice_report.md, and SPICE_BENCHMARK_REPORT.md,
  - spice_benchmarks_v176_324netlists.zip.
 """
 
@@ -91,25 +91,25 @@ PACK_META = {
     "pack_64_m174_parametric_threshold_vs_back_action_dichotomy": ("M174", "Parametric Self-Start Threshold (m > 2/Q) vs. Closed Self-Pump Back-Action Dichotomy"),
     "pack_65_m175_complex_field_phasor_smith_poynting": ("M175", "Constructive NonOrderedField & ComplexExt AC Phasor Tellegen-Poynting Cohomology, Zobel/Boucherot Immittance & 50-Ohm Cayley Smith-Chart Scattering"),
     "pack_66_m176_nonordered_self_sustaining_oscillation_and_harvesters": ("M176", "Non-Ordered Field Harmonic Oscillation, PT-Symmetric Wireless Dimer, Inductorless Chiral Gyrator-C Ring, Open/Closed Thermodynamics, High-Q Conjugate Rectenna & Dual-Varactor 2*f0 Parametric Harvester"),
-    "pack_67_m178": ("M178", "Self-Powered Scale-Invariant 4-Bed Staggered ZCS Carousel SBCG-CDI Water Purifier & Boucherot Firewall"),
-    "pack_68_m179": ("M179", "GF5 Galois-Imaginary 5-Winding LC Quadrature Iso-Energy Tank & Chiral Wronskian Desalination Pipe"),
-    "pack_69_m180": ("M180", "3-Stage 100% Solid-State Water Purifier, Axial 5-Ring GF5 Check Valve & Electrolysis Clamp"),
-    "pack_70_m181": ("M181", "Unit-Turn P1(F5) Balun Wafer, Dual-Pole Sink & Eisenstein Shared-Wall Honeycomb Quarantine"),
-    "pack_71_m182": ("M182", "Zero-Litho Planar Bloch-Galois HZO Flex-PCB Sheet & 4-Bed PBA/BiOCl Seawater Nernst ZCS Carousel"),
-    "pack_72_m183": ("M183", "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Radiative Sky-Window Skin & 100 kHz Nail Firewall"),
-    "pack_73_m184": ("M184", "Transient Electrothermal Cooling Modes: Ballistic Thermal-Inductor Overshoot, Mpemba Crossover, EP2 Zeno, Braess Cut & GF5 Kapitza"),
-    "pack_74_m177": ("M177", "Categorical Cascaded Gyrator-Transformer, Kron Cochain Quotient, Galois Unity-PF & PLM-177 Over-Rail Boost"),
-    "pack_75_m177_emergent": ("M177", "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak"),
-    "pack_76_m177_grand_emergent": ("M177", "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid"),
-    "pack_77_m177_casimir_zpe": ("M177", "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier"),
-    "pack_78_m185_categorical_casimir": ("M185", "Categorical Casimir Cohomology: 3-Cavity Hochschild Cocycle, Zobel/Kramers/Bott-Duffin Cloaks, Boyer Doubling, Smith Levitation, 4D Tesseract, Pendry Superlens, PT-EP2 & Varactor Fresnel Shear"),
-    "pack_79_m186_categorical_stock_oneshot": ("M186", "Categorical COTS-Stock One-Shot Circuit Synthesis & Zero-Iteration Compiler (B186_01-B186_10, 100% PHYSICAL_COTS)"),
-    "pack_80_m187_lean_to_gerber_foundry": ("M187", "Lean-Spec-to-Gerber Hardware Layout Compiler (B187_01-B187_10, 100% PHYSICAL_COTS)"),
-    "pack_81_m188_universal_ir_pcb_and_gdsii": ("M188", "Universal Compositional Monoidal Hardware IR & Dual PCB-Gerber + Sky130A CMOS GDSII Compiler (B188_01-B188_10)"),
-    "pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii": ("M189", "Synchronous Verilog/FIRRTL Datapath Synthesis, STA, Balanced H-Tree CTS & Mixed-Signal GDSII Compiler (B189_01-B189_10)"),
-    "pack_83_m190_photovoltaic_multisystem": ("M190", "Photovoltaic Multi-System Synthesis: Chiral Circulator, Cauer-Foster, ZVS GaN, Posicast Precharger & Quaternion Attitude (17 COTS netlists)"),
-    "pack_84_m191_topology_2d_3d_4d_nd": ("M191", "2D/3D/4D/ND Topological Circuit Benchmarks: RP2, Tesseract, Hodge Cube, Fracton, Borromean, Weyl, Hyperbolic & Sheaf Kron (10 netlists)"),
-    "pack_85_m192_b10_3dic_topological_foundry": ("M192, B10", "3D-IC Topological Layout Capstone: Pentachoron, E8 Cartan, 4D Plaquette, 8/16-Tier TSV, Fano/PG(2,3) & EP3/EP4 AFE (20 netlists)"),
+    "pack_67_capacitive_desalination": ("M178", "Self-Powered Scale-Invariant 4-Bed Staggered ZCS Carousel SBCG-CDI Water Purifier & Boucherot Firewall"),
+    "pack_68_galois_vortex_water_filter": ("M179", "GF5 Galois-Imaginary 5-Winding LC Quadrature Iso-Energy Tank & Chiral Wronskian Desalination Pipe"),
+    "pack_69_three_stage_water_purifier": ("M180", "3-Stage 100% Solid-State Water Purifier, Axial 5-Ring GF5 Check Valve & Electrolysis Clamp"),
+    "pack_70_projective_honeycomb_desalination": ("M181", "Unit-Turn P1(F5) Balun Wafer, Dual-Pole Sink & Eisenstein Shared-Wall Honeycomb Quarantine"),
+    "pack_71_sub_debye_seawater_intercalation": ("M182", "Zero-Litho Planar Bloch-Galois HZO Flex-PCB Sheet & 4-Bed PBA/BiOCl Seawater Nernst ZCS Carousel"),
+    "pack_72_radiative_sky_window_cooling": ("M183", "GF5 Zero-DC EHD Stripper, 5-Phase Quartic MLCC Pump, 420 K Radiative Sky-Window Skin & 100 kHz Nail Firewall"),
+    "pack_73_non_equilibrium_electrothermal_cooling": ("M184", "Transient Electrothermal Cooling Modes: Ballistic Thermal-Inductor Overshoot, Mpemba Crossover, EP2 Zeno, Braess Cut & GF5 Kapitza"),
+    "pack_74_categorical_open_port_kernel": ("M177", "Categorical Cascaded Gyrator-Transformer, Kron Cochain Quotient, Galois Unity-PF & PLM-177 Over-Rail Boost"),
+    "pack_75_categorical_emergent_duality": ("M177", "Emergent Ramsauer Tunneling, All-Freq Zobel Diplexer, COTS BJT C3/C4 Parity, Calderon Cloak & 5x-Rail 50V Lazarus Peak"),
+    "pack_76_categorical_bridge_braess_braid": ("M177", "Bott-Duffin Transformerless Bridge, Passive Braess Drop, Cohn Sensitivity, k-Survivor Lazarus Equal-Ceiling & CMOS 3-Cap Braid"),
+    "pack_77_categorical_casimir_cavity": ("M177", "Boyer PEC-PMC Repulsive Cavity, Seeger-Crary MEMS Guard, Casimir-Zobel EMI Recycler, Sub-Ambient Gyrator Cold Damping & Bennet Multiplier"),
+    "pack_78_categorical_casimir_cohomology": ("M185", "Categorical Casimir Cohomology: 3-Cavity Hochschild Cocycle, Zobel/Kramers/Bott-Duffin Cloaks, Boyer Doubling, Smith Levitation, 4D Tesseract, Pendry Superlens, PT-EP2 & Varactor Fresnel Shear"),
+    "pack_79_cots_catalog_oneshot_synthesis": ("M186", "Categorical COTS-Stock One-Shot Circuit Synthesis & Zero-Iteration Compiler (B186_01-B186_10, 100% PHYSICAL_COTS)"),
+    "pack_80_pcb_tile_gerber_foundry": ("M187", "Lean-Spec-to-Gerber Hardware Layout Compiler (B187_01-B187_10, 100% PHYSICAL_COTS)"),
+    "pack_81_traced_ir_pcb_and_gdsii": ("M188", "Universal Compositional Monoidal Hardware IR & Dual PCB-Gerber + Sky130A CMOS GDSII Compiler (B188_01-B188_10)"),
+    "pack_82_sync_rtl_sta_cts_mixed_signal_gdsii": ("M189", "Synchronous Verilog/FIRRTL Datapath Synthesis, STA, Balanced H-Tree CTS & Mixed-Signal GDSII Compiler (B189_01-B189_10)"),
+    "pack_83_photovoltaic_multisystem": ("M190", "Photovoltaic Multi-System Synthesis: Chiral Circulator, Cauer-Foster, ZVS GaN, Posicast Precharger & Quaternion Attitude (17 COTS netlists)"),
+    "pack_84_higher_dim_topology_2d_3d_4d_nd": ("M191", "2D/3D/4D/ND Topological Circuit Benchmarks: RP2, Tesseract, Hodge Cube, Fracton, Borromean, Weyl, Hyperbolic & Sheaf Kron (10 netlists)"),
+    "pack_85_polytopes_octonions_haah_3dic_foundry": ("M192, B10", "3D-IC Topological Layout Capstone: Pentachoron, E8 Cartan, 4D Plaquette, 8/16-Tier TSV, Fano/PG(2,3) & EP3/EP4 AFE (20 netlists)"),
 }
 
 WAVE12_PACKS = {
@@ -259,21 +259,21 @@ def run_pack(pack_dir: str, no_write: bool = False) -> dict:
 
 
 def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
-    """Execute a post-v176 standalone COTS SPICE pack runner (`pack_67_*_spice.py` .. `pack_75_*_spice.py`)
+    """Execute a post-v176 standalone COTS SPICE pack runner (`pack_67_*_spice.py` .. `pack_82_*_spice.py`)
     and audit all `.cir` netlists in its companion `netlists/pack_<NN>_*` directory."""
     runner_base = os.path.basename(runner_py)
-    m_num = re.match(r"^(pack_\d+_m\d+(?:_casimir_zpe|_grand_emergent|_emergent)?)", runner_base)
-    prefix = m_num.group(1) if m_num else os.path.splitext(runner_base)[0]
-    cand_dirs = sorted(
-        d for d in glob.glob(os.path.join(cots_netlists_root, f"{prefix}*")) if os.path.isdir(d)
-    )
-    if not cand_dirs:
-        short_p = "_".join(runner_base.split("_")[:2])
+    runner_stem = os.path.splitext(runner_base)[0]
+    direct_name = runner_stem.removesuffix("_spice")
+    direct_dir = os.path.join(cots_netlists_root, direct_name)
+    if os.path.isdir(direct_dir):
+        net_dir = direct_dir
+    else:
+        short_p = "_".join(runner_stem.split("_")[:2])
         cand_dirs = sorted(
-            d for d in glob.glob(os.path.join(cots_netlists_root, f"{short_p}*")) if os.path.isdir(d)
+            d for d in glob.glob(os.path.join(cots_netlists_root, f"{short_p}_*")) if os.path.isdir(d)
         )
-    net_dir = cand_dirs[0] if cand_dirs else ""
-    pack_key = os.path.basename(net_dir) if net_dir else prefix
+        net_dir = cand_dirs[0] if cand_dirs else ""
+    pack_key = os.path.basename(net_dir) if net_dir else direct_name
 
     t0 = time.time()
     proc = subprocess.run(
@@ -289,7 +289,7 @@ def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
         )
     elapsed = round(time.time() - t0, 2)
 
-    numbered_cirs = sorted(glob.glob(os.path.join(net_dir, "B[0-9][0-9][0-9]_[0-9][0-9]_*.cir"))) if net_dir else []
+    numbered_cirs = sorted(glob.glob(os.path.join(net_dir, "p[0-9][0-9]_[0-9][0-9]_*.cir"))) if net_dir else []
     cir_files = numbered_cirs if numbered_cirs else (sorted(glob.glob(os.path.join(net_dir, "*.cir"))) if net_dir else [])
     cir_scrutiny = {os.path.basename(cp): classify_cir_scrutiny(cp) for cp in cir_files}
     scrutiny_counts = {"PHYSICAL_COTS": 0, "HYBRID_ANALOG": 0, "BEHAVIORAL_EMULATION": 0}
@@ -474,7 +474,7 @@ def main() -> None:
 
         denom = total_cir if total_cir > 0 else 1
 
-        # 1. Dedicated Wave 12 SPICE Report (WAVE12_SPICE_REPORT.md)
+        # 1. Dedicated Wave 12 SPICE Report (circuits_nonconservative_open_systems_spice_report.md)
         w12_lines = [
             f"# Wave 12 (`M153–M160`, `Packs 43–50`) Conservation-Breaking `ngspice-39` Verification Report (`v176`: `{n_pass}/{n_total} PASS`)",
             "",
@@ -517,7 +517,7 @@ def main() -> None:
                 f"| `{r.get('id')}` | {clean(mods)} | `{r.get('classification', '')}` | `{clean(r.get('theorem_name'))}` | {clean(r.get('theoretical_value'))} | {clean(r.get('spice_measured'))} | `{clean(r.get('rel_error_or_drift'))}` | **{r.get('status')}** |"
             )
 
-        out_w12_md = os.path.join(root_dir, "WAVE12_SPICE_REPORT.md")
+        out_w12_md = os.path.join(root_dir, "circuits_nonconservative_open_systems_spice_report.md")
         with open(out_w12_md, "w", encoding="utf-8") as f:
             f.write("\n".join(w12_lines) + "\n")
 
@@ -552,7 +552,7 @@ def main() -> None:
             w13_lines.append(
                 f"| `{r.get('id')}` | {clean(mods)} | `{r.get('classification', '')}` | `{clean(r.get('theorem_name'))}` | {clean(r.get('theoretical_value'))} | {clean(r.get('spice_measured'))} | `{clean(r.get('rel_error_or_drift'))}` | **{r.get('status')}** |"
             )
-        out_w13_md = os.path.join(root_dir, "WAVE13_SPICE_REPORT.md")
+        out_w13_md = os.path.join(root_dir, "circuits_chiral_fluctuation_cots_spice_report.md")
         with open(out_w13_md, "w", encoding="utf-8") as f:
             f.write("\n".join(w13_lines) + "\n")
 

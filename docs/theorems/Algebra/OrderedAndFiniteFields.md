@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Algebra/OrderedAndFiniteFields.lean`](../../../FieldLean/Algebra/OrderedAndFiniteFields.lean)
 - **Verified Metrics:** `23,746` lines · `754` public theorems · `546` private theorems · `236` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle (ComplexExt)](../../../verification/simulator/checks/check_m175_complex_field_smith_phasor.py) · [Pytest Oracle (GF5/Oscillation)](../../../verification/simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py) · [Synthesis Paper](../../../papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex)
+- **Companion Artifacts:** [Pytest Oracle (ComplexExt)](../../../verification/simulator/checks/check_complex_field_smith_phasor.py) · [Pytest Oracle (GF5/Oscillation)](../../../verification/simulator/checks/check_nonordered_ambient_coupled_oscillation.py) · [Synthesis Paper](../../../papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

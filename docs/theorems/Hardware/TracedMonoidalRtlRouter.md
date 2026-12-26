@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/TracedMonoidalRtlRouter.lean`](../../../FieldLean/Hardware/TracedMonoidalRtlRouter.lean)
 - **Verified Metrics:** `21,536` lines · `62` public theorems · `569` private theorems · `489` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/m188_universal_ir_pcb_and_gdsii_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_m188_universal_monoidal_ir_pcb_and_gdsii.py) · [SPICE Pack 81](../../../verification/spice/netlists/pack_81_m188_universal_ir_pcb_and_gdsii)
+- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/traced_ir_pcb_and_gdsii_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py) · [SPICE Pack 81](../../../verification/spice/netlists/pack_81_traced_ir_pcb_and_gdsii)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

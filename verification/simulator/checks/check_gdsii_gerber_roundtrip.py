@@ -3,8 +3,8 @@
 Deterministic Byte-Level GDSII v6.0 & RS-274X Gerber Round-Trip Check Suite.
 
 Verifies that:
-  1. `m188_universal_ir_pcb_and_gdsii_compiler.BinaryGdsiiWriter` and
-     `m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.BinaryGdsWriter` emit
+  1. `traced_ir_pcb_and_gdsii_compiler.BinaryGdsiiWriter` and
+     `sync_rtl_sta_cts_mixed_signal_gdsii_compiler.BinaryGdsWriter` emit
      identical big-endian Calma GDSII v6.0 binary framing across all 13 core
      record opcodes (`HEADER 0x0002`, `BGNLIB 0x0102`, `LIBNAME 0x0206`,
      `UNITS 0x0305`, `BGNSTR 0x0502`, `STRNAME 0x0606`, `BOUNDARY 0x0800`,
@@ -14,7 +14,7 @@ Verifies that:
      datatype, closed 5-point coordinate sequence, and signed negative XY
      coordinate verbatim, matching `FieldLean.HardwareSerialization` framing
      invariants (even-length NUL padding, `len >= 4`, `pt[4] == pt[0]`).
-  3. `m187_lean_to_fab_foundry_compiler.GerberWriter` produces valid RS-274X
+  3. `pcb_tile_gerber_foundry_compiler.GerberWriter` produces valid RS-274X
      Gerber streams (`%FSLAX46Y46*%`, `%MOMM*%`, `%ADD...%`, `D<n>*`,
      `D02*`/`D01*`/`D03*`, `G36*`/`G37*`, `M02*`) that round-trip cleanly
      through an independent parser with zero unclosed regions or orphan ops.
@@ -30,14 +30,14 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 REPO_SIM_DIR = Path(__file__).resolve().parents[1]
-if not (REPO_SIM_DIR / "m188_universal_ir_pcb_and_gdsii_compiler.py").exists():
+if not (REPO_SIM_DIR / "traced_ir_pcb_and_gdsii_compiler.py").exists():
     REPO_SIM_DIR = Path("/tmp/field-lean-work/repo/simulator")
 if str(REPO_SIM_DIR) not in sys.path:
     sys.path.insert(0, str(REPO_SIM_DIR))
 
-import m187_lean_to_fab_foundry_compiler as m187
-import m188_universal_ir_pcb_and_gdsii_compiler as m188
-import m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler as m189
+import pcb_tile_gerber_foundry_compiler as m187
+import traced_ir_pcb_and_gdsii_compiler as m188
+import sync_rtl_sta_cts_mixed_signal_gdsii_compiler as m189
 
 CORE_GDSII_OPCODES: List[Tuple[str, int]] = [
     ("HEADER", 0x0002),

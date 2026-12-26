@@ -1,6 +1,6 @@
 # FieldLean — `ngspice` Hardware Verification Suite (`v1.94.0`)
 
-This directory contains the companion `ngspice` COTS benchmark reports, standalone netlists, and Python verification runners cross-checking **FieldLean** (`v1.94.0`, covering the canonical [`FieldLean/`](../../FieldLean/) domains — `Algebra/`, `Circuits/`, `Physics/`, `Hardware/`, `Topology/`, and `Synthesis/` — across **85 SPICE packs / `465/465 PASS`**; on-disk pack directory names `pack_67_m178`..`pack_85_m192_b10_3dic_topological_foundry` and historical report filenames retain their original runner identifiers for CI backward compatibility).
+This directory contains the companion `ngspice` COTS benchmark reports, domain-named standalone netlist packs (`pack_67_capacitive_desalination`–`pack_85_polytopes_octonions_haah_3dic_foundry`), and Python verification runners cross-checking **FieldLean** (`v1.94.0`, covering the canonical [`FieldLean/`](../../FieldLean/) domains — `Algebra/`, `Circuits/`, `Physics/`, `Hardware/`, `Topology/`, and `Synthesis/` — across **85 SPICE packs / `465/465 PASS`**).
 
 ## Verification Summary (`v1.94.0`)
 
@@ -9,29 +9,29 @@ This directory contains the companion `ngspice` COTS benchmark reports, standalo
   - `HYBRID_ANALOG`: **50** (`10.8%`) — COTS + linear controlled blocks.
   - `BEHAVIORAL_EMUL`: **66** (`14.2%`) — behavioral ODE emulations.
 - **Standalone CI-Verified Packs (`Packs 67–85`, tracked directly in [`netlists/`](netlists/) and aligned by canonical `FieldLean/` domain):**
-  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Desalination & Purification (`20` primary netlists):** [`pack_67_m178`](netlists/pack_67_m178/) (capacitive desalination), [`pack_68_m179`](netlists/pack_68_m179/) (`GF5` vortex), [`pack_69_m180`](netlists/pack_69_m180/) (3-stage purifier), [`pack_70_m181`](netlists/pack_70_m181/) (projective honeycomb), and [`pack_71_m182`](netlists/pack_71_m182/) (sub-Debye intercalation).
-  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Thermal & Radiative Networks (`8` netlists):** [`pack_72_m183`](netlists/pack_72_m183/) (radiative sky-window cooling) and [`pack_73_m184`](netlists/pack_73_m184/) (non-equilibrium Manley–Rowe thermal networks).
-  - **[`FieldLean/Algebra/`](../../FieldLean/Algebra/) — Categorical Open-Port Hardware (`16` netlists):** [`pack_74_m177`](netlists/pack_74_m177/), [`pack_75_m177_emergent`](netlists/pack_75_m177_emergent/), [`pack_76_m177_grand_emergent`](netlists/pack_76_m177_grand_emergent/), and [`pack_77_m177_casimir_zpe`](netlists/pack_77_m177_casimir_zpe/) (monoidal open-port, Redheffer–Ramsauer, Pfaffian/Braess, and Casimir–Boyer benchmarks).
-  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Categorical Casimir & `EP_4` Sensors (`10` netlists):** [`pack_78_m185_categorical_casimir`](netlists/pack_78_m185_categorical_casimir/) (Hochschild cavity cocycles, Smith-chart matching, and `EP_4` sensors).
-  - **[`FieldLean/Hardware/`](../../FieldLean/Hardware/) — Foundry & RTL/GDSII Synthesis (`40` netlists):** [`pack_79_m186_categorical_stock_oneshot`](netlists/pack_79_m186_categorical_stock_oneshot/) (COTS stock synthesis), [`pack_80_m187_lean_to_gerber_foundry`](netlists/pack_80_m187_lean_to_gerber_foundry/) (PCB tiles & Gerber foundry), [`pack_81_m188_universal_ir_pcb_and_gdsii`](netlists/pack_81_m188_universal_ir_pcb_and_gdsii/) (dual Gerber/GDSII hardware IR), and [`pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii`](netlists/pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii/) (synchronous RTL/STA/CTS signoff).
-  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Multi-System Photovoltaics (`17` netlists):** [`pack_83_m190_photovoltaic_multisystem`](netlists/pack_83_m190_photovoltaic_multisystem/) (chiral circulator, shift-current PV, shade equalizers, crack tomography, and skewed-Wheatstone duplexer).
-  - **[`FieldLean/Topology/`](../../FieldLean/Topology/) & [`FieldLean/Synthesis/`](../../FieldLean/Synthesis/) — Higher-Dimensional Topologies & 3D-IC Foundry (`30` netlists):** [`pack_84_m191_topology_2d_3d_4d_nd`](netlists/pack_84_m191_topology_2d_3d_4d_nd/) (`10` netlists: Calderón cloaking, 4D tesseract, `{7,3}` hyperbolic mesh, and Brunnian interlocks) & [`pack_85_m192_b10_3dic_topological_foundry`](netlists/pack_85_m192_b10_3dic_topological_foundry/) (`20` netlists: `PG(2,3)` NoCs, Haah syndrome BIST, and `PTM` 3D-IC TSV buses).
+  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Desalination & Purification (`20` primary netlists):** [`pack_67_capacitive_desalination`](netlists/pack_67_capacitive_desalination/) (capacitive desalination), [`pack_68_galois_vortex_water_filter`](netlists/pack_68_galois_vortex_water_filter/) (`GF5` vortex), [`pack_69_three_stage_water_purifier`](netlists/pack_69_three_stage_water_purifier/) (3-stage purifier), [`pack_70_projective_honeycomb_desalination`](netlists/pack_70_projective_honeycomb_desalination/) (projective honeycomb), and [`pack_71_sub_debye_seawater_intercalation`](netlists/pack_71_sub_debye_seawater_intercalation/) (sub-Debye intercalation).
+  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Thermal & Radiative Networks (`8` netlists):** [`pack_72_radiative_sky_window_cooling`](netlists/pack_72_radiative_sky_window_cooling/) (radiative sky-window cooling) and [`pack_73_non_equilibrium_electrothermal_cooling`](netlists/pack_73_non_equilibrium_electrothermal_cooling/) (non-equilibrium Manley–Rowe thermal networks).
+  - **[`FieldLean/Algebra/`](../../FieldLean/Algebra/) — Categorical Open-Port Hardware (`16` netlists):** [`pack_74_categorical_open_port_kernel`](netlists/pack_74_categorical_open_port_kernel/), [`pack_75_categorical_emergent_duality`](netlists/pack_75_categorical_emergent_duality/), [`pack_76_categorical_bridge_braess_braid`](netlists/pack_76_categorical_bridge_braess_braid/), and [`pack_77_categorical_casimir_cavity`](netlists/pack_77_categorical_casimir_cavity/) (monoidal open-port, Redheffer–Ramsauer, Pfaffian/Braess, and Casimir–Boyer benchmarks).
+  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Categorical Casimir & `EP_4` Sensors (`10` netlists):** [`pack_78_categorical_casimir_cohomology`](netlists/pack_78_categorical_casimir_cohomology/) (Hochschild cavity cocycles, Smith-chart matching, and `EP_4` sensors).
+  - **[`FieldLean/Hardware/`](../../FieldLean/Hardware/) — Foundry & RTL/GDSII Synthesis (`40` netlists):** [`pack_79_cots_catalog_oneshot_synthesis`](netlists/pack_79_cots_catalog_oneshot_synthesis/) (COTS stock synthesis), [`pack_80_pcb_tile_gerber_foundry`](netlists/pack_80_pcb_tile_gerber_foundry/) (PCB tiles & Gerber foundry), [`pack_81_traced_ir_pcb_and_gdsii`](netlists/pack_81_traced_ir_pcb_and_gdsii/) (dual Gerber/GDSII hardware IR), and [`pack_82_sync_rtl_sta_cts_mixed_signal_gdsii`](netlists/pack_82_sync_rtl_sta_cts_mixed_signal_gdsii/) (synchronous RTL/STA/CTS signoff).
+  - **[`FieldLean/Physics/`](../../FieldLean/Physics/) — Multi-System Photovoltaics (`17` netlists):** [`pack_83_photovoltaic_multisystem`](netlists/pack_83_photovoltaic_multisystem/) (chiral circulator, shift-current PV, shade equalizers, crack tomography, and skewed-Wheatstone duplexer).
+  - **[`FieldLean/Topology/`](../../FieldLean/Topology/) & [`FieldLean/Synthesis/`](../../FieldLean/Synthesis/) — Higher-Dimensional Topologies & 3D-IC Foundry (`30` netlists):** [`pack_84_higher_dim_topology_2d_3d_4d_nd`](netlists/pack_84_higher_dim_topology_2d_3d_4d_nd/) (`10` netlists: Calderón cloaking, 4D tesseract, `{7,3}` hyperbolic mesh, and Brunnian interlocks) & [`pack_85_polytopes_octonions_haah_3dic_foundry`](netlists/pack_85_polytopes_octonions_haah_3dic_foundry/) (`20` netlists: `PG(2,3)` NoCs, Haah syndrome BIST, and `PTM` 3D-IC TSV buses).
 
 ## Directory Layout
 
-- [`reports/`](reports/) — Markdown verification and bench-reality audit reports (`M133`, `M173–M176`, `WAVE12`, `WAVE13`, `SPICE_BENCHMARK_REPORT`, `SPICE_BENCH_REALITY_REPORT`, `SPICE_SCRUTINY_AND_ROBUSTNESS_AUDIT`).
-- [`netlists/`](netlists/) — Standalone `.cir` netlists (`pack_67`–`pack_85` and `M134`/`M135`/`M173`/`M176` decks).
+- [`reports/`](reports/) — Markdown verification and bench-reality audit reports (`algebra_complex_phasor_smith_spice_report.md`, `algebra_nonordered_oscillation_harvesters_spice_report.md`, `circuits_chiral_fluctuation_cots_spice_report.md`, `circuits_dissipative_zeno_bic_spice_report.md`, `circuits_nonconservative_open_systems_spice_report.md`, `circuits_parametric_self_start_spice_report.md`, `circuits_zero_casimir_persistent_dc_spice_report.md`, `SPICE_BENCHMARK_REPORT.md`, `SPICE_BENCH_REALITY_REPORT.md`, `SPICE_SCRUTINY_AND_ROBUSTNESS_AUDIT.md`).
+- [`netlists/`](netlists/) — Standalone `.cir` netlists (`pack_67`–`pack_85` and standalone `emergent_energy_*`, `aperture_inversion_*`, `persistent_dc_*`, `nonordered_osc_*` decks).
 - [`runners/`](runners/) — Python `ngspice` verification runners and benchmark ledgers.
 
 ## Quick Start
 
 ```bash
 # Run individual standalone COTS decks in batch mode:
-ngspice -b verification/spice/netlists/pack_83_m190_photovoltaic_multisystem/b190_01_chiral_circulator_shift_current_fresnel_ebd_nonfoster.cir
+ngspice -b verification/spice/netlists/pack_83_photovoltaic_multisystem/p83_01_chiral_circulator_shift_current_fresnel_ebd_nonfoster.cir
 
 # Run companion ngspice-coupled pytest oracles:
-pytest -v verification/simulator/checks/check_m175_complex_field_smith_phasor.py \
-          verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py
+pytest -v verification/simulator/checks/check_complex_field_smith_phasor.py \
+          verification/simulator/checks/check_photovoltaic_multisystem_theorems.py
 ```
 
 Full pack-by-pack breakdown: [`docs/THEOREM_INDEX.md`](../../docs/THEOREM_INDEX.md).

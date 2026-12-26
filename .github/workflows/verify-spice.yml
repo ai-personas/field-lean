@@ -5,51 +5,53 @@ on:
     branches: [main]
     paths:
       - "verification/spice/**"
-      - "verification/simulator/m18*.py"
+      - "verification/simulator/*_compiler.py"
       - "verification/simulator/field_lean_circuit_simulator.py"
-      - "verification/simulator/checks/check_m175_*.py"
-      - "verification/simulator/checks/check_m176_*.py"
-      - "verification/simulator/checks/check_m177_*.py"
-      - "verification/simulator/checks/check_m178_*.py"
-      - "verification/simulator/checks/check_m179_*.py"
-      - "verification/simulator/checks/check_m180_*.py"
-      - "verification/simulator/checks/check_m181_*.py"
-      - "verification/simulator/checks/check_m182_*.py"
-      - "verification/simulator/checks/check_m183_*.py"
-      - "verification/simulator/checks/check_m184_*.py"
-      - "verification/simulator/checks/check_m185_*.py"
-      - "verification/simulator/checks/check_m186_*.py"
-      - "verification/simulator/checks/check_m187_*.py"
-      - "verification/simulator/checks/check_m188_*.py"
-      - "verification/simulator/checks/check_m189_*.py"
-      - "verification/simulator/checks/check_m190_*.py"
-      - "verification/simulator/checks/check_m191_*.py"
-      - "verification/simulator/checks/check_m192_*.py"
+      - "verification/simulator/checks/check_complex_field_smith_phasor.py"
+      - "verification/simulator/checks/check_nonordered_ambient_coupled_oscillation.py"
+      - "verification/simulator/checks/check_categorical_open_port_foundation.py"
+      - "verification/simulator/checks/check_symplectic_capacitive_desalination.py"
+      - "verification/simulator/checks/check_galois_vortex_water_filter.py"
+      - "verification/simulator/checks/check_three_stage_solid_state_water_purifier.py"
+      - "verification/simulator/checks/check_projective_honeycomb_desalination.py"
+      - "verification/simulator/checks/check_sub_debye_seawater_intercalation.py"
+      - "verification/simulator/checks/check_radiative_sky_window_cooler.py"
+      - "verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py"
+      - "verification/simulator/checks/check_categorical_casimir_cocycles.py"
+      - "verification/simulator/checks/check_cots_catalog_oneshot_synthesis.py"
+      - "verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py"
+      - "verification/simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py"
+      - "verification/simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py"
+      - "verification/simulator/checks/check_photovoltaic_multisystem_theorems.py"
+      - "verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py"
+      - "verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py"
+      - "docs/theorems/Physics/PhotovoltaicMultisystem.md"
       - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   pull_request:
     paths:
       - "verification/spice/**"
-      - "verification/simulator/m18*.py"
+      - "verification/simulator/*_compiler.py"
       - "verification/simulator/field_lean_circuit_simulator.py"
-      - "verification/simulator/checks/check_m175_*.py"
-      - "verification/simulator/checks/check_m176_*.py"
-      - "verification/simulator/checks/check_m177_*.py"
-      - "verification/simulator/checks/check_m178_*.py"
-      - "verification/simulator/checks/check_m179_*.py"
-      - "verification/simulator/checks/check_m180_*.py"
-      - "verification/simulator/checks/check_m181_*.py"
-      - "verification/simulator/checks/check_m182_*.py"
-      - "verification/simulator/checks/check_m183_*.py"
-      - "verification/simulator/checks/check_m184_*.py"
-      - "verification/simulator/checks/check_m185_*.py"
-      - "verification/simulator/checks/check_m186_*.py"
-      - "verification/simulator/checks/check_m187_*.py"
-      - "verification/simulator/checks/check_m188_*.py"
-      - "verification/simulator/checks/check_m189_*.py"
-      - "verification/simulator/checks/check_m190_*.py"
-      - "verification/simulator/checks/check_m191_*.py"
-      - "verification/simulator/checks/check_m192_*.py"
+      - "verification/simulator/checks/check_complex_field_smith_phasor.py"
+      - "verification/simulator/checks/check_nonordered_ambient_coupled_oscillation.py"
+      - "verification/simulator/checks/check_categorical_open_port_foundation.py"
+      - "verification/simulator/checks/check_symplectic_capacitive_desalination.py"
+      - "verification/simulator/checks/check_galois_vortex_water_filter.py"
+      - "verification/simulator/checks/check_three_stage_solid_state_water_purifier.py"
+      - "verification/simulator/checks/check_projective_honeycomb_desalination.py"
+      - "verification/simulator/checks/check_sub_debye_seawater_intercalation.py"
+      - "verification/simulator/checks/check_radiative_sky_window_cooler.py"
+      - "verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py"
+      - "verification/simulator/checks/check_categorical_casimir_cocycles.py"
+      - "verification/simulator/checks/check_cots_catalog_oneshot_synthesis.py"
+      - "verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py"
+      - "verification/simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py"
+      - "verification/simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py"
+      - "verification/simulator/checks/check_photovoltaic_multisystem_theorems.py"
+      - "verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py"
+      - "verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py"
+      - "docs/theorems/Physics/PhotovoltaicMultisystem.md"
       - "pyproject.toml"
       - ".github/workflows/verify-spice.yml"
   workflow_dispatch:
@@ -63,7 +65,7 @@ concurrency:
 
 jobs:
   spice-suite:
-    name: "ngspice-39 Benchmarks & M175–M192 Check Suites"
+    name: "ngspice-39 Benchmarks & Domain Verification Oracles"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -91,29 +93,29 @@ jobs:
         run: |
           python3 verification/spice/runners/run_all_spice_benchmarks_v176.py --no-write
 
-      - name: Run M175 and M176 standalone SPICE verification suites
+      - name: Run Packs 65–66 standalone SPICE verification suites
         run: |
-          python3 verification/spice/runners/verify_m175_spice_suite.py
-          python3 verification/spice/runners/verify_m176_spice_suite.py
+          python3 verification/spice/runners/verify_complex_phasor_smith_spice.py
+          python3 verification/spice/runners/verify_nonordered_oscillation_harvesters_spice.py
 
-      - name: Run ngspice-coupled & categorical M176–M192 verification oracles (incl. Packs 83–85)
+      - name: Run ngspice-coupled & categorical domain verification oracles (incl. Packs 83–85)
         run: |
           pytest -v \
-            verification/simulator/checks/check_m175_complex_field_smith_phasor.py \
-            verification/simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py \
-            verification/simulator/checks/check_m177_categorical_open_port_foundation.py \
-            verification/simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \
-            verification/simulator/checks/check_m179_gf5_vortex_2d_nps_and_spice_benchmark.py \
-            verification/simulator/checks/check_m180_total_solid_state_water_purifier.py \
-            verification/simulator/checks/check_m181_pure_math_theorem_tournament.py \
-            verification/simulator/checks/check_m182_zero_litho_seawater_purifier.py \
-            verification/simulator/checks/check_m183_radiative_sky_window_cooler.py \
-            verification/simulator/checks/check_m184_transient_electrothermal_cooling.py \
-            verification/simulator/checks/check_m185_categorical_casimir_cocycles.py \
-            verification/simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py \
-            verification/simulator/checks/check_m187_lean_to_fab_foundry_compiler.py \
-            verification/simulator/checks/check_m188_universal_monoidal_ir_pcb_and_gdsii.py \
-            verification/simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py \
-            verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py \
-            verification/simulator/checks/check_m191_topology_2d_3d_4d_nd.py \
-            verification/simulator/checks/check_m192_b10_3dic_topological_foundry.py
+            verification/simulator/checks/check_complex_field_smith_phasor.py \
+            verification/simulator/checks/check_nonordered_ambient_coupled_oscillation.py \
+            verification/simulator/checks/check_categorical_open_port_foundation.py \
+            verification/simulator/checks/check_symplectic_capacitive_desalination.py \
+            verification/simulator/checks/check_galois_vortex_water_filter.py \
+            verification/simulator/checks/check_three_stage_solid_state_water_purifier.py \
+            verification/simulator/checks/check_projective_honeycomb_desalination.py \
+            verification/simulator/checks/check_sub_debye_seawater_intercalation.py \
+            verification/simulator/checks/check_radiative_sky_window_cooler.py \
+            verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py \
+            verification/simulator/checks/check_categorical_casimir_cocycles.py \
+            verification/simulator/checks/check_cots_catalog_oneshot_synthesis.py \
+            verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py \
+            verification/simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py \
+            verification/simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py \
+            verification/simulator/checks/check_photovoltaic_multisystem_theorems.py \
+            verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py \
+            verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py

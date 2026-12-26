@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Algebra/SymmetricMonoidalCategory.lean`](../../../FieldLean/Algebra/SymmetricMonoidalCategory.lean)
 - **Verified Metrics:** `25,277` lines · `93` public theorems · `618` private theorems · `230` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_m177_categorical_open_port_foundation.py)
+- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_categorical_open_port_foundation.py)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

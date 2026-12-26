@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/CotsCatalogMonoidal.lean`](../../../FieldLean/Hardware/CotsCatalogMonoidal.lean)
 - **Verified Metrics:** `16,215` lines · `53` public theorems · `501` private theorems · `242` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/m186_categorical_stock_oneshot_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_m186_categorical_stock_oneshot_synthesis.py) · [SPICE Pack 79](../../../verification/spice/netlists/pack_79_m186_categorical_stock_oneshot)
+- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/cots_catalog_oneshot_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_cots_catalog_oneshot_synthesis.py) · [SPICE Pack 79](../../../verification/spice/netlists/pack_79_cots_catalog_oneshot_synthesis)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

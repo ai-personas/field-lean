@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/PhotovoltaicMultisystem.lean`](../../../FieldLean/Physics/PhotovoltaicMultisystem.lean)
 - **Verified Metrics:** `21,023` lines · `251` public theorems · `385` private theorems · `283` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle (72 checks)](../../../verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py) · [SPICE Pack 83 (17 netlists)](../../../verification/spice/netlists/pack_83_m190_photovoltaic_multisystem)
+- **Companion Artifacts:** [Pytest Oracle (72 checks)](../../../verification/simulator/checks/check_photovoltaic_multisystem_theorems.py) · [SPICE Pack 83 (17 netlists)](../../../verification/spice/netlists/pack_83_photovoltaic_multisystem)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

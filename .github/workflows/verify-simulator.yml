@@ -52,7 +52,7 @@ jobs:
 
       - name: Syntax-check core simulator, compilers, and all 30 verification oracles
         run: |
-          python3 -m py_compile verification/simulator/field_lean_circuit_simulator.py verification/simulator/m18*.py verification/simulator/checks/*.py
+          python3 -m py_compile verification/simulator/field_lean_circuit_simulator.py verification/simulator/*_compiler.py verification/simulator/checks/*.py
 
       - name: Run core 22-axiom MNA simulator (36 built-in tests)
         run: |

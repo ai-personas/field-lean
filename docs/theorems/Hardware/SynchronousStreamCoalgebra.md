@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/SynchronousStreamCoalgebra.lean`](../../../FieldLean/Hardware/SynchronousStreamCoalgebra.lean)
 - **Verified Metrics:** `22,941` lines · `75` public theorems · `653` private theorems · `593` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/m189_sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_m189_sync_rtl_sta_cts_and_mixed_signal_gdsii.py) · [SPICE Pack 82](../../../verification/spice/netlists/pack_82_m189_sync_rtl_sta_cts_mixed_signal_gdsii)
+- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py) · [SPICE Pack 82](../../../verification/spice/netlists/pack_82_sync_rtl_sta_cts_mixed_signal_gdsii)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview
