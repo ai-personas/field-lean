@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Topology/KirchhoffMatrixTreeHomology.lean`](../../../FieldLean/Topology/KirchhoffMatrixTreeHomology.lean)
 - **Verified Metrics:** `7,033` lines · `84` public theorems · `94` private theorems · `114` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

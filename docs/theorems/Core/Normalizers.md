@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Normalizers.lean`](../../../FieldLean/Core/Normalizers.lean)
 - **Verified Metrics:** `708` lines · `23` public theorems · `0` private theorems · `37` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

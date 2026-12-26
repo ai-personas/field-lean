@@ -36,6 +36,42 @@ DOMAINS = [
 
 # Optional verified companion links keyed by relative Lean path
 COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
+    "FieldLean/Core/Meta/SetoidSIP.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Meta/TransferCalculus.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Meta/CategoriesAndDuality.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Theories/Lattice.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Functors/GrothendieckAndLocalization.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Functors/QuotientAndFiniteFields.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Functors/CayleyDicksonAndJets.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Functors/TropicalAndPadic.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/Normalizers.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Core/DiracSheafTheory.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Audit/DiscoveryCli.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
+    "FieldLean/Audit/AxiomAudit.lean": [
+        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+    ],
     "FieldLean/Analysis/CauchyReal.lean": [
         ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
     ],
@@ -86,11 +122,16 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Pytest Oracle (72 checks)", "verification/simulator/checks/check_photovoltaic_multisystem_theorems.py"),
         ("SPICE Pack 83 (17 netlists)", "verification/spice/netlists/pack_83_photovoltaic_multisystem"),
     ],
+    "FieldLean/Topology/KirchhoffMatrixTreeHomology.lean": [
+        ("Conference Manuscript", "papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex"),
+    ],
     "FieldLean/Topology/HigherDimLinksSheavesFractons.lean": [
+        ("Conference Manuscript", "papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py"),
         ("SPICE Pack 84 (10 netlists)", "verification/spice/netlists/pack_84_higher_dim_topology_2d_3d_4d_nd"),
     ],
     "FieldLean/Topology/PolytopesOctonionsHaahCode.lean": [
+        ("Conference Manuscript", "papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py"),
         ("SPICE Pack 85 (20 netlists)", "verification/spice/netlists/pack_85_polytopes_octonions_haah_3dic_foundry"),
     ],
@@ -126,6 +167,8 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
     ],
     "FieldLean/Synthesis/UniversalCoreBridge.lean": [
+        ("Conference Manuscript (Core & Audit)", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+        ("Conference Manuscript (Analysis Bridges)", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
         ("Synthesis Paper", "papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex"),
     ],
 }
@@ -1030,7 +1073,7 @@ def generate_all() -> dict[pathlib.Path, str]:
     idx: list[str] = [
         "# FieldLean `v2.0.0` — Domain-First Master Theorem Index",
         "",
-        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `57` LaTeX Manuscripts**",
+        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `59` LaTeX Manuscripts**",
         "",
         "> Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).",
         "",
@@ -1043,7 +1086,7 @@ def generate_all() -> dict[pathlib.Path, str]:
         "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (`trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith`), `0` findings across all `15` Pass-5 kernel gates (`387/387` + `262/262` symbolic `OfNat` instances verified), `391` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean), and `12`-gate audit (`260/260` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
         "| **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |",
         "| **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |",
-        "| **LaTeX Manuscripts** | `57` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. full formal-methods manuscripts for [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex) & [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex)) |",
+        "| **LaTeX Manuscripts** | `59` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `4` full formal-methods manuscripts for [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex) & [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex)) |",
         "| **Interactive Browser Labs** | `12` HTML5 browser simulators ([`web/index.html`](../web/index.html)) |",
         "",
         "### Honest Scope Statement",

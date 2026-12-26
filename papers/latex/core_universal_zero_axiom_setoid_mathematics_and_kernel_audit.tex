@@ -1,0 +1,754 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.65in,top=0.70in,bottom=0.70in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Universal Zero-Axiom Setoid Mathematics and 15-Gate Kernel Hygiene Auditing in Stock Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{warnaccent}{RGB}{165,70,22}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,theorem,lemma,inductive,abbrev,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,PSum,Sigma,extends},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=3pt,
+  aboveskip=4pt,
+  belowskip=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {¬}{{$\neg$}}1
+    {≈}{{$\approx$}}1
+    {ᵣ}{{$_{\mathrm{r}}$}}1
+    {₁}{{$_1$}}1
+    {₂}{{$_2$}}1
+    {×}{{$\times$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {λ}{{$\lambda$}}1
+    {η}{{$\eta$}}1
+    {ρ}{{$\rho$}}1
+    {φ}{{$\varphi$}}1
+    {ψ}{{$\psi$}}1
+    {ε}{{$\varepsilon$}}1
+    {·}{{$\cdot$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.0}): Universal Zero-Axiom Setoid Core \& 15-Gate Kernel Audit}
+\fancyhead[R]{\footnotesize\itshape CPP / ITP / LICS / JAR Technical Manuscript}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcommand{\req}{\approx_{\mathrm{r}}}
+\newcommand{\rle}{\le_{\mathrm{r}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.15em,itemsep=0.45pt,topsep=1.2pt}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=0.45pt,topsep=1.2pt}
+\setlength{\columnsep}{0.22in}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\emergencystretch=1.8em
+
+\title{\vspace{-1.7em}\textbf{\Large Universal Zero-Axiom Setoid Mathematics and 15-Gate Kernel Hygiene Auditing in Stock Lean 4.15.0}\\[0.20em]
+\large Constructive Structure Identity, Five-Rule Functorial Transfer, Stratified System-Generating Towers, and Repository-Wide Deduplication}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v2.0.0}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\vspace{-0.8em}\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Large mechanized libraries face two persistent hazards: axiom leakage (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) through quotients, tactics such as \texttt{simp}, and classical typeclasses, which blocks witness extraction and enlarges the trusted base; and silent formalization pathologies---cloned carriers, \texttt{abbrev}-masked theorem clones, vacuous \texttt{OfNat} coercions, shadowed field instances, unused or echoed \texttt{Prop} binders, unbridged symbolic constants, and dead imports---that pass typechecking unnoticed.
+
+We present \textsc{FieldLean} (\texttt{v2.0.0}): $113$ canonical \texttt{.lean} files ($584{,}005$ lines, $10$ Lake libraries) built strictly over \texttt{Init}-only Lean 4.15.0 with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Its $11$-module Universal Core and Bridge ($9{,}743$ lines, $171$ public + $41$ private theorems, $461$ definitions) establish a choice-free Setoid Structure Identity Principle (\lid{SetoidCarrier}, \lid{SetoidIso}, \lid{PartialSetoidOp}), a Five-Rule Transfer Calculus, a $12$-level Partial-Horn Setoid lattice (\lid{USetoidCommMonoid} to \lid{UCauchyCompleteField}), four functor towers (Grothendieck integers and Ore localization; quotients, Bézout prime fields, and Galois quadratic extensions; Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$ plus order-$k$ Weil jets $R[\varepsilon]/(\varepsilon^{k+1})$; tropical semirings plus projective-limit $p$-adic Newton--Hensel local rings $\mathbb{Z}_p,\mathbb{Q}_p$), $O(|p|+|q|)$ linear-merge polynomial normalizers, Dirac--Sheaf duality, dyadic reals isomorphic to \lid{CauchyReal}, and uniform $O(\varepsilon\ln 2)$ continuum Maslov dequantization. Paired with our \texttt{trustLevel := 0} kernel auditor (\lid{DiscoveryCli.lean}, $1{,}729$ lines, $15$ Pass-5 gates), a $12$-gate static/semantic verifier ($260/260$ law structures), and $391$ \texttt{\#print axioms} checks, this pipeline drove a \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication unifying $116$ \lid{GF5} defs, removing $21$ local helper groups and $1{,}181$ theorem-clone groups, trimming $31{,}212$ net lines despite adding $9{,}743$ lines of Core and Bridge, and reducing audited constants ($37{,}518 \to 31{,}422$ lib; $21{,}379 \to 18{,}134$ specs) while growing public theorems ($7{,}759 \to 8{,}417$).
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Formalizing mathematics, physics, and hardware inside a single unified proof-assistant DAG exposes a tension between \emph{expressive algebraic abstraction} and \emph{foundational auditability}. Mature libraries such as Lean 4's Mathlib~\cite{Mathlib2020,Baanen2022} and Coq's Mathematical Components~\cite{Garillot2009,CohenSakaguchiTassi2020} scale algebraic hierarchies using classical quotient types (\texttt{Quot.sound}), propositional extensionality (\texttt{propext}), Hilbert's choice (\texttt{Classical.choice}), and rich tactic automation. Univalent frameworks such as UniMath~\cite{Voevodsky2015,HoTT2013} and Cubical Agda~\cite{VezzosiMortbergAbel2019} achieve structure-preserving transport through the Univalence Axiom or cubical interval primitives, requiring either an added axiom or a specialized kernel.
+
+Even within a sound kernel, large formal repositories---especially those combining human and automated proof engineering across dozens of domains---accumulate defects invisible to standard typechecking:
+\begin{enumerate}
+  \item \textbf{Silent Axiom Leakage:} Calling Lean's \texttt{simp}, \texttt{funext}, or standard \texttt{Quot} APIs introduces \texttt{propext}, \texttt{Quot.sound}, or \texttt{Classical.choice} transitively, breaking zero-axiom guarantees and collapsing constructive \texttt{Type}-level witnesses into non-computational \texttt{Prop} existence.
+  \item \textbf{Carrier Cloning and Shadowed Instances:} Independent modules re-declare structurally identical carriers (quaternions, octonions, 2-jets, finite-field arithmetic tables, signed pairs) or shadow concrete typeclass instances (e.g., duplicate \lid{NonOrderedField} \lid{GF5} instances), fragmenting reuse and risking diamond incoherence~\cite{Baanen2022}.
+  \item \textbf{Masked Theorem Clones and Vacuous Coercions:} Identical theorems re-proved under different \texttt{abbrev} aliases or differing instance terms evade naive syntactic deduplication, while mis-mapped \texttt{OfNat} instances, unused or echoed \texttt{Prop} hypotheses, syntactic tautology conjuncts, and dead imports inflate declaration counts without mathematical substance.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Verified Mathematical Core, Bridge \& Kernel Audit Scope (\texttt{Init}-Only, \texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Core/Meta/SetoidSIP.lean} & \lid{SetoidCarrier}, \lid{QuotientSetoid}, \lid{SetoidIso}, \lid{ExtPred}, \lid{PartialSetoidOp}, SIP transport & 6 & 0 & 37 & 404 \\
+\lid{Core/Meta/TransferCalculus.lean} & Five-Rule Transfer Calculus: \lid{FreeTheoryAlgebra}, \lid{GeomFormula}, \lid{UniformCompletionBridge}, \lid{TheoryInterp} & 6 & 0 & 13 & 291 \\
+\lid{Core/Meta/CategoriesAndDuality.lean} & \lid{UCategory}, \lid{OppositeUCat} (Rule 4), \lid{UFunctor}, \lid{UAdjunction}, \lid{UCatEquiv}, \lid{SetoidUCat} & 2 & 0 & 27 & 360 \\
+\lid{Core/Theories/Lattice.lean} & Stratified Partial-Horn theory lattice (\lid{USetoidCommMonoid} $\to$ \lid{UCauchyCompleteField}), \lid{UStarAlgebra} & 42 & 0 & 39 & 731 \\
+\lid{Core/Functors/GrothendieckAndLocalization.lean} & \lid{UGrothRing}, initial \lid{UGrothIntRing} $\cong \mathbb{Z}$, Ore \lid{ULocalizedRing} $M^{-1}R$, dyadic $\mathbb{Z}[1/2]$ & 18 & 10 & 27 & 1{,}050 \\
+\lid{Core/Functors/QuotientAndFiniteFields.lean} & \lid{UQuotientCommRing}, \lid{UZModCommRing}, fuel-bounded \lid{uExtGcd} Bézout, \lid{UPrimeField}, \lid{UGaloisQuadField} & 14 & 5 & 35 & 946 \\
+\lid{Core/Functors/CayleyDicksonAndJets.lean} & \lid{UComplex}, \lid{UQuat}, \lid{UOct} (Euler/Degen--Graves), $R[[\varepsilon]]$, \lid{UWeilJetLocalRing}, \lid{UJet2}/\lid{UJet3}/\lid{UDual} & 28 & 14 & 131 & 1{,}498 \\
+\lid{Core/Functors/TropicalAndPadic.lean} & \lid{UTropicalIdempSemiring}, \lid{UValuation}, projective $\mathbb{Z}_p$ Newton--Hensel \lid{UPadicIntLocalRing}, $\mathbb{Q}_p$ & 9 & 6 & 28 & 875 \\
+\lid{Core/Normalizers.lean} & $O(|p|+|q|)$ structural-merge Rule-1 normalizers: \lid{uCommSemiringFreeAlgebra}, \lid{uCommRingFreeAlgebra} & 23 & 0 & 37 & 708 \\
+\lid{Core/DiracSheafTheory.lean} & \lid{USquareMatSemiring}, $2\times 2$/$3\times 3$ det, \lid{UCohomologyH1Setoid}, \lid{UDiracCochainNetwork} Green--Gauss/Tellegen & 8 & 6 & 29 & 653 \\
+\lid{Synthesis/UniversalCoreBridge.lean} & Legacy/continuum \lid{SetoidIso} bridges, \lid{uContinuumComplexField}, \lid{UDyadicReal} $\cong \mathbb{R}$, Maslov dequantization & 15 & 0 & 58 & 2{,}227 \\
+\midrule
+\textbf{Subtotal: Universal Core + Bridge (11 files)} & \textbf{\texttt{FieldLeanCore} library + \lid{UniversalCoreBridge.lean} (\texttt{0} axioms, \texttt{0 simp}, \texttt{0 funext})} & \textbf{171} & \textbf{41} & \textbf{461} & \textbf{9{,}743} \\
+\midrule
+\lid{Audit/DiscoveryCli.lean} & \texttt{trustLevel := 0} \texttt{CollectAxioms} + 5-pass analyzer \& hardened 15-gate Pass-5 hygiene CLI & 0 & 0 & 83 & 1{,}729 \\
+\lid{Audit/AxiomAudit.lean} & Cross-domain synthesis witnesses \& $391$ explicit kernel \texttt{\#print axioms} checks & 6 & 0 & 0 & 757 \\
+\midrule
+\textbf{Combined Core, Bridge \& Audit Suite (13 files)} & \textbf{Verified inside \lid{FieldLean/All.lean} ($113$ files, $584{,}005$ lines across $10$ Lake libraries)} & \textbf{177} & \textbf{41} & \textbf{544} & \textbf{12{,}229} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact per-file inventory of the $11$-module Universal Zero-Axiom Mathematical Core and Bridge plus the $2$-module Kernel Audit suite in \textsc{FieldLean} (\texttt{v2.0.0}), measured directly on Lean 4.15.0 sources under \lid{FieldLean/}. Defs counts \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations.}
+\label{tab:core_modules}
+\end{table*}
+
+\paragraph{Contributions.}
+This paper presents the Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}), Cross-Domain Bridge (\lid{UniversalCoreBridge.lean}), and 15-Gate Kernel Hygiene Auditor (\lid{DiscoveryCli.lean}) anchoring \textsc{FieldLean} (\texttt{v2.0.0})~\cite{FieldLean2026}. Built strictly over stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and audited at \texttt{trustLevel := 0} for \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
+\begin{enumerate}
+  \item \textbf{Choice-Free Setoid SIP and Five-Rule Transfer (\S\ref{sec:sip_transfer}):} \lid{SetoidCarrier}, \lid{SetoidIso}, \lid{ExtPred}, and \texttt{Type}-valued \lid{PartialSetoidOp} paired with five mechanized transfer rules and \lid{TheoryInterp}.
+  \item \textbf{12-Level Partial-Horn Lattice and Four Functor Towers (\S\ref{sec:lattice_functors}):} \lid{USetoidCommMonoid} to \lid{UCauchyCompleteField} generating Grothendieck integers and Ore localization; quotients, Bézout $\mathbb{F}_p$, and $\mathbb{F}_{p^2}$; Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$ and order-$k$ Weil jets; tropical semirings and projective-limit $p$-adic Newton--Hensel local rings $\mathbb{Z}_p,\mathbb{Q}_p$.
+  \item \textbf{Linear-Merge Normalizers, Dirac--Sheaf Cochains, and Continuum Bridges (\S\ref{sec:norm_dirac_bridge}):} Pure $O(|p|+|q|)$ polynomial normalizers proving Euler 4-square, Degen--Graves 8-square, and $3\times 3$ determinants; universal matrices, $H^1(C;R)$, and Green--Gauss/Tellegen/Itoh--Abe duality; plus \lid{UniversalCoreBridge.lean} unifying legacy carriers, \lid{UDyadicReal} $\cong$ \lid{CauchyReal}, and $O(\varepsilon\ln 2)$ Maslov dequantization~\cite{Litvinov2007}.
+  \item \textbf{15-Gate \texttt{trustLevel := 0} Kernel Auditor and 12-Gate Verifier (\S\ref{sec:audit}):} Exhaustive \texttt{CollectAxioms} plus $15$ Pass-5 gates (\lid{canonDefEqType}, symbolic \texttt{OfNat} across $387+262$ instances, shadowing, analytic DAGs, dead core imports) and $12$ static gates ($260/260$ law structures).
+  \item \textbf{Deduplication Study and Honest Scope Boundaries (\S\ref{sec:audit}--\S\ref{sec:related_limits}):} Quantitative \texttt{v1.94.0} $\to$ \texttt{v2.0.0} analysis, ecosystem comparison, and candid trade-offs.
+\end{enumerate}
+
+Table~\ref{tab:core_modules} inventories all $13$ modules ($12{,}229$ lines), and Figure~\ref{fig:core_arch} illustrates the layered dependency architecture.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  meta/.style={draw=accent!90,fill=blue!6,rounded corners=2.5pt,minimum height=0.80cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  lat/.style={draw=accent!80!subaccent,fill=teal!6,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=3pt},
+  func/.style={draw=subaccent!90,fill=green!6,rounded corners=2.5pt,minimum height=0.92cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  eng/.style={draw=warnaccent!90,fill=orange!6,rounded corners=2.5pt,minimum height=0.82cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  dom/.style={draw=black!60,fill=gray!8,rounded corners=2.5pt,minimum height=0.64cm,font=\scriptsize,align=center,inner sep=2pt},
+  arr/.style={-{Stealth[length=2.0mm]},thick,accent!80}
+]
+  % Layer 1: Meta (x in [0, 17.2])
+  \node[meta,text width=5.25cm] (m1) at (2.72, 4.95) {\textbf{Meta: Setoid SIP} (\lid{SetoidSIP.lean})\\\lid{SetoidCarrier}, \lid{SetoidIso}, \lid{ExtPred}, \lid{PartialSetoidOp}};
+  \node[meta,text width=5.35cm] (m2) at (8.60, 4.95) {\textbf{Categories \& Rule 4} (\lid{CategoriesAndDuality.lean})\\\lid{UCategory}, \lid{OppositeUCat}, \lid{UAdjunction}, \lid{UCatEquiv}};
+  \node[meta,text width=5.35cm] (m3) at (14.48, 4.95) {\textbf{5-Rule Transfer} (\lid{TransferCalculus.lean})\\Rules 1--5, \lid{FreeTheoryAlgebra}, \lid{GeomFormula}, \lid{TheoryInterp}};
+
+  % Layer 2: Lattice
+  \node[lat,text width=16.95cm] (lat) at (8.60, 3.42) {\textbf{Stratified 12-Level Partial-Horn Setoid Theory Lattice} (\lid{Lattice.lean}, \lid{Normalizers.lean}, \lid{GrothendieckAndLocalization.lean})\\
+    \lid{USetoidCommMonoid} $\to$ \lid{USetoidSemiring} / \lid{UIdempSemiring} / \lid{UCommSemiring} / \lid{UCancellativeCommSemiring} $\to$ \lid{USetoidRing} / \lid{UStarAlgebra}\\
+    $\to$ \lid{USetoidCommRing} $\to$ \lid{USetoidLocalRing} $\to$ \lid{UHeytingField} $\to$ \lid{USetoidOrderedField} $\to$ \lid{UCauchyCompleteField}};
+
+  % Layer 3: Four Functor Families
+  \node[func,text width=4.20cm] (f1) at (2.18, 1.80) {\textbf{Grothendieck \& Ore}\\\texttt{\scriptsize GrothendieckAndLocalization}\\\lid{UGrothInt} $\cong \mathbb{Z}$, $M^{-1}R$, $\mathbb{Z}[1/2]$};
+  \node[func,text width=4.05cm] (f2) at (6.52, 1.80) {\textbf{Quotients \& Finite Fields}\\\texttt{\scriptsize QuotientAndFiniteFields}\\$R/I$, \lid{uExtGcd}, $\mathbb{F}_p$, $\mathbb{F}_{p^2}$};
+  \node[func,text width=4.05cm] (f3) at (10.80, 1.80) {\textbf{Cayley--Dickson \& Jets}\\\texttt{\scriptsize CayleyDicksonAndJets}\\$\mathbb{C},\mathbb{H},\mathbb{O}$, $R[[\varepsilon]]$, \lid{UWeilJetLocalRing}};
+  \node[func,text width=4.00cm] (f4) at (15.05, 1.80) {\textbf{Tropical \& $p$-adic Hensel}\\\texttt{\scriptsize TropicalAndPadic}\\\lid{UTrop}, $\mathbb{Z}_p$ Hensel, $\mathbb{Q}_p$};
+
+  % Layer 4: Normalizers + Dirac + Bridge
+  \node[eng,text width=5.25cm] (e1) at (2.72, 0.30) {\textbf{Rule-1 Normalizers} (\lid{Normalizers.lean})\\$O(|p|+|q|)$ merge: $\mathbb{N}[\mathbf{X}]$ \& $\mathbb{Z}[\mathbf{X}]$};
+  \node[eng,text width=5.35cm] (e2) at (8.60, 0.30) {\textbf{Dirac--Sheaf Cochains} (\lid{DiracSheafTheory.lean})\\$\mathrm{Mat}_n(R)$, $H^1(C;R)$, Green--Gauss, Tellegen, Itoh--Abe};
+  \node[eng,text width=5.35cm] (e3) at (14.48, 0.30) {\textbf{Cross-Domain Bridge} (\lid{UniversalCoreBridge.lean})\\Legacy \lid{SetoidIso}, $\mathbb{C}_{\mathrm{Cauchy}}$, \lid{UDyadicReal} $\cong \mathbb{R}$, Maslov};
+
+  % Layer 5: Downstream domains
+  \node[dom,text width=2.55cm] (d1) at (1.38, -0.92) {\textbf{Algebra}\\(\texttt{4} files)};
+  \node[dom,text width=2.55cm] (d2) at (4.26, -0.92) {\textbf{Analysis}\\(\texttt{8} files)};
+  \node[dom,text width=2.55cm] (d3) at (7.15, -0.92) {\textbf{Topology}\\(\texttt{3} files)};
+  \node[dom,text width=2.55cm] (d4) at (10.05, -0.92) {\textbf{Circuits \& Physics}\\(\texttt{23} files)};
+  \node[dom,text width=2.55cm] (d5) at (12.94, -0.92) {\textbf{Hardware \& Specs}\\(\texttt{26} files)};
+  \node[dom,text width=2.55cm] (d6) at (15.82, -0.92) {\textbf{WeilJets \& Synth.}\\(\texttt{35} files)};
+
+  \draw[arr] (m1) -- (m2);
+  \draw[arr] (m2) -- (m3);
+  \draw[arr] (m1.south) -- (m1.south |- lat.north);
+  \draw[arr] (m2.south) -- (m2.south |- lat.north);
+  \draw[arr] (m3.south) -- (m3.south |- lat.north);
+
+  \draw[arr] (f1.north |- lat.south) -- (f1.north);
+  \draw[arr] (f2.north |- lat.south) -- (f2.north);
+  \draw[arr] (f3.north |- lat.south) -- (f3.north);
+  \draw[arr] (f4.north |- lat.south) -- (f4.north);
+
+  \draw[arr] (f1.south) -- (f1.south |- e1.north);
+  \draw[arr] (f2.south) -- (f2.south |- e2.north);
+  \draw[arr] (f3.south) -- (f3.south |- e2.north);
+  \draw[arr] (f4.south) -- (f4.south |- e3.north);
+  \draw[arr] (e1.east) -- (e2.west);
+  \draw[arr] (e2.east) -- (e3.west);
+
+  \draw[arr] (e1.south) -- (d1.north);
+  \draw[arr] (e1.south) -- (d2.north);
+  \draw[arr] (e2.south) -- (d3.north);
+  \draw[arr] (e2.south) -- (d4.north);
+  \draw[arr] (e3.south) -- (d5.north);
+  \draw[arr] (e3.south) -- (d6.north);
+\end{tikzpicture}
+\caption{Layered architecture of \textsc{FieldLean}'s Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}, $10$ modules) and \lid{UniversalCoreBridge.lean} feeding all downstream libraries across the $113$-file Lean 4.15.0 DAG (audited by \lid{DiscoveryCli.lean} and \lid{AxiomAudit.lean} with $0$ axioms and $0$ dead core imports).}
+\label{fig:core_arch}
+\end{figure*}
+
+% =============================================================================
+\section{Constructive Structure Identity Principle and Five-Rule Transfer Calculus}
+\label{sec:sip_transfer}
+
+\subsection{Choice-Free Setoid Ambient Base (\texorpdfstring{\lid{SetoidSIP.lean}}{SetoidSIP.lean})}
+
+To unify discrete types (\lid{Nat}, \lid{Int}, \lid{FieldLeanRat}, \lid{GF5}) and analytic or quotient types (\lid{CauchyReal}, $\mathbb{Z}/n\mathbb{Z}$, $M^{-1}R$, $\mathbb{Z}_p$, $H^1(C;R)$) without invoking \texttt{Quot.sound}, \texttt{propext}, or \texttt{funext}, \lid{FieldLean/Core/Meta/SetoidSIP.lean} adopts Bishop's setoid discipline~\cite{BishopBridges1985,BartheCaprettaPons2003,Palmgren2012} directly inside stock Lean 4's Calculus of Inductive Constructions (Listing~\ref{lst:sip}).
+
+\begin{lstlisting}[float=t,caption={Core choice-free Setoid SIP definitions and transport theorems in \lid{SetoidSIP.lean:22,151,310,317,379}.},label={lst:sip}]
+structure SetoidCarrier : Type (u + 1) where
+  Carrier : Type u
+  equiv   : Carrier → Carrier → Prop
+  refl    : ∀ x : Carrier, equiv x x
+  symm    : ∀ {x y : Carrier}, equiv x y → equiv y x
+  trans   : ∀ {x y z : Carrier}, equiv x y → equiv y z → equiv x z
+
+structure SetoidIso (A : SetoidCarrier.{u}) (B : SetoidCarrier.{v})
+    : Type (max u v) where
+  fwd       : SetoidMap A B
+  bwd       : SetoidMap B A
+  left_inv  : ∀ x : A.Carrier, A.equiv (bwd.toFun (fwd.toFun x)) x
+  right_inv : ∀ y : B.Carrier, B.equiv (fwd.toFun (bwd.toFun y)) y
+
+theorem transport_forall_iff {A : SetoidCarrier.{u}}
+    {B : SetoidCarrier.{v}} (iso : SetoidIso A B) (P : ExtPred A) :
+    (∀ x : A.Carrier, P.holds x) ↔
+    (∀ y : B.Carrier, (P.push iso).holds y)
+
+theorem transport_exists_iff {A : SetoidCarrier.{u}}
+    {B : SetoidCarrier.{v}} (iso : SetoidIso A B) (P : ExtPred A) :
+    (∃ x : A.Carrier, P.holds x) ↔
+    (∃ y : B.Carrier, (P.push iso).holds y)
+
+theorem partialSetoidOp_transport_spec ...
+    (op : PartialSetoidOp.{u1, v, u} A1 B1)
+    (a1 : A1.Carrier) (ha1 : op.Dom a1)
+    (ha2 : (op.transport eA eB).Dom (eA.fwd.toFun a1)) :
+    B2.equiv ((op.transport eA eB).eval (eA.fwd.toFun a1) ha2)
+             (eB.fwd.toFun (op.eval a1 ha1))
+\end{lstlisting}
+
+Four foundational mechanisms eliminate classical axioms from the ground up:
+\begin{enumerate}
+  \item \textbf{In-Place Quotient Coarsening (\texttt{0 Quot.sound}):} Any discrete type embeds transparently via \lid{abbrev} \lid{DiscreteSetoid} (\lid{SetoidSIP.lean:31}). Given any coarser equivalence relation \texttt{rel} on \texttt{A.Carrier}, \lid{QuotientSetoid} (\lid{SetoidSIP.lean:48}) replaces \texttt{A.equiv} by \texttt{rel} on the \emph{exact same} carrier type, and \lid{SetoidMap.liftQuot} (\lid{SetoidSIP.lean:88}) proves the universal quotient factor property in two lines without \texttt{Quot.sound}.
+  \item \textbf{Witness-Carrying First Isomorphism (\texttt{0 Classical.choice}):} For every \lid{SetoidMap} $f : A \to B$, \lid{KerSetoid} (\lid{SetoidSIP.lean:205}) coarsens $A$ by $f(x) \approx_B f(y)$, while \lid{ImSetoid} (\lid{SetoidSIP.lean:214}) pairs elements in a \texttt{Sigma} witness $\Sigma a : A, \{ b : B // f(a) \approx_B b \}$ equated by their $B$-component. Because the preimage $a$ lives in \texttt{Type} rather than \texttt{Prop}, \lid{first\ub{}isomorphism\ub{}setoid\ub{}iso} (\lid{SetoidSIP.lean:225}) constructs a bidirectional \lid{SetoidIso} $\mathrm{Ker}(f) \cong \mathrm{Im}(f)$ with zero choice.
+  \item \textbf{Cartesian Closure without \texttt{funext}:} Products (\lid{SetoidProd}, line~102), coproducts (\lid{SetoidSum}, line~110), dependent products (\lid{SetoidPi}, line~135), and exponentials (\lid{SetoidFun}, line~143) use explicit pointwise equivalence, witnessing currying via \lid{SetoidIso.curryIso} (\lid{SetoidSIP.lean:184}) with zero \texttt{funext}.
+  \item \textbf{Constructive Structure Identity Transport (Rule 5):} Congruent \lid{SetoidMap} (\lid{SetoidSIP.lean:59}) and \lid{ExtPred} (\lid{SetoidSIP.lean:238}, closed under connectives and bounded quantifiers \lid{ExtPred.forallSnd}/\lid{ExtPred.existsSnd}, lines~292--308) transport universal, existential, and alternating formulas bidirectionally via \lid{transport\ub{}forall\ub{}iff}, \lid{transport\ub{}exists\ub{}iff}, and \lid{transport\ub{}forall\ub{}exists\ub{}iff} (\lid{SetoidSIP.lean:310,317,339}). For partial operations, \lid{PartialSetoidOp} (\lid{SetoidSIP.lean:359}) pairs a \texttt{Type}-valued domain family \texttt{Dom} with congruent evaluation, transported computably by \lid{PartialSetoidOp.transport} and \lid{partialSetoidOp\ub{}transport\ub{}spec} (\lid{SetoidSIP.lean:367,379}). Finally, \lid{uIte\ub{}pos}/\lid{uIte\ub{}neg} (\lid{SetoidSIP.lean:391,398}) reduce \texttt{if-then-else} via \texttt{Decidable P} without Lean's \texttt{propext}-backed \texttt{if\_pos}.
+\end{enumerate}
+
+\paragraph{Contrast with Univalence and Quotients.}
+In Homotopy Type Theory~\cite{HoTT2013} and Cubical Agda~\cite{VezzosiMortbergAbel2019}, the Structure Identity Principle identifies isomorphic structures via the Univalence Axiom or cubical glue types, enabling arbitrary predicate transport at the cost of an extra axiom or a cubical kernel. In Mathlib~\cite{Mathlib2020}, \texttt{Quot.sound} permits native \texttt{Eq.subst} rewriting at the cost of non-canonical computation on lifted proofs and axiomatic dependency. Our Setoid SIP trades built-in \texttt{Eq.subst} ergonomics for strict zero-axiom portability inside stock Lean 4's CIC kernel: every transport step computes by unfolding \lid{SetoidIso.fwd}/\lid{SetoidIso.bwd}, keeping every \texttt{Type}-level partial-operation witness intact.
+
+\subsection{Setoid Categories and Five-Rule Transfer Calculus}
+
+\lid{FieldLean/Core/Meta/CategoriesAndDuality.lean} defines Setoid-enriched categories (\lid{UCategory}, line~22) whose Hom-sets carry explicit equivalence relations (\lid{UCategory.homSetoid}, line~38), avoiding \texttt{funext}. It provides \lid{OppositeUCat} (line~47) with definitional involution \lid{oppositeUCat\ub{}comp\ub{}involutive} (line~61), \lid{UIso} (line~67), \lid{UFunctor} (line~160), \lid{UNatIso} (line~210), unit/counit adjunctions \lid{UAdjunction} (line~219) inducing \lid{uAdjunction\ub{}homSetoid\ub{}iso} ($\mathrm{Hom}_D(LA,B) \cong \mathrm{Hom}_C(A,RB)$, line~231), categorical equivalences \lid{UCatEquiv} (line~282) proved faithful in \lid{uCatEquiv\ub{}hom\ub{}full\ub{}faithful} (line~291), and \lid{SetoidUCat} (line~328) with initial \lid{EmptySetoid} and terminal \lid{UnitSetoid}.
+
+Building on this categorical base, \lid{FieldLean/Core/Meta/TransferCalculus.lean} mechanizes five rules of categorical logic and Lawvere functorial semantics~\cite{Lawvere1963,Johnstone2002,PalmgrenVickers2007} (Listing~\ref{lst:rules}):
+\begin{itemize}
+  \item \textbf{Rule 1 (Free Algebra Evaluation):} \lid{FreeTheoryAlgebra} (\lid{TransferCalculus.lean:29}) models $F_T(X) \dashv U$; \lid{universal\ub{}open\ub{}equation\ub{}transfer} (line~39) lifts open free-carrier identities $t_1 \approx t_2$ to every Setoid model $M$.
+  \item \textbf{Rule 2 (Geometric Preservation \& Reflection):} \lid{GeomFormula} (line~66) encodes $\{\top,\bot,\approx,\land,\lor,\exists\}$; \lid{rule2\ub{}hom\ub{}preserves\ub{}geom} (line~93) transfers coherent formulas along homomorphisms, while \lid{rule2\ub{}faithful\ub{}reflects\ub{}eq\ub{}and\ub{}ineq\ub{}iff} (line~137) reflects equalities and disequalities across faithful embeddings ($\mathbb{Q}\hookrightarrow\mathbb{R}$, $R\hookrightarrow\mathbb{C}(R)$, $\mathbb{B}\hookrightarrow\mathbb{T}$).
+  \item \textbf{Rule 3 (Dense Completion):} \lid{UniformCompletionBridge} (line~166) packages dense approximation and closedness of $\le_R$; \lid{rule3\ub{}dense\ub{}le\ub{}and\ub{}eq\ub{}transfer} (line~189) lifts $\le$ and $\approx$ from dense $q\in Q$ to all $x\in R$ for \lid{IsUSeqContinuous} maps.
+  \item \textbf{Rule 4 (Contravariant Duality):} \lid{UIso.toOpposite} (\lid{CategoriesAndDuality.lean:109}), \lid{rule4\ub{}mono\ub{}iff\ub{}opposite\ub{}epi} (line~127), and \lid{rule4\ub{}initial\ub{}to\ub{}opposite\ub{}terminal} (line~145) dualize arrow properties by definitional reversal in \lid{OppositeUCat}.
+  \item \textbf{Rule 5 (SIP \& Cross-Theory Pullback):} \lid{TheoryInterp} (\lid{TransferCalculus.lean:212}) and \lid{cross\ub{}theory\ub{}theorem\ub{}transfer} (line~231) pull back theorems from \texttt{ModelSrc} to \texttt{ModelTgt} via precomposition $M \mapsto M \circ I$.
+\end{itemize}
+
+\begin{lstlisting}[float=t,caption={Verbatim Transfer Calculus signatures in \lid{TransferCalculus.lean:39,93,137,189,231} and \lid{CategoriesAndDuality.lean:127}.},label={lst:rules}]
+theorem universal_open_equation_transfer
+    (F : FreeTheoryAlgebra X FreeCarrier IsModel)
+    (t₁ t₂ : FreeCarrier.Carrier) (h_free : FreeCarrier.equiv t₁ t₂)
+    {M : SetoidCarrier.{u}} (instM : IsModel M) (ρ : X → M.Carrier) :
+    M.equiv ((F.eval instM ρ).toFun t₁) ((F.eval instM ρ).toFun t₂)
+
+theorem rule2_hom_preserves_geom ...
+    (∀ v : V, M2.equiv (η.toFun (ρ1 v)) (ρ2 v)) →
+    evalGeomFormula eval1 ρ1 φ → evalGeomFormula eval2 ρ2 φ
+
+theorem rule2_faithful_reflects_eq_and_ineq_iff ...
+    (M1.equiv (eval1 ρ t1) (eval1 ρ t2) ↔
+      M2.equiv (eval2 (fun v => η.toFun (ρ v)) t1)
+               (eval2 (fun v => η.toFun (ρ v)) t2)) ∧
+    ((¬ M1.equiv (eval1 ρ t1) (eval1 ρ t2)) ↔
+      (¬ M2.equiv (eval2 (fun v => η.toFun (ρ v)) t1)
+                  (eval2 (fun v => η.toFun (ρ v)) t2)))
+
+theorem rule3_dense_le_and_eq_transfer
+    (C : UniformCompletionBridge Q R) (f g : SetoidMap R R)
+    (hf : IsUSeqContinuous C f) (hg : IsUSeqContinuous C g) :
+    ((∀ q, C.leR (f.toFun (C.embed.toFun q))
+                 (g.toFun (C.embed.toFun q))) →
+      ∀ x, C.leR (f.toFun x) (g.toFun x)) ∧
+    ((∀ q, R.equiv (f.toFun (C.embed.toFun q))
+                   (g.toFun (C.embed.toFun q))) →
+      ∀ x, R.equiv (f.toFun x) (g.toFun x))
+
+theorem rule4_mono_iff_opposite_epi (C : UCategory.{u, v} Obj)
+    {A B : Obj} (f : C.Hom A B) :
+    IsUEpi C f ↔ IsUMono (OppositeUCat C) f
+
+theorem cross_theory_theorem_transfer
+    (I : TheoryInterp ModelSrc ModelTgt)
+    (Thm : ∀ (M : SetoidCarrier.{u}), ModelSrc M → Prop)
+    (h_proof : ∀ (M : SetoidCarrier.{u}) (m : ModelSrc M), Thm M m)
+    (M : SetoidCarrier.{u}) (mTgt : ModelTgt M) :
+    Thm M (I.pullbackModel mTgt)
+\end{lstlisting}
+
+% =============================================================================
+\section{Stratified 12-Level Partial-Horn Lattice and System-Generating Functors}
+\label{sec:lattice_functors}
+
+\subsection{Stratified 12-Level Partial-Horn Theory Lattice}
+
+Partial Horn theories~\cite{PalmgrenVickers2007} allow operations guarded by constructive domain witnesses (such as $x \# 0$ for reciprocals or Cauchy moduli for limits). Across \lid{FieldLean/Core/Theories/Lattice.lean} ($731$ lines, $42$ public theorems) and its commutative-semiring refinements in \lid{Normalizers.lean} and \lid{GrothendieckAndLocalization.lean}, we organize constructive algebra into $12$ stratified Setoid theory structures linked by explicit \lid{TheoryInterp} forgetful maps (\lid{Lattice.lean:601--625}):
+\begin{enumerate}
+  \item \lid{USetoidCommMonoid} (\lid{Lattice.lean:25}): additive commutative Setoid monoid supporting universal finite sums \lid{ufinSum} (line~35), four-term swap \lid{uCommMonoid\ub{}add4\ub{}swap} (line~56), and Fubini interchange \lid{ufinSum\ub{}swap} (line~86).
+  \item \lid{USetoidSemiring} (\lid{Lattice.lean:103}): adds associative distributive multiplication, \lid{unatCast} (line~116), and \lid{USemiringHom} (line~182) preserving \lid{ufinSum} and \lid{unatCast}.
+  \item \lid{UIdempSemiring} (\lid{Lattice.lean:160}): adds $a \oplus a \approx a$, inducing the dioid preorder \lid{uIdempLe} ($x \oplus y \approx x$, lines~164, 167), witnessed by \lid{uBoolIdempSemiring} (\lid{Lattice.lean:631}).
+  \item \lid{UCommSemiring} (\lid{Normalizers.lean:29}): commutative semiring base for Rule-1 normalization and tropical geometry.
+  \item \lid{UCancellativeCommSemiring} (at line~27 of \lid{GrothendieckAndLocalization.lean}): adds additive left cancellation, exact input to Grothendieck completion, witnessed by \lid{uNatCancellativeSemiring}.
+  \item \lid{USetoidRing} (\lid{Lattice.lean:235}): non-commutative rings ($\mathrm{Mat}_n(R)$, $\mathbb{H}(R)$) with cancellation, sign identities (\lid{uRing\ub{}neg\ub{}mul\ub{}neg}, line~296), and \lid{uintCast} (line~302).
+  \item \lid{UStarAlgebra} (\lid{Lattice.lean:575}): involutive anti-automorphism $(xy)^\star \approx y^\star x^\star$ feeding Cayley--Dickson doubling and Hermitian matrices; every commutative ring embeds via \lid{USetoidCommRing.toTrivialStarAlgebra} (line~587).
+  \item \lid{USetoidCommRing} (\lid{Lattice.lean:307}): adds \texttt{mul\_comm}, bilinear inner product \lid{udot} (line~311), and \lid{URingHom} (line~316) automatically preserving \texttt{neg}, \texttt{sub}, and \lid{udot} (lines~320--337).
+  \item \lid{USetoidLocalRing} (\lid{Lattice.lean:349}): \texttt{Type}-valued unit witnesses \texttt{IsUnitW}, computable \texttt{invUnit}, and constructive locality \texttt{IsUnitW (x + y) -> PSum (IsUnitW x) (IsUnitW y)}, unifying fields, Weil jets $J^k(K)$, and $p$-adic integers $\mathbb{Z}_p$.
+  \item \lid{UHeytingField} (\lid{Lattice.lean:373}): tight \texttt{Type}-valued apartness \texttt{apartZero} with computable \texttt{inv} (\lid{UHeytingField.invPartialOp}, line~393), embedding \lid{UHeytingField.toLocalRing} (line~400), and \lid{UHeytingFieldHom} proved strictly faithful and inverse-preserving in \lid{uHeytingFieldHom\ub{}faithful\ub{}and\ub{}map\ub{}inv} (line~420).
+  \item \lid{USetoidOrderedField} (\lid{Lattice.lean:461}): \texttt{Type}-valued cotransitive strict order \texttt{lt} with $x \le y \leftrightarrow \neg(y < x)$ and \emph{zero trichotomy / zero LPO}, proving $0 \le x^2$ (\lid{uOrderedField\ub{}sq\ub{}nonneg}, line~504) and $0 < a^2 + b^2$ whenever $a \# 0 \oplus b \# 0$ (\lid{uOrderedField\ub{}sum\ub{}sq\ub{}pos}, line~530).
+  \item \lid{UCauchyCompleteField} (\lid{Lattice.lean:560}): extends \lid{USetoidOrderedField} with modulus-carrying Cauchy limits (\lid{IsUModCauchy}, line~552).
+\end{enumerate}
+
+\subsection{Four Constructive System-Generating Functor Families}
+
+Four functor modules ($4{,}369$ lines) generate algebraic, finite-field, hypercomplex, infinitesimal, tropical, and non-Archimedean towers directly from the lattice.
+
+\paragraph{1. Grothendieck Completion and Ore Localization (\lid{GrothendieckAndLocalization.lean}, $1{,}050$L).}
+From any \lid{UCancellativeCommSemiring} $R$, \lid{UGrothRing} (line~137) forms signed pairs \lid{UGrothPair} modulo $p_1 + n_2 \approx p_2 + n_1$ (\lid{UGrothSetoid}, line~37) without \texttt{Quot.sound}, proving the left-adjoint universal property \lid{grothendieck\ub{}universal\ub{}lift} (line~285). Instantiated on self-contained \lid{uNatSemiring} (\lid{Lattice.lean:712}), \lid{UGrothIntRing} (line~412) is proved both \emph{initial} across all commutative Setoid rings across all universes (\lid{uGrothIntInitialHom} and \lid{uGrothInt\ub{}initial\ub{}unique}, lines~425, 431) and Rule-5 isomorphic to Lean's \texttt{Int} (\lid{uGrothInt\ub{}iso\ub{}discreteInt}, line~523). Orthogonally, for any \lid{URegularSubmonoid} $M \subseteq R$ (line~554), \lid{ULocalizedRing} (line~615) constructs $M^{-1}R$ on \lid{ULocFrac} with verified inversion \lid{uLocalization\ub{}inverts\ub{}submonoid} (line~823), instantiating dyadic rationals $\mathbb{Z}[1/2]$ (\lid{UDyadicRatRing}, line~910) via \lid{uPowersOfTwoSubmonoid} (line~878).
+
+\paragraph{2. Setoid Quotients, Bézout Prime Fields, and Galois Extensions (\lid{QuotientAndFiniteFields.lean}, $946$L).}
+For any congruent ideal \lid{UIdeal} $I \subseteq R$ (line~28), \lid{UQuotientCommRing} (line~69) forms $R/I$ in place via $x - y \in I$, proving \lid{uQuotientRing\ub{}universal\ub{}lift} (line~139) and instantiating \lid{UZModCommRing} ($\mathbb{Z}/n\mathbb{Z}$, line~189). A pure structural fuel-bounded division algorithm \lid{uDiv}/\lid{uMod} (lines~261--262) powers the extended Euclidean solver \lid{uExtGcd} (line~283), proving Bézout's identity \lid{uExtGcd\ub{}bezout} ($a u + b v \approx g$, line~288). Paired with constructive primality \lid{IsUPrimeNat} (line~341) and kernel-evaluated certificates \lid{isUPrime\ub{}2}, \lid{isUPrime\ub{}3}, \lid{isUPrime\ub{}5}, \lid{isUPrime\ub{}7} (lines~346, 354, 363, 376), \lid{UPrimeField} (line~509) constructs $\mathbb{F}_p$ as a \lid{UHeytingField} for every prime $p$ (\lid{UGF2}, \lid{UGF3}, \lid{UGF5}, \lid{UGF7}, lines~623--626). Going further, \lid{UGaloisQuadRing} (line~664) and \lid{UGaloisQuadField} (line~756) build $K[\alpha]/(\alpha^2 - b\alpha - c)$ over any \lid{UHeytingField} $K$ with irreducible norm (\lid{uGaloisQuad\ub{}mul\ub{}conj\ub{}and\ub{}norm\ub{}mul}, line~736), instantiating $\mathbb{F}_4$, $\mathbb{F}_9$, and $\mathbb{F}_{25}$ (\lid{UGF4}, \lid{UGF9}, \lid{UGF25}, lines~934--942).
+
+\paragraph{3. Cayley--Dickson Tower and Order-$k$ Weil Jets (\lid{CayleyDicksonAndJets.lean}, $1{,}498$L).}
+Over any \lid{USetoidCommRing} $R$, the doubling tower constructs:
+\begin{itemize}
+  \item \textbf{Complex Numbers $\mathbb{C}(R)$:} \lid{UComplexCommRing} (line~60), \lid{UComplexStarAlgebra} (line~130), Brahmagupta--Fibonacci \lid{uComplex\ub{}mul\ub{}conj\ub{}and\ub{}brahmagupta} (line~148), base-change \lid{uComplexMapHom} (line~164), and \lid{UComplexHeytingField} (line~181), turning \emph{any} \lid{USetoidOrderedField} (including \lid{CauchyReal}) into a constructive complex field via \lid{uOrderedField\ub{}sum\ub{}sq\ub{}pos}.
+  \item \textbf{Quaternions $\mathbb{H}(R)$:} Canonical 4-tuple \lid{UQuat} (line~239) and 8-element group \lid{UQuat8} (line~260), associative non-commutative \lid{UQuatRing} (line~384), \lid{UQuatStarAlgebra} (line~473), Euler's 4-square identity \lid{uQuat\ub{}mul\ub{}conj\ub{}and\ub{}euler\ub{}four\ub{}square} (line~500), and division inverse \lid{uQuatInv} with \lid{uQuat\ub{}mul\ub{}inv\ub{}cancel} (lines~554, 562).
+  \item \textbf{Octonions $\mathbb{O}(R)$:} 8D doubling \lid{UOct} (line~595), proving left and right alternativity plus conjugate anti-involution (\lid{uOct\ub{}left\ub{}and\ub{}right\ub{}alternativity}, line~672) and the 16-variable Degen--Graves 8-square identity (\lid{uOct\ub{}degen\ub{}graves\ub{}eight\ub{}square}, line~708) universally over every \lid{USetoidCommRing}.
+  \item \textbf{Formal Power Series and Order-$k$ Weil Jets $J^k(R)$:} Structural Cauchy convolution \lid{uSeriesMul} (line~745, avoiding \texttt{WellFounded.fix}) builds \lid{UPowerSeriesCommRing} ($R[[\varepsilon]]$, line~857) and \lid{UWeilJetCommRing} ($R[\varepsilon]/(\varepsilon^{k+1})$, line~916) with base-change \lid{uWeilJetMapHom} (line~958) and truncation \lid{uWeilJetTruncHom} ($k_1 \le k_2$, line~970). Structural prefix builder \lid{uSeriesInvPrefix}/\lid{uSeriesInv} (lines~989, 997) proves \lid{uSeries\ub{}mul\ub{}inv\ub{}cancel} (line~1029), upgrading $J^k(K)$ over any \lid{UHeytingField} $K$ into a constructive \lid{USetoidLocalRing} (\lid{UWeilJetLocalRing}, line~1093). Finite-tuple carriers \lid{UDual} (line~1219), \lid{UJet2} (line~1110), and \lid{UJet3} (line~1165) link to \lid{UWeilJetSetoid} via Rule-5 \lid{SetoidIso}s (\lid{uDualIsoWeilJet1}, \lid{uJet2IsoWeilJet}, \lid{uJet3IsoWeilJet}), alongside \lid{UScatter2Port} and \lid{uRedhefferStar} (lines~1328, 1363).
+\end{itemize}
+
+\paragraph{4. Tropical Semirings and Projective-Limit $p$-adic Newton--Hensel Lifting (\lid{TropicalAndPadic.lean}, $875$L).}
+For any \lid{UTropValueMonoid} $M$ (line~32), \lid{UTropicalIdempSemiring} (line~122) and \lid{UTropicalCommSemiring} (line~196) construct $(M\cup\{\infty\}, \min, +)$, proving the Boolean$\leftrightarrow$Tropical retraction \lid{uBool\ub{}tropical\ub{}retraction} (\lid{uTropicalToBoolHom} $\circ$ \lid{uBoolToTropicalHom} $= \mathrm{id}_{\mathbb{B}}$, line~263) and ultrametric valuations \lid{UValuation} (line~279). For any prime $p$ (\lid{IsUPrimeNat}), \lid{UPadicIntSeq} (line~424) encodes coherent projective sequences $\mathbb{Z}_p = \varprojlim_k (\mathbb{Z}/p^{k+1}\mathbb{Z})$, forming \lid{UPadicIntCommRing} (line~472). Quadratic Newton--Hensel lifting \lid{uHenselInvApprox} ($u_{k+1} = u_k(2 - x_{k+1} u_k)$, line~529) uses Rule-1 \lid{uHensel\ub{}quadratic\ub{}defect\ub{}identity} (line~540) to prove level-$k$ inversion \lid{uHenselInvApprox\ub{}mul\ub{}cancel} (line~575) and coherence \lid{uHenselInvApprox\ub{}coherent} (line~637), instantiating \lid{UPadicIntLocalRing} (line~665) and localized $\mathbb{Q}_p = \mathbb{Z}_p[1/p]$ (\lid{UPadicQCommRing}, line~803). Finally, \lid{UDyadicFrac} (line~810) provides $O(1)$-shift binary fractions isomorphic to \lid{UDyadicRatSetoid} via \lid{uDyadicFracIsoLocalized} (line~857). Listing~\ref{lst:functors} exhibits three representative functor theorems.
+
+\begin{lstlisting}[caption={Representative functor theorems in \lid{CayleyDicksonAndJets.lean:708,1029} and \lid{TropicalAndPadic.lean:540}.},label={lst:functors}]
+theorem uOct_degen_graves_eight_square {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) (x y : UOct S.Carrier) :
+    (UOctSetoid S).equiv (uOctMul R x (uOctConj R x))
+      ⟨⟨uOctNormSq R x, R.zero, R.zero, R.zero⟩, (UQuatRing R).zero⟩ ∧
+    S.equiv (uOctNormSq R (uOctMul R x y))
+            (R.mul (uOctNormSq R x) (uOctNormSq R y))
+
+theorem uSeries_mul_inv_cancel {S : SetoidCarrier.{u}}
+    (K : UHeytingField.{u, v} S) (a : Nat → S.Carrier)
+    (ha0 : K.apartZero (a 0)) : ∀ n : Nat,
+    S.equiv (uSeriesMul K.toUSetoidSemiring a (uSeriesInv K a ha0) n)
+            ((UPowerSeriesCommRing K.toUSetoidCommRing).one n)
+
+theorem uHensel_quadratic_defect_identity {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) (x u : S.Carrier) :
+    let two := R.add R.one R.one
+    let uNext := R.mul u (R.sub two (R.mul x u))
+    let err := R.sub R.one (R.mul x u)
+    S.equiv (R.sub R.one (R.mul x uNext)) (R.mul err err)
+\end{lstlisting}
+
+% =============================================================================
+\section{Certified Polynomial Normalization, Dirac--Sheaf Cochains, and Cross-Domain Unification}
+\label{sec:norm_dirac_bridge}
+
+\subsection{Linear-Merge Rule-1 Polynomial Normalizers (\texorpdfstring{\lid{Normalizers.lean}}{Normalizers.lean})}
+
+Proving high-arity polynomial identities manually over Setoid rings (such as 16-variable octonion alternativity or 18-variable $3\times 3$ determinants) would be prohibitive without reflection~\cite{GregoireMahboubi2005}. \lid{FieldLean/Core/Normalizers.lean} ($708$ lines, $23$ public theorems) implements Rule~1 via two $O(|p|+|q|)$ curried structural-merge normalizers requiring zero \texttt{WellFounded.fix}, zero mutual recursion, and zero \texttt{DecidableEq} on variables:
+\begin{enumerate}
+  \item \textbf{Positive Semiring Normalizer ($\mathbb{N}[X_0, X_1, \dots]$):} Sparse sorted lists \texttt{List (Nat × List Nat)} (encoding coefficient $k+1$ and sorted variable indices) merged via \lid{uMergeMonomStep} (line~88) and \lid{uMergePosStep} (line~206). Soundness theorems \lid{evalUPosPoly\ub{}add} (line~240), \lid{evalUPosPoly\ub{}scale} (line~282), \lid{evalUPosPoly\ub{}mul} (line~300), and \lid{evalUPosPoly\ub{}uNormSemiring} (line~334) construct \lid{uCommSemiringFreeAlgebra} (line~359), yielding the one-line decision theorem \lid{uCommSemiringNorm\ub{}decide} (line~380) valid across every \lid{UCommSemiring} (including \lid{Nat}, \lid{Bool}, and \lid{UTropicalCommSemiring}).
+  \item \textbf{Signed Ring Normalizer ($\mathbb{Z}[X_0, X_1, \dots]$):} Nonzero-signed sparse polynomials \texttt{List (Bool × Nat × List Nat)} canceling exact opposites via \lid{uSubSigned}/\lid{uAddSignedCoeff} (lines~389, 429) inside \lid{uMergeSigStep} (line~467). Soundness theorems \lid{evalUSignedPoly\ub{}add} (line~511), \lid{evalUSignedPoly\ub{}neg} (line~571), \lid{evalUSignedPoly\ub{}scale} (line~590), \lid{evalUSignedPoly\ub{}mul} (line~613), and \lid{evalUSignedPoly\ub{}uNormRing} (line~653) construct \lid{uCommRingFreeAlgebra} (line~687), yielding \lid{uCommRingNorm\ub{}decide} (line~702).
+\end{enumerate}
+
+A structural lookup \lid{uListEnv} (line~374) binds variables without \texttt{dite} or \texttt{instDecidableEqNat}. Once an identity is reified into \lid{URingExpr} (line~625), Lean's kernel checks \texttt{uNormRing e1 = uNormRing e2} by definitional \texttt{rfl}, transferring the Setoid identity automatically to every ring and field in the library.
+
+\subsection{Universal Matrices, Cochain Homology, and Dirac--Sheaf Duality (\texorpdfstring{\lid{DiracSheafTheory.lean}}{DiracSheafTheory.lean})}
+
+\lid{FieldLean/Core/DiracSheafTheory.lean} ($653$ lines) lifts linear algebra, cochain cohomology, and port-Hamiltonian conservation~\cite{Tellegen1952,ItohAbe1988,vanDerSchaftJeltsema2014} directly onto the universal core:
+\begin{itemize}
+  \item \textbf{Matrices and Determinants:} Entrywise Setoid matrices \lid{UMatSetoid} (line~37) prove associativity \lid{uMatMul\ub{}assoc} (line~169) via \lid{ufinSum\ub{}swap}, yielding \lid{USquareMatSemiring} (line~194), \lid{USquareMatRing} (line~228), and Rule-2 base-change \lid{uMatMapSemiringHom} (line~240). Via \lid{uCommRingNorm\ub{}decide}, \lid{uMat2\ub{}det\ub{}mul\ub{}and\ub{}cramer} (line~285) and \lid{uMat3\ub{}det\ub{}mul} (line~350) certify $2\times 2$ Cramer adjugates and $2\times 2$/$3\times 3$ determinant multiplicativity over every \lid{USetoidCommRing}.
+  \item \textbf{Zero-Axiom First Cohomology $H^1(C; R)$:} For any 2-step cochain complex \lid{UCochainComplex2} ($d_1 \circ d_0 \approx 0$, line~374), \lid{UCohomologyH1Setoid} (line~416) constructs $H^1(C;R) = \ker(d_1)/\mathrm{im}(d_0)$ on \lid{UCocycle1} via existential coboundary equivalence without \texttt{Quot.sound}, and \lid{uCohomologyH1Map} (line~465) proves functorial base-change along every \lid{URingHom}.
+  \item \textbf{Cross-Theory Dirac--Sheaf Engine:} Over any $n_E \times n_V$ incidence matrix \lid{UDiracCochainNetwork} (line~500) with coboundary \lid{uCoboundary} ($d_0 \phi$, line~504) and divergence \lid{uDivergence} ($d_0^\top f$, line~508), four universal theorems hold across circuits, sheaves, and port-Hamiltonian systems:
+  \begin{enumerate}
+    \item \lid{uDirac\ub{}green\ub{}gauss\ub{}and\ub{}tellegen} (line~516): $\langle d_0 \phi, f \rangle_E \approx \langle \phi, d_0^\top f \rangle_V$, vanishing whenever KCL holds ($d_0^\top f \approx 0$).
+    \item \lid{uDirac\ub{}base\ub{}change\ub{}preserves\ub{}kcl\ub{}and\ub{}power} (line~552): Rule-2 pushforward along any \lid{URingHom} $\varphi : R_1 \to R_2$ preserves KCL and Tellegen virtual power.
+    \item \lid{uItohAbe\ub{}skew\ub{}bilinear\ub{}sum\ub{}zero} (line~580): for skew-symmetric $J$ ($J_{ij} \approx -J_{ji}$), $\langle g, J g \rangle + \langle J g, g \rangle \approx 0$, anchoring discrete-gradient energy conservation.
+    \item \lid{uBoucherot\ub{}and\ub{}wheatstone\ub{}braess\ub{}identities} (line~633): proves symplectic gyrator $\det G(r) \approx -1$ and Wheatstone--Braess balance $(g_1 V)(g_3+g_4) - (g_3 V)(g_1+g_2) \approx V(g_1 g_4 - g_2 g_3)$ in one Rule-1 step.
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Cross-Domain Bridge, Dyadic Reals, and Maslov Dequantization (\texorpdfstring{\lid{UniversalCoreBridge.lean}}{UniversalCoreBridge.lean})}
+
+\lid{FieldLean/Synthesis/UniversalCoreBridge.lean} ($2{,}227$ lines, $15$ public theorems, $58$ definitions) wires \texttt{FieldLeanCore} into every legacy algebraic, discrete, topological, hardware, and continuum system:
+\begin{enumerate}
+  \item \textbf{Legacy Class and Rule-5 \lid{SetoidIso} Unification:} Bidirectional adapters lift \lid{UnivSemiringCore}, \lid{m177\ub{}CommRingCore}, \lid{NonOrderedField}, \lid{OrderedField}, and \lid{m177\ub{}ECategory} into \texttt{FieldLeanCore} (lines~51--334), while explicit Rule-5 \lid{SetoidIso}s certify \lid{UGrothIntSetoid} $\cong$ \lid{uZPairSetoid} (\lid{uGrothIntIsoZPair}, line~346), \lid{UTropSetoid} \texttt{Nat} $\cong$ \lid{TropNat} (\lid{uTropNatIsoTropNat}, line~375), \lid{UZModSetoid} $5 \cong$ \lid{GF5} (\lid{uZMod5IsoGF5}, line~442), and \lid{UComplexSetoid} $F \cong$ \lid{ComplexExt} $F$ (\lid{uComplexIsoComplexExt}, line~478).
+  \item \textbf{Bishop--Bridges \lid{CauchyReal}, Continuum $\mathbb{C}$, and Radical Embeddings:} \texttt{Type 0} cotransitivity \lid{uRealLt\ub{}cotrans\ub{}type} (line~517), order duality \lid{uRealLe\ub{}iff\ub{}not\ub{}lt} (line~655), and tightness \lid{uRealApart\ub{}tight} (line~739) instantiate \lid{CauchyReal} as \lid{uCauchyRealHeytingField} (line~786), \lid{uCauchyRealOrderedField} (line~824), and \lid{uCauchyRealCompleteField} (line~958). Applying \lid{UComplexHeytingField} yields the zero-axiom continuum complex field \lid{uContinuumComplexField} ($\mathbb{C} = \mathrm{UComplex}\,\mathbb{R}$, line~1072) with faithful $\mathbb{R} \hookrightarrow \mathbb{C}$ (\lid{uRealToContinuumComplexFieldHom}, line~1076) and complex Weil jets $\mathbb{C}[\varepsilon]/(\varepsilon^{k+1})$ (\lid{uContinuumComplexWeilJetLocalRing}, line~1098). Dense completion is witnessed by \lid{uRatToCauchyRealCompletionBridge} (line~1104), while \lid{uQuadExtRatToCauchyRealOrderedFieldHom} (line~2019) embeds $\mathbb{Q}(\sqrt{2}), \mathbb{Q}(\sqrt{3}), \mathbb{Q}(\sqrt{5}) \hookrightarrow \mathbb{R}$ (lines~2064--2076), paired with continuum physical law witnesses (\lid{uRealConvexBoltzmannExpLaw\ub{}witness}, \lid{uRealIntercalationGibbsLaw\ub{}witness}, \lid{uRealBertottiExcessLaw\ub{}witness}, lines~2155--2199).
+  \item \textbf{Fast Dyadic Reals (\lid{UDyadicReal} $\cong$ \lid{CauchyReal}):} \lid{UDyadicReal} (line~1214) builds exponential-rate ($2^{-k}$) Cauchy sequences of \lid{UDyadicFrac} ($\mathbb{Z}[1/2]$). Proving binary truncation error \lid{uRatTruncDyadic\ub{}error} ($|\mathrm{trunc}(q,e) - q| \le 2^{-e}$, line~1302) and equivalence \lid{uDyadicReal\ub{}equiv\ub{}iff} (line~1632) yields \lid{uDyadicRealIsoCauchyReal} (line~1639), transporting 100\% of extensional theorems between unary rational reals and binary dyadic reals via Rule~5.
+  \item \textbf{Constructive Continuum Maslov Dequantization:} Equipping \lid{CauchyReal} with \lid{ccRealMin} yields the continuum tropical semiring \lid{uTropicalCauchyRealSemiring} ($(\mathbb{R}\cup\{\infty\}, \min, +)$, line~1709). For any $\varepsilon > 0$ (\lid{RealPos}), \lid{uMaslovAdd} (line~1736) defines the Log-Sum-Exp deformation $a \oplus_\varepsilon b := -\varepsilon \ln(e^{-a/\varepsilon} + e^{-b/\varepsilon})$. \lid{uMaslovAdd\ub{}semiring\ub{}laws} (line~1799) proves congruence, commutativity, associativity, and $+$-distributivity, while \lid{uMaslovAdd\ub{}dequantization\ub{}sandwich} (line~1893, Listing~\ref{lst:maslov}) proves uniform trichotomy-free convergence as $\varepsilon \to 0^+$~\cite{Litvinov2007}:
+  \begin{equation}
+    \min(a,b) - \varepsilon \ln 2 \;\rle\; a \oplus_\varepsilon b \;\rle\; \min(a,b).
+  \end{equation}
+\end{enumerate}
+
+At the root of the $113$-file DAG, \lid{field\ub{}lean\ub{}universal\ub{}zero\ub{}axiom\ub{}math\ub{}core\ub{}synthesis} (\lid{FieldLean/All.lean:1247}) and three cross-domain theorems in \lid{CategoricalStockSynthesis.lean:1072,1105,1131} (\lid{b11\ub{}universal\ub{}core\ub{}kirchhoff\ub{}weiljet\ub{}and\ub{}foundry}, \lid{b11\ub{}universal\ub{}core\ub{}special\ub{}angle\ub{}trig\ub{}and\ub{}mna\ub{}ode}, \lid{b11\ub{}universal\ub{}core\ub{}continuum\ub{}physical\ub{}laws}) compose these results live with Kirchhoff Matrix-Tree, Weil jets, SKY130 GDSII, RV32I, and nonlinear MNA ODE convergence.
+
+\begin{lstlisting}[caption={Verbatim Dirac duality (\lid{DiracSheafTheory.lean:516}) and Maslov dequantization sandwich (\lid{UniversalCoreBridge.lean:1893}).},label={lst:maslov}]
+theorem uDirac_green_gauss_and_tellegen {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) {nV nE : Nat}
+    (N : UDiracCochainNetwork R nV nE)
+    (pot : Fin nV → S.Carrier) (flow : Fin nE → S.Carrier) :
+    S.equiv (udot R (uCoboundary N pot) flow)
+            (udot R pot (uDivergence N flow)) ∧
+    ((∀ v : Fin nV, S.equiv (uDivergence N flow v) R.zero) →
+      S.equiv (udot R (uCoboundary N pot) flow) R.zero)
+
+theorem uMaslovAdd_dequantization_sandwich (ε : CauchyReal)
+    (hε : RealPos ε) (a b : CauchyReal) :
+    let realTwo : CauchyReal := realAdd realOne realOne
+    let hTwoPos : RealPos realTwo := ...
+    let ln2 : CauchyReal := realLnPos realTwo hTwoPos
+    realSub (ccRealMin a b) (realMul ε ln2) ≤ᵣ uMaslovAdd ε hε a b ∧
+    uMaslovAdd ε hε a b ≤ᵣ ccRealMin a b
+\end{lstlisting}
+
+% =============================================================================
+\section{15-Gate \texorpdfstring{\texttt{trustLevel := 0}}{trustLevel := 0} Kernel Reflection Auditor and Deduplication Study}
+\label{sec:audit}
+
+\subsection{Architecture of \texorpdfstring{\lid{DiscoveryCli.lean}}{DiscoveryCli.lean} (\texorpdfstring{$1{,}729$}{1,729} Lines)}
+
+Ensuring zero-axiom soundness and library hygiene across $584{,}005$ lines cannot rely on spot checks alone. \lid{FieldLean/Audit/DiscoveryCli.lean} is a compiled Lean 4 metaprogram (\texttt{field\_lean\_discovery}) that loads target \texttt{.olean} environments via \texttt{importModules imports \{\} (trustLevel := 0)} (\lid{DiscoveryCli.lean:1095}), disallowing untrusted kernel extensions, and executes five passes:
+\begin{itemize}
+  \item \textbf{Pass 1 (\texttt{OrderFreeLifter}):} Transitive dependency search (\lid{checkOrderFreeTransitive}, line~129) finding \lid{OrderedField} theorems that never touch order primitives.
+  \item \textbf{Pass 2 (\texttt{CategoricalComposer} \& \texttt{StockTracker}):} Indexes categorical interfaces and composable morphism chains (\lid{mkMorphismChains}, line~1062).
+  \item \textbf{Pass 3 (\texttt{MultiSystemMatrix}):} Tabulates theorem coverage across mathematical carriers (\lid{carrierSpecs}, line~199).
+  \item \textbf{Pass 4 (\texttt{ZeroAxiomGate}):} Runs Lean's kernel \texttt{CollectAxioms.collect} (\lid{collectAxiomsFor}, line~211) on 100\% of loaded project constants---public and private across all namespaces---flagging \emph{every} axiom as a violation (\lid{isAxiomSuspicious} $:= \texttt{true}$, line~237) and computing exact internal dependency degrees.
+  \item \textbf{Pass 5 (\texttt{KernelAuditPass}, Hardened 15 Gates):} Inspects kernel \texttt{Expr} types, proof terms, and module headers under \texttt{--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith}.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}r l Y Y r@{}}
+\toprule
+\textbf{\#} & \textbf{Pass-5 Gate (\lid{DiscoveryCli.lean})} & \textbf{Kernel Reflection Mechanism (\texttt{Expr} / \texttt{Environment})} & \textbf{Formalization Pathology Eliminated} & \textbf{\texttt{v2.0.0}} \\
+\midrule
+1 & \lid{unusedPropHyps} & \lid{isPropositionExpr} + De Bruijn \lid{hasEffectiveUse} (:349,938) & Unused \texttt{Prop} binders (incl.\ implicit/underscore) & 0 \\
+2 & \lid{echoedHyps} & \lid{isEchoedOrSymm} across conjuncts (:927) & Conclusions echoing or \texttt{.symm}-echoing a hypothesis & 0 \\
+3 & \lid{tautologyConjs} & \lid{isSyntacticTautConjunct} (:367) & \texttt{True}, $x=x$, $P \leftrightarrow P$ conjunct padding & 0 \\
+4 & \lid{closedArithConjs} & \lid{isClosedPureArithConjunct} (:890) & Constant numeric stubs inside parametric theorems & 0 \\
+5 & \lid{singleAxiomAliases} & \lid{isSingleAxiomAlias} (:1016) & Trivial 1-step re-exports of field axioms & 0 \\
+6 & \lid{disjointConjWalls} & \lid{isDisjointConjWall} loose-bvar graph (:991) & $\ge 6$ conjuncts with $\ge 3$ isolated variable cliques & 0 \\
+7 & \lid{duplicateTypeGroups} & \lid{canonDefEqType} on public thms/Prop defs (:651) & Public theorem clones masked by \texttt{abbrev}/instances & 0 \\
+8 & \lid{privateDuplicateTypeGroups} & \lid{canonDefEqType} across public+private (:1398) & Private helper theorem clones across modules & 0 \\
+9 & \lid{zeroCrossEdgePrefixes} & Cross-module dependency edge tracker (:1408) & Disconnected theorem-suite islands (0 cross-edges) & 0 \\
+10 & \lid{pointerLedgerDecls} & \lid{isPropPointerLedger} / \lid{isNonPropDefPointerLedger} (:924,386) & Pure \texttt{And.intro}/\texttt{rfl} aggregation ledgers & 0 \\
+11 & \lid{duplicateCarrierOrLocalDefs} & \lid{canonDefEqVal} on carrier/recursor/\lid{GF5} defs (:1489) & Duplicate concrete carriers \& local helper \texttt{def}s & 0 \\
+12 & \lid{ofNatViolations} & Symbolic WHNF \lid{evalFieldIntGo} (fuel 140, :741) & Vacuous/wrong \texttt{OfNat} coercions ($387/387$, $262/262$) & 0 \\
+13 & \lid{shadowedConcreteFields} & Concrete \lid{NonOrderedField}/\lid{m177\ub{}CommRingCore} \lid{GF5} scan (:1506) & Shadowed concrete \lid{GF5} algebraic instances & 0 \\
+14 & \lid{semanticBridgeViolations} & 0-ary special-angle check + BFS \lid{reachesTarget} (:1513) & Unbridged trig/radical consts; fake continuum laws & 0 \\
+15 & \lid{deadCoreImports} & Header \texttt{md.imports} vs.\ \lid{modDirectCoreEdges} (:1548) & Dead \lid{FieldLean.Core.*} imports \& disconnected bridges & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Complete catalog of all $15$ Pass-5 kernel-reflection hygiene gates in \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{trustLevel := 0}), verified with $0$ findings across both \lid{FieldLean.All} ($31{,}422$ constants, $387/387$ \texttt{OfNat}) and \texttt{FieldLeanHardwareSpecs} ($18{,}134$ constants, $262/262$ \texttt{OfNat}).}
+\label{tab:pass5_gates}
+\end{table*}
+
+Table~\ref{tab:pass5_gates} catalogs all $15$ Pass-5 gates; six gates added for \texttt{v2.0.0} merit highlight:
+\begin{enumerate}
+  \item \textbf{Canonicalization (\lid{canonDefEqType}/\lid{canonDefEqVal}, lines~589--654):} \lid{canonDefEqExprGo} unfolds project \texttt{abbrev}s (\lid{isProjectAbbrev}, fuel~$14$), reduces 1-step \texttt{OfNat.ofNat} wrappers (\lid{tryUnfoldOfNat1Step}, line~568), alpha-normalizes universes (\lid{normLevel}, line~538), and erases \texttt{.instImplicit} slots (\lid{instArgMask}, line~554) to sentinel \lid{canonTC}, exposing clones masked by aliases or distinct instances.
+  \item \textbf{Carrier/Helper Deduplication (\lid{duplicateCarrierOrLocalDefs}, lines~1476--1503):} Hashes \texttt{(canonDefEqVal type, canonDefEqVal value)} on non-\texttt{Prop}, non-\texttt{abbrev} definitions (arity $\ge 1$, \lid{exprSize} $\ge 10$) touching audited carriers/recursors (\lid{touchesAuditedCarrierOrRecursor}, line~697) and cross-module \lid{GF5} ops (\lid{isGF5UnaryOrBinaryOp}, line~708).
+  \item \textbf{Symbolic \texttt{OfNat} Audit (\lid{evalFieldIntGo}, lines~741--817):} Evaluates \texttt{OfNat} bodies symbolically to exact \texttt{Int} (fuel~$140$) across field rings, tuples (\lid{ComplexExt}, \lid{QuadExt}, \lid{UDual}, \lid{UJet2}), and modular carriers (\lid{GF5}, \lid{GF2}, \lid{GF3}, \lid{Z4}), verifying $387/387$ unified and $262/262$ spec instances.
+  \item \textbf{Shadowed Concrete Fields (\lid{shadowedConcreteFields}, lines~1506--1512):} Caps non-\texttt{abbrev} \lid{NonOrderedField} \lid{GF5} and \lid{m177\ub{}CommRingCore} \lid{GF5} instances to at most one globally.
+  \item \textbf{Special-Angle \& Analytic Witness DAG (\lid{semanticBridgeViolations}, lines~1513--1546):} Requires every 0-ary special-angle/radical constant (\lid{isSpecialAngleOrRadicalConst}) to bridge via \lid{RealEquiv} to \lid{realCos}/\lid{realSin}/\lid{realSqrt}, and runs bounded BFS (\lid{reachesTarget}, line~852) confirming all $9$ continuum physical law witnesses reach \lid{realExp}/\lid{realTanh}/\lid{realCos}/\lid{realSin}/\lid{realLnPos}/\lid{realSqrt}.
+  \item \textbf{Live Core Imports (\lid{deadCoreImports}, lines~1548--1561):} Cross-checks \texttt{env.header.moduleData} against \lid{modDirectCoreEdges}, rejecting dead \lid{FieldLean.Core.*} imports and requiring live core edges from every \lid{FieldLean.Synthesis.*} and \lid{FieldLean.Hardware.Specs.*IrBase} module.
+\end{enumerate}
+
+\subsection{12-Gate Static/Semantic Auditor and \texorpdfstring{\lid{AxiomAudit.lean}}{AxiomAudit.lean}}
+
+Complementing kernel reflection, the $1{,}722$-line Python verifier \lid{verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} (under \lid{verification/scripts/}) enforces $12$ source-level and semantic gates across all $113$ files: Gate~1 scans $17$ prohibited tokens (\texttt{axiom}, \texttt{sorry}, \texttt{admit}, \texttt{opaque}, \texttt{constant}, \texttt{native\ub{}decide}, \texttt{bv\ub{}decide}, \texttt{unsafe}, \texttt{@[implemented\ub{}by]}, \texttt{@[extern]}, \texttt{@[csimp]}, \texttt{trustCompiler}, \texttt{ofReduceBool}, \texttt{\#exit}, linter suppressions, \texttt{partial def} outside \lid{DiscoveryCli.lean}, and stray \texttt{\#print axioms} outside \lid{AxiomAudit.lean}) plus banner-honesty checks rejecting executable \texttt{simp} in any \texttt{0 simp} file; Gates~2--7 guard continuum connectivity, docstring-vs.-type honesty, non-degenerate law witnesses, hardware/EDA/RV32I fidelity, pairwise suite clones, and \lid{CauchyReal} congruences; Gate~8 audits all $260/260$ law-carrying structures for constructive witnesses; Gates~9--11 enforce dimensional homogeneity, anti-hypothesis-smuggling, and private ring-clone ceilings; and Gate~12 enforces Universal Core presence, $0$ \texttt{simp}, $0$ ad-hoc carrier clones (\texttt{*Jet2}, \texttt{*Jet3}, \texttt{*Quat}, \texttt{*Oct}, \texttt{*DualNum}, \texttt{*Scatter2Port}, \texttt{*ZPair}) outside \lid{FieldLean/Core/}, $0$ orphaned docstrings, and wiring into \lid{All.lean} and \lid{AxiomAudit.lean}. \lid{FieldLean/Audit/AxiomAudit.lean} ($757$ lines) supplies $391$ explicit \texttt{\#print axioms} checks across all domains, verified alongside $533/533$ passing \texttt{pytest} tests ($30$ suites) and $465/465$ \texttt{ngspice-39} packs.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=accent!85,fill=blue!5,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  gbox/.style={draw=subaccent!85,fill=green!6,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  wbox/.style={draw=warnaccent!90,fill=orange!7,rounded corners=2.5pt,minimum height=0.80cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  arr/.style={-{Stealth[length=2.0mm]},thick,accent!85}
+]
+  % Top panel: Audit pipeline (x in [0, 17.2])
+  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (0.0, 2.52) {A. Two-Tier Zero-Axiom Kernel Reflection and Static/Semantic Verification Pipeline (FieldLean \texttt{v2.0.0})};
+  \node[box,text width=3.55cm] (p1) at (1.92, 1.68) {\textbf{Lean 4.15.0 Build}\\113 files $\cdot$ 10 Lake libs\\\texttt{-DwarningAsError=true}};
+  \node[box,text width=3.85cm] (p2) at (6.22, 1.68) {\textbf{Kernel \texttt{trustLevel := 0}}\\Passes 1--4 (\lid{DiscoveryCli.lean})\\\texttt{CollectAxioms}: \textbf{0} axioms};
+  \node[gbox,text width=4.05cm] (p3) at (10.72, 1.68) {\textbf{15-Gate Pass-5 Hygiene}\\\lid{canonDefEqType}, \texttt{OfNat} (387+262),\\Bridge DAG, Dead Imports: \textbf{0}};
+  \node[gbox,text width=3.70cm] (p4) at (15.15, 1.68) {\textbf{12-Gate Static + Oracles}\\260/260 laws $\cdot$ 391 \texttt{\#print}\\533 pytest $\cdot$ 465 ngspice};
+
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+  \draw[arr] (p3) -- (p4);
+
+  % Bottom panel: v1.94.0 -> v2.0.0 deduplication impact
+  \node[font=\scriptsize\bfseries,anchor=west,text=warnaccent] at (0.0, 0.72) {B. Repository-Wide \texttt{v1.94.0} $\to$ \texttt{v2.0.0} Deduplication Impact ($+9{,}743$L Core+Bridge Added, $-31{,}212$ Net Lines)};
+
+  \node[wbox,text width=3.55cm] (b1) at (1.92, -0.22) {\textbf{Total Source Lines}\\$615{,}217 \to 584{,}005$\\(\textbf{$-31{,}212$ net lines}, $-5.1\%$)};
+  \node[wbox,text width=3.85cm] (b2) at (6.22, -0.22) {\textbf{Audited Library Constants}\\$37{,}518 \to 31{,}422$ (\textbf{$-16.2\%$})\\Specs: $21{,}379 \to 18{,}134$ (\texttt{-15\%})};
+  \node[wbox,text width=3.65cm] (b3) at (10.65, -0.22) {\textbf{Clones Eliminated}\\\textbf{116} \lid{GF5} defs $\cdot$ \textbf{21} helper grps\\\textbf{1{,}181} theorem clone groups};
+  \node[gbox,text width=4.00cm] (b4) at (15.15, -0.22) {\textbf{Semantic Density Gain}\\Thms: $7{,}759 \to 8{,}417$ ($+658$)\\Edges: $262{,}294 \to 273{,}891$};
+
+  \draw[arr,warnaccent!85] (b1) -- (b2);
+  \draw[arr,warnaccent!85] (b2) -- (b3);
+  \draw[arr,subaccent!85] (b3) -- (b4);
+\end{tikzpicture}
+\caption{End-to-end verification architecture (Panel~A) and measured \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication impact across all $113$ Lean 4.15.0 modules (Panel~B).}
+\label{fig:audit_pipeline}
+\end{figure*}
+
+\subsection{Empirical Case Study: \texorpdfstring{\texttt{v1.94.0} $\to$ \texttt{v2.0.0}}{v1.94.0 to v2.0.0} Deduplication}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\columnwidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Repository Metric (\lid{FieldLean/})} & \textbf{\texttt{v1.94.0}} & \textbf{\texttt{v2.0.0}} & \textbf{Delta} \\
+\midrule
+Canonical \texttt{.lean} files / Lake libs & 102 / 9 & 113 / 10 & $+11$ / $+1$ \\
+Universal Core + Bridge lines & 0 & 9{,}743 & $+9{,}743$ \\
+Total Lean source lines & 615{,}217 & 584{,}005 & \textbf{$-$31{,}212} \\
+\lid{FieldLean.All} constants & 37{,}518 & 31{,}422 & \textbf{$-$6{,}096} \\
+\lid{FieldLean.All} internal edges & 262{,}294 & 273{,}891 & $+11{,}597$ \\
+\texttt{HardwareSpecs} constants & 21{,}379 & 18{,}134 & \textbf{$-$3{,}245} \\
+\texttt{HardwareSpecs} internal edges & 98{,}501 & 114{,}402 & $+15{,}901$ \\
+Deduplicated public theorems & 7{,}759 & 8{,}417 & \textbf{$+$658} \\
+Law structures audited (Gate 8) & 218 & 260 & $+42$ \\
+Pass-5 kernel gates / findings & 9 / 0 & 15 / 0 & $+6$ / 0 \\
+\texttt{\#print axioms} checks (\lid{AxiomAudit}) & 343 & 391 & $+48$ \\
+Kernel axioms (\texttt{trustLevel := 0}) & 0 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Measured before/after metrics across the \texttt{v1.94.0} $\to$ \texttt{v2.0.0} Universal Core unification and 15-gate deduplication campaign.}
+\label{tab:dedup_impact}
+\end{table}
+
+Activating the six new Pass-5 gates and Gate~12 across the pre-existing $102$-file \texttt{v1.94.0} repository exposed widespread structural duplication accumulated across independent tracks. Figure~\ref{fig:audit_pipeline} and Table~\ref{tab:dedup_impact} quantify the \texttt{v1.94.0} $\to$ \texttt{v2.0.0} consolidation:
+\begin{itemize}
+  \item \textbf{Carrier Unification:} $116$ duplicate module-local \lid{GF5} operation definitions collapsed onto canonical \lid{GF5} and \lid{univGF5CommRingCore}, while ad-hoc quaternion, octonion, 2-jet, dual-number, scattering-matrix, tropical, and signed-pair structures were redirected via \texttt{abbrev} onto \lid{UQuat}, \lid{UOct}, \lid{UJet2}, \lid{UDual}, \lid{UScatter2Port}, \lid{UTrop}, and \lid{UGrothPair}.
+  \item \textbf{Helper and Theorem Deduplication:} \lid{duplicateCarrierOrLocalDefs} eliminated $21$ duplicated local helper groups (repeated \texttt{finSum}, \texttt{natF}, \texttt{powF}, and edge-count combinators), while \lid{canonDefEqType} uncovered and removed $1{,}181$ duplicate theorem groups across public and private scopes.
+  \item \textbf{Higher Density, Smaller Footprint:} Despite adding $11$ modules ($9{,}743$ lines of \texttt{FieldLeanCore} + \lid{UniversalCoreBridge.lean}) and growing public theorems from $7{,}759$ to $8{,}417$ ($+658$), total source lines fell from $615{,}217$ to $584{,}005$ ($-31{,}212$ net lines, $-40{,}955$ lines trimmed from legacy modules). Audited constants dropped $16.2\%$ in \lid{FieldLean.All} ($37{,}518 \to 31{,}422$) and $15.2\%$ in \texttt{FieldLeanHardwareSpecs} ($21{,}379 \to 18{,}134$), while internal edges \emph{rose} ($262{,}294 \to 273{,}891$ in \lid{All}, $98{,}501 \to 114{,}402$ in specs), lifting mean graph density from $6.99$ to $8.72$ edges per constant---direct quantitative evidence of genuine shared-core reuse replacing duplicated boilerplate.
+\end{itemize}
+
+% =============================================================================
+\section{Related Work, Comparison, and Limitations}
+\label{sec:related_limits}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.55cm} c Y Y Y Y@{}}
+\toprule
+\textbf{System / Ecosystem} & \textbf{Prover} & \textbf{Foundations \& Axioms} & \textbf{SIP / Transport} & \textbf{Stratified Functors \& Normalizer} & \textbf{Kernel Hygiene \& Anti-Clone Audit} \\
+\midrule
+Mathlib4~\cite{Mathlib2020,Baanen2022} & Lean 4 & Classical (\texttt{propext}, \texttt{Quot}, \texttt{choice}) & Equivs + quotients; classical choice & Broadest classical library; \texttt{ring} tactic; classical $\mathbb{Z}_p$~\cite{Lewis2019} & CI linters; external \texttt{lean4checker}~\cite{lean4checker} \\
+MathComp + HB~\cite{Garillot2009,CohenSakaguchiTassi2020} & Coq & Discrete/classical; Elpi hierarchy DSL & Packed classes, canonical structs & Finite groups, Galois, algebra; \texttt{ring}~\cite{GregoireMahboubi2005} & HB hierarchy checks; no clone-AST gate \\
+UniMath / HoTT~\cite{Voevodsky2015,HoTT2013} & Coq & Univalence axiom + \texttt{funext} & Univalent SIP (path transport) & Categories, algebra, Rezk completion & Standard Coq kernel check \\
+Cubical Agda~\cite{VezzosiMortbergAbel2019} & Agda & Constructive Cubical TT (HITs) & Computational univalence & HITs, cubical algebra & Typechecker positivity/termination \\
+C-CoRN / MathClasses~\cite{CruzFilipe2004,SpittersVanDerWeegen2011} & Coq & Constructive Setoids (0 choice) & \texttt{setoid\_rewrite}~\cite{Sozeau2009} & Constructive algebra/analysis; no $\mathbb{O}$/$\mathbb{Z}_p$/Maslov & Standard Coq kernel check \\
+\texttt{lean4checker} / \texttt{SafeVerify}~\cite{lean4checker,SafeVerify,Carneiro2024} & Lean 4 & Kernel replay / Lean-in-Lean TC & N/A (auditors only) & N/A (meta-tools only) & Replay, spec match, std-axiom check (no 15-gate hygiene) \\
+\midrule
+\textbf{FieldLean (\texttt{v2.0.0})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free Setoid SIP + 5-Rule Transfer} & \textbf{12-level lattice, 4 functor towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C}$, $\mathbb{H}$, $\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p$, $\mathbb{Q}_p$), Rule-1 merge normalizers} & \textbf{\texttt{trustLevel := 0} \texttt{CollectAxioms} + 15 Pass-5 gates + 12 static gates} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s Universal Zero-Axiom Mathematical Core and 15-gate kernel hygiene auditor against major formal-mathematics frameworks and Lean kernel checkers.}
+\label{tab:related_compare}
+\end{table*}
+
+\subsection{Related Work}
+
+\paragraph{Setoid Foundations, Partial Horn Logic, and Algebraic Hierarchies.}
+Setoids in intensional type theory were analyzed by Barthe, Capretta, and Pons~\cite{BartheCaprettaPons2003} and linked to Bishop--Lawvere structuralism by Palmgren~\cite{Palmgren2012}. Partial Horn logic was formulated categorically by Palmgren and Vickers~\cite{PalmgrenVickers2007}, building on Lawvere's functorial semantics~\cite{Lawvere1963} and Johnstone's geometric logic~\cite{Johnstone2002}. In Coq, C-CoRN~\cite{CruzFilipe2004} and MathClasses~\cite{SpittersVanDerWeegen2011} developed constructive Setoid algebra and analysis using Sozeau's generalized rewriting~\cite{Sozeau2009}, while Mathematical Components~\cite{Garillot2009} and Hierarchy Builder~\cite{CohenSakaguchiTassi2020} automated packed-class inheritance via Elpi. Univalent foundations~\cite{HoTT2013,Voevodsky2015} and Cubical Agda~\cite{VezzosiMortbergAbel2019} replace Setoids with path-based univalent transport. \textsc{FieldLean} shows that a 12-level lattice, four functor towers (including octonions, arbitrary-order Weil jets, constructive $p$-adic Newton--Hensel local rings contrasting with classical Mathlib $p$-adics~\cite{Lewis2019}, and continuum Maslov dequantization~\cite{Litvinov2007}), and port-Hamiltonian Dirac duality~\cite{Tellegen1952,ItohAbe1988,vanDerSchaftJeltsema2014} can be mechanized inside stock \texttt{Init}-only Lean 4 with zero axioms.
+
+\paragraph{Verified Ring Normalization and Kernel Auditing.}
+Reflective ring normalization was pioneered by Gr\'egoire and Mahboubi~\cite{GregoireMahboubi2005}; our \lid{Normalizers.lean} adapts it to zero-axiom Setoid semirings and rings via $O(|p|+|q|)$ curried structural merges free of \texttt{WellFounded.fix}. In Lean 4, \texttt{lean4checker}~\cite{lean4checker} replays \texttt{.olean} environments to detect kernel tampering, \texttt{SafeVerify}~\cite{SafeVerify} checks untrusted submissions against specifications and standard axioms, and \texttt{Lean4Lean}~\cite{Carneiro2024} verifies a Lean 4 typechecker in Lean itself. Our \lid{DiscoveryCli.lean} is complementary: enforcing strictly zero axioms (rejecting \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}), it adds $15$ Pass-5 hygiene gates targeting carrier cloning, \texttt{abbrev}-masked theorem duplication, symbolic \texttt{OfNat} evaluation, instance shadowing~\cite{Baanen2022}, and dead imports. Table~\ref{tab:related_compare} summarizes this landscape.
+
+\subsection{Candid Scope Limitations and Trade-Offs}
+
+Rigorous formal-methods engineering requires stating boundaries explicitly:
+\begin{enumerate}
+  \item \textbf{Setoid Congruence Ergonomics:} Without \texttt{Quot.sound} or a Lean 4 equivalent of \texttt{setoid\_rewrite}~\cite{Sozeau2009}, equational proofs chain explicit \texttt{.congr}, \texttt{S.trans}, and \texttt{S.symm} combinators, increasing verbosity relative to quotient-based Mathlib proofs.
+  \item \textbf{Manual Reification and Kernel Reduction Scaling:} Unlike Mathlib's metaprogrammed \texttt{ring} tactic, \lid{uCommSemiringNorm\ub{}decide} and \lid{uCommRingNorm\ub{}decide} require explicit \lid{USemiringExpr}/\lid{URingExpr} ASTs checked via kernel \texttt{rfl}. While fast up to $\sim 20$ variables (16-variable octonions and 18-variable $3\times 3$ determinants), higher-degree polynomials would benefit from a verified elaborator frontend.
+  \item \textbf{Explicit Universe Plumbing:} Avoiding classical coercions and macro-generated packed classes~\cite{CohenSakaguchiTassi2020} leaves universe polymorphism (\texttt{SetoidCarrier.\{u\}}) and forgetful projections explicit in signatures.
+  \item \textbf{Kernel Trust Boundary and Heuristic Limits:} \lid{DiscoveryCli.lean} checks axioms and terms inside Lean 4.15.0's C++ kernel at \texttt{trustLevel := 0}; independent kernel re-verification (e.g., \texttt{Lean4Lean}~\cite{Carneiro2024}) remains orthogonal. Moreover, while Pass~4 (\texttt{CollectAxioms}) is exact, Pass-5 canonicalization uses bounded fuel ($14$ for \lid{canonDefEqExprGo}, $140$ for \lid{evalFieldIntGo}), and semantic equivalence of arbitrary recursive programs is undecidable.
+  \item \textbf{Algebraic Tower Scope:} Constructive prime fields $\mathbb{F}_p$ and quadratic extensions $\mathbb{F}_{p^2}$ (\lid{QuotientAndFiniteFields.lean}) plus Newton--Hensel unit lifting in $\mathbb{Z}_p$ (\lid{TropicalAndPadic.lean}) are verified; arbitrary-degree splitting fields $\mathbb{F}_{p^n}$ and general polynomial Hensel root-lifting over $\mathbb{Z}_p[X]$ (as in~\cite{Lewis2019}) remain future work.
+\end{enumerate}
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Universal constructive algebra and repository-scale formal hygiene auditing reinforce each other directly inside stock \texttt{Init}-only Lean 4.15.0. Pairing a choice-free Setoid Structure Identity Principle, Five-Rule Transfer Calculus, 12-level Partial-Horn theory lattice, four system-generating functor towers, certified linear-merge normalizers, and Dirac--Sheaf/Maslov bridges with a \texttt{trustLevel := 0} $15$-gate kernel reflection auditor and $12$-gate static verifier enables \textsc{FieldLean} (\texttt{v2.0.0}) to sustain $113$ files ($584{,}005$ lines, $8{,}417$ deduplicated public theorems) at strictly zero axioms and zero hygiene findings---while shrinking its net footprint by $31{,}212$ lines and raising internal graph density.
+
+% =============================================================================
+{\emergencystretch=2.2em
+\begin{thebibliography}{27}\footnotesize\setlength{\itemsep}{0.15pt}\setlength{\parskip}{0pt}
+\bibitem{Baanen2022}
+A.~Baanen, ``Use and abuse of instance parameters in the Lean mathematical library,'' in \emph{Proc.\ ITP 2022}, LIPIcs, vol.~237, pp.~4:1--4:20, 2022.
+
+\bibitem{BartheCaprettaPons2003}
+G.~Barthe, V.~Capretta, and O.~Pons, ``Setoids in type theory,'' \emph{J.\ Funct.\ Program.}, vol.~13, no.~2, pp.~261--293, 2003.
+
+\bibitem{BishopBridges1985}
+E.~Bishop and D.~Bridges, \emph{Constructive Analysis}, Grundlehren der mathematischen Wissenschaften, vol.~279. Berlin: Springer, 1985.
+
+\bibitem{Carneiro2024}
+M.~Carneiro, ``Lean4Lean: Verifying a typechecker for Lean, in Lean,'' arXiv:2403.14064 [cs.PL], 2024 (presented at TYPES 2025).
+
+\bibitem{CohenSakaguchiTassi2020}
+C.~Cohen, K.~Sakaguchi, and E.~Tassi, ``Hierarchy Builder: Algebraic hierarchies made easy in Coq with Elpi,'' in \emph{Proc.\ FSCD 2020}, LIPIcs, vol.~167, pp.~34:1--34:21, 2020.
+
+\bibitem{CruzFilipe2004}
+L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repository at Nijmegen,'' in \emph{Proc.\ MKM}, LNCS, vol.~3119, Springer, pp.~88--103, 2004.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI, vol.~12699, Springer, pp.~625--635, 2021.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.0}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25669175}{10.5281/zenodo.25669175}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{Garillot2009}
+F.~Garillot, G.~Gonthier, A.~Mahboubi, and L.~Rideau, ``Packaging mathematical structures,'' in \emph{Proc.\ TPHOLs 2009}, LNCS, vol.~5674, Springer, pp.~327--342, 2009.
+
+\bibitem{GregoireMahboubi2005}
+B.~Gr\'egoire and A.~Mahboubi, ``Proving equalities in a commutative ring done right in Coq,'' in \emph{Proc.\ TPHOLs 2005}, LNCS, vol.~3603, Springer, pp.~98--113, 2005.
+
+\bibitem{HoTT2013}
+The Univalent Foundations Program, \emph{Homotopy Type Theory: Univalent Foundations of Mathematics}. Princeton, NJ: Institute for Advanced Study, 2013.
+
+\bibitem{ItohAbe1988}
+T.~Itoh and K.~Abe, ``Hamiltonian-conserving discrete canonical equations based on variational difference quotients,'' \emph{J.\ Comput.\ Phys.}, vol.~76, no.~1, pp.~85--102, 1988.
+
+\bibitem{Johnstone2002}
+P.~T.~Johnstone, \emph{Sketches of an Elephant: A Topos Theory Compendium}, Oxford Logic Guides, vols.~43--44. Oxford: Clarendon Press, 2002.
+
+\bibitem{Lawvere1963}
+F.~W.~Lawvere, ``Functorial semantics of algebraic theories,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~50, no.~5, pp.~869--872, 1963.
+
+\bibitem{lean4checker}
+K.~Morrison and Lean FRO, ``\texttt{lean4checker}: Replay \texttt{.olean} files through the Lean 4 kernel,'' \url{https://github.com/leanprover/lean4checker}, 2024.
+
+\bibitem{Lewis2019}
+R.~Y.~Lewis, ``A formal proof of Hensel's lemma over the $p$-adic integers,'' in \emph{Proc.\ CPP 2019}, ACM, pp.~15--26, 2019.
+
+\bibitem{Litvinov2007}
+G.~L.~Litvinov, ``The Maslov dequantization, idempotent and tropical mathematics: A brief introduction,'' \emph{J.\ Math.\ Sci.}, vol.~140, no.~3, pp.~426--444, 2007.
+
+\bibitem{Mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ CPP 2020}, ACM, pp.~367--381, 2020.
+
+\bibitem{Palmgren2012}
+E.~Palmgren, ``Constructivist and structuralist foundations: Bishop's and Lawvere's theories of sets,'' \emph{Ann.\ Pure Appl.\ Logic}, vol.~163, no.~10, pp.~1384--1399, 2012.
+
+\bibitem{PalmgrenVickers2007}
+E.~Palmgren and S.~J.~Vickers, ``Partial Horn logic and cartesian categories,'' \emph{Ann.\ Pure Appl.\ Logic}, vol.\ 145, no.\ 3, pp.\ 314--353, 2007.
+
+\bibitem{SafeVerify}
+GasStationManager, ``\texttt{SafeVerify}: Kernel-level specification and axiom verification for Lean 4,'' \url{https://github.com/GasStationManager/SafeVerify}, 2025.
+
+\bibitem{Sozeau2009}
+M.~Sozeau, ``A new look at generalized rewriting in type theory,'' \emph{J.\ Formalized Reasoning}, vol.~2, no.~1, pp.~41--62, 2009.
+
+\bibitem{SpittersVanDerWeegen2011}
+B.~Spitters and E.~van~der~Weegen, ``Type classes for mathematics in type theory,'' \emph{Math.\ Struct.\ Comput.\ Sci.}, vol.~21, no.~4, pp.~795--825, 2011.
+
+\bibitem{Tellegen1952}
+B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+
+\bibitem{vanDerSchaftJeltsema2014}
+A.~van~der~Schaft and D.~Jeltsema, ``Port-Hamiltonian systems theory: An introductory overview,'' \emph{Found.\ Trends Syst.\ Control}, vol.~1, no.~2--3, pp.~173--378, 2014.
+
+\bibitem{VezzosiMortbergAbel2019}
+A.~Vezzosi, A.~M\"ortberg, and A.~Abel, ``Cubical Agda: A dependently typed programming language with univalence and higher inductive types,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~3, ICFP, art.~87, pp.~87:1--87:29, 2019.
+
+\bibitem{Voevodsky2015}
+V.~Voevodsky, B.~Ahrens, D.~Grayson, et al., ``UniMath---a computer-checked library of univalent mathematics,'' \url{https://unimath.org}, 2014--2026 (see also V.~Voevodsky, \emph{Math.\ Struct.\ Comput.\ Sci.}, vol.~25, no.~5, pp.~1278--1294, 2015).
+\end{thebibliography}
+}
+\end{document}

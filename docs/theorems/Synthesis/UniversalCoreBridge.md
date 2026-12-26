@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean)
 - **Verified Metrics:** `2,227` lines · `15` public theorems · `0` private theorems · `58` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Synthesis Paper](../../../papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex)
+- **Companion Artifacts:** [Conference Manuscript (Core & Audit)](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex) · [Conference Manuscript (Analysis Bridges)](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex) · [Synthesis Paper](../../../papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

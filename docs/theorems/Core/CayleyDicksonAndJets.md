@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Functors/CayleyDicksonAndJets.lean`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean)
 - **Verified Metrics:** `1,498` lines · `28` public theorems · `14` private theorems · `131` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

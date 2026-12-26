@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Functors/QuotientAndFiniteFields.lean`](../../../FieldLean/Core/Functors/QuotientAndFiniteFields.lean)
 - **Verified Metrics:** `946` lines · `14` public theorems · `5` private theorems · `35` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

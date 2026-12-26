@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Topology/PolytopesOctonionsHaahCode.lean`](../../../FieldLean/Topology/PolytopesOctonionsHaahCode.lean)
 - **Verified Metrics:** `19,342` lines · `449` public theorems · `273` private theorems · `599` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py) · [SPICE Pack 85 (20 netlists)](../../../verification/spice/netlists/pack_85_polytopes_octonions_haah_3dic_foundry)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py) · [SPICE Pack 85 (20 netlists)](../../../verification/spice/netlists/pack_85_polytopes_octonions_haah_3dic_foundry)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Topology/HigherDimLinksSheavesFractons.lean`](../../../FieldLean/Topology/HigherDimLinksSheavesFractons.lean)
 - **Verified Metrics:** `15,689` lines · `463` public theorems · `211` private theorems · `554` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py) · [SPICE Pack 84 (10 netlists)](../../../verification/spice/netlists/pack_84_higher_dim_topology_2d_3d_4d_nd)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_higher_dim_topology_links_sheaves_fractons.py) · [SPICE Pack 84 (10 netlists)](../../../verification/spice/netlists/pack_84_higher_dim_topology_2d_3d_4d_nd)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview
