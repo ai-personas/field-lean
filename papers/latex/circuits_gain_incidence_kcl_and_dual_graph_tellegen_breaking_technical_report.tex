@@ -1,0 +1,334 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{violetacc}{RGB}{109,40,217}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{mintbg}{RGB}{240,250,248}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Gain-Weighted Incidence Operators, Global Two-Terminal KCL Nonconservative Open-System, and Dual-Graph Switched-Capacitor Tellegen Non-Orthogonality (Module M153)},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 153, v160)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{1.00}
+\renewcommand{\dbltopfraction}{0.91}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.84}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.75ex plus -0.35ex minus -0.2ex}{0.68ex plus 0.14ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.25ex plus -0.25ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{2.4pt plus 0.5pt minus 0.2pt}
+\emergencystretch=2.2em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.4pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.4pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.6pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.6pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{3.5pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.5pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{2.5pt}%
+    }%
+  }\vspace{3.5pt}%
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Gain-Weighted Incidence Operators, Global Two-Terminal KCL Nonconservative Open-System, and Dual-Graph Tellegen Non-Orthogonality\par}
+  \vspace{5pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module \texttt{M153} (\texttt{v160}, SPICE Pack 43)\par}
+  {\small\color{black!70} 100\%-Zero-Axiom Constructive Stock Lean 4.15.0 Formalization (16 Public / 34 Total Theorems) \& \texttt{ngspice-39} Hardware Verification\par}
+  \vspace{5pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\small
+    \textbf{\color{primary}Abstract---}Classical Kirchhoff Current Law (KCL) global charge conservation ($\sum_v \mathrm{div}_G(i)(v) = 0$) and Tellegen's quasi-power orthogonality ($\langle v, i\rangle_E = 0$) are almost universally presented as topological truisms of any lumped network. Constructed strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}, 1,038 body / 2,409 monograph lines, \texttt{Init}-only, 16 public and 18 private theorems, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we prove that both laws fail along two crisp, physically realized structural hinges: \emph{non-unit branch carrier transport gain} $\alpha_e \neq 1$ (impact-ionization avalanche photodiodes with $\alpha_e = M > 1$ and common-base bipolar junction transistors with $0 < \alpha_e = \alpha_F < 1$) and \emph{dual-graph topology commutation} $G_V \neq G_I$ (multi-phase switched-capacitor converters and H-bridge commutators). Starting from the microscopic gain-weighted divergence $(\partial_{G,\alpha} i)(v) = \sum_e (\mathbf{1}_{\mathrm{src}(e)=v} i_e - \mathbf{1}_{\mathrm{dst}(e)=v}\alpha_e i_e)$ and its exact formal adjoint $(d^0_{G,\alpha}\phi)(e) = \phi(\mathrm{src}(e)) - \alpha_e\phi(\mathrm{dst}(e))$, Fubini double-sum commutation (\texttt{finSum\_\allowbreak{}comm}) proves the universal global KCL anomaly $\sum_v (\partial_{G,\alpha} i)(v) = \sum_e (1-\alpha_e)i_e$ and establishes constructively that global two-terminal KCL holds for all branch currents \emph{if and only if} $\alpha_e = 1$ for every edge $e$. Furthermore, even when $\partial_{G,\alpha} i \equiv 0$ at every node (e.g., on a gain-compensated loop $\alpha = (M, 1/M)$) or when unit-gain KCL $\partial_{G_I} i \equiv 0$ holds at every node of a reconfigured switch phase $G_I \neq G_V$, classical Tellegen orthogonality fails by the exact unified Faraday--dual-gain identity $\langle v, i\rangle_E + \langle \dot{\Phi}, i\rangle_E = \langle \phi, \partial_{G_V} i - \partial_{G_I,\alpha_I} i\rangle_V + \sum_e (\alpha_{I,e}-1)\phi(\mathrm{dst}_{G_I}(e))i_e$. Four \texttt{ngspice-39} hardware benchmarks (\texttt{Pack 43}, 3 \texttt{PHYSICAL\_\allowbreak{}COTS} + 1 \texttt{HYBRID\_\allowbreak{}ANALOG}, $4/4$ \textbf{PASS}) confirm Ebers--Moll/2N2222A common-base KCL deficit ($+10.00\,\mu\mathrm{A}$ / $+12.06\,\mu\mathrm{A}$), 3-stage $M=3$ dynode multiplication ($2 \to 54\,\mathrm{mA}$), and $+16.00\,\mathrm{W}$ / $+20.00\,\mathrm{W}$ cross-phase switched-capacitor Tellegen breaking.
+    \vspace{3pt}%
+  }%
+}
+\vspace{7pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Microscopic Gain-Incidence Framing}
+\label{sec:intro}
+
+In standard graph-theoretic circuit analysis~\cite{tellegen1952,desoer1969}, every two-terminal branch $e \in \{0,\dots,E-1\}$ of a directed graph $G = (\mathrm{src},\mathrm{dst})$ on $V$ vertices is assigned a single scalar current $i_e$ that leaves $\mathrm{src}(e)$ with weight $+1$ and enters $\mathrm{dst}(e)$ with weight $-1$. Under that implicit unit-gain assumption, summing node divergences across all vertices exchanges $\sum_{v=0}^{V-1}$ and $\sum_{e=0}^{E-1}$ so each edge contributes $(+1 - 1)i_e = 0$, and pairing any unweighted potential difference $v_e = \phi(\mathrm{src}(e)) - \phi(\mathrm{dst}(e))$ against any KCL-satisfying current vector $i$ yields $\langle v, i\rangle_E = 0$.
+
+Two pervasive classes of real electronic hardware violate those hidden hypotheses:
+\begin{enumerate}
+  \item \textbf{Carrier-Multiplying and Recombining Transport Channels ($\alpha_e \neq 1$):} Inside the high-field multiplication region of an avalanche photodiode (APD), Geiger-mode SPAD, or photomultiplier dynode chain~\cite{mcintyre1966}, each injected primary electron triggers impact ionization, delivering $\alpha_e = M > 1$ carriers to the anode/collector terminal (drawing $(M-1)i_e$ from the bias supply/substrate reservoir). Conversely, along the emitter-to-collector transport channel of a bipolar junction transistor (BJT)~\cite{ebers1954}, neutral-base recombination diverts $(1-\alpha_F)i_E$ into the base lead so only $\alpha_F i_E$ ($0 < \alpha_F < 1$) reaches the collector.
+  \item \textbf{Multi-Phase Switched Topologies ($G_V \neq G_I$):} In switched-capacitor DC--DC charge pumps and H-bridge commutators~\cite{seeman2008}, Tellegen's theorem is frequently invoked across different clock phases $\Phi_1$ and $\Phi_2$. However, the switches physically alter the edge-to-vertex incidence map from $G_V$ in Phase~1 to $G_I \neq G_V$ in Phase~2!
+\end{enumerate}
+
+Module~\texttt{M153} formalizes both phenomena strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero axioms), deriving all 16 public theorems (Table~\ref{tab:m153_theorems}) from finite Fubini double sums (\texttt{finSum\_\allowbreak{}comm}) and Kronecker indicator identities without matrices, real limits, or classical logic.
+
+\section{Gain-Weighted Divergence and the Unit-Gain KCL Dichotomy}
+\label{sec:kcl}
+
+Let \code{CircuitGraph V E} specify $\mathrm{src}, \mathrm{dst} : \mathrm{Fin}\,E \to \mathrm{Fin}\,V$, and let $\alpha : \mathrm{Fin}\,E \to F$ assign a transport gain $\alpha_e$ to each branch $e$. Module~\texttt{M153} defines the gain-weighted divergence \code{m153\ub gainDivergence} and gain-weighted coboundary \code{m153\ub gainCoboundary}:
+\begin{align}
+  (\partial_{G,\alpha} i)(v) &:= \sum_{e=0}^{E-1} \Bigl(\mathbf{1}_{\mathrm{src}(e)=v}\,i_e - \mathbf{1}_{\mathrm{dst}(e)=v}\,\alpha_e i_e\Bigr), \label{eq:div}\\
+  (d^0_{G,\alpha}\phi)(e) &:= \phi(\mathrm{src}(e)) - \alpha_e\,\phi(\mathrm{dst}(e)). \label{eq:cob}
+\end{align}
+By \code{m153\ub unit\ub gain\ub recovers\ub classical\ub operators}, setting $\alpha_e \equiv 1$ (\code{m153\ub unit\ub gain\ub recovers\ub classical\ub operators}) recovers classical \texttt{PreludeCheck} divergence $\mathrm{div}_G(i)(v)$ and coboundary $(d^0_G\phi)(e) = \phi(\mathrm{src}(e)) - \phi(\mathrm{dst}(e))$ identically.
+
+\begin{theorem}[Global Gain-KCL Anomaly \& Constructive Unit-Gain \texttt{iff} Equivalence, \code{m153\ub global\ub gain\ub kcl\ub anomaly\ub identity}, \code{m153\ub single\ub branch\ub kcl\ub conservation\ub iff\ub unit\ub gain}, \code{m153\ub universal\ub global\ub kcl\ub iff\ub all\ub unit\ub gain}]
+\label{thm:kcl_iff}
+For any graph $G$ on $(V,E)$ and gain profile $\alpha : \mathrm{Fin}\,E \to F$:
+\begin{enumerate}
+  \item \textbf{Global Anomaly Identity:} Exchanging $\sum_{v=0}^{V-1}$ and $\sum_{e=0}^{E-1}$ via \texttt{finSum\_\allowbreak{}comm} and applying $\sum_{v=0}^{V-1} \mathbf{1}_{u=v} x = x$ at $u=\mathrm{src}(e)$ and $u=\mathrm{dst}(e)$ yields
+  \begin{equation}
+    \sum_{v=0}^{V-1} (\partial_{G,\alpha} i)(v) = \sum_{e=0}^{E-1} (1 - \alpha_e)\,i_e. \label{eq:global_kcl}
+  \end{equation}
+  Under local vertex continuity $\dot{q}_v = -(\partial_{G,\alpha} i)(v)$, total stored charge evolves as $\sum_{v=0}^{V-1} \dot{q}_v = \sum_{e=0}^{E-1} (\alpha_e - 1)i_e$.
+  \item \textbf{Single-Branch \& Universal \texttt{iff} Dichotomy:} Injecting the Kronecker single-edge current $i^{(e_0)}_e := I_0 \delta_{e,e_0}$ ($I_0 \neq 0$) reduces~\eqref{eq:global_kcl} to $\sum_v (\partial_{G,\alpha} i^{(e_0)})(v) = (1 - \alpha_{e_0})I_0$, which vanishes in \texttt{OrderedField F} iff $1 - \alpha_{e_0} = 0 \iff \alpha_{e_0} = 1$. Consequently,
+  \begin{equation}
+  \begin{aligned}
+    &\Bigl(\forall i : \mathrm{Fin}\,E \to F,\; \sum_{v=0}^{V-1} (\partial_{G,\alpha} i)(v) = 0\Bigr) \\
+    &\qquad\iff \Bigl(\forall e : \mathrm{Fin}\,E,\; \alpha_e = 1\Bigr).
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Avalanche vs.\ Recombination Sign Dichotomy \& Closed-Circulation Obstruction, \code{m153\ub avalanche\ub and\ub recombination\ub strict\ub sign\ub dichotomy}, \code{m153\ub uniform\ub nonunit\ub gain\ub forbids\ub positive\ub closed\ub circulation}]
+\label{thm:sign_circ}
+Suppose $i_e \ge 0$ for all $e$ and $i_{e_0} > 0$ on at least one active branch $e_0$.
+\begin{enumerate}
+  \item \textbf{Avalanche Creation ($\alpha \ge 1, \alpha_{e_0} > 1$):} Every term $(1-\alpha_e)i_e \le 0$ and $(1-\alpha_{e_0})i_{e_0} < 0$, forcing $\sum_v (\partial_{G,\alpha} i)(v) < 0$ (strict net carrier generation $\sum_v \dot{q}_v > 0$).
+  \item \textbf{Recombination Deficit ($\alpha \le 1, \alpha_{e_0} < 1$):} Every term $(1-\alpha_e)i_e \ge 0$ and $(1-\alpha_{e_0})i_{e_0} > 0$, forcing $\sum_v (\partial_{G,\alpha} i)(v) > 0$ (strict net carrier sink $\sum_v \dot{q}_v < 0$).
+  \item \textbf{Forbidden Closed Circulation:} If every edge shares uniform gain $\alpha_e \equiv M \neq 1$ and steady-state continuity $(\partial_{G,\alpha} i)(v) = 0$ holds at every vertex $v$, then $0 = \sum_v (\partial_{G,\alpha} i)(v) = (1-M)\sum_e i_e \implies \sum_e i_e = 0$, rendering any non-negative circulation with $i_{e_0} > 0$ algebraically impossible!
+\end{enumerate}
+\end{theorem}
+
+\section{Generalized Adjointness and Dual-Graph Tellegen Breaking}
+\label{sec:tellegen}
+
+Why does Tellegen's theorem break even when $\partial_{G,\alpha} i \equiv 0$ at every node, or when $\alpha \equiv 1$ across switched phases? Module~\texttt{M153} isolates the exact operator mismatch.
+
+\begin{theorem}[Gain Green--Gauss Adjointness vs.\ Broken Physical Tellegen Orthogonality, \code{m153\ub generalized\ub gain\ub green\ub gauss\ub adjoint}, \code{m153\ub broken\ub standard\ub tellegen\ub gain\ub anomaly}, \code{m153\ub gain\ub continuity\ub breaks\ub classical\ub tellegen\ub orthogonality}]
+\label{thm:gain_tellegen}
+(i) For all $\phi : \mathrm{Fin}\,V \to F$ and $i : \mathrm{Fin}\,E \to F$, Fubini swap proves exact weighted adjointness:
+\begin{equation}
+  \sum_{v=0}^{V-1} \phi(v)\,(\partial_{G,\alpha} i)(v) = \sum_{e=0}^{E-1} (d^0_{G,\alpha}\phi)(e)\,i_e.
+\end{equation}
+(ii) However, physical branch voltages obey unweighted KVL $v_e = (d^0_G\phi)(e) = (d^0_{G,\alpha}\phi)(e) + (\alpha_e - 1)\phi(\mathrm{dst}(e))$. Hence
+\begin{equation}
+  \langle d^0_G\phi, i\rangle_E - \langle \phi, \partial_{G,\alpha} i\rangle_V = \sum_{e=0}^{E-1} (\alpha_e - 1)\,\phi(\mathrm{dst}(e))\,i_e. \label{eq:gain_tellegen_defect}
+\end{equation}
+On the 2-node gain-compensated loop ($e_0: 0\to 1$ with gain $M > 1$; $e_1: 1\to 0$ with attenuation $1/M$; loop current $i = (I_0, M I_0)$), $(\partial_{G,\alpha} i)(0) = I_0 - (1/M)(M I_0) = 0$ and $(\partial_{G,\alpha} i)(1) = M I_0 - M I_0 = 0$ hold \emph{identically}, yet
+\begin{equation}
+  \langle d^0_G\phi, i\rangle_E = (M - 1)(\phi_1 - \phi_0)I_0 > 0 \;\; (M>1,\; \phi_1>\phi_0,\; I_0>0).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Dual-Graph Faraday--Tellegen Decomposition \& Switched-Capacitor / H-Bridge Commutators, \code{m153\ub dual\ub graph\ub tellegen\ub mismatch\ub identity}, \code{m153\ub unified\ub dual\ub gain\ub faraday\ub tellegen\ub decomposition}, \code{m153\ub switched\ub capacitor\ub dual\ub graph\ub tellegen\ub breaking}, \code{m153\ub two\ub node\ub h\ub bridge\ub commutator\ub tellegen\ub breaking}]
+\label{thm:dual_graph}
+Let Phase-1 voltages on graph $G_V$ obey Faraday's law $v_e = (d^0_{G_V}\phi)(e) - \dot{\Phi}_e$, and let Phase-2 currents $i$ flow on graph $(G_I, \alpha_I)$ over the same vertex/edge index sets $(V,E)$. Then:
+\begin{equation}
+\begin{aligned}
+  \langle v, i\rangle_E + \langle \dot{\Phi}, i\rangle_E &= \bigl\langle \phi,\; \partial_{G_V} i - \partial_{G_I,\alpha_I} i \bigr\rangle_V \\
+  &\quad + \sum_{e=0}^{E-1} (\alpha_{I,e} - 1)\,\phi(\mathrm{dst}_{G_I}(e))\,i_e.
+\end{aligned}
+\end{equation}
+Specializing to unit gain ($\alpha_I \equiv 1$) and electrostatic KVL ($\dot{\Phi} \equiv 0$):
+\begin{enumerate}
+  \item \textbf{3-Node Switched-Capacitor Charge Pump (Fig.~\ref{fig:m153_schem}a):} Phase~1 charges $e_0=(0\to 2), e_1=(1\to 2)$ in parallel to ground ($\phi_2=0$), giving $v^{(1)} = (\phi_0-\phi_2, \phi_1-\phi_2)$. Phase~2 disconnects node~2 and closes series loop $e_0=(0\to 1), e_1=(1\to 0)$ with current $i^{(2)} = (I_0, I_0)$. Every node in Phase~2 satisfies exact KCL ($\partial_{G_I} i^{(2)} \equiv 0$), yet
+  \begin{equation}
+    \langle v^{(1)}, i^{(2)}\rangle = \bigl[(\phi_0 - \phi_2) + (\phi_1 - \phi_2)\bigr] I_0 > 0
+  \end{equation}
+  whenever $\phi_0 + \phi_1 > 2\phi_2$ and $I_0 > 0$.
+  \item \textbf{2-Node H-Bridge Polarity Commutator (Fig.~\ref{fig:m153_schem}b):} Phase~1 connects $e_0=(0\to 1)$ and $e_1=(0\to 1)$ in parallel ($v^{(1)} = (\phi_0-\phi_1, \phi_0-\phi_1)$); Phase~2 flips $e_1$ to $(1\to 0)$ so $i^{(2)}=(I_0,I_0)$ circulates with $\partial_{G_I} i^{(2)} \equiv 0$, yielding $\langle v^{(1)}, i^{(2)}\rangle = 2(\phi_0 - \phi_1)I_0 \neq 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  nd/.style={circle, draw=primary, thick, fill=panelbg, minimum size=0.52cm, inner sep=0pt, font=\scriptsize\bfseries},
+  box/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, inner sep=2.8pt, align=center},
+  arrV/.style={-{Stealth[length=1.9mm]}, thick, tealacc},
+  arrI/.style={-{Stealth[length=1.9mm]}, very thick, crimson}
+]
+  % (a) 3-node switched cap
+  \node[font=\footnotesize\bfseries, color=primary] at (2.55, 2.05) {(a) 3-Node Switched-Cap Pump (\texttt{B153\_\allowbreak{}03})};
+  \node[nd] (a0) at (0.35, 1.15) {$0$};
+  \node[nd] (a1) at (1.95, 1.15) {$1$};
+  \node[nd] (a2) at (1.15, 0.10) {$2$};
+  \draw[arrV] (a0) -- node[left, font=\tiny] {$5\text{V}$} (a2);
+  \draw[arrV] (a1) -- node[right, font=\tiny] {$3\text{V}$} (a2);
+  \node[font=\tiny\bfseries, color=tealacc] at (1.15, 1.62) {$G_V$ ($\Phi_1$)};
+
+  \node[nd] (b0) at (3.15, 1.15) {$0$};
+  \node[nd] (b1) at (4.75, 1.15) {$1$};
+  \node[nd] (b2) at (3.95, 0.10) {$2$};
+  \draw[arrI] (b0) to[bend left=20] node[above, font=\tiny] {$2\text{A}$} (b1);
+  \draw[arrI] (b1) to[bend left=20] node[below, font=\tiny] {$2\text{A}$} (b0);
+  \node[font=\tiny\bfseries, color=crimson] at (3.95, 1.62) {$G_I$ ($\Phi_2$: KCL${=}0$)};
+  \node[box, text width=4.8cm, font=\tiny] at (2.55, -0.58) {$\langle v^{(1)}, i^{(2)}\rangle = (5+3)\cdot 2 = \mathbf{+16.00\,\mathrm{W}}$};
+
+  % (b) 2-node H-bridge commutator
+  \node[font=\footnotesize\bfseries, color=primary] at (8.15, 2.05) {(b) 2-Node H-Bridge Commutator (\texttt{B153\_\allowbreak{}04})};
+  \node[nd] (h1_0) at (6.15, 0.85) {$0$};
+  \node[nd] (h1_1) at (7.75, 0.85) {$1$};
+  \draw[arrV] (h1_0) to[bend left=20] node[above, font=\tiny] {$e_0: 5\text{V}$} (h1_1);
+  \draw[arrV] (h1_0) to[bend right=20] node[below, font=\tiny] {$e_1: 5\text{V}$} (h1_1);
+  \node[font=\tiny\bfseries, color=tealacc] at (6.95, 1.62) {$G_V$: Parallel};
+
+  \node[nd] (h2_0) at (8.55, 0.85) {$0$};
+  \node[nd] (h2_1) at (10.15, 0.85) {$1$};
+  \draw[arrI] (h2_0) to[bend left=20] node[above, font=\tiny] {$e_0: 2\text{A}$} (h2_1);
+  \draw[arrI] (h2_1) to[bend left=20] node[below, font=\tiny] {$e_1: 2\text{A}$} (h2_0);
+  \node[font=\tiny\bfseries, color=crimson] at (9.35, 1.62) {$G_I$: Flipped $e_1$};
+  \node[box, text width=4.5cm, font=\tiny] at (8.15, -0.58) {$\langle v^{(1)}, i^{(2)}\rangle = 2(5)(2) = \mathbf{+20.00\,\mathrm{W}}$};
+
+  % (c) Cascaded Dynode / BJT Plot
+  \begin{axis}[
+    at={(11.35cm,-0.85cm)},
+    width=5.8cm, height=3.35cm,
+    xlabel={\scriptsize Stage $K$},
+    ylabel={\scriptsize $I_K$ (mA)},
+    xmin=0, xmax=3.1, ymin=0, ymax=58,
+    xtick={0,1,2,3},
+    grid=major, grid style={dashed, bordergray!60},
+    tick label style={font=\tiny},
+    title style={font=\footnotesize\bfseries, color=primary, yshift=-2pt},
+    title={(c) APD $3^K$ vs.\ BJT $0.99^K$},
+    legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, draw=bordergray}
+  ]
+    \addplot[very thick, crimson, mark=*, mark size=1.6pt] coordinates {(0,2) (1,6) (2,18) (3,54)};
+    \addlegendentry{APD $M{=}3$ ($+52\,\mathrm{mA}$)}
+    \addplot[very thick, tealacc, dashed, mark=square*, mark size=1.5pt] coordinates {(0,10) (1,9.9) (2,9.801) (3,9.703)};
+    \addlegendentry{$10\times$ BJT $\alpha_F{=}0.99$}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{Module~\texttt{M153} physical circuit realizations: (a) 3-node switched-capacitor charge pump breaking cross-phase Tellegen by $+16\,\mathrm{W}$; (b) 2-node H-bridge commutator breaking cross-phase Tellegen by $+20\,\mathrm{W}$; (c) cascaded dynode avalanche multiplication vs.\ common-base BJT attenuation.}
+\label{fig:m153_schem}
+\end{figure*}
+
+\section{Cascaded Dynode/BJT Chains and Rational Master Witness}
+\label{sec:cascades}
+
+For a $K$-stage cascade \code{m153\ub cascadeStageCurrent K} with stage currents $I_k = \alpha^k I_{\mathrm{in}}$ (\code{m153\ub cascadeStageCurrent}), internal junctions satisfy exact gain continuity $I_{k+1} - \alpha I_k = 0$, leaving telescoping global anomaly $\sum_{k=0}^{K-1}(1-\alpha)I_k = (1 - \alpha^K)I_{\mathrm{in}}$:
+\begin{itemize}
+  \item \textbf{APD / PMT Dynode Chain (\code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}):} For $M > 1$ and $I_{\mathrm{in}} > 0$, $I_K = M^K I_{\mathrm{in}} > I_{\mathrm{in}}$ with net carrier creation $(M^K - 1)I_{\mathrm{in}} > 0$ (for $K=3, M=3, I_{\mathrm{in}}=2\,\mathrm{mA}$: $I_3 = 54\,\mathrm{mA}$, creation $+52\,\mathrm{mA}$).
+  \item \textbf{Cascaded Common-Base BJT Chain (\code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}):} For $0 < \alpha_F < 1$ and $I_{\mathrm{in}} > 0$, $0 < \alpha_F^K I_{\mathrm{in}} < I_{\mathrm{in}}$ with cumulative base-recombination KCL deficit $(1 - \alpha_F^K)I_{\mathrm{in}} > 0$.
+\end{itemize}
+All four regimes are certified constructively over any \texttt{OrderedField F} in \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness} (Table~\ref{tab:m153_theorems}).
+
+\begin{table}[!t]
+\centering
+\caption{Complete Roster of All 16 Public Zero-Axiom Theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}.}
+\label{tab:m153_theorems}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}cY@{}}
+\toprule
+\textbf{\#} & \textbf{Stock Lean 4.15.0 Public Theorem \& Certified Result} \\
+\midrule
+1 & \code{m153\ub unit\ub gain\ub recovers\ub classical\ub operators}: $\alpha\equiv 1 \implies \partial_{G,1}=\mathrm{div}_G,\; d^0_{G,1}=d^0_G$. \\
+2 & \code{m153\ub global\ub gain\ub kcl\ub anomaly\ub identity}: $\sum_v \partial_{G,\alpha} i(v) = \sum_e (1-\alpha_e)i_e$. \\
+3 & \code{m153\ub single\ub branch\ub kcl\ub conservation\ub iff\ub unit\ub gain}: Kronecker $I_0\neq 0 \implies \text{sum}=0 \iff \alpha_{e_0}=1$. \\
+4 & \code{m153\ub universal\ub global\ub kcl\ub iff\ub all\ub unit\ub gain}: $(\forall i,\,\sum_v \partial_{G,\alpha} i=0) \iff (\forall e,\,\alpha_e=1)$. \\
+5 & \code{m153\ub avalanche\ub and\ub recombination\ub strict\ub sign\ub dichotomy}: $\alpha>1 \implies <0$; $\alpha<1 \implies >0$. \\
+6 & \code{m153\ub uniform\ub nonunit\ub gain\ub forbids\ub positive\ub closed\ub circulation}: $\alpha\equiv M\neq 1, \partial_\alpha i=0 \implies \sum i_e=0$. \\
+7 & \code{m153\ub generalized\ub gain\ub green\ub gauss\ub adjoint}: $\langle\phi, \partial_{G,\alpha} i\rangle_V = \langle d^0_{G,\alpha}\phi, i\rangle_E$. \\
+8 & \code{m153\ub broken\ub standard\ub tellegen\ub gain\ub anomaly}: $\langle d^0_G\phi,i\rangle - \langle\phi,\partial_{G,\alpha}i\rangle = \sum_e(\alpha_e-1)\phi_{\mathrm{dst}}i_e$. \\
+9 & \code{m153\ub gain\ub continuity\ub breaks\ub classical\ub tellegen\ub orthogonality}: 2-loop $\partial_\alpha i\equiv 0$ yet $\langle d^0\phi,i\rangle > 0$. \\
+10 & \code{m153\ub dual\ub graph\ub tellegen\ub mismatch\ub identity}: $\partial_{G_I}i\equiv 0 \implies \langle d^0_{G_V}\phi,i\rangle = \langle\phi,(\partial_{G_V}-\partial_{G_I})i\rangle$. \\
+11 & \code{m153\ub unified\ub dual\ub gain\ub faraday\ub tellegen\ub decomposition}: Simultaneous Faraday $\dot{\Phi}$, $G_V\neq G_I$, $\alpha_I\neq 1$. \\
+12 & \code{m153\ub switched\ub capacitor\ub dual\ub graph\ub tellegen\ub breaking}: 3-node pump $\langle v^{(1)},i^{(2)}\rangle > 0$ at KCL$=0$. \\
+13 & \code{m153\ub two\ub node\ub h\ub bridge\ub commutator\ub tellegen\ub breaking}: H-bridge flip $\langle v^{(1)},i^{(2)}\rangle = 2(\phi_0-\phi_1)I_0$. \\
+14 & \code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}: $I_K = M^K I_{\mathrm{in}}$, creation $(M^K-1)I_{\mathrm{in}} > 0$. \\
+15 & \code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}: $0 < \alpha_F^K I_{\mathrm{in}} < I_{\mathrm{in}}$, deficit $(1-\alpha_F^K)I_{\mathrm{in}} > 0$. \\
+16 & \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness}: Certifies $-4$, $54$, $1/100$, $+20$, $+16$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{SPICE Pack 43 Hardware Verification and Design Rules}
+\label{sec:spice}
+
+Table~\ref{tab:pack43} summarizes the four \texttt{ngspice-39}~\cite{ngspice39} benchmarks of \texttt{Pack 43} (3 \texttt{PHYSICAL\_\allowbreak{}COTS} + 1 \texttt{HYBRID\_\allowbreak{}ANALOG}, executed in 3.46\,s, $4/4$ \textbf{PASS}).
+
+\begin{table}[!t]
+\centering
+\caption{\texttt{Pack 43} (\texttt{M153}) \texttt{ngspice-39} Hardware Verification Ledger ($4/4$ \textbf{PASS}).}
+\label{tab:pack43}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}llYcc@{}}
+\toprule
+\textbf{Bench} & \textbf{Tier} & \textbf{Measured \texttt{ngspice-39} vs.\ Lean 4 Output} & \textbf{Rel.\ Err.} & \textbf{Pass} \\
+\midrule
+\texttt{B153\_\allowbreak{}01} & \texttt{COTS} & EM 2N2222 ($\alpha_F{=}0.99$): $I_E{-}I_C{=}+10.0000\,\mu\mathrm{A}$ (3-term $-5\,\mathrm{pA}$); COTS 2N2222A: $\alpha_F{=}0.98794, +12.0595\,\mu\mathrm{A}$ & $9.00\text{e-}07$ & \textbf{PASS} \\
+\texttt{B153\_\allowbreak{}02} & \texttt{HYB} & 3-stage $M{=}3$ dynode chain: $I=[2.000,6.000,18.000,54.000]\,\mathrm{mA}$, $\mathrm{div}_1{=}-4.000\,\mathrm{mA}$, net $+52.000\,\mathrm{mA}$ & $0.00\text{e+}00$ & \textbf{PASS} \\
+\texttt{B153\_\allowbreak{}03} & \texttt{COTS} & 3-node switched-cap: $v^{(1)}{=}(5,3)\,\mathrm{V}$, $i^{(2)}{=}(2.000,1.9993)\,\mathrm{A}$, same-phase $1.39\,\mathrm{mW}$, cross $+15.9979\,\mathrm{W}$ (vs.\ $16\,\mathrm{W}$) & $3.49\text{e-}04$ & \textbf{PASS} \\
+\texttt{B153\_\allowbreak{}04} & \texttt{COTS} & 2-node H-bridge: $v^{(1)}{=}(5,5)\,\mathrm{V}$, $i^{(2)}{=}(2.000,1.9998)\,\mathrm{A}$, same-phase $0.87\,\mathrm{mW}$, cross $+19.9991\,\mathrm{W}$ (vs.\ $20\,\mathrm{W}$) & $8.70\text{e-}05$ & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Engineering Deployment Rule (\texttt{M153})}{Never apply 2-terminal cutset KCL to impact-ionization sensors (APDs/PMTs) or common-base BJT cascode chains without routing the explicit substrate/base supply return $\sum_e (\alpha_e-1)i_e$, and never equate cross-phase quasi-power $\langle v^{(\Phi_1)}, i^{(\Phi_2)}\rangle$ to zero in switched-capacitor converters where $G_V \neq G_I$.}
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.4pt}
+\bibitem{tellegen1952} B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\bibitem{desoer1969} C.~A.~Desoer and E.~S.~Kuh, \emph{Basic Circuit Theory}. New York: McGraw-Hill, 1969.
+\bibitem{mcintyre1966} R.~J.~McIntyre, ``Multiplication noise in uniform avalanche diodes,'' \emph{IEEE Trans.\ Electron Devices}, vol.~13, no.~1, pp.~164--168, 1966.
+\bibitem{ebers1954} J.~J.~Ebers and J.~L.~Moll, ``Large-signal behavior of junction transistors,'' \emph{Proc.\ IRE}, vol.~42, no.~12, pp.~1761--1772, 1954.
+\bibitem{seeman2008} M.~D.~Seeman and S.~R.~Sanders, ``Analysis and optimization of switched-capacitor DC--DC converters,'' \emph{IEEE Trans.\ Power Electron.}, vol.~23, no.~2, pp.~841--851, 2008.
+\bibitem{ngspice39} P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

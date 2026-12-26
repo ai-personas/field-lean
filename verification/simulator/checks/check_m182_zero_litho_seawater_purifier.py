@@ -16,7 +16,7 @@ Audits:
   5. Theorem 182.5 High-k antiferroelectric `Hf0.5Zr0.5O2` (`8 F/m^2`) vs `Ta2O5`
      (`0.5 F/m^2`) exact `16.00x` seawater pre-shield power transfer boost.
   6. Theorem 182.6 & 182.8 Full NIST SI `550 mM -> 5.0 mM` (`32,142 -> 292 mg/L`)
-     4-Bed Nernst-Intercalation ZCS Carousel (`3.044 Wh/L_clean` at `40 kPa = 0.40 bar`,
+     4-Bed Nernst-Intercalation ZCS Carousel (`3.039 Wh/L_clean` at `40 kPa = 0.40 bar`,
      `162.5x` lower pressure than `65 bar` SWRO, `10.25x` lower energy than carbon CDI).
   7. Theorem 182.7 Two-stage telecommunication thermal fiber-cane drawing (`25 mm -> 2.5 um`,
      `Lambda = 2,500`, `6.25M` parallel hexagonal capillaries, zero lithography).
@@ -398,7 +398,7 @@ def test_m182_06_seawater_550mM_to_5mM_4bed_nernst_zcs_carousel():
     """Verify Theorems 182.6 & 182.8: 550 mM -> 5 mM potable water at ~3.04 Wh/L and 0.40 bar (< 1.23 V non-Cl2 clamp)."""
     sea = simulate_seawater_pba_biocl_carousel()
     assert math.isclose(sea["wh_l_gibbs_min"], 1.006, rel_tol=0.02)
-    assert 2.95 < sea["wh_l_crystal_m182"] < 3.12  # ~3.044 Wh/L_clean matches 65-bar SWRO (2.6-3.8 Wh/L)!
+    assert 2.95 < sea["wh_l_crystal_m182"] < 3.12  # ~3.039 Wh/L_clean matches 65-bar SWRO (2.6-3.8 Wh/L)!
     assert sea["wh_l_carbon_cdi"] > 30.0          # ~31.20 Wh/L_clean for open-pore carbon CDI
     assert sea["cdi_energy_ratio"] > 10.0         # >10x energy reduction over seawater carbon CDI!
     assert sea["swro_pressure_ratio"] == 162.5    # 0.40 bar vs 65 bar SWRO!

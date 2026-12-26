@@ -1,0 +1,536 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=15.8mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Emergent Switched-Capacitor Charge-Multiplier Conservation, Dickson vs. Cockcroft-Walton Cubic-to-Linear Impedance Collapse, and Cauchy-Schwarz Optimal Die-Area Tapering},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 142, Pack 32)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.952}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Emergent Switched-Capacitor Charge-Multiplier Conservation, Dickson vs.\ Cockcroft-Walton Cubic-to-Linear Impedance Collapse, and Cauchy-Schwarz Optimal Die-Area Tapering\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 142 (\texttt{SPICE Pack 32})\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} \texttt{PHYSICAL\_\allowbreak{}COTS} Hardware Verification (2026-12-14)\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Two-phase switched-capacitor voltage multipliers convert a DC input $V_{\mathrm{in}}$ to $(N+1)V_{\mathrm{in}}$ without magnetic inductors, yet their loaded output impedance depends dramatically on whether flying capacitors are driven in parallel (Dickson) or cascaded in series (Cockcroft-Walton, CW). Starting solely from linear plate constitutives ($q_k=C_k v_k$), two-phase periodic steady-state capacitor KCL ($\Delta q_k(\phi_1)+\Delta q_k(\phi_2)=0$), and switched-branch equilibrium over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, 12 public and 67 total theorems, 2,736 module lines, zero axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we establish five emergent results without postulating energy conservation: (i) parallel Dickson pumping forces unit charge-multiplier weights $a_k^{\mathrm{Dickson}}=1$, total input charge $q_{\mathrm{in}}=(N+1)q_{\mathrm{out}}$, and unloaded output $(N+1)V_{\mathrm{in}}$, whereas series CW coupling forces cumulative downstream charge accumulation $a_k^{\mathrm{CW}}=N+1-k$ (and $(1,2,\dots,2N)$ across the 6-cap half-wave ladder); (ii) pairwise capacitor charge-sharing Joule heat decomposes additively into $\sum_k a_k^2 q_{\mathrm{out}}^2/C_k$, yielding the Slow-Switching-Limit impedance $R_{\mathrm{SSL}} = \frac{1}{f_{\mathrm{sw}}}\sum_k a_k^2/C_k$ and emergent First-Law cycle power balance $V_{\mathrm{in}}I_{\mathrm{in}} - V_{\mathrm{out}}I_{\mathrm{out}} = I_{\mathrm{out}}^2 R_{\mathrm{SSL}} \ge 0$; (iii) constructive zero-\texttt{propext} Faulhaber induction ($6\sum_{k=1}^N k^2 = N(N+1)(2N+1)$) proves a cubic-to-linear $O(N^3)\to O(N)$ impedance collapse, giving Dickson an exact $14/3 = 4.6667\times$ lower $R_{\mathrm{SSL}}$ than uniform 3-stage CW at identical total capacitance $C_{\mathrm{tot}}$; (iv) a division-free residual-square Lagrange Cauchy-Schwarz theorem proves that $R_{\mathrm{SSL}}$ is uniquely minimized ($\leftrightarrow$) iff $C_k/C_{\mathrm{tot}} = a_k/\sum_j a_j$, reducing 3-stage CW's factor from $42$ to $36$ ($7/6$ speedup) while leaving an irreducible $36/9 = 4.000\times$ topological floor advantage for Dickson; and (v) $K$-substep discrete backward-Euler Ohm+KCL relaxation constructs the Fast-Switching-Limit asymptote $R_{\mathrm{FSL}} = \sum_m b_m^2 R_{\mathrm{on},m}/D_m$ and proves $\max(R_{\mathrm{SSL}},R_{\mathrm{FSL}}) < R_{\mathrm{out}}^{(K)} \le R_{\mathrm{SSL}}+R_{\mathrm{FSL}}$ for all $K \ge 1$. Four \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists (\texttt{B142\_\allowbreak{}01}--\texttt{B142\_\allowbreak{}04}, $4/4$ \textbf{PASS}) and a non-ideal CMOS parasitic/leakage stress suite validate every theorem to $<0.1\%$ SSL error.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Honest Scope}
+\label{sec:intro}
+
+Inductorless switched-capacitor (SC) voltage multipliers span ten orders of magnitude in power and voltage: from monolithic $1.8\text{\,V}\to 20\text{\,V}$ wordline programming pumps ($V_{\mathrm{pp}}$) inside 3D NAND Flash memories~\cite{dickson1976,pan2014} to $10\text{\,kV}\text{--}400\text{\,kV}$ Cockcroft-Walton cascades powering medical X-ray tubes, photomultiplier arrays, ion thrusters, and piezoelectric actuators~\cite{cockcroft1932,brugler1971}. In power-electronics literature, the Slow-Switching-Limit ($R_{\mathrm{SSL}}$) and Fast-Switching-Limit ($R_{\mathrm{FSL}}$) impedance formalism of Makowski and Seeman--Sanders~\cite{makowski1995,seeman2008} is customarily derived top-down by postulating Tellegen's theorem and macroscopic conservation of energy to equate $I_{\mathrm{out}}^2 R_{\mathrm{out}}$ to capacitor charge-transfer loss.
+
+\textbf{Honest Mathematical Framing.}
+Algebraically, the charge-multiplier vector $a \in \mathbb{Q}^n$, the Faulhaber sum $\sum_{k=1}^N k^2 = N(N+1)(2N+1)/6$, and Cauchy-Schwarz capacitor sizing $C_k \propto |a_k|$ are classical results in switched-capacitor converter theory~\cite{cockcroft1932,dickson1976,seeman2008}. What Module~142 contributes is: (1) a strictly \emph{bottom-up, zero-axiom constructive derivation} over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero \texttt{propext}, zero \texttt{Classical.choice}) starting exclusively from two-phase KCL, $q=Cv$, and switch equilibrium---so both the DC charge-transformer law $I_{\mathrm{in}}=(N+1)I_{\mathrm{out}}$ and the First-Law power identity $V_{\mathrm{in}}I_{\mathrm{in}}-V_{\mathrm{out}}I_{\mathrm{out}} = I_{\mathrm{out}}^2 R_{\mathrm{SSL}}$ \emph{emerge} as theorems rather than axioms; (2) a square-root-free constructive $\leftrightarrow$ uniqueness proof for Cauchy-Schwarz die-area tapering using trichotomy on positive harmonic residuals; (3) an elementary polynomial construction (via Bernoulli's inequality and a symmetric Cayley product bound) proving $\max(R_{\mathrm{SSL}},R_{\mathrm{FSL}}) < R_{\mathrm{out}}^{(K)} \le R_{\mathrm{SSL}}+R_{\mathrm{FSL}}$ for every discrete RC substep resolution $K \ge 1$ without transcendental functions; and (4) matched \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} verification quantifying the real-world trade-off between Dickson bottom-plate parasitic compression ($\alpha_{\mathrm{par}} = C_{\mathrm{par}}/C_{\mathrm{fly}}$) and CW uniform dielectric voltage rating.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  capbox/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, minimum width=1.34cm, minimum height=0.74cm, align=center},
+  cwbox/.style={draw=crimson, thick, fill=crimson!6, rounded corners=2pt, minimum width=1.36cm, minimum height=0.74cm, align=center},
+  sw1/.style={draw=tealacc, very thick, fill=tealacc!12, rounded corners=2pt, minimum width=0.82cm, minimum height=0.38cm, align=center, font=\scriptsize\bfseries},
+  sw2/.style={draw=accent, very thick, fill=accent!14, rounded corners=2pt, minimum width=0.82cm, minimum height=0.38cm, align=center, font=\scriptsize\bfseries},
+  rail/.style={draw=primary, thick, fill=primary!8, rounded corners=2pt, inner sep=3pt, align=center, font=\scriptsize\bfseries}
+]
+  % ================= LEFT PANEL: 3-STAGE PARALLEL DICKSON =================
+  \node[font=\footnotesize\bfseries, color=primary] at (3.55, 2.28) {(a) 3-Stage Parallel Dickson ($a_k{=}[1,1,1]$, $R_{\mathrm{SSL}}{=}\tfrac{9}{f_{\mathrm{sw}}C_{\mathrm{tot}}}$)};
+
+  \node[rail] (vinD) at (-0.35, 1.35) {$V_{\mathrm{in}}$\\{\tiny $2.5$\,V}};
+  \node[sw1] (sd1) at (0.78, 1.35) {$\phi_1$};
+  \node[sw2] (sd2) at (2.68, 1.35) {$\phi_2$};
+  \node[sw1] (sd3) at (4.58, 1.35) {$\phi_1$};
+  \node[sw2] (sd4) at (6.48, 1.35) {$\phi_2$};
+  \node[rail] (voutD) at (7.62, 1.35) {$V_{\mathrm{out}}$\\{\tiny $9.85$\,V}};
+
+  \draw[thick, primary] (vinD.east) -- (sd1.west);
+  \draw[thick, primary] (sd1.east) -- (sd2.west);
+  \draw[thick, primary] (sd2.east) -- (sd3.west);
+  \draw[thick, primary] (sd3.east) -- (sd4.west);
+  \draw[thick, primary] (sd4.east) -- (voutD.west);
+
+  \node[capbox] (cd1) at (1.73, 0.32) {\textbf{$C_1$ ($100$\,nF)}\\{\tiny $\Delta q{=}1\,q_{\mathrm{out}}$, $V{\approx}2.5$\,V}};
+  \node[capbox] (cd2) at (3.63, 0.32) {\textbf{$C_2$ ($100$\,nF)}\\{\tiny $\Delta q{=}1\,q_{\mathrm{out}}$, $V{\approx}5.0$\,V}};
+  \node[capbox] (cd3) at (5.53, 0.32) {\textbf{$C_3$ ($100$\,nF)}\\{\tiny $\Delta q{=}1\,q_{\mathrm{out}}$, $V{\approx}7.5$\,V}};
+
+  \draw[thick, primary] (1.73, 1.35) -- (cd1.north);
+  \draw[thick, primary] (3.63, 1.35) -- (cd2.north);
+  \draw[thick, primary] (5.53, 1.35) -- (cd3.north);
+  \fill[primary] (1.73, 1.35) circle (1.6pt);
+  \fill[primary] (3.63, 1.35) circle (1.6pt);
+  \fill[primary] (5.53, 1.35) circle (1.6pt);
+
+  \node[draw=tealacc, fill=tealacc!8, rounded corners=1.5pt, inner sep=2pt, font=\tiny\bfseries] (clkA1) at (1.73, -0.58) {$\mathrm{CLK}_A$: $0\!\leftrightarrow\!V_{\mathrm{in}}$};
+  \node[draw=accent, fill=accent!10, rounded corners=1.5pt, inner sep=2pt, font=\tiny\bfseries] (clkB1) at (3.63, -0.58) {$\overline{\mathrm{CLK}}_B$: $V_{\mathrm{in}}\!\leftrightarrow\!0$};
+  \node[draw=tealacc, fill=tealacc!8, rounded corners=1.5pt, inner sep=2pt, font=\tiny\bfseries] (clkA2) at (5.53, -0.58) {$\mathrm{CLK}_A$: $0\!\leftrightarrow\!V_{\mathrm{in}}$};
+
+  \draw[thick, primary] (cd1.south) -- (clkA1.north);
+  \draw[thick, primary] (cd2.south) -- (clkB1.north);
+  \draw[thick, primary] (cd3.south) -- (clkA2.north);
+
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=7.85cm, inner sep=3.5pt, align=left, font=\scriptsize] at (3.63, -1.38) {%
+    \textbf{\color{primary}Parallel Clock Injection (NAND Flash $V_{\mathrm{pp}}$ Domain):} Every bottom plate is driven directly by $\mathrm{CLK}_{A/B}$, so $a_k{=}1$ on all stages ($O(N)$ impedance), but dielectric stress grows linearly as $k V_{\mathrm{in}}$.%
+  };
+
+  % ================= RIGHT PANEL: 3-STAGE SERIES COCKCROFT-WALTON =================
+  \begin{scope}[xshift=8.85cm]
+    \node[font=\footnotesize\bfseries, color=crimson] at (3.72, 2.28) {(b) 3-Stage Series CW ($a_k{=}[3,2,1]$, $R_{\mathrm{SSL}}{=}\tfrac{42\text{ (unif)}\to 36\text{ (opt)}}{f_{\mathrm{sw}}C_{\mathrm{tot}}}$)};
+
+    \node[draw=tealacc, fill=tealacc!8, rounded corners=1.5pt, inner sep=2.2pt, font=\tiny\bfseries, align=center] (clkCW) at (-0.25, 1.35) {$\mathrm{CLK}$\\{\tiny $0\!\leftrightarrow\!V_{\mathrm{in}}$}};
+    \node[cwbox] (cc1) at (1.52, 1.35) {\textbf{$C_{c1}$} {\tiny ($3:2:1$)}\\{\tiny $\Delta q{=}\mathbf{3\,q_{\mathrm{out}}}$, $V{\approx}2.5$\,V}};
+    \node[cwbox] (cc2) at (3.72, 1.35) {\textbf{$C_{c2}$} {\tiny ($3:2:1$)}\\{\tiny $\Delta q{=}\mathbf{2\,q_{\mathrm{out}}}$, $V{\approx}2.5$\,V}};
+    \node[cwbox] (cc3) at (5.92, 1.35) {\textbf{$C_{c3}$} {\tiny ($3:2:1$)}\\{\tiny $\Delta q{=}\mathbf{1\,q_{\mathrm{out}}}$, $V{\approx}2.5$\,V}};
+
+    \draw[very thick, crimson] (clkCW.east) -- (cc1.west);
+    \draw[very thick, crimson] (cc1.east) -- node[above, font=\tiny\bfseries, color=primary] {$A_1$} (cc2.west);
+    \draw[very thick, crimson] (cc2.east) -- node[above, font=\tiny\bfseries, color=primary] {$A_2$} (cc3.west);
+    \draw[very thick, crimson] (cc3.east) -- ++(0.65,0) coordinate (a3node);
+    \node[above, font=\tiny\bfseries, color=primary] at (7.02, 1.37) {$A_3$};
+
+    % Cross-coupled / DC ladder switches below series string
+    \node[rail] (vinC) at (0.35, -0.05) {$V_{\mathrm{in}}$};
+    \node[sw1] (sc1) at (1.52, -0.05) {$\phi_1$};
+    \node[sw2] (sc2) at (2.62, -0.05) {$\phi_2$};
+    \node[sw1] (sc3) at (3.72, -0.05) {$\phi_1$};
+    \node[sw2] (sc4) at (4.82, -0.05) {$\phi_2$};
+    \node[sw1] (sc5) at (5.92, -0.05) {$\phi_1$};
+    \node[sw2] (sc6) at (7.02, -0.05) {$\phi_2$};
+    \node[rail] (voutC) at (7.68, -0.62) {$V_{\mathrm{out}}$\\{\tiny $9.30{\to}9.40$\,V}};
+
+    \draw[thick, primary] (vinC.east) -- (sc1.west);
+    \draw[thick, primary] (sc1.east) -- (sc2.west);
+    \draw[thick, primary] (sc2.east) -- (sc3.west);
+    \draw[thick, primary] (sc3.east) -- (sc4.west);
+    \draw[thick, primary] (sc4.east) -- (sc5.west);
+    \draw[thick, primary] (sc5.east) -- (sc6.west);
+    \draw[thick, primary] (sc6.south) |- (voutC.west);
+
+    % Taps from series coupling string A1, A2, A3 to switch ladder
+    \draw[thick, crimson, dashed] (2.62, 1.35) -- (sc2.north);
+    \draw[thick, crimson, dashed] (4.82, 1.35) -- (sc4.north);
+    \draw[thick, crimson, dashed] (7.02, 1.35) -- (sc6.north);
+    \fill[crimson] (2.62, 1.35) circle (1.6pt);
+    \fill[crimson] (4.82, 1.35) circle (1.6pt);
+    \fill[crimson] (7.02, 1.35) circle (1.6pt);
+
+    \node[draw=crimson!75, fill=crimson!5, rounded corners=2pt, text width=7.85cm, inner sep=3.5pt, align=left, font=\scriptsize] at (3.72, -1.38) {%
+      \textbf{\color{crimson}Series Coupling Cascade ($40\text{--}150$\,kV X-Ray / Piezo Domain):} Every capacitor sees only ${\sim}V_{\mathrm{in}}$ across its dielectric, but $C_{c1}$ must shuttle all downstream charge ($3\,q_{\mathrm{out}}$). Tapering $C_{c1}{:}C_{c2}{:}C_{c3}{=}3{:}2{:}1$ cuts $R_{\mathrm{SSL}}$ by $7/6$.%
+    };
+  \end{scope}
+\end{tikzpicture}
+\caption{Topological origin of the switched-capacitor impedance hierarchy at matched total flying capacitance $C_{\mathrm{tot}}=300\text{\,nF}$ ($V_{\mathrm{in}}=2.5\text{\,V}$, $f_{\mathrm{sw}}=100\text{\,kHz}$, $I_{\mathrm{out}}=0.5\text{\,mA}$): (a) parallel-pumped Dickson multiplier with uniform charge shuttle $a_k=1$; (b) series-coupled Cockcroft-Walton cascade where internal KCL ($\Delta q_{c,k}-\Delta q_{c,k+1}+q_{\mathrm{out}}=0$) forces cumulative bottom-heavy charge weights $(3,2,1)$ and $O(N^3)$ impedance.}
+\label{fig:topologies}
+\end{figure*}
+
+\section{Bottom-Up Axiomatic Derivation Over \texttt{OrderedField F}}
+\label{sec:theorems}
+
+All theorems in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChargeFluxBraidNetworks.lean} (wrapped inside \code{section M142DicksonCockcroftImpedanceHierarchyModule}) are proved constructively over an arbitrary \texttt{OrderedField F} with every top-level declaration prefixed by \code{m142\_\allowbreak{}}. Consider an $n$-flying-capacitor two-phase ($\phi_1,\phi_2$) switched-capacitor network operating at clock frequency $f_{\mathrm{sw}} = 1/T_{\mathrm{sw}} > 0$ and delivering net charge packet $q_{\mathrm{out}}$ per clock period ($I_{\mathrm{out}} = f_{\mathrm{sw}} q_{\mathrm{out}}$) to an output port at steady-state potential $V_{\mathrm{out}}$.
+
+\subsection{Family I: Emergent Charge Vectors \& Pairwise Joule Heat}
+
+On each flying capacitor $C_k > 0$, linear plate electrostatics $q_k^{(p)} = C_k v_k^{(p)}$ ($p \in \{1,2\}$) and two-phase periodic steady-state KCL require zero net charge accumulation over a complete cycle:
+\begin{equation}
+  \Delta q_k(\phi_1) + \Delta q_k(\phi_2) = 0, \qquad \Delta q_k(\phi_1) = a_k q_{\mathrm{out}}.
+  \label{eq:periodic_kcl}
+\end{equation}
+
+\begin{theorem}[Pairwise Heat Additive Splitting \& Full-Cycle Dissipation; Lean Theorem 1]
+From $q=Cv$, periodic neutrality~\eqref{eq:periodic_kcl}, and switched-branch equilibrium $G_{\mathrm{sw}}(v_a'-v_b')=0$ ($G_{\mathrm{sw}}\neq 0$) when two capacitors $(C_a,C_b)$ share packet $\Delta q$ ($q_a'=q_a-\Delta q$, $q_b'=q_b+\Delta q$), \code{m142\ub emergent\ub two\ub phase\ub periodic\ub charge\ub neutrality\ub and\ub pairwise\ub heat} proves without energy axioms that $\Delta q_k(\phi_2) = -a_k q_{\mathrm{out}}$, $v_k^{(1)}-v_k^{(2)} = a_k q_{\mathrm{out}}/C_k$, and the doubled pairwise electrostatic energy drop splits additively across the two sharing capacitors:
+\begin{equation}
+  (C_a v_a^2 + C_b v_b^2) - (C_a v_a'^2 + C_b v_b'^2) = \frac{(\Delta q)^2}{C_a} + \frac{(\Delta q)^2}{C_b}.
+  \label{eq:additive_heat}
+\end{equation}
+Summing $\phi_1$ and $\phi_2$ half-cycle contributions yields each flying capacitor's exact full-cycle Joule dissipation:
+\begin{equation}
+  H_{\mathrm{cycle},k} = \frac{1}{2}\frac{\Delta q_k(\phi_1)^2}{C_k} + \frac{1}{2}\frac{\Delta q_k(\phi_2)^2}{C_k} = \frac{a_k^2 q_{\mathrm{out}}^2}{C_k} \ge 0.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Dickson Unit Vector vs.\ CW Cumulative Cascade; Lean Theorems 2--5]
+Applying two-phase node KCL strictly without energy postulates establishes:
+\begin{enumerate}
+  \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Dickson Parallel Pumping} (\code{m142\ub emergent\ub dickson\ub charge\ub multiplier\ub vector}, \code{m142\ub emergent\ub dc\ub transformer\ub input\ub charge\ub law}): Because each inter-stage switch connects top plate $+q_k$ directly to $+q_{k+1}$ while bottom plates connect in parallel to $\mathrm{CLK}_{A/B}$ (Fig.~\ref{fig:topologies}a), $\Delta q_{\mathrm{dis},k} + \Delta q_{\mathrm{chg},k+1}=0$ forces $a_k^{\mathrm{Dickson}} = 1$ for every stage $k \in \mathrm{Fin}\,N$. Input-rail KCL (input switch $q_{\mathrm{out}}$ plus $N$ bottom-plate clock drivers each supplying $-\Delta q_{\mathrm{dis},k} = q_{\mathrm{out}}$) yields
+  \begin{equation}
+    q_{\mathrm{in}} = (N+1)q_{\mathrm{out}}, \quad V_{\mathrm{out}} = (N+1)V_{\mathrm{in}} - q_{\mathrm{out}}\sum_{k=0}^{N-1}\frac{1}{C_k}.
+  \end{equation}
+  \item \textbf{Cockcroft-Walton Series Cascade} (\code{m142\ub emergent\ub cockcroft\ub walton\ub cascaded\ub charge\ub accumulation}, \code{m142\ub emergent\ub cw\ub loaded\ub voltage\ub droop\ub law}): Because series coupling joins top plate $+q_{c,k}$ and downstream bottom plate $-q_{c,k+1}$ at internal node $A_k$ (Fig.~\ref{fig:topologies}b), KCL forces $\Delta q_{c,k}(\phi_2) - \Delta q_{c,k+1}(\phi_2) + q_{\mathrm{out}} = 0$, yielding cumulative weights $(a_1,a_2,a_3) = (3,2,1)$ on the $N=3$ coupling column (and $(1,2,3,4,5,6)$ on the 6-cap half-wave cascade, or $a_j = j$ top-down for general $N$). Input KCL still gives $q_{\mathrm{in}} = (1+3)q_{\mathrm{out}} = 4q_{\mathrm{out}}$, while double voltage-and-charge accumulation yields
+  \begin{equation}
+    V_{\mathrm{out}}^{\mathrm{CW}} = 4V_{\mathrm{in}} - q_{\mathrm{out}}\!\left(\frac{3^2}{C_1} + \frac{2^2}{C_2} + \frac{1^2}{C_3}\right).
+    \label{eq:cw_droop}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Family II: Emergent SSL Impedance \& First-Law Balance}
+
+\begin{theorem}[Emergent $R_{\mathrm{SSL}}$ \& Cycle First-Law Power Identity; Lean Theorem 6]
+For any $(N+1)\times$ two-phase multiplier obeying the emergent KCL laws $I_{\mathrm{in}}=(N+1)I_{\mathrm{out}}$ and $(N+1)V_{\mathrm{in}}-V_{\mathrm{out}} = q_{\mathrm{out}}\sum_k a_k^2/C_k$ with $I_{\mathrm{out}}=f_{\mathrm{sw}}q_{\mathrm{out}}$ (\code{m142\ub emergent\ub ssl\ub output\ub impedance\ub from\ub joule\ub heat}), defining
+\begin{equation}
+  R_{\mathrm{SSL}} := \frac{1}{f_{\mathrm{sw}}}\sum_{k=0}^{n-1}\frac{a_k^2}{C_k} \ge 0
+  \label{eq:rssl}
+\end{equation}
+yields $\Delta V_{\mathrm{out}} = (N+1)V_{\mathrm{in}}-V_{\mathrm{out}} = R_{\mathrm{SSL}} I_{\mathrm{out}}$, exact First-Law cycle power conservation, and exact voltage-ratio efficiency:
+\begin{equation}
+  V_{\mathrm{in}}I_{\mathrm{in}} - V_{\mathrm{out}}I_{\mathrm{out}} = I_{\mathrm{out}}^2 R_{\mathrm{SSL}} = f_{\mathrm{sw}} H_{\mathrm{cycle}} \ge 0, \quad \eta = \frac{V_{\mathrm{out}}}{(N+1)V_{\mathrm{in}}}.
+\end{equation}
+\end{theorem}
+
+\subsection{Family III: Cubic-to-Linear Collapse \& Optimal Tapering}
+
+\begin{theorem}[Zero-\texttt{propext} Faulhaber Induction \& $O(N^3)\to O(N)$ Dominance; Lean Theorems 7--8]
+Constructive \texttt{Nat} induction using axiom-free structural arithmetic (\code{m142\ub faulhaber\ub sum\ub of\ub squares\ub constructive}) establishes $2\sum_{k=1}^N k = N(N+1)$ and $6\sum_{k=1}^N k^2 = N(N+1)(2N+1)$ over both \texttt{Nat} and \texttt{OrderedField F}. Consequently (\code{m142\ub cubic\ub cw\ub vs\ub linear\ub dickson\ub ssl\ub impedance\ub dominance}), at fixed stage capacitance $C_0$, $f_{\mathrm{sw}}C_0 R_{\mathrm{SSL}}^{\mathrm{CW}}(N) = N(N+1)(2N+1)/6$ grows \emph{cubically} whereas $f_{\mathrm{sw}}C_0 R_{\mathrm{SSL}}^{\mathrm{Dickson}}(N) = N$ grows \emph{linearly}. At equal total flying capacitance $C_{\mathrm{tot}}$ split uniformly ($C_k = C_{\mathrm{tot}}/N$, $N \ge 2$):
+\begin{equation}
+  \begin{aligned}
+    \frac{R_{\mathrm{SSL}}^{\mathrm{CW,unif}}(N)}{R_{\mathrm{SSL}}^{\mathrm{Dickson,unif}}(N)} &= \frac{(N+1)(2N+1)}{6} > 1 \\
+    &\Bigl(\text{at }N{=}3:\; \frac{42}{9} = \frac{14}{3} \approx 4.6667\times\Bigr).
+  \end{aligned}
+  \label{eq:cubic_ratio}
+\end{equation}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.05cm,
+    ymode=log,
+    xlabel={\scriptsize Number of Multiplier Stages $N$ (Unloaded Gain $= N+1$)},
+    ylabel={\scriptsize Normalized $f_{\mathrm{sw}} C_{\mathrm{tot}} R_{\mathrm{SSL}}(N)$},
+    xmin=0.7, xmax=10.3, ymin=0.8, ymax=5000,
+    xtick={1,2,3,4,5,6,7,8,9,10},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    \addplot[thick, crimson, mark=triangle*, mark size=2.2pt] coordinates {
+      (1,1) (2,10) (3,42) (4,120) (5,275) (6,546) (7,980) (8,1632) (9,2565) (10,3850)
+    };
+    \addlegendentry{Uniform CW: $\frac{N^2(N+1)(2N+1)}{6}$}
+
+    \addplot[thick, accent, mark=square*, mark size=2.0pt] coordinates {
+      (1,1) (2,9) (3,36) (4,100) (5,225) (6,441) (7,784) (8,1296) (9,2025) (10,3025)
+    };
+    \addlegendentry{Optimal Tapered CW: $\frac{N^2(N+1)^2}{4}$}
+
+    \addplot[very thick, tealacc, mark=*, mark size=2.0pt] coordinates {
+      (1,1) (2,4) (3,9) (4,16) (5,25) (6,36) (7,49) (8,64) (9,81) (10,100)
+    };
+    \addlegendentry{Dickson Floor: $N^2$ ($19.25\times$--$38.5\times$ at $N{=}10$)}
+
+    \draw[thick, primary, <->] (axis cs:3,9.8) -- (axis cs:3,34.5);
+    \node[font=\tiny\bfseries, primary, fill=white, inner sep=1pt, anchor=north west] at (axis cs:3.15,7.2) {$4.00\times$ Floor ($N{=}3$)};
+    \draw[thin, primary] (axis cs:3.18,7.2) -- (axis cs:3.03,16);
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Usage (Die-Area Scaling Law):} At fixed total chip capacitance $C_{\mathrm{tot}}$, a 10-stage NAND Flash pump ($1.8\text{\,V}\to 19.8\text{\,V}$) achieves $3850/100 = \mathbf{38.5\times}$ lower $R_{\mathrm{SSL}}$ with Dickson than uniform CW, and $\mathbf{30.25\times}$ lower than even Cauchy-Schwarz optimal CW.%
+  }%
+}
+\caption{Normalized equal-budget impedance factor $f_{\mathrm{sw}}C_{\mathrm{tot}}R_{\mathrm{SSL}}(N)$ for $N=1\dots 10$ stages (Theorems~8 and~10). At fixed stage cap $C_0$, divide by $N$ to obtain $O(N^3)$ vs.\ $O(N)$.}
+\label{fig:scaling}
+\end{figure}
+
+Can optimal non-uniform capacitor sizing rescue the Cockcroft-Walton ladder under a fixed total silicon/MLCC budget $C_{\mathrm{tot}} = \sum_{k=0}^{n-1} C_k$? Theorem~9 (\code{m142\ub lagrange\ub cauchy\ub schwarz\ub weighted\ub harmonic\ub identity}) avoids square roots completely by establishing the exact one-dimensional harmonic residual identity:
+\begin{equation}
+  C_{\mathrm{tot}}^2 \sum_{k=0}^{n-1}\frac{a_k^2}{C_k} - C_{\mathrm{tot}}\Bigl(\sum_{k=0}^{n-1} a_k\Bigr)^{\!2} = \sum_{k=0}^{n-1}\frac{(a_k C_{\mathrm{tot}} - C_k A_{\mathrm{tot}})^2}{C_k} \ge 0,
+  \label{eq:lagrange_res}
+\end{equation}
+where $A_{\mathrm{tot}} = \sum_{k=0}^{n-1} a_k$.
+
+\begin{theorem}[Cauchy-Schwarz Optimal Die-Area Tapering \& Topological Floor; Lean Theorem 10]
+For any positive charge-multiplier vector $a_k > 0$ and any positive capacitance allocation $C_k > 0$ satisfying $\sum_{k=0}^{m} C_k = C_{\mathrm{tot}}$ (\code{m142\ub cauchy\ub schwarz\ub optimal\ub capacitor\ub die\ub area\ub tapering}):
+\begin{equation}
+  \begin{aligned}
+    R_{\mathrm{SSL}}(f_{\mathrm{sw}},a,C) &\ge \frac{\bigl(\sum_{k=0}^{m} a_k\bigr)^2}{f_{\mathrm{sw}} C_{\mathrm{tot}}}, \\
+    \text{equality} &\iff \forall k,\; \frac{C_k}{C_{\mathrm{tot}}} = \frac{a_k}{\sum_{j=0}^{m} a_j}.
+  \end{aligned}
+  \label{eq:cs_tapering}
+\end{equation}
+On 3-stage CW ($a = (1,2,3)$, $A_{\mathrm{tot}}=6$), optimal $3:2:1$ tapering ($C = (\frac{3}{6},\frac{2}{6},\frac{1}{6})C_{\mathrm{tot}}$ bottom-to-top) reduces $f_{\mathrm{sw}}C_{\mathrm{tot}}R_{\mathrm{SSL}}$ from $3\times 14 = 42$ down to $6^2 = 36$ (an exact $42/36 = 7/6$ speedup, approaching $4/3$ as $N\to\infty$), yet remains bounded below by an irreducible \textbf{$4.000\times$ topological gap} relative to 3-stage Dickson ($3^2 = 9$, general gap $(N+1)^2/4$, Fig.~\ref{fig:scaling}):
+\begin{equation}
+  4\,R_{\mathrm{SSL}}^{\mathrm{Dickson,unif}}(3) = R_{\mathrm{SSL}}^{\mathrm{CW,opt}}(3) \le R_{\mathrm{SSL}}^{\mathrm{CW}}(C_1,C_2,C_3).
+\end{equation}
+\end{theorem}
+
+\subsection{Family IV: Fast-Switching Limit \& Two-Sided Envelope}
+
+When $f_{\mathrm{sw}}$ exceeds the internal RC relaxation rate $1/(R_{\mathrm{on}}C)$, incomplete charge sharing shifts dissipation from capacitor $\Delta V$ steps to switch conduction resistance $R_{\mathrm{on},j}$.
+
+\begin{theorem}[Constructive $R_{\mathrm{FSL}}$ \& $K$-Substep SSL-FSL Envelope; Lean Theorems 11--12]
+Let $M$ switches have resistances $R_{\mathrm{on},j}>0$, active duty ratios $D_j>0$, and packet weights $b_j$. In \code{m142\ub fsl\ub switch\ub resistance\ub limit\ub and\ub ssl\ub fsl\ub upper\ub bound}:
+\begin{enumerate}
+  \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item Any two-subinterval phase currents $(i_{1,j},i_{2,j})$ transferring $(D_j/2)(i_{1,j}+i_{2,j}) = b_j I_{\mathrm{out}}$ dissipate $P_{\mathrm{sw}} \ge I_{\mathrm{out}}^2 R_{\mathrm{FSL}}$ with
+  \begin{equation}
+    R_{\mathrm{FSL}} := \sum_{j=0}^{M-1}\frac{b_j^2 R_{\mathrm{on},j}}{D_j}, \qquad f_{\mathrm{corner}} := \frac{\sum_i a_i^2/C_i}{R_{\mathrm{FSL}}}.
+  \end{equation}
+  \item Modelling intra-phase RC settling via $K = k+1 \ge 1$ implicit backward-Euler Ohm+KCL substeps ($\alpha_K = [1 + 2R_{\mathrm{SSL}}/(K R_{\mathrm{FSL}})]^{-K}$) produces $R_{\mathrm{out}}^{(K)} = R_{\mathrm{SSL}}(1+\alpha_K)/(1-\alpha_K)$, which satisfies for \emph{every} $K \ge 1$ and all $R_{\mathrm{SSL}},R_{\mathrm{FSL}} > 0$:
+  \begin{equation}
+    \max(R_{\mathrm{SSL}}, R_{\mathrm{FSL}}) < R_{\mathrm{out}}^{(K)} \le R_{\mathrm{SSL}} + R_{\mathrm{FSL}}.
+    \label{eq:ssl_fsl_bounds}
+  \end{equation}
+\end{enumerate}
+Theorem~12 (\code{m142\ub rational\ub 4x\ub charge\ub pump\ub master\ub witness}) instantiates the exact rational Pack~32 hardware witness ($V_{\mathrm{in}}{=}5/2$\,V, $I_{\mathrm{out}}{=}1/2$\,mA, $f_{\mathrm{sw}}{=}100$\,kHz, $C_{\mathrm{tot}}{=}3/10\,\mu$F), certifying $V_{\mathrm{out}}^{\mathrm{Dick}}{=}197/20$\,V ($9.85$\,V), $V_{\mathrm{out}}^{\mathrm{CW,unif}}{=}93/10$\,V ($9.30$\,V), $V_{\mathrm{out}}^{\mathrm{CW,opt}}{=}47/5$\,V ($9.40$\,V), ratio $14/3$, speedup $7/6$, and floor $4\times$.
+\end{theorem}
+
+\section{Constructive Zero-Axiom Proof Architecture}
+\label{sec:lean}
+
+Module~142 (\code{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChargeFluxBraidNetworks.lean}, 2,736 module lines / 3,917 standalone lines) compiles under \texttt{lean -DwarningAsError=true} in Stock Lean~4.15.0 with \textbf{zero warnings} and \textbf{zero axioms} across all 12 public theorems (67 total theorems + 14 definitions). Three constructive proof techniques were crucial to eliminating classical and \texttt{Init}-stdlib axiom leakage:
+\begin{enumerate}
+  \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \emph{Zero-\texttt{propext} Structural \texttt{Nat} Arithmetic:} Standard Lean~4 \texttt{Nat.mul\_\allowbreak{}add} and \texttt{Nat.mul\_\allowbreak{}comm} lemmas invoke \texttt{simp} internally and pull in \texttt{propext}. We proved 12 private structural-recursion \texttt{Nat} ring lemmas (\code{m142\ub nat\ub *}) from \texttt{rfl} and \texttt{congrArg Nat.succ} alone, keeping Faulhaber's cubic formula $6\sum_{k=1}^N k^2 = N(N+1)(2N+1)$ 100\% axiom-free.
+  \item \emph{Trichotomy Uniqueness Without \texttt{Classical.choice}:} To prove the $\Rightarrow$ direction of Cauchy-Schwarz uniqueness~\eqref{eq:cs_tapering} when $\sum_k (a_k C_{\mathrm{tot}} - C_k A_{\mathrm{tot}})^2/C_k = 0$, we perform case analysis on \texttt{OrderedField.lt\_\allowbreak{}trichotomy} rather than proof by contradiction, deriving $0 < 0$ via \code{finSum\ub pos\ub of\ub pos\ub at} on both strict branches.
+  \item \emph{Transcendental-Free Cayley Envelope:} While continuous RC settling gives $R_{\mathrm{out}} = R_{\mathrm{SSL}}\coth(R_{\mathrm{SSL}}/R_{\mathrm{FSL}})$, we bound $R_{\mathrm{out}}^{(K)}$ over any \texttt{OrderedField F} for all $K \ge 1$ by combining Bernoulli's inequality $(1+u/K)^K \ge 1+u$ (giving $R_{\mathrm{out}}^{(K)} \le R_{\mathrm{SSL}}+R_{\mathrm{FSL}}$) with the exact polynomial identity $(1+s)(1-a)(1-b) - (1+a)(1+b)(1-s) = 2ab(a+b) \ge 0$ for $s=a+b<1$ (giving $R_{\mathrm{FSL}} < R_{\mathrm{out}}^{(K)}$).
+\end{enumerate}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Zero-Axiom Module~142 Theorem Audit (12 Public / 67 Total in Stock Lean~4.15.0) and \texttt{ngspice-39} Pack~32 (\texttt{4/4 PHYSICAL\_\allowbreak{}COTS}) Verification.}
+\label{tab:audit_spice}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xp{4.15cm}p{4.35cm}@{}}
+\toprule
+\textbf{Bench} & \textbf{Family} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
+\midrule
+\texttt{B142\_\allowbreak{}01} & I, II & \code{m142\ub emergent\ub two\ub phase\ub ...heat}, \code{m142\ub emergent\ub dickson\ub ...vector}, \code{m142\ub emergent\ub dc\ub transformer\ub ...law}, \code{m142\ub emergent\ub ssl\ub ...heat} & $V_0{=}10.0000$\,V, $V_L{=}9.8500$\,V, $I_{\mathrm{in}}{=}2.0000$\,mA & $V_0{=}9.9990$\,V, $V_L{=}9.8501$\,V, $I_{\mathrm{in}}{=}1.9989$\,mA ($5.72{\times}10^{-4}$) \\
+\texttt{B142\_\allowbreak{}02} & I, III & \code{m142\ub emergent\ub cockcroft\ub walton...}, \code{m142\ub emergent\ub cw\ub loaded...}, \code{m142\ub faulhaber...}, \code{m142\ub cubic\ub cw\ub vs\ub linear\ub dickson...} & $\Delta V_{\mathrm{CW}}{=}700.00$\,mV, $\Delta V_{\mathrm{Dick}}{=}150.00$\,mV, Ratio $14/3{=}4.6667$ & $700.26$\,mV vs.\ $149.92$\,mV, Ratio $4.6710$ ($9.18{\times}10^{-4}$) \\
+\texttt{B142\_\allowbreak{}03} & III & \code{m142\ub lagrange\ub cauchy\ub schwarz...}, \code{m142\ub cauchy\ub schwarz\ub optimal\ub ...tapering}, \code{m142\ub rational\ub 4x...witness} & $\Delta V_{3:2:1}{=}600.0$\,mV ${<}\,700.0$\,mV ${<}\,1133.3$\,mV; $7/6{=}1.1667$, Floor $4.000$ & $600.14{<}700.32{<}1133.47$\,mV; $1.1669$, Floor $4.0027$ ($6.62{\times}10^{-4}$) \\
+\texttt{B142\_\allowbreak{}04} & IV & \code{m142\ub fsl\ub switch\ub resistance\ub limit\ub and\ub ssl\ub fsl\ub upper\ub bound} ($25$\,kHz--$1.5$\,MHz, $R_{\mathrm{FSL}}{=}400\,\Omega$) & $\max(R_{\mathrm{SSL}},400) < R_{\mathrm{out}} \le R_{\mathrm{SSL}}+400\,\Omega$; $R_{\coth}{=}[6000,1502,525,408]\,\Omega$ & $R_{\mathrm{out}}{=}[6055.2, 1520.5, 537.4, 409.7]\,\Omega$ ($2.33{\times}10^{-2}$ vs.\ $\coth$) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left plot: 60:1 SSL-to-FSL Frequency Sweep (B142_04)
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.15cm, height=4.15cm,
+    xmode=log, ymode=log,
+    xlabel={\scriptsize Switching Frequency $f_{\mathrm{sw}}$ (kHz) [\texttt{B142\_\allowbreak{}04}, $C_{\mathrm{fly}}{=}20\text{\,nF}, R_{\mathrm{on}}{=}45\,\Omega$]},
+    ylabel={\scriptsize Output Impedance $R_{\mathrm{out}}(f_{\mathrm{sw}})$ ($\Omega$)},
+    xmin=18, xmax=2100, ymin=80, ymax=9500,
+    xtick={25,100,375,1500},
+    xticklabels={25,100,375 ($f_c$),1500},
+    ytick={100,400,1500,6000},
+    yticklabels={100,400,1500,6000},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (a) 60:1 SSL-to-FSL Impedance Transition \& Theorem~11 Envelope},
+    title style={yshift=-4pt},
+    legend style={font=\tiny, at={(0.98,0.97)}, anchor=north east, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    % R_SSL + R_FSL constructive upper bound
+    \addplot[thick, dashed, crimson, domain=20:1800, samples=60] {150000/x + 400};
+    \addlegendentry{Upper Bound $R_{\mathrm{SSL}}{+}R_{\mathrm{FSL}}$}
+
+    % Exact coth analytical curve
+    \addplot[thick, primary, domain=20:1800, samples=80] {(150000/x) * (exp(2*(150000/x)/400)+1)/(exp(2*(150000/x)/400)-1)};
+    \addlegendentry{Exact $R_{\mathrm{SSL}}\coth(R_{\mathrm{SSL}}/R_{\mathrm{FSL}})$}
+
+    % Pure SSL asymptote
+    \addplot[thick, dotted, tealacc, domain=20:1800, samples=40] {150000/x};
+    \addlegendentry{Pure $R_{\mathrm{SSL}} \propto 1/f_{\mathrm{sw}}$}
+
+    % Pure FSL floor
+    \addplot[thick, dashdotted, accent, domain=20:1800] {400};
+    \addlegendentry{FSL Floor $R_{\mathrm{FSL}} = 400\,\Omega$}
+
+    % Live ngspice-39 measurements
+    \addplot[only marks, mark=o, mark size=2.8pt, very thick, crimson] coordinates {
+      (25, 6055.2) (100, 1520.5) (375, 537.4) (1500, 409.7)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B142\_\allowbreak{}04})}
+  \end{axis}
+
+  % Right plot: Fixed 300 nF Die-Area Allocation & Droop Comparison (B142_03)
+  \begin{axis}[
+    at={(9.15cm,0cm)},
+    width=8.05cm, height=4.15cm,
+    ybar, bar width=16pt,
+    ylabel={\scriptsize Loaded Voltage Droop $\Delta V_{\mathrm{out}}$ (mV)},
+    ymin=0, ymax=1320,
+    enlarge x limits=0.20,
+    symbolic x coords={RevCW, UnifCW, OptCW, Dickson},
+    xtick=data,
+    xticklabels={Rev CW ($1{:}2{:}3$), Unif CW ($1{:}1{:}1$), Opt CW ($3{:}2{:}1$), Dickson ($1{:}1{:}1$)},
+    x tick label style={font=\tiny\bfseries, rotate=9, anchor=north east},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (b) Iso-Area ($C_{\mathrm{tot}}{=}300\text{\,nF}$) Droop Hierarchy (\texttt{B142\_\allowbreak{}03})},
+    title style={yshift=-4pt}
+  ]
+    \addplot[
+      fill=primary!78, draw=primary,
+      nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\,mV},
+      point meta=rawy,
+      every node near coord/.append style={font=\tiny\bfseries, above, color=primary}
+    ] coordinates {
+      (RevCW, 1133.5)
+      (UnifCW, 700.3)
+      (OptCW, 600.1)
+      (Dickson, 149.9)
+    };
+    \draw[thick, dashed, crimson] (axis cs:RevCW,600.1) -- (axis cs:Dickson,600.1);
+    \node[font=\tiny\bfseries, crimson, fill=white, inner sep=1pt, anchor=south] at (axis cs:Dickson,635) {CW CS Floor ($600\text{\,mV}$)};
+  \end{axis}
+
+  % Embedded Real-World Usage callout spanning both panels
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=16.45cm, inner sep=4.2pt, align=left, font=\scriptsize] at (7.80cm, -1.55cm) {%
+    \textbf{\color{primary}Real-World Usage (Clock-Frequency Budgeting \& Zero-Extra-Area MLCC Tapering):}
+    (a) Pushing $f_{\mathrm{sw}}$ past $3f_{\mathrm{corner}}$ ($1.5\text{\,MHz}$) yields diminishing returns ($409.7\,\Omega$ vs.\ $400\,\Omega$ $R_{\mathrm{FSL}}$ floor) while wasting $CV^2 f_{\mathrm{sw}}$ gate-drive power; optimal clock frequency sits near $1.5\text{--}2.5\,f_{\mathrm{corner}}$. (b) In HV Cockcroft-Walton multipliers where voltage ratings prohibit Dickson, reallocating the \emph{exact same} $300\text{\,nF}$ capacitor budget from uniform $(50,50,50)\text{\,nF/col}$ to Cauchy-Schwarz $(75,50,25)\text{\,nF/col}$ cuts droop by $14.3\%$ ($700.3\to 600.1\text{\,mV}$, $7/6$ speedup) at zero BOM cost.%
+  };
+\end{tikzpicture}
+\caption{Live \texttt{ngspice-39} \texttt{PHYSICAL\_\allowbreak{}COTS} verification of Module~142: (a) 60:1 frequency sweep (\texttt{B142\_\allowbreak{}04}) confirming Theorem~11's two-sided envelope $\max(R_{\mathrm{SSL}},R_{\mathrm{FSL}}) < R_{\mathrm{out}} \le R_{\mathrm{SSL}}+R_{\mathrm{FSL}}$; (b) iso-capacitance ($C_{\mathrm{tot}}=300\text{\,nF}$) droop comparison (\texttt{B142\_\allowbreak{}03}) across reversed $1{:}2{:}3$ CW, uniform $1{:}1{:}1$ CW, optimal $3{:}2{:}1$ CW, and parallel Dickson.}
+\label{fig:fsl_and_taper}
+\end{figure*}
+
+\section{SPICE Verification and Parasitic Stress Envelope}
+\label{sec:spice}
+
+Pack~32 implements four \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists (\texttt{B142\_\allowbreak{}01}--\texttt{B142\_\allowbreak{}04}, zero behavioral \texttt{B}-sources and zero \texttt{E/G/H/F} controlled sources, all $4/4$ \textbf{PASS} in $4.23\text{\,s}$ total runtime, Table~\ref{tab:audit_spice}). All netlists use non-overlapping two-phase CMOS switches ($500\text{\,ns}$ deadtime at $100\text{\,kHz}$ to prevent shoot-through), C0G flying capacitors ($C_{\mathrm{tot}}=300\text{\,nF}$), and CMOS half-bridge bottom-plate drivers powered directly from $V_{\mathrm{in}}=2.50\text{\,V}$ so \texttt{i(Vsup)} measures true physical total input current ($1.9989\text{\,mA}$ vs.\ $4I_{\mathrm{out}}=2.0000\text{\,mA}$).
+
+To establish honest hardware applicability boundaries, we executed an additional \texttt{ngspice-39} non-ideal stress suite (Table~\ref{tab:stress}) examining monolithic CMOS parasitic node capacitance $\alpha_{\mathrm{par}} = C_{\mathrm{par}}/C_{\mathrm{fly}} \in \{0\%,2\%,5\%,10\%\}$, $1\text{\,M}\Omega$ parallel stage leakage, and capacitor dielectric voltage stress:
+
+\begin{table}[!t]
+\centering
+\caption{Verified \texttt{ngspice-39} Non-Ideal Parasitic \& Dielectric Stress Comparison ($V_{\mathrm{in}}{=}2.50$\,V, $C_{\mathrm{tot}}{=}300$\,nF, $f_{\mathrm{sw}}{=}100$\,kHz, $I_{\mathrm{out}}{=}0.50$\,mA).}
+\label{tab:stress}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+\textbf{Topology / Stress} & \textbf{Physical Mechanism} & \textbf{Meas.\ $V_{\mathrm{out}}$} & \textbf{Max Cap $V$} \\
+\midrule
+Dickson ($\alpha_{\mathrm{par}}{=}0\%$) & Ideal COTS MLCC & $9.8501$\,V & $7.50$\,V ($N V_{\mathrm{in}}$) \\
+Dickson ($\alpha_{\mathrm{par}}{=}2\%$) & On-chip MIM/MOM cap & $9.6592$\,V & $7.35$\,V ($N V_{\mathrm{in}}$) \\
+Dickson ($\alpha_{\mathrm{par}}{=}5\%$) & Double-poly CMOS cap & $9.3918$\,V & $7.13$\,V ($N V_{\mathrm{in}}$) \\
+Dickson ($\alpha_{\mathrm{par}}{=}10\%$) & Unshielded MOS cap & $8.9912$\,V & $6.81$\,V ($N V_{\mathrm{in}}$) \\
+\midrule
+CW Unif ($R_{\mathrm{leak}}{=}\infty$) & Series $1{:}1{:}1$ ($6{\times}50$\,nF) & $9.2997$\,V & $\mathbf{2.50}$\,\textbf{V} ($1 V_{\mathrm{in}}$) \\
+CW Opt ($R_{\mathrm{leak}}{=}\infty$) & CS Taper $3{:}2{:}1$ ($300$\,nF) & $9.3999$\,V & $\mathbf{2.50}$\,\textbf{V} ($1 V_{\mathrm{in}}$) \\
+CW Unif ($1\text{\,M}\Omega$/cap) & HV board/diode leakage & $9.2827$\,V & $\mathbf{2.50}$\,\textbf{V} ($1 V_{\mathrm{in}}$) \\
+CW Opt ($1\text{\,M}\Omega$/cap) & CS Taper + $1\text{\,M}\Omega$ leak & $9.3836$\,V & $\mathbf{2.50}$\,\textbf{V} ($1 V_{\mathrm{in}}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Real-World Engineering Usage and Design Rules}
+\label{sec:apps}
+
+\textbf{1. Monolithic NAND Flash $V_{\mathrm{pp}}$ ($18\text{--}22\text{\,V}$) Generators (Dickson Regime).}
+3D NAND Flash programming and erase operations require $18\text{--}22\text{\,V}$ generated on-die from a $1.8\text{\,V}$ or $2.5\text{\,V}$ supply ($N = 8\text{--}11$ stages) where flying capacitors occupy $50\text{--}70\%$ of pump silicon area~\cite{dickson1976,pan2014}. Because $22\text{\,V}$ lies comfortably within back-end-of-line (BEOL) metal-oxide-metal (MOM/MIM) breakdown ratings with $\alpha_{\mathrm{par}} \approx 1\text{--}2\%$, Table~\ref{tab:stress} and Fig.~\ref{fig:scaling} confirm that parallel Dickson pumping shrinks required capacitor die area by $4.67\times$ at $N=3$ ($9.66\text{\,V}$ at $\alpha_{\mathrm{par}}{=}2\%$ vs.\ $9.30\text{\,V}$ ideal CW) and by $>30\times$ at $N=10$. If planar MOS capacitors with $\alpha_{\mathrm{par}} \ge 10\%$ are used without deep N-well shielding, capacitive-divider loss ($V_{\mathrm{out}} \to 8.99\text{\,V}$) erodes Dickson's unloaded gain $V_{\mathrm{in}}[1 + N/(1+\alpha_{\mathrm{par}})]$, making BEOL MOM/MIM mandatory for high-$N$ pumps.
+
+\textbf{2. High-Voltage X-Ray ($40\text{--}150\text{\,kV}$), Ion-Propulsion \& Piezo Multipliers (Tapered CW Regime).}
+Above ${\sim}2\text{\,kV}$, stored electrostatic volume scales as $\sum_k C_k V_{\mathrm{rated},k}^2$. A 10-stage $100\text{\,kV}$ Dickson pump would require its top flying capacitor to block $90\text{\,kV}$ ($81\times$ higher $C V^2$ volume than stage~1), making parallel bottom-plate clocking physically impractical. As Table~\ref{tab:stress} highlights, \emph{every} capacitor in the Cockcroft-Walton cascade blocks only $1\,V_{\mathrm{in}}$ ($2 V_{\mathrm{pk}}$ in AC half-wave) regardless of $N$, permitting identical low-voltage high-density ceramic capacitors throughout the stack. Applying Theorem~10's Cauchy-Schwarz tapering ($C_k \propto N+1-k$, realized in discrete HV hardware by paralleling $3, 2, 1$ identical MLCCs in lower stages) reduces SSL voltage droop by $7/6$ at $N=3$ (and up to $4/3 = 33.3\%$ for large $N$) with $<0.25\%$ ratio drift even under $1\text{\,M}\Omega$ stage leakage ($717.3/616.4 = 1.1638$ vs.\ $7/6 = 1.1667$).
+
+\textbf{3. Optimal Switching-Frequency Corner Rule.}
+Theorem~11 and Fig.~\ref{fig:fsl_and_taper}a show that operating at $f_{\mathrm{sw}} = f_{\mathrm{corner}} = (\sum_k a_k^2/C_k)/R_{\mathrm{FSL}}$ yields $R_{\mathrm{out}} \approx 1.31\,R_{\mathrm{FSL}}$ ($537.4\,\Omega$ vs.\ $400\,\Omega$), while increasing $f_{\mathrm{sw}}$ by $4\times$ to $1.5\text{\,MHz}$ reduces $R_{\mathrm{out}}$ by only $24\%$ ($409.7\,\Omega$) at $4\times$ higher dynamic switching loss. Setting $f_{\mathrm{sw}} \in [1.5, 2.5]\,f_{\mathrm{corner}}$ captures $>85\%$ of the FSL conductance plateau without excessive gate-drive dissipation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Module~142 establishes the complete switched-capacitor charge-multiplier conservation hierarchy strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (12 public / 67 total theorems, 0 axioms) and validates every closed-form law across four \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists and non-ideal hardware stress envelopes.
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.5pt}
+\bibitem{cockcroft1932}
+J.~D.~Cockcroft and E.~T.~S.~Walton, ``Experiments with high velocity positive ions.---(I) Further developments in the method of obtaining high velocity positive ions,'' \emph{Proc.\ Roy.\ Soc.\ London A}, vol.~136, no.~830, pp.~619--630, 1932.
+
+\bibitem{dickson1976}
+J.~F.~Dickson, ``On-chip high-voltage generation in MNOS integrated circuits using an improved voltage multiplier technique,'' \emph{IEEE J.\ Solid-State Circuits}, vol.~11, no.~3, pp.~374--378, 1976.
+
+\bibitem{brugler1971}
+J.~S.~Brugler, ``Theoretical performance of voltage multiplier circuits,'' \emph{IEEE J.\ Solid-State Circuits}, vol.~6, no.~3, pp.~132--135, 1971.
+
+\bibitem{makowski1995}
+M.~S.~Makowski and D.~Maksimovi\'c, ``Performance limits of switched-capacitor DC-DC converters,'' in \emph{Proc.\ IEEE PESC}, vol.~2, pp.~1215--1221, 1995.
+
+\bibitem{seeman2008}
+M.~D.~Seeman and S.~R.~Sanders, ``Analysis and optimization of switched-capacitor DC--DC converters,'' \emph{IEEE Trans.\ Power Electron.}, vol.~23, no.~2, pp.~841--851, 2008.
+
+\bibitem{pan2014}
+T.~Tanzawa, \emph{On-Chip High-Voltage Generator Design: Design Methodology for Charge Pumps}, 2nd~ed., Springer, 2016.
+
+\bibitem{ngspice39}
+P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

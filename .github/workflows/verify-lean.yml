@@ -66,7 +66,7 @@ jobs:
           bad_bin = [
               f for f in tracked
               if f.lower().endswith((".pdf", ".zip"))
-              or (f.lower().startswith("graphics/") and f.lower().endswith((".jpg", ".jpeg", ".png")))
+              or f.lower().endswith((".jpg", ".jpeg", ".png"))
           ]
           if bad_bin:
               for f in bad_bin[:30]:

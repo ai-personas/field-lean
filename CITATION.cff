@@ -128,22 +128,22 @@ abstract: >-
   closed arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type groups, 0
   zero-cross-edge prefixes, 0 pointer-ledger declarations; 17-rule CI guard + 11-gate
   semantic/hardware/continuum/physics/clone verifier auditing 218/218 law structures
-  with 0 findings; FieldLeanHardwareSpecs: 21,379 constants, 98,501 edges, 0 axioms) unifying all 192 modules (M01-M192), FieldLean.AlgebraStd
-  (SharedLemmas hub), the complete constructive continuum, calculus & multi-node
-  nonlinear MNA ODE tower (ConstructiveCalculus & ConstructiveMnaOde: FTC Parts I-II,
+  with 0 findings; FieldLeanHardwareSpecs: 21,379 constants, 98,501 edges, 0 axioms) unifying all 192 modules (M01-M192), FieldLean/Algebra/, the complete constructive continuum, calculus & multi-node
+  nonlinear MNA ODE tower (RiemannIntegralFTC & NonlinearMnaOde: FTC Parts I-II,
   Chasles additivity, trichotomy-free clamped-integral realLnPos, Bishop-Bridges Prop.
-  5.4 automatic derivative bounds, Banach-Picard implicit midpoint solver, charge-
-  controlled nonlinear-capacitance Itoh-Abe discrete-gradient energy balance, zero-
-  leakage g_min=0 / graph-Poincare / C^3 -> O(h^2) Taylor convergence), ring-polymorphic
+  5.4 automatic derivative bounds on non-degenerate compact intervals, Banach-Picard
+  implicit midpoint solver, charge-controlled nonlinear-capacitance Itoh-Abe discrete-
+  gradient energy balance, zero-leakage g_min=0 T^2-horizon & graph-Poincare linear-T
+  C^3 -> O(h^2) Taylor convergence), ring-polymorphic
   Setoid CW chain homotopy equivalence towers over m177_CommRingCore R (Int subdivided
   RP^2 torsion) & general-(n, E) Kirchhoff Matrix-Tree / two-tree effective-resistance
-  ratio theory (CwKirchhoffHodge), end-to-end HwGraphIr-to-UInt8 SKY130 positive-spacing
+  ratio theory (KirchhoffMatrixTreeHomology), end-to-end HwGraphIr-to-UInt8 SKY130 positive-spacing
   DRC, centered via-cut enclosure, tag-blind geometric LVS & PROPATTR/PROPVALUE + SREF
-  GDSII v6.0 silicon compiler (VerifiedFoundryGdsCompiler), full 40-instruction RV32I
+  GDSII v6.0 silicon compiler (Sky130GdsiiCompiler), full 40-instruction RV32I
   control-flow, EX/MEM-stage memory, binary-IMEM & alignment-trap-checked 5-stage
   forwarded pipeline with linear non-livelock progress & full-state drain equivalence
-  (VerifiedRv32iPipeline), coupled Bridges B01-B11, 3 shared IR bases + 15 physical
-  hardware specs (FieldLeanSpecs: 21,379 constants, 98,501 edges, 0 axioms), DiscoveredTheorems, and 22 deduplicated FieldLean.Emergent
+  (Rv32iFiveStagePipeline), cross-domain FieldLean/Synthesis/ bridges, 3 shared IR bases + 15 physical
+  hardware specs in FieldLean/Hardware/Specs/, and 23 deduplicated FieldLean/WeilJets/
   modules in a text-only zero-binary repository, complemented by ngspice COTS benchmark
   suites, a 22-axiom Python 3 discrete-gradient MNA simulator & GDSII/Gerber codec/
   verifier regression test suites (30 verification oracles, 531 tests), and 12

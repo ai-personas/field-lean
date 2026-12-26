@@ -2,7 +2,7 @@
 
 > **Lean 4.15.0 Module Source**: [`lean/modules/Module_174.lean`](../../lean/modules/Module_174.lean) (1,753 lines, **16 public + 25 private = 41 machine-verified theorems**, `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
 > **Standalone Zero-Axiom Monograph**: [`lean/m174_parametric_self_start_vs_closed_back_action_monograph.lean`](../../lean/m174_parametric_self_start_vs_closed_back_action_monograph.lean) (self-contained `Init`-only build)
-> **Companion Technical Report**: [`papers/06_latex_sources_and_directories/m174_parametric_self_start_vs_closed_back_action_technical_report.tex`](../../papers/06_latex_sources_and_directories/m174_parametric_self_start_vs_closed_back_action_technical_report.tex)
+> **Companion Technical Report**: [`papers/latex/circuits_parametric_self_start_vs_closed_back_action_technical_report.tex`](../../papers/latex/circuits_parametric_self_start_vs_closed_back_action_technical_report.tex)
 > **Hardware SPICE Pack 64 (`ngspice-39` + `DOP853`)**: `4/4 PASS` (`HYBRID_ANALOG` charge-conserving COTS bridge rectifier + coupled electromechanical back-action cross-verified to `1.69e-16` Hamiltonian monotonicity in `DOP853`)
 > **Date**: `2026-12-15`
 

@@ -1,0 +1,218 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Galois Refutation of Reichert \& Rational Richards (M168) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Galois Refutation of Reichert \& Rational Richards (M168) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large A Galois Element-Count Gap Refuting Reichert's Theorem over $\mathbb{Q}$ and Universal 12-Element $\sqrt{\cdot}$-Free Rational Richards Biquadratic Synthesis over Constructive Ordered Fields}\vspace{-4pt}}
+\author{\textbf{Ramesh Ganesan}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M168} (\texttt{Pack 58})\\
+\small 6{{,}}860 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 92 Zero-Axiom Theorems (12 Public + 80 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Reichert's 1969 theorem characterizes 5-element minimum-element passive biquadratic impedance realizations over $\mathbb{R}$, while classical Bott--Duffin synthesis relies on irrational real-part minima $\min_\omega \operatorname{Re}Z(j\omega) \notin \mathbb{Q}$. Module~\texttt{M168} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 6{{,}}860 lines, 92 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 80 private lemmas—the largest single module in \texttt{v173}) proves over constructive \texttt{OrderedField F} that the 6-element rational bridge impedance $Z_6(s) = \frac{11s^2+12s+9}{6s^2+9s+9}$ admits \textbf{zero 5-element passive realizations over $\mathbb{Q}$}, obstructed by constructive prime-descent irrationality proofs $p^2 \neq 5 q^2$ and $p^2 \neq 21 q^2$, while admitting exact 5-element realizations over $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$. Furthermore, we prove the universal Bézout--Sylvester minimization discriminant law and construct a $\sqrt{\cdot}$-free 12-element rational Richards synthesis ($\mu=3$) realizing $Z_*(s)=\frac{4s^2+s+3}{s^2+2s+2}$ and hitting its $\mathbb{Q}(\sqrt{106})$ minimum $88.046\,\Omega$ to $1.45\times 10^{-6}$. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 58}) pass (max error $1.05\times 10^{-4}$).
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+Passive transformerless biquadratic synthesis~\cite{BottDuffin1949,Reichert1969} is traditionally formulated over $\mathbb{R}$, implicitly assuming arbitrary algebraic square roots of component values are physically realizable. Module~\texttt{M168} introduces a zero-axiom bivariate polynomial kernel over \texttt{OrderedField F} to prove that restricting component values to $\mathbb{Q}$ creates a genuine Galois element-count gap: a 6-element rational bridge that collapses to 5 elements over $\mathbb{R}$ cannot be realized with 5 elements over $\mathbb{Q}$.
+
+Module~\texttt{M168} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 58} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 58})}{Discrete E24 precision resistors, film capacitors, and air-core/ferrite inductors forming 5-, 6-, and 12-element passive RLC bridges ($\approx\$5.50$--$\$9.50$ BOM; VNA/impedance-analyzer verifiable).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{Galois Obstruction of 5-Element Realizations over $\mathbb{Q}$}
+Consider the rational 6-element (\texttt{1L, 1C, 4R}) passive bridge impedance
+\begin{equation}
+  Z_6(s) = \frac{11s^2 + 12s + 9}{6s^2 + 9s + 9},
+\end{equation}
+which exhibits strict dual interior non-regularity dips $\operatorname{Re}Z_6(\tfrac{j}{2}) = \frac{197}{204} < 1 = Z_6(0)$ and $\operatorname{Re}Y_6(2j) = \frac{957}{1801} < \frac{6}{11} = Y_6(\infty)$ (\lid{m168\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate}).
+
+\begin{theorem}[Galois Refutation of Reichert over $\mathbb{Q}$ \& Rational Richards Synthesis]
+Exhaustive topology elimination proves:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Every regular biquadratic violates dual interior dip monotonicity (\lid{m168\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction}); diagonal-$L$ $K_4$ bridges force $Z(\infty) < Z(0)$ (\lid{m168\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction}).
+  \item Diagonal-$C$ $K_4$ bridges force $(5g_3 + 24)^2 = 36\cdot 21$ or $(361 g_3 - 120)^2 = 126^2 \cdot 5$ (\lid{m168\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction}), which have zero rational solutions by constructive prime descent $p^2 \neq 5q^2$ and $p^2 \neq 21q^2$ (\lid{m168\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation}), while admitting exact 5-element realizations in $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$.
+  \item For $Z_*(s) = \frac{4s^2+s+3}{s^2+2s+2}$, skew-symmetric Richards crossover regularization ($\mathcal{R}_Z \mathcal{R}_Y < 0$) yields an exact 12-element purely rational network at $\mu=3$ with McMillan degree $6\to 2$ cancellation (\lid{m168\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness}).
+\end{enumerate}
+\end{theorem}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth, height=4.2cm,
+  xlabel={Normalized Angular Frequency $\omega$},
+  ylabel={$\operatorname{Re} Z_6(j\omega)$ (scaled $\times 600\,\Omega$)},
+  xmin=0, xmax=3.5, ymin=560, ymax=1120,
+  grid=both, grid style={draw=bordergray!55},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize\bfseries},
+  legend style={font=\scriptsize, at={(0.97,0.08)}, anchor=south east, draw=bordergray, fill=white}
+]
+\addplot[thick, dashed, color=bordergray!90!black, domain=0:3.5, samples=2] {600};
+\addplot[very thick, color=accent, domain=0:3.5, samples=80]
+  {600 * (81 + (108 - 11*9 - 6*9 + 108)*x*x + 66*x^4) / (81 + (81 - 108)*x*x + 36*x^4) * 0 + 600 * ((9 - 11*x*x)*(9 - 6*x*x) + 108*x*x) / ((9 - 6*x*x)^2 + 81*x*x)};
+\addplot[only marks, mark=*, color=crimson, mark size=2pt] coordinates {(0.5, 579.41)};
+\legend{$Z_6(0)=600\,\Omega$, $\operatorname{Re}Z_6(j\omega)$ (\texttt{B168\_\allowbreak{}01}), Dip $579.41\,\Omega$}
+\end{axis}
+\end{tikzpicture}
+\caption{Interior non-regularity dip of the 6-element rational bridge $Z_6(s)$ (\texttt{B168\_\allowbreak{}01}): $\operatorname{Re}Z_6(j/2) = 579.41\,\Omega < 600\,\Omega = Z_6(0)$, forcing a Galois obstruction over $\mathbb{Q}$ against all 5-element realizations.}
+\label{fig:m168_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M168})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by namespace \lid{M168GaloisReichertRefutationRationalRichardsModule} inside \texttt{FieldLean/\allowbreak{}All.lean} (supported by 80 private constructive lemmas, totaling 92 theorems across 6{{,}}860 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_\allowbreak{}zero\_\allowbreak{}axiom\_\allowbreak{}print\_\allowbreak{}axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M168} (12/12 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m168\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}laplace\ub{}kcl} & From raw 5-node branch Ohm/reactance equations (R4 = 1/3 on (1,2), R1 = 1 on (2,3), L = 1 on (3,0), R2 = 1 on (2,4), R3 = 1 on (4,0), diagonal capacitor C = 1 on (3,4))... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m168\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}sinusoidal\ub{}phasor\ub{}kcl} & Over OrderedField F (using 2-tuple real phasors (re, im) in F x F, zero complex numbers), for ANY angular frequency w in F (including w = 0), raw sinusoidal branch equations and internal... & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m168\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate} & Derivative-free rational interior dip certificate over OrderedField F: - Z6(0) = 1 \textless{} 11/6 = Z6(inf) and at u1 = 1/4 (w1 = 1/2), Re\_\allowbreak\{\}Z6(1/4) = 197/204 \textless{} 1; - Y6(inf) = 6/11 \textless{} 1 = Y6(0) and... & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m168\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction} & 1. Every m168\_\allowbreak\{\}IsRegularBiquad biquadratic with positive coefficients satisfies at least one global endpoint lower bound across all u \textgreater{}= 0 (Z(0) \textless{}= Re\_\allowbreak\{\}Z(u), Z(inf) \textless{}= Re\_\allowbreak\{\}Z(u), Y(0) \textless{}= ... & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m168\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction} & For ANY positive element values g1, g2, g3, lv, cv \textgreater{} 0 in OrderedField F: 1. Raw node KCL of the 5-element diagonal-inductor K4 Wheatstone bridge (g1 on (1,3), C = cv on (3,0),... & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m168\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction} & 1. Raw nodal KCL of the 5-element diagonal-capacitor K4 Wheatstone bridge (g1 on (1,3), L = 1/lv on (3,0), g2 on (1,4), g3 on (4,0), C = cv on diagonal (3,4)) yields... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m168\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation} & 1. Constructive zero-axiom integer-pair non-square proofs: for all p, q : Nat with q != 0, p p != 5 (q q) and p p != 21 (q q); 2. For all signed integer pairs num : m168\_\allowbreak\{\}SInt... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m168\ub{}bezoutian\ub{}sylvester\ub{}minimization\ub{}discriminant\ub{}identity} & For ANY biquadratic Z : m168\_\allowbreak\{\}Biquad F over OrderedField F: 1. reNum(Z, u) - R reDenZ(Z, u) = c2(R)u\textasciicircum{}2 + c1(R)u + c0(R) with c2(R) = b2(a2 - Rb2), c1(R) = (a1b1 - (a2b0 + a0b2))... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m168\ub{}zstar\ub{}minimization\ub{}and\ub{}real\ub{}two\ub{}reactive\ub{}obstruction} & For Z(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2): 1. Strict positive-realness (16 reNum(Z, u) = (8u - 9)\textasciicircum{}2 + 15 \textgreater{} 0) with dual interior dips reZ(Z, 1) = 1/5 \textless{} 3/2 = Z(0) \textless{} 4 = Z*(inf) and... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m168\ub{}minimum\ub{}function\ub{}irrational\ub{}null\ub{}rational\ub{}synthesis} & For Z\_\allowbreak\{\}min(s) = (s\textasciicircum{}2 + s + 1)/(s\textasciicircum{}2 + s + 4): 1. Z\_\allowbreak\{\}min is strictly non-regular (not m168\_\allowbreak\{\}IsRegularBiquad m168\_\allowbreak\{\}Zmin) and its real-part numerator satisfies m168\_\allowbreak\{\}reNum m168\_\allowbreak\{\}Zmin u = sq (u - 2) \textgreater{}= ... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m168\ub{}richards\ub{}crossover\ub{}skew\ub{}symmetric\ub{}regularization} & 1. Universal (mu - s) Richards cancellation \& Bott-Duffin series KCL identity: for every biquadratic Z : m168\_\allowbreak\{\}Biquad F and mu, s : F, F\_\allowbreak\{\}mu := m168\_\allowbreak\{\}richardsBiquad Z mu satisfies (mu - s)... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m168\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness} & For Z*(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2) (which Theorem 9 proved lacks ANY Q-rational or R-real 2-reactive realization and has both Bott-Duffin series and shunt real-part minima in... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 58})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M168} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 58}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_\allowbreak{}results\_\allowbreak{}v173\_\allowbreak{}310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 58} (\texttt{M168}) 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B168\_\allowbreak\{\}01} & 6-Element Rational Reichert-Gap Bridge Z6 Dual Interior Non-Regularity Dips (Re Z \textless{}... & Z(0)=600.00, ReZ\_\allowbreak\{\}dip=579.41 Ohm, ReY\_\allowbreak\{\}dip=8.8562e-4 S,... & Z(0)=600.00, ReZ\_\allowbreak\{\}dip=579.41 Ohm, ReY\_\allowbreak\{\}dip=8.8562e-4 S,... & \texttt{6.091e-08} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B168\_\allowbreak\{\}02} & 5-Element Irrational Q(sqrt21) \& Q(sqrt5) K4 Bridges Realizing Z6 vs Rational 5-Element... & Q(sqrt21) \& Q(sqrt5) max |dZ|=0.000 Ohm (ReZ\_\allowbreak\{\}dip=579.41 Ohm); Rational... & |dZ\_\allowbreak\{\}sqrt21|=5.98e-10, |dZ\_\allowbreak\{\}sqrt5|=6.30e-10,... & \texttt{1.050e-12} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B168\_\allowbreak\{\}03} & 12-Element sqrt-Free Rational Richards Network (mu=3) Hitting Quadratic-Irrational Q(sqrt106)... & Z(0)=750, Z(inf)=2000, min ReZ=88.046 Ohm, min ReY=27.9231e-5 S & Z(0)=750.0, Z(inf)=2000.0, min ReZ=88.046 Ohm, min ReY=27.9231e-5 S & \texttt{1.450e-06} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B168\_\allowbreak\{\}04} & 12-Element Rational Richards McMillan Degree 6-to-2 Pole-Zero Cancellation \& 2nd-Order Step... & V(50,100,200,900us) = [0.7611, 0.3019, 0.4027, 0.7497] V & V = [0.7612, 0.3020, 0.4027, 0.7497] V & \texttt{1.046e-04} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M168} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M168} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{BottDuffin1949} R.~Bott and R.~J. Duffin, ``Impedance synthesis without use of transformers,'' \emph{J.\ Appl.\ Phys.}, vol.~20, no.~8, p.~816, 1949.
+\bibitem{Reichert1969} M.~Reichert, ``Die kanonischen nichtregul\"aren Br\"uckenschaltungen zur Realisierung biquadratischer Impedanzfunktionen,'' \emph{Arch.\ Elektr.\ \"Ubertrag.}, vol.~23, pp.~201--208, 1969.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

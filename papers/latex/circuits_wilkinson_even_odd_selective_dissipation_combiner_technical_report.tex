@@ -1,0 +1,520 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Emergent Reciprocal 3-Port Wilkinson Even/Odd Selective-Dissipation Theorem, Sqrt(2)-Free Asymmetric Rational Combiner Synthesis, and Single-PA Fault Isolation},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 146, v146)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.97}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Emergent Reciprocal 3-Port Wilkinson Even/Odd Selective-Dissipation Theorem, $\sqrt{2}$-Free Asymmetric Rational Combiner Synthesis, and Single-PA Fault Isolation\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 146 (\texttt{v146})\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} \texttt{PHYSICAL\_\allowbreak{}COTS} Hardware Stress Verification\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Classical derivations of the Wilkinson 3-port power divider/combiner rely simultaneously on complex Hilbert spaces, distributed $\lambda/4$ transmission-line wave equations, and irrational characteristic impedances $\sqrt{2}\,Z_0$ (or $\sqrt{k(1+k^2)}\,Z_0$ for unequal splits). Starting strictly bottom-up from raw capacitor, inductor, and resistor branch equations in real $(I,Q)$ 2-tuple phasors over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, 12 public and 72 total theorems, 2,735 module lines, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we establish five constructive theorem families: (i) emergent Boucherot quarter-wave impedance inversion ($Z_{\mathrm{in}} = Z_{\mathrm{arm}}^2/R_B$ with $-90^\circ$ quadrature lag and zero internal active dissipation) on a resonant lumped $C$--$L$--$C$ $\Pi$-section ($1/(\omega C_{\mathrm{arm}}) = \omega L_{\mathrm{arm}} = Z_{\mathrm{arm}}$); (ii) algebraic impossibility of simultaneous 3-port reflectionless matching ($S_{11}=S_{22}=S_{33}=0$) for any lossless reciprocal $3\times 3$ phasor junction over any \texttt{OrderedField F}, proved directly from wave-power conservation and Brahmagupta--Fibonacci; (iii) unconditional 3-node KCL uniqueness, emergent Tellegen active-power balance ($P_1+P_2+P_3 = \|V_2-V_3\|^2/R_{\mathrm{iso}}$), and exact Even/Odd orthogonal mode superposition explaining how selective Odd-mode dissipation achieves $S_{11}=S_{22}=S_{33}=S_{23}=S_{32}=0$ while keeping Port-1 transmit splitting $100\%$ lossless ($P_{\mathrm{iso}}=0$); (iv) $100\%$-efficient coherent dual-PA combining, zero-load-pulling single-PA failure survival ($50\%$ antenna delivery, $0$ reverse injection into the dead PA), and the exact half-angle phase-error loss law $P_{\mathrm{iso}} = P_{\mathrm{tot}}\sin^2(\Delta\phi/2)$; and (v) a universal $\sqrt{2}$-free rational $k^2{:}1$ asymmetric Wilkinson family over any \texttt{OrderedField F}. Four passive \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists (Pack~36, 4/4 \textbf{PASS}, $>89\text{\,dB}$ isolation, $|S_{11}|,|S_{22}| < 8\times 10^{-5}$) and a 500-trial RLC tolerance/DCR stress suite establish deployment rules for 5G solid-state PA combiners and phased-array feed networks.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Honest Scope}
+\label{sec:intro}
+
+Three-port RF and microwave power dividers/combiners face a fundamental structural tension discovered during early radar waveguide synthesis~\cite{mdp1948,pozar2011}: no passive, reciprocal, \emph{lossless} three-port network can be simultaneously impedance-matched at all three ports, nor can an equal-split lossless reciprocal divider isolate its two output ports without reflecting half of any reverse incident wave. Wilkinson's 1960 breakthrough~\cite{wilkinson1960} (generalized to unequal splits by Parad and Moynihan~\cite{parad1965} and to lumped $C$--$L$--$C$ $\Pi$-equivalents for monolithic microwave ICs and HF/VHF/IF combiners~\cite{boucherot1919,pozar2011}) resolved this obstruction by bridging the two output nodes with a floating resistor $R_{\mathrm{iso}}$. Under symmetric (even-mode) excitation, both ends of $R_{\mathrm{iso}}$ ride at identical complex potential ($V_2 = V_3$), rendering the dissipative bridge electromagnetically invisible ($P_{\mathrm{iso}} = 0$); under antisymmetric (odd-mode) excitation, $R_{\mathrm{iso}}$ absorbs the differential energy required to simultaneously match all three ports and cancel port-2-to-port-3 crosstalk.
+
+\textbf{Honest Mathematical Framing.}
+In classical microwave engineering over $\mathbb{C}$, the impossibility of a lossless reciprocal matched 3-port ($S^T = S$, $S^\dagger S = I_3$, $\mathrm{diag}(S) = 0$) and Even/Odd symmetry analysis of the symmetric Wilkinson divider are foundational textbook results~\cite{mdp1948,wilkinson1960,parad1965,pozar2011}. What Module~146 contributes is:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Zero-Axiom Constructive Formalization over Any \texttt{OrderedField F}:} Every theorem is proved in Stock Lean~4.15.0 (\texttt{Init}-only, zero custom axioms, zero \texttt{Classical.choice}, zero \texttt{propext}, zero \texttt{Quot.sound}) using real $(I,Q)$ 2-tuple phasors without assuming complex numbers, $\sqrt{2}$, trigonometric functions, or postulated energy-conservation/No-Go laws.
+  \item \emph{Bottom-Up KCL Uniqueness \& Selective Dissipation:} Rather than assuming scattering matrices exist a priori, we start from raw $C$--$L$--$C$ branch equations, prove unconditional 3-node KCL solution uniqueness via emergent Tellegen positivity, and derive both Even/Odd decomposition and closed-form asymmetric node voltages directly from raw nodal KCL.
+  \item \emph{Universal $\sqrt{2}$-Free Rational $k^2{:}1$ Synthesis:} By coordinating impedance transformation across the three ports, we construct an explicit 100\% rational 6-element parameter family for any rational amplitude ratio $k > 0$ ($k^2{:}1$ power split), eliminating both $\sqrt{2}$ (at $k=1$) and $\sqrt{1+k^2}$ (for $k \neq 1$).
+  \item \emph{Hardware Stress Envelope:} Four passive \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists (zero behavioral or controlled sources), inductor DCR perturbation laws, and 500-trial passive tolerance Monte Carlo quantify real bench operating margins.
+\end{enumerate}
+
+\textbf{Scope Boundary.}
+The closed-form algebraic identities hold exactly at the resonant center frequency $\omega_0 = 1/\sqrt{L_{\mathrm{arm}} C_{\mathrm{arm}}}$ of the single-stage lumped $C$--$L$--$C$ $\Pi$-arms. Section~\ref{sec:spice} quantifies the off-resonance fractional bandwidth ($21.02\%$ for simultaneous $20\text{\,dB}$ return loss and isolation; multi-section cascaded $\Pi$-stages are required for octave+ ultra-wideband operation) as well as parasitic winding DCR and COTS component tolerance limits.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  portbox/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, minimum width=1.42cm, minimum height=0.80cm, align=center},
+  piarm/.style={draw=tealacc, very thick, fill=tealacc!8, rounded corners=2pt, minimum width=2.55cm, minimum height=0.92cm, align=center},
+  isobox/.style={draw=crimson, very thick, fill=crimson!10, rounded corners=2pt, minimum width=1.18cm, minimum height=0.72cm, align=center}
+]
+  % Left panel: Lumped-Pi Wilkinson Topology (Symmetric & Rational k^2:1 Asymmetric)
+  \node[portbox] (P1) at (0, 0.15) {\textbf{Port 1}\\$(V_{s1}, R_1)$\\{\scriptsize Ant / TX}};
+  \node[piarm] (ARM2) at (2.95, 1.25) {\textbf{$\Pi$-Arm 2 ($Z_2$)}\\{\scriptsize $C_2$ -- $L_2$ -- $C_2$}\\{\scriptsize $I_{12}=\frac{jV_2}{Z_2},\; I_{21}=\frac{jV_1}{Z_2}$}};
+  \node[piarm] (ARM3) at (2.95, -0.95) {\textbf{$\Pi$-Arm 3 ($Z_3$)}\\{\scriptsize $C_3$ -- $L_3$ -- $C_3$}\\{\scriptsize $I_{13}=\frac{jV_3}{Z_3},\; I_{31}=\frac{jV_1}{Z_3}$}};
+  \node[isobox] (RISO) at (5.15, 0.15) {\textbf{$R_{\mathrm{iso}}$}\\{\scriptsize $R_2 + R_3$}\\{\scriptsize Odd Sink}};
+  \node[portbox] (P2) at (6.72, 1.25) {\textbf{Port 2}\\$(V_{s2}, R_2)$\\{\scriptsize PA 2 / Out 2}};
+  \node[portbox] (P3) at (6.72, -0.95) {\textbf{Port 3}\\$(V_{s3}, R_3)$\\{\scriptsize PA 3 / Out 3}};
+
+  % Node 1 junction
+  \coordinate (N1) at (1.12, 0.15);
+  \draw[thick, primary] (P1.east) -- (N1);
+  \draw[thick, primary] (N1) |- (ARM2.west);
+  \draw[thick, primary] (N1) |- (ARM3.west);
+  \fill[primary] (N1) circle (1.8pt);
+  \node[font=\scriptsize\bfseries, primary, above left] at (N1) {$V_1$};
+
+  % Nodes 2 and 3 junctions
+  \coordinate (N2) at (5.15, 1.25);
+  \coordinate (N3) at (5.15, -0.95);
+  \draw[thick, primary] (ARM2.east) -- (N2) -- (P2.west);
+  \draw[thick, primary] (ARM3.east) -- (N3) -- (P3.west);
+  \draw[very thick, crimson] (N2) -- (RISO.north);
+  \draw[very thick, crimson] (RISO.south) -- (N3);
+  \fill[primary] (N2) circle (1.8pt);
+  \fill[primary] (N3) circle (1.8pt);
+  \node[font=\scriptsize\bfseries, primary, above] at (N2) {$V_2$};
+  \node[font=\scriptsize\bfseries, primary, below] at (N3) {$V_3$};
+
+  % Parameter legend & Real-World Usage badge under schematic
+  \node[draw=primary!70, fill=primary!6, rounded corners=2pt, text width=8.05cm, inner sep=3.8pt, align=left, font=\scriptsize] at (3.36, -2.35) {%
+    \textbf{\color{primary}Rational $\sqrt{2}$-Free Syntheses ($f_0{=}3.1831\text{\,kHz}$ COTS Witnesses):}
+    (A)~$1{:}1$ Sym ($k{=}1$): $R_1{=}500\,\Omega$, $R_{2,3}{=}Z_{2,3}{=}1\text{\,k}\Omega$ ($50\text{\,mH}/50\text{\,nF}$), $R_{\mathrm{iso}}{=}2\text{\,k}\Omega$.
+    (B)~$4{:}1$ Asym ($k{=}2$): $R_1{=}200\,\Omega$, $R_2{=}1\text{\,k}\Omega$, $R_3{=}4\text{\,k}\Omega$, $Z_2{=}500\,\Omega$, $Z_3{=}2\text{\,k}\Omega$, $R_{\mathrm{iso}}{=}5\text{\,k}\Omega$. \textbf{5G PA Usage:} $0\text{\,W}$ bridge heat in-phase; $>80\text{\,dB}$ single-PA fault isolation.%
+  };
+
+  % Right panel: Broadband S-parameter frequency sweep around f0
+  \begin{axis}[
+    at={(9.05cm,-2.05cm)},
+    width=8.05cm, height=4.85cm,
+    xlabel={\scriptsize Normalized Frequency $f / f_0$ ($f_0 = 3.1831\text{\,kHz}$)},
+    ylabel={\scriptsize Magnitude (dB)},
+    xmin=0.70, xmax=1.30, ymin=-94, ymax=0,
+    xtick={0.7,0.8,0.9,1.0,1.1,1.2,1.3},
+    ytick={-90,-75,-60,-45,-30,-15,0},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.98,0.52)}, anchor=east, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    % |S21| insertion loss (~ -3.01 dB)
+    \addplot[very thick, tealacc] coordinates {
+      (0.70,-3.15) (0.80,-3.10) (0.85,-3.07) (0.90,-3.04) (0.95,-3.02)
+      (0.98,-3.01) (1.00,-3.01) (1.02,-3.01) (1.05,-3.02) (1.10,-3.07)
+      (1.15,-3.16) (1.20,-3.30) (1.30,-3.81)
+    };
+    \addlegendentry{$|S_{21}|$ ($-3.01\text{\,dB}$)}
+
+    % |S11| input return loss
+    \addplot[thick, primary] coordinates {
+      (0.70,-15.10) (0.80,-16.92) (0.85,-18.63) (0.90,-21.39) (0.95,-26.70)
+      (0.98,-34.24) (1.00,-84.44) (1.02,-33.72) (1.05,-25.40) (1.10,-18.81)
+      (1.15,-14.78) (1.20,-11.86) (1.30,-7.76)
+    };
+    \addlegendentry{$|S_{11}|$ ($-84.4\text{\,dB}$)}
+
+    % |S32| isolation notch
+    \addplot[thick, crimson, dashed] coordinates {
+      (0.70,-13.74) (0.80,-17.13) (0.85,-19.58) (0.90,-23.05) (0.95,-29.04)
+      (0.98,-36.99) (1.00,-89.34) (1.02,-37.00) (1.05,-29.05) (1.10,-23.08)
+      (1.15,-19.66) (1.20,-17.32) (1.30,-14.34)
+    };
+    \addlegendentry{$|S_{32}|$ ($-89.3\text{\,dB}$)}
+
+    % -20 dB bandwidth line
+    \addplot[dotted, accent, very thick, domain=0.70:1.30] {-20.0};
+    \node[font=\tiny\bfseries, accent, anchor=north west] at (axis cs:0.71,-21.5) {20\,dB BW: 21.0\%};
+  \end{axis}
+\end{tikzpicture}
+\caption{Lumped $C$--$L$--$C$ $\Pi$-inverter Wilkinson power divider/combiner architecture and \texttt{ngspice-39} broadband scattering response ($R_{\mathrm{dcr}}=60\text{\,m}\Omega$, $R_{\mathrm{esr}}=5\text{\,m}\Omega$). At resonance $f=f_0$, selective odd-mode absorption in $R_{\mathrm{iso}}$ yields simultaneous deep notches $|S_{11}|=-84.44\text{\,dB}$ and $|S_{22}|=|S_{32}|=-89.34\text{\,dB}$ while Even-mode transmit splitting remains lossless ($|S_{21}|=-3.011\text{\,dB}$, $P_{\mathrm{iso}}=3.2\times 10^{-33}\text{\,W}$).}
+\label{fig:schematic}
+\end{figure*}
+
+\section{Axiomatic Architecture and Theorem Families}
+\label{sec:theorems}
+
+All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} (compiled standalone as \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean}) over an arbitrary \texttt{OrderedField F} with zero external imports. Instead of postulating $\mathbb{C}$ or square roots, steady-state RMS sinusoidal phasors are represented as ordered pairs $u = (u_{\mathrm{re}}, u_{\mathrm{im}}) \in F \times F$ (\code{m146\ub Phasor F}) equipped with $+90^\circ$ rotation $j\,u = (-u_{\mathrm{im}}, u_{\mathrm{re}})$, phasor product, Euclidean squared amplitude $\|u\|^2 = u_{\mathrm{re}}^2 + u_{\mathrm{im}}^2$, and time-averaged active power $P(V,I) = \langle V, I \rangle = V_{\mathrm{re}} I_{\mathrm{re}} + V_{\mathrm{im}} I_{\mathrm{im}}$. At any port $p$ driven by a Thevenin RMS generator $(V_{sp}, R_p)$ with terminal voltage $V_p$ and inward port current $I_p = (V_{sp}-V_p)/R_p$, the available generator power is $P_{\mathrm{avail},p} = \|V_{sp}\|^2/(4 R_p)$ and the reflected voltage wave phasor is $V_{\mathrm{refl},p} = (V_p - R_p I_p)/2 = V_p - V_{sp}/2$, which vanishes if and only if $V_p = V_{sp}/2$.
+
+\subsection{Family I: Boucherot \texorpdfstring{$\Pi$}{Pi}-Inverter \& Lossless 3-Port No-Go}
+
+\begin{theorem}[Boucherot Quarter-Wave Lumped $\Pi$-Inverter; Lean Theorem 1]
+Let a lumped $C$--$L$--$C$ $\Pi$-section between nodes $A$ and $B$ operate at resonance $1/(\omega C_{\mathrm{arm}}) = \omega L_{\mathrm{arm}} = Z_{\mathrm{arm}} \neq 0$ with raw capacitor currents $I_{CA} = j V_A / Z_{\mathrm{arm}}$, $I_{CB} = j V_B / Z_{\mathrm{arm}}$, Faraday inductor drop $Z_{\mathrm{arm}}(j I_L) = V_A - V_B$, and local KCL $I_{AB} = I_{CA} + I_L$, $I_{BA} = I_{CB} - I_L$ (\code{m146\ub lumped\ub pi\ub arm\ub boucherot\ub quarter\ub wave\ub inverter}). Then the self-admittances cancel identically to yield pure transadmittance:
+\begin{equation}
+  I_{AB} = \frac{j V_B}{Z_{\mathrm{arm}}}, \quad I_{BA} = \frac{j V_A}{Z_{\mathrm{arm}}}, \quad \langle V_A, I_{AB}\rangle + \langle V_B, I_{BA}\rangle = 0.
+  \label{eq:boucherot}
+\end{equation}
+When terminal $B$ is closed into load $R_B \neq 0$ ($I_{BA} + V_B/R_B = 0$),
+\begin{equation}
+  V_B = -\frac{R_B}{Z_{\mathrm{arm}}}(j V_A), \qquad I_{AB} = \frac{R_B}{Z_{\mathrm{arm}}^2} V_A,
+\end{equation}
+realizing exact quarter-wave impedance inversion $Z_{\mathrm{in}} = Z_{\mathrm{arm}}^2 / R_B$ with $-90^\circ$ phase lag over any \texttt{OrderedField F}.
+\end{theorem}
+
+\begin{theorem}[Lossless Reciprocal 3-Port Match Impossibility; Lean Theorem 2]
+Let $S \in (F\times F)^{3\times 3}$ be any 3-port scattering operator $b = S a$ satisfying reciprocity ($S_{pq} = S_{qp}$) and zero internal wave dissipation ($\sum_{p=1}^3 \|b_p\|^2 = \sum_{p=1}^3 \|a_p\|^2$ for all incident $a$) over an arbitrary \texttt{OrderedField F} (\code{m146\ub lossless\ub reciprocal\ub three\ub port\ub simultaneous\ub match\ub impossibility}). Then:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item If $\|S_{21}\|^2 = 1/2$, then $\|S_{22}\|^2 + \|S_{23}\|^2 = 1/2$; hence output match $S_{22}=(0,0)$ forces $-3\text{\,dB}$ port-2-to-3 coupling $\|S_{23}\|^2 = 1/2$, while output isolation $S_{23}=(0,0)$ forces $\|S_{22}\|^2 = 1/2$.
+  \item Simultaneous three-port match ($S_{11} = S_{22} = S_{33} = (0,0)$) implies $\mathrm{False}$.
+\end{enumerate}
+\end{theorem}
+\noindent\textit{Constructive Proof Idea.} Evaluating wave-power conservation on the five basis excitations $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, $(1,1,0)$, and $(1,j,0)$ under $S_{11}=S_{22}=S_{33}=0$ yields $2\|S_{13}\|^2 = 1$, $2\|S_{23}\|^2 = 1$, and $\overline{S_{13}} S_{23} = (0,0)$. Applying the Brahmagupta--Fibonacci norm identity $\|\overline{S_{13}} S_{23}\|^2 = \|S_{13}\|^2 \|S_{23}\|^2$ gives $1 = (2\|S_{13}\|^2)(2\|S_{23}\|^2) = 4\cdot 0 = 0$, contradicting $0 < 1$ without a single square root or classical case split.
+
+\subsection{Family II: Nodal Uniqueness \& Even/Odd Selective Dissipation}
+
+Connect two lumped $\Pi$-inverters $(Z_2, Z_3)$ from Node~1 to Nodes~2 and~3, bridge Nodes~2 and~3 with floating resistor $R_{\mathrm{iso}}$, and attach port terminations $(V_{sp}, R_p)$ for $p\in\{1,2,3\}$ (Fig.~\ref{fig:schematic}). Raw nodal KCL (\code{m146\ub WilkinsonKCL}) reads:
+\begin{equation}
+  \begin{aligned}
+    \frac{V_1 - V_{s1}}{R_1} + \frac{j V_2}{Z_2} + \frac{j V_3}{Z_3} &= 0,\\
+    \frac{V_2 - V_{s2}}{R_2} + \frac{j V_1}{Z_2} + \frac{V_2 - V_3}{R_{\mathrm{iso}}} &= 0,\\
+    \frac{V_3 - V_{s3}}{R_3} + \frac{j V_1}{Z_3} + \frac{V_3 - V_2}{R_{\mathrm{iso}}} &= 0.
+  \end{aligned}
+  \label{eq:kcl}
+\end{equation}
+
+\begin{theorem}[Emergent Tellegen Balance \& Unconditional KCL Uniqueness; Lean Theorem 3]
+For \emph{any} $R_1, R_2, R_3, Z_2, Z_3, R_{\mathrm{iso}} > 0$ (\code{m146\ub wilkinson\ub nodal\ub kcl\ub uniqueness\ub and\ub tellegen\ub balance}):
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item Every KCL solution $V$ satisfies global active-power conservation $\sum_{p=1}^3 \langle V_p, (V_{sp}-V_p)/R_p\rangle = \|V_2 - V_3\|^2 / R_{\mathrm{iso}} \ge 0$, with $\langle V_p, I_p\rangle = (\|V_{sp}/2\|^2 - \|V_p - V_{sp}/2\|^2)/R_p$.
+  \item Any two solutions $V, V'$ of Eq.~\eqref{eq:kcl} under the same $V_s$ satisfy $V = V'$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Even/Odd Superposition, Zero-Loss Split \& Simultaneous Isolation; Lean Theorems 4--6]
+On the symmetric/impedance-transforming Wilkinson junction ($R_1=R_{\mathrm{in}}$, $R_2=R_3=R_{\mathrm{out}}$, $Z_2=Z_3=Z_{\mathrm{arm}}$, $R_{\mathrm{iso}}=2R_{\mathrm{out}}$ with $Z_{\mathrm{arm}}^2 = 2 R_{\mathrm{in}} R_{\mathrm{out}}$):
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Even/Odd Orthogonal Superposition} (\code{m146\ub wilkinson\ub even\ub odd\ub orthogonal\ub superposition}): Any excitation $(V_{s1}, V_{s2}, V_{s3})$ decomposes into Even mode $(V_{s1}, V_{se}, V_{se})$ ($V_{2e}=V_{3e}$, virtual open bridge) and Odd mode $(0, V_{so}, -V_{so})$ ($V_{1o}=(0,0)$ virtual ground, $V_{2o}=-V_{3o}=V_{so}/2$) where $V_{se,o} = (V_{s2}\pm V_{s3})/2$, with $V = V_e + V_o$ and $\|V_2\|^2+\|V_3\|^2 = 2\|V_{2e}\|^2 + 2\|V_{2o}\|^2$.
+  \item \textbf{Lossless Port-1 Split} (\code{m146\ub port1\ub split\ub zero\ub reflection\ub and\ub zero\ub bridge\ub dissipation}): Under $(V_{s1},0,0)$, $V_1 = V_{s1}/2$ ($S_{11}=0$), $V_2=V_3=-\frac{R_{\mathrm{out}}}{2Z_{\mathrm{arm}}}(jV_{s1})$, $P_{\mathrm{iso}}=0$, and $P_2 = P_3 = \frac{1}{2}P_{\mathrm{avail},1}$.
+  \item \textbf{Simultaneous Match \& Port 2--3 Isolation} (\code{m146\ub simultaneous\ub three\ub port\ub match\ub and\ub perfect\ub port23\ub isolation}): Under $(0,V_{s2},0)$, Even ($+V_{s2}/4$) and Odd ($+V_{s2}/4$ at Port~2, $-V_{s2}/4$ at Port~3) modes sum to $V_2 = V_{s2}/2$ ($S_{22}=0$) and cancel identically to $V_3 = (0,0)$ ($S_{32}=0$), while $P_{\mathrm{iso}} = P_1 = \frac{1}{2}P_{\mathrm{avail},2}$ (and symmetrically $S_{33}=S_{23}=0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Zero-Axiom Module~146 Theorem Audit (12 Public / 72 Total in Lean 4.15.0) and \texttt{ngspice-39} Pack~36 \texttt{PHYSICAL\_\allowbreak{}COTS} Verification.}
+\label{tab:audit_spice}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{4.85cm}@{}}
+\toprule
+\textbf{Bench} & \textbf{Family} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target ($20\text{\,V}_{\mathrm{pk}}$)} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
+\midrule
+\texttt{B146\_\allowbreak{}01} & I, II & \code{m146\ub lumped\ub pi\ub arm\ub boucherot...}, \code{m146\ub wilkinson\ub nodal\ub kcl\ub uniqueness...}, \code{m146\ub port1\ub split...} & $|S_{11}|{=}0$, $V_{2,3}{=}{-}j10\text{\,V}$, $P_{2,3}{=}50.00\text{\,mW}$, $P_{\mathrm{iso}}{=}0$ & $|S_{11}|{=}6.00{\times}10^{-5}$, $P_{2,3}{=}49.994\text{\,mW}$, $P_{\mathrm{iso}}{=}3.2{\times}10^{-33}\text{\,W}$ ($1.30{\times}10^{-4}$) \\
+\texttt{B146\_\allowbreak{}02} & I, II & \code{m146\ub lossless\ub reciprocal\ub three\ub port...}, \code{m146\ub wilkinson\ub even\ub odd...}, \code{m146\ub simultaneous\ub three\ub port\ub match...} & $|S_{22}|{=}|S_{32}|{=}0$ ($R_{\mathrm{iso}}{=}\infty \Rightarrow -6.02\text{\,dB}$), $P_1{=}P_{\mathrm{iso}}{=}25\text{\,mW}$ & $|S_{22}|{=}3.41{\times}10^{-5}$, $\mathrm{Iso}{=}89.34\text{\,dB}$ (open: $6.02\text{\,dB}$), $P_1{=}24.997\text{\,mW}$ ($1.30{\times}10^{-4}$) \\
+\texttt{B146\_\allowbreak{}03} & III & \code{m146\ub coherent\ub inphase\ub pa...}, \code{m146\ub single\ub pa\ub failure...}, \code{m146\ub phase\ub imbalance\ub combining\ub loss\ub law} & Coh: $100\text{\,mW}$; Fault: $25\text{\,mW}$, $\Delta V_2{=}0$; $3{:}4{:}5$: $64 / 36\text{\,mW}$ & Coh: $99.987\text{\,mW}$; Fault: $24.997\text{\,mW}$, drift $3.4{\times}10^{-5}$; $63.992/35.998\text{\,mW}$ ($1.30{\times}10^{-4}$) \\
+\texttt{B146\_\allowbreak{}04} & IV & \code{m146\ub general\ub asymmetric...}, \code{m146\ub sqrt2\ub free\ub asymmetric...}, \code{m146\ub rf\ub pa\ub combiner\ub rational\ub master\ub witness} & $4{:}1$ ($200/1\text{k}/4\text{k}\,\Omega$): $P_2{=}200\text{\,mW}$, $P_3{=}50\text{\,mW}$, $\mathrm{Iso}{\to}\infty$ & $|S_{11}|{=}7.90{\times}10^{-5}$, $\mathrm{Iso}{=}92.06\text{\,dB}$, $P_2/P_3{=}3.99994$, Comb $62.489\text{\,mW}$ ($1.74{\times}10^{-4}$) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Family III: Coherent PA Combining, Fault Isolation \& Phase Law}
+
+\begin{theorem}[Dual-PA Combining, Single-PA Fault Survival \& Phase-Imbalance Law; Lean Theorems 7--9]
+When two solid-state PAs drive Ports~2 and~3 into antenna load $R_{\mathrm{in}}$ at Port~1 ($V_{s1}=(0,0)$):
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero Cross-Load-Pulling \& Vector Partition} (\code{m146\ub phase\ub imbalance\ub combining\ub loss\ub law}): For \emph{arbitrary} $(V_{s2}, V_{s3})$, both PAs remain perfectly matched ($V_2 = V_{s2}/2$, $V_3 = V_{s3}/2$, $S_{22}=S_{33}=0$), and
+  \begin{equation}
+    P_{\mathrm{ant}} = \frac{\|V_{s2}+V_{s3}\|^2}{8 R_{\mathrm{out}}}, \quad
+    P_{\mathrm{iso}} = \frac{\|V_{s2}-V_{s3}\|^2}{8 R_{\mathrm{out}}},
+    \label{eq:vector_loss}
+  \end{equation}
+  with $P_{\mathrm{ant}} + P_{\mathrm{iso}} = P_{\mathrm{avail},2} + P_{\mathrm{avail},3}$. For equal-amplitude PAs with phase error $\Delta\phi$ parameterized algebraically by $c_h^2 + s_h^2 = 1$ ($V_{s2,3} = (c_h \pm j s_h)V_0$), $P_{\mathrm{ant}} = P_{\mathrm{tot}}\,c_h^2$ and $P_{\mathrm{iso}} = P_{\mathrm{tot}}\,s_h^2 = P_{\mathrm{tot}}\sin^2(\Delta\phi/2)$ (Fig.~\ref{fig:phase}).
+  \item \textbf{$100\%$ Coherent Combining} (\code{m146\ub coherent\ub inphase\ub pa\ub combining\ub hundred\ub percent\ub efficiency}): At $V_{s2}=V_{s3}=V_{\mathrm{pa}}$, $P_{\mathrm{iso}}=0$ and $P_{\mathrm{ant}} = 2 P_{\mathrm{avail,PA}}$.
+  \item \textbf{Single-PA Failure Graceful Survival} (\code{m146\ub single\ub pa\ub failure\ub graceful\ub isolation\ub and\ub half\ub power\ub survival}): If PA~3 fails ($V_{s3}=0$, passive termination $R_{\mathrm{out}}$), surviving PA~2 experiences \emph{zero} terminal voltage or current shift ($V_{2,\mathrm{fault}} = V_{2,\mathrm{healthy}} = V_{\mathrm{pa}}/2$), dead PA~3 receives zero reverse power ($V_{3,\mathrm{fault}}=0$), and the antenna continues receiving $P_{\mathrm{ant,fault}} = \frac{1}{2}P_{\mathrm{avail,PA2}} = \frac{1}{4}P_{\mathrm{ant,healthy}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.25cm,
+    xlabel={\scriptsize PA-to-PA Phase Imbalance $\Delta\phi$ (deg)},
+    ylabel={\scriptsize Normalized Power ($\%\text{ of }P_{\mathrm{tot}}$)},
+    xmin=0, xmax=180, ymin=-4, ymax=106,
+    xtick={0,30,60,73.74,90,120,150,180},
+    xticklabels={0,30,60,73.7,90,120,150,180},
+    ytick={0,25,36,50,64,75,100},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.98,0.52)}, anchor=east, fill=white, fill opacity=0.92, draw=bordergray}
+  ]
+    \addplot[very thick, primary, domain=0:180, samples=91] {100*(cos(x/2))^2};
+    \addlegendentry{Antenna $\cos^2(\Delta\phi/2)$}
+    \addplot[very thick, crimson, dashed, domain=0:180, samples=91] {100*(sin(x/2))^2};
+    \addlegendentry{Bridge $R_{\mathrm{iso}}$ $\sin^2(\Delta\phi/2)$}
+
+    % ngspice-39 B146_03 verified points: 0 deg and 73.74 deg (3:4:5 Pythagorean)
+    \addplot[only marks, accent, mark=o, mark size=2.9pt, very thick] coordinates {
+      (0, 99.987) (73.7398, 63.992)
+    };
+    \addlegendentry{\texttt{ngspice} (\texttt{B146\_\allowbreak{}03})}
+    \addplot[only marks, tealacc, mark=square, mark size=2.7pt, very thick] coordinates {
+      (0, 0.0) (73.7398, 35.998)
+    };
+
+    \node[font=\tiny\bfseries, primary, anchor=west] at (axis cs:5,76) {100\% Coherent};
+    \node[font=\tiny, crimson, anchor=north west] at (axis cs:68,31) {$(3{:}4{:}5)\to \frac{9}{25}P_{\mathrm{tot}}$};
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Usage (5G Macrocell PA Thermal \& Hot-Swap Sizing):} At nominal phase lock ($\Delta\phi{<}5^\circ$), $R_{\mathrm{iso}}$ dissipates $<0.2\%\,P_{\mathrm{tot}}$, but under single-PA failure or PLL unlock ($\Delta\phi{\to}180^\circ$) $R_{\mathrm{iso}}$ absorbs $0.5\,P_{\mathrm{PA}}$ to $P_{\mathrm{tot}}$ while keeping VSWR $=1.000$ on active GaN drains.%
+  }%
+}
+\caption{Exact dual-PA phase-imbalance power partition $P_{\mathrm{ant}}/P_{\mathrm{tot}} = \cos^2(\Delta\phi/2)$ and $P_{\mathrm{iso}}/P_{\mathrm{tot}} = \sin^2(\Delta\phi/2)$ overlaid with \texttt{ngspice-39} (\texttt{B146\_\allowbreak{}03}) hardware points at $\Delta\phi=0^\circ$ and the rational $3{:}4{:}5$ witness $\Delta\phi = 73.74^\circ$ ($c_h{=}4/5, s_h{=}3/5$).}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Family IV: \texorpdfstring{$\sqrt{2}$}{Sqrt(2)}-Free Asymmetric \texorpdfstring{$k^2{:}1$}{k2:1} Rational Synthesis}
+
+\begin{theorem}[Polynomial Asymmetric Matching \& $\sqrt{2}$-Free Rational $k^2{:}1$ Combiner; Lean Theorems 10--12]
+For any positive network $W = (R_1, R_2, R_3, Z_2, Z_3, R_{\mathrm{iso}})$ satisfying the purely polynomial matching laws
+\begin{equation}
+  R_{\mathrm{iso}} = R_2 + R_3, \quad R_2 Z_3 = R_3 Z_2, \quad R_3 Z_2^2 = R_1 R_2 (R_2 + R_3),
+  \label{eq:poly_match}
+\end{equation}
+the unique solution of Eq.~\eqref{eq:kcl} for arbitrary $V_s$ is (\code{m146\ub general\ub asymmetric\ub wilkinson\ub simultaneous\ub match\ub and\ub isolation}):
+\begin{equation}
+  \begin{aligned}
+    V_1 &= \frac{V_{s1}}{2} - \frac{R_1}{2}\,j\!\left(\frac{V_{s2}}{Z_2} + \frac{V_{s3}}{Z_3}\right),\\
+    V_2 &= \frac{V_{s2}}{2} - \frac{R_2}{2 Z_2}\,j V_{s1}, \qquad
+    V_3 = \frac{V_{s3}}{2} - \frac{R_3}{2 Z_3}\,j V_{s1}.
+  \end{aligned}
+  \label{eq:asym_sol}
+\end{equation}
+Given \emph{any} $R_{\mathrm{base}} > 0$ and \emph{any} rational split ratio $k > 0$ in any \texttt{OrderedField F} (\code{m146\ub sqrt2\ub free\ub asymmetric\ub power\ub ratio\ub wilkinson\ub synthesis}), the $100\%$ rational synthesis
+\begin{equation}
+  \begin{aligned}
+    R_1 &= R_{\mathrm{base}}, & R_2 &= (1+k^2)R_{\mathrm{base}},\\
+    R_3 &= k^2(1+k^2)R_{\mathrm{base}}, & R_{\mathrm{iso}} &= (1+k^2)^2 R_{\mathrm{base}},\\
+    Z_2 &= \tfrac{1+k^2}{k}R_{\mathrm{base}}, & Z_3 &= k(1+k^2)R_{\mathrm{base}}
+  \end{aligned}
+  \label{eq:rational_family}
+\end{equation}
+satisfies Eq.~\eqref{eq:poly_match} without square roots, achieves $S_{11}=S_{22}=S_{33}=S_{23}=S_{32}=0$, splits Port-1 transmit power losslessly in the exact ratio $P_2 = k^2 P_3$ ($P_2+P_3 = P_{\mathrm{avail},1}$, $P_{\mathrm{iso}}=0$), and combines unequal PAs ($P_{\mathrm{avail},2} = k^2 P_{\mathrm{avail},3}$ at $V_{s2}=V_{s3}=V_{\mathrm{pa}}$) with $100\%$ efficiency!
+\end{theorem}
+
+\begin{corollary}[Hardware Rational Master Witness; Lean Theorem 12]
+In \code{m146\ub rf\ub pa\ub combiner\ub rational\ub master\ub witness}, instantiating Eq.~\eqref{eq:rational_family} over any \texttt{OrderedField F} at $(k=1, R_{\mathrm{base}}=500\,\Omega)$ yields $(500, 1000, 1000, 1000, 1000, 2000)\,\Omega$ ($1{:}1$ combiner) and at $(k=2, R_{\mathrm{base}}=200\,\Omega)$ yields $(200, 1000, 4000, 500, 2000, 5000)\,\Omega$ ($4{:}1$ splitter/combiner), matching \texttt{B146\_\allowbreak{}01}--\texttt{B146\_\allowbreak{}04} verbatim.
+\end{corollary}
+
+\section{Constructive Zero-Axiom Proof Architecture}
+\label{sec:lean}
+
+Compiled with \texttt{lean -DwarningAsError=true} in Stock Lean~4.15.0, Module~146 comprises \textbf{72 total theorems} (12 public theorems + 60 private algebraic lemmas across 2,735 lines; 3,929 lines with the self-contained \texttt{OrderedField} preamble). Every public theorem prints \texttt{does not depend on any axioms} under \texttt{\#print axioms}, completely avoiding \texttt{simp}, \texttt{funext}, \texttt{by\_\allowbreak{}cases}, \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+
+Three algebraic engines make this possible:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Real $(I,Q)$ Brahmagupta--Fibonacci \& Parallelogram Engine:} Proving $\|u v\|^2 = \|u\|^2\|v\|^2$ and $\|u+v\|^2 + \|u-v\|^2 = 2(\|u\|^2+\|v\|^2)$ purely via distributive ring rewrites eliminates complex axioms in Theorem~2 (No-Go impossibility), Theorem~4 (Even/Odd Euclidean orthogonality), and Theorem~9 (phase-imbalance energy partition).
+  \item \emph{Reactive Cancel-and-Positivity Uniqueness Engine:} Subtracting two solutions of Eq.~\eqref{eq:kcl} yields a homogeneous KCL vector $D = V - V'$. Contracting $D$ against Eq.~\eqref{eq:kcl} cancels all reactive $\Pi$-arm inner products via $\langle u, jv/Z\rangle + \langle v, ju/Z\rangle = 0$, leaving $\sum_{p=1}^3 \|D_p\|^2/R_p + \|D_2-D_3\|^2/R_{\mathrm{iso}} = 0$, which forces $D = 0$ by ordered-field square positivity.
+  \item \emph{Unified Polynomial Matching Kernel:} Defining \code{m146\ub wilkinsonSol} via Eq.~\eqref{eq:asym_sol} without radicals allows a single KCL residual certificate (\code{m146\ub closed\ub form\ub satisfies\ub wilkinson\ub kcl}) to govern both the symmetric $R_{\mathrm{iso}}=2R_{\mathrm{out}}$ family ($Z_{\mathrm{arm}}^2 = 2R_{\mathrm{in}}R_{\mathrm{out}}$) and the general $k^2{:}1$ rational family Eq.~\eqref{eq:rational_family}.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left plot: Winding DCR Stress Sweep
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.1cm, height=4.25cm,
+    xmode=log,
+    xlabel={\scriptsize Inductor Winding Resistance $R_{\mathrm{dcr}}$ ($\Omega$, $Z_{\mathrm{arm}}=1\text{\,k}\Omega$)},
+    ylabel={\scriptsize Port Isolation / Return Loss (dB)},
+    xmin=0.045, xmax=20, ymin=30, ymax=96,
+    xtick={0.06,0.15,1.0,5.0,15.0},
+    xticklabels={0.06,0.15,1.0,5.0,15.0},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray},
+    title={\scriptsize\bfseries (a) Inductor Winding DCR Stress at $f_0$},
+    title style={yshift=-4pt}
+  ]
+    \addplot[thick, crimson, mark=*, mark size=2.2pt] coordinates {
+      (0.06, 89.34) (0.15, 81.47) (1.0, 65.05) (5.0, 51.13) (15.0, 41.70)
+    };
+    \addlegendentry{Isolation $-|S_{32}|$ (dB)}
+    \addplot[thick, primary, mark=square*, mark size=2.0pt] coordinates {
+      (0.06, 84.44) (0.15, 76.48) (1.0, 60.01) (5.0, 46.06) (15.0, 36.61)
+    };
+    \addlegendentry{Input RL $-|S_{11}|$ (dB)}
+    \addplot[dashed, tealacc, thick, domain=0.045:20] {40.0};
+    \node[font=\tiny\bfseries, tealacc, anchor=south west] at (axis cs:0.055,40.8) {40\,dB Carrier-Grade Floor};
+  \end{axis}
+
+  % Right plot: 500-Trial Passive RLC Component Tolerance Monte Carlo
+  \begin{axis}[
+    at={(9.3cm,0cm)},
+    width=8.1cm, height=4.25cm,
+    ybar, bar width=11pt,
+    ylabel={\scriptsize Worst-Case p05 Metric (dB)},
+    ymin=20, ymax=76,
+    enlarge x limits=0.16,
+    symbolic x coords={0.1\%, 0.5\%, 1.0\%, 2.0\%, 5.0\%},
+    xtick=data,
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray},
+    title={\scriptsize\bfseries (b) 500-Trial RLC Tolerance Monte Carlo (p05 Floor)},
+    title style={yshift=-4pt}
+  ]
+    \addplot[fill=crimson!78, draw=crimson] coordinates {
+      (0.1\%, 65.44) (0.5\%, 51.48) (1.0\%, 45.57) (2.0\%, 39.57) (5.0\%, 31.19)
+    };
+    \addlegendentry{p05 Isolation (dB)}
+    \addplot[fill=primary!78, draw=primary] coordinates {
+      (0.1\%, 62.26) (0.5\%, 48.04) (1.0\%, 42.10) (2.0\%, 36.36) (5.0\%, 28.02)
+    };
+    \addlegendentry{p05 Return Loss (dB)}
+  \end{axis}
+
+  % Embedded Real-World Usage callout spanning both panels
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=17.0cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.55cm, -1.52cm) {%
+    \textbf{\color{primary}Real-World Usage (Phased-Array Taylor/Chebyshev Feeds \& MMIC On-Chip Lumped-$\Pi$ Design Rules):}
+    (1)~In corporate 5G phased-array feed networks requiring rational unequal power tapers ($k^2{:}1 = 4{:}1$ or $9{:}4$ for sidelobe suppression), Eq.~\eqref{eq:rational_family} synthesizes exact rational arm reactances without $\sqrt{1+k^2}$ rounding error (\texttt{B146\_\allowbreak{}04}: $P_2/P_3 = 3.99994$, $92.06\text{\,dB}$ isolation).
+    (2)~On-chip spiral inductors ($Q = Z_{\mathrm{arm}}/R_{\mathrm{dcr}} \approx 67$ at $R_{\mathrm{dcr}}/Z_{\mathrm{arm}} = 1.5\%$) still sustain $41.7\text{\,dB}$ PA-to-PA isolation with only $0.13\text{\,dB}$ excess insertion loss, while $\pm 1\%$ COTS passives guarantee $>45.5\text{\,dB}$ p05 isolation without factory tuning.%
+  };
+\end{tikzpicture}
+\caption{Non-ideal operating envelope of the lumped-$\Pi$ Wilkinson combiner: (a) logarithmic degradation of isolation and input return loss across $250{:}1$ inductor winding DCR ($0.06\,\Omega$ to $15\,\Omega$); (b) 5th-percentile worst-case isolation and return loss across 500 uniform RLC tolerance Monte Carlo trials.}
+\label{fig:stress}
+\end{figure*}
+
+\section{SPICE Verification and Non-Ideal Stress Analysis}
+\label{sec:spice}
+
+Pack~36 (\texttt{B146\_\allowbreak{}01}--\texttt{B146\_\allowbreak{}04}, Table~\ref{tab:audit_spice}, all 4/4 \textbf{PASS}) validates every theorem in \texttt{ngspice-39} using 100\% passive \texttt{R, L, C} and independent \texttt{V} sources (zero \texttt{B}-sources and zero \texttt{E/G/H/F} controlled elements) at $\omega_0 = 20{,}000\text{\,rad/s}$ ($f_0 = 3183.0989\text{\,Hz}$) with realistic RM14 gapped ferrite pot-core inductor winding resistance $R_{\mathrm{dcr}} = 60\text{\,m}\Omega$ ($L_{\mathrm{arm}} = 50\text{\,mH}$, $Z_{\mathrm{arm}} = 1000\,\Omega$) and polypropylene film capacitor ESR $R_{\mathrm{esr}} = 5\text{\,m}\Omega$ ($C_{\mathrm{arm}} = 50\text{\,nF}$), alongside compact drum-core witnesses ($R_{\mathrm{dcr}} = 0.15\,\Omega$).
+
+\textbf{Quadrature DCR Reflection Insight \& Stress Suite.}
+A naive resistive perturbation estimates $|S_{11}| \approx R_{\mathrm{dcr}}/(2 Z_{\mathrm{arm}})$. Full complex $\Pi$-arm admittance expansion reveals an additional quadrature susceptance shift $\Delta B_{\mathrm{in}} \approx +j R_{\mathrm{dcr}}/Z_{\mathrm{arm}}^2$ that doubles input reflection to $|S_{11}| \approx R_{\mathrm{dcr}}/Z_{\mathrm{arm}}$ ($6.00\times 10^{-5} = -84.44\text{\,dB}$ at $R_{\mathrm{dcr}}=0.06\,\Omega$, and $1.50\times 10^{-4} = -76.48\text{\,dB}$ at $R_{\mathrm{dcr}}=0.15\,\Omega$), while Port-2 return loss and Port-2-to-3 isolation remain $5\text{\,dB}$ deeper ($-89.34\text{\,dB}$ and $-81.47\text{\,dB}$, respectively). Table~\ref{tab:stress} and Fig.~\ref{fig:stress} summarize our complete bandwidth, DCR, and 500-trial passive RLC tolerance Monte Carlo stress audit.
+
+\begin{table}[!t]
+\centering
+\caption{Verified Non-Ideal Hardware Stress Suite on the $500/1000/1000\,\Omega$ Lumped-$\Pi$ Wilkinson Combiner ($L{=}50\text{\,mH}$, $C{=}50\text{\,nF}$, $R_{\mathrm{iso}}{=}2\text{\,k}\Omega$).}
+\label{tab:stress}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{Stress Axis} & \textbf{Operating Condition} & \textbf{Measured Metric} \\
+\midrule
+Bandwidth & $|S_{11}|,|S_{22}|,|S_{32}| \le -20\text{\,dB}$ ($[0.878, 1.088]f_0$) & $21.02\%$ FBW \\
+Bandwidth & $|S_{11}|,|S_{22}|,|S_{32}| \le -30\text{\,dB}$ ($[0.967, 1.030]f_0$) & $6.34\%$ FBW \\
+\midrule
+Winding DCR & $R_{\mathrm{dcr}} = 0.06\,\Omega$ ($0.006\%\,Z_{\mathrm{arm}}$, RM14 core) & $89.34\text{\,dB}$ Iso, $0.0006\text{\,dB}$ IL \\
+Winding DCR & $R_{\mathrm{dcr}} = 0.15\,\Omega$ ($0.015\%\,Z_{\mathrm{arm}}$, drum core) & $81.47\text{\,dB}$ Iso, $0.0013\text{\,dB}$ IL \\
+Winding DCR & $R_{\mathrm{dcr}} = 1.00\,\Omega$ ($0.10\%\,Z_{\mathrm{arm}}$, bobbin) & $65.05\text{\,dB}$ Iso, $0.0087\text{\,dB}$ IL \\
+Winding DCR & $R_{\mathrm{dcr}} = 15.0\,\Omega$ ($1.50\%\,Z_{\mathrm{arm}}$, chip $Q{\approx}67$) & $41.70\text{\,dB}$ Iso, $0.129\text{\,dB}$ IL \\
+\midrule
+RLC Tol (500 MC) & $\pm 0.1\%$ precision trim at $f_0$ & $65.4\text{\,dB}$ p05 Iso ($62.3\text{\,dB}$ RL) \\
+RLC Tol (500 MC) & $\pm 1.0\%$ COTS metal-film / MKP at $f_0$ & $45.6\text{\,dB}$ p05 Iso ($42.1\text{\,dB}$ RL) \\
+RLC Tol (500 MC) & $\pm 5.0\%$ commodity SMD LC at $f_0$ & $31.2\text{\,dB}$ p05 Iso ($28.0\text{\,dB}$ RL) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Engineering Design Rules and Applications}
+\label{sec:apps}
+
+\textbf{1. 5G Base-Station Solid-State GaN/LDMOS PA Combining \& Graceful Fault Survival.}
+High-power sub-6\,GHz macrocell transmitters combine parallel GaN HEMT stages to reach $80\text{--}320\text{\,W}$ average RF output. Without isolation (Theorem~2), if one transistor fails open or short, active load-pulling swings the drain impedance seen by the surviving PA by $2{:}1$--$\infty$, triggering gate-drain breakdown cascades. Theorem~8 and \texttt{B146\_\allowbreak{}03} prove that Wilkinson's odd-mode resistor $R_{\mathrm{iso}}$ clamps the surviving PA's terminal drift to $3.41\times 10^{-5}$ ($<0.004\%$) while delivering $50\%$ of the surviving PA's power safely to the antenna and blocking reverse RF injection into the faulted stage ($58\text{\,pW}$, $89.3\text{\,dB}$ isolation). Designers must thermally rate $R_{\mathrm{iso}}$ to at least $50\%$ of single-PA rated CW power for fault survival (or $100\%$ of $P_{\mathrm{tot}}$ if $180^\circ$ PLL phase unlock can persist prior to shutdown, Fig.~\ref{fig:phase}).
+
+\textbf{2. $\sqrt{2}$-Free Impedance-Transforming \& Unequal Phased-Array Feeds.}
+Standard $50\,\Omega$ Wilkinson dividers require $70.7107\,\Omega$ arms, whereas high-power transistor drains naturally operate at lower impedances ($5\text{--}25\,\Omega$) than $50\,\Omega$ antenna feeders. Setting $R_1 = 25\,\Omega, R_{2,3} = 50\,\Omega$ ($k=1, R_{\mathrm{base}}=25\,\Omega$ in Eq.~\eqref{eq:rational_family}) makes $Z_{\mathrm{arm}} = 50\,\Omega$ and $R_{\mathrm{iso}} = 100\,\Omega$---performing $2{:}1$ impedance transformation and $2$-way power combining simultaneously with $100\%$ integer impedances. For phased-array Taylor/Chebyshev amplitude tapers, setting rational $k = p/q$ in Eq.~\eqref{eq:rational_family} yields exact rational arm reactances $Z_2, Z_3$ and bridge resistance $R_{\mathrm{iso}}$ (\texttt{B146\_\allowbreak{}04}) without irrational $\sqrt{1+k^2}$ truncation.
+
+\textbf{3. Component Q \& Tolerance Selection Rules.}
+Table~\ref{tab:stress} shows that maintaining $>40\text{\,dB}$ PA-to-PA isolation and $<0.15\text{\,dB}$ excess insertion loss requires inductor $Q = Z_{\mathrm{arm}}/R_{\mathrm{dcr}} \ge 65$ and $\pm 1\%$ COTS passive tolerances ($45.6\text{\,dB}$ p05 isolation), while $\pm 5\%$ SMD passives suffice for standard $>28\text{\,dB}$ isolation specifications across a $21\%$ fractional bandwidth.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Module~146 establishes the reciprocal 3-port lossless match impossibility, lumped-$\Pi$ Wilkinson Even/Odd selective dissipation, zero-load-pulling single-PA fault survival, $\sin^2(\Delta\phi/2)$ phase-imbalance loss, and $\sqrt{2}$-free rational $k^2{:}1$ asymmetric combiner synthesis on a 100\% constructive, zero-axiom Lean~4.15.0 foundation (12 public / 72 total theorems, 0 axioms), backed by 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} hardware benchmarks.
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.5pt}
+\bibitem{wilkinson1960}
+E.~J.~Wilkinson, ``An $N$-way hybrid power divider,'' \emph{IRE Trans.\ Microw.\ Theory Tech.}, vol.~8, no.~1, pp.~116--118, Jan.\ 1960.
+
+\bibitem{parad1965}
+L.~I.~Parad and R.~L.~Moynihan, ``Split-tee power divider,'' \emph{IEEE Trans.\ Microw.\ Theory Tech.}, vol.~13, no.~1, pp.~91--95, Jan.\ 1965.
+
+\bibitem{mdp1948}
+C.~G.~Montgomery, R.~H.~Dicke, and E.~M.~Purcell, \emph{Principles of Microwave Circuits} (MIT Rad.\ Lab.\ Series, vol.~8), McGraw-Hill, 1948.
+
+\bibitem{boucherot1919}
+P.~Boucherot, ``Syst\`emes de distribution \`a intensit\'e constante obtenus au moyen de capacit\'es et de self-inductances,'' \emph{Rev.\ G\'en.\ \'Electr.}, vol.~5, pp.~203--211, 1919.
+
+\bibitem{pozar2011}
+D.~M.~Pozar, \emph{Microwave Engineering}, 4th~ed., Wiley, 2011, ch.~7.
+
+\bibitem{ngspice39}
+P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

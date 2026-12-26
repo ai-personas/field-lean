@@ -1,0 +1,420 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Emergent Non-Equilibrium Kinetic Proofreading Circuit Theorem: Equilibrium Wegscheider Selectivity Ceiling versus Active-Reset Quadratic Error Collapse},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 150, Pack 40)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.97}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Emergent Non-Equilibrium Kinetic Proofreading Circuit Theorem: Equilibrium Wegscheider Selectivity Ceiling versus Active-Reset Quadratic Error Collapse ($\gamma \to \gamma^2 \to \gamma^n$)\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 150 (\texttt{Pack 40})\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& Zero-\texttt{B}-Source \texttt{PHYSICAL\_\allowbreak{}COTS}/\texttt{HYBRID\_\allowbreak{}ANALOG} \texttt{ngspice-39} Verification\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Passive physical sensors, biomolecular receptors, and analog pulse discriminators that distinguish a cognate ``Right'' signal ($R$) from a competing ``Wrong'' interferent ($W$) strictly via unbinding rate constants $0 < k_{\mathrm{off},R} < k_{\mathrm{off},W}$ face an equilibrium Boltzmann selectivity barrier $\gamma \coloneqq k_{\mathrm{off},R}/k_{\mathrm{off},W} \in (0,1)$. Starting strictly bottom-up from raw 2-node and $n$-node linear Kirchhoff flux balance ($0 \leftrightarrow 1 \leftrightarrow 2 \leftrightarrow 0$ plus readout $k_{\mathrm{cat}}$) over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, 12 public and 30 total theorems, 42 \texttt{m150\_\allowbreak{}}-prefixed declarations, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we derive the exact circuit-theoretic dichotomy between reciprocal equilibrium ceilings and driven irreversible proofreading cascades. First, any single-stage readout satisfies $\mathrm{err}_1 = (k_{\mathrm{off},R}+k_{\mathrm{cat}})/(k_{\mathrm{off},W}+k_{\mathrm{cat}}) > \gamma$ whenever $k_{\mathrm{cat}} > 0$, and any 2-stage passive triangle obeying Wegscheider cycle balance ($k_{1,\mathrm{on}}k_{2,\mathrm{fwd}}g_{\mathrm{off}} = k_{1,\mathrm{off}}k_{2,\mathrm{rev}}g_{\mathrm{on}}$) at $k_{\mathrm{cat}}=0$ exhibits identically zero cyclic vortex current ($J_{\mathrm{cycle}}=0$) and error trapped at $p_{2,W}/p_{2,R} = \gamma$ regardless of internal barrier height. Second, breaking detailed balance via unidirectional reset ($g_{\mathrm{on}}=0$) factorizes the 2-stage error into $\mathrm{err}_2 = \mathrm{err}_1(k_{2,\mathrm{fwd}})\cdot\mathrm{err}_1(k_{\mathrm{cat}}) > \gamma^2$, shattering the $\gamma$ ceiling ($\mathrm{err}_2 < \gamma$) if and only if $k_{2,\mathrm{fwd}}k_{\mathrm{cat}} < (\gamma K_W)G_W$---and achieving $\gamma^2 < \mathrm{err}_2 < \gamma$ even when the internal transition $1\leftrightarrow 2$ remains reversible ($k_{2,\mathrm{rev}} \ge 0$). Third, we prove constructively that any sub-Boltzmann error ($\mathrm{err}_2 < \gamma$) forces non-zero cyclic vortex circulation ($J_{\mathrm{cycle}} \ne 0$) and strictly positive Second-Law dissipation power $P_{\mathrm{diss}} = \mathcal{A}_{\mathrm{cycle}} J_{\mathrm{cycle}} = \mathcal{A}_{\mathrm{cycle}}^2 p_0 / D > 0$, establish strict Speed--Accuracy Pareto monotonicity, prove exponential $\gamma^n$ error collapse across $n$-stage cascades by \texttt{Nat} induction, and confirm unit selectivity ($\mathrm{err}=1$) under symmetric barriers ($\gamma=1$). Four zero-\texttt{B}-source \texttt{ngspice-39} circuits (\texttt{B150\_\allowbreak{}01}--\texttt{B150\_\allowbreak{}04}, 3 \texttt{PHYSICAL\_\allowbreak{}COTS} and 1 \texttt{HYBRID\_\allowbreak{}ANALOG}, 4/4 \textbf{PASS}) and a 500-trial $\pm 5\%$ tolerance audit validate CMOS biosensor dwell-time discriminators and RF wake-up glitch filters.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Classical Context}
+\label{sec:intro}
+
+During DNA replication, aminoacyl-tRNA charging, T-cell receptor antigen recognition, and neuromorphic CMOS dwell-time sensing, a physical recognition circuit encounters matched ($R$) and mismatched ($W$) inputs with identical diffusive arrival rates $k_{1,\mathrm{on}}$ but distinct unbinding rates $0 < k_{\mathrm{off},R} < k_{\mathrm{off},W}$~\cite{hopfield1974,ninio1975,mckeithan1995}. In thermal equilibrium, the occupancy ratio of any state connected solely through conservative free-energy differences $\Delta\Delta G$ is pinned to the Boltzmann factor $\gamma = k_{\mathrm{off},R}/k_{\mathrm{off},W} = e^{-\Delta\Delta G / k_B T}$. For tRNA synthetase discrimination between isoleucine and valine ($\gamma \approx 10^{-2}$), equilibrium binding alone fails by two orders of magnitude to explain physiological translation error rates near $10^{-4}$~\cite{hopfield1974}.
+
+\textbf{Honest Mathematical Framing.}
+Hopfield~\cite{hopfield1974} and Ninio~\cite{ninio1975} independently proposed \emph{kinetic proofreading}, demonstrating that an irreversible NTP-driven intermediate delay step followed by discard to the unbound state squares the error rate from $\gamma$ toward $\gamma^2$. Subsequent network-thermodynamic analyses by Oster, Perelson, and Katchalsky~\cite{oster1971}, Qian~\cite{qian2007}, and Murugan, Huse, and Leibler~\cite{murugan2012} connected proofreading accuracy to chemical potential driving, cycle affinity~\cite{wegscheider1901}, and speed--energy--accuracy trade-offs. What Module~150 contributes to this classical edifice is:
+\begin{enumerate}
+  \setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
+  \item A \emph{100\% zero-axiom constructive formalization} in Stock Lean~4.15.0 (\texttt{Init}-only, 12 public and 30 total theorems) over an arbitrary \texttt{OrderedField F} directly from 2-node and $n$-node Kirchhoff flux balance---postulating zero thermodynamic Second-Law inequalities, zero transcendental logarithms, and zero equilibrium No-Go decrees;
+  \item Exact bidirectional (\texttt{iff}) algebraic characterization of the sub-Boltzmann operating window ($\mathrm{err}_2 < \gamma \iff k_{2,\mathrm{fwd}}k_{\mathrm{cat}} < \gamma K_W G_W$), constructive proof that single-edge reset irreversibility ($g_{\mathrm{on}}=0$) suffices even when internal maturation $1 \leftrightarrow 2$ is reversible ($k_{2,\mathrm{rev}} \ge 0$), and emergent proof that $\mathrm{err}_2 < \gamma$ strictly forces cyclic vortex circulation $J_{\mathrm{cycle}} \ne 0$ and positive dissipation power $P_{\mathrm{diss}} > 0$;
+  \item Exact circuit isomorphism mapping Hopfield--Ninio networks onto CMOS unity-buffer conductance cascades and \texttt{CD4066} active-reset $RC$ pulse-width discriminators, verified across four zero-\texttt{B}-source \texttt{ngspice-39} netlists (\texttt{B150\_\allowbreak{}01}--\texttt{B150\_\allowbreak{}04}) and 500-trial $\pm 5\%$ component-tolerance Monte Carlo sweeps.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  stnode/.style={circle, draw=primary, very thick, fill=panelbg, minimum size=15pt, inner sep=1pt, font=\scriptsize\bfseries},
+  comp/.style={draw=primary, thick, fill=panelbg, rounded corners=1.5pt, inner sep=2.0pt, align=center},
+  capc/.style={draw=tealacc, thick, fill=tealacc!10, rounded corners=1.5pt, inner sep=2.0pt, align=center},
+  actc/.style={draw=crimson, very thick, fill=crimson!10, rounded corners=1.5pt, inner sep=2.0pt, align=center}
+]
+  % Panel (a): Reciprocal Wegscheider Triangle (B150_02)
+  \node[font=\scriptsize\bfseries, primary] at (2.05, 2.55) {(a) Passive Wegscheider Triangle (\texttt{B150\_\allowbreak{}02})};
+  \node[stnode] (p0a) at (0.35, 0.42) {$p_0$};
+  \node[stnode] (p1a) at (2.05, 2.08) {$p_1$};
+  \node[stnode] (p2a) at (3.75, 0.42) {$p_2$};
+  \draw[-{Stealth[length=4pt]}, thick, primary] ([yshift=2.2pt]p0a.north east) -- node[above left, inner sep=1.5pt]{$k_{1,\mathrm{on}}$} ([yshift=2.2pt]p1a.south west);
+  \draw[-{Stealth[length=4pt]}, thick, tealacc] ([yshift=-2.2pt]p1a.south west) -- node[pos=0.38, below right, inner sep=1pt]{$k_{1,\mathrm{off}}$} ([yshift=-2.2pt]p0a.north east);
+  \draw[-{Stealth[length=4pt]}, thick, primary] ([yshift=2.2pt]p1a.south east) -- node[above right, inner sep=1.5pt]{$k_{2,\mathrm{fwd}}$} ([yshift=2.2pt]p2a.north west);
+  \draw[-{Stealth[length=4pt]}, thick, tealacc] ([yshift=-2.2pt]p2a.north west) -- node[pos=0.62, below left, inner sep=1pt]{$k_{2,\mathrm{rev}}$} ([yshift=-2.2pt]p1a.south east);
+  \draw[-{Stealth[length=4pt]}, thick, tealacc] ([yshift=2pt]p2a.west) -- node[above, inner sep=1pt]{$g_{\mathrm{off}}$} ([yshift=2pt]p0a.east);
+  \draw[-{Stealth[length=4pt]}, thick, primary] ([yshift=-2pt]p0a.east) -- node[below, inner sep=1pt]{$g_{\mathrm{on}}>0$} ([yshift=-2pt]p2a.west);
+  \node[font=\tiny\bfseries, tealacc, fill=white, inner sep=1pt] at (2.05, 0.88) {$J_{\mathrm{cycle}}=0$};
+  \node[font=\tiny, primary] at (2.05, -0.22) {$k_{1,\mathrm{on}}k_{2,\mathrm{fwd}}g_{\mathrm{off}}=k_{1,\mathrm{off}}k_{2,\mathrm{rev}}g_{\mathrm{on}} \Rightarrow \mathrm{err}=\gamma$};
+
+  % Panel (b): Active Unidirectional Buffer Cascade (B150_03)
+  \begin{scope}[xshift=5.10cm]
+    \node[font=\scriptsize\bfseries, primary] at (2.80, 2.55) {(b) Active Unidirectional Buffer Cascade (\texttt{B150\_\allowbreak{}03})};
+    \node[comp] (RS1) at (0.80, 1.60) {$R_{\mathrm{step}}$\\$10\text{\,k}\Omega$};
+    \node[capc] (RO1) at (1.62, 0.60) {$R_{\mathrm{off},1}$\\$\gamma^{-1}R_R$};
+    \node[actc] (EB1) at (2.48, 1.60) {$E_{12}$\\$\times 1$};
+    \node[comp] (RS2) at (3.40, 1.60) {$R_{\mathrm{step}}$\\$10\text{\,k}\Omega$};
+    \node[capc] (RO2) at (4.22, 0.60) {$R_{\mathrm{off},2}$\\$I_{\mathrm{rst}}>0$};
+    \node[actc] (EB2) at (5.00, 1.60) {$E_{23}$\\$\times 1$};
+    \draw[thick, primary] (0.05, 1.60) node[left]{\textbf{$V_0$}} -- (RS1.west);
+    \draw[thick, primary] (RS1.east) -- (1.62, 1.60) node[above, font=\tiny\bfseries]{$v_1$} -- (EB1.west);
+    \draw[thick, crimson] (EB1.east) -- (RS2.west);
+    \draw[thick, primary] (RS2.east) -- (4.22, 1.60) node[above, font=\tiny\bfseries]{$v_2$} -- (EB2.west);
+    \draw[thick, crimson, -{Stealth[length=4pt]}] (EB2.east) -- (5.52, 1.60) node[right, font=\tiny\bfseries]{$v_3\sim\gamma^3$};
+    \draw[thick, tealacc] (1.62, 1.60) -- (RO1.north);
+    \draw[thick, tealacc] (4.22, 1.60) -- (RO2.north);
+    \draw[thick, primary] (0.15, 0.0) -- (5.50, 0.0);
+    \draw[thick, tealacc] (RO1.south) -- (1.62, 0.0);
+    \draw[thick, tealacc] (RO2.south) -- (4.22, 0.0);
+    \node[font=\tiny, crimson] at (2.80, -0.22) {$k_{2,\mathrm{rev}}=0,\,g_{\mathrm{on}}=0 \Rightarrow \mathrm{err}_n = \bigl(\frac{\gamma K_W+k}{K_W+k}\bigr)^n$};
+  \end{scope}
+
+  % Panel (c): PHYSICAL_COTS CD4066 Active-Reset Dwell-Time Proofreader (B150_04)
+  \begin{scope}[xshift=12.30cm]
+    \node[font=\scriptsize\bfseries, primary] at (2.75, 2.55) {(c) \texttt{CD4066} Active-Reset $RC$ Proofreader (\texttt{B150\_\allowbreak{}04})};
+    \node[comp] (R1c) at (0.95, 1.65) {$R_1$\\$20\text{\,k}\Omega$};
+    \node[capc] (C1c) at (1.80, 0.62) {$C_1$\\$1\,\mu\text{F}$};
+    \node[actc] (S1c) at (2.55, 0.62) {$S_1$\\$\overline{\mathrm{bind}}$};
+    \node[comp] (R2c) at (3.32, 1.65) {$R_2$\\$200\text{\,k}\Omega$};
+    \node[capc] (C2c) at (4.18, 0.62) {$C_2$\\$0.1\,\mu\text{F}$};
+    \node[actc] (S2c) at (4.95, 0.62) {$S_2$\\$\overline{\mathrm{bind}}$};
+    \draw[thick, primary] (0.15, 1.65) node[left]{\textbf{$V_{\mathrm{in}}(T)$}} -- (R1c.west);
+    \draw[thick, primary] (R1c.east) -- (2.55, 1.65) -- (R2c.west);
+    \draw[thick, primary] (R2c.east) -- (5.25, 1.65) node[right]{\textbf{$v_2$}};
+    \draw[thick, tealacc] (1.80, 1.65) -- (C1c.north);
+    \draw[thick, crimson] (2.55, 1.65) -- (S1c.north);
+    \draw[thick, tealacc] (4.18, 1.65) -- (C2c.north);
+    \draw[thick, crimson] (4.95, 1.65) -- (S2c.north);
+    \draw[thick, primary] (0.20, 0.0) -- (5.28, 0.0) node[right]{GND};
+    \draw[thick, tealacc] (C1c.south) -- (1.80, 0.0);
+    \draw[thick, crimson] (S1c.south) -- (2.55, 0.0);
+    \draw[thick, tealacc] (C2c.south) -- (4.18, 0.0);
+    \draw[thick, crimson] (S2c.south) -- (4.95, 0.0);
+    \node[font=\tiny, crimson] at (2.75, -0.22) {Unbinding closes $S_1,S_2 \to 0\text{\,V}$ ($g_{\mathrm{on}}=0$): $\mathrm{err}_2 \approx (T_W/T_R)^2$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\vspace{-5pt}
+\caption{Kinetic proofreading circuit topologies formalized in Module~150 and verified in \texttt{ngspice-39} Pack~40 (zero \texttt{B}-sources). (a)~Reciprocal 2-stage triangle under Wegscheider cycle balance ($J_{\mathrm{cycle}}=0$, trapped at $\gamma$). (b)~Active unidirectional unity-buffer conductance cascade shattering $\gamma$ down to $\gamma^2$ and $\gamma^3$ via positive reset current $I_{\mathrm{rst}}>0$. (c)~100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{CD4066} CMOS-switch active-reset 2-stage $RC$ pulse-width proofreader.}
+\label{fig:schematics}
+\end{figure*}
+
+\section{Bottom-Up Kirchhoff Formalization over \texorpdfstring{\texttt{OrderedField F}}{OrderedField F}}
+\label{sec:kirchhoff}
+
+Consider a 3-state triangular kinetic or conductance network over an ordered field $F$ connecting reservoir node $0$ (occupancy/potential $p_0 > 0$) to recognition state $1$ ($p_1$), proofreading state $2$ ($p_2$), and catalytic readout sink $k_{\mathrm{cat}} \ge 0$ (Fig.~\ref{fig:schematics}a). Defining directed net edge fluxes
+\begin{equation}
+  \begin{aligned}
+    J_{01} &= k_{1,\mathrm{on}} p_0 - k_{1,\mathrm{off}} p_1, \quad & J_{12} &= k_{2,\mathrm{fwd}} p_1 - k_{2,\mathrm{rev}} p_2, \\
+    J_{20} &= g_{\mathrm{off}} p_2 - g_{\mathrm{on}} p_0, \quad & J_{\mathrm{cat}} &= k_{\mathrm{cat}} p_2,
+  \end{aligned}
+  \label{eq:fluxes}
+\end{equation}
+with $k_{1,\mathrm{off}}, k_{2,\mathrm{fwd}}, g_{\mathrm{off}} > 0$ and $k_{2,\mathrm{rev}}, k_{\mathrm{cat}} \ge 0$, steady-state Kirchhoff current conservation at nodes $1$ and $2$ ($J_{01} - J_{12} = 0$ and $J_{12} - (J_{20} + J_{\mathrm{cat}}) = 0$) yields a $2\times 2$ linear system whose determinant simplifies constructively (\code{m150\ub det\ub eq\ub denom}) to
+\begin{equation}
+  D(R) \coloneqq k_{1,\mathrm{off}}(k_{2,\mathrm{rev}} + g_{\mathrm{off}} + k_{\mathrm{cat}}) + k_{2,\mathrm{fwd}}(g_{\mathrm{off}} + k_{\mathrm{cat}}) > 0.
+  \label{eq:denom}
+\end{equation}
+
+\begin{theorem}[Emergent Two-Node Steady State \& Vortex Current]
+\label{thm:kirchhoff}
+From raw edge fluxes~\eqref{eq:fluxes} and nodal KCL (\code{m150\ub emergent\ub two\ub node\ub kirchhoff\ub steady\ub state}), $D(R) > 0$ and the unique steady state over $F$ is
+\begin{align}
+  p_1 &= \frac{\bigl((k_{2,\mathrm{rev}} + g_{\mathrm{off}} + k_{\mathrm{cat}})k_{1,\mathrm{on}} + k_{2,\mathrm{rev}}g_{\mathrm{on}}\bigr)p_0}{D(R)}, \\
+  p_2 &= \frac{\bigl(k_{2,\mathrm{fwd}}k_{1,\mathrm{on}} + (k_{1,\mathrm{off}} + k_{2,\mathrm{fwd}})g_{\mathrm{on}}\bigr)p_0}{D(R)}. \label{eq:p2}
+\end{align}
+At $k_{\mathrm{cat}}=0$, all three loop fluxes coincide in a persistent cyclic vortex current $J_{01} = J_{12} = J_{20} = J_{\mathrm{cycle}}(R,p_0) \coloneqq \mathcal{A}_{\mathrm{cycle}}(R)\,p_0 / D(R)$, driven by the algebraic cycle affinity force
+\begin{equation}
+  \mathcal{A}_{\mathrm{cycle}}(R) \coloneqq k_{1,\mathrm{on}}k_{2,\mathrm{fwd}}g_{\mathrm{off}} - k_{1,\mathrm{off}}k_{2,\mathrm{rev}}g_{\mathrm{on}}.
+  \label{eq:affinity}
+\end{equation}
+\end{theorem}
+
+\subsection{Single-Stage Floor and Wegscheider Equilibrium Ceiling}
+
+Before adding a proofreading loop, a single-stage discriminator governed by $k_{\mathrm{on}}p_0 - (k_{\mathrm{off},X} + k_{\mathrm{cat}})p_{1,X} = 0$ for $X \in \{R,W\}$ with $0 < k_{\mathrm{off},R} < k_{\mathrm{off},W}$ and $\gamma \coloneqq k_{\mathrm{off},R}/k_{\mathrm{off},W} \in (0,1)$ obeys (\code{m150\ub single\ub stage\ub selectivity\ub floor}):
+\begin{equation}
+  \frac{p_{1,W}}{p_{1,R}} = \frac{k_{\mathrm{off},R} + k_{\mathrm{cat}}}{k_{\mathrm{off},W} + k_{\mathrm{cat}}} \eqqcolon \mathcal{E}_1(k_{\mathrm{off},R}, k_{\mathrm{off},W}, k_{\mathrm{cat}}),
+  \label{eq:err1}
+\end{equation}
+which equals $\gamma$ at $k_{\mathrm{cat}}=0$ and satisfies $\gamma < \mathcal{E}_1 < 1$ for all $k_{\mathrm{cat}} > 0$ because $(k_{\mathrm{off},R}+k_{\mathrm{cat}})k_{\mathrm{off},W} - k_{\mathrm{off},R}(k_{\mathrm{off},W}+k_{\mathrm{cat}}) = (k_{\mathrm{off},W}-k_{\mathrm{off},R})k_{\mathrm{cat}} > 0$.
+
+Can adding a second passive intermediate stage $2$ break $\gamma$ without external free-energy driving? Theorem~\ref{thm:wegscheider} proves constructively from~\eqref{eq:p2}--\eqref{eq:affinity}---without invoking Boltzmann distributions or logarithms---that Wegscheider's detailed-balance cycle identity~\cite{wegscheider1901} algebraically factors $D(R)$ out of $p_2$:
+
+\begin{theorem}[Two-Stage Equilibrium Wegscheider No-Go Ceiling]
+\label{thm:wegscheider}
+Let channels $R_R, R_W$ have $k_{\mathrm{cat}}=0$, shared reverse entry $g_{\mathrm{on}} > 0$, and satisfy Wegscheider cycle balance $\mathcal{A}_{\mathrm{cycle}}(R_X) = 0$ ($k_{1,\mathrm{on}}k_{2,\mathrm{fwd}}g_{\mathrm{off}} = k_{1,\mathrm{off}}k_{2,\mathrm{rev}}g_{\mathrm{on}}$). Then (\code{m150\ub two\ub stage\ub detailed\ub balance\ub wegscheider\ub selectivity\ub nogo}):
+\begin{equation}
+  p_{2,X} = \frac{g_{\mathrm{on}} p_0}{g_{\mathrm{off},X}}, \quad J_{\mathrm{cycle}}(R_X, p_0) = 0, \quad \frac{p_{2,W}}{p_{2,R}} = \frac{g_{\mathrm{off},R}}{g_{\mathrm{off},W}} = \gamma.
+  \label{eq:weg_nogo}
+\end{equation}
+All dependence on $k_{1,\mathrm{on}}, k_{1,\mathrm{off}}, k_{2,\mathrm{fwd}}, k_{2,\mathrm{rev}}$ cancels identically.
+\end{theorem}
+
+\section{Active-Reset Quadratic \& Exponential Collapse (\texorpdfstring{$\gamma \to \gamma^2 \to \gamma^n$}{gamma -> gamma^2 -> gamma^n})}
+\label{sec:active}
+
+Now sever reverse re-entry along the reset chord ($g_{\mathrm{on}}=0$) and reverse maturation ($k_{2,\mathrm{rev}}=0$), realized electronically by unity-gain isolation buffers (\texttt{B150\_\allowbreak{}03}, Fig.~\ref{fig:schematics}b) or unbinding-gated CMOS grounding switches (\texttt{B150\_\allowbreak{}04}, Fig.~\ref{fig:schematics}c).
+
+\begin{theorem}[Active-Reset Factorization \& $\gamma \to \gamma^2$ Threshold]
+\label{thm:quadratic}
+For active rates $R_X = \mathrm{active}(k_{1,\mathrm{on}}, k_{1,\mathrm{off},X}, k_{2,\mathrm{fwd}}, g_{\mathrm{off},X}, k_{\mathrm{cat}})$ with $k_{1,\mathrm{off},R} = \gamma K_W$ and $g_{\mathrm{off},R} = \gamma G_W$ ($0 < \gamma < 1$, $K_W, G_W, k_{2,\mathrm{fwd}}, k_{\mathrm{cat}} > 0$), the denominator factors as $D(R_X) = (k_{1,\mathrm{off},X}+k_{2,\mathrm{fwd}})(g_{\mathrm{off},X}+k_{\mathrm{cat}})$ and (\code{m150\ub active\ub reset\ub two\ub stage\ub error\ub factorization}, \code{m150\ub driven\ub irreversible\ub reset\ub quadratic\ub error\ub collapse}):
+\begin{equation}
+  \mathrm{err}_2 \coloneqq \frac{p_{2,W}}{p_{2,R}} = \frac{\gamma K_W + k_{2,\mathrm{fwd}}}{K_W + k_{2,\mathrm{fwd}}}\cdot\frac{\gamma G_W + k_{\mathrm{cat}}}{G_W + k_{\mathrm{cat}}} > \gamma^2,
+  \label{eq:err2_fact}
+\end{equation}
+converging to $\mathcal{E}_1(\gamma K_W,K_W,0)\mathcal{E}_1(\gamma G_W,G_W,0) = \gamma^2$ in the slow-maturation limit, and strictly shattering the equilibrium $\gamma$ ceiling if and only if
+\begin{equation}
+  \mathrm{err}_2 < \gamma \iff k_{2,\mathrm{fwd}}\,k_{\mathrm{cat}} < (\gamma K_W)\,G_W.
+  \label{eq:subbolt_iff}
+\end{equation}
+\end{theorem}
+
+Crucially, Theorem~6 (\code{m150\ub reversible\ub internal\ub step\ub reset\ub only\ub sub\ub boltzmann}) proves that internal irreversibility $k_{2,\mathrm{rev}}=0$ is \emph{not} required to break $\gamma$: setting only $g_{\mathrm{on}}=0$ at $k_{\mathrm{cat}}=0$ yields $D(R_R)/D(R_W) = \gamma\frac{\gamma K_W G_W + K_W k_{2,\mathrm{rev}} + k_{2,\mathrm{fwd}}G_W}{K_W G_W + K_W k_{2,\mathrm{rev}} + k_{2,\mathrm{fwd}}G_W} \in (\gamma^2, \gamma)$ for \emph{every} $k_{2,\mathrm{rev}} \ge 0$.
+
+\subsection{Emergent Vortex Circulation, Dissipation Cost, Pareto Frontier, and \texorpdfstring{$N$}{N}-Stage Induction}
+
+Why must any physical proofreader dissipate free energy? Without assuming any thermodynamic postulate, Theorems~7 and~8 derive the dissipation cost directly from Theorem~\ref{thm:wegscheider}:
+
+\begin{theorem}[Emergent Vortex Circulation \& Dissipation Positivity]
+\label{thm:vortex_diss}
+In any closed-loop 2-stage triangle ($k_{\mathrm{cat}}=0$, $g_{\mathrm{on}} \ge 0$, $k_{2,\mathrm{rev}} \ge 0$) with $k_{1,\mathrm{off},R}=\gamma K_W$ and $g_{\mathrm{off},R}=\gamma G_W$, the cycle affinity scales as $\mathcal{A}_{\mathrm{cycle}}(R_R) = \gamma \mathcal{A}_{\mathrm{cycle}}(R_W)$ and the cyclic dissipation power satisfies (\code{m150\ub cyclic\ub vortex\ub dissipation\ub work\ub positivity}):
+\begin{equation}
+  P_{\mathrm{diss}}(R,p_0) \coloneqq \mathcal{A}_{\mathrm{cycle}}(R)\,J_{\mathrm{cycle}}(R,p_0) = \frac{\mathcal{A}_{\mathrm{cycle}}(R)^2\,p_0}{D(R)} \ge 0,
+\end{equation}
+with $P_{\mathrm{diss}}=0 \iff J_{\mathrm{cycle}}=0$. Whenever sub-Boltzmann accuracy $p_{2,W}/p_{2,R} < \gamma$ holds, $\mathcal{A}_{\mathrm{cycle}}$ cannot vanish (else $g_{\mathrm{on}}>0$ triggers Theorem~\ref{thm:wegscheider} giving $\gamma < \gamma$, while $g_{\mathrm{on}}=0$ forces $k_{1,\mathrm{on}}k_{2,\mathrm{fwd}}G_W = 0$), forcing $J_{\mathrm{cycle}}(R_R,p_0) \ne 0$, $J_{\mathrm{cycle}}(R_W,p_0) \ne 0$, $P_{\mathrm{diss}}(R_R,p_0) > 0$, and $P_{\mathrm{diss}}(R_W,p_0) > 0$.
+\end{theorem}
+
+\textbf{Speed--Accuracy Pareto Frontier \& $N$-Stage $\gamma^n$ Law.}
+Theorem~9 (\code{m150\ub speed\ub accuracy\ub pareto\ub monotonicity}) proves that accelerating forward/catalytic rates ($c_{\mathrm{slow}} < c_{\mathrm{fast}}$, $k_{f,\mathrm{slow}} < k_{f,\mathrm{fast}}$, $k_{c,\mathrm{slow}} < k_{c,\mathrm{fast}}$) strictly increases Right-channel catalytic flux $J_{\mathrm{cat},R}$ while strictly worsening error ($\mathrm{err}_{\mathrm{slow}} < \mathrm{err}_{\mathrm{fast}}$) in both 1-stage and active 2-stage circuits. Extending nodal KCL $k_{\mathrm{step}}p_{X,m} - (k_{\mathrm{off},X}+k_{\mathrm{step}})p_{X,m+1} = 0$ across an $n$-stage unidirectional cascade ($m = 0,\dots,n-1$ with $p_{X,0}=p_0 > 0$), Theorem~10 (\code{m150\ub n\ub stage\ub cascade\ub gamma\ub power\ub n\ub induction}) proves by \texttt{Nat} induction that for all $n \in \mathbb{N}$:
+\begin{equation}
+  \frac{p_{W,n}}{p_{R,n}} = \left(\frac{\gamma K_W + k_{\mathrm{step}}}{K_W + k_{\mathrm{step}}}\right)^{\!n}, \quad \gamma^{n+1} < \frac{p_{W,n+1}}{p_{R,n+1}} < \frac{p_{W,n}}{p_{R,n}},
+  \label{eq:gamma_n}
+\end{equation}
+collapsing to $\gamma^n$ as $k_{\mathrm{step}} \to 0$. Conversely, Theorem~11 (\code{m150\ub symmetric\ub barrier\ub unit\ub selectivity\ub baseline}) proves that when $\gamma = 1$ ($K_R = K_W$), $p_{2,W}/p_{2,R} = 1$ and $\mathcal{E}_1(K_W,K_W,k_{\mathrm{step}})^n = 1$ for all $n \in \mathbb{N}$ even under strong non-equilibrium driving: active reset amplifies existing energetic discrimination rather than creating Maxwell-demon selectivity from identical barriers. Finally, Theorem~12 (\code{m150\ub cmos\ub pulse\ub discriminator\ub rational\ub master\ub witness}) certifies the exact rational witness $\gamma = \frac{1}{5}$ ($K_R=4, K_W=20, k_{\mathrm{step}}=k_{\mathrm{cat}}=1$): $\mathrm{err}_1 = \frac{5}{21} > \frac{1}{5}$, $\mathrm{err}_{2,\mathrm{eq}} = \frac{1}{5}$ ($J_{\mathrm{cycle}}=0$), $\mathrm{err}_{2,\mathrm{act}} = \frac{25}{441} \in (\frac{1}{25}, \frac{1}{5})$ ($J_{\mathrm{cycle},0} = \frac{4}{5} > 0$), and $\mathrm{err}_{3,\mathrm{act}} = \frac{125}{9261} < \frac{1}{25} = \gamma^2$.
+
+\begin{table}[!t]
+\centering
+\caption{Stock Lean~4.15.0 Zero-Axiom Kernel Audit of Module~150 (\code{-DwarningAsError=true}, 12 public / 30 total theorems).}
+\label{tab:lean_audit}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\columnwidth}{@{}l X c@{}}
+\toprule
+\textbf{Lean 4 Public Theorem (\code{m150\_\allowbreak{}*})} & \textbf{Emergent Physical Result} & \textbf{Axioms} \\
+\midrule
+\code{emergent\ub two\ub node\ub kirchhoff...} & $D>0$, exact $(p_1,p_2)$, vortex $J_{01}=J_{12}=J_{20}$ & \textbf{0} \\
+\code{single\ub stage\ub selectivity\ub floor} & $\mathrm{err}_1 = (k_R+k_{\mathrm{cat}})/(k_W+k_{\mathrm{cat}}) \in (\gamma,1)$ & \textbf{0} \\
+\code{two\ub stage\ub detailed\ub balance...} & Wegscheider $\Rightarrow J_{\mathrm{cycle}}=0$, $\mathrm{err}_2 = \gamma$ & \textbf{0} \\
+\code{active\ub reset\ub two\ub stage\ub error...} & $D=(k_1+k_2)(g+k_{\mathrm{cat}})$, $\mathrm{err}_2 = \mathcal{E}_1\cdot\mathcal{E}_1'$ & \textbf{0} \\
+\code{driven\ub irreversible\ub reset...} & $\gamma^2 < \mathrm{err}_2$; $\mathrm{err}_2 < \gamma \iff k_2 k_{\mathrm{cat}} < \gamma K_W G_W$ & \textbf{0} \\
+\code{reversible\ub internal\ub step...} & $g_{\mathrm{on}}=0 \Rightarrow \gamma^2 < \mathrm{err}_2 < \gamma$ $\forall k_{2,\mathrm{rev}}\ge 0$ & \textbf{0} \\
+\code{sub\ub boltzmann\ub accuracy...} & $\mathrm{err}_2 < \gamma \Rightarrow J_{\mathrm{cycle},R}\ne 0 \land J_{\mathrm{cycle},W}\ne 0$ & \textbf{0} \\
+\code{cyclic\ub vortex\ub dissipation...} & $P_{\mathrm{diss}}=\mathcal{A}^2 p_0/D \ge 0$; $\mathrm{err}_2 < \gamma \Rightarrow P_{\mathrm{diss}}>0$ & \textbf{0} \\
+\code{speed\ub accuracy\ub pareto...} & $\partial\mathrm{err}/\partial k > 0$ and $\partial J_{\mathrm{cat},R}/\partial k > 0$ & \textbf{0} \\
+\code{n\ub stage\ub cascade\ub gamma...} & \texttt{Nat} induction: $p_{W,n}/p_{R,n}=\mathcal{E}_1^n \to \gamma^n$ & \textbf{0} \\
+\code{symmetric\ub barrier\ub unit...} & $\gamma=1 \Rightarrow \mathrm{err}_2 = 1$ and $\mathcal{E}_1^n = 1$ $\forall n \in \mathbb{N}$ & \textbf{0} \\
+\code{cmos\ub pulse\ub discriminator...} & $\gamma=\frac{1}{5}$: $\frac{5}{21} \to \frac{25}{441} \to \frac{125}{9261} < \frac{1}{25}$ & \textbf{0} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left plot: Exponential stage-depth collapse
+  \begin{axis}[
+    width=0.47\textwidth,
+    height=4.7cm,
+    ymode=log,
+    xlabel={Proofreading Cascade Depth $n$ (Stages)},
+    ylabel={Wrong/Right Error Ratio $p_{W,n}/p_{R,n}$},
+    xmin=0.85, xmax=3.15,
+    ymin=0.0008, ymax=3.8,
+    xtick={1,2,3},
+    grid=both,
+    grid style={draw=bordergray!55},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize\bfseries, text=primary},
+    title={\scriptsize\bfseries (a) Multi-Stage Error Collapse (\texttt{B150\_\allowbreak{}02} vs.\ \texttt{B150\_\allowbreak{}03})},
+    legend style={font=\tiny, at={(0.97,0.97)}, anchor=north east, fill=white, draw=bordergray, inner sep=1.5pt}
+  ]
+    \addplot[dashed, thick, accent, mark=diamond*, mark size=2.2pt] coordinates {(1,0.200000) (2,0.200000) (3,0.200000)};
+    \addlegendentry{Wegscheider Eq.\ Ceiling ($\gamma=0.200$)}
+    \addplot[very thick, primary, mark=*, mark size=2.1pt] coordinates {(1,0.238095) (2,0.056689) (3,0.013497)};
+    \addlegendentry{Active Witness ($\gamma=1/5$: $5/21$ to $125/9261$)}
+    \addplot[very thick, crimson, mark=square*, mark size=2.0pt] coordinates {(1,0.108911) (2,0.011862) (3,0.001292)};
+    \addlegendentry{High-Contrast Cascade ($\gamma=0.10$: to $0.00129$)}
+  \end{axis}
+
+  % Right plot: Transient waveforms of B150_04
+  \begin{axis}[
+    at={(0.52\textwidth,0)},
+    width=0.47\textwidth,
+    height=4.7cm,
+    xlabel={Time $t$ (ms)},
+    ylabel={Stage-2 Output $v_2(t)$ (mV)},
+    xmin=0, xmax=4.5,
+    ymin=-1.5, ymax=42.0,
+    grid=both,
+    grid style={draw=bordergray!55},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize\bfseries, text=primary},
+    title={\scriptsize\bfseries (b) \texttt{CD4066} Dwell-Time Proofreader Transients (\texttt{B150\_\allowbreak{}04})},
+    legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, draw=bordergray, inner sep=1.5pt}
+  ]
+    \addplot[very thick, tealacc] coordinates {
+      (0.00,0.000) (0.10,0.000) (0.30,0.267) (0.90,3.961) (1.10,6.123)
+      (1.70,15.266) (1.90,19.167) (2.099,23.340) (2.12,0.001) (2.70,0.000) (3.50,0.000) (4.50,0.000)
+    };
+    \addlegendentry{Right Pulse ($T_R=2.0$\,ms, pk $23.34$\,mV)}
+    \addplot[dashed, very thick, accent] coordinates {
+      (0.00,0.000) (0.10,0.000) (0.30,0.267) (0.90,1.704) (1.10,2.429)
+      (1.70,5.221) (1.90,6.379) (2.10,7.740) (2.70,11.917) (3.50,18.908) (4.30,27.211) (4.50,29.495)
+    };
+    \addlegendentry{Unreset Wrong 5-Burst (pk $29.50$\,mV false trig.)}
+    \addplot[very thick, crimson] coordinates {
+      (0.00,0.000) (0.10,0.000) (0.299,0.249) (0.31,0.000)
+      (0.90,0.000) (1.099,0.249) (1.11,0.000)
+      (1.70,0.000) (1.899,0.249) (1.91,0.000)
+      (2.50,0.000) (2.699,0.249) (2.71,0.000)
+      (3.30,0.000) (3.499,0.249) (3.51,0.000)
+      (4.10,0.000) (4.299,0.249) (4.31,0.000) (4.50,0.000)
+    };
+    \addlegendentry{Active-Reset Wrong 5-Burst (pk $0.249$\,mV, $0.0107\times$)}
+  \end{axis}
+\end{tikzpicture}
+\vspace{-5pt}
+\caption{\texttt{ngspice-39} hardware verification of Pack~40. (a)~Exponential $\gamma^n$ error collapse in active unidirectional cascades (\texttt{B150\_\allowbreak{}03}) versus invariant Wegscheider equilibrium ceiling (\texttt{B150\_\allowbreak{}02}). (b)~Transient Stage-2 response of the \texttt{CD4066} active-reset $RC$ dwell-time discriminator (\texttt{B150\_\allowbreak{}04}, $\gamma = T_W/T_R = 0.10$): active unbinding reset suppresses a 5-pulse Wrong glitch burst to $0.249\text{\,mV}$ ($\mathrm{err}_2 = 0.01067 \approx \gamma^2$), whereas omitting active reset causes cumulative false triggering ($29.50\text{\,mV} > 23.34\text{\,mV}$).}
+\label{fig:plots}
+\end{figure*}
+
+\section{SPICE Pack 40 Verification and Tolerance Stress Audit}
+\label{sec:spice}
+
+Table~\ref{tab:spice_audit} summarizes the four zero-\texttt{B}-source \texttt{ngspice-39} netlists in Pack~40 (3 \texttt{PHYSICAL\_\allowbreak{}COTS} and 1 \texttt{HYBRID\_\allowbreak{}ANALOG}, 4/4 \textbf{PASS}) alongside a 500-trial $\pm 5\%$ uniform component-tolerance Monte Carlo audit:
+\begin{itemize}
+  \setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
+  \item \textbf{\texttt{B150\_\allowbreak{}01} (Single-Stage Floor \& Pareto):} Metal-film resistors ($R_{\mathrm{off},R}=2.5\text{\,k}\Omega$, $R_{\mathrm{off},W}=500\,\Omega$, $\gamma=0.20$) swept across $R_{\mathrm{cat}} \in \{50, 10, 2\}\text{\,k}\Omega$ confirm $\mathrm{err}_1 = [0.207921, 0.238095, 0.360000] > 0.20$ and $J_{\mathrm{cat},R} = [19.05, 80.00, 222.22]\,\mu\text{A}$ (drift $1.60\times 10^{-7}$).
+  \item \textbf{\texttt{B150\_\allowbreak{}02} (Wegscheider Triangle No-Go):} Passive 2-stage reciprocal resistor triangles swept $10\times$ in internal coupling ($R_{12}=5\text{\,k}\Omega$ vs.\ $500\,\Omega$) measure $|I_{\mathrm{vortex}}| = 2.71\times 10^{-20}\text{\,A}$ and $V_{2,W}/V_{2,R} = 0.200000$ identically ($0.00\times 10^{0}$ drift).
+  \item \textbf{\texttt{B150\_\allowbreak{}03} (Active Buffer $\gamma^2, \gamma^3$ Cascade):} Unity-gain \texttt{E}-buffers isolate 3 stages, reproducing exact Theorem~12 fractions $\frac{5}{21}=0.238095$, $\frac{25}{441}=0.056689$ ($I_{\mathrm{rst}}=16.00\,\mu\text{A}$), and $\frac{125}{9261}=0.013497 < \gamma^2=0.04$ (drift $3.77\times 10^{-7}$), plus $\gamma=0.10$ collapse to $0.001292$. Across 500 trials of independent $\pm 5\%$ resistor tolerances, 100\% of 2-stage circuits remain sub-Boltzmann ($\mathrm{err}_2 \in [0.04886, 0.06527] < \gamma_{\min}=0.1812$).
+  \item \textbf{\texttt{B150\_\allowbreak{}04} (\texttt{CD4066} Dwell-Time Pulse Proofreader):} Comparing a single Right ligand binding pulse ($T_R = 2.00\text{\,ms}$) against a 5-pulse Wrong glitch burst ($T_W = 0.20\text{\,ms}$, $\gamma = 0.10$), active grounding switches $S_1,S_2$ compress Stage-2 error to $0.01067 \approx \gamma^2$ ($9.85\times$ below Stage-1 $0.10509$; $\pm 5\%$ $RC$ Monte Carlo spread $[0.01062, 0.01072]$), whereas removing active reset lets the Wrong burst ratchet to $1.2601\times$ the Right peak (Fig.~\ref{fig:plots}b); symmetric $\gamma=1$ control yields $1.00000$.
+\end{itemize}
+
+\begin{table*}[!t]
+\centering
+\caption{Pack~40 Zero-\texttt{B}-Source \texttt{ngspice-39} Verification \& 500-Trial $\pm 5\%$ Component-Tolerance Monte Carlo Audit.}
+\label{tab:spice_audit}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\textwidth}{@{}l l l l l c c@{}}
+\toprule
+\textbf{ID} & \textbf{Tier / Hardware Class} & \textbf{Formal Target} & \textbf{Exact Theory} & \textbf{\texttt{ngspice-39} \& 500-Trial MC} & \textbf{Rel.\ Drift} & \textbf{Status} \\
+\midrule
+\texttt{B150\_\allowbreak{}01} & Tier 1 \texttt{PHYSICAL\_\allowbreak{}COTS} & Single-stage floor \& Pareto & $\mathrm{err}_1=[0.2079, 0.2381, 0.3600] > 0.20$ & $[0.207921, 0.238095, 0.360000]$ & $1.60\times 10^{-7}$ & \textbf{PASS} \\
+\texttt{B150\_\allowbreak{}02} & Tier 1 \texttt{PHYSICAL\_\allowbreak{}COTS} & Wegscheider $2$-stage ceiling & $\mathrm{err}_{\mathrm{eq}}=0.200000$, $I_{\mathrm{vortex}}=0\text{\,A}$ & $0.200000$; $|I_{\mathrm{vortex}}|=2.7\times 10^{-20}\text{\,A}$ & $0.00\times 10^{0}$ & \textbf{PASS} \\
+\texttt{B150\_\allowbreak{}03} & Tier 2 \texttt{HYBRID\_\allowbreak{}ANALOG} & Active $2/3$-stage $\gamma^2,\gamma^3$ & $[\frac{5}{21}, \frac{25}{441}, \frac{125}{9261}]$; $I_{\mathrm{rst}}=16\,\mu\text{A}$ & $[0.2381, 0.0567, 0.0135]$; MC $\le 0.0653$ & $3.77\times 10^{-7}$ & \textbf{PASS} \\
+\texttt{B150\_\allowbreak{}04} & Tier 1 \texttt{PHYSICAL\_\allowbreak{}COTS} & \texttt{CD4066} dwell proofreader & $\mathrm{err}_1=0.1051$, $\mathrm{err}_2=0.01067$, sym $1.0$ & $0.10509 \to 0.01067$; MC $[0.01062,0.01072]$ & $1.20\times 10^{-4}$ & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Real-World Engineering Usage and Design Rules}
+\label{sec:engineering}
+
+\textbf{1. Single-Molecule ISFET/Nanopore CMOS Affinity Biosensors.}
+Label-free nanopore and FET biosensors transduce individual molecular binding events into binary conductance pulses whose durations follow exponential dwell statistics $\langle T_X \rangle = k_{\mathrm{off},X}^{-1}$. When non-cognate background analytes ($T_W = 0.2\text{\,ms}$) outnumber target biomarkers ($T_R = 2.0\text{\,ms}$, $\gamma = 0.10$) by $50{:}1$, a passive leaky integrator (`Unreset Wrong 5-Burst` in Fig.~\ref{fig:plots}b) accumulates consecutive interferent hits and suffers $>100\%$ false-alarm saturation. Gating $N=2$ or $3$ sub-threshold $RC$ integrator stages with unbinding-triggered NMOS reset transistors ($g_{\mathrm{on}}=0$, \texttt{B150\_\allowbreak{}04}) compresses per-event false-trigger amplitude as $(T_W/T_R)^N = 10^{-N}$ without high-frequency digital clock counters, saving $>90\%$ dynamic power in implantable sensor nodes.
+
+\textbf{2. Ultra-Low-Power IoT Wake-Up Receiver Glitch Rejection.}
+Sub-$\mu\text{W}$ RF envelope-detector wake-up receivers must distinguish a valid $2\text{\,ms}$ OOK preamble pulse from repetitive $200\,\mu\text{s}$ switching-regulator or Wi-Fi impulse bursts. Enforcing Theorem~\ref{thm:quadratic}'s threshold $k_{2,\mathrm{fwd}}k_{\mathrm{cat}} \ll \gamma K_W G_W$ ($\tau_1, \tau_2 \ge 10\,T_R$) with immediate envelope-dropout capacitor reset achieves quadratic glitch rejection ($\sim 40\text{\,dB}$ in voltage, $80\text{\,dB}$ in power) while Theorem~9 quantifies the exact latency vs.\ false-wake-up Pareto curve.
+
+\textbf{3. Synthetic Phosphorylation \& Gene-Circuit Engineering.}
+Theorem~6 provides a minimal synthetic-biology design rule: engineering ATP-driven irreversible phosphatase reset ($g_{\mathrm{on}}\to 0$) on the final complex alone suffices to unlock sub-Boltzmann $(\gamma^2, \gamma)$ specificity even when intermediate conformational isomerization ($1 \leftrightarrow 2$, $k_{2,\mathrm{rev}} > 0$) is thermally reversible.
+
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{1.0pt}
+\bibitem{hopfield1974} J.~J. Hopfield, ``Kinetic proofreading: A new mechanism for reducing errors in biosynthetic processes requiring high specificity,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~71, no.~10, pp.~4135--4139, 1974.
+\bibitem{ninio1975} J.~Ninio, ``Kinetic amplification of enzyme discrimination,'' \emph{Biochimie}, vol.~57, no.~5, pp.~587--595, 1975.
+\bibitem{mckeithan1995} T.~W. McKeithan, ``Kinetic proofreading in T-cell receptor signal transduction,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~92, no.~11, pp.~5042--5046, 1995.
+\bibitem{oster1971} G.~Oster, A.~Perelson, and A.~Katchalsky, ``Network thermodynamics,'' \emph{Nature}, vol.~234, pp.~393--399, 1971.
+\bibitem{qian2007} H.~Qian, ``Phosphorylation energy hypothesis: Open chemical systems and their biological functions,'' \emph{Annu.\ Rev.\ Phys.\ Chem.}, vol.~58, pp.~113--142, 2007.
+\bibitem{murugan2012} A.~Murugan, D.~A. Huse, and S.~Leibler, ``Speed, dissipation, and error in kinetic proofreading,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~109, no.~30, pp.~12034--12039, 2012.
+\bibitem{wegscheider1901} R.~Wegscheider, ``\"Uber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik und Reactionskinetik homogener Systeme,'' \emph{Monatsh.\ Chem.}, vol.~22, pp.~849--906, 1901.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

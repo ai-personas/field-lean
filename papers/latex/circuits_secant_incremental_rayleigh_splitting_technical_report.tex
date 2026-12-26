@@ -1,0 +1,221 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Secant-Incremental Rayleigh Splitting (M163) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Secant-Incremental Rayleigh Splitting (M163) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large Secant--Incremental Rayleigh Splitting on Series-Parallel Graphs: Conductance Elasticity Thresholds, Depth-2 Quadratic Collapse, and Constructive Uniqueness of Ohm's Law ($s=1$)}\vspace{-4pt}}
+\author{\textbf{Ramesh Ganesan}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M163} (\texttt{Pack 53})\\
+\small 1{{,}}921 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 42 Zero-Axiom Theorems (13 Public + 29 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Rayleigh's monotonicity law guarantees that increasing any branch resistance in a linear network cannot decrease the driving-point resistance, and Calvert--Keady extended DC secant monotonicity to nonlinear power-law networks on Series-Parallel (SP) graphs. Module~\texttt{M163} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 1{{,}}921 lines, 42 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 29 private lemmas over constructive \texttt{OrderedField F}) proves that DC secant resistance $R_{\mathrm{sec}}$ and small-signal incremental resistance $r_{\mathrm{diff}} = (\partial I/\partial V)^{-1}$ split in opposite directions on even a 2-branch parallel digon whenever branch conductance elasticity exceeds unity ($\mathcal{E}_g > 1$). While quadratic ($s=2$) branches preserve incremental Rayleigh monotonicity on depth-1 digons and 3-branch SP dividers, we exhibit an exact depth-2 4-branch SP rational witness where $R_{\mathrm{sec}}$ rises ($\tfrac{1}{9}\to\tfrac{1}{8}$) while $r_{\mathrm{diff}}$ falls ($\tfrac{20}{269}\to\tfrac{22}{299}$), together with its planar V--I dual at $s=1/2$, isolating linear Ohm's law ($s=1$) as the unique Rayleigh-monotone power law. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 53}) pass (max error $6.22\times 10^{-5}$), including a $+38.4\%$ DC rise paired with an $-88.2\%$ AC drop in a 2-part \texttt{1N4148}$\,\parallel\,R_p$ digon.
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+Braess's paradox is widely associated with non-Series-Parallel Wheatstone bridges ($K_4$ minors). Calvert and Keady~\cite{CalvertKeady2004} proved that for strictly increasing power-law resistances on Series-Parallel (SP) graphs, the large-signal DC secant resistance $R_{\mathrm{sec}} = V/I$ is universally monotone. Module~\texttt{M163} overturns the folk assumption that SP topology protects small-signal impedance: increasing a parallel shunt resistor $R_p$ forces more bias current into a superlinear diode branch, lowering its differential impedance so sharply that total small-signal resistance $r_{\mathrm{diff}}$ plunges even as DC resistance rises.
+
+Module~\texttt{M163} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 53} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 53})}{Single \texttt{1N4148} diode or \texttt{ALD110800} zero-threshold MOSFET paired with 2--3 E24 resistors ($\approx\$2.50$ BOM; verifiable on any benchtop DMM + AC millivoltmeter).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{Conductance Elasticity Threshold on Digons and SP Dividers}
+For a strictly passive cubic branch $I(V) = g_0 V + \beta V^3$ ($g_0 > 0, \beta > 0$), the differential conductance is $g_{\mathrm{diff}}(V) = g_0 + 3\beta V^2$ and its elasticity is
+\begin{equation}
+  \mathcal{E}_g(V) \coloneqq \frac{V g_{\mathrm{diff}}'(V)}{g_{\mathrm{diff}}(V)} = \frac{6\beta V^2}{g_0 + 3\beta V^2}.
+\end{equation}
+In both a 2-branch parallel digon ($R_p \parallel B$) and a 3-branch SP divider, $R_{\mathrm{sec}}$ is strictly increasing in $R_p$ (\lid{m163\ub{}parallel\ub{}digon\ub{}dc\ub{}secant\ub{}rayleigh\ub{}monotonicity}, \lid{m163\ub{}sp3\ub{}divider\ub{}dc\ub{}secant\ub{}rayleigh\ub{}monotonicity}). Yet the small-signal differential resistance reverses sign ($\Delta R_p > 0 \implies \Delta r_{\mathrm{diff}} < 0$) if and only if $\mathcal{E}_g(V) > 1 \iff 3\beta V^2 > g_0$ (\lid{m163\ub{}parallel\ub{}digon\ub{}incremental\ub{}rayleigh\ub{}reversal\ub{}iff}, \lid{m163\ub{}conductance\ub{}elasticity\ub{}gt\ub{}one\ub{}iff\ub{}superquadratic\ub{}threshold}).
+
+\begin{theorem}[Depth-2 Quadratic ($s=2$) \& Dual ($s=1/2$) Collapse Isolating Ohm's Law]
+For pure quadratic branches ($s=2$, $\mathcal{E}_g \equiv 1$), incremental Rayleigh monotonicity holds universally on depth-1 digons and 3-branch SP dividers (\lid{m163\ub{}quadratic\ub{}s2\ub{}low\ub{}depth\ub{}incremental\ub{}rayleigh\ub{}shield}), yet collapses at SP depth~2: on a 4-branch SP network with $R_p: \tfrac{1}{7} \to \tfrac{2}{3}$,
+\begin{equation}
+  R_{\mathrm{sec}}: \frac{1}{9} \longrightarrow \frac{1}{8}\;\text{(UP)}, \qquad r_{\mathrm{diff}}: \frac{20}{269} \longrightarrow \frac{22}{299}\;\text{(DOWN)}
+\end{equation}
+(\lid{m163\ub{}quadratic\ub{}s2\ub{}depth2\ub{}sp4\ub{}incremental\ub{}rayleigh\ub{}collapse}). By planar V--I duality, sublinear $s=1/2$ branches collapse identically under fixed-voltage drive (\lid{m163\ub{}dual\ub{}sublinear\ub{}s\ub{}half\ub{}sp4\ub{}fixed\ub{}voltage\ub{}collapse\ub{}and\ub{}ohm\ub{}uniqueness}), leaving linear Ohm's law ($s=1$, $\beta=0$) as the unique Rayleigh-monotone power law.
+\end{theorem}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth, height=4.3cm,
+  xlabel={Parallel Shunt Resistance State ($R_p$)},
+  ylabel={Resistance ($\Omega$)},
+  symbolic x coords={$51\,\Omega$,$100\,\Omega$,$220\,\Omega$,OPEN},
+  xtick=data, ymin=0, ymax=80,
+  grid=both, grid style={draw=bordergray!55},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize\bfseries},
+  legend style={font=\scriptsize, at={(0.03,0.96)}, anchor=north west, draw=bordergray, fill=white}
+]
+\addplot[very thick, color=accent, mark=square*, mark size=1.8pt] coordinates {
+  ($51\,\Omega$, 50.174) ($100\,\Omega$, 59.8) ($220\,\Omega$, 65.2) (OPEN, 69.419)
+};
+\addplot[very thick, color=crimson, mark=*, mark size=1.8pt] coordinates {
+  ($51\,\Omega$, 43.154) ($100\,\Omega$, 11.730) ($220\,\Omega$, 7.137) (OPEN, 5.100)
+};
+\legend{DC Secant $R_{\mathrm{DC}}$ ($+38.4\%$), AC Incremental $r_{\mathrm{diff}}$ ($-88.2\%$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Opposite-sign secant--incremental Rayleigh splitting in a 2-part \texttt{1N4148}$\,\parallel\,R_p$ digon at $I_0 = 10\,\text{mA}$ (\texttt{B163\_\allowbreak{}01}): raising $R_p$ from $51\,\Omega$ to OPEN increases $R_{\mathrm{DC}}$ by $+38.4\%$ while collapsing $r_{\mathrm{diff}}$ by $-88.2\%$.}
+\label{fig:m163_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M163})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by namespace \lid{M163IncrementalRayleighSeriesParallelCollapseModule} inside \texttt{FieldLean/\allowbreak{}All.lean} (supported by 29 private constructive lemmas, totaling 42 theorems across 1{{,}}921 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_\allowbreak{}zero\_\allowbreak{}axiom\_\allowbreak{}print\_\allowbreak{}axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M163} (13/13 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m163\ub{}cubic\ub{}branch\ub{}strict\ub{}passivity\ub{}and\ub{}secant\ub{}monotonicity} & Over ANY OrderedField F, every cubic branch i(v) = g0 v + beta v\textasciicircum{}3 with g0 \textgreater{} 0 and beta \textgreater{}= 0: 1. Satisfies exact sum-of-squares secant factorization (zero calculus!): i(v2) - i(v1)... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m163\ub{}cubic\ub{}exact\ub{}first\ub{}order\ub{}increment\ub{}identity} & Exact finite-increment decomposition over OrderedField F: i(v + dv) - i(v) = g\_\allowbreak\{\}diff(v) dv + beta (3 v dv\textasciicircum{}2 + dv\textasciicircum{}3). Constructively grounds m163\_\allowbreak\{\}cubicDiffCond as the exact linear... & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m163\ub{}parallel\ub{}digon\ub{}dc\ub{}secant\ub{}rayleigh\ub{}monotonicity} & In ANY 2-branch parallel digon (Rp || B) with strictly passive monotone B driven at fixed positive DC current I0 \textgreater{} 0, increasing shunt resistance 0 \textless{} Rp1 \textless{} Rp2 ALWAYS strictly increases... & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m163\ub{}sp3\ub{}divider\ub{}dc\ub{}secant\ub{}rayleigh\ub{}monotonicity} & In ANY 3-branch Series-Parallel divider (Rs in series with Rp || B) driven at fixed terminal voltage V0 \textgreater{} 0, increasing shunt resistance 0 \textless{} Rp1 \textless{} Rp2 strictly raises internal node... & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m163\ub{}parallel\ub{}digon\ub{}incremental\ub{}rayleigh\ub{}reversal\ub{}iff} & Exact algebraic difference of small-signal incremental conductance between two operating states (Rp1, V1) and (Rp2, V2) (0 \textless{} Rp1, 0 \textless{} Rp2): G\_\allowbreak\{\}diff(Rp2, V2) - G\_\allowbreak\{\}diff(Rp1, V1) = 3 beta ... & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m163\ub{}conductance\ub{}elasticity\ub{}gt\ub{}one\ub{}iff\ub{}superquadratic\ub{}threshold} & For any cubic passive branch i(V) = g0 V + beta V\textasciicircum{}3 (g0 \textgreater{} 0, beta \textgreater{}= 0): 1. Exact excess identity: V i''(V) - i'(V) = 3 beta * V\textasciicircum{}2 - g0. 2. Conductance elasticity exceeds unity (1... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m163\ub{}ohmic\ub{}linear\ub{}digon\ub{}and\ub{}sp3\ub{}incremental\ub{}rayleigh\ub{}invariance} & In the pure Ohmic limit B.beta = 0 (B.g0 \textgreater{} 0): 1. DC secant resistance equals AC incremental resistance identically (R\_\allowbreak\{\}sec = r\_\allowbreak\{\}diff). 2. Increasing shunt resistance 0 \textless{} Rp1 \textless{} Rp2... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m163\ub{}parallel\ub{}digon\ub{}fixed\ub{}current\ub{}splitting\ub{}rational\ub{}witness} & Over ANY OrderedField F, the strictly passive monotone 2-branch parallel digon B = \textless{}1, 8\textgreater{} (i\_\allowbreak\{\}D(v) = v + 8 * v\textasciicircum{}3) driven at fixed DC current I0 = 10 exhibits opposite-sign... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m163\ub{}sp3\ub{}fixed\ub{}voltage\ub{}splitting\ub{}rational\ub{}witness} & Over ANY OrderedField F, the 3-branch Series-Parallel divider (Rs = 1 in series with Rp || B, B = \textless{}1, 8\textgreater{}) driven at FIXED terminal voltage V0 = 21/2 shatters the Series-Parallel... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m163\ub{}quadratic\ub{}s2\ub{}low\ub{}depth\ub{}incremental\ub{}rayleigh\ub{}shield} & Exact zero-calculus polynomial shield theorem for forward-quadrant quadratic (s = 2) passive branches i\_\allowbreak\{\}Q(V) = g0 V + k V\textasciicircum{}2 (g0 \textgreater{}= 0, k \textgreater{}= 0): Whenever two KCL operating points (Gp1,... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m163\ub{}quadratic\ub{}s2\ub{}depth2\ub{}sp4\ub{}incremental\ub{}rayleigh\ub{}collapse} & Despite Theorem 10's complete shield on 2-branch and 3-branch fixed-V0 networks, quadratic (s = 2) Incremental Rayleigh Monotonicity COLLAPSES on the 4-branch depth-2 Series-Parallel network... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m163\ub{}dual\ub{}sublinear\ub{}s\ub{}half\ub{}sp4\ub{}fixed\ub{}voltage\ub{}collapse\ub{}and\ub{}ohm\ub{}uniqueness} & Planar V-I dualization (V \textless{}-\textgreater{} I, G \textless{}-\textgreater{} R, parallel \textless{}-\textgreater{} series) of Theorem 11 yields a 4-branch depth-2 Series-Parallel network ((Rs\_\allowbreak\{\}var + D1) || Rp1) + D2 of current-controlled sublinear (s... & \texttt{0 ax.} \\
+\midrule
+13 & \lid{m163\ub{}incremental\ub{}rayleigh\ub{}collapse\ub{}rational\ub{}master\ub{}witness} & Unified master verification over ANY OrderedField F certifying: 1. Strict passivity and drift-diffusion monotonicity of cubic passive branch B = \textless{}1, 8\textgreater{}; 2. Opposite-sign Secant-Incremental... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 53})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M163} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 53}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_\allowbreak{}results\_\allowbreak{}v173\_\allowbreak{}310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 53} (\texttt{M163}) 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B163\_\allowbreak\{\}01} & 2-Branch Parallel Digon Fixed-Current Opposite-Sign Rayleigh Splitting (+38.4\% DC Rise vs... & R\_\allowbreak\{\}DC(51-\textgreater{}OPEN)=[50.174-\textgreater{}69.417] Ohm;... & R\_\allowbreak\{\}DC(51-\textgreater{}OPEN)=[50.174-\textgreater{}69.419] Ohm;... & \texttt{6.222e-05} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B163\_\allowbreak\{\}02} & 3-Branch Series-Parallel Fixed-Voltage Shield Collapse (+48.2\% DC Secant Rise vs -27.3\% AC... & R\_\allowbreak\{\}DC(51-\textgreater{}OPEN)=[150.878-\textgreater{}223.605] Ohm;... & R\_\allowbreak\{\}DC(51-\textgreater{}OPEN)=[150.878-\textgreater{}223.612] Ohm;... & \texttt{3.833e-05} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B163\_\allowbreak\{\}03} & Ohmic Linear (s=1, beta=0) Control Verifying Exact DC=AC Identity \& Classical Rayleigh... & Digon R\_\allowbreak\{\}DC=r\_\allowbreak\{\}diff=[29.143, 50.746, 68.000] Ohm;... & Digon r\_\allowbreak\{\}diff=[29.143, 50.746, 68.000] Ohm; SP3=[129.143, 150.746,... & \texttt{3.319e-07} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B163\_\allowbreak\{\}04} & Square-Law (s=2) ALD110800 Low-Depth SP3 Rayleigh Shield (r\_\allowbreak\{\}diff UP) vs... & SP3 r\_\allowbreak\{\}diff=[178.402-\textgreater{}207.802] Ohm (UP); SP4... & SP3 r\_\allowbreak\{\}diff=[178.402-\textgreater{}207.802] Ohm (UP); SP4... & \texttt{1.696e-07} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M163} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M163} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{CalvertKeady2004} B.~Calvert and G.~Keady, ``Braess's paradox and power-law nonlinearities in networks,'' \emph{J.\ Aust.\ Math.\ Soc.}, vol.~77, pp.~229--249, 2004.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

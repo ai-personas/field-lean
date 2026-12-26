@@ -6,6 +6,8 @@ on:
     paths:
       - "verification/spice/**"
       - "verification/simulator/m18*.py"
+      - "verification/simulator/field_lean_circuit_simulator.py"
+      - "verification/simulator/checks/check_m175_*.py"
       - "verification/simulator/checks/check_m176_*.py"
       - "verification/simulator/checks/check_m177_*.py"
       - "verification/simulator/checks/check_m178_*.py"
@@ -29,6 +31,8 @@ on:
     paths:
       - "verification/spice/**"
       - "verification/simulator/m18*.py"
+      - "verification/simulator/field_lean_circuit_simulator.py"
+      - "verification/simulator/checks/check_m175_*.py"
       - "verification/simulator/checks/check_m176_*.py"
       - "verification/simulator/checks/check_m177_*.py"
       - "verification/simulator/checks/check_m178_*.py"
@@ -95,6 +99,7 @@ jobs:
       - name: Run ngspice-coupled & categorical M176–M192 verification oracles (incl. Packs 83–85)
         run: |
           pytest -v \
+            verification/simulator/checks/check_m175_complex_field_smith_phasor.py \
             verification/simulator/checks/check_m176_nonordered_ambient_coupled_oscillation.py \
             verification/simulator/checks/check_m177_categorical_open_port_foundation.py \
             verification/simulator/checks/check_m178_self_powered_scale_invariant_water_filter.py \

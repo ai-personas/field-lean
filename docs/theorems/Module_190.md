@@ -1,10 +1,10 @@
-# Module 190 (`FieldLean.Frontier.M190`): Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion Theorems
+# Module 190 (`FieldLean.Physics.PhotovoltaicMultisystem`): Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion Theorems
 
-- **Lean Module**: `lean/FieldLean/Frontier/M190.lean` (`19,622` lines, wired into `lean/FieldLean/All.lean` and `lakefile.toml`)
-- **Toolchain & Kernel Purity**: Stock `leanprover/lean4:v4.15.0` (`-DwarningAsError=true --tstack=131072`), `274` public theorems, `220 / 220` `#print axioms` audits printing `does not depend on any axioms` (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom `axiom`, `0 simp`, `0 funext`)
-- **Algebraic Spine (`FieldLean.UniversalMath`)**: `OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5` (`𝔽_5`), `m177_CommRingCore`, second-order Weil jets `J²(R)`, dual numbers `R[ε]/(ε²)`, and non-Abelian Hamilton quaternions `ℍ(R)`
-- **SPICE Benchtop Verification (`ngspice-39`, Pack 83)**: `spice/02_cots_netlists/pack_83_m190_photovoltaic_multisystem/b190_01_*.cir` .. `b190_17_*.cir` (`17 / 17` exit `0`, `0` failed measurements)
-- **Python Verification Oracle**: `simulator/checks/check_m190_photovoltaic_multisystem_theorems.py` (`72 / 72` `pytest` checks covering all 70 theorem suites, Lean zero-axiom DAG integration, and strict terminology hygiene)
+- **Lean Module**: `FieldLean/Physics/PhotovoltaicMultisystem.lean` (`21,023` lines, wired into `FieldLean/All.lean` and `lakefile.toml`)
+- **Toolchain & Kernel Purity**: Stock `leanprover/lean4:v4.15.0` (`-DwarningAsError=true --tstack=131072`), `251` public + `385` private = `636` theorems, `0` axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`, `0 simp`, `0 funext`) audited via `FieldLean/Audit/DiscoveryCli.lean` (`trustLevel := 0`)
+- **Algebraic Spine (`FieldLean/Algebra/`)**: `OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5` (`𝔽_5`), `m177_CommRingCore`, second-order Weil jets `J²(R)`, dual numbers `R[ε]/(ε²)`, and non-Abelian Hamilton quaternions `ℍ(R)`
+- **SPICE Benchtop Verification (`ngspice-39`, Pack 83)**: `verification/spice/netlists/pack_83_m190_photovoltaic_multisystem/b190_01_*.cir` .. `b190_17_*.cir` (`17 / 17` exit `0`, `0` failed measurements)
+- **Python Verification Oracle**: `verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py` (`72 / 72` `pytest` checks covering all 70 theorem suites, Lean zero-axiom DAG integration, and strict terminology hygiene)
 
 ## Domain Breakdown (70 Theorem Suites across 10 Photovoltaic Domains)
 

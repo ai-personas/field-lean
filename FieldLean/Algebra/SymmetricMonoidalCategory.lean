@@ -24970,18 +24970,21 @@ structure RLinearAlgBimodule {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   lAct_smul_arg : ∀ r a m, B.lAct (Alg.smul r a) m = rsmul r (B.lAct a m)
   rAct_smul_arg : ∀ r m a, B.rAct m (Alg.smul r a) = rsmul r (B.rAct m a)
 
+private theorem rsmul_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
+    (r : R) : RB.rsmul r B.zero = B.zero := by
+  have h0 := RB.rsmul_add r B.zero B.zero
+  rw [B.zero_add] at h0
+  have h1 := congrArg (fun z => B.add (B.neg (RB.rsmul r B.zero)) z) h0
+  dsimp only at h1
+  rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
+  exact h1.symm
+
 private theorem rsmul_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (r : R) (m : M) : RB.rsmul r (B.neg m) = B.neg (RB.rsmul r m) := by
-  have hz : RB.rsmul r B.zero = B.zero := by
-    have h0 := RB.rsmul_add r B.zero B.zero
-    rw [B.zero_add] at h0
-    have h1 := congrArg (fun z => B.add (B.neg (RB.rsmul r B.zero)) z) h0
-    dsimp only at h1
-    rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
-    exact h1.symm
   have h := RB.rsmul_add r m (B.neg m)
-  rw [B.add_neg, hz] at h
+  rw [B.add_neg, rsmul_zero RB r] at h
   have h2 := congrArg (fun z => B.add (B.neg (RB.rsmul r m)) z) h
   dsimp only at h2
   rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2
@@ -25018,15 +25021,6 @@ theorem hochschildD1_rbilinear {R : Type u} {C : m177_CommRingCore R} {A M : Typ
         RB.rAct_smul_arg, ← rsmul_neg RB r (f (Alg.mul a b)),
         ← RB.rsmul_add, ← RB.rsmul_add]
 
-private theorem rsmul_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
-    {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
-    (r : R) : RB.rsmul r B.zero = B.zero := by
-  have h0 := RB.rsmul_add r B.zero B.zero
-  rw [B.zero_add] at h0
-  have h1 := congrArg (fun z => B.add (B.neg (RB.rsmul r B.zero)) z) h0
-  dsimp only at h1
-  rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
-  exact h1.symm
 
 /-- Predicate asserting that a 1-cochain `f : A → M` is additive (`f(a + b) = f(a) + f(b)`). -/
 def IsAdditive1Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}

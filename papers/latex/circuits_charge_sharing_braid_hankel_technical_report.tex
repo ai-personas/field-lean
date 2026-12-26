@@ -1,0 +1,548 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{217,119,6}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Non-Commutative Charge-Sharing Braid Algebra, All-Horizon Greedy Heat Dominance, and Single-Pin Four-Sample Hankel Diagnostics},
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 136, v136)}
+}
+
+\setlength{\columnsep}{5.8mm}
+\renewcommand{\baselinestretch}{0.97}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.7ex plus -0.4ex minus -0.2ex}{0.7ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.2ex plus -0.3ex minus -0.15ex}{0.45ex plus 0.1ex}{\normalfont\normalsize\bfseries\color{primary}}}
+\makeatother
+
+\setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
+\emergencystretch=1.8em
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
+  \setlength{\abovedisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\belowdisplayshortskip}{2.4pt plus 0.8pt}%
+  \setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}%
+}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcommand{\kappaB}{\kappa_{123}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\color{primary} Non-Commutative Charge-Sharing Braid Algebra, All-Horizon Greedy Heat Dominance, and Single-Pin Four-Sample Hankel Diagnostics\par}
+  \vspace{6pt}
+  {\normalsize Axiomatic Multiphysics Circuit Theory Monograph --- Module 136 (\texttt{v136})\par}
+  {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} Hardware Stress Verification\par}
+  \vspace{6pt}
+\end{center}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{2.5pt}\small
+    \textbf{\color{primary}Abstract---}Pairwise charge sharing across a three-capacitor chain $(C_1,C_2,C_3)$ linked by two switches $(S_{12},S_{23})$ is governed by alternating $C$-weighted orthogonal projections in $\mathbb{R}^3$ rather than commuting scalar averaging. Starting solely from raw branch primitives over an arbitrary \texttt{OrderedField F} in Stock Lean 4.15.0 (\texttt{Init}-only, 12 public and 27 total theorems, zero global axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}), we establish four emergent theorem families: (i) $R_{\mathrm{on}}$-invariant Lagrange Joule heat and exact one-step rank-1 spectral collapse of free electrostatic energy with contraction ratio $\kappa_{123} = C_1 C_3 / [(C_1+C_2)(C_2+C_3)]$; (ii) an exact all-horizon energy commutator proving that whichever initial switch dissipates less heat strictly dominates every finite horizon $k \ge 0$ with zero crossover; (iii) a dissipative Artin braid anomaly ($S_{12}S_{23}S_{12} \neq S_{23}S_{12}S_{23}$) with componentwise two-step contraction $\kappa_{123}$ and an exact iso-dissipative cone ($E_{12\cdot 23\cdot 12}=E_{23\cdot 12\cdot 23} \iff H_{12}=H_{23}$); and (iv) single-pin four-sample blind metrology from bridge node $v_2$ alone, recovering $(C_1,C_3)$ given $C_2$, recovering $(\kappa_{123}, v_3)$ without any capacitance knowledge, and predicting infinite-horizon equilibrium $V_\infty = Q_{\mathrm{tot}}/C_{\mathrm{tot}}$ via a capacitance-free $2\times 2$ Hankel ratio related to Aitken's $\Delta^2$/Shanks extrapolation. Primary target domains are linear-capacitance supercapacitor banks, DC-link modules, and switched-capacitor/SAR-ADC built-in self-test (BIST), with Li-ion cells treated strictly as local small-$\Delta V$ linearizations. Six \texttt{ngspice-39} benchmarks ($C_1{=}4\text{ mF}, C_2{=}2\text{ mF}, C_3{=}6\text{ mF}$, $R_{\mathrm{on12}}{=}50\text{ m}\Omega$, $R_{\mathrm{on23}}{=}85\text{ m}\Omega$) and a non-ideal stress suite (settling $3\tau$--$10\tau$, leakage $1\text{ k}\Omega$--$10\text{ k}\Omega$, 500-trial 10/12/16-bit ADC Monte Carlo) establish quantitative operating envelopes for real hardware deployment.
+    \vspace{2.5pt}%
+  }%
+}
+\vspace{8pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction and Honest Scope}
+\label{sec:intro}
+
+Switched-capacitor equalization networks appear across supercapacitor energy-storage banks, modular multilevel DC-link stages, flying-capacitor balancers, and capacitive DAC / successive-approximation-register (SAR) ADC arrays~\cite{kaczmarz1937,neumann1950,aitken1926,shanks1955}. In a three-cell chain $(C_1, C_2, C_3)$ with two controllable switches $S_{12}$ and $S_{23}$ (Fig.~\ref{fig:schematic}), closing a switch merges two nodes to their charge-weighted mean potential while dissipating an $R_{\mathrm{on}}$-invariant Joule heat determined purely by the capacitance harmonic mean and squared voltage step. Because the two merging hyperplanes $\{v_1=v_2\}$ and $\{v_2=v_3\}$ are non-orthogonal under the physical electrostatic metric $M = \mathrm{diag}(C_1,C_2,C_3)$, alternating switch closures form a non-commutative dissipative semigroup.
+
+\textbf{Honest Mathematical Framing.}
+Algebraically, the discrete charge-sharing operators $S_{12}$ and $S_{23}$ are exact $M$-orthogonal projections onto two 2-dimensional subspaces of $\mathbb{R}^3$ whose intersection is the 1-dimensional equilibrium line $\mathrm{span}(1,1,1)$~\cite{neumann1950,kaczmarz1937}. The principal angle $\theta$ between their orthogonal complements satisfies $\cos^2\theta = \kappaB = \frac{C_1 C_3}{(C_1+C_2)(C_2+C_3)}$, which immediately explains why the free energy collapses to a rank-1 geometric decay after a single switch closure. Likewise, the four-sample equilibrium predictor $V_\infty = (u_1 u_4 - u_2 u_3)/(u_1 - u_2 - u_3 + u_4)$ is an exact 2-periodic rational sequence extrapolation closely related to Aitken's $\Delta^2$ process~\cite{aitken1926} and the Shanks transformation~\cite{shanks1955}. What Module~136 contributes is: (1) a strictly bottom-up, zero-axiom constructive derivation of all 12 public (27 total) identities over an arbitrary \texttt{OrderedField F} directly from $q=Cv$, local KCL, and wire equilibrium---without assuming energy conservation, Hilbert-space spectral theory, or real completeness; (2) the exact all-horizon energy commutator and dissipative Artin braid characterization; (3) closed-form single-pin blind parameter reconstruction for $(C_1,C_3,\kappaB,v_3,V_\infty)$; and (4) quantified \texttt{ngspice-39} non-ideal stress bounds.
+
+\textbf{Target Hardware Domains.}
+Because the derivations assume linear charge-voltage relations $q_i = C_i v_i$, the theorems apply directly to \emph{supercapacitor banks}, \emph{DC-link film/electrolytic capacitor modules}, and \emph{switched-capacitor / SAR-ADC built-in self-test (BIST)}. Application to electrochemical \emph{Li-ion battery cells} is valid only as a local small-$\Delta V$ linearization ($C_{\mathrm{diff}} = dQ/dV \approx \text{const}$ over narrow state-of-charge windows, neglecting open-circuit voltage hysteresis and Warburg diffusion tails).
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  capbox/.style={draw=primary, thick, fill=panelbg, rounded corners=2pt, minimum width=1.25cm, minimum height=0.82cm, align=center},
+  sw/.style={draw=accent, very thick, fill=accent!12, rounded corners=2pt, minimum width=1.18cm, minimum height=0.46cm, align=center},
+  pinbox/.style={draw=tealacc, thick, fill=tealacc!10, rounded corners=2pt, align=center}
+]
+  % Left: 3-cell bridge circuit schematic
+  \node[capbox] (C1) at (0, 0) {\textbf{$C_1$}\\4\,mF\\{\scriptsize $v_1{=}4.2$\,V}};
+  \node[capbox] (C2) at (2.8, 0) {\textbf{$C_2$}\\2\,mF\\{\scriptsize $v_2{=}3.5$\,V}};
+  \node[capbox] (C3) at (5.6, 0) {\textbf{$C_3$}\\6\,mF\\{\scriptsize $v_3{=}2.6$\,V}};
+
+  \node[sw] (S12) at (1.4, 0.92) {$S_{12}$\\{\scriptsize $50\text{\,m}\Omega$}};
+  \node[sw] (S23) at (4.2, 0.92) {$S_{23}$\\{\scriptsize $85\text{\,m}\Omega$}};
+
+  \draw[thick, primary] (C1.north) |- (S12.west);
+  \draw[thick, primary] (S12.east) -| ($(C2.north)+(-0.18,0)$);
+  \draw[thick, primary] ($(C2.north)+(0.18,0)$) |- (S23.west);
+  \draw[thick, primary] (S23.east) -| (C3.north);
+
+  % Common ground rail
+  \draw[thick, primary] (C1.south) -- ++(0,-0.32) -- ++(5.6,0) -- (C3.south);
+  \draw[thick, primary] (C2.south) -- ++(0,-0.32);
+  \draw[thick, primary] (2.8,-0.73) -- ++(0,-0.16);
+  \draw[thick, primary] (2.58,-0.89) -- (3.02,-0.89);
+  \draw[thick, primary] (2.67,-0.96) -- (2.93,-0.96);
+  \draw[thick, primary] (2.75,-1.03) -- (2.85,-1.03);
+
+  % Single-pin ADC tap on v2
+  \node[pinbox, minimum width=2.45cm] (ADC) at (2.8, 1.88) {\textbf{Single ADC Pin ($v_2$)}\\Samples $(u_1,u_2,u_3,u_4)$};
+  \draw[-{Stealth[length=2.2mm]}, very thick, tealacc] (C2.north) -- (ADC.south);
+  \fill[tealacc] (2.8, 0.41) circle (1.8pt);
+
+  % Real-World Usage badge under schematic
+  \node[draw=primary!70, fill=primary!6, rounded corners=2pt, text width=6.55cm, inner sep=4pt, align=left, font=\scriptsize] at (2.8, -1.68) {%
+    \textbf{\color{primary}Real-World Usage (Supercap SoH \& SAR-ADC BIST):} Tap \emph{only} bridge node $v_2$ with a single ADC channel and zero current sensors. Four alternating closures reconstruct aging $C_1, C_3$, hidden cell voltage $v_3$, and final equilibrium $V_\infty$ online.%
+  };
+
+  % Right: 4-sample bridge waveform plot converging to V_inf
+  \begin{axis}[
+    at={(7.6cm,-1.35cm)},
+    width=8.6cm, height=3.85cm,
+    xlabel={\scriptsize Switch Step $m$ (Schedule A: $S_{12}\!\to\!S_{23}\!\to\!S_{12}\!\to\!S_{23}\!\dots$)},
+    ylabel={\scriptsize Bridge Voltage $v_2$ (V)},
+    xmin=0.65, xmax=6.35, ymin=2.62, ymax=4.28,
+    xtick={1,2,3,4,5,6},
+    xticklabels={$u_1$,$u_2$,$u_3$,$u_4$,$u_5$,$u_6$},
+    ytick={2.8,3.283,3.6,4.0},
+    yticklabels={2.80,3.283,3.60,4.00},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=bordergray}
+  ]
+    \addplot[thick, primary, mark=*, mark size=2.1pt] coordinates {
+      (1, 3.9667) (2, 2.9417) (3, 3.6250) (4, 3.1125) (5, 3.4542) (6, 3.1979)
+    };
+    \addlegendentry{Bridge $v_2$ ($u_1{\dots}u_6$)}
+    \addplot[thick, dashed, crimson, domain=0.7:6.3] {3.2833};
+    \addlegendentry{Hankel $V_\infty = \frac{197}{60}\text{\,V}$}
+    \node[font=\tiny, primary, above] at (axis cs:1,3.97) {3.967\,V};
+    \node[font=\tiny, primary, below] at (axis cs:2,2.93) {2.942\,V};
+    \node[font=\tiny, primary, above] at (axis cs:3,3.63) {3.625\,V};
+    \node[font=\tiny, primary, below] at (axis cs:4,3.10) {3.113\,V};
+    \draw[thick, tealacc, rounded corners=1.5pt] (axis cs:0.75,2.70) rectangle (axis cs:4.28,4.18);
+    \node[font=\tiny\bfseries, tealacc, anchor=north east] at (axis cs:4.24,4.16) {4-Sample Window};
+  \end{axis}
+\end{tikzpicture}
+\caption{Three-cell switched-capacitor bridge ($C_1{=}4\text{\,mF}, C_2{=}2\text{\,mF}, C_3{=}6\text{\,mF}$) and single-pin bridge waveform $u_1{\dots}u_6$. Only the first four samples $(u_1,u_2,u_3,u_4)$ on $v_2$ are needed to recover $C_1, C_3, \kappaB, v_3$, and the infinite-horizon equilibrium $V_\infty = 3.283333\text{\,V}$.}
+\label{fig:schematic}
+\end{figure*}
+
+\section{Axiomatic Architecture and Theorem Families}
+\label{sec:theorems}
+
+All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChargeFluxBraidNetworks.lean} (Module~136 of the \texttt{v136} unified monograph) over an arbitrary \texttt{OrderedField F} with zero external imports and zero global axioms. Let a three-cell bank $B = (C_1,C_2,C_3)$ satisfy $C_1,C_2,C_3 > 0$ and state $s = (v_1,v_2,v_3)$. Define total capacitance $C_{\mathrm{tot}} = C_1+C_2+C_3$, total charge $Q_{\mathrm{tot}}(s) = C_1 v_1 + C_2 v_2 + C_3 v_3$, equilibrium voltage $V_\infty(s) = Q_{\mathrm{tot}}(s)/C_{\mathrm{tot}}$, doubled electrostatic energy $2E(s) = C_1 v_1^2 + C_2 v_2^2 + C_3 v_3^2$, and doubled free energy
+\begin{equation}
+  2E_{\mathrm{free}}(s) = 2E(s) - \frac{Q_{\mathrm{tot}}(s)^2}{C_{\mathrm{tot}}}.
+\end{equation}
+The two pairwise charge-sharing maps are
+\begin{align}
+  S_{12}(s) &= \Bigl(\tfrac{C_1 v_1 + C_2 v_2}{C_1+C_2},\;\tfrac{C_1 v_1 + C_2 v_2}{C_1+C_2},\;v_3\Bigr), \\
+  S_{23}(s) &= \Bigl(v_1,\;\tfrac{C_2 v_2 + C_3 v_3}{C_2+C_3},\;\tfrac{C_2 v_2 + C_3 v_3}{C_2+C_3}\Bigr),
+\end{align}
+with doubled pairwise Lagrange Joule heats
+\begin{equation}
+  2H_{12}(s) = \frac{C_1 C_2}{C_1+C_2}(v_1-v_2)^2, \quad
+  2H_{23}(s) = \frac{C_2 C_3}{C_2+C_3}(v_2-v_3)^2.
+\end{equation}
+Define the two alternating schedules starting from $S_{12}$ or $S_{23}$:
+\begin{align*}
+  \mathrm{schedA}_0(s) &= S_{12}(s), &
+  \mathrm{schedB}_0(s) &= S_{23}(s),\\
+  \mathrm{schedA}_{2j+1} &= S_{23}\circ\mathrm{schedA}_{2j}, &
+  \mathrm{schedA}_{2j+2} &= S_{12}\circ\mathrm{schedA}_{2j+1},\\
+  \mathrm{schedB}_{2j+1} &= S_{12}\circ\mathrm{schedB}_{2j}, &
+  \mathrm{schedB}_{2j+2} &= S_{23}\circ\mathrm{schedB}_{2j+1}.
+\end{align*}
+Notice $k=0$ corresponds to 1 switch closure ($m=1$), and $k=2$ corresponds to the 3-step Artin braid words $S_{12}S_{23}S_{12}$ and $S_{23}S_{12}S_{23}$.
+
+\subsection{Family I: Pairwise Sharing \& Spectral Collapse}
+
+\begin{theorem}[Emergent Shared Potential \& $R_{\mathrm{on}}$-Invariant Heat; Lean Theorems 1--2]
+From raw branch laws $q_a=C_a v_a$, $q_b=C_b v_b$, local KCL ($q_a'=q_a-\Delta q$, $q_b'=q_b+\Delta q$), and wire equilibrium $G_{ab}(v_a'-v_b')=0$ with $G_{ab}\neq 0$ (\code{m136\ub emergent\ub two\ub node\ub shared\ub potential}), the settled potential is $v_a'=v_b'=(C_a v_a+C_b v_b)/(C_a+C_b)$ and $\Delta q = C_a C_b(v_a-v_b)/(C_a+C_b)$ independent of conductance $G_{ab}=1/R_{\mathrm{on}}$. On the three-cell bank (\code{m136\ub emergent\ub pairwise\ub global\ub charge\ub and\ub joule\ub heat}), both $S_{12}$ and $S_{23}$ conserve $Q_{\mathrm{tot}}$ and dissipate exact non-negative Lagrange heat:
+\begin{equation}
+  \begin{aligned}
+  2E(s) - 2E(S_{12}(s)) &= 2H_{12}(s) \ge 0,\\
+  2E(s) - 2E(S_{23}(s)) &= 2H_{23}(s) \ge 0.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[One-Step Spectral Collapse; Lean Theorems 3--4]
+For any merged state $(u,u,v_3)$ or $(v_1,w,w)$ (\code{m136\ub merged\ub state\ub free\ub energy\ub factorization}), the doubled free energy factors into a single quadratic gap:
+\begin{equation}
+  2E_{\mathrm{free}}(u,u,v_3) = \frac{(C_1+C_2)C_3}{C_{\mathrm{tot}}}(u-v_3)^2.
+\end{equation}
+Applying the complementary switch (\code{m136\ub one\ub step\ub spectral\ub collapse\ub contraction}) contracts $E_{\mathrm{free}}$ by the exact constant ratio
+\begin{equation}
+  \begin{aligned}
+  \kappaB &= \frac{C_1 C_3}{(C_1+C_2)(C_2+C_3)} \in (0,1),\\
+  1-\kappaB &= \frac{C_2 C_{\mathrm{tot}}}{(C_1+C_2)(C_2+C_3)}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+\noindent\textit{Geometric Meaning.} Although $\mathbb{R}^3$ has a 2-dimensional zero-charge subspace $Q_{\mathrm{tot}}=0$, the first switch projects the state onto a 1-dimensional line inside that subspace. Every subsequent alternating projection acts strictly inside a 2-line pencil with principal angle $\cos^2\theta = \kappaB$, eliminating all multi-mode transients after step 1.
+
+\subsection{Family II: All-Horizon Greedy Heat Dominance}
+
+\begin{theorem}[All-Horizon Energy Commutator \& Zero Crossover; Lean Theorems 5--6]
+For every horizon $k \in \mathbb{N}$ (\code{m136\ub all\ub horizon\ub noncommutative\ub energy\ub commutator}),
+\begin{equation}
+  2E(\mathrm{schedA}_k(s)) - 2E(\mathrm{schedB}_k(s)) = -\kappaB^k \bigl(2H_{12}(s) - 2H_{23}(s)\bigr).
+  \label{eq:commutator}
+\end{equation}
+Consequently (\code{m136\ub greedy\ub first\ub strictly\ub dominates\ub all\ub horizons}), if $H_{12}(s) < H_{23}(s)$, then for \emph{every} $k \in \mathbb{N}$,
+\begin{equation}
+  \begin{aligned}
+  E(\mathrm{schedB}_k(s)) &< E(\mathrm{schedA}_k(s)),\\
+  Q_{\mathrm{loss}}(\mathrm{schedA}_k) &< Q_{\mathrm{loss}}(\mathrm{schedB}_k).
+\end{aligned}
+\end{equation}
+\end{theorem}
+\noindent\textit{Implication.} A finite-horizon switched-capacitor balancer never experiences a horizon crossover: choosing the cooler first switch ($H_{\mathrm{first}}$ smaller) yields strictly higher retained energy and strictly lower cumulative heat at \emph{every} future cycle $k$, at zero hardware cost (Fig.~\ref{fig:greedy}).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.35cm,
+    ymode=log,
+    xlabel={\scriptsize Horizon Index $k$ ($m = k+1$ switch closures)},
+    ylabel={\scriptsize Energy Advantage $\Delta E_k$ (mJ)},
+    xmin=-0.3, xmax=5.3, ymin=0.004, ymax=0.6,
+    xtick={0,1,2,3,4,5},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[thick, primary, mark=square*, mark size=2.2pt] coordinates {
+      (0, 0.280833) (1, 0.140417) (2, 0.070208) (3, 0.035104) (4, 0.017552) (5, 0.008776)
+    };
+    \addlegendentry{Exact $\kappa_{123}^k(H_{23}{-}H_{12})$}
+    \addplot[only marks, accent, mark=o, mark size=3.1pt, very thick] coordinates {
+      (0, 0.28084) (1, 0.14042) (2, 0.07020) (3, 0.03510)
+    };
+    \addlegendentry{\texttt{ngspice-39} (\texttt{B136\_\allowbreak{}03})}
+    \node[font=\tiny\bfseries, crimson, anchor=west] at (axis cs:0.15,0.012) {Strict sign $>0$ for all $k\ge 0$ (Zero Crossover)};
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Usage (Zero-Hardware-Cost Balancer Clock Gating):} In modular supercapacitor and DC-link balancers, evaluating $H_{12} \lessgtr H_{23}$ before starting the clock selects the permanently cooler switching phase for any finite dwell horizon $k$.%
+  }%
+}
+\caption{All-horizon greedy energy advantage $\Delta E_k = E(\mathrm{schedA}_k)-E(\mathrm{schedB}_k)$ on the $(4,2,6)\text{\,mF}$ witness bank ($\kappaB = 0.5$, $H_{12}=0.3267\text{\,mJ}$, $H_{23}=0.6075\text{\,mJ}$).}
+\label{fig:greedy}
+\end{figure}
+
+\subsection{Family III: Dissipative Artin Braid \& Iso-Heat Cone}
+
+\begin{theorem}[Dissipative Artin Braid Recurrence \& Iso-Dissipative Cone; Lean Theorems 7--8]
+For all $k \in \mathbb{N}$ and every node $i \in \{1,2,3\}$ (\code{m136\ub dissipative\ub artin\ub braid\ub two\ub step\ub voltage\ub recurrence}), the non-commutative voltage anomaly obeys an exact componentwise two-step geometric contraction:
+\begin{equation}
+  \begin{aligned}
+  &v_i(\mathrm{schedA}_{k+2}(s)) - v_i(\mathrm{schedB}_{k+2}(s)) \\
+  &\quad = \kappaB \bigl(v_i(\mathrm{schedA}_k(s)) - v_i(\mathrm{schedB}_k(s))\bigr).
+\end{aligned}
+\end{equation}
+At $k=2$ ($S_{12}S_{23}S_{12}$ vs.\ $S_{23}S_{12}S_{23}$), total dissipated heat is equal if and only if the initial pairwise heats match (\code{m136\ub artin\ub braid\ub iso\ub dissipative\ub cone\ub iff}):
+\begin{equation}
+  E(S_{12}S_{23}S_{12}(s)) = E(S_{23}S_{12}S_{23}(s)) \iff H_{12}(s) = H_{23}(s).
+\end{equation}
+\end{theorem}
+\noindent Even on this iso-dissipative cone where both 3-step braid words burn identical heat ($|\Delta E_{\mathrm{braid}}| = 0$), the final cell voltages remain distinct (e.g., $312.50\text{\,mV}$ peak voltage discrepancy in \texttt{B136\_\allowbreak{}05}, Fig.~\ref{fig:braid}), proving that thermal symmetry does not imply state commutativity.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=\linewidth, height=4.1cm,
+    ybar, bar width=11pt,
+    ylabel={\scriptsize Braid Anomaly $\Delta v_i$ (V)},
+    ymin=-1.05, ymax=1.85,
+    symbolic x coords={$v_1$, $v_2$, $v_3$},
+    xtick=data,
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.96)}, anchor=north east, fill=white, draw=bordergray}
+  ]
+    \addplot[fill=primary!80, draw=primary] coordinates {
+      ($v_1$, -0.60) ($v_2$, 1.60) ($v_3$, -0.90)
+    };
+    \addlegendentry{Step $m{=}1$: $\Delta v(1)$}
+    \addplot[fill=accent!85, draw=accent!90!black] coordinates {
+      ($v_1$, -0.15) ($v_2$, 0.40) ($v_3$, -0.225)
+    };
+    \addlegendentry{Step $m{=}3$: $\Delta v(3) = 0.25\,\Delta v(1)$}
+    \draw[thick, black!60] (axis cs:$v_1$,0) -- (axis cs:$v_3$,0);
+  \end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\noindent\colorbox{panelbg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\textbf{\color{primary}Real-World Usage (Gate-Drive Phase-Swap Diagnostics):} On the iso-dissipative cone ($H_{12}{=}H_{23}$), swapped gate-drive phases produce identical thermal rise ($|\Delta E|{=}0$) yet leave $>300\text{\,mV}$ cell imbalance (\texttt{B136\_\allowbreak{}05}). Voltage-braid monitoring catches phase faults invisible to thermistors.%
+  }%
+}
+\caption{Exact two-step componentwise contraction of the Artin braid voltage anomaly $\Delta v(m{=}3) = \kappaB \Delta v(m{=}1)$ in \texttt{ngspice-39} (\texttt{B136\_\allowbreak{}04}, $\kappaB = 0.25$, rel.\ err.\ $5.92{\times}10^{-15}$).}
+\label{fig:braid}
+\end{figure}
+
+\subsection{Family IV: Single-Pin Four-Sample Hankel Metrology}
+
+Let $u_1,u_2,u_3,u_4$ denote four consecutive settled voltage samples read \emph{exclusively} at the bridge capacitor pin $v_2$ along Schedule~A: $u_m = (\mathrm{schedA}_{m-1}(s)).v_2$ for $m=1,2,3,4$, assuming non-trivial excitation $u_1 \neq u_2$.
+
+\begin{theorem}[Single-Pin Blind Metrology \& Hankel Predictor; Lean Theorems 9--11]
+Under $C_1,C_2,C_3 > 0$ and $u_1 \neq u_2$:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Blind Capacitance Reconstruction} (\code{m136\ub single\ub pin\ub four\ub sample\ub blind\ub capacitance\ub reconstruction}): Given only reference $C_2$,
+  \begin{equation}
+    C_1 = C_2 \frac{u_3 - u_2}{u_1 - u_3}, \qquad C_3 = C_2 \frac{u_3 - u_4}{u_4 - u_2},
+    \label{eq:blind_c}
+  \end{equation}
+  with provably non-zero denominators $u_1-u_3 \neq 0$ and $u_4-u_2 \neq 0$.
+  \item \textbf{Capacitance-Free $\kappaB$ and Hidden $v_3$} (\code{m136\ub single\ub pin\ub capacitance\ub free\ub contraction\ub and\ub hidden\ub v3}): Without knowing $C_1, C_2$, or $C_3$,
+  \begin{equation}
+    \kappaB = \frac{u_3 - u_4}{u_1 - u_2}, \qquad
+    v_3 = \frac{u_1 u_2 - u_1 u_4 - u_2^2 + u_2 u_3}{u_3 - u_4}.
+    \label{eq:hidden_v3}
+  \end{equation}
+  \item \textbf{$2\times 2$ Hankel Equilibrium Predictor} (\code{m136\ub single\ub pin\ub hankel\ub determinant\ub equilibrium\ub predictor}): Without any capacitance knowledge,
+  \begin{equation}
+    V_\infty = \frac{u_1 u_4 - u_2 u_3}{(u_1 - u_2) - u_3 + u_4} = \frac{\det\!\begin{pmatrix}u_1 & u_2\\ u_3 & u_4\end{pmatrix}}{(u_1 - u_3) + (u_4 - u_2)}.
+    \label{eq:hankel}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Rational Hardware Master Witness; Lean Theorem 12]
+In \code{m136\ub ev\ub bms\ub rational\ub master\ub witness}, instantiating $C_1{=}4, C_2{=}2, C_3{=}6$ and $(v_1,v_2,v_3) = (42/10, 35/10, 26/10)$ over any \texttt{OrderedField F} yields exact $\kappaB = 1/2$, strict all-horizon Schedule~A dominance, $u_1{=}119/30$, $u_2{=}353/120$, $u_3{=}29/8$, $u_4{=}249/80$, exact blind recovery $(C_1,C_3)=(4,6)$, and exact Hankel prediction $V_\infty = 197/60 \approx 3.283333\text{\,V}$.
+\end{corollary}
+
+\section{Constructive Zero-Axiom Proof Architecture}
+\label{sec:lean}
+
+Unlike numerical linear-algebra proofs that invoke real completeness, spectral decomposition, or Mathlib's classical tactics, Module~136 is built strictly bottom-up in Stock Lean~4.15.0 (\texttt{Init}-only) over a polymorphic \texttt{OrderedField F}. Every public theorem is audited via \texttt{\#print axioms} and depends on \textbf{zero} axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, and 0 \texttt{sorryAx}.
+
+The module comprises \textbf{27 total theorems} (12 public theorems + 15 private algebraic lemmas) structured in four dependency layers:
+\begin{enumerate}
+  \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \emph{Lagrange Two-Square Engine (9 private lemmas):} Natural-number embedding (\code{natF}), division/square cancellation, and the exact Lagrange identity $(A+B)(Ax^2+By^2) = (Ax+By)^2 + AB(x-y)^2$ drive Theorems~1--4 without calculus or square roots.
+  \item \emph{Schedule Invariance \& Free-Energy Contraction (2 private lemmas):} Induction on $k \in \mathbb{N}$ establishes global charge conservation and alternating merged-node invariants for $\mathrm{schedA}_k$ and $\mathrm{schedB}_k$, yielding Theorems~5--6 in closed form.
+  \item \emph{Zero-Charge Difference Contraction (1 private lemma):} Eliminating $C_2 u_A + C_3 z_A$ via $Q_{\mathrm{tot}}(A_k) = Q_{\mathrm{tot}}(B_k)$ proves the exact componentwise two-step braid scaling (Theorem~7) and iso-dissipative cone equivalence (Theorem~8).
+  \item \emph{Bridge Difference Factorization (3 private lemmas):} Expressing $(u_3-u_2)$, $(u_1-u_3)$, $(u_3-u_4)$, and $(u_4-u_2)$ as scalar multiples of $(u_1-u_2)$ yields simultaneous non-zero denominator proofs and the exact $2\times 2$ Hankel identity
+  \begin{align*}
+    u_1 u_4 - u_2 u_3 &= \frac{C_2 Q_{\mathrm{tot}}(s)(u_1-u_2)}{(C_1+C_2)(C_2+C_3)}, \\
+    (u_1-u_2)-u_3+u_4 &= \frac{C_2 C_{\mathrm{tot}}(u_1-u_2)}{(C_1+C_2)(C_2+C_3)},
+  \end{align*}
+  whose ratio cancels $C_2(u_1-u_2)/[(C_1+C_2)(C_2+C_3)]$ identically to produce $V_\infty = Q_{\mathrm{tot}}(s)/C_{\mathrm{tot}}$ (Theorem~11).
+\end{enumerate}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Zero-Axiom Module~136 Theorem Audit (12 Public / 27 Total in Lean 4.15.0) and \texttt{ngspice-39} Pack~26 Verification.}
+\label{tab:audit_spice}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}llXll@{}}
+\toprule
+\textbf{Bench} & \textbf{Family} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
+\midrule
+\texttt{B136\_\allowbreak{}01} & I & \code{m136\ub emergent\ub two\ub node\ub shared\ub potential}, \code{m136\ub emergent\ub pairwise\ub global\ub charge\ub and\ub joule\ub heat} & $V_m{=}3.966667$\,V, $H_{12}{=}0.326667$\,mJ (100:1 $R_{\mathrm{on}}$) & $3.966667$\,V, $0.326659$\,mJ ($2.43{\times}10^{-5}$) \\
+\texttt{B136\_\allowbreak{}02} & I & \code{m136\ub merged\ub state\ub free\ub energy\ub factorization}, \code{m136\ub one\ub step\ub spectral\ub collapse\ub contraction} & $E_{\mathrm{free}}(m{+}1)/E_{\mathrm{free}}(m) = 0.500000$ & $[0.500002, 0.500000, 0.499998, 0.500011]$ ($2.26{\times}10^{-5}$) \\
+\texttt{B136\_\allowbreak{}03} & II & \code{m136\ub all\ub horizon\ub noncommutative\ub energy\ub commutator}, \code{m136\ub greedy\ub first\ub strictly\ub dominates\ub all\ub horizons} & $\Delta E_{0..3}{=}[0.28083,0.14042,0.07021,0.03510]$\,mJ & $[0.28084,0.14042,0.07020,0.03510]$\,mJ ($1.74{\times}10^{-4}$) \\
+\texttt{B136\_\allowbreak{}04} & III & \code{m136\ub dissipative\ub artin\ub braid\ub two\ub step\ub voltage\ub recurrence} & $\Delta v(m{=}3) = 0.25\,\Delta v(m{=}1) = [-0.15, +0.40, -0.225]$\,V & $[-0.1500, +0.4000, -0.2250]$\,V ($5.92{\times}10^{-15}$) \\
+\texttt{B136\_\allowbreak{}05} & III & \code{m136\ub artin\ub braid\ub iso\ub dissipative\ub cone\ub iff} (6:2:1 bank) & $|\Delta E_{\mathrm{braid}}|{=}0.000$\,mJ, $\max|\Delta v_{\mathrm{braid}}|{>}80$\,mV & $|\Delta E|{=}0.0000\,\mu$J, $\max|\Delta v|{=}312.50$\,mV ($0.00$) \\
+\texttt{B136\_\allowbreak{}06} & IV & \code{m136\ub single\ub pin\ub four\ub sample\ub blind\ub capacitance\ub reconstruction}, \code{...hidden\ub v3}, \code{...hankel...}, \code{...master\ub witness} & $C_1{=}4.000$\,mF, $C_3{=}6.000$\,mF, $v_3{=}2.600$\,V, $V_\infty{=}3.283333$\,V & $4.0000$\,mF, $6.0000$\,mF, $2.6000$\,V, $3.283333$\,V ($3.05{\times}10^{-6}$) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{SPICE Verification and Real-World Stress Analysis}
+\label{sec:spice}
+
+Every public theorem was cross-checked against six transient \texttt{ngspice-39} netlists (Pack~26, \texttt{B136\_\allowbreak{}01}--\texttt{B136\_\allowbreak{}06}, all \textbf{PASS}, Table~\ref{tab:audit_spice}) using realistic MOSFET switch resistances $R_{\mathrm{on12}} = 50\text{\,m}\Omega$, $R_{\mathrm{on23}} = 85\text{\,m}\Omega$ on the $(C_1,C_2,C_3) = (4,2,6)\text{\,mF}$ witness bank, whose pairwise RC time constants are $\tau_{12} = R_{\mathrm{on12}}\frac{C_1 C_2}{C_1+C_2} = 66.67\,\mu\text{s}$ and $\tau_{23} = R_{\mathrm{on23}}\frac{C_2 C_3}{C_2+C_3} = 127.50\,\mu\text{s}$.
+
+Because Equations~\eqref{eq:blind_c}--\eqref{eq:hankel} divide voltage differences, practical engineering viability depends critically on three non-idealities: incomplete RC settling, parallel cell leakage, and ADC quantization noise. Table~\ref{tab:stress} and Fig.~\ref{fig:stress} report our full non-ideal stress suite (including 500-trial uniform quantization Monte Carlo at 5\,V full scale).
+
+\begin{table}[!t]
+\centering
+\caption{Verified Non-Ideal Real-World Stress Suite on Single-Pin Four-Sample Diagnostics ($C_1{=}4, C_2{=}2, C_3{=}6$\,mF, 5\,V FS ADC).}
+\label{tab:stress}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{Stress Axis} & \textbf{Operating Condition} & \textbf{Error Metric} \\
+\midrule
+RC Settling & $T_{\mathrm{dwell}} = 3\tau$ (incomplete settling) & $23.75\%$ $C_3$ err \\
+RC Settling & $T_{\mathrm{dwell}} = 7\tau$ (recommended floor) & $0.37\%$ $C_3$ err \\
+RC Settling & $T_{\mathrm{dwell}} = 10\tau$ (metrology grade) & $0.018\%$ $C_3$ err \\
+\midrule
+Cell Leakage & $R_{\mathrm{leak}} = 10\text{\,k}\Omega$/cell & $0.11\text{--}0.14\%$ err \\
+Cell Leakage & $R_{\mathrm{leak}} = 1\text{\,k}\Omega$/cell & $1.05\text{--}1.20\%$ err \\
+\midrule
+ADC ($\Delta V{=}1.6$\,V) & 12-bit (500 trials, 5\,V FS) & $0.71\text{--}1.20\%$ p95 \\
+ADC ($\Delta V{=}1.6$\,V) & 16-bit (500 trials, 5\,V FS) & $0.04\text{--}0.09\%$ p95 \\
+ADC ($\Delta V{=}0.2$\,V) & 10-bit (500 trials, 5\,V FS) & $28.6\text{--}55.6\%$ p95 (FAIL) \\
+ADC ($\Delta V{=}0.2$\,V) & 16-bit (500 trials, 5\,V FS) & $0.37\text{--}0.73\%$ p95 ($0.13$\,mV $V_\infty$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+  % Left plot: RC Settling error vs dwell multiple
+  \begin{axis}[
+    at={(0cm,0cm)},
+    width=8.1cm, height=4.4cm,
+    ymode=log,
+    xlabel={\scriptsize Switch Dwell Time ($T_{\mathrm{dwell}} / \tau$)},
+    ylabel={\scriptsize $C_3$ Reconstruction Error (\%)},
+    xmin=2.2, xmax=10.8, ymin=0.01, ymax=60,
+    xtick={3,5,7,10},
+    xticklabels={$3\tau$,$5\tau$,$7\tau$,$10\tau$},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (a) Incomplete RC Settling Stress},
+    title style={yshift=-4pt}
+  ]
+    \addplot[thick, crimson, mark=*, mark size=2.4pt] coordinates {
+      (3, 23.75) (7, 0.37) (10, 0.018)
+    };
+    \addplot[dashed, tealacc, thick, domain=2.2:10.8] {1.0};
+    \node[font=\tiny, crimson, anchor=west] at (axis cs:3.25,23.75) {23.75\% (Unusable)};
+    \node[font=\tiny, primary, anchor=south west] at (axis cs:6.45,0.48) {0.37\%};
+    \node[font=\tiny, tealacc, anchor=south east] at (axis cs:10.2,0.025) {0.018\%};
+    \node[font=\tiny\bfseries, tealacc, anchor=south west] at (axis cs:2.4,1.15) {1\% SoH Target};
+  \end{axis}
+
+  % Right plot: ADC Monte Carlo p95 error bars (500 trials, 5V FS)
+  \begin{axis}[
+    at={(9.3cm,0cm)},
+    width=8.1cm, height=4.4cm,
+    ybar, bar width=15pt,
+    ymode=log,
+    log origin=infty,
+    ylabel={\scriptsize p95 Capacitance Error (\%)},
+    ymin=0.02, ymax=180,
+    enlarge x limits=0.18,
+    symbolic x coords={10-bit (0.2V), 12-bit (1.6V), 16-bit (0.2V), 16-bit (1.6V)},
+    xtick=data,
+    x tick label style={font=\tiny, rotate=10, anchor=east},
+    ytick={0.05, 0.5, 5, 50},
+    yticklabels={0.05, 0.5, 5, 50},
+    extra y ticks={1.0},
+    extra y tick labels={},
+    extra y tick style={grid=major, major grid style={dashed, tealacc, thick}},
+    grid=major, grid style={dashed, gray!30},
+    tick label style={font=\scriptsize},
+    title={\scriptsize\bfseries (b) 500-Trial ADC Monte Carlo (5\,V FS)},
+    title style={yshift=-4pt}
+  ]
+    \addplot[
+      fill=primary!75, draw=primary,
+      nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+      point meta=rawy,
+      every node near coord/.append style={font=\tiny, above, color=primary}
+    ] coordinates {
+      (10-bit (0.2V), 55.6)
+      (12-bit (1.6V), 1.20)
+      (16-bit (0.2V), 0.73)
+      (16-bit (1.6V), 0.09)
+    };
+    
+  \end{axis}
+
+  % Embedded Real-World Usage callout spanning both panels
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=17.0cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.55cm, -1.55cm) {%
+    \textbf{\color{primary}Real-World Usage (Hardware Design Rules for Supercap SoH \& SAR-ADC BIST):}
+    To keep blind capacitance reconstruction below $1\%$ p95 error without current sensors, enforce (1) dwell time $T_{\mathrm{dwell}} \ge 7\tau_{\max}$ ($0.37\%$ error; $10\tau$ gives $0.018\%$), (2) parallel leakage $R_{\mathrm{leak}} \ge 10\text{\,k}\Omega$/cell ($0.11\text{--}0.14\%$), and (3) a 16-bit ADC when operating at small excitation $\Delta V = 0.2\text{\,V}$ ($0.37\text{--}0.73\%$ p95, $0.13\text{\,mV}$ on $V_\infty$), where 10-bit quantization fails catastrophically ($28.6\text{--}55.6\%$ p95).%
+  };
+\end{tikzpicture}
+\caption{Quantitative non-ideal operating envelope of single-pin four-sample Hankel diagnostics: (a) exponential suppression of $C_3$ bias with switch dwell time $T_{\mathrm{dwell}}/\tau$; (b) worst-case p95 capacitance error across 500 Monte Carlo ADC quantization trials (5\,V full scale).}
+\label{fig:stress}
+\end{figure*}
+
+\section{Engineering Design Rules and Applications}
+\label{sec:apps}
+
+\textbf{1. Supercapacitor \& DC-Link SoH Without Current Sensors.}
+Electrolytic and supercapacitor aging manifests primarily as a $15\text{--}30\%$ capacitance drop. Standard state-of-health (SoH) monitors require shunt resistors or Hall-effect current sensors on every module. By tapping only the bridge node $v_2$ and executing four alternating closures during idle balancing, Eq.~\eqref{eq:blind_c} tracks both neighboring cells $(C_1,C_3)$ to $<0.4\%$ accuracy using a single 16-bit ADC channel and $T_{\mathrm{dwell}} \ge 7\tau$.
+
+\textbf{2. Switched-Capacitor \& SAR-ADC BIST.}
+In on-chip capacitive DACs and switched-capacitor filters, matching ratios $C_1/C_2$ and $C_3/C_2$ determine integral nonlinearity (INL). Equation~\eqref{eq:blind_c} measures both capacitance ratios purely from four internal comparator/ADC voltage samples at the shared bridge node, requiring zero external precision current sources.
+
+\textbf{3. Zero-Hardware-Cost Balancer Clock Gating.}
+Theorem~6 proves that starting a finite-horizon balancing burst with the lower-heat switch ($H_{12} < H_{23}$) strictly reduces cumulative thermal dissipation at \emph{every} horizon $k \ge 0$. A microcontroller can compute $H_{12} \lessgtr H_{23}$ in three multiplications before gating the first switch clock, permanently eliminating avoidable thermal stress.
+
+\textbf{4. Scope Boundary for Electrochemical Cells.}
+When applied to Li-ion cells, $C_i$ represents local differential capacitance $dQ/dV$ over a small perturbation ($\Delta V \approx 0.1\text{--}0.2\text{\,V}$). Table~\ref{tab:stress} proves that 16-bit ADCs (standard in automotive BMS AFEs such as LTC6811/BQ79616) still achieve $0.37\text{--}0.73\%$ p95 accuracy and $0.13\text{\,mV}$ equilibrium error at $\Delta V = 0.2\text{\,V}$, whereas 10-bit ADCs fail ($28.6\text{--}55.6\%$ p95). Longer electrochemical relaxation (Warburg diffusion and OCV hysteresis) remains outside the linear capacitor model and must be separated via dwell-time windowing.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Module~136 unifies three-cell switched-capacitor dynamics under a completely constructive, zero-axiom Lean~4.15.0 foundation (12 public / 27 total theorems, 0 axioms) and verifies every theoretical law against \texttt{ngspice-39} transient circuits and non-ideal hardware stress envelopes. The resulting closed-form laws deliver zero-cost optimal switch scheduling and single-pin four-sample blind diagnostics ready for supercapacitor banks, DC-link modules, and SAR-ADC BIST.
+
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1.5pt}
+\bibitem{neumann1950}
+J.~von~Neumann, \emph{Functional Operators, Vol.~II: The Geometry of Orthogonal Spaces}, Princeton Univ.\ Press, 1950.
+
+\bibitem{kaczmarz1937}
+S.~Kaczmarz, ``Angen\"aherte Aufl\"osung von Systemen linearer Gleichungen,'' \emph{Bull.\ Int.\ Acad.\ Polon.\ Sci.\ Lett.\ A}, vol.~35, pp.~355--357, 1937.
+
+\bibitem{aitken1926}
+A.~C.~Aitken, ``On Bernoulli's numerical solution of algebraic equations,'' \emph{Proc.\ Roy.\ Soc.\ Edinburgh}, vol.~46, pp.~289--305, 1926.
+
+\bibitem{shanks1955}
+D.~Shanks, ``Non-linear transformations of divergent and slowly convergent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
+
+\bibitem{ngspice39}
+P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

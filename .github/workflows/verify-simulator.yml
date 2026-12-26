@@ -6,18 +6,14 @@ on:
     paths:
       - "verification/simulator/**"
       - "verification/scripts/**"
-      - "FieldLean/Hardware/**"
-      - "FieldLean/Physics/**"
-      - "FieldLean/Topology/**"
+      - "FieldLean/**"
       - "pyproject.toml"
       - ".github/workflows/verify-simulator.yml"
   pull_request:
     paths:
       - "verification/simulator/**"
       - "verification/scripts/**"
-      - "FieldLean/Hardware/**"
-      - "FieldLean/Physics/**"
-      - "FieldLean/Topology/**"
+      - "FieldLean/**"
       - "pyproject.toml"
       - ".github/workflows/verify-simulator.yml"
   workflow_dispatch:

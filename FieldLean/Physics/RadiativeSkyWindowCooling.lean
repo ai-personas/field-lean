@@ -3127,8 +3127,8 @@ local instance m183_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
 local instance m183_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 460) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F)))))))))
 
-local instance m183_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 557) where
-  ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
+local instance m183_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 624) where
+  ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
 
 local instance m183_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 625) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
@@ -3626,7 +3626,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     3. `49/51` Graetz thermal-wave selectivity (`4 / (2·5) < 49 / 51`) & `25×` lamina speedup (`1 / 25 < 1`).
     4. Super-ambient `420 K` cosmic window gain: `1 < 2401 / 625`.
     5. High-noon net negative planetary enthalpy `264 + 15 - 460 = -181 < 0` with strictly positive
-       two-sink Clausius entropy `0 < 460 / 3 + (557 - 460 + 15) / 303 - 360 / 303`.
+       two-sink Clausius entropy `0 < 460 / 3 + (624 - 460 + 15) / 303 - 360 / 303`.
     6. Boucherot resonant pinhole short-circuit power suppression: `sq (10 / (1 / 100)) = 1000000`. -/
 theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     {F : Type u} [OrderedField F] :
@@ -3637,7 +3637,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     (1 : F) < (2401 : F) / 625 ∧
     (264 : F) + 15 - 460 = -(181 : F) ∧
     (264 : F) + 15 - 460 < 0 ∧
-    (0 : F) < (460 : F) / 3 + ((557 : F) - 460 + 15) / 303 - (360 : F) / 303 ∧
+    (0 : F) < (460 : F) / 3 + ((624 : F) - 460 + 15) / 303 - (360 : F) / 303 ∧
     sq ((10 : F) / ((1 : F) / 100)) = 1000000 := by
   have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h3_pos : (0 : F) < 3 := p183e1_b1_pos (h1_pos)
@@ -3744,7 +3744,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
   have h_enth_neg : (264 : F) + 15 - 460 < 0 := by
     rw [h_enth_eq]
     exact p183e1_neg_lt_zero_of_pos h181_pos
-  -- Clausius: 0 < 460/3 + (557 - 460 + 15)/303 - 360/303
+  -- Clausius: 0 < 460/3 + (624 - 460 + 15)/303 - 360/303
   have h_3_lt_303 : (3 : F) < 303 := by
     have h300_pos : (0 : F) < 300 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b0_pos (h1_pos))))))))
     have h_3_300 : (3 : F) + 300 = 303 := by
@@ -3763,33 +3763,33 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
         | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
         | rw [p183e1_one_add_one]
     exact p183e1_lt_of_add_pos h100_pos h_360_100
-  have h_460_lt_557 : (460 : F) < 557 := by
-    let d97 : F := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))))
-    have hd97_pos : (0 : F) < d97 := p183e1_b1_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (h1_pos))))))
-    have h_460_97 : (460 : F) + d97 = 557 := by
-      change p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F))))))))) + p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F))))))) = p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
+  have h_460_lt_624 : (460 : F) < 624 := by
+    let d164 : F := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F))))))))
+    have hd164_pos : (0 : F) < d164 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos ((h1_pos))))))))
+    have h_460_164 : (460 : F) + d164 = 624 := by
+      change p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F))))))))) + p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F)))))))) = p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
       repeat first
         | rw [p183e1_b0_add_b0] | rw [p183e1_b0_add_b1] | rw [p183e1_b1_add_b0] | rw [p183e1_b1_add_b1]
         | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
         | rw [p183e1_one_add_one]
-    exact p183e1_lt_of_add_pos hd97_pos h_460_97
+    exact p183e1_lt_of_add_pos hd164_pos h_460_164
   have h_cool_lt_space_ent : (360 : F) / 303 < (460 : F) / 3 := by
     rw [div_eq_mul_inv (360 : F) 303, div_eq_mul_inv (460 : F) 3]
     exact OrderedField.lt_trans
       (p183e1_mul_lt_mul_of_pos_left (p183e1_inv_lt_inv_of_pos h3_pos h_3_lt_303) h_360_pos)
       (p183e1_mul_lt_mul_of_pos_right h_360_lt_460 (p183e1_inv_pos h3_pos))
   have h15_pos : (0 : F) < 15 := p183e1_b1_pos (p183e1_b1_pos (p183e1_b1_pos (h1_pos)))
-  have h_atm_ent_pos : (0 : F) < ((557 : F) - 460 + 15) / 303 := by
+  have h_atm_ent_pos : (0 : F) < ((624 : F) - 460 + 15) / 303 := by
     rw [div_eq_mul_inv]
     exact OrderedField.mul_pos
-      (add_pos (p183e1_sub_pos_of_lt h_460_lt_557) h15_pos)
+      (add_pos (p183e1_sub_pos_of_lt h_460_lt_624) h15_pos)
       (p183e1_inv_pos h303_pos)
-  have h_clausius : (0 : F) < (460 : F) / 3 + ((557 : F) - 460 + 15) / 303 - (360 : F) / 303 := by
+  have h_clausius : (0 : F) < (460 : F) / 3 + ((624 : F) - 460 + 15) / 303 - (360 : F) / 303 := by
     have h_rearr :
-        (460 : F) / 3 + ((557 : F) - 460 + 15) / 303 - (360 : F) / 303 =
-          ((460 : F) / 3 - (360 : F) / 303) + ((557 : F) - 460 + 15) / 303 := by
+        (460 : F) / 3 + ((624 : F) - 460 + 15) / 303 - (360 : F) / 303 =
+          ((460 : F) / 3 - (360 : F) / 303) + ((624 : F) - 460 + 15) / 303 := by
       rw [sub_eq_add_neg, add_assoc ((460 : F) / 3) _ (-( (360 : F) / 303)),
-          add_comm (((557 : F) - 460 + 15) / 303) (-( (360 : F) / 303)),
+          add_comm (((624 : F) - 460 + 15) / 303) (-( (360 : F) / 303)),
           ← add_assoc ((460 : F) / 3) (-( (360 : F) / 303)) _, ← sub_eq_add_neg]
     rw [h_rearr]
     exact add_pos (p183e1_sub_pos_of_lt h_cool_lt_space_ent) h_atm_ent_pos

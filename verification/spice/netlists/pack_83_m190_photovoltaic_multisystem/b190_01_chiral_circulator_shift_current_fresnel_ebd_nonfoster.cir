@@ -69,6 +69,15 @@ R_kr2 kr2 0 50
 Bkr1 kr1 0 I = 20e-3 * V(kr2)
 Bkr2 kr2 0 I = -20e-3 * V(kr1)
 
+* Physical 4-Arm Skewed-Wheatstone Electrical-Balance Duplexer Bridge (Exact + 0.1% COTS Mismatch)
+V_tx_ebd_src n_ebd_tx 0 DC 1.0
+R_ebd_pv_top n_ebd_tx n_ebd_pv 50.0
+R_ebd_pv_bot n_ebd_pv 0 50.0
+R_ebd_bal_top n_ebd_tx n_ebd_bal 450.0
+R_ebd_bal_bot n_ebd_bal 0 450.0
+R_ebd_cots_top n_ebd_tx n_ebd_cots 450.0
+R_ebd_cots_bot n_ebd_cots 0 450.45
+
 .control
 op
 let s11 = V(p1) - 1.0
@@ -153,10 +162,12 @@ let k_skew_ebd = 9.0
 let r_bal_ebd = k_skew_ebd * r_pv_ebd
 let z_bal_ebd = k_skew_ebd * z_pv_ebd
 let v_tx_ebd = 1.0
-let v_arm_pv = v_tx_ebd * (z_pv_ebd / (r_pv_ebd + z_pv_ebd))
-let v_arm_bal = v_tx_ebd * (z_bal_ebd / (r_bal_ebd + z_bal_ebd))
+let v_arm_pv = v(n_ebd_pv)
+let v_arm_bal = v(n_ebd_bal)
 let v_rx_diff_ebd = abs(v_arm_pv - v_arm_bal)
 let tx_rx_iso_db = -20.0 * log10(v_rx_diff_ebd + 1e-9)
+let v_rx_diff_cots_0p1pct = abs(v_arm_pv - v(n_ebd_cots))
+let tx_rx_iso_cots_0p1pct_db = -20.0 * log10(v_rx_diff_cots_0p1pct)
 let eta_sym_pct = (1.0 / (1.0 + 1.0)) * 100.0
 let eta_skew_pct = (k_skew_ebd / (1.0 + k_skew_ebd)) * 100.0
 let eta_pareto_sum = (k_skew_ebd / (1.0 + k_skew_ebd)) + (1.0 / (1.0 + k_skew_ebd))
@@ -219,7 +230,7 @@ let s12_hd = 0.0
 let s22_hd = 0.0
 let s23_hd = 0.0
 
-* Reciprocal 2-port baseline (S12 = S21 = 1) vs chiral 3-port circulator
+* Forward (Port 1->2: S21) + Reverse Solar-Cone Return (Port 2/3->1: S12 vs S13; S23=0 internal block)
 let p_noise_recip_k = (s21_hd*s21_hd)*t_sun_k + (s21_hd*s21_hd)*t_hot_k
 let p_noise_chiral_k = (s21_hd*s21_hd)*t_sun_k + (s23_hd*s23_hd)*t_hot_k + (s13_hd*s13_hd)*t_sky_k
 let dt_saved_k = p_noise_recip_k - p_noise_chiral_k

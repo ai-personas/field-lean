@@ -1,0 +1,221 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=16.5mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15,41,66}
+\definecolor{accent}{RGB}{28,96,154}
+\definecolor{tealacc}{RGB}{15,118,110}
+\definecolor{crimson}{RGB}{178,42,34}
+\definecolor{amberacc}{RGB}{194,106,12}
+\definecolor{panelbg}{RGB}{244,247,251}
+\definecolor{bordergray}{RGB}{192,204,218}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=tealacc,
+  urlcolor=accent,
+  pdftitle={Exact Finite-Nudge Tellegen-Kron Learning (M169) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\setlength{\columnsep}{5.8mm}
+\setlength{\parskip}{4pt plus 1.2pt minus 0.4pt}
+\raggedbottom
+\emergencystretch=2.4em
+\tolerance=1400
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Exact Finite-Nudge Tellegen-Kron Learning (M169) (\texttt{Wave 13}, \texttt{v173})}}
+\fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{{\scriptsize\ttfamily #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{panelbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.8pt}\footnotesize\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{2.8pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheoremstyle{paperthm}{4.5pt}{4.5pt}{\itshape}{0pt}{\bfseries}{.}{0.4em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{paperthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\vspace{-10pt}\textbf{\Large Exact Finite-Nudge Tellegen--Kron Analog Learning, $\sqrt{\cdot}$-Free Squared Bregman--Tellegen Nonlinear Bounds, and Passive \texttt{BAT54} Diode Primal-Dual Shortest-Path LP Solving}\vspace{-4pt}}
+\author{\textbf{Ramesh Ganesan}\\
+\small Axiomatic Multiphysics Circuit Theory (\texttt{v173}): Module~\texttt{M169} (\texttt{Pack 59})\\
+\small 2{{,}}226 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 41 Zero-Axiom Theorems (13 Public + 28 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Physical analog learning rules such as Equilibrium Propagation (EP) suffer $O(\beta)$ self-quadratic bias at finite nudge $\beta$, while voltage-clamped Coupled Learning (CL) incurs $O(1)$ multi-output Thévenin impedance angle distortion even in the infinitesimal limit. Module~\texttt{M169} of \emph{Axiomatic Multiphysics Circuit Theory} (\texttt{v173}, 2{{,}}226 lines, 41 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 28 private lemmas over constructive \texttt{OrderedField F}) derives the Cross-Bilinear Adjoint $\widehat{G}_p^{\mathrm{CB}}(\beta) = -\frac{v_p^0 (v_p^\beta - v_p^0)}{\beta}$ directly from subtracted KCL coboundaries, proving exact zero $O(\beta)$ bias at arbitrary finite $\beta\neq 0$ across multi-output linear and active-cone ReLU meshes and extending identically to finite digipot conductance jumps $\Delta g_p$. On nonlinear diode meshes, we prove a $\sqrt{\cdot}$-free Squared Bregman--Tellegen error bound via a universal local Rayleigh--Tellegen sensitivity cap, and prove that passive \texttt{BAT54} Schottky diode dissipation sandwiches Shortest-Path Linear Program optima. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 59}) pass (max error $4.91\times 10^{-4}$), cutting 1-sided EP error by $252.4\times$ on a 10-branch \texttt{1N4148} mesh and achieving $48.4\,\text{ppm}$ LP dual accuracy.
+\end{abstract}
+
+\section{Introduction and Constructive Discipline}
+\label{sec:intro}
+Local contrast-based analog learning~\cite{ScellierBengio2017,Stern2021} eliminates digital backpropagation by measuring branch voltage shifts between free and nudged equilibrium states. However, finite-amplitude nudges required for benchtop SNR corrupt classical 1-sided EP updates, and multi-output voltage clamping skews gradient directions via Thévenin cross-impedances. Module~\texttt{M169} resolves both defects algebraically using exact Tellegen--Kron coboundary identities.
+
+Module~\texttt{M169} adheres to two strict engineering and foundational invariants across the unified \texttt{v173} master monolith (173 modules \texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 4{,}484/4{,}484 zero-axiom audits, 310/310 passing \texttt{ngspice-39} netlists):
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
+  \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 59} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
+\end{enumerate}
+
+\takeaway{Hardware Realizability (\texttt{Pack 59})}{10-branch \texttt{1N4148} nonlinear resistor mesh and 7-branch \texttt{BAT54} Schottky diode bridge with E24 resistors ($\approx\$4.00$ BOM; zero op-amps or behavioral blocks).}
+
+\section{Mathematical Architecture and Core Breakthroughs}
+\label{sec:math}
+
+\subsection{Exact Finite-Nudge Cross-Bilinear Adjoint and Digipot Jumps}
+Subtracting free ($0$) and current-nudged ($\beta$) KCL states on any resistive or active-cone ReLU mesh yields the Cross-Bilinear Adjoint estimator
+\begin{equation}
+  \widehat{G}_p^{\mathrm{CB}}(\beta) \coloneqq -\frac{v_p^0 (v_p^\beta - v_p^0)}{\beta} = \frac{\partial \mathcal{L}}{\partial g_p}
+\end{equation}
+with identically zero $O(\beta)$ truncation bias at arbitrary finite $\beta \neq 0$ (\lid{m169\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu}), extending identically to finite 30--50\% digipot conductance jumps $\Delta g_p$ (\lid{m169\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity}).
+
+\begin{theorem}[Squared Bregman--Tellegen Bound \& Passive Diode Primal-Dual LP Sandwich]\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item In any passive monotone nonlinear mesh, the local sensitivity cap $\sum_d g_{\mathrm{diff},d}^0 (\delta^{(p)} v_d)^2 \le \frac{(v_p^0)^2}{4 g_p}$ (\lid{m169\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap}) yields a topology-free, $\sqrt{\cdot}$-free Squared Bregman--Tellegen bound on nonlinear gradient error (\lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound}).
+  \item In any passive diode-offset network solving a Shortest-Path LP, the primal-dual duality gap equals total diode Joule dissipation identically:
+  \begin{equation}
+    J^\top u^{\mathrm{phys}} - c^\top i^{\mathrm{phys}} = P_{\mathrm{diss}}^{\mathrm{diode}} \ge 0,
+  \end{equation}
+  sandwiching the exact LP optimum while extinguishing all suboptimal chords (\lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich}, \lid{m169\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction}).
+\end{enumerate}
+\end{theorem}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth, height=4.1cm,
+  ybar, bar width=18pt,
+  ylabel={Gradient Angle Error (deg)},
+  symbolic x coords={Cross-Bilinear, Coupled Learn., Switch-EP, 1-Sided EP},
+  xtick=data, ymin=0, ymax=28,
+  ymajorgrids=true, grid style={draw=bordergray!55},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize\bfseries},
+  nodes near coords, every node near coord/.append style={font=\scriptsize\bfseries}
+]
+\addplot[fill=accent!75, draw=primary] coordinates {
+  (Cross-Bilinear, 0.00) (Coupled Learn., 19.12) (Switch-EP, 19.75) (1-Sided EP, 24.08)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Multi-output gradient angle distortion at finite nudge $\beta$ (\texttt{B169\_\allowbreak{}01}): the Cross-Bilinear Adjoint achieves $0.0000^\circ$ exact recovery ($6.47\times 10^{-16}$ relative error) versus $19.12^\circ$ for Coupled Learning and $24.08^\circ$ for 1-sided EP.}
+\label{fig:m169_main}
+\end{figure}
+
+
+\section{Machine-Checked Public Theorem Ledger (\texttt{M169})}
+\label{sec:ledger}
+Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by namespace \lid{M169FiniteNudgeTellegenKronBregmanLearningModule} inside \texttt{FieldLean/\allowbreak{}All.lean} (supported by 28 private constructive lemmas, totaling 41 theorems across 2{{,}}226 lines). Every single entry is audited via \texttt{\#print axioms} in \texttt{v173\_\allowbreak{}zero\_\allowbreak{}axiom\_\allowbreak{}print\_\allowbreak{}axioms.log} with zero axiom dependencies.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete Public Zero-Axiom Theorem Ledger for Module~\texttt{M169} (13/13 audited with 0 kernel/custom axioms in Stock Lean~4.15.0).}
+\label{tab:thm_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{r p{5.5cm} Y c}
+\toprule
+\textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
+\midrule
+1 & \lid{m169\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity} & From raw coboundary potential drops and nodal divergence KCL alone (zero energy or gradient postulates), comparing the free equilibrium u0 (at conductances g), ANY finitely-nudged... & \texttt{0 ax.} \\
+\midrule
+2 & \lid{m169\ub{}exact\ub{}finite\ub{}beta\ub{}nonlinear\ub{}tangent\ub{}decomposition} & For ANY finite output current nudge beta != 0 and ANY trainable branch p, comparing the tangent sensitivity state du (satisfying linearized KCL around u0 with nonlinear differential... & \texttt{0 ax.} \\
+\midrule
+3 & \lid{m169\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu} & Whenever every nonlinear branch stays inside its active affine cone under the finite nudge beta != 0 (iNlb d - iNl0 d = gDiffNl d * (v\_\allowbreak\{\}d\textasciicircum{}beta - v\_\allowbreak\{\}d\textasciicircum{}0), which holds vacuously for arbitrary... & \texttt{0 ax.} \\
+\midrule
+4 & \lid{m169\ub{}passive\ub{}switch\ub{}resistor\ub{}nudge\ub{}exact\ub{}shunt\ub{}gradient} & In a single-output COTS learning circuit (kOut) where nudging is performed WITHOUT an active current-source DAC simply by closing a passive switch resistor to uTargetPort (injecting measured... & \texttt{0 ax.} \\
+\midrule
+5 & \lid{m169\ub{}standard\ub{}one\ub{}sided\ub{}ep\ub{}explicit\ub{}self\ub{}quadratic\ub{}bias} & Classical 1-sided Equilibrium Propagation (sq v\_\allowbreak\{\}p\textasciicircum{}beta - sq v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) differs from the exact Cross-Bilinear Adjoint estimator ((v\_\allowbreak\{\}p\textasciicircum{}beta - v\_\allowbreak\{\}p\textasciicircum{}0) v\_\allowbreak\{\}p\textasciicircum{}0) / beta by the parasitic... & \texttt{0 ax.} \\
+\midrule
+6 & \lid{m169\ub{}coupled\ub{}learning\ub{}multi\ub{}output\ub{}thevenin\ub{}angle\ub{}distortion} & On a two-output resistive mesh M with port driving-point conductances G\_\allowbreak\{\}Th1 = g1 + gLoad1 \textgreater{} 0 and G\_\allowbreak\{\}Th2 = g2 + gLoad2 \textgreater{} 0, EVEN in the exact infinitesimal clamping limit -\textgreater{} 0,... & \texttt{0 ax.} \\
+\midrule
+7 & \lid{m169\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap} & In ANY passive monotone nonlinear circuit of arbitrary size, connectivity, or depth (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}= 0), testing the tangent KCL for u/ g\_\allowbreak\{\}p against du and completing the... & \texttt{0 ax.} \\
+\midrule
+8 & \lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound} & Constructive sqrt-free, topology-independent hardware certificate for 1-sided finite-beta Cross-Bilinear learning on arbitrary nonlinear monotone circuits (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}... & \texttt{0 ax.} \\
+\midrule
+9 & \lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}two\ub{}sided\ub{}symmetric\ub{}bound} & Under symmetric +/-beta output current nudges (uPos, iNlPos) and (uNeg, iNlNeg): 1. The symmetric Cross-Bilinear estimator ((v\_\allowbreak\{\}p\textasciicircum{}\{+beta\} - v\_\allowbreak\{\}p\textasciicircum{}\{-beta\}) v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) satisfies L/ g\_\allowbreak\{\}p =... & \texttt{0 ax.} \\
+\midrule
+10 & \lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}gap\ub{}equals\ub{}dissipation} & In ANY passive diode-offset network G where branch e drops v\_\allowbreak\{\}D e = (u\_\allowbreak\{\}\{src(e)\} - u\_\allowbreak\{\}\{dst(e)\}) - c\_\allowbreak\{\}e and nodal divergence satisfies divergence G iPhys = J, raw KCL + KVL alone force the... & \texttt{0 ax.} \\
+\midrule
+11 & \lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich} & Constructive two-sided hardware certificate bracketing ANY primal-feasible LP potential uStar (B uStar \textless{}= c) and ANY dual-feasible LP flow iStar (B iStar = J, iStar \textgreater{}= 0) around the... & \texttt{0 ax.} \\
+\midrule
+12 & \lid{m169\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction} & Along ANY K-hop directed path pathNode 0 -\textgreater{} ... -\textgreater{} pathNode K whose edges satisfy forward knee ceiling v\_\allowbreak\{\}D (pathEdge s) \textless{}= vKnee (pathEdge s), KVL telescopes constructively to cap uPhys... & \texttt{0 ax.} \\
+\midrule
+13 & \lid{m169\ub{}finite\ub{}nudge\ub{}and\ub{}diode\ub{}lp\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F [DecidableRel (\textless{})], concrete rational circuit witnesses verify: 1. At finite nudge beta = 5 (vp0 = 2, vpb = 7), Cross-Bilinear Adjoint recovers the exact... & \texttt{0 ax.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 59})}
+\label{sec:spice}
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M169} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 59}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in \texttt{spice\_\allowbreak{}results\_\allowbreak{}v173\_\allowbreak{}310netlists.json}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{\texttt{Pack 59} (\texttt{M169}) 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification Suite (4/4 PASS, 0 Behavioral Controlled Sources).}
+\label{tab:spice_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{l p{3.5cm} Y Y l c}
+\toprule
+\textbf{ID} & \textbf{Benchmark / Phenomenon} & \textbf{Theoretical Prediction} & \textbf{\texttt{ngspice-39} Measured} & \textbf{Rel.\ Err.} & \textbf{Status} \\
+\midrule
+\texttt{B169\_\allowbreak\{\}01} & Exact Finite-Beta Cross-Bilinear Adjoint Zero-Truncation Recovery vs Multi-Output Coupled... & Cross-Bilinear RelErr = 0.000e+00 (0.0000 deg); Coupled-Learning AngleErr = 19.12 deg;... & CB RelErr=6.468e-16 (0.0000 deg); CL AngleErr=19.12 deg; 1-Sided EP AngleErr=24.08 deg;... & \texttt{6.468e-16} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B169\_\allowbreak\{\}02} & Nonlinear 1N4148 Hidden-Layer 252x 2-Phase Finite-Beta Error Cut \& Topology-Free Squared... & 1-Sided EP Err = 112.45\% vs 1-Sided CB = 0.4456\% (252.4x cut), 2-Sided CB = 0.0491\%;... & EP1=112.45\% vs CB1=0.4456\% (252.4x cut), CB2=0.0491\%; Max Bound Ratio 1S=0.0366,... & \texttt{4.908e-04} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B169\_\allowbreak\{\}03} & Exact Finite-Nudge Finite-Digipot-Jump (30-50\% Delta\_\allowbreak\{\}g) Tellegen-Kron Secant... & Linear Jump Dot = +0.092552634 V\textasciicircum{}2; Nonlinear 1N4148 Jump Dot =... & Linear Tellegen-Kron=+0.092552634 V\textasciicircum{}2 (err=1.50e-16); 1N4148... & \texttt{1.338e-15} & \textbf{\color{tealacc}PASS} \\
+\midrule
+\texttt{B169\_\allowbreak\{\}04} & Passive 7-Branch BAT54 Schottky Bridge Primal-Dual Shortest-Path LP Sandwich (48.4 ppm Dual... & OPT = 15.500000 V; Sandwich [15.499250, 16.499043] V; Winning Path (0,2,4,6) = +1.000... & Dual c\textasciicircum{}T i/I0 = 15.499250 V (48.4 ppm vs OPT), Primal V(n0) =... & \texttt{4.839e-05} & \textbf{\color{tealacc}PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Unified \texttt{v173} Integration}
+\label{sec:discussion}
+Module~\texttt{M169} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{v173} master monolith (\texttt{M01--M173}, 241{,}193 lines, 5{,}634 theorems, 310/310 passing \texttt{ngspice-39} netlists across 63 packs), \texttt{M169} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{ScellierBengio2017} B.~Scellier and Y.~Bengio, ``Equilibrium propagation: Bridging the gap between energy-based models and backpropagation,'' \emph{Front.\ Comput.\ Neurosci.}, vol.~11, p.~24, 2017.
+\bibitem{Stern2021} M.~Stern, D.~Hexner, J.~W. Rocks, and A.~J. Liu, ``Supervised learning in physical networks: From machine learning to learning machines,'' \emph{Phys.\ Rev.\ X}, vol.~11, p.~021045, 2021.
+\bibitem{deMoura2021} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS vol.~12699, pp.~625--635, 2021.
+\bibitem{Ngspice2023} P.~Nenzi, H.~Vogt, G.~Atkinson, and D.~Warning, ``Ngspice: Open source mixed-mode / mixed-level circuit simulator (Release~39),'' 2023.
+\end{thebibliography}
+
+
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\end{document}

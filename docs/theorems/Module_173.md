@@ -3,7 +3,7 @@
 > **Lean 4.15.0 Module Source**: [`lean/modules/Module_173.lean`](../../lean/modules/Module_173.lean) (2,833 lines, **16 public + 48 private = 64 machine-verified theorems**, `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom axioms)
 > **Standalone Zero-Axiom Monograph**: [`lean/m173_self_dual_zero_casimir_persistent_dc_monograph.lean`](../../lean/m173_self_dual_zero_casimir_persistent_dc_monograph.lean) (4,204 lines, self-contained `Init`-only build)
 > **Unified Master Monolith**: [`lean/axiomatic_circuits.lean`](../../lean/axiomatic_circuits.lean) (Lines 233869–236701 of 241,193)
-> **Companion Technical Report**: [`papers/06_latex_sources_and_directories/m173_closed_zero_casimir_persistent_dc_nonconservative_open_system_technical_report.tex`](../../papers/06_latex_sources_and_directories/m173_closed_zero_casimir_persistent_dc_nonconservative_open_system_technical_report.tex)
+> **Companion Technical Report**: [`papers/latex/circuits_closed_zero_casimir_persistent_dc_nonconservative_open_system_technical_report.tex`](../../papers/latex/circuits_closed_zero_casimir_persistent_dc_nonconservative_open_system_technical_report.tex)
 > **Hardware SPICE Pack 63 (`ngspice-39`)**: `6/6 PASS` (`100% PHYSICAL_COTS`, `0` B-sources, `80`-run Monte Carlo bench-reality verified)
 
 ## Intuitive Physical & Mathematical Walkthrough

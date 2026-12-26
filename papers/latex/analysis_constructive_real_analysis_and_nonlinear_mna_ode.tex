@@ -1,0 +1,695 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Zero-Axiom Constructive Real Analysis and Multi-Node Nonlinear MNA ODE Convergence in Stock Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {≈}{{$\approx$}}1
+    {ᵣ}{{$_{\mathrm{r}}$}}1
+    {ω}{{$\omega$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {λ}{{$\lambda$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v1.94.0}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
+\fancyhead[R]{\footnotesize\itshape CPP / ITP / JAR Technical Manuscript}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcommand{\FieldLeanRat}{\texttt{FieldLeanRat}}
+\newcommand{\CauchyReal}{\texttt{CauchyReal}}
+\newcommand{\RealPos}{\texttt{RealPos}}
+\newcommand{\OrderedField}{\texttt{OrderedField}}
+\newcommand{\req}{\approx_{\mathrm{r}}}
+\newcommand{\rle}{\le_{\mathrm{r}}}
+\newcommand{\rge}{\ge_{\mathrm{r}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt}
+\setlength{\columnsep}{0.24in}
+\emergencystretch=1.6em
+
+\title{\vspace{-1.1em}\textbf{\Large Zero-Axiom Constructive Real Analysis and Multi-Node Nonlinear MNA ODE Convergence in Stock Lean 4.15.0}\\[0.25em]
+\large Bishop--Bridges Automatic Derivative Continuity, Clamped-Integral Transcendentals, and Charge-Controlled Itoh--Abe Discrete-Gradient Integration}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v1.94.0}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\footnotesize December 25, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Formalizations of real analysis and ordinary differential equations (ODEs) in mainstream interactive theorem provers routinely rely on classical axioms---propositional extensionality (\texttt{propext}), quotient soundness (\texttt{Quot.sound}), and Hilbert's choice operator (\texttt{Classical.choice}). While convenient for classical mathematics, these axioms obstruct direct computational extraction of convergence moduli and blur the boundary between constructive algorithms and non-computational existence proofs. Conversely, purely algebraic circuit formalizations over abstract ordered fields avoid classical axioms but cannot express transcendental device physics, continuum differential equations, or global time-discretization error bounds.
+
+We present the constructive continuum and nonlinear circuit-ODE stack of \textsc{FieldLean} (\texttt{v1.94.0}), a self-contained, Mathlib-free library built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across 9 modules ($37{,}623$ lines, $782$ public and $820$ private theorems, $422$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). Starting from fuel-halving reduced rationals (\FieldLeanRat) and regular Cauchy reals (\CauchyReal) with \texttt{Type}-valued positivity (\RealPos) and Setoid congruence ($\req$), we construct range-reduced $\exp$, $\sinh$, $\cosh$, $\tanh$, certified rational bisection for $\pi$, $\sin$, $\cos$, and a trichotomy-free clamped-integral natural logarithm \lid{realLnPos} on $(0,\infty)$ proved mutually inverse to $\exp$. We formalize Bishop--Bridges Proposition~5.4---deriving the uniform continuity modulus and compact bounds of $f'$ directly from uniform differentiability on any non-degenerate interval $b-a>0$---yielding bound-free Fundamental Theorems of Calculus (Parts~I and~II) and chain/product rules. Lifting multi-node nonlinear Modified Nodal Analysis (MNA) circuit graphs with skew-symmetric gyrators and monotone branches to \CauchyReal, we prove Gr\"onwall-free $L^2_C$ contraction and IVP uniqueness, construct an executable Banach--Picard implicit-midpoint solver via \lid{realLim}, prove exact charge-controlled Itoh--Abe discrete-gradient energy conservation versus a certified strict midpoint energy violation of $8$ on quartic varactors, establish global $C^3 \implies O(h^2)$ convergence across both zero-leakage ($g_{\min}=0$) and graph-Poincar\'e networks, and derive bottom-up Gibbs/Landauer/Carnot thermodynamic bounds. Every constant is independently verified by a \texttt{trustLevel := 0} Lean kernel reflection tool and an 11-gate anti-smuggling audit.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Continuous-time analog and power-electronic circuit simulators such as SPICE assemble coupled nonlinear differential-algebraic systems via Modified Nodal Analysis (MNA)~\cite{Ho1975}, expressing nodal charge conservation alongside branch constitutive relations. Certifying that a numerical integrator converges at order $O(h^2)$ to a unique continuum trajectory while preserving passivity and preventing artificial energy drift across nonlinear varactors and diodes demands an integrated mathematical stack: constructive real numbers, transcendental device laws ($\exp$, $\ln$, $\sin$, $\cos$, $\tanh$), uniform calculus (Riemann integration, Fundamental Theorem of Calculus, Taylor remainders), graph-theoretic network algebra (Tellegen's theorem~\cite{Tellegen1952}, incidence coboundaries, skew-symmetric gyrators), and discrete-gradient time-stepping~\cite{ItohAbe1988,Gonzalez1996,HairerLubichWanner2006}.
+
+In widely used proof-assistant libraries, this entire stack rests on classical foundations. Lean 4's Mathlib~\cite{Mathlib2020} constructs $\mathbb{R}$ as a quotient of Cauchy sequences via \texttt{Quot.sound}, identifies propositions via \texttt{propext}, and invokes \texttt{Classical.choice} throughout topology, differentiation, and integration. Isabelle/HOL's verified ODE developments~\cite{Immler2012,Immler2015,Immler2018}, Coq's Coquelicot~\cite{Boldo2015}, and MathComp-Analysis~\cite{Affeldt2018} likewise adopt classical choice or functional extensionality as ambient logic. Although classical analysis supports rapid library development, it carries three structural drawbacks for verified scientific computing and foundational certification:
+\begin{enumerate}
+  \item \textbf{Opaque Moduli and Non-Constructive Witnesses:} Existential continuity, integrability, and fixed-point theorems proved via \texttt{Classical.choice} cannot expose explicit convergence rates or Picard iteration counts as computable terms.
+  \item \textbf{Expanded Trusted Computing Base (TCB):} Relying on \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}, and large external dependency graphs obscures which theorems are purely constructive and complicates minimal-kernel auditing.
+  \item \textbf{Separation of Analysis from Network Physics:} Existing constructive real libraries---notably Coq's C-CoRN~\cite{CruzFilipe2004}, O'Connor's exact real computation~\cite{OConnor2008}, Krebbers--Spitters type-class reals~\cite{KrebbersSpitters2013}, Makarov--Spitters Picard ODEs~\cite{MakarovSpitters2013}, and S\'em\'eria's Coq standard-library reals~\cite{Semeria2020}---develop foundational real analysis or scalar Picard existence, but do not carry zero-axiom constructive calculus end-to-end through multi-node nonlinear MNA circuit ODEs, charge-controlled Itoh--Abe discrete-gradient energy conservation, global $O(h^2)$ error bounds under graph-Poincar\'e coercivity, and microscopic statistical-thermodynamic bounds.
+\end{enumerate}
+
+\paragraph{Contributions.}
+This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v1.94.0})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and verified at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
+\begin{enumerate}
+  \item \textbf{Choice-Free Setoid Continuum Tower (\S\ref{sec:tower}):} A complete constructive pipeline $\FieldLeanRat \hookrightarrow \mathbb{Q}(\sqrt{d}) \hookrightarrow \CauchyReal$ using fuel-halving Euclidean reduction, \texttt{Type}-valued positivity (\RealPos), computable reciprocals (\lid{realInvPos}), explicit sequential limits (\lid{realLim}), and universe-polymorphic Setoid field homomorphisms (\lid{SetoidOrderedFieldHom}).
+  \item \textbf{Range-Reduced Transcendentals and Trichotomy-Free $\ln$ (\S\ref{sec:transcend}):} Certified dyadic range reduction for $\exp/\sinh/\cosh/\tanh$, bisection-certified $\pi/\sin/\cos$, and a clamped-integral logarithm \lid{realLnPos} on $(0,\infty)$ that eliminates constructive order trichotomy ($x < 1 \lor x = 1 \lor x > 1$) while proving exact mutual inverses with $\exp$.
+  \item \textbf{Bishop--Bridges Prop.~5.4 Automation (\S\ref{sec:calculus}):} A full mechanization of Bishop--Bridges Proposition~5.4~\cite{BishopBridges1985} (\lid{hasUniformDeriv\ub{}imp\ub{}deriv\ub{}uniformlyContinuousOn}), constructively extracting the uniform continuity modulus and compact bounds of $f'$ from uniform differentiability on any non-degenerate interval $b - a > 0$, eliminating manual continuity side obligations from FTC Part~II and chain/product rules.
+  \item \textbf{Multi-Node Nonlinear MNA ODEs, Itoh--Abe Separation, and Global $O(h^2)$ Convergence (\S\ref{sec:mna}--\S\ref{sec:convergence}):} Bound-free $L^2_C$ Lyapunov contraction and IVP uniqueness for arbitrary $(V,E)$ nonlinear MNA graphs with skew-symmetric gyrators; an executable Banach--Picard implicit-midpoint solver via \lid{realLim}; exact non-quadratic capacitive Itoh--Abe discrete-gradient energy conservation contrasted with a certified strict midpoint energy drift of $8$ on quartic varactors; and three global $C^3 \implies O(h^2)$ convergence theorems covering zero-leakage ($g_{\min}=0$) $T^2$-horizon, graph-Poincar\'e linear-$T$ floating nodes, and end-to-end $C^3$-to-grid integration.
+  \item \textbf{Bottom-Up Constructive Thermodynamics and Audited Engineering (\S\ref{sec:thermo}--\S\ref{sec:eval}):} Microscopic Gibbs KL-divergence, Landauer's $k_B T \ln 2$ erasure floor~\cite{Landauer1961}, doubly-stochastic Second Law, and Carnot efficiency bounds derived directly from \lid{realLnPos}, accompanied by an automated kernel-reflection audit, comparative analysis against six major libraries, and explicit limitations (\S\ref{sec:limits}).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module} & \textbf{Constructive Mathematical \& Dynamical Scope (\texttt{Init}-Only, \texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Analysis/RationalModel.lean} & Fuel-halving \lid{flGcd}, reduced \FieldLeanRat, non-vacuous \OrderedField\ ground model & 22 & 103 & 15 & 2{,}411 \\
+\lid{Analysis/QuadraticExtension.lean} & Symbolic $\mathbb{Q}(\sqrt{d})$ extensions ($\sqrt{2},\sqrt{3},\sqrt{5},\varphi$), Wilkinson \& $\mathcal{PT}$-dimer witnesses & 28 & 84 & 33 & 1{,}959 \\
+\lid{Analysis/CauchyReal.lean} & Setoid \CauchyReal, \texttt{Type}-valued \RealPos, \lid{realInvPos}, \lid{realLim}, \lid{realSqrtFast} & 92 & 56 & 55 & 2{,}712 \\
+\lid{Analysis/ExponentialHyperbolic.lean} & Range-reduced \lid{realExp}, homomorphism \lid{realExp\ub{}add}, \lid{realSinh}/\lid{realCosh}/\lid{realTanh}, Shockley diode & 187 & 73 & 59 & 5{,}143 \\
+\lid{Analysis/TrigonometryPi.lean} & Certified bisection \lid{realHalfPi}/\lid{realPi}, \lid{realSin}/\lid{realCos}/\lid{realSinc}, angle addition, Josephson law & 162 & 189 & 72 & 6{,}895 \\
+\lid{Analysis/RiemannIntegralFTC.lean} & Riemann integral, Chasles additivity, Bishop--Bridges Prop.~5.4, FTC I--II, \lid{realLnPos}, harmonic ODE & 167 & 148 & 46 & 8{,}334 \\
+\lid{Analysis/NonlinearMnaOde.lean} & Multi-node MNA ODE uniqueness, Picard \lid{realLim} solver, Itoh--Abe energy vs.\ midpoint gap, $C^3 \Rightarrow O(h^2)$ & 54 & 85 & 101 & 6{,}457 \\
+\lid{Analysis/ThermodynamicBounds.lean} & Gibbs KL-divergence, Landauer $k_B T \ln 2$, doubly-stochastic 2nd Law, cyclic Carnot efficiency limit & 24 & 56 & 11 & 2{,}363 \\
+\lid{Synthesis/ContinuumEquivalence.lean} & \lid{SetoidOrderedFieldHom}, $\mathbb{Q}(\sqrt{2})\hookrightarrow\CauchyReal$, continuum Tellegen coboundary--divergence orthogonality & 46 & 26 & 30 & 1{,}349 \\
+\midrule
+\textbf{Total Continuum \& ODE Suite} & \textbf{Audited in \lid{FieldLean/All.lean} \& \lid{Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{782} & \textbf{820} & \textbf{422} & \textbf{37{,}623} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v1.94.0}, measured directly on Lean 4.15.0 sources; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\label{tab:modules}
+\end{table*}
+
+% =============================================================================
+\section{Choice-Free Setoid Continuum Tower}
+\label{sec:tower}
+
+Table~\ref{tab:modules} summarizes the nine Lean 4.15.0 modules comprising the continuum stack ($37{,}623$ total source lines). To avoid circularity with classical quotient types, the entire hierarchy is built bottom-up over Lean 4's \texttt{Init} prelude using explicit canonical representatives at the rational level and explicit Setoid congruences at the real level.
+
+\subsection{Fuel-Halving Reduced Rationals (\FieldLeanRat)}
+
+In \lid{Analysis/RationalModel.lean}, \FieldLeanRat\ represents exact reduced fractions without quotienting:
+\begin{lstlisting}[caption={Exact reduced rational representation in \lid{RationalModel.lean:1435}.},label={lst:rat}]
+structure FieldLeanRat where
+  num : Int
+  den : Nat
+  den_pos : 0 < den
+  reduced : flGcd num.natAbs den = 1
+\end{lstlisting}
+
+Standard Lean 4 \texttt{Nat.gcd} recursion uses well-founded recursion helpers that can pull in \texttt{propext} or \texttt{Classical.choice} if used carelessly via automation. Instead, \lid{flGcd} is defined by structural induction on an explicit natural-number fuel parameter bounded via binary halving (\lid{flGcd\ub{}mod\ub{}halving}):
+\begin{equation}
+  0 < m \le n \implies 2\,(n \bmod m) < n.
+\end{equation}
+Because Lean 4's \texttt{Init} provides \texttt{Subsingleton.elim} for decidable arithmetic predicates ($0 < q$ and $\mathrm{flGcd}(|p|,q)=1$), two \FieldLeanRat\ values are definitionally equal whenever their numerators and denominators coincide (\lid{FieldLeanRat.ext}), allowing \FieldLeanRat\ to instantiate our abstract \OrderedField\ class (\lid{instOrderedFieldRat}) as a non-vacuous zero-axiom ground model.
+
+Building on \FieldLeanRat, \lid{Analysis/\allowbreak{}QuadraticExtension.lean} constructs exact symbolic quadratic field extensions $\mathbb{Q}(\sqrt{d})$ ($d \in \{2,3,5\}$ and the golden ratio $\varphi$) using pairs $(a,b)$ with rational norm $a^2 - d b^2$, furnishing exact algebraic witnesses before embedding into \CauchyReal.
+
+\subsection{Regular Cauchy Reals and \texttt{Type}-Valued Positivity}
+
+In \lid{Analysis/CauchyReal.lean}, a real number pairs a rational sequence with an explicit modulus of convergence rather than fixing Bishop's $1/(m+1) + 1/(n+1)$ rate:
+\begin{lstlisting}[caption={Modulus-carrying Cauchy reals and \texttt{Type}-valued positivity in \lid{CauchyReal.lean:947,1288}.},label={lst:cauchy}]
+structure CauchyReal where
+  seq : Nat → FieldLeanRat
+  mod : Nat → Nat
+  cauchy : ∀ (k m n : Nat), mod k ≤ m → mod k ≤ n →
+    ratAbs (seq m - seq n) ≤ invSucc k
+
+structure RealPos (x : CauchyReal) : Type where
+  idx : Nat
+  start : Nat
+  bound : ∀ n : Nat, start ≤ n → invSucc idx ≤ x.seq n
+\end{lstlisting}
+Here $\mathrm{invSucc}(k) := (k+1)^{-1} \in \FieldLeanRat$. Setoid equivalence $x \req y$ and non-strict order $x \rle y$ live in \texttt{Prop}:
+\begin{align}
+  x \req y &\iff \forall k,\,\exists N,\,\forall n \ge N,\;|x_n - y_n| \le (k+1)^{-1}, \label{eq:req}\\
+  x \rle y &\iff \forall k,\,\exists N,\,\forall n \ge N,\;x_n - y_n \le (k+1)^{-1}. \label{eq:rle}
+\end{align}
+
+\paragraph{Eliminating \texttt{Classical.choice} via \texttt{Type}-Valued \RealPos.}
+A subtle trap in intensional Martin-L\"of type theory arises when defining the reciprocal $x^{-1}$ of a positive real $x > 0$: if positivity were defined as an existential proposition $\exists k\,\exists N,\,\forall n \ge N,\,(k+1)^{-1} \le x_n$ in \texttt{Prop}, Lean's proof-irrelevance restriction would forbid eliminating that witness into the \texttt{Type}-valued fields \texttt{seq} and \texttt{mod} of the output \CauchyReal\ without invoking \texttt{Classical.choice} (or \texttt{Nat.find}, which depends on choice unless bounded). Placing \RealPos\ directly in \texttt{Type} resolves this cleanly: \lid{realInvPos} projects \texttt{hx.idx} and \texttt{hx.start} directly into computational data:
+\begin{lstlisting}[caption={Choice-free reciprocal \lid{realInvPos} (\lid{CauchyReal.lean:1488}).},label={lst:invpos}]
+def realInvPos (x : CauchyReal) (hx : RealPos x) :
+    CauchyReal where
+  seq := fun n => inv (x.seq (natMax hx.start n))
+  mod := fun k => natMax hx.start (x.mod (invScale hx.idx k))
+  cauchy := fun k m n hm hn => ...
+\end{lstlisting}
+Here \texttt{invScale idx k} computes $(idx+1)^2(k+1) - 1$, bounding $|x_m^{-1} - x_n^{-1}| = |x_n - x_m|/(x_m x_n) \le (idx+1)^2 |x_n - x_m| \le (k+1)^{-1}$. Both \lid{realMul\ub{}invPos\ub{}cancel} ($x \cdot x^{-1} \req 1$) and Setoid congruence (\lid{realInvPos\ub{}congr}) hold without choice or quotient axioms.
+
+\subsection{Explicit Sequential Completeness and Continuum Embeddings}
+
+Given a Cauchy sequence of reals $f : \mathbb{N} \to \CauchyReal$ with explicit modulus $M : \mathbb{N} \to \mathbb{N}$ satisfying $|f_m - f_n| \rle (k+1)^{-1}$ for $m,n \ge M(k)$, \lid{realLim} constructs its limit via diagonalization:
+\begin{lstlisting}[caption={Constructive diagonal limit \lid{realLim} (\lid{CauchyReal.lean:1582}).},label={lst:lim}]
+def realLim (f : Nat → CauchyReal) (M : Nat → Nat)
+    (hf : RealCauchySeq f M) : CauchyReal where
+  seq := fun n => (f n).seq ((f n).mod (2 * n + 1))
+  mod := fun k => natMax (M (4 * k + 3)) (4 * k + 3)
+  cauchy := fun k m n hm hn => ...
+\end{lstlisting}
+The factor $4k+3$ allocates $(4k+4)^{-1}$ error budget each to the tail approximation of $f_m$, the tail approximation of $f_n$, the outer Cauchy separation $|f_m - f_n|$, and the rational extraction tolerance inside \texttt{RealLe}, summing cleanly to $(k+1)^{-1}$ (\lid{realLim\ub{}tendsto}). This single combinator powers square roots (\lid{realSqrtFast}), Riemann integration, and our Banach--Picard nonlinear ODE step solver.
+
+In \lid{Synthesis/ContinuumEquivalence.lean}, we define universe-polymorphic Setoid field homomorphisms (\lid{SetoidOrderedFieldHom}), embed both \FieldLeanRat\ and $\mathbb{Q}(\sqrt{2})$ into \CauchyReal\ (\lid{quadExtSqrt2ToReal\ub{}hom}), and lift algebraic circuit graph invariants---most notably discrete-to-continuum Tellegen coboundary--divergence orthogonality $\langle d^0 v, i \rangle_E \req \langle v, \partial_1 i \rangle_V$ (\lid{real\ub{}tellegen\ub{}coboundary\ub{}divergence\ub{}orthog}).
+
+% =============================================================================
+\section{Range-Reduced Transcendentals and Trichotomy-Free $\ln$}
+\label{sec:transcend}
+
+Evaluating Maclaurin series directly at large arguments leads to factorial-versus-power rational blowup and cumbersome remainder bounds. \lid{ExponentialHyperbolic.lean}, \lid{TrigonometryPi.lean}, and \lid{RiemannIntegralFTC.lean} construct the full elementary transcendental library using certified range reduction and clamped integration.
+
+\subsection{Dyadic Range Reduction for $\exp$, $\sinh$, $\cosh$, $\tanh$}
+
+For any $x \in \CauchyReal$, \lid{realExp} computes a dyadic shift $s \in \mathbb{N}$ reducing $|x|/2^s \le 1$, evaluates the degree-$D$ Taylor partial sum on $[-1,1]$ where the remainder is strictly bounded by $3/(D+1)!$, and applies repeated squaring (\lid{realRepeatedSq\ub{}realExp}). This yields:
+\begin{itemize}
+  \item Global Cauchy invariance with linear modulus $4k+3$ and exact homomorphism $\exp(x+y) \req \exp(x)\exp(y)$ (\lid{realExp\ub{}add});
+  \item Strict \texttt{Type}-valued positivity \lid{realPos\ub{}realExp} and quadratic local remainder $|\exp(h) - 1 - h| \rle C h^2$ on $|h| \rle 1$ (\lid{realExp\ub{}quad\ub{}rem\ub{}of\ub{}unit\ub{}abs\ub{}seq});
+  \item Hyperbolic identities $\cosh^2 x - \sinh^2 x \req 1$, strict monotonicity, $-1 < \tanh x < 1$ (\lid{realTanh\ub{}bounds}), and the continuum Shockley diode drift-diffusion law (\lid{realShockleyCurrent\ub{}is\ub{}diode}).
+\end{itemize}
+
+\subsection{Certified Bisection for $\pi$, $\sin$, $\cos$, and $\operatorname{sinc}$}
+
+Rather than axiomatizing $\pi$, \lid{TrigonometryPi.lean} locates the unique zero of $\cos x = 0$ on $[1,2]$ via certified rational interval bisection (\lid{halfPiSeq}) with explicit geometric error $\le 2^{-k} \le (k+1)^{-1}$. Defining $\pi/2 := \text{\lid{realHalfPi}}$ (modulus $k+4$) and $\pi := 2(\pi/2)$ (\lid{realPi}, modulus $k+5$), range-reduced \lid{realSin}, \lid{realCos}, and \lid{realSinc} satisfy:
+\begin{itemize}
+  \item $\cos \pi \req -1$ (\lid{realCos\ub{}pi\ub{}neg\ub{}one}), $\sin \pi \req 0$ (\lid{realSin\ub{}pi\ub{}zero}), and Pythagorean identity $\cos^2 x + \sin^2 x \req 1$;
+  \item Full angle-addition identities \lid{realCos\ub{}add}, \lid{realSin\ub{}add};
+  \item Continuum Josephson superconducting current--phase relation (\lid{realJosephsonTrigLaw\ub{}witness}).
+\end{itemize}
+
+\subsection{Eliminating Order Trichotomy in \lid{realLnPos}}
+
+A classic obstacle in constructive analysis is extending the natural logarithm from $[1,\infty)$ (defined as $\ln(y) := \int_1^y t^{-1}\,dt$) to all positive reals $(0,\infty)$. Classically, one splits on $x \ge 1$ versus $x < 1$; constructively, exact order trichotomy on \CauchyReal\ is undecidable (equivalent to the Limited Principle of Omniscience, LPO).
+
+\lid{RiemannIntegralFTC.lean} eliminates case splitting altogether via lattice clamping with $\max_{\mathrm{r}}(1, \cdot)$ (\lid{ccRealMax}):
+\begin{lstlisting}[caption={Trichotomy-free positive logarithm \lid{realLnPos} (\lid{RiemannIntegralFTC.lean:2788}).},label={lst:lnpos}]
+def realLnPos (x : CauchyReal) (hx : RealPos x) :
+    CauchyReal :=
+  realSub
+    (realLn (ccRealMax realOne x)
+      (cc_le_realMax_left realOne x))
+    (realLn (ccRealMax realOne (realInvPos x hx))
+      (cc_le_realMax_left realOne (realInvPos x hx)))
+\end{lstlisting}
+Because $\max_{\mathrm{r}}(1, x) \rge 1$ and $\max_{\mathrm{r}}(1, x^{-1}) \rge 1$ hold unconditionally for \emph{every} $x$ with \RealPos~$x$, both arguments enter \lid{realLn} without branching. When $x \rge 1$, $x^{-1} \rle 1$ so the second term collapses to $\ln(1) \req 0$; when $x \rle 1$, the first term collapses to $0$ and the expression reduces to $-\ln(x^{-1})$.
+
+\begin{theorem}[Mutual Inverse and Homomorphism Laws for $\exp$ and $\ln$]
+\label{thm:expln}
+For all $u, v \in \CauchyReal$ with $h_u : \RealPos(u)$ and $h_v : \RealPos(v)$, and all $x \in \CauchyReal$:
+\begin{enumerate}
+  \item \textbf{Congruence, Product \& Reciprocal} (\lid{realLnPos\ub{}congr}, \lid{realLnPos\ub{}mul}, \lid{realLnPos\ub{}inv}): $\ln(uv) \req \ln(u) + \ln(v)$ and $\ln(u^{-1}) \req -\ln(u)$.
+  \item \textbf{Global Gibbs Tangent Inequality} (\lid{realLnPos\ub{}le\ub{}sub\ub{}one}): $\ln(u) \rle u - 1$ for all $u > 0$.
+  \item \textbf{Exact Mutual Inverses} (\lid{realLnPos\ub{}realExp}, \lid{realExp\ub{}realLnPos}): $\ln(\exp x) \req x$ and $\exp(\ln(u, h_u)) \req u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+The product law uses Chasles additivity of the constructive Riemann integral and linear substitution $t \mapsto u t$ on $[1, uv]$ combined with the clamped-maximum decomposition $\max_{\mathrm{r}}(1, uv)\max_{\mathrm{r}}(1, u^{-1})\max_{\mathrm{r}}(1, v^{-1}) \req \max_{\mathrm{r}}(1, (uv)^{-1})\max_{\mathrm{r}}(1, u)\max_{\mathrm{r}}(1, v)$. Mutual inversion follows by differentiating $g(t) := \ln(\exp t) - t$ via FTC Part~II (\S\ref{sec:calculus}), establishing $g'(t) \req 0$ and hence $g(x) \req g(0) \req 0$.
+\end{proof}
+
+% =============================================================================
+\section{Constructive Riemann Calculus and Bishop--Bridges Prop.~5.4}
+\label{sec:calculus}
+
+On a compact interval $[a,b]$ ($a \rle b$), \lid{RiemannIntegralFTC.lean} defines uniform continuity \lid{UniformlyContinuousOn} $f\,a\,b\,\omega$ and uniform differentiability \lid{HasUniformDeriv} explicitly with moduli $\omega : \mathbb{N} \to \mathbb{N}$:
+\begin{lstlisting}[caption={Uniform differentiability predicate in \lid{RiemannIntegralFTC.lean:497}.},label={lst:ud}]
+def HasUniformDeriv (f f' : CauchyReal → CauchyReal)
+    (a b : CauchyReal) (ω : Nat → Nat) : Prop :=
+  ∀ (k : Nat) (x y : CauchyReal),
+    a ≤ᵣ x → x ≤ᵣ b → a ≤ᵣ y → y ≤ᵣ b →
+    realAbs (realSub y x) ≤ᵣ realOfRat (invSucc (ω k)) →
+    realAbs (realSub (realSub (f y) (f x))
+      (realMul (f' x) (realSub y x))) ≤ᵣ
+      realMul (realOfRat (invSucc k))
+        (realAbs (realSub y x))
+\end{lstlisting}
+
+Uniformly partitioned Riemann sums converge via \lid{realLim} to \lid{constructiveIntegral}, satisfying linearity, triangle inequality (\lid{constructiveIntegral\ub{}abs\ub{}le}), Chasles additivity (\lid{constructiveIntegral\ub{}chasles}), signed orientation (\lid{orientedIntegral\ub{}chasles\ub{}any}), and FTC Part~I (\lid{ftc\ub{}part1\ub{}constructive}): $\frac{d}{dt}\int_a^t f(s)\,ds = f(t)$ with the exact uniform continuity modulus $\omega$ of $f$.
+
+\subsection{Eliminating Manual Derivative-Continuity Hypotheses}
+
+A persistent ergonomic burden in constructive calculus libraries is that FTC Part~II ($\int_a^b f'(t)\,dt \req f(b)-f(a)$), the product rule, and the chain rule normally require the user to supply \emph{separate} proofs that $f'$ is uniformly continuous and bounded on $[a,b]$. Following Bishop and Bridges~\cite[Ch.~2, Prop.~5.4]{BishopBridges1985}, we prove that on any non-degenerate compact interval ($b - a > 0$), uniform differentiability alone automatically constructs both the uniform continuity modulus and explicit compact bounds for $f$ and $f'$:
+
+\begin{lstlisting}[caption={Bishop--Bridges Prop.~5.4 and automatic FTC Part~II (\lid{RiemannIntegralFTC.lean:7808,8137}).},label={lst:bb54}]
+theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
+    {f f' : CauchyReal → CauchyReal}
+    {a b : CauchyReal} {ω : Nat → Nat}
+    (hab_pos : RealPos (realSub b a))
+    (hd : HasUniformDeriv f f' a b ω) :
+    UniformlyContinuousOn f' a b
+      (derivUniformModulus hab_pos ω)
+
+theorem ftc_constructive_of_pos
+    {f f' : CauchyReal → CauchyReal}
+    {a b : CauchyReal} {ωd : Nat → Nat}
+    (hab : a ≤ᵣ b) (hab_pos : RealPos (realSub b a))
+    (hd : HasUniformDeriv f f' a b ωd) :
+    constructiveIntegral f' a b hab
+      (hasUniformDeriv_imp_deriv_uniformlyContinuousOn
+        hab_pos hd) ≈ᵣ realSub (f b) (f a)
+\end{lstlisting}
+
+\begin{theorem}[Bishop--Bridges Automatic Continuity and Bound-Free Combinators]
+\label{thm:bb54}
+Let $a \rle b$ with $h_{ab} : \RealPos(b-a)$ and $h_d : \text{\lid{HasUniformDeriv}}\,f\,f'\,a\,b\,\omega$. Then:
+\begin{enumerate}
+  \item $f'$ is uniformly continuous on $[a,b]$ with explicit modulus $\omega_{f'} = \text{\lid{derivUniformModulus}}\,h_{ab}\,\omega$;
+  \item Both $f$ and $f'$ admit explicit uniform integer bounds $|f(x)| \rle M_f$ and $|f'(x)| \rle B_{f'}$ on $[a,b]$ (\lid{hasUniformDeriv\ub{}bounded});
+  \item FTC Part~II (\lid{ftc\ub{}constructive\ub{}of\ub{}pos}) and the product, chain, and $\ln$-composition rules (\lid{hasUniformDeriv\ub{}mul\ub{}auto}, \lid{hasUniformDeriv\ub{}comp\ub{}auto}, \lid{hasUniformDeriv\ub{}lnPos\ub{}comp\ub{}auto}) require zero external continuity or boundedness premises.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Given target tolerance $(k+1)^{-1}$, set $k_4 = 4k+3$ and select a constructive probe displacement $\delta_k := (m+1)^{-1} \le \min\bigl(\tfrac{1}{4}(b-a),\,(\omega(k_4)+1)^{-1}\bigr)$ using $h_{ab}.\text{idx}$ to ensure $\delta_k$ stays strictly smaller than the interval width. For any $x,y \in [a,b]$ with $|y-x| \le \delta_k$, constructive interval clamping places a third point $z \in [a,b]$ at distance $\delta_k$ from the midpoint of $x$ and $y$ without deciding whether $x$ lies near $a$ or $b$: specifically, comparing against the midpoint $(a+b)/2$ with rational overlap $\delta_k/4$ ensures $z = x + \delta_k$ or $z = x - \delta_k$ lies inside $[a,b]$ with $|z-x| \ge \delta_k/2$ and $|z-y| \le \tfrac{3}{2}\delta_k$. Subtracting the two first-order expansions of $f(z)-f(x)$ and $f(z)-f(y)$ and dividing by $|z-x| \ge \delta_k/2$ yields $|f'(x)-f'(y)| \rle (k+1)^{-1}$. Compact boundedness follows by partitioning $[a,b]$ into $\lceil (b-a)/\delta_0 \rceil$ subintervals and summing finite increments.
+\end{proof}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=accent!80,fill=blue!4,rounded corners=2.5pt,text width=6.1cm,minimum height=0.72cm,font=\scriptsize,align=center,inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,accent!85}
+]
+  \node[box] (b1) {\textbf{Rationals \& Extensions} (\lid{RationalModel}, \lid{QuadraticExtension})\\Fuel-halving \lid{flGcd}, \FieldLeanRat, $\mathbb{Q}(\sqrt{d})$};
+  \node[box,above=0.32cm of b1] (b2) {\textbf{Setoid Cauchy Reals} (\lid{CauchyReal}, \lid{ContinuumEquivalence})\\\CauchyReal, \texttt{Type}-valued \RealPos, \lid{realInvPos}, \lid{realLim}, Tellegen};
+  \node[box,above=0.32cm of b2] (b3) {\textbf{Transcendentals \& Calculus}\\(\lid{ExponentialHyperbolic}, \lid{TrigonometryPi}, \lid{RiemannIntegralFTC})\\$\exp/\sin/\cos/\pi$, clamped \lid{realLnPos}, Prop.~5.4, FTC I--II};
+  \node[box,above=0.32cm of b3,fill=subaccent!10,draw=subaccent!85] (b4) {\textbf{Nonlinear MNA ODEs \& Thermodynamics}\\(\lid{NonlinearMnaOde}, \lid{ThermodynamicBounds})\\IVP Uniqueness, Picard Midpoint, Itoh--Abe, $C^3 \Rightarrow O(h^2)$};
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.76]
+  \draw[->,thick] (0,0) -- (6.0,0) node[right,font=\scriptsize] {$q$};
+  \draw[->,thick] (0,0) -- (0,3.8) node[above,font=\scriptsize] {$E(q) = q^2 + q^4$};
+  \draw[accent,very thick,domain=0:2.0,samples=50] plot (\x*2.25, {(\x*\x + \x*\x*\x*\x)*0.165});
+  \fill[accent] (0,0) circle (2.2pt) node[below left,font=\scriptsize] {$(0,0)$};
+  \fill[accent] (4.5,3.30) circle (2.2pt) node[left,font=\scriptsize,xshift=-3pt] {$(2,20)$};
+  \fill[subaccent] (2.25,0.33) circle (2.2pt) node[below,font=\scriptsize,yshift=-4pt] {$q_{\mathrm{mid}}=1$};
+  \draw[subaccent,very thick,dashed] (0,0) -- (4.5,3.30);
+  \node[subaccent,font=\scriptsize,align=left,anchor=west] at (0.12,2.72) {Itoh--Abe secant:\\$\overline{V}\Delta q = 20$};
+  \draw[red!75!black,very thick,dotted] (0,0) -- (4.5,1.98);
+  \draw[<->,red!75!black,thick] (4.65,1.98) -- (4.65,3.30);
+  \node[red!75!black,font=\scriptsize,align=left,anchor=west] at (4.75,2.64) {Midpoint\\gap $= 8$};
+  \node[red!75!black,font=\scriptsize,anchor=west] at (2.35,0.85) {$E'(1)\Delta q = 12$};
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Left:} Dependency DAG of \textsc{FieldLean}'s 9-module zero-axiom continuum and ODE suite. \textbf{Right:} Exact charge-controlled Itoh--Abe discrete gradient $\overline{V}(0,2)\Delta q = 20 = \Delta E$ versus arithmetic-midpoint prediction $E'(1)\Delta q = 12$, yielding the kernel-certified quartic energy gap of $8$ (\lid{quarticVaractor\ub{}midpoint\ub{}violates\ub{}secant\ub{}energy}).}
+\label{fig:overview}
+\end{figure*}
+
+% =============================================================================
+\section{Multi-Node Nonlinear MNA ODEs and IVP Uniqueness}
+\label{sec:mna}
+
+In \lid{Analysis/NonlinearMnaOde.lean}, we lift arbitrary $V$-node, $E$-edge nonlinear circuit networks directly onto \CauchyReal:
+\begin{lstlisting}[caption={Continuum multi-node nonlinear MNA network specification (\lid{NonlinearMnaOde.lean:839}).},label={lst:mna}]
+structure ContinuumMnaNetwork (V E : Nat) where
+  graph : MnaRealGraph V E
+  cap : Fin V → CauchyReal
+  capLower : CauchyReal
+  gyrator : Fin V → Fin V → CauchyReal
+  branchLaw : Fin E → CauchyReal → CauchyReal
+  nodalLeak : Fin V → CauchyReal
+  capLowerNonneg : realZero ≤ᵣ capLower
+  capBoundedBelow : ∀ i, capLower ≤ᵣ cap i
+  gyratorSkew : IsSkewSymRealMat V gyrator
+  branchCongr : ∀ e {u w}, u ≈ᵣ w →
+    branchLaw e u ≈ᵣ branchLaw e w
+  branchMonotone : ∀ e u w, realZero ≤ᵣ
+    realMul (realSub u w)
+      (realSub (branchLaw e u) (branchLaw e w))
+  nodalLeakNonneg : ∀ i, realZero ≤ᵣ nodalLeak i
+\end{lstlisting}
+
+Given an oriented incidence graph $G = (V,E)$ with coboundary (branch voltage drop) $(d^0 v)_e = v_{\mathrm{src}(e)} - v_{\mathrm{dst}(e)}$ and divergence (KCL summation) $(\partial_1 i)_j$, the passive nodal current vector is
+\begin{equation}
+  F_i(v) := \sum_{k=0}^{V-1} J_{ik}\,v_k + g_i v_i + \bigl(\partial_1\,\phi(d^0 v)\bigr)_i.
+\end{equation}
+A trajectory $v : \mathrm{Fin}\,V \to \CauchyReal \to \CauchyReal$ with derivative $v'$ satisfies the continuum MNA ODE on $[t_0, t_1]$ (\lid{IsContinuumMnaSolutionAutoOn}) when each component is uniformly differentiable (\lid{HasUniformDeriv}) and satisfies
+\begin{equation}
+  C_i\,\dot{v}_i(t) \req I_{\mathrm{src},i}(t) - F_i(v(t)), \qquad t \in [t_0, t_1].
+\end{equation}
+
+\begin{theorem}[Bound-Free $L^2_C$ Contraction and IVP Uniqueness]
+\label{thm:uniqueness}
+For any \lid{ContinuumMnaNetwork} $\mathcal{N}$, any $t_1 - t_0 > 0$, and any two solutions $v, w$ driven by the same source $I_{\mathrm{src}}$ (\lid{continuumMna\ub{}contraction\ub{}and\ub{}ivp\ub{}unique\ub{}auto}):
+\begin{enumerate}
+  \item The weighted capacitive Lyapunov difference energy $\mathcal{E}_C(v-w)(t) := \sum_{i=0}^{V-1} C_i\,(v_i(t) - w_i(t))^2$ is non-increasing: $\mathcal{E}_C(v-w)(t) \rle \mathcal{E}_C(v-w)(t_0)$ for all $t \in [t_0,t_1]$.
+  \item Whenever $C_{\min} > 0$ (\RealPos~$\mathcal{N}.\text{capLower}$) and $v_i(t_0) \req w_i(t_0)$ for all $i$, the trajectories coincide identically: $v_i(t) \req w_i(t)$ for all $t \in [t_0,t_1]$ and $i \in \mathrm{Fin}\,V$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Combining Tellegen's coboundary--divergence identity $\langle d^0 x, j \rangle_E \req \langle x, \partial_1 j \rangle_V$ (\lid{mnaReal\ub{}tellegen\ub{}orthog}), skew-symmetric gyrator quadratic cancellation $\langle x, Jx \rangle_V \req 0$ (\lid{mnaReal\ub{}skew\ub{}gyrator\ub{}quadForm\ub{}zero}), nonnegative nodal shunts $g_i \rge 0$, and branch monotonicity yields global operator monotonicity:
+\begin{equation}
+  \langle u - w,\; F(u) - F(w) \rangle_V \rge 0.
+\end{equation}
+Applying Theorem~\ref{thm:bb54} to each uniformly differentiable difference $e_i(t) = v_i(t) - w_i(t)$ automatically supplies the boundedness needed for the product rule without user-supplied bounds, giving $\frac{d}{dt}\mathcal{E}_C(e)(t) = -2\langle e(t), F(v(t)) - F(w(t)) \rangle_V \rle 0$. Integrating via FTC Part~II establishes non-increasing energy, and dividing by $C_{\min} > 0$ yields uniqueness without Gr\"onwall's lemma or Lipschitz assumptions on $F$.
+\end{proof}
+
+% =============================================================================
+\section{Banach--Picard Solver and Non-Quadratic Itoh--Abe Energy Balance}
+\label{sec:itohabe}
+
+\subsection{Executable Banach--Picard Implicit Midpoint Solver}
+
+For time step $h \rge 0$, the implicit midpoint relation over a linear-capacitance MNA network solves
+\begin{align}
+  u_{\mathrm{mid}} &\req \tfrac{u_n + u_{n+1}}{2}, \notag\\
+  C_i\,(u_{n+1,i} - u_{n,i}) &\req h\bigl(I_{\mathrm{mid},i} - F_i(u_{\mathrm{mid}})\bigr).
+\end{align}
+Monotonicity of $F$ guarantees step uniqueness (\lid{itohAbe\ub{}midpoint\ub{}step\ub{}unique}) and discrete passivity $\mathcal{E}_C(u_{n+1}) \rle \mathcal{E}_C(u_n)$ for zero-input passive networks (\lid{itohAbe\ub{}midpoint\ub{}step\ub{}energy\ub{}balance}). Under an $L^\infty$-Lipschitz constant $L_F$ satisfying $h L_F \le C_{\min}$ (yielding contraction factor $\le 1/2$ on the midpoint fixed-point map $T(w) := u_n + \tfrac{h}{2}C^{-1}(I_{\mathrm{mid}} - F(w))$), \lid{solveItohAbeMidpointStep\ub{}picard} iterates $T^k(u_n)$ and extracts the exact fixed point constructively via \lid{realLim}, certified by \lid{solveItohAbeMidpointStep\ub{}picard\ub{}spec}.
+
+\subsection{True Non-Quadratic Itoh--Abe Discrete Gradients vs.\ Midpoint Drift}
+
+When nodal capacitances are charge-dependent (e.g., semiconductor varactors or ferroelectric capacitors), stored electrostatic energy $E_i(q_i)$ is non-quadratic and the arithmetic midpoint voltage $E_i'\bigl(\tfrac{q_0+q_1}{2}\bigr)$ fails to conserve energy~\cite{ItohAbe1988,Gonzalez1996,QuispelMcLaren2008,Celledoni2012}. Extending \lid{ContinuumMnaNetwork} to \lid{NonlinearCapMnaNetwork V E}, each node carries a smooth energy $E_i(q)$ paired with a symmetric Itoh--Abe secant discrete gradient $\overline{V}_i(q_0, q_1)$ satisfying the exact secant law $\overline{V}_i(q_0,q_1)(q_1 - q_0) \req E_i(q_1) - E_i(q_0)$.
+
+\begin{lstlisting}[caption={Exact non-quadratic Itoh--Abe discrete-gradient energy balance (\lid{NonlinearMnaOde.lean:3270}).},label={lst:itohabe}]
+theorem trueItohAbe_nonlinearCap_step_energy_balance
+    {V E : Nat} (nlNet : NonlinearCapMnaNetwork V E)
+    {h : CauchyReal} {srcMid qPrev qNext vBar : Fin V → CauchyReal}
+    (hStep : IsTrueItohAbeDiscreteGradStep
+      nlNet h srcMid qPrev qNext vBar) :
+    (realSub (nonlinearCapTotalEnergy nlNet qNext)
+             (nonlinearCapTotalEnergy nlNet qPrev) ≈ᵣ
+      realMul h (realSub (cmoDot V vBar srcMid)
+        (cmoDot V vBar
+          (mnaPassiveCurrent nlNet.base vBar)))) ∧ ...
+\end{lstlisting}
+
+\begin{theorem}[Itoh--Abe vs.\ Midpoint Energy Separation]
+\label{thm:varactor}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Exact Work--Energy Conservation} (\lid{trueItohAbe\ub{}nonlinearCap\ub{}step\ub{}energy\ub{}balance}): Every true Itoh--Abe charge step $q_{n+1,i} - q_{n,i} \req h(I_{\mathrm{mid},i} - F_i(\overline{V}))$ satisfies exact total energy balance $\sum_i (E_i(q_{n+1,i}) - E_i(q_{n,i})) \req h\langle \overline{V}, I_{\mathrm{mid}} - F(\overline{V})\rangle_V$ with zero truncation drift, preserving non-increasing energy for unforced passive networks.
+  \item \textbf{Strict Quartic Midpoint Violation} (\lid{quarticVaractor\ub{}midpoint\ub{}violates\ub{}secant\ub{}energy}, \lid{quarticVaractor\ub{}nonzero\ub{}dissipative\ub{}step}): For a quartic varactor $E(q) = q^2 + q^4$ stepping $q_0 = 0 \to q_1 = 2$ (midpoint $q_{\mathrm{mid}} = 1$), the Itoh--Abe secant voltage $\overline{V}(0,2) = (q_0+q_1)(1 + q_0^2 + q_1^2) = 10$ matches $\Delta E = 20$ identically, whereas arithmetic-midpoint voltage $E'(1)(2-0) = 6 \cdot 2 = 12$ violates energy conservation by a certified \RealPos\ gap of $8$ (Figure~\ref{fig:overview}, right). On an autonomous 2-node dissipative circuit stepping $(2,1) \to (1,1)$ at $h = 1/36$, exact Itoh--Abe integration strictly dissipates stored energy from $22$ to $4$ ($\Delta E = 18 > 0$).
+\end{enumerate}
+\end{theorem}
+
+% =============================================================================
+\section{Global $O(h^2)$ Convergence Across Coercive and Zero-Leakage Regimes}
+\label{sec:convergence}
+
+To establish second-order global convergence without classical Taylor axioms, \lid{NonlinearMnaOde.lean} proves constructive FTC Peano--Taylor midpoint remainder estimates for $C^2$ and $C^3$ trajectories ($v, \dot{v}, \ddot{v}, v^{(3)}$ each satisfying \lid{HasUniformDeriv}):
+\begin{itemize}
+  \item \textbf{$C^2$ Midpoint Averaging Error} (\lid{cmo\ub{}c2\ub{}midpoint\ub{}avg\ub{}error\ub{}ftc}): $\bigl|v(t_n + \tfrac{h}{2}) - \tfrac{v(t_n)+v(t_{n+1})}{2}\bigr| \rle \tfrac{1}{8} M_2 h^2$;
+  \item \textbf{$C^3$ Midpoint Slope Error} (\lid{cmo\ub{}c3\ub{}midpoint\ub{}deriv\ub{}error\ub{}ftc}): $\bigl|\frac{v(t_{n+1})-v(t_n)}{h} - \dot{v}(t_n + \tfrac{h}{2})\bigr| \rle \tfrac{1}{24} M_3 h^2$.
+\end{itemize}
+Defining the global grid error $e_N := u_N - v(t_0 + Nh)$ and local truncation residual ceiling $\sum_{i=0}^{V-1} \tau_{n,i}^2 \rle V M_{\tau}^2 h^6$, telescoping the discrete $L^2_C$ energy identity across $N$ steps on horizon $T \rge t_1 - t_0 \rge Nh$ yields three constructive convergence theorems:
+
+\begin{theorem}[Global $O(h^2)$ Convergence of Constructive Implicit Midpoint MNA]
+\label{thm:convergence}
+Let $u_0 \req v(t_0)$ and let $(u_n, u_{\mathrm{mid},n})$ satisfy the implicit midpoint MNA steps for $n < N$.
+\begin{enumerate}
+  \item \textbf{Unconditional Zero-Leakage ($g_{\min} = 0$) $T^2$-Horizon Bound} (\lid{itohAbe\ub{}midpoint\ub{}converges\ub{}unconditional\ub{}zero\ub{}leak}): With zero nodal leakage $g_i = 0$ on every node, discrete Cauchy--Schwarz telescoping gives
+  \begin{equation}
+    C_{\min}\|e_N\|_2^2 \rle \mathcal{E}_C(e_N) \rle \frac{T^2 V M_{\tau}^2}{C_{\min}}\,h^4,
+  \end{equation}
+  yielding $\|e_N\|_2 = O(T h^2)$.
+  \item \textbf{Graph-Poincar\'e Coercive Linear-$T$ Bound} (\lid{itohAbe\ub{}midpoint\ub{}converges\ub{}of\ub{}graphCoercive}): If passive network branches span a grounded tree achieving coercivity $\langle u - w, F(u) - F(w) \rangle_V \rge c_P \|u-w\|_2^2$ (witnessed on a zero-shunt floating interior node in \lid{twoNodeFloatingInteriorNet\ub{}hasGraphPoincareCoercivity} with $c_P = 1/4$), horizon scaling sharpens from $T^2$ to linear $T$:
+  \begin{equation}
+    2\,\mathcal{E}_C(e_N) \rle \frac{T V M_{\tau}^2}{c_P}\,h^4.
+  \end{equation}
+  \item \textbf{End-to-End $C^3$-Continuum-to-Grid Theorem} (\lid{itohAbe\ub{}midpoint\ub{}converges\ub{}of\ub{}c3\ub{}continuumMna}): Every $C^3$ continuum MNA solution with positive shunt floor $g_{\min} > 0$ and Lipschitz branches automatically synthesizes $M_\tau^2 \rge 0$ via Theorem~\ref{thm:bb54} and converges globally at $O(h^2)$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Concrete Non-Vacuous ODE Witnesses.}
+To certify that our $C^3$ hypotheses are jointly satisfiable, \lid{NonlinearMnaOde.lean} verifies two end-to-end 2-node witnesses: \lid{twoNodeCubicExpGyrator\ub{}isContinuumMnaSolutionAuto} (combining cubic resistance, exponential Shockley diode conduction, and skew-symmetric gyrator coupling) and \lid{twoNodeAutonomousSpiral\ub{}converges\ub{}order2} (an autonomous damped oscillatory spiral proved directly to converge at $O(h^2)$).
+
+% =============================================================================
+\section{Bottom-Up Constructive Thermodynamic Bounds}
+\label{sec:thermo}
+
+Because \lid{realLnPos} satisfies $\ln(u) \rle u - 1$ purely from constructive Riemann integration without postulated logarithm axioms, \lid{Analysis/ThermodynamicBounds.lean} derives core statistical-mechanical and thermodynamic inequalities directly over \CauchyReal:
+\begin{enumerate}
+  \item \textbf{Gibbs KL-Divergence and Landauer's $\ln 2$ Floor} (\lid{bottom\ub{}up\ub{}gibbs\ub{}kl\ub{}divergence\ub{}nonneg\ub{}and\ub{}landauer\ub{}ln2}): For strictly positive discrete distributions $p, q : \mathrm{Fin}\,M \to \CauchyReal$ summing to $1$,
+  \begin{equation}
+    D_{\mathrm{KL}}(p \| q) := \sum_{i=0}^{M-1} p_i \bigl(-\ln(q_i / p_i)\bigr) \rge 0,
+  \end{equation}
+  and binary bit erasure from uniform $(1/2, 1/2)$ to $(1,0)$ obeys the exact constructive Landauer entropy floor~\cite{Landauer1961} $\Delta S \req \ln(2) \rge 1/2$.
+  \item \textbf{Microscopic Doubly-Stochastic Second Law and Carnot Limit} (\lid{bottom\ub{}up\ub{}doubly\ub{}stochastic\ub{}gibbs\ub{}entropy\ub{}nondecrease\ub{}and\ub{}carnot}): For any $M \times M$ doubly-stochastic transition matrix $T$ ($T_{ij} \rge 0$, all row and column sums $\req 1$), structural induction on $M$ yields Gibbs entropy non-decrease $S(Tp) - S(p) \rge 0$, which under two-reservoir entropy balance directly implies the Carnot work bound
+  \begin{equation}
+    W_{\mathrm{net}} \rle \left(1 - \frac{T_{\mathrm{cold}}}{T_{\mathrm{hot}}}\right) Q_{\mathrm{hot}}.
+  \end{equation}
+  \item \textbf{Continuous-Temperature Clausius Cycle Inequality} (\lid{clausius\ub{}entropy\ub{}all\ub{}pos\ub{}temps\ub{}cycle} in \lid{RiemannIntegralFTC.lean:2959}): Generalizes the discrete two-bath inequality to arbitrary positive reservoir temperatures over \CauchyReal.
+\end{enumerate}
+
+% =============================================================================
+\section{Proof Engineering, Kernel Audit, and Evaluation}
+\label{sec:eval}
+
+\subsection{Minimal-TCB Engineering Discipline}
+
+Writing $37{,}623$ lines of constructive real analysis and ODE theory without Mathlib, \texttt{simp}, \texttt{funext}, or classical axioms imposes distinct engineering patterns:
+\begin{itemize}
+  \item \textbf{Explicit Rewrite Chains over Automation:} Forbidding \texttt{simp} and \texttt{Classical.choice} eliminates silent axiom leakage (since several standard \texttt{simp} lemmas in Lean 4's core invoke \texttt{propext}). Proofs rely instead on small, reusable congruence lemmas (\lid{realAdd\ub{}congr}, \lid{realMul\ub{}congr}, \lid{realLe\ub{}trans}) composed via explicit \texttt{rw} and \texttt{calc} blocks.
+  \item \textbf{Uniform Modulus Algebra:} Every analytic constructor carries a linear or explicit polynomial modulus function (\texttt{4*k+3}, \texttt{invScale}, \texttt{derivUniformModulus}). Keeping moduli explicit enables deterministic kernel checking without opaque unification blowups.
+  \item \textbf{Avoiding Prop-to-Type Elimination Traps:} Separating \texttt{Type}-valued witness records (\RealPos, \lid{RealApartZero}) from \texttt{Prop}-valued equivalences ($\req$, $\rle$) prevents accidental reliance on \texttt{Classical.choice} while keeping equality reasoning lightweight.
+\end{itemize}
+
+\subsection{Automated Two-Tier Zero-Axiom and Anti-Smuggling Audit}
+
+Rather than relying on manual \texttt{\#print axioms} spot checks alone, \textsc{FieldLean} enforces repository-wide soundness via two independent gates run in CI (\texttt{.github/workflows/verify-lean.yml}):
+\begin{enumerate}
+  \item \textbf{Tier 1 --- Kernel Reflection at \texttt{trustLevel := 0}:} \lid{FieldLean/Audit/DiscoveryCli.lean} loads the compiled environment of \lid{FieldLean.All} ($37{,}518$ constants, $262{,}294$ dependency edges) and \lid{FieldLeanHardwareSpecs} ($21{,}379$ constants, $98{,}501$ edges) at \texttt{trustLevel := 0}, invokes Lean's kernel \texttt{CollectAxioms.collect} across \emph{every} declaration, and runs Pass-5 proof-term and dependency-graph hygiene checks verifying: $0$ axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $0$ \texttt{native\_decide}/\texttt{unsafe}/\texttt{implemented\_by}, $0$ echoed \texttt{Prop} binders, $0$ syntactic tautology conjuncts, $0$ closed arithmetic stub declarations in audited target modules, and $0$ duplicate type groups.
+  \item \textbf{Tier 2 --- 11-Gate Structural \& Semantic Verifier:} \lid{verification/scripts/verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} inspects $218/218$ law structures across the repository (confirming $0$ findings), paired with $531/531$ passing Python/SPICE verification tests across $30$ suites and $343$ human-readable \texttt{\#print axioms} checks in \lid{FieldLean/Audit/AxiomAudit.lean}.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}l c Y c c Y Y@{}}
+\toprule
+\textbf{Formal Library} & \textbf{Prover} & \textbf{Classical Axioms} & \textbf{Transc.} & \textbf{Prop.~5.4} & \textbf{Multi-Node MNA / Itoh--Abe} & \textbf{Global $O(h^2)$ ODE Conv.} \\
+\midrule
+Mathlib~\cite{Mathlib2020} & Lean 4 & \texttt{propext}, \texttt{Quot}, \texttt{choice} & Classical & Classical & No & No \\
+Isabelle/HOL ODE~\cite{Immler2012,Immler2018} & Isabelle & HOL + choice & Classical & Classical & Scalar/vector reachability & Verified RK / Taylor \\
+Coquelicot~\cite{Boldo2015} & Coq & Classical reals + choice & Classical & Classical & No & No \\
+MathComp-Analysis~\cite{Affeldt2018} & Coq & Classical + choice & Classical & Classical & No & No \\
+C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive (Setoid) & Constr. & Manual $f'$ & No & No \\
+Coq Stdlib Reals~\cite{Semeria2020} & Coq & Constructive Cauchy & Constr. & No & No & No \\
+Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Constr. & No & Scalar Picard existence & Local Picard only \\
+\midrule
+\textbf{\textsc{FieldLean} (\texttt{v1.94.0})} & \textbf{Lean 4} & \textbf{Zero (\texttt{Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Yes ($(V,E)$ + varactor gap)} & \textbf{Yes ($g_{\min}=0$ \& Poincar\'e)} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s zero-axiom constructive analysis and MNA ODE stack against established real-analysis and ODE formalizations in Lean 4, Coq, and Isabelle/HOL.}
+\label{tab:compare}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\columnwidth}{@{}Y r@{}}
+\toprule
+\textbf{Audit / Verification Metric (\textsc{FieldLean} \texttt{v1.94.0})} & \textbf{Verified Result} \\
+\midrule
+Toolchain & Lean 4.15.0 (\texttt{Init}-only) \\
+Compiler flags & \texttt{-DwarningAsError=true --tstack=131072} \\
+Continuum \& ODE modules / lines & 9 modules / 37{,}623 lines \\
+Continuum \& ODE theorems (pub / priv) & 782 / 820 (1{,}602 total) \\
+Full \lid{FieldLean.All} constants / edges & 37{,}518 / 262{,}294 \\
+Kernel axioms (\texttt{trustLevel := 0}) & \textbf{0} (\texttt{propext}=\texttt{Quot}=\texttt{choice}=0) \\
+Pass-5 kernel hygiene findings & \textbf{0} \\
+11-gate zero-postulation audit & 218 / 218 structures PASS \\
+Regression suite (\texttt{pytest}) & 531 / 531 PASS (30 suites) \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of verified kernel and audit metrics for the continuum and ODE suite in \textsc{FieldLean} (\texttt{v1.94.0}).}
+\label{tab:audit}
+\end{table}
+
+Table~\ref{tab:compare} contrasts \textsc{FieldLean} with seven major real-analysis and ODE libraries across Lean 4, Coq, and Isabelle/HOL, and Table~\ref{tab:audit} summarizes the audited repository metrics. To our knowledge, \textsc{FieldLean} is the first formal library in any proof assistant that simultaneously achieves (i) zero kernel axioms (including zero \texttt{Quot.sound}, \texttt{propext}, and \texttt{Classical.choice}), (ii) automated Bishop--Bridges Prop.~5.4 derivative continuity, (iii) multi-node nonlinear MNA ODE contraction and charge-controlled Itoh--Abe energy separation, and (iv) global $O(h^2)$ convergence across both zero-leakage and graph-Poincar\'e circuit topologies.
+
+% =============================================================================
+\section{Limitations, Threats to Validity, and Future Work}
+\label{sec:limits}
+
+A candid assessment of scope and limitations is essential for formal-methods engineering:
+\begin{enumerate}
+  \item \textbf{Setoid Congruence Ergonomics:} Eliminating \texttt{Quot.sound} means Setoid equivalence ($\req$) does not support Lean's built-in \texttt{Eq.subst} rewriting. Every algebraic transformation requires explicit congruence combinators, roughly doubling proof-script verbosity relative to quotient-based classical Mathlib proofs.
+  \item \textbf{Scope of Nonlinear MNA Dynamics:} Our global IVP uniqueness and $O(h^2)$ convergence theorems assume strictly positive nodal capacitances ($C_i \ge C_{\min} > 0$, i.e., pure index-0 ODE systems rather than singular-capacitance index-1/index-2 DAEs), globally monotone passive branch laws (excluding active tunnel-diode negative differential resistance and hysteretic bifurcations), fixed time steps $h$, and $C^3$ solution regularity on the compact horizon $[t_0, t_1]$.
+  \item \textbf{Asymptotic Execution Speed of Unary-Modulus Reals:} While every function (\lid{realExp}, \lid{realLnPos}, \lid{solveItohAbeMidpointStep\ub{}picard}) is constructively computable in principle, our \CauchyReal\ representation uses exact \FieldLeanRat\ arithmetic with $1/(k+1)$ unary precision indices rather than dyadic floating-point or ball arithmetic~\cite{OConnor2008,BoldoMelquiond2011,KrebbersSpitters2013}. Consequently, \CauchyReal\ is designed for \emph{certified mathematical reasoning and exact small-witness evaluation} rather than high-speed multi-digit numerical simulation.
+  \item \textbf{Floating-Point Hardware Gap:} Our proofs operate over exact constructive reals, not IEEE-754 floating-point roundoff. Bridging exact \CauchyReal\ Itoh--Abe convergence to finite-precision floating-point circuit simulators (e.g., via Flocq-style error bounds~\cite{BoldoMelquiond2011}) remains future work.
+\end{enumerate}
+
+Future directions include extending \lid{NonlinearMnaOde.lean} to index-1 DAEs with algebraic voltage-source constraints, formalizing higher-order symplectic Gauss--Legendre collocation methods~\cite{HairerLubichWanner2006}, and linking \CauchyReal\ specifications to certified dyadic interval arithmetic for fast extracted numerical integration.
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+Constructive real analysis in the style of Bishop~\cite{Bishop1967,BishopBridges1985} was pioneered in interactive theorem proving by Coq's C-CoRN library~\cite{CruzFilipe2004}, which introduced Setoid real structures, constructive transcendental functions, and the Fundamental Theorem of Calculus. O'Connor~\cite{OConnor2008} and Krebbers--Spitters~\cite{KrebbersSpitters2013} subsequently developed fast metric-completion reals and type-class-driven exact real arithmetic in Coq, while S\'em\'eria~\cite{Semeria2020} integrated constructive Cauchy reals into Coq's standard library. Makarov and Spitters~\cite{MakarovSpitters2013} mechanized Picard's iterative algorithm for scalar ODEs over C-CoRN. Our library shares C-CoRN's commitment to Setoid constructive foundations without choice axioms, but advances the state of the art in Lean 4 by mechanizing Bishop--Bridges Prop.~5.4 to automate derivative continuity, introducing the trichotomy-free clamped-integral logarithm \lid{realLnPos}, and scaling constructive ODE verification to arbitrary $(V,E)$ nonlinear circuit graphs with global $O(h^2)$ error bounds.
+
+In classical interactive theorem provers, Lean 4's Mathlib~\cite{Mathlib2020}, Coq's Coquelicot~\cite{Boldo2015} and MathComp-Analysis~\cite{Affeldt2018}, and Isabelle/HOL's Analysis and ODE suites~\cite{Immler2012,Immler2015,Immler2018} offer broad coverage of real analysis, measure theory, and verified numerical reachability (including Immler's verified Lorenz-attractor ODE solver~\cite{Immler2018}), relying on classical logic and choice. On the numerical-analysis side, Modified Nodal Analysis~\cite{Ho1975}, Tellegen's orthogonality theorem~\cite{Tellegen1952,DesoerKuh1969}, and discrete-gradient energy-conserving integrators---originating with Itoh--Abe~\cite{ItohAbe1988} and generalized by Gonzalez~\cite{Gonzalez1996}, Quispel--McLaren~\cite{QuispelMcLaren2008}, Celledoni et al.~\cite{Celledoni2012}, and Hairer--Lubich--Wanner~\cite{HairerLubichWanner2006}---are well-established in applied mathematics, yet to our knowledge have never previously been mechanized end-to-end in a zero-axiom constructive proof assistant.
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have demonstrated that a substantial, end-to-end stack of constructive real analysis, transcendental functions, uniform calculus, multi-node nonlinear MNA circuit ODEs, charge-controlled Itoh--Abe discrete-gradient integration, global $O(h^2)$ convergence proofs, and microscopic thermodynamic bounds can be mechanized completely inside stock Lean 4.15.0's \texttt{Init} prelude with zero kernel axioms. Combining \texttt{Type}-valued positivity (\RealPos), clamped-integral logarithms (\lid{realLnPos}), and Bishop--Bridges Prop.~5.4 automatic derivative continuity yields an ergonomic, choice-free foundation that bridges pure constructive mathematics and certified continuous-time circuit dynamics.
+
+% =============================================================================
+\begin{thebibliography}{25}\footnotesize\setlength{\itemsep}{0.9pt}
+\bibitem{Affeldt2018}
+R.~Affeldt, C.~Cohen, and D.~Rouhling, ``Formalization techniques for asymptotic reasoning in classical analysis,'' \emph{J.\ Formalized Reasoning}, vol.~11, no.~1, pp.~43--76, 2018.
+
+\bibitem{Bishop1967}
+E.~Bishop, \emph{Foundations of Constructive Analysis}. New York: McGraw-Hill, 1967.
+
+\bibitem{BishopBridges1985}
+E.~Bishop and D.~Bridges, \emph{Constructive Analysis}, Grundlehren der mathematischen Wissenschaften, vol.~279. Berlin: Springer, 1985.
+
+\bibitem{Boldo2015}
+S.~Boldo, C.~Lelay, and G.~Melquiond, ``Coquelicot: a user-friendly library of real analysis for Coq,'' \emph{Math.\ Comput.\ Sci.}, vol.~9, no.~1, pp.~41--62, 2015.
+
+\bibitem{BoldoMelquiond2011}
+S.~Boldo and G.~Melquiond, ``Flocq: a unified library for proving floating-point algorithms in Coq,'' in \emph{Proc.\ 20th IEEE Symp.\ Computer Arithmetic (ARITH)}, 2011, pp.~243--252.
+
+\bibitem{Celledoni2012}
+E.~Celledoni, V.~Grimm, R.~I.~McLachlan, D.~I.~McLaren, D.~O'Neale, B.~Owren, and G.~R.~W.~Quispel, ``Preserving energy resp.\ dissipation in numerical PDEs using the `Average Vector Field' method,'' \emph{J.\ Comput.\ Phys.}, vol.~231, no.~20, pp.~6770--6789, 2012.
+
+\bibitem{CruzFilipe2004}
+L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repository at Nijmegen,'' in \emph{Proc.\ MKM (LNCS 3119)}, Springer, 2004, pp.~88--103.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+
+\bibitem{DesoerKuh1969}
+C.~A.~Desoer and E.~S.~Kuh, \emph{Basic Circuit Theory}. New York: McGraw-Hill, 1969.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v1.94.0}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' Zenodo, \href{https://doi.org/10.5281/zenodo.25638017}{doi:10.5281/zenodo.25638017}, 2026.
+
+\bibitem{Gonzalez1996}
+O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, pp.~449--467, 1996.
+
+\bibitem{HairerLubichWanner2006}
+E.~Hairer, C.~Lubich, and G.~Wanner, \emph{Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations}, 2nd ed., Springer Series in Computational Mathematics, vol.~31. Berlin: Springer, 2006.
+
+\bibitem{Ho1975}
+C.-W.~Ho, A.~E.~Ruehli, and P.~A.~Brennan, ``The modified nodal approach to network analysis,'' \emph{IEEE Trans.\ Circuits Syst.}, vol.~22, no.~6, pp.~504--509, 1975.
+
+\bibitem{Immler2012}
+F.~Immler and J.~H\"olzl, ``Numerical analysis of ordinary differential equations in Isabelle/HOL,'' in \emph{Proc.\ ITP (LNCS 7406)}, Springer, 2012, pp.~377--392.
+
+\bibitem{Immler2015}
+F.~Immler, ``Verified reachability analysis of continuous systems,'' in \emph{Proc.\ TACAS (LNCS 9035)}, Springer, 2015, pp.~37--51.
+
+\bibitem{Immler2018}
+F.~Immler, ``A verified ODE solver and the Lorenz attractor,'' \emph{J.\ Autom.\ Reasoning}, vol.~61, no.~1, pp.~73--111, 2018.
+
+\bibitem{ItohAbe1988}
+T.~Itoh and K.~Abe, ``Hamiltonian-conserving discrete canonical equations based on variational difference quotients,'' \emph{J.\ Comput.\ Phys.}, vol.~76, no.~1, pp.~85--102, 1988.
+
+\bibitem{KrebbersSpitters2013}
+R.~Krebbers and B.~Spitters, ``Type classes for efficient exact real arithmetic in Coq,'' \emph{Log.\ Methods Comput.\ Sci.}, vol.~9, no.~1, art.~1, pp.~1--27, 2013.
+
+\bibitem{Landauer1961}
+R.~Landauer, ``Irreversibility and heat generation in the computing process,'' \emph{IBM J.\ Res.\ Dev.}, vol.~5, no.~3, pp.~183--191, 1961.
+
+\bibitem{MakarovSpitters2013}
+E.~Makarov and B.~Spitters, ``The Picard algorithm for ordinary differential equations in Coq,'' in \emph{Proc.\ ITP (LNCS 7998)}, Springer, 2013, pp.~463--468.
+
+\bibitem{Mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ CPP}, ACM, 2020, pp.~367--381.
+
+\bibitem{OConnor2008}
+R.~O'Connor, ``Certified exact transcendental real number computation in Coq,'' in \emph{Proc.\ TPHOLs (LNCS 5170)}, Springer, 2008, pp.~246--261.
+
+\bibitem{QuispelMcLaren2008}
+G.~R.~W.~Quispel and D.~I.~McLaren, ``A new class of energy-preserving numerical integration methods,'' \emph{J.\ Phys.\ A: Math.\ Theor.}, vol.~41, no.~4, p.~045206, 2008.
+
+\bibitem{Semeria2020}
+V.~S\'em\'eria, ``Nombres r\'eels dans Coq,'' in \emph{Actes des 31es Journ\'ees Francophones des Langages Applicatifs (JFLA)}, 2020, pp.~104--111.
+
+\bibitem{Tellegen1952}
+B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\end{thebibliography}
+\end{document}

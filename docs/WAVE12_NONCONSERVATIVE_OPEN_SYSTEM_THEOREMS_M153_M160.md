@@ -1,7 +1,7 @@
 # Wave 12 (M153–M160) — Complete Zero-Axiom Nonconservative Open-System Theorem Catalog (v160)
 
 - **Canonical DAG Module**: [`lean/FieldLean/Waves/W07.lean`](../lean/FieldLean/Waves/W07.lean) (`M153–M160`, 126 public + 186 private = 312 zero-axiom theorems)
-- **Wave 12 Technical Synthesis Report**: [`papers/06_latex_sources_and_directories/m153_m160_wave12_nonconservative_open_system_theorems_technical_report.tex`](../papers/06_latex_sources_and_directories/m153_m160_wave12_nonconservative_open_system_theorems_technical_report.tex)
+- **Wave 12 Technical Synthesis Report**: [`papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex`](../papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex)
 - **Wave 12 `ngspice-39` Hardware Report (Packs 43–50, 32/32 PASS)**: [`spice/01_reports/WAVE12_SPICE_REPORT.md`](../spice/01_reports/WAVE12_SPICE_REPORT.md)
 
 ## M153 — `gain_incidence_kcl_and_dual_graph_tellegen_breaking` (16 public + 18 private = 34 zero-axiom theorems, 1,038 lines)
