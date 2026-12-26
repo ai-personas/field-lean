@@ -4,6 +4,10 @@
 - **Verified Metrics:** `5,143` lines · `187` public theorems · `73` private theorems · `59` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+Section 1: Bottom-Up Combinatorics, `fieldNatCast`, `fieldPow`, and `fieldSum`
+
 ## Public Zero-Axiom Theorems (`187`)
 
 | Line | Theorem | Summary |
@@ -124,11 +128,11 @@
 | [`L995`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L995) | `expTaylor_mono_deg` | — |
 | [`L1003`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1003) | `expTerm_add_eq_conv` | Exact finite binomial convolution identity: `(x + y)^m / m! = ∑_{j=0}^m (x^j / j!) * (y^{m-j} / (m-j)!)`. |
 | [`L1058`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1058) | `fieldSum_diag_eq_cauchy` | — |
-| [`L1337`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1337) | `expTaylor_mul_sub_add_eq_rem` | Exact Cauchy-product difference formula for `expTaylor`: `expTaylor x N * expTaylor y N - expTaylor (x + y) N = ∑_{i=0}^N ∑_{j=0, i+j>N}^N expTerm x i * expTer… |
+| [`L1337`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1337) | `expTaylor_mul_sub_add_eq_rem` | Exact Cauchy-product difference formula for `expTaylor`… |
 | [`L1360`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1360) | `cauchyRem_cauchyKeep_self` | — |
 | [`L1370`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1370) | `fieldSum_cauchyKeep_eq_diag` | — |
 | [`L1390`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1390) | `expTaylor_mul_le_expTaylor_double` | For non-negative `u, v`, `expTaylor u N * expTaylor v N ≤ expTaylor (u + v) (2 * N)`. |
-| [`L1431`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1431) | `expTaylor_add_sub_mul_abs_le` | General Cauchy-product error bound over any `[OrderedField F]` with `[DecidableRel]`: `\|expTaylor (x + y) N - expTaylor x N * expTaylor y N\| ≤ expTaylor (\|x… |
+| [`L1431`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1431) | `expTaylor_add_sub_mul_abs_le` | General Cauchy-product error bound over any `[OrderedField F]` with `[DecidableRel]`… |
 | [`L1455`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1455) | `expTerm_geom_step` | — |
 | [`L1483`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1483) | `expTaylor_tail_le_term` | — |
 | [`L1511`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L1511) | `expTerm_base_bound` | — |
@@ -183,9 +187,9 @@
 | [`L4728`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4728) | `realExpMonoIdx_ge_self` | Index growth `m ≤ realExpMonoIdx x L m` proved directly from `cae_monoIdx` recursion. |
 | [`L4734`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4734) | `realExpDeg_ge_self` | Degree lower bounds exported from `cae_deg`. |
 | [`L4747`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4747) | `realExpDeg_ge_expModulus` | — |
-| [`L4764`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4764) | `expTaylor_quad_tail_abs_le` | Termwise absolute-value domination for the degree-`≥ 2` Taylor tail of `expTaylor`: `ratAbs ((expTaylor q (2 + d) - 1) - q) ≤ (expTaylor (ratAbs q) (2 + d) - 1… |
+| [`L4764`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4764) | `expTaylor_quad_tail_abs_le` | Termwise absolute-value domination for the degree-`≥ 2` Taylor tail of `expTaylor`… |
 | [`L4798`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4798) | `realExp_one_add_le_of_seq_nonneg` | Pointwise non-negative lower tangent bound `1 + d ≤ᵣ realExp d` for `∀ m, 0 ≤ d.seq m`. |
-| [`L4835`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4835) | `realExp_quad_rem_of_unit_abs_seq` | Pointwise two-sided quadratic remainder `\|realExp h - 1 - h\| ≤ᵣ \|h\|²` for any `h : CauchyReal` with `∀ m, ratAbs (h.seq m) ≤ 1`, combining `expTaylor_quad_… |
+| [`L4835`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4835) | `realExp_quad_rem_of_unit_abs_seq` | Pointwise two-sided quadratic remainder `\|realExp h - 1 - h\| ≤ᵣ \|h\|²` for any `h : CauchyReal` with `∀ m, ratAbs (h.seq m) ≤ 1`, combining… |
 | [`L4960`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4960) | `ratRepeatedSq_eq_fieldPow` | Exact algebraic identity: `ratRepeatedSq y m = fieldPow y (natPow 2 m)`. |
 | [`L4972`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4972) | `ratRepeatedSq_one` | — |
 | [`L4978`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4978) | `ratRepeatedSq_nonneg` | — |

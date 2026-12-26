@@ -5,6 +5,10 @@
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+Wave 2 — Slice 02: Bottom-Up Bishop–Bridges Constructive Real Numbers (`Init`-only Lean 4.15.0, 100% zero-axiom: no `propext`, no `Quot.sound`, no `Classical.choice`, no `funext`, no `sorryAx`). Equality on `CauchyReal` is an explicit Setoid equivalence relation `RealEquiv`.
+
 ## Public Zero-Axiom Theorems (`92`)
 
 | Line | Theorem | Summary |
@@ -83,7 +87,7 @@
 | [`L1320`](../../../FieldLean/Analysis/CauchyReal.lean#L1320) | `realLe_antisymm` | — |
 | [`L1348`](../../../FieldLean/Analysis/CauchyReal.lean#L1348) | `realLe_of_equiv` | — |
 | [`L1356`](../../../FieldLean/Analysis/CauchyReal.lean#L1356) | `realLe_congr` | — |
-| [`L1364`](../../../FieldLean/Analysis/CauchyReal.lean#L1364) | `realLe_bound_congr` | Representation-extensional upper-bound comparison: if `x ≈ᵣ y`, any rational upper bound on `x` is also an upper bound on `y`, independent of representation bo… |
+| [`L1364`](../../../FieldLean/Analysis/CauchyReal.lean#L1364) | `realLe_bound_congr` | Representation-extensional upper-bound comparison: if `x ≈ᵣ y`, any rational upper bound on `x` is also an upper bound on `y`, independent of representation… |
 | [`L1368`](../../../FieldLean/Analysis/CauchyReal.lean#L1368) | `realOfRat_le_iff` | — |
 | [`L1421`](../../../FieldLean/Analysis/CauchyReal.lean#L1421) | `realLt_irrefl` | — |
 | [`L1446`](../../../FieldLean/Analysis/CauchyReal.lean#L1446) | `realAdd_le_add` | — |

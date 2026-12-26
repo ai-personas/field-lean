@@ -133,9 +133,38 @@ DECL_RE = re.compile(
 def sanitize_cell(text: str, max_len: int = 160) -> str:
     text = " ".join(text.split())
     text = text.replace("|", "\\|")
+    for old, new in [
+        ("FieldLean.UniversalMath", "FieldLean.Algebra"),
+        ("FieldLean.AlgebraStd", "FieldLean.Algebra"),
+        ("FieldLean.Frontier.M190", "FieldLean.Physics.PhotovoltaicMultisystem"),
+        ("FieldLean.Frontier.M191", "FieldLean.Topology.HigherDimLinksSheavesFractons"),
+        ("FieldLean.Frontier.M192", "FieldLean.Topology.PolytopesOctonionsHaahCode"),
+        ("FieldLean.Specs", "FieldLean.Hardware.Specs"),
+    ]:
+        text = text.replace(old, new)
     if len(text) > max_len:
-        text = text[: max_len - 1].rstrip() + "…"
-    return text
+        cut = text[: max_len - 1]
+        # Avoid cutting mid-word
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        cut = cut.rstrip(" ,;:-(")
+        # Fix unbalanced backticks by trimming before the dangling opening backtick
+        if cut.count("`") % 2 != 0:
+            last_bt = cut.rfind("`")
+            if last_bt > 0:
+                cut = cut[:last_bt].rstrip(" ,;:-(")
+        # Fix unbalanced bold (**) markers
+        if cut.count("**") % 2 != 0:
+            last_b = cut.rfind("**")
+            if last_b > 0:
+                cut = cut[:last_b].rstrip(" ,;:-(")
+        text = cut + "…"
+    # Final safety balance guard even for non-truncated cells
+    if text.count("`") % 2 != 0:
+        text = text.replace("`", "")
+    if text.count("**") % 2 != 0:
+        text = text.replace("**", "")
+    return text or "—"
 
 
 def parse_lean_file(path: pathlib.Path) -> dict:
@@ -145,16 +174,35 @@ def parse_lean_file(path: pathlib.Path) -> dict:
     priv_thms = 0
     defs = 0
 
-    # Extract top module docstring if present in first 40 lines
+    # Extract top module docstring (/-! ... -/ or leading /- ... -/ after imports) within first 100 lines
+    head_text = "\n".join(lines[:100])
     mod_doc = ""
-    m_mod = re.match(r"^\s*/-!(.*?)-/", "\n".join(lines[:50]), re.S)
+    m_mod = re.search(r"/-!(.*?)-/", head_text, re.S) or re.search(r"/-(?!-)(.*?)-/", head_text, re.S)
     if m_mod:
-        doc_lines = [l.strip() for l in m_mod.group(1).splitlines() if l.strip()]
-        # Pick first descriptive non-heading or heading line
-        mod_doc = " ".join(doc_lines[:4])
-        mod_doc = re.sub(r"^#+\s*", "", mod_doc)
-        if len(mod_doc) > 360:
-            mod_doc = mod_doc[:359].rstrip() + "…"
+        doc_lines = []
+        for l in m_mod.group(1).splitlines():
+            s = l.strip()
+            if not s or set(s) <= set("=-─*# "):
+                continue
+            s = re.sub(r"^#+\s*", "", s)
+            doc_lines.append(s)
+        if doc_lines:
+            mod_doc = sanitize_cell(" ".join(doc_lines[:4]), max_len=360)
+    if not mod_doc:
+        # Fallback to leading -- comment block in first 30 lines
+        cmt_lines = []
+        for l in lines[:30]:
+            s = l.strip()
+            if s.startswith("--"):
+                body = s.lstrip("-").strip()
+                if body and not set(body) <= set("=-─*# "):
+                    cmt_lines.append(body)
+            elif cmt_lines:
+                break
+        if cmt_lines:
+            mod_doc = sanitize_cell(" ".join(cmt_lines[:4]), max_len=360)
+    if not mod_doc and path.name == "DiscoveryCli.lean":
+        mod_doc = "Kernel reflection CLI loading compiled Lean environments at `trustLevel := 0`, auditing every constant via `CollectAxioms.collect`, and executing Pass-5 proof-term and dependency-graph hygiene checks."
 
     # Scan declarations while properly tracking nested /- ... -/ block comments and /-- ... -/ docstrings
     pending_doc = ""

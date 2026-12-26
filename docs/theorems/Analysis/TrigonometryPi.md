@@ -4,6 +4,10 @@
 - **Verified Metrics:** `6,895` lines · `162` public theorems · `189` private theorems · `72` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+Bottom-Up Constructive Trigonometry (`ConstructiveTrig.lean`) 100% zero-axiom (`Init`-only Lean 4.15.0) constructive development of: 1. Alternating Taylor series `cosTaylor`, `sinTaylor`, entire `sincTaylor`, and complex exponential `cexpImagTaylor` over any `[OrderedField F]`,
+
 ## Public Zero-Axiom Theorems (`162`)
 
 | Line | Theorem | Summary |
@@ -96,12 +100,12 @@
 | [`L1579`](../../../FieldLean/Analysis/TrigonometryPi.lean#L1579) | `powF_div_factF_bound_by_inv` | — |
 | [`L1597`](../../../FieldLean/Analysis/TrigonometryPi.lean#L1597) | `expTaylor_mono` | — |
 | [`L1609`](../../../FieldLean/Analysis/TrigonometryPi.lean#L1609) | `expTaylor_bounded` | — |
-| [`L1984`](../../../FieldLean/Analysis/TrigonometryPi.lean#L1984) | `cexpImagTaylor_mul_sub_add_bound` | Main Euler / Cauchy-Product Remainder Bound: `cexpImagTaylor α N * cexpImagTaylor β N - cexpImagTaylor (α + β) N` has both `.re` and `.im` bounded by `trigExpT… |
+| [`L1984`](../../../FieldLean/Analysis/TrigonometryPi.lean#L1984) | `cexpImagTaylor_mul_sub_add_bound` | Main Euler / Cauchy-Product Remainder Bound: `cexpImagTaylor α N * cexpImagTaylor β N - cexpImagTaylor (α + β) N` has both `.re` and `.im` bounded by… |
 | [`L2155`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2155) | `ct_arch_inv` | — |
 | [`L2177`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2177) | `ct_exists_bound_nat` | — |
 | [`L2199`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2199) | `ct_cexpImagTaylor_zero` | — |
 | [`L2229`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2229) | `expTail_tendstoZero` | — |
-| [`L2294`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2294) | `cexpImagTaylor_mul_tendstoZero` | **Euler's Formula / Exponential Homomorphism** (limit form over any Archimedean `[OrderedField F]`): `cexpImagTaylor α n * cexpImagTaylor β n - cexpImagTaylor… |
+| [`L2294`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2294) | `cexpImagTaylor_mul_tendstoZero` | **Euler's Formula / Exponential Homomorphism** (limit form over any Archimedean `[OrderedField F]`)… |
 | [`L2308`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2308) | `expTaylor_cauchy` | — |
 | [`L2418`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2418) | `cosTaylor_cauchy` | — |
 | [`L2449`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2449) | `sinTaylor_cauchy` | — |
@@ -114,12 +118,12 @@
 | [`L2747`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2747) | `sin_cos_sq_le_one_plus_eps` | **Unit-Circle Bounds**: for every `θ : F` and `ε > 0`, eventually `sin²(θ) < 1 + ε` and `cos²(θ) < 1 + ε`. |
 | [`L2770`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2770) | `cos_two_mul_tendstoZero` | **Double-Angle Cosine Identity** (`h_trig` derived bottom-up): `cos(2x) - (1 - 2 sin²(x)) → 0`. |
 | [`L2800`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2800) | `sin_two_mul_tendstoZero` | **Double-Angle Sine Identity**: `sin(2x) - 2 sin(x) cos(x) → 0`. |
-| [`L2815`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2815) | `josephson_cos_diff_secant_tendstoZero` | **Josephson Difference-to-Product Secant Identity** (`JosephsonTrigLaw.cos_diff_secant` derived bottom-up): `((1 - cos φ₁) - (1 - cos φ₀)) - (sin((φ₀ + φ₁)/2)… |
+| [`L2815`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2815) | `josephson_cos_diff_secant_tendstoZero` | **Josephson Difference-to-Product Secant Identity** (`JosephsonTrigLaw.cos_diff_secant` derived bottom-up)… |
 | [`L2929`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2929) | `isArchimedean_FieldLeanRat` | `FieldLeanRat` satisfies `IsArchimedeanF` unconditionally with **ZERO axioms**! |
-| [`L2997`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2997) | `cosMag_step_le` | For `0 ≤ q ≤ 2` and `j ≥ 1`, consecutive `\|cosTerm q j\|` magnitudes are non-increasing: `q^{2j+2}/(2j+2)! ≤ q^{2j}/(2j)!` (since `q² ≤ 4 ≤ 3·4 ≤ (2j+1)(2j+2)… |
-| [`L3045`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3045) | `sinMag_step_le` | For `0 ≤ q ≤ 2` and ALL `j : Nat`, consecutive `\|sinTerm q j\|` magnitudes are non-increasing: `q^{2j+3}/(2j+3)! ≤ q^{2j+1}/(2j+1)!` (since `q² ≤ 4 ≤ 2·3 = 6… |
+| [`L2997`](../../../FieldLean/Analysis/TrigonometryPi.lean#L2997) | `cosMag_step_le` | For `0 ≤ q ≤ 2` and `j ≥ 1`, consecutive `\|cosTerm q j\|` magnitudes are non-increasing: `q^{2j+2}/(2j+2)! ≤ q^{2j}/(2j)!` (since… |
+| [`L3045`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3045) | `sinMag_step_le` | For `0 ≤ q ≤ 2` and ALL `j : Nat`, consecutive `\|sinTerm q j\|` magnitudes are non-increasing: `q^{2j+3}/(2j+3)! ≤ q^{2j+1}/(2j+1)!` (since… |
 | [`L3089`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3089) | `ct_alt_sum_bracket` | Generic alternating-series Leibniz bound (proved cleanly by 2-step induction on `r`). |
-| [`L3154`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3154) | `cosTaylor_le_even_of_ge` | Alternating cosine bracket for `0 ≤ q ≤ 2`: - odd partial sum `cosTaylor q (2k+1)` ≤ `cosTaylor q M` for all `M ≥ 2k+1` (when `k ≥ 0`) - even partial sum `cosT… |
+| [`L3154`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3154) | `cosTaylor_le_even_of_ge` | Alternating cosine bracket for `0 ≤ q ≤ 2`: - odd partial sum `cosTaylor q (2k+1)` ≤ `cosTaylor q M` for all `M ≥ 2k+1` (when `k ≥ 0`) - even partial sum… |
 | [`L3191`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3191) | `cosTaylor_ge_odd_of_ge` | — |
 | [`L3226`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3226) | `sinTaylor_ge_odd_of_ge` | — |
 | [`L3366`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3366) | `cosTaylor4_neg_of_nat_cert` | Universal zero-axiom negative-sign certificate for `cosTaylor (p/q) 4 < 0` in ANY `[OrderedField F]`. |
@@ -132,7 +136,7 @@
 | [`L3967`](../../../FieldLean/Analysis/TrigonometryPi.lean#L3967) | `halfPiSeq_in_interval` | — |
 | [`L4443`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4443) | `halfPiSeq_cauchy` | — |
 | [`L4462`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4462) | `piSeq_cauchy` | — |
-| [`L4482`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4482) | `pi_enclosure_endpoints` | Certified rational enclosure of `π/2 ∈ [157/100, 63/40]` and `π ∈ [314/100, 315/100]`: `0 < cosTaylor (157/100) 5`, `cosTaylor (63/40) 4 < 0`, `314/100 = 2 * (… |
+| [`L4482`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4482) | `pi_enclosure_endpoints` | Certified rational enclosure of `π/2 ∈ [157/100, 63/40]` and `π ∈ [314/100, 315/100]`: `0 < cosTaylor (157/100) 5`, `cosTaylor (63/40) 4 < 0`… |
 | [`L4504`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4504) | `sin_cos_eventually_bounded_two` | Eventual `[-2, 2]` bound on `sinTaylor q` and `cosTaylor q` for any `q : FieldLeanRat`. |
 | [`L4548`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4548) | `cos_pi_tendsto_neg_one` | **Bottom-Up Derivation of `cos(π) → -1`** (`h_cos_pi` derived from `sin(π/2) → 1` & double-angle!). |
 | [`L4611`](../../../FieldLean/Analysis/TrigonometryPi.lean#L4611) | `sin_pi_tendsto_zero` | **Bottom-Up Derivation of `sin(π) → 0`** from `cos(π/2) → 0` and `sin(2x) - 2 sin(x) cos(x) → 0`. |
@@ -166,7 +170,7 @@
 | [`L6713`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6713) | `cosDoubleAngle_sub_eq` | Exact polynomial factorization of the cosine double-angle error: `cosDoubleAngle c₁ - cosDoubleAngle c₂ = 2 * (c₁ - c₂) * (c₁ + c₂)`. |
 | [`L6728`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6728) | `sinDoubleAngle_sub_eq` | Exact polynomial factorization of the sine double-angle error: `sinDoubleAngle s₁ c₁ - sinDoubleAngle s₂ c₂ = 2 * ((s₁ - s₂) * c₁ + s₂ * (c₁ - c₂))`. |
 | [`L6740`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6740) | `pythagorean_preserved_by_doubleAngle` | Pythagorean identity is preserved identically by double-angle steps: if `c² + s² = 1`, then `(cosDoubleAngle c)² + (sinDoubleAngle s c)² = 1`. |
-| [`L6799`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6799) | `cosDoubleAngle_abs_err` | Concrete double-angle error bound for cosine on `FieldLeanRat`: if `\|c₁\| ≤ M`, `\|c₂\| ≤ M`, and `\|c₁ - c₂\| ≤ ε`, then `\|cosDoubleAngle c₁ - cosDoubleAngl… |
-| [`L6825`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6825) | `sinDoubleAngle_abs_err` | Concrete double-angle error bound for sine on `FieldLeanRat`: if `\|c₁\| ≤ M`, `\|s₂\| ≤ M`, `\|s₁ - s₂\| ≤ ε`, and `\|c₁ - c₂\| ≤ ε`, then `\|sinDoubleAngle s… |
+| [`L6799`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6799) | `cosDoubleAngle_abs_err` | Concrete double-angle error bound for cosine on `FieldLeanRat`: if `\|c₁\| ≤ M`, `\|c₂\| ≤ M`, and `\|c₁ - c₂\| ≤ ε`, then… |
+| [`L6825`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6825) | `sinDoubleAngle_abs_err` | Concrete double-angle error bound for sine on `FieldLeanRat`: if `\|c₁\| ≤ M`, `\|s₂\| ≤ M`, `\|s₁ - s₂\| ≤ ε`, and `\|c₁ - c₂\| ≤ ε`, then… |
 | [`L6876`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6876) | `ratCosFast_zero` | — |
 | [`L6884`](../../../FieldLean/Analysis/TrigonometryPi.lean#L6884) | `ratSinFast_zero` | — |

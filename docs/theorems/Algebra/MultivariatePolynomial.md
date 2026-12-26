@@ -4,6 +4,10 @@
 - **Verified Metrics:** `1,054` lines · `32` public theorems · `48` private theorems · `61` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+FIELDLEAN.ALGEBRASTD: Shared Zero-Axiom Algebraic Standard Library & Certified Multivariate Polynomial Ring Normalizer (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`). Library Design:
+
 ## Public Zero-Axiom Theorems (`32`)
 
 | Line | Theorem | Summary |
@@ -15,7 +19,7 @@
 | [`L671`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L671) | `weinstein_aronszajn_2x3` | — |
 | [`L723`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L723) | `q4Norm_mul` | — |
 | [`L767`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L767) | `q4_mul_assoc` | — |
-| [`L847`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L847) | `degen_eight_square` | Degen 8-square octonion norm multiplicativity via Cayley–Dickson doubling over ANY `m177_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` + `q4_dot_… |
+| [`L847`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L847) | `degen_eight_square` | Degen 8-square octonion norm multiplicativity via Cayley–Dickson doubling over ANY `m177_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` +… |
 | [`L890`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L890) | `add_left_cancel` | — |
 | [`L892`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L892) | `neg_unique` | — |
 | [`L894`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L894) | `neg_zero` | — |

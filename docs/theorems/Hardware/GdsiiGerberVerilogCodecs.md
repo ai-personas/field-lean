@@ -5,6 +5,10 @@
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex) · [GDSII/Gerber Round-Trip Oracle](../../../verification/simulator/checks/check_lean_gds_gerber_roundtrip.py)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+FieldLean Concrete Hardware Foundry Serialization (`HardwareSerialization.lean`) Zero-axiom (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`), purely constructive byte-level, character-level, and token-level hardware foundry emitters, parsers, and round-trip proofs: - **Part A**: Binary GDSII v6.0 Byte Stream (`List UInt8`)
+
 ## Public Zero-Axiom Theorems (`82`)
 
 | Line | Theorem | Summary |
@@ -33,14 +37,14 @@
 | [`L1083`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1083) | `decodeNatDigits_emitNatAscii` | **Theorem B.1**: Constructive base-10 ASCII digit round-trip with arbitrary non-digit suffix. |
 | [`L1162`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1162) | `parseGerberCmd_emitGerberCmd` | **Theorem B.1b**: Single-command RS-274X ASCII round-trip with arbitrary suffix. |
 | [`L1256`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1256) | `parseGerberAsciiStream_emitGerberAsciiStream` | **Theorem B.2**: Full Gerber RS-274X ASCII character-stream emitter/parser round-trip. |
-| [`L1262`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1262) | `gerber_closed_contour_zero_sliver` | **Theorem B.3**: Closed-contour zero-sliver theorem: the emitted start `D02*` and closing `D01*` ASCII tokens for identical `(x0, y0)` decode to the exact same… |
+| [`L1262`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1262) | `gerber_closed_contour_zero_sliver` | **Theorem B.3**: Closed-contour zero-sliver theorem: the emitted start `D02*` and closing `D01*` ASCII tokens for identical `(x0, y0)` decode to the exact… |
 | [`L1480`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1480) | `parseVerilogTokenStream_emitVerilogTokenStream` | **Theorem C.1**: Exact serializer-parser round-trip for synthesizable Verilog-2005 token streams. |
 | [`L1522`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1522) | `active_guard_solder_mask_dam_width_bounds` | **Theorem D.1**: Active-guard solder-mask dam width refinement theorem. Actively consumes both `0 < e_mask` and `2 * e_mask < d_cu` to prove strictly positive… |
-| [`L1564`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1564) | `active_guard_rc_interconnect_strict_delay_growth` | **Theorem D.2**: Active-guard RC interconnect positivity refinement theorem. Actively consumes `0 < R_drv`, `0 < C_int`, and `0 < C_pin` to prove strict Elmore… |
-| [`L1676`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1676) | `gds_signed_xy_coord_roundtrip` | **Theorem E.1 (`gds_signed_xy_coord_roundtrip`)**: Exact zero-axiom two's-complement 32-bit big-endian GDSII signed coordinate round-trip for every `z ∈ [-2^31… |
+| [`L1564`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1564) | `active_guard_rc_interconnect_strict_delay_growth` | **Theorem D.2**: Active-guard RC interconnect positivity refinement theorem. Actively consumes `0 < R_drv`, `0 < C_int`, and `0 < C_pin` to prove strict… |
+| [`L1676`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1676) | `gds_signed_xy_coord_roundtrip` | **Theorem E.1 (`gds_signed_xy_coord_roundtrip`)**: Exact zero-axiom two's-complement 32-bit big-endian GDSII signed coordinate round-trip for every… |
 | [`L1771`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1771) | `parseIntAscii_rejects_neg_zero` | **Wave-3 Fix B**: `parseIntAscii` strictly rejects negative zero `"-0"`. |
 | [`L1773`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1773) | `parseIntAscii_emitIntAscii` | — |
-| [`L1818`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1818) | `gerber_signed_rs274x_cmd_roundtrip` | **Theorem E.2 (`gerber_signed_rs274x_cmd_roundtrip`)**: Exact zero-axiom signed Gerber RS-274X `X<±int>Y<±int>D0<1\|2\|3>*\n` command round-trip with arbitrary… |
+| [`L1818`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L1818) | `gerber_signed_rs274x_cmd_roundtrip` | **Theorem E.2 (`gerber_signed_rs274x_cmd_roundtrip`)**: Exact zero-axiom signed Gerber RS-274X `X<±int>Y<±int>D0<1\|2\|3>*\n` command round-trip with… |
 | [`L2049`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L2049) | `ediv_mod_spec` | — |
 | [`L2054`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L2054) | `emod_lt` | — |
 | [`L2089`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L2089) | `ediv_add_mul` | — |
@@ -49,11 +53,11 @@
 | [`L2368`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L2368) | `decodeGdsRect_rejects_unclosed_xy` | Malformed 5-point `BOUNDARY` records whose closing vertex `(x4, y4)` fails to return to `(x0, y0)` are strictly rejected (`none`) by `decodeGdsRect`. |
 | [`L2643`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L2643) | `gdsii_bytes_roundtrip` | **Whole-Stream GDSII v6.0 Binary Round-Trip Theorem** (100% zero-axiom). |
 | [`L3279`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3279) | `gerber_rs274x_roundtrip` | **Whole-File RS-274X Gerber Round-Trip Theorem** (100% zero-axiom). |
-| [`L3324`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3324) | `gdsii_drc_preserved_after_binary_roundtrip` | **DRC Preservation After Full GDSII v6.0 Binary Round-Trip**: if `lib` satisfies `libDrcClear dMin lib`, then decoding the emitted GDSII byte stream recovers a… |
+| [`L3324`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3324) | `gdsii_drc_preserved_after_binary_roundtrip` | **DRC Preservation After Full GDSII v6.0 Binary Round-Trip**: if `lib` satisfies `libDrcClear dMin lib`, then decoding the emitted GDSII byte stream recovers… |
 | [`L3339`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3339) | `lvs_no_overlap_of_manhattan_spacing` | Same-layer geometric overlap implies `intervalGap1D = 0` in both axes. |
 | [`L3434`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3434) | `lvs_no_sameLayer_short_of_drc` | — |
 | [`L3440`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3440) | `lvs_tile_separation_sound` | Soundness of tile separation against same-layer shorting (via DRC gap). |
-| [`L3553`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3553) | `lvsMultiLayerClean_implies_no_shorts_and_via_connected` | **Multi-Layer Via-Connected LVS Soundness Theorem** (0 axioms): Whenever `lvsMultiLayerClean rects vias = true`, the layout has: 1. Zero same-layer distinct-ne… |
+| [`L3553`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3553) | `lvsMultiLayerClean_implies_no_shorts_and_via_connected` | **Multi-Layer Via-Connected LVS Soundness Theorem** (0 axioms): Whenever `lvsMultiLayerClean rects vias = true`, the layout has: 1. Zero same-layer… |
 | [`L3584`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3584) | `demo_gdsii_decoded_lvs_exact_recovery` | **End-to-End Demo GDSII Binary Round-Trip → Geometric LVS Exact Recovery** (100% zero-axiom). |
 | [`L3840`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3840) | `rv32i_encode_decode_utype` | **RV32I U-Type (`LUI`/`AUIPC`) 32-Bit Binary Round-Trip** (0 axioms). |
 | [`L3871`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L3871) | `rv32i_encode_decode_itype` | **RV32I I-Type ALU (`ADDI`/`SLTI`/`SLTIU`/`XORI`/`ORI`/`ANDI`) Round-Trip** (0 axioms). |
@@ -73,13 +77,13 @@
 | [`L4704`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L4704) | `rv32i_store_to_load_word_consistent` | **Store-to-Load Word Memory Consistency Theorem** (0 axioms). |
 | [`L4853`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L4853) | `pipe_load_use_stall_preserves_drain` | **Load-Use Stall Preserves Architectural Drain Semantics** (0 axioms). |
 | [`L4878`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L4878) | `pipe_taken_branch_flushes_wrong_path` | **Taken-Branch / Jump Flush Discards Wrong-Path Instruction and Redirects to Latched-PC Target** (0 axioms). |
-| [`L5077`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5077) | `rv32i_alu_to_alu_forwarding_matches_sequential` | **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem (with live MEM/WB override)** (0 axioms): Forwarding the result of `op1 rd1, rs1, rs2` from… |
-| [`L5111`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5111) | `rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential` | **Full 3-Instruction Dual-Hazard Forwarding Equivalence Theorem (`EX/MEM` + `MEM/WB` + `x0`)** (0 axioms): For any three back-to-back R-type instructions `I1;… |
+| [`L5077`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5077) | `rv32i_alu_to_alu_forwarding_matches_sequential` | **Zero-Stall Back-to-Back ALU-to-ALU Forwarding Equivalence Theorem (with live MEM/WB override)** (0 axioms): Forwarding the result of `op1 rd1, rs1, rs2`… |
+| [`L5111`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5111) | `rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential` | **Full 3-Instruction Dual-Hazard Forwarding Equivalence Theorem (`EX/MEM` + `MEM/WB` + `x0`)** (0 axioms): For any three back-to-back R-type instructions… |
 | [`L5154`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5154) | `wrap32_idem` | Idempotence of 32-bit modular wraparound `wrap32 (wrap32 x) = wrap32 x` (0 axioms). |
-| [`L5162`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5162) | `rv32i_auipc_lui_wrap32_overflow_safe` | **`LUI` / `AUIPC` 32-Bit Modular Overflow Safety Theorem** (0 axioms): Executing `.uType .lui` or `.uType .auipc` explicitly wraps `imm20 * 2^12` and `pc + imm… |
+| [`L5162`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5162) | `rv32i_auipc_lui_wrap32_overflow_safe` | **`LUI` / `AUIPC` 32-Bit Modular Overflow Safety Theorem** (0 axioms): Executing `.uType .lui` or `.uType .auipc` explicitly wraps `imm20 * 2^12` and… |
 | [`L5376`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5376) | `stepForwardPipe_alu_chain_matches_arch` | **Unified 5-Stage Data-Forwarding Pipeline Cycle-Step Equivalence Theorem** (0 axioms): For any 3-instruction R-type hazard chain `I1` (in `MEM/WB`), `I2` (in… |
-| [`L5514`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5514) | `stepForwardPipe_load_use_hazard_matches_arch` | **5-Stage Load-Use Stall & WB-to-EX Forwarding Equivalence Theorem** (0 axioms): For any load instruction `I1 = .load lop rd rsBase imm12` (`rd ≠ 0`) in `ID/EX… |
-| [`L5678`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5678) | `rv32i_backward_jal_and_branch_signext_redirect` | **Sign-Extended Backward `JAL` (`imm21`) & Taken Branch (`imm13`) Redirect Theorem** (0 axioms): Certifies that negative 21-bit `JAL` (`-4 = 0x1FFFFC`, `-10485… |
+| [`L5514`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5514) | `stepForwardPipe_load_use_hazard_matches_arch` | **5-Stage Load-Use Stall & WB-to-EX Forwarding Equivalence Theorem** (0 axioms): For any load instruction `I1 = .load lop rd rsBase imm12` (`rd ≠ 0`) in… |
+| [`L5678`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5678) | `rv32i_backward_jal_and_branch_signext_redirect` | **Sign-Extended Backward `JAL` (`imm21`) & Taken Branch (`imm13`) Redirect Theorem** (0 axioms): Certifies that negative 21-bit `JAL` (`-4 = 0x1FFFFC`… |
 | [`L5785`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5785) | `encodeGdsTimestamp12_length` | — |
 | [`L5801`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5801) | `decodeGdsTimestamp12_encode` | — |
 | [`L5831`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L5831) | `decodeGdsBgnRec_encode` | — |
@@ -90,4 +94,4 @@
 | [`L6040`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L6040) | `decodeRv32iSysWord_encode_fence` | — |
 | [`L6209`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L6209) | `resolveMemLoadWithForward_hit` | — |
 | [`L6220`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L6220) | `resolveMemLoadWithForward_miss` | — |
-| [`L6268`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L6268) | `runForwardPipeDrain_matches_stepArchList` | Inductive `N`-instruction register-file & pipeline-drain simulation theorem: for ANY arbitrary-length program `prog : List Rv32iFullInst` (of any length `N`),… |
+| [`L6268`](../../../FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean#L6268) | `runForwardPipeDrain_matches_stepArchList` | Inductive `N`-instruction register-file & pipeline-drain simulation theorem: for ANY arbitrary-length program `prog : List Rv32iFullInst` (of any length `N`)… |

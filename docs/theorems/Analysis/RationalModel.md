@@ -4,6 +4,10 @@
 - **Verified Metrics:** `2,411` lines · `22` public theorems · `103` private theorems · `15` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+Section 1: Missing `OfNat F (nat_lit 3)` Instance for `[OrderedField F]`
+
 ## Public Zero-Axiom Theorems (`22`)
 
 | Line | Theorem | Summary |
@@ -26,7 +30,7 @@
 | [`L2292`](../../../FieldLean/Analysis/RationalModel.lean#L2292) | `field_lean_rat_zero_lt_one_third` | — |
 | [`L2324`](../../../FieldLean/Analysis/RationalModel.lean#L2324) | `field_lean_rat_complex_i_sq` | — |
 | [`L2340`](../../../FieldLean/Analysis/RationalModel.lean#L2340) | `field_lean_rat_formOrderedField_ground_witness` | — |
-| [`L2350`](../../../FieldLean/Analysis/RationalModel.lean#L2350) | `flGcd_mod_halving` | Fast Euclidean division halving bound: for any `0 < m ≤ n`, `2 * (n % m) < n`. Each Euclidean step with `m ≤ n` therefore reduces the larger argument by more t… |
+| [`L2350`](../../../FieldLean/Analysis/RationalModel.lean#L2350) | `flGcd_mod_halving` | Fast Euclidean division halving bound: for any `0 < m ≤ n`, `2 * (n % m) < n`. Each Euclidean step with `m ≤ n` therefore reduces the larger argument by more… |
 | [`L2378`](../../../FieldLean/Analysis/RationalModel.lean#L2378) | `flGcdAux_eq_of_lt_fuel` | Fuel-independence for `flGcdAux`: once the fuel strictly exceeds `m`, extra fuel does not change the computed GCD. |
-| [`L2392`](../../../FieldLean/Analysis/RationalModel.lean#L2392) | `flGcdAux_eq_flGcd_of_gt` | Exact Euclidean two-step termination bound: for `0 < m ≤ n`, after two Euclidean steps the new first argument is strictly less than `n / 2` (i.e. `2 * (n % m)… |
+| [`L2392`](../../../FieldLean/Analysis/RationalModel.lean#L2392) | `flGcdAux_eq_flGcd_of_gt` | Exact Euclidean two-step termination bound: for `0 < m ≤ n`, after two Euclidean steps the new first argument is strictly less than `n / 2` (i.e.… |
 | [`L2396`](../../../FieldLean/Analysis/RationalModel.lean#L2396) | `field_lean_rat_ordered_field_nonvacuous` | — |

@@ -4,6 +4,10 @@
 - **Verified Metrics:** `1,959` lines · `28` public theorems · `84` private theorems · `33` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
+## Module Overview
+
+Section 1: Additional Literal & Zero-Axiom Ordered-Field Helpers
+
 ## Public Zero-Axiom Theorems (`28`)
 
 | Line | Theorem | Summary |
