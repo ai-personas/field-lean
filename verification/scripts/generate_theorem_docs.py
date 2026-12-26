@@ -330,11 +330,132 @@ def render_group_md(title: str, intro: str, items: list[dict], depth_prefix: str
     return "\n".join(out)
 
 
+def _m_to_lean_files(m: int) -> list[str]:
+    if 1 <= m <= 15 or m in (175, 176):
+        return ["FieldLean/Algebra/OrderedAndFiniteFields.lean"]
+    if 16 <= m <= 30:
+        return ["FieldLean/Circuits/ElectrodynamicConservation.lean"]
+    if 31 <= m <= 43:
+        return ["FieldLean/Circuits/PassivityFosterReciprocity.lean"]
+    if 44 <= m <= 55:
+        return ["FieldLean/Circuits/ThreePhaseAndPowerStages.lean"]
+    if 56 <= m <= 69:
+        return ["FieldLean/Circuits/SwitchedCapAndMetamaterials.lean"]
+    if 70 <= m <= 84:
+        return ["FieldLean/Circuits/TopolectricAndWaveguides.lean"]
+    if 85 <= m <= 96:
+        return ["FieldLean/Circuits/EnergyHarvestingCycles.lean"]
+    if 97 <= m <= 108:
+        return ["FieldLean/Circuits/GraphHodgeAndSynthesis.lean"]
+    if 109 <= m <= 122:
+        return ["FieldLean/Circuits/SuperconductingSymplecticBraiding.lean"]
+    if 123 <= m <= 135:
+        return ["FieldLean/Circuits/IndustrialMagneticsAndBic.lean"]
+    if 136 <= m <= 144:
+        return ["FieldLean/Circuits/ChargeFluxBraidNetworks.lean"]
+    if 145 <= m <= 152:
+        return ["FieldLean/Circuits/RingBalancingAndConverters.lean"]
+    if 153 <= m <= 165:
+        return ["FieldLean/Circuits/NonconservativeOpenSystems.lean"]
+    if 166 <= m <= 174:
+        return ["FieldLean/Circuits/ChiralFluctuationAndParametric.lean"]
+    mapping = {
+        177: ["FieldLean/Algebra/SymmetricMonoidalCategory.lean"],
+        178: ["FieldLean/Physics/SymplecticCapacitiveDesalination.lean"],
+        179: ["FieldLean/Physics/GaloisVortexWaterFilter.lean"],
+        180: ["FieldLean/Physics/ThreeStageSolidStatePurifier.lean"],
+        181: ["FieldLean/Physics/ProjectiveHoneycombDesalination.lean"],
+        182: ["FieldLean/Physics/SubDebyeSeawaterIntercalation.lean"],
+        183: ["FieldLean/Physics/RadiativeSkyWindowCooling.lean"],
+        184: ["FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean"],
+        185: [
+            "FieldLean/Physics/CasimirHochschildCocycles.lean",
+            "FieldLean/Physics/CasimirLevitationAndEpSensors.lean",
+        ],
+        186: ["FieldLean/Hardware/CotsCatalogMonoidal.lean"],
+        187: ["FieldLean/Hardware/PcbTileGuardBandDrc.lean"],
+        188: ["FieldLean/Hardware/TracedMonoidalRtlRouter.lean"],
+        189: ["FieldLean/Hardware/SynchronousStreamCoalgebra.lean"],
+        190: ["FieldLean/Physics/PhotovoltaicMultisystem.lean"],
+        191: ["FieldLean/Topology/HigherDimLinksSheavesFractons.lean"],
+        192: ["FieldLean/Topology/PolytopesOctonionsHaahCode.lean"],
+    }
+    return mapping[m]
+
+
+def _rewrite_spice_table_to_domain_links(table_md: str) -> str:
+    """Replace legacy M01-M192 module-ID cells with clickable canonical FieldLean/ links (idempotent)."""
+    out_lines: list[str] = []
+    for line in table_md.splitlines():
+        if line.startswith("## 85-Pack"):
+            out_lines.append("## 85-Pack `ngspice` Hardware Verification Index (`465/465 PASS`)")
+            out_lines.append("")
+            out_lines.append("> Packs `pack_01`–`pack_66` are generated and verified by [`verification/spice/runners/run_all_spice_benchmarks_v176.py`](../verification/spice/runners/run_all_spice_benchmarks_v176.py); packs `pack_67`–`pack_85` live as standalone `.cir` suites under [`verification/spice/netlists/`](../verification/spice/netlists/).")
+            continue
+        if line.startswith("> Packs `pack_01`"):
+            continue
+        if line.startswith("| Pack | Modules |"):
+            out_lines.append("| Pack | Canonical `FieldLean/` Module(s) | Domain | Netlists | `PHYSICAL_COTS` | `HYBRID_ANALOG` | `BEHAVIORAL_EMUL` |")
+            continue
+        if line.startswith("| **Total (`85` Packs)**"):
+            out_lines.append("| **Total (`85` Packs)** | **All Domain Libraries** | **Complete Hardware & Numerical Cross-Verification Suite** | **`465/465`** | **349** | **50** | **66** |")
+            continue
+        if line.startswith("| `pack_"):
+            # Already rewritten? (contains ../FieldLean/)
+            if "../FieldLean/" in line:
+                out_lines.append(line)
+                continue
+            parts = line.split("|")
+            # parts[1]=Pack, parts[2]=Modules, parts[3..-5]=Domain (may contain |), parts[-5..-2]=counts
+            pack_cell = parts[1].strip()
+            mod_cell = parts[2].strip()
+            dom_cell = "|".join(parts[3:-5]).strip()
+            dom_cell = re.sub(r"^Wave \d+(?:\s+Master Synthesis)?:\s*", "", dom_cell)
+            rest = [p.strip() for p in parts[-5:-1]]
+            s_clean = mod_cell.replace("`", "").replace("–", "-")
+            files: list[str] = []
+            seen: set[str] = set()
+            for token in s_clean.split(","):
+                token = token.strip()
+                if token == "S27":
+                    for f in ["FieldLean/Circuits/ElectrodynamicConservation.lean"]:
+                        if f not in seen:
+                            seen.add(f); files.append(f)
+                elif token == "B10":
+                    for f in ["FieldLean/Synthesis/ThreeDicFoundryTopology.lean"]:
+                        if f not in seen:
+                            seen.add(f); files.append(f)
+                elif re.match(r"^M?(\d+)-M?(\d+)$", token):
+                    a, b = map(int, re.match(r"^M?(\d+)-M?(\d+)$", token).groups())
+                    for n in range(a, b + 1):
+                        for f in _m_to_lean_files(n):
+                            if f not in seen:
+                                seen.add(f); files.append(f)
+                elif re.match(r"^M?(\d+)$", token):
+                    n = int(re.match(r"^M?(\d+)$", token).group(1))
+                    for f in _m_to_lean_files(n):
+                        if f not in seen:
+                            seen.add(f); files.append(f)
+            if len(files) > 3:
+                # Group by domain folder when a single row spans >3 files (e.g. pack_67-71)
+                dom_name = files[0].split("/")[1]
+                mod_links = f"[`FieldLean/{dom_name}/`](../FieldLean/{dom_name}/) (`{len(files)}` files)"
+            else:
+                mod_links = ", ".join(f"[`{pathlib.Path(f).stem}`](../{f})" for f in files)
+            out_lines.append(f"| {pack_cell} | {mod_links} | {dom_cell} | {rest[0]} | {rest[1]} | {rest[2]} | {rest[3]} |")
+            continue
+        out_lines.append(line)
+    # Collapse duplicate blank lines
+    res = "\n".join(out_lines)
+    res = re.sub(r"\n{3,}", "\n\n", res)
+    return res
+
+
 def extract_spice_table() -> str:
     ti = (DOCS_DIR / "THEOREM_INDEX.md").read_text(encoding="utf-8")
-    m = re.search(r"(## 85-Pack `ngspice-39` Hardware Verification Index.*?\| \*\*Total \(`85` Packs\)\*\*[^\n]*)", ti, re.S)
+    m = re.search(r"(## 85-Pack `ngspice(?:-39)?` Hardware Verification Index.*?\| \*\*Total \(`85` Packs\)\*\*[^\n]*)", ti, re.S)
     assert m, "Could not locate 85-Pack SPICE table in docs/THEOREM_INDEX.md"
-    return m.group(1)
+    return _rewrite_spice_table_to_domain_links(m.group(1))
 
 
 def generate_all() -> dict[pathlib.Path, str]:
